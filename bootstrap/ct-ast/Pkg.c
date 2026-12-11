@@ -535,9 +535,13 @@ struct pkg_PkgIndex;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
+struct pkg_ct_PkgStoreNs;
+struct pkg_ct_PkgShaNs;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
+struct pkg_ct_PkgShaNsRec;
+struct pkg_ct_PkgStoreNsRec;
 struct pkg_ct_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
@@ -1045,7 +1049,7 @@ static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_load_rows(const ch
             }
             continue;
         }
-        if (ct_pkg_pkgo_dir_digest((&pkg_g_pkg), r->dir, r->dig, sizeof(r->dig)) != 0)         {
+        if (ct_pkg_ct_PkgStoreNs_pkgo_dir_digest((&pkg_g_pkg), r->dir, r->dig, sizeof(r->dig)) != 0)         {
             ct_pkg_ct_PkgTextNs_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "cannot compute the tree digest of '%s'", r->dir);
             if (ct_pkg_ct_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
                 goto refresh_oom;
@@ -1506,7 +1510,7 @@ int ct_pkg_ct_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, char
             if (strcmp(lrows[i].typ, "git") == 0)             {
                 char * sdir;
                 char sdig[80];
-                sdir = ct_pkg_pkg_store_pkgdir(lrows[i].full, lrows[i].ver);
+                sdir = ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(lrows[i].full, lrows[i].ver);
                 if ((!sdir))                 {
                     return 1;
                 }
@@ -1515,7 +1519,7 @@ int ct_pkg_ct_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, char
                     return 1;
                 }
                 if (locked)                 {
-                    if (((ct_pkg_pkgo_dir_digest((&pkg_g_pkg), sdir, sdig, sizeof(sdig)) != 0) || (strcmp(sdig, lrows[i].dig) != 0)))                     {
+                    if (((ct_pkg_ct_PkgStoreNs_pkgo_dir_digest((&pkg_g_pkg), sdir, sdig, sizeof(sdig)) != 0) || (strcmp(sdig, lrows[i].dig) != 0)))                     {
                         fprintf(stderr, "ctc: '%s' does not match ct.lock\n", lrows[i].full);
                         return 1;
                     }

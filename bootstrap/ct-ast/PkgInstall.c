@@ -535,9 +535,13 @@ struct pkg_PkgIndex;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
+struct pkg_ct_PkgStoreNs;
+struct pkg_ct_PkgShaNs;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
+struct pkg_ct_PkgShaNsRec;
+struct pkg_ct_PkgStoreNsRec;
 struct pkg_ct_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
@@ -630,14 +634,14 @@ static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struc
         int pdircap;
         pdir = 0;
         pdircap = 0;
-        if (((ct_pkg_pkgo_ensure_dir(self_arena, hdir) != 0) || (ct_pkg_pkgo_ensure_dir(self_arena, c->root) != 0)))         {
+        if (((ct_pkg_ct_PkgStoreNs_pkgo_ensure_dir(self_arena, hdir) != 0) || (ct_pkg_ct_PkgStoreNs_pkgo_ensure_dir(self_arena, c->root) != 0)))         {
             fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
             return (-1);
         }
         if (ct_pkg_ct_PkgTextNs_pkg_text_printf(self_arena, (&pdir), (&pdircap), "%s/%s", c->root, cache_pub) != 0)         {
             return (-1);
         }
-        if (ct_pkg_pkgo_ensure_dir(self_arena, pdir) != 0)         {
+        if (ct_pkg_ct_PkgStoreNs_pkgo_ensure_dir(self_arena, pdir) != 0)         {
             fprintf(stderr, "ctc: cannot create the package cache '%s'\n", pdir);
             return (-1);
         }
@@ -656,7 +660,7 @@ static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struc
     if (ct_pkg_ct_PkgTextNs_pkg_text_printf(self_arena, (&c->out), (&c->out_cap), "%s/.ct-pkg.out", c->root) != 0)     {
         return (-1);
     }
-    if (((ct_pkg_pkgo_ensure_dir(self_arena, hdir) != 0) || (ct_pkg_pkgo_ensure_dir(self_arena, c->root) != 0)))     {
+    if (((ct_pkg_ct_PkgStoreNs_pkgo_ensure_dir(self_arena, hdir) != 0) || (ct_pkg_ct_PkgStoreNs_pkgo_ensure_dir(self_arena, c->root) != 0)))     {
         fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
         return (-1);
     }
@@ -968,7 +972,7 @@ static int ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_fetch(void *self, struct pkg_c
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", c.cache);
         return (-1);
     }
-    if (ct_pkg_pkg_identity_check(c.cache, publisher, mname, nsroot) != 0)     {
+    if (ct_pkg_ct_PkgStoreNs_pkg_identity_check(c.cache, publisher, mname, nsroot) != 0)     {
         return (-1);
     }
     if (((cache_pub && (strcmp(cache_pub, "ct") == 0)) && (strcmp(publisher, "ct") != 0)))     {
@@ -1167,7 +1171,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_commit(void *self, const char * k
     struct stat st;
     lock_url = 0;
     lock_urlcap = 0;
-    if (ct_pkg_pkgo_dir_digest(_self->arena, src, dig, sizeof(dig)) != 0)     {
+    if (ct_pkg_ct_PkgStoreNs_pkgo_dir_digest(_self->arena, src, dig, sizeof(dig)) != 0)     {
         fprintf(stderr, "ctc: cannot hash '%s'\n", src);
         return (-1);
     }
@@ -1176,14 +1180,14 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_commit(void *self, const char * k
         return (-1);
     }
     existed = 0;
-    store = ct_pkg_pkg_store_dir(publisher, name, version);
+    store = ct_pkg_ct_PkgStoreNs_pkg_store_dir(publisher, name, version);
     if ((!store))     {
         return (-1);
     }
     if (stat(store, (&st)) == 0)     {
         existed = 1;
     }
-    store = ct_pkg_pkg_store_commit(src, publisher, name, version, nsroot, dig);
+    store = ct_pkg_ct_PkgStoreNs_pkg_store_commit(src, publisher, name, version, nsroot, dig);
     if ((!store))     {
         return (-1);
     }
@@ -1436,7 +1440,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_one(void *self, const char * 
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", dir);
         return (-1);
     }
-    if (ct_pkg_pkg_identity_check(dir, publisher, name, nsroot) != 0)     {
+    if (ct_pkg_ct_PkgStoreNs_pkg_identity_check(dir, publisher, name, nsroot) != 0)     {
         return (-1);
     }
     if ((!_self->plan.__pkg_plannerops_vptr->range_ok(&_self->plan, range, ver)))     {
@@ -1877,7 +1881,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
         return 1;
     }
     for (i = 0; i < nlock; i++)     {
-        vdir = ct_pkg_pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
+        vdir = ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
         if ((!vdir))         {
             return 1;
         }
@@ -2529,12 +2533,12 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate(void *self, const cha
             rc = 1;
             continue;
         }
-        if (((ct_pkg_pkgo_dir_digest(arena, src, cdig, sizeof(cdig)) != 0) || (strcmp(cdig, dig) != 0)))         {
+        if (((ct_pkg_ct_PkgStoreNs_pkgo_dir_digest(arena, src, cdig, sizeof(cdig)) != 0) || (strcmp(cdig, dig) != 0)))         {
             fprintf(stderr, "ctc: '%s' does not match ct.lock\n", name);
             rc = 1;
             continue;
         }
-        store = ct_pkg_pkg_store_commit(src, publisher, name, ver, nsroot, dig);
+        store = ct_pkg_ct_PkgStoreNs_pkg_store_commit(src, publisher, name, ver, nsroot, dig);
         if ((!store))         {
             rc = 1;
             continue;

@@ -669,7 +669,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
                 goto refresh_oom;
             continue;
         }
-        if (pkgo_dir_digest(&g_pkg, r->dir, r->dig, sizeof r->dig) != 0) {
+        if (ct_PkgStoreNs::pkgo_dir_digest(&g_pkg, r->dir, r->dig, sizeof r->dig) != 0) {
             ct_PkgTextNs::pkg_text_setf(&g_pkg, &msg, &msgcap,
                           "cannot compute the tree digest of '%s'", r->dir);
             if (ct_IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "package", msg) != 0)
@@ -1145,14 +1145,14 @@ pub static int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, in
         } else if (strcmp(lrows[i].typ, "git") == 0) {
             char *sdir;
             char sdig[80];
-            sdir = pkg_store_pkgdir(lrows[i].full, lrows[i].ver);
+            sdir = ct_PkgStoreNs::pkg_store_pkgdir(lrows[i].full, lrows[i].ver);
             if (!sdir) return 1;
             if (stat(sdir, &st) != 0 || !S_ISDIR(st.st_mode)) {
                 fprintf(stderr, "ctc: '%s' is not installed at '%s'\n", lrows[i].full, sdir);
                 return 1;
             }
             if (locked) {
-                if (pkgo_dir_digest(&g_pkg, sdir, sdig, sizeof sdig) != 0
+                if (ct_PkgStoreNs::pkgo_dir_digest(&g_pkg, sdir, sdig, sizeof sdig) != 0
                     || strcmp(sdig, lrows[i].dig) != 0) {
                     fprintf(stderr, "ctc: '%s' does not match ct.lock\n", lrows[i].full);
                     return 1;

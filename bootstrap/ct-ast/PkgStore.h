@@ -530,9 +530,13 @@ struct pkg_PkgIndex;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
+struct pkg_ct_PkgStoreNs;
+struct pkg_ct_PkgShaNs;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
+struct pkg_ct_PkgShaNsRec;
+struct pkg_ct_PkgStoreNsRec;
 struct pkg_ct_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
@@ -547,6 +551,29 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct pkg_ct_PkgShaNsRecOps_vtbl {
+    int (*sha_collect_rec)(void *, const char *, const char *, struct pkg_ShaPaths *);
+};
+struct pkg_ct_PkgShaNsRecOps_iface {
+    void *self;
+    const struct pkg_ct_PkgShaNsRecOps_vtbl *vt;
+};
+
+struct pkg_ct_PkgStoreNsRecOps_vtbl {
+    int (*pkgo_copy_tree_rec)(void *, struct pkg_Pkg *, const char *, const char *);
+};
+struct pkg_ct_PkgStoreNsRecOps_iface {
+    void *self;
+    const struct pkg_ct_PkgStoreNsRecOps_vtbl *vt;
+};
+
+extern const struct pkg_ct_PkgShaNsRecOps_vtbl ct_pkg_ct_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_vtable;
+extern const struct pkg_ct_PkgStoreNsRecOps_vtbl ct_pkg_ct_PkgStoreNsRec_pkg_ct_PkgStoreNsRecOps_vtable;
+
+struct pkg_ct_PkgStoreNs {
+};
+struct pkg_ct_PkgShaNs {
+};
 struct pkg_PkgStore {
     int unused;
 };
@@ -561,27 +588,35 @@ struct pkg_ShaPaths {
     int n;
     int cap;
 };
-void ct_pkg_sha256_init(struct pkg_Sha256 *);
-void ct_pkg_sha256_block(struct pkg_Sha256 *, const unsigned char *);
-void ct_pkg_sha256_update(struct pkg_Sha256 *, const unsigned char *, size_t);
-void ct_pkg_sha256_final(struct pkg_Sha256 *);
-void ct_pkg_sha256_hex(const struct pkg_Sha256 *, char *);
-int ct_pkg_sha256_file(struct pkg_Sha256 *, const char *, const char *, const struct stat *);
-char * ct_pkg_sha_join(const char *, const char *);
-char * ct_pkg_sha_copy(const char *);
-int ct_pkg_sha_paths_add(struct pkg_ShaPaths *, const char *);
-void ct_pkg_sha_paths_free(struct pkg_ShaPaths *);
-int ct_pkg_sha_collect(const char *, const char *, struct pkg_ShaPaths *);
-void ct_pkg_sha_sort(struct pkg_ShaPaths *);
-int ct_pkg_pkgo_copy_file(struct pkg_Pkg *, const char *, const char *);
-int ct_pkg_pkgo_copy_tree(struct pkg_Pkg *, const char *, const char *);
-int ct_pkg_pkgo_dir_digest(struct pkg_Pkg *, const char *, char *, size_t);
-int ct_pkg_pkgo_ensure_dir(struct pkg_Pkg *, const char *);
-char * ct_pkg_pkg_store_root(void);
-char * ct_pkg_pkg_store_dir(const char *, const char *, const char *);
-char * ct_pkg_pkg_store_pkgdir(const char *, const char *);
-int ct_pkg_pkg_mkdirs(const char *);
-int ct_pkg_pkg_identity_check(const char *, const char *, const char *, const char *);
-char * ct_pkg_pkg_store_commit(const char *, const char *, const char *, const char *, const char *, const char *);
+struct pkg_ct_PkgShaNsRec {
+    const struct pkg_ct_PkgShaNsRecOps_vtbl *__pkg_ct_pkgshansrecops_vptr;
+};
+struct pkg_ct_PkgStoreNsRec {
+    const struct pkg_ct_PkgStoreNsRecOps_vtbl *__pkg_ct_pkgstorensrecops_vptr;
+};
+void ct_pkg_ct_PkgShaNs_sha256_init(struct pkg_Sha256 * s);
+void ct_pkg_ct_PkgShaNs_sha256_block(struct pkg_Sha256 * s, const unsigned char * p);
+void ct_pkg_ct_PkgShaNs_sha256_update(struct pkg_Sha256 * s, const unsigned char * p, size_t n);
+void ct_pkg_ct_PkgShaNs_sha256_final(struct pkg_Sha256 * s);
+void ct_pkg_ct_PkgShaNs_sha256_hex(const struct pkg_Sha256 * s, char * out);
+int ct_pkg_ct_PkgShaNs_sha256_file(struct pkg_Sha256 * s, const char * rel, const char * path, const struct stat * st);
+char * ct_pkg_ct_PkgShaNs_sha_join(const char * a, const char * b);
+char * ct_pkg_ct_PkgShaNs_sha_copy(const char * s);
+int ct_pkg_ct_PkgShaNs_sha_paths_add(struct pkg_ShaPaths * sp, const char * rel);
+void ct_pkg_ct_PkgShaNs_sha_paths_free(struct pkg_ShaPaths * sp);
+struct pkg_ct_PkgShaNsRec * ct_pkg_ct_PkgShaNsRec_get();
+int ct_pkg_ct_PkgShaNs_sha_collect(const char * dir, const char * rel, struct pkg_ShaPaths * sp);
+void ct_pkg_ct_PkgStoreNs_sha_sort(struct pkg_ShaPaths * sp);
+int ct_pkg_ct_PkgStoreNs_pkgo_copy_file(struct pkg_Pkg * self_, const char * src, const char * dst);
+struct pkg_ct_PkgStoreNsRec * ct_pkg_ct_PkgStoreNsRec_get();
+int ct_pkg_ct_PkgStoreNs_pkgo_copy_tree(struct pkg_Pkg * self_, const char * src, const char * dst);
+int ct_pkg_ct_PkgStoreNs_pkgo_dir_digest(struct pkg_Pkg * self_, const char * dir, char * out, size_t cap);
+int ct_pkg_ct_PkgStoreNs_pkgo_ensure_dir(struct pkg_Pkg * self_, const char * path);
+char * ct_pkg_ct_PkgStoreNs_pkg_store_root();
+char * ct_pkg_ct_PkgStoreNs_pkg_store_dir(const char * publisher, const char * name, const char * ver);
+char * ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(const char * full, const char * ver);
+int ct_pkg_ct_PkgStoreNs_pkg_mkdirs(const char * path);
+int ct_pkg_ct_PkgStoreNs_pkg_identity_check(const char * src, const char * publisher, const char * name, const char * nsroot);
+char * ct_pkg_ct_PkgStoreNs_pkg_store_commit(const char * src, const char * publisher, const char * name, const char * ver, const char * nsroot, const char * dig);
 
 #endif

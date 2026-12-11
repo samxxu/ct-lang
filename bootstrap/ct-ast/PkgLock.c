@@ -529,9 +529,13 @@ struct pkg_PkgIndex;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
+struct pkg_ct_PkgStoreNs;
+struct pkg_ct_PkgShaNs;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
+struct pkg_ct_PkgShaNsRec;
+struct pkg_ct_PkgStoreNsRec;
 struct pkg_ct_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
@@ -790,11 +794,11 @@ int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, struct pkg_LockRow * 
             rc = 1;
         }
         else         {
-            if ((vdir = ct_pkg_pkg_store_pkgdir(tok[0], tok[1])) == 0)             {
+            if ((vdir = ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(tok[0], tok[1])) == 0)             {
                 rc = 1;
             }
             else             {
-                if (ct_pkg_pkgo_dir_digest((&pkg_g_pkg), vdir, vdig, sizeof(vdig)) != 0)                 {
+                if (ct_pkg_ct_PkgStoreNs_pkgo_dir_digest((&pkg_g_pkg), vdir, vdig, sizeof(vdig)) != 0)                 {
                     fprintf(stderr, "ctc: '%s' is not installed at '%s'\n", tok[0], vdir);
                     rc = 1;
                 }

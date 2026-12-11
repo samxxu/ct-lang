@@ -535,6 +535,10 @@ pkg	ct_PkgLockNs	host
 pkg	ct_PkgTextBufNs	host
 pkg	ct_PkgTextNs	host
 pkg	ct_PkgCommandNs	host
+pkg	ct_PkgShaNs	host
+pkg	ct_PkgStoreNsRec	host
+pkg	ct_PkgShaNsRec	host
+pkg	ct_PkgStoreNs	host
 cli	Command	row
 cli	Driver	session
 cli	SourceScan	row

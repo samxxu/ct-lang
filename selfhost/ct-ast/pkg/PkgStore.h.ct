@@ -22,6 +22,16 @@ import pkg::PkgMeta;
 #define TEXT_LIMIT     65536
 
 namespace pkg;
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_PkgStoreNs {
+}
+
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_PkgShaNs {
+}
+
 /* A unit file is named after its main type; nothing instantiates it. */
 pub struct PkgStore {
     int unused;
@@ -62,30 +72,10 @@ static const unsigned int g_sha_k[64] = {
     0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
 };
 
-pub void sha256_init(struct Sha256 *s);
-pub void sha256_block(struct Sha256 *s, const unsigned char *p);
-pub void sha256_update(struct Sha256 *s, const unsigned char *p, size_t n);
-pub void sha256_final(struct Sha256 *s);
-pub void sha256_hex(const struct Sha256 *s, char *out);
-pub int sha256_file(struct Sha256 *s, const char *rel, const char *path, const struct stat *st);
-pub char *sha_join(const char *a, const char *b);
-pub char *sha_copy(const char *s);
-pub int sha_paths_add(struct ShaPaths *sp, const char *rel);
-pub void sha_paths_free(struct ShaPaths *sp);
-pub int sha_collect(const char *dir, const char *rel, struct ShaPaths *sp);
-pub void sha_sort(struct ShaPaths *sp);
-pub int pkgo_copy_file(struct Pkg *self, const char *src, const char *dst);
-pub int pkgo_copy_tree(struct Pkg *self, const char *src, const char *dst);
-pub int pkgo_dir_digest(struct Pkg *self, const char *dir, char *out, size_t cap);
-pub int pkgo_ensure_dir(struct Pkg *self, const char *path);
-pub char *pkg_store_root(void);
-pub char *pkg_store_dir(const char *publisher, const char *name, const char *ver);
-pub char *pkg_store_pkgdir(const char *full, const char *ver);
-pub int pkg_mkdirs(const char *path);
-pub int pkg_identity_check(const char *src, const char *publisher, const char *name, const char *nsroot);
-pub char *pkg_store_commit(const char *src, const char *publisher, const char *name, const char *ver, const char *nsroot, const char *dig);
 
-void sha256_init(struct Sha256 *s)
+struct ct_PkgShaNs;
+impl ct_PkgShaNs {
+pub static void sha256_init(struct Sha256 *s)
 {
     s->h[0] = 0x6a09e667;
     s->h[1] = 0xbb67ae85;
@@ -98,7 +88,10 @@ void sha256_init(struct Sha256 *s)
     s->nbuf = 0;
     s->total = 0;
 }
-void sha256_block(struct Sha256 *s, const unsigned char *p)
+}
+struct ct_PkgShaNs;
+impl ct_PkgShaNs {
+pub static void sha256_block(struct Sha256 *s, const unsigned char *p)
 {
     unsigned int w[64];
     unsigned int a, b, c, d, e, f, g, h;
@@ -146,7 +139,10 @@ void sha256_block(struct Sha256 *s, const unsigned char *p)
     s->h[6] = s->h[6] + g;
     s->h[7] = s->h[7] + h;
 }
-void sha256_update(struct Sha256 *s, const unsigned char *p, size_t n)
+}
+struct ct_PkgShaNs;
+impl ct_PkgShaNs {
+pub static void sha256_update(struct Sha256 *s, const unsigned char *p, size_t n)
 {
     size_t i;
     for (i = 0; i < n; i++) {
@@ -154,12 +150,15 @@ void sha256_update(struct Sha256 *s, const unsigned char *p, size_t n)
         s->nbuf++;
         s->total++;
         if (s->nbuf == 64) {
-            sha256_block(s, s->buf);
+            ct_PkgShaNs::sha256_block(s, s->buf);
             s->nbuf = 0;
         }
     }
 }
-void sha256_final(struct Sha256 *s)
+}
+struct ct_PkgShaNs;
+impl ct_PkgShaNs {
+pub static void sha256_final(struct Sha256 *s)
 {
     unsigned char pad[64];
     unsigned long bits;
@@ -170,12 +169,15 @@ void sha256_final(struct Sha256 *s)
     memset(pad, 0, sizeof pad);
     pad[0] = 128;
     k = (s->nbuf < 56) ? 56 - (int)s->nbuf : 120 - (int)s->nbuf;
-    sha256_update(s, pad, (size_t)k);
+    ct_PkgShaNs::sha256_update(s, pad, (size_t)k);
     for (i = 0; i < 8; i++)
         pad[i] = (unsigned char)((bits >> (56 - 8 * (int)i)) & 255);
-    sha256_update(s, pad, 8);
+    ct_PkgShaNs::sha256_update(s, pad, 8);
 }
-void sha256_hex(const struct Sha256 *s, char *out)
+}
+struct ct_PkgShaNs;
+impl ct_PkgShaNs {
+pub static void sha256_hex(const struct Sha256 *s, char *out)
 {
     int i, j;
     unsigned int v;
@@ -186,7 +188,10 @@ void sha256_hex(const struct Sha256 *s, char *out)
     }
     out[64] = 0;
 }
-int sha256_file(struct Sha256 *s, const char *rel, const char *path,
+}
+struct ct_PkgShaNs;
+impl ct_PkgShaNs {
+pub static int sha256_file(struct Sha256 *s, const char *rel, const char *path,
                        const struct stat *st)
 {
     FILE *f;
@@ -195,15 +200,15 @@ int sha256_file(struct Sha256 *s, const char *rel, const char *path,
     char mode[16];
     int ml;
 
-    sha256_update(s, (const unsigned char *)rel, strlen(rel));
+    ct_PkgShaNs::sha256_update(s, (const unsigned char *)rel, strlen(rel));
     b = (unsigned char)'\n';
-    sha256_update(s, &b, 1);
+    ct_PkgShaNs::sha256_update(s, &b, 1);
     if (S_ISDIR(st->st_mode)) {
         /* A directory row only names the entry. Its mode is deliberately not
            hashed: the store copies into 0700 directories (SEC-23), so a
            directory-mode-sensitive digest would reject every correct store. */
         b = (unsigned char)'d';
-        sha256_update(s, &b, 1);
+        ct_PkgShaNs::sha256_update(s, &b, 1);
         return 0;
     }
     /* Only the executable bits survive the store's 0600/0700 normalisation
@@ -211,21 +216,24 @@ int sha256_file(struct Sha256 *s, const char *rel, const char *path,
        previously 0644 package therefore changes the digest; the owner/group/
        other read-write bits are canonicalised by the store by design. */
     ml = snprintf(mode, sizeof mode, "%o", (unsigned)(st->st_mode & 0111u));
-    if (ml > 0) sha256_update(s, (const unsigned char *)mode, (size_t)ml);
+    if (ml > 0) ct_PkgShaNs::sha256_update(s, (const unsigned char *)mode, (size_t)ml);
     b = (unsigned char)'f';
-    sha256_update(s, &b, 1);
+    ct_PkgShaNs::sha256_update(s, &b, 1);
     f = fopen(path, "rb");
     if (!f) return -1;
     c = fgetc(f);
     while (c != EOF) {
         b = (unsigned char)c;
-        sha256_update(s, &b, 1);
+        ct_PkgShaNs::sha256_update(s, &b, 1);
         c = fgetc(f);
     }
     fclose(f);
     return 0;
 }
-char *sha_join(const char *a, const char *b)
+}
+struct ct_PkgShaNs;
+impl ct_PkgShaNs {
+pub static char *sha_join(const char *a, const char *b)
 {
     size_t la, lb;
     char *out;
@@ -240,7 +248,10 @@ char *sha_join(const char *a, const char *b)
     memcpy(out + la + 1, b, lb + 1);
     return out;
 }
-char *sha_copy(const char *s)
+}
+struct ct_PkgShaNs;
+impl ct_PkgShaNs {
+pub static char *sha_copy(const char *s)
 {
     size_t l;
     char *out;
@@ -252,7 +263,10 @@ char *sha_copy(const char *s)
     memcpy(out, s, l + 1);
     return out;
 }
-int sha_paths_add(struct ShaPaths *sp, const char *rel)
+}
+struct ct_PkgShaNs;
+impl ct_PkgShaNs {
+pub static int sha_paths_add(struct ShaPaths *sp, const char *rel)
 {
     int c;
     char **grown;
@@ -268,13 +282,16 @@ int sha_paths_add(struct ShaPaths *sp, const char *rel)
         sp->row = grown;
         sp->cap = c;
     }
-    copy = sha_copy(rel);
+    copy = ct_PkgShaNs::sha_copy(rel);
     if (!copy) return -1;
     sp->row[sp->n] = copy;
     sp->n++;
     return 0;
 }
-void sha_paths_free(struct ShaPaths *sp)
+}
+struct ct_PkgShaNs;
+impl ct_PkgShaNs {
+pub static void sha_paths_free(struct ShaPaths *sp)
 {
     int i;
 
@@ -284,7 +301,41 @@ void sha_paths_free(struct ShaPaths *sp)
     sp->n = 0;
     sp->cap = 0;
 }
-int sha_collect(const char *dir, const char *rel, struct ShaPaths *sp)
+}
+struct ct_PkgShaNs;
+
+/* REF-3c O7.9: `sha_collect` is self-recursive; this trait declaration is
+   its forward prototype (B8).  It sits after the unit's type
+   declarations so a `struct X *` parameter is visible.  The static
+   wrapper on `ct_PkgShaNs` keeps the public call shape; the recursive body
+   lives on its own 0-field object so the main companion stays <=12
+   methods. */
+struct ct_PkgShaNsRec;
+pub trait ct_PkgShaNsRecOps {
+    int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp);
+}
+
+pub struct ct_PkgShaNsRec {
+} use ct_PkgShaNsRecOps;
+
+static struct ct_PkgShaNsRec g_ct_PkgShaNsRec;
+
+impl ct_PkgShaNsRec {
+    pub static struct ct_PkgShaNsRec *get()
+    {
+        return &g_ct_PkgShaNsRec;
+    }
+}
+
+impl ct_PkgShaNs {
+    pub static int sha_collect(const char *dir, const char *rel, struct ShaPaths *sp)
+    {
+        struct ct_PkgShaNsRec *ns = ct_PkgShaNsRec::get();
+        return ns->sha_collect_rec(dir, rel, sp);
+    }
+}
+impl ct_PkgShaNsRecOps for ct_PkgShaNsRec {
+int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
 {
     DIR *d;
     struct dirent *e;
@@ -301,10 +352,10 @@ int sha_collect(const char *dir, const char *rel, struct ShaPaths *sp)
         if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) continue;
         if (strcmp(e->d_name, ".git") == 0 || strcmp(e->d_name, "vendor") == 0) continue;
         if (strcmp(e->d_name, ".ctcache") == 0) continue;
-        full = sha_join(dir, e->d_name);
+        full = ct_PkgShaNs::sha_join(dir, e->d_name);
         if (!full) { rc = -1; break; }
-        if (rel[0]) r = sha_join(rel, e->d_name);
-        else        r = sha_copy(e->d_name);
+        if (rel[0]) r = ct_PkgShaNs::sha_join(rel, e->d_name);
+        else        r = ct_PkgShaNs::sha_copy(e->d_name);
         if (!r) { free(full); rc = -1; break; }
         if (stat(full, &st) != 0) { free(full); free(r); continue; }
         if (S_ISDIR(st.st_mode)) {
@@ -312,10 +363,10 @@ int sha_collect(const char *dir, const char *rel, struct ShaPaths *sp)
                so an empty directory is hashed too (the old walk only saw
                regular files and an empty directory was indistinguishable from
                no directory at all). */
-            if (sha_paths_add(sp, r) != 0) { free(full); free(r); rc = -1; break; }
-            if (sha_collect(full, r, sp) != 0) { free(full); free(r); rc = -1; break; }
+            if (ct_PkgShaNs::sha_paths_add(sp, r) != 0) { free(full); free(r); rc = -1; break; }
+            if (ct_PkgShaNs::sha_collect(full, r, sp) != 0) { free(full); free(r); rc = -1; break; }
         } else if (S_ISREG(st.st_mode)) {
-            if (sha_paths_add(sp, r) != 0) { free(full); free(r); rc = -1; break; }
+            if (ct_PkgShaNs::sha_paths_add(sp, r) != 0) { free(full); free(r); rc = -1; break; }
         }
         free(full);
         free(r);
@@ -323,7 +374,10 @@ int sha_collect(const char *dir, const char *rel, struct ShaPaths *sp)
     closedir(d);
     return rc;
 }
-void sha_sort(struct ShaPaths *sp)
+}
+struct ct_PkgStoreNs;
+impl ct_PkgStoreNs {
+pub static void sha_sort(struct ShaPaths *sp)
 {
     char *tmp;
     int i, j;
@@ -338,14 +392,17 @@ void sha_sort(struct ShaPaths *sp)
         sp->row[j + 1] = tmp;
     }
 }
-    int pkgo_copy_file(struct Pkg *self, const char *src, const char *dst)
+}
+struct ct_PkgStoreNs;
+impl ct_PkgStoreNs {
+    pub static int pkgo_copy_file(struct Pkg *self_, const char *src, const char *dst)
     {
         FILE *in, *out;
         struct stat st;
         int mode;
         char buf[4096];
         size_t n;
-        (void)self;
+        (void)self_;
 
         in = fopen(src, "rb");
         if (!in) return -1;
@@ -368,7 +425,41 @@ void sha_sort(struct ShaPaths *sp)
         if (fclose(out) != 0) return -1;
         return 0;
     }
-    int pkgo_copy_tree(struct Pkg *self, const char *src, const char *dst)
+}
+struct ct_PkgStoreNs;
+
+/* REF-3c O7.9: `pkgo_copy_tree` is self-recursive; this trait declaration is
+   its forward prototype (B8).  It sits after the unit's type
+   declarations so a `struct X *` parameter is visible.  The static
+   wrapper on `ct_PkgStoreNs` keeps the public call shape; the recursive body
+   lives on its own 0-field object so the main companion stays <=12
+   methods. */
+struct ct_PkgStoreNsRec;
+pub trait ct_PkgStoreNsRecOps {
+    int pkgo_copy_tree_rec(struct Pkg *self_, const char *src, const char *dst);
+}
+
+pub struct ct_PkgStoreNsRec {
+} use ct_PkgStoreNsRecOps;
+
+static struct ct_PkgStoreNsRec g_ct_PkgStoreNsRec;
+
+impl ct_PkgStoreNsRec {
+    pub static struct ct_PkgStoreNsRec *get()
+    {
+        return &g_ct_PkgStoreNsRec;
+    }
+}
+
+impl ct_PkgStoreNs {
+    pub static int pkgo_copy_tree(struct Pkg *self_, const char *src, const char *dst)
+    {
+        struct ct_PkgStoreNsRec *ns = ct_PkgStoreNsRec::get();
+        return ns->pkgo_copy_tree_rec(self_, src, dst);
+    }
+}
+impl ct_PkgStoreNsRecOps for ct_PkgStoreNsRec {
+    int pkgo_copy_tree_rec(struct Pkg *self_, const char *src, const char *dst)
     {
         DIR *d;
         struct dirent *e;
@@ -376,7 +467,7 @@ void sha_sort(struct ShaPaths *sp)
         struct stat ds;
         char *s, *t;
         int rc;
-        (void)self;
+        (void)self_;
 
         rc = 0;
         /* SEC-19b: store directories are owner-only (0700). */
@@ -393,8 +484,8 @@ void sha_sort(struct ShaPaths *sp)
             if (strcmp(e->d_name, ".ctcache") == 0) continue;
             /* S1a-0 C2i: source and destination paths grow with the tree, not
                with a 512-byte stack row. */
-            s = sha_join(src, e->d_name);
-            t = sha_join(dst, e->d_name);
+            s = ct_PkgShaNs::sha_join(src, e->d_name);
+            t = ct_PkgShaNs::sha_join(dst, e->d_name);
             if (!s || !t) { free(s); free(t); rc = -1; break; }
             /* F12 / SEC-10: `stat` follows a link, which is how a package
                shipped `.ssh/id_rsa` into the store. `lstat` sees the link
@@ -408,9 +499,9 @@ void sha_sort(struct ShaPaths *sp)
                 break;
             }
             if (S_ISDIR(st.st_mode)) {
-                if (pkgo_copy_tree(self, s, t) != 0) { free(s); free(t); rc = -1; break; }
+                if (ct_PkgStoreNs::pkgo_copy_tree(self_, s, t) != 0) { free(s); free(t); rc = -1; break; }
             } else if (S_ISREG(st.st_mode)) {
-                if (pkgo_copy_file(self, s, t) != 0) { free(s); free(t); rc = -1; break; }
+                if (ct_PkgStoreNs::pkgo_copy_file(self_, s, t) != 0) { free(s); free(t); rc = -1; break; }
             }
             free(s);
             free(t);
@@ -418,7 +509,10 @@ void sha_sort(struct ShaPaths *sp)
         closedir(d);
         return rc;
     }
-    int pkgo_dir_digest(struct Pkg *self, const char *dir, char *out, size_t cap)
+}
+struct ct_PkgStoreNs;
+impl ct_PkgStoreNs {
+    pub static int pkgo_dir_digest(struct Pkg *self_, const char *dir, char *out, size_t cap)
     {
         struct Sha256 sha;
         struct stat st;
@@ -426,46 +520,52 @@ void sha_sort(struct ShaPaths *sp)
         char hex[65];
         char *full;
         int i, rc, w;
-        (void)self;
+        (void)self_;
 
         if (stat(dir, &st) != 0 || !S_ISDIR(st.st_mode)) return -1;
         sp.row = 0;
         sp.n = 0;
         sp.cap = 0;
-        if (sha_collect(dir, "", &sp) != 0) {
-            sha_paths_free(&sp);
+        if (ct_PkgShaNs::sha_collect(dir, "", &sp) != 0) {
+            ct_PkgShaNs::sha_paths_free(&sp);
             return -1;
         }
-        sha_sort(&sp);
-        sha256_init(&sha);
+        ct_PkgStoreNs::sha_sort(&sp);
+        ct_PkgShaNs::sha256_init(&sha);
         rc = 0;
         for (i = 0; i < sp.n; i++) {
-            full = sha_join(dir, sp.row[i]);
+            full = ct_PkgShaNs::sha_join(dir, sp.row[i]);
             if (!full) { rc = -1; break; }
-            if (lstat(full, &st) != 0 || sha256_file(&sha, sp.row[i], full, &st) != 0) {
+            if (lstat(full, &st) != 0 || ct_PkgShaNs::sha256_file(&sha, sp.row[i], full, &st) != 0) {
                 free(full);
                 rc = -1;
                 break;
             }
             free(full);
         }
-        sha_paths_free(&sp);
+        ct_PkgShaNs::sha_paths_free(&sp);
         if (rc != 0) return -1;
-        sha256_final(&sha);
-        sha256_hex(&sha, hex);
+        ct_PkgShaNs::sha256_final(&sha);
+        ct_PkgShaNs::sha256_hex(&sha, hex);
         w = snprintf(out, cap, "sha256:%s", hex);
         if (w < 0 || (size_t)w >= cap) return -1;
         return 0;
     }
-    int pkgo_ensure_dir(struct Pkg *self, const char *path)
+}
+struct ct_PkgStoreNs;
+impl ct_PkgStoreNs {
+    pub static int pkgo_ensure_dir(struct Pkg *self_, const char *path)
     {
         struct stat st;
-        (void)self;
+        (void)self_;
         if (mkdir(path, 0755) == 0) return 0;
         if (stat(path, &st) == 0 && S_ISDIR(st.st_mode)) return 0;
         return -1;
     }
-char *pkg_store_root(void)
+}
+struct ct_PkgStoreNs;
+impl ct_PkgStoreNs {
+pub static char *pkg_store_root(void)
 {
     const char *ct, *home;
 
@@ -478,7 +578,10 @@ char *pkg_store_root(void)
     }
     return ct_PkgTextNs::pkg_pathf(&g_pkg, "%s/.ct", home);
 }
-char *pkg_store_dir(const char *publisher, const char *name, const char *ver)
+}
+struct ct_PkgStoreNs;
+impl ct_PkgStoreNs {
+pub static char *pkg_store_dir(const char *publisher, const char *name, const char *ver)
 {
     char *root;
 
@@ -487,11 +590,14 @@ char *pkg_store_dir(const char *publisher, const char *name, const char *ver)
                 ver ? ver : "");
         return (char *)0;
     }
-    root = pkg_store_root();
+    root = ct_PkgStoreNs::pkg_store_root();
     if (!root) return (char *)0;
     return ct_PkgTextNs::pkg_pathf(&g_pkg, "%s/pkg/%s/%s/%s", root, publisher, name, ver);
 }
-char *pkg_store_pkgdir(const char *full, const char *ver)
+}
+struct ct_PkgStoreNs;
+impl ct_PkgStoreNs {
+pub static char *pkg_store_pkgdir(const char *full, const char *ver)
 {
     char *root;
 
@@ -500,11 +606,14 @@ char *pkg_store_pkgdir(const char *full, const char *ver)
                 ver ? ver : "");
         return (char *)0;
     }
-    root = pkg_store_root();
+    root = ct_PkgStoreNs::pkg_store_root();
     if (!root) return (char *)0;
     return ct_PkgTextNs::pkg_pathf(&g_pkg, "%s/pkg/%s/%s", root, full, ver);
 }
-int pkg_mkdirs(const char *path)
+}
+struct ct_PkgStoreNs;
+impl ct_PkgStoreNs {
+pub static int pkg_mkdirs(const char *path)
 {
     char *tmp;
     size_t i, n;
@@ -523,7 +632,10 @@ int pkg_mkdirs(const char *path)
     }
     return 0;
 }
-int pkg_identity_check(const char *src, const char *publisher,
+}
+struct ct_PkgStoreNs;
+impl ct_PkgStoreNs {
+pub static int pkg_identity_check(const char *src, const char *publisher,
                               const char *name, const char *nsroot)
 {
     char *msg;
@@ -537,7 +649,10 @@ int pkg_identity_check(const char *src, const char *publisher,
     }
     return 0;
 }
-char *pkg_store_commit(const char *src, const char *publisher, const char *name,
+}
+struct ct_PkgStoreNs;
+impl ct_PkgStoreNs {
+pub static char *pkg_store_commit(const char *src, const char *publisher, const char *name,
                               const char *ver, const char *nsroot, const char *dig)
 {
     char *store, *parent;
@@ -545,34 +660,35 @@ char *pkg_store_commit(const char *src, const char *publisher, const char *name,
     struct stat st;
     size_t n;
 
-    if (pkg_identity_check(src, publisher, name, nsroot) != 0) return (char *)0;
-    store = pkg_store_dir(publisher, name, ver);
+    if (ct_PkgStoreNs::pkg_identity_check(src, publisher, name, nsroot) != 0) return (char *)0;
+    store = ct_PkgStoreNs::pkg_store_dir(publisher, name, ver);
     if (!store) return (char *)0;
     parent = ct_PkgTextBufNs::pkgo_text_dup(&g_pkg, store);
     if (!parent) return (char *)0;
     n = strlen(parent);
     while (n > 0 && parent[n - 1] != '/') n--;
     if (n > 0) parent[n - 1] = 0;
-    if (pkg_mkdirs(parent) != 0) {
+    if (ct_PkgStoreNs::pkg_mkdirs(parent) != 0) {
         fprintf(stderr, "ctc: cannot create the package store '%s'\n", parent);
         return (char *)0;
     }
     if (stat(store, &st) == 0) {
-        if (!S_ISDIR(st.st_mode) || pkgo_dir_digest(&g_pkg, store, existed, sizeof existed) != 0
+        if (!S_ISDIR(st.st_mode) || ct_PkgStoreNs::pkgo_dir_digest(&g_pkg, store, existed, sizeof existed) != 0
             || strcmp(existed, dig) != 0) {
             fprintf(stderr, "ctc: store '%s' already exists with a different digest\n", store);
             return (char *)0;
         }
         return store;               /* same version, same bytes: no-op */
     }
-    if (pkgo_copy_tree(&g_pkg, src, store) != 0) {
+    if (ct_PkgStoreNs::pkgo_copy_tree(&g_pkg, src, store) != 0) {
         fprintf(stderr, "ctc: cannot store '%s' at '%s'\n", src, store);
         return (char *)0;
     }
-    if (pkgo_dir_digest(&g_pkg, store, existed, sizeof existed) != 0
+    if (ct_PkgStoreNs::pkgo_dir_digest(&g_pkg, store, existed, sizeof existed) != 0
         || strcmp(existed, dig) != 0) {
         fprintf(stderr, "ctc: the stored tree '%s' does not match the source digest\n", store);
         return (char *)0;
     }
     return store;
+}
 }

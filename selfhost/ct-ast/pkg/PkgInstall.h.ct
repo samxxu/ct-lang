@@ -164,14 +164,14 @@ impl GitFetcherOps for ct_GitFetcher {
             int pdircap;
             pdir = 0;
             pdircap = 0;
-            if (pkgo_ensure_dir(self_arena, hdir) != 0
-                || pkgo_ensure_dir(self_arena, c->root) != 0) {
+            if (ct_PkgStoreNs::pkgo_ensure_dir(self_arena, hdir) != 0
+                || ct_PkgStoreNs::pkgo_ensure_dir(self_arena, c->root) != 0) {
                 fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
                 return -1;
             }
             if (ct_PkgTextNs::pkg_text_printf(self_arena, &pdir, &pdircap, "%s/%s", c->root, cache_pub) != 0)
                 return -1;
-            if (pkgo_ensure_dir(self_arena, pdir) != 0) {
+            if (ct_PkgStoreNs::pkgo_ensure_dir(self_arena, pdir) != 0) {
                 fprintf(stderr, "ctc: cannot create the package cache '%s'\n", pdir);
                 return -1;
             }
@@ -186,8 +186,8 @@ impl GitFetcherOps for ct_GitFetcher {
                             "%s/.git", c->cache) != 0) return -1;
         if (ct_PkgTextNs::pkg_text_printf(self_arena, &c->out, &c->out_cap,
                             "%s/.ct-pkg.out", c->root) != 0) return -1;
-        if (pkgo_ensure_dir(self_arena, hdir) != 0
-            || pkgo_ensure_dir(self_arena, c->root) != 0) {
+        if (ct_PkgStoreNs::pkgo_ensure_dir(self_arena, hdir) != 0
+            || ct_PkgStoreNs::pkgo_ensure_dir(self_arena, c->root) != 0) {
             fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
             return -1;
         }
@@ -466,7 +466,7 @@ impl GitFetcherOps for ct_GitFetcher {
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", c.cache);
             return -1;
         }
-        if (pkg_identity_check(c.cache, publisher, mname, nsroot) != 0) return -1;
+        if (ct_PkgStoreNs::pkg_identity_check(c.cache, publisher, mname, nsroot) != 0) return -1;
         /* PH-77: the official identity is `ct`, so a `ct/<name>` source that
            declares a different publisher is a mis-tagged release, not a
            package we may store under a second identity. */
@@ -726,7 +726,7 @@ impl PkgInstallOps for PkgInstall {
 
         lock_url = 0;
         lock_urlcap = 0;
-        if (pkgo_dir_digest(self->arena, src, dig, sizeof dig) != 0) {
+        if (ct_PkgStoreNs::pkgo_dir_digest(self->arena, src, dig, sizeof dig) != 0) {
             fprintf(stderr, "ctc: cannot hash '%s'\n", src);
             return -1;
         }
@@ -737,10 +737,10 @@ impl PkgInstallOps for PkgInstall {
             return -1;
         }
         existed = 0;
-        store = pkg_store_dir(publisher, name, version);
+        store = ct_PkgStoreNs::pkg_store_dir(publisher, name, version);
         if (!store) return -1;
         if (stat(store, &st) == 0) existed = 1;
-        store = pkg_store_commit(src, publisher, name, version, nsroot, dig);
+        store = ct_PkgStoreNs::pkg_store_commit(src, publisher, name, version, nsroot, dig);
         if (!store) return -1;
         /* SEC-19b: a `https://user:token@host/…` locator must not reach
            ct.lock in the clear; the report keeps the spelling the user saw. */
@@ -988,7 +988,7 @@ impl PkgInstallOps for PkgInstall {
            committed. This used to be checked only inside `pkg_store_commit`,
            i.e. after `get_spec` had already written every dependency into the
            shared store, so a refused get left a partial install behind. */
-        if (pkg_identity_check(dir, publisher, name, nsroot) != 0) return -1;
+        if (ct_PkgStoreNs::pkg_identity_check(dir, publisher, name, nsroot) != 0) return -1;
         if (!self->plan.range_ok(range, ver)) {
             fprintf(stderr, "ctc: %s %s does not satisfy '%s'\n", name, ver, range);
             return -1;
@@ -1383,7 +1383,7 @@ impl PkgInstallFetchOps for PkgInstall {
         for (i = 0; i < nlock; i++) {
             /* S7: every lock row is store-backed; the version directory plus
                the declared ns-root is the include root. */
-            vdir = pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
+            vdir = ct_PkgStoreNs::pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
             if (!vdir) return 1;
             if (strcmp(lrows[i].ns, ".") == 0)
                 lrows[i].ipath = ct_PkgTextBufNs::pkgo_text_dup(arena, vdir);
@@ -1906,13 +1906,13 @@ int migrate(const char *prog)
             rc = 1;
             continue;
         }
-        if (pkgo_dir_digest(arena, src, cdig, sizeof cdig) != 0
+        if (ct_PkgStoreNs::pkgo_dir_digest(arena, src, cdig, sizeof cdig) != 0
             || strcmp(cdig, dig) != 0) {
             fprintf(stderr, "ctc: '%s' does not match ct.lock\n", name);
             rc = 1;
             continue;
         }
-        store = pkg_store_commit(src, publisher, name, ver, nsroot, dig);
+        store = ct_PkgStoreNs::pkg_store_commit(src, publisher, name, ver, nsroot, dig);
         if (!store) {
             rc = 1;
             continue;
