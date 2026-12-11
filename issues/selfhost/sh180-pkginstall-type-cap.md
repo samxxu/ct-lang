@@ -1,0 +1,93 @@
+---
+id: SH-180
+title: "B6b-3：PkgInstall 方法 16 > pinned 15（type-cap 红 + kind 待重分类）"
+status: open
+area: selfhost
+severity: P1
+opened: 2026-12-12
+confirmed-by: REV `review-p42`（S0-07）
+---
+
+# SH-180 · `PkgInstall` 方法数超出 pin
+
+## 来源
+
+B6b 三条容量红之一：[oo-pre-reds.md](../../docs/planning/oo-pre-reds.md) #4、[D-087](../../docs/decisions/D-087.md) §9.2、[任务板](../../docs/planning/oo-task-board.md) S0-07。
+决定口径：结构拆分 / companion，不接受 baseline 放宽。
+
+## 复现（HEAD `c38f415f7`）
+
+```console
+$ python3 tools/type_cap_report.py --type PkgInstall
+PkgInstall fields=10 methods=16 baseline=15 delta=+1
+
+$ python3 tools/type_cap_report.py --check; echo rc=$?
+type_cap_report: FAIL: pkg/PkgInstall: methods 16 > pinned 15 (only-down)
+...
+type_cap_report: FAIL (5 violation(s), 71 pinned type(s))
+rc=1
+```
+
+## 计数与位置
+
+| 项 | 值 |
+| --- | --- |
+| 定义 | `selfhost/ct-ast/pkg/PkgInstall.h.ct:661` `pub struct PkgInstall` |
+| 当前 / pinned | methods **16** / **15**；fields 10 |
+| baseline 行 | `tools/gates/type-cap-baseline.tsv:56`：`pkg	PkgInstall	row	10	15` |
+| type-spec 目标 | kind_before `row` → kind_after `session`（`keep-instance`） |
+
+方法面（16）分布在 3 个 impl：
+
+| impl（起始行） | 方法数 | 方法（行号） |
+| --- | ---: | --- |
+| `impl PkgInstallOps`（674） | 9 | `init`:676、`dispose`:701、`commit`:723、`lock_append`:776、`report_append`:805、`fetch_git`:840、`get_git`:880、`get_spec`:918、`get_one`:969 |
+| `impl PkgInstallFetchOps`（1043） | 3 | `remember_dep`:1045、`get`:1153、`install`:1307 |
+| `impl PkgInstallMainOps`（1542） | 4 | `get_main`:1544、`install_main`:1610、`migrate_v2_legacy`:1814、`migrate`:1942 |
+
+## 增长来源（pin 之后、合法 fix）
+
+`migrate_v2_legacy`（`:1814`）由 `d77a0e401`（SH-175，树摘要加长度前缀、sha256v2 版本化）加入，
+晚于 pin `e44dbb24a` → 15 + 1 = 16。与 SH-178/SH-179 同型：fix 扩大方法面。
+
+## 拆分建议（推荐）
+
+把两个迁移方法整体提取为 companion `PkgMigration`（2 方法 ≤ CAP 12）：
+
+- `PkgMigration`：value，1 字段 `struct Pkg *arena`；
+- 迁入：`migrate_v2_legacy`:1814、`migrate`:1942（`migrate` 在 `:1995` 调 `self->migrate_v2_legacy(prog)`，
+  迁入后同对象内调用）；
+- 依据：两方法只读 `self->arena`（逐行核对：`migrate_v2_legacy` 的 `self->` 只出现 `arena`；
+  `migrate` 只出现 `arena` 与对自己 `migrate_v2_legacy` 的调用），不依赖 install/lock/report 状态；
+- 结果：`PkgInstall` 16 − 2 = **14 ≤ 15**；`PkgMigration` 1 字段 / 2 方法，均 ≤12；
+- 备选：把 `lock_append`:776 / `report_append`:805 提到 `PkgReport`（连同 `lock`/`report` 两个字段），
+  但这两个字段还被 `init`/`dispose`/`commit` 与 get/install 路径使用，改动面更大，列为次选。
+
+## kind 重分类依赖（本 issue 不能单独清零）
+
+与 [SH-179](sh179-lowersession-type-cap.md) 相同：baseline 把 `PkgInstall` 记为 `row`，type-spec 目标是 `session`。
+改 `selfhost/types.tsv` 后 `--check` 会报 `pinned kind changed`（`tools/type_cap_report.py:188`），
+而 `--write-baseline` 拒绝 kind 变更 / 新债（`:234`、`:227`）。清零需：
+
+1. 本 issue：结构拆分（方法 ≤15）；
+2. 独立决定：签字的 baseline kind amend（`row` → `session`），需要尚未实现的 `--amend --decision` 机制。
+
+## 验收（清零后）
+
+```sh
+python3 tools/type_cap_report.py --type PkgInstall   # methods <= 15，delta <= 0
+python3 tools/type_cap_report.py --check             # 不再有 pkg/PkgInstall 行（在 kind amend 之后）
+bash selfhost/check-ast.sh                           # 0 failed
+bash test/pkg/run.sh                                 # 0，包管理行为不变
+```
+
+## 依赖与风险
+
+- 迁移路径涉及旧 lock 格式（v1→v2），行为判据是 `test/pkg/run.sh` 与 SH-175 的夹具；只搬函数不改逻辑。
+- 单提交、可单独 `git revert`；kind amend 与拆分分开提交，避免把 amend 的红算进拆分。
+
+## 关联
+
+- 同族：[SH-179](sh179-lowersession-type-cap.md)（同型）、[SH-152](sh152-type-level-oo-gate.md)。
+- 上游：[D-087](../../docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
+- 来源修复：`d77a0e401`（SH-175）。

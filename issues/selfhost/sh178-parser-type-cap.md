@@ -1,0 +1,98 @@
+---
+id: SH-178
+title: "B6b-1：Parser 方法 17 > pinned 14（type-cap 红）"
+status: open
+area: selfhost
+severity: P1
+opened: 2026-12-12
+confirmed-by: REV `review-p42`（S0-07）
+---
+
+# SH-178 · `Parser` 方法数超出 pin
+
+## 来源
+
+B6b 三条容量红之一：[oo-pre-reds.md](../../docs/planning/oo-pre-reds.md) #2、[D-087](../../docs/decisions/D-087.md) §9.2、[任务板](../../docs/planning/oo-task-board.md) S0-07。
+决定口径：采用结构拆分 / companion，不接受 baseline 放宽（[pre-reds](../../docs/planning/oo-pre-reds.md)）。
+
+## 复现（HEAD `c38f415f7`）
+
+```console
+$ python3 tools/type_cap_report.py --type Parser
+Parser fields=6 methods=17 baseline=14 delta=+3
+
+$ python3 tools/type_cap_report.py --check; echo rc=$?
+type_cap_report: FAIL: grammar/Parser: methods 17 > pinned 14 (only-down)
+...
+type_cap_report: FAIL (5 violation(s), 71 pinned type(s))
+rc=1
+```
+
+## 计数与位置
+
+| 项 | 值 |
+| --- | --- |
+| 定义 | `selfhost/ct-ast/grammar/Parser.h.ct:452` `pub struct Parser` |
+| 当前 / pinned | methods **17** / **14**；fields 6（无变化） |
+| baseline 行 | `tools/gates/type-cap-baseline.tsv:24`：`grammar	Parser	host	6	14` |
+| baseline 锚 | 同文件头 `# baseline: e44dbb24a`（不是最后一次改该 TSV 的提交） |
+
+方法面 17 个，分布在 7 个 impl（行号取 `p85_inventory`）：
+
+| impl（起始行） | 方法数 |
+| --- | ---: |
+| `impl Parser`（486） | 1（`get`:487） |
+| `impl ParseOps for Parser`（4687） | 6（`parse_pat_arg`:4696、`pp_line_check`:4803、`strict_call_check`:4894、`strict_proto_check`:4921、`parse_program`:4941、`parse_func`:5056） |
+| `impl ParseParamsOps for Parser`（5288） | 3（`parse_params`:5301、`parse_record_body`:5512、`record_line_allows_cycle`:5551） |
+| `impl ParseRecordDeclOps for Parser`（5582） | 2（`parse_record_def`:5589、`parse_enum_def`:5826） |
+| `impl ParseTypedefOps for Parser`（6034） | 2（`parse_typedef`:6037、`parse_trait`:6254） |
+| `impl ParseImplDeclOps for Parser`（6414） | 2（`parse_impl`:6417、`parse_impl_inherent`:6698） |
+| `impl ParseImplInstOps for Parser`（6920） | 1（`parse_impl_inst`:6928） |
+
+## 增长来源（pin 之后、合法 fix）
+
+`pp_line_check`、`strict_call_check`、`strict_proto_check` 由 `0ce3280a4`（SH-158，2026-12-11，strict C 边界）加入，
+晚于 pin `e44dbb24a`：
+
+```console
+$ git diff e44dbb24a..HEAD -- selfhost/ct-ast/grammar/Parser.h.ct | grep '^+.*check('
++    int  pp_line_check(void);
++    int  strict_call_check(void);
++    int  strict_proto_check(void);
+```
+
+即 14 + 3 = 17。**这不是 OO 重构新增的方法**，而是 fix 扩大方法面的样本；`only-down` 对任何后续 fix 都不设出口，本条按 pre-reds 决定走拆分，而不是 `--write-baseline`。
+
+## 拆分建议（推荐）
+
+把三个 strict 边界检查整体提取为 companion `ParseStrict`（3 方法 ≤ CAP 12）：
+
+- `ParseStrict`：value，1 字段 `struct Parser *p`（与 `ct_ParseDecl`（`Parser.h.ct:464`）同款回指 host，沿用 R3-2 先例）；
+- 迁入：`pp_line_check`:4803、`strict_call_check`:4894、`strict_proto_check`:4921；
+- 结果：`Parser` 17 − 3 = **14 = pinned**；`ParseStrict` 3 方法 / 1 字段，均 ≤12，无需新 pin；
+- 不选的两条路：
+  - 并入 `ct_ParseState`：它是 `row`（`keep-row`），给 row 加方法即新红；
+  - 并入 `ct_ParseDecl`：它已有 12 方法，+3 = 15 > CAP 12。
+
+登记：新类型要同时进 `module.toml` 的 `types`、`selfhost/types.tsv`、`docs/design/oo-type-spec.tsv`；
+若与 `Parser` 同文件，按 unit-name lint 在文件头注明其为 `Parser` 的附属记录。
+
+## 验收（清零后）
+
+```sh
+python3 tools/type_cap_report.py --type Parser   # methods <= 14，delta <= 0
+python3 tools/type_cap_report.py --check         # 输出中不再有 grammar/Parser 行
+bash selfhost/check-ast.sh                       # 0 failed
+```
+
+## 依赖与风险
+
+- `Parser` 是 `host`，无 kind 变更，不需要 baseline amend；新 companion 低于 CAP 也不触发新 pin。
+- 提取只搬函数、不改 strict 语义；SH-158 的夹具（`check-ast` 内）是回归判据，行为必须不变。
+- 一次提交只含 `Parser.h.ct` + 新类型登记 + 文档；可单独 `git revert`。
+
+## 关联
+
+- 同族：[SH-152](sh152-type-level-oo-gate.md)（类型级对象边界）、[SH-126](sh126-selfhost-large-unit-split-backlog.md)（大单元拆分）。
+- 上游：[D-087](../../docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
+- 来源修复：`0ce3280a4`（SH-158）。

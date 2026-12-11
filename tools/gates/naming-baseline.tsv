@@ -1,0 +1,6 @@
+# naming-baseline v1 (S0-04; only-down ratchet)
+# ct_lower/ct_upper/non_ct_snake/ct_unique only decrease.
+ct_lower	48
+ct_upper	337
+non_ct_snake	0
+ct_unique	323

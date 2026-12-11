@@ -50,7 +50,7 @@ pub struct LCleanup { ... }
 
 规则：
 
-- `c_name` 只出现在 `type-spec.tsv` 的 `c_name` 列；
+- 源码 `#c-name` 是权威；`type-spec.tsv` 的 `c_name` 是登记副本；
 - 源文件不写 `ct_`；
 - `.abi.h` 只引用 `c_name`；
 - 改源名不改 `c_name` 时，C ABI 不变；
