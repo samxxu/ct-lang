@@ -177,9 +177,109 @@ else
 fi
 
 seed="$src/bootstrap/ct-ast"
+seed_manifest="$src/bootstrap/MANIFEST.sha256"
 [ -d "$seed" ] || die "'$src' carries no bootstrap/ct-ast seed; this ref predates the v1.0 seed cutover (use its own install.sh)"
-set -- "$seed"/*.c
-[ -f "$1" ] || die "the seed directory has no C files: $seed"
+
+# SH-157: the seed is a frozen set of regular files pinned by
+# bootstrap/MANIFEST.sha256. Validate the directory and the manifest BEFORE any
+# compile, then build exactly the verified list -- never `"$seed"/*.c`. A glob
+# follows a symbolic link, so `ln -s .hidden_payload zz.c` would compile
+# attacker C with every seeded byte and the manifest untouched; `find -type f`
+# silently skips the link, which is why the old manifest check stayed green.
+# install.sh carries the rules inline (rather than sourcing seed-files.sh)
+# because it also installs refs that predate that file; the rules match it.
+if [ -L "$seed" ]; then
+    die "the seed directory is a symbolic link: $seed (only a regular bootstrap/ct-ast directory is accepted)"
+fi
+if [ -L "$seed_manifest" ] || [ ! -f "$seed_manifest" ]; then
+    die "the seed manifest is missing or not a regular file: $seed_manifest"
+fi
+
+if command -v shasum >/dev/null 2>&1; then
+    seed_sha256() { shasum -a 256 "$1" | awk '{print $1}'; }
+else
+    seed_sha256() { sha256sum "$1" | awk '{print $1}'; }
+fi
+
+oldifs=$IFS
+IFS='
+'
+seed_names=""
+seed_c=""
+for seed_entry in "$seed"/* "$seed"/.[!.]* "$seed"/..?*; do
+    if [ ! -e "$seed_entry" ] && [ ! -L "$seed_entry" ]; then
+        continue
+    fi
+    seed_name=${seed_entry##*/}
+    case $seed_name in
+        .*) IFS=$oldifs; die "hidden file in the seed: $seed_entry (dot files are not seed content)" ;;
+    esac
+    if [ -L "$seed_entry" ] || [ ! -f "$seed_entry" ]; then
+        IFS=$oldifs; die "non-regular entry in the seed: $seed_entry (symbolic links, directories, FIFOs, sockets and devices are refused)"
+    fi
+    case $seed_name in
+        *.c|*.h) ;;
+        *) IFS=$oldifs; die "unexpected file in the seed: $seed_entry (only .c and .h are seed content)" ;;
+    esac
+    seed_stem=${seed_name%.*}
+    case $seed_stem in
+        ''|*[!A-Za-z0-9_.]*) IFS=$oldifs; die "unsafe seed file name: $seed_name" ;;
+    esac
+    case $seed_stem in
+        *..*|.*|*.) IFS=$oldifs; die "unsafe seed file name: $seed_name" ;;
+    esac
+    seed_names="${seed_names}${seed_name}
+"
+    case $seed_name in
+        *.c) seed_c="$seed_c $seed_entry" ;;
+    esac
+done
+IFS=$oldifs
+[ -n "$seed_c" ] || die "the seed directory has no C files: $seed"
+
+seed_man_names=""
+while IFS=' ' read -r seed_digest seed_path seed_extra || [ -n "${seed_digest:-}" ]; do
+    [ -n "$seed_digest" ] || die "blank line in $seed_manifest"
+    [ -z "$seed_extra" ] || die "malformed manifest line: $seed_digest $seed_path $seed_extra"
+    [ -n "$seed_path" ] || die "malformed manifest line: $seed_digest"
+    case $seed_digest in
+        ''|*[!0-9a-f]*) die "the manifest digest is not lowercase hexadecimal: $seed_digest" ;;
+    esac
+    [ ${#seed_digest} -eq 64 ] || die "the manifest digest is not 64 characters: $seed_digest"
+    case $seed_path in
+        bootstrap/ct-ast/*) seed_name=${seed_path#bootstrap/ct-ast/} ;;
+        *) die "the manifest path is outside bootstrap/ct-ast/: $seed_path" ;;
+    esac
+    case $seed_name in
+        .*) die "hidden file in the manifest: $seed_path" ;;
+    esac
+    case $seed_name in
+        *.c|*.h) ;;
+        *) die "unexpected entry in the manifest: $seed_path (only .c and .h are seed content)" ;;
+    esac
+    seed_stem=${seed_name%.*}
+    case $seed_stem in
+        ''|*[!A-Za-z0-9_.]*) die "unsafe seed file name in the manifest: $seed_name" ;;
+    esac
+    case $seed_stem in
+        *..*|.*|*.) die "unsafe seed file name in the manifest: $seed_name" ;;
+    esac
+    if [ -L "$src/$seed_path" ] || [ ! -f "$src/$seed_path" ]; then
+        die "the manifest names a missing or non-regular file: $seed_path"
+    fi
+    seed_got=$(seed_sha256 "$src/$seed_path") \
+        || die "cannot hash the seed file: $seed_path"
+    [ "$seed_got" = "$seed_digest" ] || die "seed file was edited after freezing: $seed_path"
+    seed_man_names="${seed_man_names}${seed_name}
+"
+done <"$seed_manifest"
+
+seed_man_sorted=$(printf '%s' "$seed_man_names" | LC_ALL=C sort)
+seed_dir_sorted=$(printf '%s' "$seed_names" | LC_ALL=C sort)
+seed_dup=$(printf '%s' "$seed_man_sorted" | uniq -d)
+[ -z "$seed_dup" ] || die "duplicate seed manifest entry: $(printf '%s' "$seed_dup" | tr '\n' ' ')"
+[ "$seed_man_sorted" = "$seed_dir_sorted" ] \
+    || die "bootstrap/MANIFEST.sha256 does not list the seed files exactly (manifest and directory disagree)"
 
 # --- 2. pick the C compiler flags ----------------------------------------------
 
@@ -203,7 +303,7 @@ cd "$src"
 
 say "building ct from the bundled seed (bootstrap/ct-ast)"
 # shellcheck disable=SC2086
-"$CC" $cflags -I "$seed" "$seed"/*.c -o "$work/ct" || die "the seed did not build"
+"$CC" $cflags -I "$seed" $seed_c -o "$work/ct" || die "the seed did not build"
 
 # --- 4. install ----------------------------------------------------------------
 

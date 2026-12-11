@@ -88,8 +88,17 @@ find lib/core -name '*.shim.h' -type f | while IFS= read -r h; do
     cp "$h" "$out/$base" || die "cannot copy the shim $h"
 done
 
-nc=$(find "$out" -maxdepth 1 -type f -name '*.c' | wc -l | tr -d ' ')
-nh=$(find "$out" -maxdepth 1 -type f -name '*.h' | wc -l | tr -d ' ')
+# SH-157: never freeze a seed whose content would fail the gate. The emitter
+# must leave a plain set of regular .c/.h files; a symbolic link, directory,
+# hidden or extra entry is refused here instead of being written into the
+# manifest and shipped.
+. "$root/selfhost/seed-files.sh" || die "cannot load selfhost/seed-files.sh"
+if ! out_names=$(seed_names "$out" 2>"$work/out.err"); then
+    sed 's/^/    /' "$work/out.err" >&2
+    die "the emitter produced a seed with a non-regular/hidden/extra entry"
+fi
+nc=$(printf '%s\n' "$out_names" | grep -c '\.c$')
+nh=$(printf '%s\n' "$out_names" | grep -c '\.h$')
 [ "$nc" -gt 0 ] || die "the emitter wrote no .c"
 [ "$nh" -gt 0 ] || die "the emitter wrote no .h"
 

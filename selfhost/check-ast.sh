@@ -551,7 +551,25 @@ seeddir="$root/bootstrap/ct-ast"
 if [ ! -d "$seeddir" ]; then
     echo "  the frozen seed is missing: bootstrap/ct-ast (run selfhost/gen-seed.sh)"; exit 1
 fi
-if ! "$CC" -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I "$seeddir" "$seeddir"/*.c -o "$work/ct-ast" 2>"$work/astb.log"; then
+# SH-157: validate the seed and compile the explicit verified list, never the
+# `*.c` glob (a glob follows a symbolic link and hides dot files).
+. "$root/selfhost/seed-files.sh" || {
+    echo "  cannot load selfhost/seed-files.sh"; exit 1; }
+if ! sh157_seed_list=$(seed_verify "$root" "bootstrap/ct-ast" "$root/bootstrap/MANIFEST.sha256" 2>"$work/seed.err"); then
+    echo "  the seed is not trustworthy; refusing to build ct-ast:"
+    sed 's/^/    /' "$work/seed.err"; exit 1
+fi
+sh157_seed_c=
+while IFS= read -r sh157_n; do
+    [ -n "$sh157_n" ] || continue
+    case $sh157_n in
+        *.c) sh157_seed_c="$sh157_seed_c $seeddir/$sh157_n" ;;
+    esac
+done <<SH157_SEED_EOF
+$sh157_seed_list
+SH157_SEED_EOF
+# shellcheck disable=SC2086
+if ! "$CC" -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I "$seeddir" $sh157_seed_c -o "$work/ct-ast" 2>"$work/astb.log"; then
     echo "  the AST compiler did not build from the seed:"; sed 's/^/    /' "$work/astb.log"; exit 1
 fi
 ok "ct-ast builds from the frozen seed (L0/L1/L2 retired)"

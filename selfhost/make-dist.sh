@@ -48,6 +48,25 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 seed="$root/bootstrap/ct-ast"
 [ -d "$seed" ] || { echo "make-dist: the frozen seed is missing: $seed" >&2; exit 1; }
 
+# SH-157: the artefact must be built from the manifest-verified seed list, not
+# a `*.c` glob (the glob follows a symbolic link planted in the seed).
+. "$root/selfhost/seed-files.sh" || {
+    echo "make-dist: cannot load selfhost/seed-files.sh" >&2; exit 1; }
+if ! dist_seed_list=$(seed_verify "$root" "bootstrap/ct-ast" "$root/bootstrap/MANIFEST.sha256" 2>"$work/seed.err"); then
+    echo "make-dist: the seed is not trustworthy; refusing to build:" >&2
+    sed 's/^/    /' "$work/seed.err" >&2
+    exit 1
+fi
+dist_seed_c=
+while IFS= read -r dist_n; do
+    [ -n "$dist_n" ] || continue
+    case $dist_n in
+        *.c) dist_seed_c="$dist_seed_c $seed/$dist_n" ;;
+    esac
+done <<DIST_SEED_EOF
+$dist_seed_list
+DIST_SEED_EOF
+
 # SH-125 F1: the tarball ships the built-in layer (lib/core) beside the binary,
 # so `ct` must find it without a source tree, a cwd, or a manual CT_CORE_DIR.
 # Link one extra translation unit into the target: before main() it resolves
@@ -110,18 +129,18 @@ if [ -n "$cross" ]; then
     echo "cross: $cross cc -target x86_64-linux-musl -static"
     ZIG_GLOBAL_CACHE_DIR="$work/zigcache" ZIG_LOCAL_CACHE_DIR="$work/zigcache" \
         "$cross" cc -target x86_64-linux-musl -static -O2 -std=c99 -D_DEFAULT_SOURCE \
-        -I "$seed" "$seed"/*.c "$resolve" -o "$work/ct" || {
+        -I "$seed" $dist_seed_c "$resolve" -o "$work/ct" || {
         echo "make-dist: zig cross build failed" >&2; exit 1; }
     linkage="static musl"
 elif [ "$(uname -s)" = "Linux" ]; then
     # A native Linux build is the authority; prefer a static link so the
     # glibc baseline does not leak into the artefact, but fall back with a
     # warning when static libc is absent.
-    if $CC -O2 -std=c99 -D_DEFAULT_SOURCE -static -I "$seed" "$seed"/*.c "$resolve" -o "$work/ct" 2>"$work/link.log"; then
+    if $CC -O2 -std=c99 -D_DEFAULT_SOURCE -static -I "$seed" $dist_seed_c "$resolve" -o "$work/ct" 2>"$work/link.log"; then
         linkage="static"
     else
         echo "make-dist: warning: static link unavailable; using the host glibc" >&2
-        $CC -O2 -std=c99 -D_DEFAULT_SOURCE -I "$seed" "$seed"/*.c "$resolve" -o "$work/ct" || exit 1
+        $CC -O2 -std=c99 -D_DEFAULT_SOURCE -I "$seed" $dist_seed_c "$resolve" -o "$work/ct" || exit 1
         linkage="dynamic (host glibc $(getconf GNU_LIBC_VERSION 2>/dev/null || echo '?'))"
     fi
 else

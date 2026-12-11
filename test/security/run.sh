@@ -49,10 +49,29 @@ if ! CC="$CC" CFLAGS="-Wall -Wextra -std=c99" \
     sed 's/^/    /' "$work/build-ct.log" >&2
     exit 2
 fi
+# SH-157: the second build uses the same manifest-verified explicit list; a
+# `*.c` glob would follow a symbolic link planted in the seed.
+. "$root/selfhost/seed-files.sh" || {
+    echo "security: FAIL (cannot load selfhost/seed-files.sh)" >&2; exit 2; }
+if ! seed_list=$(seed_verify "$root" "bootstrap/ct-ast" "$root/bootstrap/MANIFEST.sha256" 2>"$work/seed.err"); then
+    echo "security: FAIL (the seed is not trustworthy)" >&2
+    sed 's/^/    /' "$work/seed.err" >&2
+    exit 2
+fi
+seed_c=
+while IFS= read -r seed_n; do
+    [ -n "$seed_n" ] || continue
+    case $seed_n in
+        *.c) seed_c="$seed_c $root/bootstrap/ct-ast/$seed_n" ;;
+    esac
+done <<SEED_LIST_EOF
+$seed_list
+SEED_LIST_EOF
 # SEC-01 is a silent global overwrite in a release build; only the sanitized
 # compiler sees it, so one extra build is part of the probe cost.
+# shellcheck disable=SC2086
 if ! "$CC" -std=c99 -D_DEFAULT_SOURCE -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer \
-        -I "$root/bootstrap/ct-ast" "$root"/bootstrap/ct-ast/*.c \
+        -I "$root/bootstrap/ct-ast" $seed_c \
         -o "$ctasan" >"$work/build-asan.log" 2>&1; then
     echo "security: FAIL (the ASAN/UBSAN probe compiler did not build)" >&2
     sed 's/^/    /' "$work/build-asan.log" >&2

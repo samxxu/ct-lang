@@ -10,22 +10,26 @@
 #
 #   0. no harness still builds ct-ast from the L1/L2 chain (v1-PH-0 S2b): the
 #      path probe test/ast/seedpaths.sh scans the run scripts;
-#   1. bootstrap/MANIFEST.sha256 lists every seeded .c/.h and every digest
-#      matches -- a hand edit, an added file or a deleted file is red;
+#   1. the seed is a frozen set of regular .c/.h files under bootstrap/ct-ast:
+#      a symbolic link, directory, FIFO, socket or device, a hidden file, an
+#      extra file, and any digest/hand edit is red (SH-157, seed-files.sh).
+#      The compile list is the verified manifest list, never `"$dir"/*.c`;
 #   2. a plain `cc` build of the seed is warning-free and the binary runs;
 #   3. the seed binary rebuilds ct-ast from selfhost/ct-ast/** and the result is
 #      byte-identical to the seed (round 1);
 #   4. a binary built from round 1 rebuilds it again, also byte-identical
 #      (round 2) -- so the round is a fixpoint, not one lucky emission;
 #   5. a negative case: a copy of the seed with one legal comment appended is
-#      rebuilt and must be rejected. If it is accepted the gate is broken.
+#      rebuilt and must be rejected. If it is accepted the gate is broken;
+#   6. content negatives: a symlink, FIFO, directory, hidden `.c` and extra
+#      file are each refused, while a clean fixture is accepted.
 #
 # Nothing here reads selfhost/l0, selfhost/l1 or selfhost/l2: gate 13 stays
 # independent of the chain that gates 2/3/4/5 keep as their oracle.
 #
 # Usage: bash selfhost/check-seed.sh
 #        CC=clang bash selfhost/check-seed.sh
-# Exit: 0 all six checks pass, 1 any failure.
+# Exit: 0 all seven checks pass, 1 any failure.
 set -u
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -37,18 +41,18 @@ CFLAGS="${CFLAGS:--Wall -Wextra -std=c99} -D_DEFAULT_SOURCE"
 seeddir="$root/bootstrap/ct-ast"
 manifest="$root/bootstrap/MANIFEST.sha256"
 
-if command -v shasum >/dev/null 2>&1; then
-    sha256_of() { shasum -a 256 "$1" | awk '{print $1}'; }
-else
-    sha256_of() { sha256sum "$1" | awk '{print $1}'; }
-fi
-
 work="$(mktemp -d "${CT_SHORT_TMP:-/tmp}/ctseedchk.XXXXXX")" || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 fail=0
 ok()  { printf 'ok   %s\n' "$1"; }
 bad() { printf 'FAIL %s%s\n' "$1" "${2:+: $2}"; fail=$((fail + 1)); }
+
+# SH-157: the seed's content rules live in one place, shared with seed-ct.sh.
+if ! . "$root/selfhost/seed-files.sh"; then
+    printf 'check-seed: FAIL (missing selfhost/seed-files.sh)\n'
+    exit 1
+fi
 
 # ---------------------------------------------------------------------------
 # 0. no harness still builds ct-ast from the L1/L2 chain (v1-PH-0 S2b)
@@ -65,35 +69,39 @@ else
     sed 's/^/    /' "$work/seedpaths.log"
 fi
 
-seed_files() { # dir -> the .c/.h files directly under it, sorted
-    find "$1" -maxdepth 1 -type f \( -name '*.c' -o -name '*.h' \) | LC_ALL=C sort
-}
-
-# compare_seed_tree <expected-dir> <got-dir> <label>
+# compare_seed_tree <expected-dir> <got-dir> <label> [<expected-skip>]
 # Every seeded .c/.h must exist in <got-dir> with identical bytes, and <got-dir>
-# must not carry a .c/.h the seed does not have. .ctcache/ is a build artefact and
-# is ignored on both sides.
+# must not carry a .c/.h the seed does not have. Both sides are read through the
+# shared validator, so a non-regular/hidden/extra entry in the rebuild is red
+# instead of invisible. The rebuild side may carry `.ctcache/`; when the
+# expected side is itself a rebuild (round 2 compares r1 with r2) it may too.
 compare_seed_tree() {
-    exp="$1"; got="$2"; label="$3"; rc=0
-    seed_files "$exp" >"$work/exp.list"
-    seed_files "$got" >"$work/got.list"
-    sed "s|^$exp/||" "$work/exp.list" >"$work/exp.names"
-    sed "s|^$got/||" "$work/got.list" >"$work/got.names"
-    if ! cmp -s "$work/exp.names" "$work/got.names"; then
-        bad "$label" "the rebuilt set differs from the seed (expected $(wc -l <"$work/exp.names" | tr -d ' '), got $(wc -l <"$work/got.names" | tr -d ' '))"
+    exp="$1"; got="$2"; label="$3"; exp_skip="${4:-}"; rc=0
+    if ! exp_names=$(seed_names "$exp" "$exp_skip" 2>"$work/exp.err"); then
+        bad "$label" "the seed side is not a valid seed: $(tail -n 1 "$work/exp.err")"
+        return 1
+    fi
+    if ! got_names=$(seed_names "$got" .ctcache 2>"$work/got.err"); then
+        bad "$label" "the rebuilt tree carries a non-seed entry: $(tail -n 1 "$work/got.err")"
+        return 1
+    fi
+    if [ "$exp_names" != "$got_names" ]; then
+        bad "$label" "the rebuilt set differs from the seed (expected $(printf '%s\n' "$exp_names" | grep -c .), got $(printf '%s\n' "$got_names" | grep -c .))"
         rc=1
     fi
-    while IFS= read -r f; do
-        name="$(basename "$f")"
+    while IFS= read -r name; do
+        [ -n "$name" ] || continue
         if [ ! -f "$got/$name" ]; then
             bad "$label" "the rebuild did not write $name"
             rc=1
-        elif ! cmp -s "$f" "$got/$name"; then
+        elif ! cmp -s "$exp/$name" "$got/$name"; then
             bad "$label" "$name differs from the seed"
-            diff -u "$f" "$got/$name" | head -n 6 | sed 's/^/    /'
+            diff -u "$exp/$name" "$got/$name" | head -n 6 | sed 's/^/    /'
             rc=1
         fi
-    done <"$work/exp.list"
+    done <<COMPARE_EOF
+$exp_names
+COMPARE_EOF
     return "$rc"
 }
 
@@ -104,8 +112,12 @@ rebuild_from() { # seed-dir binary out-dir
 }
 
 # ---------------------------------------------------------------------------
-# 1. the manifest: every seeded file, every digest, no extra, no missing
+# 1. the seed is a frozen set of regular files pinned by the manifest
 # ---------------------------------------------------------------------------
+# SH-157: the old reader used `find -type f` (a symbolic link is invisible) and
+# the old build used `"$seeddir"/*.c` (a symbolic link is followed). The check
+# now validates the whole directory first and returns the explicit, verified
+# file list; nothing is compiled unless that list is trustworthy.
 if [ ! -d "$seeddir" ]; then
     bad "bootstrap/ct-ast is missing (run: bash selfhost/gen-seed.sh)"
     printf 'check-seed: FAIL (no seed; gate 13 is red until S0 lands)\n'
@@ -117,49 +129,40 @@ if [ ! -f "$manifest" ]; then
     exit 1
 fi
 
-seed_files "$seeddir" >"$work/seed.list"
-nseed=$(wc -l <"$work/seed.list" | tr -d ' ')
+if ! seed_list=$(seed_verify "$root" "bootstrap/ct-ast" "$manifest" 2>"$work/seed.err"); then
+    bad "bootstrap/ct-ast is not a trustworthy seed" "$(tail -n 2 "$work/seed.err" | tr '\n' ' ')"
+    sed 's/^/    /' "$work/seed.err"
+    printf 'check-seed: FAIL (seed content invalid; no compile attempted)\n'
+    exit 1
+fi
+nseed=$(printf '%s\n' "$seed_list" | grep -c .)
+nc=$(printf '%s\n' "$seed_list" | grep -c '\.c$')
+nh=$(printf '%s\n' "$seed_list" | grep -c '\.h$')
 if [ "$nseed" -eq 0 ]; then
     bad "bootstrap/ct-ast holds no .c/.h"
     printf 'check-seed: FAIL (empty seed)\n'
     exit 1
 fi
-nc=$(find "$seeddir" -maxdepth 1 -type f -name '*.c' | wc -l | tr -d ' ')
-nh=$(find "$seeddir" -maxdepth 1 -type f -name '*.h' | wc -l | tr -d ' ')
+ok "seed: only regular .c/.h files, no hidden/extra entry, $nc .c + $nh .h pinned by the manifest"
 
-sed "s|^$root/||" "$work/seed.list" >"$work/seed.names"
-# A blank line in the manifest is a mistake, not a separator.
-grep -v '^[[:space:]]*$' "$manifest" >"$work/manifest.lines" || true
-awk '{print $2}' "$work/manifest.lines" | LC_ALL=C sort >"$work/manifest.names"
-if ! cmp -s "$work/seed.names" "$work/manifest.names"; then
-    bad "bootstrap/MANIFEST.sha256 does not list the seeded files exactly" \
-        "$(diff "$work/seed.names" "$work/manifest.names" | head -n 4 | tr '\n' ' ')"
-else
-    bad_digest=0
-    while read -r want path; do
-        [ -n "$path" ] || continue
-        if [ ! -f "$root/$path" ]; then
-            bad "manifest names a missing file" "$path"
-            bad_digest=1
-            continue
-        fi
-        got="$(sha256_of "$root/$path")"
-        if [ "$want" != "$got" ]; then
-            bad "seed file was edited after freezing" "$path"
-            bad_digest=1
-        fi
-    done <"$work/manifest.lines"
-    if [ "$bad_digest" -eq 0 ]; then
-        ok "manifest: $nc .c + $nh .h, every digest matches"
-    fi
-fi
+# The compile list is exactly the verified names -- never a glob (a glob
+# follows a symbolic link and silently hides dot files).
+seed_c=
+while IFS= read -r n; do
+    [ -n "$n" ] || continue
+    case $n in
+        *.c) seed_c="$seed_c $seeddir/$n" ;;
+    esac
+done <<SEED_LIST_EOF
+$seed_list
+SEED_LIST_EOF
 
 # ---------------------------------------------------------------------------
 # 2. a plain cc build of the seed is warning-free and runs
 # ---------------------------------------------------------------------------
 mkdir -p "$work/bin1"
 # shellcheck disable=SC2086
-if ! "$CC" $CFLAGS "$seeddir"/*.c -I "$seeddir" -o "$work/bin1/ct" 2>"$work/cc.log"; then
+if ! "$CC" $CFLAGS $seed_c -I "$seeddir" -o "$work/bin1/ct" 2>"$work/cc.log"; then
     bad "the seed does not build with $CC"
     sed 's/^/    /' "$work/cc.log" | head -n 8
 elif [ -s "$work/cc.log" ]; then
@@ -191,14 +194,29 @@ if [ -x "$work/bin1/ct" ]; then
     fi
 
     mkdir -p "$work/bin2" "$work/r2"
+    r1_c=
+    if ! r1_list=$(seed_names "$work/r1" .ctcache 2>"$work/r1.err"); then
+        bad "round 1 output carries a non-seed entry" "$(tail -n 1 "$work/r1.err")"
+    else
+        while IFS= read -r n; do
+            [ -n "$n" ] || continue
+            case $n in
+                *.c) r1_c="$r1_c $work/r1/$n" ;;
+            esac
+        done <<R1_LIST_EOF
+$r1_list
+R1_LIST_EOF
+    fi
     # shellcheck disable=SC2086
-    if ! "$CC" $CFLAGS "$work/r1"/*.c -I "$work/r1" -o "$work/bin2/ct" 2>"$work/cc2.log"; then
+    if [ -z "$r1_c" ]; then
+        bad "round 1 output holds no .c to build round 2"
+    elif ! "$CC" $CFLAGS $r1_c -I "$work/r1" -o "$work/bin2/ct" 2>"$work/cc2.log"; then
         bad "round 1 output does not build with $CC"
         sed 's/^/    /' "$work/cc2.log" | head -n 8
     elif ! rebuild_from "$work/r1" "$work/bin2/ct" "$work/r2"; then
         bad "round 2 could not rebuild ct-ast"
         sed 's/^/    /' "$work/rebuild.log" | head -n 8
-    elif compare_seed_tree "$work/r1" "$work/r2" "round 2"; then
+    elif compare_seed_tree "$work/r1" "$work/r2" "round 2" .ctcache; then
         ok "round 2: the rebuild is a fixpoint (both rounds byte-identical)"
     fi
 fi
@@ -210,16 +228,29 @@ fi
 # rejection can only come from the byte comparison -- exactly the hand-edit
 # case the gate exists for. This is the gate's own negative fixture; the copy
 # never touches bootstrap/.
-first_c="$(find "$seeddir" -maxdepth 1 -type f -name '*.c' | LC_ALL=C sort | head -n 1)"
+first_c="$(printf '%s\n' "$seed_list" | grep '\.c$' | head -n 1)"
 if [ -z "$first_c" ]; then
     bad "negative case" "no .c to mutate"
 else
     cp -R "$seeddir" "$work/mut"
-    printf '\n/* hand edit: gate 13 negative case */\n' >>"$work/mut/$(basename "$first_c")"
+    printf '\n/* hand edit: gate 13 negative case */\n' >>"$work/mut/$first_c"
     mkdir -p "$work/mutbin" "$work/mutr"
+    mut_c=
+    if mut_list=$(seed_names "$work/mut" 2>"$work/mut.err"); then
+        while IFS= read -r n; do
+            [ -n "$n" ] || continue
+            case $n in
+                *.c) mut_c="$mut_c $work/mut/$n" ;;
+            esac
+        done <<MUT_LIST_EOF
+$mut_list
+MUT_LIST_EOF
+    fi
     mut_red=0
     # shellcheck disable=SC2086
-    if "$CC" $CFLAGS "$work/mut"/*.c -I "$work/mut" -o "$work/mutbin/ct" 2>"$work/mutcc.log"; then
+    if [ -z "$mut_c" ]; then
+        mut_red=1       # a copy that is no longer a valid seed is still red
+    elif "$CC" $CFLAGS $mut_c -I "$work/mut" -o "$work/mutbin/ct" 2>"$work/mutcc.log"; then
         if rebuild_from "$work/mut" "$work/mutbin/ct" "$work/mutr"; then
             # The comparison runs in a subshell so its `bad` calls cannot leak
             # into this gate's own failure count.
@@ -241,6 +272,75 @@ else
         sed 's/^/    /' "$work/neg.log" | head -n 6
     fi
 fi
+
+# ---------------------------------------------------------------------------
+# 6. negative cases: a non-regular, hidden or extra seed entry is red
+# ---------------------------------------------------------------------------
+# SH-157. Each fixture is a tiny valid seed (A.c + A.h + manifest) with one
+# injected entry; the clean fixture is the positive control, so a validator
+# that refuses everything cannot pass. The fixtures never touch bootstrap/.
+neg_root="$work/negseed"
+mkdir -p "$neg_root"
+make_seed_fixture() { # <name> -> prints the fixture root
+    f="$neg_root/$1"
+    mkdir -p "$f/bootstrap/ct-ast" || return 1
+    printf '/* A.c */\n' >"$f/bootstrap/ct-ast/A.c" || return 1
+    printf '/* A.h */\n' >"$f/bootstrap/ct-ast/A.h" || return 1
+    : >"$f/bootstrap/MANIFEST.sha256" || return 1
+    for h in A.c A.h; do
+        printf '%s  bootstrap/ct-ast/%s\n' "$(_seed_sha256 "$f/bootstrap/ct-ast/$h")" "$h" \
+            >>"$f/bootstrap/MANIFEST.sha256" || return 1
+    done
+    printf '%s\n' "$f"
+}
+expect_refused() { # <label> <fixture-root>
+    if seed_verify "$2" bootstrap/ct-ast "$2/bootstrap/MANIFEST.sha256" \
+            >"$work/negseed.out" 2>"$work/negseed.err"; then
+        bad "negative: $1" "the gate accepted it"
+    else
+        ok "negative: $1 is refused ($(tail -n 1 "$work/negseed.err"))"
+    fi
+}
+
+neg_good="$(make_seed_fixture good)" || bad "negative fixtures" "cannot build the clean control"
+if [ -n "${neg_good:-}" ]; then
+    if seed_verify "$neg_good" bootstrap/ct-ast "$neg_good/bootstrap/MANIFEST.sha256" \
+            >/dev/null 2>&1; then
+        ok "negative control: the clean fixture is accepted"
+    else
+        bad "negative control" "the clean fixture was refused"
+    fi
+fi
+
+printf 'int zz_payload(void) { return 0; }\n' >"$neg_root/payload.c"
+make_bad_fixture() { # <name> -> prints the fixture root with one bad entry
+    bf="$neg_root/$1"
+    make_seed_fixture "$1" >/dev/null || return 1
+    case $1 in
+        symlink) ln -s "$neg_root/payload.c" "$bf/bootstrap/ct-ast/zz.c" ;;
+        fifo) mkfifo "$bf/bootstrap/ct-ast/zz.c" ;;
+        dir) mkdir "$bf/bootstrap/ct-ast/zz.c" ;;
+        hidden) printf '/* hidden */\n' >"$bf/bootstrap/ct-ast/.zz.c" ;;
+        extra) printf 'not seed content\n' >"$bf/bootstrap/ct-ast/notes.txt" ;;
+        extra-c) printf '/* extra */\n' >"$bf/bootstrap/ct-ast/zz_extra.c" ;;
+    esac || return 1
+    printf '%s\n' "$bf"
+}
+for neg_name in symlink fifo dir hidden extra extra-c; do
+    case $neg_name in
+        symlink) neg_label="a symbolic link named zz.c" ;;
+        fifo) neg_label="a FIFO named zz.c" ;;
+        dir) neg_label="a directory named zz.c" ;;
+        hidden) neg_label="a hidden file .zz.c" ;;
+        extra) neg_label="an extra file notes.txt" ;;
+        extra-c) neg_label="an extra file zz_extra.c" ;;
+    esac
+    if neg_case="$(make_bad_fixture "$neg_name")"; then
+        expect_refused "$neg_label" "$neg_case"
+    else
+        bad "negative: $neg_label" "cannot build the fixture"
+    fi
+done
 
 echo
 if [ "$fail" -eq 0 ]; then

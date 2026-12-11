@@ -16,8 +16,9 @@
 #  10. selfhost/check-semantics.sh               semantic entry (Phase 19.4: `ct check`)
 #  11. test/docs/check-docs.py                   docs links, version, gate count and phase status
 #  12. selfhost/check-goldens-ast.sh            ct-ast static goldens (L1/L2-free, SH-105)
-#  13. selfhost/check-seed.sh                   frozen seed: manifest, two rebuild rounds
-#                                                byte-identical, hand-edit negative (D-022)
+#  13. selfhost/check-seed.sh                   frozen seed: regular-files-only + manifest,
+#                                                two rebuild rounds byte-identical,
+#                                                hand-edit + content negatives (D-022, SH-157)
 #  14. test/security/run.sh                      security probes (F00); a failing
 #                                                probe makes this script non-zero
 #                                                (TEST-28 FR-03, fail-closed)

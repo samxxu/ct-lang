@@ -18,7 +18,25 @@ bad() { fail=$((fail+1)); printf '  FAIL  %s: %s\n' "$1" "$2"; }
 echo "== build the seed ct =="
 # The seed calls POSIX `lstat` (SEC-10 symlink refusal); glibc hides it under
 # strict `-std=c99`, so ask for the default POSIX/BSD declarations explicitly.
-if $CC -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o "$TMP/ct" 2>"$TMP/build.log"; then
+# SH-157: build the manifest-verified explicit list, never `bootstrap/ct-ast/*.c`
+# (a glob follows a symbolic link and skips dot files).
+. ./selfhost/seed-files.sh || { echo "test/run: FAIL (missing selfhost/seed-files.sh)" >&2; exit 1; }
+if ! seed_list=$(seed_verify "$PWD" "bootstrap/ct-ast" "bootstrap/MANIFEST.sha256" 2>"$TMP/seed.err"); then
+    sed 's/^/    /' "$TMP/seed.err" >&2
+    echo "test/run: FAIL (seed content invalid; no compile attempted)"
+    exit 1
+fi
+seed_c=
+while IFS= read -r seed_n; do
+    [ -n "$seed_n" ] || continue
+    case $seed_n in
+        *.c) seed_c="$seed_c bootstrap/ct-ast/$seed_n" ;;
+    esac
+done <<SEED_LIST_EOF
+$seed_list
+SEED_LIST_EOF
+# shellcheck disable=SC2086
+if $CC -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I bootstrap/ct-ast $seed_c -o "$TMP/ct" 2>"$TMP/build.log"; then
     [ -s "$TMP/build.log" ] && { cat "$TMP/build.log" >&2; bad build "warnings"; } || ok "build (warning-free)"
 else
     cat "$TMP/build.log" >&2; bad build "the seed did not build"; echo "test/run: FAIL"; exit 1
