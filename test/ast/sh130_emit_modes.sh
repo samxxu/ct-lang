@@ -158,6 +158,19 @@ if [ "$rtline" -gt 0 ] && [ -n "$lastmark" ] && [ "$lastmark" -lt "$rtline" ]; t
 else
     bad "user code precedes the runtime" "last marker ${lastmark:-none}, runtime $rtline"
 fi
+# SH-153: this fixture reaches the `String` runtime, whose live counter now
+# uses the `ct_atomic_*` builtins. The helper definitions are emitted in the
+# user unit and are called from the runtime tail, so a static-inline trim that
+# only sees the user section must not drop them (the single product then fails
+# to compile with undeclared `_ct_atomic_*`). Pin the definition, not only the
+# successful build, so the intent survives a future trim change.
+if grep -q 'static inline.*_ct_atomic_load_int' "$single/modes.c" \
+   && grep -q 'static inline.*_ct_atomic_cas_int' "$single/modes.c"; then
+    ok "single product keeps the atomic helpers its runtime calls"
+else
+    bad "single product keeps the atomic helpers its runtime calls" \
+        "missing the static-inline _ct_atomic_load_int/_ct_atomic_cas_int definitions in $single/modes.c"
+fi
 if cc -Wall -Wextra -std=c99 "$single/modes.c" -o "$single/app" \
         >"$work/single.cc" 2>&1; then
     ok "single product builds by itself"
