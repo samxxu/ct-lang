@@ -26,6 +26,8 @@
 | `review_note` | 纠错/例外说明 |
 | `naming` | `ok` / `rename` / `drop` |
 | `pattern` | `host-facade` / `view` / `-` |
+| `ddr` | DDR 路径；排除行为 `-` |
+| `ddr_signed` | `ARCH YYYY-MM-DD`；排除行为 `-` |
 
 ## 2 动作
 

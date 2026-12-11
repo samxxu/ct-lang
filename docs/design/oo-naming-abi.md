@@ -43,7 +43,7 @@ pub struct LCleanup { ... }
 | 源名 | c_name | 说明 |
 | --- | --- | --- |
 | `CheckOpts` | `ct_CheckOpts` | 保持现有 ABI |
-| `OwnDecl` | `ct_OwnDecl` | 保持现有 ABI |
+| `OwnHost` | `ct_OwnHost` | 保持现有 ABI；`ct_OwnDecl` 合并后不保留 |
 | `LCleanup` | `ct_lcleanup` | 历史 C 名，显式保留 |
 | `LExpr` | `ct_lexpr` | 历史 C 名，显式保留 |
 | `TModule` | `TModule` | 已是 C 名 |
