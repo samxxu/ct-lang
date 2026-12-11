@@ -45,3 +45,9 @@ hash 相同，无法检测签名破坏。
 - 同名不同签名 → `ABI_HASH` 不同；
 - consumer 正例；
 - 不改变合法映射。
+
+## 补充（2026-12-11）
+
+- `{a, bc}` 与 `{ab, c}` 产生相同 `ABI_HASH`；
+- 同名不同签名（`int calc(int,int)` vs `double calc(const char*)`）hash 相同；
+- 需按 entry 分隔哈希 return/name/params。

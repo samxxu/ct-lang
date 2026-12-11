@@ -1,0 +1,10 @@
+# Antigravity supply-chain findings (2026-12-11)
+id	area	severity	status	disposition	issue
+P-1	pkg/P0	critical	open	fix	tree digest framing collision	issues/selfhost/sh175-tree-digest-framing.md
+P-2	pkg/P1	high	open	fix	default build/dir lock bypass	issues/selfhost/sh176-pkg-build-verify.md
+P-3	pkg/P2	medium	open	fix	sha_collect exclusions/symlink	issues/selfhost/sh177-sha-collect-exclusions.md
+P-4	release/P1	high	open	fix	release skips dist/seed	issues/ci/ci-22-release-pipeline.md
+P-5	install/P1	high	open	fix	installer/seed manifest	issues/ci/ci-23-installer-seed-manifest.md
+P-6	abi/P1	high	merged	extend SH-161	abi.h self-contained/archive	issues/selfhost/sh161-lib-abi-surface-leak.md
+P-7	abi/P1	high	merged	extend SH-167	ABI_HASH collision	issues/selfhost/sh167-mct-macro-abi-hash.md
+P-8	abi/contract	medium	design	no issue	ct_StepObj NULL/UAF	-

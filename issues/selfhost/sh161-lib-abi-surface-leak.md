@@ -42,3 +42,11 @@
 - `.abi.h` 缺 `size_t`/stdint 自包含；
 - archive 可导出未契约的 `pub`/method/bridge；
 - `ABI_HASH` 全签名问题归 SH-167。
+
+## 补充（2026-12-11）
+
+- `.abi.h` 未 include `<stdint.h>`/`<stddef.h>`，`size_t`/`uint32_t` 不可独立编译；
+- `const struct Item *` 未前向声明；
+- `enum E;` 在 `-Wpedantic` 下非法；
+- archive 的 131 个内部/vtable/bridge 符号仍可从 `.a` 链接；
+- 多 archive `--whole-archive`/`.so` 会重复定义 core 符号。
