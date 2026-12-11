@@ -332,6 +332,7 @@ impl ct_PuUnit {
     ct_PsUtilNs::set_path(path);
     g_pe_sym->scope()->path = path;
     un = &prog->unit_table.units[u];
+    un->atomic_used = 0;
     un->fn_start = g_pe_sym->fns()->nfunc;
     un->tr_start = g_pe_sym->adt()->ntraits;
     un->call_start = g_pe_parse->tables.ncalls;
@@ -603,6 +604,7 @@ impl ct_PuUnit {
     ct_PuCfg::init();
     (void)path;
     un = &out_program->unit_table.units[opts->unit];
+    un->atomic_used = 0;
     un->node_start = g_pe_arena->nnode();
     oc0 = ast::ct_CallTempsNs::calltemps_noutconv();
     at0 = ast::ct_CallTempsNs::calltemps_nargtemp();
@@ -611,7 +613,15 @@ impl ct_PuUnit {
     g_pe_sup->ps_set_has_stmt_expr( 0);
     g_pe_sup->ps_set_has_agginit( 0);
     un->builtin_map_used = 0;
-    un->prog = grammar::ct_ParserApiNs::ct_parse_program();
+    {
+        /* SH-153: the parse-wide flag is the OR over units; this unit's own
+           lowering is captured separately so the emitter can be precise. */
+        int prev_atomic = g_pe_sym->fns()->atomic_used;
+        g_pe_sym->fns()->atomic_used = 0;
+        un->prog = grammar::ct_ParserApiNs::ct_parse_program();
+        un->atomic_used = g_pe_sym->fns()->atomic_used;
+        g_pe_sym->fns()->atomic_used = prev_atomic || un->atomic_used;
+    }
     un->builtin_map_used = g_pe_sup->ps_builtin_map_used();
     un->has_stmt_expr = g_pe_sup->ps_has_stmt_expr();
     un->has_agginit = g_pe_sup->ps_has_agginit();

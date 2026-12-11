@@ -8,7 +8,12 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=189066 io_cap=4096
+     emitted_before=49115 emitted_after=189090 io_cap=4096
+     (SH-153 后复测：发射 C 189066 -> 189090（+24：`String` 存活计数改用
+      `atomic` 后，只有真正 lower 原子内建的单元带 helper 块（多单元形态由
+      单元级标记决定，不再给每个 unit 加块）；编译器侧的 unit 级标记、
+      single 裁剪与 C99 兼容扫描使自身发射净 +24 行；切片清单仍为 76，
+      seed 两轮逐字节不变）
      (SH-156 后复测：发射 C 188771 -> 189066（+295：普通局部 use-Drop 宿主的
       登记/出口 Drop、`?` 错误边物化与 LIR 值局部回落；切片清单仍为 76，
       seed 两轮逐字节不变）

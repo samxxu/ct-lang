@@ -33,50 +33,10 @@ struct ct_str_hdr {
 void ct_String_Drop_drop(void *);
 int ct_String_len(struct String *);
 void ct_String_release(struct String *);
-#define _Atomic(T) T
 static struct { struct ct_str_hdr h; char d[sizeof("golden")]; } ct_str_lit_8664 __attribute__((unused)) = { { -1, 0 }, "golden" };
 static __attribute__((unused)) int ct_twice(int);
 int main(void);
-static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {
-    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);
-}
-static inline __attribute__((unused)) void _ct_atomic_store_int(_Atomic(int) *p, int v) {
-    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);
-}
-static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {
-    return __atomic_compare_exchange_n((int *)p, e, v, 0,
-                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
-}
-static inline __attribute__((unused)) long _ct_atomic_load_long(_Atomic(long) *p) {
-    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);
-}
-static inline __attribute__((unused)) void _ct_atomic_store_long(_Atomic(long) *p, long v) {
-    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);
-}
-static inline __attribute__((unused)) _Bool _ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {
-    return __atomic_compare_exchange_n((long *)p, e, v, 0,
-                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
-}
-static inline __attribute__((unused)) _Bool _ct_atomic_load_bool(_Atomic(_Bool) *p) {
-    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);
-}
-static inline __attribute__((unused)) void _ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {
-    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);
-}
-static inline __attribute__((unused)) _Bool _ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {
-    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,
-                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
-}
-static inline __attribute__((unused)) void *_ct_atomic_load_ptr(_Atomic(void *) *p) {
-    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);
-}
-static inline __attribute__((unused)) void _ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {
-    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);
-}
-static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {
-    return __atomic_compare_exchange_n((void **)p, e, v, 0,
-                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
-}
+#define _Atomic(T) T
 /* test/goldens/ast/sh130/emit.ct:3 */
 static __attribute__((unused)) int ct_twice(int n) {
     return (n * 2);
@@ -93,6 +53,15 @@ int main(void) {
 /* ---- ct runtime (lib/core) ---- */
 
 static __attribute__((unused)) void ct_str_live_add(int);
+
+static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {
+    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);
+}
+
+static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {
+    return __atomic_compare_exchange_n((int *)p, e, v, 0,
+                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
 
 static _Atomic(int) ct_str_live = 0;
 void ct_String_Drop_drop(void *self) {

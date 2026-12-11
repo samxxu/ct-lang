@@ -3564,12 +3564,13 @@ impl ModuleBuildOps for ct_ModuleBuild {
                     cmdcap = 0;
                     if (mm->program.unit_table.units[r->u].is_map) continue;
                     if (ct_EmitBoundaryPlan::unit_dead_builtin(r->u)) continue;
-                    /* Phase 41: _Atomic needs C11. Keep the user's explicit
-                       gnu99/c11 choice; lift the default c99 only when an
-                       atomic builtin was actually lowered. */
+                    /* SH-153: the emitted atomic block carries the
+                       `#define _Atomic(T) T` C99 compatibility line and is
+                       driven by the `__atomic_*` builtins, so a Ct product
+                       stays a C99 product even when it contains atomics.
+                       `ct_cstd_scan_file` still lifts real C11 constructs
+                       (a user shim's own `_Atomic`, ...) when it sees them. */
                     cstd = mm->opts.std_flag ? mm->opts.std_flag : "-std=c99";
-                    if (ct_BndScan::atomic_used() && strcmp(cstd, "-std=c99") == 0)
-                        cstd = "-std=c11";
                     src = program::prog_fmt("%s/%s.c", mm->program.outdir, mm->program.unit_table.units[r->u].base);
                     obj = program::prog_fmt("%s/%s.o", mm->program.outdir, mm->program.unit_table.units[r->u].base);
                     if (!ccp || !ccp[0]) ccp = "cc";

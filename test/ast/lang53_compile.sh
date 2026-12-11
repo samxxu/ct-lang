@@ -8,8 +8,8 @@
 # that product: the emitter tags layer bodies with `/*@ct-lib*/` and the trim
 # keeps one only when a user / glue item names it. This fixture pins:
 #
-#   A3a  `hello_single` compile-mode single is <= 150 lines (the signed-off
-#        budget; v1.3.0 measured 1293);
+#   A3a  `hello_single` compile-mode single is <= 170 lines (the signed-off
+#        budget; v1.3.0 measured 1293; SH-153 adds the atomic helper block);
 #   A3b  it builds warning-free, prints `Hello, Ct!`, exits 0 -- and produces
 #        exactly the bytes the `ct build` executable prints for the same
 #        source;
@@ -34,7 +34,7 @@ ok()  { pass=$((pass + 1)); printf 'ok   %s\n' "$1"; }
 bad() { fail=$((fail + 1)); printf 'FAIL lang53-compile: %s%s\n' "$1" "${2:+: $2}" >&2; }
 
 src="$root/test/ast/emit_size/hello_single.ct"
-budget=150
+budget=170
 
 # ---- A3a: the line budget -------------------------------------------------
 mkdir -p "$work/one"

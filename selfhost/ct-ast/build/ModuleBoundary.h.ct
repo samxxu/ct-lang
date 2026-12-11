@@ -437,10 +437,24 @@ pub static int ct_cstd_scan_file(const char *path, int *mask)
     FILE *f;
     int c, d, state, n;
     char *tok;
+    char *line;
+    int atomic_compat = 0;
 
     if (!path || !mask) return 1;
     f = fopen(path, "rb");
     if (!f) return 0;
+    /* SH-153: the emitter's atomic block starts with the C99 compatibility
+       line `#define _Atomic(T) T`, so the `_Atomic(...)` spellings after it are
+       a macro, not a C11 construct. Detect it in one line pass before the
+       token scan; a real C11 `_Atomic` in a file without that line still
+       counts. */
+    line = (char *)malloc(256);
+    if (!line) { fclose(f); return 1; }
+    while (fgets(line, 256, f)) {
+        if (strstr(line, "#define _Atomic(T) T")) { atomic_compat = 1; break; }
+    }
+    free(line);
+    rewind(f);
     /* A heap token row keeps the scanner out of the fixed-C-array ratchet:
        `tools/dogfood_metrics.py` counts `char x[N]` as the C idiom the tree
        is removing, and this scanner adds a new one otherwise. */
@@ -502,7 +516,7 @@ pub static int ct_cstd_scan_file(const char *path, int *mask)
             }
         }
         tok[n] = 0;
-        if (strcmp(tok, "_Atomic") == 0) *mask |= CT_CSTD_ATOMIC;
+        if (strcmp(tok, "_Atomic") == 0 && !atomic_compat) *mask |= CT_CSTD_ATOMIC;
         else if (strcmp(tok, "_Alignas") == 0) *mask |= CT_CSTD_ALIGNAS;
         else if (strcmp(tok, "_Static_assert") == 0) *mask |= CT_CSTD_STATIC_ASSERT;
         else if (strcmp(tok, "_Generic") == 0) *mask |= CT_CSTD_GENERIC;

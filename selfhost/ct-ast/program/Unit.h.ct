@@ -70,4 +70,9 @@ pub struct Unit {
        puts that mapping's prologue into this unit's `.c` and its shim root on
        the cc line; an unused built-in mapping stays byte-invisible. */
     int  builtin_map_used;
+    /* SH-153: this unit's own parse lowered a `ct_atomic_*` builtin. The
+       emitter writes the static inline helper block only into a unit that
+       needs it (compile mode: a unit the plan actually emits), instead of
+       every product carrying it just because the built-in layer was parsed. */
+    int  atomic_used;
 }

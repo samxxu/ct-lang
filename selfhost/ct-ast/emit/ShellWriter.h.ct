@@ -352,7 +352,7 @@ impl ShellWriterOps for ShellWriter {
                 fprintf(self->ctx->host->env.out, "%s\n", t);
             }
         }
-        if (self->ctx->host->env.sym->fns()->atomic_used) {
+        if (self->ctx->host->view.units[u].atomic_used) {
             fputs(
     "/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n"
     "#define _Atomic(T) T\n"
