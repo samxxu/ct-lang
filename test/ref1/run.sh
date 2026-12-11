@@ -883,6 +883,13 @@ section_ref3c() {
     # red/green pair; the last one also checks 190 -> 87.
     run "O7.9 pkg unit shape" \
         python3 test/ref1/check_o79_units.py
+    # O7.10 (build/ast/cli/lex/main closeout): the last 87 free functions land
+    # on static-only namespaces; `main` stays `entry`, the two main helpers
+    # move to a private namespace, Driver keeps its C ABI + body-hook
+    # exceptions, and UnitGraph recursion gets a trait prototype + wrapper.
+    # `LANDED` grows one unit per red/green pair; the last one checks 87 -> 0.
+    run "O7.10 build/ast/cli/lex/main unit shape" \
+        python3 test/ref1/check_o710_units.py
 }
 
 section_r6revdep() {
