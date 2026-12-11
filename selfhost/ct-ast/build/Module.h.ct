@@ -649,7 +649,7 @@ impl ModuleOps for Module {
            it. The shim auto-detection above treats a missing file as "no
            shim", which is right for a user unit but wrong for a layer member:
            the generated C would fail later, in cc, with no source position. */
-        if (check_boundary_in_builtin_layer() && self->program.unit_table.units[u].is_hdr
+        if (ct_CheckBoundaryNs::check_boundary_in_builtin_layer() && self->program.unit_table.units[u].is_hdr
             && !self->program.unit_table.units[u].has_shim) {
             char *needle = program::ct_BuildApiNs::prog_fmt(
                 "#include \"%s.shim.h\"", self->program.unit_table.units[u].base);
@@ -666,7 +666,7 @@ impl ModuleOps for Module {
            valid while this loop walks it. */
         rb = ct_BndImports::imports_base();
         self->path = path;
-        check_boundary_set_path(self->path);
+        ct_CheckBoundaryNs::check_boundary_set_path(self->path);
         ct_EmitBoundaryCfg::set_path(self->path);
         if (ct_BndImports::scan_imports(path) != 0) return -1;
         nrels = ct_BndImports::import_count(rb);
@@ -724,7 +724,7 @@ impl ModuleOps for Module {
            charged for its dependencies' imports. */
         ct_BndImports::imports_restore(rb, nrels);
         self->path = path;
-        check_boundary_set_path(self->path);
+        ct_CheckBoundaryNs::check_boundary_set_path(self->path);
         ct_EmitBoundaryCfg::set_path(self->path);
         /* Type aliases visible here: every `pub` alias of a unit in this unit's
            transitive import closure (the same reachability the map lookup and
@@ -1334,7 +1334,7 @@ void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void
     g_module.cache = (struct Cache *)cache;
     /* S2: the type/memory session is owned by the check entry, not by
        the module facade; the historical void* pair is forwarded once. */
-    check_boundary_bind(ty, mem);
+    ct_CheckBoundaryNs::check_boundary_bind(ty, mem);
     if (!g_mslices.units->units) {
         g_mslices.units->units = calloc(MAX_UNITS, sizeof(*g_mslices.units->units));
         if (!g_mslices.units->units) {
@@ -2648,7 +2648,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
                 if (!(*ct_BndTables::map_at(mi)).is_static || !(*ct_BndTables::map_at(mi)).type_host)
                     continue;
                 pm = ct_BndTables::map_at(mi);
-                pk = check_boundary_type_key_text(pm->host_type);
+                pk = ct_CheckBoundaryNs::check_boundary_type_key_text(pm->host_type);
                 if (!pk) continue;
                 for (mj = 0; mj < ct_BndTables::map_count(); mj++) {
                     struct MapTable *bm;
@@ -2657,7 +2657,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
                     if (!(*ct_BndTables::map_at(mj)).is_static || !(*ct_BndTables::map_at(mj)).type_host)
                         continue;
                     bm = ct_BndTables::map_at(mj);
-                    bk = check_boundary_type_key_text(bm->host_type);
+                    bk = ct_CheckBoundaryNs::check_boundary_type_key_text(bm->host_type);
                     if (!bk || strcmp(bk, pk) != 0) continue;
                     for (bi = 0; bi < pm->nb; bi++)
                         for (bj = 0; bj < bm->nb; bj++)
@@ -2822,7 +2822,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         /* a diagnostic raised while emitting this unit must name this unit: the
            error store reads `mem->path`, the capacity messages the symbol table scope path */
         m->path = m->program.unit_table.units[u].path;
-        check_boundary_set_path(m->path);
+        ct_CheckBoundaryNs::check_boundary_set_path(m->path);
         ct_BndCfg::set_path(m->path);
         ct_EmitBoundaryCfg::bind_io_mask(g_mslices.units->io_header_mask( u));
         if (ct_EmitBoundaryRun::unit(u) != 0) {
@@ -3955,7 +3955,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
         ct_BndCfg::reset_run();
         /* S2: the own/leak ledger and the diagnostic store belong to the check
            entry's session now; the entry returns a checkpoint as data. */
-        if (check_boundary_reset(&mm->program, mm->opts.check_mode,
+        if (ct_CheckBoundaryNs::check_boundary_reset(&mm->program, mm->opts.check_mode,
                                  mm->opts.types_level) != 0) {
             fprintf(stderr, "ctc: the check session is not bound\n");
             r->rc = 1;
@@ -4018,11 +4018,11 @@ impl ModuleLoadOps for ct_ModuleLoad {
         /* SH-125 F2: the layer's provenance, not its directory name. Only the
            loop below (which asks `find_builtin`, so CT_CORE_DIR / CT_STD_DIR /
            the repo default decide) raises this flag. */
-        check_boundary_set_in_builtin_layer(0);
+        ct_CheckBoundaryNs::check_boundary_set_in_builtin_layer(0);
         mm->program.computed_live = 0;
         mm->program.tgraph_done = 0;
         ct_EmitBoundaryCfg::clear_builtins();
-        check_boundary_set_in_builtin_layer(1);
+        ct_CheckBoundaryNs::check_boundary_set_in_builtin_layer(1);
         {
             char *bpath;
             int bi;
@@ -4079,7 +4079,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
         }
         /* SH-125 F2: the layer is loaded; the inputs that follow are ordinary
            units again, whatever their paths look like. */
-        check_boundary_set_in_builtin_layer(0);
+        ct_CheckBoundaryNs::check_boundary_set_in_builtin_layer(0);
 
         /* v1-PH-2 S6b: every template row created so far belongs to the
            built-in layer. A user unit's `enum Option<T>` may shadow only these

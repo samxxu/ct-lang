@@ -496,6 +496,7 @@ struct semantics_ct_CheckEntryNs;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
+struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
@@ -772,7 +773,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     }
     mysrc = (char *)(ct_semantics_ct_BndCfg_source());
     mysrclen = ct_semantics_ct_BndCfg_source_len();
-    if (((ct_build_check_boundary_in_builtin_layer() && _self->program.unit_table.units[u].is_hdr) && (!_self->program.unit_table.units[u].has_shim)))     {
+    if (((ct_build_ct_CheckBoundaryNs_check_boundary_in_builtin_layer() && _self->program.unit_table.units[u].is_hdr) && (!_self->program.unit_table.units[u].has_shim)))     {
         char * needle = ct_program_ct_BuildApiNs_prog_fmt("#include \"%s.shim.h\"", _self->program.unit_table.units[u].base);
         if (strstr(mysrc, needle) != 0)         {
             char * dir;
@@ -784,7 +785,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     }
     rb = ct_semantics_ct_BndImports_imports_base();
     _self->path = path;
-    ct_build_check_boundary_set_path(_self->path);
+    ct_build_ct_CheckBoundaryNs_check_boundary_set_path(_self->path);
     ct_build_ct_EmitBoundaryCfg_set_path(_self->path);
     if (ct_semantics_ct_BndImports_scan_imports(path) != 0)     {
         return (-1);
@@ -831,7 +832,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     }
     ct_semantics_ct_BndImports_imports_restore(rb, nrels);
     _self->path = path;
-    ct_build_check_boundary_set_path(_self->path);
+    ct_build_ct_CheckBoundaryNs_check_boundary_set_path(_self->path);
     ct_build_ct_EmitBoundaryCfg_set_path(_self->path);
     {
         struct build_UnitGraph g;
@@ -2753,7 +2754,7 @@ static __attribute__((unused)) void ct_build_ct_ModuleUnits_build_ModuleUnitsOps
                 continue;
             }
             pm = ct_semantics_ct_BndTables_map_at(mi);
-            pk = ct_build_check_boundary_type_key_text(pm->host_type);
+            pk = ct_build_ct_CheckBoundaryNs_check_boundary_type_key_text(pm->host_type);
             if ((!pk))             {
                 continue;
             }
@@ -2767,7 +2768,7 @@ static __attribute__((unused)) void ct_build_ct_ModuleUnits_build_ModuleUnitsOps
                     continue;
                 }
                 bm = ct_semantics_ct_BndTables_map_at(mj);
-                bk = ct_build_check_boundary_type_key_text(bm->host_type);
+                bk = ct_build_ct_CheckBoundaryNs_check_boundary_type_key_text(bm->host_type);
                 if (((!bk) || (strcmp(bk, pk) != 0)))                 {
                     continue;
                 }
@@ -2993,7 +2994,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
     }
     const char * why;
     m->path = m->program.unit_table.units[u].path;
-    ct_build_check_boundary_set_path(m->path);
+    ct_build_ct_CheckBoundaryNs_check_boundary_set_path(m->path);
     ct_semantics_ct_BndCfg_set_path(m->path);
     ct_build_ct_EmitBoundaryCfg_bind_io_mask(build_g_mslices.units->__build_moduleunitsops_vptr->io_header_mask(build_g_mslices.units, u));
     if (ct_build_ct_EmitBoundaryRun_unit(u) != 0)     {
@@ -4421,7 +4422,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
     mm->program.unit_table.nunits = 0;
     ct_semantics_ct_BuildChecksNs_build_checks_arena_reset(mm->ctx.arena);
     ct_semantics_ct_BndCfg_reset_run();
-    if (ct_build_check_boundary_reset((&mm->program), mm->opts.check_mode, mm->opts.types_level) != 0)     {
+    if (ct_build_ct_CheckBoundaryNs_check_boundary_reset((&mm->program), mm->opts.check_mode, mm->opts.types_level) != 0)     {
         fprintf(stderr, "ctc: the check session is not bound\n");
         r->rc = 1;
         return 1;
@@ -4456,11 +4457,11 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
     (void)(mm);
     ct_semantics_ct_BndScan_set_builtin_tmpl_hi(CAP_LIMIT);
     ct_build_builtin_layer_init((&mm->builtins));
-    ct_build_check_boundary_set_in_builtin_layer(0);
+    ct_build_ct_CheckBoundaryNs_check_boundary_set_in_builtin_layer(0);
     mm->program.computed_live = 0;
     mm->program.tgraph_done = 0;
     ct_build_ct_EmitBoundaryCfg_clear_builtins();
-    ct_build_check_boundary_set_in_builtin_layer(1);
+    ct_build_ct_CheckBoundaryNs_check_boundary_set_in_builtin_layer(1);
     {
         char * bpath;
         int bi;
@@ -4523,7 +4524,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
             }
         }
     }
-    ct_build_check_boundary_set_in_builtin_layer(0);
+    ct_build_ct_CheckBoundaryNs_check_boundary_set_in_builtin_layer(0);
     {
         ct_semantics_ct_BndScan_set_builtin_tmpl_hi(ct_semantics_ct_BndScan_builtin_tmpl_hi());
     }
@@ -5180,7 +5181,7 @@ void ct_build_ct_module_bind(void * arena, void * lex, void * sym, void * ty, vo
     (void)(p);
     ct_program_ct_BuildCtxNs_build_ctx_bind((&build_g_module.ctx), arena, sym);
     build_g_module.cache = (struct build_Cache *)(cache);
-    ct_build_check_boundary_bind(ty, mem);
+    ct_build_ct_CheckBoundaryNs_check_boundary_bind(ty, mem);
     if ((!build_g_mslices.units->units))     {
         build_g_mslices.units->units = calloc(MAX_UNITS, sizeof((*build_g_mslices.units->units)));
         if ((!build_g_mslices.units->units))         {

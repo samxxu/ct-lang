@@ -395,6 +395,7 @@ struct semantics_ct_CheckEntryNs;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
+struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
@@ -552,16 +553,18 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct build_ct_CheckBoundaryNs {
+};
 struct build_CheckBoundary {
     int unused;
 };
-void ct_build_check_boundary_bind(void *, void *);
-int ct_build_check_boundary_reset(struct program_Program *, int, int);
-void ct_build_check_boundary_set_path(const char *);
-int ct_build_check_boundary_in_builtin_layer(void);
-void ct_build_check_boundary_set_in_builtin_layer(int);
-int ct_build_check_boundary_iface_type_text(const char *, const char * *);
-int ct_build_check_boundary_type_has_array_init(const char *);
-const char * ct_build_check_boundary_type_key_text(const char *);
+void ct_build_ct_CheckBoundaryNs_check_boundary_bind(void * ty, void * mem);
+int ct_build_ct_CheckBoundaryNs_check_boundary_reset(struct program_Program * prog, int check_mode, int types_level);
+void ct_build_ct_CheckBoundaryNs_check_boundary_set_path(const char * path);
+int ct_build_ct_CheckBoundaryNs_check_boundary_in_builtin_layer();
+void ct_build_ct_CheckBoundaryNs_check_boundary_set_in_builtin_layer(int on);
+int ct_build_ct_CheckBoundaryNs_check_boundary_iface_type_text(const char * type, const char * * tout);
+int ct_build_ct_CheckBoundaryNs_check_boundary_type_has_array_init(const char * type);
+const char * ct_build_ct_CheckBoundaryNs_check_boundary_type_key_text(const char * in);
 
 #endif
