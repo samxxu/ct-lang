@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c`（REF-3 的 unit 级收口；无 phase 号、不 bump、不打 tag） |
-| 状态 | **计划（2026-12-10）；O7.0 裁定已签（[D-067](../decisions/D-067.md)）；工具/口径/壳登记已落地（[O7.0 落地记录](ref3c-o70-landing.md)）；O7.1 已交付（2026-12-10）：`method_count` 读固有 impl、178 条 → 0、1,425 → 1,247（[O7.1 落地记录](ref3c-o71-landing.md)）；O7.2 已交付（2026-12-10）：137 条 → 0、1,247 → 1,110（[O7.2 落地记录](ref3c-o72-landing.md)）；O7.3 已交付（2026-12-10）：236 条 → 0、1,110 → 874（[O7.3 落地记录](ref3c-o73-landing.md)）；O7.4 已交付（2026-12-10）：116 条 → 0、874 → 758（[O7.4 落地记录](ref3c-o74-landing.md)）；O7.5 已交付（2026-12-10）：150 条 → 0、758 → 608（[O7.5 落地记录](ref3c-o75-landing.md)）；O7.6 已交付（2026-12-10）：134 条 → 0、608 → 474（[O7.6 落地记录](ref3c-o76-landing.md)）；O7.7 已交付（2026-12-11）：197 条 → 0、474 → 277（[O7.7 落地记录](ref3c-o77-landing.md)）；**O7.8–O7.11 已交付（2026-12-11）：277 → 0、`pure` 26 → 0、baseline 只剩注释头**（[O7.8–O7.11 落地记录](ref3c-o78-o711-landing.md)）** |
+| 状态 | **完成（2026-12-11）**：277 → 0；`pure` 0；baseline 0 数据行；118 tagged 全 ffi/entry/callback |
 | 性质 | selfhost 结构重构；不改语言特性、C ABI、诊断、用户可见行为 |
 | 基线 | `v1.6.0` 线；审计时 HEAD `64873bb76`（`v1.6.0-6-g64873bb76`）；`ct-free-baseline.tsv` 头 `# baseline: d31b11ef9` |
 | 依据 | [REF-3](ref3-oo-unitization.md) · [REF-3b](ref3b-type-level-oo.md) · [类型级审计](../reviews/2026-12-09-selfhost-type-oo-audit.md) · [开工前阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [SH-152](../../issues/selfhost/sh152-type-level-oo-gate.md) |
