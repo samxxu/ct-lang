@@ -64,7 +64,7 @@ ct install                           # 打印带 -I / cflags / ldflags 的构建
   [language-spec §4.51](language-spec.md#451-泛型-struct固有方法与内置容器phase-29)。
 - **「加一个包」**：写 `ct.pkg`（`publisher` + `ns-root`），用 `tools/package.sh` 发布到
   `ct-pkg/index`；消费端 `ct get <pub>/<name>`。不要把包源码 vendored 进项目。
-- **「索引格式是什么」**：六字段 `name version publisher url tag sha256:<hex>`；五字段旧行
+- **「索引格式是什么」**：六字段 `name version publisher url tag sha256v2:<hex>`；五字段旧行
   可解析但没有 `publisher`、不能落 store。见 [ct-pkg-index](ct-pkg-index.md)。
 
 ## 6. 文档地图

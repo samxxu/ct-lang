@@ -157,10 +157,10 @@ MVS（取满足范围的最低版本）。
 索引是纯文本、空白分隔的六字段行：
 
 ```text
-name version publisher git-url tag sha256:<64 hex>
+name version publisher git-url tag sha256v2:<64 hex>
 ```
 
-五字段旧行（`name version git-url tag sha256:<hex>`，无 `publisher`）**按行硬错**：请求命中即失败并
+五字段旧行（`name version git-url tag sha256v2:<hex>`，无 `publisher`）**按行硬错**：请求命中即失败并
 提示六字段，索引里其余六字段行不受影响（契约 v1，[D-014](decisions/D-014.md) 第 5 条）；
 生成端已停止产出。字段与信任模型见 [ct-pkg-index](ct-pkg-index.md)。
 
@@ -172,7 +172,7 @@ name version publisher git-url tag sha256:<64 hex>
 
 | 来源 | 信任来源 | 校验 | 失败行为 |
 | --- | --- | --- | --- |
-| 命名包 `ct/<name>`、`<pub>/<name>` | 调用方显式给出的索引 / URL / 本地目录 | 索引行的 `tag` + `sha256` 与拉到的内容比对；索引本身**无签名** | 索引不可读、缺行或摘要不符即硬错；不因缺索引回落到裸名 |
+| 命名包 `ct/<name>`、`<pub>/<name>` | 调用方显式给出的索引 / URL / 本地目录 | 索引行的 `tag` + `sha256v2` 与拉到的内容比对；索引本身**无签名** | 索引不可读、缺行或摘要不符即硬错；不因缺索引回落到裸名 |
 | 显式 URL / 本地目录 | 调用方写下的地址 | 直接按来源取内容，`ct.lock` 钉住摘要 | 地址不可达或摘要不符即硬错 |
 
 - **没有内置 pin 强校验**：本构建不携带官方版本、tag 或摘要；要更强保证，用显式 URL，并让
@@ -194,12 +194,17 @@ ct index verify ./index      # 只读：逐行校验索引；不联网、不写 
 ct index verify ./index --json   # 同一判定，CI 可解析（退出码 0/1/2）
 ```
 
-索引行是 **六字段** `name version publisher git-url tag sha256:<64 lowercase hex>`。
+索引行是 **六字段** `name version publisher git-url tag sha256v2:<64 lowercase hex>`。
 **五字段旧行按行硬错**（[D-014](decisions/D-014.md) 第 5 条）：`ct get` 的请求解析命中旧行即失败
 （`index row for '<spec> <version>' is legacy (five fields); a six-field row is required`），
 同一文件里的六字段行照常可用；`ct index verify` 扫描整份索引，逐行给出行号与类别
 （`legacy-five-field` / `field-count` / `identity` / `tag-version` / `digest` / `duplicate`）。
 发布前置：index 仓先清零旧行，再发带硬错的 `ct`。
+
+> SH-175（v1.7.6）起树摘要版本化为 `sha256v2:`（长度前缀框架）。旧
+> `sha256:<64 hex>` 行仍能被解析，但不再被当作当前摘要：`ct index verify`
+> 报 `digest`（legacy），`ct get --index` 明确拒绝；lock 侧由 `ct migrate`
+> 重钉 v2。索引发布方需用 `ct index refresh` 或等价工具重新生成。
 
 `ct update` 对旧官方身份 `std/std` 只报错、不改写（本构建没有可解析的 pin 目标）；`ct verify`
 对旧身份只告警 `legacy publisher 'std'`，不判失败。`ct install` / `ct build` 永不重写锁。
@@ -426,7 +431,7 @@ B 只在多实现且方法被每个参与 impl 都标 `ABI` 时出现；单实�
 
 - store：`$CT_HOME/pkg/<publisher>/<name>/<version>/`（`CT_HOME` 默认 `$HOME/.ct`）；同版本重装
   摘要相同即 no-op、不同即硬错且不覆盖；不同版本目录可并存。
-- v2 lock 每行七字段 `<pub>/<name> <version> <type> <locator> <commit|-> <ns-root> <sha256:…>`；
+- v2 lock 每行七字段 `<pub>/<name> <version> <type> <locator> <commit|-> <ns-root> <sha256v2:…>`；
   S7 后不再写 `vendor/`；旧工程迁移见 §8。
 - **`ct build` 默认读 `./ct.lock`**：v2 git 行自动补 `-I $CT_HOME/pkg/<pkg>/<ver>/<ns-root>`，
   v2 `dir` 行使用本地路径并在 stderr 打 `note: '<pkg>' resolves to the local directory (dev override)`。

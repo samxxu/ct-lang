@@ -2,6 +2,46 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.6（2026-12-11）
+
+> patch：**供应链安全缺陷修复**（SH-175）——树摘要把每条记录写成
+> `<rel>\n<mode>f<bytes>`，没有长度或结束分隔。把一个文件的字节拆成两个
+> 文件可以保持整条流不变，`ct get --index` / `ct verify` /
+> `ct build --locked` 都会继续通过。现在树摘要按记录框架化并版本化为
+> `sha256v2:`；旧 `sha256:` 仍可解析，但任何消费者都不会把它当成当前
+> 摘要，而是明确报 legacy 并指向 `ct migrate`。正常包摘要稳定；用户语法、
+> C ABI、`ABI_VERSION` 与既有诊断码不变。
+
+### 树摘要框架化（`sha256v2:`）
+
+- `sha256_file` 改为长度前缀记录：`<path-len>:<path>`，目录接 `d`，文件接
+  `<mode-len>:<mode>f<bytes-len>:<bytes>`；树头只写一次 `ct-tree-v2\n`。
+  路径/模式/内容都由显式长度定界，文件内容无法再拼出相邻记录头，拆分/
+  合并文件会改变摘要。
+- 新增 `sha_paths_check`：空路径、绝对路径、`.`/`..` 分量、重复路径、
+  超过 `TEXT_LIMIT` 的超大记录在摘要开始前拒绝；文件按 stat 长度精确读取，
+  hashing 期间长度变化即失败。
+- 输出前缀 `sha256v2:<64 hex>`；`sha256:<64 hex>` 仍被解析（索引/lock 不会
+  把它当语法错误），但 lock/verify/`--locked` 明确报 legacy 并要求
+  `ct migrate`，索引行报 legacy 并要求重新生成，store 写入/去重拒绝旧摘要。
+- `ct migrate` 成为显式迁移入口：v1 lock 用旧 v1 流校验一次后重钉 v2；
+  已是 v2、但行内仍是 `sha256:` 的 lock 从 store 重算并重写该行。store 不
+  持久化摘要，迁移后按 v2 重算；旧摘要不再被静默信任。
+
+### 测试
+
+- 新增 `test/pkg/sh175_framing.sh`：构造 `a.txt = "hello\n" + "b.txt\n0f" +
+  "BBBB"` 与拆分树，要求摘要不同，且 `ct get --index` / `ct verify` /
+  `ct build --locked` 三者拒绝拆分树；旧 `sha256:` lock/index 必须被识别并
+  可 `ct migrate`；`test/pkg/sh175_paths.ct` 覆盖空/重复/超大记录负例。
+- conformance 新建 `test/package-conformance/pkg/v2/`（v1 留作历史），pkg18/
+  regen 的独立 shell 摘要实现同步 v2，第三方 fixture 与 p77/p83/pkg19/
+  security 的期望前缀改为 `sha256v2:`。
+- 红证（`baseline: 3c2541571`）：拆分树与原树同为
+  `sha256:ccee9e7b…`，三个消费者全部通过，`sh175: 1 passed, 10 failed`；
+  实现 `d3484ece8` + `dd90e91a8` 后 `sh175: 12 passed, 0 failed`，pkg `169 passed, 0 failed`，
+  conformance v2 `19 passed, 0 failed`。
+
 ## v1.7.5（2026-12-11）
 
 > patch：**供应链安全缺陷修复**（SH-157）——`bootstrap/ct-ast` 用
