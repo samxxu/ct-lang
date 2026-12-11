@@ -23,7 +23,7 @@
 #         CC=gcc bash test/security/run.sh
 #
 # Covered: SEC-01, SEC-03, SEC-04, SEC-05, SEC-07, SEC-09, SEC-10,
-#          SEC-11, SEC-12, SEC-13, SEC-17, SEC-18, SEC-19.
+#          SEC-11, SEC-12, SEC-13, SEC-17, SEC-18, SEC-19, SEC-20.
 
 set -u
 
@@ -532,6 +532,153 @@ sec19() {
     return 0
 }
 
+# SEC-20 (SH-158) - the strict C boundary was checked with tok_prefix("#include")
+# / "#define" on the raw directive line, so one space (`# include`, `# define`)
+# skipped every rule. An object-like macro could carry `extern`, `__asm__` or
+# `__attribute__((constructor))` into the output, and a bare C prototype or an
+# implicit `system()` call passed as an ordinary Ct program. The strict policy
+# must be an allow-list over a normalised directive line, object-like bodies
+# must stay constants, a prototype without a definition is bare C, and a call
+# with no declaration is refused while the legal include/define and forward
+# declaration forms keep working.
+sec20() {
+    d="$1"
+    fx="$d/fx"
+    rm -rf "$fx"
+    mkdir -p "$fx" || { why="cannot create the fixture root"; return 1; }
+
+    # s20_bad <label> <file> <needle>: compile must exit 1 with the needle.
+    s20_bad() {
+        if ( cd "$fx" && env -u CT_C_BOUNDARY "$ct" "$2" -o "$d/out.c" ) \
+                >"$d/o" 2>"$d/e"; then
+            why="$1 was accepted"
+            return 1
+        fi
+        if ! grep -qF "$3" "$d/e"; then
+            why="$1 refused for the wrong reason: $(head -n 1 "$d/e")"
+            return 1
+        fi
+        return 0
+    }
+    s20_ok() {
+        if ! ( cd "$fx" && env -u CT_C_BOUNDARY "$ct" "$2" -o "$d/out.c" ) \
+                >"$d/o" 2>"$d/e"; then
+            why="$1 was rejected: $(head -n 1 "$d/e")"
+            return 1
+        fi
+        return 0
+    }
+    s20_check_ok() {
+        if ! ( cd "$fx" && env -u CT_C_BOUNDARY "$ct" check "$2" ) \
+                >"$d/o" 2>"$d/e"; then
+            why="$1 was rejected: $(head -n 1 "$d/e")"
+            return 1
+        fi
+        return 0
+    }
+
+    # 1. the whitespace variants reach the same strict checks.
+    cat >"$fx/space_include.ct" <<'CT'
+# include <stdlib.h>
+int main(void) { return 0; }
+CT
+    cat >"$fx/space_define.ct" <<'CT'
+# define EVIL_ADD(a,b) ((a)+(b))
+int main(void) { return 0; }
+CT
+    cat >"$fx/space_raw.ct" <<'CT'
+# ct-raw
+int side = 1;
+# ct-endraw
+int main(void) { return 0; }
+CT
+    # 2. an object-like body may not splice a declaration, attribute or asm.
+    cat >"$fx/inject_extern.ct" <<'CT'
+# define INJ extern int system(const char *cmd);
+INJ
+int main(void) { return system("true"); }
+CT
+    cat >"$fx/inject_asm.ct" <<'CT'
+# define RAW_ASM __asm__ volatile("" ::: "memory")
+int main(void) { RAW_ASM; return 0; }
+CT
+    cat >"$fx/inject_attr.ct" <<'CT'
+# define CTOR __attribute__((constructor))
+CTOR void init(void) { system("true"); }
+int main(void) { return 0; }
+CT
+    # 3. bare C: a prototype with no definition, and an implicit call.
+    cat >"$fx/bare_proto.ct" <<'CT'
+int abs(int x);
+int main(void) { return abs(-1); }
+CT
+    cat >"$fx/implicit_call.ct" <<'CT'
+int main(void) { system("true"); return 0; }
+CT
+    # 4. an unknown directive is outside the strict allow-list.
+    cat >"$fx/pragma.ct" <<'CT'
+# pragma once
+int main(void) { return 0; }
+CT
+    # 5. legal forms: object-like constants, a forward declaration with its
+    #    definition, the unit's own shim, and canonical `.m.ct` prologues.
+    cat >"$fx/good.ct" <<'CT'
+# define K 3
+# define SLOTS (K * 2)
+int add(int a, int b);
+int add(int a, int b) { return a + b; }
+int main(void) { printf("%d\n", add(K, SLOTS)); return 0; }
+CT
+    : >"$fx/own.shim.h"
+    cat >"$fx/own.ct" <<'CT'
+# include "own.shim.h"
+int main(void) { return 0; }
+CT
+    cat >"$fx/ok.m.ct" <<'CT'
+#	include <stdint.h>
+# /* canonical */ define K 3
+CT
+    cat >"$fx/bad_fn.m.ct" <<'CT'
+# define F(x) ((x) + 1)
+CT
+    cat >"$fx/bad_inj.m.ct" <<'CT'
+# define INJ extern int system(const char *cmd);
+CT
+
+    s20_bad "strict '# include'" space_include.ct "forbids '#include'" || return 1
+    s20_bad "strict '# define F(x)'" space_define.ct "function-like '#define'" || return 1
+    s20_bad "strict '# ct-raw'" space_raw.ct "forbids #ct-raw" || return 1
+    s20_bad "object-like extern injection" inject_extern.ct "injects C declarations" || return 1
+    s20_bad "object-like asm injection" inject_asm.ct "injects C declarations" || return 1
+    s20_bad "object-like attribute injection" inject_attr.ct "injects C declarations" || return 1
+    s20_bad "bare C prototype" bare_proto.ct "prototype without a definition" || return 1
+    s20_bad "implicit C call" implicit_call.ct "undeclared function 'system'" || return 1
+    s20_bad "unknown strict directive" pragma.ct "allows only '#include'" || return 1
+    s20_ok  "constant macros and a Ct forward declaration" good.ct || return 1
+    s20_ok  "the unit's own shim include" own.ct || return 1
+    s20_check_ok "canonical .m.ct prologue" ok.m.ct || return 1
+    # The .m.ct prologue keeps the old prohibitions through the same reader.
+    if ( cd "$fx" && env -u CT_C_BOUNDARY "$ct" check bad_fn.m.ct ) \
+            >"$d/o" 2>"$d/e"; then
+        why="a spaced function-like .m.ct macro was accepted"
+        return 1
+    fi
+    if ! grep -qF "object-like macros only" "$d/e"; then
+        why="the .m.ct function-like refusal is not through the shared reader: $(head -n 1 "$d/e")"
+        return 1
+    fi
+    if ( cd "$fx" && env -u CT_C_BOUNDARY "$ct" check bad_inj.m.ct ) \
+            >"$d/o" 2>"$d/e"; then
+        why="a spaced object-like .m.ct injection was accepted"
+        return 1
+    fi
+    if ! grep -qF "constant object-like macros" "$d/e"; then
+        why="the .m.ct object-like refusal is missing: $(head -n 1 "$d/e")"
+        return 1
+    fi
+    return 0
+}
+
 # ---------------------------------------------------------------- run them
 run_case SEC-01 sec01
 run_case SEC-03 sec03
@@ -545,6 +692,7 @@ run_case SEC-13 sec13
 run_case SEC-17 sec17
 run_case SEC-18 sec18
 run_case SEC-19 sec19
+run_case SEC-20 sec20
 
 printf '\nsecurity probes: %d PASS, %d EXPECTED-FAIL\n' "$pass" "$efail"
 if [ "$efail" -ne 0 ]; then
