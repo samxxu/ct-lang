@@ -186,7 +186,11 @@ S0 → S1 → S2
 
 S0 做 baseline；S0.5 做 DDR；S1 才改 TModule。
 
-## 9 S0.5 退出条件
+## 9 执行层阻塞 → battle
+
+执行层争议按 [oo-blocker-battle-policy.md](oo-blocker-battle-policy.md) 立 battle；普通编译错误由 DEV 修，不进 battle。
+
+## 10 S0.5 退出条件
 
 S0.5 不是“写完就行”，必须：
 
@@ -201,7 +205,7 @@ S0.5 不是“写完就行”，必须：
 5. 至少 3 条负例变红；
 6. W1（TModule/S1–S3 类型）先冻结，W2 其余；不得等 517 全写完才开 S1。
 
-## 10 REV 发现的剩余缺口
+## 11 REV 发现的剩余缺口
 
 - `c_name` 目前只是 TSV 列，没有语言/emitter 机制；S5.5 交付前 B5 不得宣称完成；
 - 90 处 `#ct-raw` 需要显式映射；
