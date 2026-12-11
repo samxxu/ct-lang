@@ -16,6 +16,48 @@
 #endif
 #define CT_STR_ERRNO_CLEAR() (CT_STR_ERRNO = 0)
 #endif
+/* C99: an atomic object is a plain object driven by the __atomic builtins. */
+#define _Atomic(T) T
+static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {
+    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) void _ct_atomic_store_int(_Atomic(int) *p, int v) {
+    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {
+    return __atomic_compare_exchange_n((int *)p, e, v, 0,
+                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) long _ct_atomic_load_long(_Atomic(long) *p) {
+    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) void _ct_atomic_store_long(_Atomic(long) *p, long v) {
+    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) _Bool _ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {
+    return __atomic_compare_exchange_n((long *)p, e, v, 0,
+                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) _Bool _ct_atomic_load_bool(_Atomic(_Bool) *p) {
+    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) void _ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {
+    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) _Bool _ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {
+    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,
+                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) void *_ct_atomic_load_ptr(_Atomic(void *) *p) {
+    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) void _ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {
+    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {
+    return __atomic_compare_exchange_n((void **)p, e, v, 0,
+                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
 struct ct_buf;
 struct ct_str_append_view;
 struct ct_str_append_hdr;
@@ -84,12 +126,14 @@ static __attribute__((unused)) void ct_Msg_release(struct Msg *self) {
 }
 
 /* PH-80: immortal String literal headers */
-static struct { struct ct_str_hdr h; char d[sizeof("hi")]; } ct_str_lit_7702 __attribute__((unused)) = { { -1, 0 }, "hi" };
+static struct { struct ct_str_hdr h; char d[sizeof("hi")]; } ct_str_lit_7717 __attribute__((unused)) = { { -1, 0 }, "hi" };
 
 static __attribute__((unused)) void ct_str_write(void *, const char *, int, int) __attribute__((unused));
 static __attribute__((unused)) void * ct_str_stdout(void) __attribute__((unused));
 
 struct Str ct_str_view(const char *, int);
+
+static __attribute__((unused)) void ct_str_live_add(int);
 
 int main(void);
 
@@ -99,7 +143,7 @@ struct Str ct_String_as_str(struct String *);
 
 void ct_String_puts(struct String *);
 
-static int ct_str_live = 0;
+static _Atomic(int) ct_str_live = 0;
 
 void ct_Str_puts(struct Str *self) {
     struct Str *_self = self;
@@ -147,7 +191,7 @@ void ct_String_release(struct String *self) {
     }
     h->refs = (h->refs - 1);
     if (h->refs == 0)     {
-        ct_str_live = (ct_str_live - 1);
+        ct_str_live_add((-1));
         free(h);
     }
     _self->ptr = 0;
@@ -181,8 +225,14 @@ struct Str ct_str_view(const char * p, int len) {
     return v;
 }
 
+static __attribute__((unused)) void ct_str_live_add(int delta) {
+    int old = _ct_atomic_load_int((&ct_str_live));
+    while ((!_ct_atomic_cas_int((&ct_str_live), (&old), (old + delta))))     {
+    }
+}
+
 int main(void) {
-    struct Msg m = ((struct Msg){ .tag = 0, .u = { .Text = { .body = (((struct String){ (char *)ct_str_lit_7702.d, (int)(sizeof(ct_str_lit_7702.d) - 1) })) } } });
+    struct Msg m = ((struct Msg){ .tag = 0, .u = { .Text = { .body = (((struct String){ (char *)ct_str_lit_7717.d, (int)(sizeof(ct_str_lit_7717.d) - 1) })) } } });
     struct Msg _ct_match7 __attribute__((unused)) = (m);
     if (_ct_match7.tag == 0)     {
         struct String body __attribute__((unused)) = ct_String_retain(&_ct_match7.u.Text.body);

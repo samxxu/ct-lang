@@ -53,12 +53,29 @@ pub struct String {
 } use Drop
 
 /* Live heap buffers, so a fixture can prove a drop freed its allocation
- * without relying only on the sanitizer. Literals never count. */
-static int ct_str_live = 0;
+ * without relying only on the sanitizer. Literals never count.
+ *
+ * SH-153: `atomic int` (C11 `_Atomic(int)`, driven by seq_cst `__atomic_*`
+ * builtins). Two threads can own *independent* String buffers and still share
+ * this counter, so a plain `int` made `++` / `--` a data race (UB). The
+ * operations below are a compare-exchange loop instead of `++` / `--`; the
+ * `String` / `ct_str_hdr` layout and the ABI stay unchanged and no lock is
+ * added. The RC in `ct_str_hdr` itself is deliberately NOT atomic: sharing one
+ * handle across threads is still a contract violation (docs/threading-contract.md),
+ * this counter is only the debugger's own state. */
+static atomic int ct_str_live = 0;
 
 pub int ct_str_live_count(void)
 {
-    return ct_str_live;
+    return ct_atomic_load(&ct_str_live);
+}
+
+/* Add `delta` to the live counter with a seq_cst CAS loop. */
+static void ct_str_live_add(int delta)
+{
+    int old = ct_atomic_load(&ct_str_live);
+    while (!ct_atomic_cas(&ct_str_live, &old, old + delta))
+        ;
 }
 
 /* A new owning handle over `len` bytes; refs = 1. */
@@ -76,7 +93,7 @@ pub String ct_str_alloc(const char *p, int len)
     }
     h->refs = 1;
     h->aux = 0;
-    ct_str_live = ct_str_live + 1;
+    ct_str_live_add(1);
     s.ptr = (char *)(h + 1);
     s.len = len;
     for (i = 0; i < len; i++) s.ptr[i] = p ? p[i] : 0;
@@ -101,7 +118,7 @@ impl Str {
         }
         h->refs = 1;
         h->aux = 0;
-        ct_str_live = ct_str_live + 1;
+        ct_str_live_add(1);
         r.ptr = (char *)(h + 1);
         r.len = self->len + b.len;
         for (i = 0; i < self->len; i++) r.ptr[i] = self->ptr[i];
@@ -278,7 +295,7 @@ impl String {
         if (h->refs < 0) return;      /* immortal literal/empty: never freed */
         h->refs = h->refs - 1;
         if (h->refs == 0) {
-            ct_str_live = ct_str_live - 1;
+            ct_str_live_add(-1);
             free(h);
         }
         self->ptr = 0;
@@ -301,7 +318,7 @@ impl Drop for String {
         if (h->refs < 0) return;
         h->refs = h->refs - 1;
         if (h->refs == 0) {
-            ct_str_live = ct_str_live - 1;
+            ct_str_live_add(-1);
             free(h);
         }
         self->ptr = 0;
