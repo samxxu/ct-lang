@@ -1,0 +1,38 @@
+# LANG-69 · DX 工具链：LSP/fmt/test/tree-sitter
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | tooling / DX |
+| 严重度 | P2（采用率） |
+| 状态 | **open** |
+| 锚点 | `v1.7.0`，2026-12-11 |
+| 来源 | [现代性评估](../../docs/reviews/2026-12-11-antigravity-modernity-evaluation.md) |
+
+## 背景
+
+`editors/` 只有 README/LICENSE；无内置：
+
+- LSP；
+- `ct fmt`；
+- `ct test`；
+- `ct doc`；
+- Tree-sitter grammar。
+
+## 目标
+
+- 最小 LSP：诊断、跳转、补全；
+- `ct fmt`：稳定格式化；
+- `ct test`：测试发现/运行；
+- Tree-sitter/编辑器语法；
+- 复用 `--diagnostics=json`/`--emit-model`。
+
+## 验收
+
+- VS Code/Neovim 至少一个客户端可用；
+- 格式化幂等；
+- 测试运行器零依赖；
+- 不改变编译器语义。
+
+## 优先级
+
+先 LSP + fmt，再 test/tree-sitter。

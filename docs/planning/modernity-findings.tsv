@@ -1,0 +1,9 @@
+# Antigravity modernity findings (2026-12-11)
+id	area	severity	status	disposition	issue
+M-1	arch/P2	long-term	open	adopt	TypeId graph	issues/lang/lang-66-typeid-graph.md
+M-2	memory/P2	design	open	adopt	Box->Rc/Arc/Weak	issues/lang/lang-67-rc-naming-arc-weak.md
+M-3	syntax/P2	design	open	adopt	loop implicit i	issues/lang/lang-68-loop-implicit-i.md
+M-4	tooling/P2	adoption	open	adopt	LSP/fmt/test/tree-sitter	issues/lang/lang-69-dx-tooling.md
+M-5	oom/P2	merged	covered	merge SH-155	OOM empty handles	issues/selfhost/sh155-oom-policy.md
+M-6	c99/P2	merged	covered	merge LANG-65	$/attribute	issues/lang/lang-65-dollar-identifiers-portability.md
+M-7	rust-model	-	reject	no borrow checker/Send/Sync	-	-
