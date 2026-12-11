@@ -10,12 +10,12 @@
 | 2 | `Parser` | methods 17 > pinned 14 | 方法容量/拆分决定 |
 | 3 | `LowerSession` | methods 160 > pinned 159 | 方法容量/拆分决定 |
 | 4 | `PkgInstall` | methods 16 > pinned 15 | 方法容量/拆分决定 |
-| 5 | `ct_OwnDecl` | new type 17 > 12 | 源名改 `OwnDecl`；拆分/companion 决定 |
+| 5 | `ct_OwnDecl` | new type 17 > 12 | 它是 host facade，合并到 `OwnHost`；不保留 `OwnDecl` 类型，17>12 随类型删除消失 |
 
 ## 命名
 
 - `ct_AmalgamTrim` → `AmalgamTrim`；
-- `ct_OwnDecl` → `OwnDecl`；
+- `ct_OwnDecl` → 合并到 `OwnHost`，不保留 `OwnDecl`；
 - `Parser` / `LowerSession` / `PkgInstall` 已是 PascalCase，不因本项改名。
 
 ## 顺序

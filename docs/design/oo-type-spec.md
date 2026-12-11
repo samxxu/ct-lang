@@ -1,7 +1,7 @@
 # 逐类型重构主契约（2026-12-11）
 
 > 唯一主表：[type-spec.tsv](oo-type-spec.tsv)。  
-> 555 行，每个源类型一行；没有行外类型。
+> 555 行：**551 个真实类型 + 4 个扫描幽灵**（`drop-phantom-row`）。没有行外类型。
 
 ## 1 列定义
 
@@ -11,7 +11,7 @@
 | `kind_before` | 当前 kind |
 | `kind_after` | 目标 kind |
 | `file` | 定义/所在文件 |
-| `target` | 目标**源**类型名；不得以 `ct_` 开头 |
+| `target` | 目标**源**类型名；PascalCase，不得以 `ct_` 开头 |
 | `c_name` | 生成 C 的 ABI 名；与源名解耦 |
 | `action` | 唯一动作 |
 | `owner` | 状态 owner |

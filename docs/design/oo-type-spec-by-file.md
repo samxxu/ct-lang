@@ -819,10 +819,10 @@
 - `ct_OwnSession` → `OwnSession` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_OwnText` → `OwnText` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_OwnType` → `OwnType` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `sb_block_row` → `sb_block_row` / `keep-row` / naming=`rename` / pattern=`-`
-- `sb_field_row` → `sb_field_row` / `keep-row` / naming=`rename` / pattern=`-`
-- `sb_live_row` → `sb_live_row` / `keep-row` / naming=`rename` / pattern=`-`
-- `sb_local_row` → `sb_local_row` / `keep-row` / naming=`rename` / pattern=`-`
+- `sb_block_row` → `SbBlockRow` / `keep-row` / naming=`rename` / pattern=`-`
+- `sb_field_row` → `SbFieldRow` / `keep-row` / naming=`rename` / pattern=`-`
+- `sb_live_row` → `SbLiveRow` / `keep-row` / naming=`rename` / pattern=`-`
+- `sb_local_row` → `SbLocalRow` / `keep-row` / naming=`rename` / pattern=`-`
 
 ## `selfhost/ct-ast/semantics/ParseBoundary.h.ct`
 
