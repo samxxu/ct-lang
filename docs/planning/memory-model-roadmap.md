@@ -12,7 +12,7 @@
 | 阶段 | 内容 | 交付 | 窗口 |
 | --- | --- | --- | --- |
 | **M0** | 内存模型规范 | `docs/memory-model.md`：值/own/Rc/Arc/Weak/Str/裸指针/unsafe | **12-15～12-17** |
-| **M1** | 当前正确性收口 | SH-156 Drop、SH-153 race、SH-155 OOM、SH-165/166 | **12-18～12-24** |
+| **M1** | 当前正确性收口 | SH-156 Drop、SH-153 race、SH-155 OOM、SH-165/166 | **12-18～12-31**（与 CRITICAL-FIX 同步；SH-153 W4） |
 | M2 | RC 类型家族 | `Box`→`Rc`；`Arc`/`Weak`；OOM 语义 | 2027-01-18～01-29（provisional） |
 | M3 | 显式 `unsafe` 边界 | 裸指针/C 调用/`#ct-raw` 标记 | 02-01～02-12（provisional） |
 | M4 | 逃逸/生命周期诊断 | LANG-62：Str/slice/interface 逃逸 | 02-15～02-26（provisional） |

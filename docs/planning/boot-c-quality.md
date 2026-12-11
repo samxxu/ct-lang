@@ -36,10 +36,10 @@
 
 | 阶段 | 日期 | 交付 |
 | --- | --- | --- |
-| B0 | 12-15 ～ 12-17 | 基线盘点：告警/分析器/UB/泄漏/函数规模 |
-| B1 | 12-22 ～ 12-31 | `check-c-quality.sh` + `-Werror` + ASan/UBSan/LSan |
-| B2 | 2027-01-05 ～ 01-09 | analyzer/CERT 子集 baseline |
-| B3 | 01-12 ～ 01-16 | 确定性/ABI 分开后接 CQ-1 软指标 |
+| B0 | 2027-01-05 ～ 01-07 | 基线盘点：告警/分析器/UB/泄漏/函数规模 |
+| B1 | 2027-01-26 ～ 01-30 | `check-c-quality.sh` + `-Werror` + ASan/UBSan/LSan |
+| B2 | 2027-01-19 ～ 01-23 | analyzer/CERT 子集 baseline |
+| B3 | 01-26 ～ 01-30 | 确定性/ABI 分开后接 CQ-1 软指标 |
 | B4 | 01-19 起 | 热点算法 `ALG` + benchmark |
 
 ## 4 不做什么

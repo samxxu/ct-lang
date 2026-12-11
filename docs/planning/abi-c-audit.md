@@ -31,10 +31,10 @@
 
 | 阶段 | 日期 | 交付 |
 | --- | --- | --- |
-| A0 | 12-15 ～ 12-17 | 现有 `abi_adapter.sh` / `lib_contract` 覆盖盘点 |
-| A1 | 12-22 ～ 12-31 | `check-abi-quality.sh` + 符号/布局断言 |
-| A2 | 2027-01-05 ～ 01-09 | C consumer/GCC+Clang/负例 |
-| A3 | 01-12 ～ 01-16 | 接第 17 道门禁 |
+| A0 | 2027-01-05 ～ 01-07 | 现有 `abi_adapter.sh` / `lib_contract` 覆盖盘点 |
+| A1 | 2027-01-26 ～ 01-30 | `check-abi-quality.sh` + 符号/布局断言 |
+| A2 | 2027-01-19 ～ 01-23 | C consumer/GCC+Clang/负例 |
+| A3 | 01-26 ～ 01-30 | 接第 17 道门禁 |
 
 ## 3 不做什么
 

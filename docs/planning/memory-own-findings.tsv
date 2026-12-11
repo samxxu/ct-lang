@@ -1,7 +1,7 @@
 # MEM-OWN roadmap (2026-12-11)
 id	phase	deliverable	window	status
 M0	model	memory-model.md	12-15..12-17	scheduled
-M1	correctness	SH-156/153/155/165/166	12-18..12-24	scheduled
+M1	correctness	SH-156/153/155/165/166	12-18..12-31	scheduled
 M2	rc-family	Box->Rc, Arc/Weak	2027-01-18..01-29	provisional
 M3	unsafe	explicit unsafe boundary	02-01..02-12	provisional
 M4	escape	LANG-62 diagnostics	02-15..02-26	provisional
