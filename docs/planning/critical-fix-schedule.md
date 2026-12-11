@@ -4,7 +4,7 @@
 | --- | --- |
 | 原则 | P0 立即插队；P1 按“内存破坏 → 边界/门禁 → 供应链 → DoS”排序 |
 | 版本 | 每个 fix 一个 PATCH；不占 MINOR |
-| 当前 | `v1.7.9`；SH-156、SH-153 已 verified；SH-168、SH-164、SH-157 待 REV 复核；SH-175 已交付待 REV；SH-158 已交付待 REV；SH-169 已交付待 REV；CI-20 已交付待 REV |
+| 当前 | `v1.7.10`；SH-156、SH-153 已 verified；SH-168、SH-164、SH-157 待 REV 复核；SH-175 已交付待 REV；SH-158 已交付待 REV；SH-169 已交付待 REV；CI-20 已交付待 REV |
 | 单写者 | 编译器/selfhost 任务串行；tools/CI 可与编译器并行，但不同文件 |
 
 ## W1 · P0（12-11～12-14）
@@ -21,6 +21,7 @@
 > 2026-12-11 进展（续三）：W1 SEC-3 SH-175 → `v1.7.6` 已交付（拆分树红证、`sha256v2:` 框架化、`ct migrate` 显式迁移、空/重复/超大记录负例；证据见 Issue 条目）。
 > 2026-12-11 进展（续四）：W2 SEC-5 SH-158 → `v1.7.7` 已交付（`# include`/宏注入/裸原型/隐式调用 SEC-20 红证、指令规范化与 strict allow-list、seed/check-all 证据见 Issue 条目）。
 > 2026-12-12 进展：W2 SEC-6 SH-169 → `v1.7.8` 已交付（超长基名 `compile_unit -1` 红证：compile 分支 SIGSEGV 139、`-o` 23→4096 并被截断；`ct check` 报 `cannot write '(null)'`；`rc < 0` 直接失败、诊断非空、不进入 emit 的绿证与 seed/check-all 证据见 Issue 条目）。
+> 2026-12-12 进展（续二）：W2 SEC-8 SH-176 → `v1.7.10` 已交付（默认 build 校验 store/lock 摘要、`--locked` 校验实际 `dir` 树、活目录 `--allow-dev-override`、verify 跟随 build 的 `-I`；红/绿与 `check-all: OK (10 hard gates)` 证据见 Issue 条目）。
 > 2026-12-12 进展（续）：W2 SEC-7 CI-20 → `v1.7.9` 已交付（两个主 job 显式跑七门并打印退出码、Python>=3.7/缺脚本不 skip、g7 seed 锁；红/绿与 `ci-gates: OK (7/7)` 证据见 Issue 条目）。
 
 ## W2 · P1 内存/边界（12-15～12-19）

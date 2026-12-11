@@ -69,7 +69,7 @@ static const char *main_last_slash(const char *s)
 }
 
 /* ct-free: entry -- process/command entry kept free */
-#define CTC_VERSION "1.7.9"
+#define CTC_VERSION "1.7.10"
 
 /* Caps, node kinds and token/operator codes are declared by the unit that uses
    them: a macro spans one translation unit only, and every unit here compiles

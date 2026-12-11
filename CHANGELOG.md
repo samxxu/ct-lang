@@ -2,6 +2,35 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.10（2026-12-12）
+
+> patch：**默认 `ct build` 不校验摘要 / `dir` 行绕过 `--locked`**（SH-176，
+> P1）——默认 build 只检查 store 目录存在，篡改 store 仍编译；`--locked`
+> 只校验 `git` 行，篡改本地 `dir` 行仍编译；`ct verify` 哈希 store 副本而
+> 不是 build 实际加入 `-I` 的本地目录。现在默认 build 逐行校验 `ct.lock`
+> 摘要，`--locked` 按实际本地树校验 `dir` 行，`ct verify` 跟随 build 的
+> `-I` 路径。
+
+### 包摘要与 dev override
+
+- 默认 `ct build`：`git` 行按第 7 字段校验 store 树摘要，不符报
+  `does not match ct.lock`；legacy `sha256:` 摘要同样拒绝并指向 `ct migrate`。
+- `dir` 行是活本地树：默认 build 拒绝，需显式 `--allow-dev-override`；
+  `--locked` 按实际本地树重算 `sha256v2:` 摘要并与 lock 比对（缺摘要或不符
+  即红），`--locked` 与 `--allow-dev-override` 互斥。`ct install` 打印的
+  build 提示在锁含 `dir` 行时带同一 opt-in。
+- `ct verify`：逐行校验 build 实际加入 `-I` 的路径（`dir` 行哈希本地树并
+  检查 `ns-root` 目录；`git` 行仍查 store 与摘要）；`ct install` /
+  `ct update` 保持 store-backed 契约。
+- 负例：`test/pkg/sh176_lock_verify.sh`（篡改 store → 默认 build 红；篡改
+  `dir` → `--locked` 红；无 opt-in 的 `dir` 行红；verify 篡改/缺失 `dir`
+  红；合法 store 与 pinned `dir` 构建不变）。`p71_pkgstrict.sh` 改用真实
+  `dir` 行；pkg27/pkg28/pkg33 的本地 `dir` 构建显式 opt-in。
+- 文档：`docs/package-guide.md` / `.en.md` §7.3/§7.5；
+  `docs/history/p88_metrics.md` 发射 C 190050。
+- `CTC_VERSION 1.7.10`；seed 重钉（v1.7.10 banner）；55 个 expected banner
+  重钉。
+
 ## v1.7.9（2026-12-12）
 
 > patch：**CI 门禁覆盖缺陷修复**（CI-20，High）——主 Linux/macOS job 只跑
