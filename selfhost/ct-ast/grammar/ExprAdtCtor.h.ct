@@ -508,13 +508,13 @@ impl ExprNew for ct_ExprAdtCtor {
                 free(fixed);
                 return -1;
             }
-            off = ast::strpool_begin();
+            off = ast::ct_StrPoolNs::strpool_begin();
             for (k = 0; fixed[k]; k++)
-                if (ast::strpool_put( fixed[k]) != 0) {
+                if (ast::ct_StrPoolNs::strpool_put( fixed[k]) != 0) {
                     free(fixed);
                     return self->e->wire.sup->ps_fail( "initializer is too long");
                 }
-            ast::strpool_end();
+            ast::ct_StrPoolNs::strpool_end();
             free(fixed);
             (*self->e->wire.arena->node(r)).num = off;
             (*self->e->wire.arena->node(r)).aux = 1;

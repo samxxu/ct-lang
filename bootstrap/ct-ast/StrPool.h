@@ -93,6 +93,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -547,15 +548,17 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct ast_ct_StrPoolNs {
+};
 struct ast_StrPool {
     char * pool;
     int len;
     int cap;
 };
-struct ast_StrPool * ct_ast_strpool_get(void);
-int ct_ast_strpool_begin(void);
-int ct_ast_strpool_put(int);
-void ct_ast_strpool_end(void);
-const char * ct_ast_strpool_at(int);
+struct ast_StrPool * ct_ast_ct_StrPoolNs_strpool_get();
+int ct_ast_ct_StrPoolNs_strpool_begin();
+int ct_ast_ct_StrPoolNs_strpool_put(int c);
+void ct_ast_ct_StrPoolNs_strpool_end();
+const char * ct_ast_ct_StrPoolNs_strpool_at(int off);
 
 #endif

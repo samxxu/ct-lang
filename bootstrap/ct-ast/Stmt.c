@@ -189,6 +189,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -883,13 +884,13 @@ static int ct_grammar_ct_StmtAgg_grammar_StmtAggOps_parse_struct_agg_init(void *
     if (e < 0)     {
         return (-1);
     }
-    off = ct_ast_strpool_begin();
+    off = ct_ast_ct_StrPoolNs_strpool_begin();
     for (k = 0; "{ 0 }"[k]; k++)     {
-        if (ct_ast_strpool_put("{ 0 }"[k]) != 0)         {
+        if (ct_ast_ct_StrPoolNs_strpool_put("{ 0 }"[k]) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(h_e->wire.sup, "initializer is too long");
         }
     }
-    ct_ast_strpool_end();
+    ct_ast_ct_StrPoolNs_strpool_end();
     (*ct_ast_Arena_node(h_e->wire.arena, e)).num = off;
     (*ct_ast_Arena_node(h_e->wire.arena, e)).aux = 1;
     (*ct_ast_Arena_node(h_e->wire.arena, e)).attr = bc;
@@ -1578,7 +1579,7 @@ static int ct_grammar_ct_StmtBrace_grammar_StmtBraceOps_map_decode_str_text(void
     if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
         return 0;
     }
-    s = ct_ast_strpool_at((*ct_ast_Arena_node(h_e->wire.arena, n)).num);
+    s = ct_ast_ct_StrPoolNs_strpool_at((*ct_ast_Arena_node(h_e->wire.arena, n)).num);
     while (s[i])     {
         int c;
         if (s[i] != '"')         {
@@ -2041,14 +2042,14 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignOps_pdn_brace_init(void *s
                     free(fixed);
                     return (-1);
                 }
-                off = ct_ast_strpool_begin();
+                off = ct_ast_ct_StrPoolNs_strpool_begin();
                 for (k = 0; fixed[k]; k++)                 {
-                    if (ct_ast_strpool_put(fixed[k]) != 0)                     {
+                    if (ct_ast_ct_StrPoolNs_strpool_put(fixed[k]) != 0)                     {
                         free(fixed);
                         return ct_grammar_ParseSupport_ps_fail(h_e->wire.sup, "initializer is too long");
                     }
                 }
-                ct_ast_strpool_end();
+                ct_ast_ct_StrPoolNs_strpool_end();
                 free(fixed);
                 (*ct_ast_Arena_node(h_e->wire.arena, e)).num = off;
                 (*ct_ast_Arena_node(h_e->wire.arena, e)).aux = 1;
@@ -2113,13 +2114,13 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignOps_pdn_slice_init(void *s
                 if (e < 0)                 {
                     return (-1);
                 }
-                off2 = ct_ast_strpool_begin();
+                off2 = ct_ast_ct_StrPoolNs_strpool_begin();
                 for (k2 = 0; raw2[k2]; k2++)                 {
-                    if (ct_ast_strpool_put(raw2[k2]) != 0)                     {
+                    if (ct_ast_ct_StrPoolNs_strpool_put(raw2[k2]) != 0)                     {
                         return ct_grammar_ParseSupport_ps_fail(h_e->wire.sup, "initializer is too long");
                     }
                 }
-                ct_ast_strpool_end();
+                ct_ast_ct_StrPoolNs_strpool_end();
                 (*ct_ast_Arena_node(h_e->wire.arena, e)).num = off2;
                 (*ct_ast_Arena_node(h_e->wire.arena, e)).aux = 1;
                 sroot = ((!w11_scope_142->__symbols_scopecoreops_vptr->var_at(w11_scope_142, svi)->is_global) && (!w11_scope_142->__symbols_scopecoreops_vptr->var_at(w11_scope_142, svi)->is_static));

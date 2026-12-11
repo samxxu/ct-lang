@@ -909,7 +909,7 @@ impl ExprStaticType for ct_ExprStaticType {
         if (k == N_STR) {
             /* a character literal keeps its quotes in the pool; a string does
                not form an integer constant */
-            return ast::strpool_at( (int)(*self->e->wire.arena->node(n)).num)[0] == '\'';
+            return ast::ct_StrPoolNs::strpool_at( (int)(*self->e->wire.arena->node(n)).num)[0] == '\'';
         }
         struct ParseCtx *w11_ctx_63 = self->e->wire.sym->ctx();
         if (k == N_VAR) return w11_ctx_63->is_const_name((*self->e->wire.arena->node(n)).text2);

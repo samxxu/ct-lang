@@ -186,6 +186,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;

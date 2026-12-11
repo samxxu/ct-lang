@@ -754,11 +754,11 @@ impl StmtAggOps for ct_StmtAgg {
         (*h_e->wire.arena->node(n)).b = first;
         e = h_e->wire.sup->ps_new_node( N_RAW);
         if (e < 0) return -1;
-        off = ast::strpool_begin();
+        off = ast::ct_StrPoolNs::strpool_begin();
         for (k = 0; "{ 0 }"[k]; k++)
-            if (ast::strpool_put( "{ 0 }"[k]) != 0)
+            if (ast::ct_StrPoolNs::strpool_put( "{ 0 }"[k]) != 0)
                 return h_e->wire.sup->ps_fail( "initializer is too long");
-        ast::strpool_end();
+        ast::ct_StrPoolNs::strpool_end();
         (*h_e->wire.arena->node(e)).num = off;
         (*h_e->wire.arena->node(e)).aux = 1;
         (*h_e->wire.arena->node(e)).attr = bc;
@@ -1283,7 +1283,7 @@ impl StmtBraceOps for ct_StmtBrace {
         if (n < 0) return 0;
         if ((*h_e->wire.arena->node(n)).kind != N_STR) return 0;
         if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return 0;
-        s = ast::strpool_at( (*h_e->wire.arena->node(n)).num);
+        s = ast::ct_StrPoolNs::strpool_at( (*h_e->wire.arena->node(n)).num);
         while (s[i]) {
             int c;
             if (s[i] != '"') { i++; continue; }
@@ -1700,13 +1700,13 @@ impl StmtAssignOps for ct_StmtAssign {
                             free(fixed);
                             return -1;
                         }
-                        off = ast::strpool_begin();
+                        off = ast::ct_StrPoolNs::strpool_begin();
                         for (k = 0; fixed[k]; k++)
-                            if (ast::strpool_put( fixed[k]) != 0) {
+                            if (ast::ct_StrPoolNs::strpool_put( fixed[k]) != 0) {
                                 free(fixed);
                                 return h_e->wire.sup->ps_fail( "initializer is too long");
                             }
-                        ast::strpool_end();
+                        ast::ct_StrPoolNs::strpool_end();
                         free(fixed);
                         (*h_e->wire.arena->node(e)).num = off;
                         (*h_e->wire.arena->node(e)).aux = 1;
@@ -1766,11 +1766,11 @@ impl StmtAssignOps for ct_StmtAssign {
                                     if (!raw2) return h_e->wire.sup->ps_fail( "out of memory");
                                     e = h_e->wire.sup->ps_new_node( N_RAW);
                                     if (e < 0) return -1;
-                                    off2 = ast::strpool_begin();
+                                    off2 = ast::ct_StrPoolNs::strpool_begin();
                                     for (k2 = 0; raw2[k2]; k2++)
-                                        if (ast::strpool_put( raw2[k2]) != 0)
+                                        if (ast::ct_StrPoolNs::strpool_put( raw2[k2]) != 0)
                                             return h_e->wire.sup->ps_fail( "initializer is too long");
-                                    ast::strpool_end();
+                                    ast::ct_StrPoolNs::strpool_end();
                                     (*h_e->wire.arena->node(e)).num = off2;
                                     (*h_e->wire.arena->node(e)).aux = 1;
                                     sroot = !w11_scope_142->var_at(svi)->is_global

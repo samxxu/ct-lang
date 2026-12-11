@@ -1487,7 +1487,7 @@ impl EntryShellOps for EntryWriter {
         if (k >= 0 && (*a->node(k)).kind == N_RAW && (*a->node(n)).text3[0]
             && init->type_has_vptr((*a->node(n)).text)
             && !init->type_needs_nested_init((*a->node(n)).text)) {
-            lit = (*a->node(k)).aux ? ast::strpool_at( (int)(*a->node(k)).num)
+            lit = (*a->node(k)).aux ? ast::ct_StrPoolNs::strpool_at( (int)(*a->node(k)).num)
                                   : (*a->node(k)).text;
             if (ct_EmitTextNs::has_elem_groups(lit)) return 0;
         }

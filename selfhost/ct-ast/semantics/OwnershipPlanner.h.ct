@@ -690,7 +690,7 @@ impl ct_OwnText {
     pub static const char * sb_raw_text(struct ct_OwnHost *h, int n)
 {
     if (n < 0 || (*h->arena->node(n)).kind != N_RAW) return 0;
-    if ((*h->arena->node(n)).aux) return ast::strpool_at( (int)(*h->arena->node(n)).num);
+    if ((*h->arena->node(n)).aux) return ast::ct_StrPoolNs::strpool_at( (int)(*h->arena->node(n)).num);
     return (*h->arena->node(n)).text;
 }
 }
@@ -1978,7 +1978,7 @@ impl ct_OwnDecl {
                && (ct_OwnFind::sb_is_place(h, init)
                    || (ik == N_RAW
                        && h->text_place_p((*h->arena->node(init)).aux
-                              ? ast::strpool_at( (int)(*h->arena->node(init)).num)
+                              ? ast::ct_StrPoolNs::strpool_at( (int)(*h->arena->node(init)).num)
                               : (*h->arena->node(init)).text))));
         fputs(" = ", (*h->out));
         if (wrap) fprintf((*h->out), "%s_retain(&", h->export_name(pfx));
@@ -2230,7 +2230,7 @@ impl ct_OwnRet {
     r = expr;
     if ((*h->arena->node(r)).kind == N_COMPOUND) r = (*h->arena->node(r)).a;
     if (r >= 0 && (*h->arena->node(r)).kind == N_RAW) {
-        const char *txt = ast::strpool_at( (int)(*h->arena->node(r)).num);
+        const char *txt = ast::ct_StrPoolNs::strpool_at( (int)(*h->arena->node(r)).num);
         if (txt && h->text_has_word(txt, name)) return 1;
     }
     return 0;

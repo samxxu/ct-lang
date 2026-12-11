@@ -149,6 +149,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -967,7 +968,7 @@ int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     }
     fputs(")", _self->env.out);
     if (w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->attr >= 0)     {
-        fprintf(_self->env.out, " %s", ct_ast_strpool_at(w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->attr));
+        fprintf(_self->env.out, " %s", ct_ast_ct_StrPoolNs_strpool_at(w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->attr));
     }
     fputs(";\n", _self->env.out);
     return 0;

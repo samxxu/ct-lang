@@ -2436,7 +2436,7 @@ impl ParseGenericOps for ct_ParseGeneric {
         int sqc[TMPL_RAW_GROUP_MAX];
 
         if (n < 0 || (*h_p->wire.arena->node(n)).kind != N_RAW) return 0;
-        raw = (*h_p->wire.arena->node(n)).aux ? ast::strpool_at( (int)(*h_p->wire.arena->node(n)).num)
+        raw = (*h_p->wire.arena->node(n)).aux ? ast::ct_StrPoolNs::strpool_at( (int)(*h_p->wire.arena->node(n)).num)
                                         : (*h_p->wire.arena->node(n)).text;
         if (!raw || !raw[0]) return 0;
         line = (*h_p->wire.arena->node(n)).line;
@@ -3648,13 +3648,13 @@ impl ParseFuncOps for ct_ParseImpl {
                     free(fixed);
                     return -1;
                 }
-                off = ast::strpool_begin();
+                off = ast::ct_StrPoolNs::strpool_begin();
                 for (k = 0; fixed[k]; k++)
-                    if (ast::strpool_put( fixed[k]) != 0) {
+                    if (ast::ct_StrPoolNs::strpool_put( fixed[k]) != 0) {
                         free(fixed);
                         return h_p->wire.sup->ps_fail( "initializer is too long");
                     }
-                ast::strpool_end();
+                ast::ct_StrPoolNs::strpool_end();
                 free(fixed);
                 (*h_p->wire.arena->node(e)).num = off;
                 (*h_p->wire.arena->node(e)).aux = 1;
@@ -4092,11 +4092,11 @@ impl ParseBodyOps for ct_ParseBody {
         len = end - ls;
         if (len > TEXT_LIMIT)
             return h_p->wire.sup->ps_fail_at( line, "raw block exceeds 65536 bytes");
-        off = ast::strpool_begin();
+        off = ast::ct_StrPoolNs::strpool_begin();
         for (i = 0; i < len; i++)
-            if (ast::strpool_put( (int)src[ls + i]) != 0)
+            if (ast::ct_StrPoolNs::strpool_put( (int)src[ls + i]) != 0)
                 return h_p->wire.sup->ps_fail_at( line, "raw block exceeds the literal pool");
-        ast::strpool_end();
+        ast::ct_StrPoolNs::strpool_end();
         n = h_p->wire.sup->ps_new_node( N_RAW_TEXT);
         if (n < 0) return -1;
         (*h_p->wire.arena->node(n)).line = line;

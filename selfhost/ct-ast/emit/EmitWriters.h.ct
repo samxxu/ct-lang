@@ -2777,7 +2777,7 @@ impl EmitInitOps for ct_EmitInit {
                offset in `num`. An `N_RAW` naming a macro or a function keeps its
                spelling in `text` as before. */
             t = (*ct_host->env.arena->node(raw)).aux
-                    ? ast::strpool_at( (int)(*ct_host->env.arena->node(raw)).num)
+                    ? ast::ct_StrPoolNs::strpool_at( (int)(*ct_host->env.arena->node(raw)).num)
                     : (*ct_host->env.arena->node(raw)).text;
             len = (int)strlen(t);
             base = ct_host->gen.init->strip_quals(type);
@@ -3948,7 +3948,7 @@ impl EmitInlineOps for ct_EmitInline {
             }
             /* the attribute follows the width for a bit-field, else the dims */
             if ((*ct_host->env.arena->node(c)).attr >= 0)
-                fprintf(ct_host->env.out, " %s", ast::strpool_at( (*ct_host->env.arena->node(c)).attr));
+                fprintf(ct_host->env.out, " %s", ast::ct_StrPoolNs::strpool_at( (*ct_host->env.arena->node(c)).attr));
         }
         return 0;
     }
@@ -4016,7 +4016,7 @@ impl EmitInlineOps for ct_EmitInline {
         if (nk == N_DECL && (*ct_host->env.arena->node(n)).aux == 3)
             fputs(" __attribute__((unused))", ct_host->env.out);
         if ((*ct_host->env.arena->node(n)).attr >= 0)
-            fprintf(ct_host->env.out, " %s", ast::strpool_at( (*ct_host->env.arena->node(n)).attr));
+            fprintf(ct_host->env.out, " %s", ast::ct_StrPoolNs::strpool_at( (*ct_host->env.arena->node(n)).attr));
         if (nk == N_DECL) {
             int iv = (*ct_host->env.arena->node(n)).a;
             if (iv >= 0) {
@@ -4141,7 +4141,7 @@ impl EmitInlineOps for ct_EmitInline {
         fputs(" : ", ct_host->env.out);
         if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
         if ((*ct_host->env.arena->node(n)).attr >= 0)
-            fprintf(ct_host->env.out, " %s", ast::strpool_at( (*ct_host->env.arena->node(n)).attr));
+            fprintf(ct_host->env.out, " %s", ast::ct_StrPoolNs::strpool_at( (*ct_host->env.arena->node(n)).attr));
         return 0;
     }
     int em_inline_post(int n, int nk)
@@ -4712,7 +4712,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
            captured function name is prefixed like its definition (SH-131). */
         {
             const char *rt = (*ct_host->env.arena->node(n)).aux
-                                 ? ast::strpool_at( (int)(*ct_host->env.arena->node(n)).num)
+                                 ? ast::ct_StrPoolNs::strpool_at( (int)(*ct_host->env.arena->node(n)).num)
                                  : (*ct_host->env.arena->node(n)).text;
             ct_host->emit_raw_c_text( rt, (int)strlen(rt));
         }
@@ -5182,7 +5182,7 @@ impl EmitCallOps for ct_EmitCall {
             && strcmp(rk, "char*") == 0) {
             if (r >= 0 && (*ct_host->env.arena->node(r)).kind == N_STR
                 && (*ct_host->env.arena->node(r)).aux == 0
-                && ast::strpool_at( (int)(*ct_host->env.arena->node(r)).num)[0] != '\'') {
+                && ast::ct_StrPoolNs::strpool_at( (int)(*ct_host->env.arena->node(r)).num)[0] != '\'') {
                 /* REV F8: an N_STR keeps its source column in `attr`
                    (`num` is the pool offset), so the second D035-6 line
                    points at the literal's `"`, matching D035-5. */
@@ -6197,7 +6197,7 @@ impl EmitFuncOps for ct_EmitFunc {
                                                      (*ct_host->env.arena->node(c)).text3) != 0)
                     return -1;
                 if ((*ct_host->env.arena->node(c)).attr >= 0)
-                    fprintf(ct_host->env.out, " %s", ast::strpool_at( (*ct_host->env.arena->node(c)).attr));
+                    fprintf(ct_host->env.out, " %s", ast::ct_StrPoolNs::strpool_at( (*ct_host->env.arena->node(c)).attr));
                 first = 0;
                 c = (*ct_host->env.arena->node(c)).next;
             }
@@ -6206,7 +6206,7 @@ impl EmitFuncOps for ct_EmitFunc {
         }
         /* a GNU attribute rides between the parameter list and the body */
         if ((*ct_host->env.arena->node(n)).attr >= 0)
-            fprintf(ct_host->env.out, "%s ", ast::strpool_at( (*ct_host->env.arena->node(n)).attr));
+            fprintf(ct_host->env.out, "%s ", ast::ct_StrPoolNs::strpool_at( (*ct_host->env.arena->node(n)).attr));
         /* S1b-S2b: an active instance (`gtname`) is generated C that the lowerer
            does not model, so only a plain source function may use the body seam.
            The hook is consulted before any body state is pushed; a body it does
@@ -8643,7 +8643,7 @@ impl EmitSupportOps for ct_EmitSupport {
         (void)nk;
 
 
-        const char *lit = ast::strpool_at( (*ct_host->env.arena->node(n)).num);
+        const char *lit = ast::ct_StrPoolNs::strpool_at( (*ct_host->env.arena->node(n)).num);
         /* PH-80: a literal bound to String / Str becomes the matching
            handle. The String form names the static block above; the Str
            form is a borrowed view over the C literal itself. */

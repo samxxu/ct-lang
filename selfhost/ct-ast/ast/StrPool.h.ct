@@ -12,6 +12,11 @@
 
 namespace ast;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_StrPoolNs {
+}
+
 pub struct StrPool {
     char *pool;
     int  len;
@@ -21,18 +26,26 @@ pub struct StrPool {
 /* The one process-lifetime pool, matching the old `Arena` field's lifetime. */
 static struct StrPool g_strpool;
 
-pub struct StrPool *strpool_get(void)
+struct ct_StrPoolNs;
+impl ct_StrPoolNs {
+pub static struct StrPool *strpool_get(void)
 {
     return &g_strpool;
 }
+}
 
 /* The literal's start offset; the caller appends bytes and ends with a NUL. */
-pub int strpool_begin(void)
+struct ct_StrPoolNs;
+impl ct_StrPoolNs {
+pub static int strpool_begin(void)
 {
     return g_strpool.len;
 }
+}
 
-pub int strpool_put(int c)
+struct ct_StrPoolNs;
+impl ct_StrPoolNs {
+pub static int strpool_put(int c)
 {
     if (!g_strpool.pool) {
         g_strpool.cap = 262144;
@@ -44,16 +57,23 @@ pub int strpool_put(int c)
     g_strpool.len++;
     return 0;
 }
+}
 
-pub void strpool_end(void)
+struct ct_StrPoolNs;
+impl ct_StrPoolNs {
+pub static void strpool_end(void)
 {
     if (!g_strpool.pool) return;
     g_strpool.pool[g_strpool.len] = 0;
     g_strpool.len++;
 }
+}
 
-pub const char *strpool_at(int off)
+struct ct_StrPoolNs;
+impl ct_StrPoolNs {
+pub static const char *strpool_at(int off)
 {
     if (!g_strpool.pool) return "";
     return g_strpool.pool + off;
+}
 }

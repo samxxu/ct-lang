@@ -187,6 +187,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -1140,7 +1141,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
         return 1;
     }
     if (k == N_STR)     {
-        return (ct_ast_strpool_at((int)((*ct_ast_Arena_node(_self->e->wire.arena, n)).num))[0] == '\'');
+        return (ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(_self->e->wire.arena, n)).num))[0] == '\'');
     }
     struct symbols_ParseCtx * w11_ctx_63 = ct_symbols_Symbols_ctx(_self->e->wire.sym);
     if (k == N_VAR)     {

@@ -285,7 +285,7 @@ impl DeclWriterOps for DeclWriter {
         if (a >= 0 && (*self->ctx->host->env.arena->node(a)).kind == N_RAW && (*self->ctx->host->env.arena->node(n)).text3[0]
             && self->ctx->host->gen.init->type_has_vptr((*self->ctx->host->env.arena->node(n)).text)
             && !self->ctx->host->gen.init->type_needs_nested_init((*self->ctx->host->env.arena->node(n)).text)) {
-            lit = (*self->ctx->host->env.arena->node(a)).aux ? ast::strpool_at( (int)(*self->ctx->host->env.arena->node(a)).num)
+            lit = (*self->ctx->host->env.arena->node(a)).aux ? ast::ct_StrPoolNs::strpool_at( (int)(*self->ctx->host->env.arena->node(a)).num)
                                          : (*self->ctx->host->env.arena->node(a)).text;
             if (ct_EmitTextNs::has_elem_groups(lit)) return 0;
         }
@@ -515,7 +515,7 @@ impl DeclTypeOps for DeclWriter {
            between the body and the alias, the one position clang and GCC
            both honour for `packed` / `aligned` on the type */
         if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
-            fprintf(self->ctx->host->env.out, " %s", ast::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
+            fprintf(self->ctx->host->env.out, " %s", ast::ct_StrPoolNs::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
         if ((*self->ctx->host->env.arena->node(n)).aux) fprintf(self->ctx->host->env.out, " %s", (*self->ctx->host->env.arena->node(n)).text2);
         fputs(";\n", self->ctx->host->env.out);
         return 0;
@@ -643,7 +643,7 @@ impl DeclTypeOps for DeclWriter {
            between the body and the alias, the one position clang and GCC
            both honour for `packed` / `aligned` on the type */
         if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
-            fprintf(self->ctx->host->env.out, " %s", ast::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
+            fprintf(self->ctx->host->env.out, " %s", ast::ct_StrPoolNs::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
         if ((*self->ctx->host->env.arena->node(n)).aux) fprintf(self->ctx->host->env.out, " %s", (*self->ctx->host->env.arena->node(n)).text2);
         fputs(";\n", self->ctx->host->env.out);
         return 0;
@@ -661,7 +661,7 @@ impl DeclTypeOps for DeclWriter {
         if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(n)).text, (*self->ctx->host->env.arena->node(n)).text2,
                                       (*self->ctx->host->env.arena->node(n)).text3) != 0) return -1;
         if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
-            fprintf(self->ctx->host->env.out, " %s", ast::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
+            fprintf(self->ctx->host->env.out, " %s", ast::ct_StrPoolNs::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
         fputs(";\n", self->ctx->host->env.out);
         return 0;
     }
@@ -697,7 +697,7 @@ impl DeclTypeOps for DeclWriter {
            between the body and the alias, the one position clang and GCC
            both honour for `packed` / `aligned` on the type */
         if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
-            fprintf(self->ctx->host->env.out, " %s", ast::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
+            fprintf(self->ctx->host->env.out, " %s", ast::ct_StrPoolNs::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
         if ((*self->ctx->host->env.arena->node(n)).aux) fprintf(self->ctx->host->env.out, " %s", (*self->ctx->host->env.arena->node(n)).text2);
         fputs(";\n", self->ctx->host->env.out);
         return 0;
@@ -783,7 +783,7 @@ impl DeclTypeOps for DeclWriter {
         fputs("}", self->ctx->host->env.out);
         if (is_typedef) fprintf(self->ctx->host->env.out, " %s", alias);
         if (n >= 0 && (*self->ctx->host->env.arena->node(n)).attr >= 0)
-            fprintf(self->ctx->host->env.out, " %s", ast::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
+            fprintf(self->ctx->host->env.out, " %s", ast::ct_StrPoolNs::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
         fputs(";\n", self->ctx->host->env.out);
         /* E84-5: the ABI promises exactly two facts about the layout, and both are
            assertable without naming a platform number. SH-131: the C99 negative
@@ -847,7 +847,7 @@ impl DeclSurfaceOps for DeclWriter {
             if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(n)).text, cn,
                                           (*self->ctx->host->env.arena->node(n)).text3) != 0) return -1;
             if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
-                fprintf(self->ctx->host->env.out, " %s", ast::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
+                fprintf(self->ctx->host->env.out, " %s", ast::ct_StrPoolNs::strpool_at( (*self->ctx->host->env.arena->node(n)).attr));
             return 0;
         }
 

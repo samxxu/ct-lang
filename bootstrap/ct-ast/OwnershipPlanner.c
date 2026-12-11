@@ -131,6 +131,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -2395,7 +2396,7 @@ const char * ct_semantics_ct_OwnText_sb_raw_text(struct semantics_ct_OwnHost * h
         return 0;
     }
     if ((*ct_ast_Arena_node(h->arena, n)).aux)     {
-        return ct_ast_strpool_at((int)((*ct_ast_Arena_node(h->arena, n)).num));
+        return ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(h->arena, n)).num));
     }
     return (*ct_ast_Arena_node(h->arena, n)).text;
 }
@@ -3471,7 +3472,7 @@ int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int 
         int ik;
         ik = (*ct_ast_Arena_node(h->arena, init)).kind;
         borrowed = (((*ct_ast_Arena_node(h->arena, n)).sflags & 2) ? 1 : 0);
-        wrap = (bind || (((!borrowed) && (!ct_semantics_ct_OwnRec_sb_rhs_fresh(h, init))) && (ct_semantics_ct_OwnFind_sb_is_place(h, init) || ((ik == N_RAW) && h->text_place_p(((*ct_ast_Arena_node(h->arena, init)).aux ? ct_ast_strpool_at((int)((*ct_ast_Arena_node(h->arena, init)).num)) : (*ct_ast_Arena_node(h->arena, init)).text))))));
+        wrap = (bind || (((!borrowed) && (!ct_semantics_ct_OwnRec_sb_rhs_fresh(h, init))) && (ct_semantics_ct_OwnFind_sb_is_place(h, init) || ((ik == N_RAW) && h->text_place_p(((*ct_ast_Arena_node(h->arena, init)).aux ? ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(h->arena, init)).num)) : (*ct_ast_Arena_node(h->arena, init)).text))))));
         fputs(" = ", (*h->out));
         if (wrap)         {
             fprintf((*h->out), "%s_retain(&", h->export_name(pfx));
@@ -3729,7 +3730,7 @@ int ct_semantics_ct_OwnRet_sb_ret_mentions(struct semantics_ct_OwnHost * h, int 
         r = (*ct_ast_Arena_node(h->arena, r)).a;
     }
     if (((r >= 0) && ((*ct_ast_Arena_node(h->arena, r)).kind == N_RAW)))     {
-        const char * txt = ct_ast_strpool_at((int)((*ct_ast_Arena_node(h->arena, r)).num));
+        const char * txt = ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(h->arena, r)).num));
         if ((txt && h->text_has_word(txt, name)))         {
             return 1;
         }

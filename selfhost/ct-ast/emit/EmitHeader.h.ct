@@ -360,7 +360,7 @@ pub int emit_proto( int i){
         fputs(")", self->env.out);
         /* a GNU attribute rides after the parameter list, where the source had it */
         if (w11_fns_151->fn_at(i)->attr >= 0)
-            fprintf(self->env.out, " %s", ast::strpool_at( w11_fns_151->fn_at(i)->attr));
+            fprintf(self->env.out, " %s", ast::ct_StrPoolNs::strpool_at( w11_fns_151->fn_at(i)->attr));
         fputs(";\n", self->env.out);
         return 0;
     }

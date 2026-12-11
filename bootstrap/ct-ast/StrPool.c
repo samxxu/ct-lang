@@ -89,6 +89,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -544,23 +545,24 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 
-struct ast_StrPool * ct_ast_strpool_get(void);
-int ct_ast_strpool_begin(void);
-int ct_ast_strpool_put(int);
-void ct_ast_strpool_end(void);
-const char * ct_ast_strpool_at(int);
+struct ast_StrPool * ct_ast_ct_StrPoolNs_strpool_get();
+int ct_ast_ct_StrPoolNs_strpool_begin();
+int ct_ast_ct_StrPoolNs_strpool_put(int c);
+void ct_ast_ct_StrPoolNs_strpool_end();
+const char * ct_ast_ct_StrPoolNs_strpool_at(int off);
 static struct ast_StrPool ast_g_strpool;
-
-/* selfhost/ct-ast/ast/StrPool.h.ct:24 */
-struct ast_StrPool * ct_ast_strpool_get(void) {
+/* selfhost/ct-ast/ast/StrPool.h.ct:31 */
+struct ast_StrPool * ct_ast_ct_StrPoolNs_strpool_get() {
     return (&ast_g_strpool);
 }
-/* selfhost/ct-ast/ast/StrPool.h.ct:30 */
-int ct_ast_strpool_begin(void) {
+
+/* selfhost/ct-ast/ast/StrPool.h.ct:40 */
+int ct_ast_ct_StrPoolNs_strpool_begin() {
     return ast_g_strpool.len;
 }
-/* selfhost/ct-ast/ast/StrPool.h.ct:35 */
-int ct_ast_strpool_put(int c) {
+
+/* selfhost/ct-ast/ast/StrPool.h.ct:48 */
+int ct_ast_ct_StrPoolNs_strpool_put(int c) {
     if ((!ast_g_strpool.pool))     {
         ast_g_strpool.cap = 262144;
         ast_g_strpool.pool = calloc((size_t)(ast_g_strpool.cap), 1);
@@ -575,18 +577,21 @@ int ct_ast_strpool_put(int c) {
     ast_g_strpool.len++;
     return 0;
 }
-/* selfhost/ct-ast/ast/StrPool.h.ct:48 */
-void ct_ast_strpool_end(void) {
+
+/* selfhost/ct-ast/ast/StrPool.h.ct:64 */
+void ct_ast_ct_StrPoolNs_strpool_end() {
     if ((!ast_g_strpool.pool))     {
         return;
     }
     ast_g_strpool.pool[ast_g_strpool.len] = 0;
     ast_g_strpool.len++;
 }
-/* selfhost/ct-ast/ast/StrPool.h.ct:55 */
-const char * ct_ast_strpool_at(int off) {
+
+/* selfhost/ct-ast/ast/StrPool.h.ct:74 */
+const char * ct_ast_ct_StrPoolNs_strpool_at(int off) {
     if ((!ast_g_strpool.pool))     {
         return "";
     }
     return (ast_g_strpool.pool + off);
 }
+

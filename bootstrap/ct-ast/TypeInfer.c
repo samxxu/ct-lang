@@ -124,6 +124,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -1640,7 +1641,7 @@ int ct_semantics_ct_TypeInferNode_tc_expr_str(struct semantics_TypeCheck * h, in
             t = "Str";
         }
         else         {
-            t = ((ct_ast_strpool_at((int)((*ct_ast_Arena_node(h->arena, n)).num))[0] == '\'') ? "int" : "char *");
+            t = ((ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(h->arena, n)).num))[0] == '\'') ? "int" : "char *");
         }
     }
     if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {

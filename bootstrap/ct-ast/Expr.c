@@ -203,6 +203,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -741,7 +742,7 @@ static int ct_grammar_ct_ExprTemplate_grammar_ExprTemplateOps_tmpl_bad(void *sel
 static char * ct_grammar_ct_ExprTemplate_grammar_ExprTemplateOps_tmpl_flat_text(void *self, int lit) {
     struct grammar_ct_ExprTemplate *_self = self;
     struct grammar_Expr * h_expr = _self->e;
-    const char * raw = ct_ast_strpool_at((int)((*ct_ast_Arena_node(h_expr->wire.arena, lit)).num));
+    const char * raw = ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(h_expr->wire.arena, lit)).num));
     char * buf;
     int n;
     int k;
@@ -789,19 +790,19 @@ static int ct_grammar_ct_ExprTemplate_grammar_ExprTemplateOps_tmpl_str_node(void
     if ((!seg))     {
         return (-1);
     }
-    off = ct_ast_strpool_begin();
-    if (ct_ast_strpool_put('"') != 0)     {
+    off = ct_ast_ct_StrPoolNs_strpool_begin();
+    if (ct_ast_ct_StrPoolNs_strpool_put('"') != 0)     {
         return (-1);
     }
     for (k = 0; seg[k]; k++)     {
-        if (ct_ast_strpool_put((unsigned char)(seg[k])) != 0)         {
+        if (ct_ast_ct_StrPoolNs_strpool_put((unsigned char)(seg[k])) != 0)         {
             return (-1);
         }
     }
-    if (ct_ast_strpool_put('"') != 0)     {
+    if (ct_ast_ct_StrPoolNs_strpool_put('"') != 0)     {
         return (-1);
     }
-    ct_ast_strpool_end();
+    ct_ast_ct_StrPoolNs_strpool_end();
     n = ct_grammar_ParseSupport_ps_new_node(h_expr->wire.sup, N_STR);
     if (n < 0)     {
         return (-1);
@@ -2415,7 +2416,7 @@ static int ct_grammar_ct_ExprScan_grammar_ExprScanOps_r2_plain_literal(void *sel
     if ((*ct_ast_Arena_node(h_expr->wire.arena, n)).aux != 0)     {
         return 0;
     }
-    if (ct_ast_strpool_at((int)((*ct_ast_Arena_node(h_expr->wire.arena, n)).num))[0] == '\'')     {
+    if (ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(h_expr->wire.arena, n)).num))[0] == '\'')     {
         return 0;
     }
     return 1;
@@ -2652,9 +2653,9 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomOps_pp_generic(void *self) {
     if (n < 0)     {
         return (-1);
     }
-    off = ct_ast_strpool_begin();
+    off = ct_ast_ct_StrPoolNs_strpool_begin();
     for (k = 0; gname[k]; k++)     {
-        if (ct_ast_strpool_put(gname[k]) != 0)         {
+        if (ct_ast_ct_StrPoolNs_strpool_put(gname[k]) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "string pool is full");
         }
     }
@@ -2670,7 +2671,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomOps_pp_generic(void *self) {
         if (ct_lex_TokenStream_peek(&h_expr->wire.stream) == T_EOF)         {
             return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "unterminated _Generic");
         }
-        if (ct_ast_strpool_put(' ') != 0)         {
+        if (ct_ast_ct_StrPoolNs_strpool_put(' ') != 0)         {
             return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "string pool is full");
         }
         if (((ct_lex_TokenStream_peek(&h_expr->wire.stream) == T_NUM) && (!ct_lex_TokenStream_tokfloat(&h_expr->wire.stream))))         {
@@ -2687,7 +2688,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomOps_pp_generic(void *self) {
         }
         prev_tag = (((strcmp(tbuf, "struct") == 0) || (strcmp(tbuf, "union") == 0)) || (strcmp(tbuf, "enum") == 0));
         for (m = 0; tbuf[m]; m++)         {
-            if (ct_ast_strpool_put(tbuf[m]) != 0)             {
+            if (ct_ast_ct_StrPoolNs_strpool_put(tbuf[m]) != 0)             {
                 return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "string pool is full");
             }
         }
@@ -2703,7 +2704,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomOps_pp_generic(void *self) {
         }
         ct_grammar_ParseSupport_ps_lex_next(h_expr->wire.sup);
     }
-    ct_ast_strpool_end();
+    ct_ast_ct_StrPoolNs_strpool_end();
     (*ct_ast_Arena_node(h_expr->wire.arena, n)).num = off;
     (*ct_ast_Arena_node(h_expr->wire.arena, n)).aux = 1;
     return n;
@@ -2782,7 +2783,7 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomOps_pp_string(void *self) {
     struct grammar_ct_ExprAtom *_self = self;
     struct grammar_Expr * h_expr = _self->e;
     int n;
-    int off = ct_ast_strpool_begin();
+    int off = ct_ast_ct_StrPoolNs_strpool_begin();
     int col0 = ((ct_lex_TokenStream_tokstart(&h_expr->wire.stream) - ct_lex_TokenStream_lstart(&h_expr->wire.stream)) + 1);
     n = ct_grammar_ParseSupport_ps_new_node(h_expr->wire.sup, N_STR);
     if (n < 0)     {
@@ -2794,14 +2795,14 @@ static int ct_grammar_ct_ExprAtom_grammar_ExprAtomOps_pp_string(void *self) {
             return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "string literal exceeds 65536 bytes; split it");
         }
         while (m < ct_lex_TokenStream_text_len(&h_expr->wire.stream))         {
-            if (ct_ast_strpool_put((unsigned char)(ct_lex_TokenStream_text_ptr(&h_expr->wire.stream)[m])) != 0)             {
+            if (ct_ast_ct_StrPoolNs_strpool_put((unsigned char)(ct_lex_TokenStream_text_ptr(&h_expr->wire.stream)[m])) != 0)             {
                 return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "string pool is full");
             }
             m++;
         }
         ct_grammar_ParseSupport_ps_lex_next(h_expr->wire.sup);
     }
-    ct_ast_strpool_end();
+    ct_ast_ct_StrPoolNs_strpool_end();
     (*ct_ast_Arena_node(h_expr->wire.arena, n)).num = off;
     (*ct_ast_Arena_node(h_expr->wire.arena, n)).attr = col0;
     return n;
@@ -7065,13 +7066,13 @@ static int ct_grammar_Expr_grammar_ExprPostfixParseOps_parse_unary(void *self) {
                 }
                 (*ct_ast_Arena_node(_self->wire.arena, rn)).attr = bc;
             }
-            off = ct_ast_strpool_begin();
+            off = ct_ast_ct_StrPoolNs_strpool_begin();
             for (k = 0; raw[k]; k++)             {
-                if (ct_ast_strpool_put(raw[k]) != 0)                 {
+                if (ct_ast_ct_StrPoolNs_strpool_put(raw[k]) != 0)                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "initializer is too long");
                 }
             }
-            ct_ast_strpool_end();
+            ct_ast_ct_StrPoolNs_strpool_end();
             (*ct_ast_Arena_node(_self->wire.arena, rn)).num = off;
             (*ct_ast_Arena_node(_self->wire.arena, rn)).aux = 1;
             cn = ct_grammar_ParseSupport_ps_new_node(_self->wire.sup, N_COMPOUND);

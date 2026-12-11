@@ -503,7 +503,7 @@ impl ShellWriterOps for ShellWriter {
         int i;
         int nl = 0;
 
-        text = ast::strpool_at( (int)(*self->ctx->host->env.arena->node(n)).num);
+        text = ast::ct_StrPoolNs::strpool_at( (int)(*self->ctx->host->env.arena->node(n)).num);
         for (i = 0; text[i]; i++)
             if (text[i] == '\n') nl++;
         /* LANG-53 S3: copied C is opaque to the trim; bracket it as a root so a
@@ -576,7 +576,7 @@ impl ShellWriterOps for ShellWriter {
             if (self->ctx->plan->row_kind(r) != LPS_STRLIT) continue;
             if (self->ctx->plan->row_unit(r) != u) continue;
             n = self->ctx->plan->row_node(r);
-            lit = ast::strpool_at( (int)(*self->ctx->host->env.arena->node(n)).num);
+            lit = ast::ct_StrPoolNs::strpool_at( (int)(*self->ctx->host->env.arena->node(n)).num);
             if (!any) fputs("\n/* PH-80: immortal String literal headers */\n", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out,
                     "static struct { struct ct_str_hdr h; char d[sizeof(%s)]; }"

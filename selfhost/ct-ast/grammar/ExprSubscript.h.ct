@@ -902,7 +902,7 @@ fail:
         if (writable) return 0;                 /* write / increment: D-028 owns it */
         if (idx < 0 || idx >= self->e->wire.arena->nnode()) return 0;
         if ((*self->e->wire.arena->node(idx)).kind != N_STR) return 0;
-        lit = ast::strpool_at( (int)(*self->e->wire.arena->node(idx)).num);
+        lit = ast::ct_StrPoolNs::strpool_at( (int)(*self->e->wire.arena->node(idx)).num);
         if (!lit || lit[0] != '"') return 0;    /* a char literal is not a key */
         n = strlen(lit);
         if (n < 3 || lit[n - 1] != '"') return 0;

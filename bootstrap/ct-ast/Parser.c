@@ -169,6 +169,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -2496,7 +2497,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_tmpl_raw_scan(void
     if (((n < 0) || ((*ct_ast_Arena_node(h_p->wire.arena, n)).kind != N_RAW)))     {
         return 0;
     }
-    raw = ((*ct_ast_Arena_node(h_p->wire.arena, n)).aux ? ct_ast_strpool_at((int)((*ct_ast_Arena_node(h_p->wire.arena, n)).num)) : (*ct_ast_Arena_node(h_p->wire.arena, n)).text);
+    raw = ((*ct_ast_Arena_node(h_p->wire.arena, n)).aux ? ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(h_p->wire.arena, n)).num)) : (*ct_ast_Arena_node(h_p->wire.arena, n)).text);
     if (((!raw) || (!raw[0])))     {
         return 0;
     }
@@ -3898,14 +3899,14 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *se
                 free(fixed);
                 return (-1);
             }
-            off = ct_ast_strpool_begin();
+            off = ct_ast_ct_StrPoolNs_strpool_begin();
             for (k = 0; fixed[k]; k++)             {
-                if (ct_ast_strpool_put(fixed[k]) != 0)                 {
+                if (ct_ast_ct_StrPoolNs_strpool_put(fixed[k]) != 0)                 {
                     free(fixed);
                     return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "initializer is too long");
                 }
             }
-            ct_ast_strpool_end();
+            ct_ast_ct_StrPoolNs_strpool_end();
             free(fixed);
             (*ct_ast_Arena_node(h_p->wire.arena, e)).num = off;
             (*ct_ast_Arena_node(h_p->wire.arena, e)).aux = 1;
@@ -4421,13 +4422,13 @@ static int ct_grammar_ct_ParseBody_grammar_ParseBodyOps_raw_text_node(void *self
     if (len > TEXT_LIMIT)     {
         return ct_grammar_ParseSupport_ps_fail_at(h_p->wire.sup, line, "raw block exceeds 65536 bytes");
     }
-    off = ct_ast_strpool_begin();
+    off = ct_ast_ct_StrPoolNs_strpool_begin();
     for (i = 0; i < len; i++)     {
-        if (ct_ast_strpool_put((int)(src[(ls + i)])) != 0)         {
+        if (ct_ast_ct_StrPoolNs_strpool_put((int)(src[(ls + i)])) != 0)         {
             return ct_grammar_ParseSupport_ps_fail_at(h_p->wire.sup, line, "raw block exceeds the literal pool");
         }
     }
-    ct_ast_strpool_end();
+    ct_ast_ct_StrPoolNs_strpool_end();
     n = ct_grammar_ParseSupport_ps_new_node(h_p->wire.sup, N_RAW_TEXT);
     if (n < 0)     {
         return (-1);

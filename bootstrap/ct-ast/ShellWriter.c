@@ -159,6 +159,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -894,7 +895,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     const char * text;
     int i;
     int nl = 0;
-    text = ct_ast_strpool_at((int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
+    text = ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
     for (i = 0; text[i]; i++)     {
         if (text[i] == '\n')         {
             nl++;
@@ -960,7 +961,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
             continue;
         }
         n = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
-        lit = ct_ast_strpool_at((int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
+        lit = ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
         if ((!any))         {
             fputs("\n/* PH-80: immortal String literal headers */\n", _self->ctx->host->env.out);
         }

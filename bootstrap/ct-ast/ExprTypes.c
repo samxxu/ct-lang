@@ -181,6 +181,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -1030,7 +1031,7 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprTypesNs_grammar_Ex
             if ((*ct_ast_Arena_node(et->e->wire.arena, n)).aux == 2)             {
                 return "Str";
             }
-            return ((ct_ast_strpool_at((int)((*ct_ast_Arena_node(et->e->wire.arena, n)).num))[0] == '\'') ? "int" : "char *");
+            return ((ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(et->e->wire.arena, n)).num))[0] == '\'') ? "int" : "char *");
         }
         else if (_ct_match48.tag == 10)         {
             return ct_grammar_Expr_chk_type_static_text(et->e, n);
@@ -1651,7 +1652,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprTypes_grammar_ExprTypes_lit
     if (((e < 0) || ((*ct_ast_Arena_node(_self->e->wire.arena, e)).kind != N_STR)))     {
         return 0;
     }
-    if (ct_ast_strpool_at((int)((*ct_ast_Arena_node(_self->e->wire.arena, e)).num))[0] == '\'')     {
+    if (ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(_self->e->wire.arena, e)).num))[0] == '\'')     {
         return 0;
     }
     p = type;

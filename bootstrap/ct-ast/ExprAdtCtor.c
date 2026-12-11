@@ -110,6 +110,7 @@ struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
+struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_ct_DiagCodeNs;
@@ -831,14 +832,14 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) 
             free(fixed);
             return (-1);
         }
-        off = ct_ast_strpool_begin();
+        off = ct_ast_ct_StrPoolNs_strpool_begin();
         for (k = 0; fixed[k]; k++)         {
-            if (ct_ast_strpool_put(fixed[k]) != 0)             {
+            if (ct_ast_ct_StrPoolNs_strpool_put(fixed[k]) != 0)             {
                 free(fixed);
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "initializer is too long");
             }
         }
-        ct_ast_strpool_end();
+        ct_ast_ct_StrPoolNs_strpool_end();
         free(fixed);
         (*ct_ast_Arena_node(_self->e->wire.arena, r)).num = off;
         (*ct_ast_Arena_node(_self->e->wire.arena, r)).aux = 1;

@@ -1595,7 +1595,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
                 tir::ct_TmodLinks::tmod_pools(m)->exprs[eid - 1].op = 2;   /* floating literal */
                 break;
             case N_STR:
-                tir::ct_TmodLinks::tmod_pools(m)->exprs[eid - 1].text = ast::strpool_at( (*ar->node(n)).num);
+                tir::ct_TmodLinks::tmod_pools(m)->exprs[eid - 1].text = ast::ct_StrPoolNs::strpool_at( (*ar->node(n)).num);
                 /* 0 plain, 1 bound to `String`, 2 bound to `Str` (PH-80); the
                    node index names the static block a `String` literal uses. */
                 tir::ct_TmodLinks::tmod_pools(m)->exprs[eid - 1].op = (*ar->node(n)).aux;
@@ -1630,7 +1630,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
                 /* a raw spelling is either inline (`text`) or pooled (`aux` names
                    `num`); the lowering copies the C the emitter would print */
                 tir::ct_TmodLinks::tmod_pools(m)->exprs[eid - 1].text = (*ar->node(n)).aux
-                    ? source::ct_InternNs::intern(ast::strpool_at( (int)(*ar->node(n)).num))
+                    ? source::ct_InternNs::intern(ast::ct_StrPoolNs::strpool_at( (int)(*ar->node(n)).num))
                     : source::ct_InternNs::intern((*ar->node(n)).text);
                 break;
             case N_OFFSETOF:
@@ -1826,7 +1826,7 @@ impl StmtDeclOps for ct_StmtBuilder {
         tir::ct_TmodLinks::tmod_body(m)->vars[vid - 1].has_attr = (*ar->node(n)).attr >= 0 ? 1 : 0;
         tir::ct_TmodLinks::tmod_body(m)->vars[vid - 1].attr = (*ar->node(n)).attr >= 0
                                    ? source::ct_InternNs::intern(
-                                         ast::strpool_at( (*ar->node(n)).attr))
+                                         ast::ct_StrPoolNs::strpool_at( (*ar->node(n)).attr))
                                    : "";
         if (st->func_decl > 0 && st->scope > 0)
             tir::ct_TmodLinks::tmod_body(m)->vars[vid - 1].decl_stmt = 0;
