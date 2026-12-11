@@ -2110,6 +2110,7 @@ pub struct ct_AmalgamTrim {
     int *drop;
     int vt_only;
     int mode;
+    int keep_inline;   /* `trim_single` user section: keep static inline helpers */
     int vt_changed;
     struct ct_amal_buf *out;
     int inited;
@@ -2134,6 +2135,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
         self->drop = 0;
         self->vt_only = 0;
         self->mode = 0;
+        self->keep_inline = 0;
         self->vt_changed = 0;
         self->out = 0;
         self->inited = 1;
@@ -2154,6 +2156,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
         self->drop = 0;
         self->src = 0;
         self->n = 0;
+        self->keep_inline = 0;
         self->out = 0;
         self->inited = 0;
     }
@@ -2263,7 +2266,10 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
             /* `drop[i]` = 1 for a static function item (prototype or body). The
                keep tag protects raw text and anything the emitter marked a root;
                the constructor/destructor attributes are called by the runtime, not
-               by name, so they stay roots too. */
+               by name, so they stay roots too. In the single shape the emitter
+               writes the atomic helper block into the user unit while the calls
+               live in the runtime tail, so `keep_inline` exempts a `static inline`
+               helper from this user-section-only dead-code scan (SH-153). */
             self->drop = (int *)calloc((size_t)(self->cnt > 0 ? self->cnt : 1), sizeof(int));
             if (!self->drop) { rc = -1; goto done; }
             for (i = 0; i < self->cnt; i++) {
@@ -2277,7 +2283,8 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
                 if (self->items[i].kind != 2 || self->items[i].is_vtable) continue;
                 if (ct_AmalgamWriterScanNs::item_copy(src, self->items[i].start, self->items[i].len, &t) != 0) { rc = -1; goto done; }
                 if (self->static_fn_form(t, self->items[i].len, self->items[i].name)
-                    && !strstr(t, "constructor") && !strstr(t, "destructor"))
+                    && !strstr(t, "constructor") && !strstr(t, "destructor")
+                    && !(self->keep_inline && strstr(t, "static inline")))
                     self->drop[i] = 1;
                 free(t);
             }
@@ -2842,7 +2849,12 @@ impl AmalgamTrimFileOps for ct_AmalgamTrim {
            text (a runtime helper only a dropped private body called goes too). */
         if (rc == 0) {
             tuser.init();
+            /* SH-153: the atomic helper block is emitted in the user unit and
+               called from the runtime tail, so this one user-section pass must
+               not treat a static inline helper as dead C. */
+            self->keep_inline = 1;
             rc = self->run(user.p ? user.p : "", user.len, 0, 0, 0, 0, 0, &tuser, 2);
+            self->keep_inline = 0;
         }
         if (rc == 0)
             rc = self->run(src.p + mpos, src.len - mpos, 0, 0,
