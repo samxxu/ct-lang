@@ -4,7 +4,7 @@
 | --- | --- |
 | 原则 | P0 立即插队；P1 按“内存破坏 → 边界/门禁 → 供应链 → DoS”排序 |
 | 版本 | 每个 fix 一个 PATCH；不占 MINOR |
-| 当前 | `v1.7.6`；SH-156、SH-153 已 verified；SH-168、SH-164、SH-157 待 REV 复核；SH-175 已交付待 REV |
+| 当前 | `v1.7.7`；SH-156、SH-153 已 verified；SH-168、SH-164、SH-157 待 REV 复核；SH-175 已交付待 REV；SH-158 已交付待 REV |
 | 单写者 | 编译器/selfhost 任务串行；tools/CI 可与编译器并行，但不同文件 |
 
 ## W1 · P0（12-11～12-14）
@@ -19,6 +19,7 @@
 > 2026-12-11 进展（续）：W1 SEC-1 SH-164 → `v1.7.4` 已交付（恶意文件名红证、C 字符串转义、seed/security/goldens 证据见 Issue 条目）。
 > 2026-12-11 进展（续二）：W1 SEC-2 SH-157 → `v1.7.5` 已交付（symlink/FIFO/目录/隐藏/额外文件红证，`seed-files.sh` 统一三入口，显式 manifest 清单编译；证据见 Issue 条目）。
 > 2026-12-11 进展（续三）：W1 SEC-3 SH-175 → `v1.7.6` 已交付（拆分树红证、`sha256v2:` 框架化、`ct migrate` 显式迁移、空/重复/超大记录负例；证据见 Issue 条目）。
+> 2026-12-11 进展（续四）：W2 SEC-5 SH-158 → `v1.7.7` 已交付（`# include`/宏注入/裸原型/隐式调用 SEC-20 红证、指令规范化与 strict allow-list、seed/check-all 证据见 Issue 条目）。
 
 ## W2 · P1 内存/边界（12-15～12-19）
 

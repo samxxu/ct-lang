@@ -2,6 +2,64 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.7（2026-12-11）
+
+> patch：**strict C 边界安全缺陷修复**（SH-158）——strict 检查用
+> `tok_prefix("#include")` / `"#define"` 比对原始指令行，`# include` 或
+> `#\tdefine` 加一个空白就能跳过；对象式宏体可夹带 `extern` / `__asm__` /
+> `__attribute__((constructor))`；裸 C 原型与隐式 `system()` 调用可通过。
+> 现在预处理行先剥 `#`、水平空白与注释再判定；strict `.ct` / `.h.ct`
+> 使用 allow-list（本单元 shim include + 常量对象式宏）；对象式宏体按
+> 常量表达式 token allow-list 校验；strict 单元末尾诊断未声明调用，
+> 无定义的非 static/pub/extern 原型单独拒绝。`.m.ct` prologue 与
+> `.ct` 共用同一读取器。正常 `.ct` 语法、C ABI、`ABI_VERSION` 与既有
+> 诊断码不变。
+
+### 指令规范化与 strict allow-list
+
+- 新增 `ct_PsUtilNs::pp_keyword` / `pp_skip` / `pp_include_span` /
+  `pp_define_class`：跳过 `#`、空格/制表符/回车与 `/* */`、`//` 注释后
+  读取指令名与参数；`# include`、`#\tdefine`、`# /*c*/ define` 与紧凑写法
+  走同一路径。`ps_map_include` 也改用同一读取器，`# include` 同样记入
+  标准头 typedef 证据。
+- strict `.ct` / `.h.ct` 只允许 `#include "<本单元>.shim.h"`、常量型
+  对象式 `#define`，以及（allow 模式的）`#ct-raw`；其余指令（`#pragma`、
+  `#if`、`#line`、`#include_next` 等）报 allow-list 诊断。`#ct-raw` /
+  `#ct-endraw` 的 allow 模式识别也接受空白变体。
+- 对象式宏体只接受常量表达式 token：字面量、非 C 声明词的标识符、
+  算术/位/逻辑运算符、`?:`、`,`、`.`、括号；`extern` / `static` /
+  `typedef` / `inline` / 类型词 / `__asm__` / `__attribute__` /
+  `__declspec` / `_Pragma` / `_Alignas` / `_Atomic`、`;` `{}` `[]` `#` `\`
+  与孤立 `=` 一律拒绝。空体只在 `.m.ct` 作为 feature-test 宏保留。
+- `.m.ct` prologue 仍只允许 `#include` 与对象式宏；函数式宏与注入体
+  统一走同一诊断，不再依赖指令拼写。
+
+### 未声明调用与裸原型
+
+- strict 单元在正文读完后判定未声明调用：先记录当时未解析的直接调用
+  （去重、按 interned 指针动态增长），单元结束时前向定义的 Ct 函数、
+  递归调用与函数指针变量都已完成解析；只有 §4.67 的 19 个 libc 直接
+  调用名例外。`system`、`abs` 等未声明 C 函数现在报错并给出 shim /
+  `.m.ct` 出口。
+- 非 `static`、非 `pub`、非 `extern` 且本单元没有定义的原型按裸 C
+  声明拒绝；`int abs(int);` 不能再把 `system` 变成“已声明”。本单元
+  前向声明、`pub` 跨单元接口与 `static` 前向声明保持合法。
+- 候选表不新增固定数组或 `snprintf`，dogfood C-style 计数保持不上升。
+
+### 测试与证据
+
+- 新增 `test/security/run.sh` 的 SEC-20：覆盖 `# include`、`# define F(x)`、
+  对象式 `extern` / `__asm__` / `__attribute__((constructor))` 注入、裸原型、
+  隐式 `system()`、未知 strict 指令，以及常量宏、Ct 前向声明、own shim、
+  规范化 `.m.ct` prologue 正例；`.m.ct` 函数式/注入体仍红。
+- 红证（`baseline: e0739297c`）：旧 seed 下 SEC-20 为
+  `EXPECTED-FAIL (strict '# include' was accepted)`，security
+  `12 PASS, 1 EXPECTED-FAIL`（exit 1）；实现后 `13 PASS, 0 EXPECTED-FAIL`。
+- `check-ast` 1889 passed / 0 failed / 7 skipped；`check-seed` 两轮逐字节；
+  `check-goldens-ast` 33/33；pkg 套件、sanitizer、`check-all: OK
+  (10 hard gates)` 全绿；`docs/history/p88_metrics.md` 发射 C 行数
+  189536 -> 189927。
+
 ## v1.7.6（2026-12-11）
 
 > patch：**供应链安全缺陷修复**（SH-175）——树摘要把每条记录写成

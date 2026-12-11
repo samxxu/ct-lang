@@ -617,7 +617,7 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 | 实现语言 | Ct（自举主线 `selfhost/ct-ast/**`，发布由 `bootstrap/ct-ast` 冻结 seed 构建；C99 只作为 seed 的构建语言） |
 | 依赖 | 无。只用 libc（`stdio` / `stdlib` / `string` / `ctype` / `stdarg`） |
 | 构建 | `sh selfhost/seed-ct.sh build <out>`（编译 `bootstrap/ct-ast/*.c`，必须 `-Wall -Wextra -std=c99` 零警告；源码主线在 `selfhost/ct-ast/`） |
-| 当前版本 | v1.7.6（`CTC_VERSION`，见 `selfhost/ct-ast/main.ct`；会写进生成物注释） |
+| 当前版本 | v1.7.7（`CTC_VERSION`，见 `selfhost/ct-ast/main.ct`；会写进生成物注释） |
 | 许可 | 编译器 GPL-3.0-or-later（`LICENSE`）；`.ct` 源码与生成物**不受 GPL 约束**（`LICENSE.EXCEPTION`）；`examples/`、`test/` 与 `editors/` 为 MIT |
 | 当前阶段 | v1.7.0（v1-PH-7：指针型临时接收者的方法调用放宽——实参/条件/两级 hop 里 `T *` 临时接收者物化为 `T * _ct_tmpN = <receiver>;` 且只求值一次；值型临时接收者、`&f()`、`f().field` 仍拒。语言行为放宽 MINOR，`MINOR = 7`，`E-LOWER-001` 文案/码与 C ABI 不变；当前主线见 [roadmap](docs/roadmap.md)，逐相记录见 [phase-log](docs/history/phase-log.md)） |
 | 规模目标 | 保持单文件、可一次读完；不要把 `ctc.c` 拆成多文件 |
