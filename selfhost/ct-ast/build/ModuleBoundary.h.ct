@@ -18,26 +18,23 @@ import program::BuildApi;
 
 namespace build;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_CstdScanNs {
+}
+
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_ModuleBoundaryNs {
+}
+
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
 pub struct ModuleBoundary {
     int unused;
 }
 
-pub int c_manifest_boundary(const char *dir);
-pub int ct_append_flags(char **buf, int *cap, int init, const char *val);
-pub int ct_cmd_raw(char **cmd, int *cap, const char *frag);
-pub int ct_cmd_token(char **cmd, int *cap, const char *tok);
-pub int ct_cmd_flags(char **cmd, int *cap, const char *flags);
-pub int ct_ensure_dir(const char *path);
 /* S1a-0 C2l: both paths are run-scoped blocks (see `ct_scratch_fmt`). */
-pub int ct_norm_path(const char *in, char **out);
-pub int ct_pkg_key(const char *root, const char *key, const char **out);
-pub int ct_rel_cands(const char *root, const char *rel, char **first, char **fallback);
-pub int ct_root_find(const char *root, const char *rel, char **out, int *is_hdr, int *is_map, char **err);
-pub int has_word(const char *s, const char *w);
-pub const char *io_header_for(const char *name);
-pub int word_is(const char *s, const char *w);
 /* PKG-26 A1/A2: the C11 constructs a product's C can carry. One bit each; the
    reporting order is `_Atomic` first because it is the shape PKG-26 was filed
    for. The detector reads the final C files, so a comment or a string literal
@@ -52,14 +49,14 @@ pub int word_is(const char *s, const char *w);
 
 /* Scan one C file into `*mask`. A file that cannot be opened reports 0 and
    leaves the mask alone (a product shape may legitimately not write it). */
-pub int ct_cstd_scan_file(const char *path, int *mask);
 /* The first construct in reporting order for a mask, or NULL when empty. */
-pub const char *ct_cstd_construct_name(int mask);
 
 /* `c-boundary = allow|strict` in `<dir>/ct.pkg`; -1 when the file or the key is
    absent. v1-PH-2 S9: a missing key is strict (the old allow window for
    packages published before PH-65 is gone; `ct migrate` writes the key). */
-int c_manifest_boundary(const char *dir)
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int c_manifest_boundary(const char *dir)
 {
     char *p;
     char line[512];
@@ -94,23 +91,29 @@ int c_manifest_boundary(const char *dir)
     fclose(f);
     return r;
 }
+}
 
 /* Append one `--cflags` / `--ldflags` value, growing the accumulator on
    demand (S1a-0 C2g). `init` is the old fixed cap; the first append allocates
    it, later appends double to TEXT_LIMIT. flags are pass-through, never
    re-quoted. */
-int ct_append_flags(char **buf, int *cap, int init, const char *val)
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int ct_append_flags(char **buf, int *cap, int init, const char *val)
 {
     if (!val || !val[0]) return 0;
     if (*buf == 0 && program::ct_BuildTextNs::prog_text_init(buf, cap, init) != 0) return -1;
     if ((*buf)[0] != 0 && program::ct_BuildTextNs::prog_text_cat(buf, cap, " ") != 0) return -1;
     return program::ct_BuildTextNs::prog_text_cat(buf, cap, val);
 }
+}
 
 /* A verbatim fragment: user flags are pass-through, never re-quoted. S1a-0
    C2f: the cc line is `char **` + capacity text owned by the caller, so a
    fragment past the old 8192 bytes grows the buffer instead of failing. */
-int ct_cmd_raw(char **cmd, int *cap, const char *frag)
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int ct_cmd_raw(char **cmd, int *cap, const char *frag)
 {
     if (!frag || !frag[0]) return 0;
     if (*cmd != 0 && (*cmd)[0] != 0
@@ -118,15 +121,19 @@ int ct_cmd_raw(char **cmd, int *cap, const char *frag)
         return -1;
     return program::ct_BuildTextNs::prog_text_cat(cmd, cap, frag);
 }
+}
 
 /* One shell-quoted token on the growing cc line. The quoted form is appended
    in place; no stack copy is sized by MAX_PATH any more. */
-int ct_cmd_token(char **cmd, int *cap, const char *tok)
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int ct_cmd_token(char **cmd, int *cap, const char *tok)
 {
     if (*cmd != 0 && (*cmd)[0] != 0
         && program::ct_BuildTextNs::prog_text_cat(cmd, cap, " ") != 0)
         return -1;
     return program::ct_BuildTextNs::prog_text_quote(cmd, cap, tok);
+}
 }
 
 /* F03 / SEC-02: a `--cflags` / `--ldflags` value is untrusted text (it may come
@@ -135,7 +142,9 @@ int ct_cmd_token(char **cmd, int *cap, const char *tok)
    that still carries a metacharacter is refused with a pinned diagnostic
    instead of being quoted around: `'-O1; touch /tmp/x'` would hand cc a
    nonsense option while looking like a legitimate flag. */
-int ct_cmd_flags(char **cmd, int *cap, const char *flags)
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int ct_cmd_flags(char **cmd, int *cap, const char *flags)
 {
     const char *p;
     const char *start;
@@ -159,26 +168,32 @@ int ct_cmd_flags(char **cmd, int *cap, const char *flags)
             fprintf(stderr, "ctc: compiler flags contain a shell metacharacter\n");
             return -2;
         }
-        if (ct_cmd_token(cmd, cap, tok) != 0) return -1;
+        if (ct_ModuleBoundaryNs::ct_cmd_token(cmd, cap, tok) != 0) return -1;
     }
     return 0;
+}
 }
 
 /* The intermediate directory in the default form: created on demand, so a
    fresh checkout needs no `mkdir` before the first `ct build`. */
-int ct_ensure_dir(const char *path)
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int ct_ensure_dir(const char *path)
 {
     struct stat st;
 
     if (stat(path, &st) == 0) return S_ISDIR(st.st_mode) ? 0 : -1;
     return mkdir(path, 0755) == 0 ? 0 : -1;
 }
+}
 
 /* Normalize a path so two spellings of one directory compare equal: `-I x` vs
    `-I ./x`, `a/../b`, or a symlinked root. `realpath` needs the path to exist,
    which import roots and resolved units do; when it fails we keep the spelling
    we were given rather than inventing one. */
-int ct_norm_path(const char *in, char **out)
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int ct_norm_path(const char *in, char **out)
 {
     char buf[4096];
 
@@ -186,13 +201,16 @@ int ct_norm_path(const char *in, char **out)
     else *out = program::ct_BuildApiNs::prog_dup(in);
     return 0;
 }
+}
 
 /* One manifest key of the package rooted at `root`. `tool/pkg` owns the real
    parser, but that layer sits above the frontend and the module resolver must
    not depend on it (a build never reads a vendor manifest); only `namespace`
    and `name` matter here. Returns 1 when the key carries a value, 0 for a
    missing manifest, a missing key, or an empty value. */
-int ct_pkg_key(const char *root, const char *key, const char **out)
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int ct_pkg_key(const char *root, const char *key, const char **out)
 {
     char *path;
     char *buf;
@@ -250,19 +268,22 @@ int ct_pkg_key(const char *root, const char *key, const char **out)
     }
     return found;
 }
+}
 
 /* The relative paths one root offers for `rel`. A package that declares
    `namespace = app` owns the first import segment, so `app::model::Item` names
    `model/Item` under that root; the doubled layout the old convention forced
    stays as the compatibility fallback. Returns the candidate count. */
-int ct_rel_cands(const char *root, const char *rel, char **first, char **fallback)
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int ct_rel_cands(const char *root, const char *rel, char **first, char **fallback)
 {
     const char *ns;
     size_t nl;
 
     *first = program::ct_BuildApiNs::prog_dup(rel);
     *fallback = (char *)0;
-    if (!ct_pkg_key(root, "namespace", &ns)) return 1;
+    if (!ct_ModuleBoundaryNs::ct_pkg_key(root, "namespace", &ns)) return 1;
     nl = strlen(ns);
     if (nl == 0 || strncmp(rel, ns, nl) != 0 || rel[nl] != '/' || rel[nl + 1] == 0)
         return 1;
@@ -270,13 +291,16 @@ int ct_rel_cands(const char *root, const char *rel, char **first, char **fallbac
     *fallback = program::ct_BuildApiNs::prog_dup(rel);
     return 2;
 }
+}
 
 /* Resolve `rel` under one root: 1 found, 0 absent, -1 ambiguous or too long
    (`err` carries the message). Both importable suffixes in one root are an
    ambiguity, exactly as before; the namespace candidates are tried in order,
    but a hit in the flat and the doubled layout at once is also an ambiguity
    (M6) -- picking the first silently would hide a second definition. */
-int ct_root_find(const char *root, const char *rel, char **out,
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int ct_root_find(const char *root, const char *rel, char **out,
                  int *is_hdr, int *is_map, char **err)
 {
     char *flat;
@@ -295,7 +319,7 @@ int ct_root_find(const char *root, const char *rel, char **out,
     first_hdr = 0;
     first_map = 0;
     nhit = 0;
-    nc = ct_rel_cands(root, rel, &flat, &doubled);
+    nc = ct_ModuleBoundaryNs::ct_rel_cands(root, rel, &flat, &doubled);
     for (ci = 0; ci < nc; ci++) {
         const char *c;
         if (ci == 0) c = flat;
@@ -333,10 +357,13 @@ int ct_root_find(const char *root, const char *rel, char **out,
     }
     return 0;
 }
+}
 
 /* Does `s` carry `w` as a whole identifier? `struct Str` yes, `struct
    Struct` no. */
-int has_word(const char *s, const char *w)
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int has_word(const char *s, const char *w)
 {
     size_t wn = strlen(w);
     const char *p = s;
@@ -356,11 +383,14 @@ int has_word(const char *s, const char *w)
     }
     return 0;
 }
+}
 
 /* PH-66 R1: the libc I/O set and the header each name needs (D-008 §1/§2).
    Membership is by exact name -- no prefix matching -- and only a direct call
    reaches this table (the call list is built by the expression parser). */
-const char *io_header_for(const char *name)
+struct ct_CstdScanNs;
+impl ct_CstdScanNs {
+pub static const char *io_header_for(const char *name)
 {
     static const char *const stdio_fns[13] = {
         "printf", "fprintf", "sprintf", "snprintf",
@@ -378,15 +408,19 @@ const char *io_header_for(const char *name)
         if (strcmp(name, wchar_fns[i]) == 0) return "wchar.h";
     return 0;
 }
+}
 
 /* A whole-identifier match: `Str` counts, `Struct` / `String` / `Strlen` do
    not (battle hw-2 J-2). */
-int word_is(const char *s, const char *w)
+struct ct_ModuleBoundaryNs;
+impl ct_ModuleBoundaryNs {
+pub static int word_is(const char *s, const char *w)
 {
     size_t n = strlen(w);
     if (strncmp(s, w, n) != 0) return 0;
     if (s[n] != 0) return 0;
     return 1;
+}
 }
 
 /* PKG-26 A1: which C11 constructs a C file uses. The scanner is deliberately
@@ -396,7 +430,9 @@ int word_is(const char *s, const char *w)
    file that does not exist is not a failure -- `--emit-c=single` folds the
    per-unit headers into the one `.c` and removes them, and the caller scans
    the `.c` instead. */
-int ct_cstd_scan_file(const char *path, int *mask)
+struct ct_CstdScanNs;
+impl ct_CstdScanNs {
+pub static int ct_cstd_scan_file(const char *path, int *mask)
 {
     FILE *f;
     int c, d, state, n;
@@ -478,8 +514,11 @@ int ct_cstd_scan_file(const char *path, int *mask)
     fclose(f);
     return 0;
 }
+}
 
-const char *ct_cstd_construct_name(int mask)
+struct ct_CstdScanNs;
+impl ct_CstdScanNs {
+pub static const char *ct_cstd_construct_name(int mask)
 {
     if (mask & CT_CSTD_ATOMIC) return "_Atomic";
     if (mask & CT_CSTD_ALIGNAS) return "_Alignas";
@@ -489,4 +528,5 @@ const char *ct_cstd_construct_name(int mask)
     if (mask & CT_CSTD_NORETURN) return "_Noreturn";
     if (mask & CT_CSTD_THREAD_LOCAL) return "_Thread_local";
     return 0;
+}
 }

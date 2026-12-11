@@ -326,6 +326,8 @@ struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
 struct build_ct_AmalgamTrim;
+struct build_ct_CstdScanNs;
+struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_ct_CcCommandNs;
 struct build_CcCommand;
@@ -1352,7 +1354,7 @@ static int ct_cli_Driver_cli_DriverOps_parse_tail_arg(void *self, int argc, char
             fp = (&_self->m->opts.ldflags);
             fcap = (&_self->m->opts.ldflagscap);
         }
-        if (ct_build_ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0)         {
+        if (ct_build_ct_ModuleBoundaryNs_ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0)         {
             fprintf(stderr, "ctc: %s value is too long\n", (is_cf ? "--cflags" : "--ldflags"));
             return 1;
         }

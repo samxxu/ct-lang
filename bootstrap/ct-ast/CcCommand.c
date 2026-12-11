@@ -307,6 +307,8 @@ struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
 struct build_ct_AmalgamTrim;
+struct build_ct_CstdScanNs;
+struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_ct_CcCommandNs;
 struct build_CcCommand;
@@ -560,13 +562,13 @@ int ct_build_ct_CcCommandNs_cc_compose(struct build_CcOptions * o, char * * cmd,
     if (ct_program_ct_BuildTextNs_prog_text_init(cmd, cap, MAX_CMD) != 0)     {
         return 1;
     }
-    if (ct_build_ct_cmd_token(cmd, cap, o->cc) != 0)     {
+    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->cc) != 0)     {
         return 1;
     }
-    if (ct_build_ct_cmd_raw(cmd, cap, o->std_flag) != 0)     {
+    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_raw(cmd, cap, o->std_flag) != 0)     {
         return 1;
     }
-    rc = ct_build_ct_cmd_flags(cmd, cap, o->cflags);
+    rc = ct_build_ct_ModuleBoundaryNs_ct_cmd_flags(cmd, cap, o->cflags);
     if (rc == (-2))     {
         return 2;
     }
@@ -574,40 +576,40 @@ int ct_build_ct_CcCommandNs_cc_compose(struct build_CcOptions * o, char * * cmd,
         return 1;
     }
     for (i = 0; i < o->nincdirs; i++)     {
-        if (ct_build_ct_cmd_raw(cmd, cap, "-I") != 0)         {
+        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_raw(cmd, cap, "-I") != 0)         {
             return 1;
         }
-        if (ct_build_ct_cmd_token(cmd, cap, o->incdirs[i]) != 0)         {
+        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->incdirs[i]) != 0)         {
             return 1;
         }
     }
-    if (ct_build_ct_cmd_raw(cmd, cap, "-I") != 0)     {
+    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_raw(cmd, cap, "-I") != 0)     {
         return 1;
     }
-    if (ct_build_ct_cmd_token(cmd, cap, o->outdir) != 0)     {
+    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->outdir) != 0)     {
         return 1;
     }
     for (i = 0; i < o->nsrcs; i++)     {
-        if (ct_build_ct_cmd_token(cmd, cap, o->srcs[i]) != 0)         {
+        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->srcs[i]) != 0)         {
             return 1;
         }
     }
     for (i = 0; i < o->nshims; i++)     {
-        if (ct_build_ct_cmd_token(cmd, cap, o->shims[i]) != 0)         {
+        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->shims[i]) != 0)         {
             return 1;
         }
     }
-    rc = ct_build_ct_cmd_flags(cmd, cap, o->ldflags);
+    rc = ct_build_ct_ModuleBoundaryNs_ct_cmd_flags(cmd, cap, o->ldflags);
     if (rc == (-2))     {
         return 2;
     }
     if (rc != 0)     {
         return 1;
     }
-    if (ct_build_ct_cmd_token(cmd, cap, "-o") != 0)     {
+    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, "-o") != 0)     {
         return 1;
     }
-    if (ct_build_ct_cmd_token(cmd, cap, o->out) != 0)     {
+    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->out) != 0)     {
         return 1;
     }
     return 0;

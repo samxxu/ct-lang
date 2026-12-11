@@ -315,6 +315,8 @@ struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
 struct build_ct_AmalgamTrim;
+struct build_ct_CstdScanNs;
+struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_ct_CcCommandNs;
 struct build_CcCommand;
@@ -559,23 +561,27 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct build_ct_CstdScanNs {
+};
+struct build_ct_ModuleBoundaryNs {
+};
 struct build_ModuleBoundary {
     int unused;
 };
-int ct_build_c_manifest_boundary(const char *);
-int ct_build_ct_append_flags(char * *, int *, int, const char *);
-int ct_build_ct_cmd_raw(char * *, int *, const char *);
-int ct_build_ct_cmd_token(char * *, int *, const char *);
-int ct_build_ct_cmd_flags(char * *, int *, const char *);
-int ct_build_ct_ensure_dir(const char *);
-int ct_build_ct_norm_path(const char *, char * *);
-int ct_build_ct_pkg_key(const char *, const char *, const char * *);
-int ct_build_ct_rel_cands(const char *, const char *, char * *, char * *);
-int ct_build_ct_root_find(const char *, const char *, char * *, int *, int *, char * *);
-int ct_build_has_word(const char *, const char *);
-const char * ct_build_io_header_for(const char *);
-int ct_build_word_is(const char *, const char *);
-int ct_build_ct_cstd_scan_file(const char *, int *);
-const char * ct_build_ct_cstd_construct_name(int);
+int ct_build_ct_ModuleBoundaryNs_c_manifest_boundary(const char * dir);
+int ct_build_ct_ModuleBoundaryNs_ct_append_flags(char * * buf, int * cap, int init, const char * val);
+int ct_build_ct_ModuleBoundaryNs_ct_cmd_raw(char * * cmd, int * cap, const char * frag);
+int ct_build_ct_ModuleBoundaryNs_ct_cmd_token(char * * cmd, int * cap, const char * tok);
+int ct_build_ct_ModuleBoundaryNs_ct_cmd_flags(char * * cmd, int * cap, const char * flags);
+int ct_build_ct_ModuleBoundaryNs_ct_ensure_dir(const char * path);
+int ct_build_ct_ModuleBoundaryNs_ct_norm_path(const char * in, char * * out);
+int ct_build_ct_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key, const char * * out);
+int ct_build_ct_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback);
+int ct_build_ct_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err);
+int ct_build_ct_ModuleBoundaryNs_has_word(const char * s, const char * w);
+const char * ct_build_ct_CstdScanNs_io_header_for(const char * name);
+int ct_build_ct_ModuleBoundaryNs_word_is(const char * s, const char * w);
+int ct_build_ct_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask);
+const char * ct_build_ct_CstdScanNs_ct_cstd_construct_name(int mask);
 
 #endif

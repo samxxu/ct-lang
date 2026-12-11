@@ -513,6 +513,8 @@ build	ct_UnitGraphNs	host
 build	ct_UnitGraphNsRec	host
 build	ct_CheckBoundaryNs	host
 build	ct_BuiltinLayerNs	host
+build	ct_CstdScanNs	host
+build	ct_ModuleBoundaryNs	host
 diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row

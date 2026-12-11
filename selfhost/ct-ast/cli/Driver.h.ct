@@ -927,7 +927,7 @@ impl DriverOps for Driver {
                     fp = &self->m->opts.ldflags;
                     fcap = &self->m->opts.ldflagscap;
                 }
-                if (build::ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0) {
+                if (build::ct_ModuleBoundaryNs::ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0) {
                     fprintf(stderr, "ctc: %s value is too long\n", is_cf ? "--cflags" : "--ldflags");
                     return 1;
                 }

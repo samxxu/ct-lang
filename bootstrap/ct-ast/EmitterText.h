@@ -322,6 +322,8 @@ struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
 struct build_ct_AmalgamTrim;
+struct build_ct_CstdScanNs;
+struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_ct_CcCommandNs;
 struct build_CcCommand;

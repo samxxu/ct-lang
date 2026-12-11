@@ -69,31 +69,31 @@ pub static int cc_compose(struct CcOptions *o, char **cmd, int *cap)
     int rc;
 
     if (program::ct_BuildTextNs::prog_text_init(cmd, cap, MAX_CMD) != 0) return 1;
-    if (ct_cmd_token(cmd, cap, o->cc) != 0) return 1;
-    if (ct_cmd_raw(cmd, cap, o->std_flag) != 0) return 1;
+    if (ct_ModuleBoundaryNs::ct_cmd_token(cmd, cap, o->cc) != 0) return 1;
+    if (ct_ModuleBoundaryNs::ct_cmd_raw(cmd, cap, o->std_flag) != 0) return 1;
     /* F03 / SEC-02: a passed-through flag string is split and quoted token by
        token; a metacharacter is refused (-2) before it can spell a second
        command. */
-    rc = ct_cmd_flags(cmd, cap, o->cflags);
+    rc = ct_ModuleBoundaryNs::ct_cmd_flags(cmd, cap, o->cflags);
     if (rc == -2) return 2;
     if (rc != 0) return 1;
     for (i = 0; i < o->nincdirs; i++) {
-        if (ct_cmd_raw(cmd, cap, "-I") != 0) return 1;
-        if (ct_cmd_token(cmd, cap, o->incdirs[i]) != 0) return 1;
+        if (ct_ModuleBoundaryNs::ct_cmd_raw(cmd, cap, "-I") != 0) return 1;
+        if (ct_ModuleBoundaryNs::ct_cmd_token(cmd, cap, o->incdirs[i]) != 0) return 1;
     }
     /* The output directory is the last include root: a generated `<Type>.h`
        must not shadow a same-named system header a shim directory carries. */
-    if (ct_cmd_raw(cmd, cap, "-I") != 0) return 1;
-    if (ct_cmd_token(cmd, cap, o->outdir) != 0) return 1;
+    if (ct_ModuleBoundaryNs::ct_cmd_raw(cmd, cap, "-I") != 0) return 1;
+    if (ct_ModuleBoundaryNs::ct_cmd_token(cmd, cap, o->outdir) != 0) return 1;
     for (i = 0; i < o->nsrcs; i++)
-        if (ct_cmd_token(cmd, cap, o->srcs[i]) != 0) return 1;
+        if (ct_ModuleBoundaryNs::ct_cmd_token(cmd, cap, o->srcs[i]) != 0) return 1;
     for (i = 0; i < o->nshims; i++)
-        if (ct_cmd_token(cmd, cap, o->shims[i]) != 0) return 1;
-    rc = ct_cmd_flags(cmd, cap, o->ldflags);
+        if (ct_ModuleBoundaryNs::ct_cmd_token(cmd, cap, o->shims[i]) != 0) return 1;
+    rc = ct_ModuleBoundaryNs::ct_cmd_flags(cmd, cap, o->ldflags);
     if (rc == -2) return 2;
     if (rc != 0) return 1;
-    if (ct_cmd_token(cmd, cap, "-o") != 0) return 1;
-    if (ct_cmd_token(cmd, cap, o->out) != 0) return 1;
+    if (ct_ModuleBoundaryNs::ct_cmd_token(cmd, cap, "-o") != 0) return 1;
+    if (ct_ModuleBoundaryNs::ct_cmd_token(cmd, cap, o->out) != 0) return 1;
     return 0;
 }
 }

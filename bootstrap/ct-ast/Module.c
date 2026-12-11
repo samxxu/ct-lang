@@ -412,6 +412,8 @@ struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
 struct build_ct_AmalgamTrim;
+struct build_ct_CstdScanNs;
+struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_ct_CcCommandNs;
 struct build_CcCommand;
@@ -1275,7 +1277,7 @@ static __attribute__((unused)) const char * ct_build_ct_ModulePaths_build_Module
     if (((env == 0) || (env[0] == 0)))     {
         env = "lib/core";
     }
-    ct_build_ct_norm_path(env, (&n));
+    ct_build_ct_ModuleBoundaryNs_ct_norm_path(env, (&n));
     build_g_mslices.paths->core = n;
     return build_g_mslices.paths->core;
 }
@@ -1320,14 +1322,14 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_p
             dir = ct_program_ct_BuildApiNs_prog_fmt("%.*s", (int)((slash - path)), path);
         }
     }
-    ct_build_ct_norm_path(dir, (&ndir));
+    ct_build_ct_ModuleBoundaryNs_ct_norm_path(dir, (&ndir));
     root = 0;
     best = 0;
     for (i = 0; i < ninc; i++)     {
         if ((((incdirs == 0) || (incdirs[i] == 0)) || (incdirs[i][0] == 0)))         {
             continue;
         }
-        ct_build_ct_norm_path(incdirs[i], (&ncand));
+        ct_build_ct_ModuleBoundaryNs_ct_norm_path(incdirs[i], (&ncand));
         if ((!build_g_mslices.paths->__build_modulepathops_vptr->pkgroot_under(build_g_mslices.paths, ndir, ncand, (&rl))))         {
             continue;
         }
@@ -1337,7 +1339,7 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_p
         }
     }
     if (build_g_mslices.paths->builtin != 0)     {
-        ct_build_ct_norm_path(build_g_mslices.paths->builtin, (&ncand));
+        ct_build_ct_ModuleBoundaryNs_ct_norm_path(build_g_mslices.paths->builtin, (&ncand));
         if ((build_g_mslices.paths->__build_modulepathops_vptr->pkgroot_under(build_g_mslices.paths, ndir, ncand, (&rl)) && ((root == 0) || (rl > best))))         {
             root = ncand;
             best = rl;
@@ -1599,7 +1601,7 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_c
         }
     }
     if (build_g_mslices.paths->__build_modulepathops_vptr->pkgroot_for(build_g_mslices.paths, mm->program.imports.incdirs, mm->program.imports.ninc, path, (&root)))     {
-        r = ct_build_c_manifest_boundary(root);
+        r = ct_build_ct_ModuleBoundaryNs_c_manifest_boundary(root);
         return ((r >= 0) ? r : 1);
     }
     return 1;
@@ -1616,7 +1618,7 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_l
         return 0;
     }
     if (build_g_mslices.paths->__build_modulepathops_vptr->pkgroot_for(build_g_mslices.paths, mm->program.imports.incdirs, mm->program.imports.ninc, path, (&root)))     {
-        if (ct_build_ct_pkg_key(root, "leaks", (&v)))         {
+        if (ct_build_ct_ModuleBoundaryNs_ct_pkg_key(root, "leaks", (&v)))         {
             return ((strcmp(v, "error") == 0) ? 1 : 0);
         }
     }
@@ -1644,7 +1646,7 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_i
         if (ct_semantics_ct_BndTables_io_known(i))         {
             continue;
         }
-        h = ct_build_io_header_for(ct_semantics_ct_BndTables_io_name(i));
+        h = ct_build_ct_CstdScanNs_io_header_for(ct_semantics_ct_BndTables_io_name(i));
         if (h == 0)         {
             continue;
         }
@@ -1669,7 +1671,7 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_i
         if (ct_semantics_ct_BndTables_io_known(i))         {
             continue;
         }
-        if (ct_build_io_header_for(ct_semantics_ct_BndTables_io_name(i)) != 0)         {
+        if (ct_build_ct_CstdScanNs_io_header_for(ct_semantics_ct_BndTables_io_name(i)) != 0)         {
             return ct_semantics_ct_BndTables_io_line(i);
         }
     }
@@ -1696,7 +1698,7 @@ static __attribute__((unused)) const char * ct_build_ct_ModulePaths_build_Module
         if (ct_semantics_ct_BndTables_io_known(i))         {
             continue;
         }
-        if (ct_build_io_header_for(ct_semantics_ct_BndTables_io_name(i)) != 0)         {
+        if (ct_build_ct_CstdScanNs_io_header_for(ct_semantics_ct_BndTables_io_name(i)) != 0)         {
             return ct_semantics_ct_BndTables_io_name(i);
         }
     }
@@ -1987,8 +1989,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         pst = 0;
     }
     if (((fst == 1) && (pst == 1)))     {
-        ct_build_ct_norm_path(fout, (&nfout));
-        ct_build_ct_norm_path(pout, (&npout));
+        ct_build_ct_ModuleBoundaryNs_ct_norm_path(fout, (&nfout));
+        ct_build_ct_ModuleBoundaryNs_ct_norm_path(pout, (&npout));
         if (strcmp(nfout, npout) == 0)         {
             pst = 0;
         }
@@ -2052,7 +2054,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
     }
     for (r = (-1); r < mm->program.imports.ninc; r++)     {
         root = ((r < 0) ? dir : mm->program.imports.incdirs[r]);
-        st = ct_build_ct_root_find(root, rel, (&cand), (&cand_hdr), (&cand_map), (&msg));
+        st = ct_build_ct_ModuleBoundaryNs_ct_root_find(root, rel, (&cand), (&cand_hdr), (&cand_map), (&msg));
         if (st < 0)         {
             if (line > 0)             {
                 return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), msg, from);
@@ -2071,13 +2073,13 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
             (*is_map) = cand_map;
             continue;
         }
-        ct_build_ct_norm_path(cand, (&ncand));
-        ct_build_ct_norm_path(first, (&nfirst));
+        ct_build_ct_ModuleBoundaryNs_ct_norm_path(cand, (&ncand));
+        ct_build_ct_ModuleBoundaryNs_ct_norm_path(first, (&nfirst));
         if (strcmp(ncand, nfirst) == 0)         {
             continue;
         }
-        ct_build_ct_norm_path(root, (&nroot));
-        ct_build_ct_norm_path(firstroot, (&nfirstroot));
+        ct_build_ct_ModuleBoundaryNs_ct_norm_path(root, (&nroot));
+        ct_build_ct_ModuleBoundaryNs_ct_norm_path(firstroot, (&nfirstroot));
         if (strcmp(nroot, nfirstroot) == 0)         {
             continue;
         }
@@ -2111,7 +2113,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
             return mm->__build_moduleops_vptr->fail(mm, bmsg);
         }
         broot = build_g_mslices.paths->__build_modulepathops_vptr->builtin_provenance_root(build_g_mslices.paths);
-        bst = ct_build_ct_root_find(broot, sub, (&bcand), (&bhdr), (&bmap), (&bmsg));
+        bst = ct_build_ct_ModuleBoundaryNs_ct_root_find(broot, sub, (&bcand), (&bhdr), (&bmap), (&bmsg));
         if (bst < 0)         {
             if (line > 0)             {
                 return ct_semantics_ct_DiagWarnNs_diagapi_sem_error(ct_program_ct_BuildApiNs_prog_pos(line, 1), bmsg, from);
@@ -2120,10 +2122,10 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         }
         if (((bst > 0) && (bhdr || bmap)))         {
             char * nb;
-            ct_build_ct_norm_path(bcand, (&nb));
+            ct_build_ct_ModuleBoundaryNs_ct_norm_path(bcand, (&nb));
             for (bi = 0; bi < mm->program.unit_table.nunits; bi++)             {
                 char * nu;
-                ct_build_ct_norm_path(mm->program.unit_table.units[bi].path, (&nu));
+                ct_build_ct_ModuleBoundaryNs_ct_norm_path(mm->program.unit_table.units[bi].path, (&nu));
                 if (strcmp(nb, nu) == 0)                 {
                     (*out) = mm->program.unit_table.units[bi].path;
                     (*is_hdr) = mm->program.unit_table.units[bi].is_hdr;
@@ -2144,7 +2146,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         int nc;
         int ci;
         root = ((r < 0) ? dir : mm->program.imports.incdirs[r]);
-        nc = ct_build_ct_rel_cands(root, rel, (&flat), (&doubled));
+        nc = ct_build_ct_ModuleBoundaryNs_ct_rel_cands(root, rel, (&flat), (&doubled));
         for (ci = 0; ci < nc; ci++)         {
             const char * c;
             if (ci == 0)             {
@@ -2908,7 +2910,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
         if (ct_semantics_ct_BndTables_io_known(i))         {
             continue;
         }
-        h = ct_build_io_header_for(ct_semantics_ct_BndTables_io_name(i));
+        h = ct_build_ct_CstdScanNs_io_header_for(ct_semantics_ct_BndTables_io_name(i));
         if (h == 0)         {
             continue;
         }
@@ -3022,19 +3024,19 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
     (*msg) = (char *)(0);
     (*file) = (char *)(0);
     for (i = 0; i < m->program.imports.ninc; i++)     {
-        if ((!ct_build_ct_pkg_key(m->program.imports.incdirs[i], "namespace", (&ns))))         {
+        if ((!ct_build_ct_ModuleBoundaryNs_ct_pkg_key(m->program.imports.incdirs[i], "namespace", (&ns))))         {
             continue;
         }
-        ct_build_ct_norm_path(m->program.imports.incdirs[i], (&nroot));
+        ct_build_ct_ModuleBoundaryNs_ct_norm_path(m->program.imports.incdirs[i], (&nroot));
         for (j = 0; j < i; j++)         {
             const char * other;
-            if ((!ct_build_ct_pkg_key(m->program.imports.incdirs[j], "namespace", (&other))))             {
+            if ((!ct_build_ct_ModuleBoundaryNs_ct_pkg_key(m->program.imports.incdirs[j], "namespace", (&other))))             {
                 continue;
             }
             if (strcmp(ns, other) != 0)             {
                 continue;
             }
-            ct_build_ct_norm_path(m->program.imports.incdirs[j], (&nother));
+            ct_build_ct_ModuleBoundaryNs_ct_norm_path(m->program.imports.incdirs[j], (&nother));
             if (strcmp(nroot, nother) == 0)             {
                 continue;
             }
@@ -3219,7 +3221,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
     where = (const char *)(0);
     for (i = 0; ((i < o->nsrcs) && (!any)); i++)     {
         int m = 0;
-        ct_build_ct_cstd_scan_file(o->srcs[i], (&m));
+        ct_build_ct_CstdScanNs_ct_cstd_scan_file(o->srcs[i], (&m));
         if (m)         {
             mask = m;
             where = o->srcs[i];
@@ -3228,7 +3230,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
     }
     for (i = 0; ((i < o->nshims) && (!any)); i++)     {
         int m = 0;
-        ct_build_ct_cstd_scan_file(o->shims[i], (&m));
+        ct_build_ct_CstdScanNs_ct_cstd_scan_file(o->shims[i], (&m));
         if (m)         {
             mask = m;
             where = o->shims[i];
@@ -3243,7 +3245,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
         if (build_g_mslices.paths->__build_modulepathops_vptr->ct_unit_shadow_skip(build_g_mslices.paths, u))         {
             continue;
         }
-        ct_build_ct_cstd_scan_file(mm->program.unit_table.units[u].shim_h, (&m));
+        ct_build_ct_CstdScanNs_ct_cstd_scan_file(mm->program.unit_table.units[u].shim_h, (&m));
         if (m)         {
             mask = m;
             where = mm->program.unit_table.units[u].shim_h;
@@ -3264,7 +3266,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
         }
         hb = ((strcmp(mm->program.unit_table.units[u].base, "String") == 0) ? "String_" : mm->program.unit_table.units[u].base);
         hp = ct_program_ct_BuildApiNs_prog_fmt("%s/%s.h", mm->program.outdir, hb);
-        ct_build_ct_cstd_scan_file(hp, (&m));
+        ct_build_ct_CstdScanNs_ct_cstd_scan_file(hp, (&m));
         if (m)         {
             mask = m;
             where = hp;
@@ -3274,7 +3276,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
     if ((((!any) && mm->opts.emit_c) && (mm->opts.emit_layout != 2)))     {
         int m = 0;
         char * hp = ct_program_ct_BuildApiNs_prog_fmt("%s/ct_runtime.h", mm->program.outdir);
-        ct_build_ct_cstd_scan_file(hp, (&m));
+        ct_build_ct_CstdScanNs_ct_cstd_scan_file(hp, (&m));
         if (m)         {
             mask = m;
             where = hp;
@@ -3284,7 +3286,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
     if ((!any))     {
         return 0;
     }
-    what = ct_build_ct_cstd_construct_name(mask);
+    what = ct_build_ct_CstdScanNs_ct_cstd_construct_name(mask);
     if (mm->opts.std_explicit)     {
         const char * sf = (mm->opts.std_flag ? mm->opts.std_flag : "-std=c99");
         if (strcmp(sf, "-std=c11") == 0)         {
@@ -3441,7 +3443,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
         r->outdir = (mm->opts.outdir_opt ? mm->opts.outdir_opt : ".ctbuild");
     }
     mm->program.outdir = ct_program_ct_BuildApiNs_prog_dup(r->outdir);
-    if (((!mm->opts.emit_c) && (ct_build_ct_ensure_dir(mm->program.outdir) != 0)))     {
+    if (((!mm->opts.emit_c) && (ct_build_ct_ModuleBoundaryNs_ct_ensure_dir(mm->program.outdir) != 0)))     {
         fprintf(stderr, "ctc: cannot create '%s'%s\n", mm->program.outdir, (mm->opts.diag_codes ? " [E-DRIVER-004]" : ""));
         {
             r->rc = 1;
@@ -3646,7 +3648,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
             fp = (&mm->opts.ldflags);
             fcap = (&mm->opts.ldflagscap);
         }
-        if (ct_build_ct_append_flags(fp, fcap, MAX_FLAGS, argv[r->i]) != 0)         {
+        if (ct_build_ct_ModuleBoundaryNs_ct_append_flags(fp, fcap, MAX_FLAGS, argv[r->i]) != 0)         {
             fprintf(stderr, "ctc: %s value is too long\n", (is_cf ? "--cflags" : "--ldflags"));
             {
                 r->rc = 1;
@@ -3856,7 +3858,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
             return 1;
         }
         mm->program.outdir = ct_program_ct_BuildApiNs_prog_dup(od);
-        if (ct_build_ct_ensure_dir(mm->program.outdir) != 0)         {
+        if (ct_build_ct_ModuleBoundaryNs_ct_ensure_dir(mm->program.outdir) != 0)         {
             fprintf(stderr, "ctc: cannot create '%s'%s\n", mm->program.outdir, (mm->opts.diag_codes ? " [E-DRIVER-004]" : ""));
             {
                 r->rc = 1;
@@ -3938,7 +3940,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                 r->rc = 1;
                 return 1;
             }
-            if ((((((ct_build_ct_cmd_token((&cmd), (&cmdcap), ccp) != 0) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), cstd) != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), "-fvisibility=hidden") != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), mm->program.outdir) != 0)))             {
+            if ((((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), ccp) != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), cstd) != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-fvisibility=hidden") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.outdir) != 0)))             {
                 fprintf(stderr, "ctc: the cc command line is too long\n");
                 ct_program_ct_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                 {
@@ -3955,7 +3957,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                     if (build_g_mslices.paths->__build_modulepathops_vptr->ct_unit_shadow_skip(build_g_mslices.paths, kk))                     {
                         continue;
                     }
-                    if (((ct_build_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), mm->program.unit_table.units[kk].shim_dir) != 0)))                     {
+                    if (((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.unit_table.units[kk].shim_dir) != 0)))                     {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
                         ct_program_ct_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                         {
@@ -3965,7 +3967,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                     }
                 }
             }
-            if (((((ct_build_ct_cmd_token((&cmd), (&cmdcap), "-c") != 0) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), src) != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), obj) != 0)))             {
+            if (((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-c") != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), src) != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), obj) != 0)))             {
                 fprintf(stderr, "ctc: the cc command line is too long\n");
                 ct_program_ct_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                 {
@@ -4010,7 +4012,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                 r->rc = 1;
                 return 1;
             }
-            if ((((((ct_build_ct_cmd_token((&cmd), (&cmdcap), ccp) != 0) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), cstd) != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), "-fvisibility=hidden") != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), mm->program.outdir) != 0)))             {
+            if ((((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), ccp) != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), cstd) != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-fvisibility=hidden") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.outdir) != 0)))             {
                 fprintf(stderr, "ctc: the cc command line is too long\n");
                 ct_program_ct_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                 {
@@ -4027,7 +4029,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                     if (build_g_mslices.paths->__build_modulepathops_vptr->ct_unit_shadow_skip(build_g_mslices.paths, kk))                     {
                         continue;
                     }
-                    if (((ct_build_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), mm->program.unit_table.units[kk].shim_dir) != 0)))                     {
+                    if (((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.unit_table.units[kk].shim_dir) != 0)))                     {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
                         ct_program_ct_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                         {
@@ -4037,7 +4039,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                     }
                 }
             }
-            if (((((ct_build_ct_cmd_token((&cmd), (&cmdcap), "-c") != 0) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), src) != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), obj) != 0)))             {
+            if (((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-c") != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), src) != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), obj) != 0)))             {
                 fprintf(stderr, "ctc: the cc command line is too long\n");
                 ct_program_ct_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                 {
@@ -4085,7 +4087,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                 r->rc = 1;
                 return 1;
             }
-            if ((((ct_build_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), "rcsD") != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), archive) != 0)))             {
+            if ((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "rcsD") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), archive) != 0)))             {
                 fprintf(stderr, "ctc: the ar command line is too long\n");
                 ct_program_ct_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                 {
@@ -4118,7 +4120,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
             }
             if (((st2 < 0) || (ct_br_status_code(st2) != 0)))             {
                 ct_program_ct_BuildTextNs_prog_text_reset((&cmd), (&cmdcap), MAX_CMD);
-                if ((((ct_build_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), "rcs") != 0)) || (ct_build_ct_cmd_token((&cmd), (&cmdcap), archive) != 0)))                 {
+                if ((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "rcs") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), archive) != 0)))                 {
                     fprintf(stderr, "ctc: the ar command line is too long\n");
                     ct_program_ct_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                     {
@@ -5044,14 +5046,14 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
             continue;
         }
         obj = ct_program_ct_BuildApiNs_prog_fmt("%s/%s.o", mm->program.outdir, mm->program.unit_table.units[u].base);
-        if (ct_build_ct_cmd_token(cmd, cap, obj) != 0)         {
+        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, obj) != 0)         {
             fprintf(stderr, "ctc: the ar command line is too long\n");
             return 1;
         }
     }
     if (mm->opts.abi_src_written)     {
         char * obj = ct_program_ct_BuildApiNs_prog_fmt("%s/%s.abi.o", mm->program.outdir, mm->program.unit_table.units[mm->opts.lib_root].base);
-        if (ct_build_ct_cmd_token(cmd, cap, obj) != 0)         {
+        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, obj) != 0)         {
             fprintf(stderr, "ctc: the ar command line is too long\n");
             return 1;
         }
