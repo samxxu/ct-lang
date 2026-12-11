@@ -289,7 +289,9 @@ struct emit_ct_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
+struct build_ct_UnitGraphNs;
 struct build_UnitGraph;
+struct build_ct_UnitGraphNsRec;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
@@ -548,11 +550,27 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct build_ct_UnitGraphNsRecOps_vtbl {
+    int (*unitgraph_cache_order_rec)(void *, struct build_UnitGraph *, int, int *, int *, int *);
+};
+struct build_ct_UnitGraphNsRecOps_iface {
+    void *self;
+    const struct build_ct_UnitGraphNsRecOps_vtbl *vt;
+};
+
+extern const struct build_ct_UnitGraphNsRecOps_vtbl ct_build_ct_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable;
+
+struct build_ct_UnitGraphNs {
+};
 struct build_UnitGraph {
     struct program_Unit * units;
     int n;
 };
-int ct_build_unitgraph_cache_order(struct build_UnitGraph *, int, int *, int *, int *);
-int ct_build_unitgraph_reaches(struct build_UnitGraph *, int, int);
+struct build_ct_UnitGraphNsRec {
+    const struct build_ct_UnitGraphNsRecOps_vtbl *__build_ct_unitgraphnsrecops_vptr;
+};
+int ct_build_ct_UnitGraphNs_unitgraph_reaches(struct build_UnitGraph * g, int from, int to);
+struct build_ct_UnitGraphNsRec * ct_build_ct_UnitGraphNsRec_get();
+int ct_build_ct_UnitGraphNs_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n);
 
 #endif

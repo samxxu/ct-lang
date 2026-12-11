@@ -20,20 +20,25 @@ import program::Unit;
 
 namespace build;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_UnitGraphNs {
+}
+
 /* A non-owning view of the module layer's unit rows. */
 pub struct UnitGraph {
     struct Unit *units;
     int n;
 };
 
-pub int unitgraph_cache_order(struct UnitGraph *g, int u, int *state, int *order,
-                              int *n);
 
 /* Is `to` in `from`'s transitive import closure? Mirrors the reachability the
    emitter uses for `map_visible`, so a type alias and a map see the same
    program shape. `from == to` is the reflexive case; the scratch row is one
    byte per unit and freed before returning. */
-pub int unitgraph_reaches(struct UnitGraph *g, int from, int to)
+struct ct_UnitGraphNs;
+impl ct_UnitGraphNs {
+pub static int unitgraph_reaches(struct UnitGraph *g, int from, int to)
 {
     char *reach;
     int d, k, changed, seen;
@@ -64,12 +69,48 @@ pub int unitgraph_reaches(struct UnitGraph *g, int from, int to)
     free(reach);
     return seen;
 }
+}
 
 /* Dependency-first order for the cache. `load_unit` assigns an importer its
    index before recursing, so unit indices are neither a topological order nor
    its reverse; this postorder DFS is (same shape as L2's `order[]`). The graph
    belongs to this layer, not to the cache. */
-pub int unitgraph_cache_order(struct UnitGraph *g, int u, int *state, int *order,
+struct ct_UnitGraphNs;
+
+/* REF-3c O7.9: `unitgraph_cache_order` is self-recursive; this trait declaration is
+   its forward prototype (B8).  It sits after the unit's type
+   declarations so a `struct X *` parameter is visible.  The static
+   wrapper on `ct_UnitGraphNs` keeps the public call shape; the recursive body
+   lives on its own 0-field object so the main companion stays <=12
+   methods. */
+struct ct_UnitGraphNsRec;
+pub trait ct_UnitGraphNsRecOps {
+    int unitgraph_cache_order_rec(struct UnitGraph *g, int u, int *state, int *order,
+                               int *n);
+}
+
+pub struct ct_UnitGraphNsRec {
+} use ct_UnitGraphNsRecOps;
+
+static struct ct_UnitGraphNsRec g_ct_UnitGraphNsRec;
+
+impl ct_UnitGraphNsRec {
+    pub static struct ct_UnitGraphNsRec *get()
+    {
+        return &g_ct_UnitGraphNsRec;
+    }
+}
+
+impl ct_UnitGraphNs {
+    pub static int unitgraph_cache_order(struct UnitGraph *g, int u, int *state, int *order,
+                               int *n)
+    {
+        struct ct_UnitGraphNsRec *ns = ct_UnitGraphNsRec::get();
+        return ns->unitgraph_cache_order_rec(g, u, state, order, n);
+    }
+}
+impl ct_UnitGraphNsRecOps for ct_UnitGraphNsRec {
+int unitgraph_cache_order_rec(struct UnitGraph *g, int u, int *state, int *order,
                               int *n)
 {
     int k;
@@ -78,10 +119,11 @@ pub int unitgraph_cache_order(struct UnitGraph *g, int u, int *state, int *order
     if (state[u] != 0) return 0;
     state[u] = 1;
     for (k = 0; k < g->units[u].ndep; k++)
-        if (unitgraph_cache_order(g, g->units[u].depu[k], state, order, n) != 0)
+        if (ct_UnitGraphNs::unitgraph_cache_order(g, g->units[u].depu[k], state, order, n) != 0)
             return -1;
     state[u] = 2;
     order[*n] = u;
     (*n)++;
     return 0;
+}
 }

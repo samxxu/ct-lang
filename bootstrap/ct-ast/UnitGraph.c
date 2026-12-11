@@ -284,7 +284,9 @@ struct emit_ct_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
+struct build_ct_UnitGraphNs;
 struct build_UnitGraph;
+struct build_ct_UnitGraphNsRec;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
@@ -543,12 +545,41 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+const struct build_ct_UnitGraphNsRecOps_vtbl ct_build_ct_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable;
 
-int ct_build_unitgraph_cache_order(struct build_UnitGraph *, int, int *, int *, int *);
-int ct_build_unitgraph_reaches(struct build_UnitGraph *, int, int);
+int ct_build_ct_UnitGraphNs_unitgraph_reaches(struct build_UnitGraph * g, int from, int to);
+struct build_ct_UnitGraphNsRec * ct_build_ct_UnitGraphNsRec_get();
+int ct_build_ct_UnitGraphNs_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n);
+static struct build_ct_UnitGraphNsRec build_g_ct_UnitGraphNsRec = { .__build_ct_unitgraphnsrecops_vptr = &ct_build_ct_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable };
+/* selfhost/ct-ast/build/UnitGraph.h.ct:113 */
+static int ct_build_ct_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_unitgraph_cache_order_rec(void *self, struct build_UnitGraph * g, int u, int * state, int * order, int * n) {
+    struct build_ct_UnitGraphNsRec *_self = self;
+    (void)_self;
+    int k;
+    if ((((!g) || (u < 0)) || (u >= g->n)))     {
+        return (-1);
+    }
+    if (state[u] != 0)     {
+        return 0;
+    }
+    state[u] = 1;
+    for (k = 0; k < g->units[u].ndep; k++)     {
+        if (ct_build_ct_UnitGraphNs_unitgraph_cache_order(g, g->units[u].depu[k], state, order, n) != 0)         {
+            return (-1);
+        }
+    }
+    state[u] = 2;
+    order[(*n)] = u;
+    (*n)++;
+    return 0;
+}
 
-/* selfhost/ct-ast/build/UnitGraph.h.ct:36 */
-int ct_build_unitgraph_reaches(struct build_UnitGraph * g, int from, int to) {
+const struct build_ct_UnitGraphNsRecOps_vtbl ct_build_ct_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable = {
+    .unitgraph_cache_order_rec = ct_build_ct_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_unitgraph_cache_order_rec
+};
+
+/* selfhost/ct-ast/build/UnitGraph.h.ct:41 */
+int ct_build_ct_UnitGraphNs_unitgraph_reaches(struct build_UnitGraph * g, int from, int to) {
     char * reach;
     int d;
     int k;
@@ -594,23 +625,15 @@ int ct_build_unitgraph_reaches(struct build_UnitGraph * g, int from, int to) {
     free(reach);
     return seen;
 }
-/* selfhost/ct-ast/build/UnitGraph.h.ct:72 */
-int ct_build_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n) {
-    int k;
-    if ((((!g) || (u < 0)) || (u >= g->n)))     {
-        return (-1);
-    }
-    if (state[u] != 0)     {
-        return 0;
-    }
-    state[u] = 1;
-    for (k = 0; k < g->units[u].ndep; k++)     {
-        if (ct_build_unitgraph_cache_order(g, g->units[u].depu[k], state, order, n) != 0)         {
-            return (-1);
-        }
-    }
-    state[u] = 2;
-    order[(*n)] = u;
-    (*n)++;
-    return 0;
+
+/* selfhost/ct-ast/build/UnitGraph.h.ct:98 */
+struct build_ct_UnitGraphNsRec * ct_build_ct_UnitGraphNsRec_get() {
+    return (&build_g_ct_UnitGraphNsRec);
 }
+
+/* selfhost/ct-ast/build/UnitGraph.h.ct:105 */
+int ct_build_ct_UnitGraphNs_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n) {
+    struct build_ct_UnitGraphNsRec * ns = ct_build_ct_UnitGraphNsRec_get();
+    return ns->__build_ct_unitgraphnsrecops_vptr->unitgraph_cache_order_rec(ns, g, u, state, order, n);
+}
+

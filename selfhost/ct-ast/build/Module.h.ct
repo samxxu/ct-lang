@@ -521,7 +521,7 @@ static int br_status_code(int st)
 /* ct-free: pure -- stateless helper; reads only its arguments */
 static int mod_visible_alias_reaches(void *env, int from, int to)
 {
-    return unitgraph_reaches((struct UnitGraph *)env, from, to);
+    return ct_UnitGraphNs::unitgraph_reaches((struct UnitGraph *)env, from, to);
 }
 
 impl ModuleOps for Module {
@@ -4398,7 +4398,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
             g.units = mm->program.unit_table.units;
             g.n = mm->program.unit_table.nunits;
             for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)
-                if (unitgraph_cache_order(&g, r->u, r->cstate, r->corder, &r->cn) != 0) {
+                if (ct_UnitGraphNs::unitgraph_cache_order(&g, r->u, r->cstate, r->corder, &r->cn) != 0) {
                     { r->rc = ct_BndCfg::report(); return 1; }
                 }
         }

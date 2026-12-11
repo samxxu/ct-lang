@@ -506,6 +506,8 @@ build	ct_tr_item	row
 build	ct_tr_names	row
 build	ct_AmalgamTrim	value
 build	ct_CcCommandNs	host
+build	ct_UnitGraphNs	host
+build	ct_UnitGraphNsRec	host
 diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row
