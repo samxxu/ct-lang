@@ -8,7 +8,10 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=189927 io_cap=4096
+     emitted_before=49115 emitted_after=189934 io_cap=4096
+     (SH-169 后复测：发射 C 189927 -> 189934（+7：`Driver::run` 在
+      `compile_unit` 后新增 `rc < 0` 分支，报告已记录的诊断后返回 1，
+      不再带 `prog == -1` 进入 emit；切片清单仍为 76，seed 两轮逐字节不变）
      (SH-158 后复测：发射 C 189536 -> 189927（+391：`ParseSupport` 的
       指令规范化/宏体 allow-list/`#ct-raw` 关键字读取与 `Parser` 的
       prologue 检查、单元末尾的未声明调用/裸原型检查；候选调用表用

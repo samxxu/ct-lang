@@ -2,6 +2,44 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.8（2026-12-12）
+
+> patch：**Driver 失败路径缺陷修复**（SH-169）——`Driver::run` 只判
+> `compile_unit` 的 `1` / `2`，漏掉 `-1`。`-1` 是失败（`fail("out of
+> memory")` / `fail("too many warnings")`），诊断已记录在 parser store 而未
+> 由返回值带回；漏判使它落入 `emit`：`-o` 先被打开截断，随后以
+> `prog == -1` 在 `arena->node(-1)` 段错误。`ct check` 不解析输出路径，
+> `out == NULL` 时 emit 的 `cannot write '(null)'` 还会覆盖真正的诊断。
+> 现在所有 `rc < 0` 直接报告已记录的诊断并返回 1，不进入 emit；`rc == 1`
+> / `rc == 2` 语义与正常路径逐字节不变。
+
+### Driver 失败路径
+
+- `run` 在 `compile_unit` 后新增 `rc < 0` 分支：无记录时补
+  `compilation failed`，再经 `ct_parse_report()` 输出（文本与 JSON 同源），
+  返回 1。`emit` 不再执行，已有 `-o` 文件保持原字节。
+- `rc == 1`（错误已报告）与 `rc == 2`（`ct check`、`--show-c-boundary`、
+  `--show-io-headers` 的模式答复）继续原路返回，退出码不变。
+- 触发面仍是原来的 `fail` 出口：基名超 `TEXT_LIMIT`（65536）时 `c_base`
+  的 `intern_len` 返回 NULL；内置层 `vendor/std` 影子告警遇到警告上限时
+  `std_shadow_warn` 失败。两条都走 `fail` 记诊断后返回 -1。
+
+### 测试与证据
+
+- 新增 `test/ast/sh169_driver_negative_rc.sh`（接入 `check-ast`）：超长基名
+  `-1` 的 compile / check 两种输出形态、已有 `-o` 逐字节保留、无 emitter
+  banner、`rc == 1` 语法错误、`rc == 2` 边界、正常 compile；另有
+  `rc < 0` 分支的静态断言。
+- 红证（`baseline: 802d8e7ab`）：旧 seed 下 compile 分支进程 SIGSEGV
+  （shell 报 139），`-o` 由 23 字节变为 4096 字节且带 emitter banner；
+  `ct check` 报 `cannot write '(null)'`；探针 `6 passed, 8 failed`（exit 1）。
+- 实现后 `sh169: 14 passed, 0 failed`；`check-ast` 1890 passed / 0 failed /
+  7 skipped；`check-seed` 两轮逐字节；goldens 33/33 + emit 4/4；pkg 169/169；
+  security 13 PASS / 0 EXPECTED-FAIL；sanitizer OK；`check-all: OK (10 hard
+  gates green)`；`p88metrics` 9/9（发射 C 189927 -> 189934）。
+- `CTC_VERSION 1.7.8`；seed 以 v1.7.8 banner 重钉；55 个 expected banner
+  与 p80/p81/p82 版本探针同步。
+
 ## v1.7.7（2026-12-11）
 
 > patch：**strict C 边界安全缺陷修复**（SH-158）——strict 检查用
