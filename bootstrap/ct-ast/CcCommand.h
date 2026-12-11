@@ -307,6 +307,7 @@ struct build_ct_tr_item;
 struct build_ct_tr_names;
 struct build_ct_AmalgamTrim;
 struct build_ModuleBoundary;
+struct build_ct_CcCommandNs;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;
@@ -547,6 +548,8 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct build_ct_CcCommandNs {
+};
 struct build_CcCommand {
     int unused;
 };
@@ -564,6 +567,6 @@ struct build_CcOptions {
     const char * ldflags;
     const char * out;
 };
-int ct_build_cc_compose(struct build_CcOptions *, char * *, int *);
+int ct_build_ct_CcCommandNs_cc_compose(struct build_CcOptions * o, char * * cmd, int * cap);
 
 #endif

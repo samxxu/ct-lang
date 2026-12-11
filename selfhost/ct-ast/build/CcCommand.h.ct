@@ -25,6 +25,11 @@ import program::BuildApi;
 
 namespace build;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_CcCommandNs {
+}
+
 #define MAX_CMD 8192                 /* one composed cc command line */
 
 /* A unit file is named after its main type; the command is data + queries, so
@@ -56,7 +61,9 @@ pub struct CcOptions {
    Exit: 0 ok, 1 the line is too long / out of memory, 2 a `--cflags` /
    `--ldflags` token carries shell structure (the caller's pinned diagnostic
    was already printed by `ct_cmd_flags`). */
-pub int cc_compose(struct CcOptions *o, char **cmd, int *cap)
+struct ct_CcCommandNs;
+impl ct_CcCommandNs {
+pub static int cc_compose(struct CcOptions *o, char **cmd, int *cap)
 {
     int i;
     int rc;
@@ -88,4 +95,5 @@ pub int cc_compose(struct CcOptions *o, char **cmd, int *cap)
     if (ct_cmd_token(cmd, cap, "-o") != 0) return 1;
     if (ct_cmd_token(cmd, cap, o->out) != 0) return 1;
     return 0;
+}
 }

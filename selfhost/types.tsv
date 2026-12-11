@@ -505,6 +505,7 @@ build	ct_amal_merge	row
 build	ct_tr_item	row
 build	ct_tr_names	row
 build	ct_AmalgamTrim	value
+build	ct_CcCommandNs	host
 diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row

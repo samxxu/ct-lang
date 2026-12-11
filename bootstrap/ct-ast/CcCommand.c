@@ -303,6 +303,7 @@ struct build_ct_tr_item;
 struct build_ct_tr_names;
 struct build_ct_AmalgamTrim;
 struct build_ModuleBoundary;
+struct build_ct_CcCommandNs;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;
@@ -544,10 +545,9 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 
-int ct_build_cc_compose(struct build_CcOptions *, char * *, int *);
-
-/* selfhost/ct-ast/build/CcCommand.h.ct:59 */
-int ct_build_cc_compose(struct build_CcOptions * o, char * * cmd, int * cap) {
+int ct_build_ct_CcCommandNs_cc_compose(struct build_CcOptions * o, char * * cmd, int * cap);
+/* selfhost/ct-ast/build/CcCommand.h.ct:66 */
+int ct_build_ct_CcCommandNs_cc_compose(struct build_CcOptions * o, char * * cmd, int * cap) {
     int i;
     int rc;
     if (ct_program_ct_BuildTextNs_prog_text_init(cmd, cap, MAX_CMD) != 0)     {
@@ -605,3 +605,4 @@ int ct_build_cc_compose(struct build_CcOptions * o, char * * cmd, int * cap) {
     }
     return 0;
 }
+

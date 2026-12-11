@@ -408,6 +408,7 @@ struct build_ct_tr_item;
 struct build_ct_tr_names;
 struct build_ct_AmalgamTrim;
 struct build_ModuleBoundary;
+struct build_ct_CcCommandNs;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;
@@ -5077,7 +5078,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
                 build_g_mslices.cc->__build_moduleccops_vptr->cc_options_free(build_g_mslices.cc, (&o));
                 return 1;
             }
-            rc = ct_build_cc_compose((&o), (&r->cmd), (&r->cmdcap));
+            rc = ct_build_ct_CcCommandNs_cc_compose((&o), (&r->cmd), (&r->cmdcap));
             build_g_mslices.cc->__build_moduleccops_vptr->cc_options_free(build_g_mslices.cc, (&o));
             if (rc == 2)             {
                 ct_program_ct_BuildTextNs_prog_text_free((&r->cmd), (&r->cmdcap));
@@ -5102,7 +5103,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
             return 1;
         }
         r->ccpath = o.cc;
-        rc = ct_build_cc_compose((&o), (&r->cmd), (&r->cmdcap));
+        rc = ct_build_ct_CcCommandNs_cc_compose((&o), (&r->cmd), (&r->cmdcap));
         build_g_mslices.cc->__build_moduleccops_vptr->cc_options_free(build_g_mslices.cc, (&o));
         if (rc == 2)         {
             ct_program_ct_BuildTextNs_prog_text_free((&r->cmd), (&r->cmdcap));
