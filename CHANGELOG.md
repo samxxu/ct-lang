@@ -2,6 +2,37 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.3（2026-12-11）
+
+> patch：**缺陷修复**（SH-168）——`parse_pat_arg` 的 `>` 分支在 160 字节
+> impl-pattern 行写满后仍调用 `snprintf(out + n, (size_t)(cap - n), ...)`；
+> `n >= cap` 时 `cap - n` 下溢为巨大 `size_t`，继续写越界（157 层嵌套 `<`
+> 可触发，ASan 报 heap-buffer-overflow）。补长度守卫后超长 pattern 报
+> `an impl pattern is too long`；C ABI、`ABI_VERSION`、用户语法、合法
+> pattern 的接受边界与既有 `E-*` 诊断码不变。
+
+### `parse_pat_arg` 写入前检查剩余空间
+
+- 新增文件内 `static int pat_arg_room(int n, int cap, int need)`：
+  `n >= 0 && n < cap && need < cap - n`，`need` 含结尾 NUL；
+- `<` / `>` / `*` 的写入先要 2 字节，`>>` 要 3 字节，标识符与括号 token
+  要 `txl + 1`，整数字面量要 32 字节；两处 `tok_copy` 与每一处
+  `snprintf` 前都先查剩余空间；
+- 原先缺失守卫的 `>` 分支与其它分支统一走同一判据；拒绝文案仍是
+  `an impl pattern is too long`，`MAX_TEXT` 不变；
+- 深度上限 L33-4 仍由 `base + depth > 4` 决定：超长输入先报长度，
+  6 个 `Box` 仍报 `impl pattern nesting exceeds 4 levels`。
+
+### 测试
+
+- 新增 `test/ast/errors/impl_pattern_deep157.ct`：157 层嵌套 `<` 后接
+  `>`，修复前 ASan 在 `parse_pat_arg` 报 160 字节行后越界写；
+  `check-ast.sh` 以 p33_diag 钉住 `4:329: error: an impl pattern is too long`；
+- 既有 `207_depth4_boundary`（5 个 `Box`）与 203–206 嵌套 pattern 夹具
+  仍全绿；`check-sanitizers.sh` 的负例循环自动覆盖该 PoC；
+- seed 重钉 `v1.7.3`，两轮重建逐字节；goldens 33/33、emit 4/4、pkg、
+  security 与 10 道 check-all 硬门禁全绿。
+
 ## v1.7.2（2026-12-11）
 
 > patch：**缺陷修复**（SH-153）——`String` 堆缓冲的全局存活计数 `ct_str_live`

@@ -8,7 +8,10 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=189090 io_cap=4096
+     emitted_before=49115 emitted_after=189098 io_cap=4096
+     (SH-168 后复测：发射 C 189090 -> 189098（+8：`Parser.parse_pat_arg`
+      新增 `pat_arg_room` 长度守卫的定义/原型/调用形状）；切片清单仍为 76，
+      seed 两轮逐字节不变）
      (SH-153 后复测：发射 C 189066 -> 189090（+24：`String` 存活计数改用
       `atomic` 后，只有真正 lower 原子内建的单元带 helper 块（多单元形态由
       单元级标记决定，不再给每个 unit 加块）；编译器侧的 unit 级标记、
@@ -724,6 +727,9 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   54712 → 54792（+80：内建层拆分后的四个字符串单元、单元归属与前置声明）。上面 PH-88
   的历史数字保持不变；本文件头部的 `emitter_after` / `emitted_after` 是 p88_metrics 的
   live pin，随每次 emitter 变更同步。
+- **SH-168（v1.7.3）后的 live 校准**：`Parser.h.ct` 新增 `pat_arg_room` 长度
+  守卫（8 处调用），发射 C 189090 → **189098**（+8：函数定义、原型与
+  调用形状）；`Emitter.h.ct` 行数与 76 切片不变，`test/cases` 语料不变。
 - **v1-PH-2 S8（IR-2）后的 live 校准**：`Emitter.h.ct` 11065 → 11088 行（+23：
   `ct_emit_bind_plan` 取代裸 `builtin_live` 指针，内建头文件改由
   `LModulePlan` 提供），新增 `backend/tir/TGraph.h.ct` 一个单元（语义判活与实例

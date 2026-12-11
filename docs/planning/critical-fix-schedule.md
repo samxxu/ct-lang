@@ -4,7 +4,7 @@
 | --- | --- |
 | 原则 | P0 立即插队；P1 按“内存破坏 → 边界/门禁 → 供应链 → DoS”排序 |
 | 版本 | 每个 fix 一个 PATCH；不占 MINOR |
-| 当前 | `v1.7.1`；SH-156 已 verified |
+| 当前 | `v1.7.3`；SH-156、SH-153 已 verified；SH-168 待 REV 复核 |
 | 单写者 | 编译器/selfhost 任务串行；tools/CI 可与编译器并行，但不同文件 |
 
 ## W1 · P0（12-11～12-14）
@@ -15,7 +15,7 @@
 | SEC-2 | [SH-157](../../issues/selfhost/sh157-seed-symlink-backdoor.md) | seed symlink/glob | 12-12～13 |
 | SEC-3 | [SH-175](../../issues/selfhost/sh175-tree-digest-framing.md) | 树摘要框架 | 12-13～14 |
 
-> 2026-12-11 进展：F1 SH-156 → `v1.7.1`、F2 SH-153 → `v1.7.2` 已交付（红/绿、TSan、门禁证据见各 Issue 条目）；TEST-35 待 12-14 复现。
+> 2026-12-11 进展：F1 SH-156 → `v1.7.1`、F2 SH-153 → `v1.7.2` 已交付（红/绿、TSan、门禁证据见各 Issue 条目）；W2 SEC-4 SH-168 → `v1.7.3` 已交付（红/绿、ASan、seed/门禁证据见 Issue 条目）；TEST-35 待 12-14 复现。
 
 ## W2 · P1 内存/边界（12-15～12-19）
 
