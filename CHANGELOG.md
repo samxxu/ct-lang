@@ -2,6 +2,36 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.9（2026-12-12）
+
+> patch：**CI 门禁覆盖缺陷修复**（CI-20，High）——主 Linux/macOS job 只跑
+> G0/G8 与部分 selftest，`g1`/`g2`/`g4`/`g5`/`g6`/`g7`/`g9` 完全不在 CI；
+> PR 新增未标自由函数、自由实例或 secret 仍可全绿。现在两个主 job 在
+> checkout 后先跑 Python >= 3.7 preflight，再逐条跑七道治理门禁并打印每个
+> gate 的退出码；缺脚本/依赖直接红，不 skip。`g7` 补上「锁文件与依赖清单
+> 一致」判据（seed 锁 `bootstrap/MANIFEST.sha256`）。
+
+### CI 门禁覆盖
+
+- `.github/workflows/ci.yml`：`ubuntu-gcc` 与 `macos-clang` 增加
+  `tools/ci-preflight.sh` 与 `tools/ci-gates.sh g1 g2 g4 g5 g6 g7 g9` 两步，
+  不设 `continue-on-error`。
+- `tools/ci-preflight.sh`：Python >= 3.7（打印实际版本）、
+  `python3`/`git`/`tar` 在 PATH、门禁入口与脚本/账本/规范副本齐全；缺一
+  命名并退出 1。
+- `tools/ci-gates.sh`：逐门执行 `tools/check.sh` 并打印
+  `gate <g>: exit <rc>`；任一非 0 整体失败。
+- `tools/check.sh g7`：新增 seed 锁校验——`bootstrap/MANIFEST.sha256` 必须
+  逐文件匹配 `bootstrap/ct-ast`（`seed_verify` fail-closed），在任何编译前
+  报 `seed lock`；secret scan 与 `check-warnings` 判据不变。
+- 负例：`test/gates/ci20_gate_coverage_test.sh`（双 job 覆盖、缺脚本、
+  未标自由函数、假 AWS key 经同一 runner）与 `test/gates/g7_lock_test.sh`
+  （篡改 seed manifest）。
+- 文档：`README.md` / `README.en.md` §9 与 `tools/README.md` 同步 gate 列表。
+- `CTC_VERSION 1.7.9`；seed 重钉（v1.7.9 banner）；55 个 expected banner
+  重钉（`test/cases/*.expected.*`、`test/goldens/ast/sh130/*`、
+  `test/modules/p39_lib/lib.expected.abi.h`）。
+
 ## v1.7.8（2026-12-12）
 
 > patch：**Driver 失败路径缺陷修复**（SH-169）——`Driver::run` 只判
