@@ -15,7 +15,11 @@
 | SEC-2 | [SH-157](../../issues/selfhost/sh157-seed-symlink-backdoor.md) | seed symlink/glob | 12-12～13 |
 | SEC-3 | [SH-175](../../issues/selfhost/sh175-tree-digest-framing.md) | 树摘要框架 | 12-13～14 |
 
+> 2026-12-11 进展：F1 SH-156 → `v1.7.1`、F2 SH-153 → `v1.7.2` 已交付（红/绿、TSan、门禁证据见各 Issue 条目）；TEST-35 待 12-14 复现。
+
 ## W2 · P1 内存/边界（12-15～12-19）
+
+## 2 每项验收
 
 | ID | Issue | 目标 | 日期 |
 | --- | --- | --- | --- |

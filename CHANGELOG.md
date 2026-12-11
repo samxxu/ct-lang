@@ -2,6 +2,40 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.2（2026-12-11）
+
+> patch：**缺陷修复**（SH-153）——`String` 堆缓冲的全局存活计数 `ct_str_live`
+> 改为原子操作；两个线程各自持有**互不相干**的 `String` 时不再有数据竞争。
+> 单线程计数语义、`String` / `ct_str_hdr` 布局、C ABI 与用户语法不变；
+> RC 本身仍非原子（同一句柄跨线程共享仍是契约违规）；不新增 `E-*` 诊断码。
+
+### `ct_str_live` 原子化
+
+- `lib/core/String.h.ct`：`static int ct_str_live` → `static atomic int`
+  （C11 `_Atomic(int)`，emitter 以 seq_cst `__atomic_*` 内建实现）；
+- `ct_str_alloc` / `Str.concat` 的 `+1` 与 `String.release` / `Drop` 的 `-1`
+  改走文件内 `ct_str_live_add`（`ct_atomic_load` + `ct_atomic_cas` 循环），
+  `ct_str_live_count()` 走 `ct_atomic_load`；整条路径不再有裸 `++` / `--` / 读；
+- 不加锁、不引入线程局部；`String` / `ct_str_hdr` 布局与 C ABI 不变；
+- `ct_str_hdr.refs` 仍是非原子 RC：`docs/threading-contract.md` 的
+  “同一句柄不得被两个线程同时持有”不变，本 patch 只消除调试计数器引入的
+  额外竞争。
+
+### 测试
+
+- 新增 `test/ast/sh153_str_live_race`：两个线程各循环 4000 次分配 / 释放
+  独立 `String`，`selfhost/check-tsan.sh` 以 `-fsanitize=thread` 编译运行；
+  修复前 TSan 报 `ct_str_live` data race，修复后
+  `check-tsan: 3 passed, 0 failed`；
+- `--emit-c=single` 回归：atomic helper 块发射在用户段，用户段静态内联死代码
+  裁剪把定义丢掉，产物编不过；`trim_single` 用户段现豁免 `static inline`
+  （仅 single；multi 用户单元仍按原规则裁剪），`sh130_emit_modes.sh` 27/27；
+- atomic helper 按单元收窄：解析层见过的 `ct_atomic_*` 不再写进每个产品，
+  plain 程序保持无 `_Atomic`、默认 c99、显式 gnu99 可用；真实 `_Atomic`
+  （无 emitter 兼容行）仍在 gnu99 下报红；String 的 c99 产物可构建运行；
+- 既有 `ct_str_live_count()` 夹具（p80 / p81 / lang30 / lang36 / 329 等）
+  逐字不变；goldens 33/33、emit 4/4、seed 两轮逐字节。
+
 ## v1.7.1（2026-12-11）
 
 > patch：**缺陷修复**（SH-156）——普通局部 `use Drop` struct 的 owning 字段在

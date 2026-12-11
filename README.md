@@ -1,7 +1,7 @@
 ![Ct logo](docs/assets/ct-logo.png)
 # Ct — C with Traits 编译器
 
-> **v1.7.1** · 中文 · [English](README.en.md)
+> **v1.7.2** · 中文 · [English](README.en.md)
 
 > **A modern way to write C.**
 
@@ -59,7 +59,7 @@ Line Tools 提供；Linux x64 也可直接用发布产物，见 §6）：
 curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/main/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"   # 若 install.sh 提示不在 PATH
 ct -v
-# ct v1.7.1
+# ct v1.7.2
 ```
 
 默认装到 `~/.local/bin/ct`，内置层在 `~/.local/share/ct/lib/core`；上面的命令装 `main` 最新代码，
@@ -321,7 +321,7 @@ int main(void)
 
 ## 8. 兼容性与状态
 
-- **当前版本**：v1.7.1。平台：Linux 与 macOS 可从源码构建（C99 编译器；`atomic` 需要 C11；
+- **当前版本**：v1.7.2。平台：Linux 与 macOS 可从源码构建（C99 编译器；`atomic` 需要 C11；
   `ct get` 需要 `git`）；预编译产物为 Linux x64。
 - **兼容承诺**：v1.0 起不再自称 C 超集；C 核心按原语法透传，但函数式宏、strict 边界下的
   `#include` / `#ct-raw` / `extern`、旧版管线语法不再承诺。旧工程用 v0.x 编译器或 `ct migrate`
