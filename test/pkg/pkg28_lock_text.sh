@@ -129,9 +129,11 @@ else
 fi
 
 # --- ct build: the build-time lock reader sees every row ----------------
-if run_ct build main.ct -o "$work/main.bin" >"$work/build.out" 2>"$work/build.err" \
+# SH-176: the fixture rows are local `dir` trees; a live build opts in.
+if run_ct build main.ct --allow-dev-override -o "$work/main.bin" \
+        >"$work/build.out" 2>"$work/build.err" \
         && [ -x "$work/main.bin" ] && "$work/main.bin"; then
-    ok "ct build reads the 41-row lock"
+    ok "ct build reads the 41-row lock (explicit dir opt-in)"
 else
     bad "ct build failed: $(cat "$work/build.err")"
 fi

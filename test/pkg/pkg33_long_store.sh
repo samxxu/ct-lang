@@ -114,7 +114,9 @@ else
     bad "ct get rejected the deep package directory: $(tail -2 "$work/get2.out" | tr '\n' ' ')"
 fi
 
-if ( cd "$work/proj2" && "$ct" build main.ct -o probe-exe ) >"$work/build2.out" 2>&1; then
+# SH-176: the lock row is a local `dir` tree, so the live build opts in.
+if ( cd "$work/proj2" && "$ct" build main.ct --allow-dev-override -o probe-exe ) \
+        >"$work/build2.out" 2>&1; then
     if [ -x "$work/proj2/probe-exe" ]; then
         ( cd "$work/proj2" && ./probe-exe )
         if [ "$?" -eq 7 ]; then

@@ -1347,7 +1347,8 @@ elif grep -Fq "is not installed" "$S2/m.err"; then
 else
     bad "S2 --locked missing" "wrong diagnostic: $(cat "$S2/m.err")"
 fi
-# dev override: a dir row produces the note and uses the local tree.
+# dev override: a dir row is a live local tree and needs the explicit opt-in
+# (SH-176); with the flag it produces the note and uses the local tree.
 mkdir -p "$S2/devpkg/src" "$S2/devproj"
 printf 'name = p\npublisher = ct\nversion = 0.1.0\nns-root = src\n' >"$S2/devpkg/ct.pkg"
 printf 'pub int twice(int x);\nint twice(int x) { return 2 * x; }\n' >"$S2/devpkg/src/p.h.ct"
@@ -1356,10 +1357,11 @@ printf 'import p;\nint main(void) { printf("%%d\\n", twice(6)); return 0; }\n' >
 ( cd "$S2/devproj" && HOME="$S2/home" CT_HOME="$S2/cthome" \
     "$work/ct-ast" get ../devpkg >/dev/null 2>&1 )
 if ( cd "$S2/devproj" && HOME="$S2/home" CT_HOME="$S2/cthome" \
-        "$work/ct-ast" build main.ct -o "$S2/devapp" >"$S2/d.out" 2>"$S2/d.err" ) \
+        "$work/ct-ast" build main.ct -o "$S2/devapp" --allow-dev-override \
+        >"$S2/d.out" 2>"$S2/d.err" ) \
    && grep -Fq "resolves to the local directory (dev override)" "$S2/d.err" \
    && [ "$("$S2/devapp")" = "12" ]; then
-    ok "S2 dir row is a dev override with a note"
+    ok "S2 dir row is a dev override with a note (explicit opt-in)"
 else
     bad "S2 dev override" "$(cat "$S2/d.out" "$S2/d.err")"
 fi
@@ -1854,6 +1856,17 @@ if CT_AST="$work/ct-ast" sh "$root/test/pkg/sh175_framing.sh"; then
     ok "SH-175 framed tree digest (split/verify/locked/legacy/negatives)"
 else
     bad "SH-175 framed tree digest" "one or more framing assertions failed (see above)"
+fi
+
+echo
+echo "== SH-176: default build verifies the lock; dir rows need a choice =="
+# The default build must hash the store against ct.lock, `--locked` must
+# verify the actual dir row, a live local tree needs --allow-dev-override, and
+# `ct verify` must hash the tree the build really adds as -I.
+if CT_AST="$work/ct-ast" sh "$root/test/pkg/sh176_lock_verify.sh"; then
+    ok "SH-176 lock digest at build/verify and explicit dir opt-in"
+else
+    bad "SH-176 lock digest at build/verify" "one or more assertions failed (see above)"
 fi
 
 echo
