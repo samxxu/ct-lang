@@ -876,7 +876,6 @@ struct ct_OwnHost *own_host(void)
 /* SH-131 A3: the usual-arithmetic rank used to pick a `?:` / arithmetic
    temporary's type. Equal ranks must also spell the same type; anything else
    is refused rather than guessed. */
-/* ct-free: pure -- stateless helper; reads only its arguments */
 struct ct_EmitWritersNs;
 impl ct_EmitWritersNs {
 pub static int cond_ctype_rank(const char *t)
@@ -976,8 +975,6 @@ pub struct EmitBuf {
     int cap;
 } use EmitBufOps;
 
-/* ct-free: pure -- stateless helper; reads only its arguments */
-/* ct-free: pure -- stateless helper; reads only its arguments */
 
 /* SH-126 B4 narrow entry: the only way the shell / decl units touch the
    ownership bookkeeping. `sb_begin` interns the method and receiver the
@@ -991,7 +988,6 @@ pub struct EmitBuf {
    if such a node reaches it. Qualifiers and every pointer shape (including
    `R (*)(A)`) pass; a struct/union tag or an array is refused. An unknown bare
    name is left to the parser's table judgement. */
-/* ct-free: pure -- stateless helper; reads only its arguments */
 struct ct_EmitWritersNs;
 impl ct_EmitWritersNs {
 pub static int em_cast_target_non_scalar(const char *t)
@@ -1294,7 +1290,6 @@ pub static int em_cast_target_non_scalar(const char *t)
 
 
 /* Find group `gi` of `enc` (groups separated by `|`). */
-/* ct-free: pure -- stateless helper; reads only its arguments */
 struct ct_EmitWritersNs;
 impl ct_EmitWritersNs {
 pub static int emit_find_group(const char *enc, int gi, const char **start,
@@ -1339,7 +1334,6 @@ pub static int emit_find_group(const char *enc, int gi, const char **start,
 
 
 
-/* ct-free: pure -- stateless helper; reads only its arguments */
 struct ct_EmitWritersNs;
 impl ct_EmitWritersNs {
 pub static const char *path_base_ptr(const char *p)
@@ -4191,7 +4185,6 @@ impl EmitInlineOps for ct_EmitInline {
    `(struct Ctx *)(context)->n`, where `->` bound to `(context)` inside the
    cast. A cast operand is a cast-expression, so a primary operand needs no
    second pair and the emitted text keeps the source shape. */
-/* ct-free: pure -- cast operand classifier; reads arena node kinds */
 struct ct_EmitWritersNs;
 impl ct_EmitWritersNs {
 pub static int em_cast_operand_primary(int n)
@@ -4208,7 +4201,6 @@ pub static int em_cast_operand_primary(int n)
 
 /* tight: omit the operand parentheses; the caller guarantees a primary
    operand (em_cast_operand_primary). */
-/* ct-free: pure -- cast spelling helper; reads node text only */
 struct ct_EmitWritersNs;
 impl ct_EmitWritersNs {
 pub static int em_cast_write(struct Emitter *ct_host, int n, int tight)
@@ -4244,7 +4236,6 @@ pub static int em_cast_write(struct Emitter *ct_host, int n, int tight)
 
 /* Emit the base of `->`, `.`, `[]` or a call: a cast gets its own outer pair
    so the postfix operator applies to the cast result (T3-C1). */
-/* ct-free: pure -- postfix base spelling helper; reads node kind only */
 struct ct_EmitWritersNs;
 impl ct_EmitWritersNs {
 pub static int em_postfix_base(struct Emitter *ct_host, int a)

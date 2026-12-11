@@ -66,14 +66,13 @@ pub struct ct_AmalgamWriterTextNs {
 }
 
 /* ------------------------------------------------------------------------- */
-/* Pure byte scanners (ct-free: pure)                                        */
+/* Pure byte scanners (static namespace methods)                                        */
 /*                                                                          */
 /* These are the only free functions besides the 13 C ABI adapters. They     */
 /* are called on every byte of every product, so a vtable hop per character  */
 /* would be a regression; none holds state, does I/O, or reads a global.     */
 /* ------------------------------------------------------------------------- */
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int amal_space(int c)
@@ -82,7 +81,6 @@ pub static int amal_space(int c)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int amal_ident_start(int c)
@@ -91,7 +89,6 @@ pub static int amal_ident_start(int c)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int amal_ident(int c)
@@ -104,7 +101,6 @@ pub static int amal_ident(int c)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static char *amal_dup(const char *s)
@@ -121,7 +117,6 @@ pub static char *amal_dup(const char *s)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int norm_eq(const char *a, const char *b)
@@ -137,7 +132,6 @@ pub static int norm_eq(const char *a, const char *b)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static void strip_attr(const char *s, char *out, int cap)
@@ -174,7 +168,6 @@ pub static void strip_attr(const char *s, char *out, int cap)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int is_keyword(const char *s)
@@ -192,7 +185,6 @@ pub static int is_keyword(const char *s)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int item_name(const char *text, char *out, int cap)
@@ -309,7 +301,6 @@ pub static int item_name(const char *text, char *out, int cap)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int text_is_forward(const char *text)
@@ -334,7 +325,6 @@ pub static int text_is_forward(const char *text)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int text_is_type(const char *text)
@@ -357,7 +347,6 @@ pub static int text_is_type(const char *text)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int text_is_def(const char *text)
@@ -387,7 +376,6 @@ pub static int text_is_def(const char *text)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterScanNs;
 impl ct_AmalgamWriterScanNs {
 pub static int seek_nl(const char *t, int len, int pos)
@@ -398,7 +386,6 @@ pub static int seek_nl(const char *t, int len, int pos)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterScanNs;
 impl ct_AmalgamWriterScanNs {
 pub static int next_item(const char *t, int len, int *pos, int *start, int *nlen)
@@ -523,7 +510,6 @@ pub static int next_item(const char *t, int len, int *pos, int *start, int *nlen
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterScanNs;
 impl ct_AmalgamWriterScanNs {
 pub static int item_copy(const char *t, int start, int nlen, char **out)
@@ -542,7 +528,6 @@ pub static int item_copy(const char *t, int start, int nlen, char **out)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterScanNs;
 impl ct_AmalgamWriterScanNs {
 pub static int tr_is_ident_start(int c)
@@ -551,7 +536,6 @@ pub static int tr_is_ident_start(int c)
 }
 }
 
-/* ct-free: pure -- stateless byte scanner shared by writer and trim */
 struct ct_AmalgamWriterScanNs;
 impl ct_AmalgamWriterScanNs {
 pub static int tr_is_ident(int c)
