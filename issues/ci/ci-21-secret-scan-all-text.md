@@ -1,0 +1,26 @@
+# CI-21 · secret_scan 只扫固定扩展
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | CI / security |
+| 严重度 | **Medium** |
+| 状态 | **open** |
+| 锚点 | `v1.7.0`，2026-12-11 |
+| 来源 | [门禁审计](../../docs/reviews/2026-12-11-antigravity-gate-audit-evaluation.md) S-9 |
+
+## 现象
+
+`secret_scan.py` 只扫 14 种扩展；`.env`、`.pem`、`.key`、`ct.pkg` 等被跳过。  
+`ghp_*` token、RSA key、AKIA key 放这些文件，`g7` 仍 0 hits。
+
+## 修复
+
+- 扫所有 tracked 非二进制文件（前 8 KiB NUL sniff）；
+- >2 MiB 文本文件警告/失败，不静默跳过；
+- 增加负例扩展。
+
+## 验收
+
+- `.env`/`.pem`/`.key`/`ct.pkg` 中的假密钥被检出；
+- 正常文本不误报；
+- 二进制跳过有明确日志。

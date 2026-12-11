@@ -1,0 +1,12 @@
+# Antigravity gate-audit findings (2026-12-11)
+id	area	severity	status	disposition	issue
+S-1	seed/P0	critical	open	fix	symlink + glob compile	issues/selfhost/sh157-seed-symlink-backdoor.md
+S-2	c-boundary/P1	high	open	fix	whitespace/macro/implicit C bypass	issues/selfhost/sh158-c-boundary-whitespace-bypass.md
+S-3	ci/P1	high	open	fix	CI does not run g1/g7	issues/ci/ci-20-run-all-gates-in-ci.md
+S-4	gate/P1	high	open	fix	free_fn baseline new unit	issues/selfhost/sh159-baseline-write-integrity.md
+S-5	gate/P1	high	open	fix	type_level empty baseline	issues/selfhost/sh159-baseline-write-integrity.md
+S-6	scanner/P1	high	open	fix	p85 blind spots/.shim/.ct	issues/selfhost/sh160-scanner-blind-spots.md
+S-7	abi/P1	high	open	fix	--lib surface leak	issues/selfhost/sh161-lib-abi-surface-leak.md
+S-8	governance/P1	medium-high	open	fix	g0/g9/goldens fail-open	issues/selfhost/sh162-gate-fail-open.md
+S-9	security/P2	medium	open	fix	secret_scan extensions	issues/ci/ci-21-secret-scan-all-text.md
+S-10	c-boundary/P2	medium	open	fix	CT_C_BOUNDARY override/parent pkg	issues/selfhost/sh163-c-boundary-env-override.md

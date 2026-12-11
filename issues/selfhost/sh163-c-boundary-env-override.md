@@ -1,0 +1,27 @@
+# SH-163 · `CT_C_BOUNDARY` 覆盖显式 strict / 父 `ct.pkg` 继承
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | build / C boundary |
+| 严重度 | **Medium** |
+| 状态 | **open** |
+| 锚点 | `v1.7.0`，2026-12-11 |
+| 来源 | [门禁审计](../../docs/reviews/2026-12-11-antigravity-gate-audit-evaluation.md) S-10 |
+
+## 现象
+
+- `ct.pkg` 显式 `c-boundary = strict`，但 `CT_C_BOUNDARY=allow` 可覆盖；
+- `parent/ct.pkg` 的 `allow` 可被 `parent/sub/child.ct` 继承。
+
+## 修复
+
+- 显式 manifest strict 优先于 env；
+- 允许 override 时必须显式 CLI + 审计记录；
+- `pkgroot_for()` 在项目/单元边界停止；
+- 负例覆盖。
+
+## 验收
+
+- env 不能弱化显式 strict；
+- 父包 allow 不影响子目录独立文件；
+- 正常 `.m.ct`/package 不误伤。
