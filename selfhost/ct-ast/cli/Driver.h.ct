@@ -125,6 +125,7 @@ static const char *g_layer_files[] = {
 /* S1b-S2b: the LIR body seam. The emitter owns a plain function-pointer field
    so it never depends on the lowerer; the driver binds it for the duration of
    one program. */
+/* ct-free: callback -- pkg command/ABI entry kept free for the historical surface */
 static int drv_lir_body(const char *name, void *out, int ind, int ntmp,
                         int *new_ntmp, int stmts)
 {
@@ -1475,6 +1476,7 @@ static struct Driver g_driver;
    #include and a prototype that named `struct Symbols *` would
    scope a fresh, incompatible type. */
 pub void ct_driver_bind(void *arena, void *lex, void *sym, void *mem, void *m, void *p, const char *version);
+/* ct-free: ffi -- pkg command/ABI entry kept free for the historical surface */
 void ct_driver_bind(void *arena, void *lex, void *sym, void *mem, void *m, void *p, const char *version)
 {
     g_driver.arena = (struct Arena *)arena;
@@ -1488,6 +1490,7 @@ void ct_driver_bind(void *arena, void *lex, void *sym, void *mem, void *m, void 
 }
 
 pub int ct_driver_run(int argc, char **argv);
+/* ct-free: ffi -- pkg command/ABI entry kept free for the historical surface */
 int ct_driver_run(int argc, char **argv)
 {
     return g_driver.run(argc, argv);
