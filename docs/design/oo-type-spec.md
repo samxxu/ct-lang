@@ -86,7 +86,7 @@ cut -f1 docs/design/oo-type-spec.tsv | sort | uniq -d
 ## 5 与试点的关系
 
 - `ExprCallCheck`：已按本表完整编译；
-- `TModule`：本表已定，但 729 引用尚未迁移；
+- `TModule`：A+ 已定（6 个 const view、141 写穿归零、`graph_has_cycle`、48 方法）；迁移未 green；
 - `CallTemps`：本表是 object，parser-owned 所有权未完成；
 - 其余 facade：本表已定，未编译。
 

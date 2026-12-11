@@ -63,7 +63,8 @@ S1 与 S2 可并行；S3/S4 按 subsystem 并行，但同一文件只能一个 o
 3. 调用点 `host->method`；
 4. accessor 改 `_view`；
 5. `module.toml` 删 6 类型；
-6. 编译到 green。
+6. 编译到 green；
+7. `type-cap` 的 `TModule` 行由本条决定单独更新，不改其他行。
 
 验收：
 

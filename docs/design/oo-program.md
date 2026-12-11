@@ -91,6 +91,7 @@
 - [OO Playbook](oo-refactor-playbook.md)
 - [OO 试点记录](oo-pilot.md)
 - [讨论日志](oo-discussion-log.md)
+- [battle oo-refactor-1 判决](../../battle/oo-refactor-1/verdict.md)
 - [源码形态审计](oo-source-audit.md)
 - [逐类型主表](oo-type-spec.tsv)
 - [逐文件索引](oo-type-spec-by-file.md)
