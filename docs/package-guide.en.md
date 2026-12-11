@@ -409,7 +409,9 @@ through the v1 compatibility path in §8.
 - v2 lock: `-I $CT_HOME/pkg/<publisher>/<name>/<version>/<ns-root>` (the last segment is omitted
   when `ns-root = .`).
 - It does exactly three things: verify store digests, verify that `dep` is covered by the lock,
-  and join `cflags`/`ldflags`.
+  and join `cflags`/`ldflags`. When the lock carries a `dir` line, the printed build command
+  includes `--allow-dev-override` (SH-176: a live local tree needs the explicit opt-in, or the
+  printed command cannot run).
 - **It does not resolve imports**: when a unit inside a package is missing it still returns
   `rc=0`. `ct install` exiting 0 ≠ the consumer can compile.
 
@@ -433,14 +435,19 @@ through the v1 compatibility path in §8.
 - A v2 lock line has seven fields
   `<pub>/<name> <version> <type> <locator> <commit|-> <ns-root> <sha256:…>`; since S7 `vendor/`
   is no longer written; migrating an old project is §8.
-- **`ct build` reads `./ct.lock` by default**: a v2 git line gets
-  `-I $CT_HOME/pkg/<pkg>/<ver>/<ns-root>` added automatically, while a v2 `dir` line uses the
-  local path and prints
+- **`ct build` reads `./ct.lock` by default**: a v2 git line is checked against its 7th-field
+  store tree digest first (a mismatch reports `does not match ct.lock`, even without
+  `--locked`) and then gets `-I $CT_HOME/pkg/<pkg>/<ver>/<ns-root>` added automatically. A
+  v2 `dir` line is a live local tree: it is refused by default and needs the explicit
+  `--allow-dev-override` opt-in, which also prints
   `note: '<pkg>' resolves to the local directory (dev override)` on stderr. A user's explicit
   `-I` still applies and is ordered first; duplicate roots are de-duplicated by the existing
   import rules.
 - `ct build --locked`: a missing store reports `is not installed`, a digest mismatch reports
-  `does not match ct.lock`, and there is no fallback; no lock or a v1 lock also fails directly.
+  `does not match ct.lock`, and there is no fallback; a `dir` line is re-hashed from the
+  actual local tree and compared with the lock (mismatch, or a missing `sha256v2:` digest,
+  is red); no lock or a v1 lock also fails directly; `--locked` and `--allow-dev-override`
+  are mutually exclusive.
 - Without a `ct.lock` there is no fallback to `vendor/` any more; an old project runs
   `ct migrate` first, see §8.
 - `ct get` merging the lock and `ct verify` de-duplicate by the **full `<publisher>/<name>`
@@ -448,9 +455,12 @@ through the v1 compatibility path in §8.
   `a/hello`, `b/hello`) may coexist as two lines; when `ct build` reads the lock it still
   requires a single line per bare package name inside the dependency graph (whatever the
   publisher) → `package '<name>' is required twice: a/<name> and b/<name>`.
-- `ct verify`: for a v2 line it checks that the version directory exists and the 7th-field
-  digest; missing reports `is not installed` and a mismatch reports `does not match ct.lock`.
-  `--strict` rejects any `dir` line or v1 lock.
+- `ct verify`: it checks the path the build actually adds as `-I` -- a v2 git line checks
+  the store version directory and its 7th-field digest; a `dir` line hashes the local tree
+  (the same path the build uses, including the `ns-root` subdirectory existence) instead of
+  a store copy the build never reads. Missing reports `is not installed` /
+  `is not a directory` and a mismatch reports `does not match ct.lock`. `--strict` rejects
+  any `dir` line or v1 lock.
 - `ct migrate`: reads the v1 lock and `vendor/<name>`, writes each tree into the store (the
   digest must match the lock) and rewrites a seven-field v2 lock; afterwards
   `mv vendor /tmp/v && ct build main.ct -o build` no longer needs vendor. A migrated line is the

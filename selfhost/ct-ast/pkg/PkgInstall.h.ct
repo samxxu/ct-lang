@@ -1326,7 +1326,7 @@ impl PkgInstallFetchOps for PkgInstall {
         int ilinecap;
         char *imp = ct_PkgTextBufNs::pkgo_row(arena);
         char *rel, *cand;
-        int nlock, lockcap, i, j, rc, units, seen;
+        int nlock, lockcap, i, j, rc, units, seen, hasdir;
         size_t nl;
         (void)arena;
 
@@ -1341,6 +1341,7 @@ impl PkgInstallFetchOps for PkgInstall {
         lrows = NULL;
         rc = 0;
         units = 0;
+        hasdir = 0;
         allcf = 0;
         allcfcap = 0;
         alldf = 0;
@@ -1361,7 +1362,7 @@ impl PkgInstallFetchOps for PkgInstall {
             fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
             return 1;
         }
-        if (ct_PkgLockNs::pkg_verify_lock(prog, &lrows, &nlock, &lockcap) != 0) return 1;
+        if (ct_PkgLockNs::pkg_verify_lock(prog, 0, &lrows, &nlock, &lockcap) != 0) return 1;
 
         for (i = 0; i < pdeps.n; i++) {
             char *spec;
@@ -1389,6 +1390,10 @@ impl PkgInstallFetchOps for PkgInstall {
         if (rc != 0) return 1;
 
         for (i = 0; i < nlock; i++) {
+            /* SH-176: a `dir` row is a live local tree, and the default build
+               refuses it without the explicit opt-in, so the command printed
+               below must carry that opt-in too or it cannot run. */
+            if (strcmp(lrows[i].typ, "dir") == 0) hasdir = 1;
             /* S7: every lock row is store-backed; the version directory plus
                the declared ns-root is the include root. */
             vdir = ct_PkgStoreNs::pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
@@ -1507,6 +1512,7 @@ impl PkgInstallFetchOps for PkgInstall {
             if (rc != 0) return 1;
         }
         printf("%s build", prog);
+        if (hasdir) printf(" --allow-dev-override");
         /* v2 lock: `ct build` adds the lock roots itself, and printing them
            again collides with the dev-override root (SH-83). */
         if (qcf != 0 && qcf[0]) printf(" --cflags %s", qcf);

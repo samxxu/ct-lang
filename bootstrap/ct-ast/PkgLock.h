@@ -579,6 +579,8 @@ struct pkg_PkgLock {
 struct pkg_LockRow {
     const char * name;
     char ver[32];
+    const char * typ;
+    const char * loc;
     const char * ns;
     char dig[80];
     char * ipath;
@@ -597,7 +599,7 @@ int ct_pkg_ct_PkgLockNs_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * c
 int ct_pkg_ct_PkgLockNs_pkg_lockparsed_ensure(struct pkg_LockParsedRow * * rows, int * cap, int need);
 int ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need);
 int ct_pkg_ct_PkgLockNs_pkgo_recs_ensure(struct pkg_ct_RecBuffer * recs, int need);
-int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, struct pkg_LockRow * * rows, int * nlock, int * cap);
+int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_LockRow * * rows, int * nlock, int * cap);
 int ct_pkg_ct_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap);
 int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog);
 int ct_pkg_ct_PkgLockNs_pkg_update(const char * prog);

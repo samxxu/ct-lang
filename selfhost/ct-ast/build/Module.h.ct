@@ -3207,7 +3207,8 @@ impl ModuleOptionsOps for ct_ModuleOptions {
         (void)mm;
         if (strcmp(argv[r->i], "-h") == 0 || strcmp(argv[r->i], "--help") == 0) {
             printf("usage: %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>]\n"
-                   "                 [--locked] [--emit-c[=multi|single]] [--lib] [--runtime-checks] [--outdir <dir>] [--cc <path>]\n"
+                   "                 [--locked] [--allow-dev-override]\n"
+                   "                 [--emit-c[=multi|single]] [--lib] [--runtime-checks] [--outdir <dir>] [--cc <path>]\n"
                    "                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n"
                    "                 [--check-level=off|warn|error]\n"
                    "                 [--cflags <s>] [--ldflags <s>]\n"

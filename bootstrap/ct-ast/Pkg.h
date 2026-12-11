@@ -587,6 +587,6 @@ int ct_pkg_ct_pkg_migrate(int, char * *, const char *, const char *);
 int ct_pkg_ct_index_verify(int, char * *, const char *, const char *);
 int ct_pkg_ct_index_refresh(int, char * *, const char *, const char *);
 int ct_pkg_ct_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version);
-int ct_pkg_ct_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, int * nroots, int * rootcap, char * * * notes, int * nnotes, int * notecap);
+int ct_pkg_ct_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, int allow_dev, char * * * roots, int * nroots, int * rootcap, char * * * notes, int * nnotes, int * notecap);
 
 #endif

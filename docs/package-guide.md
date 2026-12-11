@@ -417,6 +417,8 @@ B 只在多实现且方法被每个参与 impl 都标 `ABI` 时出现；单实�
 
 - v2 lock：`-I $CT_HOME/pkg/<publisher>/<name>/<version>/<ns-root>`（`ns-root = .` 时省掉末段）。
 - 它只做三件事：校验 store 摘要、校验 `dep` 被 lock 覆盖、拼 `cflags`/`ldflags`。
+  锁里含 `dir` 行时，打印的 build 命令带 `--allow-dev-override`（SH-176：活本地树
+  必须显式 opt-in，否则打印出来的命令跑不起来）。
 - **不解析 import**：包内单元找不到时它照样 `rc=0`。`ct install` 退出码 0 ≠ 消费者能编译。
 
 ### 7.4 `namespace` 与 `ns-root`
@@ -433,17 +435,23 @@ B 只在多实现且方法被每个参与 impl 都标 `ABI` 时出现；单实�
   摘要相同即 no-op、不同即硬错且不覆盖；不同版本目录可并存。
 - v2 lock 每行七字段 `<pub>/<name> <version> <type> <locator> <commit|-> <ns-root> <sha256v2:…>`；
   S7 后不再写 `vendor/`；旧工程迁移见 §8。
-- **`ct build` 默认读 `./ct.lock`**：v2 git 行自动补 `-I $CT_HOME/pkg/<pkg>/<ver>/<ns-root>`，
-  v2 `dir` 行使用本地路径并在 stderr 打 `note: '<pkg>' resolves to the local directory (dev override)`。
-  用户显式 `-I` 仍然有效且排在前面；重复根由既有导入规则去重。
+- **`ct build` 默认读 `./ct.lock`**：v2 git 行先按第 7 字段校验 store 树摘要，不符即报
+  `does not match ct.lock`（不再是只在 `--locked` 下校验），再自动补
+  `-I $CT_HOME/pkg/<pkg>/<ver>/<ns-root>`。v2 `dir` 行是活本地树：默认拒绝，必须显式
+  `--allow-dev-override` 才使用，并在 stderr 打
+  `note: '<pkg>' resolves to the local directory (dev override)`。用户显式 `-I` 仍然有效且排在前面；
+  重复根由既有导入规则去重。
 - `ct build --locked`：store 缺失报 `is not installed`、摘要不符报 `does not match ct.lock`，不回退；
-  无 lock 或 v1 lock 也直接失败。
+  `dir` 行按**实际本地树**重算 `sha256v2:` 摘要并与 lock 比对（不符即红，缺 `sha256v2:` 摘要也红）；
+  无 lock 或 v1 lock 也直接失败；`--locked` 与 `--allow-dev-override` 互斥。
 - 无 `ct.lock` 时不再回退 `vendor/`；旧工程先 `ct migrate`，见 §8。
 - `ct get` 合并 lock 与 `ct verify` 按 **`<publisher>/<name>` 完整身份**去重：同一身份只保留一行，
   同名不同 publisher（如 `a/hello`、`b/hello`）可以两行共存；`ct build` 读 lock 时仍要求依赖图内
   同一裸包名只有一行（不论发布方）→ `package '<name>' is required twice: a/<name> and b/<name>`。
-- `ct verify`：v2 行检查版本目录存在与第 7 字段摘要；缺失报 `is not installed`、不符报
-  `does not match ct.lock`。`--strict` 拒绝任何 `dir` 行或 v1 lock。
+- `ct verify`：逐行校验 build 实际加入 `-I` 的路径——v2 git 行查 store 的版本目录与第 7 字段摘要；
+  `dir` 行哈希本地树（与 build 使用的同一路径，含 `ns-root` 子目录存在性），不再校验未被 build 使用的
+  store 副本。缺失报 `is not installed` / `is not a directory`、不符报 `does not match ct.lock`。
+  `--strict` 拒绝任何 `dir` 行或 v1 lock。
 - `ct migrate`：读 v1 lock 与 `vendor/<name>`，把每棵树写入 store（摘要必须与 lock 一致），
   重写为七字段 v2 lock；随后 `mv vendor /tmp/v && ct build main.ct -o build` 不再需要 vendor。
   迁移行是 store-backed 的 `git - -`（v1 未记录 URL；commit 若存在则保留）。

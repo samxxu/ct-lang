@@ -586,7 +586,7 @@ impl DriverOps for Driver {
             char **roots;
             char **notes;
             char *bargv[256];
-            int nroots, nnotes, rootcap, notecap, locked, bi, ai, want_help;
+            int nroots, nnotes, rootcap, notecap, locked, allow_dev, bi, ai, want_help;
             roots = NULL;
             notes = NULL;
             nroots = 0;
@@ -594,16 +594,25 @@ impl DriverOps for Driver {
             rootcap = 0;
             notecap = 0;
             locked = 0;
+            allow_dev = 0;
             want_help = 0;
             for (ai = 2; ai < argc; ai++) {
                 if (strcmp(argv[ai], "--locked") == 0) locked = 1;
+                if (strcmp(argv[ai], "--allow-dev-override") == 0) allow_dev = 1;
                 if (strcmp(argv[ai], "-h") == 0 || strcmp(argv[ai], "--help") == 0
                     || strcmp(argv[ai], "-v") == 0 || strcmp(argv[ai], "--version") == 0)
                     want_help = 1;
             }
             /* help/version must not depend on the project's lock being valid */
             if (want_help) return self->m->build_main(argc - 1, argv + 1);
-            if (pkg::ct_PkgCommandNs::ct_pkg_lock_roots(self->version, locked,
+            /* SH-176: a live local tree and a reproducer lock are alternatives,
+               not a combination; refuse the ambiguous command before reading
+               the lock so the diagnostic cannot depend on the fixture. */
+            if (locked && allow_dev) {
+                fprintf(stderr, "ctc: --allow-dev-override cannot be combined with --locked\n");
+                return 1;
+            }
+            if (pkg::ct_PkgCommandNs::ct_pkg_lock_roots(self->version, locked, allow_dev,
                                               &roots, &nroots, &rootcap,
                                               &notes, &nnotes, &notecap) != 0)
                 return 1;
@@ -613,6 +622,7 @@ impl DriverOps for Driver {
             bargv[bi++] = "build";
             for (ai = 2; ai < argc; ai++) {
                 if (strcmp(argv[ai], "--locked") == 0) continue;
+                if (strcmp(argv[ai], "--allow-dev-override") == 0) continue;
                 if (strncmp(argv[ai], "--check-level=", 14) == 0
                     || strcmp(argv[ai], "--check-level") == 0) {
                     const char *v;
@@ -704,6 +714,7 @@ impl DriverOps for Driver {
                        "              [--check-level=off|warn|error]\n"
                        "       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
                        "       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n"
+                       "                 [--allow-dev-override]\n"
                        "                 [--emit-c[=multi|single]] [--outdir <dir>] [--cc <path>]\n"
                        "                 [--cflags <s>] [--ldflags <s>]\n"
                        "                 [--line|--no-line] [--emit-map <file|->]\n"

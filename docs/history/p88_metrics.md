@@ -8,7 +8,12 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=189934 io_cap=4096
+     emitted_before=49115 emitted_after=190050 io_cap=4096
+     (SH-176 后复测：发射 C 189934 -> 190050（+116：`Pkg` 的 lock-root 扫描
+      对每个 `dir`/`git` 行校验树摘要，`PkgLock` 的 verify 按 build 的 `-I`
+      路径分派（`dir` 行哈希实际本地树），`PkgInstall` 的 build 提示在锁含
+      `dir` 行时带 `--allow-dev-override`；切片清单仍为 76，seed 两轮逐字节
+      不变）
      (SH-169 后复测：发射 C 189927 -> 189934（+7：`Driver::run` 在
       `compile_unit` 后新增 `rc < 0` 分支，报告已记录的诊断后返回 1，
       不再带 `prog == -1` 进入 emit；切片清单仍为 76，seed 两轮逐字节不变）
@@ -744,6 +749,13 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   54712 → 54792（+80：内建层拆分后的四个字符串单元、单元归属与前置声明）。上面 PH-88
   的历史数字保持不变；本文件头部的 `emitter_after` / `emitted_after` 是 p88_metrics 的
   live pin，随每次 emitter 变更同步。
+- **SH-176（v1.7.10）后的 live 校准**：`pkg/Pkg.h.ct` 的 lock-root 扫描对
+  每个 `git` 行无条件校验 store 树摘要、对 `dir` 行按 `--locked` 校验实际
+  本地树（默认构建需 `--allow-dev-override`）；`pkg/PkgLock.h.ct` 的
+  `pkg_verify_lock` 增加 `actual` 模式（`ct verify` 跟随 build 的 `-I`）；
+  `pkg/PkgInstall.h.ct` 的 build 提示在锁含 `dir` 行时带 opt-in；发射 C
+  189934 → **190050**（+116）；`Emitter.h.ct` 行数与 76 切片不变，
+  `test/cases` 语料不变。
 - **SH-164（v1.7.4）后的 live 校准**：`source/Sh.h.ct` 新增
   `ct_ScratchNs::c_string`（路径按 C 字符串字面量转义），六个 `#line`、
   生成 `_Static_assert` 与两处路径注释改经 `c_string` / `comment_string`；

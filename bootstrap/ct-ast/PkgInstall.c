@@ -1844,6 +1844,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
     int rc;
     int units;
     int seen;
+    int hasdir;
     size_t nl;
     (void)(arena);
     iline = 0;
@@ -1859,6 +1860,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
     lrows = NULL;
     rc = 0;
     units = 0;
+    hasdir = 0;
     allcf = 0;
     allcfcap = 0;
     alldf = 0;
@@ -1877,7 +1879,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         return 1;
     }
-    if (ct_pkg_ct_PkgLockNs_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0)     {
+    if (ct_pkg_ct_PkgLockNs_pkg_verify_lock(prog, 0, (&lrows), (&nlock), (&lockcap)) != 0)     {
         return 1;
     }
     for (i = 0; i < pdeps.n; i++)     {
@@ -1905,6 +1907,9 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
         return 1;
     }
     for (i = 0; i < nlock; i++)     {
+        if (strcmp(lrows[i].typ, "dir") == 0)         {
+            hasdir = 1;
+        }
         vdir = ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
         if ((!vdir))         {
             return 1;
@@ -2049,6 +2054,9 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
         }
     }
     printf("%s build", prog);
+    if (hasdir)     {
+        printf(" --allow-dev-override");
+    }
     if (((qcf != 0) && qcf[0]))     {
         printf(" --cflags %s", qcf);
     }
@@ -2088,7 +2096,7 @@ const struct pkg_PkgInstallFetchOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallFetchOp
     .install = ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install
 };
 
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1537 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1543 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_get_main(void *self, int argc, char * * argv) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;
@@ -2153,7 +2161,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_get_main(void *self, int argc
     return _self->__pkg_pkginstallfetchops_vptr->get(_self, spec, ".");
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1603 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1609 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int argc, char * * argv) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;
@@ -2418,7 +2426,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
     return _self->__pkg_pkginstallfetchops_vptr->install(_self, arena->prog);
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1808 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1814 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate_v2_legacy(void *self, const char * prog) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena = _self->arena;
@@ -2555,7 +2563,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate_v2_legacy(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1935 */
+/* selfhost/ct-ast/pkg/PkgInstall.h.ct:1941 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate(void *self, const char * prog) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;

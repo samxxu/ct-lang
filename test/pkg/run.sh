@@ -984,6 +984,12 @@ fi
 
 echo
 echo "== ct verify: the lock against the store =="
+# SH-176: `ct verify` now hashes the tree the build uses, so a `dir` row is
+# checked at its local path, not at the store copy. This block pins the
+# store-backed contract; turn the fixture's local rows into `git` rows (build
+# and install never read the locator) so verify really hashes the store.
+awk 'NR==1 { print; next } { print $1, $2, "git", "file:///nonexistent", "deadbeef", $6, $7 }' \
+    "$work/mproj/ct.lock" >"$work/mproj/ct.lock.tmp" && mv "$work/mproj/ct.lock.tmp" "$work/mproj/ct.lock"
 if ( cd "$work/mproj" && "$work/ct-ast" verify >"$work/v.out" 2>"$work/v.err" ); then
     if grep -Fq "verified 2 package(s)" "$work/v.out"; then
         ok "verify accepts an untampered store"
@@ -1427,6 +1433,11 @@ printf 'name = demo\nversion = 0.1.0\ndep = ../pkg@^0.1.0\n' >"$S3/proj/ct.pkg"
 printf 'import p;\nint main(void) { printf("%%d\\n", twice(9)); return 0; }\n' >"$S3/proj/main.ct"
 ( cd "$S3/proj" && HOME="$S3/home" CT_HOME="$S3/cthome" \
     "$work/ct-ast" get ../pkg >/dev/null 2>&1 )
+# SH-176: verify follows the build's -I path, so a local `dir` row is hashed at
+# its source tree. These two assertions pin the store-backed half; make the
+# fixture a `git` row (the locator is never read) and tamper the store.
+awk 'NR==1 { print; next } { print $1, $2, "git", "file:///nonexistent", "deadbeef", $6, $7 }' \
+    "$S3/proj/ct.lock" >"$S3/proj/ct.lock.tmp" && mv "$S3/proj/ct.lock.tmp" "$S3/proj/ct.lock"
 printf x >>"$S3/cthome/pkg/ct/p/0.1.0/src/p.h.ct"
 if ( cd "$S3/proj" && HOME="$S3/home" CT_HOME="$S3/cthome" \
         "$work/ct-ast" verify >"$S3/v1.out" 2>"$S3/v1.err" ); then
