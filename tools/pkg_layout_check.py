@@ -202,7 +202,8 @@ def check(root):
             if f.get("kind") == "method":
                 key = (f.get("owner"), f["name"])
                 methods[key] = methods.get(key, 0) + 1
-                continue
+            # REF-3c: a former free helper may now be a static method on an
+            # explicit namespace; placement/count checks count both forms.
             seen[f["name"]] = seen.get(f["name"], 0) + 1
             where.setdefault(f["name"], []).append(unit)
     for name in METHODS:
@@ -424,7 +425,7 @@ def main(argv):
         for e in errs:
             print("pkg_layout: FAIL %s" % e)
         return 1
-    print("pkg_layout: OK (%d components; PkgOps removed; %d pkgo_* free functions)"
+    print("pkg_layout: OK (%d components; PkgOps removed; %d pkgo_* definitions)"
           % (len(EXPECT), len(METHODS)))
     return 0
 

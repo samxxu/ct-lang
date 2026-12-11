@@ -94,7 +94,7 @@ def stage_defs(fns, name):
 BR_S10 = [
     ("br_copy_shim", "method"),
     ("br_ar_objects", "method"),
-    ("br_status_code", "free"),
+    ("br_status_code", "method"),
 ]
 
 # One helper per leading-token form, named in dispatch order. `pp_ident`
@@ -477,8 +477,8 @@ def module_fixture(root, missing_field=None, missing_stage=None,
                   "    {\n        return 0;\n    }\n")
     free_extra = ""
     if s10_missing != "br_status_code":
-        free_extra = ("static int br_status_code(int st)\n"
-                      "{\n    return st;\n}\n")
+        extra += ("    int br_status_code(int st)\n"
+                  "    {\n        return st;\n    }\n")
     text = ("struct BuildRun {\n%s};\n\n"
             "pub trait ModuleOps {\n    int build_main(void);\n}\n\n"
             "pub struct Module {\n    int x;\n} use ModuleOps;\n\n"
