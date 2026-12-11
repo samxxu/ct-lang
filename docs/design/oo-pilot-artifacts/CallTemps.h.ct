@@ -1,0 +1,98 @@
+/*
+ * CallTemps.h.ct - the parser's call-rewrite temporaries (D-045).
+ *
+ * `ct_OutConv` (LANG-26 `out` actual conversion) and `ct_ArgTemp` (LANG-41 owning
+ * by-value temporary) are parser rewrite facts, not arena storage.  They used
+ * to live in `Arena`, which put six count/row entries in the leaf's generated
+ * header.  They are a value-record table of their own: the parser appends and
+ * reads rows, LIR/the emitter verify them, and the per-unit reset is a count
+ * reset.  `Arena` keeps only nodes.
+ */
+namespace ast;
+
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+/* LANG-26 / D-020 §6.1: one `out` actual whose formal type and actual type
+   convert to each other. The parser records the two explicit conversion calls
+   and the write-back assignment here; the emitter splices them around the call
+   as one GNU statement expression, so the temporary lives exactly across the
+   call and no parser/AST shape change is needed. `ret` empty means the callee
+   returns void. */
+pub struct ct_OutConv {
+    int  call;       /* the N_CALL / N_MCALL node carrying the actual */
+    int  actual;     /* the caller's place (conversion receiver, write target) */
+    int  temp;       /* the `Formal temp` N_VAR between the two conversions */
+    int  fwd;        /* actual -> formal conversion call */
+    int  writeback;  /* `actual = temp -> actual` assignment node */
+    /* S1a-0 C2n-2: these two spellings are per-unit text, so they live in the
+       intern pool like the node rows (the old `char[160]` rows could cut a
+       long formal type). */
+    const char *formal;/* C spelling of the formal's base type */
+    const char *ret;   /* C spelling of the callee's result ('void' or empty) */
+}
+
+/* LANG-41 (D34-8 档1): a by-value owning formal (`String` / `U16String` /
+   an owning ADT) whose actual is a *pure expression temporary*. The parser
+   replaces that actual with a formal-typed N_VAR and records the original
+   expression here; the emitter splices `tmp = expr; call(tmp); release(tmp)`
+   as one GNU statement expression, so the caller's temporary is released
+   after the call and a named variable / field / global actual is never
+   touched (the "漏放优于错放" direction: an unrecorded shape keeps today's
+   leak, it is never released twice). */
+pub struct ct_ArgTemp {
+    int  call;       /* the N_CALL / N_MCALL node carrying the actual */
+    int  actual;     /* the caller's original expression (the initialiser) */
+    int  temp;       /* the formal-typed N_VAR put into the argument chain */
+    const char *type;/* C spelling of the temporary's (formal's) type */
+    const char *ret; /* C spelling of the callee's result ('void' or empty) */
+}
+
+/* The per-unit tables.  LANG-26: at most 32 `out` actuals per unit; LANG-41:
+   512 argument temporaries is a starting capacity (past it the rewrite is
+   skipped, a leak, never a wrong release). */
+pub struct CallTemps {
+    struct ct_OutConv outconv[32];
+    int  noutconv;
+    struct ct_ArgTemp argtemp[512];
+    int  nargtemp;
+}
+
+impl CallTemps {
+pub int calltemps_nargtemp(void)
+{
+    return self->nargtemp;
+}
+
+pub void calltemps_set_nargtemp(int v)
+{
+    self->nargtemp = v;
+}
+
+pub int calltemps_noutconv(void)
+{
+    return self->noutconv;
+}
+
+pub void calltemps_set_noutconv(int v)
+{
+    self->noutconv = v;
+}
+
+pub struct ct_ArgTemp *calltemps_argtemp_at(int i)
+{
+    if (i < 0 || i >= 512) return (struct ct_ArgTemp *)0;
+    return &self->argtemp[i];
+}
+
+pub struct ct_OutConv *calltemps_outconv_at(int i)
+{
+    if (i < 0 || i >= 32) return (struct ct_OutConv *)0;
+    return &self->outconv[i];
+}
+
+pub void calltemps_reset(void)
+{
+    self->noutconv = 0;
+    self->nargtemp = 0;
+}
+}

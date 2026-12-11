@@ -1,0 +1,4 @@
+pub struct CallTemps { int n; }
+static struct CallTemps g_calltemps;
+struct ct_CallTempsNs;
+impl ct_CallTempsNs { pub static int calltemps_nargtemp(void) { return g_calltemps.n; } }

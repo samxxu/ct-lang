@@ -1,0 +1,446 @@
+diff --git a/docs/history/p88_metrics.md b/docs/history/p88_metrics.md
+index 08ea44801..2da7b2e89 100644
+--- a/docs/history/p88_metrics.md
++++ b/docs/history/p88_metrics.md
+@@ -8,7 +8,7 @@
+ 
+ <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
+      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
+-     emitted_before=49115 emitted_after=189090 io_cap=4096
++     emitted_before=49115 emitted_after=188974 io_cap=4096
+      (SH-153 后复测：发射 C 189066 -> 189090（+24：`String` 存活计数改用
+       `atomic` 后，只有真正 lower 原子内建的单元带 helper 块（多单元形态由
+       单元级标记决定，不再给每个 unit 加块）；编译器侧的 unit 级标记、
+diff --git a/selfhost/ct-ast/grammar/CallSite.h.ct b/selfhost/ct-ast/grammar/CallSite.h.ct
+index 6c7962c28..0863856d0 100644
+--- a/selfhost/ct-ast/grammar/CallSite.h.ct
++++ b/selfhost/ct-ast/grammar/CallSite.h.ct
+@@ -3,7 +3,7 @@
+  *
+  * The expression reader keeps the direct-call source names for the call graph,
+  * the call token position and one argument-position frame per nested argument
+- * list. R3-1 left that state on the `ct_ExprCallCheck` host; R4-4 makes it a
++ * list. R3-1 left that state on the `ExprCallCheck` host; R4-4 makes it a
+  * grammar record so the call shape has one owner, while the checking functions
+  * stay in ExprCallCheck.h.ct and ask for it through `expr_call_site`.
+  *
+diff --git a/selfhost/ct-ast/grammar/Expr.h.ct b/selfhost/ct-ast/grammar/Expr.h.ct
+index 2e0b38e37..726d42252 100644
+--- a/selfhost/ct-ast/grammar/Expr.h.ct
++++ b/selfhost/ct-ast/grammar/Expr.h.ct
+@@ -3054,7 +3054,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
+         if (!(*h_expr->wire.arena->node(mn)).text2) return h_expr->wire.sup->ps_fail( "out of memory");
+         (*h_expr->wire.arena->node(mn)).text3 = qv;
+         if (!(*h_expr->wire.arena->node(mn)).text3) return h_expr->wire.sup->ps_fail( "out of memory");
+-        if (ct_ExprCallCheckNs::map_arity(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
++        if (h_expr->slices.call_check->map_arity( source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+                             mname, ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
+                             + h_expr->slices.closure->closure_arg_count(args)) != 0)
+             return -1;
+@@ -3083,7 +3083,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
+                         args = na;
+                         (*h_expr->wire.arena->node(mn)).b = args;
+                     }
+-                    if (ct_ExprCallCheckNs::argtype_check_static(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), mname, args,
++                    if (h_expr->slices.call_check->argtype_check_static( source::ct_PosNs::new(id_line, id_col), mname, args,
+                                                    ti3, mi3) != 0)
+                         return -1;
+                 }
+@@ -3110,7 +3110,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
+         if (!(*h_expr->wire.arena->node(mn)).text2) return h_expr->wire.sup->ps_fail( "out of memory");
+         (*h_expr->wire.arena->node(mn)).text3 = qv;
+         if (!(*h_expr->wire.arena->node(mn)).text3) return h_expr->wire.sup->ps_fail( "out of memory");
+-        if (ct_ExprCallCheckNs::map_arity(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
++        if (h_expr->slices.call_check->map_arity( source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+                             qc, ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
+                             + h_expr->slices.closure->closure_arg_count(args)) != 0)
+             return -1;
+@@ -3136,7 +3136,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
+                         args = na;
+                         (*h_expr->wire.arena->node(mn)).b = args;
+                     }
+-                    if (ct_ExprCallCheckNs::argtype_check_static(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), qc, args,
++                    if (h_expr->slices.call_check->argtype_check_static( source::ct_PosNs::new(id_line, id_col), qc, args,
+                                                    ti3, mi3) != 0)
+                         return -1;
+                 }
+@@ -3199,7 +3199,7 @@ impl ExprAtomNameOps for ct_ExprAtom {
+                 if (mi3 < h_expr->wire.sym->adt()->traits[ti3].nm) {
+                     if (!(h_expr->wire.sym->adt()->traits[ti3].m[mi3].variadic
+                           && got >= h_expr->wire.sym->adt()->traits[ti3].m[mi3].nparams)
+-                        && ct_ExprCallCheckNs::arity_check(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), qc, got,
++                        && h_expr->slices.call_check->arity_check( source::ct_PosNs::new(id_line, id_col), qc, got,
+                                              h_expr->wire.sym->adt()->traits[ti3].m[mi3].nparams) != 0)
+                         return -1;
+                     /* 25.1: the receiver stays apart, so the
+@@ -3215,14 +3215,14 @@ impl ExprAtomNameOps for ct_ExprAtom {
+                         rest = na;
+                         (*h_expr->wire.arena->node(mn)).b = rest;
+                     }
+-                    if (ct_ExprCallCheckNs::argtype_check_static(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), qc, rest,
++                    if (h_expr->slices.call_check->argtype_check_static( source::ct_PosNs::new(id_line, id_col), qc, rest,
+                                                    ti3, mi3) != 0)
+                         return -1;
+                     /* SH-60 / D-60-1: `Trait::method(recv, ...)`
+                        keeps the receiver as the first actual, so
+                        the same literal / top-level-const rule
+                        applies. */
+-                    if (ct_ExprCallCheckNs::recv_mut_check(h_expr->slices.call_check, args, rtype,
++                    if (h_expr->slices.call_check->recv_mut_check( args, rtype,
+                                              h_expr->wire.sym->adt()->traits[ti3].m[mi3].is_mut,
+                                              source::ct_PosNs::new(id_line, id_col), qc) != 0)
+                         return -1;
+@@ -3589,7 +3589,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
+             }
+         }
+         /* the call graph keeps the name the source wrote */
+-        if (fi >= 0 && ct_ExprCallCheckNs::record_call(h_expr->slices.call_check, (*h_expr->wire.arena->node(n)).text2, id_line) != 0) return -1;
++        if (fi >= 0 && h_expr->slices.call_check->record_call( (*h_expr->wire.arena->node(n)).text2, id_line) != 0) return -1;
+         /* Phase 21 S4: a closure actual must fill the callee's
+            `(fn, env)` pair; an unresolved callee cannot be verified. */
+         if (args > 0
+@@ -3604,7 +3604,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
+             got = ct_ExprPureNs::arg_count(h_expr->wire.arena, args) + h_expr->slices.closure->closure_arg_count(args);
+             want = w11_fns_55->fn_at(fi)->nparams;
+             tail_ok = w11_fns_55->fn_at(fi)->variadic && got > want;
+-            if (!tail_ok && ct_ExprCallCheckNs::arity_check(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
++            if (!tail_ok && h_expr->slices.call_check->arity_check( source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+                                               got, want) != 0)
+                 return -1;
+         }
+@@ -3672,7 +3672,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
+            the boxing pass rewrites interface arguments (an interface
+            formal is skipped here, boxing owns it). */
+         if (fi >= 0
+-            && ct_ExprCallCheckNs::argtype_check(h_expr->slices.call_check, source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
++            && h_expr->slices.call_check->argtype_check( source::ct_PosNs::new(id_line, id_col), (*h_expr->wire.arena->node(n)).text2,
+                                    args, fi, -1, -1) != 0)
+             return -1;
+         /* Phase 78 S2a: a ref/out actual is a place, and an owning
+@@ -4918,7 +4918,7 @@ impl ExprCallOps for ct_ExprPostfix {
+                 /* a static recipe must still agree on the count: the
+                    surplus is only legal when the recipe forwards it */
+                 if (mi < h_expr->wire.sym->adt()->traits[t].nm
+-                    && ct_ExprCallCheckNs::map_arity(h_expr->slices.call_check, source::ct_PosNs::new(mline, mcol), (*h_expr->wire.arena->node(m)).text,
++                    && h_expr->slices.call_check->map_arity( source::ct_PosNs::new(mline, mcol), (*h_expr->wire.arena->node(m)).text,
+                                        fname, ct_ExprPureNs::arg_count(h_expr->wire.arena, args)
+                                              + h_expr->slices.closure->closure_arg_count(args)) != 0)
+                     return -1;
+@@ -4980,7 +4980,7 @@ impl ExprCallOps for ct_ExprPostfix {
+                         args = na;
+                         (*h_expr->wire.arena->node(m)).b = args;
+                     }
+-                    if (ct_ExprCallCheckNs::argtype_check(h_expr->slices.call_check, source::ct_PosNs::new(mline, mcol), fname, args, -1, t, mi) != 0)
++                    if (h_expr->slices.call_check->argtype_check( source::ct_PosNs::new(mline, mcol), fname, args, -1, t, mi) != 0)
+                         return -1;
+                 }
+                 /* Phase 78 S2b: a trait method's ref/out actuals obey
+@@ -5034,7 +5034,7 @@ impl ExprCallOps for ct_ExprPostfix {
+                     return -1;
+                 self->scan->vararg_warn(fname);
+             }
+-        } else if (ct_ExprCallCheckNs::arity_check(h_expr->slices.call_check, source::ct_PosNs::new(mline, mcol), fname, bgot,
++        } else if (h_expr->slices.call_check->arity_check( source::ct_PosNs::new(mline, mcol), fname, bgot,
+                               h_expr->wire.sym->adt()->traits[bt].m[bmi].nparams) != 0) {
+             return -1;
+         }
+@@ -5057,7 +5057,7 @@ impl ExprCallOps for ct_ExprPostfix {
+             args = na;
+             (*h_expr->wire.arena->node(m)).b = args;
+         }
+-        if (ct_ExprCallCheckNs::argtype_check(h_expr->slices.call_check, source::ct_PosNs::new(mline, mcol), fname, args, -1, bt, bmi) != 0)
++        if (h_expr->slices.call_check->argtype_check( source::ct_PosNs::new(mline, mcol), fname, args, -1, bt, bmi) != 0)
+             return -1;
+         /* Phase 78 S2b: the bound trait's annotations
+            decide the actuals on a constrained call too. */
+@@ -5168,7 +5168,7 @@ impl ExprMemberOps for ct_ExprPostfix {
+                                         return -1;
+                                     self->scan->vararg_warn(fname);
+                                 }
+-                            } else if (ct_ExprCallCheckNs::arity_check(h_expr->slices.call_check, source::ct_PosNs::new(mline, mcol), fname,
++                            } else if (h_expr->slices.call_check->arity_check( source::ct_PosNs::new(mline, mcol), fname,
+                                                          got, want) != 0) {
+                                 return -1;
+                             }
+@@ -5562,7 +5562,7 @@ impl ExprMemberOps for ct_ExprPostfix {
+                    its receiver cannot target a literal or
+                    a top-level const value. */
+                 if (mut_any > 0 && mut_plain == 0
+-                    && ct_ExprCallCheckNs::recv_mut_check(h_expr->slices.call_check, n, rt2, 1,
++                    && h_expr->slices.call_check->recv_mut_check( n, rt2, 1,
+                                             source::ct_PosNs::new(mline, mcol), fname) != 0)
+                     return -1;
+             }
+@@ -7693,7 +7693,7 @@ impl ExprQualArgsOps for Expr {
+                 return -1;
+             self->slices.scan->vararg_warn(sm);
+         }
+-        if (ct_ExprCallCheckNs::map_arity(self->slices.call_check, source::ct_PosNs::new(id_line, id_col), ibase, sm,
++        if (self->slices.call_check->map_arity( source::ct_PosNs::new(id_line, id_col), ibase, sm,
+                             ct_ExprPureNs::arg_count(self->wire.arena, args)
+                             + self->slices.closure->closure_arg_count(args)) != 0)
+             return -1;
+@@ -7841,7 +7841,7 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func,
+     g_expr.slices.type_parse->e = &g_expr;
+     g_expr.slices.instantiate = ct_ExprInstantiateNs::host();
+     g_expr.slices.instantiate->e = &g_expr;
+-    g_expr.slices.call_check = ct_ExprCallCheckNs::host();
++    g_expr.slices.call_check = ExprCallCheck::get();
+     g_expr.slices.call_check->e = &g_expr;
+     g_expr.slices.closure = ct_ExprClosureNs::host();
+     g_expr.slices.closure->e = &g_expr;
+diff --git a/selfhost/ct-ast/grammar/ExprCallCheck.h.ct b/selfhost/ct-ast/grammar/ExprCallCheck.h.ct
+index fcdce12ac..bdb207dc2 100644
+--- a/selfhost/ct-ast/grammar/ExprCallCheck.h.ct
++++ b/selfhost/ct-ast/grammar/ExprCallCheck.h.ct
+@@ -119,7 +119,7 @@ import source::Pos;
+ #define MAX_TEXT 160
+ namespace grammar;
+ /* REF-3 O5b: no `int unused` placeholder. The unit's object is
+-   `ct_ExprCallCheck` (layout in ExprCore.h.ct so sibling units see it; the
++   `ExprCallCheck` (layout in ExprCore.h.ct so sibling units see it; the
+    instance and the methods live here). no-state: the placeholder
+    carried no state; the role's state belongs to the companion and
+    the shared host, not to a second namespace type. */
+@@ -216,59 +216,55 @@ pub int argtype_mismatch_text( int args, int fi, int ti, int mi, const char **ou
+ /* R3-1: the one host instance. File scope so the emitter writes the
+    trait vptr initialisers into the static initialiser once the family's
+    methods move onto this record. */
+-static struct ct_ExprCallCheck g_expr_call_check;
++static struct ExprCallCheck g_expr_call_check;
+ 
+ /* REF-3c O7.7: the singleton accessor and the call judgement / receiver
+-   mutability entries take the `ct_ExprCallCheck` host and keep no state of
++   mutability entries take the `ExprCallCheck` host and keep no state of
+    their own, so they live on an explicit static-only namespace. no-state:
+    the namespace has no fields. */
+-pub struct ct_ExprCallCheckNs {
+-}
+-
+-impl ct_ExprCallCheckNs {
+-    pub static struct ct_ExprCallCheck *host()
++impl ExprCallCheck {
++    pub static struct ExprCallCheck *get()
+     {
+         return &g_expr_call_check;
+     }
+-
+-    pub static int arity_check(struct ct_ExprCallCheck *host, struct Pos srcpos, const char *callee, int got, int want)
++    pub int arity_check(struct Pos srcpos, const char *callee, int got, int want)
+     {
+         if (got == want) return 0;
+-        if (host->e->wire.sup->ps_arity_warn( srcpos, callee,
++        if (self->e->wire.sup->ps_arity_warn( srcpos, callee,
+                 source::ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)
+-            return host->e->wire.sup->ps_fail( "too many warnings");
++            return self->e->wire.sup->ps_fail( "too many warnings");
+         return 0;
+     }
+ 
+-    pub static int map_arity(struct ct_ExprCallCheck *host, struct Pos srcpos, const char *trait, const char *method, int got)
++    pub int map_arity(struct Pos srcpos, const char *trait, const char *method, int got)
+     {
+         int ti, mi, want;
+-        struct AliasTable *w11_aliases_19 = host->e->wire.sym->aliases()->table;
++        struct AliasTable *w11_aliases_19 = self->e->wire.sym->aliases()->table;
+     
+         ti = w11_aliases_19->find_trait(trait);
+         if (ti < 0) return 0;
+-        for (mi = 0; mi < host->e->wire.sym->adt()->traits[ti].nm; mi++)
+-            if (strcmp(host->e->wire.sym->adt()->traits[ti].m[mi].name, method) == 0) break;
+-        if (mi >= host->e->wire.sym->adt()->traits[ti].nm) return 0;
+-        want = host->e->wire.sym->adt()->traits[ti].m[mi].nparams;
+-        if (host->e->wire.sym->adt()->traits[ti].m[mi].variadic && got >= want) return 0;
+-        return ct_ExprCallCheckNs::arity_check(host->e->slices.call_check, srcpos, method, got, want);
++        for (mi = 0; mi < self->e->wire.sym->adt()->traits[ti].nm; mi++)
++            if (strcmp(self->e->wire.sym->adt()->traits[ti].m[mi].name, method) == 0) break;
++        if (mi >= self->e->wire.sym->adt()->traits[ti].nm) return 0;
++        want = self->e->wire.sym->adt()->traits[ti].m[mi].nparams;
++        if (self->e->wire.sym->adt()->traits[ti].m[mi].variadic && got >= want) return 0;
++        return self->e->slices.call_check->arity_check(srcpos, method, got, want);
+     }
+ 
+-    pub static int argtype_mismatch(struct ct_ExprCallCheck *host, int args, int fi, int ti, int mi, char *msg, int cap)
++    pub int argtype_mismatch(int args, int fi, int ti, int mi, char *msg, int cap)
+     {
+         const char *m = "";
+-        int r = host->e->argtype_mismatch_text( args, fi, ti, mi, &m);
++        int r = self->e->argtype_mismatch_text( args, fi, ti, mi, &m);
+         if (msg) snprintf(msg, (size_t)cap, "%s", m);
+         return r;
+     }
+ 
+-    pub static int argtype_check(struct ct_ExprCallCheck *host, struct Pos srcpos, const char *callee, int args, int fi, int ti, int mi)
++    pub int argtype_check(struct Pos srcpos, const char *callee, int args, int fi, int ti, int mi)
+     {
+         const char *msg = "";
+         int r;
+ 
+-        r = host->e->argtype_mismatch_text( args, fi, ti, mi, &msg);
++        r = self->e->argtype_mismatch_text( args, fi, ti, mi, &msg);
+         if (r == 2) {
+             /* LANG-14: a struct on either side cannot be converted by C, so
+                this is a hard error with the same wording the static-recipe
+@@ -280,17 +276,17 @@ impl ct_ExprCallCheckNs {
+                 ct_PsUtilNs::path());
+         }
+         if (r == 1) {
+-            if (host->e->wire.sup->ps_type_warn( srcpos, callee, msg) != 0)
+-                return host->e->wire.sup->ps_fail( "too many warnings");
++            if (self->e->wire.sup->ps_type_warn( srcpos, callee, msg) != 0)
++                return self->e->wire.sup->ps_fail( "too many warnings");
+         }
+         return 0;
+     }
+ 
+-    pub static int argtype_check_static(struct ct_ExprCallCheck *host, struct Pos srcpos, const char *callee, int args, int ti, int mi)
++    pub int argtype_check_static(struct Pos srcpos, const char *callee, int args, int ti, int mi)
+     {
+         const char *msg = "";
+ 
+-        if (!host->e->argtype_mismatch_text( args, -1, ti, mi, &msg))
++        if (!self->e->argtype_mismatch_text( args, -1, ti, mi, &msg))
+             return 0;
+         /* SH-115: hard at every level -- the recipe may splice the actual into
+            the generated call and cc will not necessarily reject it. */
+@@ -299,37 +295,37 @@ impl ct_ExprCallCheckNs {
+             ct_PsUtilNs::path());
+     }
+ 
+-    pub static int record_call(struct ct_ExprCallCheck *host, const char *callee, int line)
++    pub int record_call(const char *callee, int line)
+     {
+-        (void)host->e;
+-        if (!host->e->tables.cur_func || !(*host->e->tables.cur_func)[0]) return 0;
+-        if (*host->e->tables.ncalls >= *host->e->tables.callcap) {
++        (void)self->e;
++        if (!self->e->tables.cur_func || !(*self->e->tables.cur_func)[0]) return 0;
++        if (*self->e->tables.ncalls >= *self->e->tables.callcap) {
+             int cap;
+             struct Call *grown;
+-            if (*host->e->tables.ncalls >= CAP_LIMIT) return host->e->wire.sup->ps_fail( "out of memory");
+-            cap = *host->e->tables.callcap > 0 ? *host->e->tables.callcap : MAX_CALLS;
+-            while (cap <= *host->e->tables.ncalls && cap < CAP_LIMIT) cap *= 2;
++            if (*self->e->tables.ncalls >= CAP_LIMIT) return self->e->wire.sup->ps_fail( "out of memory");
++            cap = *self->e->tables.callcap > 0 ? *self->e->tables.callcap : MAX_CALLS;
++            while (cap <= *self->e->tables.ncalls && cap < CAP_LIMIT) cap *= 2;
+             if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+-            grown = (struct Call *)realloc(*host->e->tables.calls, (size_t)cap * sizeof(*grown));
+-            if (!grown) return host->e->wire.sup->ps_fail( "out of memory");
+-            memset(grown + *host->e->tables.callcap, 0,
+-                   (size_t)(cap - *host->e->tables.callcap) * sizeof(*grown));
+-            *host->e->tables.calls = grown;
+-            *host->e->tables.callcap = cap;
++            grown = (struct Call *)realloc(*self->e->tables.calls, (size_t)cap * sizeof(*grown));
++            if (!grown) return self->e->wire.sup->ps_fail( "out of memory");
++            memset(grown + *self->e->tables.callcap, 0,
++                   (size_t)(cap - *self->e->tables.callcap) * sizeof(*grown));
++            *self->e->tables.calls = grown;
++            *self->e->tables.callcap = cap;
+         }
+-        (*host->e->tables.calls)[*host->e->tables.ncalls].caller =
+-            source::ct_InternNs::intern(*host->e->tables.cur_func);
+-        if (!(*host->e->tables.calls)[*host->e->tables.ncalls].caller)
+-            return host->e->wire.sup->ps_fail( "out of memory");
+-        (*host->e->tables.calls)[*host->e->tables.ncalls].callee = source::ct_InternNs::intern(callee);
+-        if (!(*host->e->tables.calls)[*host->e->tables.ncalls].callee)
+-            return host->e->wire.sup->ps_fail( "out of memory");
+-        (*host->e->tables.calls)[*host->e->tables.ncalls].line = line;
+-        (*host->e->tables.ncalls)++;
++        (*self->e->tables.calls)[*self->e->tables.ncalls].caller =
++            source::ct_InternNs::intern(*self->e->tables.cur_func);
++        if (!(*self->e->tables.calls)[*self->e->tables.ncalls].caller)
++            return self->e->wire.sup->ps_fail( "out of memory");
++        (*self->e->tables.calls)[*self->e->tables.ncalls].callee = source::ct_InternNs::intern(callee);
++        if (!(*self->e->tables.calls)[*self->e->tables.ncalls].callee)
++            return self->e->wire.sup->ps_fail( "out of memory");
++        (*self->e->tables.calls)[*self->e->tables.ncalls].line = line;
++        (*self->e->tables.ncalls)++;
+         return 0;
+     }
+ 
+-    pub static int recv_mut_check(struct ct_ExprCallCheck *host, int recv, const char *rtype, int is_mut, struct Pos srcpos,
++    pub int recv_mut_check(int recv, const char *rtype, int is_mut, struct Pos srcpos,
+                        const char *method)
+     {
+         char msg[MAX_TEXT * 2];
+@@ -338,22 +334,22 @@ impl ct_ExprCallCheckNs {
+ 
+         if (!is_mut) return 0;
+         why = 0;
+-        k = (recv >= 0) ? (*host->e->wire.arena->node(recv)).kind : -1;
++        k = (recv >= 0) ? (*self->e->wire.arena->node(recv)).kind : -1;
+         if (k == N_STR || k == N_NUM || k == N_FNUM) why = 1;
+         t = rtype ? rtype : "";
+         while (*t == ' ' || *t == '\t') t++;
+         if (!why && strncmp(t, "const ", 6) == 0) why = 2;
+         if (!why && k == N_VAR) {
+-        struct ParseCtx *w11_ctx_7 = host->e->wire.sym->ctx();
+-            vi = w11_ctx_7->find_var((*host->e->wire.arena->node(recv)).text2);
+-            struct Scope *w11_scope_8 = host->e->wire.sym->scope();
++        struct ParseCtx *w11_ctx_7 = self->e->wire.sym->ctx();
++            vi = w11_ctx_7->find_var((*self->e->wire.arena->node(recv)).text2);
++            struct Scope *w11_scope_8 = self->e->wire.sym->scope();
+             if (vi >= 0 && strncmp(w11_scope_8->var_at(vi)->type, "const ", 6) == 0) why = 2;
+         }
+         if (!why) return 0;
+         snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",
+                  method, why == 1 ? "a literal" : "a top-level const value");
+         if (diag::ct_DiagBanner::recv_warn(srcpos, method, msg, ct_PsUtilNs::path()) != 0)
+-            return host->e->wire.sup->ps_fail( "too many warnings");
++            return self->e->wire.sup->ps_fail( "too many warnings");
+         return 0;
+     }
+ }
+@@ -366,7 +362,7 @@ impl ct_ExprCallCheckNs {
+ 
+ 
+ 
+-impl ExprBinding for ct_ExprCallCheck {
++impl ExprBinding for ExprCallCheck {
+     int binding_convert(int expr, const char *target, struct Pos srcpos)
+     {
+         return self->e->bind_conv_site( expr, target, srcpos);
+diff --git a/selfhost/ct-ast/grammar/ExprCore.h.ct b/selfhost/ct-ast/grammar/ExprCore.h.ct
+index de7e02a1d..85b82e36e 100644
+--- a/selfhost/ct-ast/grammar/ExprCore.h.ct
++++ b/selfhost/ct-ast/grammar/ExprCore.h.ct
+@@ -434,7 +434,7 @@ pub struct ct_ExprInstantiate {
+ } use ExprInstantiate, ExprInstantiateCallOps;
+ 
+ 
+-pub struct ct_ExprCallCheck {
++pub struct ExprCallCheck {
+     struct Expr *e;
+     /* R4-4: the call-site facts (direct-call table, call position, argument
+        position frames, fn-value flag) live in the grammar record. */
+@@ -557,7 +557,7 @@ pub struct ct_ExprSlices {
+     struct ct_ExprStaticType *static_type;
+     struct ct_ExprTypeParse *type_parse;
+     struct ct_ExprInstantiate *instantiate;
+-    struct ct_ExprCallCheck *call_check;
++    struct ExprCallCheck *call_check;
+     struct ct_ExprClosure *closure;
+     struct ct_ExprSubscript *subscript;
+     struct ct_ExprOptional *optional;
+@@ -657,7 +657,7 @@ impl ct_ExprCoreNs {
+         return &host->spelling;
+     }
+ 
+-    pub static struct CallSite *expr_call_site(struct ct_ExprCallCheck *host)
++    pub static struct CallSite *expr_call_site(struct ExprCallCheck *host)
+     {
+         return &host->site;
+     }
+diff --git a/selfhost/ct-ast/grammar/module.toml b/selfhost/ct-ast/grammar/module.toml
+index e8f8d33f8..6fcdc05c8 100644
+--- a/selfhost/ct-ast/grammar/module.toml
++++ b/selfhost/ct-ast/grammar/module.toml
+@@ -1,6 +1,6 @@
+ # REF-1 W6d: one module directory, one declaration (D-040 D2).
+ module = "grammar"
+ owns = ["CallSite.h.ct", "Expr.h.ct", "ExprAdtCtor.h.ct", "ExprBinding.h.ct", "ExprCallCheck.h.ct", "ExprClosure.h.ct", "ExprCore.h.ct", "ExprInstantiate.h.ct", "ExprNewObject.h.ct", "ExprOptional.h.ct", "ExprPure.h.ct", "ExprRecvMut.h.ct", "ExprStaticType.h.ct", "ExprSubscript.h.ct", "ExprTraitInst.h.ct", "ExprTry.h.ct", "ExprTypeParse.h.ct", "ExprTypeText.h.ct", "ExprTypes.h.ct", "MapBuild.h.ct", "Mem2Writes.h.ct", "ParseUnit.h.ct", "ParseSupport.h.ct", "Parser.h.ct", "PrecedenceChain.h.ct", "StdTable.h.ct", "Stmt.h.ct", "StmtControl.h.ct", "StmtCore.h.ct", "StmtDefer.h.ct", "StmtLoop.h.ct", "StmtMatch.h.ct", "StmtRangeScan.h.ct", "StmtRangeText.h.ct", "StmtScope.h.ct", "StmtSwitch.h.ct", "StmtUninit.h.ct", "TypeSpelling.h.ct", "TypeChk.h.ct"]
+-types = ["CallSite", "Expr", "ct_ExprNs", "ParseUnit", "ct_ParseUnitOpts", "PrecedenceChain", "TypeSpelling", "ct_ParseTables", "ct_ParseState", "ct_ParseTrait", "ct_ParserApiNs", "ct_ParserCallNs", "ct_ParseGeneric", "ct_ParseEnum", "ct_ParseImpl", "ct_ParseBody", "ct_ParseSlices", "ct_ParseDecl", "ct_ParserWire", "ct_ParserScratch", "ct_StmtUninit", "ct_StmtUninitNs", "ct_StmtAgg", "ct_StmtAggNs", "ct_StmtOwn", "ct_StmtBrace", "ct_StmtAssign", "ct_StmtSpecial", "ct_StmtControl", "ct_StmtControlNs", "ct_StmtSwitch", "ct_StmtSwitchNs", "ct_StmtLoop", "ct_StmtLoopNs", "ct_StmtMatch", "ct_MatchGroupNs", "ct_MatchArmNs", "ct_StmtMatchNs", "ct_StmtDefer", "ct_StmtDeferNs", "ct_StmtSlices", "ct_StmtWire", "ct_StmtJump", "ct_StmtDecl", "ct_ExprStaticType", "ct_ExprStaticTypeNs", "ct_ExprTypeParse", "ct_ExprTypeParseNs", "ct_ExprInstantiate", "ct_ExprInstantiateNs", "ct_ExprCallCheck", "ct_ExprCallCheckNs", "ct_ExprClosure", "ct_ExprClosureNs", "ct_ExprSubscript", "ct_ExprSubscriptNs", "ct_ExprSubscriptLookupNs", "ct_ExprOptional", "ct_ExprOptionalNs", "ct_ExprAdtCtor", "ct_ExprAdtCtorNs", "ct_ExprTypes", "ct_ExprTypesNs", "ct_ExprTemplate", "ct_ExprConvert", "ct_ExprScan", "ct_ExprAtom", "ct_ExprPostfix", "ct_ExprChain", "ct_ExprSlices", "ct_ExprWire", "ct_ExprTables", "ct_ExprModes", "ExprBinding", "ct_ExprCoreNs", "ExprNewObject", "ExprPure", "ct_ExprPureNs", "ExprRecvMut", "ExprTraitInst", "ExprTry", "ExprTypeText", "ct_ExprTypeTextNs", "ct_ExprTypeTextSubstNs", "LabelRow", "MapBuild", "ct_MapBuildNs", "Mem2Writes", "ct_Mem2WritesNs", "ParseSupport", "ct_PsWire", "ct_PsDiag", "ct_PsFlags", "Parser", "PatBind", "PatCtx", "PatGroup", "StdRow", "StdTable", "Stmt", "StmtRangeScan", "ct_StmtRangeScanNs", "StmtRangeText", "ct_StmtRangeTextNs", "StmtScope", "ct_StmtScopeNs", "TypeChk", "ct_TypeChkNs", "ct_ChkHost", "ct_ChkPos", "ct_PsOwnHooks", "ct_PsLeakHooks", "ct_PsMemProbe", "ct_PsTyHooks", "ct_PsTyExtra", "ct_PsSem", "ct_PsOwnNs", "ct_PsLeakNs", "ct_PsProbeNs", "ct_PsTyNs", "ct_PsUtilNs", "ct_PuCfg", "ct_PuImports", "ct_PuUnit", "ct_PuFail", "ct_PuTables"]
++types = ["CallSite", "Expr", "ct_ExprNs", "ParseUnit", "ct_ParseUnitOpts", "PrecedenceChain", "TypeSpelling", "ct_ParseTables", "ct_ParseState", "ct_ParseTrait", "ct_ParserApiNs", "ct_ParserCallNs", "ct_ParseGeneric", "ct_ParseEnum", "ct_ParseImpl", "ct_ParseBody", "ct_ParseSlices", "ct_ParseDecl", "ct_ParserWire", "ct_ParserScratch", "ct_StmtUninit", "ct_StmtUninitNs", "ct_StmtAgg", "ct_StmtAggNs", "ct_StmtOwn", "ct_StmtBrace", "ct_StmtAssign", "ct_StmtSpecial", "ct_StmtControl", "ct_StmtControlNs", "ct_StmtSwitch", "ct_StmtSwitchNs", "ct_StmtLoop", "ct_StmtLoopNs", "ct_StmtMatch", "ct_MatchGroupNs", "ct_MatchArmNs", "ct_StmtMatchNs", "ct_StmtDefer", "ct_StmtDeferNs", "ct_StmtSlices", "ct_StmtWire", "ct_StmtJump", "ct_StmtDecl", "ct_ExprStaticType", "ct_ExprStaticTypeNs", "ct_ExprTypeParse", "ct_ExprTypeParseNs", "ct_ExprInstantiate", "ct_ExprInstantiateNs", "ExprCallCheck", "ct_ExprClosure", "ct_ExprClosureNs", "ct_ExprSubscript", "ct_ExprSubscriptNs", "ct_ExprSubscriptLookupNs", "ct_ExprOptional", "ct_ExprOptionalNs", "ct_ExprAdtCtor", "ct_ExprAdtCtorNs", "ct_ExprTypes", "ct_ExprTypesNs", "ct_ExprTemplate", "ct_ExprConvert", "ct_ExprScan", "ct_ExprAtom", "ct_ExprPostfix", "ct_ExprChain", "ct_ExprSlices", "ct_ExprWire", "ct_ExprTables", "ct_ExprModes", "ExprBinding", "ct_ExprCoreNs", "ExprNewObject", "ExprPure", "ct_ExprPureNs", "ExprRecvMut", "ExprTraitInst", "ExprTry", "ExprTypeText", "ct_ExprTypeTextNs", "ct_ExprTypeTextSubstNs", "LabelRow", "MapBuild", "ct_MapBuildNs", "Mem2Writes", "ct_Mem2WritesNs", "ParseSupport", "ct_PsWire", "ct_PsDiag", "ct_PsFlags", "Parser", "PatBind", "PatCtx", "PatGroup", "StdRow", "StdTable", "Stmt", "StmtRangeScan", "ct_StmtRangeScanNs", "StmtRangeText", "ct_StmtRangeTextNs", "StmtScope", "ct_StmtScopeNs", "TypeChk", "ct_TypeChkNs", "ct_ChkHost", "ct_ChkPos", "ct_PsOwnHooks", "ct_PsLeakHooks", "ct_PsMemProbe", "ct_PsTyHooks", "ct_PsTyExtra", "ct_PsSem", "ct_PsOwnNs", "ct_PsLeakNs", "ct_PsProbeNs", "ct_PsTyNs", "ct_PsUtilNs", "ct_PuCfg", "ct_PuImports", "ct_PuUnit", "ct_PuFail", "ct_PuTables"]
+ exports = ["ParseUnit", "Parser", "Expr"]
+ deps = ["ast", "diag", "lex", "program", "semantics", "source", "symbols"]

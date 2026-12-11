@@ -1,0 +1,4 @@
+pub struct ct_ExprCallCheckNs { }
+impl ct_ExprCallCheckNs {
+    pub static int arity_check(struct ct_ExprCallCheck *host, int got, int want) { return host ? 0 : 0; }
+}

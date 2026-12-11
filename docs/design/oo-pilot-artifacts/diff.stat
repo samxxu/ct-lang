@@ -1,0 +1,7 @@
+ docs/history/p88_metrics.md                |   2 +-
+ selfhost/ct-ast/grammar/CallSite.h.ct      |   2 +-
+ selfhost/ct-ast/grammar/Expr.h.ct          |  36 +++++-----
+ selfhost/ct-ast/grammar/ExprCallCheck.h.ct | 110 ++++++++++++++---------------
+ selfhost/ct-ast/grammar/ExprCore.h.ct      |   6 +-
+ selfhost/ct-ast/grammar/module.toml        |   2 +-
+ 6 files changed, 77 insertions(+), 81 deletions(-)
