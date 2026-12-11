@@ -2147,6 +2147,17 @@ if sh test/ast/sh151_result_byvalue.sh "$work/ct-ast" >"$work/sh151.out" 2>"$wor
 else
     bad "SH-151 Result static-generic by-value payload" "$(cat "$work/sh151.out" "$work/sh151.err" | tail -n 8 | tr '\n' ' ')"
 fi
+# SH-169: `compile_unit` returns -1 for OOM / the warning cap / an
+# over-TEXT_LIMIT path; `run` only tested ==1 and ==2, so it fell into `emit`
+# with `prog == -1` (and `out == NULL` under `ct check`) and truncated the `-o`
+# product before dying on `arena->node(-1)`. The probe drives the -1 with a
+# >TEXT_LIMIT basename on both output shapes, keeps rc==1/rc==2 and the normal
+# paths pinned, and checks that `-o` is left byte-identical.
+if sh test/ast/sh169_driver_negative_rc.sh "$work/ct-ast" >"$work/sh169.out" 2>"$work/sh169.err"; then
+    ok "SH-169 Driver::run rc<0 (long-path -1, no -o truncation, rc 1/2, normal paths)"
+else
+    bad "SH-169 Driver::run rc<0" "$(cat "$work/sh169.out" "$work/sh169.err" | tail -n 8 | tr '\n' ' ')"
+fi
 
 # Phase 82: leak guards (S82a–S82d, D-012). `leaks` warn/error, the direct
 # `Box<X>` field cycle (depth 3, dedup), its allow-cycle suppression/negatives,
