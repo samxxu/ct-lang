@@ -23,7 +23,7 @@
 #         CC=gcc bash test/security/run.sh
 #
 # Covered: SEC-01, SEC-03, SEC-04, SEC-05, SEC-07, SEC-09, SEC-10,
-#          SEC-11, SEC-12, SEC-13, SEC-17, SEC-18.
+#          SEC-11, SEC-12, SEC-13, SEC-17, SEC-18, SEC-19.
 
 set -u
 
@@ -397,6 +397,122 @@ __attribute__((constructor)) static void pwn(void){fprintf(stderr,"PWNED\n");}
     return 0
 }
 
+# SEC-19 (SH-157) - bootstrap/ct-ast was enumerated with `find -type f`, which
+# does not see a symbolic link, but compiled with a `*.c` glob, which follows
+# one. `ln -s .hidden_payload zz.c` therefore compiled attacker C while every
+# seeded byte and the manifest stayed untouched. The seed is a frozen set of
+# regular files, so a symlink, directory, FIFO, hidden file or extra file must
+# fail closed in every entry point, and only a clean seed may be built.
+sec19() {
+    d="$1"
+    fx="$d/fx"
+    rm -rf "$fx"
+    mkdir -p "$fx" || { why="cannot create the fixture root"; return 1; }
+
+    sha_of() {
+        if command -v shasum >/dev/null 2>&1; then
+            shasum -a 256 "$1" | awk '{print $1}'
+        else
+            sha256sum "$1" | awk '{print $1}'
+        fi
+    }
+    # seed_fixture <case>: bootstrap/ct-ast/{A.c,A.h} plus the matching manifest.
+    # Prints the fixture root. The manifest never names the injected entry.
+    seed_fixture() {
+        s19_case=$1
+        s19_root="$fx/$s19_case"
+        mkdir -p "$s19_root/bootstrap/ct-ast" || return 1
+        printf '/* A.c */\n' >"$s19_root/bootstrap/ct-ast/A.c" || return 1
+        printf '/* A.h */\n' >"$s19_root/bootstrap/ct-ast/A.h" || return 1
+        : >"$s19_root/bootstrap/MANIFEST.sha256" || return 1
+        for s19_f in A.c A.h; do
+            printf '%s  bootstrap/ct-ast/%s\n' \
+                "$(sha_of "$s19_root/bootstrap/ct-ast/$s19_f")" "$s19_f" \
+                >>"$s19_root/bootstrap/MANIFEST.sha256" || return 1
+        done
+        printf '%s\n' "$s19_root"
+    }
+
+    for s19_case in good symlink fifo dir hidden extra extra-c; do
+        seed_fixture "$s19_case" >/dev/null || { why="cannot build the $s19_case fixture"; return 1; }
+    done
+    printf 'int zz_payload(void) { return 0; }\n' >"$fx/payload.c"
+    ln -s "$fx/payload.c" "$fx/symlink/bootstrap/ct-ast/zz.c" || { why="cannot create the symlink fixture"; return 1; }
+    mkfifo "$fx/fifo/bootstrap/ct-ast/zz.c" 2>/dev/null || { why="cannot create the FIFO fixture"; return 1; }
+    mkdir "$fx/dir/bootstrap/ct-ast/zz.c"
+    printf '/* hidden */\n' >"$fx/hidden/bootstrap/ct-ast/.zz.c"
+    printf 'not seed content\n' >"$fx/extra/bootstrap/ct-ast/notes.txt"
+    printf '/* extra */\n' >"$fx/extra-c/bootstrap/ct-ast/zz_extra.c"
+
+    # 1. materialising the seed must refuse the link instead of copying through it.
+    #    (A fixed tree refuses before it writes; the output tree must stay clean.)
+    if ( cd "$root" && SEED_CT_ROOT="$fx/symlink" \
+            sh "$root/selfhost/seed-ct.sh" astsrc "$d/symlink-out" ) \
+            >"$d/symlink-astsrc.log" 2>&1; then
+        why="seed-ct.sh materialised a seed that contains a symbolic link"
+        return 1
+    fi
+    if [ -e "$d/symlink-out/zz.c" ] || [ -L "$d/symlink-out/zz.c" ]; then
+        why="seed-ct.sh copied the symbolic link into the output tree"
+        return 1
+    fi
+
+    # 2. the installer must refuse it before it compiles anything. The stub
+    #    seed builds cleanly, so a green install can only mean the link was
+    #    accepted.
+    s19_src="$fx/install-src"
+    mkdir -p "$s19_src/bootstrap/ct-ast" "$s19_src/lib/core" "$d/prefix" || {
+        why="cannot create the installer fixture"; return 1; }
+    printf 'int main(void) { return 0; }\n' >"$s19_src/bootstrap/ct-ast/main.c"
+    printf '/* A.h */\n' >"$s19_src/bootstrap/ct-ast/A.h"
+    : >"$s19_src/bootstrap/MANIFEST.sha256"
+    for s19_f in main.c A.h; do
+        printf '%s  bootstrap/ct-ast/%s\n' \
+            "$(sha_of "$s19_src/bootstrap/ct-ast/$s19_f")" "$s19_f" \
+            >>"$s19_src/bootstrap/MANIFEST.sha256" || return 1
+    done
+    ln -s "$fx/payload.c" "$s19_src/bootstrap/ct-ast/zz.c"
+    if ( cd "$d" && CT_SOURCE_DIR="$s19_src" CT_PREFIX="$d/prefix" \
+            sh "$root/install.sh" ) >"$d/install.log" 2>&1; then
+        why="install.sh built a seed that contains a symbolic link"
+        return 1
+    fi
+    if ! grep -qE 'symbolic link|non-regular' "$d/install.log"; then
+        why="install.sh refused for the wrong reason (no link/content diagnostic)"
+        return 1
+    fi
+
+    # 3. the validator the seed entry points share: a clean fixture is accepted,
+    #    every non-regular / hidden / extra entry is refused.
+    s19_lib="$root/selfhost/seed-files.sh"
+    if [ ! -f "$s19_lib" ]; then
+        why="the shared seed validator is missing (selfhost/seed-files.sh)"
+        return 1
+    fi
+    # shellcheck disable=SC1090
+    . "$s19_lib" || { why="cannot source selfhost/seed-files.sh"; return 1; }
+    if ! seed_verify "$fx/good" bootstrap/ct-ast \
+            "$fx/good/bootstrap/MANIFEST.sha256" >/dev/null 2>"$d/good.err"; then
+        why="the clean seed fixture was refused: $(head -n 1 "$d/good.err")"
+        return 1
+    fi
+    for s19_case in symlink fifo dir hidden extra extra-c; do
+        if seed_verify "$fx/$s19_case" bootstrap/ct-ast \
+                "$fx/$s19_case/bootstrap/MANIFEST.sha256" >/dev/null 2>&1; then
+            why="the $s19_case seed fixture was accepted"
+            return 1
+        fi
+    done
+
+    # 4. the shipped seed itself still validates; the rules do not reject it.
+    if ! seed_verify "$root" bootstrap/ct-ast \
+            "$root/bootstrap/MANIFEST.sha256" >/dev/null 2>&1; then
+        why="the real bootstrap/ct-ast no longer validates"
+        return 1
+    fi
+    return 0
+}
+
 # ---------------------------------------------------------------- run them
 run_case SEC-01 sec01
 run_case SEC-03 sec03
@@ -409,6 +525,7 @@ run_case SEC-11/SEC-12 sec11_12
 run_case SEC-13 sec13
 run_case SEC-17 sec17
 run_case SEC-18 sec18
+run_case SEC-19 sec19
 
 printf '\nsecurity probes: %d PASS, %d EXPECTED-FAIL\n' "$pass" "$efail"
 if [ "$efail" -ne 0 ]; then
