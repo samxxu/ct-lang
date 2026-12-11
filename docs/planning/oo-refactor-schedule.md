@@ -20,7 +20,7 @@ D-087 已签收，按本排期启动；未签收不排期、不派工、不改�
 | 阶段 | 日期 | 交付 | DEV-day |
 | --- | --- | --- | ---: |
 | S0 冻结 | 12-14～12-18 | 签收、baseline、批次卡 | 3–4 |
-| S1 TModule | 12-21～01-08 | `TModule` 6 facade 合并、729 引用 | 10–14 |
+| S1 TModule | 12-21～01-08 | `TModule` 6 facade、724 引用、48 方法、141 写穿归零 | 10–16 |
 | S2 CallTemps | 01-04～01-15 | parser-owned `CallTemps`、109 调用点 | 5–7 |
 | S3 facade 批 1 | 01-11～01-22 | 10 个宿主 facade | 8–12 |
 | S4 facade 批 2 | 01-25～02-05 | 其余 10 个宿主 facade | 8–12 |
@@ -53,18 +53,20 @@ S1 与 S2 可并行；S3/S4 按 subsystem 并行，但同一文件只能一个 o
 
 - `TModule` host；
 - `ct_TmodTypes/Links/Store/Body/Insts/Adt` 6 facade；
-- 43 实例方法、4 static pure、6 `*_view`；
-- 729 个 `ct_Tmod` 引用。
+- 43 实例方法（含 6 个 `const *_view`、`graph_has_cycle`）、4 static pure、`get` = 48；
+- 724 个 `.ct` 引用（含清单 731）；
+- 141 处写穿 view 必须归零。
 
 步骤：
 
 1. DDR：`TModule` 责任/不变量/生命周期/依赖/模式；
 2. 删 facade、合并方法；
 3. 调用点 `host->method`；
-4. accessor 改 `_view`；
+4. accessor 改 `const *_view`，写者收回 `TModule`；
 5. `module.toml` 删 6 类型；
-6. 编译到 green；
-7. `type-cap` 的 `TModule` 行由本条决定单独更新，不改其他行。
+6. 141 处写穿归零、`graph_has_cycle` 收回；
+7. 编译到 green；
+8. `type-cap` 的 `TModule` 行由本条决定单独更新，不改其他行。
 
 验收：
 
@@ -167,3 +169,17 @@ S0 → S1 → S2
 - 不在 S0 前改源码；
 - 不为了排期牺牲验收；
 - 不把文档行数当进度。
+
+## 8 启动前阻塞清单（2026-12-11）
+
+| # | 阻塞 | 级别 | 现状 | 解除条件 |
+| --- | --- | --- | --- | --- |
+| B1 | battle `oo-refactor-1` 工具校验未过 | P0 | `check-battle.py` 30 errors：缺 front matter/E1–E5/`verify.json` | 补齐材料并 `check-battle` 退出 0；否则判决只能算人工记录 |
+| B2 | `TModule` 迁移未 green | P0 | `/tmp` 试验在 `Verifier.h.ct` 等失败；141 写穿未归零 | S1 先 DDR + 分 stage，`check-ast` 0 failed |
+| B3 | 555 类型 DDR 未排期 | P0 | 排期只覆盖 26 facade、98 accessor、357 命名；未给 250 keep-row/98 keep-instance/73 pure 的逐类型 DDR 工时 | 增加 S0.5 逐类型 DDR 批次；没有 DDR 不派工 |
+| B4 | `CallTemps` owner 未定 | P1 | S2 只写“parser/session owner”，无具体持有链 | 先出 `CallTemps` DDR；禁止 `get()` 规避 |
+| B5 | 357 命名迁移工时偏乐观 | P1 | 10–15d 未含 134 文件调用点/ABI 例外 | 拆 `ct_[a-z]` 与 `ct_[A-Z]` 两批，先做影响面 |
+| B6 | `type-cap` 基线已有 3 条无关红 | P1 | `AmalgamTrim/LowerSession/ct_OwnDecl` | S7 前单独立案；不得用 `--write-baseline` 掩盖 |
+| B7 | 无具名 DEV/REV/EDITOR 资源 | P1 | 排期只写“DEV” | S0 前指定 owner，未指定不算开工 |
+
+**结论：S0 可以做文档冻结/baseline；S1 不得启动，直到 B1/B2/B3 解除。**
