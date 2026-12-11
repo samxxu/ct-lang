@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | selfhost / seed / supply chain |
 | 严重度 | **Critical** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [门禁审计](../../docs/reviews/2026-12-11-antigravity-gate-audit-evaluation.md) S-1 |
 
