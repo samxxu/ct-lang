@@ -21,8 +21,8 @@
 #       fixtures).  `g6 --ratchet` judges against issues/.g6-baseline.tsv
 #       (CI-13); `g6 --write-baseline` regenerates it.  See
 #       docs/planning/g6-ratchet.md for when to use which mode.
-#   g7  security mechanicals (secret scan + check-warnings; G7_SANITIZERS=1
-#       also runs selfhost/check-sanitizers.sh)
+#   g7  security mechanicals (secret scan + seed lock/manifest + check-warnings;
+#       G7_SANITIZERS=1 also runs selfhost/check-sanitizers.sh)
 #   g8  version coherence (version_coherence.py)
 #   g9  spec anchoring (spec_pin.py; master spec, else the in-repo copy)
 set -euo pipefail
@@ -108,6 +108,16 @@ g6() { gate=g6; python3 "$root/tools/gates/issue_ledger.py" "$root" "$@"; }
 g7() {
   gate=g7
   python3 "$root/tools/gates/secret_scan.py" "$root"
+  # AGENTS 6.4 G7 also requires "lock/mantle consistent". This repository's
+  # tracked lock is bootstrap/MANIFEST.sha256: the sha256 of every frozen seed
+  # file. seed_verify fails closed on an edited, missing or unlisted seed file,
+  # so G7 judges the lock here and names it -- before check-warnings can fail
+  # indirectly on the same manifest. (The package manager's ct.lock is exercised
+  # by test/pkg/run.sh, hard gate 7 in selfhost/check-all.sh.)
+  if ! ( . "$root/selfhost/seed-files.sh"
+         seed_verify "$root" bootstrap/ct-ast bootstrap/MANIFEST.sha256 >/dev/null ); then
+    fail "seed lock bootstrap/MANIFEST.sha256 does not match bootstrap/ct-ast"
+  fi
   local log
   log="$(mktemp "${TMPDIR:-/tmp}/g7warn.XXXXXX")"
   if ! bash "$root/selfhost/check-warnings.sh" >"$log" 2>&1; then
@@ -119,7 +129,7 @@ g7() {
   if [ "${G7_SANITIZERS:-0}" = 1 ]; then
     bash "$root/selfhost/check-sanitizers.sh" || fail "check-sanitizers.sh is red"
   fi
-  echo "g7: OK (secret scan 0 hits; check-warnings green${G7_SANITIZERS:+, sanitizers green})"
+  echo "g7: OK (secret scan 0 hits; seed lock matches; check-warnings green${G7_SANITIZERS:+, sanitizers green})"
 }
 
 g8() { gate=g8; python3 "$root/tools/gates/version_coherence.py" "$root"; }

@@ -5,6 +5,8 @@
 | 工具 | 用途 | 入口 |
 | --- | --- | --- |
 | `check.sh` | 治理门禁 G0–G9 与 `lint` 子命令的统一入口 | `bash tools/check.sh g0` … `g9`、`bash tools/check.sh lint` |
+| `ci-preflight.sh` | CI-20 前置检查：Python >= 3.7 与治理门禁脚本齐全，缺一即失败（不 skip） | `bash tools/ci-preflight.sh` |
+| `ci-gates.sh` | CI-20：逐条跑 `g1/g2/g4/g5/g6/g7/g9` 并打印每道退出码，任一红即失败 | `bash tools/ci-gates.sh [g1 …]` |
 | `migrate_lint.py` | **P-1.3 迁移 lint**：指针时代站点的三档 dry-run（可自动 / 需人工 / 语义需确认） | `python3 tools/migrate_lint.py` |
 | `check-feature-matrix.py` | S8c 特性矩阵一致性（`g4` 调用） | `python3 tools/check-feature-matrix.py --strict` |
 | `fr09_matrix.py` | TEST-33 FR-09 能力/诊断码覆盖矩阵：生成、`--check`、收口 `--strict`、负例 selftest | `python3 tools/fr09_matrix.py --check` / `--strict` / `--write` / `--selftest` |

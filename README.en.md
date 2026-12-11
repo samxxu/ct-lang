@@ -391,6 +391,10 @@ Development gates (from the repository root; requires `cc`, `diff`, `git` and `p
   `check-warnings.sh`, `check-semantics.sh`, `test/docs/check-docs.py`, `check-goldens-ast.sh`,
   `check-seed.sh`, `test/security/run.sh`, `test/ast/lib_contract.sh`. The acceptance probes at the
   end only report and never block;
+- `bash tools/ci-gates.sh g1 g2 g4 g5 g6 g7 g9`: runs the seven governance gates one by one and prints
+  each exit code (both the Linux `ubuntu-gcc` and macOS `macos-clang` main CI jobs run exactly this;
+  the preflight requires Python >= 3.7 and a missing script or dependency fails the job instead of
+  skipping);
 - `python3 tools/check-feature-matrix.py --strict`: the feature × sample × test matrix (not one of
   the 10 hard gates; it is invoked by the governance gates in `tools/check.sh`).
 

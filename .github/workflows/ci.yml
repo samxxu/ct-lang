@@ -28,6 +28,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+      # CI-20: the two main jobs must judge every governance gate, not only
+      # G0/G8. Preflight names a missing script or Python < 3.7 and fails the
+      # job; the runner prints one exit code per gate and fails if any is red.
+      # Nothing here may skip.
+      - name: governance preflight (Python >= 3.7, gate scripts)
+        run: bash tools/ci-preflight.sh
+      - name: governance gates G1 G2 G4 G5 G6 G7 G9 (exit code per gate)
+        run: bash tools/ci-gates.sh g1 g2 g4 g5 g6 g7 g9
       # TEST-20: the bare-metal smoke needs a cross toolchain and QEMU; without
       # them the probe reports `skip`, which would leave the contract unproven
       # on the one job that is supposed to prove it.
@@ -165,6 +173,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+      # CI-20: same seven-gate contract as the Linux job. g7 runs the secret
+      # scan, the seed lock check and check-warnings against Apple clang.
+      - name: governance preflight (Python >= 3.7, gate scripts)
+        run: bash tools/ci-preflight.sh
+      - name: governance gates G1 G2 G4 G5 G6 G7 G9 (exit code per gate)
+        run: bash tools/ci-gates.sh g1 g2 g4 g5 g6 g7 g9
       - name: governance gates (G0 landing + PN-2 version)
         run: |
           bash tools/check.sh g0

@@ -350,6 +350,9 @@ CT_SOURCE_DIR=. ./install.sh        # 装到 ~/.local/bin
   `test/docs/check-docs.py`、`check-goldens-ast.sh`、`check-seed.sh`、`test/security/run.sh`、
   `test/ast/lib_contract.sh`；
   末尾的 acceptance 探针只报告、不阻塞；
+- `bash tools/ci-gates.sh g1 g2 g4 g5 g6 g7 g9`：逐条跑七道治理门禁并打印每道的退出码
+  （CI 的 Linux `ubuntu-gcc` 与 macOS `macos-clang` 主 job 都显式执行这一条；前置检查
+  Python >= 3.7，缺脚本或依赖直接失败，不 skip）；
 - `python3 tools/check-feature-matrix.py --strict`：特性 × 样例 × 测试矩阵（不在 10 道硬门禁内，
   由 `tools/check.sh` 的治理门禁调用）。
 
