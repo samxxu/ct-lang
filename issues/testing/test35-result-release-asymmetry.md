@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | testing / codegen |
 | 严重度 | P1（候选，待复现） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **F3：12-14～12-15；若确认泄漏 F3a 12-15～17** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [Antigravity 源码审计](../../docs/reviews/2026-12-11-antigravity-source-audit-evaluation.md) A-2 |
