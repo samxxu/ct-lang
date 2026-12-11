@@ -504,6 +504,8 @@ struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
 struct lir_LowerEntry;
+struct build_ct_LowerBoundaryPlanNs;
+struct build_ct_LowerBoundaryNs;
 struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
@@ -556,23 +558,27 @@ struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
+struct build_ct_LowerBoundaryPlanNs {
+};
+struct build_ct_LowerBoundaryNs {
+};
 struct build_LowerBoundary {
     int unused;
 };
-int ct_build_lower_boundary_on(void);
-int ct_build_lower_boundary_emit_on(void);
-void ct_build_lower_boundary_set_switch(int);
-void ct_build_lower_boundary_default_build(void);
-void ct_build_lower_boundary_disable_bodies(void);
-int ct_build_lower_boundary_build_unit(void *, int, int, void *);
-void ct_build_lower_boundary_report_printed(void);
-void ct_build_lower_boundary_plan_reset(void);
-void ct_build_lower_boundary_plan_set_live(int *, int);
-void ct_build_lower_boundary_plan_set_builtin_headers(int *, const char * *, int);
-void ct_build_lower_boundary_plan_set_abi(int, int *, int);
-int ct_build_lower_boundary_tir_shadow_on(void);
-int ct_build_lower_boundary_tir_shadow_unit(void *, int, void *);
-int ct_build_lower_boundary_verifier_errors(void);
-int ct_build_lower_boundary_tgraph_builtin_live(void *, int, int *, int, void *, void *, int *);
+int ct_build_ct_LowerBoundaryNs_lower_boundary_on();
+int ct_build_ct_LowerBoundaryNs_lower_boundary_emit_on();
+void ct_build_ct_LowerBoundaryNs_lower_boundary_set_switch(int mode);
+void ct_build_ct_LowerBoundaryNs_lower_boundary_default_build();
+void ct_build_ct_LowerBoundaryNs_lower_boundary_disable_bodies();
+int ct_build_ct_LowerBoundaryNs_lower_boundary_build_unit(void * up, int mod_unit, int tmp_base, void * symp);
+void ct_build_ct_LowerBoundaryNs_lower_boundary_report_printed();
+void ct_build_ct_LowerBoundaryPlanNs_lower_boundary_plan_reset();
+void ct_build_ct_LowerBoundaryPlanNs_lower_boundary_plan_set_live(int * live, int n);
+void ct_build_ct_LowerBoundaryPlanNs_lower_boundary_plan_set_builtin_headers(int * bunit, const char * * bhead, int n);
+void ct_build_ct_LowerBoundaryPlanNs_lower_boundary_plan_set_abi(int root, int * exports, int n);
+int ct_build_ct_LowerBoundaryNs_lower_boundary_tir_shadow_on();
+int ct_build_ct_LowerBoundaryNs_lower_boundary_tir_shadow_unit(void * up, int mod_unit, void * symp);
+int ct_build_ct_LowerBoundaryNs_lower_boundary_verifier_errors();
+int ct_build_ct_LowerBoundaryNs_lower_boundary_tgraph_builtin_live(void * units, int nunits, int * bunit, int nbuiltin, void * arena, void * sym, int * live);
 
 #endif

@@ -1787,7 +1787,7 @@ impl ModuleScanOps for ct_ModuleScan {
             return 1;
         /* S8 emitter contract: the export set is plan data; the ABI writer
            renders it instead of re-deriving it from the symbol table. */
-        lower_boundary_plan_set_abi(mm->opts.lib_root, mm->opts.abi_exports,
+        ct_LowerBoundaryPlanNs::lower_boundary_plan_set_abi(mm->opts.lib_root, mm->opts.abi_exports,
                                     mm->opts.abi_n);
         return 0;
     }
@@ -2780,7 +2780,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
            resolved one of its bindings". */
         if (m->program.unit_table.units[u].is_map) return m->program.unit_table.units[u].builtin_map_used;
         if (!m->program.tgraph_done) {
-            rc = lower_boundary_tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits,
+            rc = ct_LowerBoundaryNs::lower_boundary_tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits,
                                                    ct_BuiltinLayerNs::builtin_layer_units(&m->builtins),
                                                    ct_BuiltinLayerNs::builtin_layer_count(&m->builtins),
                                                    m->ctx.arena,
@@ -3228,15 +3228,15 @@ impl ModuleOptionsOps for ct_ModuleOptions {
         if (strncmp(argv[r->i], "--ir=", 5) == 0) {
             const char *v = argv[r->i] + 5;
             if (strcmp(v, "on") == 0) {
-                lower_boundary_set_switch(1);
+                ct_LowerBoundaryNs::lower_boundary_set_switch(1);
                 return 0;
             }
             if (strcmp(v, "shadow") == 0) {
-                lower_boundary_set_switch(2);
+                ct_LowerBoundaryNs::lower_boundary_set_switch(2);
                 return 0;
             }
             if (strcmp(v, "off") == 0) {
-                lower_boundary_set_switch(0);
+                ct_LowerBoundaryNs::lower_boundary_set_switch(0);
                 return 0;
             }
             fprintf(stderr, "ctc: unknown --ir mode '%s' (on|off|shadow)\n", v);
@@ -3488,7 +3488,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                    the semantic graph here (`ct_inst_dead_layer` falls back to
                    `builtin_live_for`), so a dead layer's eagerly-created
                    instances do not leak methods into the archive. */
-                lower_boundary_plan_reset();
+                ct_LowerBoundaryPlanNs::lower_boundary_plan_reset();
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
                     if (mm->program.unit_table.units[r->u].is_map) continue;
                     if (ct_EmitBoundaryPlan::plan_program(mm->program.unit_table.units[r->u].prog, r->u,
@@ -3986,12 +3986,12 @@ impl ModuleLoadOps for ct_ModuleLoad {
            bodies from LIR by default. `--ir=off` and `CT_LIR=0` keep the AST
            path as the oracle; compile mode stays AST by default until the
            remaining shapes in the S8 diff list are closed. */
-        if (!mm->opts.check_mode) lower_boundary_default_build();
-        if (mm->opts.runtime_checks) lower_boundary_disable_bodies();
+        if (!mm->opts.check_mode) ct_LowerBoundaryNs::lower_boundary_default_build();
+        if (mm->opts.runtime_checks) ct_LowerBoundaryNs::lower_boundary_disable_bodies();
         /* `--freestanding` / `--alloc` rewrite malloc/free/realloc/calloc at
            emit time (`sync_alloc`); the lowerer has no such mapping. */
         if (mm->opts.freestanding || mm->opts.alloc_map[0])
-            lower_boundary_disable_bodies();
+            ct_LowerBoundaryNs::lower_boundary_disable_bodies();
         return 0;
     }
     int br_load_builtin(struct BuildRun *r)
@@ -4154,16 +4154,16 @@ impl ModuleLoadOps for ct_ModuleLoad {
             /* S1b-S1: the TIR shadow (CT_TIR=1). Every unit is built and
                V1-V4 verified before the first product is opened, so a failure
                writes no `.c`/`.h`. The default path is untouched. */
-            if (lower_boundary_tir_shadow_on()) {
+            if (ct_LowerBoundaryNs::lower_boundary_tir_shadow_on()) {
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
                     /* S8: with LIR on (the build default), the LIR entry
                        builds and verifies the unit's TIR slice before its
                        `.c` is opened; a second shadow build would duplicate
                        every row. Map units have no LIR body, so they keep
                        the shadow. */
-                    if (lower_boundary_on() && !mm->program.unit_table.units[r->u].is_map)
+                    if (ct_LowerBoundaryNs::lower_boundary_on() && !mm->program.unit_table.units[r->u].is_map)
                         continue;
-                    if (lower_boundary_tir_shadow_unit((void *)&mm->program.unit_table.units[r->u], r->u, (void *)mm->ctx.sym) != 0)
+                    if (ct_LowerBoundaryNs::lower_boundary_tir_shadow_unit((void *)&mm->program.unit_table.units[r->u], r->u, (void *)mm->ctx.sym) != 0)
                         { r->rc = 1; return 1; }
                 }
             }
@@ -4180,7 +4180,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
         g_mslices.units->emit_bind();
         /* S8 emitter contract: the liveness decision is TGraph's; the emitter
            receives it as LModule plan metadata, never as a module table. */
-        lower_boundary_plan_set_live(ct_BuiltinLayerNs::builtin_layer_lives(&mm->builtins),
+        ct_LowerBoundaryPlanNs::lower_boundary_plan_set_live(ct_BuiltinLayerNs::builtin_layer_lives(&mm->builtins),
                                      ct_BuiltinLayerNs::builtin_layer_count(&mm->builtins));
         {
             int bi, nb = 0;
@@ -4195,7 +4195,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                 bh[nb] = strcmp(bb, "String") == 0 ? "String_" : bb;
                 nb++;
             }
-            lower_boundary_plan_set_builtin_headers(bu, bh, nb);
+            ct_LowerBoundaryPlanNs::lower_boundary_plan_set_builtin_headers(bu, bh, nb);
         }
         /* LANG-53 S3: bind the user-unit trim for an `--emit-c` product. It
            only makes the emitter bracket raw text with the keep tags; the
@@ -4203,7 +4203,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
         ct_EmitBoundaryCfg::set_user_trim(!mm->opts.lib_mode);
         /* S8 emitter contract: the shell plan is built once, after every unit
            and the symbol table are final. The shell writers only render it. */
-        lower_boundary_plan_reset();
+        ct_LowerBoundaryPlanNs::lower_boundary_plan_reset();
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
             if (mm->program.unit_table.units[r->u].is_map) continue;
             if (ct_EmitBoundaryPlan::plan_program(mm->program.unit_table.units[r->u].prog, r->u,
@@ -4220,9 +4220,9 @@ impl ModuleLoadOps for ct_ModuleLoad {
             /* S1b-S2b: build and verify this unit's LIR before its `.c` is
                opened, then let the body seam print what the lowerer covered.
                A verifier failure removes the (still absent) product. */
-            if (lower_boundary_on() && lower_boundary_emit_on()) {
-                int verr = lower_boundary_verifier_errors();
-                if (lower_boundary_build_unit((void *)&mm->program.unit_table.units[r->u], r->u,
+            if (ct_LowerBoundaryNs::lower_boundary_on() && ct_LowerBoundaryNs::lower_boundary_emit_on()) {
+                int verr = ct_LowerBoundaryNs::lower_boundary_verifier_errors();
+                if (ct_LowerBoundaryNs::lower_boundary_build_unit((void *)&mm->program.unit_table.units[r->u], r->u,
                         ct_EmitBoundaryCfg::ntmp(), (void *)mm->ctx.sym) != 0) {
                     /* S8: the TIR/LIR verifier and the emitter still own
                        different diagnostics. A program the AST path rejects
@@ -4232,9 +4232,9 @@ impl ModuleLoadOps for ct_ModuleLoad {
                        the AST oracle for the rest of the run instead of
                        replacing the diagnostic. `CT_LIR_STRICT=1` keeps the
                        verifier fatal (test/ir's negatives). */
-                    if (lower_boundary_verifier_errors() > verr
+                    if (ct_LowerBoundaryNs::lower_boundary_verifier_errors() > verr
                         && !getenv("CT_LIR_STRICT")) {
-                        lower_boundary_set_switch(0);
+                        ct_LowerBoundaryNs::lower_boundary_set_switch(0);
                     } else {
                         outc = program::ct_BuildApiNs::prog_fmt("%s/%s.c", mm->program.outdir,
                                                         mm->program.unit_table.units[r->u].base);
@@ -4253,7 +4253,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                 remove(outc);
                 { r->rc = ct_BndCfg::report(); return 1; }
             }
-            lower_boundary_report_printed();
+            ct_LowerBoundaryNs::lower_boundary_report_printed();
             if (mm->program.unit_table.units[r->u].is_hdr && g_mslices.units->write_unit_header( r->u) != 0) {
                 /* symmetric with the `.c` above: a half-written `.h` looks like
                    a real artefact, so drop it too */

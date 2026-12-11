@@ -515,6 +515,8 @@ build	ct_CheckBoundaryNs	host
 build	ct_BuiltinLayerNs	host
 build	ct_CstdScanNs	host
 build	ct_ModuleBoundaryNs	host
+build	ct_LowerBoundaryNs	host
+build	ct_LowerBoundaryPlanNs	host
 diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row

@@ -17,105 +17,143 @@ import lir::LowerEntry;
 
 namespace build;
 
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_LowerBoundaryPlanNs {
+}
+
+/* REF-3c: static-only namespace for the unit's stateless helpers.
+   no-state: the namespace has no fields. */
+pub struct ct_LowerBoundaryNs {
+}
+
 /* A stateless unit: the type exists only because a unit file is named after
    its main type. Nothing instantiates it. */
 pub struct LowerBoundary {
     int unused;
 }
 
-pub int lower_boundary_on(void);
-int lower_boundary_on(void)
+struct ct_LowerBoundaryNs;
+impl ct_LowerBoundaryNs {
+pub static int lower_boundary_on(void)
 {
     return lir::ct_LwEntryNs1::ct_lower_entry_on();
 }
+}
 
-pub int lower_boundary_emit_on(void);
-int lower_boundary_emit_on(void)
+struct ct_LowerBoundaryNs;
+impl ct_LowerBoundaryNs {
+pub static int lower_boundary_emit_on(void)
 {
     return lir::ct_LwEntryNs1::ct_lower_entry_emit_on();
 }
+}
 
-pub void lower_boundary_set_switch(int mode);
-void lower_boundary_set_switch(int mode)
+struct ct_LowerBoundaryNs;
+impl ct_LowerBoundaryNs {
+pub static void lower_boundary_set_switch(int mode)
 {
     lir::ct_LwEntryNs1::ct_lower_entry_set_switch(mode);
 }
+}
 
-pub void lower_boundary_default_build(void);
-void lower_boundary_default_build(void)
+struct ct_LowerBoundaryNs;
+impl ct_LowerBoundaryNs {
+pub static void lower_boundary_default_build(void)
 {
     lir::ct_LwEntryNs1::ct_lower_entry_default_build();
 }
+}
 
-pub void lower_boundary_disable_bodies(void);
-void lower_boundary_disable_bodies(void)
+struct ct_LowerBoundaryNs;
+impl ct_LowerBoundaryNs {
+pub static void lower_boundary_disable_bodies(void)
 {
     lir::ct_LwEntryNs1::ct_lower_entry_disable_bodies();
 }
+}
 
-pub int lower_boundary_build_unit(void *up, int mod_unit, int tmp_base, void *symp);
-int lower_boundary_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
+struct ct_LowerBoundaryNs;
+impl ct_LowerBoundaryNs {
+pub static int lower_boundary_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
 {
     return lir::ct_LwEntryNs1::ct_lower_entry_build_unit(up, mod_unit, tmp_base, symp);
 }
+}
 
-pub void lower_boundary_report_printed(void);
-void lower_boundary_report_printed(void)
+struct ct_LowerBoundaryNs;
+impl ct_LowerBoundaryNs {
+pub static void lower_boundary_report_printed(void)
 {
     lir::ct_LwEntryNs1::ct_lower_entry_report_printed();
 }
+}
 
-pub void lower_boundary_plan_reset(void);
-void lower_boundary_plan_reset(void)
+struct ct_LowerBoundaryPlanNs;
+impl ct_LowerBoundaryPlanNs {
+pub static void lower_boundary_plan_reset(void)
 {
     lir::ct_LwEntryNs1::ct_lower_entry_plan_reset();
 }
+}
 
-pub void lower_boundary_plan_set_live(int *live, int n);
-void lower_boundary_plan_set_live(int *live, int n)
+struct ct_LowerBoundaryPlanNs;
+impl ct_LowerBoundaryPlanNs {
+pub static void lower_boundary_plan_set_live(int *live, int n)
 {
     lir::ct_LwEntryNs1::ct_lower_entry_plan_set_live(live, n);
 }
+}
 
-pub void lower_boundary_plan_set_builtin_headers(int *bunit, const char **bhead, int n);
-void lower_boundary_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
+struct ct_LowerBoundaryPlanNs;
+impl ct_LowerBoundaryPlanNs {
+pub static void lower_boundary_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
 {
     lir::ct_LwEntryNs1::ct_lower_entry_plan_set_builtin_headers(bunit, bhead, n);
 }
+}
 
-pub void lower_boundary_plan_set_abi(int root, int *exports, int n);
-void lower_boundary_plan_set_abi(int root, int *exports, int n)
+struct ct_LowerBoundaryPlanNs;
+impl ct_LowerBoundaryPlanNs {
+pub static void lower_boundary_plan_set_abi(int root, int *exports, int n)
 {
     lir::ct_LwEntryNs1::ct_lower_entry_plan_set_abi(root, exports, n);
+}
 }
 
 /* -- the TIR shadow seam (R6-2c S5) -------------------------------------- */
 
-pub int lower_boundary_tir_shadow_on(void);
-int lower_boundary_tir_shadow_on(void)
+struct ct_LowerBoundaryNs;
+impl ct_LowerBoundaryNs {
+pub static int lower_boundary_tir_shadow_on(void)
 {
     return lir::ct_LwEntryNs2::ct_lower_entry_tir_shadow_on();
 }
+}
 
-pub int lower_boundary_tir_shadow_unit(void *up, int mod_unit, void *symp);
-int lower_boundary_tir_shadow_unit(void *up, int mod_unit, void *symp)
+struct ct_LowerBoundaryNs;
+impl ct_LowerBoundaryNs {
+pub static int lower_boundary_tir_shadow_unit(void *up, int mod_unit, void *symp)
 {
     return lir::ct_LwEntryNs2::ct_lower_entry_tir_shadow_unit(up, mod_unit, symp);
 }
+}
 
-pub int lower_boundary_verifier_errors(void);
-int lower_boundary_verifier_errors(void)
+struct ct_LowerBoundaryNs;
+impl ct_LowerBoundaryNs {
+pub static int lower_boundary_verifier_errors(void)
 {
     return lir::ct_LwEntryNs2::ct_lower_entry_verifier_errors();
 }
+}
 
-pub int lower_boundary_tgraph_builtin_live(void *units, int nunits,
-                                           int *bunit, int nbuiltin,
-                                           void *arena, void *sym, int *live);
-int lower_boundary_tgraph_builtin_live(void *units, int nunits,
+struct ct_LowerBoundaryNs;
+impl ct_LowerBoundaryNs {
+pub static int lower_boundary_tgraph_builtin_live(void *units, int nunits,
                                        int *bunit, int nbuiltin,
                                        void *arena, void *sym, int *live)
 {
     return lir::ct_LwEntryNs1::ct_lower_entry_tgraph_builtin_live(units, nunits, bunit,
                                                   nbuiltin, arena, sym, live);
+}
 }

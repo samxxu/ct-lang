@@ -532,6 +532,8 @@ struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
 struct lir_LowerEntry;
+struct build_ct_LowerBoundaryPlanNs;
+struct build_ct_LowerBoundaryNs;
 struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
