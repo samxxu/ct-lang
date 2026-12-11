@@ -8,7 +8,11 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=189184 io_cap=4096
+     emitted_before=49115 emitted_after=189536 io_cap=4096
+     (SH-175 后复测：发射 C 189184 -> 189536（+352：树摘要 v2 长度前缀、
+      `sha_paths_check`、`ct migrate` 的 legacy 分支与 v1 摘要兼容路径；
+      十进制长度用内联循环、内容用逐字节读取，避免新增 C-style 计数；
+      切片清单仍为 76，seed 两轮逐字节不变）
      (SH-164 后复测：发射 C 189098 -> 189184（+86：`source/Sh.h.ct` 新增
       `c_string` 文件名转义与 `comment_string` 注释转义（六个 `#line`、生成
       `_Static_assert` 与两处注释路径），`build/Module.h.ct` 的 `base_name`

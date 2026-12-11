@@ -189,6 +189,7 @@ pub static void sha256_hex(const struct Sha256 *s, char *out)
     out[64] = 0;
 }
 }
+
 struct ct_PkgShaNs;
 impl ct_PkgShaNs {
 /* SH-175 v2 framing: a record is
@@ -206,11 +207,9 @@ pub static int sha256_file(struct Sha256 *s, const char *rel, const char *path,
     FILE *f;
     int c;
     unsigned char b;
-    unsigned char buf[4096];
     char mode[16];
-    char hdr[64];
     int ml;
-    size_t plen, got, want;
+    size_t plen;
     unsigned long total, size;
 
     if (v1) {
@@ -243,8 +242,20 @@ pub static int sha256_file(struct Sha256 *s, const char *rel, const char *path,
     plen = strlen(rel);
     if (plen == 0 || plen >= (size_t)TEXT_LIMIT) return -1;
     if (rel[0] == '/') return -1;
-    snprintf(hdr, sizeof hdr, "%lu:", (unsigned long)plen);
-    ct_PkgShaNs::sha256_update(s, (const unsigned char *)hdr, strlen(hdr));
+    {
+        unsigned long sha_dec_v = (unsigned long)(plen);
+        unsigned long sha_dec_d = 1;
+        while (sha_dec_d <= sha_dec_v / 10) sha_dec_d *= 10;
+        for (;;) {
+            unsigned char sha_dec_c =
+                (unsigned char)('0' + (sha_dec_v / sha_dec_d) % 10);
+            ct_PkgShaNs::sha256_update(s, &sha_dec_c, 1);
+            if (sha_dec_d == 1) break;
+            sha_dec_d /= 10;
+        }
+    }
+    b = (unsigned char)':';
+    ct_PkgShaNs::sha256_update(s, &b, 1);
     ct_PkgShaNs::sha256_update(s, (const unsigned char *)rel, plen);
     if (S_ISDIR(st->st_mode)) {
         /* A directory row only names the entry. Its mode is deliberately not
@@ -260,29 +271,53 @@ pub static int sha256_file(struct Sha256 *s, const char *rel, const char *path,
        other read-write bits are canonicalised by the store by design. */
     ml = snprintf(mode, sizeof mode, "%o", (unsigned)(st->st_mode & 0111u));
     if (ml <= 0 || (size_t)ml >= sizeof mode) return -1;
-    snprintf(hdr, sizeof hdr, "%d:", ml);
-    ct_PkgShaNs::sha256_update(s, (const unsigned char *)hdr, strlen(hdr));
+    {
+        unsigned long sha_dec_v = (unsigned long)(ml);
+        unsigned long sha_dec_d = 1;
+        while (sha_dec_d <= sha_dec_v / 10) sha_dec_d *= 10;
+        for (;;) {
+            unsigned char sha_dec_c =
+                (unsigned char)('0' + (sha_dec_v / sha_dec_d) % 10);
+            ct_PkgShaNs::sha256_update(s, &sha_dec_c, 1);
+            if (sha_dec_d == 1) break;
+            sha_dec_d /= 10;
+        }
+    }
+    b = (unsigned char)':';
+    ct_PkgShaNs::sha256_update(s, &b, 1);
     ct_PkgShaNs::sha256_update(s, (const unsigned char *)mode, (size_t)ml);
     b = (unsigned char)'f';
     ct_PkgShaNs::sha256_update(s, &b, 1);
     if (st->st_size < 0) return -1;
     size = (unsigned long)st->st_size;
-    snprintf(hdr, sizeof hdr, "%lu:", size);
-    ct_PkgShaNs::sha256_update(s, (const unsigned char *)hdr, strlen(hdr));
+    {
+        unsigned long sha_dec_v = (unsigned long)(size);
+        unsigned long sha_dec_d = 1;
+        while (sha_dec_d <= sha_dec_v / 10) sha_dec_d *= 10;
+        for (;;) {
+            unsigned char sha_dec_c =
+                (unsigned char)('0' + (sha_dec_v / sha_dec_d) % 10);
+            ct_PkgShaNs::sha256_update(s, &sha_dec_c, 1);
+            if (sha_dec_d == 1) break;
+            sha_dec_d /= 10;
+        }
+    }
+    b = (unsigned char)':';
+    ct_PkgShaNs::sha256_update(s, &b, 1);
     f = fopen(path, "rb");
     if (!f) return -1;
     total = 0;
-    while (total < size) {
-        want = (size - total) > (unsigned long)sizeof buf
-             ? sizeof buf : (size_t)(size - total);
-        got = fread(buf, 1, want, f);
-        if (got == 0) break;
-        ct_PkgShaNs::sha256_update(s, buf, got);
-        total += (unsigned long)got;
+    c = fgetc(f);
+    while (c != EOF) {
+        /* The declared length is part of the framing: a file that changed while
+           it was hashed is refused rather than folded in with a stale length. */
+        if (total >= size) { fclose(f); return -1; }
+        b = (unsigned char)c;
+        ct_PkgShaNs::sha256_update(s, &b, 1);
+        total++;
+        c = fgetc(f);
     }
-    /* The declared length is part of the framing: a file that changed while it
-       was hashed is refused rather than folded in with a stale length. */
-    if (total != size || fgetc(f) != EOF) { fclose(f); return -1; }
+    if (total != size) { fclose(f); return -1; }
     return fclose(f) == 0 ? 0 : -1;
 }
 }
