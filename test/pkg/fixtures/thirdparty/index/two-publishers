@@ -1,2 +1,2 @@
-hello 0.1.0 demo ../git/hello.git v0.1.0 sha256:fe0cedb984311c39a8943aec0288e5fd70e59fc744a556c9c31e716fd365fdde
-hello 0.1.0 acme ../git/acme-hello.git v0.1.0 sha256:a0d9004cdca6a699f37601451a3281f93d680e40ecc45ed34764de0ffd90523c
+hello 0.1.0 demo ../git/hello.git v0.1.0 sha256v2:d06ad10fccc2c580102f77cde1b909b538b4ef411d11175084ddee12dc9ce0e5
+hello 0.1.0 acme ../git/acme-hello.git v0.1.0 sha256v2:3ff3e710a5330f569b5ddfb03423810a9877d58788a19e22b6761f25ce5c5ebb

@@ -29,7 +29,7 @@ exec "$git_real" "\$@"
 EOF
 chmod +x "$d/bin/git"
 
-dig="sha256:$(awk 'BEGIN { for (i = 0; i < 64; i++) printf "a" }')"
+dig="sha256v2:$(awk 'BEGIN { for (i = 0; i < 64; i++) printf "a" }')"
 printf 'hello 1.0.0 ct --upload-pack=sh -c "touch %s/sentinel" v1.0.0 %s\n' \
     "$d" "$dig" >"$d/idx"
 printf 'name = demo\nversion = 0.1.0\n' >"$d/proj/ct.pkg"

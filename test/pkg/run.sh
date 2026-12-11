@@ -213,7 +213,7 @@ else
     ok "a failed get does not create ct.lock"
 fi
 # An existing lock must survive the failure byte-for-byte, not be half-merged.
-printf '# ct-lock 2\nct/old 0.0.0 dir ./old - . sha256:%064d\n' 0 >"$work/proj2/ct.lock"
+printf '# ct-lock 2\nct/old 0.0.0 dir ./old - . sha256v2:%064d\n' 0 >"$work/proj2/ct.lock"
 cp "$work/proj2/ct.lock" "$work/proj2/ct.lock.before"
 if ( cd "$work/proj2" && "$work/ct-ast" get ../hi >/dev/null 2>&1 ); then
     bad "requires failure" "ct get should still refuse the package"
@@ -337,7 +337,7 @@ echo "== ct install rejects a legacy FNV digest =="
 # SH-44: the algorithm is part of the lock format. A 16-hex FNV value must be
 # reported, not silently compared against a SHA-256.
 cp "$work/proj/ct.lock" "$work/proj/ct.lock.good"
-sed -E 's/sha256:[0-9a-f]{64}/0123456789abcdef/' "$work/proj/ct.lock.good" >"$work/proj/ct.lock"
+sed -E 's/sha256v2:[0-9a-f]{64}/0123456789abcdef/' "$work/proj/ct.lock.good" >"$work/proj/ct.lock"
 if ( cd "$work/proj" && "$work/ct-ast" install >"$work/il.out" 2>"$work/il.err" ); then
     bad "install legacy digest" "expected a non-zero exit"
 elif grep -Fq "unsupported digest" "$work/il.err"; then
@@ -387,7 +387,7 @@ echo
 echo "== ct build rejects a v1 lock =="
 mkdir -p "$work/proj/out"
 cp "$work/proj/ct.lock" "$work/proj/ct.lock.v2"
-printf 'util 0.2.0 dir ./untouched sha256:%064d\n' 0 >"$work/proj/ct.lock"
+printf 'util 0.2.0 dir ./untouched sha256v2:%064d\n' 0 >"$work/proj/ct.lock"
 if ( cd "$work/proj" && "$work/ct-ast" build --emit-c main.ct -o out >"$work/b.out" 2>"$work/b.err" ); then
     bad "build v1" "a v1 lock passed"
 elif grep -Fq "ct.lock is v1" "$work/b.err" \
@@ -521,7 +521,7 @@ else
     else
         bad "ct.pkg <git>" "missing the gutil dep: $(cat "$work/proj/ct.pkg")"
     fi
-    if grep -Eq "^ct/gutil 0\.1\.0 git https://example\.invalid/gutil [0-9a-f]{40} \. sha256:[0-9a-f]{64}$" "$work/proj/ct.lock"; then
+    if grep -Eq "^ct/gutil 0\.1\.0 git https://example\.invalid/gutil [0-9a-f]{40} \. sha256v2:[0-9a-f]{64}$" "$work/proj/ct.lock"; then
         ok "MVS picks the lowest satisfying tag and pins its commit"
     else
         bad "ct.lock <git>" "expected a seven-field v2 gutil row, got: $(grep gutil "$work/proj/ct.lock")"
@@ -533,7 +533,7 @@ else
     printf 'name = demo\nversion = 0.1.0\n' >"$work/latest/ct.pkg"
     if ( cd "$work/latest" && HOME="$work/home" \
             "$work/ct-ast" get "https://example.invalid/gutil" >"$work/latest.out" 2>"$work/latest.err" ); then
-        if grep -Eq "^ct/gutil 0\.2\.0 git https://example\.invalid/gutil [0-9a-f]{40} \. sha256:[0-9a-f]{64}$" "$work/latest/ct.lock"; then
+        if grep -Eq "^ct/gutil 0\.2\.0 git https://example\.invalid/gutil [0-9a-f]{40} \. sha256v2:[0-9a-f]{64}$" "$work/latest/ct.lock"; then
             ok "ct get <git> with no range picks the newest tag"
         else
             bad "ct.lock <git> latest" "expected gutil 0.2.0, got: $(grep gutil "$work/latest/ct.lock")"
@@ -567,7 +567,7 @@ else
     printf 'name = demo\nversion = 0.1.0\n' >"$work/latest/ct.pkg"
     if ( cd "$work/latest" && HOME="$work/home" \
             "$work/ct-ast" get "https://example.invalid/gutil@*" >"$work/star.out" 2>"$work/star.err" ); then
-        if grep -Eq "^ct/gutil 0\.2\.0 git https://example\.invalid/gutil [0-9a-f]{40} \. sha256:[0-9a-f]{64}$" "$work/latest/ct.lock"; then
+        if grep -Eq "^ct/gutil 0\.2\.0 git https://example\.invalid/gutil [0-9a-f]{40} \. sha256v2:[0-9a-f]{64}$" "$work/latest/ct.lock"; then
             ok "ct get <git>@* picks the newest tag"
         else
             bad "ct.lock <git> *" "expected gutil 0.2.0, got: $(grep gutil "$work/latest/ct.lock")"
@@ -586,7 +586,7 @@ else
         && git add -A && git commit -qm one )
     if ( cd "$work/proj" && HOME="$work/home" \
             "$work/ct-ast" get "https://example.invalid/notags@*" >"$work/h.out" 2>"$work/h.err" ); then
-        if grep -Eq "^ct/notags 0\.0\.1 git https://example\.invalid/notags [0-9a-f]{40} \. sha256:[0-9a-f]{64}$" "$work/proj/ct.lock"; then
+        if grep -Eq "^ct/notags 0\.0\.1 git https://example\.invalid/notags [0-9a-f]{40} \. sha256v2:[0-9a-f]{64}$" "$work/proj/ct.lock"; then
             ok "locks the default branch tip when there is no tag"
         else
             bad "ct.lock <HEAD>" "expected a seven-field v2 notags row, got: $(grep notags "$work/proj/ct.lock")"
@@ -651,7 +651,7 @@ else
     else
         bad "index store" "the store copy of gutil is missing"
     fi
-    if grep -Eq "^ct/gutil 0\.1\.0 git file://.* [0-9a-f]{40} \. sha256:[0-9a-f]{64}$" "$work/idxuse/ct.lock"; then
+    if grep -Eq "^ct/gutil 0\.1\.0 git file://.* [0-9a-f]{40} \. sha256v2:[0-9a-f]{64}$" "$work/idxuse/ct.lock"; then
         ok "the indexed version and digest reach ct.lock"
     else
         bad "index lock" "unexpected lock line: $(grep gutil "$work/idxuse/ct.lock")"
@@ -690,7 +690,7 @@ else
     else
         bad "index unreadable" "wrong diagnostic: $(cat "$work/ir.err")"
     fi
-    badsha="sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    badsha="sha256v2:0000000000000000000000000000000000000000000000000000000000000000"
     printf 'gutil 0.1.0 ct file://%s/gutil v0.1.0 %s\n' "$reg" "$badsha" >"$work/index-bad"
     if ( cd "$work/idxuse" && HOME="$work/home2" \
             "$work/ct-ast" get --index "$work/index-bad" ct/gutil >"$work/ib.out" 2>"$work/ib.err" ); then
@@ -1282,7 +1282,7 @@ elif grep -Fq "does not match ct.lock" "$S1/t.err"; then
 else
     bad "S1 tampered store" "wrong diagnostic: $(cat "$S1/t.err")"
 fi
-printf 'dup 0.1.0 pubA file:///tmp/a 0.1.0 sha256:%064d\ndup 0.1.0 pubB file:///tmp/b 0.1.0 sha256:%064d\n' 0 0 >"$S1/index"
+printf 'dup 0.1.0 pubA file:///tmp/a 0.1.0 sha256v2:%064d\ndup 0.1.0 pubB file:///tmp/b 0.1.0 sha256v2:%064d\n' 0 0 >"$S1/index"
 # PKG-27: a bare name resolves through CT_REGISTRY, never the index. Two rows
 # named `dup` for different publishers are legal for qualified requests, but a
 # bare `dup` goes to `<CT_REGISTRY>/dup`; an empty local registry therefore
@@ -1390,7 +1390,7 @@ fi
 # duplicate rows: same bare name under two publishers.
 mkdir -p "$S2/dproj"
 printf 'int main(void){return 0;}\n' >"$S2/dproj/main.ct"
-printf '# ct-lock 2\na/p 0.1.0 git u c src sha256:%064d\nb/p 0.1.0 git u c src sha256:%064d\n' 0 0 >"$S2/dproj/ct.lock"
+printf '# ct-lock 2\na/p 0.1.0 git u c src sha256v2:%064d\nb/p 0.1.0 git u c src sha256v2:%064d\n' 0 0 >"$S2/dproj/ct.lock"
 if ( cd "$S2/dproj" && HOME="$S2/home" CT_HOME="$S2/cthome" \
         "$work/ct-ast" build main.ct -o "$S2/dapp" >"$S2/dd.out" 2>"$S2/dd.err" ); then
     bad "S2 duplicate lock" "two rows for one package passed"

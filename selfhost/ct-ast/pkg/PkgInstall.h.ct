@@ -649,6 +649,8 @@ pub trait PkgInstallFetchOps {
 /* REF-3 SH-137: the PkgInstallOps impl was over 600 lines; this is the
    contiguous PkgInstallMainOps group of the same object. */
 pub trait PkgInstallMainOps {
+        int migrate_v2_legacy(const char *prog);
+
         int migrate(const char *prog);
 
         int get_main(int argc, char **argv);
@@ -726,6 +728,12 @@ impl PkgInstallOps for PkgInstall {
 
         lock_url = 0;
         lock_urlcap = 0;
+        if (expect_sha && expect_sha[0] && strncmp(expect_sha, "sha256:", 7) == 0) {
+            fprintf(stderr, "ctc: '%s' is pinned with a legacy v1 tree digest (%s); "
+                            "regenerate the index with sha256v2:<64 hex>\n",
+                    name, expect_sha);
+            return -1;
+        }
         if (ct_PkgStoreNs::pkgo_dir_digest(self->arena, src, dig, sizeof dig) != 0) {
             fprintf(stderr, "ctc: cannot hash '%s'\n", src);
             return -1;
@@ -1793,6 +1801,137 @@ impl PkgInstallMainOps for PkgInstall {
         }
         return self->install( arena->prog);
     }
+    /* SH-175: a v2 lock written before the framed digest carries `sha256:`.
+       `ct migrate` re-pins every legacy row from the installed store; a
+       missing store is an explicit failure (re-run `ct get`), never a row
+       that is silently left legacy. */
+    int migrate_v2_legacy(const char *prog)
+    {
+        struct Pkg *arena = self->arena;
+        FILE *f;
+        char *line;
+        int linecap, fr, changed, rc, ntok, i;
+        char *out;
+        int outcap;
+        char *tok[16];
+        char *raw;
+        char *p;
+        size_t ll;
+        char vdig[80];
+        char *sdir;
+
+        line = 0;
+        linecap = 0;
+        changed = 0;
+        rc = 0;
+        out = 0;
+        outcap = 0;
+        f = fopen("./ct.lock", "r");
+        if (f == 0) {
+            fprintf(stderr, "ctc: no './ct.lock'; nothing to migrate\n");
+            return 1;
+        }
+        if (ct_PkgTextBufNs::pkgo_text_begin(arena, &out, &outcap) != 0) {
+            fclose(f);
+            fprintf(stderr, "ctc: out of memory\n");
+            return 1;
+        }
+        while ((fr = ct_PkgTextBufNs::pkgo_text_fgets(arena, &line, &linecap, f)) == 1) {
+            ntok = 0;
+            p = line;
+            ll = strlen(line);
+            while (ll > 0 && (line[ll - 1] == '\n' || line[ll - 1] == '\r')) {
+                ll = ll - 1;
+                line[ll] = 0;
+            }
+            /* Tokenisation writes NULs into `line`; keep the original text for
+               the rows that are copied through unchanged. */
+            raw = ct_PkgTextBufNs::pkgo_text_dup(arena, line);
+            if (!raw) {
+                rc = -1;
+                break;
+            }
+            while (*p) {
+                while (*p == ' ' || *p == '\t') p++;
+                if (!*p) break;
+                if (ntok < 16) { tok[ntok] = p; ntok++; }
+                while (*p && *p != ' ' && *p != '\t') p++;
+                if (*p) { *p = 0; p++; }
+            }
+            if (ntok == 0 || tok[0][0] == '#') {
+                if (ct_PkgTextBufNs::pkgo_text_cat(arena, &out, &outcap, raw) != 0
+                    || ct_PkgTextBufNs::pkgo_text_cat(arena, &out, &outcap, "\n") != 0) {
+                    rc = -1;
+                    break;
+                }
+                continue;
+            }
+            if (ntok < 7) {
+                fprintf(stderr, "ctc: ct.lock row '%s' is not v2; run 'ct migrate' on the v1 lock\n", tok[0]);
+                rc = 1;
+                continue;
+            }
+            if (strncmp(tok[ntok - 1], "sha256:", 7) != 0) {
+                if (ct_PkgTextBufNs::pkgo_text_cat(arena, &out, &outcap, raw) != 0
+                    || ct_PkgTextBufNs::pkgo_text_cat(arena, &out, &outcap, "\n") != 0) {
+                    rc = -1;
+                    break;
+                }
+                continue;
+            }
+            sdir = ct_PkgStoreNs::pkg_store_pkgdir(tok[0], tok[1]);
+            if (!sdir || ct_PkgStoreNs::pkgo_dir_digest(arena, sdir, vdig, sizeof vdig) != 0) {
+                fprintf(stderr, "ctc: '%s' still has a legacy digest but is not installed; "
+                                "re-run '%s get' for it\n", tok[0], prog);
+                rc = 1;
+                continue;
+            }
+            for (i = 0; i < ntok - 1; i++) {
+                if (i > 0
+                    && ct_PkgTextBufNs::pkgo_text_cat(arena, &out, &outcap, " ") != 0) {
+                    rc = -1;
+                    break;
+                }
+                if (ct_PkgTextBufNs::pkgo_text_cat(arena, &out, &outcap, tok[i]) != 0) {
+                    rc = -1;
+                    break;
+                }
+            }
+            if (ct_PkgTextBufNs::pkgo_text_cat(arena, &out, &outcap, " ") != 0
+                || ct_PkgTextBufNs::pkgo_text_cat(arena, &out, &outcap, vdig) != 0
+                || ct_PkgTextBufNs::pkgo_text_cat(arena, &out, &outcap, "\n") != 0) {
+                rc = -1;
+                break;
+            }
+            changed++;
+        }
+        if (fr < 0) {
+            fclose(f);
+            fprintf(stderr, "ctc: ct.lock line is over 65536 bytes\n");
+            return 1;
+        }
+        fclose(f);
+        if (rc != 0) {
+            return 1;
+        }
+        if (changed == 0) {
+            fprintf(stderr, "ctc: ct.lock is already v2; nothing to migrate\n");
+            return 1;
+        }
+        f = fopen("./ct.lock", "w");
+        if (!f) {
+            fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
+            return 1;
+        }
+        fputs(out, f);
+        if (fclose(f) != 0) {
+            fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
+            return 1;
+        }
+        printf("migrated %d package(s)\n", changed);
+        (void)prog;
+        return 0;
+    }
 int migrate(const char *prog)
 {
         struct Pkg *arena;
@@ -1811,7 +1950,7 @@ int migrate(const char *prog)
     struct DepList deps;
     const char *publisher;
     char *nsroot, *src, *store;
-    char dig[80], cdig[80];
+    char dig[80], cdig[80], vdig[80];
     char *name = ct_PkgTextBufNs::pkgo_row(arena);
     char ver[32], typ[16], commit[64];
     struct stat st;
@@ -1845,10 +1984,9 @@ int migrate(const char *prog)
     else
         rewind(f);
     if (fmt == 2) {
-        free(out);
-        fprintf(stderr, "ctc: ct.lock is already v2; nothing to migrate\n");
         fclose(f);
-        return 1;
+        free(out);
+        return self->migrate_v2_legacy(prog);
     }
     nrow = 0;
     rc = 0;
@@ -1906,13 +2044,29 @@ int migrate(const char *prog)
             rc = 1;
             continue;
         }
-        if (ct_PkgStoreNs::pkgo_dir_digest(arena, src, cdig, sizeof cdig) != 0
-            || strcmp(cdig, dig) != 0) {
+        /* SH-175: a v1 lock row is checked against the old v1 stream once,
+           then the row is re-pinned with the framed v2 digest. A v2 row is
+           checked against v2 directly. Neither path compares a v1 value with
+           a v2 value. */
+        if (strncmp(dig, "sha256:", 7) == 0) {
+            if (ct_PkgStoreNs::pkgo_dir_digest_mode(arena, src, cdig, sizeof cdig, 1) != 0
+                || strcmp(cdig, dig) != 0) {
+                fprintf(stderr, "ctc: '%s' does not match ct.lock\n", name);
+                rc = 1;
+                continue;
+            }
+        } else if (ct_PkgStoreNs::pkgo_dir_digest(arena, src, cdig, sizeof cdig) != 0
+                   || strcmp(cdig, dig) != 0) {
             fprintf(stderr, "ctc: '%s' does not match ct.lock\n", name);
             rc = 1;
             continue;
         }
-        store = ct_PkgStoreNs::pkg_store_commit(src, publisher, name, ver, nsroot, dig);
+        if (ct_PkgStoreNs::pkgo_dir_digest(arena, src, vdig, sizeof vdig) != 0) {
+            fprintf(stderr, "ctc: cannot compute the framed digest of '%s'\n", name);
+            rc = 1;
+            continue;
+        }
+        store = ct_PkgStoreNs::pkg_store_commit(src, publisher, name, ver, nsroot, vdig);
         if (!store) {
             rc = 1;
             continue;
@@ -1920,7 +2074,7 @@ int migrate(const char *prog)
         for (;;) {
             w = snprintf(out + outlen, (size_t)(outcap - outlen),
                          "%s/%s %s git - %s %s %s\n", publisher, name, ver,
-                         commit[0] ? commit : "-", nsroot, dig);
+                         commit[0] ? commit : "-", nsroot, vdig);
             if (w < 0) {
                 free(out);
                 fclose(f);

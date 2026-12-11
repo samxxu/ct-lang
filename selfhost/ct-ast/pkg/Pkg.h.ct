@@ -1152,6 +1152,12 @@ pub static int ct_pkg_lock_roots(const char *prog, int locked, char ***roots, in
                 return 1;
             }
             if (locked) {
+                if (strncmp(lrows[i].dig, "sha256:", 7) == 0) {
+                    fprintf(stderr, "ctc: '%s' has a legacy v1 tree digest in ct.lock; "
+                                    "run 'ct migrate' to re-pin it as sha256v2:\n",
+                            lrows[i].full);
+                    return 1;
+                }
                 if (ct_PkgStoreNs::pkgo_dir_digest(&g_pkg, sdir, sdig, sizeof sdig) != 0
                     || strcmp(sdig, lrows[i].dig) != 0) {
                     fprintf(stderr, "ctc: '%s' does not match ct.lock\n", lrows[i].full);

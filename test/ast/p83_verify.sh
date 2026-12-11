@@ -33,19 +33,19 @@ mkdir -p "$work/home" "$work/proj" "$work/bin"
 
 cat >"$work/legal.index" <<EOF
 # a legal six-field index
-util 1.0.0 acme https://example.invalid/acme/util v1.0.0 sha256:$D
-util 1.1.0 acme https://example.invalid/acme/util v1.1.0 sha256:$D
-std 0.20.0 ct https://github.com/ct-pkg/std v0.20.0 sha256:$D
+util 1.0.0 acme https://example.invalid/acme/util v1.0.0 sha256v2:$D
+util 1.1.0 acme https://example.invalid/acme/util v1.1.0 sha256v2:$D
+std 0.20.0 ct https://github.com/ct-pkg/std v0.20.0 sha256v2:$D
 EOF
 
 cat >"$work/bad.index" <<EOF
 # line 1 is legal; 2-6 are one bad row each
-util 1.0.0 acme https://example.invalid/acme/util v1.0.0 sha256:$D
-old 1.0.0 https://example.invalid/acme/old v1.0.0 sha256:$D
+util 1.0.0 acme https://example.invalid/acme/util v1.0.0 sha256v2:$D
+old 1.0.0 https://example.invalid/acme/old v1.0.0 sha256v2:$D
 short 1.0.0 acme https://example.invalid/x
-dig 1.0.0 acme https://example.invalid/x v1.0.0 sha256:ABCDEF
-tag 1.0.0 acme https://example.invalid/x v2.0.0 sha256:$D
-util 1.0.0 acme https://example.invalid/acme/util v1.0.0 sha256:$D
+dig 1.0.0 acme https://example.invalid/x v1.0.0 sha256v2:ABCDEF
+tag 1.0.0 acme https://example.invalid/x v2.0.0 sha256v2:$D
+util 1.0.0 acme https://example.invalid/acme/util v1.0.0 sha256v2:$D
 EOF
 
 runv() {   # runv <cwd> <stdout> <stderr> <args...>

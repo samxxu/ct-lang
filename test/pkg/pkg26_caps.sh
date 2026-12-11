@@ -51,7 +51,7 @@ done
 printf '%s x v0.1.0\n' "$big" >"$work/digest.list"
 if "$ct" index refresh --packages "$work/digest.list" \
         --out "$work/digest.index" >"$work/digest.out" 2>&1; then
-    if grep -q '^bigfiles 0\.1\.0 ct x v0\.1\.0 sha256:' "$work/digest.index"; then
+    if grep -q '^bigfiles 0\.1\.0 ct x v0\.1\.0 sha256v2:' "$work/digest.index"; then
         ok "digest: 4100 files hash into one index row"
     else
         bad "digest: index row missing or malformed: $(head -1 "$work/digest.index")"

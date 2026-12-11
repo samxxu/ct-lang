@@ -78,7 +78,7 @@ if "$ct" index refresh --packages "$work/packages.list" --out "$work/probe.index
         >"$work/refresh.out" 2>&1; then
     if "$ct" index verify "$work/probe.index" >"$work/iverify.out" 2>&1 \
             && grep -q 'index verify: OK (1 rows)' "$work/iverify.out" \
-            && grep -q '^probe 0.1.0 ct https://example.invalid/probe v0.1.0 sha256:' \
+            && grep -q '^probe 0.1.0 ct https://example.invalid/probe v0.1.0 sha256v2:' \
                      "$work/probe.index"; then
         ok "ct index refresh walks a ${#deep}-byte package directory"
     else

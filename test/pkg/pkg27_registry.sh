@@ -121,7 +121,7 @@ if [ -f "$cthome/pkg/ct/std/0.20.0/ct.pkg" ]; then
 else
     bad "registry store" "missing $cthome/pkg/ct/std/0.20.0/ct.pkg"
 fi
-if grep -Eq "^ct/std 0\.20\.0 git file://.*/official/std [0-9a-f]{40} \. sha256:[0-9a-f]{64}$" \
+if grep -Eq "^ct/std 0\.20\.0 git file://.*/official/std [0-9a-f]{40} \. sha256v2:[0-9a-f]{64}$" \
         "$work/p1/ct.lock" 2>/dev/null; then
     ok "ct.lock pins ct/std 0.20.0 to the registry source"
 else
@@ -139,7 +139,7 @@ if run_get "$work/p2" "file://$work/mirror" get std \
 else
     bad "ct get std with a mirror registry" "non-zero exit: $(cat "$work/a2.err")"
 fi
-if grep -Eq "^ct/std 0\.21\.0 git file://.*/mirror/std [0-9a-f]{40} \. sha256:[0-9a-f]{64}$" \
+if grep -Eq "^ct/std 0\.21\.0 git file://.*/mirror/std [0-9a-f]{40} \. sha256v2:[0-9a-f]{64}$" \
         "$work/p2/ct.lock" 2>/dev/null; then
     ok "the mirror registry changes the locked source"
 else
@@ -183,7 +183,7 @@ if ( cd "$work/p5" || exit 1
          GIT_CONFIG_VALUE_0="https://pkg27.invalid/" \
          "$ct" get "https://pkg27.invalid/extra@^0.1.0" \
          >"$work/a5.out" 2>"$work/a5.err" ) \
-   && grep -Eq "^ct/extra 0\.1\.0 git https://pkg27\.invalid/extra [0-9a-f]{40} \. sha256:[0-9a-f]{64}$" \
+   && grep -Eq "^ct/extra 0\.1\.0 git https://pkg27\.invalid/extra [0-9a-f]{40} \. sha256v2:[0-9a-f]{64}$" \
         "$work/p5/ct.lock" 2>/dev/null; then
     ok "an explicit git URL keeps its own locator"
 else

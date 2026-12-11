@@ -629,6 +629,7 @@ struct pkg_PkgInstallFetchOps_iface {
 };
 
 struct pkg_PkgInstallMainOps_vtbl {
+    int (*migrate_v2_legacy)(void *, const char *);
     int (*migrate)(void *, const char *);
     int (*get_main)(void *, int, char * *);
     int (*install_main)(void *, int, char * *);

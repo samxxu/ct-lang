@@ -36,7 +36,7 @@ export no_proxy=127.0.0.1,localhost
 pin_tag="v0.20.0"
 # An arbitrary digest that the local fixtures never reproduce: it only has to
 # make `--refresh` reach the digest check.
-pin_digest="sha256:60d2e7dd157facc775e80d45e6769c4f2bfe7273feed6af7ccba9676d8ae42a7"
+pin_digest="sha256v2:60d2e7dd157facc775e80d45e6769c4f2bfe7273feed6af7ccba9676d8ae42a7"
 
 mkrepo() { # <dir> <tag>
     mkdir -p "$1"

@@ -809,23 +809,29 @@ int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, struct pkg_LockRow * 
         if (strcmp(tok[0], "std/std") == 0)         {
             fprintf(stderr, "ctc: warning: ct.lock uses the legacy publisher 'std' ""('std/std'); remove the row or re-add the dependency ""with an explicit source\n");
         }
-        if ((!ct_pkg_ct_PkgMetaIndexNs_sha_hex_ok(tok[6])))         {
-            fprintf(stderr, "ctc: '%s' has an unsupported digest '%s' in ct.lock; re-run '%s get' to regenerate\n", tok[0], tok[6], prog);
+        if (strncmp(tok[6], "sha256:", 7) == 0)         {
+            fprintf(stderr, "ctc: '%s' has a legacy v1 tree digest (%s) in ct.lock; ""run '%s migrate' to re-pin it as sha256v2:\n", tok[0], tok[6], prog);
             rc = 1;
         }
         else         {
-            if ((vdir = ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(tok[0], tok[1])) == 0)             {
+            if ((!ct_pkg_ct_PkgMetaIndexNs_sha_hex_ok(tok[6])))             {
+                fprintf(stderr, "ctc: '%s' has an unsupported digest '%s' in ct.lock; re-run '%s get' to regenerate\n", tok[0], tok[6], prog);
                 rc = 1;
             }
             else             {
-                if (ct_pkg_ct_PkgStoreNs_pkgo_dir_digest((&pkg_g_pkg), vdir, vdig, sizeof(vdig)) != 0)                 {
-                    fprintf(stderr, "ctc: '%s' is not installed at '%s'\n", tok[0], vdir);
+                if ((vdir = ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(tok[0], tok[1])) == 0)                 {
                     rc = 1;
                 }
                 else                 {
-                    if (strcmp(vdig, tok[6]) != 0)                     {
-                        fprintf(stderr, "ctc: '%s' does not match ct.lock (store %s, lock %s)\n", tok[0], vdig, tok[6]);
+                    if (ct_pkg_ct_PkgStoreNs_pkgo_dir_digest((&pkg_g_pkg), vdir, vdig, sizeof(vdig)) != 0)                     {
+                        fprintf(stderr, "ctc: '%s' is not installed at '%s'\n", tok[0], vdir);
                         rc = 1;
+                    }
+                    else                     {
+                        if (strcmp(vdig, tok[6]) != 0)                         {
+                            fprintf(stderr, "ctc: '%s' does not match ct.lock (store %s, lock %s)\n", tok[0], vdig, tok[6]);
+                            rc = 1;
+                        }
                     }
                 }
             }
@@ -857,7 +863,7 @@ int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, struct pkg_LockRow * 
     return rc;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:287 */
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:292 */
 int ct_pkg_ct_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap) {
     FILE * f;
     char * line;
@@ -926,7 +932,7 @@ int ct_pkg_ct_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p 
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:348 */
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:353 */
 int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog) {
     FILE * f;
     char * buf;
@@ -1066,13 +1072,13 @@ int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog) {
     return 1;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:473 */
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:478 */
 int ct_pkg_ct_PkgLockNs_pkg_update(const char * prog) {
     (void)(prog);
     return ct_pkg_ct_PkgLockNs_pkg_update_v2(prog);
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:481 */
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:486 */
 int ct_pkg_ct_PkgLockNs_pkg_verify_strict() {
     FILE * f;
     char * line;
@@ -1144,7 +1150,7 @@ int ct_pkg_ct_PkgLockNs_pkg_verify_strict() {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:542 */
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:547 */
 int ct_pkg_ct_PkgLockNs_pkg_verify(const char * prog, int strict) {
     struct pkg_LockRow * lrows;
     int nlock;
@@ -1162,7 +1168,7 @@ int ct_pkg_ct_PkgLockNs_pkg_verify(const char * prog, int strict) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.h.ct:558 */
+/* selfhost/ct-ast/pkg/PkgLock.h.ct:563 */
 int ct_pkg_ct_PkgLockNs_manifest_strict_default() {
     FILE * f;
     char * line;

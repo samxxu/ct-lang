@@ -374,7 +374,7 @@ def behavior(work, env):
     lpath = os.path.join(s2, "proj", "ct.lock")
     lock = open(lpath, "r", encoding="utf-8").read() if os.path.exists(lpath) else ""
     good = (r0.returncode == 0 and r.returncode == 0
-            and re.search(r"^ct/gutil 0\.1\.0 git https://example\.invalid/gutil [0-9a-f]{40} \. sha256:[0-9a-f]{64}$", lock, re.M)
+            and re.search(r"^ct/gutil 0\.1\.0 git https://example\.invalid/gutil [0-9a-f]{40} \. sha256v2:[0-9a-f]{64}$", lock, re.M)
             and os.path.exists(os.path.join(cthome, "pkg", "ct", "gutil", "0.1.0", "ct.pkg"))
             and b"resolved   ct/gutil 0.1.0" in r.stdout)
     if good:

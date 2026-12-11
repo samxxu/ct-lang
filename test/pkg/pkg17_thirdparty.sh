@@ -157,7 +157,7 @@ fi
 # spelling (contract IV-5/IV-7), so it must stay green here. The probe asserts
 # both halves of that boundary instead of pretending verify fetches the tree.
 if verify bad-digest 0 "content-wrong digest is structurally valid"; then
-    if grep -Eq '^hello 0\.1\.0 demo \.\./git/hello\.git v0\.1\.0 sha256:[0-9a-f]{64}$' \
+    if grep -Eq '^hello 0\.1\.0 demo \.\./git/hello\.git v0\.1\.0 sha256v2:[0-9a-f]{64}$' \
         "$fx/index/bad-digest"; then
         ok "bad-digest is sha256 + 64 lowercase hex (format valid)"
     else
@@ -166,12 +166,12 @@ if verify bad-digest 0 "content-wrong digest is structurally valid"; then
 fi
 # A malformed digest *is* a verify line error; this keeps the IV-5 category
 # covered without confusing it with the content mismatch above.
-sed 's/sha256:[0-9a-f][0-9a-f]*/sha256:XYZ/' "$fx/index/six" >"$work/bad-format.index"
+sed 's/sha256v2:[0-9a-f][0-9a-f]*/sha256v2:XYZ/' "$fx/index/six" >"$work/bad-format.index"
 env -u CT_INDEX -u CT_HOME -u HOME "$ct" index verify "$work/bad-format.index" \
     >"$work/badfmt.out" 2>"$work/badfmt.err"
 rc=$?
 if [ "$rc" -eq 1 ] \
-   && grep -Fq 'line 1: digest: index digest must be sha256:<64 lowercase hex>' \
+   && grep -Fq 'line 1: digest: index digest must be sha256v2:<64 lowercase hex>' \
         "$work/badfmt.out"; then
     ok "malformed digest is a line-1 digest error"
 else

@@ -67,19 +67,19 @@ RD=$(tail -1 "$work/seed/ct.lock" | awk '{ print $NF }')
 # Fixtures. `EXTRA` is the seventh field; the other four break one identity
 # rule each while keeping six fields.
 cat >"$work/seven.index" <<EOF
-foo 0.1.0 pub file://$work/nope v0.1.0 sha256:$D EXTRA
+foo 0.1.0 pub file://$work/nope v0.1.0 sha256v2:$D EXTRA
 EOF
 cat >"$work/badtag.index" <<EOF
-foo 0.1.0 pub file://$work/nope v9.9.9 sha256:$D
+foo 0.1.0 pub file://$work/nope v9.9.9 sha256v2:$D
 EOF
 cat >"$work/badpub.index" <<EOF
-foo 0.1.0 local file://$work/nope v0.1.0 sha256:$D
+foo 0.1.0 local file://$work/nope v0.1.0 sha256v2:$D
 EOF
 cat >"$work/badname.index" <<EOF
-Foo 0.1.0 acme file://$work/nope v0.1.0 sha256:$D
+Foo 0.1.0 acme file://$work/nope v0.1.0 sha256v2:$D
 EOF
 cat >"$work/badver.index" <<EOF
-foo 1.0 acme file://$work/nope v1.0 sha256:$D
+foo 1.0 acme file://$work/nope v1.0 sha256v2:$D
 EOF
 
 git_fake() { # <n>: a `git` that answers --version and records a real call
@@ -175,7 +175,7 @@ fi
 # --- an unselected bad row does not block the request --------------------
 cat >"$work/mixed.index" <<EOF
 util 1.1.0 acme file://$work/repo v1.1.0 $RD
-util 1.2.0 acme https://example.invalid/acme/util v1.2.0 sha256:$D EXTRA
+util 1.2.0 acme https://example.invalid/acme/util v1.2.0 sha256v2:$D EXTRA
 EOF
 mkdir -p "$work/pmix" "$work/hmix"
 run_get_real mix "$work/mixed.index" 'acme/util@1.1.0'; rc=$?

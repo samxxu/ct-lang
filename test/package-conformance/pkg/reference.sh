@@ -2,7 +2,7 @@
 # PH-83 / S83c: the *shell* side of the package conformance pair.
 #
 # It implements the same read-only rules the CT binary implements, but from
-# scratch and over the same versioned data under test/package-conformance/pkg/v1/:
+# scratch and over the same versioned data under test/package-conformance/pkg/v2/:
 #
 #   reference.sh manifest <package-dir>   PK-1/2/5/8; prints ok|category
 #   reference.sh index <index-file>       IV-1..IV-6; prints "<line>\t<kind>"
@@ -128,7 +128,7 @@ ref_index() {
             printf '%s\ttag-version\n' "$n"
             continue
         fi
-        if ! printf '%s' "$sha" | grep -Eq '^sha256:[0-9a-f]{64}$'; then
+        if ! printf '%s' "$sha" | grep -Eq '^sha256v2:[0-9a-f]{64}$'; then
             printf '%s\tdigest\n' "$n"
             continue
         fi
@@ -162,24 +162,29 @@ ref_digest() {
     }
     (
         cd "$d" || exit 1
+        LC_ALL=C
+        export LC_ALL
+        printf 'ct-tree-v2\n'
         find . -mindepth 1 \
             \( -type d \( -name .git -o -name vendor -o -name .ctcache \) -prune \) -o \
-            \( -type d -print -o -type f -print \)
-    ) | sed 's|^\./||' | LC_ALL=C sort | {
-        while IFS= read -r p; do
-            printf '%s\n' "$p"
-            if [ -d "$d/$p" ]; then
-                printf 'd'
-            else
-                printf '%s' "$(mode_of "$d/$p")"
-                printf 'f'
-                cat "$d/$p"
-            fi
-        done
-    } | {
+            \( -type d -print -o -type f -print \) |
+            sed 's|^\./||' |
+            LC_ALL=C sort |
+            while IFS= read -r p; do
+                printf '%s:%s' "${#p}" "$p"
+                if [ -d "$p" ]; then
+                    printf 'd'
+                else
+                    mode=$(mode_of "$p")
+                    size=$(wc -c <"$p" | tr -d ' ')
+                    printf '%s:%sf%s:' "${#mode}" "$mode" "$size"
+                    cat "$p"
+                fi
+            done
+    ) | {
         # shellcheck disable=SC2086
         $hasher
-    } | awk '{ print "sha256:" $1 }'
+    } | awk '{ print "sha256v2:" $1 }'
 }
 
 cmd=${1:-}

@@ -4,7 +4,7 @@
 #
 #   bash test/package-conformance/pkg/run.sh [--ct <binary>] [--data <dir>]
 #
-# The same data (test/package-conformance/pkg/v1/) feeds both implementations:
+# The same data (test/package-conformance/pkg/v2/) feeds both implementations:
 #   manifests/cases.tsv        legal/illegal ct.pkg (PK-1/2/5/8 categories)
 #   index/{legal,illegal}.index index rows + cases.tsv (IV-1..IV-6)
 #   digest/vector{1,2,3}/      the three contract §3.3 trees
@@ -13,7 +13,7 @@
 # A difference between CT and the reference is a failure unless it is listed in
 # differences.md (wording only is already normalised away: the runner compares
 # exit codes and categories, not diagnostic sentences). The data is versioned;
-# a new format lands as v2 beside this one.
+# v1 stays as historical data; this runner reads v2.
 #
 # Exit: 0 every case agrees, 1 at least one mismatch, 2 usage/prerequisite.
 set -u
@@ -22,7 +22,7 @@ export LC_ALL
 
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 root=$(cd -- "$here/../../.." && pwd)
-data="$here/v1"
+data="$here/v2"
 ct=${CT_BIN:-}
 
 while [ $# -gt 0 ]; do

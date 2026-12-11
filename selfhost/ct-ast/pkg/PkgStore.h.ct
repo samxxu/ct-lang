@@ -191,18 +191,61 @@ pub static void sha256_hex(const struct Sha256 *s, char *out)
 }
 struct ct_PkgShaNs;
 impl ct_PkgShaNs {
+/* SH-175 v2 framing: a record is
+ *
+ *   <path-len>:<path><type><mode-len>:<mode>[<bytes-len>:<bytes>]
+ *
+ * Every variable field is length-prefixed, so a file's bytes cannot spell a
+ * neighbouring record header and split/merge cannot preserve the stream. The
+ * length prefixes use canonical decimal (no leading zero) and a ':' that the
+ * parser fixes by the declared length. `sha_paths_check` rejects an empty,
+ * absolute, duplicate or over-TEXT_LIMIT path before the stream starts. */
 pub static int sha256_file(struct Sha256 *s, const char *rel, const char *path,
-                       const struct stat *st)
+                       const struct stat *st, int v1)
 {
     FILE *f;
     int c;
     unsigned char b;
+    unsigned char buf[4096];
     char mode[16];
+    char hdr[64];
     int ml;
+    size_t plen, got, want;
+    unsigned long total, size;
 
-    ct_PkgShaNs::sha256_update(s, (const unsigned char *)rel, strlen(rel));
-    b = (unsigned char)'\n';
-    ct_PkgShaNs::sha256_update(s, &b, 1);
+    if (v1) {
+        /* SH-175 migration only: the old v1 stream, recomputed by `ct migrate`
+           once to validate a legacy lock row before re-pinning it as v2. */
+        ct_PkgShaNs::sha256_update(s, (const unsigned char *)rel, strlen(rel));
+        b = (unsigned char)'\n';
+        ct_PkgShaNs::sha256_update(s, &b, 1);
+        if (S_ISDIR(st->st_mode)) {
+            b = (unsigned char)'d';
+            ct_PkgShaNs::sha256_update(s, &b, 1);
+            return 0;
+        }
+        ml = snprintf(mode, sizeof mode, "%o", (unsigned)(st->st_mode & 0111u));
+        if (ml > 0) ct_PkgShaNs::sha256_update(s, (const unsigned char *)mode, (size_t)ml);
+        b = (unsigned char)'f';
+        ct_PkgShaNs::sha256_update(s, &b, 1);
+        f = fopen(path, "rb");
+        if (!f) return -1;
+        c = fgetc(f);
+        while (c != EOF) {
+            b = (unsigned char)c;
+            ct_PkgShaNs::sha256_update(s, &b, 1);
+            c = fgetc(f);
+        }
+        fclose(f);
+        return 0;
+    }
+
+    plen = strlen(rel);
+    if (plen == 0 || plen >= (size_t)TEXT_LIMIT) return -1;
+    if (rel[0] == '/') return -1;
+    snprintf(hdr, sizeof hdr, "%lu:", (unsigned long)plen);
+    ct_PkgShaNs::sha256_update(s, (const unsigned char *)hdr, strlen(hdr));
+    ct_PkgShaNs::sha256_update(s, (const unsigned char *)rel, plen);
     if (S_ISDIR(st->st_mode)) {
         /* A directory row only names the entry. Its mode is deliberately not
            hashed: the store copies into 0700 directories (SEC-23), so a
@@ -216,19 +259,31 @@ pub static int sha256_file(struct Sha256 *s, const char *rel, const char *path,
        previously 0644 package therefore changes the digest; the owner/group/
        other read-write bits are canonicalised by the store by design. */
     ml = snprintf(mode, sizeof mode, "%o", (unsigned)(st->st_mode & 0111u));
-    if (ml > 0) ct_PkgShaNs::sha256_update(s, (const unsigned char *)mode, (size_t)ml);
+    if (ml <= 0 || (size_t)ml >= sizeof mode) return -1;
+    snprintf(hdr, sizeof hdr, "%d:", ml);
+    ct_PkgShaNs::sha256_update(s, (const unsigned char *)hdr, strlen(hdr));
+    ct_PkgShaNs::sha256_update(s, (const unsigned char *)mode, (size_t)ml);
     b = (unsigned char)'f';
     ct_PkgShaNs::sha256_update(s, &b, 1);
+    if (st->st_size < 0) return -1;
+    size = (unsigned long)st->st_size;
+    snprintf(hdr, sizeof hdr, "%lu:", size);
+    ct_PkgShaNs::sha256_update(s, (const unsigned char *)hdr, strlen(hdr));
     f = fopen(path, "rb");
     if (!f) return -1;
-    c = fgetc(f);
-    while (c != EOF) {
-        b = (unsigned char)c;
-        ct_PkgShaNs::sha256_update(s, &b, 1);
-        c = fgetc(f);
+    total = 0;
+    while (total < size) {
+        want = (size - total) > (unsigned long)sizeof buf
+             ? sizeof buf : (size_t)(size - total);
+        got = fread(buf, 1, want, f);
+        if (got == 0) break;
+        ct_PkgShaNs::sha256_update(s, buf, got);
+        total += (unsigned long)got;
     }
-    fclose(f);
-    return 0;
+    /* The declared length is part of the framing: a file that changed while it
+       was hashed is refused rather than folded in with a stale length. */
+    if (total != size || fgetc(f) != EOF) { fclose(f); return -1; }
+    return fclose(f) == 0 ? 0 : -1;
 }
 }
 struct ct_PkgShaNs;
@@ -300,6 +355,42 @@ pub static void sha_paths_free(struct ShaPaths *sp)
     sp->row = 0;
     sp->n = 0;
     sp->cap = 0;
+}
+}
+struct ct_PkgShaNs;
+impl ct_PkgShaNs {
+/* SH-175: the sorted walk list must be a set of non-empty relative paths before
+   its records reach the digest. The walk cannot produce a duplicate in normal
+   use, but the digest itself must not depend on that assumption: an empty path
+   would let a record start with arbitrary attacker bytes, and two equal paths
+   would hash two records under one name. A path at or over TEXT_LIMIT is the
+   over-long record case (sha_copy refuses it too). */
+pub static int sha_paths_check(struct ShaPaths *sp)
+{
+    int i;
+    size_t n;
+    const char *p, *q, *slash;
+    size_t clen;
+
+    for (i = 0; i < sp->n; i++) {
+        p = sp->row[i];
+        if (p == (const char *)0 || p[0] == 0) return -1;
+        n = strlen(p);
+        if (n >= (size_t)TEXT_LIMIT) return -1;
+        if (p[0] == '/') return -1;
+        if (i > 0 && strcmp(sp->row[i - 1], p) == 0) return -1;
+        q = p;
+        for (;;) {
+            slash = strchr(q, '/');
+            clen = slash ? (size_t)(slash - q) : strlen(q);
+            if (clen == 0) return -1;
+            if (clen == 1 && q[0] == '.') return -1;
+            if (clen == 2 && q[0] == '.' && q[1] == '.') return -1;
+            if (slash == (const char *)0) break;
+            q = slash + 1;
+        }
+    }
+    return 0;
 }
 }
 struct ct_PkgShaNs;
@@ -512,7 +603,8 @@ impl ct_PkgStoreNsRecOps for ct_PkgStoreNsRec {
 }
 struct ct_PkgStoreNs;
 impl ct_PkgStoreNs {
-    pub static int pkgo_dir_digest(struct Pkg *self_, const char *dir, char *out, size_t cap)
+    pub static int pkgo_dir_digest_mode(struct Pkg *self_, const char *dir,
+                                        char *out, size_t cap, int v1)
     {
         struct Sha256 sha;
         struct stat st;
@@ -531,12 +623,22 @@ impl ct_PkgStoreNs {
             return -1;
         }
         ct_PkgStoreNs::sha_sort(&sp);
+        if (ct_PkgShaNs::sha_paths_check(&sp) != 0) {
+            fprintf(stderr, "ctc: package tree '%s' has an empty, absolute, "
+                            "duplicate or over-long path\n", dir);
+            ct_PkgShaNs::sha_paths_free(&sp);
+            return -1;
+        }
         ct_PkgShaNs::sha256_init(&sha);
+        /* v2 adds a domain marker once per tree; v1 is recomputed only by the
+           explicit `ct migrate` bridge and keeps its original stream. */
+        if (!v1) ct_PkgShaNs::sha256_update(&sha, (const unsigned char *)"ct-tree-v2\n", 11);
         rc = 0;
         for (i = 0; i < sp.n; i++) {
             full = ct_PkgShaNs::sha_join(dir, sp.row[i]);
             if (!full) { rc = -1; break; }
-            if (lstat(full, &st) != 0 || ct_PkgShaNs::sha256_file(&sha, sp.row[i], full, &st) != 0) {
+            if (lstat(full, &st) != 0
+                || ct_PkgShaNs::sha256_file(&sha, sp.row[i], full, &st, v1) != 0) {
                 free(full);
                 rc = -1;
                 break;
@@ -547,9 +649,16 @@ impl ct_PkgStoreNs {
         if (rc != 0) return -1;
         ct_PkgShaNs::sha256_final(&sha);
         ct_PkgShaNs::sha256_hex(&sha, hex);
-        w = snprintf(out, cap, "sha256:%s", hex);
+        w = snprintf(out, cap, v1 ? "sha256:%s" : "sha256v2:%s", hex);
         if (w < 0 || (size_t)w >= cap) return -1;
         return 0;
+    }
+}
+struct ct_PkgStoreNs;
+impl ct_PkgStoreNs {
+    pub static int pkgo_dir_digest(struct Pkg *self_, const char *dir, char *out, size_t cap)
+    {
+        return ct_PkgStoreNs::pkgo_dir_digest_mode(self_, dir, out, cap, 0);
     }
 }
 struct ct_PkgStoreNs;
@@ -660,6 +769,19 @@ pub static char *pkg_store_commit(const char *src, const char *publisher, const 
     struct stat st;
     size_t n;
 
+    /* SH-175: a v1 digest is readable, but it never authorises a store write or
+       a "same version, same bytes" no-op. The caller must migrate it first. */
+    if (strncmp(dig, "sha256:", 7) == 0) {
+        fprintf(stderr, "ctc: the tree digest for '%s/%s %s' is legacy (sha256:); "
+                        "run 'ct migrate' or re-run 'ct get' to pin sha256v2:\n",
+                publisher, name, ver);
+        return (char *)0;
+    }
+    if (strncmp(dig, "sha256v2:", 9) != 0) {
+        fprintf(stderr, "ctc: the tree digest for '%s/%s %s' is not sha256v2:<64 hex>\n",
+                publisher, name, ver);
+        return (char *)0;
+    }
     if (ct_PkgStoreNs::pkg_identity_check(src, publisher, name, nsroot) != 0) return (char *)0;
     store = ct_PkgStoreNs::pkg_store_dir(publisher, name, ver);
     if (!store) return (char *)0;

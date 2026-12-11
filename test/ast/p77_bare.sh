@@ -40,7 +40,7 @@ mkrepo() { # <dir> <name> <publisher> <version> <tag>
     )
 }
 
-digest_of() { # <dir> -> sha256:... of its tree
+digest_of() { # <dir> -> sha256v2:... of its tree
     d="$work/dig.$$.$(basename "$1")"
     mkdir -p "$d/home" "$d/proj"
     printf 'name = demo\nversion = 0.1.0\n' >"$d/proj/ct.pkg"
@@ -77,7 +77,7 @@ proj "$work/p1"
     CT_REGISTRY="file://$work/official" \
     "$ctast" get std >"$work/a.out" 2>"$work/a.err" )
 if [ $? -eq 0 ] \
-   && grep -Eq '^ct/std 0\.20\.0 git file://.*/official/std [0-9a-f]{40} \. sha256:[0-9a-f]{64}$' \
+   && grep -Eq '^ct/std 0\.20\.0 git file://.*/official/std [0-9a-f]{40} \. sha256v2:[0-9a-f]{64}$' \
         "$work/p1/ct.lock" \
    && [ -f "$work/h1/pkg/ct/std/0.20.0/ct.pkg" ]; then
     ok "bare std resolves through CT_REGISTRY"

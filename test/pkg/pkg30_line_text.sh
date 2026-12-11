@@ -35,7 +35,7 @@ fail=0
 ok()  { printf '  ok    %s\n' "$*"; }
 bad() { fail=$((fail + 1)); printf '  FAIL  %s\n' "$*"; }
 
-dig="sha256:$(awk 'BEGIN { for (i = 0; i < 64; i++) printf "a" }')"
+dig="sha256v2:$(awk 'BEGIN { for (i = 0; i < 64; i++) printf "a" }')"
 longurl="https://example.invalid/$(awk 'BEGIN { for (i = 0; i < 1300; i++) printf "p" }')"
 
 # --- 1) one legal row longer than the old 1024-byte line -------------------

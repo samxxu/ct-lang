@@ -53,18 +53,20 @@ fi
 say "ct: $ct"
 "$ct" -v 2>/dev/null | head -1 || true
 
-# Contract section 3.3 digest, implemented independently of `ct` so the probe
+# SH-175 v2 tree digest, implemented independently of `ct` so the probe
 # proves the generator shares the consumer algorithm instead of trusting it.
+# A record is `<path-len>:<path>` followed by `d` for a directory, or
+# `<mode-len>:<mode>f<bytes-len>:<bytes>` for a file; the tree starts with
+# the `ct-tree-v2\n` domain marker.
 if command -v shasum >/dev/null 2>&1; then
-    hash_stdin() { shasum -a 256 | awk '{print "sha256:" $1}'; }
+    hash_stdin() { shasum -a 256 | awk '{print "sha256v2:" $1}'; }
 elif command -v sha256sum >/dev/null 2>&1; then
-    hash_stdin() { sha256sum | awk '{print "sha256:" $1}'; }
+    hash_stdin() { sha256sum | awk '{print "sha256v2:" $1}'; }
 else
     echo "pkg18: need shasum or sha256sum" >&2
     exit 1
 fi
-# Contract section 3.3 (SEC-23/F19b): directories contribute a "d" row; regular
-# files contribute their executable bits and a "f" marker before the bytes.
+# SEC-23/F19b: only the executable bits survive the store normalisation.
 if stat -f %Lp / >/dev/null 2>&1; then
     perm_of() { stat -f %Lp "$1"; }
 else
@@ -73,6 +75,9 @@ fi
 digest_dir() {
     (
         cd "$1" || exit 1
+        LC_ALL=C
+        export LC_ALL
+        printf 'ct-tree-v2\n'
         find . \( -name .git -o -name vendor -o -name .ctcache \) -prune \
             -o -print |
             sed 's#^\./##' |
@@ -80,12 +85,15 @@ digest_dir() {
             while IFS= read -r f; do
                 [ "$f" = "." ] && continue
                 [ -n "$f" ] || continue
+                printf '%s:%s' "${#f}" "$f"
                 if [ -d "$f" ]; then
-                    printf '%s\nd' "$f"
+                    printf 'd'
                 else
                     m=$((0$(perm_of "$f")))
                     x=$((m & 0111))
-                    printf '%s\n%of' "$f" "$x"
+                    mode=$(printf '%o' "$x")
+                    size=$(wc -c <"$f" | tr -d ' ')
+                    printf '%s:%sf%s:' "${#mode}" "$mode" "$size"
                     cat "$f"
                 fi
             done

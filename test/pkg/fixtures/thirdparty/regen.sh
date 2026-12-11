@@ -21,19 +21,17 @@ here=$(cd "$(dirname "$0")" && pwd)
 cd "$here" || exit 1
 
 if command -v shasum >/dev/null 2>&1; then
-    hash_stdin() { shasum -a 256 | awk '{print "sha256:" $1}'; }
+    hash_stdin() { shasum -a 256 | awk '{print "sha256v2:" $1}'; }
 elif command -v sha256sum >/dev/null 2>&1; then
-    hash_stdin() { sha256sum | awk '{print "sha256:" $1}'; }
+    hash_stdin() { sha256sum | awk '{print "sha256v2:" $1}'; }
 else
     echo "regen.sh: need shasum or sha256sum" >&2
     exit 1
 fi
 
-# Contract section 3.3 (SEC-23/F19b): paths sorted byte-wise. A directory
-# contributes "<relative path>\nd". A regular file contributes
-# "<relative path>\n" + its executable bits in octal + "f" + its bytes. The
-# store canonicalises owner/group/other read-write bits to 0600/0700, so only
-# the executable bits are part of the digest.
+# SH-175 v2 framing: `<path-len>:<path>` then `d` for a directory, or
+# `<mode-len>:<mode>f<bytes-len>:<bytes>` for a file. The tree starts with the
+# `ct-tree-v2\n` domain marker; only the executable bits are hashed.
 if stat -f %Lp / >/dev/null 2>&1; then
     perm_of() { stat -f %Lp "$1"; }
 else
@@ -42,6 +40,9 @@ fi
 digest_dir() {
     (
         cd "$1" || exit 1
+        LC_ALL=C
+        export LC_ALL
+        printf 'ct-tree-v2\n'
         find . \( -name .git -o -name vendor -o -name .ctcache \) -prune \
             -o -print |
             sed 's#^\./##' |
@@ -49,12 +50,15 @@ digest_dir() {
             while IFS= read -r f; do
                 [ "$f" = "." ] && continue
                 [ -n "$f" ] || continue
+                printf '%s:%s' "${#f}" "$f"
                 if [ -d "$f" ]; then
-                    printf '%s\nd' "$f"
+                    printf 'd'
                 else
                     m=$((0$(perm_of "$f")))
                     x=$((m & 0111))
-                    printf '%s\n%of' "$f" "$x"
+                    mode=$(printf '%o' "$x")
+                    size=$(wc -c <"$f" | tr -d ' ')
+                    printf '%s:%sf%s:' "${#mode}" "$mode" "$size"
                     cat "$f"
                 fi
             done
@@ -169,7 +173,7 @@ commit_ct=$(repo_commit git/ct-hello.git 0.1.0)
 
 row_six="hello 0.1.0 demo ../git/hello.git v0.1.0 $dig_hello"
 row_five="hello 0.1.0 ../git/hello.git v0.1.0 $dig_hello"
-row_bad="hello 0.1.0 demo ../git/hello.git v0.1.0 sha256:0000000000000000000000000000000000000000000000000000000000000000"
+row_bad="hello 0.1.0 demo ../git/hello.git v0.1.0 sha256v2:0000000000000000000000000000000000000000000000000000000000000000"
 row_ct="hello 0.1.0 ct ../git/ct-hello.git v0.1.0 $dig_ct"
 row_acme="hello 0.1.0 acme ../git/acme-hello.git v0.1.0 $dig_acme"
 row_two="$row_six

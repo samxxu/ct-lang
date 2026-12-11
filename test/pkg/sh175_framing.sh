@@ -204,10 +204,13 @@ echo "== SH-175: tree-record shape negatives =="
 # A small CT harness calls the same public validator the walk uses. It covers
 # an empty path, a duplicate sorted path and an over-TEXT_LIMIT path, none of
 # which a filesystem can materialise.
-( cd "$work" && CT_CORE_DIR="$root/lib/core" "$ctast" build \
+mkdir -p "$work/uc" || exit 1
+( cd "$work" && CT_CORE_DIR="$root/lib/core" "$ctast" build --emit-c \
     -I "$root/selfhost/ct-ast" "$root/test/pkg/sh175_paths.ct" \
-    -o "$work/sh175_paths" >"$work/u.build" 2>&1 )
-if [ $? -eq 0 ]; then
+    -o "$work/uc" >"$work/u.build" 2>&1 )
+if [ $? -eq 0 ] && cc -std=c99 -Wall -Wextra -D_DEFAULT_SOURCE \
+        -I "$work/uc" -I "$root/selfhost/ct-ast/pkg" -I "$root/lib/core" \
+        "$work"/uc/*.c -o "$work/sh175_paths" >>"$work/u.build" 2>&1; then
     if "$work/sh175_paths" >"$work/u.out" 2>"$work/u.err"; then
         ok "record-shape negatives (empty/duplicate/oversized) are rejected"
     else

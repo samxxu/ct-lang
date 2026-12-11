@@ -381,12 +381,23 @@ pub static int index_legacy_msg(char **out, int *outcap, const char *spec, const
 }
 struct ct_PkgMetaIndexNs;
 impl ct_PkgMetaIndexNs {
+/* SH-175: both spellings parse. `sha256v2:` is the current framed tree digest;
+   `sha256:` is the legacy v1 stream and is recognised so the consumers can
+   refuse it with a migration diagnostic instead of treating it as a typo. */
 pub static int sha_hex_ok(const char *s)
 {
-    int i;
-    if (strncmp(s, "sha256:", 7) != 0) return 0;
-    if (strlen(s) != 71) return 0;
-    for (i = 7; i < 71; i++) {
+    int i, off, len;
+    if (strncmp(s, "sha256v2:", 9) == 0) {
+        off = 9;
+        len = 73;
+    } else if (strncmp(s, "sha256:", 7) == 0) {
+        off = 7;
+        len = 71;
+    } else {
+        return 0;
+    }
+    if (strlen(s) != (size_t)len) return 0;
+    for (i = off; i < len; i++) {
         if ((s[i] >= '0' && s[i] <= '9') || (s[i] >= 'a' && s[i] <= 'f')) continue;
         return 0;
     }
@@ -431,9 +442,16 @@ pub static int index_row_check(char *tok[8], int ntok, const char *legacy_spec,
         pkg_text_setf(&g_pkg, msg, msgcap, "index tag '%s' must be 'v%s'", tok[4], tok[1]);
         return 2;
     }
+    if (strncmp(tok[5], "sha256:", 7) == 0) {
+        *kind = "digest";
+        pkg_text_setf(&g_pkg, msg, msgcap,
+                      "index digest '%s' is legacy (v1 tree framing); "
+                      "regenerate the index with sha256v2:<64 lowercase hex>", tok[5]);
+        return 2;
+    }
     if (!ct_PkgMetaIndexNs::sha_hex_ok(tok[5])) {
         *kind = "digest";
-        pkg_text_setf(&g_pkg, msg, msgcap, "index digest must be sha256:<64 lowercase hex>");
+        pkg_text_setf(&g_pkg, msg, msgcap, "index digest must be sha256v2:<64 lowercase hex>");
         return 2;
     }
     if (ct_PkgMetaNs::pkg_url_msg(tok[3], msg, msgcap) != 0) {

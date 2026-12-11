@@ -186,7 +186,7 @@ mkdir -p "$longidxdir" || exit 1
 longidx="$longidxdir/valid.index"
 # A self-contained legal six-field row: the digest only has to be well formed
 # for `index verify`, and section 3 already tested the generated row.
-digest="sha256:$(printf '0%.0s' {1..64})"
+digest="sha256v2:$(printf '0%.0s' {1..64})"
 printf 'deep 0.1.0 ct %s v0.1.0 %s\n' "$longurl" "$digest" >"$longidx" || exit 1
 printf 'index path is %d bytes\n' "${#longidx}"
 
