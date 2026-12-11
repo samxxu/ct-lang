@@ -1,0 +1,50 @@
+baseline: 5a2ce3e55
+compiler: built from bootstrap/ct-ast (v1.7.10)
+
+$ sh test/ast/test35_result_local_release.sh <baseline-ct>
+FAIL test35: shape: scalar ternary argument: ct_bad_ternary release count is 0, expected 1
+  
+FAIL test35: shape: scalar binary argument: ct_bad_binary release count is 0, expected 1
+  
+FAIL test35: shape: scalar binary argument (ok payload): ct_ok_binary release count is 0, expected 1
+  
+FAIL test35: shape: scalar ternary argument (ok payload): ct_ok_ternary release count is 0, expected 1
+  
+ok   test35: shape: plain argument control: ct_plain_bad releases its owning Result once
+ok   test35: shape: plain local control: ct_plain_ok releases its owning Result once
+FAIL test35: behaviour: the live-count trace differs
+  --- /Users/samxx/dsh-ws/ct-lang/.temp/wt-test35/test/ast/331_result_local_release/prog.expected.out	2026-12-12 05:30:10
++++ /tmp/ct-test35/ct-test35.Fxp1g6/actual.out	2026-12-12 05:30:26
+@@ -1,12 +1,12 @@
+ bad ternary ok=0
+-after bad ternary live=0
++after bad ternary live=1
+ bad binary ok=0
+-after bad binary live=0
++after bad binary live=2
+ ok binary len=3
+-after ok binary live=0
++after ok binary live=3
+FAIL test35: leak check: leaks --atExit found a leak
+  Process 67292: 4 leaks for 128 total leaked bytes.
+STACK OF 1 INSTANCE OF 'ROOT LEAK: <malloc in ct_str_alloc>':
+    1 (32 bytes) ROOT LEAK: <malloc in ct_str_alloc 0x77bec20020> [32]
+STACK OF 1 INSTANCE OF 'ROOT LEAK: <malloc in ct_str_alloc>':
+ok   test35: sanitizer: ASan/UBSan report nothing
+FAIL test35 (Result local auto-release with a scalar compound argument)
+exit=1
+
+$ <baseline-ct> test/ast/331_result_local_release/prog.ct -o ... && cc && run
+bad ternary ok=0
+after bad ternary live=1
+bad binary ok=0
+after bad binary live=2
+ok binary len=3
+after ok binary live=3
+ok ternary len=2
+after ok ternary live=4
+plain bad ok=0
+after plain bad live=4
+plain ok len=2
+after plain ok live=4
+exit=0

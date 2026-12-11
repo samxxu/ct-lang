@@ -2147,6 +2147,11 @@ if sh test/ast/sh151_result_byvalue.sh "$work/ct-ast" >"$work/sh151.out" 2>"$wor
 else
     bad "SH-151 Result static-generic by-value payload" "$(cat "$work/sh151.out" "$work/sh151.err" | tail -n 8 | tr '\n' ' ')"
 fi
+if sh test/ast/test35_result_local_release.sh "$work/ct-ast" >"$work/test35.out" 2>"$work/test35.err"; then
+    ok "TEST-35 Result local release survives a scalar compound argument (shape, 0 live, ASan)"
+else
+    bad "TEST-35 Result local release" "$(cat "$work/test35.out" "$work/test35.err" | tail -n 10 | tr '\n' ' ')"
+fi
 # SH-169: `compile_unit` returns -1 for OOM / the warning cap / an
 # over-TEXT_LIMIT path; `run` only tested ==1 and ==2, so it fell into `emit`
 # with `prog == -1` (and `out == NULL` under `ct check`) and truncated the `-o`

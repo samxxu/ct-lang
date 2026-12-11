@@ -1,0 +1,12 @@
+bad ternary ok=0
+after bad ternary live=0
+bad binary ok=0
+after bad binary live=0
+ok binary len=3
+after ok binary live=0
+ok ternary len=2
+after ok ternary live=0
+plain bad ok=0
+after plain bad live=0
+plain ok len=2
+after plain ok live=0
