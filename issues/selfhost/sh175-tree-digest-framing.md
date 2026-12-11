@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | pkg / store / lock |
 | 严重度 | **P0** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [供应链审计](../../docs/reviews/2026-12-11-antigravity-supply-chain-audit-evaluation.md) P-1 |
 
