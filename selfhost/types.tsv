@@ -112,8 +112,7 @@ grammar	ct_ExprCallCheck	host
 grammar	ct_ExprClosure	host
 grammar	ct_ExprInstantiate	host
 grammar	ct_ExprModes	row
-grammar	ct_ExprOptional	row
-grammar	ct_ExprOptionalNs	host
+grammar	ct_ExprOptional	host
 grammar	ct_ExprSlices	row
 grammar	ct_ExprStaticType	row
 grammar	ct_ExprStaticTypeNs	host

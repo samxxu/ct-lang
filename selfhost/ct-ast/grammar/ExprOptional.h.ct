@@ -122,17 +122,11 @@ namespace grammar;
    methods move onto this record. */
 static struct ct_ExprOptional g_expr_optional;
 
-/* REF-3c O7.7: the one host instance and the unit's stateless pool-text
-   helper are reached through an explicit static-only namespace. no-state:
-   the namespace carries no state of its own; the instance and the role's
-   state stay on `ct_ExprOptional`. */
-pub struct ct_ExprOptionalNs {
-}
-
-/* S1a-0 C2p-3: `<trait><a[, b]>` as one pool text, so a long trait name is
-   not cut at the old 160-byte canon row. */
-impl ct_ExprOptionalNs {
-    pub static struct ct_ExprOptional *host()
+/* S3-03a: the singleton accessor and the pure trait-spelling helper are the
+   only entries the old namespace carried; the five grammar entries already
+   live on the ExprOptional trait impl. */
+impl ct_ExprOptional {
+    pub static struct ct_ExprOptional *get()
     {
         return &g_expr_optional;
     }
@@ -163,6 +157,7 @@ impl ct_ExprOptionalNs {
     return pooled;
     }
 }
+
 
 impl ExprOptional for ct_ExprOptional {
     /* PH-53 §4.5: no lexer token; look past the `?` and restore. `.5` is a
@@ -500,7 +495,7 @@ impl ExprTraitInst for ct_ExprOptional {
         ni = w11_aliases_40->trait_inst(tname, nargs, carg, ctype, self->e->modes.cur_unit);
         struct CNameTable *w11_cnames_90 = self->e->wire.sym->cnames();
         if (ni < 0) return self->e->wire.sup->ps_fail( w11_cnames_90->last_error());
-        canon = ct_ExprOptionalNs::trait_inst_spell(tname, nargs, carg);
+        canon = ct_ExprOptional::trait_inst_spell(tname, nargs, carg);
         if (!canon) return self->e->wire.sup->ps_fail( "out of memory");
         iface = source::ct_internf("%s_iface", self->e->wire.sym->adt()->traits[ni].name);
         if (!iface) return self->e->wire.sup->ps_fail( "out of memory");

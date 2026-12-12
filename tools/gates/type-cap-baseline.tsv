@@ -29,7 +29,7 @@ grammar	ct_ExprCallCheck	host	2	9
 grammar	ct_ExprClosure	host	9	12
 grammar	ct_ExprConvert	host	6	14
 grammar	ct_ExprInstantiate	host	4	13
-grammar	ct_ExprOptional	row	1	6
+grammar	ct_ExprOptional	host	1	8
 grammar	ct_ExprPostfix	host	6	15
 grammar	ct_ExprScan	host	8	17
 grammar	ct_ExprStaticType	row	2	22

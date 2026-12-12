@@ -180,7 +180,6 @@ struct grammar_ct_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
-struct grammar_ct_ExprOptionalNs;
 struct grammar_ExprRecvMut;
 struct grammar_ct_ExprTypesNs;
 struct Vec_int;
@@ -571,9 +570,7 @@ struct MainNs;
 extern const struct grammar_ExprOptional_vtbl ct_grammar_ct_ExprOptional_grammar_ExprOptional_vtable;
 extern const struct grammar_ExprTraitInst_vtbl ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_vtable;
 
-struct grammar_ct_ExprOptionalNs {
-};
-struct grammar_ct_ExprOptional * ct_grammar_ct_ExprOptionalNs_host();
-const char * ct_grammar_ct_ExprOptionalNs_trait_inst_spell(const char * tname, int nargs, char * * args);
+struct grammar_ct_ExprOptional * ct_grammar_ct_ExprOptional_get();
+const char * ct_grammar_ct_ExprOptional_trait_inst_spell(const char * tname, int nargs, char * * args);
 
 #endif
