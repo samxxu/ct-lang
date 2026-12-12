@@ -270,6 +270,41 @@ impl TModule {
 {
     return &g_tir;
 }
+/* A+ battle verdict: the six read-only projections of the records TModule
+   owns. The return type is `const struct X *` so a consumer cannot write the
+   record shell through it; the records still live in the host and no field,
+   copy or global is added. */
+    pub const struct TirStats *stats_view()
+{
+    return &self->stats;
+}
+    pub const struct TirFiles *files_view()
+{
+    return &self->files;
+}
+    pub const struct TirPools *pools_view()
+{
+    return &self->pools;
+}
+    pub const struct TirBody *body_view()
+{
+    return &self->body;
+}
+    pub const struct TirAdt *adt_view()
+{
+    return &self->adt;
+}
+    pub const struct TGraph *graph_view()
+{
+    return &self->graph;
+}
+/* `has_cycle` stays a TGraph method (the graph is borrowed, never copied);
+   this is the host entry that keeps `graph_view` honest, because a caller
+   cannot invoke a method on the const record it returns. */
+    pub int graph_has_cycle(int kind)
+{
+    return self->graph.has_cycle(kind);
+}
 }
 
 /* Type interning and the table-growth primitive. The pool is
