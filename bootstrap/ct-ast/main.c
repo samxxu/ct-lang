@@ -449,7 +449,6 @@ struct tir_ct_TmodLinks;
 struct tir_ct_TmodStore;
 struct tir_ct_TmodBody;
 struct tir_ct_TmodInsts;
-struct tir_ct_TmodAdt;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -660,6 +659,26 @@ int main(int argc, char * * argv) {
     ct_emit_ct_EmitBind_bind_flags((&m->opts.freestanding), m->opts.alloc_map, (&p->state.slice_used));
     ct_emit_ct_EmitBind_bind_parse((&p->scratch.nparams), p->scratch.pend_fields, (&p->scratch.npend));
     ct_cli_ct_driver_bind(arena, lex, sym, mem, m, p, CTC_VERSION);
+    {
+        int i;
+        for (i = 1; i < argc; i++)         {
+            if (ct_MainNs_main_eq(argv[i], "--deny-deprecated"))             {
+                int sub = (-1);
+                int j;
+                for (j = 1; j < argc; j++)                 {
+                    if (argv[j][0] != '-')                     {
+                        sub = j;
+                        break;
+                    }
+                }
+                if (((sub > 0) && ((((((ct_MainNs_main_eq(argv[sub], "get") || ct_MainNs_main_eq(argv[sub], "install")) || ct_MainNs_main_eq(argv[sub], "update")) || ct_MainNs_main_eq(argv[sub], "verify")) || ct_MainNs_main_eq(argv[sub], "migrate")) || ct_MainNs_main_eq(argv[sub], "pkg")) || ct_MainNs_main_eq(argv[sub], "index"))))                 {
+                    fprintf(stderr, "ctc: --deny-deprecated is only valid with 'ct build' or 'ct compile'\n");
+                    return 1;
+                }
+                break;
+            }
+        }
+    }
     if (((argc > 1) && ct_MainNs_main_eq(argv[1], "index")))     {
         if (((argc > 2) && ct_MainNs_main_eq(argv[2], "verify")))         {
             return ct_pkg_ct_index_verify((argc - 3), (argv + 3), m->opts.prog, CTC_VERSION);

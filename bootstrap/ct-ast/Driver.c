@@ -454,7 +454,6 @@ struct tir_ct_TmodLinks;
 struct tir_ct_TmodStore;
 struct tir_ct_TmodBody;
 struct tir_ct_TmodInsts;
-struct tir_ct_TmodAdt;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -969,6 +968,23 @@ static int ct_cli_Driver_cli_DriverOps_precheck(void *self, int argc, char * * a
         }
     }
     for (i = 1; i < argc; i++)     {
+        if (strcmp(argv[i], "--deny-deprecated") == 0)         {
+            int sub = (-1);
+            int j;
+            for (j = 1; j < argc; j++)             {
+                if (argv[j][0] != '-')                 {
+                    sub = j;
+                    break;
+                }
+            }
+            if (((sub > 0) && (strcmp(argv[sub], "check") == 0)))             {
+                fprintf(stderr, "ctc: --deny-deprecated is only valid with 'ct build' or 'ct compile'\n");
+                return 1;
+            }
+            break;
+        }
+    }
+    for (i = 1; i < argc; i++)     {
         if (strncmp(argv[i], "--check-level", 13) == 0)         {
             if (((argc > 1) && (strcmp(argv[1], "check") == 0)))             {
                 fprintf(stderr, "ctc: --check-level is only valid with 'ct build' or 'ct compile'\n");
@@ -988,7 +1004,7 @@ static int ct_cli_Driver_cli_DriverOps_precheck(void *self, int argc, char * * a
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Driver.h.ct:564 */
+/* selfhost/ct-ast/cli/Driver.h.ct:582 */
 static int ct_cli_Driver_cli_DriverOps_build(void *self, int argc, char * * argv) {
     struct cli_Driver *_self = self;
     _self->m->opts.types_level = 2;
@@ -1020,12 +1036,24 @@ static int ct_cli_Driver_cli_DriverOps_build(void *self, int argc, char * * argv
         if (strcmp(argv[ai], "--allow-dev-override") == 0)         {
             allow_dev = 1;
         }
+        if (strcmp(argv[ai], "--deny-deprecated") == 0)         {
+            ct_diag_ct_DiagCfg_deny_deprecated(1);
+        }
         if (((((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)) || (strcmp(argv[ai], "-v") == 0)) || (strcmp(argv[ai], "--version") == 0)))         {
             want_help = 1;
         }
     }
     if (want_help)     {
-        return _self->m->__build_moduleops_vptr->build_main(_self->m, (argc - 1), (argv + 1));
+        char * hargv[256];
+        int hi = 0;
+        hargv[hi++] = (char *)("build");
+        for (ai = 2; ((ai < argc) && (hi < 255)); ai++)         {
+            if (strcmp(argv[ai], "--deny-deprecated") != 0)             {
+                hargv[hi++] = argv[ai];
+            }
+        }
+        hargv[hi] = 0;
+        return _self->m->__build_moduleops_vptr->build_main(_self->m, hi, hargv);
     }
     if ((locked && allow_dev))     {
         fprintf(stderr, "ctc: --allow-dev-override cannot be combined with --locked\n");
@@ -1044,6 +1072,9 @@ static int ct_cli_Driver_cli_DriverOps_build(void *self, int argc, char * * argv
             continue;
         }
         if (strcmp(argv[ai], "--allow-dev-override") == 0)         {
+            continue;
+        }
+        if (strcmp(argv[ai], "--deny-deprecated") == 0)         {
             continue;
         }
         if (((strncmp(argv[ai], "--check-level=", 14) == 0) || (strcmp(argv[ai], "--check-level") == 0)))         {
@@ -1097,7 +1128,7 @@ static int ct_cli_Driver_cli_DriverOps_build(void *self, int argc, char * * argv
     return _self->m->__build_moduleops_vptr->build_main(_self->m, bi, bargv);
 }
 
-/* selfhost/ct-ast/cli/Driver.h.ct:657 */
+/* selfhost/ct-ast/cli/Driver.h.ct:689 */
 static int ct_cli_Driver_cli_DriverOps_check(void *self, int argc, char * * argv) {
     struct cli_Driver *_self = self;
     int ai = 2;
@@ -1148,7 +1179,7 @@ static int ct_cli_Driver_cli_DriverOps_check(void *self, int argc, char * * argv
     return (-1);
 }
 
-/* selfhost/ct-ast/cli/Driver.h.ct:697 */
+/* selfhost/ct-ast/cli/Driver.h.ct:729 */
 static int ct_cli_Driver_cli_DriverOps_parse_head(void *self, int argc, char * * argv, struct cli_Command * cmd) {
     struct cli_Driver *_self = self;
     int i;
@@ -1156,7 +1187,7 @@ static int ct_cli_Driver_cli_DriverOps_parse_head(void *self, int argc, char * *
     int handled;
     for (i = 1; i < argc; i++)     {
         if (((strcmp(argv[i], "-h") == 0) || (strcmp(argv[i], "--help") == 0)))         {
-            printf("usage: %s <input.ct> [-o <output.c>] [--emit-c[=single]] [--line|--no-line]\n""              [--emit-map <file|->] [--emit-model <file|->] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""              [--check-level=off|warn|error]\n""       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n""                 [--allow-dev-override]\n""                 [--emit-c[=multi|single]] [--outdir <dir>] [--cc <path>]\n""                 [--cflags <s>] [--ldflags <s>]\n""                 [--line|--no-line] [--emit-map <file|->]\n""                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n""                 [--show-io-headers]\n""       %s get <spec>[@<range>]\n""       %s install\n""       %s verify [--strict]\n""       %s migrate\n""       %s update\n""       %s pkg check <dir>\n", _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog);
+            printf("usage: %s <input.ct> [-o <output.c>] [--emit-c[=single]] [--line|--no-line]\n""              [--emit-map <file|->] [--emit-model <file|->] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""              [--check-level=off|warn|error] [--deny-deprecated]\n""       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n""                 [--allow-dev-override]\n""                 [--emit-c[=multi|single]] [--outdir <dir>] [--cc <path>]\n""                 [--cflags <s>] [--ldflags <s>]\n""                 [--line|--no-line] [--emit-map <file|->]\n""                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n""                 [--deny-deprecated]\n""                 [--show-io-headers]\n""       %s get <spec>[@<range>]\n""       %s install\n""       %s verify [--strict]\n""       %s migrate\n""       %s update\n""       %s pkg check <dir>\n", _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog);
             return 2;
         }
         if (((strcmp(argv[i], "-v") == 0) || (strcmp(argv[i], "--version") == 0)))         {
@@ -1279,6 +1310,10 @@ static int ct_cli_Driver_cli_DriverOps_parse_head(void *self, int argc, char * *
             }
             continue;
         }
+        if (strcmp(argv[i], "--deny-deprecated") == 0)         {
+            ct_diag_ct_DiagCfg_deny_deprecated(1);
+            continue;
+        }
         if (strcmp(argv[i], "--types") == 0)         {
             _self->p->state.types_mode = 1;
             continue;
@@ -1329,7 +1364,7 @@ static int ct_cli_Driver_cli_DriverOps_parse_head(void *self, int argc, char * *
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Driver.h.ct:893 */
+/* selfhost/ct-ast/cli/Driver.h.ct:931 */
 static int ct_cli_Driver_cli_DriverOps_parse_tail_arg(void *self, int argc, char * * argv, struct cli_Command * cmd, int * pi, int * handled) {
     struct cli_Driver *_self = self;
     int i;
@@ -1463,7 +1498,7 @@ static int ct_cli_Driver_cli_DriverOps_parse_tail_arg(void *self, int argc, char
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Driver.h.ct:1034 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1072 */
 static int ct_cli_Driver_cli_DriverOps_resolve_input(void *self, struct cli_Command * cmd) {
     struct cli_Driver *_self = self;
     const char * in;
@@ -1495,7 +1530,7 @@ static int ct_cli_Driver_cli_DriverOps_resolve_input(void *self, struct cli_Comm
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Driver.h.ct:1072 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1110 */
 static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Command * cmd) {
     struct cli_Driver *_self = self;
     const char * in;
@@ -1708,7 +1743,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Driver.h.ct:1312 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1350 */
 static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd) {
     struct cli_Driver *_self = self;
     const char * in;
@@ -1829,7 +1864,7 @@ static const struct cli_DriverOps_vtbl ct_cli_Driver_cli_DriverOps_vtable __attr
 static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     return ct_emit_ct_LirPrinter_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1495 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1533 */
 void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     cli_g_driver.arena = (struct ast_Arena *)(arena);
     cli_g_driver.lex = (struct lex_Lexer *)(lex);
@@ -1840,7 +1875,7 @@ void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, voi
     cli_g_driver.p = (struct grammar_Parser *)(p);
     cli_g_driver.version = version;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1509 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1547 */
 int ct_cli_ct_driver_run(int argc, char * * argv) {
     return cli_g_driver.__cli_driverops_vptr->run(&cli_g_driver, argc, argv);
 }

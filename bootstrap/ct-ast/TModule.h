@@ -445,7 +445,6 @@ struct tir_ct_TmodLinks;
 struct tir_ct_TmodStore;
 struct tir_ct_TmodBody;
 struct tir_ct_TmodInsts;
-struct tir_ct_TmodAdt;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -580,9 +579,14 @@ struct tir_ct_TmodBody {
 };
 struct tir_ct_TmodInsts {
 };
-struct tir_ct_TmodAdt {
-};
 struct tir_TModule * ct_tir_TModule_get();
+const struct tir_TirStats * ct_tir_TModule_stats_view(struct tir_TModule *);
+const struct tir_TirFiles * ct_tir_TModule_files_view(struct tir_TModule *);
+const struct tir_TirPools * ct_tir_TModule_pools_view(struct tir_TModule *);
+const struct tir_TirBody * ct_tir_TModule_body_view(struct tir_TModule *);
+const struct tir_TirAdt * ct_tir_TModule_adt_view(struct tir_TModule *);
+const struct tir_TGraph * ct_tir_TModule_graph_view(struct tir_TModule *);
+int ct_tir_TModule_graph_has_cycle(struct tir_TModule *, int kind);
 int ct_tir_ct_TmodTypes_tir_type_intern(struct tir_TModule * m, const char * spelling, int in_template, int * created);
 int ct_tir_ct_TmodTypes_tmod_type(struct tir_TModule * m, const char * spelling, int in_template);
 int ct_tir_ct_TmodTypes_tmod_type_void(struct tir_TModule * m);
@@ -618,14 +622,14 @@ int ct_tir_ct_TmodInsts_tmod_inst_add_arg(struct tir_TModule * m, int inst, int 
 int ct_tir_ct_TmodInsts_tmod_inst_add_member(struct tir_TModule * m, int inst, int member);
 int ct_tir_ct_TmodInsts_tmod_new_member(struct tir_TModule * m, int owner, const char * name, int type, int value, int line);
 int ct_tir_ct_TmodInsts_tmod_member_count(struct tir_TModule * m, int owner);
-int ct_tir_ct_TmodAdt_tmod_new_struct(struct tir_TModule * m, const char * name, int is_inst);
-int ct_tir_ct_TmodAdt_tmod_struct_add_use(struct tir_TModule * m, int srow, const char * use);
-int ct_tir_ct_TmodAdt_tmod_struct_add_field(struct tir_TModule * m, int srow, const char * name, const char * type, const char * dims);
-int ct_tir_ct_TmodAdt_tmod_find_struct(struct tir_TModule * m, const char * name);
-int ct_tir_ct_TmodAdt_tmod_new_adt(struct tir_TModule * m, const char * name, const char * full);
-int ct_tir_ct_TmodAdt_tmod_adt_add_variant(struct tir_TModule * m, int adt, const char * name, const char * cname);
-int ct_tir_ct_TmodAdt_tmod_adt_add_field(struct tir_TModule * m, int adt, int variant, const char * name, const char * type);
-int ct_tir_ct_TmodAdt_tmod_find_adt(struct tir_TModule * m, const char * name);
-int ct_tir_ct_TmodAdt_tmod_add_root(struct tir_TModule * m, int kind, int unit, const char * name);
+int ct_tir_TModule_tmod_new_struct(struct tir_TModule *, const char * name, int is_inst);
+int ct_tir_TModule_tmod_struct_add_use(struct tir_TModule *, int srow, const char * use);
+int ct_tir_TModule_tmod_struct_add_field(struct tir_TModule *, int srow, const char * name, const char * type, const char * dims);
+int ct_tir_TModule_tmod_find_struct(struct tir_TModule *, const char * name);
+int ct_tir_TModule_tmod_new_adt(struct tir_TModule *, const char * name, const char * full);
+int ct_tir_TModule_tmod_adt_add_variant(struct tir_TModule *, int adt, const char * name, const char * cname);
+int ct_tir_TModule_tmod_adt_add_field(struct tir_TModule *, int adt, int variant, const char * name, const char * type);
+int ct_tir_TModule_tmod_find_adt(struct tir_TModule *, const char * name);
+int ct_tir_TModule_tmod_add_root(struct tir_TModule *, int kind, int unit, const char * name);
 
 #endif

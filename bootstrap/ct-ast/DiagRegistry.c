@@ -432,7 +432,6 @@ struct tir_ct_TmodLinks;
 struct tir_ct_TmodStore;
 struct tir_ct_TmodBody;
 struct tir_ct_TmodInsts;
-struct tir_ct_TmodAdt;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -631,6 +630,7 @@ static const struct diag_DiagWarnCodeRow diag_g_diag_warn_codes[] = {
     { 14, "W-TYPE-003" },
     { 15, "W-NAME-002" },
     { 16, "W-MEM-007" },
+    { 17, "W-DEPRECATED" },
     { -1, 0 }
 };
 /* selfhost/ct-ast/diag/DiagRegistry.h.ct:51 */

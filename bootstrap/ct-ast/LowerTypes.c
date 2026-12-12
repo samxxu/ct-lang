@@ -464,7 +464,6 @@ struct tir_ct_TmodLinks;
 struct tir_ct_TmodStore;
 struct tir_ct_TmodBody;
 struct tir_ct_TmodInsts;
-struct tir_ct_TmodAdt;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -1044,7 +1043,7 @@ struct tir_ct_tadt * ct_lir_LowerSession_lw_adt_row(struct lir_LowerSession *sel
     if (((!name) || (!name[0])))     {
         return 0;
     }
-    id = ct_tir_ct_TmodAdt_tmod_find_adt(_self->cursor.m, name);
+    id = ct_tir_TModule_tmod_find_adt(_self->cursor.m, name);
     if (id <= 0)     {
         return 0;
     }
@@ -1510,7 +1509,7 @@ int ct_lir_LowerSession_lw_spelling_struct_row(struct lir_LowerSession *self, co
     if (ct_lir_ct_LwTypesNs1_lw_spelling_tag(sp, tag, (int)(sizeof(tag))) != 0)     {
         return 0;
     }
-    id = ct_tir_ct_TmodAdt_tmod_find_struct(_self->cursor.m, tag);
+    id = ct_tir_TModule_tmod_find_struct(_self->cursor.m, tag);
     if (id <= 0)     {
         return 0;
     }
@@ -1553,7 +1552,7 @@ struct tir_ct_tstruct * ct_lir_LowerSession_lw_struct_row(struct lir_LowerSessio
     if (((!tag) || (!tag[0])))     {
         return 0;
     }
-    id = ct_tir_ct_TmodAdt_tmod_find_struct(_self->cursor.m, tag);
+    id = ct_tir_TModule_tmod_find_struct(_self->cursor.m, tag);
     if (id <= 0)     {
         return 0;
     }

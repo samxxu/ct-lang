@@ -686,7 +686,6 @@ struct tir_ct_TmodLinks;
 struct tir_ct_TmodStore;
 struct tir_ct_TmodBody;
 struct tir_ct_TmodInsts;
-struct tir_ct_TmodAdt;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -3282,7 +3281,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_build(void *s
         return 1;
     }
     st->unit = u;
-    if (ct_tir_ct_TmodAdt_tmod_add_root(m, TR_ENTRY, u, base) != 0)     {
+    if (ct_tir_TModule_tmod_add_root(m, TR_ENTRY, u, base) != 0)     {
         return 1;
     }
     from = ct_tir_ct_TmodLinks_tmod_graph_node(m, GN_UNIT, u);
@@ -3294,7 +3293,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_build(void *s
         if (ct_tir_ct_TmodStore_tmod_unit_add_import(m, u, dn) != 0)         {
             return 1;
         }
-        if (ct_tir_ct_TmodAdt_tmod_add_root(m, TR_IMPORT, du, dn) != 0)         {
+        if (ct_tir_TModule_tmod_add_root(m, TR_IMPORT, du, dn) != 0)         {
             return 1;
         }
     }
@@ -3509,10 +3508,10 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_struct
         if (((!sd->name) || (!sd->name[0])))         {
             continue;
         }
-        if (ct_tir_ct_TmodAdt_tmod_find_struct(st->m, sd->name) > 0)         {
+        if (ct_tir_TModule_tmod_find_struct(st->m, sd->name) > 0)         {
             continue;
         }
-        srow = ct_tir_ct_TmodAdt_tmod_new_struct(st->m, sd->name, sd->is_inst);
+        srow = ct_tir_TModule_tmod_new_struct(st->m, sd->name, sd->is_inst);
         if (srow <= 0)         {
             return (-1);
         }
@@ -3520,12 +3519,12 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_struct
         ct_tir_ct_TmodLinks_tmod_adt(st->m)->structs[(srow - 1)].uses_handback = sd->uses_handback;
         ct_tir_ct_TmodLinks_tmod_adt(st->m)->structs[(srow - 1)].has_drop_impl = sd->has_drop_impl;
         for (j = 0; ((j < sd->nuse) && (j < 64)); j++)         {
-            if (ct_tir_ct_TmodAdt_tmod_struct_add_use(st->m, srow, sd->use[j]) != 0)             {
+            if (ct_tir_TModule_tmod_struct_add_use(st->m, srow, sd->use[j]) != 0)             {
                 return (-1);
             }
         }
         for (j = 0; j < sd->nfields; j++)         {
-            if (ct_tir_ct_TmodAdt_tmod_struct_add_field(st->m, srow, sd->__symbols_fieldrowops_vptr->field_at(sd, j)->name, sd->__symbols_fieldrowops_vptr->field_at(sd, j)->type, sd->__symbols_fieldrowops_vptr->field_at(sd, j)->dims) != 0)             {
+            if (ct_tir_TModule_tmod_struct_add_field(st->m, srow, sd->__symbols_fieldrowops_vptr->field_at(sd, j)->name, sd->__symbols_fieldrowops_vptr->field_at(sd, j)->type, sd->__symbols_fieldrowops_vptr->field_at(sd, j)->dims) != 0)             {
                 return (-1);
             }
         }
@@ -3549,19 +3548,19 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_adts(v
         if (((!adts[i].name) || (!adts[i].name[0])))         {
             continue;
         }
-        if (ct_tir_ct_TmodAdt_tmod_find_adt(st->m, adts[i].name) > 0)         {
+        if (ct_tir_TModule_tmod_find_adt(st->m, adts[i].name) > 0)         {
             continue;
         }
-        arow = ct_tir_ct_TmodAdt_tmod_new_adt(st->m, adts[i].name, adts[i].full);
+        arow = ct_tir_TModule_tmod_new_adt(st->m, adts[i].name, adts[i].full);
         if (arow <= 0)         {
             return (-1);
         }
         for (j = 0; j < adts[i].nvariants; j++)         {
-            if (ct_tir_ct_TmodAdt_tmod_adt_add_variant(st->m, arow, adts[i].variants[j].name, adts[i].variants[j].cname) != 0)             {
+            if (ct_tir_TModule_tmod_adt_add_variant(st->m, arow, adts[i].variants[j].name, adts[i].variants[j].cname) != 0)             {
                 return (-1);
             }
             for (vrow = 0; vrow < adts[i].variants[j].nfields; vrow++)             {
-                if (ct_tir_ct_TmodAdt_tmod_adt_add_field(st->m, arow, j, adts[i].variants[j].fields[vrow].name, adts[i].variants[j].fields[vrow].type) != 0)                 {
+                if (ct_tir_TModule_tmod_adt_add_field(st->m, arow, j, adts[i].variants[j].fields[vrow].name, adts[i].variants[j].fields[vrow].type) != 0)                 {
                     return (-1);
                 }
             }
