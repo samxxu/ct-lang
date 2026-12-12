@@ -1,6 +1,6 @@
 # 破坏性语法变更弃用窗政策（LANG-63）
 
-> 状态：proposed（2026-12-12 EDITOR 复核未签：§2 的 `--check-level=off` 关闭通道实测不成立；§7）。
+> 状态：proposed（2026-12-12 待 EDITOR 复签；§2 的 off 关闭通道已删除）。
 > 适用：Ct 源语言语法、语义、ABI 的 breaking change。  
 > 版本：维护工作，不 bump。
 
@@ -49,11 +49,11 @@ expiry:
 
 ## 2 warning 语义
 
-- 默认 `ct check`/`build` 输出 warning；
+- 默认 `ct build` 输出 warning；`ct check` 保持既有 severity（可能 error），不由本政策改变；
 - `ct build/compile --deny-deprecated` 可把 deprecated 变红（已实现，见 [LANG-63 最小机制](../planning/lang63-implementation.md)）；
 - 默认 warning 保留现有 `warning: ... is deprecated` 文本与 `W-MEM-004`；deny 形态固定 `error: deprecated: ...` 与 `W-DEPRECATED`，便于迁移脚本匹配；
 - 同一文件同一旧写法只报一次，避免刷屏；
-- warning 只能通过 `--check-level=off` 关闭；该模式不得用于 release。
+- 不提供全局关闭 deprecation warning 的开关；`--check-level=off` 不影响 deprecated。
 
 ## 3 迁移配方
 
