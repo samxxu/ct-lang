@@ -437,7 +437,6 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_ct_TmodTypes;
 struct tir_ct_TmodLinks;
-struct tir_ct_TmodBody;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;

@@ -442,7 +442,6 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_ct_TmodTypes;
 struct tir_ct_TmodLinks;
-struct tir_ct_TmodBody;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -571,8 +570,6 @@ struct tir_ct_TmodTypes {
 };
 struct tir_ct_TmodLinks {
 };
-struct tir_ct_TmodBody {
-};
 struct tir_TModule * ct_tir_TModule_get();
 const struct tir_TirStats * ct_tir_TModule_stats_view(struct tir_TModule *);
 const struct tir_TirFiles * ct_tir_TModule_files_view(struct tir_TModule *);
@@ -604,13 +601,13 @@ int ct_tir_TModule_tmod_unit_add_decl(struct tir_TModule *, int unit, int decl);
 int ct_tir_TModule_tmod_new_decl(struct tir_TModule *, int kind, const char * name, int file, struct source_Pos srcpos, int unit);
 int ct_tir_TModule_tmod_decl_add_param(struct tir_TModule *, int decl, int type);
 int ct_tir_TModule_tmod_decl_add_trait(struct tir_TModule *, int decl, int trait);
-int ct_tir_ct_TmodBody_tmod_new_expr(struct tir_TModule * m, int kind, int file, struct source_Pos srcpos);
-int ct_tir_ct_TmodBody_tmod_expr_add_kid(struct tir_TModule * m, int expr, int kid);
-int ct_tir_ct_TmodBody_tmod_new_stmt(struct tir_TModule * m, int kind, int file, struct source_Pos srcpos, int scope);
-int ct_tir_ct_TmodBody_tmod_stmt_add_kid(struct tir_TModule * m, int stmt, int kid);
-int ct_tir_ct_TmodBody_tmod_new_scope(struct tir_TModule * m, int parent, int kind);
-int ct_tir_ct_TmodBody_tmod_scope_add_var(struct tir_TModule * m, int scope, const char * name, int type, int ownkind, int decl, int is_param);
-int ct_tir_ct_TmodBody_tmod_scope_add_cleanup(struct tir_TModule * m, int scope, int kind, int body, int on_error, int file, struct source_Pos srcpos);
+int ct_tir_TModule_tmod_new_expr(struct tir_TModule *, int kind, int file, struct source_Pos srcpos);
+int ct_tir_TModule_tmod_expr_add_kid(struct tir_TModule *, int expr, int kid);
+int ct_tir_TModule_tmod_new_stmt(struct tir_TModule *, int kind, int file, struct source_Pos srcpos, int scope);
+int ct_tir_TModule_tmod_stmt_add_kid(struct tir_TModule *, int stmt, int kid);
+int ct_tir_TModule_tmod_new_scope(struct tir_TModule *, int parent, int kind);
+int ct_tir_TModule_tmod_scope_add_var(struct tir_TModule *, int scope, const char * name, int type, int ownkind, int decl, int is_param);
+int ct_tir_TModule_tmod_scope_add_cleanup(struct tir_TModule *, int scope, int kind, int body, int on_error, int file, struct source_Pos srcpos);
 int ct_tir_TModule_tmod_new_inst(struct tir_TModule *, int tmpl, int unit);
 int ct_tir_TModule_tmod_inst_add_arg(struct tir_TModule *, int inst, int type);
 int ct_tir_TModule_tmod_inst_add_member(struct tir_TModule *, int inst, int member);
