@@ -83,7 +83,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S1-01～S1-04：done；
 - S1-05：done（默认 strict `1895 passed / 0 failed / 6 skipped`；6 红为仓内 `TMPDIR` 假红）；
 - S1-06：done（REV `review-p42` PASS 2026-12-12；EDITOR `judge-p39-2` 复签 2026-12-12）；**S1 已收口**（OO 维护程序，不 bump），S2 可开工；
-- S2-01～S2-03：done；S2-04：DEV done，REV 待复核；S3 不开工；
+- S2-01～S2-04：done（S2-04 REV `review-p42` PASS 2026-12-12）；**S3 可开工**；
 - S3–S7：未开工；
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
 - LANG-63/67/70/71：verified。
@@ -95,7 +95,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | S2-01 | CallTemps DDR | ARCH | 责任/不变量/生命周期/无 get | **done**：ARCH `lead` + REV `review-p42` 签（`7f521e79f`）；落点 `ct_ParserScratch.calltemps`、入口字段/free accessor、`CallTemps row->host` |
 | S2-02 | 7 实例方法 | DEV | `ct_CallTempsNs`/`g_calltemps` = 0 | **done**：7 实例方法落 `impl CallTemps`；`grep ct_CallTempsNs`/`g_calltemps` = 0；表移 `Parser.scratch.calltemps`（`c247c917d`） |
 | S2-03 | 109 调用点 | DEV | 按 parser/session 迁移 | **done**：109 处（Expr 38 / EmitWriters 56 / LirExpect 7 / Lower 2 / ParseUnit 4 / BuildChecks 1 / Driver 1）；默认 strict `check-ast` `1895 passed / 0 failed / 6 skipped`（`c247c917d`） |
-| S2-04 | 编译/复核 | DEV/REV | `check-ast` 0 failed | **DEV done**：seed 重钉 `check-seed` 两轮逐字节；`type_cap` 仍 6 条；`check-oo-ddr` 516/39；**REV 待复核**（diff 只含本批 + 回滚演练） |
+| S2-04 | 编译/复核 | DEV/REV | `check-ast` 0 failed | **done**（REV PASS 2026-12-12）：范围 10 `.ct` + `module.toml`/`types.tsv`/type-spec/DDR/p88/audit appendix/`check-oo-ddr` + seed（246），无越界；`grep ct_CallTempsNs\|g_calltemps`=0；`check-oo-ddr` 516/39；`type_cap` 原 6 条；`check-oo-view` 六项 0；DEV strict `1895/0/6` + REV 抽跑 lang37/lang32_t/p72 全绿；revert `c247c917d` rc=0 无冲突（含 seed）。报告 [2026-12-12-oo-s2-04-rev.md](../reviews/2026-12-12-oo-s2-04-rev.md) |
 
 ## 9 S3 facade 批 1（03-22～04-09）
 
