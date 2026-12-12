@@ -50,7 +50,7 @@ expiry:
 ## 2 warning 语义
 
 - 默认 `ct check`/`build` 输出 warning；
-- `ct build/compile --deny-deprecated` 可把 deprecated 变红（待实现，见 [LANG-63 最小机制](../planning/lang63-implementation.md)）；
+- `ct build/compile --deny-deprecated` 可把 deprecated 变红（已实现，见 [LANG-63 最小机制](../planning/lang63-implementation.md)）；
 - warning 文本固定，含 `deprecated:` 前缀，便于迁移脚本匹配；
 - 同一文件同一旧写法只报一次，避免刷屏；
 - warning 只能通过 `--check-level=off` 关闭；该模式不得用于 release。
@@ -81,19 +81,26 @@ sed 配方（不能自动时写手工步骤）:
 - `--check-level=error` 负例：旧写法红；
 - CHANGELOG/迁移文档锚点。
 
-## 5 验收
+## 5 验收（deny-only）
 
 ```sh
-# 旧写法 warning，不 error
-ct check old.ct 2>&1 | grep -q 'deprecated'
+# 旧写法：默认 build 仍 warning，rc=0
+ct build old.ct
+test $? -eq 0
 
-# 最小机制变红
-ct build --deny-deprecated old.ct; test $? -ne 0
+# 旧写法：--deny-deprecated 变 error，rc=1
+ct build --deny-deprecated old.ct
+test $? -eq 1
 
-# 新写法无 warning
-ct check new.ct 2>&1 | grep -v deprecated
+# 新写法：无 denylisted deprecated
+ct build new.ct
+test $? -eq 0
+
+# ct check 不参与 LANG-63 的 warning 断言（其既有 severity 不变）
 ```
 
+- 默认 warning 文案保持 `warning: ... is deprecated`，**不强制** `deprecated:` 前缀；
+- deny 形态固定 `error: deprecated: ...` 与 `W-DEPRECATED`；
 - 旧写法至少跨一个 MINOR；
 - 硬切只在 MAJOR；
 - 例外有 decision。

@@ -59,7 +59,7 @@ LANG-63 在 REV 复核与 EDITOR 复签前保持 open。
 - `0fa46fbc4`、`97a85be6c`、`94f7a1c8f`；
 - `check-ast: 1894/0/6`；p88metrics 9/0；
 - 12 条定向测试绿；测试已进 check-ast；
-- 待 REV 复核与 EDITOR 签。
+- REV 已 verified；政策改为 deny-only，待 EDITOR 复签。
 
 ## 5 不做
 
