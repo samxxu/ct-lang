@@ -88,11 +88,13 @@
 | 01-15～01-16 | **SH-154** shell 命令注入 | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 01-19～01-20 | **SH-155** OOM 政策（M1 未清部分；已清则本窗取消并回填） | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 01-22～01-24 | **SH-177** SHA collect exclusions（随 CI-22/23 框架，`tools/` 线） | tools | DEV | 负例 + 运行记录 |
-| 01-26～01-30 | BOOT-C B3 + ABI-AUDIT A3（含 LANG-64 `#line`）——GATE-SEC 已于 01-09 清零，前置满足 | selfhost 源码 | DEV | 既有计划 |
-| 02-02～02-07 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |
-| 02-09～02-14 | **SH-173/174**（leak 声明二次方、非常规文件读取）；**TEST-34** TSan 负例（夹具线并行） | selfhost 源码 / test | DEV | 红/绿证 + PATCH；TSan 夹具 |
-| 02-16～02-18 | **LANG-65** `$` 标识符可移植性 | selfhost 源码 | DEV | 红/绿证 + PATCH |
-| 02-16～02-20 | **SH-178/179/180** type-cap 拆分 **ARCH 设计**（D-090 轨道；设计不改源码，与 LANG-65 并行） | 设计 | ARCH | 六状态域对象边界 ADR |
+| 01-26～01-30 | ~~BOOT-C B3 + ABI-AUDIT A3~~ **顺延至 02-02～06**（为 M2 让位，见 §5.5） | — | — | — |
+| 02-02～02-06 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`；自 01-26～30 顺延，为 M2 让位） | selfhost 源码 | DEV | 既有计划 |
+| 02-09～02-13 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存；自 02-02～07 顺延） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |
+| 02-16～02-18 | **SH-173/174**（leak 声明二次方、非常规文件读取；自 02-09～14 顺延）；**TEST-34** TSan 负例（夹具线并行） | selfhost 源码 / test | DEV | 红/绿证 + PATCH；TSan 夹具 |
+| 02-19～02-20 | **LANG-65** `$` 标识符可移植性（自 02-16～18 顺延） | selfhost 源码 | DEV | 红/绿证 + PATCH |
+| 01-18～01-29 | **MEM-OWN M2**（默认生效；首项 LANG-72，其后 Rc 布局别名 / OOM 语义）——新增行 | selfhost 源码 | DEV | LANG-72 红转绿；Rc 语义定稿 |
+| 02-16～02-20 | **SH-178/179/180** type-cap 拆分 **ARCH 设计**（D-090 轨道；设计不改源码，与 SEC 批并行） | 设计 | ARCH | 六状态域对象边界 ADR |
 | 02-16～02-27 | **LANG-62** lifetime 诊断设计（REQ/AN，不改源码） | 设计 | REQ/AN | 诊断口径 + 负例清单 |
 | 02-23～03-06 | **SH-178/179/180 实施**（OO S2 03-08 开工前完成，满足 D-090"S7 接 CI 前清零"） | selfhost 源码 | DEV | `type_cap_report --check` 0 违规 |
 | 07-13～07-31 | **LANG-62 实施**（provisional；OO S7 收口后） | selfhost 源码 | DEV | 按 02 月设计 |
