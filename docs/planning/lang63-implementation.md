@@ -204,3 +204,44 @@ ARCH 裁定：接受。
 - 只允许 `deny_deprecated` 这一个策略全局；
 - 不允许以后把普通诊断状态塞进 `g_*`；
 - 若未来需要 per-session 策略，走 `DiagPolicy` 对象，不扩此例外。
+
+## 10 REV 打回（2026-12-12）
+
+REV `review-p42` 判定 **reopened**，不按现证据关闭。
+
+### 10.1 必须修
+
+1. `p88/metrics` 的 emitted C pin：
+   - 文件：`docs/history/p88_metrics.md`
+   - `emitted_after: 190098` → `190164`
+   - 归因：同一编译器下，改动前 190098、HEAD 190164；+66 来自源码。
+   - 验收：`p88metrics` 0 failed。
+
+2. 测试未进真门禁：
+   - `test/ast/lang63_deny_deprecated.sh` 未被 `selfhost/check-ast.sh` 调用；
+   - 不能直接接：check-ast 的 `$work/ct-ast` 来自冻结 seed，seed 无 `--deny-deprecated`；
+   - 二选一：
+     A. 接“源码构建产物”，在 seed 更新前单独跑；
+     B. 更新 seed 后再接 `check-ast`；
+   - 未接 G5 前不得关闭。
+
+### 10.2 同批修
+
+- `ct build --help` 缺 `--deny-deprecated`；
+- `ct --deny-deprecated check old.ct` 的拒绝文案不对；
+- `ct get --deny-deprecated` 落入 unknown option，而 precheck 有死分支；
+- 测试头注释 `W-LANG-002` 过期，实际 `W-DEPRECATED`；
+- 政策 §7 若要求默认 warning 也有 `deprecated:` 前缀，则当前只满足 deny-only；需 EDITOR 明确 policy 是 deny-only 还是全量。
+
+### 10.3 关闭顺序
+
+```text
+DEV 修 p88 pin + help/precheck/comment
+→ 接门禁或明确 seed 更新方案
+→ 定向 12 条 + p88 metrics 绿
+→ REV 复核
+→ EDITOR 复签 policy
+→ LANG-63 closed
+```
+
+未完成前 LANG-63 保持 **reopened/open**，不进入 LANG-70 的关闭流程。

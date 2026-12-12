@@ -47,6 +47,13 @@ DEV 已提交：
 
 LANG-63 在 REV 复核与 EDITOR 复签前保持 open。
 
+## 7 REV 打回（2026-12-12）
+
+- 判定：**reopened**；
+- 原因：`p88/metrics` +66 由本改动引入，不是既有无关红；测试未进真门禁；
+- 修复清单：[lang63-implementation.md §10](../../docs/planning/lang63-implementation.md)；
+- 未修完不得关闭。
+
 ## 5 不做
 
 - 不追溯改写 v1.5.0 历史；
