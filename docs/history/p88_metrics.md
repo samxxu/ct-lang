@@ -8,9 +8,11 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=190192 io_cap=4096
+     emitted_before=49115 emitted_after=190241 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
+    (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
+     graph_has_cycle 的原型/定义）
      (TEST-35 后复测：发射 C 190050 -> 190098（+48：`OwnershipPlanner` 的
       `sb_expr_scalar_leaf` / `sb_expr_scalar_value` 判定标量复合实参，
       不再误清 owning 局部的 AutoDrop 行；`test/cases/38_error_try` 的

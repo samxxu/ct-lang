@@ -40,7 +40,7 @@
 
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
-| S1-01 | TModule DDR/6 view | ARCH | 48 方法、6 const view、graph_has_cycle |
+| S1-01 | TModule DDR/6 view | ARCH | 48 方法、6 const view、graph_has_cycle | **done**：6 const view + graph_has_cycle（`5eac6e567`） |
 | S1-02 | 删 6 facade | DEV | `grep ct_Tmod` = 0 |
 | S1-03 | 141 写穿归零 | DEV | `check-oo-view.py` view_writes=0 |
 | S1-04 | 调用点迁移 | DEV | 724 `.ct` 引用 |
