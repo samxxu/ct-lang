@@ -23,7 +23,7 @@ grammar	Expr	host	5	71
 grammar	ParseSupport	host	3	84
 grammar	Parser	host	6	14
 grammar	Stmt	host	4	34
-grammar	ct_ExprAdtCtor	row	1	3
+grammar	ct_ExprAdtCtor	host	1	5
 grammar	ct_ExprAtom	host	6	20
 grammar	ct_ExprCallCheck	row	2	2
 grammar	ct_ExprClosure	row	9	11

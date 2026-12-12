@@ -345,6 +345,8 @@ pub trait ExprOptional {
 pub trait ExprNew {
     int  new_ahead(void);
     int  parse_new_expr(void);
+    int  adt_ctor_ahead(void);
+    int  parse_adt_ctor(void);
     int  Box_member_deref(int recv, int arrow, const char *fname,
                           struct Pos srcpos, int *out);
 }

@@ -169,7 +169,6 @@ struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ct_ExprCoreNs;
-struct grammar_ct_ExprAdtCtorNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
@@ -750,6 +749,8 @@ struct grammar_ExprOptional_iface {
 struct grammar_ExprNew_vtbl {
     int (*new_ahead)(void *);
     int (*parse_new_expr)(void *);
+    int (*adt_ctor_ahead)(void *);
+    int (*parse_adt_ctor)(void *);
     int (*Box_member_deref)(void *, int, int, const char *, struct source_Pos, int *);
 };
 struct grammar_ExprNew_iface {
