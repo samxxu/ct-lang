@@ -11,7 +11,7 @@
 
 | 阶段 | 内容 | 交付 | 窗口 |
 | --- | --- | --- | --- |
-| **M0** | 内存模型规范 | `docs/memory-model.md`：值/own/Rc/Arc/Weak/Str/裸指针/unsafe | **12-15～12-17** |
+| **M0** | 内存模型规范 | `docs/memory-model.md`：值/own/Rc/Arc/Weak/Str/裸指针/unsafe。**Owner（2026-12-12 USER 指派）：REQ（需求口径/验收范围）+ ARCH（技术语义/设计）双签** | **12-15～12-17** |
 | **M1** | 当前正确性收口 | SH-156 Drop、SH-153 race、SH-155 OOM、SH-165/166 | **12-18～12-31**（与 CRITICAL-FIX 同步；SH-153 W4） |
 | M2 | RC 类型家族 | `Rc<T>` 同布局别名（`Box` 1.x 仍规范名）；`Arc`/`Weak` 语义定稿（2.0 才实现）；OOM 语义；**首项 LANG-72**（`?` owning payload over-retain） | 2027-01-18～01-29（**默认生效**；REV 12-18～24 复核确认 M1→M2 交接后转正式） |
 | M3 | 显式 `unsafe` 边界 | C/FFI 裸指针、C 调用、`#ct-raw` 的调用边界标记；Ct 自有 `T *` 仍 safe | **窗口待 M0 签收时定**（S7 后队列；原 02-01～02-12 provisional 撤销——与 GATE-SEC 后 SEC 批撞车） |
