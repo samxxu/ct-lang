@@ -463,7 +463,7 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 | Issue 台账 | `issues/<area>/<id>.md`；id 前缀 `SH-`（缺陷）、`TEST-`、`DOC-`、`CI-`、`PKG-` |
 | 决策记录 | `docs/decisions/D-<n>.md`；phase 决策写 `docs/design/*.md`（`D<phase>-<n>`） |
 | 版本落点 | `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`（SH-119 S3 后唯一源码落点）；另 `README.md` / `docs/README.md` / `AGENTS.md` 当前版本与 `docs/history/phase-log.md` 版本记录 |
-| 偏离项 | 见 0.3（`version-minor-offset`；`single-session-workflow`；`fix-tags`；`readme-size-500`） |
+| 偏离项 | 见 0.3（`version-minor-offset`；`single-session-workflow`；`fix-tags`；`readme-size-500`；`s3-static-on-host`） |
 
 #### 0.2 话术路由
 
@@ -546,6 +546,15 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
     理由: 单人项目 + DSH 单会话；拆三个会话无协作收益且丢失上下文。
     收敛: 多人协作或 1.0 前建会话并回填 session-map。
     签字: 用户已批准（2026-11-13，本轮指示）
+
+`deviation: s3-static-on-host`
+
+    日期: 2026-12-13
+    条款: D-087 §3 / S3-03 批（facade 并入 host 的 instance 化）
+    现状: ParserApi 12 + ParserCall 9 + ExprTypes 6，共 27 个 static-on-host 方法；facade 类型已归零，行为不变（42e0e671d / 9648893c7）。
+    理由: SH-182（P1）编译器限制——trait impl 自递归不可解析、T::get()->m() 静态调用接收者不可解析；逐调用点提升局部接收者成本高，且 SH-182 修复后可一次性转 instance。
+    收敛: SH-182 关闭后把 27 个 static 转 instance，S7 前静态调用点清零；S4 不得把 static-on-host 扩大为默认（新增 facade 合并先评估 SH-182）。
+    签字: 用户已批准（2026-12-13，对话裁定“选第一条，同意按文本签署”）
 
 #### 0.4 文档语言（项目加严）
 
