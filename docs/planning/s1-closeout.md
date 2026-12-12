@@ -19,6 +19,11 @@
 
 `CT_C_BOUNDARY=allow` 下：`check-ast` `1893 passed / 0 failed / 7 skipped`；`check-all` `OK (10 hard gates green)`。
 
+> REV 注（2026-12-12）：本表 `c8e16c4f9`/`ae8185482`/`a2d0c3a72` 在 `issue/s102f`，
+> main 对应 `d26402cb7`/`8a97926ae`/`fe2907f00`（patch-id 相同）；S1-01 的“48 方法”
+> 是 DDR 验收文本的旧数，方法列实为 49（5 static 含 `get` + 44 instance，含 6 view
+> 与 `graph_has_cycle`）；详见 [复核报告](../reviews/2026-12-12-oo-s1-06-rev.md) §3–§4。
+
 ## 2 S1-05：strict 基线 6 红（非 S1 范围）
 
 默认 strict `CT_C_BOUNDARY` 下 `check-ast` 为 `1887 passed / 6 failed / 7 skipped`：
@@ -41,6 +46,18 @@
 | A（推荐） | S1-05 按 `CT_C_BOUNDARY=allow` 下 `check-ast 0 failed` + `check-all 10 门绿` 验收；strict 6 红由 SH-181 独立关闭，**不阻塞 S2** | S1 可先收口；SH-181 关闭前 strict 全绿门禁暂缓 |
 | B | S1-05 必须在 strict 下 `0 failed` | S1 收口被 SH-181 阻塞；S2 顺延 |
 
+### REV 复核（2026-12-12，`review-p42`）
+
+上述 6 红归因**不成立**。独立复现（3 个夹具，`TMPDIR` 仓外/仓内对照）显示 6 红是
+**仓内 `TMPDIR` 假红**：夹具把生成的 `.ct` 写进 `${TMPDIR}`，`test/c-boundary-wrap.sh`
+只把仓外临时副本当临时文件；仓外时默认 strict 全量 `1895 passed / 0 failed /
+6 skipped`（日志 `/tmp/rev-checkast.log`）。guard `a018502c4` 已在构建前拒绝仓内
+`TMPDIR`/`CT_SHORT_TMP`（exit 2，未进入构建）。
+
+**裁定：B 已满足；A/B 二选一不再必要。** S1-05 按 strict 0 failed 验收，不需要
+`CT_C_BOUNDARY=allow`。SH-181 不是编译器缺陷；建议 REQ 按非缺陷 `rejected`，
+guard 记为测试卫生修复，不 bump。证据：[S1-06 复核报告](../reviews/2026-12-12-oo-s1-06-rev.md) §1–§2。
+
 ## 3 S1-06：REV 复核与 revert 演练
 
 REV 对以下提交做**单提交 revert 演练**（revert 后 `check-ast` 恢复该提交前状态、再重新 apply）：
@@ -60,11 +77,34 @@ REV 复核清单：
 3. DDR 517 行中 TModule 相关门与代码一致；
 4. 结论写入复核报告，回链本文档。
 
+### REV 演练结果（2026-12-12）
+
+哈希口径先更正：`c8e16c4f9`/`ae8185482`/`a2d0c3a72` 在 `issue/s102f`，**不在 main**；
+main 对应 `d26402cb7`/`8a97926ae`/`fe2907f00`（patch-id 相同）。`c8e16c4f9` 只是
+B6 一个 facade，不是 6 个。
+
+| 提交（main） | 单提交 rc | 冲突 / 结果 |
+| --- | ---: | --- |
+| `d26402cb7` B6 | 1 | `docs/history/p88_metrics.md`、`selfhost/ct-ast/tir/TBuilder.h.ct` |
+| `8a97926ae` S1-03 | 0 | clean；单独回退后 `view_writes=136 legacy=0` |
+| `fe2907f00` S1-03 seed | 1 | `bootstrap/MANIFEST.sha256`、`bootstrap/ct-ast/TModule.c` |
+| `dae1b31cc` S1-04 | 1 | 仅 `docs/planning/oo-task-board.md`（代码/seed 干净） |
+
+逆序批量在 `699b510e6`（S1-05 任务板编辑前）：4/4 clean；完整 15 提交批量
+（B1–B6 + 6 seed + S1-03 + seed + S1-04）15/15 clean。回退后实测 `ct_Tmod` 引用
+724、6 个 facade、`check-oo-view legacy=6 view_writes=141 host_writes=84`、
+`--check` rc=1（预期）、seed 编译通过；S1-01 `5eac6e567` 再回退 rc=0。
+结论：**整段 S1 可逆序回退；单提交冲突是后续同文件改动/seed 重钉所致，边界清楚。**
+详见报告 §3。
+
 ## 4 收口结论（待 REV/EDITOR 填）
 
-- [ ] 口径裁定：A 或 B（§2）；
-- [ ] S1-06 演练通过（§3）；
-- [ ] REV 复核报告落库；
+- [x] 口径裁定：**B**（strict 0 failed；A/B 已无必要）；
+- [x] S1-06 演练通过（逆序批量；单提交冲突边界见报告 §3）；
+- [x] REV 复核报告落库（[2026-12-12-oo-s1-06-rev.md](../reviews/2026-12-12-oo-s1-06-rev.md)）；
 - [ ] EDITOR 复签 S1 收口。
 
-在四项完成前，S1 状态保持 `open`（任务板 §7 不改）；**S1 未收口，S2 不开工**（[oo-refactor-schedule.md](oo-refactor-schedule.md) §4 依赖）。
+前三项已完成；EDITOR 未签，**S1 仍 `open`**（任务板 §7 照此），S2 不开工
+（[oo-refactor-schedule.md](oo-refactor-schedule.md) §4 依赖）。另有两项文档更正需在
+EDITOR 复签前落地：S1-06 表 §1 的“第 94 个方法”归因、本卡与任务板的 hash 漂移
+（见报告 §4、§6）。
