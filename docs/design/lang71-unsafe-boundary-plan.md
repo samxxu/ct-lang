@@ -1,6 +1,7 @@
 # LANG-71 方案 · 显式 `unsafe` 边界
 
 > 中文。ARCH 起草 2026-12-12，锚点 `v1.7.11`（实测环境 `ct v1.7.9`）。
+> 决策：8 项已由 USER 2026-12-12 确认（按推荐方案）；本文件为 accepted design，待 REV/EDITOR 签。
 > 性质：**决定稿（ARCH）**。本文件只写文档：不改源码、不改 issue 状态、不签收、不碰 `selfhost/**`。
 > 依据：[LANG-71](../../issues/lang/lang-71-unsafe-boundary.md)、[LANG-70](lang70-memory-model-plan.md) D6、
 > [内存模型](../memory-model.md) §8/§10（**已 accepted，本文件只引用、不重新定义**）、

@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | language / C boundary |
 | 严重度 | P1 |
-| 状态 | **open**（方案已定，待签） |
+| 状态 | **open**（8 项已确认，待 REV/EDITOR 签） |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | M3：02-01～02-12（provisional） |
 | 来源 | [MEM-OWN](../../docs/planning/memory-model-roadmap.md) |
@@ -22,7 +22,7 @@
 ## 方案草案
 
 - [LANG-71 unsafe 边界方案](../../docs/design/lang71-unsafe-boundary-plan.md)
-- 语法/范围/迁移/负例已定；待 REQ/USER 签；
+- 语法/范围/迁移/负例已定；USER 已确认 8 项；待 REV/EDITOR 签；
 - 不因“有方案”自动关闭。
 
 ## 验收
