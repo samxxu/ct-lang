@@ -50,10 +50,10 @@ expiry:
 ## 2 warning 语义
 
 - 默认 `ct check`/`build` 输出 warning；
-- `--deny-warnings` 可把 warning 变红；
-- warning 文本固定，便于迁移脚本匹配；
+- 现有 `--check-level=error` 可把 warning 变红；
+- warning 文本固定，含 `deprecated:` 前缀，便于迁移脚本匹配；
 - 同一文件同一旧写法只报一次，避免刷屏；
-- warning 不得静默关闭，除非显式 `--allow-deprecated`。
+- warning 只能通过 `--check-level=off` 关闭；该模式不得用于 release。
 
 ## 3 迁移配方
 
@@ -62,12 +62,12 @@ expiry:
 ```text
 旧写法:
 新写法:
-sed / ct migrate 命令:
+sed 配方（不能自动时写手工步骤）:
 不能自动迁移的情况:
 ```
 
 - 简单替换给 `sed`；
-- 结构变化给 `ct migrate` 或 AST 配方；
+- 结构变化给手工迁移步骤；
 - 配方必须可复跑、幂等；
 - 迁移后旧 warning 清零。
 
@@ -78,7 +78,7 @@ sed / ct migrate 命令:
 - 旧写法 fixture：warning、仍可编译；
 - 新写法 fixture：无 warning；
 - 移除后 fixture：下一个 MAJOR 才红；
-- `--deny-warnings` 负例：旧写法红；
+- `--check-level=error` 负例：旧写法红；
 - CHANGELOG/迁移文档锚点。
 
 ## 5 验收
@@ -87,8 +87,8 @@ sed / ct migrate 命令:
 # 旧写法 warning，不 error
 ct check old.ct 2>&1 | grep -q 'deprecated'
 
-# --deny-warnings 变红
-ct check --deny-warnings old.ct; test $? -ne 0
+# 现有 check-level 变红
+ct check --check-level=error old.ct; test $? -ne 0
 
 # 新写法无 warning
 ct check new.ct 2>&1 | grep -v deprecated
@@ -124,3 +124,10 @@ ct check new.ct 2>&1 | grep -v deprecated
 3. 固定 warning 的稳定前缀或诊断码，§5 改为按该标识匹配，不再只 grep `deprecated`；
 4. 每条 breaking change 的负例在旧写法上真红、新写法上真绿，并贴命令与退出码；
 5. 上述 1–4 完成后，EDITOR 复签 policy `accepted`，再由 REV 按台账规则关闭 LANG-63。
+
+## 7 EDITOR 复核（2026-12-12）
+
+- 弃用窗方向通过；
+- 旧版依赖的 `--deny-warnings`、`--allow-deprecated`、`ct migrate` 已删除；
+- 改用现有 `--check-level=error`、固定 `deprecated:` 文本、手工迁移配方；
+- 负例可运行后才可签 `accepted`。
