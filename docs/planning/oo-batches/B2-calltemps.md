@@ -28,3 +28,9 @@
 | S2-04 | 编译/复核收口 | DEV + REV `review-p42` | 1 | 03-18～03-19 | S2-03 | `bash selfhost/check-ast.sh` 0 failed；`python3 test/docs/check-docs.py` 绿；REV 确认 diff 只含本批 | 批级 revert 演练一次 |
 
 批出口（D-087 §3 全项）：DDR 签、调用点迁完、`check-ast` 0 failed、`check-docs` 绿、无新 facade/`g_*`/`ct_` 源类型、可单独回滚。
+
+**S2-01 R2 补充出口（2026-12-12，REV FAIL 修订）**：type-spec 三行更正
+（`CallTemps` 0→7 实例方法、`ct_CallTempsNs` 删除/并入、`ct_ParserScratch`
+10→11 字段）+ `python3 tools/check-oo-ddr.py --check` 绿 +
+`python3 tools/type_cap_report.py --check` 仍为原 6 条（无新增容量红）。
+落点与入口见 [oo-calltemps-ddr.md](../../design/oo-calltemps-ddr.md) §归属与注入。
