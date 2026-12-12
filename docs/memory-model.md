@@ -2,7 +2,7 @@
 
 > 中文 · accepted（2026-12-12 EDITOR 签收；REV 终审 verified）。
 > 状态：**accepted（2026-12-12 EDITOR `judge-p39-2` 签收；REV 终审 verified，commit ef2a32d48）**。D1–D8 已由 USER 2026-12-12 按推荐方案确认；本文件由 ARCH 落文，签收记录见 §12/§14。
-> **补丁（2026-12-12，待 EDITOR 复签）**：§8.3 按 LANG-71 REV 复核重写——拆分「strict 硬错，`unsafe` 不豁免」与「U1–U3，`unsafe` 解除」，补 `printf`/§4.67 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless 与 trait 限制；§11 行、§12 判据 7、§14 同步。其余节未改。
+> **补丁（2026-12-12，EDITOR 复签）**：§8.3 按 LANG-71 REV 复核重写——拆分「strict 硬错，`unsafe` 不豁免」与「U1–U3，`unsafe` 解除」，补 `printf`/§4.67 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless 与 trait 限制；§11 行、§12 判据 7、§14 同步。生效范围：`55c7f0818..0c2efc14d`（memory-model 的 §8.3、§11 unsafe 行、§12 判据 7、§14）；其余节未改。
 > 决策记录：[LANG-70 方案](design/lang70-memory-model-plan.md)；实现状态见 §11。
 > 结构：§1 总表；§2–§4 = D1/D2；§5 = D3；§6 = D4；§7 = D5；§8 = D6；§9 = D7；§10 = D8；§11 三态。
 > 适用范围：Ct 1.x 主线（ct-ast）。标 `[M2]` / `[M3]` / `[2.0]` 的条目只定义目标语义，在实现落地前**不构成可用承诺**。
@@ -215,5 +215,5 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 
 - REV 终审 verified：commit `ef2a32d48`。
 - EDITOR `judge-p39-2` 2026-12-12 **accepted**：本文件整体；OOM abort + SH-155 改判；不引入 `Send`/`Sync`；LANG-71 调用边界；LANG-62 边界；LANG-67 M2/2.0。
-- 2026-12-12 **补丁待复签**（LANG-71 REV reopened，P1-1）：§8.3 重写为「A 段 strict 硬错 / B 段 U1–U3」两段，补 `printf` 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless 与 trait 限制；§12 判据 7 同步。**ARCH 未自签**，待 EDITOR（`judge-p39-2`）复签后生效。
-- 非阻断后续：T2b（spec 逐节链接）、T4（glossary/memory-guide 后补）、ACC 豁免（§12）。三项不改变签收结论。
+- 2026-12-12 **补丁已复签**（LANG-71 REV verified：`0c2efc14d`；range `55c7f0818..0c2efc14d`）：§8.3 重写为「A 段 strict 硬错 / B 段 U1–U3」两段，补 `printf` 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless 与 trait 限制；§11 unsafe 行、§12 判据 7、§14 同步。EDITOR `judge-p39-2` 2026-12-12。
+- 非阻断后续：T2b（spec 逐节链接）、T4（glossary/memory-guide 后补）、ACC 豁免（§12）；LANG-71 补丁非阻断：A71-6 `grep -c` 零命中 rc=1（按输出 `0` 判）、`0L`/`0x0` 同为空指针常量（A71-4 暂只测 `0`）、`E-PARSE-024` 仅预分配候选（M3 开卡时取下一个空闲 parse 码）。三项不改变签收结论。

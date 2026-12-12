@@ -1,12 +1,12 @@
 # LANG-71 方案 · 显式 `unsafe` 边界
 
 > 中文。ARCH 起草 2026-12-12，锚点 `v1.7.11`（实测环境 `ct-ast v1.7.11`，由冻结 seed 构建）。
-> 状态：REV 2026-12-12 reopened（P1-1/P1-2/P1-3/P2/P3，基线 `88314671c`）；首轮修订已入库 `89bf2231c`，本轮按复审 3 处 + P3 再修；**待 REV 复核 / EDITOR 复签**。
+> 状态：accepted（EDITOR `judge-p39-2` 2026-12-12 复签；REV 终审 verified `0c2efc14d`）。
 > 决策：8 项已由 USER 2026-12-12 确认（按推荐方案）；修订不改变这 8 项的口径，只修内部一致性与不可验收表述。
-> 补丁：本方案同步给已签的 [memory-model](../memory-model.md) §8.3 打补丁（拆分“strict 硬错/`unsafe` 不豁免”与“U1–U3/`unsafe` 解除”，补 `printf`/§4.67 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless、trait 限制）；该补丁**待 EDITOR 复签**（原签收见 memory-model §14）。
-> 性质：**决定稿（ARCH）**。本文件只写文档：不改源码、不改 issue 状态、不签收、不碰 `selfhost/**`、不碰 `bootstrap/`。
+> 补丁：本方案同步给已签的 [memory-model](../memory-model.md) §8.3 打补丁（拆分“strict 硬错/`unsafe` 不豁免”与“U1–U3/`unsafe` 解除”，补 `printf`/§4.67 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless、trait 限制）；该补丁**已由 EDITOR 复签**（2026-12-12，原签收见 memory-model §14）。
+> 性质：**决定稿（ARCH）**。本文件只写文档，不改源码、不碰 `selfhost/**`、不碰 `bootstrap/`；ARCH 不自签，签收与 issue 状态见 §14。
 > 依据：[LANG-71](../../issues/lang/lang-71-unsafe-boundary.md)、[LANG-70](lang70-memory-model-plan.md) D6、
-> [内存模型](../memory-model.md) §8/§10（已 accepted；本文件引用它，并在 §8.3 上打补丁，补丁待复签）、
+> [内存模型](../memory-model.md) §8/§10（已 accepted；本文件引用它，并在 §8.3 上打补丁，补丁已复签）、
 > [线程契约](../threading-contract.md)、[C Shim 契约](../c-shim-contract.md)、
 > [C 互操作矩阵](../c-interop-semantics-matrix.md)、spec §4.9/§4.41/§4.66/§4.67、[LANG-63 政策](../process/breaking-change-policy.md)、
 > [诊断码 registry](../diagnostics/codes.md)。
@@ -51,7 +51,7 @@
 
 **S1 区域**：`unsafe` 在语句位置、后接 `{` 时开启区域，到匹配 `}` 结束。区域内可含任意语句（`own`/`defer`/`errdefer`/`return`/`break` 都按外层块规则）；空区域 `unsafe { }` 合法；区域可嵌套，冗余标记不报诊断。区域**不改变**生成的 C（不发射任何字符、`#line` 不变），因此 goldens/seed 不变。`unsafe` 只能作为**块语句**，braceless 形态见 S1b。
 
-**S1b braceless 不接受**：`unsafe` 区域只能出现在**语句列表**里；作为 braceless 控制结构的 body 时**直接硬错**，父结构是 `if`/`else`/`for`/`while`/`do`/`loop` 一律拒绝：`error: an unsafe block cannot be the body of a brace-less 'if'; add braces around the body`（关键词按实际替换）。这是**语法级硬错**，码 `E-PARSE-024`（预分配给 M3；实现提交按 LANG-25 在 `docs/diagnostics/codes.md` 登记），不在迁移窗、不随 `--unsafe-level` 变化；编译器**不得**替它补 `{}`、不得因此改变 AutoDrop 或清理顺序——这是诊断，不是语法糖。`if (c) { unsafe { … } }` 合法；`if (c) unsafe { … }` 红。
+**S1b braceless 不接受**：`unsafe` 区域只能出现在**语句列表**里；作为 braceless 控制结构的 body 时**直接硬错**，父结构是 `if`/`else`/`for`/`while`/`do`/`loop` 一律拒绝：`error: an unsafe block cannot be the body of a brace-less 'if'; add braces around the body`（关键词按实际替换）。这是**语法级硬错**，码位在 M3 开卡时取下一个空闲 parse 码（本文 `E-PARSE-024` 只是预分配候选；实现提交按 LANG-25 在 `docs/diagnostics/codes.md` 登记），不在迁移窗、不随 `--unsafe-level` 变化；编译器**不得**替它补 `{}`、不得因此改变 AutoDrop 或清理顺序——这是诊断，不是语法糖。`if (c) { unsafe { … } }` 合法；`if (c) unsafe { … }` 红。
 
 ```ct
 void probe(const char *raw)
@@ -102,7 +102,7 @@ unsafe int worker_entry(void *context)        /* 函数级：整段是 unsafe �
 | `printf` 族（§4.67 显式 libc 例外） | 允许（strict 也允许） | **仍 safe**（唯一 C 调用例外） | 无 |
 | FFI 回调（Ct 函数交给 C，`void *ctx`） | 由 allow 单元承载 | 可以是 safe wrapper（ctx 解引用在函数内 `unsafe` 区域）；整段是边界代码时推荐 `unsafe`；allow 靠 review | `W/E-LANG-004`（strict） |
 
-> `void *` **不能直接解引用**（类型错误）；必须先 cast 成具体指针类型，而该 cast 就是 U3。所以"解引用 `void *`"由 U3 覆盖，不另设诊断。`T *` 与 `void *` 之间**安全方向**是 `T * → void *`（传 ctx/回调参数），不要求 `unsafe`。字面量 `0` 是空指针常量：`(T *)0`、`void *p = 0` 都**不**要求 `unsafe`（只排字面量 `0`，`(T *)n` 的整数 `n` 仍属 U3）。
+> `void *` **不能直接解引用**（类型错误）；必须先 cast 成具体指针类型，而该 cast 就是 U3。所以"解引用 `void *`"由 U3 覆盖，不另设诊断。`T *` 与 `void *` 之间**安全方向**是 `T * → void *`（传 ctx/回调参数），不要求 `unsafe`。字面量 `0` 是空指针常量：`(T *)0`、`void *p = 0` 都**不**要求 `unsafe`（只排字面量 `0`，`(T *)n` 的整数 `n` 仍属 U3）；`0L`/`0x0` 同为空指针常量（**非阻断**：A71-4 暂只测 `0`，M3 实现时按 C 规则一并认作空指针常量）。
 
 ## 5 与 strict C boundary 的关系
 
@@ -200,6 +200,8 @@ unsafe int worker_entry(void *context)        /* 函数级：整段是 unsafe �
 | A71-8 | 审计可搜索 | `test $(grep -rn 'unsafe' --include='*.ct' --include='*.h.ct' lib selfhost examples test \| wc -l) -gt 0; echo $?`；`#ct-raw` 同式 | 两条均 `rc=0`（迁移后有 unsafe 点；raw 仅在 allow 单元） |
 | A71-9 | 诊断码注册一致 | `python3 test/docs/check-docs.py` | 码表与源码字面量集合一致 |
 
+> A71-6 的 `grep -c` 在 0 命中时 rc=1；验收按输出文本 `0`，不按该 rc（非阻断）。
+
 ## 10 未实现项与不承诺
 
 - 不做表达式级 `unsafe`（区域透明使之不必要；将来若要，是追加式 MINOR）。
@@ -211,7 +213,7 @@ unsafe int worker_entry(void *context)        /* 函数级：整段是 unsafe �
 - 不支持 trait 声明/impl 上的 `unsafe`；`#ct-raw` 无标记；不提供自动迁移。
 - 不改变 `ct check` 对既有 warning 的升级策略（本族为例外）；不改变 `c-boundary` 的任何行为。
 
-## 11 需要 REQ/USER 签字的事项
+## 11 签字事项（2026-12-12 已签）
 
 | # | 事项 | 建议签署人 | 不签的后果 |
 | --- | --- | --- | --- |
@@ -224,6 +226,8 @@ unsafe int worker_entry(void *context)        /* 函数级：整段是 unsafe �
 | 7 | 自举边界：不在 `selfhost/**`/`lib/core` 写 `unsafe` 标记，不碰 `bootstrap/` | REQ + DEV 排期 | 旧 seed 无法解析新语法，check-ast/seed 门禁红 |
 | 8 | §10 的未实现项（尤其伪 wrapper 语义不检查）被接受为 1.x 边界 | REQ + REV | LANG-71 会被要求做 provenance/borrow checker |
 | 9 | memory-model §8.3 补丁（P1-1：A/B 段拆分、`printf` 例外、strict-only、allow 隐式 unsafe、透明区域、braceless、trait 限制） | **EDITOR 复签**（原 `judge-p39-2`） | 补丁不生效，M3 缺规范源；本方案与已签 memory-model 不一致 |
+
+> USER 2026-12-12 已确认 8 项；REV 终审 verified `0c2efc14d`；第 9 项（memory-model §8.3 补丁）由 EDITOR `judge-p39-2` 复签，见 §14。
 
 ## 12 反例（防误读）
 
@@ -242,10 +246,17 @@ unsafe int worker_entry(void *context)        /* 函数级：整段是 unsafe �
 
 | 复核项 | 修订 |
 | --- | --- |
-| P1-1 | [memory-model](../memory-model.md) §8.3 重写：A 段 strict 硬错（`unsafe` 不豁免）/ B 段 U1–U3（`unsafe` 解除）；补 `printf`/§4.67 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless、trait 限制；§12-7 与 §14 同步；本文件头部声明补丁待 EDITOR 复签（§11-9） |
+| P1-1 | [memory-model](../memory-model.md) §8.3 重写：A 段 strict 硬错（`unsafe` 不豁免）/ B 段 U1–U3（`unsafe` 解除）；补 `printf`/§4.67 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless、trait 限制；§12-7 与 §14 同步；本文件头部声明补丁需 EDITOR 复签（§11-9；已复签，见 §14） |
 | P1-2 | 新增 S1b：`unsafe` 只能作块语句；braceless 的 `if`/`else`/`for`/`while`/`do`/`loop` body 直接硬错，不补 `{}`、不改 AutoDrop |
 | P1-3 | §7.1 窗口起点改为「M3 开卡时确定 `version-minor`；**未开卡前待定**」，删“机械可查”；D9 同步 |
 | P2 | D10/§7.3/§11-7 改为「不写 `selfhost/**`/`lib/core` 标记、不碰 `bootstrap/`」；§1.4/D5 排除 U2 构造器；U3 排除字面量 `0`（D4/§4/N4b）；W-7 改为允许 safe wrapper + 内部 unsafe；A71-5 传 `<ct-ast>`（同时 A71-2 不再用 `command -v ct`）；A71-6 改 `git diff <impl>^ <impl> -- bootstrap/`；A71-8 改 `test $(…) -gt 0`；blocker plan §3 旧验收同步 |
-| P3 | S2 删除无依据的 trait 硬错文本与“声明/定义必须一致”；trait 限制移入 memory-model §8.3 |
+| P3 | S2 删除无依据的 trait 硬错文本与“声明/定义必须一致”；trait 限制移入 memory-model §8.3；S1b 的 `E-PARSE-024` 改为预分配候选，最终码位在 M3 开卡时取下一个空闲 parse 码 |
 
-**REV 复审（同日，3 处 + P3）**：① 头部“只引用、不重新定义”改为“引用 + §8.3 补丁（待复签）”；② §1 落点改为 `docs/planning/blocker-resolution-plan.md` §3 已指向本文件（旧名 `design/unsafe-boundary.md` 作废），并同步 [lang70-memory-model-plan.md](lang70-memory-model-plan.md) D6 落点；③ A71-6 改为只匹配 Ct 标记用法（块/声明位），注明不含实现自身的字符串与标识符；P3 顺手：S1b 分配 `E-PARSE-024`（预分配）、memory-model/D2 改为“不新增清理层”措辞、§9.1 版本改 `ct-ast v1.7.11`（按 v1.7.11 冻结 seed 复跑 §9.1 全部探针，结果与 v1.7.9 相同）。
+**REV 复审（同日，3 处 + P3）**：① 头部“只引用、不重新定义”改为“引用 + §8.3 补丁（复签见 §14）”；② §1 落点改为 `docs/planning/blocker-resolution-plan.md` §3 已指向本文件（旧名 `design/unsafe-boundary.md` 作废），并同步 [lang70-memory-model-plan.md](lang70-memory-model-plan.md) D6 落点；③ A71-6 改为只匹配 Ct 标记用法（块/声明位），注明不含实现自身的字符串与标识符；P3 顺手：S1b 分配 `E-PARSE-024`（预分配）、memory-model/D2 改为“不新增清理层”措辞、§9.1 版本改 `ct-ast v1.7.11`（按 v1.7.11 冻结 seed 复跑 §9.1 全部探针，结果与 v1.7.9 相同）。
+
+## 14 签收（2026-12-12）
+
+- USER 8 项（D1–D8）2026-12-12 已确认。
+- REV 终审 verified：commit `0c2efc14d`（REV 时方案 251 行；memory-model 219 行）。
+- EDITOR `judge-p39-2` 2026-12-12 **accepted**：本方案整体；memory-model §8.3 补丁，生效范围 `55c7f0818..0c2efc14d`（memory-model 的 §8.3、§11 unsafe 行、§12 判据 7、§14；其余节未改）。
+- 非阻断：① A71-6 的 `grep -c` 零命中 rc=1，按输出 `0` 判；② `0L`/`0x0` 同为空指针常量，A71-4 暂只测 `0`；③ `E-PARSE-024` 仅预分配候选，最终码位在 M3 开卡时取下一个空闲 parse 码。
