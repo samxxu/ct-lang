@@ -61,11 +61,12 @@ make-dist/check-dist-install/check-seed 全绿
 
 ### LANG-71 unsafe 边界
 
-- Owner：ARCH `lead`；REV 复核
-- 产物：[LANG-71 方案](../design/lang71-unsafe-boundary-plan.md)
-- 必填：裸解引用、C 调用、`#ct-raw`、手工内存、FFI context；
-- 负例：safe 代码裸解引用 → 红；
-- 状态：方案已定，待 8 项签；关闭：签字 + 负例 + 迁移窗；实现可另排。
+- Owner：ARCH `lead`；REV 复核；EDITOR 复签 memory-model 补丁
+- 产物：[LANG-71 方案](../design/lang71-unsafe-boundary-plan.md) + [memory-model](../memory-model.md) §8.3 补丁（待 EDITOR 复签）
+- 口径：`unsafe` 是**调用边界标记**（LANG-70 D6）；强制面只在 strict 单元；`c-boundary = allow` 是单元级审计面（隐式 unsafe）；Ct 自有 `T *` 解引用仍 safe
+- 必填：`.m.ct` 映射调用、`unsafe` 声明的 Ct 构造器、`void *`/整数 → 指针 cast（字面量 `0` 除外）；strict 硬错（C 调用、`malloc/free`、`extern`、`#ct-raw`）**不**由 `unsafe` 豁免
+- 负例：safe 代码调映射 / 调 `unsafe` 构造器 / `void*` 转指针 → 红；Ct 自有 `T *` 解引用**不**报
+- 状态：REV 2026-12-12 reopened，方案已按复核修订，待 REV 复核 / EDITOR 复签；关闭：决策签字 + 负例 + 迁移窗起点（M3 开卡时确定 `version-minor`）；实现可另排。
 
 ## 4 语言政策与架构（P2，决策线）
 

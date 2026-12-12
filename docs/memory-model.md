@@ -2,6 +2,7 @@
 
 > 中文 · accepted（2026-12-12 EDITOR 签收；REV 终审 verified）。
 > 状态：**accepted（2026-12-12 EDITOR `judge-p39-2` 签收；REV 终审 verified，commit ef2a32d48）**。D1–D8 已由 USER 2026-12-12 按推荐方案确认；本文件由 ARCH 落文，签收记录见 §12/§14。
+> **补丁（2026-12-12，待 EDITOR 复签）**：§8.3 按 LANG-71 REV 复核重写——拆分「strict 硬错，`unsafe` 不豁免」与「U1–U3，`unsafe` 解除」，补 `printf`/§4.67 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless 与 trait 限制；§11 行、§12 判据 7、§14 同步。其余节未改。
 > 决策记录：[LANG-70 方案](design/lang70-memory-model-plan.md)；实现状态见 §11。
 > 结构：§1 总表；§2–§4 = D1/D2；§5 = D3；§6 = D4；§7 = D5；§8 = D6；§9 = D7；§10 = D8；§11 三态。
 > 适用范围：Ct 1.x 主线（ct-ast）。标 `[M2]` / `[M3]` / `[2.0]` 的条目只定义目标语义，在实现落地前**不构成可用承诺**。
@@ -130,9 +131,19 @@
 
 ### 8.3 `unsafe`（M3，未实现的目标语义）
 
-**当前 1.x 没有 `unsafe` 关键字**；本节只定义 M3 的目标，落地前以下规则不成立。`unsafe` 是**调用边界标记**，不是指针 provenance 检查器；形态为 `unsafe { … }` 语句块与函数/方法定义前的 `unsafe` 修饰，只在后接 `{` 或函数头时是上下文关键字，其余位置仍是普通标识符。safe 代码**不得**：调用 shim/`.m.ct`/`extern` C 函数；`#ct-raw`；手工 `malloc/free`；解引用 `void *`；整数转指针；调用 `Str::from_char_str`/`Str::from_bytes`/`char *.to_str`/`Vec<T>::from`/`Map<K,V>::from`；调用任何返回 C 指针的 shim 函数——以上必须在 `unsafe` 块/`unsafe` 函数内。safe 代码**允许**解引用 Ct 自有来源的 `T *`（`malloc` 结果、`&local`、字段、数组元素、`Box.at`、`Vec.at`、`Map.get`）；空值判断由作者负责；Ct 自有指针解引用**不**要求 `unsafe`。
+**当前 1.x 没有 `unsafe` 关键字**；本节只定义 M3 的目标，落地前以下规则不成立。`unsafe` 是**调用边界标记**，不是指针 provenance 检查器。**强制面只有 strict 单元**（默认 `c-boundary = strict`）：`c-boundary = allow` 的包（`selfhost/ct-ast`、`lib/core` 与显式 allow 的宿主 mock）按 §8.2 的**单元级审计面（隐式 unsafe）**处理，不要求逐点标记。
 
-safe 包装规则：每个 C 函数一个包装；签名只用 Ct 安全类型；入参先验空、长度、容量、上下文；失败返回 `Result`/`Option`；`/* borrow */` 不保存、不释放、不跨线程；`/* transfer-in */` 调用后归 shim；`/* transfer-out */` 必须配成对释放函数；ISR 回调禁止分配/阻塞/Drop/retain/release/`printf`。审计面：`grep -n 'unsafe'` 得全部 unsafe 点；`grep -n '#ct-raw'` 得全部 raw 块；`grep -n 'transfer-in\|transfer-out\|borrow'` 得全部所有权标注。M3 迁移窗按 LANG-63：1 个 MINOR warning，下个 MAJOR 硬错。
+**形态**：`unsafe { … }` 块语句 + 函数/方法定义处的 `unsafe` 修饰；只在语句位置后接 `{`、或声明位置修饰函数头时是上下文关键字，其余位置仍是普通标识符。`unsafe` 只能作为**块语句**：braceless 的 `if`/`else`/`for`/`while`/`do`/`loop` body 一律不接受（硬错；编译器不得替它补 `{}`，也不得因此改变 AutoDrop）。区域是**透明标记，不是作用域**：不开符号表帧、不登记 `own`/`defer`，`own` 仍在外层块出口释放；区域不改变生成的 C。trait 声明与 trait impl 方法上的 `unsafe` 不在 M3 范围。
+
+**A. strict 硬错，`unsafe` 不豁免。** strict 单元的 `#include`（本单元 shim 除外）、`extern` 原型/裸 C 声明、函数式宏、`#ct-raw`、调用未声明的 C 函数（含仅由 `<base>.shim.h` 声明的 shim 函数，以及 `malloc`/`calloc`/`realloc`/`free`）已是硬错；`unsafe` 区域里仍然不能写——`unsafe` 解除的是 B 段三类调用边界操作，不是文件/边界级规则。`printf` 族是 §4.67 的直接调用例外，**仍属 safe**。
+
+**B. `unsafe` 解除的三类操作（U1–U3，strict 单元）**：U1 调用 `.m.ct` 静态映射方法（`char *.to_str` 属此类）；U2 调用声明为 `unsafe` 的 Ct 函数（公开 unsafe 构造器：`Str::from_char_str`、`Str::from_bytes`、`Vec<T>::from`、`Map<K,V>::from`）；U3 `void *` 或整数 → 指针类型的 cast（字面量 `0` 是空指针常量，不算）。以上必须在 `unsafe` 块/`unsafe` 函数内。`void *` 不能直接解引用，必须先 cast，故由 U3 覆盖。
+
+**safe 仍 safe**：Ct 自有来源的 `T *` 解引用/下标/取字段（`malloc` 结果、`&local`、字段、数组元素、`Box.at`、`Vec.at`、`Map.get`），`own`/`delete`，数组与切片索引，`atomic`，容器 API，`Str`/`String` 的普通方法（被声明为 `unsafe` 的构造器除外）；空值判断由作者负责。Ct 自有指针解引用**不**要求 `unsafe`。
+
+**safe wrapper**：只有 `.ct`/`.h.ct` 中未标 `unsafe` 的 Ct 函数可以暴露 safe wrapper（每个 C 函数一个）；体内所有 C 交互必须在 `unsafe` 区域内；签名只用 Ct 安全类型；入参先验空、长度、容量、上下文；失败返回 `Result`/`Option`。`unsafe` 函数是**调用方契约**标记（调用者须在 `unsafe` 区域），函数体同时是 unsafe 区域。
+
+safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* transfer-in */` 调用后归 shim；`/* transfer-out */` 必须配成对释放函数（返回 owning 或带 `impl Drop` 的包装类型）；ISR 回调禁止分配/阻塞/Drop/retain/release/`printf`。审计面：`grep -n 'unsafe'` 得全部 unsafe 点；`grep -n '#ct-raw'` 得全部 raw 块；`grep -n 'transfer-in\|transfer-out\|borrow'` 得全部所有权标注。M3 迁移窗按 LANG-63：1 个 MINOR warning，下个 MAJOR 硬错。
 
 ## 9 线程：真实支持与不承诺
 
@@ -170,7 +181,7 @@ safe 包装规则：每个 C 函数一个包装；签名只用 Ct 安全类型�
 | OOM 统一 abort | 语义已定 | 实现未统一：SH-155 open；当前 Vec/Map 头 abort、Map growth 返 0、String `{0,0}` |
 | `Rc<T>` 别名 | 未实现 | 仓内 `Rc<` 零命中；M2 落地；语义见 §4.5 |
 | `Arc<T>`/`Weak<T>` | 未实现 | 仓内 `Arc<`/`Weak<` 零命中；2.0 落地；语义见 §4.6 |
-| `unsafe` 块/函数标记 | 语义已定 | 无 `unsafe` 关键字；当前只有 strict C 边界；M3 落地 |
+| `unsafe` 块/函数标记 | 语义已定 | 无 `unsafe` 关键字；当前只有 strict C 边界；M3 落地（U1–U3，强制面 strict-only，见 §8.3） |
 | `Send`/`Sync` | 语义已定（按设计不实现） | §9；M5 降为文档标签 |
 | `goto` 跨 `own` 硬错 | 未实现 | 当前静默泄漏（spec §4.9/§4.16）；LANG-62 M4 落地 |
 
@@ -188,7 +199,7 @@ safe 包装规则：每个 C 函数一个包装；签名只用 Ct 安全类型�
 4. OOM 表与 SH-155 一致（SH-155 收口后）：OOM 注入夹具下每个 core 构造器 SIGABRT，`ct_str_live_count()` 不增；不存在返回零句柄的 OOM 分支（夹具待补：SH-155 收口时）。
 5. 清理顺序夹具覆盖嵌套 `defer`/`errdefer`/`own`、`return err:`、`break`/`continue`、显式 `impl Drop` 关闭字段胶水；ASan 无 double free/UAF（夹具待补：T1 后新增）。
 6. SH-106 与 LANG-22 既有夹具全绿；新增负例证明跨过程逃逸**不被诊断**（如实标注，不假装覆盖）——负例待补。
-7. `unsafe` 的 M3 验收（落地后；夹具待补）：safe 代码直接调用 shim/`.m.ct` 负例红；`unsafe` 块/函数正例绿；`grep -n unsafe` 能列出全部 unsafe 点；safe 单元 `#ct-raw`/`#include` 仍硬错。
+7. `unsafe` 的 M3 验收（落地后；夹具待补）：strict 单元里 safe 代码调用 `.m.ct` 映射、调用 `unsafe` 声明的 Ct 构造器、`void *`/整数转指针（`0` 除外）负例红；`unsafe` 块/函数正例绿；Ct 自有 `T *` 解引用**不**报；`grep -n unsafe` 能列出全部 unsafe 点；strict 单元 `#ct-raw`/`#include`/`extern`/`malloc` 仍是既有硬错（`unsafe` 不豁免）。
 8. 线程夹具：两线程各持独立 `String` 干净（SH-153 已证）；故意共享同一 `String` 的 TSan race 只作为“契约违反可被 TSan 发现”，**不进入默认绿门禁**（共享句柄 TSan 负例待补）。
 9. `Rc<T>` 与 `Box<T>` 布局/符号一致的正例（M2；夹具待补）；`Arc`/`Weak` 在 1.x 是未声明类型。
 
@@ -204,4 +215,5 @@ safe 包装规则：每个 C 函数一个包装；签名只用 Ct 安全类型�
 
 - REV 终审 verified：commit `ef2a32d48`。
 - EDITOR `judge-p39-2` 2026-12-12 **accepted**：本文件整体；OOM abort + SH-155 改判；不引入 `Send`/`Sync`；LANG-71 调用边界；LANG-62 边界；LANG-67 M2/2.0。
+- 2026-12-12 **补丁待复签**（LANG-71 REV reopened，P1-1）：§8.3 重写为「A 段 strict 硬错 / B 段 U1–U3」两段，补 `printf` 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless 与 trait 限制；§12 判据 7 同步。**ARCH 未自签**，待 EDITOR（`judge-p39-2`）复签后生效。
 - 非阻断后续：T2b（spec 逐节链接）、T4（glossary/memory-guide 后补）、ACC 豁免（§12）。三项不改变签收结论。
