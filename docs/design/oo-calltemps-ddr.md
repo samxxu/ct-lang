@@ -19,6 +19,10 @@ namespace。`ct_OutConv`/`ct_ArgTemp` 仍是 row 数据（各 7/5 字段，0 方
   **不新增 `Parser::calltemps()` 访问器**：Parser 方法已是 17 > pinned 14
   （SH-178 容量红），再加一个方法只会加重该红；`ct_ParserScratch` 也不加方法
   （row 方法只降不升）。
+- **实现备注（S2-02，`c247c917d`）**：字段路径在跨单元下游（emit/lir）无法对
+  嵌套 row 的类型化，实现改用一行 free accessor `grammar::ct_parser_calltemps()`
+  （`Parser.h.ct:495`，返回 `&g_parse.scratch.calltemps`）；不新增 Parser 方法、
+  不新增全局，语义与字段路径等价。REV S2-04 已确认（`172518369`）。
 - **禁止**：`CallTemps::get()`、文件级 `g_calltemps`、新的 `ct_CallTempsNs`
   转发。`ct_CallTempsNs` 的 7 个 static 改为 `impl CallTemps` 的实例方法。
 - **与 `type-spec.tsv` 的差异（S2-02 必须同步更正，共四处）**：
