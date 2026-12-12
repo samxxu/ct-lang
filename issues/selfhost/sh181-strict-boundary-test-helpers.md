@@ -72,8 +72,8 @@ bash selfhost/check-ast.sh
 
 ```console
 $ TMPDIR=/tmp/ctlang-s105 bash selfhost/check-ast.sh
-== summary: 1894 passed, 0 failed, 6 skipped ==
-# exit 0
+== summary: 1895 passed, 0 failed, 6 skipped ==
+# exit 0（1895 = 护栏前 1894 + 本护栏自己的 1 条断言）
 ```
 
 **修复**（`a018502c4`）：新增 `selfhost/tmp-outside.sh`，`check-ast.sh` 在构建前
