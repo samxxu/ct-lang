@@ -434,7 +434,6 @@ struct tir_TirPools;
 struct tir_TirBody;
 struct tir_TirAdt;
 struct tir_TModule;
-struct tir_ct_TmodTypes;
 struct tir_ct_TmodLinks;
 struct tir_Verifier;
 struct tir_BuildContext;

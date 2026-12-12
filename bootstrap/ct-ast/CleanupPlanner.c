@@ -457,7 +457,6 @@ struct tir_TirPools;
 struct tir_TirBody;
 struct tir_TirAdt;
 struct tir_TModule;
-struct tir_ct_TmodTypes;
 struct tir_ct_TmodLinks;
 struct tir_Verifier;
 struct tir_BuildContext;
@@ -775,7 +774,7 @@ int ct_lir_LowerSession_lw_drop_base(struct lir_LowerSession *self, struct lir_c
     }
     {
         int tid = ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(teid - 1)].type;
-        const char * sp = ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, tid);
+        const char * sp = ct_tir_TModule_tmod_cspell(_self->cursor.m, tid);
         size_t n;
         if (strncmp(sp, "struct ", 7) == 0)         {
             sp += 7;

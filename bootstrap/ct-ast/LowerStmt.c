@@ -514,7 +514,6 @@ struct tir_TirPools;
 struct tir_TirBody;
 struct tir_TirAdt;
 struct tir_TModule;
-struct tir_ct_TmodTypes;
 struct tir_ct_TmodLinks;
 struct tir_Verifier;
 struct tir_BuildContext;
@@ -987,7 +986,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_decl(void *self, struct tir
     }
     v = (&ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->vars[(s->aux - 1)]);
     if (getenv("CT_LIR_DEBUG"))     {
-        fprintf(stderr, "lir: decl var '%s' type='%s' kids=%d\n", (v->name ? v->name : ""), ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, v->type), s->nkids);
+        fprintf(stderr, "lir: decl var '%s' type='%s' kids=%d\n", (v->name ? v->name : ""), ct_tir_TModule_tmod_cspell(_self->cursor.m, v->type), s->nkids);
     }
     if (v->is_ref)     {
         ct_lir_LowerSession_lw_abort(_self, "L740");
@@ -1027,7 +1026,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_decl(void *self, struct tir
             return 0;
         }
     }
-    sp = ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, v->type);
+    sp = ct_tir_TModule_tmod_cspell(_self->cursor.m, v->type);
     if (((ct_lir_LowerSession_lw_value_drop_local(_self, sp) && (!v->is_static)) && (!(v->dims && v->dims[0]))))     {
         ct_lir_LowerSession_lw_abort(_self, "Lvaluedrop");
         return 0;
@@ -1284,7 +1283,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_expr(void *self, struct tir
         int tracked = (-1);
         if (((t->op == 0) && (t->nkids >= 2)))         {
             struct tir_ct_texpr * alt = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t->kids[0] - 1)]);
-            if ((((ct_lir_ct_LwTypesNs2_lw_tir_is_place(alt) && (alt->type > 0)) && (!ct_lir_ct_LwTypesNs1_lw_internal_name(alt->text))) && ct_lir_LowerSession_lw_owning_struct_place(_self, ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, alt->type), t->kids[1])))             {
+            if ((((ct_lir_ct_LwTypesNs2_lw_tir_is_place(alt) && (alt->type > 0)) && (!ct_lir_ct_LwTypesNs1_lw_internal_name(alt->text))) && ct_lir_LowerSession_lw_owning_struct_place(_self, ct_tir_TModule_tmod_cspell(_self->cursor.m, alt->type), t->kids[1])))             {
                 ct_lir_LowerSession_lw_abort(_self, "Lstructalias");
                 return 0;
             }
@@ -1292,7 +1291,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_expr(void *self, struct tir
         if (((t->op == 0) && (t->nkids >= 2)))         {
             struct tir_ct_texpr * lt = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t->kids[0] - 1)]);
             if (((lt->kind == TK_FIELD) && (lt->op != 2)))             {
-                const char * ltsp = ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, lt->type);
+                const char * ltsp = ct_tir_TModule_tmod_cspell(_self->cursor.m, lt->type);
                 if (ct_lir_LowerSession_lw_own_kind(_self, ltsp) != 0)                 {
                     ct_lir_LowerSession_lw_abort(_self, "Lownfield");
                     return 0;
@@ -1343,7 +1342,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_expr(void *self, struct tir
                 dsimple = ((bk == TK_NAME_LOCAL) || (bk == TK_NAME_GLOBAL));
             }
             if ((dsimple && (dlt->type > 0)))             {
-                const char * dsp = ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, dlt->type);
+                const char * dsp = ct_tir_TModule_tmod_cspell(_self->cursor.m, dlt->type);
                 int dk = ct_lir_LowerSession_lw_own_kind(_self, dsp);
                 if (dk != 0)                 {
                     int stmp = ct_lir_ct_LmodFunc_lmod_new_temp(_self->cursor.l, LTK_SOLD, dlt->type, block);
@@ -1754,7 +1753,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
             if (rv->kind == TK_NAME_LOCAL)             {
                 int ptr = 0;
                 if (((rv->target_a > 0) && (rv->target_a <= ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->nvars)))                 {
-                    const char * vt = ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->vars[(rv->target_a - 1)].type);
+                    const char * vt = ct_tir_TModule_tmod_cspell(_self->cursor.m, ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->vars[(rv->target_a - 1)].type);
                     if ((vt && strchr(vt, '*')))                     {
                         ptr = 1;
                     }
@@ -1766,7 +1765,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
                 }
             }
         }
-        if (((ret_own && (s->nkids == 1)) && ct_lir_ct_LwTypesNs1_lw_spelling_view(ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)].type))))         {
+        if (((ret_own && (s->nkids == 1)) && ct_lir_ct_LwTypesNs1_lw_spelling_view(ct_tir_TModule_tmod_cspell(_self->cursor.m, ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)].type))))         {
             ct_lir_LowerSession_lw_abort(_self, "Lviewret");
             int _ct_retval302 = 0;
             return _ct_retval302;
@@ -2151,7 +2150,7 @@ int ct_lir_LowerSession_lw_stmt_delete(struct lir_LowerSession *self, struct tir
         return 0;
     }
     te = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
-    sp = ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, te->type);
+    sp = ct_tir_TModule_tmod_cspell(_self->cursor.m, te->type);
     if ((!sp))     {
         sp = "";
     }

@@ -459,7 +459,6 @@ struct tir_TirPools;
 struct tir_TirBody;
 struct tir_TirAdt;
 struct tir_TModule;
-struct tir_ct_TmodTypes;
 struct tir_ct_TmodLinks;
 struct tir_Verifier;
 struct tir_BuildContext;
@@ -1104,11 +1103,11 @@ int ct_lir_LowerSession_lw_decl_is_template(struct lir_LowerSession *self, struc
             }
         }
     }
-    if (ct_tir_ct_TmodTypes_tmod_has_free_param(_self->cursor.m, d->type))     {
+    if (ct_tir_TModule_tmod_has_free_param(_self->cursor.m, d->type))     {
         return 1;
     }
     for (i = 0; i < d->nparams; i++)     {
-        if (ct_tir_ct_TmodTypes_tmod_has_free_param(_self->cursor.m, d->params[i]))         {
+        if (ct_tir_TModule_tmod_has_free_param(_self->cursor.m, d->params[i]))         {
             return 1;
         }
     }
@@ -2063,7 +2062,7 @@ int ct_lir_ct_LwTypesNs2_lw_tir_is_place(struct tir_ct_texpr * t) {
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:914 */
 int ct_lir_LowerSession_lw_type(struct lir_LowerSession *self, int tir_type) {
     struct lir_LowerSession *_self = self;
-    return ct_lir_ct_LmodTypes_lmod_type(_self->cursor.l, ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, tir_type));
+    return ct_lir_ct_LmodTypes_lmod_type(_self->cursor.l, ct_tir_TModule_tmod_cspell(_self->cursor.m, tir_type));
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:921 */
@@ -2173,7 +2172,7 @@ int ct_lir_LowerSession_lw_assign_brace(struct lir_LowerSession *self, int lhs_t
     if (lt->type <= 0)     {
         return 0;
     }
-    ltsp = ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, lt->type);
+    ltsp = ct_tir_TModule_tmod_cspell(_self->cursor.m, lt->type);
     if (ct_lir_LowerSession_lw_own_kind(_self, ltsp) == 0)     {
         return 0;
     }
@@ -2189,7 +2188,7 @@ int ct_lir_LowerSession_lw_assign_brace(struct lir_LowerSession *self, int lhs_t
     if (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(lt->kids[0] - 1)].type <= 0)     {
         return 0;
     }
-    bt = ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(lt->kids[0] - 1)].type);
+    bt = ct_tir_TModule_tmod_cspell(_self->cursor.m, ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(lt->kids[0] - 1)].type);
     if ((!bt))     {
         return 0;
     }
@@ -2276,7 +2275,7 @@ int ct_lir_LowerSession_lw_type_needs_init(struct lir_LowerSession *self, int ti
     const char * tag;
     int n;
     char buf[256];
-    sp = ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, tir_type);
+    sp = ct_tir_TModule_tmod_cspell(_self->cursor.m, tir_type);
     if ((!sp))     {
         return 0;
     }

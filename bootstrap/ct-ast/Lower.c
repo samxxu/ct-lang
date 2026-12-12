@@ -647,7 +647,6 @@ struct tir_TirPools;
 struct tir_TirBody;
 struct tir_TirAdt;
 struct tir_TModule;
-struct tir_ct_TmodTypes;
 struct tir_ct_TmodLinks;
 struct tir_Verifier;
 struct tir_BuildContext;
@@ -999,7 +998,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
         return 0;
     }
     _self->cursor.l->stat_funcs++;
-    rs = ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, d->type);
+    rs = ct_tir_TModule_tmod_cspell(_self->cursor.m, d->type);
     if ((!rs))     {
         rs = "void";
     }
@@ -1052,12 +1051,12 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
             if ((!v->is_param))             {
                 continue;
             }
-            if (ct_tir_ct_TmodTypes_tmod_has_free_param(_self->cursor.m, v->type))             {
+            if (ct_tir_TModule_tmod_has_free_param(_self->cursor.m, v->type))             {
                 _self->flags.aborted = 1;
                 break;
             }
             {
-                const char * psp = ct_tir_ct_TmodTypes_tmod_cspell(_self->cursor.m, v->type);
+                const char * psp = ct_tir_TModule_tmod_cspell(_self->cursor.m, v->type);
                 int pk;
                 if (((v->is_ref && ct_lir_ct_LwTypesNs1_lw_spelling_by_value(psp)) && (ct_lir_LowerSession_lw_own_kind(_self, psp) != 0)))                 {
                     _self->flags.aborted = 1;
