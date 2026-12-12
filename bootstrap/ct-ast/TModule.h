@@ -442,7 +442,6 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_ct_TmodTypes;
 struct tir_ct_TmodLinks;
-struct tir_ct_TmodStore;
 struct tir_ct_TmodBody;
 struct tir_Verifier;
 struct tir_BuildContext;
@@ -572,8 +571,6 @@ struct tir_ct_TmodTypes {
 };
 struct tir_ct_TmodLinks {
 };
-struct tir_ct_TmodStore {
-};
 struct tir_ct_TmodBody {
 };
 struct tir_TModule * ct_tir_TModule_get();
@@ -600,13 +597,13 @@ void ct_tir_ct_TmodLinks_tmod_mark(struct tir_TModule * m, struct tir_ct_tmark *
 int ct_tir_ct_TmodLinks_tmod_graph_node(struct tir_TModule * m, int kind, int id);
 int ct_tir_ct_TmodLinks_tmod_graph_edge(struct tir_TModule * m, int from, int to, int kind, const char * key, int approximate);
 void ct_tir_ct_TmodLinks_tmod_report(struct tir_TModule * m, const char * unit, double ms);
-int ct_tir_ct_TmodStore_tmod_file(struct tir_TModule * m, const char * path);
-int ct_tir_ct_TmodStore_tmod_new_unit(struct tir_TModule * m, const char * name, const char * ns, int kind, int prog);
-int ct_tir_ct_TmodStore_tmod_unit_add_import(struct tir_TModule * m, int unit, const char * name);
-int ct_tir_ct_TmodStore_tmod_unit_add_decl(struct tir_TModule * m, int unit, int decl);
-int ct_tir_ct_TmodStore_tmod_new_decl(struct tir_TModule * m, int kind, const char * name, int file, struct source_Pos srcpos, int unit);
-int ct_tir_ct_TmodStore_tmod_decl_add_param(struct tir_TModule * m, int decl, int type);
-int ct_tir_ct_TmodStore_tmod_decl_add_trait(struct tir_TModule * m, int decl, int trait);
+int ct_tir_TModule_tmod_file(struct tir_TModule *, const char * path);
+int ct_tir_TModule_tmod_new_unit(struct tir_TModule *, const char * name, const char * ns, int kind, int prog);
+int ct_tir_TModule_tmod_unit_add_import(struct tir_TModule *, int unit, const char * name);
+int ct_tir_TModule_tmod_unit_add_decl(struct tir_TModule *, int unit, int decl);
+int ct_tir_TModule_tmod_new_decl(struct tir_TModule *, int kind, const char * name, int file, struct source_Pos srcpos, int unit);
+int ct_tir_TModule_tmod_decl_add_param(struct tir_TModule *, int decl, int type);
+int ct_tir_TModule_tmod_decl_add_trait(struct tir_TModule *, int decl, int trait);
 int ct_tir_ct_TmodBody_tmod_new_expr(struct tir_TModule * m, int kind, int file, struct source_Pos srcpos);
 int ct_tir_ct_TmodBody_tmod_expr_add_kid(struct tir_TModule * m, int expr, int kid);
 int ct_tir_ct_TmodBody_tmod_new_stmt(struct tir_TModule * m, int kind, int file, struct source_Pos srcpos, int scope);
