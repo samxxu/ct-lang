@@ -46,7 +46,7 @@ C 名映射：ct_BlockBuilder -> ct_BlockBuilder。
 
 类型：ct_DiagBanner
 文件：selfhost/ct-ast/diag/Diag.h.ct
-分类：object
+分类：namespace
 责任：DiagBanner 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
 不变量：不持有状态；不复制 ct_DiagCfg 的字段；只做纯转发或名称锚点。
 状态归属：Diag。
@@ -66,7 +66,7 @@ C 名映射：ct_DiagBanner -> ct_DiagBanner。
 
 类型：ct_DiagCfg
 文件：selfhost/ct-ast/diag/Diag.h.ct
-分类：object
+分类：namespace
 责任：DiagCfg 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
 不变量：不持有状态；不复制 ct_DiagCfg 的字段；只做纯转发或名称锚点。
 状态归属：Diag。
@@ -86,7 +86,7 @@ C 名映射：ct_DiagCfg -> ct_DiagCfg。
 
 类型：ct_DiagStats
 文件：selfhost/ct-ast/diag/Diag.h.ct
-分类：object
+分类：namespace
 责任：DiagStats 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
 不变量：不持有状态；不复制 ct_DiagCfg 的字段；只做纯转发或名称锚点。
 状态归属：Diag。
@@ -106,7 +106,7 @@ C 名映射：ct_DiagStats -> ct_DiagStats。
 
 类型：ct_DiagWarn
 文件：selfhost/ct-ast/diag/Diag.h.ct
-分类：object
+分类：namespace
 责任：DiagWarn 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
 不变量：不持有状态；不复制 ct_DiagCfg 的字段；只做纯转发或名称锚点。
 状态归属：Diag。

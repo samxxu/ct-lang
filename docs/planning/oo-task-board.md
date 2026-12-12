@@ -33,7 +33,7 @@
 | S0.5-02 | W1 DDR：TModule/S1–S3 类型 | DEV+ARCH | 12-28～01-15 | **in progress**：TModule+TGraph+Tir*/S1 宿主 + Build/Pkg/Diag/Lex 行批 DDR 已交，245/517 covered |
 | S0.5-03 | DDR checker | DEV | 12-21～01-08 | **部分通过**：`--check` 517/38，selftest 10；缺 `--strict` 模板/截断检查 |
 | S0.5-04 | W2 DDR：其余类型 | DEV | 01-16～02-05 | **覆盖完成、质量未过**：48 处截断、10 处 owner 错 |
-| S0.5-05 | 抽样复核 | REV | 01-11～02-05 | **FAIL**：host/session 5/215、row 6/27；见 [复核](../reviews/2026-12-12-oo-s0.5-ddr-rev.md) |
+| S0.5-05 | 抽样复核 | REV | 01-11～02-05 | **FAIL**：host/session 10/142、row 19/27；M1–M3 已修，待第 4 轮；见 [复核](../reviews/2026-12-12-oo-s0.5-ddr-rev.md) |
 | S0.5-06 | S0.5 收口 | REV/EDITOR | 02-05 | 五条 exit 全过 |
 
 ## 4 S1 TModule（02-08～03-05）

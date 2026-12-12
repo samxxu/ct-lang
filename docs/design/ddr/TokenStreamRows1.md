@@ -10,14 +10,14 @@
 责任：TokenStream 位于 selfhost/ct-ast/lex/TokenStream.h.ct；字段：struct Lexer *lex, int marked, struct ct_TsSnap snap 等 5 字段。
 不变量：5 个字段在 caller-owned value 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：caller-owned value。
-生命周期：随 caller-owned value (embedded as `<host>.stream` in TypeCheck/Driver/Parser/MapBuild/ParseSupport/StmtCore/ExprCore; ParseUnit holds `static struct TokenStream g_pe_stream`)；会话/行按入口或池管理。
-依赖及注入：由 caller-owned value (embedded as `<host>.stream` in TypeCheck/Driver/Parser/MapBuild/ParseSupport/StmtCore/ExprCore; ParseUnit holds `static struct TokenStream g_pe_stream`) 注入；不反向拥有上游宿主。
+生命周期：随 caller；会话/行按入口或池管理。
+依赖及注入：由 caller 注入；不反向拥有上游宿主。
 对外接口：bol, clear_trunc, col, cur_line, expect, line, load, lstart, mark, next, peek, pos …。
-变化点：保持 object；写者收回 caller-owned value (embedded as `<host>.stream` in TypeCheck/Driver/Parser/MapBuild/ParseSupport/StmtCore/ExprCore; ParseUnit holds `static struct TokenStream g_pe_stream`)；view 只读。
+变化点：保持 object；写者收回 caller；view 只读。
 模式：object（单元数据）。
-为什么是它：TokenStream 的职责单一，放在 caller-owned value (embedded as `<host>.stream` in TypeCheck/Driver/Parser/MapBuild/ParseSupport/StmtCore/ExprCore; ParseUnit holds `static struct TokenStream g_pe_stream`) 下可共享上下文。
+为什么是它：TokenStream 的职责单一，放在 caller 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 caller-owned value (embedded as `<host>.stream` in TypeCheck/Driver/Parser/MapBuild/ParseSupport/StmtCore/ExprCore; ParseUnit holds `static struct TokenStream g_pe_stream`)。
+为什么不是别的模式：不做额外 singleton，生命周期随 caller。
 结构后果：字段保持：struct Lexer *lex; int marked; struct ct_TsSnap snap; char *cbuf; int cbufcap。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：TokenStream -> TokenStream。

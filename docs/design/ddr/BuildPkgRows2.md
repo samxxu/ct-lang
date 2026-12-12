@@ -7,18 +7,18 @@
 类型：PkgStore
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：row
-责任：PkgStore 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 PkgStore 提供。
-不变量：不持有状态；不复制 PkgStore 的字段；只做纯转发或名称锚点。
-状态归属：PkgStore。
+责任：PkgStore 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+不变量：仅占位字段，不承载状态；不复制上游宿主。
+状态归属：无自有状态（占位）；上下文由 PkgStore 提供。
 生命周期：无运行时状态，随进程/编译期。
-依赖及注入：由 PkgStore (g_pkg owner per shared-state.tsv; 9 direct &g_pkg uses) 注入；不反向拥有 Symbols/Arena。
+依赖及注入：由 PkgStore 注入；不反向拥有 Symbols/Arena。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：PkgStore 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 PkgStore (g_pkg owner per shared-state.tsv; 9 direct &g_pkg uses)。
-结构后果：保持 int unused。
+为什么不是别的模式：不做额外 singleton，生命周期随 PkgStore。
+结构后果：保持 `int unused` 占位。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：PkgStore -> PkgStore。
 
@@ -27,18 +27,18 @@ C 名映射：PkgStore -> PkgStore。
 类型：PkgText
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：row
-责任：PkgText 是 selfhost/ct-ast/pkg/PkgText.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 PkgStore 提供。
-不变量：不持有状态；不复制 PkgStore 的字段；只做纯转发或名称锚点。
-状态归属：PkgStore。
+责任：PkgText 是 selfhost/ct-ast/pkg/PkgText.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+不变量：仅占位字段，不承载状态；不复制上游宿主。
+状态归属：无自有状态（占位）；上下文由 PkgStore 提供。
 生命周期：无运行时状态，随进程/编译期。
-依赖及注入：由 PkgStore (unit declares g_pkg; shared-state owner ct_PkgStoreNs) 注入；不反向拥有 Symbols/Arena。
+依赖及注入：由 PkgStore 注入；不反向拥有 Symbols/Arena。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：PkgText 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 PkgStore (unit declares g_pkg; shared-state owner ct_PkgStoreNs)。
-结构后果：保持 int unused。
+为什么不是别的模式：不做额外 singleton，生命周期随 PkgStore。
+结构后果：保持 `int unused` 占位。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：PkgText -> PkgText。
 
@@ -49,15 +49,15 @@ C 名映射：PkgText -> PkgText。
 分类：row
 责任：Sha256 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：unsigned int h[8], unsigned int nbuf, unsigned long total 等 4 字段。
 不变量：4 个字段在 - 生命周期内一致；只读视图/宿主写；写者唯一。
-状态归属：Sha256。
-生命周期：随 - (caller-owned digest block)；会话/行按入口或池管理。
-依赖及注入：由 - (caller-owned digest block) 注入；不反向拥有 Symbols/Arena。
+状态归属：-。
+生命周期：随 Sha256；会话/行按入口或池管理。
+依赖及注入：由 Sha256 注入；不反向拥有 Symbols/Arena。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 - (caller-owned digest block)；view 只读。
+变化点：保持 row；写者收回 Sha256；view 只读。
 模式：row（子系统数据）。
-为什么是它：Sha256 的职责单一，放在 - (caller-owned digest block) 下可共享上下文。
+为什么是它：Sha256 的职责单一，放在 Sha256 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 - (caller-owned digest block)。
+为什么不是别的模式：不做额外 singleton，生命周期随 Sha256。
 结构后果：字段保持：unsigned int h[8]; unsigned int nbuf; unsigned long total; unsigned char buf[64]。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：Sha256 -> Sha256。
@@ -69,15 +69,15 @@ C 名映射：Sha256 -> Sha256。
 分类：row
 责任：ShaPaths 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：char **row, int n, int cap。
 不变量：3 个字段在 - 生命周期内一致；计数/容量成对；写者唯一。
-状态归属：ShaPaths。
-生命周期：随 - (caller-owned path list)；会话/行按入口或池管理。
-依赖及注入：由 - (caller-owned path list) 注入；不反向拥有 Symbols/Arena。
+状态归属：-。
+生命周期：随 ShaPaths；会话/行按入口或池管理。
+依赖及注入：由 ShaPaths 注入；不反向拥有 Symbols/Arena。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 - (caller-owned path list)；view 只读。
+变化点：保持 row；写者收回 ShaPaths；view 只读。
 模式：row（子系统数据）。
-为什么是它：ShaPaths 的职责单一，放在 - (caller-owned path list) 下可共享上下文。
+为什么是它：ShaPaths 的职责单一，放在 ShaPaths 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 - (caller-owned path list)。
+为什么不是别的模式：不做额外 singleton，生命周期随 ShaPaths。
 结构后果：字段保持：char **row; int n; int cap。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ShaPaths -> ShaPaths。
@@ -89,15 +89,15 @@ C 名映射：ShaPaths -> ShaPaths。
 分类：row
 责任：TokView 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char *ptr, int len。
 不变量：2 个字段在 - 生命周期内一致；只读视图/宿主写；写者唯一。
-状态归属：TokView。
-生命周期：随 - (borrowed view returned by value)；会话/行按入口或池管理。
-依赖及注入：由 - (borrowed view returned by value) 注入；不反向拥有 Symbols/Arena。
+状态归属：-。
+生命周期：随 TokView；会话/行按入口或池管理。
+依赖及注入：由 TokView 注入；不反向拥有 Symbols/Arena。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 - (borrowed view returned by value)；view 只读。
+变化点：保持 row；写者收回 TokView；view 只读。
 模式：row（子系统数据）。
-为什么是它：TokView 的职责单一，放在 - (borrowed view returned by value) 下可共享上下文。
+为什么是它：TokView 的职责单一，放在 TokView 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 - (borrowed view returned by value)。
+为什么不是别的模式：不做额外 singleton，生命周期随 TokView。
 结构后果：字段保持：const char *ptr; int len。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：TokView -> TokView。

@@ -90,14 +90,14 @@ C 名映射：ct_LockBuffer -> ct_LockBuffer。
 责任：ModuleBuild 位于 selfhost/ct-ast/build/Module.h.ct；字段：void *m。
 不变量：1 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
-生命周期：随 Module (g_mslices; ct_ModuleBuild is one of its slice objects)；会话/行按入口或池管理。
-依赖及注入：由 Module (g_mslices; ct_ModuleBuild is one of its slice objects) 注入；不反向拥有 Symbols/Arena。
+生命周期：随 Module；会话/行按入口或池管理。
+依赖及注入：由 Module 注入；不反向拥有 Symbols/Arena。
 对外接口：br_lib, br_amalgam。
-变化点：保持 value；写者收回 Module (g_mslices; ct_ModuleBuild is one of its slice objects)；view 只读。
+变化点：保持 value；写者收回 Module；view 只读。
 模式：value（子系统数据）。
-为什么是它：ModuleBuild 的职责单一，放在 Module (g_mslices; ct_ModuleBuild is one of its slice objects) 下可共享上下文。
+为什么是它：ModuleBuild 的职责单一，放在 Module 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 Module (g_mslices; ct_ModuleBuild is one of its slice objects)。
+为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void *m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_ModuleBuild -> ct_ModuleBuild。

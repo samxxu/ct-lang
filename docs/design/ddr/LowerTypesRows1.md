@@ -7,9 +7,9 @@
 类型：LowerTypes
 文件：selfhost/ct-ast/lir/LowerTypes.h.ct
 分类：row
-责任：LowerTypes 是 selfhost/ct-ast/lir/LowerTypes.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LowerSession 提供。
-不变量：不持有状态；不复制 LowerSession 的字段；只做纯转发或名称锚点。
-状态归属：LowerSession。
+责任：LowerTypes 是 selfhost/ct-ast/lir/LowerTypes.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+不变量：仅占位字段，不承载状态；不复制上游宿主。
+状态归属：无自有状态（占位）；上下文由 LowerSession 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 LowerSession 注入；不反向拥有上游宿主。
 对外接口：-。
@@ -18,7 +18,7 @@
 为什么是它：LowerTypes 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
-结构后果：保持 int unused。
+结构后果：保持 `int unused` 占位。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LowerTypes -> LowerTypes。
 
@@ -31,13 +31,13 @@ C 名映射：LowerTypes -> LowerTypes。
 不变量：不持有状态；不复制 LowerSession 的字段；只做纯转发或名称锚点。
 状态归属：LowerSession。
 生命周期：无运行时状态，随进程/编译期。
-依赖及注入：由 LowerSession (g_lw_own_types; ct_LwTypesNs1 is a non-owner reader) 注入；不反向拥有上游宿主。
+依赖及注入：由 LowerSession 注入；不反向拥有上游宿主。
 对外接口：lw_container_prefix; lw_internal_name; lw_is_name_kind; lw_low_text; lw_own_type_index; lw_is_string_value; lw_raw_adt_place_p; lw_spelling_by_value; lw_spelling_container; lw_spelling_tag; lw_spelling_view; lw_text_long。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：LwTypesNs1 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession (g_lw_own_types; ct_LwTypesNs1 is a non-owner reader)。
+为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
 结构后果：保持 none。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_LwTypesNs1 -> ct_LwTypesNs1。

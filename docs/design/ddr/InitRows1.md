@@ -26,7 +26,7 @@ C 名映射：Init -> Init。
 
 类型：ct_InitNs
 文件：selfhost/ct-ast/emit/Init.h.ct
-分类：object
+分类：namespace
 责任：Init 是 selfhost/ct-ast/emit/Init.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Init 提供。
 不变量：不持有状态；不复制 Init 的字段；只做纯转发或名称锚点。
 状态归属：Init。

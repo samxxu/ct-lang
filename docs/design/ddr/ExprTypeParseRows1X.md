@@ -6,7 +6,7 @@
 
 类型：ct_ExprTypeParseNs
 文件：selfhost/ct-ast/grammar/ExprTypeParse.h.ct
-分类：session
+分类：namespace
 责任：ExprTypeParse 是 selfhost/ct-ast/grammar/ExprTypeParse.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ExprTypeParse 提供。
 不变量：不持有状态；不复制 ExprTypeParse 的字段；只做纯转发或名称锚点。
 状态归属：ExprTypeParse。

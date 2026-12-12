@@ -5,9 +5,9 @@
 类型：ParseUnit
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：row
-责任：ParseUnit 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 PuFail 提供。
-不变量：不持有状态；不复制 PuFail 的字段；只做纯转发或名称锚点。
-状态归属：PuFail。
+责任：ParseUnit 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+不变量：仅占位字段，不承载状态；不复制上游宿主。
+状态归属：无自有状态（占位）；上下文由 PuFail 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：无；不持有任何指针。
 对外接口：-。
@@ -16,7 +16,7 @@
 为什么是它：ParseUnit 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：删除名字会失去 unit 边界。
 为什么不是别的模式：不做 host/singleton。
-结构后果：保持 int unused。
+结构后果：保持 `int unused` 占位。
 测试策略：check-ast；grep 无 impl；S1 后仍 0 方法。
 C 名映射：ParseUnit -> ParseUnit。
 

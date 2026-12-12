@@ -6,7 +6,7 @@
 
 类型：ct_OwnBlock
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
-分类：object
+分类：namespace
 责任：OwnBlock 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_OwnPlanner 提供。
 不变量：不持有状态；不复制 ct_OwnPlanner 的字段；只做纯转发或名称锚点。
 状态归属：ct_OwnPlanner。
@@ -46,7 +46,7 @@ C 名映射：ct_OwnClass -> ct_OwnClass。
 
 类型：ct_OwnFind
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
-分类：object
+分类：namespace
 责任：OwnFind 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_OwnPlanner 提供。
 不变量：不持有状态；不复制 ct_OwnPlanner 的字段；只做纯转发或名称锚点。
 状态归属：ct_OwnPlanner。
@@ -106,7 +106,7 @@ C 名映射：ct_OwnPlanner -> ct_OwnPlanner。
 
 类型：ct_OwnRet
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
-分类：object
+分类：namespace
 责任：OwnRet 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_OwnPlanner 提供。
 不变量：不持有状态；不复制 ct_OwnPlanner 的字段；只做纯转发或名称锚点。
 状态归属：ct_OwnPlanner。

@@ -7,9 +7,9 @@
 类型：LirPrint
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：row
-责任：LirPrint 是 selfhost/ct-ast/emit/LirPrint.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LirPrinter 提供。
-不变量：不持有状态；不复制 LirPrinter 的字段；只做纯转发或名称锚点。
-状态归属：LirPrinter。
+责任：LirPrint 是 selfhost/ct-ast/emit/LirPrint.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+不变量：仅占位字段，不承载状态；不复制上游宿主。
+状态归属：无自有状态（占位）；上下文由 LirPrinter 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 LirPrinter 注入；不反向拥有上游宿主。
 对外接口：-。
@@ -18,7 +18,7 @@
 为什么是它：LirPrint 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirPrinter。
-结构后果：保持 int unused。
+结构后果：保持 `int unused` 占位。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LirPrint -> LirPrint。
 
@@ -29,7 +29,7 @@ C 名映射：LirPrint -> LirPrint。
 分类：object
 责任：LirCond 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
 不变量：2 个字段在 LirCond 生命周期内一致；只读视图/宿主写；写者唯一。
-状态归属：LirCond。
+状态归属：LirPrinter。
 生命周期：随 LirCond；会话/行按入口或池管理。
 依赖及注入：由 LirCond 注入；不反向拥有上游宿主。
 对外接口：cond_group, cond_row, cond_rows, or_bind, conds, ind, bin_op, assign_op。
@@ -49,7 +49,7 @@ C 名映射：ct_LirCond -> ct_LirCond。
 分类：object
 责任：LirExpr 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
 不变量：2 个字段在 LirExpr 生命周期内一致；只读视图/宿主写；写者唯一。
-状态归属：LirExpr。
+状态归属：LowerSession。
 生命周期：随 LirExpr；会话/行按入口或池管理。
 依赖及注入：由 LirExpr 注入；不反向拥有上游宿主。
 对外接口：kid, match_ternary, expr, expr_0, expr_1, expr_2, expr_3, expr_4, expr_5, expr_6, expr_7。
@@ -109,7 +109,7 @@ C 名映射：ct_LirPrinter -> ct_LirPrinter。
 分类：object
 责任：LirStmt 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
 不变量：2 个字段在 LirStmt 生命周期内一致；只读视图/宿主写；写者唯一。
-状态归属：LirStmt。
+状态归属：LowerSession。
 生命周期：随 LirStmt；会话/行按入口或池管理。
 依赖及注入：由 LirStmt 注入；不反向拥有上游宿主。
 对外接口：block, cleanups, decl, stmt, stmts_only, ret, match_stmts, try_stmts, params。

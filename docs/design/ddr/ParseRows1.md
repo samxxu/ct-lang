@@ -29,7 +29,7 @@ C 名映射：ct_ParseBody -> ct_ParseBody。
 分类：object
 责任：ParseDecl 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p。
 不变量：1 个字段在 ParseDecl 生命周期内一致；只读视图/宿主写；写者唯一。
-状态归属：ParseDecl。
+状态归属：Parser。
 生命周期：随 ParseDecl；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 ParseDecl 注入；不反向拥有 Arena/Lexer。
 对外接口：top_decl_map_guard, top_decl_own_guard, struct_def_ahead, type_alias_ahead, parse_type_alias, append_node, ensure_rels, skip_import, top_decl, parse_namespace, drop_release_walk, drop_release_scan。

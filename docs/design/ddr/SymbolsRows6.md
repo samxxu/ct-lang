@@ -10,14 +10,14 @@
 责任：TypeAlias 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *target, const char *path 等 8 字段。
 不变量：8 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Symbols。
-生命周期：随 Symbols (AliasTable.taliases/gtaliases at Symbols.h.ct:1333-1338)；不单独释放，符号表 reset/释放统一清理。
-依赖及注入：由 Symbols (AliasTable.taliases/gtaliases at Symbols.h.ct:1333-1338) 注入；不持有 Arena/Diagnostics，不反向拥有。
+生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
+依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
 对外接口：直接字段访问。
-变化点：保持 row；不新增 get/singleton；写者收回 Symbols (AliasTable.taliases/gtaliases at Symbols.h.ct:1333-1338)。
+变化点：保持 row；不新增 get/singleton；写者收回 Symbols。
 模式：row（符号表数据/会话）。
-为什么是它：TypeAlias 是 Symbols (AliasTable.taliases/gtaliases at Symbols.h.ct:1333-1338) 下的符号表元素，按值/索引组织最简单。
+为什么是它：TypeAlias 是 Symbols 下的符号表元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建独立对象会复制 owner 与释放逻辑。
-为什么不是别的模式：不做额外 singleton，因为生命周期随 Symbols (AliasTable.taliases/gtaliases at Symbols.h.ct:1333-1338)。
+为什么不是别的模式：不做额外 singleton，因为生命周期随 Symbols。
 结构后果：字段保持：const char *name; const char *target; const char *path; int line; int is_pub; int owner; int forward; int resolving。
 测试策略：符号表夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
 C 名映射：TypeAlias -> TypeAlias。

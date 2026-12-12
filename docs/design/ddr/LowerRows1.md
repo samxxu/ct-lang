@@ -30,14 +30,14 @@ C 名映射：LowerConfig -> LowerConfig。
 责任：LwHostNs1 位于 selfhost/ct-ast/lir/Lower.h.ct；字段：struct LowerConfig g_lir_config。
 不变量：1 个字段在 ct_LwHostNs1 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_LwHostNs1。
-生命周期：随 ct_LwHostNs1 (shared-state.tsv owner of g_lir_config)；会话/行按入口或池管理。
-依赖及注入：由 ct_LwHostNs1 (shared-state.tsv owner of g_lir_config) 注入；不反向拥有上游宿主。
+生命周期：随 ct_LwHostNs1；会话/行按入口或池管理。
+依赖及注入：由 ct_LwHostNs1 注入；不反向拥有上游宿主。
 对外接口：ct_lir_default_build, ct_lir_default_compile, ct_lir_disable_bodies, ct_lir_forced, ct_lir_free, ct_lir_mode, ct_lir_quiet_fallback, ct_lir_ready, ct_lir_report_printed, ct_lir_set_switch, lw_env_switch, ct_lir_on。
-变化点：保持 object；写者收回 ct_LwHostNs1 (shared-state.tsv owner of g_lir_config)；view 只读。
+变化点：保持 object；写者收回 ct_LwHostNs1；view 只读。
 模式：object（单元数据）。
-为什么是它：LwHostNs1 的职责单一，放在 ct_LwHostNs1 (shared-state.tsv owner of g_lir_config) 下可共享上下文。
+为什么是它：LwHostNs1 的职责单一，放在 ct_LwHostNs1 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_LwHostNs1 (shared-state.tsv owner of g_lir_config)。
+为什么不是别的模式：不做额外 singleton，生命周期随 ct_LwHostNs1。
 结构后果：字段保持：struct LowerConfig g_lir_config。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_LwHostNs1 -> ct_LwHostNs1。
@@ -50,14 +50,14 @@ C 名映射：ct_LwHostNs1 -> ct_LwHostNs1。
 责任：LwHostNs1 位于 selfhost/ct-ast/lir/Lower.h.ct；字段：ct_LwHostNs1 *owner。
 不变量：1 个字段在 ct_LwHostNs1 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_LwHostNs1。
-生命周期：随 ct_LwHostNs1 (shared-state.tsv owner; ct_LwHostNs2 is a non-owner view)；会话/行按入口或池管理。
-依赖及注入：由 ct_LwHostNs1 (shared-state.tsv owner; ct_LwHostNs2 is a non-owner view) 注入；不反向拥有上游宿主。
+生命周期：随 ct_LwHostNs1；会话/行按入口或池管理。
+依赖及注入：由 ct_LwHostNs1 注入；不反向拥有上游宿主。
 对外接口：ct_lir_emit_on, lw_session_take, ct_lir_build_program, ct_lir_build_unit。
-变化点：保持 object；写者收回 ct_LwHostNs1 (shared-state.tsv owner; ct_LwHostNs2 is a non-owner view)；view 只读。
+变化点：保持 object；写者收回 ct_LwHostNs1；view 只读。
 模式：object（单元数据）。
-为什么是它：LwHostNs1 的职责单一，放在 ct_LwHostNs1 (shared-state.tsv owner; ct_LwHostNs2 is a non-owner view) 下可共享上下文。
+为什么是它：LwHostNs1 的职责单一，放在 ct_LwHostNs1 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_LwHostNs1 (shared-state.tsv owner; ct_LwHostNs2 is a non-owner view)。
+为什么不是别的模式：不做额外 singleton，生命周期随 ct_LwHostNs1。
 结构后果：字段保持：ct_LwHostNs1 *owner。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_LwHostNs2 -> ct_LwHostNs2。
@@ -70,14 +70,14 @@ C 名映射：ct_LwHostNs2 -> ct_LwHostNs2。
 责任：LwSessionFactory 位于 selfhost/ct-ast/lir/Lower.h.ct；字段：struct LowerSession g_lw_proto。
 不变量：1 个字段在 ct_LwSessionFactory 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_LwSessionFactory。
-生命周期：随 ct_LwSessionFactory (sole owner of g_lw_proto)；会话/行按入口或池管理。
-依赖及注入：由 ct_LwSessionFactory (sole owner of g_lw_proto) 注入；不反向拥有上游宿主。
+生命周期：随 ct_LwSessionFactory；会话/行按入口或池管理。
+依赖及注入：由 ct_LwSessionFactory 注入；不反向拥有上游宿主。
 对外接口：lw_session_new。
-变化点：保持 object；写者收回 ct_LwSessionFactory (sole owner of g_lw_proto)；view 只读。
+变化点：保持 object；写者收回 ct_LwSessionFactory；view 只读。
 模式：object（单元数据）。
-为什么是它：LwSessionFactory 的职责单一，放在 ct_LwSessionFactory (sole owner of g_lw_proto) 下可共享上下文。
+为什么是它：LwSessionFactory 的职责单一，放在 ct_LwSessionFactory 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_LwSessionFactory (sole owner of g_lw_proto)。
+为什么不是别的模式：不做额外 singleton，生命周期随 ct_LwSessionFactory。
 结构后果：字段保持：struct LowerSession g_lw_proto。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_LwSessionFactory -> ct_LwSessionFactory。

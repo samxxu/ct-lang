@@ -131,13 +131,13 @@ C 名映射：ct_PsLeakHooks -> ct_PsLeakHooks。
 不变量：不持有状态；不复制 ct_PsSem 的字段；只做纯转发或名称锚点。
 状态归属：ct_PsSem。
 生命周期：无运行时状态，随进程/编译期。
-依赖及注入：由 ct_PsSem (g_sem owner; ct_PsLeakNs is a non-owner viewer) 注入；不反向拥有 Arena/Lexer。
+依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
 对外接口：leak_active; set_leak_active; leak_frame; set_leak_frame; set_leak_impl; ret_owned; set_ret_owned; leak_return; leak_delete。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：PsLeakNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem (g_sem owner; ct_PsLeakNs is a non-owner viewer)。
+为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
 结构后果：保持 none。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：ct_PsLeakNs -> ct_PsLeakNs。

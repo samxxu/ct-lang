@@ -84,7 +84,7 @@ C 名映射：LModule -> LModule。
 
 类型：ct_LmodPlanRows
 文件：selfhost/ct-ast/lir/LModule.h.ct
-分类：object
+分类：namespace
 责任：LModule 是 selfhost/ct-ast/lir/LModule.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LModule 提供。
 不变量：不持有状态；不复制 LModule 的字段；只做纯转发或名称锚点。
 状态归属：LModule。
@@ -104,7 +104,7 @@ C 名映射：ct_LmodPlanRows -> ct_LmodPlanRows。
 
 类型：ct_ParserApiNs
 文件：selfhost/ct-ast/grammar/Parser.h.ct
-分类：object
+分类：namespace
 责任：Parser 是 selfhost/ct-ast/grammar/Parser.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Parser 提供。
 不变量：不持有状态；不复制 Parser 的字段；只做纯转发或名称锚点。
 状态归属：Parser。
@@ -124,7 +124,7 @@ C 名映射：Parser -> ct_ParserApiNs。
 
 类型：ct_ParserCallNs
 文件：selfhost/ct-ast/grammar/Parser.h.ct
-分类：object
+分类：namespace
 责任：Parser 是 selfhost/ct-ast/grammar/Parser.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Parser 提供。
 不变量：不持有状态；不复制 Parser 的字段；只做纯转发或名称锚点。
 状态归属：Parser。
