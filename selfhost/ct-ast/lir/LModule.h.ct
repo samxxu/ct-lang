@@ -350,8 +350,6 @@ pub struct ct_LmodBody {
 }
 pub struct ct_LmodFunc {
 }
-pub struct ct_LmodPlanRows {
-}
 /* The process-scoped singleton and its plan. The construction
    site is the static `g_lir`; there is no `new` because the model
    is one object per process (S1a-0). `reset` clears the per-unit
@@ -785,12 +783,15 @@ impl ct_LmodFunc {
 
 /* The process-scoped plan rows (shell emission order, the
    map/model JSON rows and the spelling table). */
-impl ct_LmodPlanRows {
+/* S4-01: the plan-row statics are entries on the one LModule host; the
+   static-only namespace is gone. */
+impl LModule {
 /* ------------------------------------------------------------------------- */
     pub static void lmod_map_plan_reset(void)
 {
     g_lir.plan.nmrows = 0;
 }
+
     pub static int lmod_map_plan_add(int kind, int unit, int parent, int line, int a,
                           int b, const char *t1, const char *t2,
                           const char *t3, const char *t4, const char *t5)
@@ -951,37 +952,37 @@ int row_count(void)
 
 int row_kind(int i)
 {
-    struct ct_lshellrow *r = ct_LmodPlanRows::lmod_row(self, i);
+    struct ct_lshellrow *r = LModule::lmod_row(self, i);
     return r ? r->kind : 0;
 }
 
 int row_unit(int i)
 {
-    struct ct_lshellrow *r = ct_LmodPlanRows::lmod_row(self, i);
+    struct ct_lshellrow *r = LModule::lmod_row(self, i);
     return r ? r->unit : -1;
 }
 
 int row_node(int i)
 {
-    struct ct_lshellrow *r = ct_LmodPlanRows::lmod_row(self, i);
+    struct ct_lshellrow *r = LModule::lmod_row(self, i);
     return r ? r->node : 0;
 }
 
 int row_aux(int i)
 {
-    struct ct_lshellrow *r = ct_LmodPlanRows::lmod_row(self, i);
+    struct ct_lshellrow *r = LModule::lmod_row(self, i);
     return r ? r->aux : 0;
 }
 
 int row_hdr(int i)
 {
-    struct ct_lshellrow *r = ct_LmodPlanRows::lmod_row(self, i);
+    struct ct_lshellrow *r = LModule::lmod_row(self, i);
     return r ? r->hdr : 0;
 }
 
 const char *row_text(int i)
 {
-    struct ct_lshellrow *r = ct_LmodPlanRows::lmod_row(self, i);
+    struct ct_lshellrow *r = LModule::lmod_row(self, i);
     return r ? r->text : "";
 }
 

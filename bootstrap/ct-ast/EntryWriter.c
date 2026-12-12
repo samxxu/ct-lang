@@ -334,7 +334,6 @@ struct lir_ct_LmodBase;
 struct lir_ct_LmodTypes;
 struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
-struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
@@ -680,7 +679,7 @@ static int ct_emit_EntryWriter_emit_EntryWriterOps_bind(void *self, struct progr
 static void ct_emit_EntryWriter_emit_EntryWriterOps_plan_reset(void *self) {
     struct emit_EntryWriter *_self = self;
     _self->plan->__lir_lmoduleplanops_vptr->shell_reset(_self->plan);
-    ct_lir_ct_LmodPlanRows_lmod_spell_reset();
+    ct_lir_LModule_lmod_spell_reset();
     _self->plan_hdr_unit = (-1);
 }
 
@@ -731,7 +730,7 @@ static int ct_emit_EntryWriter_emit_EntryWriterOps_program(void *self, int prog)
     struct emit_EntryWriter *_self = self;
     if ((!_self->program->build_mode))     {
         _self->plan->__lir_lmoduleplanops_vptr->shell_reset(_self->plan);
-        ct_lir_ct_LmodPlanRows_lmod_spell_reset();
+        ct_lir_LModule_lmod_spell_reset();
         _self->plan->__lir_lmoduleplanops_vptr->set_prog(_self->plan, prog);
         if (_self->__emit_entrysurfaceops_vptr->ct_shell_plan_add_program(_self, prog, (-1), 0) != 0)         {
             return 1;
@@ -2529,7 +2528,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
     int n;
     int si;
     int parent;
-    ct_lir_ct_LmodPlanRows_lmod_map_plan_reset();
+    ct_lir_LModule_lmod_map_plan_reset();
     if (u >= 0)     {
         trs = _self->program->unit_table.units[u].tr_start;
         tre = _self->program->unit_table.units[u].tr_end;
@@ -2547,7 +2546,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
         cle = ct_emit_ct_EntryMap_call_count();
     }
     for (i = trs; i < tre; i++)     {
-        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
+        parent = ct_lir_LModule_lmod_map_plan_count();
         if (ct_emit_ct_EntryMap_map_plan_add(LMP_TRAIT, u, (-1), ct_symbols_Symbols_adt(_self->sym)->traits[i].line, 0, 0, ct_symbols_Symbols_adt(_self->sym)->traits[i].name, ct_symbols_Symbols_adt(_self->sym)->traits[i].name, 0, 0, 0) != 0)         {
             return 1;
         }
@@ -2561,7 +2560,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
         if ((*ct_ast_Arena_node(_self->arena, n)).kind != N_STRUCT)         {
             continue;
         }
-        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
+        parent = ct_lir_LModule_lmod_map_plan_count();
         if (ct_emit_ct_EntryMap_map_plan_add(LMP_STRUCT, u, (-1), (*ct_ast_Arena_node(_self->arena, n)).line, 0, 0, (*ct_ast_Arena_node(_self->arena, n)).text2, (*ct_ast_Arena_node(_self->arena, n)).text2, 0, 0, 0) != 0)         {
             return 1;
         }
@@ -2652,7 +2651,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
                 }
             }
         }
-        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
+        parent = ct_lir_LModule_lmod_map_plan_count();
         if (ct_emit_ct_EntryMap_map_plan_add(LMP_MAP, u, (-1), maps[i].line, 0, flags, maps[i].trait, maps[i].inst, (maps[i].type_host ? maps[i].host_type : 0), ((flags & LMP_MAP_SHIM) ? _self->program->unit_table.units[maps[i].unit].shim_h : 0), ((flags & LMP_MAP_SHIM_SRC) ? _self->program->unit_table.units[maps[i].unit].shim_c : 0)) != 0)         {
             return 1;
         }
@@ -2689,7 +2688,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
     int bn;
     int skip;
     int parent;
-    ct_lir_ct_LmodPlanRows_lmod_map_plan_reset();
+    ct_lir_LModule_lmod_map_plan_reset();
     for (n = ((prog >= 0) ? (*ct_ast_Arena_node(_self->arena, prog)).a : (-1)); n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)     {
         int k = (*ct_ast_Arena_node(_self->arena, n)).kind;
         if (((k != N_STRUCT) && (k != N_UNION)))         {
@@ -2714,7 +2713,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
         if ((((((((strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "ct_buf") == 0) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Vec") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Map") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "MapEntry") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Option") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Result") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Str") == 0)))         {
             continue;
         }
-        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
+        parent = ct_lir_LModule_lmod_map_plan_count();
         if (ct_emit_ct_EntryMap_map_plan_add(LMP_MSTRUCT, (-1), (-1), (*ct_ast_Arena_node(_self->arena, n)).line, 0, (k == N_UNION), (*ct_ast_Arena_node(_self->arena, n)).text2, 0, 0, 0, 0) != 0)         {
             return 1;
         }
@@ -2752,7 +2751,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
         if (skip)         {
             continue;
         }
-        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
+        parent = ct_lir_LModule_lmod_map_plan_count();
         if (ct_emit_ct_EntryMap_map_plan_add(LMP_MENUM, (-1), (-1), (*ct_ast_Arena_node(_self->arena, n)).line, 0, 0, (*ct_ast_Arena_node(_self->arena, n)).text, 0, 0, 0, 0) != 0)         {
             return 1;
         }
@@ -2771,7 +2770,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
         if ((((((strncmp(w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, "str_", 4) == 0) || (strncmp(w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, "vec_", 4) == 0)) || (strncmp(w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, "map_", 4) == 0)) || (strncmp(w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, "option_", 7) == 0)) || (strncmp(w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, "result_", 7) == 0)))         {
             continue;
         }
-        parent = ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
+        parent = ct_lir_LModule_lmod_map_plan_count();
         if (ct_emit_ct_EntryMap_map_plan_add(LMP_MFUNC, (-1), (-1), w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->line, 0, 0, w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->name, w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->cname, w11_fns_170->__symbols_fnops_vptr->fn_at(w11_fns_170, i)->ret, 0, 0) != 0)         {
             return 1;
         }
@@ -2796,12 +2795,12 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_abi(void *sel
             continue;
         }
         struct symbols_FnRegistry * w11_fns_163 = ct_symbols_Symbols_fns(_self->sym);
-        nrow = ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_FUNC, _self->lib_root, fi, (-1), w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->nparams, 0, w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->cname, w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->ret, 0);
+        nrow = ct_lir_LModule_lmod_spell_add(LSP_FUNC, _self->lib_root, fi, (-1), w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->nparams, 0, w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->cname, w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->ret, 0);
         if (nrow < 0)         {
             return 1;
         }
         for (j = 0; j < w11_fns_163->__symbols_fnops_vptr->fn_at(w11_fns_163, fi)->nparams; j++)         {
-            if (ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_PARAM, _self->lib_root, fi, nrow, w11_fns_163->__symbols_fnops_vptr->fn_pann(w11_fns_163, fi, j), 0, w11_fns_163->__symbols_fnops_vptr->fn_ptype(w11_fns_163, fi, j), 0, 0) < 0)             {
+            if (ct_lir_LModule_lmod_spell_add(LSP_PARAM, _self->lib_root, fi, nrow, w11_fns_163->__symbols_fnops_vptr->fn_pann(w11_fns_163, fi, j), 0, w11_fns_163->__symbols_fnops_vptr->fn_ptype(w11_fns_163, fi, j), 0, 0) < 0)             {
                 return 1;
             }
         }
@@ -2892,7 +2891,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                     seencap = ncap;
                 }
                 seen[nseen++] = shim;
-                if (ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_MAPPL, unit, 0, (-1), 0, 0, shim, 0, 0) < 0)                 {
+                if (ct_lir_LModule_lmod_spell_add(LSP_MAPPL, unit, 0, (-1), 0, 0, shim, 0, 0) < 0)                 {
                     free((void *)(seen));
                     free(reach);
                     return 1;
@@ -2932,7 +2931,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                 seencap = ncap;
             }
             seen[nseen++] = t;
-            if (ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_MAPPL, unit, n, (-1), 0, 0, t, 0, 0) < 0)             {
+            if (ct_lir_LModule_lmod_spell_add(LSP_MAPPL, unit, n, (-1), 0, 0, t, 0, 0) < 0)             {
                 free((void *)(seen));
                 free(reach);
                 return 1;
@@ -3130,7 +3129,7 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
             if (_self->plan->__lir_lmoduleplanops_vptr->shell_add_stage(_self->plan, LPS_ADTLIFE, unit, adi, 0, 0, 0) != 0)             {
                 return 1;
             }
-            defrow = ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_ADTDEF, unit, adi, (-1), (((unit >= 0) && adts[adi].is_pub) ? 0 : 1), 0, adts[adi].full, 0, 0);
+            defrow = ct_lir_LModule_lmod_spell_add(LSP_ADTDEF, unit, adi, (-1), (((unit >= 0) && adts[adi].is_pub) ? 0 : 1), 0, adts[adi].full, 0, 0);
             if (defrow < 0)             {
                 return 1;
             }
@@ -3143,7 +3142,7 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
                         continue;
                     }
                     if (varrow < 0)                     {
-                        varrow = ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_ADTVAR, unit, adi, defrow, v, 0, adts[adi].variants[v].cname, 0, 0);
+                        varrow = ct_lir_LModule_lmod_spell_add(LSP_ADTVAR, unit, adi, defrow, v, 0, adts[adi].variants[v].cname, 0, 0);
                         if (varrow < 0)                         {
                             return 1;
                         }
@@ -3152,7 +3151,7 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
                     if ((!pfx))                     {
                         continue;
                     }
-                    if (ct_lir_ct_LmodPlanRows_lmod_spell_add(LSP_ADTFIELD, unit, adi, varrow, f, ct_emit_ct_EntryText_spell_container_release(_self->sym, ft), adts[adi].variants[v].fields[f].name, pfx, 0) < 0)                     {
+                    if (ct_lir_LModule_lmod_spell_add(LSP_ADTFIELD, unit, adi, varrow, f, ct_emit_ct_EntryText_spell_container_release(_self->sym, ft), adts[adi].variants[v].fields[f].name, pfx, 0) < 0)                     {
                         return 1;
                     }
                 }
@@ -3329,7 +3328,7 @@ int ct_emit_ct_EntryText_spell_container_release(struct symbols_Symbols * sym, c
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:305 */
 int ct_emit_ct_EntryMap_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5) {
-    if (ct_lir_ct_LmodPlanRows_lmod_map_plan_add(kind, unit, parent, line, a, b, t1, t2, t3, t4, t5) != 0)     {
+    if (ct_lir_LModule_lmod_map_plan_add(kind, unit, parent, line, a, b, t1, t2, t3, t4, t5) != 0)     {
         return 1;
     }
     return 0;

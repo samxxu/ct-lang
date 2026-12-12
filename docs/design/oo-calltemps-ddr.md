@@ -116,7 +116,7 @@ Session ownership + object table；不引入 Singleton，不引入 Repository。
 - `check-ast` 0 failed；
 - `CallTemps` 为 host、4 fields / 7 methods；`type_cap_report --check` 仍为
   原 6 条（无新增）；
-- `check-oo-ddr --check` 513/42 绿（四处 TSV/types.tsv 更正后）。
+- `check-oo-ddr --check` 512/43 绿（四处 TSV/types.tsv 更正后）。
 
 ## 状态
 

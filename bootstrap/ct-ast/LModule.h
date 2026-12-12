@@ -251,7 +251,6 @@ struct lir_ct_LmodBase;
 struct lir_ct_LmodTypes;
 struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
-struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
@@ -562,8 +561,6 @@ struct lir_ct_LmodBody {
 };
 struct lir_ct_LmodFunc {
 };
-struct lir_ct_LmodPlanRows {
-};
 struct lir_LModule * ct_lir_LModule_get();
 struct lir_LModulePlan * ct_lir_LModule_plan();
 void ct_lir_LModule_reset(struct lir_LModule *);
@@ -591,14 +588,14 @@ const char * ct_lir_ct_LmodFunc_lmod_temp_name(struct lir_LModule * l, int temp,
 int ct_lir_ct_LmodFunc_lmod_temp_num(struct lir_LModule * l, int temp, int delta);
 int ct_lir_ct_LmodFunc_lmod_new_rawc(struct lir_LModule * l, int origin, int trusted, const char * text);
 int ct_lir_ct_LmodFunc_lmod_add_header(struct lir_LModule * l, const char * text);
-void ct_lir_ct_LmodPlanRows_lmod_map_plan_reset();
-int ct_lir_ct_LmodPlanRows_lmod_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5);
-int ct_lir_ct_LmodPlanRows_lmod_map_plan_count();
-struct lir_LMapRow * ct_lir_ct_LmodPlanRows_lmod_map_plan_row(int i);
-void ct_lir_ct_LmodPlanRows_lmod_spell_reset();
-int ct_lir_ct_LmodPlanRows_lmod_spell_add(int kind, int unit, int node, int parent, int a, int b, const char * t1, const char * t2, const char * t3);
-int ct_lir_ct_LmodPlanRows_lmod_spell_count();
-struct lir_LSpellRow * ct_lir_ct_LmodPlanRows_lmod_spell_row(int i);
-struct lir_ct_lshellrow * ct_lir_ct_LmodPlanRows_lmod_row(struct lir_LModulePlan * l, int i);
+void ct_lir_LModule_lmod_map_plan_reset();
+int ct_lir_LModule_lmod_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5);
+int ct_lir_LModule_lmod_map_plan_count();
+struct lir_LMapRow * ct_lir_LModule_lmod_map_plan_row(int i);
+void ct_lir_LModule_lmod_spell_reset();
+int ct_lir_LModule_lmod_spell_add(int kind, int unit, int node, int parent, int a, int b, const char * t1, const char * t2, const char * t3);
+int ct_lir_LModule_lmod_spell_count();
+struct lir_LSpellRow * ct_lir_LModule_lmod_spell_row(int i);
+struct lir_ct_lshellrow * ct_lir_LModule_lmod_row(struct lir_LModulePlan * l, int i);
 
 #endif

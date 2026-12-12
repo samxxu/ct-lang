@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=188762 io_cap=4096
+     emitted_before=49115 emitted_after=188639 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -807,6 +807,9 @@
 - **S3-03b（ExprTypes）后的 live 校准**：`ct_ExprTypesNs` 删除；6 个 ck_* 作为
   static 并入 `ct_ExprTypes`（递归 core 抽 `ck_type_text_impl`，get 带回调绑定）；
   发射 C 188903 → **188762**（-141）。
+
+- **S4-01a（ct_LmodPlanRows）后的 live 校准**：9 个 plan-row static 并入
+  LModule；发射 C 188762 → **188639**（-123）。
 
 ## 1 切片清单
 

@@ -85,7 +85,7 @@ impl ct_LwEntryNs1 {
     struct LModulePlan *plan = LModule::plan();
 
     plan->shell_reset();
-    ct_LmodPlanRows::lmod_spell_reset();
+    LModule::lmod_spell_reset();
 }
 }
 

@@ -249,7 +249,6 @@ struct lir_ct_LmodBase;
 struct lir_ct_LmodTypes;
 struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
-struct lir_ct_LmodPlanRows;
 struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
@@ -595,7 +594,7 @@ int ct_lir_ct_LwEntryNs1_ct_lower_entry_on() {
 void ct_lir_ct_LwEntryNs1_ct_lower_entry_plan_reset() {
     struct lir_LModulePlan * plan = ct_lir_LModule_plan();
     plan->__lir_lmoduleplanops_vptr->shell_reset(plan);
-    ct_lir_ct_LmodPlanRows_lmod_spell_reset();
+    ct_lir_LModule_lmod_spell_reset();
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.h.ct:93 */
