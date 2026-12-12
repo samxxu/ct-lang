@@ -544,6 +544,23 @@ impl DriverOps for Driver {
                 break;
             }
         }
+        /* LANG-63: `--deny-deprecated` is a build/compile policy. `ct check`
+           keeps its own severity and must reject the flag explicitly. */
+        for (i = 1; i < argc; i++) {
+            if (strcmp(argv[i], "--deny-deprecated") == 0) {
+                if (argc > 1 && (strcmp(argv[1], "check") == 0
+                                 || strcmp(argv[1], "get") == 0
+                                 || strcmp(argv[1], "install") == 0
+                                 || strcmp(argv[1], "verify") == 0
+                                 || strcmp(argv[1], "migrate") == 0
+                                 || strcmp(argv[1], "update") == 0
+                                 || strcmp(argv[1], "pkg") == 0)) {
+                    fprintf(stderr, "ctc: --deny-deprecated is only valid with 'ct build' or 'ct compile'\n");
+                    return 1;
+                }
+                break;
+            }
+        }
         /* PH-85 S85d: `--check-level=off|warn|error` selects the severity of
            the type-checker findings. v1-PH-2 S7 adds `ct compile` (and the
            bare `ctc <file>` form) as a second host, whose default path now
@@ -599,12 +616,25 @@ impl DriverOps for Driver {
             for (ai = 2; ai < argc; ai++) {
                 if (strcmp(argv[ai], "--locked") == 0) locked = 1;
                 if (strcmp(argv[ai], "--allow-dev-override") == 0) allow_dev = 1;
+                if (strcmp(argv[ai], "--deny-deprecated") == 0)
+                    diag::ct_DiagCfg::deny_deprecated(1);
                 if (strcmp(argv[ai], "-h") == 0 || strcmp(argv[ai], "--help") == 0
                     || strcmp(argv[ai], "-v") == 0 || strcmp(argv[ai], "--version") == 0)
                     want_help = 1;
             }
-            /* help/version must not depend on the project's lock being valid */
-            if (want_help) return self->m->build_main(argc - 1, argv + 1);
+            /* help/version must not depend on the project's lock being valid.
+               LANG-63: the new flag is ours, so strip it before build_main's
+               own option parser sees `ct build --deny-deprecated --help`. */
+            if (want_help) {
+                char *hargv[256];
+                int hi = 0;
+                hargv[hi++] = (char *)"build";
+                for (ai = 2; ai < argc && hi < 255; ai++)
+                    if (strcmp(argv[ai], "--deny-deprecated") != 0)
+                        hargv[hi++] = argv[ai];
+                hargv[hi] = 0;
+                return self->m->build_main(hi, hargv);
+            }
             /* SH-176: a live local tree and a reproducer lock are alternatives,
                not a combination; refuse the ambiguous command before reading
                the lock so the diagnostic cannot depend on the fixture. */
@@ -623,6 +653,7 @@ impl DriverOps for Driver {
             for (ai = 2; ai < argc; ai++) {
                 if (strcmp(argv[ai], "--locked") == 0) continue;
                 if (strcmp(argv[ai], "--allow-dev-override") == 0) continue;
+                if (strcmp(argv[ai], "--deny-deprecated") == 0) continue;
                 if (strncmp(argv[ai], "--check-level=", 14) == 0
                     || strcmp(argv[ai], "--check-level") == 0) {
                     const char *v;
@@ -711,7 +742,7 @@ impl DriverOps for Driver {
             if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
                 printf("usage: %s <input.ct> [-o <output.c>] [--emit-c[=single]] [--line|--no-line]\n"
                        "              [--emit-map <file|->] [--emit-model <file|->] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
-                       "              [--check-level=off|warn|error]\n"
+                       "              [--check-level=off|warn|error] [--deny-deprecated]\n"
                        "       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
                        "       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n"
                        "                 [--allow-dev-override]\n"
@@ -720,6 +751,7 @@ impl DriverOps for Driver {
                        "                 [--line|--no-line] [--emit-map <file|->]\n"
                        "                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
                        "                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n"
+                       "                 [--deny-deprecated]\n"
                        "                 [--show-io-headers]\n"
                        "       %s get <spec>[@<range>]\n"
                        "       %s install\n"
@@ -857,6 +889,11 @@ impl DriverOps for Driver {
                     fprintf(stderr, "ctc: --alloc value is too long\n");
                     return 1;
                 }
+                continue;
+            }
+            /* LANG-63: the compile/bare host of the deprecation policy. */
+            if (strcmp(argv[i], "--deny-deprecated") == 0) {
+                diag::ct_DiagCfg::deny_deprecated(1);
                 continue;
             }
             /* Phase 32: consumed here so the pre-scan's gate is not an
