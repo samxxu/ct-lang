@@ -41,7 +41,7 @@
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
 | S1-01 | TModule DDR/6 view | ARCH | 48 方法、6 const view、graph_has_cycle | **done**：6 const view + graph_has_cycle（`5eac6e567`） |
-| S1-02 | 删 6 facade | DEV | `grep ct_Tmod` = 0 | **in progress**：B1 `ct_TmodAdt`、B2 `ct_TmodInsts`、B3 `ct_TmodStore` 已删（`48bc754cb`），B4–B6 待做；[计划](oo-s1-facade-plan.md) |
+| S1-02 | 删 6 facade | DEV | `grep ct_Tmod` = 0 | **in progress**：B1 `ct_TmodAdt`、B2 `ct_TmodInsts`、B3 `ct_TmodStore`、B4 `ct_TmodBody` 已删（`3f7c5b079`），B5–B6 待做；[计划](oo-s1-facade-plan.md) |
 | S1-03 | 141 写穿归零 | DEV | `check-oo-view.py` view_writes=0 |
 | S1-04 | 调用点迁移 | DEV | 724 `.ct` 引用 |
 | S1-05 | 编译 green | DEV | `check-ast` 0 failed |
