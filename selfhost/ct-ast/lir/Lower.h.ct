@@ -509,8 +509,8 @@ impl LowerSession {
 {
     int i, k;
 
-    for (i = 0; i < tir::ct_TmodLinks::tmod_body(self->cursor.m)->nscopes; i++) {
-        struct ct_tscope *s = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->scopes[i];
+    for (i = 0; i < self->cursor.m->body_view()->nscopes; i++) {
+        struct ct_tscope *s = &self->cursor.m->body_view()->scopes[i];
         int ls = ct_LmodBody::lmod_new_scope(self->cursor.l, s->parent, s->kind);
         if (ls <= 0) return -1;
         if (getenv("CT_LIR_DEBUG"))
@@ -519,8 +519,8 @@ impl LowerSession {
         for (k = 0; k < s->ncleanups; k++) {
             int cid = s->cleanups[k];
             struct ct_tcleanup *c;
-            if (cid <= 0 || cid > tir::ct_TmodLinks::tmod_body(self->cursor.m)->ncleanups) return -1;
-            c = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->cleanups[cid - 1];
+            if (cid <= 0 || cid > self->cursor.m->body_view()->ncleanups) return -1;
+            c = &self->cursor.m->body_view()->cleanups[cid - 1];
             if (ct_LmodBody::lmod_scope_add_cleanup(self->cursor.l, ls, c->kind, c->body, c->on_error,
                                        c->span.file, source::ct_PosNs::new(c->span.line, c->span.col)) <= 0)
                 return -1;
@@ -565,7 +565,7 @@ impl ct_LwHostNs2 {
 impl LowerSession {
     pub int lw_lower_func(int decl)
 {
-    struct ct_tdecl *d = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[decl - 1];
+    struct ct_tdecl *d = &self->cursor.m->pools_view()->decls[decl - 1];
     int f, start_blocks, i, root;
     const char *rs;
 
@@ -622,13 +622,13 @@ impl LowerSession {
     self->loops.nloops = 0;
     start_blocks = self->cursor.l->nblocks;
     /* parameters, in source order, from the function scope's variable rows */
-    if (d->scope > 0 && d->scope <= tir::ct_TmodLinks::tmod_body(self->cursor.m)->nscopes) {
-        struct ct_tscope *sc = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->scopes[d->scope - 1];
+    if (d->scope > 0 && d->scope <= self->cursor.m->body_view()->nscopes) {
+        struct ct_tscope *sc = &self->cursor.m->body_view()->scopes[d->scope - 1];
         for (i = 0; i < sc->nvars; i++) {
             struct ct_tvar *v;
             int vi = sc->vars[i];
-            if (vi <= 0 || vi > tir::ct_TmodLinks::tmod_body(self->cursor.m)->nvars) continue;
-            v = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->vars[vi - 1];
+            if (vi <= 0 || vi > self->cursor.m->body_view()->nvars) continue;
+            v = &self->cursor.m->body_view()->vars[vi - 1];
             if (!v->is_param) continue;
             if (self->cursor.m->tmod_has_free_param(v->type)) {
                 self->flags.aborted = 1;
@@ -740,8 +740,8 @@ impl LowerSession {
     struct TModule *m = self->cursor.m;
     int i;
 
-    for (i = start; i < tir::ct_TmodLinks::tmod_pools(m)->ndecls; i++) {
-        struct ct_tdecl *d = &tir::ct_TmodLinks::tmod_pools(m)->decls[i];
+    for (i = start; i < m->pools_view()->ndecls; i++) {
+        struct ct_tdecl *d = &m->pools_view()->decls[i];
         if (d->unit != unit) continue;
         if (d->kind != TD_FUNC) {
             if (getenv("CT_LIR_DEBUG"))
@@ -799,9 +799,9 @@ impl LowerSession {
     pub int lw_tables_have_into(struct ct_tmark *mark)
 {
     int i;
-    for (i = mark->nexprs; i < tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs; i++)
-        if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[i].kind == TK_INTO_TARGET
-            || tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[i].kind == TK_INTO_SELF)
+    for (i = mark->nexprs; i < self->cursor.m->pools_view()->nexprs; i++)
+        if (self->cursor.m->pools_view()->exprs[i].kind == TK_INTO_TARGET
+            || self->cursor.m->pools_view()->exprs[i].kind == TK_INTO_SELF)
             return 1;
     return 0;
 }
@@ -813,33 +813,33 @@ impl LowerSession {
     struct TModule *m = self->cursor.m;
     int i, j, k;
 
-    for (i = mark->ndecls; i < tir::ct_TmodLinks::tmod_pools(m)->ndecls; i++)
-        if (ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_pools(m)->decls[i].name) || ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_pools(m)->decls[i].cname))
+    for (i = mark->ndecls; i < m->pools_view()->ndecls; i++)
+        if (ct_LwTypesNs1::lw_text_long(m->pools_view()->decls[i].name) || ct_LwTypesNs1::lw_text_long(m->pools_view()->decls[i].cname))
             return 1;
-    for (i = mark->nexprs; i < tir::ct_TmodLinks::tmod_pools(m)->nexprs; i++) {
+    for (i = mark->nexprs; i < m->pools_view()->nexprs; i++) {
         /* `text` also carries payloads the bounded scratch rows never copy:
            a string literal's body and a `#ct-raw` C fragment. Diagnostics and
            usage blocks are far longer than any identifier, and a raw fragment
            is printed verbatim, so neither may keep a whole unit on AST. The
            guard stays for the name / spelling / member rows it protects. */
-        if (tir::ct_TmodLinks::tmod_pools(m)->exprs[i].kind == TK_STRING_LIT || tir::ct_TmodLinks::tmod_pools(m)->exprs[i].kind == TK_RAW)
+        if (m->pools_view()->exprs[i].kind == TK_STRING_LIT || m->pools_view()->exprs[i].kind == TK_RAW)
             continue;
-        if (ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_pools(m)->exprs[i].text) || ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_pools(m)->exprs[i].member)
-            || ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_pools(m)->exprs[i].target_key))
+        if (ct_LwTypesNs1::lw_text_long(m->pools_view()->exprs[i].text) || ct_LwTypesNs1::lw_text_long(m->pools_view()->exprs[i].member)
+            || ct_LwTypesNs1::lw_text_long(m->pools_view()->exprs[i].target_key))
             return 1;
     }
-    for (i = mark->nstmts; i < tir::ct_TmodLinks::tmod_pools(m)->nstmts; i++)
-        if (ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_pools(m)->stmts[i].text) || ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_pools(m)->stmts[i].text2))
+    for (i = mark->nstmts; i < m->pools_view()->nstmts; i++)
+        if (ct_LwTypesNs1::lw_text_long(m->pools_view()->stmts[i].text) || ct_LwTypesNs1::lw_text_long(m->pools_view()->stmts[i].text2))
             return 1;
-    for (i = mark->nvars; i < tir::ct_TmodLinks::tmod_body(m)->nvars; i++)
-        if (ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_body(m)->vars[i].name) || ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_body(m)->vars[i].spelling)
-            || ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_body(m)->vars[i].dims))
+    for (i = mark->nvars; i < m->body_view()->nvars; i++)
+        if (ct_LwTypesNs1::lw_text_long(m->body_view()->vars[i].name) || ct_LwTypesNs1::lw_text_long(m->body_view()->vars[i].spelling)
+            || ct_LwTypesNs1::lw_text_long(m->body_view()->vars[i].dims))
             return 1;
-    for (i = mark->ntypes; i < tir::ct_TmodLinks::tmod_pools(m)->ntypes; i++)
-        if (ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_pools(m)->types[i].key) || ct_LwTypesNs1::lw_text_long(tir::ct_TmodLinks::tmod_pools(m)->types[i].cspell))
+    for (i = mark->ntypes; i < m->pools_view()->ntypes; i++)
+        if (ct_LwTypesNs1::lw_text_long(m->pools_view()->types[i].key) || ct_LwTypesNs1::lw_text_long(m->pools_view()->types[i].cspell))
             return 1;
-    for (i = 0; i < tir::ct_TmodLinks::tmod_adt(m)->nstructs; i++) {
-        struct ct_tstruct *s = &tir::ct_TmodLinks::tmod_adt(m)->structs[i];
+    for (i = 0; i < m->adt_view()->nstructs; i++) {
+        struct ct_tstruct *s = &m->adt_view()->structs[i];
         if (ct_LwTypesNs1::lw_text_long(s->name)) return 1;
         for (j = 0; j < s->nuses; j++)
             if (ct_LwTypesNs1::lw_text_long(s->uses[j])) return 1;
@@ -849,8 +849,8 @@ impl LowerSession {
                 || ct_LwTypesNs1::lw_text_long(s->fields[j].dims))
                 return 1;
     }
-    for (i = 0; i < tir::ct_TmodLinks::tmod_adt(m)->nadts; i++) {
-        struct ct_tadt *a = &tir::ct_TmodLinks::tmod_adt(m)->adts[i];
+    for (i = 0; i < m->adt_view()->nadts; i++) {
+        struct ct_tadt *a = &m->adt_view()->adts[i];
         if (ct_LwTypesNs1::lw_text_long(a->name) || ct_LwTypesNs1::lw_text_long(a->full)) return 1;
         for (j = 0; j < a->nvariants; j++) {
             if (ct_LwTypesNs1::lw_text_long(a->variants[j].name)
@@ -896,7 +896,7 @@ impl ct_LwHostNs2 {
     w->loops.loops = 0;
     w->loops.nloops = 0;
     w->loops.loopcap = 0;
-    tir::ct_TmodLinks::tmod_mark(m, &mark);
+    m->tmod_mark(&mark);
     start = mark.ndecls;
     {
         /* A defaulted (not requested) run may fall back to the AST writer; the
@@ -909,7 +909,7 @@ impl ct_LwHostNs2 {
         tir::Verifier::set_quiet(0);
         if (trc != 0) return quiet ? 2 : 1;
     }
-    unit = tir::ct_TmodLinks::tmod_pools(m)->nunits;
+    unit = m->pools_view()->nunits;
     w->cursor.unit = unit;
     l->path = path;
     if (w->lw_tables_have_into( &mark)) {
@@ -933,10 +933,10 @@ impl ct_LwHostNs2 {
     }
     if (getenv("CT_LIR_DEBUG")) {
         int di;
-        for (di = 0; di < tir::ct_TmodLinks::tmod_pools(m)->nstmts; di++)
+        for (di = 0; di < m->pools_view()->nstmts; di++)
             fprintf(stderr, "lir: tir stmt %d kind=%d kids=%d scope=%d\n",
-                    di + 1, tir::ct_TmodLinks::tmod_pools(m)->stmts[di].kind, tir::ct_TmodLinks::tmod_pools(m)->stmts[di].nkids,
-                    tir::ct_TmodLinks::tmod_pools(m)->stmts[di].scope);
+                    di + 1, m->pools_view()->stmts[di].kind, m->pools_view()->stmts[di].nkids,
+                    m->pools_view()->stmts[di].scope);
     }
     if (w->lw_lower_slice( unit, start) != 0) return 1;
     /* CP2: the LIR verifier runs before the caller opens the output file, so
@@ -997,10 +997,10 @@ impl ct_LwHostNs2 {
     w->loops.loops = 0;
     w->loops.nloops = 0;
     w->loops.loopcap = 0;
-    tir::ct_TmodLinks::tmod_mark(m, &mark);
+    m->tmod_mark(&mark);
     start = mark.ndecls;
     if (tir::ct_TirEntry::ct_tir_build_unit(up, mod_unit, (void *)sym) != 0) return 1;
-    unit = tir::ct_TmodLinks::tmod_pools(m)->nunits;
+    unit = m->pools_view()->nunits;
     w->cursor.unit = unit;
     {
         struct Unit *uu = (struct Unit *)up;

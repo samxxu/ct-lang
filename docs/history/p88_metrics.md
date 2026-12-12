@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=189659 io_cap=4096
+     emitted_before=49115 emitted_after=189501 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -33,6 +33,16 @@
      实例方法各多一行隐式接收者 `struct tir_TModule *_self = self;`（+5），
      4 个纯静态方法是 static 函数、不产生接收者行；9 个方法并入 TModule、
      138 个调用点改 `m->x(...)` 或 `TModule::x(...)`，其余行数不变）
+    (S1-02 B6 后复测：发射 C 189659 -> 189501（-158：122 个非 TModule
+     单元的 .c 各少一行 `struct tir_ct_TmodLinks;` 前置声明（-122），
+     TModule.c 1768 -> 1733（-35）：它自己也少一行前置声明，10 条 facade
+     方法前置声明与六个 record accessor 的定义随 facade 消失，
+     tmod_mark / graph_view_node / graph_view_edge / tmod_report 四个实例
+     方法各多一行隐式接收者 `struct tir_TModule *_self = self;`，graph 两个
+     方法改走 `self->graph`、去掉中转局部 `struct TGraph *g`；Verifier.c
+     817 -> 816（-1：`graph_view` 是 const，环查询改走
+     `TModule::graph_has_cycle`，不再经本地 `struct TGraph *g`）；其余单元
+     只有符号重命名，行数不变）
      (TEST-35 后复测：发射 C 190050 -> 190098（+48：`OwnershipPlanner` 的
       `sb_expr_scalar_leaf` / `sb_expr_scalar_value` 判定标量复合实参，
       不再误清 owning 局部的 AutoDrop 行；`test/cases/38_error_try` 的

@@ -250,8 +250,6 @@ namespace tir;
 
 static struct TModule g_tir;
 
-pub struct ct_TmodLinks {
-}
 /* The singleton entry (S1a-0): the pool is process scoped and the
    construction site is the static `g_tir`. There is no `new` because
    the model is one object per process. */
@@ -478,67 +476,39 @@ pub int tmod_type(const char *spelling, int in_template)
 }
 }
 
-/* The record links `TModule` composes (R4-2a/R4-2b). Consumers
-   ask for a record and read its fields there; the top-level model
-   keeps no table pointer. */
-impl ct_TmodLinks {
-    pub static struct TirStats *tmod_stats(struct TModule *m)
-{
-    return &m->stats;
-}
-    pub static struct TirFiles *tmod_files(struct TModule *m)
-{
-    return &m->files;
-}
-/* R4-2b: the three pool records. A consumer that needs a row table asks for
-   its family, so `TModule` itself keeps no table pointer. */
-    pub static struct TirPools *tmod_pools(struct TModule *m)
-{
-    return &m->pools;
-}
-    pub static struct TirBody *tmod_body(struct TModule *m)
-{
-    return &m->body;
-}
-    pub static struct TirAdt *tmod_adt(struct TModule *m)
-{
-    return &m->adt;
-}
-    pub static struct TGraph *tmod_graph(struct TModule *m)
-{
-    return &m->graph;
-}
-    pub static void tmod_mark(struct TModule *m, struct ct_tmark *out)
+/* The behaviour entries that used to be record accessors (S1-02 B6). The six
+   records themselves are reached through the const `*_view` projections
+   above; these four stay on the owner as instance methods, so a consumer that
+   holds `struct TModule *m` calls `m->...` and never receives a mutable
+   record shell. */
+impl TModule {
+    pub void tmod_mark(struct ct_tmark *out)
 {
     if (!out) return;
-    out->ndecls = m->pools.ndecls;
-    out->nexprs = m->pools.nexprs;
-    out->nstmts = m->pools.nstmts;
-    out->nscopes = m->body.nscopes;
-    out->nvars = m->body.nvars;
-    out->ncleanups = m->body.ncleanups;
-    out->ntypes = m->pools.ntypes;
-    out->ninsts = m->body.ninsts;
-    out->nmembers = m->body.nmembers;
-    out->nroots = m->adt.nroots;
-    out->ngraph = m->graph.nnodes;
+    out->ndecls = self->pools.ndecls;
+    out->nexprs = self->pools.nexprs;
+    out->nstmts = self->pools.nstmts;
+    out->nscopes = self->body.nscopes;
+    out->nvars = self->body.nvars;
+    out->ncleanups = self->body.ncleanups;
+    out->ntypes = self->pools.ntypes;
+    out->ninsts = self->body.ninsts;
+    out->nmembers = self->body.nmembers;
+    out->nroots = self->adt.nroots;
+    out->ngraph = self->graph.nnodes;
 }
-    pub static int tmod_graph_node(struct TModule *m, int kind, int id)
+    pub int graph_view_node(int kind, int id)
 {
-    struct TGraph *g = ct_TmodLinks::tmod_graph(m);
-
-    return g->node(kind, id);
+    return self->graph.node(kind, id);
 }
-    pub static int tmod_graph_edge(struct TModule *m, int from, int to, int kind,
+    pub int graph_view_edge(int from, int to, int kind,
                         const char *key, int approximate)
 {
-    struct TGraph *g = ct_TmodLinks::tmod_graph(m);
-
-    return g->edge(from, to, kind, key, approximate);
+    return self->graph.edge(from, to, kind, key, approximate);
 }
 /* The coverage / timing line. Debug only: `CT_TIR_REPORT=1`. One line per
    unit plus the running total, so a build's last line is the whole run. */
-    pub static void tmod_report(struct TModule *m, const char *unit, double ms)
+    pub void tmod_report(const char *unit, double ms)
 {
     const char *e;
     int i, td, ti, tv, tx, tr, tc, tb, tvar, tun;
@@ -554,8 +524,8 @@ impl ct_TmodLinks {
     tb = 0;
     tvar = 0;
     tun = 0;
-    for (i = 0; i < m->pools.nexprs; i++) {
-        switch (m->pools.exprs[i].target_kind) {
+    for (i = 0; i < self->pools.nexprs; i++) {
+        switch (self->pools.exprs[i].target_kind) {
             case RT_DIRECT: td++; break;
             case RT_INDIRECT: ti++; break;
             case RT_VIRTUAL: tv++; break;
@@ -567,20 +537,20 @@ impl ct_TmodLinks {
             case RT_NONE: tun++; break;
         }
     }
-    m->stats.stat_ms += ms;
-    m->stats.stat_units_seen += 1;
-    m->stats.stat_exprs_seen += m->pools.nexprs;
+    self->stats.stat_ms += ms;
+    self->stats.stat_units_seen += 1;
+    self->stats.stat_exprs_seen += self->pools.nexprs;
     fprintf(stderr,
             "tir: unit=%s units=%d decls=%d types=%d exprs=%d stmts=%d scopes=%d"
             " vars=%d cleanups=%d insts=%d members=%d roots=%d graph=%d/%d"
             " targets=d%d/i%d/v%d/x%d/r%d/c%d/b%d/var%d none=%d"
             " fallback_types=%d raw_opaque=%d unresolved=%d time_ms=%.3f\n",
-            unit ? unit : "", m->pools.nunits, m->pools.ndecls, m->pools.ntypes,
-            m->pools.nexprs, m->pools.nstmts, m->body.nscopes, m->body.nvars,
-            m->body.ncleanups, m->body.ninsts, m->body.nmembers, m->adt.nroots,
-            m->graph.nnodes, m->graph.nedges, td, ti, tv, tx, tr, tc, tb,
-            tvar, tun, m->stats.stat_fallback_type, m->stats.stat_raw_expr,
-            m->stats.stat_unknown_target, ms);
+            unit ? unit : "", self->pools.nunits, self->pools.ndecls, self->pools.ntypes,
+            self->pools.nexprs, self->pools.nstmts, self->body.nscopes, self->body.nvars,
+            self->body.ncleanups, self->body.ninsts, self->body.nmembers, self->adt.nroots,
+            self->graph.nnodes, self->graph.nedges, td, ti, tv, tx, tr, tc, tb,
+            tvar, tun, self->stats.stat_fallback_type, self->stats.stat_raw_expr,
+            self->stats.stat_unknown_target, ms);
 }
 }
 

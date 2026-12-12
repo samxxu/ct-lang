@@ -117,44 +117,44 @@ impl Verifier {
     const char *path;
 
     path = "?";
-    if (file > 0 && file <= tir::ct_TmodLinks::tmod_files(m)->nfiles) path = tir::ct_TmodLinks::tmod_files(m)->files[file - 1];
+    if (file > 0 && file <= m->files_view()->nfiles) path = m->files_view()->files[file - 1];
     if (!self->quiet)
         fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
     self->errors++;
 }
     pub int decl_kind(struct TModule *m, int decl)
 {
-    if (decl <= 0 || decl > tir::ct_TmodLinks::tmod_pools(m)->ndecls) return 0;
-    return tir::ct_TmodLinks::tmod_pools(m)->decls[decl - 1].kind;
+    if (decl <= 0 || decl > m->pools_view()->ndecls) return 0;
+    return m->pools_view()->decls[decl - 1].kind;
 }
     pub int check_types(struct TModule *m, struct ct_tmark *mark)
 {
     int i;
 
-    for (i = mark->nexprs; i < tir::ct_TmodLinks::tmod_pools(m)->nexprs; i++) {
-        if (tir::ct_TmodLinks::tmod_pools(m)->exprs[i].type <= 0) {
-            self->fail(m, tir::ct_TmodLinks::tmod_pools(m)->exprs[i].span.file, source::ct_PosNs::new(tir::ct_TmodLinks::tmod_pools(m)->exprs[i].span.line, tir::ct_TmodLinks::tmod_pools(m)->exprs[i].span.col), "E-IR-101",
+    for (i = mark->nexprs; i < m->pools_view()->nexprs; i++) {
+        if (m->pools_view()->exprs[i].type <= 0) {
+            self->fail(m, m->pools_view()->exprs[i].span.file, source::ct_PosNs::new(m->pools_view()->exprs[i].span.line, m->pools_view()->exprs[i].span.col), "E-IR-101",
                   "TIR expression has no type id");
             continue;
         }
-        if (tir::ct_TmodLinks::tmod_pools(m)->exprs[i].type > tir::ct_TmodLinks::tmod_pools(m)->ntypes) {
-            self->fail(m, tir::ct_TmodLinks::tmod_pools(m)->exprs[i].span.file, source::ct_PosNs::new(tir::ct_TmodLinks::tmod_pools(m)->exprs[i].span.line, tir::ct_TmodLinks::tmod_pools(m)->exprs[i].span.col), "E-IR-101",
+        if (m->pools_view()->exprs[i].type > m->pools_view()->ntypes) {
+            self->fail(m, m->pools_view()->exprs[i].span.file, source::ct_PosNs::new(m->pools_view()->exprs[i].span.line, m->pools_view()->exprs[i].span.col), "E-IR-101",
                   "TIR expression names an unknown type id");
         }
     }
-    for (i = mark->ndecls; i < tir::ct_TmodLinks::tmod_pools(m)->ndecls; i++) {
-        if (tir::ct_TmodLinks::tmod_pools(m)->decls[i].type <= 0 && tir::ct_TmodLinks::tmod_pools(m)->decls[i].kind != TD_TRAIT) {
-            self->fail(m, tir::ct_TmodLinks::tmod_pools(m)->decls[i].span.file, source::ct_PosNs::new(tir::ct_TmodLinks::tmod_pools(m)->decls[i].span.line, tir::ct_TmodLinks::tmod_pools(m)->decls[i].span.col), "E-IR-101",
+    for (i = mark->ndecls; i < m->pools_view()->ndecls; i++) {
+        if (m->pools_view()->decls[i].type <= 0 && m->pools_view()->decls[i].kind != TD_TRAIT) {
+            self->fail(m, m->pools_view()->decls[i].span.file, source::ct_PosNs::new(m->pools_view()->decls[i].span.line, m->pools_view()->decls[i].span.col), "E-IR-101",
                   "TIR declaration has no type id");
         }
     }
-    for (i = mark->ntypes; i < tir::ct_TmodLinks::tmod_pools(m)->ntypes; i++) {
-        if (tir::ct_TmodLinks::tmod_pools(m)->types[i].free_param && tir::ct_TmodLinks::tmod_pools(m)->types[i].used_concrete
-            && tir::ct_TmodLinks::tmod_pools(m)->types[i].inst == 0) {
+    for (i = mark->ntypes; i < m->pools_view()->ntypes; i++) {
+        if (m->pools_view()->types[i].free_param && m->pools_view()->types[i].used_concrete
+            && m->pools_view()->types[i].inst == 0) {
             self->fail(m, 0, source::ct_PosNs::new(0, 0), "E-IR-101",
                   source::ct_internf(
                       "type '%s' keeps a free type parameter outside a template",
-                      tir::ct_TmodLinks::tmod_pools(m)->types[i].cspell));
+                      m->pools_view()->types[i].cspell));
         }
     }
     return 0;
@@ -163,15 +163,15 @@ impl Verifier {
 {
     int i, kid;
 
-    for (i = mark->nexprs; i < tir::ct_TmodLinks::tmod_pools(m)->nexprs; i++) {
+    for (i = mark->nexprs; i < m->pools_view()->nexprs; i++) {
         struct ct_texpr *e;
-        e = &tir::ct_TmodLinks::tmod_pools(m)->exprs[i];
+        e = &m->pools_view()->exprs[i];
         if (e->kind != TK_ASSIGN && e->kind != TK_PREFIX
             && e->kind != TK_POSTFIX && e->kind != TK_ADDR) continue;
         if (e->nkids <= 0) continue;
         kid = e->kids[0];
-        if (kid <= 0 || kid > tir::ct_TmodLinks::tmod_pools(m)->nexprs) continue;
-        if (tir::ct_TmodLinks::tmod_pools(m)->exprs[kid - 1].vclass == VC_PLACE) continue;
+        if (kid <= 0 || kid > m->pools_view()->nexprs) continue;
+        if (m->pools_view()->exprs[kid - 1].vclass == VC_PLACE) continue;
         self->fail(m, e->span.file, source::ct_PosNs::new(e->span.line, e->span.col), "E-IR-102",
               e->kind == TK_ASSIGN
                   ? "assignment target is not a place"
@@ -183,9 +183,9 @@ impl Verifier {
 {
     int i;
 
-    for (i = mark->nexprs; i < tir::ct_TmodLinks::tmod_pools(m)->nexprs; i++) {
+    for (i = mark->nexprs; i < m->pools_view()->nexprs; i++) {
         struct ct_texpr *e;
-        e = &tir::ct_TmodLinks::tmod_pools(m)->exprs[i];
+        e = &m->pools_view()->exprs[i];
         if (e->kind != TK_CALL && e->kind != TK_INTRINSIC) continue;
         if (e->target_kind == RT_NONE) {
             self->fail(m, e->span.file, source::ct_PosNs::new(e->span.line, e->span.col), "E-IR-103",
@@ -228,24 +228,22 @@ impl Verifier {
 {
     int i, rc;
 
-    for (i = mark->ninsts; i < tir::ct_TmodLinks::tmod_body(m)->ninsts; i++) {
+    for (i = mark->ninsts; i < m->body_view()->ninsts; i++) {
         int kind;
-        kind = self->decl_kind(m, tir::ct_TmodLinks::tmod_body(m)->insts[i].tmpl);
+        kind = self->decl_kind(m, m->body_view()->insts[i].tmpl);
         if (kind != TD_FUNC && kind != TD_STRUCT) {
-            self->fail(m, tir::ct_TmodLinks::tmod_body(m)->insts[i].unit > 0 && tir::ct_TmodLinks::tmod_body(m)->insts[i].unit <= tir::ct_TmodLinks::tmod_pools(m)->nunits
+            self->fail(m, m->body_view()->insts[i].unit > 0 && m->body_view()->insts[i].unit <= m->pools_view()->nunits
                       ? 0 : 0, source::ct_PosNs::new(0, 0), "E-IR-104",
                   "instance has no open template");
             continue;
         }
-        if (kind == TD_FUNC && tir::ct_TmodLinks::tmod_body(m)->insts[i].nargs <= 0) {
+        if (kind == TD_FUNC && m->body_view()->insts[i].nargs <= 0) {
             self->fail(m, 0, source::ct_PosNs::new(0, 0), "E-IR-104",
                   "instance has no concrete argument");
         }
     }
-    if (tir::ct_TmodLinks::tmod_graph(m)->nnodes > 0) {
-        struct TGraph *g = tir::ct_TmodLinks::tmod_graph(m);
-
-        rc = g->has_cycle(TE_INSTANTIATE);
+    if (m->graph_view()->nnodes > 0) {
+        rc = m->graph_has_cycle(TE_INSTANTIATE);
         if (rc < 0) {
             self->fail(m, 0, source::ct_PosNs::new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
             return 0;
@@ -262,7 +260,7 @@ impl Verifier {
     v->errors = 0;
     (void)unit;
     if (!m || !mark) return -1;
-    if (tir::ct_TmodLinks::tmod_pools(m)->nexprs == 0 && tir::ct_TmodLinks::tmod_pools(m)->ndecls == 0) {
+    if (m->pools_view()->nexprs == 0 && m->pools_view()->ndecls == 0) {
         fprintf(stderr, "tir: verifier ran on an empty module\n");
         return -1;
     }

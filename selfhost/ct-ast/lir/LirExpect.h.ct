@@ -131,7 +131,7 @@ impl ct_LverNs1 {
     (void)l;
     m = tir::TModule::get();
     path = "?";
-    if (m && file > 0 && file <= tir::ct_TmodLinks::tmod_files(m)->nfiles) path = tir::ct_TmodLinks::tmod_files(m)->files[file - 1];
+    if (m && file > 0 && file <= m->files_view()->nfiles) path = m->files_view()->files[file - 1];
     if (!g_lir_quiet)
         fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
     g_lir_errors++;

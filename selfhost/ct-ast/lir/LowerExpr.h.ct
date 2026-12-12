@@ -156,7 +156,7 @@ impl LowerSession {
     pub int lw_call_name(struct ct_texpr *t)
 {
     if (t->target_kind == RT_DIRECT && t->target_a > 0
-        && t->target_a <= tir::ct_TmodLinks::tmod_pools(self->cursor.m)->ndecls)
+        && t->target_a <= self->cursor.m->pools_view()->ndecls)
         return t->target_a;
     return 0;
 }
@@ -166,13 +166,13 @@ impl LowerSession {
     pub int lw_chain_value_receiver(int teid, int *chain, int nc)
 {
     int i;
-    if (teid <= 0 || teid > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
-    if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[teid - 1].aux == 9
-        || tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[teid - 1].aux == 7) return 1;
+    if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) return 0;
+    if (self->cursor.m->pools_view()->exprs[teid - 1].aux == 9
+        || self->cursor.m->pools_view()->exprs[teid - 1].aux == 7) return 1;
     for (i = 0; i < nc - 1; i++) {
-        if (chain[i] <= 0 || chain[i] > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
-        if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[chain[i] - 1].aux == 9
-            || tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[chain[i] - 1].aux == 7) return 1;
+        if (chain[i] <= 0 || chain[i] > self->cursor.m->pools_view()->nexprs) return 0;
+        if (self->cursor.m->pools_view()->exprs[chain[i] - 1].aux == 9
+            || self->cursor.m->pools_view()->exprs[chain[i] - 1].aux == 7) return 1;
     }
     return 0;
 }
@@ -379,9 +379,9 @@ impl LowerSession {
         if (strcmp(member, "release") != 0 && strcmp(member, "drop") != 0) return 0;
     }
     ri = t->kids[0];
-    if (ri <= 0 || ri > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
-    if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[ri - 1].kind != TK_NAME_LOCAL) return 0;
-    oi = self->lw_sb_find( tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[ri - 1].text);
+    if (ri <= 0 || ri > self->cursor.m->pools_view()->nexprs) return 0;
+    if (self->cursor.m->pools_view()->exprs[ri - 1].kind != TK_NAME_LOCAL) return 0;
+    oi = self->lw_sb_find( self->cursor.m->pools_view()->exprs[ri - 1].text);
     if (oi >= 0 && self->lw_own_at( oi)->own)
         self->lw_own_set_borrow( oi);
     return 0;
@@ -428,10 +428,10 @@ impl LowerSession {
        prefixed C symbol. A local variable keeps its own name. */
     if (t->kind == TK_NAME_GLOBAL && ntext && ntext[0]) {
         int di;
-        for (di = 0; di < tir::ct_TmodLinks::tmod_pools(self->cursor.m)->ndecls; di++)
-            if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[di].body > 0
-                && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[di].name
-                && strcmp(tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[di].name, ntext) == 0) {
+        for (di = 0; di < self->cursor.m->pools_view()->ndecls; di++)
+            if (self->cursor.m->pools_view()->decls[di].body > 0
+                && self->cursor.m->pools_view()->decls[di].name
+                && strcmp(self->cursor.m->pools_view()->decls[di].name, ntext) == 0) {
                 ntext = ct_LwExprNs::lw_export_c_name(ntext);
                 break;
             }
@@ -450,8 +450,8 @@ impl LowerSession {
     }
     if (t->kind == TK_NAME_LOCAL
         && ((t->target_kind == RT_VAR && t->target_a > 0
-             && t->target_a <= tir::ct_TmodLinks::tmod_body(self->cursor.m)->nvars
-             && tir::ct_TmodLinks::tmod_body(self->cursor.m)->vars[t->target_a - 1].is_ref)
+             && t->target_a <= self->cursor.m->body_view()->nvars
+             && self->cursor.m->body_view()->vars[t->target_a - 1].is_ref)
             || self->lw_name_is_ref( t->text))) {
         int d = ct_LmodBody::lmod_new_expr(self->cursor.l, LE_DEREF, t->span.file, source::ct_PosNs::new(t->span.line, t->span.col));
         if (d <= 0) { self->flags.hard = 1; return 0; }
@@ -468,8 +468,8 @@ impl LowerSession {
    which the TIR builder resolved. */
     pub int lw_hoist_type(int teid)
 {
-    if (teid <= 0 || teid > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
-    return self->lw_type( tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[teid - 1].type);
+    if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) return 0;
+    return self->lw_type( self->cursor.m->pools_view()->exprs[teid - 1].type);
 }
 }
 
@@ -542,12 +542,12 @@ impl LowerSession {
             if (k >= 0 && (t[k] == '.' || (t[k] == '>' && k >= 1 && t[k - 1] == '-')))
                 member = 1;
             if (!member) {
-                for (di = 0; di < tir::ct_TmodLinks::tmod_pools(self->cursor.m)->ndecls; di++)
-                    if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[di].body > 0
-                        && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[di].name
-                        && (int)strlen(tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[di].name) == j - i
-                        && strncmp(tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[di].name, t + i, (size_t)(j - i)) == 0) {
-                        const char *nm = tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[di].name;
+                for (di = 0; di < self->cursor.m->pools_view()->ndecls; di++)
+                    if (self->cursor.m->pools_view()->decls[di].body > 0
+                        && self->cursor.m->pools_view()->decls[di].name
+                        && (int)strlen(self->cursor.m->pools_view()->decls[di].name) == j - i
+                        && strncmp(self->cursor.m->pools_view()->decls[di].name, t + i, (size_t)(j - i)) == 0) {
+                        const char *nm = self->cursor.m->pools_view()->decls[di].name;
                         if (strcmp(nm, "main") != 0 && strncmp(nm, "ct_", 3) != 0
                             && strncmp(nm, "_ct_", 4) != 0
                             && strncmp(nm, "__ct_", 5) != 0) {
@@ -628,7 +628,7 @@ impl LwExprRec for LowerSession {
                 || self->lw_own_kind( ft) != 0
                 || ct_LwTypesNs1::lw_spelling_container(ft);
         if (owns) {
-            int ak = tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[i] - 1].kind;
+            int ak = self->cursor.m->pools_view()->exprs[t->kids[i] - 1].kind;
             if (ak == TK_NAME_LOCAL || ak == TK_NAME_GLOBAL
                 || ak == TK_FIELD || ak == TK_INDEX) {
                 /* an owning payload stored from a place needs the
@@ -652,7 +652,7 @@ impl LwExprRec for LowerSession {
        assignment) is the same shallow copy as a statement; abort so
        the AST writer's guard can diagnose it. */
     if (t->kind == TK_ASSIGN && t->op == 0) {
-        struct ct_texpr *lt = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1];
+        struct ct_texpr *lt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
         if (ct_LwTypesNs2::lw_tir_is_place(lt) && lt->type > 0
             && !ct_LwTypesNs1::lw_internal_name(lt->text)
             && self->lw_owning_struct_place(
@@ -708,8 +708,8 @@ impl LwExprRec for LowerSession {
                 && (strcmp(t->text, "set") == 0
                     || strcmp(t->text, "set_ok") == 0
                     || strcmp(t->text, "set_err") == 0)
-                && t->kids[0] > 0 && t->kids[0] <= tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) {
-                const char *rt = self->cursor.m->tmod_cspell(tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].type);
+                && t->kids[0] > 0 && t->kids[0] <= self->cursor.m->pools_view()->nexprs) {
+                const char *rt = self->cursor.m->tmod_cspell(self->cursor.m->pools_view()->exprs[t->kids[0] - 1].type);
                 if (rt && !strchr(rt, '*')
                     && (strstr(rt, "Option_") || strstr(rt, "Result_"))) {
                     self->lw_abort( "Lsetmove");
@@ -766,7 +766,7 @@ if (t->target_kind == RT_DIRECT) {
     int d = self->lw_call_name( t);
     if (d <= 0) { self->lw_abort( "L459"); return 0; }
     {
-        struct ct_tdecl *cd = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->decls[d - 1];
+        struct ct_tdecl *cd = &self->cursor.m->pools_view()->decls[d - 1];
         const char *cn = (cd->cname && cd->cname[0]) ? cd->cname : cd->name;
         self->cursor.l->exprs[e - 1].text = ct_LwExprNs::lw_export_c_name(cn);
     }
@@ -883,7 +883,7 @@ return e;
     /* dynamic dispatch: the receiver must be a stable place, or
        the emitter would have hoisted it into a temp first, which
        this stage does not model. */
-    int rk = tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].kind;
+    int rk = self->cursor.m->pools_view()->exprs[t->kids[0] - 1].kind;
     int trait_len = 0;
     if (self->lw_hoist_lookup( t->kids[0]) <= 0
         && rk != TK_NAME_LOCAL && rk != TK_NAME_GLOBAL
@@ -940,7 +940,7 @@ return e;
         int rw_kid = -1;
         if (adt_owns || ct_LwTypesNs1::lw_spelling_container(csp)) {
             for (i = 0; i < t->nkids; i++) {
-                struct ct_texpr *ck = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[i] - 1];
+                struct ct_texpr *ck = &self->cursor.m->pools_view()->exprs[t->kids[i] - 1];
                 if (ck->kind != TK_RAW || !ck->text) continue;
                 if (ct_LwTypesNs1::lw_spelling_container(csp)) {
                     const char *rw = self->lw_rewrite_struct_init( csp, ck->text, (int)strlen(ck->text));
@@ -977,7 +977,7 @@ return e;
                 if (ke <= 0) { self->flags.hard = 1; return 0; }
                 self->cursor.l->exprs[ke - 1].text = rewritten;
                 self->cursor.l->exprs[ke - 1].type =
-                    self->lw_type( tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[i] - 1].type);
+                    self->lw_type( self->cursor.m->pools_view()->exprs[t->kids[i] - 1].type);
                 if (ct_LmodBody::lmod_expr_add_kid(self->cursor.l, e, ke) != 0) {
                     self->flags.hard = 1; return 0;
                 }
@@ -1035,10 +1035,10 @@ return e;
     {
         int arrow = t->op == 2;
         if (!arrow && self->flags.func_has_self && t->kids[0] > 0
-            && t->kids[0] <= tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs
-            && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].kind == TK_NAME_LOCAL
-            && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].text
-            && strcmp(tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].text, "self") == 0)
+            && t->kids[0] <= self->cursor.m->pools_view()->nexprs
+            && self->cursor.m->pools_view()->exprs[t->kids[0] - 1].kind == TK_NAME_LOCAL
+            && self->cursor.m->pools_view()->exprs[t->kids[0] - 1].text
+            && strcmp(self->cursor.m->pools_view()->exprs[t->kids[0] - 1].text, "self") == 0)
             arrow = 1;
         e = ct_LmodBody::lmod_new_expr(self->cursor.l, arrow ? LE_ARROW : LE_FIELD,
                           t->span.file, source::ct_PosNs::new(t->span.line, t->span.col));
@@ -1094,7 +1094,7 @@ return e;
        with a grouped condition. */
     ext = 0;
     for (j = 1; j < t->nkids; j++)
-        if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->stmts[t->kids[j] - 1].guard >= 0) ext = 1;
+        if (self->cursor.m->pools_view()->stmts[t->kids[j] - 1].guard >= 0) ext = 1;
     temp = ct_LmodFunc::lmod_new_temp(self->cursor.l, LTK_MATCH, self->lw_type( t->type),
                          self->walk.hoist_block);
     if (temp <= 0) { self->flags.hard = 1; return 0; }
@@ -1114,7 +1114,7 @@ return e;
         struct ct_cond_text cacc;
         ct_LwExprNs::lw_conds_init(&cacc);
         for (j = 1; j < t->nkids; j++) {
-            struct ct_tstmt *arm = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->stmts[t->kids[j] - 1];
+            struct ct_tstmt *arm = &self->cursor.m->pools_view()->stmts[t->kids[j] - 1];
             int blk;
             if (ct_LwExprNs::lw_conds_append(&cacc, arm->text2) != 0) {
                 ct_LwExprNs::lw_conds_free(&cacc);
@@ -1153,7 +1153,7 @@ return e;
         || (t->nkids >= 1
             && self->lw_struct_has_owning_field(
                    self->cursor.m->tmod_cspell(
-                       tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].type)))) {
+                       self->cursor.m->pools_view()->exprs[t->kids[0] - 1].type)))) {
         self->lw_abort( "Lnewinit");
         return 0;
     }
@@ -1305,7 +1305,7 @@ return e;
        adds no `&`. The lowerer has to make the same call, or the C
        would be `&Vec_int_get(...)` -- the address of an int rvalue. */
     if (t->kind == TK_ADDR && t->nkids >= 1) {
-        struct ct_texpr *kc = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1];
+        struct ct_texpr *kc = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
         if (kc->kind == TK_CALL && kc->text
             && strcmp(kc->text, "get") == 0
             && kc->target_key && strncmp(kc->target_key, "Vec", 3) == 0) {
@@ -1372,8 +1372,8 @@ return e;
 {
     struct ct_texpr *t;
 
-    if (teid <= 0 || teid > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
-    t = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[teid - 1];
+    if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) return 0;
+    t = &self->cursor.m->pools_view()->exprs[teid - 1];
     if (t->kind == TK_CLOSURE) return self->lw_closure_arg( t, 0);
     if (t->kind == TK_NAME_LOCAL && self->lw_closure_var( t->text) >= 0)
         return self->lw_closure_arg( t, 1);
@@ -1384,8 +1384,8 @@ return e;
     struct ct_texpr *t;
     int e;
 
-    if (teid <= 0 || teid > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) { self->lw_abort( "L366"); return 0; }
-    t = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[teid - 1];
+    if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) { self->lw_abort( "L366"); return 0; }
+    t = &self->cursor.m->pools_view()->exprs[teid - 1];
     if (t->nkids > 0 && !t->kids) { self->lw_abort( "Lkids"); return 0; }
     if (t->kind == TK_INTO_TARGET || t->kind == TK_INTO_SELF) {
         /* A multi-segment `into` chain materialises one receiver per segment
@@ -1511,8 +1511,8 @@ return e;
     struct ct_texpr *t;
     int i;
 
-    if (teid <= 0 || teid > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
-    t = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[teid - 1];
+    if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) return 0;
+    t = &self->cursor.m->pools_view()->exprs[teid - 1];
     if (getenv("CT_LIR_DEBUG"))
         fprintf(stderr, "lir: hscan teid=%d kind=%d nkids=%d kids=%p top=%d\n",
                 teid, t->kind, t->nkids, (void *)t->kids, top);
@@ -1520,7 +1520,7 @@ return e;
        lowerer may walk: refuse the function instead of dereferencing null. */
     if (t->nkids > 0 && !t->kids) { self->lw_abort( "Lkids"); return -1; }
     if (t->kind == TK_OPTIONAL_CHAIN) {
-        if (t->nkids >= 1 && !ct_LwTypesNs1::lw_is_name_kind(tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].kind)) {
+        if (t->nkids >= 1 && !ct_LwTypesNs1::lw_is_name_kind(self->cursor.m->pools_view()->exprs[t->kids[0] - 1].kind)) {
             int temp = ct_LmodFunc::lmod_new_temp(self->cursor.l, LTK_OPT,
                                      self->lw_hoist_type( t->kids[0]),
                                      self->walk.hoist_block);
@@ -1565,54 +1565,54 @@ return e;
         for (;;) {
             int root;
             int ok = 0;
-            if (lvl <= 0 || lvl > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) break;
-            if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lvl - 1].nkids < 1
-                || !tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lvl - 1].kids) break;
-            root = tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lvl - 1].kids[0];
-            while (root > 0 && root <= tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs
-                   && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].kind == TK_FIELD) {
-                if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].nkids < 1
-                    || !tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].kids) { root = 0; break; }
-                root = tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].kids[0];
+            if (lvl <= 0 || lvl > self->cursor.m->pools_view()->nexprs) break;
+            if (self->cursor.m->pools_view()->exprs[lvl - 1].nkids < 1
+                || !self->cursor.m->pools_view()->exprs[lvl - 1].kids) break;
+            root = self->cursor.m->pools_view()->exprs[lvl - 1].kids[0];
+            while (root > 0 && root <= self->cursor.m->pools_view()->nexprs
+                   && self->cursor.m->pools_view()->exprs[root - 1].kind == TK_FIELD) {
+                if (self->cursor.m->pools_view()->exprs[root - 1].nkids < 1
+                    || !self->cursor.m->pools_view()->exprs[root - 1].kids) { root = 0; break; }
+                root = self->cursor.m->pools_view()->exprs[root - 1].kids[0];
             }
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: chain lvl=%d root=%d\n", lvl, root);
-            if (root <= 0 || root > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) break;
+            if (root <= 0 || root > self->cursor.m->pools_view()->nexprs) break;
             /* LANG-61: `(&f())->m()` addresses a value temporary, which no
                position can make legal C. Fall back to the AST writer, whose
                receiver path keeps the refusal. */
-            if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].kind == TK_ADDR
-                && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].nkids >= 1
-                && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].kids) {
-                int ad = tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].kids[0];
-                if (ad > 0 && ad <= tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs
-                    && (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[ad - 1].kind == TK_CALL
-                        || tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[ad - 1].kind == TK_INTRINSIC)) {
+            if (self->cursor.m->pools_view()->exprs[root - 1].kind == TK_ADDR
+                && self->cursor.m->pools_view()->exprs[root - 1].nkids >= 1
+                && self->cursor.m->pools_view()->exprs[root - 1].kids) {
+                int ad = self->cursor.m->pools_view()->exprs[root - 1].kids[0];
+                if (ad > 0 && ad <= self->cursor.m->pools_view()->nexprs
+                    && (self->cursor.m->pools_view()->exprs[ad - 1].kind == TK_CALL
+                        || self->cursor.m->pools_view()->exprs[ad - 1].kind == TK_INTRINSIC)) {
                     self->lw_abort( "Laddrrecv");
                     return -1;
                 }
             }
             if (self->lw_hoist_lookup( root) > 0) break;
-            if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].kind == TK_CALL
-                || tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].kind == TK_INTRINSIC) {
-                ok = tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].target_kind == RT_DIRECT;
-                if (!ok && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].text
-                    && (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lvl - 1].aux == 9
-                        || tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lvl - 1].aux == 10))
+            if (self->cursor.m->pools_view()->exprs[root - 1].kind == TK_CALL
+                || self->cursor.m->pools_view()->exprs[root - 1].kind == TK_INTRINSIC) {
+                ok = self->cursor.m->pools_view()->exprs[root - 1].target_kind == RT_DIRECT;
+                if (!ok && self->cursor.m->pools_view()->exprs[root - 1].text
+                    && (self->cursor.m->pools_view()->exprs[lvl - 1].aux == 9
+                        || self->cursor.m->pools_view()->exprs[lvl - 1].aux == 10))
                     ok = 1;
             }
-            if (!ok && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].kind == TK_CALL
-                && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].op == 2
-                && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].aux != 5
-                && tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].aux != 6) {
+            if (!ok && self->cursor.m->pools_view()->exprs[root - 1].kind == TK_CALL
+                && self->cursor.m->pools_view()->exprs[root - 1].op == 2
+                && self->cursor.m->pools_view()->exprs[root - 1].aux != 5
+                && self->cursor.m->pools_view()->exprs[root - 1].aux != 6) {
                 if (self->lw_hoist_type( root) > 0) ok = 1;
             }
             if (!ok) break;
             if (nc >= 8) { self->flags.aborted = 1; return -1; }
             chain[nc] = root;
             nc++;
-            if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].kind != TK_CALL
-                || tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[root - 1].op != 2)
+            if (self->cursor.m->pools_view()->exprs[root - 1].kind != TK_CALL
+                || self->cursor.m->pools_view()->exprs[root - 1].op != 2)
                 break;
             lvl = root;
         }
@@ -1625,7 +1625,7 @@ return e;
                 if (self->lw_chain_value_receiver( teid, chain, nc)) {
                     if (getenv("CT_LIR_DEBUG"))
                         fprintf(stderr, "lir: value receiver in condition at line %d\n",
-                                tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lvl - 1].span.line);
+                                self->cursor.m->pools_view()->exprs[lvl - 1].span.line);
                     self->lw_abort( "Lcondrecv");
                     return -1;
                 }
@@ -1634,7 +1634,7 @@ return e;
                     /* the emitter rejects a nested receiver that needs a temp */
                     if (getenv("CT_LIR_DEBUG"))
                         fprintf(stderr, "lir: hoist nested at line %d\n",
-                                tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lvl - 1].span.line);
+                                self->cursor.m->pools_view()->exprs[lvl - 1].span.line);
                     self->lw_abort( "L4540");
                     return -1;
                 }
