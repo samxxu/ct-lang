@@ -3450,7 +3450,7 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   After `release` the handle is invalid: releasing the same handle again is a hard error (`abort`),
   and even when the shared buffer is still held by a sibling handle produced by `retain`, the
   count is not decremented twice. `Vec.get` / `Map.get` return a zero value / null pointer when
-  out of range or missing, and `set` out of range is a no-op. `Map` iterates in **insertion
+  out of range or missing; `set(i, v)` aborts on a negative index or `i > 1073741823`, and for `i >= len` it zero-fills up to `i + 1` before writing (zero extension), not a no-op. `Map` iterates in **insertion
   order**, a duplicate key changes the value in place, and `remove` shifts later entries left.
 - **Automatic release of local handles (LANG-44 / D34-8 tier 4)**: a by-value local
   `Vec` / `Map` / `Box` handle calls its own `release()` automatically at scope exit (declared as
@@ -4481,7 +4481,10 @@ parse("ab", n);  /* 调用点不写 out */
   go through `release`, and an ordinary struct recurses into its owning fields; a host struct
   with `use Drop` gets Box Drop from field glue. It uses `Vec`'s explicit protocol: passing by
   value, field assignment, and container insertion do not automatically retain; container element
-  glue does retain. `release()` of a locally owned `Box<T>` is called explicitly by the author.
+  glue does retain. A by-value local `Box<T>` handle calls its own `release()` automatically at
+  scope exit (LANG-44); when it is transferred to a field/global, passed by value, or address-taken,
+  the compiler conservatively does not inject the scope-exit release, and the receiver is
+  responsible for `release()`.
 - **Borrowed view / invalidation**: `b.at()` returns a `T *` borrowed view without retaining;
   `release()` invalidates that view (isomorphic to `Vec.at`'s invalidation contract). Reads after
   invalidation are caught by ASan, with no runtime check.

@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | language / docs |
 | 严重度 | P1（基础规范） |
-| 状态 | **open**（D1–D8 已确认；`docs/memory-model.md` 已落，待签） |
+| 状态 | **open**（D1–D8 已确认；memory-model 已按 REV 修订，待复核/签） |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | M0：12-15～12-17 |
 | 来源 | [MEM-OWN](../../docs/planning/memory-model-roadmap.md) |
@@ -26,7 +26,7 @@
 
 ## 方案与决策
 
-D1–D8 已由 USER 2026-12-12 确认（按推荐方案）。normative [docs/memory-model.md](../../docs/memory-model.md) 已落，待 REQ/EDITOR 签收。
+D1–D8 已由 USER 2026-12-12 确认（按推荐方案）。[docs/memory-model.md](../../docs/memory-model.md) 已按 REV 修订（errdefer 单栈、Vec.set、OOM 时态、spec §4.51/§4.71、T3/T5），待 REV 复核、REQ/EDITOR 签收。
 
 ## 方案草案
 

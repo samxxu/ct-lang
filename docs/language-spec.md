@@ -2796,7 +2796,7 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
 - **容器语义**：`Vec` / `Map` 是引用计数的句柄（共享 `ct_buf`），`retain` 增加、`release` 减少并
   返回剩余计数，归零时释放。`release` 之后该句柄即失效：对同一句柄再次 `release` 是硬错（`abort`），
   即使共享缓冲还被 `retain` 出的兄弟句柄持有，也不会把计数再减一次。`Vec.get` / `Map.get`
-  越界或未命中返回零值 / 空指针，`set` 越界是 no-op。`Map` 按**插入序**遍历，重复键原位改值，
+  越界或未命中返回零值 / 空指针；`set(i, v)` 的负下标或 `i > 1073741823` 是 `abort()`，`i >= len` 时先以零值补到 `i+1` 再写入（零扩展），不是 no-op。`Map` 按**插入序**遍历，重复键原位改值，
   `remove` 让后继条目左移。
 - **局部句柄自动释放（LANG-44 / D34-8 档4）**：一个按值声明的局部 `Vec` / `Map` / `Box` 句柄
   在作用域出口自动调用自身的 `release()`（无初始化器时声明为 `{ 0 }`，空句柄释放是 no-op），
@@ -3622,8 +3622,9 @@ parse("ab", n);  /* 调用点不写 out */
 - **生命周期**：`retain()` 共享并 `refs + 1`，`release()` 归零时按静态类型释放 payload：
   `String` / `U16String` 字段走其 Drop，容器 / 嵌套 Box 字段走 `release`，普通 struct 递归
   其 owning 字段；`use Drop` 宿主 struct 的字段 glue 调 Box Drop。采用 `Vec` 的显式协议：
-  按值传参、字段赋值、容器插入不会自动 retain；容器元素 glue 会 retain。locally owned
-  `Box<T>` 的 `release()` 由作者显式调用。
+  按值传参、字段赋值、容器插入不会自动 retain；容器元素 glue 会 retain。按值声明的局部
+  `Box<T>` 句柄在作用域出口自动 `release()`（LANG-44）；转手给字段/全局、按值传参、取地址时
+  编译器保守地不再注入出口释放，由接收方负责 `release()`。
 - **借用视图 / 失效**：`b.at()` 返回 `T *` 借用视图，不 retain；`release()` 使该视图失效
   （与 `Vec.at` 的失效契约同构）。失效后的读取由 ASan 抓，不做运行期检查。
 - **边界**：`Box<Str>` / `Box<U16Str>` / `Box<T[]>` 硬错；`struct Bad { Str tag; }` 在声明层

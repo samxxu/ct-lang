@@ -15,15 +15,17 @@
 
 ## 目标
 
-- `Box<T>` → `Rc<T>`（或明确 move-only `Box` + `Rc`）；
-- 增加 `Arc<T>`（原子）与 `Weak<T>`；
-- 文档写清 Send/Sync 边界；
+- 1.x 保留 `Box<T>` 规范名；M2 加 `Rc<T>` 同布局别名，2.0 才把 `Rc<T>` 转正并硬切 `Box<T>`；
+- `Arc<T>`（原子）与 `Weak<T>` 只定语义、2.0 落地；1.x 不提供；
+- 文档写清 Send/Sync 边界（不引入 `Send`/`Sync` 标记）；
 - 不静默让非原子句柄跨线程。
 
 ## 验收
 
-- 命名/API 迁移方案；
-- 现有代码兼容/弃用窗；
-- `Rc`/`Arc`/`Weak` 正例；
-- 非原子跨线程负例；
+> 口径：按 LANG-70 D1–D8（USER 2026-12-12 确认），见 [memory-model](../../docs/memory-model.md) §4。
+
+- M2：`Rc<T>` 与 `Box<T>` 同布局/同符号/同 ABI 的正例；`Rc` 不自动克隆；
+- 2.0：`Arc<T>` 原子共享、`Weak<T>::upgrade()` 正例；`Weak` 只配 `Arc`；
+- 非原子跨线程负例：同一 `String`/`Box`/`Vec` 不得由两线程持有，只允许 move/深拷贝；
+- 1.x `Box` 不加弃用 warning；2.0 硬切 `Box`→`Rc`；
 - 不改变 C ABI 布局，除非 MAJOR。

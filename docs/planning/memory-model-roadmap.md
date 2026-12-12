@@ -13,10 +13,10 @@
 | --- | --- | --- | --- |
 | **M0** | 内存模型规范 | `docs/memory-model.md`：值/own/Rc/Arc/Weak/Str/裸指针/unsafe | **12-15～12-17** |
 | **M1** | 当前正确性收口 | SH-156 Drop、SH-153 race、SH-155 OOM、SH-165/166 | **12-18～12-31**（与 CRITICAL-FIX 同步；SH-153 W4） |
-| M2 | RC 类型家族 | `Box`→`Rc`；`Arc`/`Weak`；OOM 语义 | 2027-01-18～01-29（provisional） |
-| M3 | 显式 `unsafe` 边界 | 裸指针/C 调用/`#ct-raw` 标记 | 02-01～02-12（provisional） |
+| M2 | RC 类型家族 | `Rc<T>` 同布局别名（`Box` 1.x 仍规范名）；`Arc`/`Weak` 语义定稿（2.0 才实现）；OOM 语义 | 2027-01-18～01-29（provisional） |
+| M3 | 显式 `unsafe` 边界 | C/FFI 裸指针、C 调用、`#ct-raw` 的调用边界标记；Ct 自有 `T *` 仍 safe | 02-01～02-12（provisional） |
 | M4 | 逃逸/生命周期诊断 | LANG-62：Str/slice/interface 逃逸 | 02-15～02-26（provisional） |
-| M5 | 线程标记 | ThreadAffine/ThreadSafe；TSan | 03-01～03-12（provisional） |
+| M5 | 线程文档 + TSan | ThreadAffine/ThreadSafe 文档标签；TSan 夹具；不做类型标记 | 03-01～03-12（provisional） |
 | M6 | Dogfooding | 关键 selfhost 模块用安全类型 | 03-15～03-26（provisional） |
 
 ## 2 依赖
@@ -27,7 +27,7 @@ M0 → M1 → M2 → M3 → M4 → M5 → M6
 
 - M0 不写源码；
 - M1 依赖 SH-156/153/155 修复；
-- M2 是 API/ABI 变更，需弃用窗；
+- M2 是命名别名，不改 ABI；`Box`→`Rc` 硬切在 2.0；
 - M3 依赖 M2 的 RC 分类；
 - M4 依赖 M3 的 unsafe/borrow 边界；
 - M5 依赖 M4 的借用模型；

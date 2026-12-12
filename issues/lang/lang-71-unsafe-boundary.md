@@ -11,18 +11,20 @@
 
 ## 目标
 
-把以下操作收进显式 `unsafe`：
+把以下操作收进显式 `unsafe`（调用边界，LANG-70 D6）：
 
-- 裸指针解引用；
-- C 函数调用；
+- C/FFI 来源的裸指针解引用（含 `void *`；Ct 自有 `T *` 解引用仍 safe）；
+- C 函数调用（shim / `.m.ct` / `extern`）；
 - `#ct-raw`；
 - 手工内存操作；
 - FFI 回调 context。
 
 ## 验收
 
-- safe 代码不能裸解引用；
-- unsafe 块可搜索/审计；
+> 口径：按 LANG-70 D1–D8（USER 2026-12-12 确认），见 [memory-model](../../docs/memory-model.md) §8。
+
+- safe 代码不能调用 shim/`.m.ct`/`extern` C 函数、不能手工 `malloc/free`、不能解引用 `void *`；
+- Ct 自有 `T *` 解引用仍 safe（不要求 `unsafe`）；
+- `unsafe` 块/函数可搜索/审计（`grep -n unsafe`）；
 - 不要求全量 Rust 生命周期；
-- 与 `.m.ct`/`.shim` 边界一致；
-- 负例/迁移窗。
+- 与 `.m.ct`/`.shim` 边界一致；负例/迁移窗（1 MINOR warning，下个 MAJOR 硬错）。

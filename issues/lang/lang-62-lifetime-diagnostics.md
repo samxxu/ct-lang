@@ -18,19 +18,22 @@
 
 ## 2 目标
 
-- 加强 `Str`/slice/interface 的逃逸/生命周期诊断；
-- 容器存非 owning 视图逐步收紧；
+- 加强 `Str`/slice/interface 的**局部**逃逸/生命周期诊断；
+- 容器存非 owning 视图维持 warning（1.x 不收紧为硬错）；
 - 明确“借用不得跨 owner 生命周期”的契约；
-- **不做 borrow checker**，只做局部、可判定的诊断。
+- **不做 borrow checker**，只做局部、可判定的诊断；跨过程/跨单元显式列为非目标。
 
 ## 3 验收
 
-- 返回/保存借用视图越过 owner：固定诊断；
-- 容器存非 owning 视图：warn/error 口径明确；
+> 口径：按 LANG-70 D1–D8（USER 2026-12-12 确认），见 [memory-model](../../docs/memory-model.md) §7。
+
+- 返回局部 owning 视图、临时接收者视图返回/绑定局部：固定 warning（`ct check` 升 error）；
+- 非 immortal `Str` 存 `Vec`/`Option`/ADT/全局/`static`：维持 warning，不升级硬错；
 - 安全形态（owner 在作用域内、immortal 字面量、参数/字段借用）不误报；
 - 与 `borrow`/`Handback` 契约一致；
-- 不改 C ABI；
-- 正负例。
+- 不改 C ABI、不改 `Str` 布局；
+- `goto` 跨 `own` 在 M4 改硬错；跨过程/跨单元生命周期明确不做；
+- 正负例（含“跨过程不被诊断”负例）。
 
 ## 4 不做
 
