@@ -101,10 +101,10 @@
 
 ### D8 与 spec / threading-contract / `.m.ct` 的接口
 
-**决定**：① **单一规范源**：`docs/memory-model.md` 是所有权/借用/释放/线程语义的规范源；`docs/language-spec.md` 是语法与代码生成的规范源，涉及语义的节必须链接到 memory-model；两者冲突时语义以 memory-model 为准，并在同一变更里修正 language-spec。② `docs/threading-contract.md` 是**面向包作者的派生契约**：保留其 §2.2（非原子 RC）、§2.3（借用视图不跨线程）、§3（seq_cst）、§5（不做 Send/Sync），但每条改为引用 memory-model，不再复述语义；新增一句「`Arc`/`Weak` 1.x 不提供」。③ `.m.ct` 是 FFI 边，不是内存管理构造：不得定义函数（既有硬错）、不得分配、不得创建 `own`；每个映射的 C 声明来源必须是可审计的 shim 头（姊妹 `<base>.shim.h` 或显式 `#include` 的 shim），写明 `/* borrow */` / `/* transfer-in */` / `/* transfer-out */` 与 `/* ctx: … */`；映射调用按 D6 视为 unsafe。C 侧所有权以 shim 头为准。④ `Str`/切片跨 `.m.ct` 只走 `const char * + len`（N-6/N-7）；`.data` 只可下标，`cstr()` 是唯一复制出口。⑤ 文档同步：spec §4.71 的 Box 局部释放旧句已改为自动 `release`（LANG-44）；`docs/glossary.md` 与 `docs/memory-guide.md` 的入口仍待补（T4）。
+**决定**：① **单一规范源**：`docs/memory-model.md` 是所有权/借用/释放/线程语义的规范源；`docs/language-spec.md` 是语法与代码生成的规范源，涉及语义的节必须链接到 memory-model；两者冲突时语义以 memory-model 为准，并在同一变更里修正 language-spec。② `docs/threading-contract.md` 是**面向包作者的派生契约**：保留其 §2.2（非原子 RC）、§2.3（借用视图不跨线程）、§3（seq_cst）、§5（不做 Send/Sync）；T3a 已加总链接与 `Rc`/`Arc`/`Weak` 边界句，逐节改为引用 memory-model（T3b）后续做。③ `.m.ct` 是 FFI 边，不是内存管理构造：不得定义函数（既有硬错）、不得分配、不得创建 `own`；每个映射的 C 声明来源必须是可审计的 shim 头（姊妹 `<base>.shim.h` 或显式 `#include` 的 shim），写明 `/* borrow */` / `/* transfer-in */` / `/* transfer-out */` 与 `/* ctx: … */`；映射调用按 D6 视为 unsafe。C 侧所有权以 shim 头为准。④ `Str`/切片跨 `.m.ct` 只走 `const char * + len`（N-6/N-7）；`.data` 只可下标，`cstr()` 是唯一复制出口。⑤ 文档同步：spec §4.71 的 Box 局部释放旧句已改为自动 `release`（LANG-44）；`docs/glossary.md` 与 `docs/memory-guide.md` 的入口仍待补（T4）。
 **理由**：现有文档已经多处描述同一件事（spec、memory-guide、threading-contract、c-shim-contract），没有单一规范源就会继续漂移；`.m.ct` 的接口事实（不能定义函数、shim 所有权标注）已经在 spec §4.10/§4.66 与 c-shim-contract 里，不需要新机制。
 **替代方案**：把 memory-model 写成 language-spec 的一节（否决：spec 已 4900+ 行，g4 单文档 ≤300 行的分拆原则；且内存模型需要独立评审）；让 threading-contract 继续做第二规范源（否决：两处口径会漂移）；把 `.m.ct` 的所有权标注升级成语法（否决：C 头注释是既有契约，改语法会破坏 C 互操作）。
-**影响**：写 memory-model 时必须同时提交 spec/threading-contract/glossary/memory-guide 的链接与漂移修正；这些是文档改动，不改代码、不改 ABI；`docs/memory-model.md` 自身控制在 300 行内；落点 `docs/memory-model.md` §1/§9。
+**影响**：memory-model 与 spec/threading-contract 的链接与漂移修正（T2/T3）须同变更提交；glossary/memory-guide 入口（T4）后补，不阻塞 memory-model 签收；这些是文档改动，不改代码、不改 ABI；`docs/memory-model.md` 自身控制在 300 行内；落点 `docs/memory-model.md` §1/§9。
 
 ## 4 已实现 / 语义已定 / 未实现
 
@@ -145,7 +145,7 @@
 | --- | --- | --- | --- | --- |
 | T1 | memory-model.md 正文（D1–D8 落表；已落文 2026-12-12） | `docs/memory-model.md` | A70-1…A70-10；ACC 按 memory-model §12 豁免或后续登记 | M |
 | T2 | spec 链接 + §4.71 漂移修正（已补 2026-12-12） | `docs/language-spec.md` | check-docs 绿；§4.71 不再说「作者显式 release」 | S |
-| T3 | 线程契约改为派生契约 + 1.x 边界（已补 2026-12-12） | `docs/threading-contract.md` | 链接可解析；写明 `Arc`/`Weak` 1.x 不提供；`Rc` 仍非原子 | S |
+| T3 | 线程契约加总链接 + RC 边界（T3a 已补）；逐节引用 T3b 后续 | `docs/threading-contract.md` | 总链接可解析；写明 `Arc`/`Weak` 1.x 不提供；`Rc` 仍非原子 | S |
 | T4 | 术语与指南入口（待补） | `docs/glossary.md`、`docs/memory-guide.md` | 词条存在；链接可解析 | S |
 | T5 | roadmap 与 LANG-67/71/62 验收改写（已补 2026-12-12） | 三个 issue、`docs/planning/memory-model-roadmap.md` | 与 §5 逐条一致；REQ 复核对齐 | S |
 

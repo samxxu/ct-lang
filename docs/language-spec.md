@@ -2787,12 +2787,7 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   文件作用域 / `static` / `new`、容器或接口 / 结构体字段，或接收者本身是调用结果（如
   `s.to_string().to_string()`）时，仍由前端以 `E-TYPE-002` 拒绝并给出安全改写建议（改写成扁平位置
   初始化，或 `{0}` 后逐字段赋值）；这些形态不会把源码点调用送给 C。
-- **`Map` 的键**：只接受 `int` / `long` / `char *` / `Str`，其他类型在类型实参处硬错（L29-8 / L47-1，
-  文案列出四类键）。`int` / `long` 按键的字节比较，`char *` 走 `strcmp`（**借用**调用方指针），
-  `Str` 按 `len` 加 `memcmp` 比较恰好 `len` 字节（内嵌 `\0` 不截断、不碰撞），并在 `put` 时
-  **深拷贝**键、在覆盖写 / `remove` / `release` 时各释放一次；三份实现是
-  `lib/core/Vec.h.ct` 里的三个 `impl` 块，不靠 `sizeof` 猜测键的类别。`foreach` 暴露的 `Str` 键是
-  **借用**，**不得 release 键**（条目仍拥有它，D47-6）。
+- **`Map` 的键类型**：类型实参只接受 `int` / `long` / `char *` / `String`，其他类型在类型实参处硬错（L29-8 / L47-1，文案列出四类键）。`int` / `long` 按键的字节比较，`char *` 走 `strcmp`（**借用**调用方指针）；`String` 是 owning 键：`put` / `get` / `has` / `remove` 接受 `Str` 视图，按 `len` + `memcmp` 比较恰好 `len` 字节（内嵌 `\0` 不截断、不碰撞），`put` 时由 map 持有一份键，覆盖写 / `remove` / `release` 各释放一次。`Str` 不能作类型实参（`Map<Str,V>` 硬错，见本节末）；`Map<char *,V>` 是 C 指针键，不复制字符串。键类 `impl` 块在 `lib/core/Vec.h.ct`，不靠 `sizeof` 猜测键的类别；`foreach` 暴露的键是**借用**，**不得 release 键**（条目仍拥有它，D47-6）。
 - **容器语义**：`Vec` / `Map` 是引用计数的句柄（共享 `ct_buf`），`retain` 增加、`release` 减少并
   返回剩余计数，归零时释放。`release` 之后该句柄即失效：对同一句柄再次 `release` 是硬错（`abort`），
   即使共享缓冲还被 `retain` 出的兄弟句柄持有，也不会把计数再减一次。`Vec.get` / `Map.get`

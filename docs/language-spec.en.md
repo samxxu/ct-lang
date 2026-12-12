@@ -3437,14 +3437,17 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   `s.to_string().to_string()`), the front end still rejects it with `E-TYPE-002` and gives a safe
   rewrite suggestion (rewrite as a flat position initialiser, or `{0}` followed by field
   assignments); these shapes never send a source-level dot call to C.
-- **`Map` keys**: only `int` / `long` / `char *` / `Str` are accepted; other types are hard errors
-  at the type argument (L29-8 / L47-1, with the text listing the four key classes). `int` /
-  `long` compare key bytes, `char *` goes through `strcmp` (**borrowing** the caller's pointer),
-  and `Str` compares exactly `len` bytes via `len` + `memcmp` (embedded `\0` is not truncated and
-  does not collide), **deep-copying** the key on `put` and releasing it once each on overwrite /
-  `remove` / `release`; the three implementations are three `impl` blocks in
-  `lib/core/Vec.h.ct`, and key class is not guessed via `sizeof`. A `Str` key exposed by
-  `foreach` is **borrowed** and **must not be released** (the entry still owns it, D47-6).
+- **`Map` key types**: the type argument accepts only `int` / `long` / `char *` / `String`; other
+  types are hard errors at the type argument (L29-8 / L47-1, with the text listing the four key
+  classes). `int` / `long` compare key bytes, `char *` goes through `strcmp` (**borrowing** the
+  caller's pointer); `String` is an owning key: `put` / `get` / `has` / `remove` take a `Str` view,
+  compare exactly `len` bytes via `len` + `memcmp` (embedded `\0` is not truncated and does not
+  collide), and `put` stores one map-owned copy of the key; overwrite / `remove` / `release`
+  release one copy each. `Str` cannot be the type argument (`Map<Str,V>` is a hard error, see the
+  end of this section); `Map<char *,V>` is a C pointer key and does not copy the string. The
+  key-class `impl` blocks live in `lib/core/Vec.h.ct`, and key class is not guessed via `sizeof`.
+  A key exposed by `foreach` is **borrowed** and **must not be released** (the entry still owns
+  it, D47-6).
 - **Container semantics**: `Vec` / `Map` are reference-counted handles (sharing `ct_buf`);
   `retain` increments, and `release` decrements and returns the remaining count, freeing at zero.
   After `release` the handle is invalid: releasing the same handle again is a hard error (`abort`),

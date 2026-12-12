@@ -58,7 +58,7 @@
 
 ### 4.1 共同规则
 
-`String`/`U16String`/`Vec`/`Map`/`Box`（以及 M2 的 `Rc`）的 refcount 都是**非原子 `int`**；同一句柄不得被两个线程同时持有。除 §4.2 的 `String` 值拷贝规则外，持有者必须显式 `retain()`/`release()`；只有容器元素 glue 会自动 retain。最后一个引用归零时按静态类型释放 payload；`release()` 后句柄失效，再次 `release()` 是 `abort`。
+`String`/`U16String`/`Vec`/`Map`/`Box`（以及 M2 的 `Rc`）的 refcount 都是**非原子 `int`**；同一句柄不得被两个线程同时持有。除 §4.2 的 `String` 值拷贝规则外，持有者必须显式 `retain()`/`release()`；只有容器元素 glue 会自动 retain。最后一个引用归零时按静态类型释放 payload。二次 `release()` 分两类：`String`/`U16String`/`Box` 在 release 时把句柄置零（immortal `String`/`U16String` 直接返回，不置零），二次 `release()` 是 no-op（直接返回）；`Vec`/`Map` 也在 release 后置 `h = 0`，但二次 `release()` 检测到零句柄会 `abort()`。这是 1.x 既有行为（§11），不是目标契约。
 
 ### 4.2 `String` / `U16String`
 
@@ -148,7 +148,7 @@ safe 包装规则：每个 C 函数一个包装；签名只用 Ct 安全类型�
 | --- | --- | --- |
 | 语法、代码生成、诊断码 | [language-spec](language-spec.md) | 本文件只定语义；spec 涉及语义的节引用本文件 |
 | 所有权/借用/释放/线程语义 | 本文件 | 单一语义源；与 spec 冲突时以本文件为准，并在同一变更修正 spec |
-| 包作者的线程义务 | [threading-contract](threading-contract.md) | T3 已加 memory-model 链接与 `Rc`/`Arc`/`Weak` 句；§2.2/§2.3/§3/§5 引用本文件，不复述语义 |
+| 包作者的线程义务 | [threading-contract](threading-contract.md) | T3 已加 memory-model 总链接与 RC 边界句；逐节引用 T3 后续 |
 | C 边界与 shim 作者义务 | [c-shim-contract](c-shim-contract.md)、spec §4.66 | 本文件 §8 引用其 N/O/E/D/C/A 条款 |
 | 句柄布局与生成符号 | [language-spec](language-spec.md) §4.51/§4.70/§4.71、[D-013](decisions/D-013.md)、[D-016](decisions/D-016.md) | 本文件不重新定义布局；只定义所有权/释放 |
 
@@ -163,6 +163,7 @@ safe 包装规则：每个 C 函数一个包装；签名只用 Ct 安全类型�
 | 值、`own`、`Drop`/AutoDrop、`defer`/`errdefer` | 已实现 | spec §4.9/§4.56/§4.58；SH-156 `v1.7.1` verified；`test/ast/329_struct_value_drop` |
 | `String` 自动 retain/release、`Vec`/`Map`/`Box` 显式协议、局部句柄出口释放 | 已实现 | D-013 §3；spec §4.51/§4.70/§4.71；LANG-44 verified |
 | `Box<T>` 布局、`new`、`::of`、`at()`、环告警 | 已实现 | D-016；spec §4.71；`test/ast/p81_box` |
+| 二次 `release()`：`String`/`U16String`/`Box` no-op，`Vec`/`Map` abort | 已实现（既有行为） | `String.h.ct:291-293`、`U16String.h.ct:220-222`、`Box.h.ct:70-72`；`Vec.h.ct:271-279`（Vec）、`Vec.h.ct:713`（Map）；1.x 实测，不写成目标 |
 | `Str`/切片布局、边界检查、位置白名单 | 已实现 | spec §4.69/§4.70；SH-106、LANG-22 |
 | 局部视图逃逸告警（return/temp/store） | 已实现 | SH-106（v0.88.2）；LANG-22（v1.1）；`test/ast/p106_str_escape`、`lang22_str_store.sh` |
 | `atomic` + `ct_atomic_*`、`own` move、函数指针 + context | 已实现 | spec §4.59；[THREAD-1](planning/thread-language-support.md) T0–T3，`test/thread/run.sh` 11/11 |
