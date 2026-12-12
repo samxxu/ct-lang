@@ -56,8 +56,8 @@ make-dist/check-dist-install/check-seed 全绿
 
 - Owner：ARCH `lead`；REQ 签字
 - 产物：[LANG-70 方案](../design/lang70-memory-model-plan.md)；后续 `docs/memory-model.md`
-- 状态：方案已定（D1–D8），待 REQ/USER 签 7 项；
-- 关闭：签字 + `docs/memory-model.md` 落库 + check-docs 绿。
+- 状态：D1–D8 已确认；[memory-model.md](../memory-model.md) 已落，待签；
+- 关闭：签字 + check-docs 绿。
 
 ### LANG-71 unsafe 边界
 
