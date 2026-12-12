@@ -17,7 +17,7 @@
 | ID | 任务 | Owner | 交付 | 验收 |
 | --- | --- | --- | --- | --- |
 | S0-01 | baseline 冻结 | ARCH | `oo-s0-freeze.md`：HEAD、TSV sha、6 红原文、check 输出 | **done**（2026-12-12，命令逐条贴出） |
-| S0-02 | 审计附录 | ARCH | D-087 §3 八项映射到判据/命令/阈值/责任 | 无空项 |
+| S0-02 | 审计附录 | ARCH | D-087 §3 八项映射到判据/命令/阈值/责任 | **done**（八项无空项，见 `oo-s0-freeze.md` §5） |
 | S0-03 | DDR schema + join | ARCH | `ddr`/`ddr_signed` 列；**不交 checker** | **done** |
 | S0-04 | view/naming checker | DEV | `tools/check-oo-view.py`、`tools/check-naming.py` | 试点脚本不直接接 CI |
 | S0-05 | 6 张批次卡 | ARCH | [oo-batch-cards.md](oo-batch-cards.md) 冻结 | 每卡有 verify/回滚 |

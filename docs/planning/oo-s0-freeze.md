@@ -58,3 +58,18 @@ check-all: OK (10 hard gates green)   # v1.7.11 收口时
 
 - S0-01 只记录基线，不修 6 条红；它们归 B6b/后续批次。
 - S0.5 在 S0-08 签收前不得整体启动；S0.5-03 DDR checker 已先行。
+
+## 5 S0-02 · D-087 §3 八项映射
+
+| # | D-087 判据 | 命令 | 阈值 | 责任 |
+| ---: | --- | --- | --- | --- |
+| 1 | 该批类型逐行有 DDR | `python3 tools/check-oo-ddr.py --report` | `missing_ddr=0`、`missing_signed=0`（该批范围） | DEV 提交 / ARCH 复核 |
+| 2 | 代码迁移完成 | `git show --stat` + `check-ast` | 迁移路径集合 = 卡片声明 | DEV |
+| 3 | `check-ast` 全绿 | `bash selfhost/check-ast.sh` | `0 failed` | DEV |
+| 4 | 6 view 全 const；写穿 0；`graph_has_cycle` 存在 | `python3 tools/check-oo-view.py --report` | `const_views=6`、`view_writes=0`、`graph_has_cycle` 非空 | DEV / REV |
+| 5 | docs 绿 | `python3 test/docs/check-docs.py` | rc=0 | ARCH |
+| 6 | 无新增 `ct_` 源类型 / host facade / 隐藏 `g_*` | `check-oo-view.py` + `check-naming.py --check` + `git diff` | 三项均 0 新增 | REV |
+| 7 | diff 只含该批 | `git show --name-only` | 路径集合 ⊆ 卡片声明 | REV |
+| 8 | 可单独回滚 | `git revert <batch>` + `check-ast` | revert 后 green，其余批次不受影响 | REV |
+
+八项均落到命令与阈值，无空项。S0-02 **done**（2026-12-12）。
