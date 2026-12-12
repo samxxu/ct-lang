@@ -1,6 +1,6 @@
 # 破坏性语法变更弃用窗政策（LANG-63）
 
-> 状态：proposed（待 EDITOR 签收）。  
+> 状态：proposed（2026-12-12 EDITOR 复核未签，缺口见 §7）。
 > 适用：Ct 源语言语法、语义、ABI 的 breaking change。  
 > 版本：维护工作，不 bump。
 
@@ -104,3 +104,23 @@ ct check new.ct 2>&1 | grep -v deprecated
 - 不为所有变更强制 deprecation；
 - 不允许“MINOR 直接硬切”作为默认；
 - 不允许无 decision 的例外。
+
+## 7 EDITOR 复核（2026-12-12，未签）
+
+结论：**保持 proposed；LANG-63 保持 open。** 弃用窗本身（1 个 MINOR warning、下个 MAJOR 硬切、例外 decision+USER）可接受；但 warning/迁移/负例的验收命令当前不可执行，不能签 `accepted`。
+
+| 缺口 | 证据 | 影响 |
+| --- | --- | --- |
+| `--deny-warnings` 未实现 | `grep -rn -- '--deny-warnings' selfhost lib` 只命中本文；`cli/Driver.h.ct` 无该选项 | §5 第 2 条会因 unknown option 非零而“假通过”，不能证明 warning 升级 |
+| `--allow-deprecated` 未实现 | 同上只命中本文 | §2 的显式关闭通道不存在 |
+| `ct migrate` 不是源码迁移 | `main.ct:190` 调 `pkg::ct_pkg_migrate`；`Pkg.h.ct:1037` 是 `ct.lock` v1→v2 | §3「结构变化给 `ct migrate`」不可执行 |
+| warning 文本不固定 | 现有 `deprecated_warn` 调用文案各不相同，无稳定前缀/诊断码 | §2/§5 的 `grep -q deprecated` 不能证明“文本固定” |
+| 负例不可执行 | §4 要求 `--deny-warnings` 负例；该 flag 不存在 | 负例要么无法跑，要么因 unknown option 假红 |
+
+**解除条件**：
+
+1. 实现或改写 `--deny-warnings` / `--allow-deprecated`（也可改用现有的 `--check-level=error`），并给出真实红/绿输出；
+2. 明确源码迁移入口：删除「`ct migrate` 做源码迁移」的表述，或新增独立命令/AST 配方；
+3. 固定 warning 的稳定前缀或诊断码，§5 改为按该标识匹配，不再只 grep `deprecated`；
+4. 每条 breaking change 的负例在旧写法上真红、新写法上真绿，并贴命令与退出码；
+5. 上述 1–4 完成后，EDITOR 复签 policy `accepted`，再由 REV 按台账规则关闭 LANG-63。

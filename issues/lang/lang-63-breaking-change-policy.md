@@ -6,7 +6,7 @@
 | 定性 | 流程改进：breaking change 必须有弃用/迁移 |
 | 严重度 | P2 |
 | 锚点 | `v1.7.0`，2026-12-11 |
-| 状态 | **open**（政策 proposed，待 EDITOR 签） |
+| 状态 | **open**（政策 proposed；EDITOR 2026-12-12 复核未签，见政策 §7） |
 | 窗口 | backlog；与下一个 MAJOR/MINOR 规划绑定 |
 | 来源 | [Antigravity 处置](../../docs/reviews/2026-12-11-antigravity-disposition.md) |
 
@@ -41,3 +41,7 @@
 - 不追溯改写 v1.5.0 历史；
 - 不为所有变更强制 deprecation；
 - 不改已发布 tag。
+
+## 6 EDITOR 复核（2026-12-12，未签）
+
+本 issue 保持 **open**，政策保持 **proposed**。规则方向可接受，但政策 §5 的 warning/迁移/负例验收当前不可执行：`--deny-warnings`、`--allow-deprecated` 未实现；`ct migrate` 是 `ct.lock` 迁移而非源码迁移；warning 文本不固定；负例可能因 unknown option 假通过。缺口与解除条件见 [政策 §7](../../docs/process/breaking-change-policy.md)。满足后由 EDITOR 复签，再由 REV 按台账规则关闭本 issue。
