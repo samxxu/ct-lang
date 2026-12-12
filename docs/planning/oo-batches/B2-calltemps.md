@@ -29,8 +29,9 @@
 
 批出口（D-087 §3 全项）：DDR 签、调用点迁完、`check-ast` 0 failed、`check-docs` 绿、无新 facade/`g_*`/`ct_` 源类型、可单独回滚。
 
-**S2-01 R2 补充出口（2026-12-12，REV FAIL 修订）**：type-spec 三行更正
-（`CallTemps` 0→7 实例方法、`ct_CallTempsNs` 删除/并入、`ct_ParserScratch`
-10→11 字段）+ `python3 tools/check-oo-ddr.py --check` 绿 +
+**S2-01 R2/R3 补充出口（2026-12-12，REV FAIL 修订）**：`CallTemps` 由 row 改
+host（`selfhost/types.tsv` + type-spec 的 kind/action/7 方法、`globals: none`）+
+type-spec 三行更正（`CallTemps` 7 方法、`ct_CallTempsNs` 删除/并入、
+`ct_ParserScratch` 10→11 字段）+ `python3 tools/check-oo-ddr.py --check` 绿 +
 `python3 tools/type_cap_report.py --check` 仍为原 6 条（无新增容量红）。
 落点与入口见 [oo-calltemps-ddr.md](../../design/oo-calltemps-ddr.md) §归属与注入。
