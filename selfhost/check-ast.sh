@@ -226,6 +226,13 @@ set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root" || exit 1
 
+# SH-181: a temp root inside the repo turns the probes' generated .ct files into
+# strict corpus files (test/c-boundary-wrap.sh allows a temp copy only when it
+# is outside the repo), so their historical C helpers are rejected as six false
+# reds. Refuse the environment instead of blaming the compiler.
+sh selfhost/tmp-outside.sh "$root" TMPDIR "${TMPDIR:-}" || exit 2
+sh selfhost/tmp-outside.sh "$root" CT_SHORT_TMP "${CT_SHORT_TMP:-}" || exit 2
+
 # v1-PH-2 S9 M4: the repo corpus is strict; only the registered C-interop rows
 # (test/c-boundary-allow.tsv) get allow. The probe fixtures this gate copies
 # into a temp dir are pre-PH-65 and keep their historical allow via
@@ -246,6 +253,14 @@ bad() { fail=$((fail + 1)); printf '  FAIL  %s: %s\n' "$1" "$2"; }
 # A probe that cannot run on this host (no sanitizer runtime, no BSD libc) exits
 # 77; it is reported, counted, and never silently green.
 skip() { skipped=$((skipped + 1)); printf '  skip  %s: %s\n' "$1" "$2"; }
+
+# SH-181: pin the temp-root refusal. The same helper ran before the build; this
+# is the negative half (in-repo refused, outside/unset accepted).
+if sh test/ast/sh181_tmp_outside.sh >"$work/sh181.out" 2>&1; then
+    ok "$(cat "$work/sh181.out")"
+else
+    bad "sh181 temp guard" "$(tail -3 "$work/sh181.out" | tr '\n' ' ')"
+fi
 
 # PH-88 S88b (D-017 A1 / D88): the self-hosting fixpoint is parameterised by
 # its round count. A daily run uses 2 rounds; a tag candidate uses 3. The
