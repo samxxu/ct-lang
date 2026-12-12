@@ -2,25 +2,25 @@
 
 > S0.5-02 W1，17 项。
 
-## ct_TirEntry
+## TirEntry
 
-类型：ct_TirEntry
+类型：TirEntry
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
-分类：namespace
-责任：ct_TirEntry 是 selfhost/ct-ast/tir/TBuilder.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
-不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
-状态归属：无自有状态。
-生命周期：无运行时状态。
-依赖及注入：由 TirEntry 注入；不反向拥有 Symbols/Arena。
-对外接口：get;ct_tir_shadow_on。
-变化点：保持 object；写者收回 TirEntry；view 只读。
-模式：object（子系统数据）。
-为什么是它：TirEntry 的职责单一，放在 TirEntry 下可共享上下文。
-为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 TirEntry。
-结构后果：0 字段（空结构体/占位）。
-测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_TirEntry -> ct_TirEntry。
+分类：object
+责任：持有唯一 `struct TBuilder *tb`（指向顶层 `g_tb`，仍是唯一 TBuilder）；提供 `get()`、`ct_tir_shadow_on`（static pure）与 4 个 build/shadow 实例方法。
+不变量：`g_tirentry` 是唯一实例；`tb` 由 get() 指向 `g_tb`（唯一 TBuilder）；4 个入口只通过 `self->tb->build` 委托。
+状态归属：TirEntry。
+生命周期：进程级单例；无 reset；随进程存活。
+依赖及注入：TBuilder/Arena/Symbols 通过 build 参数传入；不反向拥有上游。
+对外接口：`get()`、`ct_tir_shadow_on()`、`ct_tir_build_program()`、`ct_tir_shadow_program()`、`ct_tir_build_unit()`、`ct_tir_shadow_unit()`。
+变化点：S3-01b 由 `ct_TirEntry` 静态伴生并入 `TirEntry`；`g_tb` 收进 `tb` 字段。
+模式：object（singleton host）。
+为什么是它：TirEntry 是 TIR 构建入口的唯一所有者；TBuilder 方法面已满（14 pinned）。
+为什么不是更简单写法：把 4 个入口加到 TBuilder 会突破 pinned 14 的 only-down。
+为什么不是别的模式：不引入第二个 `g_*`；不做每 unit 实例（构建入口是进程级）。
+结构后果：1 指针字段 `struct TBuilder *tb`；4 实例 + 2 static；无 facade。`g_tb` 是顶层 host static，保留完整 vtable 初始化。
+测试策略：check-ast 0 failed；`CT_TIR=1` 与未设两路；p88/goldens；seed 两轮。
+C 名映射：TirEntry -> TirEntry。
 
 ## ct_TypeBuilder
 

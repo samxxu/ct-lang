@@ -905,8 +905,9 @@ impl ct_LwHostNs2 {
            finding the AST path would not print. */
         int quiet = ct_LwHostNs1::ct_lir_quiet_fallback();
         int trc;
+        struct TirEntry *te = tir::TirEntry::get();
         tir::Verifier::set_quiet(quiet);
-        trc = tir::ct_TirEntry::ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, (void *)sym);
+        trc = te->ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, (void *)sym);
         tir::Verifier::set_quiet(0);
         if (trc != 0) return quiet ? 2 : 1;
     }
@@ -1000,7 +1001,8 @@ impl ct_LwHostNs2 {
     w->loops.loopcap = 0;
     m->tmod_mark(&mark);
     start = mark.ndecls;
-    if (tir::ct_TirEntry::ct_tir_build_unit(up, mod_unit, (void *)sym) != 0) return 1;
+    struct TirEntry *te = tir::TirEntry::get();
+    if (te->ct_tir_build_unit(up, mod_unit, (void *)sym) != 0) return 1;
     unit = m->pools_view()->nunits;
     w->cursor.unit = unit;
     {

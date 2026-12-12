@@ -654,7 +654,7 @@ struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
 struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
-struct tir_ct_TirEntry;
+struct tir_TirEntry;
 struct lir_ct_hoist_ref;
 struct lir_ct_hoist_slot;
 struct lir_ct_into_slot;
@@ -1316,8 +1316,9 @@ int ct_lir_ct_LwHostNs2_ct_lir_build_program(int prog, const char * path, const 
     {
         int quiet = ct_lir_ct_LwHostNs1_ct_lir_quiet_fallback();
         int trc;
+        struct tir_TirEntry * te = ct_tir_TirEntry_get();
         ct_tir_Verifier_set_quiet(quiet);
-        trc = ct_tir_ct_TirEntry_ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, (void *)(sym));
+        trc = ct_tir_TirEntry_ct_tir_build_program(te, prog, path, base, ns, is_hdr, is_map, (void *)(sym));
         ct_tir_Verifier_set_quiet(0);
         if (trc != 0)         {
             return (quiet ? 2 : 1);
@@ -1375,7 +1376,7 @@ int ct_lir_ct_LwHostNs2_ct_lir_build_program(int prog, const char * path, const 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:972 */
+/* selfhost/ct-ast/lir/Lower.h.ct:973 */
 int ct_lir_ct_LwHostNs2_ct_lir_build_unit(void * up, int mod_unit, int tmp_base, void * symp) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     struct lir_LowerSession * w;
@@ -1410,7 +1411,8 @@ int ct_lir_ct_LwHostNs2_ct_lir_build_unit(void * up, int mod_unit, int tmp_base,
     w->loops.loopcap = 0;
     ct_tir_TModule_tmod_mark(m, (&mark));
     start = mark.ndecls;
-    if (ct_tir_ct_TirEntry_ct_tir_build_unit(up, mod_unit, (void *)(sym)) != 0)     {
+    struct tir_TirEntry * te = ct_tir_TirEntry_get();
+    if (ct_tir_TirEntry_ct_tir_build_unit(te, up, mod_unit, (void *)(sym)) != 0)     {
         return 1;
     }
     unit = ct_tir_TModule_pools_view(m)->nunits;

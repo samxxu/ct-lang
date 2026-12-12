@@ -455,7 +455,7 @@ struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
 struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
-struct tir_ct_TirEntry;
+struct tir_TirEntry;
 struct lir_ct_hoist_ref;
 struct lir_ct_hoist_slot;
 struct lir_ct_into_slot;
@@ -1764,7 +1764,8 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
         }
     }
     else     {
-        if ((ct_tir_ct_TirEntry_ct_tir_shadow_on() && (ct_tir_ct_TirEntry_ct_tir_shadow_program(prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->scratch.unit_is_map, (void *)(_self->sym)) != 0)))         {
+        struct tir_TirEntry * te = ct_tir_TirEntry_get();
+        if ((ct_tir_TirEntry_ct_tir_shadow_on() && (ct_tir_TirEntry_ct_tir_shadow_program(te, prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->scratch.unit_is_map, (void *)(_self->sym)) != 0)))         {
             return 1;
         }
     }
@@ -1858,7 +1859,7 @@ static const struct cli_DriverOps_vtbl ct_cli_Driver_cli_DriverOps_vtable __attr
 static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     return ct_emit_ct_LirPrinter_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1533 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1536 */
 void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     cli_g_driver.arena = (struct ast_Arena *)(arena);
     cli_g_driver.lex = (struct lex_Lexer *)(lex);
@@ -1869,7 +1870,7 @@ void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, voi
     cli_g_driver.p = (struct grammar_Parser *)(p);
     cli_g_driver.version = version;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1547 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1550 */
 int ct_cli_ct_driver_run(int argc, char * * argv) {
     return cli_g_driver.__cli_driverops_vptr->run(&cli_g_driver, argc, argv);
 }

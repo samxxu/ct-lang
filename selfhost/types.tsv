@@ -304,7 +304,7 @@ tir	ct_tstruct	row
 tir	ct_ttype	row
 tir	ct_tunit	row
 tir	ct_tvar	row
-tir	ct_TirEntry	host
+tir	TirEntry	host
 lir	CleanupPlanner	row
 lir	LowerEntry	row
 lir	LMapRow	row
