@@ -62,10 +62,10 @@ make-dist/check-dist-install/check-seed 全绿
 ### LANG-71 unsafe 边界
 
 - Owner：ARCH `lead`；REV 复核
-- 产物：`docs/design/unsafe-boundary.md` + 语法/白名单决策
+- 产物：[LANG-71 方案](../design/lang71-unsafe-boundary-plan.md)
 - 必填：裸解引用、C 调用、`#ct-raw`、手工内存、FFI context；
 - 负例：safe 代码裸解引用 → 红；
-- 关闭：决策签字 + 负例 + 迁移窗；实现可另排。
+- 状态：方案已定，待 8 项签；关闭：签字 + 负例 + 迁移窗；实现可另排。
 
 ## 4 语言政策与架构（P2，决策线）
 
