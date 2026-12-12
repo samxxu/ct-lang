@@ -1,10 +1,11 @@
 # LANG-67 方案 · `Box` 改名 / RC 语义 / `Arc`/`Weak`
 
 > 中文。ARCH 起草 2026-12-12，锚点 `v1.7.11`（issue 锚点 `v1.7.0`）。
+> 状态：accepted（EDITOR `judge-p39-2` 2026-12-12 复签；REV 终审 verified `9776760ab`）。
 > 决策：USER 2026-12-12 确认——Box 1.x 无 warning、2.0 硬切走 LANG-63 例外；Arc/Weak 只 2.0、Weak 只配 Arc；Rc 为编译期拼写别名；RC 计数按本方案；2.0 **既有 Box/Rc** 内部 ABI/符号不变，`Arc`/`Weak` 为 2.0 新增类型（additive，新增 16/8 布局、控制块、`Arc_*`/`Weak_*` 符号与 `lib/core/Arc.h.ct`）；Send/Sync 沿用 LANG-70 D7。
-> 性质：**决定稿**。只写文档，不改源码、不改 issue 状态、不碰 `selfhost/**`、不自签。
+> 性质：**决定稿**。只写文档，不改源码、不碰 `selfhost/**`、不自签；签收与 issue 状态见 §11。
 > 依据：[LANG-67](../../issues/lang/lang-67-rc-naming-arc-weak.md)、[内存模型](../memory-model.md)（accepted；§4/§5/§6/§9/§11/§13）、[LANG-70 方案](lang70-memory-model-plan.md) D2/D7、[spec §4.71](../language-spec.md)、[LANG-63 政策](../process/breaking-change-policy.md)、[线程契约](../threading-contract.md) §2/§5、[`Box.h.ct`](../../lib/core/Box.h.ct)（只读）。
-> 语义口径：RC/线程语义的单一源是 [内存模型](../memory-model.md)；本文件引用它，并对 §4.6 打补丁（补计数初值、`weak_count`、`Weak` 显式协议、drop 顺序与单块分配；**补丁待 EDITOR 复签**，见 memory-model §14），不另立第二套语义。
+> 语义口径：RC/线程语义的单一源是 [内存模型](../memory-model.md)；本文件引用它，并对 §4.6 打补丁（补计数初值、`weak_count`、`Weak` 显式协议、drop 顺序与单块分配；**补丁已复签**，见 memory-model §14），不另立第二套语义。
 
 | 项 | 值 |
 | --- | --- |
@@ -254,7 +255,7 @@ sed 配方（不能自动时写手工步骤）:
 >
 > **实现侧红条件**：A67-3 出现 `Rc_*`、布局/头差异或生成物不一致 → 说明别名被做成了新类型；A67-5 对 `Box`/`Rc` 任一 `--deny-deprecated` 变红 → 违反 1.x 无 warning；A67-8 的 compile-only 共享句柄若被编译器拒绝 → 偷偷引入了静态检查；A67-9 若在 1.x 分支跑出 `Arc` 正例 → 违反 1.x 不提供。
 
-## 9 待 USER/REQ 签字项
+## 9 签字项（2026-12-12 已签）
 
 | # | 事项 | 建议签署人 | 不签的后果 |
 | --- | --- | --- | --- |
@@ -267,11 +268,11 @@ sed 配方（不能自动时写手工步骤）:
 | 7 | 2.0 **既有 Box/Rc** 内部符号/布局不变；`Arc`/`Weak` 2.0 新增（additive）；跨单元 RC 句柄为 2.0 入口条件；2.0 用户源码全仓改名（`lib/core` 内建模板保留内部名） | REQ + USER（2.0 范围） | 2.0 要么改 ABI，要么发单单元 `Arc` |
 | 8 | 验收夹具名/命令与阈值（A67-1…A67-10） | REQ；VERIFY 在实现后独立复跑 | 无法判定 M2/2.0 是否完成 |
 
-> 本稿只列签字项，**不代签、不自签**；签字以 `docs/decisions/` 或 REQ/USER 的书面记录为准。2.0 的 decision 编号由 REQ 按现有序列分配。
+> USER 2026-12-12 已确认 1–8 项；REV 终审 verified `9776760ab`；第 5 项的 memory-model §4.6 补丁由 EDITOR `judge-p39-2` 复签（见 §11）。2.0 的 decision 编号仍由 REQ 按现有序列分配。
 
 ## 10 不做什么与反例
 
-**不做**：不改源码/issue 状态/`selfhost/**`（本任务）；不引入泛型类型别名语法；1.x 不实现 `Arc`/`Weak`、不加 2.0 模式开关；不做 `Weak` 配 `Rc`；不做运行期环回收/自动克隆/GC；不引入 `Send`/`Sync`/线程运行时/mutex；不做跨线程静态检查；不改既有 Box/Rc 的 C ABI 布局或内部符号；`Arc`/`Weak` 只按 2.0 additive 新增；不另立第二套语义（只打 §4.6 补丁，待 EDITOR 复签）。
+**不做**：不改源码/issue 状态/`selfhost/**`（本任务）；不引入泛型类型别名语法；1.x 不实现 `Arc`/`Weak`、不加 2.0 模式开关；不做 `Weak` 配 `Rc`；不做运行期环回收/自动克隆/GC；不引入 `Send`/`Sync`/线程运行时/mutex；不做跨线程静态检查；不改既有 Box/Rc 的 C ABI 布局或内部符号；`Arc`/`Weak` 只按 2.0 additive 新增；不另立第二套语义（只打 §4.6 补丁，已复签）。
 
 | 误读 | 纠正 |
 | --- | --- |
@@ -284,3 +285,10 @@ sed 配方（不能自动时写手工步骤）:
 | `refs()` 可用于并发/别名判断 | 否；非原子快照，仅诊断 |
 | 1.x 已有 `Arc` 实现、只是没写文档 | 否；`Arc<`/`Weak<` 报 `E-LANG-005`，无 lib/core 单元、无符号 |
 | 共享句柄会被编译器拦住 | 否；仍能编译（N6），是契约不是检查 |
+
+## 11 签收（2026-12-12）
+
+- USER 决策：2026-12-12 确认 Box 1.x 无 warning、2.0 硬切走 LANG-63 例外；Arc/Weak 只 2.0、Weak 只配 Arc；Rc 为编译期拼写别名；RC 计数按本方案；2.0 既有 Box/Rc ABI/符号不变、Arc/Weak additive；Send/Sync 沿用 LANG-70 D7。
+- REV 终审 verified：commit `9776760ab`（方案 286 行；memory-model 223 行）。
+- EDITOR `judge-p39-2` 2026-12-12 **accepted**：本方案整体；memory-model §4.6 补丁，生效范围 `57f17ed24..9776760ab`（§4.6、§14；其余节未改）。
+- 非阻断：N13 只覆盖 Rc（Arc/Weak 迁移检查未覆盖）；sed 只覆盖 `.ct`/`.h.ct`（文档手工迁移）；§13⑥ 与无 warning 的对应在 2.0 MAJOR decision 复核。

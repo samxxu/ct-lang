@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | core / memory model |
 | 严重度 | P2（API 设计） |
-| 状态 | **open**（核心决策已确认，待 REV/EDITOR 签） |
+| 状态 | **verified**（REV 终审 verified `9776760ab`；EDITOR 2026-12-12 签收方案 + memory-model §4.6 补丁） |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [现代性评估](../../docs/reviews/2026-12-11-antigravity-modernity-evaluation.md) |
 
@@ -23,7 +23,7 @@
 ## 方案草案
 
 - [LANG-67 Rc 命名方案](../../docs/design/lang67-rc-naming-plan.md)
-- 1.x Rc 别名、2.0 硬切、Arc/Weak 2.0；核心决策已确认，待 REV/EDITOR 签；
+- 1.x Rc 别名、2.0 硬切、Arc/Weak 2.0；核心决策已确认，REV 终审 verified（`9776760ab`）；EDITOR 2026-12-12 签收；
 - 不因有方案自动关闭。
 
 ## 验收
@@ -35,3 +35,10 @@
 - 非原子跨线程负例：同一 `String`/`Box`/`Vec` 不得由两线程持有，只允许 move/深拷贝；
 - 1.x `Box` 不加弃用 warning；2.0 硬切 `Box`→`Rc`；
 - 不改变 C ABI 布局，除非 MAJOR。
+
+## 签收（2026-12-12）
+
+- USER 决策：2026-12-12 确认 Box 1.x 无 warning、2.0 硬切走 LANG-63 例外；Arc/Weak 只 2.0、Weak 只配 Arc；Rc 为编译期拼写别名；RC 计数按本方案；2.0 既有 Box/Rc ABI/符号不变、Arc/Weak additive；Send/Sync 沿用 LANG-70 D7。
+- REV 终审 **verified**：commit `9776760ab`（方案 286 行；memory-model 223 行）。
+- EDITOR `judge-p39-2` 2026-12-12 **accepted**：方案整体；memory-model §4.6 补丁，生效范围 `57f17ed24..9776760ab`（§4.6、§14；其余节未改）。
+- 非阻断：N13 只覆盖 Rc（Arc/Weak 迁移检查未覆盖）；sed 只覆盖 `.ct`/`.h.ct`（文档手工迁移）；§13⑥ 与无 warning 的对应在 2.0 MAJOR decision 复核。
