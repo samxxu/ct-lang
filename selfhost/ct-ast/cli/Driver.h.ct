@@ -544,17 +544,18 @@ impl DriverOps for Driver {
                 break;
             }
         }
-        /* LANG-63: `--deny-deprecated` is a build/compile policy. `ct check`
-           keeps its own severity and must reject the flag explicitly. */
+        /* LANG-63: `--deny-deprecated` is a build/compile policy. Find the
+           subcommand even when the flag is written before it
+           (`ct --deny-deprecated check old.ct`), and reject only `check`
+           here; the package subcommands dispatch before this driver and are
+           rejected in main. */
         for (i = 1; i < argc; i++) {
             if (strcmp(argv[i], "--deny-deprecated") == 0) {
-                if (argc > 1 && (strcmp(argv[1], "check") == 0
-                                 || strcmp(argv[1], "get") == 0
-                                 || strcmp(argv[1], "install") == 0
-                                 || strcmp(argv[1], "verify") == 0
-                                 || strcmp(argv[1], "migrate") == 0
-                                 || strcmp(argv[1], "update") == 0
-                                 || strcmp(argv[1], "pkg") == 0)) {
+                int sub = -1;
+                int j;
+                for (j = 1; j < argc; j++)
+                    if (argv[j][0] != '-') { sub = j; break; }
+                if (sub > 0 && strcmp(argv[sub], "check") == 0) {
                     fprintf(stderr, "ctc: --deny-deprecated is only valid with 'ct build' or 'ct compile'\n");
                     return 1;
                 }

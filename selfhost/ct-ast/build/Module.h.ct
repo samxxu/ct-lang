@@ -3210,7 +3210,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
                    "                 [--locked] [--allow-dev-override]\n"
                    "                 [--emit-c[=multi|single]] [--lib] [--runtime-checks] [--outdir <dir>] [--cc <path>]\n"
                    "                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n"
-                   "                 [--check-level=off|warn|error]\n"
+                   "                 [--check-level=off|warn|error] [--deny-deprecated]\n"
                    "                 [--cflags <s>] [--ldflags <s>]\n"
                    "                 [--line|--no-line] [--emit-map <file|->] [--emit-model <file|->]\n"
                    "                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
