@@ -119,7 +119,6 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -253,6 +252,61 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct grammar_MapBuild;
+struct grammar_ct_MapBuildNs;
+struct grammar_ct_mem2_arg;
+struct grammar_ct_mem2_call;
+struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
+struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeScan;
+struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtScope;
+struct grammar_ct_StmtScopeNs;
+struct grammar_LabelRow;
+struct grammar_Stmt;
+struct grammar_ct_StmtUninit;
+struct grammar_ct_StmtControl;
+struct grammar_ct_StmtSwitch;
+struct grammar_ct_StmtLoop;
+struct grammar_ct_StmtMatch;
+struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtAgg;
+struct grammar_ct_StmtOwn;
+struct grammar_ct_StmtBrace;
+struct grammar_ct_StmtAssign;
+struct grammar_ct_StmtSpecial;
+struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
+struct grammar_ct_StmtDeferNs;
+struct grammar_PatBind;
+struct grammar_PatGroup;
+struct grammar_PatCtx;
+struct grammar_ct_MatchGroupNs;
+struct grammar_ct_MatchArmNs;
+struct grammar_ct_StmtMatchNs;
+struct grammar_ct_StmtLoopNs;
+struct grammar_ct_StmtSwitchNs;
+struct grammar_ct_StmtControlNs;
+struct grammar_ct_StmtUninitNs;
+struct grammar_ct_StmtAggNs;
+struct grammar_Parser;
+struct grammar_ct_ParseTrait;
+struct grammar_ct_ParseGeneric;
+struct grammar_ct_ParseEnum;
+struct grammar_ct_ParseImpl;
+struct grammar_ct_ParseBody;
+struct grammar_ct_ParseTables;
+struct grammar_ct_ParseState;
+struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
+struct grammar_ct_ParseSlices;
+struct grammar_ct_ParserApiNs;
+struct grammar_ct_ParserCallNs;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
@@ -323,61 +377,6 @@ struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
-struct grammar_ct_mem2_arg;
-struct grammar_ct_mem2_call;
-struct grammar_Mem2Writes;
-struct grammar_ct_Mem2WritesNs;
-struct grammar_MapBuild;
-struct grammar_ct_MapBuildNs;
-struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
-struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
-struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
-struct grammar_LabelRow;
-struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
-struct grammar_ct_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
-struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
-struct grammar_ct_StmtDeferNs;
-struct grammar_PatBind;
-struct grammar_PatGroup;
-struct grammar_PatCtx;
-struct grammar_ct_MatchGroupNs;
-struct grammar_ct_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
-struct grammar_Parser;
-struct grammar_ct_ParseTrait;
-struct grammar_ct_ParseGeneric;
-struct grammar_ct_ParseEnum;
-struct grammar_ct_ParseImpl;
-struct grammar_ct_ParseBody;
-struct grammar_ct_ParseTables;
-struct grammar_ct_ParseState;
-struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
-struct grammar_ct_ParseSlices;
-struct grammar_ct_ParserApiNs;
-struct grammar_ct_ParserCallNs;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct grammar_ct_PuCfg;
@@ -1025,23 +1024,23 @@ int ct_cli_ct_SourceScanNs_layer_wanted(const char * src, int bi) {
     if (src == 0)     {
         return 1;
     }
-    int _ct_match346 __attribute__((unused)) = (bi);
-    if (1 && (_ct_match346 == 0))     {
+    int _ct_match360 __attribute__((unused)) = (bi);
+    if (1 && (_ct_match360 == 0))     {
         return (((((((((ct_cli_ct_SourceScanNs_src_has_word(src, "Vec") || ct_cli_ct_SourceScanNs_src_has_word(src, "Map")) || ct_cli_ct_SourceScanNs_src_has_word(src, "Str")) || ct_cli_ct_SourceScanNs_src_has_word(src, "String")) || ct_cli_ct_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_ct_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_ct_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_ct_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_ct_SourceScanNs_src_has_prefix(src, "u16_")) || ((ct_cli_ct_SourceScanNs_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (_ct_match346 == 1))     {
+    else if (1 && (_ct_match360 == 1))     {
         return ct_cli_ct_SourceScanNs_src_has_word(src, "Option");
     }
-    else if (1 && (_ct_match346 == 2))     {
+    else if (1 && (_ct_match360 == 2))     {
         return ct_cli_ct_SourceScanNs_src_has_word(src, "Result");
     }
-    else if (1 && (_ct_match346 == 3))     {
+    else if (1 && (_ct_match360 == 3))     {
         return (((((((ct_cli_ct_SourceScanNs_src_has_word(src, "Str") || ct_cli_ct_SourceScanNs_src_has_word(src, "String")) || ct_cli_ct_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_ct_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_ct_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_ct_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_ct_SourceScanNs_src_has_prefix(src, "u16_")) || (ct_cli_ct_SourceScanNs_src_has_str_recv(src) != 0));
     }
-    else if (1 && (_ct_match346 == 4))     {
+    else if (1 && (_ct_match360 == 4))     {
         return (((((((ct_cli_ct_SourceScanNs_src_has_word(src, "Str") || ct_cli_ct_SourceScanNs_src_has_word(src, "String")) || ct_cli_ct_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_ct_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_ct_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_ct_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_ct_SourceScanNs_src_has_prefix(src, "u16_")) || ((ct_cli_ct_SourceScanNs_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (((_ct_match346 == 5)) || ((_ct_match346 == 6))))     {
+    else if (1 && (((_ct_match360 == 5)) || ((_ct_match360 == 6))))     {
         return ((ct_cli_ct_SourceScanNs_src_has_word(src, "U16String") || ct_cli_ct_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_ct_SourceScanNs_src_has_prefix(src, "u16_"));
     }
     else     {

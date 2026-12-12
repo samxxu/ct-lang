@@ -220,7 +220,6 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -354,6 +353,61 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct grammar_MapBuild;
+struct grammar_ct_MapBuildNs;
+struct grammar_ct_mem2_arg;
+struct grammar_ct_mem2_call;
+struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
+struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeScan;
+struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtScope;
+struct grammar_ct_StmtScopeNs;
+struct grammar_LabelRow;
+struct grammar_Stmt;
+struct grammar_ct_StmtUninit;
+struct grammar_ct_StmtControl;
+struct grammar_ct_StmtSwitch;
+struct grammar_ct_StmtLoop;
+struct grammar_ct_StmtMatch;
+struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtAgg;
+struct grammar_ct_StmtOwn;
+struct grammar_ct_StmtBrace;
+struct grammar_ct_StmtAssign;
+struct grammar_ct_StmtSpecial;
+struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
+struct grammar_ct_StmtDeferNs;
+struct grammar_PatBind;
+struct grammar_PatGroup;
+struct grammar_PatCtx;
+struct grammar_ct_MatchGroupNs;
+struct grammar_ct_MatchArmNs;
+struct grammar_ct_StmtMatchNs;
+struct grammar_ct_StmtLoopNs;
+struct grammar_ct_StmtSwitchNs;
+struct grammar_ct_StmtControlNs;
+struct grammar_ct_StmtUninitNs;
+struct grammar_ct_StmtAggNs;
+struct grammar_Parser;
+struct grammar_ct_ParseTrait;
+struct grammar_ct_ParseGeneric;
+struct grammar_ct_ParseEnum;
+struct grammar_ct_ParseImpl;
+struct grammar_ct_ParseBody;
+struct grammar_ct_ParseTables;
+struct grammar_ct_ParseState;
+struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
+struct grammar_ct_ParseSlices;
+struct grammar_ct_ParserApiNs;
+struct grammar_ct_ParserCallNs;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
@@ -424,61 +478,6 @@ struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
-struct grammar_ct_mem2_arg;
-struct grammar_ct_mem2_call;
-struct grammar_Mem2Writes;
-struct grammar_ct_Mem2WritesNs;
-struct grammar_MapBuild;
-struct grammar_ct_MapBuildNs;
-struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
-struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
-struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
-struct grammar_LabelRow;
-struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
-struct grammar_ct_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
-struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
-struct grammar_ct_StmtDeferNs;
-struct grammar_PatBind;
-struct grammar_PatGroup;
-struct grammar_PatCtx;
-struct grammar_ct_MatchGroupNs;
-struct grammar_ct_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
-struct grammar_Parser;
-struct grammar_ct_ParseTrait;
-struct grammar_ct_ParseGeneric;
-struct grammar_ct_ParseEnum;
-struct grammar_ct_ParseImpl;
-struct grammar_ct_ParseBody;
-struct grammar_ct_ParseTables;
-struct grammar_ct_ParseState;
-struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
-struct grammar_ct_ParseSlices;
-struct grammar_ct_ParserApiNs;
-struct grammar_ct_ParserCallNs;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct grammar_ct_PuCfg;
@@ -1141,15 +1140,15 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatchPatternOps_pat_parse_atom(vo
                 if ((!gtb))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                 }
-                struct symbols_AdtTable * _ct_tmp225 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-                adt_override = _ct_tmp225->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp225->regs->adt, gtb);
+                struct symbols_AdtTable * _ct_tmp134 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+                adt_override = _ct_tmp134->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp134->regs->adt, gtb);
             }
         }
         if (adt_override < 0)         {
             return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), ct_source_ct_scratch_fmt("'%s' is not an ADT", gtb), ct_grammar_ct_PsUtilNs_path());
         }
-        struct symbols_AdtTable * _ct_tmp226 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        adts2 = _ct_tmp226->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp226->regs->adt, (&nadts2));
+        struct symbols_AdtTable * _ct_tmp135 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        adts2 = _ct_tmp135->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp135->regs->adt, (&nadts2));
         if (((!adts2) || (adt_override >= nadts2)))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "the ADT row is missing");
         }
@@ -1217,8 +1216,8 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatchPatternOps_pat_parse_top(voi
         struct symbols_Adt * adts;
         int nadts;
         const char * ctag;
-        struct symbols_AdtTable * _ct_tmp227 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        adts = _ct_tmp227->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp227->regs->adt, (&nadts));
+        struct symbols_AdtTable * _ct_tmp136 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        adts = _ct_tmp136->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp136->regs->adt, (&nadts));
         ctag = ct_source_ct_internf("struct %s", adts[grammar_g_pat.adt].full);
         if ((!ctag))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
@@ -2619,8 +2618,8 @@ int ct_grammar_ct_StmtMatchNs_ppa_variant(struct grammar_ct_StmtMatch * host, co
                 return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), msgbuf, ct_grammar_ct_PsUtilNs_path());
             }
             if (other != adt)             {
-                struct symbols_AdtTable * _ct_tmp228 = ct_symbols_Symbols_adt(host->e->wire.sym);
-                adts = _ct_tmp228->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp228->regs->adt, (&nadts));
+                struct symbols_AdtTable * _ct_tmp137 = ct_symbols_Symbols_adt(host->e->wire.sym);
+                adts = _ct_tmp137->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp137->regs->adt, (&nadts));
                 if (((((((adts && (other >= 0)) && (other < nadts)) && (adt >= 0)) && (adt < nadts)) && adts[other].is_template) && (adts[adt].tmpl == other)))                 {
                     other = adt;
                 }
@@ -2631,8 +2630,8 @@ int ct_grammar_ct_StmtMatchNs_ppa_variant(struct grammar_ct_StmtMatch * host, co
                 }
             }
             if (other != adt)             {
-                struct symbols_AdtTable * _ct_tmp229 = ct_symbols_Symbols_adt(host->e->wire.sym);
-                adts = _ct_tmp229->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp229->regs->adt, (&nadts));
+                struct symbols_AdtTable * _ct_tmp138 = ct_symbols_Symbols_adt(host->e->wire.sym);
+                adts = _ct_tmp138->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp138->regs->adt, (&nadts));
                 snprintf(msgbuf, sizeof(msgbuf), "match arm names ADT '%s', but the subject is '%s'", adts[other].name, adts[adt].name);
                 return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), msgbuf, ct_grammar_ct_PsUtilNs_path());
             }
@@ -2645,16 +2644,16 @@ int ct_grammar_ct_StmtMatchNs_ppa_variant(struct grammar_ct_StmtMatch * host, co
         if ((!vname))         {
             return ct_grammar_ParseSupport_ps_fail(host->e->wire.sup, "out of memory");
         }
-        struct symbols_AdtTable * _ct_tmp230 = ct_symbols_Symbols_adt(host->e->wire.sym);
-        v = _ct_tmp230->regs->adt.__symbols_adtops_vptr->ct_adt_variant(&_ct_tmp230->regs->adt, adt, vname);
+        struct symbols_AdtTable * _ct_tmp139 = ct_symbols_Symbols_adt(host->e->wire.sym);
+        v = _ct_tmp139->regs->adt.__symbols_adtops_vptr->ct_adt_variant(&_ct_tmp139->regs->adt, adt, vname);
         if (v < 0)         {
-            struct symbols_AdtTable * _ct_tmp231 = ct_symbols_Symbols_adt(host->e->wire.sym);
-            adts = _ct_tmp231->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp231->regs->adt, (&nadts));
+            struct symbols_AdtTable * _ct_tmp140 = ct_symbols_Symbols_adt(host->e->wire.sym);
+            adts = _ct_tmp140->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp140->regs->adt, (&nadts));
             snprintf(msgbuf, sizeof(msgbuf), "unknown variant '%s' of ADT '%s'", vname, adts[adt].name);
             return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&host->e->wire.stream), ((ct_lex_TokenStream_tokstart(&host->e->wire.stream) - ct_lex_TokenStream_lstart(&host->e->wire.stream)) + 1)), msgbuf, ct_grammar_ct_PsUtilNs_path());
         }
-        struct symbols_AdtTable * _ct_tmp232 = ct_symbols_Symbols_adt(host->e->wire.sym);
-        adts = _ct_tmp232->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp232->regs->adt, (&nadts));
+        struct symbols_AdtTable * _ct_tmp141 = ct_symbols_Symbols_adt(host->e->wire.sym);
+        adts = _ct_tmp141->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp141->regs->adt, (&nadts));
         ct_grammar_ParseSupport_ps_lex_next(host->e->wire.sup);
         if ((!((ct_lex_TokenStream_peek(&host->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&host->e->wire.stream, "("))))         {
             return ct_grammar_ParseSupport_ps_fail(host->e->wire.sup, "expected '(' after a variant name");
@@ -3094,8 +3093,8 @@ int ct_grammar_Stmt_pm_alloc_cover(struct grammar_Stmt *self, int adt, struct sy
     int i;
     if (adt >= 0)     {
         int nv;
-        struct symbols_AdtTable * _ct_tmp233 = ct_symbols_Symbols_adt(_self->wire.sym);
-        (*adts) = _ct_tmp233->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp233->regs->adt, nadts);
+        struct symbols_AdtTable * _ct_tmp142 = ct_symbols_Symbols_adt(_self->wire.sym);
+        (*adts) = _ct_tmp142->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp142->regs->adt, nadts);
         nv = (((*adts)[adt].nvariants > 0) ? (*adts)[adt].nvariants : 1);
         (*covered) = (int *)(calloc((size_t)((2 * nv)), sizeof((*(*covered)))));
         if ((!(*covered)))         {

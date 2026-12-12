@@ -38,6 +38,7 @@ import program::BuildApi;
 import program::Program;
 import program::RunOptions;
 import program::Unit;
+import grammar::Parser;
 
 namespace semantics;
 
@@ -1080,7 +1081,7 @@ pub static void build_checks_arena_reset(void *arenap)
 {
     if (arenap) {
         ((struct Arena *)arenap)->truncate(0);
-        ast::ct_CallTempsNs::calltemps_reset();
+        grammar::ct_parser_calltemps()->reset();
     }
 }
 }

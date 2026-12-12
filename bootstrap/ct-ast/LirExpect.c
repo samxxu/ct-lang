@@ -8,6 +8,7 @@
 #include "TModuleTypes.h"
 #include "LModule.h"
 #include "LModuleTypes.h"
+#include "Parser.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/lir/LirExpect.h.ct"
@@ -184,7 +185,6 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -318,6 +318,61 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct grammar_MapBuild;
+struct grammar_ct_MapBuildNs;
+struct grammar_ct_mem2_arg;
+struct grammar_ct_mem2_call;
+struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
+struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeScan;
+struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtScope;
+struct grammar_ct_StmtScopeNs;
+struct grammar_LabelRow;
+struct grammar_Stmt;
+struct grammar_ct_StmtUninit;
+struct grammar_ct_StmtControl;
+struct grammar_ct_StmtSwitch;
+struct grammar_ct_StmtLoop;
+struct grammar_ct_StmtMatch;
+struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtAgg;
+struct grammar_ct_StmtOwn;
+struct grammar_ct_StmtBrace;
+struct grammar_ct_StmtAssign;
+struct grammar_ct_StmtSpecial;
+struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
+struct grammar_ct_StmtDeferNs;
+struct grammar_PatBind;
+struct grammar_PatGroup;
+struct grammar_PatCtx;
+struct grammar_ct_MatchGroupNs;
+struct grammar_ct_MatchArmNs;
+struct grammar_ct_StmtMatchNs;
+struct grammar_ct_StmtLoopNs;
+struct grammar_ct_StmtSwitchNs;
+struct grammar_ct_StmtControlNs;
+struct grammar_ct_StmtUninitNs;
+struct grammar_ct_StmtAggNs;
+struct grammar_Parser;
+struct grammar_ct_ParseTrait;
+struct grammar_ct_ParseGeneric;
+struct grammar_ct_ParseEnum;
+struct grammar_ct_ParseImpl;
+struct grammar_ct_ParseBody;
+struct grammar_ct_ParseTables;
+struct grammar_ct_ParseState;
+struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
+struct grammar_ct_ParseSlices;
+struct grammar_ct_ParserApiNs;
+struct grammar_ct_ParserCallNs;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
@@ -388,61 +443,6 @@ struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
-struct grammar_ct_mem2_arg;
-struct grammar_ct_mem2_call;
-struct grammar_Mem2Writes;
-struct grammar_ct_Mem2WritesNs;
-struct grammar_MapBuild;
-struct grammar_ct_MapBuildNs;
-struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
-struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
-struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
-struct grammar_LabelRow;
-struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
-struct grammar_ct_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
-struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
-struct grammar_ct_StmtDeferNs;
-struct grammar_PatBind;
-struct grammar_PatGroup;
-struct grammar_PatCtx;
-struct grammar_ct_MatchGroupNs;
-struct grammar_ct_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
-struct grammar_Parser;
-struct grammar_ct_ParseTrait;
-struct grammar_ct_ParseGeneric;
-struct grammar_ct_ParseEnum;
-struct grammar_ct_ParseImpl;
-struct grammar_ct_ParseBody;
-struct grammar_ct_ParseTables;
-struct grammar_ct_ParseState;
-struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
-struct grammar_ct_ParseSlices;
-struct grammar_ct_ParserApiNs;
-struct grammar_ct_ParserCallNs;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct grammar_ct_PuCfg;
@@ -642,12 +642,12 @@ int ct_lir_ct_LverNs2_lver_v9(struct lir_LModule * l);
 int ct_lir_ct_LverNs2_ct_lir_verify(struct lir_LModule * l);
 static int lir_g_lir_errors;
 static int lir_g_lir_quiet;
-/* selfhost/ct-ast/lir/LirExpect.h.ct:119 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:120 */
 void ct_lir_ct_LverNs1_ct_lir_verify_set_quiet(int quiet) {
     lir_g_lir_quiet = (quiet ? 1 : 0);
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:126 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:127 */
 void ct_lir_ct_LverNs1_lfail(struct lir_LModule * l, int file, struct source_Pos srcpos, const char * code, const char * msg) {
     struct tir_TModule * m;
     const char * path;
@@ -663,7 +663,7 @@ void ct_lir_ct_LverNs1_lfail(struct lir_LModule * l, int file, struct source_Pos
     lir_g_lir_errors++;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:142 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:143 */
 int ct_lir_ct_LverNs1_lver_active(struct lir_ct_lcleanup * c, struct source_Pos srcpos, int all) {
     if (all)     {
         return 1;
@@ -677,7 +677,7 @@ int ct_lir_ct_LverNs1_lver_active(struct lir_ct_lcleanup * c, struct source_Pos 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:157 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:158 */
 int ct_lir_ct_LverNs1_lver_argtemp() {
     struct ast_Arena * ar = ct_ast_Arena_get();
     int i;
@@ -687,13 +687,14 @@ int ct_lir_ct_LverNs1_lver_argtemp() {
     }
     {
         const char * fault = getenv("CT_ARGTEMP_FAULT");
-        if (((fault && fault[0]) && (ct_ast_ct_CallTempsNs_calltemps_nargtemp() > 0)))         {
+        if (((fault && fault[0]) && (ct_ast_CallTemps_nargtemp(ct_grammar_ct_parser_calltemps()) > 0)))         {
             ct_lir_ct_LverNs1_lfail(0, 0, ct_source_ct_PosNs_new(0, 0), "E-IR-105", "an argument temporary has no type or result spelling");
             return 0;
         }
     }
-    for (i = 0; i < ct_ast_ct_CallTempsNs_calltemps_nargtemp(); i++)     {
-        struct ast_ct_ArgTemp * a = ct_ast_ct_CallTempsNs_calltemps_argtemp_at(i);
+    for (i = 0; i < ct_ast_CallTemps_nargtemp(ct_grammar_ct_parser_calltemps()); i++)     {
+        struct ast_CallTemps * _ct_tmp331 = ct_grammar_ct_parser_calltemps();
+        struct ast_ct_ArgTemp * a = ct_ast_CallTemps_argtemp_at(_ct_tmp331, i);
         const char * nm;
         if ((((a->call <= 0) || (a->call >= ct_ast_Arena_nnode(ar))) || (((*ct_ast_Arena_node(ar, a->call)).kind != N_CALL) && ((*ct_ast_Arena_node(ar, a->call)).kind != N_MCALL))))         {
             ct_lir_ct_LverNs1_lfail(0, 0, ct_source_ct_PosNs_new(0, 0), "E-IR-105", "an argument temporary does not name a call node");
@@ -713,7 +714,7 @@ int ct_lir_ct_LverNs1_lver_argtemp() {
             continue;
         }
         for (j = 0; j < i; j++)         {
-            if (((((ct_ast_ct_CallTempsNs_calltemps_argtemp_at(j)->temp > 0) && (ct_ast_ct_CallTempsNs_calltemps_argtemp_at(j)->temp < ct_ast_Arena_nnode(ar))) && (*ct_ast_Arena_node(ar, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(j)->temp)).text2) && (strcmp((*ct_ast_Arena_node(ar, ct_ast_ct_CallTempsNs_calltemps_argtemp_at(j)->temp)).text2, nm) == 0)))             {
+            if (((((ct_ast_CallTemps_argtemp_at(ct_grammar_ct_parser_calltemps(), j)->temp > 0) && (ct_ast_CallTemps_argtemp_at(ct_grammar_ct_parser_calltemps(), j)->temp < ct_ast_Arena_nnode(ar))) && (*ct_ast_Arena_node(ar, ct_ast_CallTemps_argtemp_at(ct_grammar_ct_parser_calltemps(), j)->temp)).text2) && (strcmp((*ct_ast_Arena_node(ar, ct_ast_CallTemps_argtemp_at(ct_grammar_ct_parser_calltemps(), j)->temp)).text2, nm) == 0)))             {
                 ct_lir_ct_LverNs1_lfail(0, 0, ct_source_ct_PosNs_new(0, 0), "E-IR-105", "two argument temporaries share one name");
                 break;
             }
@@ -722,7 +723,7 @@ int ct_lir_ct_LverNs1_lver_argtemp() {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:215 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:216 */
 int ct_lir_ct_LverNs1_lver_cmp(struct lir_LModule * l, struct lir_LirExpect * exp, int nexp, int * ids, int nids, int file, struct source_Pos srcpos) {
     int i;
     int j = 0;
@@ -753,7 +754,7 @@ int ct_lir_ct_LverNs1_lver_cmp(struct lir_LModule * l, struct lir_LirExpect * ex
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:251 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:252 */
 int ct_lir_ct_LverNs1_lver_declared(struct lir_LModule * l, struct lir_ct_lfunc * f, const char * name) {
     int i;
     int j;
@@ -785,7 +786,7 @@ int ct_lir_ct_LverNs1_lver_declared(struct lir_LModule * l, struct lir_ct_lfunc 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:278 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:279 */
 const char * ct_lir_ct_LverNs1_lver_drop_object(struct lir_LModule * l, struct lir_ct_lstmt * s) {
     struct lir_ct_lexpr * e;
     if (((s->expr <= 0) || (s->expr > l->nexprs)))     {
@@ -798,7 +799,7 @@ const char * ct_lir_ct_LverNs1_lver_drop_object(struct lir_LModule * l, struct l
     return (e->text ? e->text : "");
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:294 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:295 */
 int ct_lir_ct_LverNs1_lver_expect(struct lir_LModule * l, int * chain, int nchain, int edge, int all, struct source_Pos srcpos, struct lir_LirExpect * out, int * nout) {
     int n = 0;
     int ci;
@@ -846,7 +847,7 @@ int ct_lir_ct_LverNs1_lver_expect(struct lir_LModule * l, int * chain, int nchai
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:332 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:333 */
 void ct_lir_ct_LverNs1_lver_fault(struct lir_LModule * l, const char * key) {
     int i;
     int j;
@@ -999,12 +1000,12 @@ void ct_lir_ct_LverNs1_lver_fault(struct lir_LModule * l, const char * key) {
     }
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:441 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:442 */
 int ct_lir_ct_LverNs1_lver_loop_kind(int kind) {
     return (((kind == LB_WHILE_BODY) || (kind == LB_FOR_BODY)) || (kind == LB_DO_BODY));
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:448 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:449 */
 int ct_lir_ct_LverNs1_lver_scope_kind(struct lir_LModule * l, int scope) {
     if (((scope <= 0) || (scope > l->nscopes)))     {
         return 0;
@@ -1012,7 +1013,7 @@ int ct_lir_ct_LverNs1_lver_scope_kind(struct lir_LModule * l, int scope) {
     return l->scopes[(scope - 1)].kind;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:456 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:457 */
 int ct_lir_ct_LverNs1_lver_scope_parent(struct lir_LModule * l, int scope) {
     if (((scope <= 0) || (scope > l->nscopes)))     {
         return 0;
@@ -1020,7 +1021,7 @@ int ct_lir_ct_LverNs1_lver_scope_parent(struct lir_LModule * l, int scope) {
     return l->scopes[(scope - 1)].parent;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:464 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:465 */
 int ct_lir_ct_LverNs2_lver_chain(struct lir_LModule * l, int scope, int stop_scope, int stop_kind, int * out, int * nout) {
     int n = 0;
     while (scope > 0)     {
@@ -1044,7 +1045,7 @@ int ct_lir_ct_LverNs2_lver_chain(struct lir_LModule * l, int scope, int stop_sco
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:487 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:488 */
 int ct_lir_ct_LverNs2_lver_temp_func(struct lir_LModule * l, int block) {
     int i;
     int j;
@@ -1062,7 +1063,7 @@ int ct_lir_ct_LverNs2_lver_temp_func(struct lir_LModule * l, int block) {
     return (-1);
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:505 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:506 */
 int ct_lir_ct_LverNs2_lver_tmp_prefix_ok(const char * nm) {
     const char * p;
     if ((!nm))     {
@@ -1135,7 +1136,7 @@ int ct_lir_ct_LverNs2_lver_tmp_prefix_ok(const char * nm) {
     return 1;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:536 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:537 */
 int ct_lir_ct_LverNs2_lver_v10(struct lir_LModule * l) {
     int i;
     for (i = 0; i < l->nrawcs; i++)     {
@@ -1155,7 +1156,7 @@ int ct_lir_ct_LverNs2_lver_v10(struct lir_LModule * l) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:563 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:564 */
 int ct_lir_ct_LverNs2_lver_v5(struct lir_LModule * l) {
     int i;
     int j;
@@ -1205,7 +1206,7 @@ int ct_lir_ct_LverNs2_lver_v5(struct lir_LModule * l) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:616 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:617 */
 int ct_lir_ct_LverNs2_lver_v7_set(struct lir_LModule * l, int * ids, int nids, int error_edge, int file, struct source_Pos srcpos) {
     int i;
     int j;
@@ -1236,7 +1237,7 @@ int ct_lir_ct_LverNs2_lver_v7_set(struct lir_LModule * l, int * ids, int nids, i
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:648 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:649 */
 int ct_lir_ct_LverNs2_lver_v8_set(struct lir_LModule * l, struct lir_ct_lfunc * f, int * ids, int nids, int file, struct source_Pos srcpos) {
     int i;
     int j;
@@ -1267,7 +1268,7 @@ int ct_lir_ct_LverNs2_lver_v8_set(struct lir_LModule * l, struct lir_ct_lfunc * 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:678 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:679 */
 void ct_lir_ct_LverNs2_lver_block(struct lir_LModule * l, struct lir_ct_lfunc * f, int bid) {
     struct lir_ct_lblock * b;
     struct lir_LirExpect exp[LEXP_MAX];
@@ -1330,7 +1331,7 @@ void ct_lir_ct_LverNs2_lver_block(struct lir_LModule * l, struct lir_ct_lfunc * 
     }
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:743 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:744 */
 int ct_lir_ct_LverNs2_lver_v9(struct lir_LModule * l) {
     int i;
     int j;
@@ -1383,7 +1384,7 @@ int ct_lir_ct_LverNs2_lver_v9(struct lir_LModule * l) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:799 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:800 */
 int ct_lir_ct_LverNs2_ct_lir_verify(struct lir_LModule * l) {
     const char * fault;
     int i;

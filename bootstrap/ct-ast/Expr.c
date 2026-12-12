@@ -232,7 +232,6 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -366,6 +365,61 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct grammar_MapBuild;
+struct grammar_ct_MapBuildNs;
+struct grammar_ct_mem2_arg;
+struct grammar_ct_mem2_call;
+struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
+struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeScan;
+struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtScope;
+struct grammar_ct_StmtScopeNs;
+struct grammar_LabelRow;
+struct grammar_Stmt;
+struct grammar_ct_StmtUninit;
+struct grammar_ct_StmtControl;
+struct grammar_ct_StmtSwitch;
+struct grammar_ct_StmtLoop;
+struct grammar_ct_StmtMatch;
+struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtAgg;
+struct grammar_ct_StmtOwn;
+struct grammar_ct_StmtBrace;
+struct grammar_ct_StmtAssign;
+struct grammar_ct_StmtSpecial;
+struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
+struct grammar_ct_StmtDeferNs;
+struct grammar_PatBind;
+struct grammar_PatGroup;
+struct grammar_PatCtx;
+struct grammar_ct_MatchGroupNs;
+struct grammar_ct_MatchArmNs;
+struct grammar_ct_StmtMatchNs;
+struct grammar_ct_StmtLoopNs;
+struct grammar_ct_StmtSwitchNs;
+struct grammar_ct_StmtControlNs;
+struct grammar_ct_StmtUninitNs;
+struct grammar_ct_StmtAggNs;
+struct grammar_Parser;
+struct grammar_ct_ParseTrait;
+struct grammar_ct_ParseGeneric;
+struct grammar_ct_ParseEnum;
+struct grammar_ct_ParseImpl;
+struct grammar_ct_ParseBody;
+struct grammar_ct_ParseTables;
+struct grammar_ct_ParseState;
+struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
+struct grammar_ct_ParseSlices;
+struct grammar_ct_ParserApiNs;
+struct grammar_ct_ParserCallNs;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
@@ -436,61 +490,6 @@ struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
-struct grammar_ct_mem2_arg;
-struct grammar_ct_mem2_call;
-struct grammar_Mem2Writes;
-struct grammar_ct_Mem2WritesNs;
-struct grammar_MapBuild;
-struct grammar_ct_MapBuildNs;
-struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
-struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
-struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
-struct grammar_LabelRow;
-struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
-struct grammar_ct_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
-struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
-struct grammar_ct_StmtDeferNs;
-struct grammar_PatBind;
-struct grammar_PatGroup;
-struct grammar_PatCtx;
-struct grammar_ct_MatchGroupNs;
-struct grammar_ct_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
-struct grammar_Parser;
-struct grammar_ct_ParseTrait;
-struct grammar_ct_ParseGeneric;
-struct grammar_ct_ParseEnum;
-struct grammar_ct_ParseImpl;
-struct grammar_ct_ParseBody;
-struct grammar_ct_ParseTables;
-struct grammar_ct_ParseState;
-struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
-struct grammar_ct_ParseSlices;
-struct grammar_ct_ParserApiNs;
-struct grammar_ct_ParserCallNs;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct grammar_ct_PuCfg;
@@ -1519,14 +1518,14 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_argtemp_record(void 
     int t;
     int vi;
     int seq;
-    if (ct_ast_ct_CallTempsNs_calltemps_nargtemp() >= 512)     {
+    if (ct_ast_CallTemps_nargtemp(h_expr->wire.ct) >= 512)     {
         return (-1);
     }
     cty = _self->__grammar_exprconvertops_vptr->argtemp_c_type(_self, ft);
     if ((!cty))     {
         return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
     }
-    seq = ct_ast_ct_CallTempsNs_calltemps_nargtemp();
+    seq = ct_ast_CallTemps_nargtemp(h_expr->wire.ct);
     for (; ; )     {
         name = ct_source_ct_internf("_ct_argtmp%d", seq);
         if ((!name))         {
@@ -1555,15 +1554,15 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_argtemp_record(void 
     if (vi >= 0)     {
         w11_scope_213->__symbols_scopecoreops_vptr->var_at(w11_scope_213, vi)->initialized = 1;
     }
-    ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->call = call;
-    ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->actual = cur;
-    ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->temp = t;
-    ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->type = cty;
-    ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->ret = (ret ? ct_source_ct_InternNs_intern(ret) : ct_source_ct_InternNs_intern("void"));
-    if ((!ct_ast_ct_CallTempsNs_calltemps_argtemp_at(ct_ast_ct_CallTempsNs_calltemps_nargtemp())->ret))     {
+    ct_ast_CallTemps_argtemp_at(h_expr->wire.ct, ct_ast_CallTemps_nargtemp(h_expr->wire.ct))->call = call;
+    ct_ast_CallTemps_argtemp_at(h_expr->wire.ct, ct_ast_CallTemps_nargtemp(h_expr->wire.ct))->actual = cur;
+    ct_ast_CallTemps_argtemp_at(h_expr->wire.ct, ct_ast_CallTemps_nargtemp(h_expr->wire.ct))->temp = t;
+    ct_ast_CallTemps_argtemp_at(h_expr->wire.ct, ct_ast_CallTemps_nargtemp(h_expr->wire.ct))->type = cty;
+    ct_ast_CallTemps_argtemp_at(h_expr->wire.ct, ct_ast_CallTemps_nargtemp(h_expr->wire.ct))->ret = (ret ? ct_source_ct_InternNs_intern(ret) : ct_source_ct_InternNs_intern("void"));
+    if ((!ct_ast_CallTemps_argtemp_at(h_expr->wire.ct, ct_ast_CallTemps_nargtemp(h_expr->wire.ct))->ret))     {
         return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
     }
-    ct_ast_ct_CallTempsNs_calltemps_set_nargtemp((ct_ast_ct_CallTempsNs_calltemps_nargtemp() + 1));
+    ct_ast_CallTemps_set_nargtemp(h_expr->wire.ct, (ct_ast_CallTemps_nargtemp(h_expr->wire.ct) + 1));
     return t;
 }
 
@@ -1690,10 +1689,10 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_bind_outconv_rewrite
             if (fwd < 0)             {
                 return (-1);
             }
-            if (ct_ast_ct_CallTempsNs_calltemps_noutconv() >= 32)             {
+            if (ct_ast_CallTemps_noutconv(h_expr->wire.ct) >= 32)             {
                 return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "too many 'out' conversion temporaries in one unit");
             }
-            seq = ct_ast_ct_CallTempsNs_calltemps_noutconv();
+            seq = ct_ast_CallTemps_noutconv(h_expr->wire.ct);
             for (; ; )             {
                 name = ct_source_ct_internf("_ct_outconv%d", seq);
                 if ((!name))                 {
@@ -1740,20 +1739,20 @@ static int ct_grammar_ct_ExprConvert_grammar_ExprConvertOps_bind_outconv_rewrite
             (*ct_ast_Arena_node(h_expr->wire.arena, wb)).b = rev;
             (*ct_ast_Arena_node(h_expr->wire.arena, wb)).line = srcpos.line;
             (*ct_ast_Arena_node(h_expr->wire.arena, wb)).num = srcpos.col;
-            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->call = call;
-            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->actual = cur;
-            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->temp = t;
-            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->fwd = fwd;
-            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->writeback = wb;
-            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->formal = ct_source_ct_InternNs_intern(ft);
-            if ((!ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->formal))             {
+            ct_ast_CallTemps_outconv_at(h_expr->wire.ct, ct_ast_CallTemps_noutconv(h_expr->wire.ct))->call = call;
+            ct_ast_CallTemps_outconv_at(h_expr->wire.ct, ct_ast_CallTemps_noutconv(h_expr->wire.ct))->actual = cur;
+            ct_ast_CallTemps_outconv_at(h_expr->wire.ct, ct_ast_CallTemps_noutconv(h_expr->wire.ct))->temp = t;
+            ct_ast_CallTemps_outconv_at(h_expr->wire.ct, ct_ast_CallTemps_noutconv(h_expr->wire.ct))->fwd = fwd;
+            ct_ast_CallTemps_outconv_at(h_expr->wire.ct, ct_ast_CallTemps_noutconv(h_expr->wire.ct))->writeback = wb;
+            ct_ast_CallTemps_outconv_at(h_expr->wire.ct, ct_ast_CallTemps_noutconv(h_expr->wire.ct))->formal = ct_source_ct_InternNs_intern(ft);
+            if ((!ct_ast_CallTemps_outconv_at(h_expr->wire.ct, ct_ast_CallTemps_noutconv(h_expr->wire.ct))->formal))             {
                 return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
             }
-            ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->ret = ct_source_ct_InternNs_intern(ret);
-            if ((!ct_ast_ct_CallTempsNs_calltemps_outconv_at(ct_ast_ct_CallTempsNs_calltemps_noutconv())->ret))             {
+            ct_ast_CallTemps_outconv_at(h_expr->wire.ct, ct_ast_CallTemps_noutconv(h_expr->wire.ct))->ret = ct_source_ct_InternNs_intern(ret);
+            if ((!ct_ast_CallTemps_outconv_at(h_expr->wire.ct, ct_ast_CallTemps_noutconv(h_expr->wire.ct))->ret))             {
                 return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
             }
-            ct_ast_ct_CallTempsNs_calltemps_set_noutconv((ct_ast_ct_CallTempsNs_calltemps_noutconv() + 1));
+            ct_ast_CallTemps_set_noutconv(h_expr->wire.ct, (ct_ast_CallTemps_noutconv(h_expr->wire.ct) + 1));
             if (prev < 0)             {
                 args = t;
             }

@@ -17,6 +17,7 @@ import program::MapTable;
 import grammar::ParseSupport;
 import symbols::Symbols;
 import ast::Arena;
+import ast::CallTemps;
 import source::Pos;
 import grammar::TypeChk;
 import grammar::TypeSpelling;
@@ -581,6 +582,10 @@ pub struct ct_ExprWire {
     struct TokenStream stream;
     struct Symbols *sym;
     struct ParseSupport *sup;
+    /* S2-02: the parser-owned call-rewrite tables; set by `ct_parse_bind` from
+       `g_parse.scratch.calltemps` so the expression layer needs no Parser import
+       (Parser imports Expr; the reverse edge would close a cycle). */
+    struct CallTemps *ct;
 }
 
 pub struct ct_ExprTables {

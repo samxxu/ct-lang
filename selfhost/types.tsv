@@ -41,7 +41,7 @@ lex	ct_TsSnap	row
 lex	ct_LexerNs	host
 ast	Arena	session
 ast	ct_ArgTemp	row
-ast	CallTemps	row
+ast	CallTemps	host
 ast	Node	row
 ast	NodeKind	row
 ast	NodeRef	row
@@ -49,7 +49,6 @@ ast	ct_OutConv	row
 ast	StrPool	row
 ast	ct_NodeRefNs	host
 ast	ct_StrPoolNs	host
-ast	ct_CallTempsNs	host
 grammar	CallSite	row
 grammar	Expr	host
 grammar	ct_ExprNs	host

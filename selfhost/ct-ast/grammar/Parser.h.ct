@@ -38,6 +38,7 @@ import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
 import symbols::Symbols;
 import ast::Arena;
+import ast::CallTemps;
 import ast::StrPool;
 import source::Intern;
 import diag::Diag;
@@ -438,6 +439,10 @@ pub struct ct_ParserScratch {
     int  pending_attr;
     struct Field *pend_fields;   /* storage owned by this unit (grown on demand) */
     int  npend;
+    /* S2-02: the parser-owned call-rewrite tables (`out` conversions and
+       by-value owning temporaries). The old ast-unit file static and its
+       static namespace have been removed; this field is the one storage. */
+    struct CallTemps calltemps;
 }
 
 /* REF-3 O5: the five sub-objects the parser delegates its helper families to. */
@@ -481,6 +486,16 @@ pub struct ct_ParseDecl {
 /* Globals referenced by the methods above. */
 
 static struct Parser g_parse;
+
+/* S2-02: the one cross-unit access to the parser-owned call-rewrite tables.
+   A field path (`Parser::get()->scratch.calltemps`) does not type-check in the
+   downstream units (the nested row's type is opaque there), and a Parser method
+   would add to the 17>14 capacity red (SH-178). A free function keeps the
+   method face unchanged. */
+pub struct CallTemps *ct_parser_calltemps(void)
+{
+    return &g_parse.scratch.calltemps;
+}
 
 
 impl Parser {
@@ -7267,6 +7282,7 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
     ct_expr_bind(arena, lex, sym, g_parse.wire.sup, &g_parse.scratch.cur_func, &g_parse.tables.calls, &g_parse.tables.ncalls,
                  &g_parse.tables.callcap, &g_parse.tables.maps, &g_parse.tables.nmaps);
     g_parse.wire.ex = Expr::get();
+    g_parse.wire.ex->wire.ct = &g_parse.scratch.calltemps;
     /* the statement layer reads the same cursor and tables and writes nodes
        through the same primitives */
     ct_stmt_bind(arena, lex, sym, g_parse.wire.sup, g_parse.wire.ex);

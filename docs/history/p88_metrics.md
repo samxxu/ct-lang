@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=189939 io_cap=4096
+     emitted_before=49115 emitted_after=189854 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -771,6 +771,11 @@
      (REF-3c O7.2 TypeInfer 对象化后复测：33 条 `tc_*` 从自由函数改为 `ct_TypeInfer` 宿主的方法与 5 个 companion 静态方法，发射 C 169011 -> 169858（+847：trait 原型/方法原型、companion 方法原型与调用点前缀）；切片清单仍为 76，seed 两轮逐字节不变)
      (REF-3c O7.2 OwnershipPlanner 对象化后复测：104 条 `sb_*`/`adt_*`/`own_*` 从自由函数改为 `ct_OwnPlanner` 宿主的方法（含 7 条递归 trait slice）与 11 个 companion 静态方法，发射 C 169858 -> 171415（+1557：trait/companion 方法原型、`ct_OwnPlanner::get` 与调用点前缀）；切片清单仍为 76，seed 两轮逐字节不变)
      -->
+
+- **S2-02 后的 live 校准**：`CallTemps` 由 row 改 host，7 个 `ct_CallTempsNs`
+  static 改为 `impl CallTemps` 实例方法，`g_calltemps` 移入
+  `Parser.scratch.calltemps`，并新增跨单元访问器 `ct_parser_calltemps()`；发射 C
+  189939 → **189854**（-85）。`Emitter.h.ct` 行数与 76 切片不变。
 
 ## 1 切片清单
 

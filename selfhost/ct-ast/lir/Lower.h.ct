@@ -78,6 +78,7 @@ import lir::LModuleTypes::ct_lscope as ct_lscope;
 import lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
 import lir::LModuleTypes::ct_ltype as ct_ltype;
 import lir::LirExpect;
+import grammar::Parser;
 
 
 /* TIR kinds / values (mirrors of TModule.h.ct and TBuilder.h.ct). */
@@ -918,8 +919,8 @@ impl ct_LwHostNs2 {
         ct_LwHostNs1::ct_lir_set_switch(0);
         return 0;
     }
-    if (ast::ct_CallTempsNs::calltemps_noutconv() > 0
-        || ast::ct_CallTempsNs::calltemps_nargtemp() > 0) w->flags.no_bodies = 1;
+    if (grammar::ct_parser_calltemps()->noutconv() > 0
+        || grammar::ct_parser_calltemps()->nargtemp() > 0) w->flags.no_bodies = 1;
     if (w->lw_tables_have_long_text( &mark)) {
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: a >%d-byte name keeps this unit on AST\n",

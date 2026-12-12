@@ -218,7 +218,6 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -352,6 +351,61 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct grammar_MapBuild;
+struct grammar_ct_MapBuildNs;
+struct grammar_ct_mem2_arg;
+struct grammar_ct_mem2_call;
+struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
+struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeScan;
+struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtScope;
+struct grammar_ct_StmtScopeNs;
+struct grammar_LabelRow;
+struct grammar_Stmt;
+struct grammar_ct_StmtUninit;
+struct grammar_ct_StmtControl;
+struct grammar_ct_StmtSwitch;
+struct grammar_ct_StmtLoop;
+struct grammar_ct_StmtMatch;
+struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtAgg;
+struct grammar_ct_StmtOwn;
+struct grammar_ct_StmtBrace;
+struct grammar_ct_StmtAssign;
+struct grammar_ct_StmtSpecial;
+struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
+struct grammar_ct_StmtDeferNs;
+struct grammar_PatBind;
+struct grammar_PatGroup;
+struct grammar_PatCtx;
+struct grammar_ct_MatchGroupNs;
+struct grammar_ct_MatchArmNs;
+struct grammar_ct_StmtMatchNs;
+struct grammar_ct_StmtLoopNs;
+struct grammar_ct_StmtSwitchNs;
+struct grammar_ct_StmtControlNs;
+struct grammar_ct_StmtUninitNs;
+struct grammar_ct_StmtAggNs;
+struct grammar_Parser;
+struct grammar_ct_ParseTrait;
+struct grammar_ct_ParseGeneric;
+struct grammar_ct_ParseEnum;
+struct grammar_ct_ParseImpl;
+struct grammar_ct_ParseBody;
+struct grammar_ct_ParseTables;
+struct grammar_ct_ParseState;
+struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
+struct grammar_ct_ParseSlices;
+struct grammar_ct_ParserApiNs;
+struct grammar_ct_ParserCallNs;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
@@ -422,61 +476,6 @@ struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
-struct grammar_ct_mem2_arg;
-struct grammar_ct_mem2_call;
-struct grammar_Mem2Writes;
-struct grammar_ct_Mem2WritesNs;
-struct grammar_MapBuild;
-struct grammar_ct_MapBuildNs;
-struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
-struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
-struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
-struct grammar_LabelRow;
-struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
-struct grammar_ct_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
-struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
-struct grammar_ct_StmtDeferNs;
-struct grammar_PatBind;
-struct grammar_PatGroup;
-struct grammar_PatCtx;
-struct grammar_ct_MatchGroupNs;
-struct grammar_ct_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
-struct grammar_Parser;
-struct grammar_ct_ParseTrait;
-struct grammar_ct_ParseGeneric;
-struct grammar_ct_ParseEnum;
-struct grammar_ct_ParseImpl;
-struct grammar_ct_ParseBody;
-struct grammar_ct_ParseTables;
-struct grammar_ct_ParseState;
-struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
-struct grammar_ct_ParseSlices;
-struct grammar_ct_ParserApiNs;
-struct grammar_ct_ParserCallNs;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct grammar_ct_PuCfg;
@@ -2088,8 +2087,8 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignOps_pdn_slice_init(void *s
     }
     sroot = 0;
     ek = (*ct_ast_Arena_node(h_e->wire.arena, e)).kind;
-    struct ast_NodeKind _ct_match238 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = ek });
-    if (_ct_match238.tag == 10)     {
+    struct ast_NodeKind _ct_match147 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = ek });
+    if (_ct_match147.tag == 10)     {
         struct symbols_ParseCtx * w11_ctx_137 = ct_symbols_Symbols_ctx(h_e->wire.sym);
         struct symbols_Scope * w11_scope_141 = ct_symbols_Symbols_scope(h_e->wire.sym);
         svi = w11_ctx_137->__symbols_declops_vptr->find_var(w11_ctx_137, (*ct_ast_Arena_node(h_e->wire.arena, e)).text2);
@@ -2137,14 +2136,14 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignOps_pdn_slice_init(void *s
             }
         }
     }
-    else if (_ct_match238.tag == 7)     {
+    else if (_ct_match147.tag == 7)     {
         const char * rt = "";
         if (((ct_grammar_ParseSupport_ps_expr_type_text(h_e->wire.sup, e, (&rt)) != 0) || (strcmp(rt, "struct _ct_slice") != 0)))         {
             return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(dline, dcol), "a slice can only be initialized from an array, a slice or a slice-returning call", ct_grammar_ct_PsUtilNs_path());
         }
         sroot = 0;
     }
-    else if (_ct_match238.tag == 75)     {
+    else if (_ct_match147.tag == 75)     {
         struct symbols_Scope * w11_scope_148 = ct_symbols_Symbols_scope(h_e->wire.sym);
         if (strcmp((*ct_ast_Arena_node(h_e->wire.arena, e)).text, slice_elem) != 0)         {
             return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(dline, dcol), "subslice element type does not match the declaration", ct_grammar_ct_PsUtilNs_path());
@@ -2765,11 +2764,11 @@ static int ct_grammar_ct_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void 
         }
         ek = (*ct_ast_Arena_node(h_e->wire.arena, e)).kind;
         struct symbols_Scope * w11_scope_181 = ct_symbols_Symbols_scope(h_e->wire.sym);
-        struct ast_NodeKind _ct_match239 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = ek });
-        int _ct_matched239 __attribute__((unused)) = 0;
-        if (!_ct_matched239 && (_ct_match239.tag == 10)) {
+        struct ast_NodeKind _ct_match148 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = ek });
+        int _ct_matched148 __attribute__((unused)) = 0;
+        if (!_ct_matched148 && (_ct_match148.tag == 10)) {
             if ((((lvi >= 0) && w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_slice) && w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->slice_escape)) {
-                _ct_matched239 = 1;
+                _ct_matched148 = 1;
                                 {
                     if (ct_diag_ct_DiagWarn_slice_warn(ct_source_ct_PosNs_new(eline, ecol), "slice escape: 'return' hands back a view of a local array", ct_grammar_ct_PsUtilNs_path()) != 0)                     {
                         return (-1);
@@ -2777,9 +2776,9 @@ static int ct_grammar_ct_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void 
                 }
             }
         }
-        if (!_ct_matched239 && (_ct_match239.tag == 10)) {
+        if (!_ct_matched148 && (_ct_match148.tag == 10)) {
             if ((((((((lvi >= 0) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "struct _ct_slice") == 0)) && w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_array) && (!w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_fnparam)) && (!w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_global)) && (!w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_static))) {
-                _ct_matched239 = 1;
+                _ct_matched148 = 1;
                                 {
                     if (ct_diag_ct_DiagWarn_slice_warn(ct_source_ct_PosNs_new(eline, ecol), "slice escape: 'return' hands back a view of a local array", ct_grammar_ct_PsUtilNs_path()) != 0)                     {
                         return (-1);
@@ -2787,9 +2786,9 @@ static int ct_grammar_ct_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void 
                 }
             }
         }
-        if (!_ct_matched239 && (_ct_match239.tag == 75)) {
+        if (!_ct_matched148 && (_ct_match148.tag == 75)) {
             if (((((lvi >= 0) && ((*ct_ast_Arena_node(h_e->wire.arena, e)).aux == 1)) && (!w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_global)) && (!w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_static))) {
-                _ct_matched239 = 1;
+                _ct_matched148 = 1;
                                 {
                     if (ct_diag_ct_DiagWarn_slice_warn(ct_source_ct_PosNs_new(eline, ecol), "slice escape: 'return' hands back a subslice of a local array", ct_grammar_ct_PsUtilNs_path()) != 0)                     {
                         return (-1);
@@ -2797,8 +2796,8 @@ static int ct_grammar_ct_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void 
                 }
             }
         }
-        if (!_ct_matched239 && (1)) {
-            _ct_matched239 = 1;
+        if (!_ct_matched148 && (1)) {
+            _ct_matched148 = 1;
                         {
             }
         }
@@ -4105,8 +4104,8 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_stmt_static_trait_value_ahead
     if ((!rn))     {
         return 0;
     }
-    struct symbols_AliasExport * _ct_tmp240 = ct_symbols_Symbols_aliases(_self->wire.sym);
-    ti = _ct_tmp240->table->__symbols_traitops_vptr->find_trait(_ct_tmp240->table, rn);
+    struct symbols_AliasExport * _ct_tmp149 = ct_symbols_Symbols_aliases(_self->wire.sym);
+    ti = _ct_tmp149->table->__symbols_traitops_vptr->find_trait(_ct_tmp149->table, rn);
     if (((ti < 0) || (!ct_symbols_Symbols_adt(_self->wire.sym)->traits[ti].is_static)))     {
         return 0;
     }

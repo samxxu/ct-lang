@@ -117,7 +117,6 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -251,6 +250,61 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct grammar_MapBuild;
+struct grammar_ct_MapBuildNs;
+struct grammar_ct_mem2_arg;
+struct grammar_ct_mem2_call;
+struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
+struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeScan;
+struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtScope;
+struct grammar_ct_StmtScopeNs;
+struct grammar_LabelRow;
+struct grammar_Stmt;
+struct grammar_ct_StmtUninit;
+struct grammar_ct_StmtControl;
+struct grammar_ct_StmtSwitch;
+struct grammar_ct_StmtLoop;
+struct grammar_ct_StmtMatch;
+struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtAgg;
+struct grammar_ct_StmtOwn;
+struct grammar_ct_StmtBrace;
+struct grammar_ct_StmtAssign;
+struct grammar_ct_StmtSpecial;
+struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
+struct grammar_ct_StmtDeferNs;
+struct grammar_PatBind;
+struct grammar_PatGroup;
+struct grammar_PatCtx;
+struct grammar_ct_MatchGroupNs;
+struct grammar_ct_MatchArmNs;
+struct grammar_ct_StmtMatchNs;
+struct grammar_ct_StmtLoopNs;
+struct grammar_ct_StmtSwitchNs;
+struct grammar_ct_StmtControlNs;
+struct grammar_ct_StmtUninitNs;
+struct grammar_ct_StmtAggNs;
+struct grammar_Parser;
+struct grammar_ct_ParseTrait;
+struct grammar_ct_ParseGeneric;
+struct grammar_ct_ParseEnum;
+struct grammar_ct_ParseImpl;
+struct grammar_ct_ParseBody;
+struct grammar_ct_ParseTables;
+struct grammar_ct_ParseState;
+struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
+struct grammar_ct_ParseSlices;
+struct grammar_ct_ParserApiNs;
+struct grammar_ct_ParserCallNs;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
@@ -321,61 +375,6 @@ struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
-struct grammar_ct_mem2_arg;
-struct grammar_ct_mem2_call;
-struct grammar_Mem2Writes;
-struct grammar_ct_Mem2WritesNs;
-struct grammar_MapBuild;
-struct grammar_ct_MapBuildNs;
-struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
-struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
-struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
-struct grammar_LabelRow;
-struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
-struct grammar_ct_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
-struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
-struct grammar_ct_StmtDeferNs;
-struct grammar_PatBind;
-struct grammar_PatGroup;
-struct grammar_PatCtx;
-struct grammar_ct_MatchGroupNs;
-struct grammar_ct_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
-struct grammar_Parser;
-struct grammar_ct_ParseTrait;
-struct grammar_ct_ParseGeneric;
-struct grammar_ct_ParseEnum;
-struct grammar_ct_ParseImpl;
-struct grammar_ct_ParseBody;
-struct grammar_ct_ParseTables;
-struct grammar_ct_ParseState;
-struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
-struct grammar_ct_ParseSlices;
-struct grammar_ct_ParserApiNs;
-struct grammar_ct_ParserCallNs;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct grammar_ct_PuCfg;
@@ -551,53 +550,59 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-int ct_ast_ct_CallTempsNs_calltemps_nargtemp();
-void ct_ast_ct_CallTempsNs_calltemps_set_nargtemp(int v);
-int ct_ast_ct_CallTempsNs_calltemps_noutconv();
-void ct_ast_ct_CallTempsNs_calltemps_set_noutconv(int v);
-struct ast_ct_ArgTemp * ct_ast_ct_CallTempsNs_calltemps_argtemp_at(int i);
-struct ast_ct_OutConv * ct_ast_ct_CallTempsNs_calltemps_outconv_at(int i);
-void ct_ast_ct_CallTempsNs_calltemps_reset();
-static struct ast_CallTemps ast_g_calltemps;
-/* selfhost/ct-ast/ast/CallTemps.h.ct:67 */
-int ct_ast_ct_CallTempsNs_calltemps_nargtemp() {
-    return ast_g_calltemps.nargtemp;
+int ct_ast_CallTemps_nargtemp(struct ast_CallTemps *);
+void ct_ast_CallTemps_set_nargtemp(struct ast_CallTemps *, int v);
+int ct_ast_CallTemps_noutconv(struct ast_CallTemps *);
+void ct_ast_CallTemps_set_noutconv(struct ast_CallTemps *, int v);
+struct ast_ct_ArgTemp * ct_ast_CallTemps_argtemp_at(struct ast_CallTemps *, int i);
+struct ast_ct_OutConv * ct_ast_CallTemps_outconv_at(struct ast_CallTemps *, int i);
+void ct_ast_CallTemps_reset(struct ast_CallTemps *);
+/* selfhost/ct-ast/ast/CallTemps.h.ct:59 */
+int ct_ast_CallTemps_nargtemp(struct ast_CallTemps *self) {
+    struct ast_CallTemps *_self = self;
+    return _self->nargtemp;
 }
 
-/* selfhost/ct-ast/ast/CallTemps.h.ct:75 */
-void ct_ast_ct_CallTempsNs_calltemps_set_nargtemp(int v) {
-    ast_g_calltemps.nargtemp = v;
+/* selfhost/ct-ast/ast/CallTemps.h.ct:64 */
+void ct_ast_CallTemps_set_nargtemp(struct ast_CallTemps *self, int v) {
+    struct ast_CallTemps *_self = self;
+    _self->nargtemp = v;
 }
 
-/* selfhost/ct-ast/ast/CallTemps.h.ct:83 */
-int ct_ast_ct_CallTempsNs_calltemps_noutconv() {
-    return ast_g_calltemps.noutconv;
+/* selfhost/ct-ast/ast/CallTemps.h.ct:69 */
+int ct_ast_CallTemps_noutconv(struct ast_CallTemps *self) {
+    struct ast_CallTemps *_self = self;
+    return _self->noutconv;
 }
 
-/* selfhost/ct-ast/ast/CallTemps.h.ct:91 */
-void ct_ast_ct_CallTempsNs_calltemps_set_noutconv(int v) {
-    ast_g_calltemps.noutconv = v;
+/* selfhost/ct-ast/ast/CallTemps.h.ct:74 */
+void ct_ast_CallTemps_set_noutconv(struct ast_CallTemps *self, int v) {
+    struct ast_CallTemps *_self = self;
+    _self->noutconv = v;
 }
 
-/* selfhost/ct-ast/ast/CallTemps.h.ct:99 */
-struct ast_ct_ArgTemp * ct_ast_ct_CallTempsNs_calltemps_argtemp_at(int i) {
+/* selfhost/ct-ast/ast/CallTemps.h.ct:79 */
+struct ast_ct_ArgTemp * ct_ast_CallTemps_argtemp_at(struct ast_CallTemps *self, int i) {
+    struct ast_CallTemps *_self = self;
     if (((i < 0) || (i >= 512)))     {
         return (struct ast_ct_ArgTemp *)(0);
     }
-    return (&ast_g_calltemps.argtemp[i]);
+    return (&_self->argtemp[i]);
 }
 
-/* selfhost/ct-ast/ast/CallTemps.h.ct:108 */
-struct ast_ct_OutConv * ct_ast_ct_CallTempsNs_calltemps_outconv_at(int i) {
+/* selfhost/ct-ast/ast/CallTemps.h.ct:85 */
+struct ast_ct_OutConv * ct_ast_CallTemps_outconv_at(struct ast_CallTemps *self, int i) {
+    struct ast_CallTemps *_self = self;
     if (((i < 0) || (i >= 32)))     {
         return (struct ast_ct_OutConv *)(0);
     }
-    return (&ast_g_calltemps.outconv[i]);
+    return (&_self->outconv[i]);
 }
 
-/* selfhost/ct-ast/ast/CallTemps.h.ct:117 */
-void ct_ast_ct_CallTempsNs_calltemps_reset() {
-    ast_g_calltemps.noutconv = 0;
-    ast_g_calltemps.nargtemp = 0;
+/* selfhost/ct-ast/ast/CallTemps.h.ct:91 */
+void ct_ast_CallTemps_reset(struct ast_CallTemps *self) {
+    struct ast_CallTemps *_self = self;
+    _self->noutconv = 0;
+    _self->nargtemp = 0;
 }
 

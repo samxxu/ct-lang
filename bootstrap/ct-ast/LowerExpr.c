@@ -215,7 +215,6 @@ struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_ct_CallTempsNs;
 struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
@@ -349,6 +348,61 @@ struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
 struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
+struct grammar_MapBuild;
+struct grammar_ct_MapBuildNs;
+struct grammar_ct_mem2_arg;
+struct grammar_ct_mem2_call;
+struct grammar_Mem2Writes;
+struct grammar_ct_Mem2WritesNs;
+struct grammar_StmtRangeText;
+struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeScan;
+struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtScope;
+struct grammar_ct_StmtScopeNs;
+struct grammar_LabelRow;
+struct grammar_Stmt;
+struct grammar_ct_StmtUninit;
+struct grammar_ct_StmtControl;
+struct grammar_ct_StmtSwitch;
+struct grammar_ct_StmtLoop;
+struct grammar_ct_StmtMatch;
+struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtAgg;
+struct grammar_ct_StmtOwn;
+struct grammar_ct_StmtBrace;
+struct grammar_ct_StmtAssign;
+struct grammar_ct_StmtSpecial;
+struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
+struct grammar_ct_StmtDeferNs;
+struct grammar_PatBind;
+struct grammar_PatGroup;
+struct grammar_PatCtx;
+struct grammar_ct_MatchGroupNs;
+struct grammar_ct_MatchArmNs;
+struct grammar_ct_StmtMatchNs;
+struct grammar_ct_StmtLoopNs;
+struct grammar_ct_StmtSwitchNs;
+struct grammar_ct_StmtControlNs;
+struct grammar_ct_StmtUninitNs;
+struct grammar_ct_StmtAggNs;
+struct grammar_Parser;
+struct grammar_ct_ParseTrait;
+struct grammar_ct_ParseGeneric;
+struct grammar_ct_ParseEnum;
+struct grammar_ct_ParseImpl;
+struct grammar_ct_ParseBody;
+struct grammar_ct_ParseTables;
+struct grammar_ct_ParseState;
+struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
+struct grammar_ct_ParseSlices;
+struct grammar_ct_ParserApiNs;
+struct grammar_ct_ParserCallNs;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
@@ -419,61 +473,6 @@ struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
-struct grammar_ct_mem2_arg;
-struct grammar_ct_mem2_call;
-struct grammar_Mem2Writes;
-struct grammar_ct_Mem2WritesNs;
-struct grammar_MapBuild;
-struct grammar_ct_MapBuildNs;
-struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
-struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
-struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
-struct grammar_LabelRow;
-struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
-struct grammar_ct_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
-struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
-struct grammar_ct_StmtDeferNs;
-struct grammar_PatBind;
-struct grammar_PatGroup;
-struct grammar_PatCtx;
-struct grammar_ct_MatchGroupNs;
-struct grammar_ct_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
-struct grammar_Parser;
-struct grammar_ct_ParseTrait;
-struct grammar_ct_ParseGeneric;
-struct grammar_ct_ParseEnum;
-struct grammar_ct_ParseImpl;
-struct grammar_ct_ParseBody;
-struct grammar_ct_ParseTables;
-struct grammar_ct_ParseState;
-struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
-struct grammar_ct_ParseSlices;
-struct grammar_ct_ParserApiNs;
-struct grammar_ct_ParserCallNs;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct grammar_ct_PuCfg;
@@ -1595,74 +1594,74 @@ static int ct_lir_LowerSession_lir_LwExprRec_lw_expr_body(void *self, int teid) 
             return e;
         }
     }
-    struct tir_TExprKind _ct_match291 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    if (_ct_match291.tag == 1)     {
+    struct tir_TExprKind _ct_match304 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    if (_ct_match304.tag == 1)     {
         return ct_lir_LowerSession_lw_eb_literal(_self, t);
     }
-    else if (_ct_match291.tag == 13)     {
+    else if (_ct_match304.tag == 13)     {
         return ct_lir_LowerSession_lw_eb_strlit(_self, t);
     }
-    else if (1 && (((_ct_match291.tag == 2)) || ((_ct_match291.tag == 3))))     {
+    else if (1 && (((_ct_match304.tag == 2)) || ((_ct_match304.tag == 3))))     {
         return ct_lir_LowerSession_lw_eb_name(_self, t);
     }
-    else if (_ct_match291.tag == 4)     {
+    else if (_ct_match304.tag == 4)     {
         return _self->__lir_lwexprrec_vptr->lw_eb_field(_self, t);
     }
-    else if (1 && (((_ct_match291.tag == 5)) || ((_ct_match291.tag == 6)) || ((_ct_match291.tag == 7)) || ((_ct_match291.tag == 9)) || ((_ct_match291.tag == 8))))     {
+    else if (1 && (((_ct_match304.tag == 5)) || ((_ct_match304.tag == 6)) || ((_ct_match304.tag == 7)) || ((_ct_match304.tag == 9)) || ((_ct_match304.tag == 8))))     {
         return _self->__lir_lwexprrec_vptr->lw_eb_unary(_self, t);
     }
-    else if (1 && (((_ct_match291.tag == 10)) || ((_ct_match291.tag == 26)) || ((_ct_match291.tag == 25))))     {
+    else if (1 && (((_ct_match304.tag == 10)) || ((_ct_match304.tag == 26)) || ((_ct_match304.tag == 25))))     {
         return _self->__lir_lwexprrec_vptr->lw_eb_binary(_self, t);
     }
-    else if (1 && (((_ct_match291.tag == 27)) || ((_ct_match291.tag == 28))))     {
+    else if (1 && (((_ct_match304.tag == 27)) || ((_ct_match304.tag == 28))))     {
         return _self->__lir_lwexprrec_vptr->lw_eb_postfix(_self, t);
     }
-    else if (1 && (((_ct_match291.tag == 11)) || ((_ct_match291.tag == 12))))     {
+    else if (1 && (((_ct_match304.tag == 11)) || ((_ct_match304.tag == 12))))     {
         return _self->__lir_lwexprrec_vptr->lw_eb_call(_self, t);
     }
-    else if (1 && (((_ct_match291.tag == 34)) || ((_ct_match291.tag == 35)) || ((_ct_match291.tag == 36))))     {
+    else if (1 && (((_ct_match304.tag == 34)) || ((_ct_match304.tag == 35)) || ((_ct_match304.tag == 36))))     {
         return _self->__lir_lwexprrec_vptr->lw_eb_init(_self, t);
     }
-    else if (_ct_match291.tag == 21)     {
+    else if (_ct_match304.tag == 21)     {
         return _self->__lir_lwexprrec_vptr->lw_eb_box(_self, t);
     }
-    else if (_ct_match291.tag == 22)     {
+    else if (_ct_match304.tag == 22)     {
         return _self->__lir_lwexprrec_vptr->lw_eb_newobj(_self, t);
     }
-    else if (_ct_match291.tag == 20)     {
+    else if (_ct_match304.tag == 20)     {
         return ct_lir_LowerSession_lw_eb_raw(_self, t);
     }
-    else if (_ct_match291.tag == 15)     {
+    else if (_ct_match304.tag == 15)     {
         return _self->__lir_lwexprrec_vptr->lw_eb_opt(_self, t);
     }
-    else if (_ct_match291.tag == 16)     {
+    else if (_ct_match304.tag == 16)     {
         return ct_lir_LowerSession_lw_eb_into_target(_self, t);
     }
-    else if (_ct_match291.tag == 32)     {
+    else if (_ct_match304.tag == 32)     {
         return ct_lir_LowerSession_lw_eb_into_self(_self, t);
     }
-    else if (_ct_match291.tag == 19)     {
+    else if (_ct_match304.tag == 19)     {
         return _self->__lir_lwexprrec_vptr->lw_eb_adt_ctor(_self, t);
     }
-    else if (_ct_match291.tag == 18)     {
+    else if (_ct_match304.tag == 18)     {
         return _self->__lir_lwexprrec_vptr->lw_eb_match_arm(_self, t);
     }
-    else if (_ct_match291.tag == 14)     {
+    else if (_ct_match304.tag == 14)     {
         return ct_lir_LowerSession_lw_eb_closure(_self, t);
     }
-    else if (_ct_match291.tag == 17)     {
+    else if (_ct_match304.tag == 17)     {
         return _self->__lir_lwexprrec_vptr->lw_eb_try(_self, t);
     }
-    else if (_ct_match291.tag == 30)     {
+    else if (_ct_match304.tag == 30)     {
         return _self->__lir_lwexprrec_vptr->lw_eb_slice(_self, t);
     }
-    else if (_ct_match291.tag == 23)     {
+    else if (_ct_match304.tag == 23)     {
         return _self->__lir_lwexprrec_vptr->lw_eb_compound(_self, t);
     }
-    else if (_ct_match291.tag == 24)     {
+    else if (_ct_match304.tag == 24)     {
         return _self->__lir_lwexprrec_vptr->lw_eb_sizeof(_self, t);
     }
-    else if (1 && (((_ct_match291.tag == 0)) || ((_ct_match291.tag == 29)) || ((_ct_match291.tag == 31))))     {
+    else if (1 && (((_ct_match304.tag == 0)) || ((_ct_match304.tag == 29)) || ((_ct_match304.tag == 31))))     {
         return ct_lir_LowerSession_lw_eb_unsupported(_self, t);
     }
     else     {
