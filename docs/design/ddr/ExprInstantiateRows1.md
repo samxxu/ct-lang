@@ -7,12 +7,12 @@
 类型：ct_ExprInstantiate
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct
 分类：object
-责任：ExprInstantiate 是 ExprInstantiate 的object，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 ExprInstantiate 下有效 id；写者唯一。
+责任：ExprInstantiate 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct；字段：struct Expr * e, int in_generic, char ** in_generic_tparam 等 4 字段；实例方法 12、static 0。
+不变量：4 个字段在 ExprInstantiate 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ExprInstantiate。
 生命周期：随 ExprInstantiate；会话/行按入口或池管理。
 依赖及注入：由 ExprInstantiate 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 ExprInstantiate 方法；无新 get/singleton。
+对外接口：generic_instance, inst_subst_type, inst_subst_type_text, inst_arg_foreign, container_vptr_type, container_iface_ptr, container_elem_foreign, inst_make, inst_register_nested, inst_inherent_method, inst_static_method, static_call_ahead。
 变化点：保持 object；写者收回 ExprInstantiate；view 只读。
 模式：object（单元数据）。
 为什么是它：ExprInstantiate 的职责单一，放在 ExprInstantiate 下可共享上下文。
@@ -20,4 +20,4 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprInstantiate。
 结构后果：字段保持：struct Expr * e; int in_generic; char ** in_generic_tparam; int in_generic_ntparam。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ExprInstantiate -> ct_ExprInstantiate。
+C 名映射：ct_ExprInstantiate -> ct_ExprInstantiate。

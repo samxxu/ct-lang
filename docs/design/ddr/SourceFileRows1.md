@@ -7,12 +7,12 @@
 类型：SourceFile
 文件：selfhost/ct-ast/source/SourceFile.h.ct
 分类：object
-责任：SourceFile 是 SourceFile 的object，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 SourceFile 下有效 id；写者唯一。
+责任：SourceFile 位于 selfhost/ct-ast/source/SourceFile.h.ct；字段：const char *path, const char *text, int len 等 4 字段；实例方法 6、static 0。
+不变量：4 个字段在 SourceFile 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：SourceFile。
 生命周期：随 SourceFile；会话/行按入口或池管理。
 依赖及注入：由 SourceFile 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 SourceFile 方法；无新 get/singleton。
+对外接口：new, offset, pos, release, slice, span。
 变化点：保持 object；写者收回 SourceFile；view 只读。
 模式：object（单元数据）。
 为什么是它：SourceFile 的职责单一，放在 SourceFile 下可共享上下文。

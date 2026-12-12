@@ -7,12 +7,12 @@
 类型：Expr
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.h.ct,selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct
 分类：object
-责任：Expr 是 ExprTypes 的object，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 Expr 下有效 id；写者唯一。
+责任：Expr 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.h.ct,selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct；字段：struct ct_ExprWire wire, struct ct_ExprTables tables, struct ct_ExprModes modes 等 5 字段；实例方法 15、static 1。
+不变量：5 个字段在 Expr 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Expr。
 生命周期：随 Expr；会话/行按入口或池管理。
 依赖及注入：由 Expr 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 Expr 方法；无新 get/singleton。
+对外接口：ci_candidates_text, ci_collect, ci_emit_failure, ci_is_private, ci_param_count, ci_param_type, ci_probe, ci_signature_text, ci_subst_type, ckf_builtin_base, ckf_candidates_text, ckf_is_adt …。
 变化点：保持 object；写者收回 Expr；view 只读。
 模式：object（单元数据）。
 为什么是它：Expr 的职责单一，放在 Expr 下可共享上下文。

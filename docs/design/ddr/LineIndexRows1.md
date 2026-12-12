@@ -7,12 +7,12 @@
 类型：LineIndex
 文件：selfhost/ct-ast/source/LineIndex.h.ct
 分类：object
-责任：LineIndex 是 LineIndex 的object，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 LineIndex 下有效 id；写者唯一。
+责任：LineIndex 位于 selfhost/ct-ast/source/LineIndex.h.ct；字段：int *starts, int count, int cap 等 4 字段；实例方法 6、static 0。
+不变量：4 个字段在 LineIndex 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：LineIndex。
 生命周期：随 LineIndex；会话/行按入口或池管理。
 依赖及注入：由 LineIndex 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 LineIndex 方法；无新 get/singleton。
+对外接口：build, dispose, init, offset, pos, push。
 变化点：保持 object；写者收回 LineIndex；view 只读。
 模式：object（单元数据）。
 为什么是它：LineIndex 的职责单一，放在 LineIndex 下可共享上下文。

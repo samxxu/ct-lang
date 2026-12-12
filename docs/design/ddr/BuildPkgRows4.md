@@ -7,12 +7,12 @@
 类型：ct_LexToken
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
-责任：LexToken 是 Lexer.h.ct 的row，持有该子系统的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 LexerNs 下有效 id；写者唯一。
+责任：LexToken 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：int tok, TokView tokstr, long toknum 等 8 字段；实例方法 0、static 0。
+不变量：8 个字段在 LexerNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LexerNs。
 生命周期：随 LexerNs；会话/行按入口或池管理。
 依赖及注入：由 LexerNs 注入；不反向拥有 Symbols/Arena。
-对外接口：直接字段访问或 LexerNs 方法；无新 get/singleton。
+对外接口：直接字段访问。
 变化点：保持 row；写者收回 LexerNs；view 只读。
 模式：row（子系统数据）。
 为什么是它：LexToken 的职责单一，放在 LexerNs 下可共享上下文。
@@ -20,59 +20,59 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 LexerNs。
 结构后果：字段保持：int tok; TokView tokstr; long toknum; TokView toksuffix; int toktrunc; int tokovf; int tokline; int tokfloat。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：LexToken -> ct_LexToken。
+C 名映射：ct_LexToken -> ct_LexToken。
 
 ## ct_LexView
 
 类型：ct_LexView
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
-责任：LexView 是 Lexer.h.ct 的row，持有该子系统的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 LexerNs 下有效 id；写者唯一。
+责任：LexView 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char * src, int srclen, int pos 等 17 字段；实例方法 0、static 0。
+不变量：17 个字段在 LexerNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LexerNs。
 生命周期：随 LexerNs；会话/行按入口或池管理。
 依赖及注入：由 LexerNs 注入；不反向拥有 Symbols/Arena。
-对外接口：直接字段访问或 LexerNs 方法；无新 get/singleton。
+对外接口：直接字段访问。
 变化点：保持 row；写者收回 LexerNs；view 只读。
 模式：row（子系统数据）。
 为什么是它：LexView 的职责单一，放在 LexerNs 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LexerNs。
-结构后果：字段保持：const char * src; int srclen; int pos; int bol; int line; int tokstart; int lstart; int tok; long toknum; int tokline; int tokfloat; int toktrunc; int tokovf; const char * text_ptr; int text_len; cons。
+结构后果：字段保持：const char * src; int srclen; int pos; int bol; int line; int tokstart; int lstart; int tok; long toknum; int tokline; int tokfloat; int toktrunc; int tokovf; const char * text_ptr; int text_len; const char * suffix_ptr; int suffix_len。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：LexView -> ct_LexView。
+C 名映射：ct_LexView -> ct_LexView。
 
 ## ct_LexerNs
 
 类型：ct_LexerNs
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：object
-责任：LexerNs 是 Lexer.h.ct 的object，持有该子系统的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 LexerNs 下有效 id；写者唯一。
+责任：LexerNs 是 selfhost/ct-ast/lex/Lexer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LexerNs 提供。
+不变量：不持有状态；不复制 LexerNs 的字段；只做纯转发或名称锚点。
 状态归属：LexerNs。
-生命周期：随 LexerNs；会话/行按入口或池管理。
+生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 LexerNs 注入；不反向拥有 Symbols/Arena。
-对外接口：直接字段访问或 LexerNs 方法；无新 get/singleton。
-变化点：保持 object；写者收回 LexerNs；view 只读。
-模式：object（子系统数据）。
-为什么是它：LexerNs 的职责单一，放在 LexerNs 下可共享上下文。
+对外接口：num_accumulate。
+变化点：保持无状态；不新增字段/get/singleton。
+模式：0 字段静态命名空间/占位行。
+为什么是它：LexerNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LexerNs。
-结构后果：字段保持：none。
+结构后果：保持 none。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：LexerNs -> ct_LexerNs。
+C 名映射：ct_LexerNs -> ct_LexerNs。
 
 ## ct_LockBuffer
 
 类型：ct_LockBuffer
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：row
-责任：LockBuffer 是 PkgText.h.ct 的row，持有该子系统的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 PkgStore 下有效 id；写者唯一。
+责任：LockBuffer 位于 selfhost/ct-ast/pkg/PkgText.h.ct；字段：char *buf, int cap, int len 等 4 字段；实例方法 0、static 0。
+不变量：4 个字段在 PkgStore 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：PkgStore。
 生命周期：随 PkgStore；会话/行按入口或池管理。
 依赖及注入：由 PkgStore 注入；不反向拥有 Symbols/Arena。
-对外接口：直接字段访问或 PkgStore 方法；无新 get/singleton。
+对外接口：直接字段访问。
 变化点：保持 row；写者收回 PkgStore；view 只读。
 模式：row（子系统数据）。
 为什么是它：LockBuffer 的职责单一，放在 PkgStore 下可共享上下文。
@@ -80,19 +80,19 @@ C 名映射：LexerNs -> ct_LexerNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 PkgStore。
 结构后果：字段保持：char *buf; int cap; int len; int rows。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：LockBuffer -> ct_LockBuffer。
+C 名映射：ct_LockBuffer -> ct_LockBuffer。
 
 ## ct_ModuleBuild
 
 类型：ct_ModuleBuild
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：value
-责任：ModuleBuild 是 Module.h.ct 的value，持有该子系统的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 Module (g_mslices; ct_ModuleBuild is one of its slice objects) 下有效 id；写者唯一。
-状态归属：Module (g_mslices; ct_ModuleBuild is one of its slice objects)。
+责任：ModuleBuild 位于 selfhost/ct-ast/build/Module.h.ct；字段：void *m；实例方法 2、static 0。
+不变量：1 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
+状态归属：Module。
 生命周期：随 Module (g_mslices; ct_ModuleBuild is one of its slice objects)；会话/行按入口或池管理。
 依赖及注入：由 Module (g_mslices; ct_ModuleBuild is one of its slice objects) 注入；不反向拥有 Symbols/Arena。
-对外接口：直接字段访问或 Module (g_mslices; ct_ModuleBuild is one of its slice objects) 方法；无新 get/singleton。
+对外接口：br_lib, br_amalgam。
 变化点：保持 value；写者收回 Module (g_mslices; ct_ModuleBuild is one of its slice objects)；view 只读。
 模式：value（子系统数据）。
 为什么是它：ModuleBuild 的职责单一，放在 Module (g_mslices; ct_ModuleBuild is one of its slice objects) 下可共享上下文。
@@ -100,19 +100,19 @@ C 名映射：LockBuffer -> ct_LockBuffer。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module (g_mslices; ct_ModuleBuild is one of its slice objects)。
 结构后果：字段保持：void *m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ModuleBuild -> ct_ModuleBuild。
+C 名映射：ct_ModuleBuild -> ct_ModuleBuild。
 
 ## ct_ModuleCc
 
 类型：ct_ModuleCc
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
-责任：ModuleCc 是 Module.h.ct 的object，持有该子系统的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 Module 下有效 id；写者唯一。
+责任：ModuleCc 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m；实例方法 3、static 0。
+不变量：1 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
 依赖及注入：由 Module 注入；不反向拥有 Symbols/Arena。
-对外接口：直接字段访问或 Module 方法；无新 get/singleton。
+对外接口：cc_options, cc_options_free, br_cstd。
 变化点：保持 object；写者收回 Module；view 只读。
 模式：object（子系统数据）。
 为什么是它：ModuleCc 的职责单一，放在 Module 下可共享上下文。
@@ -120,19 +120,19 @@ C 名映射：ModuleBuild -> ct_ModuleBuild。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void * m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ModuleCc -> ct_ModuleCc。
+C 名映射：ct_ModuleCc -> ct_ModuleCc。
 
 ## ct_ModuleFinish
 
 类型：ct_ModuleFinish
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
-责任：ModuleFinish 是 Module.h.ct 的object，持有该子系统的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 Module 下有效 id；写者唯一。
+责任：ModuleFinish 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m；实例方法 4、static 0。
+不变量：1 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
 依赖及注入：由 Module 注入；不反向拥有 Symbols/Arena。
-对外接口：直接字段访问或 Module 方法；无新 get/singleton。
+对外接口：br_trim_builtin, br_copy_shim, br_ar_objects, br_finish。
 变化点：保持 object；写者收回 Module；view 只读。
 模式：object（子系统数据）。
 为什么是它：ModuleFinish 的职责单一，放在 Module 下可共享上下文。
@@ -140,19 +140,19 @@ C 名映射：ModuleCc -> ct_ModuleCc。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void * m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ModuleFinish -> ct_ModuleFinish。
+C 名映射：ct_ModuleFinish -> ct_ModuleFinish。
 
 ## ct_ModuleLayout
 
 类型：ct_ModuleLayout
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
-责任：ModuleLayout 是 Module.h.ct 的object，持有该子系统的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 Module 下有效 id；写者唯一。
+责任：ModuleLayout 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m；实例方法 8、static 0。
+不变量：1 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
 依赖及注入：由 Module 注入；不反向拥有 Symbols/Arena。
-对外接口：直接字段访问或 Module 方法；无新 get/singleton。
+对外接口：assign_layout_owners, inst_layout_owner, struct_header_form, inst_header_form, check_drop_visibility, check_ns_dir, keep_digest, cache_key_of。
 变化点：保持 object；写者收回 Module；view 只读。
 模式：object（子系统数据）。
 为什么是它：ModuleLayout 的职责单一，放在 Module 下可共享上下文。
@@ -160,4 +160,4 @@ C 名映射：ModuleFinish -> ct_ModuleFinish。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void * m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ModuleLayout -> ct_ModuleLayout。
+C 名映射：ct_ModuleLayout -> ct_ModuleLayout。

@@ -7,12 +7,12 @@
 类型：Option
 文件：lib/core/Option.h.ct
 分类：value
-责任：Option 是 Option 的value，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 Option 下有效 id；写者唯一。
+责任：Option 位于 lib/core/Option.h.ct；字段：int has, T value；实例方法 1、static 1。
+不变量：2 个字段在 Option 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Option。
 生命周期：随 Option；会话/行按入口或池管理。
 依赖及注入：由 Option 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 Option 方法；无新 get/singleton。
+对外接口：is_some,is_none,unwrap_or,unwrap,set,clear,release,retain。
 变化点：保持 value；写者收回 Option；view 只读。
 模式：value（单元数据）。
 为什么是它：Option 的职责单一，放在 Option 下可共享上下文。

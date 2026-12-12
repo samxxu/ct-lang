@@ -7,18 +7,18 @@
 类型：TypeInfer
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：row
-责任：TypeInfer 是 TypeInfer 的row，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 - (unit anchor; the inference host is ct_TypeInfer, row 482) 下有效 id；写者唯一。
-状态归属：- (unit anchor; the inference host is ct_TypeInfer, row 482)。
-生命周期：随 - (unit anchor; the inference host is ct_TypeInfer, row 482)；会话/行按入口或池管理。
+责任：TypeInfer 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInfer 提供。
+不变量：不持有状态；不复制 TypeInfer 的字段；只做纯转发或名称锚点。
+状态归属：TypeInfer。
+生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 - (unit anchor; the inference host is ct_TypeInfer, row 482) 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 - (unit anchor; the inference host is ct_TypeInfer, row 482) 方法；无新 get/singleton。
-变化点：保持 row；写者收回 - (unit anchor; the inference host is ct_TypeInfer, row 482)；view 只读。
-模式：row（单元数据）。
-为什么是它：TypeInfer 的职责单一，放在 - (unit anchor; the inference host is ct_TypeInfer, row 482) 下可共享上下文。
+对外接口：-。
+变化点：保持无状态；不新增字段/get/singleton。
+模式：0 字段静态命名空间/占位行。
+为什么是它：TypeInfer 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 - (unit anchor; the inference host is ct_TypeInfer, row 482)。
-结构后果：字段保持：int unused。
+结构后果：保持 int unused。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：TypeInfer -> TypeInfer。
 
@@ -27,12 +27,12 @@ C 名映射：TypeInfer -> TypeInfer。
 类型：ct_TypeInfer
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：object
-责任：TypeInfer 是 TypeInfer 的object，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 TypeInfer 下有效 id；写者唯一。
+责任：TypeInfer 位于 selfhost/ct-ast/semantics/TypeInfer.h.ct；字段：struct TypeCheck *ty；实例方法 8、static 1。
+不变量：1 个字段在 TypeInfer 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TypeInfer。
 生命周期：随 TypeInfer；会话/行按入口或池管理。
 依赖及注入：由 TypeInfer 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 TypeInfer 方法；无新 get/singleton。
+对外接口：tc_expr_type, tc_expr_ctype, tc_expr_type_text, tc_expr_index, tc_expr_addr, tc_expr_deref, tc_expr_member_or_arrow, ctype_member。
 变化点：保持 object；写者收回 TypeInfer；view 只读。
 模式：object（单元数据）。
 为什么是它：TypeInfer 的职责单一，放在 TypeInfer 下可共享上下文。
@@ -40,84 +40,84 @@ C 名映射：TypeInfer -> TypeInfer。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeInfer。
 结构后果：字段保持：struct TypeCheck *ty。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：TypeInfer -> ct_TypeInfer。
+C 名映射：ct_TypeInfer -> ct_TypeInfer。
 
 ## ct_TypeInferBox
 
 类型：ct_TypeInferBox
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：object
-责任：TypeInferBox 是 TypeInfer 的object，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 TypeInferBox 下有效 id；写者唯一。
+责任：TypeInferBox 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferBox 提供。
+不变量：不持有状态；不复制 TypeInferBox 的字段；只做纯转发或名称锚点。
 状态归属：TypeInferBox。
-生命周期：随 TypeInferBox；会话/行按入口或池管理。
+生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInferBox 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 TypeInferBox 方法；无新 get/singleton。
-变化点：保持 object；写者收回 TypeInferBox；view 只读。
-模式：object（单元数据）。
-为什么是它：TypeInferBox 的职责单一，放在 TypeInferBox 下可共享上下文。
+对外接口：tc_maybe_box; tc_mb_addr_ok; tc_mb_iface_array_ok。
+变化点：保持无状态；不新增字段/get/singleton。
+模式：0 字段静态命名空间/占位行。
+为什么是它：TypeInferBox 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeInferBox。
-结构后果：字段保持：none。
+结构后果：保持 none。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：TypeInferBox -> ct_TypeInferBox。
+C 名映射：ct_TypeInferBox -> ct_TypeInferBox。
 
 ## ct_TypeInferIface
 
 类型：ct_TypeInferIface
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：object
-责任：TypeInferIface 是 TypeInfer 的object，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 TypeInferIface 下有效 id；写者唯一。
+责任：TypeInferIface 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferIface 提供。
+不变量：不持有状态；不复制 TypeInferIface 的字段；只做纯转发或名称锚点。
 状态归属：TypeInferIface。
-生命周期：随 TypeInferIface；会话/行按入口或池管理。
+生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInferIface 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 TypeInferIface 方法；无新 get/singleton。
-变化点：保持 object；写者收回 TypeInferIface；view 只读。
-模式：object（单元数据）。
-为什么是它：TypeInferIface 的职责单一，放在 TypeInferIface 下可共享上下文。
+对外接口：tc_is_iface_type_text; tc_is_iface_type; tc_iface_ref_type_text; tc_iface_ref_type; tc_concrete_struct_text; tc_inst_method_ret_text。
+变化点：保持无状态；不新增字段/get/singleton。
+模式：0 字段静态命名空间/占位行。
+为什么是它：TypeInferIface 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeInferIface。
-结构后果：字段保持：none。
+结构后果：保持 none。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：TypeInferIface -> ct_TypeInferIface。
+C 名映射：ct_TypeInferIface -> ct_TypeInferIface。
 
 ## ct_TypeInferNode
 
 类型：ct_TypeInferNode
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：object
-责任：TypeInferNode 是 TypeInfer 的object，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 TypeInferNode 下有效 id；写者唯一。
+责任：TypeInferNode 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferNode 提供。
+不变量：不持有状态；不复制 TypeInferNode 的字段；只做纯转发或名称锚点。
 状态归属：TypeInferNode。
-生命周期：随 TypeInferNode；会话/行按入口或池管理。
+生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInferNode 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 TypeInferNode 方法；无新 get/singleton。
-变化点：保持 object；写者收回 TypeInferNode；view 只读。
-模式：object（单元数据）。
-为什么是它：TypeInferNode 的职责单一，放在 TypeInferNode 下可共享上下文。
+对外接口：tc_expr_adtctor; tc_expr_box; tc_expr_call; tc_expr_cast; tc_expr_fnum; tc_expr_mcall; tc_expr_newobj; tc_expr_num; tc_expr_sizeof; tc_expr_str; tc_expr_var; tc_template_carrier。
+变化点：保持无状态；不新增字段/get/singleton。
+模式：0 字段静态命名空间/占位行。
+为什么是它：TypeInferNode 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeInferNode。
-结构后果：字段保持：none。
+结构后果：保持 none。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：TypeInferNode -> ct_TypeInferNode。
+C 名映射：ct_TypeInferNode -> ct_TypeInferNode。
 
 ## ct_TypeInferNodeExtra
 
 类型：ct_TypeInferNodeExtra
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：object
-责任：TypeInferNodeExtra 是 TypeInfer 的object，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 TypeInferNodeExtra 下有效 id；写者唯一。
+责任：TypeInferNodeExtra 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferNodeExtra 提供。
+不变量：不持有状态；不复制 TypeInferNodeExtra 的字段；只做纯转发或名称锚点。
 状态归属：TypeInferNodeExtra。
-生命周期：随 TypeInferNodeExtra；会话/行按入口或池管理。
+生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInferNodeExtra 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 TypeInferNodeExtra 方法；无新 get/singleton。
-变化点：保持 object；写者收回 TypeInferNodeExtra；view 只读。
-模式：object（单元数据）。
-为什么是它：TypeInferNodeExtra 的职责单一，放在 TypeInferNodeExtra 下可共享上下文。
+对外接口：tc_expr_into; tc_expr_match; tc_format_value; tc_expr_ctype_text。
+变化点：保持无状态；不新增字段/get/singleton。
+模式：0 字段静态命名空间/占位行。
+为什么是它：TypeInferNodeExtra 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeInferNodeExtra。
-结构后果：字段保持：none。
+结构后果：保持 none。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：TypeInferNodeExtra -> ct_TypeInferNodeExtra。
+C 名映射：ct_TypeInferNodeExtra -> ct_TypeInferNodeExtra。

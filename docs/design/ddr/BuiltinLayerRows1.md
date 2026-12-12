@@ -7,12 +7,12 @@
 类型：BuiltinLayer
 文件：selfhost/ct-ast/build/BuiltinLayer.h.ct
 分类：object
-责任：BuiltinLayer 是 BuiltinLayer 的object，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 BuiltinLayer 下有效 id；写者唯一。
+责任：BuiltinLayer 位于 selfhost/ct-ast/build/BuiltinLayer.h.ct；字段：int unit[9], int live[9], int n；实例方法 9、static 3。
+不变量：3 个字段在 BuiltinLayer 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：BuiltinLayer。
 生命周期：随 BuiltinLayer；会话/行按入口或池管理。
 依赖及注入：由 BuiltinLayer 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 BuiltinLayer 方法；无新 get/singleton。
+对外接口：builtin_layer_init, builtin_layer_add, builtin_layer_count, builtin_layer_unit, builtin_layer_slot, builtin_layer_live, builtin_layer_set_live, builtin_layer_units, builtin_layer_lives。
 变化点：保持 object；写者收回 BuiltinLayer；view 只读。
 模式：object（单元数据）。
 为什么是它：BuiltinLayer 的职责单一，放在 BuiltinLayer 下可共享上下文。
@@ -27,12 +27,12 @@ C 名映射：BuiltinLayer -> BuiltinLayer。
 类型：ct_BuiltinLayerNs
 文件：selfhost/ct-ast/build/BuiltinLayer.h.ct
 分类：object
-责任：BuiltinLayer 是 BuiltinLayer 的object，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 BuiltinLayer 下有效 id；写者唯一。
+责任：BuiltinLayer 位于 selfhost/ct-ast/build/BuiltinLayer.h.ct；字段：int unit[9], int live[9], int n；实例方法 9、static 3。
+不变量：3 个字段在 BuiltinLayer 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：BuiltinLayer。
 生命周期：随 BuiltinLayer；会话/行按入口或池管理。
 依赖及注入：由 BuiltinLayer 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 BuiltinLayer 方法；无新 get/singleton。
+对外接口：builtin_layer_init, builtin_layer_add, builtin_layer_count, builtin_layer_unit, builtin_layer_slot, builtin_layer_live, builtin_layer_set_live, builtin_layer_units, builtin_layer_lives。
 变化点：保持 object；写者收回 BuiltinLayer；view 只读。
 模式：object（单元数据）。
 为什么是它：BuiltinLayer 的职责单一，放在 BuiltinLayer 下可共享上下文。

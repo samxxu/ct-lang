@@ -7,12 +7,12 @@
 类型：DeclWriter
 文件：selfhost/ct-ast/emit/DeclWriter.h.ct
 分类：value
-责任：DeclWriter 是 DeclWriter 的value，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 ct_EmitCfg 下有效 id；写者唯一。
+责任：DeclWriter 位于 selfhost/ct-ast/emit/DeclWriter.h.ct；字段：struct WriterContext * ctx, const char * life_proto_seen[256], int nlife_proto 等 7 字段；实例方法 49、static 0。
+不变量：7 个字段在 ct_EmitCfg 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：ct_EmitCfg。
 生命周期：随 ct_EmitCfg；会话/行按入口或池管理。
 依赖及注入：由 ct_EmitCfg 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 ct_EmitCfg 方法；无新 get/singleton。
+对外接口：init, dfail, dfail_from, emit_life_proto_reset, emit_life_proto_once, ensure_adt_layout_state, ensure_inst_layout_state, ensure_shell_emit_state, unit_init_needed, emit_type_decl, emit_inherent_proto_one, em_decl_enum …。
 变化点：保持 value；写者收回 ct_EmitCfg；view 只读。
 模式：value（单元数据）。
 为什么是它：DeclWriter 的职责单一，放在 ct_EmitCfg 下可共享上下文。

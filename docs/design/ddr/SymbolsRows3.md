@@ -7,12 +7,12 @@
 类型：FnParam
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：符号表元素：FnParam。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：FnParam 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *type, const char *dim, char ann；实例方法 0、static 0。
+不变量：3 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：直接字段访问。
 变化点：保持 row；不新增 get/singleton；写者收回 Symbols。
 模式：row（符号表数据/会话）。
 为什么是它：FnParam 是 Symbols 下的符号表元素，按值/索引组织最简单。
@@ -27,12 +27,12 @@ C 名映射：FnParam -> FnParam。
 类型：FnParamSet
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：符号表元素：FnParamSet。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：FnParamSet 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct FnParam *rows, int nrows, int cap；实例方法 0、static 0。
+不变量：3 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：直接字段访问。
 变化点：保持 row；不新增 get/singleton；写者收回 Symbols。
 模式：row（符号表数据/会话）。
 为什么是它：FnParamSet 是 Symbols 下的符号表元素，按值/索引组织最简单。
@@ -47,12 +47,12 @@ C 名映射：FnParamSet -> FnParamSet。
 类型：FnRegistry
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：函数注册行；持有 FnTable。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：FnRegistry 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct FnTable *ftab, int nfunc 等 8 字段；实例方法 1、static 0。
+不变量：8 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：map_param_row,find_func,resolve_func,ensure_fn_capacity,fn_at,fn_ptype,fn_pdim,fn_pann,fn_set_param,fn_copy_row,ensure_fn_param_capacity。
 变化点：保持 row；不新增 get/singleton；写者收回 Symbols。
 模式：row（符号表数据/会话）。
 为什么是它：FnRegistry 是 Symbols 下的符号表元素，按值/索引组织最简单。
@@ -67,12 +67,12 @@ C 名映射：FnRegistry -> FnRegistry。
 类型：FnTable
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：符号表元素：FnTable。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：FnTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Fn *rows, int nrows, int cap；实例方法 0、static 0。
+不变量：3 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：直接字段访问。
 变化点：保持 row；不新增 get/singleton；写者收回 Symbols。
 模式：row（符号表数据/会话）。
 为什么是它：FnTable 是 Symbols 下的符号表元素，按值/索引组织最简单。
@@ -87,12 +87,12 @@ C 名映射：FnTable -> FnTable。
 类型：GenericInst
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：符号表元素：GenericInst。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：GenericInst 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：int func, int row, const char *targ 等 8 字段；实例方法 0、static 0。
+不变量：8 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：直接字段访问。
 变化点：保持 row；不新增 get/singleton；写者收回 Symbols。
 模式：row（符号表数据/会话）。
 为什么是它：GenericInst 是 Symbols 下的符号表元素，按值/索引组织最简单。
@@ -107,12 +107,12 @@ C 名映射：GenericInst -> GenericInst。
 类型：ImplReg
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：other
-责任：符号表元素：ImplReg。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：ImplReg 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct StructImpl *rows, int nrows 等 4 字段；实例方法 7、static 0。
+不变量：4 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：grow, ct_impls, ct_impl_find, ct_impl_add, ct_impl_matches, ct_method_bind, impl_match。
 变化点：保持 other；不新增 get/singleton；写者收回 Symbols。
 模式：other（符号表数据/会话）。
 为什么是它：ImplReg 是 Symbols 下的符号表元素，按值/索引组织最简单。
@@ -127,12 +127,12 @@ C 名映射：ImplReg -> ImplReg。
 类型：ImportAliasTable
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：other
-责任：符号表元素：ImportAliasTable。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：ImportAliasTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct AliasRow *aliases, int nalias 等 4 字段；实例方法 9、static 0。
+不变量：4 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：add_meth_ann, meth_variadic, find_meth_ann, ensure_meth_ann_capacity, ensure_meth_ann_param_capacity, method_trait, method_trait_text, method_trait_amb, method_trait_amb_text。
 变化点：保持 other；不新增 get/singleton；写者收回 Symbols。
 模式：other（符号表数据/会话）。
 为什么是它：ImportAliasTable 是 Symbols 下的符号表元素，按值/索引组织最简单。
@@ -147,12 +147,12 @@ C 名映射：ImportAliasTable -> ImportAliasTable。
 类型：InstReg
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：other
-责任：符号表元素：InstReg。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：InstReg 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct StructInst *rows, int nrows 等 4 字段；实例方法 5、static 0。
+不变量：4 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：grow, ct_insts, ct_inst_find, ct_inst_add, ct_inst_resolve。
 变化点：保持 other；不新增 get/singleton；写者收回 Symbols。
 模式：other（符号表数据/会话）。
 为什么是它：InstReg 是 Symbols 下的符号表元素，按值/索引组织最简单。

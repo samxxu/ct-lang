@@ -7,18 +7,18 @@
 类型：Adt
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：符号表元素：Adt。
-不变量：id/计数/容量一致；跨行引用必须是同一 AdtReg 下有效 id；行只由 AdtReg 分配。
+责任：Adt 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *full, int nvariants 等 15 字段；实例方法 0、static 0。
+不变量：15 个字段在 AdtReg 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：AdtReg。
 生命周期：随 AdtReg；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 AdtReg 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 AdtReg 的方法。
+对外接口：直接字段访问。
 变化点：保持 row；不新增 get/singleton；写者收回 AdtReg。
 模式：row（符号表数据/会话）。
 为什么是它：Adt 是 AdtReg 下的符号表元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建独立对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做额外 singleton，因为生命周期随 AdtReg。
-结构后果：字段保持：const char *name; const char *full; int nvariants; int vcap; struct AdtVariant *variants; int is_pub; int owner; char path[1024]; int line; int is_template; int ntparams; const char **tparams; int tcap; int tmpl; int emi。
+结构后果：字段保持：const char *name; const char *full; int nvariants; int vcap; struct AdtVariant *variants; int is_pub; int owner; char path[1024]; int line; int is_template; int ntparams; const char **tparams; int tcap; int tmpl; int emitted。
 测试策略：符号表夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
 C 名映射：Adt -> Adt。
 
@@ -27,12 +27,12 @@ C 名映射：Adt -> Adt。
 类型：AdtField
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：符号表元素：AdtField。
-不变量：id/计数/容量一致；跨行引用必须是同一 AdtVariant 下有效 id；行只由 AdtVariant 分配。
+责任：AdtField 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *type；实例方法 0、static 0。
+不变量：2 个字段在 AdtVariant 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：AdtVariant。
 生命周期：随 AdtVariant；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 AdtVariant 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 AdtVariant 的方法。
+对外接口：直接字段访问。
 变化点：保持 row；不新增 get/singleton；写者收回 AdtVariant。
 模式：row（符号表数据/会话）。
 为什么是它：AdtField 是 AdtVariant 下的符号表元素，按值/索引组织最简单。
@@ -47,12 +47,12 @@ C 名映射：AdtField -> AdtField。
 类型：AdtReg
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：符号表元素：AdtReg。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：AdtReg 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct Adt *rows, int nrows 等 4 字段；实例方法 13、static 0。
+不变量：4 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：ct_adts, ct_adt_find, ct_adt_add, ct_adt_add_variant, ct_adt_add_field, ct_adt_variant, ct_adt_has_variant, ct_adt_set_template, ct_adt_add_tparam, ct_adt_inst_add, ensure, ensure_variants …。
 变化点：保持 row；不新增 get/singleton；写者收回 Symbols。
 模式：row（符号表数据/会话）。
 为什么是它：AdtReg 是 Symbols 下的符号表元素，按值/索引组织最简单。
@@ -67,18 +67,18 @@ C 名映射：AdtReg -> AdtReg。
 类型：AdtTable
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：符号表元素：AdtTable。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：AdtTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct Trait *traits, int ntraits 等 14 字段；实例方法 12、static 1。
+不变量：14 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：find_struct, sindex_build, sindex_put, sindex_drop, add_struct, struct_at, struct_field_at, ensure_struct_capacity, ensure_struct_field_capacity, add_struct_inst, struct_mixed_vis, adt_from_type。
 变化点：保持 row；不新增 get/singleton；写者收回 Symbols。
 模式：row（符号表数据/会话）。
 为什么是它：AdtTable 是 Symbols 下的符号表元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建独立对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做额外 singleton，因为生命周期随 Symbols。
-结构后果：字段保持：struct Symbols *owner; struct Trait *traits; int ntraits; int traitscap; struct StructTable *stab; int nstructs; int nstruct_inst; int *sindex; int sindexcap; struct MethAnn *meth; int methcap; int nmeth; int builtin_tmp。
+结构后果：字段保持：struct Symbols *owner; struct Trait *traits; int ntraits; int traitscap; struct StructTable *stab; int nstructs; int nstruct_inst; int *sindex; int sindexcap; struct MethAnn *meth; int methcap; int nmeth; int builtin_tmpl_hi; struct Registries *regs。
 测试策略：符号表夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
 C 名映射：AdtTable -> AdtTable。
 
@@ -87,12 +87,12 @@ C 名映射：AdtTable -> AdtTable。
 类型：AdtVariant
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：符号表元素：AdtVariant。
-不变量：id/计数/容量一致；跨行引用必须是同一 Adt 下有效 id；行只由 Adt 分配。
+责任：AdtVariant 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *cname, int nfields 等 7 字段；实例方法 0、static 0。
+不变量：7 个字段在 Adt 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Adt。
 生命周期：随 Adt；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Adt 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Adt 的方法。
+对外接口：直接字段访问。
 变化点：保持 row；不新增 get/singleton；写者收回 Adt。
 模式：row（符号表数据/会话）。
 为什么是它：AdtVariant 是 Adt 下的符号表元素，按值/索引组织最简单。
@@ -107,12 +107,12 @@ C 名映射：AdtVariant -> AdtVariant。
 类型：AliasExport
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：session
-责任：类型别名导出会话；owner+table 视图。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：AliasExport 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct AliasTable *table；实例方法 10、static 0。
+不变量：2 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：find_type_alias, begin_type_alias, finish_type_alias, abort_type_alias, add_forward_type_alias, add_visible_type_alias, find_global_type_alias, expand_type_alias_text, expand_type_text_text, resolve_exported_type_aliases。
 变化点：保持 session；不新增 get/singleton；写者收回 Symbols。
 模式：session（符号表数据/会话）。
 为什么是它：AliasExport 是 Symbols 下的符号表元素，按值/索引组织最简单。
@@ -127,12 +127,12 @@ C 名映射：AliasExport -> AliasExport。
 类型：AliasRow
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：符号表元素：AliasRow。
-不变量：id/计数/容量一致；跨行引用必须是同一 ImportAliasTable 下有效 id；行只由 ImportAliasTable 分配。
+责任：AliasRow 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *full, const char *target 等 4 字段；实例方法 0、static 0。
+不变量：4 个字段在 ImportAliasTable 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ImportAliasTable。
 生命周期：随 ImportAliasTable；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 ImportAliasTable 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 ImportAliasTable 的方法。
+对外接口：直接字段访问。
 变化点：保持 row；不新增 get/singleton；写者收回 ImportAliasTable。
 模式：row（符号表数据/会话）。
 为什么是它：AliasRow 是 ImportAliasTable 下的符号表元素，按值/索引组织最简单。
@@ -147,12 +147,12 @@ C 名映射：AliasRow -> AliasRow。
 类型：AliasTable
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：符号表元素：AliasTable。
-不变量：id/计数/容量一致；跨行引用必须是同一 Symbols 下有效 id；行只由 Symbols 分配。
+责任：AliasTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct TypeAlias *taliases, int ntalias 等 10 字段；实例方法 8、static 0。
+不变量：10 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
-对外接口：直接字段访问；无方法或仅 Symbols 的方法。
+对外接口：find_trait, add_trait, ensure_trait_table_capacity, ensure_trait_capacity, ensure_meth_param_capacity, ensure_tmpl_field_capacity, trait_inst, impl_use_concrete。
 变化点：保持 row；不新增 get/singleton；写者收回 Symbols。
 模式：row（符号表数据/会话）。
 为什么是它：AliasTable 是 Symbols 下的符号表元素，按值/索引组织最简单。

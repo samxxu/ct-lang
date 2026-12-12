@@ -7,12 +7,12 @@
 类型：Map
 文件：lib/core/String.h.ct,lib/core/Vec.h.ct
 分类：value
-责任：Map 是 Vec 的value，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 Map 下有效 id；写者唯一。
+责任：Map 位于 lib/core/String.h.ct,lib/core/Vec.h.ct；字段：struct ct_buf *h；实例方法 1、static 1。
+不变量：1 个字段在 Map 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Map。
 生命周期：随 Map；会话/行按入口或池管理。
 依赖及注入：由 Map 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 Map 方法；无新 get/singleton。
+对外接口：put,get,at,has,remove,clear,release,len,entry,retain。
 变化点：保持 value；写者收回 Map；view 只读。
 模式：value（单元数据）。
 为什么是它：Map 的职责单一，放在 Map 下可共享上下文。

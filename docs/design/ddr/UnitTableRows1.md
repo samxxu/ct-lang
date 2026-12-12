@@ -7,12 +7,12 @@
 类型：UnitTable
 文件：selfhost/ct-ast/program/UnitTable.h.ct
 分类：row
-责任：UnitTable 是 UnitTable 的row，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 Program 下有效 id；写者唯一。
+责任：UnitTable 位于 selfhost/ct-ast/program/UnitTable.h.ct；字段：struct Unit *units, int nunits, int unitcap；实例方法 0、static 0。
+不变量：3 个字段在 Program 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Program。
 生命周期：随 Program；会话/行按入口或池管理。
 依赖及注入：由 Program 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 Program 方法；无新 get/singleton。
+对外接口：直接字段访问。
 变化点：保持 row；写者收回 Program；view 只读。
 模式：row（单元数据）。
 为什么是它：UnitTable 的职责单一，放在 Program 下可共享上下文。

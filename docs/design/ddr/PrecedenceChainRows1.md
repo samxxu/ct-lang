@@ -7,12 +7,12 @@
 类型：PrecedenceChain
 文件：selfhost/ct-ast/grammar/PrecedenceChain.h.ct
 分类：row
-责任：PrecedenceChain 是 PrecedenceChain 的row，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 Expr 下有效 id；写者唯一。
+责任：PrecedenceChain 位于 selfhost/ct-ast/grammar/PrecedenceChain.h.ct；字段：int depth, int max；实例方法 0、static 0。
+不变量：2 个字段在 Expr 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Expr。
 生命周期：随 Expr；会话/行按入口或池管理。
 依赖及注入：由 Expr 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 Expr 方法；无新 get/singleton。
+对外接口：直接字段访问。
 变化点：保持 row；写者收回 Expr；view 只读。
 模式：row（单元数据）。
 为什么是它：PrecedenceChain 的职责单一，放在 Expr 下可共享上下文。

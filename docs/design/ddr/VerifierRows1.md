@@ -7,12 +7,12 @@
 类型：Verifier
 文件：selfhost/ct-ast/tir/Verifier.h.ct
 分类：namespace
-责任：Verifier 是 Verifier 的namespace，持有该单元的一小块状态/数据。
-不变量：计数/容量一致；跨行引用必须是同一 Verifier 下有效 id；写者唯一。
+责任：Verifier 位于 selfhost/ct-ast/tir/Verifier.h.ct；字段：int errors, int quiet；实例方法 1、static 1。
+不变量：2 个字段在 Verifier 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Verifier。
 生命周期：随 Verifier；会话/行按入口或池管理。
 依赖及注入：由 Verifier 注入；不反向拥有上游宿主。
-对外接口：直接字段访问或 Verifier 方法；无新 get/singleton。
+对外接口：set_quiet,error_count,run,fail,decl_kind,check_types,check_value_class,check_targets,check_instances。
 变化点：保持 namespace；写者收回 Verifier；view 只读。
 模式：namespace（单元数据）。
 为什么是它：Verifier 的职责单一，放在 Verifier 下可共享上下文。

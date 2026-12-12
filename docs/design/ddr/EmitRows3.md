@@ -7,12 +7,12 @@
 类型：ct_EmitCall
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitCall 是 Emit 子系统的session，负责发射期数据/会话/命名空间的一小块。
-不变量：计数/容量一致；跨行引用必须是同一 Emitter 下有效 id；写者唯一。
+责任：EmitCall 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 Emitter 注入；不反向拥有 Emitter/WriterContext。
-对外接口：直接字段访问或 Emitter 方法；无新 get/singleton。
+对外接口：em_expr_call,em_expr_mcall,em_mc_own_args,em_mc_aux5,em_mc_aux12,em_mc_aux6。
 变化点：保持 session；写者收回 Emitter；view 只读。
 模式：session（Emit 数据/会话）。
 为什么是它：EmitCall 的职责单一，放在 Emitter 下可共享发射上下文。
@@ -20,19 +20,19 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：EmitCall -> ct_EmitCall。
+C 名映射：ct_EmitCall -> ct_EmitCall。
 
 ## ct_EmitCallTail
 
 类型：ct_EmitCallTail
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：value
-责任：EmitCallTail 是 Emit 子系统的value，负责发射期数据/会话/命名空间的一小块。
-不变量：计数/容量一致；跨行引用必须是同一 Emitter 下有效 id；写者唯一。
+责任：EmitCallTail 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 Emitter 注入；不反向拥有 Emitter/WriterContext。
-对外接口：直接字段访问或 Emitter 方法；无新 get/singleton。
+对外接口：em_mc_aux7,em_mc_aux9,em_mc_aux11,em_mc_tail。
 变化点：保持 value；写者收回 Emitter；view 只读。
 模式：value（Emit 数据/会话）。
 为什么是它：EmitCallTail 的职责单一，放在 Emitter 下可共享发射上下文。
@@ -40,19 +40,19 @@ C 名映射：EmitCall -> ct_EmitCall。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：EmitCallTail -> ct_EmitCallTail。
+C 名映射：ct_EmitCallTail -> ct_EmitCallTail。
 
 ## ct_EmitClosure
 
 类型：ct_EmitClosure
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：value
-责任：EmitClosure 是 Emit 子系统的value，负责发射期数据/会话/命名空间的一小块。
-不变量：计数/容量一致；跨行引用必须是同一 Emitter 下有效 id；写者唯一。
+责任：EmitClosure 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 Emitter 注入；不反向拥有 Emitter/WriterContext。
-对外接口：直接字段访问或 Emitter 方法；无新 get/singleton。
+对外接口：emit_closure_arg,emit_closure_decl,emit_closure_env,emit_closure_fn,emit_closure_values。
 变化点：保持 value；写者收回 Emitter；view 只读。
 模式：value（Emit 数据/会话）。
 为什么是它：EmitClosure 的职责单一，放在 Emitter 下可共享发射上下文。
@@ -60,19 +60,19 @@ C 名映射：EmitCallTail -> ct_EmitCallTail。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：EmitClosure -> ct_EmitClosure。
+C 名映射：ct_EmitClosure -> ct_EmitClosure。
 
 ## ct_EmitCond
 
 类型：ct_EmitCond
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitCond 是 Emit 子系统的session，负责发射期数据/会话/命名空间的一小块。
-不变量：计数/容量一致；跨行引用必须是同一 Emitter 下有效 id；写者唯一。
+责任：EmitCond 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 Emitter 注入；不反向拥有 Emitter/WriterContext。
-对外接口：直接字段访问或 Emitter 方法；无新 get/singleton。
+对外接口：cond_has_hoist,lower_conditionals,cond_result_ctype,leaf_assign,lower_bool_into,lower_value_into,lower_cond_node,lower_cond_to_var。
 变化点：保持 session；写者收回 Emitter；view 只读。
 模式：session（Emit 数据/会话）。
 为什么是它：EmitCond 的职责单一，放在 Emitter 下可共享发射上下文。
@@ -80,19 +80,19 @@ C 名映射：EmitClosure -> ct_EmitClosure。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：EmitCond -> ct_EmitCond。
+C 名映射：ct_EmitCond -> ct_EmitCond。
 
 ## ct_EmitControl
 
 类型：ct_EmitControl
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitControl 是 Emit 子系统的session，负责发射期数据/会话/命名空间的一小块。
-不变量：计数/容量一致；跨行引用必须是同一 Emitter 下有效 id；写者唯一。
+责任：EmitControl 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 Emitter 注入；不反向拥有 Emitter/WriterContext。
-对外接口：直接字段访问或 Emitter 方法；无新 get/singleton。
+对外接口：em_node_if,em_node_for,em_node_foreach,em_node_while,em_node_dowhile,em_node_loop,em_node_switch。
 变化点：保持 session；写者收回 Emitter；view 只读。
 模式：session（Emit 数据/会话）。
 为什么是它：EmitControl 的职责单一，放在 Emitter 下可共享发射上下文。
@@ -100,19 +100,19 @@ C 名映射：EmitCond -> ct_EmitCond。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：EmitControl -> ct_EmitControl。
+C 名映射：ct_EmitControl -> ct_EmitControl。
 
 ## ct_EmitExpr
 
 类型：ct_EmitExpr
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitExpr 是 Emit 子系统的session，负责发射期数据/会话/命名空间的一小块。
-不变量：计数/容量一致；跨行引用必须是同一 Emitter 下有效 id；写者唯一。
+责任：EmitExpr 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e, int bypass_node；实例方法 1、static 0。
+不变量：2 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 Emitter 注入；不反向拥有 Emitter/WriterContext。
-对外接口：直接字段访问或 Emitter 方法；无新 get/singleton。
+对外接口：emit_type_name,emit_type_name_dims,emit_ref_arg,emit_value_for,emit_cond,emit_indent,emit_expr,emit_outconv,em_expr_slice_get,em_expr_slice_index,em_expr_slice_range。
 变化点：保持 session；写者收回 Emitter；view 只读。
 模式：session（Emit 数据/会话）。
 为什么是它：EmitExpr 的职责单一，放在 Emitter 下可共享发射上下文。
@@ -120,19 +120,19 @@ C 名映射：EmitControl -> ct_EmitControl。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e; int bypass_node。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：EmitExpr -> ct_EmitExpr。
+C 名映射：ct_EmitExpr -> ct_EmitExpr。
 
 ## ct_EmitExprKind
 
 类型：ct_EmitExprKind
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitExprKind 是 Emit 子系统的session，负责发射期数据/会话/命名空间的一小块。
-不变量：计数/容量一致；跨行引用必须是同一 Emitter 下有效 id；写者唯一。
+责任：EmitExprKind 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 Emitter 注入；不反向拥有 Emitter/WriterContext。
-对外接口：直接字段访问或 Emitter 方法；无新 get/singleton。
+对外接口：em_expr_addr,em_expr_adtctor,em_expr_arrow,em_expr_assign,em_expr_bin,em_expr_bin_comma,em_expr_box,em_expr_cast,em_expr_compound,em_expr_deref,em_expr_fnum,em_expr_index,em_expr_into,em_expr_into_self,em_expr_member,em_expr_newobj,em_expr_num,em_expr_offsetof,em_expr_opt,em_expr_post,em_expr_pre,em_expr_raw,em_expr_sizeof,em_expr_tern,em_expr_unary,em_expr_vaarg。
 变化点：保持 session；写者收回 Emitter；view 只读。
 模式：session（Emit 数据/会话）。
 为什么是它：EmitExprKind 的职责单一，放在 Emitter 下可共享发射上下文。
@@ -140,19 +140,19 @@ C 名映射：EmitExpr -> ct_EmitExpr。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：EmitExprKind -> ct_EmitExprKind。
+C 名映射：ct_EmitExprKind -> ct_EmitExprKind。
 
 ## ct_EmitFunc
 
 类型：ct_EmitFunc
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitFunc 是 Emit 子系统的session，负责发射期数据/会话/命名空间的一小块。
-不变量：计数/容量一致；跨行引用必须是同一 Emitter 下有效 id；写者唯一。
+责任：EmitFunc 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 Emitter 注入；不反向拥有 Emitter/WriterContext。
-对外接口：直接字段访问或 Emitter 方法；无新 get/singleton。
+对外接口：em_node_func,em_node_ret。
 变化点：保持 session；写者收回 Emitter；view 只读。
 模式：session（Emit 数据/会话）。
 为什么是它：EmitFunc 的职责单一，放在 Emitter 下可共享发射上下文。
@@ -160,4 +160,4 @@ C 名映射：EmitExprKind -> ct_EmitExprKind。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：EmitFunc -> ct_EmitFunc。
+C 名映射：ct_EmitFunc -> ct_EmitFunc。
