@@ -2,7 +2,9 @@
 
 > 依据：[D-090](../decisions/D-090.md) §4「基线表 TModule 单行更新 + S1-06 判定表
 > （含第 94 个方法列名）」；[D-087](../decisions/D-087.md) §7。
-> 性质：S1-06 复核证据；不改源码，不批量改基线。签收归 REV `review-p42`。
+> 性质：S1-06 复核证据；不改源码，不批量改基线。REV `review-p42` 已复核
+> （2026-12-12，[报告](../reviews/2026-12-12-oo-s1-06-rev.md) §4）：无“第 94 个方法”，
+> 方法列为 49，见 §1 更正。
 
 ## 1 实测与拆分
 
@@ -16,17 +18,17 @@ TModule fields=6 methods=94 baseline=94 delta=+0
 
 | 组 | 数量 | 内容 |
 | --- | ---: | --- |
-| 原有构造/查找/发射面 | 41 | `tir_reserve`、`tmod_new_*`、`tmod_*_add_*`、`tmod_find_*`、`tmod_report`、`graph_view_node`/`graph_view_edge` 等 |
-| `get` + 6 个 const view | 7 | `get`、`stats_view`、`files_view`、`pools_view`、`body_view`、`adt_view`、`graph_view` |
+| 既有方法面（DDR 方法列） | 49 | 5 static（含 `get`）+ 44 instance（含 6 个 `*_view` 与 `graph_has_cycle`）；`tir_reserve`、`tmod_new_*`、`tmod_*_add_*`、`tmod_find_*`、`tmod_report` 等 |
 | S1-03 写行为方法（setter） | 41 | expr 12、stmt 9、var 10、decl 9、struct 1 |
 | S1-03 计数器 | 4 | `tmod_stat_fallback_type_inc`、`tmod_stat_unknown_target_inc`、`tmod_stat_void_expr_inc`、`tmod_stat_raw_expr_inc` |
-| `graph_has_cycle` | 1 | S1-01 收回 `TModule`（`5eac6e567`） |
-| **合计** | **94** | |
+| **合计** | **94** | 49 + 45 |
 
-**第 94 个方法是 `graph_has_cycle`。** D-090 §1 的算式 `48 + 41 + 4 = 93` 把
-S1-01 的 48 理解为“41 原有面 + 7 `get`/view”，漏计了同批交付的
-`graph_has_cycle`；该方法的交付证据是 `5eac6e567`（S1-01），不属 S1-03 的
-41 setter + 4 计数器。
+**更正（REV 2026-12-12，报告 §4）：不存在“第 94 个方法”。** DDR 方法列是
+**5 static（含 `get`）+ 44 instance（含 6 个 `*_view` 与 `graph_has_cycle`）= 49**；
+S1-03 新增 41 setter + 4 计数器 = 45；49 + 45 = 94。D-090 §1 的
+`48 + 41 + 4 = 93` 来自 DDR 验收文本“43 instance”的笔误（列里是 44）；
+`graph_has_cycle` 已在 49 内，不是被漏计的第 94 个。基线 94 不受影响。
+DEV 先前“48 + 7 + 1 + 41 + 4”的拆法只是把同一个 49 拆成了 48+1，归因表述错误。
 
 ## 2 基线落点
 
@@ -64,8 +66,9 @@ TModule 行已转绿（`delta=+0`）；其余 6 条即 D-090 §2.5 所指的原�
 （AmalgamTrim、Parser、LowerSession、PkgInstall、OwnDecl、OwnType），
 按 SH-178/179/180 与 B6b 轨道处理，不在本条内改。
 
-## 4 待 REV 复核
+## 4 REV 复核（2026-12-12，`review-p42`）
 
-- [ ] 94 的拆分与第 94 个方法 `graph_has_cycle` 列名；
-- [ ] `row/94` vs D-090 字面 `host/94` 的 kind 口径（如需改 kind，先改 `types.tsv`）；
-- [ ] 基线只降不升（94 为棘轮起点）。
+- [x] 94 的拆分：REV 更正为 49 + 45；无“第 94 个方法”（见 §1 与复核报告 §4）；
+- [x] `row/94` 口径：REV 接受；D-090 的 `host/94` 读作“目标 kind=host + 实测 94”，
+      kind 迁移另事（改 `types.tsv`，D-090 未授权），不在 S1-06 内做；
+- [ ] 基线只降不升（94 为棘轮起点）——S5/S7 轨道继续跟踪。
