@@ -84,7 +84,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S1-05：done（默认 strict `1895 passed / 0 failed / 6 skipped`；6 红为仓内 `TMPDIR` 假红）；
 - S1-06：done（REV `review-p42` PASS 2026-12-12；EDITOR `judge-p39-2` 复签 2026-12-12）；**S1 已收口**（OO 维护程序，不 bump），S2 可开工；
 - S2-01～S2-04：done（S2-04 REV `review-p42` PASS 2026-12-12）；S3 已开工；
-- S3-01～S3-03：done（批次代码）；S3-04：**FAIL**（REV 2026-12-13：D-092 覆盖 + `module.toml` 残留 + static deviation 未签）；**S3 未收口，S4 不开工**；
+- S3-01～S3-04：done（S3-04 REV `review-p42` PASS 2026-12-13，R2）；**S3 已收口，S4 可开工**；
 - S4–S7：未开工；
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
 - LANG-63/67/70/71：verified。
@@ -105,7 +105,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | S3-01 | TIR/TGraph facade | DEV | 2 个 facade 删除 | **done**：`ct_TgNs`→`ct_layers`（8 实例方法，`337ea0319`）、`ct_TirEntry`→`TirEntry`（4 实例 + get + static pure，`595543773`）；seed 两轮、默认 strict check-ast 1895/0/6、type_cap 6、oo-view 0、oo-ddr 516/39 |
 | S3-02 | Expr/grammar A | DEV | 4 个 facade 删除 | **done**：`ct_ExprAdtCtorNs`→`ExprNew`（`304cb7d38`）、`ct_ExprCallCheckNs`→`ExprBinding`（`d5334ade2`）、Closure+Instantiate host-only namespace 删除（`2c4c74b4a`）；D-093 基线；每批 seed/check-ast 1895/0/6 绿；S3-03 下一项 |
 | S3-03 | Expr/grammar B | DEV | 4 个 facade 删除 | **done**：`ct_ExprOptionalNs`→目标（`552106a8f`）、ParserApi/ParserCall namespace 删除 + 21 static 并入 `Parser`（`42e0e671d`）、`ct_ExprTypesNs` 删除 + 6 ck_* static + get（`9648893c7`）；D-093 基线；每批 seed/check-ast 1895/0/6 绿；static 偏差与 SH-182 留 S3-04 REV 复核 |
-| S3-04 | 批 1 编译 | DEV | check-ast 0 failed | **FAIL**（REV 2026-12-13）：D-092 被覆盖（原 push discipline 丢失，需恢复并新建 D-093）；`grammar`/`tir` 的 `module.toml` 仍列 10 个已删 facade（`grep` 各 1，批次验收未过）；static-on-host 未登记签字 deviation。**修复进展**：D-092 已恢复、D-093 另立、module.toml 两面清理（`2bc8aef1a`，seed+check-ast 绿）；待 `deviation: s3-static-on-host` 用户签字后重审。详见 [报告](../reviews/2026-12-13-oo-s3-04-rev.md) |
+| S3-04 | 批 1 编译 | DEV | check-ast 0 failed | **done**（REV PASS 2026-12-13，R2）：D-092 恢复（与 `304cb7d38^` sha 一致）+ D-093 另立（写明不取代 D-092）；`module.toml` 10 个已删 facade `grep`=0；`deviation: s3-static-on-host` 用户签；g0/check-docs/oo-ddr 513/42/type-cap 5/view 6 项 0；DEV strict `1895/0/6` + REV 抽跑 4 夹具全绿。报告 [2026-12-13-oo-s3-04-rev.md](../reviews/2026-12-13-oo-s3-04-rev.md) |
 
 ## 10 S4 facade 批 2（04-12～04-30）
 
