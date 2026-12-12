@@ -514,7 +514,6 @@ struct tir_TirPools;
 struct tir_TirBody;
 struct tir_TirAdt;
 struct tir_TModule;
-struct tir_ct_TmodLinks;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -654,7 +653,7 @@ int ct_lir_LowerSession_lw_stmt_match(struct lir_LowerSession *, struct tir_ct_t
 /* selfhost/ct-ast/lir/LowerStmt.h.ct:406 */
 static int ct_lir_LowerSession_lir_LwStmtRec_lw_block_finish(void *self, int tsid, int blk, int kind) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tstmt * s = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(tsid - 1)]);
+    struct tir_ct_tstmt * s = (&ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(tsid - 1)]);
     int loop = (((kind == LB_WHILE_BODY) || (kind == LB_FOR_BODY)) || (kind == LB_DO_BODY));
     if (_self->flags.aborted)     {
         return 0;
@@ -733,13 +732,13 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_emit_hoists(void *self, int bloc
             if (((k == 3) && (hs.blk > 0)))             {
                 int j;
                 int t = hs.blk;
-                if (((t <= 0) || (t > ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nexprs)))                 {
+                if (((t <= 0) || (t > ct_tir_TModule_pools_view(_self->cursor.m)->nexprs)))                 {
                     _self->flags.aborted = 1;
                     return (-1);
                 }
-                for (j = 1; j < ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t - 1)].nkids; j++)                 {
+                for (j = 1; j < ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t - 1)].nkids; j++)                 {
                     int ss = 0;
-                    if (_self->__lir_lwstmtrec_vptr->lw_one_stmt(_self, ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t - 1)].kids[j], block, (&ss)) != 0)                     {
+                    if (_self->__lir_lwstmtrec_vptr->lw_one_stmt(_self, ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t - 1)].kids[j], block, (&ss)) != 0)                     {
                         return (-1);
                     }
                     if (((ss > 0) && (ct_lir_ct_LmodBody_lmod_block_add_stmt(_self->cursor.l, block, ss) != 0)))                     {
@@ -758,11 +757,11 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_fill_block(void *self, int tsid,
     struct lir_LowerSession *_self = self;
     struct tir_ct_tstmt * s;
     int i;
-    if (((tsid <= 0) || (tsid > ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nstmts)))     {
+    if (((tsid <= 0) || (tsid > ct_tir_TModule_pools_view(_self->cursor.m)->nstmts)))     {
         ct_lir_LowerSession_lw_abort(_self, "L935");
         return (-1);
     }
-    s = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(tsid - 1)]);
+    s = (&ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(tsid - 1)]);
     for (i = 0; i < s->nkids; i++)     {
         int sid;
         if (_self->flags.aborted)         {
@@ -810,11 +809,11 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_one_stmt(void *self, int tsid, i
     if (_self->flags.aborted)     {
         return 0;
     }
-    if (((tsid <= 0) || (tsid > ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nstmts)))     {
+    if (((tsid <= 0) || (tsid > ct_tir_TModule_pools_view(_self->cursor.m)->nstmts)))     {
         ct_lir_LowerSession_lw_abort(_self, "L728");
         return 0;
     }
-    s = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(tsid - 1)]);
+    s = (&ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(tsid - 1)]);
     if (getenv("CT_LIR_DEBUG"))     {
         fprintf(stderr, "lir: stmt %d kind=%d kids=%d\n", tsid, s->kind, s->nkids);
     }
@@ -980,11 +979,11 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_decl(void *self, struct tir
     struct tir_ct_tvar * v;
     const char * sp;
     const char * init_text = 0;
-    if (((s->aux <= 0) || (s->aux > ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->nvars)))     {
+    if (((s->aux <= 0) || (s->aux > ct_tir_TModule_body_view(_self->cursor.m)->nvars)))     {
         ct_lir_LowerSession_lw_abort(_self, "L738");
         return 0;
     }
-    v = (&ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->vars[(s->aux - 1)]);
+    v = (&ct_tir_TModule_body_view(_self->cursor.m)->vars[(s->aux - 1)]);
     if (getenv("CT_LIR_DEBUG"))     {
         fprintf(stderr, "lir: decl var '%s' type='%s' kids=%d\n", (v->name ? v->name : ""), ct_tir_TModule_tmod_cspell(_self->cursor.m, v->type), s->nkids);
     }
@@ -1013,7 +1012,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_decl(void *self, struct tir
         return 0;
     }
     if (s->nkids == 1)     {
-        struct tir_ct_texpr * ct = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
+        struct tir_ct_texpr * ct = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
         if (ct->kind == TK_CLOSURE)         {
             if (ct_lir_LowerSession_lw_closure_register(_self, v->name, (int)(ct->num)) != 0)             {
                 ct_lir_LowerSession_lw_abort(_self, "Lclosurebind");
@@ -1052,7 +1051,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_decl(void *self, struct tir
         return 0;
     }
     if (((s->nkids == 1) && (!(v->dims && v->dims[0]))))     {
-        struct tir_ct_texpr * ir = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
+        struct tir_ct_texpr * ir = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
         if ((((((ir->kind == TK_RAW) && ir->text) && (ir->text[0] == '{')) && ct_lir_ct_LwTypesNs1_lw_spelling_container(sp)) && ct_lir_ct_LwTypesNs2_lw_raw_has_place_item(ir->text)))         {
             ct_lir_LowerSession_lw_abort(_self, "Linitplace");
             return 0;
@@ -1099,7 +1098,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_decl(void *self, struct tir
                         inject = 1;
                     }
                     else                     {
-                        struct tir_ct_texpr * it = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
+                        struct tir_ct_texpr * it = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
                         if (((((it->kind == TK_RAW) && it->text) && it->text[0]) && (it->text[(strlen(it->text) - 1)] == '}')))                         {
                             inject = 1;
                         }
@@ -1112,7 +1111,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_decl(void *self, struct tir
                         m = snprintf(buf, sizeof(buf), "{ %s }", items);
                     }
                     else                     {
-                        struct tir_ct_texpr * it = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
+                        struct tir_ct_texpr * it = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
                         const char * rt = (init_text ? init_text : it->text);
                         int n = ((int)(strlen(rt)) - 1);
                         int only_space = 1;
@@ -1188,7 +1187,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_decl(void *self, struct tir
         _self->cursor.l->stmts[(sid - 1)].expr = e;
         {
             int sk = ct_lir_LowerSession_lw_own_kind(_self, sp);
-            if (((((sk && (!v->is_static)) && (!v->is_borrow)) && (!(v->dims && v->dims[0]))) && ct_lir_ct_LwTypesNs2_lw_tir_is_place((&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)]))))             {
+            if (((((sk && (!v->is_static)) && (!v->is_borrow)) && (!(v->dims && v->dims[0]))) && ct_lir_ct_LwTypesNs2_lw_tir_is_place((&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)]))))             {
                 _self->cursor.l->stmts[(sid - 1)].retain_rhs = 1;
                 _self->cursor.l->stmts[(sid - 1)].retain_pfx = ct_lir_LowerSession_lw_own_prefix(_self, sp, sk);
             }
@@ -1211,7 +1210,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_decls(void *self, struct ti
     }
     for (i = 0; i < s->nkids; i++)     {
         int sub = 0;
-        if (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(s->kids[i] - 1)].kind != TS_DECL)         {
+        if (ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(s->kids[i] - 1)].kind != TS_DECL)         {
             ct_lir_LowerSession_lw_abort(_self, "L755");
             return 0;
         }
@@ -1271,7 +1270,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_expr(void *self, struct tir
         ct_lir_LowerSession_lw_abort(_self, "L757");
         return 0;
     }
-    t = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
+    t = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
     if (_self->__lir_lwstmtrec_vptr->lw_hoist_for(_self, block, ((t->kind == TK_ASSIGN) ? t->kids[1] : s->kids[0]), 1, 1) != 0)     {
         return 0;
     }
@@ -1282,14 +1281,14 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_expr(void *self, struct tir
     if (t->kind == TK_ASSIGN)     {
         int tracked = (-1);
         if (((t->op == 0) && (t->nkids >= 2)))         {
-            struct tir_ct_texpr * alt = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t->kids[0] - 1)]);
+            struct tir_ct_texpr * alt = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[0] - 1)]);
             if ((((ct_lir_ct_LwTypesNs2_lw_tir_is_place(alt) && (alt->type > 0)) && (!ct_lir_ct_LwTypesNs1_lw_internal_name(alt->text))) && ct_lir_LowerSession_lw_owning_struct_place(_self, ct_tir_TModule_tmod_cspell(_self->cursor.m, alt->type), t->kids[1])))             {
                 ct_lir_LowerSession_lw_abort(_self, "Lstructalias");
                 return 0;
             }
         }
         if (((t->op == 0) && (t->nkids >= 2)))         {
-            struct tir_ct_texpr * lt = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t->kids[0] - 1)]);
+            struct tir_ct_texpr * lt = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[0] - 1)]);
             if (((lt->kind == TK_FIELD) && (lt->op != 2)))             {
                 const char * ltsp = ct_tir_TModule_tmod_cspell(_self->cursor.m, lt->type);
                 if (ct_lir_LowerSession_lw_own_kind(_self, ltsp) != 0)                 {
@@ -1307,25 +1306,25 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_expr(void *self, struct tir
         if ((((t->op == 0) && (t->nkids >= 2)) && (ct_lir_LowerSession_lw_assign_brace(_self, t->kids[0]) != 0)))         {
             _self->cursor.l->stmts[(sid - 1)].brace = 1;
         }
-        if ((((t->op == 0) && (t->nkids >= 2)) && (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t->kids[0] - 1)].kind == TK_NAME_LOCAL)))         {
-            tracked = ct_lir_LowerSession_lw_sb_find(_self, ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t->kids[0] - 1)].text);
+        if ((((t->op == 0) && (t->nkids >= 2)) && (ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[0] - 1)].kind == TK_NAME_LOCAL)))         {
+            tracked = ct_lir_LowerSession_lw_sb_find(_self, ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[0] - 1)].text);
         }
         if ((((tracked >= 0) && (!s->is_borrow)) && ct_lir_LowerSession_lw_own_at(_self, tracked)->own))         {
             int stmp;
-            int ta = ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t->kids[0] - 1)].target_a;
-            if (((ta <= 0) || (ta > ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->nvars)))             {
+            int ta = ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[0] - 1)].target_a;
+            if (((ta <= 0) || (ta > ct_tir_TModule_body_view(_self->cursor.m)->nvars)))             {
                 ct_lir_LowerSession_lw_abort(_self, "Lownrebind");
                 return 0;
             }
-            stmp = ct_lir_ct_LmodFunc_lmod_new_temp(_self->cursor.l, LTK_SOLD, ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->vars[(ta - 1)].type, block);
+            stmp = ct_lir_ct_LmodFunc_lmod_new_temp(_self->cursor.l, LTK_SOLD, ct_tir_TModule_body_view(_self->cursor.m)->vars[(ta - 1)].type, block);
             if (stmp <= 0)             {
                 _self->flags.hard = 1;
                 return 0;
             }
             _self->cursor.l->stmts[(sid - 1)].sold_temp = stmp;
-            _self->cursor.l->stmts[(sid - 1)].value_type = ct_lir_ct_LmodTypes_lmod_cspell(_self->cursor.l, ct_lir_LowerSession_lw_type(_self, ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->vars[(ta - 1)].type));
+            _self->cursor.l->stmts[(sid - 1)].value_type = ct_lir_ct_LmodTypes_lmod_cspell(_self->cursor.l, ct_lir_LowerSession_lw_type(_self, ct_tir_TModule_body_view(_self->cursor.m)->vars[(ta - 1)].type));
             _self->cursor.l->stmts[(sid - 1)].retain_pfx = ct_lir_LowerSession_lw_own_at(_self, tracked)->prefix;
-            if (ct_lir_ct_LwTypesNs2_lw_tir_is_place((&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t->kids[1] - 1)])))             {
+            if (ct_lir_ct_LwTypesNs2_lw_tir_is_place((&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[1] - 1)])))             {
                 _self->cursor.l->stmts[(sid - 1)].retain_rhs = 1;
             }
         }
@@ -1335,10 +1334,10 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_expr(void *self, struct tir
             }
         }
         if (((((t->op == 0) && (t->nkids >= 2)) && (tracked < 0)) && (!s->is_borrow)))         {
-            struct tir_ct_texpr * dlt = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t->kids[0] - 1)]);
+            struct tir_ct_texpr * dlt = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[0] - 1)]);
             int dsimple = 0;
             if ((((dlt->kind == TK_DEREF) || ((dlt->kind == TK_FIELD) && (dlt->op == 2))) && (dlt->nkids >= 1)))             {
-                int bk = ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(dlt->kids[0] - 1)].kind;
+                int bk = ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(dlt->kids[0] - 1)].kind;
                 dsimple = ((bk == TK_NAME_LOCAL) || (bk == TK_NAME_GLOBAL));
             }
             if ((dsimple && (dlt->type > 0)))             {
@@ -1353,7 +1352,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_expr(void *self, struct tir
                     _self->cursor.l->stmts[(sid - 1)].sold_temp = stmp;
                     _self->cursor.l->stmts[(sid - 1)].value_type = ct_lir_ct_LmodTypes_lmod_cspell(_self->cursor.l, ct_lir_LowerSession_lw_type(_self, dlt->type));
                     _self->cursor.l->stmts[(sid - 1)].retain_pfx = ct_lir_LowerSession_lw_own_prefix(_self, dsp, dk);
-                    if (ct_lir_ct_LwTypesNs2_lw_tir_is_place((&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(t->kids[1] - 1)])))                     {
+                    if (ct_lir_ct_LwTypesNs2_lw_tir_is_place((&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[1] - 1)])))                     {
                         _self->cursor.l->stmts[(sid - 1)].retain_rhs = 1;
                     }
                 }
@@ -1403,9 +1402,9 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_for(void *self, struct tir_
             ct_lir_LowerSession_lw_abort(_self, "L854");
             return 0;
         }
-        if (((k <= ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nstmts) && (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(k - 1)].kind == TS_DECL)))         {
-            int vi = ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(k - 1)].aux;
-            if ((((vi > 0) && (vi <= ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->nvars)) && ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->vars[(vi - 1)].is_static))             {
+        if (((k <= ct_tir_TModule_pools_view(_self->cursor.m)->nstmts) && (ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(k - 1)].kind == TS_DECL)))         {
+            int vi = ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(k - 1)].aux;
+            if ((((vi > 0) && (vi <= ct_tir_TModule_body_view(_self->cursor.m)->nvars)) && ct_tir_TModule_body_view(_self->cursor.m)->vars[(vi - 1)].is_static))             {
                 static_init = 1;
             }
         }
@@ -1439,7 +1438,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_for(void *self, struct tir_
     }
     if ((s->flags & 8))     {
         int k = s->kids[kid++];
-        if (((k <= 0) || (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(k - 1)].kind != TS_BLOCK)))         {
+        if (((k <= 0) || (ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(k - 1)].kind != TS_BLOCK)))         {
             ct_lir_LowerSession_lw_abort(_self, "L868");
             return 0;
         }
@@ -1476,7 +1475,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_foreach(void *self, struct 
         ct_lir_LowerSession_lw_abort(_self, "L910");
         return 0;
     }
-    if ((((n >= 2) && (s->kids[(n - 1)] > 0)) && (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(s->kids[(n - 1)] - 1)].kind == TS_BLOCK)))     {
+    if ((((n >= 2) && (s->kids[(n - 1)] > 0)) && (ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(s->kids[(n - 1)] - 1)].kind == TS_BLOCK)))     {
         body = s->kids[(n - 1)];
     }
     sid = ct_lir_ct_LmodBody_lmod_new_stmt(_self->cursor.l, LS_FOREACH, s->span.file, ct_source_ct_PosNs_new(s->span.line, s->span.col));
@@ -1529,7 +1528,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_if(void *self, struct tir_c
     kid = 1;
     if ((s->flags & 1))     {
         int k = s->kids[kid++];
-        if (((k <= 0) || (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(k - 1)].kind != TS_BLOCK)))         {
+        if (((k <= 0) || (ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(k - 1)].kind != TS_BLOCK)))         {
             ct_lir_LowerSession_lw_abort(_self, "L817");
             return 0;
         }
@@ -1540,7 +1539,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_if(void *self, struct tir_c
     }
     if ((s->flags & 2))     {
         int k = s->kids[kid++];
-        if (((k <= 0) || (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(k - 1)].kind != TS_BLOCK)))         {
+        if (((k <= 0) || (ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(k - 1)].kind != TS_BLOCK)))         {
             ct_lir_LowerSession_lw_abort(_self, "L823");
             return 0;
         }
@@ -1614,7 +1613,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_loop(void *self, struct tir
         ct_lir_LowerSession_lw_abort(_self, "L900");
         return 0;
     }
-    if ((((n >= 1) && (s->kids[(n - 1)] > 0)) && (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(s->kids[(n - 1)] - 1)].kind == TS_BLOCK)))     {
+    if ((((n >= 1) && (s->kids[(n - 1)] > 0)) && (ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(s->kids[(n - 1)] - 1)].kind == TS_BLOCK)))     {
         body = s->kids[(n - 1)];
         n--;
     }
@@ -1746,14 +1745,14 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
             ret_pfx = ct_lir_LowerSession_lw_own_prefix(_self, rsp, ret_own);
         }
         if ((((strstr(rsp, "_iface") != 0) || ct_lir_LowerSession_lw_spelling_is_trait(_self, rsp)) && (s->nkids == 1)))         {
-            struct tir_ct_texpr * rv = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
+            struct tir_ct_texpr * rv = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
             if (((rv->kind == TK_BOX) && (rv->nkids >= 1)))             {
-                rv = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(rv->kids[0] - 1)]);
+                rv = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(rv->kids[0] - 1)]);
             }
             if (rv->kind == TK_NAME_LOCAL)             {
                 int ptr = 0;
-                if (((rv->target_a > 0) && (rv->target_a <= ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->nvars)))                 {
-                    const char * vt = ct_tir_TModule_tmod_cspell(_self->cursor.m, ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->vars[(rv->target_a - 1)].type);
+                if (((rv->target_a > 0) && (rv->target_a <= ct_tir_TModule_body_view(_self->cursor.m)->nvars)))                 {
+                    const char * vt = ct_tir_TModule_tmod_cspell(_self->cursor.m, ct_tir_TModule_body_view(_self->cursor.m)->vars[(rv->target_a - 1)].type);
                     if ((vt && strchr(vt, '*')))                     {
                         ptr = 1;
                     }
@@ -1765,7 +1764,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
                 }
             }
         }
-        if (((ret_own && (s->nkids == 1)) && ct_lir_ct_LwTypesNs1_lw_spelling_view(ct_tir_TModule_tmod_cspell(_self->cursor.m, ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)].type))))         {
+        if (((ret_own && (s->nkids == 1)) && ct_lir_ct_LwTypesNs1_lw_spelling_view(ct_tir_TModule_tmod_cspell(_self->cursor.m, ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)].type))))         {
             ct_lir_LowerSession_lw_abort(_self, "Lviewret");
             int _ct_retval302 = 0;
             return _ct_retval302;
@@ -1775,8 +1774,8 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_
                 active++;
             }
         }
-        if (((s->nkids == 1) && (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)].kind == TK_NAME_LOCAL)))         {
-            const char * nm = ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)].text;
+        if (((s->nkids == 1) && (ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)].kind == TK_NAME_LOCAL)))         {
+            const char * nm = ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)].text;
             for (q = (ct_lir_LowerSession_lw_own_count(_self) - 1); q >= 0; q--)             {
                 if ((((ct_lir_LowerSession_lw_own_at(_self, q)->name && (strcmp(ct_lir_LowerSession_lw_own_at(_self, q)->name, nm) == 0)) && ct_lir_LowerSession_lw_own_at(_self, q)->own) && ct_lir_LowerSession_lw_block_within(_self, block, ct_lir_LowerSession_lw_own_at(_self, q)->block)))                 {
                     moved = q;
@@ -1919,7 +1918,7 @@ static int ct_lir_LowerSession_lir_LwStmtRec_lw_stmt_while(void *self, struct ti
     if (cond <= 0)     {
         return 0;
     }
-    if (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(s->kids[1] - 1)].kind != TS_BLOCK)     {
+    if (ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(s->kids[1] - 1)].kind != TS_BLOCK)     {
         ct_lir_LowerSession_lw_abort(_self, "L840");
         return 0;
     }
@@ -1966,11 +1965,11 @@ int ct_lir_LowerSession_lw_block_new(struct lir_LowerSession *self, int tsid, in
     struct tir_ct_tstmt * s;
     int blk;
     (*loop) = 0;
-    if (((tsid <= 0) || (tsid > ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nstmts)))     {
+    if (((tsid <= 0) || (tsid > ct_tir_TModule_pools_view(_self->cursor.m)->nstmts)))     {
         ct_lir_LowerSession_lw_abort(_self, "L953");
         return 0;
     }
-    s = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(tsid - 1)]);
+    s = (&ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(tsid - 1)]);
     if (s->kind != TS_BLOCK)     {
         ct_lir_LowerSession_lw_abort(_self, "L955");
         return 0;
@@ -2052,7 +2051,7 @@ int ct_lir_LowerSession_lw_decl_array_vptr(struct lir_LowerSession *self, struct
 int ct_lir_LowerSession_lw_decl_ptr_vptr(struct lir_LowerSession *self, struct tir_ct_tstmt * s, int sid, struct tir_ct_tvar * v, const char * tag) {
     struct lir_LowerSession *_self = self;
     if (s->nkids == 1)     {
-        struct tir_ct_texpr * it = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
+        struct tir_ct_texpr * it = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
         if (((((it->kind == TK_CALL) || (it->kind == TK_INTRINSIC)) && it->text) && ((strcmp(it->text, "malloc") == 0) || (strcmp(it->text, "calloc") == 0))))         {
             char stmts[8192];
             const char * base;
@@ -2087,24 +2086,24 @@ int ct_lir_LowerSession_lw_is_match_yield(struct lir_LowerSession *self, int tsi
     struct tir_ct_tstmt * st;
     struct tir_ct_texpr * a;
     struct tir_ct_texpr * l;
-    if (((tsid <= 0) || (tsid > ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nstmts)))     {
+    if (((tsid <= 0) || (tsid > ct_tir_TModule_pools_view(_self->cursor.m)->nstmts)))     {
         return 0;
     }
-    st = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(tsid - 1)]);
+    st = (&ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(tsid - 1)]);
     if (((st->kind != TS_EXPR) || (st->nkids < 1)))     {
         return 0;
     }
-    if (((st->kids[0] <= 0) || (st->kids[0] > ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nexprs)))     {
+    if (((st->kids[0] <= 0) || (st->kids[0] > ct_tir_TModule_pools_view(_self->cursor.m)->nexprs)))     {
         return 0;
     }
-    a = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(st->kids[0] - 1)]);
+    a = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(st->kids[0] - 1)]);
     if (((a->kind != TK_ASSIGN) || (a->nkids < 2)))     {
         return 0;
     }
-    if (((a->kids[0] <= 0) || (a->kids[0] > ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nexprs)))     {
+    if (((a->kids[0] <= 0) || (a->kids[0] > ct_tir_TModule_pools_view(_self->cursor.m)->nexprs)))     {
         return 0;
     }
-    l = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(a->kids[0] - 1)]);
+    l = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(a->kids[0] - 1)]);
     return (((l->kind == TK_NAME_LOCAL) && l->text) && (strcmp(l->text, "_ct_mres") == 0));
 }
 
@@ -2149,7 +2148,7 @@ int ct_lir_LowerSession_lw_stmt_delete(struct lir_LowerSession *self, struct tir
     if (e <= 0)     {
         return 0;
     }
-    te = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
+    te = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(s->kids[0] - 1)]);
     sp = ct_tir_TModule_tmod_cspell(_self->cursor.m, te->type);
     if ((!sp))     {
         sp = "";
@@ -2287,30 +2286,30 @@ int ct_lir_LowerSession_lw_match_arm_block(struct lir_LowerSession *self, int ar
     int blk;
     int i;
     const char * enc;
-    if (((arm_tsid <= 0) || (arm_tsid > ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nstmts)))     {
+    if (((arm_tsid <= 0) || (arm_tsid > ct_tir_TModule_pools_view(_self->cursor.m)->nstmts)))     {
         return 0;
     }
-    arm = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(arm_tsid - 1)]);
+    arm = (&ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(arm_tsid - 1)]);
     body_tsid = (is_expr ? ((arm->nkids >= 2) ? arm->kids[1] : 0) : ((arm->nkids >= 1) ? arm->kids[0] : 0));
-    if (((body_tsid <= 0) || (body_tsid > ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nstmts)))     {
+    if (((body_tsid <= 0) || (body_tsid > ct_tir_TModule_pools_view(_self->cursor.m)->nstmts)))     {
         if (getenv("CT_LIR_DEBUG"))         {
             int q;
             fprintf(stderr, "lir: arm body id=%d nkids=%d enc=%s", body_tsid, arm->nkids, (arm->text ? arm->text : ""));
             for (q = 0; q < arm->nkids; q++)             {
                 int kid = arm->kids[q];
                 fprintf(stderr, " kid%d=%d", q, kid);
-                if (((kid > 0) && (kid <= ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nexprs)))                 {
-                    fprintf(stderr, "(xkind=%d)", ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(kid - 1)].kind);
+                if (((kid > 0) && (kid <= ct_tir_TModule_pools_view(_self->cursor.m)->nexprs)))                 {
+                    fprintf(stderr, "(xkind=%d)", ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(kid - 1)].kind);
                 }
-                if (((kid > 0) && (kid <= ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nstmts)))                 {
-                    fprintf(stderr, "(skind=%d)", ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(kid - 1)].kind);
+                if (((kid > 0) && (kid <= ct_tir_TModule_pools_view(_self->cursor.m)->nstmts)))                 {
+                    fprintf(stderr, "(skind=%d)", ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(kid - 1)].kind);
                 }
             }
             fprintf(stderr, "\n");
         }
         return 0;
     }
-    body = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(body_tsid - 1)]);
+    body = (&ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(body_tsid - 1)]);
     if (body->kind != TS_BLOCK)     {
         if (getenv("CT_LIR_DEBUG"))         {
             fprintf(stderr, "lir: arm body kind=%d\n", body->kind);
@@ -2403,7 +2402,7 @@ int ct_lir_LowerSession_lw_match_arm_block(struct lir_LowerSession *self, int ar
         for (i = 0; i < body->nkids; i++)         {
             int sid = 0;
             if (((is_expr && (body->kids[i] > 0)) && ct_lir_LowerSession_lw_is_match_yield(_self, body->kids[i])))             {
-                struct tir_ct_texpr * yt = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(body->kids[i] - 1)].kids[0] - 1)]);
+                struct tir_ct_texpr * yt = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(body->kids[i] - 1)].kids[0] - 1)]);
                 int re;
                 if (((yt->kind != TK_ASSIGN) || (yt->nkids < 2)))                 {
                     if (getenv("CT_LIR_DEBUG"))                     {
@@ -2490,7 +2489,7 @@ int ct_lir_LowerSession_lw_stmt_match(struct lir_LowerSession *self, struct tir_
     }
     ext = 0;
     for (j = 1; j < s->nkids; j++)     {
-        if (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(s->kids[j] - 1)].guard >= 0)         {
+        if (ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(s->kids[j] - 1)].guard >= 0)         {
             ext = 1;
         }
     }
@@ -2514,7 +2513,7 @@ int ct_lir_LowerSession_lw_stmt_match(struct lir_LowerSession *self, struct tir_
     _self->cursor.l->stmts[(sid - 1)].aux = (s->aux | (ext ? 8 : 0));
     ct_lir_ct_LwExprNs_lw_conds_init((&cacc));
     for (j = 1; j < s->nkids; j++)     {
-        struct tir_ct_tstmt * arm = (&ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->stmts[(s->kids[j] - 1)]);
+        struct tir_ct_tstmt * arm = (&ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(s->kids[j] - 1)]);
         int blk;
         if (ct_lir_ct_LwExprNs_lw_conds_append((&cacc), arm->text2) != 0)         {
             ct_lir_ct_LwExprNs_lw_conds_free((&cacc));

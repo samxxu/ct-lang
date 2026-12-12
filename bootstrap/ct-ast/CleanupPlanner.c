@@ -457,7 +457,6 @@ struct tir_TirPools;
 struct tir_TirBody;
 struct tir_TirAdt;
 struct tir_TModule;
-struct tir_ct_TmodLinks;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -769,11 +768,11 @@ int ct_lir_LowerSession_lw_drop_base(struct lir_LowerSession *self, struct lir_c
     struct lir_LowerSession *_self = self;
     int teid = c->body_stmt;
     (*base) = "";
-    if (((teid <= 0) || (teid > ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nexprs)))     {
+    if (((teid <= 0) || (teid > ct_tir_TModule_pools_view(_self->cursor.m)->nexprs)))     {
         return (-1);
     }
     {
-        int tid = ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(teid - 1)].type;
+        int tid = ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(teid - 1)].type;
         const char * sp = ct_tir_TModule_tmod_cspell(_self->cursor.m, tid);
         size_t n;
         if (strncmp(sp, "struct ", 7) == 0)         {
@@ -799,8 +798,8 @@ int ct_lir_LowerSession_lw_func_has_cleanup(struct lir_LowerSession *self, int f
     if (func_scope <= 0)     {
         return 0;
     }
-    for (i = 0; i < ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->nscopes; i++)     {
-        struct tir_ct_tscope * sc = (&ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->scopes[i]);
+    for (i = 0; i < ct_tir_TModule_body_view(_self->cursor.m)->nscopes; i++)     {
+        struct tir_ct_tscope * sc = (&ct_tir_TModule_body_view(_self->cursor.m)->scopes[i]);
         int s = sc->id;
         while (((s > 0) && (s != func_scope)))         {
             s = ct_lir_LowerSession_lw_scope_parent(_self, s);
@@ -810,7 +809,7 @@ int ct_lir_LowerSession_lw_func_has_cleanup(struct lir_LowerSession *self, int f
         }
         for (k = 0; k < sc->ncleanups; k++)         {
             int cid = sc->cleanups[k];
-            if (((cid <= 0) || (cid > ct_tir_ct_TmodLinks_tmod_body(_self->cursor.m)->ncleanups)))             {
+            if (((cid <= 0) || (cid > ct_tir_TModule_body_view(_self->cursor.m)->ncleanups)))             {
                 continue;
             }
             return 1;
@@ -887,7 +886,7 @@ int ct_lir_LowerSession_lw_materialise(struct lir_LowerSession *self, struct Vec
                 _self->flags.aborted = 1;
                 return (-1);
             }
-            ty = ct_lir_LowerSession_lw_type(_self, ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(c->body_stmt - 1)].type);
+            ty = ct_lir_LowerSession_lw_type(_self, ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(c->body_stmt - 1)].type);
             sid = ct_lir_ct_LmodBody_lmod_new_stmt(_self->cursor.l, LS_DROP, c->span.file, ct_source_ct_PosNs_new(c->span.line, c->span.col));
             if (sid <= 0)             {
                 _self->flags.hard = 1;
@@ -1109,13 +1108,13 @@ int ct_lir_LowerSession_lw_active_for_return(struct lir_LowerSession *self, int 
             if ((((c->kind != CL_DROP) && (c->kind != CL_RELEASE)) && (c->kind != CL_HANDBACK)))             {
                 continue;
             }
-            if ((((ret_expr <= 0) || (c->body_stmt <= 0)) || (c->body_stmt > ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->nexprs)))             {
+            if ((((ret_expr <= 0) || (c->body_stmt <= 0)) || (c->body_stmt > ct_tir_TModule_pools_view(_self->cursor.m)->nexprs)))             {
                 continue;
             }
-            if (ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(c->body_stmt - 1)].kind != TK_NAME_LOCAL)             {
+            if (ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(c->body_stmt - 1)].kind != TK_NAME_LOCAL)             {
                 continue;
             }
-            nm = ct_tir_ct_TmodLinks_tmod_pools(_self->cursor.m)->exprs[(c->body_stmt - 1)].text;
+            nm = ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(c->body_stmt - 1)].text;
             if ((_self->__lir_lwcleanuprec_vptr->lw_lir_mentions(_self, ret_expr, nm) && (!_self->__lir_lwcleanuprec_vptr->lw_lir_returns(_self, ret_expr, nm))))             {
                 hit = 1;
                 break;
