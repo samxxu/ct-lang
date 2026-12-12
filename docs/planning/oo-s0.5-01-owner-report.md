@@ -22,7 +22,7 @@ c_name_dash=0
 
 ## 2 owner 分类
 
-`owner='-'` 已从 335 降到 186 行，按 kind：
+`owner='-'` 已从 335 降到 125 行，按 kind：
 
 | kind | 行数 | 判定规则 |
 | --- | ---: | --- |
@@ -34,7 +34,7 @@ c_name_dash=0
 | row | 153 | 宿主（`struct X *owner`、同文件 host、或 review_note 明示） |
 | dto_no_instance | 28 | 宿主（同上） |
 
-149 行已按“自身拥有”填写（host/value/type_with_static/session）；剩余 186 行 row/dto/other 需逐行定宿主。
+149 行已按“自身拥有”填写（host/value/type_with_static/session）；其余 66 行已按 `struct X *owner`（5）、同文件唯一 host/session（60）、review_note 明示（1）填写；剩余 125 行 row/dto/other 需逐行定宿主。
 
 ## 3 已完成的可信宿主推断
 
@@ -47,8 +47,8 @@ review_note 明示              8 行
 ## 4 下一步
 
 1. 已填 149 行自决 owner；
-2. 剩余 186 行按 `file + kind` 生成候选宿主表，REV 复核后写入；
+2. 剩余 125 行按 `file + kind` 生成候选宿主表，REV 复核后写入；
 3. 全量跑 `check-oo-ddr.py --report` 得 `owner_dash=0`；
 4. 更新 S0-01 冻结记录（TSV sha 由 `2aa8a31e…` 变为 `fd003b01…`，S0.5-01 变更属预期）。
 
-**S0.5-01 未完成；c_name 已清零，owner 仍 186。**
+**S0.5-01 未完成；c_name 已清零，owner 仍 125。**

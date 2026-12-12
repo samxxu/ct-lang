@@ -29,7 +29,7 @@
 
 | ID | 任务 | Owner | 起止 | 验收 |
 | --- | --- | --- | --- | --- |
-| S0.5-01 | TSV 数据修复 | ARCH | 12-21～12-25 | 存活类型无 `owner='-'`/`c_name='-'` | **in progress**：`c_name` 0；`owner` 186（见 [报告](oo-s0.5-01-owner-report.md)） |
+| S0.5-01 | TSV 数据修复 | ARCH | 12-21～12-25 | 存活类型无 `owner='-'`/`c_name='-'` | **in progress**：`c_name` 0；`owner` 125（见 [报告](oo-s0.5-01-owner-report.md)） |
 | S0.5-02 | W1 DDR：TModule/S1–S3 类型 | DEV+ARCH | 12-28～01-15 | 逐行 `ddr_signed` |
 | S0.5-03 | DDR checker | DEV | 12-21～01-08 | 517 覆盖/38 排除/负例 |
 | S0.5-04 | W2 DDR：其余类型 | DEV | 01-16～02-05 | 517 全覆盖 |
