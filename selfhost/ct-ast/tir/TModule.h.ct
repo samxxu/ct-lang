@@ -295,6 +295,249 @@ impl TModule {
 }
 }
 
+/* A+ battle verdict S1-03: a row write is a behaviour of the owner, never a
+   write through a projection. A consumer that appends (`tmod_new_expr`) and
+   then completes the row (`tmod_expr_set_*`) keeps every mutation on the host;
+   the six `*_view` projections stay read-only, so a row cannot be written
+   through a const shell. Each setter is the single named seam for one field,
+   which is also what makes the field list in the DDR the complete one. */
+impl TModule {
+/* Expression rows (`ct_texpr`). */
+    pub void tmod_expr_set_target_kind(int expr, int kind)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].target_kind = kind;
+}
+    pub void tmod_expr_set_target_a(int expr, int a)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].target_a = a;
+}
+    pub void tmod_expr_set_target_b(int expr, int b)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].target_b = b;
+}
+    pub void tmod_expr_set_target_key(int expr, const char *key)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].target_key = key;
+}
+    pub void tmod_expr_set_type(int expr, int type)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].type = type;
+}
+    pub void tmod_expr_set_vclass(int expr, int vclass)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].vclass = vclass;
+}
+    pub void tmod_expr_set_own(int expr, int own)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].own = own;
+}
+    pub void tmod_expr_set_num(int expr, long num)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].num = num;
+}
+    pub void tmod_expr_set_text(int expr, const char *text)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].text = text;
+}
+    pub void tmod_expr_set_op(int expr, int op)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].op = op;
+}
+    pub void tmod_expr_set_member(int expr, const char *member)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].member = member;
+}
+    pub void tmod_expr_set_aux(int expr, int aux)
+{
+    if (expr <= 0 || expr > self->pools.nexprs) return;
+    self->pools.exprs[expr - 1].aux = aux;
+}
+/* Statement rows (`ct_tstmt`). `or_flags` is the only bit-wise seam: the
+   per-kind child-shape mask is cumulative, so a plain setter would lose the
+   earlier bits. */
+    pub void tmod_stmt_set_num(int stmt, long num)
+{
+    if (stmt <= 0 || stmt > self->pools.nstmts) return;
+    self->pools.stmts[stmt - 1].num = num;
+}
+    pub void tmod_stmt_set_aux(int stmt, int aux)
+{
+    if (stmt <= 0 || stmt > self->pools.nstmts) return;
+    self->pools.stmts[stmt - 1].aux = aux;
+}
+    pub void tmod_stmt_set_text(int stmt, const char *text)
+{
+    if (stmt <= 0 || stmt > self->pools.nstmts) return;
+    self->pools.stmts[stmt - 1].text = text;
+}
+    pub void tmod_stmt_set_text2(int stmt, const char *text2)
+{
+    if (stmt <= 0 || stmt > self->pools.nstmts) return;
+    self->pools.stmts[stmt - 1].text2 = text2;
+}
+    pub void tmod_stmt_set_guard(int stmt, int guard)
+{
+    if (stmt <= 0 || stmt > self->pools.nstmts) return;
+    self->pools.stmts[stmt - 1].guard = guard;
+}
+    pub void tmod_stmt_set_scope(int stmt, int scope)
+{
+    if (stmt <= 0 || stmt > self->pools.nstmts) return;
+    self->pools.stmts[stmt - 1].scope = scope;
+}
+    pub void tmod_stmt_set_borrow(int stmt, int is_borrow)
+{
+    if (stmt <= 0 || stmt > self->pools.nstmts) return;
+    self->pools.stmts[stmt - 1].is_borrow = is_borrow;
+}
+    pub void tmod_stmt_set_err_edge(int stmt, int err_edge)
+{
+    if (stmt <= 0 || stmt > self->pools.nstmts) return;
+    self->pools.stmts[stmt - 1].err_edge = err_edge;
+}
+    pub void tmod_stmt_or_flags(int stmt, int bits)
+{
+    if (stmt <= 0 || stmt > self->pools.nstmts) return;
+    self->pools.stmts[stmt - 1].flags |= bits;
+}
+/* Local rows (`ct_tvar`). */
+    pub void tmod_var_set_ref(int var, int is_ref)
+{
+    if (var <= 0 || var > self->body.nvars) return;
+    self->body.vars[var - 1].is_ref = is_ref;
+}
+    pub void tmod_var_set_dims(int var, const char *dims)
+{
+    if (var <= 0 || var > self->body.nvars) return;
+    self->body.vars[var - 1].dims = dims;
+}
+    pub void tmod_var_set_spelling(int var, const char *spelling)
+{
+    if (var <= 0 || var > self->body.nvars) return;
+    self->body.vars[var - 1].spelling = spelling;
+}
+    pub void tmod_var_set_static(int var, int is_static)
+{
+    if (var <= 0 || var > self->body.nvars) return;
+    self->body.vars[var - 1].is_static = is_static;
+}
+    pub void tmod_var_set_unused(int var, int is_unused)
+{
+    if (var <= 0 || var > self->body.nvars) return;
+    self->body.vars[var - 1].is_unused = is_unused;
+}
+    pub void tmod_var_set_borrow(int var, int is_borrow)
+{
+    if (var <= 0 || var > self->body.nvars) return;
+    self->body.vars[var - 1].is_borrow = is_borrow;
+}
+    pub void tmod_var_set_has_attr(int var, int has_attr)
+{
+    if (var <= 0 || var > self->body.nvars) return;
+    self->body.vars[var - 1].has_attr = has_attr;
+}
+    pub void tmod_var_set_attr(int var, const char *attr)
+{
+    if (var <= 0 || var > self->body.nvars) return;
+    self->body.vars[var - 1].attr = attr;
+}
+    pub void tmod_var_set_decl_stmt(int var, int decl_stmt)
+{
+    if (var <= 0 || var > self->body.nvars) return;
+    self->body.vars[var - 1].decl_stmt = decl_stmt;
+}
+    pub void tmod_var_set_own_kind(int var, int own_kind)
+{
+    if (var <= 0 || var > self->body.nvars) return;
+    self->body.vars[var - 1].own_kind = own_kind;
+}
+/* Declaration rows (`ct_tdecl`). */
+    pub void tmod_decl_set_type(int decl, int type)
+{
+    if (decl <= 0 || decl > self->pools.ndecls) return;
+    self->pools.decls[decl - 1].type = type;
+}
+    pub void tmod_decl_set_scope(int decl, int scope)
+{
+    if (decl <= 0 || decl > self->pools.ndecls) return;
+    self->pools.decls[decl - 1].scope = scope;
+}
+    pub void tmod_decl_set_cname(int decl, const char *cname)
+{
+    if (decl <= 0 || decl > self->pools.ndecls) return;
+    self->pools.decls[decl - 1].cname = cname;
+}
+    pub void tmod_decl_set_template(int decl, int is_template)
+{
+    if (decl <= 0 || decl > self->pools.ndecls) return;
+    self->pools.decls[decl - 1].is_template = is_template;
+}
+    pub void tmod_decl_set_static(int decl, int is_static)
+{
+    if (decl <= 0 || decl > self->pools.ndecls) return;
+    self->pools.decls[decl - 1].is_static = is_static;
+}
+    pub void tmod_decl_set_inline(int decl, int is_inline)
+{
+    if (decl <= 0 || decl > self->pools.ndecls) return;
+    self->pools.decls[decl - 1].is_inline = is_inline;
+}
+    pub void tmod_decl_set_vararg(int decl, int is_vararg)
+{
+    if (decl <= 0 || decl > self->pools.ndecls) return;
+    self->pools.decls[decl - 1].is_vararg = is_vararg;
+}
+    pub void tmod_decl_set_body(int decl, int body)
+{
+    if (decl <= 0 || decl > self->pools.ndecls) return;
+    self->pools.decls[decl - 1].body = body;
+}
+    pub void tmod_decl_set_method(int decl, int is_method)
+{
+    if (decl <= 0 || decl > self->pools.ndecls) return;
+    self->pools.decls[decl - 1].is_method = is_method;
+}
+/* Struct rows (`ct_tstruct`): the three vptr facts are copied together, in
+   the same order the symbol table records them. */
+    pub void tmod_struct_set_ownership(int srow, int uses_drop,
+                                   int uses_handback, int has_drop_impl)
+{
+    if (srow <= 0 || srow > self->adt.nstructs) return;
+    self->adt.structs[srow - 1].uses_drop = uses_drop;
+    self->adt.structs[srow - 1].uses_handback = uses_handback;
+    self->adt.structs[srow - 1].has_drop_impl = has_drop_impl;
+}
+/* The four coverage counters. A counter is an increment, not a readable
+   field, so a consumer cannot assign it and lose the accumulated total. */
+    pub void tmod_stat_fallback_type_inc()
+{
+    self->stats.stat_fallback_type++;
+}
+    pub void tmod_stat_unknown_target_inc()
+{
+    self->stats.stat_unknown_target++;
+}
+    pub void tmod_stat_void_expr_inc()
+{
+    self->stats.stat_void_expr++;
+}
+    pub void tmod_stat_raw_expr_inc()
+{
+    self->stats.stat_raw_expr++;
+}
+}
+
 /* Type interning and the table-growth primitive. The pool is
    keyed by normalized spelling; a type row owns at most one
    parameter row (the single uppercase letter a generic spelling
