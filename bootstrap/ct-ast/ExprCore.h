@@ -175,7 +175,6 @@ struct grammar_ct_ExprSubscriptLookupNs;
 struct grammar_ct_ExprOptionalNs;
 struct grammar_ExprRecvMut;
 struct grammar_ct_ExprTypesNs;
-struct grammar_ct_ExprCallCheckNs;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
 struct grammar_ct_ExprInstantiateNs;
@@ -781,6 +780,13 @@ struct grammar_ExprTry_iface {
 
 struct grammar_ExprBinding_vtbl {
     int (*binding_convert)(void *, int, const char *, struct source_Pos);
+    int (*arity_check)(void *, struct source_Pos, const char *, int, int);
+    int (*map_arity)(void *, struct source_Pos, const char *, const char *, int);
+    int (*argtype_mismatch)(void *, int, int, int, int, char *, int);
+    int (*argtype_check)(void *, struct source_Pos, const char *, int, int, int, int);
+    int (*argtype_check_static)(void *, struct source_Pos, const char *, int, int, int);
+    int (*record_call)(void *, const char *, int);
+    int (*recv_mut_check)(void *, int, const char *, int, struct source_Pos, const char *);
 };
 struct grammar_ExprBinding_iface {
     void *self;

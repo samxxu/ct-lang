@@ -392,6 +392,13 @@ pub trait ExprTry {
 
 pub trait ExprBinding {
     int  binding_convert(int expr, const char *target, struct Pos srcpos);
+    int  arity_check(struct Pos srcpos, const char *callee, int got, int want);
+    int  map_arity(struct Pos srcpos, const char *trait, const char *method, int got);
+    int  argtype_mismatch(int args, int fi, int ti, int mi, char *msg, int cap);
+    int  argtype_check(struct Pos srcpos, const char *callee, int args, int fi, int ti, int mi);
+    int  argtype_check_static(struct Pos srcpos, const char *callee, int args, int ti, int mi);
+    int  record_call(const char *callee, int line);
+    int  recv_mut_check(int recv, const char *rtype, int is_mut, struct Pos srcpos, const char *method);
 }
 
 /* R3-1: the nine expression-family host records. They are declared here

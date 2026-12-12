@@ -189,7 +189,6 @@ struct grammar_ct_ExprSubscriptLookupNs;
 struct grammar_ct_ExprOptionalNs;
 struct grammar_ExprRecvMut;
 struct grammar_ct_ExprTypesNs;
-struct grammar_ct_ExprCallCheckNs;
 struct Vec_int;
 struct grammar_ct_ExprClosureNs;
 struct grammar_ct_ExprInstantiateNs;
@@ -579,16 +578,7 @@ struct cli_Driver;
 struct MainNs;
 extern const struct grammar_ExprBinding_vtbl ct_grammar_ct_ExprCallCheck_grammar_ExprBinding_vtable;
 
-struct grammar_ct_ExprCallCheckNs {
-};
 int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *, int args, int fi, int ti, int mi, const char * * out);
-struct grammar_ct_ExprCallCheck * ct_grammar_ct_ExprCallCheckNs_host();
-int ct_grammar_ct_ExprCallCheckNs_arity_check(struct grammar_ct_ExprCallCheck * host, struct source_Pos srcpos, const char * callee, int got, int want);
-int ct_grammar_ct_ExprCallCheckNs_map_arity(struct grammar_ct_ExprCallCheck * host, struct source_Pos srcpos, const char * trait, const char * method, int got);
-int ct_grammar_ct_ExprCallCheckNs_argtype_mismatch(struct grammar_ct_ExprCallCheck * host, int args, int fi, int ti, int mi, char * msg, int cap);
-int ct_grammar_ct_ExprCallCheckNs_argtype_check(struct grammar_ct_ExprCallCheck * host, struct source_Pos srcpos, const char * callee, int args, int fi, int ti, int mi);
-int ct_grammar_ct_ExprCallCheckNs_argtype_check_static(struct grammar_ct_ExprCallCheck * host, struct source_Pos srcpos, const char * callee, int args, int ti, int mi);
-int ct_grammar_ct_ExprCallCheckNs_record_call(struct grammar_ct_ExprCallCheck * host, const char * callee, int line);
-int ct_grammar_ct_ExprCallCheckNs_recv_mut_check(struct grammar_ct_ExprCallCheck * host, int recv, const char * rtype, int is_mut, struct source_Pos srcpos, const char * method);
+struct grammar_ct_ExprCallCheck * ct_grammar_ct_ExprCallCheck_get();
 
 #endif
