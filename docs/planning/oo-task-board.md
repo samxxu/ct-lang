@@ -21,7 +21,7 @@
 | S0-03 | DDR schema + join | ARCH | `ddr`/`ddr_signed` 列；**不交 checker**（checker 归 S0.5-03/DEV） | **schema done**；checker 归 S0.5-03 |
 | S0-04 | view/naming checker | DEV | `tools/check-oo-view.py`、`tools/check-naming.py` | **done**（已入库；不接 CI） |
 | S0-05 | 6 张批次卡 | ARCH | [oo-batches/](oo-batches/) 7 卡冻结（含 B5.5） | **done**（冻结日期/签字/锚点 + verify/回滚） |
-| S0-06 | `#c-name` 规范 | ARCH | D-087/S5.5 的语法、raw 映射、ABI 对照 | 含负例 |
+| S0-06 | `#c-name` 规范 | ARCH | D-087/S5.5 的语法、raw 映射、ABI 对照 | **done**（37 名/464 次、511 行 baseline、4 负例、normative） |
 | S0-07 | B6b 立案 | REV | `Parser`/`LowerSession`/`PkgInstall` 三个 issue | file:line + 复现 |
 | S0-08 | S0 冻结评审 | REV/EDITOR | 冻结结论 | 未签不启 S0.5 |
 
