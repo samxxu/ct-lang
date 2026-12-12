@@ -853,7 +853,7 @@ Comparison<int>::min(__args);
 | `what` | 对 31 个既有字段/方法超 12 的类型与 35 个带方法的 `row` 类型做字段瘦身、对象拆分与 kind 归位；以 `tools/type_cap_report.py` 的真实计数为准，`tools/gates/type-cap-baseline.tsv` 只降不升。 |
 | `why` | D-067 B1：`check_type_caps`/`module_check --limits` 的方法计数失真（`ParseSupport` 读 2/真 84），既有超限不能继续藏在计数盲区；REF-3c 只要求新增/增长面 ≤12，存量收敛需独立工作流。 |
 | `priority` | `P3`（结构维护；不阻塞 REF-3c/O7） |
-| `status` | `planned`（独立卡 [req-cap-conv-1-card.md](req-cap-conv-1-card.md)；provisional `2027-07-13` 起（S7 收口后）；C0 前置去重复核 2027-03-06 前） |
+| `status` | `planned`（独立卡 [req-cap-conv-1-card.md](req-cap-conv-1-card.md)；provisional `2027-07-06` 起（S7 收口 ~06-26 后）；C0 前置去重复核 2027-02-20 前） |
 | `owner` | REQ（口径）；ARCH（拆分/kind）；DEV；REV/EDITOR |
 | `last-touched` | `2026-12-12` |
 | `block` | **OO S7 收口后；C0 去重复核先行**——2026-12-12 排期裁定（USER 批准）：原 provisional `2027-04-20` 与 OO S2–S7（03-08～07-10）撞车，改 S7 后接续；SH-178/179/180（02-23～03-06，D-090 轨道）为本卡前三刀；C0 复核对照 S 批次已消超限重估 70–130 天。 |

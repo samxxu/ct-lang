@@ -50,7 +50,7 @@
 | CQ-1 | ⏸ backlog |
 | JSON-P4 | 外部 Jason 组 |
 | HW-1/HW-2 | 外部硬件 |
-| REQ-CAP-CONV-1 | provisional 2027-07-13 起（S7 后；C0 去重复核 03-06 前） |
+| REQ-CAP-CONV-1 | provisional 2027-07-06 起（S7 收口 ~06-26 后；C0 去重复核 02-20 前） |
 
 ## 4 冲突检查
 
@@ -77,35 +77,34 @@
 | 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23、DOC-118 处置、SH-181 裁定 | REV/REQ/EDITOR |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行） | DEV/AN |
 
-### 5.2 新排窗口（2027-01-01 起）
+### 5.2 新排窗口（2027-01-01 起；**2026-12-13 压缩版**——M2 前移，链条整体前移约 2 周，OO S2 提前至 02-23）
 
 | 窗口 | 项 | 线 | Owner | 产出 / 验收 |
 | --- | --- | --- | --- | --- |
-| 01-01～01-09 | **GATE-SEC**：SH-159（baseline 写入完整性）、SH-160（扫描器盲区）、SH-161（`--lib` ABI 面泄漏）、SH-162（门禁 fail-open）、SH-163（C 边界 env 覆盖）、CI-21（secret scan 全文本） | selfhost 源码，逐条独立 PATCH（1.7.13 起） | DEV | 各 issue 红证→绿证；check-all 绿 |
-| 01-12～01-14 | **SH-167** `.m.ct` 宏 ABI hash | selfhost 源码 | DEV | 红/绿证 + PATCH |
+| 01-01～01-12 | **MEM-OWN M2**（默认生效前移；首项 LANG-72，其后 Rc 布局别名 / OOM 语义；SH-155 未清部分并入本窗，已清则取消） | selfhost 源码 | DEV | LANG-72 红转绿；Rc 语义定稿 |
+| 01-13～01-20 | **GATE-SEC**：SH-159（baseline 写入完整性）、SH-160（扫描器盲区）、SH-161（`--lib` ABI 面泄漏）、SH-162（门禁 fail-open）、SH-163（C 边界 env 覆盖）、CI-21（secret scan 全文本） | selfhost 源码，逐条独立 PATCH（1.7.13 起） | DEV | 各 issue 红证→绿证；check-all 绿 |
 | 01-12～01-16 | **DOC-86** README 0.8.8 重写（文档线并行） | docs | DOC/REQ | 文档门禁绿 |
 | 01-12～01-16 | **TEST-28** 全评审门禁一致性复核（复核线并行） | 复核 | REV | 一致性报告回链 issue |
-| 01-15～01-16 | **SH-154** shell 命令注入 | selfhost 源码 | DEV | 红/绿证 + PATCH |
-| 01-19～01-20 | **SH-155** OOM 政策（M1 未清部分；已清则本窗取消并回填） | selfhost 源码 | DEV | 红/绿证 + PATCH |
-| 01-22～01-24 | **SH-177** SHA collect exclusions（随 CI-22/23 框架，`tools/` 线） | tools | DEV | 负例 + 运行记录 |
-| 01-26～01-30 | ~~BOOT-C B3 + ABI-AUDIT A3~~ **顺延至 02-02～06**（为 M2 让位，见 §5.5） | — | — | — |
-| 02-02～02-06 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`；自 01-26～30 顺延，为 M2 让位） | selfhost 源码 | DEV | 既有计划 |
-| 02-09～02-13 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存；自 02-02～07 顺延） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |
-| 02-16～02-18 | **SH-173/174**（leak 声明二次方、非常规文件读取；自 02-09～14 顺延）；**TEST-34** TSan 负例（夹具线并行） | selfhost 源码 / test | DEV | 红/绿证 + PATCH；TSan 夹具 |
-| 02-19～02-20 | **LANG-65** `$` 标识符可移植性（自 02-16～18 顺延） | selfhost 源码 | DEV | 红/绿证 + PATCH |
-| 01-18～01-29 | **MEM-OWN M2**（默认生效；首项 LANG-72，其后 Rc 布局别名 / OOM 语义）——新增行 | selfhost 源码 | DEV | LANG-72 红转绿；Rc 语义定稿 |
-| 02-16～02-20 | **SH-178/179/180** type-cap 拆分 **ARCH 设计**（D-090 轨道；设计不改源码，与 SEC 批并行） | 设计 | ARCH | 六状态域对象边界 ADR |
-| 02-16～02-27 | **LANG-62** lifetime 诊断设计（REQ/AN，不改源码） | 设计 | REQ/AN | 诊断口径 + 负例清单 |
-| 02-23～03-06 | **SH-178/179/180 实施**（OO S2 03-08 开工前完成，满足 D-090"S7 接 CI 前清零"） | selfhost 源码 | DEV | `type_cap_report --check` 0 违规 |
-| 07-13～07-31 | **LANG-62 实施**（provisional；OO S7 收口后） | selfhost 源码 | DEV | 按 02 月设计 |
+| 01-21～01-22 | **SH-167** `.m.ct` 宏 ABI hash | selfhost 源码 | DEV | 红/绿证 + PATCH |
+| 01-23 | **SH-154** shell 命令注入 | selfhost 源码 | DEV | 红/绿证 + PATCH |
+| 01-22～01-24 | **SH-177** SHA collect exclusions（随 CI-22/23 框架，`tools/` 线并行） | tools | DEV | 负例 + 运行记录 |
+| 01-24～01-26 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`；GATE-SEC 已于 01-20 清零，前置满足） | selfhost 源码 | DEV | 既有计划 |
+| 01-27～02-02 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |
+| 02-03～02-05 | **SH-173/174**（leak 声明二次方、非常规文件读取）；**TEST-34** TSan 负例（夹具线并行） | selfhost 源码 / test | DEV | 红/绿证 + PATCH；TSan 夹具 |
+| 02-06 | **LANG-65** `$` 标识符可移植性 | selfhost 源码 | DEV | 红/绿证 + PATCH |
+| 01-27～02-06 | **SH-178/179/180** type-cap 拆分 **ARCH 设计**（D-090 轨道；设计不改源码，与源码线并行，提前为 02-09 实施铺路） | 设计 | ARCH | 六状态域对象边界 ADR |
+| 01-27～02-06 | **LANG-62** lifetime 诊断设计（REQ/AN，不改源码，同步前移） | 设计 | REQ/AN | 诊断口径 + 负例清单 |
+| 02-09～02-20 | **SH-178/179/180 实施**（OO S2 02-23 开工前完成，满足 D-090"S7 接 CI 前清零"） | selfhost 源码 | DEV | `type_cap_report --check` 0 违规 |
+| 02-23 起 | **OO S2–S7**（自 03-08 前移 2 周；S7 收口 ~06-26） | selfhost 源码 | DEV | 详见 [oo-refactor-schedule](oo-refactor-schedule.md) 批次卡 |
+| 07-06～07-24 | **LANG-62 实施**（provisional；S7 收口 ~06-26 后） | selfhost 源码 | DEV | 按 01-27～02-06 设计 |
 
 ### 5.3 明确不排（触发/外部，维持现状）
 
 - LANG-66 / LANG-69：[D-088](../decisions/D-088.md) / [D-089](../decisions/D-089.md) 触发条件；
 - TEST-35 `?` owning payload：待 REQ 立项（立项后并入 MEM-OWN M2）；
 - TEST-22 真板：HW-1 外部；
-- REQ-CAP-CONV-1：provisional 2027-07-13（S7 后；C0 去重复核 03-06 前；原 04-20 与 S2–S7 撞车已撤销）；
-- MEM-OWN M2–M6：provisional（01-18 起）；
+- REQ-CAP-CONV-1：provisional 2027-07-06（S7 收口 ~06-26 后；C0 去重复核 02-20 前；原 04-20 与 S2–S7 撞车已撤销）；
+- MEM-OWN M2：**01-01～12（默认生效，前移）**；M3–M6：M0 签收时定 / 2.0；
 - CQ-1：并入 BOOT-C B3；
 - REQ-PKG-CSTD-1 C 路 / REQ-PKG-1 / REQ-STD-COVER-1 / REQ-ABI-2 / REQ-MEM-1：外部或触发式。
 
@@ -121,10 +120,10 @@ ARCH 的工作（ADR、批次 DDR 签收、对象边界设计）全部是文档/
 | 窗口 | 内容 | 产出 |
 | --- | --- | --- |
 | 随到随签 | S 批次 DDR ARCH 签收（S2-01 已签 ✅，S2 剩余 / S3 / S4 / S5 / S5.5 / S6 / S7 事件驱动） | 各批次卡签收行 |
-| 01-26 ～ 02-13 | **ARCH 在途 ADR 清账窗**：所有未结 ADR / 设计债集中清零 | 签收记录回链各 D 文档 |
-| **02-13 硬闸** | 在途 ADR 未清零的部分**顺延到 S7 后队列**，不得挤占 02-16 设计窗 | 清账清单 |
-| 02-16 ～ 02-20 | **SH-178/179/180 六状态域对象边界设计**（D-090 轨道，**不滑动**） | 六状态域 ADR |
-| 02-16 ～ 02-27 | LANG-62 lifetime 诊断设计（REQ/AN 线，与上并行） | 诊断口径 + 负例清单 |
+| 01-19 ～ 01-24 | **ARCH 在途 ADR 清账窗**：所有未结 ADR / 设计债集中清零 | 签收记录回链各 D 文档 |
+| **01-24 硬闸** | 在途 ADR 未清零的部分**顺延到 S7 后队列**，不得挤占 01-27 设计窗 | 清账清单 |
+| 01-27 ～ 02-06 | **SH-178/179/180 六状态域对象边界设计**（D-090 轨道，**不滑动**；前移为 02-09 实施铺路） | 六状态域 ADR |
+| 01-27 ～ 02-06 | LANG-62 lifetime 诊断设计（REQ/AN 线，与上并行） | 诊断口径 + 负例清单 |
 
-规则：02-13 硬闸是 ARCH 线唯一的纪律点——闸门只管"设计窗不被挤占"，
+规则：01-24 硬闸是 ARCH 线唯一的纪律点——闸门只管"01-27 设计窗不被挤占"，
 被顺延的 ADR 一律排进 S7 后队列（与 LANG-62 实施、REQ-CAP-CONV-1、M3–M5 同队定序）。
