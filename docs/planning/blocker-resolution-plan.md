@@ -1,0 +1,123 @@
+# 阻塞问题排除计划（2026-12-12）
+
+> 范围：LANG-63/66/67/68/69/70/71、CI-22/23。  
+> 目标不是“全部实现”，而是每条都有确定去向：关闭、签字、或带触发条件的 deferred。
+
+## 1 总原则
+
+- 先分“发布链 / 语言语义 / 架构方向”三条线；
+- 每条线有单一 owner、产物、验收命令、负例；
+- `deferred` 必须有触发条件，不能当垃圾桶；
+- 没有签字/决策的条目不得标记 closed；
+- 最终 publish 只认 CI-22/23 关闭 + release environment/signing 验证。
+
+## 2 发布链（P0，先做）
+
+### CI-22 release 绕过 dist/seed
+
+- Owner：DEV `dev-v136`；REV `review-p42`
+- 修复：
+  1. `release.yml` 删除手写 `tar -czf`；
+  2. 调用 `selfhost/make-dist.sh`、`check-dist-install.sh --require`、`check-seed.sh`；
+  3. 固定 `PUBLISH_TAGS` 为本次 tag，禁止默认旧 tag；
+  4. 产物必须含 `LICENSE`、`LICENSE.EXCEPTION`、`lib/core`。
+- 负例：
+  - 删 `LICENSE` → release 红；
+  - 改 seed 一字节 → release 红；
+  - tag 不匹配 → release 红。
+- 关闭：CI 绿 + 负例 3 条 + 产物清单。
+
+### CI-23 installer/seed 不校验 manifest
+
+- Owner：DEV `dev-v136`；REV `review-p42`
+- 修复：
+  1. `seed-ct.sh` 编译前校验 `bootstrap/MANIFEST.sha256`；
+  2. `install.sh` 校验下载包 manifest + release 签名；
+  3. 文档改为 tag-pinned，不接受 `curl main`；
+  4. 失败闭锁，不自动跳过。
+- 负例：改 seed 一字节、删 manifest、错 tag → 红。
+- 关闭：三负例 + 正常安装绿 + 文档无 curl main。
+
+### 最终 publish 门
+
+只有同时满足才允许发布：
+
+```text
+CI-22 closed
+CI-23 closed
+release environment/signing 实测
+make-dist/check-dist-install/check-seed 全绿
+产物 manifest 与 tag 一致
+```
+
+## 3 内存/unsafe（P1，设计线）
+
+### LANG-70 内存模型规范
+
+- Owner：ARCH `lead`；REQ 签字
+- 产物：`docs/memory-model.md`
+- 必填：值/own/Rc/Arc/Weak/Str/slice/裸指针/unsafe 的语义、跨线程、释放；
+- 边界：不承诺完整 borrow checker；
+- 关闭：spec/threading-contract 一致，check-docs 绿，REQ 签字。
+
+### LANG-71 unsafe 边界
+
+- Owner：ARCH `lead`；REV 复核
+- 产物：`docs/design/unsafe-boundary.md` + 语法/白名单决策
+- 必填：裸解引用、C 调用、`#ct-raw`、手工内存、FFI context；
+- 负例：safe 代码裸解引用 → 红；
+- 关闭：决策签字 + 负例 + 迁移窗；实现可另排。
+
+## 4 语言政策与架构（P2，决策线）
+
+### LANG-63 breaking change 政策
+
+- Owner：REQ/ARCH
+- 产物：`docs/process/breaking-change-policy.md`
+- 必填：至少一个 MINOR warning、迁移配方、例外 decision；
+- 关闭：政策签字 + 下一次 breaking change 演练。
+
+### LANG-66 TypeId 图
+
+- Owner：ARCH
+- 决策二选一：
+  - `accepted`：写 TypeId 图设计/迁移，排入 v2；
+  - `deferred`：触发条件 = 深泛型/MAX_TEXT 实地阻塞。
+- 关闭：decision 记录，不能只写 backlog。
+
+### LANG-67 Rc/Arc/Weak
+
+- Owner：ARCH
+- 决策：`Box` 改名/保留 + `Rc/Arc/Weak` 是否 1.x；
+- 关闭：decision + 兼容/弃用窗。
+
+### LANG-68 loop 隐式 i
+
+- Owner：ARCH
+- 决策：显式绑定或保留 + warning；
+- 关闭：decision + 迁移窗。
+
+### LANG-69 DX 工具链
+
+- Owner：ARCH/REQ
+- 决策：最小 LSP/fmt/test 是否 1.x；
+- 关闭：decision + 范围。
+
+## 5 排期
+
+| 日期 | 事项 |
+| --- | --- |
+| 12-15～12-17 | CI-22、CI-23 修复 + 负例 |
+| 12-15～12-19 | LANG-63 政策、LANG-70 内存模型 |
+| 12-15～12-19 | LANG-66–69 决策记录 |
+| 12-22～01-09 | LANG-71 unsafe 设计 |
+| 01-12 | 发布链复核/最终 publish 门 |
+
+与 OO 排期冲突时：CI-22/23 优先；LANG-70/71 设计可与 OO DDR 并行，但不共享同一 DEV 文件。
+
+## 6 关闭定义
+
+- CI-22/23：代码/CI 修复 + 负例 + 复核；
+- LANG-70/71：文档/决策 + 签字 + 负例；
+- LANG-63/66–69：decision（accepted 或 deferred + 触发条件）；
+- 任何条目没有 owner/验收/负例，不得写 closed。
