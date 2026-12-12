@@ -565,7 +565,7 @@ impl TbStateOps for ct_TbState {
     {
         int sc;
 
-        sc = ct_TmodBody::tmod_new_scope(self->m, self->scope, kind);
+        sc = self->m->tmod_new_scope(self->scope, kind);
         if (sc < 0) return -1;
         if (self->reserve((void **)&self->stack, &self->stackcap, self->nstack + 1,
                        (int)sizeof(int)) != 0) return -1;
@@ -1400,7 +1400,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
     {
         struct ct_TbState *st = self->st;
         if (kid <= 0) return 0;
-        return ct_TmodBody::tmod_expr_add_kid(st->m, parent, kid);
+        return st->m->tmod_expr_add_kid(parent, kid);
     }
 
     /* Statement-bodied children of an expression (into-block, closure body,
@@ -1477,20 +1477,20 @@ impl ExprBuilderOps for ct_ExprBuilder {
                 self->expr_kid(eid, self->expr((*ar->node(n)).a, 0));
                 for (c = (*ar->node(n)).b; c >= 0; c = (*ar->node(c)).next) {
                     t = stmts->stmt(c);
-                    if (t > 0) ct_TmodBody::tmod_expr_add_kid(st->m, eid, t);
+                    if (t > 0) st->m->tmod_expr_add_kid(eid, t);
                 }
                 return 0;
             case N_INTO_SELF:
                 return 0;
             case N_CLOSURE:
                 t = stmts->stmt((*ar->node(n)).a);
-                if (t > 0) ct_TmodBody::tmod_expr_add_kid(st->m, eid, t);
+                if (t > 0) st->m->tmod_expr_add_kid(eid, t);
                 return 0;
             case N_MATCH: {
                 /* subject, then one TS_ARM per arm */
                 self->expr_kid(eid, self->expr((*ar->node(n)).a, 0));
                 for (c = (*ar->node(n)).b; c >= 0; c = (*ar->node(c)).next)
-                    ct_TmodBody::tmod_expr_add_kid(st->m, eid, stmts->stmt(c));
+                    st->m->tmod_expr_add_kid(eid, stmts->stmt(c));
                 return 0;
             }
             case N_OPT:
@@ -1570,7 +1570,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
                 && types->intrinsic_class(nm) != BI_EXTERNAL)
                 tk = TK_INTRINSIC;
         }
-        eid = ct_TmodBody::tmod_new_expr(m, tk, st->file, source::ct_PosNs::new(st->line(n), st->col(n)));
+        eid = m->tmod_new_expr(tk, st->file, source::ct_PosNs::new(st->line(n), st->col(n)));
         if (eid < 0) {
             st->failed = 1;
             return -1;
@@ -1808,7 +1808,7 @@ impl StmtDeclOps for ct_StmtBuilder {
         }
         tyid = ct_TmodTypes::tmod_type(m, spelling, st->in_template);
         ownk = OA_NONE;
-        vid = ct_TmodBody::tmod_scope_add_var(m, st->scope, name, tyid, ownk, 0, is_param);
+        vid = m->tmod_scope_add_var(st->scope, name, tyid, ownk, 0, is_param);
         if (vid < 0) return -1;
         /* A parameter's aux 2/3 is `ref` / `out`; a local's aux 3 is the
            `__attribute__((unused))` marker (a match binding), never a ref. */
@@ -1873,7 +1873,7 @@ impl StmtDeclOps for ct_StmtBuilder {
 
         ar = st->ctx->arena;
         m = st->m;
-        sid = ct_TmodBody::tmod_new_stmt(m, TS_DECL, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+        sid = m->tmod_new_stmt(TS_DECL, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
         if (sid < 0) return -1;
         vid = self->declare(n, 0, 0);
         if (vid < 0) return -1;
@@ -1883,7 +1883,7 @@ impl StmtDeclOps for ct_StmtBuilder {
         if (init >= 0) {
             t = ct_TmodTypes::tmod_type(m, (*ar->node(n)).text, st->in_template);
             if (t <= 0) t = 0;
-            ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr(init, t));
+            m->tmod_stmt_add_kid(sid, exprs->expr(init, t));
         }
         return sid;
     }
@@ -1895,12 +1895,12 @@ impl StmtDeclOps for ct_StmtBuilder {
         int sid, c, sub;
 
         ar = st->ctx->arena;
-        sid = ct_TmodBody::tmod_new_stmt(st->m, TS_DECLS, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+        sid = st->m->tmod_new_stmt(TS_DECLS, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
         if (sid < 0) return -1;
         for (c = (*ar->node(n)).a; c >= 0; c = (*ar->node(c)).next) {
             sub = self->stmt_decl(c);
             if (sub < 0) return -1;
-            if (sub > 0) ct_TmodBody::tmod_stmt_add_kid(st->m, sid, sub);
+            if (sub > 0) st->m->tmod_stmt_add_kid(sid, sub);
         }
         return sid;
     }
@@ -1916,7 +1916,7 @@ impl StmtDeclOps for ct_StmtBuilder {
         kind = (*ar->node(n)).aux == 1 ? CL_ERRDEFER : CL_DEFER;
         body = self->stmt((*ar->node(n)).a);
         if (body < 0) return -1;
-        if (ct_TmodBody::tmod_scope_add_cleanup(st->m, st->scope, kind, body,
+        if (st->m->tmod_scope_add_cleanup(st->scope, kind, body,
                                    kind == CL_ERRDEFER ? 1 : 0,
                                    st->file, source::ct_PosNs::new(st->line(n), st->col(n))) < 0)
             return -1;
@@ -1977,25 +1977,25 @@ impl StmtBuilderOps for ct_StmtBuilder {
             case N_BLOCK:
                 return blocks->block(n, TS_BLOCK);
             case N_EXPR:
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_EXPR, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_EXPR, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 if ((*ar->node(n)).a >= 0)
-                    ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, 0));
+                    m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 return sid;
             /* S1b-S2: an assignment / ++ / -- statement is its own node kind; the
                emitter routes all three through the expression-statement writer. */
             case N_ASSIGN:
             case N_POST:
             case N_PRE:
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_EXPR, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_EXPR, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 /* D-013: a borrowed right-hand side leaves the destination owning
                    nothing (the emitter reads sflags bit 2 the same way). */
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].is_borrow = ((*ar->node(n)).sflags & 2) ? 1 : 0;
-                ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr(n, 0));
+                m->tmod_stmt_add_kid(sid, exprs->expr(n, 0));
                 return sid;
             case N_RET:
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_RET, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_RET, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].aux = (*ar->node(n)).aux;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].err_edge = (*ar->node(n)).text2[0] ? 1 : 0;
@@ -2003,107 +2003,107 @@ impl StmtBuilderOps for ct_StmtBuilder {
                 if ((*ar->node(n)).b >= 0) {
                     for (c = (*ar->node(n)).b; c >= 0; c = (*ar->node(c)).next) {
                         t = self->stmt(c);
-                        if (t > 0) ct_TmodBody::tmod_stmt_add_kid(m, sid, t);
+                        if (t > 0) m->tmod_stmt_add_kid(sid, t);
                     }
                 }
                 if ((*ar->node(n)).a >= 0)
-                    ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, st->ret_type));
+                    m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, st->ret_type));
                 return sid;
                     case N_IF:
                 return self->stmt_if(n);
             case N_WHILE:
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_WHILE, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_WHILE, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, 0));
+                m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 if ((*ar->node(n)).b >= 0) {
                     tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* body */
-                    ct_TmodBody::tmod_stmt_add_kid(m, sid, self->stmt((*ar->node(n)).b));
+                    m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).b));
                 }
                 return sid;
             case N_DOWHILE:
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_DO, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_DO, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 if ((*ar->node(n)).b >= 0)
-                    ct_TmodBody::tmod_stmt_add_kid(m, sid, self->stmt((*ar->node(n)).b));
-                ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, 0));
+                    m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).b));
+                m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 return sid;
                     case N_FOR:
                 return self->stmt_for(n);
             case N_FOREACH: {
                 int item_type;
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_FOREACH, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_FOREACH, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].aux = (*ar->node(n)).aux;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].text = source::ct_InternNs::intern((*ar->node(n)).text);
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].text2 = source::ct_InternNs::intern((*ar->node(n)).text2);
-                ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, 0));
+                m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 saved = st->scope;
                 if (st->push_scope(SC_BLOCK) < 0) return -1;
                 item_type = ct_TmodTypes::tmod_type(m, (*ar->node(n)).text, st->in_template);
-                if (ct_TmodBody::tmod_scope_add_var(m, st->scope, "item", item_type, OA_NONE, 0, 0) < 0)
+                if (m->tmod_scope_add_var(st->scope, "item", item_type, OA_NONE, 0, 0) < 0)
                     return -1;
                 if ((*ar->node(n)).aux != 2
-                    && ct_TmodBody::tmod_scope_add_var(m, st->scope, "i",
+                    && m->tmod_scope_add_var(st->scope, "i",
                                           ct_TmodTypes::tmod_type(m, "int", 0), OA_NONE, 0, 0) < 0)
                     return -1;
                 if ((*ar->node(n)).d >= 0)
-                    ct_TmodBody::tmod_stmt_add_kid(m, sid, self->stmt((*ar->node(n)).d));
+                    m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).d));
                 st->pop_scope();
                 st->scope = saved;
                 return sid;
             }
             case N_SWITCH:
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_SWITCH, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_SWITCH, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, 0));
+                m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 if ((*ar->node(n)).b >= 0)
-                    ct_TmodBody::tmod_stmt_add_kid(m, sid, self->stmt((*ar->node(n)).b));
+                    m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).b));
                 return sid;
             case N_CASE:
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_CASE, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_CASE, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].aux = (*ar->node(n)).aux;
                 if ((*ar->node(n)).b >= 0)
-                    ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).b, 0));
+                    m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).b, 0));
                 if ((*ar->node(n)).c >= 0) {
                     tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* a `case lo ... hi:` range */
-                    ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).c, 0));
+                    m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).c, 0));
                 }
                 for (c = (*ar->node(n)).a; c >= 0; c = (*ar->node(c)).next) {
                     t = self->stmt(c);
-                    if (t > 0) ct_TmodBody::tmod_stmt_add_kid(m, sid, t);
+                    if (t > 0) m->tmod_stmt_add_kid(sid, t);
                 }
                 return sid;
             case N_BREAK:
             case N_CONT:
-                sid = ct_TmodBody::tmod_new_stmt(m, k == N_BREAK ? TS_BREAK : TS_CONT,
+                sid = m->tmod_new_stmt(k == N_BREAK ? TS_BREAK : TS_CONT,
                                     st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].aux = (*ar->node(n)).text2[0] ? 1 : 0;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].err_edge = (*ar->node(n)).text2[0] ? 1 : 0;
                 for (c = (*ar->node(n)).b; c >= 0; c = (*ar->node(c)).next) {
                     t = self->stmt(c);
-                    if (t > 0) ct_TmodBody::tmod_stmt_add_kid(m, sid, t);
+                    if (t > 0) m->tmod_stmt_add_kid(sid, t);
                 }
                 return sid;
             case N_GOTO:
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_GOTO, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_GOTO, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].aux = 1;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].text = source::ct_InternNs::intern((*ar->node(n)).text2);
                 return sid;
             case N_LABEL:
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_LABEL, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_LABEL, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].text = source::ct_InternNs::intern((*ar->node(n)).text2);
                 for (c = (*ar->node(n)).a; c >= 0; c = (*ar->node(c)).next) {
                     t = self->stmt(c);
-                    if (t > 0) ct_TmodBody::tmod_stmt_add_kid(m, sid, t);
+                    if (t > 0) m->tmod_stmt_add_kid(sid, t);
                 }
                 return sid;
             case N_MATCH:
                 /* a match statement has the same guts as the expression form */
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_MATCH, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_MATCH, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].aux = (*ar->node(n)).aux;
                 /* the emitted C tag, for `struct <full> _ct_matchN` */
@@ -2112,10 +2112,10 @@ impl StmtBuilderOps for ct_StmtBuilder {
                    spelling here; the lowering declares `%s _ct_matchN`. */
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].text2 = source::ct_InternNs::intern(
                     (*ar->node(n)).text2 ? (*ar->node(n)).text2 : "");
-                ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, 0));
+                m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 for (c = (*ar->node(n)).b; c >= 0; c = (*ar->node(c)).next) {
                     t = self->stmt_match_arm(c);
-                    if (t > 0) ct_TmodBody::tmod_stmt_add_kid(m, sid, t);
+                    if (t > 0) m->tmod_stmt_add_kid(sid, t);
                 }
                 return sid;
             case N_ARM:
@@ -2135,7 +2135,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
                         init = (*ar->node(n)).a >= 0
                                ? exprs->expr((*ar->node(n)).a,
                                          tir::ct_TmodLinks::tmod_body(m)->vars[dvid - 1].type) : 0;
-                        cid = ct_TmodBody::tmod_scope_add_cleanup(m, st->scope, attr, init, 0,
+                        cid = m->tmod_scope_add_cleanup(st->scope, attr, init, 0,
                                                      st->file, source::ct_PosNs::new(st->line(n), st->col(n)));
                         if (cid < 0) return -1;
                         tir::ct_TmodLinks::tmod_body(m)->vars[dvid - 1].own_kind =
@@ -2156,41 +2156,41 @@ impl StmtBuilderOps for ct_StmtBuilder {
                     }
                     return 0;
                 }
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_DELETE, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_DELETE, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].aux = (*ar->node(n)).aux;
                 if ((*ar->node(n)).a >= 0) {
                     int vt;
                     vt = types->type_of((*ar->node(n)).a, 0);
-                    ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, vt));
+                    m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, vt));
                 }
                 return sid;
             }
             case N_SASSERT:
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_SASSERT, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+                sid = m->tmod_new_stmt(TS_SASSERT, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, 0));
+                m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 return sid;
             case N_EMPTY:
-                return ct_TmodBody::tmod_new_stmt(m, TS_EMPTY, st->file, source::ct_PosNs::new(st->line(n), st->col(n)),
+                return m->tmod_new_stmt(TS_EMPTY, st->file, source::ct_PosNs::new(st->line(n), st->col(n)),
                                      st->scope);
             case N_INTO:
             case N_MATSEQ:
-                sid = ct_TmodBody::tmod_new_stmt(m, k == N_INTO ? TS_INTO : TS_MATSEQ,
+                sid = m->tmod_new_stmt(k == N_INTO ? TS_INTO : TS_MATSEQ,
                                     st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
-                ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr(n, 0));
+                m->tmod_stmt_add_kid(sid, exprs->expr(n, 0));
                 return sid;
             default:
                 /* A statement-shaped node the walker does not know still keeps
                    its position and children, so the coverage report can name it. */
-                sid = ct_TmodBody::tmod_new_stmt(m, TS_OTHER, st->file, source::ct_PosNs::new(st->line(n), st->col(n)),
+                sid = m->tmod_new_stmt(TS_OTHER, st->file, source::ct_PosNs::new(st->line(n), st->col(n)),
                                     st->scope);
                 if (sid < 0) return -1;
                 kind = k;
                 (void)kind;
                 if ((*ar->node(n)).a >= 0)
-                    ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, 0));
+                    m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 return sid;
         }
     }
@@ -2203,16 +2203,16 @@ impl StmtBuilderOps for ct_StmtBuilder {
         struct TModule *m = st->m;
         int sid;
 
-        sid = ct_TmodBody::tmod_new_stmt(m, TS_IF, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+        sid = m->tmod_new_stmt(TS_IF, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
         if (sid < 0) return -1;
-        ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, 0));
+        m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
         if ((*ar->node(n)).b >= 0) {
             tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* then arm */
-            ct_TmodBody::tmod_stmt_add_kid(m, sid, self->stmt((*ar->node(n)).b));
+            m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).b));
         }
         if ((*ar->node(n)).c >= 0) {
             tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].flags |= 2;   /* else arm */
-            ct_TmodBody::tmod_stmt_add_kid(m, sid, self->stmt((*ar->node(n)).c));
+            m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).c));
         }
         return sid;
     }
@@ -2224,7 +2224,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
         struct Arena *ar = st->ctx->arena;
         struct TModule *m = st->m;
         int sid, saved;
-        sid = ct_TmodBody::tmod_new_stmt(m, TS_FOR, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+        sid = m->tmod_new_stmt(TS_FOR, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
         if (sid < 0) return -1;
         saved = st->scope;
         if (st->push_scope(SC_FOR) < 0) return -1;
@@ -2232,26 +2232,26 @@ impl StmtBuilderOps for ct_StmtBuilder {
             tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* init: always a stmt row */
             if ((*ar->node((*ar->node(n)).a)).kind == N_DECL
                 || (*ar->node((*ar->node(n)).a)).kind == N_DECLS)
-                ct_TmodBody::tmod_stmt_add_kid(m, sid, self->stmt((*ar->node(n)).a));
+                m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).a));
             else {
                 int isid;
-                isid = ct_TmodBody::tmod_new_stmt(m, TS_EXPR, st->file, source::ct_PosNs::new(st->line((*ar->node(n)).a), st->col((*ar->node(n)).a)), st->scope);
+                isid = m->tmod_new_stmt(TS_EXPR, st->file, source::ct_PosNs::new(st->line((*ar->node(n)).a), st->col((*ar->node(n)).a)), st->scope);
                 if (isid < 0) return -1;
-                ct_TmodBody::tmod_stmt_add_kid(m, isid, exprs->expr((*ar->node(n)).a, 0));
-                ct_TmodBody::tmod_stmt_add_kid(m, sid, isid);
+                m->tmod_stmt_add_kid(isid, exprs->expr((*ar->node(n)).a, 0));
+                m->tmod_stmt_add_kid(sid, isid);
             }
         }
         if ((*ar->node(n)).b >= 0) {
             tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].flags |= 2;   /* condition */
-            ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).b, 0));
+            m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).b, 0));
         }
         if ((*ar->node(n)).c >= 0) {
             tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].flags |= 4;   /* step */
-            ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).c, 0));
+            m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).c, 0));
         }
         if ((*ar->node(n)).d >= 0) {
             tir::ct_TmodLinks::tmod_pools(m)->stmts[sid - 1].flags |= 8;   /* body */
-            ct_TmodBody::tmod_stmt_add_kid(m, sid, self->stmt((*ar->node(n)).d));
+            m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).d));
         }
         st->pop_scope();
         st->scope = saved;
@@ -2267,13 +2267,13 @@ impl StmtBuilderOps for ct_StmtBuilder {
         struct TModule *m = st->m;
         int sid;
 
-        sid = ct_TmodBody::tmod_new_stmt(m, TS_LOOP, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+        sid = m->tmod_new_stmt(TS_LOOP, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
         if (sid < 0) return -1;
-        ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).a, 0));
+        m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
         if ((*ar->node(n)).b >= 0)
-            ct_TmodBody::tmod_stmt_add_kid(m, sid, exprs->expr((*ar->node(n)).b, 0));
+            m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).b, 0));
         if ((*ar->node(n)).d >= 0)
-            ct_TmodBody::tmod_stmt_add_kid(m, sid, self->stmt((*ar->node(n)).d));
+            m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).d));
         return sid;
     }
 
@@ -2285,7 +2285,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
         int sid, saved;
 
         ar = st->ctx->arena;
-        sid = ct_TmodBody::tmod_new_stmt(st->m, TS_ARM, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+        sid = st->m->tmod_new_stmt(TS_ARM, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
         if (sid < 0) return -1;
         tir::ct_TmodLinks::tmod_pools(st->m)->stmts[sid - 1].aux = (*ar->node(n)).aux;
         tir::ct_TmodLinks::tmod_pools(st->m)->stmts[sid - 1].num = (*ar->node(n)).num;
@@ -2349,12 +2349,12 @@ impl StmtBuilderOps for ct_StmtBuilder {
         }
         if ((*ar->node(n)).c >= 0) {
             int ye = exprs->expr((*ar->node(n)).c, 0);
-            if (ye > 0) ct_TmodBody::tmod_stmt_add_kid(st->m, sid, ye);
+            if (ye > 0) st->m->tmod_stmt_add_kid(sid, ye);
         }
         if ((*ar->node(n)).b >= 0) {
             int b;
             b = self->stmt((*ar->node(n)).b);
-            if (b > 0) ct_TmodBody::tmod_stmt_add_kid(st->m, sid, b);
+            if (b > 0) st->m->tmod_stmt_add_kid(sid, b);
         }
         if (getenv("CT_TIR_DEBUG"))
             fprintf(stderr, "tir: arm sid=%d nkids=%d k0=%d k1=%d\n", sid,
@@ -2378,7 +2378,7 @@ impl BlockBuilderOps for ct_BlockBuilder {
         int sid, c, t, saved;
 
         ar = st->ctx->arena;
-        sid = ct_TmodBody::tmod_new_stmt(st->m, kind, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
+        sid = st->m->tmod_new_stmt(kind, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->scope);
         if (sid < 0) return -1;
         saved = st->scope;
         if (st->push_scope(SC_BLOCK) < 0) return -1;
@@ -2394,7 +2394,7 @@ impl BlockBuilderOps for ct_BlockBuilder {
                 ck = (*ar->node(c)).aux == 4 ? CL_ERRDEFER : CL_DEFER;
                 cbody = stmts->stmt((*ar->node(c)).a);
                 if (cbody < 0) return -1;
-                if (ct_TmodBody::tmod_scope_add_cleanup(st->m, st->scope, ck, cbody,
+                if (st->m->tmod_scope_add_cleanup(st->scope, ck, cbody,
                                            ck == CL_ERRDEFER ? 1 : 0,
                                            st->file, source::ct_PosNs::new((*ar->node(c)).line, (*ar->node(c)).num)) < 0)
                     return -1;
@@ -2402,7 +2402,7 @@ impl BlockBuilderOps for ct_BlockBuilder {
             }
             t = stmts->stmt(c);
             if (t < 0) return -1;
-            if (t > 0) ct_TmodBody::tmod_stmt_add_kid(st->m, sid, t);
+            if (t > 0) st->m->tmod_stmt_add_kid(sid, t);
         }
         st->pop_scope();
         st->scope = saved;
@@ -2568,25 +2568,25 @@ impl TBuilderOps for TBuilder {
         f = getenv("CT_TIR_FAULT");
         if (!f || !f[0]) return 0;
         if (strcmp(f, "ir-v1-missing-type") == 0) {
-            eid = ct_TmodBody::tmod_new_expr(m, TK_LITERAL, st->file, source::ct_PosNs::new(0, 0));
+            eid = m->tmod_new_expr(TK_LITERAL, st->file, source::ct_PosNs::new(0, 0));
             if (eid < 0) return -1;
             return 0;
         }
         if (strcmp(f, "ir-v2-rvalue-assign") == 0) {
-            lhs = ct_TmodBody::tmod_new_expr(m, TK_NAME_LOCAL, st->file, source::ct_PosNs::new(0, 0));
-            rhs = ct_TmodBody::tmod_new_expr(m, TK_LITERAL, st->file, source::ct_PosNs::new(0, 0));
-            eid = ct_TmodBody::tmod_new_expr(m, TK_ASSIGN, st->file, source::ct_PosNs::new(0, 0));
+            lhs = m->tmod_new_expr(TK_NAME_LOCAL, st->file, source::ct_PosNs::new(0, 0));
+            rhs = m->tmod_new_expr(TK_LITERAL, st->file, source::ct_PosNs::new(0, 0));
+            eid = m->tmod_new_expr(TK_ASSIGN, st->file, source::ct_PosNs::new(0, 0));
             if (lhs < 0 || rhs < 0 || eid < 0) return -1;
             tir::ct_TmodLinks::tmod_pools(m)->exprs[lhs - 1].vclass = VC_RVALUE;
             tir::ct_TmodLinks::tmod_pools(m)->exprs[lhs - 1].type = ct_TmodTypes::tmod_type_void(m);
             tir::ct_TmodLinks::tmod_pools(m)->exprs[rhs - 1].type = ct_TmodTypes::tmod_type_void(m);
             tir::ct_TmodLinks::tmod_pools(m)->exprs[eid - 1].type = ct_TmodTypes::tmod_type_void(m);
-            if (ct_TmodBody::tmod_expr_add_kid(m, eid, lhs) != 0) return -1;
-            if (ct_TmodBody::tmod_expr_add_kid(m, eid, rhs) != 0) return -1;
+            if (m->tmod_expr_add_kid(eid, lhs) != 0) return -1;
+            if (m->tmod_expr_add_kid(eid, rhs) != 0) return -1;
             return 0;
         }
         if (strcmp(f, "ir-v3-unresolved-call") == 0) {
-            eid = ct_TmodBody::tmod_new_expr(m, TK_CALL, st->file, source::ct_PosNs::new(0, 0));
+            eid = m->tmod_new_expr(TK_CALL, st->file, source::ct_PosNs::new(0, 0));
             if (eid < 0) return -1;
             tir::ct_TmodLinks::tmod_pools(m)->exprs[eid - 1].type = ct_TmodTypes::tmod_type_void(m);
             return 0;
@@ -2709,7 +2709,7 @@ impl TBuilderDeclOps for TBuilder {
         st->ret_type = ret;
         if (recv_type > 0) {
             st->self_type = recv_type;
-            if (ct_TmodBody::tmod_scope_add_var(m, fscope, "self", recv_type, OA_NONE, 0, 1) < 0)
+            if (m->tmod_scope_add_var(fscope, "self", recv_type, OA_NONE, 0, 1) < 0)
                 return -1;
         }
         for (c = (*ar->node(n)).a; c > 0; c = (*ar->node(c)).next) {

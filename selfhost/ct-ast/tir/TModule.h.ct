@@ -254,8 +254,6 @@ pub struct ct_TmodTypes {
 }
 pub struct ct_TmodLinks {
 }
-pub struct ct_TmodBody {
-}
 /* The singleton entry (S1a-0): the pool is process scoped and the
    construction site is the static `g_tir`. There is no `new` because
    the model is one object per process. */
@@ -697,132 +695,132 @@ impl TModule {
 
 /* Expression / statement / scope / var / cleanup rows (the body
    half of the model). */
-impl ct_TmodBody {
-    pub static int tmod_new_expr(struct TModule *m, int kind, int file, struct Pos srcpos)
+impl TModule {
+    pub int tmod_new_expr(int kind, int file, struct Pos srcpos)
 {
     int slot, id;
 
-    if (ct_TmodTypes::tir_reserve((void **)&m->pools.exprs, &m->pools.ecap, m->pools.nexprs + 1,
+    if (ct_TmodTypes::tir_reserve((void **)&self->pools.exprs, &self->pools.ecap, self->pools.nexprs + 1,
                     (int)sizeof(struct ct_texpr)) != 0) return -1;
-    slot = m->pools.nexprs;
+    slot = self->pools.nexprs;
     id = slot + 1;
-    m->pools.exprs[slot].id = id;
-    m->pools.exprs[slot].kind = kind;
-    m->pools.exprs[slot].span.file = file;
-    m->pools.exprs[slot].span.line = srcpos.line;
-    m->pools.exprs[slot].span.col = srcpos.col;
-    m->pools.nexprs++;
+    self->pools.exprs[slot].id = id;
+    self->pools.exprs[slot].kind = kind;
+    self->pools.exprs[slot].span.file = file;
+    self->pools.exprs[slot].span.line = srcpos.line;
+    self->pools.exprs[slot].span.col = srcpos.col;
+    self->pools.nexprs++;
     return id;
 }
-    pub static int tmod_expr_add_kid(struct TModule *m, int expr, int kid)
+    pub int tmod_expr_add_kid(int expr, int kid)
 {
     struct ct_texpr *e;
 
-    if (expr <= 0 || expr > m->pools.nexprs) return -1;
-    e = &m->pools.exprs[expr - 1];
+    if (expr <= 0 || expr > self->pools.nexprs) return -1;
+    e = &self->pools.exprs[expr - 1];
     if (ct_TmodTypes::tir_reserve((void **)&e->kids, &e->kcap, e->nkids + 1,
                     (int)sizeof(int)) != 0) return -1;
     e->kids[e->nkids] = kid;
     e->nkids++;
     return 0;
 }
-    pub static int tmod_new_stmt(struct TModule *m, int kind, int file, struct Pos srcpos,
+    pub int tmod_new_stmt(int kind, int file, struct Pos srcpos,
                       int scope)
 {
     int slot, id;
 
-    if (ct_TmodTypes::tir_reserve((void **)&m->pools.stmts, &m->pools.scap, m->pools.nstmts + 1,
+    if (ct_TmodTypes::tir_reserve((void **)&self->pools.stmts, &self->pools.scap, self->pools.nstmts + 1,
                     (int)sizeof(struct ct_tstmt)) != 0) return -1;
-    slot = m->pools.nstmts;
+    slot = self->pools.nstmts;
     id = slot + 1;
-    m->pools.stmts[slot].id = id;
-    m->pools.stmts[slot].kind = kind;
-    m->pools.stmts[slot].span.file = file;
-    m->pools.stmts[slot].span.line = srcpos.line;
-    m->pools.stmts[slot].span.col = srcpos.col;
-    m->pools.stmts[slot].scope = scope;
-    m->pools.nstmts++;
+    self->pools.stmts[slot].id = id;
+    self->pools.stmts[slot].kind = kind;
+    self->pools.stmts[slot].span.file = file;
+    self->pools.stmts[slot].span.line = srcpos.line;
+    self->pools.stmts[slot].span.col = srcpos.col;
+    self->pools.stmts[slot].scope = scope;
+    self->pools.nstmts++;
     return id;
 }
-    pub static int tmod_stmt_add_kid(struct TModule *m, int stmt, int kid)
+    pub int tmod_stmt_add_kid(int stmt, int kid)
 {
     struct ct_tstmt *s;
 
-    if (stmt <= 0 || stmt > m->pools.nstmts) return -1;
-    s = &m->pools.stmts[stmt - 1];
+    if (stmt <= 0 || stmt > self->pools.nstmts) return -1;
+    s = &self->pools.stmts[stmt - 1];
     if (ct_TmodTypes::tir_reserve((void **)&s->kids, &s->kcap, s->nkids + 1,
                     (int)sizeof(int)) != 0) return -1;
     s->kids[s->nkids] = kid;
     s->nkids++;
     return 0;
 }
-    pub static int tmod_new_scope(struct TModule *m, int parent, int kind)
+    pub int tmod_new_scope(int parent, int kind)
 {
     int slot, id;
 
-    if (ct_TmodTypes::tir_reserve((void **)&m->body.scopes, &m->body.sccap, m->body.nscopes + 1,
+    if (ct_TmodTypes::tir_reserve((void **)&self->body.scopes, &self->body.sccap, self->body.nscopes + 1,
                     (int)sizeof(struct ct_tscope)) != 0) return -1;
-    slot = m->body.nscopes;
+    slot = self->body.nscopes;
     id = slot + 1;
-    m->body.scopes[slot].id = id;
-    m->body.scopes[slot].parent = parent;
-    m->body.scopes[slot].kind = kind;
-    m->body.nscopes++;
+    self->body.scopes[slot].id = id;
+    self->body.scopes[slot].parent = parent;
+    self->body.scopes[slot].kind = kind;
+    self->body.nscopes++;
     return id;
 }
-    pub static int tmod_scope_add_var(struct TModule *m, int scope, const char *name,
+    pub int tmod_scope_add_var(int scope, const char *name,
                            int type, int ownkind, int decl, int is_param)
 {
     struct ct_tscope *s;
     int slot, id;
     const char *pooled;
 
-    if (scope <= 0 || scope > m->body.nscopes) return -1;
-    if (m->body.nvars >= CAP_LIMIT) return -1;
-    if (ct_TmodTypes::tir_reserve((void **)&m->body.vars, &m->body.vcap, m->body.nvars + 1,
+    if (scope <= 0 || scope > self->body.nscopes) return -1;
+    if (self->body.nvars >= CAP_LIMIT) return -1;
+    if (ct_TmodTypes::tir_reserve((void **)&self->body.vars, &self->body.vcap, self->body.nvars + 1,
                     (int)sizeof(struct ct_tvar)) != 0) return -1;
-    s = &m->body.scopes[scope - 1];
+    s = &self->body.scopes[scope - 1];
     if (ct_TmodTypes::tir_reserve((void **)&s->vars, &s->vcap, s->nvars + 1,
                     (int)sizeof(int)) != 0) return -1;
     pooled = source::ct_InternNs::intern(name ? name : "");
     if (!pooled) return -1;
-    slot = m->body.nvars;
+    slot = self->body.nvars;
     id = slot + 1;
-    m->body.vars[slot].id = id;
-    m->body.vars[slot].name = pooled;
-    m->body.vars[slot].type = type;
-    m->body.vars[slot].scope = scope;
-    m->body.vars[slot].own_kind = ownkind;
-    m->body.vars[slot].decl = decl;
-    m->body.vars[slot].is_param = is_param;
-    m->body.nvars++;
+    self->body.vars[slot].id = id;
+    self->body.vars[slot].name = pooled;
+    self->body.vars[slot].type = type;
+    self->body.vars[slot].scope = scope;
+    self->body.vars[slot].own_kind = ownkind;
+    self->body.vars[slot].decl = decl;
+    self->body.vars[slot].is_param = is_param;
+    self->body.nvars++;
     s->vars[s->nvars] = id;
     s->nvars++;
     return id;
 }
-    pub static int tmod_scope_add_cleanup(struct TModule *m, int scope, int kind, int body,
+    pub int tmod_scope_add_cleanup(int scope, int kind, int body,
                                int on_error, int file, struct Pos srcpos)
 {
     struct ct_tscope *s;
     int slot, id;
 
-    if (scope <= 0 || scope > m->body.nscopes) return -1;
-    if (ct_TmodTypes::tir_reserve((void **)&m->body.cleanups, &m->body.ccap, m->body.ncleanups + 1,
+    if (scope <= 0 || scope > self->body.nscopes) return -1;
+    if (ct_TmodTypes::tir_reserve((void **)&self->body.cleanups, &self->body.ccap, self->body.ncleanups + 1,
                     (int)sizeof(struct ct_tcleanup)) != 0) return -1;
-    s = &m->body.scopes[scope - 1];
+    s = &self->body.scopes[scope - 1];
     if (ct_TmodTypes::tir_reserve((void **)&s->cleanups, &s->ccap, s->ncleanups + 1,
                     (int)sizeof(int)) != 0) return -1;
-    slot = m->body.ncleanups;
+    slot = self->body.ncleanups;
     id = slot + 1;
-    m->body.cleanups[slot].id = id;
-    m->body.cleanups[slot].kind = kind;
-    m->body.cleanups[slot].body = body;
-    m->body.cleanups[slot].on_error = on_error;
-    m->body.cleanups[slot].span.file = file;
-    m->body.cleanups[slot].span.line = srcpos.line;
-    m->body.cleanups[slot].span.col = srcpos.col;
-    m->body.cleanups[slot].scope = scope;
-    m->body.ncleanups++;
+    self->body.cleanups[slot].id = id;
+    self->body.cleanups[slot].kind = kind;
+    self->body.cleanups[slot].body = body;
+    self->body.cleanups[slot].on_error = on_error;
+    self->body.cleanups[slot].span.file = file;
+    self->body.cleanups[slot].span.line = srcpos.line;
+    self->body.cleanups[slot].span.col = srcpos.col;
+    self->body.cleanups[slot].scope = scope;
+    self->body.ncleanups++;
     s->cleanups[s->ncleanups] = id;
     s->ncleanups++;
     return id;
