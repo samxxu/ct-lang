@@ -111,7 +111,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
-| S4-01 | LIR facade | DEV | 4 个 facade 删除 |
+| S4-01 | LIR facade | DEV | 4 个 facade 删除 | **partial**：`ct_LmodPlanRows`→`LModule`（9 static，`7ba517c0c`）；余 `ct_LverNs*`/`ct_LwHostNs*` 3 个 singleton facade |
 | S4-02 | semantics/ownership | DEV | 3 个 facade 删除 |
 | S4-03 | source/build | DEV | 3 个 facade 删除 |
 | S4-04 | 批 2 编译 | DEV | check-ast + IR |
