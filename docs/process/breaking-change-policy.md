@@ -50,7 +50,7 @@ expiry:
 ## 2 warning 语义
 
 - 默认 `ct check`/`build` 输出 warning；
-- 现有 `--check-level=error` 可把 warning 变红；
+- `ct build/compile --deny-deprecated` 可把 deprecated 变红（待实现，见 [LANG-63 最小机制](../planning/lang63-implementation.md)）；
 - warning 文本固定，含 `deprecated:` 前缀，便于迁移脚本匹配；
 - 同一文件同一旧写法只报一次，避免刷屏；
 - warning 只能通过 `--check-level=off` 关闭；该模式不得用于 release。
@@ -87,8 +87,8 @@ sed 配方（不能自动时写手工步骤）:
 # 旧写法 warning，不 error
 ct check old.ct 2>&1 | grep -q 'deprecated'
 
-# 现有 check-level 变红
-ct check --check-level=error old.ct; test $? -ne 0
+# 最小机制变红
+ct build --deny-deprecated old.ct; test $? -ne 0
 
 # 新写法无 warning
 ct check new.ct 2>&1 | grep -v deprecated
