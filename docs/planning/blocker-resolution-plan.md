@@ -111,7 +111,7 @@ make-dist/check-dist-install/check-seed 全绿
 | --- | --- |
 | 12-15～12-17 | CI-22、CI-23 修复 + 负例（计划：`release-closeout-plan.md`，GLM 2026-12-12 落稿） |
 | 12-15～12-17 | ~~LANG-63 政策、LANG-70 内存模型~~ ✅ **done**（2026-12-12，均 verified） |
-| 12-15～12-19 | ~~LANG-67 决策~~ ✅ **done**（verified）；LANG-66/69 决策记录（D-088 / D-089，GLM 2026-12-12 落稿，待 EDITOR 签收） |
+| 12-15～12-19 | ~~LANG-67 决策~~ ✅ **done**（verified）；LANG-66/69 决策记录（D-088 / D-089）✅ **EDITOR 已签收（2026-12-12，USER 授权）**；D-091/D-090、DOC-118 同批签收/指派 |
 | ~~12-22～01-09~~ | ~~LANG-71 unsafe 设计~~ ✅ **done**（2026-12-12，verified；实现归 M3） |
 | 01-12 | 发布链复核/最终 publish 门（清单：`release-closeout-plan.md` §4） |
 
