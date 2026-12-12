@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | language / syntax |
 | 严重度 | P2 |
-| 状态 | **rejected**（USER 2026-12-12） |
+| 状态 | **rejected** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [现代性评估](../../docs/reviews/2026-12-11-antigravity-modernity-evaluation.md) |
 

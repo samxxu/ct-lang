@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | language / C boundary |
 | 严重度 | P1 |
-| 状态 | **verified**（REV 终审 verified `0c2efc14d`；EDITOR 2026-12-12 签收方案 + memory-model §8.3 补丁） |
+| 状态 | **verified** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | M3：02-01～02-12（provisional） |
 | 来源 | [MEM-OWN](../../docs/planning/memory-model-roadmap.md) |

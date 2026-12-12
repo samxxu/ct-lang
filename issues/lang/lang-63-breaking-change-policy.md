@@ -6,7 +6,7 @@
 | 定性 | 流程改进：breaking change 必须有弃用/迁移 |
 | 严重度 | P2 |
 | 锚点 | `v1.7.0`，2026-12-11 |
-| 状态 | **verified**（政策 accepted；REV verified；EDITOR 2026-12-12 复签） |
+| 状态 | **verified** |
 | 窗口 | backlog；与下一个 MAJOR/MINOR 规划绑定 |
 | 来源 | [Antigravity 处置](../../docs/reviews/2026-12-11-antigravity-disposition.md) |
 

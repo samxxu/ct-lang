@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | language / docs |
 | 严重度 | P1（基础规范） |
-| 状态 | **verified**（REV 终审 verified；EDITOR 2026-12-12 签收 policy/doc accepted） |
+| 状态 | **verified** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | M0：12-15～12-17 |
 | 来源 | [MEM-OWN](../../docs/planning/memory-model-roadmap.md) |
