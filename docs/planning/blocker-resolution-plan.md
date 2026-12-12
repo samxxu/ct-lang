@@ -55,10 +55,9 @@ make-dist/check-dist-install/check-seed 全绿
 ### LANG-70 内存模型规范
 
 - Owner：ARCH `lead`；REQ 签字
-- 产物：`docs/memory-model.md`
-- 必填：值/own/Rc/Arc/Weak/Str/slice/裸指针/unsafe 的语义、跨线程、释放；
-- 边界：不承诺完整 borrow checker；
-- 关闭：spec/threading-contract 一致，check-docs 绿，REQ 签字。
+- 产物：[LANG-70 方案](../design/lang70-memory-model-plan.md)；后续 `docs/memory-model.md`
+- 状态：方案已定（D1–D8），待 REQ/USER 签 7 项；
+- 关闭：签字 + `docs/memory-model.md` 落库 + check-docs 绿。
 
 ### LANG-71 unsafe 边界
 

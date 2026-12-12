@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | language / docs |
 | 严重度 | P1（基础规范） |
-| 状态 | **open** |
+| 状态 | **open**（方案已定，待签） |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | M0：12-15～12-17 |
 | 来源 | [MEM-OWN](../../docs/planning/memory-model-roadmap.md) |
@@ -23,6 +23,12 @@
 | `Str`/slice | 借用视图 | 只读安全 | 不释放 |
 | `T *` | 裸指针 | 由 C 决定 | 手动 |
 | `unsafe` | 显式越界 | 调用方 | 手动 |
+
+## 方案草案
+
+- [LANG-70 内存模型方案](../../docs/design/lang70-memory-model-plan.md)
+- D1–D8 已逐项决定；7 项待 REQ/USER 签；
+- 本 issue 不因“有方案”自动关闭。
 
 ## 验收
 
