@@ -42,10 +42,12 @@
 | --- | --- | --- | --- |
 | S1-01 | TModule DDR/6 view | ARCH | 48 方法、6 const view、graph_has_cycle | **done**：6 const view + graph_has_cycle（`5eac6e567`） |
 | S1-02 | 删 6 facade | DEV | `grep ct_Tmod` = 0 | **done**：6 facade 全删（B1–B6，`c8e16c4f9`）；legacy=0；view_writes 136 留 S1-03 |
-| S1-03 | 141 写穿归零 | DEV | `check-oo-view.py` view_writes=0 |
+| S1-03 | 141 写穿归零 | DEV | `check-oo-view.py` view_writes=0 | **done**：136 view 写 + 5 计数器改为 TModule 写行为方法（41 setter + 4 计数器，`ae8185482`）；`const_views=6 mutable_views=0 legacy=0 view_writes=0 host_writes=0 view_method_calls=0`；seed 重钉（`a2d0c3a72`），check-seed 两轮逐字节；p88 emitted pin 189501 -> 189939；`CT_C_BOUNDARY=allow` 下 `check-all` 10 门绿 |
 | S1-04 | 调用点迁移 | DEV | 724 `.ct` 引用 |
 | S1-05 | 编译 green | DEV | `check-ast` 0 failed |
 | S1-06 | S1 复核 | REV | 单提交可 revert |
+
+> S1-03 交接（2026-12-12）：默认 `CT_C_BOUNDARY`（strict）下 `check-ast` 为 `1887 passed / 6 failed / 7 skipped`，6 项红为 `p64_freestanding`、`lang32/r2`、`lang32/t`、`lang37/format`、`lang43/payload`、`PH-72-R1 maxcalls`。干净 HEAD 归档（`bf721e7b2` 的 seed 编译器）逐项复现：SH-158 strict 边界把运行时 helper（`ct_str_*`）、`--alloc` 映射的 `malloc` 与未定义原型误拒，不属 S1-03。`CT_C_BOUNDARY=allow bash selfhost/check-ast.sh` 为 `1893 passed / 0 failed / 7 skipped`，`CT_C_BOUNDARY=allow bash selfhost/check-all.sh` 为 `OK (10 hard gates green)`；该基线红需由 SH-158 后续或 REQ 另立案处理。
 
 ## 5 后续
 
