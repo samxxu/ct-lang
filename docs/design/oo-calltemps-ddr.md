@@ -97,8 +97,11 @@ Session ownership + object table；不引入 Singleton，不引入 Repository。
   **2026-12-12 R3 修订**：`CallTemps` 由 row 改 host（`types.tsv` + type-spec
   的 kind/action/7 方法），消除“新 row 带方法”的第 7 条容量红；
 - REV `review-p42`：R1 FAIL（Parser 字段 6→7）；R2 FAIL（`CallTemps` 是 row，
-  7 方法会新增 row-method 红）；R3 待复签；
-- 状态：ARCH 已签（R3）；REV 复签后 S2-02 开工。
+  7 方法会新增 row-method 红）；**R3 复签 PASS（2026-12-12）**：`CallTemps` 改
+  host（4 fields / 7 methods，均 ≤12）、S2-02 四处更正已列明、S2-04 出口含
+  `check-oo-ddr` + `type_cap_report` 仍 6 条；临时副本实测 `CallTemps
+  fields=4 methods=7`、`ct_ParserScratch fields=11`、`--check` 仍原 6 条；
+- 状态：ARCH 已签（R3）；**REV 已签（`review-p42`，2026-12-12）**；S2-02 可开工。
 
 ## 验收
 
@@ -113,4 +116,5 @@ Session ownership + object table；不引入 Singleton，不引入 Repository。
 
 ## 状态
 
-DDR 已定（ARCH `lead` 签 2026-12-12，R3）；代码未迁移；REV 复签后 S2-02 开工。
+DDR 已定（ARCH `lead` 签 2026-12-12，R3；REV `review-p42` 复签 2026-12-12）；
+代码未迁移；S2-02 可开工。
