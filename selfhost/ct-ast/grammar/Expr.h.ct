@@ -7880,11 +7880,11 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     g_expr.slices.static_type->e = &g_expr;
     g_expr.slices.type_parse = ct_ExprTypeParseNs::host();
     g_expr.slices.type_parse->e = &g_expr;
-    g_expr.slices.instantiate = ct_ExprInstantiateNs::host();
+    g_expr.slices.instantiate = ct_ExprInstantiate::get();
     g_expr.slices.instantiate->e = &g_expr;
     g_expr.slices.call_check = ct_ExprCallCheck::get();
     g_expr.slices.call_check->e = &g_expr;
-    g_expr.slices.closure = ct_ExprClosureNs::host();
+    g_expr.slices.closure = ct_ExprClosure::get();
     g_expr.slices.closure->e = &g_expr;
     g_expr.slices.subscript = ct_ExprSubscriptNs::host();
     g_expr.slices.subscript->e = &g_expr;

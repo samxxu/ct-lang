@@ -109,10 +109,8 @@ grammar	ct_ChkHost	row
 grammar	ct_ChkPos	row
 grammar	ct_ExprAdtCtor	host
 grammar	ct_ExprCallCheck	host
-grammar	ct_ExprClosure	row
-grammar	ct_ExprClosureNs	host
-grammar	ct_ExprInstantiate	row
-grammar	ct_ExprInstantiateNs	host
+grammar	ct_ExprClosure	host
+grammar	ct_ExprInstantiate	host
 grammar	ct_ExprModes	row
 grammar	ct_ExprOptional	row
 grammar	ct_ExprOptionalNs	host

@@ -276,8 +276,6 @@ struct grammar_ct_ExprOptionalNs;
 struct grammar_ExprRecvMut;
 struct grammar_ct_ExprTypesNs;
 struct Vec_int;
-struct grammar_ct_ExprClosureNs;
-struct grammar_ct_ExprInstantiateNs;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;

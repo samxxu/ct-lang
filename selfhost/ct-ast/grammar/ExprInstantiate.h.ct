@@ -151,11 +151,10 @@ static struct ct_ExprInstantiate g_expr_instantiate;
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
    own; the instance and the role's state stay on `ct_ExprInstantiate`. */
-pub struct ct_ExprInstantiateNs {
-}
-
-impl ct_ExprInstantiateNs {
-    pub static struct ct_ExprInstantiate *host()
+/* S3-02c/d: the singleton accessor is the only entry the old namespace
+   carried; the family methods already live on the trait impl. */
+impl ct_ExprInstantiate {
+    pub static struct ct_ExprInstantiate *get()
     {
         return &g_expr_instantiate;
     }

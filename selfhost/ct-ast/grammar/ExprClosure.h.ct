@@ -349,11 +349,10 @@ static struct ct_ExprClosure g_expr_closure;
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
    own; the instance and the role's state stay on `ct_ExprClosure`. */
-pub struct ct_ExprClosureNs {
-}
-
-impl ct_ExprClosureNs {
-    pub static struct ct_ExprClosure *host()
+/* S3-02c/d: the singleton accessor is the only entry the old namespace
+   carried; the family methods already live on the trait impl. */
+impl ct_ExprClosure {
+    pub static struct ct_ExprClosure *get()
     {
         return &g_expr_closure;
     }

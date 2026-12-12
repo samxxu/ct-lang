@@ -193,8 +193,6 @@ struct grammar_ct_ExprOptionalNs;
 struct grammar_ExprRecvMut;
 struct grammar_ct_ExprTypesNs;
 struct Vec_int;
-struct grammar_ct_ExprClosureNs;
-struct grammar_ct_ExprInstantiateNs;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
@@ -582,9 +580,7 @@ struct MainNs;
 extern const struct grammar_ExprInstantiate_vtbl ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_vtable;
 extern const struct grammar_ExprInstantiateCallOps_vtbl ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiateCallOps_vtable;
 
-struct grammar_ct_ExprInstantiateNs {
-};
 int ct_grammar_Expr_expr_generic_param(struct grammar_Expr *, const char * name);
-struct grammar_ct_ExprInstantiate * ct_grammar_ct_ExprInstantiateNs_host();
+struct grammar_ct_ExprInstantiate * ct_grammar_ct_ExprInstantiate_get();
 
 #endif

@@ -26,9 +26,9 @@ grammar	Stmt	host	4	34
 grammar	ct_ExprAdtCtor	host	1	5
 grammar	ct_ExprAtom	host	6	20
 grammar	ct_ExprCallCheck	host	2	9
-grammar	ct_ExprClosure	row	9	11
+grammar	ct_ExprClosure	host	9	12
 grammar	ct_ExprConvert	host	6	14
-grammar	ct_ExprInstantiate	row	4	12
+grammar	ct_ExprInstantiate	host	4	13
 grammar	ct_ExprOptional	row	1	6
 grammar	ct_ExprPostfix	host	6	15
 grammar	ct_ExprScan	host	8	17

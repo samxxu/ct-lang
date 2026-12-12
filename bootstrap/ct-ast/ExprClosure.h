@@ -191,8 +191,6 @@ struct grammar_ct_ExprOptionalNs;
 struct grammar_ExprRecvMut;
 struct grammar_ct_ExprTypesNs;
 struct Vec_int;
-struct grammar_ct_ExprClosureNs;
-struct grammar_ct_ExprInstantiateNs;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
@@ -579,14 +577,12 @@ struct cli_Driver;
 struct MainNs;
 extern const struct grammar_ExprClosure_vtbl ct_grammar_ct_ExprClosure_grammar_ExprClosure_vtable;
 
-struct grammar_ct_ExprClosureNs {
-};
 int ct_grammar_Expr_closure_capture_error(struct grammar_Expr *, int line, const char * msg);
 int ct_grammar_Expr_closure_copy(struct grammar_Expr *, const char * * dst, const char * src, const char * what);
 int ct_grammar_Expr_closure_capture_add(struct grammar_Expr *, int ci, int vi, int line);
 int ct_grammar_Expr_closure_walk(struct grammar_Expr *, int ci, int n, int pstart);
 int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *, int ci, int n);
 int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *, int ci, int n);
-struct grammar_ct_ExprClosure * ct_grammar_ct_ExprClosureNs_host();
+struct grammar_ct_ExprClosure * ct_grammar_ct_ExprClosure_get();
 
 #endif
