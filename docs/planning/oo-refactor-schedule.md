@@ -1,6 +1,6 @@
 # OO 化重构排期（2026-12-11）
 
-> 状态：D-087 已签收（2026-12-11，EDITOR 代签；USER 授权），S0 可启动。
+> 状态：D-087 已签收（2026-12-11，EDITOR 代签；USER 授权）。**S0 冻结已通过**（REV rev3 + EDITOR 复签，2026-12-12）；S0.5 可启动，S0.5-03 先行。
 > 单位：开发日（DEV-day）；日历按 Asia/Saigon。
 > 可派工任务板：[oo-task-board.md](oo-task-board.md)。  
 > 不进 phase、不 bump；这是维护性重构程序。
