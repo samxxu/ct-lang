@@ -3,6 +3,7 @@
 > 中文 · accepted（2026-12-12 EDITOR 签收；REV 终审 verified）。
 > 状态：**accepted（2026-12-12 EDITOR `judge-p39-2` 签收；REV 终审 verified，commit ef2a32d48）**。D1–D8 已由 USER 2026-12-12 按推荐方案确认；本文件由 ARCH 落文，签收记录见 §12/§14。
 > **补丁（2026-12-12，EDITOR 复签）**：§8.3 按 LANG-71 REV 复核重写——拆分「strict 硬错，`unsafe` 不豁免」与「U1–U3，`unsafe` 解除」，补 `printf`/§4.67 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless 与 trait 限制；§11 行、§12 判据 7、§14 同步。生效范围：`55c7f0818..0c2efc14d`（memory-model 的 §8.3、§11 unsafe 行、§12 判据 7、§14）；其余节未改。
+> **补丁（2026-12-12，LANG-67 REV，待 EDITOR 复签）**：§4.6 补齐 `strong=1/weak=1`、隐式弱计数、`weak_count`、`Weak` 的显式 `retain`/`release`、零句柄 `release` no-op、payload drop 先于控制块 free、单块分配与 `downgrade`/`upgrade` 细节；§14 记待复签。未改变 D1–D8 的既有签收结论。
 > 决策记录：[LANG-70 方案](design/lang70-memory-model-plan.md)；实现状态见 §11。
 > 结构：§1 总表；§2–§4 = D1/D2；§5 = D3；§6 = D4；§7 = D5；§8 = D6；§9 = D7；§10 = D8；§11 三态。
 > 适用范围：Ct 1.x 主线（ct-ast）。标 `[M2]` / `[M3]` / `[2.0]` 的条目只定义目标语义，在实现落地前**不构成可用承诺**。
@@ -79,7 +80,9 @@
 
 ### 4.6 `Arc<T>` / `Weak<T>`（2.0，未实现）
 
-以下只是目标语义，1.x 不提供，写 `Arc<…>`/`Weak<…>` 是未声明类型。`Arc<T>`：16 字节 `{cb, ptr}`；控制块 `{atomic int strong; atomic int weak;}`；`retain`/`release` 改原子计数；strong 归零时 drop payload，weak 归零时释放控制块。`Weak<T>`：8 字节 `{cb}`；不延长 payload 生命；`upgrade()` 返回 `Option<Arc<T>>`（strong 为 0 时 none）。`Weak` 只配 `Arc`；不提供 `Weak` 配 `Rc`/`Box`；`Rc` 的环仍由作者手工破环。跨线程：`Arc`/`Weak` 可以跨线程（`T` 可跨线程时），但这是文字契约，不是 `Send`/`Sync` 类型检查。
+> **补丁（2026-12-12，LANG-67 REV）**：补 `strong=1/weak=1`、隐式弱计数、`weak_count`、`Weak` 显式 `retain`/`release`、零句柄 `release` no-op、payload drop 先于控制块 free、单块分配与 `downgrade`/`upgrade` 的接口细节；**待 EDITOR 复签**（见 §14）。
+
+以下只是目标语义，1.x 不提供，写 `Arc<…>`/`Weak<…>` 是未声明类型。`Arc<T>`：16 字节 `{cb, ptr}`；控制块 8 字节 `{atomic int strong; atomic int weak;}`，与 payload **同块分配**（控制块 + `round_up(8, _Alignof(T))` 对齐填充 + payload；`ptr = (char *)cb + round_up(8, _Alignof(T))`），因此 `Weak` 只需 `cb` 就能在 `upgrade()` 时按静态 `T` 重算 payload 地址。`retain`/`release` 改原子计数（seq_cst）；初值 `strong = 1`、`weak = 1`（强引用自带一个隐式弱计数）；strong 归零时先 drop payload；若此时 `weak == 1`（没有 `Weak`）立即 `free(cb)`，否则保留控制块；`Weak` 释放时 `weak -= 1`，若 `strong == 0` 且 `weak == 1` 则 `free(cb)`。隐式弱计数作为哨兵**不递减、不使 weak 归零**，因此 `weak_count()` 始终是 raw − 1；**payload drop 先于控制块 free**。`Weak<T>`：8 字节 `{cb}`；不延长 payload 生命；只能由 `Arc<T>::downgrade()` 产生（`weak += 1`）；`upgrade()` 仅在 strong 非零时 CAS `strong + 1` 并返回 `Option<Arc<T>>`，否则 `none()`；`Weak` 有自己的显式 `retain()`/`release()`，零句柄 `release()` 是 no-op。`strong_count()` 读 raw strong；`weak_count()` 返回 raw weak − 1（无 `Weak` 时为 0；哨兵保证 raw 最小为 1）。`Weak` 只配 `Arc`；不提供 `Weak` 配 `Rc`/`Box`；`Rc` 的环仍由作者手工破环。跨线程：`Arc`/`Weak` 可以跨线程（`T` 可跨线程时），但这是文字契约，不是 `Send`/`Sync` 类型检查。
 
 ## 5 OOM 行为
 
@@ -216,4 +219,5 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 - REV 终审 verified：commit `ef2a32d48`。
 - EDITOR `judge-p39-2` 2026-12-12 **accepted**：本文件整体；OOM abort + SH-155 改判；不引入 `Send`/`Sync`；LANG-71 调用边界；LANG-62 边界；LANG-67 M2/2.0。
 - 2026-12-12 **补丁已复签**（LANG-71 REV verified：`0c2efc14d`；range `55c7f0818..0c2efc14d`）：§8.3 重写为「A 段 strict 硬错 / B 段 U1–U3」两段，补 `printf` 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless 与 trait 限制；§11 unsafe 行、§12 判据 7、§14 同步。EDITOR `judge-p39-2` 2026-12-12。
+- 2026-12-12 **LANG-67 REV 补丁（待 EDITOR 复签）**：§4.6 补计数初值/隐式弱计数/`weak_count`/`Weak` 显式协议/零句柄 no-op/drop 顺序/单块分配/`downgrade`/`upgrade`；未改变 D1–D8 与既有签收结论。
 - 非阻断后续：T2b（spec 逐节链接）、T4（glossary/memory-guide 后补）、ACC 豁免（§12）；LANG-71 补丁非阻断：A71-6 `grep -c` 零命中 rc=1（按输出 `0` 判）、`0L`/`0x0` 同为空指针常量（A71-4 暂只测 `0`）、`E-PARSE-024` 仅预分配候选（M3 开卡时取下一个空闲 parse 码）。三项不改变签收结论。
