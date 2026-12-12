@@ -56,8 +56,8 @@ make-dist/check-dist-install/check-seed 全绿
 
 - Owner：ARCH `lead`；REQ 签字
 - 产物：[LANG-70 方案](../design/lang70-memory-model-plan.md)；后续 `docs/memory-model.md`
-- 状态：D1–D8 已确认；[memory-model.md](../memory-model.md) 已落，待签；
-- 关闭：签字 + check-docs 绿。
+- 状态：**accepted / verified**（EDITOR 2026-12-12）；[memory-model.md](../memory-model.md) 已签；
+- 关闭：已完成。
 
 ### LANG-71 unsafe 边界
 
@@ -66,7 +66,8 @@ make-dist/check-dist-install/check-seed 全绿
 - 口径：`unsafe` 是**调用边界标记**（LANG-70 D6）；强制面只在 strict 单元；`c-boundary = allow` 是单元级审计面（隐式 unsafe）；Ct 自有 `T *` 解引用仍 safe
 - 必填：`.m.ct` 映射调用、`unsafe` 声明的 Ct 构造器、`void *`/整数 → 指针 cast（字面量 `0` 除外）；strict 硬错（C 调用、`malloc/free`、`extern`、`#ct-raw`）**不**由 `unsafe` 豁免
 - 负例：safe 代码调映射 / 调 `unsafe` 构造器 / `void*` 转指针 → 红；Ct 自有 `T *` 解引用**不**报
-- 状态：REV 2026-12-12 reopened，方案已按复核修订，待 REV 复核 / EDITOR 复签；关闭：决策签字 + 负例 + 迁移窗起点（M3 开卡时确定 `version-minor`）；实现可另排。
+- 状态：**accepted / verified**（EDITOR 2026-12-12；memory-model §8.3 补丁已复签）；实现归 M3。
+- 关闭：已完成设计签收；实现另排。
 
 ## 4 语言政策与架构（P2，决策线）
 
@@ -74,9 +75,9 @@ make-dist/check-dist-install/check-seed 全绿
 
 - Owner：REQ/ARCH
 - 产物：[breaking-change-policy.md](../process/breaking-change-policy.md)
-- 状态：proposed，待 EDITOR 签
+- 状态：**accepted / verified**（EDITOR 2026-12-12；--deny-deprecated 已实现并通过 check-ast）；
 - 决定：1 个 MINOR warning，下个 MAJOR 硬切；
-- 关闭：先完成 [LANG-63 最小机制](lang63-implementation.md)（--deny-deprecated + deprecated: 前缀），EDITOR 签，再做一次演练。
+- 关闭：已完成。
 
 > `LANG-68` 已由 USER 2026-12-12 裁定为 `rejected`：`loop(n)` 隐式 `i` 是刻意语法，不是阻塞。
 
@@ -92,8 +93,8 @@ make-dist/check-dist-install/check-seed 全绿
 
 - Owner：ARCH
 - 产物：[LANG-67 方案](../design/lang67-rc-naming-plan.md)
-- 状态：方案已定，待 8 项签；
-- 关闭：签字 + 兼容/弃用窗。
+- 状态：**accepted / verified**（EDITOR 2026-12-12）；
+- 关闭：已完成。
 
 ### LANG-69 DX 工具链
 
