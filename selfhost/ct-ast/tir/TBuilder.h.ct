@@ -2459,7 +2459,7 @@ impl TBuilderOps for TBuilder {
         u = ct_TmodStore::tmod_new_unit(m, base ? base : "", ns ? ns : "", kind, prog);
         if (u < 0) return 1;
         st->unit = u;
-        if (ct_TmodAdt::tmod_add_root(m, TR_ENTRY, u, base) != 0) return 1;
+        if (m->tmod_add_root(TR_ENTRY, u, base) != 0) return 1;
         from = ct_TmodLinks::tmod_graph_node(m, GN_UNIT, u);
         for (i = 0; dep && i < ndep; i++) {
             const char *dn;
@@ -2467,7 +2467,7 @@ impl TBuilderOps for TBuilder {
             dn = dep + (size_t)i * MAX_TEXT;
             du = st->find_unit(dn);
             if (ct_TmodStore::tmod_unit_add_import(m, u, dn) != 0) return 1;
-            if (ct_TmodAdt::tmod_add_root(m, TR_IMPORT, du, dn) != 0) return 1;
+            if (m->tmod_add_root(TR_IMPORT, du, dn) != 0) return 1;
         }
         ct_TmodLinks::tmod_mark(m, &mark);
         ar = st->ctx->arena;
@@ -2619,16 +2619,16 @@ impl TBuilderOps for TBuilder {
         struct AdtTable *w11_adt_16 = sym->adt();
             sd = w11_adt_16->struct_at(i);
             if (!sd->name || !sd->name[0]) continue;
-            if (ct_TmodAdt::tmod_find_struct(st->m, sd->name) > 0) continue;
-            srow = ct_TmodAdt::tmod_new_struct(st->m, sd->name, sd->is_inst);
+            if (st->m->tmod_find_struct(sd->name) > 0) continue;
+            srow = st->m->tmod_new_struct(sd->name, sd->is_inst);
             if (srow <= 0) return -1;
             tir::ct_TmodLinks::tmod_adt(st->m)->structs[srow - 1].uses_drop = sd->uses_drop;
             tir::ct_TmodLinks::tmod_adt(st->m)->structs[srow - 1].uses_handback = sd->uses_handback;
             tir::ct_TmodLinks::tmod_adt(st->m)->structs[srow - 1].has_drop_impl = sd->has_drop_impl;
             for (j = 0; j < sd->nuse && j < 64; j++)
-                if (ct_TmodAdt::tmod_struct_add_use(st->m, srow, sd->use[j]) != 0) return -1;
+                if (st->m->tmod_struct_add_use(srow, sd->use[j]) != 0) return -1;
             for (j = 0; j < sd->nfields; j++)
-                if (ct_TmodAdt::tmod_struct_add_field(st->m, srow, sd->field_at(j)->name,
+                if (st->m->tmod_struct_add_field(srow, sd->field_at(j)->name,
                                           sd->field_at(j)->type,
                                           sd->field_at(j)->dims) != 0) return -1;
         }
@@ -2646,15 +2646,15 @@ impl TBuilderOps for TBuilder {
         adts = st->ctx->sym->adt()->regs->adt.ct_adts(&n);
         for (i = 0; adts && i < n; i++) {
             if (!adts[i].name || !adts[i].name[0]) continue;
-            if (ct_TmodAdt::tmod_find_adt(st->m, adts[i].name) > 0) continue;
-            arow = ct_TmodAdt::tmod_new_adt(st->m, adts[i].name, adts[i].full);
+            if (st->m->tmod_find_adt(adts[i].name) > 0) continue;
+            arow = st->m->tmod_new_adt(adts[i].name, adts[i].full);
             if (arow <= 0) return -1;
             for (j = 0; j < adts[i].nvariants; j++) {
-                if (ct_TmodAdt::tmod_adt_add_variant(st->m, arow, adts[i].variants[j].name,
+                if (st->m->tmod_adt_add_variant(arow, adts[i].variants[j].name,
                                          adts[i].variants[j].cname) != 0)
                     return -1;
                 for (vrow = 0; vrow < adts[i].variants[j].nfields; vrow++)
-                    if (ct_TmodAdt::tmod_adt_add_field(st->m, arow, j,
+                    if (st->m->tmod_adt_add_field(arow, j,
                                            adts[i].variants[j].fields[vrow].name,
                                            adts[i].variants[j].fields[vrow].type) != 0)
                         return -1;

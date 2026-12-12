@@ -260,8 +260,6 @@ pub struct ct_TmodBody {
 }
 pub struct ct_TmodInsts {
 }
-pub struct ct_TmodAdt {
-}
 /* The singleton entry (S1a-0): the pool is process scoped and the
    construction site is the static `g_tir`. There is no `new` because
    the model is one object per process. */
@@ -907,31 +905,31 @@ impl ct_TmodInsts {
 }
 
 /* Struct / ADT / root rows (the ADT half of the model). */
-impl ct_TmodAdt {
-    pub static int tmod_new_struct(struct TModule *m, const char *name, int is_inst)
+impl TModule {
+    pub int tmod_new_struct(const char *name, int is_inst)
 {
     int slot, id;
     const char *pooled;
 
-    if (ct_TmodTypes::tir_reserve((void **)&m->adt.structs, &m->adt.stcap, m->adt.nstructs + 1,
+    if (ct_TmodTypes::tir_reserve((void **)&self->adt.structs, &self->adt.stcap, self->adt.nstructs + 1,
                     (int)sizeof(struct ct_tstruct)) != 0) return -1;
     pooled = source::ct_InternNs::intern(name ? name : "");
     if (!pooled) return -1;
-    slot = m->adt.nstructs;
+    slot = self->adt.nstructs;
     id = slot + 1;
-    m->adt.structs[slot].id = id;
-    m->adt.structs[slot].name = pooled;
-    m->adt.structs[slot].is_inst = is_inst;
-    m->adt.nstructs++;
+    self->adt.structs[slot].id = id;
+    self->adt.structs[slot].name = pooled;
+    self->adt.structs[slot].is_inst = is_inst;
+    self->adt.nstructs++;
     return id;
 }
-    pub static int tmod_struct_add_use(struct TModule *m, int srow, const char *use)
+    pub int tmod_struct_add_use(int srow, const char *use)
 {
     struct ct_tstruct *s;
     const char *pooled;
 
-    if (srow <= 0 || srow > m->adt.nstructs) return -1;
-    s = &m->adt.structs[srow - 1];
+    if (srow <= 0 || srow > self->adt.nstructs) return -1;
+    s = &self->adt.structs[srow - 1];
     if (ct_TmodTypes::tir_reserve((void **)&s->uses, &s->ucap, s->nuses + 1,
                     (int)sizeof(const char *)) != 0) return -1;
     pooled = source::ct_InternNs::intern(use ? use : "");
@@ -940,14 +938,14 @@ impl ct_TmodAdt {
     s->nuses++;
     return 0;
 }
-    pub static int tmod_struct_add_field(struct TModule *m, int srow, const char *name,
+    pub int tmod_struct_add_field(int srow, const char *name,
                               const char *type, const char *dims)
 {
     struct ct_tstruct *s;
     const char *pn, *pt, *pd;
 
-    if (srow <= 0 || srow > m->adt.nstructs) return -1;
-    s = &m->adt.structs[srow - 1];
+    if (srow <= 0 || srow > self->adt.nstructs) return -1;
+    s = &self->adt.structs[srow - 1];
     if (ct_TmodTypes::tir_reserve((void **)&s->fields, &s->fcap, s->nfields + 1,
                     (int)sizeof(struct ct_tfieldinfo)) != 0) return -1;
     pn = source::ct_InternNs::intern(name ? name : "");
@@ -960,41 +958,41 @@ impl ct_TmodAdt {
     s->nfields++;
     return 0;
 }
-    pub static int tmod_find_struct(struct TModule *m, const char *name)
+    pub int tmod_find_struct(const char *name)
 {
     int i;
 
     if (!name || !name[0]) return 0;
-    for (i = 0; i < m->adt.nstructs; i++)
-        if (strcmp(m->adt.structs[i].name, name) == 0) return m->adt.structs[i].id;
+    for (i = 0; i < self->adt.nstructs; i++)
+        if (strcmp(self->adt.structs[i].name, name) == 0) return self->adt.structs[i].id;
     return 0;
 }
-    pub static int tmod_new_adt(struct TModule *m, const char *name, const char *full)
+    pub int tmod_new_adt(const char *name, const char *full)
 {
     int slot, id;
     const char *pn, *pf;
 
-    if (ct_TmodTypes::tir_reserve((void **)&m->adt.adts, &m->adt.adcap, m->adt.nadts + 1,
+    if (ct_TmodTypes::tir_reserve((void **)&self->adt.adts, &self->adt.adcap, self->adt.nadts + 1,
                     (int)sizeof(struct ct_tadt)) != 0) return -1;
     pn = source::ct_InternNs::intern(name ? name : "");
     pf = source::ct_InternNs::intern(full ? full : "");
     if (!pn || !pf) return -1;
-    slot = m->adt.nadts;
+    slot = self->adt.nadts;
     id = slot + 1;
-    m->adt.adts[slot].id = id;
-    m->adt.adts[slot].name = pn;
-    m->adt.adts[slot].full = pf;
-    m->adt.nadts++;
+    self->adt.adts[slot].id = id;
+    self->adt.adts[slot].name = pn;
+    self->adt.adts[slot].full = pf;
+    self->adt.nadts++;
     return id;
 }
-    pub static int tmod_adt_add_variant(struct TModule *m, int adt, const char *name,
+    pub int tmod_adt_add_variant(int adt, const char *name,
                              const char *cname)
 {
     struct ct_tadt *a;
     const char *pn, *pc;
 
-    if (adt <= 0 || adt > m->adt.nadts) return -1;
-    a = &m->adt.adts[adt - 1];
+    if (adt <= 0 || adt > self->adt.nadts) return -1;
+    a = &self->adt.adts[adt - 1];
     if (ct_TmodTypes::tir_reserve((void **)&a->variants, &a->vcap, a->nvariants + 1,
                     (int)sizeof(struct ct_tadvariant)) != 0) return -1;
     pn = source::ct_InternNs::intern(name ? name : "");
@@ -1005,15 +1003,15 @@ impl ct_TmodAdt {
     a->nvariants++;
     return 0;
 }
-    pub static int tmod_adt_add_field(struct TModule *m, int adt, int variant,
+    pub int tmod_adt_add_field(int adt, int variant,
                            const char *name, const char *type)
 {
     struct ct_tadt *a;
     struct ct_tadvariant *v;
     const char *pn, *pt;
 
-    if (adt <= 0 || adt > m->adt.nadts) return -1;
-    a = &m->adt.adts[adt - 1];
+    if (adt <= 0 || adt > self->adt.nadts) return -1;
+    a = &self->adt.adts[adt - 1];
     if (variant < 0 || variant >= a->nvariants) return -1;
     v = &a->variants[variant];
     if (ct_TmodTypes::tir_reserve((void **)&v->fields, &v->fcap, v->nfields + 1,
@@ -1026,31 +1024,31 @@ impl ct_TmodAdt {
     v->nfields++;
     return 0;
 }
-    pub static int tmod_find_adt(struct TModule *m, const char *name)
+    pub int tmod_find_adt(const char *name)
 {
     int i;
 
     if (!name || !name[0]) return 0;
-    for (i = 0; i < m->adt.nadts; i++)
-        if ((m->adt.adts[i].name && strcmp(m->adt.adts[i].name, name) == 0)
-            || (m->adt.adts[i].full && strcmp(m->adt.adts[i].full, name) == 0))
-            return m->adt.adts[i].id;
+    for (i = 0; i < self->adt.nadts; i++)
+        if ((self->adt.adts[i].name && strcmp(self->adt.adts[i].name, name) == 0)
+            || (self->adt.adts[i].full && strcmp(self->adt.adts[i].full, name) == 0))
+            return self->adt.adts[i].id;
     return 0;
 }
-    pub static int tmod_add_root(struct TModule *m, int kind, int unit, const char *name)
+    pub int tmod_add_root(int kind, int unit, const char *name)
 {
     int slot;
     const char *pooled;
 
-    if (ct_TmodTypes::tir_reserve((void **)&m->adt.roots, &m->adt.rcap, m->adt.nroots + 1,
+    if (ct_TmodTypes::tir_reserve((void **)&self->adt.roots, &self->adt.rcap, self->adt.nroots + 1,
                     (int)sizeof(struct ct_troot)) != 0) return -1;
     pooled = source::ct_InternNs::intern(name ? name : "");
     if (!pooled) return -1;
-    slot = m->adt.nroots;
-    m->adt.roots[slot].kind = kind;
-    m->adt.roots[slot].unit = unit;
-    m->adt.roots[slot].name = pooled;
-    m->adt.nroots++;
+    slot = self->adt.nroots;
+    self->adt.roots[slot].kind = kind;
+    self->adt.roots[slot].unit = unit;
+    self->adt.roots[slot].name = pooled;
+    self->adt.nroots++;
     return 0;
 }
 }

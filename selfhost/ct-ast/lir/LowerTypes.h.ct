@@ -117,7 +117,7 @@ impl LowerSession {
     int id;
 
     if (!name || !name[0]) return 0;
-    id = tir::ct_TmodAdt::tmod_find_adt(self->cursor.m, name);
+    id = self->cursor.m->tmod_find_adt(name);
     if (id <= 0) return 0;
     return &tir::ct_TmodLinks::tmod_adt(self->cursor.m)->adts[id - 1];
 }
@@ -511,7 +511,7 @@ impl LowerSession {
 
     *out = 0;
     if (ct_LwTypesNs1::lw_spelling_tag(sp, tag, (int)sizeof(tag)) != 0) return 0;
-    id = tir::ct_TmodAdt::tmod_find_struct(self->cursor.m, tag);
+    id = self->cursor.m->tmod_find_struct(tag);
     if (id <= 0) return 0;
     *out = &tir::ct_TmodLinks::tmod_adt(self->cursor.m)->structs[id - 1];
     return 1;
@@ -549,7 +549,7 @@ impl LowerSession {
     int id;
 
     if (!tag || !tag[0]) return 0;
-    id = tir::ct_TmodAdt::tmod_find_struct(self->cursor.m, tag);
+    id = self->cursor.m->tmod_find_struct(tag);
     if (id <= 0) return 0;
     return &tir::ct_TmodLinks::tmod_adt(self->cursor.m)->structs[id - 1];
 }
