@@ -7,10 +7,10 @@
 类型：ct_ExprTypeParseNs
 文件：selfhost/ct-ast/grammar/ExprTypeParse.h.ct
 分类：namespace
-责任：ExprTypeParse 是 selfhost/ct-ast/grammar/ExprTypeParse.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ExprTypeParse 提供。
-不变量：1 个字段由 ExprTypeParse 方法写；外部只读。
-状态归属：ExprTypeParse。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_ExprTypeParseNs 是 selfhost/ct-ast/grammar/ExprTypeParse.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ExprTypeParse 注入；不反向拥有上游宿主。
 对外接口：host; inst_spell; type_only_qualifiers。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -18,6 +18,6 @@
 为什么是它：ExprTypeParse 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprTypeParse。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_ExprTypeParseNs -> ct_ExprTypeParseNs。

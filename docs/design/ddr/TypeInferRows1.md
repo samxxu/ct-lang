@@ -8,8 +8,22 @@
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：row
 责任：TypeInfer 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：1 个字段由 - 方法写；外部只读。
-状态归属：无自有状态（占位）；上下文由 - 提供。
+不变量：1 个字段由 ct_TypeInfer 方法写；外部只读。
+状态归属：ct_TypeInfer。
+生命周期：无运行时状态，随进程/编译期。
+依赖及注入：由 TypeInfer 注入；不反向拥有上游宿主。
+对外接口：-。
+变化点：保持无状态；不新增字段/get/singleton。
+模式：0 字段静态命名空间/占位行。
+为什么是它：TypeInfer 只承担命名/转发，不需要状态对象。
+为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
+为什么不是别的模式：不做额外 singleton，生命周期随 TypeInfer。
+结构后果：保持 `int unused` 占位。
+测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
+C 名映射：TypeInfer -> TypeInfer。
+
+
+状态归属：ct_TypeInfer。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInfer 注入；不反向拥有上游宿主。
 对外接口：-。
@@ -47,10 +61,10 @@ C 名映射：ct_TypeInfer -> ct_TypeInfer。
 类型：ct_TypeInferBox
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：namespace
-责任：TypeInferBox 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferBox 提供。
-不变量：1 个字段由 TypeInferBox 方法写；外部只读。
-状态归属：TypeInferBox。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_TypeInferBox 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 TypeInferBox 注入；不反向拥有上游宿主。
 对外接口：tc_maybe_box; tc_mb_addr_ok; tc_mb_iface_array_ok。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -58,7 +72,7 @@ C 名映射：ct_TypeInfer -> ct_TypeInfer。
 为什么是它：TypeInferBox 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeInferBox。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_TypeInferBox -> ct_TypeInferBox。
 
@@ -67,10 +81,10 @@ C 名映射：ct_TypeInferBox -> ct_TypeInferBox。
 类型：ct_TypeInferIface
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：namespace
-责任：TypeInferIface 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferIface 提供。
-不变量：1 个字段由 TypeInferIface 方法写；外部只读。
-状态归属：TypeInferIface。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_TypeInferIface 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 TypeInferIface 注入；不反向拥有上游宿主。
 对外接口：tc_is_iface_type_text; tc_is_iface_type; tc_iface_ref_type_text; tc_iface_ref_type; tc_concrete_struct_text; tc_inst_method_ret_text。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -78,7 +92,7 @@ C 名映射：ct_TypeInferBox -> ct_TypeInferBox。
 为什么是它：TypeInferIface 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeInferIface。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_TypeInferIface -> ct_TypeInferIface。
 
@@ -87,10 +101,10 @@ C 名映射：ct_TypeInferIface -> ct_TypeInferIface。
 类型：ct_TypeInferNode
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：namespace
-责任：TypeInferNode 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferNode 提供。
-不变量：1 个字段由 TypeInferNode 方法写；外部只读。
-状态归属：TypeInferNode。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_TypeInferNode 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 TypeInferNode 注入；不反向拥有上游宿主。
 对外接口：tc_expr_adtctor; tc_expr_box; tc_expr_call; tc_expr_cast; tc_expr_fnum; tc_expr_mcall; tc_expr_newobj; tc_expr_num; tc_expr_sizeof; tc_expr_str; tc_expr_var; tc_template_carrier。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -98,7 +112,7 @@ C 名映射：ct_TypeInferIface -> ct_TypeInferIface。
 为什么是它：TypeInferNode 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeInferNode。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_TypeInferNode -> ct_TypeInferNode。
 
@@ -107,10 +121,10 @@ C 名映射：ct_TypeInferNode -> ct_TypeInferNode。
 类型：ct_TypeInferNodeExtra
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：namespace
-责任：TypeInferNodeExtra 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferNodeExtra 提供。
-不变量：1 个字段由 TypeInferNodeExtra 方法写；外部只读。
-状态归属：TypeInferNodeExtra。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_TypeInferNodeExtra 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 TypeInferNodeExtra 注入；不反向拥有上游宿主。
 对外接口：tc_expr_into; tc_expr_match; tc_format_value; tc_expr_ctype_text。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -118,6 +132,6 @@ C 名映射：ct_TypeInferNode -> ct_TypeInferNode。
 为什么是它：TypeInferNodeExtra 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeInferNodeExtra。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_TypeInferNodeExtra -> ct_TypeInferNodeExtra。

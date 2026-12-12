@@ -87,10 +87,10 @@ C 名映射：ct_EmitTry -> ct_EmitTry。
 类型：ct_EmitWritersNs
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：namespace
-责任：EmitWritersNs 是 selfhost/ct-ast/emit/EmitWriters.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Emitter 提供。
-不变量：1 个字段由 Emitter 方法写；外部只读。
-状态归属：Emitter。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_EmitWritersNs 是 selfhost/ct-ast/emit/EmitWriters.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 Emitter 注入；不反向拥有 Emitter/WriterContext。
 对外接口：cond_ctype_rank; em_cast_target_non_scalar; emit_find_group; path_base_ptr; em_cast_operand_primary; em_cast_write; em_postfix_base。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -98,6 +98,6 @@ C 名映射：ct_EmitTry -> ct_EmitTry。
 为什么是它：EmitWritersNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 writer/错误状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
 C 名映射：ct_EmitWritersNs -> ct_EmitWritersNs。

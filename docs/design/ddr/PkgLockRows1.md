@@ -67,10 +67,10 @@ C 名映射：PkgLock -> PkgLock。
 类型：ct_PkgLockNs
 文件：selfhost/ct-ast/pkg/PkgLock.h.ct
 分类：namespace
-责任：PkgLockNs 是 selfhost/ct-ast/pkg/PkgLock.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_PkgStoreNs 提供。
-不变量：1 个字段由 ct_PkgStoreNs 方法写；外部只读。
-状态归属：ct_PkgStoreNs。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_PkgLockNs 是 selfhost/ct-ast/pkg/PkgLock.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_PkgStoreNs 注入；不反向拥有上游宿主。
 对外接口：pkgo_lock_reserve; pkg_lockrows_ensure; pkg_lockparsed_ensure; pkg_ptrrows_ensure; pkgo_recs_ensure; pkg_verify_lock; pkg_lock_keep; pkg_update_v2; pkg_update; pkg_verify_strict; pkg_verify; manifest_strict_default。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -78,6 +78,6 @@ C 名映射：PkgLock -> PkgLock。
 为什么是它：PkgLockNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_PkgStoreNs。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_PkgLockNs -> ct_PkgLockNs。

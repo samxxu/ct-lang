@@ -6,19 +6,19 @@
 
 类型：ct_TirEntry
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
-分类：object
-责任：TirEntry 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TBuilder tb。
-不变量：1 个字段由 TirEntry 方法写；外部只读。
-状态归属：TirEntry。
-生命周期：随 TirEntry；会话/行按入口或池管理。
+分类：namespace
+责任：ct_TirEntry 是 selfhost/ct-ast/tir/TBuilder.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 TirEntry 注入；不反向拥有 Symbols/Arena。
-对外接口：ct_tir_build_program, ct_tir_shadow_program, ct_tir_build_unit, ct_tir_shadow_unit。
+对外接口：get;ct_tir_shadow_on。
 变化点：保持 object；写者收回 TirEntry；view 只读。
 模式：object（子系统数据）。
 为什么是它：TirEntry 的职责单一，放在 TirEntry 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 TirEntry。
-结构后果：字段保持：struct TBuilder tb。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_TirEntry -> ct_TirEntry。
 

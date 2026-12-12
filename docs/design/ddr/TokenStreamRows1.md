@@ -8,8 +8,8 @@
 文件：selfhost/ct-ast/lex/TokenStream.h.ct
 分类：object
 责任：TokenStream 位于 selfhost/ct-ast/lex/TokenStream.h.ct；字段：struct Lexer *lex, int marked, struct ct_TsSnap snap 等 5 字段。
-不变量：5 个字段由 caller-owned value 方法写；外部只读，计数与容量成对。
-状态归属：caller-owned value。
+不变量：5 个字段由承载 host/调用方写；外部只读。
+状态归属：caller（承载 host 或调用方）。
 生命周期：随 caller；会话/行按入口或池管理。
 依赖及注入：由 caller 注入；不反向拥有上游宿主。
 对外接口：bol, clear_trunc, col, cur_line, expect, line, load, lstart, mark, next, peek, pos …。

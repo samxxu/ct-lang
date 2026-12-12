@@ -27,10 +27,10 @@ C 名映射：ct_ModuleLoad -> ct_ModuleLoad。
 类型：ct_ModuleNs
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：namespace
-责任：ModuleNs 是 selfhost/ct-ast/build/Module.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ModuleNs 提供。
-不变量：1 个字段由 ModuleNs 方法写；外部只读。
-状态归属：ModuleNs。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_ModuleNs 是 selfhost/ct-ast/build/Module.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ModuleNs 注入；不反向拥有 Symbols/Arena。
 对外接口：br_status_code;import_file_exists_cs。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -38,7 +38,7 @@ C 名映射：ct_ModuleLoad -> ct_ModuleLoad。
 为什么是它：ModuleNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ModuleNs。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_ModuleNs -> ct_ModuleNs。
 
@@ -147,10 +147,10 @@ C 名映射：ct_ModuleUnits -> ct_ModuleUnits。
 类型：ct_PkgShaNs
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：namespace
-责任：PkgShaNs 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 PkgShaNs 提供。
-不变量：1 个字段由 PkgShaNs 方法写；外部只读。
-状态归属：PkgShaNs。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_PkgShaNs 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 PkgShaNs 注入；不反向拥有 Symbols/Arena。
 对外接口：sha256_init; sha256_block; sha256_update; sha256_final; sha256_hex; sha256_file; sha_join; sha_copy; sha_paths_add; sha_paths_free; sha_collect。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -158,6 +158,6 @@ C 名映射：ct_ModuleUnits -> ct_ModuleUnits。
 为什么是它：PkgShaNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 PkgShaNs。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_PkgShaNs -> ct_PkgShaNs。

@@ -26,19 +26,19 @@ C 名映射：CheckEntry -> CheckEntry。
 
 类型：ct_CheckEntryNs
 文件：selfhost/ct-ast/semantics/CheckEntry.h.ct
-分类：session
-责任：CheckOpts 位于 selfhost/ct-ast/semantics/CheckEntry.h.ct；字段：struct Program *program, int check_mode, int types_level。
-不变量：3 个字段由 ct_CheckOpts 方法写；外部只读。
-状态归属：ct_CheckOpts。
-生命周期：随 ct_CheckOpts；会话/行按入口或池管理。
+分类：namespace
+责任：ct_CheckEntryNs 是 selfhost/ct-ast/semantics/CheckEntry.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_CheckOpts 注入；不反向拥有上游宿主。
-对外接口：ct_check_entry_bind, ct_check_entry_set_path, ct_check_entry_in_builtin_layer, ct_check_entry_set_in_builtin_layer, ct_check_entry_iface_type_text, ct_check_entry_type_has_array_init, ct_check_entry_type_key_text。
+对外接口：-。
 变化点：保持 session；写者收回 ct_CheckOpts；view 只读。
 模式：session（单元数据）。
 为什么是它：CheckOpts 的职责单一，放在 ct_CheckOpts 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_CheckOpts。
-结构后果：字段保持：struct Program *program; int check_mode; int types_level。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_CheckOpts -> ct_CheckEntryNs。
 

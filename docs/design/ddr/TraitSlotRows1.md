@@ -26,18 +26,18 @@ C 名映射：TraitSlot -> TraitSlot。
 
 类型：ct_TraitSlotNs
 文件：selfhost/ct-ast/semantics/TraitSlot.h.ct
-分类：object
-责任：TraitSlot 位于 selfhost/ct-ast/semantics/TraitSlot.h.ct；字段：struct Symbols *sym。
-不变量：1 个字段由 TraitSlot 方法写；外部只读。
-状态归属：TraitSlot。
-生命周期：随 TraitSlot；会话/行按入口或池管理。
+分类：namespace
+责任：ct_TraitSlotNs 是 selfhost/ct-ast/semantics/TraitSlot.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 TraitSlot 注入；不反向拥有上游宿主。
-对外接口：ct_trait_slot_set_sym, trait_slot_dup, ct_trait_slot_suffix, ct_trait_slot_text, ct_trait_impl_slot_text。
+对外接口：get;ct_overload_count;ct_overload_pos;ct_overload_key_text。
 变化点：保持 object；写者收回 TraitSlot；view 只读。
 模式：object（单元数据）。
 为什么是它：TraitSlot 的职责单一，放在 TraitSlot 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 TraitSlot。
-结构后果：字段保持：struct Symbols *sym。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_TraitSlotNs -> ct_TraitSlotNs。

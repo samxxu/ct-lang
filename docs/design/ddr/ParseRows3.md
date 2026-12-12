@@ -27,10 +27,10 @@ C 名映射：ct_PsOwnHooks -> ct_PsOwnHooks。
 类型：ct_PsOwnNs
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：namespace
-责任：PsOwnNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_PsSem 提供。
-不变量：1 个字段由 ct_PsSem 方法写；外部只读。
-状态归属：ct_PsSem。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_PsOwnNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
 对外接口：nowner; set_nowner; own_decl; set_own_decl; own_kind; set_own_kind; own_var; set_own_var; own_base; set_own_base; own_reserve; mark_owned。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -38,7 +38,7 @@ C 名映射：ct_PsOwnHooks -> ct_PsOwnHooks。
 为什么是它：PsOwnNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：ct_PsOwnNs -> ct_PsOwnNs。
 
@@ -47,18 +47,18 @@ C 名映射：ct_PsOwnNs -> ct_PsOwnNs。
 类型：ct_PsProbeNs
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：namespace
-责任：PsProbe 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct ct_PsSem *owner。
-不变量：1 个字段由 ct_PsSem 方法写；外部只读。
-状态归属：ct_PsSem。
-生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
-依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
+责任：ct_PsProbeNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
+依赖及注入：static struct PsProbe g_psprobe;。
 对外接口：in_builtin_layer, in_layer_file, fail, last_error, expr_mentions, expr_returns。
 变化点：保持 namespace；写者收回 ct_PsSem；view 只读。
 模式：namespace（解析期数据）。
 为什么是它：PsProbe 的职责单一，放在 ct_PsSem 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
-结构后果：字段保持：struct ct_PsSem *owner。
+结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：ct_PsProbeNs -> ct_PsProbeNs。
 
@@ -127,18 +127,18 @@ C 名映射：ct_PsTyHooks -> ct_PsTyHooks。
 类型：ct_PsTyNs
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：namespace
-责任：PsTy 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct ct_PsSem *owner。
-不变量：1 个字段由 ct_PsSem 方法写；外部只读。
-状态归属：ct_PsSem。
-生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
-依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
+责任：ct_PsTyNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
+依赖及注入：static struct PsTy g_psty;。
 对外接口：expr_type_text, expr_type, expr_ctype, expr_ctype_text, is_iface_type, is_iface_type_text, iface_ref_type, iface_ref_type_text。
 变化点：保持 namespace；写者收回 ct_PsSem；view 只读。
 模式：namespace（解析期数据）。
 为什么是它：PsTy 的职责单一，放在 ct_PsSem 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
-结构后果：字段保持：struct ct_PsSem *owner。
+结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：ct_PsTyNs -> ct_PsTyNs。
 
@@ -147,17 +147,17 @@ C 名映射：ct_PsTyNs -> ct_PsTyNs。
 类型：ct_PsUtilNs
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：namespace
-责任：PsUtil 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：const char *g_unit_path。
-不变量：1 个字段由 PsUtil 方法写；外部只读。
-状态归属：PsUtil。
-生命周期：随 PsUtil；会话型由 parse 入口重置，行型随池。
-依赖及注入：由 PsUtil 注入；不反向拥有 Arena/Lexer。
+责任：ct_PsUtilNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
+依赖及注入：static struct PsUtil g_psutil;。
 对外接口：path, set_path, name_c_reserved, opaque_type_base。
 变化点：保持 namespace；写者收回 PsUtil；view 只读。
 模式：namespace（解析期数据）。
 为什么是它：PsUtil 的职责单一，放在 PsUtil 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 PsUtil。
-结构后果：字段保持：const char *g_unit_path。
+结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：ct_PsUtilNs -> ct_PsUtilNs。

@@ -85,10 +85,10 @@ C 名映射：LModule -> LModule。
 类型：ct_LmodPlanRows
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：namespace
-责任：LModule 是 selfhost/ct-ast/lir/LModule.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LModule 提供。
-不变量：1 个字段由 LModule 方法写；外部只读。
-状态归属：LModule。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_LmodPlanRows 是 selfhost/ct-ast/lir/LModule.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：LModule 注入；不反向拥有。
 对外接口：lmod_map_plan_add;lmod_map_plan_count;lmod_map_plan_reset;lmod_map_plan_row;lmod_row;lmod_spell_add;lmod_spell_count;lmod_spell_reset;lmod_spell_row。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -96,7 +96,7 @@ C 名映射：LModule -> LModule。
 为什么是它：LModule 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：直接改 LModule 会扩大单批 diff。
 为什么不是别的模式：不做 persisted row 表。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：LIR plan 用例；S4 后 grep 本类型为 0。
 C 名映射：ct_LmodPlanRows -> ct_LmodPlanRows。
 
@@ -105,10 +105,10 @@ C 名映射：ct_LmodPlanRows -> ct_LmodPlanRows。
 类型：ct_ParserApiNs
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：namespace
-责任：Parser 是 selfhost/ct-ast/grammar/Parser.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Parser 提供。
-不变量：1 个字段由 Parser 方法写；外部只读。
-状态归属：Parser。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_ParserApiNs 是 selfhost/ct-ast/grammar/Parser.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：Parser 注入。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -116,7 +116,7 @@ C 名映射：ct_LmodPlanRows -> ct_LmodPlanRows。
 为什么是它：Parser 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：批量改调用点需单独提交。
 为什么不是别的模式：不做第二 singleton。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；724 引用迁移；S1 后 grep 为 0。
 C 名映射：Parser -> ct_ParserApiNs。
 
@@ -125,10 +125,10 @@ C 名映射：Parser -> ct_ParserApiNs。
 类型：ct_ParserCallNs
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：namespace
-责任：Parser 是 selfhost/ct-ast/grammar/Parser.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Parser 提供。
-不变量：1 个字段由 Parser 方法写；外部只读。
-状态归属：Parser。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_ParserCallNs 是 selfhost/ct-ast/grammar/Parser.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：Parser 注入。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -136,6 +136,6 @@ C 名映射：Parser -> ct_ParserApiNs。
 为什么是它：Parser 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：调用点需逐批迁移。
 为什么不是别的模式：不做第二 singleton。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；调用点迁移；S1 后 grep 为 0。
 C 名映射：Parser -> ct_ParserCallNs。

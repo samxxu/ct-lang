@@ -48,8 +48,22 @@ C 名映射：PkgText -> PkgText。
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：row
 责任：Sha256 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：unsigned int h[8], unsigned int nbuf, unsigned long total 等 4 字段。
-不变量：4 个字段由 - 方法写；外部只读。
-状态归属：-。
+不变量：4 个字段由 caller 方法写；外部只读。
+状态归属：caller。
+生命周期：随 Sha256；会话/行按入口或池管理。
+依赖及注入：由 Sha256 注入；不反向拥有 Symbols/Arena。
+对外接口：直接字段访问。
+变化点：保持 row；写者收回 Sha256；view 只读。
+模式：row（子系统数据）。
+为什么是它：Sha256 的职责单一，放在 Sha256 下可共享上下文。
+为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
+为什么不是别的模式：不做额外 singleton，生命周期随 Sha256。
+结构后果：字段保持：unsigned int h[8]; unsigned int nbuf; unsigned long total; unsigned char buf[64]。
+测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
+C 名映射：Sha256 -> Sha256。
+
+
+状态归属：caller。
 生命周期：随 Sha256；会话/行按入口或池管理。
 依赖及注入：由 Sha256 注入；不反向拥有 Symbols/Arena。
 对外接口：直接字段访问。
@@ -68,8 +82,22 @@ C 名映射：Sha256 -> Sha256。
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：row
 责任：ShaPaths 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：char **row, int n, int cap。
-不变量：3 个字段由 - 方法写；外部只读，计数与容量成对。
-状态归属：-。
+不变量：3 个字段由 caller 方法写；外部只读，计数与容量成对。
+状态归属：caller。
+生命周期：随 ShaPaths；会话/行按入口或池管理。
+依赖及注入：由 ShaPaths 注入；不反向拥有 Symbols/Arena。
+对外接口：直接字段访问。
+变化点：保持 row；写者收回 ShaPaths；view 只读。
+模式：row（子系统数据）。
+为什么是它：ShaPaths 的职责单一，放在 ShaPaths 下可共享上下文。
+为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
+为什么不是别的模式：不做额外 singleton，生命周期随 ShaPaths。
+结构后果：字段保持：char **row; int n; int cap。
+测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
+C 名映射：ShaPaths -> ShaPaths。
+
+
+状态归属：caller。
 生命周期：随 ShaPaths；会话/行按入口或池管理。
 依赖及注入：由 ShaPaths 注入；不反向拥有 Symbols/Arena。
 对外接口：直接字段访问。
@@ -88,8 +116,22 @@ C 名映射：ShaPaths -> ShaPaths。
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
 责任：TokView 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char *ptr, int len。
-不变量：2 个字段由 - 方法写；外部只读。
-状态归属：-。
+不变量：2 个字段由 caller 方法写；外部只读。
+状态归属：caller。
+生命周期：随 TokView；会话/行按入口或池管理。
+依赖及注入：由 TokView 注入；不反向拥有 Symbols/Arena。
+对外接口：直接字段访问。
+变化点：保持 row；写者收回 TokView；view 只读。
+模式：row（子系统数据）。
+为什么是它：TokView 的职责单一，放在 TokView 下可共享上下文。
+为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
+为什么不是别的模式：不做额外 singleton，生命周期随 TokView。
+结构后果：字段保持：const char *ptr; int len。
+测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
+C 名映射：TokView -> TokView。
+
+
+状态归属：caller。
 生命周期：随 TokView；会话/行按入口或池管理。
 依赖及注入：由 TokView 注入；不反向拥有 Symbols/Arena。
 对外接口：直接字段访问。
@@ -147,10 +189,10 @@ C 名映射：ct_AmalgamTrim -> ct_AmalgamTrim。
 类型：ct_AmalgamWriterScanNs
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：namespace
-责任：AmalgamWriterScanNs 是 selfhost/ct-ast/build/AmalgamWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 AmalgamWriterScanNs 提供。
-不变量：1 个字段由 AmalgamWriterScanNs 方法写；外部只读。
-状态归属：AmalgamWriterScanNs。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_AmalgamWriterScanNs 是 selfhost/ct-ast/build/AmalgamWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 AmalgamWriterScanNs 注入；不反向拥有 Symbols/Arena。
 对外接口：seek_nl,next_item,item_copy,tr_is_ident_start,tr_is_ident。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -158,6 +200,6 @@ C 名映射：ct_AmalgamTrim -> ct_AmalgamTrim。
 为什么是它：AmalgamWriterScanNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 AmalgamWriterScanNs。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_AmalgamWriterScanNs -> ct_AmalgamWriterScanNs。

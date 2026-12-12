@@ -26,18 +26,18 @@ C 名映射：BuiltinLayer -> BuiltinLayer。
 
 类型：ct_BuiltinLayerNs
 文件：selfhost/ct-ast/build/BuiltinLayer.h.ct
-分类：object
-责任：BuiltinLayer 位于 selfhost/ct-ast/build/BuiltinLayer.h.ct；字段：int unit[9], int live[9], int n。
-不变量：3 个字段由 BuiltinLayer 方法写；外部只读。
-状态归属：BuiltinLayer。
-生命周期：随 BuiltinLayer；会话/行按入口或池管理。
+分类：namespace
+责任：ct_BuiltinLayerNs 是 selfhost/ct-ast/build/BuiltinLayer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 BuiltinLayer 注入；不反向拥有上游宿主。
-对外接口：builtin_layer_init, builtin_layer_add, builtin_layer_count, builtin_layer_unit, builtin_layer_slot, builtin_layer_live, builtin_layer_set_live, builtin_layer_units, builtin_layer_lives。
+对外接口：builtin_layer_slot_count;builtin_layer_file;builtin_layer_is_box。
 变化点：保持 object；写者收回 BuiltinLayer；view 只读。
 模式：object（单元数据）。
 为什么是它：BuiltinLayer 的职责单一，放在 BuiltinLayer 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 BuiltinLayer。
-结构后果：字段保持：int unit[9]; int live[9]; int n。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：BuiltinLayer -> ct_BuiltinLayerNs。

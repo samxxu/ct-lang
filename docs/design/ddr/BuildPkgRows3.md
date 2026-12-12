@@ -7,10 +7,10 @@
 类型：ct_AmalgamWriterTextNs
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：namespace
-责任：AmalgamWriterTextNs 是 selfhost/ct-ast/build/AmalgamWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 AmalgamWriterTextNs 提供。
-不变量：1 个字段由 AmalgamWriterTextNs 方法写；外部只读。
-状态归属：AmalgamWriterTextNs。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_AmalgamWriterTextNs 是 selfhost/ct-ast/build/AmalgamWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 AmalgamWriterTextNs 注入；不反向拥有 Symbols/Arena。
 对外接口：amal_space,amal_ident_start,amal_ident,amal_dup,norm_eq,strip_attr,is_keyword,item_name,text_is_forward,text_is_type,text_is_def。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -18,7 +18,7 @@
 为什么是它：AmalgamWriterTextNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 AmalgamWriterTextNs。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_AmalgamWriterTextNs -> ct_AmalgamWriterTextNs。
 
@@ -47,10 +47,10 @@ C 名映射：ct_BlockBuilder -> ct_BlockBuilder。
 类型：ct_DiagBanner
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：namespace
-责任：DiagBanner 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
-不变量：1 个字段由 Diag 方法写；外部只读。
-状态归属：Diag。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_DiagBanner 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -58,7 +58,7 @@ C 名映射：ct_BlockBuilder -> ct_BlockBuilder。
 为什么是它：DiagBanner 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_DiagCfg。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_DiagBanner -> ct_DiagBanner。
 
@@ -67,10 +67,10 @@ C 名映射：ct_DiagBanner -> ct_DiagBanner。
 类型：ct_DiagCfg
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：namespace
-责任：DiagCfg 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
-不变量：1 个字段由 Diag 方法写；外部只读。
-状态归属：Diag。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_DiagCfg 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -78,7 +78,7 @@ C 名映射：ct_DiagBanner -> ct_DiagBanner。
 为什么是它：DiagCfg 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_DiagCfg。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_DiagCfg -> ct_DiagCfg。
 
@@ -87,10 +87,10 @@ C 名映射：ct_DiagCfg -> ct_DiagCfg。
 类型：ct_DiagStats
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：namespace
-责任：DiagStats 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
-不变量：1 个字段由 Diag 方法写；外部只读。
-状态归属：Diag。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_DiagStats 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -98,7 +98,7 @@ C 名映射：ct_DiagCfg -> ct_DiagCfg。
 为什么是它：DiagStats 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_DiagCfg。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_DiagStats -> ct_DiagStats。
 
@@ -107,10 +107,10 @@ C 名映射：ct_DiagStats -> ct_DiagStats。
 类型：ct_DiagWarn
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：namespace
-责任：DiagWarn 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
-不变量：1 个字段由 Diag 方法写；外部只读。
-状态归属：Diag。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_DiagWarn 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -118,7 +118,7 @@ C 名映射：ct_DiagStats -> ct_DiagStats。
 为什么是它：DiagWarn 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_DiagCfg。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_DiagWarn -> ct_DiagWarn。
 

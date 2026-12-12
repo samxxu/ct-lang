@@ -6,19 +6,19 @@
 
 类型：ct_OwnSession
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
-分类：object
-责任：OwnSession 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner。
-不变量：1 个字段由 ct_OwnPlanner 方法写；外部只读。
-状态归属：ct_OwnPlanner。
-生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
+分类：namespace
+责任：ct_OwnSession 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_OwnPlanner 注入；不反向拥有 Symbols/TModule。
-对外接口：sb_begin, sb_clear, sb_reset, sb_funcbody_take, sb_branch_hold_take, sb_mark_n, sb_mark_ln, sb_method_begin, sb_live_count, sb_own_row, sb_own_row_set, sb_adrop_row。
+对外接口：get。
 变化点：保持 object；写者收回 ct_OwnPlanner；view 只读。
 模式：object（所有权/降级数据）。
 为什么是它：OwnSession 的职责单一，放在 ct_OwnPlanner 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_OwnPlanner。
-结构后果：字段保持：struct ct_OwnPlanner *owner。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_OwnSession -> ct_OwnSession。
 
@@ -26,19 +26,19 @@ C 名映射：ct_OwnSession -> ct_OwnSession。
 
 类型：ct_OwnText
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
-分类：object
-责任：OwnText 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner。
-不变量：1 个字段由 ct_OwnPlanner 方法写；外部只读。
-状态归属：ct_OwnPlanner。
-生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
+分类：namespace
+责任：ct_OwnText 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_OwnPlanner 注入；不反向拥有 Symbols/TModule。
-对外接口：sb_scalar_text, emit_gsub_type_text, sb_norm_text, sb_is_tparam, sb_raw_text, sb_container_view, sb_life_prefix_base, sb_life_prefix_text, sb_field_key, sb_path_is, sb_norm_own_type_text, sb_owning_struct_type。
+对外接口：get。
 变化点：保持 object；写者收回 ct_OwnPlanner；view 只读。
 模式：object（所有权/降级数据）。
 为什么是它：OwnText 的职责单一，放在 ct_OwnPlanner 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_OwnPlanner。
-结构后果：字段保持：struct ct_OwnPlanner *owner。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_OwnText -> ct_OwnText。
 
@@ -46,19 +46,19 @@ C 名映射：ct_OwnText -> ct_OwnText。
 
 类型：ct_OwnType
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
-分类：object
-责任：OwnType 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner。
-不变量：1 个字段由 ct_OwnPlanner 方法写；外部只读。
-状态归属：ct_OwnPlanner。
-生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
+分类：namespace
+责任：ct_OwnType 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_OwnPlanner 注入；不反向拥有 Symbols/TModule。
-对外接口：base_type_text, adt_base_type_text, sb_payload_autodrop_type, sb_value_type_owns, sb_autodrop_clear_name, sb_autodrop_mark_expr, sb_container_autodrop_type, sb_value_autodrop_type, sb_value_drop_base, sb_own_clear_name, sb_autodrop_arg。
+对外接口：get。
 变化点：保持 object；写者收回 ct_OwnPlanner；view 只读。
 模式：object（所有权/降级数据）。
 为什么是它：OwnType 的职责单一，放在 ct_OwnPlanner 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_OwnPlanner。
-结构后果：字段保持：struct ct_OwnPlanner *owner。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_OwnType -> ct_OwnType。
 

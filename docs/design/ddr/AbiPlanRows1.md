@@ -47,17 +47,17 @@ C 名映射：AbiPlan -> AbiPlan。
 类型：ct_AbiPlanNs
 文件：selfhost/ct-ast/program/AbiPlan.h.ct
 分类：namespace
-责任：AbiPlan 位于 selfhost/ct-ast/program/AbiPlan.h.ct；字段：int n, struct AbiMethod *rows。
-不变量：2 个字段由 AbiPlan 方法写；外部只读。
-状态归属：AbiPlan。
-生命周期：随 AbiPlan；会话/行按入口或池管理。
-依赖及注入：由 AbiPlan 注入；不反向拥有上游宿主。
+责任：ct_AbiPlanNs 是 selfhost/ct-ast/program/AbiPlan.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
+依赖及注入：static struct AbiPlan g_abi_plan;。
 对外接口：abi_plan_reset,abi_plan_add,abi_plan_param,abi_plan_count,abi_plan_at,abi_plan_free。
 变化点：保持 namespace；写者收回 AbiPlan；view 只读。
 模式：namespace（单元数据）。
 为什么是它：AbiPlan 的职责单一，放在 AbiPlan 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 AbiPlan。
-结构后果：字段保持：int n; struct AbiMethod *rows。
+结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_AbiPlanNs -> ct_AbiPlanNs。

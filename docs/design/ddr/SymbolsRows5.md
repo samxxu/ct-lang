@@ -108,8 +108,22 @@ C 名映射：StructTmpl -> StructTmpl。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：object
 责任：Symbols 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Scope scope, struct ParseCtx ctx, struct TypeTable types 等 11 字段。
-不变量：11 个字段由 - 方法写；外部只读。
-状态归属：-。
+不变量：11 个字段由 Symbols 方法写；外部只读。
+状态归属：Symbols。
+生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
+依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
+对外接口：loop_count_class, map_brace_target, map_brace_target_text, outlives, range_digit, range_dim_value, range_element_spelling, range_element_spelling_text, range_vec_target, range_vec_target_text, range_word_is, scope,ctx,types,bares,aliases,imports,adt,fns,cnames …。
+变化点：保持 object；不新增 get/singleton；写者收回 Symbols。
+模式：object（符号表数据/会话）。
+为什么是它：Symbols 是 Symbols 下的符号表元素，按值/索引组织最简单。
+为什么不是更简单写法：为每行建独立对象会复制 owner 与释放逻辑。
+为什么不是别的模式：不做额外 singleton，因为生命周期随 Symbols。
+结构后果：字段保持：struct Scope scope; struct ParseCtx ctx; struct TypeTable types; struct BareTable bares; struct AliasTable aliases; struct AliasExport alias_export; struct ImportAliasTable imports; struct AdtTable adt; struct FnRegistry fns; struct CNameTable cnames; struct Registries registries。
+测试策略：符号表夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
+C 名映射：Symbols -> Symbols。
+
+
+状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
 对外接口：loop_count_class, map_brace_target, map_brace_target_text, outlives, range_digit, range_dim_value, range_element_spelling, range_element_spelling_text, range_vec_target, range_vec_target_text, range_word_is, scope,ctx,types,bares,aliases,imports,adt,fns,cnames …。

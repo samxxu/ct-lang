@@ -27,10 +27,10 @@ C 名映射：EntryWriter -> EntryWriter。
 类型：ct_EntryMap
 文件：selfhost/ct-ast/emit/EntryWriter.h.ct
 分类：namespace
-责任：EntryMap 是 selfhost/ct-ast/emit/EntryWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 EntryMap 提供。
-不变量：1 个字段由 EntryMap 方法写；外部只读。
-状态归属：EntryMap。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_EntryMap 是 selfhost/ct-ast/emit/EntryWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 EntryMap 注入；不反向拥有上游宿主。
 对外接口：map_count; map_at; call_count; call_at; elem_foreign; io_header_for; map_row_live; shell_inc; map_plan_add。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -38,7 +38,7 @@ C 名映射：EntryWriter -> EntryWriter。
 为什么是它：EntryMap 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 EntryMap。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_EntryMap -> ct_EntryMap。
 
@@ -47,10 +47,10 @@ C 名映射：ct_EntryMap -> ct_EntryMap。
 类型：ct_EntryText
 文件：selfhost/ct-ast/emit/EntryWriter.h.ct
 分类：namespace
-责任：EntryText 是 selfhost/ct-ast/emit/EntryWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 EntryText 提供。
-不变量：1 个字段由 EntryText 方法写；外部只读。
-状态归属：EntryText。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_EntryText 是 selfhost/ct-ast/emit/EntryWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 EntryText 注入；不反向拥有上游宿主。
 对外接口：iface_type_text; type_has_array_init; layout_base; norm_type_text; base_type_text; spell_container_release。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -58,6 +58,6 @@ C 名映射：ct_EntryMap -> ct_EntryMap。
 为什么是它：EntryText 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 EntryText。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_EntryText -> ct_EntryText。

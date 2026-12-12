@@ -26,19 +26,19 @@ C 名映射：LirExpect -> LirExpect。
 
 类型：ct_LverNs1
 文件：selfhost/ct-ast/lir/LirExpect.h.ct
-分类：object
-责任：LverNs1 位于 selfhost/ct-ast/lir/LirExpect.h.ct；字段：int g_lir_errors, int g_lir_quiet。
-不变量：2 个字段由 ct_LverNs1 方法写；外部只读。
-状态归属：ct_LverNs1。
-生命周期：随 ct_LverNs1；会话/行按入口或池管理。
+分类：namespace
+责任：ct_LverNs1 是 selfhost/ct-ast/lir/LirExpect.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_LverNs1 注入；不反向拥有上游宿主。
-对外接口：ct_lir_verify_set_quiet, lfail, lver_active, lver_argtemp, lver_cmp, lver_declared, lver_drop_object, lver_expect, lver_fault, lver_loop_kind, lver_scope_kind, lver_scope_parent。
+对外接口：-。
 变化点：保持 object；写者收回 ct_LverNs1；view 只读。
 模式：object（单元数据）。
 为什么是它：LverNs1 的职责单一，放在 ct_LverNs1 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_LverNs1。
-结构后果：字段保持：int g_lir_errors; int g_lir_quiet。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_LverNs1 -> ct_LverNs1。
 
@@ -46,18 +46,18 @@ C 名映射：ct_LverNs1 -> ct_LverNs1。
 
 类型：ct_LverNs2
 文件：selfhost/ct-ast/lir/LirExpect.h.ct
-分类：object
-责任：LverNs1 位于 selfhost/ct-ast/lir/LirExpect.h.ct；字段：ct_LverNs1 *owner。
-不变量：1 个字段由 ct_LverNs1 方法写；外部只读。
-状态归属：ct_LverNs1。
-生命周期：随 ct_LverNs1；会话/行按入口或池管理。
+分类：namespace
+责任：ct_LverNs2 是 selfhost/ct-ast/lir/LirExpect.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 ct_LverNs1 注入；不反向拥有上游宿主。
-对外接口：lver_chain, lver_temp_func, lver_tmp_prefix_ok, lver_v10, lver_v5, lver_v7_set, lver_v8_set, lver_block, lver_v9, ct_lir_verify。
+对外接口：-。
 变化点：保持 object；写者收回 ct_LverNs1；view 只读。
 模式：object（单元数据）。
 为什么是它：LverNs1 的职责单一，放在 ct_LverNs1 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_LverNs1。
-结构后果：字段保持：ct_LverNs1 *owner。
+结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_LverNs2 -> ct_LverNs2。

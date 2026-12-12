@@ -68,7 +68,7 @@ C 名映射：TypeTable -> TypeTable。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：Var 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *type, int is_array 等 31 字段。
-不变量：31 个字段由 Scope 方法写；外部只读，计数与容量成对。
+不变量：31 个字段由 Scope 方法写；外部只读；count/cap 由 VarTable 维护。
 状态归属：Scope。
 生命周期：随 Scope；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Scope 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -107,10 +107,10 @@ C 名映射：VarTable -> VarTable。
 类型：ct_SymRows
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：namespace
-责任：SymRows 是 selfhost/ct-ast/symbols/Symbols.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 SymRows 提供。
-不变量：1 个字段由 SymRows 方法写；外部只读。
-状态归属：SymRows。
-生命周期：无运行时状态，随进程/编译期。
+责任：ct_SymRows 是 selfhost/ct-ast/symbols/Symbols.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
+状态归属：无自有状态。
+生命周期：无运行时状态。
 依赖及注入：由 SymRows 注入；不持有 Arena/Diagnostics，不反向拥有。
 对外接口：type_index_hash;rows_ensure;free_char_rows;free_pset;free_fieldset;impl_tparam。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -118,6 +118,6 @@ C 名映射：VarTable -> VarTable。
 为什么是它：SymRows 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做额外 singleton，因为生命周期随 SymRows。
-结构后果：保持 none。
+结构后果：0 字段（空结构体/占位）。
 测试策略：符号表夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
 C 名映射：ct_SymRows -> ct_SymRows。
