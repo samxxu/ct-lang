@@ -106,11 +106,11 @@ make-dist/check-dist-install/check-seed 全绿
 
 | 日期 | 事项 |
 | --- | --- |
-| 12-15～12-17 | CI-22、CI-23 修复 + 负例 |
-| 12-15～12-19 | LANG-63 政策、LANG-70 内存模型 |
-| 12-15～12-19 | LANG-66/67/69 决策记录 |
-| 12-22～01-09 | LANG-71 unsafe 设计 |
-| 01-12 | 发布链复核/最终 publish 门 |
+| 12-15～12-17 | CI-22、CI-23 修复 + 负例（计划：`release-closeout-plan.md`，GLM 2026-12-12 落稿） |
+| 12-15～12-17 | ~~LANG-63 政策、LANG-70 内存模型~~ ✅ **done**（2026-12-12，均 verified） |
+| 12-15～12-19 | ~~LANG-67 决策~~ ✅ **done**（verified）；LANG-66/69 决策记录（D-088 / D-089，GLM 2026-12-12 落稿，待 EDITOR 签收） |
+| ~~12-22～01-09~~ | ~~LANG-71 unsafe 设计~~ ✅ **done**（2026-12-12，verified；实现归 M3） |
+| 01-12 | 发布链复核/最终 publish 门（清单：`release-closeout-plan.md` §4） |
 
 与 OO 排期冲突时：CI-22/23 优先；LANG-70/71 设计可与 OO DDR 并行，但不共享同一 DEV 文件。
 
