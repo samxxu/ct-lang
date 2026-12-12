@@ -101,7 +101,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
-| S3-01 | TIR/TGraph facade | DEV | 2 个 facade 删除 |
+| S3-01 | TIR/TGraph facade | DEV | 2 个 facade 删除 | **partial**：`ct_TgNs` 已并入 `ct_layers`（8 实例方法，`337ea0319`；seed/门禁绿）；`ct_TirEntry`→`TirEntry` 待做 |
 | S3-02 | Expr/grammar A | DEV | 4 个 facade 删除 |
 | S3-03 | Expr/grammar B | DEV | 4 个 facade 删除 |
 | S3-04 | 批 1 编译 | DEV | check-ast 0 failed |
