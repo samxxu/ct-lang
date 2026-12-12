@@ -187,7 +187,6 @@ struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
-struct grammar_ct_ExprTypesNs;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;

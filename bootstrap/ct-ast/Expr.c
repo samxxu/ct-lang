@@ -272,7 +272,6 @@ struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
-struct grammar_ct_ExprTypesNs;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
@@ -8463,7 +8462,7 @@ void ct_grammar_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, v
     grammar_g_expr.slices.optional->e = (&grammar_g_expr);
     grammar_g_expr.slices.adt_ctor = ct_grammar_ct_ExprAdtCtor_get();
     grammar_g_expr.slices.adt_ctor->e = (&grammar_g_expr);
-    grammar_g_expr.slices.types = ct_grammar_ct_ExprTypesNs_host();
+    grammar_g_expr.slices.types = ct_grammar_ct_ExprTypes_get();
     grammar_g_expr.slices.types->e = (&grammar_g_expr);
     grammar_g_expr.slices.tmpl = (&grammar_g_tmpl);
     grammar_g_tmpl.e = (&grammar_g_expr);

@@ -187,7 +187,6 @@ struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
-struct grammar_ct_ExprTypesNs;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
@@ -571,31 +570,19 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-struct grammar_ExprTypesOps_vtbl {
-    int (*ck_callptr_args)(void *, struct grammar_ct_ExprTypes *, const char *, const char *, int, struct source_Pos);
-    int (*ck_brace_init)(void *, struct grammar_ct_ExprTypes *, const char *, const char *, struct source_Pos);
-    const char * (*ck_type_text)(void *, struct grammar_ct_ExprTypes *, int, int *);
-    int (*ck_type)(void *, struct grammar_ct_ExprTypes *, int, char *, int, int *);
-    int (*ck_assignable)(void *, struct grammar_ct_ExprTypes *, const char *, const char *, int, int);
-    int (*ck_mcall_args)(void *, struct grammar_ct_ExprTypes *, const char *, const char *, int);
-};
-struct grammar_ExprTypesOps_iface {
-    void *self;
-    const struct grammar_ExprTypesOps_vtbl *vt;
-};
-
-extern const struct grammar_ExprTypesOps_vtbl ct_grammar_ct_ExprTypesNs_grammar_ExprTypesOps_vtable;
 extern const struct grammar_ExprTypes_vtbl ct_grammar_ct_ExprTypes_grammar_ExprTypes_vtable;
 extern const struct grammar_ExprTry_vtbl ct_grammar_ct_ExprTypes_grammar_ExprTry_vtable;
 
-struct grammar_ct_ExprTypesNs {
-    const struct grammar_ExprTypesOps_vtbl *__grammar_exprtypesops_vptr;
-};
 int ct_grammar_Expr_closure_match(struct grammar_Expr *, int ci, const char * host, int skip_env, int set_ret);
 const char * ct_grammar_Expr_str_handle_value_text(struct grammar_Expr *, int e);
 int ct_grammar_Expr_str_handle_value(struct grammar_Expr *, int e, char * base, int cap);
 const char * ct_grammar_Expr_chk_type_static_text(struct grammar_Expr *, int n);
-struct grammar_ct_ExprTypesNs * ct_grammar_ct_ExprTypesNs_get();
-struct grammar_ct_ExprTypes * ct_grammar_ct_ExprTypesNs_host();
+struct grammar_ct_ExprTypes * ct_grammar_ct_ExprTypes_get();
+const char * ct_grammar_ct_ExprTypes_ck_type_text(struct grammar_ct_ExprTypes * et, int n, int * is_zero);
+int ct_grammar_ct_ExprTypes_ck_assignable(struct grammar_ct_ExprTypes * et, const char * formal, const char * actual, int is_zero, int diag);
+int ct_grammar_ct_ExprTypes_ck_callptr_args(struct grammar_ct_ExprTypes * et, const char * ftype, const char * callee, int args, struct source_Pos srcpos);
+int ct_grammar_ct_ExprTypes_ck_brace_init(struct grammar_ct_ExprTypes * et, const char * type, const char * raw, struct source_Pos srcpos);
+int ct_grammar_ct_ExprTypes_ck_type(struct grammar_ct_ExprTypes * et, int n, char * out, int cap, int * is_zero);
+int ct_grammar_ct_ExprTypes_ck_mcall_args(struct grammar_ct_ExprTypes * et, const char * ibase, const char * fname, int args);
 
 #endif

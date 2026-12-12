@@ -36,7 +36,7 @@ grammar	ct_ExprStaticType	row	2	22
 grammar	ct_ExprSubscript	row	7	7
 grammar	ct_ExprTemplate	host	6	16
 grammar	ct_ExprTypeParse	row	2	7
-grammar	ct_ExprTypes	row	9	7
+grammar	ct_ExprTypes	host	9	14
 grammar	ct_ParseBody	host	5	15
 grammar	ct_ParseDecl	row	1	12
 grammar	ct_ParseImpl	host	5	16
