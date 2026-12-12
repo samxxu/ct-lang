@@ -2649,11 +2649,11 @@ impl TBuilderOps for TBuilder {
             arow = st->m->tmod_new_adt(adts[i].name, adts[i].full);
             if (arow <= 0) return -1;
             for (j = 0; j < adts[i].nvariants; j++) {
-                if (st->m->tmod_adt_add_variant(arow, adts[i].variants[j].name,
+                if (st->m->adt_view_add_variant(arow, adts[i].variants[j].name,
                                          adts[i].variants[j].cname) != 0)
                     return -1;
                 for (vrow = 0; vrow < adts[i].variants[j].nfields; vrow++)
-                    if (st->m->tmod_adt_add_field(arow, j,
+                    if (st->m->adt_view_add_field(arow, j,
                                            adts[i].variants[j].fields[vrow].name,
                                            adts[i].variants[j].fields[vrow].type) != 0)
                         return -1;

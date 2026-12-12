@@ -4,7 +4,9 @@
 | --- | --- |
 | 模块 | core / memory model |
 | 严重度 | P2（API 设计） |
-| 状态 | **verified**（REV 终审 verified `9776760ab`；EDITOR 2026-12-12 签收方案 + memory-model §4.6 补丁） |
+| 状态 | verified |
+
+> REV 终审 verified `9776760ab`；EDITOR 2026-12-12 签收方案 + memory-model §4.6 补丁。
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [现代性评估](../../docs/reviews/2026-12-11-antigravity-modernity-evaluation.md) |
 

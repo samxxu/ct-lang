@@ -1190,7 +1190,7 @@ impl TModule {
     self->adt.nadts++;
     return id;
 }
-    pub int tmod_adt_add_variant(int adt, const char *name,
+    pub int adt_view_add_variant(int adt, const char *name,
                              const char *cname)
 {
     struct ct_tadt *a;
@@ -1208,7 +1208,7 @@ impl TModule {
     a->nvariants++;
     return 0;
 }
-    pub int tmod_adt_add_field(int adt, int variant,
+    pub int adt_view_add_field(int adt, int variant,
                            const char *name, const char *type)
 {
     struct ct_tadt *a;

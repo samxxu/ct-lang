@@ -3549,11 +3549,11 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_adts(v
             return (-1);
         }
         for (j = 0; j < adts[i].nvariants; j++)         {
-            if (ct_tir_TModule_tmod_adt_add_variant(st->m, arow, adts[i].variants[j].name, adts[i].variants[j].cname) != 0)             {
+            if (ct_tir_TModule_adt_view_add_variant(st->m, arow, adts[i].variants[j].name, adts[i].variants[j].cname) != 0)             {
                 return (-1);
             }
             for (vrow = 0; vrow < adts[i].variants[j].nfields; vrow++)             {
-                if (ct_tir_TModule_tmod_adt_add_field(st->m, arow, j, adts[i].variants[j].fields[vrow].name, adts[i].variants[j].fields[vrow].type) != 0)                 {
+                if (ct_tir_TModule_adt_view_add_field(st->m, arow, j, adts[i].variants[j].fields[vrow].name, adts[i].variants[j].fields[vrow].type) != 0)                 {
                     return (-1);
                 }
             }

@@ -795,8 +795,8 @@ int ct_tir_TModule_tmod_struct_add_use(struct tir_TModule *, int srow, const cha
 int ct_tir_TModule_tmod_struct_add_field(struct tir_TModule *, int srow, const char * name, const char * type, const char * dims);
 int ct_tir_TModule_tmod_find_struct(struct tir_TModule *, const char * name);
 int ct_tir_TModule_tmod_new_adt(struct tir_TModule *, const char * name, const char * full);
-int ct_tir_TModule_tmod_adt_add_variant(struct tir_TModule *, int adt, const char * name, const char * cname);
-int ct_tir_TModule_tmod_adt_add_field(struct tir_TModule *, int adt, int variant, const char * name, const char * type);
+int ct_tir_TModule_adt_view_add_variant(struct tir_TModule *, int adt, const char * name, const char * cname);
+int ct_tir_TModule_adt_view_add_field(struct tir_TModule *, int adt, int variant, const char * name, const char * type);
 int ct_tir_TModule_tmod_find_adt(struct tir_TModule *, const char * name);
 int ct_tir_TModule_tmod_add_root(struct tir_TModule *, int kind, int unit, const char * name);
 static struct tir_TModule tir_g_tir;
@@ -2084,7 +2084,7 @@ int ct_tir_TModule_tmod_new_adt(struct tir_TModule *self, const char * name, con
 }
 
 /* selfhost/ct-ast/tir/TModule.h.ct:1193 */
-int ct_tir_TModule_tmod_adt_add_variant(struct tir_TModule *self, int adt, const char * name, const char * cname) {
+int ct_tir_TModule_adt_view_add_variant(struct tir_TModule *self, int adt, const char * name, const char * cname) {
     struct tir_TModule *_self = self;
     struct tir_ct_tadt * a;
     const char * pn;
@@ -2108,7 +2108,7 @@ int ct_tir_TModule_tmod_adt_add_variant(struct tir_TModule *self, int adt, const
 }
 
 /* selfhost/ct-ast/tir/TModule.h.ct:1211 */
-int ct_tir_TModule_tmod_adt_add_field(struct tir_TModule *self, int adt, int variant, const char * name, const char * type) {
+int ct_tir_TModule_adt_view_add_field(struct tir_TModule *self, int adt, int variant, const char * name, const char * type) {
     struct tir_TModule *_self = self;
     struct tir_ct_tadt * a;
     struct tir_ct_tadvariant * v;
