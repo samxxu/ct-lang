@@ -133,7 +133,7 @@
 
 **当前 1.x 没有 `unsafe` 关键字**；本节只定义 M3 的目标，落地前以下规则不成立。`unsafe` 是**调用边界标记**，不是指针 provenance 检查器。**强制面只有 strict 单元**（默认 `c-boundary = strict`）：`c-boundary = allow` 的包（`selfhost/ct-ast`、`lib/core` 与显式 allow 的宿主 mock）按 §8.2 的**单元级审计面（隐式 unsafe）**处理，不要求逐点标记。
 
-**形态**：`unsafe { … }` 块语句 + 函数/方法定义处的 `unsafe` 修饰；只在语句位置后接 `{`、或声明位置修饰函数头时是上下文关键字，其余位置仍是普通标识符。`unsafe` 只能作为**块语句**：braceless 的 `if`/`else`/`for`/`while`/`do`/`loop` body 一律不接受（硬错；编译器不得替它补 `{}`，也不得因此改变 AutoDrop）。区域是**透明标记，不是作用域**：不开符号表帧、不登记 `own`/`defer`，`own` 仍在外层块出口释放；区域不改变生成的 C。trait 声明与 trait impl 方法上的 `unsafe` 不在 M3 范围。
+**形态**：`unsafe { … }` 块语句 + 函数/方法定义处的 `unsafe` 修饰；只在语句位置后接 `{`、或声明位置修饰函数头时是上下文关键字，其余位置仍是普通标识符。`unsafe` 只能作为**块语句**：braceless 的 `if`/`else`/`for`/`while`/`do`/`loop` body 一律不接受（硬错；编译器不得替它补 `{}`，也不得因此改变 AutoDrop）。区域是**透明标记，不是作用域**：不开符号表帧、不新增清理层——`own`/`defer`/`errdefer` 仍在外层块登记并按原顺序执行，`own` 仍在外层块出口释放；区域不改变生成的 C。trait 声明与 trait impl 方法上的 `unsafe` 不在 M3 范围。
 
 **A. strict 硬错，`unsafe` 不豁免。** strict 单元的 `#include`（本单元 shim 除外）、`extern` 原型/裸 C 声明、函数式宏、`#ct-raw`、调用未声明的 C 函数（含仅由 `<base>.shim.h` 声明的 shim 函数，以及 `malloc`/`calloc`/`realloc`/`free`）已是硬错；`unsafe` 区域里仍然不能写——`unsafe` 解除的是 B 段三类调用边界操作，不是文件/边界级规则。`printf` 族是 §4.67 的直接调用例外，**仍属 safe**。
 

@@ -1,12 +1,12 @@
 # LANG-71 方案 · 显式 `unsafe` 边界
 
-> 中文。ARCH 起草 2026-12-12，锚点 `v1.7.11`（实测环境 `ct v1.7.9`）。
-> 状态：REV 2026-12-12 reopened（P1-1/P1-2/P1-3/P2/P3，HEAD `88314671c`）；本稿已按复核修订，**待 REV 复核 / EDITOR 复签**。
+> 中文。ARCH 起草 2026-12-12，锚点 `v1.7.11`（实测环境 `ct-ast v1.7.11`，由冻结 seed 构建）。
+> 状态：REV 2026-12-12 reopened（P1-1/P1-2/P1-3/P2/P3，基线 `88314671c`）；首轮修订已入库 `89bf2231c`，本轮按复审 3 处 + P3 再修；**待 REV 复核 / EDITOR 复签**。
 > 决策：8 项已由 USER 2026-12-12 确认（按推荐方案）；修订不改变这 8 项的口径，只修内部一致性与不可验收表述。
 > 补丁：本方案同步给已签的 [memory-model](../memory-model.md) §8.3 打补丁（拆分“strict 硬错/`unsafe` 不豁免”与“U1–U3/`unsafe` 解除”，补 `printf`/§4.67 例外、strict-only 强制面、allow 单元隐式 unsafe、透明区域、braceless、trait 限制）；该补丁**待 EDITOR 复签**（原签收见 memory-model §14）。
 > 性质：**决定稿（ARCH）**。本文件只写文档：不改源码、不改 issue 状态、不签收、不碰 `selfhost/**`、不碰 `bootstrap/`。
 > 依据：[LANG-71](../../issues/lang/lang-71-unsafe-boundary.md)、[LANG-70](lang70-memory-model-plan.md) D6、
-> [内存模型](../memory-model.md) §8/§10（**已 accepted，本文件只引用、不重新定义**）、
+> [内存模型](../memory-model.md) §8/§10（已 accepted；本文件引用它，并在 §8.3 上打补丁，补丁待复签）、
 > [线程契约](../threading-contract.md)、[C Shim 契约](../c-shim-contract.md)、
 > [C 互操作矩阵](../c-interop-semantics-matrix.md)、spec §4.9/§4.41/§4.66/§4.67、[LANG-63 政策](../process/breaking-change-policy.md)、
 > [诊断码 registry](../diagnostics/codes.md)。
@@ -15,7 +15,7 @@
 | --- | --- |
 | 目标 | 把 C/FFI 调用、映射调用、手工内存、`void *` 解引用、内联 C 收进可搜索的 `unsafe` 边界 |
 | 口径 | `unsafe` 是**调用边界标记**，不是 provenance 检查器/沙箱（memory-model §8.3） |
-| 落点 | 本文件；`docs/blocker-resolution-plan.md` §3 写的 `design/unsafe-boundary.md` 由本文件承担，不另建第二份 |
+| 落点 | 本文件；[blocker-resolution-plan](../planning/blocker-resolution-plan.md) §3 已指向本文件（旧名 `design/unsafe-boundary.md` 作废，不另建第二份） |
 | 强制面 | **只在 strict 单元**（默认）；`c-boundary = allow` 的包是**单元级审计面**（memory-model §8.2、D-032） |
 | 现状 | 1.x 没有 `unsafe` 关键字；strict 已硬错挡掉大部分 C 出口（见 §9.1 实测） |
 | 签字 | 见 §11；本稿不自签 |
@@ -36,7 +36,7 @@
 | # | 决策 | 决定 | 依据/后果 |
 | --- | --- | --- | --- |
 | D1 | 语法形态 | `unsafe { … }` 语句区域 + 定义处 `unsafe` 修饰；无表达式级 | Rust 的表达式级需要块表达式语法改造；透明区域让表达式级变得不必要 |
-| D2 | 区域语义 | **透明标记，不是作用域**：不建符号表帧、不登记 AutoDrop/`defer` 入口、`break`/`continue`/`return`/`goto` 不变；`own` 仍在**外层块**出口释放 | 否则 `unsafe { Str s = …; }` 的 `s` 出不去，逼出表达式级或声明外提 |
+| D2 | 区域语义 | **透明标记，不是作用域**：不建符号表帧、不新增清理层（`own`/`defer` 仍在外层块登记并执行）、`break`/`continue`/`return`/`goto` 不变；`own` 仍在**外层块**出口释放 | 否则 `unsafe { Str s = …; }` 的 `s` 出不去，逼出表达式级或声明外提 |
 | D3 | 强制面 | 仅 strict 单元执行 U1–U3；allow 单元 = 单元级隐式 unsafe，`unsafe` 标记可选、不诊断 | memory-model §8.2/§8.3、D6 ⑤；避免编译器自身大规模改造 |
 | D4 | 必须 unsafe | U1 映射调用、U2 `unsafe` 声明调用、U3 `void*`/整数→指针 cast（字面量 `0` 除外）；FFI 回调的 ctx 解引用由 U3 覆盖 | §4 边界表 |
 | D5 | 仍 safe | Ct 自有 `T*` 解引用、`own`/`delete`、`&local`、字段/数组元素、`Box.at`/`Vec.at`/`Map.get`、切片下标、`atomic`、`printf` 族、`Str`/`String` 普通方法（`unsafe` 构造器除外） | memory-model §8.3 的既有列表，不改判 |
@@ -51,7 +51,7 @@
 
 **S1 区域**：`unsafe` 在语句位置、后接 `{` 时开启区域，到匹配 `}` 结束。区域内可含任意语句（`own`/`defer`/`errdefer`/`return`/`break` 都按外层块规则）；空区域 `unsafe { }` 合法；区域可嵌套，冗余标记不报诊断。区域**不改变**生成的 C（不发射任何字符、`#line` 不变），因此 goldens/seed 不变。`unsafe` 只能作为**块语句**，braceless 形态见 S1b。
 
-**S1b braceless 不接受**：`unsafe` 区域只能出现在**语句列表**里；作为 braceless 控制结构的 body 时**直接硬错**，父结构是 `if`/`else`/`for`/`while`/`do`/`loop` 一律拒绝：`error: an unsafe block cannot be the body of a brace-less 'if'; add braces around the body`（关键词按实际替换）。这是**语法级硬错**，不在迁移窗、不随 `--unsafe-level` 变化（实现时按 LANG-25 在 registry 登记 parse 域码）；编译器**不得**替它补 `{}`、不得因此改变 AutoDrop 或清理顺序——这是诊断，不是语法糖。`if (c) { unsafe { … } }` 合法；`if (c) unsafe { … }` 红。
+**S1b braceless 不接受**：`unsafe` 区域只能出现在**语句列表**里；作为 braceless 控制结构的 body 时**直接硬错**，父结构是 `if`/`else`/`for`/`while`/`do`/`loop` 一律拒绝：`error: an unsafe block cannot be the body of a brace-less 'if'; add braces around the body`（关键词按实际替换）。这是**语法级硬错**，码 `E-PARSE-024`（预分配给 M3；实现提交按 LANG-25 在 `docs/diagnostics/codes.md` 登记），不在迁移窗、不随 `--unsafe-level` 变化；编译器**不得**替它补 `{}`、不得因此改变 AutoDrop 或清理顺序——这是诊断，不是语法糖。`if (c) { unsafe { … } }` 合法；`if (c) unsafe { … }` 红。
 
 ```ct
 void probe(const char *raw)
@@ -172,7 +172,7 @@ unsafe int worker_entry(void *context)        /* 函数级：整段是 unsafe �
 
 ## 9 验收判据与命令
 
-**9.1 现状证据（2026-12-12，`ct v1.7.9`，strict 目录内实测）**
+**9.1 现状证据（2026-12-12，`ct-ast v1.7.11`（冻结 seed 构建），strict 目录内实测；两条 `ct build` 探针设 `CT_CORE_DIR=lib/core`）**
 
 | 探针 | 结果 |
 | --- | --- |
@@ -195,7 +195,7 @@ unsafe int worker_entry(void *context)        /* 函数级：整段是 unsafe �
 | A71-3 | 负例 N1/N3/N4/N8 在 error 形态打红 | 同上脚本的 `--unsafe-level=error` 段 | 每条 `error:` 命中固定文本；rc=1 |
 | A71-4 | 负例 N4b/N5 证明 `0` 与 allow 不报 | 同上脚本 | 0 命中，rc=0 |
 | A71-5 | 行为不变 | `bash selfhost/check-ast.sh`（gate 8）；`bash selfhost/check-goldens-ast.sh <ct-ast>` | 全绿；goldens 0 差异 |
-| A71-6 | seed 不被实现提交污染 | `git diff --stat <impl>^ <impl> -- bootstrap/`；`git diff <impl>^ <impl> -- selfhost/ \| grep -c '^+.*unsafe'` | 前者输出为空；后者为 `0` |
+| A71-6 | 实现提交不碰 seed、不写 CT 标记 | `git diff --stat <impl>^ <impl> -- bootstrap/`；`git diff -U0 <impl>^ <impl> -- selfhost/ lib/ \| grep -cE -e '^\+[[:space:]]*(pub[[:space:]]+)?unsafe[[:space:]]*\{' -e '^\+[[:space:]]*(pub[[:space:]]+)?unsafe[[:space:]]+[A-Za-z_]'` | 前者输出为空；后者为 `0`。第二条只匹配 Ct 标记用法（块 `unsafe {`、声明位 `unsafe <类型>`），**不**匹配实现自身的 `"unsafe"` 字符串、`is_unsafe`/`unsafe_flag` 等标识符或诊断文本 |
 | A71-7 | 仓内 strict 语料迁移完成 | 按 `test/c-boundary-allow.tsv` 分流后，对其余 `examples/**`、`test/**` 入口逐条 `ct build --unsafe-level=error` | 0 error |
 | A71-8 | 审计可搜索 | `test $(grep -rn 'unsafe' --include='*.ct' --include='*.h.ct' lib selfhost examples test \| wc -l) -gt 0; echo $?`；`#ct-raw` 同式 | 两条均 `rc=0`（迁移后有 unsafe 点；raw 仅在 allow 单元） |
 | A71-9 | 诊断码注册一致 | `python3 test/docs/check-docs.py` | 码表与源码字面量集合一致 |
@@ -247,3 +247,5 @@ unsafe int worker_entry(void *context)        /* 函数级：整段是 unsafe �
 | P1-3 | §7.1 窗口起点改为「M3 开卡时确定 `version-minor`；**未开卡前待定**」，删“机械可查”；D9 同步 |
 | P2 | D10/§7.3/§11-7 改为「不写 `selfhost/**`/`lib/core` 标记、不碰 `bootstrap/`」；§1.4/D5 排除 U2 构造器；U3 排除字面量 `0`（D4/§4/N4b）；W-7 改为允许 safe wrapper + 内部 unsafe；A71-5 传 `<ct-ast>`（同时 A71-2 不再用 `command -v ct`）；A71-6 改 `git diff <impl>^ <impl> -- bootstrap/`；A71-8 改 `test $(…) -gt 0`；blocker plan §3 旧验收同步 |
 | P3 | S2 删除无依据的 trait 硬错文本与“声明/定义必须一致”；trait 限制移入 memory-model §8.3 |
+
+**REV 复审（同日，3 处 + P3）**：① 头部“只引用、不重新定义”改为“引用 + §8.3 补丁（待复签）”；② §1 落点改为 `docs/planning/blocker-resolution-plan.md` §3 已指向本文件（旧名 `design/unsafe-boundary.md` 作废），并同步 [lang70-memory-model-plan.md](lang70-memory-model-plan.md) D6 落点；③ A71-6 改为只匹配 Ct 标记用法（块/声明位），注明不含实现自身的字符串与标识符；P3 顺手：S1b 分配 `E-PARSE-024`（预分配）、memory-model/D2 改为“不新增清理层”措辞、§9.1 版本改 `ct-ast v1.7.11`（按 v1.7.11 冻结 seed 复跑 §9.1 全部探针，结果与 v1.7.9 相同）。
