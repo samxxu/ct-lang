@@ -1,6 +1,6 @@
 # 阻塞问题排除计划（2026-12-12）
 
-> 范围：LANG-63/66/67/68/69/70/71、CI-22/23。  
+> 范围：LANG-63/66/67/69/70/71、CI-22/23。  
 > 目标不是“全部实现”，而是每条都有确定去向：关闭、签字、或带触发条件的 deferred。
 
 ## 1 总原则
@@ -77,6 +77,8 @@ make-dist/check-dist-install/check-seed 全绿
 - 必填：至少一个 MINOR warning、迁移配方、例外 decision；
 - 关闭：政策签字 + 下一次 breaking change 演练。
 
+> `LANG-68` 已由 USER 2026-12-12 裁定为 `rejected`：`loop(n)` 隐式 `i` 是刻意语法，不是阻塞。
+
 ### LANG-66 TypeId 图
 
 - Owner：ARCH
@@ -91,12 +93,6 @@ make-dist/check-dist-install/check-seed 全绿
 - 决策：`Box` 改名/保留 + `Rc/Arc/Weak` 是否 1.x；
 - 关闭：decision + 兼容/弃用窗。
 
-### LANG-68 loop 隐式 i
-
-- Owner：ARCH
-- 决策：显式绑定或保留 + warning；
-- 关闭：decision + 迁移窗。
-
 ### LANG-69 DX 工具链
 
 - Owner：ARCH/REQ
@@ -109,7 +105,7 @@ make-dist/check-dist-install/check-seed 全绿
 | --- | --- |
 | 12-15～12-17 | CI-22、CI-23 修复 + 负例 |
 | 12-15～12-19 | LANG-63 政策、LANG-70 内存模型 |
-| 12-15～12-19 | LANG-66–69 决策记录 |
+| 12-15～12-19 | LANG-66/67/69 决策记录 |
 | 12-22～01-09 | LANG-71 unsafe 设计 |
 | 01-12 | 发布链复核/最终 publish 门 |
 
@@ -119,5 +115,5 @@ make-dist/check-dist-install/check-seed 全绿
 
 - CI-22/23：代码/CI 修复 + 负例 + 复核；
 - LANG-70/71：文档/决策 + 签字 + 负例；
-- LANG-63/66–69：decision（accepted 或 deferred + 触发条件）；
+- LANG-63/66/67/69：decision（accepted 或 deferred + 触发条件）；
 - 任何条目没有 owner/验收/负例，不得写 closed。

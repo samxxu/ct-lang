@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | TypeId 图替代字符串类型 | 长期架构方向；解决 4 层上限/O(N³)/MAX_TEXT | [LANG-66](../../issues/lang/lang-66-typeid-graph.md) |
 | `Box`→`Rc`/`Arc`/`Weak` 命名与语义 | 明确 RC 共享；增加原子/弱引用 | [LANG-67](../../issues/lang/lang-67-rc-naming-arc-weak.md) |
-| `loop(n)` 隐式 `i` | 去隐式绑定或显式语法 | [LANG-68](../../issues/lang/lang-68-loop-implicit-i.md) |
+| `loop(n)` 隐式 `i` | **rejected**：刻意语法，节省语法，不是缺陷 | [LANG-68](../../issues/lang/lang-68-loop-implicit-i.md) |
 | DX：LSP/fmt/test/tree-sitter | 采用工具链优先 | [LANG-69](../../issues/lang/lang-69-dx-tooling.md) |
 | dogfooding | 归 REF-3c/O7，不另立 | [REF-3c](../planning/ref3c-free-function-closeout.md) |
 
