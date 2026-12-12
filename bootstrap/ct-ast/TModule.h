@@ -444,7 +444,6 @@ struct tir_ct_TmodTypes;
 struct tir_ct_TmodLinks;
 struct tir_ct_TmodStore;
 struct tir_ct_TmodBody;
-struct tir_ct_TmodInsts;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -577,8 +576,6 @@ struct tir_ct_TmodStore {
 };
 struct tir_ct_TmodBody {
 };
-struct tir_ct_TmodInsts {
-};
 struct tir_TModule * ct_tir_TModule_get();
 const struct tir_TirStats * ct_tir_TModule_stats_view(struct tir_TModule *);
 const struct tir_TirFiles * ct_tir_TModule_files_view(struct tir_TModule *);
@@ -617,11 +614,11 @@ int ct_tir_ct_TmodBody_tmod_stmt_add_kid(struct tir_TModule * m, int stmt, int k
 int ct_tir_ct_TmodBody_tmod_new_scope(struct tir_TModule * m, int parent, int kind);
 int ct_tir_ct_TmodBody_tmod_scope_add_var(struct tir_TModule * m, int scope, const char * name, int type, int ownkind, int decl, int is_param);
 int ct_tir_ct_TmodBody_tmod_scope_add_cleanup(struct tir_TModule * m, int scope, int kind, int body, int on_error, int file, struct source_Pos srcpos);
-int ct_tir_ct_TmodInsts_tmod_new_inst(struct tir_TModule * m, int tmpl, int unit);
-int ct_tir_ct_TmodInsts_tmod_inst_add_arg(struct tir_TModule * m, int inst, int type);
-int ct_tir_ct_TmodInsts_tmod_inst_add_member(struct tir_TModule * m, int inst, int member);
-int ct_tir_ct_TmodInsts_tmod_new_member(struct tir_TModule * m, int owner, const char * name, int type, int value, int line);
-int ct_tir_ct_TmodInsts_tmod_member_count(struct tir_TModule * m, int owner);
+int ct_tir_TModule_tmod_new_inst(struct tir_TModule *, int tmpl, int unit);
+int ct_tir_TModule_tmod_inst_add_arg(struct tir_TModule *, int inst, int type);
+int ct_tir_TModule_tmod_inst_add_member(struct tir_TModule *, int inst, int member);
+int ct_tir_TModule_tmod_new_member(struct tir_TModule *, int owner, const char * name, int type, int value, int line);
+int ct_tir_TModule_tmod_member_count(struct tir_TModule *, int owner);
 int ct_tir_TModule_tmod_new_struct(struct tir_TModule *, const char * name, int is_inst);
 int ct_tir_TModule_tmod_struct_add_use(struct tir_TModule *, int srow, const char * use);
 int ct_tir_TModule_tmod_struct_add_field(struct tir_TModule *, int srow, const char * name, const char * type, const char * dims);

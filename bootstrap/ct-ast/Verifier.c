@@ -490,7 +490,6 @@ struct tir_ct_TmodTypes;
 struct tir_ct_TmodLinks;
 struct tir_ct_TmodStore;
 struct tir_ct_TmodBody;
-struct tir_ct_TmodInsts;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_ct_TbState;
@@ -733,7 +732,7 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
                 ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_ct_PosNs_new(e->span.line, e->span.col), "E-IR-103", "virtual target is not a trait");
             }
             else             {
-                if (((slot < 0) || (slot >= ct_tir_ct_TmodInsts_tmod_member_count(m, e->target_a))))                 {
+                if (((slot < 0) || (slot >= ct_tir_TModule_tmod_member_count(m, e->target_a))))                 {
                     ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_ct_PosNs_new(e->span.line, e->span.col), "E-IR-103", "virtual slot does not belong to the receiver trait");
                 }
             }
