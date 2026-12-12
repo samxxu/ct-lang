@@ -50,7 +50,7 @@
 | CQ-1 | ⏸ backlog |
 | JSON-P4 | 外部 Jason 组 |
 | HW-1/HW-2 | 外部硬件 |
-| REQ-CAP-CONV-1 | 2027-04-20 起独立卡 |
+| REQ-CAP-CONV-1 | provisional 2027-07-13 起（S7 后；C0 去重复核 03-06 前） |
 
 ## 4 冲突检查
 
@@ -102,7 +102,7 @@
 - LANG-66 / LANG-69：[D-088](../decisions/D-088.md) / [D-089](../decisions/D-089.md) 触发条件；
 - TEST-35 `?` owning payload：待 REQ 立项（立项后并入 MEM-OWN M2）；
 - TEST-22 真板：HW-1 外部；
-- REQ-CAP-CONV-1：2027-04-20 独立卡；
+- REQ-CAP-CONV-1：provisional 2027-07-13（S7 后；C0 去重复核 03-06 前；原 04-20 与 S2–S7 撞车已撤销）；
 - MEM-OWN M2–M6：provisional（01-18 起）；
 - CQ-1：并入 BOOT-C B3；
 - REQ-PKG-CSTD-1 C 路 / REQ-PKG-1 / REQ-STD-COVER-1 / REQ-ABI-2 / REQ-MEM-1：外部或触发式。
