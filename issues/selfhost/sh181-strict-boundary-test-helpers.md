@@ -49,3 +49,46 @@ bash selfhost/check-ast.sh
 ```
 
 且 `check-oo-view` 六项仍全 0。
+
+## 处置（DEV，2026-12-12）
+
+**根因不是 SH-158 allow-list 误伤，而是运行环境的 `TMPDIR` 位于仓内。**
+6 个夹具都把生成的 `.ct` 写进 `${TMPDIR}`；`test/c-boundary-wrap.sh` 只对
+“仓外”的临时副本走 `CT_HARNESS_TEMP_ALLOW`，仓内的临时文件被当成仓内语料，
+历史 C helper 才被 strict 拒绝。
+
+逐项复核（当前 seed 编译器 + `test/make-ct-ast-wrapper.sh`，`CT_HARNESS_TEMP_ALLOW=1`）：
+
+| 夹具 | `TMPDIR` 在仓外 | `TMPDIR` 在仓内 |
+| --- | --- | --- |
+| `p64_freestanding` | 0（OK p64free） | 1（`malloc` 被拒） |
+| `lang32/r2` | 0（20 checks） | 1（`ct_str_stdout` 被拒） |
+| `lang32/t` | 0（23 checks） | 1（`ct_str_stdout` 被拒） |
+| `lang37/format` | 0（4 checks） | 1（`ct_str_stdout` 被拒） |
+| `lang43/payload` | 0（8 checks） | 1（`malloc` 被拒） |
+| `PH-72-R1 maxcalls` | 0（OK p72） | 1（原型被拒） |
+
+全量默认 strict（`TMPDIR` 在仓外）：
+
+```console
+$ TMPDIR=/tmp/ctlang-s105 bash selfhost/check-ast.sh
+== summary: 1894 passed, 0 failed, 6 skipped ==
+# exit 0
+```
+
+**修复**（`a018502c4`）：新增 `selfhost/tmp-outside.sh`，`check-ast.sh` 在构建前
+检查 `TMPDIR` / `CT_SHORT_TMP`，仓内或不存在即退出 2 并说明原因；
+`test/ast/sh181_tmp_outside.sh` 的 3 条负例/正例接入门禁。**夹具不改**：
+`ct_str_stdout()` 是 `print_to` 字节级捕获的测试意图，改成公开 API 会丢掉该覆盖。
+
+**状态**：留给 REV/REQ。按本处置，本条目不是编译器缺陷；建议 REV 按
+“在文档化环境下不可复现”处置（而不是 `verified` 6 项红），护栏作为测试卫生修复
+随本条关闭。DEV 不改 `status`。
+
+## 处置（2026-12-12，GLM 记录）
+
+- USER 2026-12-12 初裁：若属行为修复，按 [D-091](../../docs/decisions/D-091.md) 发 `v1.7.12`。
+- DEV 判定表（上表）显示文档化环境下 6 红不复现 → [D-091](../../docs/decisions/D-091.md) §5 已改为**条件式版本动作**：
+  REV/REQ 若按“不可复现 + 测试卫生护栏”处置，则不 bump、护栏随本条收口；若后续仍有行为变化面，才走 v1.7.12。
+- 本条 `status` 保持 `open`，由 REV/REQ 裁定后更新；DEV 未改 `status`。
+
