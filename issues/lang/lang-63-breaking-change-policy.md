@@ -36,6 +36,8 @@
 - 例外必须有 decision + USER 签字；
 - 未签前 LANG-63 不关闭。
 
+实现任务已按 [DEV 执行版](../../docs/planning/lang63-implementation.md) 派给 DEV；LANG-63 在 6 条定向测试与 EDITOR 复签前保持 open。
+
 ## 5 不做
 
 - 不追溯改写 v1.5.0 历史；

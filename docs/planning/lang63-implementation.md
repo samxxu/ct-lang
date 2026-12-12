@@ -1,10 +1,25 @@
-# LANG-63 最小机制实现契（2026-12-12）
+# LANG-63 最小机制实现契（DEV 执行版）
 
-## 目标
+> 状态：ready-for-dev；LANG-63 保持 open，直到实现并通过验收。  
+> 目标：让 `--deny-deprecated` 真正可执行，不靠 grep 假装。
 
-让 LANG-63 政策可执行，不引入大范围 CLI 改造。
+## 1 适用范围
 
-## 1 CLI
+只改：
+
+- `selfhost/ct-ast/diag/Diag.h.ct`
+- `selfhost/ct-ast/diag/DiagRegistry.h.ct`
+- `selfhost/ct-ast/cli/Driver.h.ct`
+- 新增 `test/ast/lang63_deny_deprecated.sh`
+
+不改：
+
+- C ABI；
+- `ct check` 的 severity 规则；
+- 普通 warning 行为；
+- `T a[]` 的既有 warning 文案（只在 deny 时改 severity/前缀）。
+
+## 2 CLI
 
 `ct build` / `ct compile` 接受：
 
@@ -13,53 +28,153 @@
 ```
 
 - 默认关闭；
-- 关闭时：deprecated 仍 warning；
-- 打开时：deprecated 一律 error，进程退出 1；
-- `ct check` 不新增该参数（仍按自身规则）。
+- 关闭：`T a[]` 仍 `warning`，退出 0；
+- 打开：同一 finding 变 `error`，退出 1；
+- `ct check --deny-deprecated`：拒绝，打印
+  `ctc: --deny-deprecated is only valid with 'ct build' or 'ct compile'`，退出 1。
 
-## 2 文本契约
+`--help` 的 build/compile 行加该选项。
 
-所有 deprecation warning 必须以固定前缀：
+## 3 Diag 改动
 
-```text
-warning: deprecated: <旧写法> ... 
+### 3.1 字段
+
+`struct Diag` 增加：
+
+```ct
+int deny_deprecated;
 ```
 
-`--deny-deprecated` 下：
+不要加 `deprecated_errs` 到持久字段；在 `emit` 内用局部计数。
 
-```text
-error: deprecated: <旧写法> ...
+### 3.2 识别 deprecated
+
+当前 `T a[]` 走 `record_slice_warn`（kind 9），消息含 `"deprecated"`。  
+不要只改 `record_deprecated`；`deprecated_warn` 目前不是 `T a[]` 的路径。
+
+在 `emit` 的 print loop 内、`int wk = w->kind;` 后：
+
+```ct
+int dep_err = 0;
+if (self->deny_deprecated && w->msg && strstr(w->msg, "deprecated")) {
+    wk = 17;
+    dep_err = 1;
+}
 ```
 
-同一条 diagnostic 必须有稳定 code（建议 `W-DEPRECATED` / `E-DEPRECATED`）。
+`emit` 内累计 `dep_errs`；返回：
 
-## 3 实现点
+```ct
+if (dep_errs > 0) return dep_errs;
+if (leak_errs > 0) return leak_errs;
+return self->strict == 2 ? self->sig_errs : 0;
+```
 
-- Driver：解析 flag，写入 `Diag` 的 `deny_deprecated`；
-- Diag：`record_*` 遇到 deprecated 消息时统一前缀/严重度；
-- 退出：`deny_deprecated` 下 deprecated 计入 errors，不靠 grep；
-- 不改 C ABI；
-- 不改普通 warning 行为。
+### 3.3 打印
 
-## 4 测试
+新增 `wk == 17` 分支：
 
-- 旧 `T a[]` fixture：
-  - 默认：warning，rc=0；
-  - `--deny-deprecated`：error，rc=1；
-  - 文案含 `deprecated:`；
-- 新 `T[]`/`T a[N]`：无 deprecated；
-- `ct check`：行为不变；
-- 3 条负例（缺 flag/错文案/未变红）。
+```ct
+fprintf(tf, " error: deprecated: %s%s\n", w->msg, csuf);
+```
 
-## 5 关闭 LANG-63
+普通模式仍走 kind 9 的 warning 分支，不能改原有 `warning:` 文本。
 
-1. 本契实现并测试；
-2. EDITOR 复签 `breaking-change-policy.md`；
-3. LANG-63 issue 由 REV 按台账关闭；
-4. 不把“政策文本”当“机制已实现”。
+### 3.4 API
 
-## 6 状态
+`impl Diag` 加：
 
-- 契约：ready；
-- 代码：未实现；
-- 因此 LANG-63 仍 open。
+```ct
+void set_deny_deprecated(int on)
+{
+    (void)self;
+    self->deny_deprecated = on ? 1 : 0;
+}
+```
+
+`impl ct_DiagCfg` 加：
+
+```ct
+pub static void deny_deprecated(int on)
+{
+    g_diag.set_deny_deprecated(on);
+}
+```
+
+## 4 Registry
+
+`DiagRegistry.h.ct` 的 `g_diag_warn_codes[]` 加：
+
+```ct
+{ 17, "W-DEPRECATED" },
+```
+
+不要伪造 `E-DEPRECATED`；severity 由 `error:` 决定，code 保持稳定。
+
+## 5 Driver
+
+### 5.1 build
+
+在 `build` 的 `bargv` 循环中、`--check-level` 分支前：
+
+```ct
+if (strcmp(argv[ai], "--deny-deprecated") == 0) {
+    diag::ct_DiagCfg::deny_deprecated(1);
+    continue;
+}
+```
+
+### 5.2 compile
+
+在 `parse_head` 的选项循环中，`--types` 分支后：
+
+```ct
+if (strcmp(argv[i], "--deny-deprecated") == 0) {
+    diag::ct_DiagCfg::deny_deprecated(1);
+    continue;
+}
+```
+
+### 5.3 check 拒绝
+
+在 `precheck` 中加：
+
+```ct
+if (strcmp(argv[i], "--deny-deprecated") == 0
+    && argc > 1 && strcmp(argv[1], "check") == 0) {
+    fprintf(stderr,
+      "ctc: --deny-deprecated is only valid with 'ct build' or 'ct compile'\n");
+    return 1;
+}
+```
+
+## 6 测试
+
+新增 `test/ast/lang63_deny_deprecated.sh <ct-ast>`，至少 6 条：
+
+| # | 用例 | 期望 |
+| --- | --- | --- |
+| 1 | 旧 `T a[]` 参数，默认 build | warning，rc=0 |
+| 2 | 同一 fixture，`--deny-deprecated` | `error: deprecated:`，rc=1 |
+| 3 | 新 `T[]` / `T a[N]` | 无 deprecated，rc=0 |
+| 4 | `ct check --deny-deprecated` | 拒绝，rc=1 |
+| 5 | `--deny-deprecated` + 无 deprecated | rc=0 |
+| 6 | 普通 warning（非 deprecated） | 不升级，rc=0 |
+
+命令必须贴原始输出与退出码。
+
+## 7 完成定义
+
+- 定向 6 条全过；
+- `bash selfhost/check-ast.sh` 0 failed（或仅既有无关红，需单独列出）；
+- `check-docs` 绿；
+- EDITOR 复签 `breaking-change-policy.md`；
+- LANG-63 issue 由 REV 关闭。
+
+## 8 禁止
+
+- 不允许只改文案、不 return 非零；
+- 不允许用 `grep` 代替编译器 severity；
+- 不允许把 `ct check` 的 warning 全局升 error；
+- 不允许改 C ABI；
+- 不允许把 LANG-63 先标 closed 再实现。

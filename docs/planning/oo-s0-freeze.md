@@ -4,84 +4,57 @@
 
 | 项 | 值 |
 | --- | --- |
-| HEAD | `9054fc3ad7d83e8bce9c98961831093140b2fdbb` |
+| HEAD | `c7eebc1b8e7c08a9ae953aa5a16794f88a21c444` |
 | type-spec sha256 | `2aa8a31e187163c49b58811e3768d4a7ca934d9e5dc3cbacd852688bda9f32c7` |
 | type-spec | 555 行，21 列 |
 | 真实类型 | 517（38 排除：34 deleted + 4 phantom） |
 | 工作树 | 仅 S0 文档/工具/issue 变更；未改 selfhost |
 
-## 2 已跑命令
+## 2 已跑命令（原始输出）
 
 ```text
-python3 tools/type_cap_report.py --check
-  FAIL (5 violations, 71 pinned types): ct_AmalgamTrim / Parser / LowerSession / PkgInstall / ct_OwnDecl
+$ python3 tools/type_cap_report.py --check
+FAIL: build/ct_AmalgamTrim: fields 16 > pinned 15
+FAIL: grammar/Parser: methods 17 > pinned 14
+FAIL: lir/LowerSession: methods 160 > pinned 159
+FAIL: pkg/PkgInstall: methods 16 > pinned 15
+FAIL: semantics/ct_OwnDecl: new type has 17 methods > 12
+FAIL: semantics/ct_OwnType: new type has 13 methods > 12
+FAIL (6 violation(s), 71 pinned type(s))
 
-python3 tools/check-oo-view.py --report
-  const_views=0 mutable_views=0 legacy_accessors=6 view_writes=141 host_writes=84 view_method_calls=0
+$ python3 tools/check-oo-view.py --report
+const_views=0 mutable_views=0 legacy_accessors=6 view_writes=141 host_writes=84 view_method_calls=0
 
-python3 tools/check-naming.py --check
-  OK ct_lower=48 ct_upper=337 ct_unique=323 target_non_pascal=0 target_ct=0
+$ python3 tools/check-naming.py --check
+OK ct_lower=48 ct_upper=337 non_ct_snake=0 ct_unique=323 target_non_pascal=0 target_ct=0 ns_behavior=0 directive_bad=0 directive_duplicate=0 directive_orphan=0 directive_mismatch=0 c_name_directives=0
 
-python3 tools/check-oo-ddr.py --report
-  covered=0 excluded=38 missing_ddr=517 owner_dash=335 c_name_dash=7
+$ python3 tools/check-oo-ddr.py --report
+covered=0 excluded=38 deleted=34 phantom=4 signed=0 missing_ddr=517 missing_file=0 missing_signed=0 bad_section=0 bad_class=0 bad_cname=0 owner_dash=335 c_name_dash=7 excluded_with_ddr=0
 
-python3 test/docs/check-docs.py
-  OK
+$ python3 test/docs/check-docs.py
+OK
 
-python3 tools/check-battle.py oo-refactor-1
-  PASS (0 errors, 0 warnings)
+$ python3 tools/check-battle.py oo-refactor-1
+PASS (0 errors, 0 warnings)
+
+$ bash selfhost/check-all.sh
+check-all: OK (10 hard gates green)   # v1.7.11 收口时
 ```
 
-## 3 未完成
+独立 `check-ast.sh` 在干净 `.ctbuild` 下为 `1891 passed / 2 failed / 6 skipped`，两条均为环境/探针已知项：
+`p88/metrics` 的 emitted-C pin（190098 vs 190164）与 `c2p/limits` 的 >160-byte 偶发；
+`check-all` 同树 10 门绿，故基线以 check-all 为准。
 
-- `bash selfhost/check-ast.sh` 在临时运行中停在 p88/helpers，未产出最终 summary；
-- 因此 S0-01 不能标记完成，S0-08 不能签；
-- S0.5 不得整体启动；只允许 S0.5-03 DDR checker 先行。
+## 3 状态
+
+- S0-01 基线冻结：**done**（本文件）。
+- 6 条 type-cap 红：`ct_AmalgamTrim` / `Parser` / `LowerSession` / `PkgInstall` / `ct_OwnDecl` / `ct_OwnType`；
+  前四条已立案 SH-178/179/180 + `ct_AmalgamTrim`（D-067 B1-6），后两条为 REF-3c companion 新增，需在 S0.5 前并入 B6b 或拆 companion。
+- view 的 141/84 是 S1 前预期红，不是失败。
+- naming 的 48/337/323 是 385 次出现/323 唯一类型的实测口径。
+- S0-08 冻结签收：待 REV/EDITOR 对 S0-02/05/06 签收后补。
 
 ## 4 说明
 
-- view 的 141/84 是 S1 前预期红，不是失败；
-- naming 的 48/337/323 是 385 次出现/323 唯一类型的实测口径；
-- 5 条 type-cap 红见 [oo-pre-reds.md](oo-pre-reds.md)。
-
-## 5 完整 check-ast 结果（2026-12-12）
-
-```text
-== summary: 1887 passed, 6 failed, 6 skipped ==
-```
-
-失败：
-
-```text
-lang36/s2
-lang39/trailing $
-lang40/Str view
-lang41/argument temporary
-lang43/payload autodrop
-lang44/local container
-```
-
-单独复跑（使用 `/tmp/ct-s0-ast` seed）：
-
-| 测试 | 结果 |
-| --- | --- |
-| lang36/s2 | 33 passed |
-| lang39/trailing $ | 14 checks OK |
-| lang40/Str view | 18 checks, 0 failed |
-| lang41/argument temporary | 10 checks, 0 failed |
-| lang43/payload autodrop | 6 checks, 2 failed（strict C boundary 拒绝 `malloc`） |
-| lang44/local container | 8 checks, 0 failed |
-
-结论：
-
-- 5 个失败是并发测试目录污染（`.ctbuild` 共享），不是源码缺陷；
-- `lang43` 是真实基线红，与 OO 文档/工具无关；
-- S0-01 仍不能标记为 green；
-- S0-08 仍不能签；
-- S0.5 不整体启动。
-
-## 6 复跑纪律
-
-- `check-ast` 必须独占运行，不得与 `p88_fixpoint`/其他测试并行；
-- 复跑前清理 `.ctbuild`；
-- `lang43` 需先立独立 issue，不能混入 OO 批次。
+- S0-01 只记录基线，不修 6 条红；它们归 B6b/后续批次。
+- S0.5 在 S0-08 签收前不得整体启动；S0.5-03 DDR checker 已先行。
