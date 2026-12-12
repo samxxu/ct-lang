@@ -85,7 +85,22 @@ grep -RIn '^pub struct [a-z]' selfhost/ct-ast lib/core # 0
 
 `#ct-raw` 块内是直接 C 拼写，必须使用 `c_name`，不得写源名或旧 `ct_*` 名。
 
-实测口径（2026-12-12）：`selfhost/ct-ast/**/*.ct` + `lib/core/**/*.ct` 共 **8 个 `#ct-raw` 块、37 个 C 名、464 次出现**；此前「90 处」为过期计数。逐名映射：
+下表由以下命令生成（2026-12-12；源内配对块 8 个、37 个 C 名、464 次出现；此前「90 处」为过期计数）：
+
+```sh
+python3 - <<'PY'
+import re, glob, collections
+names = collections.Counter()
+for p in glob.glob('selfhost/ct-ast/**/*.ct', recursive=True) + glob.glob('lib/core/**/*.ct', recursive=True):
+    s = open(p, encoding='utf-8').read()
+    for m in re.finditer(r'#ct-raw(.*?)#ct-endraw', s, re.S):
+        for n in re.findall(r'\bct_[A-Za-z0-9_]+', m.group(1)):
+            names[n] += 1
+print(sum(names.values()), len(names))
+PY
+```
+
+逐名映射：
 
 | raw C 名 | 次数 | 源类型 / kind |
 | --- | ---: | --- |
@@ -135,7 +150,7 @@ grep -RIn '^pub struct [a-z]' selfhost/ct-ast lib/core # 0
 
 ## 7 ABI 对照（S0-06）
 
-baseline 文件：[oo-cname-abi-baseline.tsv](oo-cname-abi-baseline.tsv)，511 个存活且 `c_name` 非 `-` 的类型一行，列 `target / c_name / kind_after`，来自 S0-01 冻结的 `type-spec.tsv`。
+baseline 文件：[oo-cname-abi-baseline.tsv](oo-cname-abi-baseline.tsv)，510 行数据 + 1 行表头（517 存活类型中 `c_name` 非 `-` 的 510 行），列 `target / c_name / kind_after`，来自 S0-01 冻结的 `type-spec.tsv`。
 
 ```sh
 # 1 迁移前快照（已入库，可复算）
