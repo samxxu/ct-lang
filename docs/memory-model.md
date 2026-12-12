@@ -1,7 +1,7 @@
 # Ct 内存模型（LANG-70）
 
-> 中文 · proposed（待签）。
-> 状态：**proposed（待签）**。D1–D8 已由 USER 2026-12-12 按推荐方案确认；本文件由 ARCH 落文，待 REQ 签收（见 §12）。
+> 中文 · accepted（2026-12-12 EDITOR 签收；REV 终审 verified）。
+> 状态：**accepted（2026-12-12 EDITOR `judge-p39-2` 签收；REV 终审 verified，commit ef2a32d48）**。D1–D8 已由 USER 2026-12-12 按推荐方案确认；本文件由 ARCH 落文，签收记录见 §12/§14。
 > 决策记录：[LANG-70 方案](design/lang70-memory-model-plan.md)；实现状态见 §11。
 > 结构：§1 总表；§2–§4 = D1/D2；§5 = D3；§6 = D4；§7 = D5；§8 = D6；§9 = D7；§10 = D8；§11 三态。
 > 适用范围：Ct 1.x 主线（ct-ast）。标 `[M2]` / `[M3]` / `[2.0]` 的条目只定义目标语义，在实现落地前**不构成可用承诺**。
@@ -178,7 +178,7 @@ safe 包装规则：每个 C 函数一个包装；签名只用 Ct 安全类型�
 
 ## 12 签收与验收
 
-**签收**：本文件待 REQ 签收（LANG-70 关闭条件）；ARCH 起草，不自签。待签项见 §13 与 [LANG-70 方案](design/lang70-memory-model-plan.md) §7。
+**签收**：EDITOR `judge-p39-2` 2026-12-12 签收（LANG-70 关闭条件）；REV 终审 verified（commit `ef2a32d48`）。ARCH 起草，不自签。签收项见 §13/§14；T2b/T4/ACC 非阻断。
 
 **一致性判据**（本文件与实现的状态）：
 
@@ -194,8 +194,14 @@ safe 包装规则：每个 C 函数一个包装；签名只用 Ct 安全类型�
 
 **ACC 豁免**：本文件是 `docs/` 根下的规范文档，不占 `docs/design/acc-scope.tsv` 的 design 接口表；豁免理由是本文件不是 phase 卡/施工卡，接口承诺由 §1 总表与 §12 判据承担。若 REQ 要求登记，再按 G2 补 `ACC-70-*` 行与 `<!-- g2:interface -->`/`## ACC 映射`。
 
-## 13 不承诺与待签项
+## 13 不承诺与签收项（2026-12-12 已签）
 
 **不承诺**：完整 borrow checker、跨过程/跨单元生命周期分析、字段级 owner 生命周期；`Send`/`Sync` 类型检查、无数据竞争、无锁、acquire/release 内存序；Rust 级安全、GC、线程运行时、语言内 mutex/channel/调度器；`unsafe` 是沙箱或线程安全保证；OOM 在 core 中可恢复；未实现项（`Rc`/`Arc`/`Weak`/`unsafe`/OOM 统一/`goto` 诊断）在落地前享有本节承诺。
 
-**待 REQ 签项**（与 [LANG-70 方案](design/lang70-memory-model-plan.md) §7 对应）：① 本文件整体签收（LANG-70 关闭条件）；② OOM 统一 abort 并据此改判 SH-155 验收；③ 1.x/2.0 不引入 `Send`/`Sync`、M5 标记降为文档标签；④ LANG-71 的 `unsafe` 采用“调用边界”口径（safe 不能调用 C/FFI、不能手工内存操作；Ct 自有 `T *` 解引用仍 safe）；⑤ LANG-62 边界：不做跨过程、容器存储维持 warning、`goto` 跨 `own` 在 M4 改硬错；⑥ LANG-67 的 M2 只加 `Rc` 别名、`Arc`/`Weak` 移到 2.0；`Box` 1.x 不加弃用 warning（USER 已确认 D1–D8，实施时仍需按版本政策落弃用窗）；⑦ 2.0 MAJOR：`Rc<T>` 转正、`Box<T>` 硬切；`Arc`/`Weak` 在 2.0 落地（plan §7-3，USER）。
+**签收项（EDITOR `judge-p39-2` 2026-12-12 已签；与 [LANG-70 方案](design/lang70-memory-model-plan.md) §7 对应）**：① 本文件整体签收（LANG-70 关闭条件）；② OOM 统一 abort 并据此改判 SH-155 验收；③ 1.x/2.0 不引入 `Send`/`Sync`、M5 标记降为文档标签；④ LANG-71 的 `unsafe` 采用“调用边界”口径（safe 不能调用 C/FFI、不能手工内存操作；Ct 自有 `T *` 解引用仍 safe）；⑤ LANG-62 边界：不做跨过程、容器存储维持 warning、`goto` 跨 `own` 在 M4 改硬错；⑥ LANG-67 的 M2 只加 `Rc` 别名、`Arc`/`Weak` 移到 2.0；`Box` 1.x 不加弃用 warning（USER 已确认 D1–D8，实施时仍需按版本政策落弃用窗）；⑦ 2.0 MAJOR：`Rc<T>` 转正、`Box<T>` 硬切；`Arc`/`Weak` 在 2.0 落地（plan §7-3，USER）。
+
+## 14 签收记录（2026-12-12）
+
+- REV 终审 verified：commit `ef2a32d48`。
+- EDITOR `judge-p39-2` 2026-12-12 **accepted**：本文件整体；OOM abort + SH-155 改判；不引入 `Send`/`Sync`；LANG-71 调用边界；LANG-62 边界；LANG-67 M2/2.0。
+- 非阻断后续：T2b（spec 逐节链接）、T4（glossary/memory-guide 后补）、ACC 豁免（§12）。三项不改变签收结论。

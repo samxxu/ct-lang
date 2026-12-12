@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | language / docs |
 | 严重度 | P1（基础规范） |
-| 状态 | **open**（D1–D8 已确认；memory-model 已按 REV 修订，待复核/签） |
+| 状态 | **verified**（REV 终审 verified；EDITOR 2026-12-12 签收 policy/doc accepted） |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | M0：12-15～12-17 |
 | 来源 | [MEM-OWN](../../docs/planning/memory-model-roadmap.md) |
@@ -26,12 +26,12 @@
 
 ## 方案与决策
 
-D1–D8 已由 USER 2026-12-12 确认（按推荐方案）。[docs/memory-model.md](../../docs/memory-model.md) 已按 REV 修订（errdefer 单栈、Vec.set、OOM 时态、spec §4.51/§4.71、T3/T5），待 REV 复核、REQ/EDITOR 签收。
+D1–D8 已由 USER 2026-12-12 确认（按推荐方案）。[docs/memory-model.md](../../docs/memory-model.md) 已按 REV 修订（errdefer 单栈、Vec.set、OOM 时态、spec §4.51/§4.71、T3/T5），REV 终审 verified（commit `ef2a32d48`）；EDITOR 2026-12-12 签收。
 
 ## 方案草案
 
 - [LANG-70 内存模型方案](../../docs/design/lang70-memory-model-plan.md)
-- D1–D8 已逐项决定；7 项待 REQ/USER 签；
+- D1–D8 已逐项决定；7 项已由 EDITOR 2026-12-12 签收（见 docs/memory-model.md §13/§14）；
 - 本 issue 不因“有方案”自动关闭。
 
 ## 验收
@@ -40,3 +40,9 @@ D1–D8 已由 USER 2026-12-12 确认（按推荐方案）。[docs/memory-model.
 - 与 spec/threading-contract 一致；
 - 不含“完整 borrow checker”承诺；
 - check-docs 绿。
+
+## 签收（2026-12-12）
+
+- REV 终审 **verified**：commit `ef2a32d48`；`docs/memory-model.md` 201 行。
+- EDITOR `judge-p39-2` **accepted**：本文件整体；OOM abort + SH-155 改判；不引入 `Send`/`Sync`；LANG-71 调用边界；LANG-62 边界；LANG-67 M2/2.0。
+- 非阻断：T2b（spec 逐节链接）、T4（glossary/memory-guide 后补）、ACC 豁免（memory-model §12）。
