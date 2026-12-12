@@ -1148,7 +1148,7 @@ impl TypeAuxOps for ct_TypeBuilder {
             int mt;
             mt = ct_TmodTypes::tmod_type(m, tr->m[mi].ret, 1);
             if (ct_TmodStore::tmod_decl_add_param(m, decl, mt) != 0) return -1;
-            if (ct_TmodInsts::tmod_new_member(m, decl, tr->m[mi].name, mt, mi,
+            if (m->tmod_new_member(decl, tr->m[mi].name, mt, mi,
                                 tr->m[mi].line) < 0) return -1;
         }
         return decl;
@@ -2593,7 +2593,7 @@ impl TBuilderOps for TBuilder {
         }
         if (strcmp(f, "ir-v4-open-instance") == 0
             || strcmp(f, "ir-v4-instance-cycle") == 0) {
-            if (ct_TmodInsts::tmod_new_inst(m, 0, st->unit) < 0) return -1;
+            if (m->tmod_new_inst(0, st->unit) < 0) return -1;
             return 0;
         }
         fprintf(stderr, "tir: unknown fault key '%s'\n", f);
@@ -2773,7 +2773,7 @@ impl TBuilderDeclOps for TBuilder {
             if ((*ar->node(c)).kind != N_FIELD) continue;
             ft = ct_TmodTypes::tmod_type(m, (*ar->node(c)).text, st->in_template);
             if (ct_TmodStore::tmod_decl_add_param(m, decl, ft) != 0) return -1;
-            if (ct_TmodInsts::tmod_new_member(m, decl, (*ar->node(c)).text2, ft, 0,
+            if (m->tmod_new_member(decl, (*ar->node(c)).text2, ft, 0,
                                 (*ar->node(c)).line) < 0) return -1;
         }
         if (si >= 0) {
@@ -2815,7 +2815,7 @@ impl TBuilderDeclOps for TBuilder {
             adts = st->ctx->sym->adt()->regs->adt.ct_adts(&nad);
             adi = st->ctx->sym->adt()->regs->adt.ct_adt_find(name);
             for (v = 0; adts && adi >= 0 && v < adts[adi].nvariants; v++) {
-                if (ct_TmodInsts::tmod_new_member(m, decl, adts[adi].variants[v].name,
+                if (m->tmod_new_member(decl, adts[adi].variants[v].name,
                                     tyid, v, (*ar->node(n)).line) < 0) return -1;
             }
         } else {
@@ -2827,7 +2827,7 @@ impl TBuilderDeclOps for TBuilder {
                 if ((*ar->node(c)).a >= 0
                     && (*ar->node((*ar->node(c)).a)).kind == N_NUM)
                     val = (int)(*ar->node((*ar->node(c)).a)).num;
-                if (ct_TmodInsts::tmod_new_member(m, decl, (*ar->node(c)).text2, it, val,
+                if (m->tmod_new_member(decl, (*ar->node(c)).text2, it, val,
                                     (*ar->node(c)).line) < 0) return -1;
             }
         }
@@ -2953,7 +2953,7 @@ impl TBuilderDeclOps for TBuilder {
                 if (!tir::ct_TmodLinks::tmod_pools(m)->decls[mdecl - 1].cname) return -1;
             }
             if (ct_TmodStore::tmod_decl_add_param(m, decl, mdecl) != 0) return -1;
-            if (ct_TmodInsts::tmod_new_member(m, decl, (*ar->node(c)).text2,
+            if (m->tmod_new_member(decl, (*ar->node(c)).text2,
                                 ct_TmodTypes::tmod_type(m, (*ar->node(c)).text, st->in_template),
                                 mdecl, (*ar->node(c)).line) < 0) return -1;
         }
@@ -3004,10 +3004,10 @@ impl TBuilderDeclOps for TBuilder {
         m = st->m;
         if (tmpl <= 0) return 0;
         if (st->find_inst(tmpl, args, nargs) > 0) return 0;
-        iid = ct_TmodInsts::tmod_new_inst(m, tmpl, st->unit);
+        iid = m->tmod_new_inst(tmpl, st->unit);
         if (iid < 0) return -1;
         for (i = 0; i < nargs; i++)
-            if (ct_TmodInsts::tmod_inst_add_arg(m, iid, args[i]) != 0) return -1;
+            if (m->tmod_inst_add_arg(iid, args[i]) != 0) return -1;
         from = ct_TmodLinks::tmod_graph_node(m, GN_INST, iid);
         to = ct_TmodLinks::tmod_graph_node(m, GN_TMPL, tmpl);
         if (from < 0 || to < 0) return -1;

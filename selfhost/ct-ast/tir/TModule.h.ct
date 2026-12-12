@@ -258,8 +258,6 @@ pub struct ct_TmodStore {
 }
 pub struct ct_TmodBody {
 }
-pub struct ct_TmodInsts {
-}
 /* The singleton entry (S1a-0): the pool is process scoped and the
    construction site is the static `g_tir`. There is no `new` because
    the model is one object per process. */
@@ -834,72 +832,72 @@ impl ct_TmodBody {
 }
 
 /* Generic-instance and member rows. */
-impl ct_TmodInsts {
-    pub static int tmod_new_inst(struct TModule *m, int tmpl, int unit)
+impl TModule {
+    pub int tmod_new_inst(int tmpl, int unit)
 {
     int slot, id;
 
-    if (m->body.ninsts >= CAP_LIMIT) return -1;
-    if (ct_TmodTypes::tir_reserve((void **)&m->body.insts, &m->body.icap, m->body.ninsts + 1,
+    if (self->body.ninsts >= CAP_LIMIT) return -1;
+    if (ct_TmodTypes::tir_reserve((void **)&self->body.insts, &self->body.icap, self->body.ninsts + 1,
                     (int)sizeof(struct ct_tinst)) != 0) return -1;
-    slot = m->body.ninsts;
+    slot = self->body.ninsts;
     id = slot + 1;
-    m->body.insts[slot].id = id;
-    m->body.insts[slot].tmpl = tmpl;
-    m->body.insts[slot].unit = unit;
-    m->body.ninsts++;
+    self->body.insts[slot].id = id;
+    self->body.insts[slot].tmpl = tmpl;
+    self->body.insts[slot].unit = unit;
+    self->body.ninsts++;
     return id;
 }
-    pub static int tmod_inst_add_arg(struct TModule *m, int inst, int type)
+    pub int tmod_inst_add_arg(int inst, int type)
 {
     struct ct_tinst *r;
 
-    if (inst <= 0 || inst > m->body.ninsts) return -1;
-    r = &m->body.insts[inst - 1];
+    if (inst <= 0 || inst > self->body.ninsts) return -1;
+    r = &self->body.insts[inst - 1];
     if (ct_TmodTypes::tir_reserve((void **)&r->args, &r->acap, r->nargs + 1,
                     (int)sizeof(int)) != 0) return -1;
     r->args[r->nargs] = type;
     r->nargs++;
     return 0;
 }
-    pub static int tmod_inst_add_member(struct TModule *m, int inst, int member)
+    pub int tmod_inst_add_member(int inst, int member)
 {
     struct ct_tinst *r;
 
-    if (inst <= 0 || inst > m->body.ninsts) return -1;
-    r = &m->body.insts[inst - 1];
+    if (inst <= 0 || inst > self->body.ninsts) return -1;
+    r = &self->body.insts[inst - 1];
     if (ct_TmodTypes::tir_reserve((void **)&r->members, &r->mcap, r->nmembers + 1,
                     (int)sizeof(int)) != 0) return -1;
     r->members[r->nmembers] = member;
     r->nmembers++;
     return 0;
 }
-    pub static int tmod_new_member(struct TModule *m, int owner, const char *name,
+    pub int tmod_new_member(int owner, const char *name,
                         int type, int value, int line)
 {
     int slot;
     const char *pooled;
 
-    if (ct_TmodTypes::tir_reserve((void **)&m->body.members, &m->body.mcap, m->body.nmembers + 1,
+    if (ct_TmodTypes::tir_reserve((void **)&self->body.members, &self->body.mcap, self->body.nmembers + 1,
                     (int)sizeof(struct ct_tmember)) != 0) return -1;
     pooled = source::ct_InternNs::intern(name ? name : "");
     if (!pooled) return -1;
-    slot = m->body.nmembers;
-    m->body.members[slot].owner = owner;
-    m->body.members[slot].name = pooled;
-    m->body.members[slot].type = type;
-    m->body.members[slot].value = value;
-    m->body.members[slot].line = line;
-    m->body.nmembers++;
+    slot = self->body.nmembers;
+    self->body.members[slot].owner = owner;
+    self->body.members[slot].name = pooled;
+    self->body.members[slot].type = type;
+    self->body.members[slot].value = value;
+    self->body.members[slot].line = line;
+    self->body.nmembers++;
     return slot + 1;
 }
-    pub static int tmod_member_count(struct TModule *m, int owner)
+    pub int tmod_member_count(int owner)
 {
     int i, n;
 
     n = 0;
-    for (i = 0; i < m->body.nmembers; i++)
-        if (m->body.members[i].owner == owner) n++;
+    for (i = 0; i < self->body.nmembers; i++)
+        if (self->body.members[i].owner == owner) n++;
     return n;
 }
 }

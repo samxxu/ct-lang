@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=190127 io_cap=4096
+     emitted_before=49115 emitted_after=190009 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -16,6 +16,10 @@
     (S1-02 B1 后复测：发射 C 190241 -> 190127（-114：删 ct_TmodAdt facade 后，
      114 个发射单元各少一行 `struct tir_ct_TmodAdt;` 前置声明；9 个方法并入
      TModule、13 个调用点改 `m->`，方法定义行数不变）
+    (S1-02 B2 后复测：发射 C 190127 -> 190009（-118：123 个发射单元的 .c
+     各少一行 `struct tir_ct_TmodInsts;` 前置声明（-123），TModule.c 的 5 个
+     方法各多一行隐式接收者 `struct tir_TModule *_self = self;`（+5）；
+     5 个方法并入 TModule、9 个调用点改 `m->`，其余行数不变）
      (TEST-35 后复测：发射 C 190050 -> 190098（+48：`OwnershipPlanner` 的
       `sb_expr_scalar_leaf` / `sb_expr_scalar_value` 判定标量复合实参，
       不再误清 owning 局部的 AutoDrop 行；`test/cases/38_error_try` 的
