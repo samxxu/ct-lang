@@ -282,7 +282,7 @@ tir	ct_ExprBuilder	value
 tir	ct_StmtBuilder	value
 tir	ct_TbState	session
 tir	ct_TypeBuilder	value
-tir	ct_layers	row
+tir	ct_layers	host
 tir	ct_lneed	row
 tir	ct_tadt	row
 tir	ct_tadtfield	row
@@ -304,7 +304,6 @@ tir	ct_tstruct	row
 tir	ct_ttype	row
 tir	ct_tunit	row
 tir	ct_tvar	row
-tir	ct_TgNs	host
 tir	ct_TirEntry	host
 lir	CleanupPlanner	row
 lir	LowerEntry	row
