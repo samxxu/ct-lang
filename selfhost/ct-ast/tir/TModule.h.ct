@@ -254,8 +254,6 @@ pub struct ct_TmodTypes {
 }
 pub struct ct_TmodLinks {
 }
-pub struct ct_TmodStore {
-}
 pub struct ct_TmodBody {
 }
 /* The singleton entry (S1a-0): the pool is process scoped and the
@@ -592,103 +590,103 @@ impl ct_TmodLinks {
 
 /* Unit / declaration rows. Span ids come from `tmod_file`, and the
    declaration table is the first pool family. */
-impl ct_TmodStore {
+impl TModule {
 /* One source file id. Spans reference this table, so a verifier message can
    name the unit a TIR row came from without a `const char *` per row. */
-    pub static int tmod_file(struct TModule *m, const char *path)
+    pub int tmod_file(const char *path)
 {
     int i;
     const char *pooled;
 
     if (!path) path = "";
-    for (i = 0; i < m->files.nfiles; i++)
-        if (strcmp(m->files.files[i], path) == 0) return i + 1;
-    if (ct_TmodTypes::tir_reserve((void **)&m->files.files, &m->files.fcap, m->files.nfiles + 1,
-                    (int)sizeof(*m->files.files)) != 0) return -1;
+    for (i = 0; i < self->files.nfiles; i++)
+        if (strcmp(self->files.files[i], path) == 0) return i + 1;
+    if (ct_TmodTypes::tir_reserve((void **)&self->files.files, &self->files.fcap, self->files.nfiles + 1,
+                    (int)sizeof(*self->files.files)) != 0) return -1;
     pooled = source::ct_InternNs::intern(path);
     if (!pooled) return -1;
-    m->files.files[m->files.nfiles] = pooled;
-    m->files.nfiles++;
-    return m->files.nfiles;
+    self->files.files[self->files.nfiles] = pooled;
+    self->files.nfiles++;
+    return self->files.nfiles;
 }
-    pub static int tmod_new_unit(struct TModule *m, const char *name, const char *ns,
+    pub int tmod_new_unit(const char *name, const char *ns,
                       int kind, int prog)
 {
     int slot, id;
 
-    if (ct_TmodTypes::tir_reserve((void **)&m->pools.units, &m->pools.ucap, m->pools.nunits + 1,
+    if (ct_TmodTypes::tir_reserve((void **)&self->pools.units, &self->pools.ucap, self->pools.nunits + 1,
                     (int)sizeof(struct ct_tunit)) != 0) return -1;
-    slot = m->pools.nunits;
+    slot = self->pools.nunits;
     id = slot + 1;
-    m->pools.units[slot].name = name ? name : "";
-    m->pools.units[slot].ns = ns ? ns : "";
-    m->pools.units[slot].kind = kind;
-    m->pools.units[slot].prog = prog;
-    m->pools.nunits++;
+    self->pools.units[slot].name = name ? name : "";
+    self->pools.units[slot].ns = ns ? ns : "";
+    self->pools.units[slot].kind = kind;
+    self->pools.units[slot].prog = prog;
+    self->pools.nunits++;
     return id;
 }
-    pub static int tmod_unit_add_import(struct TModule *m, int unit, const char *name)
+    pub int tmod_unit_add_import(int unit, const char *name)
 {
     struct ct_tunit *u;
 
-    if (unit <= 0 || unit > m->pools.nunits) return -1;
-    u = &m->pools.units[unit - 1];
+    if (unit <= 0 || unit > self->pools.nunits) return -1;
+    u = &self->pools.units[unit - 1];
     if (ct_TmodTypes::tir_reserve((void **)&u->imports, &u->icap, u->nimports + 1,
                     (int)sizeof(int)) != 0) return -1;
-    u->imports[u->nimports] = ct_TmodStore::tmod_file(m, name);
+    u->imports[u->nimports] = self->tmod_file(name);
     if (u->imports[u->nimports] < 0) return -1;
     u->nimports++;
     return 0;
 }
-    pub static int tmod_unit_add_decl(struct TModule *m, int unit, int decl)
+    pub int tmod_unit_add_decl(int unit, int decl)
 {
     struct ct_tunit *u;
 
-    if (unit <= 0 || unit > m->pools.nunits) return -1;
-    u = &m->pools.units[unit - 1];
+    if (unit <= 0 || unit > self->pools.nunits) return -1;
+    u = &self->pools.units[unit - 1];
     if (ct_TmodTypes::tir_reserve((void **)&u->decls, &u->dcap, u->ndecls + 1,
                     (int)sizeof(int)) != 0) return -1;
     u->decls[u->ndecls] = decl;
     u->ndecls++;
     return 0;
 }
-    pub static int tmod_new_decl(struct TModule *m, int kind, const char *name,
+    pub int tmod_new_decl(int kind, const char *name,
                       int file, struct Pos srcpos, int unit)
 {
     int slot, id;
 
-    if (ct_TmodTypes::tir_reserve((void **)&m->pools.decls, &m->pools.dcap, m->pools.ndecls + 1,
+    if (ct_TmodTypes::tir_reserve((void **)&self->pools.decls, &self->pools.dcap, self->pools.ndecls + 1,
                     (int)sizeof(struct ct_tdecl)) != 0) return -1;
-    slot = m->pools.ndecls;
+    slot = self->pools.ndecls;
     id = slot + 1;
-    m->pools.decls[slot].id = id;
-    m->pools.decls[slot].kind = kind;
-    m->pools.decls[slot].name = name ? name : "";
-    m->pools.decls[slot].span.file = file;
-    m->pools.decls[slot].span.line = srcpos.line;
-    m->pools.decls[slot].span.col = srcpos.col;
-    m->pools.decls[slot].unit = unit;
-    m->pools.ndecls++;
+    self->pools.decls[slot].id = id;
+    self->pools.decls[slot].kind = kind;
+    self->pools.decls[slot].name = name ? name : "";
+    self->pools.decls[slot].span.file = file;
+    self->pools.decls[slot].span.line = srcpos.line;
+    self->pools.decls[slot].span.col = srcpos.col;
+    self->pools.decls[slot].unit = unit;
+    self->pools.ndecls++;
     return id;
 }
-    pub static int tmod_decl_add_param(struct TModule *m, int decl, int type)
+    pub int tmod_decl_add_param(int decl, int type)
 {
     struct ct_tdecl *d;
 
-    if (decl <= 0 || decl > m->pools.ndecls) return -1;
-    d = &m->pools.decls[decl - 1];
+    if (decl <= 0 || decl > self->pools.ndecls) return -1;
+    d = &self->pools.decls[decl - 1];
     if (ct_TmodTypes::tir_reserve((void **)&d->params, &d->pcap, d->nparams + 1,
                     (int)sizeof(int)) != 0) return -1;
     d->params[d->nparams] = type;
     d->nparams++;
     return 0;
 }
-    pub static int tmod_decl_add_trait(struct TModule *m, int decl, int trait)
+    pub int tmod_decl_add_trait(int decl, int trait)
 {
     struct ct_tdecl *d;
 
-    if (decl <= 0 || decl > m->pools.ndecls) return -1;
-    d = &m->pools.decls[decl - 1];
+    if (decl <= 0 || decl > self->pools.ndecls) return -1;
+    d = &self->pools.decls[decl - 1];
     if (ct_TmodTypes::tir_reserve((void **)&d->traits, &d->tcap, d->ntraits + 1,
                     (int)sizeof(int)) != 0) return -1;
     d->traits[d->ntraits] = trait;

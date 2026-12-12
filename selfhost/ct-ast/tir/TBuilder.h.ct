@@ -1142,12 +1142,12 @@ impl TypeAuxOps for ct_TypeBuilder {
         sym = st->ctx->sym;
         m = st->m;
         tr = &sym->adt()->traits[ti];
-        decl = ct_TmodStore::tmod_new_decl(m, TD_TRAIT, tr->name, st->file, source::ct_PosNs::new(tr->line, 0), st->unit);
+        decl = m->tmod_new_decl(TD_TRAIT, tr->name, st->file, source::ct_PosNs::new(tr->line, 0), st->unit);
         if (decl < 0) return -1;
         for (mi = 0; mi < tr->nm; mi++) {
             int mt;
             mt = ct_TmodTypes::tmod_type(m, tr->m[mi].ret, 1);
-            if (ct_TmodStore::tmod_decl_add_param(m, decl, mt) != 0) return -1;
+            if (m->tmod_decl_add_param(decl, mt) != 0) return -1;
             if (m->tmod_new_member(decl, tr->m[mi].name, mt, mi,
                                 tr->m[mi].line) < 0) return -1;
         }
@@ -2453,10 +2453,10 @@ impl TBuilderOps for TBuilder {
         blocks->st = st;
         blocks->stmts = stmts;
         st->mod_unit = mod_unit;
-        st->file = ct_TmodStore::tmod_file(m, path);
+        st->file = m->tmod_file(path);
         if (st->file < 0) return 1;
         kind = is_map ? TU_MAP : (is_hdr ? TU_HDR : TU_CT);
-        u = ct_TmodStore::tmod_new_unit(m, base ? base : "", ns ? ns : "", kind, prog);
+        u = m->tmod_new_unit(base ? base : "", ns ? ns : "", kind, prog);
         if (u < 0) return 1;
         st->unit = u;
         if (m->tmod_add_root(TR_ENTRY, u, base) != 0) return 1;
@@ -2466,7 +2466,7 @@ impl TBuilderOps for TBuilder {
             int du;
             dn = dep + (size_t)i * MAX_TEXT;
             du = st->find_unit(dn);
-            if (ct_TmodStore::tmod_unit_add_import(m, u, dn) != 0) return 1;
+            if (m->tmod_unit_add_import(u, dn) != 0) return 1;
             if (m->tmod_add_root(TR_IMPORT, du, dn) != 0) return 1;
         }
         ct_TmodLinks::tmod_mark(m, &mark);
@@ -2475,7 +2475,7 @@ impl TBuilderOps for TBuilder {
             decl = self->top_decl(n);
             if (decl < 0) return 1;
             if (decl <= 0) continue;
-            if (ct_TmodStore::tmod_unit_add_decl(m, u, decl) != 0) return 1;
+            if (m->tmod_unit_add_decl(u, decl) != 0) return 1;
             if (from < 0) continue;
             to = ct_TmodLinks::tmod_graph_node(m, GN_DECL, decl);
             if (to >= 0 && ct_TmodLinks::tmod_graph_edge(m, from, to, TE_CONTAINS, "", 0) != 0) return 1;
@@ -2683,7 +2683,7 @@ impl TBuilderDeclOps for TBuilder {
         ar = st->ctx->arena;
         sym = st->ctx->sym;
         m = st->m;
-        decl = ct_TmodStore::tmod_new_decl(m, TD_FUNC, name, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->unit);
+        decl = m->tmod_new_decl(TD_FUNC, name, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
         struct FnRegistry *w11_fns_10 = sym->fns();
         fi = w11_fns_10->find_func((*ar->node(n)).text2);
@@ -2715,7 +2715,7 @@ impl TBuilderDeclOps for TBuilder {
         for (c = (*ar->node(n)).a; c > 0; c = (*ar->node(c)).next) {
             int pt;
             pt = ct_TmodTypes::tmod_type(m, (*ar->node(c)).text, st->in_template);
-            if (ct_TmodStore::tmod_decl_add_param(m, decl, pt) != 0) return -1;
+            if (m->tmod_decl_add_param(decl, pt) != 0) return -1;
             if (stmts->declare(c, 1, 0) < 0) return -1;
         }
         tir::ct_TmodLinks::tmod_pools(m)->decls[decl - 1].cname = (fi >= 0 && w11_fns_10->fn_at(fi)->cname[0])
@@ -2756,7 +2756,7 @@ impl TBuilderDeclOps for TBuilder {
         sym = st->ctx->sym;
         m = st->m;
         name = (*ar->node(n)).text2;
-        decl = ct_TmodStore::tmod_new_decl(m, kind, name, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->unit);
+        decl = m->tmod_new_decl(kind, name, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
         struct AdtTable *w11_adt_8 = sym->adt();
         si = w11_adt_8->find_struct(name);
@@ -2772,7 +2772,7 @@ impl TBuilderDeclOps for TBuilder {
             int ft;
             if ((*ar->node(c)).kind != N_FIELD) continue;
             ft = ct_TmodTypes::tmod_type(m, (*ar->node(c)).text, st->in_template);
-            if (ct_TmodStore::tmod_decl_add_param(m, decl, ft) != 0) return -1;
+            if (m->tmod_decl_add_param(decl, ft) != 0) return -1;
             if (m->tmod_new_member(decl, (*ar->node(c)).text2, ft, 0,
                                 (*ar->node(c)).line) < 0) return -1;
         }
@@ -2782,7 +2782,7 @@ impl TBuilderDeclOps for TBuilder {
                 int td;
                 struct AdtTable *w11_adt_11 = sym->adt();
                 td = types->ensure_trait(w11_adt_11->struct_at(si)->use[u]);
-                if (td > 0) ct_TmodStore::tmod_decl_add_trait(m, decl, td);
+                if (td > 0) m->tmod_decl_add_trait(decl, td);
             }
         }
         st->in_template -= tmpl;
@@ -2804,7 +2804,7 @@ impl TBuilderDeclOps for TBuilder {
         name = (*ar->node(n)).text2;
         adt = ((*ar->node(n)).aux & 2) ? 1 : 0;
         kind = adt ? TD_ADT : TD_ENUM;
-        decl = ct_TmodStore::tmod_new_decl(m, kind, name, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->unit);
+        decl = m->tmod_new_decl(kind, name, st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
         if (adt) tyid = ct_TmodTypes::tmod_type(m, source::ct_internf("struct %s", name), 0);
         else tyid = ct_TmodTypes::tmod_type(m, source::ct_internf("enum %s", name), 0);
@@ -2844,7 +2844,7 @@ impl TBuilderDeclOps for TBuilder {
 
         ar = st->ctx->arena;
         m = st->m;
-        decl = ct_TmodStore::tmod_new_decl(m, TD_TYPEDEF, (*ar->node(n)).text2, st->file,
+        decl = m->tmod_new_decl(TD_TYPEDEF, (*ar->node(n)).text2, st->file,
                              source::ct_PosNs::new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
         tir::ct_TmodLinks::tmod_pools(m)->decls[decl - 1].type = ct_TmodTypes::tmod_type(m, (*ar->node(n)).text, 0);
@@ -2861,7 +2861,7 @@ impl TBuilderDeclOps for TBuilder {
 
         ar = st->ctx->arena;
         m = st->m;
-        decl = ct_TmodStore::tmod_new_decl(m, TD_GLOBAL, (*ar->node(n)).text2, st->file,
+        decl = m->tmod_new_decl(TD_GLOBAL, (*ar->node(n)).text2, st->file,
                              source::ct_PosNs::new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
         tyid = ct_TmodTypes::tmod_type(m, (*ar->node(n)).text,
@@ -2893,14 +2893,14 @@ impl TBuilderDeclOps for TBuilder {
         if ((!recv || !recv[0]) && si >= 0 && si < sym->adt()->nstructs)
             recv = source::ct_internf("struct %s", w11_adt_13->struct_at(si)->name);
         if (!recv) recv = "";
-        decl = ct_TmodStore::tmod_new_decl(m, TD_IMPL, source::ct_internf("impl %s for %s",
+        decl = m->tmod_new_decl(TD_IMPL, source::ct_internf("impl %s for %s",
                              trait ? trait : "", recv), st->file, source::ct_PosNs::new(st->line(n), st->col(n)), st->unit);
         if (decl < 0) return -1;
         tyid = ct_TmodTypes::tmod_type(m, recv, st->in_template);
         tir::ct_TmodLinks::tmod_pools(m)->decls[decl - 1].type = tyid;
         if (trait && trait[0]) {
             td = types->ensure_trait(trait);
-            if (td > 0) ct_TmodStore::tmod_decl_add_trait(m, decl, td);
+            if (td > 0) m->tmod_decl_add_trait(decl, td);
         }
         saved_self = st->self_type;
         impl_tmpl = 0;
@@ -2952,7 +2952,7 @@ impl TBuilderDeclOps for TBuilder {
                     msuf ? msuf : "");
                 if (!tir::ct_TmodLinks::tmod_pools(m)->decls[mdecl - 1].cname) return -1;
             }
-            if (ct_TmodStore::tmod_decl_add_param(m, decl, mdecl) != 0) return -1;
+            if (m->tmod_decl_add_param(decl, mdecl) != 0) return -1;
             if (m->tmod_new_member(decl, (*ar->node(c)).text2,
                                 ct_TmodTypes::tmod_type(m, (*ar->node(c)).text, st->in_template),
                                 mdecl, (*ar->node(c)).line) < 0) return -1;
