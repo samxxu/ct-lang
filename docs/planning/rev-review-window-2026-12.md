@@ -23,7 +23,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | **M1 vs S1-05/06 先后顺序**（12-18～31 源码窗分工；S2-01 提前开工后，需一并确认 S2-01 实现是否占用本窗，若是则 M1 顺延点明） | [memory-model-roadmap](memory-model-roadmap.md) §3、[oo-task-board](oo-task-board.md) | 12-18～31 分工定案；GATE-SEC（01-01～09）开工前提 | GATE-SEC 前置悬空，01-01 起点失守 |
 | 2 | **M1→M2 交接确认**：M2（01-18～29，首项 LANG-72）由"默认生效"转正式 | [memory-model-roadmap](memory-model-roadmap.md) M2 行 | M2 开工许可；LANG-72 开工红证 | M2/LANG-72 悬空 |
-| 3 | **SH-181 处置**：护栏路径（不 bump）或行为修复（v1.7.12），二选一落定并回链 | [D-091](../decisions/D-091.md) §5、[SH-181](../issues/selfhost/sh181-strict-boundary-test-helpers.md) 处置段 | 测试卫生修复收口；版本动作定案 | 护栏文件持续未入库，strict 模式卫生问题开放 |
+| 3 | **SH-181 处置**：护栏路径（不 bump）或行为修复（v1.7.12），二选一落定并回链 | [D-091](../decisions/D-091.md) §5、[SH-181](../../issues/selfhost/sh181-strict-boundary-test-helpers.md) 处置段 | 测试卫生修复收口；版本动作定案 | 护栏文件持续未入库，strict 模式卫生问题开放 |
 | 4 | **CI-22/23 复核回链**：正例绿 + 负例红逐条贴输出 | [release-closeout-plan](release-closeout-plan.md) | publish 门（01-12）前提 | 发布线阻塞 |
 | 5 | **D-090 复签** | [D-090](../decisions/D-090.md) §4 | DEV 的 TModule 基线单行更新 + 第 94 个方法列名（S1-06 收口内） | type-cap 红着收不了口 |
 
