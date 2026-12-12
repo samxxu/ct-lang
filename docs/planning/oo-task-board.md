@@ -45,7 +45,7 @@
 | S1-03 | 141 写穿归零 | DEV | `check-oo-view.py` view_writes=0 | **done**：136 view 写 + 5 计数器改为 TModule 写行为方法（41 setter + 4 计数器，`ae8185482`）；`const_views=6 mutable_views=0 legacy=0 view_writes=0 host_writes=0 view_method_calls=0`；seed 重钉（`a2d0c3a72`），check-seed 两轮逐字节；p88 emitted pin 189501 -> 189939；`CT_C_BOUNDARY=allow` 下 `check-all` 10 门绿 |
 | S1-04 | 调用点迁移 | DEV | 724 `.ct` 引用 | **done**：`tmod_adt_add_*` -> `adt_view_add_*`（4 处），seed 重钉；`grep ct_Tmod=0` |
 | S1-05 | 编译 green | DEV | `check-ast` 0 failed | **done**：默认 strict `bash selfhost/check-ast.sh` 为 `1895 passed / 0 failed / 6 skipped`（`TMPDIR` 在仓外，`a018502c4` 后）；`check-all` 亦 `OK (10 hard gates green)`。不再需要 `CT_C_BOUNDARY=allow`；6 红根因与护栏见下条 S1-05 复核 |
-| S1-06 | S1 复核 | REV | 单提交可 revert | **done**（REV PASS 2026-12-12）：单提交在 HEAD 上 B6/seed/任务板各有冲突、边界清楚；逆序批量 4 提交 4/4、完整 15 提交 15/15 clean；回退后 `ct_Tmod` 724 引用 / 6 facade、`check-oo-view view_writes=141 legacy=6`、`--check` rc=1（预期）、seed 编译通过。报告 [2026-12-12-oo-s1-06-rev.md](../reviews/2026-12-12-oo-s1-06-rev.md) |
+| S1-06 | S1 复核 | REV | 单提交可 revert | **done**（REV PASS 2026-12-12）：单提交在 HEAD 上 B6/seed/任务板各有冲突、边界清楚；逆序批量 4 提交 4/4、完整 15 提交 15/15 clean；回退后 `ct_Tmod` 724 引用 / 6 facade、`check-oo-view view_writes=141 legacy=6`、`--check` rc=1（预期）、seed 编译通过。报告 [2026-12-12-oo-s1-06-rev.md](../reviews/2026-12-12-oo-s1-06-rev.md)；EDITOR `judge-p39-2` 复签 2026-12-12 |
 
 > S1-03 交接（2026-12-12）：默认 `CT_C_BOUNDARY`（strict）下 `check-ast` 为 `1887 passed / 6 failed / 7 skipped`，6 项红为 `p64_freestanding`、`lang32/r2`、`lang32/t`、`lang37/format`、`lang43/payload`、`PH-72-R1 maxcalls`。干净 HEAD 归档（`bf721e7b2` 的 seed 编译器）逐项复现：SH-158 strict 边界把运行时 helper（`ct_str_*`）、`--alloc` 映射的 `malloc` 与未定义原型误拒，不属 S1-03。`CT_C_BOUNDARY=allow bash selfhost/check-ast.sh` 为 `1893 passed / 0 failed / 7 skipped`，`CT_C_BOUNDARY=allow bash selfhost/check-all.sh` 为 `OK (10 hard gates green)`；该基线红需由 SH-158 后续或 REQ 另立案处理。
 
@@ -82,7 +82,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S0.5：done（517/517，REV PASS）；
 - S1-01～S1-04：done；
 - S1-05：done（默认 strict `1895 passed / 0 failed / 6 skipped`；6 红为仓内 `TMPDIR` 假红）；
-- S1-06：done（REV `review-p42` PASS 2026-12-12）；**S1 待 EDITOR 复签，未签前仍 `open`**，S2 不开工；
+- S1-06：done（REV `review-p42` PASS 2026-12-12；EDITOR `judge-p39-2` 复签 2026-12-12）；**S1 已收口**（OO 维护程序，不 bump），S2 可开工；
 - S2–S7：未开工；
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
 - LANG-63/67/70/71：verified。

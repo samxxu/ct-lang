@@ -91,4 +91,5 @@ $ TMPDIR=/tmp/ctlang-s105 bash selfhost/check-ast.sh
 - DEV 判定表（上表）显示文档化环境下 6 红不复现 → [D-091](../../docs/decisions/D-091.md) §5 已改为**条件式版本动作**：
   REV/REQ 若按“不可复现 + 测试卫生护栏”处置，则不 bump、护栏随本条收口；若后续仍有行为变化面，才走 v1.7.12。
 - 本条 `status` 保持 `open`，由 REV/REQ 裁定后更新；DEV 未改 `status`。
+- EDITOR 复签 S1（`judge-p39-2`，2026-12-12）：确认本条不阻塞 S1/S2；`status` 保持 `open`，待 REQ 裁定（建议按非缺陷 `rejected`，guard 记为测试卫生修复、不 bump）。
 

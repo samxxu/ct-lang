@@ -5,7 +5,7 @@
 | 性质 | 计划/验收口径文档；**不含代码改动** |
 | 作者 | GLM（排期/文档执行者；[handoff](glm-handoff.md) H-02） |
 | 范围 | S1-05、S1-06 的收口口径与证据归集 |
-| 签收 | **未签**：S1-06 复核归 REV `review-p42`；S1 收口结论归 REV/EDITOR（本文不得自签） |
+| 签收 | **已签**：S1-06 复核 REV `review-p42`（2026-12-12）；S1 收口 EDITOR `judge-p39-2`（2026-12-12） |
 | 依据 | [任务板](oo-task-board.md) §4 S1-03 交接记录 · [SH-181](../../issues/selfhost/sh181-strict-boundary-test-helpers.md) · [D-087](../decisions/D-087.md) §3 |
 
 ## 1 S1 已完成部分（汇总）
@@ -97,14 +97,16 @@ B6 一个 facade，不是 6 个。
 结论：**整段 S1 可逆序回退；单提交冲突是后续同文件改动/seed 重钉所致，边界清楚。**
 详见报告 §3。
 
-## 4 收口结论（待 REV/EDITOR 填）
+## 4 收口结论（REV/EDITOR）
 
 - [x] 口径裁定：**B**（strict 0 failed；A/B 已无必要）；
 - [x] S1-06 演练通过（逆序批量；单提交冲突边界见报告 §3）；
 - [x] REV 复核报告落库（[2026-12-12-oo-s1-06-rev.md](../reviews/2026-12-12-oo-s1-06-rev.md)）；
-- [ ] EDITOR 复签 S1 收口。
+- [x] EDITOR 复签 S1 收口（`judge-p39-2`，2026-12-12）。
 
-前三项已完成；EDITOR 未签，**S1 仍 `open`**（任务板 §7 照此），S2 不开工
-（[oo-refactor-schedule.md](oo-refactor-schedule.md) §4 依赖）。另有两项文档更正需在
-EDITOR 复签前落地：S1-06 表 §1 的“第 94 个方法”归因、本卡与任务板的 hash 漂移
-（见报告 §4、§6）。
+四项均已完成；**S1 已收口**（OO 维护程序，不 bump；任务板 §7 同步）。S2 可开工
+（[oo-refactor-schedule.md](oo-refactor-schedule.md) §4 依赖）。
+
+两项文档更正已落地：S1-06 表 §1 的“第 94 个方法”更正（`760a34ed1`，改为
+49 + 45）；本卡与任务板的 hash 漂移注（REV `1b7d66973`；main 对应
+`d26402cb7`/`8a97926ae`/`fe2907f00`，patch-id 相同）。
