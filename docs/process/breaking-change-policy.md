@@ -1,6 +1,6 @@
 # 破坏性语法变更弃用窗政策（LANG-63）
 
-> 状态：proposed（2026-12-12 待 EDITOR 复签；§2 的 off 关闭通道已删除）。
+> 状态：accepted（2026-12-12 EDITOR `judge-p39-2` 复签；依据 REV verified + §7 定向测试）。
 > 适用：Ct 源语言语法、语义、ABI 的 breaking change。  
 > 版本：维护工作，不 bump。
 
@@ -114,16 +114,15 @@ test $? -eq 0
 - 不允许“MINOR 直接硬切”作为默认；
 - 不允许无 decision 的例外。
 
-## 7 EDITOR 复核（2026-12-12，未签）
+## 7 EDITOR 复签（2026-12-12）
 
-结论：**仍保持 proposed；LANG-63 保持 open。** §5 的 deny-only 负例已可运行（12/12 ok；默认 `warning:`/`W-MEM-004`、deny `error: deprecated:`/`W-DEPRECATED`、新写法干净、`ct check` 拒绝 flag），但 §2 仍有一条不可执行规则：
+结论：**accepted。** 依据：
 
-| 缺口 | 实测 | 影响 |
-| --- | --- | --- |
-| §2「warning 只能通过 `--check-level=off` 关闭」不成立 | `ct build --check-level=off old.ct` → 仍输出 `warning: 'T a[]' is deprecated…`，rc=0 | 政策承诺了一个不存在的关闭通道；release 禁止 off 的规则因此悬空 |
+- REV 已 **verified**（issue §8）；
+- 用当前源码构建的编译器（冻结 seed 不含 `--deny-deprecated`）跑 `sh test/ast/lang63_deny_deprecated.sh .temp/l63/cur`：**12/12 ok，rc=0**；
+- §5 三条命令实测：`ct build old.ct` rc=0、`warning: 'T a[]'…`；`ct build --deny-deprecated old.ct` rc=1、`error: deprecated: 'T a[]'…`；`ct build new.ct` rc=0；
+- `--diag-codes` 下默认 warning 为 `W-MEM-004`、deny 为 `W-DEPRECATED`；普通 warning 不被 deny 升级；`ct check` 拒绝 `--deny-deprecated` 且既有 severity/文本不变。
 
-**解除条件**：
+§2 已删除 off 关闭通道，只承诺 `ct build` 的默认 warning；`ct check` 的 severity 不由本政策改变。例外仍须 decision + USER；本签收只接受政策，不替代每个 breaking change 的例外 decision。
 
-1. 删除「`--check-level=off` 关闭 deprecated warning」的表述，或实现真正的 deprecation 关闭开关并给出红/绿输出；
-2. 同时明确 `ct check` 的 severity 不由本政策改变（§5 已如此，§2 的「默认 `ct check` 输出 warning」需改为只承诺 `ct build`）；
-3. 上述 1–2 完成后，EDITOR 复签 `accepted`，再由 REV 按台账规则关闭 LANG-63。
+签收：EDITOR `judge-p39-2`，2026-12-12。

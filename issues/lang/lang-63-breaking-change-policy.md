@@ -6,7 +6,7 @@
 | 定性 | 流程改进：breaking change 必须有弃用/迁移 |
 | 严重度 | P2 |
 | 锚点 | `v1.7.0`，2026-12-11 |
-| 状态 | **open**（政策 proposed；EDITOR 2026-12-12 复核未签：§2 关闭通道不成立，见政策 §7） |
+| 状态 | **verified**（政策 accepted；REV verified；EDITOR 2026-12-12 复签） |
 | 窗口 | backlog；与下一个 MAJOR/MINOR 规划绑定 |
 | 来源 | [Antigravity 处置](../../docs/reviews/2026-12-11-antigravity-disposition.md) |
 
@@ -34,7 +34,7 @@
 - 弃用窗：1 个 MINOR warning，下个 MAJOR 硬切；
 - 政策文本：[docs/process/breaking-change-policy.md](../../docs/process/breaking-change-policy.md)；
 - 例外必须有 decision + USER 签字；
-- 政策仍 proposed；EDITOR 2026-12-12 复核未签，本 issue 保持 open。
+- 政策已 accepted（2026-12-12，EDITOR `judge-p39-2`）；本 issue verified。
 
 实现任务已按 [DEV 执行版](../../docs/planning/lang63-implementation.md) 派给 DEV。
 
@@ -59,7 +59,7 @@ LANG-63 在 REV 复核与 EDITOR 复签前保持 open。
 - `0fa46fbc4`、`97a85be6c`、`94f7a1c8f`；
 - `check-ast: 1894/0/6`；p88metrics 9/0；
 - 12 条定向测试绿；测试已进 check-ast；
-- REV 已 verified；政策改为 deny-only，待 EDITOR 复签（§2 关闭通道未决）。
+- REV 已 verified；政策改为 deny-only；EDITOR 2026-12-12 复签。
 
 ## 5 不做
 
@@ -67,6 +67,8 @@ LANG-63 在 REV 复核与 EDITOR 复签前保持 open。
 - 不为所有变更强制 deprecation；
 - 不改已发布 tag。
 
-## 6 EDITOR 复核（2026-12-12，未签）
+## 6 EDITOR 复签（2026-12-12）
 
-本 issue 保持 **open**，政策保持 **proposed**。§5 的 deny-only 负例已可运行（12/12 ok；默认 `warning:`/`W-MEM-004`、deny `error: deprecated:`/`W-DEPRECATED`），但 §2 的「warning 只能通过 `--check-level=off` 关闭」不成立：`ct build --check-level=off old.ct` 仍输出 deprecated warning、rc=0。政策承诺了一个不存在的关闭通道，不能签 `accepted`。缺口与解除条件见 [政策 §7](../../docs/process/breaking-change-policy.md)。
+本 issue 置为 **verified**，政策置为 **accepted**。依据：REV verified（§8）；当前源码构建的编译器跑 `test/ast/lang63_deny_deprecated.sh` **12/12 ok**；§5 实测 `ct build old.ct` rc=0（`warning:`，`W-MEM-004`）、`ct build --deny-deprecated old.ct` rc=1（`error: deprecated:`，`W-DEPRECATED`）、`ct build new.ct` rc=0；`ct check` 拒绝 flag 且既有 severity 不变。
+
+签收：EDITOR `judge-p39-2`，2026-12-12。政策见 [docs/process/breaking-change-policy.md](../../docs/process/breaking-change-policy.md) §7。
