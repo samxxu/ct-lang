@@ -30,7 +30,7 @@
 | ID | 任务 | Owner | 起止 | 验收 |
 | --- | --- | --- | --- | --- |
 | S0.5-01 | TSV 数据修复 | ARCH | 12-21～12-25 | 存活类型无 `owner='-'`/`c_name='-'` | **done**：`c_name`/`owner` 均 0（见 [报告](oo-s0.5-01-owner-report.md)） |
-| S0.5-02 | W1 DDR：TModule/S1–S3 类型 | DEV+ARCH | 12-28～01-15 | **in progress**：TModule DDR 已交，1/517 covered |
+| S0.5-02 | W1 DDR：TModule/S1–S3 类型 | DEV+ARCH | 12-28～01-15 | **in progress**：TModule+TGraph+Tir* DDR 已交，7/517 covered |
 | S0.5-03 | DDR checker | DEV | 12-21～01-08 | 517 覆盖/38 排除/负例 |
 | S0.5-04 | W2 DDR：其余类型 | DEV | 01-16～02-05 | 517 全覆盖 |
 | S0.5-05 | 抽样复核 | REV | 01-11～02-05 | host/session 100%；row/dto ≥10% |
