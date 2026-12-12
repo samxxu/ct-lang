@@ -178,3 +178,29 @@ if (strcmp(argv[i], "--deny-deprecated") == 0
 - 不允许把 `ct check` 的 warning 全局升 error；
 - 不允许改 C ABI；
 - 不允许把 LANG-63 先标 closed 再实现。
+
+## 9 已接受的实现偏离（ARCH 2026-12-12）
+
+DEV 实现使用：
+
+```ct
+static int g_deny_deprecated;
+```
+
+而不是给 `struct Diag` 增字段/方法。
+
+ARCH 裁定：接受。
+
+理由：
+
+- 这是**进程级 CLI 策略**，不是 `Diag` 的 per-unit 诊断状态；
+- 加到 `Diag` 会使 `diag/Diag` 从 11 字段/31 方法变为 12/32，新增 type-cap 债；
+- 行为完全一致；
+- 不给它 `get()`，只由 `ct_DiagCfg::deny_deprecated(int)` 写；
+- 不复制、不跨对象共享。
+
+边界：
+
+- 只允许 `deny_deprecated` 这一个策略全局；
+- 不允许以后把普通诊断状态塞进 `g_*`；
+- 若未来需要 per-session 策略，走 `DiagPolicy` 对象，不扩此例外。
