@@ -54,6 +54,13 @@ LANG-63 在 REV 复核与 EDITOR 复签前保持 open。
 - 修复清单：[lang63-implementation.md §10](../../docs/planning/lang63-implementation.md)；
 - 未修完不得关闭。
 
+## 8 修复完成（DEV 2026-12-12）
+
+- `0fa46fbc4`、`97a85be6c`、`94f7a1c8f`；
+- `check-ast: 1894/0/6`；p88metrics 9/0；
+- 12 条定向测试绿；测试已进 check-ast；
+- 待 REV 复核与 EDITOR 签。
+
 ## 5 不做
 
 - 不追溯改写 v1.5.0 历史；

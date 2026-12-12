@@ -213,9 +213,9 @@ REV `review-p42` 判定 **reopened**，不按现证据关闭。
 
 1. `p88/metrics` 的 emitted C pin：
    - 文件：`docs/history/p88_metrics.md`
-   - `emitted_after: 190098` → `190164`
-   - 归因：同一编译器下，改动前 190098、HEAD 190164；+66 来自源码。
-   - 验收：`p88metrics` 0 failed。
+   - `emitted_after: 190098` → `190192`
+   - 归因：LANG-63 后 190164（+66）；§10 CLI/help 修复后 190192（+28）；均来自源码。
+   - 验收：`p88metrics` 0 failed（实测 190192）。
 
 2. 测试未进真门禁：
    - `test/ast/lang63_deny_deprecated.sh` 未被 `selfhost/check-ast.sh` 调用；
@@ -233,7 +233,16 @@ REV `review-p42` 判定 **reopened**，不按现证据关闭。
 - 测试头注释 `W-LANG-002` 过期，实际 `W-DEPRECATED`；
 - 政策 §7 若要求默认 warning 也有 `deprecated:` 前缀，则当前只满足 deny-only；需 EDITOR 明确 policy 是 deny-only 还是全量。
 
-### 10.3 关闭顺序
+### 10.3 修复结果（DEV 2026-12-12）
+
+- `0fa46fbc4` CLI/help；
+- `97a85be6c` 接源码构建产物门禁；
+- `94f7a1c8f` p88 pin 190192；
+- `check-ast: 1894 passed, 0 failed, 6 skipped`；
+- `p88metrics: 9 passed, 0 failed`；
+- 状态：待 REV 复核，未签。
+
+### 10.4 关闭顺序
 
 ```text
 DEV 修 p88 pin + help/precheck/comment
