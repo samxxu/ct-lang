@@ -103,7 +103,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | --- | --- | --- | --- |
 | S3-01 | TIR/TGraph facade | DEV | 2 个 facade 删除 | **done**：`ct_TgNs`→`ct_layers`（8 实例方法，`337ea0319`）、`ct_TirEntry`→`TirEntry`（4 实例 + get + static pure，`595543773`）；seed 两轮、默认 strict check-ast 1895/0/6、type_cap 6、oo-view 0、oo-ddr 516/39 |
 | S3-02 | Expr/grammar A | DEV | 4 个 facade 删除 | **done**：`ct_ExprAdtCtorNs`→`ExprNew`（`304cb7d38`）、`ct_ExprCallCheckNs`→`ExprBinding`（`d5334ade2`）、Closure+Instantiate host-only namespace 删除（`2c4c74b4a`）；D-092 基线；每批 seed/check-ast 1895/0/6 绿；S3-03 下一项 |
-| S3-03 | Expr/grammar B | DEV | 4 个 facade 删除 |
+| S3-03 | Expr/grammar B | DEV | 4 个 facade 删除 | **partial**：`ct_ExprOptionalNs` 已并入目标（6 实例 + 2 static，`552106a8f`；D-092 基线）；`ct_ExprTypesNs` / `ct_ParserApiNs` / `ct_ParserCallNs` 待做 |
 | S3-04 | 批 1 编译 | DEV | check-ast 0 failed |
 
 ## 10 S4 facade 批 2（04-12～04-30）
