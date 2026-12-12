@@ -59,3 +59,54 @@
 - O7.0 写 `tools/`/`test/ref1`，与 SOURCE-AUDIT S0 不重叠（S0 12-22，O7.0 12-17 前收口）；
 - 12-18～24 由 O7.0 复核填充，不再空窗；
 - 任何一项延期，后续整体顺延，不顺延开工。
+
+## 5 剩余 backlog 归位（2026-12-12，USER 指令"未排项全部排期"）
+
+对 [ledger](../../tools/gates/issue_ledger.py) 30 个 `open` 逐条归位后的补充窗口。
+规则：**编译器源码（`selfhost/**`）单写者串行**；`tools/`、`test/` 夹具、文档可与源码线并行；
+每个 SEC fix 按 [D-005](../decisions/D-005.md) V-3 各自落 `1.7.x` PATCH；
+上一项未收口，下一项不因日期自动开工。
+
+### 5.1 已占窗口（不变）
+
+| 窗口 | 内容 | Owner |
+| --- | --- | --- |
+| 12-15～17 | CI-22/23 修复 + 负例 | DEV |
+| 12-15～17 | MEM-OWN M0 规范（不改源码，并行） | REQ/AN |
+| 12-18～31 | MEM-OWN M1（SH-165/166 + SH-155 未清部分）与 OO S1-05/06 **串行**（顺序由 REV 12-18～24 复核裁决） | DEV |
+| 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23、DOC-118 处置、SH-181 裁定 | REV/REQ/EDITOR |
+| 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行） | DEV/AN |
+
+### 5.2 新排窗口（2027-01-01 起）
+
+| 窗口 | 项 | 线 | Owner | 产出 / 验收 |
+| --- | --- | --- | --- | --- |
+| 01-01～01-09 | **GATE-SEC**：SH-159（baseline 写入完整性）、SH-160（扫描器盲区）、SH-161（`--lib` ABI 面泄漏）、SH-162（门禁 fail-open）、SH-163（C 边界 env 覆盖）、CI-21（secret scan 全文本） | selfhost 源码，逐条独立 PATCH（1.7.13 起） | DEV | 各 issue 红证→绿证；check-all 绿 |
+| 01-12～01-14 | **SH-167** `.m.ct` 宏 ABI hash | selfhost 源码 | DEV | 红/绿证 + PATCH |
+| 01-12～01-16 | **DOC-86** README 0.8.8 重写（文档线并行） | docs | DOC/REQ | 文档门禁绿 |
+| 01-12～01-16 | **TEST-28** 全评审门禁一致性复核（复核线并行） | 复核 | REV | 一致性报告回链 issue |
+| 01-15～01-16 | **SH-154** shell 命令注入 | selfhost 源码 | DEV | 红/绿证 + PATCH |
+| 01-19～01-20 | **SH-155** OOM 政策（M1 未清部分；已清则本窗取消并回填） | selfhost 源码 | DEV | 红/绿证 + PATCH |
+| 01-22～01-24 | **SH-177** SHA collect exclusions（随 CI-22/23 框架，`tools/` 线） | tools | DEV | 负例 + 运行记录 |
+| 01-26～01-30 | BOOT-C B3 + ABI-AUDIT A3（含 LANG-64 `#line`）——GATE-SEC 已于 01-09 清零，前置满足 | selfhost 源码 | DEV | 既有计划 |
+| 02-02～02-07 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |
+| 02-09～02-14 | **SH-173/174**（leak 声明二次方、非常规文件读取）；**TEST-34** TSan 负例（夹具线并行） | selfhost 源码 / test | DEV | 红/绿证 + PATCH；TSan 夹具 |
+| 02-16～02-18 | **LANG-65** `$` 标识符可移植性 | selfhost 源码 | DEV | 红/绿证 + PATCH |
+| 02-16～02-20 | **SH-178/179/180** type-cap 拆分 **ARCH 设计**（D-090 轨道；设计不改源码，与 LANG-65 并行） | 设计 | ARCH | 六状态域对象边界 ADR |
+| 02-16～02-27 | **LANG-62** lifetime 诊断设计（REQ/AN，不改源码） | 设计 | REQ/AN | 诊断口径 + 负例清单 |
+| 02-23～03-06 | **SH-178/179/180 实施**（OO S2 03-08 开工前完成，满足 D-090"S7 接 CI 前清零"） | selfhost 源码 | DEV | `type_cap_report --check` 0 违规 |
+| 07-13～07-31 | **LANG-62 实施**（provisional；OO S7 收口后） | selfhost 源码 | DEV | 按 02 月设计 |
+
+### 5.3 明确不排（触发/外部，维持现状）
+
+- LANG-66 / LANG-69：[D-088](../decisions/D-088.md) / [D-089](../decisions/D-089.md) 触发条件；
+- TEST-35 `?` owning payload：待 REQ 立项（立项后并入 MEM-OWN M2）；
+- TEST-22 真板：HW-1 外部；
+- REQ-CAP-CONV-1：2027-04-20 独立卡；
+- MEM-OWN M2–M6：provisional（01-18 起）；
+- CQ-1：并入 BOOT-C B3；
+- REQ-PKG-CSTD-1 C 路 / REQ-PKG-1 / REQ-STD-COVER-1 / REQ-ABI-2 / REQ-MEM-1：外部或触发式。
+
+### 5.4 归位核对
+
+- ledger 30 open 中：CI-22/23、SH-181（D-091 条件式）、SH-178/179/180（D-090 轨道）、DOC-118（12-18～19 处置）、DOC-86、TEST-28、LANG-62/64/65/66/69、TEST-34、SH-154/155/159/160/161/162/163/167/170/171/172/173/174/177、CI-21、TEST-22（deferred）——全部有归属（窗口 / 触发 / 外部），无遗漏。
