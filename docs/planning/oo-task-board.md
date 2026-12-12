@@ -103,8 +103,8 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
 | S3-01 | TIR/TGraph facade | DEV | 2 个 facade 删除 | **done**：`ct_TgNs`→`ct_layers`（8 实例方法，`337ea0319`）、`ct_TirEntry`→`TirEntry`（4 实例 + get + static pure，`595543773`）；seed 两轮、默认 strict check-ast 1895/0/6、type_cap 6、oo-view 0、oo-ddr 516/39 |
-| S3-02 | Expr/grammar A | DEV | 4 个 facade 删除 | **done**：`ct_ExprAdtCtorNs`→`ExprNew`（`304cb7d38`）、`ct_ExprCallCheckNs`→`ExprBinding`（`d5334ade2`）、Closure+Instantiate host-only namespace 删除（`2c4c74b4a`）；D-092 基线；每批 seed/check-ast 1895/0/6 绿；S3-03 下一项 |
-| S3-03 | Expr/grammar B | DEV | 4 个 facade 删除 | **done**：`ct_ExprOptionalNs`→目标（`552106a8f`）、ParserApi/ParserCall namespace 删除 + 21 static 并入 `Parser`（`42e0e671d`）、`ct_ExprTypesNs` 删除 + 6 ck_* static + get（`9648893c7`）；D-092 基线；每批 seed/check-ast 1895/0/6 绿；static 偏差与 SH-182 留 S3-04 REV 复核 |
+| S3-02 | Expr/grammar A | DEV | 4 个 facade 删除 | **done**：`ct_ExprAdtCtorNs`→`ExprNew`（`304cb7d38`）、`ct_ExprCallCheckNs`→`ExprBinding`（`d5334ade2`）、Closure+Instantiate host-only namespace 删除（`2c4c74b4a`）；D-093 基线；每批 seed/check-ast 1895/0/6 绿；S3-03 下一项 |
+| S3-03 | Expr/grammar B | DEV | 4 个 facade 删除 | **done**：`ct_ExprOptionalNs`→目标（`552106a8f`）、ParserApi/ParserCall namespace 删除 + 21 static 并入 `Parser`（`42e0e671d`）、`ct_ExprTypesNs` 删除 + 6 ck_* static + get（`9648893c7`）；D-093 基线；每批 seed/check-ast 1895/0/6 绿；static 偏差与 SH-182 留 S3-04 REV 复核 |
 | S3-04 | 批 1 编译 | DEV | check-ast 0 failed | **FAIL**（REV 2026-12-13）：D-092 被覆盖（原 push discipline 丢失，需恢复并新建 D-093）；`grammar`/`tir` 的 `module.toml` 仍列 10 个已删 facade（`grep` 各 1，批次验收未过）；static-on-host 未登记签字 deviation。详见 [报告](../reviews/2026-12-13-oo-s3-04-rev.md) |
 
 ## 10 S4 facade 批 2（04-12～04-30）
