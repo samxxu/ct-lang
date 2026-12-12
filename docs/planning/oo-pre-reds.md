@@ -11,6 +11,7 @@
 | 3 | `LowerSession` | methods 160 > pinned 159 | 方法容量/拆分决定 |
 | 4 | `PkgInstall` | methods 16 > pinned 15 | 方法容量/拆分决定 |
 | 5 | `ct_OwnDecl` | new type 17 > 12 | 它是 host facade，合并到 `OwnHost`；不保留 `OwnDecl` 类型，17>12 随类型删除消失 |
+| 6 | `ct_OwnType` | new type 13 > 12 | REF-3c companion 新增；并入 companion 或拆方法，不抬 pin |
 
 **决定：B6b 三条容量红在 S7 前修复；分别立案，采用结构拆分/companion，不接受 baseline 放宽。**
 
@@ -25,9 +26,9 @@
 ## 顺序
 
 1. 命名两项先做（不改变行为）；
-2. 五条容量/拆分逐条 DDR；
+2. 六条容量/拆分逐条 DDR；
 3. 每项单独提交、单独 `type_cap_report --check`；
-4. 全绿后才接 OO 门禁。
+4. 六条全绿后才接 OO 门禁。
 
 ## 验收
 

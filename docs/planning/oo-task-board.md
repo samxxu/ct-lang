@@ -23,7 +23,7 @@
 | S0-05 | 6 张批次卡 | ARCH | [oo-batches/](oo-batches/) 7 卡冻结（含 B5.5） | **done**（冻结日期/签字/锚点 + verify/回滚） |
 | S0-06 | `#c-name` 规范 | ARCH | D-087/S5.5 的语法、raw 映射、ABI 对照 | **done**（37 名/464 次、511 行 baseline、4 负例、normative） |
 | S0-07 | B6b 立案 | REV | `Parser`/`LowerSession`/`PkgInstall` 三个 issue | file:line + 复现 |
-| S0-08 | S0 冻结评审 | REV/EDITOR | 冻结结论 | 未签不启 S0.5 |
+| S0-08 | S0 冻结评审 | REV/EDITOR | 冻结结论 | **REV 复核通过**（2026-12-12，`review-p42`；[rev3](../reviews/2026-12-12-oo-s0-freeze-rev3.md)）；EDITOR 复签后 done；S0.5-03 可先行 |
 
 ## 3 S0.5 DDR（12-21～02-05）
 
@@ -117,7 +117,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
 | S5.5-01 | `#c-name` parser | DEV | 指令可解析 |
-| S5.5-02 | emitter/90 raw 映射 | DEV | C 名对照 |
+| S5.5-02 | emitter/37 个 raw C 名映射 | DEV | C 名对照 |
 | S5.5-03 | ABI baseline | ARCH/DEV | 符号不变 |
 | S5.5-04 | 负例 | REV | 3 条变红 |
 
