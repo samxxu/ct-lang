@@ -23,7 +23,7 @@
 | S0-05 | 6 张批次卡 | ARCH | [oo-batches/](oo-batches/) 7 卡冻结（含 B5.5） | **done**（冻结日期/签字/锚点 + verify/回滚） |
 | S0-06 | `#c-name` 规范 | ARCH | D-087/S5.5 的语法、raw 映射、ABI 对照 | **done**（37 名/464 次、511 行 baseline、4 负例、normative） |
 | S0-07 | B6b 立案 | REV | `Parser`/`LowerSession`/`PkgInstall` 三个 issue | file:line + 复现 |
-| S0-08 | S0 冻结评审 | REV/EDITOR | 冻结结论 | **REV 复核通过**（2026-12-12，`review-p42`；[rev3](../reviews/2026-12-12-oo-s0-freeze-rev3.md)）；EDITOR 复签后 done；S0.5-03 可先行 |
+| S0-08 | S0 冻结评审 | REV/EDITOR | 冻结结论 | **done**（2026-12-12，`review-p42` REV 复核 + `judge-p39-2` EDITOR 复签；[rev3](../reviews/2026-12-12-oo-s0-freeze-rev3.md)）；S0.5 可整体启动，S0.5-03 先行 |
 
 ## 3 S0.5 DDR（12-21～02-05）
 
