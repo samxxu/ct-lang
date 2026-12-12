@@ -14,7 +14,9 @@
 3. 每批先写 DDR，再改代码；
 4. 每批必须独立编译 green。
 
-D-087 已签收。S0 done、S0.5 done（2026-12-12）；S1 进行中：S1-01～04 done，S1-05/S1-06 open，S1 未收口前 S2 不开工；S5.5 完成前，S6 不改名。
+D-087 已签收。S0 done、S0.5 done（2026-12-12）；S1 进行中：S1-01～04 done，S1-05/S1-06 open，**S1 收口（[s1-closeout.md](s1-closeout.md) §4 四项完成）后 S2 才能开始**；S5.5 完成前，S6 不改名。
+
+**最终 publish 门**（程序收口后发版前逐项勾，清单见 [release-closeout-plan.md](release-closeout-plan.md) §4）：CI-22/23 closed + release environment/signing 实测 + `make-dist`/`check-dist-install`/`check-seed` 全绿 + 产物 manifest 与 tag 一致；publish 决定归 USER。
 
 ## 2 总排期（REV 修订 2026-12-12）
 
@@ -136,6 +138,7 @@ S0 → S1 → S2
           ↘ S3 → S4 → S5 → S6 → S7
 ```
 
+- **S1 未收口（[s1-closeout.md](s1-closeout.md) §4 四项完成），S2 不开工**；
 - S1 未 green，S3 不开工；
 - S2 未完整编译，不进入批量 facade；
 - S5/S6 可与 S3/S4 部分并行，但同文件不并行；
