@@ -18,7 +18,7 @@
 ## 2 目标
 
 - 破坏性语法变更至少一个 MINOR 的 warning 过渡；
-- 提供 `ct migrate` 或固定 sed 配方；
+- 提供固定 sed 或手工迁移配方；
 - CHANGELOG 明确 breaking；
 - 例外需 decision + 用户签字。
 
@@ -44,4 +44,12 @@
 
 ## 6 EDITOR 复核（2026-12-12，未签）
 
-本 issue 保持 **open**，政策保持 **proposed**。规则方向可接受，但政策 §5 的 warning/迁移/负例验收当前不可执行：`--deny-warnings`、`--allow-deprecated` 未实现；`ct migrate` 是 `ct.lock` 迁移而非源码迁移；warning 文本不固定；负例可能因 unknown option 假通过。缺口与解除条件见 [政策 §7](../../docs/process/breaking-change-policy.md)。满足后由 EDITOR 复签，再由 REV 按台账规则关闭本 issue。
+本 issue 保持 **open**，政策保持 **proposed**。已收窄：删除 `--deny-warnings`/`--allow-deprecated`/`ct migrate`，改用 `--check-level=error`、固定 `deprecated:` 文本、手工配方。但 §5 负例仍不可运行：
+
+- `ct check` 不接受 `--check-level`（只允许 `build`/`compile`）；
+- `ct build --check-level=error` 对 `deprecated_warn` 不升级（`T a[]` 仍 warning、rc=0）；
+- 实际 warning 没有 `deprecated:` 前缀；
+- `T a[]` 在 `ct check` 下是 error；
+- §5 的 `grep -v deprecated` 不是可失败断言。
+
+详见 [政策 §7](../../docs/process/breaking-change-policy.md)。满足后由 EDITOR 复签，再由 REV 按台账规则关闭本 issue。

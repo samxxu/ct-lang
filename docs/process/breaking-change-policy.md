@@ -107,27 +107,20 @@ ct check new.ct 2>&1 | grep -v deprecated
 
 ## 7 EDITOR 复核（2026-12-12，未签）
 
-结论：**保持 proposed；LANG-63 保持 open。** 弃用窗本身（1 个 MINOR warning、下个 MAJOR 硬切、例外 decision+USER）可接受；但 warning/迁移/负例的验收命令当前不可执行，不能签 `accepted`。
+结论：**仍保持 proposed；LANG-63 保持 open。** 已收窄的弃用窗方向（1 个 MINOR warning、下个 MAJOR 硬切、例外 decision+USER；`--deny-warnings`/`--allow-deprecated`/`ct migrate` 已删除）可接受；但 §5 负例仍不可运行，不能签 `accepted`。
 
-| 缺口 | 证据 | 影响 |
+| 缺口 | 实测 | 影响 |
 | --- | --- | --- |
-| `--deny-warnings` 未实现 | `grep -rn -- '--deny-warnings' selfhost lib` 只命中本文；`cli/Driver.h.ct` 无该选项 | §5 第 2 条会因 unknown option 非零而“假通过”，不能证明 warning 升级 |
-| `--allow-deprecated` 未实现 | 同上只命中本文 | §2 的显式关闭通道不存在 |
-| `ct migrate` 不是源码迁移 | `main.ct:190` 调 `pkg::ct_pkg_migrate`；`Pkg.h.ct:1037` 是 `ct.lock` v1→v2 | §3「结构变化给 `ct migrate`」不可执行 |
-| warning 文本不固定 | 现有 `deprecated_warn` 调用文案各不相同，无稳定前缀/诊断码 | §2/§5 的 `grep -q deprecated` 不能证明“文本固定” |
-| 负例不可执行 | §4 要求 `--deny-warnings` 负例；该 flag 不存在 | 负例要么无法跑，要么因 unknown option 假红 |
+| `ct check` 不接受 `--check-level` | `ct check --check-level=error old.ct` → `ctc: --check-level is only valid with 'ct build' or 'ct compile'`，rc=1 | §5 第 2 条不是 warning 变红，而是参数错误 |
+| deprecation warning 不被 `--check-level=error` 升级 | `ct build --check-level=error /tmp/lang63_dep.ct`（`int f(int a[])`）→ `warning: 'T a[]' is deprecated…`，rc=0 | §5 第 2 条无法证明旧写法红；`--check-level` 对 `deprecated_warn` 无效果 |
+| `deprecated:` 前缀未实现 | 实际输出 `…: warning: 'T a[]' is deprecated; write …`；`grep -rn 'deprecated:' selfhost/ct-ast` 无命中 | §2/§5 的固定文本与 grep 前提不成立 |
+| 旧写法在 `ct check` 下直接 error | 同一 `T a[]` 夹具 → `error: 'T a[]' is deprecated…`，rc=1 | §5 第 1 条「warning、不 error」也失败 |
+| §5 第 3 条不是断言 | `grep -v deprecated` 在任意非空输出上 rc=0 | 不能证明新写法无 warning |
 
 **解除条件**：
 
-1. 实现或改写 `--deny-warnings` / `--allow-deprecated`（也可改用现有的 `--check-level=error`），并给出真实红/绿输出；
-2. 明确源码迁移入口：删除「`ct migrate` 做源码迁移」的表述，或新增独立命令/AST 配方；
-3. 固定 warning 的稳定前缀或诊断码，§5 改为按该标识匹配，不再只 grep `deprecated`；
-4. 每条 breaking change 的负例在旧写法上真红、新写法上真绿，并贴命令与退出码；
-5. 上述 1–4 完成后，EDITOR 复签 policy `accepted`，再由 REV 按台账规则关闭 LANG-63。
-
-## 7 EDITOR 复核（2026-12-12）
-
-- 弃用窗方向通过；
-- 旧版依赖的 `--deny-warnings`、`--allow-deprecated`、`ct migrate` 已删除；
-- 改用现有 `--check-level=error`、固定 `deprecated:` 文本、手工迁移配方；
-- 负例可运行后才可签 `accepted`。
+1. 明确 warning 升级由哪条命令承载：`ct build --check-level=error` 需要真正把 `deprecated_warn` 升级为 error，或另设专用 flag；`ct check` 不支持 `--check-level` 就不要写它；
+2. 让实际 deprecation warning 输出固定 `deprecated:` 前缀（或按稳定诊断码匹配），并用真实 fixture 贴出 warning/error 两种输出；
+3. §5 的负例改为可失败的断言（`! ct …` / `test $? -ne 0` + 明确 stderr），不能用 `grep -v` 冒充；
+4. 旧写法 fixture 在所选命令下必须是 warning 而非 error（或明确 §5 改用 `ct build` 并给出理由）；
+5. 上述 1–4 完成后，EDITOR 复签 `accepted`，再由 REV 按台账规则关闭 LANG-63。
