@@ -4,10 +4,14 @@
 # Contract (docs/planning/lang63-implementation.md):
 #   - `ct build` / `ct compile` default: deprecated is a warning, rc=0;
 #   - the same command with `--deny-deprecated`: error, rc=1;
-#   - every deprecation text starts with `deprecated:` and carries the stable
-#     diagnostic code W-LANG-002 under `--diag-codes`;
+#   - the deny form prints `error: deprecated:` and carries the stable
+#     diagnostic code W-DEPRECATED under `--diag-codes`; the default warning
+#     text and code stay unchanged;
 #   - `ct check` keeps its existing severity and does not accept the flag;
 #   - ordinary warnings and the C ABI do not change.
+#
+# This needs a source-built compiler (the frozen seed predates the flag).
+# `selfhost/check-ast.sh` runs it against the fixpoint rebuild `ct-ast-round2`.
 #
 # Usage: sh test/ast/lang63_deny_deprecated.sh <ct-ast>
 set -u

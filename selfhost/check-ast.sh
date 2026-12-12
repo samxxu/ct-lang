@@ -8314,6 +8314,18 @@ else
 fi
 
 echo
+echo "== LANG-63 deprecation policy (source-built compiler) =="
+# The frozen seed predates --deny-deprecated. The fixpoint above already built
+# a source compiler (`ct-ast-round2`); run the 12-case gate against that
+# product, never the seed.
+if [ -x "$work/ct-ast-round2" ] \
+   && sh test/ast/lang63_deny_deprecated.sh "$work/ct-ast-round2" >"$work/lang63.out" 2>&1; then
+    ok "LANG-63 --deny-deprecated (source-built compiler)"
+else
+    bad "LANG-63 --deny-deprecated" "$(sed -n '1,12p' "$work/lang63.out" 2>/dev/null)"
+fi
+
+echo
 echo "== SH-127 giant-function ratchet (FR-01) =="
 # The debt SH-127 pays is a function that grows until no reviewer can hold it
 # in one pass. `tools/fn_size.py` enforces the cap the split produced
