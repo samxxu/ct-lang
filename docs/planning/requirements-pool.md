@@ -174,10 +174,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 把 `<BASE>_ABI_HASH` 的折叠对象从「导出函数名」改为「返回类型 + 函数名 + 参数类型」。 |
 | `why` | 现状只哈希名字（[Emitter.h.ct:5321-5329](../../selfhost/ct-ast/emit/Emitter.h.ct#L5321-L5329)），签名变化不可见；改为签名后，返回类型 / 参数类型 / 参数个数 / `const` 变化都能改变哈希值。改动约 10 行 + 1 个 golden。**仅当需要下游用 `#if` 做编译期 pin 时才做**，否则以 `REQ-ABI-1` 的「重新生成 + 归一化 diff」为准。 |
 | `priority` | `P2` |
-| `status` | `open`（触发式；**不排 1.3.6 / 1.4.1**，等下游 `#if` pin 需求出现再做） |
+| `status` | `open`（触发式；**不排日期**，等下游 `#if` 编译期 pin 需求出现再做；2026-12-12 写实触发条件，USER 批准） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-14 |
-| `block` | 触发式：出现下游 `#if` 编译期 pin 需求才做；`v1-PH-2` 不排 stage |
+| `last-touched` | 2026-12-12 |
+| `block` | **触发式（2026-12-12 写实）**：下游出现 `#if` 编译期 pin 需求时，ARCH 出 ADR 后排 patch 窗口（约 10 行 + 1 golden）；未触发前由 golden 逐字节比对兜底 |
 
 ## REQ-ABI-3 — 枚举类型作形参导出时 `.abi.h` 构建失败
 
