@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
 分类：row
 责任：ParseBoundary 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 BndCfg 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 BndCfg 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 BndCfg 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：ParseBoundary -> ParseBoundary。
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
 分类：namespace
 责任：BndCfg 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BndCfg 提供。
-不变量：不持有状态；不复制 BndCfg 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 BndCfg 方法写；外部只读。
 状态归属：BndCfg。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 BndCfg 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_BndCfg -> ct_BndCfg。
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
 分类：namespace
 责任：BndImports 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BndImports 提供。
-不变量：不持有状态；不复制 BndImports 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 BndImports 方法写；外部只读。
 状态归属：BndImports。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 BndImports 注入；不反向拥有上游宿主。
@@ -68,7 +68,7 @@ C 名映射：ct_BndImports -> ct_BndImports。
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
 分类：namespace
 责任：BndScan 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BndScan 提供。
-不变量：不持有状态；不复制 BndScan 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 BndScan 方法写；外部只读。
 状态归属：BndScan。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 BndScan 注入；不反向拥有上游宿主。
@@ -88,7 +88,7 @@ C 名映射：ct_BndScan -> ct_BndScan。
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
 分类：namespace
 责任：BndTables 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BndTables 提供。
-不变量：不持有状态；不复制 BndTables 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 BndTables 方法写；外部只读。
 状态归属：BndTables。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 BndTables 注入；不反向拥有上游宿主。
@@ -108,7 +108,7 @@ C 名映射：ct_BndTables -> ct_BndTables。
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
 分类：namespace
 责任：BndUnit 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BndUnit 提供。
-不变量：不持有状态；不复制 BndUnit 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 BndUnit 方法写；外部只读。
 状态归属：BndUnit。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 BndUnit 注入；不反向拥有上游宿主。

@@ -6,7 +6,7 @@
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：object
 责任：TBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct BuildContext ctx, struct ct_TbState st, struct ct_TypeBuilder types 等 6 字段。
-不变量：6 个字段在 TBuilder 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：6 个字段由 TBuilder 方法写；外部只读。
 状态归属：TBuilder。
 生命周期：进程内 get() 初始化一次；随 TIR 构建结束复用，不单独 release。
 依赖及注入：TModule、Arena、Symbols、TypeCheck 由 ctx 注入；不反向拥有。
@@ -26,7 +26,7 @@ C 名映射：TBuilder -> TBuilder。
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
 责任：Parser 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct ct_ParserWire wire, struct ct_ParserScratch scratch, struct ct_ParseTables tables 等 6 字段。
-不变量：6 个字段在 Parser 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：6 个字段由 Parser 方法写；外部只读。
 状态归属：Parser。
 生命周期：get() 返回 &g_parse；进程内复用，parse 入口重置 scratch。
 依赖及注入：Arena/Lexer/TokenStream/Symbols 经 wire 注入；不反向拥有。
@@ -46,7 +46,7 @@ C 名映射：Parser -> Parser。
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：session
 责任：LowerSession 位于 selfhost/ct-ast/lir/CleanupPlanner.h.ct,selfhost/ct-ast/lir/Lower.h.ct,selfhost/ct-ast/lir/LowerExpr.h.ct,selfhost/ct-ast/lir/LowerSession.h.ct,selfhost/ct-ast/lir/LowerStmt.h.ct,selfhost/ct-ast/lir/LowerTypes.h.ct；字段：struct LowerCursor cursor, struct LowerLoops loops, struct LowerFlags flags 等 7 字段。
-不变量：7 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：7 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：每次 lower 入口创建/复用；lw_session_free 释放表。
 依赖及注入：Symbols 注入；TModule/LModule 经 cursor 引用；不反向拥有。
@@ -66,7 +66,7 @@ C 名映射：LowerSession -> LowerSession。
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：object
 责任：LModule 位于 selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：struct ct_lfunc *funcs, int nfuncs, int fcap 等 49 字段。
-不变量：49 个字段在 LModule 生命周期内一致；计数/容量成对；写者唯一。
+不变量：49 个字段由 LModule 方法写；外部只读，计数与容量成对。
 状态归属：LModule。
 生命周期：get() 返回 &g_lir；进程内复用，reset 清理。
 依赖及注入：由 lower 写入；不拥有 Symbols/TModule。
@@ -86,7 +86,7 @@ C 名映射：LModule -> LModule。
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：namespace
 责任：LModule 是 selfhost/ct-ast/lir/LModule.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LModule 提供。
-不变量：不持有状态；不复制 LModule 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 LModule 方法写；外部只读。
 状态归属：LModule。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：LModule 注入；不反向拥有。
@@ -106,7 +106,7 @@ C 名映射：ct_LmodPlanRows -> ct_LmodPlanRows。
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：namespace
 责任：Parser 是 selfhost/ct-ast/grammar/Parser.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Parser 提供。
-不变量：不持有状态；不复制 Parser 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 Parser 方法写；外部只读。
 状态归属：Parser。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：Parser 注入。
@@ -126,7 +126,7 @@ C 名映射：Parser -> ct_ParserApiNs。
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：namespace
 责任：Parser 是 selfhost/ct-ast/grammar/Parser.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Parser 提供。
-不变量：不持有状态；不复制 Parser 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 Parser 方法写；外部只读。
 状态归属：Parser。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：Parser 注入。

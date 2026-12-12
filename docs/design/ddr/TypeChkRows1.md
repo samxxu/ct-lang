@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/TypeChk.h.ct
 分类：row
 责任：TypeChk 是 selfhost/ct-ast/grammar/TypeChk.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 ct_TypeChkNs 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 ct_TypeChkNs 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 ct_TypeChkNs 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：TypeChk -> TypeChk。
 文件：selfhost/ct-ast/grammar/TypeChk.h.ct
 分类：row
 责任：ChkHost 位于 selfhost/ct-ast/grammar/TypeChk.h.ct；字段：void *ctx, int (*type)(void *ctx, int n, char *out, int cap, int *is_zero), const char *(*type_text)(void *ctx, int n, int *is_zero) 等 7 字段。
-不变量：7 个字段在 ct_ExprTypesNs 生命周期内一致；计数/容量成对；写者唯一。
+不变量：7 个字段由 ct_ExprTypesNs 方法写；外部只读，计数与容量成对。
 状态归属：ct_ExprTypesNs。
 生命周期：随 ct_ExprTypesNs；会话/行按入口或池管理。
 依赖及注入：由 ct_ExprTypesNs 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_ChkHost -> ct_ChkHost。
 文件：selfhost/ct-ast/grammar/TypeChk.h.ct
 分类：object
 责任：ChkPos 位于 selfhost/ct-ast/grammar/TypeChk.h.ct；字段：int line, int col, int arg。
-不变量：3 个字段在 ChkPos 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：3 个字段由 ChkPos 方法写；外部只读。
 状态归属：ChkPos。
 生命周期：随 ChkPos；会话/行按入口或池管理。
 依赖及注入：由 ChkPos 注入；不反向拥有上游宿主。

@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/build/Cache.h.ct
 分类：value
 责任：Cache 位于 selfhost/ct-ast/build/Cache.h.ct；字段：const char * version。
-不变量：1 个字段在 Cache 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：1 个字段由 Cache 方法写；外部只读。
 状态归属：Cache。
 生命周期：随 Cache；会话/行按入口或池管理。
 依赖及注入：由 Cache 注入；不反向拥有上游宿主。

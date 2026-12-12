@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/program/AbiPlan.h.ct
 分类：row
 责任：AbiMethod 位于 selfhost/ct-ast/program/AbiPlan.h.ct；字段：const char *type, const char *trait, const char *method 等 16 字段。
-不变量：16 个字段在 ct_AbiPlanNs 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：16 个字段由 ct_AbiPlanNs 方法写；外部只读。
 状态归属：ct_AbiPlanNs。
 生命周期：随 ct_AbiPlanNs；会话/行按入口或池管理。
 依赖及注入：由 ct_AbiPlanNs 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：AbiMethod -> AbiMethod。
 文件：selfhost/ct-ast/program/AbiPlan.h.ct
 分类：row
 责任：AbiPlan 是 selfhost/ct-ast/program/AbiPlan.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 ct_AbiPlanNs 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 ct_AbiPlanNs 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 ct_AbiPlanNs 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：AbiPlan -> AbiPlan。
 文件：selfhost/ct-ast/program/AbiPlan.h.ct
 分类：namespace
 责任：AbiPlan 位于 selfhost/ct-ast/program/AbiPlan.h.ct；字段：int n, struct AbiMethod *rows。
-不变量：2 个字段在 AbiPlan 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 AbiPlan 方法写；外部只读。
 状态归属：AbiPlan。
 生命周期：随 AbiPlan；会话/行按入口或池管理。
 依赖及注入：由 AbiPlan 注入；不反向拥有上游宿主。

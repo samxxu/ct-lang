@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/emit/Emitter.h.ct
 分类：namespace
 责任：EmitBind 是 selfhost/ct-ast/emit/Emitter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Emitter,ct_EmitRun 提供。
-不变量：不持有状态；不复制 Emitter,ct_EmitRun 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 Emitter,ct_EmitRun 方法写；外部只读。
 状态归属：Emitter,ct_EmitRun。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 Emitter,ct_EmitRun 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：ct_EmitBind -> ct_EmitBind。
 文件：selfhost/ct-ast/emit/Emitter.h.ct
 分类：namespace
 责任：EmitCfg 是 selfhost/ct-ast/emit/Emitter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_EmitCfg,Emitter,ct_EmitRun 提供。
-不变量：不持有状态；不复制 ct_EmitCfg,Emitter,ct_EmitRun 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 ct_EmitCfg,Emitter,ct_EmitRun 方法写；外部只读。
 状态归属：ct_EmitCfg,Emitter,ct_EmitRun。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 ct_EmitCfg,Emitter,ct_EmitRun 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_EmitCfg -> ct_EmitCfg。
 文件：selfhost/ct-ast/emit/Emitter.h.ct
 分类：namespace
 责任：Emitter 是 selfhost/ct-ast/emit/Emitter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Emitter 提供。
-不变量：不持有状态；不复制 Emitter 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 Emitter 方法写；外部只读。
 状态归属：Emitter。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 Emitter 注入；不反向拥有上游宿主。

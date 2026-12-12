@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/ExprTypeParse.h.ct
 分类：namespace
 责任：ExprTypeParse 是 selfhost/ct-ast/grammar/ExprTypeParse.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ExprTypeParse 提供。
-不变量：不持有状态；不复制 ExprTypeParse 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 ExprTypeParse 方法写；外部只读。
 状态归属：ExprTypeParse。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 ExprTypeParse 注入；不反向拥有上游宿主。

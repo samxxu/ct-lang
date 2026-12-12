@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.h.ct,selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct
 分类：object
 责任：Expr 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.h.ct,selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct；字段：struct ct_ExprWire wire, struct ct_ExprTables tables, struct ct_ExprModes modes 等 5 字段。
-不变量：5 个字段在 Expr 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 Expr 方法写；外部只读。
 状态归属：Expr。
 生命周期：随 Expr；会话/行按入口或池管理。
 依赖及注入：由 Expr 注入；不反向拥有上游宿主。

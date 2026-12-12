@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct
 分类：session
 责任：ExprTypeParse 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct；字段：struct Expr *e, struct TypeSpelling spelling。
-不变量：2 个字段在 Expr 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 Expr 方法写；外部只读。
 状态归属：Expr。
 生命周期：随 Expr；会话/行按入口或池管理。
 依赖及注入：由 Expr 注入；不反向拥有上游宿主。

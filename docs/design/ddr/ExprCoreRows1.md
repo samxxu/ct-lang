@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/ExprAdtCtor.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
 责任：ExprAdtCtor 位于 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e。
-不变量：1 个字段在 ExprAdtCtor 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：1 个字段由 ExprAdtCtor 方法写；外部只读。
 状态归属：ExprAdtCtor。
 生命周期：随 ExprAdtCtor；会话/行按入口或池管理。
 依赖及注入：由 ExprAdtCtor 注入；不反向拥有上游宿主。

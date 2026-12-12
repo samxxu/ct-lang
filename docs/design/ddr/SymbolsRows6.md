@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：TypeAlias 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *target, const char *path 等 8 字段。
-不变量：8 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：8 个字段由 Symbols 方法写；外部只读。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -28,7 +28,7 @@ C 名映射：TypeAlias -> TypeAlias。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：TypeRow 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, int kind, const char *target。
-不变量：3 个字段在 TypeTable 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：3 个字段由 TypeTable 方法写；外部只读。
 状态归属：TypeTable。
 生命周期：随 TypeTable；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 TypeTable 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -48,7 +48,7 @@ C 名映射：TypeRow -> TypeRow。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：session
 责任：TypeTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct TypeRow *types, int ntype 等 6 字段。
-不变量：6 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
+不变量：6 个字段由 Symbols 方法写；外部只读，计数与容量成对。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -68,7 +68,7 @@ C 名映射：TypeTable -> TypeTable。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：Var 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *type, int is_array 等 31 字段。
-不变量：31 个字段在 Scope 生命周期内一致；计数/容量成对；写者唯一。
+不变量：31 个字段由 Scope 方法写；外部只读，计数与容量成对。
 状态归属：Scope。
 生命周期：随 Scope；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Scope 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -88,7 +88,7 @@ C 名映射：Var -> Var。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：VarTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Var *rows, int nrows, int cap。
-不变量：3 个字段在 Scope 生命周期内一致；计数/容量成对；写者唯一。
+不变量：3 个字段由 Scope 方法写；外部只读，计数与容量成对。
 状态归属：Scope。
 生命周期：随 Scope；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Scope 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -108,7 +108,7 @@ C 名映射：VarTable -> VarTable。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：namespace
 责任：SymRows 是 selfhost/ct-ast/symbols/Symbols.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 SymRows 提供。
-不变量：不持有状态；不复制 SymRows 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 SymRows 方法写；外部只读。
 状态归属：SymRows。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 SymRows 注入；不持有 Arena/Diagnostics，不反向拥有。

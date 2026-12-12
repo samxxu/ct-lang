@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtControl.h.ct
 分类：object
 责任：StmtControl 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtControl.h.ct；字段：struct Stmt * e, int nlabels, struct LabelRow * labels 等 8 字段。
-不变量：8 个字段在 StmtControl 生命周期内一致；计数/容量成对；写者唯一。
+不变量：8 个字段由 StmtControl 方法写；外部只读，计数与容量成对。
 状态归属：StmtControl。
 生命周期：随 StmtControl；会话/行按入口或池管理。
 依赖及注入：由 StmtControl 注入；不反向拥有上游宿主。

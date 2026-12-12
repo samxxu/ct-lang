@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/program/RunOptions.h.ct
 分类：row
 责任：RunOptions 位于 selfhost/ct-ast/program/RunOptions.h.ct；字段：int line_mode, int line_force, const char *prog 等 33 字段。
-不变量：33 个字段在 Module 生命周期内一致；计数/容量成对；写者唯一。
+不变量：33 个字段由 Module 方法写；外部只读，计数与容量成对。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
 依赖及注入：由 Module 注入；不反向拥有上游宿主。

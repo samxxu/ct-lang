@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/emit/EntryWriter.h.ct
 分类：value
 责任：EntryWriter 位于 selfhost/ct-ast/emit/EntryWriter.h.ct；字段：struct LModulePlan *plan, struct Program *program, struct Symbols *sym 等 14 字段。
-不变量：14 个字段在 EmitBoundaryRun 生命周期内一致；计数/容量成对；写者唯一。
+不变量：14 个字段由 EmitBoundaryRun 方法写；外部只读，计数与容量成对。
 状态归属：EmitBoundaryRun。
 生命周期：随 EmitBoundaryRun；会话/行按入口或池管理。
 依赖及注入：由 EmitBoundaryRun 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：EntryWriter -> EntryWriter。
 文件：selfhost/ct-ast/emit/EntryWriter.h.ct
 分类：namespace
 责任：EntryMap 是 selfhost/ct-ast/emit/EntryWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 EntryMap 提供。
-不变量：不持有状态；不复制 EntryMap 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 EntryMap 方法写；外部只读。
 状态归属：EntryMap。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 EntryMap 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_EntryMap -> ct_EntryMap。
 文件：selfhost/ct-ast/emit/EntryWriter.h.ct
 分类：namespace
 责任：EntryText 是 selfhost/ct-ast/emit/EntryWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 EntryText 提供。
-不变量：不持有状态；不复制 EntryText 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 EntryText 方法写；外部只读。
 状态归属：EntryText。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 EntryText 注入；不反向拥有上游宿主。

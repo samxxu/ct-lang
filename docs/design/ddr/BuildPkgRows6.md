@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：namespace
 责任：PkgShaNsRec 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 PkgShaNsRec 提供。
-不变量：不持有状态；不复制 PkgShaNsRec 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 PkgShaNsRec 方法写；外部只读。
 状态归属：PkgShaNsRec。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 PkgShaNsRec 注入；不反向拥有 Symbols/Arena。
@@ -28,7 +28,7 @@ C 名映射：ct_PkgShaNsRec -> ct_PkgShaNsRec。
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：namespace
 责任：PkgStoreNs 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_PkgStoreNs 提供。
-不变量：不持有状态；不复制 ct_PkgStoreNs 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 ct_PkgStoreNs 方法写；外部只读。
 状态归属：ct_PkgStoreNs。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 ct_PkgStoreNs 注入；不反向拥有 Symbols/Arena。
@@ -48,7 +48,7 @@ C 名映射：ct_PkgStoreNs -> ct_PkgStoreNs。
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：namespace
 责任：PkgStoreNsRec 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 PkgStoreNsRec 提供。
-不变量：不持有状态；不复制 PkgStoreNsRec 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 PkgStoreNsRec 方法写；外部只读。
 状态归属：PkgStoreNsRec。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 PkgStoreNsRec 注入；不反向拥有 Symbols/Arena。
@@ -68,7 +68,7 @@ C 名映射：ct_PkgStoreNsRec -> ct_PkgStoreNsRec。
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：namespace
 责任：PkgTextBufNs 是 selfhost/ct-ast/pkg/PkgText.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 PkgTextBufNs 提供。
-不变量：不持有状态；不复制 PkgTextBufNs 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 PkgTextBufNs 方法写；外部只读。
 状态归属：PkgTextBufNs。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 PkgTextBufNs 注入；不反向拥有 Symbols/Arena。
@@ -88,7 +88,7 @@ C 名映射：ct_PkgTextBufNs -> ct_PkgTextBufNs。
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：namespace
 责任：PkgTextNs 是 selfhost/ct-ast/pkg/PkgText.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 PkgTextNs 提供。
-不变量：不持有状态；不复制 PkgTextNs 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 PkgTextNs 方法写；外部只读。
 状态归属：PkgTextNs。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 PkgTextNs 注入；不反向拥有 Symbols/Arena。
@@ -108,7 +108,7 @@ C 名映射：ct_PkgTextNs -> ct_PkgTextNs。
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：row
 责任：RecBuffer 位于 selfhost/ct-ast/pkg/PkgText.h.ct；字段：struct PkgRec *buf, int cap, int n。
-不变量：3 个字段在 PkgStore 生命周期内一致；计数/容量成对；写者唯一。
+不变量：3 个字段由 PkgStore 方法写；外部只读，计数与容量成对。
 状态归属：PkgStore。
 生命周期：随 PkgStore；会话/行按入口或池管理。
 依赖及注入：由 PkgStore 注入；不反向拥有 Symbols/Arena。
@@ -128,7 +128,7 @@ C 名映射：ct_RecBuffer -> ct_RecBuffer。
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：value
 责任：StmtBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct ct_TbState * st, struct ct_TypeBuilder * types, struct ct_ExprBuilder * exprs 等 4 字段。
-不变量：4 个字段在 StmtBuilder 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：4 个字段由 StmtBuilder 方法写；外部只读。
 状态归属：StmtBuilder。
 生命周期：随 StmtBuilder；会话/行按入口或池管理。
 依赖及注入：由 StmtBuilder 注入；不反向拥有 Symbols/Arena。
@@ -148,7 +148,7 @@ C 名映射：ct_StmtBuilder -> ct_StmtBuilder。
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：session
 责任：TbState 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct BuildContext *ctx, struct TModule *m, int unit 等 14 字段。
-不变量：14 个字段在 TbState 生命周期内一致；计数/容量成对；写者唯一。
+不变量：14 个字段由 TbState 方法写；外部只读，计数与容量成对。
 状态归属：TbState。
 生命周期：随 TbState；会话/行按入口或池管理。
 依赖及注入：由 TbState 注入；不反向拥有 Symbols/Arena。

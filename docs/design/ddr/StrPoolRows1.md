@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/ast/StrPool.h.ct
 分类：row
 责任：StrPool 位于 selfhost/ct-ast/ast/StrPool.h.ct；字段：char *pool, int len, int cap。
-不变量：3 个字段在 StrPool 生命周期内一致；计数/容量成对；写者唯一。
+不变量：3 个字段由 StrPool 方法写；外部只读，计数与容量成对。
 状态归属：StrPool。
 生命周期：随 StrPool；会话/行按入口或池管理。
 依赖及注入：由 StrPool 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：StrPool -> StrPool。
 文件：selfhost/ct-ast/ast/StrPool.h.ct
 分类：object
 责任：StrPool 位于 selfhost/ct-ast/ast/StrPool.h.ct；字段：char *pool, int len, int cap。
-不变量：3 个字段在 StrPool 生命周期内一致；计数/容量成对；写者唯一。
+不变量：3 个字段由 StrPool 方法写；外部只读，计数与容量成对。
 状态归属：StrPool。
 生命周期：随 StrPool；会话/行按入口或池管理。
 依赖及注入：由 StrPool 注入；不反向拥有上游宿主。

@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/lir/LowerTypes.h.ct
 分类：row
 责任：LowerTypes 是 selfhost/ct-ast/lir/LowerTypes.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 LowerSession 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 LowerSession 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：LowerTypes -> LowerTypes。
 文件：selfhost/ct-ast/lir/LowerTypes.h.ct
 分类：namespace
 责任：LwTypesNs1 是 selfhost/ct-ast/lir/LowerTypes.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LowerSession 提供。
-不变量：不持有状态；不复制 LowerSession 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 LowerSession 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_LwTypesNs1 -> ct_LwTypesNs1。
 文件：selfhost/ct-ast/lir/LowerTypes.h.ct
 分类：namespace
 责任：LwTypesNs2 是 selfhost/ct-ast/lir/LowerTypes.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LwTypesNs2 提供。
-不变量：不持有状态；不复制 LwTypesNs2 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 LwTypesNs2 方法写；外部只读。
 状态归属：LwTypesNs2。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 LwTypesNs2 注入；不反向拥有上游宿主。
@@ -68,7 +68,7 @@ C 名映射：ct_LwTypesNs2 -> ct_LwTypesNs2。
 文件：selfhost/ct-ast/lir/LowerTypes.h.ct
 分类：row
 责任：LwContainerPrefix 位于 selfhost/ct-ast/lir/LowerTypes.h.ct；字段：const char *prefix。
-不变量：1 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话/行按入口或池管理。
 依赖及注入：由 LowerSession 注入；不反向拥有上游宿主。
@@ -88,7 +88,7 @@ C 名映射：ct_lw_container_prefix -> ct_lw_container_prefix。
 文件：selfhost/ct-ast/lir/LowerTypes.h.ct
 分类：row
 责任：LwOwnType 位于 selfhost/ct-ast/lir/LowerTypes.h.ct；字段：const char *type, const char *prefix。
-不变量：2 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话/行按入口或池管理。
 依赖及注入：由 LowerSession 注入；不反向拥有上游宿主。

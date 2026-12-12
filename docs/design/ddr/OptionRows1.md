@@ -8,7 +8,7 @@
 文件：lib/core/Option.h.ct
 分类：value
 责任：Option 位于 lib/core/Option.h.ct；字段：int has, T value。
-不变量：2 个字段在 Option 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 Option 方法写；外部只读。
 状态归属：Option。
 生命周期：随 Option；会话/行按入口或池管理。
 依赖及注入：由 Option 注入；不反向拥有上游宿主。

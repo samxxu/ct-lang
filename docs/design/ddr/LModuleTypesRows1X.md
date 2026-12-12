@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.h.ct
 分类：other
 责任：LModulePlan 位于 selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int nbuiltin, int live[8], int ready 等 21 字段。
-不变量：21 个字段在 LModule 生命周期内一致；计数/容量成对；写者唯一。
+不变量：21 个字段由 LModule 方法写；外部只读，计数与容量成对。
 状态归属：LModule。
 生命周期：随 LModule；会话/行按入口或池管理。
 依赖及注入：由 LModule 注入；不反向拥有上游宿主。

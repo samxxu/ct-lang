@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/lir/LModuleTypes.h.ct
 分类：row
 责任：LMapRow 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int kind, int unit, int parent 等 11 字段。
-不变量：11 个字段在 LModule 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：11 个字段由 LModule 方法写；外部只读。
 状态归属：LModule。
 生命周期：随 LModule；会话/行按入口或池管理。
 依赖及注入：由 LModule 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：LMapRow -> LMapRow。
 文件：selfhost/ct-ast/lir/LModuleTypes.h.ct
 分类：row
 责任：LModuleTypes 是 selfhost/ct-ast/lir/LModuleTypes.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 LModule 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 LModule 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 LModule 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：LModuleTypes -> LModuleTypes。
 文件：selfhost/ct-ast/lir/LModuleTypes.h.ct
 分类：row
 责任：LSpellRow 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int kind, int unit, int node 等 9 字段。
-不变量：9 个字段在 LModule 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：9 个字段由 LModule 方法写；外部只读。
 状态归属：LModule。
 生命周期：随 LModule；会话/行按入口或池管理。
 依赖及注入：由 LModule 注入；不反向拥有上游宿主。

@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/source/Span.h.ct
 分类：row
 责任：Span 位于 selfhost/ct-ast/source/Span.h.ct；字段：struct Pos start, struct Pos end。
-不变量：2 个字段在 SpanNs 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 SpanNs 方法写；外部只读。
 状态归属：SpanNs。
 生命周期：随 SpanNs；会话/行按入口或池管理。
 依赖及注入：由 SpanNs 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：Span -> Span。
 文件：selfhost/ct-ast/source/Span.h.ct
 分类：namespace
 责任：SpanNs 是 selfhost/ct-ast/source/Span.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 SpanNs 提供。
-不变量：不持有状态；不复制 SpanNs 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 SpanNs 方法写；外部只读。
 状态归属：SpanNs。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 SpanNs 注入；不反向拥有上游宿主。

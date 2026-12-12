@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：row
 责任：FldSnap 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：int n, const char *path[128], int owner[128] 等 4 字段。
-不变量：4 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：4 个字段由 ct_OwnPlanner 方法写；外部只读。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
 依赖及注入：由 ct_OwnPlanner 注入；不反向拥有 Symbols/TModule。
@@ -28,7 +28,7 @@ C 名映射：FldSnap -> FldSnap。
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：LowerCursor 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：FILE *out, struct TModule *m, struct LModule *l 等 8 字段。
-不变量：8 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：8 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
 依赖及注入：由 LowerSession 注入；不反向拥有 Symbols/TModule。
@@ -48,7 +48,7 @@ C 名映射：LowerCursor -> LowerCursor。
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：LowerFlags 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int aborted, int drop_seen, int hard 等 8 字段。
-不变量：8 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：8 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
 依赖及注入：由 LowerSession 注入；不反向拥有 Symbols/TModule。
@@ -68,7 +68,7 @@ C 名映射：LowerFlags -> LowerFlags。
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：LowerHooks 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int (*cb_expr)(struct LowerSession *, int), int (*cb_block_stmt)(struct LowerSession *, int, int, int), int (*cb_match_arm)(struct LowerSession *, int, int, int, int, int, int)。
-不变量：3 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：3 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
 依赖及注入：由 LowerSession 注入；不反向拥有 Symbols/TModule。
@@ -88,7 +88,7 @@ C 名映射：LowerHooks -> LowerHooks。
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：LowerLoops 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int *loops, int nloops, int loopcap 等 6 字段。
-不变量：6 个字段在 LowerSession 生命周期内一致；计数/容量成对；写者唯一。
+不变量：6 个字段由 LowerSession 方法写；外部只读，计数与容量成对。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
 依赖及注入：由 LowerSession 注入；不反向拥有 Symbols/TModule。
@@ -108,7 +108,7 @@ C 名映射：LowerLoops -> LowerLoops。
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：LowerTables 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：struct ct_hoist_ref_table *hrefs, struct ct_hoist_slot_table *hoist, struct ct_into_table *into 等 6 字段。
-不变量：6 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：6 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
 依赖及注入：由 LowerSession 注入；不反向拥有 Symbols/TModule。
@@ -128,7 +128,7 @@ C 名映射：LowerTables -> LowerTables。
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：LowerWalk 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int hoist_temps, int tmp_start_temps, int bypass_te 等 6 字段。
-不变量：6 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：6 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
 依赖及注入：由 LowerSession 注入；不反向拥有 Symbols/TModule。
@@ -148,7 +148,7 @@ C 名映射：LowerWalk -> LowerWalk。
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：row
 责任：StrRetain 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：Vec<struct sb_live_row> live, Vec<struct sb_block_row> blocks, Vec<struct sb_field_row> fields 等 11 字段。
-不变量：11 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：11 个字段由 ct_OwnPlanner 方法写；外部只读。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
 依赖及注入：由 ct_OwnPlanner 注入；不反向拥有 Symbols/TModule。

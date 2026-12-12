@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：row
 责任：LirPrint 是 selfhost/ct-ast/emit/LirPrint.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 LirPrinter 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 LirPrinter 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 LirPrinter 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：LirPrint -> LirPrint。
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirCond 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
-不变量：2 个字段在 LirCond 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 LirPrinter 方法写；外部只读。
 状态归属：LirPrinter。
 生命周期：随 LirCond；会话/行按入口或池管理。
 依赖及注入：由 LirCond 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_LirCond -> ct_LirCond。
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirExpr 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
-不变量：2 个字段在 LirExpr 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LirExpr；会话/行按入口或池管理。
 依赖及注入：由 LirExpr 注入；不反向拥有上游宿主。
@@ -68,7 +68,7 @@ C 名映射：ct_LirExpr -> ct_LirExpr。
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirExprLeaf 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
-不变量：2 个字段在 LirExprLeaf 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 LirExprLeaf 方法写；外部只读。
 状态归属：LirExprLeaf。
 生命周期：随 LirExprLeaf；会话/行按入口或池管理。
 依赖及注入：由 LirExprLeaf 注入；不反向拥有上游宿主。
@@ -88,7 +88,7 @@ C 名映射：ct_LirExprLeaf -> ct_LirExprLeaf。
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirPrinter 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirCond cond, struct ct_LirExpr ex 等 6 字段。
-不变量：6 个字段在 LirPrinter 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：6 个字段由 LirPrinter 方法写；外部只读。
 状态归属：LirPrinter。
 生命周期：随 LirPrinter；会话/行按入口或池管理。
 依赖及注入：由 LirPrinter 注入；不反向拥有上游宿主。
@@ -108,7 +108,7 @@ C 名映射：ct_LirPrinter -> ct_LirPrinter。
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirStmt 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
-不变量：2 个字段在 LirStmt 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LirStmt；会话/行按入口或池管理。
 依赖及注入：由 LirStmt 注入；不反向拥有上游宿主。
@@ -128,7 +128,7 @@ C 名映射：ct_LirStmt -> ct_LirStmt。
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirStmtArm 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
-不变量：2 个字段在 LirStmtArm 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 LirStmtArm 方法写；外部只读。
 状态归属：LirStmtArm。
 生命周期：随 LirStmtArm；会话/行按入口或池管理。
 依赖及注入：由 LirStmtArm 注入；不反向拥有上游宿主。

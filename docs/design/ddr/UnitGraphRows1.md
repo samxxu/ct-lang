@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/build/UnitGraph.h.ct
 分类：row
 责任：UnitGraph 位于 selfhost/ct-ast/build/UnitGraph.h.ct；字段：struct Unit *units, int n。
-不变量：2 个字段在 UnitGraphNs 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 UnitGraphNs 方法写；外部只读。
 状态归属：UnitGraphNs。
 生命周期：随 UnitGraphNs；会话/行按入口或池管理。
 依赖及注入：由 UnitGraphNs 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：UnitGraph -> UnitGraph。
 文件：selfhost/ct-ast/build/UnitGraph.h.ct
 分类：namespace
 责任：UnitGraphNs 是 selfhost/ct-ast/build/UnitGraph.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 UnitGraphNs 提供。
-不变量：不持有状态；不复制 UnitGraphNs 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 UnitGraphNs 方法写；外部只读。
 状态归属：UnitGraphNs。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 UnitGraphNs 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_UnitGraphNs -> ct_UnitGraphNs。
 文件：selfhost/ct-ast/build/UnitGraph.h.ct
 分类：namespace
 责任：UnitGraphNsRec 是 selfhost/ct-ast/build/UnitGraph.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 UnitGraphNsRec 提供。
-不变量：不持有状态；不复制 UnitGraphNsRec 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 UnitGraphNsRec 方法写；外部只读。
 状态归属：UnitGraphNsRec。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 UnitGraphNsRec 注入；不反向拥有上游宿主。

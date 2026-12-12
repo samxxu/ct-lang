@@ -8,7 +8,7 @@
 文件：lib/core/Str.h.ct,lib/core/String.h.ct
 分类：value
 责任：Str 位于 lib/core/Str.h.ct,lib/core/String.h.ct；字段：const char *ptr, int len。
-不变量：2 个字段在 Str 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 Str 方法写；外部只读。
 状态归属：Str。
 生命周期：随 Str；会话/行按入口或池管理。
 依赖及注入：由 Str 注入；不反向拥有上游宿主。

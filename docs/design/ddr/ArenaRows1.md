@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/ast/Arena.h.ct
 分类：object
 责任：Arena 位于 selfhost/ct-ast/ast/Arena.h.ct；字段：struct Node *nodes, int nnode, int nodecap。
-不变量：3 个字段在 Arena 生命周期内一致；计数/容量成对；写者唯一。
+不变量：3 个字段由 Arena 方法写；外部只读，计数与容量成对。
 状态归属：Arena。
 生命周期：随 Arena；会话/行按入口或池管理。
 依赖及注入：由 Arena 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：Arena -> Arena。
 文件：selfhost/ct-ast/ast/Arena.h.ct
 分类：row
 责任：Node 位于 selfhost/ct-ast/ast/Arena.h.ct；字段：int kind, int a, int b 等 16 字段。
-不变量：16 个字段在 Arena 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：16 个字段由 Arena 方法写；外部只读。
 状态归属：Arena。
 生命周期：随 Arena；会话/行按入口或池管理。
 依赖及注入：由 Arena 注入；不反向拥有上游宿主。

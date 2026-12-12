@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct
 分类：object
 责任：StmtSwitch 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct；字段：struct Stmt * e, int switch_depth, int case_hi。
-不变量：3 个字段在 StmtSwitch 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：3 个字段由 StmtSwitch 方法写；外部只读。
 状态归属：StmtSwitch。
 生命周期：随 StmtSwitch；会话/行按入口或池管理。
 依赖及注入：由 StmtSwitch 注入；不反向拥有上游宿主。

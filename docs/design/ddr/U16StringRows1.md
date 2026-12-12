@@ -8,7 +8,7 @@
 文件：lib/core/String.h.ct,lib/core/utf16/U16String.h.ct
 分类：value
 责任：String 位于 lib/core/String.h.ct,lib/core/utf16/U16String.h.ct；字段：char *ptr, int len。
-不变量：2 个字段在 String 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 String 方法写；外部只读。
 状态归属：String。
 生命周期：随 String；会话/行按入口或池管理。
 依赖及注入：由 String 注入；不反向拥有上游宿主。

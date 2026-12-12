@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/TypeSpelling.h.ct
 分类：row
 责任：TypeSpelling 位于 selfhost/ct-ast/grammar/TypeSpelling.h.ct；字段：const char *fnptr_name, const char *fnptr_dims, int fnptr_state 等 14 字段。
-不变量：14 个字段在 ct_ExprTypeParse 生命周期内一致；计数/容量成对；写者唯一。
+不变量：14 个字段由 ct_ExprTypeParse 方法写；外部只读，计数与容量成对。
 状态归属：ct_ExprTypeParse。
 生命周期：随 ct_ExprTypeParse；会话/行按入口或池管理。
 依赖及注入：由 ct_ExprTypeParse 注入；不反向拥有上游宿主。

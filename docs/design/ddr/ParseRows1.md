@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
 责任：ParseBody 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段。
-不变量：5 个字段在 ParseBody 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 ParseBody 方法写；外部只读。
 状态归属：ParseBody。
 生命周期：随 ParseBody；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 ParseBody 注入；不反向拥有 Arena/Lexer。
@@ -28,7 +28,7 @@ C 名映射：ct_ParseBody -> ct_ParseBody。
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
 责任：ParseDecl 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p。
-不变量：1 个字段在 ParseDecl 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：1 个字段由 Parser 方法写；外部只读。
 状态归属：Parser。
 生命周期：随 ParseDecl；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 ParseDecl 注入；不反向拥有 Arena/Lexer。
@@ -48,7 +48,7 @@ C 名映射：ct_ParseDecl -> ct_ParseDecl。
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
 责任：ParseEnum 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段。
-不变量：5 个字段在 ParseEnum 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 ParseEnum 方法写；外部只读。
 状态归属：ParseEnum。
 生命周期：随 ParseEnum；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 ParseEnum 注入；不反向拥有 Arena/Lexer。
@@ -68,7 +68,7 @@ C 名映射：ct_ParseEnum -> ct_ParseEnum。
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
 责任：ParseGeneric 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseEnum *en 等 5 字段。
-不变量：5 个字段在 ParseGeneric 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 ParseGeneric 方法写；外部只读。
 状态归属：ParseGeneric。
 生命周期：随 ParseGeneric；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 ParseGeneric 注入；不反向拥有 Arena/Lexer。
@@ -88,7 +88,7 @@ C 名映射：ct_ParseGeneric -> ct_ParseGeneric。
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
 责任：ParseImpl 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段。
-不变量：5 个字段在 ParseImpl 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 ParseImpl 方法写；外部只读。
 状态归属：ParseImpl。
 生命周期：随 ParseImpl；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 ParseImpl 注入；不反向拥有 Arena/Lexer。
@@ -108,7 +108,7 @@ C 名映射：ct_ParseImpl -> ct_ParseImpl。
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
 责任：ParseSlices 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen, struct ct_ParseEnum *en 等 5 字段。
-不变量：5 个字段在 Parser 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 Parser 方法写；外部只读。
 状态归属：Parser。
 生命周期：随 Parser；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 Parser 注入；不反向拥有 Arena/Lexer。
@@ -127,8 +127,8 @@ C 名映射：ct_ParseSlices -> ct_ParseSlices。
 类型：ct_ParseState
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
-责任：ParseState 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：int *build_mode, int *check_mode, int types_mode 等 17 字段。
-不变量：17 个字段在 Parser 生命周期内一致；计数/容量成对；写者唯一。
+责任：ParseState 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：int *build_mode, int *check_mode, int types_mode 等 18 字段。
+不变量：18 个字段由 Parser 方法写；外部只读，计数与容量成对。
 状态归属：Parser。
 生命周期：随 Parser；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 Parser 注入；不反向拥有 Arena/Lexer。
@@ -138,7 +138,7 @@ C 名映射：ct_ParseSlices -> ct_ParseSlices。
 为什么是它：ParseState 的职责单一，放在 Parser 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 Parser。
-结构后果：字段保持：int *build_mode; int *check_mode; int types_mode; int c_strict; const char *c_base; int unit_is_hdr; int seen_decl; int *rel_line; const char *cur_record; int field_pub; int field_col; const char *out_names[16]; int pendcap; int scan_only; int decl_pub; int slice_used; int recv_declared。
+结构后果：字段保持：int *build_mode; int *check_mode; int types_mode; int c_strict; const char *c_base; int unit_is_hdr; int seen_decl; int *rel_line; const char *cur_record; int field_pub; int field_col; const char *out_names[16]; int pendcap; int scan_only; int decl_pub; int slice_used; int recv_declared; int fn_base。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：ct_ParseState -> ct_ParseState。
 
@@ -148,7 +148,7 @@ C 名映射：ct_ParseState -> ct_ParseState。
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
 责任：ParseTables 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：const char **rels, int nrels, struct Call *calls 等 9 字段。
-不变量：9 个字段在 Parser 生命周期内一致；计数/容量成对；写者唯一。
+不变量：9 个字段由 Parser 方法写；外部只读，计数与容量成对。
 状态归属：Parser。
 生命周期：随 Parser；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 Parser 注入；不反向拥有 Arena/Lexer。

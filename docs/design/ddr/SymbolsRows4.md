@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：MethAnn 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char * host, const char * name, char * pann 等 6 字段。
-不变量：6 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
+不变量：6 个字段由 Symbols 方法写；外部只读，计数与容量成对。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -28,7 +28,7 @@ C 名映射：MethAnn -> MethAnn。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：MethParam 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char * type, char ann。
-不变量：2 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 Symbols 方法写；外部只读。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -48,7 +48,7 @@ C 名映射：MethParam -> MethParam。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：MethParamSet 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct MethParam * rows, int nrows, int cap。
-不变量：3 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
+不变量：3 个字段由 Symbols 方法写；外部只读，计数与容量成对。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -68,7 +68,7 @@ C 名映射：MethParamSet -> MethParamSet。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：MethodSig 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char * name, const char * ret, struct MethParamSet * pset 等 10 字段。
-不变量：10 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：10 个字段由 Symbols 方法写；外部只读。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -88,7 +88,7 @@ C 名映射：MethodSig -> MethodSig。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：ParseCtx 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols * owner, int self_mode, const char * ret_type 等 4 字段。
-不变量：4 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：4 个字段由 Symbols 方法写；外部只读。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -108,7 +108,7 @@ C 名映射：ParseCtx -> ParseCtx。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：Registries 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct TmplReg tmpl, struct InstReg inst, struct ImplReg impl 等 4 字段。
-不变量：4 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：4 个字段由 Symbols 方法写；外部只读。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -128,7 +128,7 @@ C 名映射：Registries -> Registries。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：Scope 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct VarTable *vtab, int nvar 等 14 字段。
-不变量：14 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
+不变量：14 个字段由 Symbols 方法写；外部只读，计数与容量成对。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -148,7 +148,7 @@ C 名映射：Scope -> Scope。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：ScopeStack 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：int *rows, int nrows, int cap。
-不变量：3 个字段在 Scope 生命周期内一致；计数/容量成对；写者唯一。
+不变量：3 个字段由 Scope 方法写；外部只读，计数与容量成对。
 状态归属：Scope。
 生命周期：随 Scope；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Scope 注入；不持有 Arena/Diagnostics，不反向拥有。

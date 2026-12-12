@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/pkg/PkgLock.h.ct
 分类：row
 责任：LockParsedRow 位于 selfhost/ct-ast/pkg/PkgLock.h.ct；字段：char *full, const char *bare, char ver[32] 等 7 字段。
-不变量：7 个字段在 PkgLockNs 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：7 个字段由 PkgLockNs 方法写；外部只读。
 状态归属：PkgLockNs。
 生命周期：随 PkgLockNs；会话/行按入口或池管理。
 依赖及注入：由 PkgLockNs 注入；不反向拥有上游宿主。
@@ -27,8 +27,8 @@ C 名映射：LockParsedRow -> LockParsedRow。
 类型：LockRow
 文件：selfhost/ct-ast/pkg/PkgLock.h.ct
 分类：row
-责任：LockRow 位于 selfhost/ct-ast/pkg/PkgLock.h.ct；字段：const char *name, char ver[32], const char *ns 等 5 字段。
-不变量：5 个字段在 PkgLockNs 生命周期内一致；只读视图/宿主写；写者唯一。
+责任：LockRow 位于 selfhost/ct-ast/pkg/PkgLock.h.ct；字段：const char *name, char ver[32], const char *typ 等 7 字段。
+不变量：7 个字段由 PkgLockNs 方法写；外部只读。
 状态归属：PkgLockNs。
 生命周期：随 PkgLockNs；会话/行按入口或池管理。
 依赖及注入：由 PkgLockNs 注入；不反向拥有上游宿主。
@@ -38,7 +38,7 @@ C 名映射：LockParsedRow -> LockParsedRow。
 为什么是它：LockRow 的职责单一，放在 PkgLockNs 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 PkgLockNs。
-结构后果：字段保持：const char *name; char ver[32]; const char *ns; char dig[80]; char *ipath。
+结构后果：字段保持：const char *name; char ver[32]; const char *typ; const char *loc; const char *ns; char dig[80]; char *ipath。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LockRow -> LockRow。
 
@@ -48,7 +48,7 @@ C 名映射：LockRow -> LockRow。
 文件：selfhost/ct-ast/pkg/PkgLock.h.ct
 分类：row
 责任：PkgLock 是 selfhost/ct-ast/pkg/PkgLock.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 PkgStore 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 PkgStore 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 PkgStore 注入；不反向拥有上游宿主。
@@ -68,7 +68,7 @@ C 名映射：PkgLock -> PkgLock。
 文件：selfhost/ct-ast/pkg/PkgLock.h.ct
 分类：namespace
 责任：PkgLockNs 是 selfhost/ct-ast/pkg/PkgLock.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_PkgStoreNs 提供。
-不变量：不持有状态；不复制 ct_PkgStoreNs 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 ct_PkgStoreNs 方法写；外部只读。
 状态归属：ct_PkgStoreNs。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 ct_PkgStoreNs 注入；不反向拥有上游宿主。

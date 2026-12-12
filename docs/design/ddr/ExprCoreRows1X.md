@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
 责任：ExprAtom 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct ct_ExprTemplate * tmpl, struct ct_ExprConvert * conv 等 6 字段。
-不变量：6 个字段在 ExprAtom 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：6 个字段由 ExprAtom 方法写；外部只读。
 状态归属：ExprAtom。
 生命周期：随 ExprAtom；会话/行按入口或池管理。
 依赖及注入：由 ExprAtom 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：ct_ExprAtom -> ct_ExprAtom。
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：session
 责任：ExprChain 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct ct_ExprTemplate * tmpl, struct ct_ExprConvert * conv 等 6 字段。
-不变量：6 个字段在 ExprChain 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：6 个字段由 ExprChain 方法写；外部只读。
 状态归属：ExprChain。
 生命周期：随 ExprChain；会话/行按入口或池管理。
 依赖及注入：由 ExprChain 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_ExprChain -> ct_ExprChain。
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
 责任：ExprConvert 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct ct_ExprTemplate * tmpl, struct ct_ExprScan * scan 等 6 字段。
-不变量：6 个字段在 ExprConvert 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：6 个字段由 ExprConvert 方法写；外部只读。
 状态归属：ExprConvert。
 生命周期：随 ExprConvert；会话/行按入口或池管理。
 依赖及注入：由 ExprConvert 注入；不反向拥有上游宿主。
@@ -68,7 +68,7 @@ C 名映射：ct_ExprConvert -> ct_ExprConvert。
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
 责任：ExprPostfix 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr *e, struct ct_ExprTemplate *tmpl, struct ct_ExprConvert *conv 等 6 字段。
-不变量：6 个字段在 ExprPostfix 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：6 个字段由 ExprPostfix 方法写；外部只读。
 状态归属：ExprPostfix。
 生命周期：随 ExprPostfix；会话/行按入口或池管理。
 依赖及注入：由 ExprPostfix 注入；不反向拥有上游宿主。
@@ -88,7 +88,7 @@ C 名映射：ct_ExprPostfix -> ct_ExprPostfix。
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
 责任：ExprScan 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr *e, const char *vararg_warned[64], int nvararg_warned 等 8 字段。
-不变量：8 个字段在 ExprScan 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：8 个字段由 ExprScan 方法写；外部只读。
 状态归属：ExprScan。
 生命周期：随 ExprScan；会话/行按入口或池管理。
 依赖及注入：由 ExprScan 注入；不反向拥有上游宿主。
@@ -108,7 +108,7 @@ C 名映射：ct_ExprScan -> ct_ExprScan。
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
 责任：ExprTemplate 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr *e, struct ct_ExprConvert *conv, struct ct_ExprScan *scan 等 6 字段。
-不变量：6 个字段在 ExprTemplate 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：6 个字段由 ExprTemplate 方法写；外部只读。
 状态归属：ExprTemplate。
 生命周期：随 ExprTemplate；会话/行按入口或池管理。
 依赖及注入：由 ExprTemplate 注入；不反向拥有上游宿主。

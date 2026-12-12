@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：BareTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct BareTypeRow *bares, int ntb 等 4 字段。
-不变量：4 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
+不变量：4 个字段由 Symbols 方法写；外部只读，计数与容量成对。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -28,7 +28,7 @@ C 名映射：BareTable -> BareTable。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：BareTypeRow 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *full, int ambiguous。
-不变量：3 个字段在 BareTable 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：3 个字段由 BareTable 方法写；外部只读。
 状态归属：BareTable。
 生命周期：随 BareTable；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 BareTable 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -48,7 +48,7 @@ C 名映射：BareTypeRow -> BareTypeRow。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：CNameRow 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char * cname, const char * src, const char * file 等 7 字段。
-不变量：7 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：7 个字段由 Symbols 方法写；外部只读。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -68,7 +68,7 @@ C 名映射：CNameRow -> CNameRow。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：value
 责任：CNameTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols * owner, struct CNameRow * cnames, int ncname 等 6 字段。
-不变量：6 个字段在 CNameTable 生命周期内一致；计数/容量成对；写者唯一。
+不变量：6 个字段由 CNameTable 方法写；外部只读，计数与容量成对。
 状态归属：CNameTable。
 生命周期：随 CNameTable；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 CNameTable 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -88,7 +88,7 @@ C 名映射：CNameTable -> CNameTable。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：Closure 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char * owner, const char * ret, const char * ptype[16] 等 12 字段。
-不变量：12 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
+不变量：12 个字段由 Symbols 方法写；外部只读，计数与容量成对。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -108,7 +108,7 @@ C 名映射：Closure -> Closure。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：Field 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *type, int line 等 7 字段。
-不变量：7 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：7 个字段由 Symbols 方法写；外部只读。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -128,7 +128,7 @@ C 名映射：Field -> Field。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：FieldSet 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Field *rows, int nrows, int cap。
-不变量：3 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
+不变量：3 个字段由 Symbols 方法写；外部只读，计数与容量成对。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。
@@ -148,7 +148,7 @@ C 名映射：FieldSet -> FieldSet。
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
 责任：Fn 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *cname, const char *ret 等 16 字段。
-不变量：16 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：16 个字段由 Symbols 方法写；外部只读。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
 依赖及注入：由 Symbols 注入；不持有 Arena/Diagnostics，不反向拥有。

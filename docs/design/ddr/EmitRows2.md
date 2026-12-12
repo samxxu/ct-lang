@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
 责任：EmitIntoScratch 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int opt_nodes[8], int nopt, int opt_scan 等 7 字段。
-不变量：7 个字段在 EmitName 生命周期内一致；计数/容量成对；写者唯一。
+不变量：7 个字段由 EmitName 方法写；外部只读，计数与容量成对。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 EmitName 注入；不反向拥有 Emitter/WriterContext。
@@ -28,7 +28,7 @@ C 名映射：EmitIntoScratch -> EmitIntoScratch。
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
 责任：EmitMapScratch 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：struct MapTable **maps, int *nmaps, struct Call **calls 等 4 字段。
-不变量：4 个字段在 EmitName 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：4 个字段由 EmitName 方法写；外部只读。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 EmitName 注入；不反向拥有 Emitter/WriterContext。
@@ -48,7 +48,7 @@ C 名映射：EmitMapScratch -> EmitMapScratch。
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
 责任：EmitModes 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int io_mask, int no_write, int *build_mode 等 7 字段。
-不变量：7 个字段在 EmitName 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：7 个字段由 EmitName 方法写；外部只读。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 EmitName 注入；不反向拥有 Emitter/WriterContext。
@@ -68,7 +68,7 @@ C 名映射：EmitModes -> EmitModes。
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
 责任：EmitParseScratch 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int *nparams, struct Field *pend_fields, int *npend。
-不变量：3 个字段在 EmitName 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：3 个字段由 EmitName 方法写；外部只读。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 EmitName 注入；不反向拥有 Emitter/WriterContext。
@@ -88,7 +88,7 @@ C 名映射：EmitParseScratch -> EmitParseScratch。
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
 责任：EmitUnitView 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：struct Unit *units, int *nunits, int builtins[9] 等 8 字段。
-不变量：8 个字段在 EmitName 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：8 个字段由 EmitName 方法写；外部只读。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 EmitName 注入；不反向拥有 Emitter/WriterContext。
@@ -108,7 +108,7 @@ C 名映射：EmitUnitView -> EmitUnitView。
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：row
 责任：EmitWriters 是 selfhost/ct-ast/emit/EmitWriters.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 Emitter 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 Emitter 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 Emitter 注入；不反向拥有 Emitter/WriterContext。
@@ -128,7 +128,7 @@ C 名映射：EmitWriters -> EmitWriters。
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
 责任：WriterContext 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：struct Emitter *host, struct LModulePlan *plan, FILE *out 等 7 字段。
-不变量：7 个字段在 EmitName 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：7 个字段由 EmitName 方法写；外部只读。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 EmitName 注入；不反向拥有 Emitter/WriterContext。
@@ -148,7 +148,7 @@ C 名映射：WriterContext -> WriterContext。
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitArgTemp 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
-不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：1 个字段由 Emitter 方法写；外部只读。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 Emitter 注入；不反向拥有 Emitter/WriterContext。

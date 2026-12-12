@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct
 分类：object
 责任：ExprTypes 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct；字段：struct Expr *e, int assign_ok, int dollar_ok 等 9 字段。
-不变量：9 个字段在 ExprTypes 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：9 个字段由 ExprTypes 方法写；外部只读。
 状态归属：ExprTypes。
 生命周期：随 ExprTypes；会话/行按入口或池管理。
 依赖及注入：由 ExprTypes 注入；不反向拥有上游宿主。

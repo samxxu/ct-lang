@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
 责任：StmtAgg 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt *e, struct ct_StmtOwn *own, struct ct_StmtBrace *brace 等 5 字段。
-不变量：5 个字段在 StmtAgg 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 StmtAgg 方法写；外部只读。
 状态归属：StmtAgg。
 生命周期：随 StmtAgg；会话/行按入口或池管理。
 依赖及注入：由 StmtAgg 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：ct_StmtAgg -> ct_StmtAgg。
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
 责任：StmtAssign 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt *e, struct ct_StmtAgg *agg, struct ct_StmtOwn *own 等 5 字段。
-不变量：5 个字段在 StmtAssign 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 StmtAssign 方法写；外部只读。
 状态归属：StmtAssign。
 生命周期：随 StmtAssign；会话/行按入口或池管理。
 依赖及注入：由 StmtAssign 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_StmtAssign -> ct_StmtAssign。
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
 责任：StmtBrace 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtOwn * own 等 5 字段。
-不变量：5 个字段在 StmtBrace 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 StmtBrace 方法写；外部只读。
 状态归属：StmtBrace。
 生命周期：随 StmtBrace；会话/行按入口或池管理。
 依赖及注入：由 StmtBrace 注入；不反向拥有上游宿主。
@@ -68,7 +68,7 @@ C 名映射：ct_StmtBrace -> ct_StmtBrace。
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
 责任：StmtOwn 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtBrace * brace 等 5 字段。
-不变量：5 个字段在 StmtOwn 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 StmtOwn 方法写；外部只读。
 状态归属：StmtOwn。
 生命周期：随 StmtOwn；会话/行按入口或池管理。
 依赖及注入：由 StmtOwn 注入；不反向拥有上游宿主。
@@ -88,7 +88,7 @@ C 名映射：ct_StmtOwn -> ct_StmtOwn。
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
 责任：StmtSpecial 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtOwn * own 等 5 字段。
-不变量：5 个字段在 StmtSpecial 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 StmtSpecial 方法写；外部只读。
 状态归属：StmtSpecial。
 生命周期：随 StmtSpecial；会话/行按入口或池管理。
 依赖及注入：由 StmtSpecial 注入；不反向拥有上游宿主。

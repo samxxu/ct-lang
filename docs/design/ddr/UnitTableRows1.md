@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/program/UnitTable.h.ct
 分类：row
 责任：UnitTable 位于 selfhost/ct-ast/program/UnitTable.h.ct；字段：struct Unit *units, int nunits, int unitcap。
-不变量：3 个字段在 Program 生命周期内一致；计数/容量成对；写者唯一。
+不变量：3 个字段由 Program 方法写；外部只读，计数与容量成对。
 状态归属：Program。
 生命周期：随 Program；会话/行按入口或池管理。
 依赖及注入：由 Program 注入；不反向拥有上游宿主。

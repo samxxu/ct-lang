@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/semantics/BuildChecks.h.ct
 分类：row
 责任：BuildChecks 是 selfhost/ct-ast/semantics/BuildChecks.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 BuildChecksNs 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 BuildChecksNs 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 BuildChecksNs 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：BuildChecks -> BuildChecks。
 文件：selfhost/ct-ast/semantics/BuildChecks.h.ct
 分类：namespace
 责任：BuildChecksAbiNs 是 selfhost/ct-ast/semantics/BuildChecks.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BuildChecksAbiNs 提供。
-不变量：不持有状态；不复制 BuildChecksAbiNs 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 BuildChecksAbiNs 方法写；外部只读。
 状态归属：BuildChecksAbiNs。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 BuildChecksAbiNs 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_BuildChecksAbiNs -> ct_BuildChecksAbiNs。
 文件：selfhost/ct-ast/semantics/BuildChecks.h.ct
 分类：namespace
 责任：BuildChecksNs 是 selfhost/ct-ast/semantics/BuildChecks.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BuildChecksNs 提供。
-不变量：不持有状态；不复制 BuildChecksNs 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 BuildChecksNs 方法写；外部只读。
 状态归属：BuildChecksNs。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 BuildChecksNs 注入；不反向拥有上游宿主。

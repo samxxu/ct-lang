@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：namespace
 责任：AmalgamWriterTextNs 是 selfhost/ct-ast/build/AmalgamWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 AmalgamWriterTextNs 提供。
-不变量：不持有状态；不复制 AmalgamWriterTextNs 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 AmalgamWriterTextNs 方法写；外部只读。
 状态归属：AmalgamWriterTextNs。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 AmalgamWriterTextNs 注入；不反向拥有 Symbols/Arena。
@@ -28,7 +28,7 @@ C 名映射：ct_AmalgamWriterTextNs -> ct_AmalgamWriterTextNs。
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：session
 责任：BlockBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct ct_TbState *st, struct ct_StmtBuilder *stmts。
-不变量：2 个字段在 TBuilder 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 TBuilder 方法写；外部只读。
 状态归属：TBuilder。
 生命周期：随 TBuilder；会话/行按入口或池管理。
 依赖及注入：由 TBuilder 注入；不反向拥有 Symbols/Arena。
@@ -48,7 +48,7 @@ C 名映射：ct_BlockBuilder -> ct_BlockBuilder。
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：namespace
 责任：DiagBanner 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
-不变量：不持有状态；不复制 ct_DiagCfg 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 Diag 方法写；外部只读。
 状态归属：Diag。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
@@ -68,7 +68,7 @@ C 名映射：ct_DiagBanner -> ct_DiagBanner。
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：namespace
 责任：DiagCfg 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
-不变量：不持有状态；不复制 ct_DiagCfg 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 Diag 方法写；外部只读。
 状态归属：Diag。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
@@ -88,7 +88,7 @@ C 名映射：ct_DiagCfg -> ct_DiagCfg。
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：namespace
 责任：DiagStats 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
-不变量：不持有状态；不复制 ct_DiagCfg 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 Diag 方法写；外部只读。
 状态归属：Diag。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
@@ -108,7 +108,7 @@ C 名映射：ct_DiagStats -> ct_DiagStats。
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：namespace
 责任：DiagWarn 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_DiagCfg 提供。
-不变量：不持有状态；不复制 ct_DiagCfg 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 Diag 方法写；外部只读。
 状态归属：Diag。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
@@ -128,7 +128,7 @@ C 名映射：ct_DiagWarn -> ct_DiagWarn。
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：value
 责任：ExprBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct ct_TbState * st, struct ct_TypeBuilder * types, struct ct_StmtBuilder * stmts。
-不变量：3 个字段在 ExprBuilder 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：3 个字段由 ExprBuilder 方法写；外部只读。
 状态归属：ExprBuilder。
 生命周期：随 ExprBuilder；会话/行按入口或池管理。
 依赖及注入：由 ExprBuilder 注入；不反向拥有 Symbols/Arena。
@@ -148,7 +148,7 @@ C 名映射：ct_ExprBuilder -> ct_ExprBuilder。
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
 责任：LexCursor 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char * src, int pos, int bol 等 7 字段。
-不变量：7 个字段在 LexerNs 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：7 个字段由 LexerNs 方法写；外部只读。
 状态归属：LexerNs。
 生命周期：随 LexerNs；会话/行按入口或池管理。
 依赖及注入：由 LexerNs 注入；不反向拥有 Symbols/Arena。

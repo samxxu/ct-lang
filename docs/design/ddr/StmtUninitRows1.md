@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtUninit.h.ct
 分类：object
 责任：StmtUninit 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtUninit.h.ct；字段：struct Stmt *e, const char *u_decl[48], int u_dline[48] 等 12 字段。
-不变量：12 个字段在 StmtUninit 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：12 个字段由 StmtUninit 方法写；外部只读。
 状态归属：StmtUninit。
 生命周期：随 StmtUninit；会话/行按入口或池管理。
 依赖及注入：由 StmtUninit 注入；不反向拥有上游宿主。

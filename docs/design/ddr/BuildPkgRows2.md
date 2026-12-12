@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：row
 责任：PkgStore 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 PkgStore 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 PkgStore 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 PkgStore 注入；不反向拥有 Symbols/Arena。
@@ -28,7 +28,7 @@ C 名映射：PkgStore -> PkgStore。
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：row
 责任：PkgText 是 selfhost/ct-ast/pkg/PkgText.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 PkgStore 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 PkgStore 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 PkgStore 注入；不反向拥有 Symbols/Arena。
@@ -48,7 +48,7 @@ C 名映射：PkgText -> PkgText。
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：row
 责任：Sha256 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：unsigned int h[8], unsigned int nbuf, unsigned long total 等 4 字段。
-不变量：4 个字段在 - 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：4 个字段由 - 方法写；外部只读。
 状态归属：-。
 生命周期：随 Sha256；会话/行按入口或池管理。
 依赖及注入：由 Sha256 注入；不反向拥有 Symbols/Arena。
@@ -68,7 +68,7 @@ C 名映射：Sha256 -> Sha256。
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：row
 责任：ShaPaths 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：char **row, int n, int cap。
-不变量：3 个字段在 - 生命周期内一致；计数/容量成对；写者唯一。
+不变量：3 个字段由 - 方法写；外部只读，计数与容量成对。
 状态归属：-。
 生命周期：随 ShaPaths；会话/行按入口或池管理。
 依赖及注入：由 ShaPaths 注入；不反向拥有 Symbols/Arena。
@@ -88,7 +88,7 @@ C 名映射：ShaPaths -> ShaPaths。
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
 责任：TokView 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char *ptr, int len。
-不变量：2 个字段在 - 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 - 方法写；外部只读。
 状态归属：-。
 生命周期：随 TokView；会话/行按入口或池管理。
 依赖及注入：由 TokView 注入；不反向拥有 Symbols/Arena。
@@ -108,7 +108,7 @@ C 名映射：TokView -> TokView。
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：row
 责任：Warn 位于 selfhost/ct-ast/diag/Diag.h.ct；字段：int kind, int line, int col 等 9 字段。
-不变量：9 个字段在 Diag 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：9 个字段由 Diag 方法写；外部只读。
 状态归属：Diag。
 生命周期：随 Diag；会话/行按入口或池管理。
 依赖及注入：由 Diag 注入；不反向拥有 Symbols/Arena。
@@ -127,8 +127,8 @@ C 名映射：Warn -> Warn。
 类型：ct_AmalgamTrim
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：session
-责任：AmalgamTrim 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：const char *src, int n, struct ct_tr_item *items 等 15 字段。
-不变量：15 个字段在 AmalgamTrim 生命周期内一致；只读视图/宿主写；写者唯一。
+责任：AmalgamTrim 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：const char *src, int n, struct ct_tr_item *items 等 16 字段。
+不变量：16 个字段由 AmalgamTrim 方法写；外部只读。
 状态归属：AmalgamTrim。
 生命周期：随 AmalgamTrim；会话/行按入口或池管理。
 依赖及注入：由 AmalgamTrim 注入；不反向拥有 Symbols/Arena。
@@ -138,7 +138,7 @@ C 名映射：Warn -> Warn。
 为什么是它：AmalgamTrim 的职责单一，放在 AmalgamTrim 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 AmalgamTrim。
-结构后果：字段保持：const char *src; int n; struct ct_tr_item *items; int cnt; struct ct_tr_names *roots; struct ct_tr_names *calls; struct ct_tr_names *values; int *keep; int *lib; int *drop; int vt_only; int mode; int vt_changed; struct ct_amal_buf *out; int inited。
+结构后果：字段保持：const char *src; int n; struct ct_tr_item *items; int cnt; struct ct_tr_names *roots; struct ct_tr_names *calls; struct ct_tr_names *values; int *keep; int *lib; int *drop; int vt_only; int mode; int keep_inline; int vt_changed; struct ct_amal_buf *out; int inited。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_AmalgamTrim -> ct_AmalgamTrim。
 
@@ -148,7 +148,7 @@ C 名映射：ct_AmalgamTrim -> ct_AmalgamTrim。
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：namespace
 责任：AmalgamWriterScanNs 是 selfhost/ct-ast/build/AmalgamWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 AmalgamWriterScanNs 提供。
-不变量：不持有状态；不复制 AmalgamWriterScanNs 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 AmalgamWriterScanNs 方法写；外部只读。
 状态归属：AmalgamWriterScanNs。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 AmalgamWriterScanNs 注入；不反向拥有 Symbols/Arena。

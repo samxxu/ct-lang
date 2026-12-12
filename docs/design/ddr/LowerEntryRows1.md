@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/lir/LowerEntry.h.ct
 分类：row
 责任：LowerEntry 是 selfhost/ct-ast/lir/LowerEntry.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 LwEntryNs1 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 LwEntryNs1 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 LwEntryNs1 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：LowerEntry -> LowerEntry。
 文件：selfhost/ct-ast/lir/LowerEntry.h.ct
 分类：namespace
 责任：LwEntryNs1 是 selfhost/ct-ast/lir/LowerEntry.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LwEntryNs1 提供。
-不变量：不持有状态；不复制 LwEntryNs1 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 LwEntryNs1 方法写；外部只读。
 状态归属：LwEntryNs1。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 LwEntryNs1 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_LwEntryNs1 -> ct_LwEntryNs1。
 文件：selfhost/ct-ast/lir/LowerEntry.h.ct
 分类：namespace
 责任：LwEntryNs2 是 selfhost/ct-ast/lir/LowerEntry.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LwEntryNs2 提供。
-不变量：不持有状态；不复制 LwEntryNs2 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 LwEntryNs2 方法写；外部只读。
 状态归属：LwEntryNs2。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 LwEntryNs2 注入；不反向拥有上游宿主。

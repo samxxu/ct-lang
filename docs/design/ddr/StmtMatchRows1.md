@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/StmtMatch.h.ct
 分类：row
 责任：PatBind 位于 selfhost/ct-ast/grammar/StmtMatch.h.ct；字段：const char * name, const char * type, const char * path。
-不变量：3 个字段在 Stmt 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：3 个字段由 Stmt 方法写；外部只读。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
 依赖及注入：由 Stmt 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：PatBind -> PatBind。
 文件：selfhost/ct-ast/grammar/StmtMatch.h.ct
 分类：row
 责任：PatCtx 位于 selfhost/ct-ast/grammar/StmtMatch.h.ct；字段：int adt, const char * subject_type, int is_ptr 等 16 字段。
-不变量：16 个字段在 Stmt 生命周期内一致；计数/容量成对；写者唯一。
+不变量：16 个字段由 Stmt 方法写；外部只读，计数与容量成对。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
 依赖及注入：由 Stmt 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：PatCtx -> PatCtx。
 文件：selfhost/ct-ast/grammar/StmtMatch.h.ct
 分类：object
 责任：PatGroup 位于 selfhost/ct-ast/grammar/StmtMatch.h.ct；字段：char * conds, int condlen, int condcap 等 11 字段。
-不变量：11 个字段在 PatGroup 生命周期内一致；计数/容量成对；写者唯一。
+不变量：11 个字段由 PatGroup 方法写；外部只读，计数与容量成对。
 状态归属：PatGroup。
 生命周期：随 PatGroup；会话/行按入口或池管理。
 依赖及注入：由 PatGroup 注入；不反向拥有上游宿主。
@@ -68,7 +68,7 @@ C 名映射：PatGroup -> PatGroup。
 文件：selfhost/ct-ast/grammar/StmtMatch.h.ct
 分类：namespace
 责任：MatchArmNs 是 selfhost/ct-ast/grammar/StmtMatch.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Stmt 提供。
-不变量：不持有状态；不复制 Stmt 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 Stmt 方法写；外部只读。
 状态归属：Stmt。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 Stmt 注入；不反向拥有上游宿主。

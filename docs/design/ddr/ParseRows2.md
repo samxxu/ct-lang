@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
 责任：ParseTrait 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseGeneric *gen, struct ct_ParseEnum *en 等 5 字段。
-不变量：5 个字段在 ParseTrait 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：5 个字段由 ParseTrait 方法写；外部只读。
 状态归属：ParseTrait。
 生命周期：随 ParseTrait；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 ParseTrait 注入；不反向拥有 Arena/Lexer。
@@ -28,7 +28,7 @@ C 名映射：ct_ParseTrait -> ct_ParseTrait。
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
 责任：ParserScratch 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：int relcap, int cur_unit, const char *cur_func 等 10 字段。
-不变量：10 个字段在 Parser 生命周期内一致；计数/容量成对；写者唯一。
+不变量：10 个字段由 Parser 方法写；外部只读，计数与容量成对。
 状态归属：Parser。
 生命周期：随 Parser；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 Parser 注入；不反向拥有 Arena/Lexer。
@@ -48,7 +48,7 @@ C 名映射：ct_ParserScratch -> ct_ParserScratch。
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
 责任：ParserWire 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 7 字段。
-不变量：7 个字段在 Parser 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：7 个字段由 Parser 方法写；外部只读。
 状态归属：Parser。
 生命周期：随 Parser；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 Parser 注入；不反向拥有 Arena/Lexer。
@@ -68,7 +68,7 @@ C 名映射：ct_ParserWire -> ct_ParserWire。
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsDiag 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：const char *errmsg, char errfile[1024], int errline 等 8 字段。
-不变量：8 个字段在 ct_PsSem 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：8 个字段由 ct_PsSem 方法写；外部只读。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
@@ -88,7 +88,7 @@ C 名映射：ct_PsDiag -> ct_PsDiag。
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsFlags 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：int *slice_used, int map_sig, Vec<char *> map_headers 等 8 字段。
-不变量：8 个字段在 ct_PsSem 生命周期内一致；计数/容量成对；写者唯一。
+不变量：8 个字段由 ct_PsSem 方法写；外部只读，计数与容量成对。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
@@ -108,7 +108,7 @@ C 名映射：ct_PsFlags -> ct_PsFlags。
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsLeakHooks 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：void *env, int (*leak_active)(void *env), void (*set_leak_active)(void *env, int v) 等 11 字段。
-不变量：11 个字段在 ct_PsSem 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：11 个字段由 ct_PsSem 方法写；外部只读。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
@@ -128,7 +128,7 @@ C 名映射：ct_PsLeakHooks -> ct_PsLeakHooks。
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：namespace
 责任：PsLeakNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_PsSem 提供。
-不变量：不持有状态；不复制 ct_PsSem 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 ct_PsSem 方法写；外部只读。
 状态归属：ct_PsSem。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
@@ -148,7 +148,7 @@ C 名映射：ct_PsLeakNs -> ct_PsLeakNs。
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsMemProbe 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：void *env, int (*in_builtin_layer)(void *env), int (*in_layer_file)(void *env, const char *base) 等 10 字段。
-不变量：10 个字段在 ct_PsSem 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：10 个字段由 ct_PsSem 方法写；外部只读。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
 依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。

@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/build/CcCommand.h.ct
 分类：row
 责任：CcCommand 是 selfhost/ct-ast/build/CcCommand.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 CcCommandNs 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 CcCommandNs 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 CcCommandNs 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：CcCommand -> CcCommand。
 文件：selfhost/ct-ast/build/CcCommand.h.ct
 分类：row
 责任：CcOptions 位于 selfhost/ct-ast/build/CcCommand.h.ct；字段：const char * cc, const char * std_flag, const char ** incdirs 等 12 字段。
-不变量：12 个字段在 CcCommandNs 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：12 个字段由 CcCommandNs 方法写；外部只读。
 状态归属：CcCommandNs。
 生命周期：随 CcCommandNs；会话/行按入口或池管理。
 依赖及注入：由 CcCommandNs 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：CcOptions -> CcOptions。
 文件：selfhost/ct-ast/build/CcCommand.h.ct
 分类：namespace
 责任：CcCommandNs 是 selfhost/ct-ast/build/CcCommand.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 CcCommandNs 提供。
-不变量：不持有状态；不复制 CcCommandNs 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 CcCommandNs 方法写；外部只读。
 状态归属：CcCommandNs。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 CcCommandNs 注入；不反向拥有上游宿主。

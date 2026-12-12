@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/lir/LirExpect.h.ct
 分类：row
 责任：LirExpect 位于 selfhost/ct-ast/lir/LirExpect.h.ct；字段：int kind, int origin。
-不变量：2 个字段在 ct_LverNs1 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 ct_LverNs1 方法写；外部只读。
 状态归属：ct_LverNs1。
 生命周期：随 ct_LverNs1；会话/行按入口或池管理。
 依赖及注入：由 ct_LverNs1 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：LirExpect -> LirExpect。
 文件：selfhost/ct-ast/lir/LirExpect.h.ct
 分类：object
 责任：LverNs1 位于 selfhost/ct-ast/lir/LirExpect.h.ct；字段：int g_lir_errors, int g_lir_quiet。
-不变量：2 个字段在 ct_LverNs1 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 ct_LverNs1 方法写；外部只读。
 状态归属：ct_LverNs1。
 生命周期：随 ct_LverNs1；会话/行按入口或池管理。
 依赖及注入：由 ct_LverNs1 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_LverNs1 -> ct_LverNs1。
 文件：selfhost/ct-ast/lir/LirExpect.h.ct
 分类：object
 责任：LverNs1 位于 selfhost/ct-ast/lir/LirExpect.h.ct；字段：ct_LverNs1 *owner。
-不变量：1 个字段在 ct_LverNs1 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：1 个字段由 ct_LverNs1 方法写；外部只读。
 状态归属：ct_LverNs1。
 生命周期：随 ct_LverNs1；会话/行按入口或池管理。
 依赖及注入：由 ct_LverNs1 注入；不反向拥有上游宿主。

@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/emit/ShellWriter.h.ct
 分类：value
 责任：ShellWriter 位于 selfhost/ct-ast/emit/ShellWriter.h.ct；字段：struct WriterContext *ctx, struct DeclWriter *decl。
-不变量：2 个字段在 ShellWriter 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 ShellWriter 方法写；外部只读。
 状态归属：ShellWriter。
 生命周期：随 ShellWriter；会话/行按入口或池管理。
 依赖及注入：由 ShellWriter 注入；不反向拥有上游宿主。

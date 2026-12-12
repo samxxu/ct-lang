@@ -8,7 +8,7 @@
 文件：lib/core/utf16/U16String.h.ct
 分类：namespace
 责任：U16String 位于 lib/core/utf16/U16String.h.ct；字段：uint16_t *ptr, int len。
-不变量：2 个字段在 U16String 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：2 个字段由 U16String 方法写；外部只读。
 状态归属：U16String。
 生命周期：随 U16String；会话/行按入口或池管理。
 依赖及注入：由 U16String 注入；不反向拥有上游宿主。

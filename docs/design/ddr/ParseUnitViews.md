@@ -6,7 +6,7 @@
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：row
 责任：ParseUnit 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 PuFail 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 PuFail 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：无；不持有任何指针。
@@ -26,7 +26,7 @@ C 名映射：ParseUnit -> ParseUnit。
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
 责任：PuCfg 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct Arena *g_pe_arena, struct Lexer *g_pe_lex, struct TokenStream g_pe_stream 等 7 字段。
-不变量：7 个字段在 ct_PuCfg 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：7 个字段由 ct_PuCfg 方法写；外部只读。
 状态归属：ct_PuCfg。
 生命周期：get() 初始化一次；reset_run 重置每次解析。
 依赖及注入：Arena/Lexer/TokenStream/Parser/ParseSupport/Symbols 由调用方注入。
@@ -46,7 +46,7 @@ C 名映射：ct_PuCfg -> ct_PuCfg。
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
 责任：PuFail 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 PuFail 提供。
-不变量：不持有状态；不复制 PuFail 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 PuFail 方法写；外部只读。
 状态归属：PuFail。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：通过 ct_PuCfg 注入。
@@ -66,7 +66,7 @@ C 名映射：ct_PuFail -> ct_PuFail。
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
 责任：PuImports 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct PuCfg *owner。
-不变量：1 个字段在 ct_PuCfg 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：1 个字段由 ct_PuCfg 方法写；外部只读。
 状态归属：ct_PuCfg。
 生命周期：随 ct_PuCfg。
 依赖及注入：PuCfg 注入。
@@ -86,7 +86,7 @@ C 名映射：ct_PuImports -> ct_PuImports。
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
 责任：PuTables 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct PuCfg *owner。
-不变量：1 个字段在 ct_PuCfg 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：1 个字段由 ct_PuCfg 方法写；外部只读。
 状态归属：ct_PuCfg。
 生命周期：随 ct_PuCfg。
 依赖及注入：PuCfg 注入。
@@ -106,7 +106,7 @@ C 名映射：ct_PuTables -> ct_PuTables。
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
 责任：PuUnit 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct PuCfg *owner。
-不变量：1 个字段在 ct_PuCfg 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：1 个字段由 ct_PuCfg 方法写；外部只读。
 状态归属：ct_PuCfg。
 生命周期：随 ct_PuCfg；begin_unit/finish_unit 成对。
 依赖及注入：PuCfg 注入；PsOwn/PsLeak 为非 owner facade。

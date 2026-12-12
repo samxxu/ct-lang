@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：value
 责任：AmalgamWriter 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：struct ct_amal_buf *head, struct ct_amal_buf *user, struct ct_amal_buf *prelude 等 10 字段。
-不变量：10 个字段在 AmalgamWriter 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：10 个字段由 AmalgamWriter 方法写；外部只读。
 状态归属：AmalgamWriter。
 生命周期：随 AmalgamWriter；会话/行按入口或池管理。
 依赖及注入：由 AmalgamWriter 注入；不反向拥有 Symbols/Arena。
@@ -28,7 +28,7 @@ C 名映射：AmalgamWriter -> AmalgamWriter。
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：row
 责任：BuildContext 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct Arena *arena, struct Symbols *sym, struct TypeCheck *ty。
-不变量：3 个字段在 TBuilder 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：3 个字段由 TBuilder 方法写；外部只读。
 状态归属：TBuilder。
 生命周期：随 TBuilder；会话/行按入口或池管理。
 依赖及注入：由 TBuilder 注入；不反向拥有 Symbols/Arena。
@@ -48,7 +48,7 @@ C 名映射：BuildContext -> BuildContext。
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：row
 责任：BuildRun 位于 selfhost/ct-ast/build/Module.h.ct；字段：const char **inputs, int ninput, int i 等 19 字段。
-不变量：19 个字段在 Module 生命周期内一致；计数/容量成对；写者唯一。
+不变量：19 个字段由 Module 方法写；外部只读，计数与容量成对。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
 依赖及注入：由 Module 注入；不反向拥有 Symbols/Arena。
@@ -68,7 +68,7 @@ C 名映射：BuildRun -> BuildRun。
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：object
 责任：Diag 位于 selfhost/ct-ast/diag/Diag.h.ct；字段：struct Warn * warns, int nwarns, int wcap 等 11 字段。
-不变量：11 个字段在 Diag 生命周期内一致；计数/容量成对；写者唯一。
+不变量：11 个字段由 Diag 方法写；外部只读，计数与容量成对。
 状态归属：Diag。
 生命周期：随 Diag；会话/行按入口或池管理。
 依赖及注入：由 Diag 注入；不反向拥有 Symbols/Arena。
@@ -88,7 +88,7 @@ C 名映射：Diag -> Diag。
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：namespace
 责任：Lexer 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：struct ct_LexCursor cursor, struct ct_LexToken token, struct ct_LexView view 等 5 字段。
-不变量：5 个字段在 Lexer 生命周期内一致；计数/容量成对；写者唯一。
+不变量：5 个字段由 Lexer 方法写；外部只读，计数与容量成对。
 状态归属：Lexer。
 生命周期：随 Lexer；会话/行按入口或池管理。
 依赖及注入：由 Lexer 注入；不反向拥有 Symbols/Arena。
@@ -108,7 +108,7 @@ C 名映射：Lexer -> Lexer。
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
 责任：Module 位于 selfhost/ct-ast/build/Module.h.ct；字段：const char * path, struct Program program, struct RunOptions opts 等 6 字段。
-不变量：6 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：6 个字段由 Module 方法写；外部只读。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
 依赖及注入：由 Module 注入；不反向拥有 Symbols/Arena。
@@ -128,7 +128,7 @@ C 名映射：Module -> Module。
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：row
 责任：Pkg 位于 selfhost/ct-ast/pkg/PkgText.h.ct；字段：Vec<char *> owned, const char *prog, const char *version。
-不变量：3 个字段在 PkgStore 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：3 个字段由 PkgStore 方法写；外部只读。
 状态归属：PkgStore。
 生命周期：随 PkgStore；会话/行按入口或池管理。
 依赖及注入：由 PkgStore 注入；不反向拥有 Symbols/Arena。
@@ -148,7 +148,7 @@ C 名映射：Pkg -> Pkg。
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：row
 责任：PkgRec 位于 selfhost/ct-ast/pkg/PkgText.h.ct；字段：const char *name, const char *version, const char *publisher 等 10 字段。
-不变量：10 个字段在 ct_RecBuffer 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：10 个字段由 ct_RecBuffer 方法写；外部只读。
 状态归属：ct_RecBuffer。
 生命周期：随 ct_RecBuffer；会话/行按入口或池管理。
 依赖及注入：由 ct_RecBuffer 注入；不反向拥有 Symbols/Arena。

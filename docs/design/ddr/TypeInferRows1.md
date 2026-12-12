@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：row
 责任：TypeInfer 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：仅占位字段，不承载状态；不复制上游宿主。
+不变量：1 个字段由 - 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 - 提供。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInfer 注入；不反向拥有上游宿主。
@@ -28,7 +28,7 @@ C 名映射：TypeInfer -> TypeInfer。
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：object
 责任：TypeInfer 位于 selfhost/ct-ast/semantics/TypeInfer.h.ct；字段：struct TypeCheck *ty。
-不变量：1 个字段在 TypeInfer 生命周期内一致；只读视图/宿主写；写者唯一。
+不变量：1 个字段由 TypeInfer 方法写；外部只读。
 状态归属：TypeInfer。
 生命周期：随 TypeInfer；会话/行按入口或池管理。
 依赖及注入：由 TypeInfer 注入；不反向拥有上游宿主。
@@ -48,7 +48,7 @@ C 名映射：ct_TypeInfer -> ct_TypeInfer。
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：namespace
 责任：TypeInferBox 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferBox 提供。
-不变量：不持有状态；不复制 TypeInferBox 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 TypeInferBox 方法写；外部只读。
 状态归属：TypeInferBox。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInferBox 注入；不反向拥有上游宿主。
@@ -68,7 +68,7 @@ C 名映射：ct_TypeInferBox -> ct_TypeInferBox。
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：namespace
 责任：TypeInferIface 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferIface 提供。
-不变量：不持有状态；不复制 TypeInferIface 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 TypeInferIface 方法写；外部只读。
 状态归属：TypeInferIface。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInferIface 注入；不反向拥有上游宿主。
@@ -88,7 +88,7 @@ C 名映射：ct_TypeInferIface -> ct_TypeInferIface。
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：namespace
 责任：TypeInferNode 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferNode 提供。
-不变量：不持有状态；不复制 TypeInferNode 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 TypeInferNode 方法写；外部只读。
 状态归属：TypeInferNode。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInferNode 注入；不反向拥有上游宿主。
@@ -108,7 +108,7 @@ C 名映射：ct_TypeInferNode -> ct_TypeInferNode。
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：namespace
 责任：TypeInferNodeExtra 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferNodeExtra 提供。
-不变量：不持有状态；不复制 TypeInferNodeExtra 的字段；只做纯转发或名称锚点。
+不变量：1 个字段由 TypeInferNodeExtra 方法写；外部只读。
 状态归属：TypeInferNodeExtra。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInferNodeExtra 注入；不反向拥有上游宿主。
