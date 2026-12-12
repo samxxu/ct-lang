@@ -27,7 +27,7 @@ C 名映射：CcCommand -> CcCommand。
 类型：CcOptions
 文件：selfhost/ct-ast/build/CcCommand.h.ct
 分类：row
-责任：CcOptions 位于 selfhost/ct-ast/build/CcCommand.h.ct；字段：const char * cc, const char * std_flag, const char ** incdirs 等 12 字段；实例方法 0、static 0。
+责任：CcOptions 位于 selfhost/ct-ast/build/CcCommand.h.ct；字段：const char * cc, const char * std_flag, const char ** incdirs 等 12 字段。
 不变量：12 个字段在 CcCommandNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：CcCommandNs。
 生命周期：随 CcCommandNs；会话/行按入口或池管理。
@@ -46,7 +46,7 @@ C 名映射：CcOptions -> CcOptions。
 
 类型：ct_CcCommandNs
 文件：selfhost/ct-ast/build/CcCommand.h.ct
-分类：object
+分类：namespace
 责任：CcCommandNs 是 selfhost/ct-ast/build/CcCommand.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 CcCommandNs 提供。
 不变量：不持有状态；不复制 CcCommandNs 的字段；只做纯转发或名称锚点。
 状态归属：CcCommandNs。

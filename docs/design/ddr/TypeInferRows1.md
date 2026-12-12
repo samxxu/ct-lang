@@ -27,7 +27,7 @@ C 名映射：TypeInfer -> TypeInfer。
 类型：ct_TypeInfer
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：object
-责任：TypeInfer 位于 selfhost/ct-ast/semantics/TypeInfer.h.ct；字段：struct TypeCheck *ty；实例方法 8、static 1。
+责任：TypeInfer 位于 selfhost/ct-ast/semantics/TypeInfer.h.ct；字段：struct TypeCheck *ty。
 不变量：1 个字段在 TypeInfer 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TypeInfer。
 生命周期：随 TypeInfer；会话/行按入口或池管理。
@@ -46,7 +46,7 @@ C 名映射：ct_TypeInfer -> ct_TypeInfer。
 
 类型：ct_TypeInferBox
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
-分类：object
+分类：namespace
 责任：TypeInferBox 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferBox 提供。
 不变量：不持有状态；不复制 TypeInferBox 的字段；只做纯转发或名称锚点。
 状态归属：TypeInferBox。
@@ -66,7 +66,7 @@ C 名映射：ct_TypeInferBox -> ct_TypeInferBox。
 
 类型：ct_TypeInferIface
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
-分类：object
+分类：namespace
 责任：TypeInferIface 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferIface 提供。
 不变量：不持有状态；不复制 TypeInferIface 的字段；只做纯转发或名称锚点。
 状态归属：TypeInferIface。
@@ -86,7 +86,7 @@ C 名映射：ct_TypeInferIface -> ct_TypeInferIface。
 
 类型：ct_TypeInferNode
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
-分类：object
+分类：namespace
 责任：TypeInferNode 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferNode 提供。
 不变量：不持有状态；不复制 TypeInferNode 的字段；只做纯转发或名称锚点。
 状态归属：TypeInferNode。
@@ -106,7 +106,7 @@ C 名映射：ct_TypeInferNode -> ct_TypeInferNode。
 
 类型：ct_TypeInferNodeExtra
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
-分类：object
+分类：namespace
 责任：TypeInferNodeExtra 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInferNodeExtra 提供。
 不变量：不持有状态；不复制 TypeInferNodeExtra 的字段；只做纯转发或名称锚点。
 状态归属：TypeInferNodeExtra。

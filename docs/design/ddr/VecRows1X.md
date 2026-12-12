@@ -7,7 +7,7 @@
 类型：MapEntry
 文件：lib/core/Vec.h.ct
 分类：row
-责任：MapEntry 位于 lib/core/Vec.h.ct；字段：K key, V value；实例方法 0、static 0。
+责任：MapEntry 位于 lib/core/Vec.h.ct；字段：K key, V value。
 不变量：2 个字段在 Vec 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Vec。
 生命周期：随 Vec；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：MapEntry -> MapEntry。
 类型：Vec
 文件：lib/core/Vec.h.ct
 分类：namespace
-责任：Vec 位于 lib/core/Vec.h.ct；字段：struct ct_buf *h；实例方法 1、static 1。
+责任：Vec 位于 lib/core/Vec.h.ct；字段：struct ct_buf *h。
 不变量：1 个字段在 Vec 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Vec。
 生命周期：随 Vec；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：Vec -> Vec。
 类型：ct_buf
 文件：lib/core/Vec.h.ct
 分类：row
-责任：Buf 位于 lib/core/Vec.h.ct；字段：int refs, int len, int cap 等 4 字段；实例方法 0、static 0。
+责任：Buf 位于 lib/core/Vec.h.ct；字段：int refs, int len, int cap 等 4 字段。
 不变量：4 个字段在 Vec 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Vec。
 生命周期：随 Vec；会话/行按入口或池管理。

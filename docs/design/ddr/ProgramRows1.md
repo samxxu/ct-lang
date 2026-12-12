@@ -7,7 +7,7 @@
 类型：Program
 文件：selfhost/ct-ast/program/Program.h.ct
 分类：row
-责任：Program 位于 selfhost/ct-ast/program/Program.h.ct；字段：struct UnitTable unit_table, struct ImportTable imports, int build_mode 等 11 字段；实例方法 0、static 0。
+责任：Program 位于 selfhost/ct-ast/program/Program.h.ct；字段：struct UnitTable unit_table, struct ImportTable imports, int build_mode 等 11 字段。
 不变量：11 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。

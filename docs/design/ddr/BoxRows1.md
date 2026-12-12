@@ -7,7 +7,7 @@
 类型：Box
 文件：lib/core/Box.h.ct
 分类：value
-责任：Box 位于 lib/core/Box.h.ct；字段：struct ct_Box_hdr *h, T *ptr；实例方法 6、static 1。
+责任：Box 位于 lib/core/Box.h.ct；字段：struct ct_Box_hdr *h, T *ptr。
 不变量：2 个字段在 Box 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Box。
 生命周期：随 Box；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：Box -> Box。
 类型：ct_Box_hdr
 文件：lib/core/Box.h.ct
 分类：row
-责任：BoxHdr 位于 lib/core/Box.h.ct；字段：int refs, int aux；实例方法 0、static 0。
+责任：BoxHdr 位于 lib/core/Box.h.ct；字段：int refs, int aux。
 不变量：2 个字段在 Box 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Box。
 生命周期：随 Box；会话/行按入口或池管理。

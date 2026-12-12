@@ -7,7 +7,7 @@
 类型：FnParam
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：FnParam 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *type, const char *dim, char ann；实例方法 0、static 0。
+责任：FnParam 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *type, const char *dim, char ann。
 不变量：3 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -27,7 +27,7 @@ C 名映射：FnParam -> FnParam。
 类型：FnParamSet
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：FnParamSet 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct FnParam *rows, int nrows, int cap；实例方法 0、static 0。
+责任：FnParamSet 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct FnParam *rows, int nrows, int cap。
 不变量：3 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -47,7 +47,7 @@ C 名映射：FnParamSet -> FnParamSet。
 类型：FnRegistry
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：FnRegistry 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct FnTable *ftab, int nfunc 等 8 字段；实例方法 1、static 0。
+责任：FnRegistry 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct FnTable *ftab, int nfunc 等 8 字段。
 不变量：8 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -67,7 +67,7 @@ C 名映射：FnRegistry -> FnRegistry。
 类型：FnTable
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：FnTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Fn *rows, int nrows, int cap；实例方法 0、static 0。
+责任：FnTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Fn *rows, int nrows, int cap。
 不变量：3 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -87,7 +87,7 @@ C 名映射：FnTable -> FnTable。
 类型：GenericInst
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：GenericInst 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：int func, int row, const char *targ 等 8 字段；实例方法 0、static 0。
+责任：GenericInst 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：int func, int row, const char *targ 等 8 字段。
 不变量：8 个字段在 Symbols 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -107,7 +107,7 @@ C 名映射：GenericInst -> GenericInst。
 类型：ImplReg
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：other
-责任：ImplReg 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct StructImpl *rows, int nrows 等 4 字段；实例方法 7、static 0。
+责任：ImplReg 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct StructImpl *rows, int nrows 等 4 字段。
 不变量：4 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -127,7 +127,7 @@ C 名映射：ImplReg -> ImplReg。
 类型：ImportAliasTable
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：other
-责任：ImportAliasTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct AliasRow *aliases, int nalias 等 4 字段；实例方法 9、static 0。
+责任：ImportAliasTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct AliasRow *aliases, int nalias 等 4 字段。
 不变量：4 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -147,7 +147,7 @@ C 名映射：ImportAliasTable -> ImportAliasTable。
 类型：InstReg
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：other
-责任：InstReg 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct StructInst *rows, int nrows 等 4 字段；实例方法 5、static 0。
+责任：InstReg 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct StructInst *rows, int nrows 等 4 字段。
 不变量：4 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。

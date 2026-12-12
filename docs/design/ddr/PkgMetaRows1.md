@@ -7,7 +7,7 @@
 类型：DepList
 文件：selfhost/ct-ast/pkg/PkgMeta.h.ct
 分类：row
-责任：DepList 位于 selfhost/ct-ast/pkg/PkgMeta.h.ct；字段：char ** spec, int n, int cap；实例方法 0、static 0。
+责任：DepList 位于 selfhost/ct-ast/pkg/PkgMeta.h.ct；字段：char ** spec, int n, int cap。
 不变量：3 个字段在 ct_PkgStoreNs 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：ct_PkgStoreNs。
 生命周期：随 ct_PkgStoreNs；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：DepList -> DepList。
 类型：IndexRow
 文件：selfhost/ct-ast/pkg/PkgMeta.h.ct
 分类：row
-责任：IndexRow 位于 selfhost/ct-ast/pkg/PkgMeta.h.ct；字段：int line, char *dir, const char *name 等 8 字段；实例方法 0、static 0。
+责任：IndexRow 位于 selfhost/ct-ast/pkg/PkgMeta.h.ct；字段：int line, char *dir, const char *name 等 8 字段。
 不变量：8 个字段在 ct_PkgStoreNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_PkgStoreNs。
 生命周期：随 ct_PkgStoreNs；会话/行按入口或池管理。
@@ -66,7 +66,7 @@ C 名映射：PkgMeta -> PkgMeta。
 
 类型：ct_PkgMetaIndexNs
 文件：selfhost/ct-ast/pkg/PkgMeta.h.ct
-分类：object
+分类：namespace
 责任：PkgMetaIndexNs 是 selfhost/ct-ast/pkg/PkgMeta.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_PkgStoreNs 提供。
 不变量：不持有状态；不复制 ct_PkgStoreNs 的字段；只做纯转发或名称锚点。
 状态归属：ct_PkgStoreNs。
@@ -86,7 +86,7 @@ C 名映射：ct_PkgMetaIndexNs -> ct_PkgMetaIndexNs。
 
 类型：ct_PkgMetaNs
 文件：selfhost/ct-ast/pkg/PkgMeta.h.ct
-分类：object
+分类：namespace
 责任：PkgMetaNs 是 selfhost/ct-ast/pkg/PkgMeta.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_PkgStoreNs 提供。
 不变量：不持有状态；不复制 ct_PkgStoreNs 的字段；只做纯转发或名称锚点。
 状态归属：ct_PkgStoreNs。

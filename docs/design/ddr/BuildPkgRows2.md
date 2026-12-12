@@ -47,7 +47,7 @@ C 名映射：PkgText -> PkgText。
 类型：Sha256
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：row
-责任：Sha256 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：unsigned int h[8], unsigned int nbuf, unsigned long total 等 4 字段；实例方法 0、static 0。
+责任：Sha256 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：unsigned int h[8], unsigned int nbuf, unsigned long total 等 4 字段。
 不变量：4 个字段在 - 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Sha256。
 生命周期：随 - (caller-owned digest block)；会话/行按入口或池管理。
@@ -67,7 +67,7 @@ C 名映射：Sha256 -> Sha256。
 类型：ShaPaths
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：row
-责任：ShaPaths 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：char **row, int n, int cap；实例方法 0、static 0。
+责任：ShaPaths 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：char **row, int n, int cap。
 不变量：3 个字段在 - 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：ShaPaths。
 生命周期：随 - (caller-owned path list)；会话/行按入口或池管理。
@@ -87,7 +87,7 @@ C 名映射：ShaPaths -> ShaPaths。
 类型：TokView
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
-责任：TokView 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char *ptr, int len；实例方法 0、static 0。
+责任：TokView 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char *ptr, int len。
 不变量：2 个字段在 - 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TokView。
 生命周期：随 - (borrowed view returned by value)；会话/行按入口或池管理。
@@ -107,7 +107,7 @@ C 名映射：TokView -> TokView。
 类型：Warn
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：row
-责任：Warn 位于 selfhost/ct-ast/diag/Diag.h.ct；字段：int kind, int line, int col 等 9 字段；实例方法 0、static 0。
+责任：Warn 位于 selfhost/ct-ast/diag/Diag.h.ct；字段：int kind, int line, int col 等 9 字段。
 不变量：9 个字段在 Diag 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Diag。
 生命周期：随 Diag；会话/行按入口或池管理。
@@ -127,7 +127,7 @@ C 名映射：Warn -> Warn。
 类型：ct_AmalgamTrim
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：session
-责任：AmalgamTrim 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：const char *src, int n, struct ct_tr_item *items 等 15 字段；实例方法 1、static 0。
+责任：AmalgamTrim 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：const char *src, int n, struct ct_tr_item *items 等 15 字段。
 不变量：15 个字段在 AmalgamTrim 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：AmalgamTrim。
 生命周期：随 AmalgamTrim；会话/行按入口或池管理。
@@ -146,7 +146,7 @@ C 名映射：ct_AmalgamTrim -> ct_AmalgamTrim。
 
 类型：ct_AmalgamWriterScanNs
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
-分类：object
+分类：namespace
 责任：AmalgamWriterScanNs 是 selfhost/ct-ast/build/AmalgamWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 AmalgamWriterScanNs 提供。
 不变量：不持有状态；不复制 AmalgamWriterScanNs 的字段；只做纯转发或名称锚点。
 状态归属：AmalgamWriterScanNs。

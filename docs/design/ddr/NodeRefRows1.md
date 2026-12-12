@@ -7,7 +7,7 @@
 类型：NodeRef
 文件：selfhost/ct-ast/ast/NodeRef.h.ct
 分类：row
-责任：NodeRef 位于 selfhost/ct-ast/ast/NodeRef.h.ct；字段：struct Arena * arena, int index；实例方法 0、static 0。
+责任：NodeRef 位于 selfhost/ct-ast/ast/NodeRef.h.ct；字段：struct Arena * arena, int index。
 不变量：2 个字段在 NodeRefNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：NodeRefNs。
 生命周期：随 NodeRefNs；会话/行按入口或池管理。
@@ -26,7 +26,7 @@ C 名映射：NodeRef -> NodeRef。
 
 类型：ct_NodeRefNs
 文件：selfhost/ct-ast/ast/NodeRef.h.ct
-分类：object
+分类：namespace
 责任：NodeRefNs 是 selfhost/ct-ast/ast/NodeRef.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 NodeRefNs 提供。
 不变量：不持有状态；不复制 NodeRefNs 的字段；只做纯转发或名称锚点。
 状态归属：NodeRefNs。

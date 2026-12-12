@@ -7,7 +7,7 @@
 类型：ct_StmtLoop
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct
 分类：object
-责任：StmtLoop 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct；字段：struct Stmt * e, int loop_depth, int foreach_depth；实例方法 6、static 1。
+责任：StmtLoop 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct；字段：struct Stmt * e, int loop_depth, int foreach_depth。
 不变量：3 个字段在 StmtLoop 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：StmtLoop。
 生命周期：随 StmtLoop；会话/行按入口或池管理。

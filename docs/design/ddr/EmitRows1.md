@@ -7,7 +7,7 @@
 类型：EmitAbi
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
-责任：EmitAbi 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int *abi_mode, int *abi_root, int *abi_exports 等 6 字段；实例方法 0、static 0。
+责任：EmitAbi 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int *abi_mode, int *abi_root, int *abi_exports 等 6 字段。
 不变量：6 个字段在 EmitName 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
@@ -27,7 +27,7 @@ C 名映射：EmitAbi -> EmitAbi。
 类型：EmitAlloc
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
-责任：EmitAlloc 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：char *alloc_map, const char *alloc_m, const char *alloc_f 等 5 字段；实例方法 0、static 0。
+责任：EmitAlloc 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：char *alloc_map, const char *alloc_m, const char *alloc_f 等 5 字段。
 不变量：5 个字段在 EmitName 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
@@ -47,7 +47,7 @@ C 名映射：EmitAlloc -> EmitAlloc。
 类型：EmitBuf
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：value
-责任：EmitBuf 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：char *p, int len, int cap；实例方法 5、static 0。
+责任：EmitBuf 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：char *p, int len, int cap。
 不变量：3 个字段在 EmitBuf 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：EmitBuf。
 生命周期：随 EmitBuf；会话型由发射入口创建/释放，行型随池。
@@ -67,7 +67,7 @@ C 名映射：EmitBuf -> EmitBuf。
 类型：EmitClosure
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
-责任：EmitClosure 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int closure_ci, const char *clvar[64], int clid[64] 等 6 字段；实例方法 0、static 0。
+责任：EmitClosure 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int closure_ci, const char *clvar[64], int clid[64] 等 6 字段。
 不变量：6 个字段在 EmitName 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
@@ -87,7 +87,7 @@ C 名映射：EmitClosure -> EmitClosure。
 类型：EmitEnv
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
-责任：EmitEnv 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：struct Arena *arena, struct Symbols *sym, struct TypeCheck *ty 等 8 字段；实例方法 0、static 0。
+责任：EmitEnv 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：struct Arena *arena, struct Symbols *sym, struct TypeCheck *ty 等 8 字段。
 不变量：8 个字段在 EmitName 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
@@ -107,7 +107,7 @@ C 名映射：EmitEnv -> EmitEnv。
 类型：EmitFail
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
-责任：EmitFail 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int failline, int failcol, const char *errmsg 等 6 字段；实例方法 0、static 0。
+责任：EmitFail 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int failline, int failcol, const char *errmsg 等 6 字段。
 不变量：6 个字段在 EmitName 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
@@ -127,7 +127,7 @@ C 名映射：EmitFail -> EmitFail。
 类型：EmitGeneric
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
-责任：EmitGeneric 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：const char *gprefix, struct Init *init, const char **gtparam 等 10 字段；实例方法 0、static 0。
+责任：EmitGeneric 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：const char *gprefix, struct Init *init, const char **gtparam 等 10 字段。
 不变量：10 个字段在 EmitName 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
@@ -147,7 +147,7 @@ C 名映射：EmitGeneric -> EmitGeneric。
 类型：EmitHoistScratch
 文件：selfhost/ct-ast/emit/EmitterCore.h.ct
 分类：row
-责任：EmitHoistScratch 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int *hoist_calls, int hoistcap, int nhoist 等 10 字段；实例方法 0、static 0。
+责任：EmitHoistScratch 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int *hoist_calls, int hoistcap, int nhoist 等 10 字段。
 不变量：10 个字段在 EmitName 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。

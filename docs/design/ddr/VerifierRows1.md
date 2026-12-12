@@ -7,7 +7,7 @@
 类型：Verifier
 文件：selfhost/ct-ast/tir/Verifier.h.ct
 分类：namespace
-责任：Verifier 位于 selfhost/ct-ast/tir/Verifier.h.ct；字段：int errors, int quiet；实例方法 1、static 1。
+责任：Verifier 位于 selfhost/ct-ast/tir/Verifier.h.ct；字段：int errors, int quiet。
 不变量：2 个字段在 Verifier 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Verifier。
 生命周期：随 Verifier；会话/行按入口或池管理。

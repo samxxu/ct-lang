@@ -7,7 +7,7 @@
 类型：TypeCheck
 文件：selfhost/ct-ast/semantics/TypeCheck.h.ct
 分类：object
-责任：TypeCheck 位于 selfhost/ct-ast/semantics/TypeCheck.h.ct；字段：struct Arena *arena, struct Symbols *sym, struct Lexer *lex 等 7 字段；实例方法 8、static 0。
+责任：TypeCheck 位于 selfhost/ct-ast/semantics/TypeCheck.h.ct；字段：struct Arena *arena, struct Symbols *sym, struct Lexer *lex 等 7 字段。
 不变量：7 个字段在 TypeCheck 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TypeCheck。
 生命周期：随 TypeCheck (owns `static struct TypeCheck g_type;`; row 480 merges ct_TypeCheckNs)；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：TypeCheck -> TypeCheck。
 类型：ct_TypeCheckNs
 文件：selfhost/ct-ast/semantics/TypeCheck.h.ct
 分类：object
-责任：TypeCheck 位于 selfhost/ct-ast/semantics/TypeCheck.h.ct；字段：struct Arena *arena, struct Symbols *sym, struct Lexer *lex 等 7 字段；实例方法 3、static 2。
+责任：TypeCheck 位于 selfhost/ct-ast/semantics/TypeCheck.h.ct；字段：struct Arena *arena, struct Symbols *sym, struct Lexer *lex 等 7 字段。
 不变量：7 个字段在 TypeCheck 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TypeCheck。
 生命周期：随 TypeCheck；会话/行按入口或池管理。

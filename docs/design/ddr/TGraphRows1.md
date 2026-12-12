@@ -7,7 +7,7 @@
 类型：ct_layers
 文件：selfhost/ct-ast/tir/TGraph.h.ct
 分类：object
-责任：Layers 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int n, int unit[16], const char *base[16] 等 11 字段；实例方法 8、static 0。
+责任：Layers 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int n, int unit[16], const char *base[16] 等 11 字段。
 不变量：11 个字段在 Layers 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Layers。
 生命周期：随 Layers；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：ct_layers -> ct_layers。
 类型：ct_tedge
 文件：selfhost/ct-ast/tir/TGraph.h.ct
 分类：row
-责任：Tedge 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int from, int to, int kind 等 5 字段；实例方法 0、static 0。
+责任：Tedge 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int from, int to, int kind 等 5 字段。
 不变量：5 个字段在 Layers 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Layers。
 生命周期：随 Layers；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：ct_tedge -> ct_tedge。
 类型：ct_tnode
 文件：selfhost/ct-ast/tir/TGraph.h.ct
 分类：row
-责任：Tnode 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int kind, int id；实例方法 0、static 0。
+责任：Tnode 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int kind, int id。
 不变量：2 个字段在 Layers 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Layers。
 生命周期：随 Layers；会话/行按入口或池管理。

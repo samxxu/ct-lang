@@ -7,7 +7,7 @@
 类型：Unit
 文件：selfhost/ct-ast/program/Unit.h.ct
 分类：row
-责任：Unit 位于 selfhost/ct-ast/program/Unit.h.ct；字段：char *path, const char *base, const char *ns 等 30 字段；实例方法 0、static 0。
+责任：Unit 位于 selfhost/ct-ast/program/Unit.h.ct；字段：char *path, const char *base, const char *ns 等 30 字段。
 不变量：30 个字段在 UnitTable 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：UnitTable。
 生命周期：随 UnitTable；会话/行按入口或池管理。

@@ -7,7 +7,7 @@
 类型：ct_ExprSubscript
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprSubscript.h.ct
 分类：object
-责任：ExprSubscript 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprSubscript.h.ct；字段：struct Expr *e, int nview, int view_vi[64] 等 7 字段；实例方法 7、static 10。
+责任：ExprSubscript 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprSubscript.h.ct；字段：struct Expr *e, int nview, int view_vi[64] 等 7 字段。
 不变量：7 个字段在 ExprSubscript 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ExprSubscript。
 生命周期：随 ExprSubscript；会话/行按入口或池管理。

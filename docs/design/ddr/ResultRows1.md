@@ -7,7 +7,7 @@
 类型：Result
 文件：lib/core/Result.h.ct
 分类：value
-责任：Result 位于 lib/core/Result.h.ct；字段：int ok, T value, E err；实例方法 1、static 1。
+责任：Result 位于 lib/core/Result.h.ct；字段：int ok, T value, E err。
 不变量：3 个字段在 Result 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Result。
 生命周期：随 Result；会话/行按入口或池管理。

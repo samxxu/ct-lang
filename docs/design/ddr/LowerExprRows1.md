@@ -26,7 +26,7 @@ C 名映射：LowerExpr -> LowerExpr。
 
 类型：ct_LwExprNs
 文件：selfhost/ct-ast/lir/LowerExpr.h.ct
-分类：object
+分类：namespace
 责任：LwExprNs 是 selfhost/ct-ast/lir/LowerExpr.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LwExprNs 提供。
 不变量：不持有状态；不复制 LwExprNs 的字段；只做纯转发或名称锚点。
 状态归属：LwExprNs。
@@ -47,7 +47,7 @@ C 名映射：ct_LwExprNs -> ct_LwExprNs。
 类型：ct_cond_text
 文件：selfhost/ct-ast/lir/LowerExpr.h.ct
 分类：row
-责任：CondText 位于 selfhost/ct-ast/lir/LowerExpr.h.ct；字段：char *buf, int len, int cap；实例方法 0、static 0。
+责任：CondText 位于 selfhost/ct-ast/lir/LowerExpr.h.ct；字段：char *buf, int len, int cap。
 不变量：3 个字段在 LwExprNs 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：LwExprNs。
 生命周期：随 LwExprNs；会话/行按入口或池管理。

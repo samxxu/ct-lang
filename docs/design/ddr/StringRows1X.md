@@ -7,7 +7,7 @@
 类型：ct_str_hdr
 文件：lib/core/String.h.ct
 分类：row
-责任：StrHdr 位于 lib/core/String.h.ct；字段：int refs, int aux；实例方法 0、static 0。
+责任：StrHdr 位于 lib/core/String.h.ct；字段：int refs, int aux。
 不变量：2 个字段在 Str 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Str。
 生命周期：随 Str；会话/行按入口或池管理。

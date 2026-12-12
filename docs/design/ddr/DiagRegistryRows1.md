@@ -7,7 +7,7 @@
 类型：DiagCodeRow
 文件：selfhost/ct-ast/diag/DiagRegistry.h.ct
 分类：row
-责任：DiagCodeRow 位于 selfhost/ct-ast/diag/DiagRegistry.h.ct；字段：const char * needle, const char * code；实例方法 0、static 0。
+责任：DiagCodeRow 位于 selfhost/ct-ast/diag/DiagRegistry.h.ct；字段：const char * needle, const char * code。
 不变量：2 个字段在 DiagCodeNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：DiagCodeNs。
 生命周期：随 DiagCodeNs；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：DiagRegistry -> DiagRegistry。
 类型：DiagWarnCodeRow
 文件：selfhost/ct-ast/diag/DiagRegistry.h.ct
 分类：row
-责任：DiagWarnCodeRow 位于 selfhost/ct-ast/diag/DiagRegistry.h.ct；字段：int kind, const char * code；实例方法 0、static 0。
+责任：DiagWarnCodeRow 位于 selfhost/ct-ast/diag/DiagRegistry.h.ct；字段：int kind, const char * code。
 不变量：2 个字段在 DiagCodeNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：DiagCodeNs。
 生命周期：随 DiagCodeNs；会话/行按入口或池管理。
@@ -66,7 +66,7 @@ C 名映射：DiagWarnCodeRow -> DiagWarnCodeRow。
 
 类型：ct_DiagCodeNs
 文件：selfhost/ct-ast/diag/DiagRegistry.h.ct
-分类：object
+分类：namespace
 责任：DiagCodeNs 是 selfhost/ct-ast/diag/DiagRegistry.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 DiagCodeNs 提供。
 不变量：不持有状态；不复制 DiagCodeNs 的字段；只做纯转发或名称锚点。
 状态归属：DiagCodeNs。

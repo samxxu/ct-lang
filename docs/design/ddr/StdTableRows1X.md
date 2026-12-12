@@ -7,7 +7,7 @@
 类型：StdRow
 文件：selfhost/ct-ast/grammar/StdTable.h.ct
 分类：row
-责任：StdRow 位于 selfhost/ct-ast/grammar/StdTable.h.ct；字段：const char *name, const char *header；实例方法 0、static 0。
+责任：StdRow 位于 selfhost/ct-ast/grammar/StdTable.h.ct；字段：const char *name, const char *header。
 不变量：2 个字段在 StdTable 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：StdTable。
 生命周期：随 StdTable；会话/行按入口或池管理。

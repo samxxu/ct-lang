@@ -26,7 +26,7 @@ C 名映射：BuildChecks -> BuildChecks。
 
 类型：ct_BuildChecksAbiNs
 文件：selfhost/ct-ast/semantics/BuildChecks.h.ct
-分类：object
+分类：namespace
 责任：BuildChecksAbiNs 是 selfhost/ct-ast/semantics/BuildChecks.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BuildChecksAbiNs 提供。
 不变量：不持有状态；不复制 BuildChecksAbiNs 的字段；只做纯转发或名称锚点。
 状态归属：BuildChecksAbiNs。
@@ -46,7 +46,7 @@ C 名映射：ct_BuildChecksAbiNs -> ct_BuildChecksAbiNs。
 
 类型：ct_BuildChecksNs
 文件：selfhost/ct-ast/semantics/BuildChecks.h.ct
-分类：object
+分类：namespace
 责任：BuildChecksNs 是 selfhost/ct-ast/semantics/BuildChecks.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BuildChecksNs 提供。
 不变量：不持有状态；不复制 BuildChecksNs 的字段；只做纯转发或名称锚点。
 状态归属：BuildChecksNs。

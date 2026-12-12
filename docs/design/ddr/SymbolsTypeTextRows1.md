@@ -26,7 +26,7 @@ C 名映射：SymbolsTypeText -> SymbolsTypeText。
 
 类型：ct_TypeInstNs
 文件：selfhost/ct-ast/symbols/SymbolsTypeText.h.ct
-分类：object
+分类：namespace
 责任：TypeInstNs 是 selfhost/ct-ast/symbols/SymbolsTypeText.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeInstNs 提供。
 不变量：不持有状态；不复制 TypeInstNs 的字段；只做纯转发或名称锚点。
 状态归属：TypeInstNs。
@@ -46,7 +46,7 @@ C 名映射：ct_TypeInstNs -> ct_TypeInstNs。
 
 类型：ct_TypeTextNs
 文件：selfhost/ct-ast/symbols/SymbolsTypeText.h.ct
-分类：object
+分类：namespace
 责任：TypeTextNs 是 selfhost/ct-ast/symbols/SymbolsTypeText.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TypeTextNs 提供。
 不变量：不持有状态；不复制 TypeTextNs 的字段；只做纯转发或名称锚点。
 状态归属：TypeTextNs。

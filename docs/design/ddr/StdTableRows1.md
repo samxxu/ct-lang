@@ -7,7 +7,7 @@
 类型：ParseSupport
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.h.ct
 分类：object
-责任：ParseSupport 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.h.ct；字段：struct ct_PsWire wire, struct ct_PsDiag diag, struct ct_PsFlags flags；实例方法 1、static 1。
+责任：ParseSupport 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.h.ct；字段：struct ct_PsWire wire, struct ct_PsDiag diag, struct ct_PsFlags flags。
 不变量：3 个字段在 ParseSupport 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ParseSupport。
 生命周期：随 ParseSupport；会话/行按入口或池管理。

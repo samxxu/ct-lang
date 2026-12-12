@@ -7,7 +7,7 @@
 类型：Init
 文件：selfhost/ct-ast/emit/Init.h.ct
 分类：namespace
-责任：Init 位于 selfhost/ct-ast/emit/Init.h.ct；字段：struct Symbols *sym, void **out；实例方法 13、static 1。
+责任：Init 位于 selfhost/ct-ast/emit/Init.h.ct；字段：struct Symbols *sym, void **out。
 不变量：2 个字段在 Init 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Init。
 生命周期：随 Init；会话/行按入口或池管理。

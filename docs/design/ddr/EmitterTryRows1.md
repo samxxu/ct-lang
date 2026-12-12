@@ -7,7 +7,7 @@
 类型：Emitter
 文件：selfhost/ct-ast/emit/EmitInvariant.h.ct,selfhost/ct-ast/emit/EmitWriters.h.ct,selfhost/ct-ast/emit/Emitter.h.ct,selfhost/ct-ast/emit/EmitterCore.h.ct,selfhost/ct-ast/emit/EmitterTry.h.ct
 分类：object
-责任：Emitter 位于 selfhost/ct-ast/emit/EmitInvariant.h.ct,selfhost/ct-ast/emit/EmitWriters.h.ct,selfhost/ct-ast/emit/Emitter.h.ct,selfhost/ct-ast/emit/EmitterCore.h.ct,selfhost/ct-ast/emit/EmitterTry.h.ct；字段：struct EmitEnv env, struct EmitUnitView view, struct EmitModes modes 等 12 字段；实例方法 44、static 0。
+责任：Emitter 位于 selfhost/ct-ast/emit/EmitInvariant.h.ct,selfhost/ct-ast/emit/EmitWriters.h.ct,selfhost/ct-ast/emit/Emitter.h.ct,selfhost/ct-ast/emit/EmitterCore.h.ct,selfhost/ct-ast/emit/EmitterTry.h.ct；字段：struct EmitEnv env, struct EmitUnitView view, struct EmitModes modes 等 12 字段。
 不变量：12 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话/行按入口或池管理。

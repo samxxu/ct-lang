@@ -6,7 +6,7 @@
 
 类型：ct_AmalgamWriterTextNs
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
-分类：object
+分类：namespace
 责任：AmalgamWriterTextNs 是 selfhost/ct-ast/build/AmalgamWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 AmalgamWriterTextNs 提供。
 不变量：不持有状态；不复制 AmalgamWriterTextNs 的字段；只做纯转发或名称锚点。
 状态归属：AmalgamWriterTextNs。
@@ -27,7 +27,7 @@ C 名映射：ct_AmalgamWriterTextNs -> ct_AmalgamWriterTextNs。
 类型：ct_BlockBuilder
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：session
-责任：BlockBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct ct_TbState *st, struct ct_StmtBuilder *stmts；实例方法 1、static 0。
+责任：BlockBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct ct_TbState *st, struct ct_StmtBuilder *stmts。
 不变量：2 个字段在 TBuilder 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TBuilder。
 生命周期：随 TBuilder；会话/行按入口或池管理。
@@ -127,7 +127,7 @@ C 名映射：ct_DiagWarn -> ct_DiagWarn。
 类型：ct_ExprBuilder
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：value
-责任：ExprBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct ct_TbState * st, struct ct_TypeBuilder * types, struct ct_StmtBuilder * stmts；实例方法 12、static 0。
+责任：ExprBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct ct_TbState * st, struct ct_TypeBuilder * types, struct ct_StmtBuilder * stmts。
 不变量：3 个字段在 ExprBuilder 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ExprBuilder。
 生命周期：随 ExprBuilder；会话/行按入口或池管理。
@@ -147,7 +147,7 @@ C 名映射：ct_ExprBuilder -> ct_ExprBuilder。
 类型：ct_LexCursor
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
-责任：LexCursor 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char * src, int pos, int bol 等 7 字段；实例方法 0、static 0。
+责任：LexCursor 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char * src, int pos, int bol 等 7 字段。
 不变量：7 个字段在 LexerNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LexerNs。
 生命周期：随 LexerNs；会话/行按入口或池管理。

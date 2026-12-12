@@ -7,7 +7,7 @@
 类型：ct_StmtDefer
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct
 分类：object
-责任：StmtDefer 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct；字段：struct Stmt * e, int in_defer, int in_errdefer 等 11 字段；实例方法 13、static 1。
+责任：StmtDefer 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct；字段：struct Stmt * e, int in_defer, int in_errdefer 等 11 字段。
 不变量：11 个字段在 StmtDefer 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：StmtDefer。
 生命周期：随 StmtDefer；会话/行按入口或池管理。

@@ -7,7 +7,7 @@
 类型：U16String
 文件：lib/core/utf16/U16String.h.ct
 分类：namespace
-责任：U16String 位于 lib/core/utf16/U16String.h.ct；字段：uint16_t *ptr, int len；实例方法 1、static 1。
+责任：U16String 位于 lib/core/utf16/U16String.h.ct；字段：uint16_t *ptr, int len。
 不变量：2 个字段在 U16String 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：U16String。
 生命周期：随 U16String；会话/行按入口或池管理。

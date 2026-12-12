@@ -7,7 +7,7 @@
 类型：LowerConfig
 文件：selfhost/ct-ast/lir/Lower.h.ct
 分类：row
-责任：LowerConfig 位于 selfhost/ct-ast/lir/Lower.h.ct；字段：int mode, int forced, int defaulted 等 4 字段；实例方法 0、static 0。
+责任：LowerConfig 位于 selfhost/ct-ast/lir/Lower.h.ct；字段：int mode, int forced, int defaulted 等 4 字段。
 不变量：4 个字段在 ct_LwHostNs1 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_LwHostNs1。
 生命周期：随 ct_LwHostNs1；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：LowerConfig -> LowerConfig。
 类型：ct_LwHostNs1
 文件：selfhost/ct-ast/lir/Lower.h.ct
 分类：object
-责任：LwHostNs1 位于 selfhost/ct-ast/lir/Lower.h.ct；字段：struct LowerConfig g_lir_config；实例方法 12、static 0。
+责任：LwHostNs1 位于 selfhost/ct-ast/lir/Lower.h.ct；字段：struct LowerConfig g_lir_config。
 不变量：1 个字段在 ct_LwHostNs1 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_LwHostNs1。
 生命周期：随 ct_LwHostNs1 (shared-state.tsv owner of g_lir_config)；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：ct_LwHostNs1 -> ct_LwHostNs1。
 类型：ct_LwHostNs2
 文件：selfhost/ct-ast/lir/Lower.h.ct
 分类：object
-责任：LwHostNs1 位于 selfhost/ct-ast/lir/Lower.h.ct；字段：ct_LwHostNs1 *owner；实例方法 4、static 0。
+责任：LwHostNs1 位于 selfhost/ct-ast/lir/Lower.h.ct；字段：ct_LwHostNs1 *owner。
 不变量：1 个字段在 ct_LwHostNs1 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_LwHostNs1。
 生命周期：随 ct_LwHostNs1 (shared-state.tsv owner; ct_LwHostNs2 is a non-owner view)；会话/行按入口或池管理。
@@ -67,7 +67,7 @@ C 名映射：ct_LwHostNs2 -> ct_LwHostNs2。
 类型：ct_LwSessionFactory
 文件：selfhost/ct-ast/lir/Lower.h.ct
 分类：object
-责任：LwSessionFactory 位于 selfhost/ct-ast/lir/Lower.h.ct；字段：struct LowerSession g_lw_proto；实例方法 1、static 0。
+责任：LwSessionFactory 位于 selfhost/ct-ast/lir/Lower.h.ct；字段：struct LowerSession g_lw_proto。
 不变量：1 个字段在 ct_LwSessionFactory 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_LwSessionFactory。
 生命周期：随 ct_LwSessionFactory (sole owner of g_lw_proto)；会话/行按入口或池管理。

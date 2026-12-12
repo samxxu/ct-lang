@@ -6,7 +6,7 @@
 
 类型：ct_StmtAggNs
 文件：selfhost/ct-ast/grammar/Stmt.h.ct
-分类：object
+分类：namespace
 责任：StmtAggNs 是 selfhost/ct-ast/grammar/Stmt.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 StmtAggNs 提供。
 不变量：不持有状态；不复制 StmtAggNs 的字段；只做纯转发或名称锚点。
 状态归属：StmtAggNs。

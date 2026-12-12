@@ -7,7 +7,7 @@
 类型：ct_hoist_slot_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：HoistSlotTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_hoist_slot> rows；实例方法 0、static 0。
+责任：HoistSlotTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_hoist_slot> rows。
 不变量：1 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -27,7 +27,7 @@ C 名映射：ct_hoist_slot_table -> ct_hoist_slot_table。
 类型：ct_into_slot
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：IntoSlot 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int ast, int tmp, int cat；实例方法 0、static 0。
+责任：IntoSlot 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int ast, int tmp, int cat。
 不变量：3 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -47,7 +47,7 @@ C 名映射：ct_into_slot -> ct_into_slot。
 类型：ct_into_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：IntoTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_into_slot> rows；实例方法 0、static 0。
+责任：IntoTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_into_slot> rows。
 不变量：1 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -67,7 +67,7 @@ C 名映射：ct_into_table -> ct_into_table。
 类型：ct_own_local
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：OwnLocal 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：const char *name, int block, int kind 等 7 字段；实例方法 0、static 0。
+责任：OwnLocal 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：const char *name, int block, int kind 等 7 字段。
 不变量：7 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -87,7 +87,7 @@ C 名映射：ct_own_local -> ct_own_local。
 类型：ct_own_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：OwnTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_own_local> rows；实例方法 0、static 0。
+责任：OwnTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_own_local> rows。
 不变量：1 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -107,7 +107,7 @@ C 名映射：ct_own_table -> ct_own_table。
 类型：ct_param_own
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：ParamOwn 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：const char * name, const char * prefix, int kind；实例方法 0、static 0。
+责任：ParamOwn 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：const char * name, const char * prefix, int kind。
 不变量：3 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -127,7 +127,7 @@ C 名映射：ct_param_own -> ct_param_own。
 类型：ct_param_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：ParamTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_param_own> rows；实例方法 0、static 0。
+责任：ParamTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_param_own> rows。
 不变量：1 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -147,7 +147,7 @@ C 名映射：ct_param_table -> ct_param_table。
 类型：sb_block_row
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：row
-责任：SbBlockRow 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：int blk, int lblk, int kind；实例方法 0、static 0。
+责任：SbBlockRow 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：int blk, int lblk, int kind。
 不变量：3 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。

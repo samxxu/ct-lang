@@ -7,7 +7,7 @@
 类型：Command
 文件：selfhost/ct-ast/cli/Driver.h.ct
 分类：row
-责任：Command 位于 selfhost/ct-ast/cli/Driver.h.ct；字段：const char * in, char * out, int prog 等 4 字段；实例方法 0、static 0。
+责任：Command 位于 selfhost/ct-ast/cli/Driver.h.ct；字段：const char * in, char * out, int prog 等 4 字段。
 不变量：4 个字段在 Driver 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Driver。
 生命周期：随 Driver；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：Command -> Command。
 类型：Driver
 文件：selfhost/ct-ast/cli/Driver.h.ct
 分类：session
-责任：Driver 位于 selfhost/ct-ast/cli/Driver.h.ct；字段：FILE *out, struct Arena *arena, struct Lexer *lex 等 9 字段；实例方法 12、static 0。
+责任：Driver 位于 selfhost/ct-ast/cli/Driver.h.ct；字段：FILE *out, struct Arena *arena, struct Lexer *lex 等 9 字段。
 不变量：9 个字段在 Driver 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Driver。
 生命周期：随 Driver；会话/行按入口或池管理。

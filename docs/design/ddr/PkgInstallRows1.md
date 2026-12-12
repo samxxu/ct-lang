@@ -7,7 +7,7 @@
 类型：PkgInstall
 文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
 分类：session
-责任：PkgInstall 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：struct Pkg *arena, struct ct_LockBuffer lock, struct ct_RecBuffer report 等 10 字段；实例方法 1、static 0。
+责任：PkgInstall 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：struct Pkg *arena, struct ct_LockBuffer lock, struct ct_RecBuffer report 等 10 字段。
 不变量：10 个字段在 PkgStore 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：PkgStore。
 生命周期：随 PkgStore (arena passed as struct Pkg *)；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：PkgInstall -> PkgInstall。
 类型：ct_Cache
 文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
 分类：row
-责任：Cache 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：char *root, int root_cap, char *cache 等 13 字段；实例方法 0、static 0。
+责任：Cache 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：char *root, int root_cap, char *cache 等 13 字段。
 不变量：13 个字段在 ct_GitFetcher 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：ct_GitFetcher。
 生命周期：随 ct_GitFetcher；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：ct_Cache -> ct_Cache。
 类型：ct_Fetched
 文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
 分类：row
-责任：Fetched 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：char *cache, char *commit, const char *tag 等 8 字段；实例方法 0、static 0。
+责任：Fetched 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：char *cache, char *commit, const char *tag 等 8 字段。
 不变量：8 个字段在 PkgStore 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：PkgStore。
 生命周期：随 PkgStore；会话/行按入口或池管理。
@@ -67,7 +67,7 @@ C 名映射：ct_Fetched -> ct_Fetched。
 类型：ct_GitFetcher
 文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
 分类：session
-责任：GitFetcher 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：struct Pkg *arena, char *err_path, int err_cap 等 5 字段；实例方法 7、static 0。
+责任：GitFetcher 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：struct Pkg *arena, char *err_path, int err_cap 等 5 字段。
 不变量：5 个字段在 GitFetcher 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：GitFetcher。
 生命周期：随 GitFetcher；会话/行按入口或池管理。
@@ -87,7 +87,7 @@ C 名映射：ct_GitFetcher -> ct_GitFetcher。
 类型：ct_InstallPlanner
 文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
 分类：session
-责任：InstallPlanner 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：struct Pkg * arena, Vec<char *> seen, char * index 等 5 字段；实例方法 8、static 0。
+责任：InstallPlanner 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：struct Pkg * arena, Vec<char *> seen, char * index 等 5 字段。
 不变量：5 个字段在 InstallPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：InstallPlanner。
 生命周期：随 InstallPlanner；会话/行按入口或池管理。

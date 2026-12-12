@@ -26,7 +26,7 @@ C 名映射：LowerEntry -> LowerEntry。
 
 类型：ct_LwEntryNs1
 文件：selfhost/ct-ast/lir/LowerEntry.h.ct
-分类：object
+分类：namespace
 责任：LwEntryNs1 是 selfhost/ct-ast/lir/LowerEntry.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LwEntryNs1 提供。
 不变量：不持有状态；不复制 LwEntryNs1 的字段；只做纯转发或名称锚点。
 状态归属：LwEntryNs1。
@@ -46,7 +46,7 @@ C 名映射：ct_LwEntryNs1 -> ct_LwEntryNs1。
 
 类型：ct_LwEntryNs2
 文件：selfhost/ct-ast/lir/LowerEntry.h.ct
-分类：object
+分类：namespace
 责任：LwEntryNs2 是 selfhost/ct-ast/lir/LowerEntry.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LwEntryNs2 提供。
 不变量：不持有状态；不复制 LwEntryNs2 的字段；只做纯转发或名称锚点。
 状态归属：LwEntryNs2。

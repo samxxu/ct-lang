@@ -7,7 +7,7 @@
 类型：ct_EmitStmtDecl
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitStmtDecl 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+责任：EmitStmtDecl 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
 不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -27,7 +27,7 @@ C 名映射：ct_EmitStmtDecl -> ct_EmitStmtDecl。
 类型：ct_EmitStmtMisc
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitStmtMisc 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+责任：EmitStmtMisc 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
 不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -47,7 +47,7 @@ C 名映射：ct_EmitStmtMisc -> ct_EmitStmtMisc。
 类型：ct_EmitSupport
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitSupport 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+责任：EmitSupport 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
 不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -67,7 +67,7 @@ C 名映射：ct_EmitSupport -> ct_EmitSupport。
 类型：ct_EmitTry
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitTry 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+责任：EmitTry 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
 不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -86,7 +86,7 @@ C 名映射：ct_EmitTry -> ct_EmitTry。
 
 类型：ct_EmitWritersNs
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
-分类：object
+分类：namespace
 责任：EmitWritersNs 是 selfhost/ct-ast/emit/EmitWriters.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 Emitter 提供。
 不变量：不持有状态；不复制 Emitter 的字段；只做纯转发或名称锚点。
 状态归属：Emitter。

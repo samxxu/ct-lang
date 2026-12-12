@@ -7,7 +7,7 @@
 类型：ct_TirEntry
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：object
-责任：TirEntry 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TBuilder tb；实例方法 4、static 2。
+责任：TirEntry 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TBuilder tb。
 不变量：1 个字段在 TirEntry 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TirEntry。
 生命周期：随 TirEntry；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：ct_TirEntry -> ct_TirEntry。
 类型：ct_TypeBuilder
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：value
-责任：TypeBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct ct_TbState *st；实例方法 15、static 0。
+责任：TypeBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct ct_TbState *st。
 不变量：1 个字段在 TypeBuilder 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TypeBuilder。
 生命周期：随 TypeBuilder；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：ct_TypeBuilder -> ct_TypeBuilder。
 类型：ct_tr_item
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：row
-责任：TrItem 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：int start, int len, int kind 等 10 字段；实例方法 0、static 0。
+责任：TrItem 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：int start, int len, int kind 等 10 字段。
 不变量：10 个字段在 AmalgamWriter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：AmalgamWriter。
 生命周期：随 AmalgamWriter；会话/行按入口或池管理。
@@ -67,7 +67,7 @@ C 名映射：ct_tr_item -> ct_tr_item。
 类型：ct_tr_names
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：value
-责任：TrNames 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：char ** v, int n, int cap；实例方法 9、static 0。
+责任：TrNames 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：char ** v, int n, int cap。
 不变量：3 个字段在 TrNames 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：TrNames。
 生命周期：随 TrNames；会话/行按入口或池管理。

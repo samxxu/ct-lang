@@ -7,7 +7,7 @@
 类型：ct_StmtAgg
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
-责任：StmtAgg 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt *e, struct ct_StmtOwn *own, struct ct_StmtBrace *brace 等 5 字段；实例方法 3、static 0。
+责任：StmtAgg 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt *e, struct ct_StmtOwn *own, struct ct_StmtBrace *brace 等 5 字段。
 不变量：5 个字段在 StmtAgg 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：StmtAgg。
 生命周期：随 StmtAgg；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：ct_StmtAgg -> ct_StmtAgg。
 类型：ct_StmtAssign
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
-责任：StmtAssign 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt *e, struct ct_StmtAgg *agg, struct ct_StmtOwn *own 等 5 字段；实例方法 8、static 0。
+责任：StmtAssign 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt *e, struct ct_StmtAgg *agg, struct ct_StmtOwn *own 等 5 字段。
 不变量：5 个字段在 StmtAssign 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：StmtAssign。
 生命周期：随 StmtAssign；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：ct_StmtAssign -> ct_StmtAssign。
 类型：ct_StmtBrace
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
-责任：StmtBrace 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtOwn * own 等 5 字段；实例方法 4、static 0。
+责任：StmtBrace 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtOwn * own 等 5 字段。
 不变量：5 个字段在 StmtBrace 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：StmtBrace。
 生命周期：随 StmtBrace；会话/行按入口或池管理。
@@ -67,7 +67,7 @@ C 名映射：ct_StmtBrace -> ct_StmtBrace。
 类型：ct_StmtOwn
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
-责任：StmtOwn 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtBrace * brace 等 5 字段；实例方法 15、static 0。
+责任：StmtOwn 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtBrace * brace 等 5 字段。
 不变量：5 个字段在 StmtOwn 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：StmtOwn。
 生命周期：随 StmtOwn；会话/行按入口或池管理。
@@ -87,7 +87,7 @@ C 名映射：ct_StmtOwn -> ct_StmtOwn。
 类型：ct_StmtSpecial
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
-责任：StmtSpecial 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtOwn * own 等 5 字段；实例方法 13、static 0。
+责任：StmtSpecial 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtOwn * own 等 5 字段。
 不变量：5 个字段在 StmtSpecial 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：StmtSpecial。
 生命周期：随 StmtSpecial；会话/行按入口或池管理。

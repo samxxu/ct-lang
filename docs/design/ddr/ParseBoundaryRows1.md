@@ -26,7 +26,7 @@ C 名映射：ParseBoundary -> ParseBoundary。
 
 类型：ct_BndCfg
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
-分类：object
+分类：namespace
 责任：BndCfg 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BndCfg 提供。
 不变量：不持有状态；不复制 BndCfg 的字段；只做纯转发或名称锚点。
 状态归属：BndCfg。
@@ -46,7 +46,7 @@ C 名映射：ct_BndCfg -> ct_BndCfg。
 
 类型：ct_BndImports
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
-分类：object
+分类：namespace
 责任：BndImports 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BndImports 提供。
 不变量：不持有状态；不复制 BndImports 的字段；只做纯转发或名称锚点。
 状态归属：BndImports。
@@ -66,7 +66,7 @@ C 名映射：ct_BndImports -> ct_BndImports。
 
 类型：ct_BndScan
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
-分类：object
+分类：namespace
 责任：BndScan 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BndScan 提供。
 不变量：不持有状态；不复制 BndScan 的字段；只做纯转发或名称锚点。
 状态归属：BndScan。
@@ -86,7 +86,7 @@ C 名映射：ct_BndScan -> ct_BndScan。
 
 类型：ct_BndTables
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
-分类：object
+分类：namespace
 责任：BndTables 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BndTables 提供。
 不变量：不持有状态；不复制 BndTables 的字段；只做纯转发或名称锚点。
 状态归属：BndTables。
@@ -106,7 +106,7 @@ C 名映射：ct_BndTables -> ct_BndTables。
 
 类型：ct_BndUnit
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
-分类：object
+分类：namespace
 责任：BndUnit 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BndUnit 提供。
 不变量：不持有状态；不复制 BndUnit 的字段；只做纯转发或名称锚点。
 状态归属：BndUnit。

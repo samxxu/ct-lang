@@ -26,7 +26,7 @@ C 名映射：BuildApi -> BuildApi。
 
 类型：ct_BuildApiNs
 文件：selfhost/ct-ast/program/BuildApi.h.ct
-分类：object
+分类：namespace
 责任：BuildApiNs 是 selfhost/ct-ast/program/BuildApi.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BuildApiNs 提供。
 不变量：不持有状态；不复制 BuildApiNs 的字段；只做纯转发或名称锚点。
 状态归属：BuildApiNs。
@@ -46,7 +46,7 @@ C 名映射：ct_BuildApiNs -> ct_BuildApiNs。
 
 类型：ct_BuildTextNs
 文件：selfhost/ct-ast/program/BuildApi.h.ct
-分类：object
+分类：namespace
 责任：BuildTextNs 是 selfhost/ct-ast/program/BuildApi.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 BuildTextNs 提供。
 不变量：不持有状态；不复制 BuildTextNs 的字段；只做纯转发或名称锚点。
 状态归属：BuildTextNs。

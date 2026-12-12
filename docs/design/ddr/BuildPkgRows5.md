@@ -7,7 +7,7 @@
 类型：ct_ModuleLoad
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
-责任：ModuleLoad 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m；实例方法 5、static 0。
+责任：ModuleLoad 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m。
 不变量：1 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
@@ -26,7 +26,7 @@ C 名映射：ct_ModuleLoad -> ct_ModuleLoad。
 
 类型：ct_ModuleNs
 文件：selfhost/ct-ast/build/Module.h.ct
-分类：object
+分类：namespace
 责任：ModuleNs 是 selfhost/ct-ast/build/Module.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ModuleNs 提供。
 不变量：不持有状态；不复制 ModuleNs 的字段；只做纯转发或名称锚点。
 状态归属：ModuleNs。
@@ -47,7 +47,7 @@ C 名映射：ct_ModuleNs -> ct_ModuleNs。
 类型：ct_ModuleOptions
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
-责任：ModuleOptions 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m；实例方法 5、static 0。
+责任：ModuleOptions 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m。
 不变量：1 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
@@ -67,7 +67,7 @@ C 名映射：ct_ModuleOptions -> ct_ModuleOptions。
 类型：ct_ModulePaths
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
-责任：ModulePaths 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m, char * cwd, char * core 等 4 字段；实例方法 19、static 0。
+责任：ModulePaths 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m, char * cwd, char * core 等 4 字段。
 不变量：4 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
@@ -87,7 +87,7 @@ C 名映射：ct_ModulePaths -> ct_ModulePaths。
 类型：ct_ModuleScan
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
-责任：ModuleScan 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m, int env_warned, int path_warned；实例方法 11、static 0。
+责任：ModuleScan 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m, int env_warned, int path_warned。
 不变量：3 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
@@ -107,7 +107,7 @@ C 名映射：ct_ModuleScan -> ct_ModuleScan。
 类型：ct_ModuleSlices
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：row
-责任：ModuleSlices 位于 selfhost/ct-ast/build/Module.h.ct；字段：struct ct_ModulePaths * paths, struct ct_ModuleScan * scan, struct ct_ModuleLayout * layout 等 9 字段；实例方法 0、static 0。
+责任：ModuleSlices 位于 selfhost/ct-ast/build/Module.h.ct；字段：struct ct_ModulePaths * paths, struct ct_ModuleScan * scan, struct ct_ModuleLayout * layout 等 9 字段。
 不变量：9 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
@@ -127,7 +127,7 @@ C 名映射：ct_ModuleSlices -> ct_ModuleSlices。
 类型：ct_ModuleUnits
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
-责任：ModuleUnits 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m, struct Unit * units；实例方法 12、static 0。
+责任：ModuleUnits 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m, struct Unit * units。
 不变量：2 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
@@ -146,7 +146,7 @@ C 名映射：ct_ModuleUnits -> ct_ModuleUnits。
 
 类型：ct_PkgShaNs
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
-分类：object
+分类：namespace
 责任：PkgShaNs 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 PkgShaNs 提供。
 不变量：不持有状态；不复制 PkgShaNs 的字段；只做纯转发或名称锚点。
 状态归属：PkgShaNs。

@@ -7,7 +7,7 @@
 类型：CallTemps
 文件：selfhost/ct-ast/ast/CallTemps.h.ct
 分类：row
-责任：CallTemps 位于 selfhost/ct-ast/ast/CallTemps.h.ct；字段：struct ct_OutConv outconv[32], int noutconv, struct ct_ArgTemp argtemp[512] 等 4 字段；实例方法 0、static 0。
+责任：CallTemps 位于 selfhost/ct-ast/ast/CallTemps.h.ct；字段：struct ct_OutConv outconv[32], int noutconv, struct ct_ArgTemp argtemp[512] 等 4 字段。
 不变量：4 个字段在 CallTemps 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：CallTemps。
 生命周期：随 CallTemps；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：CallTemps -> CallTemps。
 类型：ct_ArgTemp
 文件：selfhost/ct-ast/ast/CallTemps.h.ct
 分类：row
-责任：ArgTemp 位于 selfhost/ct-ast/ast/CallTemps.h.ct；字段：int call, int actual, int temp 等 5 字段；实例方法 0、static 0。
+责任：ArgTemp 位于 selfhost/ct-ast/ast/CallTemps.h.ct；字段：int call, int actual, int temp 等 5 字段。
 不变量：5 个字段在 CallTemps 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：CallTemps。
 生命周期：随 CallTemps；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：ct_ArgTemp -> ct_ArgTemp。
 类型：ct_CallTempsNs
 文件：selfhost/ct-ast/ast/CallTemps.h.ct
 分类：object
-责任：CallTemps 位于 selfhost/ct-ast/ast/CallTemps.h.ct；字段：struct ct_OutConv outconv[32], int noutconv, struct ct_ArgTemp argtemp[512] 等 4 字段；实例方法 7、static 0。
+责任：CallTemps 位于 selfhost/ct-ast/ast/CallTemps.h.ct；字段：struct ct_OutConv outconv[32], int noutconv, struct ct_ArgTemp argtemp[512] 等 4 字段。
 不变量：4 个字段在 CallTemps 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：CallTemps。
 生命周期：随 CallTemps；会话/行按入口或池管理。
@@ -67,7 +67,7 @@ C 名映射：ct_CallTempsNs -> ct_CallTempsNs。
 类型：ct_OutConv
 文件：selfhost/ct-ast/ast/CallTemps.h.ct
 分类：row
-责任：OutConv 位于 selfhost/ct-ast/ast/CallTemps.h.ct；字段：int call, int actual, int temp 等 7 字段；实例方法 0、static 0。
+责任：OutConv 位于 selfhost/ct-ast/ast/CallTemps.h.ct；字段：int call, int actual, int temp 等 7 字段。
 不变量：7 个字段在 CallTemps 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：CallTemps。
 生命周期：随 CallTemps；会话/行按入口或池管理。

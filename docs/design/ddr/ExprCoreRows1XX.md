@@ -7,7 +7,7 @@
 类型：ct_ExprCallCheck
 文件：selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
-责任：ExprCallCheck 位于 selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct CallSite site；实例方法 16、static 1。
+责任：ExprCallCheck 位于 selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct CallSite site。
 不变量：2 个字段在 ExprCallCheck 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ExprCallCheck。
 生命周期：随 ExprCallCheck；会话/行按入口或池管理。

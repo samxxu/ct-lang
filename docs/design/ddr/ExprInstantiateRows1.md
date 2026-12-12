@@ -7,7 +7,7 @@
 类型：ct_ExprInstantiate
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct
 分类：object
-责任：ExprInstantiate 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct；字段：struct Expr * e, int in_generic, char ** in_generic_tparam 等 4 字段；实例方法 12、static 0。
+责任：ExprInstantiate 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct；字段：struct Expr * e, int in_generic, char ** in_generic_tparam 等 4 字段。
 不变量：4 个字段在 ExprInstantiate 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ExprInstantiate。
 生命周期：随 ExprInstantiate；会话/行按入口或池管理。

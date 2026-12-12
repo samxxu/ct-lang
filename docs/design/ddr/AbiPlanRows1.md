@@ -7,7 +7,7 @@
 类型：AbiMethod
 文件：selfhost/ct-ast/program/AbiPlan.h.ct
 分类：row
-责任：AbiMethod 位于 selfhost/ct-ast/program/AbiPlan.h.ct；字段：const char *type, const char *trait, const char *method 等 16 字段；实例方法 0、static 0。
+责任：AbiMethod 位于 selfhost/ct-ast/program/AbiPlan.h.ct；字段：const char *type, const char *trait, const char *method 等 16 字段。
 不变量：16 个字段在 ct_AbiPlanNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_AbiPlanNs。
 生命周期：随 ct_AbiPlanNs；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：AbiPlan -> AbiPlan。
 类型：ct_AbiPlanNs
 文件：selfhost/ct-ast/program/AbiPlan.h.ct
 分类：namespace
-责任：AbiPlan 位于 selfhost/ct-ast/program/AbiPlan.h.ct；字段：int n, struct AbiMethod *rows；实例方法 1、static 1。
+责任：AbiPlan 位于 selfhost/ct-ast/program/AbiPlan.h.ct；字段：int n, struct AbiMethod *rows。
 不变量：2 个字段在 AbiPlan 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：AbiPlan。
 生命周期：随 AbiPlan；会话/行按入口或池管理。

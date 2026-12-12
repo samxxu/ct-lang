@@ -25,7 +25,7 @@ C 名映射：ParseUnit -> ParseUnit。
 类型：ct_PuCfg
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
-责任：PuCfg 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct Arena *g_pe_arena, struct Lexer *g_pe_lex, struct TokenStream g_pe_stream 等 7 字段；实例方法 9、static 1。
+责任：PuCfg 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct Arena *g_pe_arena, struct Lexer *g_pe_lex, struct TokenStream g_pe_stream 等 7 字段。
 不变量：7 个字段在 ct_PuCfg 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_PuCfg。
 生命周期：get() 初始化一次；reset_run 重置每次解析。
@@ -44,7 +44,7 @@ C 名映射：ct_PuCfg -> ct_PuCfg。
 
 类型：ct_PuFail
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
-分类：object
+分类：namespace
 责任：PuFail 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 PuFail 提供。
 不变量：不持有状态；不复制 PuFail 的字段；只做纯转发或名称锚点。
 状态归属：PuFail。
@@ -65,7 +65,7 @@ C 名映射：ct_PuFail -> ct_PuFail。
 类型：ct_PuImports
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
-责任：PuImports 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct PuCfg *owner；实例方法 7、static 1。
+责任：PuImports 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct PuCfg *owner。
 不变量：1 个字段在 ct_PuCfg 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_PuCfg。
 生命周期：随 ct_PuCfg。
@@ -85,7 +85,7 @@ C 名映射：ct_PuImports -> ct_PuImports。
 类型：ct_PuTables
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
-责任：PuTables 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct PuCfg *owner；实例方法 9、static 1。
+责任：PuTables 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct PuCfg *owner。
 不变量：1 个字段在 ct_PuCfg 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_PuCfg。
 生命周期：随 ct_PuCfg。
@@ -105,7 +105,7 @@ C 名映射：ct_PuTables -> ct_PuTables。
 类型：ct_PuUnit
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
-责任：PuUnit 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct PuCfg *owner；实例方法 11、static 1。
+责任：PuUnit 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：struct PuCfg *owner。
 不变量：1 个字段在 ct_PuCfg 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_PuCfg。
 生命周期：随 ct_PuCfg；begin_unit/finish_unit 成对。

@@ -7,7 +7,7 @@
 类型：ct_lfunc
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LFunc 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, const char *name, const char *cname 等 18 字段；实例方法 0、static 0。
+责任：LFunc 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, const char *name, const char *cname 等 18 字段。
 不变量：18 个字段在 LModule 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；不单独释放，模块 reset 统一清理。
@@ -27,7 +27,7 @@ C 名映射：ct_lfunc -> ct_lfunc。
 类型：ct_ltype
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LType 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, const char *cspell；实例方法 0、static 0。
+责任：LType 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, const char *cspell。
 不变量：3 个字段在 LModule 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；不单独释放，模块 reset 统一清理。
@@ -47,7 +47,7 @@ C 名映射：ct_ltype -> ct_ltype。
 类型：ct_lexpr
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LExpr 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int type 等 12 字段；实例方法 0、static 0。
+责任：LExpr 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int type 等 12 字段。
 不变量：12 个字段在 LModule 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；不单独释放，模块 reset 统一清理。
@@ -67,7 +67,7 @@ C 名映射：ct_lexpr -> ct_lexpr。
 类型：ct_lstmt
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LStmt 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int *kids 等 42 字段；实例方法 0、static 0。
+责任：LStmt 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int *kids 等 42 字段。
 不变量：42 个字段在 LModule 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；不单独释放，模块 reset 统一清理。
@@ -87,7 +87,7 @@ C 名映射：ct_lstmt -> ct_lstmt。
 类型：ct_lblock
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LBlock 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int scope 等 23 字段；实例方法 0、static 0。
+责任：LBlock 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int scope 等 23 字段。
 不变量：23 个字段在 LModule 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；不单独释放，模块 reset 统一清理。
@@ -107,7 +107,7 @@ C 名映射：ct_lblock -> ct_lblock。
 类型：ct_ltemp
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LTemp 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int num 等 7 字段；实例方法 0、static 0。
+责任：LTemp 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int num 等 7 字段。
 不变量：7 个字段在 LModule 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；不单独释放，模块 reset 统一清理。
@@ -127,7 +127,7 @@ C 名映射：ct_ltemp -> ct_ltemp。
 类型：ct_lrawc
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LRawC 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int origin, int trusted 等 5 字段；实例方法 0、static 0。
+责任：LRawC 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int origin, int trusted 等 5 字段。
 不变量：5 个字段在 LModule 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；不单独释放，模块 reset 统一清理。
@@ -147,7 +147,7 @@ C 名映射：ct_lrawc -> ct_lrawc。
 类型：ct_lcleanup
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LCleanup 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int body_stmt 等 6 字段；实例方法 0、static 0。
+责任：LCleanup 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int body_stmt 等 6 字段。
 不变量：6 个字段在 LModule 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；不单独释放，模块 reset 统一清理。
@@ -167,7 +167,7 @@ C 名映射：ct_lcleanup -> ct_lcleanup。
 类型：ct_lscope
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LScope 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int parent, int kind 等 6 字段；实例方法 0、static 0。
+责任：LScope 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int parent, int kind 等 6 字段。
 不变量：6 个字段在 LModule 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；不单独释放，模块 reset 统一清理。
@@ -187,7 +187,7 @@ C 名映射：ct_lscope -> ct_lscope。
 类型：ct_lspan
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LSpan 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int file, int line, int col；实例方法 0、static 0。
+责任：LSpan 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int file, int line, int col。
 不变量：3 个字段在 LModule 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；不单独释放，模块 reset 统一清理。
@@ -207,7 +207,7 @@ C 名映射：ct_lspan -> ct_lspan。
 类型：ct_lparam
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LParam 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：const char *name, int type, int is_ref；实例方法 0、static 0。
+责任：LParam 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：const char *name, int type, int is_ref。
 不变量：3 个字段在 LModule 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；不单独释放，模块 reset 统一清理。
@@ -227,7 +227,7 @@ C 名映射：ct_lparam -> ct_lparam。
 类型：ct_lneed
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LNeed 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int from, int to；实例方法 0、static 0。
+责任：LNeed 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int from, int to。
 不变量：2 个字段在 Layers 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Layers。
 生命周期：随 Layers；不单独释放，模块 reset 统一清理。

@@ -26,7 +26,7 @@ C 名映射：LowerBoundary -> LowerBoundary。
 
 类型：ct_LowerBoundaryNs
 文件：selfhost/ct-ast/build/LowerBoundary.h.ct
-分类：object
+分类：namespace
 责任：LowerBoundaryNs 是 selfhost/ct-ast/build/LowerBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LowerBoundaryNs 提供。
 不变量：不持有状态；不复制 LowerBoundaryNs 的字段；只做纯转发或名称锚点。
 状态归属：LowerBoundaryNs。
@@ -46,7 +46,7 @@ C 名映射：ct_LowerBoundaryNs -> ct_LowerBoundaryNs。
 
 类型：ct_LowerBoundaryPlanNs
 文件：selfhost/ct-ast/build/LowerBoundary.h.ct
-分类：object
+分类：namespace
 责任：LowerBoundaryPlanNs 是 selfhost/ct-ast/build/LowerBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LowerBoundaryPlanNs 提供。
 不变量：不持有状态；不复制 LowerBoundaryPlanNs 的字段；只做纯转发或名称锚点。
 状态归属：LowerBoundaryPlanNs。

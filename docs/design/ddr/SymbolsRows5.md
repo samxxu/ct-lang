@@ -7,7 +7,7 @@
 类型：StructDef
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：StructDef 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *use[64], int nuse 等 21 字段；实例方法 1、static 0。
+责任：StructDef 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *use[64], int nuse 等 21 字段。
 不变量：21 个字段在 AdtTable 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：AdtTable。
 生命周期：随 AdtTable (struct rows behind AdtTable.stab -> StructTable.rows; one heap block per Symbols)；不单独释放，符号表 reset/释放统一清理。
@@ -27,7 +27,7 @@ C 名映射：StructDef -> StructDef。
 类型：StructImpl
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：StructImpl 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *tmpl, int tmpl_row, int ntparams 等 12 字段；实例方法 0、static 0。
+责任：StructImpl 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *tmpl, int tmpl_row, int ntparams 等 12 字段。
 不变量：12 个字段在 ImplReg 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：ImplReg。
 生命周期：随 ImplReg (row array ImplReg.rows)；不单独释放，符号表 reset/释放统一清理。
@@ -47,7 +47,7 @@ C 名映射：StructImpl -> StructImpl。
 类型：StructInst
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：StructInst 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *tmpl, int tmpl_row 等 14 字段；实例方法 0、static 0。
+责任：StructInst 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *tmpl, int tmpl_row 等 14 字段。
 不变量：14 个字段在 InstReg 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：InstReg。
 生命周期：随 InstReg (row array InstReg.rows)；不单独释放，符号表 reset/释放统一清理。
@@ -67,7 +67,7 @@ C 名映射：StructInst -> StructInst。
 类型：StructTable
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：StructTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct StructDef *rows, int nrows, int cap；实例方法 0、static 0。
+责任：StructTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct StructDef *rows, int nrows, int cap。
 不变量：3 个字段在 AdtTable 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：AdtTable。
 生命周期：随 AdtTable (heap struct table behind AdtTable.stab, calloc at Symbols.h.ct:1657 and :3011)；不单独释放，符号表 reset/释放统一清理。
@@ -87,7 +87,7 @@ C 名映射：StructTable -> StructTable。
 类型：StructTmpl
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：StructTmpl 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *full, int ntparams 等 21 字段；实例方法 1、static 0。
+责任：StructTmpl 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *full, int ntparams 等 21 字段。
 不变量：21 个字段在 TmplReg 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：TmplReg。
 生命周期：随 TmplReg (row array TmplReg.rows)；不单独释放，符号表 reset/释放统一清理。
@@ -107,7 +107,7 @@ C 名映射：StructTmpl -> StructTmpl。
 类型：Symbols
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：object
-责任：Symbols 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Scope scope, struct ParseCtx ctx, struct TypeTable types 等 11 字段；实例方法 14、static 1。
+责任：Symbols 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Scope scope, struct ParseCtx ctx, struct TypeTable types 等 11 字段。
 不变量：11 个字段在 - 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Symbols。
 生命周期：随 - (root host; owns its 11 fields and Registries by value; the 5 statics are construction templates, not a shared-state cluster)；不单独释放，符号表 reset/释放统一清理。
@@ -127,7 +127,7 @@ C 名映射：Symbols -> Symbols。
 类型：TmplReg
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：session
-责任：TmplReg 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct StructTmpl *rows, int nrows 等 4 字段；实例方法 4、static 0。
+责任：TmplReg 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct StructTmpl *rows, int nrows 等 4 字段。
 不变量：4 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols (Registries.tmpl at Symbols.h.ct:1471; symbols_new copies g_tmpl_reg_template into it)；不单独释放，符号表 reset/释放统一清理。
@@ -147,7 +147,7 @@ C 名映射：TmplReg -> TmplReg。
 类型：Trait
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：row
-责任：Trait 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, struct MethodSig *m, int nm 等 19 字段；实例方法 0、static 0。
+责任：Trait 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, struct MethodSig *m, int nm 等 19 字段。
 不变量：19 个字段在 Symbols 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Symbols。
 生命周期：随 Symbols (AdtTable.traits at Symbols.h.ct:1381)；不单独释放，符号表 reset/释放统一清理。

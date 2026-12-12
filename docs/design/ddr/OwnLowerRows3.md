@@ -7,7 +7,7 @@
 类型：ct_OwnSession
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：object
-责任：OwnSession 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner；实例方法 12、static 1。
+责任：OwnSession 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner。
 不变量：1 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
@@ -27,7 +27,7 @@ C 名映射：ct_OwnSession -> ct_OwnSession。
 类型：ct_OwnText
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：object
-责任：OwnText 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner；实例方法 12、static 1。
+责任：OwnText 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner。
 不变量：1 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
@@ -47,7 +47,7 @@ C 名映射：ct_OwnText -> ct_OwnText。
 类型：ct_OwnType
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：object
-责任：OwnType 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner；实例方法 11、static 1。
+责任：OwnType 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner。
 不变量：1 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
@@ -67,7 +67,7 @@ C 名映射：ct_OwnType -> ct_OwnType。
 类型：ct_closure_binding
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：ClosureBinding 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int ci, const char *name；实例方法 0、static 0。
+责任：ClosureBinding 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int ci, const char *name。
 不变量：2 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -87,7 +87,7 @@ C 名映射：ct_closure_binding -> ct_closure_binding。
 类型：ct_closure_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：ClosureTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_closure_binding> rows；实例方法 0、static 0。
+责任：ClosureTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_closure_binding> rows。
 不变量：1 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -107,7 +107,7 @@ C 名映射：ct_closure_table -> ct_closure_table。
 类型：ct_hoist_ref
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：HoistRef 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int te, int tmp；实例方法 0、static 0。
+责任：HoistRef 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int te, int tmp。
 不变量：2 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -127,7 +127,7 @@ C 名映射：ct_hoist_ref -> ct_hoist_ref。
 类型：ct_hoist_ref_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：HoistRefTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_hoist_ref> rows；实例方法 0、static 0。
+责任：HoistRefTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_hoist_ref> rows。
 不变量：1 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -147,7 +147,7 @@ C 名映射：ct_hoist_ref_table -> ct_hoist_ref_table。
 类型：ct_hoist_slot
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：HoistSlot 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int temp, int init, int kind 等 6 字段；实例方法 0、static 0。
+责任：HoistSlot 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int temp, int init, int kind 等 6 字段。
 不变量：6 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。

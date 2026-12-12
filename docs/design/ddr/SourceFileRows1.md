@@ -7,7 +7,7 @@
 类型：SourceFile
 文件：selfhost/ct-ast/source/SourceFile.h.ct
 分类：object
-责任：SourceFile 位于 selfhost/ct-ast/source/SourceFile.h.ct；字段：const char *path, const char *text, int len 等 4 字段；实例方法 6、static 0。
+责任：SourceFile 位于 selfhost/ct-ast/source/SourceFile.h.ct；字段：const char *path, const char *text, int len 等 4 字段。
 不变量：4 个字段在 SourceFile 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：SourceFile。
 生命周期：随 SourceFile；会话/行按入口或池管理。

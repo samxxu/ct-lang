@@ -6,7 +6,7 @@
 
 类型：ct_ExprCoreNs
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct
-分类：object
+分类：namespace
 责任：ExprCoreNs 是 selfhost/ct-ast/grammar/ExprCore.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ExprCoreNs 提供。
 不变量：不持有状态；不复制 ExprCoreNs 的字段；只做纯转发或名称锚点。
 状态归属：ExprCoreNs。
@@ -27,7 +27,7 @@ C 名映射：ct_ExprCoreNs -> ct_ExprCoreNs。
 类型：ct_ExprModes
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：row
-责任：ExprModes 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：int * build_mode, int * types_mode, int * check_mode 等 4 字段；实例方法 0、static 0。
+责任：ExprModes 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：int * build_mode, int * types_mode, int * check_mode 等 4 字段。
 不变量：4 个字段在 ExprCoreNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ExprCoreNs。
 生命周期：随 ExprCoreNs；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：ct_ExprModes -> ct_ExprModes。
 类型：ct_ExprSlices
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：row
-责任：ExprSlices 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct ct_ExprStaticType *static_type, struct ct_ExprTypeParse *type_parse, struct ct_ExprInstantiate *instantiate 等 15 字段；实例方法 0、static 0。
+责任：ExprSlices 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct ct_ExprStaticType *static_type, struct ct_ExprTypeParse *type_parse, struct ct_ExprInstantiate *instantiate 等 15 字段。
 不变量：15 个字段在 ExprCoreNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ExprCoreNs。
 生命周期：随 ExprCoreNs；会话/行按入口或池管理。
@@ -67,7 +67,7 @@ C 名映射：ct_ExprSlices -> ct_ExprSlices。
 类型：ct_ExprTables
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：row
-责任：ExprTables 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：const char **cur_func, struct Call **calls, int *ncalls 等 6 字段；实例方法 0、static 0。
+责任：ExprTables 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：const char **cur_func, struct Call **calls, int *ncalls 等 6 字段。
 不变量：6 个字段在 ExprCoreNs 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：ExprCoreNs。
 生命周期：随 ExprCoreNs；会话/行按入口或池管理。
@@ -87,7 +87,7 @@ C 名映射：ct_ExprTables -> ct_ExprTables。
 类型：ct_ExprWire
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：row
-责任：ExprWire 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 5 字段；实例方法 0、static 0。
+责任：ExprWire 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 5 字段。
 不变量：5 个字段在 ExprCoreNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ExprCoreNs。
 生命周期：随 ExprCoreNs；会话/行按入口或池管理。

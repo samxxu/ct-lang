@@ -7,7 +7,7 @@
 类型：ct_ExprClosure
 文件：selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
-责任：ExprClosure 位于 selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, int cl_stack[16], int cl_pstart[16] 等 9 字段；实例方法 11、static 0。
+责任：ExprClosure 位于 selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, int cl_stack[16], int cl_pstart[16] 等 9 字段。
 不变量：9 个字段在 ExprClosure 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ExprClosure。
 生命周期：随 ExprClosure；会话/行按入口或池管理。

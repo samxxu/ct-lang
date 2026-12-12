@@ -27,7 +27,7 @@ C 名映射：TraitSlot -> TraitSlot。
 类型：ct_TraitSlotNs
 文件：selfhost/ct-ast/semantics/TraitSlot.h.ct
 分类：object
-责任：TraitSlot 位于 selfhost/ct-ast/semantics/TraitSlot.h.ct；字段：struct Symbols *sym；实例方法 5、static 4。
+责任：TraitSlot 位于 selfhost/ct-ast/semantics/TraitSlot.h.ct；字段：struct Symbols *sym。
 不变量：1 个字段在 TraitSlot 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TraitSlot。
 生命周期：随 TraitSlot；会话/行按入口或池管理。

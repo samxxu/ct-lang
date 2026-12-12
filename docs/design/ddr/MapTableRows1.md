@@ -7,7 +7,7 @@
 类型：Call
 文件：selfhost/ct-ast/program/MapTable.h.ct
 分类：row
-责任：Call 位于 selfhost/ct-ast/program/MapTable.h.ct；字段：const char * caller, const char * callee, int line；实例方法 0、static 0。
+责任：Call 位于 selfhost/ct-ast/program/MapTable.h.ct；字段：const char * caller, const char * callee, int line。
 不变量：3 个字段在 MapTable 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：MapTable。
 生命周期：随 MapTable；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：Call -> Call。
 类型：MapBind
 文件：selfhost/ct-ast/program/MapTable.h.ct
 分类：row
-责任：MapBind 位于 selfhost/ct-ast/program/MapTable.h.ct；字段：const char *method, const char **params, int pcap 等 15 字段；实例方法 0、static 0。
+责任：MapBind 位于 selfhost/ct-ast/program/MapTable.h.ct；字段：const char *method, const char **params, int pcap 等 15 字段。
 不变量：15 个字段在 MapTable 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：MapTable。
 生命周期：随 MapTable；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：MapBind -> MapBind。
 类型：MapTable
 文件：selfhost/ct-ast/program/MapTable.h.ct
 分类：row
-责任：MapTable 位于 selfhost/ct-ast/program/MapTable.h.ct；字段：const char *trait, const char *inst, const char *cname 等 20 字段；实例方法 0、static 0。
+责任：MapTable 位于 selfhost/ct-ast/program/MapTable.h.ct；字段：const char *trait, const char *inst, const char *cname 等 20 字段。
 不变量：20 个字段在 MapTable 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：MapTable。
 生命周期：随 MapTable；会话/行按入口或池管理。

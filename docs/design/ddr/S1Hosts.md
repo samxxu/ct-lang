@@ -5,7 +5,7 @@
 类型：TBuilder
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：object
-责任：TBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct BuildContext ctx, struct ct_TbState st, struct ct_TypeBuilder types 等 6 字段；实例方法 14、static 0。
+责任：TBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct BuildContext ctx, struct ct_TbState st, struct ct_TypeBuilder types 等 6 字段。
 不变量：6 个字段在 TBuilder 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TBuilder。
 生命周期：进程内 get() 初始化一次；随 TIR 构建结束复用，不单独 release。
@@ -25,7 +25,7 @@ C 名映射：TBuilder -> TBuilder。
 类型：Parser
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
-责任：Parser 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct ct_ParserWire wire, struct ct_ParserScratch scratch, struct ct_ParseTables tables 等 6 字段；实例方法 1、static 1。
+责任：Parser 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct ct_ParserWire wire, struct ct_ParserScratch scratch, struct ct_ParseTables tables 等 6 字段。
 不变量：6 个字段在 Parser 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Parser。
 生命周期：get() 返回 &g_parse；进程内复用，parse 入口重置 scratch。
@@ -45,7 +45,7 @@ C 名映射：Parser -> Parser。
 类型：LowerSession
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：session
-责任：LowerSession 位于 selfhost/ct-ast/lir/CleanupPlanner.h.ct,selfhost/ct-ast/lir/Lower.h.ct,selfhost/ct-ast/lir/LowerExpr.h.ct,selfhost/ct-ast/lir/LowerSession.h.ct,selfhost/ct-ast/lir/LowerStmt.h.ct,selfhost/ct-ast/lir/LowerTypes.h.ct；字段：struct LowerCursor cursor, struct LowerLoops loops, struct LowerFlags flags 等 7 字段；实例方法 1、static 1。
+责任：LowerSession 位于 selfhost/ct-ast/lir/CleanupPlanner.h.ct,selfhost/ct-ast/lir/Lower.h.ct,selfhost/ct-ast/lir/LowerExpr.h.ct,selfhost/ct-ast/lir/LowerSession.h.ct,selfhost/ct-ast/lir/LowerStmt.h.ct,selfhost/ct-ast/lir/LowerTypes.h.ct；字段：struct LowerCursor cursor, struct LowerLoops loops, struct LowerFlags flags 等 7 字段。
 不变量：7 个字段在 LowerSession 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LowerSession。
 生命周期：每次 lower 入口创建/复用；lw_session_free 释放表。
@@ -65,7 +65,7 @@ C 名映射：LowerSession -> LowerSession。
 类型：LModule
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：object
-责任：LModule 位于 selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：struct ct_lfunc *funcs, int nfuncs, int fcap 等 49 字段；实例方法 24、static 1。
+责任：LModule 位于 selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：struct ct_lfunc *funcs, int nfuncs, int fcap 等 49 字段。
 不变量：49 个字段在 LModule 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：LModule。
 生命周期：get() 返回 &g_lir；进程内复用，reset 清理。

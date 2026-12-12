@@ -7,7 +7,7 @@
 类型：LabelRow
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：row
-责任：LabelRow 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：const char *name, int line, int depth 等 5 字段；实例方法 0、static 0。
+责任：LabelRow 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：const char *name, int line, int depth 等 5 字段。
 不变量：5 个字段在 Stmt 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：LabelRow -> LabelRow。
 类型：ct_StmtDecl
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：row
-责任：StmtDecl 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：int static_decl, int for_init, int decl_attr；实例方法 0、static 0。
+责任：StmtDecl 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：int static_decl, int for_init, int decl_attr。
 不变量：3 个字段在 Stmt 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：ct_StmtDecl -> ct_StmtDecl。
 类型：ct_StmtJump
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：row
-责任：StmtJump 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：int break_base[256], int break_is_switch[256], int nbreak 等 5 字段；实例方法 0、static 0。
+责任：StmtJump 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：int break_base[256], int break_is_switch[256], int nbreak 等 5 字段。
 不变量：5 个字段在 Stmt 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -67,7 +67,7 @@ C 名映射：ct_StmtJump -> ct_StmtJump。
 类型：ct_StmtSlices
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：row
-责任：StmtSlices 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct ct_StmtUninit * uninit, struct ct_StmtControl * control, struct ct_StmtSwitch * switch_ 等 11 字段；实例方法 0、static 0。
+责任：StmtSlices 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct ct_StmtUninit * uninit, struct ct_StmtControl * control, struct ct_StmtSwitch * switch_ 等 11 字段。
 不变量：11 个字段在 Stmt 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -87,7 +87,7 @@ C 名映射：ct_StmtSlices -> ct_StmtSlices。
 类型：ct_StmtWire
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：row
-责任：StmtWire 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 6 字段；实例方法 0、static 0。
+责任：StmtWire 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 6 字段。
 不变量：6 个字段在 Stmt 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。

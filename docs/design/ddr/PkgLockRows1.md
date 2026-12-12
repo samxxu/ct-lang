@@ -7,7 +7,7 @@
 类型：LockParsedRow
 文件：selfhost/ct-ast/pkg/PkgLock.h.ct
 分类：row
-责任：LockParsedRow 位于 selfhost/ct-ast/pkg/PkgLock.h.ct；字段：char *full, const char *bare, char ver[32] 等 7 字段；实例方法 0、static 0。
+责任：LockParsedRow 位于 selfhost/ct-ast/pkg/PkgLock.h.ct；字段：char *full, const char *bare, char ver[32] 等 7 字段。
 不变量：7 个字段在 PkgLockNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：PkgLockNs。
 生命周期：随 PkgLockNs；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：LockParsedRow -> LockParsedRow。
 类型：LockRow
 文件：selfhost/ct-ast/pkg/PkgLock.h.ct
 分类：row
-责任：LockRow 位于 selfhost/ct-ast/pkg/PkgLock.h.ct；字段：const char *name, char ver[32], const char *ns 等 5 字段；实例方法 0、static 0。
+责任：LockRow 位于 selfhost/ct-ast/pkg/PkgLock.h.ct；字段：const char *name, char ver[32], const char *ns 等 5 字段。
 不变量：5 个字段在 PkgLockNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：PkgLockNs。
 生命周期：随 PkgLockNs；会话/行按入口或池管理。
@@ -66,7 +66,7 @@ C 名映射：PkgLock -> PkgLock。
 
 类型：ct_PkgLockNs
 文件：selfhost/ct-ast/pkg/PkgLock.h.ct
-分类：object
+分类：namespace
 责任：PkgLockNs 是 selfhost/ct-ast/pkg/PkgLock.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_PkgStoreNs 提供。
 不变量：不持有状态；不复制 ct_PkgStoreNs 的字段；只做纯转发或名称锚点。
 状态归属：ct_PkgStoreNs。

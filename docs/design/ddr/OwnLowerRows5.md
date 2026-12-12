@@ -7,7 +7,7 @@
 类型：sb_field_row
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：row
-责任：SbFieldRow 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：const char *path, int owner, int depth 等 4 字段；实例方法 0、static 0。
+责任：SbFieldRow 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：const char *path, int owner, int depth 等 4 字段。
 不变量：4 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
@@ -27,7 +27,7 @@ C 名映射：sb_field_row -> sb_field_row。
 类型：sb_live_row
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：row
-责任：SbLiveRow 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：const char *name, const char *type, int own 等 4 字段；实例方法 0、static 0。
+责任：SbLiveRow 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：const char *name, const char *type, int own 等 4 字段。
 不变量：4 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
@@ -47,7 +47,7 @@ C 名映射：sb_live_row -> sb_live_row。
 类型：sb_local_row
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：row
-责任：SbLocalRow 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：const char *name, const char *type, int param 等 4 字段；实例方法 0、static 0。
+责任：SbLocalRow 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：const char *name, const char *type, int param 等 4 字段。
 不变量：4 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。

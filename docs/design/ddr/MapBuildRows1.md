@@ -7,7 +7,7 @@
 类型：MapBuild
 文件：selfhost/ct-ast/grammar/MapBuild.h.ct
 分类：session
-责任：MapBuild 位于 selfhost/ct-ast/grammar/MapBuild.h.ct；字段：struct Lexer *lex, struct TokenStream stream, struct ParseSupport *sup 等 9 字段；实例方法 1、static 1。
+责任：MapBuild 位于 selfhost/ct-ast/grammar/MapBuild.h.ct；字段：struct Lexer *lex, struct TokenStream stream, struct ParseSupport *sup 等 9 字段。
 不变量：9 个字段在 MapBuild 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：MapBuild。
 生命周期：随 MapBuild；会话/行按入口或池管理。
@@ -26,7 +26,7 @@ C 名映射：MapBuild -> MapBuild。
 
 类型：ct_MapBuildNs
 文件：selfhost/ct-ast/grammar/MapBuild.h.ct
-分类：object
+分类：namespace
 责任：MapBuildNs 是 selfhost/ct-ast/grammar/MapBuild.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 MapBuildNs 提供。
 不变量：不持有状态；不复制 MapBuildNs 的字段；只做纯转发或名称锚点。
 状态归属：MapBuildNs。

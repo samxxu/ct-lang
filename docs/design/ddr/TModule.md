@@ -5,7 +5,7 @@
 类型：TModule
 文件：selfhost/ct-ast/tir/TModule.h.ct, selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：object
-责任：TModule 位于 selfhost/ct-ast/tir/TModule.h.ct,selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct TirPools pools, struct TirBody body, struct TirAdt adt 等 6 字段；实例方法 44、static 5。
+责任：TModule 位于 selfhost/ct-ast/tir/TModule.h.ct,selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct TirPools pools, struct TirBody body, struct TirAdt adt 等 6 字段。
 不变量：6 个字段在 TModule 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TModule。
 生命周期：get() 返回 &g_tir；进程内初始化一次，跨编译单元复用；dispose 归 S1 迁移完成后按调用方决定，不新增 singleton。
@@ -25,7 +25,7 @@ C 名映射：TModule -> TModule。
 类型：TGraph
 文件：selfhost/ct-ast/tir/TGraph.h.ct
 分类：row
-责任：TGraph 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：struct ct_tnode *nodes, int nnodes, int ncap 等 6 字段；实例方法 5、static 1。
+责任：TGraph 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：struct ct_tnode *nodes, int nnodes, int ncap 等 6 字段。
 不变量：6 个字段在 TModule 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：TModule。
 生命周期：随 TModule 初始化；dispose 由 TModule 迁移后的生命周期统一调用。
@@ -45,7 +45,7 @@ C 名映射：TGraph -> TGraph。
 类型：TirPools
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
-责任：TirPools 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct ct_tunit *units, int nunits, int ucap 等 15 字段；实例方法 0、static 0。
+责任：TirPools 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct ct_tunit *units, int nunits, int ucap 等 15 字段。
 不变量：15 个字段在 TModule 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：TModule。
 生命周期：随 TModule 创建/释放；不单独 free。
@@ -65,7 +65,7 @@ C 名映射：TirPools -> TirPools。
 类型：TirBody
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
-责任：TirBody 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct ct_tscope *scopes, int nscopes, int sccap 等 15 字段；实例方法 0、static 0。
+责任：TirBody 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct ct_tscope *scopes, int nscopes, int sccap 等 15 字段。
 不变量：15 个字段在 TModule 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放。
@@ -85,7 +85,7 @@ C 名映射：TirBody -> TirBody。
 类型：TirAdt
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
-责任：TirAdt 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct ct_tstruct *structs, int nstructs, int stcap 等 9 字段；实例方法 0、static 0。
+责任：TirAdt 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct ct_tstruct *structs, int nstructs, int stcap 等 9 字段。
 不变量：9 个字段在 TModule 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：TModule。
 生命周期：随 TModule。
@@ -105,7 +105,7 @@ C 名映射：TirAdt -> TirAdt。
 类型：TirFiles
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
-责任：TirFiles 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：const char **files, int nfiles, int fcap；实例方法 0、static 0。
+责任：TirFiles 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：const char **files, int nfiles, int fcap。
 不变量：3 个字段在 TModule 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：TModule。
 生命周期：随 TModule。
@@ -125,7 +125,7 @@ C 名映射：TirFiles -> TirFiles。
 类型：TirStats
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
-责任：TirStats 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int stat_fallback_type, int stat_unknown_target, int stat_void_expr 等 10 字段；实例方法 0、static 0。
+责任：TirStats 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int stat_fallback_type, int stat_unknown_target, int stat_void_expr 等 10 字段。
 不变量：10 个字段在 TModule 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TModule。
 生命周期：随 TModule；不单独重置。

@@ -7,7 +7,7 @@
 类型：ct_ParseUnitOpts
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：row
-责任：ParseUnitOpts 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：int unit, int c_strict, const char *path；实例方法 0、static 0。
+责任：ParseUnitOpts 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：int unit, int c_strict, const char *path。
 不变量：3 个字段在 PuFail 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：PuFail。
 生命周期：随 PuFail；会话/行按入口或池管理。

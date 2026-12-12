@@ -7,7 +7,7 @@
 类型：ct_EmitCall
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitCall 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+责任：EmitCall 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
 不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -27,7 +27,7 @@ C 名映射：ct_EmitCall -> ct_EmitCall。
 类型：ct_EmitCallTail
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：value
-责任：EmitCallTail 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+责任：EmitCallTail 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
 不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -47,7 +47,7 @@ C 名映射：ct_EmitCallTail -> ct_EmitCallTail。
 类型：ct_EmitClosure
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：value
-责任：EmitClosure 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+责任：EmitClosure 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
 不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -67,7 +67,7 @@ C 名映射：ct_EmitClosure -> ct_EmitClosure。
 类型：ct_EmitCond
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitCond 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+责任：EmitCond 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
 不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -87,7 +87,7 @@ C 名映射：ct_EmitCond -> ct_EmitCond。
 类型：ct_EmitControl
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitControl 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+责任：EmitControl 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
 不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -107,7 +107,7 @@ C 名映射：ct_EmitControl -> ct_EmitControl。
 类型：ct_EmitExpr
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitExpr 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e, int bypass_node；实例方法 1、static 0。
+责任：EmitExpr 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e, int bypass_node。
 不变量：2 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -127,7 +127,7 @@ C 名映射：ct_EmitExpr -> ct_EmitExpr。
 类型：ct_EmitExprKind
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitExprKind 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+责任：EmitExprKind 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
 不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -147,7 +147,7 @@ C 名映射：ct_EmitExprKind -> ct_EmitExprKind。
 类型：ct_EmitFunc
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
-责任：EmitFunc 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e；实例方法 1、static 0。
+责任：EmitFunc 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
 不变量：1 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。

@@ -7,7 +7,7 @@
 类型：ct_LexToken
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
-责任：LexToken 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：int tok, TokView tokstr, long toknum 等 8 字段；实例方法 0、static 0。
+责任：LexToken 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：int tok, TokView tokstr, long toknum 等 8 字段。
 不变量：8 个字段在 LexerNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LexerNs。
 生命周期：随 LexerNs；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：ct_LexToken -> ct_LexToken。
 类型：ct_LexView
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
-责任：LexView 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char * src, int srclen, int pos 等 17 字段；实例方法 0、static 0。
+责任：LexView 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char * src, int srclen, int pos 等 17 字段。
 不变量：17 个字段在 LexerNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LexerNs。
 生命周期：随 LexerNs；会话/行按入口或池管理。
@@ -46,7 +46,7 @@ C 名映射：ct_LexView -> ct_LexView。
 
 类型：ct_LexerNs
 文件：selfhost/ct-ast/lex/Lexer.h.ct
-分类：object
+分类：namespace
 责任：LexerNs 是 selfhost/ct-ast/lex/Lexer.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LexerNs 提供。
 不变量：不持有状态；不复制 LexerNs 的字段；只做纯转发或名称锚点。
 状态归属：LexerNs。
@@ -67,7 +67,7 @@ C 名映射：ct_LexerNs -> ct_LexerNs。
 类型：ct_LockBuffer
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：row
-责任：LockBuffer 位于 selfhost/ct-ast/pkg/PkgText.h.ct；字段：char *buf, int cap, int len 等 4 字段；实例方法 0、static 0。
+责任：LockBuffer 位于 selfhost/ct-ast/pkg/PkgText.h.ct；字段：char *buf, int cap, int len 等 4 字段。
 不变量：4 个字段在 PkgStore 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：PkgStore。
 生命周期：随 PkgStore；会话/行按入口或池管理。
@@ -87,7 +87,7 @@ C 名映射：ct_LockBuffer -> ct_LockBuffer。
 类型：ct_ModuleBuild
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：value
-责任：ModuleBuild 位于 selfhost/ct-ast/build/Module.h.ct；字段：void *m；实例方法 2、static 0。
+责任：ModuleBuild 位于 selfhost/ct-ast/build/Module.h.ct；字段：void *m。
 不变量：1 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module (g_mslices; ct_ModuleBuild is one of its slice objects)；会话/行按入口或池管理。
@@ -107,7 +107,7 @@ C 名映射：ct_ModuleBuild -> ct_ModuleBuild。
 类型：ct_ModuleCc
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
-责任：ModuleCc 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m；实例方法 3、static 0。
+责任：ModuleCc 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m。
 不变量：1 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
@@ -127,7 +127,7 @@ C 名映射：ct_ModuleCc -> ct_ModuleCc。
 类型：ct_ModuleFinish
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
-责任：ModuleFinish 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m；实例方法 4、static 0。
+责任：ModuleFinish 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m。
 不变量：1 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
@@ -147,7 +147,7 @@ C 名映射：ct_ModuleFinish -> ct_ModuleFinish。
 类型：ct_ModuleLayout
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
-责任：ModuleLayout 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m；实例方法 8、static 0。
+责任：ModuleLayout 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m。
 不变量：1 个字段在 Module 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。

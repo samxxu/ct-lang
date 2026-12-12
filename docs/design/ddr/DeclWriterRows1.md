@@ -7,7 +7,7 @@
 类型：DeclWriter
 文件：selfhost/ct-ast/emit/DeclWriter.h.ct
 分类：value
-责任：DeclWriter 位于 selfhost/ct-ast/emit/DeclWriter.h.ct；字段：struct WriterContext * ctx, const char * life_proto_seen[256], int nlife_proto 等 7 字段；实例方法 49、static 0。
+责任：DeclWriter 位于 selfhost/ct-ast/emit/DeclWriter.h.ct；字段：struct WriterContext * ctx, const char * life_proto_seen[256], int nlife_proto 等 7 字段。
 不变量：7 个字段在 ct_EmitCfg 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：ct_EmitCfg。
 生命周期：随 ct_EmitCfg；会话/行按入口或池管理。

@@ -7,7 +7,7 @@
 类型：String
 文件：lib/core/String.h.ct,lib/core/utf16/U16String.h.ct
 分类：value
-责任：String 位于 lib/core/String.h.ct,lib/core/utf16/U16String.h.ct；字段：char *ptr, int len；实例方法 1、static 1。
+责任：String 位于 lib/core/String.h.ct,lib/core/utf16/U16String.h.ct；字段：char *ptr, int len。
 不变量：2 个字段在 String 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：String。
 生命周期：随 String；会话/行按入口或池管理。

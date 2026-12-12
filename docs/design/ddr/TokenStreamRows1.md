@@ -7,7 +7,7 @@
 类型：TokenStream
 文件：selfhost/ct-ast/lex/TokenStream.h.ct
 分类：object
-责任：TokenStream 位于 selfhost/ct-ast/lex/TokenStream.h.ct；字段：struct Lexer *lex, int marked, struct ct_TsSnap snap 等 5 字段；实例方法 56、static 1。
+责任：TokenStream 位于 selfhost/ct-ast/lex/TokenStream.h.ct；字段：struct Lexer *lex, int marked, struct ct_TsSnap snap 等 5 字段。
 不变量：5 个字段在 caller-owned value 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：caller-owned value。
 生命周期：随 caller-owned value (embedded as `<host>.stream` in TypeCheck/Driver/Parser/MapBuild/ParseSupport/StmtCore/ExprCore; ParseUnit holds `static struct TokenStream g_pe_stream`)；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：TokenStream -> TokenStream。
 类型：ct_TsSnap
 文件：selfhost/ct-ast/lex/TokenStream.h.ct
 分类：row
-责任：TsSnap 位于 selfhost/ct-ast/lex/TokenStream.h.ct；字段：int pos, int line, int bol 等 15 字段；实例方法 0、static 0。
+责任：TsSnap 位于 selfhost/ct-ast/lex/TokenStream.h.ct；字段：int pos, int line, int bol 等 15 字段。
 不变量：15 个字段在 TokenStream 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：TokenStream。
 生命周期：随 TokenStream；会话/行按入口或池管理。

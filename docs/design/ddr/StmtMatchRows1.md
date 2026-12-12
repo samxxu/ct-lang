@@ -7,7 +7,7 @@
 类型：PatBind
 文件：selfhost/ct-ast/grammar/StmtMatch.h.ct
 分类：row
-责任：PatBind 位于 selfhost/ct-ast/grammar/StmtMatch.h.ct；字段：const char * name, const char * type, const char * path；实例方法 0、static 0。
+责任：PatBind 位于 selfhost/ct-ast/grammar/StmtMatch.h.ct；字段：const char * name, const char * type, const char * path。
 不变量：3 个字段在 Stmt 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：PatBind -> PatBind。
 类型：PatCtx
 文件：selfhost/ct-ast/grammar/StmtMatch.h.ct
 分类：row
-责任：PatCtx 位于 selfhost/ct-ast/grammar/StmtMatch.h.ct；字段：int adt, const char * subject_type, int is_ptr 等 16 字段；实例方法 0、static 0。
+责任：PatCtx 位于 selfhost/ct-ast/grammar/StmtMatch.h.ct；字段：int adt, const char * subject_type, int is_ptr 等 16 字段。
 不变量：16 个字段在 Stmt 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：PatCtx -> PatCtx。
 类型：PatGroup
 文件：selfhost/ct-ast/grammar/StmtMatch.h.ct
 分类：object
-责任：PatGroup 位于 selfhost/ct-ast/grammar/StmtMatch.h.ct；字段：char * conds, int condlen, int condcap 等 11 字段；实例方法 12、static 0。
+责任：PatGroup 位于 selfhost/ct-ast/grammar/StmtMatch.h.ct；字段：char * conds, int condlen, int condcap 等 11 字段。
 不变量：11 个字段在 PatGroup 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：PatGroup。
 生命周期：随 PatGroup；会话/行按入口或池管理。

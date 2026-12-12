@@ -26,7 +26,7 @@ C 名映射：ExprTypeText -> ExprTypeText。
 
 类型：ct_ExprTypeTextNs
 文件：selfhost/ct-ast/grammar/ExprTypeText.h.ct
-分类：object
+分类：namespace
 责任：ExprTypeTextNs 是 selfhost/ct-ast/grammar/ExprTypeText.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ExprTypeTextNs 提供。
 不变量：不持有状态；不复制 ExprTypeTextNs 的字段；只做纯转发或名称锚点。
 状态归属：ExprTypeTextNs。
@@ -46,7 +46,7 @@ C 名映射：ct_ExprTypeTextNs -> ct_ExprTypeTextNs。
 
 类型：ct_ExprTypeTextSubstNs
 文件：selfhost/ct-ast/grammar/ExprTypeText.h.ct
-分类：object
+分类：namespace
 责任：ExprTypeTextSubstNs 是 selfhost/ct-ast/grammar/ExprTypeText.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ExprTypeTextSubstNs 提供。
 不变量：不持有状态；不复制 ExprTypeTextSubstNs 的字段；只做纯转发或名称锚点。
 状态归属：ExprTypeTextSubstNs。

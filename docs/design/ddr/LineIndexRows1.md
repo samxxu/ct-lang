@@ -7,7 +7,7 @@
 类型：LineIndex
 文件：selfhost/ct-ast/source/LineIndex.h.ct
 分类：object
-责任：LineIndex 位于 selfhost/ct-ast/source/LineIndex.h.ct；字段：int *starts, int count, int cap 等 4 字段；实例方法 6、static 0。
+责任：LineIndex 位于 selfhost/ct-ast/source/LineIndex.h.ct；字段：int *starts, int count, int cap 等 4 字段。
 不变量：4 个字段在 LineIndex 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：LineIndex。
 生命周期：随 LineIndex；会话/行按入口或池管理。

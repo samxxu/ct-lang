@@ -7,7 +7,7 @@
 类型：ct_ExprOptional
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprOptional.h.ct
 分类：object
-责任：ExprOptional 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprOptional.h.ct；字段：struct Expr * e；实例方法 6、static 2。
+责任：ExprOptional 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprOptional.h.ct；字段：struct Expr * e。
 不变量：1 个字段在 ExprOptional 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ExprOptional。
 生命周期：随 ExprOptional；会话/行按入口或池管理。

@@ -7,7 +7,7 @@
 类型：Stmt
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct,selfhost/ct-ast/grammar/StmtMatch.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct
 分类：object
-责任：Stmt 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct,selfhost/ct-ast/grammar/StmtMatch.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct；字段：struct ct_StmtWire wire, struct ct_StmtJump jump, struct ct_StmtDecl decl 等 4 字段；实例方法 1、static 1。
+责任：Stmt 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct,selfhost/ct-ast/grammar/StmtMatch.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct；字段：struct ct_StmtWire wire, struct ct_StmtJump jump, struct ct_StmtDecl decl 等 4 字段。
 不变量：4 个字段在 Stmt 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Stmt。
 生命周期：随 Stmt (g_pat owner per shared-state.tsv; ct_MatchArmNs, ct_MatchGroupNs and ct_StmtMatchNs are non-owners; g_stmt is Stmt's own singleton)；会话/行按入口或池管理。

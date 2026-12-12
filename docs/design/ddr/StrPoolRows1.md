@@ -7,7 +7,7 @@
 类型：StrPool
 文件：selfhost/ct-ast/ast/StrPool.h.ct
 分类：row
-责任：StrPool 位于 selfhost/ct-ast/ast/StrPool.h.ct；字段：char *pool, int len, int cap；实例方法 0、static 0。
+责任：StrPool 位于 selfhost/ct-ast/ast/StrPool.h.ct；字段：char *pool, int len, int cap。
 不变量：3 个字段在 StrPool 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：StrPool。
 生命周期：随 StrPool (ct_StrPoolNs owns g_strpool; that namespace's singleton-instance row targets StrPool, so the singleton lives on the namespace row, not on this record)；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：StrPool -> StrPool。
 类型：ct_StrPoolNs
 文件：selfhost/ct-ast/ast/StrPool.h.ct
 分类：object
-责任：StrPool 位于 selfhost/ct-ast/ast/StrPool.h.ct；字段：char *pool, int len, int cap；实例方法 4、static 1。
+责任：StrPool 位于 selfhost/ct-ast/ast/StrPool.h.ct；字段：char *pool, int len, int cap。
 不变量：3 个字段在 StrPool 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：StrPool。
 生命周期：随 StrPool；会话/行按入口或池管理。

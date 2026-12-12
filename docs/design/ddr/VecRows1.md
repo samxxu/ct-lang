@@ -7,7 +7,7 @@
 类型：Map
 文件：lib/core/String.h.ct,lib/core/Vec.h.ct
 分类：value
-责任：Map 位于 lib/core/String.h.ct,lib/core/Vec.h.ct；字段：struct ct_buf *h；实例方法 1、static 1。
+责任：Map 位于 lib/core/String.h.ct,lib/core/Vec.h.ct；字段：struct ct_buf *h。
 不变量：1 个字段在 Map 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Map。
 生命周期：随 Map；会话/行按入口或池管理。

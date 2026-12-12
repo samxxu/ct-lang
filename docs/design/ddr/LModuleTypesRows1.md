@@ -7,7 +7,7 @@
 类型：LMapRow
 文件：selfhost/ct-ast/lir/LModuleTypes.h.ct
 分类：row
-责任：LMapRow 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int kind, int unit, int parent 等 11 字段；实例方法 0、static 0。
+责任：LMapRow 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int kind, int unit, int parent 等 11 字段。
 不变量：11 个字段在 LModule 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：LModuleTypes -> LModuleTypes。
 类型：LSpellRow
 文件：selfhost/ct-ast/lir/LModuleTypes.h.ct
 分类：row
-责任：LSpellRow 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int kind, int unit, int node 等 9 字段；实例方法 0、static 0。
+责任：LSpellRow 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int kind, int unit, int node 等 9 字段。
 不变量：9 个字段在 LModule 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；会话/行按入口或池管理。

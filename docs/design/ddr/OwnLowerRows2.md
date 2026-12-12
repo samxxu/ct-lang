@@ -26,7 +26,7 @@ C 名映射：ct_OwnBlock -> ct_OwnBlock。
 
 类型：ct_OwnClass
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
-分类：object
+分类：namespace
 责任：OwnClass 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 OwnClass 提供。
 不变量：不持有状态；不复制 OwnClass 的字段；只做纯转发或名称锚点。
 状态归属：OwnClass。
@@ -67,7 +67,7 @@ C 名映射：ct_OwnFind -> ct_OwnFind。
 类型：ct_OwnHost
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：object
-责任：OwnHost 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：void * ctx, struct Arena * arena, struct Symbols * sym 等 26 字段；实例方法 12、static 0。
+责任：OwnHost 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：void * ctx, struct Arena * arena, struct Symbols * sym 等 26 字段。
 不变量：26 个字段在 Emitter 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由 lower/own 入口创建，行型随池。
@@ -87,7 +87,7 @@ C 名映射：ct_OwnHost -> ct_OwnHost。
 类型：ct_OwnPlanner
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：object
-责任：OwnPlanner 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：void * rows, struct ct_OwnHost * host, int decision 等 4 字段；实例方法 9、static 1。
+责任：OwnPlanner 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：void * rows, struct ct_OwnHost * host, int decision 等 4 字段。
 不变量：4 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
@@ -127,7 +127,7 @@ C 名映射：ct_OwnRet -> ct_OwnRet。
 类型：ct_OwnRows
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：object
-责任：OwnRows 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner；实例方法 12、static 1。
+责任：OwnRows 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner。
 不变量：1 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
@@ -147,7 +147,7 @@ C 名映射：ct_OwnRows -> ct_OwnRows。
 类型：ct_OwnRowsPush
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：object
-责任：OwnRowsPush 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner；实例方法 11、static 1。
+责任：OwnRowsPush 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：struct ct_OwnPlanner *owner。
 不变量：1 个字段在 ct_OwnPlanner 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_OwnPlanner。
 生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。

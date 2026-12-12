@@ -27,7 +27,7 @@ C 名映射：Sh -> Sh。
 类型：ct_ScratchNs
 文件：selfhost/ct-ast/source/Sh.h.ct
 分类：namespace
-责任：Scratch 位于 selfhost/ct-ast/source/Sh.h.ct；字段：Vec<char *> g_scratch；实例方法 9、static 1。
+责任：Scratch 位于 selfhost/ct-ast/source/Sh.h.ct；字段：Vec<char *> g_scratch。
 不变量：1 个字段在 Scratch 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Scratch。
 生命周期：随 Scratch；会话/行按入口或池管理。
@@ -46,7 +46,7 @@ C 名映射：ct_ScratchNs -> ct_ScratchNs。
 
 类型：ct_TextNs
 文件：selfhost/ct-ast/source/Sh.h.ct
-分类：object
+分类：namespace
 责任：TextNs 是 selfhost/ct-ast/source/Sh.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 TextNs 提供。
 不变量：不持有状态；不复制 TextNs 的字段；只做纯转发或名称锚点。
 状态归属：TextNs。

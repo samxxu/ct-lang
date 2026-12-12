@@ -7,7 +7,7 @@
 类型：ct_ParseBody
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
-责任：ParseBody 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段；实例方法 15、static 0。
+责任：ParseBody 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段。
 不变量：5 个字段在 ParseBody 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ParseBody。
 生命周期：随 ParseBody；会话型由 parse 入口重置，行型随池。
@@ -27,7 +27,7 @@ C 名映射：ct_ParseBody -> ct_ParseBody。
 类型：ct_ParseDecl
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
-责任：ParseDecl 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p；实例方法 12、static 0。
+责任：ParseDecl 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p。
 不变量：1 个字段在 ParseDecl 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ParseDecl。
 生命周期：随 ParseDecl；会话型由 parse 入口重置，行型随池。
@@ -47,7 +47,7 @@ C 名映射：ct_ParseDecl -> ct_ParseDecl。
 类型：ct_ParseEnum
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
-责任：ParseEnum 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段；实例方法 6、static 0。
+责任：ParseEnum 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段。
 不变量：5 个字段在 ParseEnum 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ParseEnum。
 生命周期：随 ParseEnum；会话型由 parse 入口重置，行型随池。
@@ -67,7 +67,7 @@ C 名映射：ct_ParseEnum -> ct_ParseEnum。
 类型：ct_ParseGeneric
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
-责任：ParseGeneric 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseEnum *en 等 5 字段；实例方法 8、static 0。
+责任：ParseGeneric 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseEnum *en 等 5 字段。
 不变量：5 个字段在 ParseGeneric 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ParseGeneric。
 生命周期：随 ParseGeneric；会话型由 parse 入口重置，行型随池。
@@ -87,7 +87,7 @@ C 名映射：ct_ParseGeneric -> ct_ParseGeneric。
 类型：ct_ParseImpl
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
-责任：ParseImpl 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段；实例方法 16、static 0。
+责任：ParseImpl 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段。
 不变量：5 个字段在 ParseImpl 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ParseImpl。
 生命周期：随 ParseImpl；会话型由 parse 入口重置，行型随池。
@@ -107,7 +107,7 @@ C 名映射：ct_ParseImpl -> ct_ParseImpl。
 类型：ct_ParseSlices
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
-责任：ParseSlices 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen, struct ct_ParseEnum *en 等 5 字段；实例方法 0、static 0。
+责任：ParseSlices 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen, struct ct_ParseEnum *en 等 5 字段。
 不变量：5 个字段在 Parser 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Parser。
 生命周期：随 Parser；会话型由 parse 入口重置，行型随池。
@@ -127,7 +127,7 @@ C 名映射：ct_ParseSlices -> ct_ParseSlices。
 类型：ct_ParseState
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
-责任：ParseState 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：int *build_mode, int *check_mode, int types_mode 等 17 字段；实例方法 0、static 0。
+责任：ParseState 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：int *build_mode, int *check_mode, int types_mode 等 17 字段。
 不变量：17 个字段在 Parser 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Parser。
 生命周期：随 Parser；会话型由 parse 入口重置，行型随池。
@@ -147,7 +147,7 @@ C 名映射：ct_ParseState -> ct_ParseState。
 类型：ct_ParseTables
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
-责任：ParseTables 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：const char **rels, int nrels, struct Call *calls 等 9 字段；实例方法 0、static 0。
+责任：ParseTables 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：const char **rels, int nrels, struct Call *calls 等 9 字段。
 不变量：9 个字段在 Parser 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Parser。
 生命周期：随 Parser；会话型由 parse 入口重置，行型随池。

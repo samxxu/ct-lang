@@ -7,7 +7,7 @@
 类型：ct_ExprTypeParse
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct
 分类：session
-责任：ExprTypeParse 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct；字段：struct Expr *e, struct TypeSpelling spelling；实例方法 7、static 3。
+责任：ExprTypeParse 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct；字段：struct Expr *e, struct TypeSpelling spelling。
 不变量：2 个字段在 Expr 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：Expr。
 生命周期：随 Expr (owner of the g_expr_inst_override cluster; ct_ExprTypeParse is a non-owner viewer)；会话/行按入口或池管理。

@@ -7,7 +7,7 @@
 类型：ct_PsWire
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
-责任：PsWire 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 5 字段；实例方法 0、static 0。
+责任：PsWire 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 5 字段。
 不变量：5 个字段在 ct_PsSem 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。

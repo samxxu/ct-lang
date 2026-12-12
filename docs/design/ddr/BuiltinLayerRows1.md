@@ -7,7 +7,7 @@
 类型：BuiltinLayer
 文件：selfhost/ct-ast/build/BuiltinLayer.h.ct
 分类：object
-责任：BuiltinLayer 位于 selfhost/ct-ast/build/BuiltinLayer.h.ct；字段：int unit[9], int live[9], int n；实例方法 9、static 3。
+责任：BuiltinLayer 位于 selfhost/ct-ast/build/BuiltinLayer.h.ct；字段：int unit[9], int live[9], int n。
 不变量：3 个字段在 BuiltinLayer 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：BuiltinLayer。
 生命周期：随 BuiltinLayer；会话/行按入口或池管理。
@@ -27,7 +27,7 @@ C 名映射：BuiltinLayer -> BuiltinLayer。
 类型：ct_BuiltinLayerNs
 文件：selfhost/ct-ast/build/BuiltinLayer.h.ct
 分类：object
-责任：BuiltinLayer 位于 selfhost/ct-ast/build/BuiltinLayer.h.ct；字段：int unit[9], int live[9], int n；实例方法 9、static 3。
+责任：BuiltinLayer 位于 selfhost/ct-ast/build/BuiltinLayer.h.ct；字段：int unit[9], int live[9], int n。
 不变量：3 个字段在 BuiltinLayer 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：BuiltinLayer。
 生命周期：随 BuiltinLayer；会话/行按入口或池管理。

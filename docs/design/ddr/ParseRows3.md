@@ -7,7 +7,7 @@
 类型：ct_PsOwnHooks
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
-责任：PsOwnHooks 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：void *env, int (*own_reserve)(void *env, int n), int (*mark_owned)(void *env, int n, int line) 等 12 字段；实例方法 0、static 0。
+责任：PsOwnHooks 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：void *env, int (*own_reserve)(void *env, int n), int (*mark_owned)(void *env, int n, int line) 等 12 字段。
 不变量：12 个字段在 ct_PsSem 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
@@ -26,7 +26,7 @@ C 名映射：ct_PsOwnHooks -> ct_PsOwnHooks。
 
 类型：ct_PsOwnNs
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
-分类：object
+分类：namespace
 责任：PsOwnNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 ct_PsSem 提供。
 不变量：不持有状态；不复制 ct_PsSem 的字段；只做纯转发或名称锚点。
 状态归属：ct_PsSem。
@@ -47,7 +47,7 @@ C 名映射：ct_PsOwnNs -> ct_PsOwnNs。
 类型：ct_PsProbeNs
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：namespace
-责任：PsProbe 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct ct_PsSem *owner；实例方法 6、static 1。
+责任：PsProbe 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct ct_PsSem *owner。
 不变量：1 个字段在 ct_PsSem 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
@@ -67,7 +67,7 @@ C 名映射：ct_PsProbeNs -> ct_PsProbeNs。
 类型：ct_PsSem
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：object
-责任：PsSem 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct ct_PsOwnHooks *own, struct ct_PsLeakHooks *leak, struct ct_PsMemProbe *probe 等 5 字段；实例方法 9、static 2。
+责任：PsSem 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct ct_PsOwnHooks *own, struct ct_PsLeakHooks *leak, struct ct_PsMemProbe *probe 等 5 字段。
 不变量：5 个字段在 ct_PsSem 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
@@ -87,7 +87,7 @@ C 名映射：ct_PsSem -> ct_PsSem。
 类型：ct_PsTyExtra
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
-责任：PsTyExtra 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：void *env, int (*maybe_box)(void *env, int n, const char *trait, int addr), const char *(*last_error)(void *env) 等 10 字段；实例方法 0、static 0。
+责任：PsTyExtra 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：void *env, int (*maybe_box)(void *env, int n, const char *trait, int addr), const char *(*last_error)(void *env) 等 10 字段。
 不变量：10 个字段在 ct_PsSem 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
@@ -107,7 +107,7 @@ C 名映射：ct_PsTyExtra -> ct_PsTyExtra。
 类型：ct_PsTyHooks
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
-责任：PsTyHooks 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：void *env, int (*expr_type_text)(void *env, int n, const char **out), int (*expr_type)(void *env, int n, char *out, int cap) 等 9 字段；实例方法 0、static 0。
+责任：PsTyHooks 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：void *env, int (*expr_type_text)(void *env, int n, const char **out), int (*expr_type)(void *env, int n, char *out, int cap) 等 9 字段。
 不变量：9 个字段在 ct_PsSem 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
@@ -127,7 +127,7 @@ C 名映射：ct_PsTyHooks -> ct_PsTyHooks。
 类型：ct_PsTyNs
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：namespace
-责任：PsTy 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct ct_PsSem *owner；实例方法 8、static 1。
+责任：PsTy 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct ct_PsSem *owner。
 不变量：1 个字段在 ct_PsSem 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
@@ -147,7 +147,7 @@ C 名映射：ct_PsTyNs -> ct_PsTyNs。
 类型：ct_PsUtilNs
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：namespace
-责任：PsUtil 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：const char *g_unit_path；实例方法 4、static 1。
+责任：PsUtil 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：const char *g_unit_path。
 不变量：1 个字段在 PsUtil 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：PsUtil。
 生命周期：随 PsUtil；会话型由 parse 入口重置，行型随池。

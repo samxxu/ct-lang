@@ -6,7 +6,7 @@
 
 类型：ct_LmodBase
 文件：selfhost/ct-ast/lir/LModule.h.ct
-分类：object
+分类：namespace
 责任：LmodBase 是 selfhost/ct-ast/lir/LModule.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 LmodBase 提供。
 不变量：不持有状态；不复制 LmodBase 的字段；只做纯转发或名称锚点。
 状态归属：LmodBase。
@@ -27,7 +27,7 @@ C 名映射：ct_LmodBase -> ct_LmodBase。
 类型：ct_lshellrow
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
-责任：LShellRow 位于 selfhost/ct-ast/lir/LModule.h.ct；字段：int kind, int unit, int node 等 6 字段；实例方法 0、static 0。
+责任：LShellRow 位于 selfhost/ct-ast/lir/LModule.h.ct；字段：int kind, int unit, int node 等 6 字段。
 不变量：6 个字段在 LModule 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：LModule。
 生命周期：随 LModule；会话/行按入口或池管理。

@@ -27,7 +27,7 @@ C 名映射：CheckEntry -> CheckEntry。
 类型：ct_CheckEntryNs
 文件：selfhost/ct-ast/semantics/CheckEntry.h.ct
 分类：session
-责任：CheckOpts 位于 selfhost/ct-ast/semantics/CheckEntry.h.ct；字段：struct Program *program, int check_mode, int types_level 等 5 字段；实例方法 7、static 0。
+责任：CheckOpts 位于 selfhost/ct-ast/semantics/CheckEntry.h.ct；字段：struct Program *program, int check_mode, int types_level 等 5 字段。
 不变量：5 个字段在 ct_CheckOpts 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_CheckOpts。
 生命周期：随 ct_CheckOpts；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：ct_CheckOpts -> ct_CheckEntryNs。
 类型：ct_CheckOpts
 文件：selfhost/ct-ast/semantics/CheckEntry.h.ct
 分类：session
-责任：CheckOpts 位于 selfhost/ct-ast/semantics/CheckEntry.h.ct；字段：struct Program *program, int check_mode, int types_level 等 5 字段；实例方法 8、static 0。
+责任：CheckOpts 位于 selfhost/ct-ast/semantics/CheckEntry.h.ct；字段：struct Program *program, int check_mode, int types_level 等 5 字段。
 不变量：5 个字段在 ct_CheckOpts 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_CheckOpts。
 生命周期：随 ct_CheckOpts；会话/行按入口或池管理。
@@ -67,7 +67,7 @@ C 名映射：ct_CheckOpts -> ct_CheckOpts。
 类型：ct_CheckPoint
 文件：selfhost/ct-ast/semantics/CheckEntry.h.ct
 分类：row
-责任：CheckPoint 位于 selfhost/ct-ast/semantics/CheckEntry.h.ct；字段：int units, int check_mode, int types_level 等 7 字段；实例方法 0、static 0。
+责任：CheckPoint 位于 selfhost/ct-ast/semantics/CheckEntry.h.ct；字段：int units, int check_mode, int types_level 等 7 字段。
 不变量：7 个字段在 ct_CheckOpts 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_CheckOpts。
 生命周期：随 ct_CheckOpts；会话/行按入口或池管理。

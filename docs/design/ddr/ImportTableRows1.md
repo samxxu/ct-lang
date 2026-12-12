@@ -7,7 +7,7 @@
 类型：ImportTable
 文件：selfhost/ct-ast/program/ImportTable.h.ct
 分类：row
-责任：ImportTable 位于 selfhost/ct-ast/program/ImportTable.h.ct；字段：const char **incdirs, int ninc, int inccap 等 4 字段；实例方法 0、static 0。
+责任：ImportTable 位于 selfhost/ct-ast/program/ImportTable.h.ct；字段：const char **incdirs, int ninc, int inccap 等 4 字段。
 不变量：4 个字段在 Module 生命周期内一致；计数/容量成对；写者唯一。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。

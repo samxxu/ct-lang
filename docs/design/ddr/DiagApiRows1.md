@@ -26,7 +26,7 @@ C 名映射：DiagApi -> DiagApi。
 
 类型：ct_DiagApiNs
 文件：selfhost/ct-ast/semantics/DiagApi.h.ct
-分类：object
+分类：namespace
 责任：DiagApiNs 是 selfhost/ct-ast/semantics/DiagApi.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 DiagApiNs 提供。
 不变量：不持有状态；不复制 DiagApiNs 的字段；只做纯转发或名称锚点。
 状态归属：DiagApiNs。
@@ -46,7 +46,7 @@ C 名映射：ct_DiagApiNs -> ct_DiagApiNs。
 
 类型：ct_DiagWarnNs
 文件：selfhost/ct-ast/semantics/DiagApi.h.ct
-分类：object
+分类：namespace
 责任：DiagWarnNs 是 selfhost/ct-ast/semantics/DiagApi.h.ct 的 0 字段静态命名空间/占位行，无自有字段；行为由 static 或 DiagWarnNs 提供。
 不变量：不持有状态；不复制 DiagWarnNs 的字段；只做纯转发或名称锚点。
 状态归属：DiagWarnNs。

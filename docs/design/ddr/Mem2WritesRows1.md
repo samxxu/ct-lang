@@ -27,7 +27,7 @@ C 名映射：Mem2Writes -> Mem2Writes。
 类型：ct_mem2_arg
 文件：selfhost/ct-ast/grammar/Mem2Writes.h.ct
 分类：row
-责任：Mem2Arg 位于 selfhost/ct-ast/grammar/Mem2Writes.h.ct；字段：int caller, int cparam, int callee 等 5 字段；实例方法 0、static 0。
+责任：Mem2Arg 位于 selfhost/ct-ast/grammar/Mem2Writes.h.ct；字段：int caller, int cparam, int callee 等 5 字段。
 不变量：5 个字段在 ct_Mem2WritesNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_Mem2WritesNs。
 生命周期：随 ct_Mem2WritesNs；会话/行按入口或池管理。
@@ -47,7 +47,7 @@ C 名映射：ct_mem2_arg -> ct_mem2_arg。
 类型：ct_mem2_call
 文件：selfhost/ct-ast/grammar/Mem2Writes.h.ct
 分类：row
-责任：Mem2Call 位于 selfhost/ct-ast/grammar/Mem2Writes.h.ct；字段：int caller, int callee, int line；实例方法 0、static 0。
+责任：Mem2Call 位于 selfhost/ct-ast/grammar/Mem2Writes.h.ct；字段：int caller, int callee, int line。
 不变量：3 个字段在 ct_Mem2WritesNs 生命周期内一致；只读视图/宿主写；写者唯一。
 状态归属：ct_Mem2WritesNs。
 生命周期：随 ct_Mem2WritesNs；会话/行按入口或池管理。
