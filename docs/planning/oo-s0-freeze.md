@@ -43,3 +43,45 @@ python3 tools/check-battle.py oo-refactor-1
 - view 的 141/84 是 S1 前预期红，不是失败；
 - naming 的 48/337/323 是 385 次出现/323 唯一类型的实测口径；
 - 5 条 type-cap 红见 [oo-pre-reds.md](oo-pre-reds.md)。
+
+## 5 完整 check-ast 结果（2026-12-12）
+
+```text
+== summary: 1887 passed, 6 failed, 6 skipped ==
+```
+
+失败：
+
+```text
+lang36/s2
+lang39/trailing $
+lang40/Str view
+lang41/argument temporary
+lang43/payload autodrop
+lang44/local container
+```
+
+单独复跑（使用 `/tmp/ct-s0-ast` seed）：
+
+| 测试 | 结果 |
+| --- | --- |
+| lang36/s2 | 33 passed |
+| lang39/trailing $ | 14 checks OK |
+| lang40/Str view | 18 checks, 0 failed |
+| lang41/argument temporary | 10 checks, 0 failed |
+| lang43/payload autodrop | 6 checks, 2 failed（strict C boundary 拒绝 `malloc`） |
+| lang44/local container | 8 checks, 0 failed |
+
+结论：
+
+- 5 个失败是并发测试目录污染（`.ctbuild` 共享），不是源码缺陷；
+- `lang43` 是真实基线红，与 OO 文档/工具无关；
+- S0-01 仍不能标记为 green；
+- S0-08 仍不能签；
+- S0.5 不整体启动。
+
+## 6 复跑纪律
+
+- `check-ast` 必须独占运行，不得与 `p88_fixpoint`/其他测试并行；
+- 复跑前清理 `.ctbuild`；
+- `lang43` 需先立独立 issue，不能混入 OO 批次。
