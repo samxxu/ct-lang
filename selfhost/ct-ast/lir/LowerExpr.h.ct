@@ -584,7 +584,7 @@ impl LowerSession {
        payload retain rewrite; keep that shape on AST */
     {
         char atag[512];
-        const char *asp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, t->type);
+        const char *asp = self->cursor.m->tmod_cspell(t->type);
         if ((asp
              && ct_LwTypesNs1::lw_spelling_tag(asp, atag, (int)sizeof(atag)) == 0
              && self->lw_adt_owns( atag, 0))
@@ -656,7 +656,7 @@ impl LwExprRec for LowerSession {
         if (ct_LwTypesNs2::lw_tir_is_place(lt) && lt->type > 0
             && !ct_LwTypesNs1::lw_internal_name(lt->text)
             && self->lw_owning_struct_place(
-                   tir::ct_TmodTypes::tmod_cspell(self->cursor.m, lt->type),
+                   self->cursor.m->tmod_cspell(lt->type),
                    t->kids[1])) {
             self->lw_abort( "Lstructalias");
             return 0;
@@ -709,8 +709,7 @@ impl LwExprRec for LowerSession {
                     || strcmp(t->text, "set_ok") == 0
                     || strcmp(t->text, "set_err") == 0)
                 && t->kids[0] > 0 && t->kids[0] <= tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) {
-                const char *rt = tir::ct_TmodTypes::tmod_cspell(
-                    self->cursor.m, tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].type);
+                const char *rt = self->cursor.m->tmod_cspell(tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].type);
                 if (rt && !strchr(rt, '*')
                     && (strstr(rt, "Option_") || strstr(rt, "Result_"))) {
                     self->lw_abort( "Lsetmove");
@@ -927,7 +926,7 @@ return e;
     /* `(type){ … }`: the braces are the captured initialiser the same
        writer a declaration uses would print, so a trait-carrying
        struct gets its vptr items before the closing brace. */
-    const char *csp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, t->type);
+    const char *csp = self->cursor.m->tmod_cspell(t->type);
     if (ct_LwTypesNs1::lw_spelling_by_value(csp)
         && self->lw_spelling_glue( csp, 0)) {
         self->lw_abort( "Lgluecompound");
@@ -1058,8 +1057,8 @@ return e;
     int kind = t->kind == TK_INIT_RANGE ? LE_INIT_RANGE
              : (t->kind == TK_INIT_BRACE ? LE_INIT_BRACE
                                          : LE_INIT_MBRACE);
-    if (ct_LwTypesNs1::lw_spelling_by_value(tir::ct_TmodTypes::tmod_cspell(self->cursor.m, t->type))
-        && self->lw_spelling_glue( tir::ct_TmodTypes::tmod_cspell(self->cursor.m, t->type), 0)) {
+    if (ct_LwTypesNs1::lw_spelling_by_value(self->cursor.m->tmod_cspell(t->type))
+        && self->lw_spelling_glue( self->cursor.m->tmod_cspell(t->type), 0)) {
         self->lw_abort( "Lglueinit");
         return 0;
     }
@@ -1153,7 +1152,7 @@ return e;
     if ((t->member && self->lw_struct_has_owning_field( t->member))
         || (t->nkids >= 1
             && self->lw_struct_has_owning_field(
-                   tir::ct_TmodTypes::tmod_cspell(self->cursor.m,
+                   self->cursor.m->tmod_cspell(
                        tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[t->kids[0] - 1].type)))) {
         self->lw_abort( "Lnewinit");
         return 0;
@@ -1538,7 +1537,7 @@ return e;
         int temp, ty;
         if (t->nkids >= 1 && self->lw_hoist_scan( t->kids[0], 0) != 0) return -1;
         ty = self->lw_type( t->text && t->text[0]
-                        ? tir::ct_TmodTypes::tmod_type(self->cursor.m, t->text, 0)
+                        ? self->cursor.m->tmod_type(t->text, 0)
                         : t->type);
         temp = ct_LmodFunc::lmod_new_temp(self->cursor.l, LTK_RECV, ty, self->walk.hoist_block);
         if (temp <= 0) { self->flags.hard = 1; return -1; }

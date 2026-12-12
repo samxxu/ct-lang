@@ -166,7 +166,7 @@ impl LowerSession {
     if (teid <= 0 || teid > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return -1;
     {
         int tid = tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[teid - 1].type;
-        const char *sp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, tid);
+        const char *sp = self->cursor.m->tmod_cspell(tid);
         size_t n;
         if (strncmp(sp, "struct ", 7) == 0) sp += 7;
         n = strlen(sp);

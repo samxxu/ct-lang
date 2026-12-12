@@ -173,9 +173,9 @@ impl LowerSession {
             if (strncmp(d->name, builtin[bi], strlen(builtin[bi])) == 0)
                 return 1;
     }
-    if (tir::ct_TmodTypes::tmod_has_free_param(self->cursor.m, d->type)) return 1;
+    if (self->cursor.m->tmod_has_free_param(d->type)) return 1;
     for (i = 0; i < d->nparams; i++)
-        if (tir::ct_TmodTypes::tmod_has_free_param(self->cursor.m, d->params[i])) return 1;
+        if (self->cursor.m->tmod_has_free_param(d->params[i])) return 1;
     return 0;
 }
 }
@@ -927,7 +927,7 @@ impl ct_LwTypesNs2 {
 impl LowerSession {
     pub int lw_type(int tir_type)
 {
-    return ct_LmodTypes::lmod_type(self->cursor.l, tir::ct_TmodTypes::tmod_cspell(self->cursor.m, tir_type));
+    return ct_LmodTypes::lmod_type(self->cursor.l, self->cursor.m->tmod_cspell(tir_type));
 }
 }
 
@@ -1270,13 +1270,13 @@ impl LowerSession {
     if (lhs_te <= 0 || lhs_te > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
     lt = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lhs_te - 1];
     if (lt->type <= 0) return 0;
-    ltsp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, lt->type);
+    ltsp = self->cursor.m->tmod_cspell(lt->type);
     if (self->lw_own_kind( ltsp) == 0) return 0;
     if (lt->kind == TK_NAME_LOCAL) return 1;
     if (lt->kind != TK_FIELD || lt->op != 2 || lt->nkids < 1) return 0;
     if (lt->kids[0] <= 0 || lt->kids[0] > tir::ct_TmodLinks::tmod_pools(self->cursor.m)->nexprs) return 0;
     if (tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lt->kids[0] - 1].type <= 0) return 0;
-    bt = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lt->kids[0] - 1].type);
+    bt = self->cursor.m->tmod_cspell(tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[lt->kids[0] - 1].type);
     if (!bt) return 0;
     if (strncmp(bt, "struct ", 7) == 0) bt += 7;
     else if (strncmp(bt, "union ", 6) == 0) bt += 6;
@@ -1345,7 +1345,7 @@ impl LowerSession {
     int n;
     char buf[256];
 
-    sp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, tir_type);
+    sp = self->cursor.m->tmod_cspell(tir_type);
     if (!sp) return 0;
     if (strncmp(sp, "struct ", 7) == 0) tag = sp + 7;
     else if (strncmp(sp, "union ", 6) == 0) tag = sp + 6;

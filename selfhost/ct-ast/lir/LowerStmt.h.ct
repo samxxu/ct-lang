@@ -304,7 +304,7 @@ impl LowerSession {
     e = self->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
     te = &tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[s->kids[0] - 1];
-    sp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, te->type);
+    sp = self->cursor.m->tmod_cspell(te->type);
     if (!sp) sp = "";
     if (strncmp(sp, "struct ", 7) == 0) sp += 7;
     else if (strncmp(sp, "union ", 6) == 0) sp += 6;
@@ -675,7 +675,7 @@ impl LwStmtRec for LowerSession {
     if (getenv("CT_LIR_DEBUG"))
         fprintf(stderr, "lir: decl var '%s' type='%s' kids=%d\n",
                 v->name ? v->name : "",
-                tir::ct_TmodTypes::tmod_cspell(self->cursor.m, v->type), s->nkids);
+                self->cursor.m->tmod_cspell(v->type), s->nkids);
     if (v->is_ref) { self->lw_abort( "L740"); return 0; }
     sid = ct_LmodBody::lmod_new_stmt(self->cursor.l, LS_DECL, s->span.file, source::ct_PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->flags.hard = 1; return 0; }
@@ -715,7 +715,7 @@ impl LwStmtRec for LowerSession {
        (`int spare __attribute__((unused))`); the printer writes it
        after the declarator, exactly as the AST writer does. No glue
        depends on it, so the body stays on LIR. */
-    sp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, v->type);
+    sp = self->cursor.m->tmod_cspell(v->type);
     /* SH-156: a by-value `use Drop` host needs a `<S>_Drop_drop(&x)` scope
        cleanup; the LIR handle table only has `<S>_release(&x)`, so this body
        stays on the AST writer (which now tracks the host). */
@@ -978,7 +978,7 @@ impl LwStmtRec for LowerSession {
             if (ct_LwTypesNs2::lw_tir_is_place(alt) && alt->type > 0
                 && !ct_LwTypesNs1::lw_internal_name(alt->text)
                 && self->lw_owning_struct_place(
-                       tir::ct_TmodTypes::tmod_cspell(self->cursor.m, alt->type),
+                       self->cursor.m->tmod_cspell(alt->type),
                        t->kids[1])) {
                 self->lw_abort( "Lstructalias");
                 return 0;
@@ -996,7 +996,7 @@ impl LwStmtRec for LowerSession {
                    emitter's field-state machine; an arrow / index
                    target resolves its type differently on the AST
                    path and stays a plain assignment there */
-                const char *ltsp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m,
+                const char *ltsp = self->cursor.m->tmod_cspell(
                                                              lt->type);
                 /* a container field write is a plain assignment in
                    the emitter (its glue is the container's own); only
@@ -1059,7 +1059,7 @@ impl LwStmtRec for LowerSession {
                 dsimple = (bk == TK_NAME_LOCAL || bk == TK_NAME_GLOBAL);
             }
             if (dsimple && dlt->type > 0) {
-                const char *dsp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, dlt->type);
+                const char *dsp = self->cursor.m->tmod_cspell(dlt->type);
                 int dk = self->lw_own_kind( dsp);
                 if (dk != 0) {
                     int stmp = ct_LmodFunc::lmod_new_temp(self->cursor.l, LTK_SOLD, dlt->type, block);
@@ -1364,7 +1364,7 @@ impl LwStmtRec for LowerSession {
             if (rv->kind == TK_NAME_LOCAL) {
                 int ptr = 0;
                 if (rv->target_a > 0 && rv->target_a <= tir::ct_TmodLinks::tmod_body(self->cursor.m)->nvars) {
-                    const char *vt = tir::ct_TmodTypes::tmod_cspell(self->cursor.m,
+                    const char *vt = self->cursor.m->tmod_cspell(
                         tir::ct_TmodLinks::tmod_body(self->cursor.m)->vars[rv->target_a - 1].type);
                     if (vt && strchr(vt, '*')) ptr = 1;
                 }
@@ -1375,7 +1375,7 @@ impl LwStmtRec for LowerSession {
             }
         }
         if (ret_own && s->nkids == 1
-            && ct_LwTypesNs1::lw_spelling_view(tir::ct_TmodTypes::tmod_cspell(self->cursor.m,
+            && ct_LwTypesNs1::lw_spelling_view(self->cursor.m->tmod_cspell(
                     tir::ct_TmodLinks::tmod_pools(self->cursor.m)->exprs[s->kids[0] - 1].type))) {
             /* handing back a borrowed `Str` / `U16Str` where the
                caller expects an owning handle is the emitter's

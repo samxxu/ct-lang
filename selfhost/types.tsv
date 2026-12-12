@@ -308,7 +308,6 @@ tir	ct_tvar	row
 tir	ct_TgNs	host
 tir	ct_TirEntry	host
 tir	ct_TmodLinks	host
-tir	ct_TmodTypes	host
 lir	CleanupPlanner	row
 lir	LowerEntry	row
 lir	LMapRow	row

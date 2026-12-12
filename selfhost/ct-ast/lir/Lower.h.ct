@@ -572,7 +572,7 @@ impl LowerSession {
     if (d->body <= 0) return 0;            /* prototype only; the shell prints it */
     if (self->lw_decl_is_template( d)) return 0;  /* no C body of its own */
     self->cursor.l->stat_funcs++;
-    rs = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, d->type);
+    rs = self->cursor.m->tmod_cspell(d->type);
     if (!rs) rs = "void";
     /* LANG-43: a by-value `Option` / `Result` return now materialises and
        retains its payload copy on the AST path. The LIR printer does not model
@@ -630,12 +630,12 @@ impl LowerSession {
             if (vi <= 0 || vi > tir::ct_TmodLinks::tmod_body(self->cursor.m)->nvars) continue;
             v = &tir::ct_TmodLinks::tmod_body(self->cursor.m)->vars[vi - 1];
             if (!v->is_param) continue;
-            if (tir::ct_TmodTypes::tmod_has_free_param(self->cursor.m, v->type)) {
+            if (self->cursor.m->tmod_has_free_param(v->type)) {
                 self->flags.aborted = 1;
                 break;
             }
             {
-                const char *psp = tir::ct_TmodTypes::tmod_cspell(self->cursor.m, v->type);
+                const char *psp = self->cursor.m->tmod_cspell(v->type);
                 int pk;
                 if (v->is_ref && ct_LwTypesNs1::lw_spelling_by_value(psp)
                     && self->lw_own_kind( psp) != 0) {
