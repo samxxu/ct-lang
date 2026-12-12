@@ -2,7 +2,7 @@
 
 | # | 判据 | 命令 | 阈值 | 产物 | 责任 | 负例 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 逐类型 DDR | `tools/check-oo-ddr.py --check` | 516/39，0 missing | DDR index | ARCH/DEV | 缺 ddr |
+| 1 | 逐类型 DDR | `tools/check-oo-ddr.py --check` | 514/41，0 missing | DDR index | ARCH/DEV | 缺 ddr |
 | 2 | 代码迁移完成 | 批卡 verify | 0 failed | 批提交 | DEV | 旧 facade |
 | 3 | check-ast | `bash selfhost/check-ast.sh` | 0 failed；N/M 记录 | 日志 | DEV | 编不过 |
 | 4 | view 写穿 | `tools/check-oo-view.py --check` | 6 const / 0 mutable / 0 write | 报告 | DEV | 加 setter |

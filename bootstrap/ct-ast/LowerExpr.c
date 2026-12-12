@@ -396,8 +396,6 @@ struct grammar_ct_ParseDecl;
 struct grammar_ct_ParserWire;
 struct grammar_ct_ParserScratch;
 struct grammar_ct_ParseSlices;
-struct grammar_ct_ParserApiNs;
-struct grammar_ct_ParserCallNs;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;

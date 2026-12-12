@@ -30,14 +30,14 @@ C 名映射：TBuilder -> TBuilder。
 状态归属：Parser。
 生命周期：get() 返回 &g_parse；进程内复用，parse 入口重置 scratch。
 依赖及注入：Arena/Lexer/TokenStream/Symbols 经 wire 注入；不反向拥有。
-对外接口：parse_program,parse_func,parse_pat_arg,parse_params,parse_record_body,record_line_allows_cycle,parse_record_def,parse_enum_def,parse_typedef,parse_trait,parse_impl,parse_impl_inherent,parse_impl_inst。
-变化点：13 实例方法已 self；S4 只处理 plan 类静态；不新建单例。
+对外接口：parse_program,parse_func,parse_pat_arg,parse_params,parse_record_body,record_line_allows_cycle,parse_record_def,parse_enum_def,parse_typedef,parse_trait,parse_impl,parse_impl_inherent,parse_impl_inst（13 实例）；S3-03c/d 并入的 ct_parse_* 12 + ct_parse_io_* 4 + struct_name_text/pp_is/tmpl_raw_receiver/private_type_by_value/trait_default_edges 5（static，共 21）。
+变化点：13 实例方法已 self；S3-03c/d 把 ParserApiNs/ParserCallNs 的 21 个 static 并入 Parser（namespace 删除）；实例化迁移留后续（编译器不支持 static-call 接收者）。
 模式：Host/Object；wire 是输入，scratch/tables 是可变区段。
 为什么是它：解析需要跨入口的 token/符号/表状态，单一宿主避免多份 scratch。
 为什么不是更简单写法：自由函数会传递 5 个以上上下文并失去状态边界。
 为什么不是别的模式：不做 row，因为存在真实实例方法与 g_parse；不做多实例。
 结构后果：字段保持：struct ct_ParserWire wire; struct ct_ParserScratch scratch; struct ct_ParseTables tables; struct ct_ParseState state; struct ct_ParseDecl * decl; struct ct_ParseSlices slices。
-测试策略：check-ast 1890+；parser 夹具/诊断逐字；S4 后静态调用点清零。
+测试策略：check-ast 1895/0/6；parser 夹具/诊断逐字；type_cap Parser 38（D-092 授权）；S7 后静态调用点清零。
 C 名映射：Parser -> Parser。
 
 ## LowerSession

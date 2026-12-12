@@ -506,10 +506,12 @@ pub static struct Parser *get(){
 
 /* REF-3c O7.7: the driver wrappers and the stateless parse helpers live on
    explicit static-only namespaces. no-state: neither namespace has fields. */
-pub struct ct_ParserApiNs {
-}
-
-impl ct_ParserApiNs {
+/* S3-03c/d: the driver wrappers and the stateless parse helpers are static
+   methods on the Parser host (the two static-only namespaces are gone). They
+   stay static for now: the compiler does not resolve a method call on a
+   static-call receiver, and hoisting a Parser local at all 60+ call sites is a
+   separate mechanical pass; the namespace types are gone either way. */
+impl Parser {
     pub static void ct_parse_set_path(const char *path)
     {
         ct_PsUtilNs::set_path(path);
@@ -574,12 +576,6 @@ impl ct_ParserApiNs {
         g_parse.wire.sup->diag.errline = 0;
         g_parse.wire.sup->diag.errcol = 0;
     }
-}
-
-pub struct ct_ParserCallNs {
-}
-
-impl ct_ParserCallNs {
     pub static int ct_parse_io_call_count(void)
     {
         return ct_ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->nio;
@@ -680,6 +676,7 @@ impl ct_ParserCallNs {
         if (todo.len() > 0) todo.release();
     }
 }
+
 
 
 /* A `borrow` parameter annotation changes nothing in the generated C; it only
@@ -2367,7 +2364,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                     diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ins[i].line, ins[i].col), msg, ct_PsUtilNs::path());
                     continue;
                 }
-                tbase = ct_ParserCallNs::struct_name_text(arg);
+                tbase = Parser::struct_name_text(arg);
                 if (!tbase) return h_p->wire.sup->ps_fail( "out of memory");
                 struct AdtTable *w11_adt_185 = h_p->wire.sym->adt();
                 si = w11_adt_185->find_struct(tbase);
@@ -2423,7 +2420,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                     diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(h_p->wire.sym->adt()->traits[i].line, 1), msg, ct_PsUtilNs::path());
                     continue;
                 }
-                tbase = ct_ParserCallNs::struct_name_text(arg);
+                tbase = Parser::struct_name_text(arg);
                 if (!tbase) return h_p->wire.sup->ps_fail( "out of memory");
                 struct AdtTable *w11_adt_189 = h_p->wire.sym->adt();
                 si = w11_adt_189->find_struct(tbase);
@@ -2528,7 +2525,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                     k++;
                 }
                 if (raw[k] == '"') { k++; col++; }
-                if (ct_ParserCallNs::tmpl_raw_receiver(raw, k)) {
+                if (Parser::tmpl_raw_receiver(raw, k)) {
                     diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(qline, qcol),
                         "a template print is a statement and does not produce a value",
                         ct_PsUtilNs::path());
@@ -2608,7 +2605,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                     int ok;
                     sp--;
                     ok = (!call && lit && sig == 1);
-                    if (ok && ct_ParserCallNs::tmpl_raw_receiver(raw, k)) {
+                    if (ok && Parser::tmpl_raw_receiver(raw, k)) {
                         diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ql, qc),
                             "a template print is a statement and does not produce a value",
                             ct_PsUtilNs::path());
@@ -6390,7 +6387,7 @@ impl ParseTypedefOps for Parser {
             if (!edge) return self->wire.sup->ps_fail( "out of memory");
             for (dm = 0; dm < stride; dm++)
                 if (self->wire.sym->adt()->traits[ti].m[dm].body >= 0)
-                    ct_ParserCallNs::trait_default_edges(self->wire.arena,
+                    Parser::trait_default_edges(self->wire.arena,
                                         (*self->wire.arena->node(self->wire.sym->adt()->traits[ti].m[dm].body)).a,
                                         self->wire.sym, ti, dm, edge, stride);
             for (dk = 0; dk < stride; dk++)
@@ -6837,11 +6834,11 @@ impl ParseImplDeclOps for Parser {
                it stays a hard error (the receiver is emitted as a pointer by
                construction and is not in `params`). */
             if (is_pub && !type_is_pub && adt < 0) {
-                int pv = ct_ParserCallNs::private_type_by_value(ret, stype);
+                int pv = Parser::private_type_by_value(ret, stype);
                 int pcur;
                 for (pcur = params; pcur > 0 && !pv;
                      pcur = (*self->wire.arena->node(pcur)).next)
-                    pv = ct_ParserCallNs::private_type_by_value((*self->wire.arena->node(pcur)).text, stype);
+                    pv = Parser::private_type_by_value((*self->wire.arena->node(pcur)).text, stype);
                 if (pv) {
                     self->wire.sup->ps_pop_scope();
                     return diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(mline, 1),

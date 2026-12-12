@@ -21,7 +21,7 @@ emit	ct_EmitHoist	session	1	19
 emit	ct_EmitStmtMisc	host	1	15
 grammar	Expr	host	5	71
 grammar	ParseSupport	host	3	84
-grammar	Parser	host	6	14
+grammar	Parser	host	6	38
 grammar	Stmt	host	4	34
 grammar	ct_ExprAdtCtor	host	1	5
 grammar	ct_ExprAtom	host	6	20

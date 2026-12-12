@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=189149 io_cap=4096
+     emitted_before=49115 emitted_after=188903 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -799,6 +799,10 @@
 
 - **S3-03a（ExprOptional）后的 live 校准**：`ct_ExprOptionalNs` 删除
   （host + trait_inst_spell 并入目标）；发射 C 189272 → **189149**（-123）。
+
+- **S3-03c/d（ParserApi/ParserCall）后的 live 校准**：两个 static-only namespace
+  删除，21 个 static 并入 `impl Parser`（实例化迁移留后续）；发射 C
+  189149 → **188903**（-246）。
 
 ## 1 切片清单
 
