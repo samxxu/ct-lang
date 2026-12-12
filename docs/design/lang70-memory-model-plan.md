@@ -1,6 +1,7 @@
 # LANG-70 施工计划 · 内存模型规范
 
 > 中文。ARCH 起草 2026-12-12，锚点 `v1.7.11`。
+> 决策：D1–D8 已由 USER 于 2026-12-12 按推荐方案确认；本文件为 accepted design，normative 文档待 `docs/memory-model.md`。
 > 性质：**决定稿**。本文件定 `docs/memory-model.md` 的内容、边界与后续依赖；不改源码、不改 issue 状态、不签收。
 > 依据：[LANG-70](../../issues/lang/lang-70-memory-model-spec.md)、[MEM-OWN 路线](../planning/memory-model-roadmap.md)、
 > [线程契约](../threading-contract.md)、[C Shim 契约](../c-shim-contract.md)、
