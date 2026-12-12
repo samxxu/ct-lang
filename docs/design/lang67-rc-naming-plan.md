@@ -1,6 +1,7 @@
 # LANG-67 方案 · `Box` 改名 / RC 语义 / `Arc`/`Weak`
 
 > 中文。ARCH 起草 2026-12-12，锚点 `v1.7.11`（issue 锚点 `v1.7.0`）。
+> 决策：USER 2026-12-12 确认——Box 1.x 无 warning、2.0 硬切走 LANG-63 例外；Arc/Weak 只 2.0、Weak 只配 Arc；Rc 为编译期拼写别名；RC 计数按本方案；2.0 内部 ABI 不变；Send/Sync 沿用 LANG-70 D7。
 > 性质：**决定稿**。只写文档，不改源码、不改 issue 状态、不碰 `selfhost/**`、不自签。
 > 依据：[LANG-67](../../issues/lang/lang-67-rc-naming-arc-weak.md)、[内存模型](../memory-model.md)（accepted；§4/§5/§6/§9/§11/§13）、[LANG-70 方案](lang70-memory-model-plan.md) D2/D7、[spec §4.71](../language-spec.md)、[LANG-63 政策](../process/breaking-change-policy.md)、[线程契约](../threading-contract.md) §2/§5、[`Box.h.ct`](../../lib/core/Box.h.ct)（只读）。
 > 语义口径：RC/线程语义的单一源是 [内存模型](../memory-model.md)；本文件**不重新定义**，只补它未写明的 API、计数初值、drop 顺序与验收细节。
