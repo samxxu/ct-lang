@@ -73,9 +73,10 @@ make-dist/check-dist-install/check-seed 全绿
 ### LANG-63 breaking change 政策
 
 - Owner：REQ/ARCH
-- 产物：`docs/process/breaking-change-policy.md`
-- 必填：至少一个 MINOR warning、迁移配方、例外 decision；
-- 关闭：政策签字 + 下一次 breaking change 演练。
+- 产物：[breaking-change-policy.md](../process/breaking-change-policy.md)
+- 状态：proposed，待 EDITOR 签
+- 决定：1 个 MINOR warning，下个 MAJOR 硬切；
+- 关闭：EDITOR 签 + 下一次 breaking change 演练。
 
 > `LANG-68` 已由 USER 2026-12-12 裁定为 `rejected`：`loop(n)` 隐式 `i` 是刻意语法，不是阻塞。
 
