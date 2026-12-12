@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | core / memory model |
 | 严重度 | P2（API 设计） |
-| 状态 | **open** |
+| 状态 | **open**（方案已定，待签） |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [现代性评估](../../docs/reviews/2026-12-11-antigravity-modernity-evaluation.md) |
 
@@ -19,6 +19,12 @@
 - `Arc<T>`（原子）与 `Weak<T>` 只定语义、2.0 落地；1.x 不提供；
 - 文档写清 Send/Sync 边界（不引入 `Send`/`Sync` 标记）；
 - 不静默让非原子句柄跨线程。
+
+## 方案草案
+
+- [LANG-67 Rc 命名方案](../../docs/design/lang67-rc-naming-plan.md)
+- 1.x Rc 别名、2.0 硬切、Arc/Weak 2.0；待 REQ/USER 签 8 项；
+- 不因有方案自动关闭。
 
 ## 验收
 

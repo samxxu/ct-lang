@@ -91,8 +91,9 @@ make-dist/check-dist-install/check-seed 全绿
 ### LANG-67 Rc/Arc/Weak
 
 - Owner：ARCH
-- 决策：`Box` 改名/保留 + `Rc/Arc/Weak` 是否 1.x；
-- 关闭：decision + 兼容/弃用窗。
+- 产物：[LANG-67 方案](../design/lang67-rc-naming-plan.md)
+- 状态：方案已定，待 8 项签；
+- 关闭：签字 + 兼容/弃用窗。
 
 ### LANG-69 DX 工具链
 
