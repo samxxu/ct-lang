@@ -121,7 +121,7 @@ import grammar::ExprInstantiate;
 
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_ExprTypeParse` (layout in ExprCore.h.ct so sibling units
+   `ExprTypeParseHost` (layout in ExprCore.h.ct so sibling units
    see it; the instance and the methods live here). no-state: the
    placeholder carried no state; the role's state belongs to the
    companion and the shared host, not to a second namespace type. */
@@ -136,7 +136,7 @@ static const char *g_expr_inst_override = 0;
    instance identity. */
 /* Free functions the methods call: declaration before the impl. */
 
-static struct ct_ExprTypeParse g_expr_type_parse;
+static struct ExprTypeParseHost g_expr_type_parse;
 
 /* REF-3c O7.7: the singleton accessor and the two stateless spelling
    helpers live on an explicit static-only namespace. no-state: the namespace
@@ -145,7 +145,7 @@ pub struct ExprTypeParseNs {
 }
 
 impl ExprTypeParseNs {
-    pub static struct ct_ExprTypeParse *host()
+    pub static struct ExprTypeParseHost *host()
     {
         return &g_expr_type_parse;
     }
@@ -997,7 +997,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
    alias, generic instance, alias expansion, bare tag or trait iface.
    Returns 1 to continue, 0 when the name is the declarator instead. */
 
-impl ExprTypeParse for ct_ExprTypeParse {
+impl ExprTypeParse for ExprTypeParseHost {
     int functor_type_ahead(void)
     {
         if (self->e->wire.stream.peek() != T_PUNCT || !self->e->wire.stream.tok_is("(")) return 0;

@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct，17 项。
 
-## ct_ExprClosure
+## ExprClosureHost
 
-类型：ct_ExprClosure
+类型：ExprClosureHost
 文件：selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
 责任：ExprClosure 位于 selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, int cl_stack[16], int cl_pstart[16] 等 9 字段。
@@ -19,5 +19,5 @@
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprClosure。
 结构后果：字段保持：struct Expr * e; int cl_stack[16]; int cl_pstart[16]; int ncl_stack; int into_ok; int into_node; long mat_state; (int, int) => int st_hook; int postfix_seed；11 实例 + 1 static。
-测试策略：check-ast 0 failed；type_cap ct_ExprClosure 12（11 实例 + get）；该单元夹具。
-C 名映射：ct_ExprClosure -> ct_ExprClosure。
+测试策略：check-ast 0 failed；type_cap ExprClosureHost 12（11 实例 + get）；该单元夹具。
+C 名映射：ExprClosureHost -> ExprClosureHost。

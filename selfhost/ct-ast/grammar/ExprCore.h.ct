@@ -408,7 +408,7 @@ pub trait ExprBinding {
    carries a back-pointer to the one `Expr` object. */
 pub struct Expr;
 
-pub struct ct_ExprStaticType {
+pub struct ExprStaticTypeHost {
     struct Expr *e;
     /* Phase 32 / R3-4: the source position of the expression under judgement
        and the argument index L32-6 names. The caller sets it just before the
@@ -418,7 +418,7 @@ pub struct ct_ExprStaticType {
 } use ExprStaticType, ExprStaticTypeCtypeOps, ExprStaticTypeFnptrOps;
 
 
-pub struct ct_ExprTypeParse {
+pub struct ExprTypeParseHost {
     struct Expr *e;
     /* R4-4: the type-spelling facts (declarator name/dims, functor depth,
        atomic/trait flags, path scratch, generic bound, bare tag, sizeof flag)
@@ -428,7 +428,7 @@ pub struct ct_ExprTypeParse {
 } use ExprTypeParse;
 
 
-pub struct ct_ExprInstantiate {
+pub struct ExprInstantiateHost {
     struct Expr *e;
     /* Phase 26: set by the parser while a generic template's body is being
        parsed. A generic call there would need an instance of a function whose
@@ -454,7 +454,7 @@ pub struct ExprCallCheck {
 
 
 
-pub struct ct_ExprClosure {
+pub struct ExprClosureHost {
     struct Expr *e;
     /* Enclosing closures while a literal's body is being parsed. An inner
        literal's captures are copied up into every enclosing environment whose
@@ -490,7 +490,7 @@ pub struct ct_ExprClosure {
 } use ExprClosure;
 
 
-pub struct ct_ExprSubscript {
+pub struct ExprSubscriptHost {
     struct Expr *e;
     /* Phase 31 S23b (L31-23): the live borrowed views of this function, keyed
        by the view variable and the container, so a shadowed name cannot alias
@@ -506,7 +506,7 @@ pub struct ct_ExprSubscript {
 } use ExprSubscript;
 
 
-pub struct ct_ExprOptional {
+pub struct ExprOptionalHost {
     struct Expr *e;
 } use ExprOptional, ExprTraitInst;
 
@@ -518,7 +518,7 @@ pub struct ExprAdtCtor {
 
 
 
-pub struct ct_ExprTypes {
+pub struct ExprTypesHost {
     struct Expr *e;
     /* Set while a full expression may carry an assignment (`(c = f())` and a
        condition): the statement layer owns top-level assignments, so this stays
@@ -564,15 +564,15 @@ pub struct ct_ExprPostfix;
 pub struct ct_ExprChain;
 
 pub struct ExprSlices {
-    struct ct_ExprStaticType *static_type;
-    struct ct_ExprTypeParse *type_parse;
-    struct ct_ExprInstantiate *instantiate;
+    struct ExprStaticTypeHost *static_type;
+    struct ExprTypeParseHost *type_parse;
+    struct ExprInstantiateHost *instantiate;
     struct ExprCallCheck *call_check;
-    struct ct_ExprClosure *closure;
-    struct ct_ExprSubscript *subscript;
-    struct ct_ExprOptional *optional;
+    struct ExprClosureHost *closure;
+    struct ExprSubscriptHost *subscript;
+    struct ExprOptionalHost *optional;
     struct ExprAdtCtor *adt_ctor;
-    struct ct_ExprTypes *types;
+    struct ExprTypesHost *types;
     /* REF-3 O5: the free-function hosts of Expr.h.ct became real sub-objects. */
     struct ct_ExprTemplate *tmpl;
     struct ct_ExprConvert *conv;
@@ -676,7 +676,7 @@ pub struct ExprCoreNs {
 }
 
 impl ExprCoreNs {
-    pub static struct TypeSpelling *expr_type_spelling(struct ct_ExprTypeParse *host)
+    pub static struct TypeSpelling *expr_type_spelling(struct ExprTypeParseHost *host)
     {
         return &host->spelling;
     }

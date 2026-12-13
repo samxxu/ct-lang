@@ -231,15 +231,15 @@ struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
 struct grammar_Expr;
-struct grammar_ct_ExprStaticType;
-struct grammar_ct_ExprTypeParse;
-struct grammar_ct_ExprInstantiate;
+struct grammar_ExprStaticTypeHost;
+struct grammar_ExprTypeParseHost;
+struct grammar_ExprInstantiateHost;
 struct grammar_ExprCallCheck;
-struct grammar_ct_ExprClosure;
-struct grammar_ct_ExprSubscript;
-struct grammar_ct_ExprOptional;
+struct grammar_ExprClosureHost;
+struct grammar_ExprSubscriptHost;
+struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
-struct grammar_ct_ExprTypes;
+struct grammar_ExprTypesHost;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
 struct grammar_ct_ExprScan;
@@ -632,9 +632,9 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-const struct grammar_ExprSubscript_vtbl ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_vtable;
+const struct grammar_ExprSubscript_vtbl ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_vtable;
 
-struct grammar_ct_ExprSubscript * ct_grammar_ExprSubscriptNs_host();
+struct grammar_ExprSubscriptHost * ct_grammar_ExprSubscriptNs_host();
 int ct_grammar_ExprSubscriptNs_ci_param_count(struct grammar_Expr * host, int m);
 const char * ct_grammar_ExprSubscriptNs_ci_subst_type(struct grammar_Expr * host, const char * bty, int row, const char * type);
 const char * ct_grammar_ExprSubscriptNs_ci_param_type(struct grammar_Expr * host, const char * bty, int m, int row, int pi);
@@ -648,10 +648,10 @@ int ct_grammar_ExprSubscriptLookupNs_ckf_builtin_base(const char * base);
 int ct_grammar_ExprSubscriptLookupNs_ckf_is_adt(struct grammar_Expr * host, const char * base);
 int ct_grammar_ExprSubscriptLookupNs_ckf_receiver_ok(struct grammar_Expr * host, int n);
 const char * ct_grammar_ExprSubscriptLookupNs_ckf_candidates_text(struct grammar_Expr * host, int si);
-static __attribute__((unused)) struct grammar_ct_ExprSubscript grammar_g_expr_subscript = { .__grammar_exprsubscript_vptr = &ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_vtable };
+static __attribute__((unused)) struct grammar_ExprSubscriptHost grammar_g_expr_subscript = { .__grammar_exprsubscript_vptr = &ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_vtable };
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:630 */
-static __attribute__((unused)) const char * ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_custom_index_label_text(void *self, const char * bty) {
-    struct grammar_ct_ExprSubscript *_self = self;
+static __attribute__((unused)) const char * ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_custom_index_label_text(void *self, const char * bty) {
+    struct grammar_ExprSubscriptHost *_self = self;
     const char * base;
     int inst;
     int n;
@@ -676,8 +676,8 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprSubscript_grammar_
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:652 */
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:667 */
-static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_custom_index_method(void *self, const char * bty, const char * name, int want, struct source_Pos srcpos, int writable, int idx_node, int call_node, int defer) {
-    struct grammar_ct_ExprSubscript *_self = self;
+static __attribute__((unused)) int ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_custom_index_method(void *self, const char * bty, const char * name, int want, struct source_Pos srcpos, int writable, int idx_node, int call_node, int defer) {
+    struct grammar_ExprSubscriptHost *_self = self;
     int m;
     int row;
     int inode;
@@ -703,8 +703,8 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:704 */
-static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_iface_index_method(void *self, const char * trname, const char * name, int want, int idx_node, struct source_Pos srcpos, int writable, int call_node) {
-    struct grammar_ct_ExprSubscript *_self = self;
+static __attribute__((unused)) int ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_iface_index_method(void *self, const char * trname, const char * name, int want, int idx_node, struct source_Pos srcpos, int writable, int call_node) {
+    struct grammar_ExprSubscriptHost *_self = self;
     int ti;
     int j;
     int nidx = 0;
@@ -836,8 +836,8 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:824 */
-static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_custom_index_write_form(void *self, int e, struct source_Pos srcpos) {
-    struct grammar_ct_ExprSubscript *_self = self;
+static __attribute__((unused)) int ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_custom_index_write_form(void *self, int e, struct source_Pos srcpos) {
+    struct grammar_ExprSubscriptHost *_self = self;
     const char * bty;
     const char * suf;
     int idx;
@@ -875,8 +875,8 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:859 */
-static __attribute__((unused)) const char * ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_custom_index_suffix(void *self, const char * bty, int m, int row, int node) {
-    struct grammar_ct_ExprSubscript *_self = self;
+static __attribute__((unused)) const char * ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_custom_index_suffix(void *self, const char * bty, int m, int row, int node) {
+    struct grammar_ExprSubscriptHost *_self = self;
     char * buf = 0;
     int cap = 0;
     int n;
@@ -922,8 +922,8 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprSubscript_grammar_
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:895 */
-static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_const_key_fold(void *self, const char * bty, int recv, int idx, struct source_Pos srcpos, int writable) {
-    struct grammar_ct_ExprSubscript *_self = self;
+static __attribute__((unused)) int ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_const_key_fold(void *self, const char * bty, int recv, int idx, struct source_Pos srcpos, int writable) {
+    struct grammar_ExprSubscriptHost *_self = self;
     const char * lit;
     const char * fname;
     const char * base;
@@ -1048,17 +1048,17 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
     return ct_diag_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
 }
 
-const struct grammar_ExprSubscript_vtbl ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_vtable = {
-    .custom_index_label_text = ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_custom_index_label_text,
-    .custom_index_method = ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_custom_index_method,
-    .iface_index_method = ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_iface_index_method,
-    .custom_index_write_form = ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_custom_index_write_form,
-    .custom_index_suffix = ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_custom_index_suffix,
-    .const_key_fold = ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_const_key_fold
+const struct grammar_ExprSubscript_vtbl ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_vtable = {
+    .custom_index_label_text = ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_custom_index_label_text,
+    .custom_index_method = ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_custom_index_method,
+    .iface_index_method = ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_iface_index_method,
+    .custom_index_write_form = ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_custom_index_write_form,
+    .custom_index_suffix = ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_custom_index_suffix,
+    .const_key_fold = ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_const_key_fold
 };
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:142 */
-struct grammar_ct_ExprSubscript * ct_grammar_ExprSubscriptNs_host() {
+struct grammar_ExprSubscriptHost * ct_grammar_ExprSubscriptNs_host() {
     return (&grammar_g_expr_subscript);
 }
 

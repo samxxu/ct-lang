@@ -110,7 +110,7 @@ import source::Pos;
 
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_ExprOptional` (layout in ExprCore.h.ct so sibling units see it; the
+   `ExprOptionalHost` (layout in ExprCore.h.ct so sibling units see it; the
    instance and the methods live here). no-state: the placeholder
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
@@ -120,13 +120,13 @@ namespace grammar;
 /* R3-1: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ct_ExprOptional g_expr_optional;
+static struct ExprOptionalHost g_expr_optional;
 
 /* S3-03a: the singleton accessor and the pure trait-spelling helper are the
    only entries the old namespace carried; the five grammar entries already
    live on the ExprOptional trait impl. */
-impl ct_ExprOptional {
-    pub static struct ct_ExprOptional *get()
+impl ExprOptionalHost {
+    pub static struct ExprOptionalHost *get()
     {
         return &g_expr_optional;
     }
@@ -159,7 +159,7 @@ impl ct_ExprOptional {
 }
 
 
-impl ExprOptional for ct_ExprOptional {
+impl ExprOptional for ExprOptionalHost {
     /* PH-53 §4.5: no lexer token; look past the `?` and restore. `.5` is a
        ternary's float literal, never an optional chain. 1 = field, 2 = `[`. */
     int opt_suffix_kind(void)
@@ -371,7 +371,7 @@ impl ExprOptional for ct_ExprOptional {
 }
 
 
-impl ExprTraitInst for ct_ExprOptional {
+impl ExprTraitInst for ExprOptionalHost {
     /* Phase 35 S3a: one trait instance in a type position. Source-canonical
        arguments identify the row; their C spellings substitute the method
        signatures. Symbolic arguments belong to the later generic-impl slice. */
@@ -495,7 +495,7 @@ impl ExprTraitInst for ct_ExprOptional {
         ni = w11_aliases_40->trait_inst(tname, nargs, carg, ctype, self->e->modes.cur_unit);
         struct CNameTable *w11_cnames_90 = self->e->wire.sym->cnames();
         if (ni < 0) return self->e->wire.sup->ps_fail( w11_cnames_90->last_error());
-        canon = ct_ExprOptional::trait_inst_spell(tname, nargs, carg);
+        canon = ExprOptionalHost::trait_inst_spell(tname, nargs, carg);
         if (!canon) return self->e->wire.sup->ps_fail( "out of memory");
         iface = source::ct_internf("%s_iface", self->e->wire.sym->adt()->traits[ni].name);
         if (!iface) return self->e->wire.sup->ps_fail( "out of memory");

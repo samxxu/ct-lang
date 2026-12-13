@@ -158,15 +158,15 @@ struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
 struct grammar_Expr;
-struct grammar_ct_ExprStaticType;
-struct grammar_ct_ExprTypeParse;
-struct grammar_ct_ExprInstantiate;
+struct grammar_ExprStaticTypeHost;
+struct grammar_ExprTypeParseHost;
+struct grammar_ExprInstantiateHost;
 struct grammar_ExprCallCheck;
-struct grammar_ct_ExprClosure;
-struct grammar_ct_ExprSubscript;
-struct grammar_ct_ExprOptional;
+struct grammar_ExprClosureHost;
+struct grammar_ExprSubscriptHost;
+struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
-struct grammar_ct_ExprTypes;
+struct grammar_ExprTypesHost;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
 struct grammar_ct_ExprScan;
@@ -559,13 +559,13 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-extern const struct grammar_ExprSubscript_vtbl ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_vtable;
+extern const struct grammar_ExprSubscript_vtbl ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_vtable;
 
 struct grammar_ExprSubscriptNs {
 };
 struct grammar_ExprSubscriptLookupNs {
 };
-struct grammar_ct_ExprSubscript * ct_grammar_ExprSubscriptNs_host();
+struct grammar_ExprSubscriptHost * ct_grammar_ExprSubscriptNs_host();
 int ct_grammar_ExprSubscriptNs_ci_param_count(struct grammar_Expr * host, int m);
 const char * ct_grammar_ExprSubscriptNs_ci_subst_type(struct grammar_Expr * host, const char * bty, int row, const char * type);
 const char * ct_grammar_ExprSubscriptNs_ci_param_type(struct grammar_Expr * host, const char * bty, int m, int row, int pi);

@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct，17 项。
 
-## ct_ExprInstantiate
+## ExprInstantiateHost
 
-类型：ct_ExprInstantiate
+类型：ExprInstantiateHost
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct
 分类：object
 责任：ExprInstantiate 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct；字段：struct Expr * e, int in_generic, char ** in_generic_tparam 等 4 字段。
@@ -19,5 +19,5 @@
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprInstantiate。
 结构后果：字段保持：struct Expr * e; int in_generic; char ** in_generic_tparam; int in_generic_ntparam；12 实例 + 1 static。
-测试策略：check-ast 0 failed；type_cap ct_ExprInstantiate 13（12 实例 + get）；该单元夹具。
-C 名映射：ct_ExprInstantiate -> ct_ExprInstantiate。
+测试策略：check-ast 0 failed；type_cap ExprInstantiateHost 13（12 实例 + get）；该单元夹具。
+C 名映射：ExprInstantiateHost -> ExprInstantiateHost。

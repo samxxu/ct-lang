@@ -122,7 +122,7 @@ import source::Pos;
 
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_ExprStaticType` (layout in ExprCore.h.ct so sibling units see it; the
+   `ExprStaticTypeHost` (layout in ExprCore.h.ct so sibling units see it; the
    instance and the methods live here). no-state: the placeholder
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
@@ -441,13 +441,13 @@ pub const char *ctype_slice_range( int n, int *array_depth, int depth){
    and the singleton accessor only returns the file-scope instance, so both
    live on an explicit static-only namespace. no-state: the namespace has no
    fields. */
-static struct ct_ExprStaticType g_expr_static_type;
+static struct ExprStaticTypeHost g_expr_static_type;
 
 pub struct ExprStaticTypeNs {
 }
 
 impl ExprStaticTypeNs {
-    pub static struct ct_ExprStaticType *host()
+    pub static struct ExprStaticTypeHost *host()
     {
         return &g_expr_static_type;
     }
@@ -510,7 +510,7 @@ impl ExprStaticTypeNs {
     }
 }
 
-impl ExprStaticType for ct_ExprStaticType {
+impl ExprStaticType for ExprStaticTypeHost {
     int parse_array_dims(int n)
     {
         int warned = 0;
@@ -957,7 +957,7 @@ impl ExprStaticType for ct_ExprStaticType {
     }
 }
 
-impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
+impl ExprStaticTypeCtypeOps for ExprStaticTypeHost {
     int ctype_expand(const char *in, char *out, int cap, int depth)
     {
         const char *t = self->e->slices.static_type->ctype_expand_text(in, depth);
@@ -1260,7 +1260,7 @@ impl ExprStaticTypeCtypeOps for ct_ExprStaticType {
     }
 }
 
-impl ExprStaticTypeFnptrOps for ct_ExprStaticType {
+impl ExprStaticTypeFnptrOps for ExprStaticTypeHost {
     /* D-029: the sugar is the same type as a hand-written function pointer, so
        a mismatch between the declared signature and a deducible actual is a
        positioned error. Only arity and return type are judged here; parameter

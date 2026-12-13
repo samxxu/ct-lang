@@ -165,15 +165,15 @@ struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
 struct grammar_Expr;
-struct grammar_ct_ExprStaticType;
-struct grammar_ct_ExprTypeParse;
-struct grammar_ct_ExprInstantiate;
+struct grammar_ExprStaticTypeHost;
+struct grammar_ExprTypeParseHost;
+struct grammar_ExprInstantiateHost;
 struct grammar_ExprCallCheck;
-struct grammar_ct_ExprClosure;
-struct grammar_ct_ExprSubscript;
-struct grammar_ct_ExprOptional;
+struct grammar_ExprClosureHost;
+struct grammar_ExprSubscriptHost;
+struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
-struct grammar_ct_ExprTypes;
+struct grammar_ExprTypesHost;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
 struct grammar_ct_ExprScan;
@@ -566,7 +566,7 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-extern const struct grammar_ExprClosure_vtbl ct_grammar_ct_ExprClosure_grammar_ExprClosure_vtable;
+extern const struct grammar_ExprClosure_vtbl ct_grammar_ExprClosureHost_grammar_ExprClosure_vtable;
 
 int ct_grammar_Expr_closure_capture_error(struct grammar_Expr *, int line, const char * msg);
 int ct_grammar_Expr_closure_copy(struct grammar_Expr *, const char * * dst, const char * src, const char * what);
@@ -574,6 +574,6 @@ int ct_grammar_Expr_closure_capture_add(struct grammar_Expr *, int ci, int vi, i
 int ct_grammar_Expr_closure_walk(struct grammar_Expr *, int ci, int n, int pstart);
 int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *, int ci, int n);
 int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *, int ci, int n);
-struct grammar_ct_ExprClosure * ct_grammar_ct_ExprClosure_get();
+struct grammar_ExprClosureHost * ct_grammar_ExprClosureHost_get();
 
 #endif

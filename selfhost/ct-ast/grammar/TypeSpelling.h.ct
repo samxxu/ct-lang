@@ -6,7 +6,7 @@
  * and dimensions, the functor nesting depth, the contextual `atomic` /
  * trait flags, the declaration prefix, the instance spelling, the qualified
  * path scratch, the generic bound, the last bare tag and the `sizeof`
- * no-pointer flag. R3-2 left them on the `ct_ExprTypeParse` host; R4-4 makes
+ * no-pointer flag. R3-2 left them on the `ExprTypeParseHost` host; R4-4 makes
  * them a grammar record so `parse_type`'s state has one owner.
  *
  * The struct holds no behavior: the reader functions stay in ExprTypeParse.h.ct

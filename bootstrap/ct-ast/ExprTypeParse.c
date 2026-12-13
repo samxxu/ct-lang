@@ -233,15 +233,15 @@ struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
 struct grammar_Expr;
-struct grammar_ct_ExprStaticType;
-struct grammar_ct_ExprTypeParse;
-struct grammar_ct_ExprInstantiate;
+struct grammar_ExprStaticTypeHost;
+struct grammar_ExprTypeParseHost;
+struct grammar_ExprInstantiateHost;
 struct grammar_ExprCallCheck;
-struct grammar_ct_ExprClosure;
-struct grammar_ct_ExprSubscript;
-struct grammar_ct_ExprOptional;
+struct grammar_ExprClosureHost;
+struct grammar_ExprSubscriptHost;
+struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
-struct grammar_ct_ExprTypes;
+struct grammar_ExprTypesHost;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
 struct grammar_ct_ExprScan;
@@ -634,9 +634,9 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-const struct grammar_ExprTypeParse_vtbl ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_vtable;
+const struct grammar_ExprTypeParse_vtbl ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_vtable;
 
-struct grammar_ct_ExprTypeParse * ct_grammar_ExprTypeParseNs_host();
+struct grammar_ExprTypeParseHost * ct_grammar_ExprTypeParseNs_host();
 const char * ct_grammar_ExprTypeParseNs_inst_spell(const char * tname, int nargs, char * * args);
 int ct_grammar_ExprTypeParseNs_type_only_qualifiers(const char * spell);
 const char * ct_grammar_Expr_type_resolve_name(struct grammar_Expr *, const char * name);
@@ -652,10 +652,10 @@ int ct_grammar_Expr_tp_align(struct grammar_Expr *, char * out, int cap, int * n
 int ct_grammar_Expr_tp_qualified(struct grammar_Expr *, char * out, int cap, int * np);
 int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *, char * out, int cap, int * np);
 static const char * grammar_g_expr_inst_override = 0;
-static struct grammar_ct_ExprTypeParse grammar_g_expr_type_parse = { .__grammar_exprtypeparse_vptr = &ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_vtable };
+static struct grammar_ExprTypeParseHost grammar_g_expr_type_parse = { .__grammar_exprtypeparse_vptr = &ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_vtable };
 /* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1001 */
-static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_functor_type_ahead(void *self) {
-    struct grammar_ct_ExprTypeParse *_self = self;
+static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_functor_type_ahead(void *self) {
+    struct grammar_ExprTypeParseHost *_self = self;
     if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_PUNCT) || (!ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "("))))     {
         return 0;
     }
@@ -666,15 +666,15 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_functor_type_ahead(
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1012 */
-static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_is_type_word(void *self, const char * w) {
-    struct grammar_ct_ExprTypeParse *_self = self;
+static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_is_type_word(void *self, const char * w) {
+    struct grammar_ExprTypeParseHost *_self = self;
     (void)(_self->e);
     return ((((((((((((((((((((((((((((((((((strcmp(w, "void") == 0) || (strcmp(w, "char") == 0)) || (strcmp(w, "short") == 0)) || (strcmp(w, "int") == 0)) || (strcmp(w, "long") == 0)) || (strcmp(w, "float") == 0)) || (strcmp(w, "double") == 0)) || (strcmp(w, "signed") == 0)) || (strcmp(w, "unsigned") == 0)) || (strcmp(w, "_Bool") == 0)) || (strcmp(w, "bool") == 0)) || (strcmp(w, "const") == 0)) || (strcmp(w, "volatile") == 0)) || (strcmp(w, "restrict") == 0)) || (strcmp(w, "__restrict") == 0)) || (strcmp(w, "__restrict__") == 0)) || (strcmp(w, "struct") == 0)) || (strcmp(w, "union") == 0)) || (strcmp(w, "enum") == 0)) || (strcmp(w, "size_t") == 0)) || (strcmp(w, "ssize_t") == 0)) || (strcmp(w, "ptrdiff_t") == 0)) || (strcmp(w, "wchar_t") == 0)) || (strcmp(w, "va_list") == 0)) || (strcmp(w, "int8_t") == 0)) || (strcmp(w, "int16_t") == 0)) || (strcmp(w, "int32_t") == 0)) || (strcmp(w, "int64_t") == 0)) || (strcmp(w, "uint8_t") == 0)) || (strcmp(w, "uint16_t") == 0)) || (strcmp(w, "uint32_t") == 0)) || (strcmp(w, "uint64_t") == 0)) || (strcmp(w, "FILE") == 0)) || (strcmp(w, "DIR") == 0));
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1034 */
-static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_type_append(void *self, char * out, int cap, int * n, const char * tok) {
-    struct grammar_ct_ExprTypeParse *_self = self;
+static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_type_append(void *self, char * out, int cap, int * n, const char * tok) {
+    struct grammar_ExprTypeParseHost *_self = self;
     int w;
     (void)(_self->e);
     if ((*n) > 0)     {
@@ -693,8 +693,8 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_type_append(void *s
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1049 */
-static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type(void *self, char * out, int cap) {
-    struct grammar_ct_ExprTypeParse *_self = self;
+static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type(void *self, char * out, int cap) {
+    struct grammar_ExprTypeParseHost *_self = self;
     int n;
     (void)(_self->e);
     n = 0;
@@ -782,8 +782,8 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type(void *se
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1155 */
-static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type_text(void *self, const char * * out) {
-    struct grammar_ct_ExprTypeParse *_self = self;
+static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type_text(void *self, const char * * out) {
+    struct grammar_ExprTypeParseHost *_self = self;
     char * buf;
     const char * pooled;
     int rc;
@@ -810,8 +810,8 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type_text(voi
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1176 */
-static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(void *self, char * out, int cap) {
-    struct grammar_ct_ExprTypeParse *_self = self;
+static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(void *self, char * out, int cap) {
+    struct grammar_ExprTypeParseHost *_self = self;
     const char * tname;
     const char * enc;
     char * * carg = 0;
@@ -984,8 +984,8 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1372 */
-static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type_text(void *self, const char * * out) {
-    struct grammar_ct_ExprTypeParse *_self = self;
+static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type_text(void *self, const char * * out) {
+    struct grammar_ExprTypeParseHost *_self = self;
     char * buf;
     const char * pooled;
     int rc;
@@ -1012,18 +1012,18 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type_tex
     return 0;
 }
 
-const struct grammar_ExprTypeParse_vtbl ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_vtable = {
-    .functor_type_ahead = ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_functor_type_ahead,
-    .is_type_word = ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_is_type_word,
-    .type_append = ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_type_append,
-    .parse_type = ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type,
-    .parse_type_text = ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type_text,
-    .parse_inst_type = ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type,
-    .parse_inst_type_text = ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type_text
+const struct grammar_ExprTypeParse_vtbl ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_vtable = {
+    .functor_type_ahead = ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_functor_type_ahead,
+    .is_type_word = ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_is_type_word,
+    .type_append = ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_type_append,
+    .parse_type = ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type,
+    .parse_type_text = ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type_text,
+    .parse_inst_type = ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type,
+    .parse_inst_type_text = ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type_text
 };
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:148 */
-struct grammar_ct_ExprTypeParse * ct_grammar_ExprTypeParseNs_host() {
+struct grammar_ExprTypeParseHost * ct_grammar_ExprTypeParseNs_host() {
     return (&grammar_g_expr_type_parse);
 }
 

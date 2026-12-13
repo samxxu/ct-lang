@@ -116,7 +116,7 @@ import source::Pos;
 
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_ExprTypes` (layout in ExprCore.h.ct so sibling units see it; the
+   `ExprTypesHost` (layout in ExprCore.h.ct so sibling units see it; the
    instance and the methods live here). no-state: the placeholder
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
@@ -251,7 +251,7 @@ pub const char *chk_type_static_text( int n){
 /* R3-1: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ct_ExprTypes g_expr_types;
+static struct ExprTypesHost g_expr_types;
 /* The judgement dispatch table the semantics entries call; bound by
    `expr_types_host`. */
 static struct ChkHost g_chk_host;
@@ -267,18 +267,18 @@ static int chk_h_brace_init(void *ctx, const char *type, const char *raw,
                             struct Pos srcpos);
 
 /* REF-3c O7.7: the six `ck_*` judgement entries keep no state of their own
-   and take the `ct_ExprTypes` host explicitly.  `ck_type_text` is
+   and take the `ExprTypesHost` host explicitly.  `ck_type_text` is
    self-recursive, so the entries are methods of a small `ExprTypesOps` trait
    implemented on the 0-field namespace singleton: the trait declaration is
    the forward prototype Ct methods otherwise lack. */
 
 /* S3-03b: the singleton accessor (with the ChkHost callback bind) and the
-   six type-check entries are static entries on the one `ct_ExprTypes` host; the
+   six type-check entries are static entries on the one `ExprTypesHost` host; the
    static-only namespace is gone. They stay static for now: the compiler cannot
    resolve a method call on a static-call receiver, and trait-impl self-recursion
    is unresolved (SH-182). */
-impl ct_ExprTypes {
-    pub static struct ct_ExprTypes *get()
+impl ExprTypesHost {
+    pub static struct ExprTypesHost *get()
     {
         g_chk_host.ctx = &g_expr_types;
         g_chk_host.type = chk_h_type;
@@ -298,7 +298,7 @@ impl ct_ExprTypes {
 /* S3-03b: `ck_type_text` is self-recursive; a static method cannot resolve its
    own name, so the recursive core is a file-level helper and the method
    delegates. */
-static const char *ck_type_text_impl(struct ct_ExprTypes *et, int n, int *is_zero)
+static const char *ck_type_text_impl(struct ExprTypesHost *et, int n, int *is_zero)
 {
         if (is_zero) *is_zero = 0;
         if (n < 0) return (const char *)0;
@@ -532,13 +532,13 @@ static const char *ck_type_text_impl(struct ct_ExprTypes *et, int n, int *is_zer
         }
 }
 
-impl ct_ExprTypes {
-    pub static const char *ck_type_text(struct ct_ExprTypes *et, int n, int *is_zero)
+impl ExprTypesHost {
+    pub static const char *ck_type_text(struct ExprTypesHost *et, int n, int *is_zero)
     {
         return ck_type_text_impl(et, n, is_zero);
     }
 
-    pub static int ck_assignable(struct ct_ExprTypes *et, const char *formal, const char *actual, int is_zero, int diag)
+    pub static int ck_assignable(struct ExprTypesHost *et, const char *formal, const char *actual, int is_zero, int diag)
     {
         const char *fb;
         const char *ab;
@@ -586,7 +586,7 @@ impl ct_ExprTypes {
                                               ct_PsUtilNs::path());
     }
 
-    pub static int ck_callptr_args(struct ct_ExprTypes *et, const char *ftype, const char *callee, int args,
+    pub static int ck_callptr_args(struct ExprTypesHost *et, const char *ftype, const char *callee, int args,
                            struct Pos srcpos)
     {
         const char *ps;
@@ -628,7 +628,7 @@ impl ct_ExprTypes {
             }
             if (pt[0]) {
                 int z = 0;
-                const char *out = ct_ExprTypes::ck_type_text(et, ai, &z);
+                const char *out = ExprTypesHost::ck_type_text(et, ai, &z);
                 if (out) {
                     int pline, pcol;
                     if (ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(et->e->slices.call_check)->argcap) {
@@ -639,7 +639,7 @@ impl ct_ExprTypes {
                         pcol = srcpos.col;
                     }
                     grammar::ct_TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
-                    if (ct_ExprTypes::ck_assignable(et, pt, out, z, 6) != 0) return -1;
+                    if (ExprTypesHost::ck_assignable(et, pt, out, z, 6) != 0) return -1;
                 }
             }
             k++;
@@ -653,7 +653,7 @@ impl ct_ExprTypes {
         return 0;
     }
 
-    pub static int ck_brace_init(struct ct_ExprTypes *et, const char *type, const char *raw, struct Pos srcpos)
+    pub static int ck_brace_init(struct ExprTypesHost *et, const char *type, const char *raw, struct Pos srcpos)
     {
         const char *base;
         const char *fname;
@@ -805,27 +805,27 @@ impl ct_ExprTypes {
                     continue;
             }
             struct AdtTable *w11_adt_163 = et->e->wire.sym->adt();
-            if (ct_ExprTypes::ck_assignable(et, w11_adt_163->struct_field_at(si, fi)->type,
+            if (ExprTypesHost::ck_assignable(et, w11_adt_163->struct_field_at(si, fi)->type,
                                      actual, is_zero, 1) != 0)
                 return -1;
         }
         return 0;
     }
 
-    pub static int ck_type(struct ct_ExprTypes *et, int n, char *out, int cap, int *is_zero)
+    pub static int ck_type(struct ExprTypesHost *et, int n, char *out, int cap, int *is_zero)
     {
         const char *t;
 
         if (is_zero) *is_zero = 0;
         if (n < 0 || !out || cap < 2) return -1;
         out[0] = 0;
-        t = ct_ExprTypes::ck_type_text(et, n, is_zero);
+        t = ExprTypesHost::ck_type_text(et, n, is_zero);
         if (!t) return -1;
         if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
         return 0;
     }
 
-    pub static int ck_mcall_args(struct ct_ExprTypes *et, const char *ibase, const char *fname, int args)
+    pub static int ck_mcall_args(struct ExprTypesHost *et, const char *ibase, const char *fname, int args)
     {
         const char *base;
         char **bn = 0;
@@ -921,7 +921,7 @@ impl ct_ExprTypes {
                 int is_zero = 0;
                 const char *fty = ExprTypeTextSubstNs::subst_tparam_text((*et->e->wire.arena->node(pi)).text,
                                                     bn, bv, bnt);
-                const char *out = fty ? ct_ExprTypes::ck_type_text(et, ai, &is_zero)
+                const char *out = fty ? ExprTypesHost::ck_type_text(et, ai, &is_zero)
                                       : (const char *)0;
                 if (out) {
                     int pline = grammar::ct_TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos);
@@ -931,7 +931,7 @@ impl ct_ExprTypes {
                         pcol = ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k];
                     }
                     grammar::ct_TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
-                    if (ct_ExprTypes::ck_assignable(et, fty, out, is_zero, 6) != 0) return -1;
+                    if (ExprTypesHost::ck_assignable(et, fty, out, is_zero, 6) != 0) return -1;
                 }
                 ai = (*et->e->wire.arena->node(ai)).next;
                 pi = (*et->e->wire.arena->node(pi)).next;
@@ -980,45 +980,45 @@ impl ct_ExprTypes {
    way `inst_inherent_method` finds the method, but here the block index
    is needed because `ct_method_bind` reads its type parameters. */
 
-/* ct-free: callback -- ChkHost.type dispatch hook installed by ct_ExprTypes::get */
+/* ct-free: callback -- ChkHost.type dispatch hook installed by ExprTypesHost::get */
 static int chk_h_type(void *ctx, int n, char *out, int cap, int *is_zero)
 {
-    return ct_ExprTypes::ck_type((struct ct_ExprTypes *)ctx, n, out, cap, is_zero);
+    return ExprTypesHost::ck_type((struct ExprTypesHost *)ctx, n, out, cap, is_zero);
 }
 
-/* ct-free: callback -- ChkHost.type_text dispatch hook installed by ct_ExprTypes::get */
+/* ct-free: callback -- ChkHost.type_text dispatch hook installed by ExprTypesHost::get */
 static const char *chk_h_type_text(void *ctx, int n, int *is_zero)
 {
-    return ct_ExprTypes::ck_type_text((struct ct_ExprTypes *)ctx, n, is_zero);
+    return ExprTypesHost::ck_type_text((struct ExprTypesHost *)ctx, n, is_zero);
 }
 
-/* ct-free: callback -- ChkHost.assignable dispatch hook installed by ct_ExprTypes::get */
+/* ct-free: callback -- ChkHost.assignable dispatch hook installed by ExprTypesHost::get */
 static int chk_h_assignable(void *ctx, const char *formal, const char *actual,
                             int is_zero, int diag)
 {
-    return ct_ExprTypes::ck_assignable((struct ct_ExprTypes *)ctx, formal, actual, is_zero, diag);
+    return ExprTypesHost::ck_assignable((struct ExprTypesHost *)ctx, formal, actual, is_zero, diag);
 }
 
-/* ct-free: callback -- ChkHost.mcall_args dispatch hook installed by ct_ExprTypes::get */
+/* ct-free: callback -- ChkHost.mcall_args dispatch hook installed by ExprTypesHost::get */
 static int chk_h_mcall_args(void *ctx, const char *ibase, const char *fname, int args)
 {
-    return ct_ExprTypes::ck_mcall_args((struct ct_ExprTypes *)ctx, ibase, fname, args);
+    return ExprTypesHost::ck_mcall_args((struct ExprTypesHost *)ctx, ibase, fname, args);
 }
 
-/* ct-free: callback -- ChkHost.callptr_args dispatch hook installed by ct_ExprTypes::get */
+/* ct-free: callback -- ChkHost.callptr_args dispatch hook installed by ExprTypesHost::get */
 static int chk_h_callptr_args(void *ctx, const char *ftype, const char *callee,
                               int args, struct Pos srcpos)
 {
-    return ct_ExprTypes::ck_callptr_args((struct ct_ExprTypes *)ctx, ftype, callee, args, srcpos);
+    return ExprTypesHost::ck_callptr_args((struct ExprTypesHost *)ctx, ftype, callee, args, srcpos);
 }
 
-/* ct-free: callback -- ChkHost.brace_init dispatch hook installed by ct_ExprTypes::get */
+/* ct-free: callback -- ChkHost.brace_init dispatch hook installed by ExprTypesHost::get */
 static int chk_h_brace_init(void *ctx, const char *type, const char *raw,
                             struct Pos srcpos)
 {
-    return ct_ExprTypes::ck_brace_init((struct ct_ExprTypes *)ctx, type, raw, srcpos);
+    return ExprTypesHost::ck_brace_init((struct ExprTypesHost *)ctx, type, raw, srcpos);
 }
-impl ExprTypes for ct_ExprTypes {
+impl ExprTypes for ExprTypesHost {
 
     /* PH-79 fix SH-100: an array value where a `T[]` is expected is a view.
        The same `{ptr,len}` conversion the local declaration performs becomes
@@ -1117,7 +1117,7 @@ impl ExprTypes for ct_ExprTypes {
 }
 
 
-impl ExprTry for ct_ExprTypes {
+impl ExprTry for ExprTypesHost {
     int q_suffix_ahead(void)
     {
         int sp, sbol, stok, sline, stokline, sstart, slstart, sfloat, strunc;

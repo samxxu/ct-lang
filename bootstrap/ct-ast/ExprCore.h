@@ -150,15 +150,15 @@ struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
 struct grammar_Expr;
-struct grammar_ct_ExprStaticType;
-struct grammar_ct_ExprTypeParse;
-struct grammar_ct_ExprInstantiate;
+struct grammar_ExprStaticTypeHost;
+struct grammar_ExprTypeParseHost;
+struct grammar_ExprInstantiateHost;
 struct grammar_ExprCallCheck;
-struct grammar_ct_ExprClosure;
-struct grammar_ct_ExprSubscript;
-struct grammar_ct_ExprOptional;
+struct grammar_ExprClosureHost;
+struct grammar_ExprSubscriptHost;
+struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
-struct grammar_ct_ExprTypes;
+struct grammar_ExprTypesHost;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
 struct grammar_ct_ExprScan;
@@ -782,19 +782,19 @@ struct grammar_ExprBinding_iface {
     const struct grammar_ExprBinding_vtbl *vt;
 };
 
-struct grammar_ct_ExprStaticType {
+struct grammar_ExprStaticTypeHost {
     struct grammar_Expr * e;
     struct grammar_ChkPos pos;
     const struct grammar_ExprStaticType_vtbl *__grammar_exprstatictype_vptr;
     const struct grammar_ExprStaticTypeCtypeOps_vtbl *__grammar_exprstatictypectypeops_vptr;
     const struct grammar_ExprStaticTypeFnptrOps_vtbl *__grammar_exprstatictypefnptrops_vptr;
 };
-struct grammar_ct_ExprTypeParse {
+struct grammar_ExprTypeParseHost {
     struct grammar_Expr * e;
     struct grammar_TypeSpelling spelling;
     const struct grammar_ExprTypeParse_vtbl *__grammar_exprtypeparse_vptr;
 };
-struct grammar_ct_ExprInstantiate {
+struct grammar_ExprInstantiateHost {
     struct grammar_Expr * e;
     int in_generic;
     char * * in_generic_tparam;
@@ -807,7 +807,7 @@ struct grammar_ExprCallCheck {
     struct grammar_CallSite site;
     const struct grammar_ExprBinding_vtbl *__grammar_exprbinding_vptr;
 };
-struct grammar_ct_ExprClosure {
+struct grammar_ExprClosureHost {
     struct grammar_Expr * e;
     int cl_stack[16];
     int cl_pstart[16];
@@ -819,7 +819,7 @@ struct grammar_ct_ExprClosure {
     int postfix_seed;
     const struct grammar_ExprClosure_vtbl *__grammar_exprclosure_vptr;
 };
-struct grammar_ct_ExprSubscript {
+struct grammar_ExprSubscriptHost {
     struct grammar_Expr * e;
     int nview;
     int view_vi[64];
@@ -829,7 +829,7 @@ struct grammar_ct_ExprSubscript {
     const char * iter[8];
     const struct grammar_ExprSubscript_vtbl *__grammar_exprsubscript_vptr;
 };
-struct grammar_ct_ExprOptional {
+struct grammar_ExprOptionalHost {
     struct grammar_Expr * e;
     const struct grammar_ExprOptional_vtbl *__grammar_exproptional_vptr;
     const struct grammar_ExprTraitInst_vtbl *__grammar_exprtraitinst_vptr;
@@ -838,7 +838,7 @@ struct grammar_ExprAdtCtor {
     struct grammar_Expr * e;
     const struct grammar_ExprNew_vtbl *__grammar_exprnew_vptr;
 };
-struct grammar_ct_ExprTypes {
+struct grammar_ExprTypesHost {
     struct grammar_Expr * e;
     int assign_ok;
     int dollar_ok;
@@ -852,15 +852,15 @@ struct grammar_ct_ExprTypes {
     const struct grammar_ExprTry_vtbl *__grammar_exprtry_vptr;
 };
 struct grammar_ExprSlices {
-    struct grammar_ct_ExprStaticType * static_type;
-    struct grammar_ct_ExprTypeParse * type_parse;
-    struct grammar_ct_ExprInstantiate * instantiate;
+    struct grammar_ExprStaticTypeHost * static_type;
+    struct grammar_ExprTypeParseHost * type_parse;
+    struct grammar_ExprInstantiateHost * instantiate;
     struct grammar_ExprCallCheck * call_check;
-    struct grammar_ct_ExprClosure * closure;
-    struct grammar_ct_ExprSubscript * subscript;
-    struct grammar_ct_ExprOptional * optional;
+    struct grammar_ExprClosureHost * closure;
+    struct grammar_ExprSubscriptHost * subscript;
+    struct grammar_ExprOptionalHost * optional;
     struct grammar_ExprAdtCtor * adt_ctor;
-    struct grammar_ct_ExprTypes * types;
+    struct grammar_ExprTypesHost * types;
     struct grammar_ct_ExprTemplate * tmpl;
     struct grammar_ct_ExprConvert * conv;
     struct grammar_ct_ExprScan * scan;
@@ -910,7 +910,7 @@ struct grammar_Expr {
 struct grammar_ExprCoreNs {
 };
 struct grammar_PrecedenceChain * ct_grammar_Expr_expr_prec(struct grammar_Expr *);
-struct grammar_TypeSpelling * ct_grammar_ExprCoreNs_expr_type_spelling(struct grammar_ct_ExprTypeParse * host);
+struct grammar_TypeSpelling * ct_grammar_ExprCoreNs_expr_type_spelling(struct grammar_ExprTypeParseHost * host);
 struct grammar_CallSite * ct_grammar_ExprCoreNs_expr_call_site(struct grammar_ExprCallCheck * host);
 
 #endif

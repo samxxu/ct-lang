@@ -20,4 +20,4 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprTypes。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ExprTypes -> ct_ExprTypesNs。
+C 名映射：ExprTypesHost -> ct_ExprTypesNs。

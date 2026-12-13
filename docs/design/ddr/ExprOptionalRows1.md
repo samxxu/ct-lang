@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprOptional.h.ct，17 项。
 
-## ct_ExprOptional
+## ExprOptionalHost
 
-类型：ct_ExprOptional
+类型：ExprOptionalHost
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprOptional.h.ct
 分类：object
 责任：ExprOptional 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprOptional.h.ct；字段：struct Expr * e。
@@ -19,5 +19,5 @@
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprOptional。
 结构后果：字段保持：struct Expr * e；6 实例 + 2 static；无 facade/namespace。
-测试策略：check-ast 0 failed；type_cap ct_ExprOptional 8；该单元夹具。
-C 名映射：ct_ExprOptional -> ct_ExprOptional。
+测试策略：check-ast 0 failed；type_cap ExprOptionalHost 8；该单元夹具。
+C 名映射：ExprOptionalHost -> ExprOptionalHost。

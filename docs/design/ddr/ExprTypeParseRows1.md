@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct，17 项。
 
-## ct_ExprTypeParse
+## ExprTypeParseHost
 
-类型：ct_ExprTypeParse
+类型：ExprTypeParseHost
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct
 分类：session
 责任：ExprTypeParse 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct；字段：struct Expr *e, struct TypeSpelling spelling。
@@ -20,4 +20,4 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 Expr。
 结构后果：字段保持：struct Expr *e; struct TypeSpelling spelling。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ExprTypeParse -> ct_ExprTypeParse。
+C 名映射：ExprTypeParseHost -> ExprTypeParseHost。

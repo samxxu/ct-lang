@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct，17 项。
 
-## ct_ExprStaticType
+## ExprStaticTypeHost
 
-类型：ct_ExprStaticType
+类型：ExprStaticTypeHost
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct
 分类：object
 责任：ExprStaticType 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct；字段：struct Expr *e, struct ChkPos pos。
@@ -20,4 +20,4 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprStaticType。
 结构后果：字段保持：struct Expr *e; struct ChkPos pos。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ExprStaticType -> ct_ExprStaticType。
+C 名映射：ExprStaticTypeHost -> ExprStaticTypeHost。
