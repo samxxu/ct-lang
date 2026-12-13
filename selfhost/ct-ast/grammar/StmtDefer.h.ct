@@ -113,10 +113,10 @@ static struct StmtDefer g_stmt_defer;
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
    own; the instance and the role's state stay on `StmtDefer`. */
-pub struct ct_StmtDeferNs {
+pub struct StmtDeferNs {
 }
 
-impl ct_StmtDeferNs {
+impl StmtDeferNs {
     pub static struct StmtDefer *host()
     {
         return &g_stmt_defer;

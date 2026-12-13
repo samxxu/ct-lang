@@ -422,11 +422,11 @@ StmtBuilder	ct_StmtBuilder	value
 StmtControl	StmtControlHost	host
 StmtDecl	StmtDecl	row
 StmtDefer	StmtDefer	host
-StmtJump	ct_StmtJump	row
+StmtJump	StmtJump	row
 StmtLoop	StmtLoopHost	host
 StmtMatch	StmtMatchHost	host
 StmtOwn	ct_StmtOwn	host
-StmtSlices	ct_StmtSlices	row
+StmtSlices	StmtSlices	row
 StmtSpecial	ct_StmtSpecial	host
 StmtSwitch	StmtSwitchHost	host
 StmtUninit	StmtUninitHost	host

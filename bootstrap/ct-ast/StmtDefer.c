@@ -267,11 +267,11 @@ struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
 struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtRangeScanNs;
 struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
+struct grammar_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_StmtUninitHost;
@@ -285,18 +285,18 @@ struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
+struct grammar_StmtSlices;
 struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
+struct grammar_StmtJump;
 struct grammar_StmtDecl;
-struct grammar_ct_StmtDeferNs;
+struct grammar_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
+struct grammar_StmtMatchNs;
+struct grammar_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
 struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
@@ -556,7 +556,7 @@ struct MainNs;
 const struct grammar_StmtDeferOps_vtbl ct_grammar_StmtDefer_grammar_StmtDeferOps_vtable;
 
 int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *, int blk, int base, int * tail);
-struct grammar_StmtDefer * ct_grammar_ct_StmtDeferNs_host();
+struct grammar_StmtDefer * ct_grammar_StmtDeferNs_host();
 static struct grammar_StmtDefer grammar_g_stmt_defer = { .__grammar_stmtdeferops_vptr = &ct_grammar_StmtDefer_grammar_StmtDeferOps_vtable };
 /* selfhost/ct-ast/grammar/StmtDefer.h.ct:129 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_ahead(void *self) {
@@ -1065,7 +1065,7 @@ int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *self, int blk, int base
 }
 
 /* selfhost/ct-ast/grammar/StmtDefer.h.ct:120 */
-struct grammar_StmtDefer * ct_grammar_ct_StmtDeferNs_host() {
+struct grammar_StmtDefer * ct_grammar_StmtDeferNs_host() {
     return (&grammar_g_stmt_defer);
 }
 

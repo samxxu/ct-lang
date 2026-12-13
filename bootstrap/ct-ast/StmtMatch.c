@@ -352,11 +352,11 @@ struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
 struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtRangeScanNs;
 struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
+struct grammar_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_StmtUninitHost;
@@ -370,18 +370,18 @@ struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
+struct grammar_StmtSlices;
 struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
+struct grammar_StmtJump;
 struct grammar_StmtDecl;
-struct grammar_ct_StmtDeferNs;
+struct grammar_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
+struct grammar_StmtMatchNs;
+struct grammar_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
 struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
@@ -697,10 +697,10 @@ int ct_grammar_MatchArmNs_pat_group_mention(int gi);
 int ct_grammar_MatchArmNs_pat_group_catch(int gi);
 int ct_grammar_MatchArmNs_pat_arm_finish(int * arm_num);
 int ct_grammar_MatchArmNs_pat_cond_bind_ok(struct symbols_Symbols * sym, const char * type);
-struct grammar_StmtMatchHost * ct_grammar_ct_StmtMatchNs_host();
-const char * ct_grammar_ct_StmtMatchNs_match_expr_type_key_text(const char * in);
-int ct_grammar_ct_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int adt, const char * bname, struct source_Pos srcpos);
-int ct_grammar_ct_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int si, const char * bname, struct source_Pos srcpos);
+struct grammar_StmtMatchHost * ct_grammar_StmtMatchNs_host();
+const char * ct_grammar_StmtMatchNs_match_expr_type_key_text(const char * in);
+int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int adt, const char * bname, struct source_Pos srcpos);
+int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int si, const char * bname, struct source_Pos srcpos);
 int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *, struct source_Pos srcpos);
 int ct_grammar_Stmt_pm_subject(struct grammar_Stmt *, const char * tybuf, int * is_ptr, const char * * subject);
 int ct_grammar_Stmt_pm_alloc_cover(struct grammar_Stmt *, int adt, struct symbols_Adt * * adts, int * nadts, int * * covered, int * * mention);
@@ -1148,10 +1148,10 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
         ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
     }
     if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ".")))     {
-        return ct_grammar_ct_StmtMatchNs_ppa_variant(_self, type, path, kind, adt, bname, ct_source_PosNs_new(line, col));
+        return ct_grammar_StmtMatchNs_ppa_variant(_self, type, path, kind, adt, bname, ct_source_PosNs_new(line, col));
     }
     if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{")))     {
-        return ct_grammar_ct_StmtMatchNs_ppa_struct_pattern(_self, type, path, kind, si, bname, ct_source_PosNs_new(line, col));
+        return ct_grammar_StmtMatchNs_ppa_struct_pattern(_self, type, path, kind, si, bname, ct_source_PosNs_new(line, col));
     }
     if (((kind == PAT_K_ADT) || (kind == PAT_K_STRUCT)))     {
     }
@@ -2535,12 +2535,12 @@ int ct_grammar_MatchArmNs_pat_cond_bind_ok(struct symbols_Symbols * sym, const c
 }
 
 /* selfhost/ct-ast/grammar/StmtMatch.h.ct:577 */
-struct grammar_StmtMatchHost * ct_grammar_ct_StmtMatchNs_host() {
+struct grammar_StmtMatchHost * ct_grammar_StmtMatchNs_host() {
     return (&grammar_g_stmt_match);
 }
 
 /* selfhost/ct-ast/grammar/StmtMatch.h.ct:582 */
-const char * ct_grammar_ct_StmtMatchNs_match_expr_type_key_text(const char * in) {
+const char * ct_grammar_StmtMatchNs_match_expr_type_key_text(const char * in) {
     const char * k;
     k = ct_symbols_ct_TypeInstNs_type_key_low(in);
     if ((!k))     {
@@ -2563,7 +2563,7 @@ const char * ct_grammar_ct_StmtMatchNs_match_expr_type_key_text(const char * in)
 }
 
 /* selfhost/ct-ast/grammar/StmtMatch.h.ct:594 */
-int ct_grammar_ct_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int adt, const char * bname, struct source_Pos srcpos) {
+int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int adt, const char * bname, struct source_Pos srcpos) {
     int first;
     int last;
     int i;
@@ -2730,7 +2730,7 @@ int ct_grammar_ct_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, c
 }
 
 /* selfhost/ct-ast/grammar/StmtMatch.h.ct:760 */
-int ct_grammar_ct_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int si, const char * bname, struct source_Pos srcpos) {
+int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int si, const char * bname, struct source_Pos srcpos) {
     char msgbuf[3 * MAX_TEXT];
     int id;
     int first;
@@ -3297,7 +3297,7 @@ int ct_grammar_Stmt_pme_arm_asg(struct grammar_Stmt *self, int pushed, int body,
             }
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(yline, ycol), "cannot determine the type yielded by this match arm", ct_grammar_PsUtilNs_path());
         }
-        ykey = ct_grammar_ct_StmtMatchNs_match_expr_type_key_text(ytype);
+        ykey = ct_grammar_StmtMatchNs_match_expr_type_key_text(ytype);
         if ((!ykey))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }

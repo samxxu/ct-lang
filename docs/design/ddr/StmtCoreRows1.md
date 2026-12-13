@@ -42,9 +42,9 @@ C 名映射：LabelRow -> LabelRow。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：StmtDecl -> StmtDecl。
 
-## ct_StmtJump
+## StmtJump
 
-类型：ct_StmtJump
+类型：StmtJump
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：row
 责任：StmtJump 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：int break_base[256], int break_is_switch[256], int nbreak 等 5 字段。
@@ -60,11 +60,11 @@ C 名映射：StmtDecl -> StmtDecl。
 为什么不是别的模式：不做额外 singleton，生命周期随 Stmt。
 结构后果：字段保持：int break_base[256]; int break_is_switch[256]; int nbreak; int cont_base[256]; int ncont。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtJump -> ct_StmtJump。
+C 名映射：StmtJump -> StmtJump。
 
-## ct_StmtSlices
+## StmtSlices
 
-类型：ct_StmtSlices
+类型：StmtSlices
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：row
 责任：StmtSlices 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct StmtUninitHost * uninit, struct StmtControlHost * control, struct StmtSwitchHost * switch_ 等 11 字段。
@@ -80,7 +80,7 @@ C 名映射：ct_StmtJump -> ct_StmtJump。
 为什么不是别的模式：不做额外 singleton，生命周期随 Stmt。
 结构后果：字段保持：struct StmtUninitHost * uninit; struct StmtControlHost * control; struct StmtSwitchHost * switch_; struct StmtLoopHost * loop; struct StmtMatchHost * match; struct StmtDefer * defer; struct ct_StmtAgg * agg; struct ct_StmtOwn * own; struct ct_StmtBrace * brace; struct ct_StmtAssign * assign; struct ct_StmtSpecial * special。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtSlices -> ct_StmtSlices。
+C 名映射：StmtSlices -> StmtSlices。
 
 ## ct_StmtWire
 

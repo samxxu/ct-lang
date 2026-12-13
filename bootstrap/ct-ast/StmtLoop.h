@@ -274,11 +274,11 @@ struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
 struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtRangeScanNs;
 struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
+struct grammar_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_StmtUninitHost;
@@ -292,18 +292,18 @@ struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
+struct grammar_StmtSlices;
 struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
+struct grammar_StmtJump;
 struct grammar_StmtDecl;
-struct grammar_ct_StmtDeferNs;
+struct grammar_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
+struct grammar_StmtMatchNs;
+struct grammar_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
 struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
@@ -562,7 +562,7 @@ struct cli_Driver;
 struct MainNs;
 extern const struct grammar_StmtLoop_vtbl ct_grammar_StmtLoopHost_grammar_StmtLoop_vtable;
 
-struct grammar_ct_StmtLoopNs {
+struct grammar_StmtLoopNs {
 };
 int ct_grammar_Stmt_jump_push(struct grammar_Stmt *, int brk, int cont);
 void ct_grammar_Stmt_jump_pop(struct grammar_Stmt *, int with_cont);
@@ -571,6 +571,6 @@ int ct_grammar_Stmt_range_element_bad_text(struct grammar_Stmt *, const char * t
 int ct_grammar_Stmt_range_element_bad(struct grammar_Stmt *, const char * type, const char * dims, char * why, int cap);
 int ct_grammar_Stmt_kw_paren_ahead(struct grammar_Stmt *, const char * kw);
 int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *, int aux, int inst, struct source_Pos srcpos, const char * * elem_out);
-struct grammar_StmtLoopHost * ct_grammar_ct_StmtLoopNs_host();
+struct grammar_StmtLoopHost * ct_grammar_StmtLoopNs_host();
 
 #endif

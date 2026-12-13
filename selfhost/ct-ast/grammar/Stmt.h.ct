@@ -874,7 +874,7 @@ impl StmtOwnOps for ct_StmtOwn {
         struct ParseCtx *w11_ctx_103 = h_e->wire.sym->ctx();
             lv = w11_ctx_103->find_var((*h_e->wire.arena->node(lhs)).text2);
             struct Scope *w11_scope_104 = h_e->wire.sym->scope();
-            if (lv >= 0 && ct_StmtScopeNs::outlives(h_e->wire.sym, lv, bv))
+            if (lv >= 0 && StmtScopeNs::outlives(h_e->wire.sym, lv, bv))
                 return self->closure_error(source::PosNs::new((*h_e->wire.arena->node(n)).line, col),
                     source::ct_scratch_fmt(
                         "a closure cannot be stored in '%s' (its scope outlives the closure)",
@@ -894,7 +894,7 @@ impl StmtOwnOps for ct_StmtOwn {
         if (bv < 0) return 0;
         struct ParseCtx *w11_ctx_105 = h_e->wire.sym->ctx();
         dv = w11_ctx_105->find_var(name);
-        if (dv >= 0 && ct_StmtScopeNs::outlives(h_e->wire.sym, dv, bv))
+        if (dv >= 0 && StmtScopeNs::outlives(h_e->wire.sym, dv, bv))
             return self->closure_error(source::PosNs::new((*h_e->wire.arena->node(n)).line, col),
                 source::ct_scratch_fmt(
                     "a closure cannot be stored in '%s' (its scope outlives the closure)", name));
@@ -949,7 +949,7 @@ impl StmtOwnOps for ct_StmtOwn {
         lv = w11_ctx_112->find_var((*h_e->wire.arena->node(lhs)).text2);
         if (lv < 0) return 0;
         /* a static local outlives the borrow just like a global (SH-37) */
-        if (!ct_StmtScopeNs::outlives(h_e->wire.sym, lv, bv)) return 0;
+        if (!StmtScopeNs::outlives(h_e->wire.sym, lv, bv)) return 0;
         return diag::DiagBanner::sem_error(source::PosNs::new((*h_e->wire.arena->node(n)).line, 1),
             source::ct_scratch_fmt(
                 "a borrowed pointer cannot be stored in '%s' (its scope outlives the borrow)",
@@ -1240,7 +1240,7 @@ impl StmtBraceOps for ct_StmtBrace {
                          "cannot determine the type of initializer element %d", count + 1);
                 return diag::DiagBanner::sem_error(source::PosNs::new(eline, ecol), msg, PsUtilNs::path());
             }
-            if (!ct_StmtRangeTextNs::vbrace_type_same(ety, elem)) {
+            if (!StmtRangeTextNs::vbrace_type_same(ety, elem)) {
                 char msg[512];
                 snprintf(msg, sizeof msg,
                          "initializer element %d has type '%s', expected '%s'",
@@ -1637,7 +1637,7 @@ impl StmtAssignOps for ct_StmtAssign {
                         char *raw;
                         char *fixed;
                         int off, k, fixedcap;
-                        if (ct_StmtRangeTextNs::range_vec_target_text(h_e->wire.sym, typebuf, &elemtype, &iname)) {
+                        if (StmtRangeTextNs::range_vec_target_text(h_e->wire.sym, typebuf, &elemtype, &iname)) {
                             /* Phase 31 S11a: `Vec<T> v = {…}` lowers to `from(…, n)`.
                                Handled before the raw capture so the element list
                                stays a structured expression chain. A `static`
@@ -1650,7 +1650,7 @@ impl StmtAssignOps for ct_StmtAssign {
                                     PsUtilNs::path());
                             e = self->brace->parse_vec_brace_init(elemtype, iname);
                             if (e < 0) return -1;
-                        } else if (ct_StmtRangeTextNs::map_brace_target_text(h_e->wire.sym, typebuf, &entrytype, &mapname,
+                        } else if (StmtRangeTextNs::map_brace_target_text(h_e->wire.sym, typebuf, &entrytype, &mapname,
                                                          &ktype, &vtype)) {
                             /* Phase 31 S14a: `Map<K, V> m = {k: v, …}` lowers to
                                `Map_<enc>_from((MapEntry_<enc>[]){ … }, n)`. A
@@ -4378,11 +4378,11 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
     g_stmt.slices.control->e = &g_stmt;
     g_stmt.slices.switch_ = ct_StmtSwitchNs::host();
     g_stmt.slices.switch_->e = &g_stmt;
-    g_stmt.slices.loop = ct_StmtLoopNs::host();
+    g_stmt.slices.loop = StmtLoopNs::host();
     g_stmt.slices.loop->e = &g_stmt;
-    g_stmt.slices.match = ct_StmtMatchNs::host();
+    g_stmt.slices.match = StmtMatchNs::host();
     g_stmt.slices.match->e = &g_stmt;
-    g_stmt.slices.defer = ct_StmtDeferNs::host();
+    g_stmt.slices.defer = StmtDeferNs::host();
     g_stmt.slices.defer->e = &g_stmt;
 }
 

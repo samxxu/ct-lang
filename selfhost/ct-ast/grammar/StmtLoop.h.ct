@@ -150,7 +150,7 @@ impl Stmt {
     /* `..` followed straight by `(` is a missing bound, not a bad one */
     if (!neg && self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("("))
         return diag::DiagBanner::sem_error(source::PosNs::new(line, col), "a range initializer needs both bounds", PsUtilNs::path());
-    rc = ct_StmtRangeScanNs::range_bound_value_text(&self->wire.stream, &v, &spell);
+    rc = StmtRangeScanNs::range_bound_value_text(&self->wire.stream, &v, &spell);
     if (rc == 2)
         return diag::DiagBanner::sem_error(source::PosNs::new(line, col), "a range bound is out of range", PsUtilNs::path());
     if (rc == 1) {
@@ -174,18 +174,18 @@ impl Stmt {
     first = strchr(dims, '[');
     if (first && strchr(first + 1, '[')) {
         if (why) *why = source::ct_scratch_fmt("%s%s",
-                           ct_StmtRangeTextNs::range_element_spelling_text(type), first + 1);
+                           StmtRangeTextNs::range_element_spelling_text(type), first + 1);
         return 1;
     }
     if (self->wire.sup->ps_iface_ref_type_text( type, &tr, &ip) && !ip) {
-        if (why) *why = ct_StmtRangeTextNs::range_element_spelling_text(type);
+        if (why) *why = StmtRangeTextNs::range_element_spelling_text(type);
         return 1;
     }
     n = strlen(type);
     while (n > 0 && (type[n - 1] == ' ' || type[n - 1] == '\t')) n--;
     if (n > 0 && type[n - 1] == '*') return 0;
     if (strstr(type, "struct ") || strstr(type, "union ")) {
-        if (why) *why = ct_StmtRangeTextNs::range_element_spelling_text(type);
+        if (why) *why = StmtRangeTextNs::range_element_spelling_text(type);
         return 1;
     }
     return 0;
@@ -290,10 +290,10 @@ static struct StmtLoopHost g_stmt_loop;
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
    own; the instance and the role's state stay on `StmtLoopHost`. */
-pub struct ct_StmtLoopNs {
+pub struct StmtLoopNs {
 }
 
-impl ct_StmtLoopNs {
+impl StmtLoopNs {
     pub static struct StmtLoopHost *host()
     {
         return &g_stmt_loop;
@@ -435,7 +435,7 @@ impl StmtLoop for StmtLoopHost {
                          "a loop bound must be an integer (got '%s')", t),
                     PsUtilNs::path());
             }
-            cls = ct_StmtRangeTextNs::loop_count_class(t);
+            cls = StmtRangeTextNs::loop_count_class(t);
             if (cls == 0) {
                 if (diag::DiagBanner::type_warn(source::PosNs::new(line, col), "loop",
                         source::ct_scratch_fmt(
@@ -795,7 +795,7 @@ impl StmtLoop for StmtLoopHost {
         is_vec = 0;
         /* L24-5: an array declarator, or (P29-1) a by-value `Vec<T>` */
         if (!(*self->e->wire.arena->node(n)).text3[0]) {
-            is_vec = ct_StmtRangeTextNs::range_vec_target_text(self->e->wire.sym, type, &elemtype, &iname);
+            is_vec = StmtRangeTextNs::range_vec_target_text(self->e->wire.sym, type, &elemtype, &iname);
             if (!is_vec)
                 return diag::DiagBanner::sem_error(source::PosNs::new(line, col),
                                                 "a range initializer declares an array", PsUtilNs::path());
@@ -817,7 +817,7 @@ impl StmtLoop for StmtLoopHost {
            spelling this layer cannot evaluate are left to C. A `Vec` declares
            no dimension, so the count is the only size. */
         if (!is_vec
-            && ct_StmtRangeTextNs::range_dim_value((*self->e->wire.arena->node(n)).text3, &dim) && dim != (long)cnt) {
+            && StmtRangeTextNs::range_dim_value((*self->e->wire.arena->node(n)).text3, &dim) && dim != (long)cnt) {
             return diag::DiagBanner::sem_error(source::PosNs::new(line, col),
                 source::ct_scratch_fmt(
                      "the array size '%ld' does not match the range (%ld elements)",

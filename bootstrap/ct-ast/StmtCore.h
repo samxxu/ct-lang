@@ -260,11 +260,11 @@ struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
 struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtRangeScanNs;
 struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
+struct grammar_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_StmtUninitHost;
@@ -278,18 +278,18 @@ struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
+struct grammar_StmtSlices;
 struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
+struct grammar_StmtJump;
 struct grammar_StmtDecl;
-struct grammar_ct_StmtDeferNs;
+struct grammar_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
+struct grammar_StmtMatchNs;
+struct grammar_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
 struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
@@ -767,7 +767,7 @@ struct grammar_StmtDefer {
     int defer_cont_base[256];
     const struct grammar_StmtDeferOps_vtbl *__grammar_stmtdeferops_vptr;
 };
-struct grammar_ct_StmtSlices {
+struct grammar_StmtSlices {
     struct grammar_StmtUninitHost * uninit;
     struct grammar_StmtControlHost * control;
     struct grammar_StmtSwitchHost * switch_;
@@ -788,7 +788,7 @@ struct grammar_ct_StmtWire {
     struct grammar_ParseSupport * sup;
     struct grammar_Expr * ex;
 };
-struct grammar_ct_StmtJump {
+struct grammar_StmtJump {
     int break_base[256];
     int break_is_switch[256];
     int nbreak;
@@ -802,9 +802,9 @@ struct grammar_StmtDecl {
 };
 struct grammar_Stmt {
     struct grammar_ct_StmtWire wire;
-    struct grammar_ct_StmtJump jump;
+    struct grammar_StmtJump jump;
     struct grammar_StmtDecl decl;
-    struct grammar_ct_StmtSlices slices;
+    struct grammar_StmtSlices slices;
     const struct grammar_StmtOps_vtbl *__grammar_stmtops_vptr;
     const struct grammar_StmtFormOps_vtbl *__grammar_stmtformops_vptr;
     const struct grammar_StmtDeclNodeOps_vtbl *__grammar_stmtdeclnodeops_vptr;

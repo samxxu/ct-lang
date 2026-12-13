@@ -43,10 +43,10 @@ pub struct StmtRangeText {
 /* REF-3c O7.7: the range/brace spelling helpers are stateless over their
    arguments, so they live on an explicit static-only namespace.
    no-state: the namespace has no fields. */
-pub struct ct_StmtRangeTextNs {
+pub struct StmtRangeTextNs {
 }
 
-impl ct_StmtRangeTextNs {
+impl StmtRangeTextNs {
     pub static int range_word_is(const char *w, int n, const char *kw)
     {
         int i;
@@ -71,15 +71,15 @@ impl ct_StmtRangeTextNs {
             w = t;
             n = 0;
             while (*t && *t != ' ' && *t != '\t') { t++; n++; }
-            if (ct_StmtRangeTextNs::range_word_is(w, n, "const") || ct_StmtRangeTextNs::range_word_is(w, n, "volatile")) continue;
+            if (StmtRangeTextNs::range_word_is(w, n, "const") || StmtRangeTextNs::range_word_is(w, n, "volatile")) continue;
             words = 1;
-            if (ct_StmtRangeTextNs::range_word_is(w, n, "char") || ct_StmtRangeTextNs::range_word_is(w, n, "short")
-                || ct_StmtRangeTextNs::range_word_is(w, n, "int") || ct_StmtRangeTextNs::range_word_is(w, n, "long")
-                || ct_StmtRangeTextNs::range_word_is(w, n, "signed") || ct_StmtRangeTextNs::range_word_is(w, n, "unsigned")
-                || ct_StmtRangeTextNs::range_word_is(w, n, "_Bool"))
+            if (StmtRangeTextNs::range_word_is(w, n, "char") || StmtRangeTextNs::range_word_is(w, n, "short")
+                || StmtRangeTextNs::range_word_is(w, n, "int") || StmtRangeTextNs::range_word_is(w, n, "long")
+                || StmtRangeTextNs::range_word_is(w, n, "signed") || StmtRangeTextNs::range_word_is(w, n, "unsigned")
+                || StmtRangeTextNs::range_word_is(w, n, "_Bool"))
                 continue;
-            if (ct_StmtRangeTextNs::range_word_is(w, n, "float") || ct_StmtRangeTextNs::range_word_is(w, n, "double")
-                || ct_StmtRangeTextNs::range_word_is(w, n, "void"))
+            if (StmtRangeTextNs::range_word_is(w, n, "float") || StmtRangeTextNs::range_word_is(w, n, "double")
+                || StmtRangeTextNs::range_word_is(w, n, "void"))
                 return 0;
             /* an unresolved alias or a spelling this layer cannot classify */
             return -1;
@@ -178,7 +178,7 @@ impl ct_StmtRangeTextNs {
 
     pub static void range_element_spelling(const char *type, char *out, int cap)
     {
-        snprintf(out, (size_t)cap, "%s", ct_StmtRangeTextNs::range_element_spelling_text(type));
+        snprintf(out, (size_t)cap, "%s", StmtRangeTextNs::range_element_spelling_text(type));
     }
 
     pub static int range_vec_target_text(struct Symbols *sym, const char *type, const char **elem, const char **iname)
@@ -205,7 +205,7 @@ impl ct_StmtRangeTextNs {
                                 char *iname, int icap)
     {
         const char *e, *n;
-        if (!ct_StmtRangeTextNs::range_vec_target_text(sym, type, &e, &n)) return 0;
+        if (!StmtRangeTextNs::range_vec_target_text(sym, type, &e, &n)) return 0;
         if (snprintf(elem, (size_t)ecap, "%s", e) >= ecap) return 0;
         if (snprintf(iname, (size_t)icap, "%s", n) >= icap) return 0;
         return 1;

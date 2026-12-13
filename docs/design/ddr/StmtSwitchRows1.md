@@ -7,7 +7,7 @@
 类型：Stmt
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct,selfhost/ct-ast/grammar/StmtMatch.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct
 分类：object
-责任：Stmt 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct,selfhost/ct-ast/grammar/StmtMatch.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct；字段：struct ct_StmtWire wire, struct ct_StmtJump jump, struct StmtDecl decl 等 4 字段。
+责任：Stmt 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct,selfhost/ct-ast/grammar/StmtMatch.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct；字段：struct ct_StmtWire wire, struct StmtJump jump, struct StmtDecl decl 等 4 字段。
 不变量：4 个字段由 Stmt 方法写；外部只读。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -18,6 +18,6 @@
 为什么是它：Stmt 的职责单一，放在 Stmt 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Stmt。
-结构后果：字段保持：struct ct_StmtWire wire; struct ct_StmtJump jump; struct StmtDecl decl; struct ct_StmtSlices slices。
+结构后果：字段保持：struct ct_StmtWire wire; struct StmtJump jump; struct StmtDecl decl; struct StmtSlices slices。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：Stmt -> Stmt。

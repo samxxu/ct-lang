@@ -252,11 +252,11 @@ struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
 struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtRangeScanNs;
 struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
+struct grammar_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_StmtUninitHost;
@@ -270,18 +270,18 @@ struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
+struct grammar_StmtSlices;
 struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
+struct grammar_StmtJump;
 struct grammar_StmtDecl;
-struct grammar_ct_StmtDeferNs;
+struct grammar_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
+struct grammar_StmtMatchNs;
+struct grammar_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
 struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
@@ -539,10 +539,10 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-int ct_grammar_ct_StmtScopeNs_var_scope(struct symbols_Symbols * sym, int vi);
-int ct_grammar_ct_StmtScopeNs_outlives(struct symbols_Symbols * sym, int target, int source);
+int ct_grammar_StmtScopeNs_var_scope(struct symbols_Symbols * sym, int vi);
+int ct_grammar_StmtScopeNs_outlives(struct symbols_Symbols * sym, int target, int source);
 /* selfhost/ct-ast/grammar/StmtScope.h.ct:32 */
-int ct_grammar_ct_StmtScopeNs_var_scope(struct symbols_Symbols * sym, int vi) {
+int ct_grammar_StmtScopeNs_var_scope(struct symbols_Symbols * sym, int vi) {
     int s;
     struct symbols_Scope * w11_scope_357 = ct_symbols_Symbols_scope(sym);
     for (s = (ct_symbols_Symbols_scope(sym)->nscope - 1); s >= 0; s--)     {
@@ -554,7 +554,7 @@ int ct_grammar_ct_StmtScopeNs_var_scope(struct symbols_Symbols * sym, int vi) {
 }
 
 /* selfhost/ct-ast/grammar/StmtScope.h.ct:41 */
-int ct_grammar_ct_StmtScopeNs_outlives(struct symbols_Symbols * sym, int target, int source) {
+int ct_grammar_StmtScopeNs_outlives(struct symbols_Symbols * sym, int target, int source) {
     if (((target < 0) || (source < 0)))     {
         return 0;
     }
@@ -562,6 +562,6 @@ int ct_grammar_ct_StmtScopeNs_outlives(struct symbols_Symbols * sym, int target,
     if ((w11_scope_358->__symbols_scopecoreops_vptr->var_at(w11_scope_358, target)->is_global || w11_scope_358->__symbols_scopecoreops_vptr->var_at(w11_scope_358, target)->is_static))     {
         return 1;
     }
-    return (ct_grammar_ct_StmtScopeNs_var_scope(sym, target) < ct_grammar_ct_StmtScopeNs_var_scope(sym, source));
+    return (ct_grammar_StmtScopeNs_var_scope(sym, target) < ct_grammar_StmtScopeNs_var_scope(sym, source));
 }
 

@@ -340,7 +340,7 @@ pub struct ct_StmtBrace;
 pub struct ct_StmtAssign;
 pub struct ct_StmtSpecial;
 
-pub struct ct_StmtSlices {
+pub struct StmtSlices {
     struct StmtUninitHost *uninit;
     struct StmtControlHost *control;
     struct StmtSwitchHost *switch_;
@@ -366,7 +366,7 @@ pub struct ct_StmtWire {
     struct Expr *ex;
 }
 
-pub struct ct_StmtJump {
+pub struct StmtJump {
     /* AutoDrop across a jump. A `break` / `continue` leaves its construct, so
        the `own` objects declared inside it have to be released first, exactly
        like `return` (SH-33). Each enclosing construct pushes the boundary its
@@ -399,8 +399,8 @@ pub struct StmtDecl {
 
 pub struct Stmt {
     struct ct_StmtWire wire;
-    struct ct_StmtJump jump;
+    struct StmtJump jump;
     struct StmtDecl decl;
     /* R3-3: the six family hosts; the field count stays at the cap. */
-    struct ct_StmtSlices slices;
+    struct StmtSlices slices;
 } use StmtOps, StmtFormOps, StmtDeclNodeOps;

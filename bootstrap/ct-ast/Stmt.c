@@ -350,11 +350,11 @@ struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
 struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtRangeScanNs;
 struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
+struct grammar_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_StmtUninitHost;
@@ -368,18 +368,18 @@ struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
+struct grammar_StmtSlices;
 struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
+struct grammar_StmtJump;
 struct grammar_StmtDecl;
-struct grammar_ct_StmtDeferNs;
+struct grammar_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
+struct grammar_StmtMatchNs;
+struct grammar_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
 struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
@@ -1055,7 +1055,7 @@ static int ct_grammar_ct_StmtOwn_grammar_StmtOwnOps_check_closure_assign(void *s
         struct symbols_ParseCtx * w11_ctx_103 = ct_symbols_Symbols_ctx(h_e->wire.sym);
         lv = w11_ctx_103->__symbols_declops_vptr->find_var(w11_ctx_103, (*ct_ast_Arena_node(h_e->wire.arena, lhs)).text2);
         struct symbols_Scope * w11_scope_104 = ct_symbols_Symbols_scope(h_e->wire.sym);
-        if (((lv >= 0) && ct_grammar_ct_StmtScopeNs_outlives(h_e->wire.sym, lv, bv)))         {
+        if (((lv >= 0) && ct_grammar_StmtScopeNs_outlives(h_e->wire.sym, lv, bv)))         {
             return _self->__grammar_stmtownops_vptr->closure_error(_self, ct_source_PosNs_new((*ct_ast_Arena_node(h_e->wire.arena, n)).line, col), ct_source_ct_scratch_fmt("a closure cannot be stored in '%s' (its scope outlives the closure)", w11_scope_104->__symbols_scopecoreops_vptr->var_at(w11_scope_104, lv)->name));
         }
     }
@@ -1079,7 +1079,7 @@ static int ct_grammar_ct_StmtOwn_grammar_StmtOwnOps_check_closure_decl_init(void
     }
     struct symbols_ParseCtx * w11_ctx_105 = ct_symbols_Symbols_ctx(h_e->wire.sym);
     dv = w11_ctx_105->__symbols_declops_vptr->find_var(w11_ctx_105, name);
-    if (((dv >= 0) && ct_grammar_ct_StmtScopeNs_outlives(h_e->wire.sym, dv, bv)))     {
+    if (((dv >= 0) && ct_grammar_StmtScopeNs_outlives(h_e->wire.sym, dv, bv)))     {
         return _self->__grammar_stmtownops_vptr->closure_error(_self, ct_source_PosNs_new((*ct_ast_Arena_node(h_e->wire.arena, n)).line, col), ct_source_ct_scratch_fmt("a closure cannot be stored in '%s' (its scope outlives the closure)", name));
     }
     return _self->__grammar_stmtownops_vptr->closure_error(_self, ct_source_PosNs_new((*ct_ast_Arena_node(h_e->wire.arena, n)).line, col), "this closure is a binding, not a value (inline it or use a struct + trait)");
@@ -1147,7 +1147,7 @@ static int ct_grammar_ct_StmtOwn_grammar_StmtOwnOps_check_borrow_store(void *sel
     if (lv < 0)     {
         return 0;
     }
-    if ((!ct_grammar_ct_StmtScopeNs_outlives(h_e->wire.sym, lv, bv)))     {
+    if ((!ct_grammar_StmtScopeNs_outlives(h_e->wire.sym, lv, bv)))     {
         return 0;
     }
     return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(h_e->wire.arena, n)).line, 1), ct_source_ct_scratch_fmt("a borrowed pointer cannot be stored in '%s' (its scope outlives the borrow)", w11_scope_111->__symbols_scopecoreops_vptr->var_at(w11_scope_111, lv)->name), ct_grammar_PsUtilNs_path());
@@ -1510,7 +1510,7 @@ static int ct_grammar_ct_StmtBrace_grammar_StmtBraceOps_parse_vec_brace_init(voi
             snprintf(msg, sizeof(msg), "cannot determine the type of initializer element %d", (count + 1));
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(eline, ecol), msg, ct_grammar_PsUtilNs_path());
         }
-        if ((!ct_grammar_ct_StmtRangeTextNs_vbrace_type_same(ety, elem)))         {
+        if ((!ct_grammar_StmtRangeTextNs_vbrace_type_same(ety, elem)))         {
             char msg[512];
             snprintf(msg, sizeof(msg), "initializer element %d has type '%s', expected '%s'", (count + 1), ety, elem);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(eline, ecol), msg, ct_grammar_PsUtilNs_path());
@@ -1980,7 +1980,7 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignOps_pdn_brace_init(void *s
     int off;
     int k;
     int fixedcap;
-    if (ct_grammar_ct_StmtRangeTextNs_range_vec_target_text(h_e->wire.sym, typebuf, (&elemtype), (&iname)))     {
+    if (ct_grammar_StmtRangeTextNs_range_vec_target_text(h_e->wire.sym, typebuf, (&elemtype), (&iname)))     {
         if (h_e->decl.static_decl)         {
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&h_e->wire.stream), ((ct_lex_TokenStream_tokstart(&h_e->wire.stream) - ct_lex_TokenStream_lstart(&h_e->wire.stream)) + 1)), "a Vec brace initializer is only supported in a local declaration", ct_grammar_PsUtilNs_path());
         }
@@ -1990,7 +1990,7 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignOps_pdn_brace_init(void *s
         }
     }
     else     {
-        if (ct_grammar_ct_StmtRangeTextNs_map_brace_target_text(h_e->wire.sym, typebuf, (&entrytype), (&mapname), (&ktype), (&vtype)))         {
+        if (ct_grammar_StmtRangeTextNs_map_brace_target_text(h_e->wire.sym, typebuf, (&entrytype), (&mapname), (&ktype), (&vtype)))         {
             if (h_e->decl.static_decl)             {
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&h_e->wire.stream), ((ct_lex_TokenStream_tokstart(&h_e->wire.stream) - ct_lex_TokenStream_lstart(&h_e->wire.stream)) + 1)), "a Map brace initializer is only supported in a local declaration", ct_grammar_PsUtilNs_path());
             }
@@ -5003,10 +5003,10 @@ void ct_grammar_ct_stmt_bind(void * arena, void * lex, void * sym, void * sup, v
     grammar_g_stmt.slices.control->e = (&grammar_g_stmt);
     grammar_g_stmt.slices.switch_ = ct_grammar_ct_StmtSwitchNs_host();
     grammar_g_stmt.slices.switch_->e = (&grammar_g_stmt);
-    grammar_g_stmt.slices.loop = ct_grammar_ct_StmtLoopNs_host();
+    grammar_g_stmt.slices.loop = ct_grammar_StmtLoopNs_host();
     grammar_g_stmt.slices.loop->e = (&grammar_g_stmt);
-    grammar_g_stmt.slices.match = ct_grammar_ct_StmtMatchNs_host();
+    grammar_g_stmt.slices.match = ct_grammar_StmtMatchNs_host();
     grammar_g_stmt.slices.match->e = (&grammar_g_stmt);
-    grammar_g_stmt.slices.defer = ct_grammar_ct_StmtDeferNs_host();
+    grammar_g_stmt.slices.defer = ct_grammar_StmtDeferNs_host();
     grammar_g_stmt.slices.defer->e = (&grammar_g_stmt);
 }

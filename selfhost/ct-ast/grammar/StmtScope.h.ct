@@ -25,10 +25,10 @@ pub struct StmtScope {
    their own, so they live on an explicit static-only namespace.
    no-state: the namespace has no fields; each call reads the symbols it is
    given. */
-pub struct ct_StmtScopeNs {
+pub struct StmtScopeNs {
 }
 
-impl ct_StmtScopeNs {
+impl StmtScopeNs {
     pub static int var_scope(struct Symbols *sym, int vi)
     {
         int s;
@@ -43,6 +43,6 @@ impl ct_StmtScopeNs {
         if (target < 0 || source < 0) return 0;
         struct Scope *w11_scope_358 = sym->scope();
         if (w11_scope_358->var_at(target)->is_global || w11_scope_358->var_at(target)->is_static) return 1;
-        return ct_StmtScopeNs::var_scope(sym, target) < ct_StmtScopeNs::var_scope(sym, source);
+        return StmtScopeNs::var_scope(sym, target) < StmtScopeNs::var_scope(sym, source);
     }
 }

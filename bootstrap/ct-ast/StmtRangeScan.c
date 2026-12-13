@@ -257,11 +257,11 @@ struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
 struct grammar_StmtRangeText;
-struct grammar_ct_StmtRangeTextNs;
+struct grammar_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
-struct grammar_ct_StmtRangeScanNs;
+struct grammar_StmtRangeScanNs;
 struct grammar_StmtScope;
-struct grammar_ct_StmtScopeNs;
+struct grammar_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_StmtUninitHost;
@@ -275,18 +275,18 @@ struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
-struct grammar_ct_StmtSlices;
+struct grammar_StmtSlices;
 struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
+struct grammar_StmtJump;
 struct grammar_StmtDecl;
-struct grammar_ct_StmtDeferNs;
+struct grammar_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
-struct grammar_ct_StmtMatchNs;
-struct grammar_ct_StmtLoopNs;
+struct grammar_StmtMatchNs;
+struct grammar_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
 struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
@@ -544,12 +544,12 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-void ct_grammar_ct_StmtRangeScanNs_range_spelling(struct lex_TokenStream * ts, char * out, int cap);
-const char * ct_grammar_ct_StmtRangeScanNs_range_spelling_text(struct lex_TokenStream * ts);
-int ct_grammar_ct_StmtRangeScanNs_range_bound_value_text(struct lex_TokenStream * ts, long * out, const char * * spell);
-int ct_grammar_ct_StmtRangeScanNs_range_bound_value(struct lex_TokenStream * ts, long * out, char * spell, int cap);
+void ct_grammar_StmtRangeScanNs_range_spelling(struct lex_TokenStream * ts, char * out, int cap);
+const char * ct_grammar_StmtRangeScanNs_range_spelling_text(struct lex_TokenStream * ts);
+int ct_grammar_StmtRangeScanNs_range_bound_value_text(struct lex_TokenStream * ts, long * out, const char * * spell);
+int ct_grammar_StmtRangeScanNs_range_bound_value(struct lex_TokenStream * ts, long * out, char * spell, int cap);
 /* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:38 */
-void ct_grammar_ct_StmtRangeScanNs_range_spelling(struct lex_TokenStream * ts, char * out, int cap) {
+void ct_grammar_StmtRangeScanNs_range_spelling(struct lex_TokenStream * ts, char * out, int cap) {
     int i = 0;
     if (ct_lex_TokenStream_peek(ts) == T_NUM)     {
         int s = ct_lex_TokenStream_tokstart(ts);
@@ -571,7 +571,7 @@ void ct_grammar_ct_StmtRangeScanNs_range_spelling(struct lex_TokenStream * ts, c
 }
 
 /* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:61 */
-const char * ct_grammar_ct_StmtRangeScanNs_range_spelling_text(struct lex_TokenStream * ts) {
+const char * ct_grammar_StmtRangeScanNs_range_spelling_text(struct lex_TokenStream * ts) {
     const char * t;
     if (ct_lex_TokenStream_peek(ts) == T_NUM)     {
         int n = (ct_lex_TokenStream_pos(ts) - ct_lex_TokenStream_tokstart(ts));
@@ -595,14 +595,14 @@ const char * ct_grammar_ct_StmtRangeScanNs_range_spelling_text(struct lex_TokenS
 }
 
 /* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:77 */
-int ct_grammar_ct_StmtRangeScanNs_range_bound_value_text(struct lex_TokenStream * ts, long * out, const char * * spell) {
+int ct_grammar_StmtRangeScanNs_range_bound_value_text(struct lex_TokenStream * ts, long * out, const char * * spell) {
     const char * text;
     const char * p;
     long v = 0;
     int base = 10;
     int d;
     int nd = 0;
-    text = ct_grammar_ct_StmtRangeScanNs_range_spelling_text(ts);
+    text = ct_grammar_StmtRangeScanNs_range_spelling_text(ts);
     if ((!text))     {
         return 1;
     }
@@ -623,7 +623,7 @@ int ct_grammar_ct_StmtRangeScanNs_range_bound_value_text(struct lex_TokenStream 
             p += 1;
         }
     }
-    while ((d = ct_grammar_ct_StmtRangeTextNs_range_digit((*p), base)) >= 0)     {
+    while ((d = ct_grammar_StmtRangeTextNs_range_digit((*p), base)) >= 0)     {
         if (v > ((LONG_MAX - d) / base))         {
             return 2;
         }
@@ -645,9 +645,9 @@ int ct_grammar_ct_StmtRangeScanNs_range_bound_value_text(struct lex_TokenStream 
 }
 
 /* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:111 */
-int ct_grammar_ct_StmtRangeScanNs_range_bound_value(struct lex_TokenStream * ts, long * out, char * spell, int cap) {
+int ct_grammar_StmtRangeScanNs_range_bound_value(struct lex_TokenStream * ts, long * out, char * spell, int cap) {
     const char * t = "";
-    int rc = ct_grammar_ct_StmtRangeScanNs_range_bound_value_text(ts, out, (&t));
+    int rc = ct_grammar_StmtRangeScanNs_range_bound_value_text(ts, out, (&t));
     snprintf(spell, (size_t)(cap), "%s", t);
     return rc;
 }

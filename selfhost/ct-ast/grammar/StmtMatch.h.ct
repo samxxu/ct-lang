@@ -576,10 +576,10 @@ impl MatchArmNs {
     }
 }
 
-pub struct ct_StmtMatchNs {
+pub struct StmtMatchNs {
 }
 
-impl ct_StmtMatchNs {
+impl StmtMatchNs {
     pub static struct StmtMatchHost *host()
     {
         return &g_stmt_match;
@@ -1302,7 +1302,7 @@ impl Stmt {
                     "cannot determine the type yielded by this match arm",
                     PsUtilNs::path());
             }
-            ykey = ct_StmtMatchNs::match_expr_type_key_text(ytype);
+            ykey = StmtMatchNs::match_expr_type_key_text(ytype);
             if (!ykey) return self->wire.sup->ps_fail( "out of memory");
             if (!have_type) {
                 /* `ytype` may still point at the arm's `ybuf` fallback;
@@ -1753,10 +1753,10 @@ impl StmtMatchPatternOps for StmtMatchHost {
             self->e->wire.sup->ps_lex_next();
         }
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("."))
-            return ct_StmtMatchNs::ppa_variant(self, type, path, kind, adt, bname,
+            return StmtMatchNs::ppa_variant(self, type, path, kind, adt, bname,
                                source::PosNs::new(line, col));
         if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")) {
-            return ct_StmtMatchNs::ppa_struct_pattern(self, type, path, kind, si, bname,
+            return StmtMatchNs::ppa_struct_pattern(self, type, path, kind, si, bname,
                                       source::PosNs::new(line, col));
         }
         /* a binder */
