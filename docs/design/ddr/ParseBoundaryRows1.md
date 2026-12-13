@@ -22,12 +22,12 @@
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ParseBoundary -> ParseBoundary。
 
-## ct_BndCfg
+## BndCfg
 
-类型：ct_BndCfg
+类型：BndCfg
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
 分类：namespace
-责任：ct_BndCfg 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：BndCfg 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -40,14 +40,14 @@ C 名映射：ParseBoundary -> ParseBoundary。
 为什么不是别的模式：不做额外 singleton，生命周期随 BndCfg。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_BndCfg -> ct_BndCfg。
+C 名映射：BndCfg -> BndCfg。
 
-## ct_BndImports
+## BndImports
 
-类型：ct_BndImports
+类型：BndImports
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
 分类：namespace
-责任：ct_BndImports 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：BndImports 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -60,14 +60,14 @@ C 名映射：ct_BndCfg -> ct_BndCfg。
 为什么不是别的模式：不做额外 singleton，生命周期随 BndImports。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_BndImports -> ct_BndImports。
+C 名映射：BndImports -> BndImports。
 
-## ct_BndScan
+## BndScan
 
-类型：ct_BndScan
+类型：BndScan
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
 分类：namespace
-责任：ct_BndScan 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：BndScan 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -80,14 +80,14 @@ C 名映射：ct_BndImports -> ct_BndImports。
 为什么不是别的模式：不做额外 singleton，生命周期随 BndScan。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_BndScan -> ct_BndScan。
+C 名映射：BndScan -> BndScan。
 
-## ct_BndTables
+## BndTables
 
-类型：ct_BndTables
+类型：BndTables
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
 分类：namespace
-责任：ct_BndTables 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：BndTables 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -100,14 +100,14 @@ C 名映射：ct_BndScan -> ct_BndScan。
 为什么不是别的模式：不做额外 singleton，生命周期随 BndTables。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_BndTables -> ct_BndTables。
+C 名映射：BndTables -> BndTables。
 
-## ct_BndUnit
+## BndUnit
 
-类型：ct_BndUnit
+类型：BndUnit
 文件：selfhost/ct-ast/semantics/ParseBoundary.h.ct
 分类：namespace
-责任：ct_BndUnit 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：BndUnit 是 selfhost/ct-ast/semantics/ParseBoundary.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -120,4 +120,4 @@ C 名映射：ct_BndTables -> ct_BndTables。
 为什么不是别的模式：不做额外 singleton，生命周期随 BndUnit。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_BndUnit -> ct_BndUnit。
+C 名映射：BndUnit -> BndUnit。

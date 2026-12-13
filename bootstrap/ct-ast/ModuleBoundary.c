@@ -350,8 +350,8 @@ struct program_RunOptions;
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
-struct program_ct_BuildTextNs;
-struct program_ct_BuildApiNs;
+struct program_BuildTextNs;
+struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
@@ -369,7 +369,7 @@ struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;
-struct program_ct_BuildCtxNs;
+struct program_BuildCtxNs;
 struct program_BuildCtx;
 struct semantics_ct_DiagApiNs;
 struct semantics_ct_DiagWarnNs;
@@ -386,11 +386,11 @@ struct grammar_ct_PuUnit;
 struct grammar_ct_PuFail;
 struct grammar_ct_PuTables;
 struct semantics_ParseBoundary;
-struct semantics_ct_BndCfg;
-struct semantics_ct_BndUnit;
-struct semantics_ct_BndScan;
-struct semantics_ct_BndImports;
-struct semantics_ct_BndTables;
+struct semantics_BndCfg;
+struct semantics_BndUnit;
+struct semantics_BndScan;
+struct semantics_BndImports;
+struct semantics_BndTables;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
@@ -627,13 +627,13 @@ int ct_build_ct_ModuleBoundaryNs_ct_append_flags(char * * buf, int * cap, int in
     if (((!val) || (!val[0])))     {
         return 0;
     }
-    if ((((*buf) == 0) && (ct_program_ct_BuildTextNs_prog_text_init(buf, cap, init) != 0)))     {
+    if ((((*buf) == 0) && (ct_program_BuildTextNs_prog_text_init(buf, cap, init) != 0)))     {
         return (-1);
     }
-    if ((((*buf)[0] != 0) && (ct_program_ct_BuildTextNs_prog_text_cat(buf, cap, " ") != 0)))     {
+    if ((((*buf)[0] != 0) && (ct_program_BuildTextNs_prog_text_cat(buf, cap, " ") != 0)))     {
         return (-1);
     }
-    return ct_program_ct_BuildTextNs_prog_text_cat(buf, cap, val);
+    return ct_program_BuildTextNs_prog_text_cat(buf, cap, val);
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:116 */
@@ -641,18 +641,18 @@ int ct_build_ct_ModuleBoundaryNs_ct_cmd_raw(char * * cmd, int * cap, const char 
     if (((!frag) || (!frag[0])))     {
         return 0;
     }
-    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_program_ct_BuildTextNs_prog_text_cat(cmd, cap, " ") != 0)))     {
+    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_program_BuildTextNs_prog_text_cat(cmd, cap, " ") != 0)))     {
         return (-1);
     }
-    return ct_program_ct_BuildTextNs_prog_text_cat(cmd, cap, frag);
+    return ct_program_BuildTextNs_prog_text_cat(cmd, cap, frag);
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:130 */
 int ct_build_ct_ModuleBoundaryNs_ct_cmd_token(char * * cmd, int * cap, const char * tok) {
-    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_program_ct_BuildTextNs_prog_text_cat(cmd, cap, " ") != 0)))     {
+    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_program_BuildTextNs_prog_text_cat(cmd, cap, " ") != 0)))     {
         return (-1);
     }
-    return ct_program_ct_BuildTextNs_prog_text_quote(cmd, cap, tok);
+    return ct_program_BuildTextNs_prog_text_quote(cmd, cap, tok);
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:147 */
@@ -707,10 +707,10 @@ int ct_build_ct_ModuleBoundaryNs_ct_ensure_dir(const char * path) {
 int ct_build_ct_ModuleBoundaryNs_ct_norm_path(const char * in, char * * out) {
     char buf[4096];
     if (realpath(in, buf))     {
-        (*out) = ct_program_ct_BuildApiNs_prog_dup(buf);
+        (*out) = ct_program_BuildApiNs_prog_dup(buf);
     }
     else     {
-        (*out) = ct_program_ct_BuildApiNs_prog_dup(in);
+        (*out) = ct_program_BuildApiNs_prog_dup(in);
     }
     return 0;
 }
@@ -735,7 +735,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key,
         return 0;
     }
     rewind(f);
-    buf = ct_program_ct_BuildApiNs_prog_alloc(((int)(sz) + 1));
+    buf = ct_program_BuildApiNs_prog_alloc(((int)(sz) + 1));
     got = fread(buf, 1, (size_t)(sz), f);
     buf[got] = 0;
     fclose(f);
@@ -770,7 +770,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key,
                     }
                     (*p) = 0;
                     if (v[0])                     {
-                        (*out) = ct_program_ct_BuildApiNs_prog_intern(v);
+                        (*out) = ct_program_BuildApiNs_prog_intern(v);
                         found = 1;
                     }
                     break;
@@ -789,7 +789,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key,
 int ct_build_ct_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback) {
     const char * ns;
     size_t nl;
-    (*first) = ct_program_ct_BuildApiNs_prog_dup(rel);
+    (*first) = ct_program_BuildApiNs_prog_dup(rel);
     (*fallback) = (char *)(0);
     if ((!ct_build_ct_ModuleBoundaryNs_ct_pkg_key(root, "namespace", (&ns))))     {
         return 1;
@@ -798,8 +798,8 @@ int ct_build_ct_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * re
     if (((((nl == 0) || (strncmp(rel, ns, nl) != 0)) || (rel[nl] != '/')) || (rel[(nl + 1)] == 0)))     {
         return 1;
     }
-    (*first) = ct_program_ct_BuildApiNs_prog_dup(((rel + nl) + 1));
-    (*fallback) = ct_program_ct_BuildApiNs_prog_dup(rel);
+    (*first) = ct_program_BuildApiNs_prog_dup(((rel + nl) + 1));
+    (*fallback) = ct_program_BuildApiNs_prog_dup(rel);
     return 2;
 }
 
@@ -857,7 +857,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_root_find(const char * root, const char * re
             (*err) = ct_program_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, first_hit, (has_h ? hdr : map));
             return (-1);
         }
-        first_hit = ct_program_ct_BuildApiNs_prog_dup((has_h ? hdr : map));
+        first_hit = ct_program_BuildApiNs_prog_dup((has_h ? hdr : map));
         first_hdr = has_h;
         first_map = has_m;
         nhit = 1;

@@ -101,19 +101,19 @@ g_parse	selfhost/ct-ast/grammar/Parser.h.ct	488	1	Parser	type-spec host
 g_parse_decl	selfhost/ct-ast/grammar/Parser.h.ct	7180	1	ct_ParseDecl	type-spec host
 g_pat	selfhost/ct-ast/grammar/StmtMatch.h.ct	175	1	Stmt	type-spec host
 g_paths	selfhost/ct-ast/build/Module.h.ct	341	1	Module	type-spec host
-g_pe_arena	selfhost/ct-ast/grammar/ParseUnit.h.ct	77	1	ct_BndUnit	type-spec type_with_static
+g_pe_arena	selfhost/ct-ast/grammar/ParseUnit.h.ct	77	1	BndUnit	type-spec type_with_static
 g_pe_inited	selfhost/ct-ast/grammar/ParseUnit.h.ct	83	1	ct_PuCfg	type-spec type_with_static
 g_pe_lex	selfhost/ct-ast/grammar/ParseUnit.h.ct	78	1	ct_PuCfg	manual (S5.5 REV R3)
-g_pe_parse	selfhost/ct-ast/grammar/ParseUnit.h.ct	80	1	ct_BndImports	type-spec type_with_static
-g_pe_stream	selfhost/ct-ast/grammar/ParseUnit.h.ct	79	1	ct_BndImports	type-spec type_with_static
-g_pe_sup	selfhost/ct-ast/grammar/ParseUnit.h.ct	81	1	ct_BndUnit	type-spec type_with_static
-g_pe_sym	selfhost/ct-ast/grammar/ParseUnit.h.ct	82	1	ct_BndImports	type-spec type_with_static
+g_pe_parse	selfhost/ct-ast/grammar/ParseUnit.h.ct	80	1	BndImports	type-spec type_with_static
+g_pe_stream	selfhost/ct-ast/grammar/ParseUnit.h.ct	79	1	BndImports	type-spec type_with_static
+g_pe_sup	selfhost/ct-ast/grammar/ParseUnit.h.ct	81	1	BndUnit	type-spec type_with_static
+g_pe_sym	selfhost/ct-ast/grammar/ParseUnit.h.ct	82	1	BndImports	type-spec type_with_static
 g_postfix	selfhost/ct-ast/grammar/Expr.h.ct	356	1	ct_ExprPostfix	type-spec host
 g_probe	selfhost/ct-ast/semantics/ParseEntry.h.ct	344	1	ct_PeEntry	type-spec type_with_static
 g_recipe	selfhost/ct-ast/emit/EmitWriters.h.ct	536	1	Emitter	type-spec host
 g_scalar_types	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	239	1	ct_OwnText	type-spec type_with_static
 g_scan	selfhost/ct-ast/grammar/Expr.h.ct	354	2	Module	type-spec host
-g_scratch	selfhost/ct-ast/source/Sh.h.ct	37	1	ct_BuildApiNs	type-spec type_with_static
+g_scratch	selfhost/ct-ast/source/Sh.h.ct	37	1	BuildApiNs	type-spec type_with_static
 g_sem	selfhost/ct-ast/grammar/ParseSupport.h.ct	233	2	ParseSupport	type-spec host
 g_sha_k	selfhost/ct-ast/pkg/PkgStore.h.ct	56	1	ct_PkgShaNs	type-spec type_with_static
 g_slice_used	selfhost/ct-ast/emit/Emitter.h.ct	223	1	Emitter	type-spec host

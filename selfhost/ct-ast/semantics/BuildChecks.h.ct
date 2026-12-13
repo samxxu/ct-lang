@@ -149,7 +149,7 @@ static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
     if (n == 0 || t[n - 1] != '*') return -1;
     n--;
     while (n > 0 && (t[n - 1] == ' ' || t[n - 1] == '\t')) n--;
-    ptype = program::ct_BuildApiNs::prog_intern_len(t, n);
+    ptype = program::BuildApiNs::prog_intern_len(t, n);
     if (!ptype) return -1;
     t = ptype;
     if (strncmp(t, "struct ", 7) == 0) t += 7;
@@ -197,14 +197,14 @@ static int bc_cycle_emit(struct Symbols *sym, struct Program *prog,
         msg = program::prog_fmt(
             "reference cycle suppressed by 'ct: allow-cycle': %s", chain);
             struct AdtTable *w11_adt_382 = sym->adt();
-        return ct_DiagWarnNs::diagapi_sem_note(program::ct_BuildApiNs::prog_pos(w11_adt_382->struct_at(mark)->line, w11_adt_382->struct_at(mark)->col), msg,
+        return ct_DiagWarnNs::diagapi_sem_note(program::BuildApiNs::prog_pos(w11_adt_382->struct_at(mark)->line, w11_adt_382->struct_at(mark)->col), msg,
                                        ct_BuildChecksNs::bc_cycle_file(prog, sym, path, mark));
     }
     msg = program::prog_fmt(
         "potential reference cycle: %s; instances may leak unless the cycle is broken by hand",
         chain);
     file = ct_BuildChecksNs::bc_cycle_file(prog, sym, path, a);
-    return ct_DiagWarnNs::diagapi_cycle_warn(program::ct_BuildApiNs::prog_pos(w11_adt_379->struct_at(a)->line, w11_adt_379->struct_at(a)->col), msg, file);
+    return ct_DiagWarnNs::diagapi_cycle_warn(program::BuildApiNs::prog_pos(w11_adt_379->struct_at(a)->line, w11_adt_379->struct_at(a)->col), msg, file);
 }
 }
 
@@ -228,7 +228,7 @@ static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, cons
     for (u = 0; u < prog->unit_table.nunits; u++) {
         const char *pfx = prog->unit_table.units[u].nsprefix;
         if (!pfx || !pfx[0]) continue;
-        qn = program::ct_BuildApiNs::prog_intern_join(pfx, base);
+        qn = program::BuildApiNs::prog_intern_join(pfx, base);
         if (!qn) continue;
         struct AdtTable *w11_adt_385 = sym->adt();
         si = w11_adt_385->find_struct(qn);
@@ -270,11 +270,11 @@ static const char *bc_forward_ptr_tag(struct Program *prog, struct Symbols *sym,
     while (*rest == ' ' || *rest == '\t') rest++;
     if (*rest != '*') return type;
     n = (int)(b - p);
-    base = program::ct_BuildApiNs::prog_alloc(n + 1);
+    base = program::BuildApiNs::prog_alloc(n + 1);
     if (!base) return type;
     memcpy(base, p, (size_t)n);
     base[n] = 0;
-    base = (char *)program::ct_BuildApiNs::prog_intern(base);
+    base = (char *)program::BuildApiNs::prog_intern(base);
     if (!base) return type;
     si = ct_BuildChecksAbiNs::bc_forward_struct_row(prog, sym, base);
     if (si < 0) return type;
@@ -460,7 +460,7 @@ pub static int build_checks_check_drop_visibility(struct Program *prog, void *sy
             size_t pl = strlen(prog->unit_table.units[u].nsprefix);
             if (pl > 0 && strncmp(name, prog->unit_table.units[u].nsprefix, pl) == 0)
                 shown = name + pl;
-            return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), program::prog_fmt(
+            return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), program::prog_fmt(
                          "Drop body for 'struct %s' is not visible through its header;"
                          " move 'impl Drop for %s' into the unit that declares the struct",
                          shown, shown), prog->unit_table.units[u].path);
@@ -587,7 +587,7 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
     if (dline < 1) dline = 1;
     dcol = 1;
     if (((*arena->node(m)).sflags & 1) != 0)
-        return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+        return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
             program::prog_fmt("'%s' cannot be ABI-exported: variadic method",
                               mname), path);
     if (ti >= 0) {
@@ -598,29 +598,29 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
             overloaded = overloaded + 1;
         }
         if (is_index)
-            return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+            return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
                 "an ABI marker is not allowed on this method", path);
     } else {
         overloaded = ct_BuildChecksAbiNs::bca_method_count(arena, impl_node, mname);
     }
     if (overloaded > 1) {
         symbol = ct_BuildChecksAbiNs::bca_sym(tag, mname, "");
-        if (!symbol) return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+        if (!symbol) return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
             "out of memory", path);
-        return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+        return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
             program::prog_fmt("ABI method '%s' is overloaded; ABI names must be unique",
                               symbol), path);
     }
     reason = ct_BuildChecksAbiNs::bca_type_reason(sym, mret);
     if (reason)
-        return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+        return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
             program::prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason),
             path);
     nparams = 0;
     for (p = (*arena->node(m)).a; p > 0;
          p = (*arena->node(p)).next) nparams++;
     if (nparams > BCA_MAX_PARAMS)
-        return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+        return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
             program::prog_fmt("'%s' cannot be ABI-exported: too many parameters",
                               mname), path);
     for (p = (*arena->node(m)).a; p > 0;
@@ -629,21 +629,21 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
         reason = ct_BuildChecksAbiNs::bca_type_reason(sym, (*arena->node(p)).text);
         if (reason) {
             dcol = 1;
-            return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+            return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
                 program::prog_fmt("'%s' cannot be ABI-exported: %s",
                                   mname, reason), path);
         }
         if (ann == 2 || ann == 3) {
             if ((*arena->node(p)).text3[0]
                 || strstr((*arena->node(p)).text, "(*)"))
-                return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+                return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
                     program::prog_fmt("'%s' cannot be ABI-exported: by-ref array",
                                       mname), path);
         }
     }
     if (ti >= 0) {
         if (strchr(trait, '<') != 0)
-            return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+            return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
                 "an ABI method cannot be generic", path);
         symbol = ct_BuildChecksAbiNs::bca_sym(tag, source::ct_internf("%s_%s", trait, mname), "");
         cname = ct_BuildChecksAbiNs::bca_sym(tag, mname, "");
@@ -659,12 +659,12 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
         bridge = source::ct_internf("ct_abi_bridge_%s_%s", tag, mname);
     }
     if (!symbol || !cname || !bridge)
-        return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+        return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
                                  "out of memory", path);
     row = program::ct_AbiPlanNs::abi_plan_add(tag, trait, mname, symbol, cname, bridge,
                                 mret, nparams, u, dline, is_static, is_pub);
     if (row < 0)
-        return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+        return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
             "too many ABI methods in one project", path);
     k = 0;
     for (p = (*arena->node(m)).a; p > 0;
@@ -674,7 +674,7 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
                 (*arena->node(p)).text2,
                 (*arena->node(p)).text3,
                 (*arena->node(p)).aux) != 0)
-            return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(dline, dcol),
+            return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
                                      "out of memory", path);
         k++;
     }
@@ -728,7 +728,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
                      m = (*arena->node(m)).next) {
                     if (((*arena->node(m)).sflags & 2) == 0) continue;
                     return ct_DiagWarnNs::diagapi_sem_error(
-                        program::ct_BuildApiNs::prog_pos((*arena->node(m)).line, 1),
+                        program::BuildApiNs::prog_pos((*arena->node(m)).line, 1),
                         program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
                                           tag),
                         prog->unit_table.units[u].path);
@@ -744,7 +744,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
                     if (((*arena->node(m)).sflags & 2) != 0) any = 1;
                 if (!any) continue;
                 return ct_DiagWarnNs::diagapi_sem_error(
-                    program::ct_BuildApiNs::prog_pos((*arena->node(n)).line, 1),
+                    program::BuildApiNs::prog_pos((*arena->node(n)).line, 1),
                     program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
                                       adt_tab->struct_at(si)->name),
                     prog->unit_table.units[u].path);
@@ -759,7 +759,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
                          m = (*arena->node(m)).next)
                         if (((*arena->node(m)).sflags & 2) != 0)
                             return ct_DiagWarnNs::diagapi_sem_error(
-                                program::ct_BuildApiNs::prog_pos((*arena->node(m)).line, 1),
+                                program::BuildApiNs::prog_pos((*arena->node(m)).line, 1),
                                 "a static trait is mapping-only and cannot be ABI-exported",
                                 prog->unit_table.units[u].path);
                 }
@@ -785,33 +785,33 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
             struct AbiMethod *b = program::ct_AbiPlanNs::abi_plan_at(j);
             if (i == j) continue;
             if (strcmp(a->cname, b->cname) == 0 && j < i)
-                return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(a->line, 1),
+                return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
                     program::prog_fmt("ABI method '%s' is overloaded; ABI names must be unique",
                                       a->cname), apath);
             if (a->bridge[0] && strcmp(a->bridge, b->cname) == 0)
-                return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(a->line, 1),
+                return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
                     program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
                                       a->bridge), apath);
             if (a->bridge[0] && b->bridge[0] && strcmp(a->bridge, b->bridge) == 0
                 && j < i)
-                return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(a->line, 1),
+                return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
                     program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
                                       a->bridge), apath);
         }
         for (j = 0; j < nexports; j++) {
             if (strcmp(fns->fn_at(exports[j])->cname, a->cname) == 0)
-                return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(a->line, 1),
+                return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
                     program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
                                       a->cname), apath);
         }
         for (j = 0; j < fns->nfunc; j++) {
             const char *cn = fns->fn_at(j)->cname;
             if (cn && strncmp(cn, "ct_abi_bridge_", 14) == 0)
-                return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(a->line, 1),
+                return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
                     program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
                                       cn), apath);
             if (cn && strcmp(cn, a->cname) == 0)
-                return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(a->line, 1),
+                return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
                     program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
                                       a->cname), apath);
         }
@@ -849,14 +849,14 @@ pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *op
             msg = program::prog_fmt(
                 "a --lib build cannot include the C shim of '%s'",
                 prog->unit_table.units[u].path);
-            return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, root_path);
+            return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), msg, root_path);
         }
         for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++) {
         struct FnRegistry *w11_fns_120 = sym->fns();
             if (strcmp(w11_fns_120->fn_at(fi)->name, "main") == 0
                 && w11_fns_120->fn_at(fi)->body >= 0) {
                 struct FnRegistry *w11_fns_121 = sym->fns();
-                return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(w11_fns_121->fn_at(fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
+                return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(w11_fns_121->fn_at(fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
             }
         }
         for (gi = (*arena->node(prog->unit_table.units[u].prog)).a; gi >= 0;
@@ -866,7 +866,7 @@ pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *op
             msg = program::prog_fmt(
                 "'%s' cannot be exported: pub globals are not supported",
                 (*arena->node(gi)).text2);
-            return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos((*arena->node(gi)).line, 1), msg, prog->unit_table.units[u].path);
+            return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos((*arena->node(gi)).line, 1), msg, prog->unit_table.units[u].path);
         }
     }
     count = 0;
@@ -888,7 +888,7 @@ pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *op
                 msg = program::prog_fmt(
                     "'%s' not exported: generic template has no external symbol",
                     w11_fns_125->fn_at(fi)->name);
-                if (ct_DiagWarnNs::diagapi_type_warn(program::ct_BuildApiNs::prog_pos(w11_fns_125->fn_at(fi)->line, 1), "", msg, root_path) != 0)
+                if (ct_DiagWarnNs::diagapi_type_warn(program::BuildApiNs::prog_pos(w11_fns_125->fn_at(fi)->line, 1), "", msg, root_path) != 0)
                     return 1;
                 continue;
             }
@@ -939,7 +939,7 @@ pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *op
                 }
             }
             if (bad)
-                return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(w11_fns_122->fn_at(fi)->line, 1), msg, root_path);
+                return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(w11_fns_122->fn_at(fi)->line, 1), msg, root_path);
             if (opts->abi_n < 256) opts->abi_exports[opts->abi_n++] = fi;
         }
     }
@@ -951,13 +951,13 @@ pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *op
         return 1;
     if (count == 0 && program::ct_AbiPlanNs::abi_plan_count() == 0) {
         msg = program::prog_fmt("no exported functions in '%s'", root_path);
-        return ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, root_path);
+        return ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), msg, root_path);
     }
     if (nonroot > 0) {
         msg = program::prog_fmt(
             "%d pub function(s) are not part of the ABI surface (imported or extern)",
             nonroot);
-        if (ct_DiagWarnNs::diagapi_type_warn(program::ct_BuildApiNs::prog_pos(1, 1), "", msg, root_path) != 0) return 1;
+        if (ct_DiagWarnNs::diagapi_type_warn(program::BuildApiNs::prog_pos(1, 1), "", msg, root_path) != 0) return 1;
     }
     if (ct_DiagApiNs::diagapi_nwarn() > 0
         && ct_DiagApiNs::diagapi_emit(opts->diag_json, 1) != 0) return 1;
@@ -988,7 +988,7 @@ pub static int build_checks_cycle_check(struct Program *prog, void *symp,
         if (!start || !len) {
             free(start);
             free(len);
-            ct_DiagWarnNs::diagapi_cycle_limit_warn(program::ct_BuildApiNs::prog_pos(1, 1), "out of memory while allocating the direct-cycle graph; the analysis is incomplete", path);
+            ct_DiagWarnNs::diagapi_cycle_limit_warn(program::BuildApiNs::prog_pos(1, 1), "out of memory while allocating the direct-cycle graph; the analysis is incomplete", path);
             return 1;
         }
     }
@@ -1018,7 +1018,7 @@ pub static int build_checks_cycle_check(struct Program *prog, void *symp,
                     int dcol = w11_adt_406->struct_at(i)->col;
                     if (dline < 1) dline = 1;
                     if (dcol < 1) dcol = 1;
-                    if (ct_DiagWarnNs::diagapi_cycle_limit_warn(program::ct_BuildApiNs::prog_pos(dline, dcol), dmsg, ct_BuildChecksNs::bc_cycle_file(prog, sym, path, i)) != 0)
+                    if (ct_DiagWarnNs::diagapi_cycle_limit_warn(program::BuildApiNs::prog_pos(dline, dcol), dmsg, ct_BuildChecksNs::bc_cycle_file(prog, sym, path, i)) != 0)
                         rc = 1;
                     dropped = 1;
                 }
@@ -1029,7 +1029,7 @@ pub static int build_checks_cycle_check(struct Program *prog, void *symp,
                 next = adj_cap > 0 ? adj_cap * 2 : 256;
                 grown = (int *)realloc(adj, (size_t)next * sizeof(int));
                 if (!grown) {
-                    ct_DiagWarnNs::diagapi_cycle_limit_warn(program::ct_BuildApiNs::prog_pos(1, 1), "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported", path);
+                    ct_DiagWarnNs::diagapi_cycle_limit_warn(program::BuildApiNs::prog_pos(1, 1), "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported", path);
                     rc = 1;
                     break;
                 }

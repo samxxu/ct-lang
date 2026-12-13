@@ -346,8 +346,8 @@ struct program_RunOptions;
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
-struct program_ct_BuildTextNs;
-struct program_ct_BuildApiNs;
+struct program_BuildTextNs;
+struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
@@ -365,7 +365,7 @@ struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;
-struct program_ct_BuildCtxNs;
+struct program_BuildCtxNs;
 struct program_BuildCtx;
 struct semantics_ct_DiagApiNs;
 struct semantics_ct_DiagWarnNs;
@@ -382,11 +382,11 @@ struct grammar_ct_PuUnit;
 struct grammar_ct_PuFail;
 struct grammar_ct_PuTables;
 struct semantics_ParseBoundary;
-struct semantics_ct_BndCfg;
-struct semantics_ct_BndUnit;
-struct semantics_ct_BndScan;
-struct semantics_ct_BndImports;
-struct semantics_ct_BndTables;
+struct semantics_BndCfg;
+struct semantics_BndUnit;
+struct semantics_BndScan;
+struct semantics_BndImports;
+struct semantics_BndTables;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
@@ -548,56 +548,56 @@ struct MainNs;
 struct semantics_ParseBoundary {
     int unused;
 };
-struct semantics_ct_BndCfg {
+struct semantics_BndCfg {
 };
-struct semantics_ct_BndUnit {
+struct semantics_BndUnit {
 };
-struct semantics_ct_BndScan {
+struct semantics_BndScan {
 };
-struct semantics_ct_BndImports {
+struct semantics_BndImports {
 };
-struct semantics_ct_BndTables {
+struct semantics_BndTables {
 };
 int ct_semantics_parse_boundary_visible_aliases(struct program_Program *, int, int (*)(void *, int, int), void *);
-void ct_semantics_ct_BndCfg_init();
-int ct_semantics_ct_BndCfg_report();
-int ct_semantics_ct_BndCfg_fail_driver(const char * msg);
-int ct_semantics_ct_BndCfg_fail_at_col(struct source_Pos srcpos, const char * msg);
-void ct_semantics_ct_BndCfg_clear_error();
-void ct_semantics_ct_BndCfg_set_json(int on, int to_stderr, int codes);
-int ct_semantics_ct_BndCfg_set_source(const char * src, int len);
-const char * ct_semantics_ct_BndCfg_source();
-int ct_semantics_ct_BndCfg_source_len();
-void ct_semantics_ct_BndCfg_set_path(const char * path);
-void ct_semantics_ct_BndCfg_reset_run();
-void ct_semantics_ct_BndCfg_set_types_mode(int v);
-void ct_semantics_ct_BndUnit_set_unit_mode(int is_map, int is_hdr, int c_strict, const char * base);
-int ct_semantics_ct_BndImports_imports_base();
-int ct_semantics_ct_BndImports_scan_imports(const char * from);
-int ct_semantics_ct_BndImports_import_count(int base);
-const char * ct_semantics_ct_BndImports_import_rel(int base, int i);
-int ct_semantics_ct_BndImports_import_line(int base, int i);
-void ct_semantics_ct_BndImports_imports_restore(int base, int count);
-void ct_semantics_ct_BndImports_imports_drop(int base);
-int ct_semantics_ct_BndUnit_begin_unit(struct program_Program * prog, int u, const char * path, int c_strict);
-int ct_semantics_ct_BndUnit_dep_exports(struct program_Program * prog, int u);
-int ct_semantics_ct_BndUnit_forward_aliases(const char * path, int owner);
-int ct_semantics_ct_BndUnit_parse_unit(const char * path, int u, int c_strict, struct program_Program * prog);
-int ct_semantics_ct_BndUnit_finish_unit(struct program_Program * prog, int u);
-int ct_semantics_ct_BndUnit_mem2_finish(struct program_Program * prog, int u, int strict, int level);
-int ct_semantics_ct_BndUnit_elem_foreign(const char * type, int tmpl);
-int ct_semantics_ct_BndScan_atomic_used();
-void ct_semantics_ct_BndScan_set_builtin_tmpl_hi(int hi);
-int ct_semantics_ct_BndScan_builtin_tmpl_hi();
-void ct_semantics_ct_BndScan_mark_func_base();
-int ct_semantics_ct_BndTables_map_count();
-struct program_MapTable * ct_semantics_ct_BndTables_map_at(int i);
-int ct_semantics_ct_BndTables_call_count();
-struct program_Call * ct_semantics_ct_BndTables_call_at(int i);
-int ct_semantics_ct_BndTables_io_count();
-const char * ct_semantics_ct_BndTables_io_name(int i);
-int ct_semantics_ct_BndTables_io_unit(int i);
-int ct_semantics_ct_BndTables_io_known(int i);
-int ct_semantics_ct_BndTables_io_line(int i);
+void ct_semantics_BndCfg_init();
+int ct_semantics_BndCfg_report();
+int ct_semantics_BndCfg_fail_driver(const char * msg);
+int ct_semantics_BndCfg_fail_at_col(struct source_Pos srcpos, const char * msg);
+void ct_semantics_BndCfg_clear_error();
+void ct_semantics_BndCfg_set_json(int on, int to_stderr, int codes);
+int ct_semantics_BndCfg_set_source(const char * src, int len);
+const char * ct_semantics_BndCfg_source();
+int ct_semantics_BndCfg_source_len();
+void ct_semantics_BndCfg_set_path(const char * path);
+void ct_semantics_BndCfg_reset_run();
+void ct_semantics_BndCfg_set_types_mode(int v);
+void ct_semantics_BndUnit_set_unit_mode(int is_map, int is_hdr, int c_strict, const char * base);
+int ct_semantics_BndImports_imports_base();
+int ct_semantics_BndImports_scan_imports(const char * from);
+int ct_semantics_BndImports_import_count(int base);
+const char * ct_semantics_BndImports_import_rel(int base, int i);
+int ct_semantics_BndImports_import_line(int base, int i);
+void ct_semantics_BndImports_imports_restore(int base, int count);
+void ct_semantics_BndImports_imports_drop(int base);
+int ct_semantics_BndUnit_begin_unit(struct program_Program * prog, int u, const char * path, int c_strict);
+int ct_semantics_BndUnit_dep_exports(struct program_Program * prog, int u);
+int ct_semantics_BndUnit_forward_aliases(const char * path, int owner);
+int ct_semantics_BndUnit_parse_unit(const char * path, int u, int c_strict, struct program_Program * prog);
+int ct_semantics_BndUnit_finish_unit(struct program_Program * prog, int u);
+int ct_semantics_BndUnit_mem2_finish(struct program_Program * prog, int u, int strict, int level);
+int ct_semantics_BndUnit_elem_foreign(const char * type, int tmpl);
+int ct_semantics_BndScan_atomic_used();
+void ct_semantics_BndScan_set_builtin_tmpl_hi(int hi);
+int ct_semantics_BndScan_builtin_tmpl_hi();
+void ct_semantics_BndScan_mark_func_base();
+int ct_semantics_BndTables_map_count();
+struct program_MapTable * ct_semantics_BndTables_map_at(int i);
+int ct_semantics_BndTables_call_count();
+struct program_Call * ct_semantics_BndTables_call_at(int i);
+int ct_semantics_BndTables_io_count();
+const char * ct_semantics_BndTables_io_name(int i);
+int ct_semantics_BndTables_io_unit(int i);
+int ct_semantics_BndTables_io_known(int i);
+int ct_semantics_BndTables_io_line(int i);
 
 #endif

@@ -38,8 +38,8 @@ sb_live_at	ct_OwnRows	sb_live_row	behavior	selfhost/ct-ast/semantics/OwnershipPl
 sb_block_at	ct_OwnRows	sb_block_row	behavior	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	337
 sb_field_at	ct_OwnRows	sb_field_row	behavior	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	345
 sb_local_at	ct_OwnRows	sb_local_row	behavior	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	353
-map_at	ct_BndTables	MapTable	behavior	selfhost/ct-ast/semantics/ParseBoundary.h.ct	304
-call_at	ct_BndTables	Call	behavior	selfhost/ct-ast/semantics/ParseBoundary.h.ct	318
+map_at	BndTables	MapTable	behavior	selfhost/ct-ast/semantics/ParseBoundary.h.ct	304
+call_at	BndTables	Call	behavior	selfhost/ct-ast/semantics/ParseBoundary.h.ct	318
 of	ct_TypeInfer	ct_TypeInfer	behavior	selfhost/ct-ast/semantics/TypeInfer.h.ct	847
 type_get	TypeCheck	TypeCheck	behavior	selfhost/ct-ast/semantics/TypeCheck.h.ct	98
 abi_plan_at	ct_AbiPlanNs	AbiMethod	behavior	selfhost/ct-ast/program/AbiPlan.h.ct	139

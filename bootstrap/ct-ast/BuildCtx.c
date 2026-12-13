@@ -337,8 +337,8 @@ struct program_RunOptions;
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
-struct program_ct_BuildTextNs;
-struct program_ct_BuildApiNs;
+struct program_BuildTextNs;
+struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
@@ -356,7 +356,7 @@ struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;
-struct program_ct_BuildCtxNs;
+struct program_BuildCtxNs;
 struct program_BuildCtx;
 struct semantics_ct_DiagApiNs;
 struct semantics_ct_DiagWarnNs;
@@ -373,11 +373,11 @@ struct grammar_ct_PuUnit;
 struct grammar_ct_PuFail;
 struct grammar_ct_PuTables;
 struct semantics_ParseBoundary;
-struct semantics_ct_BndCfg;
-struct semantics_ct_BndUnit;
-struct semantics_ct_BndScan;
-struct semantics_ct_BndImports;
-struct semantics_ct_BndTables;
+struct semantics_BndCfg;
+struct semantics_BndUnit;
+struct semantics_BndScan;
+struct semantics_BndImports;
+struct semantics_BndTables;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
@@ -537,9 +537,9 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-void ct_program_ct_BuildCtxNs_build_ctx_bind(struct program_BuildCtx * ctx, void * arena, void * sym);
+void ct_program_BuildCtxNs_build_ctx_bind(struct program_BuildCtx * ctx, void * arena, void * sym);
 /* selfhost/ct-ast/program/BuildCtx.h.ct:34 */
-void ct_program_ct_BuildCtxNs_build_ctx_bind(struct program_BuildCtx * ctx, void * arena, void * sym) {
+void ct_program_BuildCtxNs_build_ctx_bind(struct program_BuildCtx * ctx, void * arena, void * sym) {
     ctx->arena = arena;
     ctx->sym = sym;
 }

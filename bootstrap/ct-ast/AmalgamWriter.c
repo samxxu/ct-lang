@@ -340,8 +340,8 @@ struct program_RunOptions;
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
-struct program_ct_BuildTextNs;
-struct program_ct_BuildApiNs;
+struct program_BuildTextNs;
+struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
@@ -359,7 +359,7 @@ struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;
-struct program_ct_BuildCtxNs;
+struct program_BuildCtxNs;
 struct program_BuildCtx;
 struct semantics_ct_DiagApiNs;
 struct semantics_ct_DiagWarnNs;
@@ -376,11 +376,11 @@ struct grammar_ct_PuUnit;
 struct grammar_ct_PuFail;
 struct grammar_ct_PuTables;
 struct semantics_ParseBoundary;
-struct semantics_ct_BndCfg;
-struct semantics_ct_BndUnit;
-struct semantics_ct_BndScan;
-struct semantics_ct_BndImports;
-struct semantics_ct_BndTables;
+struct semantics_BndCfg;
+struct semantics_BndUnit;
+struct semantics_BndScan;
+struct semantics_BndImports;
+struct semantics_BndTables;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
@@ -809,7 +809,7 @@ static int ct_build_ct_amal_list_build_AmalgamListOps_has_name(void *self, const
 static int ct_build_ct_amal_list_build_AmalgamListOps_decl_seen(void *self, const char * text) {
     struct build_ct_amal_list *_self = self;
     int i;
-    char * name = ct_program_ct_BuildApiNs_prog_alloc(4096);
+    char * name = ct_program_BuildApiNs_prog_alloc(4096);
     if ((!name))     {
         return 0;
     }
@@ -1076,7 +1076,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_uses_by_value(void *sel
     int i;
     int n;
     int o;
-    char * tok = ct_program_ct_BuildApiNs_prog_alloc(256);
+    char * tok = ct_program_BuildApiNs_prog_alloc(256);
     if ((!tok))     {
         return 0;
     }
@@ -1150,8 +1150,8 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterMergeOps_merge_header_to(vo
     char * text;
     struct build_ct_amal_buf src = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
     int k;
-    char * name = ct_program_ct_BuildApiNs_prog_alloc(4096);
-    char * inc = ct_program_ct_BuildApiNs_prog_alloc(1024);
+    char * name = ct_program_BuildApiNs_prog_alloc(4096);
+    char * inc = ct_program_BuildApiNs_prog_alloc(1024);
     pp.__build_amalgamlistops_vptr->init(&pp);
     fwd.__build_amalgamlistops_vptr->init(&fwd);
     plain.__build_amalgamlistops_vptr->init(&plain);
@@ -1320,8 +1320,8 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterMergeOps_merge_source_to(vo
     int kind;
     struct build_ct_amal_buf src = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
     char * text;
-    char * name = ct_program_ct_BuildApiNs_prog_alloc(4096);
-    char * inc = ct_program_ct_BuildApiNs_prog_alloc(1024);
+    char * name = ct_program_BuildApiNs_prog_alloc(4096);
+    char * inc = ct_program_BuildApiNs_prog_alloc(1024);
     int rc;
     src.__build_amalgambufops_vptr->init(&src);
     rc = (-1);
@@ -1507,8 +1507,8 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterSingleOps_merge_single_head
     int i;
     struct build_ct_amal_buf src = { .__build_amalgambufops_vptr = &ct_build_ct_amal_buf_build_AmalgamBufOps_vtable };
     char * text;
-    char * name = ct_program_ct_BuildApiNs_prog_alloc(4096);
-    char * inc = ct_program_ct_BuildApiNs_prog_alloc(1024);
+    char * name = ct_program_BuildApiNs_prog_alloc(4096);
+    char * inc = ct_program_BuildApiNs_prog_alloc(1024);
     pp.__build_amalgamlistops_vptr->init(&pp);
     fwd.__build_amalgamlistops_vptr->init(&fwd);
     rt_plain.__build_amalgamlistops_vptr->init(&rt_plain);
@@ -2096,7 +2096,7 @@ static int ct_build_ct_AmalgamTrim_build_AmalgamTrimOps_parse(void *self, const 
     int start = 0;
     int nlen = 0;
     int kind = 0;
-    char * name = ct_program_ct_BuildApiNs_prog_alloc(4096);
+    char * name = ct_program_BuildApiNs_prog_alloc(4096);
     char * text = 0;
     if ((!name))     {
         return (-1);
@@ -3379,8 +3379,8 @@ int ct_build_ct_AmalgamWriterTextNs_is_keyword(const char * s) {
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:186 */
 int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int cap) {
-    char * line = ct_program_ct_BuildApiNs_prog_alloc(4096);
-    char * clean = ct_program_ct_BuildApiNs_prog_alloc(4096);
+    char * line = ct_program_BuildApiNs_prog_alloc(4096);
+    char * clean = ct_program_BuildApiNs_prog_alloc(4096);
     const char * p;
     const char * lp;
     const char * paren;
@@ -3391,7 +3391,7 @@ int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int
     int n;
     int i;
     int o;
-    char * tok = ct_program_ct_BuildApiNs_prog_alloc(256);
+    char * tok = ct_program_BuildApiNs_prog_alloc(256);
     int tokcap;
     out[0] = 0;
     if ((((!line) || (!clean)) || (!tok)))     {
@@ -3525,7 +3525,7 @@ int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:302 */
 int ct_build_ct_AmalgamWriterTextNs_text_is_forward(const char * text) {
-    char * clean = ct_program_ct_BuildApiNs_prog_alloc(4096);
+    char * clean = ct_program_BuildApiNs_prog_alloc(4096);
     const char * p;
     int n;
     if ((!clean))     {
@@ -3551,7 +3551,7 @@ int ct_build_ct_AmalgamWriterTextNs_text_is_forward(const char * text) {
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:326 */
 int ct_build_ct_AmalgamWriterTextNs_text_is_type(const char * text) {
-    char * clean = ct_program_ct_BuildApiNs_prog_alloc(4096);
+    char * clean = ct_program_BuildApiNs_prog_alloc(4096);
     const char * p;
     int n;
     if ((!clean))     {

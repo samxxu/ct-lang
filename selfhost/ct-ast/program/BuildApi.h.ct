@@ -31,12 +31,12 @@ namespace program;
 
 /* REF-3c: static-only namespace for the unit's stateless helpers.
    no-state: the namespace has no fields. */
-pub struct ct_BuildTextNs {
+pub struct BuildTextNs {
 }
 
 /* REF-3c: static-only namespace for the unit's stateless helpers.
    no-state: the namespace has no fields. */
-pub struct ct_BuildApiNs {
+pub struct BuildApiNs {
 }
 
 /* A unit file is named after its main type. */
@@ -67,14 +67,14 @@ char *prog_fmt(const char *fmt, ...)
 }
 
 
-impl ct_BuildApiNs {
+impl BuildApiNs {
 pub static char *prog_dup(const char *s)
 {
     return source::ct_ScratchNs::scratch_dup(s);
 }
 }
 
-impl ct_BuildApiNs {
+impl BuildApiNs {
 pub static char *prog_alloc(int size)
 {
     return source::ct_ScratchNs::scratch_alloc(size);
@@ -84,7 +84,7 @@ pub static char *prog_alloc(int size)
 /* A source position, built from the two coordinates Module has.  `program`
    may import `source`, `build` may not; the caller only passes the value on
    to a semantics diagnostic. */
-impl ct_BuildApiNs {
+impl BuildApiNs {
 pub static struct Pos prog_pos(int ln, int cl)
 {
     return source::ct_PosNs::new(ln, cl);
@@ -93,28 +93,28 @@ pub static struct Pos prog_pos(int ln, int cl)
 
 /* -- interned / stable text ---------------------------------------------- */
 
-impl ct_BuildApiNs {
+impl BuildApiNs {
 pub static const char *prog_intern(const char *s)
 {
     return source::ct_InternNs::intern(s);
 }
 }
 
-impl ct_BuildApiNs {
+impl BuildApiNs {
 pub static const char *prog_intern_len(const char *s, int n)
 {
     return source::ct_InternNs::intern_len(s, n);
 }
 }
 
-impl ct_BuildApiNs {
+impl BuildApiNs {
 pub static const char *prog_intern_join(const char *a, const char *b)
 {
     return source::ct_InternNs::join(a, b);
 }
 }
 
-impl ct_BuildApiNs {
+impl BuildApiNs {
 pub static const char *prog_stable_path(const char *path)
 {
     return source::ct_ScratchNs::stable_path(path);
@@ -123,14 +123,14 @@ pub static const char *prog_stable_path(const char *path)
 
 /* -- the `char **` + capacity builder ------------------------------------ */
 
-impl ct_BuildTextNs {
+impl BuildTextNs {
 pub static int prog_text_init(char **buf, int *cap, int init)
 {
     return source::ct_TextNs::init(buf, cap, init);
 }
 }
 
-impl ct_BuildTextNs {
+impl BuildTextNs {
 pub static int prog_text_reset(char **buf, int *cap, int init)
 {
     return source::ct_TextNs::reset(buf, cap, init);
@@ -160,28 +160,28 @@ pub int prog_text_fmt(char **out, int init, const char *fmt, ...)
 }
 
 
-impl ct_BuildTextNs {
+impl BuildTextNs {
 pub static int prog_text_dup(const char *s, char **out)
 {
     return source::ct_TextNs::copy(s, out);
 }
 }
 
-impl ct_BuildTextNs {
+impl BuildTextNs {
 pub static int prog_text_cat(char **buf, int *cap, const char *s)
 {
     return source::ct_TextNs::cat(buf, cap, s);
 }
 }
 
-impl ct_BuildTextNs {
+impl BuildTextNs {
 pub static int prog_text_quote(char **buf, int *cap, const char *s)
 {
     return source::ct_TextNs::quote(buf, cap, s);
 }
 }
 
-impl ct_BuildTextNs {
+impl BuildTextNs {
 pub static void prog_text_free(char **buf, int *cap)
 {
     source::ct_TextNs::release(buf, cap);

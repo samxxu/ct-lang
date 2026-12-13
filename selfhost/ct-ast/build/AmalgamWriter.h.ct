@@ -189,8 +189,8 @@ struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int item_name(const char *text, char *out, int cap)
 {
-    char *line = program::ct_BuildApiNs::prog_alloc(4096);
-    char *clean = program::ct_BuildApiNs::prog_alloc(4096);
+    char *line = program::BuildApiNs::prog_alloc(4096);
+    char *clean = program::BuildApiNs::prog_alloc(4096);
     const char *p;
     const char *lp;
     const char *paren;
@@ -199,7 +199,7 @@ pub static int item_name(const char *text, char *out, int cap)
     const char *last;
     const char *b;
     int n, i, o;
-    char *tok = program::ct_BuildApiNs::prog_alloc(256);
+    char *tok = program::BuildApiNs::prog_alloc(256);
     int tokcap;
 
     out[0] = 0;
@@ -305,7 +305,7 @@ struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int text_is_forward(const char *text)
 {
-    char *clean = program::ct_BuildApiNs::prog_alloc(4096);
+    char *clean = program::BuildApiNs::prog_alloc(4096);
     const char *p;
     int n;
 
@@ -329,7 +329,7 @@ struct ct_AmalgamWriterTextNs;
 impl ct_AmalgamWriterTextNs {
 pub static int text_is_type(const char *text)
 {
-    char *clean = program::ct_BuildApiNs::prog_alloc(4096);
+    char *clean = program::BuildApiNs::prog_alloc(4096);
     const char *p;
     int n;
 
@@ -779,7 +779,7 @@ impl AmalgamListOps for ct_amal_list {
     int decl_seen(const char *text)
     {
         int i;
-        char *name = program::ct_BuildApiNs::prog_alloc(4096);
+        char *name = program::BuildApiNs::prog_alloc(4096);
 
         if (!name) return 0;
         name[0] = 0;
@@ -1074,7 +1074,7 @@ impl AmalgamWriterOps for AmalgamWriter {
     int uses_by_value(const char *text, const char *tag)
     {
         int i, n, o;
-        char *tok = program::ct_BuildApiNs::prog_alloc(256);
+        char *tok = program::BuildApiNs::prog_alloc(256);
 
         if (!tok) return 0;
         n = (int)strlen(text);
@@ -1118,8 +1118,8 @@ impl AmalgamWriterMergeOps for AmalgamWriter {
         char *text;
         struct ct_amal_buf src;
         int k;
-        char *name = program::ct_BuildApiNs::prog_alloc(4096);
-        char *inc = program::ct_BuildApiNs::prog_alloc(1024);
+        char *name = program::BuildApiNs::prog_alloc(4096);
+        char *inc = program::BuildApiNs::prog_alloc(1024);
 
         pp.init();
         fwd.init();
@@ -1251,8 +1251,8 @@ done:
         int fi, pos, start, nlen, kind;
         struct ct_amal_buf src;
         char *text;
-        char *name = program::ct_BuildApiNs::prog_alloc(4096);
-        char *inc = program::ct_BuildApiNs::prog_alloc(1024);
+        char *name = program::BuildApiNs::prog_alloc(4096);
+        char *inc = program::BuildApiNs::prog_alloc(1024);
         int rc;
 
         src.init();
@@ -1426,8 +1426,8 @@ impl AmalgamWriterSingleOps for AmalgamWriter {
         int fi, pos, start, nlen, kind, rc, i;
         struct ct_amal_buf src;
         char *text;
-        char *name = program::ct_BuildApiNs::prog_alloc(4096);
-        char *inc = program::ct_BuildApiNs::prog_alloc(1024);
+        char *name = program::BuildApiNs::prog_alloc(4096);
+        char *inc = program::BuildApiNs::prog_alloc(1024);
 
         pp.init();
         fwd.init();
@@ -2176,7 +2176,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
     {
         struct ct_tr_item *v = 0;
         int cap = 0, cnt = 0, pos = 0, start = 0, nlen = 0, kind = 0;
-        char *name = program::ct_BuildApiNs::prog_alloc(4096);
+        char *name = program::BuildApiNs::prog_alloc(4096);
         char *text = 0;
 
         if (!name) return -1;

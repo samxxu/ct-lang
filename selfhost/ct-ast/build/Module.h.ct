@@ -533,7 +533,7 @@ impl ModuleOps for Module {
     int fail(const char *msg)
     {
         (void)self;
-        return ct_BndCfg::fail_driver(msg);
+        return BndCfg::fail_driver(msg);
     }
 
     /* An emitter failure may blame an AST node (its line is exact) or be about
@@ -544,8 +544,8 @@ impl ModuleOps for Module {
         (void)self;
         line = ct_EmitBoundaryRun::error_line();
         col = ct_EmitBoundaryRun::error_col();
-        if (line > 0) return ct_BndCfg::fail_at_col(program::ct_BuildApiNs::prog_pos(line, col), msg);
-        return ct_BndCfg::fail_driver(msg);
+        if (line > 0) return BndCfg::fail_at_col(program::BuildApiNs::prog_pos(line, col), msg);
+        return BndCfg::fail_driver(msg);
     }
 
     int read_file(const char *path)
@@ -579,7 +579,7 @@ impl ModuleOps for Module {
             free(buf);
             return -1;
         }
-        ct_BndCfg::set_source(buf, (int)sz);
+        BndCfg::set_source(buf, (int)sz);
         return 0;
     }
 
@@ -643,8 +643,8 @@ impl ModuleOps for Module {
             if (strcmp(self->program.unit_table.units[u].path, path) == 0) return u;
         if (g_mslices.units->lu_register( path, &u, &is_hdr, &is_map) != 0) return -1;
         if (self->read_file(path) != 0) return -1;
-        mysrc = (char *)ct_BndCfg::source();
-        mysrclen = ct_BndCfg::source_len();
+        mysrc = (char *)BndCfg::source();
+        mysrclen = BndCfg::source_len();
         /* D-036 D1.4 / D036-5: while the built-in layer is present, a member
            that includes its own `<base>.shim.h` must have that file next to
            it. The shim auto-detection above treats a missing file as "no
@@ -657,7 +657,7 @@ impl ModuleOps for Module {
             if (strstr(mysrc, needle) != 0) {
                 char *dir;
                 if (g_mslices.scan->path_dir( path, &dir) != 0) return -1;
-                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), program::prog_fmt(
+                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), program::prog_fmt(
                         "the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)",
                         path, self->program.unit_table.units[u].base, dir, self->program.unit_table.units[u].base), path);
             }
@@ -665,17 +665,17 @@ impl ModuleOps for Module {
         /* S1a-0 C1: this unit's rows start at the current counter; a recursive
            load appends after them and restores the counter, so the slice stays
            valid while this loop walks it. */
-        rb = ct_BndImports::imports_base();
+        rb = BndImports::imports_base();
         self->path = path;
         ct_CheckBoundaryNs::check_boundary_set_path(self->path);
         ct_EmitBoundaryCfg::set_path(self->path);
-        if (ct_BndImports::scan_imports(path) != 0) return -1;
-        nrels = ct_BndImports::import_count(rb);
+        if (BndImports::scan_imports(path) != 0) return -1;
+        nrels = BndImports::import_count(rb);
         for (i = 0; i < nrels; i++) {
-            rel = (char *)ct_BndImports::import_rel(rb, i);
+            rel = (char *)BndImports::import_rel(rb, i);
             if (g_mslices.scan->resolve_import( path, rel,
                                      &dep, &is_hdr, &dep_is_map,
-                                     ct_BndImports::import_line(rb, i)) != 0) return -1;
+                                     BndImports::import_line(rb, i)) != 0) return -1;
             (void)dep_is_map;
             /* SH-71 A-1: a mapping unit may also import a header unit. The
                type host's trait signature has to name the interface type it
@@ -698,7 +698,7 @@ impl ModuleOps for Module {
                 cmsg = program::prog_fmt(
                     "circular import: '%s' imports '%s', which is still being loaded",
                     self->program.unit_table.units[u].path, self->program.unit_table.units[d].path);
-                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(ct_BndImports::import_line(rb, i), 1), cmsg, path);
+                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(BndImports::import_line(rb, i), 1), cmsg, path);
             }
             /* Two `import` lines may name the same unit; a dependency is listed
                once, so the generated `#include` is emitted once. */
@@ -714,16 +714,16 @@ impl ModuleOps for Module {
             self->program.unit_table.units[u].ndep++;
         }
         /* The dependency loads above left the cursor at their own EOF. */
-        ct_BndCfg::set_source(mysrc, mysrclen);
+        BndCfg::set_source(mysrc, mysrclen);
         cstrict = (!is_map && g_mslices.paths->c_boundary_for( path)) ? 1 : 0;
-        if (ct_BndUnit::begin_unit(&self->program, u, path, cstrict) != 0) return -1;
-        if (ct_BndUnit::dep_exports(&self->program, u) != 0) return -1;
+        if (BndUnit::begin_unit(&self->program, u, path, cstrict) != 0) return -1;
+        if (BndUnit::dep_exports(&self->program, u) != 0) return -1;
         /* S1a-0 C1: this unit's import slice begins at `rb`; the recursive
            loads above appended after it, so restore the counter to the slice
            end. The parse pass skips the same `import` lines with `scan_only`
            clear, which no longer records anything, so this unit is never
            charged for its dependencies' imports. */
-        ct_BndImports::imports_restore(rb, nrels);
+        BndImports::imports_restore(rb, nrels);
         self->path = path;
         ct_CheckBoundaryNs::check_boundary_set_path(self->path);
         ct_EmitBoundaryCfg::set_path(self->path);
@@ -738,13 +738,13 @@ impl ModuleOps for Module {
             if (semantics::parse_boundary_visible_aliases(&self->program, u,
                     mod_visible_alias_reaches, &g) != 0) return -1;
         }
-        if (ct_BndUnit::forward_aliases(path, u) != 0) return -1;
-        if (ct_BndUnit::parse_unit(path, u, cstrict, &self->program) != 0) return -1;
-        if (ct_BndUnit::finish_unit(&self->program, u) != 0) return -1;
+        if (BndUnit::forward_aliases(path, u) != 0) return -1;
+        if (BndUnit::parse_unit(path, u, cstrict, &self->program) != 0) return -1;
+        if (BndUnit::finish_unit(&self->program, u) != 0) return -1;
         /* S1a-0 C1: drop this unit's import rows; the caller (or the next
            top-level load) starts from the slice base again, so the parser's
            block stays as large as the widest single unit, not the build. */
-        ct_BndImports::imports_drop(rb);
+        BndImports::imports_drop(rb);
         /* D-036 D4.2 / D4.6: a package mapping that overlaps the built-in
            layer's host key and method set is still loaded, but (a) its owner is
            told once per unit per build and (b) the overlapping row is marked
@@ -1331,7 +1331,7 @@ void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void
        composition root and are ignored here. */
     (void)lex;
     (void)p;
-    program::ct_BuildCtxNs::build_ctx_bind(&g_module.ctx, arena, sym);
+    program::BuildCtxNs::build_ctx_bind(&g_module.ctx, arena, sym);
     g_module.cache = (struct Cache *)cache;
     /* S2: the type/memory session is owned by the check entry, not by
        the module facade; the historical void* pair is forwarded once. */
@@ -1410,7 +1410,7 @@ impl ModulePathOps for ct_ModulePaths {
         if (dir == 0 || strcmp(dir, "/") == 0) return (char *)0;
         slash = strrchr(dir, '/');
         if (slash == 0) return (char *)0;
-        if (slash == dir) return program::ct_BuildApiNs::prog_dup("/");
+        if (slash == dir) return program::BuildApiNs::prog_dup("/");
         return program::prog_fmt("%.*s", (int)(slash - dir), dir);
     }
     const char * pkgroot_cwd(void)
@@ -1419,7 +1419,7 @@ impl ModulePathOps for ct_ModulePaths {
 
         if (g_mslices.paths->cwd == 0) {
             if (getcwd(buf, sizeof buf) == 0) return (const char *)0;
-            g_mslices.paths->cwd = program::ct_BuildApiNs::prog_dup(buf);
+            g_mslices.paths->cwd = program::BuildApiNs::prog_dup(buf);
         }
         return g_mslices.paths->cwd;
     }
@@ -1530,7 +1530,7 @@ impl ModulePathOps for ct_ModulePaths {
             unsigned char c = (unsigned char)b[i];
 
             if (c == 0)
-                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "the source contains an embedded NUL byte", path);
+                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, col), "the source contains an embedded NUL byte", path);
             if (block) {
                 if (c == '*' && i + 1 < n && b[i + 1] == '/') {
                     i++;
@@ -1556,9 +1556,9 @@ impl ModulePathOps for ct_ModulePaths {
                     continue;
                 }
                 if (c == '\n')
-                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "a string or character literal contains a bare newline; use '\\n'", path);
+                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, col), "a string or character literal contains a bare newline; use '\\n'", path);
                 if (c == '?' && i + 1 < n && b[i + 1] == '?')
-                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, col), "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
+                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, col), "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
                 if (c == q) { str = 0; chr = 0; col++; continue; }
                 col++;
                 continue;
@@ -1590,9 +1590,9 @@ impl ModulePathOps for ct_ModulePaths {
             col++;
         }
         if (block)
-            return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(blk_line, blk_col), "an unterminated block comment reaches the end of the file", path);
+            return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(blk_line, blk_col), "an unterminated block comment reaches the end of the file", path);
         if (str || chr)
-            return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(lit_line, lit_col), "an unterminated string or character literal reaches the end of the file", path);
+            return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(lit_line, lit_col), "an unterminated string or character literal reaches the end of the file", path);
         return 0;
     }
     int ct_shim_ambiguity(const struct Unit *units, int n)
@@ -1631,12 +1631,12 @@ impl ModulePathOps for ct_ModulePaths {
 
         (void)m;
         if (u < 0) return 0;
-        for (mi = 0; mi < ct_BndTables::map_count(); mi++) {
-            if ((*ct_BndTables::map_at(mi)).unit != u) continue;
-            if ((*ct_BndTables::map_at(mi)).is_binding) continue;
+        for (mi = 0; mi < BndTables::map_count(); mi++) {
+            if ((*BndTables::map_at(mi)).unit != u) continue;
+            if ((*BndTables::map_at(mi)).is_binding) continue;
             any = 1;
-            if (g_mslices.paths->ct_map_row_live(ct_BndTables::map_at(mi))) live = 1;
-            if ((*ct_BndTables::map_at(mi)).used) used = 1;
+            if (g_mslices.paths->ct_map_row_live(BndTables::map_at(mi))) live = 1;
+            if ((*BndTables::map_at(mi)).used) used = 1;
         }
         return any && !live && !used;
     }
@@ -1692,9 +1692,9 @@ impl ModulePathOps for ct_ModulePaths {
         int i, mask = 0;
 
         (void)mm;
-        for (i = from; i < ct_BndTables::io_count(); i++) {
-            if (ct_BndTables::io_known(i)) continue;
-            h = ct_CstdScanNs::io_header_for(ct_BndTables::io_name(i));
+        for (i = from; i < BndTables::io_count(); i++) {
+            if (BndTables::io_known(i)) continue;
+            h = ct_CstdScanNs::io_header_for(BndTables::io_name(i));
             if (h == 0) continue;
             if (strcmp(h, "stdio.h") == 0) mask |= 1;
             else mask |= 2;
@@ -1708,10 +1708,10 @@ impl ModulePathOps for ct_ModulePaths {
         int i;
 
         (void)mm;
-        for (i = from; i < ct_BndTables::io_count(); i++) {
-            if (ct_BndTables::io_known(i)) continue;
-            if (ct_CstdScanNs::io_header_for(ct_BndTables::io_name(i)) != 0)
-                return ct_BndTables::io_line(i);
+        for (i = from; i < BndTables::io_count(); i++) {
+            if (BndTables::io_known(i)) continue;
+            if (ct_CstdScanNs::io_header_for(BndTables::io_name(i)) != 0)
+                return BndTables::io_line(i);
         }
         return 0;
     }
@@ -1720,7 +1720,7 @@ impl ModulePathOps for ct_ModulePaths {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
         (void)mm;
-        return ct_BndTables::io_count();
+        return BndTables::io_count();
     }
     const char * io_first_name(int from)
     {
@@ -1729,10 +1729,10 @@ impl ModulePathOps for ct_ModulePaths {
         int i;
 
         (void)mm;
-        for (i = from; i < ct_BndTables::io_count(); i++) {
-            if (ct_BndTables::io_known(i)) continue;
-            if (ct_CstdScanNs::io_header_for(ct_BndTables::io_name(i)) != 0)
-                return ct_BndTables::io_name(i);
+        for (i = from; i < BndTables::io_count(); i++) {
+            if (BndTables::io_known(i)) continue;
+            if (ct_CstdScanNs::io_header_for(BndTables::io_name(i)) != 0)
+                return BndTables::io_name(i);
         }
         return "";
     }
@@ -1757,7 +1757,7 @@ pub static int import_file_exists_cs(const char *path)
     slash = strrchr(path, '/');
     if (!slash) {
         /* a bare name: judged against the current directory */
-        dir = program::ct_BuildApiNs::prog_dup(".");
+        dir = program::BuildApiNs::prog_dup(".");
         base = path;
     } else {
         dir = program::prog_fmt("%.*s", (int)(slash - path), path);
@@ -1971,7 +1971,7 @@ impl ModuleScanOps for ct_ModuleScan {
         *out = (char *)0;
         slash = strrchr(path, '/');
         if (!slash) {
-            *out = program::ct_BuildApiNs::prog_dup(".");
+            *out = program::BuildApiNs::prog_dup(".");
             return 0;
         }
         n = (size_t)(slash - path);
@@ -2014,13 +2014,13 @@ impl ModuleScanOps for ct_ModuleScan {
                 *is_map = fm;
                 return 0;
             }
-            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), ferr, from);
+            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), ferr, from);
             return mm->fail(ferr);
         }
         slash = strrchr(rel, '/');
         plen = slash ? (int)(slash - rel) : 0;
         if (plen > 0) {
-            parent = program::ct_BuildApiNs::prog_intern_len(rel, plen);
+            parent = program::BuildApiNs::prog_intern_len(rel, plen);
             if (!parent) return mm->fail("out of memory");
             pst = self->resolve_one(from, parent, &pout, &ph, &pm, &perr, line);
             if (pst < 0) return -1;
@@ -2041,7 +2041,7 @@ impl ModuleScanOps for ct_ModuleScan {
             msg = program::prog_fmt(
                 "import '%s' is ambiguous: both '%s' and '%s' are units",
                 rel, fout, pout);
-            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
+            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), msg, from);
             return mm->fail(msg);
         }
         if (fst == 1) {
@@ -2056,7 +2056,7 @@ impl ModuleScanOps for ct_ModuleScan {
             *is_map = pm;
             return 0;
         }
-        if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), ferr, from);
+        if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), ferr, from);
         return mm->fail(ferr);
     }
     int resolve_one(const char *from, const char *rel, char **out, int *is_hdr, int *is_map,
@@ -2089,15 +2089,15 @@ impl ModuleScanOps for ct_ModuleScan {
             root = (r < 0) ? dir : mm->program.imports.incdirs[r];
             st = ct_ModuleBoundaryNs::ct_root_find(root, rel, &cand, &cand_hdr, &cand_map, &msg);
             if (st < 0) {
-                if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
+                if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), msg, from);
                 return mm->fail(msg);
             }
             if (st == 0) continue;
             if (!hit) {
                 hit = 1;
                 first_local = (r < 0);
-                first = program::ct_BuildApiNs::prog_dup(cand);
-                firstroot = program::ct_BuildApiNs::prog_dup(root);
+                first = program::BuildApiNs::prog_dup(cand);
+                firstroot = program::BuildApiNs::prog_dup(root);
                 *is_hdr = cand_hdr;
                 *is_map = cand_map;
                 continue;
@@ -2118,7 +2118,7 @@ impl ModuleScanOps for ct_ModuleScan {
             msg = program::prog_fmt(
                 "unit '%s' exists in two import roots: '%s' and '%s'",
                 rel, first, cand);
-            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), msg, from);
+            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), msg, from);
             return mm->fail(msg);
         }
         if (hit) {
@@ -2142,13 +2142,13 @@ impl ModuleScanOps for ct_ModuleScan {
                 bmsg = program::prog_fmt(
                     "import '%s' is not available in a freestanding build: the built-in layer is not loaded",
                     rel);
-                if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
+                if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), bmsg, from);
                 return mm->fail(bmsg);
             }
             broot = g_mslices.paths->builtin_provenance_root();
             bst = ct_ModuleBoundaryNs::ct_root_find(broot, sub, &bcand, &bhdr, &bmap, &bmsg);
             if (bst < 0) {
-                if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
+                if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), bmsg, from);
                 return mm->fail(bmsg);
             }
             if (bst > 0 && (bhdr || bmap)) {
@@ -2168,7 +2168,7 @@ impl ModuleScanOps for ct_ModuleScan {
             bmsg = program::prog_fmt(
                 "cannot resolve import '%s': 'core' is the built-in layer and has no loaded unit '%s' (searched %s)",
                 rel, sub, broot);
-            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(line, 1), bmsg, from);
+            if (line > 0) return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), bmsg, from);
             return mm->fail(bmsg);
         }
         for (r = -1; r < mm->program.imports.ninc; r++) {
@@ -2200,7 +2200,7 @@ impl ModuleScanOps for ct_ModuleScan {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
         (void)mm;
-        return ct_BndUnit::forward_aliases(path, owner);
+        return BndUnit::forward_aliases(path, owner);
     }
     int src_declares_Box(const char *path)
     {
@@ -2550,7 +2550,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         if (g_mslices.units->ensure_unit_capacity( mm->program.unit_table.nunits + 1) != 0) return -1;
         u = mm->program.unit_table.nunits;
         mm->program.unit_table.nunits++;
-        mm->program.unit_table.units[u].path = program::ct_BuildApiNs::prog_dup(path);
+        mm->program.unit_table.units[u].path = program::BuildApiNs::prog_dup(path);
         mm->program.unit_table.units[u].ndep = 0;
         mm->program.unit_table.units[u].prog = -1;
         mm->program.unit_table.units[u].node_start = 0;
@@ -2560,17 +2560,17 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         mm->program.unit_table.units[u].has_stmt_expr = 0;
         mm->program.unit_table.units[u].has_anon_typedef = 0;
         mm->program.unit_table.units[u].digest = 0;
-        mm->program.unit_table.units[u].ns = program::ct_BuildApiNs::prog_intern("");
+        mm->program.unit_table.units[u].ns = program::BuildApiNs::prog_intern("");
         if (!mm->program.unit_table.units[u].ns) return mm->fail("out of memory");
-        mm->program.unit_table.units[u].nsprefix = program::ct_BuildApiNs::prog_intern("");
+        mm->program.unit_table.units[u].nsprefix = program::BuildApiNs::prog_intern("");
         if (!mm->program.unit_table.units[u].nsprefix) return mm->fail("out of memory");
         {
             /* S1a-0 C2p-11: the base is a file-name component, but a deep path
                still reaches this row; give the extractor the formal bound. */
-            char *basebuf = program::ct_BuildApiNs::prog_alloc(1024);
+            char *basebuf = program::BuildApiNs::prog_alloc(1024);
             if (g_mslices.scan->base_name( path, basebuf, 1024, &is_hdr, &is_map) != 0)
                 return -1;
-            mm->program.unit_table.units[u].base = program::ct_BuildApiNs::prog_intern(basebuf);
+            mm->program.unit_table.units[u].base = program::BuildApiNs::prog_intern(basebuf);
             if (!mm->program.unit_table.units[u].base) return mm->fail("out of memory");
         }
         mm->program.unit_table.units[u].is_hdr = is_hdr;
@@ -2595,7 +2595,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
                 }
             }
         }
-        ct_BndUnit::set_unit_mode(is_map, is_hdr,
+        BndUnit::set_unit_mode(is_map, is_hdr,
                                      (!is_map && g_mslices.paths->c_boundary_for( path)) ? 1 : 0,
                                      mm->program.unit_table.units[u].base);
         /* A shim belongs to a mapping/header unit (batch 39, PH-65 R5): `<base>.shim.h` is
@@ -2621,7 +2621,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
                 if (!S_ISREG(st.st_mode) || access(h, R_OK) != 0) {
                     msg = program::prog_fmt(
                         "a shim header is not a readable file: %s", h);
-                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
+                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), msg, path);
                 }
                 mm->program.unit_table.units[u].shim_h = h;
             }
@@ -2629,14 +2629,14 @@ impl ModuleUnitsOps for ct_ModuleUnits {
                 if (!S_ISREG(st.st_mode)) {
                     msg = program::prog_fmt(
                         "a shim source is not a regular file: %s", c);
-                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
+                    return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), msg, path);
                 }
                 mm->program.unit_table.units[u].shim_c = c;
             }
             if (is_map && mm->program.unit_table.units[u].shim_c && !mm->program.unit_table.units[u].shim_h) {
                 msg = program::prog_fmt(
                     "a shim source needs a matching .shim.h: %s", h);
-                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), msg, path);
+                return semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), msg, path);
             }
             if (mm->program.unit_table.units[u].shim_h) {
                 mm->program.unit_table.units[u].has_shim = 1;
@@ -2655,22 +2655,22 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         (void)mm;
         if (mm->program.unit_table.units[u].is_map && !g_mslices.scan->is_builtin_unit( u)) {
             int mi, bi, mj, bj, moved = 0;
-            for (mi = 0; mi < ct_BndTables::map_count(); mi++) {
+            for (mi = 0; mi < BndTables::map_count(); mi++) {
                 struct MapTable *pm;
                 const char *pk;
-                if ((*ct_BndTables::map_at(mi)).unit != u) continue;
-                if (!(*ct_BndTables::map_at(mi)).is_static || !(*ct_BndTables::map_at(mi)).type_host)
+                if ((*BndTables::map_at(mi)).unit != u) continue;
+                if (!(*BndTables::map_at(mi)).is_static || !(*BndTables::map_at(mi)).type_host)
                     continue;
-                pm = ct_BndTables::map_at(mi);
+                pm = BndTables::map_at(mi);
                 pk = ct_CheckBoundaryNs::check_boundary_type_key_text(pm->host_type);
                 if (!pk) continue;
-                for (mj = 0; mj < ct_BndTables::map_count(); mj++) {
+                for (mj = 0; mj < BndTables::map_count(); mj++) {
                     struct MapTable *bm;
                     const char *bk;
-                    if (!(*ct_BndTables::map_at(mj)).is_builtin) continue;
-                    if (!(*ct_BndTables::map_at(mj)).is_static || !(*ct_BndTables::map_at(mj)).type_host)
+                    if (!(*BndTables::map_at(mj)).is_builtin) continue;
+                    if (!(*BndTables::map_at(mj)).is_static || !(*BndTables::map_at(mj)).type_host)
                         continue;
-                    bm = ct_BndTables::map_at(mj);
+                    bm = BndTables::map_at(mj);
                     bk = ct_CheckBoundaryNs::check_boundary_type_key_text(bm->host_type);
                     if (!bk || strcmp(bk, pk) != 0) continue;
                     for (bi = 0; bi < pm->nb; bi++)
@@ -2763,10 +2763,10 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         int i, mask = 0;
 
         (void)m;
-        for (i = 0; i < ct_BndTables::io_count(); i++) {
-            if (unit >= 0 && ct_BndTables::io_unit(i) != unit) continue;
-            if (ct_BndTables::io_known(i)) continue;
-            h = ct_CstdScanNs::io_header_for(ct_BndTables::io_name(i));
+        for (i = 0; i < BndTables::io_count(); i++) {
+            if (unit >= 0 && BndTables::io_unit(i) != unit) continue;
+            if (BndTables::io_known(i)) continue;
+            h = ct_CstdScanNs::io_header_for(BndTables::io_name(i));
             if (h == 0) continue;
             if (strcmp(h, "stdio.h") == 0) mask |= 1;
             else mask |= 2;
@@ -2837,7 +2837,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
            error store reads `mem->path`, the capacity messages the symbol table scope path */
         m->path = m->program.unit_table.units[u].path;
         ct_CheckBoundaryNs::check_boundary_set_path(m->path);
-        ct_BndCfg::set_path(m->path);
+        BndCfg::set_path(m->path);
         ct_EmitBoundaryCfg::bind_io_mask(g_mslices.units->io_header_mask( u));
         if (ct_EmitBoundaryRun::unit(u) != 0) {
             why = ct_EmitBoundaryRun::last_error();
@@ -3168,7 +3168,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
             mm->opts.exe = r->oarg ? r->oarg : "a.out";
             r->outdir = mm->opts.outdir_opt ? mm->opts.outdir_opt : ".ctbuild";
         }
-        mm->program.outdir = program::ct_BuildApiNs::prog_dup(r->outdir);
+        mm->program.outdir = program::BuildApiNs::prog_dup(r->outdir);
         if (!mm->opts.emit_c && ct_ModuleBoundaryNs::ct_ensure_dir(mm->program.outdir) != 0) {
             fprintf(stderr, "ctc: cannot create '%s'%s\n", mm->program.outdir,
                     mm->opts.diag_codes ? " [E-DRIVER-004]" : "");
@@ -3176,7 +3176,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
         }
         if (!mm->program.imports.nsroot) {
             if (g_mslices.scan->path_dir( r->inputs[0], &r->root) != 0) {
-                { r->rc = ct_BndCfg::report(); return 1; }
+                { r->rc = BndCfg::report(); return 1; }
             }
             mm->program.imports.nsroot = r->root;
         }
@@ -3187,7 +3187,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
             char *nmsg;
             char *nfile;
             if (g_mslices.units->ct_pkg_ns_clash( &nmsg, &nfile)) {
-                semantics::ct_DiagWarnNs::diagapi_sem_error(program::ct_BuildApiNs::prog_pos(1, 1), nmsg, nfile);
+                semantics::ct_DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), nmsg, nfile);
                 fprintf(stderr, "ctc: %d error(s) generated\n", semantics::ct_DiagApiNs::diagapi_nsem());
                 { r->rc = 1; return 1; }
             }
@@ -3407,7 +3407,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
                 { r->rc = 1; return -1; }
             }
             r->i++;
-            mm->program.map_path = program::ct_BuildApiNs::prog_dup(argv[r->i]);
+            mm->program.map_path = program::BuildApiNs::prog_dup(argv[r->i]);
             mm->program.have_map = 1;
             return 0;
         }
@@ -3417,7 +3417,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
                 { r->rc = 1; return -1; }
             }
             r->i++;
-            mm->program.model_path = program::ct_BuildApiNs::prog_dup(argv[r->i]);
+            mm->program.model_path = program::BuildApiNs::prog_dup(argv[r->i]);
             mm->program.have_model = 1;
             return 0;
         }
@@ -3514,7 +3514,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                 /* the export set is filled by the scan: refresh the bound ABI */
                 g_mslices.units->emit_bind();
                 if (ct_EmitBoundaryPlan::plan_abi() != 0) { r->rc = 1; return 1; }
-                mm->program.outdir = program::ct_BuildApiNs::prog_dup(od);
+                mm->program.outdir = program::BuildApiNs::prog_dup(od);
                 if (ct_ModuleBoundaryNs::ct_ensure_dir(mm->program.outdir) != 0) {
                     fprintf(stderr, "ctc: cannot create '%s'%s\n", mm->program.outdir,
                     mm->opts.diag_codes ? " [E-DRIVER-004]" : "");
@@ -3580,7 +3580,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                     src = program::prog_fmt("%s/%s.c", mm->program.outdir, mm->program.unit_table.units[r->u].base);
                     obj = program::prog_fmt("%s/%s.o", mm->program.outdir, mm->program.unit_table.units[r->u].base);
                     if (!ccp || !ccp[0]) ccp = "cc";
-                    if (program::ct_BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
+                    if (program::BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
                     if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, ccp) != 0
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
                                         cstd) != 0
@@ -3588,7 +3588,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, mm->program.outdir) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
-                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                        program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     {
@@ -3602,7 +3602,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                                 || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
                                                 mm->program.unit_table.units[kk].shim_dir) != 0) {
                                 fprintf(stderr, "ctc: the cc command line is too long\n");
-                                program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                                program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                                 { r->rc = 1; return 1; }
                             }
                         }
@@ -3612,13 +3612,13 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-o") != 0
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
-                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                        program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     printf("%s\n", cmd);
                     fflush(stdout);
                     st2 = system(cmd);
-                    program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                    program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                     if (st2 < 0) {
                         fprintf(stderr, "ctc: cannot run '%s'\n", ccp);
                         { r->rc = 1; return 1; }
@@ -3641,14 +3641,14 @@ impl ModuleBuildOps for ct_ModuleBuild {
                                             mm->program.unit_table.units[r->root_u].base);
                     cmd = 0;
                     cmdcap = 0;
-                    if (program::ct_BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
+                    if (program::BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
                     if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, ccp) != 0
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, cstd) != 0
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-fvisibility=hidden") != 0
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, mm->program.outdir) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
-                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                        program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     {
@@ -3660,7 +3660,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                                 || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
                                                 mm->program.unit_table.units[kk].shim_dir) != 0) {
                                 fprintf(stderr, "ctc: the cc command line is too long\n");
-                                program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                                program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                                 { r->rc = 1; return 1; }
                             }
                         }
@@ -3670,13 +3670,13 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-o") != 0
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
-                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                        program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     printf("%s\n", cmd);
                     fflush(stdout);
                     st3 = system(cmd);
-                    program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                    program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                     if (st3 < 0) {
                         fprintf(stderr, "ctc: cannot run '%s'\n", ccp);
                         { r->rc = 1; return 1; }
@@ -3695,21 +3695,21 @@ impl ModuleBuildOps for ct_ModuleBuild {
                     cmd = 0;
                     cmdcap = 0;
                     if (!arp || !arp[0]) arp = "ar";
-                    if (r->oarg) archive = program::ct_BuildApiNs::prog_dup(r->oarg);
+                    if (r->oarg) archive = program::BuildApiNs::prog_dup(r->oarg);
                     else archive = program::prog_fmt("%s/lib%s.a",
                                                             mm->program.outdir,
                                                             mm->program.unit_table.units[r->root_u].base);
                     remove(archive);
-                    if (program::ct_BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
+                    if (program::BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
                     if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, arp) != 0
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "rcsD") != 0
                         || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, archive) != 0) {
                         fprintf(stderr, "ctc: the ar command line is too long\n");
-                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                        program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     if (g_mslices.finish->br_ar_objects( &cmd, &cmdcap) != 0) {
-                        program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                        program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     {
@@ -3718,26 +3718,26 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         qcmd = 0;
                         qcap = 0;
                         if (program::prog_text_printf(&qcmd, &qcap, "%s 2>/dev/null", cmd) != 0) {
-                            program::ct_BuildTextNs::prog_text_free(&qcmd, &qcap);
-                            program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                            program::BuildTextNs::prog_text_free(&qcmd, &qcap);
+                            program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                         st2 = system(qcmd);
-                        program::ct_BuildTextNs::prog_text_free(&qcmd, &qcap);
+                        program::BuildTextNs::prog_text_free(&qcmd, &qcap);
                     }
                     if (st2 < 0 || Module::br_status_code(st2) != 0) {
                         /* fallback: non-deterministic ar, fixed timestamp via
                            the shell's environment assignment (C99 has no setenv) */
-                        program::ct_BuildTextNs::prog_text_reset(&cmd, &cmdcap, MAX_CMD);
+                        program::BuildTextNs::prog_text_reset(&cmd, &cmdcap, MAX_CMD);
                         if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, arp) != 0
                             || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "rcs") != 0
                             || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, archive) != 0) {
                             fprintf(stderr, "ctc: the ar command line is too long\n");
-                            program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                            program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                         if (g_mslices.finish->br_ar_objects( &cmd, &cmdcap) != 0) {
-                            program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                            program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                         {
@@ -3747,27 +3747,27 @@ impl ModuleBuildOps for ct_ModuleBuild {
                             envcap = 0;
                             if (program::prog_text_printf(&envcmd, &envcap,
                                                          "ZERO_AR_DATE=1 %s", cmd) != 0) {
-                                program::ct_BuildTextNs::prog_text_free(&envcmd, &envcap);
-                                program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                                program::BuildTextNs::prog_text_free(&envcmd, &envcap);
+                                program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                                 { r->rc = 1; return 1; }
                             }
                             st2 = system(envcmd);
-                            program::ct_BuildTextNs::prog_text_free(&envcmd, &envcap);
+                            program::BuildTextNs::prog_text_free(&envcmd, &envcap);
                         }
                         if (st2 < 0) {
-                            program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                            program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                         code2 = Module::br_status_code(st2);
                         if (code2 != 0) {
                             fprintf(stderr, "ctc: ar failed\n");
-                            program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                            program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                         printf("%s\n", cmd);
                         fflush(stdout);
                     }
-                    program::ct_BuildTextNs::prog_text_free(&cmd, &cmdcap);
+                    program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                 }
                 { r->rc = 0; return 1; }
             }
@@ -3830,7 +3830,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
             }
         }
         entry = mm->program.unit_table.units[mm->opts.model_unit].base;
-        entrypath = program::ct_BuildApiNs::prog_stable_path(mm->program.unit_table.units[mm->opts.model_unit].path);
+        entrypath = program::BuildApiNs::prog_stable_path(mm->program.unit_table.units[mm->opts.model_unit].path);
         rc = 0;
         if (single) {
             outc = program::prog_fmt("%s/%s.c", mm->program.outdir, entry);
@@ -3968,7 +3968,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
            parsed even on a cache hit; the cache only skips emission). The parse
            entry owns the symbol/parser/lexer reset; the memory ledger reset stays
            on the build side until S2 moves the semantics edge. */
-        ct_BndCfg::reset_run();
+        BndCfg::reset_run();
         /* S2: the own/leak ledger and the diagnostic store belong to the check
            entry's session now; the entry returns a checkpoint as data. */
         if (ct_CheckBoundaryNs::check_boundary_reset(&mm->program, mm->opts.check_mode,
@@ -3986,15 +3986,15 @@ impl ModuleLoadOps for ct_ModuleLoad {
            the build is byte-for-byte what it was before PH-85. `warn` /
            `error` pick how a finding is treated. */
         semantics::ct_DiagApiNs::diagapi_set_types_level(mm->opts.types_level);
-        if (mm->opts.types_level > 0) ct_BndCfg::set_types_mode(1);
+        if (mm->opts.types_level > 0) BndCfg::set_types_mode(1);
         /* PH-82: one package per run, so the build's first input decides the
            leak policy for every unit in it (D-012's "本包"). */
         semantics::ct_DiagApiNs::diagapi_set_leaks_error(g_mslices.paths->leaks_for( r->ninput > 0 ? r->inputs[0] : ""));
         mm->opts.diag_emitted = 0;
-        ct_BndCfg::clear_error();
+        BndCfg::clear_error();
         /* LANG-10 7b: a parse failure follows `--diagnostics=json`; build keeps
            the document on stderr (stdout carries the cc line), check on stdout. */
-        ct_BndCfg::set_json(mm->opts.diag_json, mm->opts.check_mode ? 0 : 1,
+        BndCfg::set_json(mm->opts.diag_json, mm->opts.check_mode ? 0 : 1,
                                            mm->opts.diag_codes);
         semantics::ct_DiagApiNs::diagapi_set_codes(mm->opts.diag_codes);
         mm->program.build_mode = 1;
@@ -4029,7 +4029,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
            per-unit lookup fall through to the built-in rows for the layer's
            own cross-file references (`String.h.ct` names `Map`); the real
            boundary is written once the loop below finishes. */
-        ct_BndScan::set_builtin_tmpl_hi(CAP_LIMIT);
+        BndScan::set_builtin_tmpl_hi(CAP_LIMIT);
         ct_BuiltinLayerNs::builtin_layer_init(&mm->builtins);
         /* SH-125 F2: the layer's provenance, not its directory name. Only the
            loop below (which asks `find_builtin`, so CT_CORE_DIR / CT_STD_DIR /
@@ -4053,13 +4053,13 @@ impl ModuleLoadOps for ct_ModuleLoad {
                 base = ct_BuiltinLayerNs::builtin_layer_file(bi);
                 {
                     int br = g_mslices.scan->find_builtin( r->inputs[0], base, &bpath);
-                    if (br == -2) { r->rc = ct_BndCfg::report(); return 1; }
+                    if (br == -2) { r->rc = BndCfg::report(); return 1; }
                     if (br != 0) continue;
                 }
                 {
                     int bu;
                     bu = mm->load_unit(bpath);
-                    if (bu < 0) { r->rc = ct_BndCfg::report(); return 1; }
+                    if (bu < 0) { r->rc = BndCfg::report(); return 1; }
                     ct_BuiltinLayerNs::builtin_layer_add(&mm->builtins, bu);
                     ct_EmitBoundaryCfg::add_builtin(bu);
                     /* D-036 D3/D4: the mapping rows of the layer's own
@@ -4067,9 +4067,9 @@ impl ModuleLoadOps for ct_ModuleLoad {
                        activation gate can tell them apart from a package's. */
                     if (mm->program.unit_table.units[bu].is_map) {
                         int mi;
-                        for (mi = 0; mi < ct_BndTables::map_count(); mi++)
-                            if ((*ct_BndTables::map_at(mi)).unit == bu)
-                                (*ct_BndTables::map_at(mi)).is_builtin = 1;
+                        for (mi = 0; mi < BndTables::map_count(); mi++)
+                            if ((*BndTables::map_at(mi)).unit == bu)
+                                (*BndTables::map_at(mi)).is_builtin = 1;
                     }
                 }
                 /* L29-W1: the shadow warning is the same on both paths. */
@@ -4077,10 +4077,10 @@ impl ModuleLoadOps for ct_ModuleLoad {
                     FILE *vs = fopen("vendor/std", "r");
                     if (vs) {
                         fclose(vs);
-                        if (semantics::ct_DiagWarnNs::diagapi_std_shadow_warn(program::ct_BuildApiNs::prog_pos(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
+                        if (semantics::ct_DiagWarnNs::diagapi_std_shadow_warn(program::BuildApiNs::prog_pos(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
                                 "vendor/std") != 0) {
                             mm->fail("too many warnings");
-                            { r->rc = ct_BndCfg::report(); return 1; }
+                            { r->rc = BndCfg::report(); return 1; }
                         }
                     }
                 }
@@ -4101,7 +4101,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
            built-in layer. A user unit's `enum Option<T>` may shadow only these
            rows; the index boundary survives the per-unit table resets. */
         {
-            ct_BndScan::set_builtin_tmpl_hi(ct_BndScan::builtin_tmpl_hi());
+            BndScan::set_builtin_tmpl_hi(BndScan::builtin_tmpl_hi());
         }
         return 0;
     }
@@ -4111,14 +4111,14 @@ impl ModuleLoadOps for ct_ModuleLoad {
         (void)mm;
         /* P36 S4a2: the built-in layer's functions do not count against the
            user program's `MAX_FUNCS` budget. */
-        ct_BndScan::mark_func_base();
+        BndScan::mark_func_base();
 
             for (r->i = 0; r->i < r->ninput; r->i++) {
                 int lu = mm->load_unit(r->inputs[r->i]);
                 if (r->i == 0) r->root_u = lu;
                 if (lu < 0) {
                     if (semantics::ct_DiagApiNs::diagapi_nsem()) fprintf(stderr, "ctc: %d error(s) generated\n", semantics::ct_DiagApiNs::diagapi_nsem());
-                    else ct_BndCfg::report();
+                    else BndCfg::report();
                     { r->rc = 1; return 1; }
                 }
             }
@@ -4126,16 +4126,16 @@ impl ModuleLoadOps for ct_ModuleLoad {
                owner header of each complete-layout instance before any plan
                row or product is built. */
             if (g_mslices.layout->assign_layout_owners() != 0)
-                { r->rc = ct_BndCfg::report(); return 1; }
+                { r->rc = BndCfg::report(); return 1; }
             /* PH-48 L48-2: reject an exported Drop whose body cannot be reached
                through the type's header before any product is written. */
             if (g_mslices.layout->check_drop_visibility() != 0)
-                { r->rc = ct_BndCfg::report(); return 1; }
+                { r->rc = BndCfg::report(); return 1; }
             /* PH-82: the direct-cycle warning is a whole-build property (the
                field graph spans units), so it runs once after every unit is
                in the symbol table and before the cache/emit walk. */
             if (g_mslices.paths->cycle_check() != 0)
-                { r->rc = ct_BndCfg::report(); return 1; }
+                { r->rc = BndCfg::report(); return 1; }
             /* `leaks = error` fails the run here, before any `.c`/`.h`/archive
                is written, and covers `--lib` too (that branch returns before
                the later diagnostics flush). */
@@ -4157,12 +4157,12 @@ impl ModuleLoadOps for ct_ModuleLoad {
                     for (bj = 0; bj < ct_BuiltinLayerNs::builtin_layer_count(&mm->builtins); bj++)
                         if (ct_BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bj) == r->u) is_builtin = 1;
                     if (is_builtin) continue;
-                    if (ct_BndUnit::mem2_finish(&mm->program, r->u,
+                    if (BndUnit::mem2_finish(&mm->program, r->u,
                             mm->opts.check_mode, mm->opts.types_level) != 0) {
                         if (semantics::ct_DiagApiNs::diagapi_nsem())
                             fprintf(stderr, "ctc: %d error(s) generated\n",
                                     semantics::ct_DiagApiNs::diagapi_nsem());
-                        else ct_BndCfg::report();
+                        else BndCfg::report();
                         { r->rc = 1; return 1; }
                     }
                 }
@@ -4224,7 +4224,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
             if (mm->program.unit_table.units[r->u].is_map) continue;
             if (ct_EmitBoundaryPlan::plan_program(mm->program.unit_table.units[r->u].prog, r->u,
                                            mm->program.unit_table.units[r->u].is_hdr) != 0)
-                { r->rc = ct_BndCfg::report(); return 1; }
+                { r->rc = BndCfg::report(); return 1; }
         }
         if (g_mslices.paths->ct_shim_ambiguity( mm->program.unit_table.units, mm->program.unit_table.nunits)) { r->rc = 1; return 1; }
         for (r->o = 0; r->o < r->cn; r->o++) {
@@ -4255,7 +4255,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                         outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
                                                         mm->program.unit_table.units[r->u].base);
                         remove(outc);
-                        { r->rc = ct_BndCfg::report(); return 1; }
+                        { r->rc = BndCfg::report(); return 1; }
                     }
                 } else {
                     ct_EmitBoundaryCfg::set_lir_body_hook();
@@ -4267,7 +4267,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                 outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
                                                 mm->program.unit_table.units[r->u].base);
                 remove(outc);
-                { r->rc = ct_BndCfg::report(); return 1; }
+                { r->rc = BndCfg::report(); return 1; }
             }
             ct_LowerBoundaryNs::lower_boundary_report_printed();
             if (mm->program.unit_table.units[r->u].is_hdr && g_mslices.units->write_unit_header( r->u) != 0) {
@@ -4276,7 +4276,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                 outc = program::prog_fmt("%s/%s.h", mm->program.outdir,
                                                 mm->program.unit_table.units[r->u].base);
                 remove(outc);
-                { r->rc = ct_BndCfg::report(); return 1; }
+                { r->rc = BndCfg::report(); return 1; }
             }
             /* LANG-53 E2: a default build trims this user unit before its key
                is stamped. The trim is local to the unit's own text, so it can
@@ -4356,10 +4356,10 @@ impl ModuleLoadOps for ct_ModuleLoad {
             mm->opts.model_unit = entry;
         }
         if (mm->program.have_map && mm->write_map(mm->program.map_path, mm->program.unit_table.units[mm->opts.model_unit].prog, mm->opts.model_unit) != 0) {
-            { r->rc = ct_BndCfg::report(); return 1; }
+            { r->rc = BndCfg::report(); return 1; }
         }
         if (mm->program.have_model && mm->write_model(mm->program.model_path, mm->program.unit_table.units[mm->opts.model_unit].prog) != 0) {
-            { r->rc = ct_BndCfg::report(); return 1; }
+            { r->rc = BndCfg::report(); return 1; }
         }
         return 0;
     }
@@ -4369,7 +4369,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
         (void)mm;
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
             if (g_mslices.layout->check_ns_dir( r->u) != 0) {
-                { r->rc = ct_BndCfg::report(); return 1; }
+                { r->rc = BndCfg::report(); return 1; }
             }
         }
         /* Phase 37 O1: a signature mismatch is a hard error in build; fail
@@ -4415,7 +4415,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
             g.n = mm->program.unit_table.nunits;
             for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)
                 if (UnitGraph::unitgraph_cache_order(&g, r->u, r->cstate, r->corder, &r->cn) != 0) {
-                    { r->rc = ct_BndCfg::report(); return 1; }
+                    { r->rc = BndCfg::report(); return 1; }
                 }
         }
         for (r->o = 0; r->o < r->cn; r->o++) {
@@ -4428,7 +4428,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                consumer, so the key is computed and it is never a cache hit. */
             if (mm->program.unit_table.units[r->u].is_map) {
                 if (g_mslices.layout->cache_key_of( r->u, &key) != 0)
-                    { r->rc = ct_BndCfg::report(); return 1; }
+                    { r->rc = BndCfg::report(); return 1; }
                 r->dirty[r->u] = 0;
                 free(key);
                 continue;
@@ -4625,13 +4625,13 @@ impl ModuleFinishOps for ct_ModuleFinish {
                 rc = CcCommand::cc_compose(&o, &r->cmd, &r->cmdcap);
                 g_mslices.cc->cc_options_free( &o);
                 if (rc == 2) {
-                    program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
+                    program::BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
                     return 2;
                 }
                 if (rc != 0) goto cmd_too_long;
             }
             printf("%s\n", r->cmd);
-            program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
+            program::BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
             return 0;
         }
         /* The default form (D17-9): compose the line from the same value
@@ -4651,7 +4651,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
             rc = CcCommand::cc_compose(&o, &r->cmd, &r->cmdcap);
             g_mslices.cc->cc_options_free( &o);
             if (rc == 2) {
-                program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
+                program::BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
                 return 2;
             }
             if (rc != 0) goto cmd_too_long;
@@ -4659,7 +4659,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
         printf("%s\n", r->cmd);
         fflush(stdout);
         r->st = system(r->cmd);
-        program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
+        program::BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
         if (r->st < 0) {
             fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
             return 1;
@@ -4668,7 +4668,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
         if (r->code == 127) fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
         return r->code;
     cmd_too_long:
-        program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
+        program::BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
         fprintf(stderr, "ctc: the cc command line is too long\n");
         return 1;
     }

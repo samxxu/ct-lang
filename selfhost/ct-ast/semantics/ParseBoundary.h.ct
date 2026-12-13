@@ -30,24 +30,24 @@ pub struct ParseBoundary {
 }
 
 /* REF-3c O7.1: static-only companion namespaces (0 fields). */
-pub struct ct_BndCfg {
+pub struct BndCfg {
 }
 
-pub struct ct_BndUnit {
+pub struct BndUnit {
 }
 
-pub struct ct_BndScan {
+pub struct BndScan {
 }
 
-pub struct ct_BndImports {
+pub struct BndImports {
 }
 
-pub struct ct_BndTables {
+pub struct BndTables {
 }
 
 /* The private parse session must be initialised before any adapter runs; the
    composition root calls this once, right after `ct_parse_bind`. */
-impl ct_BndCfg {
+impl BndCfg {
     pub static void init(void)
 {
     ct_PuCfg::init();
@@ -56,35 +56,35 @@ impl ct_BndCfg {
 
 /* -- diagnostics --------------------------------------------------------- */
 
-impl ct_BndCfg {
+impl BndCfg {
     pub static int report(void)
 {
     return ct_PuFail::report();
 }
 }
 
-impl ct_BndCfg {
+impl BndCfg {
     pub static int fail_driver(const char *msg)
 {
     return ct_PuFail::fail_driver(msg);
 }
 }
 
-impl ct_BndCfg {
+impl BndCfg {
     pub static int fail_at_col(struct Pos srcpos, const char *msg)
 {
     return ct_PuFail::fail_at_col(srcpos, msg);
 }
 }
 
-impl ct_BndCfg {
+impl BndCfg {
     pub static void clear_error(void)
 {
     ct_PuFail::clear_error();
 }
 }
 
-impl ct_BndCfg {
+impl BndCfg {
     pub static void set_json(int on, int to_stderr, int codes)
 {
     ct_PuFail::set_json(on, to_stderr, codes);
@@ -93,21 +93,21 @@ impl ct_BndCfg {
 
 /* -- source -------------------------------------------------------------- */
 
-impl ct_BndCfg {
+impl BndCfg {
     pub static int set_source(const char *src, int len)
 {
     return ct_PuCfg::set_source(src, len);
 }
 }
 
-impl ct_BndCfg {
+impl BndCfg {
     pub static const char * source(void)
 {
     return ct_PuCfg::source();
 }
 }
 
-impl ct_BndCfg {
+impl BndCfg {
     pub static int source_len(void)
 {
     return ct_PuCfg::source_len();
@@ -116,7 +116,7 @@ impl ct_BndCfg {
 
 /* -- per-unit path ------------------------------------------------------- */
 
-impl ct_BndCfg {
+impl BndCfg {
     pub static void set_path(const char *path)
 {
     ct_PuCfg::set_path(path);
@@ -125,21 +125,21 @@ impl ct_BndCfg {
 
 /* -- run / unit state ---------------------------------------------------- */
 
-impl ct_BndCfg {
+impl BndCfg {
     pub static void reset_run(void)
 {
     ct_PuCfg::reset_run();
 }
 }
 
-impl ct_BndCfg {
+impl BndCfg {
     pub static void set_types_mode(int v)
 {
     ct_PuCfg::set_types_mode(v);
 }
 }
 
-impl ct_BndUnit {
+impl BndUnit {
     pub static void set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base)
 {
     ct_PuCfg::set_unit_mode(is_map, is_hdr, c_strict, base);
@@ -148,49 +148,49 @@ impl ct_BndUnit {
 
 /* -- imports ------------------------------------------------------------- */
 
-impl ct_BndImports {
+impl BndImports {
     pub static int imports_base(void)
 {
     return ct_PuImports::imports_base();
 }
 }
 
-impl ct_BndImports {
+impl BndImports {
     pub static int scan_imports(const char *from)
 {
     return ct_PuImports::scan_imports(from);
 }
 }
 
-impl ct_BndImports {
+impl BndImports {
     pub static int import_count(int base)
 {
     return ct_PuImports::import_count(base);
 }
 }
 
-impl ct_BndImports {
+impl BndImports {
     pub static const char * import_rel(int base, int i)
 {
     return ct_PuImports::import_rel(base, i);
 }
 }
 
-impl ct_BndImports {
+impl BndImports {
     pub static int import_line(int base, int i)
 {
     return ct_PuImports::import_line(base, i);
 }
 }
 
-impl ct_BndImports {
+impl BndImports {
     pub static void imports_restore(int base, int count)
 {
     ct_PuImports::imports_restore(base, count);
 }
 }
 
-impl ct_BndImports {
+impl BndImports {
     pub static void imports_drop(int base)
 {
     ct_PuImports::imports_drop(base);
@@ -199,14 +199,14 @@ impl ct_BndImports {
 
 /* -- per-unit stages ----------------------------------------------------- */
 
-impl ct_BndUnit {
+impl BndUnit {
     pub static int begin_unit(struct Program *prog, int u, const char *path, int c_strict)
 {
     return ct_PuUnit::begin_unit(prog, u, path, c_strict);
 }
 }
 
-impl ct_BndUnit {
+impl BndUnit {
     pub static int dep_exports(struct Program *prog, int u)
 {
     return ct_PuUnit::dep_exports(prog, u);
@@ -221,14 +221,14 @@ int parse_boundary_visible_aliases(struct Program *prog, int u,
     return grammar::parse_entry_visible_aliases(prog, u, reaches, env);
 }
 
-impl ct_BndUnit {
+impl BndUnit {
     pub static int forward_aliases(const char *path, int owner)
 {
     return ct_PuUnit::scan_forward_aliases(path, owner);
 }
 }
 
-impl ct_BndUnit {
+impl BndUnit {
     pub static int parse_unit(const char *path, int u, int c_strict, struct Program *prog)
 {
     struct ct_ParseUnitOpts opts;
@@ -240,7 +240,7 @@ impl ct_BndUnit {
 }
 }
 
-impl ct_BndUnit {
+impl BndUnit {
     pub static int finish_unit(struct Program *prog, int u)
 {
     return ct_PuUnit::finish_unit(prog, u);
@@ -249,42 +249,42 @@ impl ct_BndUnit {
 
 /* -- parse-time queries -------------------------------------------------- */
 
-impl ct_BndUnit {
+impl BndUnit {
     pub static int mem2_finish(struct Program *prog, int u, int strict, int level)
 {
     return ct_PuUnit::mem2_finish(prog, u, strict, level);
 }
 }
 
-impl ct_BndUnit {
+impl BndUnit {
     pub static int elem_foreign(const char *type, int tmpl)
 {
     return ct_PuUnit::elem_foreign(type, tmpl);
 }
 }
 
-impl ct_BndScan {
+impl BndScan {
     pub static int atomic_used(void)
 {
     return ct_PuUnit::atomic_used();
 }
 }
 
-impl ct_BndScan {
+impl BndScan {
     pub static void set_builtin_tmpl_hi(int hi)
 {
     ct_PuUnit::set_builtin_tmpl_hi(hi);
 }
 }
 
-impl ct_BndScan {
+impl BndScan {
     pub static int builtin_tmpl_hi(void)
 {
     return ct_PuUnit::builtin_tmpl_hi();
 }
 }
 
-impl ct_BndScan {
+impl BndScan {
     pub static void mark_func_base(void)
 {
     ct_PuUnit::mark_func_base();
@@ -293,28 +293,28 @@ impl ct_BndScan {
 
 /* -- pure `program` tables ----------------------------------------------- */
 
-impl ct_BndTables {
+impl BndTables {
     pub static int map_count(void)
 {
     return ct_PuTables::map_count();
 }
 }
 
-impl ct_BndTables {
+impl BndTables {
     pub static struct MapTable * map_at(int i)
 {
     return ct_PuTables::map_at(i);
 }
 }
 
-impl ct_BndTables {
+impl BndTables {
     pub static int call_count(void)
 {
     return ct_PuTables::call_count();
 }
 }
 
-impl ct_BndTables {
+impl BndTables {
     pub static struct Call * call_at(int i)
 {
     return ct_PuTables::call_at(i);
@@ -323,35 +323,35 @@ impl ct_BndTables {
 
 /* -- I/O call registry --------------------------------------------------- */
 
-impl ct_BndTables {
+impl BndTables {
     pub static int io_count(void)
 {
     return ct_PuTables::io_call_count();
 }
 }
 
-impl ct_BndTables {
+impl BndTables {
     pub static const char * io_name(int i)
 {
     return ct_PuTables::io_call_name(i);
 }
 }
 
-impl ct_BndTables {
+impl BndTables {
     pub static int io_unit(int i)
 {
     return ct_PuTables::io_call_unit(i);
 }
 }
 
-impl ct_BndTables {
+impl BndTables {
     pub static int io_known(int i)
 {
     return ct_PuTables::io_call_known(i);
 }
 }
 
-impl ct_BndTables {
+impl BndTables {
     pub static int io_line(int i)
 {
     return ct_PuTables::io_call_line(i);

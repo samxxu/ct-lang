@@ -343,8 +343,8 @@ struct program_RunOptions;
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
-struct program_ct_BuildTextNs;
-struct program_ct_BuildApiNs;
+struct program_BuildTextNs;
+struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
@@ -362,7 +362,7 @@ struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;
-struct program_ct_BuildCtxNs;
+struct program_BuildCtxNs;
 struct program_BuildCtx;
 struct semantics_ct_DiagApiNs;
 struct semantics_ct_DiagWarnNs;
@@ -379,11 +379,11 @@ struct grammar_ct_PuUnit;
 struct grammar_ct_PuFail;
 struct grammar_ct_PuTables;
 struct semantics_ParseBoundary;
-struct semantics_ct_BndCfg;
-struct semantics_ct_BndUnit;
-struct semantics_ct_BndScan;
-struct semantics_ct_BndImports;
-struct semantics_ct_BndTables;
+struct semantics_BndCfg;
+struct semantics_BndUnit;
+struct semantics_BndScan;
+struct semantics_BndImports;
+struct semantics_BndTables;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
@@ -546,81 +546,81 @@ struct MainNs;
 char * ct_program_prog_fmt(const char *, ...);
 int ct_program_prog_text_fmt(char * *, int, const char *, ...);
 int ct_program_prog_text_printf(char * *, int *, const char *, ...);
-char * ct_program_ct_BuildApiNs_prog_dup(const char * s);
-char * ct_program_ct_BuildApiNs_prog_alloc(int size);
-struct source_Pos ct_program_ct_BuildApiNs_prog_pos(int ln, int cl);
-const char * ct_program_ct_BuildApiNs_prog_intern(const char * s);
-const char * ct_program_ct_BuildApiNs_prog_intern_len(const char * s, int n);
-const char * ct_program_ct_BuildApiNs_prog_intern_join(const char * a, const char * b);
-const char * ct_program_ct_BuildApiNs_prog_stable_path(const char * path);
-int ct_program_ct_BuildTextNs_prog_text_init(char * * buf, int * cap, int init);
-int ct_program_ct_BuildTextNs_prog_text_reset(char * * buf, int * cap, int init);
-int ct_program_ct_BuildTextNs_prog_text_dup(const char * s, char * * out);
-int ct_program_ct_BuildTextNs_prog_text_cat(char * * buf, int * cap, const char * s);
-int ct_program_ct_BuildTextNs_prog_text_quote(char * * buf, int * cap, const char * s);
-void ct_program_ct_BuildTextNs_prog_text_free(char * * buf, int * cap);
+char * ct_program_BuildApiNs_prog_dup(const char * s);
+char * ct_program_BuildApiNs_prog_alloc(int size);
+struct source_Pos ct_program_BuildApiNs_prog_pos(int ln, int cl);
+const char * ct_program_BuildApiNs_prog_intern(const char * s);
+const char * ct_program_BuildApiNs_prog_intern_len(const char * s, int n);
+const char * ct_program_BuildApiNs_prog_intern_join(const char * a, const char * b);
+const char * ct_program_BuildApiNs_prog_stable_path(const char * path);
+int ct_program_BuildTextNs_prog_text_init(char * * buf, int * cap, int init);
+int ct_program_BuildTextNs_prog_text_reset(char * * buf, int * cap, int init);
+int ct_program_BuildTextNs_prog_text_dup(const char * s, char * * out);
+int ct_program_BuildTextNs_prog_text_cat(char * * buf, int * cap, const char * s);
+int ct_program_BuildTextNs_prog_text_quote(char * * buf, int * cap, const char * s);
+void ct_program_BuildTextNs_prog_text_free(char * * buf, int * cap);
 /* selfhost/ct-ast/program/BuildApi.h.ct:71 */
-char * ct_program_ct_BuildApiNs_prog_dup(const char * s) {
+char * ct_program_BuildApiNs_prog_dup(const char * s) {
     return ct_source_ct_ScratchNs_scratch_dup(s);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:78 */
-char * ct_program_ct_BuildApiNs_prog_alloc(int size) {
+char * ct_program_BuildApiNs_prog_alloc(int size) {
     return ct_source_ct_ScratchNs_scratch_alloc(size);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:88 */
-struct source_Pos ct_program_ct_BuildApiNs_prog_pos(int ln, int cl) {
+struct source_Pos ct_program_BuildApiNs_prog_pos(int ln, int cl) {
     return ct_source_ct_PosNs_new(ln, cl);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:97 */
-const char * ct_program_ct_BuildApiNs_prog_intern(const char * s) {
+const char * ct_program_BuildApiNs_prog_intern(const char * s) {
     return ct_source_ct_InternNs_intern(s);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:104 */
-const char * ct_program_ct_BuildApiNs_prog_intern_len(const char * s, int n) {
+const char * ct_program_BuildApiNs_prog_intern_len(const char * s, int n) {
     return ct_source_ct_InternNs_intern_len(s, n);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:111 */
-const char * ct_program_ct_BuildApiNs_prog_intern_join(const char * a, const char * b) {
+const char * ct_program_BuildApiNs_prog_intern_join(const char * a, const char * b) {
     return ct_source_ct_InternNs_join(a, b);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:118 */
-const char * ct_program_ct_BuildApiNs_prog_stable_path(const char * path) {
+const char * ct_program_BuildApiNs_prog_stable_path(const char * path) {
     return ct_source_ct_ScratchNs_stable_path(path);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:127 */
-int ct_program_ct_BuildTextNs_prog_text_init(char * * buf, int * cap, int init) {
+int ct_program_BuildTextNs_prog_text_init(char * * buf, int * cap, int init) {
     return ct_source_ct_TextNs_init(buf, cap, init);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:134 */
-int ct_program_ct_BuildTextNs_prog_text_reset(char * * buf, int * cap, int init) {
+int ct_program_BuildTextNs_prog_text_reset(char * * buf, int * cap, int init) {
     return ct_source_ct_TextNs_reset(buf, cap, init);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:164 */
-int ct_program_ct_BuildTextNs_prog_text_dup(const char * s, char * * out) {
+int ct_program_BuildTextNs_prog_text_dup(const char * s, char * * out) {
     return ct_source_ct_TextNs_copy(s, out);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:171 */
-int ct_program_ct_BuildTextNs_prog_text_cat(char * * buf, int * cap, const char * s) {
+int ct_program_BuildTextNs_prog_text_cat(char * * buf, int * cap, const char * s) {
     return ct_source_ct_TextNs_cat(buf, cap, s);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:178 */
-int ct_program_ct_BuildTextNs_prog_text_quote(char * * buf, int * cap, const char * s) {
+int ct_program_BuildTextNs_prog_text_quote(char * * buf, int * cap, const char * s) {
     return ct_source_ct_TextNs_quote(buf, cap, s);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:185 */
-void ct_program_ct_BuildTextNs_prog_text_free(char * * buf, int * cap) {
+void ct_program_BuildTextNs_prog_text_free(char * * buf, int * cap) {
     ct_source_ct_TextNs_release(buf, cap);
 }
 
