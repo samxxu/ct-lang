@@ -122,7 +122,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
 | S5-01 | 98 accessor 分类 | ARCH/DEV | view/behavior 逐项 |
-| S5-02 | 140 `g_*` owner 表 | ARCH | owner 唯一 |
+| S5-02 | 140 `g_*` owner 表 | ARCH | **done（only-down）**：`docs/design/oo-global-owners.tsv` 119 个唯一 `g_*`（128 处定义）/75 owner；`bash test/check-global-owners.sh` 绿；冻结卡 140 为 S3/S4 删除前旧值 |
 | S5-03 | const view / 写穿清零 | DEV | check-oo-view 0 |
 | S5-04 | 批复核 | REV | 无新 `g_*` |
 

@@ -1,0 +1,13 @@
+# S5-02 `g_*` owner 表（only-down）
+
+- 日期：2026-12-13
+- 范围：`selfhost/ct-ast` 文件级 `g_*` 静态
+- 表：[oo-global-owners.tsv](oo-global-owners.tsv)
+- 口径：每个 `g_*` 行有唯一 owner；owner 取自 type-spec 的 host/session/
+  type_with_static 行；6 个新增/未收录项按 S5-02 手工归属（`g_deny_deprecated`
+  →`ct_DiagCfg`、`g_lir_range_k`→`ct_LirPrinter`、`g_lver1_state`→`ct_LverNs1`、
+  `g_lver2_view`→`ct_LverNs2`、`g_lwhost1_state`→`ct_LwHostNs1`、
+  `g_lwhost2_view`→`ct_LwHostNs2`）。
+- 计数：**119 个唯一 `g_*`（128 处定义）**；冻结卡的“140”为 S3/S4 facade 删除前
+  的旧值，本表按 only-down 记录当前值，不再补到 140。
+- 复核：`bash test/check-global-owners.sh`（行数=唯一 g_* 数、owner 非空且唯一）。
