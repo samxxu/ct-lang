@@ -410,18 +410,18 @@ struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_ct_EmitHoist;
-struct emit_ct_EmitCond;
+struct emit_EmitCond;
 struct emit_ct_EmitInit;
-struct emit_ct_EmitExpr;
-struct emit_ct_EmitArgTemp;
+struct emit_EmitExpr;
+struct emit_EmitArgTemp;
 struct emit_ct_EmitInline;
-struct emit_ct_EmitExprKind;
-struct emit_ct_EmitCall;
-struct emit_ct_EmitCallTail;
+struct emit_EmitExprKind;
+struct emit_EmitCall;
+struct emit_EmitCallTail;
 struct emit_ct_EmitTry;
 struct emit_ct_EmitStmtDecl;
 struct emit_ct_EmitFunc;
-struct emit_ct_EmitControl;
+struct emit_EmitControl;
 struct emit_ct_EmitStmtMisc;
 struct emit_ct_EmitMatch;
 struct emit_ct_EmitRecipe;
@@ -458,7 +458,7 @@ struct build_AmalgamWriter;
 struct build_Tr_item;
 struct build_Tr_names;
 struct build_AmalgamTrim;
-struct build_ct_CstdScanNs;
+struct build_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_CcCommand;
@@ -1632,7 +1632,7 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_i
         if (ct_semantics_BndTables_io_known(i))         {
             continue;
         }
-        h = ct_build_ct_CstdScanNs_io_header_for(ct_semantics_BndTables_io_name(i));
+        h = ct_build_CstdScanNs_io_header_for(ct_semantics_BndTables_io_name(i));
         if (h == 0)         {
             continue;
         }
@@ -1657,7 +1657,7 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_i
         if (ct_semantics_BndTables_io_known(i))         {
             continue;
         }
-        if (ct_build_ct_CstdScanNs_io_header_for(ct_semantics_BndTables_io_name(i)) != 0)         {
+        if (ct_build_CstdScanNs_io_header_for(ct_semantics_BndTables_io_name(i)) != 0)         {
             return ct_semantics_BndTables_io_line(i);
         }
     }
@@ -1684,7 +1684,7 @@ static __attribute__((unused)) const char * ct_build_ct_ModulePaths_build_Module
         if (ct_semantics_BndTables_io_known(i))         {
             continue;
         }
-        if (ct_build_ct_CstdScanNs_io_header_for(ct_semantics_BndTables_io_name(i)) != 0)         {
+        if (ct_build_CstdScanNs_io_header_for(ct_semantics_BndTables_io_name(i)) != 0)         {
             return ct_semantics_BndTables_io_name(i);
         }
     }
@@ -2905,7 +2905,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
         if (ct_semantics_BndTables_io_known(i))         {
             continue;
         }
-        h = ct_build_ct_CstdScanNs_io_header_for(ct_semantics_BndTables_io_name(i));
+        h = ct_build_CstdScanNs_io_header_for(ct_semantics_BndTables_io_name(i));
         if (h == 0)         {
             continue;
         }
@@ -3216,7 +3216,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
     where = (const char *)(0);
     for (i = 0; ((i < o->nsrcs) && (!any)); i++)     {
         int m = 0;
-        ct_build_ct_CstdScanNs_ct_cstd_scan_file(o->srcs[i], (&m));
+        ct_build_CstdScanNs_ct_cstd_scan_file(o->srcs[i], (&m));
         if (m)         {
             mask = m;
             where = o->srcs[i];
@@ -3225,7 +3225,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
     }
     for (i = 0; ((i < o->nshims) && (!any)); i++)     {
         int m = 0;
-        ct_build_ct_CstdScanNs_ct_cstd_scan_file(o->shims[i], (&m));
+        ct_build_CstdScanNs_ct_cstd_scan_file(o->shims[i], (&m));
         if (m)         {
             mask = m;
             where = o->shims[i];
@@ -3240,7 +3240,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
         if (build_g_mslices.paths->__build_modulepathops_vptr->ct_unit_shadow_skip(build_g_mslices.paths, u))         {
             continue;
         }
-        ct_build_ct_CstdScanNs_ct_cstd_scan_file(mm->program.unit_table.units[u].shim_h, (&m));
+        ct_build_CstdScanNs_ct_cstd_scan_file(mm->program.unit_table.units[u].shim_h, (&m));
         if (m)         {
             mask = m;
             where = mm->program.unit_table.units[u].shim_h;
@@ -3261,7 +3261,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
         }
         hb = ((strcmp(mm->program.unit_table.units[u].base, "String") == 0) ? "String_" : mm->program.unit_table.units[u].base);
         hp = ct_program_prog_fmt("%s/%s.h", mm->program.outdir, hb);
-        ct_build_ct_CstdScanNs_ct_cstd_scan_file(hp, (&m));
+        ct_build_CstdScanNs_ct_cstd_scan_file(hp, (&m));
         if (m)         {
             mask = m;
             where = hp;
@@ -3271,7 +3271,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
     if ((((!any) && mm->opts.emit_c) && (mm->opts.emit_layout != 2)))     {
         int m = 0;
         char * hp = ct_program_prog_fmt("%s/ct_runtime.h", mm->program.outdir);
-        ct_build_ct_CstdScanNs_ct_cstd_scan_file(hp, (&m));
+        ct_build_CstdScanNs_ct_cstd_scan_file(hp, (&m));
         if (m)         {
             mask = m;
             where = hp;
@@ -3281,7 +3281,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
     if ((!any))     {
         return 0;
     }
-    what = ct_build_ct_CstdScanNs_ct_cstd_construct_name(mask);
+    what = ct_build_CstdScanNs_ct_cstd_construct_name(mask);
     if (mm->opts.std_explicit)     {
         const char * sf = (mm->opts.std_flag ? mm->opts.std_flag : "-std=c99");
         if (strcmp(sf, "-std=c11") == 0)         {

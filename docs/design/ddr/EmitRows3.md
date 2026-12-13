@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；emit/EmitWriters + EmitterCore，17 项。
 
-## ct_EmitCall
+## EmitCall
 
-类型：ct_EmitCall
+类型：EmitCall
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitCall 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -20,11 +20,11 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitCall -> ct_EmitCall。
+C 名映射：EmitCall -> EmitCall。
 
-## ct_EmitCallTail
+## EmitCallTail
 
-类型：ct_EmitCallTail
+类型：EmitCallTail
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：value
 责任：EmitCallTail 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -40,7 +40,7 @@ C 名映射：ct_EmitCall -> ct_EmitCall。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitCallTail -> ct_EmitCallTail。
+C 名映射：EmitCallTail -> EmitCallTail。
 
 ## ct_EmitClosure
 
@@ -62,9 +62,9 @@ C 名映射：ct_EmitCallTail -> ct_EmitCallTail。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
 C 名映射：ct_EmitClosure -> ct_EmitClosure。
 
-## ct_EmitCond
+## EmitCond
 
-类型：ct_EmitCond
+类型：EmitCond
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitCond 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -80,11 +80,11 @@ C 名映射：ct_EmitClosure -> ct_EmitClosure。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitCond -> ct_EmitCond。
+C 名映射：EmitCond -> EmitCond。
 
-## ct_EmitControl
+## EmitControl
 
-类型：ct_EmitControl
+类型：EmitControl
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitControl 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -100,11 +100,11 @@ C 名映射：ct_EmitCond -> ct_EmitCond。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitControl -> ct_EmitControl。
+C 名映射：EmitControl -> EmitControl。
 
-## ct_EmitExpr
+## EmitExpr
 
-类型：ct_EmitExpr
+类型：EmitExpr
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitExpr 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e, int bypass_node。
@@ -120,11 +120,11 @@ C 名映射：ct_EmitControl -> ct_EmitControl。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e; int bypass_node。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitExpr -> ct_EmitExpr。
+C 名映射：EmitExpr -> EmitExpr。
 
-## ct_EmitExprKind
+## EmitExprKind
 
-类型：ct_EmitExprKind
+类型：EmitExprKind
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitExprKind 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -140,7 +140,7 @@ C 名映射：ct_EmitExpr -> ct_EmitExpr。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitExprKind -> ct_EmitExprKind。
+C 名映射：EmitExprKind -> EmitExprKind。
 
 ## ct_EmitFunc
 

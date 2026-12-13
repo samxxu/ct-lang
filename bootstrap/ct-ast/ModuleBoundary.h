@@ -313,18 +313,18 @@ struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_ct_EmitHoist;
-struct emit_ct_EmitCond;
+struct emit_EmitCond;
 struct emit_ct_EmitInit;
-struct emit_ct_EmitExpr;
-struct emit_ct_EmitArgTemp;
+struct emit_EmitExpr;
+struct emit_EmitArgTemp;
 struct emit_ct_EmitInline;
-struct emit_ct_EmitExprKind;
-struct emit_ct_EmitCall;
-struct emit_ct_EmitCallTail;
+struct emit_EmitExprKind;
+struct emit_EmitCall;
+struct emit_EmitCallTail;
 struct emit_ct_EmitTry;
 struct emit_ct_EmitStmtDecl;
 struct emit_ct_EmitFunc;
-struct emit_ct_EmitControl;
+struct emit_EmitControl;
 struct emit_ct_EmitStmtMisc;
 struct emit_ct_EmitMatch;
 struct emit_ct_EmitRecipe;
@@ -361,7 +361,7 @@ struct build_AmalgamWriter;
 struct build_Tr_item;
 struct build_Tr_names;
 struct build_AmalgamTrim;
-struct build_ct_CstdScanNs;
+struct build_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_CcCommand;
@@ -547,7 +547,7 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-struct build_ct_CstdScanNs {
+struct build_CstdScanNs {
 };
 struct build_ct_ModuleBoundaryNs {
 };
@@ -565,9 +565,9 @@ int ct_build_ct_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key,
 int ct_build_ct_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback);
 int ct_build_ct_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err);
 int ct_build_ct_ModuleBoundaryNs_has_word(const char * s, const char * w);
-const char * ct_build_ct_CstdScanNs_io_header_for(const char * name);
+const char * ct_build_CstdScanNs_io_header_for(const char * name);
 int ct_build_ct_ModuleBoundaryNs_word_is(const char * s, const char * w);
-int ct_build_ct_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask);
-const char * ct_build_ct_CstdScanNs_ct_cstd_construct_name(int mask);
+int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask);
+const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask);
 
 #endif

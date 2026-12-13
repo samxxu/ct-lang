@@ -337,18 +337,18 @@ struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_ct_EmitHoist;
-struct emit_ct_EmitCond;
+struct emit_EmitCond;
 struct emit_ct_EmitInit;
-struct emit_ct_EmitExpr;
-struct emit_ct_EmitArgTemp;
+struct emit_EmitExpr;
+struct emit_EmitArgTemp;
 struct emit_ct_EmitInline;
-struct emit_ct_EmitExprKind;
-struct emit_ct_EmitCall;
-struct emit_ct_EmitCallTail;
+struct emit_EmitExprKind;
+struct emit_EmitCall;
+struct emit_EmitCallTail;
 struct emit_ct_EmitTry;
 struct emit_ct_EmitStmtDecl;
 struct emit_ct_EmitFunc;
-struct emit_ct_EmitControl;
+struct emit_EmitControl;
 struct emit_ct_EmitStmtMisc;
 struct emit_ct_EmitMatch;
 struct emit_ct_EmitRecipe;
@@ -385,7 +385,7 @@ struct build_AmalgamWriter;
 struct build_Tr_item;
 struct build_Tr_names;
 struct build_AmalgamTrim;
-struct build_ct_CstdScanNs;
+struct build_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_CcCommand;
@@ -878,18 +878,18 @@ struct emit_EmitBufOps_iface {
 };
 
 extern const struct emit_EmitHoistOps_vtbl ct_emit_ct_EmitHoist_emit_EmitHoistOps_vtable;
-extern const struct emit_EmitCondOps_vtbl ct_emit_ct_EmitCond_emit_EmitCondOps_vtable;
+extern const struct emit_EmitCondOps_vtbl ct_emit_EmitCond_emit_EmitCondOps_vtable;
 extern const struct emit_EmitInitOps_vtbl ct_emit_ct_EmitInit_emit_EmitInitOps_vtable;
-extern const struct emit_EmitExprOps_vtbl ct_emit_ct_EmitExpr_emit_EmitExprOps_vtable;
-extern const struct emit_EmitArgTempOps_vtbl ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_vtable;
+extern const struct emit_EmitExprOps_vtbl ct_emit_EmitExpr_emit_EmitExprOps_vtable;
+extern const struct emit_EmitArgTempOps_vtbl ct_emit_EmitArgTemp_emit_EmitArgTempOps_vtable;
 extern const struct emit_EmitInlineOps_vtbl ct_emit_ct_EmitInline_emit_EmitInlineOps_vtable;
-extern const struct emit_EmitExprKindOps_vtbl ct_emit_ct_EmitExprKind_emit_EmitExprKindOps_vtable;
-extern const struct emit_EmitCallOps_vtbl ct_emit_ct_EmitCall_emit_EmitCallOps_vtable;
-extern const struct emit_EmitCallTailOps_vtbl ct_emit_ct_EmitCallTail_emit_EmitCallTailOps_vtable;
+extern const struct emit_EmitExprKindOps_vtbl ct_emit_EmitExprKind_emit_EmitExprKindOps_vtable;
+extern const struct emit_EmitCallOps_vtbl ct_emit_EmitCall_emit_EmitCallOps_vtable;
+extern const struct emit_EmitCallTailOps_vtbl ct_emit_EmitCallTail_emit_EmitCallTailOps_vtable;
 extern const struct emit_EmitTryOps_vtbl ct_emit_ct_EmitTry_emit_EmitTryOps_vtable;
 extern const struct emit_EmitStmtDeclOps_vtbl ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_vtable;
 extern const struct emit_EmitFuncOps_vtbl ct_emit_ct_EmitFunc_emit_EmitFuncOps_vtable;
-extern const struct emit_EmitControlOps_vtbl ct_emit_ct_EmitControl_emit_EmitControlOps_vtable;
+extern const struct emit_EmitControlOps_vtbl ct_emit_EmitControl_emit_EmitControlOps_vtable;
 extern const struct emit_EmitStmtMiscOps_vtbl ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_vtable;
 extern const struct emit_EmitMatchOps_vtbl ct_emit_ct_EmitMatch_emit_EmitMatchOps_vtable;
 extern const struct emit_EmitRecipeOps_vtbl ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_vtable;
@@ -905,18 +905,18 @@ struct emit_EmitWriters {
 };
 struct emit_EmitSlices {
     struct emit_ct_EmitHoist * hoist;
-    struct emit_ct_EmitCond * cond;
+    struct emit_EmitCond * cond;
     struct emit_ct_EmitInit * init;
-    struct emit_ct_EmitExpr * expr;
-    struct emit_ct_EmitArgTemp * argtemp;
+    struct emit_EmitExpr * expr;
+    struct emit_EmitArgTemp * argtemp;
     struct emit_ct_EmitInline * inl;
-    struct emit_ct_EmitExprKind * exprkind;
-    struct emit_ct_EmitCall * call;
-    struct emit_ct_EmitCallTail * calltail;
+    struct emit_EmitExprKind * exprkind;
+    struct emit_EmitCall * call;
+    struct emit_EmitCallTail * calltail;
     struct emit_ct_EmitTry * try;
     struct emit_ct_EmitStmtDecl * stmtdecl;
     struct emit_ct_EmitFunc * func;
-    struct emit_ct_EmitControl * control;
+    struct emit_EmitControl * control;
     struct emit_ct_EmitStmtMisc * misc;
     struct emit_ct_EmitMatch * match;
     struct emit_ct_EmitRecipe * recipe;
@@ -928,7 +928,7 @@ struct emit_ct_EmitHoist {
     void * e;
     const struct emit_EmitHoistOps_vtbl *__emit_emithoistops_vptr;
 };
-struct emit_ct_EmitCond {
+struct emit_EmitCond {
     void * e;
     const struct emit_EmitCondOps_vtbl *__emit_emitcondops_vptr;
 };
@@ -936,12 +936,12 @@ struct emit_ct_EmitInit {
     void * e;
     const struct emit_EmitInitOps_vtbl *__emit_emitinitops_vptr;
 };
-struct emit_ct_EmitExpr {
+struct emit_EmitExpr {
     void * e;
     int bypass_node;
     const struct emit_EmitExprOps_vtbl *__emit_emitexprops_vptr;
 };
-struct emit_ct_EmitArgTemp {
+struct emit_EmitArgTemp {
     void * e;
     const struct emit_EmitArgTempOps_vtbl *__emit_emitargtempops_vptr;
 };
@@ -949,15 +949,15 @@ struct emit_ct_EmitInline {
     void * e;
     const struct emit_EmitInlineOps_vtbl *__emit_emitinlineops_vptr;
 };
-struct emit_ct_EmitExprKind {
+struct emit_EmitExprKind {
     void * e;
     const struct emit_EmitExprKindOps_vtbl *__emit_emitexprkindops_vptr;
 };
-struct emit_ct_EmitCall {
+struct emit_EmitCall {
     void * e;
     const struct emit_EmitCallOps_vtbl *__emit_emitcallops_vptr;
 };
-struct emit_ct_EmitCallTail {
+struct emit_EmitCallTail {
     void * e;
     const struct emit_EmitCallTailOps_vtbl *__emit_emitcalltailops_vptr;
 };
@@ -973,7 +973,7 @@ struct emit_ct_EmitFunc {
     void * e;
     const struct emit_EmitFuncOps_vtbl *__emit_emitfuncops_vptr;
 };
-struct emit_ct_EmitControl {
+struct emit_EmitControl {
     void * e;
     const struct emit_EmitControlOps_vtbl *__emit_emitcontrolops_vptr;
 };

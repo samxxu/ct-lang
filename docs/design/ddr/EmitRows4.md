@@ -147,7 +147,7 @@ C 名映射：ct_EmitRecipe -> ct_EmitRecipe。
 类型：EmitSlices
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：row
-责任：EmitSlices 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：struct ct_EmitHoist *hoist, struct ct_EmitCond *cond, struct ct_EmitInit *init 等 19 字段。
+责任：EmitSlices 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：struct ct_EmitHoist *hoist, struct EmitCond *cond, struct ct_EmitInit *init 等 19 字段。
 不变量：19 个字段由 Emitter 方法写；外部只读。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -158,6 +158,6 @@ C 名映射：ct_EmitRecipe -> ct_EmitRecipe。
 为什么是它：EmitSlices 的职责单一，放在 Emitter 下可共享发射上下文。
 为什么不是更简单写法：为每行建独立对象会复制 writer/错误状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
-结构后果：字段保持：struct ct_EmitHoist *hoist; struct ct_EmitCond *cond; struct ct_EmitInit *init; struct ct_EmitExpr *expr; struct ct_EmitArgTemp *argtemp; struct ct_EmitInline *inl; struct ct_EmitExprKind *exprkind; struct ct_EmitCall *call; struct ct_EmitCallTail *calltail; struct ct_EmitTry *try; struct ct_EmitStmtDecl *stmtdecl; struct ct_EmitFunc *func; struct ct_EmitControl *control; struct ct_EmitStmtMisc *misc; struct ct_EmitMatch *match; struct ct_EmitRecipe *recipe; struct ct_EmitClosure *closure; struct ct_EmitNode *node; struct ct_EmitSupport *support。
+结构后果：字段保持：struct ct_EmitHoist *hoist; struct EmitCond *cond; struct ct_EmitInit *init; struct EmitExpr *expr; struct EmitArgTemp *argtemp; struct ct_EmitInline *inl; struct EmitExprKind *exprkind; struct EmitCall *call; struct EmitCallTail *calltail; struct ct_EmitTry *try; struct ct_EmitStmtDecl *stmtdecl; struct ct_EmitFunc *func; struct EmitControl *control; struct ct_EmitStmtMisc *misc; struct ct_EmitMatch *match; struct ct_EmitRecipe *recipe; struct ct_EmitClosure *closure; struct ct_EmitNode *node; struct ct_EmitSupport *support。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
 C 名映射：EmitSlices -> EmitSlices。

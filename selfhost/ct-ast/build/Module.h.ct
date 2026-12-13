@@ -1694,7 +1694,7 @@ impl ModulePathOps for ct_ModulePaths {
         (void)mm;
         for (i = from; i < BndTables::io_count(); i++) {
             if (BndTables::io_known(i)) continue;
-            h = ct_CstdScanNs::io_header_for(BndTables::io_name(i));
+            h = CstdScanNs::io_header_for(BndTables::io_name(i));
             if (h == 0) continue;
             if (strcmp(h, "stdio.h") == 0) mask |= 1;
             else mask |= 2;
@@ -1710,7 +1710,7 @@ impl ModulePathOps for ct_ModulePaths {
         (void)mm;
         for (i = from; i < BndTables::io_count(); i++) {
             if (BndTables::io_known(i)) continue;
-            if (ct_CstdScanNs::io_header_for(BndTables::io_name(i)) != 0)
+            if (CstdScanNs::io_header_for(BndTables::io_name(i)) != 0)
                 return BndTables::io_line(i);
         }
         return 0;
@@ -1731,7 +1731,7 @@ impl ModulePathOps for ct_ModulePaths {
         (void)mm;
         for (i = from; i < BndTables::io_count(); i++) {
             if (BndTables::io_known(i)) continue;
-            if (ct_CstdScanNs::io_header_for(BndTables::io_name(i)) != 0)
+            if (CstdScanNs::io_header_for(BndTables::io_name(i)) != 0)
                 return BndTables::io_name(i);
         }
         return "";
@@ -2766,7 +2766,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         for (i = 0; i < BndTables::io_count(); i++) {
             if (unit >= 0 && BndTables::io_unit(i) != unit) continue;
             if (BndTables::io_known(i)) continue;
-            h = ct_CstdScanNs::io_header_for(BndTables::io_name(i));
+            h = CstdScanNs::io_header_for(BndTables::io_name(i));
             if (h == 0) continue;
             if (strcmp(h, "stdio.h") == 0) mask |= 1;
             else mask |= 2;
@@ -3009,12 +3009,12 @@ impl ModuleCcOps for ct_ModuleCc {
         where = (const char *)0;
         for (i = 0; i < o->nsrcs && !any; i++) {
             int m = 0;
-            ct_CstdScanNs::ct_cstd_scan_file(o->srcs[i], &m);
+            CstdScanNs::ct_cstd_scan_file(o->srcs[i], &m);
             if (m) { mask = m; where = o->srcs[i]; any = 1; }
         }
         for (i = 0; i < o->nshims && !any; i++) {
             int m = 0;
-            ct_CstdScanNs::ct_cstd_scan_file(o->shims[i], &m);
+            CstdScanNs::ct_cstd_scan_file(o->shims[i], &m);
             if (m) { mask = m; where = o->shims[i]; any = 1; }
         }
         for (u = 0; u < mm->program.unit_table.nunits && !any; u++) {
@@ -3024,7 +3024,7 @@ impl ModuleCcOps for ct_ModuleCc {
             /* A fully shadowed mapping publishes no shim, so its source never
                reaches the product. */
             if (g_mslices.paths->ct_unit_shadow_skip( u)) continue;
-            ct_CstdScanNs::ct_cstd_scan_file(mm->program.unit_table.units[u].shim_h, &m);
+            CstdScanNs::ct_cstd_scan_file(mm->program.unit_table.units[u].shim_h, &m);
             if (m) { mask = m; where = mm->program.unit_table.units[u].shim_h; any = 1; }
         }
         for (u = 0; u < mm->program.unit_table.nunits && !any; u++) {
@@ -3039,7 +3039,7 @@ impl ModuleCcOps for ct_ModuleCc {
             hb = strcmp(mm->program.unit_table.units[u].base, "String") == 0
                  ? "String_" : mm->program.unit_table.units[u].base;
             hp = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
-            ct_CstdScanNs::ct_cstd_scan_file(hp, &m);
+            CstdScanNs::ct_cstd_scan_file(hp, &m);
             if (m) { mask = m; where = hp; any = 1; }
         }
         /* `--emit-c=multi` folds the built-in layer headers into one runtime
@@ -3047,11 +3047,11 @@ impl ModuleCcOps for ct_ModuleCc {
         if (!any && mm->opts.emit_c && mm->opts.emit_layout != 2) {
             int m = 0;
             char *hp = program::prog_fmt("%s/ct_runtime.h", mm->program.outdir);
-            ct_CstdScanNs::ct_cstd_scan_file(hp, &m);
+            CstdScanNs::ct_cstd_scan_file(hp, &m);
             if (m) { mask = m; where = hp; any = 1; }
         }
         if (!any) return 0;
-        what = ct_CstdScanNs::ct_cstd_construct_name(mask);
+        what = CstdScanNs::ct_cstd_construct_name(mask);
         if (mm->opts.std_explicit) {
             const char *sf = mm->opts.std_flag ? mm->opts.std_flag : "-std=c99";
             if (strcmp(sf, "-std=c11") == 0) return 0;

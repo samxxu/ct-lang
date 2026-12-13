@@ -142,9 +142,9 @@ C 名映射：EmitWriters -> EmitWriters。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
 C 名映射：WriterContext -> WriterContext。
 
-## ct_EmitArgTemp
+## EmitArgTemp
 
-类型：ct_EmitArgTemp
+类型：EmitArgTemp
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitArgTemp 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -160,4 +160,4 @@ C 名映射：WriterContext -> WriterContext。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitArgTemp -> ct_EmitArgTemp。
+C 名映射：EmitArgTemp -> EmitArgTemp。

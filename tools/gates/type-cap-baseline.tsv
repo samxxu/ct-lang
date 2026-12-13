@@ -25,7 +25,7 @@ emit	EmitBuf	row	3	5
 emit	Emitter	host	12	44
 emit	EntryWriter	value	14	69
 emit	ShellWriter	value	2	50
-emit	ct_EmitExprKind	host	1	26
+emit	EmitExprKind	host	1	26
 emit	ct_EmitHoist	session	1	19
 emit	ct_EmitStmtMisc	host	1	15
 grammar	Expr	host	5	71

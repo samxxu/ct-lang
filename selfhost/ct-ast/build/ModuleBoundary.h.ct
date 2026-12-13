@@ -20,7 +20,7 @@ namespace build;
 
 /* REF-3c: static-only namespace for the unit's stateless helpers.
    no-state: the namespace has no fields. */
-pub struct ct_CstdScanNs {
+pub struct CstdScanNs {
 }
 
 /* REF-3c: static-only namespace for the unit's stateless helpers.
@@ -388,8 +388,8 @@ pub static int has_word(const char *s, const char *w)
 /* PH-66 R1: the libc I/O set and the header each name needs (D-008 §1/§2).
    Membership is by exact name -- no prefix matching -- and only a direct call
    reaches this table (the call list is built by the expression parser). */
-struct ct_CstdScanNs;
-impl ct_CstdScanNs {
+struct CstdScanNs;
+impl CstdScanNs {
 pub static const char *io_header_for(const char *name)
 {
     static const char *const stdio_fns[13] = {
@@ -430,8 +430,8 @@ pub static int word_is(const char *s, const char *w)
    file that does not exist is not a failure -- `--emit-c=single` folds the
    per-unit headers into the one `.c` and removes them, and the caller scans
    the `.c` instead. */
-struct ct_CstdScanNs;
-impl ct_CstdScanNs {
+struct CstdScanNs;
+impl CstdScanNs {
 pub static int ct_cstd_scan_file(const char *path, int *mask)
 {
     FILE *f;
@@ -530,8 +530,8 @@ pub static int ct_cstd_scan_file(const char *path, int *mask)
 }
 }
 
-struct ct_CstdScanNs;
-impl ct_CstdScanNs {
+struct CstdScanNs;
+impl CstdScanNs {
 pub static const char *ct_cstd_construct_name(int mask)
 {
     if (mask & CT_CSTD_ATOMIC) return "_Atomic";

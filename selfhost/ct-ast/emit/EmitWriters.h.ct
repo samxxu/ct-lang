@@ -190,18 +190,18 @@ struct EmitBuf;
    `g_own_host` already had), injected by `writers_init` from
    `ct_emit_bind`. */
 pub struct ct_EmitHoist;
-pub struct ct_EmitCond;
+pub struct EmitCond;
 pub struct ct_EmitInit;
-pub struct ct_EmitExpr;
-pub struct ct_EmitArgTemp;
+pub struct EmitExpr;
+pub struct EmitArgTemp;
 pub struct ct_EmitInline;
-pub struct ct_EmitExprKind;
-pub struct ct_EmitCall;
-pub struct ct_EmitCallTail;
+pub struct EmitExprKind;
+pub struct EmitCall;
+pub struct EmitCallTail;
 pub struct ct_EmitTry;
 pub struct ct_EmitStmtDecl;
 pub struct ct_EmitFunc;
-pub struct ct_EmitControl;
+pub struct EmitControl;
 pub struct ct_EmitStmtMisc;
 pub struct ct_EmitMatch;
 pub struct ct_EmitRecipe;
@@ -429,18 +429,18 @@ pub trait EmitSupportOps {
 
 pub struct EmitSlices {
     struct ct_EmitHoist *hoist;
-    struct ct_EmitCond *cond;
+    struct EmitCond *cond;
     struct ct_EmitInit *init;
-    struct ct_EmitExpr *expr;
-    struct ct_EmitArgTemp *argtemp;
+    struct EmitExpr *expr;
+    struct EmitArgTemp *argtemp;
     struct ct_EmitInline *inl;
-    struct ct_EmitExprKind *exprkind;
-    struct ct_EmitCall *call;
-    struct ct_EmitCallTail *calltail;
+    struct EmitExprKind *exprkind;
+    struct EmitCall *call;
+    struct EmitCallTail *calltail;
     struct ct_EmitTry *try;
     struct ct_EmitStmtDecl *stmtdecl;
     struct ct_EmitFunc *func;
-    struct ct_EmitControl *control;
+    struct EmitControl *control;
     struct ct_EmitStmtMisc *misc;
     struct ct_EmitMatch *match;
     struct ct_EmitRecipe *recipe;
@@ -460,30 +460,30 @@ pub trait EmitBufOps {
 pub struct ct_EmitHoist {
     void *e;
 } use EmitHoistOps;
-pub struct ct_EmitCond {
+pub struct EmitCond {
     void *e;
 } use EmitCondOps;
 pub struct ct_EmitInit {
     void *e;
 } use EmitInitOps;
-pub struct ct_EmitExpr {
+pub struct EmitExpr {
     void *e;
     /* the old file-scope `g_oc_bypass_node` */
     int bypass_node;
 } use EmitExprOps;
-pub struct ct_EmitArgTemp {
+pub struct EmitArgTemp {
     void *e;
 } use EmitArgTempOps;
 pub struct ct_EmitInline {
     void *e;
 } use EmitInlineOps;
-pub struct ct_EmitExprKind {
+pub struct EmitExprKind {
     void *e;
 } use EmitExprKindOps;
-pub struct ct_EmitCall {
+pub struct EmitCall {
     void *e;
 } use EmitCallOps;
-pub struct ct_EmitCallTail {
+pub struct EmitCallTail {
     void *e;
 } use EmitCallTailOps;
 pub struct ct_EmitTry {
@@ -495,7 +495,7 @@ pub struct ct_EmitStmtDecl {
 pub struct ct_EmitFunc {
     void *e;
 } use EmitFuncOps;
-pub struct ct_EmitControl {
+pub struct EmitControl {
     void *e;
 } use EmitControlOps;
 pub struct ct_EmitStmtMisc {
@@ -519,18 +519,18 @@ pub struct ct_EmitSupport {
 
 static struct EmitSlices g_slices;
 static struct ct_EmitHoist g_hoist;
-static struct ct_EmitCond g_cond;
+static struct EmitCond g_cond;
 static struct ct_EmitInit g_init;
-static struct ct_EmitExpr g_expr;
-static struct ct_EmitArgTemp g_argtemp;
+static struct EmitExpr g_expr;
+static struct EmitArgTemp g_argtemp;
 static struct ct_EmitInline g_inl;
-static struct ct_EmitExprKind g_exprkind;
-static struct ct_EmitCall g_call;
-static struct ct_EmitCallTail g_calltail;
+static struct EmitExprKind g_exprkind;
+static struct EmitCall g_call;
+static struct EmitCallTail g_calltail;
 static struct ct_EmitTry g_try;
 static struct ct_EmitStmtDecl g_stmtdecl;
 static struct ct_EmitFunc g_func;
-static struct ct_EmitControl g_control;
+static struct EmitControl g_control;
 static struct ct_EmitStmtMisc g_misc;
 static struct ct_EmitMatch g_match;
 static struct ct_EmitRecipe g_recipe;
@@ -2219,7 +2219,7 @@ impl EmitHoistOps for ct_EmitHoist {
     }
 }
 
-impl EmitCondOps for ct_EmitCond {
+impl EmitCondOps for EmitCond {
     int cond_has_hoist(int n)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
@@ -2933,7 +2933,7 @@ impl EmitInitOps for ct_EmitInit {
         }
 }
 
-impl EmitExprOps for ct_EmitExpr {
+impl EmitExprOps for EmitExpr {
     int emit_type_name(const char *type, const char *name)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
@@ -3431,7 +3431,7 @@ impl EmitExprOps for ct_EmitExpr {
     }
 }
 
-impl EmitArgTempOps for ct_EmitArgTemp {
+impl EmitArgTempOps for EmitArgTemp {
     int argtemp_index(int n)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
@@ -4260,7 +4260,7 @@ pub static int em_postfix_base(struct Emitter *ct_host, int a)
 }
 }
 
-impl EmitExprKindOps for ct_EmitExprKind {
+impl EmitExprKindOps for EmitExprKind {
     int em_expr_addr(int n, int nk)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
@@ -4824,7 +4824,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
     }
 }
 
-impl EmitCallOps for ct_EmitCall {
+impl EmitCallOps for EmitCall {
     int em_expr_call(int n, int nk)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
@@ -5257,7 +5257,7 @@ impl EmitCallOps for ct_EmitCall {
     }
 }
 
-impl EmitCallTailOps for ct_EmitCallTail {
+impl EmitCallTailOps for EmitCallTail {
     int em_mc_aux7(int n)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
@@ -6558,7 +6558,7 @@ impl EmitFuncOps for ct_EmitFunc {
     }
 }
 
-impl EmitControlOps for ct_EmitControl {
+impl EmitControlOps for EmitControl {
     int em_node_if(int n, int ind, int nk)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
