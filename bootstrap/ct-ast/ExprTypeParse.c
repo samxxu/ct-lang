@@ -170,7 +170,7 @@ struct symbols_TmplReg;
 struct symbols_InstReg;
 struct symbols_ImplReg;
 struct symbols_AdtReg;
-struct emit_ct_InitNs;
+struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
@@ -221,8 +221,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
-struct grammar_ct_ExprTypeTextNs;
-struct grammar_ct_ExprTypeTextSubstNs;
+struct grammar_ExprTypeTextNs;
+struct grammar_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ExprPureNs;
 struct grammar_TypeChk;
@@ -249,7 +249,7 @@ struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
 struct grammar_ExprSlices;
-struct grammar_ct_ExprWire;
+struct grammar_ExprWire;
 struct grammar_ExprTables;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
@@ -258,7 +258,7 @@ struct grammar_ExprSubscriptNs;
 struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
-struct grammar_ct_ExprTypeParseNs;
+struct grammar_ExprTypeParseNs;
 struct grammar_ExprStaticTypeNs;
 struct grammar_ExprNs;
 struct semantics_TypeCheck;
@@ -626,9 +626,9 @@ struct pkg_LockParsedRow;
 struct pkg_ct_PkgGitNs;
 struct pkg_PkgGit;
 struct pkg_ct_Cache;
-struct pkg_ct_Fetched;
-struct pkg_ct_GitFetcher;
-struct pkg_ct_InstallPlanner;
+struct pkg_Fetched;
+struct pkg_GitFetcher;
+struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
@@ -636,9 +636,9 @@ struct cli_Driver;
 struct MainNs;
 const struct grammar_ExprTypeParse_vtbl ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_vtable;
 
-struct grammar_ct_ExprTypeParse * ct_grammar_ct_ExprTypeParseNs_host();
-const char * ct_grammar_ct_ExprTypeParseNs_inst_spell(const char * tname, int nargs, char * * args);
-int ct_grammar_ct_ExprTypeParseNs_type_only_qualifiers(const char * spell);
+struct grammar_ct_ExprTypeParse * ct_grammar_ExprTypeParseNs_host();
+const char * ct_grammar_ExprTypeParseNs_inst_spell(const char * tname, int nargs, char * * args);
+int ct_grammar_ExprTypeParseNs_type_only_qualifiers(const char * spell);
 const char * ct_grammar_Expr_type_resolve_name(struct grammar_Expr *, const char * name);
 const char * ct_grammar_Expr_type_resolve_token(struct grammar_Expr *);
 int ct_grammar_Expr_functor_ahead(struct grammar_Expr *);
@@ -940,7 +940,7 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
             }
         }
         if (sym)         {
-            const char * raw = ct_grammar_ct_ExprTypeParseNs_inst_spell(tname, nargs, carg);
+            const char * raw = ct_grammar_ExprTypeParseNs_inst_spell(tname, nargs, carg);
             if ((!raw))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
@@ -969,7 +969,7 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
     if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    canon = ct_grammar_ct_ExprTypeParseNs_inst_spell(tname, nargs, carg);
+    canon = ct_grammar_ExprTypeParseNs_inst_spell(tname, nargs, carg);
     if ((!canon))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
@@ -1023,12 +1023,12 @@ const struct grammar_ExprTypeParse_vtbl ct_grammar_ct_ExprTypeParse_grammar_Expr
 };
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:148 */
-struct grammar_ct_ExprTypeParse * ct_grammar_ct_ExprTypeParseNs_host() {
+struct grammar_ct_ExprTypeParse * ct_grammar_ExprTypeParseNs_host() {
     return (&grammar_g_expr_type_parse);
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:153 */
-const char * ct_grammar_ct_ExprTypeParseNs_inst_spell(const char * tname, int nargs, char * * args) {
+const char * ct_grammar_ExprTypeParseNs_inst_spell(const char * tname, int nargs, char * * args) {
     char * buf = 0;
     int cap = 0;
     int i;
@@ -1060,7 +1060,7 @@ const char * ct_grammar_ct_ExprTypeParseNs_inst_spell(const char * tname, int na
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:176 */
-int ct_grammar_ct_ExprTypeParseNs_type_only_qualifiers(const char * spell) {
+int ct_grammar_ExprTypeParseNs_type_only_qualifiers(const char * spell) {
     const char * p;
     int n;
     p = spell;
@@ -1887,7 +1887,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, ct_source_ct_internf("type alias '%s' is declared in %s:%d but this unit does not import it", ct_lex_TokenStream_tok_cstr(&_self->wire.stream), apath, aline));
             }
         }
-        if ((ct_grammar_ParseSupport_ps_map_sig(_self->wire.sup) && ((n == 0) || ct_grammar_ct_ExprTypeParseNs_type_only_qualifiers(out))))         {
+        if ((ct_grammar_ParseSupport_ps_map_sig(_self->wire.sup) && ((n == 0) || ct_grammar_ExprTypeParseNs_type_only_qualifiers(out))))         {
             if ((!ct_grammar_ParseSupport_map_std_typedef(_self->wire.sup, ct_lex_TokenStream_tok_cstr(&_self->wire.stream))))             {
                 const char * umsg = ct_source_ct_internf("unknown type '%s' in a .m.ct trait signature; ""declare 'pub type %s = <C spelling>;' in this unit ""or include the header that typedefs it", ct_lex_TokenStream_tok_cstr(&_self->wire.stream), ct_lex_TokenStream_tok_cstr(&_self->wire.stream));
                 if ((!umsg))                 {

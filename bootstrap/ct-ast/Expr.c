@@ -186,7 +186,7 @@ struct symbols_TmplReg;
 struct symbols_InstReg;
 struct symbols_ImplReg;
 struct symbols_AdtReg;
-struct emit_ct_InitNs;
+struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
@@ -237,8 +237,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
-struct grammar_ct_ExprTypeTextNs;
-struct grammar_ct_ExprTypeTextSubstNs;
+struct grammar_ExprTypeTextNs;
+struct grammar_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ExprPureNs;
 struct grammar_TypeChk;
@@ -265,7 +265,7 @@ struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
 struct grammar_ExprSlices;
-struct grammar_ct_ExprWire;
+struct grammar_ExprWire;
 struct grammar_ExprTables;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
@@ -274,7 +274,7 @@ struct grammar_ExprSubscriptNs;
 struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
-struct grammar_ct_ExprTypeParseNs;
+struct grammar_ExprTypeParseNs;
 struct grammar_ExprStaticTypeNs;
 struct grammar_ExprNs;
 struct semantics_TypeCheck;
@@ -642,9 +642,9 @@ struct pkg_LockParsedRow;
 struct pkg_ct_PkgGitNs;
 struct pkg_PkgGit;
 struct pkg_ct_Cache;
-struct pkg_ct_Fetched;
-struct pkg_ct_GitFetcher;
-struct pkg_ct_InstallPlanner;
+struct pkg_Fetched;
+struct pkg_GitFetcher;
+struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
@@ -2133,7 +2133,7 @@ static int ct_grammar_ct_ExprScan_grammar_ExprScanOps_ref_member_flags(void *sel
         if (strcmp(w11_adt_63->__symbols_structops_vptr->struct_field_at(w11_adt_63, si, fi)->name, (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2) == 0)         {
             struct symbols_AdtTable * w11_adt_65 = ct_symbols_Symbols_adt(h_expr->wire.sym);
             (*is_bit) = w11_adt_65->__symbols_structops_vptr->struct_field_at(w11_adt_65, si, fi)->is_bitfield;
-            (*is_const) = ct_grammar_ct_ExprTypeTextSubstNs_ref_type_is_const_value(w11_adt_65->__symbols_structops_vptr->struct_field_at(w11_adt_65, si, fi)->type);
+            (*is_const) = ct_grammar_ExprTypeTextSubstNs_ref_type_is_const_value(w11_adt_65->__symbols_structops_vptr->struct_field_at(w11_adt_65, si, fi)->type);
             return 1;
         }
     }
@@ -2161,7 +2161,7 @@ static int ct_grammar_ct_ExprScan_grammar_ExprScanOps_ref_arg_place(void *self, 
             if (w11_scope_202->__symbols_scopecoreops_vptr->var_at(w11_scope_202, vi)->is_const)             {
                 return 0;
             }
-            if (ct_grammar_ct_ExprTypeTextSubstNs_ref_type_is_const_value(w11_scope_202->__symbols_scopecoreops_vptr->var_at(w11_scope_202, vi)->type))             {
+            if (ct_grammar_ExprTypeTextSubstNs_ref_type_is_const_value(w11_scope_202->__symbols_scopecoreops_vptr->var_at(w11_scope_202, vi)->type))             {
                 return 0;
             }
             return 1;
@@ -4642,7 +4642,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprPostfixOps_pf_subscript(void *s
             }
             if (s_array)             {
                 struct symbols_Scope * w11_scope_254 = ct_symbols_Symbols_scope(h_expr->wire.sym);
-                int an = ct_grammar_ct_ExprTypeTextSubstNs_slice_array_len(w11_scope_254->__symbols_scopecoreops_vptr->var_at(w11_scope_254, svi)->dims);
+                int an = ct_grammar_ExprTypeTextSubstNs_slice_array_len(w11_scope_254->__symbols_scopecoreops_vptr->var_at(w11_scope_254, svi)->dims);
                 if (((an >= 0) && ((*ct_ast_Arena_node(h_expr->wire.arena, idx)).kind == N_NUM)))                 {
                     int lo = (int)((*ct_ast_Arena_node(h_expr->wire.arena, idx)).num);
                     int hv = ((hi < 0) ? an : (((*ct_ast_Arena_node(h_expr->wire.arena, hi)).kind == N_NUM) ? (int)((*ct_ast_Arena_node(h_expr->wire.arena, hi)).num) : (-1)));
@@ -8443,7 +8443,7 @@ void ct_grammar_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, v
     grammar_g_expr.prec.max = 1024;
     grammar_g_expr.slices.static_type = ct_grammar_ExprStaticTypeNs_host();
     grammar_g_expr.slices.static_type->e = (&grammar_g_expr);
-    grammar_g_expr.slices.type_parse = ct_grammar_ct_ExprTypeParseNs_host();
+    grammar_g_expr.slices.type_parse = ct_grammar_ExprTypeParseNs_host();
     grammar_g_expr.slices.type_parse->e = (&grammar_g_expr);
     grammar_g_expr.slices.instantiate = ct_grammar_ct_ExprInstantiate_get();
     grammar_g_expr.slices.instantiate->e = (&grammar_g_expr);

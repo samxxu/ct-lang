@@ -91,7 +91,7 @@ struct symbols_TmplReg;
 struct symbols_InstReg;
 struct symbols_ImplReg;
 struct symbols_AdtReg;
-struct emit_ct_InitNs;
+struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
@@ -142,8 +142,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
-struct grammar_ct_ExprTypeTextNs;
-struct grammar_ct_ExprTypeTextSubstNs;
+struct grammar_ExprTypeTextNs;
+struct grammar_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ExprPureNs;
 struct grammar_TypeChk;
@@ -170,7 +170,7 @@ struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
 struct grammar_ExprSlices;
-struct grammar_ct_ExprWire;
+struct grammar_ExprWire;
 struct grammar_ExprTables;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
@@ -179,7 +179,7 @@ struct grammar_ExprSubscriptNs;
 struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
-struct grammar_ct_ExprTypeParseNs;
+struct grammar_ExprTypeParseNs;
 struct grammar_ExprStaticTypeNs;
 struct grammar_ExprNs;
 struct semantics_TypeCheck;
@@ -547,9 +547,9 @@ struct pkg_LockParsedRow;
 struct pkg_ct_PkgGitNs;
 struct pkg_PkgGit;
 struct pkg_ct_Cache;
-struct pkg_ct_Fetched;
-struct pkg_ct_GitFetcher;
-struct pkg_ct_InstallPlanner;
+struct pkg_Fetched;
+struct pkg_GitFetcher;
+struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
@@ -1582,8 +1582,8 @@ int ct_pkg_ct_pkg_get(int argc, char * * argv, const char * prog, const char * v
     struct pkg_PkgInstall inst = { .__pkg_pkginstallops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable,
         .__pkg_pkginstallfetchops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_vtable,
         .__pkg_pkginstallmainops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallMainOps_vtable,
-        .plan.__pkg_plannerops_vptr = &ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable,
-        .git.__pkg_gitfetcherops_vptr = &ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable };
+        .plan.__pkg_plannerops_vptr = &ct_pkg_InstallPlanner_pkg_PlannerOps_vtable,
+        .git.__pkg_gitfetcherops_vptr = &ct_pkg_GitFetcher_pkg_GitFetcherOps_vtable };
     int rc;
     inst.__pkg_pkginstallops_vptr->init(&inst, (&pkg_g_pkg), prog, version);
     rc = inst.__pkg_pkginstallmainops_vptr->get_main(&inst, argc, argv);
@@ -1596,8 +1596,8 @@ int ct_pkg_ct_pkg_install(int argc, char * * argv, const char * prog, const char
     struct pkg_PkgInstall inst = { .__pkg_pkginstallops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable,
         .__pkg_pkginstallfetchops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_vtable,
         .__pkg_pkginstallmainops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallMainOps_vtable,
-        .plan.__pkg_plannerops_vptr = &ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable,
-        .git.__pkg_gitfetcherops_vptr = &ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable };
+        .plan.__pkg_plannerops_vptr = &ct_pkg_InstallPlanner_pkg_PlannerOps_vtable,
+        .git.__pkg_gitfetcherops_vptr = &ct_pkg_GitFetcher_pkg_GitFetcherOps_vtable };
     int rc;
     inst.__pkg_pkginstallops_vptr->init(&inst, (&pkg_g_pkg), prog, version);
     rc = inst.__pkg_pkginstallmainops_vptr->install_main(&inst, argc, argv);
@@ -1672,8 +1672,8 @@ int ct_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const char
     struct pkg_PkgInstall inst = { .__pkg_pkginstallops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable,
         .__pkg_pkginstallfetchops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_vtable,
         .__pkg_pkginstallmainops_vptr = &ct_pkg_PkgInstall_pkg_PkgInstallMainOps_vtable,
-        .plan.__pkg_plannerops_vptr = &ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable,
-        .git.__pkg_gitfetcherops_vptr = &ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable };
+        .plan.__pkg_plannerops_vptr = &ct_pkg_InstallPlanner_pkg_PlannerOps_vtable,
+        .git.__pkg_gitfetcherops_vptr = &ct_pkg_GitFetcher_pkg_GitFetcherOps_vtable };
     int ai;
     inst.__pkg_pkginstallops_vptr->init(&inst, (&pkg_g_pkg), prog, version);
     for (ai = 0; ai < argc; ai++)     {

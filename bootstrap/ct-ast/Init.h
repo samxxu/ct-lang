@@ -81,7 +81,7 @@ struct symbols_TmplReg;
 struct symbols_InstReg;
 struct symbols_ImplReg;
 struct symbols_AdtReg;
-struct emit_ct_InitNs;
+struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
@@ -132,8 +132,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
-struct grammar_ct_ExprTypeTextNs;
-struct grammar_ct_ExprTypeTextSubstNs;
+struct grammar_ExprTypeTextNs;
+struct grammar_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ExprPureNs;
 struct grammar_TypeChk;
@@ -160,7 +160,7 @@ struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
 struct grammar_ExprSlices;
-struct grammar_ct_ExprWire;
+struct grammar_ExprWire;
 struct grammar_ExprTables;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
@@ -169,7 +169,7 @@ struct grammar_ExprSubscriptNs;
 struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
-struct grammar_ct_ExprTypeParseNs;
+struct grammar_ExprTypeParseNs;
 struct grammar_ExprStaticTypeNs;
 struct grammar_ExprNs;
 struct semantics_TypeCheck;
@@ -537,9 +537,9 @@ struct pkg_LockParsedRow;
 struct pkg_ct_PkgGitNs;
 struct pkg_PkgGit;
 struct pkg_ct_Cache;
-struct pkg_ct_Fetched;
-struct pkg_ct_GitFetcher;
-struct pkg_ct_InstallPlanner;
+struct pkg_Fetched;
+struct pkg_GitFetcher;
+struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
@@ -563,17 +563,17 @@ struct emit_InitOps_iface {
 
 extern const struct emit_InitOps_vtbl ct_emit_Init_emit_InitOps_vtable;
 
-struct emit_ct_InitNs {
+struct emit_InitNs {
 };
 struct emit_Init {
     struct symbols_Symbols * sym;
     void * * out;
     const struct emit_InitOps_vtbl *__emit_initops_vptr;
 };
-void ct_emit_ct_InitNs_indent(FILE * f, int n);
-const char * ct_emit_ct_InitNs_unqualify(const char * type);
-const char * ct_emit_ct_InitNs_type_key(const char * type, int strip_stars);
-void ct_emit_ct_InitNs_bind(void * sym, void * * out);
+void ct_emit_InitNs_indent(FILE * f, int n);
+const char * ct_emit_InitNs_unqualify(const char * type);
+const char * ct_emit_InitNs_type_key(const char * type, int strip_stars);
+void ct_emit_InitNs_bind(void * sym, void * * out);
 struct emit_Init * ct_emit_Init_get();
 
 #endif

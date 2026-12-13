@@ -4,7 +4,7 @@
  *
  * REF-3 O1 replaced the ten `pkgo_*(struct Pkg *self, ...)` free functions
  * with methods of `struct PkgInstall` and split the 396-line fetch into
- * `ct_GitFetcher` (six steps) and `ct_InstallPlanner` (classification plus the
+ * `GitFetcher` (six steps) and `InstallPlanner` (classification plus the
  * walk's seen/depth state). The records are `ct_*` on purpose: the unit keeps
  * one main type, and no import edge or unit was added. The C ABI stays in
  * Pkg.h.ct; this unit only owns the object the ABI constructs.
@@ -37,7 +37,7 @@ namespace pkg;
    keeps the per-fetch git state (`refresh`, the stderr capture path and the
    one-time `git` availability probe) and exposes the six steps as methods:
    `ensure_cache` -> `sync` -> `pick_tag` -> `checkout` -> `resolve_commit`,
-   orchestrated by `fetch`. `fetch` stops at `ct_Fetched`; the store, lock and
+   orchestrated by `fetch`. `fetch` stops at `Fetched`; the store, lock and
    report rows stay with the Installer (M4), so G7/G2 bookkeeping is not in
    this record. */
 
@@ -57,7 +57,7 @@ pub struct ct_Cache {
     int   fresh;
 };
 
-pub struct ct_Fetched {
+pub struct Fetched {
     char *cache;
     char *commit;
     const char *tag;
@@ -70,7 +70,7 @@ pub struct ct_Fetched {
 
 pub trait GitFetcherOps {
     int init(struct Pkg *arena, int refresh);
-    int fetch(struct ct_Fetched *out, const char *url, const char *name,
+    int fetch(struct Fetched *out, const char *url, const char *name,
               const char *cache_pub, const char *range, const char *pin_tag,
               int depth);
     int ensure_cache(struct ct_Cache *c, const char *url, const char *name,
@@ -85,7 +85,7 @@ pub trait GitFetcherOps {
                        char **commit, int *commitcap);
 }
 
-pub struct ct_GitFetcher {
+pub struct GitFetcher {
     struct Pkg *arena;
     char *err_path;
     int   err_cap;
@@ -93,7 +93,7 @@ pub struct ct_GitFetcher {
     int   available;
 } use GitFetcherOps;
 
-impl GitFetcherOps for ct_GitFetcher {
+impl GitFetcherOps for GitFetcher {
     int init(struct Pkg *arena, int refresh)
     {
         self->arena = arena;
@@ -403,7 +403,7 @@ impl GitFetcherOps for ct_GitFetcher {
         return 0;
     }
 
-    int fetch(struct ct_Fetched *out, const char *url, const char *name,
+    int fetch(struct Fetched *out, const char *url, const char *name,
               const char *cache_pub, const char *range, const char *pin_tag,
               int depth)
     {
@@ -510,7 +510,7 @@ pub trait PlannerOps {
     const char *index_path(void);
 }
 
-pub struct ct_InstallPlanner {
+pub struct InstallPlanner {
     struct Pkg *arena;
     Vec<char *> seen;
     char *index;
@@ -518,7 +518,7 @@ pub struct ct_InstallPlanner {
     int   depth_max;
 } use PlannerOps;
 
-impl PlannerOps for ct_InstallPlanner {
+impl PlannerOps for InstallPlanner {
     int init(struct Pkg *arena, const char *index, int have_index)
     {
         self->arena = arena;
@@ -662,8 +662,8 @@ pub struct PkgInstall {
     struct Pkg *arena;
     struct ct_LockBuffer lock;
     struct ct_RecBuffer  report;
-    struct ct_InstallPlanner plan;
-    struct ct_GitFetcher git;
+    struct InstallPlanner plan;
+    struct GitFetcher git;
     int force;
     int check_requires;
     int quiet;
@@ -838,7 +838,7 @@ impl PkgInstallOps for PkgInstall {
                   const char *range, const char *pin_tag, const char *expect_sha,
                   int depth)
     {
-        struct ct_Fetched fetched;
+        struct Fetched fetched;
         int i;
 
         if (self->git.fetch(&fetched, url, name, cache_pub, range, pin_tag, depth) != 0)

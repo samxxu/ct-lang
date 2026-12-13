@@ -164,7 +164,7 @@ struct symbols_TmplReg;
 struct symbols_InstReg;
 struct symbols_ImplReg;
 struct symbols_AdtReg;
-struct emit_ct_InitNs;
+struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
@@ -215,8 +215,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
-struct grammar_ct_ExprTypeTextNs;
-struct grammar_ct_ExprTypeTextSubstNs;
+struct grammar_ExprTypeTextNs;
+struct grammar_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ExprPureNs;
 struct grammar_TypeChk;
@@ -243,7 +243,7 @@ struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
 struct grammar_ExprSlices;
-struct grammar_ct_ExprWire;
+struct grammar_ExprWire;
 struct grammar_ExprTables;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
@@ -252,7 +252,7 @@ struct grammar_ExprSubscriptNs;
 struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
-struct grammar_ct_ExprTypeParseNs;
+struct grammar_ExprTypeParseNs;
 struct grammar_ExprStaticTypeNs;
 struct grammar_ExprNs;
 struct semantics_TypeCheck;
@@ -620,9 +620,9 @@ struct pkg_LockParsedRow;
 struct pkg_ct_PkgGitNs;
 struct pkg_PkgGit;
 struct pkg_ct_Cache;
-struct pkg_ct_Fetched;
-struct pkg_ct_GitFetcher;
-struct pkg_ct_InstallPlanner;
+struct pkg_Fetched;
+struct pkg_GitFetcher;
+struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
@@ -963,7 +963,7 @@ int ct_grammar_Expr_closure_match(struct grammar_Expr *self, int ci, const char 
     want = 0;
     if ((!((strcmp(plist, "void") == 0) || (plist[0] == 0))))     {
         pos = 0;
-        while (ct_grammar_ct_ExprTypeTextSubstNs_plist_next_text(plist, (&pos)))         {
+        while (ct_grammar_ExprTypeTextSubstNs_plist_next_text(plist, (&pos)))         {
             want++;
         }
     }
@@ -972,12 +972,12 @@ int ct_grammar_Expr_closure_match(struct grammar_Expr *self, int ci, const char 
     }
     pos = 0;
     i = 0;
-    while ((item = ct_grammar_ct_ExprTypeTextSubstNs_plist_next_text(plist, (&pos))) != 0)     {
+    while ((item = ct_grammar_ExprTypeTextSubstNs_plist_next_text(plist, (&pos))) != 0)     {
         const char * fb;
         const char * ab;
         int fs;
         int as;
-        r = ct_grammar_ct_ExprTypeTextNs_arg_class_text(item, c->ptype[i], (&fb), (&ab));
+        r = ct_grammar_ExprTypeTextNs_arg_class_text(item, c->ptype[i], (&fb), (&ab));
         if (r == 2)         {
             struct symbols_AdtTable * w11_adt_154 = ct_symbols_Symbols_adt(_self->wire.sym);
             fs = w11_adt_154->__symbols_structops_vptr->find_struct(w11_adt_154, (fb + 6));
@@ -1105,7 +1105,7 @@ int ct_grammar_ct_ExprTypes_ck_assignable(struct grammar_ct_ExprTypes * et, cons
     if ((is_zero && strchr(formal, '*')))     {
         return 0;
     }
-    r = ct_grammar_ct_ExprTypeTextNs_arg_class_text(formal, actual, (&fb), (&ab));
+    r = ct_grammar_ExprTypeTextNs_arg_class_text(formal, actual, (&fb), (&ab));
     if (r == (-1))     {
         return 0;
     }
@@ -1523,7 +1523,7 @@ int ct_grammar_ct_ExprTypes_ck_mcall_args(struct grammar_ct_ExprTypes * et, cons
             if ((!ct_symbols_Symbols_adt(et->e->wire.sym)->regs->impl.__symbols_implops_vptr->ct_impl_matches(&ct_symbols_Symbols_adt(et->e->wire.sym)->regs->impl, ii, inst)))             {
                 continue;
             }
-            score = ct_grammar_ct_ExprTypeTextSubstNs_inst_impl_score(et->e->wire.sym, ii);
+            score = ct_grammar_ExprTypeTextSubstNs_inst_impl_score(et->e->wire.sym, ii);
             for (m = (*ct_ast_Arena_node(et->e->wire.arena, im[ii].node)).a; m >= 0; m = (*ct_ast_Arena_node(et->e->wire.arena, m)).next)             {
                 if (strcmp((*ct_ast_Arena_node(et->e->wire.arena, m)).text2, fname) == 0)                 {
                     if (score > bestscore)                     {
@@ -1604,7 +1604,7 @@ int ct_grammar_ct_ExprTypes_ck_mcall_args(struct grammar_ct_ExprTypes * et, cons
         int pi = (*ct_ast_Arena_node(et->e->wire.arena, foundm)).a;
         while (((pi >= 0) && (ai > 0)))         {
             int is_zero = 0;
-            const char * fty = ct_grammar_ct_ExprTypeTextSubstNs_subst_tparam_text((*ct_ast_Arena_node(et->e->wire.arena, pi)).text, bn, bv, bnt);
+            const char * fty = ct_grammar_ExprTypeTextSubstNs_subst_tparam_text((*ct_ast_Arena_node(et->e->wire.arena, pi)).text, bn, bv, bnt);
             const char * out = (fty ? ct_grammar_ct_ExprTypes_ck_type_text(et, ai, (&is_zero)) : (const char *)(0));
             if (out)             {
                 int pline = ct_grammar_ct_TypeChkNs_chk_pos_line((&et->e->slices.static_type->pos));

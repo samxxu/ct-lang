@@ -11,7 +11,7 @@
 不变量：noutconv<=32、nargtemp<=512；reset 只清计数，不释放表；行只由 owner 追加。
 状态归属：Parser（`g_parse.scratch.calltemps`），不是第二个单例。
 生命周期：随 Parser 单例存活；unit 起点 reset 清计数；表容量静态，不重建/不释放。
-依赖及注入：Parser 按值持有；Expr 经 `ct_ExprWire.ct` 指针访问；LIR/emit/semantics 经 `Parser::get()->scratch.calltemps` 访问；不引入全局。
+依赖及注入：Parser 按值持有；Expr 经 `ExprWire.ct` 指针访问；LIR/emit/semantics 经 `Parser::get()->scratch.calltemps` 访问；不引入全局。
 对外接口：`nargtemp()`、`set_nargtemp(int)`、`noutconv()`、`set_noutconv(int)`、`argtemp_at(int)`、`outconv_at(int)`、`reset()`。
 变化点：S2-02 由 row 改 host；删除 ct_CallTempsNs 的 7 个 static 转发；g_calltemps 移入 Parser.scratch。
 模式：object（parser-owned table）。

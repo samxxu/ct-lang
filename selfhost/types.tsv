@@ -61,8 +61,8 @@ grammar	ExprRecvMut	row
 grammar	ExprTraitInst	row
 grammar	ExprTry	row
 grammar	ExprTypeText	row
-grammar	ct_ExprTypeTextNs	host
-grammar	ct_ExprTypeTextSubstNs	host
+grammar	ExprTypeTextNs	host
+grammar	ExprTypeTextSubstNs	host
 grammar	ct_ExprTemplate	host
 grammar	ct_ExprConvert	host
 grammar	ct_ExprScan	host
@@ -121,9 +121,9 @@ grammar	ExprSubscriptNs	host
 grammar	ExprSubscriptLookupNs	host
 grammar	ExprTables	row
 grammar	ct_ExprTypeParse	row
-grammar	ct_ExprTypeParseNs	host
+grammar	ExprTypeParseNs	host
 grammar	ct_ExprTypes	host
-grammar	ct_ExprWire	row
+grammar	ExprWire	row
 grammar	ct_ParseDecl	row
 grammar	ct_ParseTrait	host
 grammar	ct_ParseGeneric	host
@@ -414,7 +414,7 @@ emit	EmitterMapText	row
 emit	EmitterQuery	row
 emit	EmitterText	row
 emit	EmitterTry	row
-emit	ct_InitNs	host
+emit	InitNs	host
 emit	Init	session
 emit	ct_LirPrinter	host
 emit	ct_LirCond	host
@@ -443,9 +443,9 @@ build	ct_ModuleLayout	session
 build	ct_ModuleLoad	value
 build	ct_ModuleOptions	value
 pkg	ct_Cache	row
-pkg	ct_Fetched	row
-pkg	ct_GitFetcher	value
-pkg	ct_InstallPlanner	session
+pkg	Fetched	row
+pkg	GitFetcher	value
+pkg	InstallPlanner	session
 pkg	ct_LockBuffer	row
 pkg	ct_RecBuffer	row
 build	ct_ModulePaths	host

@@ -585,7 +585,7 @@ pub struct ExprSlices {
 /* R6-types (D-050): the former 16-field flat host splits into three real
    records plus the two grammar records that already existed. The fields and
    their readers are unchanged; only the path gained one segment. */
-pub struct ct_ExprWire {
+pub struct ExprWire {
     struct Arena *arena;
     struct Lexer *lex;
     struct TokenStream stream;
@@ -644,7 +644,7 @@ pub struct ExprModes {
 }
 
 pub struct Expr {
-    struct ct_ExprWire wire;
+    struct ExprWire wire;
     struct ExprTables tables;
     struct ExprModes modes;
     /* F10 / SEC-07: the precedence-chain recursion state. `parse_expr` enters

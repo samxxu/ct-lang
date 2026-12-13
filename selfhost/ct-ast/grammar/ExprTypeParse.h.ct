@@ -141,10 +141,10 @@ static struct ct_ExprTypeParse g_expr_type_parse;
 /* REF-3c O7.7: the singleton accessor and the two stateless spelling
    helpers live on an explicit static-only namespace. no-state: the namespace
    has no fields; the helpers take their inputs as arguments. */
-pub struct ct_ExprTypeParseNs {
+pub struct ExprTypeParseNs {
 }
 
-impl ct_ExprTypeParseNs {
+impl ExprTypeParseNs {
     pub static struct ct_ExprTypeParse *host()
     {
         return &g_expr_type_parse;
@@ -860,7 +860,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
            (`const TotallyBogus *`) is judged the same way, while
            `int Foo` keeps `Foo` as the declaration's name. */
         if (self->wire.sup->ps_map_sig()
-            && (n == 0 || ct_ExprTypeParseNs::type_only_qualifiers(out))) {
+            && (n == 0 || ExprTypeParseNs::type_only_qualifiers(out))) {
             if (!self->wire.sup->map_std_typedef( self->wire.stream.tok_cstr())) {
                 const char *umsg = source::ct_internf(
                          "unknown type '%s' in a .m.ct trait signature; "
@@ -1316,7 +1316,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             for (gi = 0; gi < nargs; gi++)
                 if (self->e->expr_generic_param( carg[gi])) sym = 1;
             if (sym) {
-                const char *raw = ct_ExprTypeParseNs::inst_spell(tname, nargs, carg);
+                const char *raw = ExprTypeParseNs::inst_spell(tname, nargs, carg);
                 if (!raw) return self->e->wire.sup->ps_fail( "out of memory");
                 ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon = raw;
                 ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = raw;
@@ -1360,7 +1360,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             return -1;
         ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", enc);
         if (!ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->wire.sup->ps_fail( "out of memory");
-        canon = ct_ExprTypeParseNs::inst_spell(tname, nargs, carg);
+        canon = ExprTypeParseNs::inst_spell(tname, nargs, carg);
         if (!canon) return self->e->wire.sup->ps_fail( "out of memory");
         ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon = canon;
         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;

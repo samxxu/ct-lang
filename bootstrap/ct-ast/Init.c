@@ -76,7 +76,7 @@ struct symbols_TmplReg;
 struct symbols_InstReg;
 struct symbols_ImplReg;
 struct symbols_AdtReg;
-struct emit_ct_InitNs;
+struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
@@ -127,8 +127,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
-struct grammar_ct_ExprTypeTextNs;
-struct grammar_ct_ExprTypeTextSubstNs;
+struct grammar_ExprTypeTextNs;
+struct grammar_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ExprPureNs;
 struct grammar_TypeChk;
@@ -155,7 +155,7 @@ struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
 struct grammar_ExprSlices;
-struct grammar_ct_ExprWire;
+struct grammar_ExprWire;
 struct grammar_ExprTables;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
@@ -164,7 +164,7 @@ struct grammar_ExprSubscriptNs;
 struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
-struct grammar_ct_ExprTypeParseNs;
+struct grammar_ExprTypeParseNs;
 struct grammar_ExprStaticTypeNs;
 struct grammar_ExprNs;
 struct semantics_TypeCheck;
@@ -532,9 +532,9 @@ struct pkg_LockParsedRow;
 struct pkg_ct_PkgGitNs;
 struct pkg_PkgGit;
 struct pkg_ct_Cache;
-struct pkg_ct_Fetched;
-struct pkg_ct_GitFetcher;
-struct pkg_ct_InstallPlanner;
+struct pkg_Fetched;
+struct pkg_GitFetcher;
+struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
@@ -542,17 +542,17 @@ struct cli_Driver;
 struct MainNs;
 const struct emit_InitOps_vtbl ct_emit_Init_emit_InitOps_vtable;
 
-void ct_emit_ct_InitNs_indent(FILE * f, int n);
-const char * ct_emit_ct_InitNs_unqualify(const char * type);
-const char * ct_emit_ct_InitNs_type_key(const char * type, int strip_stars);
-void ct_emit_ct_InitNs_bind(void * sym, void * * out);
+void ct_emit_InitNs_indent(FILE * f, int n);
+const char * ct_emit_InitNs_unqualify(const char * type);
+const char * ct_emit_InitNs_type_key(const char * type, int strip_stars);
+void ct_emit_InitNs_bind(void * sym, void * * out);
 struct emit_Init * ct_emit_Init_get();
 static struct emit_Init emit_g_init = { .__emit_initops_vptr = &ct_emit_Init_emit_InitOps_vtable };
 /* selfhost/ct-ast/emit/Init.h.ct:87 */
 static const char * ct_emit_Init_emit_InitOps_strip_quals(void *self, const char * type) {
     struct emit_Init *_self = self;
     (void)(_self);
-    return ct_emit_ct_InitNs_unqualify(type);
+    return ct_emit_InitNs_unqualify(type);
 }
 
 /* selfhost/ct-ast/emit/Init.h.ct:93 */
@@ -561,7 +561,7 @@ static int ct_emit_Init_emit_InitOps_type_has_vptr(void *self, const char * type
     const char * base;
     int si;
     (void)(_self);
-    base = ct_emit_ct_InitNs_unqualify(type);
+    base = ct_emit_InitNs_unqualify(type);
     if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
@@ -580,7 +580,7 @@ static int ct_emit_Init_emit_InitOps_type_needs_init(void *self, const char * ty
     int si;
     int fi;
     (void)(_self);
-    tb = ct_emit_ct_InitNs_type_key(type, 0);
+    tb = ct_emit_InitNs_type_key(type, 0);
     if ((!tb))     {
         return 0;
     }
@@ -617,7 +617,7 @@ static int ct_emit_Init_emit_InitOps_emit_vptr_items(void *self, const char * pr
     int u;
     int i;
     (void)(_self);
-    base = ct_emit_ct_InitNs_unqualify(type);
+    base = ct_emit_InitNs_unqualify(type);
     if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
@@ -659,7 +659,7 @@ static int ct_emit_Init_emit_InitOps_emit_vptr_stmts(void *self, const char * re
     int i;
     int fi;
     (void)(_self);
-    tb = ct_emit_ct_InitNs_type_key(type, 1);
+    tb = ct_emit_InitNs_type_key(type, 1);
     if ((!tb))     {
         return 0;
     }
@@ -680,7 +680,7 @@ static int ct_emit_Init_emit_InitOps_emit_vptr_stmts(void *self, const char * re
             low[i] = c;
         }
         low[i] = 0;
-        ct_emit_ct_InitNs_indent(f, ind);
+        ct_emit_InitNs_indent(f, ind);
         fprintf(f, "%s.__%s_vptr = &ct_%s_%s_vtable;\n", recv, low, tb, w11_adt_648->__symbols_structops_vptr->struct_at(w11_adt_648, si)->use[u]);
     }
     for (fi = 0; fi < w11_adt_646->__symbols_structops_vptr->struct_at(w11_adt_646, si)->nfields; fi++)     {
@@ -846,7 +846,7 @@ static int ct_emit_Init_emit_InitOps_emit_array_field_vptrs(void *self, int si, 
             if (bl == 0)             {
                 break;
             }
-            ct_emit_ct_InitNs_indent(f, (ind + depth));
+            ct_emit_InitNs_indent(f, (ind + depth));
             fprintf(f, "for (unsigned long _ct_j%d = 0; _ct_j%d < %.*s; _ct_j%d++) {\n", depth, depth, (int)(bl), (d + 1), depth);
             next = ct_source_ct_scratch_fmt("%s[_ct_j%d]", sub, depth);
             sub = next;
@@ -862,7 +862,7 @@ static int ct_emit_Init_emit_InitOps_emit_array_field_vptrs(void *self, int si, 
         }
         while (depth > 0)         {
             depth--;
-            ct_emit_ct_InitNs_indent(f, (ind + depth));
+            ct_emit_InitNs_indent(f, (ind + depth));
             fputs("}\n", f);
         }
     }
@@ -876,7 +876,7 @@ static int ct_emit_Init_emit_InitOps_type_needs_nested_init(void *self, const ch
     int si;
     int fi;
     (void)(_self);
-    tb = ct_emit_ct_InitNs_type_key(type, 0);
+    tb = ct_emit_InitNs_type_key(type, 0);
     if ((!tb))     {
         return 0;
     }
@@ -982,7 +982,7 @@ const struct emit_InitOps_vtbl ct_emit_Init_emit_InitOps_vtable = {
 };
 
 /* selfhost/ct-ast/emit/Init.h.ct:46 */
-void ct_emit_ct_InitNs_indent(FILE * f, int n) {
+void ct_emit_InitNs_indent(FILE * f, int n) {
     int i;
     for (i = 0; i < (n * 4); i++)     {
         fputc(' ', f);
@@ -990,7 +990,7 @@ void ct_emit_ct_InitNs_indent(FILE * f, int n) {
 }
 
 /* selfhost/ct-ast/emit/Init.h.ct:57 */
-const char * ct_emit_ct_InitNs_unqualify(const char * type) {
+const char * ct_emit_InitNs_unqualify(const char * type) {
     while (strncmp(type, "const ", 6) == 0)     {
         type += 6;
     }
@@ -1001,10 +1001,10 @@ const char * ct_emit_ct_InitNs_unqualify(const char * type) {
 }
 
 /* selfhost/ct-ast/emit/Init.h.ct:71 */
-const char * ct_emit_ct_InitNs_type_key(const char * type, int strip_stars) {
+const char * ct_emit_InitNs_type_key(const char * type, int strip_stars) {
     const char * b;
     size_t tl;
-    b = ct_emit_ct_InitNs_unqualify(type);
+    b = ct_emit_InitNs_unqualify(type);
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
@@ -1019,7 +1019,7 @@ const char * ct_emit_ct_InitNs_type_key(const char * type, int strip_stars) {
 }
 
 /* selfhost/ct-ast/emit/Init.h.ct:435 */
-void ct_emit_ct_InitNs_bind(void * sym, void * * out) {
+void ct_emit_InitNs_bind(void * sym, void * * out) {
     emit_g_init.sym = (struct symbols_Symbols *)(sym);
     emit_g_init.out = out;
 }

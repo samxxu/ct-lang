@@ -54,10 +54,10 @@ pub struct ExprTypeText {
 /* REF-3c O7.7: the type-spelling/class kernel and the instantiation-row
    helpers are stateless over their arguments, so they live on two explicit
    static-only namespaces. no-state: neither namespace has fields. */
-pub struct ct_ExprTypeTextNs {
+pub struct ExprTypeTextNs {
 }
 
-impl ct_ExprTypeTextNs {
+impl ExprTypeTextNs {
     pub static int id_char(int c)
     {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
@@ -67,11 +67,11 @@ impl ct_ExprTypeTextNs {
     pub static int qual_at(const char *p, int prev_id)
     {
         if (prev_id) return 0;
-        if (strncmp(p, "__restrict__", 12) == 0 && !ct_ExprTypeTextNs::id_char(p[12])) return 12;
-        if (strncmp(p, "__restrict", 10) == 0 && !ct_ExprTypeTextNs::id_char(p[10])) return 10;
-        if (strncmp(p, "volatile", 8) == 0 && !ct_ExprTypeTextNs::id_char(p[8])) return 8;
-        if (strncmp(p, "restrict", 8) == 0 && !ct_ExprTypeTextNs::id_char(p[8])) return 8;
-        if (strncmp(p, "const", 5) == 0 && !ct_ExprTypeTextNs::id_char(p[5])) return 5;
+        if (strncmp(p, "__restrict__", 12) == 0 && !ExprTypeTextNs::id_char(p[12])) return 12;
+        if (strncmp(p, "__restrict", 10) == 0 && !ExprTypeTextNs::id_char(p[10])) return 10;
+        if (strncmp(p, "volatile", 8) == 0 && !ExprTypeTextNs::id_char(p[8])) return 8;
+        if (strncmp(p, "restrict", 8) == 0 && !ExprTypeTextNs::id_char(p[8])) return 8;
+        if (strncmp(p, "const", 5) == 0 && !ExprTypeTextNs::id_char(p[5])) return 5;
         return 0;
     }
 
@@ -85,7 +85,7 @@ impl ct_ExprTypeTextNs {
         if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
         prev = 0;
         while (*in) {
-            q = ct_ExprTypeTextNs::qual_at(in, prev);
+            q = ExprTypeTextNs::qual_at(in, prev);
             if (q) {
                 in += q;
                 continue;                       /* the boundary stands */
@@ -95,7 +95,7 @@ impl ct_ExprTypeTextNs {
                 one[1] = 0;
                 if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto fail;
             }
-            prev = ct_ExprTypeTextNs::id_char((unsigned char)*in);
+            prev = ExprTypeTextNs::id_char((unsigned char)*in);
             in++;
         }
         pooled = source::ct_InternNs::intern(buf);
@@ -161,7 +161,7 @@ impl ct_ExprTypeTextNs {
             start = in;
             while (*in && *in != ' ' && *in != '\t' && *in != '*') in++;
             tok = source::ct_scratch_fmt("%.*s", (int)(in - start), start);
-            if (!ct_ExprTypeTextNs::tscalar(tok)) return 0;
+            if (!ExprTypeTextNs::tscalar(tok)) return 0;
             any = 1;
         }
         return any;
@@ -174,7 +174,7 @@ impl ct_ExprTypeTextNs {
         if (strncmp(raw, "struct ", 7) == 0) return 1;
         if (strncmp(raw, "union ", 6) == 0) return 2;
         if (strncmp(raw, "enum ", 5) == 0) return 0;
-        if (ct_ExprTypeTextNs::tnumeric(raw)) return 0;
+        if (ExprTypeTextNs::tnumeric(raw)) return 0;
         return -1;
     }
 
@@ -195,20 +195,20 @@ impl ct_ExprTypeTextNs {
 
         if (fb) *fb = "";
         if (ab) *ab = "";
-        fk = ct_ExprTypeTextNs::tnorm_text(formal);
-        ak = ct_ExprTypeTextNs::tnorm_text(actual);
+        fk = ExprTypeTextNs::tnorm_text(formal);
+        ak = ExprTypeTextNs::tnorm_text(actual);
         if (!fk || !ak || !fk[0] || !ak[0]) return -1;
         if (strcmp(fk, ak) == 0) return 0;
         if (strchr(fk, '(') || strchr(ak, '(')) return -1;    /* a function pointer */
-        if (fb) *fb = ct_ExprTypeTextNs::tbase_text(fk);
-        if (ab) *ab = ct_ExprTypeTextNs::tbase_text(ak);
+        if (fb) *fb = ExprTypeTextNs::tbase_text(fk);
+        if (ab) *ab = ExprTypeTextNs::tbase_text(ak);
         if (!fb || !ab || !*fb || !*ab || !(*fb)[0] || !(*ab)[0]) return -1;
-        cf = ct_ExprTypeTextNs::tclass(formal, *fb);
-        ca = ct_ExprTypeTextNs::tclass(actual, *ab);
+        cf = ExprTypeTextNs::tclass(formal, *fb);
+        ca = ExprTypeTextNs::tclass(actual, *ab);
         if (cf < 0 || ca < 0) return -1;
         if (cf == 2 || ca == 2) return -1;                    /* unions: no table */
-        fd = ct_ExprTypeTextNs::tstars(fk);
-        ad = ct_ExprTypeTextNs::tstars(ak);
+        fd = ExprTypeTextNs::tstars(fk);
+        ad = ExprTypeTextNs::tstars(ak);
         if (fd != ad) {
             if (cf == 3 && fd > 0 && ad > 0) return 0;
             if (ca == 3 && ad > 0 && fd > 0) return 0;
@@ -224,7 +224,7 @@ impl ct_ExprTypeTextNs {
                          char *fb, int fcap, char *ab, int acap)
     {
         const char *f, *a;
-        int r = ct_ExprTypeTextNs::arg_class_text(formal, actual, &f, &a);
+        int r = ExprTypeTextNs::arg_class_text(formal, actual, &f, &a);
         if (fb) fb[0] = 0;
         if (ab) ab[0] = 0;
         if (r < 0) return r;
@@ -239,7 +239,7 @@ impl ct_ExprTypeTextNs {
         n = 0;
         prev = 0;
         while (*in) {
-            q = ct_ExprTypeTextNs::qual_at(in, prev);
+            q = ExprTypeTextNs::qual_at(in, prev);
             if (q) {
                 in += q;
                 continue;                       /* the boundary stands */
@@ -252,7 +252,7 @@ impl ct_ExprTypeTextNs {
                 out[n] = *in;
                 n++;
             }
-            prev = ct_ExprTypeTextNs::id_char((unsigned char)*in);
+            prev = ExprTypeTextNs::id_char((unsigned char)*in);
             in++;
         }
         out[n] = 0;
@@ -276,10 +276,10 @@ impl ct_ExprTypeTextNs {
     }
 }
 
-pub struct ct_ExprTypeTextSubstNs {
+pub struct ExprTypeTextSubstNs {
 }
 
-impl ct_ExprTypeTextSubstNs {
+impl ExprTypeTextSubstNs {
     pub static int plist_next(const char *p, int *pos, char *out, int cap)
     {
         int i, n;

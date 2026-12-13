@@ -82,9 +82,9 @@ C 名映射：ExprSlices -> ExprSlices。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ExprTables -> ExprTables。
 
-## ct_ExprWire
+## ExprWire
 
-类型：ct_ExprWire
+类型：ExprWire
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：row
 责任：ExprWire 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 5 字段。
@@ -100,4 +100,4 @@ C 名映射：ExprTables -> ExprTables。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprCoreNs。
 结构后果：字段保持：struct Arena *arena; struct Lexer *lex; struct TokenStream stream; struct Symbols *sym; struct ParseSupport *sup。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ExprWire -> ct_ExprWire。
+C 名映射：ExprWire -> ExprWire。

@@ -88,7 +88,7 @@ struct symbols_TmplReg;
 struct symbols_InstReg;
 struct symbols_ImplReg;
 struct symbols_AdtReg;
-struct emit_ct_InitNs;
+struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
@@ -139,8 +139,8 @@ struct ast_ct_OutConv;
 struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
-struct grammar_ct_ExprTypeTextNs;
-struct grammar_ct_ExprTypeTextSubstNs;
+struct grammar_ExprTypeTextNs;
+struct grammar_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ExprPureNs;
 struct grammar_TypeChk;
@@ -167,7 +167,7 @@ struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
 struct grammar_ExprSlices;
-struct grammar_ct_ExprWire;
+struct grammar_ExprWire;
 struct grammar_ExprTables;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
@@ -176,7 +176,7 @@ struct grammar_ExprSubscriptNs;
 struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
-struct grammar_ct_ExprTypeParseNs;
+struct grammar_ExprTypeParseNs;
 struct grammar_ExprStaticTypeNs;
 struct grammar_ExprNs;
 struct semantics_TypeCheck;
@@ -544,9 +544,9 @@ struct pkg_LockParsedRow;
 struct pkg_ct_PkgGitNs;
 struct pkg_PkgGit;
 struct pkg_ct_Cache;
-struct pkg_ct_Fetched;
-struct pkg_ct_GitFetcher;
-struct pkg_ct_InstallPlanner;
+struct pkg_Fetched;
+struct pkg_GitFetcher;
+struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
 struct pkg_ct_PkgCommandNs;
 struct cli_Command;
@@ -554,7 +554,7 @@ struct cli_Driver;
 struct MainNs;
 struct pkg_GitFetcherOps_vtbl {
     int (*init)(void *, struct pkg_Pkg *, int);
-    int (*fetch)(void *, struct pkg_ct_Fetched *, const char *, const char *, const char *, const char *, const char *, int);
+    int (*fetch)(void *, struct pkg_Fetched *, const char *, const char *, const char *, const char *, const char *, int);
     int (*ensure_cache)(void *, struct pkg_ct_Cache *, const char *, const char *, const char *, const char *, const char *, int);
     int (*sync)(void *, struct pkg_ct_Cache *, const char *, const char *, const char *);
     int (*pick_tag)(void *, struct pkg_ct_Cache *, const char *, const char *, char *, int);
@@ -618,8 +618,8 @@ struct pkg_PkgInstallMainOps_iface {
     const struct pkg_PkgInstallMainOps_vtbl *vt;
 };
 
-extern const struct pkg_GitFetcherOps_vtbl ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable;
-extern const struct pkg_PlannerOps_vtbl ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable;
+extern const struct pkg_GitFetcherOps_vtbl ct_pkg_GitFetcher_pkg_GitFetcherOps_vtable;
+extern const struct pkg_PlannerOps_vtbl ct_pkg_InstallPlanner_pkg_PlannerOps_vtable;
 extern const struct pkg_PkgInstallOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable;
 extern const struct pkg_PkgInstallFetchOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_vtable;
 extern const struct pkg_PkgInstallMainOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallMainOps_vtable;
@@ -639,7 +639,7 @@ struct pkg_ct_Cache {
     int sdiag_cap;
     int fresh;
 };
-struct pkg_ct_Fetched {
+struct pkg_Fetched {
     char * cache;
     char * commit;
     const char * tag;
@@ -649,7 +649,7 @@ struct pkg_ct_Fetched {
     char * nsroot;
     struct pkg_DepList deps;
 };
-struct pkg_ct_GitFetcher {
+struct pkg_GitFetcher {
     struct pkg_Pkg * arena;
     char * err_path;
     int err_cap;
@@ -657,7 +657,7 @@ struct pkg_ct_GitFetcher {
     int available;
     const struct pkg_GitFetcherOps_vtbl *__pkg_gitfetcherops_vptr;
 };
-struct pkg_ct_InstallPlanner {
+struct pkg_InstallPlanner {
     struct pkg_Pkg * arena;
     struct Vec_char_p seen;
     char * index;
@@ -669,8 +669,8 @@ struct pkg_PkgInstall {
     struct pkg_Pkg * arena;
     struct pkg_ct_LockBuffer lock;
     struct pkg_ct_RecBuffer report;
-    struct pkg_ct_InstallPlanner plan;
-    struct pkg_ct_GitFetcher git;
+    struct pkg_InstallPlanner plan;
+    struct pkg_GitFetcher git;
     int force;
     int check_requires;
     int quiet;

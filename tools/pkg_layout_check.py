@@ -112,8 +112,8 @@ EXPECT = {
     "PkgGit.h.ct": (GIT_FUNCS, ["PkgGit"],
                     ["PkgText", "PkgMeta", "PkgStore"]),
     "PkgInstall.h.ct": (INSTALL_FUNCS,
-                        ["PkgInstall", "ct_Cache", "ct_Fetched",
-                         "ct_GitFetcher", "ct_InstallPlanner"],
+                        ["PkgInstall", "ct_Cache", "Fetched",
+                         "GitFetcher", "InstallPlanner"],
                         ["PkgText", "PkgMeta", "PkgStore", "PkgLock",
                          "PkgGit", "PkgIndex"]),
 }
@@ -269,10 +269,10 @@ def check(root):
                 errs.append("%s does not import pkg::%s" % (HOST_UNIT, unit[:-5]))
 
     # --- S10 (first slice): `seen` is a Vec, not a pointer/capacity triple;
-    # REF-3 O1 M3 moved it from PkgText to ct_InstallPlanner. ---
+    # REF-3 O1 M3 moved it from PkgText to InstallPlanner. ---
     itext = texts.get("PkgInstall.h.ct", "")
-    if not re.search(r"struct\s+ct_InstallPlanner\s*\{(?:[^}]*\n)*?\s*Vec<(?:const )?char\s*\*>\s+seen\s*;", itext, re.S):
-        errs.append("S10: ct_InstallPlanner must declare `Vec<char *> seen;`")
+    if not re.search(r"struct\s+InstallPlanner\s*\{(?:[^}]*\n)*?\s*Vec<(?:const )?char\s*\*>\s+seen\s*;", itext, re.S):
+        errs.append("S10: InstallPlanner must declare `Vec<char *> seen;`")
     ptext = texts.get("PkgText.h.ct", "")
     pcode = inv_blank(ptext)
     if re.search(r"(?m)^\s*Vec<(?:const )?char\s*\*>\s+seen\s*;", pcode):
@@ -317,9 +317,9 @@ def make_tree(root):
             out += ["import pkg::%s;" % d for d in allowed]
             out += ["import pkg::PkgIndex;"]
             out += ["pub struct ct_Cache { int x; }",
-                    "pub struct ct_Fetched { int x; }",
-                    "pub struct ct_GitFetcher { int x; }",
-                    "pub struct ct_InstallPlanner {\n    Vec<char *> seen;\n    int x;\n}",
+                    "pub struct Fetched { int x; }",
+                    "pub struct GitFetcher { int x; }",
+                    "pub struct InstallPlanner {\n    Vec<char *> seen;\n    int x;\n}",
                     "pub trait PkgInstallOps {"]
             out += ["    int %s(void);" % m for m in INSTALL_METHODS]
             out += ["}",
