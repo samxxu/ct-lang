@@ -76,7 +76,7 @@ grammar	Mem2Writes	row
 grammar	Mem2WritesNs	host
 grammar	ParseSupport	host
 grammar	ParseUnit	row
-grammar	ct_ParseUnitOpts	row
+grammar	ParseUnitOpts	row
 grammar	ct_PuCfg	host
 grammar	ct_PuImports	host
 grammar	ct_PuUnit	host
@@ -130,9 +130,9 @@ grammar	ct_ParseGeneric	host
 grammar	ct_ParseEnum	host
 grammar	ct_ParseImpl	host
 grammar	ct_ParseBody	host
-grammar	ct_ParseSlices	row
-grammar	ct_ParseState	row
-grammar	ct_ParseTables	row
+grammar	ParseSlices	row
+grammar	ParseState	row
+grammar	ParseTables	row
 grammar	ct_ParserScratch	row
 grammar	ct_ParserWire	row
 grammar	ct_PsDiag	row
@@ -232,9 +232,9 @@ semantics	OwnRecHost	host
 semantics	OwnRet	host
 semantics	OwnRows	host
 semantics	OwnRowsPush	host
-semantics	ct_OwnSession	host
-semantics	ct_OwnText	host
-semantics	ct_OwnType	host
+semantics	OwnSession	host
+semantics	OwnText	host
+semantics	OwnType	host
 semantics	ParseEntry	row
 semantics	ct_PeEntry	host
 semantics	StrRetain	row
@@ -251,7 +251,7 @@ semantics	CheckOpts	session
 semantics	CheckPoint	row
 semantics	LeakState	row
 semantics	ct_OwnHost	row
-semantics	ct_OwnTable	row
+semantics	OwnTable	row
 semantics	sb_block_row	row
 semantics	sb_field_row	row
 semantics	sb_live_row	row

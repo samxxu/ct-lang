@@ -1308,7 +1308,7 @@ impl ShellCellOps for ShellWriter {
             fprintf(self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
             return 0;
         }
-        base = semantics::ct_OwnType::base_type_text(b);
+        base = semantics::OwnType::base_type_text(b);
         if (!base) return 0;
         if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) {
             fprintf(self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
@@ -1381,7 +1381,7 @@ impl ShellCellOps for ShellWriter {
         if (!self->Box_type_owns(ctype, depth) || depth > 16) return 0;
         b = ctype;
         if (strncmp(b, "struct ", 7) == 0) b += 7;
-        base = semantics::ct_OwnType::base_type_text(b);
+        base = semantics::OwnType::base_type_text(b);
         if (!base) return 0;
         if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) {
             fprintf(self->ctx->host->env.out, "    ct_%s_Drop_drop(%s);\n", base, expr);
@@ -1459,7 +1459,7 @@ impl ShellCellOps for ShellWriter {
         if (strncmp(b, "struct ", 7) == 0) b += 7;
         else if (strncmp(b, "union ", 6) == 0) return 0;
         else if (strncmp(b, "enum ", 5) == 0) return 0;
-        base = semantics::ct_OwnType::base_type_text(b);
+        base = semantics::OwnType::base_type_text(b);
         if (!base) return 0;
         if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) return 1;
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
@@ -1625,7 +1625,7 @@ impl ShellCellOps for ShellWriter {
 
         if (!ctype || !ctype[0] || depth > 16) return 0;
         if (strchr(ctype, '*')) return 0;
-        pfx = semantics::ct_OwnText::sb_life_prefix_text(own_host(), ctype);
+        pfx = semantics::OwnText::sb_life_prefix_text(own_host(), ctype);
         if (pfx) {
             if (!retain && (strncmp(pfx, "Vec_", 4) == 0 || strncmp(pfx, "Map_", 4) == 0))
                 fprintf(self->ctx->host->env.out, "    if ((%s)->h != 0) (void)%s_release(%s);\n",
@@ -1981,12 +1981,12 @@ impl ShellGlueOps for ShellWriter {
             cname = EmitName::export_join(iname, (*self->ctx->host->env.arena->node(m)).text2, suf);
         }
         if (!cname) return self->wfail("out of memory");
-        if (!semantics::ct_OwnSession::sb_begin(own_host(), (*self->ctx->host->env.arena->node(m)).text2, iname))
+        if (!semantics::OwnSession::sb_begin(own_host(), (*self->ctx->host->env.arena->node(m)).text2, iname))
             return self->wfail("out of memory");
         /* Phase 44: a postfix `?` in the body propagates the (instance-bound)
            return type of the method. */
         {
-            const char *sub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), mret);
+            const char *sub = semantics::OwnText::emit_gsub_type_text(own_host(), mret);
             self->ctx->host->fails.cur_ret = sub ? sub : source::InternNs::intern(mret);
             if (!self->ctx->host->fails.cur_ret) return self->wfail("out of memory");
         }

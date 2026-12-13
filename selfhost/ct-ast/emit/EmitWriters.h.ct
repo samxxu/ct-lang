@@ -2954,7 +2954,7 @@ impl EmitExprOps for ct_EmitExpr {
                 const char *cn = source::ct_dir_cname_for(base);
                 if (cn) type = is_struct ? source::ct_internf("struct %s", cn) : cn;
             }
-            sub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), type);
+            sub = semantics::OwnText::emit_gsub_type_text(own_host(), type);
             if (sub) {
                 type = sub;
             } else if (strchr(type, '<')) {
@@ -3300,7 +3300,7 @@ impl EmitExprOps for ct_EmitExpr {
                temporary; a void call needs none */
             rt = ret;
             {
-                const char *retsub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), ret);
+                const char *retsub = semantics::OwnText::emit_gsub_type_text(own_host(), ret);
                 if (retsub) rt = retsub;
             }
             rid = -1;
@@ -3467,7 +3467,7 @@ impl EmitArgTempOps for ct_EmitArgTemp {
                 const char *name;
                 if (grammar::ct_parser_calltemps()->argtemp_at( i)->call != n) continue;
                 struct ct_ArgTemp *at = grammar::ct_parser_calltemps()->argtemp_at( i);
-                pfx = semantics::ct_OwnText::sb_life_prefix_text(own_host(), at->type);
+                pfx = semantics::OwnText::sb_life_prefix_text(own_host(), at->type);
                 if (!pfx) continue;
                 name = (*ct_host->env.arena->node(at->temp)).text2;
                 if (EmitQueryNs::needs_handle_guard(pfx))
@@ -3500,7 +3500,7 @@ impl EmitArgTempOps for ct_EmitArgTemp {
             rid = -1;
             {
                 const char *rt = ret;
-                const char *retsub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), ret);
+                const char *retsub = semantics::OwnText::emit_gsub_type_text(own_host(), ret);
                 if (retsub) rt = retsub;
                 if (ret[0] && strcmp(ret, "void") != 0) {
                     rid = ct_host->into.ntmp;
@@ -3558,7 +3558,7 @@ impl EmitArgTempOps for ct_EmitArgTemp {
             g_slices.expr->emit_indent( ind);
             rt = ret;
             {
-                const char *retsub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), ret);
+                const char *retsub = semantics::OwnText::emit_gsub_type_text(own_host(), ret);
                 if (retsub) rt = retsub;
             }
             if (!discard && ret[0] && strcmp(ret, "void") != 0)
@@ -3580,7 +3580,7 @@ impl EmitArgTempOps for ct_EmitArgTemp {
                 const char *name;
                 if (grammar::ct_parser_calltemps()->argtemp_at( i)->call != n) continue;
                 struct ct_ArgTemp *at = grammar::ct_parser_calltemps()->argtemp_at( i);
-                pfx = semantics::ct_OwnText::sb_life_prefix_text(own_host(), at->type);
+                pfx = semantics::OwnText::sb_life_prefix_text(own_host(), at->type);
                 if (!pfx) continue;
                 name = (*ct_host->env.arena->node(at->temp)).text2;
                 g_slices.expr->emit_indent( ind);
@@ -4219,7 +4219,7 @@ pub static int em_cast_write(struct Emitter *ct_host, int n, int tight)
     const char *ctsub;
     int save_disc;
 
-    ctsub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), ct);
+    ctsub = semantics::OwnText::emit_gsub_type_text(own_host(), ct);
     if (ctsub) ct = ctsub;
     /* SH-124: a non-scalar target reaching the emitter is a parser bug; fail
        instead of writing `(struct X)(…)` into the product. */
@@ -4271,7 +4271,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
            handle that escaped through `&`. */
         if ((*ct_host->env.arena->node(n)).a >= 0
             && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR)
-            semantics::ct_OwnType::sb_autodrop_clear_name(own_host(),
+            semantics::OwnType::sb_autodrop_clear_name(own_host(),
                                    (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2);
 
         fputs("(&", ct_host->env.out);
@@ -4315,15 +4315,15 @@ impl EmitExprKindOps for ct_EmitExprKind {
                    source of that decision -- `!own` on an automatic-drop row means
                    the value was handed over, and D-056 freezes the local case as a
                    move rather than a copy. */
-                pfx = semantics::ct_OwnText::sb_life_prefix_text(own_host(), adts2[adi2].variants[v2].fields[f2].type);
+                pfx = semantics::OwnText::sb_life_prefix_text(own_host(), adts2[adi2].variants[v2].fields[f2].type);
                 retain = pfx && !semantics::OwnRecHost::sb_rhs_fresh(own_host(), a2)
                          && (semantics::OwnFind::sb_is_place(own_host(), a2)
                              || (*ct_host->env.arena->node(a2)).kind == N_RAW);
                 if (retain && (*ct_host->env.arena->node(a2)).kind == N_VAR) {
                     int li = semantics::OwnFind::sb_find(own_host(),
                                                 (*ct_host->env.arena->node(a2)).text2);
-                    if (li >= 0 && semantics::ct_OwnSession::sb_adrop_row(own_host(), li)
-                        && !semantics::ct_OwnSession::sb_own_row(own_host(), li))
+                    if (li >= 0 && semantics::OwnSession::sb_adrop_row(own_host(), li)
+                        && !semantics::OwnSession::sb_own_row(own_host(), li))
                         retain = 0;
                 }
                 fprintf(ct_host->env.out, ".%s = (", adts2[adi2].variants[v2].fields[f2].name);
@@ -4660,7 +4660,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
            source unit supplies `#include <stddef.h>` (D-8) */
         const char *ot = (*ct_host->env.arena->node(n)).text;
         const char *otsub;
-        otsub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), ot);
+        otsub = semantics::OwnText::emit_gsub_type_text(own_host(), ot);
         if (otsub) ot = otsub;
         fprintf(ct_host->env.out, "offsetof(%s, %s)", ot, (*ct_host->env.arena->node(n)).text2);
         return 0;
@@ -4759,7 +4759,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
             const char *st = (*ct_host->env.arena->node(n)).text;
             const char *stsub;
             int a = (*ct_host->env.arena->node(n)).aux;
-            stsub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), st);
+            stsub = semantics::OwnText::emit_gsub_type_text(own_host(), st);
             if (stsub) st = stsub;
             fprintf(ct_host->env.out, "%s(%s)", kw[a < 0 || a > 4 ? 1 : a], st);
             return 0;
@@ -4815,7 +4815,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         const char *vtsub;
         /* Phase 26 fix (SH-62): `va_arg(ap, T)` is a fifth type position;
            it had the same silent `T` leak as `sizeof(T)`. */
-        vtsub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), vt);
+        vtsub = semantics::OwnText::emit_gsub_type_text(own_host(), vt);
         if (vtsub) vt = vtsub;
         fputs("va_arg(", ct_host->env.out);
         if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
@@ -4835,7 +4835,7 @@ impl EmitCallOps for ct_EmitCall {
             int a0;
             for (a0 = (*ct_host->env.arena->node(n)).a; a0 >= 0;
                  a0 = (*ct_host->env.arena->node(a0)).next)
-                semantics::ct_OwnType::sb_autodrop_arg(own_host(), a0);
+                semantics::OwnType::sb_autodrop_arg(own_host(), a0);
         }
         int c;
         (void)c;
@@ -5007,7 +5007,7 @@ impl EmitCallOps for ct_EmitCall {
                auto-drop row. A `match` binding owns its payload but is
                released by `sb_release_from` at the block tail, and the
                automatic release must not repeat the explicit one. */
-            semantics::ct_OwnType::sb_own_clear_name(own_host(),
+            semantics::OwnType::sb_own_clear_name(own_host(),
                 (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2);
         /* LANG-43: `Option.set` / `Result.set_ok` / `set_err` take the
            argument's reference over (the payload moves); clear the caller's
@@ -5018,11 +5018,11 @@ impl EmitCallOps for ct_EmitCall {
                 || strcmp((*ct_host->env.arena->node(n)).text2, "set_err") == 0)
             && (*ct_host->env.arena->node(n)).a >= 0) {
             const char *rt = semantics::OwnRecHost::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
-            if (rt && semantics::ct_OwnType::sb_payload_autodrop_type(own_host(), rt)) {
+            if (rt && semantics::OwnType::sb_payload_autodrop_type(own_host(), rt)) {
                 for (a0 = (*ct_host->env.arena->node(n)).b; a0 >= 0;
                      a0 = (*ct_host->env.arena->node(a0)).next)
                     if ((*ct_host->env.arena->node(a0)).kind == N_VAR)
-                        semantics::ct_OwnType::sb_own_clear_name(own_host(),
+                        semantics::OwnType::sb_own_clear_name(own_host(),
                             (*ct_host->env.arena->node(a0)).text2);
             }
         }
@@ -5059,7 +5059,7 @@ impl EmitCallOps for ct_EmitCall {
             if (!keep_owner)
                 for (a0 = (*ct_host->env.arena->node(n)).b; a0 >= 0;
                      a0 = (*ct_host->env.arena->node(a0)).next)
-                    semantics::ct_OwnType::sb_autodrop_arg(own_host(), a0);
+                    semantics::OwnType::sb_autodrop_arg(own_host(), a0);
         }
     }
     int em_mc_aux5(int n)
@@ -6271,7 +6271,7 @@ impl EmitFuncOps for ct_EmitFunc {
         /* Phase 26: an active instance substitutes the return type and
            writes its own C name instead of the template's. */
         rname = (*ct_host->env.arena->node(n)).text;
-        rnamesub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), rname);
+        rnamesub = semantics::OwnText::emit_gsub_type_text(own_host(), rname);
         if (rnamesub) rname = rnamesub;
         fprintf(ct_host->env.out, "%s %s(", rname,
                 ct_host->gen.gtname[0] ? ct_host->gen.gtname
@@ -6332,7 +6332,7 @@ impl EmitFuncOps for ct_EmitFunc {
         if (!ct_host->fails.cur_ret) return ct_host->fail("out of memory");
         /* SH-102: the by-value string parameters own a reference for the
            duration of the body; the opening block writes the retains. */
-        if (!semantics::ct_OwnSession::sb_method_begin(own_host(), (*ct_host->env.arena->node(n)).text2))
+        if (!semantics::OwnSession::sb_method_begin(own_host(), (*ct_host->env.arena->node(n)).text2))
             return ct_host->fail("out of memory");
         semantics::OwnDecl::sb_push_params(own_host(), (*ct_host->env.arena->node(n)).a, 0, 0);
 
@@ -6360,7 +6360,7 @@ impl EmitFuncOps for ct_EmitFunc {
         if ((*ct_host->env.arena->node(n)).a >= 0
             && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_MATCH
             && ((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).sflags & 8) != 0
-            && !semantics::ct_OwnType::sb_value_type_owns(own_host(), ct_host->fails.cur_ret)) {
+            && !semantics::OwnType::sb_value_type_owns(own_host(), ct_host->fails.cur_ret)) {
             char mval[64];
             int mv = (*ct_host->env.arena->node(n)).a;
             mval[0] = 0;
@@ -6383,8 +6383,8 @@ impl EmitFuncOps for ct_EmitFunc {
            the value it feeds. LANG-29 S2 / B3 extends the same contract to an
            owning ADT return type. */
         int srk, smove, sretain, sret, od;
-        rpfx = semantics::ct_OwnType::sb_value_type_owns(own_host(), ct_host->fails.cur_ret)
-               ? semantics::ct_OwnText::sb_life_prefix_text(own_host(), ct_host->fails.cur_ret) : 0;
+        rpfx = semantics::OwnType::sb_value_type_owns(own_host(), ct_host->fails.cur_ret)
+               ? semantics::OwnText::sb_life_prefix_text(own_host(), ct_host->fails.cur_ret) : 0;
         srk = rpfx ? 1 : 0;
         {
             struct OwnPlanner *own_pl = semantics::OwnPlanner::get();
@@ -6407,9 +6407,9 @@ impl EmitFuncOps for ct_EmitFunc {
             int refactory = rek == N_MCALL
                             && (*ct_host->env.arena->node(re)).aux == 11;
             if (srk && re >= 0 && rek != N_VAR && !refactory)
-                semantics::ct_OwnType::sb_autodrop_mark_expr(own_host(), re);
+                semantics::OwnType::sb_autodrop_mark_expr(own_host(), re);
             else if (!srk && re >= 0 && EmitTextNs::view_ret(ct_host->fails.cur_ret))
-                semantics::ct_OwnType::sb_autodrop_mark_expr(own_host(), re);
+                semantics::OwnType::sb_autodrop_mark_expr(own_host(), re);
             else if (!srk && re >= 0) {
                 /* LANG-44: a container return keeps the old move shape (no
                    retain on the way out), so the local handle is handed to the
@@ -6419,9 +6419,9 @@ impl EmitFuncOps for ct_EmitFunc {
                 int ce = re;
                 if ((*ct_host->env.arena->node(ce)).kind == N_VAR) {
                     int ci = semantics::OwnFind::sb_find(own_host(), (*ct_host->env.arena->node(ce)).text2);
-                    if (ci >= 0 && semantics::ct_OwnSession::sb_adrop_row(own_host(), ci)) semantics::ct_OwnSession::sb_own_row_set(own_host(), ci, 0);
-                } else if (semantics::ct_OwnType::sb_container_autodrop_type(own_host(), ct_host->fails.cur_ret)) {
-                    semantics::ct_OwnType::sb_autodrop_mark_expr(own_host(), ce);
+                    if (ci >= 0 && semantics::OwnSession::sb_adrop_row(own_host(), ci)) semantics::OwnSession::sb_own_row_set(own_host(), ci, 0);
+                } else if (semantics::OwnType::sb_container_autodrop_type(own_host(), ct_host->fails.cur_ret)) {
+                    semantics::OwnType::sb_autodrop_mark_expr(own_host(), ce);
                 }
             }
         }
@@ -6450,7 +6450,7 @@ impl EmitFuncOps for ct_EmitFunc {
         /* any value a release could invalidate is materialised first: a
            `String` handle, or a scalar read out of one (`a.len()`). */
         if ((*ct_host->env.arena->node(n)).a >= 0
-            && (sretain || semantics::ct_OwnSession::sb_live_count(own_host()) > 0
+            && (sretain || semantics::OwnSession::sb_live_count(own_host()) > 0
                 || ((*ct_host->env.arena->node(n)).aux != 1
                     && (*ct_host->env.arena->node(n)).text[0])))
             sret = ct_host->into.ntmp;
@@ -6534,7 +6534,7 @@ impl EmitFuncOps for ct_EmitFunc {
            return releases its owner too -- a local owner's lifetime ends with the
            frame (that escape is exactly what SH-106 lints), and a by-value
            parameter keeps its caller's reference alive, so the view stays valid. */
-        if (semantics::ct_OwnSession::sb_live_count(own_host()) > 0)
+        if (semantics::OwnSession::sb_live_count(own_host()) > 0)
             semantics::OwnRet::sb_ret_release(own_host(), (*ct_host->env.arena->node(n)).a,
                            (!srk && EmitTextNs::view_ret(ct_host->fails.cur_ret)), smove, ind);
         g_slices.expr->emit_indent( ind);
@@ -6801,7 +6801,7 @@ impl EmitControlOps for ct_EmitControl {
            continue baseline is pushed (and released) here. `item` is not a
            tracked binding: for a `Vec` / `Map` it is a borrowed view. */
         {
-            int sbase = semantics::ct_OwnSession::sb_mark_n(own_host()), lbase = semantics::ct_OwnSession::sb_mark_ln(own_host());
+            int sbase = semantics::OwnSession::sb_mark_n(own_host()), lbase = semantics::OwnSession::sb_mark_ln(own_host());
             semantics::OwnBlock::sb_block_push_kind(own_host(), sbase, lbase, 1);
             for (c = (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).d)).a; c >= 0;
                  c = (*ct_host->env.arena->node(c)).next)
@@ -6886,7 +6886,7 @@ impl EmitControlOps for ct_EmitControl {
            `emit_node`, which would put the closing brace on its own line */
         b = (*ct_host->env.arena->node(n)).b;
         {
-            int sbase = semantics::ct_OwnSession::sb_mark_n(own_host()), lbase = semantics::ct_OwnSession::sb_mark_ln(own_host());
+            int sbase = semantics::OwnSession::sb_mark_n(own_host()), lbase = semantics::OwnSession::sb_mark_ln(own_host());
             semantics::OwnBlock::sb_block_push_kind(own_host(), sbase, lbase, 1);
             for (c = (*ct_host->env.arena->node(b)).a; c >= 0; c = (*ct_host->env.arena->node(c)).next)
                 if (g_slices.node->emit_node( c, ind + 1) != 0) return -1;
@@ -6977,14 +6977,14 @@ impl EmitStmtMiscOps for ct_EmitStmtMisc {
 
         int save_nclvar, save_sb, save_l, funcbody, holdblk;
         save_nclvar = ct_host->closure.nclvar;   /* a closure bound here dies with the block */
-        funcbody = semantics::ct_OwnSession::sb_funcbody_take(own_host());
+        funcbody = semantics::OwnSession::sb_funcbody_take(own_host());
         /* the arm block of an `if` keeps its marks for `sb_field_if_merge`;
            the depth match keeps a nested `if` from consuming an outer
            arm's marker */
-        holdblk = semantics::ct_OwnSession::sb_branch_hold_take(own_host());
+        holdblk = semantics::OwnSession::sb_branch_hold_take(own_host());
         /* a function body's closing brace ends the parameters' lives too */
-        save_sb = funcbody ? 0 : semantics::ct_OwnSession::sb_mark_n(own_host());
-        save_l = semantics::ct_OwnSession::sb_mark_ln(own_host());
+        save_sb = funcbody ? 0 : semantics::OwnSession::sb_mark_n(own_host());
+        save_l = semantics::OwnSession::sb_mark_ln(own_host());
         semantics::OwnBlock::sb_block_push_pending(own_host(), save_sb, save_l);
         g_slices.expr->emit_indent( ind);
         fputs("{\n", ct_host->env.out);
@@ -7418,7 +7418,7 @@ impl EmitMatchOps for ct_EmitMatch {
         /* SH-102: a case body has no N_BLOCK of its own; a `break` here must
            not release the enclosing scope's handles. */
         {
-            int sbase = semantics::ct_OwnSession::sb_mark_n(own_host()), lbase = semantics::ct_OwnSession::sb_mark_ln(own_host());
+            int sbase = semantics::OwnSession::sb_mark_n(own_host()), lbase = semantics::OwnSession::sb_mark_ln(own_host());
             semantics::OwnBlock::sb_block_push_kind(own_host(), sbase, lbase, 0);
             for (c = (*ct_host->env.arena->node(n)).a; c >= 0; c = (*ct_host->env.arena->node(c)).next)
                 if (g_slices.node->emit_node( c, ind + 1) != 0) return -1;
@@ -7616,8 +7616,8 @@ impl EmitMatchOps for ct_EmitMatch {
         b = (*ct_host->env.arena->node(arm)).b;
         if (b < 0) return ct_host->fail_from(arm, "the match arm has no body");
         guard = (*ct_host->env.arena->node(arm)).d;
-        save_sb = semantics::ct_OwnSession::sb_mark_n(own_host());
-        save_l = semantics::ct_OwnSession::sb_mark_ln(own_host());
+        save_sb = semantics::OwnSession::sb_mark_n(own_host());
+        save_l = semantics::OwnSession::sb_mark_ln(own_host());
         semantics::OwnBlock::sb_block_push_kind(own_host(), save_sb, save_l, 0);
         if (g_slices.match->match_bind_emit( arm, ind, k) != 0) return -1;
         level = ind;
@@ -7836,10 +7836,10 @@ impl EmitMatchOps for ct_EmitMatch {
            block's parameter (`T`); substitute it before normalising, or the
            temporary would be declared as the literal name `T`. */
         {
-            const char *rsub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), rtype);
+            const char *rsub = semantics::OwnText::emit_gsub_type_text(own_host(), rtype);
             if (rsub) rtype = rsub;
         }
-        rnorm = semantics::ct_OwnText::sb_norm_own_type_text(own_host(), rtype);
+        rnorm = semantics::OwnText::sb_norm_own_type_text(own_host(), rtype);
         if (!rnorm) rnorm = rtype;
         if (ind >= 0) {
             g_slices.expr->emit_indent( ind);
@@ -8629,7 +8629,7 @@ impl EmitSupportOps for ct_EmitSupport {
         if (pos <= 0) return "";
         if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
         for (p = (*ct_host->env.arena->node(m)).a; p > 0; p = (*ct_host->env.arena->node(p)).next) {
-            const char *ty = semantics::ct_OwnText::emit_gsub_type_text(own_host(), (*ct_host->env.arena->node(p)).text);
+            const char *ty = semantics::OwnText::emit_gsub_type_text(own_host(), (*ct_host->env.arena->node(p)).text);
             const char *ek;
             if (!ty) ty = (*ct_host->env.arena->node(p)).text;
             ek = semantics::TraitSlot::ct_overload_key_text(ty);

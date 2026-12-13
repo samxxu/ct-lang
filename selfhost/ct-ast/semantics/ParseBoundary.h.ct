@@ -231,7 +231,7 @@ impl BndUnit {
 impl BndUnit {
     pub static int parse_unit(const char *path, int u, int c_strict, struct Program *prog)
 {
-    struct ct_ParseUnitOpts opts;
+    struct ParseUnitOpts opts;
 
     opts.unit = u;
     opts.c_strict = c_strict;

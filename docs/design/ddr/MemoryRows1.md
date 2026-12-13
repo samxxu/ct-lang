@@ -18,7 +18,7 @@
 为什么是它：Memory 的职责单一，放在 Memory 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Memory。
-结构后果：字段保持：struct Arena * arena; struct Symbols * sym; const char * path; int in_builtin_layer; struct ct_OwnTable own; struct LeakState leak; const char * errmsg。
+结构后果：字段保持：struct Arena * arena; struct Symbols * sym; const char * path; int in_builtin_layer; struct OwnTable own; struct LeakState leak; const char * errmsg。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：Memory -> Memory。
 
@@ -42,9 +42,9 @@ C 名映射：Memory -> Memory。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LeakState -> LeakState。
 
-## ct_OwnTable
+## OwnTable
 
-类型：ct_OwnTable
+类型：OwnTable
 文件：selfhost/ct-ast/semantics/Memory.h.ct
 分类：row
 责任：OwnTable 位于 selfhost/ct-ast/semantics/Memory.h.ct；字段：int own_decl[4096], int nowner, int own_kind[4096] 等 6 字段。
@@ -60,4 +60,4 @@ C 名映射：LeakState -> LeakState。
 为什么不是别的模式：不做额外 singleton，生命周期随 Memory。
 结构后果：字段保持：int own_decl[4096]; int nowner; int own_kind[4096]; int own_var[4096]; int *own_base; int own_cap。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_OwnTable -> ct_OwnTable。
+C 名映射：OwnTable -> OwnTable。

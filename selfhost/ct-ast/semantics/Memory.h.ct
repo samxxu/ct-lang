@@ -55,7 +55,7 @@ pub trait MemoryOps {
     int  in_layer_file(const char *base);
 }
 
-pub struct ct_OwnTable {
+pub struct OwnTable {
     int  own_decl[4096];         /* where each scope's `own` declarations start */
     int  nowner;
     int  own_kind[4096];         /* 0 = `own` (drop + free), 1 = `borrow` (handback only) */
@@ -92,7 +92,7 @@ pub struct Memory {
        key, then the repo default), so this flag is the layer's provenance; the
        host directory may be named anything. */
     int  in_builtin_layer;
-    struct ct_OwnTable own;
+    struct OwnTable own;
     struct LeakState leak;
     const char *errmsg;         /* S1a-0 C2p: pool text, no 160-byte cut */
 } use MemoryOps;

@@ -1502,7 +1502,7 @@ impl EmitBind {
     g_emit.view.user_trim = 0;
     (&g_emit)->own_host_init();
     (&g_emit)->writers_init();
-    semantics::ct_OwnSession::sb_clear(own_host());
+    semantics::OwnSession::sb_clear(own_host());
 }
 }
 

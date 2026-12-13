@@ -324,7 +324,7 @@ pub trait ParseDeclDropOps {
    row block (each row is a pool text); the call graph and the `map` records
    are owned here because a generated header carries no `#include` for their
    element types. */
-pub struct ct_ParseTables {
+pub struct ParseTables {
     const char **rels;
     int  nrels;
     struct Call *calls;
@@ -340,7 +340,7 @@ pub struct ct_ParseTables {
 
 /* R3-2: the per-unit mode and declaration-reader state. Every field here was
    on `Parser`; grouping them keeps the host under the W3 field cap. */
-pub struct ct_ParseState {
+pub struct ParseState {
     int *build_mode;                    /* points at the driver's flag */
     int *check_mode;                    /* likewise: `ct check` (single unit, SH-55) */
     /* Phase 32: the opt-in `--types` gate, set by the driver's `check` branch
@@ -446,7 +446,7 @@ pub struct ct_ParserScratch {
 }
 
 /* REF-3 O5: the five sub-objects the parser delegates its helper families to. */
-pub struct ct_ParseSlices {
+pub struct ParseSlices {
     struct ct_ParseTrait *tr;
     struct ct_ParseGeneric *gen;
     struct ct_ParseEnum *en;
@@ -459,13 +459,13 @@ pub struct Parser {
     struct ct_ParserScratch scratch;
     /* R3-2: the two phase records. `Parser` keeps the cursor / collaborator
        fields every stage reads; the tables and mode state live on the rows. */
-    struct ct_ParseTables tables;
-    struct ct_ParseState state;
+    struct ParseTables tables;
+    struct ParseState state;
     /* R3-2: the declaration stage host (8 ParseDeclOps methods + the two
        `drop` body walkers). */
     struct ct_ParseDecl *decl;
     /* REF-3 O5: the five helper-family sub-objects (all pointer fields). */
-    struct ct_ParseSlices slices;
+    struct ParseSlices slices;
 } use ParseOps, ParseParamsOps, ParseRecordDeclOps, ParseTypedefOps, ParseImplDeclOps, ParseImplInstOps;
 
 /* R3-2: the declaration-stage host. It points back at the parser, so every

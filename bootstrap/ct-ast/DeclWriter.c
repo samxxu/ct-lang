@@ -272,10 +272,10 @@ struct semantics_OwnPlanner;
 struct semantics_OwnRecHost;
 struct semantics_OwnRows;
 struct semantics_OwnRowsPush;
-struct semantics_ct_OwnSession;
+struct semantics_OwnSession;
 struct semantics_OwnBlock;
-struct semantics_ct_OwnText;
-struct semantics_ct_OwnType;
+struct semantics_OwnText;
+struct semantics_OwnType;
 struct semantics_OwnDecl;
 struct semantics_OwnRet;
 struct semantics_OwnFind;
@@ -339,12 +339,12 @@ struct grammar_ct_ParseGeneric;
 struct grammar_ct_ParseEnum;
 struct grammar_ct_ParseImpl;
 struct grammar_ct_ParseBody;
-struct grammar_ct_ParseTables;
-struct grammar_ct_ParseState;
+struct grammar_ParseTables;
+struct grammar_ParseState;
 struct grammar_ct_ParseDecl;
 struct grammar_ct_ParserWire;
 struct grammar_ct_ParserScratch;
-struct grammar_ct_ParseSlices;
+struct grammar_ParseSlices;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
@@ -375,7 +375,7 @@ struct emit_ShellWriter;
 struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
-struct semantics_ct_OwnTable;
+struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
@@ -414,7 +414,7 @@ struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ParseUnit;
-struct grammar_ct_ParseUnitOpts;
+struct grammar_ParseUnitOpts;
 struct grammar_ct_CNameRow;
 struct grammar_ct_PuCfg;
 struct grammar_ct_PuImports;
@@ -1914,7 +1914,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
             }
             fputs(") {\n", _self->ctx->host->env.out);
             fprintf(_self->ctx->host->env.out, "    %s *_self = self;\n", sname);
-            if ((!ct_semantics_ct_OwnSession_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, sname)))             {
+            if ((!ct_semantics_OwnSession_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, sname)))             {
                 return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
             }
             ct_semantics_OwnDecl_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, 0);
@@ -2141,7 +2141,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                 }
                 fprintf(_self->ctx->host->env.out, "    %s *_self = self;\n", sn);
             }
-            if ((!ct_semantics_ct_OwnSession_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, sname)))             {
+            if ((!ct_semantics_OwnSession_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, sname)))             {
                 return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
             }
             ct_semantics_OwnDecl_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, 0);
@@ -2358,7 +2358,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                 size_t bl;
                 int ci;
                 if (strchr(ft, '<'))                 {
-                    const char * sub = ct_semantics_ct_OwnText_sb_norm_text(ct_emit_own_host(), ft);
+                    const char * sub = ct_semantics_OwnText_sb_norm_text(ct_emit_own_host(), ft);
                     if (sub)                     {
                         ft = sub;
                     }
@@ -3042,7 +3042,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_sb_end_bo
     else     {
         r = ct_semantics_OwnDecl_sb_release_from(ct_emit_own_host(), 0, (-1), ind);
     }
-    ct_semantics_ct_OwnSession_sb_reset(ct_emit_own_host());
+    ct_semantics_OwnSession_sb_reset(ct_emit_own_host());
     return r;
 }
 
@@ -3240,7 +3240,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_defa
     }
     fputs(") {\n", _self->ctx->host->env.out);
     fprintf(_self->ctx->host->env.out, "    %s *_self = self;\n", stype);
-    if ((!ct_semantics_ct_OwnSession_sb_begin(ct_emit_own_host(), sig->name, stype)))     {
+    if ((!ct_semantics_OwnSession_sb_begin(ct_emit_own_host(), sig->name, stype)))     {
         return _self->ctx->host->__emit_emitops_vptr->fail(_self->ctx->host, "out of memory");
     }
     ct_semantics_OwnDecl_sb_push_params(ct_emit_own_host(), sig->pnode, 1, 0);

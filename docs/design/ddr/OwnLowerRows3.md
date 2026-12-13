@@ -2,12 +2,12 @@
 
 > S0.5-02 W1；OwnershipPlanner + LowerSession，17 项。
 
-## ct_OwnSession
+## OwnSession
 
-类型：ct_OwnSession
+类型：OwnSession
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：namespace
-责任：ct_OwnSession 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnSession 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -20,14 +20,14 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 OwnPlanner。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
-C 名映射：ct_OwnSession -> ct_OwnSession。
+C 名映射：OwnSession -> OwnSession。
 
-## ct_OwnText
+## OwnText
 
-类型：ct_OwnText
+类型：OwnText
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：namespace
-责任：ct_OwnText 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnText 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -40,14 +40,14 @@ C 名映射：ct_OwnSession -> ct_OwnSession。
 为什么不是别的模式：不做额外 singleton，生命周期随 OwnPlanner。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
-C 名映射：ct_OwnText -> ct_OwnText。
+C 名映射：OwnText -> OwnText。
 
-## ct_OwnType
+## OwnType
 
-类型：ct_OwnType
+类型：OwnType
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：namespace
-责任：ct_OwnType 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnType 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -60,7 +60,7 @@ C 名映射：ct_OwnText -> ct_OwnText。
 为什么不是别的模式：不做额外 singleton，生命周期随 OwnPlanner。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
-C 名映射：ct_OwnType -> ct_OwnType。
+C 名映射：OwnType -> OwnType。
 
 ## ct_closure_binding
 

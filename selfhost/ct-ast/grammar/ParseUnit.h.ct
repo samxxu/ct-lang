@@ -55,7 +55,7 @@ pub struct ParseUnit {
 /* Pure-data input of one parse: the unit row index, the build's C-boundary
    decision for this path and the parse mode. `path` is the source spelling
    the diagnostics report. */
-pub struct ct_ParseUnitOpts {
+pub struct ParseUnitOpts {
     int  unit;
     int  c_strict;
     const char *path;
@@ -737,7 +737,7 @@ impl ct_PuUnit {
 }
 
 impl ct_PuUnit {
-    pub static int parse_unit(const char *path, const struct ct_ParseUnitOpts *opts, struct Program *out_program)
+    pub static int parse_unit(const char *path, const struct ParseUnitOpts *opts, struct Program *out_program)
 {
     struct Unit *un;
     int oc0, at0, nn;

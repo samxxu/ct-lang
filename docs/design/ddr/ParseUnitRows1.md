@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/ParseUnit.h.ct，17 项。
 
-## ct_ParseUnitOpts
+## ParseUnitOpts
 
-类型：ct_ParseUnitOpts
+类型：ParseUnitOpts
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：row
 责任：ParseUnitOpts 位于 selfhost/ct-ast/grammar/ParseUnit.h.ct；字段：int unit, int c_strict, const char *path。
@@ -20,4 +20,4 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 PuFail。
 结构后果：字段保持：int unit; int c_strict; const char *path。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ParseUnitOpts -> ct_ParseUnitOpts。
+C 名映射：ParseUnitOpts -> ParseUnitOpts。

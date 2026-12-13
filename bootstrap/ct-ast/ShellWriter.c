@@ -293,10 +293,10 @@ struct semantics_OwnPlanner;
 struct semantics_OwnRecHost;
 struct semantics_OwnRows;
 struct semantics_OwnRowsPush;
-struct semantics_ct_OwnSession;
+struct semantics_OwnSession;
 struct semantics_OwnBlock;
-struct semantics_ct_OwnText;
-struct semantics_ct_OwnType;
+struct semantics_OwnText;
+struct semantics_OwnType;
 struct semantics_OwnDecl;
 struct semantics_OwnRet;
 struct semantics_OwnFind;
@@ -360,12 +360,12 @@ struct grammar_ct_ParseGeneric;
 struct grammar_ct_ParseEnum;
 struct grammar_ct_ParseImpl;
 struct grammar_ct_ParseBody;
-struct grammar_ct_ParseTables;
-struct grammar_ct_ParseState;
+struct grammar_ParseTables;
+struct grammar_ParseState;
 struct grammar_ct_ParseDecl;
 struct grammar_ct_ParserWire;
 struct grammar_ct_ParserScratch;
-struct grammar_ct_ParseSlices;
+struct grammar_ParseSlices;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
@@ -396,7 +396,7 @@ struct emit_ShellWriter;
 struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
-struct semantics_ct_OwnTable;
+struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
@@ -435,7 +435,7 @@ struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ParseUnit;
-struct grammar_ct_ParseUnitOpts;
+struct grammar_ParseUnitOpts;
 struct grammar_ct_CNameRow;
 struct grammar_ct_PuCfg;
 struct grammar_ct_PuImports;
@@ -1934,7 +1934,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
             return 0;
         }
     }
-    base = ct_semantics_ct_OwnType_base_type_text(b);
+    base = ct_semantics_OwnType_base_type_text(b);
     if ((!base))     {
         return 0;
     }
@@ -2006,7 +2006,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    base = ct_semantics_ct_OwnType_base_type_text(b);
+    base = ct_semantics_OwnType_base_type_text(b);
     if ((!base))     {
         return 0;
     }
@@ -2098,7 +2098,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
             }
         }
     }
-    base = ct_semantics_ct_OwnType_base_type_text(b);
+    base = ct_semantics_OwnType_base_type_text(b);
     if ((!base))     {
         return 0;
     }
@@ -2327,7 +2327,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if (strchr(ctype, '*'))     {
         return 0;
     }
-    pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(ct_emit_own_host(), ctype);
+    pfx = ct_semantics_OwnText_sb_life_prefix_text(ct_emit_own_host(), ctype);
     if (pfx)     {
         if (((!retain) && ((strncmp(pfx, "Vec_", 4) == 0) || (strncmp(pfx, "Map_", 4) == 0))))         {
             fprintf(_self->ctx->host->env.out, "    if ((%s)->h != 0) (void)%s_release(%s);\n", expr, ct_emit_EmitName_export_name(pfx), expr);
@@ -2769,11 +2769,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if ((!cname))     {
         return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
     }
-    if ((!ct_semantics_ct_OwnSession_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, iname)))     {
+    if ((!ct_semantics_OwnSession_sb_begin(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, iname)))     {
         return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
     }
     {
-        const char * sub = ct_semantics_ct_OwnText_emit_gsub_type_text(ct_emit_own_host(), mret);
+        const char * sub = ct_semantics_OwnText_emit_gsub_type_text(ct_emit_own_host(), mret);
         _self->ctx->host->fails.cur_ret = (sub ? sub : ct_source_InternNs_intern(mret));
         if ((!_self->ctx->host->fails.cur_ret))         {
             return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");

@@ -249,10 +249,10 @@ struct semantics_OwnPlanner;
 struct semantics_OwnRecHost;
 struct semantics_OwnRows;
 struct semantics_OwnRowsPush;
-struct semantics_ct_OwnSession;
+struct semantics_OwnSession;
 struct semantics_OwnBlock;
-struct semantics_ct_OwnText;
-struct semantics_ct_OwnType;
+struct semantics_OwnText;
+struct semantics_OwnType;
 struct semantics_OwnDecl;
 struct semantics_OwnRet;
 struct semantics_OwnFind;
@@ -316,12 +316,12 @@ struct grammar_ct_ParseGeneric;
 struct grammar_ct_ParseEnum;
 struct grammar_ct_ParseImpl;
 struct grammar_ct_ParseBody;
-struct grammar_ct_ParseTables;
-struct grammar_ct_ParseState;
+struct grammar_ParseTables;
+struct grammar_ParseState;
 struct grammar_ct_ParseDecl;
 struct grammar_ct_ParserWire;
 struct grammar_ct_ParserScratch;
-struct grammar_ct_ParseSlices;
+struct grammar_ParseSlices;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
@@ -352,7 +352,7 @@ struct emit_ShellWriter;
 struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
-struct semantics_ct_OwnTable;
+struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
@@ -391,7 +391,7 @@ struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ParseUnit;
-struct grammar_ct_ParseUnitOpts;
+struct grammar_ParseUnitOpts;
 struct grammar_ct_CNameRow;
 struct grammar_ct_PuCfg;
 struct grammar_ct_PuImports;
@@ -828,7 +828,7 @@ struct grammar_ct_ParseBody {
     const struct grammar_ParseBodyOps_vtbl *__grammar_parsebodyops_vptr;
     const struct grammar_ParseFieldOps_vtbl *__grammar_parsefieldops_vptr;
 };
-struct grammar_ct_ParseTables {
+struct grammar_ParseTables {
     const char * * rels;
     int nrels;
     struct program_Call * calls;
@@ -839,7 +839,7 @@ struct grammar_ct_ParseTables {
     int mapcap;
     const char * ns_decl;
 };
-struct grammar_ct_ParseState {
+struct grammar_ParseState {
     int * build_mode;
     int * check_mode;
     int types_mode;
@@ -881,7 +881,7 @@ struct grammar_ct_ParserScratch {
     int npend;
     struct ast_CallTemps calltemps;
 };
-struct grammar_ct_ParseSlices {
+struct grammar_ParseSlices {
     struct grammar_ct_ParseTrait * tr;
     struct grammar_ct_ParseGeneric * gen;
     struct grammar_ct_ParseEnum * en;
@@ -891,10 +891,10 @@ struct grammar_ct_ParseSlices {
 struct grammar_Parser {
     struct grammar_ct_ParserWire wire;
     struct grammar_ct_ParserScratch scratch;
-    struct grammar_ct_ParseTables tables;
-    struct grammar_ct_ParseState state;
+    struct grammar_ParseTables tables;
+    struct grammar_ParseState state;
     struct grammar_ct_ParseDecl * decl;
-    struct grammar_ct_ParseSlices slices;
+    struct grammar_ParseSlices slices;
     const struct grammar_ParseOps_vtbl *__grammar_parseops_vptr;
     const struct grammar_ParseParamsOps_vtbl *__grammar_parseparamsops_vptr;
     const struct grammar_ParseRecordDeclOps_vtbl *__grammar_parserecorddeclops_vptr;

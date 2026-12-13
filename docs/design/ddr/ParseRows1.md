@@ -102,9 +102,9 @@ C 名映射：ct_ParseGeneric -> ct_ParseGeneric。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：ct_ParseImpl -> ct_ParseImpl。
 
-## ct_ParseSlices
+## ParseSlices
 
-类型：ct_ParseSlices
+类型：ParseSlices
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
 责任：ParseSlices 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen, struct ct_ParseEnum *en 等 5 字段。
@@ -120,11 +120,11 @@ C 名映射：ct_ParseImpl -> ct_ParseImpl。
 为什么不是别的模式：不做额外 singleton，生命周期随 Parser。
 结构后果：字段保持：struct ct_ParseTrait *tr; struct ct_ParseGeneric *gen; struct ct_ParseEnum *en; struct ct_ParseImpl *imp; struct ct_ParseBody *body。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_ParseSlices -> ct_ParseSlices。
+C 名映射：ParseSlices -> ParseSlices。
 
-## ct_ParseState
+## ParseState
 
-类型：ct_ParseState
+类型：ParseState
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
 责任：ParseState 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：int *build_mode, int *check_mode, int types_mode 等 18 字段。
@@ -140,11 +140,11 @@ C 名映射：ct_ParseSlices -> ct_ParseSlices。
 为什么不是别的模式：不做额外 singleton，生命周期随 Parser。
 结构后果：字段保持：int *build_mode; int *check_mode; int types_mode; int c_strict; const char *c_base; int unit_is_hdr; int seen_decl; int *rel_line; const char *cur_record; int field_pub; int field_col; const char *out_names[16]; int pendcap; int scan_only; int decl_pub; int slice_used; int recv_declared; int fn_base。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_ParseState -> ct_ParseState。
+C 名映射：ParseState -> ParseState。
 
-## ct_ParseTables
+## ParseTables
 
-类型：ct_ParseTables
+类型：ParseTables
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
 责任：ParseTables 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：const char **rels, int nrels, struct Call *calls 等 9 字段。
@@ -160,4 +160,4 @@ C 名映射：ct_ParseState -> ct_ParseState。
 为什么不是别的模式：不做额外 singleton，生命周期随 Parser。
 结构后果：字段保持：const char **rels; int nrels; struct Call *calls; int ncalls; int callcap; struct MapTable *maps; int nmaps; int mapcap; const char *ns_decl。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_ParseTables -> ct_ParseTables。
+C 名映射：ParseTables -> ParseTables。
