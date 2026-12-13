@@ -87,7 +87,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S3-01～S3-04：done（S3-04 REV `review-p42` PASS 2026-12-13，R2）；**S3 已收口，S4 已开工**；
 - S4-01～S4-03：done（批次代码）；S4-04：done（REV `review-p42` PASS 2026-12-13，R2）；**S4 已收口**；
 - S5-01～S5-04：done（S5-04 REV `review-p42` PASS 2026-12-13）；**S5 已收口**；但 S5.5 复核发现 owner 扫描正则漏 `*g_`，S5-02/S5-04 的 119 行证据需按宽扫重做；
-- S5.5-01～S5.5-03：done（批次代码）；S5.5-04：**FAIL**（REV 2026-12-13：owner 表/扫描 + Intern 表未 reset + typedef 静默）；**S5.5 未收口，S6 不开工**；
+- S5.5-01～S5.5-03：done（批次代码）；S5.5-04：**FAIL**（REV 2026-12-13，R2：owner phantom/uppercase + reset 按整 run）；**S5.5 未收口，S6 不开工**；
 - S6–S7：未开工；
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
 - LANG-63/67/70/71：verified。
@@ -135,7 +135,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | S5.5-01 | `#c-name` parser | DEV | **done**：`58cca2d33` 预扫描 + `s55_cname` 夹具；seed/check-ast 1895/0/6 |
 | S5.5-02 | emitter/37 个 raw C 名映射 | DEV | **done**：`7a218e76f` 指令表在 `source::Intern`（pub 自由函数），Parser/TIR/EmitHeader/EmitWriters/DeclWriter 统一映射；夹具定义/引用/接收者全 `ct_s55_foo`；seed/check-ast 1895/0/6 |
 | S5.5-03 | ABI baseline | ARCH/DEV | **done**：`p73_abi` OK、`abi_adapter` 51 checks OK；`oo-cname-abi-baseline.tsv` 未变；当前源无 `#c-name` 指令，C 符号不变 |
-| S5.5-04 | 负例 | REV | **FAIL**（REV 2026-12-13）：`check-global-owners.sh` 红（窄扫 124 vs 表 119；`g_ct_cname_buf` 被正则漏；宽扫真实 144 vs 119，缺 25，含 S5-02 既有 `*g_` 漏收）；`source::Intern` 的 `ct_dir_cname_reset` 无调用点，跨 unit/source 串味；typedef/非 struct 的 `#c-name` 静默丢弃无硬错。详见 [报告](../reviews/2026-12-13-oo-s55-rev.md) |
+| S5.5-04 | 负例 | REV | **FAIL**（REV 2026-12-13，R2）：owner 宽扫仍含 phantom `g_ct_`（`TypeInitRewrite.h.ct:46` 的 `g_ct_TypeInitRewriteNs` 被正则在大写 `T` 截断），并漏 `g_ct_PkgShaNsRec`/`g_ct_PkgStoreNsRec`/`g_ct_TypeInitRewriteNs`/`g_ct_UnitGraphNsRec`；真实 147 vs 表 144；`reset_run` 在 `br_prepare`（整 run）而非 per-unit，同 run 跨 unit 同名仍可能串味；typedef 硬诊断已修好。详见 [报告](../reviews/2026-12-13-oo-s55-rev.md) |
 
 ## 13 S6 命名（06-07～06-25）
 
