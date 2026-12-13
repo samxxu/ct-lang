@@ -2,12 +2,12 @@
 
 > S0.5-02 W1，17 项。
 
-## ct_AmalgamWriterTextNs
+## AmalgamWriterTextNs
 
-类型：ct_AmalgamWriterTextNs
+类型：AmalgamWriterTextNs
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：namespace
-责任：ct_AmalgamWriterTextNs 是 selfhost/ct-ast/build/AmalgamWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：AmalgamWriterTextNs 是 selfhost/ct-ast/build/AmalgamWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -20,11 +20,11 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 AmalgamWriterTextNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_AmalgamWriterTextNs -> ct_AmalgamWriterTextNs。
+C 名映射：AmalgamWriterTextNs -> AmalgamWriterTextNs。
 
-## ct_BlockBuilder
+## BlockBuilder
 
-类型：ct_BlockBuilder
+类型：BlockBuilder
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：session
 责任：BlockBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TbState *st, struct ct_StmtBuilder *stmts。
@@ -40,7 +40,7 @@ C 名映射：ct_AmalgamWriterTextNs -> ct_AmalgamWriterTextNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 TBuilder。
 结构后果：字段保持：struct TbState *st; struct ct_StmtBuilder *stmts。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_BlockBuilder -> ct_BlockBuilder。
+C 名映射：BlockBuilder -> BlockBuilder。
 
 ## DiagBanner
 

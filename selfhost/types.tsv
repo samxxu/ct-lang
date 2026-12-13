@@ -40,7 +40,7 @@ lex	LexView	row
 lex	TsSnap	row
 lex	ct_LexerNs	host
 ast	Arena	session
-ast	ct_ArgTemp	row
+ast	ArgTemp	row
 ast	CallTemps	host
 ast	Node	row
 ast	NodeKind	row
@@ -269,7 +269,7 @@ tir	TirFiles	row
 tir	TirPools	row
 tir	TirStats	row
 tir	Verifier	row
-tir	ct_BlockBuilder	value
+tir	BlockBuilder	value
 tir	ct_ExprBuilder	value
 tir	ct_StmtBuilder	value
 tir	TbState	session
@@ -473,8 +473,8 @@ semantics	BndTables	host
 semantics	DiagApiNs	host
 semantics	DiagWarnNs	host
 semantics	TypeInitRewriteNs	host
-semantics	ct_BuildChecksAbiNs	host
-semantics	ct_BuildChecksNs	host
+semantics	BuildChecksAbiNs	host
+semantics	BuildChecksNs	host
 program	RunOptions	row
 program	BuildCtxNs	host
 program	BuildApiNs	host
@@ -490,14 +490,14 @@ build	Tr_item	row
 build	Tr_names	row
 build	AmalgamTrim	value
 build	ct_UnitGraphNsRec	host
-build	ct_CheckBoundaryNs	host
-build	ct_BuiltinLayerNs	host
+build	CheckBoundaryNs	host
+build	BuiltinLayerNs	host
 build	ct_CstdScanNs	host
 build	ct_ModuleBoundaryNs	host
 build	ct_LowerBoundaryNs	host
 build	ct_LowerBoundaryPlanNs	host
-build	ct_AmalgamWriterScanNs	host
-build	ct_AmalgamWriterTextNs	host
+build	AmalgamWriterScanNs	host
+build	AmalgamWriterTextNs	host
 diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row

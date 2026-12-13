@@ -15,7 +15,7 @@
 import source::Pos;
 import ast::Arena;
 import ast::CallTemps;
-import ast::Arena::ct_ArgTemp as ct_ArgTemp;
+import ast::Arena::ArgTemp as ArgTemp;
 
 import tir::TModule;
 import tir::TModuleTypes::TModule as TModule;
@@ -193,7 +193,7 @@ impl LverNs1 {
         }
     }
     for (i = 0; i < grammar::ct_parser_calltemps()->nargtemp(); i++) {
-        struct ct_ArgTemp *a = grammar::ct_parser_calltemps()->argtemp_at( i);
+        struct ArgTemp *a = grammar::ct_parser_calltemps()->argtemp_at( i);
         const char *nm;
         if (a->call <= 0 || a->call >= ar->nnode()
             || ((*ar->node(a->call)).kind != N_CALL

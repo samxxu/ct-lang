@@ -374,7 +374,7 @@ struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
-struct ast_ct_ArgTemp;
+struct ast_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprTypeTextNs;
@@ -585,7 +585,7 @@ struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
-struct build_ct_BuiltinLayerNs;
+struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
@@ -594,8 +594,8 @@ struct program_Program;
 struct program_BuildTextNs;
 struct program_BuildApiNs;
 struct program_BuildApi;
-struct build_ct_AmalgamWriterScanNs;
-struct build_ct_AmalgamWriterTextNs;
+struct build_AmalgamWriterScanNs;
+struct build_AmalgamWriterTextNs;
 struct build_Amal_buf;
 struct build_Amal_item;
 struct build_Amal_list;
@@ -615,8 +615,8 @@ struct program_BuildCtx;
 struct semantics_DiagApiNs;
 struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
-struct semantics_ct_BuildChecksAbiNs;
-struct semantics_ct_BuildChecksNs;
+struct semantics_BuildChecksAbiNs;
+struct semantics_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
@@ -635,7 +635,7 @@ struct semantics_BndTables;
 struct semantics_CheckEntry;
 struct semantics_CheckOpts;
 struct semantics_CheckPoint;
-struct build_ct_CheckBoundaryNs;
+struct build_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_Tnode;
 struct tir_Lneed;
@@ -673,7 +673,7 @@ struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
-struct tir_ct_BlockBuilder;
+struct tir_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
 struct lir_HoistRef;
@@ -797,7 +797,7 @@ const struct tir_ExprTargetOps_vtbl ct_tir_ct_ExprBuilder_tir_ExprTargetOps_vtab
 const struct tir_ExprBuilderOps_vtbl ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_vtable;
 const struct tir_StmtDeclOps_vtbl ct_tir_ct_StmtBuilder_tir_StmtDeclOps_vtable;
 const struct tir_StmtBuilderOps_vtbl ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_vtable;
-const struct tir_BlockBuilderOps_vtbl ct_tir_ct_BlockBuilder_tir_BlockBuilderOps_vtable;
+const struct tir_BlockBuilderOps_vtbl ct_tir_BlockBuilder_tir_BlockBuilderOps_vtable;
 const struct tir_TBuilderOps_vtbl ct_tir_TBuilder_tir_TBuilderOps_vtable;
 const struct tir_TBuilderDeclOps_vtbl ct_tir_TBuilder_tir_TBuilderDeclOps_vtable;
 
@@ -816,7 +816,7 @@ static __attribute__((unused)) struct tir_TBuilder tir_g_tb = { .__tir_tbuildero
         .exprs.__tir_exprbuilderops_vptr = &ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_vtable,
         .stmts.__tir_stmtdeclops_vptr = &ct_tir_ct_StmtBuilder_tir_StmtDeclOps_vtable,
         .stmts.__tir_stmtbuilderops_vptr = &ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_vtable,
-        .blocks.__tir_blockbuilderops_vptr = &ct_tir_ct_BlockBuilder_tir_BlockBuilderOps_vtable };
+        .blocks.__tir_blockbuilderops_vptr = &ct_tir_BlockBuilder_tir_BlockBuilderOps_vtable };
 static struct tir_TirEntry tir_g_tirentry;
 /* selfhost/ct-ast/tir/TBuilder.h.ct:491 */
 static __attribute__((unused)) int ct_tir_TbState_tir_TbStateOps_reserve(void *self, void * * slot, int * cap, int need, int row) {
@@ -2675,7 +2675,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
     struct tir_TbState * st = _self->st;
     struct tir_ct_TypeBuilder * types = _self->types;
     struct tir_ct_ExprBuilder * exprs = _self->exprs;
-    struct tir_ct_BlockBuilder * blocks = _self->blocks;
+    struct tir_BlockBuilder * blocks = _self->blocks;
     struct ast_Arena * ar;
     struct tir_TModule * m;
     int k;
@@ -3161,8 +3161,8 @@ const struct tir_StmtBuilderOps_vtbl ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_vt
 };
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:2380 */
-static __attribute__((unused)) int ct_tir_ct_BlockBuilder_tir_BlockBuilderOps_block(void *self, int n, int kind) {
-    struct tir_ct_BlockBuilder *_self = self;
+static __attribute__((unused)) int ct_tir_BlockBuilder_tir_BlockBuilderOps_block(void *self, int n, int kind) {
+    struct tir_BlockBuilder *_self = self;
     struct tir_TbState * st = _self->st;
     struct tir_ct_StmtBuilder * stmts = _self->stmts;
     struct ast_Arena * ar;
@@ -3210,8 +3210,8 @@ static __attribute__((unused)) int ct_tir_ct_BlockBuilder_tir_BlockBuilderOps_bl
     return sid;
 }
 
-const struct tir_BlockBuilderOps_vtbl ct_tir_ct_BlockBuilder_tir_BlockBuilderOps_vtable = {
-    .block = ct_tir_ct_BlockBuilder_tir_BlockBuilderOps_block
+const struct tir_BlockBuilderOps_vtbl ct_tir_BlockBuilder_tir_BlockBuilderOps_vtable = {
+    .block = ct_tir_BlockBuilder_tir_BlockBuilderOps_block
 };
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:2422 */
@@ -3221,7 +3221,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_build(void *s
     struct tir_ct_TypeBuilder * types = (&_self->types);
     struct tir_ct_ExprBuilder * exprs = (&_self->exprs);
     struct tir_ct_StmtBuilder * stmts = (&_self->stmts);
-    struct tir_ct_BlockBuilder * blocks = (&_self->blocks);
+    struct tir_BlockBuilder * blocks = (&_self->blocks);
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     struct tir_TModule * m;
     struct tir_Tmark mark;

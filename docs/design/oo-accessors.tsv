@@ -76,7 +76,7 @@ ct_impls	ImplOps	StructImpl	behavior	selfhost/ct-ast/symbols/Symbols.h.ct	4210
 ct_adts	AdtOps	Adt	behavior	selfhost/ct-ast/symbols/Symbols.h.ct	4454
 node	Arena	Node	behavior	selfhost/ct-ast/ast/Arena.h.ct	274
 strpool_get	ct_StrPoolNs	StrPool	behavior	selfhost/ct-ast/ast/StrPool.h.ct	31
-argtemp_at	CallTemps	ct_ArgTemp	behavior	selfhost/ct-ast/ast/CallTemps.h.ct	79
+argtemp_at	CallTemps	ArgTemp	behavior	selfhost/ct-ast/ast/CallTemps.h.ct	79
 outconv_at	CallTemps	ct_OutConv	behavior	selfhost/ct-ast/ast/CallTemps.h.ct	85
 map_at	EntryMap	MapTable	behavior	selfhost/ct-ast/emit/EntryWriter.h.ct	160
 call_at	EntryMap	Call	behavior	selfhost/ct-ast/emit/EntryWriter.h.ct	172

@@ -1,6 +1,6 @@
 # REF-1 W6d: one module directory, one declaration (D-040 D2).
 module = "tir"
 owns = ["TBuilder.h.ct", "TGraph.h.ct", "TModule.h.ct", "TModuleTypes.h.ct", "Verifier.h.ct"]
-types = ["BuildContext", "TBuilder", "TExprKind", "TGraph", "TModule", "TModuleTypes", "TirAdt", "TirBody", "TirFiles", "TirPools", "TirStats", "TStmtKind", "ct_BlockBuilder", "ct_ExprBuilder", "ct_StmtBuilder", "TbState", "ct_TypeBuilder", "Layers", "Lneed", "Tadt", "Tadtfield", "Tadvariant", "Tcleanup", "Tdecl", "Tedge", "Texpr", "Tfieldinfo", "Tinst", "Tmark", "Tmember", "Tnode", "Troot", "Tscope", "Tspan", "Tstmt", "Tstruct", "Ttype", "Tunit", "Tvar", "Verifier"]
+types = ["BuildContext", "TBuilder", "TExprKind", "TGraph", "TModule", "TModuleTypes", "TirAdt", "TirBody", "TirFiles", "TirPools", "TirStats", "TStmtKind", "BlockBuilder", "ct_ExprBuilder", "ct_StmtBuilder", "TbState", "ct_TypeBuilder", "Layers", "Lneed", "Tadt", "Tadtfield", "Tadvariant", "Tcleanup", "Tdecl", "Tedge", "Texpr", "Tfieldinfo", "Tinst", "Tmark", "Tmember", "Tnode", "Troot", "Tscope", "Tspan", "Tstmt", "Tstruct", "Ttype", "Tunit", "Tvar", "Verifier"]
 exports = ["ct_tir_*", "TModule", "Verifier"]
 deps = ["ast", "program", "semantics", "source", "symbols"]

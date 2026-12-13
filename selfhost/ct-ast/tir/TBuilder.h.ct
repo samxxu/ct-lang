@@ -453,7 +453,7 @@ pub struct TbState {
 pub struct ct_TypeBuilder;
 pub struct ct_ExprBuilder;
 pub struct ct_StmtBuilder;
-pub struct ct_BlockBuilder;
+pub struct BlockBuilder;
 
 pub struct ct_TypeBuilder {
     struct TbState *st;
@@ -469,10 +469,10 @@ pub struct ct_StmtBuilder {
     struct TbState *st;
     struct ct_TypeBuilder *types;
     struct ct_ExprBuilder *exprs;
-    struct ct_BlockBuilder *blocks;
+    struct BlockBuilder *blocks;
 } use StmtDeclOps, StmtBuilderOps;
 
-pub struct ct_BlockBuilder {
+pub struct BlockBuilder {
     struct TbState *st;
     struct ct_StmtBuilder *stmts;
 } use BlockBuilderOps;
@@ -483,7 +483,7 @@ pub struct TBuilder {
     struct ct_TypeBuilder types;
     struct ct_ExprBuilder exprs;
     struct ct_StmtBuilder stmts;
-    struct ct_BlockBuilder blocks;
+    struct BlockBuilder blocks;
 } use TBuilderOps, TBuilderDeclOps;
 
 
@@ -1962,7 +1962,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
         struct TbState *st = self->st;
         struct ct_TypeBuilder *types = self->types;
         struct ct_ExprBuilder *exprs = self->exprs;
-        struct ct_BlockBuilder *blocks = self->blocks;
+        struct BlockBuilder *blocks = self->blocks;
         struct Arena *ar;
         struct TModule *m;
         int k, sid, c, t, saved, kind;
@@ -2375,7 +2375,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
 
 }
 
-impl BlockBuilderOps for ct_BlockBuilder {
+impl BlockBuilderOps for BlockBuilder {
     /* One source block: its own TScope, statements in source order. */
     int block(int n, int kind)
     {
@@ -2425,7 +2425,7 @@ impl TBuilderOps for TBuilder {
         struct ct_TypeBuilder *types = &self->types;
         struct ct_ExprBuilder *exprs = &self->exprs;
         struct ct_StmtBuilder *stmts = &self->stmts;
-        struct ct_BlockBuilder *blocks = &self->blocks;
+        struct BlockBuilder *blocks = &self->blocks;
         struct Symbols *sym = (struct Symbols *)symp;
         struct TModule *m;
         struct Tmark mark;

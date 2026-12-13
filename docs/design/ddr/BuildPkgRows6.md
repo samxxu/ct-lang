@@ -138,7 +138,7 @@ C 名映射：RecBuffer -> RecBuffer。
 为什么是它：StmtBuilder 的职责单一，放在 StmtBuilder 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 StmtBuilder。
-结构后果：字段保持：struct TbState * st; struct ct_TypeBuilder * types; struct ct_ExprBuilder * exprs; struct ct_BlockBuilder * blocks。
+结构后果：字段保持：struct TbState * st; struct ct_TypeBuilder * types; struct ct_ExprBuilder * exprs; struct BlockBuilder * blocks。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_StmtBuilder -> ct_StmtBuilder。
 

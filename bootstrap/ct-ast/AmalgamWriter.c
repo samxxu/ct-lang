@@ -123,7 +123,7 @@ struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
-struct ast_ct_ArgTemp;
+struct ast_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprTypeTextNs;
@@ -334,7 +334,7 @@ struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
-struct build_ct_BuiltinLayerNs;
+struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
@@ -343,8 +343,8 @@ struct program_Program;
 struct program_BuildTextNs;
 struct program_BuildApiNs;
 struct program_BuildApi;
-struct build_ct_AmalgamWriterScanNs;
-struct build_ct_AmalgamWriterTextNs;
+struct build_AmalgamWriterScanNs;
+struct build_AmalgamWriterTextNs;
 struct build_Amal_buf;
 struct build_Amal_item;
 struct build_Amal_list;
@@ -364,8 +364,8 @@ struct program_BuildCtx;
 struct semantics_DiagApiNs;
 struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
-struct semantics_ct_BuildChecksAbiNs;
-struct semantics_ct_BuildChecksNs;
+struct semantics_BuildChecksAbiNs;
+struct semantics_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
@@ -384,7 +384,7 @@ struct semantics_BndTables;
 struct semantics_CheckEntry;
 struct semantics_CheckOpts;
 struct semantics_CheckPoint;
-struct build_ct_CheckBoundaryNs;
+struct build_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_Tnode;
 struct tir_Lneed;
@@ -422,7 +422,7 @@ struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
-struct tir_ct_BlockBuilder;
+struct tir_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
 struct lir_HoistRef;
@@ -562,22 +562,22 @@ int ct_build_ct_amalgam_trim_single(const char *);
 int ct_build_ct_amalgam_trim_compile(const char *);
 int ct_build_ct_amalgam_trim_user(const char *);
 int ct_build_ct_amalgam_strip_tags(const char *);
-int ct_build_ct_AmalgamWriterTextNs_amal_space(int c);
-int ct_build_ct_AmalgamWriterTextNs_amal_ident_start(int c);
-int ct_build_ct_AmalgamWriterTextNs_amal_ident(int c);
-char * ct_build_ct_AmalgamWriterTextNs_amal_dup(const char * s);
-int ct_build_ct_AmalgamWriterTextNs_norm_eq(const char * a, const char * b);
-void ct_build_ct_AmalgamWriterTextNs_strip_attr(const char * s, char * out, int cap);
-int ct_build_ct_AmalgamWriterTextNs_is_keyword(const char * s);
-int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int cap);
-int ct_build_ct_AmalgamWriterTextNs_text_is_forward(const char * text);
-int ct_build_ct_AmalgamWriterTextNs_text_is_type(const char * text);
-int ct_build_ct_AmalgamWriterTextNs_text_is_def(const char * text);
-int ct_build_ct_AmalgamWriterScanNs_seek_nl(const char * t, int len, int pos);
-int ct_build_ct_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos, int * start, int * nlen);
-int ct_build_ct_AmalgamWriterScanNs_item_copy(const char * t, int start, int nlen, char * * out);
-int ct_build_ct_AmalgamWriterScanNs_tr_is_ident_start(int c);
-int ct_build_ct_AmalgamWriterScanNs_tr_is_ident(int c);
+int ct_build_AmalgamWriterTextNs_amal_space(int c);
+int ct_build_AmalgamWriterTextNs_amal_ident_start(int c);
+int ct_build_AmalgamWriterTextNs_amal_ident(int c);
+char * ct_build_AmalgamWriterTextNs_amal_dup(const char * s);
+int ct_build_AmalgamWriterTextNs_norm_eq(const char * a, const char * b);
+void ct_build_AmalgamWriterTextNs_strip_attr(const char * s, char * out, int cap);
+int ct_build_AmalgamWriterTextNs_is_keyword(const char * s);
+int ct_build_AmalgamWriterTextNs_item_name(const char * text, char * out, int cap);
+int ct_build_AmalgamWriterTextNs_text_is_forward(const char * text);
+int ct_build_AmalgamWriterTextNs_text_is_type(const char * text);
+int ct_build_AmalgamWriterTextNs_text_is_def(const char * text);
+int ct_build_AmalgamWriterScanNs_seek_nl(const char * t, int len, int pos);
+int ct_build_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos, int * start, int * nlen);
+int ct_build_AmalgamWriterScanNs_item_copy(const char * t, int start, int nlen, char * * out);
+int ct_build_AmalgamWriterScanNs_tr_is_ident_start(int c);
+int ct_build_AmalgamWriterScanNs_tr_is_ident(int c);
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:572 */
 static void ct_build_Amal_buf_build_AmalgamBufOps_init(void *self) {
     struct build_Amal_buf *_self = self;
@@ -781,8 +781,8 @@ static int ct_build_Amal_list_build_AmalgamListOps_add(void *self, const char * 
         _self->v = nv;
         _self->cap = cap;
     }
-    _self->v[_self->n].text = ct_build_ct_AmalgamWriterTextNs_amal_dup(text);
-    _self->v[_self->n].name = ct_build_ct_AmalgamWriterTextNs_amal_dup((name ? name : ""));
+    _self->v[_self->n].text = ct_build_AmalgamWriterTextNs_amal_dup(text);
+    _self->v[_self->n].name = ct_build_AmalgamWriterTextNs_amal_dup((name ? name : ""));
     _self->v[_self->n].kind = kind;
     _self->v[_self->n].is_inst = 0;
     _self->v[_self->n].is_rt = 0;
@@ -814,9 +814,9 @@ static int ct_build_Amal_list_build_AmalgamListOps_decl_seen(void *self, const c
         return 0;
     }
     name[0] = 0;
-    ct_build_ct_AmalgamWriterTextNs_item_name(text, name, 4096);
+    ct_build_AmalgamWriterTextNs_item_name(text, name, 4096);
     for (i = 0; i < _self->n; i++)     {
-        if (ct_build_ct_AmalgamWriterTextNs_norm_eq(_self->v[i].text, text))         {
+        if (ct_build_AmalgamWriterTextNs_norm_eq(_self->v[i].text, text))         {
             return 1;
         }
         if (((name[0] && _self->v[i].name[0]) && (strcmp(_self->v[i].name, name) == 0)))         {
@@ -831,7 +831,7 @@ static int ct_build_Amal_list_build_AmalgamListOps_has_text(void *self, const ch
     struct build_Amal_list *_self = self;
     int i;
     for (i = 0; i < _self->n; i++)     {
-        if (ct_build_ct_AmalgamWriterTextNs_norm_eq(_self->v[i].text, text))         {
+        if (ct_build_AmalgamWriterTextNs_norm_eq(_self->v[i].text, text))         {
             return 1;
         }
     }
@@ -960,14 +960,14 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_include_name(void *self
     const char * q;
     const char * e;
     int n;
-    while (((*line) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*line)))))     {
+    while (((*line) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*line)))))     {
         line++;
     }
     if (strncmp(line, "#include", 8) != 0)     {
         return 0;
     }
     line += 8;
-    while (((*line) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*line)))))     {
+    while (((*line) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*line)))))     {
         line++;
     }
     if ((*line) != '"')     {
@@ -998,7 +998,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_pp_marker(void *self, c
     const char * p;
     int digits = 0;
     p = line;
-    while (((*p) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
+    while (((*p) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
         p++;
     }
     if (((p[0] != '/') || (p[1] != '*')))     {
@@ -1015,7 +1015,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_pp_marker(void *self, c
         return 0;
     }
     p--;
-    while (((p > line) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
+    while (((p > line) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
         p--;
     }
     while ((((p > line) && ((*p) >= '0')) && ((*p) <= '9')))     {
@@ -1030,7 +1030,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_pp_guard(void *self, co
     struct build_AmalgamWriter *_self = self;
     const char * p;
     p = line;
-    while (((*p) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
+    while (((*p) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
         p++;
     }
     if (((strncmp(p, "#ifndef", 7) == 0) || (strncmp(p, "#define", 7) == 0)))     {
@@ -1097,18 +1097,18 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_uses_by_value(void *sel
                 p += 5;
             }
         }
-        while (((*p) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))         {
+        while (((*p) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))         {
             p++;
         }
         o = 0;
-        while ((ct_build_ct_AmalgamWriterTextNs_amal_ident((unsigned char)((*p))) && (o < (256 - 1))))         {
+        while ((ct_build_AmalgamWriterTextNs_amal_ident((unsigned char)((*p))) && (o < (256 - 1))))         {
             tok[o++] = (*p++);
         }
         tok[o] = 0;
         if (strcmp(tok, tag) != 0)         {
             continue;
         }
-        while (((*p) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))         {
+        while (((*p) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))         {
             p++;
         }
         if ((*p) != '*')         {
@@ -1186,8 +1186,8 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterMergeOps_merge_header_to(vo
             continue;
         }
         pos = 0;
-        while ((kind = ct_build_ct_AmalgamWriterScanNs_next_item(src.p, src.len, (&pos), (&start), (&nlen))) != 0)         {
-            if (ct_build_ct_AmalgamWriterScanNs_item_copy(src.p, start, nlen, (&text)) != 0)             {
+        while ((kind = ct_build_AmalgamWriterScanNs_next_item(src.p, src.len, (&pos), (&start), (&nlen))) != 0)         {
+            if (ct_build_AmalgamWriterScanNs_item_copy(src.p, start, nlen, (&text)) != 0)             {
                 goto done;
             }
             if (kind == 1)             {
@@ -1208,10 +1208,10 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterMergeOps_merge_header_to(vo
                 free(text);
                 continue;
             }
-            if (ct_build_ct_AmalgamWriterTextNs_text_is_forward(text))             {
+            if (ct_build_AmalgamWriterTextNs_text_is_forward(text))             {
                 if ((!fwd.__build_amalgamlistops_vptr->decl_seen(&fwd, text)))                 {
                     name[0] = 0;
-                    ct_build_ct_AmalgamWriterTextNs_item_name(text, name, 4096);
+                    ct_build_AmalgamWriterTextNs_item_name(text, name, 4096);
                     if (fwd.__build_amalgamlistops_vptr->add(&fwd, text, name, 2) != 0)                     {
                         free(text);
                         goto done;
@@ -1219,9 +1219,9 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterMergeOps_merge_header_to(vo
                 }
             }
             else             {
-                if (ct_build_ct_AmalgamWriterTextNs_text_is_type(text))                 {
+                if (ct_build_AmalgamWriterTextNs_text_is_type(text))                 {
                     name[0] = 0;
-                    ct_build_ct_AmalgamWriterTextNs_item_name(text, name, 4096);
+                    ct_build_AmalgamWriterTextNs_item_name(text, name, 4096);
                     {
                         struct build_Amal_list * dst = (strchr(name, '_') ? (&inst) : (&plain));
                         if ((((!dst->__build_amalgamlistops_vptr->has_name(dst, name)) && (!plain.__build_amalgamlistops_vptr->has_name(&plain, name))) && (!inst.__build_amalgamlistops_vptr->has_name(&inst, name))))                         {
@@ -1235,7 +1235,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterMergeOps_merge_header_to(vo
                 else                 {
                     if ((!decls.__build_amalgamlistops_vptr->decl_seen(&decls, text)))                     {
                         name[0] = 0;
-                        ct_build_ct_AmalgamWriterTextNs_item_name(text, name, 4096);
+                        ct_build_AmalgamWriterTextNs_item_name(text, name, 4096);
                         if (decls.__build_amalgamlistops_vptr->add(&decls, text, name, 0) != 0)                         {
                             free(text);
                             goto done;
@@ -1336,8 +1336,8 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterMergeOps_merge_source_to(vo
             continue;
         }
         pos = 0;
-        while ((kind = ct_build_ct_AmalgamWriterScanNs_next_item(src.p, src.len, (&pos), (&start), (&nlen))) != 0)         {
-            if (ct_build_ct_AmalgamWriterScanNs_item_copy(src.p, start, nlen, (&text)) != 0)             {
+        while ((kind = ct_build_AmalgamWriterScanNs_next_item(src.p, src.len, (&pos), (&start), (&nlen))) != 0)         {
+            if (ct_build_AmalgamWriterScanNs_item_copy(src.p, start, nlen, (&text)) != 0)             {
                 goto done;
             }
             if (kind == 1)             {
@@ -1382,7 +1382,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterMergeOps_merge_source_to(vo
                 free(text);
                 continue;
             }
-            if (ct_build_ct_AmalgamWriterTextNs_text_is_type(text))             {
+            if (ct_build_AmalgamWriterTextNs_text_is_type(text))             {
                 if (runtime)                 {
                     if (_self->head->__build_amalgambufops_vptr->line(_self->head, text) != 0)                     {
                         free(text);
@@ -1400,9 +1400,9 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterMergeOps_merge_source_to(vo
                 free(text);
                 continue;
             }
-            if ((!ct_build_ct_AmalgamWriterTextNs_text_is_def(text)))             {
+            if ((!ct_build_AmalgamWriterTextNs_text_is_def(text)))             {
                 name[0] = 0;
-                ct_build_ct_AmalgamWriterTextNs_item_name(text, name, 4096);
+                ct_build_AmalgamWriterTextNs_item_name(text, name, 4096);
                 if ((runtime && (!_self->__build_amalgamwriterops_vptr->contains(_self, (*_self->userrefs), name))))                 {
                     if ((!_self->decls->__build_amalgamlistops_vptr->decl_seen(_self->decls, text)))                     {
                         if (((_self->decls->__build_amalgamlistops_vptr->add(_self->decls, text, name, 0) != 0) || (_self->prelude->__build_amalgambufops_vptr->line(_self->prelude, text) != 0)))                         {
@@ -1423,7 +1423,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterMergeOps_merge_source_to(vo
                 continue;
             }
             name[0] = 0;
-            ct_build_ct_AmalgamWriterTextNs_item_name(text, name, 4096);
+            ct_build_AmalgamWriterTextNs_item_name(text, name, 4096);
             if ((name[0] && _self->defs->__build_amalgamlistops_vptr->has_name(_self->defs, name)))             {
                 free(text);
                 continue;
@@ -1532,8 +1532,8 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterSingleOps_merge_single_head
             continue;
         }
         pos = 0;
-        while ((kind = ct_build_ct_AmalgamWriterScanNs_next_item(src.p, src.len, (&pos), (&start), (&nlen))) != 0)         {
-            if (ct_build_ct_AmalgamWriterScanNs_item_copy(src.p, start, nlen, (&text)) != 0)             {
+        while ((kind = ct_build_AmalgamWriterScanNs_next_item(src.p, src.len, (&pos), (&start), (&nlen))) != 0)         {
+            if (ct_build_AmalgamWriterScanNs_item_copy(src.p, start, nlen, (&text)) != 0)             {
                 goto done;
             }
             if (kind == 1)             {
@@ -1554,9 +1554,9 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterSingleOps_merge_single_head
                 free(text);
                 continue;
             }
-            if (ct_build_ct_AmalgamWriterTextNs_text_is_forward(text))             {
+            if (ct_build_AmalgamWriterTextNs_text_is_forward(text))             {
                 if ((!fwd.__build_amalgamlistops_vptr->decl_seen(&fwd, text)))                 {
-                    ct_build_ct_AmalgamWriterTextNs_item_name(text, name, 4096);
+                    ct_build_AmalgamWriterTextNs_item_name(text, name, 4096);
                     if (fwd.__build_amalgamlistops_vptr->add(&fwd, text, name, 2) != 0)                     {
                         free(text);
                         goto done;
@@ -1564,10 +1564,10 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterSingleOps_merge_single_head
                 }
             }
             else             {
-                if (ct_build_ct_AmalgamWriterTextNs_text_is_type(text))                 {
+                if (ct_build_AmalgamWriterTextNs_text_is_type(text))                 {
                     struct build_Amal_list * dst;
                     name[0] = 0;
-                    ct_build_ct_AmalgamWriterTextNs_item_name(text, name, 4096);
+                    ct_build_AmalgamWriterTextNs_item_name(text, name, 4096);
                     if (isrt)                     {
                         dst = (strchr(name, '_') ? (&rt_inst) : (&rt_plain));
                     }
@@ -1582,7 +1582,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterSingleOps_merge_single_head
                     }
                 }
                 else                 {
-                    ct_build_ct_AmalgamWriterTextNs_item_name(text, name, 4096);
+                    ct_build_AmalgamWriterTextNs_item_name(text, name, 4096);
                     if (((isrt && name[0]) && (!_self->__build_amalgamwriterops_vptr->contains(_self, (*_self->userrefs), name))))                     {
                         if ((!tail.__build_amalgamlistops_vptr->decl_seen(&tail, text)))                         {
                             if (tail.__build_amalgamlistops_vptr->add(&tail, text, name, 0) != 0)                             {
@@ -1903,12 +1903,12 @@ static int ct_build_Tr_names_build_TrNamesOps_add_idents(void *self, const char 
     i = 0;
     while (i < n)     {
         int j;
-        if ((!ct_build_ct_AmalgamWriterScanNs_tr_is_ident_start((unsigned char)(t[i]))))         {
+        if ((!ct_build_AmalgamWriterScanNs_tr_is_ident_start((unsigned char)(t[i]))))         {
             i++;
             continue;
         }
         j = (i + 1);
-        while (((j < n) && ct_build_ct_AmalgamWriterScanNs_tr_is_ident((unsigned char)(t[j]))))         {
+        while (((j < n) && ct_build_AmalgamWriterScanNs_tr_is_ident((unsigned char)(t[j]))))         {
             j++;
         }
         if (_self->__build_trnamesops_vptr->add(_self, (t + i), (j - i)) != 0)         {
@@ -1926,12 +1926,12 @@ static int ct_build_Tr_names_build_TrNamesOps_add_vtable_idents(void *self, cons
     i = 0;
     while (i < n)     {
         int j;
-        if ((!ct_build_ct_AmalgamWriterScanNs_tr_is_ident_start((unsigned char)(t[i]))))         {
+        if ((!ct_build_AmalgamWriterScanNs_tr_is_ident_start((unsigned char)(t[i]))))         {
             i++;
             continue;
         }
         j = (i + 1);
-        while (((j < n) && ct_build_ct_AmalgamWriterScanNs_tr_is_ident((unsigned char)(t[j]))))         {
+        while (((j < n) && ct_build_AmalgamWriterScanNs_tr_is_ident((unsigned char)(t[j]))))         {
             j++;
         }
         if ((((j - i) > 7) && (strncmp(((t + j) - 7), "_vtable", 7) == 0)))         {
@@ -1965,10 +1965,10 @@ static int ct_build_Tr_names_build_TrNamesOps_add_calls(void *self, const char *
         while (((i < n) && ((t[i] == ' ') || (t[i] == '\t'))))         {
             i++;
         }
-        if (((i < n) && ct_build_ct_AmalgamWriterScanNs_tr_is_ident_start((unsigned char)(t[i]))))         {
+        if (((i < n) && ct_build_AmalgamWriterScanNs_tr_is_ident_start((unsigned char)(t[i]))))         {
             int end = (i + 1);
             int j;
-            while (((end < n) && ct_build_ct_AmalgamWriterScanNs_tr_is_ident((unsigned char)(t[end]))))             {
+            while (((end < n) && ct_build_AmalgamWriterScanNs_tr_is_ident((unsigned char)(t[end]))))             {
                 end++;
             }
             j = end;
@@ -2000,10 +2000,10 @@ static int ct_build_Tr_names_build_TrNamesOps_word_in(void *self, const char * t
         if (strncmp((t + i), name, (size_t)(nl)) != 0)         {
             continue;
         }
-        if (((i > 0) && ct_build_ct_AmalgamWriterScanNs_tr_is_ident((unsigned char)(t[(i - 1)]))))         {
+        if (((i > 0) && ct_build_AmalgamWriterScanNs_tr_is_ident((unsigned char)(t[(i - 1)]))))         {
             continue;
         }
-        if ((((i + nl) < n) && ct_build_ct_AmalgamWriterScanNs_tr_is_ident((unsigned char)(t[(i + nl)]))))         {
+        if ((((i + nl) < n) && ct_build_AmalgamWriterScanNs_tr_is_ident((unsigned char)(t[(i + nl)]))))         {
             continue;
         }
         return 1;
@@ -2101,7 +2101,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimOps_parse(void *self, const cha
     if ((!name))     {
         return (-1);
     }
-    while ((kind = ct_build_ct_AmalgamWriterScanNs_next_item(src, n, (&pos), (&start), (&nlen))) != 0)     {
+    while ((kind = ct_build_AmalgamWriterScanNs_next_item(src, n, (&pos), (&start), (&nlen))) != 0)     {
         if (cnt >= cap)         {
             int ncap = ((cap > 0) ? (cap * 2) : 64);
             struct build_Tr_item * grown = (struct build_Tr_item *)(realloc(v, ((size_t)(ncap) * sizeof((*grown)))));
@@ -2118,15 +2118,15 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimOps_parse(void *self, const cha
         v[cnt].start = start;
         v[cnt].len = nlen;
         v[cnt].kind = kind;
-        if (ct_build_ct_AmalgamWriterScanNs_item_copy(src, start, nlen, (&text)) != 0)         {
+        if (ct_build_AmalgamWriterScanNs_item_copy(src, start, nlen, (&text)) != 0)         {
             _self->items = v;
             _self->cnt = cnt;
             _self->__build_amalgamtrimops_vptr->items_free(_self);
             return (-1);
         }
         name[0] = 0;
-        ct_build_ct_AmalgamWriterTextNs_item_name(text, name, 4096);
-        v[cnt].name = ct_build_ct_AmalgamWriterTextNs_amal_dup(name);
+        ct_build_AmalgamWriterTextNs_item_name(text, name, 4096);
+        v[cnt].name = ct_build_AmalgamWriterTextNs_amal_dup(name);
         if ((!v[cnt].name))         {
             free(text);
             _self->items = v;
@@ -2134,9 +2134,9 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimOps_parse(void *self, const cha
             _self->__build_amalgamtrimops_vptr->items_free(_self);
             return (-1);
         }
-        v[cnt].is_type = ct_build_ct_AmalgamWriterTextNs_text_is_type(text);
-        v[cnt].is_def = ct_build_ct_AmalgamWriterTextNs_text_is_def(text);
-        v[cnt].is_forward = ct_build_ct_AmalgamWriterTextNs_text_is_forward(text);
+        v[cnt].is_type = ct_build_AmalgamWriterTextNs_text_is_type(text);
+        v[cnt].is_def = ct_build_AmalgamWriterTextNs_text_is_def(text);
+        v[cnt].is_forward = ct_build_AmalgamWriterTextNs_text_is_forward(text);
         v[cnt].is_marker = ((kind == 1) && ((((nlen == 11) && (strncmp((src + start), "/*@ct-lib*/", 11) == 0)) || ((nlen == 12) && (strncmp((src + start), "/*@ct-keep*/", 12) == 0))) || ((nlen == 15) && (strncmp((src + start), "/*@ct-endkeep*/", 15) == 0))));
         v[cnt].marker_kind = ((!v[cnt].is_marker) ? 0 : ((src[(start + 6)] == 'l') ? 1 : ((src[(start + 6)] == 'e') ? 3 : 2)));
         v[cnt].is_vtable = ((name[0] && (strlen(name) > 7)) && (strcmp(((name + strlen(name)) - 7), "_vtable") == 0));
@@ -2227,7 +2227,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const char 
                 if (((_self->items[i].kind != 2) || _self->items[i].is_vtable))                 {
                     continue;
                 }
-                if (ct_build_ct_AmalgamWriterScanNs_item_copy(src, _self->items[i].start, _self->items[i].len, (&t)) != 0)                 {
+                if (ct_build_AmalgamWriterScanNs_item_copy(src, _self->items[i].start, _self->items[i].len, (&t)) != 0)                 {
                     rc = (-1);
                     goto done;
                 }
@@ -2276,7 +2276,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const char 
             if ((_self->items[i].is_vtable || (_self->items[i].kind != 2)))             {
                 continue;
             }
-            if (ct_build_ct_AmalgamWriterScanNs_item_copy(src, _self->items[i].start, _self->items[i].len, (&t)) != 0)             {
+            if (ct_build_AmalgamWriterScanNs_item_copy(src, _self->items[i].start, _self->items[i].len, (&t)) != 0)             {
                 rc = (-1);
                 goto done;
             }
@@ -2307,7 +2307,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const char 
             if (((_self->mode == 1) ? (_self->lib[i] != 0) : (_self->drop[i] != 0)))             {
                 continue;
             }
-            if (ct_build_ct_AmalgamWriterScanNs_item_copy(src, _self->items[i].start, _self->items[i].len, (&t)) != 0)             {
+            if (ct_build_AmalgamWriterScanNs_item_copy(src, _self->items[i].start, _self->items[i].len, (&t)) != 0)             {
                 rc = (-1);
                 goto done;
             }
@@ -2336,7 +2336,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const char 
                     continue;
                 }
                 if ((((((_self->items[i].kind != 2) || _self->items[i].is_type) || _self->items[i].is_forward) || (!_self->items[i].name[0])) || _self->roots->__build_trnamesops_vptr->has(_self->roots, _self->items[i].name)))                 {
-                    if (ct_build_ct_AmalgamWriterScanNs_item_copy(src, _self->items[i].start, _self->items[i].len, (&t)) != 0)                     {
+                    if (ct_build_AmalgamWriterScanNs_item_copy(src, _self->items[i].start, _self->items[i].len, (&t)) != 0)                     {
                         rc = (-1);
                         goto done;
                     }
@@ -2383,7 +2383,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const char 
             if (((!_self->vt_only) && (!_self->keep[i])))             {
                 continue;
             }
-            if (ct_build_ct_AmalgamWriterScanNs_item_copy(src, _self->items[i].start, _self->items[i].len, (&t)) != 0)             {
+            if (ct_build_AmalgamWriterScanNs_item_copy(src, _self->items[i].start, _self->items[i].len, (&t)) != 0)             {
                 rc = (-1);
                 goto done;
             }
@@ -2480,7 +2480,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimOps_run(void *self, const char 
             if (_self->keep[i])             {
                 if ((((_self->mode == 0) && _self->items[i].is_vtable) && _self->items[i].is_def))                 {
                     char * t = 0;
-                    if (ct_build_ct_AmalgamWriterScanNs_item_copy(src, start, _self->items[i].len, (&t)) != 0)                     {
+                    if (ct_build_AmalgamWriterScanNs_item_copy(src, start, _self->items[i].len, (&t)) != 0)                     {
                         rc = (-1);
                         goto done;
                     }
@@ -2594,14 +2594,14 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimVtableOps_static_fn_form(void *
     if (((((!text) || (len <= 0)) || (!name)) || (!name[0])))     {
         return 0;
     }
-    while (((i < len) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)(text[i]))))     {
+    while (((i < len) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)(text[i]))))     {
         i++;
     }
     if ((((i + 7) > len) || (strncmp((text + i), "static ", 7) != 0)))     {
         return 0;
     }
     end = len;
-    while (((end > i) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)(text[(end - 1)]))))     {
+    while (((end > i) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)(text[(end - 1)]))))     {
         end--;
     }
     i += 7;
@@ -2617,11 +2617,11 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimVtableOps_static_fn_form(void *
             continue;
         }
         j = i;
-        while (((j > 0) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)(text[(j - 1)]))))         {
+        while (((j > 0) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)(text[(j - 1)]))))         {
             j--;
         }
         k = j;
-        while (((k > 0) && ct_build_ct_AmalgamWriterTextNs_amal_ident((unsigned char)(text[(k - 1)]))))         {
+        while (((k > 0) && ct_build_AmalgamWriterTextNs_amal_ident((unsigned char)(text[(k - 1)]))))         {
             k--;
         }
         if ((((j - k) == 13) && (strncmp((text + k), "__attribute__", 13) == 0)))         {
@@ -2764,7 +2764,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimVtableOps_vtable_entry(void *se
         s++;
     }
     e = s;
-    while (((e < eq) && ct_build_ct_AmalgamWriterScanNs_tr_is_ident((unsigned char)((*e)))))     {
+    while (((e < eq) && ct_build_AmalgamWriterScanNs_tr_is_ident((unsigned char)((*e)))))     {
         e++;
     }
     if (e == s)     {
@@ -2777,7 +2777,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimVtableOps_vtable_entry(void *se
         s++;
     }
     e = s;
-    while (((e < end) && ct_build_ct_AmalgamWriterScanNs_tr_is_ident((unsigned char)((*e)))))     {
+    while (((e < end) && ct_build_AmalgamWriterScanNs_tr_is_ident((unsigned char)((*e)))))     {
         e++;
     }
     if (e == s)     {
@@ -3271,22 +3271,22 @@ const struct build_AmalgamTrimFileOps_vtbl ct_build_AmalgamTrim_build_AmalgamTri
 };
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:78 */
-int ct_build_ct_AmalgamWriterTextNs_amal_space(int c) {
+int ct_build_AmalgamWriterTextNs_amal_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\r')) || (c == '\n'));
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:86 */
-int ct_build_ct_AmalgamWriterTextNs_amal_ident_start(int c) {
+int ct_build_AmalgamWriterTextNs_amal_ident_start(int c) {
     return ((((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))) || (c == '_'));
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:94 */
-int ct_build_ct_AmalgamWriterTextNs_amal_ident(int c) {
-    return ((ct_build_ct_AmalgamWriterTextNs_amal_ident_start(c) || ((c >= '0') && (c <= '9'))) || (c == '$'));
+int ct_build_AmalgamWriterTextNs_amal_ident(int c) {
+    return ((ct_build_AmalgamWriterTextNs_amal_ident_start(c) || ((c >= '0') && (c <= '9'))) || (c == '$'));
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:106 */
-char * ct_build_ct_AmalgamWriterTextNs_amal_dup(const char * s) {
+char * ct_build_AmalgamWriterTextNs_amal_dup(const char * s) {
     size_t n;
     char * p;
     if ((!s))     {
@@ -3302,12 +3302,12 @@ char * ct_build_ct_AmalgamWriterTextNs_amal_dup(const char * s) {
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:122 */
-int ct_build_ct_AmalgamWriterTextNs_norm_eq(const char * a, const char * b) {
+int ct_build_AmalgamWriterTextNs_norm_eq(const char * a, const char * b) {
     for (; ; )     {
-        while (((*a) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*a)))))         {
+        while (((*a) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*a)))))         {
             a++;
         }
-        while (((*b) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*b)))))         {
+        while (((*b) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*b)))))         {
             b++;
         }
         if ((*a) != (*b))         {
@@ -3322,7 +3322,7 @@ int ct_build_ct_AmalgamWriterTextNs_norm_eq(const char * a, const char * b) {
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:137 */
-void ct_build_ct_AmalgamWriterTextNs_strip_attr(const char * s, char * out, int cap) {
+void ct_build_AmalgamWriterTextNs_strip_attr(const char * s, char * out, int cap) {
     int o;
     int i;
     int depth;
@@ -3332,7 +3332,7 @@ void ct_build_ct_AmalgamWriterTextNs_strip_attr(const char * s, char * out, int 
         if (strncmp((s + i), "__attribute__", 13) == 0)         {
             int j;
             j = (i + 13);
-            while ((s[j] && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)(s[j]))))             {
+            while ((s[j] && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)(s[j]))))             {
                 j++;
             }
             if (s[j] == '(')             {
@@ -3362,7 +3362,7 @@ void ct_build_ct_AmalgamWriterTextNs_strip_attr(const char * s, char * out, int 
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:173 */
-int ct_build_ct_AmalgamWriterTextNs_is_keyword(const char * s) {
+int ct_build_AmalgamWriterTextNs_is_keyword(const char * s) {
     static const char * const kw[] = {
         "static", "void", "int", "char", "long", "short", "unsigned",
         "signed", "const", "struct", "union", "enum", "inline", "extern",
@@ -3378,7 +3378,7 @@ int ct_build_ct_AmalgamWriterTextNs_is_keyword(const char * s) {
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:186 */
-int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int cap) {
+int ct_build_AmalgamWriterTextNs_item_name(const char * text, char * out, int cap) {
     char * line = ct_program_BuildApiNs_prog_alloc(4096);
     char * clean = ct_program_BuildApiNs_prog_alloc(4096);
     const char * p;
@@ -3398,7 +3398,7 @@ int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int
         return 0;
     }
     p = text;
-    while (((*p) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
+    while (((*p) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
         p++;
     }
     if (((((strncmp(p, "static struct {", 15) == 0) || (strncmp(p, "static const struct {", 21) == 0)) || (strncmp(p, "struct {", 8) == 0)) || (strncmp(p, "union {", 7) == 0)))     {
@@ -3422,11 +3422,11 @@ int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int
         }
         if (end > 0)         {
             lp = (p + end);
-            while (((*lp) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*lp)))))             {
+            while (((*lp) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*lp)))))             {
                 lp++;
             }
             o = 0;
-            while ((ct_build_ct_AmalgamWriterTextNs_amal_ident((unsigned char)((*lp))) && (o < (cap - 1))))             {
+            while ((ct_build_AmalgamWriterTextNs_amal_ident((unsigned char)((*lp))) && (o < (cap - 1))))             {
                 out[o++] = (*lp++);
             }
             out[o] = 0;
@@ -3441,9 +3441,9 @@ int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int
         n++;
     }
     line[n] = 0;
-    ct_build_ct_AmalgamWriterTextNs_strip_attr(line, clean, 4096);
+    ct_build_AmalgamWriterTextNs_strip_attr(line, clean, 4096);
     p = clean;
-    while (((*p) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
+    while (((*p) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
         p++;
     }
     paren = strchr(p, '(');
@@ -3454,27 +3454,27 @@ int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int
         last = 0;
         b = p;
         while (b < head_end)         {
-            while (((b < head_end) && (!ct_build_ct_AmalgamWriterTextNs_amal_ident_start((unsigned char)((*b))))))             {
+            while (((b < head_end) && (!ct_build_AmalgamWriterTextNs_amal_ident_start((unsigned char)((*b))))))             {
                 b++;
             }
             if (b >= head_end)             {
                 break;
             }
             i = 0;
-            while ((((b < head_end) && ct_build_ct_AmalgamWriterTextNs_amal_ident((unsigned char)((*b)))) && (i < (256 - 1))))             {
+            while ((((b < head_end) && ct_build_AmalgamWriterTextNs_amal_ident((unsigned char)((*b)))) && (i < (256 - 1))))             {
                 tok[i++] = (*b++);
             }
             tok[i] = 0;
             tokcap = i;
             (void)(tokcap);
-            if ((!ct_build_ct_AmalgamWriterTextNs_is_keyword(tok)))             {
+            if ((!ct_build_AmalgamWriterTextNs_is_keyword(tok)))             {
                 last = (b - i);
             }
         }
         if (last)         {
             o = 0;
             b = last;
-            while ((ct_build_ct_AmalgamWriterTextNs_amal_ident((unsigned char)((*b))) && (o < (cap - 1))))             {
+            while ((ct_build_AmalgamWriterTextNs_amal_ident((unsigned char)((*b))) && (o < (cap - 1))))             {
                 out[o++] = (*b++);
             }
             out[o] = 0;
@@ -3500,9 +3500,9 @@ int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int
                 i++;
                 continue;
             }
-            if (ct_build_ct_AmalgamWriterTextNs_amal_ident_start((unsigned char)(p[i])))             {
+            if (ct_build_AmalgamWriterTextNs_amal_ident_start((unsigned char)(p[i])))             {
                 int j = i;
-                while (((j < end) && ct_build_ct_AmalgamWriterTextNs_amal_ident((unsigned char)(p[j]))))                 {
+                while (((j < end) && ct_build_AmalgamWriterTextNs_amal_ident((unsigned char)(p[j]))))                 {
                     j++;
                 }
                 last = (p + i);
@@ -3514,7 +3514,7 @@ int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int
         if (last)         {
             o = 0;
             b = last;
-            while ((ct_build_ct_AmalgamWriterTextNs_amal_ident((unsigned char)((*b))) && (o < (cap - 1))))             {
+            while ((ct_build_AmalgamWriterTextNs_amal_ident((unsigned char)((*b))) && (o < (cap - 1))))             {
                 out[o++] = (*b++);
             }
             out[o] = 0;
@@ -3524,16 +3524,16 @@ int ct_build_ct_AmalgamWriterTextNs_item_name(const char * text, char * out, int
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:302 */
-int ct_build_ct_AmalgamWriterTextNs_text_is_forward(const char * text) {
+int ct_build_AmalgamWriterTextNs_text_is_forward(const char * text) {
     char * clean = ct_program_BuildApiNs_prog_alloc(4096);
     const char * p;
     int n;
     if ((!clean))     {
         return 0;
     }
-    ct_build_ct_AmalgamWriterTextNs_strip_attr(text, clean, 4096);
+    ct_build_AmalgamWriterTextNs_strip_attr(text, clean, 4096);
     p = clean;
-    while (((*p) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
+    while (((*p) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
         p++;
     }
     if ((!(((strncmp(p, "struct ", 7) == 0) || (strncmp(p, "union ", 6) == 0)) || (strncmp(p, "enum ", 5) == 0))))     {
@@ -3543,23 +3543,23 @@ int ct_build_ct_AmalgamWriterTextNs_text_is_forward(const char * text) {
         return 0;
     }
     n = (int)(strlen(p));
-    while (((n > 0) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)(p[(n - 1)]))))     {
+    while (((n > 0) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)(p[(n - 1)]))))     {
         n--;
     }
     return ((n > 0) && (p[(n - 1)] == ';'));
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:326 */
-int ct_build_ct_AmalgamWriterTextNs_text_is_type(const char * text) {
+int ct_build_AmalgamWriterTextNs_text_is_type(const char * text) {
     char * clean = ct_program_BuildApiNs_prog_alloc(4096);
     const char * p;
     int n;
     if ((!clean))     {
         return 0;
     }
-    ct_build_ct_AmalgamWriterTextNs_strip_attr(text, clean, 4096);
+    ct_build_AmalgamWriterTextNs_strip_attr(text, clean, 4096);
     p = clean;
-    while (((*p) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
+    while (((*p) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
         p++;
     }
     if ((!((((strncmp(p, "struct ", 7) == 0) || (strncmp(p, "union ", 6) == 0)) || (strncmp(p, "enum ", 5) == 0)) || (strncmp(p, "typedef ", 8) == 0))))     {
@@ -3569,24 +3569,24 @@ int ct_build_ct_AmalgamWriterTextNs_text_is_type(const char * text) {
         return 0;
     }
     n = (int)(strlen(p));
-    while (((n > 0) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)(p[(n - 1)]))))     {
+    while (((n > 0) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)(p[(n - 1)]))))     {
         n--;
     }
     return (((n >= 2) && (p[(n - 1)] == ';')) && (p[(n - 2)] == '}'));
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:348 */
-int ct_build_ct_AmalgamWriterTextNs_text_is_def(const char * text) {
+int ct_build_AmalgamWriterTextNs_text_is_def(const char * text) {
     const char * p;
     const char * end;
     const char * eq;
     const char * semi;
     p = text;
-    while (((*p) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
+    while (((*p) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))     {
         p++;
     }
     end = (p + strlen(p));
-    while (((end > p) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)(end[(-1)]))))     {
+    while (((end > p) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)(end[(-1)]))))     {
         end--;
     }
     if (end <= p)     {
@@ -3604,7 +3604,7 @@ int ct_build_ct_AmalgamWriterTextNs_text_is_def(const char * text) {
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:377 */
-int ct_build_ct_AmalgamWriterScanNs_seek_nl(const char * t, int len, int pos) {
+int ct_build_AmalgamWriterScanNs_seek_nl(const char * t, int len, int pos) {
     while (((pos < len) && (t[pos] != '\n')))     {
         pos++;
     }
@@ -3615,7 +3615,7 @@ int ct_build_ct_AmalgamWriterScanNs_seek_nl(const char * t, int len, int pos) {
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:387 */
-int ct_build_ct_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos, int * start, int * nlen) {
+int ct_build_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos, int * start, int * nlen) {
     int p;
     int s;
     int depth;
@@ -3633,7 +3633,7 @@ int ct_build_ct_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos
             return 0;
         }
         if ((((t[p] == '/') && ((p + 1) < len)) && (t[(p + 1)] == '/')))         {
-            p = ct_build_ct_AmalgamWriterScanNs_seek_nl(t, len, p);
+            p = ct_build_AmalgamWriterScanNs_seek_nl(t, len, p);
             continue;
         }
         if ((((t[p] == '/') && ((p + 1) < len)) && (t[(p + 1)] == '*')))         {
@@ -3651,7 +3651,7 @@ int ct_build_ct_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos
                 int digits = 0;
                 int colon = 0;
                 k = (p - 3);
-                while (((k > cs) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)(t[k]))))                 {
+                while (((k > cs) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)(t[k]))))                 {
                     k--;
                 }
                 while ((((k > cs) && (t[k] >= '0')) && (t[k] <= '9')))                 {
@@ -3692,7 +3692,7 @@ int ct_build_ct_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos
     }
     s = p;
     if (t[p] == '#')     {
-        p = ct_build_ct_AmalgamWriterScanNs_seek_nl(t, len, p);
+        p = ct_build_AmalgamWriterScanNs_seek_nl(t, len, p);
         (*pos) = p;
         (*start) = s;
         (*nlen) = (p - s);
@@ -3726,7 +3726,7 @@ int ct_build_ct_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos
             }
             else             {
                 if ((((c == '/') && ((p + 1) < len)) && (t[(p + 1)] == '/')))                 {
-                    p = ct_build_ct_AmalgamWriterScanNs_seek_nl(t, len, p);
+                    p = ct_build_AmalgamWriterScanNs_seek_nl(t, len, p);
                     if (((depth == 0) && ((lastcode == ';') || (lastcode == '}'))))                     {
                         break;
                     }
@@ -3743,7 +3743,7 @@ int ct_build_ct_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos
                             lastcode = c;
                         }
                         else                         {
-                            if ((!ct_build_ct_AmalgamWriterTextNs_amal_space(c)))                             {
+                            if ((!ct_build_AmalgamWriterTextNs_amal_space(c)))                             {
                                 lastcode = c;
                             }
                             if (c == '{')                             {
@@ -3773,11 +3773,11 @@ int ct_build_ct_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:511 */
-int ct_build_ct_AmalgamWriterScanNs_item_copy(const char * t, int start, int nlen, char * * out) {
+int ct_build_AmalgamWriterScanNs_item_copy(const char * t, int start, int nlen, char * * out) {
     int n;
     char * p;
     n = nlen;
-    while (((n > 0) && ct_build_ct_AmalgamWriterTextNs_amal_space((unsigned char)(t[((start + n) - 1)]))))     {
+    while (((n > 0) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)(t[((start + n) - 1)]))))     {
         n--;
     }
     p = (char *)(malloc(((size_t)(n) + 1)));
@@ -3791,13 +3791,13 @@ int ct_build_ct_AmalgamWriterScanNs_item_copy(const char * t, int start, int nle
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:529 */
-int ct_build_ct_AmalgamWriterScanNs_tr_is_ident_start(int c) {
+int ct_build_AmalgamWriterScanNs_tr_is_ident_start(int c) {
     return ((((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))) || (c == '_'));
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:537 */
-int ct_build_ct_AmalgamWriterScanNs_tr_is_ident(int c) {
-    return ((ct_build_ct_AmalgamWriterScanNs_tr_is_ident_start(c) || ((c >= '0') && (c <= '9'))) || (c == '$'));
+int ct_build_AmalgamWriterScanNs_tr_is_ident(int c) {
+    return ((ct_build_AmalgamWriterScanNs_tr_is_ident_start(c) || ((c >= '0') && (c <= '9'))) || (c == '$'));
 }
 
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:1709 */

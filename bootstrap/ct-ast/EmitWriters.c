@@ -254,7 +254,7 @@ struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
-struct ast_ct_ArgTemp;
+struct ast_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprTypeTextNs;
@@ -465,7 +465,7 @@ struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
-struct build_ct_BuiltinLayerNs;
+struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
@@ -474,8 +474,8 @@ struct program_Program;
 struct program_BuildTextNs;
 struct program_BuildApiNs;
 struct program_BuildApi;
-struct build_ct_AmalgamWriterScanNs;
-struct build_ct_AmalgamWriterTextNs;
+struct build_AmalgamWriterScanNs;
+struct build_AmalgamWriterTextNs;
 struct build_Amal_buf;
 struct build_Amal_item;
 struct build_Amal_list;
@@ -495,8 +495,8 @@ struct program_BuildCtx;
 struct semantics_DiagApiNs;
 struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
-struct semantics_ct_BuildChecksAbiNs;
-struct semantics_ct_BuildChecksNs;
+struct semantics_BuildChecksAbiNs;
+struct semantics_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
@@ -515,7 +515,7 @@ struct semantics_BndTables;
 struct semantics_CheckEntry;
 struct semantics_CheckOpts;
 struct semantics_CheckPoint;
-struct build_ct_CheckBoundaryNs;
+struct build_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_Tnode;
 struct tir_Lneed;
@@ -553,7 +553,7 @@ struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
-struct tir_ct_BlockBuilder;
+struct tir_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
 struct lir_HoistRef;
@@ -3187,7 +3187,7 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_decls(void *s
             continue;
         }
         struct ast_CallTemps * _ct_tmp185 = ct_grammar_ct_parser_calltemps();
-        struct ast_ct_ArgTemp * at = ct_ast_CallTemps_argtemp_at(_ct_tmp185, i);
+        struct ast_ArgTemp * at = ct_ast_CallTemps_argtemp_at(_ct_tmp185, i);
         fprintf(ct_host->env.out, "%s %s = ", at->type, (*ct_ast_Arena_node(ct_host->env.arena, at->temp)).text2);
         if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, at->actual) != 0)         {
             return (-1);
@@ -3210,7 +3210,7 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_releases(void
             continue;
         }
         struct ast_CallTemps * _ct_tmp186 = ct_grammar_ct_parser_calltemps();
-        struct ast_ct_ArgTemp * at = ct_ast_CallTemps_argtemp_at(_ct_tmp186, i);
+        struct ast_ArgTemp * at = ct_ast_CallTemps_argtemp_at(_ct_tmp186, i);
         pfx = ct_semantics_OwnText_sb_life_prefix_text(ct_emit_own_host(), at->type);
         if ((!pfx))         {
             continue;
@@ -3314,7 +3314,7 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_stmts(void *s
             continue;
         }
         struct ast_CallTemps * _ct_tmp189 = ct_grammar_ct_parser_calltemps();
-        struct ast_ct_ArgTemp * at = ct_ast_CallTemps_argtemp_at(_ct_tmp189, i);
+        struct ast_ArgTemp * at = ct_ast_CallTemps_argtemp_at(_ct_tmp189, i);
         if (emit_g_slices.hoist->__emit_emithoistops_vptr->hoist_receiver_now(emit_g_slices.hoist, at->actual, ind) != 0)         {
             return (-1);
         }
@@ -3355,7 +3355,7 @@ static int ct_emit_ct_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_stmts(void *s
             continue;
         }
         struct ast_CallTemps * _ct_tmp190 = ct_grammar_ct_parser_calltemps();
-        struct ast_ct_ArgTemp * at = ct_ast_CallTemps_argtemp_at(_ct_tmp190, i);
+        struct ast_ArgTemp * at = ct_ast_CallTemps_argtemp_at(_ct_tmp190, i);
         pfx = ct_semantics_OwnText_sb_life_prefix_text(ct_emit_own_host(), at->type);
         if ((!pfx))         {
             continue;
