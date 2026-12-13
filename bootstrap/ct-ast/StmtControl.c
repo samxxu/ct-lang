@@ -308,7 +308,7 @@ struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
 struct semantics_ct_OwnPlanner;
-struct semantics_ct_OwnRec;
+struct semantics_OwnRecHost;
 struct semantics_ct_OwnRows;
 struct semantics_ct_OwnRowsPush;
 struct semantics_ct_OwnSession;
@@ -345,11 +345,11 @@ struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
+struct grammar_StmtUninitHost;
+struct grammar_StmtControlHost;
+struct grammar_StmtSwitchHost;
+struct grammar_StmtLoopHost;
+struct grammar_StmtMatchHost;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
@@ -624,13 +624,13 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-const struct grammar_StmtControl_vtbl ct_grammar_ct_StmtControl_grammar_StmtControl_vtable;
+const struct grammar_StmtControl_vtbl ct_grammar_StmtControlHost_grammar_StmtControl_vtable;
 
-struct grammar_ct_StmtControl * ct_grammar_ct_StmtControlNs_host();
-static struct grammar_ct_StmtControl grammar_g_stmt_control = { .__grammar_stmtcontrol_vptr = &ct_grammar_ct_StmtControl_grammar_StmtControl_vtable };
+struct grammar_StmtControlHost * ct_grammar_ct_StmtControlNs_host();
+static struct grammar_StmtControlHost grammar_g_stmt_control = { .__grammar_stmtcontrol_vptr = &ct_grammar_StmtControlHost_grammar_StmtControl_vtable };
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:136 */
-static int ct_grammar_ct_StmtControl_grammar_StmtControl_stmt_terminates(void *self, int n) {
-    struct grammar_ct_StmtControl *_self = self;
+static int ct_grammar_StmtControlHost_grammar_StmtControl_stmt_terminates(void *self, int n) {
+    struct grammar_StmtControlHost *_self = self;
     int k;
     int m;
     if (n < 0)     {
@@ -661,8 +661,8 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_stmt_terminates(void *s
 }
 
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:158 */
-static int ct_grammar_ct_StmtControl_grammar_StmtControl_body_has_jump(void *self, int n) {
-    struct grammar_ct_StmtControl *_self = self;
+static int ct_grammar_StmtControlHost_grammar_StmtControl_body_has_jump(void *self, int n) {
+    struct grammar_StmtControlHost *_self = self;
     if (n < 0)     {
         return 0;
     }
@@ -688,8 +688,8 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_body_has_jump(void *sel
 }
 
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:173 */
-static int ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
-    struct grammar_ct_StmtControl *_self = self;
+static int ct_grammar_StmtControlHost_grammar_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
+    struct grammar_StmtControlHost *_self = self;
     if (((!_self->e->wire.ex->modes.check_mode) || ((*_self->e->wire.ex->modes.check_mode) != 2)))     {
         return 0;
     }
@@ -703,8 +703,8 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check(vo
 }
 
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:182 */
-static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_begin(void *self) {
-    struct grammar_ct_StmtControl *_self = self;
+static int ct_grammar_StmtControlHost_grammar_StmtControl_func_begin(void *self) {
+    struct grammar_StmtControlHost *_self = self;
     (void)(_self->e);
     _self->e->slices.control->nlabels = 0;
     _self->e->slices.control->ngotos = 0;
@@ -721,8 +721,8 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_begin(void *self) 
 }
 
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:199 */
-static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_end(void *self) {
-    struct grammar_ct_StmtControl *_self = self;
+static int ct_grammar_StmtControlHost_grammar_StmtControl_func_end(void *self) {
+    struct grammar_StmtControlHost *_self = self;
     int i;
     int j;
     int k;
@@ -771,16 +771,16 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_end(void *self) {
     return 0;
 }
 
-const struct grammar_StmtControl_vtbl ct_grammar_ct_StmtControl_grammar_StmtControl_vtable = {
-    .stmt_terminates = ct_grammar_ct_StmtControl_grammar_StmtControl_stmt_terminates,
-    .body_has_jump = ct_grammar_ct_StmtControl_grammar_StmtControl_body_has_jump,
-    .missing_return_check = ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check,
-    .func_begin = ct_grammar_ct_StmtControl_grammar_StmtControl_func_begin,
-    .func_end = ct_grammar_ct_StmtControl_grammar_StmtControl_func_end
+const struct grammar_StmtControl_vtbl ct_grammar_StmtControlHost_grammar_StmtControl_vtable = {
+    .stmt_terminates = ct_grammar_StmtControlHost_grammar_StmtControl_stmt_terminates,
+    .body_has_jump = ct_grammar_StmtControlHost_grammar_StmtControl_body_has_jump,
+    .missing_return_check = ct_grammar_StmtControlHost_grammar_StmtControl_missing_return_check,
+    .func_begin = ct_grammar_StmtControlHost_grammar_StmtControl_func_begin,
+    .func_end = ct_grammar_StmtControlHost_grammar_StmtControl_func_end
 };
 
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:129 */
-struct grammar_ct_StmtControl * ct_grammar_ct_StmtControlNs_host() {
+struct grammar_StmtControlHost * ct_grammar_ct_StmtControlNs_host() {
     return (&grammar_g_stmt_control);
 }
 

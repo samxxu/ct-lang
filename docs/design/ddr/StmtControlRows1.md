@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtControl.h.ct，17 项。
 
-## ct_StmtControl
+## StmtControlHost
 
-类型：ct_StmtControl
+类型：StmtControlHost
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtControl.h.ct
 分类：object
 责任：StmtControl 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtControl.h.ct；字段：struct Stmt * e, int nlabels, struct LabelRow * labels 等 8 字段。
@@ -20,4 +20,4 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 StmtControl。
 结构后果：字段保持：struct Stmt * e; int nlabels; struct LabelRow * labels; int labelcap; int f_string_local; int ngotos; struct LabelRow * gotos; int gotocap。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtControl -> ct_StmtControl。
+C 名映射：StmtControlHost -> StmtControlHost。

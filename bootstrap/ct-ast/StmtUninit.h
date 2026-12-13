@@ -245,7 +245,7 @@ struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
 struct semantics_ct_OwnPlanner;
-struct semantics_ct_OwnRec;
+struct semantics_OwnRecHost;
 struct semantics_ct_OwnRows;
 struct semantics_ct_OwnRowsPush;
 struct semantics_ct_OwnSession;
@@ -282,11 +282,11 @@ struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
+struct grammar_StmtUninitHost;
+struct grammar_StmtControlHost;
+struct grammar_StmtSwitchHost;
+struct grammar_StmtLoopHost;
+struct grammar_StmtMatchHost;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
@@ -561,10 +561,10 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-extern const struct grammar_StmtUninit_vtbl ct_grammar_ct_StmtUninit_grammar_StmtUninit_vtable;
+extern const struct grammar_StmtUninit_vtbl ct_grammar_StmtUninitHost_grammar_StmtUninit_vtable;
 
 struct grammar_ct_StmtUninitNs {
 };
-struct grammar_ct_StmtUninit * ct_grammar_ct_StmtUninitNs_host();
+struct grammar_StmtUninitHost * ct_grammar_ct_StmtUninitNs_host();
 
 #endif

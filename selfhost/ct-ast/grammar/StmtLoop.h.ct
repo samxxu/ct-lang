@@ -107,7 +107,7 @@ import grammar::StmtMatch;
 
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_StmtLoop` (layout in StmtCore.h.ct so sibling units see it; the
+   `StmtLoopHost` (layout in StmtCore.h.ct so sibling units see it; the
    instance and the methods live here). no-state: the placeholder
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
@@ -285,16 +285,16 @@ impl Stmt {
 /* R3-3: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ct_StmtLoop g_stmt_loop;
+static struct StmtLoopHost g_stmt_loop;
 
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
-   own; the instance and the role's state stay on `ct_StmtLoop`. */
+   own; the instance and the role's state stay on `StmtLoopHost`. */
 pub struct ct_StmtLoopNs {
 }
 
 impl ct_StmtLoopNs {
-    pub static struct ct_StmtLoop *host()
+    pub static struct StmtLoopHost *host()
     {
         return &g_stmt_loop;
     }
@@ -307,7 +307,7 @@ impl ct_StmtLoopNs {
    when the user never wrote `MapEntry<...>` themselves. */
 
 
-impl StmtLoop for ct_StmtLoop {
+impl StmtLoop for StmtLoopHost {
     /* Is the current token `loop` immediately followed by `(`? */
     int loop_ahead(void)
     {

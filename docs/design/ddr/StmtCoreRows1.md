@@ -67,7 +67,7 @@ C 名映射：ct_StmtJump -> ct_StmtJump。
 类型：ct_StmtSlices
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：row
-责任：StmtSlices 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct ct_StmtUninit * uninit, struct ct_StmtControl * control, struct ct_StmtSwitch * switch_ 等 11 字段。
+责任：StmtSlices 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct StmtUninitHost * uninit, struct StmtControlHost * control, struct StmtSwitchHost * switch_ 等 11 字段。
 不变量：11 个字段由 Stmt 方法写；外部只读。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -78,7 +78,7 @@ C 名映射：ct_StmtJump -> ct_StmtJump。
 为什么是它：StmtSlices 的职责单一，放在 Stmt 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Stmt。
-结构后果：字段保持：struct ct_StmtUninit * uninit; struct ct_StmtControl * control; struct ct_StmtSwitch * switch_; struct ct_StmtLoop * loop; struct ct_StmtMatch * match; struct ct_StmtDefer * defer; struct ct_StmtAgg * agg; struct ct_StmtOwn * own; struct ct_StmtBrace * brace; struct ct_StmtAssign * assign; struct ct_StmtSpecial * special。
+结构后果：字段保持：struct StmtUninitHost * uninit; struct StmtControlHost * control; struct StmtSwitchHost * switch_; struct StmtLoopHost * loop; struct StmtMatchHost * match; struct ct_StmtDefer * defer; struct ct_StmtAgg * agg; struct ct_StmtOwn * own; struct ct_StmtBrace * brace; struct ct_StmtAssign * assign; struct ct_StmtSpecial * special。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_StmtSlices -> ct_StmtSlices。
 

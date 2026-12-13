@@ -4,7 +4,7 @@ owns = ["BuildChecks.h.ct", "DiagApi.h.ct", "Memory.h.ct", "ParseBoundary.h.ct",
 types = ["BuildChecks", "DiagApi", "ParseBoundary", "BndCfg", "BndUnit", "BndScan", "BndImports", "BndTables", "TraitSlot", "TypeCheck", "TypeInfer", "TypeInitRewrite",
  "ct_TypeInfer", "ct_TypeInferBox", "ct_TypeInferIface",
  "ct_TypeInferNode", "ct_TypeInferNodeExtra", "ct_TypeInferQuery", "FldSnap", "Memory", "ct_OwnTable", "LeakState", "OwnDecision", "OwnPlaceKind", "ct_OwnPlanner",
- "ct_OwnRec", "ct_OwnRows", "ct_OwnRowsPush", "ct_OwnSession",
+ "OwnRecHost", "ct_OwnRows", "ct_OwnRowsPush", "ct_OwnSession",
  "ct_OwnBlock", "ct_OwnText", "ct_OwnType", "ct_OwnDecl",
  "ct_OwnRet", "ct_OwnFind", "ct_OwnClass", "ParseEntry", "ct_PeEntry", "CheckEntry", "CheckOpts", "CheckPoint", "StrRetain", "ct_OwnHost", "sb_block_row", "sb_field_row", "sb_live_row", "sb_local_row", "DiagApiNs", "DiagWarnNs", "ct_TypeInitRewriteNs", "ct_BuildChecksAbiNs", "ct_BuildChecksNs"]
 exports = ["CheckEntry", "OwnPlaceKind", "ct_OwnClass"]

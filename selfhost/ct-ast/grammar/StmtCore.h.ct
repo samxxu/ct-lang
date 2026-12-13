@@ -221,7 +221,7 @@ pub struct LabelRow {
    already has; `ct_` keeps them auxiliary records of this unit. */
 pub struct Stmt;
 
-pub struct ct_StmtUninit {
+pub struct StmtUninitHost {
     struct Stmt *e;
     /* PH-70-R2: per-function flow facts for the uninitialized-read check.
        S1a-0 C2n-2: each row is one interned text, so the fixed 160-byte cell
@@ -236,7 +236,7 @@ pub struct ct_StmtUninit {
 } use StmtUninit;
 
 
-pub struct ct_StmtControl {
+pub struct StmtControlHost {
     struct Stmt *e;
     /* C labels are function-scoped, so both tables are reset at every function
        (or method) body: a duplicate is caught at the second spelling, and a
@@ -259,7 +259,7 @@ pub struct ct_StmtControl {
 } use StmtControl;
 
 
-pub struct ct_StmtSwitch {
+pub struct StmtSwitchHost {
     struct Stmt *e;
     /* A switch may skip a case or fall through, so the ordered-block ownership
        rules do not hold inside one: `own` is refused while this is non-zero
@@ -272,7 +272,7 @@ pub struct ct_StmtSwitch {
 } use StmtSwitch;
 
 
-pub struct ct_StmtLoop {
+pub struct StmtLoopHost {
     struct Stmt *e;
     /* How many `loop` bodies enclose the statement being parsed. Only an inner
        `loop` inside an outer `loop` is diagnosed (D22-5): a hand-written `int i`
@@ -285,7 +285,7 @@ pub struct ct_StmtLoop {
 } use StmtLoop;
 
 
-pub struct ct_StmtMatch {
+pub struct StmtMatchHost {
     struct Stmt *e;
 
     /* LANG-29 S4 / B5: an expression-match arm block. `match_arm_pending`
@@ -341,11 +341,11 @@ pub struct ct_StmtAssign;
 pub struct ct_StmtSpecial;
 
 pub struct ct_StmtSlices {
-    struct ct_StmtUninit *uninit;
-    struct ct_StmtControl *control;
-    struct ct_StmtSwitch *switch_;
-    struct ct_StmtLoop *loop;
-    struct ct_StmtMatch *match;
+    struct StmtUninitHost *uninit;
+    struct StmtControlHost *control;
+    struct StmtSwitchHost *switch_;
+    struct StmtLoopHost *loop;
+    struct StmtMatchHost *match;
     struct ct_StmtDefer *defer;
     /* REF-3 O5: the five free-function hosts became real sub-objects. */
     struct ct_StmtAgg *agg;

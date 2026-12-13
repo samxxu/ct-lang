@@ -269,7 +269,7 @@ struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
 struct semantics_ct_OwnPlanner;
-struct semantics_ct_OwnRec;
+struct semantics_OwnRecHost;
 struct semantics_ct_OwnRows;
 struct semantics_ct_OwnRowsPush;
 struct semantics_ct_OwnSession;
@@ -306,11 +306,11 @@ struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
+struct grammar_StmtUninitHost;
+struct grammar_StmtControlHost;
+struct grammar_StmtSwitchHost;
+struct grammar_StmtLoopHost;
+struct grammar_StmtMatchHost;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
@@ -1461,7 +1461,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclTypeOps_emit_adt_
             fprintf(_self->ctx->host->env.out, "typedef char _ct_sassert%d[\n    (sizeof(struct %s) >= offsetof(struct %s, u) + sizeof(((struct %s *)0)->u)) ? 1 : -1] __attribute__((unused));"" /* %s: the payload must fit */\n", sassert_n++, tag, tag, tag, tag);
         }
     }
-    if (ct_semantics_ct_OwnRec_adt_owns(ct_emit_own_host(), adi, 0))     {
+    if (ct_semantics_OwnRecHost_adt_owns(ct_emit_own_host(), adi, 0))     {
         int link = ((adts[adi].is_pub && (_self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan) >= 0)) ? 0 : 1);
         fputs((link ? "static " : ""), _self->ctx->host->env.out);
         fprintf(_self->ctx->host->env.out, "struct %s %s_retain(struct %s *);\n", tag, ct_emit_EmitName_export_name(tag), tag);
@@ -2424,7 +2424,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                     int nadt2;
                     struct symbols_AdtTable * _ct_tmp215 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
                     adts2 = _ct_tmp215->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp215->regs->adt, (&nadt2));
-                    if ((((((ai2 >= 0) && adts2) && (ai2 < nadt2)) && (!adts2[ai2].is_template)) && ct_semantics_ct_OwnRec_adt_owns(ct_emit_own_host(), ai2, 0)))                     {
+                    if ((((((ai2 >= 0) && adts2) && (ai2 < nadt2)) && (!adts2[ai2].is_template)) && ct_semantics_OwnRecHost_adt_owns(ct_emit_own_host(), ai2, 0)))                     {
                         fprintf(_self->ctx->host->env.out, "    %s(&_self->%s);\n", ct_emit_EmitName_export_join(adts2[ai2].full, "release", ""), w11_adt_550->__symbols_structops_vptr->struct_field_at(w11_adt_550, si, fi)->name);
                         used = 1;
                     }

@@ -244,7 +244,7 @@ struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
 struct semantics_ct_OwnPlanner;
-struct semantics_ct_OwnRec;
+struct semantics_OwnRecHost;
 struct semantics_ct_OwnRows;
 struct semantics_ct_OwnRowsPush;
 struct semantics_ct_OwnSession;
@@ -281,11 +281,11 @@ struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
+struct grammar_StmtUninitHost;
+struct grammar_StmtControlHost;
+struct grammar_StmtSwitchHost;
+struct grammar_StmtLoopHost;
+struct grammar_StmtMatchHost;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
@@ -560,7 +560,7 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-extern const struct grammar_StmtLoop_vtbl ct_grammar_ct_StmtLoop_grammar_StmtLoop_vtable;
+extern const struct grammar_StmtLoop_vtbl ct_grammar_StmtLoopHost_grammar_StmtLoop_vtable;
 
 struct grammar_ct_StmtLoopNs {
 };
@@ -571,6 +571,6 @@ int ct_grammar_Stmt_range_element_bad_text(struct grammar_Stmt *, const char * t
 int ct_grammar_Stmt_range_element_bad(struct grammar_Stmt *, const char * type, const char * dims, char * why, int cap);
 int ct_grammar_Stmt_kw_paren_ahead(struct grammar_Stmt *, const char * kw);
 int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *, int aux, int inst, struct source_Pos srcpos, const char * * elem_out);
-struct grammar_ct_StmtLoop * ct_grammar_ct_StmtLoopNs_host();
+struct grammar_StmtLoopHost * ct_grammar_ct_StmtLoopNs_host();
 
 #endif

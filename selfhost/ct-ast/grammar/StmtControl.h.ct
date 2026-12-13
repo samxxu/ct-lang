@@ -107,7 +107,7 @@ import grammar::StmtSwitch;
 
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_StmtControl` (layout in StmtCore.h.ct so sibling units see it; the
+   `StmtControlHost` (layout in StmtCore.h.ct so sibling units see it; the
    instance and the methods live here). no-state: the placeholder
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
@@ -117,22 +117,22 @@ namespace grammar;
 /* R3-3: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ct_StmtControl g_stmt_control;
+static struct StmtControlHost g_stmt_control;
 
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
-   own; the instance and the role's state stay on `ct_StmtControl`. */
+   own; the instance and the role's state stay on `StmtControlHost`. */
 pub struct ct_StmtControlNs {
 }
 
 impl ct_StmtControlNs {
-    pub static struct ct_StmtControl *host()
+    pub static struct StmtControlHost *host()
     {
         return &g_stmt_control;
     }
 }
 
-impl StmtControl for ct_StmtControl {
+impl StmtControl for StmtControlHost {
     int stmt_terminates(int n)
     {
         int k, m;

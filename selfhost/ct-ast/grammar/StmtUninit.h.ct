@@ -108,7 +108,7 @@ import grammar::StmtControl;
 
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_StmtUninit` (layout in StmtCore.h.ct so sibling units see it; the
+   `StmtUninitHost` (layout in StmtCore.h.ct so sibling units see it; the
    instance and the methods live here). no-state: the placeholder
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
@@ -118,22 +118,22 @@ namespace grammar;
 /* R3-3: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ct_StmtUninit g_stmt_uninit;
+static struct StmtUninitHost g_stmt_uninit;
 
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
-   own; the instance and the role's state stay on `ct_StmtUninit`. */
+   own; the instance and the role's state stay on `StmtUninitHost`. */
 pub struct ct_StmtUninitNs {
 }
 
 impl ct_StmtUninitNs {
-    pub static struct ct_StmtUninit *host()
+    pub static struct StmtUninitHost *host()
     {
         return &g_stmt_uninit;
     }
 }
 
-impl StmtUninit for ct_StmtUninit {
+impl StmtUninit for StmtUninitHost {
     /* PH-71-R1: the base variable of a `delete` expression (`r`, `p->next`). */
     int del_base(int n, char *out, int cap)
     {

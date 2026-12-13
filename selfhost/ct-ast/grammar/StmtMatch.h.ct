@@ -109,7 +109,7 @@ import grammar::TypeChk;
 
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_StmtMatch` (layout in StmtCore.h.ct so sibling units see it; the
+   `StmtMatchHost` (layout in StmtCore.h.ct so sibling units see it; the
    instance and the methods live here). no-state: the placeholder
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
@@ -129,7 +129,7 @@ namespace grammar;
 #define PAT_K_STRUCT 2
 #define PAT_K_INT   3
 #define PAT_K_PTR   4
-static struct ct_StmtMatch g_stmt_match;
+static struct StmtMatchHost g_stmt_match;
 
 struct PatBind {
     const char *name;
@@ -580,7 +580,7 @@ pub struct ct_StmtMatchNs {
 }
 
 impl ct_StmtMatchNs {
-    pub static struct ct_StmtMatch *host()
+    pub static struct StmtMatchHost *host()
     {
         return &g_stmt_match;
     }
@@ -597,7 +597,7 @@ impl ct_StmtMatchNs {
         return source::InternNs::intern(k);
     }
 
-    pub static int ppa_variant(struct ct_StmtMatch *host, const char *type, const char *path, int kind, int adt, const char *bname, struct Pos srcpos)
+    pub static int ppa_variant(struct StmtMatchHost *host, const char *type, const char *path, int kind, int adt, const char *bname, struct Pos srcpos)
     {
         int first, last, i, rc, id;
         int line = srcpos.line, col = srcpos.col;
@@ -763,7 +763,7 @@ impl ct_StmtMatchNs {
         return -1;
     }
 
-    pub static int ppa_struct_pattern(struct ct_StmtMatch *host, const char *type, const char *path,
+    pub static int ppa_struct_pattern(struct StmtMatchHost *host, const char *type, const char *path,
                                   int kind, int si, const char *bname, struct Pos srcpos)
     {
         char msgbuf[3 * MAX_TEXT];
@@ -1414,7 +1414,7 @@ impl Stmt {
    temporary it actually declares. */
 
 
-impl StmtMatchPatternOps for ct_StmtMatch {
+impl StmtMatchPatternOps for StmtMatchHost {
     int pat_begin(int adt, const char *subject_type, int is_ptr)
     {
         ct_MatchGroupNs::pat_groups_clear(g_pat.grp, g_pat.ngrp);
@@ -1817,7 +1817,7 @@ impl StmtMatchPatternOps for ct_StmtMatch {
     }
 }
 
-impl StmtMatch for ct_StmtMatch {
+impl StmtMatch for StmtMatchHost {
     /* Turn the recorded bindings into the N_BIND -> N_DECL/N_RAW chain and
        open the arm's scope. The caller parses the body and pops the scope. */
     int pat_commit(void)
@@ -2167,7 +2167,7 @@ impl StmtMatch for ct_StmtMatch {
     }
 }
 
-impl StmtMatchExprOps for ct_StmtMatch {
+impl StmtMatchExprOps for StmtMatchHost {
     int expr_match_ahead(void)
     {
         const char *p;

@@ -237,7 +237,7 @@ struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
 struct semantics_ct_OwnPlanner;
-struct semantics_ct_OwnRec;
+struct semantics_OwnRecHost;
 struct semantics_ct_OwnRows;
 struct semantics_ct_OwnRowsPush;
 struct semantics_ct_OwnSession;
@@ -274,11 +274,11 @@ struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
+struct grammar_StmtUninitHost;
+struct grammar_StmtControlHost;
+struct grammar_StmtSwitchHost;
+struct grammar_StmtLoopHost;
+struct grammar_StmtMatchHost;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
@@ -620,7 +620,7 @@ struct semantics_ct_OwnPlanner {
     int ret_move;
     const struct semantics_OwnRec_vtbl *__semantics_ownrec_vptr;
 };
-struct semantics_ct_OwnRec {
+struct semantics_OwnRecHost {
 };
 struct semantics_ct_OwnRows {
 };
@@ -760,13 +760,13 @@ const char * ct_semantics_ct_OwnType_adt_base_type_text(struct semantics_ct_OwnH
 int ct_semantics_ct_OwnText_sb_is_tparam(struct semantics_ct_OwnHost * h, const char * raw);
 int ct_semantics_ct_OwnFind_sb_lfind(struct semantics_ct_OwnHost * h, const char * name);
 const char * ct_semantics_ct_OwnText_sb_raw_text(struct semantics_ct_OwnHost * h, int n);
-int ct_semantics_ct_OwnRec_sb_expr_is_zero(struct semantics_ct_OwnHost * h, int e);
-const char * ct_semantics_ct_OwnRec_sb_expr_type_text(struct semantics_ct_OwnHost * h, int n);
-int ct_semantics_ct_OwnRec_sb_ret_place_unsafe(struct semantics_ct_OwnHost * h, int n);
-int ct_semantics_ct_OwnRec_sb_rhs_fresh(struct semantics_ct_OwnHost * h, int n);
-int ct_semantics_ct_OwnRec_sb_rhs_place(struct semantics_ct_OwnHost * h, int n);
-int ct_semantics_ct_OwnRec_adt_owns(struct semantics_ct_OwnHost * h, int adi, int depth);
-int ct_semantics_ct_OwnRec_adt_own_kind(struct semantics_ct_OwnHost * h, const char * type, int depth);
+int ct_semantics_OwnRecHost_sb_expr_is_zero(struct semantics_ct_OwnHost * h, int e);
+const char * ct_semantics_OwnRecHost_sb_expr_type_text(struct semantics_ct_OwnHost * h, int n);
+int ct_semantics_OwnRecHost_sb_ret_place_unsafe(struct semantics_ct_OwnHost * h, int n);
+int ct_semantics_OwnRecHost_sb_rhs_fresh(struct semantics_ct_OwnHost * h, int n);
+int ct_semantics_OwnRecHost_sb_rhs_place(struct semantics_ct_OwnHost * h, int n);
+int ct_semantics_OwnRecHost_adt_owns(struct semantics_ct_OwnHost * h, int adi, int depth);
+int ct_semantics_OwnRecHost_adt_own_kind(struct semantics_ct_OwnHost * h, const char * type, int depth);
 int ct_semantics_ct_OwnText_sb_container_view(const char * method);
 int ct_semantics_ct_OwnText_sb_life_prefix_base(struct semantics_ct_OwnHost * h, const char * base);
 const char * ct_semantics_ct_OwnText_sb_life_prefix_text(struct semantics_ct_OwnHost * h, const char * type);

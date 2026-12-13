@@ -310,7 +310,7 @@ struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
 struct semantics_ct_OwnPlanner;
-struct semantics_ct_OwnRec;
+struct semantics_OwnRecHost;
 struct semantics_ct_OwnRows;
 struct semantics_ct_OwnRowsPush;
 struct semantics_ct_OwnSession;
@@ -347,11 +347,11 @@ struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
+struct grammar_StmtUninitHost;
+struct grammar_StmtControlHost;
+struct grammar_StmtSwitchHost;
+struct grammar_StmtLoopHost;
+struct grammar_StmtMatchHost;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
@@ -626,15 +626,15 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-const struct grammar_StmtSwitch_vtbl ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_vtable;
+const struct grammar_StmtSwitch_vtbl ct_grammar_StmtSwitchHost_grammar_StmtSwitch_vtable;
 
 int ct_grammar_Stmt_ensure_label_capacity(struct grammar_Stmt *, int need);
 int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *, int need);
-struct grammar_ct_StmtSwitch * ct_grammar_ct_StmtSwitchNs_host();
-static struct grammar_ct_StmtSwitch grammar_g_stmt_switch = { .__grammar_stmtswitch_vptr = &ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_vtable };
+struct grammar_StmtSwitchHost * ct_grammar_ct_StmtSwitchNs_host();
+static struct grammar_StmtSwitchHost grammar_g_stmt_switch = { .__grammar_stmtswitch_vptr = &ct_grammar_StmtSwitchHost_grammar_StmtSwitch_vtable };
 /* selfhost/ct-ast/grammar/StmtSwitch.h.ct:181 */
-static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_map_fold_num(void *self, int n, long * out) {
-    struct grammar_ct_StmtSwitch *_self = self;
+static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self, int n, long * out) {
+    struct grammar_StmtSwitchHost *_self = self;
     struct ast_Node * nd;
     long a;
     long b;
@@ -746,8 +746,8 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_map_fold_num(void *self, 
 }
 
 /* selfhost/ct-ast/grammar/StmtSwitch.h.ct:230 */
-static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *self) {
-    struct grammar_ct_StmtSwitch *_self = self;
+static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *self) {
+    struct grammar_StmtSwitchHost *_self = self;
     int blk;
     int s;
     int tail;
@@ -851,8 +851,8 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
 }
 
 /* selfhost/ct-ast/grammar/StmtSwitch.h.ct:334 */
-static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_label(void *self) {
-    struct grammar_ct_StmtSwitch *_self = self;
+static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_label(void *self) {
+    struct grammar_StmtSwitchHost *_self = self;
     int s;
     int c;
     int head;
@@ -907,8 +907,8 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_label(void *self) {
 }
 
 /* selfhost/ct-ast/grammar/StmtSwitch.h.ct:377 */
-static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_case_value(void *self) {
-    struct grammar_ct_StmtSwitch *_self = self;
+static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_case_value(void *self) {
+    struct grammar_StmtSwitchHost *_self = self;
     int e;
     int hi;
     (void)(_self->e);
@@ -936,8 +936,8 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_case_value(void *se
 }
 
 /* selfhost/ct-ast/grammar/StmtSwitch.h.ct:401 */
-static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_ahead(void *self) {
-    struct grammar_ct_StmtSwitch *_self = self;
+static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_ahead(void *self) {
+    struct grammar_StmtSwitchHost *_self = self;
     int sp;
     int sbol;
     int stok;
@@ -982,8 +982,8 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_ahead(void *self) {
 }
 
 /* selfhost/ct-ast/grammar/StmtSwitch.h.ct:433 */
-static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_find(void *self, const char * name) {
-    struct grammar_ct_StmtSwitch *_self = self;
+static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_find(void *self, const char * name) {
+    struct grammar_StmtSwitchHost *_self = self;
     int i;
     (void)(_self->e);
     for (i = 0; i < _self->e->slices.control->nlabels; i++)     {
@@ -995,8 +995,8 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_find(void *self, co
 }
 
 /* selfhost/ct-ast/grammar/StmtSwitch.h.ct:443 */
-static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label(void *self) {
-    struct grammar_ct_StmtSwitch *_self = self;
+static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_named_label(void *self) {
+    struct grammar_StmtSwitchHost *_self = self;
     int s;
     int c;
     int head;
@@ -1065,8 +1065,8 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label(void *s
 }
 
 /* selfhost/ct-ast/grammar/StmtSwitch.h.ct:498 */
-static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_goto(void *self) {
-    struct grammar_ct_StmtSwitch *_self = self;
+static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_goto(void *self) {
+    struct grammar_StmtSwitchHost *_self = self;
     int s;
     int i;
     const char * name;
@@ -1114,15 +1114,15 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_goto(void *self) {
     return s;
 }
 
-const struct grammar_StmtSwitch_vtbl ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_vtable = {
-    .map_fold_num = ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_map_fold_num,
-    .parse_switch_body = ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body,
-    .parse_label = ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_label,
-    .parse_case_value = ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_case_value,
-    .label_ahead = ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_ahead,
-    .label_find = ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_find,
-    .parse_named_label = ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label,
-    .parse_goto = ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_goto
+const struct grammar_StmtSwitch_vtbl ct_grammar_StmtSwitchHost_grammar_StmtSwitch_vtable = {
+    .map_fold_num = ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num,
+    .parse_switch_body = ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body,
+    .parse_label = ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_label,
+    .parse_case_value = ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_case_value,
+    .label_ahead = ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_ahead,
+    .label_find = ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_find,
+    .parse_named_label = ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_named_label,
+    .parse_goto = ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_goto
 };
 
 /* selfhost/ct-ast/grammar/StmtSwitch.h.ct:121 */
@@ -1182,7 +1182,7 @@ int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *self, int need) {
 }
 
 /* selfhost/ct-ast/grammar/StmtSwitch.h.ct:174 */
-struct grammar_ct_StmtSwitch * ct_grammar_ct_StmtSwitchNs_host() {
+struct grammar_StmtSwitchHost * ct_grammar_ct_StmtSwitchNs_host() {
     return (&grammar_g_stmt_switch);
 }
 

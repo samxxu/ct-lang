@@ -230,7 +230,7 @@ struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
 struct semantics_ct_OwnPlanner;
-struct semantics_ct_OwnRec;
+struct semantics_OwnRecHost;
 struct semantics_ct_OwnRows;
 struct semantics_ct_OwnRowsPush;
 struct semantics_ct_OwnSession;
@@ -267,11 +267,11 @@ struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
+struct grammar_StmtUninitHost;
+struct grammar_StmtControlHost;
+struct grammar_StmtSwitchHost;
+struct grammar_StmtLoopHost;
+struct grammar_StmtMatchHost;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
@@ -696,7 +696,7 @@ struct grammar_LabelRow {
     int path[256];
     char has[256];
 };
-struct grammar_ct_StmtUninit {
+struct grammar_StmtUninitHost {
     struct grammar_Stmt * e;
     const char * u_decl[48];
     int u_dline[48];
@@ -711,7 +711,7 @@ struct grammar_ct_StmtUninit {
     int ndel;
     const struct grammar_StmtUninit_vtbl *__grammar_stmtuninit_vptr;
 };
-struct grammar_ct_StmtControl {
+struct grammar_StmtControlHost {
     struct grammar_Stmt * e;
     int nlabels;
     struct grammar_LabelRow * labels;
@@ -722,19 +722,19 @@ struct grammar_ct_StmtControl {
     int gotocap;
     const struct grammar_StmtControl_vtbl *__grammar_stmtcontrol_vptr;
 };
-struct grammar_ct_StmtSwitch {
+struct grammar_StmtSwitchHost {
     struct grammar_Stmt * e;
     int switch_depth;
     int case_hi;
     const struct grammar_StmtSwitch_vtbl *__grammar_stmtswitch_vptr;
 };
-struct grammar_ct_StmtLoop {
+struct grammar_StmtLoopHost {
     struct grammar_Stmt * e;
     int loop_depth;
     int foreach_depth;
     const struct grammar_StmtLoop_vtbl *__grammar_stmtloop_vptr;
 };
-struct grammar_ct_StmtMatch {
+struct grammar_StmtMatchHost {
     struct grammar_Stmt * e;
     int match_arm_pending;
     int in_match_arm;
@@ -768,11 +768,11 @@ struct grammar_ct_StmtDefer {
     const struct grammar_StmtDeferOps_vtbl *__grammar_stmtdeferops_vptr;
 };
 struct grammar_ct_StmtSlices {
-    struct grammar_ct_StmtUninit * uninit;
-    struct grammar_ct_StmtControl * control;
-    struct grammar_ct_StmtSwitch * switch_;
-    struct grammar_ct_StmtLoop * loop;
-    struct grammar_ct_StmtMatch * match;
+    struct grammar_StmtUninitHost * uninit;
+    struct grammar_StmtControlHost * control;
+    struct grammar_StmtSwitchHost * switch_;
+    struct grammar_StmtLoopHost * loop;
+    struct grammar_StmtMatchHost * match;
     struct grammar_ct_StmtDefer * defer;
     struct grammar_ct_StmtAgg * agg;
     struct grammar_ct_StmtOwn * own;

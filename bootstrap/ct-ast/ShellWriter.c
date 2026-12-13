@@ -290,7 +290,7 @@ struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
 struct semantics_ct_OwnPlanner;
-struct semantics_ct_OwnRec;
+struct semantics_OwnRecHost;
 struct semantics_ct_OwnRows;
 struct semantics_ct_OwnRowsPush;
 struct semantics_ct_OwnSession;
@@ -327,11 +327,11 @@ struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
+struct grammar_StmtUninitHost;
+struct grammar_StmtControlHost;
+struct grammar_StmtSwitchHost;
+struct grammar_StmtLoopHost;
+struct grammar_StmtMatchHost;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
@@ -2162,7 +2162,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     struct symbols_AdtTable * w11_adt_472 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
     ai = w11_adt_472->__symbols_structops_vptr->adt_from_type(w11_adt_472, ctype);
     if (ai >= 0)     {
-        return ct_semantics_ct_OwnRec_adt_owns(ct_emit_own_host(), ai, depth);
+        return ct_semantics_OwnRecHost_adt_owns(ct_emit_own_host(), ai, depth);
     }
     base = ctype;
     if (strncmp(base, "struct ", 7) == 0)     {
@@ -2238,7 +2238,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         struct symbols_AdtTable * w11_adt_478 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
         int adi = w11_adt_478->__symbols_structops_vptr->adt_from_type(w11_adt_478, elem);
         if (adi >= 0)         {
-            return ct_semantics_ct_OwnRec_adt_owns(ct_emit_own_host(), adi, 0);
+            return ct_semantics_OwnRecHost_adt_owns(ct_emit_own_host(), adi, 0);
         }
     }
     if (strncmp(elem, "struct ", 7) != 0)     {

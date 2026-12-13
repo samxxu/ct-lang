@@ -308,7 +308,7 @@ struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
 struct semantics_ct_OwnPlanner;
-struct semantics_ct_OwnRec;
+struct semantics_OwnRecHost;
 struct semantics_ct_OwnRows;
 struct semantics_ct_OwnRowsPush;
 struct semantics_ct_OwnSession;
@@ -345,11 +345,11 @@ struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
+struct grammar_StmtUninitHost;
+struct grammar_StmtControlHost;
+struct grammar_StmtSwitchHost;
+struct grammar_StmtLoopHost;
+struct grammar_StmtMatchHost;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
@@ -624,7 +624,7 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-const struct grammar_StmtLoop_vtbl ct_grammar_ct_StmtLoop_grammar_StmtLoop_vtable;
+const struct grammar_StmtLoop_vtbl ct_grammar_StmtLoopHost_grammar_StmtLoop_vtable;
 
 int ct_grammar_Stmt_jump_push(struct grammar_Stmt *, int brk, int cont);
 void ct_grammar_Stmt_jump_pop(struct grammar_Stmt *, int with_cont);
@@ -633,23 +633,23 @@ int ct_grammar_Stmt_range_element_bad_text(struct grammar_Stmt *, const char * t
 int ct_grammar_Stmt_range_element_bad(struct grammar_Stmt *, const char * type, const char * dims, char * why, int cap);
 int ct_grammar_Stmt_kw_paren_ahead(struct grammar_Stmt *, const char * kw);
 int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *, int aux, int inst, struct source_Pos srcpos, const char * * elem_out);
-struct grammar_ct_StmtLoop * ct_grammar_ct_StmtLoopNs_host();
-static struct grammar_ct_StmtLoop grammar_g_stmt_loop = { .__grammar_stmtloop_vptr = &ct_grammar_ct_StmtLoop_grammar_StmtLoop_vtable };
+struct grammar_StmtLoopHost * ct_grammar_ct_StmtLoopNs_host();
+static struct grammar_StmtLoopHost grammar_g_stmt_loop = { .__grammar_stmtloop_vptr = &ct_grammar_StmtLoopHost_grammar_StmtLoop_vtable };
 /* selfhost/ct-ast/grammar/StmtLoop.h.ct:312 */
-static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_loop_ahead(void *self) {
-    struct grammar_ct_StmtLoop *_self = self;
+static int ct_grammar_StmtLoopHost_grammar_StmtLoop_loop_ahead(void *self) {
+    struct grammar_StmtLoopHost *_self = self;
     return ct_grammar_Stmt_kw_paren_ahead(_self->e, "loop");
 }
 
 /* selfhost/ct-ast/grammar/StmtLoop.h.ct:318 */
-static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_foreach_ahead(void *self) {
-    struct grammar_ct_StmtLoop *_self = self;
+static int ct_grammar_StmtLoopHost_grammar_StmtLoop_foreach_ahead(void *self) {
+    struct grammar_StmtLoopHost *_self = self;
     return ct_grammar_Stmt_kw_paren_ahead(_self->e, "foreach");
 }
 
 /* selfhost/ct-ast/grammar/StmtLoop.h.ct:323 */
-static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
-    struct grammar_ct_StmtLoop *_self = self;
+static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_loop(void *self) {
+    struct grammar_StmtLoopHost *_self = self;
     int s;
     int cnt;
     int hi;
@@ -791,8 +791,8 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
 }
 
 /* selfhost/ct-ast/grammar/StmtLoop.h.ct:483 */
-static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
-    struct grammar_ct_StmtLoop *_self = self;
+static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach(void *self) {
+    struct grammar_StmtLoopHost *_self = self;
     int s;
     int c;
     int body;
@@ -1010,8 +1010,8 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
 }
 
 /* selfhost/ct-ast/grammar/StmtLoop.h.ct:728 */
-static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_range_init_ahead(void *self) {
-    struct grammar_ct_StmtLoop *_self = self;
+static int ct_grammar_StmtLoopHost_grammar_StmtLoop_range_init_ahead(void *self) {
+    struct grammar_StmtLoopHost *_self = self;
     int sp;
     int sbol;
     int stok;
@@ -1089,8 +1089,8 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_range_init_ahead(void *self) 
 }
 
 /* selfhost/ct-ast/grammar/StmtLoop.h.ct:782 */
-static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, int n, const char * type) {
-    struct grammar_ct_StmtLoop *_self = self;
+static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_range_init(void *self, int n, const char * type) {
+    struct grammar_StmtLoopHost *_self = self;
     long start;
     long stop;
     long dim;
@@ -1185,13 +1185,13 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, 
     return e;
 }
 
-const struct grammar_StmtLoop_vtbl ct_grammar_ct_StmtLoop_grammar_StmtLoop_vtable = {
-    .loop_ahead = ct_grammar_ct_StmtLoop_grammar_StmtLoop_loop_ahead,
-    .foreach_ahead = ct_grammar_ct_StmtLoop_grammar_StmtLoop_foreach_ahead,
-    .parse_loop = ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop,
-    .parse_foreach = ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach,
-    .range_init_ahead = ct_grammar_ct_StmtLoop_grammar_StmtLoop_range_init_ahead,
-    .parse_range_init = ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init
+const struct grammar_StmtLoop_vtbl ct_grammar_StmtLoopHost_grammar_StmtLoop_vtable = {
+    .loop_ahead = ct_grammar_StmtLoopHost_grammar_StmtLoop_loop_ahead,
+    .foreach_ahead = ct_grammar_StmtLoopHost_grammar_StmtLoop_foreach_ahead,
+    .parse_loop = ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_loop,
+    .parse_foreach = ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach,
+    .range_init_ahead = ct_grammar_StmtLoopHost_grammar_StmtLoop_range_init_ahead,
+    .parse_range_init = ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_range_init
 };
 
 /* selfhost/ct-ast/grammar/StmtLoop.h.ct:117 */
@@ -1386,7 +1386,7 @@ int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *self, int aux
 }
 
 /* selfhost/ct-ast/grammar/StmtLoop.h.ct:297 */
-struct grammar_ct_StmtLoop * ct_grammar_ct_StmtLoopNs_host() {
+struct grammar_StmtLoopHost * ct_grammar_ct_StmtLoopNs_host() {
     return (&grammar_g_stmt_loop);
 }
 

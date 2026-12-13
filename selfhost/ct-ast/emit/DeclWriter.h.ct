@@ -822,7 +822,7 @@ impl DeclTypeOps for DeclWriter {
            both sides stay static. The shell writer flag only said which file was
            being written, so keying `static` off it made every exported consumer
            reference an internal symbol (`Undefined symbols`). */
-        if (semantics::ct_OwnRec::adt_owns(own_host(), adi, 0)) {
+        if (semantics::OwnRecHost::adt_owns(own_host(), adi, 0)) {
             int link = (adts[adi].is_pub && self->ctx->plan->shell_u() >= 0) ? 0 : 1;
             fputs(link ? "static " : "", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out, "struct %s %s_retain(struct %s *);\n", tag,
@@ -1714,7 +1714,7 @@ impl DeclImplOps for DeclWriter {
                         int nadt2;
                         adts2 = self->ctx->host->env.sym->adt()->regs->adt.ct_adts(&nadt2);
                         if (ai2 >= 0 && adts2 && ai2 < nadt2 && !adts2[ai2].is_template
-                            && semantics::ct_OwnRec::adt_owns(own_host(), ai2, 0)) {
+                            && semantics::OwnRecHost::adt_owns(own_host(), ai2, 0)) {
                             fprintf(self->ctx->host->env.out,
                                     "    %s(&_self->%s);\n",
                                     EmitName::export_join(adts2[ai2].full, "release", ""),

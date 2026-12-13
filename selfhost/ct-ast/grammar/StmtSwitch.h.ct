@@ -109,7 +109,7 @@ import grammar::StmtLoop;
 
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_StmtSwitch` (layout in StmtCore.h.ct so sibling units see it; the
+   `StmtSwitchHost` (layout in StmtCore.h.ct so sibling units see it; the
    instance and the methods live here). no-state: the placeholder
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
@@ -162,22 +162,22 @@ impl Stmt {
 /* R3-3: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ct_StmtSwitch g_stmt_switch;
+static struct StmtSwitchHost g_stmt_switch;
 
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
-   own; the instance and the role's state stay on `ct_StmtSwitch`. */
+   own; the instance and the role's state stay on `StmtSwitchHost`. */
 pub struct ct_StmtSwitchNs {
 }
 
 impl ct_StmtSwitchNs {
-    pub static struct ct_StmtSwitch *host()
+    pub static struct StmtSwitchHost *host()
     {
         return &g_stmt_switch;
     }
 }
 
-impl StmtSwitch for ct_StmtSwitch {
+impl StmtSwitch for StmtSwitchHost {
     int map_fold_num(int n, long *out)
 {
     struct Node *nd;

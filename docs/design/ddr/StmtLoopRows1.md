@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct，17 项。
 
-## ct_StmtLoop
+## StmtLoopHost
 
-类型：ct_StmtLoop
+类型：StmtLoopHost
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct
 分类：object
 责任：StmtLoop 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct；字段：struct Stmt * e, int loop_depth, int foreach_depth。
@@ -20,4 +20,4 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 StmtLoop。
 结构后果：字段保持：struct Stmt * e; int loop_depth; int foreach_depth。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtLoop -> ct_StmtLoop。
+C 名映射：StmtLoopHost -> StmtLoopHost。

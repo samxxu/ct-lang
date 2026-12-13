@@ -4316,7 +4316,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
                    the value was handed over, and D-056 freezes the local case as a
                    move rather than a copy. */
                 pfx = semantics::ct_OwnText::sb_life_prefix_text(own_host(), adts2[adi2].variants[v2].fields[f2].type);
-                retain = pfx && !semantics::ct_OwnRec::sb_rhs_fresh(own_host(), a2)
+                retain = pfx && !semantics::OwnRecHost::sb_rhs_fresh(own_host(), a2)
                          && (semantics::ct_OwnFind::sb_is_place(own_host(), a2)
                              || (*ct_host->env.arena->node(a2)).kind == N_RAW);
                 if (retain && (*ct_host->env.arena->node(a2)).kind == N_VAR) {
@@ -5017,7 +5017,7 @@ impl EmitCallOps for ct_EmitCall {
                 || strcmp((*ct_host->env.arena->node(n)).text2, "set_ok") == 0
                 || strcmp((*ct_host->env.arena->node(n)).text2, "set_err") == 0)
             && (*ct_host->env.arena->node(n)).a >= 0) {
-            const char *rt = semantics::ct_OwnRec::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
+            const char *rt = semantics::OwnRecHost::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
             if (rt && semantics::ct_OwnType::sb_payload_autodrop_type(own_host(), rt)) {
                 for (a0 = (*ct_host->env.arena->node(n)).b; a0 >= 0;
                      a0 = (*ct_host->env.arena->node(a0)).next)
@@ -5044,7 +5044,7 @@ impl EmitCallOps for ct_EmitCall {
             if (mname && (strcmp(mname, "push") == 0
                           || strcmp(mname, "set") == 0
                           || strcmp(mname, "put") == 0)) {
-                const char *rt = semantics::ct_OwnRec::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
+                const char *rt = semantics::OwnRecHost::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
                 /* A field receiver (`h->nested`) has no planner row; the
                    parser recorded the resolved receiver base on the node
                    (`pf_call_inherent` sets `text = ibase`, aux 9/10). */
@@ -6429,7 +6429,7 @@ impl EmitFuncOps for ct_EmitFunc {
            where the caller expects an owning `String` */
         if (srk && (*ct_host->env.arena->node(n)).a >= 0
             && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR) {
-            const char *et = semantics::ct_OwnRec::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
+            const char *et = semantics::OwnRecHost::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
             if (et
                 && EmitTextNs::view_ret(et) && !strchr(et, '*')
                 && symbols::ct_TypeTextNs::is_string_value(et) == 0)

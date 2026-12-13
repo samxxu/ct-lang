@@ -250,7 +250,7 @@ static const char *g_life_prefixes[] = {
    decision (the old `ct_OwnPlanner` row plus the singleton entry).  The
    recursive decision cluster is a trait impl on it: Ct has no method forward
    declaration, so a recursive method cannot call itself from an inherent impl.
-   `ct_OwnRec` forwards the old explicit-host spelling for every caller. */
+   `OwnRecHost` forwards the old explicit-host spelling for every caller. */
 pub trait OwnRec {
     int sb_expr_is_zero(struct ct_OwnHost *h, int e);
     const char * sb_expr_type_text(struct ct_OwnHost *h, int n);
@@ -277,7 +277,7 @@ impl ct_OwnPlanner {
     }
 }
 
-pub struct ct_OwnRec {
+pub struct OwnRecHost {
 }
 
 pub struct ct_OwnRows {
@@ -945,7 +945,7 @@ impl OwnRec for ct_OwnPlanner {
 
 }
 
-impl ct_OwnRec {
+impl OwnRecHost {
     pub static int sb_expr_is_zero(struct ct_OwnHost *h, int e)
     {
         struct ct_OwnPlanner *pl = ct_OwnPlanner::get();
@@ -1030,7 +1030,7 @@ impl ct_OwnText {
     if (ct_OwnText::sb_life_prefix_base(h, base)) return base;
     struct AdtTable *w11_adt_322 = h->sym->adt();
     ai = w11_adt_322->adt_from_type(type);
-    if (ai < 0 || !ct_OwnRec::adt_owns(h, ai, 0)) return 0;
+    if (ai < 0 || !OwnRecHost::adt_owns(h, ai, 0)) return 0;
     adts = h->sym->adt()->regs->adt.ct_adts(&n);
     if (!adts || ai >= n) return 0;
     return adts[ai].full;
@@ -1089,7 +1089,7 @@ impl ct_OwnType {
     if (ct_OwnType::sb_payload_autodrop_type(h, type)) return 1;
     struct AdtTable *w11_adt_332 = h->sym->adt();
     ai = w11_adt_332->adt_from_type(type);
-    return ai >= 0 && ct_OwnRec::adt_owns(h, ai, 0);
+    return ai >= 0 && OwnRecHost::adt_owns(h, ai, 0);
 }
 }
 
@@ -1109,7 +1109,7 @@ impl ct_OwnPlanner {
     if (smove >= 0 && !ct_OwnRows::sb_live_at(smove)->own) smove = -1;
     sretain = (srk && (*h->arena->node(node)).a >= 0 && smove < 0
                && ((((*h->arena->node(node)).sflags & 2) != 0)
-                   || !ct_OwnRec::sb_rhs_fresh(h, (*h->arena->node(node)).a)));
+                   || !OwnRecHost::sb_rhs_fresh(h, (*h->arena->node(node)).a)));
     if (sretain && (ct_OwnText::sb_container_view("get")
                     || ct_OwnText::sb_container_view("entry")
                     || ct_OwnText::sb_container_view("pop")))
@@ -1658,7 +1658,7 @@ impl ct_OwnDecl {
         && (*h->arena->node(lhs)).text2
         && (strcmp((*h->arena->node(lhs)).text2, "h") == 0
             || strcmp((*h->arena->node(lhs)).text2, "ptr") == 0)
-        && !ct_OwnRec::sb_expr_is_zero(h, rhs)) {
+        && !OwnRecHost::sb_expr_is_zero(h, rhs)) {
         /* a raw handle write adopts/aliases another owner: the local is no
            longer the release site (`view.h = d.slots.h` is the LANG-27 view
            shape; releasing it would abort on the second release). */
@@ -1675,8 +1675,8 @@ impl ct_OwnDecl {
         ct_OwnType::sb_autodrop_clear_name(h,
                                (*h->arena->node((*h->arena->node(rhs)).a)).text2);
     else {
-        const char *lt = ct_OwnRec::sb_expr_type_text(h, lhs);
-        const char *rt = ct_OwnRec::sb_expr_type_text(h, rhs);
+        const char *lt = OwnRecHost::sb_expr_type_text(h, lhs);
+        const char *rt = OwnRecHost::sb_expr_type_text(h, rhs);
         int view = rt && !ct_OwnText::sb_scalar_text(rt) && h->view_ret(rt);
         int tracked = lt && ct_OwnType::sb_value_autodrop_type(h, lt);
         /* a view of the handle reaches another variable, or an owning
@@ -1690,7 +1690,7 @@ impl ct_OwnDecl {
     if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX
         && k != N_DEREF && k != N_SLICE_INDEX) return 0;
     ct_OwnRows::own_state()->hitparam = 0;
-    t = ct_OwnRec::sb_expr_type_text(h, lhs);
+    t = OwnRecHost::sb_expr_type_text(h, lhs);
     if (!t) {
         /* LANG-29 S4 / B5: the expression-match result temporary is declared
            by the compiler's own statement expression, so it is not in the
@@ -1705,7 +1705,7 @@ impl ct_OwnDecl {
     if (!kind) {
     struct AdtTable *w11_adt_314 = h->sym->adt();
         ai = w11_adt_314->adt_from_type(t);
-        if (ai < 0 || !ct_OwnRec::adt_owns(h, ai, 0)) return 0;
+        if (ai < 0 || !OwnRecHost::adt_owns(h, ai, 0)) return 0;
     }
     if (ct_OwnRows::own_state()->hitparam) return 0;
     pfx = ct_OwnText::sb_life_prefix_text(h, t);
@@ -1938,7 +1938,7 @@ impl ct_OwnDecl {
     if (!ct_OwnText::sb_owning_struct_type(h, t)) return 0;
     init = (*h->arena->node(n)).a;
     if (init < 0) return 0;
-    if (!ct_OwnRec::sb_rhs_place(h, init)) return 0;
+    if (!OwnRecHost::sb_rhs_place(h, init)) return 0;
     return h->fail_from(h->ctx, n,
         "whole-struct declaration initialiser would shallow-copy its owning String field;"
         " initialise it from a call result or copy each owning field explicitly"
@@ -1964,7 +1964,7 @@ impl ct_OwnDecl {
        (aux 3) owns its payload copy for every owning payload type, including
        the containers and Box that an ordinary local still releases explicitly. */
     adt = !strchr(tp, '*') && (w11_adt_315->adt_from_type(tp) >= 0)
-          && ct_OwnRec::adt_owns(h, w11_adt_315->adt_from_type(tp), 0);
+          && OwnRecHost::adt_owns(h, w11_adt_315->adt_from_type(tp), 0);
     bind = ((*h->arena->node(n)).aux == 3) && ct_OwnText::sb_life_prefix_text(h, tp) != 0;
     /* LANG-43: an `Option` / `Result` value owns its payload and is released
        at its scope exit. The template spelling resolves to the concrete
@@ -2111,7 +2111,7 @@ impl ct_OwnDecl {
            the helper pair is the same one the type already uses. The copy is
            unconditional: an or-pattern's conditional initialiser is not a C
            place, but it still aliases a live payload. */
-        wrap = !dropv && (bind || (!borrowed && !ct_OwnRec::sb_rhs_fresh(h, init)
+        wrap = !dropv && (bind || (!borrowed && !OwnRecHost::sb_rhs_fresh(h, init)
                && (ct_OwnFind::sb_is_place(h, init)
                    || (ik == N_RAW
                        && h->text_place_p((*h->arena->node(init)).aux
@@ -2288,7 +2288,7 @@ impl ct_OwnType {
     if (k == N_NUM || k == N_UNARY || k == N_CAST) return 1;
     /* every non-comma binary operator is arithmetic / comparison / logical */
     if (k == N_BIN && (*h->arena->node(expr)).aux != B_COMMA) return 1;
-    t = ct_OwnRec::sb_expr_type_text(h, expr);
+    t = OwnRecHost::sb_expr_type_text(h, expr);
     return t && ct_OwnText::sb_scalar_text(t);
 }
 }
@@ -2336,7 +2336,7 @@ impl ct_OwnType {
                 (*h->arena->node((*h->arena->node(expr)).a)).text2);
         return;
     }
-    t = ct_OwnRec::sb_expr_type_text(h, expr);
+    t = OwnRecHost::sb_expr_type_text(h, expr);
     if (t) {
         if (!ct_OwnText::sb_scalar_text(t)) ct_OwnType::sb_autodrop_mark_expr(h, expr);
         return;
@@ -2399,7 +2399,7 @@ impl ct_OwnDecl {
                    for the duration of the body, exactly like a String one. */
                 ai2 = strchr(ft, '*') ? -1 : w11_adt_331->adt_from_type(ft);
                 if (symbols::ct_TypeTextNs::is_string_value(ft)
-                    || (ai2 >= 0 && ct_OwnRec::adt_owns(h, ai2, 0))
+                    || (ai2 >= 0 && OwnRecHost::adt_owns(h, ai2, 0))
                     /* SH-151: a static generic factory's payload is an owning
                        value type too (container / Box / Option / Result); it
                        takes the normal by-value protocol rather than being
@@ -2510,7 +2510,7 @@ impl ct_OwnDecl {
         }
     }
     ct_OwnRows::own_state()->hitparam = 0;
-    t = ct_OwnRec::sb_expr_type_text(h, lhs);
+    t = OwnRecHost::sb_expr_type_text(h, lhs);
     if (!t) return 0;
     /* LANG-36 S1 / SH-102: inside a built-in container instance a local
        declared as the template's type parameter (`T` / `K` / `V`) is the
@@ -2525,7 +2525,7 @@ impl ct_OwnDecl {
        place aliases an owning handle the source still owns */
     rhs = (*h->arena->node(n)).b;
     if (rhs < 0) return 0;
-    if (!ct_OwnRec::sb_rhs_place(h, rhs)) return 0;
+    if (!OwnRecHost::sb_rhs_place(h, rhs)) return 0;
     return h->fail_from(h->ctx, n,
         "whole-struct assignment would shallow-copy its owning String field;"
         " copy each owning field explicitly (for example dst.s = src.s.copy())");
@@ -2546,7 +2546,7 @@ impl ct_OwnDecl {
     t = (*h->cur_ret);
     if (!t || !t[0] || !ct_OwnText::sb_owning_struct_type(h, t)) return 0;
     rhs = (*h->arena->node(n)).a;
-    if (!ct_OwnRec::sb_ret_place_unsafe(h, rhs)) return 0;
+    if (!OwnRecHost::sb_ret_place_unsafe(h, rhs)) return 0;
     return h->fail_from(h->ctx, n,
         "whole-struct return would shallow-copy its owning String field;"
         " return a call result or copy each owning field explicitly"

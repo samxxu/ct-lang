@@ -354,7 +354,7 @@ struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
 struct semantics_ct_OwnPlanner;
-struct semantics_ct_OwnRec;
+struct semantics_OwnRecHost;
 struct semantics_ct_OwnRows;
 struct semantics_ct_OwnRowsPush;
 struct semantics_ct_OwnSession;
@@ -391,11 +391,11 @@ struct grammar_StmtScope;
 struct grammar_ct_StmtScopeNs;
 struct grammar_LabelRow;
 struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
+struct grammar_StmtUninitHost;
+struct grammar_StmtControlHost;
+struct grammar_StmtSwitchHost;
+struct grammar_StmtLoopHost;
+struct grammar_StmtMatchHost;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
@@ -4491,7 +4491,7 @@ static int ct_emit_ct_EmitExprKind_emit_EmitExprKindOps_em_expr_adtctor(void *se
                 return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "an ADT argument is missing");
             }
             pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(ct_emit_own_host(), adts2[adi2].variants[v2].fields[f2].type);
-            retain = ((pfx && (!ct_semantics_ct_OwnRec_sb_rhs_fresh(ct_emit_own_host(), a2))) && (ct_semantics_ct_OwnFind_sb_is_place(ct_emit_own_host(), a2) || ((*ct_ast_Arena_node(ct_host->env.arena, a2)).kind == N_RAW)));
+            retain = ((pfx && (!ct_semantics_OwnRecHost_sb_rhs_fresh(ct_emit_own_host(), a2))) && (ct_semantics_ct_OwnFind_sb_is_place(ct_emit_own_host(), a2) || ((*ct_ast_Arena_node(ct_host->env.arena, a2)).kind == N_RAW)));
             if ((retain && ((*ct_ast_Arena_node(ct_host->env.arena, a2)).kind == N_VAR)))             {
                 int li = ct_semantics_ct_OwnFind_sb_find(ct_emit_own_host(), (*ct_ast_Arena_node(ct_host->env.arena, a2)).text2);
                 if ((((li >= 0) && ct_semantics_ct_OwnSession_sb_adrop_row(ct_emit_own_host(), li)) && (!ct_semantics_ct_OwnSession_sb_own_row(ct_emit_own_host(), li))))                 {
@@ -5394,7 +5394,7 @@ static void ct_emit_ct_EmitCall_emit_EmitCallOps_em_mc_own_args(void *self, int 
         ct_semantics_ct_OwnType_sb_own_clear_name(ct_emit_own_host(), (*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).text2);
     }
     if ((((*ct_ast_Arena_node(ct_host->env.arena, n)).text2 && (((strcmp((*ct_ast_Arena_node(ct_host->env.arena, n)).text2, "set") == 0) || (strcmp((*ct_ast_Arena_node(ct_host->env.arena, n)).text2, "set_ok") == 0)) || (strcmp((*ct_ast_Arena_node(ct_host->env.arena, n)).text2, "set_err") == 0))) && ((*ct_ast_Arena_node(ct_host->env.arena, n)).a >= 0)))     {
-        const char * rt = ct_semantics_ct_OwnRec_sb_expr_type_text(ct_emit_own_host(), (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
+        const char * rt = ct_semantics_OwnRecHost_sb_expr_type_text(ct_emit_own_host(), (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
         if ((rt && ct_semantics_ct_OwnType_sb_payload_autodrop_type(ct_emit_own_host(), rt)))         {
             for (a0 = (*ct_ast_Arena_node(ct_host->env.arena, n)).b; a0 >= 0; a0 = (*ct_ast_Arena_node(ct_host->env.arena, a0)).next)             {
                 if ((*ct_ast_Arena_node(ct_host->env.arena, a0)).kind == N_VAR)                 {
@@ -5410,7 +5410,7 @@ static void ct_emit_ct_EmitCall_emit_EmitCallOps_em_mc_own_args(void *self, int 
         int keep_owner = 0;
         const char * mname = (*ct_ast_Arena_node(ct_host->env.arena, n)).text2;
         if ((mname && (((strcmp(mname, "push") == 0) || (strcmp(mname, "set") == 0)) || (strcmp(mname, "put") == 0))))         {
-            const char * rt = ct_semantics_ct_OwnRec_sb_expr_type_text(ct_emit_own_host(), (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
+            const char * rt = ct_semantics_OwnRecHost_sb_expr_type_text(ct_emit_own_host(), (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
             if (((!rt) && (((*ct_ast_Arena_node(ct_host->env.arena, n)).aux == 9) || ((*ct_ast_Arena_node(ct_host->env.arena, n)).aux == 10))))             {
                 rt = (*ct_ast_Arena_node(ct_host->env.arena, n)).text;
             }
@@ -6901,7 +6901,7 @@ static int ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_ret(void *self, int n, i
         }
     }
     if (((srk && ((*ct_ast_Arena_node(ct_host->env.arena, n)).a >= 0)) && ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_VAR)))     {
-        const char * et = ct_semantics_ct_OwnRec_sb_expr_type_text(ct_emit_own_host(), (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
+        const char * et = ct_semantics_OwnRecHost_sb_expr_type_text(ct_emit_own_host(), (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
         if ((((et && ct_emit_EmitTextNs_view_ret(et)) && (!strchr(et, '*'))) && (ct_symbols_ct_TypeTextNs_is_string_value(et) == 0)))         {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "cannot return a borrowed view as an owning string; call to_string()");
         }
