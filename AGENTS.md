@@ -560,7 +560,7 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 
     日期: 2026-12-13
     条款: D-087 §3 / S4–S6 facade 归零阶段的 method 归属形态
-    现状: S3 已收口 27 个 static-on-host；S4–S6 剩余 facade 允许同形态（方法落到 owner、保持 Owner::method 静态调用），不新建 namespace/facade，不新增 g_* 访问。
+    现状: S3 已收口 27 个 static-on-host；S4–S6 剩余 facade 允许同形态（方法落到 owner、保持 Owner::method 静态调用），不新建 namespace/facade，不新增业务 g_* 访问；singleton/view 自身的静态存储（如 g_lver1_state/g_lver2_view/g_lwhost1_state/g_lwhost2_view/g_check_opts）须在 S7-04 清单登记。
     理由: SH-182（P1）编译器不解析 T::get()->m() 静态调用接收者与 trait impl 自递归；逐调用点提升局部使冻结排期（110–160 DEV-day）不可完成。
     收敛: SH-182 关闭后统一转 instance，S7 前静态调用点清零；S7-04 核对清单为零。细节见 D-097。
     签字: 用户已授权（2026-12-13 对话“需要签署的就找 subagent 以 editor 进行签署”，由 EDITOR 代签）
