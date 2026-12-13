@@ -121,9 +121,9 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
-| S5-01 | 98 accessor 分类 | ARCH/DEV | view/behavior 逐项 |
+| S5-01 | 98 accessor 分类 | ARCH/DEV | **done（only-down）**：`docs/design/oo-accessors.tsv` 84 项（7 view / 77 behavior，36 host）；冻结 98 为 S3/S4 删除前旧值；`bash test/check-accessors.sh` 绿 |
 | S5-02 | 140 `g_*` owner 表 | ARCH | **done（only-down）**：`docs/design/oo-global-owners.tsv` 119 个唯一 `g_*`（128 处定义）/75 owner；`bash test/check-global-owners.sh` 绿；冻结卡 140 为 S3/S4 删除前旧值 |
-| S5-03 | const view / 写穿清零 | DEV | check-oo-view 0 |
+| S5-03 | const view / 写穿清零 | DEV | **done**：`check-oo-view --check` 六项 0（const_views=6，其余 0），S1 已落；无新代码 |
 | S5-04 | 批复核 | REV | 无新 `g_*` |
 
 ## 12 S5.5 c_name（05-17～06-04）
