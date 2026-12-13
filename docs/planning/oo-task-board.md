@@ -113,7 +113,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | --- | --- | --- | --- |
 | S4-01 | LIR facade | DEV | 4 个 facade 删除 | **done**：`ct_LmodPlanRows`→`LModule`（`7ba517c0c`）、`ct_LverNs1/2` 单例+view（`30ecf7bb1`）、`ct_LwHostNs1/2` 单例+view（`d320650d1`）；基线 D-094；seed/check-ast 1895/0/6 每批绿 |
 | S4-02 | semantics/ownership | DEV | 3 个 facade 删除 | **partial**：`ct_CheckEntryNs`→`ct_CheckOpts`（7 static，`6bcbb0776`）；余 2 个（Own*/TraitSlot 候选） |
-| S4-03 | source/build | DEV | 3 个 facade 删除 | **partial**：`ct_CcCommandNs`→`CcCommand`（`823df75fb`，D-097 static）；余 2 个（`ct_CspanNs`/`ct_UnitGraphNs`/`ct_ModuleNs`/`ct_CstdScanNs` 候选） |
+| S4-03 | source/build | DEV | 3 个 facade 删除 | **partial**：`ct_CcCommandNs`→`CcCommand`（`823df75fb`）、`ct_UnitGraphNs`→`UnitGraph`（`1a4522d1a`，D-097 static）；余 1 个（`ct_ModuleNs`/`ct_CstdScanNs` 候选） |
 | S4-04 | 批 2 编译 | DEV | check-ast + IR |
 
 ## 11 S5 accessor/global（05-03～05-14）
