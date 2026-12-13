@@ -84,8 +84,9 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S1-05：done（默认 strict `1895 passed / 0 failed / 6 skipped`；6 红为仓内 `TMPDIR` 假红）；
 - S1-06：done（REV `review-p42` PASS 2026-12-12；EDITOR `judge-p39-2` 复签 2026-12-12）；**S1 已收口**（OO 维护程序，不 bump），S2 可开工；
 - S2-01～S2-04：done（S2-04 REV `review-p42` PASS 2026-12-12）；S3 已开工；
-- S3-01～S3-04：done（S3-04 REV `review-p42` PASS 2026-12-13，R2）；**S3 已收口，S4 可开工**；
-- S4–S7：未开工；
+- S3-01～S3-04：done（S3-04 REV `review-p42` PASS 2026-12-13，R2）；**S3 已收口，S4 已开工**；
+- S4-01～S4-03：done（批次代码）；S4-04：**FAIL**（REV 2026-12-13：D-094 覆盖 + D-096 未建 + `module.toml` 残留 + kind/基线 + D-097 `g_*`）；**S4 未收口，S5 不开工**；
+- S5–S7：未开工；
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
 - LANG-63/67/70/71：verified。
 
@@ -114,7 +115,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | S4-01 | LIR facade | DEV | 4 个 facade 删除 | **done**：`ct_LmodPlanRows`→`LModule`（`7ba517c0c`）、`ct_LverNs1/2` 单例+view（`30ecf7bb1`）、`ct_LwHostNs1/2` 单例+view（`d320650d1`）；基线 D-094；seed/check-ast 1895/0/6 每批绿 |
 | S4-02 | semantics/ownership | DEV | 3 个 facade 删除 | **done**：`ct_CheckEntryNs`→`ct_CheckOpts`（`6bcbb0776`）、`ct_TraitSlotNs`→`TraitSlot`（`a10560901`）、`ct_TypeCheckNs`→`TypeCheck`（`36910f00a`）；D-097 static-on-host；每批 seed/check-ast 1895/0/6 绿 |
 | S4-03 | source/build | DEV | 3 个 facade 删除 | **done**：`ct_CcCommandNs`→`CcCommand`（`823df75fb`）、`ct_UnitGraphNs`→`UnitGraph`（`1a4522d1a`）、`ct_ModuleNs`→`Module`（`b127b0da2`，D-097 static）；每批 seed/check-ast 1895/0/6 绿 |
-| S4-04 | 批 2 编译 | DEV | check-ast + IR |
+| S4-04 | 批 2 编译 | DEV | check-ast + IR | **FAIL**（REV 2026-12-13）：D-094 被审计决策覆盖、D-096 未按 D-095 建（S4 基线授权丢失）；`lir`/`semantics`/`build` 的 `module.toml` 仍列 7 个已删 facade；`ct_CheckOpts` 无基线行且 `types.tsv` kind=value（type-spec 写 session）、`TypeCheck` kind=row（type-spec 写 host）；`6bcbb0776` 跨批改 `LwHostNs1` 基线 1→4；D-097 新增 `g_lver1_state`/`g_lver2_view`/`g_lwhost1_state`/`g_lwhost2_view`/`g_check_opts`，与“无新 `g_*`”冲突；批级逆序回退冲突。详见 [报告](../reviews/2026-12-13-oo-s4-04-rev.md) |
 
 ## 11 S5 accessor/global（05-03～05-14）
 
