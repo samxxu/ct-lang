@@ -681,10 +681,10 @@ struct lir_LowerStmt;
 struct lir_ct_LverNs1;
 struct lir_ct_LverNs2;
 struct lir_LirExpect;
+struct lir_LowerConfig;
 struct lir_ct_LwHostNs1;
 struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
-struct lir_LowerConfig;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
 struct emit_ct_LirCond;
@@ -3795,7 +3795,8 @@ int ct_emit_ct_LirPrinter_try_body(const char * name, void * out, int ind, int n
         .st.__emit_lirstmtops_vptr = &ct_emit_ct_LirStmt_emit_LirStmtOps_vtable,
         .arm.__emit_lirstmtarmops_vptr = &ct_emit_ct_LirStmtArm_emit_LirStmtArmOps_vtable };
     ct_emit_ct_LirPrinter_init((&pp), w);
-    if ((((!w) || (!l->enabled)) || (ct_lir_ct_LwHostNs1_ct_lir_mode() == 2)))     {
+    struct lir_ct_LwHostNs1 * lw1 = ct_lir_ct_LwHostNs1_get();
+    if ((((!w) || (!l->enabled)) || (ct_lir_ct_LwHostNs1_ct_lir_mode(lw1) == 2)))     {
         return 0;
     }
     if (getenv("CT_EMIT_INVARIANT_FAULT"))     {
@@ -3840,7 +3841,7 @@ int ct_emit_ct_LirPrinter_try_body(const char * name, void * out, int ind, int n
     return 0;
 }
 
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2757 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2758 */
 int ct_emit_ct_LirPrinter_emit(FILE * out) {
     struct lir_LModule * l = ct_lir_LModule_get();
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);

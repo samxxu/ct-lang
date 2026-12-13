@@ -1,4 +1,6 @@
 # REF-3c type cap baseline (D-067 B1-2): one honest real count,
+lir	ct_LwHostNs1	host	1	13
+lir	ct_LwHostNs2	host	1	5
 lir	ct_LverNs1	host	2	13
 lir	ct_LverNs2	host	1	11
 # only-down. fields = module_check.collect_types; methods = p85_inventory kind=method.

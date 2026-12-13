@@ -47,35 +47,40 @@ pub struct LowerEntry {
 impl ct_LwEntryNs1 {
     pub static int ct_lower_entry_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
 {
-    return ct_LwHostNs2::ct_lir_build_unit(up, mod_unit, tmp_base, symp);
+    struct ct_LwHostNs2 *lw2 = ct_LwHostNs2::get();
+    return lw2->ct_lir_build_unit(up, mod_unit, tmp_base, symp);
 }
 }
 
 impl ct_LwEntryNs1 {
     pub static void ct_lower_entry_default_build(void)
 {
-    ct_LwHostNs1::ct_lir_default_build();
+    struct ct_LwHostNs1 *lw1 = ct_LwHostNs1::get();
+    lw1->ct_lir_default_build();
 }
 }
 
 impl ct_LwEntryNs1 {
     pub static void ct_lower_entry_disable_bodies(void)
 {
-    ct_LwHostNs1::ct_lir_disable_bodies();
+    struct ct_LwHostNs1 *lw1 = ct_LwHostNs1::get();
+    lw1->ct_lir_disable_bodies();
 }
 }
 
 impl ct_LwEntryNs1 {
     pub static int ct_lower_entry_emit_on(void)
 {
-    return ct_LwHostNs2::ct_lir_emit_on();
+    struct ct_LwHostNs2 *lw2 = ct_LwHostNs2::get();
+    return lw2->ct_lir_emit_on();
 }
 }
 
 impl ct_LwEntryNs1 {
     pub static int ct_lower_entry_on(void)
 {
-    return ct_LwHostNs1::ct_lir_on();
+    struct ct_LwHostNs1 *lw1 = ct_LwHostNs1::get();
+    return lw1->ct_lir_on();
 }
 }
 
@@ -119,14 +124,16 @@ impl ct_LwEntryNs1 {
 impl ct_LwEntryNs1 {
     pub static void ct_lower_entry_report_printed(void)
 {
-    ct_LwHostNs1::ct_lir_report_printed();
+    struct ct_LwHostNs1 *lw1 = ct_LwHostNs1::get();
+    lw1->ct_lir_report_printed();
 }
 }
 
 impl ct_LwEntryNs1 {
     pub static void ct_lower_entry_set_switch(int mode)
 {
-    ct_LwHostNs1::ct_lir_set_switch(mode);
+    struct ct_LwHostNs1 *lw1 = ct_LwHostNs1::get();
+    lw1->ct_lir_set_switch(mode);
 }
 }
 

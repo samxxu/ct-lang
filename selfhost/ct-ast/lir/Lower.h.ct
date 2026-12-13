@@ -294,9 +294,41 @@ import grammar::Parser;
 
 namespace lir;
 
-pub struct ct_LwHostNs1 {
+struct LowerConfig {
+    int mode;           /* 0 off, 1 on, 2 shadow */
+    int forced;
+    int defaulted;      /* build mode chose LIR without a flag */
+    int global_no_bodies; /* the run set a mode the lowerer does not model */
 }
+
+pub struct ct_LwHostNs1 {
+    int cfg_mode;
+    int cfg_forced;
+    int cfg_defaulted;
+    int cfg_global_no_bodies;
+}
+
+static struct ct_LwHostNs1 g_lwhost1_state;
+
 pub struct ct_LwHostNs2 {
+    struct ct_LwHostNs1 *owner;
+}
+
+static struct ct_LwHostNs2 g_lwhost2_view;
+
+impl ct_LwHostNs1 {
+    pub static struct ct_LwHostNs1 *get()
+    {
+        return &g_lwhost1_state;
+    }
+}
+
+impl ct_LwHostNs2 {
+    pub static struct ct_LwHostNs2 *get()
+    {
+        g_lwhost2_view.owner = ct_LwHostNs1::get();
+        return &g_lwhost2_view;
+    }
 }
 
 
@@ -343,14 +375,7 @@ impl ct_LwSessionFactory {
 /* The mode switch is process-wide (`--ir=` / `CT_LIR`), not session state:
    two lowering runs share the CLI switch but own independent
    `struct LowerSession` row tables (backend/lir/LowerSession.h.ct). */
-struct LowerConfig {
-    int mode;           /* 0 off, 1 on, 2 shadow */
-    int forced;
-    int defaulted;      /* build mode chose LIR without a flag */
-    int global_no_bodies; /* the run set a mode the lowerer does not model */
-}
 
-static struct LowerConfig g_lir_config;
 
 /* S8 glue predicates (definitions near the owning-local model below; the
    expression lowerer earlier in this unit needs the declarations). */
@@ -364,15 +389,15 @@ impl ct_LwHostNs1 {
    flag or `CT_LIR` env still wins, so `--ir=off` is the oracle. Compile mode
    keeps the AST default until its remaining shapes are closed (the S8 diff
    list); the switch is entered once, at the top of a build. */
-    pub static void ct_lir_default_build(void)
+    pub void ct_lir_default_build(void)
 {
     const char *e;
 
-    if (g_lir_config.forced) return;
+    if (self->cfg_forced) return;
     e = getenv("CT_LIR");
     if (e && e[0]) return;
-    g_lir_config.mode = 1;
-    g_lir_config.defaulted = 1;
+    self->cfg_mode = 1;
+    self->cfg_defaulted = 1;
     LModule::get()->enabled = 1;
 }
 }
@@ -384,15 +409,15 @@ impl ct_LwHostNs1 {
    mapping, because those are still emitter-owned. A verifier finding on this
    defaulted path falls back to the AST oracle (see the return code 2 below),
    so a program the AST path accepts never changes meaning. */
-    pub static void ct_lir_default_compile(void)
+    pub void ct_lir_default_compile(void)
 {
     const char *e;
 
-    if (g_lir_config.forced) return;
+    if (self->cfg_forced) return;
     e = getenv("CT_LIR");
     if (e && e[0]) return;
-    g_lir_config.mode = 1;
-    g_lir_config.defaulted = 1;
+    self->cfg_mode = 1;
+    self->cfg_defaulted = 1;
     LModule::get()->enabled = 1;
 }
 }
@@ -401,21 +426,21 @@ impl ct_LwHostNs1 {
 /* `--runtime-checks` and the stable-receiver refusal live in the emitter's
    method-call writer; a LIR-printed body would bypass both, so that run keeps
    every body on the AST path. */
-    pub static void ct_lir_disable_bodies(void)
+    pub void ct_lir_disable_bodies(void)
 {
-    g_lir_config.global_no_bodies = 1;
+    self->cfg_global_no_bodies = 1;
 }
 }
 
 impl ct_LwHostNs1 {
-    pub static int ct_lir_forced(void)
+    pub int ct_lir_forced(void)
 {
-    return g_lir_config.forced;
+    return self->cfg_forced;
 }
 }
 
 impl ct_LwHostNs1 {
-    pub static void ct_lir_free(void)
+    pub void ct_lir_free(void)
 {
     struct LModule *l = LModule::get();
     struct LowerSession *w = (struct LowerSession *)l->lower;
@@ -426,24 +451,24 @@ impl ct_LwHostNs1 {
 }
 
 impl ct_LwHostNs1 {
-    pub static int ct_lir_mode(void)
+    pub int ct_lir_mode(void)
 {
-    return g_lir_config.mode;
+    return self->cfg_mode;
 }
 }
 
 impl ct_LwHostNs1 {
 /* The defaulted path may silently fall back; an explicit flag or the strict
    env keeps the verifier fatal (test/ir's negatives). */
-    pub static int ct_lir_quiet_fallback(void)
+    pub int ct_lir_quiet_fallback(void)
 {
-    return g_lir_config.defaulted && !g_lir_config.forced
+    return self->cfg_defaulted && !self->cfg_forced
            && !getenv("CT_LIR_STRICT");
 }
 }
 
 impl ct_LwHostNs1 {
-    pub static int ct_lir_ready(void)
+    pub int ct_lir_ready(void)
 {
     return LModule::get()->ready;
 }
@@ -453,7 +478,7 @@ impl ct_LwHostNs1 {
 /* After a unit is emitted: how many bodies the seam actually took. A body
    whose `temp_start` did not match the emitter's counter stayed on the AST
    path even though it lowered, so a "ready" unit still needs this count. */
-    pub static void ct_lir_report_printed(void)
+    pub void ct_lir_report_printed(void)
 {
     struct LModule *l = LModule::get();
     const char *e;
@@ -467,12 +492,12 @@ impl ct_LwHostNs1 {
 
 impl ct_LwHostNs1 {
 /* ------------------------------------------------------------------------- */
-    pub static void ct_lir_set_switch(int mode)
+    pub void ct_lir_set_switch(int mode)
 {
     if (mode < 0) mode = 0;
     if (mode > 2) mode = 2;
-    g_lir_config.mode = mode;
-    g_lir_config.forced = 1;
+    self->cfg_mode = mode;
+    self->cfg_forced = 1;
     LModule::get()->enabled = mode != 0;
 }
 }
@@ -532,7 +557,7 @@ impl LowerSession {
 }
 
 impl ct_LwHostNs1 {
-    pub static int lw_env_switch(void)
+    pub int lw_env_switch(void)
 {
     const char *e;
 
@@ -545,21 +570,21 @@ impl ct_LwHostNs1 {
 }
 
 impl ct_LwHostNs1 {
-    pub static int ct_lir_on(void)
+    pub int ct_lir_on(void)
 {
     struct LModule *l = LModule::get();
 
-    if (!g_lir_config.forced && !g_lir_config.defaulted) g_lir_config.mode = ct_LwHostNs1::lw_env_switch();
-    l->enabled = g_lir_config.mode != 0;
+    if (!self->cfg_forced && !self->cfg_defaulted) self->cfg_mode = self->lw_env_switch();
+    l->enabled = self->cfg_mode != 0;
     return l->enabled;
 }
 }
 
 impl ct_LwHostNs2 {
-    pub static int ct_lir_emit_on(void)
+    pub int ct_lir_emit_on(void)
 {
-    if (!ct_LwHostNs1::ct_lir_on()) return 0;
-    return g_lir_config.mode != 2;
+    if (!self->owner->ct_lir_on()) return 0;
+    return self->owner->cfg_mode != 2;
 }
 }
 
@@ -772,7 +797,7 @@ impl ct_LwHostNs2 {
 /* The lowering session is owned by the LModule it lowered: the body seam
    later reads it back from the same module, and two sessions (two builds in
    one process) own disjoint row tables instead of a file-scope object. */
-    pub static struct LowerSession * lw_session_take(struct LModule *l, void *symp)
+    pub struct LowerSession * lw_session_take(struct LModule *l, void *symp)
 {
     struct Symbols *sym = (struct Symbols *)symp;
     struct LowerSession *w = (struct LowerSession *)l->lower;
@@ -867,7 +892,7 @@ impl LowerSession {
 }
 
 impl ct_LwHostNs2 {
-    pub static int ct_lir_build_program(int prog, const char *path, const char *base, const char *ns, int is_hdr, int is_map, void *symp)
+    pub int ct_lir_build_program(int prog, const char *path, const char *base, const char *ns, int is_hdr, int is_map, void *symp)
 {
     struct Symbols *sym = (struct Symbols *)symp;
     struct LowerSession *w;
@@ -876,11 +901,11 @@ impl ct_LwHostNs2 {
     struct ct_tmark mark;
     int unit, start;
 
-    if (!ct_LwHostNs1::ct_lir_on()) return 0;
+    if (!self->owner->ct_lir_on()) return 0;
     w = (struct LowerSession *)l->lower;
     if (w) w->lw_session_free();
     l->reset();
-    w = ct_LwHostNs2::lw_session_take(l, (void *)sym);
+    w = self->lw_session_take(l, (void *)sym);
     if (!w) return 1;
     /* the reset clears `enabled`; the switch is on (just checked) and the
        body seam reads this flag when the emitter asks for a body. */
@@ -892,7 +917,7 @@ impl ct_LwHostNs2 {
     w->flags.drop_seen = 0;
     w->cursor.unit = 0;
     w->flags.aborted = 0;
-    w->flags.no_bodies = g_lir_config.global_no_bodies;
+    w->flags.no_bodies = self->owner->cfg_global_no_bodies;
     w->cursor.func = 0;
     w->loops.loops = 0;
     w->loops.nloops = 0;
@@ -903,7 +928,7 @@ impl ct_LwHostNs2 {
         /* A defaulted (not requested) run may fall back to the AST writer; the
            TIR/LIR reporters are silenced then, so the fallback cannot leak a
            finding the AST path would not print. */
-        int quiet = ct_LwHostNs1::ct_lir_quiet_fallback();
+        int quiet = self->owner->ct_lir_quiet_fallback();
         int trc;
         struct TirEntry *te = tir::TirEntry::get();
         tir::Verifier::set_quiet(quiet);
@@ -917,7 +942,7 @@ impl ct_LwHostNs2 {
     if (w->lw_tables_have_into( &mark)) {
         /* No lowering at all: the abort would otherwise leave half-built
            hoist rows. AST prints the unit byte for byte. */
-        ct_LwHostNs1::ct_lir_set_switch(0);
+        self->owner->ct_lir_set_switch(0);
         return 0;
     }
     if (grammar::ct_parser_calltemps()->noutconv() > 0
@@ -944,7 +969,7 @@ impl ct_LwHostNs2 {
     /* CP2: the LIR verifier runs before the caller opens the output file, so
        a negative leaves no `.c` behind. Fault injection is the test seam. */
     {
-        int quiet = ct_LwHostNs1::ct_lir_quiet_fallback();
+        int quiet = self->owner->ct_lir_quiet_fallback();
         int vrc;
         struct ct_LverNs1 *lver1 = ct_LverNs1::get();
         struct ct_LverNs2 *lver2 = ct_LverNs2::get();
@@ -972,7 +997,7 @@ impl ct_LwHostNs2 {
    for the failing unit. `tmp_base` is the emitter's module-wide `_ct_*N`
    counter at this unit's start; the lowerer resumes from it so a body can be
    printed when both walkers agree on the numbering. */
-    pub static int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
+    pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
 {
     struct Symbols *sym = (struct Symbols *)symp;
     struct LowerSession *w;
@@ -981,11 +1006,11 @@ impl ct_LwHostNs2 {
     struct ct_tmark mark;
     int unit, start;
 
-    if (!ct_LwHostNs1::ct_lir_on()) return 0;
+    if (!self->owner->ct_lir_on()) return 0;
     w = (struct LowerSession *)l->lower;
     if (w) w->lw_session_free();
     l->reset();
-    w = ct_LwHostNs2::lw_session_take(l, (void *)sym);
+    w = self->lw_session_take(l, (void *)sym);
     if (!w) return 1;
     /* the reset clears `enabled`; the switch is on (just checked) and the
        body seam reads this flag when the emitter asks for a body. */
@@ -996,7 +1021,7 @@ impl ct_LwHostNs2 {
     w->flags.hard = 0;
     w->flags.drop_seen = 0;
     w->flags.aborted = 0;
-    w->flags.no_bodies = g_lir_config.global_no_bodies;
+    w->flags.no_bodies = self->owner->cfg_global_no_bodies;
     w->cursor.func = 0;
     w->loops.loops = 0;
     w->loops.nloops = 0;

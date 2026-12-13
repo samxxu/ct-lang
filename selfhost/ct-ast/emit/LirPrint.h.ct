@@ -2713,7 +2713,8 @@ impl ct_LirPrinter {
     struct ct_LirPrinter pp;
     ct_LirPrinter::init(&pp, w);
 
-    if (!w || !l->enabled || lir::ct_LwHostNs1::ct_lir_mode() == 2) return 0;
+    struct ct_LwHostNs1 *lw1 = lir::ct_LwHostNs1::get();
+    if (!w || !l->enabled || lw1->ct_lir_mode() == 2) return 0;
     /* the SH-111 negative probes inject an AST fault and expect the emitter's
        verifier to reject it; the seam must not print the body first */
     if (getenv("CT_EMIT_INVARIANT_FAULT")) return 0;
