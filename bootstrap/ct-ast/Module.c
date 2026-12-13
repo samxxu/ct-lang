@@ -438,7 +438,6 @@ struct emit_ct_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
-struct build_ct_UnitGraphNs;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
 struct build_ct_BuiltinLayerNs;
@@ -4838,7 +4837,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
         g.units = mm->program.unit_table.units;
         g.n = mm->program.unit_table.nunits;
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)         {
-            if (ct_build_ct_UnitGraphNs_unitgraph_cache_order((&g), r->u, r->cstate, r->corder, (&r->cn)) != 0)             {
+            if (ct_build_UnitGraph_unitgraph_cache_order((&g), r->u, r->cstate, r->corder, (&r->cn)) != 0)             {
                 {
                     r->rc = ct_semantics_ct_BndCfg_report();
                     return 1;
@@ -5192,7 +5191,7 @@ int ct_build_ct_ModuleNs_import_file_exists_cs(const char * path) {
 
 /* selfhost/ct-ast/build/Module.h.ct:529 */
 static __attribute__((unused)) __attribute__((unused)) int ct_mod_visible_alias_reaches(void * env, int from, int to) {
-    return ct_build_ct_UnitGraphNs_unitgraph_reaches((struct build_UnitGraph *)(env), from, to);
+    return ct_build_UnitGraph_unitgraph_reaches((struct build_UnitGraph *)(env), from, to);
 }
 /* selfhost/ct-ast/build/Module.h.ct:1308 */
 void ct_build_ct_module_free_flags(void) {

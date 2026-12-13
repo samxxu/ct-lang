@@ -337,7 +337,6 @@ struct emit_ct_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
-struct build_ct_UnitGraphNs;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
 struct build_ct_BuiltinLayerNs;
@@ -555,8 +554,6 @@ struct build_ct_UnitGraphNsRecOps_iface {
 
 extern const struct build_ct_UnitGraphNsRecOps_vtbl ct_build_ct_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable;
 
-struct build_ct_UnitGraphNs {
-};
 struct build_UnitGraph {
     struct program_Unit * units;
     int n;
@@ -564,8 +561,8 @@ struct build_UnitGraph {
 struct build_ct_UnitGraphNsRec {
     const struct build_ct_UnitGraphNsRecOps_vtbl *__build_ct_unitgraphnsrecops_vptr;
 };
-int ct_build_ct_UnitGraphNs_unitgraph_reaches(struct build_UnitGraph * g, int from, int to);
+int ct_build_UnitGraph_unitgraph_reaches(struct build_UnitGraph * g, int from, int to);
 struct build_ct_UnitGraphNsRec * ct_build_ct_UnitGraphNsRec_get();
-int ct_build_ct_UnitGraphNs_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n);
+int ct_build_UnitGraph_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n);
 
 #endif
