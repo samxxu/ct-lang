@@ -1,0 +1,35 @@
+# SH-197 · 包管理器加固四项（publisher 白名单 / 临时文件并发 / git 原子性 / TOCTOU）
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | `selfhost/ct-ast/pkg/PkgMeta.h.ct`、`pkg/PkgInstall.h.ct`、`pkg/PkgGit.h.ct`、`source/Sh.h.ct` |
+| 严重度 | **P2**（包安全/可靠性；当前路径穿越已被 `pkgo_is_git_ref` 间接缓解，但校验缺口真实） |
+| 状态 | open |
+| 窗口 | **01-13～15**（审计快赢包扩容，pass-2 审计 2026-12-13 USER 批准） |
+| 锚点 | `b44096aff`（v1.7.11 线 HEAD），2026-12-13 |
+| 来源 | bootstrap 审计第二轮报告（外部，live-repro 属实） |
+
+## 现象（四子项）
+
+1. **publisher 无白名单**：`PkgMeta.c:1001` 只查空/`local`/含 `/`——`ct index verify` 对
+   publisher=`..` 的行返回 `OK (1 rows), rc=0`（报告 live-repro）。应校验
+   `[a-z0-9][a-z0-9-]*` 并拒绝 `.`/`..`；
+2. **固定名临时文件并发互踩**：`$HOME/.cache/ct-pkg/` 下 `.ct-pkg.out`/`.err`/`.tags`
+   无 PID/`O_EXCL`/`flock`（`PkgInstall.c:674/681`、`PkgGit.c:937`），并发 `ct get`/`update` 互踩；
+3. **git 原子性**：`git reset --hard` 返回码未查（reset 失败静默用旧文件，
+   `PkgInstall.c:872`）；`git checkout` 缺 `--` 分隔（`:858`，对照 `clone --quiet --` :804）；
+4. **`product_open` TOCTOU**：`Sh.c:792-798` `lstat` 后 `fopen`，应 `open(O_NOFOLLOW)` + `fdopen`。
+
+（报告第五子项 `ferror` 已拆至 [SH-187](sh187-pkgstore-ferror.md)，不重复。）
+
+## 修复方向
+
+- `index_row_check` 加 publisher 白名单；临时文件改 `mkstemp`/`O_EXCL` 后缀；
+- reset 返回码失败即中止；checkout 补 `--`；`O_NOFOLLOW` + `fdopen` 重写打开路径；
+- 修复均落 `selfhost/`（bootstrap 冻结）。
+
+## 验收
+
+- 四子项各一负例：`..` publisher 被拒、并发双跑不互踩、reset 失败中止安装、
+  symlink 场景被拒；
+- `test/security` 13 探针全 PASS；独立 PATCH（1.7.13 起）。

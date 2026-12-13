@@ -18,6 +18,7 @@
 | **D-7** | **SH-193 g1 残留收口**：free_fn/type_level 双门禁 5+1 违规清零或合法 pin（D-1 后立即，随 S4 批次尾；不得为清红宽基线） | 双门禁官方口径绿；check-ast 0 failed（[SH-193](../../issues/selfhost/sh193-g1-residual-closeout.md)，[D-095](../decisions/D-095.md)） |
 | **D-8** | **SH-194 libc 棘轮门禁**（01-22～24，`tools/` 线）：基线以官方 grep 口径上线时点实测重 pin（外部报告 `free(` 1,057 与官方 632 不符，勿用） | 注入负例红、上线全绿；selftest 5 夹具（[SH-194](../../issues/selfhost/sh194-libc-ratchet-gate.md)） |
 | **D-9** | **致 OO 会话**：S4-01 任务板行"基线 D-094"编号撞车（D-094 已被审计决策占用）——基线裁定另立 **D-096** 落档并在任务板改引；此后批次卡验收清单**必须含 g1 双门禁** | D-096 落档；任务板改引（[D-095](../decisions/D-095.md) §2.4/2.5） |
+| **D-10** | **快赢包扩容**（pass-2 审计，2026-12-13 USER 批）：SH-196（TypeInitRewrite 下溢溢出，P1）/ SH-197（包管理加固四项）/ SH-198（SEC-09 harness locale）并入快赢窗；SH-183/188/190/189 证据已回填 | 快赢窗 01-13～15（§2.1）；各卡验收（[SH-196](../../issues/selfhost/sh196-typeinitrewrite-underflow-overflow.md) / [SH-197](../../issues/selfhost/sh197-pkg-manager-hardening.md) / [SH-198](../../issues/selfhost/sh198-sec09-harness-locale.md)） |
 
 ## §2 已排期任务全景
 
@@ -31,7 +32,7 @@
 | 12-15～17 | CI-22/23 修复 + 负例（D-5） | CI-22/CI-23 |
 | 12-18～31 | **MEM-OWN M1**：SH-165/166 + SH-155 残留（REV 顺带确认开工） | SH-165/166/155 |
 | 01-01～12 | **MEM-OWN M2**：首项 [LANG-72](../../issues/lang/lang-72-question-owning-payload-overretain.md)，其后 Rc 布局别名 / OOM 语义 | LANG-72 |
-| 01-13～14 | **审计快赢包**：SH-183（Cache `" A0"`）、SH-188（push 上限）、SH-184（realpath）、SH-185（banner）、SH-186（rtag）、SH-187（ferror） | [D-094](../decisions/D-094.md) |
+| 01-13～15 | **审计快赢包（扩容，D-10）**：SH-183（Cache `" A0"`）、SH-188（push 上限）、SH-184（realpath）、SH-185（banner）、SH-186（rtag）、SH-187（ferror）+ SH-196（TypeInitRewrite 下溢）、SH-197（包管理加固）、SH-198（SEC-09 harness） | [D-094](../decisions/D-094.md) + [D-10] |
 | 01-15～20 | **GATE-SEC**：SH-159/160/161/162/163 + CI-21 | 各卡 |
 | 01-21～22 | SH-167 `.m.ct` 宏 ABI hash | SH-167 |
 | 01-23 | SH-154 shell 命令注入 | SH-154 |

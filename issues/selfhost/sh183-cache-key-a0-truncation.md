@@ -11,7 +11,7 @@
 
 ## 现象
 
-`bootstrap/ct-ast/Cache.c:600`（上游 `selfhost/ct-ast/build/Cache.h.ct`）：
+`bootstrap/ct-ast/Cache.c:600`（HEAD `155caf583` 复核 `:596`；上游 `selfhost/ct-ast/build/Cache.h.ct`）：
 
 ```c
 amp = strstr(buf, " A0");
@@ -27,6 +27,10 @@ if (amp) { (*amp) = 0; w -= 3; }
 
 - `keep == 0` 时直接从 `snprintf` 格式串省略 `" A%lu"`；或
 - 从尾部截断（`buf + w - 3`），不从头部扫描。
+
+**pass-2 审计补证（2026-12-13）**：报告补 live-repro——`/tmp/.../proj A0/` 下
+Build1（`VERSION_1`）→ 改源 + mtime+5s → Build2 假命中仍输出 `VERSION_1`；
+且确认为**默认 `ct build` 路径**（非 `--emit-c` 特例，`Module.c` keep==0 默认）。
 
 ## 验收
 

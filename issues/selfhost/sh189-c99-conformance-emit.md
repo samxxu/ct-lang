@@ -21,6 +21,12 @@
 - **1 条 GNU 语句表达式**：`bootstrap/ct-ast/Intern.c:714`
   `cap = ({ struct Result_int_int _ct_q17 = ...; })`（postfix `?` 降级产物）。
 
+**pass-2 审计去重复核（2026-12-13）**：全量去重后 **773 处唯一现场**
+（528 `strict-prototypes` + 146 `pedantic`[145 空 struct + 1 语句表达式] + 57
+`-Wconversion` + 25 `-Wcast-qual` + 17 杂项）；本卡发射器三项修复可清
+**673/773 ≈ 87%**；`-Wconversion`/`-Wcast-qual` 残余为独立面，归
+[SH-192](sh192-codegen-hygiene-backlog.md) backlog。
+
 ## 修复方向（发射器改动，`selfhost/ct-ast/emit/`）
 
 - 空结构体发射 `char _ct_pad;` 成员；

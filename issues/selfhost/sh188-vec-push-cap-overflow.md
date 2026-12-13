@@ -18,6 +18,10 @@
 溢出为 UB。另见 OOM 处理不一致（header 分配 `abort()`，data `realloc`
 返回 0），该面归 [SH-155](sh155-oom-policy.md)。
 
+**pass-2 审计补证（2026-12-13）**：报告独立复核同结论（报告基线点位
+`ct_runtime.c:646-656`/`733-743`），并确认 `set` guard 常量为 `1073741823`
+——与本卡修复方向完全一致，两源交叉印证。
+
 ## 修复方向
 
 倍增前加 `if (self->h->cap > 1073741823) return 0;`（与 set guard 对齐；

@@ -17,7 +17,12 @@
 - 外部报告：954 MiB 容器（GCC 12）自举构建 718.2 MiB RSS 被 OOM-kill（rc=-9）；
 - **本地复现（2026-12-13）**：同基线 `cdaad5296` 与当前 worktree 两版 seed，
   同命令 `ct build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct` 均
-  **峰值 RSS ≈ 101 MiB、11.5s、rc=0**；完整 `check-seed.sh`（含两轮 fixpoint）全绿。
+  **峰值 RSS ≈ 101 MiB、11.5s、rc=0**；完整 `check-seed.sh`（含两轮 fixpoint）全绿；
+- **pass-2 审计补证（2026-12-13）**：机制进一步坐实——`scratch_alloc(TEXT_LIMIT)`
+  在 `EmitWriters.c` 出现 **14 处**（HEAD `155caf583`；报告点位 `:1794`/`:2575` 为
+  `cdaad5296` 行号）；`TypeInfer.c:1014` `tc_expr_type_text` 报告称 64 KiB
+  `malloc/free` 1.3 万+ 次（Hello World ~870 MiB churn）。**churn（流量）≠ 峰值 RSS**，
+  与本地 101 MiB 不矛盾但需实测裁决——DEV 受控容器复现仍为最终裁判，触发条件不变。
 
 ## 修复方向（定性后细化）
 
