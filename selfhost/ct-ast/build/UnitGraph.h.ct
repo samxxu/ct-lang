@@ -73,7 +73,7 @@ pub static int unitgraph_reaches(struct UnitGraph *g, int from, int to)
 /* REF-3c O7.9: `unitgraph_cache_order` is self-recursive; this trait declaration is
    its forward prototype (B8).  It sits after the unit's type
    declarations so a `struct X *` parameter is visible.  The static
-   wrapper on `ct_UnitGraphNs` keeps the public call shape; the recursive body
+   wrapper on `UnitGraph` keeps the public call shape; the recursive body
    lives on its own 0-field object so the main companion stays <=12
    methods. */
 struct ct_UnitGraphNsRec;
