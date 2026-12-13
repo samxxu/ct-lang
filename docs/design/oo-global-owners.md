@@ -11,3 +11,6 @@
 - 计数：**119 个唯一 `g_*`（128 处定义）**；冻结卡的“140”为 S3/S4 facade 删除前
   的旧值，本表按 only-down 记录当前值，不再补到 140。
 - 复核：`bash test/check-global-owners.sh`（行数=唯一 g_* 数、owner 非空且唯一）。
+- 命名口径：owner 列用**当前 source 名**；type-spec 的 owner 列是目标名（如
+  `g_agg`→`ct_StmtAgg`/目标 `StmtAgg`、`g_lir_range_k`→`ct_LirPrinter`/目标
+  `LirPrinter`）。S7 目标对齐时同步这两行，避免非 owner 门禁误判。
