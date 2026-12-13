@@ -67,7 +67,7 @@ C 名映射：ct_PsProbeNs -> ct_PsProbeNs。
 类型：ct_PsSem
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：object
-责任：PsSem 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct ct_PsOwnHooks *own, struct ct_PsLeakHooks *leak, struct ct_PsMemProbe *probe 等 5 字段。
+责任：PsSem 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct ct_PsOwnHooks *own, struct PsLeakHooks *leak, struct ct_PsMemProbe *probe 等 5 字段。
 不变量：5 个字段由 ct_PsSem 方法写；外部只读。
 状态归属：ct_PsSem。
 生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
@@ -78,7 +78,7 @@ C 名映射：ct_PsProbeNs -> ct_PsProbeNs。
 为什么是它：PsSem 的职责单一，放在 ct_PsSem 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
-结构后果：字段保持：struct ct_PsOwnHooks *own; struct ct_PsLeakHooks *leak; struct ct_PsMemProbe *probe; struct ct_PsTyHooks *ty; struct ct_PsTyExtra *extra。
+结构后果：字段保持：struct ct_PsOwnHooks *own; struct PsLeakHooks *leak; struct ct_PsMemProbe *probe; struct ct_PsTyHooks *ty; struct ct_PsTyExtra *extra。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：ct_PsSem -> ct_PsSem。
 

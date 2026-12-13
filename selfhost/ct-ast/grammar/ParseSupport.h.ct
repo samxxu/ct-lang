@@ -88,7 +88,7 @@ pub struct ct_PsOwnHooks {
     int  (*nowner)(void *env);
 }
 
-pub struct ct_PsLeakHooks {
+pub struct PsLeakHooks {
     void *env;
     int  (*leak_active)(void *env);
     void (*set_leak_active)(void *env, int v);
@@ -142,7 +142,7 @@ pub struct ct_PsTyExtra {
 
 pub struct ct_PsSem {
     struct ct_PsOwnHooks *own;
-    struct ct_PsLeakHooks *leak;
+    struct PsLeakHooks *leak;
     struct ct_PsMemProbe *probe;
     struct ct_PsTyHooks *ty;
     struct ct_PsTyExtra *extra;
@@ -161,7 +161,7 @@ pub struct ct_PsWire {
     struct ct_PsSem *sem;
 }
 
-pub struct ct_PsDiag {
+pub struct PsDiag {
     /* S1a-0 C2p: the recorded message is a pool text, not a 160-byte row.
        A long name/type in a diagnostic is no longer cut at 159 bytes. */
     const char *errmsg;
@@ -179,7 +179,7 @@ pub struct ct_PsDiag {
     int  diag_codes;
 }
 
-pub struct ct_PsFlags {
+pub struct PsFlags {
     /* P-7.2: points at the parser's slice-use flag. */
     int *slice_used;
     /* SH-60 / D-60-2: set while the parser reads a `.m.ct` trait signature.
@@ -214,8 +214,8 @@ pub struct ct_PsFlags {
 
 pub struct ParseSupport {
     struct ct_PsWire wire;
-    struct ct_PsDiag diag;
-    struct ct_PsFlags flags;
+    struct PsDiag diag;
+    struct PsFlags flags;
 } use SupportOps;
 
 /* Free functions the methods call: declaration before the impl. */
@@ -619,7 +619,7 @@ impl ct_PsOwnNs {
 impl ct_PsLeakNs {
     pub static int leak_active(void)
 {
-    struct ct_PsLeakHooks *h = g_sem->leak;
+    struct PsLeakHooks *h = g_sem->leak;
     return h->leak_active(h->env);
 }
 }
@@ -627,7 +627,7 @@ impl ct_PsLeakNs {
 impl ct_PsLeakNs {
     pub static void set_leak_active(int v)
 {
-    struct ct_PsLeakHooks *h = g_sem->leak;
+    struct PsLeakHooks *h = g_sem->leak;
     h->set_leak_active(h->env, v);
 }
 }
@@ -635,7 +635,7 @@ impl ct_PsLeakNs {
 impl ct_PsLeakNs {
     pub static int leak_frame(void)
 {
-    struct ct_PsLeakHooks *h = g_sem->leak;
+    struct PsLeakHooks *h = g_sem->leak;
     return h->leak_frame(h->env);
 }
 }
@@ -643,7 +643,7 @@ impl ct_PsLeakNs {
 impl ct_PsLeakNs {
     pub static void set_leak_frame(int v)
 {
-    struct ct_PsLeakHooks *h = g_sem->leak;
+    struct PsLeakHooks *h = g_sem->leak;
     h->set_leak_frame(h->env, v);
 }
 }
@@ -651,7 +651,7 @@ impl ct_PsLeakNs {
 impl ct_PsLeakNs {
     pub static void set_leak_impl(int v)
 {
-    struct ct_PsLeakHooks *h = g_sem->leak;
+    struct PsLeakHooks *h = g_sem->leak;
     h->set_leak_impl(h->env, v);
 }
 }
@@ -659,7 +659,7 @@ impl ct_PsLeakNs {
 impl ct_PsLeakNs {
     pub static int ret_owned(void)
 {
-    struct ct_PsLeakHooks *h = g_sem->leak;
+    struct PsLeakHooks *h = g_sem->leak;
     return h->ret_owned(h->env);
 }
 }
@@ -667,7 +667,7 @@ impl ct_PsLeakNs {
 impl ct_PsLeakNs {
     pub static void set_ret_owned(int v)
 {
-    struct ct_PsLeakHooks *h = g_sem->leak;
+    struct PsLeakHooks *h = g_sem->leak;
     h->set_ret_owned(h->env, v);
 }
 }
@@ -959,7 +959,7 @@ pub static struct ParseSupport *get(){
 pub int ps_opaque_value_check( const char *type, struct Pos srcpos){
     const char *name = "";
     if (!self->opaque_value_type(type, 0, &name)) return 0;
-    return diag::DiagBanner::sem_error(source::ct_PosNs::new(srcpos.line < 1 ? 1 : srcpos.line, srcpos.col < 1 ? 1 : srcpos.col),
+    return diag::DiagBanner::sem_error(source::PosNs::new(srcpos.line < 1 ? 1 : srcpos.line, srcpos.col < 1 ? 1 : srcpos.col),
         source::ct_scratch_fmt(
             "opaque type '%s' cannot be used by value; use a pointer (D-037)",
             name && name[0] ? name : "?"),
@@ -1019,7 +1019,7 @@ pub int ps_decl_name_check( const char *name){
         || (name[0] == '_' && name[1] >= 'A' && name[1] <= 'Z')) {
         int line = self->wire.lex ? self->wire.stream.line() : 1;
         int col = self->wire.lex ? (self->wire.stream.tokstart() - self->wire.stream.lstart() + 1) : 0;
-        if (diag::DiagWarn::name_warn(source::ct_PosNs::new(line, col),
+        if (diag::DiagWarn::name_warn(source::PosNs::new(line, col),
                 source::ct_internf(
                     "declaration name '%s' is reserved for the C implementation",
                     name),
@@ -1758,7 +1758,7 @@ pub int ps_maybe_box( int n, const char *trait, int addr){
         snprintf(msg, sizeof msg,
                  "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                  trait);
-        return diag::DiagBanner::sem_error(source::ct_PosNs::new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num > 0
+        return diag::DiagBanner::sem_error(source::PosNs::new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num > 0
                                             ? (*self->wire.arena->node(n)).num : 1),
                                         msg, ct_PsUtilNs::path());
     }
@@ -1939,20 +1939,20 @@ pub int ps_mark_owned( int n, int line){
 }
 
 pub int ps_leak_decl( int n){
-    struct ct_PsLeakHooks *h = g_sem->leak;
+    struct PsLeakHooks *h = g_sem->leak;
     (void)self;
     return h->leak_decl(h->env, n);
 }
 
 pub int ps_leak_scope( int from, int to){
-    struct ct_PsLeakHooks *h = g_sem->leak;
+    struct PsLeakHooks *h = g_sem->leak;
     if (h->leak_scope(h->env, from, to) != 0)
         return self->ps_fail( ct_PsProbeNs::last_error());
     return 0;
 }
 
 pub int ps_leak_assign( int n){
-    struct ct_PsLeakHooks *h = g_sem->leak;
+    struct PsLeakHooks *h = g_sem->leak;
     (void)self;
     return h->leak_assign(h->env, n);
 }

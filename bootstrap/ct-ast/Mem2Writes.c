@@ -41,7 +41,7 @@ struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
-struct source_ct_PosNs;
+struct source_PosNs;
 struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
@@ -119,14 +119,14 @@ struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
-struct grammar_ct_PsLeakHooks;
+struct grammar_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
 struct grammar_ct_PsTyHooks;
 struct grammar_ct_PsTyExtra;
 struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
-struct grammar_ct_PsDiag;
-struct grammar_ct_PsFlags;
+struct grammar_PsDiag;
+struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_ct_PsOwnNs;
 struct grammar_ct_PsLeakNs;
@@ -309,8 +309,8 @@ struct grammar_ct_ParseBody;
 struct grammar_ParseTables;
 struct grammar_ParseState;
 struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
+struct grammar_ParserWire;
+struct grammar_ParserScratch;
 struct grammar_ParseSlices;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
@@ -358,13 +358,13 @@ struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
-struct build_ct_amal_buf;
-struct build_ct_amal_item;
-struct build_ct_amal_list;
-struct build_ct_amal_merge;
+struct build_Amal_buf;
+struct build_Amal_item;
+struct build_Amal_list;
+struct build_Amal_merge;
 struct build_AmalgamWriter;
-struct build_ct_tr_item;
-struct build_ct_tr_names;
+struct build_Tr_item;
+struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
@@ -513,7 +513,7 @@ struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
-struct semantics_ct_PeEntry;
+struct semantics_PeEntry;
 struct cli_ct_SourceScanNs;
 struct cli_SourceScan;
 struct pkg_ct_PkgTextBufNs;
@@ -936,12 +936,12 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
             }
             snprintf(msg, sizeof(msg), "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", w11_fns_36->__symbols_fnops_vptr->fn_at(w11_fns_36, callee)->name, (pname ? pname : "?"), wline);
             if (check_mode)             {
-                ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path);
+                ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path);
                 errors++;
             }
             else             {
                 if (types_level > 0)                 {
-                    if (ct_diag_DiagBanner_type_fail(ct_source_ct_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path) != 0)                     {
+                    if (ct_diag_DiagBanner_type_fail(ct_source_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path) != 0)                     {
                         errors++;
                     }
                 }

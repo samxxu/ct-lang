@@ -7,7 +7,7 @@
 类型：ParseSupport
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.h.ct
 分类：object
-责任：ParseSupport 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.h.ct；字段：struct ct_PsWire wire, struct ct_PsDiag diag, struct ct_PsFlags flags。
+责任：ParseSupport 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.h.ct；字段：struct ct_PsWire wire, struct PsDiag diag, struct PsFlags flags。
 不变量：3 个字段由 ParseSupport 方法写；外部只读。
 状态归属：ParseSupport。
 生命周期：随 ParseSupport；会话/行按入口或池管理。
@@ -18,6 +18,6 @@
 为什么是它：ParseSupport 的职责单一，放在 ParseSupport 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ParseSupport。
-结构后果：字段保持：struct ct_PsWire wire; struct ct_PsDiag diag; struct ct_PsFlags flags。
+结构后果：字段保持：struct ct_PsWire wire; struct PsDiag diag; struct PsFlags flags。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ParseSupport -> ParseSupport。

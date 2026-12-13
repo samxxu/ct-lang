@@ -42,9 +42,9 @@ C 名映射：TirEntry -> TirEntry。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_TypeBuilder -> ct_TypeBuilder。
 
-## ct_tr_item
+## Tr_item
 
-类型：ct_tr_item
+类型：Tr_item
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：row
 责任：TrItem 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：int start, int len, int kind 等 10 字段。
@@ -60,11 +60,11 @@ C 名映射：ct_TypeBuilder -> ct_TypeBuilder。
 为什么不是别的模式：不做额外 singleton，生命周期随 AmalgamWriter。
 结构后果：字段保持：int start; int len; int kind; int is_type; int is_def; int is_forward; int is_vtable; int is_marker; int marker_kind; char * name。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_tr_item -> ct_tr_item。
+C 名映射：Tr_item -> Tr_item。
 
-## ct_tr_names
+## Tr_names
 
-类型：ct_tr_names
+类型：Tr_names
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：value
 责任：TrNames 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：char ** v, int n, int cap。
@@ -80,4 +80,4 @@ C 名映射：ct_tr_item -> ct_tr_item。
 为什么不是别的模式：不做额外 singleton，生命周期随 TrNames。
 结构后果：字段保持：char ** v; int n; int cap。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_tr_names -> ct_tr_names。
+C 名映射：Tr_names -> Tr_names。

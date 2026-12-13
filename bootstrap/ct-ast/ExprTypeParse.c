@@ -123,7 +123,7 @@ struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
-struct source_ct_PosNs;
+struct source_PosNs;
 struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
@@ -201,14 +201,14 @@ struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
-struct grammar_ct_PsLeakHooks;
+struct grammar_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
 struct grammar_ct_PsTyHooks;
 struct grammar_ct_PsTyExtra;
 struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
-struct grammar_ct_PsDiag;
-struct grammar_ct_PsFlags;
+struct grammar_PsDiag;
+struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_ct_PsOwnNs;
 struct grammar_ct_PsLeakNs;
@@ -391,8 +391,8 @@ struct grammar_ct_ParseBody;
 struct grammar_ParseTables;
 struct grammar_ParseState;
 struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
+struct grammar_ParserWire;
+struct grammar_ParserScratch;
 struct grammar_ParseSlices;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
@@ -440,13 +440,13 @@ struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
-struct build_ct_amal_buf;
-struct build_ct_amal_item;
-struct build_ct_amal_list;
-struct build_ct_amal_merge;
+struct build_Amal_buf;
+struct build_Amal_item;
+struct build_Amal_list;
+struct build_Amal_merge;
 struct build_AmalgamWriter;
-struct build_ct_tr_item;
-struct build_ct_tr_names;
+struct build_Tr_item;
+struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
@@ -595,7 +595,7 @@ struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
-struct semantics_ct_PeEntry;
+struct semantics_PeEntry;
 struct cli_ct_SourceScanNs;
 struct cli_SourceScan;
 struct pkg_ct_PkgTextBufNs;
@@ -887,7 +887,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
             int gc = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
             ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
             if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "]")))             {
-                return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(gl, gc), ((strcmp(tname, "Box") == 0) ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view" : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view"), ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(gl, gc), ((strcmp(tname, "Box") == 0) ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view" : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view"), ct_grammar_ct_PsUtilNs_path());
             }
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
         }
@@ -962,7 +962,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
     if ((!enc))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    if (_self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, tname, nargs, carg, ctype, (&enc), 0, ct_source_ct_PosNs_new(pline, pcol)) != 0)     {
+    if (_self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, tname, nargs, carg, ctype, (&enc), 0, ct_source_PosNs_new(pline, pcol)) != 0)     {
         return (-1);
     }
     ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag = ct_source_ct_internf("struct %s", enc);
@@ -1893,7 +1893,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
                 if ((!umsg))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
                 }
-                return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), umsg, ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&_self->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1)), umsg, ct_grammar_ct_PsUtilNs_path());
             }
             if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), rname) != 0)             {
                 return (-1);

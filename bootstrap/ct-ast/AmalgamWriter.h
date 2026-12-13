@@ -33,7 +33,7 @@ struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
-struct source_ct_PosNs;
+struct source_PosNs;
 struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
@@ -111,14 +111,14 @@ struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
-struct grammar_ct_PsLeakHooks;
+struct grammar_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
 struct grammar_ct_PsTyHooks;
 struct grammar_ct_PsTyExtra;
 struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
-struct grammar_ct_PsDiag;
-struct grammar_ct_PsFlags;
+struct grammar_PsDiag;
+struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_ct_PsOwnNs;
 struct grammar_ct_PsLeakNs;
@@ -301,8 +301,8 @@ struct grammar_ct_ParseBody;
 struct grammar_ParseTables;
 struct grammar_ParseState;
 struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
+struct grammar_ParserWire;
+struct grammar_ParserScratch;
 struct grammar_ParseSlices;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
@@ -350,13 +350,13 @@ struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
-struct build_ct_amal_buf;
-struct build_ct_amal_item;
-struct build_ct_amal_list;
-struct build_ct_amal_merge;
+struct build_Amal_buf;
+struct build_Amal_item;
+struct build_Amal_list;
+struct build_Amal_merge;
 struct build_AmalgamWriter;
-struct build_ct_tr_item;
-struct build_ct_tr_names;
+struct build_Tr_item;
+struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
@@ -505,7 +505,7 @@ struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
-struct semantics_ct_PeEntry;
+struct semantics_PeEntry;
 struct cli_ct_SourceScanNs;
 struct cli_SourceScan;
 struct pkg_ct_PkgTextBufNs;
@@ -575,16 +575,16 @@ struct build_AmalgamListOps_iface {
 };
 
 struct build_AmalgamWriterOps_vtbl {
-    int (*init)(void *, struct build_ct_amal_buf *, struct build_ct_amal_buf *, struct build_ct_amal_buf *, struct build_ct_amal_buf *, struct build_ct_amal_list *, struct build_ct_amal_list *, struct build_ct_amal_list *, char * *, int *);
+    int (*init)(void *, struct build_Amal_buf *, struct build_Amal_buf *, struct build_Amal_buf *, struct build_Amal_buf *, struct build_Amal_list *, struct build_Amal_list *, struct build_Amal_list *, char * *, int *);
     void (*dispose)(void *);
-    int (*adopt)(void *, struct build_ct_amal_merge *);
+    int (*adopt)(void *, struct build_Amal_merge *);
     int (*merge_pp)(void *, const char *);
     int (*contains)(void *, const char *, const char *);
     int (*drop_name)(void *, char * *, int, const char *);
     int (*include_name)(void *, const char *, char *, int);
     int (*pp_marker)(void *, const char *);
     int (*pp_guard)(void *, const char *);
-    int (*put_types)(void *, struct build_ct_amal_buf *, struct build_ct_amal_list *);
+    int (*put_types)(void *, struct build_Amal_buf *, struct build_Amal_list *);
     int (*uses_by_value)(void *, const char *, const char *);
 };
 struct build_AmalgamWriterOps_iface {
@@ -593,7 +593,7 @@ struct build_AmalgamWriterOps_iface {
 };
 
 struct build_AmalgamWriterMergeOps_vtbl {
-    int (*merge_header_to)(void *, struct build_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
+    int (*merge_header_to)(void *, struct build_Amal_buf *, const char *, char * *, int, char * *, int, int);
     int (*header)(void *, const char *, const char *, char * *, int, char * *, int);
     int (*merge_source_to)(void *, int, char * *, int, char * *, int, int);
     int (*source)(void *, const char *, const char *, char * *, int, char * *, int);
@@ -629,11 +629,11 @@ struct build_TrNamesOps_iface {
 };
 
 struct build_AmalgamTrimOps_vtbl {
-    int (*init)(void *, struct build_ct_tr_names *, struct build_ct_tr_names *, struct build_ct_tr_names *);
+    int (*init)(void *, struct build_Tr_names *, struct build_Tr_names *, struct build_Tr_names *);
     void (*dispose)(void *);
     void (*items_free)(void *);
     int (*parse)(void *, const char *, int);
-    int (*run)(void *, const char *, int, char * *, int, const char *, int, int, struct build_ct_amal_buf *, int);
+    int (*run)(void *, const char *, int, char * *, int, const char *, int, int, struct build_Amal_buf *, int);
 };
 struct build_AmalgamTrimOps_iface {
     void *self;
@@ -646,9 +646,9 @@ struct build_AmalgamTrimVtableOps_vtbl {
     int (*items_have_def)(void *, const char *);
     int (*vtable_bounds)(void *, const char *, int, const char * *, const char * *);
     int (*vtable_entry)(void *, const char *, const char *, const char * *, int *, const char * *, int *);
-    int (*vtable_values)(void *, const char *, int, struct build_ct_tr_names *, struct build_ct_tr_names *);
-    int (*vtable_pruned)(void *, const char *, int, struct build_ct_tr_names *);
-    int (*vtable_rewrite)(void *, const char *, int, struct build_ct_tr_names *, struct build_ct_amal_buf *);
+    int (*vtable_values)(void *, const char *, int, struct build_Tr_names *, struct build_Tr_names *);
+    int (*vtable_pruned)(void *, const char *, int, struct build_Tr_names *);
+    int (*vtable_rewrite)(void *, const char *, int, struct build_Tr_names *, struct build_Amal_buf *);
 };
 struct build_AmalgamTrimVtableOps_iface {
     void *self;
@@ -669,12 +669,12 @@ struct build_AmalgamTrimFileOps_iface {
     const struct build_AmalgamTrimFileOps_vtbl *vt;
 };
 
-extern const struct build_AmalgamBufOps_vtbl ct_build_ct_amal_buf_build_AmalgamBufOps_vtable;
-extern const struct build_AmalgamListOps_vtbl ct_build_ct_amal_list_build_AmalgamListOps_vtable;
+extern const struct build_AmalgamBufOps_vtbl ct_build_Amal_buf_build_AmalgamBufOps_vtable;
+extern const struct build_AmalgamListOps_vtbl ct_build_Amal_list_build_AmalgamListOps_vtable;
 extern const struct build_AmalgamWriterOps_vtbl ct_build_AmalgamWriter_build_AmalgamWriterOps_vtable;
 extern const struct build_AmalgamWriterMergeOps_vtbl ct_build_AmalgamWriter_build_AmalgamWriterMergeOps_vtable;
 extern const struct build_AmalgamWriterSingleOps_vtbl ct_build_AmalgamWriter_build_AmalgamWriterSingleOps_vtable;
-extern const struct build_TrNamesOps_vtbl ct_build_ct_tr_names_build_TrNamesOps_vtable;
+extern const struct build_TrNamesOps_vtbl ct_build_Tr_names_build_TrNamesOps_vtable;
 extern const struct build_AmalgamTrimOps_vtbl ct_build_AmalgamTrim_build_AmalgamTrimOps_vtable;
 extern const struct build_AmalgamTrimVtableOps_vtbl ct_build_AmalgamTrim_build_AmalgamTrimVtableOps_vtable;
 extern const struct build_AmalgamTrimFileOps_vtbl ct_build_AmalgamTrim_build_AmalgamTrimFileOps_vtable;
@@ -683,44 +683,44 @@ struct build_ct_AmalgamWriterScanNs {
 };
 struct build_ct_AmalgamWriterTextNs {
 };
-struct build_ct_amal_buf {
+struct build_Amal_buf {
     char * p;
     int len;
     int cap;
     const struct build_AmalgamBufOps_vtbl *__build_amalgambufops_vptr;
 };
-struct build_ct_amal_item {
+struct build_Amal_item {
     char * text;
     char * name;
     int kind;
     int is_inst;
     int is_rt;
 };
-struct build_ct_amal_list {
-    struct build_ct_amal_item * v;
+struct build_Amal_list {
+    struct build_Amal_item * v;
     int n;
     int cap;
     const struct build_AmalgamListOps_vtbl *__build_amalgamlistops_vptr;
 };
-struct build_ct_amal_merge {
-    struct build_ct_amal_buf head;
-    struct build_ct_amal_buf user;
-    struct build_ct_amal_buf prelude;
-    struct build_ct_amal_buf rt;
-    struct build_ct_amal_list defs;
-    struct build_ct_amal_list decls;
-    struct build_ct_amal_list pp;
+struct build_Amal_merge {
+    struct build_Amal_buf head;
+    struct build_Amal_buf user;
+    struct build_Amal_buf prelude;
+    struct build_Amal_buf rt;
+    struct build_Amal_list defs;
+    struct build_Amal_list decls;
+    struct build_Amal_list pp;
     char * userrefs;
     int nuserrefs;
 };
 struct build_AmalgamWriter {
-    struct build_ct_amal_buf * head;
-    struct build_ct_amal_buf * user;
-    struct build_ct_amal_buf * prelude;
-    struct build_ct_amal_buf * rt;
-    struct build_ct_amal_list * defs;
-    struct build_ct_amal_list * decls;
-    struct build_ct_amal_list * pp;
+    struct build_Amal_buf * head;
+    struct build_Amal_buf * user;
+    struct build_Amal_buf * prelude;
+    struct build_Amal_buf * rt;
+    struct build_Amal_list * defs;
+    struct build_Amal_list * decls;
+    struct build_Amal_list * pp;
     char * * userrefs;
     int * nuserrefs;
     int inited;
@@ -728,7 +728,7 @@ struct build_AmalgamWriter {
     const struct build_AmalgamWriterMergeOps_vtbl *__build_amalgamwritermergeops_vptr;
     const struct build_AmalgamWriterSingleOps_vtbl *__build_amalgamwritersingleops_vptr;
 };
-struct build_ct_tr_item {
+struct build_Tr_item {
     int start;
     int len;
     int kind;
@@ -740,7 +740,7 @@ struct build_ct_tr_item {
     int marker_kind;
     char * name;
 };
-struct build_ct_tr_names {
+struct build_Tr_names {
     char * * v;
     int n;
     int cap;
@@ -749,11 +749,11 @@ struct build_ct_tr_names {
 struct build_AmalgamTrim {
     const char * src;
     int n;
-    struct build_ct_tr_item * items;
+    struct build_Tr_item * items;
     int cnt;
-    struct build_ct_tr_names * roots;
-    struct build_ct_tr_names * calls;
-    struct build_ct_tr_names * values;
+    struct build_Tr_names * roots;
+    struct build_Tr_names * calls;
+    struct build_Tr_names * values;
     int * keep;
     int * lib;
     int * drop;
@@ -761,16 +761,16 @@ struct build_AmalgamTrim {
     int mode;
     int keep_inline;
     int vt_changed;
-    struct build_ct_amal_buf * out;
+    struct build_Amal_buf * out;
     int inited;
     const struct build_AmalgamTrimOps_vtbl *__build_amalgamtrimops_vptr;
     const struct build_AmalgamTrimVtableOps_vtbl *__build_amalgamtrimvtableops_vptr;
     const struct build_AmalgamTrimFileOps_vtbl *__build_amalgamtrimfileops_vptr;
 };
-void ct_build_ct_amalgam_free(struct build_ct_amal_merge *);
-int ct_build_ct_amalgam_merge_header_to(struct build_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
+void ct_build_ct_amalgam_free(struct build_Amal_merge *);
+int ct_build_ct_amalgam_merge_header_to(struct build_Amal_buf *, const char *, char * *, int, char * *, int, int);
 int ct_build_ct_amalgam_header(const char *, const char *, char * *, int, char * *, int);
-int ct_build_ct_amalgam_merge_source_to(struct build_ct_amal_merge *, int, char * *, int, char * *, int, int);
+int ct_build_ct_amalgam_merge_source_to(struct build_Amal_merge *, int, char * *, int, char * *, int, int);
 int ct_build_ct_amalgam_source(const char *, const char *, char * *, int, char * *, int);
 int ct_build_ct_amalgam_single(const char *, const char *, char * *, int, char * *, int, char * *, int, char * *, int, char * *, int);
 int ct_build_ct_amalgam_trim_runtime(const char *, char * *, int, const char *, int);

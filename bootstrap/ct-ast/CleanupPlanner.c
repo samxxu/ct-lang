@@ -55,7 +55,7 @@ struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
-struct source_ct_PosNs;
+struct source_PosNs;
 struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
@@ -133,14 +133,14 @@ struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
-struct grammar_ct_PsLeakHooks;
+struct grammar_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
 struct grammar_ct_PsTyHooks;
 struct grammar_ct_PsTyExtra;
 struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
-struct grammar_ct_PsDiag;
-struct grammar_ct_PsFlags;
+struct grammar_PsDiag;
+struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_ct_PsOwnNs;
 struct grammar_ct_PsLeakNs;
@@ -323,8 +323,8 @@ struct grammar_ct_ParseBody;
 struct grammar_ParseTables;
 struct grammar_ParseState;
 struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
+struct grammar_ParserWire;
+struct grammar_ParserScratch;
 struct grammar_ParseSlices;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
@@ -372,13 +372,13 @@ struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
-struct build_ct_amal_buf;
-struct build_ct_amal_item;
-struct build_ct_amal_list;
-struct build_ct_amal_merge;
+struct build_Amal_buf;
+struct build_Amal_item;
+struct build_Amal_list;
+struct build_Amal_merge;
 struct build_AmalgamWriter;
-struct build_ct_tr_item;
-struct build_ct_tr_names;
+struct build_Tr_item;
+struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
@@ -527,7 +527,7 @@ struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
-struct semantics_ct_PeEntry;
+struct semantics_PeEntry;
 struct cli_ct_SourceScanNs;
 struct cli_SourceScan;
 struct pkg_ct_PkgTextBufNs;
@@ -836,7 +836,7 @@ int ct_lir_LowerSession_lw_materialise(struct lir_LowerSession *self, struct Vec
             if (body <= 0)             {
                 return (-1);
             }
-            sid = ct_lir_LmodBody_lmod_new_stmt(_self->cursor.l, ((c->kind == CL_ERRDEFER) ? LS_ERRDEFER_RUN : LS_DEFER_RUN), c->span.file, ct_source_ct_PosNs_new(c->span.line, c->span.col));
+            sid = ct_lir_LmodBody_lmod_new_stmt(_self->cursor.l, ((c->kind == CL_ERRDEFER) ? LS_ERRDEFER_RUN : LS_DEFER_RUN), c->span.file, ct_source_PosNs_new(c->span.line, c->span.col));
             if (sid <= 0)             {
                 _self->flags.hard = 1;
                 return (-1);
@@ -872,7 +872,7 @@ int ct_lir_LowerSession_lw_materialise(struct lir_LowerSession *self, struct Vec
                 return (-1);
             }
             ty = ct_lir_LowerSession_lw_type(_self, ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(c->body_stmt - 1)].type);
-            sid = ct_lir_LmodBody_lmod_new_stmt(_self->cursor.l, LS_DROP, c->span.file, ct_source_ct_PosNs_new(c->span.line, c->span.col));
+            sid = ct_lir_LmodBody_lmod_new_stmt(_self->cursor.l, LS_DROP, c->span.file, ct_source_PosNs_new(c->span.line, c->span.col));
             if (sid <= 0)             {
                 _self->flags.hard = 1;
                 return (-1);
@@ -977,14 +977,14 @@ int ct_lir_LowerSession_lw_sb_release_stmt(struct lir_LowerSession *self, int i,
     int sid;
     (void)(ind_span);
     (void)(kind);
-    e = ct_lir_LmodBody_lmod_new_expr(_self->cursor.l, LE_NAME, 0, ct_source_ct_PosNs_new(0, 0));
+    e = ct_lir_LmodBody_lmod_new_expr(_self->cursor.l, LE_NAME, 0, ct_source_PosNs_new(0, 0));
     if (e <= 0)     {
         _self->flags.hard = 1;
         return (-1);
     }
     _self->cursor.l->exprs[(e - 1)].text = ct_lir_LowerSession_lw_own_at(_self, i)->name;
     _self->cursor.l->exprs[(e - 1)].type = ct_lir_LmodTypes_lmod_type(_self->cursor.l, "void");
-    sid = ct_lir_LmodBody_lmod_new_stmt(_self->cursor.l, LS_RELEASE, 0, ct_source_ct_PosNs_new(0, 0));
+    sid = ct_lir_LmodBody_lmod_new_stmt(_self->cursor.l, LS_RELEASE, 0, ct_source_PosNs_new(0, 0));
     if (sid <= 0)     {
         _self->flags.hard = 1;
         return (-1);
@@ -1033,7 +1033,7 @@ int ct_lir_LowerSession_lw_tail_cleanups(struct lir_LowerSession *self, int blk,
         if (chain.h != 0) (void)ct_Vec_int_release(&chain);
         return _ct_retval298;
     }
-    n = ct_lir_LowerSession_lw_materialise(_self, (&chain), 0, ct_source_ct_PosNs_new(0, 0), 1, blk, (&ids));
+    n = ct_lir_LowerSession_lw_materialise(_self, (&chain), 0, ct_source_PosNs_new(0, 0), 1, blk, (&ids));
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }

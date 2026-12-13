@@ -33,8 +33,8 @@ impl ct_SpanNs {
 
     pub static int eq(struct Span a, struct Span b)
     {
-        return source::ct_PosNs::eq(a.start, b.start)
-            && source::ct_PosNs::eq(a.end, b.end);
+        return source::PosNs::eq(a.start, b.start)
+            && source::PosNs::eq(a.end, b.end);
     }
 
     /* The columns covered by a same-line span; 0 when the span crosses a line

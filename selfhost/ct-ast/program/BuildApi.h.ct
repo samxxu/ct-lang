@@ -87,7 +87,7 @@ pub static char *prog_alloc(int size)
 impl BuildApiNs {
 pub static struct Pos prog_pos(int ln, int cl)
 {
-    return source::ct_PosNs::new(ln, cl);
+    return source::PosNs::new(ln, cl);
 }
 }
 

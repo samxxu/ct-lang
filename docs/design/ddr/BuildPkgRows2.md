@@ -169,7 +169,7 @@ C 名映射：Warn -> Warn。
 类型：AmalgamTrim
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：session
-责任：AmalgamTrim 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：const char *src, int n, struct ct_tr_item *items 等 16 字段。
+责任：AmalgamTrim 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：const char *src, int n, struct Tr_item *items 等 16 字段。
 不变量：16 个字段由 AmalgamTrim 方法写；外部只读。
 状态归属：AmalgamTrim。
 生命周期：随 AmalgamTrim；会话/行按入口或池管理。
@@ -180,7 +180,7 @@ C 名映射：Warn -> Warn。
 为什么是它：AmalgamTrim 的职责单一，放在 AmalgamTrim 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 AmalgamTrim。
-结构后果：字段保持：const char *src; int n; struct ct_tr_item *items; int cnt; struct ct_tr_names *roots; struct ct_tr_names *calls; struct ct_tr_names *values; int *keep; int *lib; int *drop; int vt_only; int mode; int keep_inline; int vt_changed; struct ct_amal_buf *out; int inited。
+结构后果：字段保持：const char *src; int n; struct Tr_item *items; int cnt; struct Tr_names *roots; struct Tr_names *calls; struct Tr_names *values; int *keep; int *lib; int *drop; int vt_only; int mode; int keep_inline; int vt_changed; struct Amal_buf *out; int inited。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：AmalgamTrim -> AmalgamTrim。
 

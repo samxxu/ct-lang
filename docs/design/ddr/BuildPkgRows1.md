@@ -7,7 +7,7 @@
 类型：AmalgamWriter
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：value
-责任：AmalgamWriter 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：struct ct_amal_buf *head, struct ct_amal_buf *user, struct ct_amal_buf *prelude 等 10 字段。
+责任：AmalgamWriter 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：struct Amal_buf *head, struct Amal_buf *user, struct Amal_buf *prelude 等 10 字段。
 不变量：10 个字段由 AmalgamWriter 方法写；外部只读。
 状态归属：AmalgamWriter。
 生命周期：随 AmalgamWriter；会话/行按入口或池管理。
@@ -18,7 +18,7 @@
 为什么是它：AmalgamWriter 的职责单一，放在 AmalgamWriter 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 AmalgamWriter。
-结构后果：字段保持：struct ct_amal_buf *head; struct ct_amal_buf *user; struct ct_amal_buf *prelude; struct ct_amal_buf *rt; struct ct_amal_list *defs; struct ct_amal_list *decls; struct ct_amal_list *pp; char **userrefs; int *nuserrefs; int inited。
+结构后果：字段保持：struct Amal_buf *head; struct Amal_buf *user; struct Amal_buf *prelude; struct Amal_buf *rt; struct Amal_list *defs; struct Amal_list *decls; struct Amal_list *pp; char **userrefs; int *nuserrefs; int inited。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：AmalgamWriter -> AmalgamWriter。
 

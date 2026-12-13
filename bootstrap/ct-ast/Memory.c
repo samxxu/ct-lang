@@ -36,7 +36,7 @@ struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
-struct source_ct_PosNs;
+struct source_PosNs;
 struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
@@ -114,14 +114,14 @@ struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
-struct grammar_ct_PsLeakHooks;
+struct grammar_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
 struct grammar_ct_PsTyHooks;
 struct grammar_ct_PsTyExtra;
 struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
-struct grammar_ct_PsDiag;
-struct grammar_ct_PsFlags;
+struct grammar_PsDiag;
+struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_ct_PsOwnNs;
 struct grammar_ct_PsLeakNs;
@@ -304,8 +304,8 @@ struct grammar_ct_ParseBody;
 struct grammar_ParseTables;
 struct grammar_ParseState;
 struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
+struct grammar_ParserWire;
+struct grammar_ParserScratch;
 struct grammar_ParseSlices;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
@@ -353,13 +353,13 @@ struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
-struct build_ct_amal_buf;
-struct build_ct_amal_item;
-struct build_ct_amal_list;
-struct build_ct_amal_merge;
+struct build_Amal_buf;
+struct build_Amal_item;
+struct build_Amal_list;
+struct build_Amal_merge;
 struct build_AmalgamWriter;
-struct build_ct_tr_item;
-struct build_ct_tr_names;
+struct build_Tr_item;
+struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
@@ -508,7 +508,7 @@ struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
-struct semantics_ct_PeEntry;
+struct semantics_PeEntry;
 struct cli_ct_SourceScanNs;
 struct cli_SourceScan;
 struct pkg_ct_PkgTextBufNs;
@@ -1096,10 +1096,10 @@ int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int lin
         int i;
         int zero;
         if (strncmp(tp, "_Atomic(", 8) == 0)         {
-            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), "an owned value cannot be atomic: 'own' needs a struct that uses Drop", _self->path);
+            return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, 1), "an owned value cannot be atomic: 'own' needs a struct that uses Drop", _self->path);
         }
         if ((*ct_ast_Arena_node(_self->arena, d)).text3[0] != 0)         {
-            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), "'own' does not support arrays", _self->path);
+            return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, 1), "'own' does not support arrays", _self->path);
         }
         if (strncmp(tp, "struct ", 7) == 0)         {
             tp += 7;
@@ -1125,14 +1125,14 @@ int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int lin
             if ((!msg))             {
                 return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
             }
-            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
+            return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, 1), msg, _self->path);
         }
         if (((si < 0) || (!w11_adt_336->__symbols_structops_vptr->struct_at(w11_adt_336, si)->uses_drop)))         {
             msg = ct_source_ct_internf("struct '%s' does not use trait 'Drop'", base);
             if ((!msg))             {
                 return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
             }
-            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
+            return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, 1), msg, _self->path);
         }
         if (zero)         {
             d = (*ct_ast_Arena_node(_self->arena, d)).next;
@@ -1152,7 +1152,7 @@ int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int lin
                 if ((!msg))                 {
                     return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
                 }
-                return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
+                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, 1), msg, _self->path);
             }
         }
         struct symbols_Scope * w11_scope_407 = ct_symbols_Symbols_scope(_self->sym);

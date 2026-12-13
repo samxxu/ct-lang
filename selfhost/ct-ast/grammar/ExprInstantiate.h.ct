@@ -691,7 +691,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
         if (!enc) return 0;
         if (self->e->wire.sym->adt()->regs->inst.ct_inst_find(enc) >= 0) return 0;
         return self->e->slices.instantiate->inst_make(name, nargs, cargs, cargs, &enc, depth,
-                               source::ct_PosNs::new(0, 0));
+                               source::PosNs::new(0, 0));
     }
 
     int inst_inherent_method(const char *ibase, const char *fname)

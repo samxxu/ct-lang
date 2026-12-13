@@ -22,9 +22,9 @@
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：ct_ParseTrait -> ct_ParseTrait。
 
-## ct_ParserScratch
+## ParserScratch
 
-类型：ct_ParserScratch
+类型：ParserScratch
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
 责任：ParserScratch 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：int relcap, int cur_unit, const char *cur_func 等 10 字段。
@@ -40,11 +40,11 @@ C 名映射：ct_ParseTrait -> ct_ParseTrait。
 为什么不是别的模式：不做额外 singleton，生命周期随 Parser。
 结构后果：字段保持：int relcap; int cur_unit; const char *cur_func; int unit_is_map; int nparams; int nout; int variadic; int pending_attr; struct Field *pend_fields; int npend。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_ParserScratch -> ct_ParserScratch。
+C 名映射：ParserScratch -> ParserScratch。
 
-## ct_ParserWire
+## ParserWire
 
-类型：ct_ParserWire
+类型：ParserWire
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
 责任：ParserWire 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 7 字段。
@@ -60,11 +60,11 @@ C 名映射：ct_ParserScratch -> ct_ParserScratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 Parser。
 结构后果：字段保持：struct Arena *arena; struct Lexer *lex; struct TokenStream stream; struct Symbols *sym; struct ParseSupport *sup; struct Expr *ex; struct Stmt *st。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_ParserWire -> ct_ParserWire。
+C 名映射：ParserWire -> ParserWire。
 
-## ct_PsDiag
+## PsDiag
 
-类型：ct_PsDiag
+类型：PsDiag
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsDiag 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：const char *errmsg, char errfile[1024], int errline 等 8 字段。
@@ -80,11 +80,11 @@ C 名映射：ct_ParserWire -> ct_ParserWire。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
 结构后果：字段保持：const char *errmsg; char errfile[1024]; int errline; int errcol; int diag_json; int diag_json_stderr; char errcode[32]; int diag_codes。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_PsDiag -> ct_PsDiag。
+C 名映射：PsDiag -> PsDiag。
 
-## ct_PsFlags
+## PsFlags
 
-类型：ct_PsFlags
+类型：PsFlags
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsFlags 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：int *slice_used, int map_sig, Vec<char *> map_headers 等 8 字段。
@@ -100,11 +100,11 @@ C 名映射：ct_PsDiag -> ct_PsDiag。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
 结构后果：字段保持：int *slice_used; int map_sig; Vec<char *> map_headers; char *raw; int rawcap; int builtin_map_used; int has_stmt_expr; int has_agginit。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_PsFlags -> ct_PsFlags。
+C 名映射：PsFlags -> PsFlags。
 
-## ct_PsLeakHooks
+## PsLeakHooks
 
-类型：ct_PsLeakHooks
+类型：PsLeakHooks
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsLeakHooks 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：void *env, int (*leak_active)(void *env), void (*set_leak_active)(void *env, int v) 等 11 字段。
@@ -120,7 +120,7 @@ C 名映射：ct_PsFlags -> ct_PsFlags。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
 结构后果：字段保持：void *env; int (*leak_active)(void *env); void (*set_leak_active)(void *env, int v); int (*leak_frame)(void *env); void (*set_leak_frame)(void *env, int v); void (*set_leak_impl)(void *env, int v); int (*ret_owned)(void *env); void (*set_ret_owned)(void *env, int v); int (*leak_decl)(void *env, int n); int (*leak_scope)(void *env, int from, int to); int (*leak_assign)(void *env, int n)。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_PsLeakHooks -> ct_PsLeakHooks。
+C 名映射：PsLeakHooks -> PsLeakHooks。
 
 ## ct_PsLeakNs
 

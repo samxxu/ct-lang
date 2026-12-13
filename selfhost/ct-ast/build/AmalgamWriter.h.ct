@@ -546,7 +546,7 @@ pub static int tr_is_ident(int c)
 
 
 /* ------------------------------------------------------------------------- */
-/* ct_amal_buf - a growable output block                                     */
+/* Amal_buf - a growable output block                                     */
 /*                                                                          */
 /* Unlike the shared `ct_text_*` builder there is no 64 KiB formal bound:    */
 /* the compiler's own runtime is larger than that. `load`/`save` keep the    */
@@ -566,13 +566,13 @@ pub trait AmalgamBufOps {
     int same(const char *src, int n);
 }
 
-pub struct ct_amal_buf {
+pub struct Amal_buf {
     char *p;
     int   len;
     int   cap;
 } use AmalgamBufOps;
 
-impl AmalgamBufOps for ct_amal_buf {
+impl AmalgamBufOps for Amal_buf {
     void init(void)
     {
         self->p = 0;
@@ -685,7 +685,7 @@ impl AmalgamBufOps for ct_amal_buf {
 }
 
 /* ------------------------------------------------------------------------- */
-/* ct_amal_list - a first-spelling table                                     */
+/* Amal_list - a first-spelling table                                     */
 /*                                                                          */
 /* One list backs each merge dedupe role: `defs` is keyed by definition name, */
 /* `decls` by declaration text (or extracted name), `pp` by preprocessor      */
@@ -693,7 +693,7 @@ impl AmalgamBufOps for ct_amal_buf {
 /* ------------------------------------------------------------------------- */
 
 /* One top-level item of a generated C file. */
-pub struct ct_amal_item {
+pub struct Amal_item {
     char *text;
     char *name;     /* the C symbol / struct tag; "" when none */
     int   kind;     /* 0 declaration, 1 definition, 2 forward, 3 type */
@@ -711,13 +711,13 @@ pub trait AmalgamListOps {
     int has_tag(const char *tag);
 }
 
-pub struct ct_amal_list {
-    struct ct_amal_item *v;
+pub struct Amal_list {
+    struct Amal_item *v;
     int n;
     int cap;
 } use AmalgamListOps;
 
-impl AmalgamListOps for ct_amal_list {
+impl AmalgamListOps for Amal_list {
     void init(void)
     {
         self->v = 0;
@@ -741,12 +741,12 @@ impl AmalgamListOps for ct_amal_list {
 
     int add(const char *text, const char *name, int kind)
     {
-        struct ct_amal_item *nv;
+        struct Amal_item *nv;
         int cap;
 
         if (self->n >= self->cap) {
             cap = self->cap > 0 ? self->cap * 2 : 64;
-            nv = (struct ct_amal_item *)realloc(self->v,
+            nv = (struct Amal_item *)realloc(self->v,
                                                 (size_t)cap * sizeof(*nv));
             if (!nv) {
                 fprintf(stderr, "ctc: out of memory\\n");
@@ -821,14 +821,14 @@ impl AmalgamListOps for ct_amal_list {
 /* ABI boundary without copying any text.                                    */
 /* ------------------------------------------------------------------------- */
 
-pub struct ct_amal_merge {
-    struct ct_amal_buf  head;    /* merged header section (single mode) */
-    struct ct_amal_buf  user;    /* user definitions (single mode) */
-    struct ct_amal_buf  prelude; /* runtime declarations kept out of the head */
-    struct ct_amal_buf  rt;      /* runtime definitions (single mode) */
-    struct ct_amal_list defs;    /* definition names already emitted */
-    struct ct_amal_list decls;   /* declaration texts already emitted */
-    struct ct_amal_list pp;      /* preprocessor lines already emitted */
+pub struct Amal_merge {
+    struct Amal_buf  head;    /* merged header section (single mode) */
+    struct Amal_buf  user;    /* user definitions (single mode) */
+    struct Amal_buf  prelude; /* runtime declarations kept out of the head */
+    struct Amal_buf  rt;      /* runtime definitions (single mode) */
+    struct Amal_list defs;    /* definition names already emitted */
+    struct Amal_list decls;   /* declaration texts already emitted */
+    struct Amal_list pp;      /* preprocessor lines already emitted */
     char               *userrefs; /* user code, for the prototype split */
     int                 nuserrefs;
 };
@@ -838,27 +838,27 @@ pub struct ct_amal_merge {
 /* ------------------------------------------------------------------------- */
 
 pub trait AmalgamWriterOps {
-    int init(struct ct_amal_buf *head, struct ct_amal_buf *user,
-             struct ct_amal_buf *prelude, struct ct_amal_buf *rt,
-             struct ct_amal_list *defs, struct ct_amal_list *decls,
-             struct ct_amal_list *pp,
+    int init(struct Amal_buf *head, struct Amal_buf *user,
+             struct Amal_buf *prelude, struct Amal_buf *rt,
+             struct Amal_list *defs, struct Amal_list *decls,
+             struct Amal_list *pp,
              char **userrefs, int *nuserrefs);
     void dispose(void);
-    int adopt(struct ct_amal_merge *m);
+    int adopt(struct Amal_merge *m);
     int merge_pp(const char *text);
     int contains(const char *hay, const char *needle);
     int drop_name(char **dropnames, int ndrop, const char *name);
     int include_name(const char *line, char *name, int cap);
     int pp_marker(const char *line);
     int pp_guard(const char *line);
-    int put_types(struct ct_amal_buf *out, struct ct_amal_list *l);
+    int put_types(struct Amal_buf *out, struct Amal_list *l);
     int uses_by_value(const char *text, const char *tag);
 }
 
 /* REF-3 SH-137: the AmalgamWriterOps impl was over 600 lines; this is the
    contiguous AmalgamWriterMergeOps group of the same object. */
 pub trait AmalgamWriterMergeOps {
-        int merge_header_to(struct ct_amal_buf *out, const char *banner,
+        int merge_header_to(struct Amal_buf *out, const char *banner,
                         char **files, int nfiles,
                         char **dropnames, int ndrop, int guard);
 
@@ -890,23 +890,23 @@ pub trait AmalgamWriterSingleOps {
 }
 
 pub struct AmalgamWriter {
-    struct ct_amal_buf  *head;
-    struct ct_amal_buf  *user;
-    struct ct_amal_buf  *prelude;
-    struct ct_amal_buf  *rt;
-    struct ct_amal_list *defs;
-    struct ct_amal_list *decls;
-    struct ct_amal_list *pp;
+    struct Amal_buf  *head;
+    struct Amal_buf  *user;
+    struct Amal_buf  *prelude;
+    struct Amal_buf  *rt;
+    struct Amal_list *defs;
+    struct Amal_list *decls;
+    struct Amal_list *pp;
     char               **userrefs;
     int                 *nuserrefs;
     int                  inited;
 } use AmalgamWriterOps, AmalgamWriterMergeOps, AmalgamWriterSingleOps;
 
 impl AmalgamWriterOps for AmalgamWriter {
-    int init(struct ct_amal_buf *head, struct ct_amal_buf *user,
-             struct ct_amal_buf *prelude, struct ct_amal_buf *rt,
-             struct ct_amal_list *defs, struct ct_amal_list *decls,
-             struct ct_amal_list *pp,
+    int init(struct Amal_buf *head, struct Amal_buf *user,
+             struct Amal_buf *prelude, struct Amal_buf *rt,
+             struct Amal_list *defs, struct Amal_list *decls,
+             struct Amal_list *pp,
              char **userrefs, int *nuserrefs)
     {
         self->head = head;
@@ -946,10 +946,10 @@ impl AmalgamWriterOps for AmalgamWriter {
         self->inited = 0;
     }
 
-    /* Point the writer at a caller-owned state block (the `ct_amal_merge *`
+    /* Point the writer at a caller-owned state block (the `Amal_merge *`
        ABI). The fields are mutated in place, so there is nothing to write
        back: the caller's record is the state. */
-    int adopt(struct ct_amal_merge *m)
+    int adopt(struct Amal_merge *m)
     {
         self->head = &m->head;
         self->user = &m->user;
@@ -1061,7 +1061,7 @@ impl AmalgamWriterOps for AmalgamWriter {
     }
 
     /* Append every type item of `l` to `out`. */
-    int put_types(struct ct_amal_buf *out, struct ct_amal_list *l)
+    int put_types(struct Amal_buf *out, struct Amal_list *l)
     {
         int i;
 
@@ -1105,18 +1105,18 @@ impl AmalgamWriterOps for AmalgamWriter {
 impl AmalgamWriterMergeOps for AmalgamWriter {
     /* --------------------------------------------------------------------- */
 
-    int merge_header_to(struct ct_amal_buf *out, const char *banner,
+    int merge_header_to(struct Amal_buf *out, const char *banner,
                         char **files, int nfiles,
                         char **dropnames, int ndrop, int guard)
     {
-        struct ct_amal_list pp;      /* include / define lines */
-        struct ct_amal_list fwd;     /* `struct X;` */
-        struct ct_amal_list plain;   /* complete plain types */
-        struct ct_amal_list inst;    /* generic instance types */
-        struct ct_amal_list decls;   /* prototypes / externs */
+        struct Amal_list pp;      /* include / define lines */
+        struct Amal_list fwd;     /* `struct X;` */
+        struct Amal_list plain;   /* complete plain types */
+        struct Amal_list inst;    /* generic instance types */
+        struct Amal_list decls;   /* prototypes / externs */
         int fi, i, rc, pos, start, nlen, kind;
         char *text;
-        struct ct_amal_buf src;
+        struct Amal_buf src;
         int k;
         char *name = program::BuildApiNs::prog_alloc(4096);
         char *inc = program::BuildApiNs::prog_alloc(1024);
@@ -1175,7 +1175,7 @@ impl AmalgamWriterMergeOps for AmalgamWriter {
                     name[0] = 0;
                     ct_AmalgamWriterTextNs::item_name(text, name, 4096);
                     {
-                        struct ct_amal_list *dst = strchr(name, '_') ? &inst : &plain;
+                        struct Amal_list *dst = strchr(name, '_') ? &inst : &plain;
                         if (!dst->has_name(name) && !plain.has_name(name)
                             && !inst.has_name(name)) {
                             if (dst->add(text, name, 3) != 0) {
@@ -1228,7 +1228,7 @@ done:
     int header(const char *outpath, const char *banner,
                char **files, int nfiles, char **dropnames, int ndrop)
     {
-        struct ct_amal_buf out;
+        struct Amal_buf out;
         int rc;
 
         out.init();
@@ -1249,7 +1249,7 @@ done:
                         int keep_line)
     {
         int fi, pos, start, nlen, kind;
-        struct ct_amal_buf src;
+        struct Amal_buf src;
         char *text;
         char *name = program::BuildApiNs::prog_alloc(4096);
         char *inc = program::BuildApiNs::prog_alloc(1024);
@@ -1384,7 +1384,7 @@ done:
     int source(const char *outpath, const char *banner,
                char **files, int nfiles, char **dropnames, int ndrop)
     {
-        struct ct_amal_buf out;
+        struct Amal_buf out;
         int rc;
 
         out.init();
@@ -1421,10 +1421,10 @@ impl AmalgamWriterSingleOps for AmalgamWriter {
                             char **headers, int nheaders,
                             char **dropnames, int ndrop)
     {
-        struct ct_amal_list pp, fwd, rt_plain, rt_inst, u_plain, u_inst;
-        struct ct_amal_list decls, tail;
+        struct Amal_list pp, fwd, rt_plain, rt_inst, u_plain, u_inst;
+        struct Amal_list decls, tail;
         int fi, pos, start, nlen, kind, rc, i;
-        struct ct_amal_buf src;
+        struct Amal_buf src;
         char *text;
         char *name = program::BuildApiNs::prog_alloc(4096);
         char *inc = program::BuildApiNs::prog_alloc(1024);
@@ -1476,7 +1476,7 @@ impl AmalgamWriterSingleOps for AmalgamWriter {
                         }
                     }
                 } else if (ct_AmalgamWriterTextNs::text_is_type(text)) {
-                    struct ct_amal_list *dst;
+                    struct Amal_list *dst;
                     name[0] = 0;
                     ct_AmalgamWriterTextNs::item_name(text, name, 4096);
                     if (isrt) dst = strchr(name, '_') ? &rt_inst : &rt_plain;
@@ -1512,8 +1512,8 @@ impl AmalgamWriterSingleOps for AmalgamWriter {
         /* Keep the runtime types the user names, plus every runtime type those
            need by value; move the rest to the tail. */
         {
-            struct ct_amal_list keep;
-            struct ct_amal_list kept_plain, kept_inst;
+            struct Amal_list keep;
+            struct Amal_list kept_plain, kept_inst;
             int changed;
 
             keep.init();
@@ -1531,14 +1531,14 @@ impl AmalgamWriterSingleOps for AmalgamWriter {
             while (changed) {
                 changed = 0;
                 for (i = 0; i < rt_plain.n + rt_inst.n; i++) {
-                    struct ct_amal_item *it;
+                    struct Amal_item *it;
                     int k;
 
                     it = i < rt_plain.n ? &rt_plain.v[i]
                                         : &rt_inst.v[i - rt_plain.n];
                     if (keep.has_tag(it->name)) continue;
                     for (k = 0; k < keep.n; k++) {
-                        struct ct_amal_item *kj;
+                        struct Amal_item *kj;
                         int j;
 
                         kj = 0;
@@ -1557,13 +1557,13 @@ impl AmalgamWriterSingleOps for AmalgamWriter {
                 }
             }
             for (i = 0; i < rt_plain.n; i++) {
-                struct ct_amal_list *dst = keep.has_tag(rt_plain.v[i].name)
+                struct Amal_list *dst = keep.has_tag(rt_plain.v[i].name)
                                            ? &kept_plain : &tail;
                 if (dst->add(rt_plain.v[i].text, rt_plain.v[i].name, 3) != 0)
                     goto keepfail;
             }
             for (i = 0; i < rt_inst.n; i++) {
-                struct ct_amal_list *dst = keep.has_tag(rt_inst.v[i].name)
+                struct Amal_list *dst = keep.has_tag(rt_inst.v[i].name)
                                            ? &kept_inst : &tail;
                 if (dst->add(rt_inst.v[i].text, rt_inst.v[i].name, 3) != 0)
                     goto keepfail;
@@ -1631,10 +1631,10 @@ done:
                char **runtime_sources, int nrsources,
                char **dropnames, int ndrop)
     {
-        struct ct_amal_buf out;
-        struct ct_amal_buf refs;
+        struct Amal_buf out;
+        struct Amal_buf refs;
         int rc, i;
-        struct ct_amal_buf src;
+        struct Amal_buf src;
 
         out.init();
         refs.init();
@@ -1707,20 +1707,20 @@ done:
 /* pre-O2 ones, byte for byte.                                               */
 /* ------------------------------------------------------------------------- */
 
-pub void ct_amalgam_free(struct ct_amal_merge *m);
+pub void ct_amalgam_free(struct Amal_merge *m);
 
 /* ct-free: ffi -- construct a writer from a caller block and merge its header */
-pub int ct_amalgam_merge_header_to(struct ct_amal_buf *out, const char *banner,
+pub int ct_amalgam_merge_header_to(struct Amal_buf *out, const char *banner,
                                    char **files, int nfiles,
                                    char **dropnames, int ndrop, int guard)
 {
-    struct ct_amal_buf head;
-    struct ct_amal_buf user;
-    struct ct_amal_buf prelude;
-    struct ct_amal_buf rt;
-    struct ct_amal_list defs;
-    struct ct_amal_list decls;
-    struct ct_amal_list pp;
+    struct Amal_buf head;
+    struct Amal_buf user;
+    struct Amal_buf prelude;
+    struct Amal_buf rt;
+    struct Amal_list defs;
+    struct Amal_list decls;
+    struct Amal_list pp;
     struct AmalgamWriter w;
     char *userrefs = 0;
     int nuserrefs = 0;
@@ -1738,13 +1738,13 @@ pub int ct_amalgam_header(const char *outpath, const char *banner,
                           char **files, int nfiles,
                           char **dropnames, int ndrop)
 {
-    struct ct_amal_buf head;
-    struct ct_amal_buf user;
-    struct ct_amal_buf prelude;
-    struct ct_amal_buf rt;
-    struct ct_amal_list defs;
-    struct ct_amal_list decls;
-    struct ct_amal_list pp;
+    struct Amal_buf head;
+    struct Amal_buf user;
+    struct Amal_buf prelude;
+    struct Amal_buf rt;
+    struct Amal_list defs;
+    struct Amal_list decls;
+    struct Amal_list pp;
     struct AmalgamWriter w;
     char *userrefs = 0;
     int nuserrefs = 0;
@@ -1758,7 +1758,7 @@ pub int ct_amalgam_header(const char *outpath, const char *banner,
 }
 
 /* ct-free: ffi -- adopt the caller block, merge one source section, write back */
-pub int ct_amalgam_merge_source_to(struct ct_amal_merge *m, int runtime,
+pub int ct_amalgam_merge_source_to(struct Amal_merge *m, int runtime,
                                    char **files, int nfiles,
                                    char **dropnames, int ndrop,
                                    int keep_line)
@@ -1774,13 +1774,13 @@ pub int ct_amalgam_source(const char *outpath, const char *banner,
                           char **files, int nfiles,
                           char **dropnames, int ndrop)
 {
-    struct ct_amal_buf head;
-    struct ct_amal_buf user;
-    struct ct_amal_buf prelude;
-    struct ct_amal_buf rt;
-    struct ct_amal_list defs;
-    struct ct_amal_list decls;
-    struct ct_amal_list pp;
+    struct Amal_buf head;
+    struct Amal_buf user;
+    struct Amal_buf prelude;
+    struct Amal_buf rt;
+    struct Amal_list defs;
+    struct Amal_list decls;
+    struct Amal_list pp;
     struct AmalgamWriter w;
     char *userrefs = 0;
     int nuserrefs = 0;
@@ -1801,13 +1801,13 @@ pub int ct_amalgam_single(const char *outpath, const char *banner,
                           char **runtime_sources, int nrsources,
                           char **dropnames, int ndrop)
 {
-    struct ct_amal_buf head;
-    struct ct_amal_buf user;
-    struct ct_amal_buf prelude;
-    struct ct_amal_buf rt;
-    struct ct_amal_list defs;
-    struct ct_amal_list decls;
-    struct ct_amal_list pp;
+    struct Amal_buf head;
+    struct Amal_buf user;
+    struct Amal_buf prelude;
+    struct Amal_buf rt;
+    struct Amal_list defs;
+    struct Amal_list decls;
+    struct Amal_list pp;
     struct AmalgamWriter w;
     char *userrefs = 0;
     int nuserrefs = 0;
@@ -1823,7 +1823,7 @@ pub int ct_amalgam_single(const char *outpath, const char *banner,
 }
 
 /* ct-free: ffi -- adopt the caller block and release every buffer it owns */
-pub void ct_amalgam_free(struct ct_amal_merge *m)
+pub void ct_amalgam_free(struct Amal_merge *m)
 {
     struct AmalgamWriter w;
 
@@ -1855,7 +1855,7 @@ pub void ct_amalgam_free(struct ct_amal_merge *m)
 /* and `--lib` never call this pass.                                       */
 /* ------------------------------------------------------------------------- */
 
-pub struct ct_tr_item {
+pub struct Tr_item {
     int start;
     int len;
     int kind;          /* 0 code, 1 preprocessor (or a trace/marker comment) */
@@ -1873,7 +1873,7 @@ pub struct ct_tr_item {
 };
 
 /* ------------------------------------------------------------------------- */
-/* ct_tr_names - a name set for the reachability closure                      */
+/* Tr_names - a name set for the reachability closure                      */
 /* ------------------------------------------------------------------------- */
 
 pub trait TrNamesOps {
@@ -1888,13 +1888,13 @@ pub trait TrNamesOps {
     int word_in(const char *t, int n, const char *name);
 }
 
-pub struct ct_tr_names {
+pub struct Tr_names {
     char **v;
     int n;
     int cap;
 } use TrNamesOps;
 
-impl TrNamesOps for ct_tr_names {
+impl TrNamesOps for Tr_names {
     void init(void)
     {
         self->v = 0;
@@ -2046,15 +2046,15 @@ impl TrNamesOps for ct_tr_names {
 /* ------------------------------------------------------------------------- */
 
 pub trait AmalgamTrimOps {
-    int init(struct ct_tr_names *roots, struct ct_tr_names *calls,
-             struct ct_tr_names *values);
+    int init(struct Tr_names *roots, struct Tr_names *calls,
+             struct Tr_names *values);
     void dispose(void);
     void items_free(void);
     int parse(const char *src, int n);
     int run(const char *src, int n,
             char **root_files, int nroot_files,
             const char *root_text, int root_len,
-            int vt_only, struct ct_amal_buf *out, int mode);
+            int vt_only, struct Amal_buf *out, int mode);
 }
 
 /* REF-3 SH-137: the AmalgamTrimOps impl was over 600 lines; this is the
@@ -2070,11 +2070,11 @@ pub trait AmalgamTrimVtableOps {
 
         int vtable_entry(const char *start, const char *end, const char **slot, int *slot_len, const char **value, int *value_len);
 
-        int vtable_values(const char *text, int len, struct ct_tr_names *calls, struct ct_tr_names *values);
+        int vtable_values(const char *text, int len, struct Tr_names *calls, struct Tr_names *values);
 
-        int vtable_pruned(const char *text, int len, struct ct_tr_names *calls);
+        int vtable_pruned(const char *text, int len, struct Tr_names *calls);
 
-        int vtable_rewrite(const char *text, int len, struct ct_tr_names *calls, struct ct_amal_buf *out);
+        int vtable_rewrite(const char *text, int len, struct Tr_names *calls, struct Amal_buf *out);
 }
 
 /* REF-3 SH-137: the AmalgamTrimOps impl was over 600 lines; this is the
@@ -2100,11 +2100,11 @@ pub trait AmalgamTrimFileOps {
 pub struct AmalgamTrim {
     const char *src;
     int n;
-    struct ct_tr_item *items;
+    struct Tr_item *items;
     int cnt;
-    struct ct_tr_names *roots;
-    struct ct_tr_names *calls;
-    struct ct_tr_names *values;
+    struct Tr_names *roots;
+    struct Tr_names *calls;
+    struct Tr_names *values;
     int *keep;
     int *lib;
     int *drop;
@@ -2112,13 +2112,13 @@ pub struct AmalgamTrim {
     int mode;
     int keep_inline;   /* `trim_single` user section: keep static inline helpers */
     int vt_changed;
-    struct ct_amal_buf *out;
+    struct Amal_buf *out;
     int inited;
 } use AmalgamTrimOps, AmalgamTrimVtableOps, AmalgamTrimFileOps;
 
 impl AmalgamTrimOps for AmalgamTrim {
-    int init(struct ct_tr_names *roots, struct ct_tr_names *calls,
-             struct ct_tr_names *values)
+    int init(struct Tr_names *roots, struct Tr_names *calls,
+             struct Tr_names *values)
     {
         self->src = 0;
         self->n = 0;
@@ -2174,7 +2174,7 @@ impl AmalgamTrimOps for AmalgamTrim {
 
     int parse(const char *src, int n)
     {
-        struct ct_tr_item *v = 0;
+        struct Tr_item *v = 0;
         int cap = 0, cnt = 0, pos = 0, start = 0, nlen = 0, kind = 0;
         char *name = program::BuildApiNs::prog_alloc(4096);
         char *text = 0;
@@ -2183,7 +2183,7 @@ impl AmalgamTrimOps for AmalgamTrim {
         while ((kind = ct_AmalgamWriterScanNs::next_item(src, n, &pos, &start, &nlen)) != 0) {
             if (cnt >= cap) {
                 int ncap = cap > 0 ? cap * 2 : 64;
-                struct ct_tr_item *grown = (struct ct_tr_item *)realloc(
+                struct Tr_item *grown = (struct Tr_item *)realloc(
                     v, (size_t)ncap * sizeof(*grown));
                 if (!grown) { self->items = v; self->cnt = cnt; self->items_free(); return -1; }
                 v = grown;
@@ -2231,7 +2231,7 @@ impl AmalgamTrimOps for AmalgamTrim {
     int run(const char *src, int n,
             char **root_files, int nroot_files,
             const char *root_text, int root_len,
-            int vt_only, struct ct_amal_buf *out, int mode)
+            int vt_only, struct Amal_buf *out, int mode)
     {
         int i, j, f, changed, rc, pending_lib = 0;
 
@@ -2290,7 +2290,7 @@ impl AmalgamTrimOps for AmalgamTrim {
             }
         }
         for (f = 0; f < nroot_files; f++) {
-            struct ct_amal_buf t;
+            struct Amal_buf t;
 
             if (!root_files[f]) continue;
             t.init();
@@ -2375,7 +2375,7 @@ impl AmalgamTrimOps for AmalgamTrim {
                definition (Driver -> DeclWriter); scan every user file, not just the
                one being trimmed. */
             for (f = 0; f < nroot_files; f++) {
-                struct ct_amal_buf rt;
+                struct Amal_buf rt;
 
                 if (!root_files[f]) continue;
                 rt.init();
@@ -2634,7 +2634,7 @@ impl AmalgamTrimVtableOps for AmalgamTrim {
         return 1;
     }
 
-    int vtable_values(const char *text, int len, struct ct_tr_names *calls, struct ct_tr_names *values)
+    int vtable_values(const char *text, int len, struct Tr_names *calls, struct Tr_names *values)
     {
         const char *open, *close, *p;
 
@@ -2665,7 +2665,7 @@ impl AmalgamTrimVtableOps for AmalgamTrim {
         return 0;
     }
 
-    int vtable_pruned(const char *text, int len, struct ct_tr_names *calls)
+    int vtable_pruned(const char *text, int len, struct Tr_names *calls)
     {
         const char *open, *close, *p;
         int total = 0, kept = 0;
@@ -2698,7 +2698,7 @@ impl AmalgamTrimVtableOps for AmalgamTrim {
         return kept < total;
     }
 
-    int vtable_rewrite(const char *text, int len, struct ct_tr_names *calls, struct ct_amal_buf *out)
+    int vtable_rewrite(const char *text, int len, struct Tr_names *calls, struct Amal_buf *out)
     {
         const char *open, *close, *p;
         int kept = 0;
@@ -2744,8 +2744,8 @@ impl AmalgamTrimFileOps for AmalgamTrim {
     int trim_file(const char *path, char **roots, int nroots,
                   const char *root_text, int root_len, int *changed)
     {
-        struct ct_amal_buf src;
-        struct ct_amal_buf out;
+        struct Amal_buf src;
+        struct Amal_buf out;
         int rc;
 
         src.init();
@@ -2795,11 +2795,11 @@ impl AmalgamTrimFileOps for AmalgamTrim {
 
     int trim_vtables(const char *path, char **roots, int nroots)
     {
-        struct ct_amal_buf src;
+        struct Amal_buf src;
         int rc, i;
         char **other;
         int nother;
-        struct ct_amal_buf out;
+        struct Amal_buf out;
 
         src.init();
         out.init();
@@ -2823,9 +2823,9 @@ impl AmalgamTrimFileOps for AmalgamTrim {
     int trim_single(const char *path)
     {
         const char *marker = "/* ---- ct runtime (lib/core) ---- */";
-        struct ct_amal_buf src;
+        struct Amal_buf src;
         int rc, mpos = -1, i, ml;
-        struct ct_amal_buf user, tuser, rt, out;
+        struct Amal_buf user, tuser, rt, out;
 
         src.init();
         user.init();
@@ -2876,8 +2876,8 @@ impl AmalgamTrimFileOps for AmalgamTrim {
 
     int trim_compile(const char *path)
     {
-        struct ct_amal_buf src;
-        struct ct_amal_buf out;
+        struct Amal_buf src;
+        struct Amal_buf out;
         int rc;
 
         src.init();
@@ -2893,8 +2893,8 @@ impl AmalgamTrimFileOps for AmalgamTrim {
 
     int trim_user(const char *path)
     {
-        struct ct_amal_buf src;
-        struct ct_amal_buf out;
+        struct Amal_buf src;
+        struct Amal_buf out;
         int rc;
 
         src.init();
@@ -2910,8 +2910,8 @@ impl AmalgamTrimFileOps for AmalgamTrim {
 
     int strip_tags(const char *path)
     {
-        struct ct_amal_buf in;
-        struct ct_amal_buf out;
+        struct Amal_buf in;
+        struct Amal_buf out;
         int rc = 0;
         int i = 0, prev = 0;
 
@@ -2960,9 +2960,9 @@ pub int ct_amalgam_trim_runtime(const char *path,
                                 char **roots, int nroots,
                                 const char *root_text, int root_len)
 {
-    struct ct_tr_names roots_set;
-    struct ct_tr_names calls_set;
-    struct ct_tr_names values_set;
+    struct Tr_names roots_set;
+    struct Tr_names calls_set;
+    struct Tr_names values_set;
     struct AmalgamTrim t;
     int rc;
 
@@ -2976,9 +2976,9 @@ pub int ct_amalgam_trim_runtime(const char *path,
 pub int ct_amalgam_trim_units(char **files, int nfiles, int *groups,
                               char **roots, int nroots)
 {
-    struct ct_tr_names roots_set;
-    struct ct_tr_names calls_set;
-    struct ct_tr_names values_set;
+    struct Tr_names roots_set;
+    struct Tr_names calls_set;
+    struct Tr_names values_set;
     struct AmalgamTrim t;
     int rc;
 
@@ -2991,9 +2991,9 @@ pub int ct_amalgam_trim_units(char **files, int nfiles, int *groups,
 /* ct-free: ffi -- construct a trimmer and prune the vtable items of one file */
 pub int ct_amalgam_trim_vtables(const char *path, char **roots, int nroots)
 {
-    struct ct_tr_names roots_set;
-    struct ct_tr_names calls_set;
-    struct ct_tr_names values_set;
+    struct Tr_names roots_set;
+    struct Tr_names calls_set;
+    struct Tr_names values_set;
     struct AmalgamTrim t;
     int rc;
 
@@ -3006,9 +3006,9 @@ pub int ct_amalgam_trim_vtables(const char *path, char **roots, int nroots)
 /* ct-free: ffi -- construct a trimmer and prune a single-file product */
 pub int ct_amalgam_trim_single(const char *path)
 {
-    struct ct_tr_names roots_set;
-    struct ct_tr_names calls_set;
-    struct ct_tr_names values_set;
+    struct Tr_names roots_set;
+    struct Tr_names calls_set;
+    struct Tr_names values_set;
     struct AmalgamTrim t;
     int rc;
 
@@ -3021,9 +3021,9 @@ pub int ct_amalgam_trim_single(const char *path)
 /* ct-free: ffi -- construct a trimmer and prune the compile-mode product */
 pub int ct_amalgam_trim_compile(const char *path)
 {
-    struct ct_tr_names roots_set;
-    struct ct_tr_names calls_set;
-    struct ct_tr_names values_set;
+    struct Tr_names roots_set;
+    struct Tr_names calls_set;
+    struct Tr_names values_set;
     struct AmalgamTrim t;
     int rc;
 
@@ -3036,9 +3036,9 @@ pub int ct_amalgam_trim_compile(const char *path)
 /* ct-free: ffi -- construct a trimmer and prune one user unit */
 pub int ct_amalgam_trim_user(const char *path)
 {
-    struct ct_tr_names roots_set;
-    struct ct_tr_names calls_set;
-    struct ct_tr_names values_set;
+    struct Tr_names roots_set;
+    struct Tr_names calls_set;
+    struct Tr_names values_set;
     struct AmalgamTrim t;
     int rc;
 
@@ -3051,9 +3051,9 @@ pub int ct_amalgam_trim_user(const char *path)
 /* ct-free: ffi -- construct a trimmer and drop the trim tags from a product */
 pub int ct_amalgam_strip_tags(const char *path)
 {
-    struct ct_tr_names roots_set;
-    struct ct_tr_names calls_set;
-    struct ct_tr_names values_set;
+    struct Tr_names roots_set;
+    struct Tr_names calls_set;
+    struct Tr_names values_set;
     struct AmalgamTrim t;
     int rc;
 

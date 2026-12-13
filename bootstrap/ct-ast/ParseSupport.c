@@ -54,7 +54,7 @@ struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
-struct source_ct_PosNs;
+struct source_PosNs;
 struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
@@ -132,14 +132,14 @@ struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
-struct grammar_ct_PsLeakHooks;
+struct grammar_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
 struct grammar_ct_PsTyHooks;
 struct grammar_ct_PsTyExtra;
 struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
-struct grammar_ct_PsDiag;
-struct grammar_ct_PsFlags;
+struct grammar_PsDiag;
+struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_ct_PsOwnNs;
 struct grammar_ct_PsLeakNs;
@@ -322,8 +322,8 @@ struct grammar_ct_ParseBody;
 struct grammar_ParseTables;
 struct grammar_ParseState;
 struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
+struct grammar_ParserWire;
+struct grammar_ParserScratch;
 struct grammar_ParseSlices;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
@@ -371,13 +371,13 @@ struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
-struct build_ct_amal_buf;
-struct build_ct_amal_item;
-struct build_ct_amal_list;
-struct build_ct_amal_merge;
+struct build_Amal_buf;
+struct build_Amal_item;
+struct build_Amal_list;
+struct build_Amal_merge;
 struct build_AmalgamWriter;
-struct build_ct_tr_item;
-struct build_ct_tr_names;
+struct build_Tr_item;
+struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
@@ -526,7 +526,7 @@ struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
-struct semantics_ct_PeEntry;
+struct semantics_PeEntry;
 struct cli_ct_SourceScanNs;
 struct cli_SourceScan;
 struct pkg_ct_PkgTextBufNs;
@@ -1282,43 +1282,43 @@ int ct_grammar_ct_PsOwnNs_mark_owned(int n, int line) {
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:605 */
 int ct_grammar_ct_PsLeakNs_leak_active() {
-    struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
+    struct grammar_PsLeakHooks * h = grammar_g_sem->leak;
     return h->leak_active(h->env);
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:613 */
 void ct_grammar_ct_PsLeakNs_set_leak_active(int v) {
-    struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
+    struct grammar_PsLeakHooks * h = grammar_g_sem->leak;
     h->set_leak_active(h->env, v);
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:621 */
 int ct_grammar_ct_PsLeakNs_leak_frame() {
-    struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
+    struct grammar_PsLeakHooks * h = grammar_g_sem->leak;
     return h->leak_frame(h->env);
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:629 */
 void ct_grammar_ct_PsLeakNs_set_leak_frame(int v) {
-    struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
+    struct grammar_PsLeakHooks * h = grammar_g_sem->leak;
     h->set_leak_frame(h->env, v);
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:637 */
 void ct_grammar_ct_PsLeakNs_set_leak_impl(int v) {
-    struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
+    struct grammar_PsLeakHooks * h = grammar_g_sem->leak;
     h->set_leak_impl(h->env, v);
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:645 */
 int ct_grammar_ct_PsLeakNs_ret_owned() {
-    struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
+    struct grammar_PsLeakHooks * h = grammar_g_sem->leak;
     return h->ret_owned(h->env);
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:653 */
 void ct_grammar_ct_PsLeakNs_set_ret_owned(int v) {
-    struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
+    struct grammar_PsLeakHooks * h = grammar_g_sem->leak;
     h->set_ret_owned(h->env, v);
 }
 
@@ -1602,7 +1602,7 @@ int ct_grammar_ParseSupport_ps_opaque_value_check(struct grammar_ParseSupport *s
     if ((!_self->__grammar_supportops_vptr->opaque_value_type(_self, type, 0, (&name))))     {
         return 0;
     }
-    return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(((srcpos.line < 1) ? 1 : srcpos.line), ((srcpos.col < 1) ? 1 : srcpos.col)), ct_source_ct_scratch_fmt("opaque type '%s' cannot be used by value; use a pointer (D-037)", ((name && name[0]) ? name : "?")), ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(((srcpos.line < 1) ? 1 : srcpos.line), ((srcpos.col < 1) ? 1 : srcpos.col)), ct_source_ct_scratch_fmt("opaque type '%s' cannot be used by value; use a pointer (D-037)", ((name && name[0]) ? name : "?")), ct_grammar_ct_PsUtilNs_path());
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:947 */
@@ -1663,7 +1663,7 @@ int ct_grammar_ParseSupport_ps_decl_name_check(struct grammar_ParseSupport *self
     if ((((name[0] == '_') && (name[1] == '_')) || (((name[0] == '_') && (name[1] >= 'A')) && (name[1] <= 'Z'))))     {
         int line = (_self->wire.lex ? ct_lex_TokenStream_line(&_self->wire.stream) : 1);
         int col = (_self->wire.lex ? ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1) : 0);
-        if (ct_diag_DiagWarn_name_warn(ct_source_ct_PosNs_new(line, col), ct_source_ct_internf("declaration name '%s' is reserved for the C implementation", name), ct_grammar_ct_PsUtilNs_path()) != 0)         {
+        if (ct_diag_DiagWarn_name_warn(ct_source_PosNs_new(line, col), ct_source_ct_internf("declaration name '%s' is reserved for the C implementation", name), ct_grammar_ct_PsUtilNs_path()) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(_self, "too many warnings");
         }
     }
@@ -2615,7 +2615,7 @@ int ct_grammar_ParseSupport_ps_maybe_box(struct grammar_ParseSupport *self, int 
     char msg[MAX_TEXT * 2];
     if (ct_grammar_ParseSupport_ps_expr_is_slice(_self, n))     {
         snprintf(msg, sizeof(msg), "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view", trait);
-        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->wire.arena, n)).line, (((*ct_ast_Arena_node(_self->wire.arena, n)).num > 0) ? (*ct_ast_Arena_node(_self->wire.arena, n)).num : 1)), msg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->wire.arena, n)).line, (((*ct_ast_Arena_node(_self->wire.arena, n)).num > 0) ? (*ct_ast_Arena_node(_self->wire.arena, n)).num : 1)), msg, ct_grammar_ct_PsUtilNs_path());
     }
     ct_grammar_ct_PsSem_clear_error();
     bnode = ct_grammar_ct_PsSem_maybe_box(n, trait, addr);
@@ -2868,7 +2868,7 @@ int ct_grammar_ParseSupport_ps_mark_owned(struct grammar_ParseSupport *self, int
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1919 */
 int ct_grammar_ParseSupport_ps_leak_decl(struct grammar_ParseSupport *self, int n) {
     struct grammar_ParseSupport *_self = self;
-    struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
+    struct grammar_PsLeakHooks * h = grammar_g_sem->leak;
     (void)(_self);
     return h->leak_decl(h->env, n);
 }
@@ -2876,7 +2876,7 @@ int ct_grammar_ParseSupport_ps_leak_decl(struct grammar_ParseSupport *self, int 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1925 */
 int ct_grammar_ParseSupport_ps_leak_scope(struct grammar_ParseSupport *self, int from, int to) {
     struct grammar_ParseSupport *_self = self;
-    struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
+    struct grammar_PsLeakHooks * h = grammar_g_sem->leak;
     if (h->leak_scope(h->env, from, to) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self, ct_grammar_ct_PsProbeNs_last_error());
     }
@@ -2886,7 +2886,7 @@ int ct_grammar_ParseSupport_ps_leak_scope(struct grammar_ParseSupport *self, int
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1932 */
 int ct_grammar_ParseSupport_ps_leak_assign(struct grammar_ParseSupport *self, int n) {
     struct grammar_ParseSupport *_self = self;
-    struct grammar_ct_PsLeakHooks * h = grammar_g_sem->leak;
+    struct grammar_PsLeakHooks * h = grammar_g_sem->leak;
     (void)(_self);
     return h->leak_assign(h->env, n);
 }

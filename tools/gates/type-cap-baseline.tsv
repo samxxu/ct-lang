@@ -16,9 +16,9 @@ build	AmalgamWriter	value	10	17
 build	Module	host	6	24
 build	AmalgamTrim	value	16	20
 build	ct_ModulePaths	host	4	19
-build	ct_amal_buf	row	3	9
-build	ct_amal_list	row	3	7
-build	ct_tr_names	row	3	9
+build	Amal_buf	row	3	9
+build	Amal_list	row	3	7
+build	Tr_names	row	3	9
 diag	Diag	host	11	31
 emit	DeclWriter	row	7	49
 emit	EmitBuf	row	3	5

@@ -18,7 +18,7 @@
 为什么是它：CallTemps 的职责单一，放在 Parser session 下可共享上下文。
 为什么不是更简单写法：保留文件级 g_calltemps 会与单例/会话所有权冲突，且 7 个方法无处落脚。
 为什么不是别的模式：不做第二个 singleton，get() 只留在 Parser 上；不把表拆成多个全局。
-结构后果：4 字段不变；新增 7 个实例方法；ct_ParserScratch 增加 `struct CallTemps calltemps`（10→11 字段）。
+结构后果：4 字段不变；新增 7 个实例方法；ParserScratch 增加 `struct CallTemps calltemps`（10→11 字段）。
 测试策略：check-ast 0 failed；type_cap_report --check 仍 6 条；check-oo-view 六项 0；check-docs 绿。
 C 名映射：CallTemps -> CallTemps。
 

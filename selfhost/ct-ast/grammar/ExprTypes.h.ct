@@ -461,32 +461,32 @@ static const char *ck_type_text_impl(struct ExprTypesHost *et, int n, int *is_ze
 
                 opty = et->e->slices.static_type->static_ctype_text((*et->e->wire.arena->node(n)).a, &ad, 0);
                 if (!opty || ad != 0) {
-                    diag::DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
+                    diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' needs a Result operand",
                                              ct_PsUtilNs::path());
                     return (const char *)0;
                 }
                 otag = et->e->slices.types->result_tag_text(opty);
                 if (!otag) {
-                    diag::DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
+                    diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' needs a Result operand",
                                              ct_PsUtilNs::path());
                     return (const char *)0;
                 }
                 oi = et->e->wire.sym->adt()->regs->inst.ct_inst_find(otag);
                 oval = et->e->slices.types->result_cols_text(oi, &oerr);
                 if (!oval) {
-                    diag::DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' needs a Result operand",
+                    diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' needs a Result operand",
                                              ct_PsUtilNs::path());
                     return (const char *)0;
                 }
                 if (!et->e->wire.sym->ctx()->ret_type[0]) {
-                    diag::DiagBanner::sem_error(source::ct_PosNs::new(line, col), "'?' is not allowed here",
+                    diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' is not allowed here",
                                              ct_PsUtilNs::path());
                     return (const char *)0;
                 }
                 if (strcmp(et->e->wire.sym->ctx()->ret_type, "void") != 0) {
                     rtag = et->e->slices.types->result_tag_text(et->e->wire.sym->ctx()->ret_type);
                     if (!rtag) {
-                        diag::DiagBanner::sem_error(source::ct_PosNs::new(line, col),
+                        diag::DiagBanner::sem_error(source::PosNs::new(line, col),
                             "postfix '?' needs a function returning Result",
                             ct_PsUtilNs::path());
                         return (const char *)0;
@@ -494,13 +494,13 @@ static const char *ck_type_text_impl(struct ExprTypesHost *et, int n, int *is_ze
                     oi = et->e->wire.sym->adt()->regs->inst.ct_inst_find(rtag);
                     rval = et->e->slices.types->result_cols_text(oi, &rerr);
                     if (!rval) {
-                        diag::DiagBanner::sem_error(source::ct_PosNs::new(line, col),
+                        diag::DiagBanner::sem_error(source::PosNs::new(line, col),
                             "postfix '?' needs a function returning Result",
                             ct_PsUtilNs::path());
                         return (const char *)0;
                     }
                     if (strcmp(oerr, rerr) != 0) {
-                        diag::DiagBanner::sem_error(source::ct_PosNs::new(line, col), source::ct_scratch_fmt(
+                        diag::DiagBanner::sem_error(source::PosNs::new(line, col), source::ct_scratch_fmt(
                             "'?': expected error type '%s', got '%s'", rerr, oerr),
                             ct_PsUtilNs::path());
                         return (const char *)0;
@@ -576,13 +576,13 @@ impl ExprTypesHost {
         /* SH-115: a `$` target / hard-return mismatch is a C-invalid
            assignment, so it does not downgrade under `--check-level=warn`. */
         if (diag == 7 || diag == 8)
-            return diag::DiagBanner::sem_error(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)), msg,
+            return diag::DiagBanner::sem_error(source::PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)), msg,
                                             ct_PsUtilNs::path());
         /* S7 REQ-TYPE-1: on the compile default path a §4.53 class finding is
            a hard error (level 2) or the explicit `warn` downgrade; with no
            class level it is the same `record_type_warn` call as before, so
            `ct build` and `ct check --types` are unchanged. */
-        return diag::DiagWarn::type_class_warn(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)), "", msg,
+        return diag::DiagWarn::type_class_warn(source::PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)), "", msg,
                                               ct_PsUtilNs::path());
     }
 
@@ -638,7 +638,7 @@ impl ExprTypesHost {
                         pline = srcpos.line;
                         pcol = srcpos.col;
                     }
-                    grammar::ct_TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
+                    grammar::ct_TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::PosNs::new(pline, pcol), k + 1);
                     if (ExprTypesHost::ck_assignable(et, pt, out, z, 6) != 0) return -1;
                 }
             }
@@ -782,7 +782,7 @@ impl ExprTypesHost {
                 if (raw[k] == '\n') { aline++; acol = 1; }
                 else acol++;
             }
-            grammar::ct_TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::ct_PosNs::new(aline, acol), 0);
+            grammar::ct_TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::PosNs::new(aline, acol), 0);
             /* SH-118: two legal brace-item shapes are not `chk_assignable`
                mismatches. (1) `{ 0 }` is C aggregate zero-fill: every field
                is defined, including an owning `String` field (SH-102 / D-015
@@ -899,7 +899,7 @@ impl ExprTypesHost {
                     continue;
                 }
                 if (!symbols::ct_TypeTextNs::is_container(ibase))
-                    return diag::DiagBanner::sem_error(source::ct_PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)),
+                    return diag::DiagBanner::sem_error(source::PosNs::new(grammar::ct_TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::ct_TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)),
                         "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
                         ct_PsUtilNs::path());
             }
@@ -930,7 +930,7 @@ impl ExprTypesHost {
                         pline = ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_line[ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k];
                         pcol = ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k];
                     }
-                    grammar::ct_TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::ct_PosNs::new(pline, pcol), k + 1);
+                    grammar::ct_TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::PosNs::new(pline, pcol), k + 1);
                     if (ExprTypesHost::ck_assignable(et, fty, out, is_zero, 6) != 0) return -1;
                 }
                 ai = (*et->e->wire.arena->node(ai)).next;
@@ -1083,7 +1083,7 @@ impl ExprTypes for ExprTypesHost {
                 msg = source::ct_scratch_fmt(
                     "cannot convert '%s' to '%s': use cstr() at the C boundary",
                     hb, type);
-                return diag::DiagBanner::sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(e)).line, (*self->e->wire.arena->node(e)).num), msg,
+                return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(e)).line, (*self->e->wire.arena->node(e)).num), msg,
                                                 ct_PsUtilNs::path());
             }
         }
@@ -1107,7 +1107,7 @@ impl ExprTypes for ExprTypesHost {
             return 0;
         }
         if (strcmp(base, "U16String") == 0 || strcmp(base, "U16Str") == 0) {
-            diag::DiagBanner::sem_error(source::ct_PosNs::new((*self->e->wire.arena->node(e)).line, 1),
+            diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(e)).line, 1),
                 "a UTF-16 string literal is not implicit; use U16String.from_utf8()",
                 ct_PsUtilNs::path());
             return -1;

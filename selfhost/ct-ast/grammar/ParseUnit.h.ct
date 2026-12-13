@@ -151,7 +151,7 @@ static int ct_cname_scan(const char *src, int len)
                              || strncmp(buf + nl, "pub struct ", 11) == 0)) {
                         int ln = 1, k;
                         for (k = 0; k < ls; k++) if (src[k] == '\n') ln++;
-                        diag::DiagBanner::sem_error(source::ct_PosNs::new(ln, 1),
+                        diag::DiagBanner::sem_error(source::PosNs::new(ln, 1),
                             "#c-name must immediately precede a struct declaration",
                             ct_PsUtilNs::path());
                         { int k2; for (k2 = ls; k2 < le; k2++) buf[k2] = ' '; }
@@ -183,7 +183,7 @@ static int ct_cname_scan(const char *src, int len)
                     if (source::ct_dir_cname_add(tp, pending) < 0) {
                         int ln = 1, k;
                         for (k = 0; k < pend_ls; k++) if (src[k] == '\n') ln++;
-                        diag::DiagBanner::sem_error(source::ct_PosNs::new(ln, 1),
+                        diag::DiagBanner::sem_error(source::PosNs::new(ln, 1),
                             "conflicting #c-name for this type", ct_PsUtilNs::path());
                     }
                 }
@@ -197,7 +197,7 @@ static int ct_cname_scan(const char *src, int len)
            the directive's own position. */
         int ln = 1, k;
         for (k = 0; k < pend_ls; k++) if (src[k] == '\n') ln++;
-        diag::DiagBanner::sem_error(source::ct_PosNs::new(ln, 1),
+        diag::DiagBanner::sem_error(source::PosNs::new(ln, 1),
             "#c-name must immediately precede a struct declaration", ct_PsUtilNs::path());
         memcpy(buf + pend_ls, src + pend_ls, (size_t)(pend_le - pend_ls));
     }

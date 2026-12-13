@@ -41,7 +41,7 @@ struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
 struct source_Pos;
-struct source_ct_PosNs;
+struct source_PosNs;
 struct symbols_ct_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
@@ -119,14 +119,14 @@ struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
-struct grammar_ct_PsLeakHooks;
+struct grammar_PsLeakHooks;
 struct grammar_ct_PsMemProbe;
 struct grammar_ct_PsTyHooks;
 struct grammar_ct_PsTyExtra;
 struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
-struct grammar_ct_PsDiag;
-struct grammar_ct_PsFlags;
+struct grammar_PsDiag;
+struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_ct_PsOwnNs;
 struct grammar_ct_PsLeakNs;
@@ -309,8 +309,8 @@ struct grammar_ct_ParseBody;
 struct grammar_ParseTables;
 struct grammar_ParseState;
 struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
+struct grammar_ParserWire;
+struct grammar_ParserScratch;
 struct grammar_ParseSlices;
 struct semantics_ct_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
@@ -358,13 +358,13 @@ struct program_BuildApiNs;
 struct program_BuildApi;
 struct build_ct_AmalgamWriterScanNs;
 struct build_ct_AmalgamWriterTextNs;
-struct build_ct_amal_buf;
-struct build_ct_amal_item;
-struct build_ct_amal_list;
-struct build_ct_amal_merge;
+struct build_Amal_buf;
+struct build_Amal_item;
+struct build_Amal_list;
+struct build_Amal_merge;
 struct build_AmalgamWriter;
-struct build_ct_tr_item;
-struct build_ct_tr_names;
+struct build_Tr_item;
+struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
@@ -513,7 +513,7 @@ struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
-struct semantics_ct_PeEntry;
+struct semantics_PeEntry;
 struct cli_ct_SourceScanNs;
 struct cli_SourceScan;
 struct pkg_ct_PkgTextBufNs;
@@ -580,7 +580,7 @@ struct grammar_ct_PsOwnHooks {
     void (*set_own_base)(void *, int, int);
     int (*nowner)(void *);
 };
-struct grammar_ct_PsLeakHooks {
+struct grammar_PsLeakHooks {
     void * env;
     int (*leak_active)(void *);
     void (*set_leak_active)(void *, int);
@@ -630,7 +630,7 @@ struct grammar_ct_PsTyExtra {
 };
 struct grammar_ct_PsSem {
     struct grammar_ct_PsOwnHooks * own;
-    struct grammar_ct_PsLeakHooks * leak;
+    struct grammar_PsLeakHooks * leak;
     struct grammar_ct_PsMemProbe * probe;
     struct grammar_ct_PsTyHooks * ty;
     struct grammar_ct_PsTyExtra * extra;
@@ -642,7 +642,7 @@ struct grammar_ct_PsWire {
     struct symbols_Symbols * sym;
     struct grammar_ct_PsSem * sem;
 };
-struct grammar_ct_PsDiag {
+struct grammar_PsDiag {
     const char * errmsg;
     char errfile[1024];
     int errline;
@@ -652,7 +652,7 @@ struct grammar_ct_PsDiag {
     char errcode[32];
     int diag_codes;
 };
-struct grammar_ct_PsFlags {
+struct grammar_PsFlags {
     int * slice_used;
     int map_sig;
     struct Vec_char_p map_headers;
@@ -664,8 +664,8 @@ struct grammar_ct_PsFlags {
 };
 struct grammar_ParseSupport {
     struct grammar_ct_PsWire wire;
-    struct grammar_ct_PsDiag diag;
-    struct grammar_ct_PsFlags flags;
+    struct grammar_PsDiag diag;
+    struct grammar_PsFlags flags;
     const struct grammar_SupportOps_vtbl *__grammar_supportops_vptr;
 };
 struct grammar_ct_PsOwnNs {

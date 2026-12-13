@@ -24,10 +24,10 @@ pub struct Pos {
    position pair signature no longer exists anywhere in the tree: R2-2's
    acceptance is the textual count, and a constructor that reintroduced the
    pair would defeat it. */
-pub struct ct_PosNs {
+pub struct PosNs {
 }
 
-impl ct_PosNs {
+impl PosNs {
     pub static struct Pos new(int ln, int cl)
     {
         struct Pos p;

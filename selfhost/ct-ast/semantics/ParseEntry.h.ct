@@ -33,7 +33,7 @@ pub struct ParseEntry {
 
 /* REF-3c O7.1: the bind entry is a static method; the 47 hook adapters stay
    free C function pointers (Ct has no method-value form), tagged `callback`. */
-pub struct ct_PeEntry {
+pub struct PeEntry {
 }
 
 /* -- own ledger ---------------------------------------------------------- */
@@ -104,63 +104,63 @@ static int sem_nowner(void *env)
 }
 
 /* -- leak ledger --------------------------------------------------------- */
-/* ct-free: callback -- ct_PsLeakHooks.leak_active C callback */
+/* ct-free: callback -- PsLeakHooks.leak_active C callback */
 static int sem_leak_active(void *env)
 {
     return ((struct Memory *)env)->leak_active();
 }
 
-/* ct-free: callback -- ct_PsLeakHooks.set_leak_active C callback */
+/* ct-free: callback -- PsLeakHooks.set_leak_active C callback */
 static void sem_set_leak_active(void *env, int v)
 {
     ((struct Memory *)env)->set_leak_active(v);
 }
 
-/* ct-free: callback -- ct_PsLeakHooks.leak_frame C callback */
+/* ct-free: callback -- PsLeakHooks.leak_frame C callback */
 static int sem_leak_frame(void *env)
 {
     return ((struct Memory *)env)->leak_frame();
 }
 
-/* ct-free: callback -- ct_PsLeakHooks.set_leak_frame C callback */
+/* ct-free: callback -- PsLeakHooks.set_leak_frame C callback */
 static void sem_set_leak_frame(void *env, int v)
 {
     ((struct Memory *)env)->set_leak_frame(v);
 }
 
-/* ct-free: callback -- ct_PsLeakHooks.set_leak_impl C callback */
+/* ct-free: callback -- PsLeakHooks.set_leak_impl C callback */
 static void sem_set_leak_impl(void *env, int v)
 {
     ((struct Memory *)env)->set_leak_impl(v);
 }
 
-/* ct-free: callback -- ct_PsLeakHooks.ret_owned C callback */
+/* ct-free: callback -- PsLeakHooks.ret_owned C callback */
 static int sem_ret_owned(void *env)
 {
     return ((struct Memory *)env)->ret_owned();
 }
 
-/* ct-free: callback -- ct_PsLeakHooks.set_ret_owned C callback */
+/* ct-free: callback -- PsLeakHooks.set_ret_owned C callback */
 static void sem_set_ret_owned(void *env, int v)
 {
     ((struct Memory *)env)->set_ret_owned(v);
 }
 
-/* ct-free: callback -- ct_PsLeakHooks.leak_decl C callback */
+/* ct-free: callback -- PsLeakHooks.leak_decl C callback */
 static int sem_leak_decl(void *env, int n)
 {
     struct Memory *m = (struct Memory *)env;
     return m->leak_decl(n);
 }
 
-/* ct-free: callback -- ct_PsLeakHooks.leak_scope C callback */
+/* ct-free: callback -- PsLeakHooks.leak_scope C callback */
 static int sem_leak_scope(void *env, int from, int to)
 {
     struct Memory *m = (struct Memory *)env;
     return m->leak_scope(from, to);
 }
 
-/* ct-free: callback -- ct_PsLeakHooks.leak_assign C callback */
+/* ct-free: callback -- PsLeakHooks.leak_assign C callback */
 static int sem_leak_assign(void *env, int n)
 {
     struct Memory *m = (struct Memory *)env;
@@ -340,13 +340,13 @@ static void sem_clear_error(void *env)
 
 /* -- the tables ---------------------------------------------------------- */
 static struct ct_PsOwnHooks g_own;
-static struct ct_PsLeakHooks g_leak;
+static struct PsLeakHooks g_leak;
 static struct ct_PsMemProbe g_probe;
 static struct ct_PsTyHooks g_ty;
 static struct ct_PsTyExtra g_extra;
 static struct ct_PsSem g_sem;
 
-impl ct_PeEntry {
+impl PeEntry {
     pub static void bind(void *mem, void *ty)
 {
     g_own.env = mem;

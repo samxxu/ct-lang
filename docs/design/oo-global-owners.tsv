@@ -53,7 +53,7 @@ g_expr_subscript	selfhost/ct-ast/grammar/ExprSubscript.h.ct	133	1	ExprSubscriptH
 g_expr_type_parse	selfhost/ct-ast/grammar/ExprTypeParse.h.ct	139	1	ExprTypeParseHost	type-spec session
 g_expr_types	selfhost/ct-ast/grammar/ExprTypes.h.ct	254	1	ExprTypesHost	type-spec host
 g_exprkind	selfhost/ct-ast/emit/EmitWriters.h.ct	527	1	Emitter	type-spec host
-g_extra	selfhost/ct-ast/semantics/ParseEntry.h.ct	346	1	ct_PeEntry	type-spec type_with_static
+g_extra	selfhost/ct-ast/semantics/ParseEntry.h.ct	346	1	PeEntry	type-spec type_with_static
 g_finish	selfhost/ct-ast/build/Module.h.ct	349	1	Module	type-spec host
 g_func	selfhost/ct-ast/emit/EmitWriters.h.ct	532	1	Emitter	type-spec host
 g_gen	selfhost/ct-ast/grammar/Parser.h.ct	239	1	ct_ParseGeneric	type-spec host
@@ -70,7 +70,7 @@ g_inst_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1494	1	Symbols	type-spe
 g_iset	selfhost/ct-ast/source/Intern.h.ct	91	1	Intern	type-spec type_with_static
 g_layer_files	selfhost/ct-ast/cli/Driver.h.ct	110	2	BuiltinLayer	type-spec host
 g_layout	selfhost/ct-ast/build/Module.h.ct	343	1	Module	type-spec host
-g_leak	selfhost/ct-ast/semantics/ParseEntry.h.ct	343	1	ct_PeEntry	type-spec type_with_static
+g_leak	selfhost/ct-ast/semantics/ParseEntry.h.ct	343	1	PeEntry	type-spec type_with_static
 g_lexer	selfhost/ct-ast/lex/Lexer.h.ct	257	1	Lexer	type-spec type_with_static
 g_life_prefixes	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	244	1	OwnText	type-spec type_with_static
 g_lir	selfhost/ct-ast/lir/LModule.h.ct	343	1	LModule	type-spec host
@@ -109,7 +109,7 @@ g_pe_stream	selfhost/ct-ast/grammar/ParseUnit.h.ct	79	1	BndImports	type-spec typ
 g_pe_sup	selfhost/ct-ast/grammar/ParseUnit.h.ct	81	1	BndUnit	type-spec type_with_static
 g_pe_sym	selfhost/ct-ast/grammar/ParseUnit.h.ct	82	1	BndImports	type-spec type_with_static
 g_postfix	selfhost/ct-ast/grammar/Expr.h.ct	356	1	ct_ExprPostfix	type-spec host
-g_probe	selfhost/ct-ast/semantics/ParseEntry.h.ct	344	1	ct_PeEntry	type-spec type_with_static
+g_probe	selfhost/ct-ast/semantics/ParseEntry.h.ct	344	1	PeEntry	type-spec type_with_static
 g_recipe	selfhost/ct-ast/emit/EmitWriters.h.ct	536	1	Emitter	type-spec host
 g_scalar_types	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	239	1	OwnText	type-spec type_with_static
 g_scan	selfhost/ct-ast/grammar/Expr.h.ct	354	2	Module	type-spec host
@@ -142,7 +142,7 @@ g_tmpl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1493	1	Symbols	type-spe
 g_tr	selfhost/ct-ast/grammar/Parser.h.ct	238	1	ct_ParseTrait	type-spec host
 g_trait_slot_sym	selfhost/ct-ast/semantics/TraitSlot.h.ct	31	1	TraitSlot	type-spec row
 g_try	selfhost/ct-ast/emit/EmitWriters.h.ct	530	1	Emitter	type-spec host
-g_ty	selfhost/ct-ast/semantics/ParseEntry.h.ct	345	1	ct_PeEntry	type-spec type_with_static
+g_ty	selfhost/ct-ast/semantics/ParseEntry.h.ct	345	1	PeEntry	type-spec type_with_static
 g_type	selfhost/ct-ast/semantics/TypeCheck.h.ct	95	1	TypeCheck	type-spec host
 g_unit_path	selfhost/ct-ast/grammar/ParseSupport.h.ct	237	1	ParseSupport	type-spec host
 g_verifier	selfhost/ct-ast/tir/Verifier.h.ct	100	1	Verifier	type-spec type_with_static

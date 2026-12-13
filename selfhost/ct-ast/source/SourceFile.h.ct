@@ -55,7 +55,7 @@ impl ct_SourceFileNs {
     {
         if (!out) return;
         if (!f) {
-            *out = source::ct_PosNs::new(1, 1);
+            *out = source::PosNs::new(1, 1);
             return;
         }
         source::LineIndexNs::pos(&f->lines, offset, out);
@@ -76,8 +76,8 @@ impl ct_SourceFileNs {
     {
         if (!out) return;
         if (!f) {
-            *out = source::ct_SpanNs::new(source::ct_PosNs::new(1, 1),
-                                          source::ct_PosNs::new(1, 1));
+            *out = source::ct_SpanNs::new(source::PosNs::new(1, 1),
+                                          source::PosNs::new(1, 1));
             return;
         }
         ct_SourceFileNs::pos(f, start, &out->start);
