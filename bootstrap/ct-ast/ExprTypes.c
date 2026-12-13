@@ -457,6 +457,7 @@ struct semantics_ct_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
+struct grammar_ct_CNameRow;
 struct grammar_ct_PuCfg;
 struct grammar_ct_PuImports;
 struct grammar_ct_PuUnit;

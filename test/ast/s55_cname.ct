@@ -1,0 +1,11 @@
+#c-name ct_s55_foo
+pub struct S55Foo {
+    int x;
+}
+
+int main(void)
+{
+    struct S55Foo f;
+    f.x = 1;
+    return f.x - 1;
+}
