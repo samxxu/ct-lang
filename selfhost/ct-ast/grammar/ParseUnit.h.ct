@@ -115,7 +115,7 @@ static int ct_cname_scan(const char *src, int len)
 {
     char *buf;
     const char *pending = 0;
-    int i, p, q, ls, le;
+    int i, p, q, ls, le, pend_ls, pend_le;
 
     if (!src || len <= 0) return 0;
     buf = (char *)malloc((size_t)len + 1);
@@ -138,7 +138,29 @@ static int ct_cname_scan(const char *src, int len)
             if (q < le) {
                 int s0 = q;
                 while (q < le && ct_cname_ident((unsigned char)buf[q])) q++;
-                if (q > s0) pending = source::ct_InternNs::intern_len(buf + s0, q - s0);
+                if (q > s0) {
+                    int nl = le + 1, blank = 1;
+                    while (nl < len && blank) {
+                        int e = nl;
+                        while (e < len && buf[e] != '\n') e++;
+                        { int k = nl; while (k < e && (buf[k] == ' ' || buf[k] == '\t')) k++;
+                          if (k < e) blank = 0; else nl = e + 1; }
+                    }
+                    if (nl < len
+                        && !(strncmp(buf + nl, "struct ", 7) == 0
+                             || strncmp(buf + nl, "pub struct ", 11) == 0)) {
+                        int ln = 1, k;
+                        for (k = 0; k < ls; k++) if (src[k] == '\n') ln++;
+                        diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ln, 1),
+                            "#c-name must immediately precede a struct declaration",
+                            ct_PsUtilNs::path());
+                        { int k2; for (k2 = ls; k2 < le; k2++) buf[k2] = ' '; }
+                        continue;
+                    }
+                    pending = source::ct_InternNs::intern_len(buf + s0, q - s0);
+                    pend_ls = ls;
+                    pend_le = le;
+                }
                 { int k; for (k = ls; k < le; k++) buf[k] = ' '; }
             }
             continue;
@@ -163,6 +185,16 @@ static int ct_cname_scan(const char *src, int len)
             }
             pending = 0;
         }
+    }
+    if (pending && pend_ls >= 0 && pend_le > pend_ls) {
+        /* `#c-name` before a non-struct declaration is a hard error: restore
+           the directive line so the parser also sees it, and report here with
+           the directive's own position. */
+        int ln = 1, k;
+        for (k = 0; k < pend_ls; k++) if (src[k] == '\n') ln++;
+        diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ln, 1),
+            "#c-name must immediately precede a struct declaration", ct_PsUtilNs::path());
+        memcpy(buf + pend_ls, src + pend_ls, (size_t)(pend_le - pend_ls));
     }
     g_ct_cname_buf = buf;
     g_ct_cname_len = len;
@@ -260,6 +292,7 @@ impl ct_PuCfg {
     pub static void reset_run(void)
 {
     ct_PuCfg::init();
+    source::ct_dir_cname_reset();
     struct CNameTable *w11_cnames_184 = g_pe_sym->cnames();
     w11_cnames_184->cname_reset();
     g_pe_sym->scope()->cur_unit = 0;

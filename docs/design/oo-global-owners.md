@@ -8,7 +8,7 @@
   →`ct_DiagCfg`、`g_lir_range_k`→`ct_LirPrinter`、`g_lver1_state`→`ct_LverNs1`、
   `g_lver2_view`→`ct_LverNs2`、`g_lwhost1_state`→`ct_LwHostNs1`、
   `g_lwhost2_view`→`ct_LwHostNs2`）。
-- 计数：**119 个唯一 `g_*`（128 处定义）**；冻结卡的“140”为 S3/S4 facade 删除前
+- 计数：**144 个唯一 `g_*`（155 处定义）**；冻结卡的“140”为旧值；宽口径（含 `*g_`）实测 144，S5.5 REV 修正了 S5-02 的窄扫漏项
   的旧值，本表按 only-down 记录当前值，不再补到 140。
 - 复核：`bash test/check-global-owners.sh`（行数=唯一 g_* 数、owner 非空且唯一）。
 - 命名口径：owner 列用**当前 source 名**；type-spec 的 owner 列是目标名（如

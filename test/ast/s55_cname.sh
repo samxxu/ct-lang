@@ -26,4 +26,11 @@ if ! TMPDIR="$tmp/T" "$CT" build -I "$root/selfhost/ct-ast" "$tmp/plain.ct" -o "
     echo "FAIL s55cname: no-directive build failed" >&2; cat "$tmp/build2.log" >&2; exit 1
 fi
 grep -q 'struct S55Foo {' "$tmp/.ctbuild/plain.c" || { echo "FAIL s55cname: no-directive tag changed" >&2; exit 1; }
-echo "s55cname: OK (definition/reference/receiver mapped; no-directive regression)"
+# a directive before a non-struct is a hard diagnostic, not a silent drop
+printf '#c-name ct_x\ntypedef int Foo;\n' > "$tmp/td.ct"
+if TMPDIR="$tmp/T" "$CT" build -I "$root/selfhost/ct-ast" "$tmp/td.ct" -o "$tmp/td.out" >"$tmp/td.log" 2>&1; then
+    echo "FAIL s55cname: typedef #c-name was accepted" >&2; exit 1
+fi
+grep -q '#c-name must immediately precede a struct declaration' "$tmp/td.log" \
+    || { echo "FAIL s55cname: no non-struct diagnostic" >&2; cat "$tmp/td.log" >&2; exit 1; }
+echo "s55cname: OK (definition/reference/receiver mapped; no-directive regression; typedef diagnostic)"
