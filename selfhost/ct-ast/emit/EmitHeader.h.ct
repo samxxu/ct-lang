@@ -155,7 +155,10 @@ impl ct_EmitHeaderNs {
     {
     int k;
 
-    if (!m->is_static) fprintf(f, "struct %s *self", m->type);
+    if (!m->is_static) {
+        const char *rt = source::ct_dir_cname_for(m->type);
+        fprintf(f, "struct %s *self", rt ? rt : m->type);
+    }
     for (k = 0; k < m->nparams; k++) {
         if (k > 0 || !m->is_static) fputs(", ", f);
         ct_EmitHeaderNs::write_param(f, m->ptype[k], m->pname[k], m->pdim[k], m->pann[k]);
@@ -435,7 +438,10 @@ pub int emit_struct_fwd(){
             if (self->env.plan->row_aux(r))
                 fprintf(self->env.out, "union %s;\n", w11_adt_519->struct_at(si)->name);
             else
-                fprintf(self->env.out, "struct %s;\n", w11_adt_519->struct_at(si)->name);
+                {
+                    const char *cn = source::ct_dir_cname_for(w11_adt_519->struct_at(si)->name);
+                    fprintf(self->env.out, "struct %s;\n", cn ? cn : w11_adt_519->struct_at(si)->name);
+                }
         }
         return 0;
     }

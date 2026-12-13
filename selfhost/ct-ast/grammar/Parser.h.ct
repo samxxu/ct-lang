@@ -5728,7 +5728,10 @@ impl ParseRecordDeclOps for Parser {
         s = self->wire.sup->ps_new_node( kind);
         if (s < 0) return -1;
         (*self->wire.arena->node(s)).line = struct_line;
-        (*self->wire.arena->node(s)).text2 = qname;
+        {
+            const char *cn = source::ct_dir_cname_for(name);
+            (*self->wire.arena->node(s)).text2 = cn ? cn : qname;
+        }
         self->scratch.npend = 0;
         /* the fields of this body (and of any anonymous member inside it) are
            registered under `cur_record`; an untagged body leaves it empty */

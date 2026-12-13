@@ -21,6 +21,7 @@ struct U16String;
 struct Vec_U16String;
 struct source_Intern;
 struct source_ct_InternNs;
+struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
@@ -548,6 +549,9 @@ struct source_Intern {
 struct source_ct_InternNs {
 };
 const char * ct_source_ct_internf(const char *, ...);
+void ct_source_ct_dir_cname_reset(void);
+int ct_source_ct_dir_cname_add(const char *, const char *);
+const char * ct_source_ct_dir_cname_for(const char *);
 const char * ct_source_ct_InternNs_intern(const char * s);
 const char * ct_source_ct_InternNs_intern_len(const char * s, int len);
 const char * ct_source_ct_InternNs_join(const char * a, const char * b);

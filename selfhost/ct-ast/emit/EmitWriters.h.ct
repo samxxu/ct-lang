@@ -2948,6 +2948,12 @@ impl EmitExprOps for ct_EmitExpr {
             const char *sub;
             (void)ct_host;
 
+            {
+                int is_struct = strncmp(type, "struct ", 7) == 0;
+                const char *base = is_struct ? type + 7 : type;
+                const char *cn = source::ct_dir_cname_for(base);
+                if (cn) type = is_struct ? source::ct_internf("struct %s", cn) : cn;
+            }
             sub = semantics::ct_OwnText::emit_gsub_type_text(own_host(), type);
             if (sub) {
                 type = sub;

@@ -51,6 +51,40 @@ pub struct ct_InternNs {
    `ct_internf` stays the one free variadic entry (see its ct-free tag). */
 pub const char *ct_internf(const char *fmt, ...);
 
+/* S5.5: `#c-name` source-type -> C-name rows (unit-global, one build). The
+   parser pre-scan writes them; Parser/TIR/emitter read them. Kept in `source`
+   so the Symbols unit's W11 facade gate stays closed. */
+#define CT_DIR_CNAME_MAX 512
+struct CtDirCName {
+    const char *type;
+    const char *cname;
+};
+static struct CtDirCName g_ct_dir_cnames[CT_DIR_CNAME_MAX];
+static int g_ct_dir_ncname;
+
+pub void ct_dir_cname_reset(void)
+{
+    g_ct_dir_ncname = 0;
+}
+
+pub int ct_dir_cname_add(const char *type, const char *cname)
+{
+    if (!type || !cname || g_ct_dir_ncname >= CT_DIR_CNAME_MAX) return -1;
+    g_ct_dir_cnames[g_ct_dir_ncname].type = type;
+    g_ct_dir_cnames[g_ct_dir_ncname].cname = cname;
+    g_ct_dir_ncname++;
+    return 0;
+}
+
+pub const char *ct_dir_cname_for(const char *type)
+{
+    int i;
+    if (!type) return (const char *)0;
+    for (i = 0; i < g_ct_dir_ncname; i++)
+        if (strcmp(g_ct_dir_cnames[i].type, type) == 0) return g_ct_dir_cnames[i].cname;
+    return (const char *)0;
+}
+
 /* One power-of-two slot table. An empty slot is a NULL `slot`; `len[i]` is the
    stored byte count (meaningless while `slot[i]` is NULL). `count` is the
    number of live rows, kept so the load factor needs no scan. */

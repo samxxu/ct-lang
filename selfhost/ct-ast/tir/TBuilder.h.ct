@@ -1816,7 +1816,14 @@ impl StmtDeclOps for ct_StmtBuilder {
             ? (((*ar->node(n)).aux == 2 || (*ar->node(n)).aux == 3) ? 1 : 0)
             : ((*ar->node(n)).aux == 2 ? 1 : 0));
         m->tmod_var_set_dims(vid, source::ct_InternNs::intern((*ar->node(n)).text3));
-        m->tmod_var_set_spelling(vid, source::ct_InternNs::intern(spelling));
+        {
+            const char *vsp = spelling;
+            int is_struct = strncmp(spelling, "struct ", 7) == 0;
+            const char *base = is_struct ? spelling + 7 : spelling;
+            const char *cn = source::ct_dir_cname_for(base);
+            if (cn) vsp = is_struct ? source::ct_internf("struct %s", cn) : cn;
+            m->tmod_var_set_spelling(vid, source::ct_InternNs::intern(vsp));
+        }
         m->tmod_var_set_static(vid, (*ar->node(n)).aux == 1 ? 1 : 0);
         m->tmod_var_set_unused(vid,
             (!is_param && (*ar->node(n)).aux == 3) ? 1 : 0);

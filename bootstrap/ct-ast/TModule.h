@@ -11,6 +11,7 @@
 #include <time.h>
 
 #include "Intern.h"
+#include "Symbols.h"
 #include "TypeCheck.h"
 #include "TGraph.h"
 #include "TModuleTypes.h"
@@ -27,6 +28,7 @@ struct U16String;
 struct Vec_U16String;
 struct source_Intern;
 struct source_ct_InternNs;
+struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
