@@ -14,7 +14,7 @@ lir	ct_LverNs2	host	1	11
 # baseline: e44dbb24a
 build	AmalgamWriter	value	10	17
 build	Module	host	6	24
-build	ct_AmalgamTrim	value	15	20
+build	ct_AmalgamTrim	value	16	20
 build	ct_ModulePaths	host	4	19
 build	ct_amal_buf	row	3	9
 build	ct_amal_list	row	3	7
@@ -61,8 +61,8 @@ lex	Lexer	host	5	17
 lex	TokenStream	session	5	53
 lir	LModule	row	49	12
 lir	LModulePlan	row	21	21
-lir	LowerSession	row	7	159
-pkg	PkgInstall	row	10	15
+lir	LowerSession	row	7	160
+pkg	PkgInstall	row	10	16
 semantics	Memory	host	7	43
 symbols	AdtReg	session	4	13
 symbols	AdtTable	row	14	13
@@ -83,3 +83,5 @@ tir	Verifier	row	2	9
 tir	TModule	row	6	94
 tir	ct_TbState	session	14	9
 tir	ct_TypeBuilder	value	1	15
+semantics	ct_OwnDecl	host	0	17
+semantics	ct_OwnType	host	0	13
