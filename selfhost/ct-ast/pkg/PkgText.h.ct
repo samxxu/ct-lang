@@ -71,7 +71,7 @@ pub struct PkgRec {
    functions become methods. `Pkg` embeds both until M5 removes them. The
    byte layout and growth rules are unchanged: `buf` is the accumulated lock
    text, `len` the bytes in use, `rows` the lock rows and report rows. */
-pub struct ct_LockBuffer {
+pub struct LockBuffer {
     char *buf;
     int   cap;
     int   len;

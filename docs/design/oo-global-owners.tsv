@@ -76,13 +76,13 @@ g_life_prefixes	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	244	1	ct_OwnText
 g_lir	selfhost/ct-ast/lir/LModule.h.ct	343	1	LModule	type-spec host
 g_lir_range_k	selfhost/ct-ast/emit/LirPrint.h.ct	279	1	ct_LirPrinter	manual (S5.5 REV R3)
 g_load	selfhost/ct-ast/build/Module.h.ct	348	1	Module	type-spec host
-g_lver1_state	selfhost/ct-ast/lir/LirExpect.h.ct	41	1	ct_LverNs1	manual (S5.5 REV R3)
-g_lver2_view	selfhost/ct-ast/lir/LirExpect.h.ct	47	1	ct_LverNs2	manual (S5.5 REV R3)
+g_lver1_state	selfhost/ct-ast/lir/LirExpect.h.ct	41	1	LverNs1	manual (S5.5 REV R3)
+g_lver2_view	selfhost/ct-ast/lir/LirExpect.h.ct	47	1	LverNs2	manual (S5.5 REV R3)
 g_lw_container_prefixes	selfhost/ct-ast/lir/LowerTypes.h.ct	85	1	ct_LwTypesNs1	type-spec type_with_static
 g_lw_own_types	selfhost/ct-ast/lir/LowerTypes.h.ct	99	1	LowerSession	type-spec session
 g_lw_proto	selfhost/ct-ast/lir/Lower.h.ct	339	1	LowerSession	type-spec session
-g_lwhost1_state	selfhost/ct-ast/lir/Lower.h.ct	311	1	ct_LwHostNs1	manual (S5.5 REV R3)
-g_lwhost2_view	selfhost/ct-ast/lir/Lower.h.ct	317	1	ct_LwHostNs2	manual (S5.5 REV R3)
+g_lwhost1_state	selfhost/ct-ast/lir/Lower.h.ct	311	1	LwHostNs1	manual (S5.5 REV R3)
+g_lwhost2_view	selfhost/ct-ast/lir/Lower.h.ct	317	1	LwHostNs2	manual (S5.5 REV R3)
 g_mapbuild	selfhost/ct-ast/grammar/MapBuild.h.ct	1201	1	MapBuild	type-spec session
 g_maps	selfhost/ct-ast/grammar/Parser.h.ct	7187	1	Parser	manual (S5.5 REV R3)
 g_match	selfhost/ct-ast/emit/EmitWriters.h.ct	535	1	Emitter	type-spec host

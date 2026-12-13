@@ -475,16 +475,16 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct lir_ct_LwExprNs;
+struct lir_LwExprNs;
 struct lir_ct_cond_text;
 struct lir_LowerExpr;
 struct lir_LowerStmt;
-struct lir_ct_LverNs1;
-struct lir_ct_LverNs2;
+struct lir_LverNs1;
+struct lir_LverNs2;
 struct lir_LirExpect;
 struct lir_LowerConfig;
-struct lir_ct_LwHostNs1;
-struct lir_ct_LwHostNs2;
+struct lir_LwHostNs1;
+struct lir_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
@@ -500,8 +500,8 @@ struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
-struct lir_ct_LwEntryNs1;
-struct lir_ct_LwEntryNs2;
+struct lir_LwEntryNs1;
+struct lir_LwEntryNs2;
 struct lir_LowerEntry;
 struct build_ct_LowerBoundaryPlanNs;
 struct build_ct_LowerBoundaryNs;
@@ -526,7 +526,7 @@ struct pkg_ct_PkgTextBufNs;
 struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
-struct pkg_ct_LockBuffer;
+struct pkg_LockBuffer;
 struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
@@ -1165,7 +1165,7 @@ static int ct_cli_Driver_cli_DriverOps_parse_head(void *self, int argc, char * *
     int i;
     int rc;
     int handled;
-    struct lir_ct_LwHostNs1 * lw1 = ct_lir_ct_LwHostNs1_get();
+    struct lir_LwHostNs1 * lw1 = ct_lir_LwHostNs1_get();
     for (i = 1; i < argc; i++)     {
         if (((strcmp(argv[i], "-h") == 0) || (strcmp(argv[i], "--help") == 0)))         {
             printf("usage: %s <input.ct> [-o <output.c>] [--emit-c[=single]] [--line|--no-line]\n""              [--emit-map <file|->] [--emit-model <file|->] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""              [--check-level=off|warn|error] [--deny-deprecated]\n""       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n""                 [--allow-dev-override]\n""                 [--emit-c[=multi|single]] [--outdir <dir>] [--cc <path>]\n""                 [--cflags <s>] [--ldflags <s>]\n""                 [--line|--no-line] [--emit-map <file|->]\n""                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n""                 [--deny-deprecated]\n""                 [--show-io-headers]\n""       %s get <spec>[@<range>]\n""       %s install\n""       %s verify [--strict]\n""       %s migrate\n""       %s update\n""       %s pkg check <dir>\n", _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog);
@@ -1236,15 +1236,15 @@ static int ct_cli_Driver_cli_DriverOps_parse_head(void *self, int argc, char * *
         if (strncmp(argv[i], "--ir=", 5) == 0)         {
             const char * v = (argv[i] + 5);
             if (strcmp(v, "on") == 0)             {
-                ct_lir_ct_LwHostNs1_ct_lir_set_switch(lw1, 1);
+                ct_lir_LwHostNs1_ct_lir_set_switch(lw1, 1);
                 continue;
             }
             if (strcmp(v, "off") == 0)             {
-                ct_lir_ct_LwHostNs1_ct_lir_set_switch(lw1, 0);
+                ct_lir_LwHostNs1_ct_lir_set_switch(lw1, 0);
                 continue;
             }
             if (strcmp(v, "shadow") == 0)             {
-                ct_lir_ct_LwHostNs1_ct_lir_set_switch(lw1, 2);
+                ct_lir_LwHostNs1_ct_lir_set_switch(lw1, 2);
                 continue;
             }
             fprintf(stderr, "ctc: unknown --ir value '%s' (on/off/shadow)\n", v);
@@ -1733,19 +1733,19 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
     int prog;
     int io_from;
     FILE * f;
-    struct lir_ct_LwHostNs1 * lw1 = ct_lir_ct_LwHostNs1_get();
-    struct lir_ct_LwHostNs2 * lw2 = ct_lir_ct_LwHostNs2_get();
+    struct lir_LwHostNs1 * lw1 = ct_lir_LwHostNs1_get();
+    struct lir_LwHostNs2 * lw2 = ct_lir_LwHostNs2_get();
     in = cmd->in;
     out = cmd->out;
     prog = cmd->prog;
     io_from = cmd->io_from;
     if ((((((((((!_self->m->opts.line_mode) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->scratch.unit_is_map)) && (!_self->m->opts.freestanding)) && (!_self->m->opts.alloc_map[0])) && (!_self->m->opts.runtime_checks)))     {
-        ct_lir_ct_LwHostNs1_ct_lir_default_compile(lw1);
+        ct_lir_LwHostNs1_ct_lir_default_compile(lw1);
     }
-    if (ct_lir_ct_LwHostNs1_ct_lir_on(lw1))     {
-        int lrc = ct_lir_ct_LwHostNs2_ct_lir_build_program(lw2, prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->scratch.unit_is_map, (void *)(_self->sym));
-        if (((lrc == 2) && ct_lir_ct_LwHostNs1_ct_lir_quiet_fallback(lw1)))         {
-            ct_lir_ct_LwHostNs1_ct_lir_set_switch(lw1, 0);
+    if (ct_lir_LwHostNs1_ct_lir_on(lw1))     {
+        int lrc = ct_lir_LwHostNs2_ct_lir_build_program(lw2, prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->scratch.unit_is_map, (void *)(_self->sym));
+        if (((lrc == 2) && ct_lir_LwHostNs1_ct_lir_quiet_fallback(lw1)))         {
+            ct_lir_LwHostNs1_ct_lir_set_switch(lw1, 0);
         }
         else         {
             if (lrc != 0)             {
@@ -1798,7 +1798,7 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
     if (_self->m->opts.line_mode)     {
         fprintf(_self->out, "#line 1 \"%s\"\n", ct_source_ct_ScratchNs_c_string(ct_source_ct_ScratchNs_stable_path(_self->m->path)));
     }
-    if ((((((((ct_lir_ct_LwHostNs1_ct_lir_on(lw1) && ct_lir_ct_LwHostNs2_ct_lir_emit_on(lw2)) && (!_self->m->opts.line_mode)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->scratch.unit_is_map)))     {
+    if ((((((((ct_lir_LwHostNs1_ct_lir_on(lw1) && ct_lir_LwHostNs2_ct_lir_emit_on(lw2)) && (!_self->m->opts.line_mode)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->scratch.unit_is_map)))     {
         ct_emit_ct_emit_set_body_hook(ct_drv_lir_body);
     }
     if (_self->m->__build_moduleops_vptr->emit_program(_self->m, prog) != 0)     {
@@ -1810,7 +1810,7 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
         fprintf(stderr, "ctc: cannot write '%s'%s\n", out, (_self->m->opts.diag_codes ? " [E-DRIVER-004]" : ""));
         return 1;
     }
-    ct_lir_ct_LwHostNs1_ct_lir_report_printed(lw1);
+    ct_lir_LwHostNs1_ct_lir_report_printed(lw1);
     if (((((((((_self->m->opts.emit_c && (_self->m->opts.emit_layout == 2)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->m->opts.line_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->scratch.unit_is_map)) && (ct_build_ct_amalgam_trim_compile(out) != 0)))     {
         remove(out);
         return 1;

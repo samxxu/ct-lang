@@ -660,7 +660,7 @@ pub trait PkgInstallMainOps {
 
 pub struct PkgInstall {
     struct Pkg *arena;
-    struct ct_LockBuffer lock;
+    struct LockBuffer lock;
     struct ct_RecBuffer  report;
     struct InstallPlanner plan;
     struct GitFetcher git;

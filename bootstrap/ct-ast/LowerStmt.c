@@ -540,16 +540,16 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct lir_ct_LwExprNs;
+struct lir_LwExprNs;
 struct lir_ct_cond_text;
 struct lir_LowerExpr;
 struct lir_LowerStmt;
-struct lir_ct_LverNs1;
-struct lir_ct_LverNs2;
+struct lir_LverNs1;
+struct lir_LverNs2;
 struct lir_LirExpect;
 struct lir_LowerConfig;
-struct lir_ct_LwHostNs1;
-struct lir_ct_LwHostNs2;
+struct lir_LwHostNs1;
+struct lir_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
@@ -565,8 +565,8 @@ struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
-struct lir_ct_LwEntryNs1;
-struct lir_ct_LwEntryNs2;
+struct lir_LwEntryNs1;
+struct lir_LwEntryNs2;
 struct lir_LowerEntry;
 struct build_ct_LowerBoundaryPlanNs;
 struct build_ct_LowerBoundaryNs;
@@ -591,7 +591,7 @@ struct pkg_ct_PkgTextBufNs;
 struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
-struct pkg_ct_LockBuffer;
+struct pkg_LockBuffer;
 struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
@@ -2496,28 +2496,28 @@ int ct_lir_LowerSession_lw_stmt_match(struct lir_LowerSession *self, struct tir_
     _self->cursor.l->stmts[(sid - 1)].name = (nonadt ? (s->text2 ? s->text2 : "") : a->full);
     _self->cursor.l->stmts[(sid - 1)].origin = temp;
     _self->cursor.l->stmts[(sid - 1)].aux = (s->aux | (ext ? 8 : 0));
-    ct_lir_ct_LwExprNs_lw_conds_init((&cacc));
+    ct_lir_LwExprNs_lw_conds_init((&cacc));
     for (j = 1; j < s->nkids; j++)     {
         struct tir_ct_tstmt * arm = (&ct_tir_TModule_pools_view(_self->cursor.m)->stmts[(s->kids[j] - 1)]);
         int blk;
-        if (ct_lir_ct_LwExprNs_lw_conds_append((&cacc), arm->text2) != 0)         {
-            ct_lir_ct_LwExprNs_lw_conds_free((&cacc));
+        if (ct_lir_LwExprNs_lw_conds_append((&cacc), arm->text2) != 0)         {
+            ct_lir_LwExprNs_lw_conds_free((&cacc));
             _self->flags.hard = 1;
             return 0;
         }
         blk = ct_lir_LowerSession_lw_match_arm_block(_self, s->kids[j], temp, 0, block, ext, (((s->nkids - 1) > 1) ? 1 : 0));
         if (blk <= 0)         {
-            ct_lir_ct_LwExprNs_lw_conds_free((&cacc));
+            ct_lir_LwExprNs_lw_conds_free((&cacc));
             ct_lir_LowerSession_lw_abort(_self, "L7831");
             return 0;
         }
         if (((ct_lir_LmodBody_lmod_stmt_add_kid(_self->cursor.l, sid, (int)(arm->num)) != 0) || (ct_lir_LmodBody_lmod_stmt_add_kid(_self->cursor.l, sid, blk) != 0)))         {
-            ct_lir_ct_LwExprNs_lw_conds_free((&cacc));
+            ct_lir_LwExprNs_lw_conds_free((&cacc));
             _self->flags.hard = 1;
             return 0;
         }
     }
-    _self->cursor.l->stmts[(sid - 1)].spelling = ct_lir_ct_LwExprNs_lw_conds_take((&cacc));
+    _self->cursor.l->stmts[(sid - 1)].spelling = ct_lir_LwExprNs_lw_conds_take((&cacc));
     (*out) = sid;
     return 0;
 }

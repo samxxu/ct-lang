@@ -64,7 +64,7 @@ pub struct LockParsedRow {
 
 struct ct_PkgLockNs;
 impl ct_PkgLockNs {
-    pub static int pkgo_lock_reserve(struct ct_LockBuffer *lock, int need)
+    pub static int pkgo_lock_reserve(struct LockBuffer *lock, int need)
     {
         int cap;
         char *grown;

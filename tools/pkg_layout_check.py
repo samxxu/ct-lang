@@ -102,7 +102,7 @@ FACADE_FUNCS = [
 # unit -> (own functions, own record types, allowed pkg imports)
 EXPECT = {
     "PkgText.h.ct": (TEXT_FUNCS, ["PkgText", "Pkg", "PkgRec",
-                                  "ct_LockBuffer", "ct_RecBuffer"], []),
+                                  "LockBuffer", "ct_RecBuffer"], []),
     "PkgMeta.h.ct": (META_FUNCS, ["PkgMeta", "DepList", "IndexRow"],
                      ["PkgText", "PkgIndex"]),
     "PkgStore.h.ct": (STORE_FUNCS, ["PkgStore", "Sha256", "ShaPaths"],

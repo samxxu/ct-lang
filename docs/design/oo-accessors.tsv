@@ -16,7 +16,7 @@ new	Diag	Diag	behavior	selfhost/ct-ast/diag/Diag.h.ct	1231
 lw_adt_row	LowerSession	ct_tadt	behavior	selfhost/ct-ast/lir/LowerTypes.h.ct	115
 lw_struct_row	LowerSession	ct_tstruct	behavior	selfhost/ct-ast/lir/LowerTypes.h.ct	547
 lw_session_new	ct_LwSessionFactory	LowerSession	behavior	selfhost/ct-ast/lir/Lower.h.ct	352
-lw_session_take	ct_LwHostNs2	LowerSession	behavior	selfhost/ct-ast/lir/Lower.h.ct	800
+lw_session_take	LwHostNs2	LowerSession	behavior	selfhost/ct-ast/lir/Lower.h.ct	800
 closure_table_new	LowerSession	ct_closure_table	behavior	selfhost/ct-ast/lir/LowerSession.h.ct	264
 href_table_new	LowerSession	ct_hoist_ref_table	behavior	selfhost/ct-ast/lir/LowerSession.h.ct	272
 into_table_new	LowerSession	ct_into_table	behavior	selfhost/ct-ast/lir/LowerSession.h.ct	279

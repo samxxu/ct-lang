@@ -33,30 +33,30 @@ import grammar::Parser;
 
 namespace lir;
 
-pub struct ct_LverNs1 {
+pub struct LverNs1 {
     int errors;
     int quiet;
 }
 
-static struct ct_LverNs1 g_lver1_state;
+static struct LverNs1 g_lver1_state;
 
-pub struct ct_LverNs2 {
-    struct ct_LverNs1 *owner;
+pub struct LverNs2 {
+    struct LverNs1 *owner;
 }
 
-static struct ct_LverNs2 g_lver2_view;
+static struct LverNs2 g_lver2_view;
 
-impl ct_LverNs1 {
-    pub static struct ct_LverNs1 *get()
+impl LverNs1 {
+    pub static struct LverNs1 *get()
     {
         return &g_lver1_state;
     }
 }
 
-impl ct_LverNs2 {
-    pub static struct ct_LverNs2 *get()
+impl LverNs2 {
+    pub static struct LverNs2 *get()
     {
-        g_lver2_view.owner = ct_LverNs1::get();
+        g_lver2_view.owner = LverNs1::get();
         return &g_lver2_view;
     }
 }
@@ -137,14 +137,14 @@ pub struct LirExpect {
 
 
 
-impl ct_LverNs1 {
+impl LverNs1 {
     pub void ct_lir_verify_set_quiet(int quiet)
 {
     self->quiet = quiet ? 1 : 0;
 }
 }
 
-impl ct_LverNs1 {
+impl LverNs1 {
     pub void lfail(struct LModule *l, int file, struct Pos srcpos, const char *code, const char *msg)
 {
     struct TModule *m;
@@ -160,7 +160,7 @@ impl ct_LverNs1 {
 }
 }
 
-impl ct_LverNs1 {
+impl LverNs1 {
     pub int lver_active(struct ct_lcleanup *c, struct Pos srcpos, int all)
 {
     if (all) return 1;
@@ -170,7 +170,7 @@ impl ct_LverNs1 {
 }
 }
 
-impl ct_LverNs1 {
+impl LverNs1 {
 /* V5 (LANG-41 extension): the argument temporaries the parser recorded are
    declared exactly once, with the compiler prefix, on a real call node, and
    carry both a type and a result spelling. They stay an AST-side statement
@@ -233,7 +233,7 @@ impl ct_LverNs1 {
 }
 }
 
-impl ct_LverNs1 {
+impl LverNs1 {
     pub int lver_cmp(struct LModule *l, struct LirExpect *exp, int nexp, int *ids, int nids, int file, struct Pos srcpos)
 {
     int i, j = 0;
@@ -269,7 +269,7 @@ impl ct_LverNs1 {
 }
 }
 
-impl ct_LverNs1 {
+impl LverNs1 {
     pub int lver_declared(struct LModule *l, struct ct_lfunc *f, const char *name)
 {
     int i, j;
@@ -293,7 +293,7 @@ impl ct_LverNs1 {
 }
 }
 
-impl ct_LverNs1 {
+impl LverNs1 {
 /* The object a drop statement releases: an AutoDrop cleanup always names a
    local through its operand expression (`name` on the statement is the base
    type the printer needs, not the object). */
@@ -308,7 +308,7 @@ impl ct_LverNs1 {
 }
 }
 
-impl ct_LverNs1 {
+impl LverNs1 {
 /* Recompute §4.3: deferred entries first (layers inner -> outer, reverse
    source order), then owned entries in the table's own order -- the parser's
    `autodrop_append` already stores release / handback in reverse declaration
@@ -348,7 +348,7 @@ impl ct_LverNs1 {
 }
 }
 
-impl ct_LverNs1 {
+impl LverNs1 {
 /* Test seam: CT_LIR_FAULT=<key> appends / mutates one row before the checks,
    exactly like CT_TIR_FAULT does for V1-V4. Only reachable under the switch. */
     pub void lver_fault(struct LModule *l, const char *key)
@@ -456,7 +456,7 @@ impl ct_LverNs1 {
 }
 }
 
-impl ct_LverNs1 {
+impl LverNs1 {
 /* V9: the control-flow graph is complete. Every terminator is a legal row,
    every jump names a block that exists (and a break/continue names a loop
    body), and a value return does not appear in a void function. */
@@ -466,7 +466,7 @@ impl ct_LverNs1 {
 }
 }
 
-impl ct_LverNs1 {
+impl LverNs1 {
     pub int lver_scope_kind(struct LModule *l, int scope)
 {
     if (scope <= 0 || scope > l->nscopes) return 0;
@@ -474,7 +474,7 @@ impl ct_LverNs1 {
 }
 }
 
-impl ct_LverNs1 {
+impl LverNs1 {
     pub int lver_scope_parent(struct LModule *l, int scope)
 {
     if (scope <= 0 || scope > l->nscopes) return 0;
@@ -482,7 +482,7 @@ impl ct_LverNs1 {
 }
 }
 
-impl ct_LverNs2 {
+impl LverNs2 {
     pub int lver_chain(struct LModule *l, int scope, int stop_scope, int stop_kind, int *out, int *nout)
 {
     int n = 0;
@@ -504,7 +504,7 @@ impl ct_LverNs2 {
 }
 }
 
-impl ct_LverNs2 {
+impl LverNs2 {
 /* Which function owns a block: the one whose block list holds it, else -1. */
     pub int lver_temp_func(struct LModule *l, int block)
 {
@@ -520,7 +520,7 @@ impl ct_LverNs2 {
 }
 }
 
-impl ct_LverNs2 {
+impl LverNs2 {
 /* V5: temporary discipline. One declaration per temporary, a legal spelling,
    a unique name in the module, and a return value declared in the block that
    prints it. */
@@ -551,7 +551,7 @@ impl ct_LverNs2 {
 }
 }
 
-impl ct_LverNs2 {
+impl LverNs2 {
 /* V10: the raw boundary. A raw row has a legal origin and non-empty text, and
    an untrusted row may not name a compiler-local helper (`_ct_*`) that the
    LIR does not declare -- that is the "raw reaches into the emitter" fault. */
@@ -581,7 +581,7 @@ impl ct_LverNs2 {
 }
 }
 
-impl ct_LverNs2 {
+impl LverNs2 {
     pub int lver_v5(struct LModule *l)
 {
     int i, j;
@@ -633,7 +633,7 @@ impl ct_LverNs2 {
 }
 }
 
-impl ct_LverNs2 {
+impl LverNs2 {
 /* V7: errdefer runs on error edges only, and no exit repeats an entry. */
     pub int lver_v7_set(struct LModule *l, int *ids, int nids, int error_edge, int file, struct Pos srcpos)
 {
@@ -664,7 +664,7 @@ impl ct_LverNs2 {
 }
 }
 
-impl ct_LverNs2 {
+impl LverNs2 {
 /* V8: an object is dropped at most once per exit, and only a declared
    object is dropped. (Move-after-use stays on the AST path for S2.) */
     pub int lver_v8_set(struct LModule *l, struct ct_lfunc *f, int *ids, int nids, int file, struct Pos srcpos)
@@ -696,7 +696,7 @@ impl ct_LverNs2 {
 }
 }
 
-impl ct_LverNs2 {
+impl LverNs2 {
     pub void lver_block(struct LModule *l, struct ct_lfunc *f, int bid)
 {
     struct ct_lblock *b;
@@ -761,7 +761,7 @@ impl ct_LverNs2 {
 }
 }
 
-impl ct_LverNs2 {
+impl LverNs2 {
     pub int lver_v9(struct LModule *l)
 {
     int i, j, k;
@@ -816,7 +816,7 @@ impl ct_LverNs2 {
 }
 }
 
-impl ct_LverNs2 {
+impl LverNs2 {
 /* CP2, called after lowering and before the caller opens the output file. */
     pub int ct_lir_verify(struct LModule *l)
 {

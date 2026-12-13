@@ -738,7 +738,7 @@ impl DriverOps for Driver {
     int parse_head(int argc, char **argv, struct Command *cmd)
 {
     int i, rc, handled;
-    struct ct_LwHostNs1 *lw1 = lir::ct_LwHostNs1::get();
+    struct LwHostNs1 *lw1 = lir::LwHostNs1::get();
 
     for (i = 1; i < argc; i++) {
             if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
@@ -1363,8 +1363,8 @@ impl DriverOps for Driver {
     char *out;
     int prog, io_from;
     FILE *f;
-    struct ct_LwHostNs1 *lw1 = lir::ct_LwHostNs1::get();
-    struct ct_LwHostNs2 *lw2 = lir::ct_LwHostNs2::get();
+    struct LwHostNs1 *lw1 = lir::LwHostNs1::get();
+    struct LwHostNs2 *lw2 = lir::LwHostNs2::get();
 
     in = cmd->in;
     out = cmd->out;

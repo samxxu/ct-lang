@@ -301,32 +301,32 @@ struct LowerConfig {
     int global_no_bodies; /* the run set a mode the lowerer does not model */
 }
 
-pub struct ct_LwHostNs1 {
+pub struct LwHostNs1 {
     int cfg_mode;
     int cfg_forced;
     int cfg_defaulted;
     int cfg_global_no_bodies;
 }
 
-static struct ct_LwHostNs1 g_lwhost1_state;
+static struct LwHostNs1 g_lwhost1_state;
 
-pub struct ct_LwHostNs2 {
-    struct ct_LwHostNs1 *owner;
+pub struct LwHostNs2 {
+    struct LwHostNs1 *owner;
 }
 
-static struct ct_LwHostNs2 g_lwhost2_view;
+static struct LwHostNs2 g_lwhost2_view;
 
-impl ct_LwHostNs1 {
-    pub static struct ct_LwHostNs1 *get()
+impl LwHostNs1 {
+    pub static struct LwHostNs1 *get()
     {
         return &g_lwhost1_state;
     }
 }
 
-impl ct_LwHostNs2 {
-    pub static struct ct_LwHostNs2 *get()
+impl LwHostNs2 {
+    pub static struct LwHostNs2 *get()
     {
-        g_lwhost2_view.owner = ct_LwHostNs1::get();
+        g_lwhost2_view.owner = LwHostNs1::get();
         return &g_lwhost2_view;
     }
 }
@@ -384,7 +384,7 @@ impl ct_LwSessionFactory {
 
 struct LowerSession;
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
 /* S8: the self-hosting build prints from LIR by default. An explicit `--ir=`
    flag or `CT_LIR` env still wins, so `--ir=off` is the oracle. Compile mode
    keeps the AST default until its remaining shapes are closed (the S8 diff
@@ -402,7 +402,7 @@ impl ct_LwHostNs1 {
 }
 }
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
 /* S8: the single-file compile path is LIR by default too, with the same
    opt-out (`--ir=off` / `CT_LIR=0`). The caller only enters this when the
    run has no map/model/abi/line special mode and no freestanding allocator
@@ -422,7 +422,7 @@ impl ct_LwHostNs1 {
 }
 }
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
 /* `--runtime-checks` and the stable-receiver refusal live in the emitter's
    method-call writer; a LIR-printed body would bypass both, so that run keeps
    every body on the AST path. */
@@ -432,14 +432,14 @@ impl ct_LwHostNs1 {
 }
 }
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
     pub int ct_lir_forced(void)
 {
     return self->cfg_forced;
 }
 }
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
     pub void ct_lir_free(void)
 {
     struct LModule *l = LModule::get();
@@ -450,14 +450,14 @@ impl ct_LwHostNs1 {
 }
 }
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
     pub int ct_lir_mode(void)
 {
     return self->cfg_mode;
 }
 }
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
 /* The defaulted path may silently fall back; an explicit flag or the strict
    env keeps the verifier fatal (test/ir's negatives). */
     pub int ct_lir_quiet_fallback(void)
@@ -467,14 +467,14 @@ impl ct_LwHostNs1 {
 }
 }
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
     pub int ct_lir_ready(void)
 {
     return LModule::get()->ready;
 }
 }
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
 /* After a unit is emitted: how many bodies the seam actually took. A body
    whose `temp_start` did not match the emitter's counter stayed on the AST
    path even though it lowered, so a "ready" unit still needs this count. */
@@ -490,7 +490,7 @@ impl ct_LwHostNs1 {
 }
 }
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
 /* ------------------------------------------------------------------------- */
     pub void ct_lir_set_switch(int mode)
 {
@@ -556,7 +556,7 @@ impl LowerSession {
 }
 }
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
     pub int lw_env_switch(void)
 {
     const char *e;
@@ -569,7 +569,7 @@ impl ct_LwHostNs1 {
 }
 }
 
-impl ct_LwHostNs1 {
+impl LwHostNs1 {
     pub int ct_lir_on(void)
 {
     struct LModule *l = LModule::get();
@@ -580,7 +580,7 @@ impl ct_LwHostNs1 {
 }
 }
 
-impl ct_LwHostNs2 {
+impl LwHostNs2 {
     pub int ct_lir_emit_on(void)
 {
     if (!self->owner->ct_lir_on()) return 0;
@@ -793,7 +793,7 @@ impl LowerSession {
 }
 }
 
-impl ct_LwHostNs2 {
+impl LwHostNs2 {
 /* The lowering session is owned by the LModule it lowered: the body seam
    later reads it back from the same module, and two sessions (two builds in
    one process) own disjoint row tables instead of a file-scope object. */
@@ -891,7 +891,7 @@ impl LowerSession {
 }
 }
 
-impl ct_LwHostNs2 {
+impl LwHostNs2 {
     pub int ct_lir_build_program(int prog, const char *path, const char *base, const char *ns, int is_hdr, int is_map, void *symp)
 {
     struct Symbols *sym = (struct Symbols *)symp;
@@ -971,8 +971,8 @@ impl ct_LwHostNs2 {
     {
         int quiet = self->owner->ct_lir_quiet_fallback();
         int vrc;
-        struct ct_LverNs1 *lver1 = ct_LverNs1::get();
-        struct ct_LverNs2 *lver2 = ct_LverNs2::get();
+        struct LverNs1 *lver1 = LverNs1::get();
+        struct LverNs2 *lver2 = LverNs2::get();
         lver1->ct_lir_verify_set_quiet(quiet);
         vrc = lver2->ct_lir_verify(l);
         lver1->ct_lir_verify_set_quiet(0);
@@ -991,7 +991,7 @@ impl ct_LwHostNs2 {
 }
 }
 
-impl ct_LwHostNs2 {
+impl LwHostNs2 {
 /* Build mode: one unit at a time. The module layer calls this immediately
    before that unit's `.c` is opened, so a verifier failure leaves no product
    for the failing unit. `tmp_base` is the emitter's module-wide `_ct_*N`
@@ -1056,7 +1056,7 @@ impl ct_LwHostNs2 {
     }
     if (w->lw_lower_slice( unit, start) != 0) return 1;
     {
-        struct ct_LverNs2 *lver2 = ct_LverNs2::get();
+        struct LverNs2 *lver2 = LverNs2::get();
         if (lver2->ct_lir_verify(l) != 0) return 1;
     }
     LmodBase::lmod_report(l, "build-unit");

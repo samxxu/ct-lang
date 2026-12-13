@@ -1618,7 +1618,7 @@ impl LirExprLeafOps for LirExprLeaf {
                 for (fi = 0; fi < w->cursor.l->nfuncs; fi++)
                     if (w->cursor.l->funcs[fi].cname
                         && strcmp(w->cursor.l->funcs[fi].cname, cn) == 0) {
-                        cn = lir::ct_LwExprNs::lw_export_c_name(cn);
+                        cn = lir::LwExprNs::lw_export_c_name(cn);
                         break;
                     }
             }
@@ -2713,7 +2713,7 @@ impl ct_LirPrinter {
     struct ct_LirPrinter pp;
     ct_LirPrinter::init(&pp, w);
 
-    struct ct_LwHostNs1 *lw1 = lir::ct_LwHostNs1::get();
+    struct LwHostNs1 *lw1 = lir::LwHostNs1::get();
     if (!w || !l->enabled || lw1->ct_lir_mode() == 2) return 0;
     /* the SH-111 negative probes inject an AST fault and expect the emitter's
        verifier to reject it; the seam must not print the body first */

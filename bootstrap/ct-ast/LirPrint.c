@@ -671,16 +671,16 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
-struct lir_ct_LwExprNs;
+struct lir_LwExprNs;
 struct lir_ct_cond_text;
 struct lir_LowerExpr;
 struct lir_LowerStmt;
-struct lir_ct_LverNs1;
-struct lir_ct_LverNs2;
+struct lir_LverNs1;
+struct lir_LverNs2;
 struct lir_LirExpect;
 struct lir_LowerConfig;
-struct lir_ct_LwHostNs1;
-struct lir_ct_LwHostNs2;
+struct lir_LwHostNs1;
+struct lir_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
@@ -696,8 +696,8 @@ struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
-struct lir_ct_LwEntryNs1;
-struct lir_ct_LwEntryNs2;
+struct lir_LwEntryNs1;
+struct lir_LwEntryNs2;
 struct lir_LowerEntry;
 struct build_ct_LowerBoundaryPlanNs;
 struct build_ct_LowerBoundaryNs;
@@ -722,7 +722,7 @@ struct pkg_ct_PkgTextBufNs;
 struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
-struct pkg_ct_LockBuffer;
+struct pkg_LockBuffer;
 struct pkg_ct_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
@@ -2348,7 +2348,7 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_13(void *self, struct li
                     int fi;
                     for (fi = 0; fi < w->cursor.l->nfuncs; fi++)                     {
                         if ((w->cursor.l->funcs[fi].cname && (strcmp(w->cursor.l->funcs[fi].cname, cn) == 0)))                         {
-                            cn = ct_lir_ct_LwExprNs_lw_export_c_name(cn);
+                            cn = ct_lir_LwExprNs_lw_export_c_name(cn);
                             break;
                         }
                     }
@@ -3791,8 +3791,8 @@ int ct_emit_ct_LirPrinter_try_body(const char * name, void * out, int ind, int n
         .st.__emit_lirstmtops_vptr = &ct_emit_LirStmt_emit_LirStmtOps_vtable,
         .arm.__emit_lirstmtarmops_vptr = &ct_emit_LirStmtArm_emit_LirStmtArmOps_vtable };
     ct_emit_ct_LirPrinter_init((&pp), w);
-    struct lir_ct_LwHostNs1 * lw1 = ct_lir_ct_LwHostNs1_get();
-    if ((((!w) || (!l->enabled)) || (ct_lir_ct_LwHostNs1_ct_lir_mode(lw1) == 2)))     {
+    struct lir_LwHostNs1 * lw1 = ct_lir_LwHostNs1_get();
+    if ((((!w) || (!l->enabled)) || (ct_lir_LwHostNs1_ct_lir_mode(lw1) == 2)))     {
         return 0;
     }
     if (getenv("CT_EMIT_INVARIANT_FAULT"))     {

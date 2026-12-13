@@ -30,9 +30,9 @@ import lir::LModuleTypes::LModulePlan as LModulePlan;
 
 namespace lir;
 
-pub struct ct_LwEntryNs1 {
+pub struct LwEntryNs1 {
 }
-pub struct ct_LwEntryNs2 {
+pub struct LwEntryNs2 {
 }
 
 
@@ -44,47 +44,47 @@ pub struct LowerEntry {
     int unused;
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static int ct_lower_entry_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
 {
-    struct ct_LwHostNs2 *lw2 = ct_LwHostNs2::get();
+    struct LwHostNs2 *lw2 = LwHostNs2::get();
     return lw2->ct_lir_build_unit(up, mod_unit, tmp_base, symp);
 }
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static void ct_lower_entry_default_build(void)
 {
-    struct ct_LwHostNs1 *lw1 = ct_LwHostNs1::get();
+    struct LwHostNs1 *lw1 = LwHostNs1::get();
     lw1->ct_lir_default_build();
 }
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static void ct_lower_entry_disable_bodies(void)
 {
-    struct ct_LwHostNs1 *lw1 = ct_LwHostNs1::get();
+    struct LwHostNs1 *lw1 = LwHostNs1::get();
     lw1->ct_lir_disable_bodies();
 }
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static int ct_lower_entry_emit_on(void)
 {
-    struct ct_LwHostNs2 *lw2 = ct_LwHostNs2::get();
+    struct LwHostNs2 *lw2 = LwHostNs2::get();
     return lw2->ct_lir_emit_on();
 }
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static int ct_lower_entry_on(void)
 {
-    struct ct_LwHostNs1 *lw1 = ct_LwHostNs1::get();
+    struct LwHostNs1 *lw1 = LwHostNs1::get();
     return lw1->ct_lir_on();
 }
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static void ct_lower_entry_plan_reset(void)
 {
     struct LModulePlan *plan = LModule::plan();
@@ -94,7 +94,7 @@ impl ct_LwEntryNs1 {
 }
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static void ct_lower_entry_plan_set_abi(int root, int *exports, int n)
 {
     struct LModulePlan *plan = LModule::plan();
@@ -103,7 +103,7 @@ impl ct_LwEntryNs1 {
 }
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static void ct_lower_entry_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
 {
     struct LModulePlan *plan = LModule::plan();
@@ -112,7 +112,7 @@ impl ct_LwEntryNs1 {
 }
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static void ct_lower_entry_plan_set_live(int *live, int n)
 {
     struct LModulePlan *plan = LModule::plan();
@@ -121,23 +121,23 @@ impl ct_LwEntryNs1 {
 }
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static void ct_lower_entry_report_printed(void)
 {
-    struct ct_LwHostNs1 *lw1 = ct_LwHostNs1::get();
+    struct LwHostNs1 *lw1 = LwHostNs1::get();
     lw1->ct_lir_report_printed();
 }
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static void ct_lower_entry_set_switch(int mode)
 {
-    struct ct_LwHostNs1 *lw1 = ct_LwHostNs1::get();
+    struct LwHostNs1 *lw1 = LwHostNs1::get();
     lw1->ct_lir_set_switch(mode);
 }
 }
 
-impl ct_LwEntryNs1 {
+impl LwEntryNs1 {
     pub static int ct_lower_entry_tgraph_builtin_live(void *units, int nunits, int *bunit, int nbuiltin, void *arena, void *sym, int *live)
 {
     return tir::TGraph::builtin_live((struct Unit *)units, nunits, bunit,
@@ -146,14 +146,14 @@ impl ct_LwEntryNs1 {
 }
 }
 
-impl ct_LwEntryNs2 {
+impl LwEntryNs2 {
     pub static int ct_lower_entry_tir_shadow_on(void)
 {
     return tir::TirEntry::ct_tir_shadow_on();
 }
 }
 
-impl ct_LwEntryNs2 {
+impl LwEntryNs2 {
     pub static int ct_lower_entry_tir_shadow_unit(void *up, int mod_unit, void *symp)
 {
     struct TirEntry *te = tir::TirEntry::get();
@@ -161,7 +161,7 @@ impl ct_LwEntryNs2 {
 }
 }
 
-impl ct_LwEntryNs2 {
+impl LwEntryNs2 {
     pub static int ct_lower_entry_verifier_errors(void)
 {
     return tir::Verifier::error_count();

@@ -1683,30 +1683,30 @@ impl LowerSession {
         ? (s->text2 ? s->text2 : "") : a->full;
     self->cursor.l->stmts[sid - 1].origin = temp;
     self->cursor.l->stmts[sid - 1].aux = s->aux | (ext ? 8 : 0);
-    ct_LwExprNs::lw_conds_init(&cacc);
+    LwExprNs::lw_conds_init(&cacc);
     for (j = 1; j < s->nkids; j++) {
         struct ct_tstmt *arm = &self->cursor.m->pools_view()->stmts[s->kids[j] - 1];
         int blk;
-        if (ct_LwExprNs::lw_conds_append(&cacc, arm->text2) != 0) {
-            ct_LwExprNs::lw_conds_free(&cacc);
+        if (LwExprNs::lw_conds_append(&cacc, arm->text2) != 0) {
+            LwExprNs::lw_conds_free(&cacc);
             self->flags.hard = 1;
             return 0;
         }
         blk = self->lw_match_arm_block( s->kids[j], temp, 0, block,
                                  ext, (s->nkids - 1 > 1) ? 1 : 0);
         if (blk <= 0) {
-            ct_LwExprNs::lw_conds_free(&cacc);
+            LwExprNs::lw_conds_free(&cacc);
             self->lw_abort( "L7831");
             return 0;
         }
         if (LmodBody::lmod_stmt_add_kid(self->cursor.l, sid, (int)arm->num) != 0
             || LmodBody::lmod_stmt_add_kid(self->cursor.l, sid, blk) != 0) {
-            ct_LwExprNs::lw_conds_free(&cacc);
+            LwExprNs::lw_conds_free(&cacc);
             self->flags.hard = 1;
             return 0;
         }
     }
-    self->cursor.l->stmts[sid - 1].spelling = ct_LwExprNs::lw_conds_take(&cacc);
+    self->cursor.l->stmts[sid - 1].spelling = LwExprNs::lw_conds_take(&cacc);
     *out = sid;
     return 0;
 }

@@ -39,7 +39,7 @@ import lir::LModuleTypes::ct_lscope as ct_lscope;
 
 namespace lir;
 
-pub struct ct_LwExprNs {
+pub struct LwExprNs {
 }
 
 
@@ -200,7 +200,7 @@ impl LowerSession {
 }
 }
 
-impl ct_LwExprNs {
+impl LwExprNs {
     pub static int lw_conds_append(struct ct_cond_text *c, const char *s)
 {
     int n, need, ncap;
@@ -224,7 +224,7 @@ impl ct_LwExprNs {
 }
 }
 
-impl ct_LwExprNs {
+impl LwExprNs {
     pub static void lw_conds_free(struct ct_cond_text *c)
 {
     if (c->buf) free(c->buf);
@@ -234,7 +234,7 @@ impl ct_LwExprNs {
 }
 }
 
-impl ct_LwExprNs {
+impl LwExprNs {
     pub static void lw_conds_init(struct ct_cond_text *c)
 {
     c->buf = (char *)0;
@@ -243,14 +243,14 @@ impl ct_LwExprNs {
 }
 }
 
-impl ct_LwExprNs {
+impl LwExprNs {
 /* The interned text keeps its own copy, so the block is released here; an
    empty accumulator is the empty string the callers used to pass. */
     pub static const char * lw_conds_take(struct ct_cond_text *c)
 {
     const char *text = source::InternNs::intern(c->buf ? c->buf : "");
 
-    ct_LwExprNs::lw_conds_free(c);
+    LwExprNs::lw_conds_free(c);
     return text;
 }
 }
@@ -388,7 +388,7 @@ impl LowerSession {
 }
 }
 
-impl ct_LwExprNs {
+impl LwExprNs {
 /* SH-131: the LIR side of the `ct_` export spelling. A monomorphised instance
    (`id__ct1`, `id__ct1_2`) is a static copy and keeps its generated name. */
     pub static const char * lw_export_c_name(const char *name)
@@ -432,7 +432,7 @@ impl LowerSession {
             if (self->cursor.m->pools_view()->decls[di].body > 0
                 && self->cursor.m->pools_view()->decls[di].name
                 && strcmp(self->cursor.m->pools_view()->decls[di].name, ntext) == 0) {
-                ntext = ct_LwExprNs::lw_export_c_name(ntext);
+                ntext = LwExprNs::lw_export_c_name(ntext);
                 break;
             }
     }
@@ -768,7 +768,7 @@ if (t->target_kind == RT_DIRECT) {
     {
         struct ct_tdecl *cd = &self->cursor.m->pools_view()->decls[d - 1];
         const char *cn = (cd->cname && cd->cname[0]) ? cd->cname : cd->name;
-        self->cursor.l->exprs[e - 1].text = ct_LwExprNs::lw_export_c_name(cn);
+        self->cursor.l->exprs[e - 1].text = LwExprNs::lw_export_c_name(cn);
     }
 } else if (t->target_kind == RT_INTRINSIC || t->target_kind == RT_BUILTIN) {
     /* BI_EXTERNAL / BI_IO / BI_ALLOC print as their own name; the
@@ -1112,12 +1112,12 @@ return e;
     }
     {
         struct ct_cond_text cacc;
-        ct_LwExprNs::lw_conds_init(&cacc);
+        LwExprNs::lw_conds_init(&cacc);
         for (j = 1; j < t->nkids; j++) {
             struct ct_tstmt *arm = &self->cursor.m->pools_view()->stmts[t->kids[j] - 1];
             int blk;
-            if (ct_LwExprNs::lw_conds_append(&cacc, arm->text2) != 0) {
-                ct_LwExprNs::lw_conds_free(&cacc);
+            if (LwExprNs::lw_conds_append(&cacc, arm->text2) != 0) {
+                LwExprNs::lw_conds_free(&cacc);
                 self->flags.hard = 1;
                 return 0;
             }
@@ -1125,18 +1125,18 @@ return e;
                                      ext,
                                      (t->nkids - 1 > 1) ? 1 : 0);
             if (blk <= 0) {
-                ct_LwExprNs::lw_conds_free(&cacc);
+                LwExprNs::lw_conds_free(&cacc);
                 self->lw_abort( "L7821");
                 return 0;
             }
             if (LmodBody::lmod_expr_add_kid(self->cursor.l, e, (int)arm->num) != 0
                 || LmodBody::lmod_expr_add_kid(self->cursor.l, e, blk) != 0) {
-                ct_LwExprNs::lw_conds_free(&cacc);
+                LwExprNs::lw_conds_free(&cacc);
                 self->flags.hard = 1;
                 return 0;
             }
         }
-        self->cursor.l->exprs[e - 1].extra = ct_LwExprNs::lw_conds_take(&cacc);
+        self->cursor.l->exprs[e - 1].extra = LwExprNs::lw_conds_take(&cacc);
     }
     return e;
 }

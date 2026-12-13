@@ -62,9 +62,9 @@ C 名映射：LexView -> LexView。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_LexerNs -> ct_LexerNs。
 
-## ct_LockBuffer
+## LockBuffer
 
-类型：ct_LockBuffer
+类型：LockBuffer
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：row
 责任：LockBuffer 位于 selfhost/ct-ast/pkg/PkgText.h.ct；字段：char *buf, int cap, int len 等 4 字段。
@@ -80,7 +80,7 @@ C 名映射：ct_LexerNs -> ct_LexerNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 PkgStore。
 结构后果：字段保持：char *buf; int cap; int len; int rows。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_LockBuffer -> ct_LockBuffer。
+C 名映射：LockBuffer -> LockBuffer。
 
 ## ct_ModuleBuild
 

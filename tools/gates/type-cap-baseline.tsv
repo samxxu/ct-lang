@@ -4,10 +4,10 @@ semantics	TypeCheck	host	7	5
 semantics	TraitSlot	row	1	8
 build	UnitGraph	row	2	2
 build	CcCommand	row	1	1
-lir	ct_LwHostNs1	host	4	13
-lir	ct_LwHostNs2	host	1	5
-lir	ct_LverNs1	host	2	13
-lir	ct_LverNs2	host	1	11
+lir	LwHostNs1	host	4	13
+lir	LwHostNs2	host	1	5
+lir	LverNs1	host	2	13
+lir	LverNs2	host	1	11
 # only-down. fields = module_check.collect_types; methods = p85_inventory kind=method.
 # module<TAB>type<TAB>kind<TAB>fields<TAB>methods
 # Regenerate: python3 tools/type_cap_report.py --write-baseline
