@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 模块 | `selfhost/ct-ast/pkg/PkgMeta.h.ct`、`pkg/PkgInstall.h.ct`、`pkg/PkgGit.h.ct`、`source/Sh.h.ct` |
-| 严重度 | **P2**（包安全/可靠性；当前路径穿越已被 `pkgo_is_git_ref` 间接缓解，但校验缺口真实） |
+| 严重度 | **P2 → 子项 2 升 P1**（pass-3 并发实跑 rc=0 静默跨包 SHA 污染，[D-098](../../docs/decisions/D-098.md)；窗口不变仍在快赢包） |
 | 状态 | open |
 | 窗口 | **01-13～15**（审计快赢包扩容，pass-2 审计 2026-12-13 USER 批准） |
 | 锚点 | `b44096aff`（v1.7.11 线 HEAD），2026-12-13 |
@@ -14,8 +14,10 @@
 1. **publisher 无白名单**：`PkgMeta.c:1001` 只查空/`local`/含 `/`——`ct index verify` 对
    publisher=`..` 的行返回 `OK (1 rows), rc=0`（报告 live-repro）。应校验
    `[a-z0-9][a-z0-9-]*` 并拒绝 `.`/`..`；
-2. **固定名临时文件并发互踩**：`$HOME/.cache/ct-pkg/` 下 `.ct-pkg.out`/`.err`/`.tags`
-   无 PID/`O_EXCL`/`flock`（`PkgInstall.c:674/681`、`PkgGit.c:937`），并发 `ct get`/`update` 互踩；
+2. **固定名临时文件并发互踩**（**pass-3 升级 P2 → P1**）：`$HOME/.cache/ct-pkg/` 下
+   `.ct-pkg.out`/`.err`/`.tags` 无 PID/`O_EXCL`/`flock`（`PkgInstall.c:674/681`、
+   `PkgGit.c:937`）。**pass-3 并发实跑（4 worker × 100 次）迭代 1 即复现**：2 次互踩 rc=1，
+   **1 次 rc=0 静默把 pkgb 的 commit SHA 写进 pkga 的 ct.lock**——供应链完整性缺陷；
 3. **git 原子性**：`git reset --hard` 返回码未查（reset 失败静默用旧文件，
    `PkgInstall.c:872`）；`git checkout` 缺 `--` 分隔（`:858`，对照 `clone --quiet --` :804）；
 4. **`product_open` TOCTOU**：`Sh.c:792-798` `lstat` 后 `fopen`，应 `open(O_NOFOLLOW)` + `fdopen`。

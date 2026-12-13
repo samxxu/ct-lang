@@ -1,0 +1,24 @@
+# SH-204 · `pend_ls`/`pend_le` 未初始化（S5.5 `#c-name` 引入的 `-Wmaybe-uninitialized` 回归）
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | `selfhost/ct-ast/grammar/ParseUnit.h.ct` |
+| 严重度 | P2（当前被使用顺序掩蔽；编译器新增告警面） |
+| 状态 | open |
+| 窗口 | **OO 会话 S5.5 批次尾立即修**（本批次自身回归，1 行；不占源码线排期窗——[D-098](../../docs/decisions/D-098.md) 唯一例外） |
+| 锚点 | `e761a603e`（v1.7.11 线 HEAD），2026-12-13 |
+| 来源 | pass-3 审计 F-08（GCC 12 `-O1 -Wall` 新告警；本地抽验属实） |
+
+## 现象
+
+ParseUnit.h.ct:118 `int i, p, q, ls, le, pend_ls, pend_le;` 声明未初始化；
+:161 条件赋值；:185/:194 使用——GCC 12 `-O1` 报 `-Wmaybe-uninitialized`
+（`pend_ls`/`pend_le`，HEAD `e761a603e` 由 S5.5 `#c-name` 引入）。
+
+## 修复方向
+
+- 声明处 `pend_ls = -1; pend_le = -1;`（1 行；与 :194 `pend_ls >= 0` 哨兵语义一致）。
+
+## 验收
+
+- `-Wmaybe-uninitialized` 0 命中；`check-all` 绿；seed 两轮逐字节；随 S5.5 批次 PATCH。

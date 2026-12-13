@@ -3,9 +3,9 @@
 | 项 | 值 |
 | --- | --- |
 | 模块 | source / Sh（scratch）、main |
-| 严重度 | **待复现定性**（报告 P1；本地未复现其量级） |
+| 严重度 | **P1（定性收口 2026-12-13：Linux 1 GiB 实测 OOM，根因三处实锤）** |
 | 状态 | **open** |
-| 触发 | DEV 在受控容器（≤1 GiB RAM，GCC 12，Linux）复现外部报告的 OOM；复现 → P1 插队源码线；不复现 → P2，`scratch_mark()/scratch_reset()` 设计并入 M2 OOM 语义（与 [SH-155](sh155-oom-policy.md) 邻接评估） |
+| 窗口 | **S7 后队列**（OO 化改造完成后定序；原 D-094"复现→P1 插队"条款由 [D-098](../../docs/decisions/D-098.md) override——USER 裁定 pass-3 新排期一律 OO 化完成后） |
 | 锚点 | `v1.7.11` worktree，2026-12-13 |
 | 来源 | [bootstrap C 审计处置](../../docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md) R-1（外部报告 P1-1） |
 
@@ -18,11 +18,16 @@
 - **本地复现（2026-12-13）**：同基线 `cdaad5296` 与当前 worktree 两版 seed，
   同命令 `ct build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct` 均
   **峰值 RSS ≈ 101 MiB、11.5s、rc=0**；完整 `check-seed.sh`（含两轮 fixpoint）全绿；
-- **pass-2 审计补证（2026-12-13）**：机制进一步坐实——`scratch_alloc(TEXT_LIMIT)`
-  在 `EmitWriters.c` 出现 **14 处**（HEAD `155caf583`；报告点位 `:1794`/`:2575` 为
-  `cdaad5296` 行号）；`TypeInfer.c:1014` `tc_expr_type_text` 报告称 64 KiB
-  `malloc/free` 1.3 万+ 次（Hello World ~870 MiB churn）。**churn（流量）≠ 峰值 RSS**，
-  与本地 101 MiB 不矛盾但需实测裁决——DEV 受控容器复现仍为最终裁判，触发条件不变。
+- **pass-3 定性收口（2026-12-13，方向 A）**：Linux 954 MiB 主机自举构建实跑
+  `VmSize=2,989 MiB / VmRSS=760.9 MiB` → OOM-kill（rc=-9）。峰值 RSS 时间线：
+  Parse+TypeCheck 段平稳（77 MiB），**emit 段 +709 MiB**（EmitWriters/ShellWriter
+  `scratch_alloc(65536)`），**AmalgamTrim 段 24s 内 VmSize +2,200 MiB**——头号元凶
+  `AmalgamWriter::item_name`/`uses_by_value` 每顶层 C 项永久泄漏 8,448 B（`prog_alloc`
+  → 永久 scratch，AmalgamWriter.h.ct:192-202/782/1077），次凶 `ShellWriter::impl_emit_method_inner`
+  64 KiB/方法（ShellWriter.h.ct:1943/2128）。**三数之谜结案**：churn ≠ 峰值
+  （`TypeInfer` 966 MiB/example 全为即用即释流量）；macOS demand-zero 大页 + 16 GiB
+  RAM 吸收 VmSize，Linux brk 堆连续落盘 RSS——101 MiB（macOS）与 760.9 MiB（Linux）并存自洽。
+  修复方向不变（临时缓冲改栈/malloc+free 或按单元 scratch reset），S7 后队列实施（[D-098](../../docs/decisions/D-098.md)）。
 
 ## 修复方向（定性后细化）
 

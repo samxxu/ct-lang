@@ -19,6 +19,7 @@
 | **D-8** | **SH-194 libc 棘轮门禁**（01-22～24，`tools/` 线）：基线以官方 grep 口径上线时点实测重 pin（外部报告 `free(` 1,057 与官方 632 不符，勿用） | 注入负例红、上线全绿；selftest 5 夹具（[SH-194](../../issues/selfhost/sh194-libc-ratchet-gate.md)） |
 | **D-9** | **致 OO 会话**：S4-01 任务板行"基线 D-094"编号撞车（D-094 已被审计决策占用）——基线裁定另立 **D-096** 落档并在任务板改引；此后批次卡验收清单**必须含 g1 双门禁** | D-096 落档；任务板改引（[D-095](../decisions/D-095.md) §2.4/2.5） |
 | **D-10** | **快赢包扩容**（pass-2 审计，2026-12-13 USER 批）：SH-196（TypeInitRewrite 下溢溢出，P1）/ SH-197（包管理加固四项）/ SH-198（SEC-09 harness locale）并入快赢窗；SH-183/188/190/189 证据已回填 | 快赢窗 01-13～15（§2.1）；各卡验收（[SH-196](../../issues/selfhost/sh196-typeinitrewrite-underflow-overflow.md) / [SH-197](../../issues/selfhost/sh197-pkg-manager-hardening.md) / [SH-198](../../issues/selfhost/sh198-sec09-harness-locale.md)） |
+| **D-11** | **致 OO 会话**：SH-204（`pend_ls`/`pend_le` 未初始化，S5.5 `#c-name` 引入的 `-Wmaybe-uninitialized` 回归）**随 S5.5 批次尾立即修**（声明处 `= -1`，1 行）；pass-3 其余发现已立案 S7 后队列（[D-098](../decisions/D-098.md)），**1 月窗不动** | `-Wmaybe-uninitialized` 0 命中；seed 两轮逐字节（[SH-204](../../issues/selfhost/sh204-parseunit-pend-uninit.md)） |
 
 ## §2 已排期任务全景
 
@@ -68,6 +69,7 @@
 | SH-191 GCC12 `-Wformat-truncation` | CI GCC 12 job 或容器复核（D-3） | SH-191 |
 | SH-192 codegen hygiene | 随 SH-189 顺手项或 S7 后清账 | SH-192 |
 | SH-195 狗粮化 D2/D3/D4 剩余 | S7 后队列（2027-07-06 起与 LANG-62 并列定序）；SH-194 棘轮先行冻结存量 | [SH-195](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md) |
+| **pass-3 审计包**：SH-199/200/201（P1）/ SH-202/203/205/206（P2）/ SH-190（定性收口 P1） | **S7 后队列**（OO 化改造完成后定序，USER 裁定 [D-098](../decisions/D-098.md)）；SH-204 例外归 OO 会话立即（D-11） | 各卡 |
 | SH-181 strict 边界测试助手 | [D-091](../decisions/D-091.md) 条件式（REV 裁决③处置） | SH-181 |
 | LANG-66 TypeId 图 | [D-088](../decisions/D-088.md) 触发条件 | LANG-66 |
 | LANG-69 DX 工具链 | [D-089](../decisions/D-089.md) 触发条件 | LANG-69 |

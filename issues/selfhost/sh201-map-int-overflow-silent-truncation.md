@@ -1,0 +1,28 @@
+# SH-201 · `Map` 32 位 int 乘法溢出 + `Map::from` realloc 失败静默截断（runtime）
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | `lib/core/Vec.h.ct`（Map 模板）、`lib/core/String.h.ct` |
+| 严重度 | **P1**（**发给用户的 runtime**；溢出早于 SH-188 的 Vec::push 16–32 倍） |
+| 状态 | open |
+| 窗口 | **S7 后队列**（OO 化改造完成后定序；USER 裁定 [D-098](../../docs/decisions/D-098.md)） |
+| 锚点 | `e761a603e`（v1.7.11 线 HEAD），2026-12-13 |
+| 来源 | pass-3 审计 F-03（110K 次随机操作 fuzz 无崩溃 + 静态审计；本地抽验属实） |
+
+## 现象
+
+- `Map` 各模板容量计算 `(size_t)(nc * (int)sizeof(ne[0]))` 先做 **32 位有符号乘法**
+  再拓宽——`Vec.h.ct:330/373/472/522/577/670` + `String.h.ct:408/479`；
+  32 字节 entry（如 `MapEntry<String,String>`）在 **2^26 项即溢出**，无 cap guard；
+- `Map::from`（Vec.h.ct:473/671）`realloc` 返回 NULL 时**静默返回截断的部分 map**。
+
+## 修复方向
+
+- 乘法改 `(size_t)nc * sizeof(ne[0])`；倍增前 guard `cap > INT_MAX/2` 与
+  `(size_t)nc > SIZE_MAX/sizeof(ne[0])`；
+- `Map::from` 失败统一 `m.h == 0`（abort 与否的口径随 M2 [SH-155](sh155-oom-policy.md) 定稿）。
+
+## 验收
+
+- 大容量负例（≈2^26 entry）不触发有符号溢出（UBSan 下 0 UB）；
+- `Map::from` 失败路径语义一致化并有夹具；runtime 回归全绿；独立 PATCH。

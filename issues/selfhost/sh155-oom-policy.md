@@ -19,6 +19,14 @@
 - `String`：返回 `{0,0}`；
 - 其他路径可能返回零值。
 
+**pass-3 OOM 注入税目表（2026-12-13，M2 设计输入）**：`oom_inject.so` 逐点失败注入
+（build 176 点 + check 82 点）：**静默 rc=0 降级 128/258**（79 build + 49 check，其中
+10/10 抽样产出逐字节正确输出但类型解析已跳过）——典型：`DeclWriter.c:2723`、
+`EmitWriters.c:2521`（malloc NULL → 跳过 `ct_inst_resolve` 继续编译）、`TypeInfer.c:984`
+（返回空文本 rc=0）；`SIGABRT` 3 处（`ct_Vec_char_p_push`）；`SIGSEGV` 2 处
+（[SH-200](sh200-setsource-return-ignored-sigsegv.md)）；干净 rc=1 仅 125/258。
+**fail-fast vs degrade 的取舍必须覆盖"静默 rc=0"这一最大类**。
+
 ## 目标
 
 - 统一策略：可恢复返回空句柄，或明确 abort；

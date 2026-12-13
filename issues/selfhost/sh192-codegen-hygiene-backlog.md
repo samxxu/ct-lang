@@ -18,7 +18,12 @@
 - **非标准 attribute**：824 行 `__attribute__((unused))`（例 `main.c:565`）；
   非 GNU 编译器不识别，宜包 `#ifdef __GNUC__` 宏；
 - **CT_ROR 宏**：`Pkg.shim.h` `#define CT_ROR(x,n)` 双求值 + `n==0` 时移位 UB
-  隐患（当前 12 个调用点均安全，无活动 bug）；宜改 `static inline` 助手。
+  隐患（当前 12 个调用点均安全，无活动 bug）；宜改 `static inline` 助手；
+- **pass-3 并入三项（2026-12-13，[D-098](../../docs/decisions/D-098.md)）**：
+  ①`Parser.c` 6 处未查 `n += snprintf(...)`（:5214-5290，被 7B 词法后缀掩蔽，防御性 P3）；
+  ②`Str.shim.h:159` 32 KiB C99 VLA（`-Wvla`/MSVC/小栈目标不兼容，宜 1 KiB 栈 + malloc 回退）；
+  ③trimmer 重复发射 `__attribute__((unused)) __attribute__((unused))`（ShellWriter 40+ 函数，
+  `AmalgamWriter.h.ct:2470` 前宜查重）。
 
 ## 修复方向
 
