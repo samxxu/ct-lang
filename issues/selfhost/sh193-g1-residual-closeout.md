@@ -23,10 +23,18 @@
 ## 修复方向
 
 - 逐函数判定：方法化 / 打 `ct-free: <category> -- <reason>` 标签；**不得为清红而宽基线**；
-- S4-01 落地的 LIR facade 若引入新违规，随本卡一并清。
+- S4-01 落地的 LIR facade 若引入新违规，随本卡一并清；
+- **根因修复（结构性堵死假绿，USER 2026-12-13 指令）**：`selfhost/check-all.sh` 硬门链
+  目前只调 `check.sh g0` / `g8`（L43-50），g1 不在其中——S2/S3 批次因此在
+  "`check-all` 10 门绿"的假绿下提交。修复 = 硬链接入 `bash tools/check.sh g1`
+  （紧随 g0 之后），此后任何会话跑 check-all 都强制过 g1；
+- 批次卡验收清单必须含 g1 双门禁（[D-095](../../docs/decisions/D-095.md) §2.4）。
 
 ## 验收
 
 - `python3 tools/gates/free_fn_check.py --root . --baseline tools/gates/ct-free-baseline.tsv` 绿；
 - `python3 tools/gates/type_level_check.py --root . --baseline tools/gates/type-level-baseline.tsv` 绿；
-- `check-ast` 0 failed；seed 两轮逐字节；g1 从此纳入批次卡验收清单（[D-095](../../docs/decisions/D-095.md) §2.3）。
+- **负例（治标检验）**：人为在 `.h.ct` 加一条自由函数 / 在 trait 签名引一个 host 类型 →
+  `check-all` 必须红（证明 g1 已在硬链内），随后撤销恢复；
+- `check-ast` 0 failed；seed 两轮逐字节；
+- g1 从此纳入批次卡验收清单（[D-095](../../docs/decisions/D-095.md) §2.4）。
