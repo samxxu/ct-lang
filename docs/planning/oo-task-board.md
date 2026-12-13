@@ -132,7 +132,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
 | S5.5-01 | `#c-name` parser | DEV | **done**：`58cca2d33` 预扫描 + `s55_cname` 夹具；seed/check-ast 1895/0/6 |
-| S5.5-02 | emitter/37 个 raw C 名映射 | DEV | **in progress**：battle 裁定 A（类型表级，3 轮），见 [oo-s55-cname-battle.md](../design/oo-s55-cname-battle.md)；当前无半成品提交 |
+| S5.5-02 | emitter/37 个 raw C 名映射 | DEV | **done**：`7a218e76f` 指令表在 `source::Intern`（pub 自由函数），Parser/TIR/EmitHeader/EmitWriters/DeclWriter 统一映射；夹具定义/引用/接收者全 `ct_s55_foo`；seed/check-ast 1895/0/6 |
 | S5.5-03 | ABI baseline | ARCH/DEV | 符号不变 |
 | S5.5-04 | 负例 | REV | 3 条变红 |
 
