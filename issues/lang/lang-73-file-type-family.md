@@ -21,15 +21,34 @@
 
 ## 待决四问（逐问裁决）
 
-### Q1（已指派 ARCH，2026-12-13 USER 授权）：`.m.ct` 承载 M1 搬迁的可行性
+### Q1（实查完成 2026-12-14，**结论：现状不能承载**——分支 B 生效；待 ARCH/EDITOR 签收确认）
 
-M1 拟把 callback/ffi 类（111 条）搬入 `.m.ct`。但 `.m.ct` 现为 C shim 映射层而非普通可 import 单元（见 [i2-implementation-notes.md](../../docs/design/i2-implementation-notes.md) L15/L19：`.m.ct` 静态 map trait 不识别）。
+我们代 ARCH 完成只读实查（USER 2026-12-14 授权"先推进能做的事"）。代码级证据链：
 
-**ARCH 任务**：核实解析/发射现状——业务 Ct 单元能否引用 `.m.ct` 内定义的 callback 符号（注册路径是否可达）。
+1. **`.m.ct` 是纯编译期映射层，不发射任何产物**：`build/Module.h.ct:3149-3154`
+   "A `.m.ct` unit is a compile-time mapping: it is loaded through `import`, never as a
+   build input, and it never writes an artefact"；作构建输入直接报错
+   "a .m.ct unit produces no output; import it from a .ct unit"；
+2. **import 通道存在**：`.h.ct`/`.m.ct` 单元可被 import（Module.h.ct:604-614 解析规则、
+   :685 `map_unit_cross` 测试钉住 `.h.ct` importing `.m.ct`）——但 import 到手的只有
+   **映射条目**，不是符号；
+3. **映射条目指向"已存在"的实现**：`test/ast/303_map_binding` 的 `ops.m.ct` 只含
+   `map binding`（自述 "This unit emits nothing"），被引用的 `node_to_num` 住在普通单元
+   `shapes.h.ct`；`test/ast/154_into_shim` 的 `map trait` 条目映射到 `ops.shim.c` 里
+   **已存在的 C 符号**（`ct_slot_bump`）——C 侧实现不在 `.m.ct`；
+4. **解析器对 map 单元短路正常函数定义**：Parser.h.ct:1852/1888 `unit_is_map` 早退两条
+   定义路径；:961 map 单元声明必须 `pub`；:718（Module.h.ct）`.m.ct` 豁免 strict C
+   boundary——它被定位为 C 互操作粘合层，不是代码容器；
+5. 与既有注记一致：[i2-implementation-notes](../../docs/design/i2-implementation-notes.md)
+   L15/L19（`.m.ct` 静态 map trait 不识别）。
 
-**预置分支**：
-- 答"能"→ M1 维持提案口径（搬文件，机械活，可提前任意窗）；
-- 答"不能"→ M1 重新定界为编译器特性（给 `.m.ct` 增可引用语义），与编译器检查实现同窗，"工作量小可提前"作废，时间表重排。
+**结论**：M1 拟搬入的 111 条 callback/ffi 函数**定义**在现状语义下搬入 `.m.ct` 即不可
+引用、也不发射。**分支 B 生效**：M1 重新定界为编译器特性（给 `.m.ct` 增"可定义、可发射、
+可引用"语义），与 LANG-73 编译器检查实现**同窗**（B6 邻接，06 月）；提案"M1 工作量小、
+可提前任意窗"作废。唯一可复用面：34 条纯 ffi 标签的声明可评估改走既有 shim-map 机制
+（随 M1 设计一并评估，不单独承诺）。
+
+**待办**：ARCH/EDITOR 签收本结论后，M1 定窗并入 B6 邻接段；签收前 M1 维持阻塞。
 
 ### Q2（已决，USER 2026-12-13）：pure / factory 与"零豁免"的冲突
 
