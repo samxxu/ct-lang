@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct，17 项。
 
-## ct_StmtDefer
+## StmtDefer
 
-类型：ct_StmtDefer
+类型：StmtDefer
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct
 分类：object
 责任：StmtDefer 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct；字段：struct Stmt * e, int in_defer, int in_errdefer 等 11 字段。
@@ -20,4 +20,4 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 StmtDefer。
 结构后果：字段保持：struct Stmt * e; int in_defer; int in_errdefer; int ndefer_blocks; int defer_head[256]; int defer_tail[256]; int defer_ids[257]; int defer_block_err[256]; int ndefer_next_id; int defer_break_base[256]; int defer_cont_base[256]。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtDefer -> ct_StmtDefer。
+C 名映射：StmtDefer -> StmtDefer。

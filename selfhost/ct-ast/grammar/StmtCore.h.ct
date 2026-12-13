@@ -310,7 +310,7 @@ pub struct StmtMatchHost {
 } use StmtMatch, StmtMatchPatternOps, StmtMatchExprOps;
 
 
-pub struct ct_StmtDefer {
+pub struct StmtDefer {
     struct Stmt *e;
     /* Phase 38: one defer stack per open block. `parse_block` pushes an entry;
        `defer_add` appends at parse time, and the exits materialise wrappers.
@@ -346,7 +346,7 @@ pub struct ct_StmtSlices {
     struct StmtSwitchHost *switch_;
     struct StmtLoopHost *loop;
     struct StmtMatchHost *match;
-    struct ct_StmtDefer *defer;
+    struct StmtDefer *defer;
     /* REF-3 O5: the five free-function hosts became real sub-objects. */
     struct ct_StmtAgg *agg;
     struct ct_StmtOwn *own;
@@ -381,7 +381,7 @@ pub struct ct_StmtJump {
     int  ncont;
 }
 
-pub struct ct_StmtDecl {
+pub struct StmtDecl {
     /* Non-zero while `parse_decl_node` reads a `static` local: each N_DECL it
        builds is marked (`aux = 1`) and kept out of the leak analysis, since a
        static object outlives every scope that names it. */
@@ -400,7 +400,7 @@ pub struct ct_StmtDecl {
 pub struct Stmt {
     struct ct_StmtWire wire;
     struct ct_StmtJump jump;
-    struct ct_StmtDecl decl;
+    struct StmtDecl decl;
     /* R3-3: the six family hosts; the field count stays at the cap. */
     struct ct_StmtSlices slices;
 } use StmtOps, StmtFormOps, StmtDeclNodeOps;

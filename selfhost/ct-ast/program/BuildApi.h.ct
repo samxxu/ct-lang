@@ -57,9 +57,9 @@ char *prog_fmt(const char *fmt, ...)
     va_start(ap, fmt);
     n = vsnprintf(0, 0, fmt, ap);
     va_end(ap);
-    if (n < 0) return source::ct_ScratchNs::scratch_dup("");
-    buf = source::ct_ScratchNs::scratch_alloc(n + 1);
-    if (!buf) return source::ct_ScratchNs::scratch_dup("");
+    if (n < 0) return source::ScratchNs::scratch_dup("");
+    buf = source::ScratchNs::scratch_alloc(n + 1);
+    if (!buf) return source::ScratchNs::scratch_dup("");
     va_start(ap, fmt);
     vsnprintf(buf, (size_t)n + 1, fmt, ap);
     va_end(ap);
@@ -70,14 +70,14 @@ char *prog_fmt(const char *fmt, ...)
 impl BuildApiNs {
 pub static char *prog_dup(const char *s)
 {
-    return source::ct_ScratchNs::scratch_dup(s);
+    return source::ScratchNs::scratch_dup(s);
 }
 }
 
 impl BuildApiNs {
 pub static char *prog_alloc(int size)
 {
-    return source::ct_ScratchNs::scratch_alloc(size);
+    return source::ScratchNs::scratch_alloc(size);
 }
 }
 
@@ -117,7 +117,7 @@ pub static const char *prog_intern_join(const char *a, const char *b)
 impl BuildApiNs {
 pub static const char *prog_stable_path(const char *path)
 {
-    return source::ct_ScratchNs::stable_path(path);
+    return source::ScratchNs::stable_path(path);
 }
 }
 

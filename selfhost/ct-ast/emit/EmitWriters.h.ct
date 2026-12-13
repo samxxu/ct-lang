@@ -1558,7 +1558,7 @@ impl EmitHoistOps for ct_EmitHoist {
         if (!ok && (*ct_host->env.arena->node(root)).kind == N_MCALL
             && (*ct_host->env.arena->node(root)).aux != 5
             && (*ct_host->env.arena->node(root)).aux != 6) {
-            char *bt = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+            char *bt = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
             int rd = 0;
             if (EmitTextNs::hoist(root, bt, TEXT_LIMIT, &rd) && rd == 0 && EmitQueryNs::materializable(bt)) ok = 1;
         }
@@ -1580,7 +1580,7 @@ impl EmitHoistOps for ct_EmitHoist {
                 return source::InternNs::intern((*ct_host->env.arena->node(hn)).text);
         }
         {
-            char *hbuf = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+            char *hbuf = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
             if (!EmitTextNs::hoist(hn, hbuf, TEXT_LIMIT, &hd) || hd != 0) return (const char *)0;
             return source::InternNs::intern(hbuf);
         }
@@ -2394,7 +2394,7 @@ impl EmitCondOps for ct_EmitCond {
                 }
                 return ty;
             }
-            buf = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+            buf = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
             d = 0;
             if (!EmitTextNs::hoist(n, buf, TEXT_LIMIT, &d) || d != 0) return 0;
             return source::InternNs::intern(buf);
@@ -3007,7 +3007,7 @@ impl EmitExprOps for ct_EmitExpr {
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
-            char *t = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+            char *t = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
             int d = 0;
             int vi;
 
@@ -3425,7 +3425,7 @@ impl EmitExprOps for ct_EmitExpr {
             if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
             fputs(").len", ct_host->env.out);
         }
-        fprintf(ct_host->env.out, ", sizeof(%s), \"%s:%d\")", et, source::ct_ScratchNs::c_string(ct_host->env.path),
+        fprintf(ct_host->env.out, ", sizeof(%s), \"%s:%d\")", et, source::ScratchNs::c_string(ct_host->env.path),
                 (*ct_host->env.arena->node(n)).line);
         return 0;
     }
@@ -5510,7 +5510,7 @@ impl EmitCallTailOps for ct_EmitCallTail {
     tname = (*ct_host->env.arena->node(n)).text;
     {
         size_t tl = strlen(tname);
-        char *tmp = source::ct_ScratchNs::scratch_alloc((int)tl + 1);
+        char *tmp = source::ScratchNs::scratch_alloc((int)tl + 1);
         for (i = 0; i < (int)tl; i++) {
             char c = tname[i];
             if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
@@ -5710,14 +5710,14 @@ impl EmitTryOps for ct_EmitTry {
                scope; the emitter runs after the scopes are popped */
             opty = (*ct_host->env.arena->node(n)).text;
         } else {
-            char *tb = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+            char *tb = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
             if (!EmitTextNs::hoist((*ct_host->env.arena->node(n)).a, tb, TEXT_LIMIT, &od) || od != 0)
                 return ct_host->fail_from(n, "'?' needs a Result operand");
             opty = tb;
         }
         otag = ct_host->emit_try_result_tag( opty);
-        oval = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
-        oerr = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+        oval = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
+        oerr = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
         if (!otag
             || !ct_host->emit_try_result_cols( ct_host->env.sym->adt()->regs->inst.ct_inst_find(otag),
                                       oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
@@ -5739,8 +5739,8 @@ impl EmitTryOps for ct_EmitTry {
         }
         if (strcmp(ct_host->fails.cur_ret, "void") != 0) {
             rtag = ct_host->emit_try_result_tag( ct_host->fails.cur_ret);
-            rval = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
-            rerr = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+            rval = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
+            rerr = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
             if (!rtag
                 || !ct_host->emit_try_result_cols( ct_host->env.sym->adt()->regs->inst.ct_inst_find(rtag),
                                           rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
@@ -5875,14 +5875,14 @@ impl EmitTryOps for ct_EmitTry {
         if ((*ct_host->env.arena->node(n)).text[0]) {
             opty = (*ct_host->env.arena->node(n)).text;
         } else {
-            char *tb = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+            char *tb = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
             if (!EmitTextNs::hoist((*ct_host->env.arena->node(n)).a, tb, TEXT_LIMIT, &od) || od != 0)
                 return ct_host->fail_from(n, "'?' needs a Result operand");
             opty = tb;
         }
         otag = ct_host->emit_try_result_tag( opty);
-        oval = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
-        oerr = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+        oval = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
+        oerr = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
         if (!otag
             || !ct_host->emit_try_result_cols( ct_host->env.sym->adt()->regs->inst.ct_inst_find(otag),
                                       oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
@@ -5902,8 +5902,8 @@ impl EmitTryOps for ct_EmitTry {
         }
         if (strcmp(ct_host->fails.cur_ret, "void") != 0) {
             rtag = ct_host->emit_try_result_tag( ct_host->fails.cur_ret);
-            rval = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
-            rerr = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+            rval = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
+            rerr = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
             if (!rtag
                 || !ct_host->emit_try_result_cols( ct_host->env.sym->adt()->regs->inst.ct_inst_find(rtag),
                                           rval, TEXT_LIMIT, rerr, TEXT_LIMIT))

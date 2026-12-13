@@ -265,10 +265,10 @@ static struct ct_StmtSpecial g_special;
 /* REF-3c O7.7: the brace-span lookahead is stateless over the source
    pointer it is given, so it lives on an explicit static-only namespace.
    no-state: the namespace has no fields. */
-pub struct ct_StmtAggNs {
+pub struct StmtAggNs {
 }
 
-impl ct_StmtAggNs {
+impl StmtAggNs {
     pub static const char *agg_span_end(const char *p)
     {
         int depth;
@@ -575,7 +575,7 @@ impl StmtAggOps for ct_StmtAgg {
 
         if (!(h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("{"))) return 0;
         p = h_e->wire.stream.text_ptr();
-        end = ct_StmtAggNs::agg_span_end(p);
+        end = StmtAggNs::agg_span_end(p);
         return h_e->wire.sup->ps_raw_method_call_n( p, (int)(end - p));
     }
     int agg_struct_index(const char *typebuf)
@@ -4374,7 +4374,7 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
     g_special.assign = &g_assign;
     g_stmt.slices.uninit = ct_StmtUninitNs::host();
     g_stmt.slices.uninit->e = &g_stmt;
-    g_stmt.slices.control = ct_StmtControlNs::host();
+    g_stmt.slices.control = StmtControlNs::host();
     g_stmt.slices.control->e = &g_stmt;
     g_stmt.slices.switch_ = ct_StmtSwitchNs::host();
     g_stmt.slices.switch_->e = &g_stmt;

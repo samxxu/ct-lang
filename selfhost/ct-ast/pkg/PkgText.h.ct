@@ -78,7 +78,7 @@ pub struct LockBuffer {
     int   rows;
 };
 
-pub struct ct_RecBuffer {
+pub struct RecBuffer {
     struct PkgRec *buf;
     int cap;
     int n;

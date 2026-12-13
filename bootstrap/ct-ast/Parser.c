@@ -101,7 +101,7 @@ struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
 struct source_ct_TextNs;
-struct source_ct_ScratchNs;
+struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
@@ -166,7 +166,7 @@ struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
 struct source_Span;
-struct source_ct_SpanNs;
+struct source_SpanNs;
 struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
@@ -343,7 +343,7 @@ struct grammar_StmtControlHost;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
-struct grammar_ct_StmtDefer;
+struct grammar_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
@@ -352,7 +352,7 @@ struct grammar_ct_StmtSpecial;
 struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
+struct grammar_StmtDecl;
 struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -362,9 +362,9 @@ struct grammar_MatchArmNs;
 struct grammar_ct_StmtMatchNs;
 struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
+struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
+struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
 struct grammar_ct_ParseGeneric;
@@ -586,7 +586,7 @@ struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
-struct pkg_ct_RecBuffer;
+struct pkg_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
@@ -3636,7 +3636,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_pfun_tparams(void *self,
         if (ct_lex_TokenStream_peek(&h_p->wire.stream) != T_ID)         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "expected a type parameter name");
         }
-        tparam = ct_source_ct_ScratchNs_scratch_alloc(TEXT_LIMIT);
+        tparam = ct_source_ScratchNs_scratch_alloc(TEXT_LIMIT);
         if ((!tparam))         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
         }
@@ -3679,7 +3679,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_pfun_tparams(void *self,
                 if (bi < 0)                 {
                     return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "unknown trait in a generic bound");
                 }
-                bbuf = ct_source_ct_ScratchNs_scratch_alloc(TEXT_LIMIT);
+                bbuf = ct_source_ScratchNs_scratch_alloc(TEXT_LIMIT);
                 if ((!bbuf))                 {
                     return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
                 }
@@ -3964,7 +3964,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pii_type_args(void *self
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(l4line, l4col), "impl pattern nesting exceeds 4 levels", ct_grammar_PsUtilNs_path());
             }
             if ((!badp))             {
-                char * cs = ct_source_ct_ScratchNs_scratch_alloc(((int)(strlen((*pat)[(*nargs)])) + 1));
+                char * cs = ct_source_ScratchNs_scratch_alloc(((int)(strlen((*pat)[(*nargs)])) + 1));
                 int cn = 0;
                 int bi;
                 const char * cs0 = (*pat)[(*nargs)];
@@ -5131,7 +5131,7 @@ static int ct_grammar_ct_ParseBody_grammar_ParseFieldOps_parser_parse_use_list(v
         }
         ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
         if (((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, "<")))         {
-            char * tnbuf = ct_source_ct_ScratchNs_scratch_alloc(TEXT_LIMIT);
+            char * tnbuf = ct_source_ScratchNs_scratch_alloc(TEXT_LIMIT);
             if ((!tnbuf))             {
                 return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
             }
@@ -7095,7 +7095,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl(void *self, int
             return _self->__grammar_parseimplinstops_vptr->parse_impl_inst(_self, tname, 0);
         }
         {
-            char * rb = ct_source_ct_ScratchNs_scratch_alloc(TEXT_LIMIT);
+            char * rb = ct_source_ScratchNs_scratch_alloc(TEXT_LIMIT);
             if ((!rb))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
             }

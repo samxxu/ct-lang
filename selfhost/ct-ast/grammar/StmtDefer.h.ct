@@ -37,7 +37,7 @@ import diag::Diag;
 
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_StmtDefer` (layout in StmtCore.h.ct so sibling units see it; the
+   `StmtDefer` (layout in StmtCore.h.ct so sibling units see it; the
    instance and the methods live here). no-state: the placeholder
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
@@ -108,22 +108,22 @@ impl Stmt {
 /* R3-3: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ct_StmtDefer g_stmt_defer;
+static struct StmtDefer g_stmt_defer;
 
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
-   own; the instance and the role's state stay on `ct_StmtDefer`. */
+   own; the instance and the role's state stay on `StmtDefer`. */
 pub struct ct_StmtDeferNs {
 }
 
 impl ct_StmtDeferNs {
-    pub static struct ct_StmtDefer *host()
+    pub static struct StmtDefer *host()
     {
         return &g_stmt_defer;
     }
 }
 
-impl StmtDeferOps for ct_StmtDefer {
+impl StmtDeferOps for StmtDefer {
     /* Phase 38: `defer` is only the keyword when the next non-space source
        character is `{`; otherwise it stays an ordinary identifier (D38-7). */
     int defer_ahead(void)

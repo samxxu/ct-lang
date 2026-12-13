@@ -31,7 +31,7 @@ lmod_map_plan_row	LModule	LMapRow	behavior	selfhost/ct-ast/lir/LModule.h.ct	823
 lmod_spell_row	LModule	LSpellRow	behavior	selfhost/ct-ast/lir/LModule.h.ct	862
 lmod_row	LModule	ct_lshellrow	behavior	selfhost/ct-ast/lir/LModule.h.ct	867
 view	Lexer	LexView	view	selfhost/ct-ast/lex/Lexer.h.ct	621
-new	ct_SourceFileNs	SourceFile	behavior	selfhost/ct-ast/source/SourceFile.h.ct	30
+new	SourceFileNs	SourceFile	behavior	selfhost/ct-ast/source/SourceFile.h.ct	30
 own_obj	OwnRows	OwnPlanner	behavior	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	314
 own_state	OwnRows	StrRetain	behavior	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	322
 sb_live_at	OwnRows	sb_live_row	behavior	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	329

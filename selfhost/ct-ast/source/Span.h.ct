@@ -19,10 +19,10 @@ pub struct Span {
 /* REF-3c O7.6: the value type stays a `row` record (REF-3b §6), so the
    constructors/readers live on a 0-field static namespace; the record itself
    gains no method. */
-pub struct ct_SpanNs {
+pub struct SpanNs {
 }
 
-impl ct_SpanNs {
+impl SpanNs {
     pub static struct Span new(struct Pos start, struct Pos end)
     {
         struct Span s;

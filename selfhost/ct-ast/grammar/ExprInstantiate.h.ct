@@ -612,7 +612,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                                      && w11_aliases_135->find_trait(im3[ii3].use) < 0;
                     /* Phase 35 S5a: `use Iter<T>` becomes the instance row this
                        struct's argument names (`Iter_int`). */
-                    char *cuse = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+                    char *cuse = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
                     if (!cuse) return self->e->wire.sup->ps_fail( "out of memory");
                     if (is_builtin) {
                     struct AdtTable *w11_adt_136 = self->e->wire.sym->adt();

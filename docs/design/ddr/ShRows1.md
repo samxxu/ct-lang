@@ -22,12 +22,12 @@
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：Sh -> Sh。
 
-## ct_ScratchNs
+## ScratchNs
 
-类型：ct_ScratchNs
+类型：ScratchNs
 文件：selfhost/ct-ast/source/Sh.h.ct
 分类：namespace
-责任：ct_ScratchNs 是 selfhost/ct-ast/source/Sh.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+责任：ScratchNs 是 selfhost/ct-ast/source/Sh.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
 不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -40,7 +40,7 @@ C 名映射：Sh -> Sh。
 为什么不是别的模式：不做额外 singleton，生命周期随 Scratch。
 结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ScratchNs -> ct_ScratchNs。
+C 名映射：ScratchNs -> ScratchNs。
 
 ## ct_TextNs
 

@@ -23,10 +23,10 @@ pub struct SourceFile {
 
 /* REF-3c O7.6: the record stays a `row` (REF-3b §6); its six text/slice
    helpers live on a 0-field static namespace, so the record gains no method. */
-pub struct ct_SourceFileNs {
+pub struct SourceFileNs {
 }
 
-impl ct_SourceFileNs {
+impl SourceFileNs {
     pub static struct SourceFile *new(const char *path, const char *text,
                                       int len)
     {
@@ -76,12 +76,12 @@ impl ct_SourceFileNs {
     {
         if (!out) return;
         if (!f) {
-            *out = source::ct_SpanNs::new(source::PosNs::new(1, 1),
+            *out = source::SpanNs::new(source::PosNs::new(1, 1),
                                           source::PosNs::new(1, 1));
             return;
         }
-        ct_SourceFileNs::pos(f, start, &out->start);
-        ct_SourceFileNs::pos(f, end, &out->end);
+        SourceFileNs::pos(f, start, &out->start);
+        SourceFileNs::pos(f, end, &out->end);
     }
 
     pub static const char *slice(struct SourceFile *f, int start, int end,

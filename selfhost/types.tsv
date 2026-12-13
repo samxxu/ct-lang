@@ -25,12 +25,12 @@ source	Sh	row
 source	SourceFile	row
 source	Span	row
 source	PosNs	host
-source	ct_SpanNs	host
+source	SpanNs	host
 source	LineIndexNs	host
-source	ct_SourceFileNs	host
+source	SourceFileNs	host
 source	InternNs	host
 source	ct_TextNs	host
-source	ct_ScratchNs	host
+source	ScratchNs	host
 lex	Lexer	host
 lex	TokView	row
 lex	TokenStream	session
@@ -97,7 +97,7 @@ grammar	ct_StmtRangeTextNs	host
 grammar	StmtScope	row
 grammar	ct_StmtScopeNs	host
 grammar	ct_StmtAgg	host
-grammar	ct_StmtAggNs	host
+grammar	StmtAggNs	host
 grammar	ct_StmtOwn	host
 grammar	ct_StmtBrace	host
 grammar	ct_StmtAssign	host
@@ -150,9 +150,9 @@ grammar	PsTyExtra	row
 grammar	PsTyHooks	row
 grammar	PsWire	row
 grammar	StmtControlHost	row
-grammar	ct_StmtControlNs	host
-grammar	ct_StmtDecl	row
-grammar	ct_StmtDefer	row
+grammar	StmtControlNs	host
+grammar	StmtDecl	row
+grammar	StmtDefer	row
 grammar	ct_StmtDeferNs	host
 grammar	ct_StmtJump	row
 grammar	StmtLoopHost	row
@@ -447,7 +447,7 @@ pkg	Fetched	row
 pkg	GitFetcher	value
 pkg	InstallPlanner	session
 pkg	LockBuffer	row
-pkg	ct_RecBuffer	row
+pkg	RecBuffer	row
 build	ct_ModulePaths	host
 build	ct_ModuleScan	session
 build	ModuleSlices	row

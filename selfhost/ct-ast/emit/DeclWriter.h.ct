@@ -628,7 +628,7 @@ impl DeclTypeOps for DeclWriter {
             struct AdtTable *w11_adt_565 = self->ctx->host->env.sym->adt();
                 const char *use = w11_adt_565->struct_at(si)->use[u];
                 size_t ul = strlen(use);
-                char *low = source::ct_ScratchNs::scratch_alloc((int)ul + 1);
+                char *low = source::ScratchNs::scratch_alloc((int)ul + 1);
                 int i;
                 for (i = 0; i < (int)ul; i++) {
                     char c = use[i];
@@ -1545,7 +1545,7 @@ impl DeclImplOps for DeclWriter {
                     if (type_index >= 0 && self->ctx->host->env.sym->types()->types[type_index].kind == 1)
                         stype = source::ct_scratch_fmt("struct %s", w11_adt_533->struct_at(si)->name);
                     else
-                        stype = source::ct_ScratchNs::scratch_dup(w11_adt_533->struct_at(si)->name);
+                        stype = source::ScratchNs::scratch_dup(w11_adt_533->struct_at(si)->name);
                     for (dm = 0; dm < self->ctx->host->env.sym->adt()->traits[ti].nm; dm++)
                         if (self->emit_default_method(si, stype, ti, dm, n) != 0) return -1;
                     if (self->vtable_exported(si, tname))
@@ -1958,7 +1958,7 @@ impl DeclInstOps for DeclWriter {
         struct AdtTable *w11_adt_574 = self->ctx->host->env.sym->adt();
             const char *use = w11_adt_574->struct_at(ti)->use[v];
             size_t ul = strlen(use);
-            char *low = source::ct_ScratchNs::scratch_alloc((int)ul + 1);
+            char *low = source::ScratchNs::scratch_alloc((int)ul + 1);
             int k;
             for (k = 0; k < (int)ul; k++) {
                 char c = use[k];
@@ -2203,7 +2203,7 @@ impl DeclEmitOps for DeclWriter {
         const char *save_ret;
         const char *cpath;
 
-        cpath = source::ct_ScratchNs::comment_string(self->ctx->host->env.path);
+        cpath = source::ScratchNs::comment_string(self->ctx->host->env.path);
         wrote = 0;
         for (pass = 0; pass < 3; pass++) {
             for (ci = 0; ci < self->ctx->host->env.sym->scope()->nclosure; ci++) {
@@ -2213,7 +2213,7 @@ impl DeclEmitOps for DeclWriter {
                 wrote = 1;
                 if (pass == 0) {
                     if ((*self->ctx->host->modes.line_mode))
-                        fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, source::ct_ScratchNs::c_string(self->ctx->host->env.path));
+                        fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, source::ScratchNs::c_string(self->ctx->host->env.path));
                     fprintf(self->ctx->host->env.out, "/* closure at %s:%d */\n", cpath, c->line);
                     fprintf(self->ctx->host->env.out, "struct _ct_cl_env_%d {\n", ci);
                     if (c->ncap == 0)
@@ -2234,7 +2234,7 @@ impl DeclEmitOps for DeclWriter {
                     continue;
                 }
                 if ((*self->ctx->host->modes.line_mode))
-                    fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, source::ct_ScratchNs::c_string(self->ctx->host->env.path));
+                    fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, source::ScratchNs::c_string(self->ctx->host->env.path));
                 fprintf(self->ctx->host->env.out, "static %s __attribute__((unused)) _ct_cl_tramp_%d(void *self",
                         c->ret, ci);
                 for (k = 0; k < c->nparams; k++)
@@ -2278,7 +2278,7 @@ impl DeclEmitOps for DeclWriter {
         }
         /* only a unit that actually emitted products needs the line re-anchor */
         if (wrote && (*self->ctx->host->modes.line_mode))
-            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", restore_line, source::ct_ScratchNs::c_string(self->ctx->host->env.path));
+            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", restore_line, source::ScratchNs::c_string(self->ctx->host->env.path));
         return 0;
     }
 

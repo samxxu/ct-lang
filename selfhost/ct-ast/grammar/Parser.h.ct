@@ -3424,7 +3424,7 @@ impl ParseImplOps for ct_ParseImpl {
             h_p->wire.sup->ps_lex_next();
             if (h_p->wire.stream.peek() != T_ID)
                 return h_p->wire.sup->ps_fail( "expected a type parameter name");
-            tparam = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+            tparam = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
             if (!tparam) return h_p->wire.sup->ps_fail( "out of memory");
             snprintf(tparam, TEXT_LIMIT, "%.*s", h_p->wire.stream.text_len(),
                      h_p->wire.stream.text_ptr());
@@ -3475,7 +3475,7 @@ impl ParseImplOps for ct_ParseImpl {
                     char *bbuf;
                     if (bi < 0)
                         return h_p->wire.sup->ps_fail( "unknown trait in a generic bound");
-                    bbuf = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+                    bbuf = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
                     if (!bbuf) return h_p->wire.sup->ps_fail( "out of memory");
                     snprintf(bbuf, TEXT_LIMIT, "%s", bound);
                     if (self->gen->parse_trait_inst_args(bbuf, TEXT_LIMIT) < 0) return -1;
@@ -3737,7 +3737,7 @@ impl ParseFuncOps for ct_ParseImpl {
                             /* L33-5: a pointer suffix on a type parameter (`T *`)
                                has no concrete spelling to bind; a concrete pointer
                                (`char *`) keeps the old support. */
-                            char *cs = source::ct_ScratchNs::scratch_alloc(
+                            char *cs = source::ScratchNs::scratch_alloc(
                                            (int)strlen((*pat)[*nargs]) + 1);
                             int cn = 0, bi;
                             const char *cs0 = (*pat)[*nargs];
@@ -4649,7 +4649,7 @@ impl ParseFieldOps for ct_ParseBody {
                     "a static trait cannot be adopted", PsUtilNs::path());
             h_p->wire.sup->ps_lex_next();
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("<")) {
-                char *tnbuf = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+                char *tnbuf = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
                 if (!tnbuf) return h_p->wire.sup->ps_fail( "out of memory");
                 snprintf(tnbuf, TEXT_LIMIT, "%s", tname);
                 if (self->gen->parse_trait_inst_args(tnbuf, TEXT_LIMIT) < 0) return -1;
@@ -6474,7 +6474,7 @@ impl ParseImplDeclOps for Parser {
             if (ti < 0 || self->wire.sym->adt()->traits[ti].ntparams == 0)
                 return self->parse_impl_inst(tname, 0);
             {
-                char *rb = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
+                char *rb = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
                 if (!rb) return self->wire.sup->ps_fail( "out of memory");
                 snprintf(rb, TEXT_LIMIT, "%s", rtrait);
                 ti = self->slices.gen->parse_trait_inst_args(rb, TEXT_LIMIT);

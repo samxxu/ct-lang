@@ -140,7 +140,7 @@ pub static int pkg_ptrrows_ensure(char ***rows, int *cap, int need)
 }
 struct ct_PkgLockNs;
 impl ct_PkgLockNs {
-    pub static int pkgo_recs_ensure(struct ct_RecBuffer *recs, int need)
+    pub static int pkgo_recs_ensure(struct RecBuffer *recs, int need)
     {
         int c;
         struct PkgRec *grown;

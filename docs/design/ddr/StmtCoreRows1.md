@@ -22,9 +22,9 @@
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LabelRow -> LabelRow。
 
-## ct_StmtDecl
+## StmtDecl
 
-类型：ct_StmtDecl
+类型：StmtDecl
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：row
 责任：StmtDecl 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：int static_decl, int for_init, int decl_attr。
@@ -40,7 +40,7 @@ C 名映射：LabelRow -> LabelRow。
 为什么不是别的模式：不做额外 singleton，生命周期随 Stmt。
 结构后果：字段保持：int static_decl; int for_init; int decl_attr。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtDecl -> ct_StmtDecl。
+C 名映射：StmtDecl -> StmtDecl。
 
 ## ct_StmtJump
 
@@ -78,7 +78,7 @@ C 名映射：ct_StmtJump -> ct_StmtJump。
 为什么是它：StmtSlices 的职责单一，放在 Stmt 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Stmt。
-结构后果：字段保持：struct StmtUninitHost * uninit; struct StmtControlHost * control; struct StmtSwitchHost * switch_; struct StmtLoopHost * loop; struct StmtMatchHost * match; struct ct_StmtDefer * defer; struct ct_StmtAgg * agg; struct ct_StmtOwn * own; struct ct_StmtBrace * brace; struct ct_StmtAssign * assign; struct ct_StmtSpecial * special。
+结构后果：字段保持：struct StmtUninitHost * uninit; struct StmtControlHost * control; struct StmtSwitchHost * switch_; struct StmtLoopHost * loop; struct StmtMatchHost * match; struct StmtDefer * defer; struct ct_StmtAgg * agg; struct ct_StmtOwn * own; struct ct_StmtBrace * brace; struct ct_StmtAssign * assign; struct ct_StmtSpecial * special。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_StmtSlices -> ct_StmtSlices。
 

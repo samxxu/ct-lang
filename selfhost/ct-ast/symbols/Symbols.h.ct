@@ -4647,7 +4647,7 @@ impl AdtOps for AdtReg {
                    tag its struct row already has, so the layout walk and the
                    printer see one concrete spelling. */
                 if (sub && strchr(sub, '<')) {
-                    char *rbuf = source::ct_ScratchNs::scratch_alloc(CAP_LIMIT);
+                    char *rbuf = source::ScratchNs::scratch_alloc(CAP_LIMIT);
                     if (rbuf && self->owner->registries.inst.ct_inst_resolve(sub, rbuf, CAP_LIMIT) == 0) {
                         const char *pooled = source::InternNs::intern(rbuf);
                         if (!pooled) return -1;

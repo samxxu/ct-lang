@@ -33,7 +33,7 @@ struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
 struct source_ct_TextNs;
-struct source_ct_ScratchNs;
+struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
@@ -98,7 +98,7 @@ struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
 struct source_Span;
-struct source_ct_SpanNs;
+struct source_SpanNs;
 struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
@@ -275,7 +275,7 @@ struct grammar_StmtControlHost;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
-struct grammar_ct_StmtDefer;
+struct grammar_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
@@ -284,7 +284,7 @@ struct grammar_ct_StmtSpecial;
 struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
+struct grammar_StmtDecl;
 struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -294,9 +294,9 @@ struct grammar_MatchArmNs;
 struct grammar_ct_StmtMatchNs;
 struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
+struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
+struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
 struct grammar_ct_ParseGeneric;
@@ -518,7 +518,7 @@ struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
-struct pkg_ct_RecBuffer;
+struct pkg_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
@@ -554,7 +554,7 @@ int ct_pkg_ct_PkgLockNs_pkgo_lock_reserve(struct pkg_LockBuffer * lock, int need
 int ct_pkg_ct_PkgLockNs_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * cap, int need);
 int ct_pkg_ct_PkgLockNs_pkg_lockparsed_ensure(struct pkg_LockParsedRow * * rows, int * cap, int need);
 int ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need);
-int ct_pkg_ct_PkgLockNs_pkgo_recs_ensure(struct pkg_ct_RecBuffer * recs, int need);
+int ct_pkg_ct_PkgLockNs_pkgo_recs_ensure(struct pkg_RecBuffer * recs, int need);
 int ct_pkg_ct_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_LockRow * * rows, int * nlock, int * cap);
 int ct_pkg_ct_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap);
 int ct_pkg_ct_PkgLockNs_pkg_update_v2(const char * prog);
@@ -670,7 +670,7 @@ int ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need)
 }
 
 /* selfhost/ct-ast/pkg/PkgLock.h.ct:143 */
-int ct_pkg_ct_PkgLockNs_pkgo_recs_ensure(struct pkg_ct_RecBuffer * recs, int need) {
+int ct_pkg_ct_PkgLockNs_pkgo_recs_ensure(struct pkg_RecBuffer * recs, int need) {
     int c;
     struct pkg_PkgRec * grown;
     if (need <= recs->cap)     {

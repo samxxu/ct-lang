@@ -69,7 +69,7 @@ struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
 struct source_ct_TextNs;
-struct source_ct_ScratchNs;
+struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
@@ -134,7 +134,7 @@ struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
 struct source_Span;
-struct source_ct_SpanNs;
+struct source_SpanNs;
 struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
@@ -311,7 +311,7 @@ struct grammar_StmtControlHost;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
-struct grammar_ct_StmtDefer;
+struct grammar_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
@@ -320,7 +320,7 @@ struct grammar_ct_StmtSpecial;
 struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
+struct grammar_StmtDecl;
 struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -330,9 +330,9 @@ struct grammar_MatchArmNs;
 struct grammar_ct_StmtMatchNs;
 struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
+struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
+struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
 struct grammar_ct_ParseGeneric;
@@ -554,7 +554,7 @@ struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
-struct pkg_ct_RecBuffer;
+struct pkg_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
@@ -1272,7 +1272,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclTypeOps_em_decl_s
             struct symbols_AdtTable * w11_adt_565 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
             const char * use = w11_adt_565->__symbols_structops_vptr->struct_at(w11_adt_565, si)->use[u];
             size_t ul = strlen(use);
-            char * low = ct_source_ct_ScratchNs_scratch_alloc(((int)(ul) + 1));
+            char * low = ct_source_ScratchNs_scratch_alloc(((int)(ul) + 1));
             int i;
             for (i = 0; i < (int)(ul); i++)             {
                 char c = use[i];
@@ -2261,7 +2261,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                 stype = ct_source_ct_scratch_fmt("struct %s", w11_adt_533->__symbols_structops_vptr->struct_at(w11_adt_533, si)->name);
             }
             else             {
-                stype = ct_source_ct_ScratchNs_scratch_dup(w11_adt_533->__symbols_structops_vptr->struct_at(w11_adt_533, si)->name);
+                stype = ct_source_ScratchNs_scratch_dup(w11_adt_533->__symbols_structops_vptr->struct_at(w11_adt_533, si)->name);
             }
             for (dm = 0; dm < ct_symbols_Symbols_adt(_self->ctx->host->env.sym)->traits[ti].nm; dm++)             {
                 if (_self->__emit_declemitops_vptr->emit_default_method(_self, si, stype, ti, dm, n) != 0)                 {
@@ -2736,7 +2736,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_emit
         struct symbols_AdtTable * w11_adt_574 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
         const char * use = w11_adt_574->__symbols_structops_vptr->struct_at(w11_adt_574, ti)->use[v];
         size_t ul = strlen(use);
-        char * low = ct_source_ct_ScratchNs_scratch_alloc(((int)(ul) + 1));
+        char * low = ct_source_ScratchNs_scratch_alloc(((int)(ul) + 1));
         int k;
         for (k = 0; k < (int)(ul); k++)         {
             char c = use[k];
@@ -3074,7 +3074,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_clos
     int base_cl;
     const char * save_ret;
     const char * cpath;
-    cpath = ct_source_ct_ScratchNs_comment_string(_self->ctx->host->env.path);
+    cpath = ct_source_ScratchNs_comment_string(_self->ctx->host->env.path);
     wrote = 0;
     for (pass = 0; pass < 3; pass++)     {
         for (ci = 0; ci < ct_symbols_Symbols_scope(_self->ctx->host->env.sym)->nclosure; ci++)         {
@@ -3088,7 +3088,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_clos
             wrote = 1;
             if (pass == 0)             {
                 if ((*_self->ctx->host->modes.line_mode))                 {
-                    fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, ct_source_ct_ScratchNs_c_string(_self->ctx->host->env.path));
+                    fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, ct_source_ScratchNs_c_string(_self->ctx->host->env.path));
                 }
                 fprintf(_self->ctx->host->env.out, "/* closure at %s:%d */\n", cpath, c->line);
                 fprintf(_self->ctx->host->env.out, "struct _ct_cl_env_%d {\n", ci);
@@ -3110,7 +3110,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_clos
                 continue;
             }
             if ((*_self->ctx->host->modes.line_mode))             {
-                fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, ct_source_ct_ScratchNs_c_string(_self->ctx->host->env.path));
+                fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, ct_source_ScratchNs_c_string(_self->ctx->host->env.path));
             }
             fprintf(_self->ctx->host->env.out, "static %s __attribute__((unused)) _ct_cl_tramp_%d(void *self", c->ret, ci);
             for (k = 0; k < c->nparams; k++)             {
@@ -3169,7 +3169,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_clos
         }
     }
     if ((wrote && (*_self->ctx->host->modes.line_mode)))     {
-        fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", restore_line, ct_source_ct_ScratchNs_c_string(_self->ctx->host->env.path));
+        fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", restore_line, ct_source_ScratchNs_c_string(_self->ctx->host->env.path));
     }
     return 0;
 }

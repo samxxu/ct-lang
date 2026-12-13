@@ -24,7 +24,7 @@ struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
 struct source_ct_TextNs;
-struct source_ct_ScratchNs;
+struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
@@ -89,7 +89,7 @@ struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
 struct source_Span;
-struct source_ct_SpanNs;
+struct source_SpanNs;
 struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
@@ -266,7 +266,7 @@ struct grammar_StmtControlHost;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
-struct grammar_ct_StmtDefer;
+struct grammar_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
@@ -275,7 +275,7 @@ struct grammar_ct_StmtSpecial;
 struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
+struct grammar_StmtDecl;
 struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -285,9 +285,9 @@ struct grammar_MatchArmNs;
 struct grammar_ct_StmtMatchNs;
 struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
+struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
+struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
 struct grammar_ct_ParseGeneric;
@@ -509,7 +509,7 @@ struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
-struct pkg_ct_RecBuffer;
+struct pkg_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
@@ -631,7 +631,7 @@ static int ct_emit_Init_emit_InitOps_emit_vptr_items(void *self, const char * pr
     }
     for (u = 0; u < w11_adt_640->__symbols_structops_vptr->struct_at(w11_adt_640, si)->nuse; u++)     {
         struct symbols_AdtTable * w11_adt_642 = ct_symbols_Symbols_adt(_self->sym);
-        char * low = ct_source_ct_ScratchNs_scratch_alloc(((int)(strlen(w11_adt_642->__symbols_structops_vptr->struct_at(w11_adt_642, si)->use[u])) + 1));
+        char * low = ct_source_ScratchNs_scratch_alloc(((int)(strlen(w11_adt_642->__symbols_structops_vptr->struct_at(w11_adt_642, si)->use[u])) + 1));
         for (i = 0; w11_adt_642->__symbols_structops_vptr->struct_at(w11_adt_642, si)->use[u][i]; i++)         {
             struct symbols_AdtTable * w11_adt_644 = ct_symbols_Symbols_adt(_self->sym);
             char c = w11_adt_644->__symbols_structops_vptr->struct_at(w11_adt_644, si)->use[u][i];
@@ -670,7 +670,7 @@ static int ct_emit_Init_emit_InitOps_emit_vptr_stmts(void *self, const char * re
     }
     for (u = 0; u < w11_adt_646->__symbols_structops_vptr->struct_at(w11_adt_646, si)->nuse; u++)     {
         struct symbols_AdtTable * w11_adt_648 = ct_symbols_Symbols_adt(_self->sym);
-        char * low = ct_source_ct_ScratchNs_scratch_alloc(((int)(strlen(w11_adt_648->__symbols_structops_vptr->struct_at(w11_adt_648, si)->use[u])) + 1));
+        char * low = ct_source_ScratchNs_scratch_alloc(((int)(strlen(w11_adt_648->__symbols_structops_vptr->struct_at(w11_adt_648, si)->use[u])) + 1));
         for (i = 0; w11_adt_648->__symbols_structops_vptr->struct_at(w11_adt_648, si)->use[u][i]; i++)         {
             struct symbols_AdtTable * w11_adt_650 = ct_symbols_Symbols_adt(_self->sym);
             char c = w11_adt_650->__symbols_structops_vptr->struct_at(w11_adt_650, si)->use[u][i];

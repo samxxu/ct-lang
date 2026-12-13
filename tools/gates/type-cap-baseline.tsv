@@ -50,7 +50,7 @@ grammar	ct_ParseBody	host	5	15
 grammar	ct_ParseDecl	row	1	12
 grammar	ct_ParseImpl	host	5	16
 grammar	StmtControlHost	row	8	5
-grammar	ct_StmtDefer	row	11	13
+grammar	StmtDefer	row	11	13
 grammar	StmtLoopHost	row	3	6
 grammar	StmtMatchHost	row	14	11
 grammar	ct_StmtOwn	host	5	15

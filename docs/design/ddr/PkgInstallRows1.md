@@ -7,7 +7,7 @@
 类型：PkgInstall
 文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
 分类：session
-责任：PkgInstall 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：struct Pkg *arena, struct LockBuffer lock, struct ct_RecBuffer report 等 10 字段。
+责任：PkgInstall 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：struct Pkg *arena, struct LockBuffer lock, struct RecBuffer report 等 10 字段。
 不变量：10 个字段由 PkgStore 方法写；外部只读。
 状态归属：PkgStore。
 生命周期：随 PkgStore；会话/行按入口或池管理。
@@ -18,7 +18,7 @@
 为什么是它：PkgInstall 的职责单一，放在 PkgStore 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 PkgStore。
-结构后果：字段保持：struct Pkg *arena; struct LockBuffer lock; struct ct_RecBuffer report; struct InstallPlanner plan; struct GitFetcher git; int force; int check_requires; int quiet; int json; int inited。
+结构后果：字段保持：struct Pkg *arena; struct LockBuffer lock; struct RecBuffer report; struct InstallPlanner plan; struct GitFetcher git; int force; int check_requires; int quiet; int json; int inited。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：PkgInstall -> PkgInstall。
 

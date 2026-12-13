@@ -102,9 +102,9 @@ C 名映射：ct_PkgTextBufNs -> ct_PkgTextBufNs。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_PkgTextNs -> ct_PkgTextNs。
 
-## ct_RecBuffer
+## RecBuffer
 
-类型：ct_RecBuffer
+类型：RecBuffer
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：row
 责任：RecBuffer 位于 selfhost/ct-ast/pkg/PkgText.h.ct；字段：struct PkgRec *buf, int cap, int n。
@@ -120,7 +120,7 @@ C 名映射：ct_PkgTextNs -> ct_PkgTextNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 PkgStore。
 结构后果：字段保持：struct PkgRec *buf; int cap; int n。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_RecBuffer -> ct_RecBuffer。
+C 名映射：RecBuffer -> RecBuffer。
 
 ## ct_StmtBuilder
 

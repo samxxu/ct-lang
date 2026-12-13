@@ -148,16 +148,16 @@ C 名映射：Pkg -> Pkg。
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：row
 责任：PkgRec 位于 selfhost/ct-ast/pkg/PkgText.h.ct；字段：const char *name, const char *version, const char *publisher 等 10 字段。
-不变量：10 个字段由 ct_RecBuffer 方法写；外部只读。
-状态归属：ct_RecBuffer。
-生命周期：随 ct_RecBuffer；会话/行按入口或池管理。
-依赖及注入：由 ct_RecBuffer 注入；不反向拥有 Symbols/Arena。
+不变量：10 个字段由 RecBuffer 方法写；外部只读。
+状态归属：RecBuffer。
+生命周期：随 RecBuffer；会话/行按入口或池管理。
+依赖及注入：由 RecBuffer 注入；不反向拥有 Symbols/Arena。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 ct_RecBuffer；view 只读。
+变化点：保持 row；写者收回 RecBuffer；view 只读。
 模式：row（子系统数据）。
-为什么是它：PkgRec 的职责单一，放在 ct_RecBuffer 下可共享上下文。
+为什么是它：PkgRec 的职责单一，放在 RecBuffer 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_RecBuffer。
+为什么不是别的模式：不做额外 singleton，生命周期随 RecBuffer。
 结构后果：字段保持：const char *name; const char *version; const char *publisher; const char *kind; char *url; const char *tag; const char *commit; char *store; const char *digest; const char *action。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：PkgRec -> PkgRec。

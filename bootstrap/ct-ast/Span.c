@@ -20,7 +20,7 @@ struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
 struct source_ct_TextNs;
-struct source_ct_ScratchNs;
+struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct symbols_ct_TypeTextNs;
 struct symbols_ct_TypeInstNs;
@@ -85,7 +85,7 @@ struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
 struct source_Span;
-struct source_ct_SpanNs;
+struct source_SpanNs;
 struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
@@ -262,7 +262,7 @@ struct grammar_StmtControlHost;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
-struct grammar_ct_StmtDefer;
+struct grammar_StmtDefer;
 struct grammar_ct_StmtAgg;
 struct grammar_ct_StmtOwn;
 struct grammar_ct_StmtBrace;
@@ -271,7 +271,7 @@ struct grammar_ct_StmtSpecial;
 struct grammar_ct_StmtSlices;
 struct grammar_ct_StmtWire;
 struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
+struct grammar_StmtDecl;
 struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -281,9 +281,9 @@ struct grammar_MatchArmNs;
 struct grammar_ct_StmtMatchNs;
 struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
-struct grammar_ct_StmtControlNs;
+struct grammar_StmtControlNs;
 struct grammar_ct_StmtUninitNs;
-struct grammar_ct_StmtAggNs;
+struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
 struct grammar_ct_ParseGeneric;
@@ -505,7 +505,7 @@ struct pkg_ct_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
-struct pkg_ct_RecBuffer;
+struct pkg_RecBuffer;
 struct pkg_Pkg;
 struct pkg_ct_IndexModelNs;
 struct pkg_PkgIndex;
@@ -537,11 +537,11 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-struct source_Span ct_source_ct_SpanNs_new(struct source_Pos start, struct source_Pos end);
-int ct_source_ct_SpanNs_eq(struct source_Span a, struct source_Span b);
-int ct_source_ct_SpanNs_cols(struct source_Span s);
+struct source_Span ct_source_SpanNs_new(struct source_Pos start, struct source_Pos end);
+int ct_source_SpanNs_eq(struct source_Span a, struct source_Span b);
+int ct_source_SpanNs_cols(struct source_Span s);
 /* selfhost/ct-ast/source/Span.h.ct:26 */
-struct source_Span ct_source_ct_SpanNs_new(struct source_Pos start, struct source_Pos end) {
+struct source_Span ct_source_SpanNs_new(struct source_Pos start, struct source_Pos end) {
     struct source_Span s;
     s.start = start;
     s.end = end;
@@ -549,12 +549,12 @@ struct source_Span ct_source_ct_SpanNs_new(struct source_Pos start, struct sourc
 }
 
 /* selfhost/ct-ast/source/Span.h.ct:34 */
-int ct_source_ct_SpanNs_eq(struct source_Span a, struct source_Span b) {
+int ct_source_SpanNs_eq(struct source_Span a, struct source_Span b) {
     return (ct_source_PosNs_eq(a.start, b.start) && ct_source_PosNs_eq(a.end, b.end));
 }
 
 /* selfhost/ct-ast/source/Span.h.ct:42 */
-int ct_source_ct_SpanNs_cols(struct source_Span s) {
+int ct_source_SpanNs_cols(struct source_Span s) {
     if (s.start.line != s.end.line)     {
         return 0;
     }
