@@ -291,7 +291,6 @@ struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
-struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
@@ -1560,7 +1559,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_t
         }
         fprintf(_self->ctx->host->env.out, "struct %s_vtbl {\n", ct_symbols_Symbols_adt(_self->ctx->host->env.sym)->traits[t].name);
         for (m = 0; m < ct_symbols_Symbols_adt(_self->ctx->host->env.sym)->traits[t].nm; m++)         {
-            const char * fslot = ct_semantics_ct_TraitSlotNs_ct_trait_slot_text(t, m);
+            const char * fslot = ct_semantics_TraitSlot_ct_trait_slot_text(t, m);
             if ((!fslot))             {
                 return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
             }
@@ -1869,7 +1868,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
             if ((!owner))             {
                 return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
             }
-            mslot = ((ti >= 0) ? ct_semantics_ct_TraitSlotNs_ct_trait_impl_slot_text(ti, _self->ctx->host->env.arena, m) : (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2);
+            mslot = ((ti >= 0) ? ct_semantics_TraitSlot_ct_trait_impl_slot_text(ti, _self->ctx->host->env.arena, m) : (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2);
             if ((!mslot))             {
                 return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
             }
@@ -1990,7 +1989,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
             }
             u = 0;
             for (m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).next)             {
-                const char * vsl = ((ti >= 0) ? ct_semantics_ct_TraitSlotNs_ct_trait_impl_slot_text(ti, _self->ctx->host->env.arena, m) : (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2);
+                const char * vsl = ((ti >= 0) ? ct_semantics_TraitSlot_ct_trait_impl_slot_text(ti, _self->ctx->host->env.arena, m) : (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2);
                 if ((!vsl))                 {
                     return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
                 }
@@ -2009,7 +2008,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                     if (ct_emit_ct_EmitQueryNs_writes(_self->ctx->host->env.arena, n, ct_symbols_Symbols_adt(_self->ctx->host->env.sym)->traits[ti].m[dm].name))                     {
                         continue;
                     }
-                    const char * dsl = ct_semantics_ct_TraitSlotNs_ct_trait_slot_text(ti, dm);
+                    const char * dsl = ct_semantics_TraitSlot_ct_trait_slot_text(ti, dm);
                     if ((!dsl))                     {
                         return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
                     }
@@ -2261,7 +2260,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                 fprintf(_self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n", tname, ct_emit_ct_EmitName_export_join(w11_adt_533->__symbols_structops_vptr->struct_at(w11_adt_533, si)->name, tname, "_vtable"));
             }
             for (dm = 0; dm < ct_symbols_Symbols_adt(_self->ctx->host->env.sym)->traits[ti].nm; dm++)             {
-                const char * asl = ct_semantics_ct_TraitSlotNs_ct_trait_slot_text(ti, dm);
+                const char * asl = ct_semantics_TraitSlot_ct_trait_slot_text(ti, dm);
                 if ((!asl))                 {
                     return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
                 }
@@ -3178,7 +3177,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_defa
         return _self->ctx->host->__emit_emitops_vptr->fail_from(_self->ctx->host, at, msg);
     }
     {
-        const char * dslot = ct_semantics_ct_TraitSlotNs_ct_trait_slot_text(ti, mi);
+        const char * dslot = ct_semantics_TraitSlot_ct_trait_slot_text(ti, mi);
         if ((!dslot))         {
             return _self->ctx->host->__emit_emitops_vptr->fail(_self->ctx->host, "out of memory");
         }

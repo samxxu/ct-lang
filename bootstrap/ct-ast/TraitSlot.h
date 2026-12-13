@@ -254,7 +254,6 @@ struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct emit_EmitHeader;
 struct emit_ct_EmitHeaderNs;
-struct semantics_ct_TraitSlotNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
@@ -549,17 +548,15 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-struct semantics_ct_TraitSlotNs {
-};
 struct semantics_TraitSlot {
     int unused;
 };
-void ct_semantics_ct_TraitSlotNs_ct_trait_slot_set_sym(struct symbols_Symbols * sym);
-int ct_semantics_ct_TraitSlotNs_ct_overload_count(int impl_node, const char * name);
-int ct_semantics_ct_TraitSlotNs_ct_overload_pos(int impl_node, int m);
-const char * ct_semantics_ct_TraitSlotNs_ct_overload_key_text(const char * type);
-const char * ct_semantics_ct_TraitSlotNs_ct_trait_slot_suffix(int ti, int mi);
-const char * ct_semantics_ct_TraitSlotNs_ct_trait_slot_text(int ti, int mi);
-const char * ct_semantics_ct_TraitSlotNs_ct_trait_impl_slot_text(int ti, struct ast_Arena * ar, int mnode);
+void ct_semantics_TraitSlot_ct_trait_slot_set_sym(struct symbols_Symbols * sym);
+int ct_semantics_TraitSlot_ct_overload_count(int impl_node, const char * name);
+int ct_semantics_TraitSlot_ct_overload_pos(int impl_node, int m);
+const char * ct_semantics_TraitSlot_ct_overload_key_text(const char * type);
+const char * ct_semantics_TraitSlot_ct_trait_slot_suffix(int ti, int mi);
+const char * ct_semantics_TraitSlot_ct_trait_slot_text(int ti, int mi);
+const char * ct_semantics_TraitSlot_ct_trait_impl_slot_text(int ti, struct ast_Arena * ar, int mnode);
 
 #endif
