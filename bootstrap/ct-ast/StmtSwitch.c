@@ -189,8 +189,8 @@ struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
 struct diag_ct_DiagStats;
-struct diag_ct_DiagBanner;
-struct diag_ct_DiagWarn;
+struct diag_DiagBanner;
+struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
@@ -218,8 +218,8 @@ struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
-struct grammar_ct_ChkPos;
-struct grammar_ct_ChkHost;
+struct grammar_ChkPos;
+struct grammar_ChkHost;
 struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
@@ -322,7 +322,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
-struct program_ct_AbiPlanNs;
+struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -415,7 +415,7 @@ struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
 struct emit_ct_EmitCfg;
-struct emit_ct_EmitBind;
+struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -439,7 +439,7 @@ struct build_ct_amal_merge;
 struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
-struct build_ct_AmalgamTrim;
+struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
@@ -448,8 +448,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_BuildCtxNs;
 struct program_BuildCtx;
-struct semantics_ct_DiagApiNs;
-struct semantics_ct_DiagWarnNs;
+struct semantics_DiagApiNs;
+struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
@@ -469,8 +469,8 @@ struct semantics_BndScan;
 struct semantics_BndImports;
 struct semantics_BndTables;
 struct semantics_CheckEntry;
-struct semantics_ct_CheckOpts;
-struct semantics_ct_CheckPoint;
+struct semantics_CheckOpts;
+struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_ct_tnode;
@@ -565,8 +565,8 @@ struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
 struct build_ct_EmitBoundaryRun;
-struct build_ct_EmitBoundaryPlan;
-struct build_ct_EmitBoundaryCfg;
+struct build_EmitBoundaryPlan;
+struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
@@ -801,7 +801,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
                                 int ci;
                                 for (ci = 0; ci < ncase; ci++)                                 {
                                     if (((lo <= case_hi[ci]) && (hi >= case_lo[ci])))                                     {
-                                        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(lab_line, lab_col), "duplicate case value", ct_grammar_ct_PsUtilNs_path());
+                                        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(lab_line, lab_col), "duplicate case value", ct_grammar_ct_PsUtilNs_path());
                                     }
                                 }
                                 if (ncase < 64)                                 {
@@ -1072,10 +1072,10 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_goto(void *self) {
     const char * name;
     (void)(_self->e);
     if (_self->e->slices.defer->in_errdefer)     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "an errdefer block cannot transfer control", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "an errdefer block cannot transfer control", ct_grammar_ct_PsUtilNs_path());
     }
     if (_self->e->slices.defer->in_defer)     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "a defer block cannot transfer control", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "a defer block cannot transfer control", ct_grammar_ct_PsUtilNs_path());
     }
     s = ct_grammar_ParseSupport_ps_new_node(_self->e->wire.sup, N_GOTO);
     if (s < 0)     {

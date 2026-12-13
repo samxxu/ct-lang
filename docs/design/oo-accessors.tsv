@@ -42,7 +42,7 @@ map_at	BndTables	MapTable	behavior	selfhost/ct-ast/semantics/ParseBoundary.h.ct	
 call_at	BndTables	Call	behavior	selfhost/ct-ast/semantics/ParseBoundary.h.ct	318
 of	ct_TypeInfer	ct_TypeInfer	behavior	selfhost/ct-ast/semantics/TypeInfer.h.ct	847
 type_get	TypeCheck	TypeCheck	behavior	selfhost/ct-ast/semantics/TypeCheck.h.ct	98
-abi_plan_at	ct_AbiPlanNs	AbiMethod	behavior	selfhost/ct-ast/program/AbiPlan.h.ct	139
+abi_plan_at	AbiPlanNs	AbiMethod	behavior	selfhost/ct-ast/program/AbiPlan.h.ct	139
 field_at	MethodSigOps	Field	behavior	selfhost/ct-ast/symbols/Symbols.h.ct	532
 field_at	FieldRowOps	Field	behavior	selfhost/ct-ast/symbols/Symbols.h.ct	591
 var_at	FieldRowOps	Var	behavior	selfhost/ct-ast/symbols/Symbols.h.ct	648

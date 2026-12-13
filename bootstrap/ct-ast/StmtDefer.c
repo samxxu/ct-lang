@@ -116,8 +116,8 @@ struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
 struct diag_ct_DiagStats;
-struct diag_ct_DiagBanner;
-struct diag_ct_DiagWarn;
+struct diag_DiagBanner;
+struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
@@ -145,8 +145,8 @@ struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
-struct grammar_ct_ChkPos;
-struct grammar_ct_ChkHost;
+struct grammar_ChkPos;
+struct grammar_ChkHost;
 struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
@@ -249,7 +249,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
-struct program_ct_AbiPlanNs;
+struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -342,7 +342,7 @@ struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
 struct emit_ct_EmitCfg;
-struct emit_ct_EmitBind;
+struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -366,7 +366,7 @@ struct build_ct_amal_merge;
 struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
-struct build_ct_AmalgamTrim;
+struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
@@ -375,8 +375,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_BuildCtxNs;
 struct program_BuildCtx;
-struct semantics_ct_DiagApiNs;
-struct semantics_ct_DiagWarnNs;
+struct semantics_DiagApiNs;
+struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
@@ -396,8 +396,8 @@ struct semantics_BndScan;
 struct semantics_BndImports;
 struct semantics_BndTables;
 struct semantics_CheckEntry;
-struct semantics_ct_CheckOpts;
-struct semantics_ct_CheckPoint;
+struct semantics_CheckOpts;
+struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_ct_tnode;
@@ -492,8 +492,8 @@ struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
 struct build_ct_EmitBoundaryRun;
-struct build_ct_EmitBoundaryPlan;
-struct build_ct_EmitBoundaryCfg;
+struct build_EmitBoundaryPlan;
+struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
@@ -622,7 +622,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_errdefer_own_refs(void *
             int vi = w11_ctx_11->__symbols_declops_vptr->find_var(w11_ctx_11, (*ct_ast_Arena_node(_self->e->wire.arena, n)).text2);
             for (d = 0; ((vi >= 0) && (d < ct_grammar_ct_PsOwnNs_nowner())); d++)             {
                 if (ct_grammar_ct_PsOwnNs_own_var(d) == vi)                 {
-                    return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, n)).line, 1), "an own object cannot be rolled back by errdefer", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, n)).line, 1), "an own object cannot be rolled back by errdefer", ct_grammar_ct_PsUtilNs_path());
                 }
             }
         }
@@ -653,10 +653,10 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_trailing_alias(void *sel
             }
         }
         if ((((*ct_ast_Arena_node(_self->e->wire.arena, n)).kind == N_DECL) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, n)).text2, name) == 0)))         {
-            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, n)).line, 1), "a trailing block cannot shadow the '$' name", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, n)).line, 1), "a trailing block cannot shadow the '$' name", ct_grammar_ct_PsUtilNs_path());
         }
         if ((((((*ct_ast_Arena_node(_self->e->wire.arena, n)).kind == N_ASSIGN) && ((*ct_ast_Arena_node(_self->e->wire.arena, n)).a >= 0)) && ((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, n)).a)).kind == N_VAR)) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, n)).a)).text2, "$") == 0)))         {
-            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, n)).line, 1), "'$' is read-only and only valid in the trailing block", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, n)).line, 1), "'$' is read-only and only valid in the trailing block", ct_grammar_ct_PsUtilNs_path());
         }
         if (_self->e->slices.defer->__grammar_stmtdeferops_vptr->trailing_alias(_self->e->slices.defer, (*ct_ast_Arena_node(_self->e->wire.arena, n)).a, name) != 0)         {
             return (-1);
@@ -687,19 +687,19 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(voi
         return 0;
     }
     if ((_self->e->slices.defer->in_defer || _self->e->slices.defer->in_errdefer))     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), (is_err ? "an errdefer block cannot transfer control" : "a defer block cannot transfer control"), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), (is_err ? "an errdefer block cannot transfer control" : "a defer block cannot transfer control"), ct_grammar_ct_PsUtilNs_path());
     }
     if (_self->e->slices.switch_->switch_depth > 0)     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed inside a switch"), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed inside a switch"), ct_grammar_ct_PsUtilNs_path());
     }
     {
         size_t pl = strlen(ct_grammar_ct_PsUtilNs_path());
         if (((pl >= 5) && (strcmp(((ct_grammar_ct_PsUtilNs_path() + pl) - 5), ".h.ct") == 0)))         {
-            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed in a .h.ct unit"), ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed in a .h.ct unit"), ct_grammar_ct_PsUtilNs_path());
         }
     }
     if ((*ct_ast_Arena_node(_self->e->wire.arena, decl)).kind == N_DECLS)     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "a trailing defer needs a single declaration", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "a trailing defer needs a single declaration", ct_grammar_ct_PsUtilNs_path());
     }
     d = ct_grammar_ParseSupport_ps_new_node(_self->e->wire.sup, N_DEFER);
     if (d < 0)     {

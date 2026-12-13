@@ -22,12 +22,12 @@
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：DiagApi -> DiagApi。
 
-## ct_DiagApiNs
+## DiagApiNs
 
-类型：ct_DiagApiNs
+类型：DiagApiNs
 文件：selfhost/ct-ast/semantics/DiagApi.h.ct
 分类：namespace
-责任：ct_DiagApiNs 是 selfhost/ct-ast/semantics/DiagApi.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：DiagApiNs 是 selfhost/ct-ast/semantics/DiagApi.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -40,14 +40,14 @@ C 名映射：DiagApi -> DiagApi。
 为什么不是别的模式：不做额外 singleton，生命周期随 DiagApiNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_DiagApiNs -> ct_DiagApiNs。
+C 名映射：DiagApiNs -> DiagApiNs。
 
-## ct_DiagWarnNs
+## DiagWarnNs
 
-类型：ct_DiagWarnNs
+类型：DiagWarnNs
 文件：selfhost/ct-ast/semantics/DiagApi.h.ct
 分类：namespace
-责任：ct_DiagWarnNs 是 selfhost/ct-ast/semantics/DiagApi.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：DiagWarnNs 是 selfhost/ct-ast/semantics/DiagApi.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -60,4 +60,4 @@ C 名映射：ct_DiagApiNs -> ct_DiagApiNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 DiagWarnNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_DiagWarnNs -> ct_DiagWarnNs。
+C 名映射：DiagWarnNs -> DiagWarnNs。

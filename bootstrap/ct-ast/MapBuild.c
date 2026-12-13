@@ -119,8 +119,8 @@ struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
 struct diag_ct_DiagStats;
-struct diag_ct_DiagBanner;
-struct diag_ct_DiagWarn;
+struct diag_DiagBanner;
+struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
@@ -148,8 +148,8 @@ struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
-struct grammar_ct_ChkPos;
-struct grammar_ct_ChkHost;
+struct grammar_ChkPos;
+struct grammar_ChkHost;
 struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
@@ -252,7 +252,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
-struct program_ct_AbiPlanNs;
+struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -345,7 +345,7 @@ struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
 struct emit_ct_EmitCfg;
-struct emit_ct_EmitBind;
+struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -369,7 +369,7 @@ struct build_ct_amal_merge;
 struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
-struct build_ct_AmalgamTrim;
+struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
@@ -378,8 +378,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_BuildCtxNs;
 struct program_BuildCtx;
-struct semantics_ct_DiagApiNs;
-struct semantics_ct_DiagWarnNs;
+struct semantics_DiagApiNs;
+struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
@@ -399,8 +399,8 @@ struct semantics_BndScan;
 struct semantics_BndImports;
 struct semantics_BndTables;
 struct semantics_CheckEntry;
-struct semantics_ct_CheckOpts;
-struct semantics_ct_CheckPoint;
+struct semantics_CheckOpts;
+struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_ct_tnode;
@@ -495,8 +495,8 @@ struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
 struct build_ct_EmitBoundaryRun;
-struct build_ct_EmitBoundaryPlan;
-struct build_ct_EmitBoundaryCfg;
+struct build_EmitBoundaryPlan;
+struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
@@ -1057,7 +1057,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
         if (strcmp((*_self->maps)[k].bind_dst, dst) != 0)         {
             continue;
         }
-        return ct_diag_ct_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), ct_grammar_ct_PsUtilNs_path());
     }
     (*_self->nmaps)++;
     return NO_NODE;
@@ -1165,7 +1165,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     }
     for (k2 = 0; ((!is_static) && (k2 < (*_self->nmaps))); k2++)     {
         if (strcmp((*_self->maps)[k2].prefix, prefix) == 0)         {
-            ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), ct_source_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), ct_grammar_ct_PsUtilNs_path());
+            ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), ct_source_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), ct_grammar_ct_PsUtilNs_path());
             if (ct_grammar_ParseSupport_ps_skip_body(_self->sup) != 0)             {
                 return (-1);
             }
@@ -1854,7 +1854,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
             inst = hostpath;
             icn = hostcn;
             if ((is_static && (strcmp(ct_symbols_Symbols_adt(_self->sym)->traits[ti].ns, icn) != 0)))             {
-                return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_ct_PsUtilNs_path());
             }
         }
         else         {

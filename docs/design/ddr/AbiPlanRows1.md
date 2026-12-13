@@ -8,16 +8,16 @@
 文件：selfhost/ct-ast/program/AbiPlan.h.ct
 分类：row
 责任：AbiMethod 位于 selfhost/ct-ast/program/AbiPlan.h.ct；字段：const char *type, const char *trait, const char *method 等 16 字段。
-不变量：16 个字段由 ct_AbiPlanNs 方法写；外部只读。
-状态归属：ct_AbiPlanNs。
-生命周期：随 ct_AbiPlanNs；会话/行按入口或池管理。
-依赖及注入：由 ct_AbiPlanNs 注入；不反向拥有上游宿主。
+不变量：16 个字段由 AbiPlanNs 方法写；外部只读。
+状态归属：AbiPlanNs。
+生命周期：随 AbiPlanNs；会话/行按入口或池管理。
+依赖及注入：由 AbiPlanNs 注入；不反向拥有上游宿主。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 ct_AbiPlanNs；view 只读。
+变化点：保持 row；写者收回 AbiPlanNs；view 只读。
 模式：row（单元数据）。
-为什么是它：AbiMethod 的职责单一，放在 ct_AbiPlanNs 下可共享上下文。
+为什么是它：AbiMethod 的职责单一，放在 AbiPlanNs 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_AbiPlanNs。
+为什么不是别的模式：不做额外 singleton，生命周期随 AbiPlanNs。
 结构后果：字段保持：const char *type; const char *trait; const char *method; const char *symbol; const char *cname; const char *bridge; const char *ret; int nparams; const char **ptype; const char **pname; const char **pdim; int *pann; int unit; int line; int is_static; int is_pub。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：AbiMethod -> AbiMethod。
@@ -28,26 +28,26 @@ C 名映射：AbiMethod -> AbiMethod。
 文件：selfhost/ct-ast/program/AbiPlan.h.ct
 分类：row
 责任：AbiPlan 是 selfhost/ct-ast/program/AbiPlan.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：1 个字段由 ct_AbiPlanNs 方法写；外部只读。
-状态归属：无自有状态（占位）；上下文由 ct_AbiPlanNs 提供。
+不变量：1 个字段由 AbiPlanNs 方法写；外部只读。
+状态归属：无自有状态（占位）；上下文由 AbiPlanNs 提供。
 生命周期：无运行时状态，随进程/编译期。
-依赖及注入：由 ct_AbiPlanNs 注入；不反向拥有上游宿主。
+依赖及注入：由 AbiPlanNs 注入；不反向拥有上游宿主。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：AbiPlan 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_AbiPlanNs。
+为什么不是别的模式：不做额外 singleton，生命周期随 AbiPlanNs。
 结构后果：保持 `int unused` 占位。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：AbiPlan -> AbiPlan。
 
-## ct_AbiPlanNs
+## AbiPlanNs
 
-类型：ct_AbiPlanNs
+类型：AbiPlanNs
 文件：selfhost/ct-ast/program/AbiPlan.h.ct
 分类：namespace
-责任：ct_AbiPlanNs 是 selfhost/ct-ast/program/AbiPlan.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+责任：AbiPlanNs 是 selfhost/ct-ast/program/AbiPlan.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
 不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -60,4 +60,4 @@ C 名映射：AbiPlan -> AbiPlan。
 为什么不是别的模式：不做额外 singleton，生命周期随 AbiPlan。
 结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_AbiPlanNs -> ct_AbiPlanNs。
+C 名映射：AbiPlanNs -> AbiPlanNs。

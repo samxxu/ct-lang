@@ -42,12 +42,12 @@ C 名映射：ct_AmalgamWriterTextNs -> ct_AmalgamWriterTextNs。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_BlockBuilder -> ct_BlockBuilder。
 
-## ct_DiagBanner
+## DiagBanner
 
-类型：ct_DiagBanner
+类型：DiagBanner
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：namespace
-责任：ct_DiagBanner 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：DiagBanner 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -60,7 +60,7 @@ C 名映射：ct_BlockBuilder -> ct_BlockBuilder。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_DiagCfg。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_DiagBanner -> ct_DiagBanner。
+C 名映射：DiagBanner -> DiagBanner。
 
 ## ct_DiagCfg
 
@@ -75,7 +75,7 @@ C 名映射：ct_DiagBanner -> ct_DiagBanner。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
-为什么是它：DiagCfg 只承担命名/转发，不需要状态对象。
+为什么是它：ct_DiagCfg 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_DiagCfg。
 结构后果：0 字段（空结构体/占位）。
@@ -102,12 +102,12 @@ C 名映射：ct_DiagCfg -> ct_DiagCfg。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_DiagStats -> ct_DiagStats。
 
-## ct_DiagWarn
+## DiagWarn
 
-类型：ct_DiagWarn
+类型：DiagWarn
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：namespace
-责任：ct_DiagWarn 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：DiagWarn 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -120,7 +120,7 @@ C 名映射：ct_DiagStats -> ct_DiagStats。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_DiagCfg。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_DiagWarn -> ct_DiagWarn。
+C 名映射：DiagWarn -> DiagWarn。
 
 ## ct_ExprBuilder
 

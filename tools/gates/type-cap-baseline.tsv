@@ -1,5 +1,5 @@
 # REF-3c type cap baseline (D-067 B1-2): one honest real count,
-semantics	ct_CheckOpts	session	3	8
+semantics	CheckOpts	session	3	8
 semantics	TypeCheck	host	7	5
 semantics	TraitSlot	row	1	8
 build	UnitGraph	row	2	2
@@ -14,7 +14,7 @@ lir	ct_LverNs2	host	1	11
 # baseline: e44dbb24a
 build	AmalgamWriter	value	10	17
 build	Module	host	6	24
-build	ct_AmalgamTrim	value	16	20
+build	AmalgamTrim	value	16	20
 build	ct_ModulePaths	host	4	19
 build	ct_amal_buf	row	3	9
 build	ct_amal_list	row	3	7

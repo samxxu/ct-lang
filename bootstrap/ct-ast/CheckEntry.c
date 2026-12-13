@@ -105,8 +105,8 @@ struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
 struct diag_ct_DiagStats;
-struct diag_ct_DiagBanner;
-struct diag_ct_DiagWarn;
+struct diag_DiagBanner;
+struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
@@ -134,8 +134,8 @@ struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
-struct grammar_ct_ChkPos;
-struct grammar_ct_ChkHost;
+struct grammar_ChkPos;
+struct grammar_ChkHost;
 struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
@@ -238,7 +238,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
-struct program_ct_AbiPlanNs;
+struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -331,7 +331,7 @@ struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
 struct emit_ct_EmitCfg;
-struct emit_ct_EmitBind;
+struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -355,7 +355,7 @@ struct build_ct_amal_merge;
 struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
-struct build_ct_AmalgamTrim;
+struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
@@ -364,8 +364,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_BuildCtxNs;
 struct program_BuildCtx;
-struct semantics_ct_DiagApiNs;
-struct semantics_ct_DiagWarnNs;
+struct semantics_DiagApiNs;
+struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
@@ -385,8 +385,8 @@ struct semantics_BndScan;
 struct semantics_BndImports;
 struct semantics_BndTables;
 struct semantics_CheckEntry;
-struct semantics_ct_CheckOpts;
-struct semantics_ct_CheckPoint;
+struct semantics_CheckOpts;
+struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_ct_tnode;
@@ -481,8 +481,8 @@ struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
 struct build_ct_EmitBoundaryRun;
-struct build_ct_EmitBoundaryPlan;
-struct build_ct_EmitBoundaryCfg;
+struct build_EmitBoundaryPlan;
+struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
@@ -543,43 +543,43 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-void ct_semantics_ct_CheckOpts_ct_check_entry_bind(void * ty, void * mem);
-void ct_semantics_ct_CheckOpts_ct_check_entry_set_path(const char * path);
-int ct_semantics_ct_CheckOpts_ct_check_entry_in_builtin_layer();
-void ct_semantics_ct_CheckOpts_ct_check_entry_set_in_builtin_layer(int on);
-int ct_semantics_ct_CheckOpts_ct_check_entry_iface_type_text(const char * type, const char * * tout);
-int ct_semantics_ct_CheckOpts_ct_check_entry_type_has_array_init(const char * type);
-const char * ct_semantics_ct_CheckOpts_ct_check_entry_type_key_text(const char * in);
-int ct_semantics_ct_CheckOpts_reset(struct semantics_ct_CheckOpts *, struct semantics_ct_CheckPoint * out);
+void ct_semantics_CheckOpts_ct_check_entry_bind(void * ty, void * mem);
+void ct_semantics_CheckOpts_ct_check_entry_set_path(const char * path);
+int ct_semantics_CheckOpts_ct_check_entry_in_builtin_layer();
+void ct_semantics_CheckOpts_ct_check_entry_set_in_builtin_layer(int on);
+int ct_semantics_CheckOpts_ct_check_entry_iface_type_text(const char * type, const char * * tout);
+int ct_semantics_CheckOpts_ct_check_entry_type_has_array_init(const char * type);
+const char * ct_semantics_CheckOpts_ct_check_entry_type_key_text(const char * in);
+int ct_semantics_CheckOpts_reset(struct semantics_CheckOpts *, struct semantics_CheckPoint * out);
 static struct semantics_TypeCheck * semantics_g_ce_ty;
 static struct semantics_Memory * semantics_g_ce_mem;
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:68 */
-void ct_semantics_ct_CheckOpts_ct_check_entry_bind(void * ty, void * mem) {
+void ct_semantics_CheckOpts_ct_check_entry_bind(void * ty, void * mem) {
     semantics_g_ce_ty = (struct semantics_TypeCheck *)(ty);
     semantics_g_ce_mem = (struct semantics_Memory *)(mem);
 }
 
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:73 */
-void ct_semantics_ct_CheckOpts_ct_check_entry_set_path(const char * path) {
+void ct_semantics_CheckOpts_ct_check_entry_set_path(const char * path) {
     if (semantics_g_ce_mem != 0)     {
         ct_semantics_Memory_set_path(semantics_g_ce_mem, path);
     }
 }
 
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:77 */
-int ct_semantics_ct_CheckOpts_ct_check_entry_in_builtin_layer() {
+int ct_semantics_CheckOpts_ct_check_entry_in_builtin_layer() {
     return ((semantics_g_ce_mem != 0) ? ct_semantics_Memory_in_builtin_layer(semantics_g_ce_mem) : 0);
 }
 
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:81 */
-void ct_semantics_ct_CheckOpts_ct_check_entry_set_in_builtin_layer(int on) {
+void ct_semantics_CheckOpts_ct_check_entry_set_in_builtin_layer(int on) {
     if (semantics_g_ce_mem != 0)     {
         ct_semantics_Memory_set_in_builtin_layer(semantics_g_ce_mem, on);
     }
 }
 
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:85 */
-int ct_semantics_ct_CheckOpts_ct_check_entry_iface_type_text(const char * type, const char * * tout) {
+int ct_semantics_CheckOpts_ct_check_entry_iface_type_text(const char * type, const char * * tout) {
     if (semantics_g_ce_ty == 0)     {
         if (tout != 0)         {
             (*tout) = "";
@@ -590,7 +590,7 @@ int ct_semantics_ct_CheckOpts_ct_check_entry_iface_type_text(const char * type, 
 }
 
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:93 */
-int ct_semantics_ct_CheckOpts_ct_check_entry_type_has_array_init(const char * type) {
+int ct_semantics_CheckOpts_ct_check_entry_type_has_array_init(const char * type) {
     if (semantics_g_ce_ty == 0)     {
         return 0;
     }
@@ -598,13 +598,13 @@ int ct_semantics_ct_CheckOpts_ct_check_entry_type_has_array_init(const char * ty
 }
 
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:98 */
-const char * ct_semantics_ct_CheckOpts_ct_check_entry_type_key_text(const char * in) {
+const char * ct_semantics_CheckOpts_ct_check_entry_type_key_text(const char * in) {
     return ct_semantics_TypeCheck_type_key_text(in);
 }
 
 /* selfhost/ct-ast/semantics/CheckEntry.h.ct:109 */
-int ct_semantics_ct_CheckOpts_reset(struct semantics_ct_CheckOpts *self, struct semantics_ct_CheckPoint * out) {
-    struct semantics_ct_CheckOpts *_self = self;
+int ct_semantics_CheckOpts_reset(struct semantics_CheckOpts *self, struct semantics_CheckPoint * out) {
+    struct semantics_CheckOpts *_self = self;
     if (((semantics_g_ce_ty == 0) || (semantics_g_ce_mem == 0)))     {
         return (-1);
     }

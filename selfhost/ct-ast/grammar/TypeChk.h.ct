@@ -4,9 +4,9 @@
  *
  * The judgement itself still needs the expression tables and the parser's
  * symbol state, so the implementation stays with the grammar's expression
- * hosts. This unit owns the surface: `ct_ChkHost` is the dispatch table the
+ * hosts. This unit owns the surface: `ChkHost` is the dispatch table the
  * grammar binds once, the `chk_*` entries are the only way a caller reaches
- * it, and `ct_ChkPos` is the value object that carries the position of the
+ * it, and `ChkPos` is the value object that carries the position of the
  * expression under judgement instead of three public fields on a grammar
  * record. The table is a plain function-pointer block (no interface value, no
  * vtable), so a caller in another unit does not have to import the unit that
@@ -31,7 +31,7 @@ pub struct TypeChk {
 /* R3-4: the source position of the expression under judgement and the
    argument index a call judgement names. The caller sets it just before the
    judgement; an AST node only records its line. */
-pub struct ct_ChkPos {
+pub struct ChkPos {
     int line;
     int col;
     int arg;
@@ -40,7 +40,7 @@ pub struct ct_ChkPos {
 /* The judgement dispatch table. The grammar binds its six entries to the one
    expression-table instance (`chk_bind`); the entries below call through it.
    `ctx` is the implementation's opaque receiver. */
-pub struct ct_ChkHost {
+pub struct ChkHost {
     void *ctx;
     int (*type)(void *ctx, int n, char *out, int cap, int *is_zero);
     const char *(*type_text)(void *ctx, int n, int *is_zero);
@@ -69,7 +69,7 @@ pub struct ct_ChkHost {
    inside its type spelling. */
 /* SH-115: a struct's brace initializer, judged item by item. */
 
-static struct ct_ChkHost *g_chk;
+static struct ChkHost *g_chk;
 
 /* REF-3c O7.7: the judgement dispatch table and the position value entries
    are stateless over the file-scope `g_chk` pointer, so they live on an
@@ -78,34 +78,34 @@ pub struct ct_TypeChkNs {
 }
 
 impl ct_TypeChkNs {
-    pub static void chk_bind(struct ct_ChkHost *host)
+    pub static void chk_bind(struct ChkHost *host)
     {
         g_chk = host;
     }
 
-    pub static void chk_pos_set(struct ct_ChkPos *p, struct Pos srcpos, int arg)
+    pub static void chk_pos_set(struct ChkPos *p, struct Pos srcpos, int arg)
     {
         p->line = srcpos.line;
         p->col = srcpos.col;
         p->arg = arg;
     }
 
-    pub static void chk_set_arg(struct ct_ChkPos *p, int arg)
+    pub static void chk_set_arg(struct ChkPos *p, int arg)
     {
         p->arg = arg;
     }
 
-    pub static int chk_pos_line(struct ct_ChkPos *p)
+    pub static int chk_pos_line(struct ChkPos *p)
     {
         return p->line;
     }
 
-    pub static int chk_pos_col(struct ct_ChkPos *p)
+    pub static int chk_pos_col(struct ChkPos *p)
     {
         return p->col;
     }
 
-    pub static int chk_pos_arg(struct ct_ChkPos *p)
+    pub static int chk_pos_arg(struct ChkPos *p)
     {
         return p->arg;
     }

@@ -22,7 +22,7 @@
  *     complete, and instance types are the only ones that name another
  *     instance by value, so this fixed order is enough (no type graph).
  *
- *   `ct_AmalgamTrim` owns one SH-133 reachability pass: the parsed items, the
+ *   `AmalgamTrim` owns one SH-133 reachability pass: the parsed items, the
  *   roots/calls/values name sets and the keep/lib/drop decisions. Its `run`
  *   is the same conservative mark-and-sweep the free-function version was:
  *
@@ -2036,7 +2036,7 @@ impl TrNamesOps for ct_tr_names {
 }
 
 /* ------------------------------------------------------------------------- */
-/* ct_AmalgamTrim - one SH-133 reachability pass                             */
+/* AmalgamTrim - one SH-133 reachability pass                             */
 /*                                                                          */
 /* The object owns what the free-function core used to declare on its stack: */
 /* the parsed items, the roots/calls/values name sets and the keep/lib/drop  */
@@ -2097,7 +2097,7 @@ pub trait AmalgamTrimFileOps {
         int strip_tags(const char *path);
 }
 
-pub struct ct_AmalgamTrim {
+pub struct AmalgamTrim {
     const char *src;
     int n;
     struct ct_tr_item *items;
@@ -2116,7 +2116,7 @@ pub struct ct_AmalgamTrim {
     int inited;
 } use AmalgamTrimOps, AmalgamTrimVtableOps, AmalgamTrimFileOps;
 
-impl AmalgamTrimOps for ct_AmalgamTrim {
+impl AmalgamTrimOps for AmalgamTrim {
     int init(struct ct_tr_names *roots, struct ct_tr_names *calls,
              struct ct_tr_names *values)
     {
@@ -2522,7 +2522,7 @@ impl AmalgamTrimOps for ct_AmalgamTrim {
     }
 }
 
-impl AmalgamTrimVtableOps for ct_AmalgamTrim {
+impl AmalgamTrimVtableOps for AmalgamTrim {
     int static_fn_form(const char *text, int len, const char *name)
     {
         int i = 0, end, paren = 0, brace = 0;
@@ -2740,7 +2740,7 @@ impl AmalgamTrimVtableOps for ct_AmalgamTrim {
     }
 }
 
-impl AmalgamTrimFileOps for ct_AmalgamTrim {
+impl AmalgamTrimFileOps for AmalgamTrim {
     int trim_file(const char *path, char **roots, int nroots,
                   const char *root_text, int root_len, int *changed)
     {
@@ -2963,7 +2963,7 @@ pub int ct_amalgam_trim_runtime(const char *path,
     struct ct_tr_names roots_set;
     struct ct_tr_names calls_set;
     struct ct_tr_names values_set;
-    struct ct_AmalgamTrim t;
+    struct AmalgamTrim t;
     int rc;
 
     t.init(&roots_set, &calls_set, &values_set);
@@ -2979,7 +2979,7 @@ pub int ct_amalgam_trim_units(char **files, int nfiles, int *groups,
     struct ct_tr_names roots_set;
     struct ct_tr_names calls_set;
     struct ct_tr_names values_set;
-    struct ct_AmalgamTrim t;
+    struct AmalgamTrim t;
     int rc;
 
     t.init(&roots_set, &calls_set, &values_set);
@@ -2994,7 +2994,7 @@ pub int ct_amalgam_trim_vtables(const char *path, char **roots, int nroots)
     struct ct_tr_names roots_set;
     struct ct_tr_names calls_set;
     struct ct_tr_names values_set;
-    struct ct_AmalgamTrim t;
+    struct AmalgamTrim t;
     int rc;
 
     t.init(&roots_set, &calls_set, &values_set);
@@ -3009,7 +3009,7 @@ pub int ct_amalgam_trim_single(const char *path)
     struct ct_tr_names roots_set;
     struct ct_tr_names calls_set;
     struct ct_tr_names values_set;
-    struct ct_AmalgamTrim t;
+    struct AmalgamTrim t;
     int rc;
 
     t.init(&roots_set, &calls_set, &values_set);
@@ -3024,7 +3024,7 @@ pub int ct_amalgam_trim_compile(const char *path)
     struct ct_tr_names roots_set;
     struct ct_tr_names calls_set;
     struct ct_tr_names values_set;
-    struct ct_AmalgamTrim t;
+    struct AmalgamTrim t;
     int rc;
 
     t.init(&roots_set, &calls_set, &values_set);
@@ -3039,7 +3039,7 @@ pub int ct_amalgam_trim_user(const char *path)
     struct ct_tr_names roots_set;
     struct ct_tr_names calls_set;
     struct ct_tr_names values_set;
-    struct ct_AmalgamTrim t;
+    struct AmalgamTrim t;
     int rc;
 
     t.init(&roots_set, &calls_set, &values_set);
@@ -3054,7 +3054,7 @@ pub int ct_amalgam_strip_tags(const char *path)
     struct ct_tr_names roots_set;
     struct ct_tr_names calls_set;
     struct ct_tr_names values_set;
-    struct ct_AmalgamTrim t;
+    struct AmalgamTrim t;
     int rc;
 
     t.init(&roots_set, &calls_set, &values_set);

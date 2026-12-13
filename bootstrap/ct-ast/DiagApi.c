@@ -102,8 +102,8 @@ struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
 struct diag_ct_DiagStats;
-struct diag_ct_DiagBanner;
-struct diag_ct_DiagWarn;
+struct diag_DiagBanner;
+struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
@@ -131,8 +131,8 @@ struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
-struct grammar_ct_ChkPos;
-struct grammar_ct_ChkHost;
+struct grammar_ChkPos;
+struct grammar_ChkHost;
 struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
@@ -235,7 +235,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
-struct program_ct_AbiPlanNs;
+struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -328,7 +328,7 @@ struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
 struct emit_ct_EmitCfg;
-struct emit_ct_EmitBind;
+struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -352,7 +352,7 @@ struct build_ct_amal_merge;
 struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
-struct build_ct_AmalgamTrim;
+struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
@@ -361,8 +361,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_BuildCtxNs;
 struct program_BuildCtx;
-struct semantics_ct_DiagApiNs;
-struct semantics_ct_DiagWarnNs;
+struct semantics_DiagApiNs;
+struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
@@ -382,8 +382,8 @@ struct semantics_BndScan;
 struct semantics_BndImports;
 struct semantics_BndTables;
 struct semantics_CheckEntry;
-struct semantics_ct_CheckOpts;
-struct semantics_ct_CheckPoint;
+struct semantics_CheckOpts;
+struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_ct_tnode;
@@ -478,8 +478,8 @@ struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
 struct build_ct_EmitBoundaryRun;
-struct build_ct_EmitBoundaryPlan;
-struct build_ct_EmitBoundaryCfg;
+struct build_EmitBoundaryPlan;
+struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
@@ -540,87 +540,87 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-int ct_semantics_ct_DiagWarnNs_diagapi_sem_error(struct source_Pos pos, const char * msg, const char * path);
-int ct_semantics_ct_DiagWarnNs_diagapi_sem_note(struct source_Pos pos, const char * msg, const char * path);
-int ct_semantics_ct_DiagWarnNs_diagapi_type_warn(struct source_Pos pos, const char * callee, const char * msg, const char * path);
-int ct_semantics_ct_DiagWarnNs_diagapi_cycle_warn(struct source_Pos pos, const char * msg, const char * path);
-int ct_semantics_ct_DiagWarnNs_diagapi_cycle_limit_warn(struct source_Pos pos, const char * msg, const char * path);
-int ct_semantics_ct_DiagWarnNs_diagapi_std_shadow_warn(struct source_Pos pos, const char * msg, const char * path);
-int ct_semantics_ct_DiagApiNs_diagapi_emit(int json, int to_stderr);
-int ct_semantics_ct_DiagApiNs_diagapi_nsem();
-int ct_semantics_ct_DiagApiNs_diagapi_nwarn();
-int ct_semantics_ct_DiagApiNs_diagapi_leaks_failed();
-void ct_semantics_ct_DiagApiNs_diagapi_set_codes(int on);
-void ct_semantics_ct_DiagApiNs_diagapi_set_leaks_error(int on);
-void ct_semantics_ct_DiagApiNs_diagapi_set_strict(int on);
-void ct_semantics_ct_DiagApiNs_diagapi_set_types_level(int on);
+int ct_semantics_DiagWarnNs_diagapi_sem_error(struct source_Pos pos, const char * msg, const char * path);
+int ct_semantics_DiagWarnNs_diagapi_sem_note(struct source_Pos pos, const char * msg, const char * path);
+int ct_semantics_DiagWarnNs_diagapi_type_warn(struct source_Pos pos, const char * callee, const char * msg, const char * path);
+int ct_semantics_DiagWarnNs_diagapi_cycle_warn(struct source_Pos pos, const char * msg, const char * path);
+int ct_semantics_DiagWarnNs_diagapi_cycle_limit_warn(struct source_Pos pos, const char * msg, const char * path);
+int ct_semantics_DiagWarnNs_diagapi_std_shadow_warn(struct source_Pos pos, const char * msg, const char * path);
+int ct_semantics_DiagApiNs_diagapi_emit(int json, int to_stderr);
+int ct_semantics_DiagApiNs_diagapi_nsem();
+int ct_semantics_DiagApiNs_diagapi_nwarn();
+int ct_semantics_DiagApiNs_diagapi_leaks_failed();
+void ct_semantics_DiagApiNs_diagapi_set_codes(int on);
+void ct_semantics_DiagApiNs_diagapi_set_leaks_error(int on);
+void ct_semantics_DiagApiNs_diagapi_set_strict(int on);
+void ct_semantics_DiagApiNs_diagapi_set_types_level(int on);
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:40 */
-int ct_semantics_ct_DiagWarnNs_diagapi_sem_error(struct source_Pos pos, const char * msg, const char * path) {
-    return ct_diag_ct_DiagBanner_sem_error(pos, msg, path);
+int ct_semantics_DiagWarnNs_diagapi_sem_error(struct source_Pos pos, const char * msg, const char * path) {
+    return ct_diag_DiagBanner_sem_error(pos, msg, path);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:47 */
-int ct_semantics_ct_DiagWarnNs_diagapi_sem_note(struct source_Pos pos, const char * msg, const char * path) {
-    return ct_diag_ct_DiagBanner_sem_note(pos, msg, path);
+int ct_semantics_DiagWarnNs_diagapi_sem_note(struct source_Pos pos, const char * msg, const char * path) {
+    return ct_diag_DiagBanner_sem_note(pos, msg, path);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:54 */
-int ct_semantics_ct_DiagWarnNs_diagapi_type_warn(struct source_Pos pos, const char * callee, const char * msg, const char * path) {
-    return ct_diag_ct_DiagBanner_type_warn(pos, callee, msg, path);
+int ct_semantics_DiagWarnNs_diagapi_type_warn(struct source_Pos pos, const char * callee, const char * msg, const char * path) {
+    return ct_diag_DiagBanner_type_warn(pos, callee, msg, path);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:62 */
-int ct_semantics_ct_DiagWarnNs_diagapi_cycle_warn(struct source_Pos pos, const char * msg, const char * path) {
-    return ct_diag_ct_DiagWarn_cycle_warn(pos, msg, path);
+int ct_semantics_DiagWarnNs_diagapi_cycle_warn(struct source_Pos pos, const char * msg, const char * path) {
+    return ct_diag_DiagWarn_cycle_warn(pos, msg, path);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:69 */
-int ct_semantics_ct_DiagWarnNs_diagapi_cycle_limit_warn(struct source_Pos pos, const char * msg, const char * path) {
-    return ct_diag_ct_DiagWarn_cycle_limit_warn(pos, msg, path);
+int ct_semantics_DiagWarnNs_diagapi_cycle_limit_warn(struct source_Pos pos, const char * msg, const char * path) {
+    return ct_diag_DiagWarn_cycle_limit_warn(pos, msg, path);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:77 */
-int ct_semantics_ct_DiagWarnNs_diagapi_std_shadow_warn(struct source_Pos pos, const char * msg, const char * path) {
-    return ct_diag_ct_DiagWarn_std_shadow_warn(pos, msg, path);
+int ct_semantics_DiagWarnNs_diagapi_std_shadow_warn(struct source_Pos pos, const char * msg, const char * path) {
+    return ct_diag_DiagWarn_std_shadow_warn(pos, msg, path);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:85 */
-int ct_semantics_ct_DiagApiNs_diagapi_emit(int json, int to_stderr) {
+int ct_semantics_DiagApiNs_diagapi_emit(int json, int to_stderr) {
     return ct_diag_ct_DiagCfg_emit_all(json, to_stderr);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:92 */
-int ct_semantics_ct_DiagApiNs_diagapi_nsem() {
+int ct_semantics_DiagApiNs_diagapi_nsem() {
     return ct_diag_ct_DiagStats_nsem();
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:99 */
-int ct_semantics_ct_DiagApiNs_diagapi_nwarn() {
+int ct_semantics_DiagApiNs_diagapi_nwarn() {
     return ct_diag_ct_DiagStats_nwarn();
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:106 */
-int ct_semantics_ct_DiagApiNs_diagapi_leaks_failed() {
+int ct_semantics_DiagApiNs_diagapi_leaks_failed() {
     return ct_diag_ct_DiagCfg_leaks_failed();
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:113 */
-void ct_semantics_ct_DiagApiNs_diagapi_set_codes(int on) {
+void ct_semantics_DiagApiNs_diagapi_set_codes(int on) {
     ct_diag_ct_DiagCfg_codes(on);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:120 */
-void ct_semantics_ct_DiagApiNs_diagapi_set_leaks_error(int on) {
+void ct_semantics_DiagApiNs_diagapi_set_leaks_error(int on) {
     ct_diag_ct_DiagCfg_leaks_error(on);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:127 */
-void ct_semantics_ct_DiagApiNs_diagapi_set_strict(int on) {
+void ct_semantics_DiagApiNs_diagapi_set_strict(int on) {
     ct_diag_ct_DiagCfg_strict(on);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:134 */
-void ct_semantics_ct_DiagApiNs_diagapi_set_types_level(int on) {
+void ct_semantics_DiagApiNs_diagapi_set_types_level(int on) {
     ct_diag_ct_DiagCfg_types_level(on);
 }
 

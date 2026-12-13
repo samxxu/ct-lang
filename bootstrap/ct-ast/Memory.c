@@ -110,8 +110,8 @@ struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
 struct diag_ct_DiagStats;
-struct diag_ct_DiagBanner;
-struct diag_ct_DiagWarn;
+struct diag_DiagBanner;
+struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
@@ -139,8 +139,8 @@ struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
-struct grammar_ct_ChkPos;
-struct grammar_ct_ChkHost;
+struct grammar_ChkPos;
+struct grammar_ChkHost;
 struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
@@ -243,7 +243,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
-struct program_ct_AbiPlanNs;
+struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -336,7 +336,7 @@ struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
 struct emit_ct_EmitCfg;
-struct emit_ct_EmitBind;
+struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -360,7 +360,7 @@ struct build_ct_amal_merge;
 struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
-struct build_ct_AmalgamTrim;
+struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
@@ -369,8 +369,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_BuildCtxNs;
 struct program_BuildCtx;
-struct semantics_ct_DiagApiNs;
-struct semantics_ct_DiagWarnNs;
+struct semantics_DiagApiNs;
+struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
@@ -390,8 +390,8 @@ struct semantics_BndScan;
 struct semantics_BndImports;
 struct semantics_BndTables;
 struct semantics_CheckEntry;
-struct semantics_ct_CheckOpts;
-struct semantics_ct_CheckPoint;
+struct semantics_CheckOpts;
+struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_ct_tnode;
@@ -486,8 +486,8 @@ struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
 struct build_ct_EmitBoundaryRun;
-struct build_ct_EmitBoundaryPlan;
-struct build_ct_EmitBoundaryCfg;
+struct build_EmitBoundaryPlan;
+struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
@@ -959,7 +959,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_warn_leak(void *self, int vi,
     else     {
         tname = "";
     }
-    if (ct_diag_ct_DiagWarn_leak_warn(kind, w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->own_line, path_line, _self->path, w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->name, tname) != 0)     {
+    if (ct_diag_DiagWarn_leak_warn(kind, w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->own_line, path_line, _self->path, w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->name, tname) != 0)     {
         return _self->__semantics_memoryops_vptr->fail(_self, "too many warnings");
     }
     return 0;
@@ -1096,10 +1096,10 @@ int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int lin
         int i;
         int zero;
         if (strncmp(tp, "_Atomic(", 8) == 0)         {
-            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), "an owned value cannot be atomic: 'own' needs a struct that uses Drop", _self->path);
+            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), "an owned value cannot be atomic: 'own' needs a struct that uses Drop", _self->path);
         }
         if ((*ct_ast_Arena_node(_self->arena, d)).text3[0] != 0)         {
-            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), "'own' does not support arrays", _self->path);
+            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), "'own' does not support arrays", _self->path);
         }
         if (strncmp(tp, "struct ", 7) == 0)         {
             tp += 7;
@@ -1125,14 +1125,14 @@ int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int lin
             if ((!msg))             {
                 return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
             }
-            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
+            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
         }
         if (((si < 0) || (!w11_adt_336->__symbols_structops_vptr->struct_at(w11_adt_336, si)->uses_drop)))         {
             msg = ct_source_ct_internf("struct '%s' does not use trait 'Drop'", base);
             if ((!msg))             {
                 return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
             }
-            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
+            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
         }
         if (zero)         {
             d = (*ct_ast_Arena_node(_self->arena, d)).next;
@@ -1152,7 +1152,7 @@ int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int lin
                 if ((!msg))                 {
                     return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
                 }
-                return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
+                return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, 1), msg, _self->path);
             }
         }
         struct symbols_Scope * w11_scope_407 = ct_symbols_Symbols_scope(_self->sym);

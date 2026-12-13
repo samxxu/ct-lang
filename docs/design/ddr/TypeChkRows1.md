@@ -22,9 +22,9 @@
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：TypeChk -> TypeChk。
 
-## ct_ChkHost
+## ChkHost
 
-类型：ct_ChkHost
+类型：ChkHost
 文件：selfhost/ct-ast/grammar/TypeChk.h.ct
 分类：row
 责任：ChkHost 位于 selfhost/ct-ast/grammar/TypeChk.h.ct；字段：void *ctx, int (*type)(void *ctx, int n, char *out, int cap, int *is_zero), const char *(*type_text)(void *ctx, int n, int *is_zero) 等 7 字段。
@@ -40,11 +40,11 @@ C 名映射：TypeChk -> TypeChk。
 为什么不是别的模式：不做额外 singleton，生命周期随 ct_ExprTypesNs。
 结构后果：字段保持：void *ctx; int (*type)(void *ctx, int n, char *out, int cap, int *is_zero); const char *(*type_text)(void *ctx, int n, int *is_zero); int (*assignable)(void *ctx, const char *formal, const char *actual, int is_zero, int diag); int (*mcall_args)(void *ctx, const char *ibase, const char *fname, int args); int (*callptr_args)(void *ctx, const char *ftype, const char *callee, int args, struct Pos srcpos); int (*brace_init)(void *ctx, const char *type, const char *raw, struct Pos srcpos)。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ChkHost -> ct_ChkHost。
+C 名映射：ChkHost -> ChkHost。
 
-## ct_ChkPos
+## ChkPos
 
-类型：ct_ChkPos
+类型：ChkPos
 文件：selfhost/ct-ast/grammar/TypeChk.h.ct
 分类：object
 责任：ChkPos 位于 selfhost/ct-ast/grammar/TypeChk.h.ct；字段：int line, int col, int arg。
@@ -60,4 +60,4 @@ C 名映射：ct_ChkHost -> ct_ChkHost。
 为什么不是别的模式：不做额外 singleton，生命周期随 ChkPos。
 结构后果：字段保持：int line; int col; int arg。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ChkPos -> ct_ChkPos。
+C 名映射：ChkPos -> ChkPos。

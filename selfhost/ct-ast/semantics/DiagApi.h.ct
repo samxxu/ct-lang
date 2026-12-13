@@ -23,12 +23,12 @@ namespace semantics;
 
 /* REF-3c: static-only namespace for the unit's stateless helpers.
    no-state: the namespace has no fields. */
-pub struct ct_DiagApiNs {
+pub struct DiagApiNs {
 }
 
 /* REF-3c: static-only namespace for the unit's stateless helpers.
    no-state: the namespace has no fields. */
-pub struct ct_DiagWarnNs {
+pub struct DiagWarnNs {
 }
 
 /* A unit file is named after its main type. */
@@ -36,101 +36,101 @@ pub struct DiagApi {
     int unused;
 }
 
-impl ct_DiagWarnNs {
+impl DiagWarnNs {
 pub static int diagapi_sem_error(struct Pos pos, const char *msg, const char *path)
 {
-    return diag::ct_DiagBanner::sem_error(pos, msg, path);
+    return diag::DiagBanner::sem_error(pos, msg, path);
 }
 }
 
-impl ct_DiagWarnNs {
+impl DiagWarnNs {
 pub static int diagapi_sem_note(struct Pos pos, const char *msg, const char *path)
 {
-    return diag::ct_DiagBanner::sem_note(pos, msg, path);
+    return diag::DiagBanner::sem_note(pos, msg, path);
 }
 }
 
-impl ct_DiagWarnNs {
+impl DiagWarnNs {
 pub static int diagapi_type_warn(struct Pos pos, const char *callee,
                       const char *msg, const char *path)
 {
-    return diag::ct_DiagBanner::type_warn(pos, callee, msg, path);
+    return diag::DiagBanner::type_warn(pos, callee, msg, path);
 }
 }
 
-impl ct_DiagWarnNs {
+impl DiagWarnNs {
 pub static int diagapi_cycle_warn(struct Pos pos, const char *msg, const char *path)
 {
-    return diag::ct_DiagWarn::cycle_warn(pos, msg, path);
+    return diag::DiagWarn::cycle_warn(pos, msg, path);
 }
 }
 
-impl ct_DiagWarnNs {
+impl DiagWarnNs {
 pub static int diagapi_cycle_limit_warn(struct Pos pos, const char *msg,
                              const char *path)
 {
-    return diag::ct_DiagWarn::cycle_limit_warn(pos, msg, path);
+    return diag::DiagWarn::cycle_limit_warn(pos, msg, path);
 }
 }
 
-impl ct_DiagWarnNs {
+impl DiagWarnNs {
 pub static int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
                             const char *path)
 {
-    return diag::ct_DiagWarn::std_shadow_warn(pos, msg, path);
+    return diag::DiagWarn::std_shadow_warn(pos, msg, path);
 }
 }
 
-impl ct_DiagApiNs {
+impl DiagApiNs {
 pub static int diagapi_emit(int json, int to_stderr)
 {
     return diag::ct_DiagCfg::emit_all(json, to_stderr);
 }
 }
 
-impl ct_DiagApiNs {
+impl DiagApiNs {
 pub static int diagapi_nsem(void)
 {
     return diag::ct_DiagStats::nsem();
 }
 }
 
-impl ct_DiagApiNs {
+impl DiagApiNs {
 pub static int diagapi_nwarn(void)
 {
     return diag::ct_DiagStats::nwarn();
 }
 }
 
-impl ct_DiagApiNs {
+impl DiagApiNs {
 pub static int diagapi_leaks_failed(void)
 {
     return diag::ct_DiagCfg::leaks_failed();
 }
 }
 
-impl ct_DiagApiNs {
+impl DiagApiNs {
 pub static void diagapi_set_codes(int on)
 {
     diag::ct_DiagCfg::codes(on);
 }
 }
 
-impl ct_DiagApiNs {
+impl DiagApiNs {
 pub static void diagapi_set_leaks_error(int on)
 {
     diag::ct_DiagCfg::leaks_error(on);
 }
 }
 
-impl ct_DiagApiNs {
+impl DiagApiNs {
 pub static void diagapi_set_strict(int on)
 {
     diag::ct_DiagCfg::strict(on);
 }
 }
 
-impl ct_DiagApiNs {
+impl DiagApiNs {
 pub static void diagapi_set_types_level(int on)
 {
     diag::ct_DiagCfg::types_level(on);

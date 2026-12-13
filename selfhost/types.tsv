@@ -105,8 +105,8 @@ grammar	ct_StmtSpecial	host
 grammar	TypeChk	row
 grammar	ct_TypeChkNs	host
 grammar	TypeSpelling	row
-grammar	ct_ChkHost	row
-grammar	ct_ChkPos	row
+grammar	ChkHost	row
+grammar	ChkPos	row
 grammar	ct_ExprAdtCtor	host
 grammar	ct_ExprCallCheck	host
 grammar	ct_ExprClosure	host
@@ -247,8 +247,8 @@ semantics	ct_TypeInferNode	host
 semantics	ct_TypeInferNodeExtra	host
 semantics	ct_TypeInferQuery	host
 semantics	TypeInitRewrite	row
-semantics	ct_CheckOpts	session
-semantics	ct_CheckPoint	row
+semantics	CheckOpts	session
+semantics	CheckPoint	row
 semantics	ct_LeakState	row
 semantics	ct_OwnHost	row
 semantics	ct_OwnTable	row
@@ -358,7 +358,7 @@ lir	ct_LverNs2	host
 lir	ct_LwHostNs1	host
 lir	ct_LwHostNs2	host
 emit	EmitAbi	row
-emit	ct_EmitBind	host
+emit	EmitBind	host
 emit	ct_EmitCfg	host
 emit	ct_EmitRun	host
 emit	ct_EmitArgTemp	session
@@ -454,8 +454,8 @@ build	ct_ModuleSlices	row
 build	ct_ModuleUnits	session
 build	BuiltinLayer	row
 build	CheckBoundary	row
-build	ct_EmitBoundaryCfg	host
-build	ct_EmitBoundaryPlan	host
+build	EmitBoundaryCfg	host
+build	EmitBoundaryPlan	host
 build	ct_EmitBoundaryRun	host
 build	EmitBoundary	row
 build	LowerBoundary	row
@@ -470,8 +470,8 @@ semantics	BndUnit	host
 semantics	BndScan	host
 semantics	BndImports	host
 semantics	BndTables	host
-semantics	ct_DiagApiNs	host
-semantics	ct_DiagWarnNs	host
+semantics	DiagApiNs	host
+semantics	DiagWarnNs	host
 semantics	ct_TypeInitRewriteNs	host
 semantics	ct_BuildChecksAbiNs	host
 semantics	ct_BuildChecksNs	host
@@ -479,7 +479,7 @@ program	RunOptions	row
 program	BuildCtxNs	host
 program	BuildApiNs	host
 program	BuildTextNs	host
-program	ct_AbiPlanNs	host
+program	AbiPlanNs	host
 build	AmalgamWriter	value
 build	UnitGraph	row
 build	ct_amal_buf	row
@@ -488,7 +488,7 @@ build	ct_amal_list	row
 build	ct_amal_merge	row
 build	ct_tr_item	row
 build	ct_tr_names	row
-build	ct_AmalgamTrim	value
+build	AmalgamTrim	value
 build	ct_UnitGraphNsRec	host
 build	ct_CheckBoundaryNs	host
 build	ct_BuiltinLayerNs	host
@@ -502,8 +502,8 @@ diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row
 diag	ct_DiagCodeNs	host
-diag	ct_DiagBanner	host
-diag	ct_DiagWarn	host
+diag	DiagBanner	host
+diag	DiagWarn	host
 diag	ct_DiagCfg	host
 diag	ct_DiagStats	host
 diag	DiagWarnCodeRow	row

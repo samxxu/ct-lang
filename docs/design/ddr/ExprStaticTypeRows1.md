@@ -7,7 +7,7 @@
 类型：ct_ExprStaticType
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct
 分类：object
-责任：ExprStaticType 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct；字段：struct Expr *e, struct ct_ChkPos pos。
+责任：ExprStaticType 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct；字段：struct Expr *e, struct ChkPos pos。
 不变量：2 个字段由 ExprStaticType 方法写；外部只读。
 状态归属：ExprStaticType。
 生命周期：随 ExprStaticType；会话/行按入口或池管理。
@@ -18,6 +18,6 @@
 为什么是它：ExprStaticType 的职责单一，放在 ExprStaticType 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprStaticType。
-结构后果：字段保持：struct Expr *e; struct ct_ChkPos pos。
+结构后果：字段保持：struct Expr *e; struct ChkPos pos。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_ExprStaticType -> ct_ExprStaticType。

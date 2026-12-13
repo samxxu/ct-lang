@@ -242,8 +242,8 @@ struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
 struct diag_ct_DiagStats;
-struct diag_ct_DiagBanner;
-struct diag_ct_DiagWarn;
+struct diag_DiagBanner;
+struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
@@ -271,8 +271,8 @@ struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
-struct grammar_ct_ChkPos;
-struct grammar_ct_ChkHost;
+struct grammar_ChkPos;
+struct grammar_ChkHost;
 struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
@@ -375,7 +375,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
-struct program_ct_AbiPlanNs;
+struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -468,7 +468,7 @@ struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
 struct emit_ct_EmitCfg;
-struct emit_ct_EmitBind;
+struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -492,7 +492,7 @@ struct build_ct_amal_merge;
 struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
-struct build_ct_AmalgamTrim;
+struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
@@ -501,8 +501,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_BuildCtxNs;
 struct program_BuildCtx;
-struct semantics_ct_DiagApiNs;
-struct semantics_ct_DiagWarnNs;
+struct semantics_DiagApiNs;
+struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
@@ -522,8 +522,8 @@ struct semantics_BndScan;
 struct semantics_BndImports;
 struct semantics_BndTables;
 struct semantics_CheckEntry;
-struct semantics_ct_CheckOpts;
-struct semantics_ct_CheckPoint;
+struct semantics_CheckOpts;
+struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_ct_tnode;
@@ -618,8 +618,8 @@ struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
 struct build_ct_EmitBoundaryRun;
-struct build_ct_EmitBoundaryPlan;
-struct build_ct_EmitBoundaryCfg;
+struct build_EmitBoundaryPlan;
+struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
@@ -683,13 +683,13 @@ const struct emit_EmitOps_vtbl ct_emit_Emitter_emit_EmitOps_vtable;
 
 void ct_emit_ct_emit_set_body_hook(int (*)(const char *, void *, int, int, int *, int));
 void ct_emit_ct_EmitCfg_shell_ctx_init(struct emit_WriterContext * ctx, struct emit_Emitter * e, int unit, int header);
-void ct_emit_ct_EmitBind_bind(void * arena, void * sym, void * ty, void * lex, const char * version, char * * outdir, const char * prog);
-void ct_emit_ct_EmitBind_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n);
+void ct_emit_EmitBind_bind(void * arena, void * sym, void * ty, void * lex, const char * version, char * * outdir, const char * prog);
+void ct_emit_EmitBind_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n);
 int ct_emit_ct_EmitRun_abi_source(const char * path);
-void ct_emit_ct_EmitBind_bind_units(void * units);
-void ct_emit_ct_EmitBind_bind_flags(int * freestanding, char * alloc_map, int * slice_used);
-void ct_emit_ct_EmitBind_bind_layout(int * emit_layout);
-void ct_emit_ct_EmitBind_bind_parse(int * nparams, void * pend_fields, int * npend);
+void ct_emit_EmitBind_bind_units(void * units);
+void ct_emit_EmitBind_bind_flags(int * freestanding, char * alloc_map, int * slice_used);
+void ct_emit_EmitBind_bind_layout(int * emit_layout);
+void ct_emit_EmitBind_bind_parse(int * nparams, void * pend_fields, int * npend);
 int ct_emit_ct_EmitCfg_ntmp();
 void ct_emit_ct_EmitCfg_set_out(void * out);
 int ct_emit_ct_EmitCfg_body_hook(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts);
@@ -708,7 +708,7 @@ int ct_emit_ct_EmitRun_model(const char * dest, int prog);
 const char * ct_emit_ct_EmitRun_last_error();
 int ct_emit_ct_EmitRun_error_line();
 int ct_emit_ct_EmitRun_error_col();
-void ct_emit_ct_EmitBind_bind_io_mask(int mask);
+void ct_emit_EmitBind_bind_io_mask(int mask);
 void ct_emit_ct_EmitCfg_set_no_write(int on);
 int ct_emit_ct_EmitCfg_no_write();
 static int * emit_g_slice_used;
@@ -1068,7 +1068,7 @@ void ct_emit_ct_EmitCfg_shell_ctx_init(struct emit_WriterContext * ctx, struct e
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1477 */
-void ct_emit_ct_EmitBind_bind(void * arena, void * sym, void * ty, void * lex, const char * version, char * * outdir, const char * prog) {
+void ct_emit_EmitBind_bind(void * arena, void * sym, void * ty, void * lex, const char * version, char * * outdir, const char * prog) {
     emit_g_emit.env.arena = (struct ast_Arena *)(arena);
     emit_g_emit.env.sym = (struct symbols_Symbols *)(sym);
     emit_g_emit.env.ty = (struct semantics_TypeCheck *)(ty);
@@ -1094,7 +1094,7 @@ void ct_emit_ct_EmitBind_bind(void * arena, void * sym, void * ty, void * lex, c
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1512 */
-void ct_emit_ct_EmitBind_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n) {
+void ct_emit_EmitBind_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n) {
     emit_g_emit.view.units = (struct program_Unit *)(units);
     emit_g_emit.view.nunits = nunits;
     emit_g_emit.maps.maps = (struct program_MapTable * *)(maps);
@@ -1117,24 +1117,24 @@ int ct_emit_ct_EmitRun_abi_source(const char * path) {
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1551 */
-void ct_emit_ct_EmitBind_bind_units(void * units) {
+void ct_emit_EmitBind_bind_units(void * units) {
     emit_g_emit.view.units = (struct program_Unit *)(units);
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1563 */
-void ct_emit_ct_EmitBind_bind_flags(int * freestanding, char * alloc_map, int * slice_used) {
+void ct_emit_EmitBind_bind_flags(int * freestanding, char * alloc_map, int * slice_used) {
     emit_g_emit.modes.freestanding = freestanding;
     emit_g_emit.alloc.alloc_map = alloc_map;
     emit_g_slice_used = slice_used;
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1573 */
-void ct_emit_ct_EmitBind_bind_layout(int * emit_layout) {
+void ct_emit_EmitBind_bind_layout(int * emit_layout) {
     emit_g_emit.modes.emit_layout = emit_layout;
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1588 */
-void ct_emit_ct_EmitBind_bind_parse(int * nparams, void * pend_fields, int * npend) {
+void ct_emit_EmitBind_bind_parse(int * nparams, void * pend_fields, int * npend) {
     emit_g_emit.parse.nparams = nparams;
     emit_g_emit.parse.pend_fields = (struct symbols_Field *)(pend_fields);
     emit_g_emit.parse.npend = npend;
@@ -1257,7 +1257,7 @@ int ct_emit_ct_EmitRun_error_col() {
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1815 */
-void ct_emit_ct_EmitBind_bind_io_mask(int mask) {
+void ct_emit_EmitBind_bind_io_mask(int mask) {
     emit_g_emit.modes.io_mask = mask;
 }
 

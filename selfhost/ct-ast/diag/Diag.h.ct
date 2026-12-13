@@ -1013,10 +1013,10 @@ static struct Diag g_diag;
    never grows; the default session is the same `g_diag` object the old
    wrappers called, so the C behaviour is byte-identical. */
 
-pub struct ct_DiagBanner {
+pub struct DiagBanner {
 }
 
-impl ct_DiagBanner {
+impl DiagBanner {
     pub static int sem_error(struct Pos srcpos, const char *msg, const char *path)
     {
         return g_diag.sem_error(srcpos, msg, path);
@@ -1068,10 +1068,10 @@ impl ct_DiagBanner {
     }
 }
 
-pub struct ct_DiagWarn {
+pub struct DiagWarn {
 }
 
-impl ct_DiagWarn {
+impl DiagWarn {
     pub static int slice_warn(struct Pos srcpos, const char *msg, const char *path)
     {
         return g_diag.record_slice_warn(srcpos, msg, path);

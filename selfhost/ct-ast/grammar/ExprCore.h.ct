@@ -414,7 +414,7 @@ pub struct ct_ExprStaticType {
        and the argument index L32-6 names. The caller sets it just before the
        judgement; an AST node carries only its line. The value object lives in
        the semantics slice, so the storage is reached through entries. */
-    struct ct_ChkPos pos;
+    struct ChkPos pos;
 } use ExprStaticType, ExprStaticTypeCtypeOps, ExprStaticTypeFnptrOps;
 
 

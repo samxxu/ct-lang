@@ -100,8 +100,8 @@ struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
 struct diag_ct_DiagStats;
-struct diag_ct_DiagBanner;
-struct diag_ct_DiagWarn;
+struct diag_DiagBanner;
+struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
@@ -129,8 +129,8 @@ struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
-struct grammar_ct_ChkPos;
-struct grammar_ct_ChkHost;
+struct grammar_ChkPos;
+struct grammar_ChkHost;
 struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
@@ -233,7 +233,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
-struct program_ct_AbiPlanNs;
+struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -326,7 +326,7 @@ struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
 struct emit_ct_EmitCfg;
-struct emit_ct_EmitBind;
+struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -350,7 +350,7 @@ struct build_ct_amal_merge;
 struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
-struct build_ct_AmalgamTrim;
+struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
@@ -359,8 +359,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_BuildCtxNs;
 struct program_BuildCtx;
-struct semantics_ct_DiagApiNs;
-struct semantics_ct_DiagWarnNs;
+struct semantics_DiagApiNs;
+struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
@@ -380,8 +380,8 @@ struct semantics_BndScan;
 struct semantics_BndImports;
 struct semantics_BndTables;
 struct semantics_CheckEntry;
-struct semantics_ct_CheckOpts;
-struct semantics_ct_CheckPoint;
+struct semantics_CheckOpts;
+struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_ct_tnode;
@@ -476,8 +476,8 @@ struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
 struct build_ct_EmitBoundaryRun;
-struct build_ct_EmitBoundaryPlan;
-struct build_ct_EmitBoundaryCfg;
+struct build_EmitBoundaryPlan;
+struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
@@ -538,48 +538,48 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-void ct_grammar_ct_TypeChkNs_chk_bind(struct grammar_ct_ChkHost * host);
-void ct_grammar_ct_TypeChkNs_chk_pos_set(struct grammar_ct_ChkPos * p, struct source_Pos srcpos, int arg);
-void ct_grammar_ct_TypeChkNs_chk_set_arg(struct grammar_ct_ChkPos * p, int arg);
-int ct_grammar_ct_TypeChkNs_chk_pos_line(struct grammar_ct_ChkPos * p);
-int ct_grammar_ct_TypeChkNs_chk_pos_col(struct grammar_ct_ChkPos * p);
-int ct_grammar_ct_TypeChkNs_chk_pos_arg(struct grammar_ct_ChkPos * p);
+void ct_grammar_ct_TypeChkNs_chk_bind(struct grammar_ChkHost * host);
+void ct_grammar_ct_TypeChkNs_chk_pos_set(struct grammar_ChkPos * p, struct source_Pos srcpos, int arg);
+void ct_grammar_ct_TypeChkNs_chk_set_arg(struct grammar_ChkPos * p, int arg);
+int ct_grammar_ct_TypeChkNs_chk_pos_line(struct grammar_ChkPos * p);
+int ct_grammar_ct_TypeChkNs_chk_pos_col(struct grammar_ChkPos * p);
+int ct_grammar_ct_TypeChkNs_chk_pos_arg(struct grammar_ChkPos * p);
 int ct_grammar_ct_TypeChkNs_chk_type(int n, char * out, int cap, int * is_zero);
 const char * ct_grammar_ct_TypeChkNs_chk_type_text(int n, int * is_zero);
 int ct_grammar_ct_TypeChkNs_chk_assignable(const char * formal, const char * actual, int is_zero, int diag);
 int ct_grammar_ct_TypeChkNs_chk_mcall_args(const char * ibase, const char * fname, int args);
 int ct_grammar_ct_TypeChkNs_chk_callptr_args(const char * ftype, const char * callee, int args, struct source_Pos srcpos);
 int ct_grammar_ct_TypeChkNs_chk_brace_init(const char * type, const char * raw, struct source_Pos srcpos);
-static struct grammar_ct_ChkHost * grammar_g_chk;
+static struct grammar_ChkHost * grammar_g_chk;
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:81 */
-void ct_grammar_ct_TypeChkNs_chk_bind(struct grammar_ct_ChkHost * host) {
+void ct_grammar_ct_TypeChkNs_chk_bind(struct grammar_ChkHost * host) {
     grammar_g_chk = host;
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:86 */
-void ct_grammar_ct_TypeChkNs_chk_pos_set(struct grammar_ct_ChkPos * p, struct source_Pos srcpos, int arg) {
+void ct_grammar_ct_TypeChkNs_chk_pos_set(struct grammar_ChkPos * p, struct source_Pos srcpos, int arg) {
     p->line = srcpos.line;
     p->col = srcpos.col;
     p->arg = arg;
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:93 */
-void ct_grammar_ct_TypeChkNs_chk_set_arg(struct grammar_ct_ChkPos * p, int arg) {
+void ct_grammar_ct_TypeChkNs_chk_set_arg(struct grammar_ChkPos * p, int arg) {
     p->arg = arg;
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:98 */
-int ct_grammar_ct_TypeChkNs_chk_pos_line(struct grammar_ct_ChkPos * p) {
+int ct_grammar_ct_TypeChkNs_chk_pos_line(struct grammar_ChkPos * p) {
     return p->line;
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:103 */
-int ct_grammar_ct_TypeChkNs_chk_pos_col(struct grammar_ct_ChkPos * p) {
+int ct_grammar_ct_TypeChkNs_chk_pos_col(struct grammar_ChkPos * p) {
     return p->col;
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:108 */
-int ct_grammar_ct_TypeChkNs_chk_pos_arg(struct grammar_ct_ChkPos * p) {
+int ct_grammar_ct_TypeChkNs_chk_pos_arg(struct grammar_ChkPos * p) {
     return p->arg;
 }
 

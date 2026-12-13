@@ -1,6 +1,6 @@
 global	file	line	occurrences	owner	basis
-g_abi_n	selfhost/ct-ast/program/AbiPlan.h.ct	63	1	ct_AbiPlanNs	type-spec type_with_static
-g_abi_rows	selfhost/ct-ast/program/AbiPlan.h.ct	62	1	ct_AbiPlanNs	type-spec type_with_static
+g_abi_n	selfhost/ct-ast/program/AbiPlan.h.ct	63	1	AbiPlanNs	type-spec type_with_static
+g_abi_rows	selfhost/ct-ast/program/AbiPlan.h.ct	62	1	AbiPlanNs	type-spec type_with_static
 g_adt_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1496	1	Symbols	type-spec host
 g_agg	selfhost/ct-ast/grammar/Stmt.h.ct	250	1	ct_StmtAgg	type-spec host
 g_arena	selfhost/ct-ast/ast/Arena.h.ct	177	1	Arena	type-spec host
@@ -14,8 +14,8 @@ g_cache	selfhost/ct-ast/build/Cache.h.ct	268	1	Cache	type-spec value
 g_call	selfhost/ct-ast/emit/EmitWriters.h.ct	528	1	Emitter	type-spec host
 g_calltail	selfhost/ct-ast/emit/EmitWriters.h.ct	529	1	Emitter	type-spec host
 g_cc	selfhost/ct-ast/build/Module.h.ct	345	1	Module	type-spec host
-g_ce_mem	selfhost/ct-ast/semantics/CheckEntry.h.ct	65	1	ct_CheckOpts	type-spec session
-g_ce_ty	selfhost/ct-ast/semantics/CheckEntry.h.ct	64	1	ct_CheckOpts	type-spec session
+g_ce_mem	selfhost/ct-ast/semantics/CheckEntry.h.ct	65	1	CheckOpts	type-spec session
+g_ce_ty	selfhost/ct-ast/semantics/CheckEntry.h.ct	64	1	CheckOpts	type-spec session
 g_chain	selfhost/ct-ast/grammar/Expr.h.ct	357	1	ct_ExprChain	type-spec session
 g_chk	selfhost/ct-ast/grammar/TypeChk.h.ct	72	1	TypeChk	type-spec row
 g_chk_host	selfhost/ct-ast/grammar/ExprTypes.h.ct	257	1	ct_ExprTypes	type-spec host
@@ -40,7 +40,7 @@ g_diag_warn_codes	selfhost/ct-ast/diag/DiagRegistry.h.ct	88	1	ct_DiagCodeNs	type
 g_driver	selfhost/ct-ast/cli/Driver.h.ct	1540	1	Driver	type-spec session
 g_emit	selfhost/ct-ast/emit/Emitter.h.ct	1468	1	Emitter	type-spec host
 g_en	selfhost/ct-ast/grammar/Parser.h.ct	240	1	ct_ParseEnum	type-spec host
-g_entry	selfhost/ct-ast/build/EmitBoundary.h.ct	40	1	ct_EmitBoundaryCfg	type-spec type_with_static
+g_entry	selfhost/ct-ast/build/EmitBoundary.h.ct	40	1	EmitBoundaryCfg	type-spec type_with_static
 g_expr	selfhost/ct-ast/grammar/Expr.h.ct	487	2	Emitter	type-spec host
 g_expr_adt_ctor	selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	48	1	ct_ExprAdtCtor	type-spec host
 g_expr_call_check	selfhost/ct-ast/grammar/ExprCallCheck.h.ct	219	1	ct_ExprCallCheck	type-spec host

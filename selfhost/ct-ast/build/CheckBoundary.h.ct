@@ -36,7 +36,7 @@ struct ct_CheckBoundaryNs;
 impl ct_CheckBoundaryNs {
 pub static void check_boundary_bind(void *ty, void *mem)
 {
-    semantics::ct_CheckOpts::ct_check_entry_bind(ty, mem);
+    semantics::CheckOpts::ct_check_entry_bind(ty, mem);
 }
 }
 
@@ -47,8 +47,8 @@ struct ct_CheckBoundaryNs;
 impl ct_CheckBoundaryNs {
 pub static int check_boundary_reset(struct Program *prog, int check_mode, int types_level)
 {
-    struct ct_CheckOpts opts;
-    struct ct_CheckPoint point;
+    struct CheckOpts opts;
+    struct CheckPoint point;
 
     opts.program = prog;
     opts.check_mode = check_mode;
@@ -65,7 +65,7 @@ struct ct_CheckBoundaryNs;
 impl ct_CheckBoundaryNs {
 pub static void check_boundary_set_path(const char *path)
 {
-    semantics::ct_CheckOpts::ct_check_entry_set_path(path);
+    semantics::CheckOpts::ct_check_entry_set_path(path);
 }
 }
 
@@ -73,7 +73,7 @@ struct ct_CheckBoundaryNs;
 impl ct_CheckBoundaryNs {
 pub static int check_boundary_in_builtin_layer(void)
 {
-    return semantics::ct_CheckOpts::ct_check_entry_in_builtin_layer();
+    return semantics::CheckOpts::ct_check_entry_in_builtin_layer();
 }
 }
 
@@ -81,7 +81,7 @@ struct ct_CheckBoundaryNs;
 impl ct_CheckBoundaryNs {
 pub static void check_boundary_set_in_builtin_layer(int on)
 {
-    semantics::ct_CheckOpts::ct_check_entry_set_in_builtin_layer(on);
+    semantics::CheckOpts::ct_check_entry_set_in_builtin_layer(on);
 }
 }
 
@@ -91,7 +91,7 @@ struct ct_CheckBoundaryNs;
 impl ct_CheckBoundaryNs {
 pub static int check_boundary_iface_type_text(const char *type, const char **tout)
 {
-    return semantics::ct_CheckOpts::ct_check_entry_iface_type_text(type, tout);
+    return semantics::CheckOpts::ct_check_entry_iface_type_text(type, tout);
 }
 }
 
@@ -99,7 +99,7 @@ struct ct_CheckBoundaryNs;
 impl ct_CheckBoundaryNs {
 pub static int check_boundary_type_has_array_init(const char *type)
 {
-    return semantics::ct_CheckOpts::ct_check_entry_type_has_array_init(type);
+    return semantics::CheckOpts::ct_check_entry_type_has_array_init(type);
 }
 }
 
@@ -107,6 +107,6 @@ struct ct_CheckBoundaryNs;
 impl ct_CheckBoundaryNs {
 pub static const char *check_boundary_type_key_text(const char *in)
 {
-    return semantics::ct_CheckOpts::ct_check_entry_type_key_text(in);
+    return semantics::CheckOpts::ct_check_entry_type_key_text(in);
 }
 }

@@ -41,7 +41,7 @@ pub struct CheckEntry {
 
 /* The input record: the program being checked plus the two run options that
    pick the check severity.  Pure data; the entry keeps no copy after reset. */
-pub struct ct_CheckOpts {
+pub struct CheckOpts {
     struct Program *program;
     int check_mode;
     int types_level;
@@ -50,7 +50,7 @@ pub struct ct_CheckOpts {
 /* The checkpoint the entry returns: what a build-start capture can see
    without reading a session.  `errors` / `warnings` are the Diag counters at
    capture time (zero right after a reset). */
-pub struct ct_CheckPoint {
+pub struct CheckPoint {
     int units;
     int check_mode;
     int types_level;
@@ -64,7 +64,7 @@ pub struct ct_CheckPoint {
 static struct TypeCheck *g_ce_ty;
 static struct Memory *g_ce_mem;
 
-impl ct_CheckOpts {
+impl CheckOpts {
 pub static void ct_check_entry_bind(void *ty, void *mem)
 {
     g_ce_ty = (struct TypeCheck *)ty;
@@ -105,8 +105,8 @@ pub static const char *ct_check_entry_type_key_text(const char *in)
 /* Start one build run: reset the own/leak ledger and the diagnostic store,
    then report the captured checkpoint.  -1 when the entry was never bound or
    when the reset left a diagnostic behind (a reset must start clean). */
-impl ct_CheckOpts {
-    pub int reset(struct ct_CheckPoint *out)
+impl CheckOpts {
+    pub int reset(struct CheckPoint *out)
 {
     if (g_ce_ty == 0 || g_ce_mem == 0) return -1;
     g_ce_mem->set_nowner(0);

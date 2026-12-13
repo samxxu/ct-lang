@@ -214,7 +214,7 @@ pub struct ct_EmitRun {
 pub struct ct_EmitCfg {
 }
 
-pub struct ct_EmitBind {
+pub struct EmitBind {
 }
 
 /* PH-64 / P-7.2: the parser's slice-use flag. REF-3 O3 moves the declaration
@@ -1473,7 +1473,7 @@ static struct Emitter g_emit;
    scope a fresh, incompatible type. The bind calls are split so no signature
    exceeds MAX_PARAMS. */
 
-impl ct_EmitBind {
+impl EmitBind {
     pub static void bind(void *arena, void *sym, void *ty, void *lex,
                   const char *version, char **outdir, const char *prog)
     {
@@ -1508,7 +1508,7 @@ impl ct_EmitBind {
 
 
 
-impl ct_EmitBind {
+impl EmitBind {
     pub static void bind_tables(void *units, int *nunits, void *maps, int *nmaps,
                          void *calls, int *ncalls, int *build_mode, int *line_mode,
                          int *runtime_checks, int *abi_mode, int *abi_root,
@@ -1547,7 +1547,7 @@ impl ct_EmitRun {
 
 
 
-impl ct_EmitBind {
+impl EmitBind {
     pub static void bind_units(void *units)
     {
     g_emit.view.units = (struct Unit *)units;
@@ -1559,7 +1559,7 @@ impl ct_EmitBind {
    signature above does not grow for two scalars. */
 
 
-impl ct_EmitBind {
+impl EmitBind {
     pub static void bind_flags(int *freestanding, char *alloc_map, int *slice_used)
     {
     g_emit.modes.freestanding = freestanding;
@@ -1569,7 +1569,7 @@ impl ct_EmitBind {
 }
 
 
-impl ct_EmitBind {
+impl EmitBind {
     pub static void bind_layout(int *emit_layout)
     {
     g_emit.modes.emit_layout = emit_layout;
@@ -1584,7 +1584,7 @@ impl ct_EmitBind {
    a build without --alloc is byte-identical to before. */
 
 
-impl ct_EmitBind {
+impl EmitBind {
     pub static void bind_parse(int *nparams, void *pend_fields, int *npend)
     {
     g_emit.parse.nparams = nparams;
@@ -1811,7 +1811,7 @@ impl ct_EmitRun {
 }
 
 
-impl ct_EmitBind {
+impl EmitBind {
     pub static void bind_io_mask(int mask)
     {
     g_emit.modes.io_mask = mask;

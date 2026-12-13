@@ -1215,7 +1215,7 @@ impl DriverOps for Driver {
             FILE *vs = fopen("vendor/std", "r");
             if (vs) {
                 fclose(vs);
-                if (diag::ct_DiagWarn::std_shadow_warn(source::ct_PosNs::new(1, 1),
+                if (diag::DiagWarn::std_shadow_warn(source::ct_PosNs::new(1, 1),
                         "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
                         "vendor/std") != 0)
                     return self->fail("too many warnings");
@@ -1441,7 +1441,7 @@ impl DriverOps for Driver {
             int mask = self->m->io_header_mask_tail(io_from);
             int adn = 0;
             if (self->m->opts.freestanding) mask = 0;
-            emit::ct_EmitBind::bind_io_mask(mask);
+            emit::EmitBind::bind_io_mask(mask);
             if (mask & 1) fputs("#include <stdio.h>\n", self->out);
             if (mask & 2) fputs("#include <wchar.h>\n", self->out);
             /* Phase 84: an ADT layout carries offsetof-based assertions. */

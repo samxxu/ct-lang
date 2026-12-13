@@ -426,7 +426,7 @@ impl ct_ExprSubscriptNs {
                 "type '%s' has no subscript: declare 'V get(K)' in impl %s",
                 label, label);
     }
-    return diag::ct_DiagBanner::sem_error(srcpos, msg, path);
+    return diag::DiagBanner::sem_error(srcpos, msg, path);
     }
 
     pub static int ci_probe(struct Expr *host,  const char *bty, const char *name,
@@ -733,7 +733,7 @@ impl ExprSubscript for ct_ExprSubscript {
                 msg = source::ct_scratch_fmt(
                     "trait '%s' declares no indexed get; 'o[k]' is not available",
                     label);
-            return diag::ct_DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
         /* The existing L52-4 arity wording, with the interface as its type. */
         if (nfit == 0) {
@@ -745,14 +745,14 @@ impl ExprSubscript for ct_ExprSubscript {
                 msg = source::ct_scratch_fmt(
                     "type '%s' has no subscript: 'get' must take 1 parameter",
                     label);
-            return diag::ct_DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
         actual = idx_node >= 0 ? grammar::ct_TypeChkNs::chk_type_text(idx_node, &zero) : 0;
         if (!actual || !actual[0]) {
             msg = source::ct_scratch_fmt(
                 "type '%s' has no subscript: cannot infer the subscript type; bind it to a local first",
                 label);
-            return diag::ct_DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
         ak = symbols::ct_TypeInstNs::type_key_low(actual);
         if (!ak) return self->e->wire.sup->ps_fail( "out of memory");
@@ -795,7 +795,7 @@ impl ExprSubscript for ct_ExprSubscript {
                     "trait '%s' has no indexed '%s' matching key type '%s': candidates are %s",
                     label, name, actual, cands);
             }
-            return diag::ct_DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
         if (nmatch > 1) {
             /* The declaration-side D034-5 check makes this unreachable for a
@@ -803,7 +803,7 @@ impl ExprSubscript for ct_ExprSubscript {
             msg = source::ct_scratch_fmt(
                 "trait '%s' marks more than one indexed '%s' for key type '%s'",
                 label, name, self->e->wire.sym->adt()->traits[ti].m[match].type_at(0));
-            return diag::ct_DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
         }
         if (call_node >= 0 && call_node < self->e->wire.arena->nnode()) {
             const char *suf = ct_PsSem::trait_slot_suffix(ti, match);
@@ -953,7 +953,7 @@ fail:
                 msg = source::ct_scratch_fmt(
                     "type '%s' has an ambiguous constant-key subscript: both field '%s' and 'get(%s)' match; write the field access or 'get(\"%s\")'",
                     label, fname, actual, fname);
-                return diag::ct_DiagBanner::sem_error(srcpos, msg,
+                return diag::DiagBanner::sem_error(srcpos, msg,
                                                 ct_PsUtilNs::path());
             }
             m = self->e->wire.sup->ps_new_node( N_MEMBER);
@@ -980,7 +980,7 @@ fail:
             msg = source::ct_scratch_fmt(
                 "type '%s' has no field '%s'", label, fname);
         }
-        return diag::ct_DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+        return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
     }
 
 }

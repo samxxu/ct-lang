@@ -164,9 +164,9 @@ C 名映射：TokView -> TokView。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：Warn -> Warn。
 
-## ct_AmalgamTrim
+## AmalgamTrim
 
-类型：ct_AmalgamTrim
+类型：AmalgamTrim
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：session
 责任：AmalgamTrim 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：const char *src, int n, struct ct_tr_item *items 等 16 字段。
@@ -182,7 +182,7 @@ C 名映射：Warn -> Warn。
 为什么不是别的模式：不做额外 singleton，生命周期随 AmalgamTrim。
 结构后果：字段保持：const char *src; int n; struct ct_tr_item *items; int cnt; struct ct_tr_names *roots; struct ct_tr_names *calls; struct ct_tr_names *values; int *keep; int *lib; int *drop; int vt_only; int mode; int keep_inline; int vt_changed; struct ct_amal_buf *out; int inited。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_AmalgamTrim -> ct_AmalgamTrim。
+C 名映射：AmalgamTrim -> AmalgamTrim。
 
 ## ct_AmalgamWriterScanNs
 

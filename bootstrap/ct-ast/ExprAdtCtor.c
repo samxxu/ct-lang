@@ -120,8 +120,8 @@ struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
 struct diag_ct_DiagStats;
-struct diag_ct_DiagBanner;
-struct diag_ct_DiagWarn;
+struct diag_DiagBanner;
+struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
 struct grammar_ct_PsOwnHooks;
 struct grammar_ct_PsLeakHooks;
@@ -149,8 +149,8 @@ struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
 struct grammar_ct_ExprPureNs;
 struct grammar_TypeChk;
-struct grammar_ct_ChkPos;
-struct grammar_ct_ChkHost;
+struct grammar_ChkPos;
+struct grammar_ChkHost;
 struct grammar_ct_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
@@ -253,7 +253,7 @@ struct semantics_ct_OwnRet;
 struct semantics_ct_OwnFind;
 struct semantics_ct_OwnClass;
 struct emit_EmitterTry;
-struct program_ct_AbiPlanNs;
+struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
@@ -346,7 +346,7 @@ struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
 struct emit_ct_EmitCfg;
-struct emit_ct_EmitBind;
+struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
@@ -370,7 +370,7 @@ struct build_ct_amal_merge;
 struct build_AmalgamWriter;
 struct build_ct_tr_item;
 struct build_ct_tr_names;
-struct build_ct_AmalgamTrim;
+struct build_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
@@ -379,8 +379,8 @@ struct build_CcOptions;
 struct build_Cache;
 struct program_BuildCtxNs;
 struct program_BuildCtx;
-struct semantics_ct_DiagApiNs;
-struct semantics_ct_DiagWarnNs;
+struct semantics_DiagApiNs;
+struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
 struct semantics_ct_BuildChecksAbiNs;
 struct semantics_ct_BuildChecksNs;
@@ -400,8 +400,8 @@ struct semantics_BndScan;
 struct semantics_BndImports;
 struct semantics_BndTables;
 struct semantics_CheckEntry;
-struct semantics_ct_CheckOpts;
-struct semantics_ct_CheckPoint;
+struct semantics_CheckOpts;
+struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
 struct tir_ct_tnode;
@@ -496,8 +496,8 @@ struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
 struct build_ct_EmitBoundaryRun;
-struct build_ct_EmitBoundaryPlan;
-struct build_ct_EmitBoundaryCfg;
+struct build_EmitBoundaryPlan;
+struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
 struct lir_ct_LwEntryNs1;
 struct lir_ct_LwEntryNs2;
@@ -608,7 +608,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_Box_member_deref(void *self
         if (in_layer)         {
             return 0;
         }
-        return ct_diag_ct_DiagBanner_sem_error(srcpos, "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(srcpos, "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()", ct_grammar_ct_PsUtilNs_path());
     }
     pn = ct_grammar_ParseSupport_ps_new_node(_self->e->wire.sup, ((stars > 0) ? N_ARROW : N_MEMBER));
     if (pn < 0)     {
@@ -740,35 +740,35 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) 
     nline = ct_lex_TokenStream_line(&_self->e->wire.stream);
     ncol = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
     if (_self->e->slices.types->static_init)     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body", ct_grammar_ct_PsUtilNs_path());
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
     if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{")))     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'", ct_grammar_ct_PsUtilNs_path());
     }
     if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->e->slices.type_parse, (&tbuf)) != 0)     {
         return (-1);
     }
     if (strncmp(tbuf, "struct ", 7) != 0)     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' only accepts a named struct type; scalars, pointers, arrays, unions, enums and built-in handles are not boxed", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' only accepts a named struct type; scalars, pointers, arrays, unions, enums and built-in handles are not boxed", ct_grammar_ct_PsUtilNs_path());
     }
     base = (tbuf + 7);
     if (((strchr(base, '*') || strchr(base, '[')) || strchr(base, '<')))     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed", ct_grammar_ct_PsUtilNs_path());
     }
     struct symbols_AdtTable * w11_adt_296 = ct_symbols_Symbols_adt(_self->e->wire.sym);
     si = w11_adt_296->__symbols_structops_vptr->find_struct(w11_adt_296, base);
     if (si < 0)     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' only accepts a named struct type declared in this program", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' only accepts a named struct type declared in this program", ct_grammar_ct_PsUtilNs_path());
     }
     if ((w11_adt_296->__symbols_structops_vptr->struct_at(w11_adt_296, si)->is_template || w11_adt_296->__symbols_structops_vptr->struct_at(w11_adt_296, si)->is_inst))     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value", ct_grammar_ct_PsUtilNs_path());
     }
     if ((((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "MapEntry_", 9) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || (strncmp(base, "U16String", 9) == 0)) || (strncmp(base, "U16Str", 6) == 0)))     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' does not box built-in handles, containers or borrowed views", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new' does not box built-in handles, containers or borrowed views", ct_grammar_ct_PsUtilNs_path());
     }
     if (((strcmp(base, "String") == 0) || (strcmp(base, "Str") == 0)))     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'", ct_grammar_ct_PsUtilNs_path());
     }
     if (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Box", _self->e->modes.cur_unit) < 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "the built-in `Box` layer is missing (set CT_CORE_DIR, or the legacy CT_STD_DIR)");
@@ -778,7 +778,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) 
         if ((!nmsg))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), nmsg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(nline, ncol), nmsg, ct_grammar_ct_PsUtilNs_path());
     }
     {
         int bl = ct_lex_TokenStream_line(&_self->e->wire.stream);
@@ -787,7 +787,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) 
             return (-1);
         }
         if (ct_grammar_ParseSupport_ps_raw_method_call(_self->e->wire.sup, raw))         {
-            return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(bl, bc), "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(bl, bc), "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first", ct_grammar_ct_PsUtilNs_path());
         }
         if (ct_grammar_ct_TypeChkNs_chk_brace_init(tbuf, raw, ct_source_ct_PosNs_new(bl, bc)) != 0)         {
             return (-1);
@@ -974,19 +974,19 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_adt_ctor(void *self) 
         }
     }
     if (adt < 0)     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(tline, tcol), ct_source_ct_scratch_fmt("'%s' is not an ADT", rn), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(tline, tcol), ct_source_ct_scratch_fmt("'%s' is not an ADT", rn), ct_grammar_ct_PsUtilNs_path());
     }
     struct symbols_AdtTable * _ct_tmp30 = ct_symbols_Symbols_adt(_self->e->wire.sym);
     v = _ct_tmp30->regs->adt.__symbols_adtops_vptr->ct_adt_variant(&_ct_tmp30->regs->adt, adt, vname);
     if (v < 0)     {
         struct symbols_AdtTable * _ct_tmp31 = ct_symbols_Symbols_adt(_self->e->wire.sym);
         adts = _ct_tmp31->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp31->regs->adt, (&nadts));
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(vline, vcol), ct_source_ct_scratch_fmt("unknown variant '%s' of ADT '%s'", vname, adts[adt].name), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(vline, vcol), ct_source_ct_scratch_fmt("unknown variant '%s' of ADT '%s'", vname, adts[adt].name), ct_grammar_ct_PsUtilNs_path());
     }
     if ((!((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "("))))     {
         struct symbols_AdtTable * _ct_tmp32 = ct_symbols_Symbols_adt(_self->e->wire.sym);
         adts = _ct_tmp32->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp32->regs->adt, (&nadts));
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), ct_source_ct_scratch_fmt("expected '(' after '%s.%s'", adts[adt].name, vname), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), ct_source_ct_scratch_fmt("expected '(' after '%s.%s'", adts[adt].name, vname), ct_grammar_ct_PsUtilNs_path());
     }
     args = _self->e->__grammar_exprqualargsops_vptr->parse_args(_self->e);
     if (args < 0)     {
@@ -1003,7 +1003,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_adt_ctor(void *self) 
         nargs++;
     }
     if (nargs != nfields)     {
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(tline, tcol), ct_source_ct_scratch_fmt("'%s.%s' takes %d argument%s, but %d given", adts[adt].name, vname, nfields, ((nfields == 1) ? "" : "s"), nargs), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(tline, tcol), ct_source_ct_scratch_fmt("'%s.%s' takes %d argument%s, but %d given", adts[adt].name, vname, nfields, ((nfields == 1) ? "" : "s"), nargs), ct_grammar_ct_PsUtilNs_path());
     }
     if (ct_grammar_ct_ExprPureNs_bind_conv_on())     {
         int cprev = (-1);
@@ -1080,7 +1080,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_adt_ctor(void *self) 
         }
         aline = (((ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_line[(ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tline);
         acol = (((ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_col[(ct_grammar_ct_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tcol);
-        return ct_diag_ct_DiagBanner_sem_error(ct_source_ct_PosNs_new(aline, acol), ct_source_ct_scratch_fmt("argument %d of '%s.%s': expected '%s', got '%s'", (k + 1), adts[adt].name, vname, adts[adt].variants[v].fields[k].type, aty), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(aline, acol), ct_source_ct_scratch_fmt("argument %d of '%s.%s': expected '%s', got '%s'", (k + 1), adts[adt].name, vname, adts[adt].variants[v].fields[k].type, aty), ct_grammar_ct_PsUtilNs_path());
     }
     n = ct_grammar_ParseSupport_ps_new_node(_self->e->wire.sup, N_ADTCTOR);
     if (n < 0)     {
