@@ -192,19 +192,19 @@ struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
-struct grammar_ct_PsOwnHooks;
+struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
-struct grammar_ct_PsMemProbe;
-struct grammar_ct_PsTyHooks;
-struct grammar_ct_PsTyExtra;
-struct grammar_ct_PsSem;
+struct grammar_PsMemProbe;
+struct grammar_PsTyHooks;
+struct grammar_PsTyExtra;
+struct grammar_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
-struct grammar_ct_PsOwnNs;
-struct grammar_ct_PsLeakNs;
-struct grammar_ct_PsProbeNs;
+struct grammar_PsOwnNs;
+struct grammar_PsLeakNs;
+struct grammar_PsProbeNs;
 struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
@@ -734,7 +734,7 @@ int ct_grammar_Expr_bind_conv_inherent_text(struct grammar_Expr *self, const cha
     if (np != 0)     {
         return (-3);
     }
-    pooled = ct_grammar_ct_PsSem_inst_method_ret_text(ibase, method);
+    pooled = ct_grammar_PsSem_inst_method_ret_text(ibase, method);
     if ((!pooled))     {
         pooled = (*ct_ast_Arena_node(_self->wire.arena, m)).text;
     }

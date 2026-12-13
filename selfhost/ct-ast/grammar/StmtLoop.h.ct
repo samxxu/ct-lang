@@ -461,7 +461,7 @@ impl StmtLoop for StmtLoopHost {
             }
         }
         self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth + 1;
-        if (self->e->jump_push(ct_PsOwnNs::nowner(), ct_PsOwnNs::nowner()) != 0) {
+        if (self->e->jump_push(PsOwnNs::nowner(), PsOwnNs::nowner()) != 0) {
             self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth - 1;
             self->e->wire.sup->ps_pop_scope();
             return -1;
@@ -657,7 +657,7 @@ impl StmtLoop for StmtLoopHost {
             }
         }
         self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth + 1;
-        if (self->e->jump_push(ct_PsOwnNs::nowner(), ct_PsOwnNs::nowner()) != 0) {
+        if (self->e->jump_push(PsOwnNs::nowner(), PsOwnNs::nowner()) != 0) {
             self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
             self->e->wire.sup->ps_pop_scope();
             return -1;

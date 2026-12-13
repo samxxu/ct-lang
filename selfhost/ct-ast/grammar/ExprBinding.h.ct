@@ -180,7 +180,7 @@ pub int bind_conv_inherent_text( const char *stype, const char *method, const ch
         for (pi = (*self->wire.arena->node(m)).a; pi > 0; pi = (*self->wire.arena->node(pi)).next) np++;
     }
     if (np != 0) return -3;
-    pooled = ct_PsSem::inst_method_ret_text(ibase, method);
+    pooled = PsSem::inst_method_ret_text(ibase, method);
     if (!pooled) pooled = (*self->wire.arena->node(m)).text;
     if (!pooled) return -1;
     if (ret) *ret = pooled;

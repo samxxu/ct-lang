@@ -68,16 +68,16 @@ C 名映射：ParserWire -> ParserWire。
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsDiag 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：const char *errmsg, char errfile[1024], int errline 等 8 字段。
-不变量：8 个字段由 ct_PsSem 方法写；外部只读。
-状态归属：ct_PsSem。
-生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
-依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
+不变量：8 个字段由 PsSem 方法写；外部只读。
+状态归属：PsSem。
+生命周期：随 PsSem；会话型由 parse 入口重置，行型随池。
+依赖及注入：由 PsSem 注入；不反向拥有 Arena/Lexer。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 ct_PsSem；view 只读。
+变化点：保持 row；写者收回 PsSem；view 只读。
 模式：row（解析期数据）。
-为什么是它：PsDiag 的职责单一，放在 ct_PsSem 下可共享 parse 上下文。
+为什么是它：PsDiag 的职责单一，放在 PsSem 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
+为什么不是别的模式：不做额外 singleton，生命周期随 PsSem。
 结构后果：字段保持：const char *errmsg; char errfile[1024]; int errline; int errcol; int diag_json; int diag_json_stderr; char errcode[32]; int diag_codes。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：PsDiag -> PsDiag。
@@ -88,16 +88,16 @@ C 名映射：PsDiag -> PsDiag。
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsFlags 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：int *slice_used, int map_sig, Vec<char *> map_headers 等 8 字段。
-不变量：8 个字段由 ct_PsSem 方法写；外部只读，计数与容量成对。
-状态归属：ct_PsSem。
-生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
-依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
+不变量：8 个字段由 PsSem 方法写；外部只读，计数与容量成对。
+状态归属：PsSem。
+生命周期：随 PsSem；会话型由 parse 入口重置，行型随池。
+依赖及注入：由 PsSem 注入；不反向拥有 Arena/Lexer。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 ct_PsSem；view 只读。
+变化点：保持 row；写者收回 PsSem；view 只读。
 模式：row（解析期数据）。
-为什么是它：PsFlags 的职责单一，放在 ct_PsSem 下可共享 parse 上下文。
+为什么是它：PsFlags 的职责单一，放在 PsSem 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
+为什么不是别的模式：不做额外 singleton，生命周期随 PsSem。
 结构后果：字段保持：int *slice_used; int map_sig; Vec<char *> map_headers; char *raw; int rawcap; int builtin_map_used; int has_stmt_expr; int has_agginit。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：PsFlags -> PsFlags。
@@ -108,56 +108,56 @@ C 名映射：PsFlags -> PsFlags。
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsLeakHooks 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：void *env, int (*leak_active)(void *env), void (*set_leak_active)(void *env, int v) 等 11 字段。
-不变量：11 个字段由 ct_PsSem 方法写；外部只读。
-状态归属：ct_PsSem。
-生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
-依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
+不变量：11 个字段由 PsSem 方法写；外部只读。
+状态归属：PsSem。
+生命周期：随 PsSem；会话型由 parse 入口重置，行型随池。
+依赖及注入：由 PsSem 注入；不反向拥有 Arena/Lexer。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 ct_PsSem；view 只读。
+变化点：保持 row；写者收回 PsSem；view 只读。
 模式：row（解析期数据）。
-为什么是它：PsLeakHooks 的职责单一，放在 ct_PsSem 下可共享 parse 上下文。
+为什么是它：PsLeakHooks 的职责单一，放在 PsSem 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
+为什么不是别的模式：不做额外 singleton，生命周期随 PsSem。
 结构后果：字段保持：void *env; int (*leak_active)(void *env); void (*set_leak_active)(void *env, int v); int (*leak_frame)(void *env); void (*set_leak_frame)(void *env, int v); void (*set_leak_impl)(void *env, int v); int (*ret_owned)(void *env); void (*set_ret_owned)(void *env, int v); int (*leak_decl)(void *env, int n); int (*leak_scope)(void *env, int from, int to); int (*leak_assign)(void *env, int n)。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：PsLeakHooks -> PsLeakHooks。
 
-## ct_PsLeakNs
+## PsLeakNs
 
-类型：ct_PsLeakNs
+类型：PsLeakNs
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：namespace
-责任：ct_PsLeakNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PsLeakNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
+依赖及注入：由 PsSem 注入；不反向拥有 Arena/Lexer。
 对外接口：leak_active; set_leak_active; leak_frame; set_leak_frame; set_leak_impl; ret_owned; set_ret_owned; leak_return; leak_delete。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：PsLeakNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
+为什么不是别的模式：不做额外 singleton，生命周期随 PsSem。
 结构后果：0 字段（空结构体/占位）。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_PsLeakNs -> ct_PsLeakNs。
+C 名映射：PsLeakNs -> PsLeakNs。
 
-## ct_PsMemProbe
+## PsMemProbe
 
-类型：ct_PsMemProbe
+类型：PsMemProbe
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsMemProbe 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：void *env, int (*in_builtin_layer)(void *env), int (*in_layer_file)(void *env, const char *base) 等 10 字段。
-不变量：10 个字段由 ct_PsSem 方法写；外部只读。
-状态归属：ct_PsSem。
-生命周期：随 ct_PsSem；会话型由 parse 入口重置，行型随池。
-依赖及注入：由 ct_PsSem 注入；不反向拥有 Arena/Lexer。
+不变量：10 个字段由 PsSem 方法写；外部只读。
+状态归属：PsSem。
+生命周期：随 PsSem；会话型由 parse 入口重置，行型随池。
+依赖及注入：由 PsSem 注入；不反向拥有 Arena/Lexer。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 ct_PsSem；view 只读。
+变化点：保持 row；写者收回 PsSem；view 只读。
 模式：row（解析期数据）。
-为什么是它：PsMemProbe 的职责单一，放在 ct_PsSem 下可共享 parse 上下文。
+为什么是它：PsMemProbe 的职责单一，放在 PsSem 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_PsSem。
+为什么不是别的模式：不做额外 singleton，生命周期随 PsSem。
 结构后果：字段保持：void *env; int (*in_builtin_layer)(void *env); int (*in_layer_file)(void *env, const char *base); int (*fail)(void *env, const char *msg); const char *(*last_error)(void *env); int (*expr_mentions)(void *env, int e, const char *name); int (*expr_returns)(void *env, int e, const char *name); int (*leak_return)(void *env, int ret, int conditional, int line); int (*leak_delete)(void *env, int e); void (*set_nowner)(void *env, int v)。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_PsMemProbe -> ct_PsMemProbe。
+C 名映射：PsMemProbe -> PsMemProbe。

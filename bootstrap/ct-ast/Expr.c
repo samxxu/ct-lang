@@ -216,19 +216,19 @@ struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
-struct grammar_ct_PsOwnHooks;
+struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
-struct grammar_ct_PsMemProbe;
-struct grammar_ct_PsTyHooks;
-struct grammar_ct_PsTyExtra;
-struct grammar_ct_PsSem;
+struct grammar_PsMemProbe;
+struct grammar_PsTyHooks;
+struct grammar_PsTyExtra;
+struct grammar_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
-struct grammar_ct_PsOwnNs;
-struct grammar_ct_PsLeakNs;
-struct grammar_ct_PsProbeNs;
+struct grammar_PsOwnNs;
+struct grammar_PsLeakNs;
+struct grammar_PsProbeNs;
 struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
@@ -5488,7 +5488,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprMemberOps_pf_call_inherent(void
         }
     }
     {
-        const char * retm = ct_grammar_ct_PsSem_inst_method_ret_text(ibase, fname);
+        const char * retm = ct_grammar_PsSem_inst_method_ret_text(ibase, fname);
         {
             const char * subbase = ibase;
             if ((fname && (((strcmp(fname, "set") == 0) || (strcmp(fname, "set_ok") == 0)) || (strcmp(fname, "set_err") == 0))))             {
@@ -5829,7 +5829,7 @@ static int ct_grammar_ct_ExprPostfix_grammar_ExprPostfixTailOps_pf_member_field(
     if (((!arrow) && (_self->scan->__grammar_exprscanops_vptr->member_recv_check(_self->scan, n, fname, ct_source_PosNs_new(mline, mcol)) != 0)))     {
         return (-1);
     }
-    if (((strcmp(fname, "ptr") == 0) && (!(((ct_grammar_ct_PsProbeNs_in_layer_file("Str.h.ct") || ct_grammar_ct_PsProbeNs_in_layer_file("String.h.ct")) || ct_grammar_ct_PsProbeNs_in_layer_file("U16Str.h.ct")) || ct_grammar_ct_PsProbeNs_in_layer_file("U16String.h.ct")))))     {
+    if (((strcmp(fname, "ptr") == 0) && (!(((ct_grammar_PsProbeNs_in_layer_file("Str.h.ct") || ct_grammar_PsProbeNs_in_layer_file("String.h.ct")) || ct_grammar_PsProbeNs_in_layer_file("U16Str.h.ct")) || ct_grammar_PsProbeNs_in_layer_file("U16String.h.ct")))))     {
         const char * rty = "";
         if (ct_grammar_ParseSupport_ps_expr_type_text(h_expr->wire.sup, n, (&rty)) == 0)         {
             const char * rp = rty;
@@ -7957,7 +7957,7 @@ static int ct_grammar_Expr_grammar_ExprQualArgsOps_pp_static_call(void *self, co
         return (-1);
     }
     if (inst)     {
-        const char * sret = ct_grammar_ct_PsSem_inst_method_ret_text(ibase, sm);
+        const char * sret = ct_grammar_PsSem_inst_method_ret_text(ibase, sm);
         if ((sret && strchr(sret, '<')))         {
             char * res = (char *)(malloc(TEXT_LIMIT));
             if (res)             {

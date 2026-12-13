@@ -183,19 +183,19 @@ struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
-struct grammar_ct_PsOwnHooks;
+struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
-struct grammar_ct_PsMemProbe;
-struct grammar_ct_PsTyHooks;
-struct grammar_ct_PsTyExtra;
-struct grammar_ct_PsSem;
+struct grammar_PsMemProbe;
+struct grammar_PsTyHooks;
+struct grammar_PsTyExtra;
+struct grammar_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
-struct grammar_ct_PsOwnNs;
-struct grammar_ct_PsLeakNs;
-struct grammar_ct_PsProbeNs;
+struct grammar_PsOwnNs;
+struct grammar_PsLeakNs;
+struct grammar_PsProbeNs;
 struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
@@ -1596,7 +1596,7 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclOps_parse_namespace(void *se
         goto done;
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->p->wire.sup);
-    if (ct_grammar_ct_PsProbeNs_in_builtin_layer())     {
+    if (ct_grammar_PsProbeNs_in_builtin_layer())     {
         goto done;
     }
     if ((prefix && prefix[0]))     {
@@ -1963,14 +1963,14 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_parse_trait_body(void 
     save_ret = ct_symbols_Symbols_ctx(h_p->wire.sym)->ret_type;
     ct_symbols_Symbols_ctx(h_p->wire.sym)->ret_type = ret;
     ct_symbols_Symbols_ctx(h_p->wire.sym)->trait_default = ct_symbols_Symbols_adt(h_p->wire.sym)->traits[ti].name;
-    ct_grammar_ct_PsLeakNs_set_leak_active(1);
-    ct_grammar_ct_PsLeakNs_set_leak_frame((ct_symbols_Symbols_scope(h_p->wire.sym)->nscope + 1));
-    ct_grammar_ct_PsLeakNs_set_leak_impl(1);
+    ct_grammar_PsLeakNs_set_leak_active(1);
+    ct_grammar_PsLeakNs_set_leak_frame((ct_symbols_Symbols_scope(h_p->wire.sym)->nscope + 1));
+    ct_grammar_PsLeakNs_set_leak_impl(1);
     h_p->wire.st->slices.control->__grammar_stmtcontrol_vptr->func_begin(h_p->wire.st->slices.control);
     body = h_p->wire.st->__grammar_stmtops_vptr->parse_block(h_p->wire.st);
-    ct_grammar_ct_PsLeakNs_set_leak_active(0);
-    ct_grammar_ct_PsLeakNs_set_leak_frame((-1));
-    ct_grammar_ct_PsLeakNs_set_leak_impl(0);
+    ct_grammar_PsLeakNs_set_leak_active(0);
+    ct_grammar_PsLeakNs_set_leak_frame((-1));
+    ct_grammar_PsLeakNs_set_leak_impl(0);
     ct_symbols_Symbols_ctx(h_p->wire.sym)->ret_type = save_ret;
     ct_symbols_Symbols_ctx(h_p->wire.sym)->trait_default = save_trait;
     ct_grammar_ParseSupport_ps_pop_scope(h_p->wire.sup);
@@ -5691,10 +5691,10 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
     }
     ct_symbols_Symbols_ctx(_self->wire.sym)->ret_type = ret;
     _self->scratch.cur_func = name;
-    ct_grammar_ct_PsLeakNs_set_leak_active(1);
-    ct_grammar_ct_PsLeakNs_set_leak_frame((ct_symbols_Symbols_scope(_self->wire.sym)->nscope + 1));
-    ct_grammar_ct_PsLeakNs_set_leak_impl(0);
-    ct_grammar_ct_PsLeakNs_set_ret_owned(0);
+    ct_grammar_PsLeakNs_set_leak_active(1);
+    ct_grammar_PsLeakNs_set_leak_frame((ct_symbols_Symbols_scope(_self->wire.sym)->nscope + 1));
+    ct_grammar_PsLeakNs_set_leak_impl(0);
+    ct_grammar_PsLeakNs_set_ret_owned(0);
     _self->wire.st->slices.control->__grammar_stmtcontrol_vptr->func_begin(_self->wire.st->slices.control);
     if (is_generic)     {
         _self->wire.ex->slices.instantiate->in_generic = 1;
@@ -5722,8 +5722,8 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
     if (is_generic)     {
         ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->in_generic_bound = "";
     }
-    ct_grammar_ct_PsLeakNs_set_leak_active(0);
-    ct_grammar_ct_PsLeakNs_set_leak_frame((-1));
+    ct_grammar_PsLeakNs_set_leak_active(0);
+    ct_grammar_PsLeakNs_set_leak_frame((-1));
     _self->scratch.cur_func = "";
     ct_symbols_Symbols_ctx(_self->wire.sym)->ret_type = "";
     if (b < 0)     {
@@ -5747,7 +5747,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
     if (attr >= 0)     {
         w11_fns_99->__symbols_fnops_vptr->fn_at(w11_fns_99, fi)->attr = attr;
     }
-    w11_fns_99->__symbols_fnops_vptr->fn_at(w11_fns_99, fi)->ret_owned = ct_grammar_ct_PsLeakNs_ret_owned();
+    w11_fns_99->__symbols_fnops_vptr->fn_at(w11_fns_99, fi)->ret_owned = ct_grammar_PsLeakNs_ret_owned();
     w11_fns_99->__symbols_fnops_vptr->fn_at(w11_fns_99, fi)->variadic = _self->scratch.variadic;
     w11_fns_99->__symbols_fnops_vptr->fn_at(w11_fns_99, fi)->line = func_line;
     if (is_generic)     {
@@ -6147,7 +6147,7 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_record_def(void *s
         if (ct_grammar_ParseSupport_ps_claim_type_name(_self->wire.sup, name, qname, 1) != 0)         {
             return (-1);
         }
-        if (((!ct_grammar_ct_PsProbeNs_in_builtin_layer()) && (((strcmp(name, "Vec") == 0) || (strcmp(name, "Map") == 0)) || (strcmp(name, "MapEntry") == 0))))         {
+        if (((!ct_grammar_PsProbeNs_in_builtin_layer()) && (((strcmp(name, "Vec") == 0) || (strcmp(name, "Map") == 0)) || (strcmp(name, "MapEntry") == 0))))         {
             char msg[MAX_TEXT * 2];
             snprintf(msg, sizeof(msg), "'%s' is a built-in type and cannot be redeclared", name);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(struct_line, 1), msg, ct_grammar_ct_PsUtilNs_path());
@@ -6910,7 +6910,7 @@ static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_trait(void *self, int
     }
     discard = 0;
     if (((strcmp(name, "Drop") == 0) || (strcmp(name, "Handback") == 0)))     {
-        if (ct_grammar_ct_PsProbeNs_in_layer_file("Vec.h.ct"))         {
+        if (ct_grammar_PsProbeNs_in_layer_file("Vec.h.ct"))         {
             discard = 1;
         }
         else         {
@@ -7284,14 +7284,14 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl(void *self, int
         if ((!_self->scratch.cur_func))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
-        ct_grammar_ct_PsLeakNs_set_leak_active(1);
-        ct_grammar_ct_PsLeakNs_set_leak_frame((ct_symbols_Symbols_scope(_self->wire.sym)->nscope + 1));
-        ct_grammar_ct_PsLeakNs_set_leak_impl(1);
+        ct_grammar_PsLeakNs_set_leak_active(1);
+        ct_grammar_PsLeakNs_set_leak_frame((ct_symbols_Symbols_scope(_self->wire.sym)->nscope + 1));
+        ct_grammar_PsLeakNs_set_leak_impl(1);
         _self->wire.st->slices.control->__grammar_stmtcontrol_vptr->func_begin(_self->wire.st->slices.control);
         body = _self->wire.st->__grammar_stmtops_vptr->parse_block(_self->wire.st);
-        ct_grammar_ct_PsLeakNs_set_leak_active(0);
-        ct_grammar_ct_PsLeakNs_set_leak_frame((-1));
-        ct_grammar_ct_PsLeakNs_set_leak_impl(0);
+        ct_grammar_PsLeakNs_set_leak_active(0);
+        ct_grammar_PsLeakNs_set_leak_frame((-1));
+        ct_grammar_PsLeakNs_set_leak_impl(0);
         _self->scratch.cur_func = "";
         ct_symbols_Symbols_ctx(_self->wire.sym)->ret_type = "";
         if (body < 0)         {
@@ -7510,14 +7510,14 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl_inherent(void *
         if ((!_self->scratch.cur_func))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
-        ct_grammar_ct_PsLeakNs_set_leak_active(1);
-        ct_grammar_ct_PsLeakNs_set_leak_frame((ct_symbols_Symbols_scope(_self->wire.sym)->nscope + 1));
-        ct_grammar_ct_PsLeakNs_set_leak_impl(1);
+        ct_grammar_PsLeakNs_set_leak_active(1);
+        ct_grammar_PsLeakNs_set_leak_frame((ct_symbols_Symbols_scope(_self->wire.sym)->nscope + 1));
+        ct_grammar_PsLeakNs_set_leak_impl(1);
         _self->wire.st->slices.control->__grammar_stmtcontrol_vptr->func_begin(_self->wire.st->slices.control);
         body = _self->wire.st->__grammar_stmtops_vptr->parse_block(_self->wire.st);
-        ct_grammar_ct_PsLeakNs_set_leak_active(0);
-        ct_grammar_ct_PsLeakNs_set_leak_frame((-1));
-        ct_grammar_ct_PsLeakNs_set_leak_impl(0);
+        ct_grammar_PsLeakNs_set_leak_active(0);
+        ct_grammar_PsLeakNs_set_leak_frame((-1));
+        ct_grammar_PsLeakNs_set_leak_impl(0);
         _self->scratch.cur_func = "";
         ct_symbols_Symbols_ctx(_self->wire.sym)->ret_type = "";
         if (body < 0)         {
@@ -7761,14 +7761,14 @@ static int ct_grammar_Parser_grammar_ParseImplInstOps_parse_impl_inst(void *self
         if ((!_self->scratch.cur_func))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
-        ct_grammar_ct_PsLeakNs_set_leak_active(1);
-        ct_grammar_ct_PsLeakNs_set_leak_frame((ct_symbols_Symbols_scope(_self->wire.sym)->nscope + 1));
-        ct_grammar_ct_PsLeakNs_set_leak_impl(1);
+        ct_grammar_PsLeakNs_set_leak_active(1);
+        ct_grammar_PsLeakNs_set_leak_frame((ct_symbols_Symbols_scope(_self->wire.sym)->nscope + 1));
+        ct_grammar_PsLeakNs_set_leak_impl(1);
         _self->wire.st->slices.control->__grammar_stmtcontrol_vptr->func_begin(_self->wire.st->slices.control);
         body = _self->wire.st->__grammar_stmtops_vptr->parse_block(_self->wire.st);
-        ct_grammar_ct_PsLeakNs_set_leak_active(0);
-        ct_grammar_ct_PsLeakNs_set_leak_frame((-1));
-        ct_grammar_ct_PsLeakNs_set_leak_impl(0);
+        ct_grammar_PsLeakNs_set_leak_active(0);
+        ct_grammar_PsLeakNs_set_leak_frame((-1));
+        ct_grammar_PsLeakNs_set_leak_impl(0);
         _self->scratch.cur_func = "";
         ct_symbols_Symbols_ctx(_self->wire.sym)->ret_type = "";
         if (body < 0)         {

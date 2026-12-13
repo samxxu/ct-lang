@@ -4,7 +4,7 @@
  * The parser asks semantics a narrow set of questions while it parses: the
  * `own`/leak ledger, the expression type and the initializer rewrite.  Those
  * calls used to be `grammar -> semantics` imports.  Grammar now owns the ABI
- * (`ct_PsSem` in grammar/ParseSupport.h.ct) and this unit supplies the
+ * (`PsSem` in grammar/ParseSupport.h.ct) and this unit supplies the
  * implementation: the adapters below cast the opaque `void *env` back to the
  * session type and the table is bound once from the composition root
  * (`main.ct`).  The compile-time edge is therefore gone in both directions
@@ -37,67 +37,67 @@ pub struct PeEntry {
 }
 
 /* -- own ledger ---------------------------------------------------------- */
-/* ct-free: callback -- ct_PsOwnHooks.own_reserve C callback */
+/* ct-free: callback -- PsOwnHooks.own_reserve C callback */
 static int sem_own_reserve(void *env, int n)
 {
     return ((struct Memory *)env)->own_reserve(n);
 }
 
-/* ct-free: callback -- ct_PsOwnHooks.mark_owned C callback */
+/* ct-free: callback -- PsOwnHooks.mark_owned C callback */
 static int sem_mark_owned(void *env, int n, int line)
 {
     return ((struct Memory *)env)->mark_owned(n, line);
 }
 
-/* ct-free: callback -- ct_PsOwnHooks.own_decl C callback */
+/* ct-free: callback -- PsOwnHooks.own_decl C callback */
 static int sem_own_decl(void *env, int i)
 {
     return ((struct Memory *)env)->own_decl(i);
 }
 
-/* ct-free: callback -- ct_PsOwnHooks.set_own_decl C callback */
+/* ct-free: callback -- PsOwnHooks.set_own_decl C callback */
 static void sem_set_own_decl(void *env, int i, int v)
 {
     ((struct Memory *)env)->set_own_decl(i, v);
 }
 
-/* ct-free: callback -- ct_PsOwnHooks.own_kind C callback */
+/* ct-free: callback -- PsOwnHooks.own_kind C callback */
 static int sem_own_kind(void *env, int i)
 {
     return ((struct Memory *)env)->own_kind(i);
 }
 
-/* ct-free: callback -- ct_PsOwnHooks.set_own_kind C callback */
+/* ct-free: callback -- PsOwnHooks.set_own_kind C callback */
 static void sem_set_own_kind(void *env, int i, int v)
 {
     ((struct Memory *)env)->set_own_kind(i, v);
 }
 
-/* ct-free: callback -- ct_PsOwnHooks.own_var C callback */
+/* ct-free: callback -- PsOwnHooks.own_var C callback */
 static int sem_own_var(void *env, int i)
 {
     return ((struct Memory *)env)->own_var(i);
 }
 
-/* ct-free: callback -- ct_PsOwnHooks.set_own_var C callback */
+/* ct-free: callback -- PsOwnHooks.set_own_var C callback */
 static void sem_set_own_var(void *env, int i, int v)
 {
     ((struct Memory *)env)->set_own_var(i, v);
 }
 
-/* ct-free: callback -- ct_PsOwnHooks.own_base C callback */
+/* ct-free: callback -- PsOwnHooks.own_base C callback */
 static int sem_own_base(void *env, int i)
 {
     return ((struct Memory *)env)->own_base(i);
 }
 
-/* ct-free: callback -- ct_PsOwnHooks.set_own_base C callback */
+/* ct-free: callback -- PsOwnHooks.set_own_base C callback */
 static void sem_set_own_base(void *env, int i, int v)
 {
     ((struct Memory *)env)->set_own_base(i, v);
 }
 
-/* ct-free: callback -- ct_PsOwnHooks.nowner C callback */
+/* ct-free: callback -- PsOwnHooks.nowner C callback */
 static int sem_nowner(void *env)
 {
     return ((struct Memory *)env)->nowner();
@@ -168,170 +168,170 @@ static int sem_leak_assign(void *env, int n)
 }
 
 /* -- probe --------------------------------------------------------------- */
-/* ct-free: callback -- ct_PsMemProbe.in_builtin_layer C callback */
+/* ct-free: callback -- PsMemProbe.in_builtin_layer C callback */
 static int sem_in_builtin_layer(void *env)
 {
     return ((struct Memory *)env)->in_builtin_layer();
 }
 
-/* ct-free: callback -- ct_PsMemProbe.in_layer_file C callback */
+/* ct-free: callback -- PsMemProbe.in_layer_file C callback */
 static int sem_in_layer_file(void *env, const char *base)
 {
     struct Memory *m = (struct Memory *)env;
     return m->in_layer_file(base);
 }
 
-/* ct-free: callback -- ct_PsMemProbe.fail C callback */
+/* ct-free: callback -- PsMemProbe.fail C callback */
 static int sem_fail(void *env, const char *msg)
 {
     struct Memory *m = (struct Memory *)env;
     return m->fail(msg);
 }
 
-/* ct-free: callback -- ct_PsMemProbe.last_error C callback */
+/* ct-free: callback -- PsMemProbe.last_error C callback */
 static const char *sem_last_error(void *env)
 {
     struct Memory *m = (struct Memory *)env;
     return m->last_error();
 }
 
-/* ct-free: callback -- ct_PsMemProbe.expr_mentions C callback */
+/* ct-free: callback -- PsMemProbe.expr_mentions C callback */
 static int sem_expr_mentions(void *env, int e, const char *name)
 {
     struct Memory *m = (struct Memory *)env;
     return m->expr_mentions(e, name);
 }
 
-/* ct-free: callback -- ct_PsMemProbe.expr_returns C callback */
+/* ct-free: callback -- PsMemProbe.expr_returns C callback */
 static int sem_expr_returns(void *env, int e, const char *name)
 {
     struct Memory *m = (struct Memory *)env;
     return m->expr_returns(e, name);
 }
 
-/* ct-free: callback -- ct_PsMemProbe.leak_return C callback */
+/* ct-free: callback -- PsMemProbe.leak_return C callback */
 static int sem_leak_return(void *env, int ret, int conditional, int line)
 {
     struct Memory *m = (struct Memory *)env;
     return m->leak_return(ret, conditional, line);
 }
 
-/* ct-free: callback -- ct_PsMemProbe.leak_delete C callback */
+/* ct-free: callback -- PsMemProbe.leak_delete C callback */
 static int sem_leak_delete(void *env, int e)
 {
     struct Memory *m = (struct Memory *)env;
     return m->leak_delete(e);
 }
 
-/* ct-free: callback -- ct_PsMemProbe.set_nowner C callback */
+/* ct-free: callback -- PsMemProbe.set_nowner C callback */
 static void sem_set_nowner(void *env, int v)
 {
     ((struct Memory *)env)->set_nowner(v);
 }
 
 /* -- type inference ------------------------------------------------------ */
-/* ct-free: callback -- ct_PsTyHooks.expr_type_text C callback */
+/* ct-free: callback -- PsTyHooks.expr_type_text C callback */
 static int sem_expr_type_text(void *env, int n, const char **out)
 {
     return ct_TypeInferQuery::tc_expr_type_text((struct TypeCheck *)env, n, out);
 }
 
-/* ct-free: callback -- ct_PsTyHooks.expr_type C callback */
+/* ct-free: callback -- PsTyHooks.expr_type C callback */
 static int sem_expr_type(void *env, int n, char *out, int cap)
 {
     return ct_TypeInferQuery::tc_expr_type((struct TypeCheck *)env, n, out, cap);
 }
 
-/* ct-free: callback -- ct_PsTyHooks.expr_ctype C callback */
+/* ct-free: callback -- PsTyHooks.expr_ctype C callback */
 static int sem_expr_ctype(void *env, int n, char *out, int cap)
 {
     return ct_TypeInferQuery::tc_expr_ctype((struct TypeCheck *)env, n, out, cap);
 }
 
-/* ct-free: callback -- ct_PsTyHooks.expr_ctype_text C callback */
+/* ct-free: callback -- PsTyHooks.expr_ctype_text C callback */
 static int sem_expr_ctype_text(void *env, int n, const char **out)
 {
     return ct_TypeInferNodeExtra::tc_expr_ctype_text((struct TypeCheck *)env, n, out);
 }
 
-/* ct-free: callback -- ct_PsTyHooks.is_iface_type C callback */
+/* ct-free: callback -- PsTyHooks.is_iface_type C callback */
 static int sem_is_iface_type(void *env, const char *type, char *tout, int tcap)
 {
     return ct_TypeInferIface::tc_is_iface_type((struct TypeCheck *)env, type, tout, tcap);
 }
 
-/* ct-free: callback -- ct_PsTyHooks.is_iface_type_text C callback */
+/* ct-free: callback -- PsTyHooks.is_iface_type_text C callback */
 static int sem_is_iface_type_text(void *env, const char *type, const char **tout)
 {
     return ct_TypeInferIface::tc_is_iface_type_text((struct TypeCheck *)env, type, tout);
 }
 
-/* ct-free: callback -- ct_PsTyHooks.iface_ref_type C callback */
+/* ct-free: callback -- PsTyHooks.iface_ref_type C callback */
 static int sem_iface_ref_type(void *env, const char *type, char *tout, int tcap, int *is_ptr)
 {
     return ct_TypeInferIface::tc_iface_ref_type((struct TypeCheck *)env, type, tout, tcap, is_ptr);
 }
 
-/* ct-free: callback -- ct_PsTyHooks.iface_ref_type_text C callback */
+/* ct-free: callback -- PsTyHooks.iface_ref_type_text C callback */
 static int sem_iface_ref_type_text(void *env, const char *type, const char **tout, int *is_ptr)
 {
     return ct_TypeInferIface::tc_iface_ref_type_text((struct TypeCheck *)env, type, tout, is_ptr);
 }
 
 /* -- inference extras and the initializer rewrite ------------------------ */
-/* ct-free: callback -- ct_PsTyExtra.maybe_box C callback */
+/* ct-free: callback -- PsTyExtra.maybe_box C callback */
 static int sem_maybe_box(void *env, int n, const char *trait, int addr)
 {
     return ct_TypeInferBox::tc_maybe_box((struct TypeCheck *)env, n, trait, addr);
 }
 
-/* ct-free: callback -- ct_PsTyExtra.last_error C callback */
+/* ct-free: callback -- PsTyExtra.last_error C callback */
 static const char *sem_tc_last_error(void *env)
 {
     return TypeCheck::tc_last_error((struct TypeCheck *)env);
 }
 
-/* ct-free: callback -- ct_PsTyExtra.inst_method_ret_text C callback */
+/* ct-free: callback -- PsTyExtra.inst_method_ret_text C callback */
 static const char *sem_inst_method_ret_text(void *env, const char *ibase, const char *fname)
 {
     return ct_TypeInferIface::tc_inst_method_ret_text((struct TypeCheck *)env, ibase, fname);
 }
 
-/* ct-free: callback -- ct_PsTyExtra.rewrite_init_text C callback */
+/* ct-free: callback -- PsTyExtra.rewrite_init_text C callback */
 static int sem_rewrite_init_text(void *env, const char *stype, const char *raw, char **out, int *ocap)
 {
     return ct_TypeInitRewriteNs::tc_rewrite_init_text((struct TypeCheck *)env, stype, raw, out, ocap);
 }
 
-/* ct-free: callback -- ct_PsTyExtra.overload_count C callback */
+/* ct-free: callback -- PsTyExtra.overload_count C callback */
 static int sem_overload_count(void *env, int impl_node, const char *name)
 {
     (void)env;
     return TraitSlot::ct_overload_count(impl_node, name);
 }
 
-/* ct-free: callback -- ct_PsTyExtra.overload_pos */
+/* ct-free: callback -- PsTyExtra.overload_pos */
 static int sem_overload_pos(void *env, int impl_node, int m)
 {
     (void)env;
     return TraitSlot::ct_overload_pos(impl_node, m);
 }
 
-/* ct-free: callback -- ct_PsTyExtra.overload_key_text C callback */
+/* ct-free: callback -- PsTyExtra.overload_key_text C callback */
 static const char *sem_overload_key_text(void *env, const char *type)
 {
     (void)env;
     return TraitSlot::ct_overload_key_text(type);
 }
 
-/* ct-free: callback -- ct_PsTyExtra.trait_slot_suffix C callback */
+/* ct-free: callback -- PsTyExtra.trait_slot_suffix C callback */
 static const char *sem_trait_slot_suffix(void *env, int ti, int mi)
 {
     (void)env;
     return TraitSlot::ct_trait_slot_suffix(ti, mi);
 }
 
-/* ct-free: callback -- ct_PsTyExtra.clear_error C callback */
+/* ct-free: callback -- PsTyExtra.clear_error C callback */
 static void sem_clear_error(void *env)
 {
     struct TypeCheck *t = (struct TypeCheck *)env;
@@ -339,12 +339,12 @@ static void sem_clear_error(void *env)
 }
 
 /* -- the tables ---------------------------------------------------------- */
-static struct ct_PsOwnHooks g_own;
+static struct PsOwnHooks g_own;
 static struct PsLeakHooks g_leak;
-static struct ct_PsMemProbe g_probe;
-static struct ct_PsTyHooks g_ty;
-static struct ct_PsTyExtra g_extra;
-static struct ct_PsSem g_sem;
+static struct PsMemProbe g_probe;
+static struct PsTyHooks g_ty;
+static struct PsTyExtra g_extra;
+static struct PsSem g_sem;
 
 impl PeEntry {
     pub static void bind(void *mem, void *ty)
@@ -411,7 +411,7 @@ impl PeEntry {
     g_sem.probe = &g_probe;
     g_sem.ty = &g_ty;
     g_sem.extra = &g_extra;
-    ct_PsSem::bind(&g_sem);
+    PsSem::bind(&g_sem);
 }
 }
 

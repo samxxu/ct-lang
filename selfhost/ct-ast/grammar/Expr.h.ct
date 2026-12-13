@@ -5234,7 +5234,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                            result comes from the instance substitution. */
                         {
                             const char *retm =
-                                ct_PsSem::inst_method_ret_text(ibase, fname);
+                                PsSem::inst_method_ret_text(ibase, fname);
                             /* LANG-41: a void method still has by-value
                                owning formals, so the argument rewrite runs
                                with an empty result spelling (it was skipped
@@ -5641,10 +5641,10 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
            the string units are named by leaf, not by a path
            prefix. */
         if (strcmp(fname, "ptr") == 0
-            && !(ct_PsProbeNs::in_layer_file("Str.h.ct")
-                 || ct_PsProbeNs::in_layer_file("String.h.ct")
-                 || ct_PsProbeNs::in_layer_file("U16Str.h.ct")
-                 || ct_PsProbeNs::in_layer_file("U16String.h.ct"))) {
+            && !(PsProbeNs::in_layer_file("Str.h.ct")
+                 || PsProbeNs::in_layer_file("String.h.ct")
+                 || PsProbeNs::in_layer_file("U16Str.h.ct")
+                 || PsProbeNs::in_layer_file("U16String.h.ct"))) {
             const char *rty = "";
             if (h_expr->wire.sup->ps_expr_type_text( n, &rty) == 0) {
                 const char *rp = rty;
@@ -7746,7 +7746,7 @@ impl ExprQualArgsOps for Expr {
            formals. The call node exists first because the argument temporaries
            record it. The dot/non-generic spelling has no instance row. */
         if (inst) {
-            const char *sret = ct_PsSem::inst_method_ret_text(ibase, sm);
+            const char *sret = PsSem::inst_method_ret_text(ibase, sm);
             /* The instance substitution leaves the source spelling
                (`Result<Vec<int>, int>`); the owning-argument temporary is a C
                declaration, so resolve it to the instance tag exactly as the

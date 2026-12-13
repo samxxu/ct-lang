@@ -119,19 +119,19 @@ struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
-struct grammar_ct_PsOwnHooks;
+struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
-struct grammar_ct_PsMemProbe;
-struct grammar_ct_PsTyHooks;
-struct grammar_ct_PsTyExtra;
-struct grammar_ct_PsSem;
+struct grammar_PsMemProbe;
+struct grammar_PsTyHooks;
+struct grammar_PsTyExtra;
+struct grammar_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
-struct grammar_ct_PsOwnNs;
-struct grammar_ct_PsLeakNs;
-struct grammar_ct_PsProbeNs;
+struct grammar_PsOwnNs;
+struct grammar_PsLeakNs;
+struct grammar_PsProbeNs;
 struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
@@ -620,8 +620,8 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_errdefer_own_refs(void *
         if ((*ct_ast_Arena_node(_self->e->wire.arena, n)).kind == N_VAR)         {
             struct symbols_ParseCtx * w11_ctx_11 = ct_symbols_Symbols_ctx(_self->e->wire.sym);
             int vi = w11_ctx_11->__symbols_declops_vptr->find_var(w11_ctx_11, (*ct_ast_Arena_node(_self->e->wire.arena, n)).text2);
-            for (d = 0; ((vi >= 0) && (d < ct_grammar_ct_PsOwnNs_nowner())); d++)             {
-                if (ct_grammar_ct_PsOwnNs_own_var(d) == vi)                 {
+            for (d = 0; ((vi >= 0) && (d < ct_grammar_PsOwnNs_nowner())); d++)             {
+                if (ct_grammar_PsOwnNs_own_var(d) == vi)                 {
                     return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, n)).line, 1), "an own object cannot be rolled back by errdefer", ct_grammar_ct_PsUtilNs_path());
                 }
             }
@@ -1006,14 +1006,14 @@ const struct grammar_StmtDeferOps_vtbl ct_grammar_ct_StmtDefer_grammar_StmtDefer
 int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *self, int blk, int base, int * tail) {
     struct grammar_Stmt *_self = self;
     int d;
-    for (d = (ct_grammar_ct_PsOwnNs_nowner() - 1); d >= base; d--)     {
+    for (d = (ct_grammar_PsOwnNs_nowner() - 1); d >= base; d--)     {
         int del;
         int v;
         int vi;
         const char * name;
         const char * tp;
         size_t bl;
-        vi = ct_grammar_ct_PsOwnNs_own_var(d);
+        vi = ct_grammar_PsOwnNs_own_var(d);
         struct symbols_Scope * w11_scope_9 = ct_symbols_Symbols_scope(_self->wire.sym);
         if (((vi >= 0) && (!w11_scope_9->__symbols_scopecoreops_vptr->var_at(w11_scope_9, vi)->autodrop)))         {
             continue;
@@ -1023,13 +1023,13 @@ int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *self, int blk, int base
         if (((del < 0) || (v < 0)))         {
             return (-1);
         }
-        (*ct_ast_Arena_node(_self->wire.arena, del)).aux = ct_grammar_ct_PsOwnNs_own_kind(d);
-        (*ct_ast_Arena_node(_self->wire.arena, del)).line = (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_ct_PsOwnNs_own_decl(d))).line;
-        name = (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_ct_PsOwnNs_own_decl(d))).text2;
+        (*ct_ast_Arena_node(_self->wire.arena, del)).aux = ct_grammar_PsOwnNs_own_kind(d);
+        (*ct_ast_Arena_node(_self->wire.arena, del)).line = (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_PsOwnNs_own_decl(d))).line;
+        name = (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_PsOwnNs_own_decl(d))).text2;
         struct symbols_ParseCtx * w11_ctx_10 = ct_symbols_Symbols_ctx(_self->wire.sym);
         if (((vi >= 0) && (w11_ctx_10->__symbols_declops_vptr->find_var(w11_ctx_10, name) != vi)))         {
-            (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_ct_PsOwnNs_own_decl(d))).aux = 2;
-            (*ct_ast_Arena_node(_self->wire.arena, v)).text2 = ct_source_ct_internf("_ct_own_%d", ct_grammar_ct_PsOwnNs_own_decl(d));
+            (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_PsOwnNs_own_decl(d))).aux = 2;
+            (*ct_ast_Arena_node(_self->wire.arena, v)).text2 = ct_source_ct_internf("_ct_own_%d", ct_grammar_PsOwnNs_own_decl(d));
             if ((!(*ct_ast_Arena_node(_self->wire.arena, v)).text2))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
             }
@@ -1041,7 +1041,7 @@ int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *self, int blk, int base
             }
         }
         (*ct_ast_Arena_node(_self->wire.arena, del)).a = v;
-        tp = (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_ct_PsOwnNs_own_decl(d))).text;
+        tp = (*ct_ast_Arena_node(_self->wire.arena, ct_grammar_PsOwnNs_own_decl(d))).text;
         if (strncmp(tp, "struct ", 7) == 0)         {
             tp += 7;
         }

@@ -1540,7 +1540,7 @@ impl ParseDeclOps for ct_ParseDecl {
            this MINOR (no ABI churn); `core::` is an alias of the root spelling.
            SH-125 F2: the layer is the files `find_builtin` loaded, not a path
            spelling, so a copy under any directory name keeps this rule. */
-        if (ct_PsProbeNs::in_builtin_layer())
+        if (PsProbeNs::in_builtin_layer())
             goto done;
         if (prefix && prefix[0]) {
             const char *joined = source::InternNs::join(self->p->wire.sym->scope()->ns, prefix);
@@ -2003,14 +2003,14 @@ impl ParseTraitOps for ct_ParseTrait {
         save_ret = h_p->wire.sym->ctx()->ret_type;
         h_p->wire.sym->ctx()->ret_type = ret;
         h_p->wire.sym->ctx()->trait_default = h_p->wire.sym->adt()->traits[ti].name;
-        ct_PsLeakNs::set_leak_active(1);
-        ct_PsLeakNs::set_leak_frame(h_p->wire.sym->scope()->nscope + 1);
-        ct_PsLeakNs::set_leak_impl(1);
+        PsLeakNs::set_leak_active(1);
+        PsLeakNs::set_leak_frame(h_p->wire.sym->scope()->nscope + 1);
+        PsLeakNs::set_leak_impl(1);
         h_p->wire.st->slices.control->func_begin();
         body = h_p->wire.st->parse_block();
-        ct_PsLeakNs::set_leak_active(0);
-        ct_PsLeakNs::set_leak_frame(-1);
-        ct_PsLeakNs::set_leak_impl(0);
+        PsLeakNs::set_leak_active(0);
+        PsLeakNs::set_leak_frame(-1);
+        PsLeakNs::set_leak_impl(0);
         h_p->wire.sym->ctx()->ret_type = save_ret;
         h_p->wire.sym->ctx()->trait_default = save_trait;
         h_p->wire.sup->ps_pop_scope();
@@ -5184,10 +5184,10 @@ impl ParseOps for Parser {
         self->scratch.cur_func = name;
         /* the body is the leak analysis window; its own scope is the frame a
            deeper return counts as conditional against */
-        ct_PsLeakNs::set_leak_active(1);
-        ct_PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
-        ct_PsLeakNs::set_leak_impl(0);
-        ct_PsLeakNs::set_ret_owned(0);
+        PsLeakNs::set_leak_active(1);
+        PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
+        PsLeakNs::set_leak_impl(0);
+        PsLeakNs::set_ret_owned(0);
         self->wire.st->slices.control->func_begin();
         /* Phase 26: a generic call inside the template body has no instance
            yet, so the body may not contain one (L26-5). The expression layer
@@ -5210,8 +5210,8 @@ impl ParseOps for Parser {
             self->wire.ex->slices.instantiate->in_generic_ntparam = 0;
         }
         if (is_generic) ExprCoreNs::expr_type_spelling(self->wire.ex->slices.type_parse)->in_generic_bound = "";
-        ct_PsLeakNs::set_leak_active(0);
-        ct_PsLeakNs::set_leak_frame(-1);
+        PsLeakNs::set_leak_active(0);
+        PsLeakNs::set_leak_frame(-1);
         self->scratch.cur_func = "";
         self->wire.sym->ctx()->ret_type = "";
         if (b < 0) {
@@ -5239,7 +5239,7 @@ impl ParseOps for Parser {
         }
         struct FnRegistry *w11_fns_99 = self->wire.sym->fns();
         if (attr >= 0) w11_fns_99->fn_at(fi)->attr = attr;
-        w11_fns_99->fn_at(fi)->ret_owned = ct_PsLeakNs::ret_owned();
+        w11_fns_99->fn_at(fi)->ret_owned = PsLeakNs::ret_owned();
         w11_fns_99->fn_at(fi)->variadic = self->scratch.variadic;
         w11_fns_99->fn_at(fi)->line = func_line;
         if (is_generic) {
@@ -5632,7 +5632,7 @@ impl ParseRecordDeclOps for Parser {
             /* Phase 29 §2.5: the three container names belong to the built-in
                layer, so a user unit may not declare them again (L29-7).
                SH-125 F2: provenance decides, not the directory name. */
-            if (!ct_PsProbeNs::in_builtin_layer()
+            if (!PsProbeNs::in_builtin_layer()
                 && (strcmp(name, "Vec") == 0 || strcmp(name, "Map") == 0
                     || strcmp(name, "MapEntry") == 0)) {
                 char msg[MAX_TEXT * 2];
@@ -6296,7 +6296,7 @@ impl ParseTypedefOps for Parser {
         if (strcmp(name, "Drop") == 0 || strcmp(name, "Handback") == 0) {
             /* SH-125 F2: the layer's Vec unit is named by leaf name, not by a
                `lib/core/` path prefix. */
-            if (ct_PsProbeNs::in_layer_file("Vec.h.ct")) {
+            if (PsProbeNs::in_layer_file("Vec.h.ct")) {
                 discard = 1;
             } else {
                 return diag::DiagBanner::sem_error(source::PosNs::new(trait_line, 1),
@@ -6657,14 +6657,14 @@ impl ParseImplDeclOps for Parser {
             if (!self->scratch.cur_func) return self->wire.sup->ps_fail( "out of memory");
             /* the method body tracks leaks too; a method symbol is not in the
                function table, so nothing feeds `ret_owned` back to callers */
-            ct_PsLeakNs::set_leak_active(1);
-            ct_PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
-            ct_PsLeakNs::set_leak_impl(1);
+            PsLeakNs::set_leak_active(1);
+            PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
+            PsLeakNs::set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
             body = self->wire.st->parse_block();
-            ct_PsLeakNs::set_leak_active(0);
-            ct_PsLeakNs::set_leak_frame(-1);
-            ct_PsLeakNs::set_leak_impl(0);
+            PsLeakNs::set_leak_active(0);
+            PsLeakNs::set_leak_frame(-1);
+            PsLeakNs::set_leak_impl(0);
             self->scratch.cur_func = "";
             self->wire.sym->ctx()->ret_type = "";
             if (body < 0) {
@@ -6878,14 +6878,14 @@ impl ParseImplDeclOps for Parser {
             self->wire.sym->ctx()->ret_type = ret;
             self->scratch.cur_func = source::ct_internf("%s_%s", rname, mname);
             if (!self->scratch.cur_func) return self->wire.sup->ps_fail( "out of memory");
-            ct_PsLeakNs::set_leak_active(1);
-            ct_PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
-            ct_PsLeakNs::set_leak_impl(1);
+            PsLeakNs::set_leak_active(1);
+            PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
+            PsLeakNs::set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
             body = self->wire.st->parse_block();
-            ct_PsLeakNs::set_leak_active(0);
-            ct_PsLeakNs::set_leak_frame(-1);
-            ct_PsLeakNs::set_leak_impl(0);
+            PsLeakNs::set_leak_active(0);
+            PsLeakNs::set_leak_frame(-1);
+            PsLeakNs::set_leak_impl(0);
             self->scratch.cur_func = "";
             self->wire.sym->ctx()->ret_type = "";
             if (body < 0) {
@@ -7108,14 +7108,14 @@ impl ParseImplInstOps for Parser {
             self->wire.sym->ctx()->ret_type = ret;
             self->scratch.cur_func = source::ct_internf("%s_%s", tmpl, mname);
             if (!self->scratch.cur_func) return self->wire.sup->ps_fail( "out of memory");
-            ct_PsLeakNs::set_leak_active(1);
-            ct_PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
-            ct_PsLeakNs::set_leak_impl(1);
+            PsLeakNs::set_leak_active(1);
+            PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
+            PsLeakNs::set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
             body = self->wire.st->parse_block();
-            ct_PsLeakNs::set_leak_active(0);
-            ct_PsLeakNs::set_leak_frame(-1);
-            ct_PsLeakNs::set_leak_impl(0);
+            PsLeakNs::set_leak_active(0);
+            PsLeakNs::set_leak_frame(-1);
+            PsLeakNs::set_leak_impl(0);
             self->scratch.cur_func = "";
             self->wire.sym->ctx()->ret_type = "";
             if (body < 0) {

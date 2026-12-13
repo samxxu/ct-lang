@@ -108,19 +108,19 @@ struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
-struct grammar_ct_PsOwnHooks;
+struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
-struct grammar_ct_PsMemProbe;
-struct grammar_ct_PsTyHooks;
-struct grammar_ct_PsTyExtra;
-struct grammar_ct_PsSem;
+struct grammar_PsMemProbe;
+struct grammar_PsTyHooks;
+struct grammar_PsTyExtra;
+struct grammar_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
-struct grammar_ct_PsOwnNs;
-struct grammar_ct_PsLeakNs;
-struct grammar_ct_PsProbeNs;
+struct grammar_PsOwnNs;
+struct grammar_PsLeakNs;
+struct grammar_PsProbeNs;
 struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
@@ -591,12 +591,12 @@ static __attribute__((unused)) const char * ct_sem_overload_key_text(void *, con
 static __attribute__((unused)) const char * ct_sem_trait_slot_suffix(void *, int, int);
 static __attribute__((unused)) void ct_sem_clear_error(void *);
 void ct_semantics_PeEntry_bind(void * mem, void * ty);
-static struct grammar_ct_PsOwnHooks semantics_g_own;
+static struct grammar_PsOwnHooks semantics_g_own;
 static struct grammar_PsLeakHooks semantics_g_leak;
-static struct grammar_ct_PsMemProbe semantics_g_probe;
-static struct grammar_ct_PsTyHooks semantics_g_ty;
-static struct grammar_ct_PsTyExtra semantics_g_extra;
-static struct grammar_ct_PsSem semantics_g_sem;
+static struct grammar_PsMemProbe semantics_g_probe;
+static struct grammar_PsTyHooks semantics_g_ty;
+static struct grammar_PsTyExtra semantics_g_extra;
+static struct grammar_PsSem semantics_g_sem;
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:350 */
 void ct_semantics_PeEntry_bind(void * mem, void * ty) {
     semantics_g_own.env = mem;
@@ -656,7 +656,7 @@ void ct_semantics_PeEntry_bind(void * mem, void * ty) {
     semantics_g_sem.probe = (&semantics_g_probe);
     semantics_g_sem.ty = (&semantics_g_ty);
     semantics_g_sem.extra = (&semantics_g_extra);
-    ct_grammar_ct_PsSem_bind((&semantics_g_sem));
+    ct_grammar_PsSem_bind((&semantics_g_sem));
 }
 
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:41 */

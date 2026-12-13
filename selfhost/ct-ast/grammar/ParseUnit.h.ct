@@ -452,11 +452,11 @@ impl ct_PuUnit {
     /* the bare-name table for exported types is rebuilt from this unit's
        direct dependencies below */
     g_pe_sym->bares()->ntb = 0;
-    ct_PsOwnNs::set_nowner(0);
-    ct_PsLeakNs::set_leak_active(0);
-    ct_PsLeakNs::set_leak_frame(-1);
-    ct_PsLeakNs::set_leak_impl(0);
-    ct_PsLeakNs::set_ret_owned(0);
+    PsOwnNs::set_nowner(0);
+    PsLeakNs::set_leak_active(0);
+    PsLeakNs::set_leak_frame(-1);
+    PsLeakNs::set_leak_impl(0);
+    PsLeakNs::set_ret_owned(0);
     g_pe_sym->scope()->ns = "";
     g_pe_sym->scope()->ns_src = "";
     g_pe_sym->imports()->nalias = 0;

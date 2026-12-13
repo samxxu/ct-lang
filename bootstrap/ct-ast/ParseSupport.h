@@ -118,19 +118,19 @@ struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
-struct grammar_ct_PsOwnHooks;
+struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
-struct grammar_ct_PsMemProbe;
-struct grammar_ct_PsTyHooks;
-struct grammar_ct_PsTyExtra;
-struct grammar_ct_PsSem;
+struct grammar_PsMemProbe;
+struct grammar_PsTyHooks;
+struct grammar_PsTyExtra;
+struct grammar_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
-struct grammar_ct_PsOwnNs;
-struct grammar_ct_PsLeakNs;
-struct grammar_ct_PsProbeNs;
+struct grammar_PsOwnNs;
+struct grammar_PsLeakNs;
+struct grammar_PsProbeNs;
 struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
@@ -566,7 +566,7 @@ struct grammar_SupportOps_iface {
 
 extern const struct grammar_SupportOps_vtbl ct_grammar_ParseSupport_grammar_SupportOps_vtable;
 
-struct grammar_ct_PsOwnHooks {
+struct grammar_PsOwnHooks {
     void * env;
     int (*own_reserve)(void *, int);
     int (*mark_owned)(void *, int, int);
@@ -593,7 +593,7 @@ struct grammar_PsLeakHooks {
     int (*leak_scope)(void *, int, int);
     int (*leak_assign)(void *, int);
 };
-struct grammar_ct_PsMemProbe {
+struct grammar_PsMemProbe {
     void * env;
     int (*in_builtin_layer)(void *);
     int (*in_layer_file)(void *, const char *);
@@ -605,7 +605,7 @@ struct grammar_ct_PsMemProbe {
     int (*leak_delete)(void *, int);
     void (*set_nowner)(void *, int);
 };
-struct grammar_ct_PsTyHooks {
+struct grammar_PsTyHooks {
     void * env;
     int (*expr_type_text)(void *, int, const char * *);
     int (*expr_type)(void *, int, char *, int);
@@ -616,7 +616,7 @@ struct grammar_ct_PsTyHooks {
     int (*iface_ref_type)(void *, const char *, char *, int, int *);
     int (*iface_ref_type_text)(void *, const char *, const char * *, int *);
 };
-struct grammar_ct_PsTyExtra {
+struct grammar_PsTyExtra {
     void * env;
     int (*maybe_box)(void *, int, const char *, int);
     const char * (*last_error)(void *);
@@ -628,19 +628,19 @@ struct grammar_ct_PsTyExtra {
     const char * (*overload_key_text)(void *, const char *);
     const char * (*trait_slot_suffix)(void *, int, int);
 };
-struct grammar_ct_PsSem {
-    struct grammar_ct_PsOwnHooks * own;
+struct grammar_PsSem {
+    struct grammar_PsOwnHooks * own;
     struct grammar_PsLeakHooks * leak;
-    struct grammar_ct_PsMemProbe * probe;
-    struct grammar_ct_PsTyHooks * ty;
-    struct grammar_ct_PsTyExtra * extra;
+    struct grammar_PsMemProbe * probe;
+    struct grammar_PsTyHooks * ty;
+    struct grammar_PsTyExtra * extra;
 };
 struct grammar_ct_PsWire {
     struct ast_Arena * arena;
     struct lex_Lexer * lex;
     struct lex_TokenStream stream;
     struct symbols_Symbols * sym;
-    struct grammar_ct_PsSem * sem;
+    struct grammar_PsSem * sem;
 };
 struct grammar_PsDiag {
     const char * errmsg;
@@ -668,11 +668,11 @@ struct grammar_ParseSupport {
     struct grammar_PsFlags flags;
     const struct grammar_SupportOps_vtbl *__grammar_supportops_vptr;
 };
-struct grammar_ct_PsOwnNs {
+struct grammar_PsOwnNs {
 };
-struct grammar_ct_PsLeakNs {
+struct grammar_PsLeakNs {
 };
-struct grammar_ct_PsProbeNs {
+struct grammar_PsProbeNs {
 };
 struct grammar_ct_PsTyNs {
 };
@@ -688,34 +688,34 @@ int ct_grammar_ct_PsUtilNs_pp_include_span(const char * t, int len, int * hs, in
 int ct_grammar_ct_PsUtilNs_pp_bad_macro_word(const char * t, int n);
 int ct_grammar_ct_PsUtilNs_pp_define_class(const char * t, int len, int strict);
 int ct_grammar_ct_PsUtilNs_pp_builtin_io(const char * name);
-void ct_grammar_ct_PsSem_bind(struct grammar_ct_PsSem * sem);
-int ct_grammar_ct_PsOwnNs_nowner();
-void ct_grammar_ct_PsOwnNs_set_nowner(int v);
-int ct_grammar_ct_PsOwnNs_own_decl(int i);
-void ct_grammar_ct_PsOwnNs_set_own_decl(int i, int v);
-int ct_grammar_ct_PsOwnNs_own_kind(int i);
-void ct_grammar_ct_PsOwnNs_set_own_kind(int i, int v);
-int ct_grammar_ct_PsOwnNs_own_var(int i);
-void ct_grammar_ct_PsOwnNs_set_own_var(int i, int v);
-int ct_grammar_ct_PsOwnNs_own_base(int i);
-void ct_grammar_ct_PsOwnNs_set_own_base(int i, int v);
-int ct_grammar_ct_PsOwnNs_own_reserve(int n);
-int ct_grammar_ct_PsOwnNs_mark_owned(int n, int line);
-int ct_grammar_ct_PsLeakNs_leak_active();
-void ct_grammar_ct_PsLeakNs_set_leak_active(int v);
-int ct_grammar_ct_PsLeakNs_leak_frame();
-void ct_grammar_ct_PsLeakNs_set_leak_frame(int v);
-void ct_grammar_ct_PsLeakNs_set_leak_impl(int v);
-int ct_grammar_ct_PsLeakNs_ret_owned();
-void ct_grammar_ct_PsLeakNs_set_ret_owned(int v);
-int ct_grammar_ct_PsProbeNs_in_builtin_layer();
-int ct_grammar_ct_PsProbeNs_in_layer_file(const char * base);
-int ct_grammar_ct_PsProbeNs_fail(const char * msg);
-const char * ct_grammar_ct_PsProbeNs_last_error();
-int ct_grammar_ct_PsProbeNs_expr_mentions(int e, const char * name);
-int ct_grammar_ct_PsProbeNs_expr_returns(int e, const char * name);
-int ct_grammar_ct_PsLeakNs_leak_return(int ret, int conditional, int line);
-int ct_grammar_ct_PsLeakNs_leak_delete(int e);
+void ct_grammar_PsSem_bind(struct grammar_PsSem * sem);
+int ct_grammar_PsOwnNs_nowner();
+void ct_grammar_PsOwnNs_set_nowner(int v);
+int ct_grammar_PsOwnNs_own_decl(int i);
+void ct_grammar_PsOwnNs_set_own_decl(int i, int v);
+int ct_grammar_PsOwnNs_own_kind(int i);
+void ct_grammar_PsOwnNs_set_own_kind(int i, int v);
+int ct_grammar_PsOwnNs_own_var(int i);
+void ct_grammar_PsOwnNs_set_own_var(int i, int v);
+int ct_grammar_PsOwnNs_own_base(int i);
+void ct_grammar_PsOwnNs_set_own_base(int i, int v);
+int ct_grammar_PsOwnNs_own_reserve(int n);
+int ct_grammar_PsOwnNs_mark_owned(int n, int line);
+int ct_grammar_PsLeakNs_leak_active();
+void ct_grammar_PsLeakNs_set_leak_active(int v);
+int ct_grammar_PsLeakNs_leak_frame();
+void ct_grammar_PsLeakNs_set_leak_frame(int v);
+void ct_grammar_PsLeakNs_set_leak_impl(int v);
+int ct_grammar_PsLeakNs_ret_owned();
+void ct_grammar_PsLeakNs_set_ret_owned(int v);
+int ct_grammar_PsProbeNs_in_builtin_layer();
+int ct_grammar_PsProbeNs_in_layer_file(const char * base);
+int ct_grammar_PsProbeNs_fail(const char * msg);
+const char * ct_grammar_PsProbeNs_last_error();
+int ct_grammar_PsProbeNs_expr_mentions(int e, const char * name);
+int ct_grammar_PsProbeNs_expr_returns(int e, const char * name);
+int ct_grammar_PsLeakNs_leak_return(int ret, int conditional, int line);
+int ct_grammar_PsLeakNs_leak_delete(int e);
 int ct_grammar_ct_PsTyNs_expr_type_text(int n, const char * * out);
 int ct_grammar_ct_PsTyNs_expr_type(int n, char * out, int cap);
 int ct_grammar_ct_PsTyNs_expr_ctype(int n, char * out, int cap);
@@ -724,15 +724,15 @@ int ct_grammar_ct_PsTyNs_is_iface_type(const char * type, char * tout, int tcap)
 int ct_grammar_ct_PsTyNs_is_iface_type_text(const char * type, const char * * tout);
 int ct_grammar_ct_PsTyNs_iface_ref_type(const char * type, char * tout, int tcap, int * is_ptr);
 int ct_grammar_ct_PsTyNs_iface_ref_type_text(const char * type, const char * * tout, int * is_ptr);
-int ct_grammar_ct_PsSem_maybe_box(int n, const char * trait, int addr);
-const char * ct_grammar_ct_PsSem_last_error();
-const char * ct_grammar_ct_PsSem_inst_method_ret_text(const char * ibase, const char * fname);
-int ct_grammar_ct_PsSem_rewrite_init_text(const char * stype, const char * raw, char * * out, int * ocap);
-void ct_grammar_ct_PsSem_clear_error();
-int ct_grammar_ct_PsSem_overload_count(int impl_node, const char * name);
-int ct_grammar_ct_PsSem_overload_pos(int impl_node, int m);
-const char * ct_grammar_ct_PsSem_overload_key_text(const char * type);
-const char * ct_grammar_ct_PsSem_trait_slot_suffix(int ti, int mi);
+int ct_grammar_PsSem_maybe_box(int n, const char * trait, int addr);
+const char * ct_grammar_PsSem_last_error();
+const char * ct_grammar_PsSem_inst_method_ret_text(const char * ibase, const char * fname);
+int ct_grammar_PsSem_rewrite_init_text(const char * stype, const char * raw, char * * out, int * ocap);
+void ct_grammar_PsSem_clear_error();
+int ct_grammar_PsSem_overload_count(int impl_node, const char * name);
+int ct_grammar_PsSem_overload_pos(int impl_node, int m);
+const char * ct_grammar_PsSem_overload_key_text(const char * type);
+const char * ct_grammar_PsSem_trait_slot_suffix(int ti, int mi);
 int ct_grammar_ct_PsUtilNs_name_c_reserved(const char * s);
 const char * ct_grammar_ct_PsUtilNs_opaque_type_base(const char * t);
 int ct_grammar_ParseSupport_ps_builtin_map_used(struct grammar_ParseSupport *);

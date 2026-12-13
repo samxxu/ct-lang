@@ -198,19 +198,19 @@ struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
-struct grammar_ct_PsOwnHooks;
+struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
-struct grammar_ct_PsMemProbe;
-struct grammar_ct_PsTyHooks;
-struct grammar_ct_PsTyExtra;
-struct grammar_ct_PsSem;
+struct grammar_PsMemProbe;
+struct grammar_PsTyHooks;
+struct grammar_PsTyExtra;
+struct grammar_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
-struct grammar_ct_PsOwnNs;
-struct grammar_ct_PsLeakNs;
-struct grammar_ct_PsProbeNs;
+struct grammar_PsOwnNs;
+struct grammar_PsLeakNs;
+struct grammar_PsProbeNs;
 struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
@@ -822,7 +822,7 @@ static __attribute__((unused)) int ct_grammar_ExprSubscriptHost_grammar_ExprSubs
         return ct_diag_DiagBanner_sem_error(srcpos, msg, ct_grammar_ct_PsUtilNs_path());
     }
     if (((call_node >= 0) && (call_node < ct_ast_Arena_nnode(_self->e->wire.arena))))     {
-        const char * suf = ct_grammar_ct_PsSem_trait_slot_suffix(ti, match);
+        const char * suf = ct_grammar_PsSem_trait_slot_suffix(ti, match);
         if ((!suf))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
@@ -887,11 +887,11 @@ static __attribute__((unused)) const char * ct_grammar_ExprSubscriptHost_grammar
     if ((((node < 0) || (m < 0)) || (m >= ct_ast_Arena_nnode(_self->e->wire.arena))))     {
         return "";
     }
-    n = ct_grammar_ct_PsSem_overload_count(node, (*ct_ast_Arena_node(_self->e->wire.arena, m)).text2);
+    n = ct_grammar_PsSem_overload_count(node, (*ct_ast_Arena_node(_self->e->wire.arena, m)).text2);
     if (n <= 1)     {
         return "";
     }
-    pos = ct_grammar_ct_PsSem_overload_pos(node, m);
+    pos = ct_grammar_PsSem_overload_pos(node, m);
     if (pos <= 0)     {
         return "";
     }
@@ -900,7 +900,7 @@ static __attribute__((unused)) const char * ct_grammar_ExprSubscriptHost_grammar
     }
     for (pi = 0; pi < ct_grammar_ExprSubscriptNs_ci_param_count(_self->e, m); pi++)     {
         const char * pt = ct_grammar_ExprSubscriptNs_ci_param_type(_self->e, bty, m, row, pi);
-        const char * ek = ct_grammar_ct_PsSem_overload_key_text(pt);
+        const char * ek = ct_grammar_PsSem_overload_key_text(pt);
         if ((!ek))         {
             goto fail;
         }

@@ -100,7 +100,7 @@ impl ExprNew for ExprAdtCtor {
         if (!ExprPureNs::expr_is_builtin_Box_type(self->e->wire.sym, p)) return 0;
         /* SH-125 F2: the layer's own bodies belong to the Vec unit, recognized
            by provenance and leaf name rather than a `lib/core/` prefix. */
-        in_layer = ct_PsProbeNs::in_layer_file("Vec.h.ct");
+        in_layer = PsProbeNs::in_layer_file("Vec.h.ct");
         if (strcmp(fname, "h") == 0 || strcmp(fname, "ptr") == 0) {
             if (in_layer) return 0;         /* the built-in layer's own bodies */
             return diag::DiagBanner::sem_error(srcpos,

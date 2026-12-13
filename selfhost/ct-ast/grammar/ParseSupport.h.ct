@@ -73,7 +73,7 @@ pub trait SupportOps {
    composition root calls it once. The tables are split below the 12-field
    behaviour cap, and each field has a caller in this module, so `--types`
    sees a real consumer rather than an empty shell. */
-pub struct ct_PsOwnHooks {
+pub struct PsOwnHooks {
     void *env;
     int  (*own_reserve)(void *env, int n);
     int  (*mark_owned)(void *env, int n, int line);
@@ -102,7 +102,7 @@ pub struct PsLeakHooks {
     int  (*leak_assign)(void *env, int n);
 }
 
-pub struct ct_PsMemProbe {
+pub struct PsMemProbe {
     void *env;
     int  (*in_builtin_layer)(void *env);
     int  (*in_layer_file)(void *env, const char *base);
@@ -115,7 +115,7 @@ pub struct ct_PsMemProbe {
     void (*set_nowner)(void *env, int v);
 }
 
-pub struct ct_PsTyHooks {
+pub struct PsTyHooks {
     void *env;
     int  (*expr_type_text)(void *env, int n, const char **out);
     int  (*expr_type)(void *env, int n, char *out, int cap);
@@ -127,7 +127,7 @@ pub struct ct_PsTyHooks {
     int  (*iface_ref_type_text)(void *env, const char *type, const char **tout, int *is_ptr);
 }
 
-pub struct ct_PsTyExtra {
+pub struct PsTyExtra {
     void *env;
     int  (*maybe_box)(void *env, int n, const char *trait, int addr);
     const char *(*last_error)(void *env);
@@ -140,12 +140,12 @@ pub struct ct_PsTyExtra {
     const char *(*trait_slot_suffix)(void *env, int ti, int mi);
 }
 
-pub struct ct_PsSem {
-    struct ct_PsOwnHooks *own;
+pub struct PsSem {
+    struct PsOwnHooks *own;
     struct PsLeakHooks *leak;
-    struct ct_PsMemProbe *probe;
-    struct ct_PsTyHooks *ty;
-    struct ct_PsTyExtra *extra;
+    struct PsMemProbe *probe;
+    struct PsTyHooks *ty;
+    struct PsTyExtra *extra;
 }
 
 pub struct ct_PsWire {
@@ -158,7 +158,7 @@ pub struct ct_PsWire {
     struct Symbols *sym;
     /* R6-revdep-2: the semantics sessions are opaque handles inside the
        entry table; grammar no longer names `Memory` or `TypeCheck`. */
-    struct ct_PsSem *sem;
+    struct PsSem *sem;
 }
 
 pub struct PsDiag {
@@ -230,7 +230,7 @@ static void put_json_parse(FILE *f, const char *s);
 
 /* Globals referenced by the methods above. */
 
-static struct ct_PsSem *g_sem;
+static struct PsSem *g_sem;
 
 static struct ParseSupport g_support;
 
@@ -239,13 +239,13 @@ static const char *g_unit_path = "";
 
 
 /* REF-3c O7.1: static-only companion namespaces (0 fields). */
-pub struct ct_PsOwnNs {
+pub struct PsOwnNs {
 }
 
-pub struct ct_PsLeakNs {
+pub struct PsLeakNs {
 }
 
-pub struct ct_PsProbeNs {
+pub struct PsProbeNs {
 }
 
 pub struct ct_PsTyNs {
@@ -512,111 +512,111 @@ impl ct_PsUtilNs {
     }
 }
 
-impl ct_PsSem {
+impl PsSem {
     /* Binds this hook table; called once from the composition root. */
-    pub static void bind(struct ct_PsSem *sem)
+    pub static void bind(struct PsSem *sem)
     {
         g_sem = sem;
     }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static int nowner(void)
 {
-    struct ct_PsOwnHooks *h = g_sem->own;
+    struct PsOwnHooks *h = g_sem->own;
     return h->nowner(h->env);
 }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static void set_nowner(int v)
 {
-    struct ct_PsMemProbe *h = g_sem->probe;
+    struct PsMemProbe *h = g_sem->probe;
     h->set_nowner(h->env, v);
 }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static int own_decl(int i)
 {
-    struct ct_PsOwnHooks *h = g_sem->own;
+    struct PsOwnHooks *h = g_sem->own;
     return h->own_decl(h->env, i);
 }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static void set_own_decl(int i, int v)
 {
-    struct ct_PsOwnHooks *h = g_sem->own;
+    struct PsOwnHooks *h = g_sem->own;
     h->set_own_decl(h->env, i, v);
 }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static int own_kind(int i)
 {
-    struct ct_PsOwnHooks *h = g_sem->own;
+    struct PsOwnHooks *h = g_sem->own;
     return h->own_kind(h->env, i);
 }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static void set_own_kind(int i, int v)
 {
-    struct ct_PsOwnHooks *h = g_sem->own;
+    struct PsOwnHooks *h = g_sem->own;
     h->set_own_kind(h->env, i, v);
 }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static int own_var(int i)
 {
-    struct ct_PsOwnHooks *h = g_sem->own;
+    struct PsOwnHooks *h = g_sem->own;
     return h->own_var(h->env, i);
 }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static void set_own_var(int i, int v)
 {
-    struct ct_PsOwnHooks *h = g_sem->own;
+    struct PsOwnHooks *h = g_sem->own;
     h->set_own_var(h->env, i, v);
 }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static int own_base(int i)
 {
-    struct ct_PsOwnHooks *h = g_sem->own;
+    struct PsOwnHooks *h = g_sem->own;
     return h->own_base(h->env, i);
 }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static void set_own_base(int i, int v)
 {
-    struct ct_PsOwnHooks *h = g_sem->own;
+    struct PsOwnHooks *h = g_sem->own;
     h->set_own_base(h->env, i, v);
 }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static int own_reserve(int n)
 {
-    struct ct_PsOwnHooks *h = g_sem->own;
+    struct PsOwnHooks *h = g_sem->own;
     return h->own_reserve(h->env, n);
 }
 }
 
-impl ct_PsOwnNs {
+impl PsOwnNs {
     pub static int mark_owned(int n, int line)
 {
-    struct ct_PsOwnHooks *h = g_sem->own;
+    struct PsOwnHooks *h = g_sem->own;
     return h->mark_owned(h->env, n, line);
 }
 }
 
-impl ct_PsLeakNs {
+impl PsLeakNs {
     pub static int leak_active(void)
 {
     struct PsLeakHooks *h = g_sem->leak;
@@ -624,7 +624,7 @@ impl ct_PsLeakNs {
 }
 }
 
-impl ct_PsLeakNs {
+impl PsLeakNs {
     pub static void set_leak_active(int v)
 {
     struct PsLeakHooks *h = g_sem->leak;
@@ -632,7 +632,7 @@ impl ct_PsLeakNs {
 }
 }
 
-impl ct_PsLeakNs {
+impl PsLeakNs {
     pub static int leak_frame(void)
 {
     struct PsLeakHooks *h = g_sem->leak;
@@ -640,7 +640,7 @@ impl ct_PsLeakNs {
 }
 }
 
-impl ct_PsLeakNs {
+impl PsLeakNs {
     pub static void set_leak_frame(int v)
 {
     struct PsLeakHooks *h = g_sem->leak;
@@ -648,7 +648,7 @@ impl ct_PsLeakNs {
 }
 }
 
-impl ct_PsLeakNs {
+impl PsLeakNs {
     pub static void set_leak_impl(int v)
 {
     struct PsLeakHooks *h = g_sem->leak;
@@ -656,7 +656,7 @@ impl ct_PsLeakNs {
 }
 }
 
-impl ct_PsLeakNs {
+impl PsLeakNs {
     pub static int ret_owned(void)
 {
     struct PsLeakHooks *h = g_sem->leak;
@@ -664,7 +664,7 @@ impl ct_PsLeakNs {
 }
 }
 
-impl ct_PsLeakNs {
+impl PsLeakNs {
     pub static void set_ret_owned(int v)
 {
     struct PsLeakHooks *h = g_sem->leak;
@@ -672,66 +672,66 @@ impl ct_PsLeakNs {
 }
 }
 
-impl ct_PsProbeNs {
+impl PsProbeNs {
     pub static int in_builtin_layer(void)
 {
-    struct ct_PsMemProbe *h = g_sem->probe;
+    struct PsMemProbe *h = g_sem->probe;
     return h->in_builtin_layer(h->env);
 }
 }
 
-impl ct_PsProbeNs {
+impl PsProbeNs {
     pub static int in_layer_file(const char *base)
 {
-    struct ct_PsMemProbe *h = g_sem->probe;
+    struct PsMemProbe *h = g_sem->probe;
     return h->in_layer_file(h->env, base);
 }
 }
 
-impl ct_PsProbeNs {
+impl PsProbeNs {
     pub static int fail(const char *msg)
 {
-    struct ct_PsMemProbe *h = g_sem->probe;
+    struct PsMemProbe *h = g_sem->probe;
     return h->fail(h->env, msg);
 }
 }
 
-impl ct_PsProbeNs {
+impl PsProbeNs {
     pub static const char * last_error(void)
 {
-    struct ct_PsMemProbe *h = g_sem->probe;
+    struct PsMemProbe *h = g_sem->probe;
     return h->last_error(h->env);
 }
 }
 
-impl ct_PsProbeNs {
+impl PsProbeNs {
     pub static int expr_mentions(int e, const char *name)
 {
-    struct ct_PsMemProbe *h = g_sem->probe;
+    struct PsMemProbe *h = g_sem->probe;
     return h->expr_mentions(h->env, e, name);
 }
 }
 
-impl ct_PsProbeNs {
+impl PsProbeNs {
     pub static int expr_returns(int e, const char *name)
 {
-    struct ct_PsMemProbe *h = g_sem->probe;
+    struct PsMemProbe *h = g_sem->probe;
     return h->expr_returns(h->env, e, name);
 }
 }
 
-impl ct_PsLeakNs {
+impl PsLeakNs {
     pub static int leak_return(int ret, int conditional, int line)
 {
-    struct ct_PsMemProbe *h = g_sem->probe;
+    struct PsMemProbe *h = g_sem->probe;
     return h->leak_return(h->env, ret, conditional, line);
 }
 }
 
-impl ct_PsLeakNs {
+impl PsLeakNs {
     pub static int leak_delete(int e)
 {
-    struct ct_PsMemProbe *h = g_sem->probe;
+    struct PsMemProbe *h = g_sem->probe;
     return h->leak_delete(h->env, e);
 }
 }
@@ -739,7 +739,7 @@ impl ct_PsLeakNs {
 impl ct_PsTyNs {
     pub static int expr_type_text(int n, const char **out)
 {
-    struct ct_PsTyHooks *h = g_sem->ty;
+    struct PsTyHooks *h = g_sem->ty;
     return h->expr_type_text(h->env, n, out);
 }
 }
@@ -747,7 +747,7 @@ impl ct_PsTyNs {
 impl ct_PsTyNs {
     pub static int expr_type(int n, char *out, int cap)
 {
-    struct ct_PsTyHooks *h = g_sem->ty;
+    struct PsTyHooks *h = g_sem->ty;
     return h->expr_type(h->env, n, out, cap);
 }
 }
@@ -755,7 +755,7 @@ impl ct_PsTyNs {
 impl ct_PsTyNs {
     pub static int expr_ctype(int n, char *out, int cap)
 {
-    struct ct_PsTyHooks *h = g_sem->ty;
+    struct PsTyHooks *h = g_sem->ty;
     return h->expr_ctype(h->env, n, out, cap);
 }
 }
@@ -763,7 +763,7 @@ impl ct_PsTyNs {
 impl ct_PsTyNs {
     pub static int expr_ctype_text(int n, const char **out)
 {
-    struct ct_PsTyHooks *h = g_sem->ty;
+    struct PsTyHooks *h = g_sem->ty;
     return h->expr_ctype_text(h->env, n, out);
 }
 }
@@ -771,7 +771,7 @@ impl ct_PsTyNs {
 impl ct_PsTyNs {
     pub static int is_iface_type(const char *type, char *tout, int tcap)
 {
-    struct ct_PsTyHooks *h = g_sem->ty;
+    struct PsTyHooks *h = g_sem->ty;
     return h->is_iface_type(h->env, type, tout, tcap);
 }
 }
@@ -779,7 +779,7 @@ impl ct_PsTyNs {
 impl ct_PsTyNs {
     pub static int is_iface_type_text(const char *type, const char **tout)
 {
-    struct ct_PsTyHooks *h = g_sem->ty;
+    struct PsTyHooks *h = g_sem->ty;
     return h->is_iface_type_text(h->env, type, tout);
 }
 }
@@ -787,7 +787,7 @@ impl ct_PsTyNs {
 impl ct_PsTyNs {
     pub static int iface_ref_type(const char *type, char *tout, int tcap, int *is_ptr)
 {
-    struct ct_PsTyHooks *h = g_sem->ty;
+    struct PsTyHooks *h = g_sem->ty;
     return h->iface_ref_type(h->env, type, tout, tcap, is_ptr);
 }
 }
@@ -795,79 +795,79 @@ impl ct_PsTyNs {
 impl ct_PsTyNs {
     pub static int iface_ref_type_text(const char *type, const char **tout, int *is_ptr)
 {
-    struct ct_PsTyHooks *h = g_sem->ty;
+    struct PsTyHooks *h = g_sem->ty;
     return h->iface_ref_type_text(h->env, type, tout, is_ptr);
 }
 }
 
-impl ct_PsSem {
+impl PsSem {
     pub static int maybe_box(int n, const char *trait, int addr)
 {
-    struct ct_PsTyExtra *h = g_sem->extra;
+    struct PsTyExtra *h = g_sem->extra;
     return h->maybe_box(h->env, n, trait, addr);
 }
 }
 
-impl ct_PsSem {
+impl PsSem {
     pub static const char * last_error(void)
 {
-    struct ct_PsTyExtra *h = g_sem->extra;
+    struct PsTyExtra *h = g_sem->extra;
     return h->last_error(h->env);
 }
 }
 
-impl ct_PsSem {
+impl PsSem {
     pub static const char * inst_method_ret_text(const char *ibase, const char *fname)
 {
-    struct ct_PsTyExtra *h = g_sem->extra;
+    struct PsTyExtra *h = g_sem->extra;
     return h->inst_method_ret_text(h->env, ibase, fname);
 }
 }
 
-impl ct_PsSem {
+impl PsSem {
     pub static int rewrite_init_text(const char *stype, const char *raw, char **out, int *ocap)
 {
-    struct ct_PsTyExtra *h = g_sem->extra;
+    struct PsTyExtra *h = g_sem->extra;
     return h->rewrite_init_text(h->env, stype, raw, out, ocap);
 }
 }
 
-impl ct_PsSem {
+impl PsSem {
     pub static void clear_error(void)
 {
-    struct ct_PsTyExtra *h = g_sem->extra;
+    struct PsTyExtra *h = g_sem->extra;
     h->clear_error(h->env);
 }
 }
 
-impl ct_PsSem {
+impl PsSem {
     pub static int overload_count(int impl_node, const char *name)
 {
-    struct ct_PsTyExtra *h = g_sem->extra;
+    struct PsTyExtra *h = g_sem->extra;
     return h->overload_count(h->env, impl_node, name);
 }
 }
 
-impl ct_PsSem {
+impl PsSem {
     pub static int overload_pos(int impl_node, int m)
 {
-    struct ct_PsTyExtra *h = g_sem->extra;
+    struct PsTyExtra *h = g_sem->extra;
     return h->overload_pos(h->env, impl_node, m);
 }
 }
 
-impl ct_PsSem {
+impl PsSem {
     pub static const char * overload_key_text(const char *type)
 {
-    struct ct_PsTyExtra *h = g_sem->extra;
+    struct PsTyExtra *h = g_sem->extra;
     return h->overload_key_text(h->env, type);
 }
 }
 
-impl ct_PsSem {
+impl PsSem {
     pub static const char * trait_slot_suffix(int ti, int mi)
 {
-    struct ct_PsTyExtra *h = g_sem->extra;
+    struct PsTyExtra *h = g_sem->extra;
     return h->trait_slot_suffix(h->env, ti, mi);
 }
 }
@@ -1359,12 +1359,12 @@ pub int ps_expect( const char *p){
 pub int ps_push_scope(){
     /* F01 / SEC-01: reserve before the push, so a refused scope leaves the
        symbol stack unchanged and the parser's error path never writes. */
-    if (ct_PsOwnNs::own_reserve(self->wire.sym->scope()->nscope + 1) != 0)
+    if (PsOwnNs::own_reserve(self->wire.sym->scope()->nscope + 1) != 0)
         return self->ps_fail( "too many nested scopes");
         struct Scope *w11_scope_290 = self->wire.sym->scope();
         struct CNameTable *w11_cnames_291 = self->wire.sym->cnames();
     if (w11_scope_290->push_scope() != 0) return self->ps_fail( w11_cnames_291->last_error());
-    ct_PsOwnNs::set_own_base(self->wire.sym->scope()->nscope - 1, ct_PsOwnNs::nowner());
+    PsOwnNs::set_own_base(self->wire.sym->scope()->nscope - 1, PsOwnNs::nowner());
     return 0;
 }
 
@@ -1372,7 +1372,7 @@ pub int ps_pop_scope(){
     struct Scope *w11_scope_292 = self->wire.sym->scope();
     struct CNameTable *w11_cnames_293 = self->wire.sym->cnames();
     if (w11_scope_292->pop_scope() != 0) return self->ps_fail( w11_cnames_293->last_error());
-    ct_PsOwnNs::set_nowner(ct_PsOwnNs::own_base(self->wire.sym->scope()->nscope));
+    PsOwnNs::set_nowner(PsOwnNs::own_base(self->wire.sym->scope()->nscope));
     return 0;
 }
 
@@ -1762,10 +1762,10 @@ pub int ps_maybe_box( int n, const char *trait, int addr){
                                             ? (*self->wire.arena->node(n)).num : 1),
                                         msg, ct_PsUtilNs::path());
     }
-    ct_PsSem::clear_error();
-    bnode = ct_PsSem::maybe_box(n, trait, addr);
+    PsSem::clear_error();
+    bnode = PsSem::maybe_box(n, trait, addr);
     if (bnode < 0) {
-        why = ct_PsSem::last_error();
+        why = PsSem::last_error();
         if (why[0]) return self->ps_fail( why);
         return -1;
     }
@@ -1774,9 +1774,9 @@ pub int ps_maybe_box( int n, const char *trait, int addr){
 
 pub int ps_rewrite_init_text( const char *stype, const char *raw, char **out, int *ocap){
     const char *why;
-    ct_PsSem::clear_error();
-    if (ct_PsSem::rewrite_init_text(stype, raw, out, ocap) != 0) {
-        why = ct_PsSem::last_error();
+    PsSem::clear_error();
+    if (PsSem::rewrite_init_text(stype, raw, out, ocap) != 0) {
+        why = PsSem::last_error();
         if (why[0]) return self->ps_fail( why);
         return -1;
     }
@@ -1933,8 +1933,8 @@ pub int ps_skip_after_error(){
 }
 
 pub int ps_mark_owned( int n, int line){
-    if (ct_PsOwnNs::mark_owned(n, line) != 0)
-        return self->ps_fail( ct_PsProbeNs::last_error());
+    if (PsOwnNs::mark_owned(n, line) != 0)
+        return self->ps_fail( PsProbeNs::last_error());
     return 0;
 }
 
@@ -1947,7 +1947,7 @@ pub int ps_leak_decl( int n){
 pub int ps_leak_scope( int from, int to){
     struct PsLeakHooks *h = g_sem->leak;
     if (h->leak_scope(h->env, from, to) != 0)
-        return self->ps_fail( ct_PsProbeNs::last_error());
+        return self->ps_fail( PsProbeNs::last_error());
     return 0;
 }
 
@@ -1958,14 +1958,14 @@ pub int ps_leak_assign( int n){
 }
 
 pub int ps_leak_return( int ret, int conditional, int line){
-    if (ct_PsLeakNs::leak_return(ret, conditional, line) != 0)
-        return self->ps_fail( ct_PsProbeNs::last_error());
+    if (PsLeakNs::leak_return(ret, conditional, line) != 0)
+        return self->ps_fail( PsProbeNs::last_error());
     return 0;
 }
 
 pub int ps_leak_delete( int e){
     (void)self;
-    return ct_PsLeakNs::leak_delete(e);
+    return PsLeakNs::leak_delete(e);
 }
 
 pub const char * ps_last_error(){

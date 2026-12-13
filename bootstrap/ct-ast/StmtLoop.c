@@ -190,19 +190,19 @@ struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
-struct grammar_ct_PsOwnHooks;
+struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
-struct grammar_ct_PsMemProbe;
-struct grammar_ct_PsTyHooks;
-struct grammar_ct_PsTyExtra;
-struct grammar_ct_PsSem;
+struct grammar_PsMemProbe;
+struct grammar_PsTyHooks;
+struct grammar_PsTyExtra;
+struct grammar_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
-struct grammar_ct_PsOwnNs;
-struct grammar_ct_PsLeakNs;
-struct grammar_ct_PsProbeNs;
+struct grammar_PsOwnNs;
+struct grammar_PsLeakNs;
+struct grammar_PsProbeNs;
 struct grammar_ct_PsTyNs;
 struct grammar_ct_PsUtilNs;
 struct grammar_StdTable;
@@ -771,7 +771,7 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_loop(void *self) {
         }
     }
     _self->e->slices.loop->loop_depth = (_self->e->slices.loop->loop_depth + 1);
-    if (ct_grammar_Stmt_jump_push(_self->e, ct_grammar_ct_PsOwnNs_nowner(), ct_grammar_ct_PsOwnNs_nowner()) != 0)     {
+    if (ct_grammar_Stmt_jump_push(_self->e, ct_grammar_PsOwnNs_nowner(), ct_grammar_PsOwnNs_nowner()) != 0)     {
         _self->e->slices.loop->loop_depth = (_self->e->slices.loop->loop_depth - 1);
         ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
         return (-1);
@@ -950,7 +950,7 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach(void *self) {
         }
     }
     _self->e->slices.loop->foreach_depth = (_self->e->slices.loop->foreach_depth + 1);
-    if (ct_grammar_Stmt_jump_push(_self->e, ct_grammar_ct_PsOwnNs_nowner(), ct_grammar_ct_PsOwnNs_nowner()) != 0)     {
+    if (ct_grammar_Stmt_jump_push(_self->e, ct_grammar_PsOwnNs_nowner(), ct_grammar_PsOwnNs_nowner()) != 0)     {
         _self->e->slices.loop->foreach_depth = (_self->e->slices.loop->foreach_depth - 1);
         ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
         return (-1);
