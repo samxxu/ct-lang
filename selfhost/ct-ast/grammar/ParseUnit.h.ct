@@ -180,7 +180,12 @@ static int ct_cname_scan(const char *src, int len)
                     g_ct_cnames[g_ct_ncname].type = tp;
                     g_ct_cnames[g_ct_ncname].cname = pending;
                     g_ct_ncname++;
-                    source::ct_dir_cname_add(tp, pending);
+                    if (source::ct_dir_cname_add(tp, pending) < 0) {
+                        int ln = 1, k;
+                        for (k = 0; k < pend_ls; k++) if (src[k] == '\n') ln++;
+                        diag::ct_DiagBanner::sem_error(source::ct_PosNs::new(ln, 1),
+                            "conflicting #c-name for this type", ct_PsUtilNs::path());
+                    }
                 }
             }
             pending = 0;

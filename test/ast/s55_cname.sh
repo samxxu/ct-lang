@@ -33,4 +33,12 @@ if TMPDIR="$tmp/T" "$CT" build -I "$root/selfhost/ct-ast" "$tmp/td.ct" -o "$tmp/
 fi
 grep -q '#c-name must immediately precede a struct declaration' "$tmp/td.log" \
     || { echo "FAIL s55cname: no non-struct diagnostic" >&2; cat "$tmp/td.log" >&2; exit 1; }
-echo "s55cname: OK (definition/reference/receiver mapped; no-directive regression; typedef diagnostic)"
+# two units demanding different C names for one source type is a hard error
+printf '#c-name ct_a\nstruct Foo {\n    int x;\n}\n' > "$tmp/ca.ct"
+printf '#c-name ct_b\nstruct Foo {\n    int y;\n}\n' > "$tmp/cb.ct"
+if TMPDIR="$tmp/T" "$CT" build -I "$root/selfhost/ct-ast" "$tmp/ca.ct" "$tmp/cb.ct" -o "$tmp/c.out" >"$tmp/c.log" 2>&1; then
+    echo "FAIL s55cname: conflicting #c-name accepted" >&2; exit 1
+fi
+grep -q 'conflicting #c-name for this type' "$tmp/c.log" \
+    || { echo "FAIL s55cname: no conflict diagnostic" >&2; cat "$tmp/c.log" >&2; exit 1; }
+echo "s55cname: OK (definition/reference/receiver mapped; no-directive regression; typedef + conflict diagnostics)"

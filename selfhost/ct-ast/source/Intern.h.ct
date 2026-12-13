@@ -69,7 +69,13 @@ pub void ct_dir_cname_reset(void)
 
 pub int ct_dir_cname_add(const char *type, const char *cname)
 {
+    int i;
     if (!type || !cname || g_ct_dir_ncname >= CT_DIR_CNAME_MAX) return -1;
+    for (i = 0; i < g_ct_dir_ncname; i++) {
+        if (strcmp(g_ct_dir_cnames[i].type, type) != 0) continue;
+        if (strcmp(g_ct_dir_cnames[i].cname, cname) == 0) return 0;
+        return -2; /* two units demand different C names for one source type */
+    }
     g_ct_dir_cnames[g_ct_dir_ncname].type = type;
     g_ct_dir_cnames[g_ct_dir_ncname].cname = cname;
     g_ct_dir_ncname++;
