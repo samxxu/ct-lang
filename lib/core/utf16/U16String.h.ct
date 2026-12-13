@@ -5,7 +5,7 @@ namespace core::utf16;
  *   struct U16String { uint16_t *ptr; int len; };
  *
  * `U16String` owns a refcounted array of code units; the 8-byte
- * `ct_str_hdr` sits before the payload (2-byte aligned, so the header size
+ * `StrHdr` sits before the payload (2-byte aligned, so the header size
  * stays 8). Code-unit length is the JS `length`; `code_point_at` combines a
  * surrogate pair. A UTF-16 value only comes from an explicit factory
  * (`from_utf8` / `from_utf16`); there is no implicit literal.
@@ -40,10 +40,10 @@ pub int ct_u16_live_count(void)
 static U16String ct_u16_alloc(const uint16_t *p, int len)
 {
     U16String s;
-    struct ct_str_hdr *h;
+    struct StrHdr *h;
     int i;
     if (len < 0) len = 0;
-    h = (struct ct_str_hdr *)malloc(sizeof(struct ct_str_hdr)
+    h = (struct StrHdr *)malloc(sizeof(struct StrHdr)
                                     + (size_t)(len + 1) * sizeof(uint16_t));
     if (h == 0) {
         s.ptr = 0;
@@ -208,19 +208,19 @@ impl U16String {
 
     pub U16String retain() {
         U16String r;
-        struct ct_str_hdr *h;
+        struct StrHdr *h;
         r.ptr = self->ptr;
         r.len = self->len;
         if (r.ptr == 0) return r;
-        h = (struct ct_str_hdr *)((char *)r.ptr - sizeof(struct ct_str_hdr));
+        h = (struct StrHdr *)((char *)r.ptr - sizeof(struct StrHdr));
         if (h->refs >= 0) h->refs = h->refs + 1;
         return r;
     }
 
     pub void release() {
-        struct ct_str_hdr *h;
+        struct StrHdr *h;
         if (self->ptr == 0) return;
-        h = (struct ct_str_hdr *)((char *)self->ptr - sizeof(struct ct_str_hdr));
+        h = (struct StrHdr *)((char *)self->ptr - sizeof(struct StrHdr));
         if (h->refs < 0) return;
         h->refs = h->refs - 1;
         if (h->refs == 0) {
@@ -232,18 +232,18 @@ impl U16String {
     }
 
     pub int refs() {
-        struct ct_str_hdr *h;
+        struct StrHdr *h;
         if (self->ptr == 0) return 0;
-        h = (struct ct_str_hdr *)((char *)self->ptr - sizeof(struct ct_str_hdr));
+        h = (struct StrHdr *)((char *)self->ptr - sizeof(struct StrHdr));
         return h->refs;
     }
 }
 
 impl Drop for U16String {
     void drop() {
-        struct ct_str_hdr *h;
+        struct StrHdr *h;
         if (self->ptr == 0) return;
-        h = (struct ct_str_hdr *)((char *)self->ptr - sizeof(struct ct_str_hdr));
+        h = (struct StrHdr *)((char *)self->ptr - sizeof(struct StrHdr));
         if (h->refs < 0) return;
         h->refs = h->refs - 1;
         if (h->refs == 0) {

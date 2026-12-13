@@ -1349,7 +1349,7 @@ pub static const char *path_base_ptr(const char *p)
 }
 
 /* LANG-44: 1 when an assignment source only writes a null handle (`0`,
-   `(struct ct_buf *)0`). A zero handle is initialisation, not a transfer; a
+   `(struct Buf *)0`). A zero handle is initialisation, not a transfer; a
    non-zero raw handle write (`view.h = other.h`) aliases another owner and
    must disable this local's scope release. */
 

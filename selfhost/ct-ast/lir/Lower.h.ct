@@ -48,17 +48,17 @@ import ast::Arena;
 import ast::CallTemps;
 import program::Unit;
 import tir::TModule;
-import tir::TModuleTypes::ct_tmark as ct_tmark;
-import tir::TModuleTypes::ct_tdecl as ct_tdecl;
-import tir::TModuleTypes::ct_texpr as ct_texpr;
-import tir::TModuleTypes::ct_tstmt as ct_tstmt;
-import tir::TModuleTypes::ct_tscope as ct_tscope;
-import tir::TModuleTypes::ct_tvar as ct_tvar;
-import tir::TModuleTypes::ct_tstruct as ct_tstruct;
-import tir::TModuleTypes::ct_tadt as ct_tadt;
-import tir::TModuleTypes::ct_tadvariant as ct_tadvariant;
-import tir::TModuleTypes::ct_tadtfield as ct_tadtfield;
-import tir::TModuleTypes::ct_tcleanup as ct_tcleanup;
+import tir::TModuleTypes::Tmark as Tmark;
+import tir::TModuleTypes::Tdecl as Tdecl;
+import tir::TModuleTypes::Texpr as Texpr;
+import tir::TModuleTypes::Tstmt as Tstmt;
+import tir::TModuleTypes::Tscope as Tscope;
+import tir::TModuleTypes::Tvar as Tvar;
+import tir::TModuleTypes::Tstruct as Tstruct;
+import tir::TModuleTypes::Tadt as Tadt;
+import tir::TModuleTypes::Tadvariant as Tadvariant;
+import tir::TModuleTypes::Tadtfield as Tadtfield;
+import tir::TModuleTypes::Tcleanup as Tcleanup;
 import tir::TModuleTypes::TModule as TModule;
 import tir::TBuilder;
 import tir::Verifier;
@@ -69,14 +69,14 @@ import lir::LowerStmt;
 import lir::LowerExpr;
 import lir::CleanupPlanner;
 import lir::LowerTypes;
-import lir::LModuleTypes::ct_lexpr as ct_lexpr;
-import lir::LModuleTypes::ct_lstmt as ct_lstmt;
-import lir::LModuleTypes::ct_lblock as ct_lblock;
-import lir::LModuleTypes::ct_lfunc as ct_lfunc;
-import lir::LModuleTypes::ct_ltemp as ct_ltemp;
-import lir::LModuleTypes::ct_lscope as ct_lscope;
-import lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
-import lir::LModuleTypes::ct_ltype as ct_ltype;
+import lir::LModuleTypes::Lexpr as Lexpr;
+import lir::LModuleTypes::Lstmt as Lstmt;
+import lir::LModuleTypes::Lblock as Lblock;
+import lir::LModuleTypes::Lfunc as Lfunc;
+import lir::LModuleTypes::Ltemp as Ltemp;
+import lir::LModuleTypes::Lscope as Lscope;
+import lir::LModuleTypes::Lcleanup as Lcleanup;
+import lir::LModuleTypes::Ltype as Ltype;
 import lir::LirExpect;
 import grammar::Parser;
 
@@ -536,7 +536,7 @@ impl LowerSession {
     int i, k;
 
     for (i = 0; i < self->cursor.m->body_view()->nscopes; i++) {
-        struct ct_tscope *s = &self->cursor.m->body_view()->scopes[i];
+        struct Tscope *s = &self->cursor.m->body_view()->scopes[i];
         int ls = LmodBody::lmod_new_scope(self->cursor.l, s->parent, s->kind);
         if (ls <= 0) return -1;
         if (getenv("CT_LIR_DEBUG"))
@@ -544,7 +544,7 @@ impl LowerSession {
                     s->id, s->kind, s->parent, s->ncleanups);
         for (k = 0; k < s->ncleanups; k++) {
             int cid = s->cleanups[k];
-            struct ct_tcleanup *c;
+            struct Tcleanup *c;
             if (cid <= 0 || cid > self->cursor.m->body_view()->ncleanups) return -1;
             c = &self->cursor.m->body_view()->cleanups[cid - 1];
             if (LmodBody::lmod_scope_add_cleanup(self->cursor.l, ls, c->kind, c->body, c->on_error,
@@ -591,7 +591,7 @@ impl LwHostNs2 {
 impl LowerSession {
     pub int lw_lower_func(int decl)
 {
-    struct ct_tdecl *d = &self->cursor.m->pools_view()->decls[decl - 1];
+    struct Tdecl *d = &self->cursor.m->pools_view()->decls[decl - 1];
     int f, start_blocks, i, root;
     const char *rs;
 
@@ -649,9 +649,9 @@ impl LowerSession {
     start_blocks = self->cursor.l->nblocks;
     /* parameters, in source order, from the function scope's variable rows */
     if (d->scope > 0 && d->scope <= self->cursor.m->body_view()->nscopes) {
-        struct ct_tscope *sc = &self->cursor.m->body_view()->scopes[d->scope - 1];
+        struct Tscope *sc = &self->cursor.m->body_view()->scopes[d->scope - 1];
         for (i = 0; i < sc->nvars; i++) {
-            struct ct_tvar *v;
+            struct Tvar *v;
             int vi = sc->vars[i];
             if (vi <= 0 || vi > self->cursor.m->body_view()->nvars) continue;
             v = &self->cursor.m->body_view()->vars[vi - 1];
@@ -767,7 +767,7 @@ impl LowerSession {
     int i;
 
     for (i = start; i < m->pools_view()->ndecls; i++) {
-        struct ct_tdecl *d = &m->pools_view()->decls[i];
+        struct Tdecl *d = &m->pools_view()->decls[i];
         if (d->unit != unit) continue;
         if (d->kind != TD_FUNC) {
             if (getenv("CT_LIR_DEBUG"))
@@ -822,7 +822,7 @@ impl LowerSession {
    to discover that leaves the hoist rows half-built (the AST writer shares no
    rows with LIR, but the aborted lowering is wasted work and the chain shapes
    are few). Refuse the unit before any row is created. */
-    pub int lw_tables_have_into(struct ct_tmark *mark)
+    pub int lw_tables_have_into(struct Tmark *mark)
 {
     int i;
     for (i = mark->nexprs; i < self->cursor.m->pools_view()->nexprs; i++)
@@ -834,7 +834,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub int lw_tables_have_long_text(struct ct_tmark *mark)
+    pub int lw_tables_have_long_text(struct Tmark *mark)
 {
     struct TModule *m = self->cursor.m;
     int i, j, k;
@@ -865,7 +865,7 @@ impl LowerSession {
         if (LwTypesNs1::lw_text_long(m->pools_view()->types[i].key) || LwTypesNs1::lw_text_long(m->pools_view()->types[i].cspell))
             return 1;
     for (i = 0; i < m->adt_view()->nstructs; i++) {
-        struct ct_tstruct *s = &m->adt_view()->structs[i];
+        struct Tstruct *s = &m->adt_view()->structs[i];
         if (LwTypesNs1::lw_text_long(s->name)) return 1;
         for (j = 0; j < s->nuses; j++)
             if (LwTypesNs1::lw_text_long(s->uses[j])) return 1;
@@ -876,7 +876,7 @@ impl LowerSession {
                 return 1;
     }
     for (i = 0; i < m->adt_view()->nadts; i++) {
-        struct ct_tadt *a = &m->adt_view()->adts[i];
+        struct Tadt *a = &m->adt_view()->adts[i];
         if (LwTypesNs1::lw_text_long(a->name) || LwTypesNs1::lw_text_long(a->full)) return 1;
         for (j = 0; j < a->nvariants; j++) {
             if (LwTypesNs1::lw_text_long(a->variants[j].name)
@@ -898,7 +898,7 @@ impl LwHostNs2 {
     struct LowerSession *w;
     struct LModule *l = LModule::get();
     struct TModule *m;
-    struct ct_tmark mark;
+    struct Tmark mark;
     int unit, start;
 
     if (!self->owner->ct_lir_on()) return 0;
@@ -1003,7 +1003,7 @@ impl LwHostNs2 {
     struct LowerSession *w;
     struct LModule *l = LModule::get();
     struct TModule *m;
-    struct ct_tmark mark;
+    struct Tmark mark;
     int unit, start;
 
     if (!self->owner->ct_lir_on()) return 0;

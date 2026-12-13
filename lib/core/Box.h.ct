@@ -21,7 +21,7 @@ namespace core;
 /* ---- PH-81 / S1: `Box<T>` (single-object owning handle) ------------------ */
 
 /* The shared 8-byte header sits immediately before the payload, exactly like
-   `String`'s `ct_str_hdr`; the handle keeps the payload pointer and the header
+   `String`'s `StrHdr`; the handle keeps the payload pointer and the header
    pointer, so it is two machine words. `header_size(T)` rounds 8 up to T's
    alignment, so the payload stays correctly aligned. `release` is dispatched
    by the static type: the compiler emits the payload-release helper for each

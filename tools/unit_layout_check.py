@@ -40,14 +40,14 @@ LIR_HOST = LIR + "/LModule.h.ct"
 LIR_TYPES = LIR + "/LModuleTypes.h.ct"
 
 TIR_MODEL = [
-    "ct_tspan", "ct_tunit", "ct_tdecl", "ct_ttype", "ct_texpr", "ct_tstmt",
-    "ct_tscope", "ct_tvar", "ct_tcleanup", "ct_tfieldinfo", "ct_tstruct",
-    "ct_tadtfield", "ct_tadvariant", "ct_tadt", "ct_tinst", "ct_tmember",
-    "ct_troot", "ct_tmark", "TModule",
+    "Tspan", "Tunit", "Tdecl", "Ttype", "Texpr", "Tstmt",
+    "Tscope", "Tvar", "Tcleanup", "Tfieldinfo", "Tstruct",
+    "Tadtfield", "Tadvariant", "Tadt", "Tinst", "Tmember",
+    "Troot", "Tmark", "TModule",
 ]
 LIR_MODEL = [
-    "ct_lspan", "ct_ltype", "ct_lexpr", "ct_lstmt", "ct_lblock", "ct_ltemp",
-    "ct_lrawc", "ct_lparam", "ct_lfunc", "ct_lcleanup", "ct_lscope", "LModule",
+    "Lspan", "Ltype", "Lexpr", "Lstmt", "Lblock", "Ltemp",
+    "Lrawc", "Lparam", "Lfunc", "Lcleanup", "Lscope", "LModule",
     "LMapRow", "LSpellRow", "LModulePlan",
 ]
 
@@ -118,7 +118,7 @@ def judge(root):
                               "use %s" % (rel, unit, name, expected))
 
     # A consumer must not re-spell the import through the host unit either:
-    # `import tir::TModule::ct_tunit as ct_tunit;` is the exact
+    # `import tir::TModule::Tunit as Tunit;` is the exact
     # pattern the split removed, and the loop above already catches it.
     return errors, report
 
@@ -151,20 +151,20 @@ def selftest():
                 "\n".join(imports) + "\n")
         open(os.path.join(ct, "emit/User.h.ct"), "w",
              encoding="utf-8").write(
-            "import tir::TModuleTypes::ct_tunit as ct_tunit;\n"
+            "import tir::TModuleTypes::Tunit as Tunit;\n"
             "import lir::LModuleTypes::LModulePlan as LModulePlan;\n")
         if kinds == "host_def":
             p = os.path.join(ct, TIR_HOST)
             open(p, "a", encoding="utf-8").write(
-                "\npub struct ct_tunit {\n    int z;\n}\n")
+                "\npub struct Tunit {\n    int z;\n}\n")
         elif kinds == "host_import":
             p = os.path.join(ct, "emit/User.h.ct")
             open(p, "a", encoding="utf-8").write(
-                "import tir::TModule::ct_tdecl as ct_tdecl;\n")
+                "import tir::TModule::Tdecl as Tdecl;\n")
         elif kinds == "dup":
             p = os.path.join(ct, TIR + "/Other.h.ct")
             open(p, "w", encoding="utf-8").write(
-                "pub struct ct_tunit {\n    int z;\n}\n")
+                "pub struct Tunit {\n    int z;\n}\n")
         elif kinds == "missing":
             os.remove(os.path.join(ct, TIR_TYPES))
         return ct

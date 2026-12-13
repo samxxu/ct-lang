@@ -579,7 +579,7 @@ impl ShellWriterOps for ShellWriter {
             lit = ast::ct_StrPoolNs::strpool_at( (int)(*self->ctx->host->env.arena->node(n)).num);
             if (!any) fputs("\n/* PH-80: immortal String literal headers */\n", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out,
-                    "static struct { struct ct_str_hdr h; char d[sizeof(%s)]; }"
+                    "static struct { struct StrHdr h; char d[sizeof(%s)]; }"
                     " ct_str_lit_%d __attribute__((unused)) = { { -1, 0 }, %s };\n",
                     lit, n, lit);
             any = 1;
@@ -1314,8 +1314,8 @@ impl ShellCellOps for ShellWriter {
             fprintf(self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
             fprintf(self->ctx->host->env.out,
                     "    if ((*(%s)).ptr != 0) {\n"
-                    "        struct ct_str_hdr *_ct_h = (struct ct_str_hdr *)"
-                    "((char *)(*(%s)).ptr - sizeof(struct ct_str_hdr));\n"
+                    "        struct StrHdr *_ct_h = (struct StrHdr *)"
+                    "((char *)(*(%s)).ptr - sizeof(struct StrHdr));\n"
                     "        if (_ct_h->refs >= 0) _ct_h->refs = _ct_h->refs + 1;\n"
                     "    }\n", src, src);
             return 0;

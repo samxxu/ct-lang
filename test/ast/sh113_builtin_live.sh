@@ -98,13 +98,13 @@ build_case literal 'int main(void){ const char *s = "Option Result Vec"; return 
 build_case str_prefix 'int main(void){ return ct_str_alloc("hi", 2).len; }' \
     have '#include "ct_runtime.h"'
 compile_case str_prefix_compile 'int main(void){ return ct_str_alloc("hi", 2).len; }' \
-    have 'struct ct_str_hdr {'
+    have 'struct StrHdr {'
 
 # 6. LANG-37 closes the old lowercase miss (SH-113): `ct_str_*` is the public
 #    layer prefix, so the compile-mode prefix gate now finds `ct_str_live_count`
 #    too (it used to be invisible because it starts with `ct_`, not `str_`).
 compile_case lowercase_miss 'int main(void){ return ct_str_live_count(); }' \
-    have 'struct ct_str_hdr {'
+    have 'struct StrHdr {'
 build_case lowercase_build 'int main(void){ return ct_str_live_count(); }' \
     have '#include "ct_runtime.h"'
 

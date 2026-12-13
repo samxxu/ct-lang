@@ -21,13 +21,13 @@ import tir::TModule;
 import tir::TModuleTypes::TModule as TModule;
 
 import lir::LModule;
-import lir::LModuleTypes::ct_lblock as ct_lblock;
-import lir::LModuleTypes::ct_lstmt as ct_lstmt;
-import lir::LModuleTypes::ct_lfunc as ct_lfunc;
-import lir::LModuleTypes::ct_ltemp as ct_ltemp;
-import lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
-import lir::LModuleTypes::ct_lscope as ct_lscope;
-import lir::LModuleTypes::ct_lexpr as ct_lexpr;
+import lir::LModuleTypes::Lblock as Lblock;
+import lir::LModuleTypes::Lstmt as Lstmt;
+import lir::LModuleTypes::Lfunc as Lfunc;
+import lir::LModuleTypes::Ltemp as Ltemp;
+import lir::LModuleTypes::Lcleanup as Lcleanup;
+import lir::LModuleTypes::Lscope as Lscope;
+import lir::LModuleTypes::Lexpr as Lexpr;
 import lir::LModuleTypes::LModule as LModule;
 import grammar::Parser;
 
@@ -161,7 +161,7 @@ impl LverNs1 {
 }
 
 impl LverNs1 {
-    pub int lver_active(struct ct_lcleanup *c, struct Pos srcpos, int all)
+    pub int lver_active(struct Lcleanup *c, struct Pos srcpos, int all)
 {
     if (all) return 1;
     if (c->span.line < srcpos.line) return 1;
@@ -239,7 +239,7 @@ impl LverNs1 {
     int i, j = 0;
 
     for (i = 0; i < nids; i++) {
-        struct ct_lstmt *s;
+        struct Lstmt *s;
         if (ids[i] <= 0 || ids[i] > l->nstmts) {
             self->lfail(l, file, srcpos, "E-IR-106",
                   "a cleanup set names no statement");
@@ -270,7 +270,7 @@ impl LverNs1 {
 }
 
 impl LverNs1 {
-    pub int lver_declared(struct LModule *l, struct ct_lfunc *f, const char *name)
+    pub int lver_declared(struct LModule *l, struct Lfunc *f, const char *name)
 {
     int i, j;
 
@@ -278,11 +278,11 @@ impl LverNs1 {
     for (i = 0; i < f->nparams; i++)
         if (f->params[i].name && strcmp(f->params[i].name, name) == 0) return 1;
     for (i = 0; i < f->nblocks; i++) {
-        struct ct_lblock *b;
+        struct Lblock *b;
         if (f->blocks[i] <= 0 || f->blocks[i] > l->nblocks) continue;
         b = &l->blocks[f->blocks[i] - 1];
         for (j = 0; j < b->nstmts; j++) {
-            struct ct_lstmt *s;
+            struct Lstmt *s;
             if (b->stmts[j] <= 0 || b->stmts[j] > l->nstmts) continue;
             s = &l->stmts[b->stmts[j] - 1];
             if (s->kind == LS_DECL && s->name && strcmp(s->name, name) == 0)
@@ -297,9 +297,9 @@ impl LverNs1 {
 /* The object a drop statement releases: an AutoDrop cleanup always names a
    local through its operand expression (`name` on the statement is the base
    type the printer needs, not the object). */
-    pub const char * lver_drop_object(struct LModule *l, struct ct_lstmt *s)
+    pub const char * lver_drop_object(struct LModule *l, struct Lstmt *s)
 {
-    struct ct_lexpr *e;
+    struct Lexpr *e;
 
     if (s->expr <= 0 || s->expr > l->nexprs) return "";
     e = &l->exprs[s->expr - 1];
@@ -318,9 +318,9 @@ impl LverNs1 {
     int n = 0, ci, k;
 
     for (ci = 0; ci < nchain; ci++) {
-        struct ct_lscope *s = &l->scopes[chain[ci] - 1];
+        struct Lscope *s = &l->scopes[chain[ci] - 1];
         for (k = s->ncleanups - 1; k >= 0; k--) {
-            struct ct_lcleanup *c = &l->cleanups[s->cleanups[k] - 1];
+            struct Lcleanup *c = &l->cleanups[s->cleanups[k] - 1];
             if (c->kind != CL_DEFER && c->kind != CL_ERRDEFER) continue;
             if (edge == 0 && c->on_error) continue;
             if (!self->lver_active(c, srcpos, all)) continue;
@@ -331,9 +331,9 @@ impl LverNs1 {
         }
     }
     for (ci = 0; ci < nchain; ci++) {
-        struct ct_lscope *s = &l->scopes[chain[ci] - 1];
+        struct Lscope *s = &l->scopes[chain[ci] - 1];
         for (k = 0; k < s->ncleanups; k++) {
-            struct ct_lcleanup *c = &l->cleanups[s->cleanups[k] - 1];
+            struct Lcleanup *c = &l->cleanups[s->cleanups[k] - 1];
             if (c->kind != CL_DROP && c->kind != CL_RELEASE
                 && c->kind != CL_HANDBACK) continue;
             if (!self->lver_active(c, srcpos, all)) continue;
@@ -361,19 +361,19 @@ impl LverNs1 {
     }
     if (strcmp(key, "ir-v6-cleanup-mismatch") == 0) {
         for (i = 0; i < l->nblocks; i++) {
-            struct ct_lblock *b = &l->blocks[i];
+            struct Lblock *b = &l->blocks[i];
             if (b->ntermc > 0) { b->ntermc--; return; }
             if (b->ntail > 0) { b->ntail--; return; }
         }
         return;
     }
     if (strcmp(key, "ir-v7-errdefer-normal") == 0) {
-        struct ct_lcleanup *c = 0;
+        struct Lcleanup *c = 0;
         for (j = 0; j < l->ncleanups; j++)
             if (l->cleanups[j].kind == CL_ERRDEFER) { c = &l->cleanups[j]; break; }
         if (!c) return;
         for (i = 0; i < l->nblocks; i++) {
-            struct ct_lblock *b = &l->blocks[i];
+            struct Lblock *b = &l->blocks[i];
             int blk, sid;
             if (b->ntail == 0 && b->ntermc == 0) continue;
             blk = lir::LmodBody::lmod_new_block(l, LB_DEFER_BODY, c->scope, 0);
@@ -389,16 +389,16 @@ impl LverNs1 {
     }
     if (strcmp(key, "ir-v9-dangling-jump") == 0) {
         for (i = 0; i < l->nfuncs; i++) {
-            struct ct_lfunc *f = &l->funcs[i];
+            struct Lfunc *f = &l->funcs[i];
             int j, k;
             if (!f->ok) continue;
             for (j = 0; j < f->nblocks; j++) {
-                struct ct_lblock *b;
+                struct Lblock *b;
                 int k2;
                 if (f->blocks[j] <= 0 || f->blocks[j] > l->nblocks) continue;
                 b = &l->blocks[f->blocks[j] - 1];
                 for (k2 = 0; k2 < b->nstmts; k2++) {
-                    struct ct_lstmt *s2;
+                    struct Lstmt *s2;
                     if (b->stmts[k2] <= 0 || b->stmts[k2] > l->nstmts) continue;
                     s2 = &l->stmts[b->stmts[k2] - 1];
                     if (s2->kind != LS_JUMP) continue;
@@ -407,7 +407,7 @@ impl LverNs1 {
                 }
             }
             for (k = 0; k < f->nblocks; k++) {
-                struct ct_lblock *b;
+                struct Lblock *b;
                 if (f->blocks[k] <= 0 || f->blocks[k] > l->nblocks) continue;
                 b = &l->blocks[f->blocks[k] - 1];
                 b->term = LT_JUMP;
@@ -425,18 +425,18 @@ impl LverNs1 {
     }
     if (strcmp(key, "ir-v8-double-drop") == 0) {
         for (i = 0; i < l->nfuncs; i++) {
-            struct ct_lfunc *f = &l->funcs[i];
+            struct Lfunc *f = &l->funcs[i];
             const char *name = 0;
             if (!f->ok) continue;
             if (f->nparams > 0) name = f->params[0].name;
             if (!name)
                 for (j = 0; j < f->nblocks && !name; j++) {
-                    struct ct_lblock *b;
+                    struct Lblock *b;
                     int k;
                     if (f->blocks[j] <= 0 || f->blocks[j] > l->nblocks) continue;
                     b = &l->blocks[f->blocks[j] - 1];
                     for (k = 0; k < b->nstmts; k++) {
-                        struct ct_lstmt *s;
+                        struct Lstmt *s;
                         if (b->stmts[k] <= 0 || b->stmts[k] > l->nstmts) continue;
                         s = &l->stmts[b->stmts[k] - 1];
                         if (s->kind == LS_DECL && s->name) { name = s->name; break; }
@@ -512,7 +512,7 @@ impl LverNs2 {
 
     if (block <= 0) return -1;
     for (i = 0; i < l->nfuncs; i++) {
-        struct ct_lfunc *f = &l->funcs[i];
+        struct Lfunc *f = &l->funcs[i];
         for (j = 0; j < f->nblocks; j++)
             if (f->blocks[j] == block) return i;
     }
@@ -560,7 +560,7 @@ impl LverNs2 {
     int i;
 
     for (i = 0; i < l->nrawcs; i++) {
-        struct ct_lrawc *r = &l->rawcs[i];
+        struct Lrawc *r = &l->rawcs[i];
         if (!r->text || !r->text[0]) {
             self->owner->lfail(l, r->span.file, source::PosNs::new(r->span.line, r->span.col), "E-IR-110",
                   "raw C row is empty");
@@ -587,7 +587,7 @@ impl LverNs2 {
     int i, j;
 
     for (i = 0; i < l->ntemps; i++) {
-        struct ct_ltemp *t = &l->temps[i];
+        struct Ltemp *t = &l->temps[i];
         if (!self->lver_tmp_prefix_ok(t->name)) {
             self->owner->lfail(l, 0, source::PosNs::new(0, 0), "E-IR-105",
                   "a temporary does not use a compiler prefix");
@@ -613,10 +613,10 @@ impl LverNs2 {
         }
     }
     for (i = 0; i < l->nfuncs; i++) {
-        struct ct_lfunc *f = &l->funcs[i];
+        struct Lfunc *f = &l->funcs[i];
         if (!f->ok) continue;
         for (j = 0; j < f->nblocks; j++) {
-            struct ct_lblock *b;
+            struct Lblock *b;
             if (f->blocks[j] <= 0 || f->blocks[j] > l->nblocks) continue;
             b = &l->blocks[f->blocks[j] - 1];
             if (b->ret_temp <= 0) continue;
@@ -640,7 +640,7 @@ impl LverNs2 {
     int i, j;
 
     for (i = 0; i < nids; i++) {
-        struct ct_lstmt *s;
+        struct Lstmt *s;
         if (ids[i] <= 0 || ids[i] > l->nstmts) continue;
         s = &l->stmts[ids[i] - 1];
         if (s->kind == LS_ERRDEFER_RUN && !error_edge) {
@@ -650,7 +650,7 @@ impl LverNs2 {
         if (s->kind != LS_DEFER_RUN && s->kind != LS_ERRDEFER_RUN
             && s->kind != LS_DROP) continue;
         for (j = 0; j < i; j++) {
-            struct ct_lstmt *p;
+            struct Lstmt *p;
             if (ids[j] <= 0 || ids[j] > l->nstmts) continue;
             p = &l->stmts[ids[j] - 1];
             if (p->kind == s->kind && p->origin == s->origin) {
@@ -667,12 +667,12 @@ impl LverNs2 {
 impl LverNs2 {
 /* V8: an object is dropped at most once per exit, and only a declared
    object is dropped. (Move-after-use stays on the AST path for S2.) */
-    pub int lver_v8_set(struct LModule *l, struct ct_lfunc *f, int *ids, int nids, int file, struct Pos srcpos)
+    pub int lver_v8_set(struct LModule *l, struct Lfunc *f, int *ids, int nids, int file, struct Pos srcpos)
 {
     int i, j;
 
     for (i = 0; i < nids; i++) {
-        struct ct_lstmt *s;
+        struct Lstmt *s;
         if (ids[i] <= 0 || ids[i] > l->nstmts) continue;
         s = &l->stmts[ids[i] - 1];
         if (s->kind != LS_DROP) continue;
@@ -681,7 +681,7 @@ impl LverNs2 {
                   "a drop names an object that is not declared here");
         }
         for (j = 0; j < i; j++) {
-            struct ct_lstmt *p;
+            struct Lstmt *p;
             if (ids[j] <= 0 || ids[j] > l->nstmts) continue;
             p = &l->stmts[ids[j] - 1];
             if (p->kind == LS_DROP
@@ -697,9 +697,9 @@ impl LverNs2 {
 }
 
 impl LverNs2 {
-    pub void lver_block(struct LModule *l, struct ct_lfunc *f, int bid)
+    pub void lver_block(struct LModule *l, struct Lfunc *f, int bid)
 {
-    struct ct_lblock *b;
+    struct Lblock *b;
     struct LirExpect exp[LEXP_MAX];
     int chain[LX_MAX_CHAIN];
     int nchain = 0, nexp = 0, i;
@@ -734,7 +734,7 @@ impl LverNs2 {
         }
     }
     for (i = 0; i < b->nstmts; i++) {
-        struct ct_lstmt *s;
+        struct Lstmt *s;
         int target_scope, stop_scope;
         if (b->stmts[i] <= 0 || b->stmts[i] > l->nstmts) continue;
         s = &l->stmts[b->stmts[i] - 1];
@@ -767,7 +767,7 @@ impl LverNs2 {
     int i, j, k;
 
     for (i = 0; i < l->nblocks; i++) {
-        struct ct_lblock *b = &l->blocks[i];
+        struct Lblock *b = &l->blocks[i];
         int legal = b->term == LT_NONE || b->term == LT_RETURN
                  || b->term == LT_JUMP || b->term == LT_CONDJUMP
                  || b->term == LT_SWITCH || b->term == LT_GOTO;
@@ -783,10 +783,10 @@ impl LverNs2 {
         }
     }
     for (i = 0; i < l->nfuncs; i++) {
-        struct ct_lfunc *f = &l->funcs[i];
+        struct Lfunc *f = &l->funcs[i];
         if (!f->ok) continue;
         for (j = 0; j < f->nblocks; j++) {
-            struct ct_lblock *b;
+            struct Lblock *b;
             if (f->blocks[j] <= 0 || f->blocks[j] > l->nblocks) continue;
             b = &l->blocks[f->blocks[j] - 1];
             if (b->term == LT_RETURN && b->ret_expr > 0 && f->ret > 0
@@ -796,7 +796,7 @@ impl LverNs2 {
                       "a void function returns a value");
             }
             for (k = 0; k < b->nstmts; k++) {
-                struct ct_lstmt *s;
+                struct Lstmt *s;
                 if (b->stmts[k] <= 0 || b->stmts[k] > l->nstmts) continue;
                 s = &l->stmts[b->stmts[k] - 1];
                 if (s->kind != LS_JUMP) continue;
@@ -832,7 +832,7 @@ impl LverNs2 {
     self->lver_v9(l);
     self->lver_v10(l);
     for (i = 0; i < l->nfuncs; i++) {
-        struct ct_lfunc *f = &l->funcs[i];
+        struct Lfunc *f = &l->funcs[i];
         if (!f->ok) continue;
         for (j = 0; j < f->nblocks; j++) self->lver_block(l, f, f->blocks[j]);
     }

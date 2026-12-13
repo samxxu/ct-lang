@@ -37,17 +37,17 @@
 
 import source::Intern;
 import lir::LModuleTypes;
-import lir::LModuleTypes::ct_lspan as ct_lspan;
-import lir::LModuleTypes::ct_ltype as ct_ltype;
-import lir::LModuleTypes::ct_lexpr as ct_lexpr;
-import lir::LModuleTypes::ct_lstmt as ct_lstmt;
-import lir::LModuleTypes::ct_lblock as ct_lblock;
-import lir::LModuleTypes::ct_ltemp as ct_ltemp;
-import lir::LModuleTypes::ct_lrawc as ct_lrawc;
-import lir::LModuleTypes::ct_lparam as ct_lparam;
-import lir::LModuleTypes::ct_lfunc as ct_lfunc;
-import lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
-import lir::LModuleTypes::ct_lscope as ct_lscope;
+import lir::LModuleTypes::Lspan as Lspan;
+import lir::LModuleTypes::Ltype as Ltype;
+import lir::LModuleTypes::Lexpr as Lexpr;
+import lir::LModuleTypes::Lstmt as Lstmt;
+import lir::LModuleTypes::Lblock as Lblock;
+import lir::LModuleTypes::Ltemp as Ltemp;
+import lir::LModuleTypes::Lrawc as Lrawc;
+import lir::LModuleTypes::Lparam as Lparam;
+import lir::LModuleTypes::Lfunc as Lfunc;
+import lir::LModuleTypes::Lcleanup as Lcleanup;
+import lir::LModuleTypes::Lscope as Lscope;
 import lir::LModuleTypes::LModule as LModule;
 import lir::LModuleTypes::LMapRow as LMapRow;
 import lir::LModuleTypes::LSpellRow as LSpellRow;
@@ -480,7 +480,7 @@ impl LmodTypes {
         if (strcmp(l->types[i].cspell, spelling) == 0) return l->types[i].id;
     if (l->ntypes >= CAP_LIMIT) return -1;
     if (LmodBase::lir_reserve((void **)&l->types, &l->tcap, l->ntypes + 1,
-                    (int)sizeof(struct ct_ltype)) != 0) return -1;
+                    (int)sizeof(struct Ltype)) != 0) return -1;
     cs = source::InternNs::intern(spelling);
     if (!cs) return -1;
     slot = l->ntypes;
@@ -506,7 +506,7 @@ impl LmodBody {
     int slot, id;
 
     if (LmodBase::lir_reserve((void **)&l->exprs, &l->ecap, l->nexprs + 1,
-                    (int)sizeof(struct ct_lexpr)) != 0) return -1;
+                    (int)sizeof(struct Lexpr)) != 0) return -1;
     slot = l->nexprs;
     id = slot + 1;
     l->exprs[slot].id = id;
@@ -519,7 +519,7 @@ impl LmodBody {
 }
     pub static int lmod_expr_add_kid(struct LModule *l, int expr, int kid)
 {
-    struct ct_lexpr *e;
+    struct Lexpr *e;
 
     if (expr <= 0 || expr > l->nexprs) return -1;
     e = &l->exprs[expr - 1];
@@ -534,7 +534,7 @@ impl LmodBody {
     int slot, id;
 
     if (LmodBase::lir_reserve((void **)&l->stmts, &l->scap, l->nstmts + 1,
-                    (int)sizeof(struct ct_lstmt)) != 0) return -1;
+                    (int)sizeof(struct Lstmt)) != 0) return -1;
     slot = l->nstmts;
     id = slot + 1;
     l->stmts[slot].id = id;
@@ -547,7 +547,7 @@ impl LmodBody {
 }
     pub static int lmod_stmt_add_kid(struct LModule *l, int stmt, int kid)
 {
-    struct ct_lstmt *s;
+    struct Lstmt *s;
 
     if (stmt <= 0 || stmt > l->nstmts) return -1;
     s = &l->stmts[stmt - 1];
@@ -559,7 +559,7 @@ impl LmodBody {
 }
     pub static int lmod_stmt_add_cleanup(struct LModule *l, int stmt, int kid)
 {
-    struct ct_lstmt *s;
+    struct Lstmt *s;
 
     if (stmt <= 0 || stmt > l->nstmts) return -1;
     s = &l->stmts[stmt - 1];
@@ -574,7 +574,7 @@ impl LmodBody {
     int slot, id;
 
     if (LmodBase::lir_reserve((void **)&l->blocks, &l->bcap, l->nblocks + 1,
-                    (int)sizeof(struct ct_lblock)) != 0) return -1;
+                    (int)sizeof(struct Lblock)) != 0) return -1;
     slot = l->nblocks;
     id = slot + 1;
     l->blocks[slot].id = id;
@@ -586,7 +586,7 @@ impl LmodBody {
 }
     pub static int lmod_block_add_stmt(struct LModule *l, int block, int stmt)
 {
-    struct ct_lblock *b;
+    struct Lblock *b;
 
     if (block <= 0 || block > l->nblocks) return -1;
     b = &l->blocks[block - 1];
@@ -598,7 +598,7 @@ impl LmodBody {
 }
     pub static int lmod_block_add_cleanup(struct LModule *l, int block, int stmt)
 {
-    struct ct_lblock *b;
+    struct Lblock *b;
 
     if (block <= 0 || block > l->nblocks) return -1;
     b = &l->blocks[block - 1];
@@ -606,7 +606,7 @@ impl LmodBody {
 }
     pub static int lmod_block_add_tail(struct LModule *l, int block, int stmt)
 {
-    struct ct_lblock *b;
+    struct Lblock *b;
 
     if (block <= 0 || block > l->nblocks) return -1;
     b = &l->blocks[block - 1];
@@ -617,7 +617,7 @@ impl LmodBody {
     int slot, id;
 
     if (LmodBase::lir_reserve((void **)&l->scopes, &l->sccap, l->nscopes + 1,
-                    (int)sizeof(struct ct_lscope)) != 0) return -1;
+                    (int)sizeof(struct Lscope)) != 0) return -1;
     slot = l->nscopes;
     id = slot + 1;
     l->scopes[slot].id = id;
@@ -629,12 +629,12 @@ impl LmodBody {
     pub static int lmod_scope_add_cleanup(struct LModule *l, int scope, int kind,
                                int body_stmt, int on_error, int file, struct Pos srcpos)
 {
-    struct ct_lscope *s;
+    struct Lscope *s;
     int slot, id;
 
     if (scope <= 0 || scope > l->nscopes) return -1;
     if (LmodBase::lir_reserve((void **)&l->cleanups, &l->ccap, l->ncleanups + 1,
-                    (int)sizeof(struct ct_lcleanup)) != 0) return -1;
+                    (int)sizeof(struct Lcleanup)) != 0) return -1;
     s = &l->scopes[scope - 1];
     if (LmodBase::lir_reserve((void **)&s->cleanups, &s->ccap, s->ncleanups + 1,
                     (int)sizeof(int)) != 0) return -1;
@@ -670,7 +670,7 @@ impl LmodFunc {
     int slot, id;
 
     if (LmodBase::lir_reserve((void **)&l->funcs, &l->fcap, l->nfuncs + 1,
-                    (int)sizeof(struct ct_lfunc)) != 0) return -1;
+                    (int)sizeof(struct Lfunc)) != 0) return -1;
     slot = l->nfuncs;
     id = slot + 1;
     l->funcs[slot].id = id;
@@ -684,12 +684,12 @@ impl LmodFunc {
     pub static int lmod_func_add_param(struct LModule *l, int func, const char *name,
                             int type, int is_ref)
 {
-    struct ct_lfunc *f;
+    struct Lfunc *f;
 
     if (func <= 0 || func > l->nfuncs) return -1;
     f = &l->funcs[func - 1];
     if (LmodBase::lir_reserve((void **)&f->params, &f->pcap, f->nparams + 1,
-                    (int)sizeof(struct ct_lparam)) != 0) return -1;
+                    (int)sizeof(struct Lparam)) != 0) return -1;
     f->params[f->nparams].name = source::InternNs::intern(name ? name : "");
     f->params[f->nparams].type = type;
     f->params[f->nparams].is_ref = is_ref;
@@ -698,7 +698,7 @@ impl LmodFunc {
 }
     pub static int lmod_func_add_block(struct LModule *l, int func, int block)
 {
-    struct ct_lfunc *f;
+    struct Lfunc *f;
 
     if (func <= 0 || func > l->nfuncs) return -1;
     f = &l->funcs[func - 1];
@@ -717,7 +717,7 @@ impl LmodFunc {
 
     if (l->ntemps >= CAP_LIMIT) return -1;
     if (LmodBase::lir_reserve((void **)&l->temps, &l->tmpcap, l->ntemps + 1,
-                    (int)sizeof(struct ct_ltemp)) != 0) return -1;
+                    (int)sizeof(struct Ltemp)) != 0) return -1;
     slot = l->ntemps;
     id = slot + 1;
     n = l->tmp_next;
@@ -736,7 +736,7 @@ impl LmodFunc {
     pub static const char *lmod_temp_name(struct LModule *l, int temp, int delta)
 {
     static char buf[64];
-    struct ct_ltemp *t;
+    struct Ltemp *t;
 
     if (temp <= 0 || temp > l->ntemps) return "";
     t = &l->temps[temp - 1];
@@ -755,7 +755,7 @@ impl LmodFunc {
     const char *cs;
 
     if (LmodBase::lir_reserve((void **)&l->rawcs, &l->rcap, l->nrawcs + 1,
-                    (int)sizeof(struct ct_lrawc)) != 0) return -1;
+                    (int)sizeof(struct Lrawc)) != 0) return -1;
     cs = source::InternNs::intern(text ? text : "");
     if (!cs) return -1;
     slot = l->nrawcs;

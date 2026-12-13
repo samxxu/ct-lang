@@ -24,17 +24,17 @@ import source::Intern;
 import symbols::Symbols;
 import semantics::TraitSlot;
 import tir::TModule;
-import tir::TModuleTypes::ct_tstruct as ct_tstruct;
-import tir::TModuleTypes::ct_tadt as ct_tadt;
-import tir::TModuleTypes::ct_tdecl as ct_tdecl;
-import tir::TModuleTypes::ct_texpr as ct_texpr;
-import tir::TModuleTypes::ct_tscope as ct_tscope;
-import tir::TModuleTypes::ct_tvar as ct_tvar;
+import tir::TModuleTypes::Tstruct as Tstruct;
+import tir::TModuleTypes::Tadt as Tadt;
+import tir::TModuleTypes::Tdecl as Tdecl;
+import tir::TModuleTypes::Texpr as Texpr;
+import tir::TModuleTypes::Tscope as Tscope;
+import tir::TModuleTypes::Tvar as Tvar;
 import lir::LModule;
 import lir::LowerSession;
 import lir::LowerSession::LwTypesRec;
-import lir::LModuleTypes::ct_lexpr as ct_lexpr;
-import lir::LModuleTypes::ct_lfunc as ct_lfunc;
+import lir::LModuleTypes::Lexpr as Lexpr;
+import lir::LModuleTypes::Lfunc as Lfunc;
 import semantics::OwnershipPlanner;
 
 namespace lir;
@@ -112,7 +112,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub struct ct_tadt * lw_adt_row(const char *name)
+    pub struct Tadt * lw_adt_row(const char *name)
 {
     int id;
 
@@ -126,8 +126,8 @@ impl LowerSession {
 impl LowerSession {
     pub int lw_container_body()
 {
-    struct ct_lfunc *f;
-    struct ct_tdecl *d;
+    struct Lfunc *f;
+    struct Tdecl *d;
     const char *n;
 
     if (!self->cursor.l || self->cursor.func <= 0 || self->cursor.func > self->cursor.l->nfuncs) return 0;
@@ -154,7 +154,7 @@ impl LwTypesNs1 {
 }
 
 impl LowerSession {
-    pub int lw_decl_is_template(struct ct_tdecl *d)
+    pub int lw_decl_is_template(struct Tdecl *d)
 {
     int i;
 
@@ -185,8 +185,8 @@ impl LowerSession {
    `ref` / `out`? The call site then takes its address (SH-78 S2b). */
     pub int lw_decl_param_ref(int decl, int idx)
 {
-    struct ct_tdecl *d;
-    struct ct_tscope *sc;
+    struct Tdecl *d;
+    struct Tscope *sc;
     int i, n = 0;
 
     if (decl <= 0 || decl > self->cursor.m->pools_view()->ndecls) return 0;
@@ -194,7 +194,7 @@ impl LowerSession {
     if (d->scope <= 0 || d->scope > self->cursor.m->body_view()->nscopes) return 0;
     sc = &self->cursor.m->body_view()->scopes[d->scope - 1];
     for (i = 0; i < sc->nvars; i++) {
-        struct ct_tvar *v;
+        struct Tvar *v;
         int vi = sc->vars[i];
         if (vi <= 0 || vi > self->cursor.m->body_view()->nvars) continue;
         v = &self->cursor.m->body_view()->vars[vi - 1];
@@ -237,7 +237,7 @@ impl LwTypesNs1 {
 }
 
 impl LowerSession {
-    pub int lw_method_param_ref(struct ct_texpr *t, int idx)
+    pub int lw_method_param_ref(struct Texpr *t, int idx)
 {
     struct Symbols *sym = (struct Symbols *)self->sym;
     (void)self;
@@ -295,9 +295,9 @@ impl LowerSession {
 impl LowerSession {
 /* Apply the ref/out address rule to one already-lowered actual. `Vec.get`
    becomes `Vec.at` (already a pointer, SH-96); everything else takes `&`. */
-    pub int lw_actual_ref(struct ct_texpr *t, int kid, int idx)
+    pub int lw_actual_ref(struct Texpr *t, int kid, int idx)
 {
-    struct ct_lexpr *kk;
+    struct Lexpr *kk;
     size_t nl;
     int aref;
 
@@ -333,7 +333,7 @@ impl LowerSession {
     {
         static char buf[256];
         const char *b = sp;
-        struct ct_tadt *a;
+        struct Tadt *a;
         int n;
         if (strncmp(b, "struct ", 7) == 0) b += 7;
         n = (int)strlen(b);
@@ -420,7 +420,7 @@ impl LowerSession {
 
     if (!name || !name[0]) return 0;
     for (i = self->cursor.m->body_view()->nvars - 1; i >= 0; i--) {
-        struct ct_tvar *v = &self->cursor.m->body_view()->vars[i];
+        struct Tvar *v = &self->cursor.m->body_view()->vars[i];
         int scope;
         if (!v->name || strcmp(v->name, name) != 0) continue;
         if (self->flags.func_scope > 0) {
@@ -504,7 +504,7 @@ impl LwTypesNs1 {
 }
 
 impl LowerSession {
-    pub int lw_spelling_struct_row(const char *sp, struct ct_tstruct **out)
+    pub int lw_spelling_struct_row(const char *sp, struct Tstruct **out)
 {
     char tag[512];
     int id;
@@ -533,7 +533,7 @@ impl LowerSession {
 /* A by-value struct with a directly owning field (String / U16String). */
     pub int lw_struct_has_owning_field(const char *sp)
 {
-    struct ct_tstruct *s;
+    struct Tstruct *s;
     int i;
 
     if (!self->lw_spelling_struct_row( sp, &s)) return 0;
@@ -544,7 +544,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub struct ct_tstruct * lw_struct_row(const char *tag)
+    pub struct Tstruct * lw_struct_row(const char *tag)
 {
     int id;
 
@@ -562,7 +562,7 @@ impl LowerSession {
 {
     char buf[512];
     int n;
-    struct ct_tstruct *row;
+    struct Tstruct *row;
 
     if (!sp || !sp[0]) return "";
     snprintf(buf, sizeof(buf), "%s", sp);
@@ -587,7 +587,7 @@ impl LowerSession {
 /* The C spelling of a struct row's field, or "" when absent. */
     pub const char * lw_struct_field_type(const char *tag, const char *field)
 {
-    struct ct_tstruct *row = self->lw_struct_row( tag);
+    struct Tstruct *row = self->lw_struct_row( tag);
     int i;
 
     if (!row || !field) return "";
@@ -708,7 +708,7 @@ impl LwTypesNs2 {
 impl LowerSession {
     pub const char * lw_rewrite_struct_init(const char *type, const char *t, int len)
 {
-    struct ct_tstruct *s;
+    struct Tstruct *s;
     int starts[64], ends[64], epos[64], fields[64], litmode[64], retmode[64];
     int nitem;
     int i, depth, p, q, count, changed;
@@ -908,7 +908,7 @@ impl LowerSession {
 impl LwTypesNs2 {
 /* TIR place test mirroring the emitter's `sb_is_place`: a variable, field /
    arrow access, index, dereference. Anything else is a fresh value. */
-    pub static int lw_tir_is_place(struct ct_texpr *t)
+    pub static int lw_tir_is_place(struct Texpr *t)
 {
     if (!t) return 0;
     switch (t->kind) {
@@ -951,7 +951,7 @@ impl LwTypesRec for LowerSession {
    `adt_owns`: a String/U16String field or an owning container/ADT field. */
     int lw_adt_owns(const char *tag, int depth)
 {
-    struct ct_tadt *a = self->lw_adt_row( tag);
+    struct Tadt *a = self->lw_adt_row( tag);
     int i, j;
 
     if (!a || depth > 4) return 0;
@@ -966,7 +966,7 @@ impl LwTypesRec for LowerSession {
 }
     int lw_ret_is_fresh(int teid)
 {
-    struct ct_texpr *t;
+    struct Texpr *t;
 
     if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) return 0;
     t = &self->cursor.m->pools_view()->exprs[teid - 1];
@@ -984,7 +984,7 @@ impl LwTypesRec for LowerSession {
             return t->nkids > 0 ? self->lw_ret_is_fresh( t->kids[0]) : 0;
         case TK_DEREF:
             if (t->nkids > 0) {
-                struct ct_texpr *k = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
+                struct Texpr *k = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
                 if (k->kind == TK_CALL && k->text
                     && (strcmp(k->text, "get") == 0
                         || strcmp(k->text, "entry") == 0
@@ -996,12 +996,12 @@ impl LwTypesRec for LowerSession {
             return 0;
     }
 }
-/* R6-4a / D-047 §3.1: the LIR adapter. Every arm only classifies `ct_texpr`
+/* R6-4a / D-047 §3.1: the LIR adapter. Every arm only classifies `Texpr`
    into an `OwnPlaceKind` and hands the decision to `own_ret_place_decide`;
    the arms below carry no policy of their own. */
     int lw_ret_unsafe_place(int te)
 {
-    struct ct_texpr *t;
+    struct Texpr *t;
 
     if (self->lw_container_body())
         return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
@@ -1031,7 +1031,7 @@ impl LwTypesRec for LowerSession {
             if (LwTypesNs1::lw_internal_name(t->text))
                 return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
             if (t->target_a > 0 && t->target_a <= self->cursor.m->body_view()->nvars) {
-                struct ct_tvar *v = &self->cursor.m->body_view()->vars[t->target_a - 1];
+                struct Tvar *v = &self->cursor.m->body_view()->vars[t->target_a - 1];
                 if (v->is_param || v->is_static || v->decl != 0)
                     return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
             }
@@ -1049,7 +1049,7 @@ impl LwTypesRec for LowerSession {
    `Handback` cleanup order, or a nested field with either. */
     int lw_spelling_glue(const char *sp, int depth)
 {
-    struct ct_tstruct *s;
+    struct Tstruct *s;
     int i;
 
     if (!sp || !sp[0] || depth > 4) return 0;
@@ -1061,7 +1061,7 @@ impl LwTypesRec for LowerSession {
 }
     int lw_struct_needs_init(const char *tag, int depth)
 {
-    struct ct_tstruct *d;
+    struct Tstruct *d;
     int i;
 
     if (!tag || !tag[0] || depth > 8) return 0;
@@ -1086,7 +1086,7 @@ impl LwTypesRec for LowerSession {
     }
     return 0;
 }
-    int lw_tir_rhs_place(struct ct_texpr *t)
+    int lw_tir_rhs_place(struct Texpr *t)
 {
     if (!t) return 0;
     switch (t->kind) {
@@ -1108,7 +1108,7 @@ impl LwTypesRec for LowerSession {
 }
     int lw_vptr_items(const char *tag, const char *prefix, char *buf, int cap, int *used, int depth)
 {
-    struct ct_tstruct *d;
+    struct Tstruct *d;
     int i, u = *used;
 
     if (depth > 6) return -1;
@@ -1157,7 +1157,7 @@ impl LwTypesRec for LowerSession {
 }
     int lw_vptr_stmts(const char *tag, const char *recv, char *buf, int cap, int *used, int depth)
 {
-    struct ct_tstruct *d;
+    struct Tstruct *d;
     int i, u = *used;
 
     if (depth > 6) return -1;
@@ -1240,7 +1240,7 @@ impl LowerSession {
     const char *b;
     const char *base;
     int n;
-    struct ct_tstruct *row;
+    struct Tstruct *row;
 
     if (!sp || !sp[0] || strchr(sp, '*')) return 0;
     if (LwTypesNs1::lw_is_string_value(sp)) return 0;
@@ -1261,7 +1261,7 @@ impl LowerSession {
 impl LowerSession {
     pub int lw_assign_brace(int lhs_te)
 {
-    struct ct_texpr *lt;
+    struct Texpr *lt;
     const char *ltsp;
     const char *bt;
     char base[512];
@@ -1306,7 +1306,7 @@ impl LowerSession {
 /* A by-value struct with any owning field (handle / ADT / container). */
     pub int lw_struct_has_any_owning_field(const char *sp)
 {
-    struct ct_tstruct *s;
+    struct Tstruct *s;
     int i;
 
     if (!self->lw_spelling_struct_row( sp, &s)) return 0;
@@ -1325,7 +1325,7 @@ impl LowerSession {
    field of trait-carrying elements needs the emitter's element loop. */
     pub int lw_struct_has_vptr_array_field(const char *sp)
 {
-    struct ct_tstruct *s;
+    struct Tstruct *s;
     int i;
 
     if (!self->lw_spelling_struct_row( sp, &s)) return 0;

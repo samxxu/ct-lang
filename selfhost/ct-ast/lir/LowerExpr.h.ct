@@ -24,18 +24,18 @@
 
 import source::Intern;
 import tir::TModule;
-import tir::TModuleTypes::ct_texpr as ct_texpr;
-import tir::TModuleTypes::ct_tstmt as ct_tstmt;
-import tir::TModuleTypes::ct_tscope as ct_tscope;
-import tir::TModuleTypes::ct_tvar as ct_tvar;
+import tir::TModuleTypes::Texpr as Texpr;
+import tir::TModuleTypes::Tstmt as Tstmt;
+import tir::TModuleTypes::Tscope as Tscope;
+import tir::TModuleTypes::Tvar as Tvar;
 import lir::LModule;
 import lir::LowerSession;
 import lir::LowerSession::LwExprRec;
 import lir::LowerTypes;
 import lir::CleanupPlanner;
-import lir::LModuleTypes::ct_lexpr as ct_lexpr;
-import lir::LModuleTypes::ct_lfunc as ct_lfunc;
-import lir::LModuleTypes::ct_lscope as ct_lscope;
+import lir::LModuleTypes::Lexpr as Lexpr;
+import lir::LModuleTypes::Lfunc as Lfunc;
+import lir::LModuleTypes::Lscope as Lscope;
 
 namespace lir;
 
@@ -142,7 +142,7 @@ pub struct LwExprNs {
    caller. One value object now owns the buffer, one append grows it and one
    `take` interns the text and releases the block; the failure exits free the
    object instead of calling `free` at every return. */
-pub struct ct_cond_text {
+pub struct CondText {
     char *buf;
     int len;
     int cap;
@@ -153,7 +153,7 @@ pub struct LowerExpr {
 }
 
 impl LowerSession {
-    pub int lw_call_name(struct ct_texpr *t)
+    pub int lw_call_name(struct Texpr *t)
 {
     if (t->target_kind == RT_DIRECT && t->target_a > 0
         && t->target_a <= self->cursor.m->pools_view()->ndecls)
@@ -181,7 +181,7 @@ impl LowerSession {
 impl LowerSession {
 /* A closure binding is not a C variable: later uses expand to the trampoline
    plus its stack environment (D21-14). */
-    pub int lw_closure_arg(struct ct_texpr *t, int for_pair)
+    pub int lw_closure_arg(struct Texpr *t, int for_pair)
 {
     int e;
 
@@ -201,7 +201,7 @@ impl LowerSession {
 }
 
 impl LwExprNs {
-    pub static int lw_conds_append(struct ct_cond_text *c, const char *s)
+    pub static int lw_conds_append(struct CondText *c, const char *s)
 {
     int n, need, ncap;
     char *grown;
@@ -225,7 +225,7 @@ impl LwExprNs {
 }
 
 impl LwExprNs {
-    pub static void lw_conds_free(struct ct_cond_text *c)
+    pub static void lw_conds_free(struct CondText *c)
 {
     if (c->buf) free(c->buf);
     c->buf = (char *)0;
@@ -235,7 +235,7 @@ impl LwExprNs {
 }
 
 impl LwExprNs {
-    pub static void lw_conds_init(struct ct_cond_text *c)
+    pub static void lw_conds_init(struct CondText *c)
 {
     c->buf = (char *)0;
     c->len = 0;
@@ -246,7 +246,7 @@ impl LwExprNs {
 impl LwExprNs {
 /* The interned text keeps its own copy, so the block is released here; an
    empty accumulator is the empty string the callers used to pass. */
-    pub static const char * lw_conds_take(struct ct_cond_text *c)
+    pub static const char * lw_conds_take(struct CondText *c)
 {
     const char *text = source::InternNs::intern(c->buf ? c->buf : "");
 
@@ -256,14 +256,14 @@ impl LwExprNs {
 }
 
 impl LowerSession {
-    pub int lw_eb_closure(struct ct_texpr *t)
+    pub int lw_eb_closure(struct Texpr *t)
 {
     return self->lw_closure_arg( t, 0);
 }
 }
 
 impl LowerSession {
-    pub int lw_eb_into_self(struct ct_texpr *t)
+    pub int lw_eb_into_self(struct Texpr *t)
 {
     int e;
     {
@@ -284,7 +284,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub int lw_eb_into_target(struct ct_texpr *t)
+    pub int lw_eb_into_target(struct Texpr *t)
 {
     int e;
     {
@@ -303,7 +303,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub int lw_eb_literal(struct ct_texpr *t)
+    pub int lw_eb_literal(struct Texpr *t)
 {
     int e;
     if (t->op == 1) e = LmodBody::lmod_new_expr(self->cursor.l, LE_NUM, t->span.file,
@@ -320,7 +320,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub int lw_eb_other(struct ct_texpr *t)
+    pub int lw_eb_other(struct Texpr *t)
 {
     if (getenv("CT_LIR_DEBUG"))
         fprintf(stderr, "lir: unsupported TExpr kind=%d ast=%ld\n",
@@ -331,7 +331,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub int lw_eb_strlit(struct ct_texpr *t)
+    pub int lw_eb_strlit(struct Texpr *t)
 {
     int e;
     /* PH-80: a literal bound to `String` / `Str` becomes the matching
@@ -348,7 +348,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub int lw_eb_unsupported(struct ct_texpr *t)
+    pub int lw_eb_unsupported(struct Texpr *t)
 {
     if (getenv("CT_LIR_DEBUG"))
         fprintf(stderr, "lir: unsupported TExpr kind=%d ast=%ld\n",
@@ -363,7 +363,7 @@ impl LowerSession {
    The AST writer clears the scope's auto-drop row at the same call; this
    printer tracks owning locals in `w->tables.own`, so clear the same row or the
    closing brace / return edge prints a second release. */
-    pub int lw_explicit_release(struct ct_texpr *t)
+    pub int lw_explicit_release(struct Texpr *t)
 {
     const char *member;
     const char *dot;
@@ -417,7 +417,7 @@ impl LwExprNs {
 }
 
 impl LowerSession {
-    pub int lw_eb_name(struct ct_texpr *t)
+    pub int lw_eb_name(struct Texpr *t)
 {
     int e;
     const char *ntext = t->text;
@@ -576,7 +576,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub int lw_eb_raw(struct ct_texpr *t)
+    pub int lw_eb_raw(struct Texpr *t)
 {
     int e;
     if (!t->text || !t->text[0]) { self->lw_abort( "L485"); return 0; }
@@ -605,13 +605,13 @@ impl LowerSession {
 }
 
 impl LwExprRec for LowerSession {
-    int lw_eb_adt_ctor(struct ct_texpr *t)
+    int lw_eb_adt_ctor(struct Texpr *t)
 {
     int e;
     int i;
     {
-    struct ct_tadt *a = self->lw_adt_row( t->text);
-    struct ct_tadvariant *v;
+    struct Tadt *a = self->lw_adt_row( t->text);
+    struct Tadvariant *v;
     if (!a || t->num < 0 || t->num >= a->nvariants) {
         self->lw_abort( "L7810");
         return 0;
@@ -642,7 +642,7 @@ impl LwExprRec for LowerSession {
     return e;
 }
 }
-    int lw_eb_binary(struct ct_texpr *t)
+    int lw_eb_binary(struct Texpr *t)
 {
     int e;
     int i;
@@ -652,7 +652,7 @@ impl LwExprRec for LowerSession {
        assignment) is the same shallow copy as a statement; abort so
        the AST writer's guard can diagnose it. */
     if (t->kind == TK_ASSIGN && t->op == 0) {
-        struct ct_texpr *lt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
+        struct Texpr *lt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
         if (LwTypesNs2::lw_tir_is_place(lt) && lt->type > 0
             && !LwTypesNs1::lw_internal_name(lt->text)
             && self->lw_owning_struct_place(
@@ -674,7 +674,7 @@ impl LwExprRec for LowerSession {
         if (self->lw_expr_kid( e, t->kids[i]) != 0) return 0;
     return e;
 }
-    int lw_eb_box(struct ct_texpr *t)
+    int lw_eb_box(struct Texpr *t)
 {
     int e;
     if (t->aux & 4) {
@@ -697,7 +697,7 @@ impl LwExprRec for LowerSession {
     }
     return e;
 }
-    int lw_eb_call(struct ct_texpr *t)
+    int lw_eb_call(struct Texpr *t)
 {
             self->lw_explicit_release( t);
             /* LANG-43: `Option.set` / `Result.set_ok` / `set_err` take the
@@ -730,7 +730,7 @@ impl LwExprRec for LowerSession {
         return self->lw_eb_emit_mcall( t, 1024);
     return self->lw_eb_call_generic( t);
 }
-    int lw_eb_call_closure(struct ct_texpr *t)
+    int lw_eb_call_closure(struct Texpr *t)
 {
     int e;
     int i;
@@ -751,7 +751,7 @@ impl LwExprRec for LowerSession {
     }
     return e;
 }
-    int lw_eb_call_generic(struct ct_texpr *t)
+    int lw_eb_call_generic(struct Texpr *t)
 {
     int e;
     int i;
@@ -766,7 +766,7 @@ if (t->target_kind == RT_DIRECT) {
     int d = self->lw_call_name( t);
     if (d <= 0) { self->lw_abort( "L459"); return 0; }
     {
-        struct ct_tdecl *cd = &self->cursor.m->pools_view()->decls[d - 1];
+        struct Tdecl *cd = &self->cursor.m->pools_view()->decls[d - 1];
         const char *cn = (cd->cname && cd->cname[0]) ? cd->cname : cd->name;
         self->cursor.l->exprs[e - 1].text = LwExprNs::lw_export_c_name(cn);
     }
@@ -826,7 +826,7 @@ for (i = 0; i < t->nkids; i++) {
            except for a `Vec` subscription: `emit_ref_arg` turns
            `Vec.get` into `Vec.at`, which already answers a
            pointer (SH-96). Mirror that here. */
-        struct ct_lexpr *kk = &self->cursor.l->exprs[kid - 1];
+        struct Lexpr *kk = &self->cursor.l->exprs[kid - 1];
         size_t nl = kk->text ? strlen(kk->text) : 0;
         int need_ref = 1;
         if (kk->kind == LE_MCALL && nl > 4
@@ -854,7 +854,7 @@ for (i = 0; i < t->nkids; i++) {
 }
 return e;
 }
-    int lw_eb_call_indirect(struct ct_texpr *t)
+    int lw_eb_call_indirect(struct Texpr *t)
 {
     int e;
     int i;
@@ -876,7 +876,7 @@ return e;
     }
     return e;
 }
-    int lw_eb_call_virtual(struct ct_texpr *t)
+    int lw_eb_call_virtual(struct Texpr *t)
 {
     int e;
     int i;
@@ -918,7 +918,7 @@ return e;
     }
     return e;
 }
-    int lw_eb_compound(struct ct_texpr *t)
+    int lw_eb_compound(struct Texpr *t)
 {
     int e;
     int i;
@@ -940,7 +940,7 @@ return e;
         int rw_kid = -1;
         if (adt_owns || LwTypesNs1::lw_spelling_container(csp)) {
             for (i = 0; i < t->nkids; i++) {
-                struct ct_texpr *ck = &self->cursor.m->pools_view()->exprs[t->kids[i] - 1];
+                struct Texpr *ck = &self->cursor.m->pools_view()->exprs[t->kids[i] - 1];
                 if (ck->kind != TK_RAW || !ck->text) continue;
                 if (LwTypesNs1::lw_spelling_container(csp)) {
                     const char *rw = self->lw_rewrite_struct_init( csp, ck->text, (int)strlen(ck->text));
@@ -989,7 +989,7 @@ return e;
     }
 }
 }
-    int lw_eb_emit_mcall(struct ct_texpr *t, int nmcap)
+    int lw_eb_emit_mcall(struct Texpr *t, int nmcap)
 {
     char nm[1024];
     int e;
@@ -1024,7 +1024,7 @@ return e;
     }
     return e;
 }
-    int lw_eb_field(struct ct_texpr *t)
+    int lw_eb_field(struct Texpr *t)
 {
     int e;
     if (!t->text || !t->text[0] || t->nkids < 1) { self->lw_abort( "L394"); return 0; }
@@ -1049,7 +1049,7 @@ return e;
     if (self->lw_expr_kid( e, t->kids[0]) != 0) return 0;
     return e;
 }
-    int lw_eb_init(struct ct_texpr *t)
+    int lw_eb_init(struct Texpr *t)
 {
     int e;
     int i;
@@ -1074,7 +1074,7 @@ return e;
     return e;
 }
 }
-    int lw_eb_match_arm(struct ct_texpr *t)
+    int lw_eb_match_arm(struct Texpr *t)
 {
     int e;
     {
@@ -1086,7 +1086,7 @@ return e;
     return 0;
     }
     {
-    struct ct_tadt *a = self->lw_adt_row( t->text);
+    struct Tadt *a = self->lw_adt_row( t->text);
     int temp, j, ext;
     if (!a) { self->lw_abort( "L7820"); return 0; }
     /* v1-PH-2 S5: a guard turns the match into the flag-arm shape
@@ -1111,10 +1111,10 @@ return e;
         if (LmodBody::lmod_expr_add_kid(self->cursor.l, e, sub) != 0) { self->flags.hard = 1; return 0; }
     }
     {
-        struct ct_cond_text cacc;
+        struct CondText cacc;
         LwExprNs::lw_conds_init(&cacc);
         for (j = 1; j < t->nkids; j++) {
-            struct ct_tstmt *arm = &self->cursor.m->pools_view()->stmts[t->kids[j] - 1];
+            struct Tstmt *arm = &self->cursor.m->pools_view()->stmts[t->kids[j] - 1];
             int blk;
             if (LwExprNs::lw_conds_append(&cacc, arm->text2) != 0) {
                 LwExprNs::lw_conds_free(&cacc);
@@ -1141,7 +1141,7 @@ return e;
     return e;
 }
 }
-    int lw_eb_newobj(struct ct_texpr *t)
+    int lw_eb_newobj(struct Texpr *t)
 {
     int e;
     {
@@ -1174,7 +1174,7 @@ return e;
     return e;
 }
 }
-    int lw_eb_opt(struct ct_texpr *t)
+    int lw_eb_opt(struct Texpr *t)
 {
     int e;
     int i;
@@ -1198,7 +1198,7 @@ return e;
     return e;
 }
 }
-    int lw_eb_postfix(struct ct_texpr *t)
+    int lw_eb_postfix(struct Texpr *t)
 {
     int e;
     if (t->nkids < 1) { self->lw_abort( "L443"); return 0; }
@@ -1210,7 +1210,7 @@ return e;
     if (self->lw_expr_kid( e, t->kids[0]) != 0) return 0;
     return e;
 }
-    int lw_eb_sizeof(struct ct_texpr *t)
+    int lw_eb_sizeof(struct Texpr *t)
 {
     int e;
     if (t->target_key && t->target_key[0]) {
@@ -1229,7 +1229,7 @@ return e;
     if (t->nkids == 1 && self->lw_expr_kid( e, t->kids[0]) != 0) return 0;
     return e;
 }
-    int lw_eb_slice(struct ct_texpr *t)
+    int lw_eb_slice(struct Texpr *t)
 {
     int e;
     int i;
@@ -1248,7 +1248,7 @@ return e;
     return e;
 }
 }
-    int lw_eb_try(struct ct_texpr *t)
+    int lw_eb_try(struct Texpr *t)
 {
     int e;
     {
@@ -1295,7 +1295,7 @@ return e;
     return e;
 }
 }
-    int lw_eb_unary(struct ct_texpr *t)
+    int lw_eb_unary(struct Texpr *t)
 {
     int e;
     int i;
@@ -1305,12 +1305,12 @@ return e;
        adds no `&`. The lowerer has to make the same call, or the C
        would be `&Vec_int_get(...)` -- the address of an int rvalue. */
     if (t->kind == TK_ADDR && t->nkids >= 1) {
-        struct ct_texpr *kc = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
+        struct Texpr *kc = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
         if (kc->kind == TK_CALL && kc->text
             && strcmp(kc->text, "get") == 0
             && kc->target_key && strncmp(kc->target_key, "Vec", 3) == 0) {
             int kid = self->lw_expr( t->kids[0]);
-            struct ct_lexpr *le;
+            struct Lexpr *le;
             size_t nl;
 
             if (kid <= 0) return 0;
@@ -1370,7 +1370,7 @@ return e;
    fills the same two from its stack instance, everything else is one. */
     int lw_expr_actual(int teid)
 {
-    struct ct_texpr *t;
+    struct Texpr *t;
 
     if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) return 0;
     t = &self->cursor.m->pools_view()->exprs[teid - 1];
@@ -1381,7 +1381,7 @@ return e;
 }
     int lw_expr_body(int teid)
 {
-    struct ct_texpr *t;
+    struct Texpr *t;
     int e;
 
     if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) { self->lw_abort( "L366"); return 0; }
@@ -1508,7 +1508,7 @@ return e;
 }
     int lw_hoist_scan_body(int teid, int top)
 {
-    struct ct_texpr *t;
+    struct Texpr *t;
     int i;
 
     if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) return 0;

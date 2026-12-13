@@ -569,7 +569,7 @@ static int *g_slice_used;
    before it in the translation unit. */
 
 /* PH-80: one static block per `String` literal. The header sits immediately
-   before the payload, so `String.ptr - 8` always names `ct_str_hdr`; `refs` is
+   before the payload, so `String.ptr - 8` always names `StrHdr`; `refs` is
    -1, which makes `release()` a no-op and never frees read-only literal data.
    `__attribute__((unused))` keeps `-Wall -Wextra` quiet when the scan sees a
    literal whose unit is not the one currently being written. */
@@ -1154,7 +1154,7 @@ impl EmitOps for Emitter {
         if (sw.emit_Box_helpers(-1) != 0) return -1;
         /* LANG-29 S2 / B3: the per-ADT retain / release definitions. */
         if (sw.emit_adt_life_defs(-1) != 0) return -1;
-        /* PH-80: the literal blocks need `struct ct_str_hdr` / `struct String`
+        /* PH-80: the literal blocks need `struct StrHdr` / `struct String`
            to be visible, which the two calls above guarantee. */
         if (sw.emit_string_literals(prog) != 0) return -1;
 

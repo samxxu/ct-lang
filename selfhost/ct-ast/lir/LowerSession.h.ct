@@ -31,21 +31,21 @@ import symbols::Symbols;
 import tir::TModule;
 import lir::LModule;
 
-import lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
+import lir::LModuleTypes::Lcleanup as Lcleanup;
 import source::Pos;
-import tir::TModuleTypes::ct_texpr as ct_texpr;
-import tir::TModuleTypes::ct_tstmt as ct_tstmt;
+import tir::TModuleTypes::Texpr as Texpr;
+import tir::TModuleTypes::Tstmt as Tstmt;
 
 namespace lir;
 
 /* One record per former parallel-array row. `ct_`-prefixed records are the
    auxiliary types `unit-name-lint` allows next to the unit's main type. */
-pub struct ct_hoist_ref {
+pub struct HoistRef {
     int te;             /* TExpr id that a hoist names */
     int tmp;
 }
 
-pub struct ct_hoist_slot {
+pub struct HoistSlot {
     int temp;           /* statement-head hoists, in emission order */
     int init;
     int kind;           /* 1 optional temp, 2 receiver temp, 3 into */
@@ -54,13 +54,13 @@ pub struct ct_hoist_slot {
     int blk;
 }
 
-pub struct ct_into_slot {
+pub struct IntoSlot {
     int ast;            /* AST `into` node index */
     int tmp;            /* its promoted temp */
     int cat;            /* the receiver category (2 = addressed in place) */
 }
 
-pub struct ct_own_local {
+pub struct OwnLocal {
     const char *name;   /* SH-102 owning locals, declaration order */
     int block;
     int kind;
@@ -70,41 +70,41 @@ pub struct ct_own_local {
     int param;          /* LANG-42: 1 = a by-value owning parameter */
 }
 
-pub struct ct_param_own {
+pub struct ParamOwn {
     const char *name;
     const char *prefix;
     int kind;
 }
 
-pub struct ct_closure_binding {
+pub struct ClosureBinding {
     int ci;
     const char *name;
 }
 
 /* The private row tables. Only this unit sees their layout; the public
    accessors hand out borrowed row pointers for the duration of one read. */
-struct ct_hoist_ref_table {
-    Vec<struct ct_hoist_ref> rows;
+struct HoistRefTable {
+    Vec<struct HoistRef> rows;
 }
 
-struct ct_hoist_slot_table {
-    Vec<struct ct_hoist_slot> rows;
+struct HoistSlotTable {
+    Vec<struct HoistSlot> rows;
 }
 
-struct ct_into_table {
-    Vec<struct ct_into_slot> rows;
+struct IntoTable {
+    Vec<struct IntoSlot> rows;
 }
 
-struct ct_own_table {
-    Vec<struct ct_own_local> rows;
+struct OwnLocalTable {
+    Vec<struct OwnLocal> rows;
 }
 
-struct ct_param_table {
-    Vec<struct ct_param_own> rows;
+struct ParamTable {
+    Vec<struct ParamOwn> rows;
 }
 
-struct ct_closure_table {
-    Vec<struct ct_closure_binding> rows;
+struct ClosureTable {
+    Vec<struct ClosureBinding> rows;
 }
 
 /* One lowering run. The stable dependencies are the TIR / LIR modules; the
@@ -157,12 +157,12 @@ pub struct LowerWalk {
 
 /* R5-2: the tables state of one lowering run. */
 pub struct LowerTables {
-    struct ct_hoist_ref_table *hrefs;
-    struct ct_hoist_slot_table *hoist;
-    struct ct_into_table *into;
-    struct ct_own_table *own;
-    struct ct_param_table *params;
-    struct ct_closure_table *closure;
+    struct HoistRefTable *hrefs;
+    struct HoistSlotTable *hoist;
+    struct IntoTable *into;
+    struct OwnLocalTable *own;
+    struct ParamTable *params;
+    struct ClosureTable *closure;
 }
 
 struct LowerSession;
@@ -184,7 +184,7 @@ pub trait LwTypesRec {
     int lw_ret_unsafe_place(int te);
     int lw_spelling_glue(const char *sp, int depth);
     int lw_struct_needs_init(const char *tag, int depth);
-    int lw_tir_rhs_place(struct ct_texpr *t);
+    int lw_tir_rhs_place(struct Texpr *t);
     int lw_vptr_items(const char *tag, const char *prefix, char *buf, int cap, int *used, int depth);
     int lw_vptr_stmts(const char *tag, const char *recv, char *buf, int cap, int *used, int depth);
 }
@@ -195,26 +195,26 @@ pub trait LwCleanupRec {
 }
 
 pub trait LwExprRec {
-    int lw_eb_adt_ctor(struct ct_texpr *t);
-    int lw_eb_binary(struct ct_texpr *t);
-    int lw_eb_box(struct ct_texpr *t);
-    int lw_eb_call(struct ct_texpr *t);
-    int lw_eb_call_closure(struct ct_texpr *t);
-    int lw_eb_call_generic(struct ct_texpr *t);
-    int lw_eb_call_indirect(struct ct_texpr *t);
-    int lw_eb_call_virtual(struct ct_texpr *t);
-    int lw_eb_compound(struct ct_texpr *t);
-    int lw_eb_emit_mcall(struct ct_texpr *t, int nmcap);
-    int lw_eb_field(struct ct_texpr *t);
-    int lw_eb_init(struct ct_texpr *t);
-    int lw_eb_match_arm(struct ct_texpr *t);
-    int lw_eb_newobj(struct ct_texpr *t);
-    int lw_eb_opt(struct ct_texpr *t);
-    int lw_eb_postfix(struct ct_texpr *t);
-    int lw_eb_sizeof(struct ct_texpr *t);
-    int lw_eb_slice(struct ct_texpr *t);
-    int lw_eb_try(struct ct_texpr *t);
-    int lw_eb_unary(struct ct_texpr *t);
+    int lw_eb_adt_ctor(struct Texpr *t);
+    int lw_eb_binary(struct Texpr *t);
+    int lw_eb_box(struct Texpr *t);
+    int lw_eb_call(struct Texpr *t);
+    int lw_eb_call_closure(struct Texpr *t);
+    int lw_eb_call_generic(struct Texpr *t);
+    int lw_eb_call_indirect(struct Texpr *t);
+    int lw_eb_call_virtual(struct Texpr *t);
+    int lw_eb_compound(struct Texpr *t);
+    int lw_eb_emit_mcall(struct Texpr *t, int nmcap);
+    int lw_eb_field(struct Texpr *t);
+    int lw_eb_init(struct Texpr *t);
+    int lw_eb_match_arm(struct Texpr *t);
+    int lw_eb_newobj(struct Texpr *t);
+    int lw_eb_opt(struct Texpr *t);
+    int lw_eb_postfix(struct Texpr *t);
+    int lw_eb_sizeof(struct Texpr *t);
+    int lw_eb_slice(struct Texpr *t);
+    int lw_eb_try(struct Texpr *t);
+    int lw_eb_unary(struct Texpr *t);
     int lw_expr(int teid);
     int lw_expr_actual(int teid);
     int lw_expr_body(int teid);
@@ -230,19 +230,19 @@ pub trait LwStmtRec {
     int lw_fill_block(int tsid, int blk);
     int lw_hoist_for(int block, int teid, int top, int temps);
     int lw_one_stmt(int tsid, int block, int *out);
-    int lw_stmt_case(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_decl(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_decls(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_do(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_expr(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_for(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_foreach(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_if(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_label(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_loop(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_ret(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_switch(struct ct_tstmt *s, int tsid, int block, int *out);
-    int lw_stmt_while(struct ct_tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_case(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_decl(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_decls(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_do(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_expr(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_for(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_foreach(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_if(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_label(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_loop(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_ret(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_switch(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_while(struct Tstmt *s, int tsid, int block, int *out);
 }
 
 pub struct LowerSession {
@@ -261,24 +261,24 @@ pub struct LowerSession {
 /* Lifecycle                                                                  */
 
 impl LowerSession {
-    pub static struct ct_closure_table * closure_table_new(void)
+    pub static struct ClosureTable * closure_table_new(void)
 {
-    return (struct ct_closure_table *)calloc(1, sizeof(struct ct_closure_table));
+    return (struct ClosureTable *)calloc(1, sizeof(struct ClosureTable));
 }
 }
 
 impl LowerSession {
 /* ------------------------------------------------------------------------- */
-    pub static struct ct_hoist_ref_table * href_table_new(void)
+    pub static struct HoistRefTable * href_table_new(void)
 {
-    return (struct ct_hoist_ref_table *)calloc(1, sizeof(struct ct_hoist_ref_table));
+    return (struct HoistRefTable *)calloc(1, sizeof(struct HoistRefTable));
 }
 }
 
 impl LowerSession {
-    pub static struct ct_into_table * into_table_new(void)
+    pub static struct IntoTable * into_table_new(void)
 {
-    return (struct ct_into_table *)calloc(1, sizeof(struct ct_into_table));
+    return (struct IntoTable *)calloc(1, sizeof(struct IntoTable));
 }
 }
 
@@ -291,7 +291,7 @@ impl LowerSession {
    this is a mirrored contract limit, not a silent truncation. */
     pub int lw_closure_register(const char *name, int ci)
 {
-    struct ct_closure_binding r;
+    struct ClosureBinding r;
 
     if (self->tables.closure->rows.len() >= 64) return -1;
     r.ci = ci;
@@ -319,7 +319,7 @@ impl LowerSession {
 impl LowerSession {
     pub int lw_hoist_add(int teid, int temp)
 {
-    struct ct_hoist_ref r;
+    struct HoistRef r;
 
     r.te = teid;
     r.tmp = temp;
@@ -329,7 +329,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub struct ct_hoist_slot * lw_hoist_at(int i)
+    pub struct HoistSlot * lw_hoist_at(int i)
 {
     return self->tables.hoist->rows.at(i);
 }
@@ -355,7 +355,7 @@ impl LowerSession {
 impl LowerSession {
     pub int lw_hoist_entry(int kind, int temp, int init, int type, int cat, int blk)
 {
-    struct ct_hoist_slot r;
+    struct HoistSlot r;
 
     r.temp = temp;
     r.init = init;
@@ -371,7 +371,7 @@ impl LowerSession {
 impl LowerSession {
     pub int lw_hoist_into_add(int ast, int temp, int cat)
 {
-    struct ct_into_slot r;
+    struct IntoSlot r;
 
     r.ast = ast;
     r.tmp = temp;
@@ -415,7 +415,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub struct ct_own_local * lw_own_at(int i)
+    pub struct OwnLocal * lw_own_at(int i)
 {
     return self->tables.own->rows.at(i);
 }
@@ -431,7 +431,7 @@ impl LowerSession {
 impl LowerSession {
     pub void lw_own_set_borrow(int i)
 {
-    struct ct_own_local r = *self->tables.own->rows.at(i);
+    struct OwnLocal r = *self->tables.own->rows.at(i);
 
     r.own = 0;
     self->tables.own->rows.set(i, r);
@@ -441,7 +441,7 @@ impl LowerSession {
 impl LowerSession {
     pub void lw_own_set_param(int i)
 {
-    struct ct_own_local r = *self->tables.own->rows.at(i);
+    struct OwnLocal r = *self->tables.own->rows.at(i);
 
     r.param = 1;
     self->tables.own->rows.set(i, r);
@@ -451,7 +451,7 @@ impl LowerSession {
 impl LowerSession {
     pub int lw_param_add(const char *name, const char *prefix, int kind)
 {
-    struct ct_param_own r;
+    struct ParamOwn r;
 
     r.name = name;
     r.prefix = prefix;
@@ -462,7 +462,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub struct ct_param_own * lw_param_at(int i)
+    pub struct ParamOwn * lw_param_at(int i)
 {
     return self->tables.params->rows.at(i);
 }
@@ -491,7 +491,7 @@ impl LowerSession {
 /* ------------------------------------------------------------------------- */
     pub int lw_sb_add2(const char *name, int block, int kind, const char *prefix, int own, int notail)
 {
-    struct ct_own_local r;
+    struct OwnLocal r;
 
     r.name = source::InternNs::intern(name ? name : "");
     r.block = block;
@@ -561,23 +561,23 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub static struct ct_own_table * own_table_new(void)
+    pub static struct OwnLocalTable * own_table_new(void)
 {
-    return (struct ct_own_table *)calloc(1, sizeof(struct ct_own_table));
+    return (struct OwnLocalTable *)calloc(1, sizeof(struct OwnLocalTable));
 }
 }
 
 impl LowerSession {
-    pub static struct ct_param_table * param_table_new(void)
+    pub static struct ParamTable * param_table_new(void)
 {
-    return (struct ct_param_table *)calloc(1, sizeof(struct ct_param_table));
+    return (struct ParamTable *)calloc(1, sizeof(struct ParamTable));
 }
 }
 
 impl LowerSession {
-    pub static struct ct_hoist_slot_table * slot_table_new(void)
+    pub static struct HoistSlotTable * slot_table_new(void)
 {
-    return (struct ct_hoist_slot_table *)calloc(1, sizeof(struct ct_hoist_slot_table));
+    return (struct HoistSlotTable *)calloc(1, sizeof(struct HoistSlotTable));
 }
 }
 

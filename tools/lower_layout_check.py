@@ -40,23 +40,23 @@ LMODULE_TYPES = os.path.join("selfhost", "ct-ast", "lir",
 # One record per former parallel array. `ct_`-prefixed auxiliary records are
 # what `unit-name-lint` allows next to the unit's main type.
 ROW_TYPES = {
-    "ct_hoist_ref": ["te", "tmp"],
-    "ct_hoist_slot": ["temp", "init", "kind", "type", "cat", "blk"],
-    "ct_into_slot": ["ast", "tmp", "cat"],
-    "ct_own_local": ["name", "block", "kind", "prefix", "own", "notail",
+    "HoistRef": ["te", "tmp"],
+    "HoistSlot": ["temp", "init", "kind", "type", "cat", "blk"],
+    "IntoSlot": ["ast", "tmp", "cat"],
+    "OwnLocal": ["name", "block", "kind", "prefix", "own", "notail",
                      "param"],
-    "ct_param_own": ["name", "prefix", "kind"],
-    "ct_closure_binding": ["ci", "name"],
+    "ParamOwn": ["name", "prefix", "kind"],
+    "ClosureBinding": ["ci", "name"],
 }
 
 # `struct Lower` field -> row type. The table must be a `Vec<struct X>`.
 ROW_FIELDS = {
-    "hrefs": "ct_hoist_ref",
-    "hoist": "ct_hoist_slot",
-    "into": "ct_into_slot",
-    "own": "ct_own_local",
-    "params": "ct_param_own",
-    "closure": "ct_closure_binding",
+    "hrefs": "HoistRef",
+    "hoist": "HoistSlot",
+    "into": "IntoSlot",
+    "own": "OwnLocal",
+    "params": "ParamOwn",
+    "closure": "ClosureBinding",
 }
 
 # The old parallel arrays; any of these in the session body is the regression.
@@ -381,12 +381,10 @@ def row_errors(root):
     in_session = os.path.isfile(spath)
     for field, row in ROW_FIELDS.items():
         if in_session:
-            table = "ct_%s_table" % {"ct_hoist_ref": "hoist_ref",
-                                     "ct_hoist_slot": "hoist_slot",
-                                     "ct_into_slot": "into",
-                                     "ct_own_local": "own",
-                                     "ct_param_own": "param",
-                                     "ct_closure_binding": "closure"}[row]
+            table = {"HoistRef": "HoistRefTable", "HoistSlot": "HoistSlotTable",
+                     "IntoSlot": "IntoTable", "OwnLocal": "OwnLocalTable",
+                     "ParamOwn": "ParamTable",
+                     "ClosureBinding": "ClosureTable"}[row]
             body = struct_body(text, table)
             rx = r"\bVec\s*<\s*(?:struct\s+)?%s\s*>\s+rows\s*;" % row
             if body is None or not re.search(rx, body, re.S):
@@ -482,12 +480,12 @@ def session_errors(root):
             if not re.search(r"\b%s\b" % field, stext):
                 errs.append("session: `LowerSession` must carry `%s`" % field)
         tables = {
-            "hrefs": "ct_hoist_ref_table",
-            "hoist": "ct_hoist_slot_table",
-            "into": "ct_into_table",
-            "own": "ct_own_table",
-            "params": "ct_param_table",
-            "closure": "ct_closure_table",
+            "hrefs": "HoistRefTable",
+            "hoist": "HoistSlotTable",
+            "into": "IntoTable",
+            "own": "OwnLocalTable",
+            "params": "ParamTable",
+            "closure": "ClosureTable",
         }
         tbody = struct_body(stext, "LowerTables") or stext
         for field, table in tables.items():
@@ -806,15 +804,15 @@ def s10_errors(root):
     epath = os.path.join(root, LOWER_EXPR)
     if os.path.isfile(epath):
         et = read(epath)
-        if not re.search(r"(?m)^pub struct ct_cond_text\s*\{", et):
-            errs.append("s10: `pub struct ct_cond_text` is missing")
+        if not re.search(r"(?m)^pub struct CondText\s*\{", et):
+            errs.append("s10: `pub struct CondText` is missing")
         for fn in ("lw_conds_init", "lw_conds_append", "lw_conds_take",
                    "lw_conds_free"):
             if find_function(et, fn) is None:
                 errs.append("s10: `%s` is missing" % fn)
         if "lw_conds_put" in et or "lw_conds_put" in host:
             errs.append("s10: `lw_conds_put` must be replaced by the"
-                        " `ct_cond_text` object")
+                        " `CondText` object")
         if "lw_conds_take(" not in et:
             errs.append("s10: `lw_expr_body` must take the condition text"
                         " through `lw_conds_take`")
@@ -864,7 +862,7 @@ def fixture_text():
             """
 static int lw_hoist_add(struct Lower *w, int teid, int temp)
 {
-    struct ct_hoist_ref r;
+    struct HoistRef r;
 
     r.te = teid;
     r.tmp = temp;
@@ -875,7 +873,7 @@ static int lw_hoist_add(struct Lower *w, int teid, int temp)
 static int lw_hoist_entry(struct Lower *w, int kind, int temp, int init,
                           int type, int cat, int blk)
 {
-    struct ct_hoist_slot r;
+    struct HoistSlot r;
 
     r.temp = temp;
     r.init = init;
@@ -889,7 +887,7 @@ static int lw_hoist_entry(struct Lower *w, int kind, int temp, int init,
 
 static int lw_hoist_into_add(struct Lower *w, int ast, int temp, int cat)
 {
-    struct ct_into_slot r;
+    struct IntoSlot r;
 
     r.ast = ast;
     r.tmp = temp;
@@ -900,7 +898,7 @@ static int lw_hoist_into_add(struct Lower *w, int ast, int temp, int cat)
 
 static int lw_closure_register(struct Lower *w, const char *name, int ci)
 {
-    struct ct_closure_binding r;
+    struct ClosureBinding r;
 
     if (w->closure.len() >= 64) return -1;
     r.ci = ci;
@@ -912,7 +910,7 @@ static int lw_closure_register(struct Lower *w, const char *name, int ci)
 static int lw_sb_add2(struct Lower *w, const char *name, int block, int kind,
                       const char *prefix, int own, int notail)
 {
-    struct ct_own_local r;
+    struct OwnLocal r;
 
     r.name = name;
     r.block = block;
@@ -945,20 +943,20 @@ def session_fixture_files():
         for name, fields in ROW_TYPES.items())
     tables = "".join(
         "struct ct_%s_table {\n    Vec<struct %s> rows;\n};\n"
-        % (t, r) for t, r in (("hoist_ref", "ct_hoist_ref"),
-                              ("hoist_slot", "ct_hoist_slot"),
-                              ("into", "ct_into_slot"),
-                              ("own", "ct_own_local"),
-                              ("param", "ct_param_own"),
-                              ("closure", "ct_closure_binding")))
+        % (t, r) for t, r in (("hoist_ref", "HoistRef"),
+                              ("hoist_slot", "HoistSlot"),
+                              ("into", "IntoSlot"),
+                              ("own", "OwnLocal"),
+                              ("param", "ParamOwn"),
+                              ("closure", "ClosureBinding")))
     fields = ("    struct TModule *m;\n    struct LModule *l;\n"
               "    int unit;\n    int file;\n    int func;\n    int hard;\n"
-              "    struct ct_hoist_ref_table *hrefs;\n"
-              "    struct ct_hoist_slot_table *hoist;\n"
-              "    struct ct_into_table *into;\n"
-              "    struct ct_own_table *own;\n"
-              "    struct ct_param_table *params;\n"
-              "    struct ct_closure_table *closure;\n"
+              "    struct HoistRefTable *hrefs;\n"
+              "    struct HoistSlotTable *hoist;\n"
+              "    struct IntoTable *into;\n"
+              "    struct OwnLocalTable *own;\n"
+              "    struct ParamTable *params;\n"
+              "    struct ClosureTable *closure;\n"
               "    int (*cb_expr)(struct LowerSession *, int);\n"
               "    int (*cb_block_stmt)(struct LowerSession *, int, int, int);\n"
               "    int (*cb_match_arm)(struct LowerSession *, int, int, int,"
@@ -1105,26 +1103,26 @@ pub void ct_lir_free(void)
                 "    return (*w->cb_match_arm)(w, 0, 0, 1, 0, 0, 0);\n}\n")
             continue
         if fn == "lw_conds_init":
-            estubs.append("pub void lw_conds_init(struct ct_cond_text *c)\n"
+            estubs.append("pub void lw_conds_init(struct CondText *c)\n"
                           "{\n    (void)c;\n}\n")
             continue
         if fn == "lw_conds_append":
-            estubs.append("pub int lw_conds_append(struct ct_cond_text *c,"
+            estubs.append("pub int lw_conds_append(struct CondText *c,"
                           " const char *s)\n{\n    (void)c; (void)s;\n"
                           "    return 0;\n}\n")
             continue
         if fn == "lw_conds_take":
-            estubs.append("pub const char *lw_conds_take(struct ct_cond_text"
+            estubs.append("pub const char *lw_conds_take(struct CondText"
                           " *c)\n{\n    (void)c;\n    return \"\";\n}\n")
             continue
         if fn == "lw_conds_free":
-            estubs.append("pub void lw_conds_free(struct ct_cond_text *c)\n"
+            estubs.append("pub void lw_conds_free(struct CondText *c)\n"
                           "{\n    (void)c;\n}\n")
             continue
         kind = "pub" if fn in LOWER_EXPR_PUB else "static"
         estubs.append("%s int %s(struct LowerSession *w)\n{\n    (void)w;\n"
                       "    return 0;\n}\n" % (kind, fn))
-    cond = ("pub struct ct_cond_text {\n    char *buf;\n    int len;\n"
+    cond = ("pub struct CondText {\n    char *buf;\n    int len;\n"
             "    int cap;\n}\n\n")
     expr = ("pub struct LowerExpr {\n    int unused;\n}\n\n" + cond
             + "\n".join(estubs))
@@ -1144,7 +1142,7 @@ pub void ct_lir_free(void)
         if fn == "lw_stmt_match":
             sstubs.append(
                 "static int lw_stmt_match(struct LowerSession *w, int tsid)\n"
-                "{\n    struct ct_cond_text cacc;\n    (void)w; (void)tsid;\n"
+                "{\n    struct CondText cacc;\n    (void)w; (void)tsid;\n"
                 "    (void)lw_conds_take(&cacc);\n    return 0;\n}\n")
             continue
         kind = "pub" if fn in LOWER_STMT_PUB else "static"
@@ -1232,7 +1230,7 @@ def selftest():
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(text)
 
-    def expect_rows(name, mutate, want_errors):
+    def expeRows(name, mutate, want_errors):
         with tempfile.TemporaryDirectory() as root:
             path = os.path.join(root, LOWER)
             os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -1302,20 +1300,20 @@ def selftest():
                 fh.write(text)
         return make
 
-    expect_rows("a clean row model is green", None, False)
-    expect_rows("a re-added h_temp[64] is red",
-                restore("    Vec<struct ct_hoist_slot> hoist;",
+    expeRows("a clean row model is green", None, False)
+    expeRows("a re-added h_temp[64] is red",
+                restore("    Vec<struct HoistSlot> hoist;",
                         "    int h_temp[64];"), True)
-    expect_rows("a missing row record is red",
-                restore("struct ct_own_local {",
-                        "struct ct_own_local_removed {"), True)
-    expect_rows("a re-added fixed-bound refusal is red",
+    expeRows("a missing row record is red",
+                restore("struct OwnLocal {",
+                        "struct OwnLocal_removed {"), True)
+    expeRows("a re-added fixed-bound refusal is red",
                 restore("    if (w->hoist.push(r) == 0) return -1;",
                         "    if (w->hoist.len() >= 64) return -1;\n"
                         "    if (w->hoist.push(r) == 0) return -1;"), True)
-    expect_rows("a re-added ids[64] cleanup row is red",
+    expeRows("a re-added ids[64] cleanup row is red",
                 restore("    Vec<int> ids;", "    int ids[64];"), True)
-    expect_rows("a dropped closure-binding mirror is red",
+    expeRows("a dropped closure-binding mirror is red",
                 restore("    if (w->closure.len() >= 64) return -1;\n",
                         ""), True)
 
@@ -1453,7 +1451,7 @@ def selftest():
                mutate_file(CLEANUP, "Vec<int> *chain",
                            "int *chain, int nchain"), True)
     expect_s10("a dropped condition object is red",
-               mutate_file(LOWER_EXPR, "pub struct ct_cond_text {", "x {"),
+               mutate_file(LOWER_EXPR, "pub struct CondText {", "x {"),
                True)
     expect_s10("a re-added fixed-buffer base is red",
                mutate_file(LOWER_STMT, "source::InternNs::intern_len(tag, bl)",

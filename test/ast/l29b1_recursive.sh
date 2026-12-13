@@ -60,7 +60,7 @@ if [ -f "$tmp/rec.c" ]; then
         bad "an instance layout is defined more than once"
     fi
     if has "$c" "struct Vec_N {" && has "$c" "struct N {" \
-       && has "$c" "struct Vec_N;" && has "$c" "struct ct_buf * h;"; then
+       && has "$c" "struct Vec_N;" && has "$c" "struct Buf * h;"; then
         ok
     else
         bad "a pre-emitted shell is not the handle layout"

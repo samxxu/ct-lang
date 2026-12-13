@@ -11,13 +11,13 @@ int main(void)
     Str borrow = "abc";
     _Static_assert(sizeof(String) == 16, "String is 16 bytes");
     _Static_assert(sizeof(Str) == 16, "Str is 16 bytes");
-    _Static_assert(sizeof(struct ct_str_hdr) == 8, "header is 8 bytes");
+    _Static_assert(sizeof(struct StrHdr) == 8, "header is 8 bytes");
 
     printf("sizeof(String)=%d\n", (int)sizeof(String));
     printf("sizeof(Str)=%d\n", (int)sizeof(Str));
-    printf("sizeof(header)=%d\n", (int)sizeof(struct ct_str_hdr));
+    printf("sizeof(header)=%d\n", (int)sizeof(struct StrHdr));
     printf("alignof(String)=%d alignof(header)=%d\n",
-           (int)_Alignof(String), (int)_Alignof(struct ct_str_hdr));
+           (int)_Alignof(String), (int)_Alignof(struct StrHdr));
     printf("literal_refs=%d empty_refs=%d\n", lit.refs(), empty.refs());
     printf("literal_len=%d empty_len=%d borrow_len=%d\n", lit.len(), empty.len(), borrow.len());
     owned = borrow.to_string();

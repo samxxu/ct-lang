@@ -62,9 +62,9 @@ C 名映射：OwnText -> OwnText。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：OwnType -> OwnType。
 
-## ct_closure_binding
+## ClosureBinding
 
-类型：ct_closure_binding
+类型：ClosureBinding
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：ClosureBinding 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int ci, const char *name。
@@ -80,14 +80,14 @@ C 名映射：OwnType -> OwnType。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
 结构后果：字段保持：int ci; const char *name。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
-C 名映射：ct_closure_binding -> ct_closure_binding。
+C 名映射：ClosureBinding -> ClosureBinding。
 
 ## ct_closure_table
 
 类型：ct_closure_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：ClosureTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_closure_binding> rows。
+责任：ClosureTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ClosureBinding> rows。
 不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -98,13 +98,13 @@ C 名映射：ct_closure_binding -> ct_closure_binding。
 为什么是它：ClosureTable 的职责单一，放在 LowerSession 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
-结构后果：字段保持：Vec<struct ct_closure_binding> rows。
+结构后果：字段保持：Vec<struct ClosureBinding> rows。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_closure_table -> ct_closure_table。
 
-## ct_hoist_ref
+## HoistRef
 
-类型：ct_hoist_ref
+类型：HoistRef
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：HoistRef 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int te, int tmp。
@@ -120,14 +120,14 @@ C 名映射：ct_closure_table -> ct_closure_table。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
 结构后果：字段保持：int te; int tmp。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
-C 名映射：ct_hoist_ref -> ct_hoist_ref。
+C 名映射：HoistRef -> HoistRef。
 
 ## ct_hoist_ref_table
 
 类型：ct_hoist_ref_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：HoistRefTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_hoist_ref> rows。
+责任：HoistRefTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct HoistRef> rows。
 不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -138,13 +138,13 @@ C 名映射：ct_hoist_ref -> ct_hoist_ref。
 为什么是它：HoistRefTable 的职责单一，放在 LowerSession 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
-结构后果：字段保持：Vec<struct ct_hoist_ref> rows。
+结构后果：字段保持：Vec<struct HoistRef> rows。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_hoist_ref_table -> ct_hoist_ref_table。
 
-## ct_hoist_slot
+## HoistSlot
 
-类型：ct_hoist_slot
+类型：HoistSlot
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：HoistSlot 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int temp, int init, int kind 等 6 字段。
@@ -160,4 +160,4 @@ C 名映射：ct_hoist_ref_table -> ct_hoist_ref_table。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
 结构后果：字段保持：int temp; int init; int kind; int type; int cat; int blk。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
-C 名映射：ct_hoist_slot -> ct_hoist_slot。
+C 名映射：HoistSlot -> HoistSlot。

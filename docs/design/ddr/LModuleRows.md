@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；一行一类型，17 项。
 
-## ct_lfunc
+## Lfunc
 
-类型：ct_lfunc
+类型：Lfunc
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LFunc 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, const char *name, const char *cname 等 18 字段。
@@ -18,13 +18,13 @@
 为什么是它：函数行是 LModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; const char *name; const char *cname; const char *seam; int temp_start; int temp_end; int ret; struct ct_lparam *params; int nparams; int pcap; int *blocks; int nblocks; int bcap; int root; int decl; int ok; int is_static; struct ct_lspan span。
+结构后果：字段保持：int id; const char *name; const char *cname; const char *seam; int temp_start; int temp_end; int ret; struct Lparam *params; int nparams; int pcap; int *blocks; int nblocks; int bcap; int root; int decl; int ok; int is_static; struct Lspan span。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_lfunc -> ct_lfunc。
+C 名映射：Lfunc -> Lfunc。
 
-## ct_ltype
+## Ltype
 
-类型：ct_ltype
+类型：Ltype
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LType 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, const char *cspell。
@@ -40,11 +40,11 @@ C 名映射：ct_lfunc -> ct_lfunc。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int id; int kind; const char *cspell。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_ltype -> ct_ltype。
+C 名映射：Ltype -> Ltype。
 
-## ct_lexpr
+## Lexpr
 
-类型：ct_lexpr
+类型：Lexpr
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LExpr 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int type 等 12 字段。
@@ -58,13 +58,13 @@ C 名映射：ct_ltype -> ct_ltype。
 为什么是它：表达式行是 LModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; int kind; int type; int *kids; int nkids; int kcap; const char *text; const char *member; const char *extra; long num; int op; struct ct_lspan span。
+结构后果：字段保持：int id; int kind; int type; int *kids; int nkids; int kcap; const char *text; const char *member; const char *extra; long num; int op; struct Lspan span。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_lexpr -> ct_lexpr。
+C 名映射：Lexpr -> Lexpr。
 
-## ct_lstmt
+## Lstmt
 
-类型：ct_lstmt
+类型：Lstmt
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LStmt 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int *kids 等 42 字段。
@@ -78,13 +78,13 @@ C 名映射：ct_lexpr -> ct_lexpr。
 为什么是它：语句行是 LModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; int kind; int *kids; int nkids; int kcap; int aux; int type; const char *name; const char *dims; const char *spelling; const char *attr; const char *member; const char *text; const char *count; const char *vptr; int vptr_loop; int zero_init; int retain_rhs; const char *retain_pfx; int sold_temp; const char *value_type; int brace; int expr; int rhs; int cond; int then_blk; int else_blk; int body_blk; int init_stmt; int step; int target; int loop_k; const char *item_type; const char *fname; int *cleanups; int ncleanups; int ccap; int scope; int origin; int assignable; int err_edge; struct ct_lspan span。
+结构后果：字段保持：int id; int kind; int *kids; int nkids; int kcap; int aux; int type; const char *name; const char *dims; const char *spelling; const char *attr; const char *member; const char *text; const char *count; const char *vptr; int vptr_loop; int zero_init; int retain_rhs; const char *retain_pfx; int sold_temp; const char *value_type; int brace; int expr; int rhs; int cond; int then_blk; int else_blk; int body_blk; int init_stmt; int step; int target; int loop_k; const char *item_type; const char *fname; int *cleanups; int ncleanups; int ccap; int scope; int origin; int assignable; int err_edge; struct Lspan span。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_lstmt -> ct_lstmt。
+C 名映射：Lstmt -> Lstmt。
 
-## ct_lblock
+## Lblock
 
-类型：ct_lblock
+类型：Lblock
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LBlock 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int scope 等 23 字段。
@@ -98,13 +98,13 @@ C 名映射：ct_lstmt -> ct_lstmt。
 为什么是它：块行是 LModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; int kind; int scope; int parent; int *stmts; int nstmts; int scap; int term; int term_target; int term_scope; int ret_expr; int ret_temp; int ret_retain; const char *ret_pfx; int term_err; int *term_cleanups; int ntermc; int tccap; int *tail_cleanups; int ntail; int tcap; int tir_stmt; struct ct_lspan span。
+结构后果：字段保持：int id; int kind; int scope; int parent; int *stmts; int nstmts; int scap; int term; int term_target; int term_scope; int ret_expr; int ret_temp; int ret_retain; const char *ret_pfx; int term_err; int *term_cleanups; int ntermc; int tccap; int *tail_cleanups; int ntail; int tcap; int tir_stmt; struct Lspan span。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_lblock -> ct_lblock。
+C 名映射：Lblock -> Lblock。
 
-## ct_ltemp
+## Ltemp
 
-类型：ct_ltemp
+类型：Ltemp
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LTemp 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int num 等 7 字段。
@@ -118,13 +118,13 @@ C 名映射：ct_lblock -> ct_lblock。
 为什么是它：临时值行是 LModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; int kind; int num; int type; int decl_block; const char *name; struct ct_lspan span。
+结构后果：字段保持：int id; int kind; int num; int type; int decl_block; const char *name; struct Lspan span。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_ltemp -> ct_ltemp。
+C 名映射：Ltemp -> Ltemp。
 
-## ct_lrawc
+## Lrawc
 
-类型：ct_lrawc
+类型：Lrawc
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LRawC 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int origin, int trusted 等 5 字段。
@@ -138,13 +138,13 @@ C 名映射：ct_ltemp -> ct_ltemp。
 为什么是它：raw C 行是 LModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; int origin; int trusted; const char *text; struct ct_lspan span。
+结构后果：字段保持：int id; int origin; int trusted; const char *text; struct Lspan span。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_lrawc -> ct_lrawc。
+C 名映射：Lrawc -> Lrawc。
 
-## ct_lcleanup
+## Lcleanup
 
-类型：ct_lcleanup
+类型：Lcleanup
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LCleanup 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int kind, int body_stmt 等 6 字段。
@@ -158,13 +158,13 @@ C 名映射：ct_lrawc -> ct_lrawc。
 为什么是它：清理行是 LModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; int kind; int body_stmt; int on_error; int scope; struct ct_lspan span。
+结构后果：字段保持：int id; int kind; int body_stmt; int on_error; int scope; struct Lspan span。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_lcleanup -> ct_lcleanup。
+C 名映射：Lcleanup -> Lcleanup。
 
-## ct_lscope
+## Lscope
 
-类型：ct_lscope
+类型：Lscope
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LScope 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int id, int parent, int kind 等 6 字段。
@@ -180,11 +180,11 @@ C 名映射：ct_lcleanup -> ct_lcleanup。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int id; int parent; int kind; int *cleanups; int ncleanups; int ccap。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_lscope -> ct_lscope。
+C 名映射：Lscope -> Lscope。
 
-## ct_lspan
+## Lspan
 
-类型：ct_lspan
+类型：Lspan
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LSpan 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int file, int line, int col。
@@ -200,11 +200,11 @@ C 名映射：ct_lscope -> ct_lscope。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int file; int line; int col。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_lspan -> ct_lspan。
+C 名映射：Lspan -> Lspan。
 
-## ct_lparam
+## Lparam
 
-类型：ct_lparam
+类型：Lparam
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LParam 位于 selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：const char *name, int type, int is_ref。
@@ -220,11 +220,11 @@ C 名映射：ct_lspan -> ct_lspan。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：const char *name; int type; int is_ref。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_lparam -> ct_lparam。
+C 名映射：Lparam -> Lparam。
 
-## ct_lneed
+## Lneed
 
-类型：ct_lneed
+类型：Lneed
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：row
 责任：LNeed 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int from, int to。
@@ -240,4 +240,4 @@ C 名映射：ct_lparam -> ct_lparam。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int from; int to。
 测试策略：LIR 夹具与 goldens；id 越界/悬空引用负例；check-ast 0 failed。
-C 名映射：ct_lneed -> ct_lneed。
+C 名映射：Lneed -> Lneed。

@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；TModule 池行，17 项。
 
-## ct_tunit
+## Tunit
 
-类型：ct_tunit
+类型：Tunit
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tunit 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：const char *name, const char *ns, int *imports 等 11 字段。
@@ -20,11 +20,11 @@
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：const char *name; const char *ns; int *imports; int nimports; int icap; int *decls; int ndecls; int dcap; int abi_export; int kind; int prog。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tunit -> ct_tunit。
+C 名映射：Tunit -> Tunit。
 
-## ct_tdecl
+## Tdecl
 
-类型：ct_tdecl
+类型：Tdecl
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tdecl 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int kind, const char * name 等 21 字段。
@@ -38,13 +38,13 @@ C 名映射：ct_tunit -> ct_tunit。
 为什么是它：TIR 声明行；params/type 为同 TModule id是 TModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; int kind; const char * name; const char * cname; struct ct_tspan span; int type; int * params; int nparams; int pcap; int scope; int * traits; int ntraits; int tcap; int abi; int unit; int body; int is_static; int is_inline; int is_vararg; int is_template; int is_method。
+结构后果：字段保持：int id; int kind; const char * name; const char * cname; struct Tspan span; int type; int * params; int nparams; int pcap; int scope; int * traits; int ntraits; int tcap; int abi; int unit; int body; int is_static; int is_inline; int is_vararg; int is_template; int is_method。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tdecl -> ct_tdecl。
+C 名映射：Tdecl -> Tdecl。
 
-## ct_ttype
+## Ttype
 
-类型：ct_ttype
+类型：Ttype
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Ttype 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int kind, const char *key 等 10 字段。
@@ -60,11 +60,11 @@ C 名映射：ct_tdecl -> ct_tdecl。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int id; int kind; const char *key; const char *cspell; int *tparams; int ntparams; int pcap; int inst; int free_param; int used_concrete。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_ttype -> ct_ttype。
+C 名映射：Ttype -> Ttype。
 
-## ct_texpr
+## Texpr
 
-类型：ct_texpr
+类型：Texpr
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Texpr 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int kind, int type 等 18 字段。
@@ -78,13 +78,13 @@ C 名映射：ct_ttype -> ct_ttype。
 为什么是它：TIR 表达式行；kids 为同 TModule id是 TModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; int kind; int type; int vclass; int own; struct ct_tspan span; int * kids; int nkids; int kcap; int target_kind; int target_a; int target_b; int aux; const char * target_key; const char * member; const char * text; long num; int op。
+结构后果：字段保持：int id; int kind; int type; int vclass; int own; struct Tspan span; int * kids; int nkids; int kcap; int target_kind; int target_a; int target_b; int aux; const char * target_key; const char * member; const char * text; long num; int op。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_texpr -> ct_texpr。
+C 名映射：Texpr -> Texpr。
 
-## ct_tstmt
+## Tstmt
 
-类型：ct_tstmt
+类型：Tstmt
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tstmt 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int kind, long num 等 15 字段。
@@ -98,13 +98,13 @@ C 名映射：ct_texpr -> ct_texpr。
 为什么是它：TIR 语句行；kids/scope 为同 TModule id是 TModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; int kind; long num; struct ct_tspan span; int scope; int *kids; int nkids; int kcap; int aux; int err_edge; int is_borrow; int flags; const char *text; const char *text2; int guard。
+结构后果：字段保持：int id; int kind; long num; struct Tspan span; int scope; int *kids; int nkids; int kcap; int aux; int err_edge; int is_borrow; int flags; const char *text; const char *text2; int guard。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tstmt -> ct_tstmt。
+C 名映射：Tstmt -> Tstmt。
 
-## ct_tscope
+## Tscope
 
-类型：ct_tscope
+类型：Tscope
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tscope 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int parent, int kind 等 9 字段。
@@ -120,11 +120,11 @@ C 名映射：ct_tstmt -> ct_tstmt。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int id; int parent; int kind; int * vars; int nvars; int vcap; int * cleanups; int ncleanups; int ccap。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tscope -> ct_tscope。
+C 名映射：Tscope -> Tscope。
 
-## ct_tvar
+## Tvar
 
-类型：ct_tvar
+类型：Tvar
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tvar 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, const char *name, int type 等 16 字段。
@@ -140,11 +140,11 @@ C 名映射：ct_tscope -> ct_tscope。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int id; const char *name; int type; int scope; int own_kind; int decl; int decl_stmt; int is_param; int is_ref; const char *dims; const char *spelling; int is_static; int is_unused; int is_borrow; int has_attr; const char *attr。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tvar -> ct_tvar。
+C 名映射：Tvar -> Tvar。
 
-## ct_tcleanup
+## Tcleanup
 
-类型：ct_tcleanup
+类型：Tcleanup
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tcleanup 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int kind, int body 等 6 字段。
@@ -158,13 +158,13 @@ C 名映射：ct_tvar -> ct_tvar。
 为什么是它：TIR cleanup 行；挂 scope/body是 TModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; int kind; int body; int on_error; struct ct_tspan span; int scope。
+结构后果：字段保持：int id; int kind; int body; int on_error; struct Tspan span; int scope。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tcleanup -> ct_tcleanup。
+C 名映射：Tcleanup -> Tcleanup。
 
-## ct_tinst
+## Tinst
 
-类型：ct_tinst
+类型：Tinst
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tinst 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int tmpl, int * args 等 9 字段。
@@ -180,11 +180,11 @@ C 名映射：ct_tcleanup -> ct_tcleanup。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int id; int tmpl; int * args; int nargs; int acap; int * members; int nmembers; int mcap; int unit。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tinst -> ct_tinst。
+C 名映射：Tinst -> Tinst。
 
-## ct_tmember
+## Tmember
 
-类型：ct_tmember
+类型：Tmember
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tmember 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int owner, const char * name, int type 等 5 字段。
@@ -200,11 +200,11 @@ C 名映射：ct_tinst -> ct_tinst。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int owner; const char * name; int type; int value; int line。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tmember -> ct_tmember。
+C 名映射：Tmember -> Tmember。
 
-## ct_tspan
+## Tspan
 
-类型：ct_tspan
+类型：Tspan
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tspan 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int file, int line, int col。
@@ -220,11 +220,11 @@ C 名映射：ct_tmember -> ct_tmember。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int file; int line; int col。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tspan -> ct_tspan。
+C 名映射：Tspan -> Tspan。
 
-## ct_tstruct
+## Tstruct
 
-类型：ct_tstruct
+类型：Tstruct
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tstruct 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, const char *name, const char **uses 等 13 字段。
@@ -238,13 +238,13 @@ C 名映射：ct_tspan -> ct_tspan。
 为什么是它：TIR struct 行；fields 为同 TModule id是 TModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; const char *name; const char **uses; int nuses; int ucap; struct ct_tfieldinfo *fields; int nfields; int fcap; int is_inst; int uses_drop; int uses_handback; int has_drop_impl; int drop_visible。
+结构后果：字段保持：int id; const char *name; const char **uses; int nuses; int ucap; struct Tfieldinfo *fields; int nfields; int fcap; int is_inst; int uses_drop; int uses_handback; int has_drop_impl; int drop_visible。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tstruct -> ct_tstruct。
+C 名映射：Tstruct -> Tstruct。
 
-## ct_tadt
+## Tadt
 
-类型：ct_tadt
+类型：Tadt
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tadt 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, const char * name, const char * full 等 6 字段。
@@ -258,16 +258,16 @@ C 名映射：ct_tstruct -> ct_tstruct。
 为什么是它：TIR ADT 行；variants 为同 TModule id是 TModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：int id; const char * name; const char * full; struct ct_tadvariant * variants; int nvariants; int vcap。
+结构后果：字段保持：int id; const char * name; const char * full; struct Tadvariant * variants; int nvariants; int vcap。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tadt -> ct_tadt。
+C 名映射：Tadt -> Tadt。
 
-## ct_tadvariant
+## Tadvariant
 
-类型：ct_tadvariant
+类型：Tadvariant
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
-责任：Tadvariant 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：const char * name, const char * cname, struct ct_tadtfield * fields 等 5 字段。
+责任：Tadvariant 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：const char * name, const char * cname, struct Tadtfield * fields 等 5 字段。
 不变量：5 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -278,13 +278,13 @@ C 名映射：ct_tadt -> ct_tadt。
 为什么是它：ADT variant 行；fields 为同 TModule id是 TModule 池中的元素，按值/索引组织最简单。
 为什么不是更简单写法：为每行建对象会复制 owner 与释放逻辑。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
-结构后果：字段保持：const char * name; const char * cname; struct ct_tadtfield * fields; int nfields; int fcap。
+结构后果：字段保持：const char * name; const char * cname; struct Tadtfield * fields; int nfields; int fcap。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tadvariant -> ct_tadvariant。
+C 名映射：Tadvariant -> Tadvariant。
 
-## ct_tadtfield
+## Tadtfield
 
-类型：ct_tadtfield
+类型：Tadtfield
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tadtfield 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：const char * name, const char * type。
@@ -300,11 +300,11 @@ C 名映射：ct_tadvariant -> ct_tadvariant。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：const char * name; const char * type。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tadtfield -> ct_tadtfield。
+C 名映射：Tadtfield -> Tadtfield。
 
-## ct_tfieldinfo
+## Tfieldinfo
 
-类型：ct_tfieldinfo
+类型：Tfieldinfo
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tfieldinfo 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：const char * name, const char * type, const char * dims。
@@ -320,11 +320,11 @@ C 名映射：ct_tadtfield -> ct_tadtfield。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：const char * name; const char * type; const char * dims。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tfieldinfo -> ct_tfieldinfo。
+C 名映射：Tfieldinfo -> Tfieldinfo。
 
-## ct_tmark
+## Tmark
 
-类型：ct_tmark
+类型：Tmark
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Tmark 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int ndecls, int nexprs, int nstmts 等 11 字段。
@@ -340,11 +340,11 @@ C 名映射：ct_tfieldinfo -> ct_tfieldinfo。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int ndecls; int nexprs; int nstmts; int nscopes; int nvars; int ncleanups; int ntypes; int ninsts; int nmembers; int nroots; int ngraph。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_tmark -> ct_tmark。
+C 名映射：Tmark -> Tmark。
 
-## ct_troot
+## Troot
 
-类型：ct_troot
+类型：Troot
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
 责任：Troot 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int kind, int unit, const char * name。
@@ -360,4 +360,4 @@ C 名映射：ct_tmark -> ct_tmark。
 为什么不是别的模式：不做 host，因为行没有独立生命周期。
 结构后果：字段保持：int kind; int unit; const char * name。
 测试策略：TIR 夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_troot -> ct_troot。
+C 名映射：Troot -> Troot。

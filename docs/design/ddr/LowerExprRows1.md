@@ -42,9 +42,9 @@ C 名映射：LowerExpr -> LowerExpr。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LwExprNs -> LwExprNs。
 
-## ct_cond_text
+## CondText
 
-类型：ct_cond_text
+类型：CondText
 文件：selfhost/ct-ast/lir/LowerExpr.h.ct
 分类：row
 责任：CondText 位于 selfhost/ct-ast/lir/LowerExpr.h.ct；字段：char *buf, int len, int cap。
@@ -60,4 +60,4 @@ C 名映射：LwExprNs -> LwExprNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 LwExprNs。
 结构后果：字段保持：char *buf; int len; int cap。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_cond_text -> ct_cond_text。
+C 名映射：CondText -> CondText。

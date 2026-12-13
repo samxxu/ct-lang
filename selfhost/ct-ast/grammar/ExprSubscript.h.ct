@@ -494,7 +494,7 @@ impl ExprSubscriptLookupNs {
     {
     if (strcmp(base, "Str") == 0 || strcmp(base, "String") == 0
         || strcmp(base, "U16Str") == 0 || strcmp(base, "U16String") == 0
-        || strcmp(base, "ct_buf") == 0 || strcmp(base, "ct_Box_hdr") == 0)
+        || strcmp(base, "Buf") == 0 || strcmp(base, "ct_Box_hdr") == 0)
         return 1;
     if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
         || strncmp(base, "Box_", 4) == 0 || strncmp(base, "Option_", 7) == 0

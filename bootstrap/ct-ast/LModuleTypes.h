@@ -7,9 +7,9 @@
 
 #include "ct_runtime.h"
 
-struct ct_buf;
+struct Buf;
 struct Str;
-struct ct_str_hdr;
+struct StrHdr;
 struct String;
 struct U16Str;
 struct U16String;
@@ -173,17 +173,17 @@ struct emit_EmitterQuery;
 struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
-struct lir_ct_lspan;
-struct lir_ct_ltype;
-struct lir_ct_lexpr;
-struct lir_ct_lstmt;
-struct lir_ct_lblock;
-struct lir_ct_ltemp;
-struct lir_ct_lrawc;
-struct lir_ct_lparam;
-struct lir_ct_lfunc;
-struct lir_ct_lcleanup;
-struct lir_ct_lscope;
+struct lir_Lspan;
+struct lir_Ltype;
+struct lir_Lexpr;
+struct lir_Lstmt;
+struct lir_Lblock;
+struct lir_Ltemp;
+struct lir_Lrawc;
+struct lir_Lparam;
+struct lir_Lfunc;
+struct lir_Lcleanup;
+struct lir_Lscope;
 struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
@@ -385,30 +385,30 @@ struct semantics_CheckOpts;
 struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
-struct tir_ct_tnode;
-struct tir_ct_lneed;
-struct tir_ct_tedge;
+struct tir_Tnode;
+struct tir_Lneed;
+struct tir_Tedge;
 struct tir_TGraph;
-struct tir_ct_layers;
+struct tir_Layers;
 struct tir_TModuleTypes;
-struct tir_ct_tspan;
-struct tir_ct_tunit;
-struct tir_ct_tdecl;
-struct tir_ct_ttype;
-struct tir_ct_texpr;
-struct tir_ct_tstmt;
-struct tir_ct_tscope;
-struct tir_ct_tvar;
-struct tir_ct_tcleanup;
-struct tir_ct_tfieldinfo;
-struct tir_ct_tstruct;
-struct tir_ct_tadtfield;
-struct tir_ct_tadvariant;
-struct tir_ct_tadt;
-struct tir_ct_tinst;
-struct tir_ct_tmember;
-struct tir_ct_troot;
-struct tir_ct_tmark;
+struct tir_Tspan;
+struct tir_Tunit;
+struct tir_Tdecl;
+struct tir_Ttype;
+struct tir_Texpr;
+struct tir_Tstmt;
+struct tir_Tscope;
+struct tir_Tvar;
+struct tir_Tcleanup;
+struct tir_Tfieldinfo;
+struct tir_Tstruct;
+struct tir_Tadtfield;
+struct tir_Tadvariant;
+struct tir_Tadt;
+struct tir_Tinst;
+struct tir_Tmember;
+struct tir_Troot;
+struct tir_Tmark;
 struct tir_TirStats;
 struct tir_TirFiles;
 struct tir_TirPools;
@@ -424,24 +424,24 @@ struct tir_ct_StmtBuilder;
 struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
-struct lir_ct_hoist_ref;
-struct lir_ct_hoist_slot;
-struct lir_ct_into_slot;
-struct lir_ct_own_local;
-struct lir_ct_param_own;
-struct lir_ct_closure_binding;
-struct lir_ct_hoist_ref_table;
-struct Vec_lir__ct__hoist__ref;
-struct lir_ct_hoist_slot_table;
-struct Vec_lir__ct__hoist__slot;
-struct lir_ct_into_table;
-struct Vec_lir__ct__into__slot;
-struct lir_ct_own_table;
-struct Vec_lir__ct__own__local;
-struct lir_ct_param_table;
-struct Vec_lir__ct__param__own;
-struct lir_ct_closure_table;
-struct Vec_lir__ct__closure__binding;
+struct lir_HoistRef;
+struct lir_HoistSlot;
+struct lir_IntoSlot;
+struct lir_OwnLocal;
+struct lir_ParamOwn;
+struct lir_ClosureBinding;
+struct lir_HoistRefTable;
+struct Vec_lir__HoistRef;
+struct lir_HoistSlotTable;
+struct Vec_lir__HoistSlot;
+struct lir_IntoTable;
+struct Vec_lir__IntoSlot;
+struct lir_OwnLocalTable;
+struct Vec_lir__OwnLocal;
+struct lir_ParamTable;
+struct Vec_lir__ParamOwn;
+struct lir_ClosureTable;
+struct Vec_lir__ClosureBinding;
 struct lir_LowerCursor;
 struct lir_LowerLoops;
 struct lir_LowerFlags;
@@ -456,7 +456,7 @@ struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;
-struct lir_ct_cond_text;
+struct lir_CondText;
 struct lir_LowerExpr;
 struct lir_LowerStmt;
 struct lir_LverNs1;
@@ -569,17 +569,17 @@ struct lir_LModulePlanOps_iface {
 struct lir_LModuleTypes {
     int unused;
 };
-struct lir_ct_lspan {
+struct lir_Lspan {
     int file;
     int line;
     int col;
 };
-struct lir_ct_ltype {
+struct lir_Ltype {
     int id;
     int kind;
     const char * cspell;
 };
-struct lir_ct_lexpr {
+struct lir_Lexpr {
     int id;
     int kind;
     int type;
@@ -591,9 +591,9 @@ struct lir_ct_lexpr {
     const char * extra;
     long num;
     int op;
-    struct lir_ct_lspan span;
+    struct lir_Lspan span;
 };
-struct lir_ct_lstmt {
+struct lir_Lstmt {
     int id;
     int kind;
     int * kids;
@@ -635,9 +635,9 @@ struct lir_ct_lstmt {
     int origin;
     int assignable;
     int err_edge;
-    struct lir_ct_lspan span;
+    struct lir_Lspan span;
 };
-struct lir_ct_lblock {
+struct lir_Lblock {
     int id;
     int kind;
     int scope;
@@ -660,30 +660,30 @@ struct lir_ct_lblock {
     int ntail;
     int tcap;
     int tir_stmt;
-    struct lir_ct_lspan span;
+    struct lir_Lspan span;
 };
-struct lir_ct_ltemp {
+struct lir_Ltemp {
     int id;
     int kind;
     int num;
     int type;
     int decl_block;
     const char * name;
-    struct lir_ct_lspan span;
+    struct lir_Lspan span;
 };
-struct lir_ct_lrawc {
+struct lir_Lrawc {
     int id;
     int origin;
     int trusted;
     const char * text;
-    struct lir_ct_lspan span;
+    struct lir_Lspan span;
 };
-struct lir_ct_lparam {
+struct lir_Lparam {
     const char * name;
     int type;
     int is_ref;
 };
-struct lir_ct_lfunc {
+struct lir_Lfunc {
     int id;
     const char * name;
     const char * cname;
@@ -691,7 +691,7 @@ struct lir_ct_lfunc {
     int temp_start;
     int temp_end;
     int ret;
-    struct lir_ct_lparam * params;
+    struct lir_Lparam * params;
     int nparams;
     int pcap;
     int * blocks;
@@ -701,17 +701,17 @@ struct lir_ct_lfunc {
     int decl;
     int ok;
     int is_static;
-    struct lir_ct_lspan span;
+    struct lir_Lspan span;
 };
-struct lir_ct_lcleanup {
+struct lir_Lcleanup {
     int id;
     int kind;
     int body_stmt;
     int on_error;
     int scope;
-    struct lir_ct_lspan span;
+    struct lir_Lspan span;
 };
-struct lir_ct_lscope {
+struct lir_Lscope {
     int id;
     int parent;
     int kind;
@@ -744,31 +744,31 @@ struct lir_LModulePlan {
     const struct lir_LModulePlanOps_vtbl *__lir_lmoduleplanops_vptr;
 };
 struct lir_LModule {
-    struct lir_ct_lfunc * funcs;
+    struct lir_Lfunc * funcs;
     int nfuncs;
     int fcap;
-    struct lir_ct_ltype * types;
+    struct lir_Ltype * types;
     int ntypes;
     int tcap;
-    struct lir_ct_lexpr * exprs;
+    struct lir_Lexpr * exprs;
     int nexprs;
     int ecap;
-    struct lir_ct_lstmt * stmts;
+    struct lir_Lstmt * stmts;
     int nstmts;
     int scap;
-    struct lir_ct_lblock * blocks;
+    struct lir_Lblock * blocks;
     int nblocks;
     int bcap;
-    struct lir_ct_ltemp * temps;
+    struct lir_Ltemp * temps;
     int ntemps;
     int tmpcap;
-    struct lir_ct_lrawc * rawcs;
+    struct lir_Lrawc * rawcs;
     int nrawcs;
     int rcap;
-    struct lir_ct_lcleanup * cleanups;
+    struct lir_Lcleanup * cleanups;
     int ncleanups;
     int ccap;
-    struct lir_ct_lscope * scopes;
+    struct lir_Lscope * scopes;
     int nscopes;
     int sccap;
     int * decls;

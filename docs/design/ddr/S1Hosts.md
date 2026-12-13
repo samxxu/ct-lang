@@ -65,7 +65,7 @@ C 名映射：LowerSession -> LowerSession。
 类型：LModule
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：object
-责任：LModule 位于 selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：struct ct_lfunc *funcs, int nfuncs, int fcap 等 49 字段。
+责任：LModule 位于 selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：struct Lfunc *funcs, int nfuncs, int fcap 等 49 字段。
 不变量：49 个字段由 LModule 方法写；外部只读，计数与容量成对。
 状态归属：LModule。
 生命周期：get() 返回 &g_lir；进程内复用，reset 清理。
@@ -76,7 +76,7 @@ C 名映射：LowerSession -> LowerSession。
 为什么是它：LIR 需要单一 id 空间与统一 reset，宿主是自然边界。
 为什么不是更简单写法：自由函数会让每个池各自管理 cap，重复代码。
 为什么不是别的模式：不做 session，因为跨函数共享同一 LIR 输出。
-结构后果：字段保持：struct ct_lfunc *funcs; int nfuncs; int fcap; struct ct_ltype *types; int ntypes; int tcap; struct ct_lexpr *exprs; int nexprs; int ecap; struct ct_lstmt *stmts; int nstmts; int scap; struct ct_lblock *blocks; int nblocks; int bcap; struct ct_ltemp *temps; int ntemps; int tmpcap; struct ct_lrawc *rawcs; int nrawcs; int rcap; struct ct_lcleanup *cleanups; int ncleanups; int ccap; struct ct_lscope *scopes; int nscopes; int sccap; int *decls; int ndecls; int dcap; const char **headers; int nheaders; int hcap; int tmp_next; int ready; int enabled; int emitting; const char *free_sym; const char *path; int stat_funcs; int stat_funcs_ok; int stat_blocks; int stat_stmts; int stat_temps; int stat_cleanups; int stat_fallback; int stat_printed; void *lower; struct LModulePlan plan。
+结构后果：字段保持：struct Lfunc *funcs; int nfuncs; int fcap; struct Ltype *types; int ntypes; int tcap; struct Lexpr *exprs; int nexprs; int ecap; struct Lstmt *stmts; int nstmts; int scap; struct Lblock *blocks; int nblocks; int bcap; struct Ltemp *temps; int ntemps; int tmpcap; struct Lrawc *rawcs; int nrawcs; int rcap; struct Lcleanup *cleanups; int ncleanups; int ccap; struct Lscope *scopes; int nscopes; int sccap; int *decls; int ndecls; int dcap; const char **headers; int nheaders; int hcap; int tmp_next; int ready; int enabled; int emitting; const char *free_sym; const char *path; int stat_funcs; int stat_funcs_ok; int stat_blocks; int stat_stmts; int stat_temps; int stat_cleanups; int stat_fallback; int stat_printed; void *lower; struct LModulePlan plan。
 测试策略：check-ast；LIR goldens；test/ir/run.sh；type-cap LModule 12（S4-01 基线）。
 C 名映射：LModule -> LModule。
 

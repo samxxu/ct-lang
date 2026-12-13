@@ -37,9 +37,9 @@
 #define TK_STRING_LIT       13
 #define TK_TERNARY          25
 #define TK_TRY_EXPR         17
-struct ct_buf;
+struct Buf;
 struct Str;
-struct ct_str_hdr;
+struct StrHdr;
 struct String;
 struct U16Str;
 struct U16String;
@@ -203,17 +203,17 @@ struct emit_EmitterQuery;
 struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
-struct lir_ct_lspan;
-struct lir_ct_ltype;
-struct lir_ct_lexpr;
-struct lir_ct_lstmt;
-struct lir_ct_lblock;
-struct lir_ct_ltemp;
-struct lir_ct_lrawc;
-struct lir_ct_lparam;
-struct lir_ct_lfunc;
-struct lir_ct_lcleanup;
-struct lir_ct_lscope;
+struct lir_Lspan;
+struct lir_Ltype;
+struct lir_Lexpr;
+struct lir_Lstmt;
+struct lir_Lblock;
+struct lir_Ltemp;
+struct lir_Lrawc;
+struct lir_Lparam;
+struct lir_Lfunc;
+struct lir_Lcleanup;
+struct lir_Lscope;
 struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
@@ -415,30 +415,30 @@ struct semantics_CheckOpts;
 struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
-struct tir_ct_tnode;
-struct tir_ct_lneed;
-struct tir_ct_tedge;
+struct tir_Tnode;
+struct tir_Lneed;
+struct tir_Tedge;
 struct tir_TGraph;
-struct tir_ct_layers;
+struct tir_Layers;
 struct tir_TModuleTypes;
-struct tir_ct_tspan;
-struct tir_ct_tunit;
-struct tir_ct_tdecl;
-struct tir_ct_ttype;
-struct tir_ct_texpr;
-struct tir_ct_tstmt;
-struct tir_ct_tscope;
-struct tir_ct_tvar;
-struct tir_ct_tcleanup;
-struct tir_ct_tfieldinfo;
-struct tir_ct_tstruct;
-struct tir_ct_tadtfield;
-struct tir_ct_tadvariant;
-struct tir_ct_tadt;
-struct tir_ct_tinst;
-struct tir_ct_tmember;
-struct tir_ct_troot;
-struct tir_ct_tmark;
+struct tir_Tspan;
+struct tir_Tunit;
+struct tir_Tdecl;
+struct tir_Ttype;
+struct tir_Texpr;
+struct tir_Tstmt;
+struct tir_Tscope;
+struct tir_Tvar;
+struct tir_Tcleanup;
+struct tir_Tfieldinfo;
+struct tir_Tstruct;
+struct tir_Tadtfield;
+struct tir_Tadvariant;
+struct tir_Tadt;
+struct tir_Tinst;
+struct tir_Tmember;
+struct tir_Troot;
+struct tir_Tmark;
 struct tir_TirStats;
 struct tir_TirFiles;
 struct tir_TirPools;
@@ -454,24 +454,24 @@ struct tir_ct_StmtBuilder;
 struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
-struct lir_ct_hoist_ref;
-struct lir_ct_hoist_slot;
-struct lir_ct_into_slot;
-struct lir_ct_own_local;
-struct lir_ct_param_own;
-struct lir_ct_closure_binding;
-struct lir_ct_hoist_ref_table;
-struct Vec_lir__ct__hoist__ref;
-struct lir_ct_hoist_slot_table;
-struct Vec_lir__ct__hoist__slot;
-struct lir_ct_into_table;
-struct Vec_lir__ct__into__slot;
-struct lir_ct_own_table;
-struct Vec_lir__ct__own__local;
-struct lir_ct_param_table;
-struct Vec_lir__ct__param__own;
-struct lir_ct_closure_table;
-struct Vec_lir__ct__closure__binding;
+struct lir_HoistRef;
+struct lir_HoistSlot;
+struct lir_IntoSlot;
+struct lir_OwnLocal;
+struct lir_ParamOwn;
+struct lir_ClosureBinding;
+struct lir_HoistRefTable;
+struct Vec_lir__HoistRef;
+struct lir_HoistSlotTable;
+struct Vec_lir__HoistSlot;
+struct lir_IntoTable;
+struct Vec_lir__IntoSlot;
+struct lir_OwnLocalTable;
+struct Vec_lir__OwnLocal;
+struct lir_ParamTable;
+struct Vec_lir__ParamOwn;
+struct lir_ClosureTable;
+struct Vec_lir__ClosureBinding;
 struct lir_LowerCursor;
 struct lir_LowerLoops;
 struct lir_LowerFlags;
@@ -486,7 +486,7 @@ struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;
-struct lir_ct_cond_text;
+struct lir_CondText;
 struct lir_LowerExpr;
 struct lir_LowerStmt;
 struct lir_LverNs1;
@@ -578,16 +578,16 @@ struct lir_ct_lw_own_type {
     const char * prefix;
 };
 void ct_lir_LowerSession_lw_abort(struct lir_LowerSession *, const char * why);
-struct tir_ct_tadt * ct_lir_LowerSession_lw_adt_row(struct lir_LowerSession *, const char * name);
+struct tir_Tadt * ct_lir_LowerSession_lw_adt_row(struct lir_LowerSession *, const char * name);
 int ct_lir_LowerSession_lw_container_body(struct lir_LowerSession *);
 int ct_lir_LwTypesNs1_lw_container_prefix(const char * sp);
-int ct_lir_LowerSession_lw_decl_is_template(struct lir_LowerSession *, struct tir_ct_tdecl * d);
+int ct_lir_LowerSession_lw_decl_is_template(struct lir_LowerSession *, struct tir_Tdecl * d);
 int ct_lir_LowerSession_lw_decl_param_ref(struct lir_LowerSession *, int decl, int idx);
 int ct_lir_LwTypesNs1_lw_internal_name(const char * n);
 int ct_lir_LwTypesNs1_lw_is_name_kind(int k);
 void ct_lir_LwTypesNs1_lw_low_text(const char * src, char * dst, int cap);
-int ct_lir_LowerSession_lw_method_param_ref(struct lir_LowerSession *, struct tir_ct_texpr * t, int idx);
-int ct_lir_LowerSession_lw_actual_ref(struct lir_LowerSession *, struct tir_ct_texpr * t, int kid, int idx);
+int ct_lir_LowerSession_lw_method_param_ref(struct lir_LowerSession *, struct tir_Texpr * t, int idx);
+int ct_lir_LowerSession_lw_actual_ref(struct lir_LowerSession *, struct tir_Texpr * t, int kid, int idx);
 const char * ct_lir_LowerSession_lw_own_prefix(struct lir_LowerSession *, const char * sp, int kind);
 int ct_lir_LwTypesNs1_lw_own_type_index(const char * b, int n);
 int ct_lir_LwTypesNs1_lw_is_string_value(const char * sp);
@@ -599,17 +599,17 @@ int ct_lir_LwTypesNs1_lw_spelling_by_value(const char * sp);
 int ct_lir_LwTypesNs1_lw_spelling_container(const char * sp);
 int ct_lir_LowerSession_lw_spelling_is_trait(struct lir_LowerSession *, const char * sp);
 int ct_lir_LwTypesNs1_lw_spelling_tag(const char * sp, char * out, int cap);
-int ct_lir_LowerSession_lw_spelling_struct_row(struct lir_LowerSession *, const char * sp, struct tir_ct_tstruct * * out);
+int ct_lir_LowerSession_lw_spelling_struct_row(struct lir_LowerSession *, const char * sp, struct tir_Tstruct * * out);
 int ct_lir_LwTypesNs1_lw_spelling_view(const char * sp);
 int ct_lir_LowerSession_lw_struct_has_owning_field(struct lir_LowerSession *, const char * sp);
-struct tir_ct_tstruct * ct_lir_LowerSession_lw_struct_row(struct lir_LowerSession *, const char * tag);
+struct tir_Tstruct * ct_lir_LowerSession_lw_struct_row(struct lir_LowerSession *, const char * tag);
 const char * ct_lir_LowerSession_lw_result_tag(struct lir_LowerSession *, const char * sp);
 const char * ct_lir_LowerSession_lw_struct_field_type(struct lir_LowerSession *, const char * tag, const char * field);
 int ct_lir_LwTypesNs1_lw_text_long(const char * t);
 int ct_lir_LwTypesNs2_lw_text_place(const char * e);
 int ct_lir_LwTypesNs2_lw_raw_has_place_item(const char * t);
 const char * ct_lir_LowerSession_lw_rewrite_struct_init(struct lir_LowerSession *, const char * type, const char * t, int len);
-int ct_lir_LwTypesNs2_lw_tir_is_place(struct tir_ct_texpr * t);
+int ct_lir_LwTypesNs2_lw_tir_is_place(struct tir_Texpr * t);
 int ct_lir_LowerSession_lw_type(struct lir_LowerSession *, int tir_type);
 int ct_lir_LowerSession_lw_type_text(struct lir_LowerSession *, const char * spelling);
 int ct_lir_LwTypesNs2_lw_value_autodrop_local(const char * sp);
@@ -636,7 +636,7 @@ static const struct lir_ct_lw_own_type lir_g_lw_own_types[] = {
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:938 */
 static int ct_lir_LowerSession_lir_LwTypesRec_lw_adt_owns(void *self, const char * tag, int depth) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tadt * a = ct_lir_LowerSession_lw_adt_row(_self, tag);
+    struct tir_Tadt * a = ct_lir_LowerSession_lw_adt_row(_self, tag);
     int i;
     int j;
     if (((!a) || (depth > 4)))     {
@@ -662,7 +662,7 @@ static int ct_lir_LowerSession_lir_LwTypesRec_lw_adt_owns(void *self, const char
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:953 */
 static int ct_lir_LowerSession_lir_LwTypesRec_lw_ret_is_fresh(void *self, int teid) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_texpr * t;
+    struct tir_Texpr * t;
     if (((teid <= 0) || (teid > ct_tir_TModule_pools_view(_self->cursor.m)->nexprs)))     {
         return 0;
     }
@@ -690,7 +690,7 @@ static int ct_lir_LowerSession_lir_LwTypesRec_lw_ret_is_fresh(void *self, int te
         case TK_DEREF:
             ;
             if (t->nkids > 0)             {
-                struct tir_ct_texpr * k = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[0] - 1)]);
+                struct tir_Texpr * k = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[0] - 1)]);
                 if ((((k->kind == TK_CALL) && k->text) && (((strcmp(k->text, "get") == 0) || (strcmp(k->text, "entry") == 0)) || (strcmp(k->text, "pop") == 0))))                 {
                     return 1;
                 }
@@ -705,7 +705,7 @@ static int ct_lir_LowerSession_lir_LwTypesRec_lw_ret_is_fresh(void *self, int te
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:988 */
 static int ct_lir_LowerSession_lir_LwTypesRec_lw_ret_unsafe_place(void *self, int te) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_texpr * t;
+    struct tir_Texpr * t;
     if (ct_lir_LowerSession_lw_container_body(_self))     {
         return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
     }
@@ -732,7 +732,7 @@ static int ct_lir_LowerSession_lir_LwTypesRec_lw_ret_unsafe_place(void *self, in
                 return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 5 }), 0, 0);
             }
             if (((t->target_a > 0) && (t->target_a <= ct_tir_TModule_body_view(_self->cursor.m)->nvars)))             {
-                struct tir_ct_tvar * v = (&ct_tir_TModule_body_view(_self->cursor.m)->vars[(t->target_a - 1)]);
+                struct tir_Tvar * v = (&ct_tir_TModule_body_view(_self->cursor.m)->vars[(t->target_a - 1)]);
                 if (((v->is_param || v->is_static) || (v->decl != 0)))                 {
                     return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 6 }), 0, 0);
                 }
@@ -756,7 +756,7 @@ static int ct_lir_LowerSession_lir_LwTypesRec_lw_ret_unsafe_place(void *self, in
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:1036 */
 static int ct_lir_LowerSession_lir_LwTypesRec_lw_spelling_glue(void *self, const char * sp, int depth) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tstruct * s;
+    struct tir_Tstruct * s;
     int i;
     if ((((!sp) || (!sp[0])) || (depth > 4)))     {
         return 0;
@@ -778,7 +778,7 @@ static int ct_lir_LowerSession_lir_LwTypesRec_lw_spelling_glue(void *self, const
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:1048 */
 static int ct_lir_LowerSession_lir_LwTypesRec_lw_struct_needs_init(void *self, const char * tag, int depth) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tstruct * d;
+    struct tir_Tstruct * d;
     int i;
     if ((((!tag) || (!tag[0])) || (depth > 8)))     {
         return 0;
@@ -826,7 +826,7 @@ static int ct_lir_LowerSession_lir_LwTypesRec_lw_struct_needs_init(void *self, c
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:1075 */
-static int ct_lir_LowerSession_lir_LwTypesRec_lw_tir_rhs_place(void *self, struct tir_ct_texpr * t) {
+static int ct_lir_LowerSession_lir_LwTypesRec_lw_tir_rhs_place(void *self, struct tir_Texpr * t) {
     struct lir_LowerSession *_self = self;
     if ((!t))     {
         return 0;
@@ -859,7 +859,7 @@ static int ct_lir_LowerSession_lir_LwTypesRec_lw_tir_rhs_place(void *self, struc
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:1095 */
 static int ct_lir_LowerSession_lir_LwTypesRec_lw_vptr_items(void *self, const char * tag, const char * prefix, char * buf, int cap, int * used, int depth) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tstruct * d;
+    struct tir_Tstruct * d;
     int i;
     int u = (*used);
     if (depth > 6)     {
@@ -932,7 +932,7 @@ static int ct_lir_LowerSession_lir_LwTypesRec_lw_vptr_items(void *self, const ch
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:1144 */
 static int ct_lir_LowerSession_lir_LwTypesRec_lw_vptr_stmts(void *self, const char * tag, const char * recv, char * buf, int cap, int * used, int depth) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tstruct * d;
+    struct tir_Tstruct * d;
     int i;
     int u = (*used);
     if (depth > 6)     {
@@ -1017,7 +1017,7 @@ void ct_lir_LowerSession_lw_abort(struct lir_LowerSession *self, const char * wh
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:104 */
-struct tir_ct_tadt * ct_lir_LowerSession_lw_adt_row(struct lir_LowerSession *self, const char * name) {
+struct tir_Tadt * ct_lir_LowerSession_lw_adt_row(struct lir_LowerSession *self, const char * name) {
     struct lir_LowerSession *_self = self;
     int id;
     if (((!name) || (!name[0])))     {
@@ -1033,8 +1033,8 @@ struct tir_ct_tadt * ct_lir_LowerSession_lw_adt_row(struct lir_LowerSession *sel
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:116 */
 int ct_lir_LowerSession_lw_container_body(struct lir_LowerSession *self) {
     struct lir_LowerSession *_self = self;
-    struct lir_ct_lfunc * f;
-    struct tir_ct_tdecl * d;
+    struct lir_Lfunc * f;
+    struct tir_Tdecl * d;
     const char * n;
     if ((((!_self->cursor.l) || (_self->cursor.func <= 0)) || (_self->cursor.func > _self->cursor.l->nfuncs)))     {
         return 0;
@@ -1069,7 +1069,7 @@ int ct_lir_LwTypesNs1_lw_container_prefix(const char * sp) {
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:146 */
-int ct_lir_LowerSession_lw_decl_is_template(struct lir_LowerSession *self, struct tir_ct_tdecl * d) {
+int ct_lir_LowerSession_lw_decl_is_template(struct lir_LowerSession *self, struct tir_Tdecl * d) {
     struct lir_LowerSession *_self = self;
     int i;
     if (d->is_template)     {
@@ -1101,8 +1101,8 @@ int ct_lir_LowerSession_lw_decl_is_template(struct lir_LowerSession *self, struc
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:172 */
 int ct_lir_LowerSession_lw_decl_param_ref(struct lir_LowerSession *self, int decl, int idx) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tdecl * d;
-    struct tir_ct_tscope * sc;
+    struct tir_Tdecl * d;
+    struct tir_Tscope * sc;
     int i;
     int n = 0;
     if (((decl <= 0) || (decl > ct_tir_TModule_pools_view(_self->cursor.m)->ndecls)))     {
@@ -1114,7 +1114,7 @@ int ct_lir_LowerSession_lw_decl_param_ref(struct lir_LowerSession *self, int dec
     }
     sc = (&ct_tir_TModule_body_view(_self->cursor.m)->scopes[(d->scope - 1)]);
     for (i = 0; i < sc->nvars; i++)     {
-        struct tir_ct_tvar * v;
+        struct tir_Tvar * v;
         int vi = sc->vars[i];
         if (((vi <= 0) || (vi > ct_tir_TModule_body_view(_self->cursor.m)->nvars)))         {
             continue;
@@ -1161,7 +1161,7 @@ void ct_lir_LwTypesNs1_lw_low_text(const char * src, char * dst, int cap) {
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:226 */
-int ct_lir_LowerSession_lw_method_param_ref(struct lir_LowerSession *self, struct tir_ct_texpr * t, int idx) {
+int ct_lir_LowerSession_lw_method_param_ref(struct lir_LowerSession *self, struct tir_Texpr * t, int idx) {
     struct lir_LowerSession *_self = self;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(_self->sym);
     (void)(_self);
@@ -1224,9 +1224,9 @@ int ct_lir_LowerSession_lw_method_param_ref(struct lir_LowerSession *self, struc
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:284 */
-int ct_lir_LowerSession_lw_actual_ref(struct lir_LowerSession *self, struct tir_ct_texpr * t, int kid, int idx) {
+int ct_lir_LowerSession_lw_actual_ref(struct lir_LowerSession *self, struct tir_Texpr * t, int kid, int idx) {
     struct lir_LowerSession *_self = self;
-    struct lir_ct_lexpr * kk;
+    struct lir_Lexpr * kk;
     size_t nl;
     int aref;
     if (kid <= 0)     {
@@ -1271,7 +1271,7 @@ const char * ct_lir_LowerSession_lw_own_prefix(struct lir_LowerSession *self, co
     {
         static char buf[256];
         const char * b = sp;
-        struct tir_ct_tadt * a;
+        struct tir_Tadt * a;
         int n;
         if (strncmp(b, "struct ", 7) == 0)         {
             b += 7;
@@ -1376,7 +1376,7 @@ int ct_lir_LowerSession_lw_name_is_ref(struct lir_LowerSession *self, const char
         return 0;
     }
     for (i = (ct_tir_TModule_body_view(_self->cursor.m)->nvars - 1); i >= 0; i--)     {
-        struct tir_ct_tvar * v = (&ct_tir_TModule_body_view(_self->cursor.m)->vars[i]);
+        struct tir_Tvar * v = (&ct_tir_TModule_body_view(_self->cursor.m)->vars[i]);
         int scope;
         if (((!v->name) || (strcmp(v->name, name) != 0)))         {
             continue;
@@ -1481,7 +1481,7 @@ int ct_lir_LwTypesNs1_lw_spelling_tag(const char * sp, char * out, int cap) {
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:493 */
-int ct_lir_LowerSession_lw_spelling_struct_row(struct lir_LowerSession *self, const char * sp, struct tir_ct_tstruct * * out) {
+int ct_lir_LowerSession_lw_spelling_struct_row(struct lir_LowerSession *self, const char * sp, struct tir_Tstruct * * out) {
     struct lir_LowerSession *_self = self;
     char tag[512];
     int id;
@@ -1512,7 +1512,7 @@ int ct_lir_LwTypesNs1_lw_spelling_view(const char * sp) {
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:520 */
 int ct_lir_LowerSession_lw_struct_has_owning_field(struct lir_LowerSession *self, const char * sp) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tstruct * s;
+    struct tir_Tstruct * s;
     int i;
     if ((!ct_lir_LowerSession_lw_spelling_struct_row(_self, sp, (&s))))     {
         return 0;
@@ -1526,7 +1526,7 @@ int ct_lir_LowerSession_lw_struct_has_owning_field(struct lir_LowerSession *self
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:533 */
-struct tir_ct_tstruct * ct_lir_LowerSession_lw_struct_row(struct lir_LowerSession *self, const char * tag) {
+struct tir_Tstruct * ct_lir_LowerSession_lw_struct_row(struct lir_LowerSession *self, const char * tag) {
     struct lir_LowerSession *_self = self;
     int id;
     if (((!tag) || (!tag[0])))     {
@@ -1544,7 +1544,7 @@ const char * ct_lir_LowerSession_lw_result_tag(struct lir_LowerSession *self, co
     struct lir_LowerSession *_self = self;
     char buf[512];
     int n;
-    struct tir_ct_tstruct * row;
+    struct tir_Tstruct * row;
     if (((!sp) || (!sp[0])))     {
         return "";
     }
@@ -1578,7 +1578,7 @@ const char * ct_lir_LowerSession_lw_result_tag(struct lir_LowerSession *self, co
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:574 */
 const char * ct_lir_LowerSession_lw_struct_field_type(struct lir_LowerSession *self, const char * tag, const char * field) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tstruct * row = ct_lir_LowerSession_lw_struct_row(_self, tag);
+    struct tir_Tstruct * row = ct_lir_LowerSession_lw_struct_row(_self, tag);
     int i;
     if (((!row) || (!field)))     {
         return "";
@@ -1735,7 +1735,7 @@ int ct_lir_LwTypesNs2_lw_raw_has_place_item(const char * t) {
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:695 */
 const char * ct_lir_LowerSession_lw_rewrite_struct_init(struct lir_LowerSession *self, const char * type, const char * t, int len) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tstruct * s;
+    struct tir_Tstruct * s;
     int starts[64];
     int ends[64];
     int epos[64];
@@ -2021,7 +2021,7 @@ const char * ct_lir_LowerSession_lw_rewrite_struct_init(struct lir_LowerSession 
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:897 */
-int ct_lir_LwTypesNs2_lw_tir_is_place(struct tir_ct_texpr * t) {
+int ct_lir_LwTypesNs2_lw_tir_is_place(struct tir_Texpr * t) {
     if ((!t))     {
         return 0;
     }
@@ -2107,7 +2107,7 @@ int ct_lir_LowerSession_lw_value_drop_local(struct lir_LowerSession *self, const
     const char * b;
     const char * base;
     int n;
-    struct tir_ct_tstruct * row;
+    struct tir_Tstruct * row;
     if ((((!sp) || (!sp[0])) || strchr(sp, '*')))     {
         return 0;
     }
@@ -2144,7 +2144,7 @@ int ct_lir_LowerSession_lw_value_drop_local(struct lir_LowerSession *self, const
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:1248 */
 int ct_lir_LowerSession_lw_assign_brace(struct lir_LowerSession *self, int lhs_te) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_texpr * lt;
+    struct tir_Texpr * lt;
     const char * ltsp;
     const char * bt;
     char base[512];
@@ -2222,7 +2222,7 @@ int ct_lir_LowerSession_lw_owning_struct_place(struct lir_LowerSession *self, co
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:1293 */
 int ct_lir_LowerSession_lw_struct_has_any_owning_field(struct lir_LowerSession *self, const char * sp) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tstruct * s;
+    struct tir_Tstruct * s;
     int i;
     if ((!ct_lir_LowerSession_lw_spelling_struct_row(_self, sp, (&s))))     {
         return 0;
@@ -2239,7 +2239,7 @@ int ct_lir_LowerSession_lw_struct_has_any_owning_field(struct lir_LowerSession *
 /* selfhost/ct-ast/lir/LowerTypes.h.ct:1312 */
 int ct_lir_LowerSession_lw_struct_has_vptr_array_field(struct lir_LowerSession *self, const char * sp) {
     struct lir_LowerSession *_self = self;
-    struct tir_ct_tstruct * s;
+    struct tir_Tstruct * s;
     int i;
     if ((!ct_lir_LowerSession_lw_spelling_struct_row(_self, sp, (&s))))     {
         return 0;

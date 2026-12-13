@@ -10,9 +10,9 @@
 
 #include "ct_runtime.h"
 
-struct ct_buf;
+struct Buf;
 struct Str;
-struct ct_str_hdr;
+struct StrHdr;
 struct String;
 struct U16Str;
 struct U16String;
@@ -176,17 +176,17 @@ struct emit_EmitterQuery;
 struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
-struct lir_ct_lspan;
-struct lir_ct_ltype;
-struct lir_ct_lexpr;
-struct lir_ct_lstmt;
-struct lir_ct_lblock;
-struct lir_ct_ltemp;
-struct lir_ct_lrawc;
-struct lir_ct_lparam;
-struct lir_ct_lfunc;
-struct lir_ct_lcleanup;
-struct lir_ct_lscope;
+struct lir_Lspan;
+struct lir_Ltype;
+struct lir_Lexpr;
+struct lir_Lstmt;
+struct lir_Lblock;
+struct lir_Ltemp;
+struct lir_Lrawc;
+struct lir_Lparam;
+struct lir_Lfunc;
+struct lir_Lcleanup;
+struct lir_Lscope;
 struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
@@ -388,30 +388,30 @@ struct semantics_CheckOpts;
 struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
-struct tir_ct_tnode;
-struct tir_ct_lneed;
-struct tir_ct_tedge;
+struct tir_Tnode;
+struct tir_Lneed;
+struct tir_Tedge;
 struct tir_TGraph;
-struct tir_ct_layers;
+struct tir_Layers;
 struct tir_TModuleTypes;
-struct tir_ct_tspan;
-struct tir_ct_tunit;
-struct tir_ct_tdecl;
-struct tir_ct_ttype;
-struct tir_ct_texpr;
-struct tir_ct_tstmt;
-struct tir_ct_tscope;
-struct tir_ct_tvar;
-struct tir_ct_tcleanup;
-struct tir_ct_tfieldinfo;
-struct tir_ct_tstruct;
-struct tir_ct_tadtfield;
-struct tir_ct_tadvariant;
-struct tir_ct_tadt;
-struct tir_ct_tinst;
-struct tir_ct_tmember;
-struct tir_ct_troot;
-struct tir_ct_tmark;
+struct tir_Tspan;
+struct tir_Tunit;
+struct tir_Tdecl;
+struct tir_Ttype;
+struct tir_Texpr;
+struct tir_Tstmt;
+struct tir_Tscope;
+struct tir_Tvar;
+struct tir_Tcleanup;
+struct tir_Tfieldinfo;
+struct tir_Tstruct;
+struct tir_Tadtfield;
+struct tir_Tadvariant;
+struct tir_Tadt;
+struct tir_Tinst;
+struct tir_Tmember;
+struct tir_Troot;
+struct tir_Tmark;
 struct tir_TirStats;
 struct tir_TirFiles;
 struct tir_TirPools;
@@ -427,24 +427,24 @@ struct tir_ct_StmtBuilder;
 struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
-struct lir_ct_hoist_ref;
-struct lir_ct_hoist_slot;
-struct lir_ct_into_slot;
-struct lir_ct_own_local;
-struct lir_ct_param_own;
-struct lir_ct_closure_binding;
-struct lir_ct_hoist_ref_table;
-struct Vec_lir__ct__hoist__ref;
-struct lir_ct_hoist_slot_table;
-struct Vec_lir__ct__hoist__slot;
-struct lir_ct_into_table;
-struct Vec_lir__ct__into__slot;
-struct lir_ct_own_table;
-struct Vec_lir__ct__own__local;
-struct lir_ct_param_table;
-struct Vec_lir__ct__param__own;
-struct lir_ct_closure_table;
-struct Vec_lir__ct__closure__binding;
+struct lir_HoistRef;
+struct lir_HoistSlot;
+struct lir_IntoSlot;
+struct lir_OwnLocal;
+struct lir_ParamOwn;
+struct lir_ClosureBinding;
+struct lir_HoistRefTable;
+struct Vec_lir__HoistRef;
+struct lir_HoistSlotTable;
+struct Vec_lir__HoistSlot;
+struct lir_IntoTable;
+struct Vec_lir__IntoSlot;
+struct lir_OwnLocalTable;
+struct Vec_lir__OwnLocal;
+struct lir_ParamTable;
+struct Vec_lir__ParamOwn;
+struct lir_ClosureTable;
+struct Vec_lir__ClosureBinding;
 struct lir_LowerCursor;
 struct lir_LowerLoops;
 struct lir_LowerFlags;
@@ -459,7 +459,7 @@ struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;
-struct lir_ct_cond_text;
+struct lir_CondText;
 struct lir_LowerExpr;
 struct lir_LowerStmt;
 struct lir_LverNs1;
@@ -544,12 +544,12 @@ struct MainNs;
 struct tir_TModuleTypes {
     int unused;
 };
-struct tir_ct_tspan {
+struct tir_Tspan {
     int file;
     int line;
     int col;
 };
-struct tir_ct_tunit {
+struct tir_Tunit {
     const char * name;
     const char * ns;
     int * imports;
@@ -562,12 +562,12 @@ struct tir_ct_tunit {
     int kind;
     int prog;
 };
-struct tir_ct_tdecl {
+struct tir_Tdecl {
     int id;
     int kind;
     const char * name;
     const char * cname;
-    struct tir_ct_tspan span;
+    struct tir_Tspan span;
     int type;
     int * params;
     int nparams;
@@ -585,7 +585,7 @@ struct tir_ct_tdecl {
     int is_template;
     int is_method;
 };
-struct tir_ct_ttype {
+struct tir_Ttype {
     int id;
     int kind;
     const char * key;
@@ -597,13 +597,13 @@ struct tir_ct_ttype {
     int free_param;
     int used_concrete;
 };
-struct tir_ct_texpr {
+struct tir_Texpr {
     int id;
     int kind;
     int type;
     int vclass;
     int own;
-    struct tir_ct_tspan span;
+    struct tir_Tspan span;
     int * kids;
     int nkids;
     int kcap;
@@ -622,11 +622,11 @@ struct tir_TExprKind {
 };
 typedef char _ct_sassert3[
     (offsetof(struct tir_TExprKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* tir_TExprKind: the tag must come first */
-struct tir_ct_tstmt {
+struct tir_Tstmt {
     int id;
     int kind;
     long num;
-    struct tir_ct_tspan span;
+    struct tir_Tspan span;
     int scope;
     int * kids;
     int nkids;
@@ -644,7 +644,7 @@ struct tir_TStmtKind {
 };
 typedef char _ct_sassert4[
     (offsetof(struct tir_TStmtKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* tir_TStmtKind: the tag must come first */
-struct tir_ct_tscope {
+struct tir_Tscope {
     int id;
     int parent;
     int kind;
@@ -655,7 +655,7 @@ struct tir_ct_tscope {
     int ncleanups;
     int ccap;
 };
-struct tir_ct_tvar {
+struct tir_Tvar {
     int id;
     const char * name;
     int type;
@@ -673,26 +673,26 @@ struct tir_ct_tvar {
     int has_attr;
     const char * attr;
 };
-struct tir_ct_tcleanup {
+struct tir_Tcleanup {
     int id;
     int kind;
     int body;
     int on_error;
-    struct tir_ct_tspan span;
+    struct tir_Tspan span;
     int scope;
 };
-struct tir_ct_tfieldinfo {
+struct tir_Tfieldinfo {
     const char * name;
     const char * type;
     const char * dims;
 };
-struct tir_ct_tstruct {
+struct tir_Tstruct {
     int id;
     const char * name;
     const char * * uses;
     int nuses;
     int ucap;
-    struct tir_ct_tfieldinfo * fields;
+    struct tir_Tfieldinfo * fields;
     int nfields;
     int fcap;
     int is_inst;
@@ -701,26 +701,26 @@ struct tir_ct_tstruct {
     int has_drop_impl;
     int drop_visible;
 };
-struct tir_ct_tadtfield {
+struct tir_Tadtfield {
     const char * name;
     const char * type;
 };
-struct tir_ct_tadvariant {
+struct tir_Tadvariant {
     const char * name;
     const char * cname;
-    struct tir_ct_tadtfield * fields;
+    struct tir_Tadtfield * fields;
     int nfields;
     int fcap;
 };
-struct tir_ct_tadt {
+struct tir_Tadt {
     int id;
     const char * name;
     const char * full;
-    struct tir_ct_tadvariant * variants;
+    struct tir_Tadvariant * variants;
     int nvariants;
     int vcap;
 };
-struct tir_ct_tinst {
+struct tir_Tinst {
     int id;
     int tmpl;
     int * args;
@@ -731,19 +731,19 @@ struct tir_ct_tinst {
     int mcap;
     int unit;
 };
-struct tir_ct_tmember {
+struct tir_Tmember {
     int owner;
     const char * name;
     int type;
     int value;
     int line;
 };
-struct tir_ct_troot {
+struct tir_Troot {
     int kind;
     int unit;
     const char * name;
 };
-struct tir_ct_tmark {
+struct tir_Tmark {
     int ndecls;
     int nexprs;
     int nstmts;
@@ -774,47 +774,47 @@ struct tir_TirFiles {
     int fcap;
 };
 struct tir_TirPools {
-    struct tir_ct_tunit * units;
+    struct tir_Tunit * units;
     int nunits;
     int ucap;
-    struct tir_ct_tdecl * decls;
+    struct tir_Tdecl * decls;
     int ndecls;
     int dcap;
-    struct tir_ct_ttype * types;
+    struct tir_Ttype * types;
     int ntypes;
     int tcap;
-    struct tir_ct_texpr * exprs;
+    struct tir_Texpr * exprs;
     int nexprs;
     int ecap;
-    struct tir_ct_tstmt * stmts;
+    struct tir_Tstmt * stmts;
     int nstmts;
     int scap;
 };
 struct tir_TirBody {
-    struct tir_ct_tscope * scopes;
+    struct tir_Tscope * scopes;
     int nscopes;
     int sccap;
-    struct tir_ct_tvar * vars;
+    struct tir_Tvar * vars;
     int nvars;
     int vcap;
-    struct tir_ct_tcleanup * cleanups;
+    struct tir_Tcleanup * cleanups;
     int ncleanups;
     int ccap;
-    struct tir_ct_tinst * insts;
+    struct tir_Tinst * insts;
     int ninsts;
     int icap;
-    struct tir_ct_tmember * members;
+    struct tir_Tmember * members;
     int nmembers;
     int mcap;
 };
 struct tir_TirAdt {
-    struct tir_ct_tstruct * structs;
+    struct tir_Tstruct * structs;
     int nstructs;
     int stcap;
-    struct tir_ct_tadt * adts;
+    struct tir_Tadt * adts;
     int nadts;
     int adcap;
-    struct tir_ct_troot * roots;
+    struct tir_Troot * roots;
     int nroots;
     int rcap;
 };

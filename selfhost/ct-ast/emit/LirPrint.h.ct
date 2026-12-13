@@ -17,17 +17,17 @@ import source::Intern;
 import ast::Arena;
 import program::Unit;
 import tir::TModule;
-import tir::TModuleTypes::ct_tmark as ct_tmark;
-import tir::TModuleTypes::ct_tdecl as ct_tdecl;
-import tir::TModuleTypes::ct_texpr as ct_texpr;
-import tir::TModuleTypes::ct_tstmt as ct_tstmt;
-import tir::TModuleTypes::ct_tscope as ct_tscope;
-import tir::TModuleTypes::ct_tvar as ct_tvar;
-import tir::TModuleTypes::ct_tstruct as ct_tstruct;
-import tir::TModuleTypes::ct_tadt as ct_tadt;
-import tir::TModuleTypes::ct_tadvariant as ct_tadvariant;
-import tir::TModuleTypes::ct_tadtfield as ct_tadtfield;
-import tir::TModuleTypes::ct_tcleanup as ct_tcleanup;
+import tir::TModuleTypes::Tmark as Tmark;
+import tir::TModuleTypes::Tdecl as Tdecl;
+import tir::TModuleTypes::Texpr as Texpr;
+import tir::TModuleTypes::Tstmt as Tstmt;
+import tir::TModuleTypes::Tscope as Tscope;
+import tir::TModuleTypes::Tvar as Tvar;
+import tir::TModuleTypes::Tstruct as Tstruct;
+import tir::TModuleTypes::Tadt as Tadt;
+import tir::TModuleTypes::Tadvariant as Tadvariant;
+import tir::TModuleTypes::Tadtfield as Tadtfield;
+import tir::TModuleTypes::Tcleanup as Tcleanup;
 import tir::TModuleTypes::TModule as TModule;
 import tir::TBuilder;
 import lir::LModule;
@@ -36,14 +36,14 @@ import lir::LowerStmt;
 import lir::LowerExpr;
 import lir::CleanupPlanner;
 import lir::LowerTypes;
-import lir::LModuleTypes::ct_lexpr as ct_lexpr;
-import lir::LModuleTypes::ct_lstmt as ct_lstmt;
-import lir::LModuleTypes::ct_lblock as ct_lblock;
-import lir::LModuleTypes::ct_lfunc as ct_lfunc;
-import lir::LModuleTypes::ct_ltemp as ct_ltemp;
-import lir::LModuleTypes::ct_lscope as ct_lscope;
-import lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
-import lir::LModuleTypes::ct_ltype as ct_ltype;
+import lir::LModuleTypes::Lexpr as Lexpr;
+import lir::LModuleTypes::Lstmt as Lstmt;
+import lir::LModuleTypes::Lblock as Lblock;
+import lir::LModuleTypes::Lfunc as Lfunc;
+import lir::LModuleTypes::Ltemp as Ltemp;
+import lir::LModuleTypes::Lscope as Lscope;
+import lir::LModuleTypes::Lcleanup as Lcleanup;
+import lir::LModuleTypes::Ltype as Ltype;
 import lir::Lower;
 
 namespace emit;
@@ -437,57 +437,57 @@ pub trait LirCondOps {
 }
 
 pub trait LirExprOps {
-    int kid(struct ct_lexpr *e, int i, int ctx);
-    int match_ternary(struct ct_lexpr *e);
+    int kid(struct Lexpr *e, int i, int ctx);
+    int match_ternary(struct Lexpr *e);
     int expr(int eid, int ctx);
-    int expr_0(struct ct_lexpr *e, int ctx);
-    int expr_1(struct ct_lexpr *e, int ctx);
-    int expr_2(struct ct_lexpr *e, int ctx);
-    int expr_3(struct ct_lexpr *e, int ctx);
-    int expr_4(struct ct_lexpr *e, int ctx);
-    int expr_5(struct ct_lexpr *e, int ctx);
-    int expr_6(struct ct_lexpr *e, int ctx);
-    int expr_7(struct ct_lexpr *e, int ctx);
+    int expr_0(struct Lexpr *e, int ctx);
+    int expr_1(struct Lexpr *e, int ctx);
+    int expr_2(struct Lexpr *e, int ctx);
+    int expr_3(struct Lexpr *e, int ctx);
+    int expr_4(struct Lexpr *e, int ctx);
+    int expr_5(struct Lexpr *e, int ctx);
+    int expr_6(struct Lexpr *e, int ctx);
+    int expr_7(struct Lexpr *e, int ctx);
 }
 
 pub trait LirExprLeafOps {
-    int expr_8(struct ct_lexpr *e, int ctx);
-    int expr_9(struct ct_lexpr *e, int ctx);
-    int expr_10(struct ct_lexpr *e, int ctx);
-    int expr_11(struct ct_lexpr *e, int ctx);
-    int expr_12(struct ct_lexpr *e, int ctx);
-    int expr_13(struct ct_lexpr *e, int ctx);
-    int cast_operand_primary(struct ct_lexpr *e);
-    int cast(struct ct_lexpr *e, int tight);
-    int postfix_base(struct ct_lexpr *e, int i);
+    int expr_8(struct Lexpr *e, int ctx);
+    int expr_9(struct Lexpr *e, int ctx);
+    int expr_10(struct Lexpr *e, int ctx);
+    int expr_11(struct Lexpr *e, int ctx);
+    int expr_12(struct Lexpr *e, int ctx);
+    int expr_13(struct Lexpr *e, int ctx);
+    int cast_operand_primary(struct Lexpr *e);
+    int cast(struct Lexpr *e, int tight);
+    int postfix_base(struct Lexpr *e, int i);
 }
 
 pub trait LirStmtOps {
     int block(int blk, int ind);
     int cleanups(int *ids, int n, int ind);
-    int decl(struct ct_lstmt *s, int ind, int inline_form);
+    int decl(struct Lstmt *s, int ind, int inline_form);
     int stmt(int sid, int ind);
     int stmts_only(int blk, int ind);
-    int ret(struct ct_lblock *b, int ind);
+    int ret(struct Lblock *b, int ind);
     int match_stmts(int eid, int ind,
                              char *out, int cap);
     int try_stmts(int eid, int ind,
                            char *out, int cap);
-    int params(struct ct_lfunc *f, int names);
+    int params(struct Lfunc *f, int names);
 }
 
 pub trait LirStmtArmOps {
-    int stmt_0(struct ct_lstmt *s, int ind);
-    int stmt_1(struct ct_lstmt *s, int ind);
-    int stmt_2(struct ct_lstmt *s, int ind);
-    int stmt_3(struct ct_lstmt *s, int ind);
-    int stmt_4(struct ct_lstmt *s, int ind);
-    int stmt_5(struct ct_lstmt *s, int ind);
-    int stmt_6(struct ct_lstmt *s, int ind);
-    int stmt_7(struct ct_lstmt *s, int ind);
-    int stmt_8(struct ct_lstmt *s, int ind);
-    int stmt_9(struct ct_lstmt *s, int ind);
-    int stmt_10(struct ct_lstmt *s, int ind);
+    int stmt_0(struct Lstmt *s, int ind);
+    int stmt_1(struct Lstmt *s, int ind);
+    int stmt_2(struct Lstmt *s, int ind);
+    int stmt_3(struct Lstmt *s, int ind);
+    int stmt_4(struct Lstmt *s, int ind);
+    int stmt_5(struct Lstmt *s, int ind);
+    int stmt_6(struct Lstmt *s, int ind);
+    int stmt_7(struct Lstmt *s, int ind);
+    int stmt_8(struct Lstmt *s, int ind);
+    int stmt_9(struct Lstmt *s, int ind);
+    int stmt_10(struct Lstmt *s, int ind);
 }
 
 
@@ -722,18 +722,18 @@ impl LirCondOps for LirCond {
 }
 
 impl LirExprOps for LirExpr {
-    int kid(struct ct_lexpr *e, int i, int ctx)
+    int kid(struct Lexpr *e, int i, int ctx)
     {
 
     if (i < 0 || i >= e->nkids) return -1;
     return self->expr(e->kids[i], ctx);
     }
-    int match_ternary(struct ct_lexpr *e)
+    int match_ternary(struct Lexpr *e)
     {
     struct LowerSession *w = self->w;
 
     int narm, j, last = -1;
-    struct ct_lexpr *op;
+    struct Lexpr *op;
 
     if (!e || e->nkids < 3 || (e->op & 2) != 0) {
         if (getenv("CT_SH131_DEBUG")) fprintf(stderr, "mt: nkids=%d op=%d\n", e ? e->nkids : -1, e ? e->op : -1);
@@ -746,8 +746,8 @@ impl LirExprOps for LirExpr {
     /* every arm body is exactly one assignment of a plain expression */
     for (j = 0; j < narm; j++) {
         int blk = e->kids[2 + 2 * j];
-        struct ct_lblock *b;
-        struct ct_lstmt *st;
+        struct Lblock *b;
+        struct Lstmt *st;
         if (blk <= 0 || blk > w->cursor.l->nblocks) return 0;
         b = &w->cursor.l->blocks[blk - 1];
         if (b->nstmts != 1) return 0;
@@ -769,7 +769,7 @@ impl LirExprOps for LirExpr {
     for (j = 0; j < narm; j++) {
         int variant = e->kids[1 + 2 * j];
         int blk = e->kids[2 + 2 * j];
-        struct ct_lstmt *st = &w->cursor.l->stmts[w->cursor.l->blocks[blk - 1].stmts[0] - 1];
+        struct Lstmt *st = &w->cursor.l->stmts[w->cursor.l->blocks[blk - 1].stmts[0] - 1];
         int stexpr = st->kind == LS_MATCHYIELD ? st->expr : st->rhs;
         if (variant >= 0) {
             if (j > 0) fputs(" : ", w->cursor.out);
@@ -790,7 +790,7 @@ impl LirExprOps for LirExpr {
     {
     struct LowerSession *w = self->w;
 
-    struct ct_lexpr *e;
+    struct Lexpr *e;
 
     if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
     e = &w->cursor.l->exprs[eid - 1];
@@ -859,7 +859,7 @@ impl LirExprOps for LirExpr {
     }
     return -1;
     }
-    int expr_0(struct ct_lexpr *e, int ctx)
+    int expr_0(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -876,7 +876,7 @@ impl LirExprOps for LirExpr {
     }
     return -1;
     }
-    int expr_1(struct ct_lexpr *e, int ctx)
+    int expr_1(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -956,7 +956,7 @@ impl LirExprOps for LirExpr {
     }
     return -1;
     }
-    int expr_2(struct ct_lexpr *e, int ctx)
+    int expr_2(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -975,7 +975,7 @@ impl LirExprOps for LirExpr {
             bl = (int)strlen(tag);
             while (bl > 0 && (tag[bl - 1] == '*' || tag[bl - 1] == ' ')) bl--;
             if (bl > 0 && bl < (int)sizeof(base)) {
-                struct ct_tstruct *row;
+                struct Tstruct *row;
                 memcpy(base, tag, (size_t)bl);
                 base[bl] = 0;
                 row = w->lw_struct_row( base);
@@ -987,7 +987,7 @@ impl LirExprOps for LirExpr {
             }
             fprintf(w->cursor.out, "(%s)", sp);
             if (nuses && e->nkids == 1) {
-                struct ct_lexpr *k = &w->cursor.l->exprs[e->kids[0] - 1];
+                struct Lexpr *k = &w->cursor.l->exprs[e->kids[0] - 1];
                 if (k->kind == LE_RAW && k->text) {
                     const char *r = k->text;
                     int len = (int)strlen(r), only = 1, q, e;
@@ -1035,7 +1035,7 @@ impl LirExprOps for LirExpr {
     }
     return -1;
     }
-    int expr_3(struct ct_lexpr *e, int ctx)
+    int expr_3(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -1071,15 +1071,15 @@ impl LirExprOps for LirExpr {
     }
     return -1;
     }
-    int expr_4(struct ct_lexpr *e, int ctx)
+    int expr_4(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
     (void)ctx;
     switch (e->kind) {
         case LE_ADTCTOR: {
-            struct ct_tadt *a = w->lw_adt_row( e->text);
-            struct ct_tadvariant *v;
+            struct Tadt *a = w->lw_adt_row( e->text);
+            struct Tadvariant *v;
             int j;
             if (!a || e->num < 0 || e->num >= a->nvariants) return -1;
             v = &a->variants[(int)e->num];
@@ -1100,7 +1100,7 @@ impl LirExprOps for LirExpr {
     }
     return -1;
     }
-    int expr_5(struct ct_lexpr *e, int ctx)
+    int expr_5(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -1184,7 +1184,7 @@ impl LirExprOps for LirExpr {
     }
     return -1;
     }
-    int expr_6(struct ct_lexpr *e, int ctx)
+    int expr_6(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -1232,7 +1232,7 @@ impl LirExprOps for LirExpr {
     }
     return -1;
     }
-    int expr_7(struct ct_lexpr *e, int ctx)
+    int expr_7(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -1279,7 +1279,7 @@ impl LirExprOps for LirExpr {
 }
 
 impl LirExprLeafOps for LirExprLeaf {
-    int expr_8(struct ct_lexpr *e, int ctx)
+    int expr_8(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -1371,7 +1371,7 @@ impl LirExprLeafOps for LirExprLeaf {
     }
     return -1;
     }
-    int expr_9(struct ct_lexpr *e, int ctx)
+    int expr_9(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -1390,7 +1390,7 @@ impl LirExprLeafOps for LirExprLeaf {
                 if (e->op == 9) {
                     int no_amp = 0;
                     if (e->nkids > 0) {
-                        struct ct_lexpr *r = &w->cursor.l->exprs[e->kids[0] - 1];
+                        struct Lexpr *r = &w->cursor.l->exprs[e->kids[0] - 1];
                         if (r->kind == LE_NAME && r->text
                             && strcmp(r->text, "_self") == 0)
                             no_amp = 1;
@@ -1412,7 +1412,7 @@ impl LirExprLeafOps for LirExprLeaf {
     }
     return -1;
     }
-    int expr_10(struct ct_lexpr *e, int ctx)
+    int expr_10(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -1473,7 +1473,7 @@ impl LirExprLeafOps for LirExprLeaf {
     }
     return -1;
     }
-    int expr_11(struct ct_lexpr *e, int ctx)
+    int expr_11(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -1493,7 +1493,7 @@ impl LirExprLeafOps for LirExprLeaf {
                    interface stores `_self`, not `&_self`. */
                 int no_amp = e->op & 1;
                 if (!no_amp && e->nkids > 0) {
-                    struct ct_lexpr *r = &w->cursor.l->exprs[e->kids[0] - 1];
+                    struct Lexpr *r = &w->cursor.l->exprs[e->kids[0] - 1];
                     if (r->kind == LE_NAME && r->text
                         && strcmp(r->text, "_self") == 0)
                         no_amp = 1;
@@ -1515,7 +1515,7 @@ impl LirExprLeafOps for LirExprLeaf {
     }
     return -1;
     }
-    int expr_12(struct ct_lexpr *e, int ctx)
+    int expr_12(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -1591,7 +1591,7 @@ impl LirExprLeafOps for LirExprLeaf {
     }
     return -1;
     }
-    int expr_13(struct ct_lexpr *e, int ctx)
+    int expr_13(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
@@ -1633,12 +1633,12 @@ impl LirExprLeafOps for LirExprLeaf {
     }
     return -1;
     }
-    int cast_operand_primary(struct ct_lexpr *e)
+    int cast_operand_primary(struct Lexpr *e)
     {
     struct LowerSession *w = self->w;
 
     int kid;
-    struct ct_lexpr *b;
+    struct Lexpr *b;
 
     if (!e || e->nkids < 1) return 0;
     kid = e->kids[0];
@@ -1647,7 +1647,7 @@ impl LirExprLeafOps for LirExprLeaf {
     return b->kind == LE_NAME || b->kind == LE_NUM
         || b->kind == LE_FNUM || b->kind == LE_STR;
     }
-    int cast(struct ct_lexpr *e, int tight)
+    int cast(struct Lexpr *e, int tight)
     {
     struct LowerSession *w = self->w;
 
@@ -1657,12 +1657,12 @@ impl LirExprLeafOps for LirExprLeaf {
     if (!tight) fputs(")", w->cursor.out);
     return 0;
     }
-    int postfix_base(struct ct_lexpr *e, int i)
+    int postfix_base(struct Lexpr *e, int i)
     {
     struct LowerSession *w = self->w;
 
     int kid;
-    struct ct_lexpr *b;
+    struct Lexpr *b;
 
     if (i < 0 || i >= e->nkids) return -1;
     kid = e->kids[i];
@@ -1684,7 +1684,7 @@ impl LirStmtOps for LirStmt {
     {
     struct LowerSession *w = self->w;
 
-    struct ct_lblock *b;
+    struct Lblock *b;
     int i;
     (void)i;
 
@@ -1727,7 +1727,7 @@ impl LirStmtOps for LirStmt {
         if (self->stmt(ids[i], ind) != 0) return -1;
     return 0;
     }
-    int decl(struct ct_lstmt *s, int ind, int inline_form)
+    int decl(struct Lstmt *s, int ind, int inline_form)
     {
     struct LowerSession *w = self->w;
 
@@ -1737,7 +1737,7 @@ impl LirStmtOps for LirStmt {
     /* SH-131: a non-local `?` / match initialiser is unwrapped into ordinary
        statements before the declaration line. */
     if (!inline_form && s->expr > 0 && !s->retain_rhs) {
-        struct ct_lexpr *pe = &w->cursor.l->exprs[s->expr - 1];
+        struct Lexpr *pe = &w->cursor.l->exprs[s->expr - 1];
         if (pe->kind == LE_TRY || pe->kind == LE_MATCHEXPR) {
             int prc = pe->kind == LE_TRY
                           ? self->try_stmts(s->expr, ind, pre, (int)sizeof pre)
@@ -1769,7 +1769,7 @@ impl LirStmtOps for LirStmt {
     if (s->attr && s->attr[0]) fprintf(w->cursor.out, " %s", s->attr);
     if (s->zero_init && s->expr <= 0) fputs(" = { 0 }", w->cursor.out);
     if (s->expr > 0) {
-        struct ct_lexpr *ie = &w->cursor.l->exprs[s->expr - 1];
+        struct Lexpr *ie = &w->cursor.l->exprs[s->expr - 1];
         int self_assign = ie->kind == LE_INIT_RANGE
                        || ie->kind == LE_INIT_BRACE
                        || ie->kind == LE_INIT_MBRACE;
@@ -1792,7 +1792,7 @@ impl LirStmtOps for LirStmt {
     {
     struct LowerSession *w = self->w;
 
-    struct ct_lstmt *s;
+    struct Lstmt *s;
 
     if (sid <= 0 || sid > w->cursor.l->nstmts) return -1;
     s = &w->cursor.l->stmts[sid - 1];
@@ -1848,7 +1848,7 @@ impl LirStmtOps for LirStmt {
     {
     struct LowerSession *w = self->w;
 
-    struct ct_lblock *b;
+    struct Lblock *b;
     int i;
     (void)i;
 
@@ -1864,12 +1864,12 @@ impl LirStmtOps for LirStmt {
     if (self->cleanups(b->tail_cleanups, b->ntail, ind) != 0) return -1;
     return 0;
     }
-    int ret(struct ct_lblock *b, int ind)
+    int ret(struct Lblock *b, int ind)
     {
     struct LowerSession *w = self->w;
 
     int wrap = b->ret_temp > 0;
-    struct ct_ltemp *t = 0;
+    struct Ltemp *t = 0;
     const char *tname = "";
 
     if (!wrap && b->ret_expr > 0
@@ -1918,7 +1918,7 @@ impl LirStmtOps for LirStmt {
     {
     struct LowerSession *w = self->w;
 
-    struct ct_lexpr *e;
+    struct Lexpr *e;
     int kn, k, narm, j, ext;
     const char *m;
     const char *cs;
@@ -2005,7 +2005,7 @@ impl LirStmtOps for LirStmt {
     {
     struct LowerSession *w = self->w;
 
-    struct ct_lexpr *e;
+    struct Lexpr *e;
     char qbuf[64];
     const char *q = qbuf;
     int qn;
@@ -2049,7 +2049,7 @@ impl LirStmtOps for LirStmt {
     snprintf(out, (size_t)cap, "_ct_v%d", qn);
     return 0;
     }
-    int params(struct ct_lfunc *f, int names)
+    int params(struct Lfunc *f, int names)
     {
     struct LowerSession *w = self->w;
 
@@ -2075,7 +2075,7 @@ impl LirStmtOps for LirStmt {
 }
 
 impl LirStmtArmOps for LirStmtArm {
-    int stmt_0(struct ct_lstmt *s, int ind)
+    int stmt_0(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
@@ -2121,7 +2121,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
     return -1;
     }
-    int stmt_1(struct ct_lstmt *s, int ind)
+    int stmt_1(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
@@ -2131,7 +2131,7 @@ impl LirStmtArmOps for LirStmtArm {
         case LS_DECLS: {
             int i;
             for (i = 0; i < s->nkids; i++) {
-                struct ct_lstmt *sub;
+                struct Lstmt *sub;
                 if (s->kids[i] <= 0 || s->kids[i] > w->cursor.l->nstmts) return -1;
                 sub = &w->cursor.l->stmts[s->kids[i] - 1];
                 if (sub->kind != LS_DECL) return -1;
@@ -2142,7 +2142,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
     return -1;
     }
-    int stmt_2(struct ct_lstmt *s, int ind)
+    int stmt_2(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
@@ -2201,7 +2201,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
     return -1;
     }
-    int stmt_3(struct ct_lstmt *s, int ind)
+    int stmt_3(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
@@ -2244,7 +2244,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
     return -1;
     }
-    int stmt_4(struct ct_lstmt *s, int ind)
+    int stmt_4(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
@@ -2339,7 +2339,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
     return -1;
     }
-    int stmt_5(struct ct_lstmt *s, int ind)
+    int stmt_5(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
@@ -2391,7 +2391,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
     return -1;
     }
-    int stmt_6(struct ct_lstmt *s, int ind)
+    int stmt_6(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
@@ -2444,7 +2444,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
     return -1;
     }
-    int stmt_7(struct ct_lstmt *s, int ind)
+    int stmt_7(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
@@ -2453,7 +2453,7 @@ impl LirStmtArmOps for LirStmtArm {
             /* `if (x) { <T>_Drop_drop(x); free(x); x = 0; }` -- a user delete
                and an AutoDrop cleanup share this shape; the struct row decides
                whether a Drop body runs first. */
-            struct ct_tstruct *row = w->lw_struct_row( s->name);
+            struct Tstruct *row = w->lw_struct_row( s->name);
             self->p->cond.ind(ind, w->cursor.out);
             fputs("if (", w->cursor.out);
             if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
@@ -2488,7 +2488,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
     return -1;
     }
-    int stmt_8(struct ct_lstmt *s, int ind)
+    int stmt_8(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
@@ -2521,7 +2521,7 @@ impl LirStmtArmOps for LirStmtArm {
                    in a for-init, so the declaration is printed in its own
                    block and the loop header starts empty -- the AST writer's
                    shape. */
-                struct ct_lstmt *is;
+                struct Lstmt *is;
                 if (s->init_stmt <= 0 || s->init_stmt > w->cursor.l->nstmts)
                     return -1;
                 is = &w->cursor.l->stmts[s->init_stmt - 1];
@@ -2545,7 +2545,7 @@ impl LirStmtArmOps for LirStmtArm {
             self->p->cond.ind(ind, w->cursor.out);
             fputs("for (", w->cursor.out);
             if (s->init_stmt > 0) {
-                struct ct_lstmt *is = &w->cursor.l->stmts[s->init_stmt - 1];
+                struct Lstmt *is = &w->cursor.l->stmts[s->init_stmt - 1];
                 if (is->kind == LS_DECL) {
                     if (self->p->st.decl(is, ind, 1) != 0) return -1;
                 } else if (is->kind == LS_ASSIGN) {
@@ -2565,7 +2565,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
     return -1;
     }
-    int stmt_9(struct ct_lstmt *s, int ind)
+    int stmt_9(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
@@ -2638,7 +2638,7 @@ impl LirStmtArmOps for LirStmtArm {
                 fputs("(void)i;\n", w->cursor.out);
             }
             if (s->body_blk > 0 && s->body_blk <= w->cursor.l->nblocks) {
-                struct ct_lblock *b = &w->cursor.l->blocks[s->body_blk - 1];
+                struct Lblock *b = &w->cursor.l->blocks[s->body_blk - 1];
                 for (k2 = 0; k2 < b->nstmts; k2++)
                     if (self->p->st.stmt(b->stmts[k2], ind + 2) != 0) return -1;
                 if (self->p->st.cleanups(b->tail_cleanups, b->ntail, ind + 2) != 0)
@@ -2653,7 +2653,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
     return -1;
     }
-    int stmt_10(struct ct_lstmt *s, int ind)
+    int stmt_10(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
@@ -2720,7 +2720,7 @@ impl ct_LirPrinter {
     if (getenv("CT_EMIT_INVARIANT_FAULT")) return 0;
     if (!name || !name[0]) return 0;
     for (i = 0; i < l->nfuncs; i++) {
-        struct ct_lfunc *f = &l->funcs[i];
+        struct Lfunc *f = &l->funcs[i];
         if (!f->ok) continue;
         if (!f->seam || strcmp(f->seam, name) != 0) continue;
         /* The two walkers number `_ct_*N` from one module-wide counter. A
@@ -2772,7 +2772,7 @@ impl ct_LirPrinter {
     l->emitting = 1;
     /* prototypes, in program order */
     for (i = 0; i < l->ndecls; i++) {
-        struct ct_lfunc *f = &l->funcs[l->decls[i] - 1];
+        struct Lfunc *f = &l->funcs[l->decls[i] - 1];
         if (f->is_static) fputs("static ", out);
         fprintf(out, "%s %s(", lir::LmodTypes::lmod_cspell(l, f->ret),
                 f->name ? f->name : "");
@@ -2781,7 +2781,7 @@ impl ct_LirPrinter {
     }
     /* definitions, in program order */
     for (i = 0; i < l->ndecls; i++) {
-        struct ct_lfunc *f = &l->funcs[l->decls[i] - 1];
+        struct Lfunc *f = &l->funcs[l->decls[i] - 1];
         if (f->is_static) fputs("static ", out);
         fprintf(out, "%s %s(", lir::LmodTypes::lmod_cspell(l, f->ret),
                 f->name ? f->name : "");

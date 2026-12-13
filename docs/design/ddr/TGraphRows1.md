@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/tir/TGraph.h.ct，17 项。
 
-## ct_layers
+## Layers
 
-类型：ct_layers
+类型：Layers
 文件：selfhost/ct-ast/tir/TGraph.h.ct
 分类：object
 责任：Layers 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int n, int unit[16], const char *base[16] 等 11 字段。
@@ -20,11 +20,11 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 Layers。
 结构后果：字段保持：int n; int unit[16]; const char *base[16]; int s_vec; int s_option; int s_result; int s_box; int s_str; int s_string; int s_u16str; int s_u16string。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_layers -> ct_layers。
+C 名映射：Layers -> Layers。
 
-## ct_tedge
+## Tedge
 
-类型：ct_tedge
+类型：Tedge
 文件：selfhost/ct-ast/tir/TGraph.h.ct
 分类：row
 责任：Tedge 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int from, int to, int kind 等 5 字段。
@@ -40,11 +40,11 @@ C 名映射：ct_layers -> ct_layers。
 为什么不是别的模式：不做额外 singleton，生命周期随 Layers。
 结构后果：字段保持：int from; int to; int kind; const char * key; int approximate。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_tedge -> ct_tedge。
+C 名映射：Tedge -> Tedge。
 
-## ct_tnode
+## Tnode
 
-类型：ct_tnode
+类型：Tnode
 文件：selfhost/ct-ast/tir/TGraph.h.ct
 分类：row
 责任：Tnode 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int kind, int id。
@@ -60,4 +60,4 @@ C 名映射：ct_tedge -> ct_tedge。
 为什么不是别的模式：不做额外 singleton，生命周期随 Layers。
 结构后果：字段保持：int kind; int id。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_tnode -> ct_tnode。
+C 名映射：Tnode -> Tnode。

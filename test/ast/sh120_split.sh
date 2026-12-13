@@ -48,10 +48,10 @@ if sh "$root/selfhost/unit-name-lint.sh" "$root/lib/core" "$root/lib/core/utf16"
 else
     bad "one-main-type lint failed: $(cat "$work/lint.out")"
 fi
-if grep -q 'pub struct ct_str_hdr' "$root/lib/core/String.h.ct"; then
-    ok "layout: ct_str_hdr follows String"
+if grep -q 'pub struct StrHdr' "$root/lib/core/String.h.ct"; then
+    ok "layout: StrHdr follows String"
 else
-    bad "ct_str_hdr is not in String.h.ct"
+    bad "StrHdr is not in String.h.ct"
 fi
 
 # ---- 2. dependency direction ----------------------------------------------

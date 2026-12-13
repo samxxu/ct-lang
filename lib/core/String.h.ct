@@ -1,9 +1,9 @@
 namespace core;
 /*
  * String.h.ct - the built-in UTF-8 owning handle `String` plus its auxiliary
- * 8-byte refcount header `ct_str_hdr`.
+ * 8-byte refcount header `StrHdr`.
  *
- *   struct ct_str_hdr { int refs; int aux; };   (8 bytes, before the payload)
+ *   struct StrHdr { int refs; int aux; };   (8 bytes, before the payload)
  *   struct String     { char *ptr; int len; };  (16 bytes on LP64)
  *
  * LANG-47 / CQ-11: the owner keeps `char *ptr` because it writes the payload
@@ -15,7 +15,7 @@ namespace core;
  *
  * `String.ptr` points at the payload; the shared header sits at `ptr - 8`. A
  * literal handle is a static `{refs = -1}` block emitted by the compiler, so
- * releasing it is a no-op and its bytes are never freed. `ct_str_hdr` is an
+ * releasing it is a no-op and its bytes are never freed. `StrHdr` is an
  * auxiliary record, deliberately in the same unit as its main type.
  *
  * This unit owns every operation that allocates a `String` (including the
@@ -42,7 +42,7 @@ namespace core;
 #include <stdlib.h>
 #include <string.h>
 
-pub struct ct_str_hdr {
+pub struct StrHdr {
     int refs;
     int aux;
 }
@@ -59,8 +59,8 @@ pub struct String {
  * builtins). Two threads can own *independent* String buffers and still share
  * this counter, so a plain `int` made `++` / `--` a data race (UB). The
  * operations below are a compare-exchange loop instead of `++` / `--`; the
- * `String` / `ct_str_hdr` layout and the ABI stay unchanged and no lock is
- * added. The RC in `ct_str_hdr` itself is deliberately NOT atomic: sharing one
+ * `String` / `StrHdr` layout and the ABI stay unchanged and no lock is
+ * added. The RC in `StrHdr` itself is deliberately NOT atomic: sharing one
  * handle across threads is still a contract violation (docs/threading-contract.md),
  * this counter is only the debugger's own state. */
 static atomic int ct_str_live = 0;
@@ -82,10 +82,10 @@ static void ct_str_live_add(int delta)
 pub String ct_str_alloc(const char *p, int len)
 {
     String s;
-    struct ct_str_hdr *h;
+    struct StrHdr *h;
     int i;
     if (len < 0) len = 0;
-    h = (struct ct_str_hdr *)malloc(sizeof(struct ct_str_hdr) + (size_t)len + 1);
+    h = (struct StrHdr *)malloc(sizeof(struct StrHdr) + (size_t)len + 1);
     if (h == 0) {
         s.ptr = 0;
         s.len = 0;
@@ -107,9 +107,9 @@ impl Str {
        `str_concat` free function; OOM answers an empty handle. */
     pub String concat(Str b) {
         String r;
-        struct ct_str_hdr *h;
+        struct StrHdr *h;
         int i;
-        h = (struct ct_str_hdr *)malloc(sizeof(struct ct_str_hdr)
+        h = (struct StrHdr *)malloc(sizeof(struct StrHdr)
                                         + (size_t)self->len + (size_t)b.len + 1);
         if (h == 0) {
             r.ptr = 0;
@@ -258,20 +258,20 @@ impl String {
        is parsed. */
     pub String copy() {
         String r;
-        struct ct_str_hdr *h;
+        struct StrHdr *h;
         r.ptr = self->ptr;
         r.len = self->len;
         if (r.ptr != 0) {
-            h = (struct ct_str_hdr *)((char *)r.ptr - sizeof(struct ct_str_hdr));
+            h = (struct StrHdr *)((char *)r.ptr - sizeof(struct StrHdr));
             if (h->refs >= 0) h->refs = h->refs + 1;
         }
         return r;
     }
 
     pub int refs() {
-        struct ct_str_hdr *h;
+        struct StrHdr *h;
         if (self->ptr == 0) return 0;
-        h = (struct ct_str_hdr *)((char *)self->ptr - sizeof(struct ct_str_hdr));
+        h = (struct StrHdr *)((char *)self->ptr - sizeof(struct StrHdr));
         return h->refs;
     }
 
@@ -279,19 +279,19 @@ impl String {
        protocol expects `T retain(T *)`). Immortal (refs < 0) is a no-op. */
     pub String retain() {
         String r;
-        struct ct_str_hdr *h;
+        struct StrHdr *h;
         r.ptr = self->ptr;
         r.len = self->len;
         if (r.ptr == 0) return r;
-        h = (struct ct_str_hdr *)((char *)r.ptr - sizeof(struct ct_str_hdr));
+        h = (struct StrHdr *)((char *)r.ptr - sizeof(struct StrHdr));
         if (h->refs >= 0) h->refs = h->refs + 1;
         return r;
     }
 
     pub void release() {
-        struct ct_str_hdr *h;
+        struct StrHdr *h;
         if (self->ptr == 0) return;
-        h = (struct ct_str_hdr *)((char *)self->ptr - sizeof(struct ct_str_hdr));
+        h = (struct StrHdr *)((char *)self->ptr - sizeof(struct StrHdr));
         if (h->refs < 0) return;      /* immortal literal/empty: never freed */
         h->refs = h->refs - 1;
         if (h->refs == 0) {
@@ -312,9 +312,9 @@ impl String {
  * `String` is still released explicitly (`s.release()`), exactly like `Vec`. */
 impl Drop for String {
     void drop() {
-        struct ct_str_hdr *h;
+        struct StrHdr *h;
         if (self->ptr == 0) return;
-        h = (struct ct_str_hdr *)((char *)self->ptr - sizeof(struct ct_str_hdr));
+        h = (struct StrHdr *)((char *)self->ptr - sizeof(struct StrHdr));
         if (h->refs < 0) return;
         h->refs = h->refs - 1;
         if (h->refs == 0) {
@@ -354,10 +354,10 @@ impl<V> Map<String, V> {
         int i, j, same;
         struct MapEntry<String, V> *es;
         String nk;
-        struct ct_str_hdr *nh;
+        struct StrHdr *nh;
         if (k.len < 0) return 0;
         if (self->h == 0) {
-            self->h = (struct ct_buf *)malloc(sizeof(struct ct_buf));
+            self->h = (struct Buf *)malloc(sizeof(struct Buf));
             if (self->h == 0) abort();
             self->h->refs = 1;
             self->h->len = 0;
@@ -373,7 +373,7 @@ impl<V> Map<String, V> {
                     same = memcmp(es[i].key.ptr, k.ptr, (size_t)k.len) == 0;
             }
             if (same) {
-                nh = (struct ct_str_hdr *)malloc(sizeof(struct ct_str_hdr)
+                nh = (struct StrHdr *)malloc(sizeof(struct StrHdr)
                                                  + (size_t)k.len + 1);
                 if (nh == 0) return 0;
                 nh->refs = 1;
@@ -385,9 +385,9 @@ impl<V> Map<String, V> {
                 __ct_elem_retain(&v);
                 __ct_elem_release(&es[i].value);
                 {
-                    struct ct_str_hdr *kh;
+                    struct StrHdr *kh;
                     if (es[i].key.ptr != 0) {
-                        kh = (struct ct_str_hdr *)((char *)es[i].key.ptr - sizeof(struct ct_str_hdr));
+                        kh = (struct StrHdr *)((char *)es[i].key.ptr - sizeof(struct StrHdr));
                         if (kh->refs > 0) {
                             kh->refs = kh->refs - 1;
                             if (kh->refs == 0) {
@@ -413,7 +413,7 @@ impl<V> Map<String, V> {
             self->h->cap = nc;
             es = ne;
         }
-        nh = (struct ct_str_hdr *)malloc(sizeof(struct ct_str_hdr) + (size_t)k.len + 1);
+        nh = (struct StrHdr *)malloc(sizeof(struct StrHdr) + (size_t)k.len + 1);
         if (nh == 0) return 0;
         nh->refs = 1;
         nh->aux = 0;
@@ -451,11 +451,11 @@ impl<V> Map<String, V> {
         int i, j, same;
         struct MapEntry<String, V> *es;
         String nk;
-        struct ct_str_hdr *nh;
+        struct StrHdr *nh;
         V z;
         if (k.len < 0) return 0;
         if (self->h == 0) {
-            self->h = (struct ct_buf *)malloc(sizeof(struct ct_buf));
+            self->h = (struct Buf *)malloc(sizeof(struct Buf));
             if (self->h == 0) abort();
             self->h->refs = 1;
             self->h->len = 0;
@@ -484,7 +484,7 @@ impl<V> Map<String, V> {
             self->h->cap = nc;
             es = ne;
         }
-        nh = (struct ct_str_hdr *)malloc(sizeof(struct ct_str_hdr) + (size_t)k.len + 1);
+        nh = (struct StrHdr *)malloc(sizeof(struct StrHdr) + (size_t)k.len + 1);
         if (nh == 0) return 0;
         nh->refs = 1;
         nh->aux = 0;
@@ -531,10 +531,10 @@ impl<V> Map<String, V> {
                     same = memcmp(es[i].key.ptr, k.ptr, (size_t)k.len) == 0;
             }
             if (same) {
-                struct ct_str_hdr *kh;
+                struct StrHdr *kh;
                 __ct_elem_release(&es[i].value);
                 if (es[i].key.ptr != 0) {
-                    kh = (struct ct_str_hdr *)((char *)es[i].key.ptr - sizeof(struct ct_str_hdr));
+                    kh = (struct StrHdr *)((char *)es[i].key.ptr - sizeof(struct StrHdr));
                     if (kh->refs > 0) {
                         kh->refs = kh->refs - 1;
                         if (kh->refs == 0) {
@@ -557,10 +557,10 @@ impl<V> Map<String, V> {
         if (self->h == 0) return;
         es = (struct MapEntry<String, V> *)self->h->data;
         for (i = 0; i < self->h->len; i++) {
-            struct ct_str_hdr *kh;
+            struct StrHdr *kh;
             __ct_elem_release(&es[i].value);
             if (es[i].key.ptr != 0) {
-                kh = (struct ct_str_hdr *)((char *)es[i].key.ptr - sizeof(struct ct_str_hdr));
+                kh = (struct StrHdr *)((char *)es[i].key.ptr - sizeof(struct StrHdr));
                 if (kh->refs > 0) {
                     kh->refs = kh->refs - 1;
                     if (kh->refs == 0) {
@@ -588,10 +588,10 @@ impl<V> Map<String, V> {
         if (left <= 0) {
             es = (struct MapEntry<String, V> *)self->h->data;
             for (i = 0; i < self->h->len; i++) {
-                struct ct_str_hdr *kh;
+                struct StrHdr *kh;
                 __ct_elem_release(&es[i].value);
                 if (es[i].key.ptr != 0) {
-                    kh = (struct ct_str_hdr *)((char *)es[i].key.ptr - sizeof(struct ct_str_hdr));
+                    kh = (struct StrHdr *)((char *)es[i].key.ptr - sizeof(struct StrHdr));
                     if (kh->refs > 0) {
                         kh->refs = kh->refs - 1;
                         if (kh->refs == 0) {

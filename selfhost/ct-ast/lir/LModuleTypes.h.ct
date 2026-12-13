@@ -24,19 +24,19 @@ pub struct LModuleTypes {
 /* ------------------------------------------------------------------------- */
 /* Value rows.                                                               */
 /* ------------------------------------------------------------------------- */
-pub struct ct_lspan {
+pub struct Lspan {
     int file;
     int line;
     int col;
 }
 
-pub struct ct_ltype {
+pub struct Ltype {
     int id;
     int kind;
     const char *cspell;
 }
 
-pub struct ct_lexpr {
+pub struct Lexpr {
     int id;
     int kind;
     int type;
@@ -48,10 +48,10 @@ pub struct ct_lexpr {
     const char *extra;  /* third spelling: `?` value / error field types */
     long num;           /* integer literal value */
     int op;             /* operator code */
-    struct ct_lspan span;
+    struct Lspan span;
 }
 
-pub struct ct_lstmt {
+pub struct Lstmt {
     int id;
     int kind;
     int *kids;
@@ -93,10 +93,10 @@ pub struct ct_lstmt {
     int origin;         /* cleanup entry id (LModule.cleanups) this statement came from */
     int assignable;     /* LS_DROP: the operand may be nulled (`x = 0`) */
     int err_edge;       /* the exit is the `err:` form */
-    struct ct_lspan span;
+    struct Lspan span;
 }
 
-pub struct ct_lblock {
+pub struct Lblock {
     int id;
     int kind;
     int scope;          /* TScope id of this block */
@@ -119,34 +119,34 @@ pub struct ct_lblock {
     int ntail;
     int tcap;
     int tir_stmt;       /* TStmt id this block came from (0 = synthetic) */
-    struct ct_lspan span;
+    struct Lspan span;
 }
 
-pub struct ct_ltemp {
+pub struct Ltemp {
     int id;
     int kind;
     int num;            /* the module-wide counter value at creation */
     int type;
     int decl_block;
     const char *name;
-    struct ct_lspan span;
+    struct Lspan span;
 }
 
-pub struct ct_lrawc {
+pub struct Lrawc {
     int id;
     int origin;
     int trusted;
     const char *text;
-    struct ct_lspan span;
+    struct Lspan span;
 }
 
-pub struct ct_lparam {
+pub struct Lparam {
     const char *name;
     int type;
     int is_ref;         /* `ref` / `out`: the C spelling is a pointer */
 }
 
-pub struct ct_lfunc {
+pub struct Lfunc {
     int id;
     const char *name;       /* TIR source key (the emitter's find_func key) */
     const char *cname;      /* the emitted C symbol (differs for impl methods) */
@@ -154,7 +154,7 @@ pub struct ct_lfunc {
     int temp_start;         /* module-wide `_ct_*N` counter at entry */
     int temp_end;           /* ... after this body; the seam keeps them in sync */
     int ret;
-    struct ct_lparam *params;
+    struct Lparam *params;
     int nparams;
     int pcap;
     int *blocks;
@@ -164,19 +164,19 @@ pub struct ct_lfunc {
     int decl;           /* TDecl id */
     int ok;             /* the whole function lowered; the verifier skips it otherwise */
     int is_static;
-    struct ct_lspan span;
+    struct Lspan span;
 }
 
-pub struct ct_lcleanup {
+pub struct Lcleanup {
     int id;
     int kind;           /* CL_* (TModule values) */
     int body_stmt;      /* TStmt id of the deferred body */
     int on_error;
     int scope;
-    struct ct_lspan span;
+    struct Lspan span;
 }
 
-pub struct ct_lscope {
+pub struct Lscope {
     int id;
     int parent;
     int kind;           /* SC_* (TModule values) */
@@ -263,31 +263,31 @@ pub struct LModulePlan {
 } use LModulePlanOps;
 
 pub struct LModule {
-    struct ct_lfunc *funcs;
+    struct Lfunc *funcs;
     int nfuncs;
     int fcap;
-    struct ct_ltype *types;
+    struct Ltype *types;
     int ntypes;
     int tcap;
-    struct ct_lexpr *exprs;
+    struct Lexpr *exprs;
     int nexprs;
     int ecap;
-    struct ct_lstmt *stmts;
+    struct Lstmt *stmts;
     int nstmts;
     int scap;
-    struct ct_lblock *blocks;
+    struct Lblock *blocks;
     int nblocks;
     int bcap;
-    struct ct_ltemp *temps;
+    struct Ltemp *temps;
     int ntemps;
     int tmpcap;
-    struct ct_lrawc *rawcs;
+    struct Lrawc *rawcs;
     int nrawcs;
     int rcap;
-    struct ct_lcleanup *cleanups;
+    struct Lcleanup *cleanups;
     int ncleanups;
     int ccap;
-    struct ct_lscope *scopes;
+    struct Lscope *scopes;
     int nscopes;
     int sccap;
     int *decls;         /* program order: LFunc ids */

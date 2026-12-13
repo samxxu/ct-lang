@@ -25,13 +25,13 @@ pub struct TModuleTypes {
 /* The value rows. Auxiliary records carry the `ct_` prefix the unit-name    */
 /* lint reserves for a main type's companions.                               */
 /* ------------------------------------------------------------------------- */
-pub struct ct_tspan {
+pub struct Tspan {
     int file;
     int line;
     int col;
 }
 
-pub struct ct_tunit {
+pub struct Tunit {
     const char *name;
     const char *ns;
     int *imports;
@@ -45,12 +45,12 @@ pub struct ct_tunit {
     int prog;
 }
 
-pub struct ct_tdecl {
+pub struct Tdecl {
     int id;
     int kind;
     const char *name;
     const char *cname;  /* the emitted C symbol (differs for impl methods) */
-    struct ct_tspan span;
+    struct Tspan span;
     int type;
     int *params;
     int nparams;
@@ -69,7 +69,7 @@ pub struct ct_tdecl {
     int is_method;      /* an impl method: `cname` is its emitted C symbol */
 }
 
-pub struct ct_ttype {
+pub struct Ttype {
     int id;
     int kind;
     const char *key;
@@ -82,13 +82,13 @@ pub struct ct_ttype {
     int used_concrete;  /* used outside a template body at least once */
 }
 
-pub struct ct_texpr {
+pub struct Texpr {
     int id;
     int kind;
     int type;
     int vclass;
     int own;
-    struct ct_tspan span;
+    struct Tspan span;
     int *kids;
     int nkids;
     int kcap;
@@ -107,7 +107,7 @@ pub struct ct_texpr {
     int op;
 }
 
-/* S10 (SH-126 B4): the typed view of `ct_texpr.kind`, so `lw_expr_body` can
+/* S10 (SH-126 B4): the typed view of `Texpr.kind`, so `lw_expr_body` can
    dispatch with the exhaustive `match` instead of a C `switch`. The variant
    list is pinned to the `TK_*` numbers by `tools/lower_kind_check.py`; an
    unused number carries a `TK_UNUSED<n>` variant, exactly like `NodeKind`
@@ -152,11 +152,11 @@ pub enum TExprKind {
     TK_INIT_MBRACE(),
 }
 
-pub struct ct_tstmt {
+pub struct Tstmt {
     int id;
     int kind;
     long num;           /* match arm: the variant index */
-    struct ct_tspan span;
+    struct Tspan span;
     int scope;
     int *kids;
     int nkids;
@@ -173,7 +173,7 @@ pub struct ct_tstmt {
     int guard;
 }
 
-/* S10 (SH-126 B4): the typed view of `ct_tstmt.kind`; see `TExprKind`. */
+/* S10 (SH-126 B4): the typed view of `Tstmt.kind`; see `TExprKind`. */
 pub enum TStmtKind {
     TS_UNUSED0(),
     TS_BLOCK(),
@@ -204,7 +204,7 @@ pub enum TStmtKind {
     TS_OTHER(),
 }
 
-pub struct ct_tscope {
+pub struct Tscope {
     int id;
     int parent;
     int kind;
@@ -216,7 +216,7 @@ pub struct ct_tscope {
     int ccap;
 }
 
-pub struct ct_tvar {
+pub struct Tvar {
     int id;
     const char *name;
     int type;
@@ -235,12 +235,12 @@ pub struct ct_tvar {
     const char *attr;   /* the attribute spelling, verbatim (`__attribute__((…))`) */
 }
 
-pub struct ct_tcleanup {
+pub struct Tcleanup {
     int id;
     int kind;
     int body;           /* TStmt id of the deferred body */
     int on_error;
-    struct ct_tspan span;
+    struct Tspan span;
     int scope;
 }
 
@@ -253,19 +253,19 @@ pub struct ct_tcleanup {
    `.__<lower>_vptr = &<name>_<Trait>_vtable`; `fields` are needed for the
    nested designators / statements the same emitter appends. An array field
    keeps its dimensions as spelled (`[2]`, `[N]`), else "". */
-pub struct ct_tfieldinfo {
+pub struct Tfieldinfo {
     const char *name;
     const char *type;
     const char *dims;
 }
 
-pub struct ct_tstruct {
+pub struct Tstruct {
     int id;
     const char *name;
     const char **uses;
     int nuses;
     int ucap;
-    struct ct_tfieldinfo *fields;
+    struct Tfieldinfo *fields;
     int nfields;
     int fcap;
     int is_inst;
@@ -278,29 +278,29 @@ pub struct ct_tstruct {
 /* One ADT row: the source and C names plus each variant's emitted union
    member and payload fields. `match` / ADT constructors print from this
    table, so a lowering never re-reads Symbols. */
-pub struct ct_tadtfield {
+pub struct Tadtfield {
     const char *name;
     const char *type;
 }
 
-pub struct ct_tadvariant {
+pub struct Tadvariant {
     const char *name;
     const char *cname;
-    struct ct_tadtfield *fields;
+    struct Tadtfield *fields;
     int nfields;
     int fcap;
 }
 
-pub struct ct_tadt {
+pub struct Tadt {
     int id;
     const char *name;
     const char *full;
-    struct ct_tadvariant *variants;
+    struct Tadvariant *variants;
     int nvariants;
     int vcap;
 }
 
-pub struct ct_tinst {
+pub struct Tinst {
     int id;
     int tmpl;
     int *args;
@@ -312,7 +312,7 @@ pub struct ct_tinst {
     int unit;
 }
 
-pub struct ct_tmember {
+pub struct Tmember {
     int owner;          /* TDecl id */
     const char *name;
     int type;
@@ -320,7 +320,7 @@ pub struct ct_tmember {
     int line;
 }
 
-pub struct ct_troot {
+pub struct Troot {
     int kind;
     int unit;
     const char *name;
@@ -328,7 +328,7 @@ pub struct ct_troot {
 
 /* A unit's slice boundaries: the verifier walks [start, current) so one run
    that accumulates several units re-checks only the unit it was handed. */
-pub struct ct_tmark {
+pub struct Tmark {
     int ndecls;
     int nexprs;
     int nstmts;
@@ -371,51 +371,51 @@ pub struct TirFiles {
    triple; grouping five of them here keeps `TModule` a composition and gives
    the verifier one record per storage family. */
 pub struct TirPools {
-    struct ct_tunit *units;
+    struct Tunit *units;
     int nunits;
     int ucap;
-    struct ct_tdecl *decls;
+    struct Tdecl *decls;
     int ndecls;
     int dcap;
-    struct ct_ttype *types;
+    struct Ttype *types;
     int ntypes;
     int tcap;
-    struct ct_texpr *exprs;
+    struct Texpr *exprs;
     int nexprs;
     int ecap;
-    struct ct_tstmt *stmts;
+    struct Tstmt *stmts;
     int nstmts;
     int scap;
 }
 
 /* R4-2b: the body-side pools (scope / local / cleanup / instance / member). */
 pub struct TirBody {
-    struct ct_tscope *scopes;
+    struct Tscope *scopes;
     int nscopes;
     int sccap;
-    struct ct_tvar *vars;
+    struct Tvar *vars;
     int nvars;
     int vcap;
-    struct ct_tcleanup *cleanups;
+    struct Tcleanup *cleanups;
     int ncleanups;
     int ccap;
-    struct ct_tinst *insts;
+    struct Tinst *insts;
     int ninsts;
     int icap;
-    struct ct_tmember *members;
+    struct Tmember *members;
     int nmembers;
     int mcap;
 }
 
 /* R4-2b: the ADT-side pools (struct / ADT / root). */
 pub struct TirAdt {
-    struct ct_tstruct *structs;
+    struct Tstruct *structs;
     int nstructs;
     int stcap;
-    struct ct_tadt *adts;
+    struct Tadt *adts;
     int nadts;
     int adcap;
-    struct ct_troot *roots;
+    struct Troot *roots;
     int nroots;
     int rcap;
 }

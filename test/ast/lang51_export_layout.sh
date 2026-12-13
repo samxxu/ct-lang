@@ -627,7 +627,7 @@ if build_case "$d" prog.ct -o out/prog; then
     hdr=$d/.ctbuild/l.h
     if [ -f "$hdr" ]; then
         field_is "$hdr" lib_Holder v 'Vec_lib__User' "lang51_abi_fields"
-        field_is "$hdr" Vec_lib__User h 'ct_buf *' "lang51_abi_fields"
+        field_is "$hdr" Vec_lib__User h 'Buf *' "lang51_abi_fields"
     else
         bad "lang51_abi_fields: header missing"
     fi

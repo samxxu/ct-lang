@@ -22,22 +22,22 @@
 
 import source::Intern;
 import tir::TModule;
-import tir::TModuleTypes::ct_texpr as ct_texpr;
-import tir::TModuleTypes::ct_tstmt as ct_tstmt;
-import tir::TModuleTypes::ct_tscope as ct_tscope;
-import tir::TModuleTypes::ct_tvar as ct_tvar;
-import tir::TModuleTypes::ct_tdecl as ct_tdecl;
-import tir::TModuleTypes::ct_tadt as ct_tadt;
+import tir::TModuleTypes::Texpr as Texpr;
+import tir::TModuleTypes::Tstmt as Tstmt;
+import tir::TModuleTypes::Tscope as Tscope;
+import tir::TModuleTypes::Tvar as Tvar;
+import tir::TModuleTypes::Tdecl as Tdecl;
+import tir::TModuleTypes::Tadt as Tadt;
 import lir::LModule;
 import lir::LowerSession;
 import lir::LowerSession::LwStmtRec;
 import lir::LowerTypes;
 import lir::CleanupPlanner;
 import lir::LowerExpr;
-import lir::LModuleTypes::ct_lexpr as ct_lexpr;
-import lir::LModuleTypes::ct_lstmt as ct_lstmt;
-import lir::LModuleTypes::ct_lscope as ct_lscope;
-import lir::LModuleTypes::ct_lfunc as ct_lfunc;
+import lir::LModuleTypes::Lexpr as Lexpr;
+import lir::LModuleTypes::Lstmt as Lstmt;
+import lir::LModuleTypes::Lscope as Lscope;
+import lir::LModuleTypes::Lfunc as Lfunc;
 
 namespace lir;
 
@@ -130,7 +130,7 @@ pub struct LowerStmt {
 impl LowerSession {
     pub int lw_block_new(int tsid, int kind, int parent, int *loop)
 {
-    struct ct_tstmt *s;
+    struct Tstmt *s;
     int blk;
 
     *loop = 0;
@@ -159,7 +159,7 @@ impl LowerSession {
    then one loop writing every element's vptr. An initialised such array
    falls back (the caller reads the initialiser as usual). Returns 1 when the
    row was written, 0 when the array form does not apply, -1 on abort. */
-    pub int lw_decl_array_vptr(struct ct_tstmt *s, int sid, struct ct_tvar *v, const char *tag)
+    pub int lw_decl_array_vptr(struct Tstmt *s, int sid, struct Tvar *v, const char *tag)
 {
 
             /* an array of trait-carrying values: the emitter
@@ -202,7 +202,7 @@ impl LowerSession {
    allocation (a call to malloc/calloc) and nothing for an aliasing initialiser.
    The statements are keyed by the pointee's base name -- `emit_vptr_stmts`
    strips the stars just like the type key it reads. */
-    pub int lw_decl_ptr_vptr(struct ct_tstmt *s, int sid, struct ct_tvar *v, const char *tag)
+    pub int lw_decl_ptr_vptr(struct Tstmt *s, int sid, struct Tvar *v, const char *tag)
 {
 
         /* A pointer to a struct: the emitter writes the vptr
@@ -212,7 +212,7 @@ impl LowerSession {
            `emit_vptr_stmts` strips the stars just like the type
            key it reads. */
         if (s->nkids == 1) {
-            struct ct_texpr *it = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+            struct Texpr *it = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
             if ((it->kind == TK_CALL || it->kind == TK_INTRINSIC)
                 && it->text
                 && (strcmp(it->text, "malloc") == 0
@@ -246,8 +246,8 @@ impl LowerSession {
 impl LowerSession {
     pub int lw_is_match_yield(int tsid)
 {
-    struct ct_tstmt *st;
-    struct ct_texpr *a, *l;
+    struct Tstmt *st;
+    struct Texpr *a, *l;
 
     if (tsid <= 0 || tsid > self->cursor.m->pools_view()->nstmts) return 0;
     st = &self->cursor.m->pools_view()->stmts[tsid - 1];
@@ -287,7 +287,7 @@ impl LowerSession {
 impl LowerSession {
 /* SH-127 S3 / FR-01: the `TS_DELETE` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    pub int lw_stmt_delete(struct ct_tstmt *s, int tsid, int block, int *out)
+    pub int lw_stmt_delete(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
@@ -299,7 +299,7 @@ impl LowerSession {
        the operand is assignable (SH-40). */
     const char *sp, *base, *b;
     size_t bl;
-    struct ct_texpr *te;
+    struct Texpr *te;
     if (s->nkids != 1) { self->lw_abort( "L9000"); return 0; }
     e = self->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
@@ -331,7 +331,7 @@ impl LowerSession {
 impl LowerSession {
 /* SH-127 S3 / FR-01: the `TS_GOTO` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    pub int lw_stmt_goto(struct ct_tstmt *s, int tsid, int block, int *out)
+    pub int lw_stmt_goto(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -348,7 +348,7 @@ impl LowerSession {
 impl LowerSession {
 /* SH-127 S3 / FR-01: the `TS_CONT` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    pub int lw_stmt_jump(struct ct_tstmt *s, int tsid, int block, int *out)
+    pub int lw_stmt_jump(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -369,7 +369,7 @@ impl LowerSession {
        cleanup on the jump edge (added above), so the closing-brace tail is
        unreachable and must not be materialised. */
     {
-        struct ct_lblock *b = &self->cursor.l->blocks[block - 1];
+        struct Lblock *b = &self->cursor.l->blocks[block - 1];
         if (b->term == LT_NONE) {
             b->term = LT_JUMP;
             b->term_target = self->cursor.l->stmts[sid - 1].target;
@@ -405,7 +405,7 @@ impl LowerSession {
 impl LwStmtRec for LowerSession {
     int lw_block_finish(int tsid, int blk, int kind)
 {
-    struct ct_tstmt *s = &self->cursor.m->pools_view()->stmts[tsid - 1];
+    struct Tstmt *s = &self->cursor.m->pools_view()->stmts[tsid - 1];
     int loop = (kind == LB_WHILE_BODY || kind == LB_FOR_BODY
                 || kind == LB_DO_BODY);
 
@@ -454,7 +454,7 @@ impl LwStmtRec for LowerSession {
 
     for (k = 1; k <= 3; k++) {
         for (i = 0; i < self->lw_hoist_count(); i++) {
-            struct ct_hoist_slot hs = *self->lw_hoist_at( i);
+            struct HoistSlot hs = *self->lw_hoist_at( i);
             int sid, init_le = 0;
             if (hs.kind != k) continue;
             if (k != 1 && hs.init > 0) {
@@ -501,7 +501,7 @@ impl LwStmtRec for LowerSession {
    (so a loop body is on the loop stack before its body is lowered). */
     int lw_fill_block(int tsid, int blk)
 {
-    struct ct_tstmt *s;
+    struct Tstmt *s;
     int i;
 
     if (tsid <= 0 || tsid > self->cursor.m->pools_view()->nstmts) { self->lw_abort( "L935"); return -1; }
@@ -529,7 +529,7 @@ impl LwStmtRec for LowerSession {
 }
     int lw_one_stmt(int tsid, int block, int *out)
 {
-    struct ct_tstmt *s;
+    struct Tstmt *s;
     int sid, blk;
 
     *out = 0;
@@ -625,7 +625,7 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_CASE` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_case(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_case(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -662,12 +662,12 @@ impl LwStmtRec for LowerSession {
     *out = 0;
     return 0;
 }
-    int lw_stmt_decl(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_decl(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
     (void)tsid;
-    struct ct_tvar *v;
+    struct Tvar *v;
     const char *sp;
     const char *init_text = 0;
     if (s->aux <= 0 || s->aux > self->cursor.m->body_view()->nvars) { self->lw_abort( "L738"); return 0; }
@@ -692,7 +692,7 @@ impl LwStmtRec for LowerSession {
         && self->lw_hoist_for( block, s->kids[0], 1, 1) != 0)
         return 0;
     if (s->nkids == 1) {
-        struct ct_texpr *ct = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+        struct Texpr *ct = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
         if (ct->kind == TK_CLOSURE) {
             /* a closure binding: the declared name never becomes a C
                variable, its stack instance is the environment. */
@@ -767,7 +767,7 @@ impl LwStmtRec for LowerSession {
        brace initialiser keeps its own reference; rewrite before the
        vptr items are appended (the emitter's `sb_rewrite_init`). */
     if (s->nkids == 1 && !(v->dims && v->dims[0])) {
-        struct ct_texpr *ir = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+        struct Texpr *ir = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
         if (ir->kind == TK_RAW && ir->text && ir->text[0] == '{'
             && LwTypesNs1::lw_spelling_container(sp)
             && LwTypesNs2::lw_raw_has_place_item(ir->text)) {
@@ -805,7 +805,7 @@ impl LwStmtRec for LowerSession {
             if (iused == 0) inject = 0;
             else if (s->nkids == 0) inject = 1;
             else {
-                struct ct_texpr *it = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+                struct Texpr *it = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
                 if (it->kind == TK_RAW && it->text && it->text[0]
                     && it->text[strlen(it->text) - 1] == '}')
                     inject = 1;
@@ -816,7 +816,7 @@ impl LwStmtRec for LowerSession {
                 if (s->nkids == 0) {
                     m = snprintf(buf, sizeof(buf), "{ %s }", items);
                 } else {
-                    struct ct_texpr *it = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+                    struct Texpr *it = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
                     const char *rt = init_text ? init_text : it->text;
                     int n = (int)strlen(rt) - 1;
                     int only_space = 1, q;
@@ -905,7 +905,7 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_DECLS` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_decls(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_decls(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -929,7 +929,7 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_DO` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_do(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_do(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -949,12 +949,12 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_EXPR` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_expr(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_expr(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
     (void)tsid;
-    struct ct_texpr *t;
+    struct Texpr *t;
     if (s->nkids != 1) { self->lw_abort( "L757"); return 0; }
     t = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
     if (self->lw_hoist_for( block,
@@ -974,7 +974,7 @@ impl LwStmtRec for LowerSession {
            `sb_struct_assign_check` owns the diagnostic, so this body
            stays on that path. */
         if (t->op == 0 && t->nkids >= 2) {
-            struct ct_texpr *alt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
+            struct Texpr *alt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
             if (LwTypesNs2::lw_tir_is_place(alt) && alt->type > 0
                 && !LwTypesNs1::lw_internal_name(alt->text)
                 && self->lw_owning_struct_place(
@@ -990,7 +990,7 @@ impl LwStmtRec for LowerSession {
            N_MEMBER / N_INDEX). This slice has no field-state
            machine, so the function stays on the AST body seam. */
         if (t->op == 0 && t->nkids >= 2) {
-            struct ct_texpr *lt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
+            struct Texpr *lt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
             if (lt->kind == TK_FIELD && lt->op != 2) {
                 /* only a `.` member write on a struct local needs the
                    emitter's field-state machine; an arrow / index
@@ -1051,7 +1051,7 @@ impl LwStmtRec for LowerSession {
            the write name the same place (a larger place would be evaluated
            twice). The AST writer's `sb_assign` takes the same decision. */
         if (t->op == 0 && t->nkids >= 2 && tracked < 0 && !s->is_borrow) {
-            struct ct_texpr *dlt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
+            struct Texpr *dlt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
             int dsimple = 0;
             if ((dlt->kind == TK_DEREF || (dlt->kind == TK_FIELD && dlt->op == 2))
                 && dlt->nkids >= 1) {
@@ -1091,7 +1091,7 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_FOR` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_for(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_for(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -1147,7 +1147,7 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_FOREACH` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_foreach(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_foreach(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
@@ -1180,7 +1180,7 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_IF` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_if(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_if(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -1212,7 +1212,7 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_LABEL` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_label(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_label(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -1243,7 +1243,7 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_LOOP` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_loop(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_loop(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
@@ -1284,14 +1284,14 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_RET` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_ret(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_ret(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
     (void)tsid;
     Vec<int> ids;
     int bid = block;
-    struct ct_lblock *b = &self->cursor.l->blocks[bid - 1];
+    struct Lblock *b = &self->cursor.l->blocks[bid - 1];
     if (b->term != LT_NONE) { self->lw_abort( "L783"); return 0; }
     if (s->nkids > 1) { self->lw_abort( "L784"); return 0; }
     /* LANG-36 F2: returning a by-value owning aggregate from a stored
@@ -1358,7 +1358,7 @@ impl LwStmtRec for LowerSession {
             /* returning a *local struct value* as a trait interface
                copies it into a heap box (SH-75, AST-only); returning
                a pointer just wraps (void *)p + vtable */
-            struct ct_texpr *rv = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+            struct Texpr *rv = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
             if (rv->kind == TK_BOX && rv->nkids >= 1)
                 rv = &self->cursor.m->pools_view()->exprs[rv->kids[0] - 1];
             if (rv->kind == TK_NAME_LOCAL) {
@@ -1473,7 +1473,7 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_SWITCH` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_switch(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_switch(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -1493,7 +1493,7 @@ impl LwStmtRec for LowerSession {
 }
 /* SH-127 S3 / FR-01: the `TS_WHILE` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    int lw_stmt_while(struct ct_tstmt *s, int tsid, int block, int *out)
+    int lw_stmt_while(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -1517,7 +1517,7 @@ impl LwStmtRec for LowerSession {
 impl LowerSession {
     pub int lw_match_arm_block(int arm_tsid, int match_temp, int is_expr, int parent, int ext, int set_matched)
 {
-    struct ct_tstmt *arm, *body;
+    struct Tstmt *arm, *body;
     int body_tsid, blk, i;
     const char *enc;
 
@@ -1604,7 +1604,7 @@ impl LowerSession {
             int sid = 0;
             if (is_expr && body->kids[i] > 0
                 && self->lw_is_match_yield( body->kids[i])) {
-                struct ct_texpr *yt = &self->cursor.m->pools_view()->exprs[
+                struct Texpr *yt = &self->cursor.m->pools_view()->exprs[
                     self->cursor.m->pools_view()->stmts[body->kids[i] - 1].kids[0] - 1];
                 int re;
                 if (yt->kind != TK_ASSIGN || yt->nkids < 2) {
@@ -1656,16 +1656,16 @@ impl LowerSession {
 impl LowerSession {
 /* SH-127 S3 / FR-01: the `TS_MATCH` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-    pub int lw_stmt_match(struct ct_tstmt *s, int tsid, int block, int *out)
+    pub int lw_stmt_match(struct Tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
     (void)tsid;
-    struct ct_tadt *a;
+    struct Tadt *a;
     int temp, j, nonadt, ext;
-    struct ct_cond_text cacc;
+    struct CondText cacc;
     nonadt = s->aux & 4;
-    a = nonadt ? (struct ct_tadt *)0 : self->lw_adt_row( s->text);
+    a = nonadt ? (struct Tadt *)0 : self->lw_adt_row( s->text);
     if (!nonadt && !a) { self->lw_abort( "L7830"); return 0; }
     /* v1-PH-2 S5: a guard turns the match into the flag-arm shape;
        an or-pattern alone keeps the if/else chain. */
@@ -1685,7 +1685,7 @@ impl LowerSession {
     self->cursor.l->stmts[sid - 1].aux = s->aux | (ext ? 8 : 0);
     LwExprNs::lw_conds_init(&cacc);
     for (j = 1; j < s->nkids; j++) {
-        struct ct_tstmt *arm = &self->cursor.m->pools_view()->stmts[s->kids[j] - 1];
+        struct Tstmt *arm = &self->cursor.m->pools_view()->stmts[s->kids[j] - 1];
         int blk;
         if (LwExprNs::lw_conds_append(&cacc, arm->text2) != 0) {
             LwExprNs::lw_conds_free(&cacc);

@@ -11,7 +11,7 @@
  * so by the time TIR runs the symbol table only has file-scope rows. The
  * builder therefore re-walks declarations in source order and keeps its own
  * scope stack, exactly the shape the emitter's shadow bindings use. A local
- * `T` reference resolves to a `ct_tvar` id (RT_VAR); a global resolves to its
+ * `T` reference resolves to a `Tvar` id (RT_VAR); a global resolves to its
  * TDecl.
  *
  * Ownership: the parser appends one `delete v;` for every `own` (and one for
@@ -52,16 +52,16 @@ import symbols::Symbols::StructTmpl as StructTmpl;
 import semantics::TypeCheck;
 import semantics::TypeInfer;
 import tir::TModule;
-import tir::TModuleTypes::ct_tunit as ct_tunit;
-import tir::TModuleTypes::ct_tdecl as ct_tdecl;
-import tir::TModuleTypes::ct_ttype as ct_ttype;
-import tir::TModuleTypes::ct_texpr as ct_texpr;
-import tir::TModuleTypes::ct_tstmt as ct_tstmt;
-import tir::TModuleTypes::ct_tscope as ct_tscope;
-import tir::TModuleTypes::ct_tvar as ct_tvar;
-import tir::TModuleTypes::ct_tcleanup as ct_tcleanup;
-import tir::TModuleTypes::ct_tinst as ct_tinst;
-import tir::TModuleTypes::ct_tmark as ct_tmark;
+import tir::TModuleTypes::Tunit as Tunit;
+import tir::TModuleTypes::Tdecl as Tdecl;
+import tir::TModuleTypes::Ttype as Ttype;
+import tir::TModuleTypes::Texpr as Texpr;
+import tir::TModuleTypes::Tstmt as Tstmt;
+import tir::TModuleTypes::Tscope as Tscope;
+import tir::TModuleTypes::Tvar as Tvar;
+import tir::TModuleTypes::Tcleanup as Tcleanup;
+import tir::TModuleTypes::Tinst as Tinst;
+import tir::TModuleTypes::Tmark as Tmark;
 import tir::TModuleTypes::TModule as TModule;
 import tir::Verifier;
 import source::Sh;
@@ -1336,7 +1336,7 @@ impl ExprTargetOps for ct_ExprBuilder {
         return self->set_target(eid, RT_NONE, 0, BI_NONE, "");
     }
 
-    /* A variable reference: local -> its ct_tvar, a global -> its TDecl, an enum
+    /* A variable reference: local -> its Tvar, a global -> its TDecl, an enum
        member that has no declaration row -> an internal constant. */
     int target_var(int eid, int n)
     {
@@ -1776,7 +1776,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
             && m->pools_view()->exprs[eid - 1].target_a <= m->pools_view()->ndecls) {
             /* a global reads through its emitted C symbol (a namespaced global's
                `cname` is the mangled one the product declares). */
-            struct ct_tdecl *gd = &m->pools_view()->decls[m->pools_view()->exprs[eid - 1].target_a - 1];
+            struct Tdecl *gd = &m->pools_view()->decls[m->pools_view()->exprs[eid - 1].target_a - 1];
             if (gd->cname && gd->cname[0]) m->tmod_expr_set_text(eid, gd->cname);
         }
         if (self->expr_children(eid, n) != 0) return -1;
@@ -1787,7 +1787,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
 
 impl StmtDeclOps for ct_StmtBuilder {
     /* Declare one local and record the binding in the current scope. Returns the
-       ct_tvar id, 0 when the declaration carries no name. */
+       Tvar id, 0 when the declaration carries no name. */
     int declare(int n, int is_param, int is_self)
     {
         struct ct_TbState *st = self->st;
@@ -2428,7 +2428,7 @@ impl TBuilderOps for TBuilder {
         struct ct_BlockBuilder *blocks = &self->blocks;
         struct Symbols *sym = (struct Symbols *)symp;
         struct TModule *m;
-        struct ct_tmark mark;
+        struct Tmark mark;
         struct Arena *ar;
         clock_t t0, t1;
         int u, n, i, kind, from, to, decl;

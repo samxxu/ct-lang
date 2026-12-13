@@ -68,18 +68,18 @@ namespace tir;
 #define TG_N_RAW     31
 #define TG_N_RAW_TEXT 58
 
-pub struct ct_tnode {
+pub struct Tnode {
     int kind;
     int id;
 }
 
 /* One declared layer -> layer need (a companion row, not a graph node). */
-pub struct ct_lneed {
+pub struct Lneed {
     int from;
     int to;
 }
 
-pub struct ct_tedge {
+pub struct Tedge {
     int from;           /* index into graph.nodes */
     int to;
     int kind;
@@ -88,16 +88,16 @@ pub struct ct_tedge {
 }
 
 pub struct TGraph {
-    struct ct_tnode *nodes;
+    struct Tnode *nodes;
     int nnodes;
     int ncap;
-    struct ct_tedge *edges;
+    struct Tedge *edges;
     int nedges;
     int ecap;
 }
 
 
-pub struct ct_layers {
+pub struct Layers {
     int n;
     int unit[16];
     const char *base[16];
@@ -210,8 +210,8 @@ impl TGraph {
 {
     free(self->nodes);
     free(self->edges);
-    self->nodes = (struct ct_tnode *)0;
-    self->edges = (struct ct_tedge *)0;
+    self->nodes = (struct Tnode *)0;
+    self->edges = (struct Tedge *)0;
     self->nnodes = 0;
     self->nedges = 0;
     self->ncap = 0;
@@ -224,7 +224,7 @@ impl TGraph {
     for (i = 0; i < self->nnodes; i++)
         if (self->nodes[i].kind == kind && self->nodes[i].id == id) return i;
     if (tg_reserve((void **)&self->nodes, &self->ncap, self->nnodes + 1,
-                   (int)sizeof(struct ct_tnode)) != 0)
+                   (int)sizeof(struct Tnode)) != 0)
         return -1;
     slot = self->nnodes;
     self->nodes[slot].kind = kind;
@@ -245,7 +245,7 @@ impl TGraph {
         return 0;
     }
     if (tg_reserve((void **)&self->edges, &self->ecap, self->nedges + 1,
-                   (int)sizeof(struct ct_tedge)) != 0)
+                   (int)sizeof(struct Tedge)) != 0)
         return -1;
     pooled = source::InternNs::intern(key ? key : "");
     if (!pooled) return -1;
@@ -276,7 +276,7 @@ impl TGraph {
 
 /* The scans and reachability helpers, after the node/edge
    methods they call. */
-impl ct_layers {
+impl Layers {
 /* Whole-identifier match: `name` must stand alone in `text`, so `String` does
    not match `U16String` / `Stringy` / `MyString`. */
     pub int tg_word(const char *text, const char *name)
@@ -409,7 +409,7 @@ impl ct_layers {
    string half alive, and any string half needs `Vec` for `split`). */
     pub int tg_layer_needs(struct TGraph *g)
 {
-    struct ct_lneed e[16];
+    struct Lneed e[16];
     int n = 0;
     int i;
 
@@ -544,7 +544,7 @@ impl TGraph {
                                 int *live)
 {
     struct TGraph g;
-    struct ct_layers l;
+    struct Layers l;
     int *is_builtin;
     int i, u, rc;
 

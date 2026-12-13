@@ -33,9 +33,9 @@
 #define TG_N_STR      9
 #define TG_N_RAW     31
 #define TG_N_RAW_TEXT 58
-struct ct_buf;
+struct Buf;
 struct Str;
-struct ct_str_hdr;
+struct StrHdr;
 struct String;
 struct U16Str;
 struct U16String;
@@ -199,17 +199,17 @@ struct emit_EmitterQuery;
 struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
-struct lir_ct_lspan;
-struct lir_ct_ltype;
-struct lir_ct_lexpr;
-struct lir_ct_lstmt;
-struct lir_ct_lblock;
-struct lir_ct_ltemp;
-struct lir_ct_lrawc;
-struct lir_ct_lparam;
-struct lir_ct_lfunc;
-struct lir_ct_lcleanup;
-struct lir_ct_lscope;
+struct lir_Lspan;
+struct lir_Ltype;
+struct lir_Lexpr;
+struct lir_Lstmt;
+struct lir_Lblock;
+struct lir_Ltemp;
+struct lir_Lrawc;
+struct lir_Lparam;
+struct lir_Lfunc;
+struct lir_Lcleanup;
+struct lir_Lscope;
 struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
@@ -411,30 +411,30 @@ struct semantics_CheckOpts;
 struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
-struct tir_ct_tnode;
-struct tir_ct_lneed;
-struct tir_ct_tedge;
+struct tir_Tnode;
+struct tir_Lneed;
+struct tir_Tedge;
 struct tir_TGraph;
-struct tir_ct_layers;
+struct tir_Layers;
 struct tir_TModuleTypes;
-struct tir_ct_tspan;
-struct tir_ct_tunit;
-struct tir_ct_tdecl;
-struct tir_ct_ttype;
-struct tir_ct_texpr;
-struct tir_ct_tstmt;
-struct tir_ct_tscope;
-struct tir_ct_tvar;
-struct tir_ct_tcleanup;
-struct tir_ct_tfieldinfo;
-struct tir_ct_tstruct;
-struct tir_ct_tadtfield;
-struct tir_ct_tadvariant;
-struct tir_ct_tadt;
-struct tir_ct_tinst;
-struct tir_ct_tmember;
-struct tir_ct_troot;
-struct tir_ct_tmark;
+struct tir_Tspan;
+struct tir_Tunit;
+struct tir_Tdecl;
+struct tir_Ttype;
+struct tir_Texpr;
+struct tir_Tstmt;
+struct tir_Tscope;
+struct tir_Tvar;
+struct tir_Tcleanup;
+struct tir_Tfieldinfo;
+struct tir_Tstruct;
+struct tir_Tadtfield;
+struct tir_Tadvariant;
+struct tir_Tadt;
+struct tir_Tinst;
+struct tir_Tmember;
+struct tir_Troot;
+struct tir_Tmark;
 struct tir_TirStats;
 struct tir_TirFiles;
 struct tir_TirPools;
@@ -450,24 +450,24 @@ struct tir_ct_StmtBuilder;
 struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
-struct lir_ct_hoist_ref;
-struct lir_ct_hoist_slot;
-struct lir_ct_into_slot;
-struct lir_ct_own_local;
-struct lir_ct_param_own;
-struct lir_ct_closure_binding;
-struct lir_ct_hoist_ref_table;
-struct Vec_lir__ct__hoist__ref;
-struct lir_ct_hoist_slot_table;
-struct Vec_lir__ct__hoist__slot;
-struct lir_ct_into_table;
-struct Vec_lir__ct__into__slot;
-struct lir_ct_own_table;
-struct Vec_lir__ct__own__local;
-struct lir_ct_param_table;
-struct Vec_lir__ct__param__own;
-struct lir_ct_closure_table;
-struct Vec_lir__ct__closure__binding;
+struct lir_HoistRef;
+struct lir_HoistSlot;
+struct lir_IntoSlot;
+struct lir_OwnLocal;
+struct lir_ParamOwn;
+struct lir_ClosureBinding;
+struct lir_HoistRefTable;
+struct Vec_lir__HoistRef;
+struct lir_HoistSlotTable;
+struct Vec_lir__HoistSlot;
+struct lir_IntoTable;
+struct Vec_lir__IntoSlot;
+struct lir_OwnLocalTable;
+struct Vec_lir__OwnLocal;
+struct lir_ParamTable;
+struct Vec_lir__ParamOwn;
+struct lir_ClosureTable;
+struct Vec_lir__ClosureBinding;
 struct lir_LowerCursor;
 struct lir_LowerLoops;
 struct lir_LowerFlags;
@@ -482,7 +482,7 @@ struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;
-struct lir_ct_cond_text;
+struct lir_CondText;
 struct lir_LowerExpr;
 struct lir_LowerStmt;
 struct lir_LverNs1;
@@ -572,14 +572,14 @@ void ct_tir_TGraph_dispose(struct tir_TGraph *);
 int ct_tir_TGraph_node(struct tir_TGraph *, int kind, int id);
 int ct_tir_TGraph_edge(struct tir_TGraph *, int from, int to, int kind, const char * key, int approximate);
 int ct_tir_TGraph_has_cycle(struct tir_TGraph *, int kind);
-int ct_tir_ct_layers_tg_word(struct tir_ct_layers *, const char * text, const char * name);
-void ct_tir_ct_layers_tg_layers_init(struct tir_ct_layers *, struct program_Unit * units, int * bunit, int nbuiltin);
-int ct_tir_ct_layers_tg_slot_type(struct tir_ct_layers *, int slot, const char * word);
-int ct_tir_ct_layers_tg_slot_fn(struct tir_ct_layers *, struct symbols_Symbols * sym, struct program_Unit * units, int unit, const char * word);
-int ct_tir_ct_layers_tg_scan_node(struct tir_ct_layers *, struct tir_TGraph * g, struct ast_Arena * ar, struct symbols_Symbols * sym, struct program_Unit * units, int u, int n);
-int ct_tir_ct_layers_tg_layer_needs(struct tir_ct_layers *, struct tir_TGraph * g);
-int ct_tir_ct_layers_tg_instances(struct tir_ct_layers *, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits);
-int ct_tir_ct_layers_tg_reach(struct tir_ct_layers *, struct tir_TGraph * g, int * live);
+int ct_tir_Layers_tg_word(struct tir_Layers *, const char * text, const char * name);
+void ct_tir_Layers_tg_layers_init(struct tir_Layers *, struct program_Unit * units, int * bunit, int nbuiltin);
+int ct_tir_Layers_tg_slot_type(struct tir_Layers *, int slot, const char * word);
+int ct_tir_Layers_tg_slot_fn(struct tir_Layers *, struct symbols_Symbols * sym, struct program_Unit * units, int unit, const char * word);
+int ct_tir_Layers_tg_scan_node(struct tir_Layers *, struct tir_TGraph * g, struct ast_Arena * ar, struct symbols_Symbols * sym, struct program_Unit * units, int u, int n);
+int ct_tir_Layers_tg_layer_needs(struct tir_Layers *, struct tir_TGraph * g);
+int ct_tir_Layers_tg_instances(struct tir_Layers *, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits);
+int ct_tir_Layers_tg_reach(struct tir_Layers *, struct tir_TGraph * g, int * live);
 int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live);
 /* selfhost/ct-ast/tir/TGraph.h.ct:199 */
 void ct_tir_TGraph_reset(struct tir_TGraph *self) {
@@ -596,8 +596,8 @@ void ct_tir_TGraph_dispose(struct tir_TGraph *self) {
     struct tir_TGraph *_self = self;
     free(_self->nodes);
     free(_self->edges);
-    _self->nodes = (struct tir_ct_tnode *)(0);
-    _self->edges = (struct tir_ct_tedge *)(0);
+    _self->nodes = (struct tir_Tnode *)(0);
+    _self->edges = (struct tir_Tedge *)(0);
     _self->nnodes = 0;
     _self->nedges = 0;
     _self->ncap = 0;
@@ -614,7 +614,7 @@ int ct_tir_TGraph_node(struct tir_TGraph *self, int kind, int id) {
             return i;
         }
     }
-    if (ct_tg_reserve((void * *)((&_self->nodes)), (&_self->ncap), (_self->nnodes + 1), (int)(sizeof(struct tir_ct_tnode))) != 0)     {
+    if (ct_tg_reserve((void * *)((&_self->nodes)), (&_self->ncap), (_self->nnodes + 1), (int)(sizeof(struct tir_Tnode))) != 0)     {
         return (-1);
     }
     slot = _self->nnodes;
@@ -644,7 +644,7 @@ int ct_tir_TGraph_edge(struct tir_TGraph *self, int from, int to, int kind, cons
         }
         return 0;
     }
-    if (ct_tg_reserve((void * *)((&_self->edges)), (&_self->ecap), (_self->nedges + 1), (int)(sizeof(struct tir_ct_tedge))) != 0)     {
+    if (ct_tg_reserve((void * *)((&_self->edges)), (&_self->ecap), (_self->nedges + 1), (int)(sizeof(struct tir_Tedge))) != 0)     {
         return (-1);
     }
     pooled = ct_source_InternNs_intern((key ? key : ""));
@@ -685,8 +685,8 @@ int ct_tir_TGraph_has_cycle(struct tir_TGraph *self, int kind) {
 }
 
 /* selfhost/ct-ast/tir/TGraph.h.ct:282 */
-int ct_tir_ct_layers_tg_word(struct tir_ct_layers *self, const char * text, const char * name) {
-    struct tir_ct_layers *_self = self;
+int ct_tir_Layers_tg_word(struct tir_Layers *self, const char * text, const char * name) {
+    struct tir_Layers *_self = self;
     (void)_self;
     size_t nl;
     const char * p;
@@ -714,8 +714,8 @@ int ct_tir_ct_layers_tg_word(struct tir_ct_layers *self, const char * text, cons
 }
 
 /* selfhost/ct-ast/tir/TGraph.h.ct:307 */
-void ct_tir_ct_layers_tg_layers_init(struct tir_ct_layers *self, struct program_Unit * units, int * bunit, int nbuiltin) {
-    struct tir_ct_layers *_self = self;
+void ct_tir_Layers_tg_layers_init(struct tir_Layers *self, struct program_Unit * units, int * bunit, int nbuiltin) {
+    struct tir_Layers *_self = self;
     int i;
     _self->n = ((nbuiltin > 16) ? 16 : nbuiltin);
     _self->s_vec = (-1);
@@ -773,17 +773,17 @@ void ct_tir_ct_layers_tg_layers_init(struct tir_ct_layers *self, struct program_
 }
 
 /* selfhost/ct-ast/tir/TGraph.h.ct:337 */
-int ct_tir_ct_layers_tg_slot_type(struct tir_ct_layers *self, int slot, const char * word) {
-    struct tir_ct_layers *_self = self;
+int ct_tir_Layers_tg_slot_type(struct tir_Layers *self, int slot, const char * word) {
+    struct tir_Layers *_self = self;
     if (slot == _self->s_vec)     {
-        return (ct_tir_ct_layers_tg_word(_self, word, "Vec") || ct_tir_ct_layers_tg_word(_self, word, "Map"));
+        return (ct_tir_Layers_tg_word(_self, word, "Vec") || ct_tir_Layers_tg_word(_self, word, "Map"));
     }
-    return ct_tir_ct_layers_tg_word(_self, word, _self->base[slot]);
+    return ct_tir_Layers_tg_word(_self, word, _self->base[slot]);
 }
 
 /* selfhost/ct-ast/tir/TGraph.h.ct:344 */
-int ct_tir_ct_layers_tg_slot_fn(struct tir_ct_layers *self, struct symbols_Symbols * sym, struct program_Unit * units, int unit, const char * word) {
-    struct tir_ct_layers *_self = self;
+int ct_tir_Layers_tg_slot_fn(struct tir_Layers *self, struct symbols_Symbols * sym, struct program_Unit * units, int unit, const char * word) {
+    struct tir_Layers *_self = self;
     (void)_self;
     int i;
     struct program_Unit * u;
@@ -804,8 +804,8 @@ int ct_tir_ct_layers_tg_slot_fn(struct tir_ct_layers *self, struct symbols_Symbo
 }
 
 /* selfhost/ct-ast/tir/TGraph.h.ct:360 */
-int ct_tir_ct_layers_tg_scan_node(struct tir_ct_layers *self, struct tir_TGraph * g, struct ast_Arena * ar, struct symbols_Symbols * sym, struct program_Unit * units, int u, int n) {
-    struct tir_ct_layers *_self = self;
+int ct_tir_Layers_tg_scan_node(struct tir_Layers *self, struct tir_TGraph * g, struct ast_Arena * ar, struct symbols_Symbols * sym, struct program_Unit * units, int u, int n) {
+    struct tir_Layers *_self = self;
     int k;
     int i;
     const char * row[4];
@@ -828,7 +828,7 @@ int ct_tir_ct_layers_tg_scan_node(struct tir_ct_layers *self, struct tir_TGraph 
             continue;
         }
         for (s = 0; s < _self->n; s++)         {
-            if ((!ct_tir_ct_layers_tg_slot_type(_self, s, row[i])))             {
+            if ((!ct_tir_Layers_tg_slot_type(_self, s, row[i])))             {
                 continue;
             }
             if (ct_tir_TGraph_edge(g, from, ct_tir_TGraph_node(g, GN_LAYER, s), TE_TYPE_REF, _self->base[s], 0) != 0)             {
@@ -839,7 +839,7 @@ int ct_tir_ct_layers_tg_scan_node(struct tir_ct_layers *self, struct tir_TGraph 
     if (k == TG_N_CALL)     {
         int s;
         for (s = 0; s < _self->n; s++)         {
-            if ((!ct_tir_ct_layers_tg_slot_fn(_self, sym, units, _self->unit[s], (row[1] ? row[1] : ""))))             {
+            if ((!ct_tir_Layers_tg_slot_fn(_self, sym, units, _self->unit[s], (row[1] ? row[1] : ""))))             {
                 continue;
             }
             if (ct_tir_TGraph_edge(g, from, ct_tir_TGraph_node(g, GN_LAYER, s), TE_CALL, _self->base[s], 0) != 0)             {
@@ -848,7 +848,7 @@ int ct_tir_ct_layers_tg_scan_node(struct tir_ct_layers *self, struct tir_TGraph 
             continue;
         }
         for (s = 0; s < _self->n; s++)         {
-            if ((!ct_tir_ct_layers_tg_slot_fn(_self, sym, units, _self->unit[s], (row[2] ? row[2] : ""))))             {
+            if ((!ct_tir_Layers_tg_slot_fn(_self, sym, units, _self->unit[s], (row[2] ? row[2] : ""))))             {
                 continue;
             }
             if (ct_tir_TGraph_edge(g, from, ct_tir_TGraph_node(g, GN_LAYER, s), TE_CALL, _self->base[s], 0) != 0)             {
@@ -860,9 +860,9 @@ int ct_tir_ct_layers_tg_scan_node(struct tir_ct_layers *self, struct tir_TGraph 
 }
 
 /* selfhost/ct-ast/tir/TGraph.h.ct:410 */
-int ct_tir_ct_layers_tg_layer_needs(struct tir_ct_layers *self, struct tir_TGraph * g) {
-    struct tir_ct_layers *_self = self;
-    struct tir_ct_lneed e[16];
+int ct_tir_Layers_tg_layer_needs(struct tir_Layers *self, struct tir_TGraph * g) {
+    struct tir_Layers *_self = self;
+    struct tir_Lneed e[16];
     int n = 0;
     int i;
     if (((_self->s_string >= 0) && (_self->s_str >= 0)))     {
@@ -930,8 +930,8 @@ int ct_tir_ct_layers_tg_layer_needs(struct tir_ct_layers *self, struct tir_TGrap
 }
 
 /* selfhost/ct-ast/tir/TGraph.h.ct:440 */
-int ct_tir_ct_layers_tg_instances(struct tir_ct_layers *self, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits) {
-    struct tir_ct_layers *_self = self;
+int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits) {
+    struct tir_Layers *_self = self;
     struct symbols_StructInst * ins;
     int n;
     int i;
@@ -981,11 +981,11 @@ int ct_tir_ct_layers_tg_instances(struct tir_ct_layers *self, struct tir_TGraph 
         for (s = 0; s < _self->n; s++)         {
             int hit = 0;
             if (s == _self->s_str)             {
-                hit = (ct_tir_ct_layers_tg_word(_self, ins[i].ctype[0], "Str") || ct_tir_ct_layers_tg_word(_self, ins[i].carg[0], "Str"));
+                hit = (ct_tir_Layers_tg_word(_self, ins[i].ctype[0], "Str") || ct_tir_Layers_tg_word(_self, ins[i].carg[0], "Str"));
             }
             else             {
                 if (s == _self->s_u16string)                 {
-                    hit = (ct_tir_ct_layers_tg_word(_self, ins[i].ctype[0], "U16String") || ct_tir_ct_layers_tg_word(_self, ins[i].carg[0], "U16String"));
+                    hit = (ct_tir_Layers_tg_word(_self, ins[i].ctype[0], "U16String") || ct_tir_Layers_tg_word(_self, ins[i].carg[0], "U16String"));
                 }
             }
             if ((!hit))             {
@@ -1000,8 +1000,8 @@ int ct_tir_ct_layers_tg_instances(struct tir_ct_layers *self, struct tir_TGraph 
 }
 
 /* selfhost/ct-ast/tir/TGraph.h.ct:485 */
-int ct_tir_ct_layers_tg_reach(struct tir_ct_layers *self, struct tir_TGraph * g, int * live) {
-    struct tir_ct_layers *_self = self;
+int ct_tir_Layers_tg_reach(struct tir_Layers *self, struct tir_TGraph * g, int * live) {
+    struct tir_Layers *_self = self;
     int * seen;
     int * queue;
     int head;
@@ -1068,7 +1068,7 @@ int ct_tir_ct_layers_tg_reach(struct tir_ct_layers *self, struct tir_TGraph * g,
 /* selfhost/ct-ast/tir/TGraph.h.ct:541 */
 int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live) {
     struct tir_TGraph g;
-    struct tir_ct_layers l;
+    struct tir_Layers l;
     int * is_builtin;
     int i;
     int u;
@@ -1077,7 +1077,7 @@ int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bu
     if (((((!units) || (!arena)) || (!sym)) || (!live)))     {
         return (-1);
     }
-    ct_tir_ct_layers_tg_layers_init(&l, units, bunit, nbuiltin);
+    ct_tir_Layers_tg_layers_init(&l, units, bunit, nbuiltin);
     for (i = 0; i < l.n; i++)     {
         live[i] = 0;
     }
@@ -1107,17 +1107,17 @@ int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bu
             end = ct_ast_Arena_nnode(arena);
         }
         for (n = units[u].node_start; ((n < end) && (rc == 0)); n++)         {
-            rc = ct_tir_ct_layers_tg_scan_node(&l, (&g), arena, sym, units, u, n);
+            rc = ct_tir_Layers_tg_scan_node(&l, (&g), arena, sym, units, u, n);
         }
     }
     if (rc == 0)     {
-        rc = ct_tir_ct_layers_tg_layer_needs(&l, (&g));
+        rc = ct_tir_Layers_tg_layer_needs(&l, (&g));
     }
     if (rc == 0)     {
-        rc = ct_tir_ct_layers_tg_instances(&l, (&g), sym, is_builtin, nunits);
+        rc = ct_tir_Layers_tg_instances(&l, (&g), sym, is_builtin, nunits);
     }
     if (rc == 0)     {
-        rc = ct_tir_ct_layers_tg_reach(&l, (&g), live);
+        rc = ct_tir_Layers_tg_reach(&l, (&g), live);
     }
     if (rc != 0)     {
         for (i = 0; i < l.n; i++)         {

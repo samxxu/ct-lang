@@ -9953,7 +9953,7 @@ p31_oom() {
 p31_hdr() {
     fn=$1; body="$work/p31oom.c"
     sed -n "/^[^[:space:]].*${fn}(/,/^}/p" "$body" >"$work/p31fn.c"
-    l=$(grep -n 'malloc(sizeof(struct ct_buf))' "$work/p31fn.c" | head -1 | cut -d: -f1)
+    l=$(grep -n 'malloc(sizeof(struct Buf))' "$work/p31fn.c" | head -1 | cut -d: -f1)
     a=$(grep -c 'abort();' "$work/p31fn.c")
     if [ -z "$l" ]; then
         bad "p31 E31-29 ($fn)" "no header allocation in the body"
@@ -9980,14 +9980,14 @@ else
 fi
 
 # Phase 31 S28 (E31-30): the H-A layout. Every `Vec_*` / `Map_*` instance is a
-# bare `ct_buf *` handle (no data pointer beside `h`), and `Vec_*_get` reads
+# bare `Buf *` handle (no data pointer beside `h`), and `Vec_*_get` reads
 # through `h->data`, so a sibling's growth cannot leave a stale pointer behind.
 p31_ha() {
     f=$1; badv=""
     for s in $(grep -oE '^struct (Vec|Map)_[A-Za-z0-9_]* \{' "$f" | sed 's/^struct //; s/ {$//'); do
         body="$(sed -n "/^struct $s {/,/^};/{/^struct /d;/^};/d;p;}" "$f")"
         if [ "$(printf '%s\n' "$body" | grep -c ';')" -ne 1 ] \
-           || [ "$body" != "    struct ct_buf * h;" ]; then
+           || [ "$body" != "    struct Buf * h;" ]; then
             badv="$badv $s"
         fi
     done

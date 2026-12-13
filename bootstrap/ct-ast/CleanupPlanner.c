@@ -35,9 +35,9 @@
 #define LT_GOTO             5
 #define SC_FUNC              1
 #define TK_NAME_LOCAL        2
-struct ct_buf;
+struct Buf;
 struct Str;
-struct ct_str_hdr;
+struct StrHdr;
 struct String;
 struct U16Str;
 struct U16String;
@@ -201,17 +201,17 @@ struct emit_EmitterQuery;
 struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
-struct lir_ct_lspan;
-struct lir_ct_ltype;
-struct lir_ct_lexpr;
-struct lir_ct_lstmt;
-struct lir_ct_lblock;
-struct lir_ct_ltemp;
-struct lir_ct_lrawc;
-struct lir_ct_lparam;
-struct lir_ct_lfunc;
-struct lir_ct_lcleanup;
-struct lir_ct_lscope;
+struct lir_Lspan;
+struct lir_Ltype;
+struct lir_Lexpr;
+struct lir_Lstmt;
+struct lir_Lblock;
+struct lir_Ltemp;
+struct lir_Lrawc;
+struct lir_Lparam;
+struct lir_Lfunc;
+struct lir_Lcleanup;
+struct lir_Lscope;
 struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
@@ -413,30 +413,30 @@ struct semantics_CheckOpts;
 struct semantics_CheckPoint;
 struct build_ct_CheckBoundaryNs;
 struct build_CheckBoundary;
-struct tir_ct_tnode;
-struct tir_ct_lneed;
-struct tir_ct_tedge;
+struct tir_Tnode;
+struct tir_Lneed;
+struct tir_Tedge;
 struct tir_TGraph;
-struct tir_ct_layers;
+struct tir_Layers;
 struct tir_TModuleTypes;
-struct tir_ct_tspan;
-struct tir_ct_tunit;
-struct tir_ct_tdecl;
-struct tir_ct_ttype;
-struct tir_ct_texpr;
-struct tir_ct_tstmt;
-struct tir_ct_tscope;
-struct tir_ct_tvar;
-struct tir_ct_tcleanup;
-struct tir_ct_tfieldinfo;
-struct tir_ct_tstruct;
-struct tir_ct_tadtfield;
-struct tir_ct_tadvariant;
-struct tir_ct_tadt;
-struct tir_ct_tinst;
-struct tir_ct_tmember;
-struct tir_ct_troot;
-struct tir_ct_tmark;
+struct tir_Tspan;
+struct tir_Tunit;
+struct tir_Tdecl;
+struct tir_Ttype;
+struct tir_Texpr;
+struct tir_Tstmt;
+struct tir_Tscope;
+struct tir_Tvar;
+struct tir_Tcleanup;
+struct tir_Tfieldinfo;
+struct tir_Tstruct;
+struct tir_Tadtfield;
+struct tir_Tadvariant;
+struct tir_Tadt;
+struct tir_Tinst;
+struct tir_Tmember;
+struct tir_Troot;
+struct tir_Tmark;
 struct tir_TirStats;
 struct tir_TirFiles;
 struct tir_TirPools;
@@ -452,24 +452,24 @@ struct tir_ct_StmtBuilder;
 struct tir_ct_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
-struct lir_ct_hoist_ref;
-struct lir_ct_hoist_slot;
-struct lir_ct_into_slot;
-struct lir_ct_own_local;
-struct lir_ct_param_own;
-struct lir_ct_closure_binding;
-struct lir_ct_hoist_ref_table;
-struct Vec_lir__ct__hoist__ref;
-struct lir_ct_hoist_slot_table;
-struct Vec_lir__ct__hoist__slot;
-struct lir_ct_into_table;
-struct Vec_lir__ct__into__slot;
-struct lir_ct_own_table;
-struct Vec_lir__ct__own__local;
-struct lir_ct_param_table;
-struct Vec_lir__ct__param__own;
-struct lir_ct_closure_table;
-struct Vec_lir__ct__closure__binding;
+struct lir_HoistRef;
+struct lir_HoistSlot;
+struct lir_IntoSlot;
+struct lir_OwnLocal;
+struct lir_ParamOwn;
+struct lir_ClosureBinding;
+struct lir_HoistRefTable;
+struct Vec_lir__HoistRef;
+struct lir_HoistSlotTable;
+struct Vec_lir__HoistSlot;
+struct lir_IntoTable;
+struct Vec_lir__IntoSlot;
+struct lir_OwnLocalTable;
+struct Vec_lir__OwnLocal;
+struct lir_ParamTable;
+struct Vec_lir__ParamOwn;
+struct lir_ClosureTable;
+struct Vec_lir__ClosureBinding;
 struct lir_LowerCursor;
 struct lir_LowerLoops;
 struct lir_LowerFlags;
@@ -484,7 +484,7 @@ struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;
-struct lir_ct_cond_text;
+struct lir_CondText;
 struct lir_LowerExpr;
 struct lir_LowerStmt;
 struct lir_LverNs1;
@@ -568,14 +568,14 @@ struct cli_Driver;
 struct MainNs;
 const struct lir_LwCleanupRec_vtbl ct_lir_LowerSession_lir_LwCleanupRec_vtable;
 
-int ct_lir_LowerSession_lw_active(struct lir_LowerSession *, struct lir_ct_lcleanup * c, struct source_Pos srcpos, int all);
+int ct_lir_LowerSession_lw_active(struct lir_LowerSession *, struct lir_Lcleanup * c, struct source_Pos srcpos, int all);
 int ct_lir_LowerSession_lw_add_cleanups_to_block(struct lir_LowerSession *, int blk, struct Vec_int * ids);
 int ct_lir_LowerSession_lw_add_cleanups_to_stmt(struct lir_LowerSession *, int sid, struct Vec_int * ids);
 int ct_lir_LowerSession_lw_add_tail_to_block(struct lir_LowerSession *, int blk, struct Vec_int * ids);
 int ct_lir_LowerSession_lw_block_within(struct lir_LowerSession *, int blk, int cand);
 int ct_lir_LowerSession_lw_break_id(struct lir_LowerSession *);
 int ct_lir_LowerSession_lw_chain(struct lir_LowerSession *, int scope, int stop_scope, int stop_kind, struct Vec_int * out);
-int ct_lir_LowerSession_lw_drop_base(struct lir_LowerSession *, struct lir_ct_lcleanup * c, const char * * base);
+int ct_lir_LowerSession_lw_drop_base(struct lir_LowerSession *, struct lir_Lcleanup * c, const char * * base);
 int ct_lir_LowerSession_lw_func_has_cleanup(struct lir_LowerSession *, int func_scope);
 int ct_lir_LowerSession_lw_loop_id(struct lir_LowerSession *);
 int ct_lir_LowerSession_lw_materialise(struct lir_LowerSession *, struct Vec_int * chain, int edge, struct source_Pos srcpos, int all, int parent_block, struct Vec_int * out);
@@ -590,7 +590,7 @@ int ct_lir_LowerSession_lw_active_for_return(struct lir_LowerSession *, int bloc
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:413 */
 static int ct_lir_LowerSession_lir_LwCleanupRec_lw_lir_mentions(void *self, int eid, const char * name) {
     struct lir_LowerSession *_self = self;
-    struct lir_ct_lexpr * e;
+    struct lir_Lexpr * e;
     int i;
     if (((((eid <= 0) || (eid > _self->cursor.l->nexprs)) || (!name)) || (!name[0])))     {
         return 0;
@@ -618,7 +618,7 @@ static int ct_lir_LowerSession_lir_LwCleanupRec_lw_lir_mentions(void *self, int 
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:433 */
 static int ct_lir_LowerSession_lir_LwCleanupRec_lw_lir_returns(void *self, int eid, const char * name) {
     struct lir_LowerSession *_self = self;
-    struct lir_ct_lexpr * e;
+    struct lir_Lexpr * e;
     int i;
     if (((((eid <= 0) || (eid > _self->cursor.l->nexprs)) || (!name)) || (!name[0])))     {
         return 0;
@@ -647,7 +647,7 @@ const struct lir_LwCleanupRec_vtbl ct_lir_LowerSession_lir_LwCleanupRec_vtable =
 };
 
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:74 */
-int ct_lir_LowerSession_lw_active(struct lir_LowerSession *self, struct lir_ct_lcleanup * c, struct source_Pos srcpos, int all) {
+int ct_lir_LowerSession_lw_active(struct lir_LowerSession *self, struct lir_Lcleanup * c, struct source_Pos srcpos, int all) {
     struct lir_LowerSession *_self = self;
     (void)(_self);
     if (all)     {
@@ -749,7 +749,7 @@ int ct_lir_LowerSession_lw_chain(struct lir_LowerSession *self, int scope, int s
 }
 
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:161 */
-int ct_lir_LowerSession_lw_drop_base(struct lir_LowerSession *self, struct lir_ct_lcleanup * c, const char * * base) {
+int ct_lir_LowerSession_lw_drop_base(struct lir_LowerSession *self, struct lir_Lcleanup * c, const char * * base) {
     struct lir_LowerSession *_self = self;
     int teid = c->body_stmt;
     (*base) = "";
@@ -784,7 +784,7 @@ int ct_lir_LowerSession_lw_func_has_cleanup(struct lir_LowerSession *self, int f
         return 0;
     }
     for (i = 0; i < ct_tir_TModule_body_view(_self->cursor.m)->nscopes; i++)     {
-        struct tir_ct_tscope * sc = (&ct_tir_TModule_body_view(_self->cursor.m)->scopes[i]);
+        struct tir_Tscope * sc = (&ct_tir_TModule_body_view(_self->cursor.m)->scopes[i]);
         int s = sc->id;
         while (((s > 0) && (s != func_scope)))         {
             s = ct_lir_LowerSession_lw_scope_parent(_self, s);
@@ -818,9 +818,9 @@ int ct_lir_LowerSession_lw_materialise(struct lir_LowerSession *self, struct Vec
     int ci;
     int k;
     for (ci = 0; ci < ct_Vec_int_len(chain); ci++)     {
-        struct lir_ct_lscope * s = (&_self->cursor.l->scopes[(ct_Vec_int_get(chain, ci) - 1)]);
+        struct lir_Lscope * s = (&_self->cursor.l->scopes[(ct_Vec_int_get(chain, ci) - 1)]);
         for (k = (s->ncleanups - 1); k >= 0; k--)         {
-            struct lir_ct_lcleanup * c = (&_self->cursor.l->cleanups[(s->cleanups[k] - 1)]);
+            struct lir_Lcleanup * c = (&_self->cursor.l->cleanups[(s->cleanups[k] - 1)]);
             int body;
             int sid;
             if (((c->kind != CL_DEFER) && (c->kind != CL_ERRDEFER)))             {
@@ -850,9 +850,9 @@ int ct_lir_LowerSession_lw_materialise(struct lir_LowerSession *self, struct Vec
         }
     }
     for (ci = 0; ci < ct_Vec_int_len(chain); ci++)     {
-        struct lir_ct_lscope * s = (&_self->cursor.l->scopes[(ct_Vec_int_get(chain, ci) - 1)]);
+        struct lir_Lscope * s = (&_self->cursor.l->scopes[(ct_Vec_int_get(chain, ci) - 1)]);
         for (k = 0; k < s->ncleanups; k++)         {
-            struct lir_ct_lcleanup * c = (&_self->cursor.l->cleanups[(s->cleanups[k] - 1)]);
+            struct lir_Lcleanup * c = (&_self->cursor.l->cleanups[(s->cleanups[k] - 1)]);
             const char * base;
             int sid;
             int ex;
@@ -1079,9 +1079,9 @@ int ct_lir_LowerSession_lw_active_for_return(struct lir_LowerSession *self, int 
         return _ct_retval302;
     }
     for (ci = 0; ci < ct_Vec_int_len(&chain); ci++)     {
-        struct lir_ct_lscope * sc = (&_self->cursor.l->scopes[(ct_Vec_int_get(&chain, ci) - 1)]);
+        struct lir_Lscope * sc = (&_self->cursor.l->scopes[(ct_Vec_int_get(&chain, ci) - 1)]);
         for (k = 0; k < sc->ncleanups; k++)         {
-            struct lir_ct_lcleanup * c = (&_self->cursor.l->cleanups[(sc->cleanups[k] - 1)]);
+            struct lir_Lcleanup * c = (&_self->cursor.l->cleanups[(sc->cleanups[k] - 1)]);
             const char * nm;
             if (ct_lir_LowerSession_lw_active(_self, c, srcpos, 0) == 0)             {
                 continue;

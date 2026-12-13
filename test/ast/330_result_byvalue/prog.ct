@@ -2,7 +2,7 @@
    `Result<T, E>::ok` / `err` are `Type<Args>::factory` calls: the payload
    parameter used to stay an untracked shallow C copy, so the factory's own
    reference and the caller's reference fell out of balance. The checks below
-   read the payload's reference count (`ct_buf.refs` for Vec, `String.refs()`
+   read the payload's reference count (`Buf.refs` for Vec, `String.refs()`
    for String, `ct_str_live_count()` for the owning ADT) at every boundary.
 
    ok / err x Vec / String / ADT payloads, the fresh-temporary spelling, the

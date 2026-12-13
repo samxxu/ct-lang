@@ -26,13 +26,13 @@
 #include <string.h>
 
 import tir::TModule;
-import tir::TModuleTypes::ct_tscope as ct_tscope;
+import tir::TModuleTypes::Tscope as Tscope;
 import lir::LModule;
 import lir::LowerSession;
 import lir::LowerSession::LwCleanupRec;
 import lir::LowerTypes;
-import lir::LModuleTypes::ct_lscope as ct_lscope;
-import lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
+import lir::LModuleTypes::Lscope as Lscope;
+import lir::LModuleTypes::Lcleanup as Lcleanup;
 import source::Pos;
 
 namespace lir;
@@ -71,7 +71,7 @@ pub struct CleanupPlanner {
 impl LowerSession {
 /* An exit only sees the entries registered before it. The block-tail flush
    sees every entry, so its caller passes `all = 1`. */
-    pub int lw_active(struct ct_lcleanup *c, struct Pos srcpos, int all)
+    pub int lw_active(struct Lcleanup *c, struct Pos srcpos, int all)
 {
     (void)self;
     if (all) return 1;
@@ -158,7 +158,7 @@ impl LowerSession {
 }
 
 impl LowerSession {
-    pub int lw_drop_base(struct ct_lcleanup *c, const char **base)
+    pub int lw_drop_base(struct Lcleanup *c, const char **base)
 {
     int teid = c->body_stmt;
 
@@ -185,7 +185,7 @@ impl LowerSession {
 
     if (func_scope <= 0) return 0;
     for (i = 0; i < self->cursor.m->body_view()->nscopes; i++) {
-        struct ct_tscope *sc = &self->cursor.m->body_view()->scopes[i];
+        struct Tscope *sc = &self->cursor.m->body_view()->scopes[i];
         int s = sc->id;
         while (s > 0 && s != func_scope) s = self->lw_scope_parent( s);
         if (s != func_scope) continue;
@@ -214,9 +214,9 @@ impl LowerSession {
 
     /* deferred entries first, layers inner -> outer, reverse source order */
     for (ci = 0; ci < chain->len(); ci++) {
-        struct ct_lscope *s = &self->cursor.l->scopes[chain->get(ci) - 1];
+        struct Lscope *s = &self->cursor.l->scopes[chain->get(ci) - 1];
         for (k = s->ncleanups - 1; k >= 0; k--) {
-            struct ct_lcleanup *c = &self->cursor.l->cleanups[s->cleanups[k] - 1];
+            struct Lcleanup *c = &self->cursor.l->cleanups[s->cleanups[k] - 1];
             int body, sid;
             if (c->kind != CL_DEFER && c->kind != CL_ERRDEFER) continue;
             if (edge == 0 && c->on_error) continue;
@@ -240,9 +240,9 @@ impl LowerSession {
        source position, so this table is walked forward -- reversing here would
        release the first-declared handle first. */
     for (ci = 0; ci < chain->len(); ci++) {
-        struct ct_lscope *s = &self->cursor.l->scopes[chain->get(ci) - 1];
+        struct Lscope *s = &self->cursor.l->scopes[chain->get(ci) - 1];
         for (k = 0; k < s->ncleanups; k++) {
-            struct ct_lcleanup *c = &self->cursor.l->cleanups[s->cleanups[k] - 1];
+            struct Lcleanup *c = &self->cursor.l->cleanups[s->cleanups[k] - 1];
             const char *base;
             int sid, ex, ty;
             if (c->kind != CL_DROP && c->kind != CL_RELEASE
@@ -412,7 +412,7 @@ impl LwCleanupRec for LowerSession {
    spelling too, because L2 scans words. */
     int lw_lir_mentions(int eid, const char *name)
 {
-    struct ct_lexpr *e;
+    struct Lexpr *e;
     int i;
 
     if (eid <= 0 || eid > self->cursor.l->nexprs || !name || !name[0]) return 0;
@@ -432,7 +432,7 @@ impl LwCleanupRec for LowerSession {
    name and an element of it are. */
     int lw_lir_returns(int eid, const char *name)
 {
-    struct ct_lexpr *e;
+    struct Lexpr *e;
     int i;
 
     if (eid <= 0 || eid > self->cursor.l->nexprs || !name || !name[0]) return 0;
@@ -456,9 +456,9 @@ impl LowerSession {
     if (self->lw_chain( self->cursor.l->blocks[block - 1].scope, 0, SC_FUNC, &chain) != 0)
         return 0;
     for (ci = 0; ci < chain.len(); ci++) {
-        struct ct_lscope *sc = &self->cursor.l->scopes[chain.get(ci) - 1];
+        struct Lscope *sc = &self->cursor.l->scopes[chain.get(ci) - 1];
         for (k = 0; k < sc->ncleanups; k++) {
-            struct ct_lcleanup *c = &self->cursor.l->cleanups[sc->cleanups[k] - 1];
+            struct Lcleanup *c = &self->cursor.l->cleanups[sc->cleanups[k] - 1];
             const char *nm;
             if (self->lw_active( c, srcpos, 0) == 0) continue;
             if (c->kind == CL_DEFER || c->kind == CL_ERRDEFER) { hit = 1; break; }

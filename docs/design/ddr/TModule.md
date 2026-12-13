@@ -25,7 +25,7 @@ C 名映射：TModule -> TModule。
 类型：TGraph
 文件：selfhost/ct-ast/tir/TGraph.h.ct
 分类：row
-责任：TGraph 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：struct ct_tnode *nodes, int nnodes, int ncap 等 6 字段。
+责任：TGraph 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：struct Tnode *nodes, int nnodes, int ncap 等 6 字段。
 不变量：6 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule 初始化；dispose 由 TModule 迁移后的生命周期统一调用。
@@ -36,7 +36,7 @@ C 名映射：TModule -> TModule。
 为什么是它：图是 TModule 的一个区段，行容器 + has_cycle 足够，不需要独立 host。
 为什么不是更简单写法：把节点/边放进 TModule 平铺会让 TModule 字段爆炸，也无法单独 dispose。
 为什么不是别的模式：不做 singleton，因为 builtin_live 是栈局部；不做 DAO，因为 has_cycle 需要实例字段。
-结构后果：字段保持：struct ct_tnode *nodes; int nnodes; int ncap; struct ct_tedge *edges; int nedges; int ecap。
+结构后果：字段保持：struct Tnode *nodes; int nnodes; int ncap; struct Tedge *edges; int nedges; int ecap。
 测试策略：has_cycle 图用例；check-ast 0 failed；view 只读；builtin_live 负例。
 C 名映射：TGraph -> TGraph。
 
@@ -45,7 +45,7 @@ C 名映射：TGraph -> TGraph。
 类型：TirPools
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
-责任：TirPools 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct ct_tunit *units, int nunits, int ucap 等 15 字段。
+责任：TirPools 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct Tunit *units, int nunits, int ucap 等 15 字段。
 不变量：15 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule 创建/释放；不单独 free。
@@ -56,7 +56,7 @@ C 名映射：TGraph -> TGraph。
 为什么是它：五个池共享同一生命周期与 id 空间，集中为一个 record 便于 view。
 为什么不是更简单写法：把五个池拆成五个 host 会制造五份所有权和五套释放逻辑。
 为什么不是别的模式：不做 singleton；不复制池到 companion。
-结构后果：字段保持：struct ct_tunit *units; int nunits; int ucap; struct ct_tdecl *decls; int ndecls; int dcap; struct ct_ttype *types; int ntypes; int tcap; struct ct_texpr *exprs; int nexprs; int ecap; struct ct_tstmt *stmts; int nstmts; int scap。
+结构后果：字段保持：struct Tunit *units; int nunits; int ucap; struct Tdecl *decls; int ndecls; int dcap; struct Ttype *types; int ntypes; int tcap; struct Texpr *exprs; int nexprs; int ecap; struct Tstmt *stmts; int nstmts; int scap。
 测试策略：TModule pools_view const；池增长/边界用例；check-ast。
 C 名映射：TirPools -> TirPools。
 
@@ -65,7 +65,7 @@ C 名映射：TirPools -> TirPools。
 类型：TirBody
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
-责任：TirBody 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct ct_tscope *scopes, int nscopes, int sccap 等 15 字段。
+责任：TirBody 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct Tscope *scopes, int nscopes, int sccap 等 15 字段。
 不变量：15 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放。
@@ -76,7 +76,7 @@ C 名映射：TirPools -> TirPools。
 为什么是它：五个体池共享 TIR 生命周期，集中为 record。
 为什么不是更简单写法：拆成五个对象会重复 owner 与释放。
 为什么不是别的模式：不做 singleton、不做 DAO。
-结构后果：字段保持：struct ct_tscope *scopes; int nscopes; int sccap; struct ct_tvar *vars; int nvars; int vcap; struct ct_tcleanup *cleanups; int ncleanups; int ccap; struct ct_tinst *insts; int ninsts; int icap; struct ct_tmember *members; int nmembers; int mcap。
+结构后果：字段保持：struct Tscope *scopes; int nscopes; int sccap; struct Tvar *vars; int nvars; int vcap; struct Tcleanup *cleanups; int ncleanups; int ccap; struct Tinst *insts; int ninsts; int icap; struct Tmember *members; int nmembers; int mcap。
 测试策略：body_view const；scope/cleanup 用例；check-ast。
 C 名映射：TirBody -> TirBody。
 
@@ -85,7 +85,7 @@ C 名映射：TirBody -> TirBody。
 类型：TirAdt
 文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
 分类：row
-责任：TirAdt 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct ct_tstruct *structs, int nstructs, int stcap 等 9 字段。
+责任：TirAdt 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：struct Tstruct *structs, int nstructs, int stcap 等 9 字段。
 不变量：9 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule。
@@ -96,7 +96,7 @@ C 名映射：TirBody -> TirBody。
 为什么是它：三个 ADT 池共享 TModule 生命周期。
 为什么不是更简单写法：拆 host 会复制所有权；把字段平铺进 TModule 会膨胀。
 为什么不是别的模式：不做 singleton。
-结构后果：字段保持：struct ct_tstruct *structs; int nstructs; int stcap; struct ct_tadt *adts; int nadts; int adcap; struct ct_troot *roots; int nroots; int rcap。
+结构后果：字段保持：struct Tstruct *structs; int nstructs; int stcap; struct Tadt *adts; int nadts; int adcap; struct Troot *roots; int nroots; int rcap。
 测试策略：adt_view const；struct/adt 用例；check-ast。
 C 名映射：TirAdt -> TirAdt。
 

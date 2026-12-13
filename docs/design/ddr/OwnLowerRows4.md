@@ -7,7 +7,7 @@
 类型：ct_hoist_slot_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：HoistSlotTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_hoist_slot> rows。
+责任：HoistSlotTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct HoistSlot> rows。
 不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -18,13 +18,13 @@
 为什么是它：HoistSlotTable 的职责单一，放在 LowerSession 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
-结构后果：字段保持：Vec<struct ct_hoist_slot> rows。
+结构后果：字段保持：Vec<struct HoistSlot> rows。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_hoist_slot_table -> ct_hoist_slot_table。
 
-## ct_into_slot
+## IntoSlot
 
-类型：ct_into_slot
+类型：IntoSlot
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：IntoSlot 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int ast, int tmp, int cat。
@@ -40,14 +40,14 @@ C 名映射：ct_hoist_slot_table -> ct_hoist_slot_table。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
 结构后果：字段保持：int ast; int tmp; int cat。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
-C 名映射：ct_into_slot -> ct_into_slot。
+C 名映射：IntoSlot -> IntoSlot。
 
 ## ct_into_table
 
 类型：ct_into_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：IntoTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_into_slot> rows。
+责任：IntoTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct IntoSlot> rows。
 不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -58,13 +58,13 @@ C 名映射：ct_into_slot -> ct_into_slot。
 为什么是它：IntoTable 的职责单一，放在 LowerSession 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
-结构后果：字段保持：Vec<struct ct_into_slot> rows。
+结构后果：字段保持：Vec<struct IntoSlot> rows。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_into_table -> ct_into_table。
 
-## ct_own_local
+## OwnLocal
 
-类型：ct_own_local
+类型：OwnLocal
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：OwnLocal 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：const char *name, int block, int kind 等 7 字段。
@@ -80,14 +80,14 @@ C 名映射：ct_into_table -> ct_into_table。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
 结构后果：字段保持：const char *name; int block; int kind; const char *prefix; int own; int notail; int param。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
-C 名映射：ct_own_local -> ct_own_local。
+C 名映射：OwnLocal -> OwnLocal。
 
 ## ct_own_table
 
 类型：ct_own_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：OwnTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_own_local> rows。
+责任：OwnTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct OwnLocal> rows。
 不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -98,13 +98,13 @@ C 名映射：ct_own_local -> ct_own_local。
 为什么是它：OwnTable 的职责单一，放在 LowerSession 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
-结构后果：字段保持：Vec<struct ct_own_local> rows。
+结构后果：字段保持：Vec<struct OwnLocal> rows。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_own_table -> ct_own_table。
 
-## ct_param_own
+## ParamOwn
 
-类型：ct_param_own
+类型：ParamOwn
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
 责任：ParamOwn 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：const char * name, const char * prefix, int kind。
@@ -120,14 +120,14 @@ C 名映射：ct_own_table -> ct_own_table。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
 结构后果：字段保持：const char * name; const char * prefix; int kind。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
-C 名映射：ct_param_own -> ct_param_own。
+C 名映射：ParamOwn -> ParamOwn。
 
 ## ct_param_table
 
 类型：ct_param_table
 文件：selfhost/ct-ast/lir/LowerSession.h.ct
 分类：row
-责任：ParamTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ct_param_own> rows。
+责任：ParamTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ParamOwn> rows。
 不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -138,7 +138,7 @@ C 名映射：ct_param_own -> ct_param_own。
 为什么是它：ParamTable 的职责单一，放在 LowerSession 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LowerSession。
-结构后果：字段保持：Vec<struct ct_param_own> rows。
+结构后果：字段保持：Vec<struct ParamOwn> rows。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_param_table -> ct_param_table。
 

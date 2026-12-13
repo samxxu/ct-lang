@@ -24,10 +24,10 @@
 
 import tir::TModule;
 import tir::TGraph;
-import tir::TModuleTypes::ct_tdecl as ct_tdecl;
-import tir::TModuleTypes::ct_ttype as ct_ttype;
-import tir::TModuleTypes::ct_texpr as ct_texpr;
-import tir::TModuleTypes::ct_tmark as ct_tmark;
+import tir::TModuleTypes::Tdecl as Tdecl;
+import tir::TModuleTypes::Ttype as Ttype;
+import tir::TModuleTypes::Texpr as Texpr;
+import tir::TModuleTypes::Tmark as Tmark;
 import tir::TModuleTypes::TModule as TModule;
 import source::Pos;
 
@@ -127,7 +127,7 @@ impl Verifier {
     if (decl <= 0 || decl > m->pools_view()->ndecls) return 0;
     return m->pools_view()->decls[decl - 1].kind;
 }
-    pub int check_types(struct TModule *m, struct ct_tmark *mark)
+    pub int check_types(struct TModule *m, struct Tmark *mark)
 {
     int i;
 
@@ -159,12 +159,12 @@ impl Verifier {
     }
     return 0;
 }
-    pub int check_value_class(struct TModule *m, struct ct_tmark *mark)
+    pub int check_value_class(struct TModule *m, struct Tmark *mark)
 {
     int i, kid;
 
     for (i = mark->nexprs; i < m->pools_view()->nexprs; i++) {
-        struct ct_texpr *e;
+        struct Texpr *e;
         e = &m->pools_view()->exprs[i];
         if (e->kind != TK_ASSIGN && e->kind != TK_PREFIX
             && e->kind != TK_POSTFIX && e->kind != TK_ADDR) continue;
@@ -179,12 +179,12 @@ impl Verifier {
     }
     return 0;
 }
-    pub int check_targets(struct TModule *m, struct ct_tmark *mark)
+    pub int check_targets(struct TModule *m, struct Tmark *mark)
 {
     int i;
 
     for (i = mark->nexprs; i < m->pools_view()->nexprs; i++) {
-        struct ct_texpr *e;
+        struct Texpr *e;
         e = &m->pools_view()->exprs[i];
         if (e->kind != TK_CALL && e->kind != TK_INTRINSIC) continue;
         if (e->target_kind == RT_NONE) {
@@ -224,7 +224,7 @@ impl Verifier {
     }
     return 0;
 }
-    pub int check_instances(struct TModule *m, struct ct_tmark *mark)
+    pub int check_instances(struct TModule *m, struct Tmark *mark)
 {
     int i, rc;
 
@@ -253,7 +253,7 @@ impl Verifier {
     }
     return 0;
 }
-    pub static int run(struct TModule *m, int unit, struct ct_tmark *mark)
+    pub static int run(struct TModule *m, int unit, struct Tmark *mark)
 {
     struct Verifier *v = &g_verifier;
 

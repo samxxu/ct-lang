@@ -38,24 +38,24 @@ import symbols::Symbols;
 import semantics::TypeCheck;
 import tir::TGraph;
 import tir::TModuleTypes;
-import tir::TModuleTypes::ct_tspan as ct_tspan;
-import tir::TModuleTypes::ct_tunit as ct_tunit;
-import tir::TModuleTypes::ct_tdecl as ct_tdecl;
-import tir::TModuleTypes::ct_ttype as ct_ttype;
-import tir::TModuleTypes::ct_texpr as ct_texpr;
-import tir::TModuleTypes::ct_tstmt as ct_tstmt;
-import tir::TModuleTypes::ct_tscope as ct_tscope;
-import tir::TModuleTypes::ct_tvar as ct_tvar;
-import tir::TModuleTypes::ct_tcleanup as ct_tcleanup;
-import tir::TModuleTypes::ct_tfieldinfo as ct_tfieldinfo;
-import tir::TModuleTypes::ct_tstruct as ct_tstruct;
-import tir::TModuleTypes::ct_tadtfield as ct_tadtfield;
-import tir::TModuleTypes::ct_tadvariant as ct_tadvariant;
-import tir::TModuleTypes::ct_tadt as ct_tadt;
-import tir::TModuleTypes::ct_tinst as ct_tinst;
-import tir::TModuleTypes::ct_tmember as ct_tmember;
-import tir::TModuleTypes::ct_troot as ct_troot;
-import tir::TModuleTypes::ct_tmark as ct_tmark;
+import tir::TModuleTypes::Tspan as Tspan;
+import tir::TModuleTypes::Tunit as Tunit;
+import tir::TModuleTypes::Tdecl as Tdecl;
+import tir::TModuleTypes::Ttype as Ttype;
+import tir::TModuleTypes::Texpr as Texpr;
+import tir::TModuleTypes::Tstmt as Tstmt;
+import tir::TModuleTypes::Tscope as Tscope;
+import tir::TModuleTypes::Tvar as Tvar;
+import tir::TModuleTypes::Tcleanup as Tcleanup;
+import tir::TModuleTypes::Tfieldinfo as Tfieldinfo;
+import tir::TModuleTypes::Tstruct as Tstruct;
+import tir::TModuleTypes::Tadtfield as Tadtfield;
+import tir::TModuleTypes::Tadvariant as Tadvariant;
+import tir::TModuleTypes::Tadt as Tadt;
+import tir::TModuleTypes::Tinst as Tinst;
+import tir::TModuleTypes::Tmember as Tmember;
+import tir::TModuleTypes::Troot as Troot;
+import tir::TModuleTypes::Tmark as Tmark;
 import tir::TModuleTypes::TModule as TModule;
 import tir::TModuleTypes::TirStats as TirStats;
 import tir::TModuleTypes::TirFiles as TirFiles;
@@ -132,7 +132,7 @@ namespace tir;
 
 /* ResolvedTarget kinds (contract §3.2). RT_VAR is the one S1 addition: a
    local is not a function/type, but every non-literal expression needs a
-   resolved target, so a local resolves to its `ct_tvar` id. */
+   resolved target, so a local resolves to its `Tvar` id. */
 #define RT_NONE             0
 #define RT_DIRECT           1
 #define RT_INDIRECT         2
@@ -303,7 +303,7 @@ impl TModule {
    through a const shell. Each setter is the single named seam for one field,
    which is also what makes the field list in the DDR the complete one. */
 impl TModule {
-/* Expression rows (`ct_texpr`). */
+/* Expression rows (`Texpr`). */
     pub void tmod_expr_set_target_kind(int expr, int kind)
 {
     if (expr <= 0 || expr > self->pools.nexprs) return;
@@ -364,7 +364,7 @@ impl TModule {
     if (expr <= 0 || expr > self->pools.nexprs) return;
     self->pools.exprs[expr - 1].aux = aux;
 }
-/* Statement rows (`ct_tstmt`). `or_flags` is the only bit-wise seam: the
+/* Statement rows (`Tstmt`). `or_flags` is the only bit-wise seam: the
    per-kind child-shape mask is cumulative, so a plain setter would lose the
    earlier bits. */
     pub void tmod_stmt_set_num(int stmt, long num)
@@ -412,7 +412,7 @@ impl TModule {
     if (stmt <= 0 || stmt > self->pools.nstmts) return;
     self->pools.stmts[stmt - 1].flags |= bits;
 }
-/* Local rows (`ct_tvar`). */
+/* Local rows (`Tvar`). */
     pub void tmod_var_set_ref(int var, int is_ref)
 {
     if (var <= 0 || var > self->body.nvars) return;
@@ -463,7 +463,7 @@ impl TModule {
     if (var <= 0 || var > self->body.nvars) return;
     self->body.vars[var - 1].own_kind = own_kind;
 }
-/* Declaration rows (`ct_tdecl`). */
+/* Declaration rows (`Tdecl`). */
     pub void tmod_decl_set_type(int decl, int type)
 {
     if (decl <= 0 || decl > self->pools.ndecls) return;
@@ -509,7 +509,7 @@ impl TModule {
     if (decl <= 0 || decl > self->pools.ndecls) return;
     self->pools.decls[decl - 1].is_method = is_method;
 }
-/* Struct rows (`ct_tstruct`): the three vptr facts are copied together, in
+/* Struct rows (`Tstruct`): the three vptr facts are copied together, in
    the same order the symbol table records them. */
     pub void tmod_struct_set_ownership(int srow, int uses_drop,
                                    int uses_handback, int has_drop_impl)
@@ -645,7 +645,7 @@ pub int tir_type_intern(const char *spelling,
     if (self->pools.ntypes >= CAP_LIMIT) return -1;
     if (TModule::tir_reserve((void **)&self->pools.types,
                     &self->pools.tcap, self->pools.ntypes + 1,
-                    (int)sizeof(struct ct_ttype)) != 0) return -1;
+                    (int)sizeof(struct Ttype)) != 0) return -1;
     free_param = TModule::tir_free_param(spelling);
     kind = TModule::tir_type_kind(spelling, free_param);
     cs = source::InternNs::intern(spelling);
@@ -732,7 +732,7 @@ pub int tmod_type(const char *spelling, int in_template)
    holds `struct TModule *m` calls `m->...` and never receives a mutable
    record shell. */
 impl TModule {
-    pub void tmod_mark(struct ct_tmark *out)
+    pub void tmod_mark(struct Tmark *out)
 {
     if (!out) return;
     out->ndecls = self->pools.ndecls;
@@ -831,7 +831,7 @@ impl TModule {
     int slot, id;
 
     if (TModule::tir_reserve((void **)&self->pools.units, &self->pools.ucap, self->pools.nunits + 1,
-                    (int)sizeof(struct ct_tunit)) != 0) return -1;
+                    (int)sizeof(struct Tunit)) != 0) return -1;
     slot = self->pools.nunits;
     id = slot + 1;
     self->pools.units[slot].name = name ? name : "";
@@ -843,7 +843,7 @@ impl TModule {
 }
     pub int tmod_unit_add_import(int unit, const char *name)
 {
-    struct ct_tunit *u;
+    struct Tunit *u;
 
     if (unit <= 0 || unit > self->pools.nunits) return -1;
     u = &self->pools.units[unit - 1];
@@ -856,7 +856,7 @@ impl TModule {
 }
     pub int tmod_unit_add_decl(int unit, int decl)
 {
-    struct ct_tunit *u;
+    struct Tunit *u;
 
     if (unit <= 0 || unit > self->pools.nunits) return -1;
     u = &self->pools.units[unit - 1];
@@ -872,7 +872,7 @@ impl TModule {
     int slot, id;
 
     if (TModule::tir_reserve((void **)&self->pools.decls, &self->pools.dcap, self->pools.ndecls + 1,
-                    (int)sizeof(struct ct_tdecl)) != 0) return -1;
+                    (int)sizeof(struct Tdecl)) != 0) return -1;
     slot = self->pools.ndecls;
     id = slot + 1;
     self->pools.decls[slot].id = id;
@@ -887,7 +887,7 @@ impl TModule {
 }
     pub int tmod_decl_add_param(int decl, int type)
 {
-    struct ct_tdecl *d;
+    struct Tdecl *d;
 
     if (decl <= 0 || decl > self->pools.ndecls) return -1;
     d = &self->pools.decls[decl - 1];
@@ -899,7 +899,7 @@ impl TModule {
 }
     pub int tmod_decl_add_trait(int decl, int trait)
 {
-    struct ct_tdecl *d;
+    struct Tdecl *d;
 
     if (decl <= 0 || decl > self->pools.ndecls) return -1;
     d = &self->pools.decls[decl - 1];
@@ -919,7 +919,7 @@ impl TModule {
     int slot, id;
 
     if (TModule::tir_reserve((void **)&self->pools.exprs, &self->pools.ecap, self->pools.nexprs + 1,
-                    (int)sizeof(struct ct_texpr)) != 0) return -1;
+                    (int)sizeof(struct Texpr)) != 0) return -1;
     slot = self->pools.nexprs;
     id = slot + 1;
     self->pools.exprs[slot].id = id;
@@ -932,7 +932,7 @@ impl TModule {
 }
     pub int tmod_expr_add_kid(int expr, int kid)
 {
-    struct ct_texpr *e;
+    struct Texpr *e;
 
     if (expr <= 0 || expr > self->pools.nexprs) return -1;
     e = &self->pools.exprs[expr - 1];
@@ -948,7 +948,7 @@ impl TModule {
     int slot, id;
 
     if (TModule::tir_reserve((void **)&self->pools.stmts, &self->pools.scap, self->pools.nstmts + 1,
-                    (int)sizeof(struct ct_tstmt)) != 0) return -1;
+                    (int)sizeof(struct Tstmt)) != 0) return -1;
     slot = self->pools.nstmts;
     id = slot + 1;
     self->pools.stmts[slot].id = id;
@@ -962,7 +962,7 @@ impl TModule {
 }
     pub int tmod_stmt_add_kid(int stmt, int kid)
 {
-    struct ct_tstmt *s;
+    struct Tstmt *s;
 
     if (stmt <= 0 || stmt > self->pools.nstmts) return -1;
     s = &self->pools.stmts[stmt - 1];
@@ -977,7 +977,7 @@ impl TModule {
     int slot, id;
 
     if (TModule::tir_reserve((void **)&self->body.scopes, &self->body.sccap, self->body.nscopes + 1,
-                    (int)sizeof(struct ct_tscope)) != 0) return -1;
+                    (int)sizeof(struct Tscope)) != 0) return -1;
     slot = self->body.nscopes;
     id = slot + 1;
     self->body.scopes[slot].id = id;
@@ -989,14 +989,14 @@ impl TModule {
     pub int tmod_scope_add_var(int scope, const char *name,
                            int type, int ownkind, int decl, int is_param)
 {
-    struct ct_tscope *s;
+    struct Tscope *s;
     int slot, id;
     const char *pooled;
 
     if (scope <= 0 || scope > self->body.nscopes) return -1;
     if (self->body.nvars >= CAP_LIMIT) return -1;
     if (TModule::tir_reserve((void **)&self->body.vars, &self->body.vcap, self->body.nvars + 1,
-                    (int)sizeof(struct ct_tvar)) != 0) return -1;
+                    (int)sizeof(struct Tvar)) != 0) return -1;
     s = &self->body.scopes[scope - 1];
     if (TModule::tir_reserve((void **)&s->vars, &s->vcap, s->nvars + 1,
                     (int)sizeof(int)) != 0) return -1;
@@ -1019,12 +1019,12 @@ impl TModule {
     pub int tmod_scope_add_cleanup(int scope, int kind, int body,
                                int on_error, int file, struct Pos srcpos)
 {
-    struct ct_tscope *s;
+    struct Tscope *s;
     int slot, id;
 
     if (scope <= 0 || scope > self->body.nscopes) return -1;
     if (TModule::tir_reserve((void **)&self->body.cleanups, &self->body.ccap, self->body.ncleanups + 1,
-                    (int)sizeof(struct ct_tcleanup)) != 0) return -1;
+                    (int)sizeof(struct Tcleanup)) != 0) return -1;
     s = &self->body.scopes[scope - 1];
     if (TModule::tir_reserve((void **)&s->cleanups, &s->ccap, s->ncleanups + 1,
                     (int)sizeof(int)) != 0) return -1;
@@ -1053,7 +1053,7 @@ impl TModule {
 
     if (self->body.ninsts >= CAP_LIMIT) return -1;
     if (TModule::tir_reserve((void **)&self->body.insts, &self->body.icap, self->body.ninsts + 1,
-                    (int)sizeof(struct ct_tinst)) != 0) return -1;
+                    (int)sizeof(struct Tinst)) != 0) return -1;
     slot = self->body.ninsts;
     id = slot + 1;
     self->body.insts[slot].id = id;
@@ -1064,7 +1064,7 @@ impl TModule {
 }
     pub int tmod_inst_add_arg(int inst, int type)
 {
-    struct ct_tinst *r;
+    struct Tinst *r;
 
     if (inst <= 0 || inst > self->body.ninsts) return -1;
     r = &self->body.insts[inst - 1];
@@ -1076,7 +1076,7 @@ impl TModule {
 }
     pub int tmod_inst_add_member(int inst, int member)
 {
-    struct ct_tinst *r;
+    struct Tinst *r;
 
     if (inst <= 0 || inst > self->body.ninsts) return -1;
     r = &self->body.insts[inst - 1];
@@ -1093,7 +1093,7 @@ impl TModule {
     const char *pooled;
 
     if (TModule::tir_reserve((void **)&self->body.members, &self->body.mcap, self->body.nmembers + 1,
-                    (int)sizeof(struct ct_tmember)) != 0) return -1;
+                    (int)sizeof(struct Tmember)) != 0) return -1;
     pooled = source::InternNs::intern(name ? name : "");
     if (!pooled) return -1;
     slot = self->body.nmembers;
@@ -1124,7 +1124,7 @@ impl TModule {
     const char *pooled;
 
     if (TModule::tir_reserve((void **)&self->adt.structs, &self->adt.stcap, self->adt.nstructs + 1,
-                    (int)sizeof(struct ct_tstruct)) != 0) return -1;
+                    (int)sizeof(struct Tstruct)) != 0) return -1;
     pooled = source::InternNs::intern(name ? name : "");
     if (!pooled) return -1;
     slot = self->adt.nstructs;
@@ -1137,7 +1137,7 @@ impl TModule {
 }
     pub int tmod_struct_add_use(int srow, const char *use)
 {
-    struct ct_tstruct *s;
+    struct Tstruct *s;
     const char *pooled;
 
     if (srow <= 0 || srow > self->adt.nstructs) return -1;
@@ -1153,13 +1153,13 @@ impl TModule {
     pub int tmod_struct_add_field(int srow, const char *name,
                               const char *type, const char *dims)
 {
-    struct ct_tstruct *s;
+    struct Tstruct *s;
     const char *pn, *pt, *pd;
 
     if (srow <= 0 || srow > self->adt.nstructs) return -1;
     s = &self->adt.structs[srow - 1];
     if (TModule::tir_reserve((void **)&s->fields, &s->fcap, s->nfields + 1,
-                    (int)sizeof(struct ct_tfieldinfo)) != 0) return -1;
+                    (int)sizeof(struct Tfieldinfo)) != 0) return -1;
     pn = source::InternNs::intern(name ? name : "");
     pt = source::InternNs::intern(type ? type : "");
     pd = source::InternNs::intern(dims ? dims : "");
@@ -1185,7 +1185,7 @@ impl TModule {
     const char *pn, *pf;
 
     if (TModule::tir_reserve((void **)&self->adt.adts, &self->adt.adcap, self->adt.nadts + 1,
-                    (int)sizeof(struct ct_tadt)) != 0) return -1;
+                    (int)sizeof(struct Tadt)) != 0) return -1;
     pn = source::InternNs::intern(name ? name : "");
     pf = source::InternNs::intern(full ? full : "");
     if (!pn || !pf) return -1;
@@ -1200,13 +1200,13 @@ impl TModule {
     pub int adt_view_add_variant(int adt, const char *name,
                              const char *cname)
 {
-    struct ct_tadt *a;
+    struct Tadt *a;
     const char *pn, *pc;
 
     if (adt <= 0 || adt > self->adt.nadts) return -1;
     a = &self->adt.adts[adt - 1];
     if (TModule::tir_reserve((void **)&a->variants, &a->vcap, a->nvariants + 1,
-                    (int)sizeof(struct ct_tadvariant)) != 0) return -1;
+                    (int)sizeof(struct Tadvariant)) != 0) return -1;
     pn = source::InternNs::intern(name ? name : "");
     pc = source::InternNs::intern(cname ? cname : "");
     if (!pn || !pc) return -1;
@@ -1218,8 +1218,8 @@ impl TModule {
     pub int adt_view_add_field(int adt, int variant,
                            const char *name, const char *type)
 {
-    struct ct_tadt *a;
-    struct ct_tadvariant *v;
+    struct Tadt *a;
+    struct Tadvariant *v;
     const char *pn, *pt;
 
     if (adt <= 0 || adt > self->adt.nadts) return -1;
@@ -1227,7 +1227,7 @@ impl TModule {
     if (variant < 0 || variant >= a->nvariants) return -1;
     v = &a->variants[variant];
     if (TModule::tir_reserve((void **)&v->fields, &v->fcap, v->nfields + 1,
-                    (int)sizeof(struct ct_tadtfield)) != 0) return -1;
+                    (int)sizeof(struct Tadtfield)) != 0) return -1;
     pn = source::InternNs::intern(name ? name : "");
     pt = source::InternNs::intern(type ? type : "");
     if (!pn || !pt) return -1;
@@ -1253,7 +1253,7 @@ impl TModule {
     const char *pooled;
 
     if (TModule::tir_reserve((void **)&self->adt.roots, &self->adt.rcap, self->adt.nroots + 1,
-                    (int)sizeof(struct ct_troot)) != 0) return -1;
+                    (int)sizeof(struct Troot)) != 0) return -1;
     pooled = source::InternNs::intern(name ? name : "");
     if (!pooled) return -1;
     slot = self->adt.nroots;

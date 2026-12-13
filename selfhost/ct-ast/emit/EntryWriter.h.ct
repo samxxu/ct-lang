@@ -2044,7 +2044,7 @@ impl EntryPlanOps for EntryWriter {
                     if (bn == n) { skip = 1; break; }
             }
             if (skip) continue;
-            if (strcmp((*self->arena->node(n)).text2, "ct_buf") == 0
+            if (strcmp((*self->arena->node(n)).text2, "Buf") == 0
                 || strcmp((*self->arena->node(n)).text2, "Vec") == 0
                 || strcmp((*self->arena->node(n)).text2, "Map") == 0
                 || strcmp((*self->arena->node(n)).text2, "MapEntry") == 0

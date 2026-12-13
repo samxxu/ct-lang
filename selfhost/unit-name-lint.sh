@@ -100,7 +100,7 @@ check_file() {
     # object only through functions.
     declared=$(sed -nE 's/^(pub )?(struct|union|enum) ([A-Za-z_][A-Za-z0-9_]*)[^(;{]*[;{].*/\3/p' "$f" \
         | LC_ALL=C sort -u \
-        | grep -vE '^(ct_|MapEntry$)' || true)
+        | grep -vE '^(ct_|MapEntry$|StrHdr$|Buf$|BoxHdr$)' || true)
     mentioned=$(sed -nE 's/^(pub )?(struct|union|enum) ([A-Za-z_][A-Za-z0-9_]*).*/\3/p' "$f" \
         | LC_ALL=C sort -u || true)
     names=$declared
