@@ -15,6 +15,7 @@
 - ct-ast 丢弃源码注释；
 - 生成 C 只有 banner，逐语句 `#line` 覆盖不完整；
 - 调试器难以把生成 C 映射回 `.ct`。
+- 2026-12-13 bootstrap 审计补充实例（[处置文档](../../docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md) R-3）：仅顶部一条 `#line 1` + ~550 行前置声明使 GCC 行号整体漂移——`StmtMatch.c:1044` 被报为 `StmtMatch.h.ct:1022`、`EmitWriters.c:6149/6260` 被报为 `.h.ct:6117/6228`，诊断与调试映射双重失真。
 
 ## 2 目标
 

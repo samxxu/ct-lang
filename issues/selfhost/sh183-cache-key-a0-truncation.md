@@ -1,0 +1,36 @@
+# SH-183 · Cache key `" A0"` 中段截断导致陈旧缓存命中
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | build / Cache |
+| 严重度 | **P1**（正确性：陈旧缓存命中） |
+| 状态 | **open** |
+| 窗口 | **审计快赢包**（GATE-SEC 窗前置段，见 §5.2；USER 批 2026-12-13，[D-094](../../docs/decisions/D-094.md)） |
+| 锚点 | `v1.7.11` worktree，2026-12-13 |
+| 来源 | [bootstrap C 审计处置](../../docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md) R-4（外部报告 P1-4，本地复核确认） |
+
+## 现象
+
+`bootstrap/ct-ast/Cache.c:600`（上游 `selfhost/ct-ast/build/Cache.h.ct`）：
+
+```c
+amp = strstr(buf, " A0");
+if (amp) { (*amp) = 0; w -= 3; }
+```
+
+`keep == 0` 时用 `strstr` 从头扫描截去 `" A0"` 尾注；但 `nsroot` 和 `path`
+在格式串里先于尾注出现。路径中任意位置含子串 `" A0"`（如 `/work/Rev A0/app.ct`）
+会把 key 从路径中间截断，丢掉后续 `S<mtime.size>`、`I<imports>`、`K<dep>` 字段，
+造成不同输入命中同一 key 的**陈旧缓存**。
+
+## 修复方向
+
+- `keep == 0` 时直接从 `snprintf` 格式串省略 `" A%lu"`；或
+- 从尾部截断（`buf + w - 3`），不从头部扫描。
+
+## 验收
+
+- 正例：路径含 `" A0"` 的构建→修改依赖→重建，缓存必须失效重算；
+- 路径不含 `" A0"` 时行为与现状逐字节一致；
+- 上游 `.ct` 修改后经 [gen-seed.sh](../../selfhost/gen-seed.sh) 再生成，禁手改 `bootstrap/ct-ast/`；
+- `check-all` 绿；seed 两轮逐字节。
