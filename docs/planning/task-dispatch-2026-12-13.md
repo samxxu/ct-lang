@@ -15,6 +15,9 @@
 | **D-4** | **SH-182 修复小窗**：S3 收口后、S4 开工前（2–3 天）——trait impl 自递归 + static-call 接收者两条解析限制 + 正/负例 + seed 重钉 | 两片段可编译；`check-ast` 0 failed；seed 两轮逐字节（[SH-182](../../issues/selfhost/sh182-method-resolution-limits.md)） |
 | **D-5** | **CI-22/23**：12-15～17 窗修复发布链 + 负例 | 红/绿证 + 负例（[CI-22](../../issues/ci/ci-22-release-pipeline.md) / [CI-23](../../issues/ci/ci-23-installer-seed-manifest.md)） |
 | **D-6** | 之后按 §2 源码线队列**串行**执行；每项收口 = 红→绿证 + 独立 PATCH（V-3，`1.7.13` 起）+ 推送 | 每卡验收节 |
+| **D-7** | **SH-193 g1 残留收口**：free_fn/type_level 双门禁 5+1 违规清零或合法 pin（D-1 后立即，随 S4 批次尾；不得为清红宽基线） | 双门禁官方口径绿；check-ast 0 failed（[SH-193](../../issues/selfhost/sh193-g1-residual-closeout.md)，[D-095](../decisions/D-095.md)） |
+| **D-8** | **SH-194 libc 棘轮门禁**（01-22～24，`tools/` 线）：基线以官方 grep 口径上线时点实测重 pin（外部报告 `free(` 1,057 与官方 632 不符，勿用） | 注入负例红、上线全绿；selftest 5 夹具（[SH-194](../../issues/selfhost/sh194-libc-ratchet-gate.md)） |
+| **D-9** | **致 OO 会话**：S4-01 任务板行"基线 D-094"编号撞车（D-094 已被审计决策占用）——基线裁定另立 **D-096** 落档并在任务板改引；此后批次卡验收清单**必须含 g1 双门禁** | D-096 落档；任务板改引（[D-095](../decisions/D-095.md) §2.4/2.5） |
 
 ## §2 已排期任务全景
 
@@ -23,6 +26,7 @@
 | 窗口 | 任务 | 卡 |
 | --- | --- | --- |
 | 现在 | S3 收口（D-1） | — |
+| D-1 后、S4 尾 | SH-193 g1 残留收口（D-7） | [SH-193](../../issues/selfhost/sh193-g1-residual-closeout.md) |
 | S3 收口后、S4 开工前 | SH-182 修复小窗（D-4） | [SH-182](../../issues/selfhost/sh182-method-resolution-limits.md) |
 | 12-15～17 | CI-22/23 修复 + 负例（D-5） | CI-22/CI-23 |
 | 12-18～31 | **MEM-OWN M1**：SH-165/166 + SH-155 残留（REV 顺带确认开工） | SH-165/166/155 |
@@ -52,7 +56,7 @@
 | 01-12～16 | DOC-86 README 0.8.8 重写；TEST-28 全评审一致性复核 | DOC/REQ；REV |
 | 01-19～23 | B2/A2（critical-fix 链；见 §4 缺口登记） | DEV |
 | 01-19～24 | **ARCH ADR 清账窗**；**01-24 硬闸**（溢出顺延 S7 后） | ARCH |
-| 01-22～24 | SH-177 SHA collect exclusions（`tools/` 线） | DEV |
+| 01-22～24 | SH-177 SHA collect exclusions（`tools/` 线）；**SH-194 libc 棘轮门禁同窗**（D-8） | DEV |
 | 01-27～02-06 | SH-178/179/180 六状态域设计（ARCH，不滑动）+ LANG-62 诊断设计（REQ/AN） | ARCH；REQ/AN |
 
 ## §3 未排期任务全景（触发 / 外部 / backlog）
@@ -62,6 +66,7 @@
 | SH-190 scratch 无界增长 | DEV 受控容器复现定性（D-2） | SH-190 |
 | SH-191 GCC12 `-Wformat-truncation` | CI GCC 12 job 或容器复核（D-3） | SH-191 |
 | SH-192 codegen hygiene | 随 SH-189 顺手项或 S7 后清账 | SH-192 |
+| SH-195 狗粮化 D2/D3/D4 剩余 | S7 后队列（2027-07-06 起与 LANG-62 并列定序）；SH-194 棘轮先行冻结存量 | [SH-195](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md) |
 | SH-181 strict 边界测试助手 | [D-091](../decisions/D-091.md) 条件式（REV 裁决③处置） | SH-181 |
 | LANG-66 TypeId 图 | [D-088](../decisions/D-088.md) 触发条件 | LANG-66 |
 | LANG-69 DX 工具链 | [D-089](../decisions/D-089.md) 触发条件 | LANG-69 |
