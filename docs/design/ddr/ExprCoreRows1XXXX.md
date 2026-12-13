@@ -22,9 +22,9 @@
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ExprCoreNs -> ExprCoreNs。
 
-## ct_ExprModes
+## ExprModes
 
-类型：ct_ExprModes
+类型：ExprModes
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：row
 责任：ExprModes 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：int *build_mode, int *types_mode, int *check_mode 等 9 字段。
@@ -40,11 +40,11 @@ C 名映射：ExprCoreNs -> ExprCoreNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprCoreNs。
 结构后果：字段保持：int *build_mode; int *types_mode; int *check_mode; int cur_unit; int c_strict; const char **ucalls; int *ucall_lines; int nucalls; int ucallcap。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ExprModes -> ct_ExprModes。
+C 名映射：ExprModes -> ExprModes。
 
-## ct_ExprSlices
+## ExprSlices
 
-类型：ct_ExprSlices
+类型：ExprSlices
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：row
 责任：ExprSlices 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct ct_ExprStaticType *static_type, struct ct_ExprTypeParse *type_parse, struct ct_ExprInstantiate *instantiate 等 15 字段。
@@ -60,11 +60,11 @@ C 名映射：ct_ExprModes -> ct_ExprModes。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprCoreNs。
 结构后果：字段保持：struct ct_ExprStaticType *static_type; struct ct_ExprTypeParse *type_parse; struct ct_ExprInstantiate *instantiate; struct ExprCallCheck *call_check; struct ct_ExprClosure *closure; struct ct_ExprSubscript *subscript; struct ct_ExprOptional *optional; struct ExprAdtCtor *adt_ctor; struct ct_ExprTypes *types; struct ct_ExprTemplate *tmpl; struct ct_ExprConvert *conv; struct ct_ExprScan *scan; struct ct_ExprAtom *atom; struct ct_ExprPostfix *postfix; struct ct_ExprChain *chain。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ExprSlices -> ct_ExprSlices。
+C 名映射：ExprSlices -> ExprSlices。
 
-## ct_ExprTables
+## ExprTables
 
-类型：ct_ExprTables
+类型：ExprTables
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：row
 责任：ExprTables 位于 selfhost/ct-ast/grammar/ExprCore.h.ct；字段：const char **cur_func, struct Call **calls, int *ncalls 等 6 字段。
@@ -80,7 +80,7 @@ C 名映射：ct_ExprSlices -> ct_ExprSlices。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprCoreNs。
 结构后果：字段保持：const char **cur_func; struct Call **calls; int *ncalls; int *callcap; struct MapTable **maps; int *nmaps。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ExprTables -> ct_ExprTables。
+C 名映射：ExprTables -> ExprTables。
 
 ## ct_ExprWire
 

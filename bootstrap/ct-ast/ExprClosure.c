@@ -219,7 +219,7 @@ struct grammar_ExprTypeText;
 struct grammar_ct_ExprTypeTextNs;
 struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
-struct grammar_ct_ExprPureNs;
+struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
@@ -243,19 +243,19 @@ struct grammar_ct_ExprScan;
 struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
-struct grammar_ct_ExprSlices;
+struct grammar_ExprSlices;
 struct grammar_ct_ExprWire;
-struct grammar_ct_ExprTables;
-struct grammar_ct_ExprModes;
+struct grammar_ExprTables;
+struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
-struct grammar_ct_ExprSubscriptNs;
-struct grammar_ct_ExprSubscriptLookupNs;
+struct grammar_ExprSubscriptNs;
+struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
-struct grammar_ct_ExprStaticTypeNs;
-struct grammar_ct_ExprNs;
+struct grammar_ExprStaticTypeNs;
+struct grammar_ExprNs;
 struct semantics_TypeCheck;
 struct emit_EmitTextNs;
 struct emit_EmitterText;
@@ -1080,7 +1080,7 @@ int ct_grammar_Expr_closure_capture_add(struct grammar_Expr *self, int ci, int v
         snprintf(msg, sizeof(msg), "a closure cannot capture the slice '%s' (a view cannot outlive its array)", name);
         return ct_grammar_Expr_closure_capture_error(_self, line, msg);
     }
-    if (ct_grammar_ct_ExprPureNs_closure_capture_index(c, name) >= 0)     {
+    if (ct_grammar_ExprPureNs_closure_capture_index(c, name) >= 0)     {
         return 0;
     }
     if (c->ncap >= 16)     {
@@ -1256,17 +1256,17 @@ int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *self, int ci, int n
         if (nd->kind == N_CLOSURE)         {
             continue;
         }
-        if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ct_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
+        if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
             int _ct_retval61 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
             return _ct_retval61;
         }
-        if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ct_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
+        if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
             int _ct_retval62 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
             return _ct_retval62;
         }
-        if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ct_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
+        if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
             int _ct_retval63 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "the address of a captured variable cannot be taken inside a closure");
             return _ct_retval63;

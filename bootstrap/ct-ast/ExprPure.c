@@ -135,7 +135,7 @@ struct grammar_ExprTypeText;
 struct grammar_ct_ExprTypeTextNs;
 struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
-struct grammar_ct_ExprPureNs;
+struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
@@ -159,19 +159,19 @@ struct grammar_ct_ExprScan;
 struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
-struct grammar_ct_ExprSlices;
+struct grammar_ExprSlices;
 struct grammar_ct_ExprWire;
-struct grammar_ct_ExprTables;
-struct grammar_ct_ExprModes;
+struct grammar_ExprTables;
+struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
-struct grammar_ct_ExprSubscriptNs;
-struct grammar_ct_ExprSubscriptLookupNs;
+struct grammar_ExprSubscriptNs;
+struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
-struct grammar_ct_ExprStaticTypeNs;
-struct grammar_ct_ExprNs;
+struct grammar_ExprStaticTypeNs;
+struct grammar_ExprNs;
 struct semantics_TypeCheck;
 struct emit_EmitTextNs;
 struct emit_EmitterText;
@@ -546,19 +546,19 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-int ct_grammar_ct_ExprPureNs_arg_count(struct ast_Arena * a, int first);
-int ct_grammar_ct_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts);
-int ct_grammar_ct_ExprPureNs_is_range_index(struct ast_Arena * a, int n);
-int ct_grammar_ct_ExprPureNs_closure_capture_index(struct symbols_Closure * c, const char * name);
-const char * ct_grammar_ct_ExprPureNs_bind_conv_key_text(const char * in);
-void ct_grammar_ct_ExprPureNs_bind_conv_key(const char * in, char * out, int cap);
-int ct_grammar_ct_ExprPureNs_bind_conv_on();
-int ct_grammar_ct_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char * type);
-int ct_grammar_ct_ExprPureNs_bplus_space(int c);
-int ct_grammar_ct_ExprPureNs_bplus_id(int c);
-const char * ct_grammar_ct_ExprPureNs_bplus_lit_type_text(const char * s, int n, int * is_zero);
+int ct_grammar_ExprPureNs_arg_count(struct ast_Arena * a, int first);
+int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts);
+int ct_grammar_ExprPureNs_is_range_index(struct ast_Arena * a, int n);
+int ct_grammar_ExprPureNs_closure_capture_index(struct symbols_Closure * c, const char * name);
+const char * ct_grammar_ExprPureNs_bind_conv_key_text(const char * in);
+void ct_grammar_ExprPureNs_bind_conv_key(const char * in, char * out, int cap);
+int ct_grammar_ExprPureNs_bind_conv_on();
+int ct_grammar_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char * type);
+int ct_grammar_ExprPureNs_bplus_space(int c);
+int ct_grammar_ExprPureNs_bplus_id(int c);
+const char * ct_grammar_ExprPureNs_bplus_lit_type_text(const char * s, int n, int * is_zero);
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:48 */
-int ct_grammar_ct_ExprPureNs_arg_count(struct ast_Arena * a, int first) {
+int ct_grammar_ExprPureNs_arg_count(struct ast_Arena * a, int first) {
     int c = 0;
     while (first > 0)     {
         c++;
@@ -568,7 +568,7 @@ int ct_grammar_ct_ExprPureNs_arg_count(struct ast_Arena * a, int first) {
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:58 */
-int ct_grammar_ct_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
+int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
     int p = (ct_lex_TokenStream_tokstart(ts) + 1);
     int depth = 0;
     while (ct_lex_TokenStream_src(ts)[p])     {
@@ -640,12 +640,12 @@ int ct_grammar_ct_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:97 */
-int ct_grammar_ct_ExprPureNs_is_range_index(struct ast_Arena * a, int n) {
+int ct_grammar_ExprPureNs_is_range_index(struct ast_Arena * a, int n) {
     return (((n >= 0) && ((*ct_ast_Arena_node(a, n)).kind == N_VAR)) && (strcmp((*ct_ast_Arena_node(a, n)).text2, "$") == 0));
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:102 */
-int ct_grammar_ct_ExprPureNs_closure_capture_index(struct symbols_Closure * c, const char * name) {
+int ct_grammar_ExprPureNs_closure_capture_index(struct symbols_Closure * c, const char * name) {
     int i;
     for (i = 0; i < c->ncap; i++)     {
         if (strcmp(c->cap_name[i], name) == 0)         {
@@ -656,7 +656,7 @@ int ct_grammar_ct_ExprPureNs_closure_capture_index(struct symbols_Closure * c, c
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:111 */
-const char * ct_grammar_ct_ExprPureNs_bind_conv_key_text(const char * in) {
+const char * ct_grammar_ExprPureNs_bind_conv_key_text(const char * in) {
     const char * k = ct_symbols_ct_TypeInstNs_type_key_low(in);
     if ((!k))     {
         return (const char *)(0);
@@ -674,8 +674,8 @@ const char * ct_grammar_ct_ExprPureNs_bind_conv_key_text(const char * in) {
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:122 */
-void ct_grammar_ct_ExprPureNs_bind_conv_key(const char * in, char * out, int cap) {
-    const char * k = ct_grammar_ct_ExprPureNs_bind_conv_key_text(in);
+void ct_grammar_ExprPureNs_bind_conv_key(const char * in, char * out, int cap) {
+    const char * k = ct_grammar_ExprPureNs_bind_conv_key_text(in);
     if ((!k))     {
         if (cap > 0)         {
             out[0] = 0;
@@ -686,13 +686,13 @@ void ct_grammar_ct_ExprPureNs_bind_conv_key(const char * in, char * out, int cap
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:133 */
-int ct_grammar_ct_ExprPureNs_bind_conv_on() {
+int ct_grammar_ExprPureNs_bind_conv_on() {
     const char * v = getenv("CT_BINDING_CONVERSION");
     return (!(v && (strcmp(v, "0") == 0)));
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:139 */
-int ct_grammar_ct_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char * type) {
+int ct_grammar_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char * type) {
     const char * base;
     int inst;
     int ti;
@@ -726,17 +726,17 @@ int ct_grammar_ct_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * s
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:165 */
-int ct_grammar_ct_ExprPureNs_bplus_space(int c) {
+int ct_grammar_ExprPureNs_bplus_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\n')) || (c == '\r'));
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:170 */
-int ct_grammar_ct_ExprPureNs_bplus_id(int c) {
+int ct_grammar_ExprPureNs_bplus_id(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:176 */
-const char * ct_grammar_ct_ExprPureNs_bplus_lit_type_text(const char * s, int n, int * is_zero) {
+const char * ct_grammar_ExprPureNs_bplus_lit_type_text(const char * s, int n, int * is_zero) {
     int i;
     int j;
     int digits;

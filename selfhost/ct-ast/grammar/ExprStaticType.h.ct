@@ -443,10 +443,10 @@ pub const char *ctype_slice_range( int n, int *array_depth, int depth){
    fields. */
 static struct ct_ExprStaticType g_expr_static_type;
 
-pub struct ct_ExprStaticTypeNs {
+pub struct ExprStaticTypeNs {
 }
 
-impl ct_ExprStaticTypeNs {
+impl ExprStaticTypeNs {
     pub static struct ct_ExprStaticType *host()
     {
         return &g_expr_static_type;
@@ -1280,10 +1280,10 @@ impl ExprStaticTypeFnptrOps for ct_ExprStaticType {
         if (!formal || !strstr(formal, "(*)")) return 0;
         actual = self->e->slices.static_type->expr_fnptr_sig(e);
         if (!actual) return 0;
-        if (!ct_ExprStaticTypeNs::fnptr_sig_parts(formal, &fret, &fps)) return 0;
-        if (!ct_ExprStaticTypeNs::fnptr_sig_parts(actual, &aret, &aps)) return 0;
-        fn = ct_ExprStaticTypeNs::fnptr_param_count(fps);
-        an = ct_ExprStaticTypeNs::fnptr_param_count(aps);
+        if (!ExprStaticTypeNs::fnptr_sig_parts(formal, &fret, &fps)) return 0;
+        if (!ExprStaticTypeNs::fnptr_sig_parts(actual, &aret, &aps)) return 0;
+        fn = ExprStaticTypeNs::fnptr_param_count(fps);
+        an = ExprStaticTypeNs::fnptr_param_count(aps);
         if (fn != an)
             return diag::DiagBanner::sem_error(srcpos,
                 source::ct_internf(

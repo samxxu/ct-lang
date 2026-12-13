@@ -41,10 +41,10 @@ pub struct ExprPure {
 /* REF-3c O7.7: the pure helpers are stateless over their arguments, so
    they live on an explicit static-only namespace. no-state: the namespace
    has no fields. */
-pub struct ct_ExprPureNs {
+pub struct ExprPureNs {
 }
 
-impl ct_ExprPureNs {
+impl ExprPureNs {
     pub static int arg_count(struct Arena *a, int first)
     {
         int c = 0;
@@ -121,7 +121,7 @@ impl ct_ExprPureNs {
 
     pub static void bind_conv_key(const char *in, char *out, int cap)
     {
-        const char *k = ct_ExprPureNs::bind_conv_key_text(in);
+        const char *k = ExprPureNs::bind_conv_key_text(in);
 
         if (!k) {
             if (cap > 0) out[0] = 0;

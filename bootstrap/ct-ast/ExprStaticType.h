@@ -160,7 +160,7 @@ struct grammar_ExprTypeText;
 struct grammar_ct_ExprTypeTextNs;
 struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
-struct grammar_ct_ExprPureNs;
+struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
@@ -184,19 +184,19 @@ struct grammar_ct_ExprScan;
 struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
-struct grammar_ct_ExprSlices;
+struct grammar_ExprSlices;
 struct grammar_ct_ExprWire;
-struct grammar_ct_ExprTables;
-struct grammar_ct_ExprModes;
+struct grammar_ExprTables;
+struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
-struct grammar_ct_ExprSubscriptNs;
-struct grammar_ct_ExprSubscriptLookupNs;
+struct grammar_ExprSubscriptNs;
+struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
-struct grammar_ct_ExprStaticTypeNs;
-struct grammar_ct_ExprNs;
+struct grammar_ExprStaticTypeNs;
+struct grammar_ExprNs;
 struct semantics_TypeCheck;
 struct emit_EmitTextNs;
 struct emit_EmitterText;
@@ -574,7 +574,7 @@ extern const struct grammar_ExprStaticType_vtbl ct_grammar_ct_ExprStaticType_gra
 extern const struct grammar_ExprStaticTypeCtypeOps_vtbl ct_grammar_ct_ExprStaticType_grammar_ExprStaticTypeCtypeOps_vtable;
 extern const struct grammar_ExprStaticTypeFnptrOps_vtbl ct_grammar_ct_ExprStaticType_grammar_ExprStaticTypeFnptrOps_vtable;
 
-struct grammar_ct_ExprStaticTypeNs {
+struct grammar_ExprStaticTypeNs {
 };
 int ct_grammar_Expr_expr_generic_token(struct grammar_Expr *);
 const char * ct_grammar_Expr_ctype_adtctor(struct grammar_Expr *, int n, int * array_depth, int depth);
@@ -590,8 +590,8 @@ const char * ct_grammar_Expr_ctype_mcall(struct grammar_Expr *, int n, int * arr
 const char * ct_grammar_Expr_ctype_slice_index(struct grammar_Expr *, int n, int * array_depth, int depth);
 const char * ct_grammar_Expr_ctype_slice_get(struct grammar_Expr *, int n, int * array_depth, int depth);
 const char * ct_grammar_Expr_ctype_slice_range(struct grammar_Expr *, int n, int * array_depth, int depth);
-struct grammar_ct_ExprStaticType * ct_grammar_ct_ExprStaticTypeNs_host();
-int ct_grammar_ct_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * ret, const char * * params);
-int ct_grammar_ct_ExprStaticTypeNs_fnptr_param_count(const char * ps);
+struct grammar_ct_ExprStaticType * ct_grammar_ExprStaticTypeNs_host();
+int ct_grammar_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * ret, const char * * params);
+int ct_grammar_ExprStaticTypeNs_fnptr_param_count(const char * ps);
 
 #endif

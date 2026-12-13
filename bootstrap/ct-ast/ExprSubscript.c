@@ -222,7 +222,7 @@ struct grammar_ExprTypeText;
 struct grammar_ct_ExprTypeTextNs;
 struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
-struct grammar_ct_ExprPureNs;
+struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
@@ -246,19 +246,19 @@ struct grammar_ct_ExprScan;
 struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
-struct grammar_ct_ExprSlices;
+struct grammar_ExprSlices;
 struct grammar_ct_ExprWire;
-struct grammar_ct_ExprTables;
-struct grammar_ct_ExprModes;
+struct grammar_ExprTables;
+struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
-struct grammar_ct_ExprSubscriptNs;
-struct grammar_ct_ExprSubscriptLookupNs;
+struct grammar_ExprSubscriptNs;
+struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
-struct grammar_ct_ExprStaticTypeNs;
-struct grammar_ct_ExprNs;
+struct grammar_ExprStaticTypeNs;
+struct grammar_ExprNs;
 struct semantics_TypeCheck;
 struct emit_EmitTextNs;
 struct emit_EmitterText;
@@ -634,20 +634,20 @@ struct cli_Driver;
 struct MainNs;
 const struct grammar_ExprSubscript_vtbl ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_vtable;
 
-struct grammar_ct_ExprSubscript * ct_grammar_ct_ExprSubscriptNs_host();
-int ct_grammar_ct_ExprSubscriptNs_ci_param_count(struct grammar_Expr * host, int m);
-const char * ct_grammar_ct_ExprSubscriptNs_ci_subst_type(struct grammar_Expr * host, const char * bty, int row, const char * type);
-const char * ct_grammar_ct_ExprSubscriptNs_ci_param_type(struct grammar_Expr * host, const char * bty, int m, int row, int pi);
-int ct_grammar_ct_ExprSubscriptNs_ci_is_private(struct grammar_Expr * host, int m, int inode);
-int ct_grammar_ct_ExprSubscriptNs_ci_collect(struct grammar_Expr * host, const char * bty, const char * name, int * om, int * orow, int * onode, int cap);
-const char * ct_grammar_ct_ExprSubscriptNs_ci_signature_text(struct grammar_Expr * host, const char * bty, int m, int row);
-const char * ct_grammar_ct_ExprSubscriptNs_ci_candidates_text(struct grammar_Expr * host, const char * bty, const char * name, int want, int only_matching, int idx_node);
-int ct_grammar_ct_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, int code, const char * bty, const char * name, int want, int writable, int idx_node, struct source_Pos srcpos);
-int ct_grammar_ct_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const char * bty, const char * name, int want, int idx_node, int writable, int * out_m, int * out_row, int * out_node);
-int ct_grammar_ct_ExprSubscriptLookupNs_ckf_builtin_base(const char * base);
-int ct_grammar_ct_ExprSubscriptLookupNs_ckf_is_adt(struct grammar_Expr * host, const char * base);
-int ct_grammar_ct_ExprSubscriptLookupNs_ckf_receiver_ok(struct grammar_Expr * host, int n);
-const char * ct_grammar_ct_ExprSubscriptLookupNs_ckf_candidates_text(struct grammar_Expr * host, int si);
+struct grammar_ct_ExprSubscript * ct_grammar_ExprSubscriptNs_host();
+int ct_grammar_ExprSubscriptNs_ci_param_count(struct grammar_Expr * host, int m);
+const char * ct_grammar_ExprSubscriptNs_ci_subst_type(struct grammar_Expr * host, const char * bty, int row, const char * type);
+const char * ct_grammar_ExprSubscriptNs_ci_param_type(struct grammar_Expr * host, const char * bty, int m, int row, int pi);
+int ct_grammar_ExprSubscriptNs_ci_is_private(struct grammar_Expr * host, int m, int inode);
+int ct_grammar_ExprSubscriptNs_ci_collect(struct grammar_Expr * host, const char * bty, const char * name, int * om, int * orow, int * onode, int cap);
+const char * ct_grammar_ExprSubscriptNs_ci_signature_text(struct grammar_Expr * host, const char * bty, int m, int row);
+const char * ct_grammar_ExprSubscriptNs_ci_candidates_text(struct grammar_Expr * host, const char * bty, const char * name, int want, int only_matching, int idx_node);
+int ct_grammar_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, int code, const char * bty, const char * name, int want, int writable, int idx_node, struct source_Pos srcpos);
+int ct_grammar_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const char * bty, const char * name, int want, int idx_node, int writable, int * out_m, int * out_row, int * out_node);
+int ct_grammar_ExprSubscriptLookupNs_ckf_builtin_base(const char * base);
+int ct_grammar_ExprSubscriptLookupNs_ckf_is_adt(struct grammar_Expr * host, const char * base);
+int ct_grammar_ExprSubscriptLookupNs_ckf_receiver_ok(struct grammar_Expr * host, int n);
+const char * ct_grammar_ExprSubscriptLookupNs_ckf_candidates_text(struct grammar_Expr * host, int si);
 static __attribute__((unused)) struct grammar_ct_ExprSubscript grammar_g_expr_subscript = { .__grammar_exprsubscript_vptr = &ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_vtable };
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:630 */
 static __attribute__((unused)) const char * ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_custom_index_label_text(void *self, const char * bty) {
@@ -682,7 +682,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
     int row;
     int inode;
     int code;
-    code = ct_grammar_ct_ExprSubscriptNs_ci_probe(_self->e, bty, name, want, idx_node, writable, (&m), (&row), (&inode));
+    code = ct_grammar_ExprSubscriptNs_ci_probe(_self->e, bty, name, want, idx_node, writable, (&m), (&row), (&inode));
     if (((code != CI_OK) && defer))     {
         if (((call_node >= 0) && (call_node < ct_ast_Arena_nnode(_self->e->wire.arena))))         {
             (*ct_ast_Arena_node(_self->e->wire.arena, call_node)).suffix = "";
@@ -699,7 +699,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
         }
         return m;
     }
-    return ct_grammar_ct_ExprSubscriptNs_ci_emit_failure(_self->e, code, bty, name, want, writable, idx_node, srcpos);
+    return ct_grammar_ExprSubscriptNs_ci_emit_failure(_self->e, code, bty, name, want, writable, idx_node, srcpos);
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:704 */
@@ -853,7 +853,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
     }
     bty = (*ct_ast_Arena_node(_self->e->wire.arena, e)).text;
     idx = (*ct_ast_Arena_node(_self->e->wire.arena, e)).b;
-    code = ct_grammar_ct_ExprSubscriptNs_ci_probe(_self->e, bty, "set", 2, idx, 1, (&m), (&row), (&inode));
+    code = ct_grammar_ExprSubscriptNs_ci_probe(_self->e, bty, "set", 2, idx, 1, (&m), (&row), (&inode));
     if (code == CI_OK)     {
         suf = _self->e->slices.subscript->__grammar_exprsubscript_vptr->custom_index_suffix(_self->e->slices.subscript, bty, m, row, inode);
         if ((!suf))         {
@@ -862,7 +862,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
         (*ct_ast_Arena_node(_self->e->wire.arena, e)).suffix = suf;
         return 1;
     }
-    g = ct_grammar_ct_ExprSubscriptNs_ci_probe(_self->e, bty, "get", 1, idx, 0, (&m), (&grow), (&gnode));
+    g = ct_grammar_ExprSubscriptNs_ci_probe(_self->e, bty, "get", 1, idx, 0, (&m), (&grow), (&gnode));
     if ((((g == CI_OK) && (*ct_ast_Arena_node(_self->e->wire.arena, m)).text[0]) && strchr((*ct_ast_Arena_node(_self->e->wire.arena, m)).text, '*')))     {
         suf = _self->e->slices.subscript->__grammar_exprsubscript_vptr->custom_index_suffix(_self->e->slices.subscript, bty, m, grow, gnode);
         if ((!suf))         {
@@ -871,7 +871,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
         (*ct_ast_Arena_node(_self->e->wire.arena, e)).suffix = suf;
         return 2;
     }
-    return ct_grammar_ct_ExprSubscriptNs_ci_emit_failure(_self->e, code, bty, "set", 2, 1, idx, srcpos);
+    return ct_grammar_ExprSubscriptNs_ci_emit_failure(_self->e, code, bty, "set", 2, 1, idx, srcpos);
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:859 */
@@ -898,8 +898,8 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprSubscript_grammar_
     if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
-    for (pi = 0; pi < ct_grammar_ct_ExprSubscriptNs_ci_param_count(_self->e, m); pi++)     {
-        const char * pt = ct_grammar_ct_ExprSubscriptNs_ci_param_type(_self->e, bty, m, row, pi);
+    for (pi = 0; pi < ct_grammar_ExprSubscriptNs_ci_param_count(_self->e, m); pi++)     {
+        const char * pt = ct_grammar_ExprSubscriptNs_ci_param_type(_self->e, bty, m, row, pi);
         const char * ek = ct_grammar_ct_PsSem_overload_key_text(pt);
         if ((!ek))         {
             goto fail;
@@ -968,7 +968,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
     if ((!fname[0]))     {
         return 0;
     }
-    if ((!ct_grammar_ct_ExprSubscriptLookupNs_ckf_receiver_ok(_self->e, recv)))     {
+    if ((!ct_grammar_ExprSubscriptLookupNs_ckf_receiver_ok(_self->e, recv)))     {
         return 0;
     }
     base = bty;
@@ -980,7 +980,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
             base += 6;
         }
     }
-    if (ct_grammar_ct_ExprSubscriptLookupNs_ckf_builtin_base(base))     {
+    if (ct_grammar_ExprSubscriptLookupNs_ckf_builtin_base(base))     {
         return 0;
     }
     if (ct_grammar_ParseSupport_ps_opaque_value_check(_self->e->wire.sup, bty, srcpos) != 0)     {
@@ -994,7 +994,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
     if ((!w11_adt_172->__symbols_structops_vptr->struct_at(w11_adt_172, si)->defined))     {
         return 0;
     }
-    if (ct_grammar_ct_ExprSubscriptLookupNs_ckf_is_adt(_self->e, base))     {
+    if (ct_grammar_ExprSubscriptLookupNs_ckf_is_adt(_self->e, base))     {
         return 0;
     }
     fi = (-1);
@@ -1004,7 +1004,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
             break;
         }
     }
-    code = ct_grammar_ct_ExprSubscriptNs_ci_probe(_self->e, bty, "get", 1, idx, 0, (&m), (&row), (&node));
+    code = ct_grammar_ExprSubscriptNs_ci_probe(_self->e, bty, "get", 1, idx, 0, (&m), (&row), (&node));
     if (fi >= 0)     {
         if (((code == CI_OK) || (code == CI_AMBIG)))         {
             label = _self->e->slices.subscript->__grammar_exprsubscript_vptr->custom_index_label_text(_self->e->slices.subscript, bty);
@@ -1036,7 +1036,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprSubscript_grammar_ExprSubsc
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
     if (w11_adt_172->__symbols_structops_vptr->struct_at(w11_adt_172, si)->nfields > 0)     {
-        const char * cands = ct_grammar_ct_ExprSubscriptLookupNs_ckf_candidates_text(_self->e, si);
+        const char * cands = ct_grammar_ExprSubscriptLookupNs_ckf_candidates_text(_self->e, si);
         if ((!cands))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
@@ -1058,12 +1058,12 @@ const struct grammar_ExprSubscript_vtbl ct_grammar_ct_ExprSubscript_grammar_Expr
 };
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:142 */
-struct grammar_ct_ExprSubscript * ct_grammar_ct_ExprSubscriptNs_host() {
+struct grammar_ct_ExprSubscript * ct_grammar_ExprSubscriptNs_host() {
     return (&grammar_g_expr_subscript);
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:147 */
-int ct_grammar_ct_ExprSubscriptNs_ci_param_count(struct grammar_Expr * host, int m) {
+int ct_grammar_ExprSubscriptNs_ci_param_count(struct grammar_Expr * host, int m) {
     int p;
     int n = 0;
     for (p = (*ct_ast_Arena_node(host->wire.arena, m)).a; p > 0; p = (*ct_ast_Arena_node(host->wire.arena, p)).next)     {
@@ -1073,7 +1073,7 @@ int ct_grammar_ct_ExprSubscriptNs_ci_param_count(struct grammar_Expr * host, int
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:155 */
-const char * ct_grammar_ct_ExprSubscriptNs_ci_subst_type(struct grammar_Expr * host, const char * bty, int row, const char * type) {
+const char * ct_grammar_ExprSubscriptNs_ci_subst_type(struct grammar_Expr * host, const char * bty, int row, const char * type) {
     const char * base;
     const char * pt;
     int inst;
@@ -1125,7 +1125,7 @@ const char * ct_grammar_ct_ExprSubscriptNs_ci_subst_type(struct grammar_Expr * h
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:189 */
-const char * ct_grammar_ct_ExprSubscriptNs_ci_param_type(struct grammar_Expr * host, const char * bty, int m, int row, int pi) {
+const char * ct_grammar_ExprSubscriptNs_ci_param_type(struct grammar_Expr * host, const char * bty, int m, int row, int pi) {
     int p;
     int k;
     p = (*ct_ast_Arena_node(host->wire.arena, m)).a;
@@ -1137,11 +1137,11 @@ const char * ct_grammar_ct_ExprSubscriptNs_ci_param_type(struct grammar_Expr * h
     if (p <= 0)     {
         return (const char *)(0);
     }
-    return ct_grammar_ct_ExprSubscriptNs_ci_subst_type(host, bty, row, (*ct_ast_Arena_node(host->wire.arena, p)).text);
+    return ct_grammar_ExprSubscriptNs_ci_subst_type(host, bty, row, (*ct_ast_Arena_node(host->wire.arena, p)).text);
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:204 */
-int ct_grammar_ct_ExprSubscriptNs_ci_is_private(struct grammar_Expr * host, int m, int inode) {
+int ct_grammar_ExprSubscriptNs_ci_is_private(struct grammar_Expr * host, int m, int inode) {
     const char * owner;
     if ((*ct_ast_Arena_node(host->wire.arena, m)).d == 1)     {
         return 0;
@@ -1154,7 +1154,7 @@ int ct_grammar_ct_ExprSubscriptNs_ci_is_private(struct grammar_Expr * host, int 
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:214 */
-int ct_grammar_ct_ExprSubscriptNs_ci_collect(struct grammar_Expr * host, const char * bty, const char * name, int * om, int * orow, int * onode, int cap) {
+int ct_grammar_ExprSubscriptNs_ci_collect(struct grammar_Expr * host, const char * bty, const char * name, int * om, int * orow, int * onode, int cap) {
     const char * base;
     int inst;
     int nimpls;
@@ -1250,7 +1250,7 @@ int ct_grammar_ct_ExprSubscriptNs_ci_collect(struct grammar_Expr * host, const c
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:285 */
-const char * ct_grammar_ct_ExprSubscriptNs_ci_signature_text(struct grammar_Expr * host, const char * bty, int m, int row) {
+const char * ct_grammar_ExprSubscriptNs_ci_signature_text(struct grammar_Expr * host, const char * bty, int m, int row) {
     const char * ret;
     const char * pt;
     int pi;
@@ -1259,7 +1259,7 @@ const char * ct_grammar_ct_ExprSubscriptNs_ci_signature_text(struct grammar_Expr
     int cap = 0;
     const char * out;
     ret = ((*ct_ast_Arena_node(host->wire.arena, m)).text[0] ? (*ct_ast_Arena_node(host->wire.arena, m)).text : "void");
-    ret = ct_grammar_ct_ExprSubscriptNs_ci_subst_type(host, bty, row, ret);
+    ret = ct_grammar_ExprSubscriptNs_ci_subst_type(host, bty, row, ret);
     if ((!ret))     {
         return (const char *)(0);
     }
@@ -1269,9 +1269,9 @@ const char * ct_grammar_ct_ExprSubscriptNs_ci_signature_text(struct grammar_Expr
     if (ct_source_ct_text_printf((&buf), (&cap), (strchr(ret, '*') ? "%s%s(" : "%s %s("), ret, (*ct_ast_Arena_node(host->wire.arena, m)).text2) != 0)     {
         goto fail;
     }
-    n = ct_grammar_ct_ExprSubscriptNs_ci_param_count(host, m);
+    n = ct_grammar_ExprSubscriptNs_ci_param_count(host, m);
     for (pi = 0; pi < n; pi++)     {
-        pt = ct_grammar_ct_ExprSubscriptNs_ci_param_type(host, bty, m, row, pi);
+        pt = ct_grammar_ExprSubscriptNs_ci_param_type(host, bty, m, row, pi);
         if ((!pt))         {
             goto fail;
         }
@@ -1295,7 +1295,7 @@ const char * ct_grammar_ct_ExprSubscriptNs_ci_signature_text(struct grammar_Expr
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:318 */
-const char * ct_grammar_ct_ExprSubscriptNs_ci_candidates_text(struct grammar_Expr * host, const char * bty, const char * name, int want, int only_matching, int idx_node) {
+const char * ct_grammar_ExprSubscriptNs_ci_candidates_text(struct grammar_Expr * host, const char * bty, const char * name, int want, int only_matching, int idx_node) {
     int om[CI_MAX_CAND];
     int orow[CI_MAX_CAND];
     int onode[CI_MAX_CAND];
@@ -1315,7 +1315,7 @@ const char * ct_grammar_ct_ExprSubscriptNs_ci_candidates_text(struct grammar_Exp
             ak = ct_symbols_ct_TypeInstNs_type_key_low(actual);
         }
     }
-    n = ct_grammar_ct_ExprSubscriptNs_ci_collect(host, bty, name, om, orow, onode, CI_MAX_CAND);
+    n = ct_grammar_ExprSubscriptNs_ci_collect(host, bty, name, om, orow, onode, CI_MAX_CAND);
     if (ct_source_ct_TextNs_init((&buf), (&cap), 64) != 0)     {
         return (const char *)(0);
     }
@@ -1325,14 +1325,14 @@ const char * ct_grammar_ct_ExprSubscriptNs_ci_candidates_text(struct grammar_Exp
         if ((*ct_ast_Arena_node(host->wire.arena, om[i])).c)         {
             continue;
         }
-        if (ct_grammar_ct_ExprSubscriptNs_ci_param_count(host, om[i]) != want)         {
+        if (ct_grammar_ExprSubscriptNs_ci_param_count(host, om[i]) != want)         {
             continue;
         }
         if (only_matching)         {
             if ((!ak))             {
                 continue;
             }
-            pt = ct_grammar_ct_ExprSubscriptNs_ci_param_type(host, bty, om[i], orow[i], 0);
+            pt = ct_grammar_ExprSubscriptNs_ci_param_type(host, bty, om[i], orow[i], 0);
             if (((!pt) || (!pt[0])))             {
                 continue;
             }
@@ -1341,7 +1341,7 @@ const char * ct_grammar_ct_ExprSubscriptNs_ci_candidates_text(struct grammar_Exp
                 continue;
             }
         }
-        sig = ct_grammar_ct_ExprSubscriptNs_ci_signature_text(host, bty, om[i], orow[i]);
+        sig = ct_grammar_ExprSubscriptNs_ci_signature_text(host, bty, om[i], orow[i]);
         if ((!sig))         {
             goto fail;
         }
@@ -1369,7 +1369,7 @@ const char * ct_grammar_ct_ExprSubscriptNs_ci_candidates_text(struct grammar_Exp
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:362 */
-int ct_grammar_ct_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, int code, const char * bty, const char * name, int want, int writable, int idx_node, struct source_Pos srcpos) {
+int ct_grammar_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, int code, const char * bty, const char * name, int want, int writable, int idx_node, struct source_Pos srcpos) {
     const char * label;
     const char * msg;
     const char * cands;
@@ -1407,7 +1407,7 @@ int ct_grammar_ct_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, in
                 }
                 else                 {
                     if (((code == CI_NOMATCH) || (code == CI_AMBIG)))                     {
-                        cands = ct_grammar_ct_ExprSubscriptNs_ci_candidates_text(host, bty, name, want, (code == CI_AMBIG), idx_node);
+                        cands = ct_grammar_ExprSubscriptNs_ci_candidates_text(host, bty, name, want, (code == CI_AMBIG), idx_node);
                         if ((!cands))                         {
                             return ct_grammar_ParseSupport_ps_fail(host->wire.sup, "out of memory");
                         }
@@ -1443,7 +1443,7 @@ int ct_grammar_ct_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, in
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:432 */
-int ct_grammar_ct_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const char * bty, const char * name, int want, int idx_node, int writable, int * out_m, int * out_row, int * out_node) {
+int ct_grammar_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const char * bty, const char * name, int want, int idx_node, int writable, int * out_m, int * out_row, int * out_node) {
     int om[CI_MAX_CAND];
     int orow[CI_MAX_CAND];
     int onode[CI_MAX_CAND];
@@ -1461,7 +1461,7 @@ int ct_grammar_ct_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const cha
     (*out_m) = (-1);
     (*out_row) = (-1);
     (*out_node) = (-1);
-    n = ct_grammar_ct_ExprSubscriptNs_ci_collect(host, bty, name, om, orow, onode, CI_MAX_CAND);
+    n = ct_grammar_ExprSubscriptNs_ci_collect(host, bty, name, om, orow, onode, CI_MAX_CAND);
     if (n == 0)     {
         return CI_NONAME;
     }
@@ -1469,7 +1469,7 @@ int ct_grammar_ct_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const cha
         return CI_AMBIG;
     }
     for (i = 0; i < n; i++)     {
-        if (ct_grammar_ct_ExprSubscriptNs_ci_is_private(host, om[i], onode[i]))         {
+        if (ct_grammar_ExprSubscriptNs_ci_is_private(host, om[i], onode[i]))         {
             priv = 1;
         }
     }
@@ -1481,7 +1481,7 @@ int ct_grammar_ct_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const cha
             continue;
         }
         nonstatic++;
-        if (ct_grammar_ct_ExprSubscriptNs_ci_param_count(host, om[i]) != want)         {
+        if (ct_grammar_ExprSubscriptNs_ci_param_count(host, om[i]) != want)         {
             continue;
         }
         if (arity < CI_MAX_CAND)         {
@@ -1510,7 +1510,7 @@ int ct_grammar_ct_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const cha
         return CI_INFER;
     }
     for (i = 0; ((i < arity) && (i < CI_MAX_CAND)); i++)     {
-        const char * pt = ct_grammar_ct_ExprSubscriptNs_ci_param_type(host, bty, om[cand[i]], orow[cand[i]], 0);
+        const char * pt = ct_grammar_ExprSubscriptNs_ci_param_type(host, bty, om[cand[i]], orow[cand[i]], 0);
         const char * pk;
         if (((!pt) || (!pt[0])))         {
             continue;
@@ -1534,7 +1534,7 @@ int ct_grammar_ct_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const cha
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:493 */
-int ct_grammar_ct_ExprSubscriptLookupNs_ckf_builtin_base(const char * base) {
+int ct_grammar_ExprSubscriptLookupNs_ckf_builtin_base(const char * base) {
     if (((((((strcmp(base, "Str") == 0) || (strcmp(base, "String") == 0)) || (strcmp(base, "U16Str") == 0)) || (strcmp(base, "U16String") == 0)) || (strcmp(base, "ct_buf") == 0)) || (strcmp(base, "ct_Box_hdr") == 0)))     {
         return 1;
     }
@@ -1545,7 +1545,7 @@ int ct_grammar_ct_ExprSubscriptLookupNs_ckf_builtin_base(const char * base) {
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:506 */
-int ct_grammar_ct_ExprSubscriptLookupNs_ckf_is_adt(struct grammar_Expr * host, const char * base) {
+int ct_grammar_ExprSubscriptLookupNs_ckf_is_adt(struct grammar_Expr * host, const char * base) {
     int ti;
     int ii;
     int ni;
@@ -1579,7 +1579,7 @@ int ct_grammar_ct_ExprSubscriptLookupNs_ckf_is_adt(struct grammar_Expr * host, c
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:524 */
-int ct_grammar_ct_ExprSubscriptLookupNs_ckf_receiver_ok(struct grammar_Expr * host, int n) {
+int ct_grammar_ExprSubscriptLookupNs_ckf_receiver_ok(struct grammar_Expr * host, int n) {
     int k;
     int guard = 0;
     while ((((n >= 0) && (n < ct_ast_Arena_nnode(host->wire.arena))) && (guard++ < 64)))     {
@@ -1594,7 +1594,7 @@ int ct_grammar_ct_ExprSubscriptLookupNs_ckf_receiver_ok(struct grammar_Expr * ho
 }
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:540 */
-const char * ct_grammar_ct_ExprSubscriptLookupNs_ckf_candidates_text(struct grammar_Expr * host, int si) {
+const char * ct_grammar_ExprSubscriptLookupNs_ckf_candidates_text(struct grammar_Expr * host, int si) {
     char * buf = 0;
     int cap = 0;
     int i;

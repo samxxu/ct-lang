@@ -7,7 +7,7 @@
 类型：Expr
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.h.ct,selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct
 分类：object
-责任：Expr 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.h.ct,selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct；字段：struct ct_ExprWire wire, struct ct_ExprTables tables, struct ct_ExprModes modes 等 5 字段。
+责任：Expr 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.h.ct,selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct；字段：struct ct_ExprWire wire, struct ExprTables tables, struct ExprModes modes 等 5 字段。
 不变量：5 个字段由 Expr 方法写；外部只读。
 状态归属：Expr。
 生命周期：随 Expr；会话/行按入口或池管理。
@@ -18,6 +18,6 @@
 为什么是它：Expr 的职责单一，放在 Expr 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Expr。
-结构后果：字段保持：struct ct_ExprWire wire; struct ct_ExprTables tables; struct ct_ExprModes modes; struct PrecedenceChain prec; struct ct_ExprSlices slices。
+结构后果：字段保持：struct ct_ExprWire wire; struct ExprTables tables; struct ExprModes modes; struct PrecedenceChain prec; struct ExprSlices slices。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：Expr -> Expr。

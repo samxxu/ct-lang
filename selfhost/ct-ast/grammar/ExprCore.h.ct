@@ -563,7 +563,7 @@ pub struct ct_ExprAtom;
 pub struct ct_ExprPostfix;
 pub struct ct_ExprChain;
 
-pub struct ct_ExprSlices {
+pub struct ExprSlices {
     struct ct_ExprStaticType *static_type;
     struct ct_ExprTypeParse *type_parse;
     struct ct_ExprInstantiate *instantiate;
@@ -597,7 +597,7 @@ pub struct ct_ExprWire {
     struct CallTemps *ct;
 }
 
-pub struct ct_ExprTables {
+pub struct ExprTables {
     /* S1a-0 C2o: a pointer to the parser's current-function slot (a pool text),
        so a long function name is not cut at 160 bytes. */
     const char **cur_func;
@@ -616,7 +616,7 @@ pub struct ct_ExprTables {
     int *nmaps;
 }
 
-pub struct ct_ExprModes {
+pub struct ExprModes {
     /* Phase 31 L31-2: points at the driver's `ct build` flag, copied from the
        parser when a unit starts. A single-file compile sees every definition,
        so the cross-unit element guard only applies when this is 1. */
@@ -645,8 +645,8 @@ pub struct ct_ExprModes {
 
 pub struct Expr {
     struct ct_ExprWire wire;
-    struct ct_ExprTables tables;
-    struct ct_ExprModes modes;
+    struct ExprTables tables;
+    struct ExprModes modes;
     /* F10 / SEC-07: the precedence-chain recursion state. `parse_expr` enters
        and leaves the chain through `expr_prec`, so a pathological input
        (`((((...1...))))`) ends in a diagnostic instead of a stack overflow.
@@ -655,7 +655,7 @@ pub struct Expr {
     struct PrecedenceChain prec;
     /* R3-1: the nine family hosts. `Expr` holds the composition pointer,
        so the field count stays at the W3 cap (20 fields). */
-    struct ct_ExprSlices slices;
+    struct ExprSlices slices;
 } use ExprTemplateExpandOps, ExprParseOps, ExprIntoOps, ExprPostfixParseOps, ExprQualArgsOps;
 
 /* R4-4: the three grammar records. A consumer asks for the record instead of

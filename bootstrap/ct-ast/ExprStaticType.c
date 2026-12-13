@@ -224,7 +224,7 @@ struct grammar_ExprTypeText;
 struct grammar_ct_ExprTypeTextNs;
 struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
-struct grammar_ct_ExprPureNs;
+struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
@@ -248,19 +248,19 @@ struct grammar_ct_ExprScan;
 struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
-struct grammar_ct_ExprSlices;
+struct grammar_ExprSlices;
 struct grammar_ct_ExprWire;
-struct grammar_ct_ExprTables;
-struct grammar_ct_ExprModes;
+struct grammar_ExprTables;
+struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
-struct grammar_ct_ExprSubscriptNs;
-struct grammar_ct_ExprSubscriptLookupNs;
+struct grammar_ExprSubscriptNs;
+struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
-struct grammar_ct_ExprStaticTypeNs;
-struct grammar_ct_ExprNs;
+struct grammar_ExprStaticTypeNs;
+struct grammar_ExprNs;
 struct semantics_TypeCheck;
 struct emit_EmitTextNs;
 struct emit_EmitterText;
@@ -652,9 +652,9 @@ const char * ct_grammar_Expr_ctype_mcall(struct grammar_Expr *, int n, int * arr
 const char * ct_grammar_Expr_ctype_slice_index(struct grammar_Expr *, int n, int * array_depth, int depth);
 const char * ct_grammar_Expr_ctype_slice_get(struct grammar_Expr *, int n, int * array_depth, int depth);
 const char * ct_grammar_Expr_ctype_slice_range(struct grammar_Expr *, int n, int * array_depth, int depth);
-struct grammar_ct_ExprStaticType * ct_grammar_ct_ExprStaticTypeNs_host();
-int ct_grammar_ct_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * ret, const char * * params);
-int ct_grammar_ct_ExprStaticTypeNs_fnptr_param_count(const char * ps);
+struct grammar_ct_ExprStaticType * ct_grammar_ExprStaticTypeNs_host();
+int ct_grammar_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * ret, const char * * params);
+int ct_grammar_ExprStaticTypeNs_fnptr_param_count(const char * ps);
 static __attribute__((unused)) struct grammar_ct_ExprStaticType grammar_g_expr_static_type = { .__grammar_exprstatictype_vptr = &ct_grammar_ct_ExprStaticType_grammar_ExprStaticType_vtable,
         .__grammar_exprstatictypectypeops_vptr = &ct_grammar_ct_ExprStaticType_grammar_ExprStaticTypeCtypeOps_vtable,
         .__grammar_exprstatictypefnptrops_vptr = &ct_grammar_ct_ExprStaticType_grammar_ExprStaticTypeFnptrOps_vtable };
@@ -1593,14 +1593,14 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
     if ((!actual))     {
         return 0;
     }
-    if ((!ct_grammar_ct_ExprStaticTypeNs_fnptr_sig_parts(formal, (&fret), (&fps))))     {
+    if ((!ct_grammar_ExprStaticTypeNs_fnptr_sig_parts(formal, (&fret), (&fps))))     {
         return 0;
     }
-    if ((!ct_grammar_ct_ExprStaticTypeNs_fnptr_sig_parts(actual, (&aret), (&aps))))     {
+    if ((!ct_grammar_ExprStaticTypeNs_fnptr_sig_parts(actual, (&aret), (&aps))))     {
         return 0;
     }
-    fn = ct_grammar_ct_ExprStaticTypeNs_fnptr_param_count(fps);
-    an = ct_grammar_ct_ExprStaticTypeNs_fnptr_param_count(aps);
+    fn = ct_grammar_ExprStaticTypeNs_fnptr_param_count(fps);
+    an = ct_grammar_ExprStaticTypeNs_fnptr_param_count(aps);
     if (fn != an)     {
         return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_internf("function pointer arity mismatch: expected '%s', got '%s'", formal, actual), ct_grammar_ct_PsUtilNs_path());
     }
@@ -1948,12 +1948,12 @@ const char * ct_grammar_Expr_ctype_slice_range(struct grammar_Expr *self, int n,
 }
 
 /* selfhost/ct-ast/grammar/ExprStaticType.h.ct:450 */
-struct grammar_ct_ExprStaticType * ct_grammar_ct_ExprStaticTypeNs_host() {
+struct grammar_ct_ExprStaticType * ct_grammar_ExprStaticTypeNs_host() {
     return (&grammar_g_expr_static_type);
 }
 
 /* selfhost/ct-ast/grammar/ExprStaticType.h.ct:459 */
-int ct_grammar_ct_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * ret, const char * * params) {
+int ct_grammar_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * ret, const char * * params) {
     const char * p;
     const char * q;
     const char * lp;
@@ -2007,7 +2007,7 @@ int ct_grammar_ct_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * 
 }
 
 /* selfhost/ct-ast/grammar/ExprStaticType.h.ct:493 */
-int ct_grammar_ct_ExprStaticTypeNs_fnptr_param_count(const char * ps) {
+int ct_grammar_ExprStaticTypeNs_fnptr_param_count(const char * ps) {
     const char * p;
     int n;
     int depth;

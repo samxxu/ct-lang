@@ -218,7 +218,7 @@ struct grammar_ExprTypeText;
 struct grammar_ct_ExprTypeTextNs;
 struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
-struct grammar_ct_ExprPureNs;
+struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
@@ -242,19 +242,19 @@ struct grammar_ct_ExprScan;
 struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
-struct grammar_ct_ExprSlices;
+struct grammar_ExprSlices;
 struct grammar_ct_ExprWire;
-struct grammar_ct_ExprTables;
-struct grammar_ct_ExprModes;
+struct grammar_ExprTables;
+struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
-struct grammar_ct_ExprSubscriptNs;
-struct grammar_ct_ExprSubscriptLookupNs;
+struct grammar_ExprSubscriptNs;
+struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
-struct grammar_ct_ExprStaticTypeNs;
-struct grammar_ct_ExprNs;
+struct grammar_ExprStaticTypeNs;
+struct grammar_ExprNs;
 struct semantics_TypeCheck;
 struct emit_EmitTextNs;
 struct emit_EmitterText;
@@ -1297,14 +1297,14 @@ int ct_grammar_ct_ExprTypes_ck_brace_init(struct grammar_ct_ExprTypes * et, cons
         return 0;
     }
     i = 1;
-    while (((i < (n - 1)) && ct_grammar_ct_ExprPureNs_bplus_space(raw[i])))     {
+    while (((i < (n - 1)) && ct_grammar_ExprPureNs_bplus_space(raw[i])))     {
         i++;
     }
     designated = (((i < (n - 1)) && (raw[i] == '.')) ? 1 : 0);
     if (((((strcmp(base, "String") == 0) || (strncmp(base, "Vec_", 4) == 0)) || (strncmp(base, "Map_", 4) == 0)) || w11_adt_156->__symbols_structops_vptr->struct_at(w11_adt_156, si)->has_drop_impl))     {
         int only_zero = 1;
         for (k = 1; k < (n - 1); k++)         {
-            if (((!ct_grammar_ct_ExprPureNs_bplus_space(raw[k])) && (raw[k] != '0')))             {
+            if (((!ct_grammar_ExprPureNs_bplus_space(raw[k])) && (raw[k] != '0')))             {
                 only_zero = 0;
                 break;
             }
@@ -1359,10 +1359,10 @@ int ct_grammar_ct_ExprTypes_ck_brace_init(struct grammar_ct_ExprTypes * et, cons
         }
         s0 = item_start;
         e0 = item_end;
-        while (((s0 < e0) && ct_grammar_ct_ExprPureNs_bplus_space(raw[s0])))         {
+        while (((s0 < e0) && ct_grammar_ExprPureNs_bplus_space(raw[s0])))         {
             s0++;
         }
-        while (((e0 > s0) && ct_grammar_ct_ExprPureNs_bplus_space(raw[(e0 - 1)])))         {
+        while (((e0 > s0) && ct_grammar_ExprPureNs_bplus_space(raw[(e0 - 1)])))         {
             e0--;
         }
         fi = (-1);
@@ -1370,7 +1370,7 @@ int ct_grammar_ct_ExprTypes_ck_brace_init(struct grammar_ct_ExprTypes * et, cons
         if (((s0 < e0) && (raw[s0] == '.')))         {
             int fn = 0;
             k = (s0 + 1);
-            while (((k < e0) && ct_grammar_ct_ExprPureNs_bplus_id(raw[k])))             {
+            while (((k < e0) && ct_grammar_ExprPureNs_bplus_id(raw[k])))             {
                 fn++;
                 k++;
             }
@@ -1378,7 +1378,7 @@ int ct_grammar_ct_ExprTypes_ck_brace_init(struct grammar_ct_ExprTypes * et, cons
             if ((!fname))             {
                 return ct_grammar_ParseSupport_ps_fail(et->e->wire.sup, "out of memory");
             }
-            while (((k < e0) && ct_grammar_ct_ExprPureNs_bplus_space(raw[k])))             {
+            while (((k < e0) && ct_grammar_ExprPureNs_bplus_space(raw[k])))             {
                 k++;
             }
             if ((((fn > 0) && (k < e0)) && (raw[k] == '=')))             {
@@ -1409,16 +1409,16 @@ int ct_grammar_ct_ExprTypes_ck_brace_init(struct grammar_ct_ExprTypes * et, cons
         if (w11_adt_160->__symbols_structops_vptr->struct_field_at(w11_adt_160, si, fi)->dims[0])         {
             continue;
         }
-        while (((vstart < e0) && ct_grammar_ct_ExprPureNs_bplus_space(raw[vstart])))         {
+        while (((vstart < e0) && ct_grammar_ExprPureNs_bplus_space(raw[vstart])))         {
             vstart++;
         }
-        while (((e0 > vstart) && ct_grammar_ct_ExprPureNs_bplus_space(raw[(e0 - 1)])))         {
+        while (((e0 > vstart) && ct_grammar_ExprPureNs_bplus_space(raw[(e0 - 1)])))         {
             e0--;
         }
         if (vstart >= e0)         {
             continue;
         }
-        actual = ct_grammar_ct_ExprPureNs_bplus_lit_type_text((raw + vstart), (e0 - vstart), (&is_zero));
+        actual = ct_grammar_ExprPureNs_bplus_lit_type_text((raw + vstart), (e0 - vstart), (&is_zero));
         if ((!actual))         {
             continue;
         }

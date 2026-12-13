@@ -147,7 +147,7 @@ struct grammar_ExprTypeText;
 struct grammar_ct_ExprTypeTextNs;
 struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
-struct grammar_ct_ExprPureNs;
+struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
@@ -171,19 +171,19 @@ struct grammar_ct_ExprScan;
 struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
-struct grammar_ct_ExprSlices;
+struct grammar_ExprSlices;
 struct grammar_ct_ExprWire;
-struct grammar_ct_ExprTables;
-struct grammar_ct_ExprModes;
+struct grammar_ExprTables;
+struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
-struct grammar_ct_ExprSubscriptNs;
-struct grammar_ct_ExprSubscriptLookupNs;
+struct grammar_ExprSubscriptNs;
+struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
-struct grammar_ct_ExprStaticTypeNs;
-struct grammar_ct_ExprNs;
+struct grammar_ExprStaticTypeNs;
+struct grammar_ExprNs;
 struct semantics_TypeCheck;
 struct emit_EmitTextNs;
 struct emit_EmitterText;
@@ -600,7 +600,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_Box_member_deref(void *self, i
     if (((strncmp(p, "struct Box_", 11) != 0) || (strchr(p, '<') != 0)))     {
         return 0;
     }
-    if ((!ct_grammar_ct_ExprPureNs_expr_is_builtin_Box_type(_self->e->wire.sym, p)))     {
+    if ((!ct_grammar_ExprPureNs_expr_is_builtin_Box_type(_self->e->wire.sym, p)))     {
         return 0;
     }
     in_layer = ct_grammar_ct_PsProbeNs_in_layer_file("Vec.h.ct");
@@ -1005,7 +1005,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_adt_ctor(void *self) {
     if (nargs != nfields)     {
         return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(tline, tcol), ct_source_ct_scratch_fmt("'%s.%s' takes %d argument%s, but %d given", adts[adt].name, vname, nfields, ((nfields == 1) ? "" : "s"), nargs), ct_grammar_ct_PsUtilNs_path());
     }
-    if (ct_grammar_ct_ExprPureNs_bind_conv_on())     {
+    if (ct_grammar_ExprPureNs_bind_conv_on())     {
         int cprev = (-1);
         int cur = args;
         k = 0;

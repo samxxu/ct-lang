@@ -149,7 +149,7 @@ struct grammar_ExprTypeText;
 struct grammar_ct_ExprTypeTextNs;
 struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
-struct grammar_ct_ExprPureNs;
+struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
@@ -173,19 +173,19 @@ struct grammar_ct_ExprScan;
 struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
-struct grammar_ct_ExprSlices;
+struct grammar_ExprSlices;
 struct grammar_ct_ExprWire;
-struct grammar_ct_ExprTables;
-struct grammar_ct_ExprModes;
+struct grammar_ExprTables;
+struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
-struct grammar_ct_ExprSubscriptNs;
-struct grammar_ct_ExprSubscriptLookupNs;
+struct grammar_ExprSubscriptNs;
+struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
-struct grammar_ct_ExprStaticTypeNs;
-struct grammar_ct_ExprNs;
+struct grammar_ExprStaticTypeNs;
+struct grammar_ExprNs;
 struct semantics_TypeCheck;
 struct emit_EmitTextNs;
 struct emit_EmitterText;
@@ -561,23 +561,23 @@ struct cli_Driver;
 struct MainNs;
 extern const struct grammar_ExprSubscript_vtbl ct_grammar_ct_ExprSubscript_grammar_ExprSubscript_vtable;
 
-struct grammar_ct_ExprSubscriptNs {
+struct grammar_ExprSubscriptNs {
 };
-struct grammar_ct_ExprSubscriptLookupNs {
+struct grammar_ExprSubscriptLookupNs {
 };
-struct grammar_ct_ExprSubscript * ct_grammar_ct_ExprSubscriptNs_host();
-int ct_grammar_ct_ExprSubscriptNs_ci_param_count(struct grammar_Expr * host, int m);
-const char * ct_grammar_ct_ExprSubscriptNs_ci_subst_type(struct grammar_Expr * host, const char * bty, int row, const char * type);
-const char * ct_grammar_ct_ExprSubscriptNs_ci_param_type(struct grammar_Expr * host, const char * bty, int m, int row, int pi);
-int ct_grammar_ct_ExprSubscriptNs_ci_is_private(struct grammar_Expr * host, int m, int inode);
-int ct_grammar_ct_ExprSubscriptNs_ci_collect(struct grammar_Expr * host, const char * bty, const char * name, int * om, int * orow, int * onode, int cap);
-const char * ct_grammar_ct_ExprSubscriptNs_ci_signature_text(struct grammar_Expr * host, const char * bty, int m, int row);
-const char * ct_grammar_ct_ExprSubscriptNs_ci_candidates_text(struct grammar_Expr * host, const char * bty, const char * name, int want, int only_matching, int idx_node);
-int ct_grammar_ct_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, int code, const char * bty, const char * name, int want, int writable, int idx_node, struct source_Pos srcpos);
-int ct_grammar_ct_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const char * bty, const char * name, int want, int idx_node, int writable, int * out_m, int * out_row, int * out_node);
-int ct_grammar_ct_ExprSubscriptLookupNs_ckf_builtin_base(const char * base);
-int ct_grammar_ct_ExprSubscriptLookupNs_ckf_is_adt(struct grammar_Expr * host, const char * base);
-int ct_grammar_ct_ExprSubscriptLookupNs_ckf_receiver_ok(struct grammar_Expr * host, int n);
-const char * ct_grammar_ct_ExprSubscriptLookupNs_ckf_candidates_text(struct grammar_Expr * host, int si);
+struct grammar_ct_ExprSubscript * ct_grammar_ExprSubscriptNs_host();
+int ct_grammar_ExprSubscriptNs_ci_param_count(struct grammar_Expr * host, int m);
+const char * ct_grammar_ExprSubscriptNs_ci_subst_type(struct grammar_Expr * host, const char * bty, int row, const char * type);
+const char * ct_grammar_ExprSubscriptNs_ci_param_type(struct grammar_Expr * host, const char * bty, int m, int row, int pi);
+int ct_grammar_ExprSubscriptNs_ci_is_private(struct grammar_Expr * host, int m, int inode);
+int ct_grammar_ExprSubscriptNs_ci_collect(struct grammar_Expr * host, const char * bty, const char * name, int * om, int * orow, int * onode, int cap);
+const char * ct_grammar_ExprSubscriptNs_ci_signature_text(struct grammar_Expr * host, const char * bty, int m, int row);
+const char * ct_grammar_ExprSubscriptNs_ci_candidates_text(struct grammar_Expr * host, const char * bty, const char * name, int want, int only_matching, int idx_node);
+int ct_grammar_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, int code, const char * bty, const char * name, int want, int writable, int idx_node, struct source_Pos srcpos);
+int ct_grammar_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const char * bty, const char * name, int want, int idx_node, int writable, int * out_m, int * out_row, int * out_node);
+int ct_grammar_ExprSubscriptLookupNs_ckf_builtin_base(const char * base);
+int ct_grammar_ExprSubscriptLookupNs_ckf_is_adt(struct grammar_Expr * host, const char * base);
+int ct_grammar_ExprSubscriptLookupNs_ckf_receiver_ok(struct grammar_Expr * host, int n);
+const char * ct_grammar_ExprSubscriptLookupNs_ckf_candidates_text(struct grammar_Expr * host, int si);
 
 #endif

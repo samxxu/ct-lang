@@ -141,7 +141,7 @@ struct grammar_ExprTypeText;
 struct grammar_ct_ExprTypeTextNs;
 struct grammar_ct_ExprTypeTextSubstNs;
 struct grammar_ExprPure;
-struct grammar_ct_ExprPureNs;
+struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
@@ -165,19 +165,19 @@ struct grammar_ct_ExprScan;
 struct grammar_ct_ExprAtom;
 struct grammar_ct_ExprPostfix;
 struct grammar_ct_ExprChain;
-struct grammar_ct_ExprSlices;
+struct grammar_ExprSlices;
 struct grammar_ct_ExprWire;
-struct grammar_ct_ExprTables;
-struct grammar_ct_ExprModes;
+struct grammar_ExprTables;
+struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
-struct grammar_ct_ExprSubscriptNs;
-struct grammar_ct_ExprSubscriptLookupNs;
+struct grammar_ExprSubscriptNs;
+struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
 struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
-struct grammar_ct_ExprStaticTypeNs;
-struct grammar_ct_ExprNs;
+struct grammar_ExprStaticTypeNs;
+struct grammar_ExprNs;
 struct semantics_TypeCheck;
 struct emit_EmitTextNs;
 struct emit_EmitterText;
@@ -851,7 +851,7 @@ struct grammar_ct_ExprTypes {
     const struct grammar_ExprTypes_vtbl *__grammar_exprtypes_vptr;
     const struct grammar_ExprTry_vtbl *__grammar_exprtry_vptr;
 };
-struct grammar_ct_ExprSlices {
+struct grammar_ExprSlices {
     struct grammar_ct_ExprStaticType * static_type;
     struct grammar_ct_ExprTypeParse * type_parse;
     struct grammar_ct_ExprInstantiate * instantiate;
@@ -876,7 +876,7 @@ struct grammar_ct_ExprWire {
     struct grammar_ParseSupport * sup;
     struct ast_CallTemps * ct;
 };
-struct grammar_ct_ExprTables {
+struct grammar_ExprTables {
     const char * * cur_func;
     struct program_Call * * calls;
     int * ncalls;
@@ -884,7 +884,7 @@ struct grammar_ct_ExprTables {
     struct program_MapTable * * maps;
     int * nmaps;
 };
-struct grammar_ct_ExprModes {
+struct grammar_ExprModes {
     int * build_mode;
     int * types_mode;
     int * check_mode;
@@ -897,10 +897,10 @@ struct grammar_ct_ExprModes {
 };
 struct grammar_Expr {
     struct grammar_ct_ExprWire wire;
-    struct grammar_ct_ExprTables tables;
-    struct grammar_ct_ExprModes modes;
+    struct grammar_ExprTables tables;
+    struct grammar_ExprModes modes;
     struct grammar_PrecedenceChain prec;
-    struct grammar_ct_ExprSlices slices;
+    struct grammar_ExprSlices slices;
     const struct grammar_ExprTemplateExpandOps_vtbl *__grammar_exprtemplateexpandops_vptr;
     const struct grammar_ExprParseOps_vtbl *__grammar_exprparseops_vptr;
     const struct grammar_ExprIntoOps_vtbl *__grammar_exprintoops_vptr;
