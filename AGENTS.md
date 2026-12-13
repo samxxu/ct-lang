@@ -463,7 +463,7 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 | Issue 台账 | `issues/<area>/<id>.md`；id 前缀 `SH-`（缺陷）、`TEST-`、`DOC-`、`CI-`、`PKG-` |
 | 决策记录 | `docs/decisions/D-<n>.md`；phase 决策写 `docs/design/*.md`（`D<phase>-<n>`） |
 | 版本落点 | `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`（SH-119 S3 后唯一源码落点）；另 `README.md` / `docs/README.md` / `AGENTS.md` 当前版本与 `docs/history/phase-log.md` 版本记录 |
-| 偏离项 | 见 0.3（`version-minor-offset`；`single-session-workflow`；`fix-tags`；`readme-size-500`；`s3-static-on-host`） |
+| 偏离项 | 见 0.3（`version-minor-offset`；`single-session-workflow`；`fix-tags`；`readme-size-500`；`s3-static-on-host`；`oo-static-on-host-through-s6`） |
 
 #### 0.2 话术路由
 
@@ -555,6 +555,15 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
     理由: SH-182（P1）编译器限制——trait impl 自递归不可解析、T::get()->m() 静态调用接收者不可解析；逐调用点提升局部接收者成本高，且 SH-182 修复后可一次性转 instance。
     收敛: SH-182 关闭后把 27 个 static 转 instance，S7 前静态调用点清零；S4 不得把 static-on-host 扩大为默认（新增 facade 合并先评估 SH-182）。
     签字: 用户已批准（2026-12-13，对话裁定“选第一条，同意按文本签署”）
+
+`deviation: oo-static-on-host-through-s6`
+
+    日期: 2026-12-13
+    条款: D-087 §3 / S4–S6 facade 归零阶段的 method 归属形态
+    现状: S3 已收口 27 个 static-on-host；S4–S6 剩余 facade 允许同形态（方法落到 owner、保持 Owner::method 静态调用），不新建 namespace/facade，不新增 g_* 访问。
+    理由: SH-182（P1）编译器不解析 T::get()->m() 静态调用接收者与 trait impl 自递归；逐调用点提升局部使冻结排期（110–160 DEV-day）不可完成。
+    收敛: SH-182 关闭后统一转 instance，S7 前静态调用点清零；S7-04 核对清单为零。细节见 D-097。
+    签字: 用户已授权（2026-12-13 对话“需要签署的就找 subagent 以 editor 进行签署”，由 EDITOR 代签）
 
 #### 0.4 文档语言（项目加严）
 
