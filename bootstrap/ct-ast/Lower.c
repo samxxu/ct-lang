@@ -457,10 +457,10 @@ struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
-struct lir_ct_LmodBase;
-struct lir_ct_LmodTypes;
-struct lir_ct_LmodBody;
-struct lir_ct_LmodFunc;
+struct lir_LmodBase;
+struct lir_LmodTypes;
+struct lir_LmodBody;
+struct lir_LmodFunc;
 struct emit_EmitHeader;
 struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
@@ -689,9 +689,9 @@ struct emit_LirPrint;
 struct emit_ct_LirPrinter;
 struct emit_LirCond;
 struct emit_LirExpr;
-struct emit_ct_LirExprLeaf;
-struct emit_ct_LirStmt;
-struct emit_ct_LirStmtArm;
+struct emit_LirExprLeaf;
+struct emit_LirStmt;
+struct emit_LirStmtArm;
 struct emit_EntryMap;
 struct emit_EntryText;
 struct emit_EntryWriter;
@@ -938,7 +938,7 @@ int ct_lir_LowerSession_lw_copy_scopes(struct lir_LowerSession *self) {
     int k;
     for (i = 0; i < ct_tir_TModule_body_view(_self->cursor.m)->nscopes; i++)     {
         struct tir_ct_tscope * s = (&ct_tir_TModule_body_view(_self->cursor.m)->scopes[i]);
-        int ls = ct_lir_ct_LmodBody_lmod_new_scope(_self->cursor.l, s->parent, s->kind);
+        int ls = ct_lir_LmodBody_lmod_new_scope(_self->cursor.l, s->parent, s->kind);
         if (ls <= 0)         {
             return (-1);
         }
@@ -952,7 +952,7 @@ int ct_lir_LowerSession_lw_copy_scopes(struct lir_LowerSession *self) {
                 return (-1);
             }
             c = (&ct_tir_TModule_body_view(_self->cursor.m)->cleanups[(cid - 1)]);
-            if (ct_lir_ct_LmodBody_lmod_scope_add_cleanup(_self->cursor.l, ls, c->kind, c->body, c->on_error, c->span.file, ct_source_ct_PosNs_new(c->span.line, c->span.col)) <= 0)             {
+            if (ct_lir_LmodBody_lmod_scope_add_cleanup(_self->cursor.l, ls, c->kind, c->body, c->on_error, c->span.file, ct_source_ct_PosNs_new(c->span.line, c->span.col)) <= 0)             {
                 return (-1);
             }
         }
@@ -1022,7 +1022,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
         ct_lir_LowerSession_lw_abort(_self, "Loptret");
         return 0;
     }
-    f = ct_lir_ct_LmodFunc_lmod_new_func(_self->cursor.l, d->name, ct_lir_LowerSession_lw_type_text(_self, rs), decl);
+    f = ct_lir_LmodFunc_lmod_new_func(_self->cursor.l, d->name, ct_lir_LowerSession_lw_type_text(_self, rs), decl);
     if (f <= 0)     {
         _self->flags.hard = 1;
         return 0;
@@ -1086,7 +1086,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
                     }
                 }
             }
-            if (ct_lir_ct_LmodFunc_lmod_func_add_param(_self->cursor.l, f, v->name, ct_lir_LowerSession_lw_type(_self, v->type), 0) != 0)             {
+            if (ct_lir_LmodFunc_lmod_func_add_param(_self->cursor.l, f, v->name, ct_lir_LowerSession_lw_type(_self, v->type), 0) != 0)             {
                 _self->flags.hard = 1;
                 return 0;
             }
@@ -1105,7 +1105,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
         _self->cursor.root = root;
         _self->cursor.l->funcs[(f - 1)].root = root;
         for (i = 0; i < ct_lir_LowerSession_lw_param_count(_self); i++)         {
-            int rsid = ct_lir_ct_LmodBody_lmod_new_stmt(_self->cursor.l, LS_RETAINPARAM, _self->cursor.l->blocks[(root - 1)].span.file, ct_source_ct_PosNs_new(_self->cursor.l->blocks[(root - 1)].span.line, _self->cursor.l->blocks[(root - 1)].span.col));
+            int rsid = ct_lir_LmodBody_lmod_new_stmt(_self->cursor.l, LS_RETAINPARAM, _self->cursor.l->blocks[(root - 1)].span.file, ct_source_ct_PosNs_new(_self->cursor.l->blocks[(root - 1)].span.line, _self->cursor.l->blocks[(root - 1)].span.col));
             if (rsid <= 0)             {
                 _self->flags.hard = 1;
                 return 0;
@@ -1117,7 +1117,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
             ct_lir_LowerSession_lw_own_set_param(_self, (ct_lir_LowerSession_lw_own_count(_self) - 1));
             _self->cursor.l->stmts[(rsid - 1)].name = ct_lir_LowerSession_lw_own_at(_self, (ct_lir_LowerSession_lw_own_count(_self) - 1))->name;
             _self->cursor.l->stmts[(rsid - 1)].retain_pfx = ct_lir_LowerSession_lw_param_at(_self, i)->prefix;
-            if (((!d->is_method) && (ct_lir_ct_LmodBody_lmod_block_add_stmt(_self->cursor.l, root, rsid) != 0)))             {
+            if (((!d->is_method) && (ct_lir_LmodBody_lmod_block_add_stmt(_self->cursor.l, root, rsid) != 0)))             {
                 _self->flags.hard = 1;
                 return 0;
             }
@@ -1128,7 +1128,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
         }
     }
     for (i = start_blocks; i < _self->cursor.l->nblocks; i++)     {
-        if (ct_lir_ct_LmodFunc_lmod_func_add_block(_self->cursor.l, f, (i + 1)) != 0)         {
+        if (ct_lir_LmodFunc_lmod_func_add_block(_self->cursor.l, f, (i + 1)) != 0)         {
             _self->flags.hard = 1;
             return 0;
         }
@@ -1153,7 +1153,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
         if (getenv("CT_LIR_DEBUG"))         {
             fprintf(stderr, "lir: lowered '%s' seam='%s'\n", (d->name ? d->name : ""), (_self->cursor.l->funcs[(f - 1)].seam ? _self->cursor.l->funcs[(f - 1)].seam : ""));
         }
-        if (ct_lir_ct_LmodBody_lmod_add_decl(_self->cursor.l, f) != 0)         {
+        if (ct_lir_LmodBody_lmod_add_decl(_self->cursor.l, f) != 0)         {
             _self->flags.hard = 1;
             return (-1);
         }
@@ -1387,7 +1387,7 @@ int ct_lir_ct_LwHostNs2_ct_lir_build_program(struct lir_ct_LwHostNs2 *self, int 
             return (quiet ? 2 : 1);
         }
     }
-    ct_lir_ct_LmodBase_lmod_report(l, (base ? base : path));
+    ct_lir_LmodBase_lmod_report(l, (base ? base : path));
     free(w->loops.loops);
     w->loops.loops = 0;
     w->loops.nloops = 0;
@@ -1475,7 +1475,7 @@ int ct_lir_ct_LwHostNs2_ct_lir_build_unit(struct lir_ct_LwHostNs2 *self, void * 
             return 1;
         }
     }
-    ct_lir_ct_LmodBase_lmod_report(l, "build-unit");
+    ct_lir_LmodBase_lmod_report(l, "build-unit");
     free(w->loops.loops);
     w->loops.loops = 0;
     w->loops.nloops = 0;

@@ -501,17 +501,17 @@ pub struct LirExpr {
     struct ct_LirPrinter *p;
 } use LirExprOps;
 
-pub struct ct_LirExprLeaf {
+pub struct LirExprLeaf {
     struct LowerSession *w;
     struct ct_LirPrinter *p;
 } use LirExprLeafOps;
 
-pub struct ct_LirStmt {
+pub struct LirStmt {
     struct LowerSession *w;
     struct ct_LirPrinter *p;
 } use LirStmtOps;
 
-pub struct ct_LirStmtArm {
+pub struct LirStmtArm {
     struct LowerSession *w;
     struct ct_LirPrinter *p;
 } use LirStmtArmOps;
@@ -520,9 +520,9 @@ pub struct ct_LirPrinter {
     struct LowerSession *w;
     struct LirCond cond;
     struct LirExpr ex;
-    struct ct_LirExprLeaf leaf;
-    struct ct_LirStmt st;
-    struct ct_LirStmtArm arm;
+    struct LirExprLeaf leaf;
+    struct LirStmt st;
+    struct LirStmtArm arm;
 }
 
 impl ct_LirPrinter {
@@ -1045,7 +1045,7 @@ impl LirExprOps for LirExpr {
     (void)i;
     switch (e->kind) {
         case LE_TEMP: {
-            const char *nm = lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta);
+            const char *nm = lir::LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta);
             if (e->op == 1) fputs("(*", w->cursor.out);
             fputs(nm, w->cursor.out);
             if (e->op == 1) fputs(")", w->cursor.out);
@@ -1109,12 +1109,12 @@ impl LirExprOps for LirExpr {
         case LE_MATCHEXPR: {
             if (self->match_ternary(e) > 0) return 0;
             int kn = (int)e->num;
-            int k = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
+            int k = lir::LmodFunc::lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
             char mbuf[64];
             const char *m = mbuf;
             int narm = (e->nkids - 1) / 2, j;
             snprintf(mbuf, sizeof(mbuf), "%s",
-                     lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta));
+                     lir::LmodFunc::lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta));
             int ext = (e->op & 2) != 0;
             const char *cs = e->extra ? e->extra : "";
             fprintf(w->cursor.out, "({ struct %s %s = (", e->text ? e->text : "", m);
@@ -1194,8 +1194,8 @@ impl LirExprOps for LirExpr {
             char qbuf[64];
             const char *q = qbuf;
             snprintf(qbuf, sizeof(qbuf), "%s",
-                     lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta));
-            int qn = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, (int)e->num, w->flags.tmp_delta);
+                     lir::LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta));
+            int qn = lir::LmodFunc::lmod_temp_num(w->cursor.l, (int)e->num, w->flags.tmp_delta);
             char vty[512], ety[512];
             const char *sep;
             int k;
@@ -1242,7 +1242,7 @@ impl LirExprOps for LirExpr {
             int temp = (int)e->num;
             char obuf[64];
             snprintf(obuf, sizeof(obuf), "%s",
-                     temp > 0 ? lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, temp, w->flags.tmp_delta) : "");
+                     temp > 0 ? lir::LmodFunc::lmod_temp_name(w->cursor.l, temp, w->flags.tmp_delta) : "");
             fputs("(", w->cursor.out);
             if (temp > 0) {
                 fprintf(w->cursor.out, "(%s = ", obuf);
@@ -1278,7 +1278,7 @@ impl LirExprOps for LirExpr {
     }
 }
 
-impl LirExprLeafOps for ct_LirExprLeaf {
+impl LirExprLeafOps for LirExprLeaf {
     int expr_8(struct ct_lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
@@ -1679,7 +1679,7 @@ impl LirExprLeafOps for ct_LirExprLeaf {
     }
 }
 
-impl LirStmtOps for ct_LirStmt {
+impl LirStmtOps for LirStmt {
     int block(int blk, int ind)
     {
     struct LowerSession *w = self->w;
@@ -1750,7 +1750,7 @@ impl LirStmtOps for ct_LirStmt {
     if (!inline_form && s->aux == 1) fputs("static ", w->cursor.out);
     {
         const char *sp = (s->spelling && s->spelling[0])
-                             ? s->spelling : lir::ct_LmodTypes::lmod_cspell(w->cursor.l, s->type);
+                             ? s->spelling : lir::LmodTypes::lmod_cspell(w->cursor.l, s->type);
         const char *star = sp ? strstr(sp, "(*)") : 0;
         if (star) {
             /* `int (*)(…)` takes the name inside the parentheses, the same
@@ -1886,9 +1886,9 @@ impl LirStmtOps for ct_LirStmt {
     if (wrap) {
         if (b->ret_temp <= 0 || b->ret_temp > w->cursor.l->ntemps) return -1;
         t = &w->cursor.l->temps[b->ret_temp - 1];
-        tname = lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, b->ret_temp, w->flags.tmp_delta);
+        tname = lir::LmodFunc::lmod_temp_name(w->cursor.l, b->ret_temp, w->flags.tmp_delta);
         self->p->cond.ind(ind, w->cursor.out);
-        fprintf(w->cursor.out, "%s %s = ", lir::ct_LmodTypes::lmod_cspell(w->cursor.l, t->type), tname);
+        fprintf(w->cursor.out, "%s %s = ", lir::LmodTypes::lmod_cspell(w->cursor.l, t->type), tname);
         if (self->p->ex.expr(b->ret_expr, PW_EXPR) != 0) return -1;
         fputs(";\n", w->cursor.out);
         if (b->ret_retain) {
@@ -1926,8 +1926,8 @@ impl LirStmtOps for ct_LirStmt {
     if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
     e = &w->cursor.l->exprs[eid - 1];
     kn = (int)e->num;
-    k = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
-    m = lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta);
+    k = lir::LmodFunc::lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
+    m = lir::LmodFunc::lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta);
     narm = (e->nkids - 1) / 2;
     ext = (e->op & 2) != 0;
     cs = e->extra ? e->extra : "";
@@ -2016,8 +2016,8 @@ impl LirStmtOps for ct_LirStmt {
     if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
     e = &w->cursor.l->exprs[eid - 1];
     snprintf(qbuf, sizeof(qbuf), "%s",
-             lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta));
-    qn = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, (int)e->num, w->flags.tmp_delta);
+             lir::LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta));
+    qn = lir::LmodFunc::lmod_temp_num(w->cursor.l, (int)e->num, w->flags.tmp_delta);
     snprintf(vty, sizeof(vty), "%s", e->extra ? e->extra : "");
     sep = strchr(vty, '\n');
     if (sep) {
@@ -2063,10 +2063,10 @@ impl LirStmtOps for ct_LirStmt {
     for (i = 0; i < f->nparams; i++) {
         if (i > 0) fputs(", ", w->cursor.out);
         if (names) {
-            fprintf(w->cursor.out, "%s %s", lir::ct_LmodTypes::lmod_cspell(w->cursor.l, f->params[i].type),
+            fprintf(w->cursor.out, "%s %s", lir::LmodTypes::lmod_cspell(w->cursor.l, f->params[i].type),
                     f->params[i].name ? f->params[i].name : "");
         } else {
-            fputs(lir::ct_LmodTypes::lmod_cspell(w->cursor.l, f->params[i].type), w->cursor.out);
+            fputs(lir::LmodTypes::lmod_cspell(w->cursor.l, f->params[i].type), w->cursor.out);
         }
     }
     fputs(names ? ") " : ")", w->cursor.out);
@@ -2074,7 +2074,7 @@ impl LirStmtOps for ct_LirStmt {
     }
 }
 
-impl LirStmtArmOps for ct_LirStmtArm {
+impl LirStmtArmOps for LirStmtArm {
     int stmt_0(struct ct_lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
@@ -2156,7 +2156,7 @@ impl LirStmtArmOps for ct_LirStmtArm {
                 soldbuf[0] = 0;
                 if (s->sold_temp > 0)
                     snprintf(soldbuf, sizeof(soldbuf), "%s",
-                             lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, s->sold_temp, w->flags.tmp_delta));
+                             lir::LmodFunc::lmod_temp_name(w->cursor.l, s->sold_temp, w->flags.tmp_delta));
                 self->p->cond.ind(ind, w->cursor.out);
                 fputs("{ ", w->cursor.out);
                 if (s->sold_temp > 0)
@@ -2252,9 +2252,9 @@ impl LirStmtArmOps for ct_LirStmtArm {
         case LS_MATCH: {
             char mbuf[64];
             const char *m = mbuf;
-            int kn = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, s->origin, w->flags.tmp_delta);
+            int kn = lir::LmodFunc::lmod_temp_num(w->cursor.l, s->origin, w->flags.tmp_delta);
             snprintf(mbuf, sizeof(mbuf), "%s",
-                     lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta));
+                     lir::LmodFunc::lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta));
             int narm = s->nkids / 2, j;
             int nonadt = s->aux & 4;
             int ptr = s->aux & 1;
@@ -2345,7 +2345,7 @@ impl LirStmtArmOps for ct_LirStmtArm {
 
     switch (s->kind) {
         case LS_MATCHBIND: {
-            const char *m = lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, s->target, w->flags.tmp_delta);
+            const char *m = lir::LmodFunc::lmod_temp_name(w->cursor.l, s->target, w->flags.tmp_delta);
             const char *path = s->member ? s->member : "";
             self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "%s %s __attribute__((unused)) = ",
@@ -2367,7 +2367,7 @@ impl LirStmtArmOps for ct_LirStmtArm {
             return 0;
         }
         case LS_MATCHWRAP: {
-            int kn = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
+            int kn = lir::LmodFunc::lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
             int level = ind;
             if (s->expr > 0) {
                 self->p->cond.ind(ind, w->cursor.out);
@@ -2397,7 +2397,7 @@ impl LirStmtArmOps for ct_LirStmtArm {
 
     switch (s->kind) {
         case LS_MATCHYIELD: {
-            int k = lir::ct_LmodFunc::lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
+            int k = lir::LmodFunc::lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
             self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "_ct_mres%d = ", k);
             if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
@@ -2421,15 +2421,15 @@ impl LirStmtArmOps for ct_LirStmtArm {
                     s->name ? s->name : "");
             return 0;
         case LS_TEMPDECL: {
-            const char *nm = lir::ct_LmodFunc::lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta);
+            const char *nm = lir::LmodFunc::lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta);
             self->p->cond.ind(ind, w->cursor.out);
             if (s->aux == 2) {
-                fprintf(w->cursor.out, "%s * %s = &(", lir::ct_LmodTypes::lmod_cspell(w->cursor.l, s->type),
+                fprintf(w->cursor.out, "%s * %s = &(", lir::LmodTypes::lmod_cspell(w->cursor.l, s->type),
                         nm);
                 if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
                 fputs(");\n", w->cursor.out);
             } else {
-                fprintf(w->cursor.out, "%s %s", lir::ct_LmodTypes::lmod_cspell(w->cursor.l, s->type), nm);
+                fprintf(w->cursor.out, "%s %s", lir::LmodTypes::lmod_cspell(w->cursor.l, s->type), nm);
                 if (s->expr > 0) {
                     fputs(" = ", w->cursor.out);
                     if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
@@ -2774,7 +2774,7 @@ impl ct_LirPrinter {
     for (i = 0; i < l->ndecls; i++) {
         struct ct_lfunc *f = &l->funcs[l->decls[i] - 1];
         if (f->is_static) fputs("static ", out);
-        fprintf(out, "%s %s(", lir::ct_LmodTypes::lmod_cspell(l, f->ret),
+        fprintf(out, "%s %s(", lir::LmodTypes::lmod_cspell(l, f->ret),
                 f->name ? f->name : "");
         if (pp.st.params(f, 0) != 0) return 1;
         fputs(";\n", out);
@@ -2783,7 +2783,7 @@ impl ct_LirPrinter {
     for (i = 0; i < l->ndecls; i++) {
         struct ct_lfunc *f = &l->funcs[l->decls[i] - 1];
         if (f->is_static) fputs("static ", out);
-        fprintf(out, "%s %s(", lir::ct_LmodTypes::lmod_cspell(l, f->ret),
+        fprintf(out, "%s %s(", lir::LmodTypes::lmod_cspell(l, f->ret),
                 f->name ? f->name : "");
         if (pp.st.params(f, 1) != 0) return 1;
         if (pp.st.block(f->root, 0) != 0) return 1;

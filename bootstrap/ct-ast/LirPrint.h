@@ -257,10 +257,10 @@ struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
-struct lir_ct_LmodBase;
-struct lir_ct_LmodTypes;
-struct lir_ct_LmodBody;
-struct lir_ct_LmodFunc;
+struct lir_LmodBase;
+struct lir_LmodTypes;
+struct lir_LmodBody;
+struct lir_LmodFunc;
 struct emit_EmitHeader;
 struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
@@ -489,9 +489,9 @@ struct emit_LirPrint;
 struct emit_ct_LirPrinter;
 struct emit_LirCond;
 struct emit_LirExpr;
-struct emit_ct_LirExprLeaf;
-struct emit_ct_LirStmt;
-struct emit_ct_LirStmtArm;
+struct emit_LirExprLeaf;
+struct emit_LirStmt;
+struct emit_LirStmtArm;
 struct emit_EntryMap;
 struct emit_EntryText;
 struct emit_EntryWriter;
@@ -642,9 +642,9 @@ struct emit_LirStmtArmOps_iface {
 
 extern const struct emit_LirCondOps_vtbl ct_emit_LirCond_emit_LirCondOps_vtable;
 extern const struct emit_LirExprOps_vtbl ct_emit_LirExpr_emit_LirExprOps_vtable;
-extern const struct emit_LirExprLeafOps_vtbl ct_emit_ct_LirExprLeaf_emit_LirExprLeafOps_vtable;
-extern const struct emit_LirStmtOps_vtbl ct_emit_ct_LirStmt_emit_LirStmtOps_vtable;
-extern const struct emit_LirStmtArmOps_vtbl ct_emit_ct_LirStmtArm_emit_LirStmtArmOps_vtable;
+extern const struct emit_LirExprLeafOps_vtbl ct_emit_LirExprLeaf_emit_LirExprLeafOps_vtable;
+extern const struct emit_LirStmtOps_vtbl ct_emit_LirStmt_emit_LirStmtOps_vtable;
+extern const struct emit_LirStmtArmOps_vtbl ct_emit_LirStmtArm_emit_LirStmtArmOps_vtable;
 
 struct emit_LirPrint {
     int unused;
@@ -659,17 +659,17 @@ struct emit_LirExpr {
     struct emit_ct_LirPrinter * p;
     const struct emit_LirExprOps_vtbl *__emit_lirexprops_vptr;
 };
-struct emit_ct_LirExprLeaf {
+struct emit_LirExprLeaf {
     struct lir_LowerSession * w;
     struct emit_ct_LirPrinter * p;
     const struct emit_LirExprLeafOps_vtbl *__emit_lirexprleafops_vptr;
 };
-struct emit_ct_LirStmt {
+struct emit_LirStmt {
     struct lir_LowerSession * w;
     struct emit_ct_LirPrinter * p;
     const struct emit_LirStmtOps_vtbl *__emit_lirstmtops_vptr;
 };
-struct emit_ct_LirStmtArm {
+struct emit_LirStmtArm {
     struct lir_LowerSession * w;
     struct emit_ct_LirPrinter * p;
     const struct emit_LirStmtArmOps_vtbl *__emit_lirstmtarmops_vptr;
@@ -678,9 +678,9 @@ struct emit_ct_LirPrinter {
     struct lir_LowerSession * w;
     struct emit_LirCond cond;
     struct emit_LirExpr ex;
-    struct emit_ct_LirExprLeaf leaf;
-    struct emit_ct_LirStmt st;
-    struct emit_ct_LirStmtArm arm;
+    struct emit_LirExprLeaf leaf;
+    struct emit_LirStmt st;
+    struct emit_LirStmtArm arm;
 };
 void ct_emit_ct_LirPrinter_init(struct emit_ct_LirPrinter * pp, struct lir_LowerSession * w);
 int ct_emit_ct_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts);

@@ -339,10 +339,10 @@ lir	ct_ltemp	row
 lir	ct_ltype	row
 lir	ct_lw_container_prefix	row
 lir	ct_lw_own_type	row
-lir	ct_LmodFunc	host
-lir	ct_LmodBody	host
-lir	ct_LmodTypes	host
-lir	ct_LmodBase	host
+lir	LmodFunc	host
+lir	LmodBody	host
+lir	LmodTypes	host
+lir	LmodBase	host
 lir	ct_own_local	row
 lir	ct_own_table	row
 lir	ct_param_own	row
@@ -419,9 +419,9 @@ emit	Init	session
 emit	ct_LirPrinter	host
 emit	LirCond	host
 emit	LirExpr	host
-emit	ct_LirExprLeaf	host
-emit	ct_LirStmt	host
-emit	ct_LirStmtArm	host
+emit	LirExprLeaf	host
+emit	LirStmt	host
+emit	LirStmtArm	host
 emit	LirPrint	row
 emit	ct_EmitWritersNs	host
 program	Call	row

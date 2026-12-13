@@ -319,11 +319,11 @@ LexView	LexView	row
 LexerNs	ct_LexerNs	host
 LirCond	LirCond	host
 LirExpr	LirExpr	host
-LirExprLeaf	ct_LirExprLeaf	host
+LirExprLeaf	LirExprLeaf	host
 LirPrinter	ct_LirPrinter	host
-LirStmt	ct_LirStmt	host
-LirStmtArm	ct_LirStmtArm	host
-LmodBase	ct_LmodBase	host
+LirStmt	LirStmt	host
+LirStmtArm	LirStmtArm	host
+LmodBase	LmodBase	host
 LModule	ct_LmodPlanRows	host
 LockBuffer	ct_LockBuffer	row
 LowerBoundaryNs	ct_LowerBoundaryNs	host

@@ -303,10 +303,10 @@ struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
-struct lir_ct_LmodBase;
-struct lir_ct_LmodTypes;
-struct lir_ct_LmodBody;
-struct lir_ct_LmodFunc;
+struct lir_LmodBase;
+struct lir_LmodTypes;
+struct lir_LmodBody;
+struct lir_LmodFunc;
 struct emit_EmitHeader;
 struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
@@ -535,9 +535,9 @@ struct emit_LirPrint;
 struct emit_ct_LirPrinter;
 struct emit_LirCond;
 struct emit_LirExpr;
-struct emit_ct_LirExprLeaf;
-struct emit_ct_LirStmt;
-struct emit_ct_LirStmtArm;
+struct emit_LirExprLeaf;
+struct emit_LirStmt;
+struct emit_LirStmtArm;
 struct emit_EntryMap;
 struct emit_EntryText;
 struct emit_EntryWriter;
@@ -901,18 +901,18 @@ void ct_lir_ct_LverNs1_lver_fault(struct lir_ct_LverNs1 *self, struct lir_LModul
             if (((b->ntail == 0) && (b->ntermc == 0)))             {
                 continue;
             }
-            blk = ct_lir_ct_LmodBody_lmod_new_block(l, LB_DEFER_BODY, c->scope, 0);
-            sid = ct_lir_ct_LmodBody_lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, ct_source_ct_PosNs_new(0, 0));
+            blk = ct_lir_LmodBody_lmod_new_block(l, LB_DEFER_BODY, c->scope, 0);
+            sid = ct_lir_LmodBody_lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, ct_source_ct_PosNs_new(0, 0));
             if (((blk <= 0) || (sid <= 0)))             {
                 return;
             }
             l->stmts[(sid - 1)].body_blk = blk;
             l->stmts[(sid - 1)].origin = c->id;
             if (b->ntail > 0)             {
-                ct_lir_ct_LmodBody_lmod_block_add_tail(l, (i + 1), sid);
+                ct_lir_LmodBody_lmod_block_add_tail(l, (i + 1), sid);
             }
             else             {
-                ct_lir_ct_LmodBody_lmod_block_add_cleanup(l, (i + 1), sid);
+                ct_lir_LmodBody_lmod_block_add_cleanup(l, (i + 1), sid);
             }
             return;
         }
@@ -960,7 +960,7 @@ void ct_lir_ct_LverNs1_lver_fault(struct lir_ct_LverNs1 *self, struct lir_LModul
         return;
     }
     if (strcmp(key, "ir-v10-raw-local") == 0)     {
-        int rid = ct_lir_ct_LmodFunc_lmod_new_rawc(l, LR_INTRINSIC, 0, "_ct_secret_helper()");
+        int rid = ct_lir_LmodFunc_lmod_new_rawc(l, LR_INTRINSIC, 0, "_ct_secret_helper()");
         (void)(rid);
         return;
     }
@@ -999,12 +999,12 @@ void ct_lir_ct_LverNs1_lver_fault(struct lir_ct_LverNs1 *self, struct lir_LModul
                 continue;
             }
             for (j = 0; j < 2; j++)             {
-                int sid = ct_lir_ct_LmodBody_lmod_new_stmt(l, LS_DROP, 0, ct_source_ct_PosNs_new(0, 0));
+                int sid = ct_lir_LmodBody_lmod_new_stmt(l, LS_DROP, 0, ct_source_ct_PosNs_new(0, 0));
                 if (sid <= 0)                 {
                     return;
                 }
                 l->stmts[(sid - 1)].name = name;
-                ct_lir_ct_LmodBody_lmod_block_add_tail(l, f->root, sid);
+                ct_lir_LmodBody_lmod_block_add_tail(l, f->root, sid);
             }
             return;
         }
@@ -1387,7 +1387,7 @@ int ct_lir_ct_LverNs2_lver_v9(struct lir_ct_LverNs2 *self, struct lir_LModule * 
                 continue;
             }
             b = (&l->blocks[(f->blocks[j] - 1)]);
-            if ((((((b->term == LT_RETURN) && (b->ret_expr > 0)) && (f->ret > 0)) && (!b->term_err)) && (strcmp(ct_lir_ct_LmodTypes_lmod_cspell(l, f->ret), "void") == 0)))             {
+            if ((((((b->term == LT_RETURN) && (b->ret_expr > 0)) && (f->ret > 0)) && (!b->term_err)) && (strcmp(ct_lir_LmodTypes_lmod_cspell(l, f->ret), "void") == 0)))             {
                 ct_lir_ct_LverNs1_lfail(_self->owner, l, b->span.file, ct_source_ct_PosNs_new(b->span.line, b->span.col), "E-IR-109", "a void function returns a value");
             }
             for (k = 0; k < b->nstmts; k++)             {

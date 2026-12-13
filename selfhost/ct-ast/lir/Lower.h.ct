@@ -537,7 +537,7 @@ impl LowerSession {
 
     for (i = 0; i < self->cursor.m->body_view()->nscopes; i++) {
         struct ct_tscope *s = &self->cursor.m->body_view()->scopes[i];
-        int ls = ct_LmodBody::lmod_new_scope(self->cursor.l, s->parent, s->kind);
+        int ls = LmodBody::lmod_new_scope(self->cursor.l, s->parent, s->kind);
         if (ls <= 0) return -1;
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: scope %d kind=%d parent=%d ncleanups=%d\n",
@@ -547,7 +547,7 @@ impl LowerSession {
             struct ct_tcleanup *c;
             if (cid <= 0 || cid > self->cursor.m->body_view()->ncleanups) return -1;
             c = &self->cursor.m->body_view()->cleanups[cid - 1];
-            if (ct_LmodBody::lmod_scope_add_cleanup(self->cursor.l, ls, c->kind, c->body, c->on_error,
+            if (LmodBody::lmod_scope_add_cleanup(self->cursor.l, ls, c->kind, c->body, c->on_error,
                                        c->span.file, source::ct_PosNs::new(c->span.line, c->span.col)) <= 0)
                 return -1;
         }
@@ -609,7 +609,7 @@ impl LowerSession {
         self->lw_abort( "Loptret");
         return 0;
     }
-    f = ct_LmodFunc::lmod_new_func(self->cursor.l, d->name, self->lw_type_text( rs), decl);
+    f = LmodFunc::lmod_new_func(self->cursor.l, d->name, self->lw_type_text( rs), decl);
     if (f <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->funcs[f - 1].is_static = d->is_static;
     if (d->cname && d->cname[0])
@@ -685,7 +685,7 @@ impl LowerSession {
                     }
                 }
             }
-            if (ct_LmodFunc::lmod_func_add_param(self->cursor.l, f, v->name, self->lw_type( v->type), 0) != 0) {
+            if (LmodFunc::lmod_func_add_param(self->cursor.l, f, v->name, self->lw_type( v->type), 0) != 0) {
                 self->flags.hard = 1;
                 return 0;
             }
@@ -701,7 +701,7 @@ impl LowerSession {
         self->cursor.l->funcs[f - 1].root = root;
         /* the parameter retains come before every body statement */
         for (i = 0; i < self->lw_param_count(); i++) {
-            int rsid = ct_LmodBody::lmod_new_stmt(self->cursor.l, LS_RETAINPARAM,
+            int rsid = LmodBody::lmod_new_stmt(self->cursor.l, LS_RETAINPARAM,
                                      self->cursor.l->blocks[root - 1].span.file,
                                      source::ct_PosNs::new(self->cursor.l->blocks[root - 1].span.line, self->cursor.l->blocks[root - 1].span.col));
             if (rsid <= 0) { self->flags.hard = 1; return 0; }
@@ -720,7 +720,7 @@ impl LowerSession {
                writes its own `sb_retain_params`; only a plain function body
                owes the entry retains. The scope tracking is the same. */
             if (!d->is_method
-                && ct_LmodBody::lmod_block_add_stmt(self->cursor.l, root, rsid) != 0) {
+                && LmodBody::lmod_block_add_stmt(self->cursor.l, root, rsid) != 0) {
                 self->flags.hard = 1;
                 return 0;
             }
@@ -731,7 +731,7 @@ impl LowerSession {
         }
     }
     for (i = start_blocks; i < self->cursor.l->nblocks; i++)
-        if (ct_LmodFunc::lmod_func_add_block(self->cursor.l, f, i + 1) != 0) { self->flags.hard = 1; return 0; }
+        if (LmodFunc::lmod_func_add_block(self->cursor.l, f, i + 1) != 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->funcs[f - 1].temp_end = self->cursor.l->tmp_next;
     if (self->flags.aborted || self->flags.hard || self->flags.drop_seen || self->flags.no_bodies) {
         if (getenv("CT_LIR_DEBUG"))
@@ -752,7 +752,7 @@ impl LowerSession {
             fprintf(stderr, "lir: lowered '%s' seam='%s'\n",
                     d->name ? d->name : "",
                     self->cursor.l->funcs[f - 1].seam ? self->cursor.l->funcs[f - 1].seam : "");
-        if (ct_LmodBody::lmod_add_decl(self->cursor.l, f) != 0) { self->flags.hard = 1; return -1; }
+        if (LmodBody::lmod_add_decl(self->cursor.l, f) != 0) { self->flags.hard = 1; return -1; }
     }
     return 0;
 }
@@ -978,7 +978,7 @@ impl ct_LwHostNs2 {
         lver1->ct_lir_verify_set_quiet(0);
         if (vrc != 0) return quiet ? 2 : 1;
     }
-    ct_LmodBase::lmod_report(l, base ? base : path);
+    LmodBase::lmod_report(l, base ? base : path);
     free(w->loops.loops);
     w->loops.loops = 0;
     w->loops.nloops = 0;
@@ -1059,7 +1059,7 @@ impl ct_LwHostNs2 {
         struct ct_LverNs2 *lver2 = ct_LverNs2::get();
         if (lver2->ct_lir_verify(l) != 0) return 1;
     }
-    ct_LmodBase::lmod_report(l, "build-unit");
+    LmodBase::lmod_report(l, "build-unit");
     free(w->loops.loops);
     w->loops.loops = 0;
     w->loops.nloops = 0;

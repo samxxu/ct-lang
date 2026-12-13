@@ -247,10 +247,10 @@ struct program_AbiPlanNs;
 struct program_AbiPlan;
 struct program_AbiMethod;
 struct lir_ct_lshellrow;
-struct lir_ct_LmodBase;
-struct lir_ct_LmodTypes;
-struct lir_ct_LmodBody;
-struct lir_ct_LmodFunc;
+struct lir_LmodBase;
+struct lir_LmodTypes;
+struct lir_LmodBody;
+struct lir_LmodFunc;
 struct emit_EmitHeader;
 struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
@@ -479,9 +479,9 @@ struct emit_LirPrint;
 struct emit_ct_LirPrinter;
 struct emit_LirCond;
 struct emit_LirExpr;
-struct emit_ct_LirExprLeaf;
-struct emit_ct_LirStmt;
-struct emit_ct_LirStmtArm;
+struct emit_LirExprLeaf;
+struct emit_LirStmt;
+struct emit_LirStmtArm;
 struct emit_EntryMap;
 struct emit_EntryText;
 struct emit_EntryWriter;
@@ -549,41 +549,41 @@ struct cli_Driver;
 struct MainNs;
 extern const struct lir_LModulePlanOps_vtbl ct_lir_LModulePlan_lir_LModulePlanOps_vtable;
 
-struct lir_ct_LmodBase {
+struct lir_LmodBase {
 };
-struct lir_ct_LmodTypes {
+struct lir_LmodTypes {
 };
-struct lir_ct_LmodBody {
+struct lir_LmodBody {
 };
-struct lir_ct_LmodFunc {
+struct lir_LmodFunc {
 };
 struct lir_LModule * ct_lir_LModule_get();
 struct lir_LModulePlan * ct_lir_LModule_plan();
 void ct_lir_LModule_reset(struct lir_LModule *);
-int ct_lir_ct_LmodBase_lir_reserve(void * * slot, int * cap, int need, int row);
-void ct_lir_ct_LmodBase_lmod_report(struct lir_LModule * l, const char * unit);
-int ct_lir_ct_LmodTypes_lmod_type(struct lir_LModule * l, const char * spelling);
-const char * ct_lir_ct_LmodTypes_lmod_cspell(struct lir_LModule * l, int tid);
-int ct_lir_ct_LmodBody_lmod_new_expr(struct lir_LModule * l, int kind, int file, struct source_Pos srcpos);
-int ct_lir_ct_LmodBody_lmod_expr_add_kid(struct lir_LModule * l, int expr, int kid);
-int ct_lir_ct_LmodBody_lmod_new_stmt(struct lir_LModule * l, int kind, int file, struct source_Pos srcpos);
-int ct_lir_ct_LmodBody_lmod_stmt_add_kid(struct lir_LModule * l, int stmt, int kid);
-int ct_lir_ct_LmodBody_lmod_stmt_add_cleanup(struct lir_LModule * l, int stmt, int kid);
-int ct_lir_ct_LmodBody_lmod_new_block(struct lir_LModule * l, int kind, int scope, int parent);
-int ct_lir_ct_LmodBody_lmod_block_add_stmt(struct lir_LModule * l, int block, int stmt);
-int ct_lir_ct_LmodBody_lmod_block_add_cleanup(struct lir_LModule * l, int block, int stmt);
-int ct_lir_ct_LmodBody_lmod_block_add_tail(struct lir_LModule * l, int block, int stmt);
-int ct_lir_ct_LmodBody_lmod_new_scope(struct lir_LModule * l, int parent, int kind);
-int ct_lir_ct_LmodBody_lmod_scope_add_cleanup(struct lir_LModule * l, int scope, int kind, int body_stmt, int on_error, int file, struct source_Pos srcpos);
-int ct_lir_ct_LmodBody_lmod_add_decl(struct lir_LModule * l, int func);
-int ct_lir_ct_LmodFunc_lmod_new_func(struct lir_LModule * l, const char * name, int ret, int decl);
-int ct_lir_ct_LmodFunc_lmod_func_add_param(struct lir_LModule * l, int func, const char * name, int type, int is_ref);
-int ct_lir_ct_LmodFunc_lmod_func_add_block(struct lir_LModule * l, int func, int block);
-int ct_lir_ct_LmodFunc_lmod_new_temp(struct lir_LModule * l, int kind, int type, int decl_block);
-const char * ct_lir_ct_LmodFunc_lmod_temp_name(struct lir_LModule * l, int temp, int delta);
-int ct_lir_ct_LmodFunc_lmod_temp_num(struct lir_LModule * l, int temp, int delta);
-int ct_lir_ct_LmodFunc_lmod_new_rawc(struct lir_LModule * l, int origin, int trusted, const char * text);
-int ct_lir_ct_LmodFunc_lmod_add_header(struct lir_LModule * l, const char * text);
+int ct_lir_LmodBase_lir_reserve(void * * slot, int * cap, int need, int row);
+void ct_lir_LmodBase_lmod_report(struct lir_LModule * l, const char * unit);
+int ct_lir_LmodTypes_lmod_type(struct lir_LModule * l, const char * spelling);
+const char * ct_lir_LmodTypes_lmod_cspell(struct lir_LModule * l, int tid);
+int ct_lir_LmodBody_lmod_new_expr(struct lir_LModule * l, int kind, int file, struct source_Pos srcpos);
+int ct_lir_LmodBody_lmod_expr_add_kid(struct lir_LModule * l, int expr, int kid);
+int ct_lir_LmodBody_lmod_new_stmt(struct lir_LModule * l, int kind, int file, struct source_Pos srcpos);
+int ct_lir_LmodBody_lmod_stmt_add_kid(struct lir_LModule * l, int stmt, int kid);
+int ct_lir_LmodBody_lmod_stmt_add_cleanup(struct lir_LModule * l, int stmt, int kid);
+int ct_lir_LmodBody_lmod_new_block(struct lir_LModule * l, int kind, int scope, int parent);
+int ct_lir_LmodBody_lmod_block_add_stmt(struct lir_LModule * l, int block, int stmt);
+int ct_lir_LmodBody_lmod_block_add_cleanup(struct lir_LModule * l, int block, int stmt);
+int ct_lir_LmodBody_lmod_block_add_tail(struct lir_LModule * l, int block, int stmt);
+int ct_lir_LmodBody_lmod_new_scope(struct lir_LModule * l, int parent, int kind);
+int ct_lir_LmodBody_lmod_scope_add_cleanup(struct lir_LModule * l, int scope, int kind, int body_stmt, int on_error, int file, struct source_Pos srcpos);
+int ct_lir_LmodBody_lmod_add_decl(struct lir_LModule * l, int func);
+int ct_lir_LmodFunc_lmod_new_func(struct lir_LModule * l, const char * name, int ret, int decl);
+int ct_lir_LmodFunc_lmod_func_add_param(struct lir_LModule * l, int func, const char * name, int type, int is_ref);
+int ct_lir_LmodFunc_lmod_func_add_block(struct lir_LModule * l, int func, int block);
+int ct_lir_LmodFunc_lmod_new_temp(struct lir_LModule * l, int kind, int type, int decl_block);
+const char * ct_lir_LmodFunc_lmod_temp_name(struct lir_LModule * l, int temp, int delta);
+int ct_lir_LmodFunc_lmod_temp_num(struct lir_LModule * l, int temp, int delta);
+int ct_lir_LmodFunc_lmod_new_rawc(struct lir_LModule * l, int origin, int trusted, const char * text);
+int ct_lir_LmodFunc_lmod_add_header(struct lir_LModule * l, const char * text);
 void ct_lir_LModule_lmod_map_plan_reset();
 int ct_lir_LModule_lmod_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5);
 int ct_lir_LModule_lmod_map_plan_count();

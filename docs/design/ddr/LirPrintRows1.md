@@ -62,9 +62,9 @@ C 名映射：LirCond -> LirCond。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LirExpr -> LirExpr。
 
-## ct_LirExprLeaf
+## LirExprLeaf
 
-类型：ct_LirExprLeaf
+类型：LirExprLeaf
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirExprLeaf 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
@@ -80,7 +80,7 @@ C 名映射：LirExpr -> LirExpr。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirExprLeaf。
 结构后果：字段保持：struct LowerSession * w; struct ct_LirPrinter * p。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_LirExprLeaf -> ct_LirExprLeaf。
+C 名映射：LirExprLeaf -> LirExprLeaf。
 
 ## ct_LirPrinter
 
@@ -98,13 +98,13 @@ C 名映射：ct_LirExprLeaf -> ct_LirExprLeaf。
 为什么是它：LirPrinter 的职责单一，放在 LirPrinter 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirPrinter。
-结构后果：字段保持：struct LowerSession * w; struct LirCond cond; struct LirExpr ex; struct ct_LirExprLeaf leaf; struct ct_LirStmt st; struct ct_LirStmtArm arm。
+结构后果：字段保持：struct LowerSession * w; struct LirCond cond; struct LirExpr ex; struct LirExprLeaf leaf; struct LirStmt st; struct LirStmtArm arm。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_LirPrinter -> ct_LirPrinter。
 
-## ct_LirStmt
+## LirStmt
 
-类型：ct_LirStmt
+类型：LirStmt
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirStmt 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
@@ -120,11 +120,11 @@ C 名映射：ct_LirPrinter -> ct_LirPrinter。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirStmt。
 结构后果：字段保持：struct LowerSession * w; struct ct_LirPrinter * p。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_LirStmt -> ct_LirStmt。
+C 名映射：LirStmt -> LirStmt。
 
-## ct_LirStmtArm
+## LirStmtArm
 
-类型：ct_LirStmtArm
+类型：LirStmtArm
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirStmtArm 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
@@ -140,4 +140,4 @@ C 名映射：ct_LirStmt -> ct_LirStmt。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirStmtArm。
 结构后果：字段保持：struct LowerSession * w; struct ct_LirPrinter * p。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_LirStmtArm -> ct_LirStmtArm。
+C 名映射：LirStmtArm -> LirStmtArm。

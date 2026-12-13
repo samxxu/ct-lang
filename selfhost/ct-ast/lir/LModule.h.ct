@@ -342,13 +342,13 @@ struct ct_lshellrow {
 
 static struct LModule g_lir;
 
-pub struct ct_LmodBase {
+pub struct LmodBase {
 }
-pub struct ct_LmodTypes {
+pub struct LmodTypes {
 }
-pub struct ct_LmodBody {
+pub struct LmodBody {
 }
-pub struct ct_LmodFunc {
+pub struct LmodFunc {
 }
 /* The process-scoped singleton and its plan. The construction
    site is the static `g_lir`; there is no `new` because the model
@@ -391,7 +391,7 @@ impl LModule {
 /* Table growth, spelling classification and the coverage
    line. These are the primitives every other companion
    calls, so the group is emitted first. */
-impl ct_LmodBase {
+impl LmodBase {
 /* ------------------------------------------------------------------------- */
     pub static int lir_reserve(void **slot, int *cap, int need, int row)
 {
@@ -427,7 +427,7 @@ impl ct_LmodBase {
 }
     static int lir_add_int(int **arr, int *n, int *cap, int val)
 {
-    if (ct_LmodBase::lir_reserve((void **)arr, cap, *n + 1, (int)sizeof(int)) != 0) return -1;
+    if (LmodBase::lir_reserve((void **)arr, cap, *n + 1, (int)sizeof(int)) != 0) return -1;
     (*arr)[*n] = val;
     (*n)++;
     return 0;
@@ -469,7 +469,7 @@ impl ct_LmodBase {
 }
 
 /* Type spelling rows of the C-shaped tree. */
-impl ct_LmodTypes {
+impl LmodTypes {
     pub static int lmod_type(struct LModule *l, const char *spelling)
 {
     int i, slot, id;
@@ -479,14 +479,14 @@ impl ct_LmodTypes {
     for (i = 0; i < l->ntypes; i++)
         if (strcmp(l->types[i].cspell, spelling) == 0) return l->types[i].id;
     if (l->ntypes >= CAP_LIMIT) return -1;
-    if (ct_LmodBase::lir_reserve((void **)&l->types, &l->tcap, l->ntypes + 1,
+    if (LmodBase::lir_reserve((void **)&l->types, &l->tcap, l->ntypes + 1,
                     (int)sizeof(struct ct_ltype)) != 0) return -1;
     cs = source::InternNs::intern(spelling);
     if (!cs) return -1;
     slot = l->ntypes;
     id = slot + 1;
     l->types[slot].id = id;
-    l->types[slot].kind = ct_LmodBase::lir_type_kind(spelling);
+    l->types[slot].kind = LmodBase::lir_type_kind(spelling);
     l->types[slot].cspell = cs;
     l->ntypes++;
     return id;
@@ -500,12 +500,12 @@ impl ct_LmodTypes {
 
 /* Expression / statement / block / scope rows and the
    declaration list (the per-unit body half). */
-impl ct_LmodBody {
+impl LmodBody {
     pub static int lmod_new_expr(struct LModule *l, int kind, int file, struct Pos srcpos)
 {
     int slot, id;
 
-    if (ct_LmodBase::lir_reserve((void **)&l->exprs, &l->ecap, l->nexprs + 1,
+    if (LmodBase::lir_reserve((void **)&l->exprs, &l->ecap, l->nexprs + 1,
                     (int)sizeof(struct ct_lexpr)) != 0) return -1;
     slot = l->nexprs;
     id = slot + 1;
@@ -523,7 +523,7 @@ impl ct_LmodBody {
 
     if (expr <= 0 || expr > l->nexprs) return -1;
     e = &l->exprs[expr - 1];
-    if (ct_LmodBase::lir_reserve((void **)&e->kids, &e->kcap, e->nkids + 1,
+    if (LmodBase::lir_reserve((void **)&e->kids, &e->kcap, e->nkids + 1,
                     (int)sizeof(int)) != 0) return -1;
     e->kids[e->nkids] = kid;
     e->nkids++;
@@ -533,7 +533,7 @@ impl ct_LmodBody {
 {
     int slot, id;
 
-    if (ct_LmodBase::lir_reserve((void **)&l->stmts, &l->scap, l->nstmts + 1,
+    if (LmodBase::lir_reserve((void **)&l->stmts, &l->scap, l->nstmts + 1,
                     (int)sizeof(struct ct_lstmt)) != 0) return -1;
     slot = l->nstmts;
     id = slot + 1;
@@ -551,7 +551,7 @@ impl ct_LmodBody {
 
     if (stmt <= 0 || stmt > l->nstmts) return -1;
     s = &l->stmts[stmt - 1];
-    if (ct_LmodBase::lir_reserve((void **)&s->kids, &s->kcap, s->nkids + 1,
+    if (LmodBase::lir_reserve((void **)&s->kids, &s->kcap, s->nkids + 1,
                     (int)sizeof(int)) != 0) return -1;
     s->kids[s->nkids] = kid;
     s->nkids++;
@@ -563,7 +563,7 @@ impl ct_LmodBody {
 
     if (stmt <= 0 || stmt > l->nstmts) return -1;
     s = &l->stmts[stmt - 1];
-    if (ct_LmodBase::lir_reserve((void **)&s->cleanups, &s->ccap, s->ncleanups + 1,
+    if (LmodBase::lir_reserve((void **)&s->cleanups, &s->ccap, s->ncleanups + 1,
                     (int)sizeof(int)) != 0) return -1;
     s->cleanups[s->ncleanups] = kid;
     s->ncleanups++;
@@ -573,7 +573,7 @@ impl ct_LmodBody {
 {
     int slot, id;
 
-    if (ct_LmodBase::lir_reserve((void **)&l->blocks, &l->bcap, l->nblocks + 1,
+    if (LmodBase::lir_reserve((void **)&l->blocks, &l->bcap, l->nblocks + 1,
                     (int)sizeof(struct ct_lblock)) != 0) return -1;
     slot = l->nblocks;
     id = slot + 1;
@@ -590,7 +590,7 @@ impl ct_LmodBody {
 
     if (block <= 0 || block > l->nblocks) return -1;
     b = &l->blocks[block - 1];
-    if (ct_LmodBase::lir_reserve((void **)&b->stmts, &b->scap, b->nstmts + 1,
+    if (LmodBase::lir_reserve((void **)&b->stmts, &b->scap, b->nstmts + 1,
                     (int)sizeof(int)) != 0) return -1;
     b->stmts[b->nstmts] = stmt;
     b->nstmts++;
@@ -602,7 +602,7 @@ impl ct_LmodBody {
 
     if (block <= 0 || block > l->nblocks) return -1;
     b = &l->blocks[block - 1];
-    return ct_LmodBase::lir_add_int(&b->term_cleanups, &b->ntermc, &b->tccap, stmt);
+    return LmodBase::lir_add_int(&b->term_cleanups, &b->ntermc, &b->tccap, stmt);
 }
     pub static int lmod_block_add_tail(struct LModule *l, int block, int stmt)
 {
@@ -610,13 +610,13 @@ impl ct_LmodBody {
 
     if (block <= 0 || block > l->nblocks) return -1;
     b = &l->blocks[block - 1];
-    return ct_LmodBase::lir_add_int(&b->tail_cleanups, &b->ntail, &b->tcap, stmt);
+    return LmodBase::lir_add_int(&b->tail_cleanups, &b->ntail, &b->tcap, stmt);
 }
     pub static int lmod_new_scope(struct LModule *l, int parent, int kind)
 {
     int slot, id;
 
-    if (ct_LmodBase::lir_reserve((void **)&l->scopes, &l->sccap, l->nscopes + 1,
+    if (LmodBase::lir_reserve((void **)&l->scopes, &l->sccap, l->nscopes + 1,
                     (int)sizeof(struct ct_lscope)) != 0) return -1;
     slot = l->nscopes;
     id = slot + 1;
@@ -633,10 +633,10 @@ impl ct_LmodBody {
     int slot, id;
 
     if (scope <= 0 || scope > l->nscopes) return -1;
-    if (ct_LmodBase::lir_reserve((void **)&l->cleanups, &l->ccap, l->ncleanups + 1,
+    if (LmodBase::lir_reserve((void **)&l->cleanups, &l->ccap, l->ncleanups + 1,
                     (int)sizeof(struct ct_lcleanup)) != 0) return -1;
     s = &l->scopes[scope - 1];
-    if (ct_LmodBase::lir_reserve((void **)&s->cleanups, &s->ccap, s->ncleanups + 1,
+    if (LmodBase::lir_reserve((void **)&s->cleanups, &s->ccap, s->ncleanups + 1,
                     (int)sizeof(int)) != 0) return -1;
     slot = l->ncleanups;
     id = slot + 1;
@@ -655,7 +655,7 @@ impl ct_LmodBody {
 }
     pub static int lmod_add_decl(struct LModule *l, int func)
 {
-    if (ct_LmodBase::lir_reserve((void **)&l->decls, &l->dcap, l->ndecls + 1,
+    if (LmodBase::lir_reserve((void **)&l->decls, &l->dcap, l->ndecls + 1,
                     (int)sizeof(int)) != 0) return -1;
     l->decls[l->ndecls] = func;
     l->ndecls++;
@@ -664,12 +664,12 @@ impl ct_LmodBody {
 }
 
 /* Function, parameter, temporary, raw-C and header rows. */
-impl ct_LmodFunc {
+impl LmodFunc {
     pub static int lmod_new_func(struct LModule *l, const char *name, int ret, int decl)
 {
     int slot, id;
 
-    if (ct_LmodBase::lir_reserve((void **)&l->funcs, &l->fcap, l->nfuncs + 1,
+    if (LmodBase::lir_reserve((void **)&l->funcs, &l->fcap, l->nfuncs + 1,
                     (int)sizeof(struct ct_lfunc)) != 0) return -1;
     slot = l->nfuncs;
     id = slot + 1;
@@ -688,7 +688,7 @@ impl ct_LmodFunc {
 
     if (func <= 0 || func > l->nfuncs) return -1;
     f = &l->funcs[func - 1];
-    if (ct_LmodBase::lir_reserve((void **)&f->params, &f->pcap, f->nparams + 1,
+    if (LmodBase::lir_reserve((void **)&f->params, &f->pcap, f->nparams + 1,
                     (int)sizeof(struct ct_lparam)) != 0) return -1;
     f->params[f->nparams].name = source::InternNs::intern(name ? name : "");
     f->params[f->nparams].type = type;
@@ -702,7 +702,7 @@ impl ct_LmodFunc {
 
     if (func <= 0 || func > l->nfuncs) return -1;
     f = &l->funcs[func - 1];
-    if (ct_LmodBase::lir_reserve((void **)&f->blocks, &f->bcap, f->nblocks + 1,
+    if (LmodBase::lir_reserve((void **)&f->blocks, &f->bcap, f->nblocks + 1,
                     (int)sizeof(int)) != 0) return -1;
     f->blocks[f->nblocks] = block;
     f->nblocks++;
@@ -716,13 +716,13 @@ impl ct_LmodFunc {
     const char *nm;
 
     if (l->ntemps >= CAP_LIMIT) return -1;
-    if (ct_LmodBase::lir_reserve((void **)&l->temps, &l->tmpcap, l->ntemps + 1,
+    if (LmodBase::lir_reserve((void **)&l->temps, &l->tmpcap, l->ntemps + 1,
                     (int)sizeof(struct ct_ltemp)) != 0) return -1;
     slot = l->ntemps;
     id = slot + 1;
     n = l->tmp_next;
     l->tmp_next++;
-    nm = source::ct_internf("%s%d", ct_LmodBase::lir_tmp_prefix(kind), n);
+    nm = source::ct_internf("%s%d", LmodBase::lir_tmp_prefix(kind), n);
     if (!nm) return -1;
     l->temps[slot].id = id;
     l->temps[slot].kind = kind;
@@ -740,7 +740,7 @@ impl ct_LmodFunc {
 
     if (temp <= 0 || temp > l->ntemps) return "";
     t = &l->temps[temp - 1];
-    snprintf(buf, sizeof(buf), "%s%d", ct_LmodBase::lir_tmp_prefix(t->kind),
+    snprintf(buf, sizeof(buf), "%s%d", LmodBase::lir_tmp_prefix(t->kind),
              t->num + delta);
     return buf;
 }
@@ -754,7 +754,7 @@ impl ct_LmodFunc {
     int slot, id;
     const char *cs;
 
-    if (ct_LmodBase::lir_reserve((void **)&l->rawcs, &l->rcap, l->nrawcs + 1,
+    if (LmodBase::lir_reserve((void **)&l->rawcs, &l->rcap, l->nrawcs + 1,
                     (int)sizeof(struct ct_lrawc)) != 0) return -1;
     cs = source::InternNs::intern(text ? text : "");
     if (!cs) return -1;
@@ -771,7 +771,7 @@ impl ct_LmodFunc {
 {
     const char *cs;
 
-    if (ct_LmodBase::lir_reserve((void **)&l->headers, &l->hcap, l->nheaders + 1,
+    if (LmodBase::lir_reserve((void **)&l->headers, &l->hcap, l->nheaders + 1,
                     (int)sizeof(const char *)) != 0) return -1;
     cs = source::InternNs::intern(text ? text : "");
     if (!cs) return -1;
@@ -798,7 +798,7 @@ impl LModule {
 {
     struct LMapRow *r;
 
-    if (ct_LmodBase::lir_reserve(&g_lir.plan.mrows, &g_lir.plan.mrowcap, g_lir.plan.nmrows + 1,
+    if (LmodBase::lir_reserve(&g_lir.plan.mrows, &g_lir.plan.mrowcap, g_lir.plan.nmrows + 1,
                     (int)sizeof(struct LMapRow)) != 0)
         return -1;
     r = ((struct LMapRow *)g_lir.plan.mrows) + g_lir.plan.nmrows;
@@ -836,7 +836,7 @@ impl LModule {
     struct LSpellRow *r;
     int i;
 
-    if (ct_LmodBase::lir_reserve(&g_lir.plan.sprows, &g_lir.plan.spcap, g_lir.plan.nsprows + 1,
+    if (LmodBase::lir_reserve(&g_lir.plan.sprows, &g_lir.plan.spcap, g_lir.plan.nsprows + 1,
                     (int)sizeof(struct LSpellRow)) != 0)
         return -1;
     i = g_lir.plan.nsprows;
@@ -880,7 +880,7 @@ int shell_add_stage(int kind, int unit, int node, int aux,
 {
     struct ct_lshellrow *r;
 
-    if (ct_LmodBase::lir_reserve(&self->srows, &self->srowcap,
+    if (LmodBase::lir_reserve(&self->srows, &self->srowcap,
                     self->nsrows + 1, (int)sizeof(struct ct_lshellrow)) != 0)
         return -1;
     r = ((struct ct_lshellrow *)self->srows) + self->nsrows;
