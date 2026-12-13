@@ -621,7 +621,7 @@ impl ct_StmtMatchNs {
                 snprintf(msgbuf, sizeof msgbuf,
                          "match arm names ADT '%s', but the subject is '%s'",
                          bname, type);
-            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, PsUtilNs::path());
         }
         {
             const char *rn;
@@ -635,7 +635,7 @@ impl ct_StmtMatchNs {
                 snprintf(msgbuf, sizeof msgbuf,
                          "match arm names '%s', which is not an ADT", bname);
                 return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf,
-                                                ct_PsUtilNs::path());
+                                                PsUtilNs::path());
             }
             if (other != adt) {
                 adts = host->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
@@ -661,7 +661,7 @@ impl ct_StmtMatchNs {
                          "match arm names ADT '%s', but the subject is '%s'",
                          adts[other].name, adts[adt].name);
                 return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf,
-                                                ct_PsUtilNs::path());
+                                                PsUtilNs::path());
             }
         }
         host->e->wire.sup->ps_lex_next();
@@ -677,7 +677,7 @@ impl ct_StmtMatchNs {
                      vname, adts[adt].name);
             return diag::DiagBanner::sem_error(
                 source::PosNs::new(host->e->wire.stream.line(), host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1), msgbuf,
-                ct_PsUtilNs::path());
+                PsUtilNs::path());
         }
         adts = host->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
         host->e->wire.sup->ps_lex_next();
@@ -710,7 +710,7 @@ impl ct_StmtMatchNs {
                              adts[adt].variants[v].nfields,
                              adts[adt].variants[v].nfields == 1 ? "" : "s");
                     return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf,
-                                                    ct_PsUtilNs::path());
+                                                    PsUtilNs::path());
                 }
             }
             sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
@@ -736,7 +736,7 @@ impl ct_StmtMatchNs {
                      adts[adt].variants[v].nfields + 1 == 1 ? "" : "s",
                      adts[adt].variants[v].nfields,
                      adts[adt].variants[v].nfields == 1 ? "" : "s");
-            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, PsUtilNs::path());
         }
         if (host->e->wire.sup->ps_expect( ")") != 0) return -1;
         if (adts[adt].variants[v].nfields > 0) {
@@ -787,7 +787,7 @@ impl ct_StmtMatchNs {
                         snprintf(msgbuf, sizeof msgbuf,
                                  "struct pattern names '%s', but the subject is '%s'",
                                  bname, type);
-                    return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
+                    return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, PsUtilNs::path());
                 }
                 struct AdtTable *w11_adt_301 = host->e->wire.sym->adt();
                 sd = w11_adt_301->struct_at(si);
@@ -805,7 +805,7 @@ impl ct_StmtMatchNs {
                                  "struct pattern names '%s', but the subject is '%s'",
                                  bname, type);
                         return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf,
-                                                        ct_PsUtilNs::path());
+                                                        PsUtilNs::path());
                     }
                 }
                 host->e->wire.sup->ps_lex_next();
@@ -851,7 +851,7 @@ impl ct_StmtMatchNs {
                         free(seen);
                         return diag::DiagBanner::sem_error(
                             source::PosNs::new(host->e->wire.stream.line(), host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1), msgbuf,
-                            ct_PsUtilNs::path());
+                            PsUtilNs::path());
                     }
                     if (seen[fi]) {
                         snprintf(msgbuf, sizeof msgbuf,
@@ -859,7 +859,7 @@ impl ct_StmtMatchNs {
                         free(seen);
                         return diag::DiagBanner::sem_error(
                             source::PosNs::new(host->e->wire.stream.line(), host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1), msgbuf,
-                            ct_PsUtilNs::path());
+                            PsUtilNs::path());
                     }
                     seen[fi] = 1;
                     seen_n++;
@@ -883,7 +883,7 @@ impl ct_StmtMatchNs {
                             snprintf(msgbuf, sizeof msgbuf,
                                      "duplicate binding '%s' in a match arm", fname);
                             return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf,
-                                                            ct_PsUtilNs::path());
+                                                            PsUtilNs::path());
                         }
                         if (child >= 0) (*host->e->wire.arena->node(child)).b = 1;
                         if (MatchGroupNs::pat_sig_add("*")) {
@@ -917,7 +917,7 @@ impl ct_StmtMatchNs {
                              "struct pattern for '%s' is missing field '%s' (name it or write '..')",
                              sd->name, sd->field_at(q)->name);
                     free(seen);
-                    return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
+                    return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, PsUtilNs::path());
                 }
                 free(seen);            /* A struct pattern is irrefutable when every field is constrained
                    by an irrefutable subpattern; `..` leaves the rest unconstrained
@@ -1010,13 +1010,13 @@ impl Stmt {
                 snprintf(msgbuf, sizeof msgbuf,
                          "or-pattern alternatives bind different names ('%s' is missing)",
                          nm);
-                return diag::DiagBanner::sem_error(srcpos, msgbuf, ct_PsUtilNs::path());
+                return diag::DiagBanner::sem_error(srcpos, msgbuf, PsUtilNs::path());
             }
             if (strcmp(g->binds[found].type, ty) != 0) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "or-pattern alternatives bind '%s' as different types ('%s' and '%s')",
                          nm, ty, g->binds[found].type);
-                return diag::DiagBanner::sem_error(srcpos, msgbuf, ct_PsUtilNs::path());
+                return diag::DiagBanner::sem_error(srcpos, msgbuf, PsUtilNs::path());
             }
             if (strcmp(g->binds[found].path, path) != 0) same = 0;
         }
@@ -1034,7 +1034,7 @@ impl Stmt {
                              "or-pattern alternatives bind different names ('%s' is missing)",
                              g->binds[j].name);
                     return diag::DiagBanner::sem_error(srcpos, msgbuf,
-                                                    ct_PsUtilNs::path());
+                                                    PsUtilNs::path());
                 }
             }
         }
@@ -1046,7 +1046,7 @@ impl Stmt {
                          "an or-pattern cannot bind '%s' of type '%s' at different offsets"
                          " (S5: integer payloads only)", nm, ty);
                 return diag::DiagBanner::sem_error(srcpos, msgbuf,
-                                                ct_PsUtilNs::path());
+                                                PsUtilNs::path());
             }
             enc = (char *)0;
             elen = 0;
@@ -1156,7 +1156,7 @@ impl Stmt {
                                  adts[adt].name, adts[adt].variants[v].name);
                         self->wire.sup->ps_pop_scope();
                         return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col),
-                                                        msg, ct_PsUtilNs::path());
+                                                        msg, PsUtilNs::path());
                     }
                     covered[v] = 1;
                     (*ncov)++;
@@ -1222,7 +1222,7 @@ impl Stmt {
                 if (pushed) self->wire.sup->ps_pop_scope();
                 return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col),
                     "defer / own is not supported inside an expression-match arm",
-                    ct_PsUtilNs::path());
+                    PsUtilNs::path());
             }
             if (self->slices.match->last_yield_count > 0) {
                 yexpr = self->slices.match->last_yield_expr;
@@ -1242,7 +1242,7 @@ impl Stmt {
                     if (pushed) self->wire.sup->ps_pop_scope();
                     return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col),
                         "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')",
-                        ct_PsUtilNs::path());
+                        PsUtilNs::path());
                 }
             }
         } else {
@@ -1265,7 +1265,7 @@ impl Stmt {
                         if (pushed) self->wire.sup->ps_pop_scope();
                         return diag::DiagBanner::sem_error(source::PosNs::new(yline, ycol),
                             "cannot determine the type yielded by this match arm",
-                            ct_PsUtilNs::path());
+                            PsUtilNs::path());
                     }
                 }
                 ytyped = 1;
@@ -1300,7 +1300,7 @@ impl Stmt {
                 if (pushed) self->wire.sup->ps_pop_scope();
                 return diag::DiagBanner::sem_error(source::PosNs::new(yline, ycol),
                     "cannot determine the type yielded by this match arm",
-                    ct_PsUtilNs::path());
+                    PsUtilNs::path());
             }
             ykey = ct_StmtMatchNs::match_expr_type_key_text(ytype);
             if (!ykey) return self->wire.sup->ps_fail( "out of memory");
@@ -1317,7 +1317,7 @@ impl Stmt {
                          "match arm yields '%s', but an earlier arm yields '%s'",
                          ytype, rtype);
                 return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col), msg,
-                                                ct_PsUtilNs::path());
+                                                PsUtilNs::path());
             }
             /* `_ct_mres` is a placeholder: the emitter patches it to the
                result temporary it actually declares. */
@@ -1623,7 +1623,7 @@ impl StmtMatchPatternOps for StmtMatchHost {
             if (self->e->wire.stream.peek() != T_ID)
                 return diag::DiagBanner::sem_error(source::PosNs::new(line, col),
                     "a pointer payload cannot be matched by a pattern (use '_' or bind the whole value)",
-                    ct_PsUtilNs::path());
+                    PsUtilNs::path());
         }
         if (self->e->wire.stream.peek() == T_ID && self->e->wire.stream.tok_is("_")) {
             self->e->wire.sup->ps_lex_next();
@@ -1668,7 +1668,7 @@ impl StmtMatchPatternOps for StmtMatchHost {
             if (kind != PAT_K_INT) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "literal pattern '%s' does not match type '%s'", lit, type);
-                return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
+                return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, PsUtilNs::path());
             }
             self->e->wire.sup->ps_lex_next();
             id = self->e->slices.match->pat_desc(PAT_LITERAL, source::InternNs::intern(lit), "", val);
@@ -1692,10 +1692,10 @@ impl StmtMatchPatternOps for StmtMatchHost {
             && self->e->wire.stream.text_ptr()[0] == '"')
             return diag::DiagBanner::sem_error(source::PosNs::new(line, col),
                 "string literal patterns are not supported (S4: int/char/bool only)",
-                ct_PsUtilNs::path());
+                PsUtilNs::path());
         if (self->e->wire.stream.peek() != T_ID)
             return diag::DiagBanner::sem_error(source::PosNs::new(line, col), "expected a pattern",
-                                            ct_PsUtilNs::path());
+                                            PsUtilNs::path());
         /* v1-PH-2 S6: `Opt<int>.Some(v)` names the instance explicitly. The
            raw source decides before the token is consumed, because the type
            reader starts at the identifier; `Opt.Some(v)` (the inferred form)
@@ -1741,7 +1741,7 @@ impl StmtMatchPatternOps for StmtMatchHost {
             if (adt_override < 0)
                 return diag::DiagBanner::sem_error(source::PosNs::new(line, col),
                     source::ct_scratch_fmt("'%s' is not an ADT", gtb),
-                    ct_PsUtilNs::path());
+                    PsUtilNs::path());
             adts2 = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadts2);
             if (!adts2 || adt_override >= nadts2)
                 return self->e->wire.sup->ps_fail( "the ADT row is missing");
@@ -1775,7 +1775,7 @@ impl StmtMatchPatternOps for StmtMatchHost {
         if (rc == -2) {
             snprintf(msgbuf, sizeof msgbuf,
                      "duplicate binding '%s' in a match arm", bname);
-            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, PsUtilNs::path());
         }
         if (rc < 0) return self->e->wire.sup->ps_fail( "out of memory");
         if (MatchGroupNs::pat_sig_add("*")) return -1;
@@ -1808,7 +1808,7 @@ impl StmtMatchPatternOps for StmtMatchHost {
                 source::ct_scratch_fmt(
                     "match needs an ADT, struct, or integer-like value, but '%s' is not supported",
                     g_pat.subject_type ? g_pat.subject_type : ""),
-                ct_PsUtilNs::path());
+                PsUtilNs::path());
         }
         rc = self->e->slices.match->pat_parse_one(g_pat.subject_type, "");
         if (rc < 0) return -1;
@@ -1955,7 +1955,7 @@ impl StmtMatch for StmtMatchHost {
         /* the subject type is read now, while its local is still in scope */
         if (self->e->wire.sup->ps_expr_type_text( e, &tybuf) != 0)
             return diag::DiagBanner::sem_error(source::PosNs::new(line, col),
-                "cannot determine the type of the match subject", ct_PsUtilNs::path());
+                "cannot determine the type of the match subject", PsUtilNs::path());
         if (self->e->pm_subject(tybuf, &is_ptr, &subject) != 0) return -1;
         struct AdtTable *w11_adt_309 = self->e->wire.sym->adt();
         adt = w11_adt_309->adt_from_type(subject);
@@ -1970,7 +1970,7 @@ impl StmtMatch for StmtMatchHost {
             snprintf(msg, sizeof msg,
                      "match needs an ADT, struct, or integer-like value, but '%s' is not supported",
                      tybuf);
-            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, PsUtilNs::path());
         }
         if (self->e->pm_alloc_cover(adt, &adts, &nadts, &covered, &mention) != 0) return -1;
         ncov = 0;
@@ -2019,9 +2019,9 @@ impl StmtMatch for StmtMatchHost {
                 free(covered);
                 if (arm_wild)
                     return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col),
-                        "duplicate wildcard match arm", ct_PsUtilNs::path());
+                        "duplicate wildcard match arm", PsUtilNs::path());
                 return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col),
-                    "a wildcard match arm must be the last arm", ct_PsUtilNs::path());
+                    "a wildcard match arm must be the last arm", PsUtilNs::path());
             }
             /* bindings enter scope before the guard: `p if cond` may name a
                binding, and the emitter writes the declarations before it. */
@@ -2118,7 +2118,7 @@ impl StmtMatch for StmtMatchHost {
                     snprintf(msg, sizeof msg, "duplicate match arm pattern '%s'",
                              (*self->e->wire.arena->node(b)).text2);
                     free(covered);
-                    return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(b)).line, (*self->e->wire.arena->node(b)).attr), msg, ct_PsUtilNs::path());
+                    return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(b)).line, (*self->e->wire.arena->node(b)).attr), msg, PsUtilNs::path());
                 }
             }
         }
@@ -2139,14 +2139,14 @@ impl StmtMatch for StmtMatchHost {
                                  " (add the arm or write '_ => { … }')",
                                  adts[adt].name, adts[adt].variants[i].name);
                     free(covered);
-                    return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, ct_PsUtilNs::path());
+                    return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, PsUtilNs::path());
                 }
             } else if (self->e->wire.ex->modes.types_mode && *self->e->wire.ex->modes.types_mode
                        && ncov == adts[adt].nvariants) {
                 snprintf(msg, sizeof msg,
                          "match covers every variant of '%s'; the wildcard arm is unnecessary",
                          adts[adt].name);
-                if (diag::DiagBanner::type_warn(source::PosNs::new(line, col), "", msg, ct_PsUtilNs::path()) != 0) {
+                if (diag::DiagBanner::type_warn(source::PosNs::new(line, col), "", msg, PsUtilNs::path()) != 0) {
                     free(covered);
                     return -1;
                 }
@@ -2160,7 +2160,7 @@ impl StmtMatch for StmtMatchHost {
                 snprintf(msg, sizeof msg,
                          "match on '%s' needs a final '_ => { … }' arm", subject);
             free(covered);
-            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, PsUtilNs::path());
         }
         free(covered);
         return s;
@@ -2251,14 +2251,14 @@ impl StmtMatchExprOps for StmtMatchHost {
         if (self->e->wire.sup->ps_expect( ")") != 0) return -1;
         if (self->e->wire.sup->ps_expr_type_text( e, &tybuf) != 0)
             return diag::DiagBanner::sem_error(source::PosNs::new(line, col),
-                "cannot determine the type of the match subject", ct_PsUtilNs::path());
+                "cannot determine the type of the match subject", PsUtilNs::path());
         if (self->e->pme_subject(tybuf, &is_ptr, &tname) != 0) return -1;
         struct AdtTable *w11_adt_310 = self->e->wire.sym->adt();
         adt = w11_adt_310->adt_from_type(tname);
         if (adt < 0) {
             snprintf(msg, sizeof msg, "match needs an ADT value, but '%s' is not an ADT",
                      tybuf);
-            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, PsUtilNs::path());
         }
         if (self->e->pm_alloc_cover(adt, &adts, &nadts, &covered, &mention) != 0) return -1;
         ncov = 0;
@@ -2304,9 +2304,9 @@ impl StmtMatchExprOps for StmtMatchHost {
             if (seen_wild) {
                 if (arm_wild)
                     return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col),
-                        "duplicate wildcard match arm", ct_PsUtilNs::path());
+                        "duplicate wildcard match arm", PsUtilNs::path());
                 return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col),
-                    "a wildcard match arm must be the last arm", ct_PsUtilNs::path());
+                    "a wildcard match arm must be the last arm", PsUtilNs::path());
             }
             if (self->e->pat_bind_finish(source::PosNs::new(arm_line, arm_col)) != 0) return -1;
             if (self->e->slices.match->pat_commit() != 0) return -1;
@@ -2323,7 +2323,7 @@ impl StmtMatchExprOps for StmtMatchHost {
                                  adts[adt].name, adts[adt].variants[v].name);
                         self->e->wire.sup->ps_pop_scope();
                         return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col), msg,
-                                                        ct_PsUtilNs::path());
+                                                        PsUtilNs::path());
                     }
                     covered[v] = 1;
                     ncov++;
@@ -2418,7 +2418,7 @@ impl StmtMatchExprOps for StmtMatchHost {
         if (!have_type) {
             return diag::DiagBanner::sem_error(source::PosNs::new(line, col),
                 "an expression match needs at least one arm that yields a value",
-                ct_PsUtilNs::path());
+                PsUtilNs::path());
         }
         (*self->e->wire.arena->node(s)).text2 = rtype;
         if (!(*self->e->wire.arena->node(s)).text2) return self->e->wire.sup->ps_fail( "out of memory");
@@ -2434,13 +2434,13 @@ impl StmtMatchExprOps for StmtMatchHost {
                     snprintf(msg, sizeof msg, "match does not cover variant '%s.%s'"
                              " (add the arm or write '_ => { … }')",
                              adts[adt].name, adts[adt].variants[i].name);
-                return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, ct_PsUtilNs::path());
+                return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, PsUtilNs::path());
             }
         } else if (self->e->wire.ex->modes.types_mode && *self->e->wire.ex->modes.types_mode && ncov == adts[adt].nvariants) {
             snprintf(msg, sizeof msg,
                      "match covers every variant of '%s'; the wildcard arm is unnecessary",
                      adts[adt].name);
-            if (diag::DiagBanner::type_warn(source::PosNs::new(line, col), "", msg, ct_PsUtilNs::path()) != 0)
+            if (diag::DiagBanner::type_warn(source::PosNs::new(line, col), "", msg, PsUtilNs::path()) != 0)
                 return -1;
         }
         return s;

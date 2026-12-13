@@ -122,12 +122,12 @@ C 名映射：PsTyExtra -> PsTyExtra。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：PsTyHooks -> PsTyHooks。
 
-## ct_PsTyNs
+## PsTyNs
 
-类型：ct_PsTyNs
+类型：PsTyNs
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：namespace
-责任：ct_PsTyNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+责任：PsTyNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
 不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -140,14 +140,14 @@ C 名映射：PsTyHooks -> PsTyHooks。
 为什么不是别的模式：不做额外 singleton，生命周期随 PsSem。
 结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_PsTyNs -> ct_PsTyNs。
+C 名映射：PsTyNs -> PsTyNs。
 
-## ct_PsUtilNs
+## PsUtilNs
 
-类型：ct_PsUtilNs
+类型：PsUtilNs
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：namespace
-责任：ct_PsUtilNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+责任：PsUtilNs 是 selfhost/ct-ast/grammar/ParseSupport.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
 不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -160,4 +160,4 @@ C 名映射：ct_PsTyNs -> ct_PsTyNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 PsUtil。
 结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_PsUtilNs -> ct_PsUtilNs。
+C 名映射：PsUtilNs -> PsUtilNs。

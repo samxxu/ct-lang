@@ -206,15 +206,15 @@ struct grammar_PsMemProbe;
 struct grammar_PsTyHooks;
 struct grammar_PsTyExtra;
 struct grammar_PsSem;
-struct grammar_ct_PsWire;
+struct grammar_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_PsOwnNs;
 struct grammar_PsLeakNs;
 struct grammar_PsProbeNs;
-struct grammar_ct_PsTyNs;
-struct grammar_ct_PsUtilNs;
+struct grammar_PsTyNs;
+struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -465,11 +465,11 @@ struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
 struct grammar_ct_CNameRow;
-struct grammar_ct_PuCfg;
-struct grammar_ct_PuImports;
-struct grammar_ct_PuUnit;
-struct grammar_ct_PuFail;
-struct grammar_ct_PuTables;
+struct grammar_PuCfg;
+struct grammar_PuImports;
+struct grammar_PuUnit;
+struct grammar_PuFail;
+struct grammar_PuTables;
 struct semantics_ParseBoundary;
 struct semantics_BndCfg;
 struct semantics_BndUnit;
@@ -1321,7 +1321,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
             score = ct_grammar_ExprTypeTextSubstNs_inst_impl_score(_self->e->wire.sym, ii);
             for (m = (*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).a; m >= 0; m = (*ct_ast_Arena_node(_self->e->wire.arena, m)).next)             {
                 if (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, m)).text2, fname) == 0)                 {
-                    if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_grammar_ct_PsUtilNs_path()) != 0)))                     {
+                    if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_grammar_PsUtilNs_path()) != 0)))                     {
                         return (-2);
                     }
                     if (score > bestscore)                     {
@@ -1351,7 +1351,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         }
         for (m = (*ct_ast_Arena_node(_self->e->wire.arena, ni)).a; m >= 0; m = (*ct_ast_Arena_node(_self->e->wire.arena, m)).next)         {
             if (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, m)).text2, fname) == 0)             {
-                if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, ni)).text3, ct_grammar_ct_PsUtilNs_path()) != 0)))                 {
+                if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, ni)).text3, ct_grammar_PsUtilNs_path()) != 0)))                 {
                     return (-2);
                 }
                 return m;
@@ -1393,7 +1393,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
             score = ct_grammar_ExprTypeTextSubstNs_inst_impl_score(_self->e->wire.sym, ii);
             for (m = (*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).a; m >= 0; m = (*ct_ast_Arena_node(_self->e->wire.arena, m)).next)             {
                 if (((*ct_ast_Arena_node(_self->e->wire.arena, m)).c && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, m)).text2, fname) == 0)))                 {
-                    if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_grammar_ct_PsUtilNs_path()) != 0)))                     {
+                    if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_grammar_PsUtilNs_path()) != 0)))                     {
                         return (-2);
                     }
                     if (score > bestscore)                     {
@@ -1423,7 +1423,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         }
         for (m = (*ct_ast_Arena_node(_self->e->wire.arena, ni)).a; m >= 0; m = (*ct_ast_Arena_node(_self->e->wire.arena, m)).next)         {
             if (((*ct_ast_Arena_node(_self->e->wire.arena, m)).c && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, m)).text2, fname) == 0)))             {
-                if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, ni)).text3, ct_grammar_ct_PsUtilNs_path()) != 0)))                 {
+                if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, ni)).text3, ct_grammar_PsUtilNs_path()) != 0)))                 {
                     return (-2);
                 }
                 return m;

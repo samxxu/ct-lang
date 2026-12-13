@@ -153,31 +153,31 @@ pub struct EntryText {
 impl EntryMap {
     pub static int map_count(void)
     {
-    return ct_PuTables::map_count();
+    return PuTables::map_count();
 }
 }
 impl EntryMap {
     pub static struct MapTable * map_at(int i)
     {
-    return ct_PuTables::map_at(i);
+    return PuTables::map_at(i);
 }
 }
 impl EntryMap {
     pub static int call_count(void)
     {
-    return ct_PuTables::call_count();
+    return PuTables::call_count();
 }
 }
 impl EntryMap {
     pub static struct Call * call_at(int i)
     {
-    return ct_PuTables::call_at(i);
+    return PuTables::call_at(i);
 }
 }
 impl EntryMap {
     pub static int elem_foreign(const char *type, int tmpl)
     {
-    return ct_PuUnit::elem_foreign(type, tmpl);
+    return PuUnit::elem_foreign(type, tmpl);
 }
 }
 impl EntryText {
@@ -611,10 +611,10 @@ impl EntryLayerOps for EntryWriter {
         int i, mask = 0;
 
         (void)self;
-        for (i = 0; i < ct_PuTables::io_call_count(); i++) {
-            if (unit >= 0 && ct_PuTables::io_call_unit(i) != unit) continue;
-            if (ct_PuTables::io_call_known(i)) continue;
-            h = EntryMap::io_header_for(ct_PuTables::io_call_name(i));
+        for (i = 0; i < PuTables::io_call_count(); i++) {
+            if (unit >= 0 && PuTables::io_call_unit(i) != unit) continue;
+            if (PuTables::io_call_known(i)) continue;
+            h = EntryMap::io_header_for(PuTables::io_call_name(i));
             if (h == 0) continue;
             if (strcmp(h, "stdio.h") == 0) mask |= 1;
             else mask |= 2;

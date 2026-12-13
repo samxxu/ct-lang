@@ -121,8 +121,8 @@ namespace grammar;
 impl Expr {
 pub int closure_capture_error( int line, const char *msg){
     (void)self;
-    diag::DiagBanner::sem_error(source::PosNs::new(line, 1), msg, ct_PsUtilNs::path());
-    diag::DiagBanner::sem_note(source::PosNs::new(line, 1), CT_EXPR_CLOSURE_HINT, ct_PsUtilNs::path());
+    diag::DiagBanner::sem_error(source::PosNs::new(line, 1), msg, PsUtilNs::path());
+    diag::DiagBanner::sem_note(source::PosNs::new(line, 1), CT_EXPR_CLOSURE_HINT, PsUtilNs::path());
     return -1;
 }
 
@@ -449,16 +449,16 @@ impl ExprClosure for ExprClosureHost {
                     if (self->e->slices.closure->type_is_fnptr(ft) && !self->e->slices.closure->formal_is_env_fn(ft)) {
                         diag::DiagBanner::sem_error(srcpos,
                             "a closure cannot be used where a plain function pointer is expected",
-                            ct_PsUtilNs::path());
+                            PsUtilNs::path());
                         diag::DiagBanner::sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
-                                                ct_PsUtilNs::path());
+                                                PsUtilNs::path());
                     } else {
                         diag::DiagBanner::sem_error(srcpos,
                             "a closure argument must fill a '(fn, env)' parameter pair",
-                            ct_PsUtilNs::path());
+                            PsUtilNs::path());
                         diag::DiagBanner::sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
-                                                ct_PsUtilNs::path());
-                        diag::DiagBanner::sem_note(srcpos, e8, ct_PsUtilNs::path());
+                                                PsUtilNs::path());
+                        diag::DiagBanner::sem_note(srcpos, e8, PsUtilNs::path());
                     }
                     return -1;
                 }
@@ -508,9 +508,9 @@ impl ExprClosure for ExprClosureHost {
                     && (pos >= np || pos + 1 >= np)) {
                     diag::DiagBanner::sem_error(srcpos,
                         "a map recipe cannot pass a closure through '...'",
-                        ct_PsUtilNs::path());
+                        PsUtilNs::path());
                     diag::DiagBanner::sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
-                                            ct_PsUtilNs::path());
+                                            PsUtilNs::path());
                     return -1;
                 }
                 if (pos + 1 < np)
@@ -519,9 +519,9 @@ impl ExprClosure for ExprClosureHost {
                 if (!ok) {
                     diag::DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
                         "a closure argument must fill a '(fn, env)' parameter pair (got '%s')",
-                        ft), ct_PsUtilNs::path());
+                        ft), PsUtilNs::path());
                     diag::DiagBanner::sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
-                                            ct_PsUtilNs::path());
+                                            PsUtilNs::path());
                     return -1;
                 }
                 if ((*self->e->wire.arena->node(cur)).kind == N_CLOSURE) {

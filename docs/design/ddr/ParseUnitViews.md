@@ -20,12 +20,12 @@
 测试策略：check-ast；grep 无 impl；S1 后仍 0 方法。
 C 名映射：ParseUnit -> ParseUnit。
 
-## ct_PuCfg
+## PuCfg
 
-类型：ct_PuCfg
+类型：PuCfg
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
-责任：ct_PuCfg 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+责任：PuCfg 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
 不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -38,18 +38,18 @@ C 名映射：ParseUnit -> ParseUnit。
 为什么不是别的模式：不做多实例，因为 g_pe_* 语义是进程级。
 结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：check-ast；parse 全夹具；S1 后 g_pe_* 直接读为 0。
-C 名映射：ct_PuCfg -> ct_PuCfg。
+C 名映射：PuCfg -> PuCfg。
 
-## ct_PuFail
+## PuFail
 
-类型：ct_PuFail
+类型：PuFail
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
-责任：ct_PuFail 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PuFail 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：通过 ct_PuCfg 注入。
+依赖及注入：通过 PuCfg 注入。
 对外接口：report;fail_driver;fail_at_col;set_json;clear_error。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
@@ -58,14 +58,14 @@ C 名映射：ct_PuCfg -> ct_PuCfg。
 为什么不是别的模式：不做 host，因为没有字段。
 结构后果：0 字段（空结构体/占位）。
 测试策略：错误夹具逐字；set_json/clear_error 成对；check-ast。
-C 名映射：ct_PuFail -> ct_PuFail。
+C 名映射：PuFail -> PuFail。
 
-## ct_PuImports
+## PuImports
 
-类型：ct_PuImports
+类型：PuImports
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
-责任：ct_PuImports 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+责任：PuImports 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
 不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -78,14 +78,14 @@ C 名映射：ct_PuFail -> ct_PuFail。
 为什么不是别的模式：不做 host，因为无状态。
 结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：import 夹具；view 写穿 0；check-ast。
-C 名映射：ct_PuImports -> ct_PuImports。
+C 名映射：PuImports -> PuImports。
 
-## ct_PuTables
+## PuTables
 
-类型：ct_PuTables
+类型：PuTables
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
-责任：ct_PuTables 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+责任：PuTables 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
 不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -98,14 +98,14 @@ C 名映射：ct_PuImports -> ct_PuImports。
 为什么不是别的模式：不做 host。
 结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：map/call/io-call 夹具；check-ast。
-C 名映射：ct_PuTables -> ct_PuTables。
+C 名映射：PuTables -> PuTables。
 
-## ct_PuUnit
+## PuUnit
 
-类型：ct_PuUnit
+类型：PuUnit
 文件：selfhost/ct-ast/grammar/ParseUnit.h.ct
 分类：namespace
-责任：ct_PuUnit 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+责任：PuUnit 是 selfhost/ct-ast/grammar/ParseUnit.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
 不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -118,4 +118,4 @@ C 名映射：ct_PuTables -> ct_PuTables。
 为什么不是别的模式：不做 host，因为没有自有状态。
 结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：unit 夹具；atomic_used/builtin_tmpl_hi 用例；check-ast。
-C 名映射：ct_PuUnit -> ct_PuUnit。
+C 名映射：PuUnit -> PuUnit。

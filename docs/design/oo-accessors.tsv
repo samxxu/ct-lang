@@ -5,8 +5,8 @@ pools_view	TModule	TirPools	view	selfhost/ct-ast/tir/TModule.h.ct	273
 body_view	TModule	TirBody	view	selfhost/ct-ast/tir/TModule.h.ct	277
 adt_view	TModule	TirAdt	view	selfhost/ct-ast/tir/TModule.h.ct	281
 graph_view	TModule	TGraph	view	selfhost/ct-ast/tir/TModule.h.ct	285
-map_at	ct_PuTables	MapTable	behavior	selfhost/ct-ast/grammar/ParseUnit.h.ct	773
-call_at	ct_PuTables	Call	behavior	selfhost/ct-ast/grammar/ParseUnit.h.ct	789
+map_at	PuTables	MapTable	behavior	selfhost/ct-ast/grammar/ParseUnit.h.ct	773
+call_at	PuTables	Call	behavior	selfhost/ct-ast/grammar/ParseUnit.h.ct	789
 ps_lex	ParseSupport	Lexer	behavior	selfhost/ct-ast/grammar/ParseSupport.h.ct	923
 ct_parser_calltemps	Parser	CallTemps	behavior	selfhost/ct-ast/grammar/Parser.h.ct	495
 expr_prec	Expr	PrecedenceChain	behavior	selfhost/ct-ast/grammar/ExprCore.h.ct	666

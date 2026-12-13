@@ -201,15 +201,15 @@ struct grammar_PsMemProbe;
 struct grammar_PsTyHooks;
 struct grammar_PsTyExtra;
 struct grammar_PsSem;
-struct grammar_ct_PsWire;
+struct grammar_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_PsOwnNs;
 struct grammar_PsLeakNs;
 struct grammar_PsProbeNs;
-struct grammar_ct_PsTyNs;
-struct grammar_ct_PsUtilNs;
+struct grammar_PsTyNs;
+struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -460,11 +460,11 @@ struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
 struct grammar_ct_CNameRow;
-struct grammar_ct_PuCfg;
-struct grammar_ct_PuImports;
-struct grammar_ct_PuUnit;
-struct grammar_ct_PuFail;
-struct grammar_ct_PuTables;
+struct grammar_PuCfg;
+struct grammar_PuImports;
+struct grammar_PuUnit;
+struct grammar_PuFail;
+struct grammar_PuTables;
 struct semantics_ParseBoundary;
 struct semantics_BndCfg;
 struct semantics_BndUnit;
@@ -766,13 +766,13 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_arg_check(void
             }
             if ((!ok))             {
                 if ((_self->e->slices.closure->__grammar_exprclosure_vptr->type_is_fnptr(_self->e->slices.closure, ft) && (!_self->e->slices.closure->__grammar_exprclosure_vptr->formal_is_env_fn(_self->e->slices.closure, ft))))                 {
-                    ct_diag_DiagBanner_sem_error(srcpos, "a closure cannot be used where a plain function pointer is expected", ct_grammar_ct_PsUtilNs_path());
-                    ct_diag_DiagBanner_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_ct_PsUtilNs_path());
+                    ct_diag_DiagBanner_sem_error(srcpos, "a closure cannot be used where a plain function pointer is expected", ct_grammar_PsUtilNs_path());
+                    ct_diag_DiagBanner_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_PsUtilNs_path());
                 }
                 else                 {
-                    ct_diag_DiagBanner_sem_error(srcpos, "a closure argument must fill a '(fn, env)' parameter pair", ct_grammar_ct_PsUtilNs_path());
-                    ct_diag_DiagBanner_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_ct_PsUtilNs_path());
-                    ct_diag_DiagBanner_sem_note(srcpos, e8, ct_grammar_ct_PsUtilNs_path());
+                    ct_diag_DiagBanner_sem_error(srcpos, "a closure argument must fill a '(fn, env)' parameter pair", ct_grammar_PsUtilNs_path());
+                    ct_diag_DiagBanner_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_PsUtilNs_path());
+                    ct_diag_DiagBanner_sem_note(srcpos, e8, ct_grammar_PsUtilNs_path());
                 }
                 return (-1);
             }
@@ -819,16 +819,16 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_map_closure_check(void
                 ft = ct_symbols_Symbols_adt(_self->e->wire.sym)->traits[ti].m[mi].__symbols_methodsigops_vptr->type_at(&ct_symbols_Symbols_adt(_self->e->wire.sym)->traits[ti].m[mi], pos);
             }
             if ((ct_symbols_Symbols_adt(_self->e->wire.sym)->traits[ti].m[mi].variadic && ((pos >= np) || ((pos + 1) >= np))))             {
-                ct_diag_DiagBanner_sem_error(srcpos, "a map recipe cannot pass a closure through '...'", ct_grammar_ct_PsUtilNs_path());
-                ct_diag_DiagBanner_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_ct_PsUtilNs_path());
+                ct_diag_DiagBanner_sem_error(srcpos, "a map recipe cannot pass a closure through '...'", ct_grammar_PsUtilNs_path());
+                ct_diag_DiagBanner_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_PsUtilNs_path());
                 return (-1);
             }
             if ((pos + 1) < np)             {
                 ok = (_self->e->slices.closure->__grammar_exprclosure_vptr->formal_is_env_fn(_self->e->slices.closure, ft) && _self->e->slices.closure->__grammar_exprclosure_vptr->type_is_void_ptr(_self->e->slices.closure, ct_symbols_Symbols_adt(_self->e->wire.sym)->traits[ti].m[mi].__symbols_methodsigops_vptr->type_at(&ct_symbols_Symbols_adt(_self->e->wire.sym)->traits[ti].m[mi], (pos + 1))));
             }
             if ((!ok))             {
-                ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("a closure argument must fill a '(fn, env)' parameter pair (got '%s')", ft), ct_grammar_ct_PsUtilNs_path());
-                ct_diag_DiagBanner_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_ct_PsUtilNs_path());
+                ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("a closure argument must fill a '(fn, env)' parameter pair (got '%s')", ft), ct_grammar_PsUtilNs_path());
+                ct_diag_DiagBanner_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_PsUtilNs_path());
                 return (-1);
             }
             if ((*ct_ast_Arena_node(_self->e->wire.arena, cur)).kind == N_CLOSURE)             {
@@ -1040,8 +1040,8 @@ const struct grammar_ExprClosure_vtbl ct_grammar_ExprClosureHost_grammar_ExprClo
 int ct_grammar_Expr_closure_capture_error(struct grammar_Expr *self, int line, const char * msg) {
     struct grammar_Expr *_self = self;
     (void)(_self);
-    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, 1), msg, ct_grammar_ct_PsUtilNs_path());
-    ct_diag_DiagBanner_sem_note(ct_source_PosNs_new(line, 1), CT_EXPR_CLOSURE_HINT, ct_grammar_ct_PsUtilNs_path());
+    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, 1), msg, ct_grammar_PsUtilNs_path());
+    ct_diag_DiagBanner_sem_note(ct_source_PosNs_new(line, 1), CT_EXPR_CLOSURE_HINT, ct_grammar_PsUtilNs_path());
     return (-1);
 }
 

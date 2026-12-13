@@ -716,7 +716,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                     if (strcmp((*self->e->wire.arena->node(m)).text2, fname) == 0) {
                         if ((*self->e->wire.arena->node(m)).d != 1
                             && strcmp((*self->e->wire.arena->node(im[ii].node)).text3,
-                                      ct_PsUtilNs::path()) != 0)
+                                      PsUtilNs::path()) != 0)
                             return -2;
                         if (score > bestscore) {
                             bestscore = score;
@@ -743,7 +743,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                 if (strcmp((*self->e->wire.arena->node(m)).text2, fname) == 0) {
                     if ((*self->e->wire.arena->node(m)).d != 1
                         && strcmp((*self->e->wire.arena->node(ni)).text3,
-                                  ct_PsUtilNs::path()) != 0)
+                                  PsUtilNs::path()) != 0)
                         return -2;
                     return m;
                 }
@@ -774,7 +774,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                         && strcmp((*self->e->wire.arena->node(m)).text2, fname) == 0) {
                         if ((*self->e->wire.arena->node(m)).d != 1
                             && strcmp((*self->e->wire.arena->node(im[ii].node)).text3,
-                                      ct_PsUtilNs::path()) != 0)
+                                      PsUtilNs::path()) != 0)
                             return -2;
                         if (score > bestscore) {
                             bestscore = score;
@@ -801,7 +801,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                     && strcmp((*self->e->wire.arena->node(m)).text2, fname) == 0) {
                     if ((*self->e->wire.arena->node(m)).d != 1
                         && strcmp((*self->e->wire.arena->node(ni)).text3,
-                                  ct_PsUtilNs::path()) != 0)
+                                  PsUtilNs::path()) != 0)
                         return -2;
                     return m;
                 }

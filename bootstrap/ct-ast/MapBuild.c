@@ -128,15 +128,15 @@ struct grammar_PsMemProbe;
 struct grammar_PsTyHooks;
 struct grammar_PsTyExtra;
 struct grammar_PsSem;
-struct grammar_ct_PsWire;
+struct grammar_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_PsOwnNs;
 struct grammar_PsLeakNs;
 struct grammar_PsProbeNs;
-struct grammar_ct_PsTyNs;
-struct grammar_ct_PsUtilNs;
+struct grammar_PsTyNs;
+struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -387,11 +387,11 @@ struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
 struct grammar_ct_CNameRow;
-struct grammar_ct_PuCfg;
-struct grammar_ct_PuImports;
-struct grammar_ct_PuUnit;
-struct grammar_ct_PuFail;
-struct grammar_ct_PuTables;
+struct grammar_PuCfg;
+struct grammar_PuImports;
+struct grammar_PuUnit;
+struct grammar_PuFail;
+struct grammar_PuTables;
 struct semantics_ParseBoundary;
 struct semantics_BndCfg;
 struct semantics_BndUnit;
@@ -993,7 +993,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
     m->is_builtin = 0;
     m->shadowed = 0;
     m->used = 0;
-    m->path = ct_source_InternNs_intern(ct_grammar_ct_PsUtilNs_path());
+    m->path = ct_source_InternNs_intern(ct_grammar_PsUtilNs_path());
     if ((!m->path))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
@@ -1057,7 +1057,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
         if (strcmp((*_self->maps)[k].bind_dst, dst) != 0)         {
             continue;
         }
-        return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), ct_grammar_PsUtilNs_path());
     }
     (*_self->nmaps)++;
     return NO_NODE;
@@ -1165,7 +1165,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     }
     for (k2 = 0; ((!is_static) && (k2 < (*_self->nmaps))); k2++)     {
         if (strcmp((*_self->maps)[k2].prefix, prefix) == 0)         {
-            ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), ct_grammar_ct_PsUtilNs_path());
+            ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), ct_grammar_PsUtilNs_path());
             if (ct_grammar_ParseSupport_ps_skip_body(_self->sup) != 0)             {
                 return (-1);
             }
@@ -1209,7 +1209,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     if ((!m->host_type))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
-    m->path = ct_source_InternNs_intern(ct_grammar_ct_PsUtilNs_path());
+    m->path = ct_source_InternNs_intern(ct_grammar_PsUtilNs_path());
     if ((!m->path))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
@@ -1854,7 +1854,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
             inst = hostpath;
             icn = hostcn;
             if ((is_static && (strcmp(ct_symbols_Symbols_adt(_self->sym)->traits[ti].ns, icn) != 0)))             {
-                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_PsUtilNs_path());
             }
         }
         else         {

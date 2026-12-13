@@ -203,15 +203,15 @@ struct grammar_PsMemProbe;
 struct grammar_PsTyHooks;
 struct grammar_PsTyExtra;
 struct grammar_PsSem;
-struct grammar_ct_PsWire;
+struct grammar_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_PsOwnNs;
 struct grammar_PsLeakNs;
 struct grammar_PsProbeNs;
-struct grammar_ct_PsTyNs;
-struct grammar_ct_PsUtilNs;
+struct grammar_PsTyNs;
+struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -462,11 +462,11 @@ struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
 struct grammar_ct_CNameRow;
-struct grammar_ct_PuCfg;
-struct grammar_ct_PuImports;
-struct grammar_ct_PuUnit;
-struct grammar_ct_PuFail;
-struct grammar_ct_PuTables;
+struct grammar_PuCfg;
+struct grammar_PuImports;
+struct grammar_PuUnit;
+struct grammar_PuFail;
+struct grammar_PuTables;
 struct semantics_ParseBoundary;
 struct semantics_BndCfg;
 struct semantics_BndUnit;
@@ -689,7 +689,7 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     int r;
     r = ct_grammar_Expr_argtype_mismatch_text(_self->e, args, fi, ti, mi, (&msg));
     if (r == 2)     {
-        return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_grammar_PsUtilNs_path());
     }
     if (r == 1)     {
         if (ct_grammar_ParseSupport_ps_type_warn(_self->e->wire.sup, srcpos, callee, msg) != 0)         {
@@ -706,7 +706,7 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     if ((!ct_grammar_Expr_argtype_mismatch_text(_self->e, args, (-1), ti, mi, (&msg))))     {
         return 0;
     }
-    return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_grammar_PsUtilNs_path());
 }
 
 /* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:313 */
@@ -785,7 +785,7 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
         return 0;
     }
     snprintf(msg, sizeof(msg), "'%s' writes its receiver, but the receiver is %s", method, ((why == 1) ? "a literal" : "a top-level const value"));
-    if (ct_diag_DiagBanner_recv_warn(srcpos, method, msg, ct_grammar_ct_PsUtilNs_path()) != 0)     {
+    if (ct_diag_DiagBanner_recv_warn(srcpos, method, msg, ct_grammar_PsUtilNs_path()) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "too many warnings");
     }
     return 0;

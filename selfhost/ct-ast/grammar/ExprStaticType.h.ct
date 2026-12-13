@@ -666,7 +666,7 @@ impl ExprStaticType for ExprStaticTypeHost {
                 warned = 1;
                 if (diag::DiagWarn::slice_warn(source::PosNs::new(dline, dcol),
                         "'T a[]' is deprecated; write 'T[]' for a slice or 'T a[N]' for an array",
-                        ct_PsUtilNs::path()) != 0)
+                        PsUtilNs::path()) != 0)
                     return -1;
             }
         }
@@ -1130,21 +1130,21 @@ impl ExprStaticTypeCtypeOps for ExprStaticTypeHost {
         if (k == 1)
             return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                             "a Vec subscript is read-only; use set(i, v)",
-                                            ct_PsUtilNs::path());
+                                            PsUtilNs::path());
         if (k == 3)
             return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                             "a custom subscript supports only '='; use set(k, v)",
-                                            ct_PsUtilNs::path());
+                                            PsUtilNs::path());
         /* D-034 D7 (stage two): only the plain `=` statement writes through
            the indexed `set`; `+=` / `++` / `--` keep the L52-6 wording that the
            inherent protocol already uses. */
         if (k == 4)
             return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                             "a custom subscript supports only '='; use set(k, v)",
-                                            ct_PsUtilNs::path());
+                                            PsUtilNs::path());
         return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                         "a Map subscript is read-only; use put(k, v)",
-                                        ct_PsUtilNs::path());
+                                        PsUtilNs::path());
     }
 
     /* Phase 31 O3 (L31-5): a subscript names a value, so it has no address. */
@@ -1161,10 +1161,10 @@ impl ExprStaticTypeCtypeOps for ExprStaticTypeHost {
         if (k == 3 || k == 4)
             return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                             "cannot take the address of a custom subscript; bind it to a local first",
-                                            ct_PsUtilNs::path());
+                                            PsUtilNs::path());
         return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(at)).line, (*self->e->wire.arena->node(at)).num),
                                         "cannot take the address of a container subscript; bind it to a local first",
-                                        ct_PsUtilNs::path());
+                                        PsUtilNs::path());
     }
 
     int brace_arg_ok(const char *formal, const char *actual)
@@ -1288,7 +1288,7 @@ impl ExprStaticTypeFnptrOps for ExprStaticTypeHost {
             return diag::DiagBanner::sem_error(srcpos,
                 source::ct_internf(
                     "function pointer arity mismatch: expected '%s', got '%s'",
-                    formal, actual), ct_PsUtilNs::path());
+                    formal, actual), PsUtilNs::path());
         fk = symbols::ct_TypeInstNs::type_key_low(fret);
         ak = symbols::ct_TypeInstNs::type_key_low(aret);
         if (!fk || !ak) return 0;
@@ -1296,7 +1296,7 @@ impl ExprStaticTypeFnptrOps for ExprStaticTypeHost {
             return diag::DiagBanner::sem_error(srcpos,
                 source::ct_internf(
                     "function pointer type mismatch: expected '%s', got '%s': return type differs",
-                    formal, actual), ct_PsUtilNs::path());
+                    formal, actual), PsUtilNs::path());
         return 0;
     }
 }

@@ -208,7 +208,7 @@ impl ExprSubscriptNs {
     if ((*host->wire.arena->node(m)).d == 1) return 0;
     owner = (*host->wire.arena->node(inode)).text3;
     if (!owner || !owner[0]) return 1;
-    return strcmp(owner, ct_PsUtilNs::path()) != 0;
+    return strcmp(owner, PsUtilNs::path()) != 0;
     }
 
     pub static int ci_collect(struct Expr *host,  const char *bty, const char *name,
@@ -364,7 +364,7 @@ impl ExprSubscriptNs {
                            int idx_node, struct Pos srcpos)
     {
     const char *label, *msg, *cands, *actual;
-    const char *path = ct_PsUtilNs::path();
+    const char *path = PsUtilNs::path();
     int zero = 0;
 
     label = host->slices.subscript->custom_index_label_text(bty);
@@ -733,7 +733,7 @@ impl ExprSubscript for ExprSubscriptHost {
                 msg = source::ct_scratch_fmt(
                     "trait '%s' declares no indexed get; 'o[k]' is not available",
                     label);
-            return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(srcpos, msg, PsUtilNs::path());
         }
         /* The existing L52-4 arity wording, with the interface as its type. */
         if (nfit == 0) {
@@ -745,14 +745,14 @@ impl ExprSubscript for ExprSubscriptHost {
                 msg = source::ct_scratch_fmt(
                     "type '%s' has no subscript: 'get' must take 1 parameter",
                     label);
-            return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(srcpos, msg, PsUtilNs::path());
         }
         actual = idx_node >= 0 ? grammar::ct_TypeChkNs::chk_type_text(idx_node, &zero) : 0;
         if (!actual || !actual[0]) {
             msg = source::ct_scratch_fmt(
                 "type '%s' has no subscript: cannot infer the subscript type; bind it to a local first",
                 label);
-            return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(srcpos, msg, PsUtilNs::path());
         }
         ak = symbols::ct_TypeInstNs::type_key_low(actual);
         if (!ak) return self->e->wire.sup->ps_fail( "out of memory");
@@ -795,7 +795,7 @@ impl ExprSubscript for ExprSubscriptHost {
                     "trait '%s' has no indexed '%s' matching key type '%s': candidates are %s",
                     label, name, actual, cands);
             }
-            return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(srcpos, msg, PsUtilNs::path());
         }
         if (nmatch > 1) {
             /* The declaration-side D034-5 check makes this unreachable for a
@@ -803,7 +803,7 @@ impl ExprSubscript for ExprSubscriptHost {
             msg = source::ct_scratch_fmt(
                 "trait '%s' marks more than one indexed '%s' for key type '%s'",
                 label, name, self->e->wire.sym->adt()->traits[ti].m[match].type_at(0));
-            return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+            return diag::DiagBanner::sem_error(srcpos, msg, PsUtilNs::path());
         }
         if (call_node >= 0 && call_node < self->e->wire.arena->nnode()) {
             const char *suf = PsSem::trait_slot_suffix(ti, match);
@@ -954,7 +954,7 @@ fail:
                     "type '%s' has an ambiguous constant-key subscript: both field '%s' and 'get(%s)' match; write the field access or 'get(\"%s\")'",
                     label, fname, actual, fname);
                 return diag::DiagBanner::sem_error(srcpos, msg,
-                                                ct_PsUtilNs::path());
+                                                PsUtilNs::path());
             }
             m = self->e->wire.sup->ps_new_node( N_MEMBER);
             if (m < 0) return -1;
@@ -980,7 +980,7 @@ fail:
             msg = source::ct_scratch_fmt(
                 "type '%s' has no field '%s'", label, fname);
         }
-        return diag::DiagBanner::sem_error(srcpos, msg, ct_PsUtilNs::path());
+        return diag::DiagBanner::sem_error(srcpos, msg, PsUtilNs::path());
     }
 
 }

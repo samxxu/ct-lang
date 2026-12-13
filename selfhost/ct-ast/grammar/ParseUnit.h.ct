@@ -153,7 +153,7 @@ static int ct_cname_scan(const char *src, int len)
                         for (k = 0; k < ls; k++) if (src[k] == '\n') ln++;
                         diag::DiagBanner::sem_error(source::PosNs::new(ln, 1),
                             "#c-name must immediately precede a struct declaration",
-                            ct_PsUtilNs::path());
+                            PsUtilNs::path());
                         { int k2; for (k2 = ls; k2 < le; k2++) buf[k2] = ' '; }
                         continue;
                     }
@@ -184,7 +184,7 @@ static int ct_cname_scan(const char *src, int len)
                         int ln = 1, k;
                         for (k = 0; k < pend_ls; k++) if (src[k] == '\n') ln++;
                         diag::DiagBanner::sem_error(source::PosNs::new(ln, 1),
-                            "conflicting #c-name for this type", ct_PsUtilNs::path());
+                            "conflicting #c-name for this type", PsUtilNs::path());
                     }
                 }
             }
@@ -198,7 +198,7 @@ static int ct_cname_scan(const char *src, int len)
         int ln = 1, k;
         for (k = 0; k < pend_ls; k++) if (src[k] == '\n') ln++;
         diag::DiagBanner::sem_error(source::PosNs::new(ln, 1),
-            "#c-name must immediately precede a struct declaration", ct_PsUtilNs::path());
+            "#c-name must immediately precede a struct declaration", PsUtilNs::path());
         memcpy(buf + pend_ls, src + pend_ls, (size_t)(pend_le - pend_ls));
     }
     g_ct_cname_buf = buf;
@@ -207,22 +207,22 @@ static int ct_cname_scan(const char *src, int len)
 }
 
 /* REF-3c O7.1: static-only companion namespaces (0 fields). */
-pub struct ct_PuCfg {
+pub struct PuCfg {
 }
 
-pub struct ct_PuImports {
+pub struct PuImports {
 }
 
-pub struct ct_PuUnit {
+pub struct PuUnit {
 }
 
-pub struct ct_PuFail {
+pub struct PuFail {
 }
 
-pub struct ct_PuTables {
+pub struct PuTables {
 }
 
-impl ct_PuCfg {
+impl PuCfg {
     pub static void set_sym(void *symp)
 {
     g_pe_sym = (struct Symbols *)symp;
@@ -230,7 +230,7 @@ impl ct_PuCfg {
 }
 }
 
-impl ct_PuCfg {
+impl PuCfg {
     pub static void init(void)
 {
     if (g_pe_inited) return;
@@ -243,19 +243,19 @@ impl ct_PuCfg {
 }
 }
 
-impl ct_PuCfg {
+impl PuCfg {
     pub static void set_path(const char *path)
 {
-    ct_PuCfg::init();
-    ct_PsUtilNs::set_path(path);
+    PuCfg::init();
+    PsUtilNs::set_path(path);
     g_pe_sym->scope()->path = path;
 }
 }
 
-impl ct_PuCfg {
+impl PuCfg {
     pub static int set_source(const char *src, int len)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     if (ct_cname_scan(src, len) != 0) return -1;
     g_pe_stream.set_src(g_ct_cname_buf ? g_ct_cname_buf : src);
     g_pe_stream.set_srclen(len);
@@ -277,26 +277,26 @@ impl ct_PuCfg {
 }
 }
 
-impl ct_PuCfg {
+impl PuCfg {
     pub static const char * source(void)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     return g_pe_stream.src();
 }
 }
 
-impl ct_PuCfg {
+impl PuCfg {
     pub static int source_len(void)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     return g_pe_stream.srclen();
 }
 }
 
-impl ct_PuCfg {
+impl PuCfg {
     pub static void reset_run(void)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     source::ct_dir_cname_reset();
     struct CNameTable *w11_cnames_184 = g_pe_sym->cnames();
     w11_cnames_184->cname_reset();
@@ -335,18 +335,18 @@ impl ct_PuCfg {
 }
 }
 
-impl ct_PuCfg {
+impl PuCfg {
     pub static void set_types_mode(int v)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     g_pe_parse->state.types_mode = v;
 }
 }
 
-impl ct_PuCfg {
+impl PuCfg {
     pub static void set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     g_pe_parse->scratch.unit_is_map = is_map;
     g_pe_parse->state.unit_is_hdr = is_hdr;
     g_pe_parse->state.c_strict = c_strict ? 1 : 0;
@@ -354,12 +354,12 @@ impl ct_PuCfg {
 }
 }
 
-impl ct_PuImports {
+impl PuImports {
     pub static int scan_imports(const char *from)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     g_pe_parse->state.scan_only = 1;
-    ct_PsUtilNs::set_path(from);
+    PsUtilNs::set_path(from);
     g_pe_sym->scope()->path = from;
     g_pe_stream.set_pos(0);
     g_pe_stream.set_bol(1);
@@ -387,60 +387,60 @@ impl ct_PuImports {
 }
 }
 
-impl ct_PuImports {
+impl PuImports {
     pub static int imports_base(void)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     return g_pe_parse->tables.nrels;
 }
 }
 
-impl ct_PuImports {
+impl PuImports {
     pub static int import_count(int base)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     return g_pe_parse->tables.nrels - base;
 }
 }
 
-impl ct_PuImports {
+impl PuImports {
     pub static const char * import_rel(int base, int i)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     return g_pe_parse->tables.rels[base + i];
 }
 }
 
-impl ct_PuImports {
+impl PuImports {
     pub static int import_line(int base, int i)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     return g_pe_parse->state.rel_line[base + i];
 }
 }
 
-impl ct_PuImports {
+impl PuImports {
     pub static void imports_restore(int base, int count)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     g_pe_parse->tables.nrels = base + count;
 }
 }
 
-impl ct_PuImports {
+impl PuImports {
     pub static void imports_drop(int base)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     g_pe_parse->tables.nrels = base;
 }
 }
 
-impl ct_PuUnit {
+impl PuUnit {
     pub static int begin_unit(struct Program *prog, int u, const char *path, int c_strict)
 {
     struct Unit *un;
 
-    ct_PuCfg::init();
+    PuCfg::init();
     g_pe_stream.set_pos(0);
     g_pe_stream.set_bol(1);
     g_pe_stream.set_line(1);
@@ -469,7 +469,7 @@ impl ct_PuUnit {
     g_pe_parse->scratch.cur_func = "";
     g_pe_parse->scratch.nparams = 0;
     g_pe_parse->state.scan_only = 0;
-    ct_PsUtilNs::set_path(path);
+    PsUtilNs::set_path(path);
     g_pe_sym->scope()->path = path;
     un = &prog->unit_table.units[u];
     un->atomic_used = 0;
@@ -488,12 +488,12 @@ impl ct_PuUnit {
 }
 }
 
-impl ct_PuUnit {
+impl PuUnit {
     pub static int dep_exports(struct Program *prog, int u)
 {
     int i, dn, gn;
 
-    ct_PuCfg::init();
+    PuCfg::init();
     for (i = 0; i < prog->unit_table.units[u].ndep; i++) {
         const char *gcn;
         const char *gns;
@@ -632,7 +632,7 @@ impl ct_PuUnit {
 }
 }
 
-impl ct_PuUnit {
+impl PuUnit {
     pub static int scan_forward_aliases(const char *path, int owner)
 {
     int pos, bol, line, tokline, tokstart, lstart, tok, tokfloat, toktrunc;
@@ -643,7 +643,7 @@ impl ct_PuUnit {
     const char *prev2;
     int prev_line, prev2_line, depth;
 
-    ct_PuCfg::init();
+    PuCfg::init();
     pos = g_pe_stream.pos();
     bol = g_pe_stream.bol();
     line = g_pe_stream.cur_line();
@@ -736,13 +736,13 @@ impl ct_PuUnit {
 }
 }
 
-impl ct_PuUnit {
+impl PuUnit {
     pub static int parse_unit(const char *path, const struct ParseUnitOpts *opts, struct Program *out_program)
 {
     struct Unit *un;
     int oc0, at0, nn;
 
-    ct_PuCfg::init();
+    PuCfg::init();
     (void)path;
     un = &out_program->unit_table.units[opts->unit];
     un->atomic_used = 0;
@@ -778,12 +778,12 @@ impl ct_PuUnit {
 }
 }
 
-impl ct_PuUnit {
+impl PuUnit {
     pub static int finish_unit(struct Program *out_program, int u)
 {
     struct Unit *un;
 
-    ct_PuCfg::init();
+    PuCfg::init();
     un = &out_program->unit_table.units[u];
     un->node_end = g_pe_arena->nnode();
     if (un->prog < 0) return -1;
@@ -806,162 +806,162 @@ impl ct_PuUnit {
 }
 }
 
-impl ct_PuUnit {
+impl PuUnit {
     pub static int mem2_finish(struct Program *out_program, int u, int strict, int level)
 {
     struct Unit *un;
 
-    ct_PuCfg::init();
+    PuCfg::init();
     un = &out_program->unit_table.units[u];
     return grammar::Mem2WritesNs::mem2_finish_unit(g_pe_arena, g_pe_sym, un->fn_start, un->fn_end,
                             strict, level, un->path);
 }
 }
 
-impl ct_PuUnit {
+impl PuUnit {
     pub static int elem_foreign(const char *type, int tmpl)
 {
     struct Expr *ex;
 
-    ct_PuCfg::init();
+    PuCfg::init();
     ex = Expr::get();
     return ex->slices.instantiate->container_elem_foreign(type, tmpl);
 }
 }
 
-impl ct_PuUnit {
+impl PuUnit {
     pub static int atomic_used(void)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     return g_pe_sym->fns()->atomic_used;
 }
 }
 
-impl ct_PuUnit {
+impl PuUnit {
     pub static void set_builtin_tmpl_hi(int hi)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     g_pe_sym->adt()->builtin_tmpl_hi = hi;
 }
 }
 
-impl ct_PuUnit {
+impl PuUnit {
     pub static int builtin_tmpl_hi(void)
 {
     int n;
 
-    ct_PuCfg::init();
+    PuCfg::init();
     g_pe_sym->adt()->regs->tmpl.ct_tmpls(&n);
     return n;
 }
 }
 
-impl ct_PuUnit {
+impl PuUnit {
     pub static void mark_func_base(void)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     g_pe_sym->fns()->nfunc_base = g_pe_sym->fns()->nfunc;
 }
 }
 
-impl ct_PuFail {
+impl PuFail {
     pub static int report(void)
 {
     return grammar::Parser::ct_parse_report();
 }
 }
 
-impl ct_PuFail {
+impl PuFail {
     pub static int fail_driver(const char *msg)
 {
     return grammar::Parser::ct_parse_fail_driver(msg);
 }
 }
 
-impl ct_PuFail {
+impl PuFail {
     pub static int fail_at_col(struct Pos srcpos, const char *msg)
 {
     return grammar::Parser::ct_parse_fail_at_col(srcpos, msg);
 }
 }
 
-impl ct_PuFail {
+impl PuFail {
     pub static void set_json(int on, int to_stderr, int codes)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     grammar::Parser::ct_parse_set_json(on, to_stderr, codes);
 }
 }
 
-impl ct_PuFail {
+impl PuFail {
     pub static void clear_error(void)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     grammar::Parser::ct_parse_clear_error();
 }
 }
 
-impl ct_PuTables {
+impl PuTables {
     pub static int map_count(void)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     return g_pe_parse->tables.nmaps;
 }
 }
 
-impl ct_PuTables {
+impl PuTables {
     pub static struct MapTable * map_at(int i)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     return &g_pe_parse->tables.maps[i];
 }
 }
 
-impl ct_PuTables {
+impl PuTables {
     pub static int call_count(void)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     return g_pe_parse->tables.ncalls;
 }
 }
 
-impl ct_PuTables {
+impl PuTables {
     pub static struct Call * call_at(int i)
 {
-    ct_PuCfg::init();
+    PuCfg::init();
     return &g_pe_parse->tables.calls[i];
 }
 }
 
-impl ct_PuTables {
+impl PuTables {
     pub static int io_call_count(void)
 {
     return grammar::Parser::ct_parse_io_call_count();
 }
 }
 
-impl ct_PuTables {
+impl PuTables {
     pub static const char * io_call_name(int i)
 {
     return grammar::Parser::ct_parse_io_call_name(i);
 }
 }
 
-impl ct_PuTables {
+impl PuTables {
     pub static int io_call_unit(int i)
 {
     return grammar::Parser::ct_parse_io_call_unit(i);
 }
 }
 
-impl ct_PuTables {
+impl PuTables {
     pub static int io_call_known(int i)
 {
     return grammar::Parser::ct_parse_io_call_known(i);
 }
 }
 
-impl ct_PuTables {
+impl PuTables {
     pub static int io_call_line(int i)
 {
     return ct_parse_io_call_line(i);
@@ -1020,7 +1020,7 @@ int parse_entry_visible_aliases(struct Program *prog, int u,
     (void)prog;
     int i;
 
-    ct_PuCfg::init();
+    PuCfg::init();
     for (i = 0; i < g_pe_sym->aliases()->table->ngtalias; i++) {
         int owner = g_pe_sym->aliases()->table->gtaliases[i].owner;
         if (owner < 0 || owner == u) continue;

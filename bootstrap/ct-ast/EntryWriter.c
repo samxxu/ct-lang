@@ -202,15 +202,15 @@ struct grammar_PsMemProbe;
 struct grammar_PsTyHooks;
 struct grammar_PsTyExtra;
 struct grammar_PsSem;
-struct grammar_ct_PsWire;
+struct grammar_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_PsOwnNs;
 struct grammar_PsLeakNs;
 struct grammar_PsProbeNs;
-struct grammar_ct_PsTyNs;
-struct grammar_ct_PsUtilNs;
+struct grammar_PsTyNs;
+struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -461,11 +461,11 @@ struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
 struct grammar_ct_CNameRow;
-struct grammar_ct_PuCfg;
-struct grammar_ct_PuImports;
-struct grammar_ct_PuUnit;
-struct grammar_ct_PuFail;
-struct grammar_ct_PuTables;
+struct grammar_PuCfg;
+struct grammar_PuImports;
+struct grammar_PuUnit;
+struct grammar_PuFail;
+struct grammar_PuTables;
 struct semantics_ParseBoundary;
 struct semantics_BndCfg;
 struct semantics_BndUnit;
@@ -927,14 +927,14 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_io_header_mask(void *self, 
     int i;
     int mask = 0;
     (void)(_self);
-    for (i = 0; i < ct_grammar_ct_PuTables_io_call_count(); i++)     {
-        if (((unit >= 0) && (ct_grammar_ct_PuTables_io_call_unit(i) != unit)))         {
+    for (i = 0; i < ct_grammar_PuTables_io_call_count(); i++)     {
+        if (((unit >= 0) && (ct_grammar_PuTables_io_call_unit(i) != unit)))         {
             continue;
         }
-        if (ct_grammar_ct_PuTables_io_call_known(i))         {
+        if (ct_grammar_PuTables_io_call_known(i))         {
             continue;
         }
-        h = ct_emit_EntryMap_io_header_for(ct_grammar_ct_PuTables_io_call_name(i));
+        h = ct_emit_EntryMap_io_header_for(ct_grammar_PuTables_io_call_name(i));
         if (h == 0)         {
             continue;
         }
@@ -3163,27 +3163,27 @@ const struct emit_EntryGlueOps_vtbl ct_emit_EntryWriter_emit_EntryGlueOps_vtable
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:154 */
 int ct_emit_EntryMap_map_count() {
-    return ct_grammar_ct_PuTables_map_count();
+    return ct_grammar_PuTables_map_count();
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:160 */
 struct program_MapTable * ct_emit_EntryMap_map_at(int i) {
-    return ct_grammar_ct_PuTables_map_at(i);
+    return ct_grammar_PuTables_map_at(i);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:166 */
 int ct_emit_EntryMap_call_count() {
-    return ct_grammar_ct_PuTables_call_count();
+    return ct_grammar_PuTables_call_count();
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:172 */
 struct program_Call * ct_emit_EntryMap_call_at(int i) {
-    return ct_grammar_ct_PuTables_call_at(i);
+    return ct_grammar_PuTables_call_at(i);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:178 */
 int ct_emit_EntryMap_elem_foreign(const char * type, int tmpl) {
-    return ct_grammar_ct_PuUnit_elem_foreign(type, tmpl);
+    return ct_grammar_PuUnit_elem_foreign(type, tmpl);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:184 */

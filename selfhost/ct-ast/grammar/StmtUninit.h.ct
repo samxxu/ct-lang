@@ -283,7 +283,7 @@ impl StmtUninit for StmtUninitHost {
                 if (strcmp(self->e->slices.uninit->u_addr[j], self->e->slices.uninit->u_decl[i]) == 0) { defd = 1; break; }
             if (defd) continue;
             return diag::DiagBanner::sem_error(source::PosNs::new(line, 0),
-                "read of uninitialized variable", ct_PsUtilNs::path());
+                "read of uninitialized variable", PsUtilNs::path());
         }
         return 0;
     }

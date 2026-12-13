@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；grammar，17 项。
 
-## ct_PsWire
+## PsWire
 
-类型：ct_PsWire
+类型：PsWire
 文件：selfhost/ct-ast/grammar/ParseSupport.h.ct
 分类：row
 责任：PsWire 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 5 字段。
@@ -20,7 +20,7 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 PsSem。
 结构后果：字段保持：struct Arena *arena; struct Lexer *lex; struct TokenStream stream; struct Symbols *sym; struct PsSem *sem。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_PsWire -> ct_PsWire。
+C 名映射：PsWire -> PsWire。
 
 ## pattern
 

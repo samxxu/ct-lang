@@ -371,14 +371,14 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
             source::ct_scratch_fmt(
                  "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
                  st, target, ret),
-            ct_PsUtilNs::path());
+            PsUtilNs::path());
     }
     if (mm == -2)
         return diag::DiagBanner::sem_error(srcpos,
-            "method is private to its unit", ct_PsUtilNs::path());
+            "method is private to its unit", PsUtilNs::path());
     if (mm == -3)
         return diag::DiagBanner::sem_error(srcpos,
-            "an 'as' conversion takes no arguments", ct_PsUtilNs::path());
+            "an 'as' conversion takes no arguments", PsUtilNs::path());
     /* D-021 §4 lookup order: inherent `as`, then a `map binding`, then an
        imported `map trait`. The binding is keyed by the pair, so it is asked
        before the method table. */
@@ -410,7 +410,7 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
                  "import a mapping trait that declares 'as', or import a mapping unit "
                  "with a 'map binding' for this pair",
                  st, target, st),
-            ct_PsUtilNs::path());
+            PsUtilNs::path());
     }
     return expr;
 }

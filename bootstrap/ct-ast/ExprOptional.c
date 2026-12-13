@@ -194,15 +194,15 @@ struct grammar_PsMemProbe;
 struct grammar_PsTyHooks;
 struct grammar_PsTyExtra;
 struct grammar_PsSem;
-struct grammar_ct_PsWire;
+struct grammar_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_PsOwnNs;
 struct grammar_PsLeakNs;
 struct grammar_PsProbeNs;
-struct grammar_ct_PsTyNs;
-struct grammar_ct_PsUtilNs;
+struct grammar_PsTyNs;
+struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -453,11 +453,11 @@ struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
 struct grammar_ct_CNameRow;
-struct grammar_ct_PuCfg;
-struct grammar_ct_PuImports;
-struct grammar_ct_PuUnit;
-struct grammar_ct_PuFail;
-struct grammar_ct_PuTables;
+struct grammar_PuCfg;
+struct grammar_PuImports;
+struct grammar_PuUnit;
+struct grammar_PuFail;
+struct grammar_PuTables;
 struct semantics_ParseBoundary;
 struct semantics_BndCfg;
 struct semantics_BndUnit;
@@ -711,9 +711,9 @@ static int ct_grammar_ExprOptionalHost_grammar_ExprOptional_opt_result_ok(void *
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
     if (subscript)     {
-        return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("optional subscript result must be a pointer or scalar; '%s' has no NULL representation", label), ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("optional subscript result must be a pointer or scalar; '%s' has no NULL representation", label), ct_grammar_PsUtilNs_path());
     }
-    return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("optional chain result must be a pointer or scalar; '%s' has no NULL representation", label), ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("optional chain result must be a pointer or scalar; '%s' has no NULL representation", label), ct_grammar_PsUtilNs_path());
 }
 
 /* selfhost/ct-ast/grammar/ExprOptional.h.ct:233 */
@@ -737,7 +737,7 @@ static int ct_grammar_ExprOptionalHost_grammar_ExprOptional_opt_field(void *self
         struct symbols_AdtTable * _ct_tmp46 = ct_symbols_Symbols_adt(_self->e->wire.sym);
         ins = _ct_tmp46->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp46->regs->inst, (&nins));
         if ((((((inst >= 0) && ins) && (inst < nins)) && (ins[inst].nargs == 2)) && (strchr(ins[inst].ctype[1], '*') != 0)))         {
-            return ct_diag_DiagBanner_sem_error(srcpos, "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_DiagBanner_sem_error(srcpos, "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer", ct_grammar_PsUtilNs_path());
         }
     }
     rty = _self->e->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype_text(_self->e->slices.static_type, recv, (&ad), 0);
@@ -745,7 +745,7 @@ static int ct_grammar_ExprOptionalHost_grammar_ExprOptional_opt_field(void *self
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "cannot resolve the receiver type of '?.'");
     }
     if (strchr(rty, '*') == 0)     {
-        return ct_diag_DiagBanner_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_grammar_PsUtilNs_path());
     }
     base = rty;
     n = strlen(base);
@@ -753,7 +753,7 @@ static int ct_grammar_ExprOptionalHost_grammar_ExprOptional_opt_field(void *self
         n--;
     }
     if (((n == 0) || (base[(n - 1)] != '*')))     {
-        return ct_diag_DiagBanner_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_grammar_PsUtilNs_path());
     }
     n--;
     while (((n > 0) && (base[(n - 1)] == ' ')))     {
@@ -825,7 +825,7 @@ static int ct_grammar_ExprOptionalHost_grammar_ExprOptional_opt_subscript(void *
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "cannot resolve the receiver type of '?['");
     }
     if (strchr(rty, '*') == 0)     {
-        return ct_diag_DiagBanner_sem_error(srcpos, "optional subscript '?[' requires a pointer receiver; a struct value has no empty state", ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(srcpos, "optional subscript '?[' requires a pointer receiver; a struct value has no empty state", ct_grammar_PsUtilNs_path());
     }
     base = rty;
     n = strlen(base);
@@ -885,7 +885,7 @@ static int ct_grammar_ExprOptionalHost_grammar_ExprOptional_opt_lvalue_check(voi
     if (((at < 0) || ((*ct_ast_Arena_node(_self->e->wire.arena, at)).kind != N_OPT)))     {
         return 0;
     }
-    return ct_diag_DiagBanner_sem_error(srcpos, "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken", ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_DiagBanner_sem_error(srcpos, "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken", ct_grammar_PsUtilNs_path());
 }
 
 const struct grammar_ExprOptional_vtbl ct_grammar_ExprOptionalHost_grammar_ExprOptional_vtable = {
@@ -958,7 +958,7 @@ static int ct_grammar_ExprOptionalHost_grammar_ExprTraitInst_parse_trait_inst_ty
             int gc = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
             ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
             if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "]")))             {
-                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(gl, gc), "a slice 'T[]' cannot be a generic type argument; it is a non-owning view", ct_grammar_ct_PsUtilNs_path());
+                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(gl, gc), "a slice 'T[]' cannot be a generic type argument; it is a non-owning view", ct_grammar_PsUtilNs_path());
             }
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
         }

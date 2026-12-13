@@ -200,15 +200,15 @@ struct grammar_PsMemProbe;
 struct grammar_PsTyHooks;
 struct grammar_PsTyExtra;
 struct grammar_PsSem;
-struct grammar_ct_PsWire;
+struct grammar_PsWire;
 struct grammar_PsDiag;
 struct grammar_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_PsOwnNs;
 struct grammar_PsLeakNs;
 struct grammar_PsProbeNs;
-struct grammar_ct_PsTyNs;
-struct grammar_ct_PsUtilNs;
+struct grammar_PsTyNs;
+struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
 struct ast_ct_OutConv;
@@ -459,11 +459,11 @@ struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
 struct grammar_ct_CNameRow;
-struct grammar_ct_PuCfg;
-struct grammar_ct_PuImports;
-struct grammar_ct_PuUnit;
-struct grammar_ct_PuFail;
-struct grammar_ct_PuTables;
+struct grammar_PuCfg;
+struct grammar_PuImports;
+struct grammar_PuUnit;
+struct grammar_PuFail;
+struct grammar_PuTables;
 struct semantics_ParseBoundary;
 struct semantics_BndCfg;
 struct semantics_BndUnit;
@@ -706,7 +706,7 @@ static __attribute__((unused)) int ct_grammar_ExprTypesHost_grammar_ExprTypes_li
         hb = ct_grammar_Expr_str_handle_value_text(_self->e, e);
         if (hb)         {
             msg = ct_source_ct_scratch_fmt("cannot convert '%s' to '%s': use cstr() at the C boundary", hb, type);
-            return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, e)).line, (*ct_ast_Arena_node(_self->e->wire.arena, e)).num), msg, ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, e)).line, (*ct_ast_Arena_node(_self->e->wire.arena, e)).num), msg, ct_grammar_PsUtilNs_path());
         }
     }
     if (((e < 0) || ((*ct_ast_Arena_node(_self->e->wire.arena, e)).kind != N_STR)))     {
@@ -742,7 +742,7 @@ static __attribute__((unused)) int ct_grammar_ExprTypesHost_grammar_ExprTypes_li
         return 0;
     }
     if (((strcmp(base, "U16String") == 0) || (strcmp(base, "U16Str") == 0)))     {
-        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, e)).line, 1), "a UTF-16 string literal is not implicit; use U16String.from_utf8()", ct_grammar_ct_PsUtilNs_path());
+        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, e)).line, 1), "a UTF-16 string literal is not implicit; use U16String.from_utf8()", ct_grammar_PsUtilNs_path());
         return (-1);
     }
     return 0;
@@ -1135,9 +1135,9 @@ int ct_grammar_ExprTypesHost_ck_assignable(struct grammar_ExprTypesHost * et, co
         }
     }
     if (((diag == 7) || (diag == 8)))     {
-        return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_grammar_ct_TypeChkNs_chk_pos_line((&et->e->slices.static_type->pos)), ct_grammar_ct_TypeChkNs_chk_pos_col((&et->e->slices.static_type->pos))), msg, ct_grammar_ct_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_grammar_ct_TypeChkNs_chk_pos_line((&et->e->slices.static_type->pos)), ct_grammar_ct_TypeChkNs_chk_pos_col((&et->e->slices.static_type->pos))), msg, ct_grammar_PsUtilNs_path());
     }
-    return ct_diag_DiagWarn_type_class_warn(ct_source_PosNs_new(ct_grammar_ct_TypeChkNs_chk_pos_line((&et->e->slices.static_type->pos)), ct_grammar_ct_TypeChkNs_chk_pos_col((&et->e->slices.static_type->pos))), "", msg, ct_grammar_ct_PsUtilNs_path());
+    return ct_diag_DiagWarn_type_class_warn(ct_source_PosNs_new(ct_grammar_ct_TypeChkNs_chk_pos_line((&et->e->slices.static_type->pos)), ct_grammar_ct_TypeChkNs_chk_pos_col((&et->e->slices.static_type->pos))), "", msg, ct_grammar_PsUtilNs_path());
 }
 
 /* selfhost/ct-ast/grammar/ExprTypes.h.ct:589 */
@@ -1310,7 +1310,7 @@ int ct_grammar_ExprTypesHost_ck_brace_init(struct grammar_ExprTypesHost * et, co
             }
         }
         if ((!only_zero))         {
-            return ct_diag_DiagBanner_sem_error(srcpos, "a handle cannot be initialized by a brace list; use its constructor or `{0}`", ct_grammar_ct_PsUtilNs_path());
+            return ct_diag_DiagBanner_sem_error(srcpos, "a handle cannot be initialized by a brace list; use its constructor or `{0}`", ct_grammar_PsUtilNs_path());
         }
     }
     pos = 0;
@@ -1582,7 +1582,7 @@ int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost * et, co
                     continue;
                 }
                 if ((!ct_symbols_ct_TypeTextNs_is_container(ibase)))                 {
-                    return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_grammar_ct_TypeChkNs_chk_pos_line((&et->e->slices.static_type->pos)), ct_grammar_ct_TypeChkNs_chk_pos_col((&et->e->slices.static_type->pos))), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", ct_grammar_ct_PsUtilNs_path());
+                    return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_grammar_ct_TypeChkNs_chk_pos_line((&et->e->slices.static_type->pos)), ct_grammar_ct_TypeChkNs_chk_pos_col((&et->e->slices.static_type->pos))), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", ct_grammar_PsUtilNs_path());
                 }
             }
         }
@@ -1926,40 +1926,40 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_ck_type_t
                 int col = (int)((*ct_ast_Arena_node(et->e->wire.arena, n)).num);
                 opty = et->e->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype_text(et->e->slices.static_type, (*ct_ast_Arena_node(et->e->wire.arena, n)).a, (&ad), 0);
                 if (((!opty) || (ad != 0)))                 {
-                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_ct_PsUtilNs_path());
+                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_PsUtilNs_path());
                     return (const char *)(0);
                 }
                 otag = et->e->slices.types->__grammar_exprtry_vptr->result_tag_text(et->e->slices.types, opty);
                 if ((!otag))                 {
-                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_ct_PsUtilNs_path());
+                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_PsUtilNs_path());
                     return (const char *)(0);
                 }
                 struct symbols_AdtTable * _ct_tmp54 = ct_symbols_Symbols_adt(et->e->wire.sym);
                 oi = _ct_tmp54->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp54->regs->inst, otag);
                 oval = et->e->slices.types->__grammar_exprtry_vptr->result_cols_text(et->e->slices.types, oi, (&oerr));
                 if ((!oval))                 {
-                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_ct_PsUtilNs_path());
+                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_PsUtilNs_path());
                     return (const char *)(0);
                 }
                 if ((!ct_symbols_Symbols_ctx(et->e->wire.sym)->ret_type[0]))                 {
-                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' is not allowed here", ct_grammar_ct_PsUtilNs_path());
+                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' is not allowed here", ct_grammar_PsUtilNs_path());
                     return (const char *)(0);
                 }
                 if (strcmp(ct_symbols_Symbols_ctx(et->e->wire.sym)->ret_type, "void") != 0)                 {
                     rtag = et->e->slices.types->__grammar_exprtry_vptr->result_tag_text(et->e->slices.types, ct_symbols_Symbols_ctx(et->e->wire.sym)->ret_type);
                     if ((!rtag))                     {
-                        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_ct_PsUtilNs_path());
+                        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_PsUtilNs_path());
                         return (const char *)(0);
                     }
                     struct symbols_AdtTable * _ct_tmp55 = ct_symbols_Symbols_adt(et->e->wire.sym);
                     oi = _ct_tmp55->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp55->regs->inst, rtag);
                     rval = et->e->slices.types->__grammar_exprtry_vptr->result_cols_text(et->e->slices.types, oi, (&rerr));
                     if ((!rval))                     {
-                        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_ct_PsUtilNs_path());
+                        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_PsUtilNs_path());
                         return (const char *)(0);
                     }
                     if (strcmp(oerr, rerr) != 0)                     {
-                        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("'?': expected error type '%s', got '%s'", rerr, oerr), ct_grammar_ct_PsUtilNs_path());
+                        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("'?': expected error type '%s', got '%s'", rerr, oerr), ct_grammar_PsUtilNs_path());
                         return (const char *)(0);
                     }
                 }
