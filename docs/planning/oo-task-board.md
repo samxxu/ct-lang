@@ -85,8 +85,9 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S1-06：done（REV `review-p42` PASS 2026-12-12；EDITOR `judge-p39-2` 复签 2026-12-12）；**S1 已收口**（OO 维护程序，不 bump），S2 可开工；
 - S2-01～S2-04：done（S2-04 REV `review-p42` PASS 2026-12-12）；S3 已开工；
 - S3-01～S3-04：done（S3-04 REV `review-p42` PASS 2026-12-13，R2）；**S3 已收口，S4 已开工**；
-- S4-01～S4-03：done（批次代码）；S4-04：done（REV `review-p42` PASS 2026-12-13，R2）；**S4 已收口，S5 可开工**；
-- S5–S7：未开工；
+- S4-01～S4-03：done（批次代码）；S4-04：done（REV `review-p42` PASS 2026-12-13，R2）；**S4 已收口**；
+- S5-01～S5-04：done（S5-04 REV `review-p42` PASS 2026-12-13）；**S5 已收口，S5.5 可开工**；
+- S5.5–S7：未开工；
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
 - LANG-63/67/70/71：verified。
 
@@ -124,7 +125,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | S5-01 | 98 accessor 分类 | ARCH/DEV | **done（only-down）**：`docs/design/oo-accessors.tsv` 84 项（7 view / 77 behavior，36 host）；冻结 98 为 S3/S4 删除前旧值；`bash test/check-accessors.sh` 绿 |
 | S5-02 | 140 `g_*` owner 表 | ARCH | **done（only-down）**：`docs/design/oo-global-owners.tsv` 119 个唯一 `g_*`（128 处定义）/75 owner；`bash test/check-global-owners.sh` 绿；冻结卡 140 为 S3/S4 删除前旧值 |
 | S5-03 | const view / 写穿清零 | DEV | **done**：`check-oo-view --check` 六项 0（const_views=6，其余 0），S1 已落；无新代码 |
-| S5-04 | 批复核 | REV | 无新 `g_*` |
+| S5-04 | 批复核 | REV | 无新 `g_*` | **done**（REV PASS 2026-12-13）：S5-01 84 项抽样 16（7 view 全 const；behavior 均非 const；无 misclass；`ct_parser_calltemps`=Parser/behavior；`own_state`/`own_obj`=behavior）；S5-02 119 唯一/128 处/75 owner，表集合=scan，6 手工归属核对；S5-03 view 六项 0；门禁全绿。注记：`get` 24 项排除、`slices`/`slices_view` 树内无定义；owner 表当前 source 名（`g_agg`=ct_StmtAgg、`g_lir_range_k`=ct_LirPrinter）与 type-spec 目标名（StmtAgg/LirPrinter）留 S7 对齐；脚本未钉 98/140 上限，REV 手工核 84≤98/119≤140。报告 [2026-12-13-oo-s5-04-rev.md](../reviews/2026-12-13-oo-s5-04-rev.md) |
 
 ## 12 S5.5 c_name（05-17～06-04）
 
