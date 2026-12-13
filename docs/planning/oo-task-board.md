@@ -112,7 +112,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
-| S4-01 | LIR facade | DEV | 4 个 facade 删除 | **done**：`ct_LmodPlanRows`→`LModule`（`7ba517c0c`）、`ct_LverNs1/2` 单例+view（`30ecf7bb1`）、`ct_LwHostNs1/2` 单例+view（`d320650d1`）；基线 D-094；seed/check-ast 1895/0/6 每批绿 |
+| S4-01 | LIR facade | DEV | 4 个 facade 删除 | **done**：`ct_LmodPlanRows`→`LModule`（`7ba517c0c`）、`ct_LverNs1/2` 单例+view（`30ecf7bb1`）、`ct_LwHostNs1/2` 单例+view（`d320650d1`）；基线 D-096；seed/check-ast 1895/0/6 每批绿 |
 | S4-02 | semantics/ownership | DEV | 3 个 facade 删除 | **done**：`ct_CheckEntryNs`→`ct_CheckOpts`（`6bcbb0776`）、`ct_TraitSlotNs`→`TraitSlot`（`a10560901`）、`ct_TypeCheckNs`→`TypeCheck`（`36910f00a`）；D-097 static-on-host；每批 seed/check-ast 1895/0/6 绿 |
 | S4-03 | source/build | DEV | 3 个 facade 删除 | **done**：`ct_CcCommandNs`→`CcCommand`（`823df75fb`）、`ct_UnitGraphNs`→`UnitGraph`（`1a4522d1a`）、`ct_ModuleNs`→`Module`（`b127b0da2`，D-097 static）；每批 seed/check-ast 1895/0/6 绿 |
 | S4-04 | 批 2 编译 | DEV | check-ast + IR | **FAIL**（REV 2026-12-13）：D-094 被审计决策覆盖、D-096 未按 D-095 建（S4 基线授权丢失）；`lir`/`semantics`/`build` 的 `module.toml` 仍列 7 个已删 facade；`ct_CheckOpts` 无基线行且 `types.tsv` kind=value（type-spec 写 session）、`TypeCheck` kind=row（type-spec 写 host）；`6bcbb0776` 跨批改 `LwHostNs1` 基线 1→4；D-097 新增 `g_lver1_state`/`g_lver2_view`/`g_lwhost1_state`/`g_lwhost2_view`/`g_check_opts`，与“无新 `g_*`”冲突；批级逆序回退冲突。详见 [报告](../reviews/2026-12-13-oo-s4-04-rev.md) |

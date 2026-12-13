@@ -1,5 +1,6 @@
 # REF-3c type cap baseline (D-067 B1-2): one honest real count,
-semantics	TypeCheck	row	7	5
+semantics	ct_CheckOpts	session	3	8
+semantics	TypeCheck	host	7	5
 semantics	TraitSlot	row	1	8
 build	UnitGraph	row	2	2
 build	CcCommand	row	1	1
