@@ -512,7 +512,6 @@ struct lir_LowerEntry;
 struct build_ct_LowerBoundaryPlanNs;
 struct build_ct_LowerBoundaryNs;
 struct build_LowerBoundary;
-struct build_ct_ModuleNs;
 struct build_BuildRun;
 struct build_Module;
 struct build_ct_ModulePaths;
@@ -736,8 +735,6 @@ extern const struct build_ModuleBuildOps_vtbl ct_build_ct_ModuleBuild_build_Modu
 extern const struct build_ModuleLoadOps_vtbl ct_build_ct_ModuleLoad_build_ModuleLoadOps_vtable;
 extern const struct build_ModuleFinishOps_vtbl ct_build_ct_ModuleFinish_build_ModuleFinishOps_vtable;
 
-struct build_ct_ModuleNs {
-};
 struct build_BuildRun {
     const char * * inputs;
     int ninput;
@@ -824,8 +821,8 @@ struct build_Module {
 void ct_build_ct_module_free_flags(void);
 void ct_build_ct_module_bind(void *, void *, void *, void *, void *, void *, void *);
 int ct_build_ct_module_io_mask(int);
-int ct_build_ct_ModuleNs_br_status_code(int st);
+int ct_build_Module_br_status_code(int st);
 struct build_Module * ct_build_Module_get();
-int ct_build_ct_ModuleNs_import_file_exists_cs(const char * path);
+int ct_build_Module_import_file_exists_cs(const char * path);
 
 #endif

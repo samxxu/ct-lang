@@ -11,7 +11,7 @@ lir	ct_LverNs2	host	1	11
 # Regenerate: python3 tools/type_cap_report.py --write-baseline
 # baseline: e44dbb24a
 build	AmalgamWriter	value	10	17
-build	Module	host	6	22
+build	Module	host	6	24
 build	ct_AmalgamTrim	value	15	20
 build	ct_ModulePaths	host	4	19
 build	ct_amal_buf	row	3	9
