@@ -329,7 +329,7 @@ import source::Sh;
 namespace tir;
 
 /* REF-3 O4: the builder is one object graph.
-   `ct_TbState` owns the walk state and the scope stack; the four
+   `TbState` owns the walk state and the scope stack; the four
    sub-builders own one behaviour slice each and read the same state
    through the injected pointer.  The mutually recursive slice
    (expressions <-> statements <-> blocks) stays in this one unit so
@@ -432,7 +432,7 @@ pub trait TBuilderDeclOps {
     int add_inst(int tmpl, int *args, int nargs);
 }
 
-pub struct ct_TbState {
+pub struct TbState {
     struct BuildContext *ctx;   /* SH-126 B3: injected collaborators */
     struct TModule *m;
     int unit;           /* current TUnit id */
@@ -456,30 +456,30 @@ pub struct ct_StmtBuilder;
 pub struct ct_BlockBuilder;
 
 pub struct ct_TypeBuilder {
-    struct ct_TbState *st;
+    struct TbState *st;
 } use TypeBuilderOps, TypeAuxOps;
 
 pub struct ct_ExprBuilder {
-    struct ct_TbState *st;
+    struct TbState *st;
     struct ct_TypeBuilder *types;
     struct ct_StmtBuilder *stmts;
 } use ExprTargetOps, ExprBuilderOps;
 
 pub struct ct_StmtBuilder {
-    struct ct_TbState *st;
+    struct TbState *st;
     struct ct_TypeBuilder *types;
     struct ct_ExprBuilder *exprs;
     struct ct_BlockBuilder *blocks;
 } use StmtDeclOps, StmtBuilderOps;
 
 pub struct ct_BlockBuilder {
-    struct ct_TbState *st;
+    struct TbState *st;
     struct ct_StmtBuilder *stmts;
 } use BlockBuilderOps;
 
 pub struct TBuilder {
     struct BuildContext ctx;
-    struct ct_TbState st;
+    struct TbState st;
     struct ct_TypeBuilder types;
     struct ct_ExprBuilder exprs;
     struct ct_StmtBuilder stmts;
@@ -487,7 +487,7 @@ pub struct TBuilder {
 } use TBuilderOps, TBuilderDeclOps;
 
 
-impl TbStateOps for ct_TbState {
+impl TbStateOps for TbState {
     int reserve(void **slot, int *cap, int need, int row)
     {
         int ncap;
@@ -609,7 +609,7 @@ impl TbStateOps for ct_TbState {
 impl TypeBuilderOps for ct_TypeBuilder {
     int type_of(int n, int hint)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct Arena *ar;
         struct Symbols *sym;
         struct TypeCheck *ty;
@@ -644,7 +644,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
            symbol tables (members of a known struct, calls, casts, ...). Locals
            are already popped, so those fall through to the walker below. */
         s = "";
-        if (semantics::ct_TypeInferQuery::tc_expr_type_text(ty, n, &s) == 0 && s && s[0])
+        if (semantics::TypeInferQuery::tc_expr_type_text(ty, n, &s) == 0 && s && s[0])
             return st->m->tmod_type(s, st->in_template);
 
         switch (k) {
@@ -741,7 +741,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
                     const char *mr;
                     base = (*ar->node(n)).text;
                     if (strncmp(base, "struct ", 7) == 0) base += 7;
-                    mr = semantics::ct_TypeInferIface::tc_inst_method_ret_text(ty, base, (*ar->node(n)).text2);
+                    mr = semantics::TypeInferIface::tc_inst_method_ret_text(ty, base, (*ar->node(n)).text2);
                     if (mr && mr[0]) return st->m->tmod_type(mr, st->in_template);
                 }
                 return hint > 0 ? hint : st->m->tmod_type("void", 0);
@@ -930,7 +930,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
        AutoDrop vs. a user delete) is handled by the statement walker. */
     int own_of(int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct Arena *ar;
         const char *name;
         int k, aux, t;
@@ -971,7 +971,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
     /* The declared type of struct/union member `field` when `base` names one. */
     const char * member_type(const char *base, const char *field, int arrow)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         (void)arrow;
         struct Symbols *sym;
         const char *tag;
@@ -997,7 +997,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
     /* A function's declared return type, by the name the call site spells. */
     const char * call_ret(const char *name)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct Symbols *sym;
         int fi;
 
@@ -1013,7 +1013,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
        name in some receiver positions, while the TDecl row uses the table name. */
     const char * trait_canon(const char *name)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         int ti;
 
         if (!name || !name[0]) return name;
@@ -1027,7 +1027,7 @@ impl TypeBuilderOps for ct_TypeBuilder {
     /* A trait method's return type, or 0. */
     const char * trait_ret(const char *trait, const char *method, int *slot)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct Symbols *sym;
         int ti, mi;
 
@@ -1133,7 +1133,7 @@ impl TypeAuxOps for ct_TypeBuilder {
     /* One `trait` row (there is no AST node for a trait declaration). */
     int trait_decl(int ti)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct Symbols *sym;
         struct TModule *m;
         struct Trait *tr;
@@ -1160,7 +1160,7 @@ impl TypeAuxOps for ct_TypeBuilder {
        from the symbol table, so a lazily created trait is indistinguishable. */
     int ensure_trait(const char *name)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         int ti, decl;
         struct AliasTable *w11_aliases_12 = st->ctx->sym->aliases()->table;
 
@@ -1177,7 +1177,7 @@ impl TypeAuxOps for ct_TypeBuilder {
 impl ExprTargetOps for ct_ExprBuilder {
     int set_target(int eid, int kind, int a, int b, const char *key)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct TModule *m = st->m;
         const char *pooled;
 
@@ -1198,7 +1198,7 @@ impl ExprTargetOps for ct_ExprBuilder {
        unresolved -- "the C compiler will find it" is a resolution, not a guess. */
     int target_call(int eid, int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_TypeBuilder *types = self->types;
         struct Arena *ar;
         struct Symbols *sym;
@@ -1263,7 +1263,7 @@ impl ExprTargetOps for ct_ExprBuilder {
        for an inherent call (aux 9/10/11); the target follows that form. */
     int target_mcall(int eid, int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_TypeBuilder *types = self->types;
         struct Arena *ar;
         struct Symbols *sym;
@@ -1340,7 +1340,7 @@ impl ExprTargetOps for ct_ExprBuilder {
        member that has no declaration row -> an internal constant. */
     int target_var(int eid, int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct Arena *ar;
         struct Symbols *sym;
         int vi, decl;
@@ -1364,7 +1364,7 @@ impl ExprTargetOps for ct_ExprBuilder {
 
     int target(int eid, int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct Arena *ar;
         int k, decl;
         const char *sp;
@@ -1398,7 +1398,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
        pool may move under the append). */
     int expr_kid(int parent, int kid)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         if (kid <= 0) return 0;
         return st->m->tmod_expr_add_kid(parent, kid);
     }
@@ -1408,7 +1408,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
        kind of `kids[]` follows the parent's TExprKind. */
     int expr_children(int eid, int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_StmtBuilder *stmts = self->stmts;
         struct Arena *ar0 = st->ctx->arena;
         /* `sizeof(type)` / `alignof(type)` carries the spelling, not an operand:
@@ -1536,7 +1536,7 @@ impl ExprBuilderOps for ct_ExprBuilder {
 
     int expr(int n, int hint)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_TypeBuilder *types = self->types;
         struct Arena *ar;
         struct TModule *m;
@@ -1790,7 +1790,7 @@ impl StmtDeclOps for ct_StmtBuilder {
        Tvar id, 0 when the declaration carries no name. */
     int declare(int n, int is_param, int is_self)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct Arena *ar;
         struct TModule *m;
         const char *name;
@@ -1845,7 +1845,7 @@ impl StmtDeclOps for ct_StmtBuilder {
        0 when this delete is a user statement. */
     int attr_delete(int n, int *outvid)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct Arena *ar;
         struct TModule *m;
         int target, vid, vi, ds;
@@ -1872,7 +1872,7 @@ impl StmtDeclOps for ct_StmtBuilder {
     /* One `N_DECL` (or the head of an `N_DECLS` chain) as a TS_DECL. */
     int stmt_decl(int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_ExprBuilder *exprs = self->exprs;
         struct Arena *ar;
         struct TModule *m;
@@ -1897,7 +1897,7 @@ impl StmtDeclOps for ct_StmtBuilder {
 
     int stmt_decls(int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct Arena *ar;
         int sid, c, sub;
 
@@ -1915,7 +1915,7 @@ impl StmtDeclOps for ct_StmtBuilder {
     /* `defer` / `errdefer`: not a statement, a cleanup entry on the scope. */
     int stmt_defer(int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct Arena *ar;
         int kind, body;
 
@@ -1933,7 +1933,7 @@ impl StmtDeclOps for ct_StmtBuilder {
     /* Bindings of one match arm: each N_BIND names a local and a raw accessor. */
     int arm_bindings(int arm)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_ExprBuilder *exprs = self->exprs;
         struct Arena *ar;
         struct TModule *m;
@@ -1959,7 +1959,7 @@ impl StmtDeclOps for ct_StmtBuilder {
 impl StmtBuilderOps for ct_StmtBuilder {
     int stmt(int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_TypeBuilder *types = self->types;
         struct ct_ExprBuilder *exprs = self->exprs;
         struct ct_BlockBuilder *blocks = self->blocks;
@@ -2204,7 +2204,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
 
     int stmt_if(int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_ExprBuilder *exprs = self->exprs;
         struct Arena *ar = st->ctx->arena;
         struct TModule *m = st->m;
@@ -2226,7 +2226,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
 
     int stmt_for(int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_ExprBuilder *exprs = self->exprs;
         struct Arena *ar = st->ctx->arena;
         struct TModule *m = st->m;
@@ -2268,7 +2268,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
 
     int stmt_loop(int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_ExprBuilder *exprs = self->exprs;
         struct Arena *ar = st->ctx->arena;
         struct TModule *m = st->m;
@@ -2286,7 +2286,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
 
     int stmt_match_arm(int n)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_ExprBuilder *exprs = self->exprs;
         struct Arena *ar;
         int sid, saved;
@@ -2379,7 +2379,7 @@ impl BlockBuilderOps for ct_BlockBuilder {
     /* One source block: its own TScope, statements in source order. */
     int block(int n, int kind)
     {
-        struct ct_TbState *st = self->st;
+        struct TbState *st = self->st;
         struct ct_StmtBuilder *stmts = self->stmts;
         struct Arena *ar;
         int sid, c, t, saved;
@@ -2421,7 +2421,7 @@ impl BlockBuilderOps for ct_BlockBuilder {
 impl TBuilderOps for TBuilder {
     int build(int prog, const char *path, const char *base, const char *ns, int is_hdr, int is_map, int mod_unit, int ndep, const char *dep, void *symp)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct ct_TypeBuilder *types = &self->types;
         struct ct_ExprBuilder *exprs = &self->exprs;
         struct ct_StmtBuilder *stmts = &self->stmts;
@@ -2503,7 +2503,7 @@ impl TBuilderOps for TBuilder {
 
     int top_decl(int n)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct Arena *ar;
 
         ar = st->ctx->arena;
@@ -2529,7 +2529,7 @@ impl TBuilderOps for TBuilder {
 
     int instances(void)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct Symbols *sym;
         struct TModule *m;
         struct StructInst *sins;
@@ -2566,7 +2566,7 @@ impl TBuilderOps for TBuilder {
        every row appended here is deliberately malformed. */
     int fault(void)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct TModule *m;
         const char *f;
         int eid, lhs, rhs;
@@ -2616,7 +2616,7 @@ impl TBuilderOps for TBuilder {
        repeat it. */
     int record_structs(void)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct Symbols *sym;
         struct StructDef *sd;
         int i, j, srow;
@@ -2645,7 +2645,7 @@ impl TBuilderOps for TBuilder {
        module; `match` and ADT constructors print from TIR alone. */
     int record_adts(void)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct Adt *adts;
         int n, i, j, arow, vrow;
 
@@ -2677,7 +2677,7 @@ impl TBuilderDeclOps for TBuilder {
        so two structs may own the same method spelling. */
     int func_decl(int n, const char *name, int recv_type, int impl_decl)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct ct_StmtBuilder *stmts = &self->stmts;
         struct Arena *ar;
         struct Symbols *sym;
@@ -2749,7 +2749,7 @@ impl TBuilderDeclOps for TBuilder {
 
     int struct_decl(int n, int kind)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct ct_TypeBuilder *types = &self->types;
         struct Arena *ar;
         struct Symbols *sym;
@@ -2797,7 +2797,7 @@ impl TBuilderDeclOps for TBuilder {
 
     int enum_decl(int n)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct Arena *ar;
         struct Symbols *sym;
         struct TModule *m;
@@ -2843,7 +2843,7 @@ impl TBuilderDeclOps for TBuilder {
 
     int typedef_decl(int n)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct Arena *ar;
         struct TModule *m;
         int decl;
@@ -2859,7 +2859,7 @@ impl TBuilderDeclOps for TBuilder {
 
     int global_decl(int n)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct ct_ExprBuilder *exprs = &self->exprs;
         struct Arena *ar;
         struct TModule *m;
@@ -2879,7 +2879,7 @@ impl TBuilderDeclOps for TBuilder {
 
     int impl_decl(int n)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct ct_TypeBuilder *types = &self->types;
         struct Arena *ar;
         struct Symbols *sym;
@@ -2974,7 +2974,7 @@ impl TBuilderDeclOps for TBuilder {
        the per-instance symbol still carries the instance prefix. */
     const char * overload_suffix(int impl_node, int m)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct Arena *ar;
         char *buf = 0;
         int cap = 0, n, pos, p;
@@ -2986,24 +2986,24 @@ impl TBuilderDeclOps for TBuilder {
         if (n <= 1) return "";
         pos = semantics::TraitSlot::ct_overload_pos(impl_node, m);
         if (pos <= 0) return "";
-        if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
+        if (source::TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
         for (p = (*ar->node(m)).a; p > 0; p = (*ar->node(p)).next) {
             const char *ek = semantics::TraitSlot::ct_overload_key_text((*ar->node(p)).text);
             if (!ek) goto fail;
-            if (source::ct_TextNs::cat(&buf, &cap, "$") != 0) goto fail;
-            if (source::ct_TextNs::cat(&buf, &cap, ek) != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap, "$") != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap, ek) != 0) goto fail;
         }
         out = source::InternNs::intern(buf);
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return out ? out : "";
     fail:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return (const char *)0;
     }
 
     int add_inst(int tmpl, int *args, int nargs)
     {
-        struct ct_TbState *st = &self->st;
+        struct TbState *st = &self->st;
         struct TModule *m;
         int iid, from, to, i;
 

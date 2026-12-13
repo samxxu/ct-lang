@@ -30,14 +30,14 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
-struct source_ct_TextNs;
+struct source_TextNs;
 struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
-struct symbols_ct_TypeTextNs;
-struct symbols_ct_TypeInstNs;
+struct symbols_TypeTextNs;
+struct symbols_TypeInstNs;
 struct source_Pos;
 struct source_PosNs;
-struct symbols_ct_SymRows;
+struct symbols_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -97,7 +97,7 @@ struct program_MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
-struct lex_ct_TsSnap;
+struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
@@ -141,7 +141,7 @@ struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
-struct grammar_ct_TypeChkNs;
+struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -214,11 +214,11 @@ struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
 struct semantics_ct_TypeInfer;
-struct semantics_ct_TypeInferIface;
-struct semantics_ct_TypeInferBox;
-struct semantics_ct_TypeInferNode;
-struct semantics_ct_TypeInferNodeExtra;
-struct semantics_ct_TypeInferQuery;
+struct semantics_TypeInferIface;
+struct semantics_TypeInferBox;
+struct semantics_TypeInferNode;
+struct semantics_TypeInferNodeExtra;
+struct semantics_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
@@ -280,7 +280,7 @@ struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
 struct grammar_StmtSlices;
-struct grammar_ct_StmtWire;
+struct grammar_StmtWire;
 struct grammar_StmtJump;
 struct grammar_StmtDecl;
 struct grammar_StmtDeferNs;
@@ -291,9 +291,9 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
 struct grammar_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
+struct grammar_StmtSwitchNs;
 struct grammar_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
+struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -307,7 +307,7 @@ struct grammar_ct_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
-struct semantics_ct_TypeInitRewriteNs;
+struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
@@ -426,7 +426,7 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
-struct tir_ct_TbState;
+struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
@@ -547,18 +547,18 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-const struct semantics_ct_TypeInitRewriteOps_vtbl ct_semantics_ct_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable;
+const struct semantics_ct_TypeInitRewriteOps_vtbl ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable;
 
-struct semantics_ct_TypeInitRewriteNs * ct_semantics_ct_TypeInitRewriteNs_get();
-int ct_semantics_ct_TypeInitRewriteNs_tc_needs_init(struct semantics_TypeCheck * self_, const char * type);
-int ct_semantics_ct_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeCheck * self_, const char * type);
-int ct_semantics_ct_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap);
-int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap);
-int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap);
-static struct semantics_ct_TypeInitRewriteNs semantics_g_ct_TypeInitRewriteNs = { .__semantics_ct_typeinitrewriteops_vptr = &ct_semantics_ct_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable };
+struct semantics_TypeInitRewriteNs * ct_semantics_TypeInitRewriteNs_get();
+int ct_semantics_TypeInitRewriteNs_tc_needs_init(struct semantics_TypeCheck * self_, const char * type);
+int ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeCheck * self_, const char * type);
+int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap);
+int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap);
+int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap);
+static struct semantics_TypeInitRewriteNs semantics_g_ct_TypeInitRewriteNs = { .__semantics_ct_typeinitrewriteops_vptr = &ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable };
 /* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:73 */
-static int ct_semantics_ct_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_tc_needs_init_rec(void *self, struct semantics_TypeCheck * self_, const char * type) {
-    struct semantics_ct_TypeInitRewriteNs *_self = self;
+static int ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_tc_needs_init_rec(void *self, struct semantics_TypeCheck * self_, const char * type) {
+    struct semantics_TypeInitRewriteNs *_self = self;
     const char * base;
     const char * tb;
     size_t tl;
@@ -604,23 +604,23 @@ static int ct_semantics_ct_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_tc_
     return 0;
 }
 
-const struct semantics_ct_TypeInitRewriteOps_vtbl ct_semantics_ct_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable = {
-    .tc_needs_init_rec = ct_semantics_ct_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_tc_needs_init_rec
+const struct semantics_ct_TypeInitRewriteOps_vtbl ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable = {
+    .tc_needs_init_rec = ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_tc_needs_init_rec
 };
 
 /* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:49 */
-struct semantics_ct_TypeInitRewriteNs * ct_semantics_ct_TypeInitRewriteNs_get() {
+struct semantics_TypeInitRewriteNs * ct_semantics_TypeInitRewriteNs_get() {
     return (&semantics_g_ct_TypeInitRewriteNs);
 }
 
 /* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:55 */
-int ct_semantics_ct_TypeInitRewriteNs_tc_needs_init(struct semantics_TypeCheck * self_, const char * type) {
-    struct semantics_ct_TypeInitRewriteNs * ns = ct_semantics_ct_TypeInitRewriteNs_get();
+int ct_semantics_TypeInitRewriteNs_tc_needs_init(struct semantics_TypeCheck * self_, const char * type) {
+    struct semantics_TypeInitRewriteNs * ns = ct_semantics_TypeInitRewriteNs_get();
     return ns->__semantics_ct_typeinitrewriteops_vptr->tc_needs_init_rec(ns, self_, type);
 }
 
 /* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:103 */
-int ct_semantics_ct_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeCheck * self_, const char * type) {
+int ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeCheck * self_, const char * type) {
     const char * base;
     int si;
     int fi;
@@ -643,7 +643,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_Ty
         if (strchr(ft, '*') != 0)         {
             continue;
         }
-        if (ct_semantics_ct_TypeInitRewriteNs_tc_needs_init(self_, ft))         {
+        if (ct_semantics_TypeInitRewriteNs_tc_needs_init(self_, ft))         {
             return 1;
         }
     }
@@ -651,7 +651,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_Ty
 }
 
 /* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:127 */
-int ct_semantics_ct_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap) {
+int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap) {
     const char * p;
     const char * rhs;
     const char * base;
@@ -733,7 +733,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeChe
     if (ok)     {
         struct symbols_AdtTable * w11_adt_351 = ct_symbols_Symbols_adt(self_->sym);
         ftype = w11_adt_351->__symbols_structops_vptr->struct_field_at(w11_adt_351, si, fi)->type;
-        if ((!ct_semantics_ct_TypeInferIface_tc_iface_ref_type_text(self_, ftype, (&tname), (&is_ptr))))         {
+        if ((!ct_semantics_TypeInferIface_tc_iface_ref_type_text(self_, ftype, (&tname), (&is_ptr))))         {
             ok = 0;
         }
     }
@@ -778,7 +778,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeChe
             ok = 0;
         }
     }
-    if ((ok && (!ct_semantics_ct_TypeInferIface_tc_concrete_struct_text(self_, vtype, (&sname), (&vptr)))))     {
+    if ((ok && (!ct_semantics_TypeInferIface_tc_concrete_struct_text(self_, vtype, (&sname), (&vptr)))))     {
         ok = 0;
     }
     if (((ok && srcptr) && vptr))     {
@@ -807,7 +807,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeChe
 }
 
 /* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:233 */
-int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap) {
+int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap) {
     const char * id;
     const char * last;
     const char * fn_cn;
@@ -953,7 +953,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_Typ
 }
 
 /* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:362 */
-static __attribute__((unused)) int ct_semantics_ct_TypeInitRewriteNs_init_text_reserve(char * * buf, int * cap, int need) {
+static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_reserve(char * * buf, int * cap, int need) {
     int ncap;
     char * grown;
     if (need <= (*cap))     {
@@ -979,7 +979,7 @@ static __attribute__((unused)) int ct_semantics_ct_TypeInitRewriteNs_init_text_r
 }
 
 /* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:380 */
-int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap) {
+int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap) {
     int len;
     int i;
     int depth;
@@ -1006,7 +1006,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_Type
         if (need > CAP_LIMIT)         {
             return ct_semantics_TypeCheck_tc_fail(self_, "initializer text exceeds 65536 bytes");
         }
-        if (ct_semantics_ct_TypeInitRewriteNs_init_text_reserve((&buf), (&cap), need) != 0)         {
+        if (ct_semantics_TypeInitRewriteNs_init_text_reserve((&buf), (&cap), need) != 0)         {
             return ct_semantics_TypeCheck_tc_fail(self_, "out of memory");
         }
         snprintf(buf, (size_t)(cap), "%s", raw);
@@ -1024,7 +1024,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_Type
         free(item);
         return ct_semantics_TypeCheck_tc_fail(self_, "out of memory");
     }
-    if (ct_semantics_ct_TypeInitRewriteNs_init_text_reserve((&buf), (&cap), 3) != 0)     {
+    if (ct_semantics_TypeInitRewriteNs_init_text_reserve((&buf), (&cap), 3) != 0)     {
         free(item);
         free(fixed);
         return ct_semantics_TypeCheck_tc_fail(self_, "out of memory");
@@ -1063,7 +1063,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_Type
                     seg = (i - start);
                     memcpy(item, (raw + start), (size_t)(seg));
                     item[seg] = 0;
-                    if (ct_semantics_ct_TypeInitRewriteNs_tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0)                     {
+                    if (ct_semantics_TypeInitRewriteNs_tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0)                     {
                         free(item);
                         free(fixed);
                         free(buf);
@@ -1076,7 +1076,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_Type
                         free(buf);
                         return ct_semantics_TypeCheck_tc_fail(self_, "initializer text exceeds 65536 bytes");
                     }
-                    if (ct_semantics_ct_TypeInitRewriteNs_init_text_reserve((&buf), (&cap), need) != 0)                     {
+                    if (ct_semantics_TypeInitRewriteNs_init_text_reserve((&buf), (&cap), need) != 0)                     {
                         free(item);
                         free(fixed);
                         free(buf);
@@ -1095,7 +1095,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_Type
     }
     memcpy(item, (raw + start), (size_t)(seg));
     item[seg] = 0;
-    if (ct_semantics_ct_TypeInitRewriteNs_tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0)     {
+    if (ct_semantics_TypeInitRewriteNs_tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0)     {
         free(item);
         free(fixed);
         free(buf);
@@ -1108,7 +1108,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_Type
         free(buf);
         return ct_semantics_TypeCheck_tc_fail(self_, "initializer text exceeds 65536 bytes");
     }
-    if (ct_semantics_ct_TypeInitRewriteNs_init_text_reserve((&buf), (&cap), need) != 0)     {
+    if (ct_semantics_TypeInitRewriteNs_init_text_reserve((&buf), (&cap), need) != 0)     {
         free(item);
         free(fixed);
         free(buf);
@@ -1125,7 +1125,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_Type
         return ct_semantics_TypeCheck_tc_fail(self_, "out of memory");
     }
     self_->errmsg = "";
-    if (ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_names(self_, buf, named, namedcap) != 0)     {
+    if (ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(self_, buf, named, namedcap) != 0)     {
         had = (self_->errmsg[0] != 0);
         free(item);
         free(fixed);
@@ -1144,7 +1144,7 @@ int ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_Type
         free(buf);
         return ct_semantics_TypeCheck_tc_fail(self_, "initializer text exceeds 65536 bytes");
     }
-    if (ct_semantics_ct_TypeInitRewriteNs_init_text_reserve((&buf), (&cap), need) != 0)     {
+    if (ct_semantics_TypeInitRewriteNs_init_text_reserve((&buf), (&cap), need) != 0)     {
         free(item);
         free(fixed);
         free(named);

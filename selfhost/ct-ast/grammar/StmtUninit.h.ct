@@ -123,10 +123,10 @@ static struct StmtUninitHost g_stmt_uninit;
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
    own; the instance and the role's state stay on `StmtUninitHost`. */
-pub struct ct_StmtUninitNs {
+pub struct StmtUninitNs {
 }
 
-impl ct_StmtUninitNs {
+impl StmtUninitNs {
     pub static struct StmtUninitHost *host()
     {
         return &g_stmt_uninit;

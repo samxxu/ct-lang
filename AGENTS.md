@@ -820,6 +820,7 @@ gcc -Wall -Wextra /tmp/greeter.c -o /tmp/greeter && /tmp/greeter
   `CTC_VERSION` / 版本常量、或批量回退 golden 当作让门禁变绿的手段。门禁红在版本或 golden 上时，
   正确动作是补齐未同步的 golden、或修正真正的失败原因，而不是撤掉 bump。确需降版本必须由用户
   明确裁定，并在提交正文写明裁定来源与日期。
+- **后台任务**：验证命令转后台后，按 §10 等完成事件再验收；不得前台长等待或用 `tail -f` / `watch` 轮询。
 
 ### 7. 禁止事项
 
@@ -833,6 +834,7 @@ gcc -Wall -Wextra /tmp/greeter.c -o /tmp/greeter && /tmp/greeter
 - 禁止删除或改写生成物 banner 里的许可声明行，也禁止移除 `ctc.c` 顶部的 SPDX / 版权 / 例外说明——输出例外必须**随产物走**（见 `LICENSE.EXCEPTION`）。
 - 禁止给 `editors/**` 引入构建步骤、npm 依赖或打包器（见第 2 节硬性边界）。
 - 禁止提交二进制文件、`.o`、临时文件。
+- 长任务前台等待、`tail -f` / `watch` / 循环 sleep 占住回合，见 §10。
 
 ### 8. 提交规范
 
@@ -859,3 +861,16 @@ gcc -Wall -Wextra /tmp/greeter.c -o /tmp/greeter && /tmp/greeter
 - [ ] 三件套验证通过，且 `./test/run.sh` 全绿
 - [ ] 编辑器高亮已同步到 [ct-vscode](https://github.com/samxxu/ct-vscode)：`npm test` 全绿（插件已迁出本仓，语法跟随独立发版）
 - [ ] `README.md` / `docs/language-spec.md` 已同步
+
+### 10. 后台任务纪律（配合 sleep-guard）
+
+- 长任务一律 `run_in_background: true` 丢后台，禁止前台长等待。
+- 禁止 `job_output(wait: true, timeout_ms > 300000)`；查进度用 `wait: false` 非阻塞读。
+- 禁止 `tail -f` / `watch` / 循环 sleep 占住回合。
+- 后台靠事件唤醒，进度读磁盘产物；每步跑廉价验收（如 `git diff --stat`）。
+
+**适用范围与例外**：
+- 长任务指预计超过 2 分钟、或输出超过一屏的命令；不确定时先短超时前台试跑，超时即转后台。
+- 下一步编辑必须依赖结果、且预计少于 2 分钟的命令可以前台运行；但不得因此在前台阻塞超过 5 分钟。
+- `job_output` / `run_in_background` 是工具名；若当前 harness 没有对应工具，等价规则是“不得阻塞等待超过 300 秒”，改为读输出文件或等完成事件。
+- 后台完成判据：收到完成事件或读到输出文件末尾，再跑廉价验收（`git diff --stat`、`check-docs` 等）；不得用 `tail -f` / `watch` / sleep 轮询。

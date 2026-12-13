@@ -117,14 +117,14 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
-struct source_ct_TextNs;
+struct source_TextNs;
 struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
-struct symbols_ct_TypeTextNs;
-struct symbols_ct_TypeInstNs;
+struct symbols_TypeTextNs;
+struct symbols_TypeInstNs;
 struct source_Pos;
 struct source_PosNs;
-struct symbols_ct_SymRows;
+struct symbols_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -184,7 +184,7 @@ struct program_MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
-struct lex_ct_TsSnap;
+struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
@@ -228,7 +228,7 @@ struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
-struct grammar_ct_TypeChkNs;
+struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -301,11 +301,11 @@ struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
 struct semantics_ct_TypeInfer;
-struct semantics_ct_TypeInferIface;
-struct semantics_ct_TypeInferBox;
-struct semantics_ct_TypeInferNode;
-struct semantics_ct_TypeInferNodeExtra;
-struct semantics_ct_TypeInferQuery;
+struct semantics_TypeInferIface;
+struct semantics_TypeInferBox;
+struct semantics_TypeInferNode;
+struct semantics_TypeInferNodeExtra;
+struct semantics_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
@@ -367,7 +367,7 @@ struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
 struct grammar_StmtSlices;
-struct grammar_ct_StmtWire;
+struct grammar_StmtWire;
 struct grammar_StmtJump;
 struct grammar_StmtDecl;
 struct grammar_StmtDeferNs;
@@ -378,9 +378,9 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
 struct grammar_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
+struct grammar_StmtSwitchNs;
 struct grammar_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
+struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -394,7 +394,7 @@ struct grammar_ct_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
-struct semantics_ct_TypeInitRewriteNs;
+struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
@@ -513,7 +513,7 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
-struct tir_ct_TbState;
+struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
@@ -718,14 +718,14 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     if ((!inst->tparam))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    itxt = ct_symbols_ct_TypeTextNs_generic_subst_text(tmpl->ret, tmpl->tparam, targ);
+    itxt = ct_symbols_TypeTextNs_generic_subst_text(tmpl->ret, tmpl->tparam, targ);
     if ((!itxt))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
     inst->ret = itxt;
     for (k = 0; k < tmpl->nparams; k++)     {
         struct symbols_FnRegistry * w11_fns_81 = ct_symbols_Symbols_fns(_self->e->wire.sym);
-        const char * sub = ct_symbols_ct_TypeTextNs_generic_subst_text(w11_fns_81->__symbols_fnops_vptr->fn_ptype(w11_fns_81, gfi, k), tmpl->tparam, targ);
+        const char * sub = ct_symbols_TypeTextNs_generic_subst_text(w11_fns_81->__symbols_fnops_vptr->fn_ptype(w11_fns_81, gfi, k), tmpl->tparam, targ);
         if ((!sub))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
@@ -855,7 +855,7 @@ static __attribute__((unused)) const char * ct_grammar_ExprInstantiateHost_gramm
                         break;
                     }
                     if ((tp[ti].tparam[k] && ins[inst].ctype[k]))                     {
-                        cur = ct_symbols_ct_TypeTextNs_generic_subst_text(cur, tp[ti].tparam[k], ins[inst].ctype[k]);
+                        cur = ct_symbols_TypeTextNs_generic_subst_text(cur, tp[ti].tparam[k], ins[inst].ctype[k]);
                         if ((!cur))                         {
                             return (const char *)(0);
                         }
@@ -888,7 +888,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     if ((strchr(ctype, '*') || strchr(ctype, '[')))     {
         return 0;
     }
-    if (ct_symbols_ct_TypeTextNs_is_string_value(ctype))     {
+    if (ct_symbols_TypeTextNs_is_string_value(ctype))     {
         return 1;
     }
     base = ctype;
@@ -1014,7 +1014,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         }
         return 0;
     }
-    if (ct_symbols_ct_TypeTextNs_is_container(ctype))     {
+    if (ct_symbols_TypeTextNs_is_container(ctype))     {
         return 1;
     }
     if (_self->e->slices.instantiate->__grammar_exprinstantiate_vptr->inst_arg_foreign(_self->e->slices.instantiate, tps[ti2].owner, ctype, 0))     {
@@ -1068,7 +1068,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
             }
         }
     }
-    enc = ct_symbols_ct_TypeInstNs_inst_encode_text(((tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname), nargs, args);
+    enc = ct_symbols_TypeInstNs_inst_encode_text(((tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname), nargs, args);
     if ((!enc))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
@@ -1106,7 +1106,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
             for (af = 0; af < adtmpl[tp[ti2].adt].variants[av].nfields; af++)             {
                 const char * sub = adtmpl[tp[ti2].adt].variants[av].fields[af].type;
                 for (ak = 0; ak < nt2; ak++)                 {
-                    sub = ct_symbols_ct_TypeTextNs_generic_subst_text(sub, tp[ti2].tparam[ak], cargs[ak]);
+                    sub = ct_symbols_TypeTextNs_generic_subst_text(sub, tp[ti2].tparam[ak], cargs[ak]);
                     if ((!sub))                     {
                         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                     }
@@ -1141,7 +1141,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         for (fi2 = 0; fi2 < tp[ti2].nfields; fi2++)         {
             const char * sub2 = tp[ti2].__symbols_fieldrowops_vptr->field_at(&tp[ti2], fi2)->type;
             for (pi2 = 0; pi2 < nt2; pi2++)             {
-                sub2 = ct_symbols_ct_TypeTextNs_generic_subst_text(sub2, tp[ti2].tparam[pi2], cargs[pi2]);
+                sub2 = ct_symbols_TypeTextNs_generic_subst_text(sub2, tp[ti2].tparam[pi2], cargs[pi2]);
                 if ((!sub2))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                 }
@@ -1231,16 +1231,16 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     if (depth > 4)     {
         return 0;
     }
-    need = ct_symbols_ct_TypeInstNs_inst_arg_count(spell);
+    need = ct_symbols_TypeInstNs_inst_arg_count(spell);
     if (need <= 0)     {
         return 0;
     }
-    args = ct_symbols_ct_TypeInstNs_rows_reserve(args, acap, need, (&acap));
-    cargs = ct_symbols_ct_TypeInstNs_rows_reserve(cargs, ccap, need, (&ccap));
+    args = ct_symbols_TypeInstNs_rows_reserve(args, acap, need, (&acap));
+    cargs = ct_symbols_TypeInstNs_rows_reserve(cargs, ccap, need, (&ccap));
     if (((((!args) || (acap < need)) || (!cargs)) || (ccap < need)))     {
         return 0;
     }
-    if (ct_symbols_ct_TypeInstNs_inst_split(spell, (&name), (&nargs), args, acap, (&tail)) != 0)     {
+    if (ct_symbols_TypeInstNs_inst_split(spell, (&name), (&nargs), args, acap, (&tail)) != 0)     {
         return 0;
     }
     if (((nargs <= 0) || (!args[0][0])))     {
@@ -1261,8 +1261,8 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         }
     }
     for (k = 0; k < nargs; k++)     {
-        const char * canon = ct_symbols_ct_TypeTextNs_type_canon_text(args[k]);
-        if (((!canon) || (ct_symbols_ct_TypeInstNs_row_set(cargs, k, canon) != 0)))         {
+        const char * canon = ct_symbols_TypeTextNs_type_canon_text(args[k]);
+        if (((!canon) || (ct_symbols_TypeInstNs_row_set(cargs, k, canon) != 0)))         {
             return 0;
         }
     }
@@ -1278,7 +1278,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         if ((!tp2))         {
             return 0;
         }
-        enc = ct_symbols_ct_TypeInstNs_inst_encode_text(((tp2[ti2].shadow && tp2[ti2].cbase) ? tp2[ti2].cbase : name), nargs, cargs);
+        enc = ct_symbols_TypeInstNs_inst_encode_text(((tp2[ti2].shadow && tp2[ti2].cbase) ? tp2[ti2].cbase : name), nargs, cargs);
     }
     if ((!enc))     {
         return 0;

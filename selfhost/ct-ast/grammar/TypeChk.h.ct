@@ -74,10 +74,10 @@ static struct ChkHost *g_chk;
 /* REF-3c O7.7: the judgement dispatch table and the position value entries
    are stateless over the file-scope `g_chk` pointer, so they live on an
    explicit static-only namespace. no-state: the namespace has no fields. */
-pub struct ct_TypeChkNs {
+pub struct TypeChkNs {
 }
 
-impl ct_TypeChkNs {
+impl TypeChkNs {
     pub static void chk_bind(struct ChkHost *host)
     {
         g_chk = host;

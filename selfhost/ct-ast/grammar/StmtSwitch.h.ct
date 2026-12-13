@@ -167,10 +167,10 @@ static struct StmtSwitchHost g_stmt_switch;
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
    own; the instance and the role's state stay on `StmtSwitchHost`. */
-pub struct ct_StmtSwitchNs {
+pub struct StmtSwitchNs {
 }
 
-impl ct_StmtSwitchNs {
+impl StmtSwitchNs {
     pub static struct StmtSwitchHost *host()
     {
         return &g_stmt_switch;

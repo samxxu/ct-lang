@@ -90,7 +90,7 @@ python3 - "$tc" "$tmp/mutated.h.ct" <<'PY'
 import sys
 src = open(sys.argv[1], encoding="utf-8").read()
 needle = ("            NodeKind.NK_VAR() => { return "
-          "ct_TypeInferNode::tc_expr_var(self->ty, n, out, cap); }\n")
+          "TypeInferNode::tc_expr_var(self->ty, n, out, cap); }\n")
 if needle not in src:
     print("the mutation target is missing", file=sys.stderr)
     sys.exit(2)

@@ -1238,24 +1238,24 @@ impl ExprStaticTypeCtypeOps for ExprStaticTypeHost {
             if (w11_fns_29->fn_pdim(fi, i) && w11_fns_29->fn_pdim(fi, i)[0])
                 return (const char *)0;
         }
-        if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
-        if (source::ct_TextNs::cat(&buf, &cap, w11_fns_28->fn_at(fi)->ret) != 0)
+        if (source::TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
+        if (source::TextNs::cat(&buf, &cap, w11_fns_28->fn_at(fi)->ret) != 0)
             goto fail;
-        if (source::ct_TextNs::cat(&buf, &cap, " (*)(") != 0) goto fail;
+        if (source::TextNs::cat(&buf, &cap, " (*)(") != 0) goto fail;
         for (i = 0; i < n; i++) {
-            if (i > 0 && source::ct_TextNs::cat(&buf, &cap, ", ") != 0) goto fail;
+            if (i > 0 && source::TextNs::cat(&buf, &cap, ", ") != 0) goto fail;
             struct FnRegistry *w11_fns_31 = self->e->wire.sym->fns();
-            if (source::ct_TextNs::cat(&buf, &cap,
+            if (source::TextNs::cat(&buf, &cap,
                                       w11_fns_31->fn_ptype(fi, i)) != 0)
                 goto fail;
         }
-        if (n == 0 && source::ct_TextNs::cat(&buf, &cap, "void") != 0) goto fail;
-        if (source::ct_TextNs::cat(&buf, &cap, ")") != 0) goto fail;
+        if (n == 0 && source::TextNs::cat(&buf, &cap, "void") != 0) goto fail;
+        if (source::TextNs::cat(&buf, &cap, ")") != 0) goto fail;
         pooled = source::InternNs::intern(buf);
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return pooled;
     fail:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return (const char *)0;
     }
 }
@@ -1289,8 +1289,8 @@ impl ExprStaticTypeFnptrOps for ExprStaticTypeHost {
                 source::ct_internf(
                     "function pointer arity mismatch: expected '%s', got '%s'",
                     formal, actual), PsUtilNs::path());
-        fk = symbols::ct_TypeInstNs::type_key_low(fret);
-        ak = symbols::ct_TypeInstNs::type_key_low(aret);
+        fk = symbols::TypeInstNs::type_key_low(fret);
+        ak = symbols::TypeInstNs::type_key_low(aret);
         if (!fk || !ak) return 0;
         if (strcmp(fk, ak) != 0)
             return diag::DiagBanner::sem_error(srcpos,

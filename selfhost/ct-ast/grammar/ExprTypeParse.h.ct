@@ -156,20 +156,20 @@ impl ExprTypeParseNs {
         int cap = 0, i;
         const char *pooled;
     
-        if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
-        if (source::ct_TextNs::cat(&buf, &cap, tname) != 0
-            || source::ct_TextNs::cat(&buf, &cap, "<") != 0) goto fail;
+        if (source::TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
+        if (source::TextNs::cat(&buf, &cap, tname) != 0
+            || source::TextNs::cat(&buf, &cap, "<") != 0) goto fail;
         for (i = 0; i < nargs; i++) {
-            if (i > 0 && source::ct_TextNs::cat(&buf, &cap, ",") != 0) goto fail;
-            if (source::ct_TextNs::cat(&buf, &cap,
+            if (i > 0 && source::TextNs::cat(&buf, &cap, ",") != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap,
                     args && args[i] ? args[i] : "") != 0) goto fail;
         }
-        if (source::ct_TextNs::cat(&buf, &cap, ">") != 0) goto fail;
+        if (source::TextNs::cat(&buf, &cap, ">") != 0) goto fail;
         pooled = source::InternNs::intern(buf);
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return pooled;
     fail:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return (const char *)0;
     }
 
@@ -1215,8 +1215,8 @@ impl ExprTypeParse for ExprTypeParseHost {
         pline = 0;
         pcol = 1;
         for (;;) {
-            carg = symbols::ct_TypeInstNs::rows_reserve(carg, ccap, nargs + 1, &ccap);
-            ctype = symbols::ct_TypeInstNs::rows_reserve(ctype, tccap, nargs + 1, &tccap);
+            carg = symbols::TypeInstNs::rows_reserve(carg, ccap, nargs + 1, &ccap);
+            ctype = symbols::TypeInstNs::rows_reserve(ctype, tccap, nargs + 1, &tccap);
             if (!carg || ccap < nargs + 1 || !ctype || tccap < nargs + 1)
                 return self->e->wire.sup->ps_fail( "a generic struct has too many type arguments");
             if (nargs == 0) {
@@ -1260,7 +1260,7 @@ impl ExprTypeParse for ExprTypeParseHost {
             }
             /* S1a-0 C2p-3: exact rows, not 160-byte strides, so a 2000-byte
                type argument instantiates. */
-            if (symbols::ct_TypeInstNs::row_set(ctype, nargs, abuf) != 0)
+            if (symbols::TypeInstNs::row_set(ctype, nargs, abuf) != 0)
                 return self->e->wire.sup->ps_fail( "out of memory");
             if (ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon && ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon[0]) {
                 /* S20b: the argument is itself an instance (`Vec<int>` inside
@@ -1269,12 +1269,12 @@ impl ExprTypeParse for ExprTypeParseHost {
                    encoder sees one form here and in the nested `MapEntry`
                    registration -- encoding the source spelling would spell the
                    same type two ways (`Vec_lint_r` vs `Vec__int`). */
-                if (symbols::ct_TypeInstNs::row_set(carg, nargs, abuf) != 0)
+                if (symbols::TypeInstNs::row_set(carg, nargs, abuf) != 0)
                     return self->e->wire.sup->ps_fail( "out of memory");
             } else {
-                const char *cn = symbols::ct_TypeTextNs::type_canon_text(abuf);
+                const char *cn = symbols::TypeTextNs::type_canon_text(abuf);
                 if (!cn) return self->e->wire.sup->ps_fail( "out of memory");
-                if (symbols::ct_TypeInstNs::row_set(carg, nargs, cn) != 0)
+                if (symbols::TypeInstNs::row_set(carg, nargs, cn) != 0)
                     return self->e->wire.sup->ps_fail( "out of memory");
             }
             nargs++;
@@ -1351,7 +1351,7 @@ impl ExprTypeParse for ExprTypeParseHost {
         /* v1-PH-2 S6b: a shadowing template encodes its instances with the
            `__adt` base, so the built-in `Option_int` / `Result_int_char_p` and
            the user's layout never share a C tag. */
-        enc = symbols::ct_TypeInstNs::inst_encode_text(
+        enc = symbols::TypeInstNs::inst_encode_text(
                   (tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname,
                   nargs, carg);
         if (!enc) return self->e->wire.sup->ps_fail( "out of memory");

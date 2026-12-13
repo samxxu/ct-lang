@@ -589,7 +589,7 @@ impl StmtMatchNs {
     {
         const char *k;
 
-        k = symbols::ct_TypeInstNs::type_key_low(in);
+        k = symbols::TypeInstNs::type_key_low(in);
         if (!k) return (const char *)0;
         if (strncmp(k, "struct", 6) == 0) k += 6;
         else if (strncmp(k, "union", 5) == 0) k += 5;
@@ -1260,7 +1260,7 @@ impl Stmt {
             {
                 int yz = 0;
                 if (self->wire.sup->ps_expr_type_text( yexpr, &ytype) != 0) {
-                    ytype = grammar::ct_TypeChkNs::chk_type_text(yexpr, &yz);
+                    ytype = grammar::TypeChkNs::chk_type_text(yexpr, &yz);
                     if (!ytype) {
                         if (pushed) self->wire.sup->ps_pop_scope();
                         return diag::DiagBanner::sem_error(source::PosNs::new(yline, ycol),

@@ -27,14 +27,14 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
-struct source_ct_TextNs;
+struct source_TextNs;
 struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
-struct symbols_ct_TypeTextNs;
-struct symbols_ct_TypeInstNs;
+struct symbols_TypeTextNs;
+struct symbols_TypeInstNs;
 struct source_Pos;
 struct source_PosNs;
-struct symbols_ct_SymRows;
+struct symbols_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -94,7 +94,7 @@ struct program_MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
-struct lex_ct_TsSnap;
+struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
@@ -138,7 +138,7 @@ struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
-struct grammar_ct_TypeChkNs;
+struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -211,11 +211,11 @@ struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
 struct semantics_ct_TypeInfer;
-struct semantics_ct_TypeInferIface;
-struct semantics_ct_TypeInferBox;
-struct semantics_ct_TypeInferNode;
-struct semantics_ct_TypeInferNodeExtra;
-struct semantics_ct_TypeInferQuery;
+struct semantics_TypeInferIface;
+struct semantics_TypeInferBox;
+struct semantics_TypeInferNode;
+struct semantics_TypeInferNodeExtra;
+struct semantics_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
@@ -277,7 +277,7 @@ struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
 struct grammar_StmtSlices;
-struct grammar_ct_StmtWire;
+struct grammar_StmtWire;
 struct grammar_StmtJump;
 struct grammar_StmtDecl;
 struct grammar_StmtDeferNs;
@@ -288,9 +288,9 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
 struct grammar_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
+struct grammar_StmtSwitchNs;
 struct grammar_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
+struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -304,7 +304,7 @@ struct grammar_ct_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
-struct semantics_ct_TypeInitRewriteNs;
+struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
@@ -423,7 +423,7 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
-struct tir_ct_TbState;
+struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
@@ -615,11 +615,11 @@ const char * ct_semantics_TraitSlot_ct_overload_key_text(const char * type) {
     char one[2];
     char hexb[4];
     unsigned int h;
-    key = ct_symbols_ct_TypeInstNs_type_key_low((type ? type : ""));
+    key = ct_symbols_TypeInstNs_type_key_low((type ? type : ""));
     if ((!key))     {
         return (const char *)(0);
     }
-    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
+    if (ct_source_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
     for (i = 0; key[i]; i++)     {
@@ -627,7 +627,7 @@ const char * ct_semantics_TraitSlot_ct_overload_key_text(const char * type) {
         if (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))))         {
             one[0] = (char)(c);
             one[1] = 0;
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)             {
+            if (ct_source_TextNs_cat((&buf), (&cap), one) != 0)             {
                 goto fail;
             }
             enc_len += 1;
@@ -637,7 +637,7 @@ const char * ct_semantics_TraitSlot_ct_overload_key_text(const char * type) {
             hexb[1] = hex[((c >> 4) & 15)];
             hexb[2] = hex[(c & 15)];
             hexb[3] = 0;
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), hexb) != 0)             {
+            if (ct_source_TextNs_cat((&buf), (&cap), hexb) != 0)             {
                 goto fail;
             }
             enc_len += 3;
@@ -655,21 +655,21 @@ const char * ct_semantics_TraitSlot_ct_overload_key_text(const char * type) {
         free(buf);
         buf = 0;
         cap = 0;
-        if (ct_source_ct_TextNs_init((&buf), (&cap), 16) != 0)         {
+        if (ct_source_TextNs_init((&buf), (&cap), 16) != 0)         {
             return (const char *)(0);
         }
-        if (ct_source_ct_TextNs_cat((&buf), (&cap), ct_source_ct_scratch_fmt("h%08x", h)) != 0)         {
+        if (ct_source_TextNs_cat((&buf), (&cap), ct_source_ct_scratch_fmt("h%08x", h)) != 0)         {
             goto fail;
         }
     }
     {
         const char * pooled = ct_source_InternNs_intern(buf);
-        ct_source_ct_TextNs_release((&buf), (&cap));
+        ct_source_TextNs_release((&buf), (&cap));
         return pooled;
     }
     fail:
         ;
-        ct_source_ct_TextNs_release((&buf), (&cap));
+        ct_source_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 
@@ -711,7 +711,7 @@ const char * ct_semantics_TraitSlot_ct_trait_slot_suffix(int ti, int mi) {
         return "";
     }
     m = (&ct_symbols_Symbols_adt(sym)->traits[ti].m[mi]);
-    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
+    if (ct_source_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
     for (k = 0; k < m->nparams; k++)     {
@@ -719,19 +719,19 @@ const char * ct_semantics_TraitSlot_ct_trait_slot_suffix(int ti, int mi) {
         if ((!ek))         {
             goto fail;
         }
-        if (ct_source_ct_TextNs_cat((&buf), (&cap), "$") != 0)         {
+        if (ct_source_TextNs_cat((&buf), (&cap), "$") != 0)         {
             goto fail;
         }
-        if (ct_source_ct_TextNs_cat((&buf), (&cap), ek) != 0)         {
+        if (ct_source_TextNs_cat((&buf), (&cap), ek) != 0)         {
             goto fail;
         }
     }
     out = ct_source_InternNs_intern(buf);
-    ct_source_ct_TextNs_release((&buf), (&cap));
+    ct_source_TextNs_release((&buf), (&cap));
     return (out ? out : (const char *)(0));
     fail:
         ;
-        ct_source_ct_TextNs_release((&buf), (&cap));
+        ct_source_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 

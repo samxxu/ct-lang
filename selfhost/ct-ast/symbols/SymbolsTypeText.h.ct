@@ -55,12 +55,12 @@ pub struct SymbolsTypeText {
    `const struct lib_Shape *` both answer `Alias` / `lib_Shape`. */
 
 /* REF-3c O7.6: the row unit keeps no method; the spelling/canon helpers live
-   on `ct_TypeTextNs` (12) and the instance row/key helpers on
-   `ct_TypeInstNs` (11). */
-pub struct ct_TypeTextNs {
+   on `TypeTextNs` (12) and the instance row/key helpers on
+   `TypeInstNs` (11). */
+pub struct TypeTextNs {
 }
 
-impl ct_TypeTextNs {
+impl TypeTextNs {
     static int word_char(int c)
     {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
@@ -77,7 +77,7 @@ impl ct_TypeTextNs {
         e = p;
         while (e > in && (e[-1] == ' ' || e[-1] == '\t')) e--;
         s = e;
-        while (s > in && ct_TypeTextNs::word_char((unsigned char)s[-1])) s--;
+        while (s > in && TypeTextNs::word_char((unsigned char)s[-1])) s--;
         n = (int)(e - s);
         return (n == 6 && strncmp(s, "struct", 6) == 0)
             || (n == 5 && strncmp(s, "union", 5) == 0)
@@ -144,10 +144,10 @@ impl ct_TypeTextNs {
             return 0;
         }
         while (*p) {
-            if ((p == in || !ct_TypeTextNs::word_char((unsigned char)p[-1]))
+            if ((p == in || !TypeTextNs::word_char((unsigned char)p[-1]))
                 && strncmp(p, word, (size_t)wl) == 0
-                && !ct_TypeTextNs::word_char((unsigned char)p[wl])
-                && !ct_TypeTextNs::tag_prefix(in, p)) {
+                && !TypeTextNs::word_char((unsigned char)p[wl])
+                && !TypeTextNs::tag_prefix(in, p)) {
                 if (n + rl + 1 > cap) return -1;
                 memcpy(out + n, repl, (size_t)rl);
                 n += rl;
@@ -180,26 +180,26 @@ impl ct_TypeTextNs {
         if (!word || !word[0]) return source::InternNs::intern(p);
         if (!repl) repl = "";
         wl = (int)strlen(word);
-        if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
+        if (source::TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
         while (*p) {
-            if ((p == in || !ct_TypeTextNs::word_char((unsigned char)p[-1]))
+            if ((p == in || !TypeTextNs::word_char((unsigned char)p[-1]))
                 && strncmp(p, word, (size_t)wl) == 0
-                && !ct_TypeTextNs::word_char((unsigned char)p[wl])
-                && !ct_TypeTextNs::tag_prefix(in, p)) {
-                if (source::ct_TextNs::cat(&buf, &cap, repl) != 0) goto fail;
+                && !TypeTextNs::word_char((unsigned char)p[wl])
+                && !TypeTextNs::tag_prefix(in, p)) {
+                if (source::TextNs::cat(&buf, &cap, repl) != 0) goto fail;
                 p += wl;
             } else {
                 one[0] = *p;
                 one[1] = 0;
-                if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto fail;
+                if (source::TextNs::cat(&buf, &cap, one) != 0) goto fail;
                 p++;
             }
         }
         pooled = source::InternNs::intern(buf);
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return pooled;
     fail:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return (const char *)0;
     }
     pub static int type_canon(const char *in, char *out, int cap)
@@ -246,7 +246,7 @@ impl ct_TypeTextNs {
         const char *pooled;
         char one[2];
 
-        if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
+        if (source::TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
         while (*p == ' ' || *p == '\t') p++;
         while (*p) {
             if (*p == ' ' || *p == '\t') {
@@ -256,24 +256,24 @@ impl ct_TypeTextNs {
             }
             if (*p == '*') {
                 sp = 0;
-                if (source::ct_TextNs::cat(&buf, &cap, "*") != 0) goto fail;
+                if (source::TextNs::cat(&buf, &cap, "*") != 0) goto fail;
                 p++;
                 continue;
             }
             if (sp && strlen(buf) > 0) {
-                if (source::ct_TextNs::cat(&buf, &cap, " ") != 0) goto fail;
+                if (source::TextNs::cat(&buf, &cap, " ") != 0) goto fail;
             }
             sp = 0;
             one[0] = *p;
             one[1] = 0;
-            if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap, one) != 0) goto fail;
             p++;
         }
         pooled = source::InternNs::intern(buf);
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return pooled;
     fail:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return (const char *)0;
     }
 
@@ -355,10 +355,10 @@ impl ct_TypeTextNs {
        delegates here; callers keep their namespace and bytes. */
 }
 
-pub struct ct_TypeInstNs {
+pub struct TypeInstNs {
 }
 
-impl ct_TypeInstNs {
+impl TypeInstNs {
     pub static char **rows_reserve(char **rows, int have, int need, int *got)
     {
         char **grown;
@@ -464,15 +464,15 @@ impl ct_TypeInstNs {
         const char *pooled;
         const char *p = arg ? arg : "";
 
-        if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
+        if (source::TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
         if (strncmp(p, "struct ", 7) == 0) {
             p += 7;
         } else if (strncmp(p, "union ", 6) == 0) {
             p += 6;
-            if (source::ct_TextNs::cat(&buf, &cap, "u_") != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap, "u_") != 0) goto fail;
         } else if (strncmp(p, "enum ", 5) == 0) {
             p += 5;
-            if (source::ct_TextNs::cat(&buf, &cap, "e_") != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap, "e_") != 0) goto fail;
         }
         while (*p) {
             const char *rep = "";
@@ -483,20 +483,20 @@ impl ct_TypeInstNs {
             else if (*p == '>') rep = "_r";
             else if (*p == ',') rep = "_c";
             if (rep[0]) {
-                if (source::ct_TextNs::cat(&buf, &cap, rep) != 0) goto fail;
+                if (source::TextNs::cat(&buf, &cap, rep) != 0) goto fail;
             } else {
                 char one[2];
                 one[0] = *p;
                 one[1] = 0;
-                if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto fail;
+                if (source::TextNs::cat(&buf, &cap, one) != 0) goto fail;
             }
             p++;
         }
         pooled = source::InternNs::intern(buf);
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return pooled;
     fail:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return (const char *)0;
     }
     pub static const char *inst_encode_text(const char *tmpl, int nargs, char **args)
@@ -508,13 +508,13 @@ impl ct_TypeInstNs {
         const char *pooled;
 
         if (nargs < 0 || nargs > CAP_LIMIT) return (const char *)0;
-        if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
-        if (source::ct_TextNs::cat(&buf, &cap, tmpl ? tmpl : "") != 0) goto fail;
+        if (source::TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
+        if (source::TextNs::cat(&buf, &cap, tmpl ? tmpl : "") != 0) goto fail;
         for (i = 0; i < nargs; i++) {
-            enc = ct_TypeInstNs::enc_one_text(args && args[i] ? args[i] : "");
+            enc = TypeInstNs::enc_one_text(args && args[i] ? args[i] : "");
             if (!enc) goto fail;
-            if (source::ct_TextNs::cat(&buf, &cap, "_") != 0
-                || source::ct_TextNs::cat(&buf, &cap, enc) != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap, "_") != 0
+                || source::TextNs::cat(&buf, &cap, enc) != 0) goto fail;
         }
         n = (int)strlen(buf);
         /* Beyond 63 characters the spelling stops being readable in C, so keep a
@@ -526,10 +526,10 @@ impl ct_TypeInstNs {
         } else {
             pooled = source::InternNs::intern(buf);
         }
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return pooled;
     fail:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return (const char *)0;
     }
     static int inst_encode(const char *tmpl, int nargs, char **args, char *out, int cap)
@@ -537,7 +537,7 @@ impl ct_TypeInstNs {
         const char *enc;
         size_t n;
 
-        enc = ct_TypeInstNs::inst_encode_text(tmpl, nargs, args);
+        enc = TypeInstNs::inst_encode_text(tmpl, nargs, args);
         if (!enc) return -1;
         n = strlen(enc);
         if (n + 1 > (size_t)cap) return -1;
@@ -611,10 +611,10 @@ impl ct_TypeInstNs {
                         || len <= 0) return -1;
                     raw = source::InternNs::intern_len(a, len);
                     if (!raw) return -1;
-                    canon = ct_TypeTextNs::type_canon_text(raw);
+                    canon = TypeTextNs::type_canon_text(raw);
                     if (!canon) return -1;
                     if (!args || !args[*nargs]) return -1;
-                    if (ct_TypeInstNs::row_set(args, *nargs, canon) != 0) return -1;
+                    if (TypeInstNs::row_set(args, *nargs, canon) != 0) return -1;
                     *nargs = *nargs + 1;
                     if (b == gt) break;
                     a = b + 1;
@@ -660,7 +660,7 @@ impl ct_TypeInstNs {
                 while (sl > 0 && (seg[sl - 1] == ' ' || seg[sl - 1] == '\t')) sl--;
                 arg = source::InternNs::intern_len(seg, sl);
                 if (!arg) return 0;
-                if (ct_TypeInstNs::row_set(args, n, arg) != 0) return 0;
+                if (TypeInstNs::row_set(args, n, arg) != 0) return 0;
                 n++;
                 seg = p + 1;
                 continue;
@@ -732,26 +732,26 @@ impl ct_TypeInstNs {
         const char *pooled;
 
         one[1] = 0;
-        if (source::ct_TextNs::init(&raw, &rawcap, 32) != 0) return (const char *)0;
+        if (source::TextNs::init(&raw, &rawcap, 32) != 0) return (const char *)0;
         while (*p) {
             if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') {
                 p++;
                 continue;
             }
             if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_') {
-                if (source::ct_TextNs::reset(&w, &wcap, 32) != 0) goto fail;
+                if (source::TextNs::reset(&w, &wcap, 32) != 0) goto fail;
                 while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
                        || (*p >= '0' && *p <= '9') || *p == '_') {
                     one[0] = *p;
-                    if (source::ct_TextNs::cat(&w, &wcap, one) != 0) goto fail;
+                    if (source::TextNs::cat(&w, &wcap, one) != 0) goto fail;
                     p++;
                 }
                 if (strcmp(w, "const") == 0 || strcmp(w, "volatile") == 0) continue;
-                if (source::ct_TextNs::cat(&raw, &rawcap, w) != 0) goto fail;
+                if (source::TextNs::cat(&raw, &rawcap, w) != 0) goto fail;
                 continue;
             }
             one[0] = *p;
-            if (source::ct_TextNs::cat(&raw, &rawcap, one) != 0) goto fail;
+            if (source::TextNs::cat(&raw, &rawcap, one) != 0) goto fail;
             p++;
         }
         pooled = 0;
@@ -769,12 +769,12 @@ impl ct_TypeInstNs {
             else if (!strcmp(raw, "unsignedshortint")) pooled = source::InternNs::intern("unsignedshort");
         }
         if (!pooled) pooled = source::InternNs::intern(raw);
-        source::ct_TextNs::release(&w, &wcap);
-        source::ct_TextNs::release(&raw, &rawcap);
+        source::TextNs::release(&w, &wcap);
+        source::TextNs::release(&raw, &rawcap);
         return pooled;
     fail:
-        source::ct_TextNs::release(&w, &wcap);
-        source::ct_TextNs::release(&raw, &rawcap);
+        source::TextNs::release(&w, &wcap);
+        source::TextNs::release(&raw, &rawcap);
         return (const char *)0;
     }
 }

@@ -126,14 +126,14 @@ pub static const char *prog_stable_path(const char *path)
 impl BuildTextNs {
 pub static int prog_text_init(char **buf, int *cap, int init)
 {
-    return source::ct_TextNs::init(buf, cap, init);
+    return source::TextNs::init(buf, cap, init);
 }
 }
 
 impl BuildTextNs {
 pub static int prog_text_reset(char **buf, int *cap, int init)
 {
-    return source::ct_TextNs::reset(buf, cap, init);
+    return source::TextNs::reset(buf, cap, init);
 }
 }
 
@@ -163,28 +163,28 @@ pub int prog_text_fmt(char **out, int init, const char *fmt, ...)
 impl BuildTextNs {
 pub static int prog_text_dup(const char *s, char **out)
 {
-    return source::ct_TextNs::copy(s, out);
+    return source::TextNs::copy(s, out);
 }
 }
 
 impl BuildTextNs {
 pub static int prog_text_cat(char **buf, int *cap, const char *s)
 {
-    return source::ct_TextNs::cat(buf, cap, s);
+    return source::TextNs::cat(buf, cap, s);
 }
 }
 
 impl BuildTextNs {
 pub static int prog_text_quote(char **buf, int *cap, const char *s)
 {
-    return source::ct_TextNs::quote(buf, cap, s);
+    return source::TextNs::quote(buf, cap, s);
 }
 }
 
 impl BuildTextNs {
 pub static void prog_text_free(char **buf, int *cap)
 {
-    source::ct_TextNs::release(buf, cap);
+    source::TextNs::release(buf, cap);
 }
 }
 
@@ -209,11 +209,11 @@ pub int prog_text_printf(char **buf, int *cap, const char *fmt, ...)
     va_start(ap, fmt);
     vsnprintf(tmp, (size_t)n + 1, fmt, ap);
     va_end(ap);
-    if (*buf == 0 && source::ct_TextNs::init(buf, cap, n + 1) != 0) {
+    if (*buf == 0 && source::TextNs::init(buf, cap, n + 1) != 0) {
         free(tmp);
         return -1;
     }
-    rc = source::ct_TextNs::cat(buf, cap, tmp);
+    rc = source::TextNs::cat(buf, cap, tmp);
     free(tmp);
     return rc;
 }

@@ -25,14 +25,14 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
-struct source_ct_TextNs;
+struct source_TextNs;
 struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
-struct symbols_ct_TypeTextNs;
-struct symbols_ct_TypeInstNs;
+struct symbols_TypeTextNs;
+struct symbols_TypeInstNs;
 struct source_Pos;
 struct source_PosNs;
-struct symbols_ct_SymRows;
+struct symbols_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -92,7 +92,7 @@ struct program_MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
-struct lex_ct_TsSnap;
+struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
@@ -136,7 +136,7 @@ struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
-struct grammar_ct_TypeChkNs;
+struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -209,11 +209,11 @@ struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
 struct semantics_ct_TypeInfer;
-struct semantics_ct_TypeInferIface;
-struct semantics_ct_TypeInferBox;
-struct semantics_ct_TypeInferNode;
-struct semantics_ct_TypeInferNodeExtra;
-struct semantics_ct_TypeInferQuery;
+struct semantics_TypeInferIface;
+struct semantics_TypeInferBox;
+struct semantics_TypeInferNode;
+struct semantics_TypeInferNodeExtra;
+struct semantics_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
@@ -275,7 +275,7 @@ struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
 struct grammar_StmtSlices;
-struct grammar_ct_StmtWire;
+struct grammar_StmtWire;
 struct grammar_StmtJump;
 struct grammar_StmtDecl;
 struct grammar_StmtDeferNs;
@@ -286,9 +286,9 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
 struct grammar_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
+struct grammar_StmtSwitchNs;
 struct grammar_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
+struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -302,7 +302,7 @@ struct grammar_ct_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
-struct semantics_ct_TypeInitRewriteNs;
+struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
@@ -421,7 +421,7 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
-struct tir_ct_TbState;
+struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
@@ -791,39 +791,39 @@ static __attribute__((unused)) void ct_sem_set_nowner(void * env, int v) {
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:234 */
 static __attribute__((unused)) int ct_sem_expr_type_text(void * env, int n, const char * * out) {
-    return ct_semantics_ct_TypeInferQuery_tc_expr_type_text((struct semantics_TypeCheck *)(env), n, out);
+    return ct_semantics_TypeInferQuery_tc_expr_type_text((struct semantics_TypeCheck *)(env), n, out);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:240 */
 static __attribute__((unused)) int ct_sem_expr_type(void * env, int n, char * out, int cap) {
-    return ct_semantics_ct_TypeInferQuery_tc_expr_type((struct semantics_TypeCheck *)(env), n, out, cap);
+    return ct_semantics_TypeInferQuery_tc_expr_type((struct semantics_TypeCheck *)(env), n, out, cap);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:246 */
 static __attribute__((unused)) int ct_sem_expr_ctype(void * env, int n, char * out, int cap) {
-    return ct_semantics_ct_TypeInferQuery_tc_expr_ctype((struct semantics_TypeCheck *)(env), n, out, cap);
+    return ct_semantics_TypeInferQuery_tc_expr_ctype((struct semantics_TypeCheck *)(env), n, out, cap);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:252 */
 static __attribute__((unused)) int ct_sem_expr_ctype_text(void * env, int n, const char * * out) {
-    return ct_semantics_ct_TypeInferNodeExtra_tc_expr_ctype_text((struct semantics_TypeCheck *)(env), n, out);
+    return ct_semantics_TypeInferNodeExtra_tc_expr_ctype_text((struct semantics_TypeCheck *)(env), n, out);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:258 */
 static __attribute__((unused)) int ct_sem_is_iface_type(void * env, const char * type, char * tout, int tcap) {
-    return ct_semantics_ct_TypeInferIface_tc_is_iface_type((struct semantics_TypeCheck *)(env), type, tout, tcap);
+    return ct_semantics_TypeInferIface_tc_is_iface_type((struct semantics_TypeCheck *)(env), type, tout, tcap);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:264 */
 static __attribute__((unused)) int ct_sem_is_iface_type_text(void * env, const char * type, const char * * tout) {
-    return ct_semantics_ct_TypeInferIface_tc_is_iface_type_text((struct semantics_TypeCheck *)(env), type, tout);
+    return ct_semantics_TypeInferIface_tc_is_iface_type_text((struct semantics_TypeCheck *)(env), type, tout);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:270 */
 static __attribute__((unused)) int ct_sem_iface_ref_type(void * env, const char * type, char * tout, int tcap, int * is_ptr) {
-    return ct_semantics_ct_TypeInferIface_tc_iface_ref_type((struct semantics_TypeCheck *)(env), type, tout, tcap, is_ptr);
+    return ct_semantics_TypeInferIface_tc_iface_ref_type((struct semantics_TypeCheck *)(env), type, tout, tcap, is_ptr);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:276 */
 static __attribute__((unused)) int ct_sem_iface_ref_type_text(void * env, const char * type, const char * * tout, int * is_ptr) {
-    return ct_semantics_ct_TypeInferIface_tc_iface_ref_type_text((struct semantics_TypeCheck *)(env), type, tout, is_ptr);
+    return ct_semantics_TypeInferIface_tc_iface_ref_type_text((struct semantics_TypeCheck *)(env), type, tout, is_ptr);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:283 */
 static __attribute__((unused)) int ct_sem_maybe_box(void * env, int n, const char * trait, int addr) {
-    return ct_semantics_ct_TypeInferBox_tc_maybe_box((struct semantics_TypeCheck *)(env), n, trait, addr);
+    return ct_semantics_TypeInferBox_tc_maybe_box((struct semantics_TypeCheck *)(env), n, trait, addr);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:289 */
 static __attribute__((unused)) const char * ct_sem_tc_last_error(void * env) {
@@ -831,11 +831,11 @@ static __attribute__((unused)) const char * ct_sem_tc_last_error(void * env) {
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:295 */
 static __attribute__((unused)) const char * ct_sem_inst_method_ret_text(void * env, const char * ibase, const char * fname) {
-    return ct_semantics_ct_TypeInferIface_tc_inst_method_ret_text((struct semantics_TypeCheck *)(env), ibase, fname);
+    return ct_semantics_TypeInferIface_tc_inst_method_ret_text((struct semantics_TypeCheck *)(env), ibase, fname);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:301 */
 static __attribute__((unused)) int ct_sem_rewrite_init_text(void * env, const char * stype, const char * raw, char * * out, int * ocap) {
-    return ct_semantics_ct_TypeInitRewriteNs_tc_rewrite_init_text((struct semantics_TypeCheck *)(env), stype, raw, out, ocap);
+    return ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text((struct semantics_TypeCheck *)(env), stype, raw, out, ocap);
 }
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:307 */
 static __attribute__((unused)) int ct_sem_overload_count(void * env, int impl_node, const char * name) {

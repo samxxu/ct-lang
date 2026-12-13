@@ -357,7 +357,7 @@ pub struct StmtSlices {
 
 /* R6-types (D-050): the 15-field host splits into the collaborator wire, the
    jump bookkeeping and the declaration state. All values are unchanged. */
-pub struct ct_StmtWire {
+pub struct StmtWire {
     struct Arena *arena;
     struct Lexer *lex;
     struct TokenStream stream;
@@ -398,7 +398,7 @@ pub struct StmtDecl {
 }
 
 pub struct Stmt {
-    struct ct_StmtWire wire;
+    struct StmtWire wire;
     struct StmtJump jump;
     struct StmtDecl decl;
     /* R3-3: the six family hosts; the field count stays at the cap. */

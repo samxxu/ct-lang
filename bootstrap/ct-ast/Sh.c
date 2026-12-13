@@ -25,14 +25,14 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
-struct source_ct_TextNs;
+struct source_TextNs;
 struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
-struct symbols_ct_TypeTextNs;
-struct symbols_ct_TypeInstNs;
+struct symbols_TypeTextNs;
+struct symbols_TypeInstNs;
 struct source_Pos;
 struct source_PosNs;
-struct symbols_ct_SymRows;
+struct symbols_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -92,7 +92,7 @@ struct program_MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
-struct lex_ct_TsSnap;
+struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
@@ -136,7 +136,7 @@ struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
-struct grammar_ct_TypeChkNs;
+struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -209,11 +209,11 @@ struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
 struct semantics_ct_TypeInfer;
-struct semantics_ct_TypeInferIface;
-struct semantics_ct_TypeInferBox;
-struct semantics_ct_TypeInferNode;
-struct semantics_ct_TypeInferNodeExtra;
-struct semantics_ct_TypeInferQuery;
+struct semantics_TypeInferIface;
+struct semantics_TypeInferBox;
+struct semantics_TypeInferNode;
+struct semantics_TypeInferNodeExtra;
+struct semantics_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
@@ -275,7 +275,7 @@ struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
 struct grammar_StmtSlices;
-struct grammar_ct_StmtWire;
+struct grammar_StmtWire;
 struct grammar_StmtJump;
 struct grammar_StmtDecl;
 struct grammar_StmtDeferNs;
@@ -286,9 +286,9 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
 struct grammar_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
+struct grammar_StmtSwitchNs;
 struct grammar_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
+struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -302,7 +302,7 @@ struct grammar_ct_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
-struct semantics_ct_TypeInitRewriteNs;
+struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
@@ -421,7 +421,7 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
-struct tir_ct_TbState;
+struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
@@ -546,13 +546,13 @@ struct MainNs;
 int ct_source_ct_text_printf(char * *, int *, const char *, ...);
 int ct_source_ct_text_fmt(char * *, int, const char *, ...);
 char * ct_source_ct_scratch_fmt(const char *, ...);
-int ct_source_ct_TextNs_init(char * * buf, int * cap, int init);
-int ct_source_ct_TextNs_reset(char * * buf, int * cap, int init);
-int ct_source_ct_TextNs_cat(char * * buf, int * cap, const char * s);
-int ct_source_ct_TextNs_copy(const char * s, char * * out);
-int ct_source_ct_TextNs_quote(char * * buf, int * cap, const char * s);
-void ct_source_ct_TextNs_release(char * * buf, int * cap);
-int ct_source_ct_TextNs_sh_quote(const char * s, char * * out, int * cap);
+int ct_source_TextNs_init(char * * buf, int * cap, int init);
+int ct_source_TextNs_reset(char * * buf, int * cap, int init);
+int ct_source_TextNs_cat(char * * buf, int * cap, const char * s);
+int ct_source_TextNs_copy(const char * s, char * * out);
+int ct_source_TextNs_quote(char * * buf, int * cap, const char * s);
+void ct_source_TextNs_release(char * * buf, int * cap);
+int ct_source_TextNs_sh_quote(const char * s, char * * out, int * cap);
 char * ct_source_ScratchNs_scratch_dup(const char * s);
 char * ct_source_ScratchNs_scratch_alloc(int size);
 void ct_source_ScratchNs_scratch_free_all();
@@ -563,7 +563,7 @@ const char * ct_source_ScratchNs_comment_string(const char * s);
 const char * ct_source_ScratchNs_stable_path(const char * path);
 static struct Vec_char_p source_g_scratch;
 /* selfhost/ct-ast/source/Sh.h.ct:54 */
-static __attribute__((unused)) int ct_source_ct_TextNs_need(char * * buf, int * cap, int need, int init) {
+static __attribute__((unused)) int ct_source_TextNs_need(char * * buf, int * cap, int need, int init) {
     int ncap;
     char * np;
     if (((need < 0) || (need > TEXT_LIMIT)))     {
@@ -597,9 +597,9 @@ static __attribute__((unused)) int ct_source_ct_TextNs_need(char * * buf, int * 
 }
 
 /* selfhost/ct-ast/source/Sh.h.ct:81 */
-int ct_source_ct_TextNs_init(char * * buf, int * cap, int init) {
+int ct_source_TextNs_init(char * * buf, int * cap, int init) {
     if ((*buf) == 0)     {
-        if (ct_source_ct_TextNs_need(buf, cap, 1, init) != 0)         {
+        if (ct_source_TextNs_need(buf, cap, 1, init) != 0)         {
             return (-1);
         }
     }
@@ -608,12 +608,12 @@ int ct_source_ct_TextNs_init(char * * buf, int * cap, int init) {
 }
 
 /* selfhost/ct-ast/source/Sh.h.ct:90 */
-int ct_source_ct_TextNs_reset(char * * buf, int * cap, int init) {
-    return ct_source_ct_TextNs_init(buf, cap, init);
+int ct_source_TextNs_reset(char * * buf, int * cap, int init) {
+    return ct_source_TextNs_init(buf, cap, init);
 }
 
 /* selfhost/ct-ast/source/Sh.h.ct:95 */
-int ct_source_ct_TextNs_cat(char * * buf, int * cap, const char * s) {
+int ct_source_TextNs_cat(char * * buf, int * cap, const char * s) {
     size_t l;
     size_t sl;
     if ((!s))     {
@@ -624,7 +624,7 @@ int ct_source_ct_TextNs_cat(char * * buf, int * cap, const char * s) {
     if (((l + sl) + 1) > (size_t)(TEXT_LIMIT))     {
         return (-1);
     }
-    if (ct_source_ct_TextNs_need(buf, cap, (int)(((l + sl) + 1)), 1) != 0)     {
+    if (ct_source_TextNs_need(buf, cap, (int)(((l + sl) + 1)), 1) != 0)     {
         return (-1);
     }
     memcpy(((*buf) + l), s, (sl + 1));
@@ -632,7 +632,7 @@ int ct_source_ct_TextNs_cat(char * * buf, int * cap, const char * s) {
 }
 
 /* selfhost/ct-ast/source/Sh.h.ct:108 */
-int ct_source_ct_TextNs_copy(const char * s, char * * out) {
+int ct_source_TextNs_copy(const char * s, char * * out) {
     size_t n;
     char * buf;
     (*out) = (char *)(0);
@@ -653,7 +653,7 @@ int ct_source_ct_TextNs_copy(const char * s, char * * out) {
 }
 
 /* selfhost/ct-ast/source/Sh.h.ct:124 */
-int ct_source_ct_TextNs_quote(char * * buf, int * cap, const char * s) {
+int ct_source_TextNs_quote(char * * buf, int * cap, const char * s) {
     size_t l;
     size_t sl;
     size_t i;
@@ -666,7 +666,7 @@ int ct_source_ct_TextNs_quote(char * * buf, int * cap, const char * s) {
         return (-1);
     }
     l = ((*buf) ? strlen((*buf)) : 0);
-    if (ct_source_ct_TextNs_need(buf, cap, (int)(((l + (4 * sl)) + 3)), 1) != 0)     {
+    if (ct_source_TextNs_need(buf, cap, (int)(((l + (4 * sl)) + 3)), 1) != 0)     {
         return (-1);
     }
     o = l;
@@ -692,21 +692,21 @@ int ct_source_ct_TextNs_quote(char * * buf, int * cap, const char * s) {
 }
 
 /* selfhost/ct-ast/source/Sh.h.ct:154 */
-void ct_source_ct_TextNs_release(char * * buf, int * cap) {
+void ct_source_TextNs_release(char * * buf, int * cap) {
     free((*buf));
     (*buf) = 0;
     (*cap) = 0;
 }
 
 /* selfhost/ct-ast/source/Sh.h.ct:161 */
-int ct_source_ct_TextNs_sh_quote(const char * s, char * * out, int * cap) {
+int ct_source_TextNs_sh_quote(const char * s, char * * out, int * cap) {
     if ((*out) == 0)     {
-        if (ct_source_ct_TextNs_need(out, cap, 1, 1) != 0)         {
+        if (ct_source_TextNs_need(out, cap, 1, 1) != 0)         {
             return (-1);
         }
     }
     (*out)[0] = 0;
-    return ct_source_ct_TextNs_quote(out, cap, s);
+    return ct_source_TextNs_quote(out, cap, s);
 }
 
 /* selfhost/ct-ast/source/Sh.h.ct:177 */
@@ -950,7 +950,7 @@ int ct_source_ct_text_printf(char * * buf, int * cap, const char * fmt, ...) {
     int n;
     for (; ; )     {
         if ((*buf) == 0)         {
-            if (ct_source_ct_TextNs_need(buf, cap, 1, 1) != 0)             {
+            if (ct_source_TextNs_need(buf, cap, 1, 1) != 0)             {
                 return (-1);
             }
             (*buf)[0] = 0;
@@ -966,7 +966,7 @@ int ct_source_ct_text_printf(char * * buf, int * cap, const char * fmt, ...) {
             return 0;
         }
         (*buf)[l] = 0;
-        if (ct_source_ct_TextNs_need(buf, cap, (int)(((l + (size_t)(n)) + 1)), 1) != 0)         {
+        if (ct_source_TextNs_need(buf, cap, (int)(((l + (size_t)(n)) + 1)), 1) != 0)         {
             return (-1);
         }
     }

@@ -82,9 +82,9 @@ C 名映射：StmtJump -> StmtJump。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：StmtSlices -> StmtSlices。
 
-## ct_StmtWire
+## StmtWire
 
-类型：ct_StmtWire
+类型：StmtWire
 文件：selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：row
 责任：StmtWire 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 6 字段。
@@ -100,4 +100,4 @@ C 名映射：StmtSlices -> StmtSlices。
 为什么不是别的模式：不做额外 singleton，生命周期随 Stmt。
 结构后果：字段保持：struct Arena *arena; struct Lexer *lex; struct TokenStream stream; struct Symbols *sym; struct ParseSupport *sup; struct Expr *ex。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtWire -> ct_StmtWire。
+C 名映射：StmtWire -> StmtWire。

@@ -25,14 +25,14 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
-struct source_ct_TextNs;
+struct source_TextNs;
 struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
-struct symbols_ct_TypeTextNs;
-struct symbols_ct_TypeInstNs;
+struct symbols_TypeTextNs;
+struct symbols_TypeInstNs;
 struct source_Pos;
 struct source_PosNs;
-struct symbols_ct_SymRows;
+struct symbols_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -92,7 +92,7 @@ struct program_MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
-struct lex_ct_TsSnap;
+struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
@@ -136,7 +136,7 @@ struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
-struct grammar_ct_TypeChkNs;
+struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -209,11 +209,11 @@ struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
 struct semantics_ct_TypeInfer;
-struct semantics_ct_TypeInferIface;
-struct semantics_ct_TypeInferBox;
-struct semantics_ct_TypeInferNode;
-struct semantics_ct_TypeInferNodeExtra;
-struct semantics_ct_TypeInferQuery;
+struct semantics_TypeInferIface;
+struct semantics_TypeInferBox;
+struct semantics_TypeInferNode;
+struct semantics_TypeInferNodeExtra;
+struct semantics_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
@@ -275,7 +275,7 @@ struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
 struct grammar_StmtSlices;
-struct grammar_ct_StmtWire;
+struct grammar_StmtWire;
 struct grammar_StmtJump;
 struct grammar_StmtDecl;
 struct grammar_StmtDeferNs;
@@ -286,9 +286,9 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
 struct grammar_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
+struct grammar_StmtSwitchNs;
 struct grammar_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
+struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -302,7 +302,7 @@ struct grammar_ct_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
-struct semantics_ct_TypeInitRewriteNs;
+struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
@@ -421,7 +421,7 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
-struct tir_ct_TbState;
+struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
@@ -596,32 +596,32 @@ const char * ct_program_BuildApiNs_prog_stable_path(const char * path) {
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:127 */
 int ct_program_BuildTextNs_prog_text_init(char * * buf, int * cap, int init) {
-    return ct_source_ct_TextNs_init(buf, cap, init);
+    return ct_source_TextNs_init(buf, cap, init);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:134 */
 int ct_program_BuildTextNs_prog_text_reset(char * * buf, int * cap, int init) {
-    return ct_source_ct_TextNs_reset(buf, cap, init);
+    return ct_source_TextNs_reset(buf, cap, init);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:164 */
 int ct_program_BuildTextNs_prog_text_dup(const char * s, char * * out) {
-    return ct_source_ct_TextNs_copy(s, out);
+    return ct_source_TextNs_copy(s, out);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:171 */
 int ct_program_BuildTextNs_prog_text_cat(char * * buf, int * cap, const char * s) {
-    return ct_source_ct_TextNs_cat(buf, cap, s);
+    return ct_source_TextNs_cat(buf, cap, s);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:178 */
 int ct_program_BuildTextNs_prog_text_quote(char * * buf, int * cap, const char * s) {
-    return ct_source_ct_TextNs_quote(buf, cap, s);
+    return ct_source_TextNs_quote(buf, cap, s);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:185 */
 void ct_program_BuildTextNs_prog_text_free(char * * buf, int * cap) {
-    ct_source_ct_TextNs_release(buf, cap);
+    ct_source_TextNs_release(buf, cap);
 }
 
 /* selfhost/ct-ast/program/BuildApi.h.ct:51 */
@@ -686,11 +686,11 @@ int ct_program_prog_text_printf(char * * buf, int * cap, const char * fmt, ...) 
     va_start(ap, fmt);
     vsnprintf(tmp, ((size_t)(n) + 1), fmt, ap);
     va_end(ap);
-    if ((((*buf) == 0) && (ct_source_ct_TextNs_init(buf, cap, (n + 1)) != 0)))     {
+    if ((((*buf) == 0) && (ct_source_TextNs_init(buf, cap, (n + 1)) != 0)))     {
         free(tmp);
         return (-1);
     }
-    rc = ct_source_ct_TextNs_cat(buf, cap, tmp);
+    rc = ct_source_TextNs_cat(buf, cap, tmp);
     free(tmp);
     return rc;
 }

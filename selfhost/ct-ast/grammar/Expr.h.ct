@@ -535,14 +535,14 @@ pub int expr_static_method_target( const char **seg, int nseg,
         tb = w11_bares_s1->resolve_type_text(seg[0]);
         if (!tb || !tb[0]) return -1;
     } else {
-        if (source::ct_TextNs::init(&join, &jcap, 160) != 0) return -3;
+        if (source::TextNs::init(&join, &jcap, 160) != 0) return -3;
         for (i = 0; i < nseg - 1; i++) {
-            if (i > 0 && source::ct_TextNs::cat(&join, &jcap, "_") != 0) {
-                source::ct_TextNs::release(&join, &jcap);
+            if (i > 0 && source::TextNs::cat(&join, &jcap, "_") != 0) {
+                source::TextNs::release(&join, &jcap);
                 return -3;
             }
-            if (source::ct_TextNs::cat(&join, &jcap, seg[i]) != 0) {
-                source::ct_TextNs::release(&join, &jcap);
+            if (source::TextNs::cat(&join, &jcap, seg[i]) != 0) {
+                source::TextNs::release(&join, &jcap);
                 return -3;
             }
         }
@@ -550,14 +550,14 @@ pub int expr_static_method_target( const char **seg, int nseg,
         if (adt_549->find_struct(join) >= 0) {
             tb = source::InternNs::intern(join);
             if (!tb) {
-                source::ct_TextNs::release(&join, &jcap);
+                source::TextNs::release(&join, &jcap);
                 return -3;
             }
         } else {
         struct BareTable *w11_bares_s2 = self->wire.sym->bares();
             tb = w11_bares_s2->resolve_type_text(seg[nseg - 2]);
         }
-        source::ct_TextNs::release(&join, &jcap);
+        source::TextNs::release(&join, &jcap);
         if (!tb || !tb[0]) return -1;
     }
     {
@@ -727,7 +727,7 @@ pub struct ExprNs {
 impl ExprNs {
     pub static int tmpl_path_dot(char **path, int *pathcap)
     {
-        if (source::ct_TextNs::cat(path, pathcap, ".") != 0) return -1;
+        if (source::TextNs::cat(path, pathcap, ".") != 0) return -1;
         return 0;
     }
 
@@ -738,7 +738,7 @@ impl ExprNs {
         while (*p == ' ' || *p == '\t') p++;
         if (strncmp(p, "struct ", 7) == 0) p += 7;
         else if (strncmp(p, "union ", 6) == 0) p += 6;
-        return symbols::ct_TypeInstNs::type_key_low(p);
+        return symbols::TypeInstNs::type_key_low(p);
     }
 
     pub static int strview_type_is(const char *t, const char *want)
@@ -1539,7 +1539,7 @@ impl ExprConvertOps for ct_ExprConvert {
             otp = h_expr->wire.sym->adt()->regs->tmpl.ct_tmpls(&otn);
             if (oti >= 0 && otp && otp[oti].shadow && otp[oti].cbase)
                 obase = otp[oti].cbase;
-            enc = symbols::ct_TypeInstNs::inst_encode_text(obase, 1, aa);
+            enc = symbols::TypeInstNs::inst_encode_text(obase, 1, aa);
             if (!enc)
                 return diag::DiagBanner::sem_error(srcpos,
                     "the strict conversion target is too long", PsUtilNs::path());
@@ -1587,7 +1587,7 @@ impl ExprConvertOps for ct_ExprConvert {
             for (f = 0; f < adts[ai].variants[v].nfields; f++) {
                 const char *ft = adts[ai].variants[v].fields[f].type;
                 int dep;
-                if (symbols::ct_TypeTextNs::is_string_value(ft)) return 1;
+                if (symbols::TypeTextNs::is_string_value(ft)) return 1;
                 if (ft && (strstr(ft, "Vec_") || strstr(ft, "Map_")
                            || strstr(ft, "Option_") || strstr(ft, "Result_")
                            || strstr(ft, "Box_")))
@@ -1605,7 +1605,7 @@ impl ExprConvertOps for ct_ExprConvert {
         int ai;
 
         if (!ft || !ft[0] || strchr(ft, '*')) return 0;
-        if (symbols::ct_TypeTextNs::is_string_value(ft)) return 1;
+        if (symbols::TypeTextNs::is_string_value(ft)) return 1;
         struct AdtTable *w11_adt_72 = h_expr->wire.sym->adt();
         ai = w11_adt_72->adt_from_type(ft);
         return ai >= 0 && self->argtemp_adt_owns(ai, 0);
@@ -1666,7 +1666,7 @@ impl ExprConvertOps for ct_ExprConvert {
         (void)h_expr;
         struct Adt *adts;
 
-        k = symbols::ct_TypeTextNs::is_string_value(ft);
+        k = symbols::TypeTextNs::is_string_value(ft);
         if (k == 1) return source::InternNs::intern("struct String");
         if (k == 2) return source::InternNs::intern("struct U16String");
         struct AdtTable *w11_adt_73 = h_expr->wire.sym->adt();
@@ -1829,10 +1829,10 @@ impl ExprConvertOps for ct_ExprConvert {
                 if (strcmp(ak, fk) != 0
                     && !(h_expr->wire.sup->ps_iface_ref_type_text( ft, &itr, &ip)
                          && w11_aliases_74->find_trait(itr) >= 0)
-                    && !symbols::ct_TypeTextNs::is_string_value(at)
-                    && !symbols::ct_TypeTextNs::is_string_value(ft)
-                    && !symbols::ct_TypeTextNs::is_container(at)
-                    && !symbols::ct_TypeTextNs::is_container(ft)
+                    && !symbols::TypeTextNs::is_string_value(at)
+                    && !symbols::TypeTextNs::is_string_value(ft)
+                    && !symbols::TypeTextNs::is_container(at)
+                    && !symbols::TypeTextNs::is_container(ft)
                     && strstr(at, "Box_") == 0 && strstr(ft, "Box_") == 0
                     /* A source type that declares `as` is a conversion site,
                        and so is an aggregate-to-aggregate pair (that is where the
@@ -2389,7 +2389,7 @@ impl ExprScanOps for ct_ExprScan {
         for (mi = 0; mi < hn; mi++) {
             if (hm[mi].is_binding) continue;
             if (!hm[mi].is_static || !hm[mi].type_host) continue;
-            tk = symbols::ct_TypeInstNs::type_key_low(hm[mi].host_type);
+            tk = symbols::TypeInstNs::type_key_low(hm[mi].host_type);
             if (!tk) continue;
             if (strcmp(tk, "char*") != 0) continue;
             for (bj = 0; bj < hm[mi].nb; bj++)
@@ -2444,7 +2444,7 @@ impl ExprScanOps for ct_ExprScan {
         /* `struct Vec_Show__iface` also ends in `_iface` (a container of an
            interface element), so the suffix alone is not an interface value; and
            an interface value keeps one real field, `.self`. */
-        if (!symbols::ct_TypeTextNs::is_container(frty)
+        if (!symbols::TypeTextNs::is_container(frty)
             && strcmp(fname, "self") != 0
             && h_expr->wire.sup->ps_iface_ref_type_text( frty, &ifn, &ifp)
             && w11_aliases_69->find_trait(ifn) >= 0)
@@ -3237,14 +3237,14 @@ impl ExprAtomNameOps for ct_ExprAtom {
            the D4.4 escape hatch must stay compilable. */
         {
             int mi, bi;
-            const char *rk3 = symbols::ct_TypeInstNs::type_key_low(rtype);
+            const char *rk3 = symbols::TypeInstNs::type_key_low(rtype);
             for (mi = 0; rk3 && mi < *h_expr->tables.nmaps; mi++) {
                 struct MapTable *hm3 = &(*h_expr->tables.maps)[mi];
                 const char *hk3;
                 if (!hm3->is_static || !hm3->type_host) continue;
                 if (!hm3->is_builtin && !hm3->shadowed) continue;
                 if (strcmp(hm3->trait, nbuf) != 0) continue;
-                hk3 = symbols::ct_TypeInstNs::type_key_low(hm3->host_type);
+                hk3 = symbols::TypeInstNs::type_key_low(hm3->host_type);
                 if (!hk3 || strcmp(hk3, rk3) != 0) continue;
                 for (bi = 0; bi < hm3->nb; bi++)
                     if (strcmp(hm3->b[bi].method, qc) == 0) {
@@ -3529,7 +3529,7 @@ impl ExprAtomPathOps for ct_ExprAtom {
             const char *an0 = (*h_expr->wire.arena->node(n)).text2;
             const char *ft = w11_ctx_236->var_type_text(an0);
             if (ft
-                && grammar::ct_TypeChkNs::chk_callptr_args(ft, an0, args,
+                && grammar::TypeChkNs::chk_callptr_args(ft, an0, args,
                                           source::PosNs::new(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->call_line, ExprCoreNs::expr_call_site(h_expr->slices.call_check)->call_col)) != 0)
                 return -1;
         }
@@ -4226,9 +4226,9 @@ impl ExprPostfixOps for ct_ExprPostfix {
                class gate; `--types` / `build` are unchanged. */
             if ((h_expr->modes.types_mode && *h_expr->modes.types_mode)
                 || diag::ct_DiagCfg::class_assign()) {
-                grammar::ct_TypeChkNs::chk_pos_set(&h_expr->slices.static_type->pos, source::PosNs::new(dl, dc), 0);
+                grammar::TypeChkNs::chk_pos_set(&h_expr->slices.static_type->pos, source::PosNs::new(dl, dc), 0);
                 struct Scope *w11_scope_248 = h_expr->wire.sym->scope();
-                if (grammar::ct_TypeChkNs::chk_assignable(w11_scope_248->var_at(mvi)->type, rty, 0, 8) != 0)
+                if (grammar::TypeChkNs::chk_assignable(w11_scope_248->var_at(mvi)->type, rty, 0, 8) != 0)
                     return -1;
             }
             (void)mz;
@@ -4991,7 +4991,7 @@ impl ExprCallOps for ct_ExprPostfix {
                                 return -1;
                             continue;
                         }
-                        if (!symbols::ct_TypeTextNs::is_container(rtype))
+                        if (!symbols::TypeTextNs::is_container(rtype))
                             return diag::DiagBanner::sem_error(source::PosNs::new(mline, mcol),
                                 "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
                                 PsUtilNs::path());
@@ -5267,12 +5267,12 @@ impl ExprMemberOps for ct_ExprPostfix {
                            `--types` / `build` keep the whole-B switch. */
                         if ((h_expr->modes.types_mode && *h_expr->modes.types_mode)
                             || diag::ct_DiagCfg::class_container()) {
-                            if (grammar::ct_TypeChkNs::chk_mcall_args(ibase, fname, args) != 0)
+                            if (grammar::TypeChkNs::chk_mcall_args(ibase, fname, args) != 0)
                                 return -1;
                         }
                         /* L29-10 / L29-11: a container never stores an
                            `own` / `borrow` value, nor another container. */
-                        if (symbols::ct_TypeTextNs::is_container(ibase)
+                        if (symbols::TypeTextNs::is_container(ibase)
                             && (strcmp(fname, "push") == 0
                                 || strcmp(fname, "set") == 0
                                 || strcmp(fname, "put") == 0)) {
@@ -5417,7 +5417,7 @@ impl ExprMemberOps for ct_ExprPostfix {
               ? h_expr->slices.static_type->static_ctype_text(mf, &fad, 0)
               : (const char *)0;
         if (fpt && fad == 0
-            && grammar::ct_TypeChkNs::chk_callptr_args(fpt, fname, args, source::PosNs::new(mline, mcol)) != 0)
+            && grammar::TypeChkNs::chk_callptr_args(fpt, fname, args, source::PosNs::new(mline, mcol)) != 0)
             return -1;
         return 0;
     }
@@ -5474,7 +5474,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                    `unsigned int` would miss each other
                    here while the recipe still expands,
                    dropping a surplus actual in silence */
-                rk = symbols::ct_TypeInstNs::type_key_low(rt2);
+                rk = symbols::TypeInstNs::type_key_low(rt2);
                 if (!rk) return h_expr->wire.sup->ps_fail( "out of memory");
                 /* D-036 D4.1: the same priority the
                    emitter applies. When the built-in
@@ -5488,7 +5488,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                     if (!hm[mi2].is_static
                         || !hm[mi2].type_host
                         || !hm[mi2].is_builtin) continue;
-                    tk = symbols::ct_TypeInstNs::type_key_low(
+                    tk = symbols::TypeInstNs::type_key_low(
                             hm[mi2].host_type);
                     if (!tk) return h_expr->wire.sup->ps_fail( "out of memory");
                     if (strcmp(tk, rk) != 0) continue;
@@ -5504,7 +5504,7 @@ impl ExprMemberOps for ct_ExprPostfix {
                     if (hm[mi2].is_binding) continue;
                     if (!hm[mi2].is_static
                         || !hm[mi2].type_host) continue;
-                    tk = symbols::ct_TypeInstNs::type_key_low(hm[mi2].host_type);
+                    tk = symbols::TypeInstNs::type_key_low(hm[mi2].host_type);
                     if (!tk) return h_expr->wire.sup->ps_fail( "out of memory");
                     if (strcmp(tk, rk) != 0) continue;
                     if (hb && !hm[mi2].is_builtin) continue;
@@ -5783,7 +5783,7 @@ impl ExprPostfixTailOps for ct_ExprPostfix {
                              && (*h_expr->wire.arena->node((*h_expr->wire.arena->node(n)).a)).kind
                                 == N_VAR)
                         lbl = (*h_expr->wire.arena->node((*h_expr->wire.arena->node(n)).a)).text2;
-                    if (grammar::ct_TypeChkNs::chk_callptr_args(ppt, lbl, args, source::PosNs::new(pcl, pcc)) != 0)
+                    if (grammar::TypeChkNs::chk_callptr_args(ppt, lbl, args, source::PosNs::new(pcl, pcc)) != 0)
                         return -1;
                 }
             }
@@ -6009,13 +6009,13 @@ impl ExprTemplateExpandOps for Expr {
         seg = 0;
         name = 0;
         path = 0;
-        if (source::ct_TextNs::init(&seg, &segcap, 32) != 0
-            || source::ct_TextNs::init(&name, &namecap, 32) != 0
-            || source::ct_TextNs::init(&path, &pathcap, 32) != 0) {
+        if (source::TextNs::init(&seg, &segcap, 32) != 0
+            || source::TextNs::init(&name, &namecap, 32) != 0
+            || source::TextNs::init(&path, &pathcap, 32) != 0) {
             free(flat);
-            source::ct_TextNs::release(&seg, &segcap);
-            source::ct_TextNs::release(&name, &namecap);
-            source::ct_TextNs::release(&path, &pathcap);
+            source::TextNs::release(&seg, &segcap);
+            source::TextNs::release(&name, &namecap);
+            source::TextNs::release(&path, &pathcap);
             return self->wire.sup->ps_fail( "out of memory");
         }
         one[1] = 0;
@@ -6034,10 +6034,10 @@ impl ExprTemplateExpandOps for Expr {
                     break;
                 }
                 one[0] = flat[i];
-                if (source::ct_TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                if (source::TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
                 if (flat[i + 1]) {
                     one[0] = flat[i + 1];
-                    if (source::ct_TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                    if (source::TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
                     i += 2;
                 } else {
                     i++;
@@ -6047,12 +6047,12 @@ impl ExprTemplateExpandOps for Expr {
             if (c == '{') {
                 if (flat[i + 1] == '{') {
                     one[0] = '{';
-                    if (source::ct_TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                    if (source::TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
                     i += 2;
                     continue;
                 }
                 if (self->slices.tmpl->tmpl_flush_seg(blk, &tail, seg, source::PosNs::new(line, col), fmt) != 0) { err = 1; break; }
-                if (source::ct_TextNs::reset(&seg, &segcap, 32) != 0) { err = 1; break; }
+                if (source::TextNs::reset(&seg, &segcap, 32) != 0) { err = 1; break; }
                 i++;
                 if (!flat[i]) {
                     self->slices.tmpl->tmpl_bad(source::PosNs::new(line, col), "unclosed placeholder");
@@ -6071,15 +6071,15 @@ impl ExprTemplateExpandOps for Expr {
                     err = 1;
                     break;
                 }
-                if (source::ct_TextNs::reset(&name, &namecap, 32) != 0
-                    || source::ct_TextNs::reset(&path, &pathcap, 32) != 0) { err = 1; break; }
+                if (source::TextNs::reset(&name, &namecap, 32) != 0
+                    || source::TextNs::reset(&path, &pathcap, 32) != 0) { err = 1; break; }
                 k = 0;
                 while ((flat[i] >= 'a' && flat[i] <= 'z')
                        || (flat[i] >= 'A' && flat[i] <= 'Z')
                        || (flat[i] >= '0' && flat[i] <= '9') || flat[i] == '_') {
                     one[0] = flat[i];
-                    if (source::ct_TextNs::cat(&name, &namecap, one) != 0
-                        || source::ct_TextNs::cat(&path, &pathcap, one) != 0) {
+                    if (source::TextNs::cat(&name, &namecap, one) != 0
+                        || source::TextNs::cat(&path, &pathcap, one) != 0) {
                         err = 1;
                         break;
                     }
@@ -6108,7 +6108,7 @@ impl ExprTemplateExpandOps for Expr {
                 /* field components: one `N_MEMBER` each, left to right */
                 while (flat[i] == '.') {
                     i++;
-                    if (source::ct_TextNs::reset(&name, &namecap, 32) != 0) { err = 1; break; }
+                    if (source::TextNs::reset(&name, &namecap, 32) != 0) { err = 1; break; }
                     if (!((flat[i] >= 'a' && flat[i] <= 'z')
                           || (flat[i] >= 'A' && flat[i] <= 'Z') || flat[i] == '_')) {
                         self->slices.tmpl->tmpl_bad(source::PosNs::new(line, col),
@@ -6123,8 +6123,8 @@ impl ExprTemplateExpandOps for Expr {
                            || (flat[i] >= 'A' && flat[i] <= 'Z')
                            || (flat[i] >= '0' && flat[i] <= '9') || flat[i] == '_') {
                         one[0] = flat[i];
-                        if (source::ct_TextNs::cat(&name, &namecap, one) != 0
-                            || source::ct_TextNs::cat(&path, &pathcap, one) != 0) {
+                        if (source::TextNs::cat(&name, &namecap, one) != 0
+                            || source::TextNs::cat(&path, &pathcap, one) != 0) {
                             err = 1;
                             break;
                         }
@@ -6183,7 +6183,7 @@ impl ExprTemplateExpandOps for Expr {
             if (c == '}') {
                 if (flat[i + 1] == '}') {
                     one[0] = '}';
-                    if (source::ct_TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                    if (source::TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
                     i += 2;
                     continue;
                 }
@@ -6192,7 +6192,7 @@ impl ExprTemplateExpandOps for Expr {
                 break;
             }
             one[0] = c;
-            if (source::ct_TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
+            if (source::TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
             i++;
         }
 
@@ -6211,9 +6211,9 @@ impl ExprTemplateExpandOps for Expr {
                 err = 1;
         }
         free(flat);
-        source::ct_TextNs::release(&seg, &segcap);
-        source::ct_TextNs::release(&name, &namecap);
-        source::ct_TextNs::release(&path, &pathcap);
+        source::TextNs::release(&seg, &segcap);
+        source::TextNs::release(&name, &namecap);
+        source::TextNs::release(&path, &pathcap);
         if (err) return -1;
         return blk;
     }
@@ -6536,7 +6536,7 @@ impl ExprParseOps for Expr {
                 int vj = w11_ctx_224->find_var((*self->wire.arena->node(right)).text2);
                 struct Scope *w11_scope_226 = self->wire.sym->scope();
                 if (vi >= 0 && vj >= 0 && !w11_scope_226->var_at(vj)->cview
-                    && symbols::ct_TypeTextNs::is_container(w11_scope_226->var_at(vi)->type)
+                    && symbols::TypeTextNs::is_container(w11_scope_226->var_at(vi)->type)
                     && strcmp(w11_scope_226->var_at(vi)->type,
                               w11_scope_226->var_at(vj)->type) == 0)
                     return diag::DiagBanner::sem_error(source::PosNs::new(aline, acol),
@@ -6847,7 +6847,7 @@ impl ExprPostfixParseOps for Expr {
                         return diag::DiagBanner::sem_error(source::PosNs::new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first",
                             PsUtilNs::path());
-                    if (grammar::ct_TypeChkNs::chk_brace_init(tbuf, raw, source::PosNs::new(bl, bc)) != 0) return -1;
+                    if (grammar::TypeChkNs::chk_brace_init(tbuf, raw, source::PosNs::new(bl, bc)) != 0) return -1;
                     /* REV F10: the `{` source column for the template scan. */
                     (*self->wire.arena->node(rn)).attr = bc;
                 }
@@ -7247,10 +7247,10 @@ impl ExprQualArgsOps for Expr {
         *name_out = "";
         *cname_out = "";
         *qpath_out = "";
-        if (source::ct_TextNs::init(&qpath, &qcap, 160) != 0)
+        if (source::TextNs::init(&qpath, &qcap, 160) != 0)
             return self->wire.sup->ps_fail( "out of memory");
-        if (source::ct_TextNs::init(&cand, &ccap, 160) != 0) {
-            source::ct_TextNs::release(&qpath, &qcap);
+        if (source::TextNs::init(&cand, &ccap, 160) != 0) {
+            source::TextNs::release(&qpath, &qcap);
             return self->wire.sup->ps_fail( "out of memory");
         }
         /* S1a-0 C2o: the segments live in a growing row block. The old
@@ -7300,11 +7300,11 @@ impl ExprQualArgsOps for Expr {
         }
         /* the qualifier: every segment but the last, joined with '_' */
         for (i = 0; i < nseg - 1; i++) {
-            if (i > 0 && source::ct_TextNs::cat(&qpath, &qcap, "_") != 0) {
+            if (i > 0 && source::TextNs::cat(&qpath, &qcap, "_") != 0) {
                 rc = self->wire.sup->ps_fail( "out of memory");
                 goto done;
             }
-            if (source::ct_TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
+            if (source::TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
                 rc = self->wire.sup->ps_fail( "out of memory");
                 goto done;
             }
@@ -7330,16 +7330,16 @@ impl ExprQualArgsOps for Expr {
             struct AliasTable *w11_aliases_79 = self->wire.sym->aliases()->table;
             
                 st = w11_aliases_79->find_trait(tq);
-                source::ct_TextNs::release(&tq, &tqcap);
+                source::TextNs::release(&tq, &tqcap);
             }
             if (st >= 0 && self->wire.sym->adt()->traits[st].is_static) {
                 qpath[0] = 0;
                 for (i = 0; i < nseg - 1; i++) {
-                    if (i > 0 && source::ct_TextNs::cat(&qpath, &qcap, "::") != 0) {
+                    if (i > 0 && source::TextNs::cat(&qpath, &qcap, "::") != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::ct_TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
+                    if (source::TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7359,15 +7359,15 @@ impl ExprQualArgsOps for Expr {
             && self->wire.stream.tok_is(".") && self->expr_dot_call_ahead()) {
             char *dtag = 0;
             int dtagcap = 0, di, dtype = 0;
-            if (source::ct_TextNs::init(&dtag, &dtagcap, 160) == 0) {
+            if (source::TextNs::init(&dtag, &dtagcap, 160) == 0) {
                 for (di = 0; di < nseg; di++) {
-                    if (di > 0 && source::ct_TextNs::cat(&dtag, &dtagcap, "_") != 0) break;
-                    if (source::ct_TextNs::cat(&dtag, &dtagcap, seg[di]) != 0) break;
+                    if (di > 0 && source::TextNs::cat(&dtag, &dtagcap, "_") != 0) break;
+                    if (source::TextNs::cat(&dtag, &dtagcap, seg[di]) != 0) break;
                 }
                 struct AdtTable *adt_7300 = self->wire.sym->adt();
                 if (di == nseg && adt_7300->find_struct(dtag) >= 0)
                     dtype = 1;
-                source::ct_TextNs::release(&dtag, &dtagcap);
+                source::TextNs::release(&dtag, &dtagcap);
             }
             if (dtype)
                 return self->wire.sup->ps_fail( "write 'ns::Type::name(...)'");
@@ -7410,7 +7410,7 @@ impl ExprQualArgsOps for Expr {
                 const char *tn = w11_bares_23->resolve_type_text(seg[0]);
                 const char *us = tn ? strrchr(tn, '_') : (const char *)0;
                 int plen = us ? (int)(us - tn + 1) : 0;
-                if (source::ct_TextNs::reset(&cand, &ccap, 160) != 0
+                if (source::TextNs::reset(&cand, &ccap, 160) != 0
                     || source::ct_text_printf(&cand, &ccap, "%.*s%s",
                                                 plen, tn ? tn : "", seg[1]) != 0) {
                     rc = self->wire.sup->ps_fail( "out of memory");
@@ -7456,7 +7456,7 @@ impl ExprQualArgsOps for Expr {
                 struct AliasTable *w11_aliases_82 = self->wire.sym->aliases()->table;
                 
                     st = w11_aliases_82->find_trait(tq);
-                    source::ct_TextNs::release(&tq, &tqcap);
+                    source::TextNs::release(&tq, &tqcap);
                 }
                 if (st >= 0 && self->wire.sym->adt()->traits[st].is_static) {
                     int mi2, okm = 0;
@@ -7467,11 +7467,11 @@ impl ExprQualArgsOps for Expr {
                         int nsh = 0, mp2, bi2;
                         qpath[0] = 0;
                         for (i = 0; i < nseg - 1; i++) {
-                            if (i > 0 && source::ct_TextNs::cat(&qpath, &qcap, "::") != 0) {
+                            if (i > 0 && source::TextNs::cat(&qpath, &qcap, "::") != 0) {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
-                            if (source::ct_TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
+                            if (source::TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
@@ -7485,16 +7485,16 @@ impl ExprQualArgsOps for Expr {
                            segment (`probe::Q::g` -> `probe`), which is what
                            a `map trait Q for namespace probe` row stores in
                            `inst`. */
-                        if (source::ct_TextNs::reset(&cand, &ccap, 160) != 0) {
+                        if (source::TextNs::reset(&cand, &ccap, 160) != 0) {
                             rc = self->wire.sup->ps_fail( "out of memory");
                             goto done;
                         }
                         for (i = 0; i < nseg - 2; i++) {
-                            if (i > 0 && source::ct_TextNs::cat(&cand, &ccap, "::") != 0) {
+                            if (i > 0 && source::TextNs::cat(&cand, &ccap, "::") != 0) {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
-                            if (source::ct_TextNs::cat(&cand, &ccap, seg[i]) != 0) {
+                            if (source::TextNs::cat(&cand, &ccap, seg[i]) != 0) {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
@@ -7516,11 +7516,11 @@ impl ExprQualArgsOps for Expr {
                         if (nsh) {
                             qpath[0] = 0;
                             for (i = 0; i < nseg - 2; i++) {
-                                if (i > 0 && source::ct_TextNs::cat(&qpath, &qcap, "::") != 0) {
+                                if (i > 0 && source::TextNs::cat(&qpath, &qcap, "::") != 0) {
                                     rc = self->wire.sup->ps_fail( "out of memory");
                                     goto done;
                                 }
-                                if (source::ct_TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
+                                if (source::TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
                                     rc = self->wire.sup->ps_fail( "out of memory");
                                     goto done;
                                 }
@@ -7542,16 +7542,16 @@ impl ExprQualArgsOps for Expr {
                 int mp, bi, hits = 0;
                 only[0] = "";
                 only[1] = "";
-                if (source::ct_TextNs::reset(&cand, &ccap, 160) != 0) {
+                if (source::TextNs::reset(&cand, &ccap, 160) != 0) {
                     rc = self->wire.sup->ps_fail( "out of memory");
                     goto done;
                 }
                 for (i = 0; i < nseg - 1; i++) {
-                    if (i > 0 && source::ct_TextNs::cat(&cand, &ccap, "::") != 0) {
+                    if (i > 0 && source::TextNs::cat(&cand, &ccap, "::") != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::ct_TextNs::cat(&cand, &ccap, seg[i]) != 0) {
+                    if (source::TextNs::cat(&cand, &ccap, seg[i]) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7575,8 +7575,8 @@ impl ExprQualArgsOps for Expr {
                 if (hits == 1) {
                     name = only[0];
                     cname = seg[nseg - 1];
-                    if (source::ct_TextNs::reset(&qpath, &qcap, 160) != 0
-                        || source::ct_TextNs::cat(&qpath, &qcap, cand) != 0) {
+                    if (source::TextNs::reset(&qpath, &qcap, 160) != 0
+                        || source::TextNs::cat(&qpath, &qcap, cand) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7607,16 +7607,16 @@ impl ExprQualArgsOps for Expr {
                    wrong shape; name the form that works at the site. */
                 int st = w11_aliases_84->find_trait(tn);
                 if (st >= 0 && self->wire.sym->adt()->traits[st].is_static) {
-                    if (source::ct_TextNs::reset(&cand, &ccap, 160) != 0) {
+                    if (source::TextNs::reset(&cand, &ccap, 160) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
                     for (i = 1; i < nseg; i++) {
-                        if (i > 1 && source::ct_TextNs::cat(&cand, &ccap, "::") != 0) {
+                        if (i > 1 && source::TextNs::cat(&cand, &ccap, "::") != 0) {
                             rc = self->wire.sup->ps_fail( "out of memory");
                             goto done;
                         }
-                        if (source::ct_TextNs::cat(&cand, &ccap, seg[i]) != 0) {
+                        if (source::TextNs::cat(&cand, &ccap, seg[i]) != 0) {
                             rc = self->wire.sup->ps_fail( "out of memory");
                             goto done;
                         }
@@ -7629,16 +7629,16 @@ impl ExprQualArgsOps for Expr {
                 /* the host in underscore form, then the symbol prefix spelled the
                    way `map` spells it: a trait that already carries the namespace
                    keeps its own name (SH-20 §4) */
-                if (source::ct_TextNs::reset(&cand, &ccap, 160) != 0) {
+                if (source::TextNs::reset(&cand, &ccap, 160) != 0) {
                     rc = self->wire.sup->ps_fail( "out of memory");
                     goto done;
                 }
                 for (i = 1; i < nseg; i++) {
-                    if (i > 1 && source::ct_TextNs::cat(&cand, &ccap, "_") != 0) {
+                    if (i > 1 && source::TextNs::cat(&cand, &ccap, "_") != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::ct_TextNs::cat(&cand, &ccap, seg[i]) != 0) {
+                    if (source::TextNs::cat(&cand, &ccap, seg[i]) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7652,11 +7652,11 @@ impl ExprQualArgsOps for Expr {
                 /* and the host in source form, for the emitter's diagnostic */
                 qpath[0] = 0;
                 for (i = 1; i < nseg; i++) {
-                    if (i > 1 && source::ct_TextNs::cat(&qpath, &qcap, "::") != 0) {
+                    if (i > 1 && source::TextNs::cat(&qpath, &qcap, "::") != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::ct_TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
+                    if (source::TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7675,8 +7675,8 @@ impl ExprQualArgsOps for Expr {
             *qpath_out = source::InternNs::intern(qpath);
             if (!*qpath_out) rc = self->wire.sup->ps_fail( "out of memory");
         }
-        source::ct_TextNs::release(&qpath, &qcap);
-        source::ct_TextNs::release(&cand, &ccap);
+        source::TextNs::release(&qpath, &qcap);
+        source::TextNs::release(&cand, &ccap);
         return rc;
     }
 

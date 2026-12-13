@@ -613,7 +613,7 @@ impl OwnText {
     for (i = 0; i < (*h->gtntparam); i++) {
         if (!(*h->gtparam)[i] || !(*h->gtparam)[i][0]) continue;
         if (!(*h->gtarg)[i]) continue;
-        cur = symbols::ct_TypeTextNs::generic_subst_text(cur, (*h->gtparam)[i],
+        cur = symbols::TypeTextNs::generic_subst_text(cur, (*h->gtparam)[i],
                                                     (*h->gtarg)[i]);
         if (!cur) return (const char *)0;
     }
@@ -761,7 +761,7 @@ impl OwnRec for OwnPlanner {
         t = self->sb_expr_type_text(h, (*h->arena->node(n)).a);
         if (!t) return (const char *)0;
         is_ptr = (k == N_ARROW);
-        if (!semantics::ct_TypeInferIface::tc_concrete_struct_text(h->ty, t, &sname, &is_ptr)) return (const char *)0;
+        if (!semantics::TypeInferIface::tc_concrete_struct_text(h->ty, t, &sname, &is_ptr)) return (const char *)0;
         struct AdtTable *w11_adt_316 = h->sym->adt();
         si = w11_adt_316->find_struct(sname);
         if (si < 0) return (const char *)0;
@@ -933,7 +933,7 @@ impl OwnRec for OwnPlanner {
     int ai;
     if (!type || !type[0] || depth > 16) return 0;
     if (strchr(type, '*') || strchr(type, '[')) return 0;
-    if (symbols::ct_TypeTextNs::is_string_value(type)) return 1;
+    if (symbols::TypeTextNs::is_string_value(type)) return 1;
     base = OwnType::adt_base_type_text(h, type);
     if (base && (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0)) return 1;
     if (base && h->is_builtin_box(base)) return 1;
@@ -1024,7 +1024,7 @@ impl OwnText {
     int k, ai, n;
     struct Adt *adts;
     if (!type || !type[0] || strchr(type, '*')) return 0;
-    k = symbols::ct_TypeTextNs::is_string_value(type);
+    k = symbols::TypeTextNs::is_string_value(type);
     if (k) return h->prefix(k);
     base = OwnType::adt_base_type_text(h, type);
     if (OwnText::sb_life_prefix_base(h, base)) return base;
@@ -1082,7 +1082,7 @@ impl OwnType {
 {
     int ai;
     if (!type || !type[0] || strchr(type, '*')) return 0;
-    if (symbols::ct_TypeTextNs::is_string_value(type)) return 1;
+    if (symbols::TypeTextNs::is_string_value(type)) return 1;
     /* LANG-43/44: an `Option` / `Result` value and a local container / Box
        handle own their payload, so a by-value return materialises and moves
        them exactly like a `String` handle. */
@@ -1528,7 +1528,7 @@ impl OwnType {
     /* a generic instance body's local keeps the template spelling `K`; the
        substitution points at String here, but K is not this unit's host */
     if (OwnText::sb_is_tparam(h, type)) return 0;
-    if (symbols::ct_TypeTextNs::is_string_value(type)) return 0;
+    if (symbols::TypeTextNs::is_string_value(type)) return 0;
     if (OwnType::sb_payload_autodrop_type(h, type)) return 0;
     if (OwnType::sb_container_autodrop_type(h, type)) return 0;
     t = OwnText::sb_norm_text(h, type);
@@ -1698,7 +1698,7 @@ impl OwnDecl {
         if (!(k == N_VAR && (*h->arena->node(n)).text[0])) return 0;
         t = (*h->arena->node(n)).text;
     }
-    kind = symbols::ct_TypeTextNs::is_string_value(t);
+    kind = symbols::TypeTextNs::is_string_value(t);
     /* LANG-29 S2 / B3: rebinding an owning ADT follows the same contract as a
        String rebind (hold the old value, retain or move the source, release
        the old). A container local still releases explicitly (unchanged). */
@@ -1871,7 +1871,7 @@ impl OwnDecl {
     for (fi = 0; fi < w11_adt_323->struct_at(si)->nfields; fi++) {
     struct AdtTable *w11_adt_325 = h->sym->adt();
         if (w11_adt_325->struct_field_at(si, fi)->dims[0]) continue;
-        if (!symbols::ct_TypeTextNs::is_string_value(w11_adt_325->struct_field_at(si, fi)->type))
+        if (!symbols::TypeTextNs::is_string_value(w11_adt_325->struct_field_at(si, fi)->type))
             continue;
         OwnRet::sb_field_mark(h, OwnRows::sb_local_at(owner)->name, w11_adt_325->struct_field_at(si, fi)->name, owner);
     }
@@ -1906,14 +1906,14 @@ impl OwnText {
     if (strchr(type, '*') || strchr(type, '[')) return 0;
     t = OwnText::sb_norm_text(h, type);
     if (!t) return 0;
-    if (!semantics::ct_TypeInferIface::tc_concrete_struct_text(h->ty, t, &sname, &is_ptr)) return 0;
+    if (!semantics::TypeInferIface::tc_concrete_struct_text(h->ty, t, &sname, &is_ptr)) return 0;
     if (is_ptr) return 0;
     struct AdtTable *w11_adt_329 = h->sym->adt();
     si = w11_adt_329->find_struct(sname);
     if (si < 0) return 0;
     for (fi = 0; fi < w11_adt_329->struct_at(si)->nfields; fi++)
         if (!w11_adt_329->struct_field_at(si, fi)->dims[0]
-            && symbols::ct_TypeTextNs::is_string_value(w11_adt_329->struct_field_at(si, fi)->type))
+            && symbols::TypeTextNs::is_string_value(w11_adt_329->struct_field_at(si, fi)->type))
             return 1;
     return 0;
 }
@@ -1958,7 +1958,7 @@ impl OwnDecl {
        is written. */
     if (OwnDecl::sb_struct_decl_check(h, n) != 0) return -1;
     tp = (*h->arena->node(n)).text;
-    kind = symbols::ct_TypeTextNs::is_string_value(tp);
+    kind = symbols::TypeTextNs::is_string_value(tp);
     struct AdtTable *w11_adt_315 = h->sym->adt();
     /* LANG-29 S2 / B3: an ADT local is an owning binding; a match binding
        (aux 3) owns its payload copy for every owning payload type, including
@@ -2398,7 +2398,7 @@ impl OwnDecl {
                 /* LANG-29 S2 / B3: a by-value ADT parameter owns a reference
                    for the duration of the body, exactly like a String one. */
                 ai2 = strchr(ft, '*') ? -1 : w11_adt_331->adt_from_type(ft);
-                if (symbols::ct_TypeTextNs::is_string_value(ft)
+                if (symbols::TypeTextNs::is_string_value(ft)
                     || (ai2 >= 0 && OwnRecHost::adt_owns(h, ai2, 0))
                     /* SH-151: a static generic factory's payload is an owning
                        value type too (container / Box / Option / Result); it

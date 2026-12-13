@@ -88,12 +88,12 @@ pub static int ct_check_entry_iface_type_text(const char *type, const char **tou
         if (tout != 0) *tout = "";
         return 0;
     }
-    return ct_TypeInferIface::tc_is_iface_type_text(g_ce_ty, type, tout);
+    return TypeInferIface::tc_is_iface_type_text(g_ce_ty, type, tout);
 }
 pub static int ct_check_entry_type_has_array_init(const char *type)
 {
     if (g_ce_ty == 0) return 0;
-    return ct_TypeInitRewriteNs::tc_type_has_array_init(g_ce_ty, type);
+    return TypeInitRewriteNs::tc_type_has_array_init(g_ce_ty, type);
 }
 pub static const char *ct_check_entry_type_key_text(const char *in)
 {

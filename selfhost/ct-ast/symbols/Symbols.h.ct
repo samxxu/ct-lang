@@ -60,10 +60,10 @@ namespace symbols;
 /* F11 / SEC-08: FNV-1a over a name, shared by the `tindex` and `sindex`
    bucket tables.  REF-3c O7.6: the six private row helpers live on this
    0-field, static-only companion (B5; not part of the public face). */
-pub struct ct_SymRows {
+pub struct SymRows {
 }
 
-impl ct_SymRows {
+impl SymRows {
     pub static unsigned type_index_hash(const char *s)
     {
         unsigned h;
@@ -1695,7 +1695,7 @@ impl ScopeCoreOps for Scope {
         }
         while (self->owner->scope.vtab->nrows < need) {
             memset(&z, 0, sizeof(z));
-            if (!self->owner->scope.vtab || ct_SymRows::rows_ensure((void **)&self->owner->scope.vtab->rows, &self->owner->scope.vtab->cap, self->owner->scope.vtab->nrows + 1, (int)sizeof(*self->owner->scope.vtab->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            if (!self->owner->scope.vtab || SymRows::rows_ensure((void **)&self->owner->scope.vtab->rows, &self->owner->scope.vtab->cap, self->owner->scope.vtab->nrows + 1, (int)sizeof(*self->owner->scope.vtab->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
             self->owner->scope.vtab->rows[self->owner->scope.vtab->nrows++] = z;
         }
         return 0;
@@ -1709,7 +1709,7 @@ impl ScopeCoreOps for Scope {
             if (!self->owner->scope.sstack) return self->owner->cnames.fail("out of memory");
         }
         while (self->owner->scope.sstack->nrows < need) {
-            if (!self->owner->scope.sstack || ct_SymRows::rows_ensure((void **)&self->owner->scope.sstack->rows, &self->owner->scope.sstack->cap, self->owner->scope.sstack->nrows + 1, (int)sizeof(*self->owner->scope.sstack->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            if (!self->owner->scope.sstack || SymRows::rows_ensure((void **)&self->owner->scope.sstack->rows, &self->owner->scope.sstack->cap, self->owner->scope.sstack->nrows + 1, (int)sizeof(*self->owner->scope.sstack->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
             self->owner->scope.sstack->rows[self->owner->scope.sstack->nrows++] = 0;
         }
         return 0;
@@ -2009,7 +2009,7 @@ impl TypeOps for TypeTable {
             return -1;
         }
         mask = (unsigned)self->owner->types.tindexcap - 1;
-        h = ct_SymRows::type_index_hash(name) & mask;
+        h = SymRows::type_index_hash(name) & mask;
         for (k = 0; k < (unsigned)self->owner->types.tindexcap; k++) {
             int e = self->owner->types.tindex[(h + k) & mask];
             if (e == 0) return -1;
@@ -2041,7 +2041,7 @@ impl TypeOps for TypeTable {
         n = self->owner->types.types[ti].name;
         if (!n) return;
         mask = (unsigned)self->owner->types.tindexcap - 1;
-        h = ct_SymRows::type_index_hash(n) & mask;
+        h = SymRows::type_index_hash(n) & mask;
         for (k = 0; k < (unsigned)self->owner->types.tindexcap; k++) {
             if (self->owner->types.tindex[(h + k) & mask] == 0) {
                 self->owner->types.tindex[(h + k) & mask] = ti + 1;
@@ -2126,7 +2126,7 @@ impl TypeOps for TypeTable {
        a row block either grows or stays put. */
     int ensure_type_capacity(int need)
     {
-        if (ct_SymRows::rows_ensure((void **)&self->owner->types.types, &self->owner->types.typecap, need,
+        if (SymRows::rows_ensure((void **)&self->owner->types.types, &self->owner->types.typecap, need,
                             (int)sizeof(*self->owner->types.types), MAX_TYPES) != 0)
             return self->owner->cnames.fail("out of memory");
         return 0;
@@ -2182,7 +2182,7 @@ impl NameOps for BareTable {
        128-row size to the formal ceiling (S1a-0 C2o). */
     int ensure_bare_capacity(int need)
     {
-        if (ct_SymRows::rows_ensure((void **)&self->owner->bares.bares, &self->owner->bares.tbcap, need,
+        if (SymRows::rows_ensure((void **)&self->owner->bares.bares, &self->owner->bares.tbcap, need,
                             (int)sizeof(*self->owner->bares.bares), MAX_EXPORTED_TYPES) != 0)
             return self->owner->cnames.fail("out of memory");
         return 0;
@@ -2337,21 +2337,21 @@ impl NameOps for BareTable {
        CAP_LIMIT, and fail with the OOM message past that. */
     int ensure_alias_capacity(int need)
     {
-        if (ct_SymRows::rows_ensure((void **)&self->owner->imports.aliases, &self->owner->imports.aliascap, need,
+        if (SymRows::rows_ensure((void **)&self->owner->imports.aliases, &self->owner->imports.aliascap, need,
                             (int)sizeof(*self->owner->imports.aliases), MAX_IMPORT_ALIASES) != 0)
             return self->owner->cnames.fail("out of memory");
         return 0;
     }
     int ensure_type_alias_capacity(int need)
     {
-        if (ct_SymRows::rows_ensure((void **)&self->owner->aliases.taliases, &self->owner->aliases.taliascap, need,
+        if (SymRows::rows_ensure((void **)&self->owner->aliases.taliases, &self->owner->aliases.taliascap, need,
                             (int)sizeof(*self->owner->aliases.taliases), MAX_TYPE_ALIASES) != 0)
             return self->owner->cnames.fail("out of memory");
         return 0;
     }
     int ensure_global_type_alias_capacity(int need)
     {
-        if (ct_SymRows::rows_ensure((void **)&self->owner->aliases.gtaliases, &self->owner->aliases.gtaliascap, need,
+        if (SymRows::rows_ensure((void **)&self->owner->aliases.gtaliases, &self->owner->aliases.gtaliascap, need,
                             (int)sizeof(*self->owner->aliases.gtaliases), MAX_GLOBAL_TYPE_ALIASES) != 0)
             return self->owner->cnames.fail("out of memory");
         return 0;
@@ -2462,7 +2462,7 @@ impl TraitOps for AliasTable {
         }
         while (set->nrows < need) {
             memset(&p, 0, sizeof(p));
-            if (!set || ct_SymRows::rows_ensure((void **)&set->rows, &set->cap, set->nrows + 1, (int)sizeof(*set->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            if (!set || SymRows::rows_ensure((void **)&set->rows, &set->cap, set->nrows + 1, (int)sizeof(*set->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
             set->rows[set->nrows++] = p;
         }
         return 0;
@@ -2484,7 +2484,7 @@ impl TraitOps for AliasTable {
         }
         while (t[ti].fset->nrows < need) {
             memset(&z, 0, sizeof(z));
-            if (!t[ti].fset || ct_SymRows::rows_ensure((void **)&t[ti].fset->rows, &t[ti].fset->cap, t[ti].fset->nrows + 1, (int)sizeof(*t[ti].fset->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            if (!t[ti].fset || SymRows::rows_ensure((void **)&t[ti].fset->rows, &t[ti].fset->cap, t[ti].fset->nrows + 1, (int)sizeof(*t[ti].fset->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
             t[ti].fset->rows[t[ti].fset->nrows++] = z;
         }
         return 0;
@@ -2511,7 +2511,7 @@ impl TraitOps for AliasTable {
             return self->owner->cnames.fail("a generic trait instance must be created in its owner unit");
         /* `Iter<char *>` and `Iter<char*>` must land on the same row. Nested
            instances keep their source-canonical spelling (`Vec<int>`). */
-        enc = ct_TypeInstNs::inst_encode_text(tname, nargs, args);
+        enc = TypeInstNs::inst_encode_text(tname, nargs, args);
         if (!enc) return self->owner->cnames.fail("out of memory");
         ni = self->find_trait(enc);
         if (ni >= 0) {
@@ -2544,14 +2544,14 @@ impl TraitOps for AliasTable {
         self->owner->adt.traits[ni].tmpl = ti;
         self->owner->adt.traits[ni].ntparams = 0;
         self->owner->adt.traits[ni].nargs = nargs;
-        self->owner->adt.traits[ni].carg = ct_TypeInstNs::rows_reserve(self->owner->adt.traits[ni].carg,
+        self->owner->adt.traits[ni].carg = TypeInstNs::rows_reserve(self->owner->adt.traits[ni].carg,
                                                 self->owner->adt.traits[ni].cacap,
                                                 nargs, &self->owner->adt.traits[ni].cacap);
         if ((nargs > 0 && !self->owner->adt.traits[ni].carg)
             || self->owner->adt.traits[ni].cacap < nargs)
             return self->owner->cnames.fail("out of memory");
         for (pi = 0; pi < nargs; pi++)
-            if (ct_TypeInstNs::row_set(self->owner->adt.traits[ni].carg, pi,
+            if (TypeInstNs::row_set(self->owner->adt.traits[ni].carg, pi,
                            args && args[pi] ? args[pi] : "") != 0)
                 return self->owner->cnames.fail("out of memory");
         /* The instance owns its signatures: grow its own block and copy the
@@ -2588,14 +2588,14 @@ impl TraitOps for AliasTable {
                2000-byte argument is not cut at a MAX_TEXT scratch row. */
             for (pi = 0; pi < nargs; pi++) {
                 const char *sub = cargs && cargs[pi] ? cargs[pi] : "";
-                const char *nret = ct_TypeTextNs::generic_subst_text(self->owner->adt.traits[ni].m[mi].ret,
+                const char *nret = TypeTextNs::generic_subst_text(self->owner->adt.traits[ni].m[mi].ret,
                                                          self->owner->adt.traits[ti].tparam[pi], sub);
                 if (!nret) return self->owner->cnames.fail("out of memory");
                 self->owner->adt.traits[ni].m[mi].ret = nret;
                 for (pk = 0; pk < self->owner->adt.traits[ni].m[mi].nparams; pk++) {
                     const char *pt = self->owner->adt.traits[ni].m[mi].type_at(pk);
                     int ann = self->owner->adt.traits[ni].m[mi].ann_at(pk);
-                    const char *ntype = ct_TypeTextNs::generic_subst_text(
+                    const char *ntype = TypeTextNs::generic_subst_text(
                         pt, self->owner->adt.traits[ti].tparam[pi], sub);
                     if (!ntype) return self->owner->cnames.fail("out of memory");
                     self->owner->adt.traits[ni].m[mi].set_param(pk, ntype, ann);
@@ -2618,9 +2618,9 @@ impl TraitOps for AliasTable {
                     const char *a, *b;
                     if (!self->owner->adt.traits[ni].m[mi].pset
                         || !self->owner->adt.traits[ni].m[mj].pset) { same = 0; break; }
-                    a = ct_TypeInstNs::type_key_low(
+                    a = TypeInstNs::type_key_low(
                         self->owner->adt.traits[ni].m[mi].type_at(mk));
-                    b = ct_TypeInstNs::type_key_low(
+                    b = TypeInstNs::type_key_low(
                         self->owner->adt.traits[ni].m[mj].type_at(mk));
                     if (!a || !b) { same = 0; break; }
                     if (strcmp(a, b) != 0) { same = 0; break; }
@@ -2663,7 +2663,7 @@ impl TraitOps for AliasTable {
         tname = source::InternNs::intern_len(use, (int)nl);
         if (!tname) return -1;
         if (nargs < 1) return -1;
-        enc = ct_TypeInstNs::inst_encode_text(tname, nargs, args);
+        enc = TypeInstNs::inst_encode_text(tname, nargs, args);
         if (!enc) return -1;
         ni = self->find_trait(enc);
         if (ni < 0 && owner >= 0)
@@ -2685,7 +2685,7 @@ impl MethOps for ImportAliasTable {
         int i, k;
         (void)self;
 
-        ct_TypeTextNs::meth_host_key(host, key, sizeof key);
+        TypeTextNs::meth_host_key(host, key, sizeof key);
         if (!key[0] || !name[0]) return 0;
         i = -1;
         for (k = 0; k < self->owner->adt.nmeth; k++)
@@ -2719,7 +2719,7 @@ impl MethOps for ImportAliasTable {
         char key[160];
         int i;
 
-        ct_TypeTextNs::meth_host_key(host, key, sizeof key);
+        TypeTextNs::meth_host_key(host, key, sizeof key);
         for (i = 0; i < self->owner->adt.nmeth; i++) {
             size_t hl = strlen(self->owner->adt.meth[i].host);
             int hit = strcmp(self->owner->adt.meth[i].host, key) == 0;
@@ -2739,7 +2739,7 @@ impl MethOps for ImportAliasTable {
         int i, k;
         (void)self;
 
-        ct_TypeTextNs::meth_host_key(host, key, sizeof key);
+        TypeTextNs::meth_host_key(host, key, sizeof key);
         for (i = 0; i < self->owner->adt.nmeth; i++) {
             size_t hl = strlen(self->owner->adt.meth[i].host);
             int hit = strcmp(self->owner->adt.meth[i].host, key) == 0;
@@ -2895,7 +2895,7 @@ impl StructOps for AdtTable {
             return -1;
         }
         mask = (unsigned)self->owner->adt.sindexcap - 1;
-        h = ct_SymRows::type_index_hash(name) & mask;
+        h = SymRows::type_index_hash(name) & mask;
         for (k = 0; k < (unsigned)self->owner->adt.sindexcap; k++) {
             int e = self->owner->adt.sindex[(h + k) & mask];
             if (e == 0) return -1;
@@ -2928,7 +2928,7 @@ impl StructOps for AdtTable {
         n = self->struct_at(si)->name;
         if (!n) return;
         mask = (unsigned)self->owner->adt.sindexcap - 1;
-        h = ct_SymRows::type_index_hash(n) & mask;
+        h = SymRows::type_index_hash(n) & mask;
         for (k = 0; k < (unsigned)self->owner->adt.sindexcap; k++) {
             if (self->owner->adt.sindex[(h + k) & mask] == 0) {
                 self->owner->adt.sindex[(h + k) & mask] = si + 1;
@@ -3013,7 +3013,7 @@ impl StructOps for AdtTable {
         }
         while (self->owner->adt.stab->nrows < need) {
             z = g_structdef_template;
-            if (!self->owner->adt.stab || ct_SymRows::rows_ensure((void **)&self->owner->adt.stab->rows, &self->owner->adt.stab->cap, self->owner->adt.stab->nrows + 1, (int)sizeof(*self->owner->adt.stab->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            if (!self->owner->adt.stab || SymRows::rows_ensure((void **)&self->owner->adt.stab->rows, &self->owner->adt.stab->cap, self->owner->adt.stab->nrows + 1, (int)sizeof(*self->owner->adt.stab->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
             self->owner->adt.stab->rows[self->owner->adt.stab->nrows++] = z;
         }
         return 0;
@@ -3036,7 +3036,7 @@ impl StructOps for AdtTable {
         }
         while (r->fset->nrows < need) {
             memset(&z, 0, sizeof(z));
-            if (!r->fset || ct_SymRows::rows_ensure((void **)&r->fset->rows, &r->fset->cap, r->fset->nrows + 1, (int)sizeof(*r->fset->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            if (!r->fset || SymRows::rows_ensure((void **)&r->fset->rows, &r->fset->cap, r->fset->nrows + 1, (int)sizeof(*r->fset->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
             r->fset->rows[r->fset->nrows++] = z;
         }
         return 0;
@@ -3084,13 +3084,13 @@ impl StructOps for AdtTable {
         int a;
 
         if (!spelling || !spelling[0]) return -1;
-        raw = ct_TypeTextNs::adt_strip_text(spelling);
+        raw = TypeTextNs::adt_strip_text(spelling);
         if (!raw || !raw[0]) return -1;
         a = self->owner->registries.adt.ct_adt_find(raw);
         if (a >= 0) return a;
         rn = self->owner->bares.resolve_type_text(raw);
         if (rn && rn[0] && strcmp(rn, raw) != 0) {
-            base = ct_TypeTextNs::adt_strip_text(rn);
+            base = TypeTextNs::adt_strip_text(rn);
             if (base) {
                 a = self->owner->registries.adt.ct_adt_find(base);
                 if (a >= 0) return a;
@@ -3099,7 +3099,7 @@ impl StructOps for AdtTable {
         /* a typedef alias records `struct <tag>` as its target (F1) */
         tgt = self->owner->types.type_target_text(raw);
         if (tgt) {
-            base = ct_TypeTextNs::adt_strip_text(tgt);
+            base = TypeTextNs::adt_strip_text(tgt);
             if (base) {
                 a = self->owner->registries.adt.ct_adt_find(base);
                 if (a >= 0) return a;
@@ -3108,7 +3108,7 @@ impl StructOps for AdtTable {
         if (rn && rn[0] && strcmp(rn, raw) != 0) {
             tgt = self->owner->types.type_target_text(rn);
             if (tgt) {
-                base = ct_TypeTextNs::adt_strip_text(tgt);
+                base = TypeTextNs::adt_strip_text(tgt);
                 if (base) {
                     a = self->owner->registries.adt.ct_adt_find(base);
                     if (a >= 0) return a;
@@ -3180,7 +3180,7 @@ impl FnOps for FnRegistry {
             memset(&z, 0, sizeof(z));
             z.body = -1;            /* Phase 26: no definition node yet */
             z.attr = -1;            /* no GNU attribute yet */
-            if (!self->owner->fns.ftab || ct_SymRows::rows_ensure((void **)&self->owner->fns.ftab->rows, &self->owner->fns.ftab->cap, self->owner->fns.ftab->nrows + 1, (int)sizeof(*self->owner->fns.ftab->rows), 8) != 0) return -1;
+            if (!self->owner->fns.ftab || SymRows::rows_ensure((void **)&self->owner->fns.ftab->rows, &self->owner->fns.ftab->cap, self->owner->fns.ftab->nrows + 1, (int)sizeof(*self->owner->fns.ftab->rows), 8) != 0) return -1;
             self->owner->fns.ftab->rows[self->owner->fns.ftab->nrows++] = z;
         }
         return 0;
@@ -3265,7 +3265,7 @@ impl FnOps for FnRegistry {
         }
         while (r->pset->nrows < need) {
             memset(&p, 0, sizeof(p));
-            if (!r->pset || ct_SymRows::rows_ensure((void **)&r->pset->rows, &r->pset->cap, r->pset->nrows + 1, (int)sizeof(*r->pset->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
+            if (!r->pset || SymRows::rows_ensure((void **)&r->pset->rows, &r->pset->cap, r->pset->nrows + 1, (int)sizeof(*r->pset->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
             r->pset->rows[r->pset->nrows++] = p;
         }
         return 0;
@@ -3339,7 +3339,7 @@ impl CNameOps for CNameTable {
         n = self->owner->cnames.cnames[ci].cname;
         if (!n) return;
         mask = (unsigned)self->owner->cnames.cindexcap - 1;
-        h = ct_SymRows::type_index_hash(n) & mask;
+        h = SymRows::type_index_hash(n) & mask;
         for (k = 0; k < (unsigned)self->owner->cnames.cindexcap; k++) {
             if (self->owner->cnames.cindex[(h + k) & mask] == 0) {
                 self->owner->cnames.cindex[(h + k) & mask] = ci + 1;
@@ -3380,7 +3380,7 @@ impl CNameOps for CNameTable {
             if (self->cname_reindex() != 0) return self->fail("out of memory");
         }
         mask = (unsigned)self->owner->cnames.cindexcap - 1;
-        h = ct_SymRows::type_index_hash(cname) & mask;
+        h = SymRows::type_index_hash(cname) & mask;
         for (k = 0; k < (unsigned)self->owner->cnames.cindexcap; k++) {
             int e = self->owner->cnames.cindex[(h + k) & mask];
             if (e == 0) break;
@@ -3689,7 +3689,7 @@ impl TypeAliasOps for AliasExport {
         char *buf = 0;
         int cap = 0;
         const char *pooled;
-        if (source::ct_TextNs::init(&buf, &cap, 64) != 0)
+        if (source::TextNs::init(&buf, &cap, 64) != 0)
             return self->owner->cnames.fail("out of memory");
         while (text[i]) {
             unsigned char c = (unsigned char)text[i];
@@ -3701,17 +3701,17 @@ impl TypeAliasOps for AliasExport {
                 if (!tok) goto oom;
                 if (after_tag) {
                     after_tag = 0;
-                    if (source::ct_TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
+                    if (source::TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
                 } else if (strcmp(tok, "struct") == 0 || strcmp(tok, "enum") == 0
                            || strcmp(tok, "union") == 0) {
                     after_tag = 1;
-                    if (source::ct_TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
+                    if (source::TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
                 } else {
                     if (self->expand_type_alias_text(tok, &rep) != 0) {
-                        source::ct_TextNs::release(&buf, &cap);
+                        source::TextNs::release(&buf, &cap);
                         return -1;
                     }
-                    if (source::ct_TextNs::cat(&buf, &cap, rep) != 0) goto toolong;
+                    if (source::TextNs::cat(&buf, &cap, rep) != 0) goto toolong;
                 }
                 continue;
             }
@@ -3719,21 +3719,21 @@ impl TypeAliasOps for AliasExport {
                 char one[2];
                 one[0] = text[i];
                 one[1] = 0;
-                if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto toolong;
+                if (source::TextNs::cat(&buf, &cap, one) != 0) goto toolong;
                 i++;
                 if (c != ' ' && c != '\t' && c != '\n' && c != '\r') after_tag = 0;
             }
         }
         pooled = source::InternNs::intern(buf);
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         if (!pooled) return self->owner->cnames.fail("out of memory");
         *out = pooled;
         return 0;
         toolong:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return self->owner->cnames.fail("type alias is too long");
         oom:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return self->owner->cnames.fail("out of memory");
     }
 
@@ -3774,7 +3774,7 @@ impl TypeAliasOps for AliasExport {
 
 
 
-impl ct_SymRows {
+impl SymRows {
     pub static void free_char_rows(char **rows, int cap)
     {
         int i;
@@ -3799,7 +3799,7 @@ impl ct_SymRows {
     }
 }
 
-impl ct_SymRows {
+impl SymRows {
     pub static int impl_tparam(struct StructImpl *t, const char *pat)
     {
         int i;
@@ -3937,9 +3937,9 @@ impl TmplOps for TmplReg {
         t[n].full = source::InternNs::intern(full);
         if (!t[n].full) return -1;
         t[n].ntparams = ntprm;
-        t[n].tparam = ct_TypeInstNs::rows_reserve(t[n].tparam, t[n].tcap, ntprm, &t[n].tcap);
+        t[n].tparam = TypeInstNs::rows_reserve(t[n].tparam, t[n].tcap, ntprm, &t[n].tcap);
         if (ntprm > 0 && (!t[n].tparam || t[n].tcap < ntprm)) return -1;
-        t[n].bound = ct_TypeInstNs::rows_reserve(t[n].bound, t[n].bcap, ntprm, &t[n].bcap);
+        t[n].bound = TypeInstNs::rows_reserve(t[n].bound, t[n].bcap, ntprm, &t[n].bcap);
         if (ntprm > 0 && (!t[n].bound || t[n].bcap < ntprm)) return -1;
         for (k = 0; k < ntprm; k++) {
             snprintf(t[n].tparam[k], MAX_TEXT, "%s", tparams && tparams[k] ? tparams[k] : "");
@@ -4048,14 +4048,14 @@ impl InstOps for InstReg {
         if (!t[n].tmpl) return -1;
         t[n].tmpl_row = row;
         t[n].nargs = nargs;
-        t[n].carg = ct_TypeInstNs::rows_reserve(t[n].carg, t[n].acap, nargs, &t[n].acap);
+        t[n].carg = TypeInstNs::rows_reserve(t[n].carg, t[n].acap, nargs, &t[n].acap);
         if (nargs > 0 && (!t[n].carg || t[n].acap < nargs)) return -1;
-        t[n].ctype = ct_TypeInstNs::rows_reserve(t[n].ctype, t[n].ccap, nargs, &t[n].ccap);
+        t[n].ctype = TypeInstNs::rows_reserve(t[n].ctype, t[n].ccap, nargs, &t[n].ccap);
         if (nargs > 0 && (!t[n].ctype || t[n].ccap < nargs)) return -1;
         for (k = 0; k < nargs; k++) {
-            if (ct_TypeInstNs::row_set(t[n].carg, k, args && args[k] ? args[k] : "") != 0)
+            if (TypeInstNs::row_set(t[n].carg, k, args && args[k] ? args[k] : "") != 0)
                 return -1;
-            if (ct_TypeInstNs::row_set(t[n].ctype, k, cargs && cargs[k] ? cargs[k] : "") != 0)
+            if (TypeInstNs::row_set(t[n].ctype, k, cargs && cargs[k] ? cargs[k] : "") != 0)
                 return -1;
         }
         t[n].owner = owner;
@@ -4081,13 +4081,13 @@ impl InstOps for InstReg {
         int need, nargs, found, k, j, nins, ok;
         struct StructInst *ins;
 
-        need = ct_TypeInstNs::inst_arg_count(in);
+        need = TypeInstNs::inst_arg_count(in);
         if (need <= 0) return -1;
-        args = ct_TypeInstNs::rows_reserve(0, 0, need, &acap);
+        args = TypeInstNs::rows_reserve(0, 0, need, &acap);
         if (!args || acap < need) return -1;
-        if (ct_TypeInstNs::inst_split(in, &name, &nargs, args, acap, &tail) != 0) return -1;
+        if (TypeInstNs::inst_split(in, &name, &nargs, args, acap, &tail) != 0) return -1;
         if (nargs <= 0) return -1;
-        enc = ct_TypeInstNs::inst_encode_text(name, nargs, args);
+        enc = TypeInstNs::inst_encode_text(name, nargs, args);
         if (!enc) return -1;
         found = self->ct_inst_find(enc);
         if (found < 0) {
@@ -4100,7 +4100,7 @@ impl InstOps for InstReg {
                 const char *senc;
                 if (!stps[sti].shadow || !stps[sti].cbase
                     || strcmp(stps[sti].name, name) != 0) continue;
-                senc = ct_TypeInstNs::inst_encode_text(stps[sti].cbase, nargs, args);
+                senc = TypeInstNs::inst_encode_text(stps[sti].cbase, nargs, args);
                 if (!senc) continue;
                 found = self->ct_inst_find(senc);
                 if (found >= 0) {
@@ -4120,7 +4120,7 @@ impl InstOps for InstReg {
                 if (strcmp(ins[k].tmpl, name) != 0 || ins[k].nargs != nargs) continue;
                 ok = 1;
                 for (j = 0; j < nargs; j++) {
-                    cc = ins[k].ctype[j] ? ct_TypeTextNs::type_canon_text(ins[k].ctype[j]) : 0;
+                    cc = ins[k].ctype[j] ? TypeTextNs::type_canon_text(ins[k].ctype[j]) : 0;
                     if (!ins[k].ctype[j] || !args[j] || !cc
                         || strcmp(cc, args[j]) != 0) {
                         ok = 0;
@@ -4156,24 +4156,24 @@ impl ImplOps for ImplReg {
     struct StructImpl *t = self->owner->registries.impl.ct_impls(&n);
 
     if (!t || ii < 0 || ii >= n || depth > 8) return 0;
-    pi = ct_SymRows::impl_tparam(&t[ii], pat);
+    pi = SymRows::impl_tparam(&t[ii], pat);
     if (pi >= 0) {
         if (set[pi]) return strcmp(vals[pi], cspell) == 0;
         set[pi] = 1;
         snprintf(vals[pi], MAX_TEXT, "%s", cspell);
         return 1;
     }
-    need = ct_TypeInstNs::inst_arg_count(pat);
+    need = TypeInstNs::inst_arg_count(pat);
     if (need <= 0) {
-        base = ct_TypeTextNs::impl_arg_canon(pat);
-        cbase = ct_TypeTextNs::impl_arg_canon(arg);
+        base = TypeTextNs::impl_arg_canon(pat);
+        cbase = TypeTextNs::impl_arg_canon(arg);
         if (!base || !cbase) return 0;
         return strcmp(base, cbase) == 0;
     }
-    pargs = ct_TypeInstNs::rows_reserve(0, 0, need, &pcap);
+    pargs = TypeInstNs::rows_reserve(0, 0, need, &pcap);
     if (!pargs || pcap < need) return 0;
-    if (!ct_TypeInstNs::impl_pat_split(pat, &name, pargs, pcap, &na)) return 0;
-    cbase = ct_TypeTextNs::impl_arg_canon(arg);
+    if (!TypeInstNs::impl_pat_split(pat, &name, pargs, pcap, &na)) return 0;
+    cbase = TypeTextNs::impl_arg_canon(arg);
     if (!cbase) return 0;
     ai = self->owner->registries.inst.ct_inst_find(cbase);
     if (ai < 0) return 0;
@@ -4265,10 +4265,10 @@ impl ImplOps for ImplReg {
         if (!t[n].tmpl) return -1;
         t[n].tmpl_row = row;
         t[n].ntparams = ntprm;
-        t[n].tparam = ct_TypeInstNs::rows_reserve(t[n].tparam, t[n].tcap, ntprm, &t[n].tcap);
+        t[n].tparam = TypeInstNs::rows_reserve(t[n].tparam, t[n].tcap, ntprm, &t[n].tcap);
         if (ntprm > 0 && (!t[n].tparam || t[n].tcap < ntprm)) return -1;
         t[n].nargs = nargs;
-        t[n].pat = ct_TypeInstNs::rows_reserve(t[n].pat, t[n].pcap, nargs, &t[n].pcap);
+        t[n].pat = TypeInstNs::rows_reserve(t[n].pat, t[n].pcap, nargs, &t[n].pcap);
         if (nargs > 0 && (!t[n].pat || t[n].pcap < nargs)) return -1;
         for (k = 0; k < ntprm; k++)
             snprintf(t[n].tparam[k], MAX_TEXT, "%s",
@@ -4307,7 +4307,7 @@ impl ImplOps for ImplReg {
         set = 0;
         rc = 0;
         if (nt > 0) {
-            vals = ct_TypeInstNs::rows_reserve(0, 0, nt, &vcap);
+            vals = TypeInstNs::rows_reserve(0, 0, nt, &vcap);
             set = (int *)calloc((size_t)nt, sizeof(*set));
             if (!vals || vcap < nt || !set) goto done;
         }
@@ -4321,7 +4321,7 @@ impl ImplOps for ImplReg {
     done:
         /* SH-140: both temporaries belong to this call, including the rows
            `ct_rows_reserve` already allocated when it stops short of `nt`. */
-        ct_SymRows::free_char_rows(vals, vcap);
+        SymRows::free_char_rows(vals, vcap);
         free(set);
         return rc;
     }
@@ -4346,7 +4346,7 @@ impl ImplOps for ImplReg {
         set = 0;
         rc = -1;
         if (nt > 0) {
-            vals = ct_TypeInstNs::rows_reserve(0, 0, nt, &vcap);
+            vals = TypeInstNs::rows_reserve(0, 0, nt, &vcap);
             set = (int *)calloc((size_t)nt, sizeof(*set));
             if (!vals || vcap < nt || !set) goto done;
         }
@@ -4365,7 +4365,7 @@ impl ImplOps for ImplReg {
     done:
         /* SH-140: same ownership as `ct_impl_matches`; `names`/`values` are
            the caller's rows and stay untouched. */
-        ct_SymRows::free_char_rows(vals, vcap);
+        SymRows::free_char_rows(vals, vcap);
         free(set);
         return rc;
     }
@@ -4639,7 +4639,7 @@ impl AdtOps for AdtReg {
             for (f = 0; f < a[tmpl].variants[v].nfields; f++) {
                 sub = a[tmpl].variants[v].fields[f].type;
                 for (k = 0; k < nargs; k++) {
-                    sub = ct_TypeTextNs::generic_subst_text(sub, a[tmpl].tparams[k],
+                    sub = TypeTextNs::generic_subst_text(sub, a[tmpl].tparams[k],
                                                 cargs && cargs[k] ? cargs[k] : "");
                     if (!sub) return -1;
                 }

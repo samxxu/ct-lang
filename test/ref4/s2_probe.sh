@@ -144,7 +144,7 @@ if ! grep -q 'ct_semantics_tc_is_iface_type\b' "$seed/TypeCheck.h" 2>/dev/null; 
 else
     bad "V3 TypeCheck.h still publishes the removed inference facade"
 fi
-if grep -q 'ct_semantics_ct_TypeInferIface_tc_is_iface_type' "$seed/TypeInfer.h" 2>/dev/null \
+if grep -q 'ct_semantics_TypeInferIface_tc_is_iface_type' "$seed/TypeInfer.h" 2>/dev/null \
    && ! grep -qE 'ct_semantics_tc_is_iface_type\b' "$seed/TypeInfer.h" 2>/dev/null; then
     ok "V3 TypeInfer.h publishes the companion method, not the bare free symbol"
 else

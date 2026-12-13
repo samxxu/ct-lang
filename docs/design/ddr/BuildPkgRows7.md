@@ -27,7 +27,7 @@ C 名映射：TirEntry -> TirEntry。
 类型：ct_TypeBuilder
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：value
-责任：TypeBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct ct_TbState *st。
+责任：TypeBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TbState *st。
 不变量：1 个字段由 TypeBuilder 方法写；外部只读。
 状态归属：TypeBuilder。
 生命周期：随 TypeBuilder；会话/行按入口或池管理。
@@ -38,7 +38,7 @@ C 名映射：TirEntry -> TirEntry。
 为什么是它：TypeBuilder 的职责单一，放在 TypeBuilder 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeBuilder。
-结构后果：字段保持：struct ct_TbState *st。
+结构后果：字段保持：struct TbState *st。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_TypeBuilder -> ct_TypeBuilder。
 

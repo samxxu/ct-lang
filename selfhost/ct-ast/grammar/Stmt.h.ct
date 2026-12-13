@@ -614,7 +614,7 @@ impl StmtAggOps for ct_StmtAgg {
             if (strchr(ft, '[') || strstr(ft, "Vec_") || strstr(ft, "Map_")
                 || strchr(ft, '*') || strchr(ft, '('))
                 return -1;
-            if (symbols::ct_TypeTextNs::is_string_value(ft)) continue;
+            if (symbols::TypeTextNs::is_string_value(ft)) continue;
             if (strcmp(ft, "Str") == 0 || strcmp(ft, "U16Str") == 0) return -1;
             /* an interface slot needs the vptr helper, and a struct-typed field is
                a value copy with its own ownership rules; both stay on the legacy
@@ -704,10 +704,10 @@ impl StmtAggOps for ct_StmtAgg {
                 e = h_e->wire.ex->slices.call_check->binding_convert(e, ft, source::PosNs::new(eline, ecol));
                 if (e < 0) return -1;
             }
-            actual = grammar::ct_TypeChkNs::chk_type_text(e, &is_zero);
+            actual = grammar::TypeChkNs::chk_type_text(e, &is_zero);
             if (actual) {
-                grammar::ct_TypeChkNs::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::PosNs::new(eline, ecol), 0);
-                if (grammar::ct_TypeChkNs::chk_assignable(ft, actual, is_zero, 1) != 0)
+                grammar::TypeChkNs::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::PosNs::new(eline, ecol), 0);
+                if (grammar::TypeChkNs::chk_assignable(ft, actual, is_zero, 1) != 0)
                     return -1;
             }
             v = h_e->wire.sup->ps_new_node( N_VAR);
@@ -1197,7 +1197,7 @@ impl StmtOwnOps for ct_StmtOwn {
         if (si < 0) return 0;
         for (fi = 0; fi < w11_adt_53->struct_at(si)->nfields; fi++)
             if (!w11_adt_53->struct_field_at(si, fi)->dims[0]
-                && symbols::ct_TypeTextNs::is_string_value(w11_adt_53->struct_field_at(si, fi)->type))
+                && symbols::TypeTextNs::is_string_value(w11_adt_53->struct_field_at(si, fi)->type))
                 return 1;
         return 0;
     }
@@ -1282,7 +1282,7 @@ impl StmtBraceOps for ct_StmtBrace {
         *out = "";
         if (n < 0) return 0;
         if ((*h_e->wire.arena->node(n)).kind != N_STR) return 0;
-        if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return 0;
+        if (source::TextNs::init(&buf, &cap, 32) != 0) return 0;
         s = ast::ct_StrPoolNs::strpool_at( (*h_e->wire.arena->node(n)).num);
         while (s[i]) {
             int c;
@@ -1333,19 +1333,19 @@ impl StmtBraceOps for ct_StmtBrace {
                 }
                 if (c == 0) {
                     *out = source::InternNs::intern(buf);
-                    source::ct_TextNs::release(&buf, &cap);
+                    source::TextNs::release(&buf, &cap);
                     return 1;           /* strcmp stops at the first NUL */
                 }
                 one[0] = (char)c;
                 one[1] = 0;
-                if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto fail;
+                if (source::TextNs::cat(&buf, &cap, one) != 0) goto fail;
             }
         }
         *out = source::InternNs::intern(buf);
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return 1;
     fail:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return 0;
     }
     int map_dup_key(int *keys, int count, int n, const char **disp, int *first)
@@ -1510,7 +1510,7 @@ impl StmtAssignOps for ct_StmtAssign {
                    copy; a function result (or `retain()`) is a move. */
                 if ((*h_e->wire.arena->node(n)).a >= 0
                     && (*h_e->wire.arena->node(n)).text3[0] == 0
-                    && symbols::ct_TypeTextNs::is_container(typebuf)
+                    && symbols::TypeTextNs::is_container(typebuf)
                     && (*h_e->wire.arena->node((*h_e->wire.arena->node(n)).a)).kind == N_VAR) {
                     struct ParseCtx *w11_ctx_132 = h_e->wire.sym->ctx();
                     int vi = w11_ctx_132->find_var((*h_e->wire.arena->node((*h_e->wire.arena->node(n)).a)).text2);
@@ -1525,8 +1525,8 @@ impl StmtAssignOps for ct_StmtAssign {
                    that provenance, so its later `release` is refused. An owning
                    initialiser (`from`, `{}`, `retain`, `pop`, a call result) leaves
                    the bit clear. */
-                if (symbols::ct_TypeTextNs::is_container(typebuf)
-                    || symbols::ct_TypeTextNs::is_string_value(typebuf)) {
+                if (symbols::TypeTextNs::is_container(typebuf)
+                    || symbols::TypeTextNs::is_string_value(typebuf)) {
                     struct ParseCtx *w11_ctx_134 = h_e->wire.sym->ctx();
                     int vi = w11_ctx_134->find_var(name);
                     if (vi >= 0) {
@@ -1540,7 +1540,7 @@ impl StmtAssignOps for ct_StmtAssign {
                            bit instead of re-deriving the provenance after the
                            parse-time scope is gone. */
                         if (w11_scope_135->var_at(vi)->cview
-                            && symbols::ct_TypeTextNs::is_container(typebuf))
+                            && symbols::TypeTextNs::is_container(typebuf))
                             (*h_e->wire.arena->node(n)).sflags |= 2;
                     }
                 }
@@ -1549,7 +1549,7 @@ impl StmtAssignOps for ct_StmtAssign {
                    remember the declaration and refuse at `func_end`. */
                 if (!h_e->decl.static_decl
                     && (*h_e->wire.arena->node(n)).text3[0] == 0
-                    && (symbols::ct_TypeTextNs::is_string_value(typebuf)
+                    && (symbols::TypeTextNs::is_string_value(typebuf)
                         || self->own->stmt_owning_struct(typebuf)))
                     h_e->slices.control->f_string_local = 1;
                     struct AdtTable *w11_adt_55 = h_e->wire.sym->adt();
@@ -1559,7 +1559,7 @@ impl StmtAssignOps for ct_StmtAssign {
                    an initialiser whose variables are gone by then. LANG-29 S2 / B3
                    follows the same rule for an owning ADT local (`Msg m = v.get(0)`). */
                 if ((*h_e->wire.arena->node(n)).text3[0] == 0
-                    && (symbols::ct_TypeTextNs::is_string_value(typebuf)
+                    && (symbols::TypeTextNs::is_string_value(typebuf)
                         || w11_adt_55->adt_from_type(typebuf) >= 0)
                     && h_e->wire.ex->expr_borrow_root(
                                                          (*h_e->wire.arena->node(n)).a))
@@ -1689,7 +1689,7 @@ impl StmtAssignOps for ct_StmtAssign {
                                 return diag::DiagBanner::sem_error(source::PosNs::new(bl, bc),
                                     "an aggregate initializer with a method call is not supported yet; assign each field after the declaration",
                                     PsUtilNs::path());
-                            if (grammar::ct_TypeChkNs::chk_brace_init(typebuf, raw, source::PosNs::new(bl, bc)) != 0)
+                            if (grammar::TypeChkNs::chk_brace_init(typebuf, raw, source::PosNs::new(bl, bc)) != 0)
                                 return -1;
                             /* REV F10: the `{` source column for the template scan. */
                             (*h_e->wire.arena->node(e)).attr = bc;
@@ -2031,10 +2031,10 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         if (((h_e->wire.ex->modes.types_mode && *h_e->wire.ex->modes.types_mode)
              || diag::ct_DiagCfg::class_assign()) && tt[0]) {
             int is_zero = 0;
-            const char *out = grammar::ct_TypeChkNs::chk_type_text(rhs, &is_zero);
+            const char *out = grammar::TypeChkNs::chk_type_text(rhs, &is_zero);
             if (out) {
-                grammar::ct_TypeChkNs::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::PosNs::new(rline, rcol), 0);
-                if (grammar::ct_TypeChkNs::chk_assignable(tt, out, is_zero, 2) != 0) return -1;
+                grammar::TypeChkNs::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::PosNs::new(rline, rcol), 0);
+                if (grammar::TypeChkNs::chk_assignable(tt, out, is_zero, 2) != 0) return -1;
             }
         }
         struct AliasTable *w11_aliases_58 = h_e->wire.sym->aliases()->table;
@@ -2068,8 +2068,8 @@ impl StmtAssignBodyOps for ct_StmtAssign {
                only way to hold a value). */
             if (vi >= 0) w11_scope_166->var_at(vi)->initialized = 1;
             if (vi >= 0
-                && (symbols::ct_TypeTextNs::is_container(w11_scope_166->var_at(vi)->type)
-                    || symbols::ct_TypeTextNs::is_string_value(w11_scope_166->var_at(vi)->type)))
+                && (symbols::TypeTextNs::is_container(w11_scope_166->var_at(vi)->type)
+                    || symbols::TypeTextNs::is_string_value(w11_scope_166->var_at(vi)->type)))
                 w11_scope_166->var_at(vi)->cview =
                     h_e->wire.ex->expr_borrow_root( rhs);
             /* Phase 31 S23b (L31-23): rebinding a view follows the source. */
@@ -2080,7 +2080,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         /* PH-80 SH-102 (D-013 §3): the same provenance fact for a string
            handle assignment, whichever place the target names. LANG-29 S2 /
            B3 repeats it for an owning ADT target. */
-        if ((symbols::ct_TypeTextNs::is_string_value(tt)
+        if ((symbols::TypeTextNs::is_string_value(tt)
              || w11_adt_59->adt_from_type(tt) >= 0)
             && h_e->wire.ex->expr_borrow_root( rhs))
             (*h_e->wire.arena->node(n)).sflags |= 2;
@@ -2369,14 +2369,14 @@ impl StmtSpecialOps for ct_StmtSpecial {
                     return -1;
             } else {
                 int is_zero = 0;
-                const char *out = grammar::ct_TypeChkNs::chk_type_text(e, &is_zero);
+                const char *out = grammar::TypeChkNs::chk_type_text(e, &is_zero);
                 if (out) {
-                    grammar::ct_TypeChkNs::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::PosNs::new(eline, ecol), 0);
+                    grammar::TypeChkNs::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::PosNs::new(eline, ecol), 0);
                     if (is_err) {
-                        if (grammar::ct_TypeChkNs::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
+                        if (grammar::TypeChkNs::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
                                                      is_zero, 7) != 0)
                             return -1;
-                    } else if (grammar::ct_TypeChkNs::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
+                    } else if (grammar::TypeChkNs::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
                                                         is_zero, 3) != 0)
                         return -1;
                 }
@@ -2418,7 +2418,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
         /* PH-80 SH-102 (D-013 §3): handing back a borrowed string view as
            an owning handle needs a retain; the emitter reads this bit. */
         if (e >= 0
-            && symbols::ct_TypeTextNs::is_string_value(h_e->wire.sym->ctx()->ret_type)
+            && symbols::TypeTextNs::is_string_value(h_e->wire.sym->ctx()->ret_type)
             && h_e->wire.ex->expr_borrow_root( e))
             (*h_e->wire.arena->node(s)).sflags |= 2;
         if (PsLeakNs::leak_active() && self->own->borrow_escape(e, rline) != 0)
@@ -3010,7 +3010,7 @@ impl StmtOps for Stmt {
                     int yz = 0;
                     const char *ytp;
                     if (self->wire.sup->ps_expr_type_text( ye, &ytp) != 0) {
-                        ytp = grammar::ct_TypeChkNs::chk_type_text(ye, &yz);
+                        ytp = grammar::TypeChkNs::chk_type_text(ye, &yz);
                         if (!ytp) {
                             self->wire.sup->ps_pop_scope();
                             self->slices.match->in_match_arm = save_in_match_arm;
@@ -3628,7 +3628,7 @@ impl StmtDeclNodeOps for Stmt {
             return "";
         }
         p = save;
-        if (source::ct_TextNs::cat(&acc, &cap, qn) != 0) { free(acc); return ""; }
+        if (source::TextNs::cat(&acc, &cap, qn) != 0) { free(acc); return ""; }
         for (;;) {
             const char *s;
             const char *seg;
@@ -3641,8 +3641,8 @@ impl StmtDeclNodeOps for Stmt {
                    || (*p >= '0' && *p <= '9') || *p == '_') p++;
             if (p == s) break;
             seg = source::InternNs::intern_len(s, (int)(p - s));
-            if (!seg || source::ct_TextNs::cat(&acc, &cap, "_") != 0
-                || source::ct_TextNs::cat(&acc, &cap, seg) != 0) {
+            if (!seg || source::TextNs::cat(&acc, &cap, "_") != 0
+                || source::TextNs::cat(&acc, &cap, seg) != 0) {
                 free(acc);
                 return "";
             }
@@ -3714,7 +3714,7 @@ impl StmtDeclNodeOps for Stmt {
         tname = source::InternNs::intern_len(self->wire.stream.text_ptr(),
                                       self->wire.stream.text_len());
         if (!tname) return self->wire.sup->ps_fail( "out of memory");
-        if (source::ct_TextNs::cat(&spell, &scap, tname) != 0) {
+        if (source::TextNs::cat(&spell, &scap, tname) != 0) {
             free(spell);
             return self->wire.sup->ps_fail( "out of memory");
         }
@@ -3729,8 +3729,8 @@ impl StmtDeclNodeOps for Stmt {
             }
             seg = source::InternNs::intern_len(self->wire.stream.text_ptr(),
                                         self->wire.stream.text_len());
-            if (!seg || source::ct_TextNs::cat(&spell, &scap, "::") != 0
-                || source::ct_TextNs::cat(&spell, &scap, seg) != 0) {
+            if (!seg || source::TextNs::cat(&spell, &scap, "::") != 0
+                || source::TextNs::cat(&spell, &scap, seg) != 0) {
                 free(spell);
                 return self->wire.sup->ps_fail( "out of memory");
             }
@@ -3764,7 +3764,7 @@ impl StmtDeclNodeOps for Stmt {
         icol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         e = self->wire.ex->parse_expr();
         if (e < 0) return -1;
-        ity = grammar::ct_TypeChkNs::chk_type_text(e, &is_zero);
+        ity = grammar::TypeChkNs::chk_type_text(e, &is_zero);
         host = self->stmt_type_class_host(tc, ity, &nhosts);
         if (!host || !host[0]) {
             if (nhosts == 0)
@@ -3776,7 +3776,7 @@ impl StmtDeclNodeOps for Stmt {
         if (ity && ity[0]
             && ((self->wire.ex->modes.types_mode && *self->wire.ex->modes.types_mode)
                 || diag::ct_DiagCfg::class_assign()))
-            if (grammar::ct_TypeChkNs::chk_assignable(host, ity, is_zero, 1) != 0) return -1;
+            if (grammar::TypeChkNs::chk_assignable(host, ity, is_zero, 1) != 0) return -1;
         n = self->wire.sup->ps_new_node( N_DECL);
         if (n < 0) return -1;
         (*self->wire.arena->node(n)).text = source::InternNs::intern(host);
@@ -4012,10 +4012,10 @@ impl StmtDeclNodeOps for Stmt {
                     if ((self->wire.ex->modes.types_mode && *self->wire.ex->modes.types_mode)
                         || diag::ct_DiagCfg::class_assign()) {
                         int is_zero = 0;
-                        const char *out = grammar::ct_TypeChkNs::chk_type_text(e, &is_zero);
+                        const char *out = grammar::TypeChkNs::chk_type_text(e, &is_zero);
                         if (out) {
                             int array_lit_ok;
-                            grammar::ct_TypeChkNs::chk_pos_set(&self->wire.ex->slices.static_type->pos, source::PosNs::new(eline, ecol), 0);
+                            grammar::TypeChkNs::chk_pos_set(&self->wire.ex->slices.static_type->pos, source::PosNs::new(eline, ecol), 0);
                             /* PH-68-R1: an array declarator keeps its dimension
                                in text3, not in typebuf, so `char s[] = "x"` used
                                to compare `char` against `char *`. Accept a
@@ -4025,7 +4025,7 @@ impl StmtDeclNodeOps for Stmt {
                                 && (strcmp(out, "char *") == 0
                                     || strcmp(out, "const char *") == 0);
                             if (!array_lit_ok
-                                && grammar::ct_TypeChkNs::chk_assignable(typebuf, out, is_zero, 1) != 0)
+                                && grammar::TypeChkNs::chk_assignable(typebuf, out, is_zero, 1) != 0)
                                 return -1;
                         }
                     }
@@ -4087,7 +4087,7 @@ impl StmtDeclNodeOps for Stmt {
         {
             int z = 0;
             if (b < 0) return 0;
-            ty = grammar::ct_TypeChkNs::chk_type_text(b, &z);
+            ty = grammar::TypeChkNs::chk_type_text(b, &z);
             if (!ty) return 0;
         }
         p = ty;
@@ -4372,11 +4372,11 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
     g_special.own = &g_own;
     g_special.brace = &g_brace;
     g_special.assign = &g_assign;
-    g_stmt.slices.uninit = ct_StmtUninitNs::host();
+    g_stmt.slices.uninit = StmtUninitNs::host();
     g_stmt.slices.uninit->e = &g_stmt;
     g_stmt.slices.control = StmtControlNs::host();
     g_stmt.slices.control->e = &g_stmt;
-    g_stmt.slices.switch_ = ct_StmtSwitchNs::host();
+    g_stmt.slices.switch_ = StmtSwitchNs::host();
     g_stmt.slices.switch_->e = &g_stmt;
     g_stmt.slices.loop = StmtLoopNs::host();
     g_stmt.slices.loop->e = &g_stmt;

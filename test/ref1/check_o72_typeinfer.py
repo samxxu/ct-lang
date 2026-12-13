@@ -28,11 +28,11 @@ CAP = 12
 #      + 12 node + 4 node-extra.
 COMPANIONS = {
     "ct_TypeInfer": 9,
-    "ct_TypeInferQuery": 8,
-    "ct_TypeInferIface": 6,
-    "ct_TypeInferBox": 3,
-    "ct_TypeInferNode": 12,
-    "ct_TypeInferNodeExtra": 4,
+    "TypeInferQuery": 8,
+    "TypeInferIface": 6,
+    "TypeInferBox": 3,
+    "TypeInferNode": 12,
+    "TypeInferNodeExtra": 4,
 }
 
 

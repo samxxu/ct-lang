@@ -2,11 +2,11 @@
 module = "semantics"
 owns = ["BuildChecks.h.ct", "DiagApi.h.ct", "Memory.h.ct", "ParseBoundary.h.ct", "OwnershipPlanner.h.ct", "TraitSlot.h.ct", "TypeCheck.h.ct", "TypeInfer.h.ct", "TypeInitRewrite.h.ct", "ParseEntry.h.ct", "CheckEntry.h.ct"]
 types = ["BuildChecks", "DiagApi", "ParseBoundary", "BndCfg", "BndUnit", "BndScan", "BndImports", "BndTables", "TraitSlot", "TypeCheck", "TypeInfer", "TypeInitRewrite",
- "ct_TypeInfer", "ct_TypeInferBox", "ct_TypeInferIface",
- "ct_TypeInferNode", "ct_TypeInferNodeExtra", "ct_TypeInferQuery", "FldSnap", "Memory", "OwnTable", "LeakState", "OwnDecision", "OwnPlaceKind", "OwnPlanner",
+ "ct_TypeInfer", "TypeInferBox", "TypeInferIface",
+ "TypeInferNode", "TypeInferNodeExtra", "TypeInferQuery", "FldSnap", "Memory", "OwnTable", "LeakState", "OwnDecision", "OwnPlaceKind", "OwnPlanner",
  "OwnRecHost", "OwnRows", "OwnRowsPush", "OwnSession",
  "OwnBlock", "OwnText", "OwnType", "OwnDecl",
- "OwnRet", "OwnFind", "OwnClass", "ParseEntry", "PeEntry", "CheckEntry", "CheckOpts", "CheckPoint", "StrRetain", "ct_OwnHost", "sb_block_row", "sb_field_row", "sb_live_row", "sb_local_row", "DiagApiNs", "DiagWarnNs", "ct_TypeInitRewriteNs", "ct_BuildChecksAbiNs", "ct_BuildChecksNs"]
+ "OwnRet", "OwnFind", "OwnClass", "ParseEntry", "PeEntry", "CheckEntry", "CheckOpts", "CheckPoint", "StrRetain", "ct_OwnHost", "sb_block_row", "sb_field_row", "sb_live_row", "sb_local_row", "DiagApiNs", "DiagWarnNs", "TypeInitRewriteNs", "ct_BuildChecksAbiNs", "ct_BuildChecksNs"]
 exports = ["CheckEntry", "OwnPlaceKind", "OwnClass"]
 deps = ["ast", "diag", "grammar", "lex", "program", "source", "symbols"]
 rows = ["ct_OwnHost"]

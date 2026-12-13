@@ -20,14 +20,14 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
-struct source_ct_TextNs;
+struct source_TextNs;
 struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
-struct symbols_ct_TypeTextNs;
-struct symbols_ct_TypeInstNs;
+struct symbols_TypeTextNs;
+struct symbols_TypeInstNs;
 struct source_Pos;
 struct source_PosNs;
-struct symbols_ct_SymRows;
+struct symbols_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -87,7 +87,7 @@ struct program_MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
-struct lex_ct_TsSnap;
+struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
@@ -131,7 +131,7 @@ struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
-struct grammar_ct_TypeChkNs;
+struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -204,11 +204,11 @@ struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
 struct semantics_ct_TypeInfer;
-struct semantics_ct_TypeInferIface;
-struct semantics_ct_TypeInferBox;
-struct semantics_ct_TypeInferNode;
-struct semantics_ct_TypeInferNodeExtra;
-struct semantics_ct_TypeInferQuery;
+struct semantics_TypeInferIface;
+struct semantics_TypeInferBox;
+struct semantics_TypeInferNode;
+struct semantics_TypeInferNodeExtra;
+struct semantics_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
@@ -270,7 +270,7 @@ struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
 struct grammar_StmtSlices;
-struct grammar_ct_StmtWire;
+struct grammar_StmtWire;
 struct grammar_StmtJump;
 struct grammar_StmtDecl;
 struct grammar_StmtDeferNs;
@@ -281,9 +281,9 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
 struct grammar_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
+struct grammar_StmtSwitchNs;
 struct grammar_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
+struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -297,7 +297,7 @@ struct grammar_ct_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
-struct semantics_ct_TypeInitRewriteNs;
+struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
@@ -416,7 +416,7 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
-struct tir_ct_TbState;
+struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
@@ -538,53 +538,53 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-void ct_grammar_ct_TypeChkNs_chk_bind(struct grammar_ChkHost * host);
-void ct_grammar_ct_TypeChkNs_chk_pos_set(struct grammar_ChkPos * p, struct source_Pos srcpos, int arg);
-void ct_grammar_ct_TypeChkNs_chk_set_arg(struct grammar_ChkPos * p, int arg);
-int ct_grammar_ct_TypeChkNs_chk_pos_line(struct grammar_ChkPos * p);
-int ct_grammar_ct_TypeChkNs_chk_pos_col(struct grammar_ChkPos * p);
-int ct_grammar_ct_TypeChkNs_chk_pos_arg(struct grammar_ChkPos * p);
-int ct_grammar_ct_TypeChkNs_chk_type(int n, char * out, int cap, int * is_zero);
-const char * ct_grammar_ct_TypeChkNs_chk_type_text(int n, int * is_zero);
-int ct_grammar_ct_TypeChkNs_chk_assignable(const char * formal, const char * actual, int is_zero, int diag);
-int ct_grammar_ct_TypeChkNs_chk_mcall_args(const char * ibase, const char * fname, int args);
-int ct_grammar_ct_TypeChkNs_chk_callptr_args(const char * ftype, const char * callee, int args, struct source_Pos srcpos);
-int ct_grammar_ct_TypeChkNs_chk_brace_init(const char * type, const char * raw, struct source_Pos srcpos);
+void ct_grammar_TypeChkNs_chk_bind(struct grammar_ChkHost * host);
+void ct_grammar_TypeChkNs_chk_pos_set(struct grammar_ChkPos * p, struct source_Pos srcpos, int arg);
+void ct_grammar_TypeChkNs_chk_set_arg(struct grammar_ChkPos * p, int arg);
+int ct_grammar_TypeChkNs_chk_pos_line(struct grammar_ChkPos * p);
+int ct_grammar_TypeChkNs_chk_pos_col(struct grammar_ChkPos * p);
+int ct_grammar_TypeChkNs_chk_pos_arg(struct grammar_ChkPos * p);
+int ct_grammar_TypeChkNs_chk_type(int n, char * out, int cap, int * is_zero);
+const char * ct_grammar_TypeChkNs_chk_type_text(int n, int * is_zero);
+int ct_grammar_TypeChkNs_chk_assignable(const char * formal, const char * actual, int is_zero, int diag);
+int ct_grammar_TypeChkNs_chk_mcall_args(const char * ibase, const char * fname, int args);
+int ct_grammar_TypeChkNs_chk_callptr_args(const char * ftype, const char * callee, int args, struct source_Pos srcpos);
+int ct_grammar_TypeChkNs_chk_brace_init(const char * type, const char * raw, struct source_Pos srcpos);
 static struct grammar_ChkHost * grammar_g_chk;
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:81 */
-void ct_grammar_ct_TypeChkNs_chk_bind(struct grammar_ChkHost * host) {
+void ct_grammar_TypeChkNs_chk_bind(struct grammar_ChkHost * host) {
     grammar_g_chk = host;
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:86 */
-void ct_grammar_ct_TypeChkNs_chk_pos_set(struct grammar_ChkPos * p, struct source_Pos srcpos, int arg) {
+void ct_grammar_TypeChkNs_chk_pos_set(struct grammar_ChkPos * p, struct source_Pos srcpos, int arg) {
     p->line = srcpos.line;
     p->col = srcpos.col;
     p->arg = arg;
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:93 */
-void ct_grammar_ct_TypeChkNs_chk_set_arg(struct grammar_ChkPos * p, int arg) {
+void ct_grammar_TypeChkNs_chk_set_arg(struct grammar_ChkPos * p, int arg) {
     p->arg = arg;
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:98 */
-int ct_grammar_ct_TypeChkNs_chk_pos_line(struct grammar_ChkPos * p) {
+int ct_grammar_TypeChkNs_chk_pos_line(struct grammar_ChkPos * p) {
     return p->line;
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:103 */
-int ct_grammar_ct_TypeChkNs_chk_pos_col(struct grammar_ChkPos * p) {
+int ct_grammar_TypeChkNs_chk_pos_col(struct grammar_ChkPos * p) {
     return p->col;
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:108 */
-int ct_grammar_ct_TypeChkNs_chk_pos_arg(struct grammar_ChkPos * p) {
+int ct_grammar_TypeChkNs_chk_pos_arg(struct grammar_ChkPos * p) {
     return p->arg;
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:113 */
-int ct_grammar_ct_TypeChkNs_chk_type(int n, char * out, int cap, int * is_zero) {
+int ct_grammar_TypeChkNs_chk_type(int n, char * out, int cap, int * is_zero) {
     if ((!grammar_g_chk))     {
         return 0;
     }
@@ -592,7 +592,7 @@ int ct_grammar_ct_TypeChkNs_chk_type(int n, char * out, int cap, int * is_zero) 
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:119 */
-const char * ct_grammar_ct_TypeChkNs_chk_type_text(int n, int * is_zero) {
+const char * ct_grammar_TypeChkNs_chk_type_text(int n, int * is_zero) {
     if ((!grammar_g_chk))     {
         return (const char *)(0);
     }
@@ -600,7 +600,7 @@ const char * ct_grammar_ct_TypeChkNs_chk_type_text(int n, int * is_zero) {
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:125 */
-int ct_grammar_ct_TypeChkNs_chk_assignable(const char * formal, const char * actual, int is_zero, int diag) {
+int ct_grammar_TypeChkNs_chk_assignable(const char * formal, const char * actual, int is_zero, int diag) {
     if ((!grammar_g_chk))     {
         return 0;
     }
@@ -608,7 +608,7 @@ int ct_grammar_ct_TypeChkNs_chk_assignable(const char * formal, const char * act
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:131 */
-int ct_grammar_ct_TypeChkNs_chk_mcall_args(const char * ibase, const char * fname, int args) {
+int ct_grammar_TypeChkNs_chk_mcall_args(const char * ibase, const char * fname, int args) {
     if ((!grammar_g_chk))     {
         return 0;
     }
@@ -616,7 +616,7 @@ int ct_grammar_ct_TypeChkNs_chk_mcall_args(const char * ibase, const char * fnam
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:137 */
-int ct_grammar_ct_TypeChkNs_chk_callptr_args(const char * ftype, const char * callee, int args, struct source_Pos srcpos) {
+int ct_grammar_TypeChkNs_chk_callptr_args(const char * ftype, const char * callee, int args, struct source_Pos srcpos) {
     if ((!grammar_g_chk))     {
         return 0;
     }
@@ -624,7 +624,7 @@ int ct_grammar_ct_TypeChkNs_chk_callptr_args(const char * ftype, const char * ca
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.h.ct:144 */
-int ct_grammar_ct_TypeChkNs_chk_brace_init(const char * type, const char * raw, struct source_Pos srcpos) {
+int ct_grammar_TypeChkNs_chk_brace_init(const char * type, const char * raw, struct source_Pos srcpos) {
     if ((!grammar_g_chk))     {
         return 0;
     }

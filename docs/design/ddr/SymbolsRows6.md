@@ -102,12 +102,12 @@ C 名映射：Var -> Var。
 测试策略：符号表夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
 C 名映射：VarTable -> VarTable。
 
-## ct_SymRows
+## SymRows
 
-类型：ct_SymRows
+类型：SymRows
 文件：selfhost/ct-ast/symbols/Symbols.h.ct
 分类：namespace
-责任：ct_SymRows 是 selfhost/ct-ast/symbols/Symbols.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：SymRows 是 selfhost/ct-ast/symbols/Symbols.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -120,4 +120,4 @@ C 名映射：VarTable -> VarTable。
 为什么不是别的模式：不做额外 singleton，因为生命周期随 SymRows。
 结构后果：0 字段（空结构体/占位）。
 测试策略：符号表夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
-C 名映射：ct_SymRows -> ct_SymRows。
+C 名映射：SymRows -> SymRows。

@@ -54,7 +54,7 @@ namespace lex;
    snapshot. Every `mark_*` scalar moved into `snap` with its name shortened;
    the bytes assigned/restored are the same. The type is a `ct_` auxiliary
    record (unit-name rule) and kind=row (pure data, no methods). */
-pub struct ct_TsSnap {
+pub struct TsSnap {
     int pos;
     int line;
     int bol;
@@ -75,7 +75,7 @@ pub struct ct_TsSnap {
 pub struct TokenStream {
     struct Lexer *lex;
     int marked;
-    struct ct_TsSnap snap;
+    struct TsSnap snap;
     /* The C-boundary scratch buffer, moved here from the lexer in D-045: the
        token view is bytes, so a C string is the session's conversion, not the
        leaf's state. */

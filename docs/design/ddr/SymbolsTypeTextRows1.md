@@ -22,12 +22,12 @@
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：SymbolsTypeText -> SymbolsTypeText。
 
-## ct_TypeInstNs
+## TypeInstNs
 
-类型：ct_TypeInstNs
+类型：TypeInstNs
 文件：selfhost/ct-ast/symbols/SymbolsTypeText.h.ct
 分类：namespace
-责任：ct_TypeInstNs 是 selfhost/ct-ast/symbols/SymbolsTypeText.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：TypeInstNs 是 selfhost/ct-ast/symbols/SymbolsTypeText.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -40,14 +40,14 @@ C 名映射：SymbolsTypeText -> SymbolsTypeText。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeInstNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_TypeInstNs -> ct_TypeInstNs。
+C 名映射：TypeInstNs -> TypeInstNs。
 
-## ct_TypeTextNs
+## TypeTextNs
 
-类型：ct_TypeTextNs
+类型：TypeTextNs
 文件：selfhost/ct-ast/symbols/SymbolsTypeText.h.ct
 分类：namespace
-责任：ct_TypeTextNs 是 selfhost/ct-ast/symbols/SymbolsTypeText.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：TypeTextNs 是 selfhost/ct-ast/symbols/SymbolsTypeText.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -60,4 +60,4 @@ C 名映射：ct_TypeInstNs -> ct_TypeInstNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeTextNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_TypeTextNs -> ct_TypeTextNs。
+C 名映射：TypeTextNs -> TypeTextNs。

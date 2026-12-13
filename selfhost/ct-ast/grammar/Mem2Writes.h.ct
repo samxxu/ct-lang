@@ -198,7 +198,7 @@ impl Mem2WritesNs {
         vi = w11_ctx_93->find_var((*ar->node(recv)).text2);
         if (vi < 0) return 0;
         struct Scope *w11_scope_94 = sym->scope();
-        return symbols::ct_TypeTextNs::is_container(w11_scope_94->var_at(vi)->type);
+        return symbols::TypeTextNs::is_container(w11_scope_94->var_at(vi)->type);
     }
 
     pub static void mem2_mark_direct(struct Arena *ar, int pnode, int line)

@@ -89,14 +89,14 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
-struct source_ct_TextNs;
+struct source_TextNs;
 struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
-struct symbols_ct_TypeTextNs;
-struct symbols_ct_TypeInstNs;
+struct symbols_TypeTextNs;
+struct symbols_TypeInstNs;
 struct source_Pos;
 struct source_PosNs;
-struct symbols_ct_SymRows;
+struct symbols_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -156,7 +156,7 @@ struct program_MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
-struct lex_ct_TsSnap;
+struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
@@ -200,7 +200,7 @@ struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
-struct grammar_ct_TypeChkNs;
+struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -273,11 +273,11 @@ struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
 struct semantics_ct_TypeInfer;
-struct semantics_ct_TypeInferIface;
-struct semantics_ct_TypeInferBox;
-struct semantics_ct_TypeInferNode;
-struct semantics_ct_TypeInferNodeExtra;
-struct semantics_ct_TypeInferQuery;
+struct semantics_TypeInferIface;
+struct semantics_TypeInferBox;
+struct semantics_TypeInferNode;
+struct semantics_TypeInferNodeExtra;
+struct semantics_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
@@ -339,7 +339,7 @@ struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
 struct grammar_StmtSlices;
-struct grammar_ct_StmtWire;
+struct grammar_StmtWire;
 struct grammar_StmtJump;
 struct grammar_StmtDecl;
 struct grammar_StmtDeferNs;
@@ -350,9 +350,9 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
 struct grammar_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
+struct grammar_StmtSwitchNs;
 struct grammar_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
+struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -366,7 +366,7 @@ struct grammar_ct_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
-struct semantics_ct_TypeInitRewriteNs;
+struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
@@ -485,7 +485,7 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
-struct tir_ct_TbState;
+struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
@@ -1006,8 +1006,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         if (t < 0)         {
             continue;
         }
-        _self->ctx->host->gen.gtparam = ct_symbols_ct_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtparam, _self->ctx->host->gen.gtcap, 1, (&_self->ctx->host->gen.gtcap));
-        _self->ctx->host->gen.gtarg = ct_symbols_ct_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtarg, _self->ctx->host->gen.gtacap, 1, (&_self->ctx->host->gen.gtacap));
+        _self->ctx->host->gen.gtparam = ct_symbols_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtparam, _self->ctx->host->gen.gtcap, 1, (&_self->ctx->host->gen.gtcap));
+        _self->ctx->host->gen.gtarg = ct_symbols_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtarg, _self->ctx->host->gen.gtacap, 1, (&_self->ctx->host->gen.gtacap));
         if (((((!_self->ctx->host->gen.gtparam) || (_self->ctx->host->gen.gtcap < 1)) || (!_self->ctx->host->gen.gtarg)) || (_self->ctx->host->gen.gtacap < 1)))         {
             return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
         }
@@ -1461,7 +1461,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_emit_Shel
         free(args);
         return ins[ii].name;
     }
-    enc = ct_symbols_ct_TypeInstNs_inst_encode_text(ins[ii].tmpl, nargs, args);
+    enc = ct_symbols_TypeInstNs_inst_encode_text(ins[ii].tmpl, nargs, args);
     free(args);
     return (enc ? enc : ins[ii].name);
 }
@@ -1954,11 +1954,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         return 0;
     }
     fprintf(_self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
-    if (ct_source_ct_TextNs_init((&nd), (&ndcap), 64) != 0)     {
+    if (ct_source_TextNs_init((&nd), (&ndcap), 64) != 0)     {
         return (-1);
     }
-    if (ct_source_ct_TextNs_init((&ns), (&nscap), 64) != 0)     {
-        ct_source_ct_TextNs_release((&nd), (&ndcap));
+    if (ct_source_TextNs_init((&ns), (&nscap), 64) != 0)     {
+        ct_source_TextNs_release((&nd), (&ndcap));
         return (-1);
     }
     for (fi = 0; fi < w11_adt_455->__symbols_structops_vptr->struct_at(w11_adt_455, si)->nfields; fi++)     {
@@ -1973,20 +1973,20 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         if ((!_self->__emit_shellcellops_vptr->Box_type_owns(_self, ft, (depth + 1))))         {
             continue;
         }
-        if (((((ct_source_ct_TextNs_reset((&nd), (&ndcap), 64) != 0) || (ct_source_ct_text_printf((&nd), (&ndcap), "&((%s)->%s)", dst, fn) != 0)) || (ct_source_ct_TextNs_reset((&ns), (&nscap), 64) != 0)) || (ct_source_ct_text_printf((&ns), (&nscap), "&((%s)->%s)", src, fn) != 0)))         {
-            ct_source_ct_TextNs_release((&nd), (&ndcap));
-            ct_source_ct_TextNs_release((&ns), (&nscap));
+        if (((((ct_source_TextNs_reset((&nd), (&ndcap), 64) != 0) || (ct_source_ct_text_printf((&nd), (&ndcap), "&((%s)->%s)", dst, fn) != 0)) || (ct_source_TextNs_reset((&ns), (&nscap), 64) != 0)) || (ct_source_ct_text_printf((&ns), (&nscap), "&((%s)->%s)", src, fn) != 0)))         {
+            ct_source_TextNs_release((&nd), (&ndcap));
+            ct_source_TextNs_release((&ns), (&nscap));
             return (-1);
         }
         rc = _self->__emit_shellcellops_vptr->Box_emit_copy_at(_self, ft, nd, ns, (depth + 1));
         if (rc != 0)         {
-            ct_source_ct_TextNs_release((&nd), (&ndcap));
-            ct_source_ct_TextNs_release((&ns), (&nscap));
+            ct_source_TextNs_release((&nd), (&ndcap));
+            ct_source_TextNs_release((&ns), (&nscap));
             return (-1);
         }
     }
-    ct_source_ct_TextNs_release((&nd), (&ndcap));
-    ct_source_ct_TextNs_release((&ns), (&nscap));
+    ct_source_TextNs_release((&nd), (&ndcap));
+    ct_source_TextNs_release((&ns), (&nscap));
     return 0;
 }
 
@@ -2027,7 +2027,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         fprintf(_self->ctx->host->env.out, "    ct_%s_Drop_drop(%s);\n", base, expr);
         return 0;
     }
-    if (ct_source_ct_TextNs_init((&at), (&acap), 64) != 0)     {
+    if (ct_source_TextNs_init((&at), (&acap), 64) != 0)     {
         return (-1);
     }
     for (fi = 0; fi < w11_adt_460->__symbols_structops_vptr->struct_at(w11_adt_460, si)->nfields; fi++)     {
@@ -2043,30 +2043,30 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
                 continue;
             }
             fprintf(_self->ctx->host->env.out, "    { int _ct_i; for (_ct_i = 0; _ct_i < ""(int)(sizeof((%s)->%s) / sizeof((%s)->%s[0])); _ct_i++)\n", expr, fn, expr, fn);
-            if (((ct_source_ct_TextNs_reset((&at), (&acap), 64) != 0) || (ct_source_ct_text_printf((&at), (&acap), "&((%s)->%s[_ct_i])", expr, fn) != 0)))             {
-                ct_source_ct_TextNs_release((&at), (&acap));
+            if (((ct_source_TextNs_reset((&at), (&acap), 64) != 0) || (ct_source_ct_text_printf((&at), (&acap), "&((%s)->%s[_ct_i])", expr, fn) != 0)))             {
+                ct_source_TextNs_release((&at), (&acap));
                 return (-1);
             }
             if (_self->__emit_shellcellops_vptr->Box_emit_release_at(_self, ft, at, (depth + 1)) != 0)             {
-                ct_source_ct_TextNs_release((&at), (&acap));
+                ct_source_TextNs_release((&at), (&acap));
                 return (-1);
             }
             fputs("    }\n", _self->ctx->host->env.out);
         }
         else         {
             if (_self->__emit_shellcellops_vptr->Box_type_owns(_self, ft, (depth + 1)))             {
-                if (((ct_source_ct_TextNs_reset((&at), (&acap), 64) != 0) || (ct_source_ct_text_printf((&at), (&acap), "&((%s)->%s)", expr, fn) != 0)))                 {
-                    ct_source_ct_TextNs_release((&at), (&acap));
+                if (((ct_source_TextNs_reset((&at), (&acap), 64) != 0) || (ct_source_ct_text_printf((&at), (&acap), "&((%s)->%s)", expr, fn) != 0)))                 {
+                    ct_source_TextNs_release((&at), (&acap));
                     return (-1);
                 }
                 if (_self->__emit_shellcellops_vptr->Box_emit_release_at(_self, ft, at, (depth + 1)) != 0)                 {
-                    ct_source_ct_TextNs_release((&at), (&acap));
+                    ct_source_TextNs_release((&at), (&acap));
                     return (-1);
                 }
             }
         }
     }
-    ct_source_ct_TextNs_release((&at), (&acap));
+    ct_source_TextNs_release((&at), (&acap));
     return 0;
 }
 
@@ -2153,10 +2153,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if ((strchr(ctype, '*') || strchr(ctype, '[')))     {
         return 0;
     }
-    if (ct_symbols_ct_TypeTextNs_is_string_value(ctype))     {
+    if (ct_symbols_TypeTextNs_is_string_value(ctype))     {
         return 1;
     }
-    if (ct_symbols_ct_TypeTextNs_is_container(ctype))     {
+    if (ct_symbols_TypeTextNs_is_container(ctype))     {
         return 1;
     }
     struct symbols_AdtTable * w11_adt_472 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
@@ -2198,10 +2198,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if ((strchr(elem, '*') || strchr(elem, '[')))     {
         return 0;
     }
-    if (ct_symbols_ct_TypeTextNs_is_string_value(elem))     {
+    if (ct_symbols_TypeTextNs_is_string_value(elem))     {
         return 0;
     }
-    if (ct_symbols_ct_TypeTextNs_is_container(elem))     {
+    if (ct_symbols_TypeTextNs_is_container(elem))     {
         return 0;
     }
     struct symbols_AdtTable * w11_adt_477 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
@@ -2231,7 +2231,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     int got_r;
     int got_rel;
     struct symbols_StructImpl * im;
-    if (ct_symbols_ct_TypeTextNs_is_container(elem))     {
+    if (ct_symbols_TypeTextNs_is_container(elem))     {
         return 1;
     }
     {
@@ -2350,7 +2350,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if (si < 0)     {
         return 0;
     }
-    if (ct_source_ct_TextNs_init((&at), (&acap), 64) != 0)     {
+    if (ct_source_TextNs_init((&at), (&acap), 64) != 0)     {
         return (-1);
     }
     for (fi = 0; fi < w11_adt_480->__symbols_structops_vptr->struct_at(w11_adt_480, si)->nfields; fi++)     {
@@ -2363,16 +2363,16 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         if ((!_self->__emit_shellcellops_vptr->elem_type_owns(_self, ft, (depth + 1))))         {
             continue;
         }
-        if (((ct_source_ct_TextNs_reset((&at), (&acap), 64) != 0) || (ct_source_ct_text_printf((&at), (&acap), "&((%s)->%s)", expr, fn) != 0)))         {
-            ct_source_ct_TextNs_release((&at), (&acap));
+        if (((ct_source_TextNs_reset((&at), (&acap), 64) != 0) || (ct_source_ct_text_printf((&at), (&acap), "&((%s)->%s)", expr, fn) != 0)))         {
+            ct_source_TextNs_release((&at), (&acap));
             return (-1);
         }
         if (_self->__emit_shellcellops_vptr->elem_emit_life_at(_self, ft, at, retain, (depth + 1)) != 0)         {
-            ct_source_ct_TextNs_release((&at), (&acap));
+            ct_source_TextNs_release((&at), (&acap));
             return (-1);
         }
     }
-    ct_source_ct_TextNs_release((&at), (&acap));
+    ct_source_TextNs_release((&at), (&acap));
     return 0;
 }
 
@@ -2965,8 +2965,8 @@ static __attribute__((unused)) __attribute__((unused)) void ct_emit_ShellWriter_
         return;
     }
     nt = im[ki].ntparams;
-    _self->ctx->host->gen.gtparam = ct_symbols_ct_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtparam, _self->ctx->host->gen.gtcap, nt, (&_self->ctx->host->gen.gtcap));
-    _self->ctx->host->gen.gtarg = ct_symbols_ct_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtarg, _self->ctx->host->gen.gtacap, nt, (&_self->ctx->host->gen.gtacap));
+    _self->ctx->host->gen.gtparam = ct_symbols_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtparam, _self->ctx->host->gen.gtcap, nt, (&_self->ctx->host->gen.gtcap));
+    _self->ctx->host->gen.gtarg = ct_symbols_TypeInstNs_text_rows_reserve(_self->ctx->host->gen.gtarg, _self->ctx->host->gen.gtacap, nt, (&_self->ctx->host->gen.gtacap));
     if (((nt > 0) && ((((!_self->ctx->host->gen.gtparam) || (_self->ctx->host->gen.gtcap < nt)) || (!_self->ctx->host->gen.gtarg)) || (_self->ctx->host->gen.gtacap < nt))))     {
         return;
     }
@@ -3045,7 +3045,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     int protocol;
     int fieldwise;
     const char * ename;
-    handle = ct_symbols_ct_TypeTextNs_is_container(elem);
+    handle = ct_symbols_TypeTextNs_is_container(elem);
     protocol = _self->__emit_shellcellops_vptr->elem_has_protocol(_self, elem);
     fieldwise = ((!protocol) && _self->__emit_shellcellops_vptr->elem_field_owns(_self, elem));
     ename = elem;
@@ -3143,7 +3143,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     int si;
     int k;
     int m;
-    if (ct_symbols_ct_TypeTextNs_is_container(elem))     {
+    if (ct_symbols_TypeTextNs_is_container(elem))     {
         return 0;
     }
     if (strncmp(elem, "struct ", 7) != 0)     {

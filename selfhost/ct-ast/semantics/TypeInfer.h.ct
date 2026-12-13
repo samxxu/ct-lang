@@ -71,7 +71,7 @@ pub struct TypeInfer {
    old free functions took as their first argument; `of` binds the singleton
    to the current `TypeCheck`.  The recursive dispatch slices are methods on
    it -- Ct has no method forward declaration, so a recursive cluster has to
-   be hosted by a trait.  `ct_TypeInferQuery` keeps the explicit-session call
+   be hosted by a trait.  `TypeInferQuery` keeps the explicit-session call
    spelling for every caller, and the companions below carry the rest. */
 pub trait TypeInferRec {
     int tc_expr_type(int n, char *out, int cap);
@@ -88,23 +88,23 @@ pub struct ct_TypeInfer {
     struct TypeCheck *ty;
 } use TypeInferRec;
 
-pub struct ct_TypeInferIface {
+pub struct TypeInferIface {
 }
 
-pub struct ct_TypeInferBox {
+pub struct TypeInferBox {
 }
 
-pub struct ct_TypeInferNode {
+pub struct TypeInferNode {
 }
 
-pub struct ct_TypeInferNodeExtra {
+pub struct TypeInferNodeExtra {
 }
 
-pub struct ct_TypeInferQuery {
+pub struct TypeInferQuery {
 }
 
 static struct ct_TypeInfer g_ti;
-impl ct_TypeInferIface {
+impl TypeInferIface {
     pub static int tc_is_iface_type_text(struct TypeCheck *h, const char *type, const char **tout)
 {
         const char *base;
@@ -125,17 +125,17 @@ impl ct_TypeInferIface {
 
 /* Inference entry points and the per-node-kind helpers they dispatch to. */
 
-impl ct_TypeInferIface {
+impl TypeInferIface {
     pub static int tc_is_iface_type(struct TypeCheck *h, const char *type, char *tout, int tcap)
 {
         const char *t;
-        if (!ct_TypeInferIface::tc_is_iface_type_text(h, type, &t)) return 0;
+        if (!TypeInferIface::tc_is_iface_type_text(h, type, &t)) return 0;
         if (snprintf(tout, (size_t)tcap, "%s", t) >= tcap) return 0;
         return 1;
     }
 }
 
-impl ct_TypeInferIface {
+impl TypeInferIface {
     pub static int tc_iface_ref_type_text(struct TypeCheck *h, const char *type, const char **tout, int *is_ptr)
 {
         const char *b;
@@ -154,21 +154,21 @@ impl ct_TypeInferIface {
         while (n > 0 && b[n - 1] == ' ') n--;
         b = source::InternNs::intern_len(b, (int)n);
         if (!b) return 0;
-        return ct_TypeInferIface::tc_is_iface_type_text(h, b, tout);
+        return TypeInferIface::tc_is_iface_type_text(h, b, tout);
     }
 }
 
-impl ct_TypeInferIface {
+impl TypeInferIface {
     pub static int tc_iface_ref_type(struct TypeCheck *h, const char *type, char *tout, int tcap, int *is_ptr)
 {
         const char *t;
-        if (!ct_TypeInferIface::tc_iface_ref_type_text(h, type, &t, is_ptr)) return 0;
+        if (!TypeInferIface::tc_iface_ref_type_text(h, type, &t, is_ptr)) return 0;
         if (snprintf(tout, (size_t)tcap, "%s", t) >= tcap) return 0;
         return 1;
     }
 }
 
-impl ct_TypeInferIface {
+impl TypeInferIface {
     pub static int tc_concrete_struct_text(struct TypeCheck *h, const char *type, const char **sout, int *is_ptr)
 {
         const char *base;
@@ -197,7 +197,7 @@ impl ct_TypeInferIface {
     }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_expr_adtctor(struct TypeCheck *h, int n, char *out, int cap)
 {
             if (snprintf(out, (size_t)cap, "struct %s", (*h->arena->node(n)).text) >= cap)
@@ -206,7 +206,7 @@ impl ct_TypeInferNode {
 }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_expr_box(struct TypeCheck *h, int n, char *out, int cap)
 {
             if (snprintf(out, (size_t)cap, "struct %s_iface%s", (*h->arena->node(n)).text,
@@ -215,7 +215,7 @@ impl ct_TypeInferNode {
 }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_expr_call(struct TypeCheck *h, int n, char *out, int cap)
 {
     int i;
@@ -227,7 +227,7 @@ impl ct_TypeInferNode {
 }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_expr_cast(struct TypeCheck *h, int n, char *out, int cap)
 {
             /* a compound literal has the type it names, and `va_arg` yields the
@@ -237,7 +237,7 @@ impl ct_TypeInferNode {
 }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_expr_fnum(struct TypeCheck *h, int n, char *out, int cap)
 {
             size_t ln = strlen((*h->arena->node(n)).text);
@@ -251,7 +251,7 @@ impl ct_TypeInferNode {
 }
 }
 
-impl ct_TypeInferNodeExtra {
+impl TypeInferNodeExtra {
     pub static int tc_expr_into(struct TypeCheck *h, int n, char *out, int cap)
 {
             if ((*h->arena->node(n)).text[0] == 0) return -1;
@@ -261,7 +261,7 @@ impl ct_TypeInferNodeExtra {
 }
 }
 
-impl ct_TypeInferNodeExtra {
+impl TypeInferNodeExtra {
     pub static int tc_expr_match(struct TypeCheck *h, int n, char *out, int cap)
 {
     if (((*h->arena->node(n)).sflags & 8) == 0) return -1;
@@ -271,7 +271,7 @@ impl ct_TypeInferNodeExtra {
 }
 }
 
-impl ct_TypeInferIface {
+impl TypeInferIface {
     pub static const char * tc_inst_method_ret_text(struct TypeCheck *h, const char *ibase, const char *fname)
 {
         const char *base;
@@ -327,7 +327,7 @@ impl ct_TypeInferIface {
             for (j = 0; j < tp[ti].ntparams; j++) {
                 if (j >= ins[inst].nargs) break;
                 if (!tp[ti].tparam[j] || !ins[inst].ctype[j]) continue;
-                ret = symbols::ct_TypeTextNs::generic_subst_text(ret, tp[ti].tparam[j],
+                ret = symbols::TypeTextNs::generic_subst_text(ret, tp[ti].tparam[j],
                                                            ins[inst].ctype[j]);
                 if (!ret) return (const char *)0;
             }
@@ -337,7 +337,7 @@ impl ct_TypeInferIface {
     }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_expr_mcall(struct TypeCheck *h, int n, char *out, int cap)
 {
             /* A static mapping call: the return type comes from the trait's
@@ -427,7 +427,7 @@ impl ct_TypeInferNode {
                arguments so an interface element read types correctly. */
             if ((*h->arena->node(n)).aux == 9 || (*h->arena->node(n)).aux == 10) {
                 {
-                    const char *mret = ct_TypeInferIface::tc_inst_method_ret_text(h, 
+                    const char *mret = TypeInferIface::tc_inst_method_ret_text(h, 
                         (*h->arena->node(n)).text, (*h->arena->node(n)).text2);
                     if (!mret) return -1;
                     if (snprintf(out, (size_t)cap, "%s", mret) >= cap) return -1;
@@ -438,7 +438,7 @@ impl ct_TypeInferNode {
 }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_expr_newobj(struct TypeCheck *h, int n, char *out, int cap)
 {
             if (snprintf(out, (size_t)cap, "%s", (*h->arena->node(n)).text3) >= cap) return -1;
@@ -446,7 +446,7 @@ impl ct_TypeInferNode {
 }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_expr_num(struct TypeCheck *h, int n, char *out, int cap)
 {
             /* `text` holds the normalised suffix; the type host that claims a
@@ -463,7 +463,7 @@ impl ct_TypeInferNode {
 }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_expr_sizeof(struct TypeCheck *h, int n, char *out, int cap)
 {
     (void)h;
@@ -475,7 +475,7 @@ impl ct_TypeInferNode {
 }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_expr_str(struct TypeCheck *h, int n, char *out, int cap)
 {
             /* a C string literal is `char[N]` in an object context and `char *`
@@ -491,7 +491,7 @@ impl ct_TypeInferNode {
 }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_expr_var(struct TypeCheck *h, int n, char *out, int cap)
 {
     int i;
@@ -509,7 +509,7 @@ impl ct_TypeInferNode {
 }
 }
 
-impl ct_TypeInferNodeExtra {
+impl TypeInferNodeExtra {
     pub static int tc_format_value(struct TypeCheck *h, int n)
 {
     if (n < 0 || (*h->arena->node(n)).kind != N_BLOCK) return 0;
@@ -518,7 +518,7 @@ impl ct_TypeInferNodeExtra {
 }
 }
 
-impl ct_TypeInferNode {
+impl TypeInferNode {
     pub static int tc_template_carrier(struct TypeCheck *h, int n)
 {
     if (n < 0 || (*h->arena->node(n)).kind != N_BLOCK) return 0;
@@ -537,11 +537,11 @@ impl TypeInferRec for ct_TypeInfer {
            statement, so a marked carrier has no type. The predicate is a
            helper, not a dispatch slice: `expr_type` still reads the kind once
            and covers exactly the node kinds PH-87 sliced. */
-        if (ct_TypeInferNodeExtra::tc_format_value(self->ty, n)) {
+        if (TypeInferNodeExtra::tc_format_value(self->ty, n)) {
             if (snprintf(out, (size_t)cap, "%s", "struct String") >= cap) return -1;
             return 0;
         }
-        if (ct_TypeInferNode::tc_template_carrier(self->ty, n)) {
+        if (TypeInferNode::tc_template_carrier(self->ty, n)) {
             /* The carrier keeps the literal's line/column, so the statement-
                only rule is reported at the template, not at the declaration.
                REV F7: the same carrier can be asked for its type more than
@@ -561,23 +561,23 @@ impl TypeInferRec for ct_TypeInfer {
            re-spelled `k ==` sixteen times; the enum arms name the same kinds
            the per-node helpers are named after. */
         match ((NodeKind){ .tag = k }) {
-            NodeKind.NK_ADTCTOR() => { return ct_TypeInferNode::tc_expr_adtctor(self->ty, n, out, cap); }
-            NodeKind.NK_VAR() => { return ct_TypeInferNode::tc_expr_var(self->ty, n, out, cap); }
+            NodeKind.NK_ADTCTOR() => { return TypeInferNode::tc_expr_adtctor(self->ty, n, out, cap); }
+            NodeKind.NK_VAR() => { return TypeInferNode::tc_expr_var(self->ty, n, out, cap); }
             NodeKind.NK_INDEX() => { return self->tc_expr_index(n, out, cap); }
             NodeKind.NK_ADDR() => { return self->tc_expr_addr(n, out, cap); }
             NodeKind.NK_DEREF() => { return self->tc_expr_deref(n, out, cap); }
-            NodeKind.NK_MCALL() => { return ct_TypeInferNode::tc_expr_mcall(self->ty, n, out, cap); }
-            NodeKind.NK_CALL() => { return ct_TypeInferNode::tc_expr_call(self->ty, n, out, cap); }
+            NodeKind.NK_MCALL() => { return TypeInferNode::tc_expr_mcall(self->ty, n, out, cap); }
+            NodeKind.NK_CALL() => { return TypeInferNode::tc_expr_call(self->ty, n, out, cap); }
             NodeKind.NK_MEMBER() | NodeKind.NK_ARROW() => { return self->tc_expr_member_or_arrow(n, out, cap); }
-            NodeKind.NK_BOX() => { return ct_TypeInferNode::tc_expr_box(self->ty, n, out, cap); }
-            NodeKind.NK_NEWOBJ() => { return ct_TypeInferNode::tc_expr_newobj(self->ty, n, out, cap); }
-            NodeKind.NK_NUM() => { return ct_TypeInferNode::tc_expr_num(self->ty, n, out, cap); }
-            NodeKind.NK_FNUM() => { return ct_TypeInferNode::tc_expr_fnum(self->ty, n, out, cap); }
-            NodeKind.NK_STR() => { return ct_TypeInferNode::tc_expr_str(self->ty, n, out, cap); }
-            NodeKind.NK_CAST() | NodeKind.NK_COMPOUND() | NodeKind.NK_VAARG() => { return ct_TypeInferNode::tc_expr_cast(self->ty, n, out, cap); }
-            NodeKind.NK_SIZEOF() | NodeKind.NK_OFFSETOF() => { return ct_TypeInferNode::tc_expr_sizeof(self->ty, n, out, cap); }
-            NodeKind.NK_INTO() | NodeKind.NK_INTO_SELF() => { return ct_TypeInferNodeExtra::tc_expr_into(self->ty, n, out, cap); }
-            NodeKind.NK_MATCH() => { return ct_TypeInferNodeExtra::tc_expr_match(self->ty, n, out, cap); }
+            NodeKind.NK_BOX() => { return TypeInferNode::tc_expr_box(self->ty, n, out, cap); }
+            NodeKind.NK_NEWOBJ() => { return TypeInferNode::tc_expr_newobj(self->ty, n, out, cap); }
+            NodeKind.NK_NUM() => { return TypeInferNode::tc_expr_num(self->ty, n, out, cap); }
+            NodeKind.NK_FNUM() => { return TypeInferNode::tc_expr_fnum(self->ty, n, out, cap); }
+            NodeKind.NK_STR() => { return TypeInferNode::tc_expr_str(self->ty, n, out, cap); }
+            NodeKind.NK_CAST() | NodeKind.NK_COMPOUND() | NodeKind.NK_VAARG() => { return TypeInferNode::tc_expr_cast(self->ty, n, out, cap); }
+            NodeKind.NK_SIZEOF() | NodeKind.NK_OFFSETOF() => { return TypeInferNode::tc_expr_sizeof(self->ty, n, out, cap); }
+            NodeKind.NK_INTO() | NodeKind.NK_INTO_SELF() => { return TypeInferNodeExtra::tc_expr_into(self->ty, n, out, cap); }
+            NodeKind.NK_MATCH() => { return TypeInferNodeExtra::tc_expr_match(self->ty, n, out, cap); }
             _ => { return -1; }
         }
     }
@@ -789,7 +789,7 @@ impl TypeInferRec for ct_TypeInfer {
             int is_ptr, si, fi;
             if (self->tc_expr_type_text((*self->ty->arena->node(n)).a, &rt) != 0) return -1;
             is_ptr = ((*self->ty->arena->node(n)).kind == N_ARROW);
-            if (!ct_TypeInferIface::tc_concrete_struct_text(self->ty, rt, &sname, &is_ptr)) return -1;
+            if (!TypeInferIface::tc_concrete_struct_text(self->ty, rt, &sname, &is_ptr)) return -1;
             struct AdtTable *w11_adt_362 = self->ty->sym->adt();
             si = w11_adt_362->find_struct(sname);
             if (si < 0) return -1;
@@ -824,7 +824,7 @@ impl TypeInferRec for ct_TypeInfer {
     int si, fi, w;
 
     if (self->tc_expr_type_text((*self->ty->arena->node(n)).a, &rt) != 0) return -1;
-    if (!ct_TypeInferIface::tc_concrete_struct_text(self->ty, rt, &sname, &is_ptr)) return -1;
+    if (!TypeInferIface::tc_concrete_struct_text(self->ty, rt, &sname, &is_ptr)) return -1;
     struct AdtTable *w11_adt_366 = self->ty->sym->adt();
     si = w11_adt_366->find_struct(sname);
     if (si < 0) return -1;
@@ -851,7 +851,7 @@ impl ct_TypeInfer {
     }
 }
 
-impl ct_TypeInferQuery {
+impl TypeInferQuery {
     pub static int tc_expr_type(struct TypeCheck *h, int n, char *out, int cap)
     {
         struct ct_TypeInfer *ti = ct_TypeInfer::of(h);
@@ -902,7 +902,7 @@ impl ct_TypeInferQuery {
 
 }
 
-impl ct_TypeInferNodeExtra {
+impl TypeInferNodeExtra {
     pub static int tc_expr_ctype_text(struct TypeCheck *h, int n, const char **out)
 {
         char *buf;
@@ -912,7 +912,7 @@ impl ct_TypeInferNodeExtra {
         *out = "";
         buf = (char *)malloc(TEXT_LIMIT);
         if (!buf) return TypeCheck::tc_fail(h, "out of memory");
-        rc = ct_TypeInferQuery::tc_expr_ctype(h, n, buf, TEXT_LIMIT);
+        rc = TypeInferQuery::tc_expr_ctype(h, n, buf, TEXT_LIMIT);
         if (rc != 0) {
             free(buf);
             return rc;
@@ -925,7 +925,7 @@ impl ct_TypeInferNodeExtra {
     }
 }
 
-impl ct_TypeInferBox {
+impl TypeInferBox {
     pub static int tc_mb_addr_ok(struct TypeCheck *h, int n)
 {
     int nk = (*h->arena->node(n)).kind;
@@ -1018,7 +1018,7 @@ impl ct_TypeInferBox {
 }
 }
 
-impl ct_TypeInferBox {
+impl TypeInferBox {
     pub static int tc_mb_iface_array_ok(struct TypeCheck *h, int n)
 {
     int nk = (*h->arena->node(n)).kind;
@@ -1111,7 +1111,7 @@ impl ct_TypeInferBox {
 }
 }
 
-impl ct_TypeInferBox {
+impl TypeInferBox {
     pub static int tc_maybe_box(struct TypeCheck *h, int n, const char *trait, int addr)
 {
         const char *t;
@@ -1258,14 +1258,14 @@ impl ct_TypeInferBox {
                     return bnode;
                 }
         }
-        if (ct_TypeInferQuery::tc_expr_type_text(h, n, &t) != 0)
+        if (TypeInferQuery::tc_expr_type_text(h, n, &t) != 0)
             return TypeCheck::tc_fail(h, "cannot infer the type to box");
         ip = 0;
-        if (ct_TypeInferIface::tc_iface_ref_type_text(h, t, &tname, &ip)) {
+        if (TypeInferIface::tc_iface_ref_type_text(h, t, &tname, &ip)) {
             if (strcmp(tname, trait) == 0) {
                 if (ip == addr) return n;
                 /* an array of interface values decays to a pointer */
-                if (!ip && addr && ct_TypeInferBox::tc_mb_iface_array_ok(h, n)) return n;
+                if (!ip && addr && TypeInferBox::tc_mb_iface_array_ok(h, n)) return n;
             }
             return TypeCheck::tc_fail(h, "interface type mismatch");
         }
@@ -1298,7 +1298,7 @@ impl ct_TypeInferBox {
            operand may be boxed; a struct-valued call is an rvalue, and
            `(void *)&mk()` is invalid C. Reject it here instead of emitting C
            the backend cannot compile. */
-        if (!is_ptr && !ct_TypeInferBox::tc_mb_addr_ok(h, n))
+        if (!is_ptr && !TypeInferBox::tc_mb_addr_ok(h, n))
             return TypeCheck::tc_fail(h, "cannot box an rvalue struct; assign it to a variable first");
         bnode = TypeCheck::tc_new_node(h, N_BOX);
         if (bnode < 0) return -1;

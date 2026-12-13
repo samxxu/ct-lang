@@ -27,14 +27,14 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
-struct source_ct_TextNs;
+struct source_TextNs;
 struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
-struct symbols_ct_TypeTextNs;
-struct symbols_ct_TypeInstNs;
+struct symbols_TypeTextNs;
+struct symbols_TypeInstNs;
 struct source_Pos;
 struct source_PosNs;
-struct symbols_ct_SymRows;
+struct symbols_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -94,7 +94,7 @@ struct program_MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
-struct lex_ct_TsSnap;
+struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
@@ -138,7 +138,7 @@ struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
-struct grammar_ct_TypeChkNs;
+struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -211,11 +211,11 @@ struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
 struct semantics_ct_TypeInfer;
-struct semantics_ct_TypeInferIface;
-struct semantics_ct_TypeInferBox;
-struct semantics_ct_TypeInferNode;
-struct semantics_ct_TypeInferNodeExtra;
-struct semantics_ct_TypeInferQuery;
+struct semantics_TypeInferIface;
+struct semantics_TypeInferBox;
+struct semantics_TypeInferNode;
+struct semantics_TypeInferNodeExtra;
+struct semantics_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
@@ -277,7 +277,7 @@ struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
 struct grammar_StmtSlices;
-struct grammar_ct_StmtWire;
+struct grammar_StmtWire;
 struct grammar_StmtJump;
 struct grammar_StmtDecl;
 struct grammar_StmtDeferNs;
@@ -288,9 +288,9 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
 struct grammar_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
+struct grammar_StmtSwitchNs;
 struct grammar_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
+struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -304,7 +304,7 @@ struct grammar_ct_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
-struct semantics_ct_TypeInitRewriteNs;
+struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
@@ -423,7 +423,7 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
-struct tir_ct_TbState;
+struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
@@ -545,29 +545,29 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-const char * ct_symbols_ct_TypeTextNs_adt_strip_text(const char * in);
-const char * ct_symbols_ct_TypeTextNs_generic_subst_text(const char * in, const char * word, const char * repl);
-int ct_symbols_ct_TypeTextNs_type_canon(const char * in, char * out, int cap);
-const char * ct_symbols_ct_TypeTextNs_type_canon_text(const char * in);
-int ct_symbols_ct_TypeTextNs_is_container(const char * type);
-int ct_symbols_ct_TypeTextNs_is_string_value(const char * type);
-const char * ct_symbols_ct_TypeTextNs_impl_arg_canon(const char * arg);
-void ct_symbols_ct_TypeTextNs_meth_host_key(const char * host, char * out, int cap);
-char * * ct_symbols_ct_TypeInstNs_rows_reserve(char * * rows, int have, int need, int * got);
-const char * * ct_symbols_ct_TypeInstNs_text_rows_reserve(const char * * rows, int have, int need, int * got);
-int ct_symbols_ct_TypeInstNs_inst_arg_count(const char * in);
-const char * ct_symbols_ct_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args);
-int ct_symbols_ct_TypeInstNs_row_set(char * * rows, int i, const char * s);
-int ct_symbols_ct_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, char * * args, int argcap, const char * * tail);
-int ct_symbols_ct_TypeInstNs_impl_pat_split(const char * pat, const char * * name, char * * args, int argcap, int * na);
-const char * ct_symbols_ct_TypeInstNs_type_key_low(const char * in);
+const char * ct_symbols_TypeTextNs_adt_strip_text(const char * in);
+const char * ct_symbols_TypeTextNs_generic_subst_text(const char * in, const char * word, const char * repl);
+int ct_symbols_TypeTextNs_type_canon(const char * in, char * out, int cap);
+const char * ct_symbols_TypeTextNs_type_canon_text(const char * in);
+int ct_symbols_TypeTextNs_is_container(const char * type);
+int ct_symbols_TypeTextNs_is_string_value(const char * type);
+const char * ct_symbols_TypeTextNs_impl_arg_canon(const char * arg);
+void ct_symbols_TypeTextNs_meth_host_key(const char * host, char * out, int cap);
+char * * ct_symbols_TypeInstNs_rows_reserve(char * * rows, int have, int need, int * got);
+const char * * ct_symbols_TypeInstNs_text_rows_reserve(const char * * rows, int have, int need, int * got);
+int ct_symbols_TypeInstNs_inst_arg_count(const char * in);
+const char * ct_symbols_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args);
+int ct_symbols_TypeInstNs_row_set(char * * rows, int i, const char * s);
+int ct_symbols_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, char * * args, int argcap, const char * * tail);
+int ct_symbols_TypeInstNs_impl_pat_split(const char * pat, const char * * name, char * * args, int argcap, int * na);
+const char * ct_symbols_TypeInstNs_type_key_low(const char * in);
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:64 */
-static __attribute__((unused)) int ct_symbols_ct_TypeTextNs_word_char(int c) {
+static __attribute__((unused)) int ct_symbols_TypeTextNs_word_char(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:72 */
-static __attribute__((unused)) int ct_symbols_ct_TypeTextNs_tag_prefix(const char * in, const char * p) {
+static __attribute__((unused)) int ct_symbols_TypeTextNs_tag_prefix(const char * in, const char * p) {
     const char * e;
     const char * s;
     int n;
@@ -576,7 +576,7 @@ static __attribute__((unused)) int ct_symbols_ct_TypeTextNs_tag_prefix(const cha
         e--;
     }
     s = e;
-    while (((s > in) && ct_symbols_ct_TypeTextNs_word_char((unsigned char)(s[(-1)]))))     {
+    while (((s > in) && ct_symbols_TypeTextNs_word_char((unsigned char)(s[(-1)]))))     {
         s--;
     }
     n = (int)((e - s));
@@ -586,7 +586,7 @@ static __attribute__((unused)) int ct_symbols_ct_TypeTextNs_tag_prefix(const cha
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:86 */
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:111 */
-const char * ct_symbols_ct_TypeTextNs_adt_strip_text(const char * in) {
+const char * ct_symbols_TypeTextNs_adt_strip_text(const char * in) {
     const char * b;
     size_t n;
     b = (in ? in : "");
@@ -634,7 +634,7 @@ const char * ct_symbols_ct_TypeTextNs_adt_strip_text(const char * in) {
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:132 */
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:171 */
-const char * ct_symbols_ct_TypeTextNs_generic_subst_text(const char * in, const char * word, const char * repl) {
+const char * ct_symbols_TypeTextNs_generic_subst_text(const char * in, const char * word, const char * repl) {
     char * buf = 0;
     int cap = 0;
     int wl;
@@ -648,12 +648,12 @@ const char * ct_symbols_ct_TypeTextNs_generic_subst_text(const char * in, const 
         repl = "";
     }
     wl = (int)(strlen(word));
-    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
+    if (ct_source_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
     while ((*p))     {
-        if ((((((p == in) || (!ct_symbols_ct_TypeTextNs_word_char((unsigned char)(p[(-1)])))) && (strncmp(p, word, (size_t)(wl)) == 0)) && (!ct_symbols_ct_TypeTextNs_word_char((unsigned char)(p[wl])))) && (!ct_symbols_ct_TypeTextNs_tag_prefix(in, p))))         {
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), repl) != 0)             {
+        if ((((((p == in) || (!ct_symbols_TypeTextNs_word_char((unsigned char)(p[(-1)])))) && (strncmp(p, word, (size_t)(wl)) == 0)) && (!ct_symbols_TypeTextNs_word_char((unsigned char)(p[wl])))) && (!ct_symbols_TypeTextNs_tag_prefix(in, p))))         {
+            if (ct_source_TextNs_cat((&buf), (&cap), repl) != 0)             {
                 goto fail;
             }
             p += wl;
@@ -661,23 +661,23 @@ const char * ct_symbols_ct_TypeTextNs_generic_subst_text(const char * in, const 
         else         {
             one[0] = (*p);
             one[1] = 0;
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)             {
+            if (ct_source_TextNs_cat((&buf), (&cap), one) != 0)             {
                 goto fail;
             }
             p++;
         }
     }
     pooled = ct_source_InternNs_intern(buf);
-    ct_source_ct_TextNs_release((&buf), (&cap));
+    ct_source_TextNs_release((&buf), (&cap));
     return pooled;
     fail:
         ;
-        ct_source_ct_TextNs_release((&buf), (&cap));
+        ct_source_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:205 */
-int ct_symbols_ct_TypeTextNs_type_canon(const char * in, char * out, int cap) {
+int ct_symbols_TypeTextNs_type_canon(const char * in, char * out, int cap) {
     int n = 0;
     int sp = 0;
     const char * p = in;
@@ -720,14 +720,14 @@ int ct_symbols_ct_TypeTextNs_type_canon(const char * in, char * out, int cap) {
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:241 */
-const char * ct_symbols_ct_TypeTextNs_type_canon_text(const char * in) {
+const char * ct_symbols_TypeTextNs_type_canon_text(const char * in) {
     char * buf = 0;
     int cap = 0;
     int sp = 0;
     const char * p = (in ? in : "");
     const char * pooled;
     char one[2];
-    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
+    if (ct_source_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
     while ((((*p) == ' ') || ((*p) == '\t')))     {
@@ -741,36 +741,36 @@ const char * ct_symbols_ct_TypeTextNs_type_canon_text(const char * in) {
         }
         if ((*p) == '*')         {
             sp = 0;
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), "*") != 0)             {
+            if (ct_source_TextNs_cat((&buf), (&cap), "*") != 0)             {
                 goto fail;
             }
             p++;
             continue;
         }
         if ((sp && (strlen(buf) > 0)))         {
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), " ") != 0)             {
+            if (ct_source_TextNs_cat((&buf), (&cap), " ") != 0)             {
                 goto fail;
             }
         }
         sp = 0;
         one[0] = (*p);
         one[1] = 0;
-        if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)         {
+        if (ct_source_TextNs_cat((&buf), (&cap), one) != 0)         {
             goto fail;
         }
         p++;
     }
     pooled = ct_source_InternNs_intern(buf);
-    ct_source_ct_TextNs_release((&buf), (&cap));
+    ct_source_TextNs_release((&buf), (&cap));
     return pooled;
     fail:
         ;
-        ct_source_ct_TextNs_release((&buf), (&cap));
+        ct_source_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:281 */
-int ct_symbols_ct_TypeTextNs_is_container(const char * type) {
+int ct_symbols_TypeTextNs_is_container(const char * type) {
     size_t n;
     if (type == 0)     {
         return 0;
@@ -792,7 +792,7 @@ int ct_symbols_ct_TypeTextNs_is_container(const char * type) {
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:297 */
-int ct_symbols_ct_TypeTextNs_is_string_value(const char * type) {
+int ct_symbols_TypeTextNs_is_string_value(const char * type) {
     const char * b;
     size_t n;
     if (type == 0)     {
@@ -822,7 +822,7 @@ int ct_symbols_ct_TypeTextNs_is_string_value(const char * type) {
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:317 */
-const char * ct_symbols_ct_TypeTextNs_impl_arg_canon(const char * arg) {
+const char * ct_symbols_TypeTextNs_impl_arg_canon(const char * arg) {
     const char * s = arg;
     char * out;
     int n = 0;
@@ -841,7 +841,7 @@ const char * ct_symbols_ct_TypeTextNs_impl_arg_canon(const char * arg) {
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:335 */
-void ct_symbols_ct_TypeTextNs_meth_host_key(const char * host, char * out, int cap) {
+void ct_symbols_TypeTextNs_meth_host_key(const char * host, char * out, int cap) {
     const char * p;
     int i;
     p = host;
@@ -863,7 +863,7 @@ void ct_symbols_ct_TypeTextNs_meth_host_key(const char * host, char * out, int c
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:362 */
-char * * ct_symbols_ct_TypeInstNs_rows_reserve(char * * rows, int have, int need, int * got) {
+char * * ct_symbols_TypeInstNs_rows_reserve(char * * rows, int have, int need, int * got) {
     char * * grown;
     int cap;
     int i;
@@ -918,7 +918,7 @@ char * * ct_symbols_ct_TypeInstNs_rows_reserve(char * * rows, int have, int need
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:402 */
-const char * * ct_symbols_ct_TypeInstNs_text_rows_reserve(const char * * rows, int have, int need, int * got) {
+const char * * ct_symbols_TypeInstNs_text_rows_reserve(const char * * rows, int have, int need, int * got) {
     const char * * grown;
     int cap;
     int i;
@@ -967,7 +967,7 @@ const char * * ct_symbols_ct_TypeInstNs_text_rows_reserve(const char * * rows, i
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:436 */
-int ct_symbols_ct_TypeInstNs_inst_arg_count(const char * in) {
+int ct_symbols_TypeInstNs_inst_arg_count(const char * in) {
     const char * p;
     const char * lt;
     int depth;
@@ -1010,12 +1010,12 @@ int ct_symbols_ct_TypeInstNs_inst_arg_count(const char * in) {
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:460 */
-static __attribute__((unused)) const char * ct_symbols_ct_TypeInstNs_enc_one_text(const char * arg) {
+static __attribute__((unused)) const char * ct_symbols_TypeInstNs_enc_one_text(const char * arg) {
     char * buf = 0;
     int cap = 0;
     const char * pooled;
     const char * p = (arg ? arg : "");
-    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
+    if (ct_source_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
     if (strncmp(p, "struct ", 7) == 0)     {
@@ -1024,14 +1024,14 @@ static __attribute__((unused)) const char * ct_symbols_ct_TypeInstNs_enc_one_tex
     else     {
         if (strncmp(p, "union ", 6) == 0)         {
             p += 6;
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), "u_") != 0)             {
+            if (ct_source_TextNs_cat((&buf), (&cap), "u_") != 0)             {
                 goto fail;
             }
         }
         else         {
             if (strncmp(p, "enum ", 5) == 0)             {
                 p += 5;
-                if (ct_source_ct_TextNs_cat((&buf), (&cap), "e_") != 0)                 {
+                if (ct_source_TextNs_cat((&buf), (&cap), "e_") != 0)                 {
                     goto fail;
                 }
             }
@@ -1068,7 +1068,7 @@ static __attribute__((unused)) const char * ct_symbols_ct_TypeInstNs_enc_one_tex
             }
         }
         if (rep[0])         {
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), rep) != 0)             {
+            if (ct_source_TextNs_cat((&buf), (&cap), rep) != 0)             {
                 goto fail;
             }
         }
@@ -1076,23 +1076,23 @@ static __attribute__((unused)) const char * ct_symbols_ct_TypeInstNs_enc_one_tex
             char one[2];
             one[0] = (*p);
             one[1] = 0;
-            if (ct_source_ct_TextNs_cat((&buf), (&cap), one) != 0)             {
+            if (ct_source_TextNs_cat((&buf), (&cap), one) != 0)             {
                 goto fail;
             }
         }
         p++;
     }
     pooled = ct_source_InternNs_intern(buf);
-    ct_source_ct_TextNs_release((&buf), (&cap));
+    ct_source_TextNs_release((&buf), (&cap));
     return pooled;
     fail:
         ;
-        ct_source_ct_TextNs_release((&buf), (&cap));
+        ct_source_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:502 */
-const char * ct_symbols_ct_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args) {
+const char * ct_symbols_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args) {
     char * buf = 0;
     int cap = 0;
     int i;
@@ -1104,18 +1104,18 @@ const char * ct_symbols_ct_TypeInstNs_inst_encode_text(const char * tmpl, int na
     if (((nargs < 0) || (nargs > CAP_LIMIT)))     {
         return (const char *)(0);
     }
-    if (ct_source_ct_TextNs_init((&buf), (&cap), 64) != 0)     {
+    if (ct_source_TextNs_init((&buf), (&cap), 64) != 0)     {
         return (const char *)(0);
     }
-    if (ct_source_ct_TextNs_cat((&buf), (&cap), (tmpl ? tmpl : "")) != 0)     {
+    if (ct_source_TextNs_cat((&buf), (&cap), (tmpl ? tmpl : "")) != 0)     {
         goto fail;
     }
     for (i = 0; i < nargs; i++)     {
-        enc = ct_symbols_ct_TypeInstNs_enc_one_text(((args && args[i]) ? args[i] : ""));
+        enc = ct_symbols_TypeInstNs_enc_one_text(((args && args[i]) ? args[i] : ""));
         if ((!enc))         {
             goto fail;
         }
-        if (((ct_source_ct_TextNs_cat((&buf), (&cap), "_") != 0) || (ct_source_ct_TextNs_cat((&buf), (&cap), enc) != 0)))         {
+        if (((ct_source_TextNs_cat((&buf), (&cap), "_") != 0) || (ct_source_TextNs_cat((&buf), (&cap), enc) != 0)))         {
             goto fail;
         }
     }
@@ -1130,18 +1130,18 @@ const char * ct_symbols_ct_TypeInstNs_inst_encode_text(const char * tmpl, int na
     else     {
         pooled = ct_source_InternNs_intern(buf);
     }
-    ct_source_ct_TextNs_release((&buf), (&cap));
+    ct_source_TextNs_release((&buf), (&cap));
     return pooled;
     fail:
         ;
-        ct_source_ct_TextNs_release((&buf), (&cap));
+        ct_source_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:535 */
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:553 */
-int ct_symbols_ct_TypeInstNs_row_set(char * * rows, int i, const char * s) {
+int ct_symbols_TypeInstNs_row_set(char * * rows, int i, const char * s) {
     char * p;
     size_t n;
     if (((!rows) || (i < 0)))     {
@@ -1162,7 +1162,7 @@ int ct_symbols_ct_TypeInstNs_row_set(char * * rows, int i, const char * s) {
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:571 */
-int ct_symbols_ct_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, char * * args, int argcap, const char * * tail) {
+int ct_symbols_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, char * * args, int argcap, const char * * tail) {
     const char * p;
     const char * lt;
     const char * gt;
@@ -1229,14 +1229,14 @@ int ct_symbols_ct_TypeInstNs_inst_split(const char * in, const char * * name, in
                 if ((!raw))                 {
                     return (-1);
                 }
-                canon = ct_symbols_ct_TypeTextNs_type_canon_text(raw);
+                canon = ct_symbols_TypeTextNs_type_canon_text(raw);
                 if ((!canon))                 {
                     return (-1);
                 }
                 if (((!args) || (!args[(*nargs)])))                 {
                     return (-1);
                 }
-                if (ct_symbols_ct_TypeInstNs_row_set(args, (*nargs), canon) != 0)                 {
+                if (ct_symbols_TypeInstNs_row_set(args, (*nargs), canon) != 0)                 {
                     return (-1);
                 }
                 (*nargs) = ((*nargs) + 1);
@@ -1266,7 +1266,7 @@ int ct_symbols_ct_TypeInstNs_inst_split(const char * in, const char * * name, in
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:636 */
-int ct_symbols_ct_TypeInstNs_impl_pat_split(const char * pat, const char * * name, char * * args, int argcap, int * na) {
+int ct_symbols_TypeInstNs_impl_pat_split(const char * pat, const char * * name, char * * args, int argcap, int * na) {
     const char * lt = strchr(pat, '<');
     const char * end;
     const char * p;
@@ -1308,7 +1308,7 @@ int ct_symbols_ct_TypeInstNs_impl_pat_split(const char * pat, const char * * nam
             if ((!arg))             {
                 return 0;
             }
-            if (ct_symbols_ct_TypeInstNs_row_set(args, n, arg) != 0)             {
+            if (ct_symbols_TypeInstNs_row_set(args, n, arg) != 0)             {
                 return 0;
             }
             n++;
@@ -1331,7 +1331,7 @@ int ct_symbols_ct_TypeInstNs_impl_pat_split(const char * pat, const char * * nam
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:677 */
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:725 */
-const char * ct_symbols_ct_TypeInstNs_type_key_low(const char * in) {
+const char * ct_symbols_TypeInstNs_type_key_low(const char * in) {
     char * raw = 0;
     char * w = 0;
     char one[2];
@@ -1340,7 +1340,7 @@ const char * ct_symbols_ct_TypeInstNs_type_key_low(const char * in) {
     const char * p = (in ? in : "");
     const char * pooled;
     one[1] = 0;
-    if (ct_source_ct_TextNs_init((&raw), (&rawcap), 32) != 0)     {
+    if (ct_source_TextNs_init((&raw), (&rawcap), 32) != 0)     {
         return (const char *)(0);
     }
     while ((*p))     {
@@ -1349,12 +1349,12 @@ const char * ct_symbols_ct_TypeInstNs_type_key_low(const char * in) {
             continue;
         }
         if ((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_')))         {
-            if (ct_source_ct_TextNs_reset((&w), (&wcap), 32) != 0)             {
+            if (ct_source_TextNs_reset((&w), (&wcap), 32) != 0)             {
                 goto fail;
             }
             while (((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))             {
                 one[0] = (*p);
-                if (ct_source_ct_TextNs_cat((&w), (&wcap), one) != 0)                 {
+                if (ct_source_TextNs_cat((&w), (&wcap), one) != 0)                 {
                     goto fail;
                 }
                 p++;
@@ -1362,13 +1362,13 @@ const char * ct_symbols_ct_TypeInstNs_type_key_low(const char * in) {
             if (((strcmp(w, "const") == 0) || (strcmp(w, "volatile") == 0)))             {
                 continue;
             }
-            if (ct_source_ct_TextNs_cat((&raw), (&rawcap), w) != 0)             {
+            if (ct_source_TextNs_cat((&raw), (&rawcap), w) != 0)             {
                 goto fail;
             }
             continue;
         }
         one[0] = (*p);
-        if (ct_source_ct_TextNs_cat((&raw), (&rawcap), one) != 0)         {
+        if (ct_source_TextNs_cat((&raw), (&rawcap), one) != 0)         {
             goto fail;
         }
         p++;
@@ -1417,13 +1417,13 @@ const char * ct_symbols_ct_TypeInstNs_type_key_low(const char * in) {
     if ((!pooled))     {
         pooled = ct_source_InternNs_intern(raw);
     }
-    ct_source_ct_TextNs_release((&w), (&wcap));
-    ct_source_ct_TextNs_release((&raw), (&rawcap));
+    ct_source_TextNs_release((&w), (&wcap));
+    ct_source_TextNs_release((&raw), (&rawcap));
     return pooled;
     fail:
         ;
-        ct_source_ct_TextNs_release((&w), (&wcap));
-        ct_source_ct_TextNs_release((&raw), (&rawcap));
+        ct_source_TextNs_release((&w), (&wcap));
+        ct_source_TextNs_release((&raw), (&rawcap));
         return (const char *)(0);
 }
 

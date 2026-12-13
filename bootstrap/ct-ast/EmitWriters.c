@@ -153,14 +153,14 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Sh;
 struct Vec_char_p;
-struct source_ct_TextNs;
+struct source_TextNs;
 struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
-struct symbols_ct_TypeTextNs;
-struct symbols_ct_TypeInstNs;
+struct symbols_TypeTextNs;
+struct symbols_TypeInstNs;
 struct source_Pos;
 struct source_PosNs;
-struct symbols_ct_SymRows;
+struct symbols_SymRows;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
@@ -220,7 +220,7 @@ struct program_MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
-struct lex_ct_TsSnap;
+struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
@@ -264,7 +264,7 @@ struct grammar_ExprPureNs;
 struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
-struct grammar_ct_TypeChkNs;
+struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -337,11 +337,11 @@ struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
 struct semantics_ct_TypeInfer;
-struct semantics_ct_TypeInferIface;
-struct semantics_ct_TypeInferBox;
-struct semantics_ct_TypeInferNode;
-struct semantics_ct_TypeInferNodeExtra;
-struct semantics_ct_TypeInferQuery;
+struct semantics_TypeInferIface;
+struct semantics_TypeInferBox;
+struct semantics_TypeInferNode;
+struct semantics_TypeInferNodeExtra;
+struct semantics_TypeInferQuery;
 struct semantics_ct_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
@@ -403,7 +403,7 @@ struct grammar_ct_StmtBrace;
 struct grammar_ct_StmtAssign;
 struct grammar_ct_StmtSpecial;
 struct grammar_StmtSlices;
-struct grammar_ct_StmtWire;
+struct grammar_StmtWire;
 struct grammar_StmtJump;
 struct grammar_StmtDecl;
 struct grammar_StmtDeferNs;
@@ -414,9 +414,9 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
 struct grammar_StmtLoopNs;
-struct grammar_ct_StmtSwitchNs;
+struct grammar_StmtSwitchNs;
 struct grammar_StmtControlNs;
-struct grammar_ct_StmtUninitNs;
+struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
 struct grammar_ct_ParseTrait;
@@ -430,7 +430,7 @@ struct grammar_ct_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
-struct semantics_ct_TypeInitRewriteNs;
+struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_ct_EmitWritersNs;
 struct emit_EmitWriters;
@@ -549,7 +549,7 @@ struct tir_TirAdt;
 struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
-struct tir_ct_TbState;
+struct tir_TbState;
 struct tir_ct_TypeBuilder;
 struct tir_ct_ExprBuilder;
 struct tir_ct_StmtBuilder;
@@ -2191,7 +2191,7 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_sb_rewrite_init(void *self, cons
         if (w11_adt_421->__symbols_structops_vptr->struct_field_at(w11_adt_421, si, fi)->dims[0])         {
             continue;
         }
-        kind = ct_symbols_ct_TypeTextNs_is_string_value(w11_adt_421->__symbols_structops_vptr->struct_field_at(w11_adt_421, si, fi)->type);
+        kind = ct_symbols_TypeTextNs_is_string_value(w11_adt_421->__symbols_structops_vptr->struct_field_at(w11_adt_421, si, fi)->type);
         if ((!kind))         {
             continue;
         }
@@ -2248,7 +2248,7 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_sb_rewrite_init(void *self, cons
             }
         }
         struct symbols_AdtTable * w11_adt_423 = ct_symbols_Symbols_adt(ct_host->env.sym);
-        kind = (w11_adt_423->__symbols_structops_vptr->struct_field_at(w11_adt_423, si, fi)->dims[0] ? 0 : ct_symbols_ct_TypeTextNs_is_string_value(w11_adt_423->__symbols_structops_vptr->struct_field_at(w11_adt_423, si, fi)->type));
+        kind = (w11_adt_423->__symbols_structops_vptr->struct_field_at(w11_adt_423, si, fi)->dims[0] ? 0 : ct_symbols_TypeTextNs_is_string_value(w11_adt_423->__symbols_structops_vptr->struct_field_at(w11_adt_423, si, fi)->type));
         if (litmode[i])         {
             fputs("ct_str_alloc(", ct_host->env.out);
             fwrite((t + fs), 1, (size_t)((e0 - fs)), ct_host->env.out);
@@ -4278,7 +4278,7 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_decl_field(void *s
             }
         }
         else         {
-            if (((ct_symbols_ct_TypeTextNs_is_string_value((*ct_ast_Arena_node(ct_host->env.arena, n)).text) && (!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0])) && ((*ct_ast_Arena_node(ct_host->env.arena, n)).aux != 1)))             {
+            if (((ct_symbols_TypeTextNs_is_string_value((*ct_ast_Arena_node(ct_host->env.arena, n)).text) && (!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0])) && ((*ct_ast_Arena_node(ct_host->env.arena, n)).aux != 1)))             {
                 fputs(" = { 0 }", ct_host->env.out);
             }
             else             {
@@ -6556,7 +6556,7 @@ static int ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decl(void *self,
         fputs("}\n", ct_host->env.out);
         return 0;
     }
-    if (((((!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0]) && ct_host->gen.init->__emit_initops_vptr->type_needs_init(ct_host->gen.init, tp)) && (((*ct_ast_Arena_node(ct_host->env.arena, n)).a < 0) || ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_RAW))) && ct_semantics_ct_TypeInitRewriteNs_tc_type_has_array_init(ct_host->env.ty, tp)))     {
+    if (((((!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0]) && ct_host->gen.init->__emit_initops_vptr->type_needs_init(ct_host->gen.init, tp)) && (((*ct_ast_Arena_node(ct_host->env.arena, n)).a < 0) || ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_RAW))) && ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(ct_host->env.ty, tp)))     {
         const char * base = tp;
         int si;
         if (strncmp(base, "struct ", 7) == 0)         {
@@ -6902,7 +6902,7 @@ static int ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_ret(void *self, int n, i
     }
     if (((srk && ((*ct_ast_Arena_node(ct_host->env.arena, n)).a >= 0)) && ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_VAR)))     {
         const char * et = ct_semantics_OwnRecHost_sb_expr_type_text(ct_emit_own_host(), (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
-        if ((((et && ct_emit_EmitTextNs_view_ret(et)) && (!strchr(et, '*'))) && (ct_symbols_ct_TypeTextNs_is_string_value(et) == 0)))         {
+        if ((((et && ct_emit_EmitTextNs_view_ret(et)) && (!strchr(et, '*'))) && (ct_symbols_TypeTextNs_is_string_value(et) == 0)))         {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "cannot return a borrowed view as an owning string; call to_string()");
         }
     }
@@ -9617,7 +9617,7 @@ static const char * ct_emit_ct_EmitSupport_emit_EmitSupportOps_emit_overload_suf
     if (pos <= 0)     {
         return "";
     }
-    if (ct_source_ct_TextNs_init((&buf), (&cap), 32) != 0)     {
+    if (ct_source_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
     for (p = (*ct_ast_Arena_node(ct_host->env.arena, m)).a; p > 0; p = (*ct_ast_Arena_node(ct_host->env.arena, p)).next)     {
@@ -9630,19 +9630,19 @@ static const char * ct_emit_ct_EmitSupport_emit_EmitSupportOps_emit_overload_suf
         if ((!ek))         {
             goto fail;
         }
-        if (ct_source_ct_TextNs_cat((&buf), (&cap), "$") != 0)         {
+        if (ct_source_TextNs_cat((&buf), (&cap), "$") != 0)         {
             goto fail;
         }
-        if (ct_source_ct_TextNs_cat((&buf), (&cap), ek) != 0)         {
+        if (ct_source_TextNs_cat((&buf), (&cap), ek) != 0)         {
             goto fail;
         }
     }
     out = ct_source_InternNs_intern(buf);
-    ct_source_ct_TextNs_release((&buf), (&cap));
+    ct_source_TextNs_release((&buf), (&cap));
     return (out ? out : "");
     fail:
         ;
-        ct_source_ct_TextNs_release((&buf), (&cap));
+        ct_source_TextNs_release((&buf), (&cap));
         return (const char *)(0);
 }
 

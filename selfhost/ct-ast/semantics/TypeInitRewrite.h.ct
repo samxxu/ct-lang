@@ -40,13 +40,13 @@ pub trait ct_TypeInitRewriteOps {
 
 /* REF-3c: static-only namespace for the unit's stateless helpers.
    no-state: the namespace has no fields. */
-pub struct ct_TypeInitRewriteNs {
+pub struct TypeInitRewriteNs {
 } use ct_TypeInitRewriteOps;
 
-static struct ct_TypeInitRewriteNs g_ct_TypeInitRewriteNs;
+static struct TypeInitRewriteNs g_ct_TypeInitRewriteNs;
 
-impl ct_TypeInitRewriteNs {
-    pub static struct ct_TypeInitRewriteNs *get()
+impl TypeInitRewriteNs {
+    pub static struct TypeInitRewriteNs *get()
     {
         return &g_ct_TypeInitRewriteNs;
     }
@@ -54,7 +54,7 @@ impl ct_TypeInitRewriteNs {
     /* Public static face of the recursive trait method. */
     pub static int tc_needs_init(struct TypeCheck *self_, const char *type)
     {
-        struct ct_TypeInitRewriteNs *ns = ct_TypeInitRewriteNs::get();
+        struct TypeInitRewriteNs *ns = TypeInitRewriteNs::get();
         return ns->tc_needs_init_rec(self_, type);
     }
 }
@@ -69,7 +69,7 @@ pub struct TypeInitRewrite {
 
 
 
-impl ct_TypeInitRewriteOps for ct_TypeInitRewriteNs {
+impl ct_TypeInitRewriteOps for TypeInitRewriteNs {
 int tc_needs_init_rec(struct TypeCheck *self_, const char *type)
     {
         const char *base;
@@ -99,7 +99,7 @@ int tc_needs_init_rec(struct TypeCheck *self_, const char *type)
         return 0;
     }
 }
-impl ct_TypeInitRewriteNs {
+impl TypeInitRewriteNs {
 pub static int tc_type_has_array_init(struct TypeCheck *self_, const char *type)
     {
         const char *base;
@@ -116,14 +116,14 @@ pub static int tc_type_has_array_init(struct TypeCheck *self_, const char *type)
             const char *ft = w11_adt_342->struct_field_at(si, fi)->type;
             if (!w11_adt_342->struct_field_at(si, fi)->dims[0]) continue;
             if (strchr(ft, '*') != 0) continue;
-            if (ct_TypeInitRewriteNs::tc_needs_init(self_, ft)) return 1;
+            if (TypeInitRewriteNs::tc_needs_init(self_, ft)) return 1;
         }
         return 0;
     }
 }
 
 
-impl ct_TypeInitRewriteNs {
+impl TypeInitRewriteNs {
 pub static int tc_init_item_text(struct TypeCheck *self_, const char *stype, const char *item, char *out, int cap)
     {
         const char *p, *rhs, *base, *idstart;
@@ -172,7 +172,7 @@ pub static int tc_init_item_text(struct TypeCheck *self_, const char *stype, con
         if (ok) {
         struct AdtTable *w11_adt_351 = self_->sym->adt();
             ftype = w11_adt_351->struct_field_at(si, fi)->type;
-            if (!ct_TypeInferIface::tc_iface_ref_type_text(self_, ftype, &tname, &is_ptr)) ok = 0;
+            if (!TypeInferIface::tc_iface_ref_type_text(self_, ftype, &tname, &is_ptr)) ok = 0;
         }
 
         /* the operand must be a bare variable, optionally addressed */
@@ -206,7 +206,7 @@ pub static int tc_init_item_text(struct TypeCheck *self_, const char *stype, con
             vtype = w11_ctx_408->var_type_text(vname);
             if (!vtype) ok = 0;
         }
-        if (ok && !ct_TypeInferIface::tc_concrete_struct_text(self_, vtype, &sname, &vptr)) ok = 0;
+        if (ok && !TypeInferIface::tc_concrete_struct_text(self_, vtype, &sname, &vptr)) ok = 0;
         if (ok && srcptr && vptr) ok = 0;     /* `&p` on a struct pointer is not an interface-box source */
         found = 0;
         si = ok ? w11_adt_348->find_struct(sname) : -1;
@@ -229,7 +229,7 @@ pub static int tc_init_item_text(struct TypeCheck *self_, const char *stype, con
 
 
 
-impl ct_TypeInitRewriteNs {
+impl TypeInitRewriteNs {
 pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, char *out, int cap)
     {
         const char *id;
@@ -358,7 +358,7 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
 
 
 
-impl ct_TypeInitRewriteNs {
+impl TypeInitRewriteNs {
 static int init_text_reserve(char **buf, int *cap, int need)
 {
     int ncap;
@@ -376,7 +376,7 @@ static int init_text_reserve(char **buf, int *cap, int need)
     return 0;
 }
 }
-impl ct_TypeInitRewriteNs {
+impl TypeInitRewriteNs {
 pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, const char *raw, char **out, int *ocap)
     {
         int len, i, depth, in_str, start, seg, need, cap, fixedcap, namedcap, had;
@@ -392,7 +392,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
             need = len + 1;
             if (need > CAP_LIMIT)
                 return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
-            if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0)
+            if (TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0)
                 return TypeCheck::tc_fail(self_, "out of memory");
             snprintf(buf, (size_t)cap, "%s", raw);
             *out = buf;
@@ -416,7 +416,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
             free(item);
             return TypeCheck::tc_fail(self_, "out of memory");
         }
-        if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, 3) != 0) {
+        if (TypeInitRewriteNs::init_text_reserve(&buf, &cap, 3) != 0) {
             free(item);
             free(fixed);
             return TypeCheck::tc_fail(self_, "out of memory");
@@ -440,7 +440,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
                 seg = i - start;
                 memcpy(item, raw + start, (size_t)seg);
                 item[seg] = 0;
-                if (ct_TypeInitRewriteNs::tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0) {
+                if (TypeInitRewriteNs::tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0) {
                     free(item);
                     free(fixed);
                     free(buf);
@@ -453,7 +453,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
                     free(buf);
                     return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
                 }
-                if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
+                if (TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
                     free(item);
                     free(fixed);
                     free(buf);
@@ -468,7 +468,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
         if (seg < 0) seg = 0;
         memcpy(item, raw + start, (size_t)seg);
         item[seg] = 0;
-        if (ct_TypeInitRewriteNs::tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0) {
+        if (TypeInitRewriteNs::tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0) {
             free(item);
             free(fixed);
             free(buf);
@@ -481,7 +481,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
             free(buf);
             return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
         }
-        if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
+        if (TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
             free(item);
             free(fixed);
             free(buf);
@@ -504,7 +504,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
             return TypeCheck::tc_fail(self_, "out of memory");
         }
         self_->errmsg = "";
-        if (ct_TypeInitRewriteNs::tc_rewrite_init_names(self_, buf, named, namedcap) != 0) {
+        if (TypeInitRewriteNs::tc_rewrite_init_names(self_, buf, named, namedcap) != 0) {
             had = self_->errmsg[0] != 0;
             free(item);
             free(fixed);
@@ -521,7 +521,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
             free(buf);
             return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
         }
-        if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
+        if (TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
             free(item);
             free(fixed);
             free(named);

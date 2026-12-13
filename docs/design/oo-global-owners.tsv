@@ -25,7 +25,7 @@ g_control	selfhost/ct-ast/emit/EmitWriters.h.ct	533	1	Emitter	type-spec host
 g_conv	selfhost/ct-ast/grammar/Expr.h.ct	353	1	ct_ExprConvert	type-spec host
 g_ct_PkgShaNsRec	selfhost/ct-ast/pkg/PkgStore.h.ct	447	1	ct_PkgShaNsRec	manual (S5.5 REV R3)
 g_ct_PkgStoreNsRec	selfhost/ct-ast/pkg/PkgStore.h.ct	571	1	ct_PkgStoreNsRec	manual (S5.5 REV R3)
-g_ct_TypeInitRewriteNs	selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	46	1	ct_TypeInitRewriteNs	manual (S5.5 REV R3)
+g_ct_TypeInitRewriteNs	selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	46	1	TypeInitRewriteNs	manual (S5.5 REV R3)
 g_ct_UnitGraphNsRec	selfhost/ct-ast/build/UnitGraph.h.ct	88	1	ct_UnitGraphNsRec	manual (S5.5 REV R3)
 g_ct_cname_buf	selfhost/ct-ast/grammar/ParseUnit.h.ct	95	1	PuCfg	manual (S5.5 REV R3)
 g_ct_cname_len	selfhost/ct-ast/grammar/ParseUnit.h.ct	96	1	PuCfg	manual (S5.5 REV R3)

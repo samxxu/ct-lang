@@ -2690,7 +2690,7 @@ impl EmitInitOps for ct_EmitInit {
             ends[i] = e0;
             struct AdtTable *w11_adt_421 = ct_host->env.sym->adt();
             if (w11_adt_421->struct_field_at(si, fi)->dims[0]) continue;
-            kind = symbols::ct_TypeTextNs::is_string_value(w11_adt_421->struct_field_at(si, fi)->type);
+            kind = symbols::TypeTextNs::is_string_value(w11_adt_421->struct_field_at(si, fi)->type);
             if (!kind) continue;
             /* S1a-0 C2n-3: an item used to be skipped once it passed the 160-byte
                row (`if (e0 - fs >= MAX_TEXT) continue;`), which left a long literal
@@ -2743,7 +2743,7 @@ impl EmitInitOps for ct_EmitInit {
             }
             struct AdtTable *w11_adt_423 = ct_host->env.sym->adt();
             kind = w11_adt_423->struct_field_at(si, fi)->dims[0] ? 0
-                   : symbols::ct_TypeTextNs::is_string_value(w11_adt_423->struct_field_at(si, fi)->type);
+                   : symbols::TypeTextNs::is_string_value(w11_adt_423->struct_field_at(si, fi)->type);
             if (litmode[i]) {
                 fputs("ct_str_alloc(", ct_host->env.out);
                 fwrite(t + fs, 1, (size_t)(e0 - fs), ct_host->env.out);
@@ -4062,7 +4062,7 @@ impl EmitInlineOps for ct_EmitInline {
                         if (g_slices.expr->emit_expr( iv) != 0) return -1;
                     }
                 }
-            } else if (symbols::ct_TypeTextNs::is_string_value((*ct_host->env.arena->node(n)).text)
+            } else if (symbols::TypeTextNs::is_string_value((*ct_host->env.arena->node(n)).text)
                        && !(*ct_host->env.arena->node(n)).text3[0]
                        && (*ct_host->env.arena->node(n)).aux != 1) {
                 /* SH-102: a bare handle is a null handle, so a scope release
@@ -6053,7 +6053,7 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
         if (!(*ct_host->env.arena->node(n)).text3[0] && ct_host->gen.init->type_needs_init(tp)
             && ((*ct_host->env.arena->node(n)).a < 0
                 || (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_RAW)
-            && semantics::ct_TypeInitRewriteNs::tc_type_has_array_init(ct_host->env.ty, tp)) {
+            && semantics::TypeInitRewriteNs::tc_type_has_array_init(ct_host->env.ty, tp)) {
             /* a struct-typed array field cannot be reached by a designator,
                so its elements get their vptrs on the lines after */
             const char *base = tp;
@@ -6432,7 +6432,7 @@ impl EmitFuncOps for ct_EmitFunc {
             const char *et = semantics::OwnRecHost::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
             if (et
                 && EmitTextNs::view_ret(et) && !strchr(et, '*')
-                && symbols::ct_TypeTextNs::is_string_value(et) == 0)
+                && symbols::TypeTextNs::is_string_value(et) == 0)
                 return ct_host->fail_from(n,
                     "cannot return a borrowed view as an owning string; call to_string()");
         }
@@ -8627,21 +8627,21 @@ impl EmitSupportOps for ct_EmitSupport {
         if (n <= 1) return "";
         pos = semantics::TraitSlot::ct_overload_pos(impl_node, m);
         if (pos <= 0) return "";
-        if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
+        if (source::TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
         for (p = (*ct_host->env.arena->node(m)).a; p > 0; p = (*ct_host->env.arena->node(p)).next) {
             const char *ty = semantics::OwnText::emit_gsub_type_text(own_host(), (*ct_host->env.arena->node(p)).text);
             const char *ek;
             if (!ty) ty = (*ct_host->env.arena->node(p)).text;
             ek = semantics::TraitSlot::ct_overload_key_text(ty);
             if (!ek) goto fail;
-            if (source::ct_TextNs::cat(&buf, &cap, "$") != 0) goto fail;
-            if (source::ct_TextNs::cat(&buf, &cap, ek) != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap, "$") != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap, ek) != 0) goto fail;
         }
         out = source::InternNs::intern(buf);
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return out ? out : "";
     fail:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return (const char *)0;
     }
     int node_mentions(int n, const char *name)

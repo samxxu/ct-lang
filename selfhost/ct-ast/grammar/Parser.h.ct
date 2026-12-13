@@ -1153,14 +1153,14 @@ impl ParseDeclOps for ct_ParseDecl {
         for (i = 0; i < nseg; i++) {
             const char *si = source::InternNs::intern_len(seg[i].ptr, seg[i].len);
             if (!si) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
-            if (source::ct_TextNs::cat(&rel, &relcap, i > 0 ? "/" : "") != 0
-                || source::ct_TextNs::cat(&rel, &relcap, si) != 0) {
+            if (source::TextNs::cat(&rel, &relcap, i > 0 ? "/" : "") != 0
+                || source::TextNs::cat(&rel, &relcap, si) != 0) {
                 rc = self->p->wire.sup->ps_fail( "import path is too long"); goto done;
             }
-            if (i > 0 && source::ct_TextNs::cat(&full, &fullcap, "_") != 0) {
+            if (i > 0 && source::TextNs::cat(&full, &fullcap, "_") != 0) {
                 rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
             }
-            if (source::ct_TextNs::cat(&full, &fullcap, si) != 0) {
+            if (source::TextNs::cat(&full, &fullcap, si) != 0) {
                 rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
             }
         }
@@ -1200,10 +1200,10 @@ impl ParseDeclOps for ct_ParseDecl {
             for (k = 0; k < nseg - 2; k++) {
                 const char *sk = source::InternNs::intern_len(seg[k].ptr, seg[k].len);
                 if (!sk) { free(cnp); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
-                if (k > 0 && source::ct_TextNs::cat(&cnp, &pcap, "_") != 0) {
+                if (k > 0 && source::TextNs::cat(&cnp, &pcap, "_") != 0) {
                     free(cnp); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
                 }
-                if (source::ct_TextNs::cat(&cnp, &pcap, sk) != 0) {
+                if (source::TextNs::cat(&cnp, &pcap, sk) != 0) {
                     free(cnp); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
                 }
             }
@@ -1249,19 +1249,19 @@ impl ParseDeclOps for ct_ParseDecl {
                directory segments) plus the last segment. */
             for (k = 0; k < base; k++) {
                 const char *sk = source::InternNs::intern_len(seg[k].ptr, seg[k].len);
-                if (!sk || (k > 0 && source::ct_TextNs::cat(&tgt, &tcap, "::") != 0)
-                    || source::ct_TextNs::cat(&tgt, &tcap, sk) != 0) {
+                if (!sk || (k > 0 && source::TextNs::cat(&tgt, &tcap, "::") != 0)
+                    || source::TextNs::cat(&tgt, &tcap, sk) != 0) {
                     free(tgt);
                     rc = self->p->wire.sup->ps_fail( "out of memory");
                     goto done;
                 }
             }
             if (tgt && tgt[0]) {
-                if (source::ct_TextNs::cat(&tgt, &tcap, "::") != 0
-                    || source::ct_TextNs::cat(&tgt, &tcap, last) != 0) {
+                if (source::TextNs::cat(&tgt, &tcap, "::") != 0
+                    || source::TextNs::cat(&tgt, &tcap, last) != 0) {
                     free(tgt); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
                 }
-            } else if (source::ct_TextNs::cat(&tgt, &tcap, last) != 0) {
+            } else if (source::TextNs::cat(&tgt, &tcap, last) != 0) {
                 free(tgt); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
             }
             struct BareTable *w11_bares_38 = self->p->wire.sym->bares();
@@ -1336,9 +1336,9 @@ impl ParseDeclOps for ct_ParseDecl {
             /* Capture only the specifier; the rest of the declaration (a
                storage class included) is read by the recursive call. */
             np = 0;
-            if (source::ct_TextNs::init(&dpx, &dcap, 64) != 0)
+            if (source::TextNs::init(&dpx, &dcap, 64) != 0)
                 return self->p->wire.sup->ps_fail( "out of memory");
-            if (source::ct_TextNs::cat(&dpx, &dcap, "_Alignas") != 0)
+            if (source::TextNs::cat(&dpx, &dcap, "_Alignas") != 0)
                 return self->p->wire.sup->ps_fail( "out of memory");
             self->p->wire.sup->ps_lex_next();
             if (!(self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("(")))
@@ -1352,9 +1352,9 @@ impl ParseDeclOps for ct_ParseDecl {
                     tbuf = source::InternNs::intern_len(self->p->wire.stream.text_ptr(),
                                                         self->p->wire.stream.text_len());
                 if (!tbuf) return self->p->wire.sup->ps_fail( "out of memory");
-                if (np > 0 && source::ct_TextNs::cat(&dpx, &dcap, " ") != 0)
+                if (np > 0 && source::TextNs::cat(&dpx, &dcap, " ") != 0)
                     return self->p->wire.sup->ps_fail( "out of memory");
-                if (source::ct_TextNs::cat(&dpx, &dcap, tbuf) != 0)
+                if (source::TextNs::cat(&dpx, &dcap, tbuf) != 0)
                     return self->p->wire.sup->ps_fail( "out of memory");
                 np = 1;
                 if (self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("(")) depth++;
@@ -1368,7 +1368,7 @@ impl ParseDeclOps for ct_ParseDecl {
                 self->p->wire.sup->ps_lex_next();
             }
             ExprCoreNs::expr_type_spelling(self->p->wire.ex->slices.type_parse)->decl_prefix = source::InternNs::intern(dpx);
-            source::ct_TextNs::release(&dpx, &dcap);
+            source::TextNs::release(&dpx, &dcap);
             if (!ExprCoreNs::expr_type_spelling(self->p->wire.ex->slices.type_parse)->decl_prefix) return self->p->wire.sup->ps_fail( "out of memory");
             r = self->top_decl(is_pub);
             if (r < 0) {
@@ -1504,14 +1504,14 @@ impl ParseDeclOps for ct_ParseDecl {
             seg = source::InternNs::intern_len(self->p->wire.stream.text_ptr(),
                                                self->p->wire.stream.text_len());
             if (!seg) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
-            if (!first && source::ct_TextNs::cat(&path, &pathcap, "::") != 0) {
+            if (!first && source::TextNs::cat(&path, &pathcap, "::") != 0) {
                 rc = self->p->wire.sup->ps_fail( "namespace is too long"); goto done;
             }
-            if (source::ct_TextNs::cat(&path, &pathcap, seg) != 0) {
+            if (source::TextNs::cat(&path, &pathcap, seg) != 0) {
                 rc = self->p->wire.sup->ps_fail( "namespace is too long"); goto done;
             }
-            if (source::ct_TextNs::cat(&prefix, &prefixcap, seg) != 0
-                || source::ct_TextNs::cat(&prefix, &prefixcap, "_") != 0) {
+            if (source::TextNs::cat(&prefix, &prefixcap, seg) != 0
+                || source::TextNs::cat(&prefix, &prefixcap, "_") != 0) {
                 rc = self->p->wire.sup->ps_fail( "namespace is too long"); goto done;
             }
             first = 0;
@@ -1798,19 +1798,19 @@ impl ParseTraitOps for ct_ParseTrait {
 
         m = &h_p->wire.sym->adt()->traits[ti].m[mi];
         ret = (m->ret && m->ret[0]) ? m->ret : "void";
-        if (source::ct_TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
+        if (source::TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
         if (source::ct_text_printf(&buf, &cap, strchr(ret, '*') ? "%s%s(" : "%s %s(",
                                      ret, m->name) != 0) goto fail;
         for (k = 0; k < m->nparams; k++) {
-            if (k > 0 && source::ct_TextNs::cat(&buf, &cap, ", ") != 0) goto fail;
-            if (source::ct_TextNs::cat(&buf, &cap, m->type_at(k)) != 0) goto fail;
+            if (k > 0 && source::TextNs::cat(&buf, &cap, ", ") != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap, m->type_at(k)) != 0) goto fail;
         }
-        if (source::ct_TextNs::cat(&buf, &cap, ")") != 0) goto fail;
+        if (source::TextNs::cat(&buf, &cap, ")") != 0) goto fail;
         out = source::InternNs::intern(buf);
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return out ? out : (const char *)0;
     fail:
-        source::ct_TextNs::release(&buf, &cap);
+        source::TextNs::release(&buf, &cap);
         return (const char *)0;
     }
     int trait_method_params_match(int ti, int mi, int params, int nimpl)
@@ -1830,13 +1830,13 @@ impl ParseTraitOps for ct_ParseTrait {
                 const char *jt = source::InternNs::join(
                     (*h_p->wire.arena->node(k)).text, (*h_p->wire.arena->node(k)).text3);
                 if (!jt) return 0;
-                ik = symbols::ct_TypeInstNs::type_key_low(jt);
+                ik = symbols::TypeInstNs::type_key_low(jt);
             } else {
-                ik = symbols::ct_TypeInstNs::type_key_low((*h_p->wire.arena->node(k)).text);
+                ik = symbols::TypeInstNs::type_key_low((*h_p->wire.arena->node(k)).text);
             }
             if (!ik) return 0;
             {
-                const char *tk = symbols::ct_TypeInstNs::type_key_low(pt);
+                const char *tk = symbols::TypeInstNs::type_key_low(pt);
                 if (!tk) return 0;
                 if (strcmp(ik, tk) != 0) return 0;
             }
@@ -1862,8 +1862,8 @@ impl ParseTraitOps for ct_ParseTrait {
                 const char *pa = mprev->has_params() ? mprev->type_at(k) : 0;
                 const char *pb = mcur->has_params() ? mcur->type_at(k) : 0;
                 if (!pa || !pb) { same = 0; break; }
-                a = symbols::ct_TypeInstNs::type_key_low(pa);
-                b = symbols::ct_TypeInstNs::type_key_low(pb);
+                a = symbols::TypeInstNs::type_key_low(pa);
+                b = symbols::TypeInstNs::type_key_low(pb);
                 if (!a || !b) return h_p->wire.sup->ps_fail( "out of memory");
                 if (strcmp(a, b) != 0) { same = 0; break; }
             }
@@ -1914,14 +1914,14 @@ impl ParseTraitOps for ct_ParseTrait {
         want = strcmp(m->name, "get") == 0 ? 1
                : (strcmp(m->name, "set") == 0 ? 2 : -1);
         if (want > 0 && m->nparams == want && m->has_params()) {
-            key = symbols::ct_TypeInstNs::type_key_low(m->type_at(0));
+            key = symbols::TypeInstNs::type_key_low(m->type_at(0));
             if (!key) return h_p->wire.sup->ps_fail( "out of memory");
             for (j = 0; j < mi; j++) {
                 const char *pk;
                 prev = &h_p->wire.sym->adt()->traits[ti].m[j];
                 if (!prev->is_index || prev->nparams != want || !prev->has_params()) continue;
                 if (strcmp(prev->name, m->name) != 0) continue;
-                pk = symbols::ct_TypeInstNs::type_key_low(prev->type_at(0));
+                pk = symbols::TypeInstNs::type_key_low(prev->type_at(0));
                 if (!pk) return h_p->wire.sup->ps_fail( "out of memory");
                 if (strcmp(pk, key) != 0) continue;
                 /* The duplicate test is by `type_key`; the message quotes the
@@ -2672,13 +2672,13 @@ impl ParseGenericOps for ct_ParseGeneric {
 
         if (h_p->wire.sup->ps_expect( "<") != 0) return -1;
         for (;;) {
-            arg = symbols::ct_TypeInstNs::rows_reserve(arg, acap, nargs + 1, &acap);
-            ctype = symbols::ct_TypeInstNs::rows_reserve(ctype, ccap, nargs + 1, &ccap);
+            arg = symbols::TypeInstNs::rows_reserve(arg, acap, nargs + 1, &acap);
+            ctype = symbols::TypeInstNs::rows_reserve(ctype, ccap, nargs + 1, &ccap);
             if (!arg || acap < nargs + 1 || !ctype || ccap < nargs + 1)
                 return h_p->wire.sup->ps_fail( "a generic trait has too many type arguments");
             ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon = "";
             if (h_p->wire.ex->slices.type_parse->parse_type_text(&abuf) != 0) return -1;
-            if (symbols::ct_TypeTextNs::type_canon(ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon
+            if (symbols::TypeTextNs::type_canon(ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon
                                                  && ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon[0]
                                                  ? ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon : abuf,
                                              arg[nargs], MAX_TEXT) != 0)
@@ -2848,8 +2848,8 @@ impl ParseEnumOps for ct_ParseEnum {
         ltcol = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
         h_p->wire.sup->ps_lex_next();
         for (;;) {
-            tparam = symbols::ct_TypeInstNs::rows_reserve(tparam, tcap, nt + 1, &tcap);
-            bound = symbols::ct_TypeInstNs::rows_reserve(bound, bcap, nt + 1, &bcap);
+            tparam = symbols::TypeInstNs::rows_reserve(tparam, tcap, nt + 1, &tcap);
+            bound = symbols::TypeInstNs::rows_reserve(bound, bcap, nt + 1, &bcap);
             if (!tparam || tcap < nt + 1 || !bound || bcap < nt + 1)
                 return h_p->wire.sup->ps_fail( "a generic ADT has too many type parameters");
             if (h_p->wire.stream.peek() != T_ID)
@@ -3361,8 +3361,8 @@ impl ParseImplOps for ct_ParseImpl {
 
         h_p->wire.sup->ps_lex_next();
         for (;;) {
-            *tparam = symbols::ct_TypeInstNs::rows_reserve(*tparam, *tcap, *ntp + 1, tcap);
-            *tbound = symbols::ct_TypeInstNs::rows_reserve(*tbound, *bcap, *ntp + 1, bcap);
+            *tparam = symbols::TypeInstNs::rows_reserve(*tparam, *tcap, *ntp + 1, tcap);
+            *tbound = symbols::TypeInstNs::rows_reserve(*tbound, *bcap, *ntp + 1, bcap);
             if (!*tparam || *tcap < *ntp + 1 || !*tbound || *bcap < *ntp + 1)
                 return h_p->wire.sup->ps_fail( "a trait has too many type parameters");
             if (h_p->wire.stream.peek() != T_ID)
@@ -3658,7 +3658,7 @@ impl ParseFuncOps for ct_ParseImpl {
                         return diag::DiagBanner::sem_error(source::PosNs::new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration",
                             PsUtilNs::path());
-                    if (grammar::ct_TypeChkNs::chk_brace_init(ret, raw, source::PosNs::new(bl, bc)) != 0)
+                    if (grammar::TypeChkNs::chk_brace_init(ret, raw, source::PosNs::new(bl, bc)) != 0)
                         return -1;
                     /* REV F10: the `{` source column for the template scan. */
                     (*h_p->wire.arena->node(e)).attr = bc;
@@ -3719,7 +3719,7 @@ impl ParseFuncOps for ct_ParseImpl {
         struct Parser *h_p = self->p;
                 h_p->wire.sup->ps_lex_next();
                 for (;;) {
-                    *pat = symbols::ct_TypeInstNs::rows_reserve(*pat, *pcap, *nargs + 1, pcap);
+                    *pat = symbols::TypeInstNs::rows_reserve(*pat, *pcap, *nargs + 1, pcap);
                     if (!*pat || *pcap < *nargs + 1)
                         return h_p->wire.sup->ps_fail( "a generic struct has too many type arguments");
                     {
@@ -3836,21 +3836,21 @@ impl ParseFuncOps for ct_ParseImpl {
                     if (bad)
                         return diag::DiagBanner::sem_error(source::PosNs::new(line, 1),
                             "unsupported generic trait implementation shape", PsUtilNs::path());
-                    if (source::ct_TextNs::init(&full, &fcap, 64) != 0)
+                    if (source::TextNs::init(&full, &fcap, 64) != 0)
                         return h_p->wire.sup->ps_fail( "out of memory");
-                    if (source::ct_TextNs::cat(&full, &fcap, ruse) != 0
-                        || source::ct_TextNs::cat(&full, &fcap, "<") != 0)
+                    if (source::TextNs::cat(&full, &fcap, ruse) != 0
+                        || source::TextNs::cat(&full, &fcap, "<") != 0)
                         return h_p->wire.sup->ps_fail( "out of memory");
                     for (ai = 0; ai < na; ai++) {
-                        if (ai > 0 && source::ct_TextNs::cat(&full, &fcap, ",") != 0)
+                        if (ai > 0 && source::TextNs::cat(&full, &fcap, ",") != 0)
                             return h_p->wire.sup->ps_fail( "out of memory");
-                        if (source::ct_TextNs::cat(&full, &fcap, tn[ai]) != 0)
+                        if (source::TextNs::cat(&full, &fcap, tn[ai]) != 0)
                             return h_p->wire.sup->ps_fail( "out of memory");
                     }
-                    if (source::ct_TextNs::cat(&full, &fcap, ">") != 0)
+                    if (source::TextNs::cat(&full, &fcap, ">") != 0)
                         return h_p->wire.sup->ps_fail( "out of memory");
                     *use = source::InternNs::intern(full);
-                    source::ct_TextNs::release(&full, &fcap);
+                    source::TextNs::release(&full, &fcap);
                     if (!*use) return h_p->wire.sup->ps_fail( "out of memory");
                 }
 
@@ -3869,7 +3869,7 @@ impl ParseFuncOps for ct_ParseImpl {
         /* the cursor sits on `<` */
         h_p->wire.sup->ps_lex_next();
         for (;;) {
-            tn = symbols::ct_TypeInstNs::rows_reserve(tn, tcap, nt + 1, &tcap);
+            tn = symbols::TypeInstNs::rows_reserve(tn, tcap, nt + 1, &tcap);
             if (!tn || tcap < nt + 1)
                 return h_p->wire.sup->ps_fail( "a generic struct has too many type parameters");
             if (h_p->wire.stream.peek() != T_ID)
@@ -5652,8 +5652,8 @@ impl ParseRecordDeclOps for Parser {
             && self->wire.stream.tok_is("<")) {
             self->wire.sup->ps_lex_next();
             for (;;) {
-                tparam = symbols::ct_TypeInstNs::rows_reserve(tparam, tcap, nt + 1, &tcap);
-                bound = symbols::ct_TypeInstNs::rows_reserve(bound, bcap, nt + 1, &bcap);
+                tparam = symbols::TypeInstNs::rows_reserve(tparam, tcap, nt + 1, &tcap);
+                bound = symbols::TypeInstNs::rows_reserve(bound, bcap, nt + 1, &bcap);
                 if (!tparam || tcap < nt + 1 || !bound || bcap < nt + 1)
                     return self->wire.sup->ps_fail( "a generic struct has too many type parameters");
                 if (self->wire.stream.peek() != T_ID)
@@ -5803,7 +5803,7 @@ impl ParseRecordDeclOps for Parser {
                 w11_adt_217->struct_at(di)->is_template = 1;
                 w11_adt_217->struct_at(di)->ntparams = nt;
                 w11_adt_217->struct_at(di)->tparam =
-                    symbols::ct_TypeInstNs::rows_reserve(w11_adt_217->struct_at(di)->tparam,
+                    symbols::TypeInstNs::rows_reserve(w11_adt_217->struct_at(di)->tparam,
                         w11_adt_217->struct_at(di)->tcap, nt,
                         &w11_adt_217->struct_at(di)->tcap);
                 if (nt > 0 && (!w11_adt_217->struct_at(di)->tparam
@@ -6350,10 +6350,10 @@ impl ParseTypedefOps for Parser {
         }
         self->wire.sym->adt()->traits[ti].ntparams = ntp;
         self->wire.sym->adt()->traits[ti].tparam =
-            symbols::ct_TypeInstNs::rows_reserve(self->wire.sym->adt()->traits[ti].tparam,
+            symbols::TypeInstNs::rows_reserve(self->wire.sym->adt()->traits[ti].tparam,
                 self->wire.sym->adt()->traits[ti].tcap, ntp, &self->wire.sym->adt()->traits[ti].tcap);
         self->wire.sym->adt()->traits[ti].bound =
-            symbols::ct_TypeInstNs::rows_reserve(self->wire.sym->adt()->traits[ti].bound,
+            symbols::TypeInstNs::rows_reserve(self->wire.sym->adt()->traits[ti].bound,
                 self->wire.sym->adt()->traits[ti].bcap, ntp, &self->wire.sym->adt()->traits[ti].bcap);
         if (ntp > 0 && (!self->wire.sym->adt()->traits[ti].tparam
                         || !self->wire.sym->adt()->traits[ti].bound
