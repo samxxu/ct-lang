@@ -131,8 +131,8 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
-| S5.5-01 | `#c-name` parser | DEV | 指令可解析 |
-| S5.5-02 | emitter/37 个 raw C 名映射 | DEV | C 名对照 |
+| S5.5-01 | `#c-name` parser | DEV | **done**：`58cca2d33` 预扫描 + `s55_cname` 夹具；seed/check-ast 1895/0/6 |
+| S5.5-02 | emitter/37 个 raw C 名映射 | DEV | **partial/reverted**：struct 定义 `text2` 映射已验证，但 forward-decl/引用仍走直接打印；需类型表级 c_name 重写后再提交 |
 | S5.5-03 | ABI baseline | ARCH/DEV | 符号不变 |
 | S5.5-04 | 负例 | REV | 3 条变红 |
 
