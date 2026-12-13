@@ -26,7 +26,7 @@ C 名映射：LowerConfig -> LowerConfig。
 
 类型：ct_LwHostNs1
 文件：selfhost/ct-ast/lir/Lower.h.ct
-分类：object
+分类：namespace
 责任：LIR lower 配置 owner（`struct LowerConfig config`），12 个静态入口转为实例方法；`struct LModule *` 参数保留。
 不变量：`config` 只由 LwHostNs1 方法写；LwHostNs2 是只读 view，不复制 config。
 状态归属：LwHostNs1（单例）。
@@ -46,7 +46,7 @@ C 名映射：ct_LwHostNs1 -> ct_LwHostNs1。
 
 类型：ct_LwHostNs2
 文件：selfhost/ct-ast/lir/Lower.h.ct
-分类：view
+分类：namespace
 责任：LwHostNs1 的只读 view；4 个静态入口转 view 方法，只经 owner 读取 config。
 不变量：`struct ct_LwHostNs1 *owner` 非空唯一；不复制 config。
 状态归属：ct_LwHostNs1。

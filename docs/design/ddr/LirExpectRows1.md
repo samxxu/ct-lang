@@ -46,7 +46,7 @@ C 名映射：ct_LverNs1 -> ct_LverNs1。
 
 类型：ct_LverNs2
 文件：selfhost/ct-ast/lir/LirExpect.h.ct
-分类：view
+分类：object
 责任：LverNs1 的只读 view；10 个静态入口转 view 方法，只经 `owner` 读取，不写 `errors`/`quiet`。
 不变量：`struct ct_LverNs1 *owner` 非空且唯一；不复制 owner 字段。
 状态归属：ct_LverNs1。

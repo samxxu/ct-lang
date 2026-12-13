@@ -1348,9 +1348,11 @@ int ct_lir_ct_LwHostNs2_ct_lir_build_program(int prog, const char * path, const 
     {
         int quiet = ct_lir_ct_LwHostNs1_ct_lir_quiet_fallback();
         int vrc;
-        ct_lir_ct_LverNs1_ct_lir_verify_set_quiet(quiet);
-        vrc = ct_lir_ct_LverNs2_ct_lir_verify(l);
-        ct_lir_ct_LverNs1_ct_lir_verify_set_quiet(0);
+        struct lir_ct_LverNs1 * lver1 = ct_lir_ct_LverNs1_get();
+        struct lir_ct_LverNs2 * lver2 = ct_lir_ct_LverNs2_get();
+        ct_lir_ct_LverNs1_ct_lir_verify_set_quiet(lver1, quiet);
+        vrc = ct_lir_ct_LverNs2_ct_lir_verify(lver2, l);
+        ct_lir_ct_LverNs1_ct_lir_verify_set_quiet(lver1, 0);
         if (vrc != 0)         {
             return (quiet ? 2 : 1);
         }
@@ -1367,7 +1369,7 @@ int ct_lir_ct_LwHostNs2_ct_lir_build_program(int prog, const char * path, const 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:973 */
+/* selfhost/ct-ast/lir/Lower.h.ct:975 */
 int ct_lir_ct_LwHostNs2_ct_lir_build_unit(void * up, int mod_unit, int tmp_base, void * symp) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     struct lir_LowerSession * w;
@@ -1436,8 +1438,11 @@ int ct_lir_ct_LwHostNs2_ct_lir_build_unit(void * up, int mod_unit, int tmp_base,
     if (ct_lir_LowerSession_lw_lower_slice(w, unit, start) != 0)     {
         return 1;
     }
-    if (ct_lir_ct_LverNs2_ct_lir_verify(l) != 0)     {
-        return 1;
+    {
+        struct lir_ct_LverNs2 * lver2 = ct_lir_ct_LverNs2_get();
+        if (ct_lir_ct_LverNs2_ct_lir_verify(lver2, l) != 0)         {
+            return 1;
+        }
     }
     ct_lir_ct_LmodBase_lmod_report(l, "build-unit");
     free(w->loops.loops);

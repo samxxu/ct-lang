@@ -946,9 +946,11 @@ impl ct_LwHostNs2 {
     {
         int quiet = ct_LwHostNs1::ct_lir_quiet_fallback();
         int vrc;
-        ct_LverNs1::ct_lir_verify_set_quiet(quiet);
-        vrc = ct_LverNs2::ct_lir_verify(l);
-        ct_LverNs1::ct_lir_verify_set_quiet(0);
+        struct ct_LverNs1 *lver1 = ct_LverNs1::get();
+        struct ct_LverNs2 *lver2 = ct_LverNs2::get();
+        lver1->ct_lir_verify_set_quiet(quiet);
+        vrc = lver2->ct_lir_verify(l);
+        lver1->ct_lir_verify_set_quiet(0);
         if (vrc != 0) return quiet ? 2 : 1;
     }
     ct_LmodBase::lmod_report(l, base ? base : path);
@@ -1028,7 +1030,10 @@ impl ct_LwHostNs2 {
         return 1;
     }
     if (w->lw_lower_slice( unit, start) != 0) return 1;
-    if (ct_LverNs2::ct_lir_verify(l) != 0) return 1;
+    {
+        struct ct_LverNs2 *lver2 = ct_LverNs2::get();
+        if (lver2->ct_lir_verify(l) != 0) return 1;
+    }
     ct_LmodBase::lmod_report(l, "build-unit");
     free(w->loops.loops);
     w->loops.loops = 0;
