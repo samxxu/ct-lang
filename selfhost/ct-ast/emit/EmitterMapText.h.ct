@@ -29,7 +29,7 @@ import source::Intern;
 
 namespace emit;
 
-pub struct ct_EmitMapTextNs {
+pub struct EmitMapTextNs {
 }
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
@@ -46,7 +46,7 @@ pub struct EmitterMapText {
 
 
 
-impl ct_EmitMapTextNs {
+impl EmitMapTextNs {
     pub static void path_base(const char *p, char *out, int cap)
     {
     const char *b = p;
@@ -58,7 +58,7 @@ impl ct_EmitMapTextNs {
 }
 
 
-impl ct_EmitMapTextNs {
+impl EmitMapTextNs {
     pub static const char * bind_key_text(const char *in)
     {
     const char *k = semantics::TypeCheck::type_key_text(in);
@@ -72,7 +72,7 @@ impl ct_EmitMapTextNs {
 }
 
 
-impl ct_EmitMapTextNs {
+impl EmitMapTextNs {
     pub static const char * clean_type_text(const char *in)
     {
     size_t n = 0;
@@ -85,7 +85,7 @@ impl ct_EmitMapTextNs {
 }
 
 
-impl ct_EmitMapTextNs {
+impl EmitMapTextNs {
     pub static const char * recipe_callee_text(const char *call)
     {
     const char *b;
@@ -103,7 +103,7 @@ impl ct_EmitMapTextNs {
 }
 
 
-impl ct_EmitMapTextNs {
+impl EmitMapTextNs {
     pub static int is_ident(int c)
     {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
@@ -112,7 +112,7 @@ impl ct_EmitMapTextNs {
 }
 
 
-impl ct_EmitMapTextNs {
+impl EmitMapTextNs {
     pub static int repeatable(struct Arena *a, int n)
     {
         int *todo;

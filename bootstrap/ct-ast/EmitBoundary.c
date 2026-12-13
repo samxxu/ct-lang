@@ -95,12 +95,12 @@ struct ast_Arena;
 struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
-struct diag_ct_DiagCodeNs;
+struct diag_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct diag_ct_DiagStats;
+struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
@@ -168,9 +168,9 @@ struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
-struct emit_ct_EmitQueryNs;
+struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
-struct emit_ct_EmitMapTextNs;
+struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -188,7 +188,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
-struct emit_ct_EmitName;
+struct emit_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -243,7 +243,7 @@ struct lir_ct_LmodTypes;
 struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct emit_EmitHeader;
-struct emit_ct_EmitHeaderNs;
+struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
@@ -326,7 +326,7 @@ struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
-struct emit_ct_EmitCfg;
+struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
@@ -476,7 +476,7 @@ struct emit_ct_LirStmtArm;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
-struct build_ct_EmitBoundaryRun;
+struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
@@ -549,15 +549,15 @@ int ct_build_EmitBoundaryPlan_plan_model(int prog);
 int ct_build_EmitBoundaryPlan_unit_needs_layer(int unit, int lu);
 int ct_build_EmitBoundaryPlan_unit_dead_builtin(int unit);
 int ct_build_EmitBoundaryPlan_inst_layout_owner(int ii);
-int ct_build_ct_EmitBoundaryRun_program(int prog);
-int ct_build_ct_EmitBoundaryRun_header(const char * outc);
-int ct_build_ct_EmitBoundaryRun_map(const char * dest, int prog, int u);
-int ct_build_ct_EmitBoundaryRun_model(const char * dest, int prog);
-int ct_build_ct_EmitBoundaryRun_unit(int u);
-int ct_build_ct_EmitBoundaryRun_unit_header(int u);
-const char * ct_build_ct_EmitBoundaryRun_last_error();
-int ct_build_ct_EmitBoundaryRun_error_line();
-int ct_build_ct_EmitBoundaryRun_error_col();
+int ct_build_EmitBoundaryRun_program(int prog);
+int ct_build_EmitBoundaryRun_header(const char * outc);
+int ct_build_EmitBoundaryRun_map(const char * dest, int prog, int u);
+int ct_build_EmitBoundaryRun_model(const char * dest, int prog);
+int ct_build_EmitBoundaryRun_unit(int u);
+int ct_build_EmitBoundaryRun_unit_header(int u);
+const char * ct_build_EmitBoundaryRun_last_error();
+int ct_build_EmitBoundaryRun_error_line();
+int ct_build_EmitBoundaryRun_error_col();
 void ct_build_EmitBoundaryCfg_set_path(const char * path);
 void ct_build_EmitBoundaryCfg_bind_units(void * units);
 void ct_build_EmitBoundaryCfg_bind_io_mask(int mask);
@@ -624,47 +624,47 @@ int ct_build_EmitBoundaryPlan_inst_layout_owner(int ii) {
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.h.ct:146 */
-int ct_build_ct_EmitBoundaryRun_program(int prog) {
+int ct_build_EmitBoundaryRun_program(int prog) {
     return build_g_entry.__emit_entrywriterops_vptr->program(&build_g_entry, prog);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.h.ct:155 */
-int ct_build_ct_EmitBoundaryRun_header(const char * outc) {
+int ct_build_EmitBoundaryRun_header(const char * outc) {
     return build_g_entry.__emit_entrywriterops_vptr->header(&build_g_entry, outc);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.h.ct:164 */
-int ct_build_ct_EmitBoundaryRun_map(const char * dest, int prog, int u) {
+int ct_build_EmitBoundaryRun_map(const char * dest, int prog, int u) {
     return build_g_entry.__emit_entrywriterops_vptr->map(&build_g_entry, dest, prog, u);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.h.ct:173 */
-int ct_build_ct_EmitBoundaryRun_model(const char * dest, int prog) {
+int ct_build_EmitBoundaryRun_model(const char * dest, int prog) {
     return build_g_entry.__emit_entrywriterops_vptr->model(&build_g_entry, dest, prog);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.h.ct:182 */
-int ct_build_ct_EmitBoundaryRun_unit(int u) {
+int ct_build_EmitBoundaryRun_unit(int u) {
     return build_g_entry.__emit_entrywriterops_vptr->unit(&build_g_entry, u);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.h.ct:191 */
-int ct_build_ct_EmitBoundaryRun_unit_header(int u) {
+int ct_build_EmitBoundaryRun_unit_header(int u) {
     return build_g_entry.__emit_entrywriterops_vptr->unit_header(&build_g_entry, u);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.h.ct:200 */
-const char * ct_build_ct_EmitBoundaryRun_last_error() {
+const char * ct_build_EmitBoundaryRun_last_error() {
     return build_g_entry.__emit_entrywriterops_vptr->last_error(&build_g_entry);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.h.ct:209 */
-int ct_build_ct_EmitBoundaryRun_error_line() {
+int ct_build_EmitBoundaryRun_error_line() {
     return build_g_entry.__emit_entrywriterops_vptr->error_line(&build_g_entry);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.h.ct:218 */
-int ct_build_ct_EmitBoundaryRun_error_col() {
+int ct_build_EmitBoundaryRun_error_col() {
     return build_g_entry.__emit_entrywriterops_vptr->error_col(&build_g_entry);
 }
 

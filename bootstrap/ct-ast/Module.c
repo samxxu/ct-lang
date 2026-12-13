@@ -201,12 +201,12 @@ struct ast_Arena;
 struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
-struct diag_ct_DiagCodeNs;
+struct diag_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct diag_ct_DiagStats;
+struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
@@ -274,9 +274,9 @@ struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
-struct emit_ct_EmitQueryNs;
+struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
-struct emit_ct_EmitMapTextNs;
+struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -294,7 +294,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
-struct emit_ct_EmitName;
+struct emit_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -349,7 +349,7 @@ struct lir_ct_LmodTypes;
 struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct emit_EmitHeader;
-struct emit_ct_EmitHeaderNs;
+struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
@@ -432,7 +432,7 @@ struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
-struct emit_ct_EmitCfg;
+struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
@@ -582,7 +582,7 @@ struct emit_ct_LirStmtArm;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
-struct build_ct_EmitBoundaryRun;
+struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
@@ -686,8 +686,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_fail_emit(voi
     int line;
     int col;
     (void)(_self);
-    line = ct_build_ct_EmitBoundaryRun_error_line();
-    col = ct_build_ct_EmitBoundaryRun_error_col();
+    line = ct_build_EmitBoundaryRun_error_line();
+    col = ct_build_EmitBoundaryRun_error_col();
     if (line > 0)     {
         return ct_semantics_BndCfg_fail_at_col(ct_program_BuildApiNs_prog_pos(line, col), msg);
     }
@@ -900,12 +900,12 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_emit_program(
     const char * why;
     int rc;
     build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
-    rc = ct_build_ct_EmitBoundaryRun_program(prog);
+    rc = ct_build_EmitBoundaryRun_program(prog);
     if (rc == 1)     {
         return _self->__build_moduleops_vptr->fail(_self, "cannot build the emission plan");
     }
     if (rc != 0)     {
-        why = ct_build_ct_EmitBoundaryRun_last_error();
+        why = ct_build_EmitBoundaryRun_last_error();
         if (why[0])         {
             return _self->__build_moduleops_vptr->fail_emit(_self, why);
         }
@@ -988,8 +988,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_write_header(
     if ((!((pl > 5) && (strcmp(((_self->path + pl) - 5), ".h.ct") == 0))))     {
         return 0;
     }
-    if (ct_build_ct_EmitBoundaryRun_header(outc) != 0)     {
-        why = ct_build_ct_EmitBoundaryRun_last_error();
+    if (ct_build_EmitBoundaryRun_header(outc) != 0)     {
+        why = ct_build_EmitBoundaryRun_last_error();
         if (why[0])         {
             return _self->__build_moduleops_vptr->fail(_self, why);
         }
@@ -1006,8 +1006,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_write_map(voi
     if (ct_build_EmitBoundaryPlan_plan_map(prog, u) != 0)     {
         return _self->__build_moduleops_vptr->fail(_self, "out of memory");
     }
-    if (ct_build_ct_EmitBoundaryRun_map(dest, prog, u) != 0)     {
-        why = ct_build_ct_EmitBoundaryRun_last_error();
+    if (ct_build_EmitBoundaryRun_map(dest, prog, u) != 0)     {
+        why = ct_build_EmitBoundaryRun_last_error();
         if (why[0])         {
             return _self->__build_moduleops_vptr->fail(_self, why);
         }
@@ -1024,8 +1024,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_write_model(v
     if (ct_build_EmitBoundaryPlan_plan_model(prog) != 0)     {
         return _self->__build_moduleops_vptr->fail(_self, "out of memory");
     }
-    if (ct_build_ct_EmitBoundaryRun_model(dest, prog) != 0)     {
-        why = ct_build_ct_EmitBoundaryRun_last_error();
+    if (ct_build_EmitBoundaryRun_model(dest, prog) != 0)     {
+        why = ct_build_EmitBoundaryRun_last_error();
         if (why[0])         {
             return _self->__build_moduleops_vptr->fail(_self, why);
         }
@@ -2970,8 +2970,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
         }
     }
     const char * why;
-    if (ct_build_ct_EmitBoundaryRun_unit_header(u) != 0)     {
-        why = ct_build_ct_EmitBoundaryRun_last_error();
+    if (ct_build_EmitBoundaryRun_unit_header(u) != 0)     {
+        why = ct_build_EmitBoundaryRun_last_error();
         if (why[0])         {
             return m->__build_moduleops_vptr->fail_emit(m, why);
         }
@@ -2996,8 +2996,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
     ct_build_ct_CheckBoundaryNs_check_boundary_set_path(m->path);
     ct_semantics_BndCfg_set_path(m->path);
     ct_build_EmitBoundaryCfg_bind_io_mask(build_g_mslices.units->__build_moduleunitsops_vptr->io_header_mask(build_g_mslices.units, u));
-    if (ct_build_ct_EmitBoundaryRun_unit(u) != 0)     {
-        why = ct_build_ct_EmitBoundaryRun_last_error();
+    if (ct_build_EmitBoundaryRun_unit(u) != 0)     {
+        why = ct_build_EmitBoundaryRun_last_error();
         if (why[0])         {
             return m->__build_moduleops_vptr->fail_emit(m, why);
         }
@@ -3862,7 +3862,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
         }
         hp = ct_program_prog_fmt("%s/%s.abi.h", mm->program.outdir, mm->program.unit_table.units[r->root_u].base);
         mm->opts.abi_mode = 1;
-        if (ct_build_ct_EmitBoundaryRun_header(hp) != 0)         {
+        if (ct_build_EmitBoundaryRun_header(hp) != 0)         {
             r->rc = 1;
             return 1;
         }

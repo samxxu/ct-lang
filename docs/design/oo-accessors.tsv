@@ -82,4 +82,4 @@ map_at	ct_EntryMap	MapTable	behavior	selfhost/ct-ast/emit/EntryWriter.h.ct	160
 call_at	ct_EntryMap	Call	behavior	selfhost/ct-ast/emit/EntryWriter.h.ct	172
 own_host	Emitter	ct_OwnHost	behavior	selfhost/ct-ast/emit/EmitWriters.h.ct	830
 own_host	Emitter	ct_OwnHost	behavior	selfhost/ct-ast/emit/EmitWriters.h.ct	835
-param_row	ct_EmitHeaderNs	LSpellRow	behavior	selfhost/ct-ast/emit/EmitHeader.h.ct	117
+param_row	EmitHeaderNs	LSpellRow	behavior	selfhost/ct-ast/emit/EmitHeader.h.ct	117

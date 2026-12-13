@@ -187,12 +187,12 @@ struct ast_Arena;
 struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
-struct diag_ct_DiagCodeNs;
+struct diag_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct diag_ct_DiagStats;
+struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
@@ -260,9 +260,9 @@ struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
-struct emit_ct_EmitQueryNs;
+struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
-struct emit_ct_EmitMapTextNs;
+struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -280,7 +280,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
-struct emit_ct_EmitName;
+struct emit_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -335,7 +335,7 @@ struct lir_ct_LmodTypes;
 struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct emit_EmitHeader;
-struct emit_ct_EmitHeaderNs;
+struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
@@ -418,7 +418,7 @@ struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
-struct emit_ct_EmitCfg;
+struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
@@ -568,7 +568,7 @@ struct emit_ct_LirStmtArm;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
-struct build_ct_EmitBoundaryRun;
+struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
@@ -795,7 +795,7 @@ static int ct_emit_EntryWriter_emit_EntryWriterOps_error_col(void *self) {
 static void ct_emit_EntryWriter_emit_EntryWriterOps_set_path(void *self, const char * path) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    ct_emit_ct_EmitCfg_set_path(path);
+    ct_emit_EmitCfg_set_path(path);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:540 */
@@ -816,35 +816,35 @@ static void ct_emit_EntryWriter_emit_EntryWriterOps_bind_io_mask(void *self, int
 static void ct_emit_EntryWriter_emit_EntryWriterOps_clear_builtins(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    ct_emit_ct_EmitCfg_clear_builtins();
+    ct_emit_EmitCfg_clear_builtins();
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:552 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_add_builtin(void *self, int u) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    ct_emit_ct_EmitCfg_add_builtin(u);
+    ct_emit_EmitCfg_add_builtin(u);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:556 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_no_write(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_EmitCfg_no_write();
+    return ct_emit_EmitCfg_no_write();
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:560 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_ntmp(void *self) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    return ct_emit_ct_EmitCfg_ntmp();
+    return ct_emit_EmitCfg_ntmp();
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:564 */
 static void ct_emit_EntryWriter_emit_EntryWriterOps_set_user_trim(void *self, int on) {
     struct emit_EntryWriter *_self = self;
     (void)_self;
-    ct_emit_ct_EmitCfg_set_user_trim(on);
+    ct_emit_EmitCfg_set_user_trim(on);
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:568 */
@@ -1228,7 +1228,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
     if (((!_self->__emit_entrylayerops_vptr->ct_unit_is_builtin(_self, tps[tmpl].owner)) && ((tps[tmpl].owner >= _self->program->unit_table.nunits) || (!_self->program->unit_table.units[tps[tmpl].owner].is_hdr))))     {
         return (-1);
     }
-    if (ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->sym, ins[ii].name))     {
+    if (ct_emit_EmitQueryNs_is_builtin_Box(_self->sym, ins[ii].name))     {
         return (-1);
     }
     for (k = 0; k < ins[ii].nargs; k++)     {
@@ -1361,7 +1361,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_adt_own_kind(void *self, co
     if ((base && ((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0))))     {
         return 1;
     }
-    if ((base && ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->sym, base)))     {
+    if ((base && ct_emit_EmitQueryNs_is_builtin_Box(_self->sym, base)))     {
         return 1;
     }
     struct symbols_AdtTable * w11_adt_599 = ct_symbols_Symbols_adt(_self->sym);
@@ -1413,7 +1413,7 @@ static const char * ct_emit_EntryWriter_emit_EntryLayerOps_ct_spell_life_prefix(
         return ((k == 2) ? "U16String" : "String");
     }
     base = ct_emit_ct_EntryText_base_type_text(ct_emit_ct_EntryText_norm_type_text(_self->sym, type));
-    if ((base && (((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->sym, base))))     {
+    if ((base && (((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || ct_emit_EmitQueryNs_is_builtin_Box(_self->sym, base))))     {
         return base;
     }
     struct symbols_AdtTable * w11_adt_600 = ct_symbols_Symbols_adt(_self->sym);
@@ -1468,7 +1468,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_elem_foreign(void *sel
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
-    if (ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->sym, ins[ii].name))     {
+    if (ct_emit_EmitQueryNs_is_builtin_Box(_self->sym, ins[ii].name))     {
         return 1;
     }
     if ((((((strcmp(ins[ii].tmpl, "Vec") != 0) && (strcmp(ins[ii].tmpl, "Map") != 0)) && (strcmp(ins[ii].tmpl, "MapEntry") != 0)) && (strcmp(ins[ii].tmpl, "Option") != 0)) && (strcmp(ins[ii].tmpl, "Result") != 0)))     {
@@ -1793,7 +1793,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, 
         struct symbols_AdtTable * w11_adt_594 = ct_symbols_Symbols_adt(_self->sym);
         for (fi = 0; fi < w11_adt_594->__symbols_structops_vptr->struct_at(w11_adt_594, ti)->nfields; fi++)         {
             struct symbols_AdtTable * w11_adt_595 = ct_symbols_Symbols_adt(_self->sym);
-            int dep = ct_emit_ct_EmitQueryNs_inst_index(_self->sym, w11_adt_595->__symbols_structops_vptr->struct_field_at(w11_adt_595, ti, fi)->type);
+            int dep = ct_emit_EmitQueryNs_inst_index(_self->sym, w11_adt_595->__symbols_structops_vptr->struct_field_at(w11_adt_595, ti, fi)->type);
             if (((dep >= 0) && (_self->__emit_entryshellops_vptr->ct_plan_hdr_insts(_self, unit, dep, (depth + 1)) != 0)))             {
                 return 1;
             }
@@ -1862,7 +1862,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_header_insts
     }
     for (fi = 0; fi < w11_adt_596->__symbols_structops_vptr->struct_at(w11_adt_596, si)->nfields; fi++)     {
         struct symbols_AdtTable * w11_adt_598 = ct_symbols_Symbols_adt(_self->sym);
-        int ii = ct_emit_ct_EmitQueryNs_inst_index(_self->sym, w11_adt_598->__symbols_structops_vptr->struct_field_at(w11_adt_598, si, fi)->type);
+        int ii = ct_emit_EmitQueryNs_inst_index(_self->sym, w11_adt_598->__symbols_structops_vptr->struct_field_at(w11_adt_598, si, fi)->type);
         if (ii < 0)         {
             continue;
         }
@@ -2006,7 +2006,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_adoption_default_only(void 
     if (ti < 0)     {
         return 0;
     }
-    if (ct_emit_ct_EmitQueryNs_exists_anywhere(_self->arena, si, tname))     {
+    if (ct_emit_EmitQueryNs_exists_anywhere(_self->arena, si, tname))     {
         return 0;
     }
     if (ct_symbols_Symbols_adt(_self->sym)->traits[ti].nm == 0)     {
@@ -2657,7 +2657,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
                 continue;
             }
             if (maps[i].is_static)             {
-                sym = ct_emit_ct_EmitMapTextNs_recipe_callee_text(maps[i].b[j].call);
+                sym = ct_emit_EmitMapTextNs_recipe_callee_text(maps[i].b[j].call);
                 if ((!sym))                 {
                     return 1;
                 }
@@ -3091,7 +3091,7 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
         }
     }
     for (i = 0; i < ninst; i++)     {
-        if ((!ct_emit_ct_EmitQueryNs_is_builtin_Box(_self->sym, ins[i].name)))         {
+        if ((!ct_emit_EmitQueryNs_is_builtin_Box(_self->sym, ins[i].name)))         {
             continue;
         }
         if (((unit >= 0) && (ins[i].owner != unit)))         {

@@ -2288,7 +2288,7 @@ impl ParseGenericOps for ct_ParseGeneric {
         int i, k, si, base;
         char msg[512];
 
-        base = diag::ct_DiagStats::nsem();
+        base = diag::DiagStats::nsem();
         for (i = 0; i < h_p->wire.sym->fns()->nginsts; i++) {
             int f = h_p->wire.sym->fns()->ginsts[i].func;
             const char *targ;
@@ -2333,7 +2333,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                                          msg, ct_PsUtilNs::path());
             }
         }
-        return diag::ct_DiagStats::nsem() > base ? -1 : 0;
+        return diag::DiagStats::nsem() > base ? -1 : 0;
     }
     int check_struct_bounds()
     {
@@ -2343,7 +2343,7 @@ impl ParseGenericOps for ct_ParseGeneric {
         struct StructTmpl *tp = h_p->wire.sym->adt()->regs->tmpl.ct_tmpls(&ntm);
         char msg[512];
 
-        base = diag::ct_DiagStats::nsem();
+        base = diag::DiagStats::nsem();
         (void)ntm;
         if (!ins || !tp) return 0;
         for (i = 0; i < n; i++) {
@@ -2394,7 +2394,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                 }
             }
         }
-        return diag::ct_DiagStats::nsem() > base ? -1 : 0;
+        return diag::DiagStats::nsem() > base ? -1 : 0;
     }
     int check_trait_bounds()
     {
@@ -2403,7 +2403,7 @@ impl ParseGenericOps for ct_ParseGeneric {
         char msg[512];
         const char *tbase;
 
-        base = diag::ct_DiagStats::nsem();
+        base = diag::DiagStats::nsem();
         for (i = 0; i < h_p->wire.sym->adt()->ntraits; i++) {
             if (h_p->wire.sym->adt()->traits[i].tmpl < 0) continue;
             if (h_p->wire.sym->adt()->traits[i].owner != h_p->scratch.cur_unit) continue;
@@ -2442,7 +2442,7 @@ impl ParseGenericOps for ct_ParseGeneric {
                 }
             }
         }
-        return diag::ct_DiagStats::nsem() > base ? -1 : 0;
+        return diag::DiagStats::nsem() > base ? -1 : 0;
     }
     int tmpl_raw_scan(int n)
     {
@@ -4957,7 +4957,7 @@ impl ParseOps for Parser {
 
         prog = self->wire.sup->ps_new_node( N_PROG);
         if (prog < 0) return -1;
-        base = diag::ct_DiagStats::nsem();
+        base = diag::DiagStats::nsem();
         self->state.seen_decl = 0;
         self->wire.ex->modes.cur_unit = self->scratch.cur_unit;
         self->wire.ex->modes.build_mode = self->state.build_mode;
@@ -5039,7 +5039,7 @@ impl ParseOps for Parser {
                 /* A reported error is recoverable: resynchronise and keep going
                    so one bad construct does not hide the rest of the file. A
                    parse failure without a diagnostic is still fatal. */
-                if (diag::ct_DiagStats::nsem() == base) return -1;
+                if (diag::DiagStats::nsem() == base) return -1;
                 if (self->wire.sup->ps_skip_after_error() != 0) return -1;
                 continue;
             }
@@ -5050,7 +5050,7 @@ impl ParseOps for Parser {
            and a prototype without a definition is visibly bare C. Run these
            only on an otherwise clean parse, so an existing syntax error keeps
            its own diagnostic. */
-        if (diag::ct_DiagStats::nsem() == base) {
+        if (diag::DiagStats::nsem() == base) {
             if (self->strict_call_check() != 0) return -1;
             if (self->strict_proto_check() != 0) return -1;
         }
@@ -5059,7 +5059,7 @@ impl ParseOps for Parser {
         if (self->slices.gen->check_struct_bounds() != 0) return -1;
         if (self->slices.gen->check_trait_bounds() != 0) return -1;
         if (self->slices.gen->check_tmpl_value_positions() != 0) return -1;
-        if (diag::ct_DiagStats::nsem() > base) return -1;
+        if (diag::DiagStats::nsem() > base) return -1;
         return prog;
     }
 

@@ -103,12 +103,12 @@ struct ast_Arena;
 struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
-struct diag_ct_DiagCodeNs;
+struct diag_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct diag_ct_DiagStats;
+struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
@@ -176,9 +176,9 @@ struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
-struct emit_ct_EmitQueryNs;
+struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
-struct emit_ct_EmitMapTextNs;
+struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -196,7 +196,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
-struct emit_ct_EmitName;
+struct emit_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -251,7 +251,7 @@ struct lir_ct_LmodTypes;
 struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct emit_EmitHeader;
-struct emit_ct_EmitHeaderNs;
+struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
@@ -334,7 +334,7 @@ struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
-struct emit_ct_EmitCfg;
+struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
@@ -484,7 +484,7 @@ struct emit_ct_LirStmtArm;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
-struct build_ct_EmitBoundaryRun;
+struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
@@ -547,13 +547,13 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-const char * ct_emit_ct_EmitName_export_name(const char * name);
-const char * ct_emit_ct_EmitName_export_join(const char * a, const char * b, const char * c);
-const char * ct_emit_ct_EmitName_export_join3(const char * a, const char * b, const char * c);
+const char * ct_emit_EmitName_export_name(const char * name);
+const char * ct_emit_EmitName_export_join(const char * a, const char * b, const char * c);
+const char * ct_emit_EmitName_export_join3(const char * a, const char * b, const char * c);
 int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *, int n);
 void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *, const char * t, int len);
 /* selfhost/ct-ast/emit/EmitterCore.h.ct:44 */
-const char * ct_emit_ct_EmitName_export_name(const char * name) {
+const char * ct_emit_EmitName_export_name(const char * name) {
     if (((!name) || (!name[0])))     {
         return name;
     }
@@ -588,13 +588,13 @@ const char * ct_emit_ct_EmitName_export_name(const char * name) {
 }
 
 /* selfhost/ct-ast/emit/EmitterCore.h.ct:77 */
-const char * ct_emit_ct_EmitName_export_join(const char * a, const char * b, const char * c) {
-    return ct_emit_ct_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
+const char * ct_emit_EmitName_export_join(const char * a, const char * b, const char * c) {
+    return ct_emit_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
 
 /* selfhost/ct-ast/emit/EmitterCore.h.ct:87 */
-const char * ct_emit_ct_EmitName_export_join3(const char * a, const char * b, const char * c) {
-    return ct_emit_ct_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
+const char * ct_emit_EmitName_export_join3(const char * a, const char * b, const char * c) {
+    return ct_emit_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
 
 /* selfhost/ct-ast/emit/EmitterCore.h.ct:341 */
@@ -698,7 +698,7 @@ void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, 
             struct symbols_FnRegistry * w11_fns_131 = ct_symbols_Symbols_fns(_self->env.sym);
             fi = (name ? w11_fns_131->__symbols_fnops_vptr->find_func(w11_fns_131, name) : (-1));
             if (((((!member) && (fi >= 0)) && (!w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->is_extern)) && (strcmp(w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->cname, "main") != 0)))             {
-                fputs(ct_emit_ct_EmitName_export_name(name), _self->env.out);
+                fputs(ct_emit_EmitName_export_name(name), _self->env.out);
             }
             else             {
                 fwrite((t + i), 1, (size_t)((j - i)), _self->env.out);

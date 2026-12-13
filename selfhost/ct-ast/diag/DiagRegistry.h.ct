@@ -21,7 +21,7 @@ pub struct DiagRegistry {
 }
 /* REF-3c O7.6: the row record gains no method; the two code-table queries
    live on a 0-field static namespace in this unit. */
-pub struct ct_DiagCodeNs {
+pub struct DiagCodeNs {
 }
 
 /* One message fragment -> one stable code. The `strstr` probe is the historical
@@ -111,7 +111,7 @@ static const struct DiagWarnCodeRow g_diag_warn_codes[] = {
    all ask these two functions, so text and JSON cannot drift. `999` is the
    explicit "not yet classified" bucket per domain -- a code is never guessed
    from the message a second time at a call site. */
-impl ct_DiagCodeNs {
+impl DiagCodeNs {
     pub static const char *code_for_error(const char *msg)
     {
         int i;

@@ -211,7 +211,7 @@ namespace emit;
 pub struct ct_EmitRun {
 }
 
-pub struct ct_EmitCfg {
+pub struct EmitCfg {
 }
 
 pub struct EmitBind {
@@ -966,7 +966,7 @@ void emit_sync_alloc(){
 }
 }
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static void shell_ctx_init(struct WriterContext *ctx, borrow struct Emitter *e,
                            int unit, int header)
     {
@@ -1023,7 +1023,7 @@ impl EmitOps for Emitter {
             struct ShellWriter sw;
             struct DeclWriter dw;
 
-            ct_EmitCfg::shell_ctx_init(&ctx, self, -1, 0);
+            EmitCfg::shell_ctx_init(&ctx, self, -1, 0);
             dw.init(&ctx);
             dw.emit_life_proto_reset();
             sw.init(&ctx, &dw);
@@ -1378,7 +1378,7 @@ impl EmitOps for Emitter {
             struct ShellWriter w;
             struct DeclWriter dw;
 
-            ct_EmitCfg::shell_ctx_init(&ctx, self, u, 0);
+            EmitCfg::shell_ctx_init(&ctx, self, u, 0);
             dw.init(&ctx);
             dw.emit_life_proto_reset();
             w.init(&ctx, &dw);
@@ -1595,7 +1595,7 @@ impl EmitBind {
 
 
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static int ntmp(void)
     {
     return g_emit.into.ntmp;
@@ -1604,7 +1604,7 @@ impl ct_EmitCfg {
 
 
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static void set_out(void *out)
     {
     g_emit.env.out = (FILE *)out;
@@ -1624,7 +1624,7 @@ void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int f
 }
 
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static int body_hook(const char *name, void *out, int ind, int ntmp,
                       int *new_ntmp, int stmts)
     {
@@ -1640,7 +1640,7 @@ impl ct_EmitCfg {
 /* Phase 29 E29-5 / P34 S9a: the built-in layer units. The module layer clears
    the set when a run starts and adds one index per layer file it loaded. */
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static void clear_builtins(void)
     {
     g_emit.view.nbuiltin = 0;
@@ -1649,7 +1649,7 @@ impl ct_EmitCfg {
 
 
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static void add_builtin(int u)
     {
     /* SH-116: the array holds every layer unit; the cap once said four, so Box
@@ -1666,7 +1666,7 @@ impl ct_EmitCfg {
 
 
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static void set_path(const char *path)
     {
     g_emit.env.path = path;
@@ -1678,7 +1678,7 @@ impl ct_EmitCfg {
    the built-in layer and the input program, so a function definition can be
    told apart without re-reading the source tree. */
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static void set_user_node_start(int n)
     {
     g_emit.view.user_node_start = n;
@@ -1689,7 +1689,7 @@ impl ct_EmitCfg {
 /* LANG-53 S2: the driver binds 1 only for the compile-mode product it will
    trim; every tag emitter reads this instead of re-deriving the condition. */
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static void set_self_trim(int on)
     {
     g_emit.view.self_trim = on;
@@ -1700,7 +1700,7 @@ impl ct_EmitCfg {
 /* LANG-53 S3: the build side binds this for an `--emit-c` product whose user
    units will be pruned; raw text is bracketed so it is always a root. */
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static void set_user_trim(int on)
     {
     g_emit.view.user_trim = on;
@@ -1747,7 +1747,7 @@ impl ct_EmitRun {
     struct ShellWriter w;
     struct DeclWriter dw;
 
-    ct_EmitCfg::shell_ctx_init(&ctx, &g_emit, -1, 1);
+    EmitCfg::shell_ctx_init(&ctx, &g_emit, -1, 1);
     dw.init(&ctx);
     w.init(&ctx, &dw);
     return w.write_unit_header(u);
@@ -1820,7 +1820,7 @@ impl EmitBind {
 
 
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static void set_no_write(int on)
     {
     g_emit.modes.no_write = on;
@@ -1829,7 +1829,7 @@ impl ct_EmitCfg {
 
 
 
-impl ct_EmitCfg {
+impl EmitCfg {
     pub static int no_write(void)
     {
     return g_emit.modes.no_write;

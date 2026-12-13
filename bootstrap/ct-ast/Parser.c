@@ -174,12 +174,12 @@ struct ast_Arena;
 struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
-struct diag_ct_DiagCodeNs;
+struct diag_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct diag_ct_DiagStats;
+struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
@@ -247,9 +247,9 @@ struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
-struct emit_ct_EmitQueryNs;
+struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
-struct emit_ct_EmitMapTextNs;
+struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -267,7 +267,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
-struct emit_ct_EmitName;
+struct emit_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -322,7 +322,7 @@ struct lir_ct_LmodTypes;
 struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct emit_EmitHeader;
-struct emit_ct_EmitHeaderNs;
+struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
@@ -405,7 +405,7 @@ struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
-struct emit_ct_EmitCfg;
+struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
@@ -555,7 +555,7 @@ struct emit_ct_LirStmtArm;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
-struct build_ct_EmitBoundaryRun;
+struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
@@ -2276,7 +2276,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_generic_boun
     int si;
     int base;
     char msg[512];
-    base = ct_diag_ct_DiagStats_nsem();
+    base = ct_diag_DiagStats_nsem();
     for (i = 0; i < ct_symbols_Symbols_fns(h_p->wire.sym)->nginsts; i++)     {
         int f = ct_symbols_Symbols_fns(h_p->wire.sym)->ginsts[i].func;
         const char * targ;
@@ -2332,7 +2332,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_generic_boun
             ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(ct_symbols_Symbols_fns(h_p->wire.sym)->ginsts[i].line, ct_symbols_Symbols_fns(h_p->wire.sym)->ginsts[i].col), msg, ct_grammar_ct_PsUtilNs_path());
         }
     }
-    return ((ct_diag_ct_DiagStats_nsem() > base) ? (-1) : 0);
+    return ((ct_diag_DiagStats_nsem() > base) ? (-1) : 0);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:2338 */
@@ -2350,7 +2350,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_struct_bound
     struct symbols_AdtTable * _ct_tmp151 = ct_symbols_Symbols_adt(h_p->wire.sym);
     struct symbols_StructTmpl * tp = _ct_tmp151->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp151->regs->tmpl, (&ntm));
     char msg[512];
-    base = ct_diag_ct_DiagStats_nsem();
+    base = ct_diag_DiagStats_nsem();
     (void)(ntm);
     if (((!ins) || (!tp)))     {
         return 0;
@@ -2410,7 +2410,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_struct_bound
             }
         }
     }
-    return ((ct_diag_ct_DiagStats_nsem() > base) ? (-1) : 0);
+    return ((ct_diag_DiagStats_nsem() > base) ? (-1) : 0);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:2399 */
@@ -2426,7 +2426,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_trait_bounds
     int ok;
     char msg[512];
     const char * tbase;
-    base = ct_diag_ct_DiagStats_nsem();
+    base = ct_diag_DiagStats_nsem();
     for (i = 0; i < ct_symbols_Symbols_adt(h_p->wire.sym)->ntraits; i++)     {
         if (ct_symbols_Symbols_adt(h_p->wire.sym)->traits[i].tmpl < 0)         {
             continue;
@@ -2469,7 +2469,7 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_check_trait_bounds
             }
         }
     }
-    return ((ct_diag_ct_DiagStats_nsem() > base) ? (-1) : 0);
+    return ((ct_diag_DiagStats_nsem() > base) ? (-1) : 0);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:2447 */
@@ -5446,7 +5446,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
     if (prog < 0)     {
         return (-1);
     }
-    base = ct_diag_ct_DiagStats_nsem();
+    base = ct_diag_DiagStats_nsem();
     _self->state.seen_decl = 0;
     _self->wire.ex->modes.cur_unit = _self->scratch.cur_unit;
     _self->wire.ex->modes.build_mode = _self->state.build_mode;
@@ -5530,7 +5530,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
             continue;
         }
         if (n < 0)         {
-            if (ct_diag_ct_DiagStats_nsem() == base)             {
+            if (ct_diag_DiagStats_nsem() == base)             {
                 return (-1);
             }
             if (ct_grammar_ParseSupport_ps_skip_after_error(_self->wire.sup) != 0)             {
@@ -5543,7 +5543,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
         }
         _self->state.seen_decl = 1;
     }
-    if (ct_diag_ct_DiagStats_nsem() == base)     {
+    if (ct_diag_DiagStats_nsem() == base)     {
         if (_self->__grammar_parseops_vptr->strict_call_check(_self) != 0)         {
             return (-1);
         }
@@ -5563,7 +5563,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
     if (_self->slices.gen->__grammar_parsegenericops_vptr->check_tmpl_value_positions(_self->slices.gen) != 0)     {
         return (-1);
     }
-    if (ct_diag_ct_DiagStats_nsem() > base)     {
+    if (ct_diag_DiagStats_nsem() > base)     {
         return (-1);
     }
     return prog;

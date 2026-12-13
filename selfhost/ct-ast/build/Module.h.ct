@@ -542,8 +542,8 @@ impl ModuleOps for Module {
     {
         int line, col;
         (void)self;
-        line = ct_EmitBoundaryRun::error_line();
-        col = ct_EmitBoundaryRun::error_col();
+        line = EmitBoundaryRun::error_line();
+        col = EmitBoundaryRun::error_col();
         if (line > 0) return BndCfg::fail_at_col(program::BuildApiNs::prog_pos(line, col), msg);
         return BndCfg::fail_driver(msg);
     }
@@ -878,10 +878,10 @@ impl ModuleOps for Module {
            plan, builds the one program's rows (when the mode is not a build)
            and emits, so build only maps its two failure kinds. */
         g_mslices.units->emit_bind();
-        rc = ct_EmitBoundaryRun::program(prog);
+        rc = EmitBoundaryRun::program(prog);
         if (rc == 1) return self->fail("cannot build the emission plan");
         if (rc != 0) {
-            why = ct_EmitBoundaryRun::last_error();
+            why = EmitBoundaryRun::last_error();
             if (why[0]) return self->fail_emit(why);
             return -1;
         }
@@ -1008,8 +1008,8 @@ impl ModuleOps for Module {
         (void)self;
         pl = strlen(self->path);
         if (!(pl > 5 && strcmp(self->path + pl - 5, ".h.ct") == 0)) return 0;
-        if (ct_EmitBoundaryRun::header(outc) != 0) {
-            why = ct_EmitBoundaryRun::last_error();
+        if (EmitBoundaryRun::header(outc) != 0) {
+            why = EmitBoundaryRun::last_error();
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -1023,8 +1023,8 @@ impl ModuleOps for Module {
            writer renders plan rows only (no symbol table / AST read). */
         g_mslices.units->emit_bind();
         if (EmitBoundaryPlan::plan_map(prog, u) != 0) return self->fail("out of memory");
-        if (ct_EmitBoundaryRun::map(dest, prog, u) != 0) {
-            why = ct_EmitBoundaryRun::last_error();
+        if (EmitBoundaryRun::map(dest, prog, u) != 0) {
+            why = EmitBoundaryRun::last_error();
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -1037,8 +1037,8 @@ impl ModuleOps for Module {
         /* S8 closeout: same contract for the model's three sections. */
         g_mslices.units->emit_bind();
         if (EmitBoundaryPlan::plan_model(prog) != 0) return self->fail("out of memory");
-        if (ct_EmitBoundaryRun::model(dest, prog) != 0) {
-            why = ct_EmitBoundaryRun::last_error();
+        if (EmitBoundaryRun::model(dest, prog) != 0) {
+            why = EmitBoundaryRun::last_error();
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -2817,8 +2817,8 @@ impl ModuleUnitsOps for ct_ModuleUnits {
             if (bs >= 0 && m->program.computed_live && !ct_BuiltinLayerNs::builtin_layer_live(&m->builtins, bs)) return 0;
         }
         const char *why;
-        if (ct_EmitBoundaryRun::unit_header(u) != 0) {
-            why = ct_EmitBoundaryRun::last_error();
+        if (EmitBoundaryRun::unit_header(u) != 0) {
+            why = EmitBoundaryRun::last_error();
             if (why[0]) return m->fail_emit(why);
             return -1;
         }
@@ -2839,8 +2839,8 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         ct_CheckBoundaryNs::check_boundary_set_path(m->path);
         BndCfg::set_path(m->path);
         EmitBoundaryCfg::bind_io_mask(g_mslices.units->io_header_mask( u));
-        if (ct_EmitBoundaryRun::unit(u) != 0) {
-            why = ct_EmitBoundaryRun::last_error();
+        if (EmitBoundaryRun::unit(u) != 0) {
+            why = EmitBoundaryRun::last_error();
             if (why[0]) return m->fail_emit(why);
             return -1;
         }
@@ -3523,7 +3523,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                 hp = program::prog_fmt("%s/%s.abi.h", mm->program.outdir,
                                               mm->program.unit_table.units[r->root_u].base);
                 mm->opts.abi_mode = 1;
-                if (ct_EmitBoundaryRun::header(hp) != 0) { r->rc = 1; return 1; }
+                if (EmitBoundaryRun::header(hp) != 0) { r->rc = 1; return 1; }
                 /* v1-PH-4 S2: one project-level `.abi.c` for the wrapper / B
                    surface. Only an `ABI pub`-only project (or a project with no
                    ABI method) skips it, keeping the old product set. */

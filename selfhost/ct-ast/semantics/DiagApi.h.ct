@@ -91,14 +91,14 @@ pub static int diagapi_emit(int json, int to_stderr)
 impl DiagApiNs {
 pub static int diagapi_nsem(void)
 {
-    return diag::ct_DiagStats::nsem();
+    return diag::DiagStats::nsem();
 }
 }
 
 impl DiagApiNs {
 pub static int diagapi_nwarn(void)
 {
-    return diag::ct_DiagStats::nwarn();
+    return diag::DiagStats::nwarn();
 }
 }
 

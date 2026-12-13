@@ -115,12 +115,12 @@ struct ast_Arena;
 struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
-struct diag_ct_DiagCodeNs;
+struct diag_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct diag_ct_DiagStats;
+struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
@@ -188,9 +188,9 @@ struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
-struct emit_ct_EmitQueryNs;
+struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
-struct emit_ct_EmitMapTextNs;
+struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -208,7 +208,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
-struct emit_ct_EmitName;
+struct emit_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -263,7 +263,7 @@ struct lir_ct_LmodTypes;
 struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct emit_EmitHeader;
-struct emit_ct_EmitHeaderNs;
+struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
@@ -346,7 +346,7 @@ struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
-struct emit_ct_EmitCfg;
+struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
@@ -496,7 +496,7 @@ struct emit_ct_LirStmtArm;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
-struct build_ct_EmitBoundaryRun;
+struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
@@ -1147,10 +1147,10 @@ static int ct_cli_Driver_cli_DriverOps_check(void *self, int argc, char * * argv
             barg[bi++] = (char *)("--diag-codes");
         }
         barg[bi] = 0;
-        ct_emit_ct_EmitCfg_set_no_write(1);
+        ct_emit_EmitCfg_set_no_write(1);
         {
             int rc = _self->m->__build_moduleops_vptr->build_main(_self->m, bi, barg);
-            if (((rc == 0) && ((ct_diag_ct_DiagStats_nsem() > 0) || (ct_diag_ct_DiagStats_nwarn() > 0))))             {
+            if (((rc == 0) && ((ct_diag_DiagStats_nsem() > 0) || (ct_diag_DiagStats_nwarn() > 0))))             {
                 return 1;
             }
             return rc;
@@ -1535,7 +1535,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     ct_semantics_Memory_set_path(_self->mem, _self->m->path);
     ct_grammar_Parser_ct_parse_set_path(_self->m->path);
     ct_symbols_Symbols_scope(_self->sym)->path = ct_semantics_Memory_path(_self->mem);
-    ct_emit_ct_EmitCfg_set_path(_self->m->path);
+    ct_emit_EmitCfg_set_path(_self->m->path);
     ct_lex_TokenStream_set_pos(&_self->stream, 0);
     ct_lex_TokenStream_set_bol(&_self->stream, 1);
     ct_lex_TokenStream_set_line(&_self->stream, 1);
@@ -1647,7 +1647,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
         return ct_grammar_Parser_ct_parse_report();
     }
     {
-        ct_emit_ct_EmitCfg_set_user_node_start(ct_ast_Arena_nnode(_self->arena));
+        ct_emit_EmitCfg_set_user_node_start(ct_ast_Arena_nnode(_self->arena));
         fn_start = ct_symbols_Symbols_fns(_self->sym)->nfunc;
         prog = ct_grammar_Parser_ct_parse_program();
         if (((prog >= 0) && _self->m->opts.freestanding))         {
@@ -1673,8 +1673,8 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
         }
     }
     if (prog < 0)     {
-        if (ct_diag_ct_DiagStats_nsem())         {
-            fprintf(stderr, "ctc: %d error(s) generated\n", ct_diag_ct_DiagStats_nsem());
+        if (ct_diag_DiagStats_nsem())         {
+            fprintf(stderr, "ctc: %d error(s) generated\n", ct_diag_DiagStats_nsem());
             return 1;
         }
         return ct_grammar_Parser_ct_parse_report();
@@ -1702,8 +1702,8 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     }
     {
         if (ct_grammar_ct_Mem2WritesNs_mem2_finish_unit(_self->arena, _self->sym, fn_start, ct_symbols_Symbols_fns(_self->sym)->nfunc, 1, _self->m->opts.types_level, in) != 0)         {
-            if (ct_diag_ct_DiagStats_nsem())             {
-                fprintf(stderr, "ctc: %d error(s) generated\n", ct_diag_ct_DiagStats_nsem());
+            if (ct_diag_DiagStats_nsem())             {
+                fprintf(stderr, "ctc: %d error(s) generated\n", ct_diag_DiagStats_nsem());
             }
             else             {
                 ct_grammar_Parser_ct_parse_report();
@@ -1715,7 +1715,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
         if (ct_diag_ct_DiagCfg_emit_all(_self->m->opts.diag_json, 0) != 0)         {
             return 1;
         }
-        if (ct_diag_ct_DiagStats_nwarn() > 0)         {
+        if (ct_diag_DiagStats_nwarn() > 0)         {
             return 1;
         }
         return 2;
@@ -1761,7 +1761,7 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
     }
     {
         int do_trim = (((((((_self->m->opts.emit_c && (_self->m->opts.emit_layout == 2)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->m->opts.line_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->scratch.unit_is_map));
-        ct_emit_ct_EmitCfg_set_self_trim(do_trim);
+        ct_emit_EmitCfg_set_self_trim(do_trim);
     }
     f = fopen(out, "w");
     if ((!f))     {
@@ -1769,7 +1769,7 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
         return 1;
     }
     _self->out = f;
-    ct_emit_ct_EmitCfg_set_out(_self->out);
+    ct_emit_EmitCfg_set_out(_self->out);
     {
         char banner_path[4096];
         ct_source_ct_ScratchNs_comment_text(_self->m->path, banner_path, sizeof(banner_path));

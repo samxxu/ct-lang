@@ -122,12 +122,12 @@ struct ast_Arena;
 struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
-struct diag_ct_DiagCodeNs;
+struct diag_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct diag_ct_DiagStats;
+struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
@@ -195,9 +195,9 @@ struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
-struct emit_ct_EmitQueryNs;
+struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
-struct emit_ct_EmitMapTextNs;
+struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -215,7 +215,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
-struct emit_ct_EmitName;
+struct emit_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -270,7 +270,7 @@ struct lir_ct_LmodTypes;
 struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct emit_EmitHeader;
-struct emit_ct_EmitHeaderNs;
+struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
@@ -353,7 +353,7 @@ struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
-struct emit_ct_EmitCfg;
+struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
@@ -503,7 +503,7 @@ struct emit_ct_LirStmtArm;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
-struct build_ct_EmitBoundaryRun;
+struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
@@ -1640,7 +1640,7 @@ int ct_grammar_ParseSupport_ps_fail(struct grammar_ParseSupport *self, const cha
         if (_self->diag.errcol < 1)         {
             _self->diag.errcol = 1;
         }
-        snprintf(_self->diag.errcode, sizeof(_self->diag.errcode), "%s", ct_diag_ct_DiagCodeNs_code_for_error(_self->diag.errmsg));
+        snprintf(_self->diag.errcode, sizeof(_self->diag.errcode), "%s", ct_diag_DiagCodeNs_code_for_error(_self->diag.errmsg));
         if ((!_self->diag.errcode[0]))         {
             snprintf(_self->diag.errcode, sizeof(_self->diag.errcode), "E-PARSE-999");
         }
@@ -2006,7 +2006,7 @@ int ct_grammar_ParseSupport_ps_fail_at(struct grammar_ParseSupport *self, int li
         }
         _self->diag.errline = line;
         _self->diag.errcol = 1;
-        snprintf(_self->diag.errcode, sizeof(_self->diag.errcode), "%s", ct_diag_ct_DiagCodeNs_code_for_error(_self->diag.errmsg));
+        snprintf(_self->diag.errcode, sizeof(_self->diag.errcode), "%s", ct_diag_DiagCodeNs_code_for_error(_self->diag.errmsg));
         if ((!_self->diag.errcode[0]))         {
             snprintf(_self->diag.errcode, sizeof(_self->diag.errcode), "E-PARSE-999");
         }
@@ -2033,7 +2033,7 @@ int ct_grammar_ParseSupport_ps_fail_at_col(struct grammar_ParseSupport *self, st
         }
         _self->diag.errline = srcpos.line;
         _self->diag.errcol = srcpos.col;
-        snprintf(_self->diag.errcode, sizeof(_self->diag.errcode), "%s", ct_diag_ct_DiagCodeNs_code_for_error(_self->diag.errmsg));
+        snprintf(_self->diag.errcode, sizeof(_self->diag.errcode), "%s", ct_diag_DiagCodeNs_code_for_error(_self->diag.errmsg));
         if ((!_self->diag.errcode[0]))         {
             snprintf(_self->diag.errcode, sizeof(_self->diag.errcode), "E-PARSE-999");
         }
@@ -2054,7 +2054,7 @@ int ct_grammar_ParseSupport_ps_fail_driver(struct grammar_ParseSupport *self, co
         _self->diag.errfile[0] = 0;
         _self->diag.errline = 0;
         _self->diag.errcol = 0;
-        snprintf(_self->diag.errcode, sizeof(_self->diag.errcode), "%s", ct_diag_ct_DiagCodeNs_code_for_error(_self->diag.errmsg));
+        snprintf(_self->diag.errcode, sizeof(_self->diag.errcode), "%s", ct_diag_DiagCodeNs_code_for_error(_self->diag.errmsg));
     }
     return (-1);
 }

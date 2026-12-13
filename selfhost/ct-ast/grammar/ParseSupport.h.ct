@@ -1003,7 +1003,7 @@ pub int ps_fail( const char *msg){
         /* at EOF the cursor's start is not on the line it reports */
         if (self->diag.errcol < 1) self->diag.errcol = 1;
         snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::ct_DiagCodeNs::code_for_error(self->diag.errmsg));
+                 diag::DiagCodeNs::code_for_error(self->diag.errmsg));
         if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
     }
     return -1;
@@ -1273,7 +1273,7 @@ pub int ps_fail_at( int line, const char *msg){
         self->diag.errline = line;
         self->diag.errcol = 1;
         snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::ct_DiagCodeNs::code_for_error(self->diag.errmsg));
+                 diag::DiagCodeNs::code_for_error(self->diag.errmsg));
         if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
     }
     return -1;
@@ -1291,7 +1291,7 @@ pub int ps_fail_at_col( struct Pos srcpos, const char *msg){
         self->diag.errline = srcpos.line;
         self->diag.errcol = srcpos.col;
         snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::ct_DiagCodeNs::code_for_error(self->diag.errmsg));
+                 diag::DiagCodeNs::code_for_error(self->diag.errmsg));
         if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
     }
     return -1;
@@ -1307,7 +1307,7 @@ pub int ps_fail_driver( const char *msg){
         self->diag.errline = 0;
         self->diag.errcol = 0;
         snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::ct_DiagCodeNs::code_for_error(self->diag.errmsg));
+                 diag::DiagCodeNs::code_for_error(self->diag.errmsg));
     }
     return -1;
 }

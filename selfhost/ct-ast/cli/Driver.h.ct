@@ -722,13 +722,13 @@ impl DriverOps for Driver {
                     }
                     if (self->m->opts.diag_codes) barg[bi++] = (char *)"--diag-codes";
                     barg[bi] = 0;
-                    emit::ct_EmitCfg::set_no_write(1);
+                    emit::EmitCfg::set_no_write(1);
                     {
                         int rc = self->m->build_main(bi, barg);
                         /* `ct check`: every finding is a failure, even when the
                            build path only counted it as a warning. */
-                        if (rc == 0 && (diag::ct_DiagStats::nsem() > 0
-                                        || diag::ct_DiagStats::nwarn() > 0))
+                        if (rc == 0 && (diag::DiagStats::nsem() > 0
+                                        || diag::DiagStats::nwarn() > 0))
                             return 1;
                         return rc;
                     }
@@ -1135,7 +1135,7 @@ impl DriverOps for Driver {
         self->mem->set_path(self->m->path);
         grammar::Parser::ct_parse_set_path(self->m->path);
         self->sym->scope()->path = self->mem->path();
-        emit::ct_EmitCfg::set_path(self->m->path);
+        emit::EmitCfg::set_path(self->m->path);
         self->stream.set_pos(0);
         self->stream.set_bol(1);
         self->stream.set_line(1);
@@ -1271,7 +1271,7 @@ impl DriverOps for Driver {
                layer (its own shim included); the input program starts here.
                The emitter reads this watermark to tag a layer function body
                for the compile-mode self-consumption trim. */
-            emit::ct_EmitCfg::set_user_node_start(self->arena->nnode());
+            emit::EmitCfg::set_user_node_start(self->arena->nnode());
             fn_start = self->sym->fns()->nfunc;
             prog = grammar::Parser::ct_parse_program();
             if (prog >= 0 && self->m->opts.freestanding) {
@@ -1297,8 +1297,8 @@ impl DriverOps for Driver {
             }
         }
         if (prog < 0) {
-            if (diag::ct_DiagStats::nsem()) {
-                fprintf(stderr, "ctc: %d error(s) generated\n", diag::ct_DiagStats::nsem());
+            if (diag::DiagStats::nsem()) {
+                fprintf(stderr, "ctc: %d error(s) generated\n", diag::DiagStats::nsem());
                 return 1;
             }
             return grammar::Parser::ct_parse_report();
@@ -1338,9 +1338,9 @@ impl DriverOps for Driver {
                levels belong to the multi-unit build path in `Module`. */
             if (grammar::ct_Mem2WritesNs::mem2_finish_unit(self->arena, self->sym,
                     fn_start, self->sym->fns()->nfunc, 1, self->m->opts.types_level, in) != 0) {
-                if (diag::ct_DiagStats::nsem())
+                if (diag::DiagStats::nsem())
                     fprintf(stderr, "ctc: %d error(s) generated\n",
-                            diag::ct_DiagStats::nsem());
+                            diag::DiagStats::nsem());
                 else grammar::Parser::ct_parse_report();
                 return 1;
             }
@@ -1350,7 +1350,7 @@ impl DriverOps for Driver {
            emitted, so compile and build artifacts cannot change. */
         if (self->m->opts.check_mode) {
             if (diag::ct_DiagCfg::emit_all(self->m->opts.diag_json, 0) != 0) return 1;
-            if (diag::ct_DiagStats::nwarn() > 0) return 1;
+            if (diag::DiagStats::nwarn() > 0) return 1;
             return 2;
         }
         cmd->prog = prog;
@@ -1419,7 +1419,7 @@ impl DriverOps for Driver {
                           && !self->m->program.have_map && !self->m->program.have_model
                           && !self->m->opts.abi_mode && !self->m->opts.line_mode
                           && !self->p->state.unit_is_hdr && !self->p->scratch.unit_is_map;
-            emit::ct_EmitCfg::set_self_trim(do_trim);
+            emit::EmitCfg::set_self_trim(do_trim);
         }
         f = fopen(out, "w");
         if (!f) {
@@ -1428,7 +1428,7 @@ impl DriverOps for Driver {
             return 1;
         }
         self->out = f;
-        emit::ct_EmitCfg::set_out(self->out);
+        emit::EmitCfg::set_out(self->out);
         {
             char banner_path[4096];
             source::ct_ScratchNs::comment_text(self->m->path, banner_path, sizeof banner_path);

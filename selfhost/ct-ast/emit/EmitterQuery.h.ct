@@ -27,7 +27,7 @@ import source::Sh;
 
 namespace emit;
 
-pub struct ct_EmitQueryNs {
+pub struct EmitQueryNs {
 }
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
@@ -39,7 +39,7 @@ pub struct EmitterQuery {
    2000-byte field name is not cut before the diagnostic is formatted. */
 
 
-impl ct_EmitQueryNs {
+impl EmitQueryNs {
     pub static int needs_handle_guard(const char *prefix)
     {
     return (strncmp(prefix, "Vec_", 4) == 0 || strncmp(prefix, "Map_", 4) == 0);
@@ -47,7 +47,7 @@ impl ct_EmitQueryNs {
 }
 
 
-impl ct_EmitQueryNs {
+impl EmitQueryNs {
     pub static int writes(struct Arena *arena, int node, const char *name)
     {
     int m;
@@ -58,7 +58,7 @@ impl ct_EmitQueryNs {
 }
 
 
-impl ct_EmitQueryNs {
+impl EmitQueryNs {
     pub static int exists_anywhere(struct Arena *arena, int si, const char *tname)
     {
     int n;
@@ -70,7 +70,7 @@ impl ct_EmitQueryNs {
 }
 
 
-impl ct_EmitQueryNs {
+impl EmitQueryNs {
     pub static const char * missing_field_text(struct Arena *arena, int n,
                                                struct Symbols *sym, int si)
     {
@@ -120,7 +120,7 @@ impl ct_EmitQueryNs {
 }
 
 
-impl ct_EmitQueryNs {
+impl EmitQueryNs {
     pub static int param_index(struct MapBind *b, const char *name)
     {
     int i;
@@ -131,7 +131,7 @@ impl ct_EmitQueryNs {
 }
 
 
-impl ct_EmitQueryNs {
+impl EmitQueryNs {
     pub static void qual_name(struct Symbols *sym, int ti, char *out, int cap)
     {
     snprintf(out, (size_t)cap, "%s", sym->adt()->traits[ti].name);
@@ -139,7 +139,7 @@ impl ct_EmitQueryNs {
 }
 
 
-impl ct_EmitQueryNs {
+impl EmitQueryNs {
     pub static int is_builtin_Box(struct Symbols *sym, const char *name)
     {
     int inst, ti, tn;
@@ -165,7 +165,7 @@ impl ct_EmitQueryNs {
 }
 
 
-impl ct_EmitQueryNs {
+impl EmitQueryNs {
     pub static int impl_score(struct StructImpl *im, int ki)
     {
     int i, j, s, tp;
@@ -181,7 +181,7 @@ impl ct_EmitQueryNs {
 }
 
 
-impl ct_EmitQueryNs {
+impl EmitQueryNs {
     pub static int needs_layout(const char *type, const char *name)
     {
     const char *pat;
@@ -205,7 +205,7 @@ impl ct_EmitQueryNs {
 }
 
 
-impl ct_EmitQueryNs {
+impl EmitQueryNs {
     pub static int inst_index(struct Symbols *sym, const char *type)
     {
     int i, n;
@@ -214,13 +214,13 @@ impl ct_EmitQueryNs {
     ins = sym->adt()->regs->inst.ct_insts(&n);
     if (!ins) return -1;
     for (i = 0; i < n; i++)
-        if (ct_EmitQueryNs::needs_layout(type, ins[i].name)) return i;
+        if (EmitQueryNs::needs_layout(type, ins[i].name)) return i;
     return -1;
 }
 }
 
 
-impl ct_EmitQueryNs {
+impl EmitQueryNs {
     pub static int materializable(const char *t)
     {
     if (!t || !t[0]) return 0;

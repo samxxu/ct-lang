@@ -359,7 +359,7 @@ lir	ct_LwHostNs1	host
 lir	ct_LwHostNs2	host
 emit	EmitAbi	row
 emit	EmitBind	host
-emit	ct_EmitCfg	host
+emit	EmitCfg	host
 emit	ct_EmitRun	host
 emit	ct_EmitArgTemp	session
 emit	ct_EmitCall	session
@@ -374,11 +374,11 @@ emit	ct_EmitHoist	session
 emit	ct_EmitInit	value
 emit	ct_EmitInline	session
 emit	ct_EmitMatch	session
-emit	ct_EmitHeaderNs	host
-emit	ct_EmitMapTextNs	host
-emit	ct_EmitName	host
+emit	EmitHeaderNs	host
+emit	EmitMapTextNs	host
+emit	EmitName	host
 emit	ct_EmitNode	value
-emit	ct_EmitQueryNs	host
+emit	EmitQueryNs	host
 emit	ct_EmitRecipe	session
 emit	ct_EmitSlices	row
 emit	ct_EmitStmtDecl	value
@@ -456,7 +456,7 @@ build	BuiltinLayer	row
 build	CheckBoundary	row
 build	EmitBoundaryCfg	host
 build	EmitBoundaryPlan	host
-build	ct_EmitBoundaryRun	host
+build	EmitBoundaryRun	host
 build	EmitBoundary	row
 build	LowerBoundary	row
 build	Cache	value
@@ -501,11 +501,11 @@ build	ct_AmalgamWriterTextNs	host
 diag	Diag	host
 diag	DiagCodeRow	row
 diag	DiagRegistry	row
-diag	ct_DiagCodeNs	host
+diag	DiagCodeNs	host
 diag	DiagBanner	host
 diag	DiagWarn	host
 diag	ct_DiagCfg	host
-diag	ct_DiagStats	host
+diag	DiagStats	host
 diag	DiagWarnCodeRow	row
 diag	Warn	row
 pkg	DepList	row

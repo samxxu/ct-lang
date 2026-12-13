@@ -110,10 +110,10 @@ pub struct EmitHeader {
 
 
 
-pub struct ct_EmitHeaderNs {
+pub struct EmitHeaderNs {
 }
 
-impl ct_EmitHeaderNs {
+impl EmitHeaderNs {
     pub static struct LSpellRow * param_row(int funrow, int k)
     {
     int nr = lir::LModule::lmod_spell_count(), i, got = 0;
@@ -128,7 +128,7 @@ impl ct_EmitHeaderNs {
 }
 }
 
-impl ct_EmitHeaderNs {
+impl EmitHeaderNs {
     pub static void write_param(FILE *f, const char *tp, const char *name,
                             const char *dim, int ann)
     {
@@ -150,7 +150,7 @@ impl ct_EmitHeaderNs {
 }
 }
 
-impl ct_EmitHeaderNs {
+impl EmitHeaderNs {
     pub static void write_sig(FILE *f, struct AbiMethod *m)
     {
     int k;
@@ -161,12 +161,12 @@ impl ct_EmitHeaderNs {
     }
     for (k = 0; k < m->nparams; k++) {
         if (k > 0 || !m->is_static) fputs(", ", f);
-        ct_EmitHeaderNs::write_param(f, m->ptype[k], m->pname[k], m->pdim[k], m->pann[k]);
+        EmitHeaderNs::write_param(f, m->ptype[k], m->pname[k], m->pdim[k], m->pann[k]);
     }
 }
 }
 
-impl ct_EmitHeaderNs {
+impl EmitHeaderNs {
     pub static int fwd_add(const char *tp, const char **fwd, int *ns, int cap)
     {
     const char *nm;
@@ -189,16 +189,16 @@ impl ct_EmitHeaderNs {
 }
 }
 
-impl ct_EmitHeaderNs {
+impl EmitHeaderNs {
     pub static const char * obj_name(const char *trait)
     {
     const char *raw = source::ct_internf("%sObj", trait ? trait : "");
     if (!raw) return 0;
-    return ct_EmitName::export_name(raw);
+    return EmitName::export_name(raw);
 }
 }
 
-impl ct_EmitHeaderNs {
+impl EmitHeaderNs {
     pub static int sig_same(struct AbiMethod *a, struct AbiMethod *b)
     {
     int k;
@@ -216,7 +216,7 @@ impl ct_EmitHeaderNs {
 }
 }
 
-impl ct_EmitHeaderNs {
+impl EmitHeaderNs {
     pub static int build_groups(const char **btrait, const char **bobj,
                             int *bntype, const char **btypes,
                             int *bnmeth, const char **bmeth, int *bmrow)
@@ -274,7 +274,7 @@ impl ct_EmitHeaderNs {
                     if (strcmp(b->method, a0->method) == 0) { found = k; break; }
                 }
                 if (found < 0) all = 0;
-                else if (!ct_EmitHeaderNs::sig_same(a0, program::AbiPlanNs::abi_plan_at(found))) all = 0;
+                else if (!EmitHeaderNs::sig_same(a0, program::AbiPlanNs::abi_plan_at(found))) all = 0;
             }
             if (!all) continue;
             if (nm >= ABI_BMETH_STRIDE) return -1;
@@ -296,7 +296,7 @@ impl ct_EmitHeaderNs {
                     bmrow[g * ABI_BMETH_STRIDE + k] = tr;
                 }
         btrait[g] = a->trait;
-        bobj[g] = ct_EmitHeaderNs::obj_name(a->trait);
+        bobj[g] = EmitHeaderNs::obj_name(a->trait);
         if (!bobj[g]) return -1;
         bntype[g] = nt;
         bnmeth[g] = nm;
@@ -313,7 +313,7 @@ pub int adoption_default_only( int si, const char *tname){
     
     ti = w11_aliases_512->find_trait(tname);
     if (ti < 0) return 0;
-    if (ct_EmitQueryNs::exists_anywhere(self->env.arena, si, tname)) return 0;
+    if (EmitQueryNs::exists_anywhere(self->env.arena, si, tname)) return 0;
     if (self->env.sym->adt()->traits[ti].nm == 0) return 0;
     for (mi = 0; mi < self->env.sym->adt()->traits[ti].nm; mi++)
         if (self->env.sym->adt()->traits[ti].m[mi].body < 0) return 0;
@@ -344,7 +344,7 @@ pub int emit_proto( int i){
         fprintf(self->env.out, "%s %s(", w11_fns_151->fn_at(i)->ret,
                 w11_fns_151->fn_at(i)->is_extern
                     ? w11_fns_151->fn_at(i)->cname
-                    : ct_EmitName::export_name(w11_fns_151->fn_at(i)->cname));
+                    : EmitName::export_name(w11_fns_151->fn_at(i)->cname));
         if (w11_fns_151->fn_at(i)->nparams == 0) {
             fputs("void", self->env.out);
         } else {
@@ -388,11 +388,11 @@ pub int emit_vtable_fwd( int prog){
                 tname = self->env.plan->row_text(r);
                 if (self->env.plan->row_aux(r))
                     fprintf(self->env.out, "const struct %s_vtbl %s;\n",
-                            tname, ct_EmitName::export_join(w11_adt_514->struct_at(si)->name,
+                            tname, EmitName::export_join(w11_adt_514->struct_at(si)->name,
                                                   tname, "_vtable"));
                 else
                     fprintf(self->env.out, "static const struct %s_vtbl %s __attribute__((unused));\n",
-                            tname, ct_EmitName::export_join(w11_adt_514->struct_at(si)->name,
+                            tname, EmitName::export_join(w11_adt_514->struct_at(si)->name,
                                                   tname, "_vtable"));
             } else if (kind == LPS_DROPPROTO) {
             struct AdtTable *w11_adt_516 = self->env.sym->adt();
@@ -834,7 +834,7 @@ pub int write_abi_header( const char *path){
             ekind[ne] = 0;
             eidx[ne] = i;
             esub[ne] = 0;
-            ekey[ne] = ct_EmitName::export_name(r->t1);
+            ekey[ne] = EmitName::export_name(r->t1);
             if (!ekey[ne]) return self->fail("out of memory");
             ne++;
         }
@@ -848,7 +848,7 @@ pub int write_abi_header( const char *path){
             ekey[ne] = a->cname;
             ne++;
         }
-        ng = ct_EmitHeaderNs::build_groups(btrait, bobj, bntype, btypes,
+        ng = EmitHeaderNs::build_groups(btrait, bobj, bntype, btypes,
                               bnmeth, bmeth, bmrow);
         if (ng < 0) return self->fail("too many ABI methods or out of memory");
         for (i = 0; i < ng; i++) {
@@ -856,20 +856,20 @@ pub int write_abi_header( const char *path){
                 const char *tn = btypes[i * ABI_BTYPE_STRIDE + j];
                 const char *fn;
                 if (ne >= ABI_EMAX) return self->fail("too many ABI exports");
-                fn = ct_EmitName::export_name(source::ct_internf("%s_from_%s", bobj[i], tn));
+                fn = EmitName::export_name(source::ct_internf("%s_from_%s", bobj[i], tn));
                 if (!fn) return self->fail("out of memory");
                 ekind[ne] = 2; eidx[ne] = i; esub[ne] = j; ekey[ne] = fn; ne++;
             }
             for (j = 0; j < bnmeth[i]; j++) {
                 const char *mn;
                 if (ne >= ABI_EMAX) return self->fail("too many ABI exports");
-                mn = ct_EmitName::export_name(source::ct_internf("%s_%s", bobj[i],
+                mn = EmitName::export_name(source::ct_internf("%s_%s", bobj[i],
                         bmeth[i * ABI_BMETH_STRIDE + j]));
                 if (!mn) return self->fail("out of memory");
                 ekind[ne] = 3; eidx[ne] = i; esub[ne] = j; ekey[ne] = mn; ne++;
             }
             {
-                const char *fn = ct_EmitName::export_name(source::ct_internf("%s_free", bobj[i]));
+                const char *fn = EmitName::export_name(source::ct_internf("%s_free", bobj[i]));
                 if (ne >= ABI_EMAX) return self->fail("too many ABI exports");
                 if (!fn) return self->fail("out of memory");
                 ekind[ne] = 4; eidx[ne] = i; esub[ne] = 0; ekey[ne] = fn; ne++;
@@ -927,36 +927,36 @@ pub int write_abi_header( const char *path){
                     const char *tp;
                     if (p < 0) tp = fr->t2;
                     else {
-                        struct LSpellRow *pr = ct_EmitHeaderNs::param_row(eidx[i], p);
+                        struct LSpellRow *pr = EmitHeaderNs::param_row(eidx[i], p);
                         if (!pr) return self->fail("cannot spell the ABI header");
                         tp = pr->t1;
                     }
-                    if (ct_EmitHeaderNs::fwd_add(tp, fwd, &ns, 256) != 0) return self->fail("out of memory");
+                    if (EmitHeaderNs::fwd_add(tp, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 }
             } else if (ekind[i] == 1) {
                 struct AbiMethod *a = program::AbiPlanNs::abi_plan_at(eidx[i]);
                 const char *rt = source::ct_internf("struct %s", a->type);
                 if (!rt) return self->fail("out of memory");
-                if (ct_EmitHeaderNs::fwd_add(rt, fwd, &ns, 256) != 0) return self->fail("out of memory");
-                if (ct_EmitHeaderNs::fwd_add(a->ret, fwd, &ns, 256) != 0) return self->fail("out of memory");
+                if (EmitHeaderNs::fwd_add(rt, fwd, &ns, 256) != 0) return self->fail("out of memory");
+                if (EmitHeaderNs::fwd_add(a->ret, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 for (p = 0; p < a->nparams; p++)
-                    if (ct_EmitHeaderNs::fwd_add(a->ptype[p], fwd, &ns, 256) != 0) return self->fail("out of memory");
+                    if (EmitHeaderNs::fwd_add(a->ptype[p], fwd, &ns, 256) != 0) return self->fail("out of memory");
             } else if (ekind[i] == 2) {
                 const char *rt = source::ct_internf("struct %s",
                         btypes[eidx[i] * ABI_BTYPE_STRIDE + esub[i]]);
                 if (!rt) return self->fail("out of memory");
-                if (ct_EmitHeaderNs::fwd_add(rt, fwd, &ns, 256) != 0) return self->fail("out of memory");
-                if (ct_EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
+                if (EmitHeaderNs::fwd_add(rt, fwd, &ns, 256) != 0) return self->fail("out of memory");
+                if (EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
                                 fwd, &ns, 256) != 0) return self->fail("out of memory");
             } else if (ekind[i] == 3) {
                 struct AbiMethod *a = program::AbiPlanNs::abi_plan_at(bmrow[eidx[i] * ABI_BMETH_STRIDE + esub[i]]);
-                if (ct_EmitHeaderNs::fwd_add(a->ret, fwd, &ns, 256) != 0) return self->fail("out of memory");
+                if (EmitHeaderNs::fwd_add(a->ret, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 for (p = 0; p < a->nparams; p++)
-                    if (ct_EmitHeaderNs::fwd_add(a->ptype[p], fwd, &ns, 256) != 0) return self->fail("out of memory");
-                if (ct_EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
+                    if (EmitHeaderNs::fwd_add(a->ptype[p], fwd, &ns, 256) != 0) return self->fail("out of memory");
+                if (EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
                                 fwd, &ns, 256) != 0) return self->fail("out of memory");
             } else if (ekind[i] == 4) {
-                if (ct_EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
+                if (EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
                                 fwd, &ns, 256) != 0) return self->fail("out of memory");
             }
         }
@@ -988,7 +988,7 @@ pub int write_abi_header( const char *path){
                 fprintf(f, "%s %s(", fr->t2, ekey[i]);
                 if (fr->a == 0) fputs("void", f);
                 for (j = 0; j < fr->a; j++) {
-                    struct LSpellRow *pr = ct_EmitHeaderNs::param_row(eidx[i], j);
+                    struct LSpellRow *pr = EmitHeaderNs::param_row(eidx[i], j);
                     if (!pr) return self->fail("cannot spell the ABI header");
                     if (j > 0) fputs(", ", f);
                     fputs(pr->t1, f);
@@ -999,7 +999,7 @@ pub int write_abi_header( const char *path){
                 struct AbiMethod *a = program::AbiPlanNs::abi_plan_at(eidx[i]);
                 fprintf(f, "%s %s(", a->ret, a->cname);
                 if (a->nparams == 0 && a->is_static) fputs("void", f);
-                else ct_EmitHeaderNs::write_sig(f, a);
+                else EmitHeaderNs::write_sig(f, a);
                 fputs(");\n", f);
             } else if (ekind[i] == 2) {
                 const char *tn = btypes[eidx[i] * ABI_BTYPE_STRIDE + esub[i]];
@@ -1010,7 +1010,7 @@ pub int write_abi_header( const char *path){
                 fprintf(f, "%s %s(struct %s *self", a->ret, ekey[i], bobj[eidx[i]]);
                 for (j = 0; j < a->nparams; j++) {
                     fputs(", ", f);
-                    ct_EmitHeaderNs::write_param(f, a->ptype[j], a->pname[j], a->pdim[j], a->pann[j]);
+                    EmitHeaderNs::write_param(f, a->ptype[j], a->pname[j], a->pdim[j], a->pann[j]);
                 }
                 fputs(");\n", f);
             } else {
@@ -1043,7 +1043,7 @@ pub int write_abi_source( const char *path){
             if (!a->is_pub) need = 1;
             if (a->bridge[0] && nb < ABI_EMAX) bridge_order[nb++] = i;
         }
-        ng = ct_EmitHeaderNs::build_groups(btrait, bobj, bntype, btypes, bnmeth, bmeth, bmrow);
+        ng = EmitHeaderNs::build_groups(btrait, bobj, bntype, btypes, bnmeth, bmeth, bmrow);
         if (ng < 0) return self->fail("too many ABI methods or out of memory");
         if (ng > 0) need = 1;
         if (!need) return 1;
@@ -1077,7 +1077,7 @@ pub int write_abi_source( const char *path){
             struct AbiMethod *a = program::AbiPlanNs::abi_plan_at(bridge_order[i]);
             fprintf(f, "extern %s %s(", a->ret, a->bridge);
             if (a->nparams == 0 && a->is_static) fputs("void", f);
-            else ct_EmitHeaderNs::write_sig(f, a);
+            else EmitHeaderNs::write_sig(f, a);
             fputs(");\n", f);
         }
         if (nb > 0) fputs("\n", f);
@@ -1101,7 +1101,7 @@ pub int write_abi_source( const char *path){
                 fprintf(f, "__attribute__((visibility(\"default\"))) %s %s(",
                         a->ret, a->cname);
                 if (a->nparams == 0 && a->is_static) fputs("void", f);
-                else ct_EmitHeaderNs::write_sig(f, a);
+                else EmitHeaderNs::write_sig(f, a);
                 fputs(") {\n    ", f);
                 if (strcmp(a->ret, "void") != 0) fputs("return ", f);
                 fprintf(f, "%s(", a->bridge);
@@ -1117,7 +1117,7 @@ pub int write_abi_source( const char *path){
             fprintf(f, "struct %s { int tag; void *self; };\n\n", bobj[i]);
             for (j = 0; j < bntype[i]; j++) {
                 const char *tn = btypes[i * ABI_BTYPE_STRIDE + j];
-                const char *fn = ct_EmitName::export_name(source::ct_internf("%s_from_%s", bobj[i], tn));
+                const char *fn = EmitName::export_name(source::ct_internf("%s_from_%s", bobj[i], tn));
                 if (!fn) return self->fail("out of memory");
                 fprintf(f, "__attribute__((visibility(\"default\"))) struct %s *%s(struct %s *self) {\n",
                         bobj[i], fn, tn);
@@ -1128,14 +1128,14 @@ pub int write_abi_source( const char *path){
             }
             for (j = 0; j < bnmeth[i]; j++) {
                 struct AbiMethod *a = program::AbiPlanNs::abi_plan_at(bmrow[i * ABI_BMETH_STRIDE + j]);
-                const char *fn = ct_EmitName::export_name(source::ct_internf("%s_%s", bobj[i],
+                const char *fn = EmitName::export_name(source::ct_internf("%s_%s", bobj[i],
                         bmeth[i * ABI_BMETH_STRIDE + j]));
                 int t;
                 if (!fn) return self->fail("out of memory");
                 fprintf(f, "__attribute__((visibility(\"default\"))) %s %s(struct %s *self", a->ret, fn, bobj[i]);
                 for (k = 0; k < a->nparams; k++) {
                     fputs(", ", f);
-                    ct_EmitHeaderNs::write_param(f, a->ptype[k], a->pname[k], a->pdim[k], a->pann[k]);
+                    EmitHeaderNs::write_param(f, a->ptype[k], a->pname[k], a->pdim[k], a->pann[k]);
                 }
                 fputs(") {\n", f);
                 for (t = 0; t < bntype[i]; t++) {
@@ -1164,7 +1164,7 @@ pub int write_abi_source( const char *path){
                 fputs("}\n\n", f);
             }
             {
-                const char *fn = ct_EmitName::export_name(source::ct_internf("%s_free", bobj[i]));
+                const char *fn = EmitName::export_name(source::ct_internf("%s_free", bobj[i]));
                 if (!fn) return self->fail("out of memory");
                 fprintf(f, "__attribute__((visibility(\"default\"))) void %s(struct %s *self) {\n",
                         fn, bobj[i]);

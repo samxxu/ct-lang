@@ -107,12 +107,12 @@ struct ast_Arena;
 struct ast_ct_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
-struct diag_ct_DiagCodeNs;
+struct diag_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct diag_ct_DiagStats;
+struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_ct_DiagCfg;
@@ -180,9 +180,9 @@ struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
-struct emit_ct_EmitQueryNs;
+struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
-struct emit_ct_EmitMapTextNs;
+struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
 struct lir_LModuleTypes;
 struct lir_ct_lspan;
@@ -200,7 +200,7 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
-struct emit_ct_EmitName;
+struct emit_EmitName;
 struct emit_EmitEnv;
 struct emit_EmitUnitView;
 struct emit_EmitModes;
@@ -255,7 +255,7 @@ struct lir_ct_LmodTypes;
 struct lir_ct_LmodBody;
 struct lir_ct_LmodFunc;
 struct emit_EmitHeader;
-struct emit_ct_EmitHeaderNs;
+struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
 struct grammar_ct_MapBuildNs;
@@ -338,7 +338,7 @@ struct emit_ct_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
 struct emit_ct_EmitRun;
-struct emit_ct_EmitCfg;
+struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
@@ -488,7 +488,7 @@ struct emit_ct_LirStmtArm;
 struct emit_ct_EntryMap;
 struct emit_ct_EntryText;
 struct emit_EntryWriter;
-struct build_ct_EmitBoundaryRun;
+struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
@@ -551,14 +551,14 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-void ct_emit_ct_EmitMapTextNs_path_base(const char * p, char * out, int cap);
-const char * ct_emit_ct_EmitMapTextNs_bind_key_text(const char * in);
-const char * ct_emit_ct_EmitMapTextNs_clean_type_text(const char * in);
-const char * ct_emit_ct_EmitMapTextNs_recipe_callee_text(const char * call);
-int ct_emit_ct_EmitMapTextNs_is_ident(int c);
-int ct_emit_ct_EmitMapTextNs_repeatable(struct ast_Arena * a, int n);
+void ct_emit_EmitMapTextNs_path_base(const char * p, char * out, int cap);
+const char * ct_emit_EmitMapTextNs_bind_key_text(const char * in);
+const char * ct_emit_EmitMapTextNs_clean_type_text(const char * in);
+const char * ct_emit_EmitMapTextNs_recipe_callee_text(const char * call);
+int ct_emit_EmitMapTextNs_is_ident(int c);
+int ct_emit_EmitMapTextNs_repeatable(struct ast_Arena * a, int n);
 /* selfhost/ct-ast/emit/EmitterMapText.h.ct:50 */
-void ct_emit_ct_EmitMapTextNs_path_base(const char * p, char * out, int cap) {
+void ct_emit_EmitMapTextNs_path_base(const char * p, char * out, int cap) {
     const char * b = p;
     const char * q;
     for (q = p; (*q); q++)     {
@@ -570,7 +570,7 @@ void ct_emit_ct_EmitMapTextNs_path_base(const char * p, char * out, int cap) {
 }
 
 /* selfhost/ct-ast/emit/EmitterMapText.h.ct:62 */
-const char * ct_emit_ct_EmitMapTextNs_bind_key_text(const char * in) {
+const char * ct_emit_EmitMapTextNs_bind_key_text(const char * in) {
     const char * k = ct_semantics_TypeCheck_type_key_text(in);
     if ((!k))     {
         return (const char *)(0);
@@ -588,7 +588,7 @@ const char * ct_emit_ct_EmitMapTextNs_bind_key_text(const char * in) {
 }
 
 /* selfhost/ct-ast/emit/EmitterMapText.h.ct:76 */
-const char * ct_emit_ct_EmitMapTextNs_clean_type_text(const char * in) {
+const char * ct_emit_EmitMapTextNs_clean_type_text(const char * in) {
     size_t n = 0;
     if ((!in))     {
         return (const char *)(0);
@@ -603,7 +603,7 @@ const char * ct_emit_ct_EmitMapTextNs_clean_type_text(const char * in) {
 }
 
 /* selfhost/ct-ast/emit/EmitterMapText.h.ct:89 */
-const char * ct_emit_ct_EmitMapTextNs_recipe_callee_text(const char * call) {
+const char * ct_emit_EmitMapTextNs_recipe_callee_text(const char * call) {
     const char * b;
     size_t n = 0;
     while ((((((*call) == ' ') || ((*call) == '\t')) || ((*call) == '\n')) || ((*call) == '\r')))     {
@@ -618,12 +618,12 @@ const char * ct_emit_ct_EmitMapTextNs_recipe_callee_text(const char * call) {
 }
 
 /* selfhost/ct-ast/emit/EmitterMapText.h.ct:107 */
-int ct_emit_ct_EmitMapTextNs_is_ident(int c) {
+int ct_emit_EmitMapTextNs_is_ident(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 
 /* selfhost/ct-ast/emit/EmitterMapText.h.ct:116 */
-int ct_emit_ct_EmitMapTextNs_repeatable(struct ast_Arena * a, int n) {
+int ct_emit_EmitMapTextNs_repeatable(struct ast_Arena * a, int n) {
     int * todo;
     int cap;
     int nt;

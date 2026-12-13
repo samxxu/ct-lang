@@ -35,7 +35,7 @@ namespace diag;
 static int g_deny_deprecated;
 
 /* LANG-25: the code table moved to `DiagRegistry.h.ct` (SH-126 B2) and the
-   two queries to its `ct_DiagCodeNs` namespace (REF-3c O7.6). */
+   two queries to its `DiagCodeNs` namespace (REF-3c O7.6). */
 
 
 /* One collected warning (10.2 signature mismatch, 10.3 leak, 19.1 arity,
@@ -103,12 +103,12 @@ struct Diag {
     int  codes;
 }
 
-/* REF-3c O7.6: the record-text helpers live on the 0-field `ct_DiagStats`
+/* REF-3c O7.6: the record-text helpers live on the 0-field `DiagStats`
    companion (Diag already has 31 methods and must not grow). */
-pub struct ct_DiagStats {
+pub struct DiagStats {
 }
 
-impl ct_DiagStats {
+impl DiagStats {
     /* S1a-0 C2p: record text goes into the one intern pool; an allocation
        failure is reported by the pool itself and an empty field keeps the
        printers safe. */
@@ -175,7 +175,7 @@ impl Diag {
     pub int sem_error(struct Pos srcpos, const char *msg, const char *path)
     {
         const char *code;
-        code = ct_DiagCodeNs::code_for_error(msg);
+        code = DiagCodeNs::code_for_error(msg);
         if (self->codes && code[0])
             fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
         else
@@ -195,7 +195,7 @@ impl Diag {
     int type_fail(struct Pos srcpos, const char *msg, const char *path)
     {
         if (self->types_level == 1) {
-            const char *code = ct_DiagCodeNs::code_for_error(msg);
+            const char *code = DiagCodeNs::code_for_error(msg);
             if (self->codes && code[0])
                 fprintf(stderr, "%s:%d:%d: warning: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
             else
@@ -215,12 +215,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
-        w->var = ct_DiagStats::intern(method);
-        w->tname = ct_DiagStats::intern(trait);
-        w->stype = ct_DiagStats::intern(stype);
-        w->msg = ct_DiagStats::intern(msg);
+        w->var = DiagStats::intern(method);
+        w->tname = DiagStats::intern(trait);
+        w->stype = DiagStats::intern(stype);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         if (self->strict == 2) self->sig_errs++;
         return 0;
@@ -250,12 +250,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
-        w->var = ct_DiagStats::intern(callee);
+        w->var = DiagStats::intern(callee);
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -283,12 +283,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
-        w->var = ct_DiagStats::intern(callee);
+        w->var = DiagStats::intern(callee);
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -307,12 +307,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
-        w->var = ct_DiagStats::intern(method);
+        w->var = DiagStats::intern(method);
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -330,12 +330,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
-        w->var = ct_DiagStats::intern(method);
+        w->var = DiagStats::intern(method);
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -354,12 +354,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
         w->var = "";
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -377,12 +377,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
         w->var = "";
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -401,12 +401,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
         w->var = "";
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -424,12 +424,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
         w->var = "";
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -446,12 +446,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
         w->var = "";
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -469,12 +469,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
         w->var = "";
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -491,12 +491,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
         w->var = "";
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -510,10 +510,10 @@ impl Diag {
         w->line = line;
         w->col = 0;
         w->path_line = path_line;
-        w->file = ct_DiagStats::dup(file);
+        w->file = DiagStats::dup(file);
         if (!w->file) return -1;
-        w->var = ct_DiagStats::intern(var);
-        w->tname = ct_DiagStats::intern(tname);
+        w->var = DiagStats::intern(var);
+        w->tname = DiagStats::intern(tname);
         w->stype = "";
         w->msg = "";
         self->nwarns++;
@@ -533,12 +533,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
         w->var = "";
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -558,12 +558,12 @@ impl Diag {
         w->line = srcpos.line;
         w->col = srcpos.col;
         w->path_line = 0;
-        w->file = ct_DiagStats::dup(path);
+        w->file = DiagStats::dup(path);
         if (!w->file) return -1;
         w->var = "";
         w->tname = "";
         w->stype = "";
-        w->msg = ct_DiagStats::intern(msg);
+        w->msg = DiagStats::intern(msg);
         self->nwarns++;
         return 0;
     }
@@ -607,7 +607,7 @@ impl Diag {
                 if (i) fputc(',', jf);
                 fputc('{', jf);
                 fputs("\"code\":\"", jf);
-                self->put_json(jf, ct_DiagCodeNs::warn_code(wk));
+                self->put_json(jf, DiagCodeNs::warn_code(wk));
                 fputs("\",", jf);
                 if (self->strict == 1 || (wk == 1 && self->strict == 2)
                     || (wk == 17 && g_deny_deprecated)
@@ -852,7 +852,7 @@ impl Diag {
                 if (g_deny_deprecated && w->msg
                     && strstr(w->msg, "deprecated"))
                     wk = 17;
-                const char *wcode = ct_DiagCodeNs::warn_code(wk);
+                const char *wcode = DiagCodeNs::warn_code(wk);
                 if (self->codes && wcode[0]) snprintf(csuf, sizeof csuf, " [%s]", wcode);
                 else csuf[0] = 0;
                 /* S1a-0 C2l: the location prints from the owned path; the old
@@ -1203,7 +1203,7 @@ impl ct_DiagCfg {
     }
 }
 
-impl ct_DiagStats {
+impl DiagStats {
     pub static int nsem(void)
     {
         return g_diag.sem_count();

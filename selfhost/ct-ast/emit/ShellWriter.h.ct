@@ -990,7 +990,7 @@ impl ShellHeaderOps for ShellWriter {
             struct AdtTable *w11_adt_501 = self->ctx->host->env.sym->adt();
             for (fi = 0; fi < w11_adt_501->struct_at(si)->nfields; fi++) {
             struct AdtTable *w11_adt_502 = self->ctx->host->env.sym->adt();
-                int dep = ct_EmitQueryNs::inst_index(self->ctx->host->env.sym,
+                int dep = EmitQueryNs::inst_index(self->ctx->host->env.sym,
                     w11_adt_502->struct_field_at(si, fi)->type);
                 if (dep >= 0 && self->header_elem_cycle(root_si, dep, depth + 1))
                     return 1;
@@ -1058,7 +1058,7 @@ impl ShellHeaderWriteOps for ShellWriter {
                     }
                     return self->wfail(msg);
                 }
-                ii = ct_EmitQueryNs::inst_index(self->ctx->host->env.sym, f->type);
+                ii = EmitQueryNs::inst_index(self->ctx->host->env.sym, f->type);
                 if (ii < 0 || !ins || ii >= ninst) continue;
                 if (self->header_elem_cycle(si, ii, 0)) {
                     const char *iname = self->header_inst_display(ii);
@@ -1323,8 +1323,8 @@ impl ShellCellOps for ShellWriter {
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
             || strncmp(base, "Option_", 7) == 0
             || strncmp(base, "Result_", 7) == 0
-            || ct_EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) {
-            fprintf(self->ctx->host->env.out, "    *(%s) = %s_retain(%s);\n", dst, ct_EmitName::export_name(base), src);
+            || EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) {
+            fprintf(self->ctx->host->env.out, "    *(%s) = %s_retain(%s);\n", dst, EmitName::export_name(base), src);
             return 0;
         }
         struct AdtTable *w11_adt_455 = self->ctx->host->env.sym->adt();
@@ -1390,8 +1390,8 @@ impl ShellCellOps for ShellWriter {
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
             || strncmp(base, "Option_", 7) == 0
             || strncmp(base, "Result_", 7) == 0
-            || ct_EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) {
-            fprintf(self->ctx->host->env.out, "    %s_release(%s);\n", ct_EmitName::export_name(base), expr);
+            || EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) {
+            fprintf(self->ctx->host->env.out, "    %s_release(%s);\n", EmitName::export_name(base), expr);
             return 0;
         }
         struct AdtTable *w11_adt_460 = self->ctx->host->env.sym->adt();
@@ -1466,7 +1466,7 @@ impl ShellCellOps for ShellWriter {
             || strncmp(base, "Option_", 7) == 0
             || strncmp(base, "Result_", 7) == 0)
             return 1;
-        if (ct_EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) return 1;
+        if (EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) return 1;
         si = w11_adt_468->find_struct(base);
         if (si < 0) return 0;
         if (w11_adt_468->struct_at(si)->is_inst) {
@@ -1506,7 +1506,7 @@ impl ShellCellOps for ShellWriter {
         if (ai >= 0) return semantics::ct_OwnRec::adt_owns(own_host(), ai, depth);
         base = ctype;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
-        if (ct_EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) return 1;
+        if (EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) return 1;
         si = w11_adt_472->find_struct(base);
         if (si < 0) return 0;
         for (fi = 0; fi < w11_adt_472->struct_at(si)->nfields; fi++) {
@@ -1533,7 +1533,7 @@ impl ShellCellOps for ShellWriter {
         if (w11_adt_477->adt_from_type(elem) >= 0) return 0;
         base = elem;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
-        if (ct_EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) return 0;
+        if (EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) return 0;
         return self->elem_type_owns(elem, 0);
     }
 
@@ -1629,16 +1629,16 @@ impl ShellCellOps for ShellWriter {
         if (pfx) {
             if (!retain && (strncmp(pfx, "Vec_", 4) == 0 || strncmp(pfx, "Map_", 4) == 0))
                 fprintf(self->ctx->host->env.out, "    if ((%s)->h != 0) (void)%s_release(%s);\n",
-                        expr, ct_EmitName::export_name(pfx), expr);
+                        expr, EmitName::export_name(pfx), expr);
             else
-                fprintf(self->ctx->host->env.out, "    (void)%s_%s(%s);\n", ct_EmitName::export_name(pfx),
+                fprintf(self->ctx->host->env.out, "    (void)%s_%s(%s);\n", EmitName::export_name(pfx),
                         retain ? "retain" : "release", expr);
             return 0;
         }
         base = ctype;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
         if (self->elem_has_protocol(ctype)) {
-            fprintf(self->ctx->host->env.out, "    (void)%s_%s(%s);\n", ct_EmitName::export_name(base),
+            fprintf(self->ctx->host->env.out, "    (void)%s_%s(%s);\n", EmitName::export_name(base),
                     retain ? "retain" : "release", expr);
             return 0;
         }
@@ -1783,10 +1783,10 @@ impl ShellCellOps for ShellWriter {
             r = def;
             if (d->a)
                 fprintf(self->ctx->host->env.out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self) {\n",
-                        d->t1, ct_EmitName::export_name(d->t1), d->t1);
+                        d->t1, EmitName::export_name(d->t1), d->t1);
             else
                 fprintf(self->ctx->host->env.out, "struct %s %s_retain(struct %s *self) {\n",
-                        d->t1, ct_EmitName::export_name(d->t1), d->t1);
+                        d->t1, EmitName::export_name(d->t1), d->t1);
             for (j = 0; j < nr; j++) {
                 struct LSpellRow *vr = lir::LModule::lmod_spell_row(j);
                 if (!vr || vr->kind != LSP_ADTVAR || vr->parent != r) continue;
@@ -1795,17 +1795,17 @@ impl ShellCellOps for ShellWriter {
                     struct LSpellRow *fr = lir::LModule::lmod_spell_row(f);
                     if (!fr || fr->kind != LSP_ADTFIELD || fr->parent != j) continue;
                     fprintf(self->ctx->host->env.out, "        self->u.%s.%s = %s_retain(&self->u.%s.%s);\n",
-                            vr->t1, fr->t1, ct_EmitName::export_name(fr->t2), vr->t1, fr->t1);
+                            vr->t1, fr->t1, EmitName::export_name(fr->t2), vr->t1, fr->t1);
                 }
                 fputs("    }\n", self->ctx->host->env.out);
             }
             fputs("    return *self;\n}\n\n", self->ctx->host->env.out);
             if (d->a)
                 fprintf(self->ctx->host->env.out, "static __attribute__((unused)) void %s_release(struct %s *self) {\n",
-                        ct_EmitName::export_name(d->t1), d->t1);
+                        EmitName::export_name(d->t1), d->t1);
             else
                 fprintf(self->ctx->host->env.out, "void %s_release(struct %s *self) {\n",
-                        ct_EmitName::export_name(d->t1), d->t1);
+                        EmitName::export_name(d->t1), d->t1);
             fputs("    if (self == 0) return;\n", self->ctx->host->env.out);
             for (j = 0; j < nr; j++) {
                 struct LSpellRow *vr = lir::LModule::lmod_spell_row(j);
@@ -1816,10 +1816,10 @@ impl ShellCellOps for ShellWriter {
                     if (!fr || fr->kind != LSP_ADTFIELD || fr->parent != j) continue;
                     if (fr->b)
                         fprintf(self->ctx->host->env.out, "        if ((self->u.%s.%s).h != 0) (void)%s_release(&self->u.%s.%s);\n",
-                                vr->t1, fr->t1, ct_EmitName::export_name(fr->t2), vr->t1, fr->t1);
+                                vr->t1, fr->t1, EmitName::export_name(fr->t2), vr->t1, fr->t1);
                     else
                         fprintf(self->ctx->host->env.out, "        %s_release(&self->u.%s.%s);\n",
-                                ct_EmitName::export_name(fr->t2), vr->t1, fr->t1);
+                                EmitName::export_name(fr->t2), vr->t1, fr->t1);
                 }
                 fputs("    }\n", self->ctx->host->env.out);
             }
@@ -1973,12 +1973,12 @@ impl ShellGlueOps for ShellWriter {
                 if (!sl) return self->wfail("out of memory");
                 tslot = sl;
             }
-            cname = ct_EmitName::export_name(source::ct_internf("%s_%s_%s",
+            cname = EmitName::export_name(source::ct_internf("%s_%s_%s",
                                                              iname, tname, tslot));
         } else {
             const char *suf = self->ctx->host->emit_overload_suffix( im[ki].node, m);
             if (!suf) return self->wfail("out of memory");
-            cname = ct_EmitName::export_join(iname, (*self->ctx->host->env.arena->node(m)).text2, suf);
+            cname = EmitName::export_join(iname, (*self->ctx->host->env.arena->node(m)).text2, suf);
         }
         if (!cname) return self->wfail("out of memory");
         if (!semantics::ct_OwnSession::sb_begin(own_host(), (*self->ctx->host->env.arena->node(m)).text2, iname))
@@ -2133,7 +2133,7 @@ impl ShellGlueOps for ShellWriter {
                                          (char *)cuse, TEXT_LIMIT) != 0)
                     return -1;
                 fprintf(self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
-                        cuse, ct_EmitName::export_join(ins[ii].name, cuse, "_vtable"));
+                        cuse, EmitName::export_join(ins[ii].name, cuse, "_vtable"));
                 for (m = (*self->ctx->host->env.arena->node(im[ki].node)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next) {
                 struct AliasTable *w11_aliases_491 = self->ctx->host->env.sym->aliases()->table;
 
@@ -2147,7 +2147,7 @@ impl ShellGlueOps for ShellWriter {
                     }
                     if (!first) fputs(",\n", self->ctx->host->env.out);
                     fprintf(self->ctx->host->env.out, "    .%s = %s", vsl,
-                            ct_EmitName::export_name(source::ct_scratch_fmt("%s_%s_%s",
+                            EmitName::export_name(source::ct_scratch_fmt("%s_%s_%s",
                                           ins[ii].name, cuse, vsl)));
                     first = 0;
                 }
@@ -2214,9 +2214,9 @@ impl ShellGlueOps for ShellWriter {
                lets the concrete `Map<String,V>` key block own the name no matter
                which side of the generic block it is declared on. */
             if (k < ki) {
-                if (ct_EmitQueryNs::impl_score(im, k) < ct_EmitQueryNs::impl_score(im, ki)) continue;
+                if (EmitQueryNs::impl_score(im, k) < EmitQueryNs::impl_score(im, ki)) continue;
             } else {
-                if (ct_EmitQueryNs::impl_score(im, k) <= ct_EmitQueryNs::impl_score(im, ki)) continue;
+                if (EmitQueryNs::impl_score(im, k) <= EmitQueryNs::impl_score(im, ki)) continue;
             }
             for (m = (*self->ctx->host->env.arena->node(im[k].node)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next)
                 if (strcmp((*self->ctx->host->env.arena->node(m)).text2, fname) == 0) return 1;
@@ -2241,7 +2241,7 @@ impl ShellGlueOps for ShellWriter {
         fprintf(self->ctx->host->env.out,
                 "static void __attribute__((unused)) %s%s_retain(%s *e) {\n",
                 iname, suffix, elem);
-        if (protocol) fprintf(self->ctx->host->env.out, "    *e = %s_retain(e);\n}\n\n", ct_EmitName::export_name(ename));
+        if (protocol) fprintf(self->ctx->host->env.out, "    *e = %s_retain(e);\n}\n\n", EmitName::export_name(ename));
         else if (fieldwise) {
             if (self->elem_emit_life_at(elem, "e", 1, 0) != 0) return -1;
             fputs("}\n\n", self->ctx->host->env.out);
@@ -2251,9 +2251,9 @@ impl ShellGlueOps for ShellWriter {
                 iname, suffix, elem);
         if (protocol && handle)
             fprintf(self->ctx->host->env.out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n",
-                    ct_EmitName::export_name(ename));
+                    EmitName::export_name(ename));
         else if (protocol)
-            fprintf(self->ctx->host->env.out, "    (void)%s_release(e);\n}\n\n", ct_EmitName::export_name(ename));
+            fprintf(self->ctx->host->env.out, "    (void)%s_release(e);\n}\n\n", EmitName::export_name(ename));
         else if (fieldwise) {
             if (self->elem_emit_life_at(elem, "e", 0, 0) != 0) return -1;
             fputs("}\n\n", self->ctx->host->env.out);
@@ -2318,7 +2318,7 @@ impl ShellGlueOps for ShellWriter {
                     || (*self->ctx->host->env.arena->node(m)).d != 1)
                     fputs("static ", self->ctx->host->env.out);
                 fprintf(self->ctx->host->env.out, "%s %s(%s *);\n", rtype,
-                        ct_EmitName::export_join(base, mname, ""), want);
+                        EmitName::export_join(base, mname, ""), want);
             }
         }
         return 0;
