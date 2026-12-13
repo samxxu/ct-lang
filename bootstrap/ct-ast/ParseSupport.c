@@ -42,7 +42,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -105,9 +105,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -356,7 +356,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -495,8 +495,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -998,7 +998,7 @@ const char * ct_grammar_ct_PsUtilNs_pp_keyword(const char * t, int len) {
     while (((p < len) && (ct_grammar_ct_PsUtilNs_pp_idc((unsigned char)(t[p])) || (t[p] == '-'))))     {
         p++;
     }
-    return ct_source_ct_InternNs_intern_len((t + b), (p - b));
+    return ct_source_InternNs_intern_len((t + b), (p - b));
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:332 */
@@ -2192,7 +2192,7 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
     i = (-1);
     cname = (const char *)(0);
     if ((ct_symbols_Symbols_scope(_self->wire.sym)->ns && ct_symbols_Symbols_scope(_self->wire.sym)->ns[0]))     {
-        cname = ct_source_ct_InternNs_join(ct_symbols_Symbols_scope(_self->wire.sym)->ns, name);
+        cname = ct_source_InternNs_join(ct_symbols_Symbols_scope(_self->wire.sym)->ns, name);
         if ((!cname))         {
             return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
         }
@@ -2222,15 +2222,15 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
         return ct_grammar_ParseSupport_ps_fail(_self, "function table out of range");
     }
     if (fresh)     {
-        fn->name = ct_source_ct_InternNs_intern(name);
+        fn->name = ct_source_InternNs_intern(name);
         if ((!fn->name))         {
             return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
         }
-        fn->tparam = ct_source_ct_InternNs_intern("");
+        fn->tparam = ct_source_InternNs_intern("");
         if ((!fn->tparam))         {
             return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
         }
-        fn->bound = ct_source_ct_InternNs_intern("");
+        fn->bound = ct_source_InternNs_intern("");
         if ((!fn->bound))         {
             return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
         }
@@ -2245,7 +2245,7 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
     }
     fn->is_extern = is_extern;
     if ((!((pub_now && ct_symbols_Symbols_scope(_self->wire.sym)->ns) && ct_symbols_Symbols_scope(_self->wire.sym)->ns[0])))     {
-        cname = ct_source_ct_InternNs_intern(name);
+        cname = ct_source_InternNs_intern(name);
         if ((!cname))         {
             return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
         }
@@ -2256,7 +2256,7 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
     }
     fn->cname = cname;
     if (fresh)     {
-        fn->ret = ct_source_ct_InternNs_intern(ret);
+        fn->ret = ct_source_InternNs_intern(ret);
         if ((!fn->ret))         {
             return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
         }
@@ -2267,8 +2267,8 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
     p = first_param;
     k = 0;
     while (p > 0)     {
-        const char * pty = ct_source_ct_InternNs_intern((*ct_ast_Arena_node(_self->wire.arena, p)).text);
-        const char * pdm = ct_source_ct_InternNs_intern((*ct_ast_Arena_node(_self->wire.arena, p)).text3);
+        const char * pty = ct_source_InternNs_intern((*ct_ast_Arena_node(_self->wire.arena, p)).text);
+        const char * pdm = ct_source_InternNs_intern((*ct_ast_Arena_node(_self->wire.arena, p)).text3);
         int ann = (int)((*ct_ast_Arena_node(_self->wire.arena, p)).aux);
         if (((!pty) || (!pdm)))         {
             return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
@@ -2323,7 +2323,7 @@ int ct_grammar_ParseSupport_ps_attr_pool(struct grammar_ParseSupport *self, int 
                 tbuf = ct_source_ct_internf("%ld", ct_lex_TokenStream_toknum(&_self->wire.stream));
             }
             else             {
-                tbuf = ct_source_ct_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->wire.stream), ct_lex_TokenStream_text_len(&_self->wire.stream));
+                tbuf = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->wire.stream), ct_lex_TokenStream_text_len(&_self->wire.stream));
             }
             if ((!tbuf))             {
                 return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
@@ -2571,7 +2571,7 @@ int ct_grammar_ParseSupport_ps_adopt_use(struct grammar_ParseSupport *self, cons
     if (w11_adt_147->__symbols_structops_vptr->struct_at(w11_adt_147, si)->nuse >= 64)     {
         return 0;
     }
-    w11_adt_147->__symbols_structops_vptr->struct_at(w11_adt_147, si)->use[w11_adt_147->__symbols_structops_vptr->struct_at(w11_adt_147, si)->nuse] = ct_source_ct_InternNs_intern(trait);
+    w11_adt_147->__symbols_structops_vptr->struct_at(w11_adt_147, si)->use[w11_adt_147->__symbols_structops_vptr->struct_at(w11_adt_147, si)->nuse] = ct_source_InternNs_intern(trait);
     if ((!w11_adt_147->__symbols_structops_vptr->struct_at(w11_adt_147, si)->use[w11_adt_147->__symbols_structops_vptr->struct_at(w11_adt_147, si)->nuse]))     {
         return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
     }

@@ -231,7 +231,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -294,9 +294,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -545,7 +545,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -684,8 +684,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -754,8 +754,8 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-const struct emit_LirCondOps_vtbl ct_emit_ct_LirCond_emit_LirCondOps_vtable;
-const struct emit_LirExprOps_vtbl ct_emit_ct_LirExpr_emit_LirExprOps_vtable;
+const struct emit_LirCondOps_vtbl ct_emit_LirCond_emit_LirCondOps_vtable;
+const struct emit_LirExprOps_vtbl ct_emit_LirExpr_emit_LirExprOps_vtable;
 const struct emit_LirExprLeafOps_vtbl ct_emit_ct_LirExprLeaf_emit_LirExprLeafOps_vtable;
 const struct emit_LirStmtOps_vtbl ct_emit_ct_LirStmt_emit_LirStmtOps_vtable;
 const struct emit_LirStmtArmOps_vtbl ct_emit_ct_LirStmtArm_emit_LirStmtArmOps_vtable;
@@ -765,8 +765,8 @@ int ct_emit_ct_LirPrinter_try_body(const char * name, void * out, int ind, int n
 int ct_emit_ct_LirPrinter_emit(FILE * out);
 static int emit_g_lir_range_k;
 /* selfhost/ct-ast/emit/LirPrint.h.ct:541 */
-static int ct_emit_ct_LirCond_emit_LirCondOps_cond_group(void *self, const char * enc, int gi, const char * * start, const char * * end) {
-    struct emit_ct_LirCond *_self = self;
+static int ct_emit_LirCond_emit_LirCondOps_cond_group(void *self, const char * enc, int gi, const char * * start, const char * * end) {
+    struct emit_LirCond *_self = self;
     (void)_self;
     const char * p = enc;
     int i;
@@ -786,8 +786,8 @@ static int ct_emit_ct_LirCond_emit_LirCondOps_cond_group(void *self, const char 
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:560 */
-static int ct_emit_ct_LirCond_emit_LirCondOps_cond_row(void *self, const char * m, const char * p, const char * end, int leading_and, FILE * out) {
-    struct emit_ct_LirCond *_self = self;
+static int ct_emit_LirCond_emit_LirCondOps_cond_row(void *self, const char * m, const char * p, const char * end, int leading_and, FILE * out) {
+    struct emit_LirCond *_self = self;
     (void)_self;
     const char * eq = 0;
     const char * semi = 0;
@@ -817,8 +817,8 @@ static int ct_emit_ct_LirCond_emit_LirCondOps_cond_row(void *self, const char * 
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:580 */
-static int ct_emit_ct_LirCond_emit_LirCondOps_cond_rows(void *self, const char * m, const char * p, const char * end, FILE * out) {
-    struct emit_ct_LirCond *_self = self;
+static int ct_emit_LirCond_emit_LirCondOps_cond_rows(void *self, const char * m, const char * p, const char * end, FILE * out) {
+    struct emit_LirCond *_self = self;
     int first = 1;
     if (p >= end)     {
         fputs("1", out);
@@ -840,8 +840,8 @@ static int ct_emit_ct_LirCond_emit_LirCondOps_cond_rows(void *self, const char *
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:597 */
-static int ct_emit_ct_LirCond_emit_LirCondOps_or_bind(void *self, const char * m, const char * enc, const char * conds, FILE * out) {
-    struct emit_ct_LirCond *_self = self;
+static int ct_emit_LirCond_emit_LirCondOps_or_bind(void *self, const char * m, const char * enc, const char * conds, FILE * out) {
+    struct emit_LirCond *_self = self;
     const char * p = enc;
     int nentry = 1;
     int i;
@@ -899,8 +899,8 @@ static int ct_emit_ct_LirCond_emit_LirCondOps_or_bind(void *self, const char * m
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:637 */
-static int ct_emit_ct_LirCond_emit_LirCondOps_conds(void *self, const char * m, const char * seg, FILE * out) {
-    struct emit_ct_LirCond *_self = self;
+static int ct_emit_LirCond_emit_LirCondOps_conds(void *self, const char * m, const char * seg, FILE * out) {
+    struct emit_LirCond *_self = self;
     if ((!seg))     {
         return 0;
     }
@@ -946,8 +946,8 @@ static int ct_emit_ct_LirCond_emit_LirCondOps_conds(void *self, const char * m, 
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:673 */
-static void ct_emit_ct_LirCond_emit_LirCondOps_ind(void *self, int ind, FILE * out) {
-    struct emit_ct_LirCond *_self = self;
+static void ct_emit_LirCond_emit_LirCondOps_ind(void *self, int ind, FILE * out) {
+    struct emit_LirCond *_self = self;
     (void)_self;
     int i;
     (void)(i);
@@ -957,8 +957,8 @@ static void ct_emit_ct_LirCond_emit_LirCondOps_ind(void *self, int ind, FILE * o
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:680 */
-static const char * ct_emit_ct_LirCond_emit_LirCondOps_bin_op(void *self, int op) {
-    struct emit_ct_LirCond *_self = self;
+static const char * ct_emit_LirCond_emit_LirCondOps_bin_op(void *self, int op) {
+    struct emit_LirCond *_self = self;
     (void)_self;
     switch (op)     {
         case LB_SUB:
@@ -1022,8 +1022,8 @@ static const char * ct_emit_ct_LirCond_emit_LirCondOps_bin_op(void *self, int op
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:705 */
-static const char * ct_emit_ct_LirCond_emit_LirCondOps_assign_op(void *self, int op) {
-    struct emit_ct_LirCond *_self = self;
+static const char * ct_emit_LirCond_emit_LirCondOps_assign_op(void *self, int op) {
+    struct emit_LirCond *_self = self;
     (void)_self;
     switch (op)     {
         case 1:
@@ -1062,20 +1062,20 @@ static const char * ct_emit_ct_LirCond_emit_LirCondOps_assign_op(void *self, int
     }
 }
 
-const struct emit_LirCondOps_vtbl ct_emit_ct_LirCond_emit_LirCondOps_vtable = {
-    .cond_group = ct_emit_ct_LirCond_emit_LirCondOps_cond_group,
-    .cond_row = ct_emit_ct_LirCond_emit_LirCondOps_cond_row,
-    .cond_rows = ct_emit_ct_LirCond_emit_LirCondOps_cond_rows,
-    .or_bind = ct_emit_ct_LirCond_emit_LirCondOps_or_bind,
-    .conds = ct_emit_ct_LirCond_emit_LirCondOps_conds,
-    .ind = ct_emit_ct_LirCond_emit_LirCondOps_ind,
-    .bin_op = ct_emit_ct_LirCond_emit_LirCondOps_bin_op,
-    .assign_op = ct_emit_ct_LirCond_emit_LirCondOps_assign_op
+const struct emit_LirCondOps_vtbl ct_emit_LirCond_emit_LirCondOps_vtable = {
+    .cond_group = ct_emit_LirCond_emit_LirCondOps_cond_group,
+    .cond_row = ct_emit_LirCond_emit_LirCondOps_cond_row,
+    .cond_rows = ct_emit_LirCond_emit_LirCondOps_cond_rows,
+    .or_bind = ct_emit_LirCond_emit_LirCondOps_or_bind,
+    .conds = ct_emit_LirCond_emit_LirCondOps_conds,
+    .ind = ct_emit_LirCond_emit_LirCondOps_ind,
+    .bin_op = ct_emit_LirCond_emit_LirCondOps_bin_op,
+    .assign_op = ct_emit_LirCond_emit_LirCondOps_assign_op
 };
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:725 */
-static int ct_emit_ct_LirExpr_emit_LirExprOps_kid(void *self, struct lir_ct_lexpr * e, int i, int ctx) {
-    struct emit_ct_LirExpr *_self = self;
+static int ct_emit_LirExpr_emit_LirExprOps_kid(void *self, struct lir_ct_lexpr * e, int i, int ctx) {
+    struct emit_LirExpr *_self = self;
     if (((i < 0) || (i >= e->nkids)))     {
         return (-1);
     }
@@ -1083,8 +1083,8 @@ static int ct_emit_ct_LirExpr_emit_LirExprOps_kid(void *self, struct lir_ct_lexp
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:731 */
-static int ct_emit_ct_LirExpr_emit_LirExprOps_match_ternary(void *self, struct lir_ct_lexpr * e) {
-    struct emit_ct_LirExpr *_self = self;
+static int ct_emit_LirExpr_emit_LirExprOps_match_ternary(void *self, struct lir_ct_lexpr * e) {
+    struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     int narm;
     int j;
@@ -1176,8 +1176,8 @@ static int ct_emit_ct_LirExpr_emit_LirExprOps_match_ternary(void *self, struct l
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:789 */
-static int ct_emit_ct_LirExpr_emit_LirExprOps_expr(void *self, int eid, int ctx) {
-    struct emit_ct_LirExpr *_self = self;
+static int ct_emit_LirExpr_emit_LirExprOps_expr(void *self, int eid, int ctx) {
+    struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     struct lir_ct_lexpr * e;
     if (((eid <= 0) || (eid > w->cursor.l->nexprs)))     {
@@ -1296,8 +1296,8 @@ static int ct_emit_ct_LirExpr_emit_LirExprOps_expr(void *self, int eid, int ctx)
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:862 */
-static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_0(void *self, struct lir_ct_lexpr * e, int ctx) {
-    struct emit_ct_LirExpr *_self = self;
+static int ct_emit_LirExpr_emit_LirExprOps_expr_0(void *self, struct lir_ct_lexpr * e, int ctx) {
+    struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
     switch (e->kind)     {
@@ -1318,8 +1318,8 @@ static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_0(void *self, struct lir_ct_l
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:879 */
-static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_1(void *self, struct lir_ct_lexpr * e, int ctx) {
-    struct emit_ct_LirExpr *_self = self;
+static int ct_emit_LirExpr_emit_LirExprOps_expr_1(void *self, struct lir_ct_lexpr * e, int ctx) {
+    struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
     switch (e->kind)     {
@@ -1438,8 +1438,8 @@ static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_1(void *self, struct lir_ct_l
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:959 */
-static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_2(void *self, struct lir_ct_lexpr * e, int ctx) {
-    struct emit_ct_LirExpr *_self = self;
+static int ct_emit_LirExpr_emit_LirExprOps_expr_2(void *self, struct lir_ct_lexpr * e, int ctx) {
+    struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
     int i;
@@ -1535,8 +1535,8 @@ static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_2(void *self, struct lir_ct_l
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:1038 */
-static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_3(void *self, struct lir_ct_lexpr * e, int ctx) {
-    struct emit_ct_LirExpr *_self = self;
+static int ct_emit_LirExpr_emit_LirExprOps_expr_3(void *self, struct lir_ct_lexpr * e, int ctx) {
+    struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
     int i;
@@ -1580,8 +1580,8 @@ static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_3(void *self, struct lir_ct_l
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:1074 */
-static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_4(void *self, struct lir_ct_lexpr * e, int ctx) {
-    struct emit_ct_LirExpr *_self = self;
+static int ct_emit_LirExpr_emit_LirExprOps_expr_4(void *self, struct lir_ct_lexpr * e, int ctx) {
+    struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
     switch (e->kind)     {
@@ -1618,8 +1618,8 @@ static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_4(void *self, struct lir_ct_l
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:1103 */
-static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_5(void *self, struct lir_ct_lexpr * e, int ctx) {
-    struct emit_ct_LirExpr *_self = self;
+static int ct_emit_LirExpr_emit_LirExprOps_expr_5(void *self, struct lir_ct_lexpr * e, int ctx) {
+    struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
     switch (e->kind)     {
@@ -1726,8 +1726,8 @@ static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_5(void *self, struct lir_ct_l
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:1187 */
-static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_6(void *self, struct lir_ct_lexpr * e, int ctx) {
-    struct emit_ct_LirExpr *_self = self;
+static int ct_emit_LirExpr_emit_LirExprOps_expr_6(void *self, struct lir_ct_lexpr * e, int ctx) {
+    struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
     switch (e->kind)     {
@@ -1777,8 +1777,8 @@ static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_6(void *self, struct lir_ct_l
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:1235 */
-static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_7(void *self, struct lir_ct_lexpr * e, int ctx) {
-    struct emit_ct_LirExpr *_self = self;
+static int ct_emit_LirExpr_emit_LirExprOps_expr_7(void *self, struct lir_ct_lexpr * e, int ctx) {
+    struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
     switch (e->kind)     {
@@ -1853,18 +1853,18 @@ static int ct_emit_ct_LirExpr_emit_LirExprOps_expr_7(void *self, struct lir_ct_l
     return (-1);
 }
 
-const struct emit_LirExprOps_vtbl ct_emit_ct_LirExpr_emit_LirExprOps_vtable = {
-    .kid = ct_emit_ct_LirExpr_emit_LirExprOps_kid,
-    .match_ternary = ct_emit_ct_LirExpr_emit_LirExprOps_match_ternary,
-    .expr = ct_emit_ct_LirExpr_emit_LirExprOps_expr,
-    .expr_0 = ct_emit_ct_LirExpr_emit_LirExprOps_expr_0,
-    .expr_1 = ct_emit_ct_LirExpr_emit_LirExprOps_expr_1,
-    .expr_2 = ct_emit_ct_LirExpr_emit_LirExprOps_expr_2,
-    .expr_3 = ct_emit_ct_LirExpr_emit_LirExprOps_expr_3,
-    .expr_4 = ct_emit_ct_LirExpr_emit_LirExprOps_expr_4,
-    .expr_5 = ct_emit_ct_LirExpr_emit_LirExprOps_expr_5,
-    .expr_6 = ct_emit_ct_LirExpr_emit_LirExprOps_expr_6,
-    .expr_7 = ct_emit_ct_LirExpr_emit_LirExprOps_expr_7
+const struct emit_LirExprOps_vtbl ct_emit_LirExpr_emit_LirExprOps_vtable = {
+    .kid = ct_emit_LirExpr_emit_LirExprOps_kid,
+    .match_ternary = ct_emit_LirExpr_emit_LirExprOps_match_ternary,
+    .expr = ct_emit_LirExpr_emit_LirExprOps_expr,
+    .expr_0 = ct_emit_LirExpr_emit_LirExprOps_expr_0,
+    .expr_1 = ct_emit_LirExpr_emit_LirExprOps_expr_1,
+    .expr_2 = ct_emit_LirExpr_emit_LirExprOps_expr_2,
+    .expr_3 = ct_emit_LirExpr_emit_LirExprOps_expr_3,
+    .expr_4 = ct_emit_LirExpr_emit_LirExprOps_expr_4,
+    .expr_5 = ct_emit_LirExpr_emit_LirExprOps_expr_5,
+    .expr_6 = ct_emit_LirExpr_emit_LirExprOps_expr_6,
+    .expr_7 = ct_emit_LirExpr_emit_LirExprOps_expr_7
 };
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:1282 */
@@ -3785,8 +3785,8 @@ int ct_emit_ct_LirPrinter_try_body(const char * name, void * out, int ind, int n
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);
     int i;
     (void)(i);
-    struct emit_ct_LirPrinter pp = { .cond.__emit_lircondops_vptr = &ct_emit_ct_LirCond_emit_LirCondOps_vtable,
-        .ex.__emit_lirexprops_vptr = &ct_emit_ct_LirExpr_emit_LirExprOps_vtable,
+    struct emit_ct_LirPrinter pp = { .cond.__emit_lircondops_vptr = &ct_emit_LirCond_emit_LirCondOps_vtable,
+        .ex.__emit_lirexprops_vptr = &ct_emit_LirExpr_emit_LirExprOps_vtable,
         .leaf.__emit_lirexprleafops_vptr = &ct_emit_ct_LirExprLeaf_emit_LirExprLeafOps_vtable,
         .st.__emit_lirstmtops_vptr = &ct_emit_ct_LirStmt_emit_LirStmtOps_vtable,
         .arm.__emit_lirstmtarmops_vptr = &ct_emit_ct_LirStmtArm_emit_LirStmtArmOps_vtable };
@@ -3843,8 +3843,8 @@ int ct_emit_ct_LirPrinter_emit(FILE * out) {
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);
     int i;
     (void)(i);
-    struct emit_ct_LirPrinter pp = { .cond.__emit_lircondops_vptr = &ct_emit_ct_LirCond_emit_LirCondOps_vtable,
-        .ex.__emit_lirexprops_vptr = &ct_emit_ct_LirExpr_emit_LirExprOps_vtable,
+    struct emit_ct_LirPrinter pp = { .cond.__emit_lircondops_vptr = &ct_emit_LirCond_emit_LirCondOps_vtable,
+        .ex.__emit_lirexprops_vptr = &ct_emit_LirExpr_emit_LirExprOps_vtable,
         .leaf.__emit_lirexprleafops_vptr = &ct_emit_ct_LirExprLeaf_emit_LirExprLeafOps_vtable,
         .st.__emit_lirstmtops_vptr = &ct_emit_ct_LirStmt_emit_LirStmtOps_vtable,
         .arm.__emit_lirstmtarmops_vptr = &ct_emit_ct_LirStmtArm_emit_LirStmtArmOps_vtable };

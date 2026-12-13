@@ -21,7 +21,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -84,9 +84,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -335,7 +335,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -474,8 +474,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -628,7 +628,7 @@ const char * ct_symbols_ct_TypeTextNs_adt_strip_text(const char * in) {
             n--;
         }
     }
-    return ct_source_ct_InternNs_intern_len(b, (int)(n));
+    return ct_source_InternNs_intern_len(b, (int)(n));
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:132 */
@@ -642,7 +642,7 @@ const char * ct_symbols_ct_TypeTextNs_generic_subst_text(const char * in, const 
     const char * pooled;
     char one[2];
     if (((!word) || (!word[0])))     {
-        return ct_source_ct_InternNs_intern(p);
+        return ct_source_InternNs_intern(p);
     }
     if ((!repl))     {
         repl = "";
@@ -667,7 +667,7 @@ const char * ct_symbols_ct_TypeTextNs_generic_subst_text(const char * in, const 
             p++;
         }
     }
-    pooled = ct_source_ct_InternNs_intern(buf);
+    pooled = ct_source_InternNs_intern(buf);
     ct_source_ct_TextNs_release((&buf), (&cap));
     return pooled;
     fail:
@@ -760,7 +760,7 @@ const char * ct_symbols_ct_TypeTextNs_type_canon_text(const char * in) {
         }
         p++;
     }
-    pooled = ct_source_ct_InternNs_intern(buf);
+    pooled = ct_source_InternNs_intern(buf);
     ct_source_ct_TextNs_release((&buf), (&cap));
     return pooled;
     fail:
@@ -837,7 +837,7 @@ const char * ct_symbols_ct_TypeTextNs_impl_arg_canon(const char * arg) {
         s++;
     }
     out[n] = 0;
-    return ct_source_ct_InternNs_intern(out);
+    return ct_source_InternNs_intern(out);
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:335 */
@@ -1082,7 +1082,7 @@ static __attribute__((unused)) const char * ct_symbols_ct_TypeInstNs_enc_one_tex
         }
         p++;
     }
-    pooled = ct_source_ct_InternNs_intern(buf);
+    pooled = ct_source_InternNs_intern(buf);
     ct_source_ct_TextNs_release((&buf), (&cap));
     return pooled;
     fail:
@@ -1128,7 +1128,7 @@ const char * ct_symbols_ct_TypeInstNs_inst_encode_text(const char * tmpl, int na
         pooled = ct_source_ct_internf("%.40s_h%08x", buf, (unsigned int)(h));
     }
     else     {
-        pooled = ct_source_ct_InternNs_intern(buf);
+        pooled = ct_source_InternNs_intern(buf);
     }
     ct_source_ct_TextNs_release((&buf), (&cap));
     return pooled;
@@ -1191,7 +1191,7 @@ int ct_symbols_ct_TypeInstNs_inst_split(const char * in, const char * * name, in
     if (r <= 0)     {
         return (-1);
     }
-    (*name) = ct_source_ct_InternNs_intern_len(base, r);
+    (*name) = ct_source_InternNs_intern_len(base, r);
     if ((!(*name)))     {
         return (-1);
     }
@@ -1225,7 +1225,7 @@ int ct_symbols_ct_TypeInstNs_inst_split(const char * in, const char * * name, in
                 if (((((*nargs) >= argcap) || ((*nargs) >= CAP_LIMIT)) || (len <= 0)))                 {
                     return (-1);
                 }
-                raw = ct_source_ct_InternNs_intern_len(a, len);
+                raw = ct_source_InternNs_intern_len(a, len);
                 if ((!raw))                 {
                     return (-1);
                 }
@@ -1258,7 +1258,7 @@ int ct_symbols_ct_TypeInstNs_inst_split(const char * in, const char * * name, in
             b++;
         }
     }
-    (*tail) = ct_source_ct_InternNs_intern((gt + 1));
+    (*tail) = ct_source_InternNs_intern((gt + 1));
     if ((!(*tail)))     {
         return (-1);
     }
@@ -1284,7 +1284,7 @@ int ct_symbols_ct_TypeInstNs_impl_pat_split(const char * pat, const char * * nam
     if (((len == 0) || (pat[(len - 1)] != '>')))     {
         return 0;
     }
-    (*name) = ct_source_ct_InternNs_intern_len(pat, (int)((lt - pat)));
+    (*name) = ct_source_InternNs_intern_len(pat, (int)((lt - pat)));
     if ((!(*name)))     {
         return 0;
     }
@@ -1304,7 +1304,7 @@ int ct_symbols_ct_TypeInstNs_impl_pat_split(const char * pat, const char * * nam
             while (((sl > 0) && ((seg[(sl - 1)] == ' ') || (seg[(sl - 1)] == '\t'))))             {
                 sl--;
             }
-            arg = ct_source_ct_InternNs_intern_len(seg, sl);
+            arg = ct_source_InternNs_intern_len(seg, sl);
             if ((!arg))             {
                 return 0;
             }
@@ -1376,35 +1376,35 @@ const char * ct_symbols_ct_TypeInstNs_type_key_low(const char * in) {
     pooled = 0;
     if ((((strchr(raw, '*') == 0) && (strchr(raw, '[') == 0)) && (strchr(raw, '(') == 0)))     {
         if (((!strcmp(raw, "signed")) || (!strcmp(raw, "signedint"))))         {
-            pooled = ct_source_ct_InternNs_intern("int");
+            pooled = ct_source_InternNs_intern("int");
         }
         else         {
             if ((!strcmp(raw, "unsignedint")))             {
-                pooled = ct_source_ct_InternNs_intern("unsigned");
+                pooled = ct_source_InternNs_intern("unsigned");
             }
             else             {
                 if ((((!strcmp(raw, "longint")) || (!strcmp(raw, "signedlong"))) || (!strcmp(raw, "signedlongint"))))                 {
-                    pooled = ct_source_ct_InternNs_intern("long");
+                    pooled = ct_source_InternNs_intern("long");
                 }
                 else                 {
                     if ((!strcmp(raw, "unsignedlongint")))                     {
-                        pooled = ct_source_ct_InternNs_intern("unsignedlong");
+                        pooled = ct_source_InternNs_intern("unsignedlong");
                     }
                     else                     {
                         if ((((!strcmp(raw, "longlongint")) || (!strcmp(raw, "signedlonglong"))) || (!strcmp(raw, "signedlonglongint"))))                         {
-                            pooled = ct_source_ct_InternNs_intern("longlong");
+                            pooled = ct_source_InternNs_intern("longlong");
                         }
                         else                         {
                             if ((!strcmp(raw, "unsignedlonglongint")))                             {
-                                pooled = ct_source_ct_InternNs_intern("unsignedlonglong");
+                                pooled = ct_source_InternNs_intern("unsignedlonglong");
                             }
                             else                             {
                                 if ((((!strcmp(raw, "shortint")) || (!strcmp(raw, "signedshort"))) || (!strcmp(raw, "signedshortint"))))                                 {
-                                    pooled = ct_source_ct_InternNs_intern("short");
+                                    pooled = ct_source_InternNs_intern("short");
                                 }
                                 else                                 {
                                     if ((!strcmp(raw, "unsignedshortint")))                                     {
-                                        pooled = ct_source_ct_InternNs_intern("unsignedshort");
+                                        pooled = ct_source_InternNs_intern("unsignedshort");
                                     }
                                 }
                             }
@@ -1415,7 +1415,7 @@ const char * ct_symbols_ct_TypeInstNs_type_key_low(const char * in) {
         }
     }
     if ((!pooled))     {
-        pooled = ct_source_ct_InternNs_intern(raw);
+        pooled = ct_source_InternNs_intern(raw);
     }
     ct_source_ct_TextNs_release((&w), (&wcap));
     ct_source_ct_TextNs_release((&raw), (&rawcap));

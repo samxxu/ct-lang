@@ -24,7 +24,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -87,9 +87,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -338,7 +338,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -477,8 +477,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -549,7 +549,7 @@ struct cli_Driver;
 struct MainNs;
 static const struct lex_LexOps_vtbl ct_lex_Lexer_lex_LexOps_vtable __attribute__((unused));
 
-struct lex_ct_LexCursor {
+struct lex_LexCursor {
     const char * src;
     int pos;
     int bol;
@@ -558,7 +558,7 @@ struct lex_ct_LexCursor {
     int tokstart;
     int lstart;
 };
-struct lex_ct_LexToken {
+struct lex_LexToken {
     int tok;
     struct lex_TokView tokstr;
     long toknum;
@@ -569,9 +569,9 @@ struct lex_ct_LexToken {
     int tokfloat;
 };
 struct lex_Lexer {
-    struct lex_ct_LexCursor cursor;
-    struct lex_ct_LexToken token;
-    struct lex_ct_LexView view;
+    struct lex_LexCursor cursor;
+    struct lex_LexToken token;
+    struct lex_LexView view;
     char * cbuf;
     int cbufcap;
     const struct lex_LexOps_vtbl *__lex_lexops_vptr;
@@ -585,8 +585,8 @@ void ct_lex_Lexer_next_impl(struct lex_Lexer *);
 void ct_lex_Lexer_next(struct lex_Lexer *);
 void ct_lex_Lexer_init(struct lex_Lexer *, const char * src, int len);
 int ct_lex_Lexer_peek(struct lex_Lexer *);
-const struct lex_ct_LexView * ct_lex_Lexer_view(struct lex_Lexer *);
-void ct_lex_Lexer_patch(struct lex_Lexer *, const struct lex_ct_LexView * in);
+const struct lex_LexView * ct_lex_Lexer_view(struct lex_Lexer *);
+void ct_lex_Lexer_patch(struct lex_Lexer *, const struct lex_LexView * in);
 struct lex_Lexer * ct_lex_Lexer_get();
 static __attribute__((unused)) struct lex_Lexer lex_g_lexer = { .__lex_lexops_vptr = &ct_lex_Lexer_lex_LexOps_vtable };
 /* selfhost/ct-ast/lex/Lexer.h.ct:195 */
@@ -994,13 +994,13 @@ int ct_lex_Lexer_peek(struct lex_Lexer *self) {
 }
 
 /* selfhost/ct-ast/lex/Lexer.h.ct:621 */
-const struct lex_ct_LexView * ct_lex_Lexer_view(struct lex_Lexer *self) {
+const struct lex_LexView * ct_lex_Lexer_view(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     return (&_self->view);
 }
 
 /* selfhost/ct-ast/lex/Lexer.h.ct:625 */
-void ct_lex_Lexer_patch(struct lex_Lexer *self, const struct lex_ct_LexView * in) {
+void ct_lex_Lexer_patch(struct lex_Lexer *self, const struct lex_LexView * in) {
     struct lex_Lexer *_self = self;
     _self->cursor.src = in->src;
     _self->cursor.srclen = in->srclen;

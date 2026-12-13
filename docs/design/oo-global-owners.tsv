@@ -30,8 +30,8 @@ g_ct_UnitGraphNsRec	selfhost/ct-ast/build/UnitGraph.h.ct	88	1	ct_UnitGraphNsRec	
 g_ct_cname_buf	selfhost/ct-ast/grammar/ParseUnit.h.ct	95	1	ct_PuCfg	manual (S5.5 REV R3)
 g_ct_cname_len	selfhost/ct-ast/grammar/ParseUnit.h.ct	96	1	ct_PuCfg	manual (S5.5 REV R3)
 g_ct_cnames	selfhost/ct-ast/grammar/ParseUnit.h.ct	93	1	ct_PuCfg	manual (S5.5 REV R3)
-g_ct_dir_cnames	selfhost/ct-ast/source/Intern.h.ct	62	1	ct_InternNs	manual (S5.5 REV R3)
-g_ct_dir_ncname	selfhost/ct-ast/source/Intern.h.ct	63	1	ct_InternNs	manual (S5.5 REV R3)
+g_ct_dir_cnames	selfhost/ct-ast/source/Intern.h.ct	62	1	InternNs	manual (S5.5 REV R3)
+g_ct_dir_ncname	selfhost/ct-ast/source/Intern.h.ct	63	1	InternNs	manual (S5.5 REV R3)
 g_ct_ncname	selfhost/ct-ast/grammar/ParseUnit.h.ct	94	1	ct_PuCfg	manual (S5.5 REV R3)
 g_deny_deprecated	selfhost/ct-ast/diag/Diag.h.ct	35	1	ct_DiagCfg	manual (S5.5 REV R3)
 g_diag	selfhost/ct-ast/diag/Diag.h.ct	1009	1	Diag	type-spec host

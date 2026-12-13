@@ -173,7 +173,7 @@ impl ct_StmtRangeTextNs {
             else if (strncmp(p, "register ", 9) == 0) p += 9;
             else break;
         }
-        return source::ct_InternNs::intern(p);
+        return source::InternNs::intern(p);
     }
 
     pub static void range_element_spelling(const char *type, char *out, int cap)

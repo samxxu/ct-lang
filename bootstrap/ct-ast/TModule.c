@@ -170,7 +170,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -233,9 +233,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -484,7 +484,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -623,8 +623,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -1375,11 +1375,11 @@ int ct_tir_TModule_tir_type_intern(struct tir_TModule *self, const char * spelli
     }
     free_param = ct_tir_TModule_tir_free_param(spelling);
     kind = ct_tir_TModule_tir_type_kind(spelling, free_param);
-    cs = ct_source_ct_InternNs_intern(spelling);
+    cs = ct_source_InternNs_intern(spelling);
     if ((!cs))     {
         return (-1);
     }
-    key = ct_source_ct_InternNs_intern(key);
+    key = ct_source_InternNs_intern(key);
     if ((!key))     {
         return (-1);
     }
@@ -1440,7 +1440,7 @@ int ct_tir_TModule_tmod_type(struct tir_TModule *self, const char * spelling, in
         if (((i > 0) && ((spelling[(i - 1)] >= 'a') && (spelling[(i - 1)] <= 'z'))))         {
             continue;
         }
-        tname = ct_source_ct_InternNs_intern_len((spelling + i), 1);
+        tname = ct_source_InternNs_intern_len((spelling + i), 1);
     }
     if (((!tname) || (strcmp(tname, spelling) == 0)))     {
         return id;
@@ -1606,7 +1606,7 @@ int ct_tir_TModule_tmod_file(struct tir_TModule *self, const char * path) {
     if (ct_tir_TModule_tir_reserve((void * *)((&_self->files.files)), (&_self->files.fcap), (_self->files.nfiles + 1), (int)(sizeof((*_self->files.files)))) != 0)     {
         return (-1);
     }
-    pooled = ct_source_ct_InternNs_intern(path);
+    pooled = ct_source_InternNs_intern(path);
     if ((!pooled))     {
         return (-1);
     }
@@ -1829,7 +1829,7 @@ int ct_tir_TModule_tmod_scope_add_var(struct tir_TModule *self, int scope, const
     if (ct_tir_TModule_tir_reserve((void * *)((&s->vars)), (&s->vcap), (s->nvars + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
-    pooled = ct_source_ct_InternNs_intern((name ? name : ""));
+    pooled = ct_source_InternNs_intern((name ? name : ""));
     if ((!pooled))     {
         return (-1);
     }
@@ -1940,7 +1940,7 @@ int ct_tir_TModule_tmod_new_member(struct tir_TModule *self, int owner, const ch
     if (ct_tir_TModule_tir_reserve((void * *)((&_self->body.members)), (&_self->body.mcap), (_self->body.nmembers + 1), (int)(sizeof(struct tir_ct_tmember))) != 0)     {
         return (-1);
     }
-    pooled = ct_source_ct_InternNs_intern((name ? name : ""));
+    pooled = ct_source_InternNs_intern((name ? name : ""));
     if ((!pooled))     {
         return (-1);
     }
@@ -1977,7 +1977,7 @@ int ct_tir_TModule_tmod_new_struct(struct tir_TModule *self, const char * name, 
     if (ct_tir_TModule_tir_reserve((void * *)((&_self->adt.structs)), (&_self->adt.stcap), (_self->adt.nstructs + 1), (int)(sizeof(struct tir_ct_tstruct))) != 0)     {
         return (-1);
     }
-    pooled = ct_source_ct_InternNs_intern((name ? name : ""));
+    pooled = ct_source_InternNs_intern((name ? name : ""));
     if ((!pooled))     {
         return (-1);
     }
@@ -2002,7 +2002,7 @@ int ct_tir_TModule_tmod_struct_add_use(struct tir_TModule *self, int srow, const
     if (ct_tir_TModule_tir_reserve((void * *)((&s->uses)), (&s->ucap), (s->nuses + 1), (int)(sizeof(const char *))) != 0)     {
         return (-1);
     }
-    pooled = ct_source_ct_InternNs_intern((use ? use : ""));
+    pooled = ct_source_InternNs_intern((use ? use : ""));
     if ((!pooled))     {
         return (-1);
     }
@@ -2025,9 +2025,9 @@ int ct_tir_TModule_tmod_struct_add_field(struct tir_TModule *self, int srow, con
     if (ct_tir_TModule_tir_reserve((void * *)((&s->fields)), (&s->fcap), (s->nfields + 1), (int)(sizeof(struct tir_ct_tfieldinfo))) != 0)     {
         return (-1);
     }
-    pn = ct_source_ct_InternNs_intern((name ? name : ""));
-    pt = ct_source_ct_InternNs_intern((type ? type : ""));
-    pd = ct_source_ct_InternNs_intern((dims ? dims : ""));
+    pn = ct_source_InternNs_intern((name ? name : ""));
+    pt = ct_source_InternNs_intern((type ? type : ""));
+    pd = ct_source_InternNs_intern((dims ? dims : ""));
     if ((((!pn) || (!pt)) || (!pd)))     {
         return (-1);
     }
@@ -2063,8 +2063,8 @@ int ct_tir_TModule_tmod_new_adt(struct tir_TModule *self, const char * name, con
     if (ct_tir_TModule_tir_reserve((void * *)((&_self->adt.adts)), (&_self->adt.adcap), (_self->adt.nadts + 1), (int)(sizeof(struct tir_ct_tadt))) != 0)     {
         return (-1);
     }
-    pn = ct_source_ct_InternNs_intern((name ? name : ""));
-    pf = ct_source_ct_InternNs_intern((full ? full : ""));
+    pn = ct_source_InternNs_intern((name ? name : ""));
+    pf = ct_source_InternNs_intern((full ? full : ""));
     if (((!pn) || (!pf)))     {
         return (-1);
     }
@@ -2090,8 +2090,8 @@ int ct_tir_TModule_adt_view_add_variant(struct tir_TModule *self, int adt, const
     if (ct_tir_TModule_tir_reserve((void * *)((&a->variants)), (&a->vcap), (a->nvariants + 1), (int)(sizeof(struct tir_ct_tadvariant))) != 0)     {
         return (-1);
     }
-    pn = ct_source_ct_InternNs_intern((name ? name : ""));
-    pc = ct_source_ct_InternNs_intern((cname ? cname : ""));
+    pn = ct_source_InternNs_intern((name ? name : ""));
+    pc = ct_source_InternNs_intern((cname ? cname : ""));
     if (((!pn) || (!pc)))     {
         return (-1);
     }
@@ -2119,8 +2119,8 @@ int ct_tir_TModule_adt_view_add_field(struct tir_TModule *self, int adt, int var
     if (ct_tir_TModule_tir_reserve((void * *)((&v->fields)), (&v->fcap), (v->nfields + 1), (int)(sizeof(struct tir_ct_tadtfield))) != 0)     {
         return (-1);
     }
-    pn = ct_source_ct_InternNs_intern((name ? name : ""));
-    pt = ct_source_ct_InternNs_intern((type ? type : ""));
+    pn = ct_source_InternNs_intern((name ? name : ""));
+    pt = ct_source_InternNs_intern((type ? type : ""));
     if (((!pn) || (!pt)))     {
         return (-1);
     }
@@ -2153,7 +2153,7 @@ int ct_tir_TModule_tmod_add_root(struct tir_TModule *self, int kind, int unit, c
     if (ct_tir_TModule_tir_reserve((void * *)((&_self->adt.roots)), (&_self->adt.rcap), (_self->adt.nroots + 1), (int)(sizeof(struct tir_ct_troot))) != 0)     {
         return (-1);
     }
-    pooled = ct_source_ct_InternNs_intern((name ? name : ""));
+    pooled = ct_source_InternNs_intern((name ? name : ""));
     if ((!pooled))     {
         return (-1);
     }

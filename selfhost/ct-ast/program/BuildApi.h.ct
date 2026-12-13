@@ -96,21 +96,21 @@ pub static struct Pos prog_pos(int ln, int cl)
 impl BuildApiNs {
 pub static const char *prog_intern(const char *s)
 {
-    return source::ct_InternNs::intern(s);
+    return source::InternNs::intern(s);
 }
 }
 
 impl BuildApiNs {
 pub static const char *prog_intern_len(const char *s, int n)
 {
-    return source::ct_InternNs::intern_len(s, n);
+    return source::InternNs::intern_len(s, n);
 }
 }
 
 impl BuildApiNs {
 pub static const char *prog_intern_join(const char *a, const char *b)
 {
-    return source::ct_InternNs::join(a, b);
+    return source::InternNs::join(a, b);
 }
 }
 

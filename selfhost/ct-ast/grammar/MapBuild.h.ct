@@ -407,7 +407,7 @@ impl MapBuildOps for MapBuild {
                 o[n] = 0;
             }
         }
-        *out = source::ct_InternNs::intern(o);
+        *out = source::InternNs::intern(o);
         if (!*out) return self->sup->ps_fail( "out of memory");
         return 0;
     }
@@ -457,7 +457,7 @@ impl MapBuildParseOps for MapBuild {
         if (self->sup->ps_expect( "(") != 0) return -1;
         if (self->stream.peek() != T_ID)
             return self->sup->ps_fail( "expected a binding parameter name");
-        param = source::ct_InternNs::intern_len(self->stream.text_ptr(),
+        param = source::InternNs::intern_len(self->stream.text_ptr(),
                                              self->stream.text_len());
         if (!param) return self->sup->ps_fail( "out of memory");
         self->sup->ps_lex_next();
@@ -466,15 +466,15 @@ impl MapBuildParseOps for MapBuild {
             return self->sup->ps_fail( "expected '->' in a map binding");
         if (self->ensure_maps(*self->nmaps + 1) != 0) return -1;
         m = &(*self->maps)[*self->nmaps];
-        m->trait = source::ct_InternNs::intern("");
+        m->trait = source::InternNs::intern("");
         if (!m->trait) return self->sup->ps_fail( "out of memory");
-        m->inst = source::ct_InternNs::intern("");
+        m->inst = source::InternNs::intern("");
         if (!m->inst) return self->sup->ps_fail( "out of memory");
-        m->cname = source::ct_InternNs::intern("");
+        m->cname = source::InternNs::intern("");
         if (!m->cname) return self->sup->ps_fail( "out of memory");
-        m->prefix = source::ct_InternNs::intern("");
+        m->prefix = source::InternNs::intern("");
         if (!m->prefix) return self->sup->ps_fail( "out of memory");
-        m->vtable = source::ct_InternNs::intern("");
+        m->vtable = source::InternNs::intern("");
         if (!m->vtable) return self->sup->ps_fail( "out of memory");
         m->host_type = src;
         m->bind_dst = dst;
@@ -485,7 +485,7 @@ impl MapBuildParseOps for MapBuild {
         m->is_builtin = 0;
         m->shadowed = 0;
         m->used = 0;
-        m->path = source::ct_InternNs::intern(ct_PsUtilNs::path());
+        m->path = source::InternNs::intern(ct_PsUtilNs::path());
         if (!m->path) return self->sup->ps_fail( "out of memory");
         m->line = srcpos.line;
         m->unit = unit;
@@ -493,7 +493,7 @@ impl MapBuildParseOps for MapBuild {
         m->nb = 1;
         b = &m->b[0];
         if (self->ensure_params(b, 1) != 0) return -1;
-        b->method = source::ct_InternNs::intern("from");
+        b->method = source::InternNs::intern("from");
         if (!b->method) return self->sup->ps_fail( "out of memory");
         b->params[0] = param;
         b->nparams = 1;
@@ -503,7 +503,7 @@ impl MapBuildParseOps for MapBuild {
         b->recv = 1;
         b->variadic = 0;
         b->shadowed = 0;
-        b->wrapper = source::ct_InternNs::intern("");
+        b->wrapper = source::InternNs::intern("");
         if (!b->wrapper) return self->sup->ps_fail( "out of memory");
         b->line = srcpos.line;
         /* capture the recipe verbatim, exactly like the static `map trait`
@@ -516,7 +516,7 @@ impl MapBuildParseOps for MapBuild {
         if (self->sup->ps_expect( "}") != 0) return -1;
         b->call = callbuf;
         if (self->check_static_call(m, b) != 0) return -1;
-        b->call = source::ct_InternNs::intern(callbuf);
+        b->call = source::InternNs::intern(callbuf);
         if (!b->call) return self->sup->ps_fail( "out of memory");
         for (k = 0; k < *self->nmaps; k++) {
             if (!(*self->maps)[k].is_binding) continue;
@@ -565,7 +565,7 @@ impl MapBuildParseOps for MapBuild {
         if (self->stream.peek() != T_ID) return self->sup->ps_fail( "expected a trait name");
         {
             const char *rtrait_t;
-            tname = source::ct_InternNs::intern_len(self->stream.text_ptr(),
+            tname = source::InternNs::intern_len(self->stream.text_ptr(),
                                                  self->stream.text_len());
             if (!tname) return self->sup->ps_fail( "out of memory");
             struct BareTable *bt_562 = self->sym->bares();
@@ -625,15 +625,15 @@ impl MapBuildParseOps for MapBuild {
         if (self->sup->ps_expect( "{") != 0) return -1;
         if (self->ensure_maps(*self->nmaps + 1) != 0) return -1;
         m = &(*self->maps)[*self->nmaps];
-        m->trait = source::ct_InternNs::intern(rtrait);
+        m->trait = source::InternNs::intern(rtrait);
         if (!m->trait) return self->sup->ps_fail( "out of memory");
-        m->inst = source::ct_InternNs::intern(inst);
+        m->inst = source::InternNs::intern(inst);
         if (!m->inst) return self->sup->ps_fail( "out of memory");
-        m->cname = source::ct_InternNs::intern(icn);
+        m->cname = source::InternNs::intern(icn);
         if (!m->cname) return self->sup->ps_fail( "out of memory");
-        m->prefix = source::ct_InternNs::intern(prefix);
+        m->prefix = source::InternNs::intern(prefix);
         if (!m->prefix) return self->sup->ps_fail( "out of memory");
-        m->vtable = source::ct_InternNs::intern(vt);
+        m->vtable = source::InternNs::intern(vt);
         if (!m->vtable) return self->sup->ps_fail( "out of memory");
         m->ns_host = ns_host;
         m->is_static = is_static;
@@ -641,9 +641,9 @@ impl MapBuildParseOps for MapBuild {
         m->is_builtin = 0;
         m->shadowed = 0;
         m->used = 0;
-        m->host_type = source::ct_InternNs::intern(host_type);
+        m->host_type = source::InternNs::intern(host_type);
         if (!m->host_type) return self->sup->ps_fail( "out of memory");
-        m->path = source::ct_InternNs::intern(ct_PsUtilNs::path());
+        m->path = source::InternNs::intern(ct_PsUtilNs::path());
         if (!m->path) return self->sup->ps_fail( "out of memory");
         m->nb = 0;
         m->line = line;
@@ -655,7 +655,7 @@ impl MapBuildParseOps for MapBuild {
             b->line = self->stream.line();
             b->shadowed = 0;
             if (self->stream.peek() != T_ID) return self->sup->ps_fail( "expected a method name");
-            b->method = source::ct_InternNs::intern_len(self->stream.text_ptr(),
+            b->method = source::InternNs::intern_len(self->stream.text_ptr(),
                                                       self->stream.text_len());
             if (!b->method) return self->sup->ps_fail( "out of memory");
             mi = -1;
@@ -683,7 +683,7 @@ impl MapBuildParseOps for MapBuild {
                     }
                     if (self->stream.peek() != T_ID) return self->sup->ps_fail( "expected a parameter name");
                     if (self->ensure_params(b, np + 1) != 0) return -1;
-                    b->params[np] = source::ct_InternNs::intern_len(
+                    b->params[np] = source::InternNs::intern_len(
                         self->stream.text_ptr(), self->stream.text_len());
                     if (!b->params[np]) return self->sup->ps_fail( "out of memory");
                     np++;
@@ -755,7 +755,7 @@ impl MapBuildParseOps for MapBuild {
             /* a rewritten body is already a pool text; the static / direct
                paths intern the captured recipe itself */
             if (is_static || b->direct) {
-                b->call = source::ct_InternNs::intern(callbuf);
+                b->call = source::InternNs::intern(callbuf);
                 if (!b->call) return self->sup->ps_fail( "out of memory");
             }
             if (self->sup->ps_expect( ";") != 0) return -1;
@@ -763,11 +763,11 @@ impl MapBuildParseOps for MapBuild {
                GCC's -Wrestrict cannot prove they miss each other; build the
                name aside and copy it in. A static map has no wrapper. */
             if (is_static) {
-                b->wrapper = source::ct_InternNs::intern("");
+                b->wrapper = source::InternNs::intern("");
                 if (!b->wrapper) return self->sup->ps_fail( "out of memory");
             } else {
                 wname = source::ct_scratch_fmt("ct_%s_%s", m->prefix, b->method);
-                b->wrapper = source::ct_InternNs::intern(wname);
+                b->wrapper = source::InternNs::intern(wname);
                 if (!b->wrapper) return self->sup->ps_fail( "out of memory");
             }
             b->ti = ti;
@@ -1071,7 +1071,7 @@ if (self->stream.peek() == T_ID && self->stream.tok_is("instance")) {
        The declared name is the last segment; the C spelling is the one the
        global was emitted under (mangled by its namespace). */
     for (;;) {
-        inst = source::ct_InternNs::intern_len(self->stream.text_ptr(),
+        inst = source::InternNs::intern_len(self->stream.text_ptr(),
                                             self->stream.text_len());
         if (!inst) return self->sup->ps_fail( "out of memory");
         self->sup->ps_lex_next();
@@ -1106,18 +1106,18 @@ if (self->stream.peek() == T_ID && self->stream.tok_is("instance")) {
     /* S1a-0 C2p-6: both spellings are built with the pool join, so a
        namespace path longer than the old 160-byte row is kept whole. */
     for (;;) {
-        const char *seg = source::ct_InternNs::intern_len(self->stream.text_ptr(),
+        const char *seg = source::InternNs::intern_len(self->stream.text_ptr(),
                                                        self->stream.text_len());
         if (!seg) return self->sup->ps_fail( "out of memory");
         if (hostpath[0]) {
-            hostpath = source::ct_InternNs::join(hostpath, "::");
+            hostpath = source::InternNs::join(hostpath, "::");
             if (!hostpath) return self->sup->ps_fail( "out of memory");
-            hostcn = source::ct_InternNs::join(hostcn, "_");
+            hostcn = source::InternNs::join(hostcn, "_");
             if (!hostcn) return self->sup->ps_fail( "out of memory");
         }
-        hostpath = source::ct_InternNs::join(hostpath, seg);
+        hostpath = source::InternNs::join(hostpath, seg);
         if (!hostpath) return self->sup->ps_fail( "out of memory");
-        hostcn = source::ct_InternNs::join(hostcn, seg);
+        hostcn = source::InternNs::join(hostcn, seg);
         if (!hostcn) return self->sup->ps_fail( "out of memory");
         self->sup->ps_lex_next();
         if (self->stream.peek() == T_PUNCT && self->stream.tok_is("::")) {

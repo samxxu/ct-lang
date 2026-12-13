@@ -267,7 +267,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -330,9 +330,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -581,7 +581,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -720,8 +720,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -1263,7 +1263,7 @@ static __attribute__((unused)) int ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_type
                         used += pl;
                         buf[used] = 0;
                     }
-                    params = ct_source_ct_InternNs_intern(buf);
+                    params = ct_source_InternNs_intern(buf);
                     if ((!params))                     {
                         break;
                     }
@@ -1669,7 +1669,7 @@ static __attribute__((unused)) const char * ct_tir_ct_TypeBuilder_tir_TypeAuxOps
     while (((n > 0) && (((s[(n - 1)] == '*') || (s[(n - 1)] == ' ')) || (s[(n - 1)] == '\t'))))     {
         n--;
     }
-    return ct_source_ct_InternNs_intern_len(s, (int)(n));
+    return ct_source_InternNs_intern_len(s, (int)(n));
 }
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:1089 */
@@ -1785,7 +1785,7 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_set_t
     if (((eid <= 0) || (eid > ct_tir_TModule_pools_view(m)->nexprs)))     {
         return (-1);
     }
-    pooled = ct_source_ct_InternNs_intern((key ? key : ""));
+    pooled = ct_source_InternNs_intern((key ? key : ""));
     if ((!pooled))     {
         return (-1);
     }
@@ -2240,12 +2240,12 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
         case N_NUM:
             ;
             ct_tir_TModule_tmod_expr_set_num(m, eid, (*ct_ast_Arena_node(ar, n)).num);
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
             ct_tir_TModule_tmod_expr_set_op(m, eid, 1);
             break;
         case N_FNUM:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
             ct_tir_TModule_tmod_expr_set_op(m, eid, 2);
             break;
         case N_STR:
@@ -2256,22 +2256,22 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
             break;
         case N_VAR:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
-            ct_tir_TModule_tmod_expr_set_member(m, eid, ct_source_ct_InternNs_intern(((*ct_ast_Arena_node(ar, n)).text3 ? (*ct_ast_Arena_node(ar, n)).text3 : "")));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+            ct_tir_TModule_tmod_expr_set_member(m, eid, ct_source_InternNs_intern(((*ct_ast_Arena_node(ar, n)).text3 ? (*ct_ast_Arena_node(ar, n)).text3 : "")));
             break;
         case N_MEMBER:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
             ct_tir_TModule_tmod_expr_set_op(m, eid, 1);
             break;
         case N_ARROW:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
             ct_tir_TModule_tmod_expr_set_op(m, eid, 2);
             break;
         case N_CAST:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
             break;
         case N_SIZEOF:
             ;
@@ -2279,24 +2279,24 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
             ;
         case N_COMPOUND:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
             ct_tir_TModule_tmod_expr_set_op(m, eid, (*ct_ast_Arena_node(ar, n)).aux);
             break;
         case N_RAW:
             ;
         case N_RAW_TEXT:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ((*ct_ast_Arena_node(ar, n)).aux ? ct_source_ct_InternNs_intern(ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(ar, n)).num))) : ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text)));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ((*ct_ast_Arena_node(ar, n)).aux ? ct_source_InternNs_intern(ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(ar, n)).num))) : ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text)));
             break;
         case N_OFFSETOF:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
-            ct_tir_TModule_tmod_expr_set_target_key(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_target_key(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
             ct_tir_TModule_tmod_expr_set_op(m, eid, 5);
             break;
         case N_CALL:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
             ct_tir_TModule_tmod_expr_set_op(m, eid, (((*ct_ast_Arena_node(ar, n)).aux == 0) ? 1 : (((*ct_ast_Arena_node(ar, n)).aux == 1) ? 2 : (((*ct_ast_Arena_node(ar, n)).aux == 2) ? 3 : 4))));
             break;
         case N_MCALL:
@@ -2305,14 +2305,14 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
                 ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_internf("%s%s", ((*ct_ast_Arena_node(ar, n)).text2 ? (*ct_ast_Arena_node(ar, n)).text2 : ""), (*ct_ast_Arena_node(ar, n)).suffix));
             }
             else             {
-                ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+                ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
             }
             ct_tir_TModule_tmod_expr_set_op(m, eid, 2);
             ct_tir_TModule_tmod_expr_set_aux(m, eid, (*ct_ast_Arena_node(ar, n)).aux);
             break;
         case N_ADTCTOR:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
             ct_tir_TModule_tmod_expr_set_num(m, eid, (*ct_ast_Arena_node(ar, n)).num);
             break;
         case N_SLICE_INDEX:
@@ -2321,7 +2321,7 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
             ;
         case N_SLICE_GET:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
             ct_tir_TModule_tmod_expr_set_op(m, eid, ((k == N_SLICE_INDEX) ? 0 : ((k == N_SLICE_RANGE) ? 1 : 2)));
             ct_tir_TModule_tmod_expr_set_aux(m, eid, (*ct_ast_Arena_node(ar, n)).aux);
             break;
@@ -2331,25 +2331,25 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
             ;
         case N_INIT_MBRACE:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
-            ct_tir_TModule_tmod_expr_set_target_key(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_target_key(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
             ct_tir_TModule_tmod_expr_set_num(m, eid, (*ct_ast_Arena_node(ar, n)).num);
             ct_tir_TModule_tmod_expr_set_aux(m, eid, (*ct_ast_Arena_node(ar, n)).aux);
             break;
         case N_BOX:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
-            ct_tir_TModule_tmod_expr_set_member(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_member(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
             ct_tir_TModule_tmod_expr_set_aux(m, eid, (*ct_ast_Arena_node(ar, n)).aux);
             break;
         case N_NEWOBJ:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
-            ct_tir_TModule_tmod_expr_set_member(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+            ct_tir_TModule_tmod_expr_set_member(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
             break;
         case N_INTO:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
             ct_tir_TModule_tmod_expr_set_aux(m, eid, (*ct_ast_Arena_node(ar, n)).aux);
             ct_tir_TModule_tmod_expr_set_num(m, eid, n);
             break;
@@ -2400,23 +2400,23 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
                 buf[bn] = 0;
                 ct_tir_TModule_tmod_expr_set_num(m, eid, ci);
                 ct_tir_TModule_tmod_expr_set_aux(m, eid, (*ct_ast_Arena_node(ar, n)).aux);
-                ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern(buf));
+                ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern(buf));
                 break;
             }
         case N_MATCH:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
-            ct_tir_TModule_tmod_expr_set_member(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_member(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
             ct_tir_TModule_tmod_expr_set_aux(m, eid, (*ct_ast_Arena_node(ar, n)).aux);
             break;
         case N_TRY:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
             ct_tir_TModule_tmod_expr_set_num(m, eid, n);
             break;
         case N_OPT:
             ;
-            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
             ct_tir_TModule_tmod_expr_set_aux(m, eid, (*ct_ast_Arena_node(ar, n)).aux);
             break;
         case N_BIN:
@@ -2486,7 +2486,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_declare
         return (-1);
     }
     ct_tir_TModule_tmod_var_set_ref(m, vid, (is_param ? ((((*ct_ast_Arena_node(ar, n)).aux == 2) || ((*ct_ast_Arena_node(ar, n)).aux == 3)) ? 1 : 0) : (((*ct_ast_Arena_node(ar, n)).aux == 2) ? 1 : 0)));
-    ct_tir_TModule_tmod_var_set_dims(m, vid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text3));
+    ct_tir_TModule_tmod_var_set_dims(m, vid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text3));
     {
         const char * vsp = spelling;
         int is_struct = (strncmp(spelling, "struct ", 7) == 0);
@@ -2495,13 +2495,13 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_declare
         if (cn)         {
             vsp = (is_struct ? ct_source_ct_internf("struct %s", cn) : cn);
         }
-        ct_tir_TModule_tmod_var_set_spelling(m, vid, ct_source_ct_InternNs_intern(vsp));
+        ct_tir_TModule_tmod_var_set_spelling(m, vid, ct_source_InternNs_intern(vsp));
     }
     ct_tir_TModule_tmod_var_set_static(m, vid, (((*ct_ast_Arena_node(ar, n)).aux == 1) ? 1 : 0));
     ct_tir_TModule_tmod_var_set_unused(m, vid, (((!is_param) && ((*ct_ast_Arena_node(ar, n)).aux == 3)) ? 1 : 0));
     ct_tir_TModule_tmod_var_set_borrow(m, vid, (((*ct_ast_Arena_node(ar, n)).sflags & 2) ? 1 : 0));
     ct_tir_TModule_tmod_var_set_has_attr(m, vid, (((*ct_ast_Arena_node(ar, n)).attr >= 0) ? 1 : 0));
-    ct_tir_TModule_tmod_var_set_attr(m, vid, (((*ct_ast_Arena_node(ar, n)).attr >= 0) ? ct_source_ct_InternNs_intern(ct_ast_ct_StrPoolNs_strpool_at((*ct_ast_Arena_node(ar, n)).attr)) : ""));
+    ct_tir_TModule_tmod_var_set_attr(m, vid, (((*ct_ast_Arena_node(ar, n)).attr >= 0) ? ct_source_InternNs_intern(ct_ast_ct_StrPoolNs_strpool_at((*ct_ast_Arena_node(ar, n)).attr)) : ""));
     if (((st->func_decl > 0) && (st->scope > 0)))     {
         ct_tir_TModule_tmod_var_set_decl_stmt(m, vid, 0);
     }
@@ -2788,8 +2788,8 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
                     return (-1);
                 }
                 ct_tir_TModule_tmod_stmt_set_aux(m, sid, (*ct_ast_Arena_node(ar, n)).aux);
-                ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
-                ct_tir_TModule_tmod_stmt_set_text2(m, sid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+                ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+                ct_tir_TModule_tmod_stmt_set_text2(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
                 ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
                 saved = st->scope;
                 if (st->__tir_tbstateops_vptr->push_scope(st, SC_BLOCK) < 0)                 {
@@ -2865,7 +2865,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
                 return (-1);
             }
             ct_tir_TModule_tmod_stmt_set_aux(m, sid, 1);
-            ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+            ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
             return sid;
         case N_LABEL:
             ;
@@ -2873,7 +2873,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
             if (sid < 0)             {
                 return (-1);
             }
-            ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+            ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
             for (c = (*ct_ast_Arena_node(ar, n)).a; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)             {
                 t = _self->__tir_stmtbuilderops_vptr->stmt(_self, c);
                 if (t > 0)                 {
@@ -2888,8 +2888,8 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
                 return (-1);
             }
             ct_tir_TModule_tmod_stmt_set_aux(m, sid, (*ct_ast_Arena_node(ar, n)).aux);
-            ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_ct_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
-            ct_tir_TModule_tmod_stmt_set_text2(m, sid, ct_source_ct_InternNs_intern(((*ct_ast_Arena_node(ar, n)).text2 ? (*ct_ast_Arena_node(ar, n)).text2 : "")));
+            ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+            ct_tir_TModule_tmod_stmt_set_text2(m, sid, ct_source_InternNs_intern(((*ct_ast_Arena_node(ar, n)).text2 ? (*ct_ast_Arena_node(ar, n)).text2 : "")));
             ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
             for (c = (*ct_ast_Arena_node(ar, n)).b; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)             {
                 t = _self->__tir_stmtbuilderops_vptr->stmt_match_arm(_self, c);
@@ -3072,7 +3072,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
     }
     ct_tir_TModule_tmod_stmt_set_aux(st->m, sid, (*ct_ast_Arena_node(ar, n)).aux);
     ct_tir_TModule_tmod_stmt_set_num(st->m, sid, (*ct_ast_Arena_node(ar, n)).num);
-    ct_tir_TModule_tmod_stmt_set_text2(st->m, sid, ct_source_ct_InternNs_intern(((*ct_ast_Arena_node(ar, n)).text4 ? (*ct_ast_Arena_node(ar, n)).text4 : "")));
+    ct_tir_TModule_tmod_stmt_set_text2(st->m, sid, ct_source_InternNs_intern(((*ct_ast_Arena_node(ar, n)).text4 ? (*ct_ast_Arena_node(ar, n)).text4 : "")));
     ct_tir_TModule_tmod_stmt_set_guard(st->m, sid, (*ct_ast_Arena_node(ar, n)).d);
     {
         char bbuf[4096];
@@ -3105,7 +3105,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
             bn += (int)(strlen(bty));
         }
         bbuf[bn] = 0;
-        ct_tir_TModule_tmod_stmt_set_text(st->m, sid, ct_source_ct_InternNs_intern(bbuf));
+        ct_tir_TModule_tmod_stmt_set_text(st->m, sid, ct_source_InternNs_intern(bbuf));
     }
     if (getenv("CT_TIR_DEBUG"))     {
         fprintf(stderr, "tir: arm node=%d num=%d aux=%d c=%d b=%d text2=%s text3=%s\n", n, (int)((*ct_ast_Arena_node(ar, n)).num), (*ct_ast_Arena_node(ar, n)).aux, (*ct_ast_Arena_node(ar, n)).c, (*ct_ast_Arena_node(ar, n)).b, ((*ct_ast_Arena_node(ar, n)).text2 ? (*ct_ast_Arena_node(ar, n)).text2 : ""), ((*ct_ast_Arena_node(ar, n)).text3 ? (*ct_ast_Arena_node(ar, n)).text3 : ""));
@@ -3640,7 +3640,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_func_decl
             return (-1);
         }
     }
-    ct_tir_TModule_tmod_decl_set_cname(m, decl, (((fi >= 0) && w11_fns_10->__symbols_fnops_vptr->fn_at(w11_fns_10, fi)->cname[0]) ? ct_source_ct_InternNs_intern(w11_fns_10->__symbols_fnops_vptr->fn_at(w11_fns_10, fi)->cname) : ct_source_ct_InternNs_intern(name)));
+    ct_tir_TModule_tmod_decl_set_cname(m, decl, (((fi >= 0) && w11_fns_10->__symbols_fnops_vptr->fn_at(w11_fns_10, fi)->cname[0]) ? ct_source_InternNs_intern(w11_fns_10->__symbols_fnops_vptr->fn_at(w11_fns_10, fi)->cname) : ct_source_InternNs_intern(name)));
     ct_tir_TModule_tmod_decl_set_template(m, decl, (tmpl || ((fi >= 0) && (w11_fns_10->__symbols_fnops_vptr->fn_at(w11_fns_10, fi)->ntparams > 0))));
     ct_tir_TModule_tmod_decl_set_static(m, decl, ((*ct_ast_Arena_node(ar, n)).aux ? 1 : 0));
     ct_tir_TModule_tmod_decl_set_inline(m, decl, ((*ct_ast_Arena_node(ar, n)).num ? 1 : 0));
@@ -3971,7 +3971,7 @@ static __attribute__((unused)) const char * ct_tir_TBuilder_tir_TBuilderDeclOps_
             goto fail;
         }
     }
-    out = ct_source_ct_InternNs_intern(buf);
+    out = ct_source_InternNs_intern(buf);
     ct_source_ct_TextNs_release((&buf), (&cap));
     return (out ? out : "");
     fail:

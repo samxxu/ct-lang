@@ -111,7 +111,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -174,9 +174,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -425,7 +425,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -564,8 +564,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -754,7 +754,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
         }
         else         {
             if (ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_ID)             {
-                const char * tok = ct_source_ct_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->e->wire.stream), ct_lex_TokenStream_text_len(&_self->e->wire.stream));
+                const char * tok = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->e->wire.stream), ct_lex_TokenStream_text_len(&_self->e->wire.stream));
                 struct symbols_ParseCtx * w11_ctx_61 = ct_symbols_Symbols_ctx(_self->e->wire.sym);
                 const char * cn = (tok ? w11_ctx_61->__symbols_declops_vptr->var_cname_text(w11_ctx_61, tok) : (const char *)(0));
                 if (cn)                 {
@@ -804,7 +804,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
             if (ct_lex_TokenStream_src(&_self->e->wire.stream)[p2] != ']')             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected an array length");
             }
-            dim = ct_source_ct_InternNs_intern_len((ct_lex_TokenStream_src(&_self->e->wire.stream) + open), ((p2 - open) + 1));
+            dim = ct_source_InternNs_intern_len((ct_lex_TokenStream_src(&_self->e->wire.stream) + open), ((p2 - open) + 1));
             if ((!dim))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
@@ -819,7 +819,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
         if ((!dim))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        cur = ct_source_ct_InternNs_join((*ct_ast_Arena_node(_self->e->wire.arena, n)).text3, dim);
+        cur = ct_source_InternNs_join((*ct_ast_Arena_node(_self->e->wire.arena, n)).text3, dim);
         (*ct_ast_Arena_node(_self->e->wire.arena, n)).text3 = cur;
         if ((!(*ct_ast_Arena_node(_self->e->wire.arena, n)).text3))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
@@ -957,7 +957,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
                         res = 1;
                     }
                     else                     {
-                        if ((((rtn = w11_bares_4->__symbols_nameops_vptr->resolve_type_text(w11_bares_4, ct_source_ct_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->e->wire.stream), ct_lex_TokenStream_text_len(&_self->e->wire.stream)))) != 0) && (w11_types_5->__symbols_typeops_vptr->find_type(w11_types_5, rtn) >= 0)))                         {
+                        if ((((rtn = w11_bares_4->__symbols_nameops_vptr->resolve_type_text(w11_bares_4, ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->e->wire.stream), ct_lex_TokenStream_text_len(&_self->e->wire.stream)))) != 0) && (w11_types_5->__symbols_typeops_vptr->find_type(w11_types_5, rtn) >= 0)))                         {
                             res = 1;
                         }
                         else                         {
@@ -1096,7 +1096,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprStaticType_grammar_ExprStat
     if (n == 0)     {
         return 0;
     }
-    base = ct_source_ct_InternNs_intern_len(base, (int)(n));
+    base = ct_source_InternNs_intern_len(base, (int)(n));
     if ((!base))     {
         return 0;
     }
@@ -1170,7 +1170,7 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprStaticType_grammar
     if (i >= len)     {
         return (const char *)(0);
     }
-    name = ct_source_ct_InternNs_intern_len((in + i), (len - i));
+    name = ct_source_InternNs_intern_len((in + i), (len - i));
     if ((!name))     {
         return (const char *)(0);
     }
@@ -1252,7 +1252,7 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprStaticType_grammar
     if (len <= 0)     {
         return (const char *)(0);
     }
-    return ct_source_ct_InternNs_intern_len(ftype, len);
+    return ct_source_InternNs_intern_len(ftype, len);
 }
 
 /* selfhost/ct-ast/grammar/ExprStaticType.h.ct:996 */
@@ -1276,7 +1276,7 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprStaticType_grammar
     if (len <= 0)     {
         return (const char *)(0);
     }
-    return ct_source_ct_InternNs_intern_len(ty, len);
+    return ct_source_InternNs_intern_len(ty, len);
 }
 
 /* selfhost/ct-ast/grammar/ExprStaticType.h.ct:1019 */
@@ -1291,7 +1291,7 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprStaticType_grammar
     }
     k = (*ct_ast_Arena_node(_self->e->wire.arena, n)).kind;
     if ((((k == N_BLOCK) && (*ct_ast_Arena_node(_self->e->wire.arena, n)).text4) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, n)).text4, "_ct_template_format") == 0)))     {
-        return ct_source_ct_InternNs_intern("struct String");
+        return ct_source_InternNs_intern("struct String");
     }
     if (k == N_ADTCTOR)     {
         return ct_grammar_Expr_ctype_adtctor(_self->e, n, array_depth, depth);
@@ -1551,7 +1551,7 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprStaticType_grammar
         if (ct_source_ct_TextNs_cat((&buf), (&cap), ")") != 0)         {
             goto fail;
         }
-        pooled = ct_source_ct_InternNs_intern(buf);
+        pooled = ct_source_InternNs_intern(buf);
         ct_source_ct_TextNs_release((&buf), (&cap));
         return pooled;
     fail:
@@ -1757,11 +1757,11 @@ const char * ct_grammar_Expr_ctype_member_or_arrow(struct grammar_Expr *self, in
     int ad;
     if ((*ct_ast_Arena_node(_self->wire.arena, n)).aux == 9)     {
         (*array_depth) = 0;
-        return ct_source_ct_InternNs_intern("const char *");
+        return ct_source_InternNs_intern("const char *");
     }
     if ((*ct_ast_Arena_node(_self->wire.arena, n)).aux == 11)     {
         (*array_depth) = 0;
-        return ct_source_ct_InternNs_intern("const uint16_t *");
+        return ct_source_InternNs_intern("const uint16_t *");
     }
     tmp = _self->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype_text(_self->slices.static_type, (*ct_ast_Arena_node(_self->wire.arena, n)).a, (&ad), (depth + 1));
     if (((!tmp) || (ad != 0)))     {
@@ -1944,7 +1944,7 @@ const char * ct_grammar_Expr_ctype_slice_range(struct grammar_Expr *self, int n,
     (void)(n);
     (void)(array_depth);
     (void)(depth);
-    return ct_source_ct_InternNs_intern("struct _ct_slice");
+    return ct_source_InternNs_intern("struct _ct_slice");
 }
 
 /* selfhost/ct-ast/grammar/ExprStaticType.h.ct:450 */
@@ -1998,8 +1998,8 @@ int ct_grammar_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * r
     if (depth != 0)     {
         return 0;
     }
-    (*ret) = ct_source_ct_InternNs_intern_len(t, len);
-    (*params) = ct_source_ct_InternNs_intern_len((lp + 1), (int)(((q - lp) - 1)));
+    (*ret) = ct_source_InternNs_intern_len(t, len);
+    (*params) = ct_source_InternNs_intern_len((lp + 1), (int)(((q - lp) - 1)));
     if (((!(*ret)) || (!(*params))))     {
         return 0;
     }

@@ -140,7 +140,7 @@ pub static const char *ct_overload_key_text(const char *type)
             goto fail;
     }
     {
-        const char *pooled = source::ct_InternNs::intern(buf);
+        const char *pooled = source::InternNs::intern(buf);
         source::ct_TextNs::release(&buf, &cap);
         return pooled;
     }
@@ -190,7 +190,7 @@ pub static const char *ct_trait_slot_suffix(int ti, int mi)
         if (source::ct_TextNs::cat(&buf, &cap, "$") != 0) goto fail;
         if (source::ct_TextNs::cat(&buf, &cap, ek) != 0) goto fail;
     }
-    out = source::ct_InternNs::intern(buf);
+    out = source::InternNs::intern(buf);
     source::ct_TextNs::release(&buf, &cap);
     return out ? out : (const char *)0;
 fail:
@@ -232,7 +232,7 @@ pub static const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mno
     if (!name) return "";
     for (k = (*ar->node(mnode)).a; k > 0 && np < 64; k = (*ar->node(k)).next) {
         txt[np] = (*ar->node(k)).text3[0]
-                  ? source::ct_InternNs::join((*ar->node(k)).text,
+                  ? source::InternNs::join((*ar->node(k)).text,
                                                   (*ar->node(k)).text3)
                   : (*ar->node(k)).text;
         if (!txt[np]) return (const char *)0;

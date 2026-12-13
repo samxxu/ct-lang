@@ -106,7 +106,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -169,9 +169,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -420,7 +420,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -559,8 +559,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -682,7 +682,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_formal_is_env_fn(void *
     if (((lp < 0) || (rp <= (lp + 1))))     {
         return 0;
     }
-    plist = ct_source_ct_InternNs_intern_len(((t + lp) + 1), ((rp - lp) - 1));
+    plist = ct_source_InternNs_intern_len(((t + lp) + 1), ((rp - lp) - 1));
     if ((!plist))     {
         return 0;
     }
@@ -934,13 +934,13 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
                 if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name[0]))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected a parameter name");
                 }
-                pname_t = ct_source_ct_InternNs_intern(ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name);
+                pname_t = ct_source_InternNs_intern(ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name);
             }
             else             {
                 if (ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_ID)                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected a parameter name");
                 }
-                pname_t = ct_source_ct_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->e->wire.stream), ct_lex_TokenStream_text_len(&_self->e->wire.stream));
+                pname_t = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->e->wire.stream), ct_lex_TokenStream_text_len(&_self->e->wire.stream));
                 ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
             }
             if ((!pname_t))             {
@@ -1049,7 +1049,7 @@ int ct_grammar_Expr_closure_capture_error(struct grammar_Expr *self, int line, c
 int ct_grammar_Expr_closure_copy(struct grammar_Expr *self, const char * * dst, const char * src, const char * what) {
     struct grammar_Expr *_self = self;
     char msg[512];
-    (*dst) = ct_source_ct_InternNs_intern(src);
+    (*dst) = ct_source_InternNs_intern(src);
     if ((!(*dst)))     {
         snprintf(msg, sizeof(msg), "out of memory while recording a %s", what);
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, msg);

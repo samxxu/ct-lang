@@ -562,8 +562,8 @@ impl ct_OwnSession {
     pub static int sb_begin(struct ct_OwnHost *h, const char *method, const char *recv)
 {
     ct_OwnRows::own_obj()->host = h;
-    ct_OwnRows::own_state()->method = source::ct_InternNs::intern(method ? method : "");
-    ct_OwnRows::own_state()->recv = source::ct_InternNs::intern(recv ? recv : "");
+    ct_OwnRows::own_state()->method = source::InternNs::intern(method ? method : "");
+    ct_OwnRows::own_state()->recv = source::InternNs::intern(recv ? recv : "");
     return ct_OwnRows::own_state()->method && ct_OwnRows::own_state()->recv;
 }
 }
@@ -598,7 +598,7 @@ impl ct_OwnType {
     while (*b == ' ' || *b == '\t') b++;
     n = strlen(b);
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
-    return source::ct_InternNs::intern_len(b, (int)n);
+    return source::InternNs::intern_len(b, (int)n);
 }
 }
 
@@ -628,7 +628,7 @@ impl ct_OwnText {
             free(res);
             return (const char *)0;
         }
-        pooled = source::ct_InternNs::intern(res);
+        pooled = source::InternNs::intern(res);
         free(res);
         return pooled;
     }
@@ -647,7 +647,7 @@ impl ct_OwnText {
         const char *pooled;
         if (!res) return (const char *)0;
         if (h->sym->adt()->regs->inst.ct_inst_resolve(t, res, TEXT_LIMIT) == 0) {
-            pooled = source::ct_InternNs::intern(res);
+            pooled = source::InternNs::intern(res);
             free(res);
             return pooled;
         }
@@ -805,7 +805,7 @@ impl OwnRec for ct_OwnPlanner {
         if (ln == 0 || out[ln - 1] != '*') return (const char *)0;
         ln--;
         while (ln > 0 && out[ln - 1] == ' ') ln--;
-        return source::ct_InternNs::intern_len(out, (int)ln);
+        return source::InternNs::intern_len(out, (int)ln);
     }
     if (k == N_INDEX) {
         out = self->sb_expr_type_text(h, (*h->arena->node(n)).a);
@@ -817,7 +817,7 @@ impl OwnRec for ct_OwnPlanner {
         if (ln > 0 && out[ln - 1] == '*') {
             ln--;
             while (ln > 0 && out[ln - 1] == ' ') ln--;
-            return source::ct_InternNs::intern_len(out, (int)ln);
+            return source::InternNs::intern_len(out, (int)ln);
         }
         return out;
     }
@@ -1279,7 +1279,7 @@ impl ct_OwnSession {
 {
     const char *m;
     (void)h;
-    m = source::ct_InternNs::intern(text ? text : "");
+    m = source::InternNs::intern(text ? text : "");
     if (!m) return 0;
     ct_OwnRows::own_state()->method = m;
     ct_OwnRows::own_state()->recv = "";
@@ -1436,8 +1436,8 @@ impl ct_OwnRet {
         }
         return;
     }
-    want = source::ct_InternNs::join(base, ".");
-    want = want ? source::ct_InternNs::join(want, field) : (const char *)0;
+    want = source::InternNs::join(base, ".");
+    want = want ? source::InternNs::join(want, field) : (const char *)0;
     if (!want) return;              /* OOM: the field is not tracked */
     ct_OwnRowsPush::sb_field_push(want, owner, ct_OwnRows::sb_block_len(), 0);
 }
@@ -1539,7 +1539,7 @@ impl ct_OwnType {
     n = strlen(b);
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t' || b[n - 1] == '*')) n--;
     if (n <= 0) return 0;
-    b = source::ct_InternNs::intern_len(b, (int)n);
+    b = source::InternNs::intern_len(b, (int)n);
     if (!b) return 0;
     ads = h->sym->adt();
     si = ads->find_struct(b);
@@ -1835,8 +1835,8 @@ impl ct_OwnDecl {
 {
     (void)h;
     const char *pname, *ptype;
-    pname = source::ct_InternNs::intern(name);
-    ptype = source::ct_InternNs::intern(type);
+    pname = source::InternNs::intern(name);
+    ptype = source::InternNs::intern(type);
     if (!pname || !ptype) return;   /* OOM: the row is not pushed */
     ct_OwnRowsPush::sb_local_push(pname, ptype);
 }
@@ -1883,8 +1883,8 @@ impl ct_OwnDecl {
 {
     (void)h;
     const char *pname, *ptype;
-    pname = source::ct_InternNs::intern(name);
-    ptype = source::ct_InternNs::intern(type);
+    pname = source::InternNs::intern(name);
+    ptype = source::InternNs::intern(type);
     if (!pname || !ptype) return;   /* OOM: the row is not pushed */
     ct_OwnRowsPush::sb_live_push(pname, ptype, own, 0);
 }

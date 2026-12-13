@@ -62,7 +62,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -125,9 +125,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -376,7 +376,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -515,8 +515,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -637,7 +637,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclWriterOps_emit_li
             return 0;
         }
     }
-    k = ct_source_ct_InternNs_intern(key);
+    k = ct_source_InternNs_intern(key);
     if ((!k))     {
         return 1;
     }
@@ -1491,7 +1491,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_g
     const char * nm = (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text2;
     (void)(_self);
     if (((((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).aux != 2) && _self->ctx->host->gen.gprefix) && _self->ctx->host->gen.gprefix[0]))     {
-        cn = ct_source_ct_InternNs_join(_self->ctx->host->gen.gprefix, nm);
+        cn = ct_source_InternNs_join(_self->ctx->host->gen.gprefix, nm);
         if ((!cn))         {
             return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
         }
@@ -1794,7 +1794,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_u
         while (((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3[ci] && ((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3[ci] != ']')))         {
             ci++;
         }
-        cnt = ct_source_ct_InternNs_intern_len(((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3 + 1), (int)((ci - 1)));
+        cnt = ct_source_InternNs_intern_len(((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3 + 1), (int)((ci - 1)));
         recv = ct_source_ct_internf("%s[_ct_i]", (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text2);
         if (((!cnt) || (!recv)))         {
             return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
@@ -1920,7 +1920,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
             ct_semantics_ct_OwnDecl_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, 0);
             ct_semantics_ct_OwnDecl_sb_retain_params(ct_emit_own_host(), 1);
             ct_symbols_Symbols_ctx(_self->ctx->host->env.sym)->self_mode = 1;
-            _self->ctx->host->fails.cur_ret = ct_source_ct_InternNs_intern(mret);
+            _self->ctx->host->fails.cur_ret = ct_source_InternNs_intern(mret);
             if ((!_self->ctx->host->fails.cur_ret))             {
                 return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
             }
@@ -2147,7 +2147,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
             ct_semantics_ct_OwnDecl_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, 0);
             ct_semantics_ct_OwnDecl_sb_retain_params(ct_emit_own_host(), 1);
             ct_symbols_Symbols_ctx(_self->ctx->host->env.sym)->self_mode = (is_static ? 0 : 1);
-            _self->ctx->host->fails.cur_ret = ct_source_ct_InternNs_intern(mret);
+            _self->ctx->host->fails.cur_ret = ct_source_InternNs_intern(mret);
             if ((!_self->ctx->host->fails.cur_ret))             {
                 return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
             }
@@ -2377,7 +2377,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                     while (((bl > 0) && ((cn[(bl - 1)] == ' ') || (cn[(bl - 1)] == '\t'))))                     {
                         bl--;
                     }
-                    base = ct_source_ct_InternNs_intern_len(cn, (int)(bl));
+                    base = ct_source_InternNs_intern_len(cn, (int)(bl));
                     if ((!base))                     {
                         return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
                     }
@@ -2398,7 +2398,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                 while (((bl > 0) && ((ft[(bl - 1)] == '*') || (ft[(bl - 1)] == ' '))))                 {
                     bl--;
                 }
-                base = ct_source_ct_InternNs_intern_len(ft, (int)(bl));
+                base = ct_source_InternNs_intern_len(ft, (int)(bl));
                 if ((!base))                 {
                     return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory");
                 }
@@ -2604,7 +2604,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_closure_o
         return 1;
     }
     if ((_self->ctx->host->gen.gprefix && _self->ctx->host->gen.gprefix[0]))     {
-        mangled = ct_source_ct_InternNs_join(_self->ctx->host->gen.gprefix, owner);
+        mangled = ct_source_InternNs_join(_self->ctx->host->gen.gprefix, owner);
         if ((mangled && (strcmp(mangled, cname) == 0)))         {
             return 1;
         }
@@ -2722,7 +2722,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_emit
             if (strchr(ft, '<'))             {
                 char * res = (char *)(malloc(TEXT_LIMIT));
                 if ((res && (ct_symbols_Symbols_adt(_self->ctx->host->env.sym)->regs->inst.__symbols_instops_vptr->ct_inst_resolve(&ct_symbols_Symbols_adt(_self->ctx->host->env.sym)->regs->inst, ft, res, TEXT_LIMIT) == 0)))                 {
-                    const char * pooled = ct_source_ct_InternNs_intern(res);
+                    const char * pooled = ct_source_InternNs_intern(res);
                     if (pooled)                     {
                         ft = pooled;
                     }
@@ -3262,7 +3262,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_defa
     if (((!ct_emit_Emitter_node_mentions(_self->ctx->host, sig->body, "self")) || (sig->variadic && (sig->pnode < 0))))     {
         fputs("    (void)_self;\n", _self->ctx->host->env.out);
     }
-    _self->ctx->host->fails.cur_ret = ct_source_ct_InternNs_intern(sig->ret);
+    _self->ctx->host->fails.cur_ret = ct_source_InternNs_intern(sig->ret);
     if ((!_self->ctx->host->fails.cur_ret))     {
         return _self->ctx->host->__emit_emitops_vptr->fail(_self->ctx->host, "out of memory");
     }

@@ -272,11 +272,11 @@ impl EmitTextNs {
             free(res);
             return (const char *)0;
         }
-        pooled = source::ct_InternNs::intern(res);
+        pooled = source::InternNs::intern(res);
         free(res);
         return pooled;
     }
-    return source::ct_InternNs::intern(cur);
+    return source::InternNs::intern(cur);
 }
 }
 

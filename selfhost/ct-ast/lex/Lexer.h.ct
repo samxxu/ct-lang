@@ -57,7 +57,7 @@ pub struct TokView {
    `Lexer` field.  `lex_view` returns the live snapshot (valid until the next
    lexer entry) and `lex_patch` writes one back, so one read entry and one
    write entry replace the 36 field accessors the W2 migration introduced. */
-pub struct ct_LexView {
+pub struct LexView {
     const char *src;
     int  srclen;
     int  pos;
@@ -100,7 +100,7 @@ pub trait LexOps {
    current token and its lookahead facts; both are plain data (kind=row) and
    only this unit touches them, so they stay non-pub like `Lexer` itself. The
    field names and values are unchanged; only the path gained one segment. */
-struct ct_LexCursor {
+struct LexCursor {
     const char *src;
     int  pos;
     int  bol;
@@ -110,7 +110,7 @@ struct ct_LexCursor {
     int  lstart;                /* column = tokstart - lstart + 1 */
 }
 
-struct ct_LexToken {
+struct LexToken {
     int  tok;
     TokView tokstr;             /* the token's bytes, a view into `src` */
     long toknum;
@@ -136,11 +136,11 @@ struct ct_LexToken {
 }
 
 struct Lexer {
-    struct ct_LexCursor cursor;
-    struct ct_LexToken token;
+    struct LexCursor cursor;
+    struct LexToken token;
     /* D-045: the live snapshot `lex_view` hands out; kept in step by the two
        mutating entries (`lex_next`, `lex_patch`) and read by the session. */
-    struct ct_LexView view;
+    struct LexView view;
     /* The C-boundary scratch buffer: `tok_cstr` copies into it and grows it to
        the token's length. It is not the token representation, only the
        conversion a C API argument needs. */
@@ -618,11 +618,11 @@ impl Lexer {
 {
     return self->token.tok;
 }
-    pub const struct ct_LexView * view()
+    pub const struct LexView * view()
 {
     return &self->view;
 }
-    pub void patch(const struct ct_LexView *in)
+    pub void patch(const struct LexView *in)
 {
     self->cursor.src = in->src;
     self->cursor.srclen = in->srclen;

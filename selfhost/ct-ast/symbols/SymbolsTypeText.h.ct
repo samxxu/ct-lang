@@ -127,7 +127,7 @@ impl ct_TypeTextNs {
             else break;
             while (n > 0 && (*b == ' ' || *b == '\t')) { b++; n--; }
         }
-        return source::ct_InternNs::intern_len(b, (int)n);
+        return source::InternNs::intern_len(b, (int)n);
     }
     static int generic_subst(const char *in, const char *word, const char *repl, char *out, int cap)
     {
@@ -177,7 +177,7 @@ impl ct_TypeTextNs {
         const char *pooled;
         char one[2];
 
-        if (!word || !word[0]) return source::ct_InternNs::intern(p);
+        if (!word || !word[0]) return source::InternNs::intern(p);
         if (!repl) repl = "";
         wl = (int)strlen(word);
         if (source::ct_TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
@@ -195,7 +195,7 @@ impl ct_TypeTextNs {
                 p++;
             }
         }
-        pooled = source::ct_InternNs::intern(buf);
+        pooled = source::InternNs::intern(buf);
         source::ct_TextNs::release(&buf, &cap);
         return pooled;
     fail:
@@ -269,7 +269,7 @@ impl ct_TypeTextNs {
             if (source::ct_TextNs::cat(&buf, &cap, one) != 0) goto fail;
             p++;
         }
-        pooled = source::ct_InternNs::intern(buf);
+        pooled = source::InternNs::intern(buf);
         source::ct_TextNs::release(&buf, &cap);
         return pooled;
     fail:
@@ -327,7 +327,7 @@ impl ct_TypeTextNs {
             s++;
         }
         out[n] = 0;
-        return source::ct_InternNs::intern(out);
+        return source::InternNs::intern(out);
     }
 
     /* `Name<a, b>` -> name plus the two top-level argument spellings. 0 when the
@@ -492,7 +492,7 @@ impl ct_TypeInstNs {
             }
             p++;
         }
-        pooled = source::ct_InternNs::intern(buf);
+        pooled = source::InternNs::intern(buf);
         source::ct_TextNs::release(&buf, &cap);
         return pooled;
     fail:
@@ -524,7 +524,7 @@ impl ct_TypeInstNs {
             for (k = 0; k < n; k++) h = (h * 31 + (unsigned char)buf[k]) & 0x7fffffff;
             pooled = source::ct_internf("%.40s_h%08x", buf, (unsigned int)h);
         } else {
-            pooled = source::ct_InternNs::intern(buf);
+            pooled = source::InternNs::intern(buf);
         }
         source::ct_TextNs::release(&buf, &cap);
         return pooled;
@@ -586,7 +586,7 @@ impl ct_TypeInstNs {
         r = (int)(lt - base);
         while (r > 0 && base[r - 1] == ' ') r--;
         if (r <= 0) return -1;
-        *name = source::ct_InternNs::intern_len(base, r);
+        *name = source::InternNs::intern_len(base, r);
         if (!*name) return -1;
         gt = lt;
         depth = 0;
@@ -609,7 +609,7 @@ impl ct_TypeInstNs {
                     const char *canon;
                     if (*nargs >= argcap || *nargs >= CAP_LIMIT
                         || len <= 0) return -1;
-                    raw = source::ct_InternNs::intern_len(a, len);
+                    raw = source::InternNs::intern_len(a, len);
                     if (!raw) return -1;
                     canon = ct_TypeTextNs::type_canon_text(raw);
                     if (!canon) return -1;
@@ -626,7 +626,7 @@ impl ct_TypeInstNs {
                 b++;
             }
         }
-        *tail = source::ct_InternNs::intern(gt + 1);
+        *tail = source::InternNs::intern(gt + 1);
         if (!*tail) return -1;
         return 0;
     }
@@ -644,7 +644,7 @@ impl ct_TypeInstNs {
         if (!lt) return 0;
         len = (int)strlen(pat);
         if (len == 0 || pat[len - 1] != '>') return 0;
-        *name = source::ct_InternNs::intern_len(pat, (int)(lt - pat));
+        *name = source::InternNs::intern_len(pat, (int)(lt - pat));
         if (!*name) return 0;
         end = pat + len - 1;
         seg = lt + 1;
@@ -658,7 +658,7 @@ impl ct_TypeInstNs {
                     sl--;
                 }
                 while (sl > 0 && (seg[sl - 1] == ' ' || seg[sl - 1] == '\t')) sl--;
-                arg = source::ct_InternNs::intern_len(seg, sl);
+                arg = source::InternNs::intern_len(seg, sl);
                 if (!arg) return 0;
                 if (ct_TypeInstNs::row_set(args, n, arg) != 0) return 0;
                 n++;
@@ -756,19 +756,19 @@ impl ct_TypeInstNs {
         }
         pooled = 0;
         if (strchr(raw, '*') == 0 && strchr(raw, '[') == 0 && strchr(raw, '(') == 0) {
-            if (!strcmp(raw, "signed") || !strcmp(raw, "signedint")) pooled = source::ct_InternNs::intern("int");
-            else if (!strcmp(raw, "unsignedint")) pooled = source::ct_InternNs::intern("unsigned");
+            if (!strcmp(raw, "signed") || !strcmp(raw, "signedint")) pooled = source::InternNs::intern("int");
+            else if (!strcmp(raw, "unsignedint")) pooled = source::InternNs::intern("unsigned");
             else if (!strcmp(raw, "longint") || !strcmp(raw, "signedlong")
-                     || !strcmp(raw, "signedlongint")) pooled = source::ct_InternNs::intern("long");
-            else if (!strcmp(raw, "unsignedlongint")) pooled = source::ct_InternNs::intern("unsignedlong");
+                     || !strcmp(raw, "signedlongint")) pooled = source::InternNs::intern("long");
+            else if (!strcmp(raw, "unsignedlongint")) pooled = source::InternNs::intern("unsignedlong");
             else if (!strcmp(raw, "longlongint") || !strcmp(raw, "signedlonglong")
-                     || !strcmp(raw, "signedlonglongint")) pooled = source::ct_InternNs::intern("longlong");
-            else if (!strcmp(raw, "unsignedlonglongint")) pooled = source::ct_InternNs::intern("unsignedlonglong");
+                     || !strcmp(raw, "signedlonglongint")) pooled = source::InternNs::intern("longlong");
+            else if (!strcmp(raw, "unsignedlonglongint")) pooled = source::InternNs::intern("unsignedlonglong");
             else if (!strcmp(raw, "shortint") || !strcmp(raw, "signedshort")
-                     || !strcmp(raw, "signedshortint")) pooled = source::ct_InternNs::intern("short");
-            else if (!strcmp(raw, "unsignedshortint")) pooled = source::ct_InternNs::intern("unsignedshort");
+                     || !strcmp(raw, "signedshortint")) pooled = source::InternNs::intern("short");
+            else if (!strcmp(raw, "unsignedshortint")) pooled = source::InternNs::intern("unsignedshort");
         }
-        if (!pooled) pooled = source::ct_InternNs::intern(raw);
+        if (!pooled) pooled = source::InternNs::intern(raw);
         source::ct_TextNs::release(&w, &wcap);
         source::ct_TextNs::release(&raw, &rawcap);
         return pooled;

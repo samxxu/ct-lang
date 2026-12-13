@@ -37,7 +37,7 @@ impl ct_SourceFileNs {
         f->path = path;
         f->text = text;
         f->len = len;
-        if (source::ct_LineIndexNs::build(&f->lines, text, len) != 0) {
+        if (source::LineIndexNs::build(&f->lines, text, len) != 0) {
             free(f);
             return 0;
         }
@@ -47,7 +47,7 @@ impl ct_SourceFileNs {
     pub static void release(struct SourceFile *f)
     {
         if (!f) return;
-        source::ct_LineIndexNs::dispose(&f->lines);
+        source::LineIndexNs::dispose(&f->lines);
         free(f);
     }
 
@@ -58,13 +58,13 @@ impl ct_SourceFileNs {
             *out = source::ct_PosNs::new(1, 1);
             return;
         }
-        source::ct_LineIndexNs::pos(&f->lines, offset, out);
+        source::LineIndexNs::pos(&f->lines, offset, out);
     }
 
     pub static int offset(struct SourceFile *f, int ln, int cl)
     {
         if (!f) return 0;
-        return source::ct_LineIndexNs::offset(&f->lines, ln, cl);
+        return source::LineIndexNs::offset(&f->lines, ln, cl);
     }
 
 /* A half-open source span over [start,end). `end` is an offset, not a byte

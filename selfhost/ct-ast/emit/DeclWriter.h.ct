@@ -215,7 +215,7 @@ impl DeclWriterOps for DeclWriter {
         if (!key || !key[0]) return 1;
         for (i = 0; i < self->nlife_proto; i++)
             if (strcmp(self->life_proto_seen[i], key) == 0) return 0;
-        k = source::ct_InternNs::intern(key);
+        k = source::InternNs::intern(key);
         if (!k) return 1;
         if (self->nlife_proto < 256) self->life_proto_seen[self->nlife_proto++] = k;
         return 1;
@@ -842,7 +842,7 @@ impl DeclSurfaceOps for DeclWriter {
             (void)self;
 
             if ((*self->ctx->host->env.arena->node(n)).aux != 2 && self->ctx->host->gen.gprefix && self->ctx->host->gen.gprefix[0]) {
-                cn = source::ct_InternNs::join(self->ctx->host->gen.gprefix, nm);
+                cn = source::InternNs::join(self->ctx->host->gen.gprefix, nm);
                 if (!cn) return self->dfail("out of memory");
             } else {
                 cn = nm;
@@ -1099,7 +1099,7 @@ impl DeclSurfaceOps for DeclWriter {
                 /* the count is the first bracket group of the suffix */
                 ci = 1;
                 while ((*self->ctx->host->env.arena->node(n)).text3[ci] && (*self->ctx->host->env.arena->node(n)).text3[ci] != ']') ci++;
-                cnt = source::ct_InternNs::intern_len((*self->ctx->host->env.arena->node(n)).text3 + 1,
+                cnt = source::InternNs::intern_len((*self->ctx->host->env.arena->node(n)).text3 + 1,
                                                   (int)(ci - 1));
                 recv = source::ct_internf("%s[_ct_i]", (*self->ctx->host->env.arena->node(n)).text2);
                 if (!cnt || !recv) return self->dfail("out of memory");
@@ -1217,7 +1217,7 @@ impl DeclImplOps for DeclWriter {
                 self->ctx->host->env.sym->ctx()->self_mode = 1;
                 /* Phase 44: a postfix `?` in an impl body propagates the
                    method's declared return type. */
-                self->ctx->host->fails.cur_ret = source::ct_InternNs::intern(mret);
+                self->ctx->host->fails.cur_ret = source::InternNs::intern(mret);
                 if (!self->ctx->host->fails.cur_ret) return self->dfail("out of memory");
                 /* The trait fixes the signature, so an implementation may ignore
                    a parameter. The cast to void has to lead the body: a trailing
@@ -1448,7 +1448,7 @@ impl DeclImplOps for DeclWriter {
                 self->ctx->host->env.sym->ctx()->self_mode = is_static ? 0 : 1;
                 /* Phase 44: a postfix `?` in an inherent method body
                    propagates the method's declared return type. */
-                self->ctx->host->fails.cur_ret = source::ct_InternNs::intern(mret);
+                self->ctx->host->fails.cur_ret = source::InternNs::intern(mret);
                 if (!self->ctx->host->fails.cur_ret) return self->dfail("out of memory");
                 body = (*self->ctx->host->env.arena->node(m)).b;
                 for (k = (*self->ctx->host->env.arena->node(m)).a; k > 0; k = (*self->ctx->host->env.arena->node(k)).next)
@@ -1663,7 +1663,7 @@ impl DeclImplOps for DeclWriter {
                         const char *cn = strncmp(ft, "struct ", 7) == 0 ? ft + 7 : ft;
                         bl = strlen(cn);
                         while (bl > 0 && (cn[bl - 1] == ' ' || cn[bl - 1] == '\t')) bl--;
-                        base = source::ct_InternNs::intern_len(cn, (int)bl);
+                        base = source::InternNs::intern_len(cn, (int)bl);
                         if (!base) return self->dfail("out of memory");
                         /* A duplicated glue copy in a unit that cannot see the
                            instance's definition stays empty (Phase 33 O3). */
@@ -1681,7 +1681,7 @@ impl DeclImplOps for DeclWriter {
                     if (strncmp(ft, "struct ", 7) == 0) ft += 7;
                     bl = strlen(ft);
                     while (bl > 0 && (ft[bl - 1] == '*' || ft[bl - 1] == ' ')) bl--;
-                    base = source::ct_InternNs::intern_len(ft, (int)bl);
+                    base = source::InternNs::intern_len(ft, (int)bl);
                     if (!base) return self->dfail("out of memory");
                     ci = w11_adt_550->find_struct(base);
                     if (ci >= 0 && w11_adt_550->struct_at(ci)->uses_drop) {
@@ -1846,7 +1846,7 @@ impl DeclInstOps for DeclWriter {
            S1a-0 C2p-8: the whole joined spelling is interned, so a 2000-byte
            function name is not cut at a 160-byte row. */
         if (self->ctx->host->gen.gprefix && self->ctx->host->gen.gprefix[0]) {
-            mangled = source::ct_InternNs::join(self->ctx->host->gen.gprefix, owner);
+            mangled = source::InternNs::join(self->ctx->host->gen.gprefix, owner);
             if (mangled && strcmp(mangled, cname) == 0) return 1;
         }
         return 0;
@@ -1944,7 +1944,7 @@ impl DeclInstOps for DeclWriter {
                 if (strchr(ft, '<')) {
                     char *res = (char *)malloc(TEXT_LIMIT);
                     if (res && self->ctx->host->env.sym->adt()->regs->inst.ct_inst_resolve(ft, res, TEXT_LIMIT) == 0) {
-                        const char *pooled = source::ct_InternNs::intern(res);
+                        const char *pooled = source::InternNs::intern(res);
                         if (pooled) ft = pooled;
                     }
                     free(res);
@@ -2363,7 +2363,7 @@ impl DeclEmitOps for DeclWriter {
             fputs("    (void)_self;\n", self->ctx->host->env.out);
         /* Phase 44: a postfix `?` in a default body propagates the method's own
            return type. */
-        self->ctx->host->fails.cur_ret = source::ct_InternNs::intern(sig->ret);
+        self->ctx->host->fails.cur_ret = source::InternNs::intern(sig->ret);
         if (!self->ctx->host->fails.cur_ret) return self->ctx->host->fail("out of memory");
         k = (*self->ctx->host->env.arena->node(sig->body)).a;
         last = 0;

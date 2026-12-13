@@ -87,7 +87,7 @@ C 名映射：Diag -> Diag。
 类型：Lexer
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：namespace
-责任：Lexer 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：struct ct_LexCursor cursor, struct ct_LexToken token, struct ct_LexView view 等 5 字段。
+责任：Lexer 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：struct LexCursor cursor, struct LexToken token, struct LexView view 等 5 字段。
 不变量：5 个字段由 Lexer 方法写；外部只读，计数与容量成对。
 状态归属：Lexer。
 生命周期：随 Lexer；会话/行按入口或池管理。
@@ -98,7 +98,7 @@ C 名映射：Diag -> Diag。
 为什么是它：Lexer 的职责单一，放在 Lexer 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Lexer。
-结构后果：字段保持：struct ct_LexCursor cursor; struct ct_LexToken token; struct ct_LexView view; char *cbuf; int cbufcap。
+结构后果：字段保持：struct LexCursor cursor; struct LexToken token; struct LexView view; char *cbuf; int cbufcap。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：Lexer -> Lexer。
 

@@ -114,7 +114,7 @@ impl DiagStats {
        printers safe. */
     static const char *intern(const char *s)
     {
-        const char *p = source::ct_InternNs::intern(s ? s : "");
+        const char *p = source::InternNs::intern(s ? s : "");
         return p ? p : "";
     }
 

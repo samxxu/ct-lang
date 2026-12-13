@@ -22,9 +22,9 @@
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LirPrint -> LirPrint。
 
-## ct_LirCond
+## LirCond
 
-类型：ct_LirCond
+类型：LirCond
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirCond 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
@@ -40,11 +40,11 @@ C 名映射：LirPrint -> LirPrint。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirCond。
 结构后果：字段保持：struct LowerSession * w; struct ct_LirPrinter * p。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_LirCond -> ct_LirCond。
+C 名映射：LirCond -> LirCond。
 
-## ct_LirExpr
+## LirExpr
 
-类型：ct_LirExpr
+类型：LirExpr
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirExpr 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
@@ -60,7 +60,7 @@ C 名映射：ct_LirCond -> ct_LirCond。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirExpr。
 结构后果：字段保持：struct LowerSession * w; struct ct_LirPrinter * p。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_LirExpr -> ct_LirExpr。
+C 名映射：LirExpr -> LirExpr。
 
 ## ct_LirExprLeaf
 
@@ -87,7 +87,7 @@ C 名映射：ct_LirExprLeaf -> ct_LirExprLeaf。
 类型：ct_LirPrinter
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
-责任：LirPrinter 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirCond cond, struct ct_LirExpr ex 等 6 字段。
+责任：LirPrinter 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct LirCond cond, struct LirExpr ex 等 6 字段。
 不变量：6 个字段由 LirPrinter 方法写；外部只读。
 状态归属：LirPrinter。
 生命周期：随 LirPrinter；会话/行按入口或池管理。
@@ -98,7 +98,7 @@ C 名映射：ct_LirExprLeaf -> ct_LirExprLeaf。
 为什么是它：LirPrinter 的职责单一，放在 LirPrinter 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirPrinter。
-结构后果：字段保持：struct LowerSession * w; struct ct_LirCond cond; struct ct_LirExpr ex; struct ct_LirExprLeaf leaf; struct ct_LirStmt st; struct ct_LirStmtArm arm。
+结构后果：字段保持：struct LowerSession * w; struct LirCond cond; struct LirExpr ex; struct ct_LirExprLeaf leaf; struct ct_LirStmt st; struct ct_LirStmtArm arm。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_LirPrinter -> ct_LirPrinter。
 

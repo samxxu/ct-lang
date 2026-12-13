@@ -2,9 +2,9 @@
 
 > S0.5-02 W1，17 项。
 
-## ct_LexToken
+## LexToken
 
-类型：ct_LexToken
+类型：LexToken
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
 责任：LexToken 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：int tok, TokView tokstr, long toknum 等 8 字段。
@@ -20,11 +20,11 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 LexerNs。
 结构后果：字段保持：int tok; TokView tokstr; long toknum; TokView toksuffix; int toktrunc; int tokovf; int tokline; int tokfloat。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_LexToken -> ct_LexToken。
+C 名映射：LexToken -> LexToken。
 
-## ct_LexView
+## LexView
 
-类型：ct_LexView
+类型：LexView
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
 责任：LexView 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char * src, int srclen, int pos 等 17 字段。
@@ -40,7 +40,7 @@ C 名映射：ct_LexToken -> ct_LexToken。
 为什么不是别的模式：不做额外 singleton，生命周期随 LexerNs。
 结构后果：字段保持：const char * src; int srclen; int pos; int bol; int line; int tokstart; int lstart; int tok; long toknum; int tokline; int tokfloat; int toktrunc; int tokovf; const char * text_ptr; int text_len; const char * suffix_ptr; int suffix_len。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_LexView -> ct_LexView。
+C 名映射：LexView -> LexView。
 
 ## ct_LexerNs
 

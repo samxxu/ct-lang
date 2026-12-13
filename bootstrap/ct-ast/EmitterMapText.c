@@ -27,7 +27,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -90,9 +90,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -341,7 +341,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -480,8 +480,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -576,13 +576,13 @@ const char * ct_emit_EmitMapTextNs_bind_key_text(const char * in) {
         return (const char *)(0);
     }
     if (strncmp(k, "struct", 6) == 0)     {
-        return ct_source_ct_InternNs_intern((k + 6));
+        return ct_source_InternNs_intern((k + 6));
     }
     if (strncmp(k, "union", 5) == 0)     {
-        return ct_source_ct_InternNs_intern((k + 5));
+        return ct_source_InternNs_intern((k + 5));
     }
     if (strncmp(k, "enum", 4) == 0)     {
-        return ct_source_ct_InternNs_intern((k + 4));
+        return ct_source_InternNs_intern((k + 4));
     }
     return k;
 }
@@ -599,7 +599,7 @@ const char * ct_emit_EmitMapTextNs_clean_type_text(const char * in) {
     while (((n > 0) && ((in[(n - 1)] == ' ') || (in[(n - 1)] == '\t'))))     {
         n--;
     }
-    return ct_source_ct_InternNs_intern_len(in, (int)(n));
+    return ct_source_InternNs_intern_len(in, (int)(n));
 }
 
 /* selfhost/ct-ast/emit/EmitterMapText.h.ct:89 */
@@ -614,7 +614,7 @@ const char * ct_emit_EmitMapTextNs_recipe_callee_text(const char * call) {
         n++;
         call++;
     }
-    return ct_source_ct_InternNs_intern_len(b, (int)(n));
+    return ct_source_InternNs_intern_len(b, (int)(n));
 }
 
 /* selfhost/ct-ast/emit/EmitterMapText.h.ct:107 */

@@ -491,12 +491,12 @@ pub trait LirStmtArmOps {
 }
 
 
-pub struct ct_LirCond {
+pub struct LirCond {
     struct LowerSession *w;
     struct ct_LirPrinter *p;
 } use LirCondOps;
 
-pub struct ct_LirExpr {
+pub struct LirExpr {
     struct LowerSession *w;
     struct ct_LirPrinter *p;
 } use LirExprOps;
@@ -518,8 +518,8 @@ pub struct ct_LirStmtArm {
 
 pub struct ct_LirPrinter {
     struct LowerSession *w;
-    struct ct_LirCond cond;
-    struct ct_LirExpr ex;
+    struct LirCond cond;
+    struct LirExpr ex;
     struct ct_LirExprLeaf leaf;
     struct ct_LirStmt st;
     struct ct_LirStmtArm arm;
@@ -537,7 +537,7 @@ impl ct_LirPrinter {
     }
 }
 
-impl LirCondOps for ct_LirCond {
+impl LirCondOps for LirCond {
     int cond_group(const char *enc, int gi, const char **start,
                          const char **end)
     {
@@ -721,7 +721,7 @@ impl LirCondOps for ct_LirCond {
     }
 }
 
-impl LirExprOps for ct_LirExpr {
+impl LirExprOps for LirExpr {
     int kid(struct ct_lexpr *e, int i, int ctx)
     {
 

@@ -83,7 +83,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -146,9 +146,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -397,7 +397,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -536,8 +536,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -1014,7 +1014,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         _self->ctx->host->gen.gtparam[0] = w11_fns_147->__symbols_fnops_vptr->fn_at(w11_fns_147, ct_symbols_Symbols_fns(_self->ctx->host->env.sym)->ginsts[i].func)->tparam;
         _self->ctx->host->gen.gtarg[0] = ct_symbols_Symbols_fns(_self->ctx->host->env.sym)->ginsts[i].targ;
         _self->ctx->host->gen.gtntparam = 1;
-        _self->ctx->host->gen.gtname = ct_source_ct_InternNs_intern(ct_symbols_Symbols_fns(_self->ctx->host->env.sym)->ginsts[i].cname);
+        _self->ctx->host->gen.gtname = ct_source_InternNs_intern(ct_symbols_Symbols_fns(_self->ctx->host->env.sym)->ginsts[i].cname);
         if ((!_self->ctx->host->gen.gtname))         {
             return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
         }
@@ -1270,7 +1270,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     if (((!_self->ctx->host->view.units[owner].nsprefix) || (!_self->ctx->host->view.units[owner].nsprefix[0])))     {
         return (-1);
     }
-    qn = ct_source_ct_InternNs_join(_self->ctx->host->view.units[owner].nsprefix, name);
+    qn = ct_source_InternNs_join(_self->ctx->host->view.units[owner].nsprefix, name);
     if ((!qn))     {
         return (-1);
     }
@@ -2774,7 +2774,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
     }
     {
         const char * sub = ct_semantics_ct_OwnText_emit_gsub_type_text(ct_emit_own_host(), mret);
-        _self->ctx->host->fails.cur_ret = (sub ? sub : ct_source_ct_InternNs_intern(mret));
+        _self->ctx->host->fails.cur_ret = (sub ? sub : ct_source_InternNs_intern(mret));
         if ((!_self->ctx->host->fails.cur_ret))         {
             return _self->__emit_shellwriterops_vptr->wfail(_self, "out of memory");
         }
@@ -2971,7 +2971,7 @@ static __attribute__((unused)) __attribute__((unused)) void ct_emit_ShellWriter_
         return;
     }
     {
-        const char * g = ct_source_ct_InternNs_intern(ins[ii].name);
+        const char * g = ct_source_InternNs_intern(ins[ii].name);
         if ((!g))         {
             return;
         }

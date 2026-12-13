@@ -18,13 +18,13 @@
 为什么是它：Memory 的职责单一，放在 Memory 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Memory。
-结构后果：字段保持：struct Arena * arena; struct Symbols * sym; const char * path; int in_builtin_layer; struct ct_OwnTable own; struct ct_LeakState leak; const char * errmsg。
+结构后果：字段保持：struct Arena * arena; struct Symbols * sym; const char * path; int in_builtin_layer; struct ct_OwnTable own; struct LeakState leak; const char * errmsg。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：Memory -> Memory。
 
-## ct_LeakState
+## LeakState
 
-类型：ct_LeakState
+类型：LeakState
 文件：selfhost/ct-ast/semantics/Memory.h.ct
 分类：row
 责任：LeakState 位于 selfhost/ct-ast/semantics/Memory.h.ct；字段：int active, int frame, int impl 等 4 字段。
@@ -40,7 +40,7 @@ C 名映射：Memory -> Memory。
 为什么不是别的模式：不做额外 singleton，生命周期随 Memory。
 结构后果：字段保持：int active; int frame; int impl; int ret_owned。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_LeakState -> ct_LeakState。
+C 名映射：LeakState -> LeakState。
 
 ## ct_OwnTable
 

@@ -142,9 +142,9 @@ C 名映射：DiagWarn -> DiagWarn。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_ExprBuilder -> ct_ExprBuilder。
 
-## ct_LexCursor
+## LexCursor
 
-类型：ct_LexCursor
+类型：LexCursor
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：row
 责任：LexCursor 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char * src, int pos, int bol 等 7 字段。
@@ -160,4 +160,4 @@ C 名映射：ct_ExprBuilder -> ct_ExprBuilder。
 为什么不是别的模式：不做额外 singleton，生命周期随 LexerNs。
 结构后果：字段保持：const char * src; int pos; int bol; int srclen; int line; int tokstart; int lstart。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_LexCursor -> ct_LexCursor。
+C 名映射：LexCursor -> LexCursor。

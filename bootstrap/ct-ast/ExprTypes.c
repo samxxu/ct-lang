@@ -105,7 +105,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 struct source_Intern;
-struct source_ct_InternNs;
+struct source_InternNs;
 struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
@@ -168,9 +168,9 @@ struct emit_InitNs;
 struct emit_Init;
 struct lex_ct_LexerNs;
 struct lex_TokView;
-struct lex_ct_LexView;
-struct lex_ct_LexCursor;
-struct lex_ct_LexToken;
+struct lex_LexView;
+struct lex_LexCursor;
+struct lex_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -419,7 +419,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
+struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
 struct build_ct_UnitGraphNsRec;
@@ -558,8 +558,8 @@ struct lir_ct_LwHostNs2;
 struct lir_ct_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
-struct emit_ct_LirCond;
-struct emit_ct_LirExpr;
+struct emit_LirCond;
+struct emit_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
@@ -726,7 +726,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprTypes_grammar_ExprTypes_lit
     while (((n > 0) && ((p[(n - 1)] == ' ') || (p[(n - 1)] == '\t'))))     {
         n--;
     }
-    base = ct_source_ct_InternNs_intern_len(p, (int)(n));
+    base = ct_source_InternNs_intern_len(p, (int)(n));
     if ((!base))     {
         return 0;
     }
@@ -846,7 +846,7 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprTypes_grammar_Expr
             return (const char *)(0);
         }
     }
-    buf = ct_source_ct_InternNs_intern_len(buf, (int)(n));
+    buf = ct_source_InternNs_intern_len(buf, (int)(n));
     if ((!buf))     {
         return (const char *)(0);
     }
@@ -932,7 +932,7 @@ int ct_grammar_Expr_closure_match(struct grammar_Expr *self, int ci, const char 
     if (n == 0)     {
         return ct_grammar_ParseSupport_ps_fail_at(_self->wire.sup, c->line, "a closure cannot be used where a plain function pointer is expected");
     }
-    ret = ct_source_ct_InternNs_intern_len(host, (int)(n));
+    ret = ct_source_InternNs_intern_len(host, (int)(n));
     if ((!ret))     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
@@ -952,7 +952,7 @@ int ct_grammar_Expr_closure_match(struct grammar_Expr *self, int ci, const char 
     if (((lp < 0) || (rp <= (lp + 1))))     {
         return ct_grammar_ParseSupport_ps_fail_at(_self->wire.sup, c->line, "a closure cannot be used where a plain function pointer is expected");
     }
-    plist = ct_source_ct_InternNs_intern_len(((host + lp) + 1), ((rp - lp) - 1));
+    plist = ct_source_InternNs_intern_len(((host + lp) + 1), ((rp - lp) - 1));
     if ((!plist))     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
@@ -1027,7 +1027,7 @@ const char * ct_grammar_Expr_str_handle_value_text(struct grammar_Expr *self, in
     if (((n == 0) || (memchr(p, '*', n) != 0)))     {
         return (const char *)(0);
     }
-    p = ct_source_ct_InternNs_intern_len(p, (int)(n));
+    p = ct_source_InternNs_intern_len(p, (int)(n));
     if ((!p))     {
         return (const char *)(0);
     }
@@ -1166,7 +1166,7 @@ int ct_grammar_ct_ExprTypes_ck_callptr_args(struct grammar_ct_ExprTypes * et, co
     if ((((*lp) != '(') || (last <= (lp + 1))))     {
         return 0;
     }
-    ps = ct_source_ct_InternNs_intern_len((lp + 1), (int)(((last - lp) - 1)));
+    ps = ct_source_InternNs_intern_len((lp + 1), (int)(((last - lp) - 1)));
     if ((!ps))     {
         return ct_grammar_ParseSupport_ps_fail(et->e->wire.sup, "out of memory");
     }
@@ -1193,7 +1193,7 @@ int ct_grammar_ct_ExprTypes_ck_callptr_args(struct grammar_ct_ExprTypes * et, co
         while (((end > start) && (ps[(end - 1)] == ' ')))         {
             end--;
         }
-        pt = ct_source_ct_InternNs_intern_len((ps + start), (end - start));
+        pt = ct_source_InternNs_intern_len((ps + start), (end - start));
         if ((!pt))         {
             return ct_grammar_ParseSupport_ps_fail(et->e->wire.sup, "out of memory");
         }
@@ -1280,7 +1280,7 @@ int ct_grammar_ct_ExprTypes_ck_brace_init(struct grammar_ct_ExprTypes * et, cons
     while (((bl > 0) && (bt[(bl - 1)] == ' ')))     {
         bl--;
     }
-    base = ct_source_ct_InternNs_intern_len(bt, (int)(bl));
+    base = ct_source_InternNs_intern_len(bt, (int)(bl));
     if ((!base))     {
         return ct_grammar_ParseSupport_ps_fail(et->e->wire.sup, "out of memory");
     }
@@ -1374,7 +1374,7 @@ int ct_grammar_ct_ExprTypes_ck_brace_init(struct grammar_ct_ExprTypes * et, cons
                 fn++;
                 k++;
             }
-            fname = ct_source_ct_InternNs_intern_len(((raw + s0) + 1), fn);
+            fname = ct_source_InternNs_intern_len(((raw + s0) + 1), fn);
             if ((!fname))             {
                 return ct_grammar_ParseSupport_ps_fail(et->e->wire.sup, "out of memory");
             }

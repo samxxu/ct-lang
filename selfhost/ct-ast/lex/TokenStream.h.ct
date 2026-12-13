@@ -125,7 +125,7 @@ impl TokenStream {
 
     pub void mark()
     {
-        const struct ct_LexView *v;
+        const struct LexView *v;
 
         if (!self || !self->lex) return;
         v = self->lex->view();
@@ -152,7 +152,7 @@ impl TokenStream {
 
     pub int reset()
     {
-        struct ct_LexView v;
+        struct LexView v;
 
         if (!self || !self->lex) return 0;
         if (!self->marked) return 0;
@@ -179,7 +179,7 @@ impl TokenStream {
 
     pub int tok_is(const char *s)
     {
-        const struct ct_LexView *v;
+        const struct LexView *v;
         int n;
 
         if (!self || !self->lex || !s) return 0;
@@ -213,7 +213,7 @@ impl TokenStream {
 
     pub void span(struct Span *out)
     {
-        const struct ct_LexView *v;
+        const struct LexView *v;
         int line = 1;
         int col = 1;
         int len = 0;
@@ -245,7 +245,7 @@ impl TokenStream {
 
     pub int col()
     {
-        const struct ct_LexView *v;
+        const struct LexView *v;
         int col;
 
         if (!self || !self->lex) return 1;
@@ -264,7 +264,7 @@ impl TokenStream {
 
     pub void clear_trunc()
     {
-        struct ct_LexView v;
+        struct LexView v;
 
         if (!self || !self->lex) return;
         v = *self->lex->view();
@@ -275,7 +275,7 @@ impl TokenStream {
 
     pub void set_tok(int kind)
     {
-        struct ct_LexView v;
+        struct LexView v;
 
         if (!self || !self->lex) return;
         v = *self->lex->view();
@@ -386,7 +386,7 @@ impl TokenStream {
     pub struct TokView tokstr()
     {
         struct TokView out;
-        const struct ct_LexView *v;
+        const struct LexView *v;
 
         out.ptr = "";
         out.len = 0;
@@ -400,7 +400,7 @@ impl TokenStream {
 
     pub int tok_prefix(const char *s)
     {
-        const struct ct_LexView *v;
+        const struct LexView *v;
         int n;
 
         if (!self || !self->lex || !s) return 0;
@@ -414,7 +414,7 @@ impl TokenStream {
 
     pub int tok_copy(char *out, int cap)
     {
-        const struct ct_LexView *v;
+        const struct LexView *v;
         int n;
 
         if (!self || !self->lex) {
@@ -433,7 +433,7 @@ impl TokenStream {
 
     pub const char * tok_cstr()
     {
-        const struct ct_LexView *v;
+        const struct LexView *v;
         int n;
         char *grown;
 
@@ -458,7 +458,7 @@ impl TokenStream {
 
     pub int tok_first()
     {
-        const struct ct_LexView *v;
+        const struct LexView *v;
 
         if (!self || !self->lex) return 0;
         v = self->lex->view();
@@ -474,7 +474,7 @@ impl TokenStream {
 
     pub void set_pos(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.pos = v;
@@ -484,7 +484,7 @@ impl TokenStream {
 
     pub void set_line(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.line = v;
@@ -494,7 +494,7 @@ impl TokenStream {
 
     pub void set_bol(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.bol = v;
@@ -504,7 +504,7 @@ impl TokenStream {
 
     pub void set_tokstart(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.tokstart = v;
@@ -514,7 +514,7 @@ impl TokenStream {
 
     pub void set_lstart(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.lstart = v;
@@ -524,7 +524,7 @@ impl TokenStream {
 
     pub void set_tokline(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.tokline = v;
@@ -534,7 +534,7 @@ impl TokenStream {
 
     pub void set_toknum(long v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.toknum = v;
@@ -544,7 +544,7 @@ impl TokenStream {
 
     pub void set_tokfloat(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.tokfloat = v;
@@ -554,7 +554,7 @@ impl TokenStream {
 
     pub void set_toktrunc(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.toktrunc = v;
@@ -564,7 +564,7 @@ impl TokenStream {
 
     pub void set_tokovf(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.tokovf = v;
@@ -574,7 +574,7 @@ impl TokenStream {
 
     pub void set_tokstr_ptr(const char *v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.text_ptr = v;
@@ -584,7 +584,7 @@ impl TokenStream {
 
     pub void set_tokstr_len(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.text_len = v;
@@ -594,7 +594,7 @@ impl TokenStream {
 
     pub void set_toksuffix_ptr(const char *v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.suffix_ptr = v;
@@ -604,7 +604,7 @@ impl TokenStream {
 
     pub void set_toksuffix_len(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.suffix_len = v;
@@ -614,7 +614,7 @@ impl TokenStream {
 
     pub void set_src(const char *v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.src = v;
@@ -624,7 +624,7 @@ impl TokenStream {
 
     pub void set_srclen(int v)
     {
-        struct ct_LexView s;
+        struct LexView s;
         if (!self || !self->lex) return;
         s = *self->lex->view();
         s.srclen = v;
@@ -632,14 +632,14 @@ impl TokenStream {
     }
 
 
-    pub void save(struct ct_LexView *out)
+    pub void save(struct LexView *out)
     {
         if (!self || !self->lex || !out) return;
         *out = *self->lex->view();
     }
 
 
-    pub void load(const struct ct_LexView *in)
+    pub void load(const struct LexView *in)
     {
         if (!self || !self->lex || !in) return;
         self->lex->patch(in);
@@ -648,7 +648,7 @@ impl TokenStream {
 
     pub void reset_cursor()
     {
-        struct ct_LexView v;
+        struct LexView v;
 
         if (!self || !self->lex) return;
         v = *self->lex->view();
@@ -665,7 +665,7 @@ impl TokenStream {
 
     pub void skip_byte()
     {
-        struct ct_LexView v;
+        struct LexView v;
 
         if (!self || !self->lex) return;
         v = *self->lex->view();
@@ -676,7 +676,7 @@ impl TokenStream {
 
     pub void rebind_source(const char *src, int len)
     {
-        struct ct_LexView v;
+        struct LexView v;
 
         if (!self || !self->lex) return;
         v = *self->lex->view();
