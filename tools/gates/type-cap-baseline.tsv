@@ -83,5 +83,5 @@ tir	Verifier	row	2	9
 tir	TModule	row	6	94
 tir	ct_TbState	session	14	9
 tir	ct_TypeBuilder	value	1	15
-semantics	ct_OwnDecl	host	0	17
+semantics	OwnDecl	host	0	17
 semantics	ct_OwnType	host	0	13

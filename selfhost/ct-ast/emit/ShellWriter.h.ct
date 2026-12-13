@@ -2048,9 +2048,9 @@ impl ShellGlueOps for ShellWriter {
         }
         /* SH-102: a by-value `String` / `U16String` parameter owns its reference
            for the body; the same list is released before the closing brace. */
-        semantics::ct_OwnDecl::sb_push_params(own_host(), (*self->ctx->host->env.arena->node(m)).a, 0,
+        semantics::OwnDecl::sb_push_params(own_host(), (*self->ctx->host->env.arena->node(m)).a, 0,
                                   (statik && self->ctx->host->gen.ginst[0]) ? 1 : 0);
-        semantics::ct_OwnDecl::sb_retain_params(own_host(), 1);
+        semantics::OwnDecl::sb_retain_params(own_host(), 1);
         self->ctx->host->env.sym->ctx()->self_mode = statik ? 0 : 1;
         body = (*self->ctx->host->env.arena->node(m)).b;
         for (k = (*self->ctx->host->env.arena->node(m)).a; k > 0; k = (*self->ctx->host->env.arena->node(k)).next)

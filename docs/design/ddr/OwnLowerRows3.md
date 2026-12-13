@@ -11,13 +11,13 @@
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：由 ct_OwnPlanner 注入；不反向拥有 Symbols/TModule。
+依赖及注入：由 OwnPlanner 注入；不反向拥有 Symbols/TModule。
 对外接口：get。
-变化点：保持 object；写者收回 ct_OwnPlanner；view 只读。
+变化点：保持 object；写者收回 OwnPlanner；view 只读。
 模式：object（所有权/降级数据）。
-为什么是它：OwnSession 的职责单一，放在 ct_OwnPlanner 下可共享 lower 上下文。
+为什么是它：OwnSession 的职责单一，放在 OwnPlanner 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_OwnPlanner。
+为什么不是别的模式：不做额外 singleton，生命周期随 OwnPlanner。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_OwnSession -> ct_OwnSession。
@@ -31,13 +31,13 @@ C 名映射：ct_OwnSession -> ct_OwnSession。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：由 ct_OwnPlanner 注入；不反向拥有 Symbols/TModule。
+依赖及注入：由 OwnPlanner 注入；不反向拥有 Symbols/TModule。
 对外接口：get。
-变化点：保持 object；写者收回 ct_OwnPlanner；view 只读。
+变化点：保持 object；写者收回 OwnPlanner；view 只读。
 模式：object（所有权/降级数据）。
-为什么是它：OwnText 的职责单一，放在 ct_OwnPlanner 下可共享 lower 上下文。
+为什么是它：OwnText 的职责单一，放在 OwnPlanner 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_OwnPlanner。
+为什么不是别的模式：不做额外 singleton，生命周期随 OwnPlanner。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_OwnText -> ct_OwnText。
@@ -51,13 +51,13 @@ C 名映射：ct_OwnText -> ct_OwnText。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：由 ct_OwnPlanner 注入；不反向拥有 Symbols/TModule。
+依赖及注入：由 OwnPlanner 注入；不反向拥有 Symbols/TModule。
 对外接口：get。
-变化点：保持 object；写者收回 ct_OwnPlanner；view 只读。
+变化点：保持 object；写者收回 OwnPlanner；view 只读。
 模式：object（所有权/降级数据）。
-为什么是它：OwnType 的职责单一，放在 ct_OwnPlanner 下可共享 lower 上下文。
+为什么是它：OwnType 的职责单一，放在 OwnPlanner 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_OwnPlanner。
+为什么不是别的模式：不做额外 singleton，生命周期随 OwnPlanner。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：ct_OwnType -> ct_OwnType。

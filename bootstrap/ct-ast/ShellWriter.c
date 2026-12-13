@@ -289,18 +289,18 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
-struct semantics_ct_OwnPlanner;
+struct semantics_OwnPlanner;
 struct semantics_OwnRecHost;
-struct semantics_ct_OwnRows;
-struct semantics_ct_OwnRowsPush;
+struct semantics_OwnRows;
+struct semantics_OwnRowsPush;
 struct semantics_ct_OwnSession;
-struct semantics_ct_OwnBlock;
+struct semantics_OwnBlock;
 struct semantics_ct_OwnText;
 struct semantics_ct_OwnType;
-struct semantics_ct_OwnDecl;
-struct semantics_ct_OwnRet;
-struct semantics_ct_OwnFind;
-struct semantics_ct_OwnClass;
+struct semantics_OwnDecl;
+struct semantics_OwnRet;
+struct semantics_OwnFind;
+struct semantics_OwnClass;
 struct emit_EmitterTry;
 struct program_AbiPlanNs;
 struct program_AbiPlan;
@@ -2847,8 +2847,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         one = ct_source_ct_scratch_fmt("struct %s", iname);
         fprintf(_self->ctx->host->env.out, "    %s *_self = self;\n", one);
     }
-    ct_semantics_ct_OwnDecl_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, ((statik && _self->ctx->host->gen.ginst[0]) ? 1 : 0));
-    ct_semantics_ct_OwnDecl_sb_retain_params(ct_emit_own_host(), 1);
+    ct_semantics_OwnDecl_sb_push_params(ct_emit_own_host(), (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, ((statik && _self->ctx->host->gen.ginst[0]) ? 1 : 0));
+    ct_semantics_OwnDecl_sb_retain_params(ct_emit_own_host(), 1);
     ct_symbols_Symbols_ctx(_self->ctx->host->env.sym)->self_mode = (statik ? 0 : 1);
     body = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).b;
     for (k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a; k > 0; k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).next)     {

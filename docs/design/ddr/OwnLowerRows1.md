@@ -8,16 +8,16 @@
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：row
 责任：FldSnap 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：int n, const char *path[128], int owner[128] 等 4 字段。
-不变量：4 个字段由 ct_OwnPlanner 方法写；外部只读。
-状态归属：ct_OwnPlanner。
-生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
-依赖及注入：由 ct_OwnPlanner 注入；不反向拥有 Symbols/TModule。
+不变量：4 个字段由 OwnPlanner 方法写；外部只读。
+状态归属：OwnPlanner。
+生命周期：随 OwnPlanner；会话型由 lower/own 入口创建，行型随池。
+依赖及注入：由 OwnPlanner 注入；不反向拥有 Symbols/TModule。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 ct_OwnPlanner；view 只读。
+变化点：保持 row；写者收回 OwnPlanner；view 只读。
 模式：row（所有权/降级数据）。
-为什么是它：FldSnap 的职责单一，放在 ct_OwnPlanner 下可共享 lower 上下文。
+为什么是它：FldSnap 的职责单一，放在 OwnPlanner 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_OwnPlanner。
+为什么不是别的模式：不做额外 singleton，生命周期随 OwnPlanner。
 结构后果：字段保持：int n; const char *path[128]; int owner[128]; int defined[128]。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：FldSnap -> FldSnap。
@@ -148,16 +148,16 @@ C 名映射：LowerWalk -> LowerWalk。
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：row
 责任：StrRetain 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：Vec<struct sb_live_row> live, Vec<struct sb_block_row> blocks, Vec<struct sb_field_row> fields 等 11 字段。
-不变量：11 个字段由 ct_OwnPlanner 方法写；外部只读。
-状态归属：ct_OwnPlanner。
-生命周期：随 ct_OwnPlanner；会话型由 lower/own 入口创建，行型随池。
-依赖及注入：由 ct_OwnPlanner 注入；不反向拥有 Symbols/TModule。
+不变量：11 个字段由 OwnPlanner 方法写；外部只读。
+状态归属：OwnPlanner。
+生命周期：随 OwnPlanner；会话型由 lower/own 入口创建，行型随池。
+依赖及注入：由 OwnPlanner 注入；不反向拥有 Symbols/TModule。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 ct_OwnPlanner；view 只读。
+变化点：保持 row；写者收回 OwnPlanner；view 只读。
 模式：row（所有权/降级数据）。
-为什么是它：StrRetain 的职责单一，放在 ct_OwnPlanner 下可共享 lower 上下文。
+为什么是它：StrRetain 的职责单一，放在 OwnPlanner 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_OwnPlanner。
+为什么不是别的模式：不做额外 singleton，生命周期随 OwnPlanner。
 结构后果：字段保持：Vec<struct sb_live_row> live; Vec<struct sb_block_row> blocks; Vec<struct sb_field_row> fields; Vec<struct sb_local_row> locals; int pending; int loop_pending; int switch_pending; int branch_hold; int hitparam; const char *method; const char *recv。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：StrRetain -> StrRetain。

@@ -94,9 +94,9 @@ g_msig_template	selfhost/ct-ast/symbols/Symbols.h.ct	1007	1	AliasTable	type-spec
 g_mslices	selfhost/ct-ast/build/Module.h.ct	340	1	Module	type-spec host
 g_node	selfhost/ct-ast/emit/EmitWriters.h.ct	538	1	Emitter	type-spec host
 g_options	selfhost/ct-ast/build/Module.h.ct	346	1	Module	type-spec host
-g_own	selfhost/ct-ast/grammar/Stmt.h.ct	251	3	ct_OwnBlock	type-spec type_with_static
+g_own	selfhost/ct-ast/grammar/Stmt.h.ct	251	3	OwnBlock	type-spec type_with_static
 g_own_host	selfhost/ct-ast/emit/EmitWriters.h.ct	542	1	Emitter	type-spec host
-g_own_rows	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	135	1	ct_OwnPlanner	type-spec host
+g_own_rows	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	135	1	OwnPlanner	type-spec host
 g_parse	selfhost/ct-ast/grammar/Parser.h.ct	488	1	Parser	type-spec host
 g_parse_decl	selfhost/ct-ast/grammar/Parser.h.ct	7180	1	ct_ParseDecl	type-spec host
 g_pat	selfhost/ct-ast/grammar/StmtMatch.h.ct	175	1	Stmt	type-spec host

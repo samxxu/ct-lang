@@ -660,7 +660,7 @@ def own_s10_errors(root):
         if "Vec<struct %s>" % row not in ot:
             errs.append("s10: the `%s` rows must be a `Vec<struct %s>`"
                         % (row, row))
-    if not re.search(r"(?m)^pub struct (?:OwnershipPlanner|ct_OwnPlanner)\s*\{[^}]*void\s*\*\s*rows", ot, re.S):
+    if not re.search(r"(?m)^pub struct (?:OwnershipPlanner|ct_OwnPlanner|OwnPlanner)\s*\{[^}]*void\s*\*\s*rows", ot, re.S):
         errs.append("s10: `OwnershipPlanner` must hold the private rows"
                     " (`void *rows`)")
     body = find_function(ot, "own_decide")
@@ -691,7 +691,7 @@ def own_errors(root):
     host = read(os.path.join(root, "selfhost", "ct-ast", "emit",
                              "EmitWriters.h.ct"))
     errs = []
-    if not re.search(r"(?m)^pub struct (?:OwnershipPlanner|ct_OwnPlanner)\s*\{",
+    if not re.search(r"(?m)^pub struct (?:OwnershipPlanner|ct_OwnPlanner|OwnPlanner)\s*\{",
                      ot):
         errs.append("own: OwnershipPlanner.h.ct must declare its main type")
     if not re.search(r"(?m)^struct StrRetain\s*\{", ot):

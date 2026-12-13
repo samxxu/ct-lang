@@ -367,7 +367,7 @@ def emit_errors(root):
     if not re.search(r"(?m)^struct\s+StrRetain\s*\{", otext):
         errs.append("emit: `struct StrRetain` must be the planner's private"
                     " state")
-    if not re.search(r"(?m)^pub struct (?:OwnershipPlanner|ct_OwnPlanner)"
+    if not re.search(r"(?m)^pub struct (?:OwnershipPlanner|ct_OwnPlanner|OwnPlanner)"
                      r"\s*\{[^}]*void\s*\*\s*rows", otext, re.S):
         errs.append("emit: `OwnershipPlanner` must hold the private row"
                     " state (`void *rows`)")

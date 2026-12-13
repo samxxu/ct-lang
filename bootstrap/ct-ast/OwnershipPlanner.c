@@ -262,18 +262,18 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
-struct semantics_ct_OwnPlanner;
+struct semantics_OwnPlanner;
 struct semantics_OwnRecHost;
-struct semantics_ct_OwnRows;
-struct semantics_ct_OwnRowsPush;
+struct semantics_OwnRows;
+struct semantics_OwnRowsPush;
 struct semantics_ct_OwnSession;
-struct semantics_ct_OwnBlock;
+struct semantics_OwnBlock;
 struct semantics_ct_OwnText;
 struct semantics_ct_OwnType;
-struct semantics_ct_OwnDecl;
-struct semantics_ct_OwnRet;
-struct semantics_ct_OwnFind;
-struct semantics_ct_OwnClass;
+struct semantics_OwnDecl;
+struct semantics_OwnRet;
+struct semantics_OwnFind;
+struct semantics_OwnClass;
 struct emit_EmitterTry;
 struct program_AbiPlanNs;
 struct program_AbiPlan;
@@ -579,7 +579,7 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-const struct semantics_OwnRec_vtbl ct_semantics_ct_OwnPlanner_semantics_OwnRec_vtable;
+const struct semantics_OwnRec_vtbl ct_semantics_OwnPlanner_semantics_OwnRec_vtable;
 
 struct semantics_sb_live_row {
     const char * name;
@@ -1585,28 +1585,28 @@ int ct_semantics_sb_value_type_owns(struct semantics_ct_OwnHost *, const char *)
 int ct_semantics_adt_owns(struct semantics_ct_OwnHost *, int, int);
 const char * ct_semantics_base_type_text(const char *);
 const char * ct_semantics_emit_gsub_type_text(struct semantics_ct_OwnHost *, const char *);
-struct semantics_ct_OwnPlanner * ct_semantics_ct_OwnPlanner_get();
-struct semantics_ct_OwnPlanner * ct_semantics_ct_OwnRows_own_obj();
-struct semantics_StrRetain * ct_semantics_ct_OwnRows_own_state();
-struct semantics_sb_live_row * ct_semantics_ct_OwnRows_sb_live_at(int i);
-struct semantics_sb_block_row * ct_semantics_ct_OwnRows_sb_block_at(int i);
-struct semantics_sb_field_row * ct_semantics_ct_OwnRows_sb_field_at(int i);
-struct semantics_sb_local_row * ct_semantics_ct_OwnRows_sb_local_at(int i);
-int ct_semantics_ct_OwnRows_sb_live_len();
-int ct_semantics_ct_OwnRows_sb_block_len();
-int ct_semantics_ct_OwnRows_sb_field_len();
-int ct_semantics_ct_OwnRows_sb_local_len();
-void ct_semantics_ct_OwnRows_sb_rows_clear();
-void ct_semantics_ct_OwnRows_sb_fields_clear();
-void ct_semantics_ct_OwnRowsPush_sb_block_push_row(int blk, int lblk, int kind);
-void ct_semantics_ct_OwnRowsPush_sb_live_truncate(int n);
-void ct_semantics_ct_OwnRowsPush_sb_local_truncate(int n);
-void ct_semantics_ct_OwnRowsPush_sb_block_pop();
-void ct_semantics_ct_OwnRowsPush_sb_field_truncate(int n);
-void ct_semantics_ct_OwnRowsPush_sb_field_push(const char * path, int owner, int depth, int maybe);
-void ct_semantics_ct_OwnRowsPush_sb_live_push(const char * name, const char * type, int own, int adrop);
-void ct_semantics_ct_OwnRowsPush_sb_local_push(const char * name, const char * type);
-int ct_semantics_ct_OwnClass_own_ret_place_decide(struct semantics_OwnPlaceKind k, int a, int b);
+struct semantics_OwnPlanner * ct_semantics_OwnPlanner_get();
+struct semantics_OwnPlanner * ct_semantics_OwnRows_own_obj();
+struct semantics_StrRetain * ct_semantics_OwnRows_own_state();
+struct semantics_sb_live_row * ct_semantics_OwnRows_sb_live_at(int i);
+struct semantics_sb_block_row * ct_semantics_OwnRows_sb_block_at(int i);
+struct semantics_sb_field_row * ct_semantics_OwnRows_sb_field_at(int i);
+struct semantics_sb_local_row * ct_semantics_OwnRows_sb_local_at(int i);
+int ct_semantics_OwnRows_sb_live_len();
+int ct_semantics_OwnRows_sb_block_len();
+int ct_semantics_OwnRows_sb_field_len();
+int ct_semantics_OwnRows_sb_local_len();
+void ct_semantics_OwnRows_sb_rows_clear();
+void ct_semantics_OwnRows_sb_fields_clear();
+void ct_semantics_OwnRowsPush_sb_block_push_row(int blk, int lblk, int kind);
+void ct_semantics_OwnRowsPush_sb_live_truncate(int n);
+void ct_semantics_OwnRowsPush_sb_local_truncate(int n);
+void ct_semantics_OwnRowsPush_sb_block_pop();
+void ct_semantics_OwnRowsPush_sb_field_truncate(int n);
+void ct_semantics_OwnRowsPush_sb_field_push(const char * path, int owner, int depth, int maybe);
+void ct_semantics_OwnRowsPush_sb_live_push(const char * name, const char * type, int own, int adrop);
+void ct_semantics_OwnRowsPush_sb_local_push(const char * name, const char * type);
+int ct_semantics_OwnClass_own_ret_place_decide(struct semantics_OwnPlaceKind k, int a, int b);
 int ct_semantics_ct_OwnText_sb_scalar_text(const char * t);
 int ct_semantics_ct_OwnSession_sb_begin(struct semantics_ct_OwnHost * h, const char * method, const char * recv);
 void ct_semantics_ct_OwnSession_sb_clear(struct semantics_ct_OwnHost * h);
@@ -1616,7 +1616,7 @@ const char * ct_semantics_ct_OwnText_emit_gsub_type_text(struct semantics_ct_Own
 const char * ct_semantics_ct_OwnText_sb_norm_text(struct semantics_ct_OwnHost * h, const char * in);
 const char * ct_semantics_ct_OwnType_adt_base_type_text(struct semantics_ct_OwnHost * h, const char * type);
 int ct_semantics_ct_OwnText_sb_is_tparam(struct semantics_ct_OwnHost * h, const char * raw);
-int ct_semantics_ct_OwnFind_sb_lfind(struct semantics_ct_OwnHost * h, const char * name);
+int ct_semantics_OwnFind_sb_lfind(struct semantics_ct_OwnHost * h, const char * name);
 const char * ct_semantics_ct_OwnText_sb_raw_text(struct semantics_ct_OwnHost * h, int n);
 int ct_semantics_OwnRecHost_sb_expr_is_zero(struct semantics_ct_OwnHost * h, int e);
 const char * ct_semantics_OwnRecHost_sb_expr_type_text(struct semantics_ct_OwnHost * h, int n);
@@ -1628,75 +1628,75 @@ int ct_semantics_OwnRecHost_adt_own_kind(struct semantics_ct_OwnHost * h, const 
 int ct_semantics_ct_OwnText_sb_container_view(const char * method);
 int ct_semantics_ct_OwnText_sb_life_prefix_base(struct semantics_ct_OwnHost * h, const char * base);
 const char * ct_semantics_ct_OwnText_sb_life_prefix_text(struct semantics_ct_OwnHost * h, const char * type);
-int ct_semantics_ct_OwnFind_sb_find(struct semantics_ct_OwnHost * h, const char * name);
-int ct_semantics_ct_OwnRet_sb_ret_move(struct semantics_ct_OwnHost * h, int e);
+int ct_semantics_OwnFind_sb_find(struct semantics_ct_OwnHost * h, const char * name);
+int ct_semantics_OwnRet_sb_ret_move(struct semantics_ct_OwnHost * h, int e);
 int ct_semantics_ct_OwnType_sb_payload_autodrop_type(struct semantics_ct_OwnHost * h, const char * type);
 int ct_semantics_ct_OwnType_sb_value_type_owns(struct semantics_ct_OwnHost * h, const char * type);
-int ct_semantics_ct_OwnPlanner_own_decide(struct semantics_ct_OwnPlanner *, int node, int ctx);
-int ct_semantics_ct_OwnPlanner_own_move_index(struct semantics_ct_OwnPlanner *);
+int ct_semantics_OwnPlanner_own_decide(struct semantics_OwnPlanner *, int node, int ctx);
+int ct_semantics_OwnPlanner_own_move_index(struct semantics_OwnPlanner *);
 int ct_semantics_ct_OwnSession_sb_funcbody_take(struct semantics_ct_OwnHost * h);
 int ct_semantics_ct_OwnSession_sb_branch_hold_take(struct semantics_ct_OwnHost * h);
 int ct_semantics_ct_OwnSession_sb_mark_n(struct semantics_ct_OwnHost * h);
 int ct_semantics_ct_OwnSession_sb_mark_ln(struct semantics_ct_OwnHost * h);
-void ct_semantics_ct_OwnBlock_sb_block_push_kind(struct semantics_ct_OwnHost * h, int save_sb, int save_l, int bk);
-void ct_semantics_ct_OwnBlock_sb_block_push_pending(struct semantics_ct_OwnHost * h, int save_sb, int save_l);
-void ct_semantics_ct_OwnRet_sb_field_merge(struct semantics_ct_OwnHost * h, int keep_depth, int keep_ln);
-void ct_semantics_ct_OwnBlock_sb_block_leave(struct semantics_ct_OwnHost * h, int save_sb, int save_l, int holdblk);
-void ct_semantics_ct_OwnBlock_sb_block_leave_plain(struct semantics_ct_OwnHost * h, int save_sb, int save_l);
-void ct_semantics_ct_OwnBlock_sb_loop_pending(struct semantics_ct_OwnHost * h, int v);
-void ct_semantics_ct_OwnBlock_sb_switch_pending(struct semantics_ct_OwnHost * h, int v);
-int ct_semantics_ct_OwnBlock_sb_branch_hold_next(struct semantics_ct_OwnHost * h);
-void ct_semantics_ct_OwnBlock_sb_branch_hold(struct semantics_ct_OwnHost * h, int v);
+void ct_semantics_OwnBlock_sb_block_push_kind(struct semantics_ct_OwnHost * h, int save_sb, int save_l, int bk);
+void ct_semantics_OwnBlock_sb_block_push_pending(struct semantics_ct_OwnHost * h, int save_sb, int save_l);
+void ct_semantics_OwnRet_sb_field_merge(struct semantics_ct_OwnHost * h, int keep_depth, int keep_ln);
+void ct_semantics_OwnBlock_sb_block_leave(struct semantics_ct_OwnHost * h, int save_sb, int save_l, int holdblk);
+void ct_semantics_OwnBlock_sb_block_leave_plain(struct semantics_ct_OwnHost * h, int save_sb, int save_l);
+void ct_semantics_OwnBlock_sb_loop_pending(struct semantics_ct_OwnHost * h, int v);
+void ct_semantics_OwnBlock_sb_switch_pending(struct semantics_ct_OwnHost * h, int v);
+int ct_semantics_OwnBlock_sb_branch_hold_next(struct semantics_ct_OwnHost * h);
+void ct_semantics_OwnBlock_sb_branch_hold(struct semantics_ct_OwnHost * h, int v);
 int ct_semantics_ct_OwnSession_sb_method_begin(struct semantics_ct_OwnHost * h, const char * text);
 int ct_semantics_ct_OwnSession_sb_live_count(struct semantics_ct_OwnHost * h);
 int ct_semantics_ct_OwnSession_sb_own_row(struct semantics_ct_OwnHost * h, int i);
 void ct_semantics_ct_OwnSession_sb_own_row_set(struct semantics_ct_OwnHost * h, int i, int v);
 int ct_semantics_ct_OwnSession_sb_adrop_row(struct semantics_ct_OwnHost * h, int i);
-const char * ct_semantics_ct_OwnBlock_sb_ltype_row(struct semantics_ct_OwnHost * h, int i);
+const char * ct_semantics_OwnBlock_sb_ltype_row(struct semantics_ct_OwnHost * h, int i);
 void ct_semantics_ct_OwnType_sb_autodrop_clear_name(struct semantics_ct_OwnHost * h, const char * name);
 void ct_semantics_ct_OwnType_sb_autodrop_mark_expr(struct semantics_ct_OwnHost * h, int expr);
 int ct_semantics_ct_OwnText_sb_field_key(struct semantics_ct_OwnHost * h, int lhs, const char * * base, const char * * field, int * owner);
-int ct_semantics_ct_OwnRet_sb_field_loop_unsafe(struct semantics_ct_OwnHost * h, int owner);
+int ct_semantics_OwnRet_sb_field_loop_unsafe(struct semantics_ct_OwnHost * h, int owner);
 int ct_semantics_ct_OwnText_sb_path_is(const char * path, const char * base, const char * field);
-int ct_semantics_ct_OwnRowsPush_sb_field_find(struct semantics_ct_OwnHost * h, int owner, const char * base, const char * field);
-void ct_semantics_ct_OwnRet_sb_field_mark(struct semantics_ct_OwnHost * h, const char * base, const char * field, int owner);
-int ct_semantics_ct_OwnRet_sb_field_state(struct semantics_ct_OwnHost * h, int owner, const char * base, const char * field, int * maybe);
-int ct_semantics_ct_OwnFind_sb_is_place(struct semantics_ct_OwnHost * h, int n);
+int ct_semantics_OwnRowsPush_sb_field_find(struct semantics_ct_OwnHost * h, int owner, const char * base, const char * field);
+void ct_semantics_OwnRet_sb_field_mark(struct semantics_ct_OwnHost * h, const char * base, const char * field, int owner);
+int ct_semantics_OwnRet_sb_field_state(struct semantics_ct_OwnHost * h, int owner, const char * base, const char * field, int * maybe);
+int ct_semantics_OwnFind_sb_is_place(struct semantics_ct_OwnHost * h, int n);
 const char * ct_semantics_ct_OwnText_sb_norm_own_type_text(struct semantics_ct_OwnHost * h, const char * t);
 int ct_semantics_ct_OwnType_sb_container_autodrop_type(struct semantics_ct_OwnHost * h, const char * type);
 int ct_semantics_ct_OwnType_sb_value_autodrop_type(struct semantics_ct_OwnHost * h, const char * type);
 const char * ct_semantics_ct_OwnType_sb_value_drop_base(struct semantics_ct_OwnHost * h, const char * type);
-int ct_semantics_ct_OwnDecl_sb_emit_value_drop(struct semantics_ct_OwnHost * h, const char * name, const char * type, int ind);
-int ct_semantics_ct_OwnDecl_sb_value_drop_from(struct semantics_ct_OwnHost * h, int base, int ind);
-int ct_semantics_ct_OwnDecl_sb_has_value_drop(struct semantics_ct_OwnHost * h);
-int ct_semantics_ct_OwnDecl_sb_value_drop_mentions(struct semantics_ct_OwnHost * h, int expr);
-int ct_semantics_ct_OwnDecl_sb_value_drop_suppress_place(struct semantics_ct_OwnHost * h, int expr);
-int ct_semantics_ct_OwnDecl_sb_assign(struct semantics_ct_OwnHost * h, int n, int ind);
-int ct_semantics_ct_OwnDecl_sb_raw_zero_init(struct semantics_ct_OwnHost * h, int init);
-void ct_semantics_ct_OwnDecl_sb_lpush(struct semantics_ct_OwnHost * h, const char * name, const char * type);
-void ct_semantics_ct_OwnDecl_sb_mark_aggregate(struct semantics_ct_OwnHost * h, int decl);
-void ct_semantics_ct_OwnDecl_sb_push(struct semantics_ct_OwnHost * h, const char * name, const char * type, int own);
-int ct_semantics_ct_OwnBlock_sb_container_glue_body(struct semantics_ct_OwnHost * h);
+int ct_semantics_OwnDecl_sb_emit_value_drop(struct semantics_ct_OwnHost * h, const char * name, const char * type, int ind);
+int ct_semantics_OwnDecl_sb_value_drop_from(struct semantics_ct_OwnHost * h, int base, int ind);
+int ct_semantics_OwnDecl_sb_has_value_drop(struct semantics_ct_OwnHost * h);
+int ct_semantics_OwnDecl_sb_value_drop_mentions(struct semantics_ct_OwnHost * h, int expr);
+int ct_semantics_OwnDecl_sb_value_drop_suppress_place(struct semantics_ct_OwnHost * h, int expr);
+int ct_semantics_OwnDecl_sb_assign(struct semantics_ct_OwnHost * h, int n, int ind);
+int ct_semantics_OwnDecl_sb_raw_zero_init(struct semantics_ct_OwnHost * h, int init);
+void ct_semantics_OwnDecl_sb_lpush(struct semantics_ct_OwnHost * h, const char * name, const char * type);
+void ct_semantics_OwnDecl_sb_mark_aggregate(struct semantics_ct_OwnHost * h, int decl);
+void ct_semantics_OwnDecl_sb_push(struct semantics_ct_OwnHost * h, const char * name, const char * type, int own);
+int ct_semantics_OwnBlock_sb_container_glue_body(struct semantics_ct_OwnHost * h);
 int ct_semantics_ct_OwnText_sb_owning_struct_type(struct semantics_ct_OwnHost * h, const char * type);
-int ct_semantics_ct_OwnDecl_sb_struct_decl_check(struct semantics_ct_OwnHost * h, int n);
-int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int ind);
-int ct_semantics_ct_OwnClass_sb_snap_find(struct semantics_FldSnap * s, int owner, const char * path);
-void ct_semantics_ct_OwnRet_sb_field_if_merge(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * pre, struct semantics_FldSnap * thn, struct semantics_FldSnap * els);
-void ct_semantics_ct_OwnRowsPush_sb_field_restore(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * s);
-void ct_semantics_ct_OwnRowsPush_sb_field_snap(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * s);
-int ct_semantics_ct_OwnRet_sb_jump_base(struct semantics_ct_OwnHost * h, int is_cont);
-int ct_semantics_ct_OwnDecl_sb_release_from(struct semantics_ct_OwnHost * h, int base, int skip, int ind);
-int ct_semantics_ct_OwnRet_sb_jump_release(struct semantics_ct_OwnHost * h, int ind, int is_cont);
+int ct_semantics_OwnDecl_sb_struct_decl_check(struct semantics_ct_OwnHost * h, int n);
+int ct_semantics_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int ind);
+int ct_semantics_OwnClass_sb_snap_find(struct semantics_FldSnap * s, int owner, const char * path);
+void ct_semantics_OwnRet_sb_field_if_merge(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * pre, struct semantics_FldSnap * thn, struct semantics_FldSnap * els);
+void ct_semantics_OwnRowsPush_sb_field_restore(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * s);
+void ct_semantics_OwnRowsPush_sb_field_snap(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * s);
+int ct_semantics_OwnRet_sb_jump_base(struct semantics_ct_OwnHost * h, int is_cont);
+int ct_semantics_OwnDecl_sb_release_from(struct semantics_ct_OwnHost * h, int base, int skip, int ind);
+int ct_semantics_OwnRet_sb_jump_release(struct semantics_ct_OwnHost * h, int ind, int is_cont);
 void ct_semantics_ct_OwnType_sb_own_clear_name(struct semantics_ct_OwnHost * h, const char * name);
 int ct_semantics_ct_OwnType_sb_expr_scalar_leaf(struct semantics_ct_OwnHost * h, int expr);
 int ct_semantics_ct_OwnType_sb_expr_scalar_value(struct semantics_ct_OwnHost * h, int expr);
 void ct_semantics_ct_OwnType_sb_autodrop_arg(struct semantics_ct_OwnHost * h, int expr);
-int ct_semantics_ct_OwnDecl_sb_push_params(struct semantics_ct_OwnHost * h, int first, int anon, int inst);
-int ct_semantics_ct_OwnRet_sb_ret_mentions(struct semantics_ct_OwnHost * h, int expr, const char * name);
-int ct_semantics_ct_OwnRet_sb_ret_release(struct semantics_ct_OwnHost * h, int expr, int view, int skip, int ind);
-int ct_semantics_ct_OwnDecl_sb_retain_params(struct semantics_ct_OwnHost * h, int ind);
-int ct_semantics_ct_OwnDecl_sb_struct_assign_check(struct semantics_ct_OwnHost * h, int n);
-int ct_semantics_ct_OwnDecl_sb_struct_return_check(struct semantics_ct_OwnHost * h, int n);
+int ct_semantics_OwnDecl_sb_push_params(struct semantics_ct_OwnHost * h, int first, int anon, int inst);
+int ct_semantics_OwnRet_sb_ret_mentions(struct semantics_ct_OwnHost * h, int expr, const char * name);
+int ct_semantics_OwnRet_sb_ret_release(struct semantics_ct_OwnHost * h, int expr, int view, int skip, int ind);
+int ct_semantics_OwnDecl_sb_retain_params(struct semantics_ct_OwnHost * h, int ind);
+int ct_semantics_OwnDecl_sb_struct_assign_check(struct semantics_ct_OwnHost * h, int n);
+int ct_semantics_OwnDecl_sb_struct_return_check(struct semantics_ct_OwnHost * h, int n);
 static struct semantics_StrRetain semantics_g_own_rows;
 static const char * semantics_g_scalar_types[] = {
     "void", "char", "short", "int", "long", "float", "double",
@@ -1705,10 +1705,10 @@ static const char * semantics_g_scalar_types[] = {
 static const char * semantics_g_life_prefixes[] = {
     "Vec_", "Map_", "Option_", "Result_", 0
 };
-static struct semantics_ct_OwnPlanner semantics_g_own = { .__semantics_ownrec_vptr = &ct_semantics_ct_OwnPlanner_semantics_OwnRec_vtable };
+static struct semantics_OwnPlanner semantics_g_own = { .__semantics_ownrec_vptr = &ct_semantics_OwnPlanner_semantics_OwnRec_vtable };
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:703 */
-static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_expr_is_zero(void *self, struct semantics_ct_OwnHost * h, int e) {
-    struct semantics_ct_OwnPlanner *_self = self;
+static int ct_semantics_OwnPlanner_semantics_OwnRec_sb_expr_is_zero(void *self, struct semantics_ct_OwnHost * h, int e) {
+    struct semantics_OwnPlanner *_self = self;
     int k;
     if (e < 0)     {
         return 0;
@@ -1744,8 +1744,8 @@ static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_expr_is_zero(void *sel
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:729 */
-static const char * ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_expr_type_text(void *self, struct semantics_ct_OwnHost * h, int n) {
-    struct semantics_ct_OwnPlanner *_self = self;
+static const char * ct_semantics_OwnPlanner_semantics_OwnRec_sb_expr_type_text(void *self, struct semantics_ct_OwnHost * h, int n) {
+    struct semantics_OwnPlanner *_self = self;
     const char * t;
     const char * out;
     int k;
@@ -1756,19 +1756,19 @@ static const char * ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_expr_type_tex
     }
     k = (*ct_ast_Arena_node(h->arena, n)).kind;
     if (k == N_VAR)     {
-        i = ct_semantics_ct_OwnFind_sb_lfind(h, (*ct_ast_Arena_node(h->arena, n)).text2);
+        i = ct_semantics_OwnFind_sb_lfind(h, (*ct_ast_Arena_node(h->arena, n)).text2);
         if (i >= 0)         {
-            if (ct_semantics_ct_OwnText_sb_is_tparam(h, ct_semantics_ct_OwnRows_sb_local_at(i)->type))             {
-                ct_semantics_ct_OwnRows_own_state()->hitparam = 1;
+            if (ct_semantics_ct_OwnText_sb_is_tparam(h, ct_semantics_OwnRows_sb_local_at(i)->type))             {
+                ct_semantics_OwnRows_own_state()->hitparam = 1;
             }
-            return ct_semantics_ct_OwnText_sb_norm_text(h, ct_semantics_ct_OwnRows_sb_local_at(i)->type);
+            return ct_semantics_ct_OwnText_sb_norm_text(h, ct_semantics_OwnRows_sb_local_at(i)->type);
         }
         struct symbols_ParseCtx * w11_ctx_365 = ct_symbols_Symbols_ctx(h->sym);
         i = w11_ctx_365->__symbols_declops_vptr->find_var(w11_ctx_365, (*ct_ast_Arena_node(h->arena, n)).text2);
         if (i >= 0)         {
             struct symbols_Scope * w11_scope_366 = ct_symbols_Symbols_scope(h->sym);
             if (ct_semantics_ct_OwnText_sb_is_tparam(h, w11_scope_366->__symbols_scopecoreops_vptr->var_at(w11_scope_366, i)->type))             {
-                ct_semantics_ct_OwnRows_own_state()->hitparam = 1;
+                ct_semantics_OwnRows_own_state()->hitparam = 1;
             }
             return ct_semantics_ct_OwnText_sb_norm_text(h, w11_scope_366->__symbols_scopecoreops_vptr->var_at(w11_scope_366, i)->type);
         }
@@ -1819,7 +1819,7 @@ static const char * ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_expr_type_tex
                             for (tf = 0; tf < tps2[tm].nfields; tf++)                             {
                                 if (strcmp(tps2[tm].__symbols_fieldrowops_vptr->field_at(&tps2[tm], tf)->name, (*ct_ast_Arena_node(h->arena, n)).text2) == 0)                                 {
                                     if (ct_semantics_ct_OwnText_sb_is_tparam(h, tps2[tm].__symbols_fieldrowops_vptr->field_at(&tps2[tm], tf)->type))                                     {
-                                        ct_semantics_ct_OwnRows_own_state()->hitparam = 1;
+                                        ct_semantics_OwnRows_own_state()->hitparam = 1;
                                     }
                                 }
                             }
@@ -1872,51 +1872,51 @@ static const char * ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_expr_type_tex
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:822 */
-static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_ret_place_unsafe(void *self, struct semantics_ct_OwnHost * h, int n) {
-    struct semantics_ct_OwnPlanner *_self = self;
+static int ct_semantics_OwnPlanner_semantics_OwnRec_sb_ret_place_unsafe(void *self, struct semantics_ct_OwnHost * h, int n) {
+    struct semantics_OwnPlanner *_self = self;
     int k;
     int vi;
     if (n < 0)     {
-        return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
+        return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
     }
     k = (*ct_ast_Arena_node(h->arena, n)).kind;
     if (k == N_CAST)     {
-        return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 1 }), _self->__semantics_ownrec_vptr->sb_ret_place_unsafe(_self, h, (*ct_ast_Arena_node(h->arena, n)).a), 0);
+        return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 1 }), _self->__semantics_ownrec_vptr->sb_ret_place_unsafe(_self, h, (*ct_ast_Arena_node(h->arena, n)).a), 0);
     }
     if (k == N_TERN)     {
-        return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 2 }), _self->__semantics_ownrec_vptr->sb_rhs_place(_self, h, (*ct_ast_Arena_node(h->arena, n)).b), _self->__semantics_ownrec_vptr->sb_rhs_place(_self, h, (*ct_ast_Arena_node(h->arena, n)).c));
+        return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 2 }), _self->__semantics_ownrec_vptr->sb_rhs_place(_self, h, (*ct_ast_Arena_node(h->arena, n)).b), _self->__semantics_ownrec_vptr->sb_rhs_place(_self, h, (*ct_ast_Arena_node(h->arena, n)).c));
     }
     if (((k == N_BIN) && ((*ct_ast_Arena_node(h->arena, n)).aux == B_COMMA)))     {
-        return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 3 }), _self->__semantics_ownrec_vptr->sb_rhs_place(_self, h, (*ct_ast_Arena_node(h->arena, n)).b), 0);
+        return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 3 }), _self->__semantics_ownrec_vptr->sb_rhs_place(_self, h, (*ct_ast_Arena_node(h->arena, n)).b), 0);
     }
     if (k == N_VAR)     {
-        vi = ct_semantics_ct_OwnFind_sb_lfind(h, (*ct_ast_Arena_node(h->arena, n)).text2);
+        vi = ct_semantics_OwnFind_sb_lfind(h, (*ct_ast_Arena_node(h->arena, n)).text2);
         if (vi >= 0)         {
-            if (((!ct_semantics_ct_OwnRows_sb_local_at(vi)->param) && (!ct_semantics_ct_OwnRows_sb_local_at(vi)->is_static)))             {
-                return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 4 }), 0, 0);
+            if (((!ct_semantics_OwnRows_sb_local_at(vi)->param) && (!ct_semantics_OwnRows_sb_local_at(vi)->is_static)))             {
+                return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 4 }), 0, 0);
             }
-            return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 6 }), 0, 0);
+            return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 6 }), 0, 0);
         }
         struct symbols_ParseCtx * w11_ctx_370 = ct_symbols_Symbols_ctx(h->sym);
         vi = w11_ctx_370->__symbols_declops_vptr->find_var(w11_ctx_370, (*ct_ast_Arena_node(h->arena, n)).text2);
         if (vi < 0)         {
-            return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 5 }), 0, 0);
+            return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 5 }), 0, 0);
         }
         struct symbols_Scope * w11_scope_371 = ct_symbols_Symbols_scope(h->sym);
         if ((((w11_scope_371->__symbols_scopecoreops_vptr->var_at(w11_scope_371, vi)->is_fnparam || w11_scope_371->__symbols_scopecoreops_vptr->var_at(w11_scope_371, vi)->is_param) || w11_scope_371->__symbols_scopecoreops_vptr->var_at(w11_scope_371, vi)->is_global) || w11_scope_371->__symbols_scopecoreops_vptr->var_at(w11_scope_371, vi)->is_static))         {
-            return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 6 }), 0, 0);
+            return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 6 }), 0, 0);
         }
-        return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 4 }), 0, 0);
+        return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 4 }), 0, 0);
     }
     if ((((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_DEREF)) || (k == N_INDEX)) || (k == N_SLICE_INDEX)))     {
-        return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 7 }), 0, 0);
+        return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 7 }), 0, 0);
     }
-    return ct_semantics_ct_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
+    return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:871 */
-static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_rhs_fresh(void *self, struct semantics_ct_OwnHost * h, int n) {
-    struct semantics_ct_OwnPlanner *_self = self;
+static int ct_semantics_OwnPlanner_semantics_OwnRec_sb_rhs_fresh(void *self, struct semantics_ct_OwnHost * h, int n) {
+    struct semantics_OwnPlanner *_self = self;
     int k;
     if (n < 0)     {
         return 1;
@@ -1944,8 +1944,8 @@ static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_rhs_fresh(void *self, 
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:894 */
-static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_rhs_place(void *self, struct semantics_ct_OwnHost * h, int n) {
-    struct semantics_ct_OwnPlanner *_self = self;
+static int ct_semantics_OwnPlanner_semantics_OwnRec_sb_rhs_place(void *self, struct semantics_ct_OwnHost * h, int n) {
+    struct semantics_OwnPlanner *_self = self;
     int k;
     if (n < 0)     {
         return 0;
@@ -1964,8 +1964,8 @@ static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_rhs_place(void *self, 
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:909 */
-static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_adt_owns(void *self, struct semantics_ct_OwnHost * h, int adi, int depth) {
-    struct semantics_ct_OwnPlanner *_self = self;
+static int ct_semantics_OwnPlanner_semantics_OwnRec_adt_owns(void *self, struct semantics_ct_OwnHost * h, int adi, int depth) {
+    struct semantics_OwnPlanner *_self = self;
     int v;
     int f;
     int n;
@@ -1989,8 +1989,8 @@ static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_adt_owns(void *self, stru
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:925 */
-static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_adt_own_kind(void *self, struct semantics_ct_OwnHost * h, const char * type, int depth) {
-    struct semantics_ct_OwnPlanner *_self = self;
+static int ct_semantics_OwnPlanner_semantics_OwnRec_adt_own_kind(void *self, struct semantics_ct_OwnHost * h, const char * type, int depth) {
+    struct semantics_OwnPlanner *_self = self;
     const char * base;
     int ai;
     if ((((!type) || (!type[0])) || (depth > 16)))     {
@@ -2017,23 +2017,23 @@ static int ct_semantics_ct_OwnPlanner_semantics_OwnRec_adt_own_kind(void *self, 
     return 0;
 }
 
-const struct semantics_OwnRec_vtbl ct_semantics_ct_OwnPlanner_semantics_OwnRec_vtable = {
-    .sb_expr_is_zero = ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_expr_is_zero,
-    .sb_expr_type_text = ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_expr_type_text,
-    .sb_ret_place_unsafe = ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_ret_place_unsafe,
-    .sb_rhs_fresh = ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_rhs_fresh,
-    .sb_rhs_place = ct_semantics_ct_OwnPlanner_semantics_OwnRec_sb_rhs_place,
-    .adt_owns = ct_semantics_ct_OwnPlanner_semantics_OwnRec_adt_owns,
-    .adt_own_kind = ct_semantics_ct_OwnPlanner_semantics_OwnRec_adt_own_kind
+const struct semantics_OwnRec_vtbl ct_semantics_OwnPlanner_semantics_OwnRec_vtable = {
+    .sb_expr_is_zero = ct_semantics_OwnPlanner_semantics_OwnRec_sb_expr_is_zero,
+    .sb_expr_type_text = ct_semantics_OwnPlanner_semantics_OwnRec_sb_expr_type_text,
+    .sb_ret_place_unsafe = ct_semantics_OwnPlanner_semantics_OwnRec_sb_ret_place_unsafe,
+    .sb_rhs_fresh = ct_semantics_OwnPlanner_semantics_OwnRec_sb_rhs_fresh,
+    .sb_rhs_place = ct_semantics_OwnPlanner_semantics_OwnRec_sb_rhs_place,
+    .adt_owns = ct_semantics_OwnPlanner_semantics_OwnRec_adt_owns,
+    .adt_own_kind = ct_semantics_OwnPlanner_semantics_OwnRec_adt_own_kind
 };
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:269 */
-struct semantics_ct_OwnPlanner * ct_semantics_ct_OwnPlanner_get() {
+struct semantics_OwnPlanner * ct_semantics_OwnPlanner_get() {
     return (&semantics_g_own);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:309 */
-struct semantics_ct_OwnPlanner * ct_semantics_ct_OwnRows_own_obj() {
+struct semantics_OwnPlanner * ct_semantics_OwnRows_own_obj() {
     if ((!semantics_g_own.rows))     {
         semantics_g_own.rows = (&semantics_g_own_rows);
     }
@@ -2041,75 +2041,75 @@ struct semantics_ct_OwnPlanner * ct_semantics_ct_OwnRows_own_obj() {
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:317 */
-struct semantics_StrRetain * ct_semantics_ct_OwnRows_own_state() {
-    return (struct semantics_StrRetain *)(ct_semantics_ct_OwnRows_own_obj()->rows);
+struct semantics_StrRetain * ct_semantics_OwnRows_own_state() {
+    return (struct semantics_StrRetain *)(ct_semantics_OwnRows_own_obj()->rows);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:324 */
-struct semantics_sb_live_row * ct_semantics_ct_OwnRows_sb_live_at(int i) {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+struct semantics_sb_live_row * ct_semantics_OwnRows_sb_live_at(int i) {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     return ct_Vec_semantics__sb__live__row_at(&st->live, i);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:332 */
-struct semantics_sb_block_row * ct_semantics_ct_OwnRows_sb_block_at(int i) {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+struct semantics_sb_block_row * ct_semantics_OwnRows_sb_block_at(int i) {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     return ct_Vec_semantics__sb__block__row_at(&st->blocks, i);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:340 */
-struct semantics_sb_field_row * ct_semantics_ct_OwnRows_sb_field_at(int i) {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+struct semantics_sb_field_row * ct_semantics_OwnRows_sb_field_at(int i) {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     return ct_Vec_semantics__sb__field__row_at(&st->fields, i);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:348 */
-struct semantics_sb_local_row * ct_semantics_ct_OwnRows_sb_local_at(int i) {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+struct semantics_sb_local_row * ct_semantics_OwnRows_sb_local_at(int i) {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     return ct_Vec_semantics__sb__local__row_at(&st->locals, i);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:356 */
-int ct_semantics_ct_OwnRows_sb_live_len() {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+int ct_semantics_OwnRows_sb_live_len() {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     return ct_Vec_semantics__sb__live__row_len(&st->live);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:364 */
-int ct_semantics_ct_OwnRows_sb_block_len() {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+int ct_semantics_OwnRows_sb_block_len() {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     return ct_Vec_semantics__sb__block__row_len(&st->blocks);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:372 */
-int ct_semantics_ct_OwnRows_sb_field_len() {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+int ct_semantics_OwnRows_sb_field_len() {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     return ct_Vec_semantics__sb__field__row_len(&st->fields);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:380 */
-int ct_semantics_ct_OwnRows_sb_local_len() {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+int ct_semantics_OwnRows_sb_local_len() {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     return ct_Vec_semantics__sb__local__row_len(&st->locals);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:388 */
-void ct_semantics_ct_OwnRows_sb_rows_clear() {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+void ct_semantics_OwnRows_sb_rows_clear() {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     ct_Vec_semantics__sb__live__row_clear(&st->live);
     ct_Vec_semantics__sb__local__row_clear(&st->locals);
     ct_Vec_semantics__sb__block__row_clear(&st->blocks);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:398 */
-void ct_semantics_ct_OwnRows_sb_fields_clear() {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+void ct_semantics_OwnRows_sb_fields_clear() {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     ct_Vec_semantics__sb__field__row_clear(&st->fields);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:406 */
-void ct_semantics_ct_OwnRowsPush_sb_block_push_row(int blk, int lblk, int kind) {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+void ct_semantics_OwnRowsPush_sb_block_push_row(int blk, int lblk, int kind) {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     struct semantics_sb_block_row r;
     r.blk = blk;
     r.lblk = lblk;
@@ -2118,78 +2118,78 @@ void ct_semantics_ct_OwnRowsPush_sb_block_push_row(int blk, int lblk, int kind) 
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:418 */
-void ct_semantics_ct_OwnRowsPush_sb_live_truncate(int n) {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+void ct_semantics_OwnRowsPush_sb_live_truncate(int n) {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     while (ct_Vec_semantics__sb__live__row_len(&st->live) > n)     {
         ct_Vec_semantics__sb__live__row_pop(&st->live);
     }
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:426 */
-void ct_semantics_ct_OwnRowsPush_sb_local_truncate(int n) {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+void ct_semantics_OwnRowsPush_sb_local_truncate(int n) {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     while (ct_Vec_semantics__sb__local__row_len(&st->locals) > n)     {
         ct_Vec_semantics__sb__local__row_pop(&st->locals);
     }
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:434 */
-void ct_semantics_ct_OwnRowsPush_sb_block_pop() {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+void ct_semantics_OwnRowsPush_sb_block_pop() {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     if (ct_Vec_semantics__sb__block__row_len(&st->blocks) > 0)     {
         ct_Vec_semantics__sb__block__row_pop(&st->blocks);
     }
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:442 */
-void ct_semantics_ct_OwnRowsPush_sb_field_truncate(int n) {
-    struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+void ct_semantics_OwnRowsPush_sb_field_truncate(int n) {
+    struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
     while (ct_Vec_semantics__sb__field__row_len(&st->fields) > n)     {
         ct_Vec_semantics__sb__field__row_pop(&st->fields);
     }
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:450 */
-void ct_semantics_ct_OwnRowsPush_sb_field_push(const char * path, int owner, int depth, int maybe) {
+void ct_semantics_OwnRowsPush_sb_field_push(const char * path, int owner, int depth, int maybe) {
     struct semantics_sb_field_row r;
     r.path = path;
     r.owner = owner;
     r.depth = depth;
     r.maybe = maybe;
     {
-        struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+        struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
         ct_Vec_semantics__sb__field__row_push(&st->fields, r);
     }
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:465 */
-void ct_semantics_ct_OwnRowsPush_sb_live_push(const char * name, const char * type, int own, int adrop) {
+void ct_semantics_OwnRowsPush_sb_live_push(const char * name, const char * type, int own, int adrop) {
     struct semantics_sb_live_row r;
     r.name = name;
     r.type = type;
     r.own = own;
     r.adrop = adrop;
     {
-        struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+        struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
         ct_Vec_semantics__sb__live__row_push(&st->live, r);
     }
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:480 */
-void ct_semantics_ct_OwnRowsPush_sb_local_push(const char * name, const char * type) {
+void ct_semantics_OwnRowsPush_sb_local_push(const char * name, const char * type) {
     struct semantics_sb_local_row r;
     r.name = name;
     r.type = type;
     r.param = 0;
     r.is_static = 0;
     {
-        struct semantics_StrRetain * st = ct_semantics_ct_OwnRows_own_state();
+        struct semantics_StrRetain * st = ct_semantics_OwnRows_own_state();
         ct_Vec_semantics__sb__local__row_push(&st->locals, r);
     }
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:512 */
-int ct_semantics_ct_OwnClass_own_ret_place_decide(struct semantics_OwnPlaceKind k, int a, int b) {
+int ct_semantics_OwnClass_own_ret_place_decide(struct semantics_OwnPlaceKind k, int a, int b) {
     struct semantics_OwnPlaceKind _ct_match119 __attribute__((unused)) = (k);
     if (_ct_match119.tag == 1)     {
         return a;
@@ -2249,23 +2249,23 @@ int ct_semantics_ct_OwnText_sb_scalar_text(const char * t) {
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:557 */
 int ct_semantics_ct_OwnSession_sb_begin(struct semantics_ct_OwnHost * h, const char * method, const char * recv) {
-    ct_semantics_ct_OwnRows_own_obj()->host = h;
-    ct_semantics_ct_OwnRows_own_state()->method = ct_source_InternNs_intern((method ? method : ""));
-    ct_semantics_ct_OwnRows_own_state()->recv = ct_source_InternNs_intern((recv ? recv : ""));
-    return (ct_semantics_ct_OwnRows_own_state()->method && ct_semantics_ct_OwnRows_own_state()->recv);
+    ct_semantics_OwnRows_own_obj()->host = h;
+    ct_semantics_OwnRows_own_state()->method = ct_source_InternNs_intern((method ? method : ""));
+    ct_semantics_OwnRows_own_state()->recv = ct_source_InternNs_intern((recv ? recv : ""));
+    return (ct_semantics_OwnRows_own_state()->method && ct_semantics_OwnRows_own_state()->recv);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:567 */
 void ct_semantics_ct_OwnSession_sb_clear(struct semantics_ct_OwnHost * h) {
-    ct_semantics_ct_OwnRows_own_obj()->host = h;
-    ct_semantics_ct_OwnRows_own_state()->method = "";
-    ct_semantics_ct_OwnRows_own_state()->recv = "";
+    ct_semantics_OwnRows_own_obj()->host = h;
+    ct_semantics_OwnRows_own_state()->method = "";
+    ct_semantics_OwnRows_own_state()->recv = "";
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:576 */
 void ct_semantics_ct_OwnSession_sb_reset(struct semantics_ct_OwnHost * h) {
     (void)(h);
-    ct_semantics_ct_OwnRows_sb_rows_clear();
+    ct_semantics_OwnRows_sb_rows_clear();
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:584 */
@@ -2388,11 +2388,11 @@ int ct_semantics_ct_OwnText_sb_is_tparam(struct semantics_ct_OwnHost * h, const 
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:683 */
-int ct_semantics_ct_OwnFind_sb_lfind(struct semantics_ct_OwnHost * h, const char * name) {
+int ct_semantics_OwnFind_sb_lfind(struct semantics_ct_OwnHost * h, const char * name) {
     (void)(h);
     int i;
-    for (i = (ct_semantics_ct_OwnRows_sb_local_len() - 1); i >= 0; i--)     {
-        if (strcmp(ct_semantics_ct_OwnRows_sb_local_at(i)->name, name) == 0)         {
+    for (i = (ct_semantics_OwnRows_sb_local_len() - 1); i >= 0; i--)     {
+        if (strcmp(ct_semantics_OwnRows_sb_local_at(i)->name, name) == 0)         {
             return i;
         }
     }
@@ -2412,55 +2412,55 @@ const char * ct_semantics_ct_OwnText_sb_raw_text(struct semantics_ct_OwnHost * h
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:944 */
 int ct_semantics_OwnRecHost_sb_expr_is_zero(struct semantics_ct_OwnHost * h, int e) {
-    struct semantics_ct_OwnPlanner * pl = ct_semantics_ct_OwnPlanner_get();
+    struct semantics_OwnPlanner * pl = ct_semantics_OwnPlanner_get();
     return pl->__semantics_ownrec_vptr->sb_expr_is_zero(pl, h, e);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:950 */
 const char * ct_semantics_OwnRecHost_sb_expr_type_text(struct semantics_ct_OwnHost * h, int n) {
-    struct semantics_ct_OwnPlanner * pl = ct_semantics_ct_OwnPlanner_get();
+    struct semantics_OwnPlanner * pl = ct_semantics_OwnPlanner_get();
     return pl->__semantics_ownrec_vptr->sb_expr_type_text(pl, h, n);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:956 */
 int ct_semantics_OwnRecHost_sb_ret_place_unsafe(struct semantics_ct_OwnHost * h, int n) {
-    struct semantics_ct_OwnPlanner * pl = ct_semantics_ct_OwnPlanner_get();
+    struct semantics_OwnPlanner * pl = ct_semantics_OwnPlanner_get();
     return pl->__semantics_ownrec_vptr->sb_ret_place_unsafe(pl, h, n);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:962 */
 int ct_semantics_OwnRecHost_sb_rhs_fresh(struct semantics_ct_OwnHost * h, int n) {
-    struct semantics_ct_OwnPlanner * pl = ct_semantics_ct_OwnPlanner_get();
+    struct semantics_OwnPlanner * pl = ct_semantics_OwnPlanner_get();
     return pl->__semantics_ownrec_vptr->sb_rhs_fresh(pl, h, n);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:968 */
 int ct_semantics_OwnRecHost_sb_rhs_place(struct semantics_ct_OwnHost * h, int n) {
-    struct semantics_ct_OwnPlanner * pl = ct_semantics_ct_OwnPlanner_get();
+    struct semantics_OwnPlanner * pl = ct_semantics_OwnPlanner_get();
     return pl->__semantics_ownrec_vptr->sb_rhs_place(pl, h, n);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:974 */
 int ct_semantics_OwnRecHost_adt_owns(struct semantics_ct_OwnHost * h, int adi, int depth) {
-    struct semantics_ct_OwnPlanner * pl = ct_semantics_ct_OwnPlanner_get();
+    struct semantics_OwnPlanner * pl = ct_semantics_OwnPlanner_get();
     return pl->__semantics_ownrec_vptr->adt_owns(pl, h, adi, depth);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:980 */
 int ct_semantics_OwnRecHost_adt_own_kind(struct semantics_ct_OwnHost * h, const char * type, int depth) {
-    struct semantics_ct_OwnPlanner * pl = ct_semantics_ct_OwnPlanner_get();
+    struct semantics_OwnPlanner * pl = ct_semantics_OwnPlanner_get();
     return pl->__semantics_ownrec_vptr->adt_own_kind(pl, h, type, depth);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:989 */
 int ct_semantics_ct_OwnText_sb_container_view(const char * method) {
-    if ((!ct_semantics_ct_OwnRows_own_state()->recv[0]))     {
+    if ((!ct_semantics_OwnRows_own_state()->recv[0]))     {
         return 0;
     }
-    if (((strncmp(ct_semantics_ct_OwnRows_own_state()->recv, "Vec_", 4) != 0) && (strncmp(ct_semantics_ct_OwnRows_own_state()->recv, "Map_", 4) != 0)))     {
+    if (((strncmp(ct_semantics_OwnRows_own_state()->recv, "Vec_", 4) != 0) && (strncmp(ct_semantics_OwnRows_own_state()->recv, "Map_", 4) != 0)))     {
         return 0;
     }
-    return (strcmp(ct_semantics_ct_OwnRows_own_state()->method, method) == 0);
+    return (strcmp(ct_semantics_OwnRows_own_state()->method, method) == 0);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1002 */
@@ -2509,11 +2509,11 @@ const char * ct_semantics_ct_OwnText_sb_life_prefix_text(struct semantics_ct_Own
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1036 */
-int ct_semantics_ct_OwnFind_sb_find(struct semantics_ct_OwnHost * h, const char * name) {
+int ct_semantics_OwnFind_sb_find(struct semantics_ct_OwnHost * h, const char * name) {
     (void)(h);
     int i;
-    for (i = (ct_semantics_ct_OwnRows_sb_live_len() - 1); i >= 0; i--)     {
-        if (strcmp(ct_semantics_ct_OwnRows_sb_live_at(i)->name, name) == 0)         {
+    for (i = (ct_semantics_OwnRows_sb_live_len() - 1); i >= 0; i--)     {
+        if (strcmp(ct_semantics_OwnRows_sb_live_at(i)->name, name) == 0)         {
             return i;
         }
     }
@@ -2521,14 +2521,14 @@ int ct_semantics_ct_OwnFind_sb_find(struct semantics_ct_OwnHost * h, const char 
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1047 */
-int ct_semantics_ct_OwnRet_sb_ret_move(struct semantics_ct_OwnHost * h, int e) {
+int ct_semantics_OwnRet_sb_ret_move(struct semantics_ct_OwnHost * h, int e) {
     if (e < 0)     {
         return (-1);
     }
     if ((*ct_ast_Arena_node(h->arena, e)).kind != N_VAR)     {
         return (-1);
     }
-    return ct_semantics_ct_OwnFind_sb_find(h, (*ct_ast_Arena_node(h->arena, e)).text2);
+    return ct_semantics_OwnFind_sb_find(h, (*ct_ast_Arena_node(h->arena, e)).text2);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1056 */
@@ -2574,8 +2574,8 @@ int ct_semantics_ct_OwnType_sb_value_type_owns(struct semantics_ct_OwnHost * h, 
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1092 */
-int ct_semantics_ct_OwnPlanner_own_decide(struct semantics_ct_OwnPlanner *self, int node, int ctx) {
-    struct semantics_ct_OwnPlanner *_self = self;
+int ct_semantics_OwnPlanner_own_decide(struct semantics_OwnPlanner *self, int node, int ctx) {
+    struct semantics_OwnPlanner *_self = self;
     struct semantics_ct_OwnHost * h = _self->host;
     int srk;
     int smove;
@@ -2589,8 +2589,8 @@ int ct_semantics_ct_OwnPlanner_own_decide(struct semantics_ct_OwnPlanner *self, 
         return 0;
     }
     srk = ((ct_semantics_ct_OwnType_sb_value_type_owns(h, (*h->cur_ret)) && ct_semantics_ct_OwnText_sb_life_prefix_text(h, (*h->cur_ret))) ? 1 : 0);
-    smove = (srk ? ct_semantics_ct_OwnRet_sb_ret_move(h, (*ct_ast_Arena_node(h->arena, node)).a) : (-1));
-    if (((smove >= 0) && (!ct_semantics_ct_OwnRows_sb_live_at(smove)->own)))     {
+    smove = (srk ? ct_semantics_OwnRet_sb_ret_move(h, (*ct_ast_Arena_node(h->arena, node)).a) : (-1));
+    if (((smove >= 0) && (!ct_semantics_OwnRows_sb_live_at(smove)->own)))     {
         smove = (-1);
     }
     sretain = (((srk && ((*ct_ast_Arena_node(h->arena, node)).a >= 0)) && (smove < 0)) && ((((*ct_ast_Arena_node(h->arena, node)).sflags & 2) != 0) || (!ct_semantics_OwnRecHost_sb_rhs_fresh(h, (*ct_ast_Arena_node(h->arena, node)).a))));
@@ -2603,8 +2603,8 @@ int ct_semantics_ct_OwnPlanner_own_decide(struct semantics_ct_OwnPlanner *self, 
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1117 */
-int ct_semantics_ct_OwnPlanner_own_move_index(struct semantics_ct_OwnPlanner *self) {
-    struct semantics_ct_OwnPlanner *_self = self;
+int ct_semantics_OwnPlanner_own_move_index(struct semantics_OwnPlanner *self) {
+    struct semantics_OwnPlanner *_self = self;
     return _self->ret_move;
 }
 
@@ -2612,8 +2612,8 @@ int ct_semantics_ct_OwnPlanner_own_move_index(struct semantics_ct_OwnPlanner *se
 int ct_semantics_ct_OwnSession_sb_funcbody_take(struct semantics_ct_OwnHost * h) {
     int v;
     (void)(h);
-    v = ct_semantics_ct_OwnRows_own_state()->pending;
-    ct_semantics_ct_OwnRows_own_state()->pending = 0;
+    v = ct_semantics_OwnRows_own_state()->pending;
+    ct_semantics_OwnRows_own_state()->pending = 0;
     return v;
 }
 
@@ -2621,9 +2621,9 @@ int ct_semantics_ct_OwnSession_sb_funcbody_take(struct semantics_ct_OwnHost * h)
 int ct_semantics_ct_OwnSession_sb_branch_hold_take(struct semantics_ct_OwnHost * h) {
     int v;
     (void)(h);
-    v = (ct_semantics_ct_OwnRows_own_state()->branch_hold == (ct_semantics_ct_OwnRows_sb_block_len() + 1));
+    v = (ct_semantics_OwnRows_own_state()->branch_hold == (ct_semantics_OwnRows_sb_block_len() + 1));
     if (v)     {
-        ct_semantics_ct_OwnRows_own_state()->branch_hold = 0;
+        ct_semantics_OwnRows_own_state()->branch_hold = 0;
     }
     return v;
 }
@@ -2631,115 +2631,115 @@ int ct_semantics_ct_OwnSession_sb_branch_hold_take(struct semantics_ct_OwnHost *
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1147 */
 int ct_semantics_ct_OwnSession_sb_mark_n(struct semantics_ct_OwnHost * h) {
     (void)(h);
-    return ct_semantics_ct_OwnRows_sb_live_len();
+    return ct_semantics_OwnRows_sb_live_len();
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1155 */
 int ct_semantics_ct_OwnSession_sb_mark_ln(struct semantics_ct_OwnHost * h) {
     (void)(h);
-    return ct_semantics_ct_OwnRows_sb_local_len();
+    return ct_semantics_OwnRows_sb_local_len();
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1163 */
-void ct_semantics_ct_OwnBlock_sb_block_push_kind(struct semantics_ct_OwnHost * h, int save_sb, int save_l, int bk) {
+void ct_semantics_OwnBlock_sb_block_push_kind(struct semantics_ct_OwnHost * h, int save_sb, int save_l, int bk) {
     (void)(h);
-    ct_semantics_ct_OwnRowsPush_sb_block_push_row(save_sb, save_l, bk);
+    ct_semantics_OwnRowsPush_sb_block_push_row(save_sb, save_l, bk);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1172 */
-void ct_semantics_ct_OwnBlock_sb_block_push_pending(struct semantics_ct_OwnHost * h, int save_sb, int save_l) {
+void ct_semantics_OwnBlock_sb_block_push_pending(struct semantics_ct_OwnHost * h, int save_sb, int save_l) {
     int bk = 0;
-    if (ct_semantics_ct_OwnRows_own_state()->loop_pending)     {
+    if (ct_semantics_OwnRows_own_state()->loop_pending)     {
         bk = 1;
-        ct_semantics_ct_OwnRows_own_state()->loop_pending = 0;
+        ct_semantics_OwnRows_own_state()->loop_pending = 0;
     }
     else     {
-        if (ct_semantics_ct_OwnRows_own_state()->switch_pending)         {
+        if (ct_semantics_OwnRows_own_state()->switch_pending)         {
             bk = 2;
-            ct_semantics_ct_OwnRows_own_state()->switch_pending = 0;
+            ct_semantics_OwnRows_own_state()->switch_pending = 0;
         }
     }
-    ct_semantics_ct_OwnBlock_sb_block_push_kind(h, save_sb, save_l, bk);
+    ct_semantics_OwnBlock_sb_block_push_kind(h, save_sb, save_l, bk);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1182 */
-void ct_semantics_ct_OwnRet_sb_field_merge(struct semantics_ct_OwnHost * h, int keep_depth, int keep_ln) {
+void ct_semantics_OwnRet_sb_field_merge(struct semantics_ct_OwnHost * h, int keep_depth, int keep_ln) {
     int i;
     int j = 0;
     (void)(h);
-    for (i = 0; i < ct_semantics_ct_OwnRows_sb_field_len(); i++)     {
-        if (((ct_semantics_ct_OwnRows_sb_field_at(i)->owner >= keep_ln) && (ct_semantics_ct_OwnRows_sb_field_at(i)->owner >= 0)))         {
+    for (i = 0; i < ct_semantics_OwnRows_sb_field_len(); i++)     {
+        if (((ct_semantics_OwnRows_sb_field_at(i)->owner >= keep_ln) && (ct_semantics_OwnRows_sb_field_at(i)->owner >= 0)))         {
             continue;
         }
-        if (ct_semantics_ct_OwnRows_sb_field_at(i)->depth > keep_depth)         {
-            ct_semantics_ct_OwnRows_sb_field_at(i)->depth = keep_depth;
-            ct_semantics_ct_OwnRows_sb_field_at(i)->maybe = 1;
+        if (ct_semantics_OwnRows_sb_field_at(i)->depth > keep_depth)         {
+            ct_semantics_OwnRows_sb_field_at(i)->depth = keep_depth;
+            ct_semantics_OwnRows_sb_field_at(i)->maybe = 1;
         }
-        ct_semantics_ct_OwnRows_sb_field_at(j)->path = ct_semantics_ct_OwnRows_sb_field_at(i)->path;
-        ct_semantics_ct_OwnRows_sb_field_at(j)->owner = ct_semantics_ct_OwnRows_sb_field_at(i)->owner;
-        ct_semantics_ct_OwnRows_sb_field_at(j)->depth = ct_semantics_ct_OwnRows_sb_field_at(i)->depth;
-        ct_semantics_ct_OwnRows_sb_field_at(j)->maybe = ct_semantics_ct_OwnRows_sb_field_at(i)->maybe;
+        ct_semantics_OwnRows_sb_field_at(j)->path = ct_semantics_OwnRows_sb_field_at(i)->path;
+        ct_semantics_OwnRows_sb_field_at(j)->owner = ct_semantics_OwnRows_sb_field_at(i)->owner;
+        ct_semantics_OwnRows_sb_field_at(j)->depth = ct_semantics_OwnRows_sb_field_at(i)->depth;
+        ct_semantics_OwnRows_sb_field_at(j)->maybe = ct_semantics_OwnRows_sb_field_at(i)->maybe;
         j++;
     }
-    ct_semantics_ct_OwnRowsPush_sb_field_truncate(j);
+    ct_semantics_OwnRowsPush_sb_field_truncate(j);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1204 */
-void ct_semantics_ct_OwnBlock_sb_block_leave(struct semantics_ct_OwnHost * h, int save_sb, int save_l, int holdblk) {
-    ct_semantics_ct_OwnRowsPush_sb_block_pop();
-    ct_semantics_ct_OwnRowsPush_sb_live_truncate(save_sb);
-    ct_semantics_ct_OwnRowsPush_sb_local_truncate(save_l);
+void ct_semantics_OwnBlock_sb_block_leave(struct semantics_ct_OwnHost * h, int save_sb, int save_l, int holdblk) {
+    ct_semantics_OwnRowsPush_sb_block_pop();
+    ct_semantics_OwnRowsPush_sb_live_truncate(save_sb);
+    ct_semantics_OwnRowsPush_sb_local_truncate(save_l);
     if (holdblk)     {
         int i2;
         int j2 = 0;
-        for (i2 = 0; i2 < ct_semantics_ct_OwnRows_sb_field_len(); i2++)         {
-            if (((ct_semantics_ct_OwnRows_sb_field_at(i2)->owner >= save_l) && (ct_semantics_ct_OwnRows_sb_field_at(i2)->owner >= 0)))             {
+        for (i2 = 0; i2 < ct_semantics_OwnRows_sb_field_len(); i2++)         {
+            if (((ct_semantics_OwnRows_sb_field_at(i2)->owner >= save_l) && (ct_semantics_OwnRows_sb_field_at(i2)->owner >= 0)))             {
                 continue;
             }
-            ct_semantics_ct_OwnRows_sb_field_at(j2)->path = ct_semantics_ct_OwnRows_sb_field_at(i2)->path;
-            ct_semantics_ct_OwnRows_sb_field_at(j2)->owner = ct_semantics_ct_OwnRows_sb_field_at(i2)->owner;
-            ct_semantics_ct_OwnRows_sb_field_at(j2)->depth = ct_semantics_ct_OwnRows_sb_field_at(i2)->depth;
-            ct_semantics_ct_OwnRows_sb_field_at(j2)->maybe = ct_semantics_ct_OwnRows_sb_field_at(i2)->maybe;
+            ct_semantics_OwnRows_sb_field_at(j2)->path = ct_semantics_OwnRows_sb_field_at(i2)->path;
+            ct_semantics_OwnRows_sb_field_at(j2)->owner = ct_semantics_OwnRows_sb_field_at(i2)->owner;
+            ct_semantics_OwnRows_sb_field_at(j2)->depth = ct_semantics_OwnRows_sb_field_at(i2)->depth;
+            ct_semantics_OwnRows_sb_field_at(j2)->maybe = ct_semantics_OwnRows_sb_field_at(i2)->maybe;
             j2++;
         }
-        ct_semantics_ct_OwnRowsPush_sb_field_truncate(j2);
+        ct_semantics_OwnRowsPush_sb_field_truncate(j2);
     }
     else     {
-        ct_semantics_ct_OwnRet_sb_field_merge(h, ct_semantics_ct_OwnRows_sb_block_len(), save_l);
+        ct_semantics_OwnRet_sb_field_merge(h, ct_semantics_OwnRows_sb_block_len(), save_l);
     }
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1230 */
-void ct_semantics_ct_OwnBlock_sb_block_leave_plain(struct semantics_ct_OwnHost * h, int save_sb, int save_l) {
-    ct_semantics_ct_OwnRowsPush_sb_live_truncate(save_sb);
-    ct_semantics_ct_OwnRowsPush_sb_local_truncate(save_l);
-    ct_semantics_ct_OwnRowsPush_sb_block_pop();
-    ct_semantics_ct_OwnRet_sb_field_merge(h, ct_semantics_ct_OwnRows_sb_block_len(), save_l);
+void ct_semantics_OwnBlock_sb_block_leave_plain(struct semantics_ct_OwnHost * h, int save_sb, int save_l) {
+    ct_semantics_OwnRowsPush_sb_live_truncate(save_sb);
+    ct_semantics_OwnRowsPush_sb_local_truncate(save_l);
+    ct_semantics_OwnRowsPush_sb_block_pop();
+    ct_semantics_OwnRet_sb_field_merge(h, ct_semantics_OwnRows_sb_block_len(), save_l);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1240 */
-void ct_semantics_ct_OwnBlock_sb_loop_pending(struct semantics_ct_OwnHost * h, int v) {
+void ct_semantics_OwnBlock_sb_loop_pending(struct semantics_ct_OwnHost * h, int v) {
     (void)(h);
-    ct_semantics_ct_OwnRows_own_state()->loop_pending = v;
+    ct_semantics_OwnRows_own_state()->loop_pending = v;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1248 */
-void ct_semantics_ct_OwnBlock_sb_switch_pending(struct semantics_ct_OwnHost * h, int v) {
+void ct_semantics_OwnBlock_sb_switch_pending(struct semantics_ct_OwnHost * h, int v) {
     (void)(h);
-    ct_semantics_ct_OwnRows_own_state()->switch_pending = v;
+    ct_semantics_OwnRows_own_state()->switch_pending = v;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1256 */
-int ct_semantics_ct_OwnBlock_sb_branch_hold_next(struct semantics_ct_OwnHost * h) {
+int ct_semantics_OwnBlock_sb_branch_hold_next(struct semantics_ct_OwnHost * h) {
     (void)(h);
-    ct_semantics_ct_OwnRows_own_state()->branch_hold = (ct_semantics_ct_OwnRows_sb_block_len() + 1);
-    return ct_semantics_ct_OwnRows_own_state()->branch_hold;
+    ct_semantics_OwnRows_own_state()->branch_hold = (ct_semantics_OwnRows_sb_block_len() + 1);
+    return ct_semantics_OwnRows_own_state()->branch_hold;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1265 */
-void ct_semantics_ct_OwnBlock_sb_branch_hold(struct semantics_ct_OwnHost * h, int v) {
+void ct_semantics_OwnBlock_sb_branch_hold(struct semantics_ct_OwnHost * h, int v) {
     (void)(h);
-    ct_semantics_ct_OwnRows_own_state()->branch_hold = v;
+    ct_semantics_OwnRows_own_state()->branch_hold = v;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1273 */
@@ -2750,40 +2750,40 @@ int ct_semantics_ct_OwnSession_sb_method_begin(struct semantics_ct_OwnHost * h, 
     if ((!m))     {
         return 0;
     }
-    ct_semantics_ct_OwnRows_own_state()->method = m;
-    ct_semantics_ct_OwnRows_own_state()->recv = "";
-    ct_semantics_ct_OwnRows_own_state()->pending = 1;
+    ct_semantics_OwnRows_own_state()->method = m;
+    ct_semantics_OwnRows_own_state()->recv = "";
+    ct_semantics_OwnRows_own_state()->pending = 1;
     return 1;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1287 */
 int ct_semantics_ct_OwnSession_sb_live_count(struct semantics_ct_OwnHost * h) {
     (void)(h);
-    return ct_semantics_ct_OwnRows_sb_live_len();
+    return ct_semantics_OwnRows_sb_live_len();
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1295 */
 int ct_semantics_ct_OwnSession_sb_own_row(struct semantics_ct_OwnHost * h, int i) {
     (void)(h);
-    return ct_semantics_ct_OwnRows_sb_live_at(i)->own;
+    return ct_semantics_OwnRows_sb_live_at(i)->own;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1303 */
 void ct_semantics_ct_OwnSession_sb_own_row_set(struct semantics_ct_OwnHost * h, int i, int v) {
     (void)(h);
-    ct_semantics_ct_OwnRows_sb_live_at(i)->own = v;
+    ct_semantics_OwnRows_sb_live_at(i)->own = v;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1311 */
 int ct_semantics_ct_OwnSession_sb_adrop_row(struct semantics_ct_OwnHost * h, int i) {
     (void)(h);
-    return ct_semantics_ct_OwnRows_sb_live_at(i)->adrop;
+    return ct_semantics_OwnRows_sb_live_at(i)->adrop;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1319 */
-const char * ct_semantics_ct_OwnBlock_sb_ltype_row(struct semantics_ct_OwnHost * h, int i) {
+const char * ct_semantics_OwnBlock_sb_ltype_row(struct semantics_ct_OwnHost * h, int i) {
     (void)(h);
-    return ct_semantics_ct_OwnRows_sb_local_at(i)->type;
+    return ct_semantics_OwnRows_sb_local_at(i)->type;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1327 */
@@ -2792,9 +2792,9 @@ void ct_semantics_ct_OwnType_sb_autodrop_clear_name(struct semantics_ct_OwnHost 
     if (((!name) || (!name[0])))     {
         return;
     }
-    i = ct_semantics_ct_OwnFind_sb_find(h, name);
-    if (((i >= 0) && ct_semantics_ct_OwnRows_sb_live_at(i)->adrop))     {
-        ct_semantics_ct_OwnRows_sb_live_at(i)->own = 0;
+    i = ct_semantics_OwnFind_sb_find(h, name);
+    if (((i >= 0) && ct_semantics_OwnRows_sb_live_at(i)->adrop))     {
+        ct_semantics_OwnRows_sb_live_at(i)->own = 0;
     }
 }
 
@@ -2804,12 +2804,12 @@ void ct_semantics_ct_OwnType_sb_autodrop_mark_expr(struct semantics_ct_OwnHost *
     if (expr < 0)     {
         return;
     }
-    for (i = (ct_semantics_ct_OwnRows_sb_live_len() - 1); i >= 0; i--)     {
-        if (((!ct_semantics_ct_OwnRows_sb_live_at(i)->adrop) || (!ct_semantics_ct_OwnRows_sb_live_at(i)->own)))         {
+    for (i = (ct_semantics_OwnRows_sb_live_len() - 1); i >= 0; i--)     {
+        if (((!ct_semantics_OwnRows_sb_live_at(i)->adrop) || (!ct_semantics_OwnRows_sb_live_at(i)->own)))         {
             continue;
         }
-        if (h->node_mentions(h->ctx, expr, ct_semantics_ct_OwnRows_sb_live_at(i)->name))         {
-            ct_semantics_ct_OwnRows_sb_live_at(i)->own = 0;
+        if (h->node_mentions(h->ctx, expr, ct_semantics_OwnRows_sb_live_at(i)->name))         {
+            ct_semantics_OwnRows_sb_live_at(i)->own = 0;
         }
     }
 }
@@ -2830,7 +2830,7 @@ int ct_semantics_ct_OwnText_sb_field_key(struct semantics_ct_OwnHost * h, int lh
     }
     (*base) = (*ct_ast_Arena_node(h->arena, b)).text2;
     (*field) = (*ct_ast_Arena_node(h->arena, lhs)).text2;
-    vi = ct_semantics_ct_OwnFind_sb_lfind(h, (*base));
+    vi = ct_semantics_OwnFind_sb_lfind(h, (*base));
     if (vi >= 0)     {
         (*owner) = vi;
         return 1;
@@ -2846,17 +2846,17 @@ int ct_semantics_ct_OwnText_sb_field_key(struct semantics_ct_OwnHost * h, int lh
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1381 */
-int ct_semantics_ct_OwnRet_sb_field_loop_unsafe(struct semantics_ct_OwnHost * h, int owner) {
+int ct_semantics_OwnRet_sb_field_loop_unsafe(struct semantics_ct_OwnHost * h, int owner) {
     int i;
     (void)(h);
     if (owner < 0)     {
         return 0;
     }
-    for (i = (ct_semantics_ct_OwnRows_sb_block_len() - 1); i >= 0; i--)     {
-        if (ct_semantics_ct_OwnRows_sb_block_at(i)->kind != 1)         {
+    for (i = (ct_semantics_OwnRows_sb_block_len() - 1); i >= 0; i--)     {
+        if (ct_semantics_OwnRows_sb_block_at(i)->kind != 1)         {
             continue;
         }
-        if (owner < ct_semantics_ct_OwnRows_sb_block_at(i)->lblk)         {
+        if (owner < ct_semantics_OwnRows_sb_block_at(i)->lblk)         {
             return 1;
         }
     }
@@ -2876,11 +2876,11 @@ int ct_semantics_ct_OwnText_sb_path_is(const char * path, const char * base, con
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1409 */
-int ct_semantics_ct_OwnRowsPush_sb_field_find(struct semantics_ct_OwnHost * h, int owner, const char * base, const char * field) {
+int ct_semantics_OwnRowsPush_sb_field_find(struct semantics_ct_OwnHost * h, int owner, const char * base, const char * field) {
     int i;
     (void)(h);
-    for (i = (ct_semantics_ct_OwnRows_sb_field_len() - 1); i >= 0; i--)     {
-        if (((ct_semantics_ct_OwnRows_sb_field_at(i)->owner == owner) && ct_semantics_ct_OwnText_sb_path_is(ct_semantics_ct_OwnRows_sb_field_at(i)->path, base, field)))         {
+    for (i = (ct_semantics_OwnRows_sb_field_len() - 1); i >= 0; i--)     {
+        if (((ct_semantics_OwnRows_sb_field_at(i)->owner == owner) && ct_semantics_ct_OwnText_sb_path_is(ct_semantics_OwnRows_sb_field_at(i)->path, base, field)))         {
             return i;
         }
     }
@@ -2888,14 +2888,14 @@ int ct_semantics_ct_OwnRowsPush_sb_field_find(struct semantics_ct_OwnHost * h, i
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1420 */
-void ct_semantics_ct_OwnRet_sb_field_mark(struct semantics_ct_OwnHost * h, const char * base, const char * field, int owner) {
+void ct_semantics_OwnRet_sb_field_mark(struct semantics_ct_OwnHost * h, const char * base, const char * field, int owner) {
     int i;
     const char * want;
-    i = ct_semantics_ct_OwnRowsPush_sb_field_find(h, owner, base, field);
+    i = ct_semantics_OwnRowsPush_sb_field_find(h, owner, base, field);
     if (i >= 0)     {
-        if ((ct_semantics_ct_OwnRows_sb_field_at(i)->maybe || (ct_semantics_ct_OwnRows_sb_field_at(i)->depth > ct_semantics_ct_OwnRows_sb_block_len())))         {
-            ct_semantics_ct_OwnRows_sb_field_at(i)->depth = ct_semantics_ct_OwnRows_sb_block_len();
-            ct_semantics_ct_OwnRows_sb_field_at(i)->maybe = 0;
+        if ((ct_semantics_OwnRows_sb_field_at(i)->maybe || (ct_semantics_OwnRows_sb_field_at(i)->depth > ct_semantics_OwnRows_sb_block_len())))         {
+            ct_semantics_OwnRows_sb_field_at(i)->depth = ct_semantics_OwnRows_sb_block_len();
+            ct_semantics_OwnRows_sb_field_at(i)->maybe = 0;
         }
         return;
     }
@@ -2904,22 +2904,22 @@ void ct_semantics_ct_OwnRet_sb_field_mark(struct semantics_ct_OwnHost * h, const
     if ((!want))     {
         return;
     }
-    ct_semantics_ct_OwnRowsPush_sb_field_push(want, owner, ct_semantics_ct_OwnRows_sb_block_len(), 0);
+    ct_semantics_OwnRowsPush_sb_field_push(want, owner, ct_semantics_OwnRows_sb_block_len(), 0);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1442 */
-int ct_semantics_ct_OwnRet_sb_field_state(struct semantics_ct_OwnHost * h, int owner, const char * base, const char * field, int * maybe) {
-    int i = ct_semantics_ct_OwnRowsPush_sb_field_find(h, owner, base, field);
+int ct_semantics_OwnRet_sb_field_state(struct semantics_ct_OwnHost * h, int owner, const char * base, const char * field, int * maybe) {
+    int i = ct_semantics_OwnRowsPush_sb_field_find(h, owner, base, field);
     (*maybe) = 0;
     if (i < 0)     {
         return (-1);
     }
-    (*maybe) = (ct_semantics_ct_OwnRows_sb_field_at(i)->maybe || (ct_semantics_ct_OwnRows_sb_field_at(i)->depth > ct_semantics_ct_OwnRows_sb_block_len()));
+    (*maybe) = (ct_semantics_OwnRows_sb_field_at(i)->maybe || (ct_semantics_OwnRows_sb_field_at(i)->depth > ct_semantics_OwnRows_sb_block_len()));
     return i;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1453 */
-int ct_semantics_ct_OwnFind_sb_is_place(struct semantics_ct_OwnHost * h, int n) {
+int ct_semantics_OwnFind_sb_is_place(struct semantics_ct_OwnHost * h, int n) {
     int k;
     if (n < 0)     {
         return 0;
@@ -3038,7 +3038,7 @@ const char * ct_semantics_ct_OwnType_sb_value_drop_base(struct semantics_ct_OwnH
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1550 */
-int ct_semantics_ct_OwnDecl_sb_emit_value_drop(struct semantics_ct_OwnHost * h, const char * name, const char * type, int ind) {
+int ct_semantics_OwnDecl_sb_emit_value_drop(struct semantics_ct_OwnHost * h, const char * name, const char * type, int ind) {
     const char * base = ct_semantics_ct_OwnType_sb_value_drop_base(h, type);
     if ((!base))     {
         return 0;
@@ -3049,28 +3049,28 @@ int ct_semantics_ct_OwnDecl_sb_emit_value_drop(struct semantics_ct_OwnHost * h, 
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1563 */
-int ct_semantics_ct_OwnDecl_sb_value_drop_from(struct semantics_ct_OwnHost * h, int base, int ind) {
+int ct_semantics_OwnDecl_sb_value_drop_from(struct semantics_ct_OwnHost * h, int base, int ind) {
     int i;
     if (base < 0)     {
         base = 0;
     }
-    for (i = (ct_semantics_ct_OwnRows_sb_live_len() - 1); i >= base; i--)     {
-        if ((!ct_semantics_ct_OwnRows_sb_live_at(i)->own))         {
+    for (i = (ct_semantics_OwnRows_sb_live_len() - 1); i >= base; i--)     {
+        if ((!ct_semantics_OwnRows_sb_live_at(i)->own))         {
             continue;
         }
-        (void)(ct_semantics_ct_OwnDecl_sb_emit_value_drop(h, ct_semantics_ct_OwnRows_sb_live_at(i)->name, ct_semantics_ct_OwnRows_sb_live_at(i)->type, ind));
+        (void)(ct_semantics_OwnDecl_sb_emit_value_drop(h, ct_semantics_OwnRows_sb_live_at(i)->name, ct_semantics_OwnRows_sb_live_at(i)->type, ind));
     }
     return 0;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1578 */
-int ct_semantics_ct_OwnDecl_sb_has_value_drop(struct semantics_ct_OwnHost * h) {
+int ct_semantics_OwnDecl_sb_has_value_drop(struct semantics_ct_OwnHost * h) {
     int i;
-    for (i = 0; i < ct_semantics_ct_OwnRows_sb_live_len(); i++)     {
-        if ((!ct_semantics_ct_OwnRows_sb_live_at(i)->own))         {
+    for (i = 0; i < ct_semantics_OwnRows_sb_live_len(); i++)     {
+        if ((!ct_semantics_OwnRows_sb_live_at(i)->own))         {
             continue;
         }
-        if (ct_semantics_ct_OwnType_sb_value_drop_base(h, ct_semantics_ct_OwnRows_sb_live_at(i)->type))         {
+        if (ct_semantics_ct_OwnType_sb_value_drop_base(h, ct_semantics_OwnRows_sb_live_at(i)->type))         {
             return 1;
         }
     }
@@ -3078,19 +3078,19 @@ int ct_semantics_ct_OwnDecl_sb_has_value_drop(struct semantics_ct_OwnHost * h) {
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1591 */
-int ct_semantics_ct_OwnDecl_sb_value_drop_mentions(struct semantics_ct_OwnHost * h, int expr) {
+int ct_semantics_OwnDecl_sb_value_drop_mentions(struct semantics_ct_OwnHost * h, int expr) {
     int i;
     if (expr < 0)     {
         return 0;
     }
-    for (i = 0; i < ct_semantics_ct_OwnRows_sb_live_len(); i++)     {
-        if ((!ct_semantics_ct_OwnRows_sb_live_at(i)->own))         {
+    for (i = 0; i < ct_semantics_OwnRows_sb_live_len(); i++)     {
+        if ((!ct_semantics_OwnRows_sb_live_at(i)->own))         {
             continue;
         }
-        if ((!ct_semantics_ct_OwnType_sb_value_drop_base(h, ct_semantics_ct_OwnRows_sb_live_at(i)->type)))         {
+        if ((!ct_semantics_ct_OwnType_sb_value_drop_base(h, ct_semantics_OwnRows_sb_live_at(i)->type)))         {
             continue;
         }
-        if (h->node_mentions(h->ctx, expr, ct_semantics_ct_OwnRows_sb_live_at(i)->name))         {
+        if (h->node_mentions(h->ctx, expr, ct_semantics_OwnRows_sb_live_at(i)->name))         {
             return 1;
         }
     }
@@ -3098,7 +3098,7 @@ int ct_semantics_ct_OwnDecl_sb_value_drop_mentions(struct semantics_ct_OwnHost *
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1608 */
-int ct_semantics_ct_OwnDecl_sb_value_drop_suppress_place(struct semantics_ct_OwnHost * h, int expr) {
+int ct_semantics_OwnDecl_sb_value_drop_suppress_place(struct semantics_ct_OwnHost * h, int expr) {
     int root;
     int k;
     int i;
@@ -3120,22 +3120,22 @@ int ct_semantics_ct_OwnDecl_sb_value_drop_suppress_place(struct semantics_ct_Own
     if (((k != N_VAR) || (!(*ct_ast_Arena_node(h->arena, root)).text2)))     {
         return 0;
     }
-    for (i = (ct_semantics_ct_OwnRows_sb_live_len() - 1); i >= 0; i--)     {
-        if ((!ct_semantics_ct_OwnRows_sb_live_at(i)->own))         {
+    for (i = (ct_semantics_OwnRows_sb_live_len() - 1); i >= 0; i--)     {
+        if ((!ct_semantics_OwnRows_sb_live_at(i)->own))         {
             continue;
         }
-        if ((!ct_semantics_ct_OwnType_sb_value_drop_base(h, ct_semantics_ct_OwnRows_sb_live_at(i)->type)))         {
+        if ((!ct_semantics_ct_OwnType_sb_value_drop_base(h, ct_semantics_OwnRows_sb_live_at(i)->type)))         {
             continue;
         }
-        if (strcmp(ct_semantics_ct_OwnRows_sb_live_at(i)->name, (*ct_ast_Arena_node(h->arena, root)).text2) == 0)         {
-            ct_semantics_ct_OwnRows_sb_live_at(i)->own = 0;
+        if (strcmp(ct_semantics_OwnRows_sb_live_at(i)->name, (*ct_ast_Arena_node(h->arena, root)).text2) == 0)         {
+            ct_semantics_OwnRows_sb_live_at(i)->own = 0;
         }
     }
     return 0;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1634 */
-int ct_semantics_ct_OwnDecl_sb_assign(struct semantics_ct_OwnHost * h, int n, int ind) {
+int ct_semantics_OwnDecl_sb_assign(struct semantics_ct_OwnHost * h, int n, int ind) {
     const char * t;
     const char * fbase;
     const char * ffield;
@@ -3187,7 +3187,7 @@ int ct_semantics_ct_OwnDecl_sb_assign(struct semantics_ct_OwnHost * h, int n, in
     if (((((((k != N_VAR) && (k != N_MEMBER)) && (k != N_ARROW)) && (k != N_INDEX)) && (k != N_DEREF)) && (k != N_SLICE_INDEX)))     {
         return 0;
     }
-    ct_semantics_ct_OwnRows_own_state()->hitparam = 0;
+    ct_semantics_OwnRows_own_state()->hitparam = 0;
     t = ct_semantics_OwnRecHost_sb_expr_type_text(h, lhs);
     if ((!t))     {
         if ((!((k == N_VAR) && (*ct_ast_Arena_node(h->arena, n)).text[0])))         {
@@ -3203,7 +3203,7 @@ int ct_semantics_ct_OwnDecl_sb_assign(struct semantics_ct_OwnHost * h, int n, in
             return 0;
         }
     }
-    if (ct_semantics_ct_OwnRows_own_state()->hitparam)     {
+    if (ct_semantics_OwnRows_own_state()->hitparam)     {
         return 0;
     }
     pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(h, t);
@@ -3220,24 +3220,24 @@ int ct_semantics_ct_OwnDecl_sb_assign(struct semantics_ct_OwnHost * h, int n, in
     if (h->emit_hoists(h->ctx, ind) != 0)     {
         return (-1);
     }
-    idx = ((k == N_VAR) ? ct_semantics_ct_OwnFind_sb_find(h, (*ct_ast_Arena_node(h->arena, lhs)).text2) : (-1));
+    idx = ((k == N_VAR) ? ct_semantics_OwnFind_sb_find(h, (*ct_ast_Arena_node(h->arena, lhs)).text2) : (-1));
     param_own = ((k == N_VAR) && (((*ct_ast_Arena_node(h->arena, lhs)).aux == 2) || ((*ct_ast_Arena_node(h->arena, lhs)).aux == 3)));
     borrowed = (((*ct_ast_Arena_node(h->arena, n)).sflags & 2) ? 1 : 0);
     if (k != N_VAR)     {
-        wrap = (borrowed || ct_semantics_ct_OwnFind_sb_is_place(h, rhs));
+        wrap = (borrowed || ct_semantics_OwnFind_sb_is_place(h, rhs));
     }
     else     {
-        wrap = ((!borrowed) && ct_semantics_ct_OwnFind_sb_is_place(h, rhs));
+        wrap = ((!borrowed) && ct_semantics_OwnFind_sb_is_place(h, rhs));
     }
-    needsrc = (wrap && (!ct_semantics_ct_OwnFind_sb_is_place(h, rhs)));
-    release_old = ((((idx >= 0) && ct_semantics_ct_OwnRows_sb_live_at(idx)->own) && (!borrowed)) || param_own);
+    needsrc = (wrap && (!ct_semantics_OwnFind_sb_is_place(h, rhs)));
+    release_old = ((((idx >= 0) && ct_semantics_OwnRows_sb_live_at(idx)->own) && (!borrowed)) || param_own);
     fbase = "";
     ffield = "";
     fowner = (-1);
     if ((((!borrowed) && (k == N_MEMBER)) && ct_semantics_ct_OwnText_sb_field_key(h, lhs, (&fbase), (&ffield), (&fowner))))     {
         int maybe = 0;
-        int st = ct_semantics_ct_OwnRet_sb_field_state(h, fowner, fbase, ffield, (&maybe));
-        if (((fowner >= 0) && (maybe || ((st < 0) && ct_semantics_ct_OwnRet_sb_field_loop_unsafe(h, fowner)))))         {
+        int st = ct_semantics_OwnRet_sb_field_state(h, fowner, fbase, ffield, (&maybe));
+        if (((fowner >= 0) && (maybe || ((st < 0) && ct_semantics_OwnRet_sb_field_loop_unsafe(h, fowner)))))         {
             const char * fmsg;
             fmsg = ct_source_ct_scratch_fmt("field '%s.%s' may be undefined before this assignment;"" the compiler cannot release the old owning value safely"" (initialise the struct with '{ 0 }', or release it explicitly)", fbase, ffield);
             return h->fail_from(h->ctx, n, fmsg);
@@ -3294,16 +3294,16 @@ int ct_semantics_ct_OwnDecl_sb_assign(struct semantics_ct_OwnHost * h, int n, in
     }
     fputs("}\n", (*h->out));
     if (idx >= 0)     {
-        ct_semantics_ct_OwnRows_sb_live_at(idx)->own = (borrowed ? 0 : 1);
+        ct_semantics_OwnRows_sb_live_at(idx)->own = (borrowed ? 0 : 1);
     }
     if ((((k == N_MEMBER) || (k == N_ARROW)) && fbase[0]))     {
-        ct_semantics_ct_OwnRet_sb_field_mark(h, fbase, ffield, fowner);
+        ct_semantics_OwnRet_sb_field_mark(h, fbase, ffield, fowner);
     }
     return 1;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1800 */
-int ct_semantics_ct_OwnDecl_sb_raw_zero_init(struct semantics_ct_OwnHost * h, int init) {
+int ct_semantics_OwnDecl_sb_raw_zero_init(struct semantics_ct_OwnHost * h, int init) {
     const char * t;
     t = ct_semantics_ct_OwnText_sb_raw_text(h, init);
     if ((!t))     {
@@ -3337,7 +3337,7 @@ int ct_semantics_ct_OwnDecl_sb_raw_zero_init(struct semantics_ct_OwnHost * h, in
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1829 */
-void ct_semantics_ct_OwnDecl_sb_lpush(struct semantics_ct_OwnHost * h, const char * name, const char * type) {
+void ct_semantics_OwnDecl_sb_lpush(struct semantics_ct_OwnHost * h, const char * name, const char * type) {
     (void)(h);
     const char * pname;
     const char * ptype;
@@ -3346,11 +3346,11 @@ void ct_semantics_ct_OwnDecl_sb_lpush(struct semantics_ct_OwnHost * h, const cha
     if (((!pname) || (!ptype)))     {
         return;
     }
-    ct_semantics_ct_OwnRowsPush_sb_local_push(pname, ptype);
+    ct_semantics_OwnRowsPush_sb_local_push(pname, ptype);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1841 */
-void ct_semantics_ct_OwnDecl_sb_mark_aggregate(struct semantics_ct_OwnHost * h, int decl) {
+void ct_semantics_OwnDecl_sb_mark_aggregate(struct semantics_ct_OwnHost * h, int decl) {
     const char * tp = (*ct_ast_Arena_node(h->arena, decl)).text;
     const char * txt;
     int si;
@@ -3384,7 +3384,7 @@ void ct_semantics_ct_OwnDecl_sb_mark_aggregate(struct semantics_ct_OwnHost * h, 
     if (si < 0)     {
         return;
     }
-    owner = (ct_semantics_ct_OwnRows_sb_local_len() - 1);
+    owner = (ct_semantics_OwnRows_sb_local_len() - 1);
     if (owner < 0)     {
         return;
     }
@@ -3396,12 +3396,12 @@ void ct_semantics_ct_OwnDecl_sb_mark_aggregate(struct semantics_ct_OwnHost * h, 
         if ((!ct_symbols_ct_TypeTextNs_is_string_value(w11_adt_325->__symbols_structops_vptr->struct_field_at(w11_adt_325, si, fi)->type)))         {
             continue;
         }
-        ct_semantics_ct_OwnRet_sb_field_mark(h, ct_semantics_ct_OwnRows_sb_local_at(owner)->name, w11_adt_325->__symbols_structops_vptr->struct_field_at(w11_adt_325, si, fi)->name, owner);
+        ct_semantics_OwnRet_sb_field_mark(h, ct_semantics_OwnRows_sb_local_at(owner)->name, w11_adt_325->__symbols_structops_vptr->struct_field_at(w11_adt_325, si, fi)->name, owner);
     }
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1877 */
-void ct_semantics_ct_OwnDecl_sb_push(struct semantics_ct_OwnHost * h, const char * name, const char * type, int own) {
+void ct_semantics_OwnDecl_sb_push(struct semantics_ct_OwnHost * h, const char * name, const char * type, int own) {
     (void)(h);
     const char * pname;
     const char * ptype;
@@ -3410,11 +3410,11 @@ void ct_semantics_ct_OwnDecl_sb_push(struct semantics_ct_OwnHost * h, const char
     if (((!pname) || (!ptype)))     {
         return;
     }
-    ct_semantics_ct_OwnRowsPush_sb_live_push(pname, ptype, own, 0);
+    ct_semantics_OwnRowsPush_sb_live_push(pname, ptype, own, 0);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1889 */
-int ct_semantics_ct_OwnBlock_sb_container_glue_body(struct semantics_ct_OwnHost * h) {
+int ct_semantics_OwnBlock_sb_container_glue_body(struct semantics_ct_OwnHost * h) {
     return ((*h->cbody) != 0);
 }
 
@@ -3455,13 +3455,13 @@ int ct_semantics_ct_OwnText_sb_owning_struct_type(struct semantics_ct_OwnHost * 
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1918 */
-int ct_semantics_ct_OwnDecl_sb_struct_decl_check(struct semantics_ct_OwnHost * h, int n) {
+int ct_semantics_OwnDecl_sb_struct_decl_check(struct semantics_ct_OwnHost * h, int n) {
     const char * t;
     int init;
     if ((*ct_ast_Arena_node(h->arena, n)).kind != N_DECL)     {
         return 0;
     }
-    if (ct_semantics_ct_OwnBlock_sb_container_glue_body(h))     {
+    if (ct_semantics_OwnBlock_sb_container_glue_body(h))     {
         return 0;
     }
     if ((*ct_ast_Arena_node(h->arena, n)).aux == 1)     {
@@ -3474,7 +3474,7 @@ int ct_semantics_ct_OwnDecl_sb_struct_decl_check(struct semantics_ct_OwnHost * h
     if (((!t) || (!t[0])))     {
         return 0;
     }
-    if ((ct_semantics_ct_OwnText_sb_is_tparam(h, t) && ct_semantics_ct_OwnBlock_sb_container_glue_body(h)))     {
+    if ((ct_semantics_ct_OwnText_sb_is_tparam(h, t) && ct_semantics_OwnBlock_sb_container_glue_body(h)))     {
         return 0;
     }
     if ((!ct_semantics_ct_OwnText_sb_owning_struct_type(h, t)))     {
@@ -3491,7 +3491,7 @@ int ct_semantics_ct_OwnDecl_sb_struct_decl_check(struct semantics_ct_OwnHost * h
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:1945 */
-int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int ind) {
+int ct_semantics_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int ind) {
     const char * tp;
     const char * pfx;
     int kind;
@@ -3506,7 +3506,7 @@ int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int 
     if ((*ct_ast_Arena_node(h->arena, n)).kind != N_DECL)     {
         return 0;
     }
-    if (ct_semantics_ct_OwnDecl_sb_struct_decl_check(h, n) != 0)     {
+    if (ct_semantics_OwnDecl_sb_struct_decl_check(h, n) != 0)     {
         return (-1);
     }
     tp = (*ct_ast_Arena_node(h->arena, n)).text;
@@ -3525,10 +3525,10 @@ int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int 
         cborrow = ((((*ct_ast_Arena_node(h->arena, n)).sflags & 2) != 0) || ((vi >= 0) && w11_scope_364->__symbols_scopecoreops_vptr->var_at(w11_scope_364, vi)->cview));
     }
     if ((((*ct_ast_Arena_node(h->arena, n)).aux == 1) && ((*ct_ast_Arena_node(h->arena, n)).text3[0] == 0)))     {
-        int before = ct_semantics_ct_OwnRows_sb_local_len();
-        ct_semantics_ct_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
-        if (ct_semantics_ct_OwnRows_sb_local_len() > before)         {
-            ct_semantics_ct_OwnRows_sb_local_at((ct_semantics_ct_OwnRows_sb_local_len() - 1))->is_static = 1;
+        int before = ct_semantics_OwnRows_sb_local_len();
+        ct_semantics_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
+        if (ct_semantics_OwnRows_sb_local_len() > before)         {
+            ct_semantics_OwnRows_sb_local_at((ct_semantics_OwnRows_sb_local_len() - 1))->is_static = 1;
         }
     }
     if ((((*ct_ast_Arena_node(h->arena, n)).text3[0] || ((*ct_ast_Arena_node(h->arena, n)).aux == 1)) || ((*ct_ast_Arena_node(h->arena, n)).aux == 2)))     {
@@ -3536,8 +3536,8 @@ int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int 
     }
     init = (*ct_ast_Arena_node(h->arena, n)).a;
     if (((((((!kind) && (!adt)) && (!bind)) && (!pay)) && (!cont)) && (!dropv)))     {
-        ct_semantics_ct_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
-        ct_semantics_ct_OwnDecl_sb_mark_aggregate(h, n);
+        ct_semantics_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
+        ct_semantics_OwnDecl_sb_mark_aggregate(h, n);
         return 0;
     }
     if ((pay && (!bind)))     {
@@ -3545,13 +3545,13 @@ int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int 
             int ik = (*ct_ast_Arena_node(h->arena, init)).kind;
             if (ik == N_VAR)             {
                 ct_semantics_ct_OwnType_sb_autodrop_clear_name(h, (*ct_ast_Arena_node(h->arena, init)).text2);
-                ct_semantics_ct_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
-                ct_semantics_ct_OwnDecl_sb_mark_aggregate(h, n);
+                ct_semantics_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
+                ct_semantics_OwnDecl_sb_mark_aggregate(h, n);
                 return 0;
             }
-            if (((((ik == N_RAW) || (ik == N_INIT_BRACE)) || (ik == N_INIT_MBRACE)) && (!ct_semantics_ct_OwnDecl_sb_raw_zero_init(h, init))))             {
-                ct_semantics_ct_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
-                ct_semantics_ct_OwnDecl_sb_mark_aggregate(h, n);
+            if (((((ik == N_RAW) || (ik == N_INIT_BRACE)) || (ik == N_INIT_MBRACE)) && (!ct_semantics_OwnDecl_sb_raw_zero_init(h, init))))             {
+                ct_semantics_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
+                ct_semantics_OwnDecl_sb_mark_aggregate(h, n);
                 return 0;
             }
         }
@@ -3579,7 +3579,7 @@ int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int 
                         }
                         else                         {
                             if ((((ik == N_RAW) || (ik == N_INIT_BRACE)) || (ik == N_INIT_MBRACE)))                             {
-                                if ((!ct_semantics_ct_OwnDecl_sb_raw_zero_init(h, init)))                                 {
+                                if ((!ct_semantics_OwnDecl_sb_raw_zero_init(h, init)))                                 {
                                     delegate = 1;
                                 }
                                 else                                 {
@@ -3592,12 +3592,12 @@ int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int 
             }
         }
         if (delegate)         {
-            ct_semantics_ct_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
-            ct_semantics_ct_OwnDecl_sb_mark_aggregate(h, n);
+            ct_semantics_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
+            ct_semantics_OwnDecl_sb_mark_aggregate(h, n);
             if (((delegate == 2) && (!cborrow)))             {
-                ct_semantics_ct_OwnDecl_sb_push(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp, 1);
-                if (ct_semantics_ct_OwnRows_sb_live_len() > 0)                 {
-                    ct_semantics_ct_OwnRows_sb_live_at((ct_semantics_ct_OwnRows_sb_live_len() - 1))->adrop = 1;
+                ct_semantics_OwnDecl_sb_push(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp, 1);
+                if (ct_semantics_OwnRows_sb_live_len() > 0)                 {
+                    ct_semantics_OwnRows_sb_live_at((ct_semantics_OwnRows_sb_live_len() - 1))->adrop = 1;
                 }
             }
             return 0;
@@ -3611,8 +3611,8 @@ int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int 
     }
     pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(h, tp);
     if (((!pfx) && (!dropv)))     {
-        ct_semantics_ct_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
-        ct_semantics_ct_OwnDecl_sb_mark_aggregate(h, n);
+        ct_semantics_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
+        ct_semantics_OwnDecl_sb_mark_aggregate(h, n);
         return 0;
     }
     if (h->hoist_rvalue(h->ctx, n) != 0)     {
@@ -3637,7 +3637,7 @@ int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int 
         int ik;
         ik = (*ct_ast_Arena_node(h->arena, init)).kind;
         borrowed = (((*ct_ast_Arena_node(h->arena, n)).sflags & 2) ? 1 : 0);
-        wrap = ((!dropv) && (bind || (((!borrowed) && (!ct_semantics_OwnRecHost_sb_rhs_fresh(h, init))) && (ct_semantics_ct_OwnFind_sb_is_place(h, init) || ((ik == N_RAW) && h->text_place_p(((*ct_ast_Arena_node(h->arena, init)).aux ? ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(h->arena, init)).num)) : (*ct_ast_Arena_node(h->arena, init)).text)))))));
+        wrap = ((!dropv) && (bind || (((!borrowed) && (!ct_semantics_OwnRecHost_sb_rhs_fresh(h, init))) && (ct_semantics_OwnFind_sb_is_place(h, init) || ((ik == N_RAW) && h->text_place_p(((*ct_ast_Arena_node(h->arena, init)).aux ? ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(h->arena, init)).num)) : (*ct_ast_Arena_node(h->arena, init)).text)))))));
         fputs(" = ", (*h->out));
         if (wrap)         {
             fprintf((*h->out), "%s_retain(&", h->export_name(pfx));
@@ -3650,16 +3650,16 @@ int ct_semantics_ct_OwnDecl_sb_decl(struct semantics_ct_OwnHost * h, int n, int 
         }
     }
     fputs(";\n", (*h->out));
-    ct_semantics_ct_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
-    ct_semantics_ct_OwnDecl_sb_push(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp, (borrowed ? 0 : 1));
-    if ((((dropv || pay) || cont) && (ct_semantics_ct_OwnRows_sb_live_len() > 0)))     {
-        ct_semantics_ct_OwnRows_sb_live_at((ct_semantics_ct_OwnRows_sb_live_len() - 1))->adrop = 1;
+    ct_semantics_OwnDecl_sb_lpush(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp);
+    ct_semantics_OwnDecl_sb_push(h, (*ct_ast_Arena_node(h->arena, n)).text2, tp, (borrowed ? 0 : 1));
+    if ((((dropv || pay) || cont) && (ct_semantics_OwnRows_sb_live_len() > 0)))     {
+        ct_semantics_OwnRows_sb_live_at((ct_semantics_OwnRows_sb_live_len() - 1))->adrop = 1;
     }
     return 1;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2129 */
-int ct_semantics_ct_OwnClass_sb_snap_find(struct semantics_FldSnap * s, int owner, const char * path) {
+int ct_semantics_OwnClass_sb_snap_find(struct semantics_FldSnap * s, int owner, const char * path) {
     int i;
     for (i = 0; i < s->n; i++)     {
         if (((s->owner[i] == owner) && (strcmp(s->path[i], path) == 0)))         {
@@ -3670,117 +3670,117 @@ int ct_semantics_ct_OwnClass_sb_snap_find(struct semantics_FldSnap * s, int owne
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2139 */
-void ct_semantics_ct_OwnRet_sb_field_if_merge(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * pre, struct semantics_FldSnap * thn, struct semantics_FldSnap * els) {
+void ct_semantics_OwnRet_sb_field_if_merge(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * pre, struct semantics_FldSnap * thn, struct semantics_FldSnap * els) {
     int i;
     int j;
     (void)(h);
-    ct_semantics_ct_OwnRows_sb_fields_clear();
+    ct_semantics_OwnRows_sb_fields_clear();
     for (i = 0; i < pre->n; i++)     {
-        int ti = ct_semantics_ct_OwnClass_sb_snap_find(thn, pre->owner[i], pre->path[i]);
-        int ei = ct_semantics_ct_OwnClass_sb_snap_find(els, pre->owner[i], pre->path[i]);
+        int ti = ct_semantics_OwnClass_sb_snap_find(thn, pre->owner[i], pre->path[i]);
+        int ei = ct_semantics_OwnClass_sb_snap_find(els, pre->owner[i], pre->path[i]);
         int def = (pre->defined[i] || (((ti >= 0) && thn->defined[ti]) && ((ei >= 0) && els->defined[ei])));
-        ct_semantics_ct_OwnRowsPush_sb_field_push(pre->path[i], pre->owner[i], ct_semantics_ct_OwnRows_sb_block_len(), (def ? 0 : 1));
+        ct_semantics_OwnRowsPush_sb_field_push(pre->path[i], pre->owner[i], ct_semantics_OwnRows_sb_block_len(), (def ? 0 : 1));
     }
     for (i = 0; i < thn->n; i++)     {
-        int pi = ct_semantics_ct_OwnClass_sb_snap_find(pre, thn->owner[i], thn->path[i]);
-        int ei = ct_semantics_ct_OwnClass_sb_snap_find(els, thn->owner[i], thn->path[i]);
+        int pi = ct_semantics_OwnClass_sb_snap_find(pre, thn->owner[i], thn->path[i]);
+        int ei = ct_semantics_OwnClass_sb_snap_find(els, thn->owner[i], thn->path[i]);
         int def;
         if (pi >= 0)         {
             continue;
         }
         def = ((thn->defined[i] && (ei >= 0)) && els->defined[ei]);
-        ct_semantics_ct_OwnRowsPush_sb_field_push(thn->path[i], thn->owner[i], ct_semantics_ct_OwnRows_sb_block_len(), (def ? 0 : 1));
+        ct_semantics_OwnRowsPush_sb_field_push(thn->path[i], thn->owner[i], ct_semantics_OwnRows_sb_block_len(), (def ? 0 : 1));
     }
     for (i = 0; i < els->n; i++)     {
-        int pi = ct_semantics_ct_OwnClass_sb_snap_find(pre, els->owner[i], els->path[i]);
-        int ti = ct_semantics_ct_OwnClass_sb_snap_find(thn, els->owner[i], els->path[i]);
+        int pi = ct_semantics_OwnClass_sb_snap_find(pre, els->owner[i], els->path[i]);
+        int ti = ct_semantics_OwnClass_sb_snap_find(thn, els->owner[i], els->path[i]);
         if (((pi >= 0) || (ti >= 0)))         {
             continue;
         }
-        ct_semantics_ct_OwnRowsPush_sb_field_push(els->path[i], els->owner[i], ct_semantics_ct_OwnRows_sb_block_len(), 1);
+        ct_semantics_OwnRowsPush_sb_field_push(els->path[i], els->owner[i], ct_semantics_OwnRows_sb_block_len(), 1);
     }
     (void)(j);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2171 */
-void ct_semantics_ct_OwnRowsPush_sb_field_restore(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * s) {
+void ct_semantics_OwnRowsPush_sb_field_restore(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * s) {
     int i;
     (void)(h);
-    ct_semantics_ct_OwnRows_sb_fields_clear();
+    ct_semantics_OwnRows_sb_fields_clear();
     for (i = 0; ((i < s->n) && (i < 128)); i++)     {
-        ct_semantics_ct_OwnRowsPush_sb_field_push(s->path[i], s->owner[i], ct_semantics_ct_OwnRows_sb_block_len(), (s->defined[i] ? 0 : 1));
+        ct_semantics_OwnRowsPush_sb_field_push(s->path[i], s->owner[i], ct_semantics_OwnRows_sb_block_len(), (s->defined[i] ? 0 : 1));
     }
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2183 */
-void ct_semantics_ct_OwnRowsPush_sb_field_snap(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * s) {
+void ct_semantics_OwnRowsPush_sb_field_snap(struct semantics_ct_OwnHost * h, struct semantics_FldSnap * s) {
     int i;
     (void)(h);
-    s->n = ct_semantics_ct_OwnRows_sb_field_len();
+    s->n = ct_semantics_OwnRows_sb_field_len();
     if (s->n > 128)     {
         s->n = 128;
     }
     for (i = 0; i < s->n; i++)     {
-        s->path[i] = ct_semantics_ct_OwnRows_sb_field_at(i)->path;
-        s->owner[i] = ct_semantics_ct_OwnRows_sb_field_at(i)->owner;
-        s->defined[i] = (ct_semantics_ct_OwnRows_sb_field_at(i)->maybe ? 0 : 1);
+        s->path[i] = ct_semantics_OwnRows_sb_field_at(i)->path;
+        s->owner[i] = ct_semantics_OwnRows_sb_field_at(i)->owner;
+        s->defined[i] = (ct_semantics_OwnRows_sb_field_at(i)->maybe ? 0 : 1);
     }
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2198 */
-int ct_semantics_ct_OwnRet_sb_jump_base(struct semantics_ct_OwnHost * h, int is_cont) {
+int ct_semantics_OwnRet_sb_jump_base(struct semantics_ct_OwnHost * h, int is_cont) {
     int i;
     (void)(h);
-    for (i = (ct_semantics_ct_OwnRows_sb_block_len() - 1); i >= 0; i--)     {
+    for (i = (ct_semantics_OwnRows_sb_block_len() - 1); i >= 0; i--)     {
         if (is_cont)         {
-            if (ct_semantics_ct_OwnRows_sb_block_at(i)->kind == 1)             {
-                return ct_semantics_ct_OwnRows_sb_block_at(i)->blk;
+            if (ct_semantics_OwnRows_sb_block_at(i)->kind == 1)             {
+                return ct_semantics_OwnRows_sb_block_at(i)->blk;
             }
         }
         else         {
-            if (((ct_semantics_ct_OwnRows_sb_block_at(i)->kind == 1) || (ct_semantics_ct_OwnRows_sb_block_at(i)->kind == 2)))             {
-                return ct_semantics_ct_OwnRows_sb_block_at(i)->blk;
+            if (((ct_semantics_OwnRows_sb_block_at(i)->kind == 1) || (ct_semantics_OwnRows_sb_block_at(i)->kind == 2)))             {
+                return ct_semantics_OwnRows_sb_block_at(i)->blk;
             }
         }
     }
-    if (ct_semantics_ct_OwnRows_sb_block_len() > 0)     {
-        return ct_semantics_ct_OwnRows_sb_block_at((ct_semantics_ct_OwnRows_sb_block_len() - 1))->blk;
+    if (ct_semantics_OwnRows_sb_block_len() > 0)     {
+        return ct_semantics_OwnRows_sb_block_at((ct_semantics_OwnRows_sb_block_len() - 1))->blk;
     }
     return 0;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2215 */
-int ct_semantics_ct_OwnDecl_sb_release_from(struct semantics_ct_OwnHost * h, int base, int skip, int ind) {
+int ct_semantics_OwnDecl_sb_release_from(struct semantics_ct_OwnHost * h, int base, int skip, int ind) {
     int i;
     const char * pfx;
     if (base < 0)     {
         base = 0;
     }
-    for (i = (ct_semantics_ct_OwnRows_sb_live_len() - 1); i >= base; i--)     {
-        if (((i == skip) || (!ct_semantics_ct_OwnRows_sb_live_at(i)->own)))         {
+    for (i = (ct_semantics_OwnRows_sb_live_len() - 1); i >= base; i--)     {
+        if (((i == skip) || (!ct_semantics_OwnRows_sb_live_at(i)->own)))         {
             continue;
         }
-        if (ct_semantics_ct_OwnDecl_sb_emit_value_drop(h, ct_semantics_ct_OwnRows_sb_live_at(i)->name, ct_semantics_ct_OwnRows_sb_live_at(i)->type, ind))         {
+        if (ct_semantics_OwnDecl_sb_emit_value_drop(h, ct_semantics_OwnRows_sb_live_at(i)->name, ct_semantics_OwnRows_sb_live_at(i)->type, ind))         {
             continue;
         }
-        pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(h, ct_semantics_ct_OwnRows_sb_live_at(i)->type);
+        pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(h, ct_semantics_OwnRows_sb_live_at(i)->type);
         if ((!pfx))         {
             continue;
         }
         h->emit_indent(h->ctx, ind);
         if (h->life_needs_handle_guard(pfx))         {
-            fprintf((*h->out), "if (%s.h != 0) (void)%s_release(&%s);\n", ct_semantics_ct_OwnRows_sb_live_at(i)->name, h->export_name(pfx), ct_semantics_ct_OwnRows_sb_live_at(i)->name);
+            fprintf((*h->out), "if (%s.h != 0) (void)%s_release(&%s);\n", ct_semantics_OwnRows_sb_live_at(i)->name, h->export_name(pfx), ct_semantics_OwnRows_sb_live_at(i)->name);
         }
         else         {
-            fprintf((*h->out), "%s_release(&%s);\n", h->export_name(pfx), ct_semantics_ct_OwnRows_sb_live_at(i)->name);
+            fprintf((*h->out), "%s_release(&%s);\n", h->export_name(pfx), ct_semantics_OwnRows_sb_live_at(i)->name);
         }
     }
     return 0;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2242 */
-int ct_semantics_ct_OwnRet_sb_jump_release(struct semantics_ct_OwnHost * h, int ind, int is_cont) {
-    return ct_semantics_ct_OwnDecl_sb_release_from(h, ct_semantics_ct_OwnRet_sb_jump_base(h, is_cont), (-1), ind);
+int ct_semantics_OwnRet_sb_jump_release(struct semantics_ct_OwnHost * h, int ind, int is_cont) {
+    return ct_semantics_OwnDecl_sb_release_from(h, ct_semantics_OwnRet_sb_jump_base(h, is_cont), (-1), ind);
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2249 */
@@ -3790,9 +3790,9 @@ void ct_semantics_ct_OwnType_sb_own_clear_name(struct semantics_ct_OwnHost * h, 
     if (((!name) || (!name[0])))     {
         return;
     }
-    for (i = (ct_semantics_ct_OwnRows_sb_live_len() - 1); i >= 0; i--)     {
-        if ((ct_semantics_ct_OwnRows_sb_live_at(i)->name && (strcmp(ct_semantics_ct_OwnRows_sb_live_at(i)->name, name) == 0)))         {
-            ct_semantics_ct_OwnRows_sb_live_at(i)->own = 0;
+    for (i = (ct_semantics_OwnRows_sb_live_len() - 1); i >= 0; i--)     {
+        if ((ct_semantics_OwnRows_sb_live_at(i)->name && (strcmp(ct_semantics_OwnRows_sb_live_at(i)->name, name) == 0)))         {
+            ct_semantics_OwnRows_sb_live_at(i)->own = 0;
             return;
         }
     }
@@ -3886,12 +3886,12 @@ void ct_semantics_ct_OwnType_sb_autodrop_arg(struct semantics_ct_OwnHost * h, in
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2359 */
-int ct_semantics_ct_OwnDecl_sb_push_params(struct semantics_ct_OwnHost * h, int first, int anon, int inst) {
+int ct_semantics_OwnDecl_sb_push_params(struct semantics_ct_OwnHost * h, int first, int anon, int inst) {
     int p;
     int ai;
     int ai2;
     const char * uname;
-    ct_semantics_ct_OwnRows_sb_rows_clear();
+    ct_semantics_OwnRows_sb_rows_clear();
     ai = 0;
     for (p = first; p >= 0; p = (*ct_ast_Arena_node(h->arena, p)).next)     {
         const char * nm = (*ct_ast_Arena_node(h->arena, p)).text2;
@@ -3908,17 +3908,17 @@ int ct_semantics_ct_OwnDecl_sb_push_params(struct semantics_ct_OwnHost * h, int 
         }
         if ((nm[0] && ((*ct_ast_Arena_node(h->arena, p)).text3[0] == 0)))         {
             {
-                int before = ct_semantics_ct_OwnRows_sb_local_len();
-                ct_semantics_ct_OwnDecl_sb_lpush(h, nm, ft);
-                if (ct_semantics_ct_OwnRows_sb_local_len() > before)                 {
-                    ct_semantics_ct_OwnRows_sb_local_at((ct_semantics_ct_OwnRows_sb_local_len() - 1))->param = 1;
+                int before = ct_semantics_OwnRows_sb_local_len();
+                ct_semantics_OwnDecl_sb_lpush(h, nm, ft);
+                if (ct_semantics_OwnRows_sb_local_len() > before)                 {
+                    ct_semantics_OwnRows_sb_local_at((ct_semantics_OwnRows_sb_local_len() - 1))->param = 1;
                 }
             }
             if ((((*ct_ast_Arena_node(h->arena, p)).aux != 2) && ((*ct_ast_Arena_node(h->arena, p)).aux != 3)))             {
                 struct symbols_AdtTable * w11_adt_331 = ct_symbols_Symbols_adt(h->sym);
                 ai2 = (strchr(ft, '*') ? (-1) : w11_adt_331->__symbols_structops_vptr->adt_from_type(w11_adt_331, ft));
                 if (((ct_symbols_ct_TypeTextNs_is_string_value(ft) || ((ai2 >= 0) && ct_semantics_OwnRecHost_adt_owns(h, ai2, 0))) || (inst && ct_semantics_ct_OwnType_sb_value_autodrop_type(h, ft))))                 {
-                    ct_semantics_ct_OwnDecl_sb_push(h, nm, ft, 1);
+                    ct_semantics_OwnDecl_sb_push(h, nm, ft, 1);
                 }
             }
         }
@@ -3928,7 +3928,7 @@ int ct_semantics_ct_OwnDecl_sb_push_params(struct semantics_ct_OwnHost * h, int 
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2413 */
-int ct_semantics_ct_OwnRet_sb_ret_mentions(struct semantics_ct_OwnHost * h, int expr, const char * name) {
+int ct_semantics_OwnRet_sb_ret_mentions(struct semantics_ct_OwnHost * h, int expr, const char * name) {
     int r;
     if (expr < 0)     {
         return 0;
@@ -3950,61 +3950,61 @@ int ct_semantics_ct_OwnRet_sb_ret_mentions(struct semantics_ct_OwnHost * h, int 
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2429 */
-int ct_semantics_ct_OwnRet_sb_ret_release(struct semantics_ct_OwnHost * h, int expr, int view, int skip, int ind) {
+int ct_semantics_OwnRet_sb_ret_release(struct semantics_ct_OwnHost * h, int expr, int view, int skip, int ind) {
     int i;
     const char * pfx;
-    for (i = (ct_semantics_ct_OwnRows_sb_live_len() - 1); i >= 0; i--)     {
-        if (((i == skip) || (!ct_semantics_ct_OwnRows_sb_live_at(i)->own)))         {
+    for (i = (ct_semantics_OwnRows_sb_live_len() - 1); i >= 0; i--)     {
+        if (((i == skip) || (!ct_semantics_OwnRows_sb_live_at(i)->own)))         {
             continue;
         }
-        if (((view && (!ct_semantics_ct_OwnRows_sb_local_at(i)->param)) && ct_semantics_ct_OwnRet_sb_ret_mentions(h, expr, ct_semantics_ct_OwnRows_sb_live_at(i)->name)))         {
+        if (((view && (!ct_semantics_OwnRows_sb_local_at(i)->param)) && ct_semantics_OwnRet_sb_ret_mentions(h, expr, ct_semantics_OwnRows_sb_live_at(i)->name)))         {
             continue;
         }
-        if (ct_semantics_ct_OwnDecl_sb_emit_value_drop(h, ct_semantics_ct_OwnRows_sb_live_at(i)->name, ct_semantics_ct_OwnRows_sb_live_at(i)->type, ind))         {
+        if (ct_semantics_OwnDecl_sb_emit_value_drop(h, ct_semantics_OwnRows_sb_live_at(i)->name, ct_semantics_OwnRows_sb_live_at(i)->type, ind))         {
             continue;
         }
-        pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(h, ct_semantics_ct_OwnRows_sb_live_at(i)->type);
+        pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(h, ct_semantics_OwnRows_sb_live_at(i)->type);
         if ((!pfx))         {
             continue;
         }
         h->emit_indent(h->ctx, ind);
         if (h->life_needs_handle_guard(pfx))         {
-            fprintf((*h->out), "if (%s.h != 0) (void)%s_release(&%s);\n", ct_semantics_ct_OwnRows_sb_live_at(i)->name, h->export_name(pfx), ct_semantics_ct_OwnRows_sb_live_at(i)->name);
+            fprintf((*h->out), "if (%s.h != 0) (void)%s_release(&%s);\n", ct_semantics_OwnRows_sb_live_at(i)->name, h->export_name(pfx), ct_semantics_OwnRows_sb_live_at(i)->name);
         }
         else         {
-            fprintf((*h->out), "%s_release(&%s);\n", h->export_name(pfx), ct_semantics_ct_OwnRows_sb_live_at(i)->name);
+            fprintf((*h->out), "%s_release(&%s);\n", h->export_name(pfx), ct_semantics_OwnRows_sb_live_at(i)->name);
         }
     }
     return 0;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2463 */
-int ct_semantics_ct_OwnDecl_sb_retain_params(struct semantics_ct_OwnHost * h, int ind) {
+int ct_semantics_OwnDecl_sb_retain_params(struct semantics_ct_OwnHost * h, int ind) {
     int i;
     const char * pfx;
-    for (i = 0; i < ct_semantics_ct_OwnRows_sb_live_len(); i++)     {
-        if ((!ct_semantics_ct_OwnRows_sb_live_at(i)->own))         {
+    for (i = 0; i < ct_semantics_OwnRows_sb_live_len(); i++)     {
+        if ((!ct_semantics_OwnRows_sb_live_at(i)->own))         {
             continue;
         }
-        pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(h, ct_semantics_ct_OwnRows_sb_live_at(i)->type);
+        pfx = ct_semantics_ct_OwnText_sb_life_prefix_text(h, ct_semantics_OwnRows_sb_live_at(i)->type);
         if ((!pfx))         {
             continue;
         }
         h->emit_indent(h->ctx, ind);
-        fprintf((*h->out), "%s = %s_retain(&%s);\n", ct_semantics_ct_OwnRows_sb_live_at(i)->name, h->export_name(pfx), ct_semantics_ct_OwnRows_sb_live_at(i)->name);
+        fprintf((*h->out), "%s = %s_retain(&%s);\n", ct_semantics_OwnRows_sb_live_at(i)->name, h->export_name(pfx), ct_semantics_OwnRows_sb_live_at(i)->name);
     }
     return 0;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2480 */
-int ct_semantics_ct_OwnDecl_sb_struct_assign_check(struct semantics_ct_OwnHost * h, int n) {
+int ct_semantics_OwnDecl_sb_struct_assign_check(struct semantics_ct_OwnHost * h, int n) {
     const char * t;
     int lhs;
     int rhs;
     if ((((*ct_ast_Arena_node(h->arena, n)).kind != N_ASSIGN) || ((*ct_ast_Arena_node(h->arena, n)).aux != 0)))     {
         return 0;
     }
-    if (ct_semantics_ct_OwnBlock_sb_container_glue_body(h))     {
+    if (ct_semantics_OwnBlock_sb_container_glue_body(h))     {
         return 0;
     }
     lhs = (*ct_ast_Arena_node(h->arena, n)).a;
@@ -4025,12 +4025,12 @@ int ct_semantics_ct_OwnDecl_sb_struct_assign_check(struct semantics_ct_OwnHost *
             }
         }
     }
-    ct_semantics_ct_OwnRows_own_state()->hitparam = 0;
+    ct_semantics_OwnRows_own_state()->hitparam = 0;
     t = ct_semantics_OwnRecHost_sb_expr_type_text(h, lhs);
     if ((!t))     {
         return 0;
     }
-    if ((ct_semantics_ct_OwnRows_own_state()->hitparam && ct_semantics_ct_OwnBlock_sb_container_glue_body(h)))     {
+    if ((ct_semantics_OwnRows_own_state()->hitparam && ct_semantics_OwnBlock_sb_container_glue_body(h)))     {
         return 0;
     }
     if ((!ct_semantics_ct_OwnText_sb_owning_struct_type(h, t)))     {
@@ -4047,7 +4047,7 @@ int ct_semantics_ct_OwnDecl_sb_struct_assign_check(struct semantics_ct_OwnHost *
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:2531 */
-int ct_semantics_ct_OwnDecl_sb_struct_return_check(struct semantics_ct_OwnHost * h, int n) {
+int ct_semantics_OwnDecl_sb_struct_return_check(struct semantics_ct_OwnHost * h, int n) {
     const char * t;
     int rhs;
     if ((*ct_ast_Arena_node(h->arena, n)).kind != N_RET)     {
@@ -4056,7 +4056,7 @@ int ct_semantics_ct_OwnDecl_sb_struct_return_check(struct semantics_ct_OwnHost *
     if ((*ct_ast_Arena_node(h->arena, n)).a < 0)     {
         return 0;
     }
-    if (ct_semantics_ct_OwnBlock_sb_container_glue_body(h))     {
+    if (ct_semantics_OwnBlock_sb_container_glue_body(h))     {
         return 0;
     }
     t = (*h->cur_ret);

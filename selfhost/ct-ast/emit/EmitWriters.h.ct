@@ -3979,7 +3979,7 @@ impl EmitInlineOps for ct_EmitInline {
 
         /* LANG-36 S2 / F2: the inline writer is the `for (b = a; …)` path, which
            used to bypass the statement guard. */
-        if (semantics::ct_OwnDecl::sb_struct_assign_check(own_host(), n) != 0) return -1;
+        if (semantics::OwnDecl::sb_struct_assign_check(own_host(), n) != 0) return -1;
         const char *aop = " = ";
         if ((*ct_host->env.arena->node(n)).aux == 1) aop = " += ";
         else if ((*ct_host->env.arena->node(n)).aux == 2) aop = " -= ";
@@ -4017,7 +4017,7 @@ impl EmitInlineOps for ct_EmitInline {
         /* LANG-36 S2: a `for` initialiser declaration is emitted inline, without
            the statement path's sb_decl call, so the same initialiser guard runs
            here. */
-        if (nk == N_DECL && semantics::ct_OwnDecl::sb_struct_decl_check(own_host(), n) != 0) return -1;
+        if (nk == N_DECL && semantics::OwnDecl::sb_struct_decl_check(own_host(), n) != 0) return -1;
         /* A closure binding declares no C variable: only its environment's
            stack instance is written, and the name is recorded so a later
            call expands to the trampoline (Phase 21 S3). */
@@ -4099,7 +4099,7 @@ impl EmitInlineOps for ct_EmitInline {
             /* LANG-36 S2: every declarator in a `for` initialiser is a
                declaration initialiser; the first one goes through the inline
                dispatcher, the rest are written here directly. */
-            if (semantics::ct_OwnDecl::sb_struct_decl_check(own_host(), c) != 0) return -1;
+            if (semantics::OwnDecl::sb_struct_decl_check(own_host(), c) != 0) return -1;
             if (first) {
                 if (g_slices.inl->emit_inline( c) != 0) return -1;
             } else {
@@ -4317,10 +4317,10 @@ impl EmitExprKindOps for ct_EmitExprKind {
                    move rather than a copy. */
                 pfx = semantics::ct_OwnText::sb_life_prefix_text(own_host(), adts2[adi2].variants[v2].fields[f2].type);
                 retain = pfx && !semantics::OwnRecHost::sb_rhs_fresh(own_host(), a2)
-                         && (semantics::ct_OwnFind::sb_is_place(own_host(), a2)
+                         && (semantics::OwnFind::sb_is_place(own_host(), a2)
                              || (*ct_host->env.arena->node(a2)).kind == N_RAW);
                 if (retain && (*ct_host->env.arena->node(a2)).kind == N_VAR) {
-                    int li = semantics::ct_OwnFind::sb_find(own_host(),
+                    int li = semantics::OwnFind::sb_find(own_host(),
                                                 (*ct_host->env.arena->node(a2)).text2);
                     if (li >= 0 && semantics::ct_OwnSession::sb_adrop_row(own_host(), li)
                         && !semantics::ct_OwnSession::sb_own_row(own_host(), li))
@@ -4358,7 +4358,7 @@ impl EmitExprKindOps for ct_EmitExprKind {
         /* LANG-36 S2 / F2: an assignment in expression position (a `for`
            initialiser / step, a comma expression, a parenthesised assignment)
            is the same whole-struct copy as a statement; run the same guard. */
-        if (semantics::ct_OwnDecl::sb_struct_assign_check(own_host(), n) != 0) return -1;
+        if (semantics::OwnDecl::sb_struct_assign_check(own_host(), n) != 0) return -1;
         const char *aop = " = ";
         if ((*ct_host->env.arena->node(n)).aux == 1) aop = " += ";
         else if ((*ct_host->env.arena->node(n)).aux == 2) aop = " -= ";
@@ -5682,7 +5682,7 @@ impl EmitTryOps for ct_EmitTry {
 
         /* SH-156: a `?` on a place rooted at a live `use Drop` host copies
            shallowly; keep that host alive (leak, never UAF / double free). */
-        semantics::ct_OwnDecl::sb_value_drop_suppress_place(own_host(),
+        semantics::OwnDecl::sb_value_drop_suppress_place(own_host(),
             (*ct_host->env.arena->node(n)).a);
 
         /* S1a-0 C2p-8: the operand type and the Result columns are pool texts
@@ -5701,8 +5701,8 @@ impl EmitTryOps for ct_EmitTry {
         const char *qt;
         int od = 0;
         int q, si, fi, h, save_disc, vd, vd_alias, rq = 0;
-        vd = semantics::ct_OwnDecl::sb_has_value_drop(own_host());
-        vd_alias = vd && semantics::ct_OwnDecl::sb_value_drop_mentions(own_host(),
+        vd = semantics::OwnDecl::sb_has_value_drop(own_host());
+        vd_alias = vd && semantics::OwnDecl::sb_value_drop_mentions(own_host(),
                        (*ct_host->env.arena->node(n)).a);
 
         if ((*ct_host->env.arena->node(n)).text[0]) {
@@ -5786,7 +5786,7 @@ impl EmitTryOps for ct_EmitTry {
             g_slices.expr->emit_indent( 1);
             fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
             if (vd) {
-                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, 1) != 0) return -1;
+                if (semantics::OwnDecl::sb_value_drop_from(own_host(), 0, 1) != 0) return -1;
             }
             g_slices.expr->emit_indent( 1);
             fputs("return;\n", ct_host->env.out);
@@ -5800,7 +5800,7 @@ impl EmitTryOps for ct_EmitTry {
                 g_slices.expr->emit_indent( 1);
                 fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
                         rtag, rq, rtag, q);
-                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, 1) != 0) return -1;
+                if (semantics::OwnDecl::sb_value_drop_from(own_host(), 0, 1) != 0) return -1;
                 g_slices.expr->emit_indent( 1);
                 fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
             } else {
@@ -5813,7 +5813,7 @@ impl EmitTryOps for ct_EmitTry {
                 g_slices.expr->emit_indent( 1);
                 fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(%s.err);\n",
                         rtag, rq, rtag, qt);
-                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, 1) != 0) return -1;
+                if (semantics::OwnDecl::sb_value_drop_from(own_host(), 0, 1) != 0) return -1;
                 g_slices.expr->emit_indent( 1);
                 fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
             } else {
@@ -5854,7 +5854,7 @@ impl EmitTryOps for ct_EmitTry {
         (void)ct_host;
         /* SH-156: as `em_expr_try` -- a shallow place operand suppresses the
            host's scope Drop rather than freeing what the copy still names. */
-        semantics::ct_OwnDecl::sb_value_drop_suppress_place(own_host(),
+        semantics::OwnDecl::sb_value_drop_suppress_place(own_host(),
             (*ct_host->env.arena->node(n)).a);
         const char *opty;
         const char *otag;
@@ -5868,8 +5868,8 @@ impl EmitTryOps for ct_EmitTry {
         const char *qt;
         int od = 0;
         int q, si, fi, h, save_disc, vd, vd_alias, rq = 0;
-        vd = semantics::ct_OwnDecl::sb_has_value_drop(own_host());
-        vd_alias = vd && semantics::ct_OwnDecl::sb_value_drop_mentions(own_host(),
+        vd = semantics::OwnDecl::sb_has_value_drop(own_host());
+        vd_alias = vd && semantics::OwnDecl::sb_value_drop_mentions(own_host(),
                        (*ct_host->env.arena->node(n)).a);
 
         if ((*ct_host->env.arena->node(n)).text[0]) {
@@ -5944,7 +5944,7 @@ impl EmitTryOps for ct_EmitTry {
             g_slices.expr->emit_indent( ind + 1);
             fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
             if (vd) {
-                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, ind + 1) != 0) return -1;
+                if (semantics::OwnDecl::sb_value_drop_from(own_host(), 0, ind + 1) != 0) return -1;
             }
             g_slices.expr->emit_indent( ind + 1);
             fputs("return;\n", ct_host->env.out);
@@ -5958,7 +5958,7 @@ impl EmitTryOps for ct_EmitTry {
                 g_slices.expr->emit_indent( ind + 1);
                 fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
                         rtag, rq, rtag, q);
-                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, ind + 1) != 0) return -1;
+                if (semantics::OwnDecl::sb_value_drop_from(own_host(), 0, ind + 1) != 0) return -1;
                 g_slices.expr->emit_indent( ind + 1);
                 fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
             } else {
@@ -5971,7 +5971,7 @@ impl EmitTryOps for ct_EmitTry {
                 g_slices.expr->emit_indent( ind + 1);
                 fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(%s.err);\n",
                         rtag, rq, rtag, qt);
-                if (semantics::ct_OwnDecl::sb_value_drop_from(own_host(), 0, ind + 1) != 0) return -1;
+                if (semantics::OwnDecl::sb_value_drop_from(own_host(), 0, ind + 1) != 0) return -1;
                 g_slices.expr->emit_indent( ind + 1);
                 fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
             } else {
@@ -6073,7 +6073,7 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
                `sb_decl`, leaving the planner without the pointer local. A
                pointer row owns nothing and records only its declared type --
                exactly what `*p = …` reads to resolve the pointee type. */
-            if (semantics::ct_OwnDecl::sb_decl(own_host(), n, ind) < 0) return -1;
+            if (semantics::OwnDecl::sb_decl(own_host(), n, ind) < 0) return -1;
             g_slices.expr->emit_indent( ind);
             if (g_slices.inl->emit_inline( n) != 0) return -1;
             fputs(";\n", ct_host->env.out);
@@ -6130,7 +6130,7 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
             /* SH-102: `String y = x, z = y;` is two declarations here; each
                one retains its place initialiser and registers its own
                binding, so the later declarator sees the earlier one. */
-            int sh = semantics::ct_OwnDecl::sb_decl(own_host(), c, ind);
+            int sh = semantics::OwnDecl::sb_decl(own_host(), c, ind);
             if (sh < 0) return -1;
             if (sh == 0) {
                 /* SH-131: a top-level `?` initialiser is unwrapped into ordinary
@@ -6334,7 +6334,7 @@ impl EmitFuncOps for ct_EmitFunc {
            duration of the body; the opening block writes the retains. */
         if (!semantics::ct_OwnSession::sb_method_begin(own_host(), (*ct_host->env.arena->node(n)).text2))
             return ct_host->fail("out of memory");
-        semantics::ct_OwnDecl::sb_push_params(own_host(), (*ct_host->env.arena->node(n)).a, 0, 0);
+        semantics::OwnDecl::sb_push_params(own_host(), (*ct_host->env.arena->node(n)).a, 0, 0);
 
         return g_slices.node->emit_node( (*ct_host->env.arena->node(n)).b, ind);
     }
@@ -6353,7 +6353,7 @@ impl EmitFuncOps for ct_EmitFunc {
         /* LANG-36 S2 / F2: the return form of the whole-struct shallow copy.
            The AST writer owns the diagnostic, so the LIR seam aborts into this
            path; a local return is still a move and is not diagnosed. */
-        if (semantics::ct_OwnDecl::sb_struct_return_check(own_host(), n) != 0) return -1;
+        if (semantics::OwnDecl::sb_struct_return_check(own_host(), n) != 0) return -1;
         /* SH-131: a match expression in return position becomes ordinary
            statements plus `return <result temp>`. Only a non-owning result takes
            this path; an owning one keeps the established materialisation. */
@@ -6387,7 +6387,7 @@ impl EmitFuncOps for ct_EmitFunc {
                ? semantics::ct_OwnText::sb_life_prefix_text(own_host(), ct_host->fails.cur_ret) : 0;
         srk = rpfx ? 1 : 0;
         {
-            struct ct_OwnPlanner *own_pl = semantics::ct_OwnPlanner::get();
+            struct OwnPlanner *own_pl = semantics::OwnPlanner::get();
             od = own_pl->own_decide(n, OWN_CTX_RETURN);
             smove = own_pl->own_move_index();
         }
@@ -6418,7 +6418,7 @@ impl EmitFuncOps for ct_EmitFunc {
                    never dangle). */
                 int ce = re;
                 if ((*ct_host->env.arena->node(ce)).kind == N_VAR) {
-                    int ci = semantics::ct_OwnFind::sb_find(own_host(), (*ct_host->env.arena->node(ce)).text2);
+                    int ci = semantics::OwnFind::sb_find(own_host(), (*ct_host->env.arena->node(ce)).text2);
                     if (ci >= 0 && semantics::ct_OwnSession::sb_adrop_row(own_host(), ci)) semantics::ct_OwnSession::sb_own_row_set(own_host(), ci, 0);
                 } else if (semantics::ct_OwnType::sb_container_autodrop_type(own_host(), ct_host->fails.cur_ret)) {
                     semantics::ct_OwnType::sb_autodrop_mark_expr(own_host(), ce);
@@ -6535,7 +6535,7 @@ impl EmitFuncOps for ct_EmitFunc {
            frame (that escape is exactly what SH-106 lints), and a by-value
            parameter keeps its caller's reference alive, so the view stays valid. */
         if (semantics::ct_OwnSession::sb_live_count(own_host()) > 0)
-            semantics::ct_OwnRet::sb_ret_release(own_host(), (*ct_host->env.arena->node(n)).a,
+            semantics::OwnRet::sb_ret_release(own_host(), (*ct_host->env.arena->node(n)).a,
                            (!srk && EmitTextNs::view_ret(ct_host->fails.cur_ret)), smove, ind);
         g_slices.expr->emit_indent( ind);
         if ((*ct_host->env.arena->node(n)).a < 0) {
@@ -6585,24 +6585,24 @@ impl EmitControlOps for ct_EmitControl {
         fputs(") ", ct_host->env.out);
         /* SH-102 R6: merge the two arms' field definitions so a field
            defined before the `if` (or in both arms) stays defined. */
-        semantics::ct_OwnRowsPush::sb_field_snap(own_host(), &pre);
-        semantics::ct_OwnBlock::sb_branch_hold_next(own_host());
+        semantics::OwnRowsPush::sb_field_snap(own_host(), &pre);
+        semantics::OwnBlock::sb_branch_hold_next(own_host());
         if (g_slices.node->emit_node( (*ct_host->env.arena->node(n)).b, ind) != 0) return -1;
-        semantics::ct_OwnBlock::sb_branch_hold(own_host(), 0);
-        semantics::ct_OwnRowsPush::sb_field_snap(own_host(), &thn);
+        semantics::OwnBlock::sb_branch_hold(own_host(), 0);
+        semantics::OwnRowsPush::sb_field_snap(own_host(), &thn);
         if ((*ct_host->env.arena->node(n)).c >= 0) {
-            semantics::ct_OwnRowsPush::sb_field_restore(own_host(), &pre);
+            semantics::OwnRowsPush::sb_field_restore(own_host(), &pre);
             g_slices.expr->emit_indent( ind);
             fputs("else ", ct_host->env.out);
-            semantics::ct_OwnBlock::sb_branch_hold_next(own_host());
+            semantics::OwnBlock::sb_branch_hold_next(own_host());
             if (g_slices.node->emit_node( (*ct_host->env.arena->node(n)).c, ind) != 0) return -1;
-            semantics::ct_OwnBlock::sb_branch_hold(own_host(), 0);
-            semantics::ct_OwnRowsPush::sb_field_snap(own_host(), &els);
+            semantics::OwnBlock::sb_branch_hold(own_host(), 0);
+            semantics::OwnRowsPush::sb_field_snap(own_host(), &els);
         } else {
-            semantics::ct_OwnRowsPush::sb_field_restore(own_host(), &pre);
-            semantics::ct_OwnRowsPush::sb_field_snap(own_host(), &els);
+            semantics::OwnRowsPush::sb_field_restore(own_host(), &pre);
+            semantics::OwnRowsPush::sb_field_snap(own_host(), &els);
         }
-        semantics::ct_OwnRet::sb_field_if_merge(own_host(), &pre, &thn, &els);
+        semantics::OwnRet::sb_field_if_merge(own_host(), &pre, &thn, &els);
         return 0;
     }
     int em_node_for(int n, int ind, int nk)
@@ -6655,9 +6655,9 @@ impl EmitControlOps for ct_EmitControl {
                 g_slices.expr->emit_indent( ind + 2);
                 fprintf(ct_host->env.out, "if (!%s) break;\n",
                         (*ct_host->env.arena->node(cond)).text2);
-                semantics::ct_OwnBlock::sb_loop_pending(own_host(), 1);
+                semantics::OwnBlock::sb_loop_pending(own_host(), 1);
                 r = g_slices.node->emit_node( (*ct_host->env.arena->node(n)).d, ind + 2);
-                semantics::ct_OwnBlock::sb_loop_pending(own_host(), 0);
+                semantics::OwnBlock::sb_loop_pending(own_host(), 0);
                 if (r != 0) return -1;
                 g_slices.expr->emit_indent( ind + 1);
                 fputs("}\n", ct_host->env.out);
@@ -6670,10 +6670,10 @@ impl EmitControlOps for ct_EmitControl {
             fputs("; ", ct_host->env.out);
             if (step >= 0 && g_slices.inl->emit_inline( step) != 0) return -1;
             fputs(") ", ct_host->env.out);
-            semantics::ct_OwnBlock::sb_loop_pending(own_host(), 1);
+            semantics::OwnBlock::sb_loop_pending(own_host(), 1);
             {
                 int r = g_slices.node->emit_node( (*ct_host->env.arena->node(n)).d, ind + 1);
-                semantics::ct_OwnBlock::sb_loop_pending(own_host(), 0);
+                semantics::OwnBlock::sb_loop_pending(own_host(), 0);
                 if (r != 0) return -1;
             }
             g_slices.expr->emit_indent( ind);
@@ -6694,19 +6694,19 @@ impl EmitControlOps for ct_EmitControl {
             g_slices.expr->emit_indent( ind + 1);
             fprintf(ct_host->env.out, "if (!%s) break;\n",
                     (*ct_host->env.arena->node(cond)).text2);
-            semantics::ct_OwnBlock::sb_loop_pending(own_host(), 1);
+            semantics::OwnBlock::sb_loop_pending(own_host(), 1);
             r = g_slices.node->emit_node( (*ct_host->env.arena->node(n)).d, ind + 1);
-            semantics::ct_OwnBlock::sb_loop_pending(own_host(), 0);
+            semantics::OwnBlock::sb_loop_pending(own_host(), 0);
             if (r != 0) return -1;
             g_slices.expr->emit_indent( ind);
             fputs("}\n", ct_host->env.out);
             return 0;
         }
         fputs(") ", ct_host->env.out);
-        semantics::ct_OwnBlock::sb_loop_pending(own_host(), 1);
+        semantics::OwnBlock::sb_loop_pending(own_host(), 1);
         {
             int r = g_slices.node->emit_node( (*ct_host->env.arena->node(n)).d, ind);
-            semantics::ct_OwnBlock::sb_loop_pending(own_host(), 0);
+            semantics::OwnBlock::sb_loop_pending(own_host(), 0);
             return r;
         }
     }
@@ -6802,12 +6802,12 @@ impl EmitControlOps for ct_EmitControl {
            tracked binding: for a `Vec` / `Map` it is a borrowed view. */
         {
             int sbase = semantics::ct_OwnSession::sb_mark_n(own_host()), lbase = semantics::ct_OwnSession::sb_mark_ln(own_host());
-            semantics::ct_OwnBlock::sb_block_push_kind(own_host(), sbase, lbase, 1);
+            semantics::OwnBlock::sb_block_push_kind(own_host(), sbase, lbase, 1);
             for (c = (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).d)).a; c >= 0;
                  c = (*ct_host->env.arena->node(c)).next)
                 if (g_slices.node->emit_node( c, ind + 2) != 0) return -1;
-            semantics::ct_OwnDecl::sb_release_from(own_host(), sbase, -1, ind + 2);
-            semantics::ct_OwnBlock::sb_block_leave_plain(own_host(), sbase, lbase);
+            semantics::OwnDecl::sb_release_from(own_host(), sbase, -1, ind + 2);
+            semantics::OwnBlock::sb_block_leave_plain(own_host(), sbase, lbase);
         }
         g_slices.expr->emit_indent( ind + 1);
         fputs("}\n", ct_host->env.out);
@@ -6839,9 +6839,9 @@ impl EmitControlOps for ct_EmitControl {
             g_slices.expr->emit_indent( ind + 1);
             fprintf(ct_host->env.out, "if (!%s) break;\n",
                     (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2);
-            semantics::ct_OwnBlock::sb_loop_pending(own_host(), 1);
+            semantics::OwnBlock::sb_loop_pending(own_host(), 1);
             r = g_slices.node->emit_node( (*ct_host->env.arena->node(n)).b, ind + 1);
-            semantics::ct_OwnBlock::sb_loop_pending(own_host(), 0);
+            semantics::OwnBlock::sb_loop_pending(own_host(), 0);
             if (r != 0) return -1;
             g_slices.expr->emit_indent( ind);
             fputs("}\n", ct_host->env.out);
@@ -6852,10 +6852,10 @@ impl EmitControlOps for ct_EmitControl {
         fputs("while (", ct_host->env.out);
         if (g_slices.expr->emit_cond( (*ct_host->env.arena->node(n)).a) != 0) return -1;
         fputs(") ", ct_host->env.out);
-        semantics::ct_OwnBlock::sb_loop_pending(own_host(), 1);
+        semantics::OwnBlock::sb_loop_pending(own_host(), 1);
         {
             int r = g_slices.node->emit_node( (*ct_host->env.arena->node(n)).b, ind);
-            semantics::ct_OwnBlock::sb_loop_pending(own_host(), 0);
+            semantics::OwnBlock::sb_loop_pending(own_host(), 0);
             return r;
         }
     }
@@ -6887,11 +6887,11 @@ impl EmitControlOps for ct_EmitControl {
         b = (*ct_host->env.arena->node(n)).b;
         {
             int sbase = semantics::ct_OwnSession::sb_mark_n(own_host()), lbase = semantics::ct_OwnSession::sb_mark_ln(own_host());
-            semantics::ct_OwnBlock::sb_block_push_kind(own_host(), sbase, lbase, 1);
+            semantics::OwnBlock::sb_block_push_kind(own_host(), sbase, lbase, 1);
             for (c = (*ct_host->env.arena->node(b)).a; c >= 0; c = (*ct_host->env.arena->node(c)).next)
                 if (g_slices.node->emit_node( c, ind + 1) != 0) return -1;
-            semantics::ct_OwnDecl::sb_release_from(own_host(), sbase, -1, ind + 1);
-            semantics::ct_OwnBlock::sb_block_leave_plain(own_host(), sbase, lbase);
+            semantics::OwnDecl::sb_release_from(own_host(), sbase, -1, ind + 1);
+            semantics::OwnBlock::sb_block_leave_plain(own_host(), sbase, lbase);
         }
         g_slices.expr->emit_indent( ind);
         fputs("} while (", ct_host->env.out);
@@ -6923,10 +6923,10 @@ impl EmitControlOps for ct_EmitControl {
             if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
             fprintf(ct_host->env.out, ")), _ct_loop_n_%d); i < _ct_loop_hi_%d; i++) ", k, k);
         }
-        semantics::ct_OwnBlock::sb_loop_pending(own_host(), 1);
+        semantics::OwnBlock::sb_loop_pending(own_host(), 1);
         {
             int r = g_slices.node->emit_node( (*ct_host->env.arena->node(n)).d, ind);
-            semantics::ct_OwnBlock::sb_loop_pending(own_host(), 0);
+            semantics::OwnBlock::sb_loop_pending(own_host(), 0);
             return r;
         }
     }
@@ -6956,10 +6956,10 @@ impl EmitControlOps for ct_EmitControl {
         fputs("switch (", ct_host->env.out);
         if (g_slices.expr->emit_cond( (*ct_host->env.arena->node(n)).a) != 0) return -1;
         fputs(") ", ct_host->env.out);
-        semantics::ct_OwnBlock::sb_switch_pending(own_host(), 1);
+        semantics::OwnBlock::sb_switch_pending(own_host(), 1);
         {
             int r = g_slices.node->emit_node( (*ct_host->env.arena->node(n)).b, ind);
-            semantics::ct_OwnBlock::sb_switch_pending(own_host(), 0);
+            semantics::OwnBlock::sb_switch_pending(own_host(), 0);
             return r;
         }
     }
@@ -6985,10 +6985,10 @@ impl EmitStmtMiscOps for ct_EmitStmtMisc {
         /* a function body's closing brace ends the parameters' lives too */
         save_sb = funcbody ? 0 : semantics::ct_OwnSession::sb_mark_n(own_host());
         save_l = semantics::ct_OwnSession::sb_mark_ln(own_host());
-        semantics::ct_OwnBlock::sb_block_push_pending(own_host(), save_sb, save_l);
+        semantics::OwnBlock::sb_block_push_pending(own_host(), save_sb, save_l);
         g_slices.expr->emit_indent( ind);
         fputs("{\n", ct_host->env.out);
-        if (funcbody) semantics::ct_OwnDecl::sb_retain_params(own_host(), ind + 1);
+        if (funcbody) semantics::OwnDecl::sb_retain_params(own_host(), ind + 1);
         {
             int last = 0;
             for (c = (*ct_host->env.arena->node(n)).a; c >= 0; c = (*ct_host->env.arena->node(c)).next) {
@@ -7001,9 +7001,9 @@ impl EmitStmtMiscOps for ct_EmitStmtMisc {
                already released every live owner on the return edge, so the closing
                brace must not print a second (dead) release. */
             if (!(last > 0 && (*ct_host->env.arena->node(last)).kind == N_RET))
-                semantics::ct_OwnDecl::sb_release_from(own_host(), save_sb, -1, ind + 1);
+                semantics::OwnDecl::sb_release_from(own_host(), save_sb, -1, ind + 1);
         }
-        semantics::ct_OwnBlock::sb_block_leave(own_host(), save_sb, save_l, holdblk);
+        semantics::OwnBlock::sb_block_leave(own_host(), save_sb, save_l, holdblk);
         ct_host->closure.nclvar = save_nclvar;
         g_slices.expr->emit_indent( ind);
         fputs("}\n", ct_host->env.out);
@@ -7023,7 +7023,7 @@ impl EmitStmtMiscOps for ct_EmitStmtMisc {
             if (g_slices.node->emit_node( r, ind) != 0) return -1;
         /* SH-102: the jump skips the current block's closing brace, so its
            owning string handles are released here instead. */
-        if (semantics::ct_OwnRet::sb_jump_release(own_host(), ind, 0) != 0) return -1;
+        if (semantics::OwnRet::sb_jump_release(own_host(), ind, 0) != 0) return -1;
         g_slices.expr->emit_indent( ind);
         fputs("break;\n", ct_host->env.out);
         return 0;
@@ -7038,7 +7038,7 @@ impl EmitStmtMiscOps for ct_EmitStmtMisc {
         int r;
         for (r = (*ct_host->env.arena->node(n)).b; r >= 0; r = (*ct_host->env.arena->node(r)).next)
             if (g_slices.node->emit_node( r, ind) != 0) return -1;
-        if (semantics::ct_OwnRet::sb_jump_release(own_host(), ind, 1) != 0) return -1;
+        if (semantics::OwnRet::sb_jump_release(own_host(), ind, 1) != 0) return -1;
         g_slices.expr->emit_indent( ind);
         fputs("continue;\n", ct_host->env.out);
         return 0;
@@ -7195,14 +7195,14 @@ impl EmitStmtMiscOps for ct_EmitStmtMisc {
            old-value release here, in statement position only. */
         {
             int sh;
-            if (semantics::ct_OwnDecl::sb_struct_assign_check(own_host(), n) != 0) return -1;
-            sh = semantics::ct_OwnDecl::sb_decl(own_host(), n, ind);
+            if (semantics::OwnDecl::sb_struct_assign_check(own_host(), n) != 0) return -1;
+            sh = semantics::OwnDecl::sb_decl(own_host(), n, ind);
             if (sh < 0) return -1;
             if (sh > 0) {
                 if (g_slices.stmtdecl->emit_decl_chain( n, ind) != 0) return -1;
                 return 0;
             }
-            sh = semantics::ct_OwnDecl::sb_assign(own_host(), n, ind);
+            sh = semantics::OwnDecl::sb_assign(own_host(), n, ind);
             if (sh < 0) return -1;
             if (sh > 0) return 0;
         }
@@ -7419,11 +7419,11 @@ impl EmitMatchOps for ct_EmitMatch {
            not release the enclosing scope's handles. */
         {
             int sbase = semantics::ct_OwnSession::sb_mark_n(own_host()), lbase = semantics::ct_OwnSession::sb_mark_ln(own_host());
-            semantics::ct_OwnBlock::sb_block_push_kind(own_host(), sbase, lbase, 0);
+            semantics::OwnBlock::sb_block_push_kind(own_host(), sbase, lbase, 0);
             for (c = (*ct_host->env.arena->node(n)).a; c >= 0; c = (*ct_host->env.arena->node(c)).next)
                 if (g_slices.node->emit_node( c, ind + 1) != 0) return -1;
-            semantics::ct_OwnDecl::sb_release_from(own_host(), sbase, -1, ind + 1);
-            semantics::ct_OwnBlock::sb_block_leave_plain(own_host(), sbase, lbase);
+            semantics::OwnDecl::sb_release_from(own_host(), sbase, -1, ind + 1);
+            semantics::OwnBlock::sb_block_leave_plain(own_host(), sbase, lbase);
         }
         return 0;
     }
@@ -7475,7 +7475,7 @@ impl EmitMatchOps for ct_EmitMatch {
         if (ext) {
             g_slices.expr->emit_indent( ind);
             fprintf(ct_host->env.out, "int _ct_matched%d __attribute__((unused)) = 0;\n", k);
-            semantics::ct_OwnBlock::sb_branch_hold(own_host(), 0);
+            semantics::OwnBlock::sb_branch_hold(own_host(), 0);
         }
         for (arm = (*ct_host->env.arena->node(n)).b; arm >= 0;
              arm = (*ct_host->env.arena->node(arm)).next, idx++) {
@@ -7618,7 +7618,7 @@ impl EmitMatchOps for ct_EmitMatch {
         guard = (*ct_host->env.arena->node(arm)).d;
         save_sb = semantics::ct_OwnSession::sb_mark_n(own_host());
         save_l = semantics::ct_OwnSession::sb_mark_ln(own_host());
-        semantics::ct_OwnBlock::sb_block_push_kind(own_host(), save_sb, save_l, 0);
+        semantics::OwnBlock::sb_block_push_kind(own_host(), save_sb, save_l, 0);
         if (g_slices.match->match_bind_emit( arm, ind, k) != 0) return -1;
         level = ind;
         if (guard >= 0) {
@@ -7641,8 +7641,8 @@ impl EmitMatchOps for ct_EmitMatch {
             g_slices.expr->emit_indent( ind);
             fputs("}\n", ct_host->env.out);
         }
-        semantics::ct_OwnDecl::sb_release_from(own_host(), save_sb, -1, ind);
-        semantics::ct_OwnBlock::sb_block_leave_plain(own_host(), save_sb, save_l);
+        semantics::OwnDecl::sb_release_from(own_host(), save_sb, -1, ind);
+        semantics::OwnBlock::sb_block_leave_plain(own_host(), save_sb, save_l);
         g_slices.expr->emit_indent( ind - 1);
         fputs("}\n", ct_host->env.out);
         return 0;
