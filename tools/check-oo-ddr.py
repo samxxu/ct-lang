@@ -38,9 +38,9 @@ from pathlib import Path
 
 ROOT = Path.cwd()
 SPEC = "docs/design/oo-type-spec.tsv"
-EXPECT_COVERED = 512
-EXPECT_EXCLUDED = 43
-EXPECT_DELETED = 39
+EXPECT_COVERED = 511
+EXPECT_EXCLUDED = 44
+EXPECT_DELETED = 40
 EXPECT_PHANTOM = 4
 
 FIELDS = (

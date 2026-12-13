@@ -391,7 +391,6 @@ struct semantics_ct_BndUnit;
 struct semantics_ct_BndScan;
 struct semantics_ct_BndImports;
 struct semantics_ct_BndTables;
-struct semantics_ct_CheckEntryNs;
 struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
@@ -551,8 +550,6 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-struct semantics_ct_CheckEntryNs {
-};
 struct semantics_CheckEntry {
     int unused;
 };
@@ -570,13 +567,13 @@ struct semantics_ct_CheckPoint {
     int warnings;
     const char * path;
 };
-void ct_semantics_ct_CheckEntryNs_ct_check_entry_bind(void * ty, void * mem);
+void ct_semantics_ct_CheckOpts_ct_check_entry_bind(void * ty, void * mem);
+void ct_semantics_ct_CheckOpts_ct_check_entry_set_path(const char * path);
+int ct_semantics_ct_CheckOpts_ct_check_entry_in_builtin_layer();
+void ct_semantics_ct_CheckOpts_ct_check_entry_set_in_builtin_layer(int on);
+int ct_semantics_ct_CheckOpts_ct_check_entry_iface_type_text(const char * type, const char * * tout);
+int ct_semantics_ct_CheckOpts_ct_check_entry_type_has_array_init(const char * type);
+const char * ct_semantics_ct_CheckOpts_ct_check_entry_type_key_text(const char * in);
 int ct_semantics_ct_CheckOpts_reset(struct semantics_ct_CheckOpts *, struct semantics_ct_CheckPoint * out);
-void ct_semantics_ct_CheckEntryNs_ct_check_entry_set_path(const char * path);
-int ct_semantics_ct_CheckEntryNs_ct_check_entry_in_builtin_layer();
-void ct_semantics_ct_CheckEntryNs_ct_check_entry_set_in_builtin_layer(int on);
-int ct_semantics_ct_CheckEntryNs_ct_check_entry_iface_type_text(const char * type, const char * * tout);
-int ct_semantics_ct_CheckEntryNs_ct_check_entry_type_has_array_init(const char * type);
-const char * ct_semantics_ct_CheckEntryNs_ct_check_entry_type_key_text(const char * in);
 
 #endif

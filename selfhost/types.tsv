@@ -473,7 +473,6 @@ semantics	ct_BndTables	host
 semantics	ct_TypeCheckNs	host
 semantics	ct_DiagApiNs	host
 semantics	ct_DiagWarnNs	host
-semantics	ct_CheckEntryNs	host
 semantics	ct_TraitSlotNs	host
 semantics	ct_TypeInitRewriteNs	host
 semantics	ct_BuildChecksAbiNs	host
