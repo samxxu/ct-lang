@@ -4629,7 +4629,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
                     g_mslices.cc->cc_options_free( &o);
                     return 1;
                 }
-                rc = ct_CcCommandNs::cc_compose(&o, &r->cmd, &r->cmdcap);
+                rc = CcCommand::cc_compose(&o, &r->cmd, &r->cmdcap);
                 g_mslices.cc->cc_options_free( &o);
                 if (rc == 2) {
                     program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
@@ -4655,7 +4655,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
                 return 1;
             }
             r->ccpath = o.cc;
-            rc = ct_CcCommandNs::cc_compose(&o, &r->cmd, &r->cmdcap);
+            rc = CcCommand::cc_compose(&o, &r->cmd, &r->cmdcap);
             g_mslices.cc->cc_options_free( &o);
             if (rc == 2) {
                 program::ct_BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);

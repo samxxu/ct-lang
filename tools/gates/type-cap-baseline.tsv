@@ -1,4 +1,5 @@
 # REF-3c type cap baseline (D-067 B1-2): one honest real count,
+build	CcCommand	row	1	1
 lir	ct_LwHostNs1	host	4	13
 lir	ct_LwHostNs2	host	1	5
 lir	ct_LverNs1	host	2	13

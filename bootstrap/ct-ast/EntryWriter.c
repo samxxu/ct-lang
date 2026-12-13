@@ -449,7 +449,6 @@ struct build_ct_AmalgamTrim;
 struct build_ct_CstdScanNs;
 struct build_ct_ModuleBoundaryNs;
 struct build_ModuleBoundary;
-struct build_ct_CcCommandNs;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_Cache;

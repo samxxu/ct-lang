@@ -491,7 +491,6 @@ build	ct_amal_merge	row
 build	ct_tr_item	row
 build	ct_tr_names	row
 build	ct_AmalgamTrim	value
-build	ct_CcCommandNs	host
 build	ct_UnitGraphNs	host
 build	ct_UnitGraphNsRec	host
 build	ct_CheckBoundaryNs	host
