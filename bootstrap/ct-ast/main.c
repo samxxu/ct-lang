@@ -179,7 +179,6 @@ struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
-struct semantics_ct_TypeCheckNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -603,7 +602,7 @@ int main(int argc, char * * argv) {
     mem = ct_semantics_Memory_get();
     ct_semantics_Memory_set_arena(mem, arena);
     ct_semantics_Memory_set_sym(mem, sym);
-    ty = ct_semantics_ct_TypeCheckNs_type_get();
+    ty = ct_semantics_TypeCheck_type_get();
     ty->arena = arena;
     ty->sym = sym;
     ty->lex = lex;

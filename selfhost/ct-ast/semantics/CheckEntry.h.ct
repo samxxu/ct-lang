@@ -97,7 +97,7 @@ pub static int ct_check_entry_type_has_array_init(const char *type)
 }
 pub static const char *ct_check_entry_type_key_text(const char *in)
 {
-    return ct_TypeCheckNs::type_key_text(in);
+    return TypeCheck::type_key_text(in);
 }
 }
 

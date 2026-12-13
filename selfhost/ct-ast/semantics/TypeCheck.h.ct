@@ -30,11 +30,6 @@ import symbols::Symbols;
 import ast::Arena;
 
 namespace semantics;
-/* REF-3c: static-only namespace for the unit's stateless helpers.
-   no-state: the namespace has no fields. */
-pub struct ct_TypeCheckNs {
-}
-
 pub struct TypeCheck {
     struct Arena *arena;
     struct Symbols *sym;
@@ -59,7 +54,7 @@ pub struct TypeCheck {
 
 /* SH-126 B2: the demoted methods are plain functions; the prototypes above
    let the component units and the one-session wiring see them. */
-impl ct_TypeCheckNs {
+impl TypeCheck {
 pub static const char *type_key_text(const char *in)
 {
     return symbols::ct_TypeInstNs::type_key_low(in);
@@ -68,7 +63,7 @@ pub static const char *type_key_text(const char *in)
 
 
 
-impl ct_TypeCheckNs {
+impl TypeCheck {
 pub static int tc_fail(struct TypeCheck *self_, const char *msg)
     {
         (void)self_;
@@ -78,17 +73,17 @@ pub static int tc_fail(struct TypeCheck *self_, const char *msg)
     }
 }
 /* The session-level helpers: one node factory and one error text. */
-impl ct_TypeCheckNs {
+impl TypeCheck {
 pub static int tc_new_node(struct TypeCheck *self_, int kind)
     {
         int n = self_->arena->make_node(kind, self_->stream.line());
-        if (n < 0) return ct_TypeCheckNs::tc_fail(self_, "too many AST nodes");
+        if (n < 0) return TypeCheck::tc_fail(self_, "too many AST nodes");
         return n;
     }
 }
 
 
-impl ct_TypeCheckNs {
+impl TypeCheck {
 pub static const char *tc_last_error(struct TypeCheck *self_)
     {
         (void)self_;
@@ -99,7 +94,7 @@ pub static const char *tc_last_error(struct TypeCheck *self_)
 /* The one session instance; `main` wires the fields it needs. */
 static struct TypeCheck g_type;
 
-impl ct_TypeCheckNs {
+impl TypeCheck {
 pub static struct TypeCheck *type_get(void)
 {
     return &g_type;

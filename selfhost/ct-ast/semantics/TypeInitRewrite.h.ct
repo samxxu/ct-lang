@@ -290,7 +290,7 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
                 i++;
             n = i - i0;
             id = source::ct_InternNs::intern_len(in + i0, n);
-            if (!id) return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+            if (!id) return TypeCheck::tc_fail(self_, "out of memory");
             /* a member name and a struct / enum / union tag are not variables */
             if (last[0] == '.' || last[0] == '>' || strcmp(last, "struct") == 0
                 || strcmp(last, "enum") == 0 || strcmp(last, "union") == 0) {
@@ -310,7 +310,7 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
                 msg = source::ct_scratch_fmt(
                     "global '%s' is declared by more than one import and"
                     " cannot be named in a static initializer", id);
-                return ct_TypeCheckNs::tc_fail(self_, msg);
+                return TypeCheck::tc_fail(self_, msg);
             }
             if (vi >= 0 && strcmp(w11_scope_410->var_at(vi)->cname, id) != 0) {
             struct Scope *w11_scope_412 = self_->sym->scope();
@@ -338,7 +338,7 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
                 msg = source::ct_scratch_fmt(
                     "function '%s' is declared by more than one namespace and"
                     " cannot be named in a static initializer", id);
-                return ct_TypeCheckNs::tc_fail(self_, msg);
+                return TypeCheck::tc_fail(self_, msg);
             }
             if (fn_hits > 0 && strcmp(fn_cn, id) != 0) {
                 snprintf(out + w, (size_t)(cap - w), "%s", fn_cn);
@@ -391,9 +391,9 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
         if (len < 2 || raw[len - 1] != '}') {
             need = len + 1;
             if (need > CAP_LIMIT)
-                return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+                return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
             if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0)
-                return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+                return TypeCheck::tc_fail(self_, "out of memory");
             snprintf(buf, (size_t)cap, "%s", raw);
             *out = buf;
             *ocap = cap;
@@ -405,7 +405,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
            single item's own buffer is sized the same way (a boxing rewrite
            adds at most a few hundred bytes of fixed text). */
         item = (char *)malloc((size_t)len + 1);
-        if (!item) return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+        if (!item) return TypeCheck::tc_fail(self_, "out of memory");
         /* S1a-0 C2p-11: a boxing rewrite names the value struct's C tag and its
            vtable, so with pooled 2000-byte names the result is longer than the
            captured item by more than a fixed thousand bytes. Size the per-item
@@ -414,12 +414,12 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
         fixed = (char *)malloc((size_t)fixedcap);
         if (!fixed) {
             free(item);
-            return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+            return TypeCheck::tc_fail(self_, "out of memory");
         }
         if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, 3) != 0) {
             free(item);
             free(fixed);
-            return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+            return TypeCheck::tc_fail(self_, "out of memory");
         }
         buf[0] = '{';
         buf[1] = 0;
@@ -444,20 +444,20 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
                     free(item);
                     free(fixed);
                     free(buf);
-                    return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+                    return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
                 }
                 need = (int)strlen(buf) + (int)strlen(fixed) + 3;
                 if (need > CAP_LIMIT) {
                     free(item);
                     free(fixed);
                     free(buf);
-                    return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+                    return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
                 }
                 if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
                     free(item);
                     free(fixed);
                     free(buf);
-                    return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+                    return TypeCheck::tc_fail(self_, "out of memory");
                 }
                 strcat(buf, fixed);
                 strcat(buf, ",");
@@ -472,20 +472,20 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
             free(item);
             free(fixed);
             free(buf);
-            return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+            return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
         }
         need = (int)strlen(buf) + (int)strlen(fixed) + 3;
         if (need > CAP_LIMIT) {
             free(item);
             free(fixed);
             free(buf);
-            return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+            return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
         }
         if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
             free(item);
             free(fixed);
             free(buf);
-            return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+            return TypeCheck::tc_fail(self_, "out of memory");
         }
         strcat(buf, fixed);
         strcat(buf, "}");
@@ -501,7 +501,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
             free(item);
             free(fixed);
             free(buf);
-            return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+            return TypeCheck::tc_fail(self_, "out of memory");
         }
         self_->errmsg = "";
         if (ct_TypeInitRewriteNs::tc_rewrite_init_names(self_, buf, named, namedcap) != 0) {
@@ -511,7 +511,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
             free(named);
             free(buf);
             if (had) return -1;
-            return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+            return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
         }
         need = (int)strlen(named) + 1;
         if (need > CAP_LIMIT) {
@@ -519,14 +519,14 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
             free(fixed);
             free(named);
             free(buf);
-            return ct_TypeCheckNs::tc_fail(self_, "initializer text exceeds 65536 bytes");
+            return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
         }
         if (ct_TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
             free(item);
             free(fixed);
             free(named);
             free(buf);
-            return ct_TypeCheckNs::tc_fail(self_, "out of memory");
+            return TypeCheck::tc_fail(self_, "out of memory");
         }
         snprintf(buf, (size_t)cap, "%s", named);
         free(item);

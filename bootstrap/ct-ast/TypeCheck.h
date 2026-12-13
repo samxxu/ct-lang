@@ -172,7 +172,6 @@ struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
-struct semantics_ct_TypeCheckNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -545,8 +544,6 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-struct semantics_ct_TypeCheckNs {
-};
 struct semantics_TypeCheck {
     struct ast_Arena * arena;
     struct symbols_Symbols * sym;
@@ -556,10 +553,10 @@ struct semantics_TypeCheck {
     int * nmaps;
     const char * errmsg;
 };
-const char * ct_semantics_ct_TypeCheckNs_type_key_text(const char * in);
-int ct_semantics_ct_TypeCheckNs_tc_fail(struct semantics_TypeCheck * self_, const char * msg);
-int ct_semantics_ct_TypeCheckNs_tc_new_node(struct semantics_TypeCheck * self_, int kind);
-const char * ct_semantics_ct_TypeCheckNs_tc_last_error(struct semantics_TypeCheck * self_);
-struct semantics_TypeCheck * ct_semantics_ct_TypeCheckNs_type_get();
+const char * ct_semantics_TypeCheck_type_key_text(const char * in);
+int ct_semantics_TypeCheck_tc_fail(struct semantics_TypeCheck * self_, const char * msg);
+int ct_semantics_TypeCheck_tc_new_node(struct semantics_TypeCheck * self_, int kind);
+const char * ct_semantics_TypeCheck_tc_last_error(struct semantics_TypeCheck * self_);
+struct semantics_TypeCheck * ct_semantics_TypeCheck_type_get();
 
 #endif

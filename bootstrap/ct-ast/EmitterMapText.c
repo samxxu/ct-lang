@@ -176,7 +176,6 @@ struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
-struct semantics_ct_TypeCheckNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -570,7 +569,7 @@ void ct_emit_ct_EmitMapTextNs_path_base(const char * p, char * out, int cap) {
 
 /* selfhost/ct-ast/emit/EmitterMapText.h.ct:62 */
 const char * ct_emit_ct_EmitMapTextNs_bind_key_text(const char * in) {
-    const char * k = ct_semantics_ct_TypeCheckNs_type_key_text(in);
+    const char * k = ct_semantics_TypeCheck_type_key_text(in);
     if ((!k))     {
         return (const char *)(0);
     }

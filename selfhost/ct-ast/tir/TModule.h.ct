@@ -633,7 +633,7 @@ pub int tir_type_intern(const char *spelling,
 
     if (created) *created = 0;
     if (!spelling || !spelling[0]) return 0;
-    key = semantics::ct_TypeCheckNs::type_key_text(spelling);
+    key = semantics::TypeCheck::type_key_text(spelling);
     if (!key || !key[0]) return 0;
     for (i = 0; i < self->pools.ntypes; i++) {
         if (strcmp(self->pools.types[i].key, key) != 0) continue;

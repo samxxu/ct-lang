@@ -318,7 +318,6 @@ struct Vec_int;
 struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
-struct semantics_ct_TypeCheckNs;
 struct semantics_TypeCheck;
 struct emit_ct_EmitTextNs;
 struct emit_EmitterText;
@@ -1352,7 +1351,7 @@ int ct_tir_TModule_tir_type_intern(struct tir_TModule *self, const char * spelli
     if (((!spelling) || (!spelling[0])))     {
         return 0;
     }
-    key = ct_semantics_ct_TypeCheckNs_type_key_text(spelling);
+    key = ct_semantics_TypeCheck_type_key_text(spelling);
     if (((!key) || (!key[0])))     {
         return 0;
     }
