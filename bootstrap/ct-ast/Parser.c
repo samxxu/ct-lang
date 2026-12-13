@@ -219,11 +219,11 @@ struct grammar_Expr;
 struct grammar_ct_ExprStaticType;
 struct grammar_ct_ExprTypeParse;
 struct grammar_ct_ExprInstantiate;
-struct grammar_ct_ExprCallCheck;
+struct grammar_ExprCallCheck;
 struct grammar_ct_ExprClosure;
 struct grammar_ct_ExprSubscript;
 struct grammar_ct_ExprOptional;
-struct grammar_ct_ExprAdtCtor;
+struct grammar_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
@@ -235,7 +235,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ct_ExprCoreNs;
+struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
@@ -245,7 +245,7 @@ struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
-struct emit_ct_EmitTextNs;
+struct emit_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
@@ -401,10 +401,10 @@ struct emit_ct_EmitRecipe;
 struct emit_ct_EmitClosure;
 struct emit_ct_EmitNode;
 struct emit_ct_EmitSupport;
-struct emit_ct_EmitSlices;
+struct emit_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
-struct emit_ct_EmitRun;
+struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
@@ -552,8 +552,8 @@ struct emit_ct_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
-struct emit_ct_EntryMap;
-struct emit_ct_EntryText;
+struct emit_EntryMap;
+struct emit_EntryText;
 struct emit_EntryWriter;
 struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
@@ -925,21 +925,21 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclAheadOps_parse_type_alias(vo
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->p->wire.sup);
     ct_symbols_Symbols_aliases(_self->p->wire.sym)->table->alias_decl++;
-    ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->saw_atomic = 0;
+    ct_grammar_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->saw_atomic = 0;
     if (_self->p->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->p->wire.ex->slices.type_parse, (&target)) != 0)     {
         ct_symbols_Symbols_aliases(_self->p->wire.sym)->table->alias_decl--;
         struct symbols_AliasExport * w11_alias_export_12 = ct_symbols_Symbols_aliases(_self->p->wire.sym);
         w11_alias_export_12->__symbols_typealiasops_vptr->abort_type_alias(w11_alias_export_12);
         return (-1);
     }
-    if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->saw_atomic)     {
+    if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->saw_atomic)     {
         ct_symbols_Symbols_aliases(_self->p->wire.sym)->table->alias_decl--;
         struct symbols_AliasExport * w11_alias_export_13 = ct_symbols_Symbols_aliases(_self->p->wire.sym);
         w11_alias_export_13->__symbols_typealiasops_vptr->abort_type_alias(w11_alias_export_13);
         return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(line, col), "an atomic value cannot be a typedef target", ct_grammar_ct_PsUtilNs_path());
     }
     ct_symbols_Symbols_aliases(_self->p->wire.sym)->table->alias_decl--;
-    if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->saw_trait)     {
+    if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->saw_trait)     {
         struct symbols_AliasExport * w11_alias_export_14 = ct_symbols_Symbols_aliases(_self->p->wire.sym);
         w11_alias_export_14->__symbols_typealiasops_vptr->abort_type_alias(w11_alias_export_14);
         {
@@ -1335,7 +1335,7 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclOps_top_decl(void *self, int
         const char * tbuf;
         char * dpx = 0;
         int dcap = 0;
-        if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix[0])         {
+        if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix[0])         {
             return ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, "duplicate _Alignas on one declaration");
         }
         np = 0;
@@ -1382,18 +1382,18 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclOps_top_decl(void *self, int
             }
             ct_grammar_ParseSupport_ps_lex_next(_self->p->wire.sup);
         }
-        ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix = ct_source_ct_InternNs_intern(dpx);
+        ct_grammar_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix = ct_source_ct_InternNs_intern(dpx);
         ct_source_ct_TextNs_release((&dpx), (&dcap));
-        if ((!ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix))         {
+        if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix))         {
             return ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, "out of memory");
         }
         r = _self->__grammar_parsedeclops_vptr->top_decl(_self, is_pub);
         if (r < 0)         {
-            ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix = "";
+            ct_grammar_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix = "";
             return r;
         }
-        if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix[0])         {
-            ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix = "";
+        if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix[0])         {
+            ct_grammar_ExprCoreNs_expr_type_spelling(_self->p->wire.ex->slices.type_parse)->decl_prefix = "";
             return ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, "an _Alignas specifier must prefix a variable declaration");
         }
         return r;
@@ -2019,7 +2019,7 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_ptr_method(void *self,
     if (rty != 0)     {
         return (-1);
     }
-    if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state)     {
+    if (ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state)     {
         return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "a trait method cannot return a function pointer");
     }
     if (ct_lex_TokenStream_peek(&h_p->wire.stream) != T_ID)     {
@@ -2177,7 +2177,7 @@ static int ct_grammar_ct_ParseTrait_grammar_ParseTraitOps_ptr_method(void *self,
                 if (((seen_borrow || seen_ref) || seen_out))                 {
                     (*ct_ast_Arena_node(h_p->wire.arena, sp)).line = bline;
                 }
-                if (((seen_ref || seen_out) && ((*ct_ast_Arena_node(h_p->wire.arena, sp)).text3[0] || ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state)))                 {
+                if (((seen_ref || seen_out) && ((*ct_ast_Arena_node(h_p->wire.arena, sp)).text3[0] || ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state)))                 {
                     return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "ref/out parameters cannot be arrays or function pointers");
                 }
                 if (((seen_ref || seen_out) && seen_borrow))                 {
@@ -2773,11 +2773,11 @@ static int ct_grammar_ct_ParseGeneric_grammar_ParseGenericOps_parse_trait_inst_a
         if (((((!arg) || (acap < (nargs + 1))) || (!ctype)) || (ccap < (nargs + 1))))         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "a generic trait has too many type arguments");
         }
-        ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon = "";
+        ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon = "";
         if (h_p->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(h_p->wire.ex->slices.type_parse, (&abuf)) != 0)         {
             return (-1);
         }
-        if (ct_symbols_ct_TypeTextNs_type_canon(((ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon && ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon[0]) ? ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon : abuf), arg[nargs], MAX_TEXT) != 0)         {
+        if (ct_symbols_ct_TypeTextNs_type_canon(((ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon && ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon[0]) ? ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon : abuf), arg[nargs], MAX_TEXT) != 0)         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "type is too long");
         }
         snprintf(ctype[nargs], MAX_TEXT, "%s", abuf);
@@ -3701,10 +3701,10 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseImplOps_pfun_tparams(void *self,
         }
         ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
         is_generic = 1;
-        if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag[0])         {
-            int ll = (int)(strlen(ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag));
+        if (ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag[0])         {
+            int ll = (int)(strlen(ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag));
             int tl = (int)(strlen(tparam));
-            if (((((ll > tl) && (ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag[((ll - tl) - 1)] == ' ')) && (strcmp(((ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag + ll) - tl), tparam) == 0)) && (strncmp(ret, ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag, (size_t)(ll)) == 0)))             {
+            if (((((ll > tl) && (ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag[((ll - tl) - 1)] == ' ')) && (strcmp(((ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag + ll) - tl), tparam) == 0)) && (strncmp(ret, ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag, (size_t)(ll)) == 0)))             {
                 ret = ct_source_ct_internf("%s%s", tparam, (ret + ll));
                 if ((!ret))                 {
                     return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
@@ -3818,8 +3818,8 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *se
     if (w11_ctx_336->__symbols_declops_vptr->declare_global(w11_ctx_336, name, ret, cname, gns, 0) < 0)     {
         return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, w11_cnames_337->__symbols_cnameops_vptr->last_error(w11_cnames_337));
     }
-    if ((ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state && ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims[0]))     {
-        (*ct_ast_Arena_node(h_p->wire.arena, g)).text3 = ct_source_ct_InternNs_intern(ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims);
+    if ((ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state && ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims[0]))     {
+        (*ct_ast_Arena_node(h_p->wire.arena, g)).text3 = ct_source_ct_InternNs_intern(ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims);
         if ((!(*ct_ast_Arena_node(h_p->wire.arena, g)).text3))         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
         }
@@ -4194,7 +4194,7 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pii_self_type(void *self
     struct grammar_ct_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
     const char * htype = (*htype_p);
-    ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound = "";
+    ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound = "";
     {
         struct symbols_AdtTable * _ct_tmp165 = ct_symbols_Symbols_adt(h_p->wire.sym);
         int tbi = _ct_tmp165->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp165->regs->tmpl, tmpl, h_p->scratch.cur_unit);
@@ -4206,11 +4206,11 @@ static int ct_grammar_ct_ParseImpl_grammar_ParseFuncOps_pii_self_type(void *self
         if (((((tbi >= 0) && tps) && (tps[tbi].ntparams > 0)) && tn[0][0]))         {
             for (kb = 0; kb < nargs; kb++)             {
                 if (strcmp(pat[kb], tn[0]) == 0)                 {
-                    ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound = ct_source_ct_InternNs_intern(tps[tbi].bound[kb]);
-                    if ((!ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound))                     {
+                    ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound = ct_source_ct_InternNs_intern(tps[tbi].bound[kb]);
+                    if ((!ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound))                     {
                         return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
                     }
-                    if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound[0])                     {
+                    if (ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound[0])                     {
                         htype = ct_source_ct_internf("struct %s", tmpl);
                         if ((!htype))                         {
                             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
@@ -4983,8 +4983,8 @@ static int ct_grammar_ct_ParseBody_grammar_ParseFieldOps_parser_parse_field_def(
     count = 0;
     for (; ; )     {
         int stars = 0;
-        if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state)         {
-            name = ct_source_ct_InternNs_intern(ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_name);
+        if (ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state)         {
+            name = ct_source_ct_InternNs_intern(ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_name);
             if ((!name))             {
                 return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
             }
@@ -5035,8 +5035,8 @@ static int ct_grammar_ct_ParseBody_grammar_ParseFieldOps_parser_parse_field_def(
         (*ct_ast_Arena_node(h_p->wire.arena, m)).text2 = name;
         (*ct_ast_Arena_node(h_p->wire.arena, m)).d = h_p->state.field_pub;
         (*ct_ast_Arena_node(h_p->wire.arena, m)).num = h_p->state.field_col;
-        if ((ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state && ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims[0]))         {
-            (*ct_ast_Arena_node(h_p->wire.arena, m)).text3 = ct_source_ct_InternNs_intern(ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims);
+        if ((ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state && ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims[0]))         {
+            (*ct_ast_Arena_node(h_p->wire.arena, m)).text3 = ct_source_ct_InternNs_intern(ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims);
             if ((!(*ct_ast_Arena_node(h_p->wire.arena, m)).text3))             {
                 return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "out of memory");
             }
@@ -5084,11 +5084,11 @@ static int ct_grammar_ct_ParseBody_grammar_ParseFieldOps_parser_parse_field_def(
         if ((!((ct_lex_TokenStream_peek(&h_p->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_p->wire.stream, ","))))         {
             break;
         }
-        if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state)         {
+        if (ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state)         {
             return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "a function pointer declares one name");
         }
         ct_grammar_ParseSupport_ps_lex_next(h_p->wire.sup);
-        ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state = 0;
+        ct_grammar_ExprCoreNs_expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state = 0;
     }
     if (ct_grammar_ParseSupport_ps_expect(h_p->wire.sup, ";") != 0)     {
         return (-1);
@@ -5453,8 +5453,8 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
     _self->wire.ex->modes.types_mode = (&_self->state.types_mode);
     _self->wire.ex->modes.check_mode = _self->state.check_mode;
     _self->wire.ex->modes.c_strict = (_self->state.c_strict ? 1 : 0);
-    ct_grammar_ct_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->narg_pos = 0;
-    ct_grammar_ct_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->arg_base = 0;
+    ct_grammar_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->narg_pos = 0;
+    ct_grammar_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->arg_base = 0;
     _self->wire.ex->modes.nucalls = 0;
     ct_grammar_ParseSupport_ps_map_sig_begin(_self->wire.sup, _self->scratch.unit_is_map);
     ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
@@ -5597,7 +5597,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
     }
     func_line = ct_lex_TokenStream_line(&_self->wire.stream);
     func_col = ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1);
-    ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->saw_atomic = 0;
+    ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->saw_atomic = 0;
     if (_self->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->wire.ex->slices.type_parse, (&ret)) != 0)     {
         return (-1);
     }
@@ -5615,8 +5615,8 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
             ret = "struct _ct_slice";
         }
     }
-    if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)     {
-        name = ct_source_ct_InternNs_intern(ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_name);
+    if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)     {
+        name = ct_source_ct_InternNs_intern(ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_name);
         if ((!name))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
@@ -5640,7 +5640,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
     if (((ct_lex_TokenStream_peek(&_self->wire.stream) != T_PUNCT) || (!ct_lex_TokenStream_tok_is(&_self->wire.stream, "("))))     {
         return _self->slices.imp->__grammar_parsefuncops_vptr->pfun_global_var(_self->slices.imp, ret, name, ret_slice, is_extern, is_static, is_pub, func_line, func_col, lead);
     }
-    if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->saw_atomic)     {
+    if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->saw_atomic)     {
         return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(func_line, func_col), "an atomic value cannot be a return type", ct_grammar_ct_PsUtilNs_path());
     }
     if (strstr(ret, "(*)"))     {
@@ -5705,8 +5705,8 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
         _self->wire.ex->slices.instantiate->in_generic_ntparam = 1;
     }
     if (is_generic)     {
-        ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->in_generic_bound = ct_source_ct_InternNs_intern(bound);
-        if ((!ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->in_generic_bound))         {
+        ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->in_generic_bound = ct_source_ct_InternNs_intern(bound);
+        if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->in_generic_bound))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
     }
@@ -5720,7 +5720,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_stat
         _self->wire.ex->slices.instantiate->in_generic_ntparam = 0;
     }
     if (is_generic)     {
-        ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->in_generic_bound = "";
+        ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->in_generic_bound = "";
     }
     ct_grammar_ct_PsLeakNs_set_leak_active(0);
     ct_grammar_ct_PsLeakNs_set_leak_frame((-1));
@@ -5906,8 +5906,8 @@ static int ct_grammar_Parser_grammar_ParseParamsOps_parse_params(void *self) {
         if (ct_grammar_ParseSupport_ps_opaque_value_check(_self->wire.sup, typebuf, ct_source_ct_PosNs_new(bline, bcol)) != 0)         {
             return (-1);
         }
-        if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)         {
-            name = ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_name;
+        if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)         {
+            name = ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_name;
         }
         else         {
             if ((((ct_lex_TokenStream_peek(&_self->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->wire.stream, ")")) && (strcmp(typebuf, "void") == 0)))             {
@@ -5923,7 +5923,7 @@ static int ct_grammar_Parser_grammar_ParseParamsOps_parse_params(void *self) {
             }
             ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
         }
-        if ((ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state && ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_dims[0]))         {
+        if ((ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state && ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_dims[0]))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "function-pointer arrays are not supported as parameters");
         }
         p = ct_grammar_ParseSupport_ps_new_node(_self->wire.sup, N_PARAM);
@@ -5949,7 +5949,7 @@ static int ct_grammar_Parser_grammar_ParseParamsOps_parse_params(void *self) {
         if ((strstr(typebuf, "(*)") && (*ct_ast_Arena_node(_self->wire.arena, p)).text3[0]))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "function-pointer arrays are not supported as parameters");
         }
-        if (((seen_ref || seen_out) && (((*ct_ast_Arena_node(_self->wire.arena, p)).text3[0] || ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state) || strstr(typebuf, "(*)"))))         {
+        if (((seen_ref || seen_out) && (((*ct_ast_Arena_node(_self->wire.arena, p)).text3[0] || ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state) || strstr(typebuf, "(*)"))))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "ref/out parameters cannot be arrays or function pointers");
         }
         if ((seen_ref && seen_borrow))         {
@@ -6804,15 +6804,15 @@ static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_typedef(void *self, i
         }
         return t;
     }
-    ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->saw_atomic = 0;
+    ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->saw_atomic = 0;
     if (_self->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->wire.ex->slices.type_parse, (&typebuf)) != 0)     {
         return (-1);
     }
-    if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->saw_atomic)     {
+    if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->saw_atomic)     {
         return ct_diag_DiagBanner_sem_error(ct_source_ct_PosNs_new(td_line, 1), "an atomic value cannot be a typedef target", ct_grammar_ct_PsUtilNs_path());
     }
-    if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)     {
-        name = ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_name;
+    if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)     {
+        name = ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_name;
     }
     else     {
         if (ct_lex_TokenStream_peek(&_self->wire.stream) != T_ID)         {
@@ -6854,7 +6854,7 @@ static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_typedef(void *self, i
     if ((!(*ct_ast_Arena_node(_self->wire.arena, t)).text2))     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
-    (*ct_ast_Arena_node(_self->wire.arena, t)).text3 = ct_source_ct_InternNs_intern(ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_dims);
+    (*ct_ast_Arena_node(_self->wire.arena, t)).text3 = ct_source_ct_InternNs_intern(ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_dims);
     if ((!(*ct_ast_Arena_node(_self->wire.arena, t)).text3))     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
@@ -7239,7 +7239,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl(void *self, int
         if (_self->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->wire.ex->slices.type_parse, (&ret)) != 0)         {
             return (-1);
         }
-        if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)         {
+        if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "an impl method cannot return a function pointer");
         }
         if (ct_lex_TokenStream_peek(&_self->wire.stream) != T_ID)         {
@@ -7444,7 +7444,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl_inherent(void *
         if (_self->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->wire.ex->slices.type_parse, (&ret)) != 0)         {
             return (-1);
         }
-        if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)         {
+        if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "an impl method cannot return a function pointer");
         }
         if (ct_lex_TokenStream_peek(&_self->wire.stream) != T_ID)         {
@@ -7702,7 +7702,7 @@ static int ct_grammar_Parser_grammar_ParseImplInstOps_parse_impl_inst(void *self
         if (_self->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->wire.ex->slices.type_parse, (&ret)) != 0)         {
             return (-1);
         }
-        if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)         {
+        if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state)         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "an impl method cannot return a function pointer");
         }
         if (ct_lex_TokenStream_peek(&_self->wire.stream) != T_ID)         {
@@ -7816,7 +7816,7 @@ static int ct_grammar_Parser_grammar_ParseImplInstOps_parse_impl_inst(void *self
     }
     _self->wire.ex->slices.instantiate->in_generic_tparam = 0;
     _self->wire.ex->slices.instantiate->in_generic_ntparam = 0;
-    ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->in_generic_bound = "";
+    ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->in_generic_bound = "";
     if (ct_grammar_ParseSupport_ps_expect(_self->wire.sup, "}") != 0)     {
         return (-1);
     }
@@ -7911,31 +7911,31 @@ void ct_grammar_Parser_ct_parse_clear_error() {
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:579 */
 int ct_grammar_Parser_ct_parse_io_call_count() {
-    return ct_grammar_ct_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio;
+    return ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio;
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:584 */
 const char * ct_grammar_Parser_ct_parse_io_call_name(int i) {
-    if (((i < 0) || (i >= ct_grammar_ct_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
+    if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
         return "";
     }
-    return ct_grammar_ct_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_names[i];
+    return ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_names[i];
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:590 */
 int ct_grammar_Parser_ct_parse_io_call_unit(int i) {
-    if (((i < 0) || (i >= ct_grammar_ct_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
+    if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
         return (-1);
     }
-    return ct_grammar_ct_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_owner[i];
+    return ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_owner[i];
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:596 */
 int ct_grammar_Parser_ct_parse_io_call_known(int i) {
-    if (((i < 0) || (i >= ct_grammar_ct_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
+    if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
         return 0;
     }
-    return ct_grammar_ct_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_known[i];
+    return ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_known[i];
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:602 */
@@ -8142,8 +8142,8 @@ void ct_grammar_ct_parse_bind(void * arena, void * lex, void * sym, void * build
 }
 /* selfhost/ct-ast/grammar/Parser.h.ct:7317 */
 int ct_grammar_ct_parse_io_call_line(int i) {
-    if (((i < 0) || (i >= ct_grammar_ct_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
+    if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
         return 0;
     }
-    return ct_grammar_ct_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_line[i];
+    return ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_line[i];
 }

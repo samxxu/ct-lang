@@ -208,7 +208,7 @@ import lir::LModuleTypes::LModulePlan as LModulePlan;
 import emit::EmitWriters;
 namespace emit;
 
-pub struct ct_EmitRun {
+pub struct EmitRun {
 }
 
 pub struct EmitCfg {
@@ -1538,7 +1538,7 @@ impl EmitBind {
    build boundary calls this once per `--lib` run, after the ABI plan rows are
    filled; 0 = written, 1 = not needed, -1 = hard failure. */
 
-impl ct_EmitRun {
+impl EmitRun {
     pub static int abi_source(const char *path)
     {
     return (&g_emit)->write_abi_source( path);
@@ -1720,7 +1720,7 @@ impl EmitCfg {
 
 
 
-impl ct_EmitRun {
+impl EmitRun {
     pub static int program(int prog)
     {
     (&g_emit)->emit_sync_alloc();
@@ -1730,7 +1730,7 @@ impl ct_EmitRun {
 
 
 
-impl ct_EmitRun {
+impl EmitRun {
     pub static int unit(int u)
     {
     (&g_emit)->emit_sync_alloc();
@@ -1740,7 +1740,7 @@ impl ct_EmitRun {
 
 
 
-impl ct_EmitRun {
+impl EmitRun {
     pub static int unit_header(int u)
     {
     struct WriterContext ctx;
@@ -1756,7 +1756,7 @@ impl ct_EmitRun {
 
 
 
-impl ct_EmitRun {
+impl EmitRun {
     pub static int header(const char *outc)
     {
     return (&g_emit)->write_header( outc);
@@ -1765,7 +1765,7 @@ impl ct_EmitRun {
 
 
 
-impl ct_EmitRun {
+impl EmitRun {
     pub static int map(const char *dest, int prog, int u)
     {
     return (&g_emit)->write_map( dest, prog, u);
@@ -1774,7 +1774,7 @@ impl ct_EmitRun {
 
 
 
-impl ct_EmitRun {
+impl EmitRun {
     pub static int model(const char *dest, int prog)
     {
     return (&g_emit)->write_model( dest, prog);
@@ -1783,7 +1783,7 @@ impl ct_EmitRun {
 
 
 
-impl ct_EmitRun {
+impl EmitRun {
     pub static const char * last_error(void)
     {
     return g_emit.fails.errmsg;
@@ -1793,7 +1793,7 @@ impl ct_EmitRun {
 
 /* The source line the failure blames; 0 means it is not about the source. */
 
-impl ct_EmitRun {
+impl EmitRun {
     pub static int error_line(void)
     {
     return g_emit.fails.failline;
@@ -1803,7 +1803,7 @@ impl ct_EmitRun {
 
 /* The source column beside `ct_emit_error_line`; 0 means "not known". */
 
-impl ct_EmitRun {
+impl EmitRun {
     pub static int error_col(void)
     {
     return g_emit.fails.failcol;

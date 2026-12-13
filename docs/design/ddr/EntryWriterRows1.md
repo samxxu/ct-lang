@@ -22,12 +22,12 @@
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：EntryWriter -> EntryWriter。
 
-## ct_EntryMap
+## EntryMap
 
-类型：ct_EntryMap
+类型：EntryMap
 文件：selfhost/ct-ast/emit/EntryWriter.h.ct
 分类：namespace
-责任：ct_EntryMap 是 selfhost/ct-ast/emit/EntryWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：EntryMap 是 selfhost/ct-ast/emit/EntryWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -40,14 +40,14 @@ C 名映射：EntryWriter -> EntryWriter。
 为什么不是别的模式：不做额外 singleton，生命周期随 EntryMap。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_EntryMap -> ct_EntryMap。
+C 名映射：EntryMap -> EntryMap。
 
-## ct_EntryText
+## EntryText
 
-类型：ct_EntryText
+类型：EntryText
 文件：selfhost/ct-ast/emit/EntryWriter.h.ct
 分类：namespace
-责任：ct_EntryText 是 selfhost/ct-ast/emit/EntryWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：EntryText 是 selfhost/ct-ast/emit/EntryWriter.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -60,4 +60,4 @@ C 名映射：ct_EntryMap -> ct_EntryMap。
 为什么不是别的模式：不做额外 singleton，生命周期随 EntryText。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_EntryText -> ct_EntryText。
+C 名映射：EntryText -> EntryText。

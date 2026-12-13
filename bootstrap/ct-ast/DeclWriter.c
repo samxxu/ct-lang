@@ -187,11 +187,11 @@ struct grammar_Expr;
 struct grammar_ct_ExprStaticType;
 struct grammar_ct_ExprTypeParse;
 struct grammar_ct_ExprInstantiate;
-struct grammar_ct_ExprCallCheck;
+struct grammar_ExprCallCheck;
 struct grammar_ct_ExprClosure;
 struct grammar_ct_ExprSubscript;
 struct grammar_ct_ExprOptional;
-struct grammar_ct_ExprAdtCtor;
+struct grammar_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
@@ -203,7 +203,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ct_ExprCoreNs;
+struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
@@ -213,7 +213,7 @@ struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
-struct emit_ct_EmitTextNs;
+struct emit_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
@@ -369,10 +369,10 @@ struct emit_ct_EmitRecipe;
 struct emit_ct_EmitClosure;
 struct emit_ct_EmitNode;
 struct emit_ct_EmitSupport;
-struct emit_ct_EmitSlices;
+struct emit_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
-struct emit_ct_EmitRun;
+struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
@@ -520,8 +520,8 @@ struct emit_ct_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
-struct emit_ct_EntryMap;
-struct emit_ct_EntryText;
+struct emit_EntryMap;
+struct emit_EntryText;
 struct emit_EntryWriter;
 struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
@@ -748,7 +748,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclWriterOps_unit_in
     a = (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).a;
     if ((((((a >= 0) && ((*ct_ast_Arena_node(_self->ctx->host->env.arena, a)).kind == N_RAW)) && (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3[0]) && _self->ctx->host->gen.init->__emit_initops_vptr->type_has_vptr(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text)) && (!_self->ctx->host->gen.init->__emit_initops_vptr->type_needs_nested_init(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text))))     {
         lit = ((*ct_ast_Arena_node(_self->ctx->host->env.arena, a)).aux ? ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, a)).num)) : (*ct_ast_Arena_node(_self->ctx->host->env.arena, a)).text);
-        if (ct_emit_ct_EmitTextNs_has_elem_groups(lit))         {
+        if (ct_emit_EmitTextNs_has_elem_groups(lit))         {
             return 0;
         }
     }
@@ -1173,7 +1173,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclTypeOps_em_decl_g
     struct emit_DeclWriter *_self = self;
     (void)(nk);
     _self->ctx->host->fails.cur_ret = "";
-    if ((_self->ctx->host->gen.init->__emit_initops_vptr->type_needs_init(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text) && (ct_emit_ct_EmitTextNs_dims((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3) > 1)))     {
+    if ((_self->ctx->host->gen.init->__emit_initops_vptr->type_needs_init(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text) && (ct_emit_EmitTextNs_dims((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text3) > 1)))     {
         return _self->__emit_declwriterops_vptr->dfail_from(_self, n, "a multi-dimensional array cannot hold trait-carrying values");
     }
     if (((_self->ctx->host->modes.freestanding && (*_self->ctx->host->modes.freestanding)) && _self->__emit_declwriterops_vptr->unit_init_needed(_self, n)))     {

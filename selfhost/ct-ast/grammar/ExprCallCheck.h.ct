@@ -119,7 +119,7 @@ import source::Pos;
 #define MAX_TEXT 160
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
-   `ct_ExprCallCheck` (layout in ExprCore.h.ct so sibling units see it; the
+   `ExprCallCheck` (layout in ExprCore.h.ct so sibling units see it; the
    instance and the methods live here). no-state: the placeholder
    carried no state; the role's state belongs to the companion and
    the shared host, not to a second namespace type. */
@@ -216,18 +216,18 @@ pub int argtype_mismatch_text( int args, int fi, int ti, int mi, const char **ou
 /* R3-1: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ct_ExprCallCheck g_expr_call_check;
+static struct ExprCallCheck g_expr_call_check;
 
 /* REF-3c O7.7: the singleton accessor and the call judgement / receiver
-   mutability entries take the `ct_ExprCallCheck` host and keep no state of
+   mutability entries take the `ExprCallCheck` host and keep no state of
    their own, so they live on an explicit static-only namespace. no-state:
    the namespace has no fields. */
 /* S3-02b: the singleton accessor and the seven call-judgement entries are
-   instance methods on the one `ct_ExprCallCheck` host; the old static-only
+   instance methods on the one `ExprCallCheck` host; the old static-only
    namespace is gone. They join the existing `ExprBinding` trait impl so the
    OO inventory attributes them to the host; `get` is a plain accessor. */
-impl ct_ExprCallCheck {
-    pub static struct ct_ExprCallCheck *get()
+impl ExprCallCheck {
+    pub static struct ExprCallCheck *get()
     {
         return &g_expr_call_check;
     }
@@ -242,7 +242,7 @@ impl ct_ExprCallCheck {
 
 
 
-impl ExprBinding for ct_ExprCallCheck {
+impl ExprBinding for ExprCallCheck {
     int binding_convert(int expr, const char *target, struct Pos srcpos)
     {
         return self->e->bind_conv_site( expr, target, srcpos);

@@ -3,7 +3,7 @@
  *
  * REF-3 O6 (after R5-2/O3): the writer bodies are still one recursive cluster,
  * but each responsibility is a real sub-object (`ct_Emit*` with a host
- * back-pointer and a narrow trait) reached through the `ct_EmitSlices`
+ * back-pointer and a narrow trait) reached through the `EmitSlices`
  * composition record. The expression writer, the hoist pass, the initialiser
  * writer, the statement/match/recipe writers and the ownership-planner host
  * call one another; as free functions in separate units they would need an
@@ -185,7 +185,7 @@ struct EmitBuf;
 /* REF-3 O6: the writer sub-objects. The cluster above is one mutual-recursion
    graph, so it stays in one unit; each responsibility is now an object with a
    host back-pointer (`void *e`, cast once per method to `struct Emitter *`)
-   and a narrow trait. `ct_EmitSlices` is the composition record; the
+   and a narrow trait. `EmitSlices` is the composition record; the
    `g_*` below are the objects themselves (one singleton each, the same shape
    `g_own_host` already had), injected by `writers_init` from
    `ct_emit_bind`. */
@@ -427,7 +427,7 @@ pub trait EmitSupportOps {
     int em_expr_var(int n, int nk);
 }
 
-pub struct ct_EmitSlices {
+pub struct EmitSlices {
     struct ct_EmitHoist *hoist;
     struct ct_EmitCond *cond;
     struct ct_EmitInit *init;
@@ -517,7 +517,7 @@ pub struct ct_EmitSupport {
     void *e;
 } use EmitSupportOps;
 
-static struct ct_EmitSlices g_slices;
+static struct EmitSlices g_slices;
 static struct ct_EmitHoist g_hoist;
 static struct ct_EmitCond g_cond;
 static struct ct_EmitInit g_init;
@@ -793,25 +793,25 @@ static const char *oh_export_name(const char *name)
 /* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static const char *oh_prefix(int kind)
 {
-    return ct_EmitTextNs::prefix(kind);
+    return EmitTextNs::prefix(kind);
 }
 
 /* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_text_place_p(const char *e)
 {
-    return ct_EmitTextNs::is_place(e);
+    return EmitTextNs::is_place(e);
 }
 
 /* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_view_ret(const char *t)
 {
-    return ct_EmitTextNs::view_ret(t);
+    return EmitTextNs::view_ret(t);
 }
 
 /* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
 static int oh_text_has_word(const char *txt, const char *w)
 {
-    return ct_EmitTextNs::has_word(txt, w);
+    return EmitTextNs::has_word(txt, w);
 }
 
 /* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
@@ -1560,7 +1560,7 @@ impl EmitHoistOps for ct_EmitHoist {
             && (*ct_host->env.arena->node(root)).aux != 6) {
             char *bt = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
             int rd = 0;
-            if (ct_EmitTextNs::hoist(root, bt, TEXT_LIMIT, &rd) && rd == 0 && EmitQueryNs::materializable(bt)) ok = 1;
+            if (EmitTextNs::hoist(root, bt, TEXT_LIMIT, &rd) && rd == 0 && EmitQueryNs::materializable(bt)) ok = 1;
         }
         return ok;
     }
@@ -1581,7 +1581,7 @@ impl EmitHoistOps for ct_EmitHoist {
         }
         {
             char *hbuf = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
-            if (!ct_EmitTextNs::hoist(hn, hbuf, TEXT_LIMIT, &hd) || hd != 0) return (const char *)0;
+            if (!EmitTextNs::hoist(hn, hbuf, TEXT_LIMIT, &hd) || hd != 0) return (const char *)0;
             return source::ct_InternNs::intern(hbuf);
         }
     }
@@ -2396,7 +2396,7 @@ impl EmitCondOps for ct_EmitCond {
             }
             buf = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
             d = 0;
-            if (!ct_EmitTextNs::hoist(n, buf, TEXT_LIMIT, &d) || d != 0) return 0;
+            if (!EmitTextNs::hoist(n, buf, TEXT_LIMIT, &d) || d != 0) return 0;
             return source::ct_InternNs::intern(buf);
         }
     int leaf_assign(int n, const char *dest, int ind, int as_bool)
@@ -2703,7 +2703,7 @@ impl EmitInitOps for ct_EmitInit {
             } else {
                 et = source::ct_scratch_fmt("%.*s", e0 - fs, t + fs);
             }
-            if (!ct_EmitTextNs::is_place(et)) {
+            if (!EmitTextNs::is_place(et)) {
                 /* PH-81: a bare string literal in a `String` field is an owning
                    value, not a `char *`; rewrite it to a heap copy so the box /
                    struct release cannot free a literal. Only a local initializer
@@ -2758,8 +2758,8 @@ impl EmitInitOps for ct_EmitInit {
                 } else {
                     et = source::ct_scratch_fmt("%.*s", e0 - fs, t + fs);
                 }
-                if (ct_EmitTextNs::is_place(et))
-                    fprintf(ct_host->env.out, "%s_retain(&", EmitName::export_name(ct_EmitTextNs::prefix(kind)));
+                if (EmitTextNs::is_place(et))
+                    fprintf(ct_host->env.out, "%s_retain(&", EmitName::export_name(EmitTextNs::prefix(kind)));
                 else
                     kind = 0;
             } else {
@@ -3019,7 +3019,7 @@ impl EmitExprOps for ct_EmitExpr {
                     if (vi >= 0 && w11_scope_422->var_at(vi)->is_fnparam)
                         return g_slices.expr->emit_expr( n);
                 }
-                if (ct_EmitTextNs::hoist(n, t, TEXT_LIMIT, &d) && d == 1) {
+                if (EmitTextNs::hoist(n, t, TEXT_LIMIT, &d) && d == 1) {
                     fputs("(struct _ct_slice){ (void *)(", ct_host->env.out);
                     if (g_slices.expr->emit_expr( n) != 0) return -1;
                     fputs("), (int)(sizeof(", ct_host->env.out);
@@ -5711,7 +5711,7 @@ impl EmitTryOps for ct_EmitTry {
             opty = (*ct_host->env.arena->node(n)).text;
         } else {
             char *tb = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
-            if (!ct_EmitTextNs::hoist((*ct_host->env.arena->node(n)).a, tb, TEXT_LIMIT, &od) || od != 0)
+            if (!EmitTextNs::hoist((*ct_host->env.arena->node(n)).a, tb, TEXT_LIMIT, &od) || od != 0)
                 return ct_host->fail_from(n, "'?' needs a Result operand");
             opty = tb;
         }
@@ -5876,7 +5876,7 @@ impl EmitTryOps for ct_EmitTry {
             opty = (*ct_host->env.arena->node(n)).text;
         } else {
             char *tb = source::ct_ScratchNs::scratch_alloc(TEXT_LIMIT);
-            if (!ct_EmitTextNs::hoist((*ct_host->env.arena->node(n)).a, tb, TEXT_LIMIT, &od) || od != 0)
+            if (!EmitTextNs::hoist((*ct_host->env.arena->node(n)).a, tb, TEXT_LIMIT, &od) || od != 0)
                 return ct_host->fail_from(n, "'?' needs a Result operand");
             opty = tb;
         }
@@ -6013,7 +6013,7 @@ impl EmitStmtDeclOps for ct_EmitStmtDecl {
         size_t tl = strlen(tp);
         int heap_ptr = 0;
 
-        if (ct_host->gen.init->type_needs_init(tp) && ct_EmitTextNs::dims((*ct_host->env.arena->node(n)).text3) > 1)
+        if (ct_host->gen.init->type_needs_init(tp) && EmitTextNs::dims((*ct_host->env.arena->node(n)).text3) > 1)
             return ct_host->fail_from(n, "a multi-dimensional array cannot hold trait-carrying values");
 
         /* `T *p = malloc(..)` writes its vptrs on the next line */
@@ -6408,7 +6408,7 @@ impl EmitFuncOps for ct_EmitFunc {
                             && (*ct_host->env.arena->node(re)).aux == 11;
             if (srk && re >= 0 && rek != N_VAR && !refactory)
                 semantics::ct_OwnType::sb_autodrop_mark_expr(own_host(), re);
-            else if (!srk && re >= 0 && ct_EmitTextNs::view_ret(ct_host->fails.cur_ret))
+            else if (!srk && re >= 0 && EmitTextNs::view_ret(ct_host->fails.cur_ret))
                 semantics::ct_OwnType::sb_autodrop_mark_expr(own_host(), re);
             else if (!srk && re >= 0) {
                 /* LANG-44: a container return keeps the old move shape (no
@@ -6431,7 +6431,7 @@ impl EmitFuncOps for ct_EmitFunc {
             && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR) {
             const char *et = semantics::ct_OwnRec::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
             if (et
-                && ct_EmitTextNs::view_ret(et) && !strchr(et, '*')
+                && EmitTextNs::view_ret(et) && !strchr(et, '*')
                 && symbols::ct_TypeTextNs::is_string_value(et) == 0)
                 return ct_host->fail_from(n,
                     "cannot return a borrowed view as an owning string; call to_string()");
@@ -6536,7 +6536,7 @@ impl EmitFuncOps for ct_EmitFunc {
            parameter keeps its caller's reference alive, so the view stays valid. */
         if (semantics::ct_OwnSession::sb_live_count(own_host()) > 0)
             semantics::ct_OwnRet::sb_ret_release(own_host(), (*ct_host->env.arena->node(n)).a,
-                           (!srk && ct_EmitTextNs::view_ret(ct_host->fails.cur_ret)), smove, ind);
+                           (!srk && EmitTextNs::view_ret(ct_host->fails.cur_ret)), smove, ind);
         g_slices.expr->emit_indent( ind);
         if ((*ct_host->env.arena->node(n)).a < 0) {
             fputs("return;\n", ct_host->env.out);

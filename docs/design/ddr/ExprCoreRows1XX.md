@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct，17 项。
 
-## ct_ExprCallCheck
+## ExprCallCheck
 
-类型：ct_ExprCallCheck
+类型：ExprCallCheck
 文件：selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
 责任：ExprCallCheck 位于 selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct CallSite site。
@@ -19,5 +19,5 @@
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprCallCheck。
 结构后果：字段保持：struct Expr * e; struct CallSite site；8 实例 + 1 static；无 facade/namespace。
-测试策略：check-ast 0 failed；type_cap ct_ExprCallCheck 9（8 实例 + get）；该单元夹具。
-C 名映射：ct_ExprCallCheck -> ct_ExprCallCheck。
+测试策略：check-ast 0 failed；type_cap ExprCallCheck 9（8 实例 + get）；该单元夹具。
+C 名映射：ExprCallCheck -> ExprCallCheck。

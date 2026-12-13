@@ -36,7 +36,7 @@ import symbols::SymbolsTypeText;
 
 namespace emit;
 
-pub struct ct_EmitTextNs {
+pub struct EmitTextNs {
 }
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
@@ -57,7 +57,7 @@ pub struct EmitterText {
 /* Number of array dimensions in a declarator suffix (`[2][3]` is 2). A trait
    object needs one vptr slot per element; more than one dimension leaves no
    reachable slot, so the emitter rejects it instead of emitting bad C. */
-impl ct_EmitTextNs {
+impl EmitTextNs {
     pub static int dims(const char *dims)
     {
     int i, n;
@@ -72,7 +72,7 @@ impl ct_EmitTextNs {
 /* Phase 31 O3: the shared static type reader, reached through its singleton.
    A trait method is dispatched through a named receiver only, so the pointer is
    held in a local. */
-impl ct_EmitTextNs {
+impl EmitTextNs {
     pub static int hoist(int n, char *out, int cap, int *depth)
     {
     struct Expr *ex;
@@ -83,7 +83,7 @@ impl ct_EmitTextNs {
 
 
 /* SH-102: the method prefix for a kind from `ct_is_string_value_type`. */
-impl ct_EmitTextNs {
+impl EmitTextNs {
     pub static const char * prefix(int kind)
     {
     return kind == 2 ? "U16String" : "String";
@@ -92,7 +92,7 @@ impl ct_EmitTextNs {
 
 
 /* A whole identifier in a captured raw initialiser. */
-impl ct_EmitTextNs {
+impl EmitTextNs {
     pub static int has_word(const char *txt, const char *w)
     {
     size_t n = strlen(w);
@@ -111,7 +111,7 @@ impl ct_EmitTextNs {
 
 /* 1 when the text is a C place (so `&(text)` is legal): an optional `*`, an
    identifier, then `.field` / `->field` / `[index]` suffixes. */
-impl ct_EmitTextNs {
+impl EmitTextNs {
     pub static int is_place(const char *e)
     {
     const char *p = e;
@@ -164,7 +164,7 @@ impl ct_EmitTextNs {
    borrowed `Str` / `U16Str`, a slice, or any pointer. Releasing that local
    would dangle the view, so the escape is left to the author (the P-4.5
    pass-through rule) and the binding is not released on that path. */
-impl ct_EmitTextNs {
+impl EmitTextNs {
     pub static int view_ret(const char *t)
     {
     if (t == 0) return 0;
@@ -186,7 +186,7 @@ impl ct_EmitTextNs {
 
    `unit_has_adt` decides the `<stddef.h>` include: only the unit that writes the
    layout also writes the `_Static_assert`s, and only those need `offsetof`. */
-impl ct_EmitTextNs {
+impl EmitTextNs {
     pub static int has_adt(struct Symbols *sym, int u, int pub_only)
     {
     int i, n;
@@ -205,7 +205,7 @@ impl ct_EmitTextNs {
 /* True when a captured initialiser is `{ { … }, … }`: at least one element
    group, which is where `emit_elem_vptrs` puts the vptrs. `{ 0 }` and `{}` have
    none, so those keep the constructor path. */
-impl ct_EmitTextNs {
+impl EmitTextNs {
     pub static int has_elem_groups(const char *t)
     {
     int i, depth;
@@ -239,7 +239,7 @@ impl ct_EmitTextNs {
    NULL is OOM or an over-long spelling. The substitution and resolve helpers
    keep their own formal cap, so the two working rows below are exactly as
    long as those helpers can answer. */
-impl ct_EmitTextNs {
+impl EmitTextNs {
     pub static const char * ret_ctype(struct Symbols *sym, int inst, const char *text)
     {
     const char *cur;

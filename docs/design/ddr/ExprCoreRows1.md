@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/ExprAdtCtor.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct，17 项。
 
-## ct_ExprAdtCtor
+## ExprAdtCtor
 
-类型：ct_ExprAdtCtor
+类型：ExprAdtCtor
 文件：selfhost/ct-ast/grammar/ExprAdtCtor.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
 责任：ExprAdtCtor 位于 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e。
@@ -19,5 +19,5 @@
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprAdtCtor。
 结构后果：字段保持：struct Expr * e；5 实例 + 1 static；无 facade/namespace。
-测试策略：check-ast 0 failed；type_cap ct_ExprAdtCtor 5；该单元夹具；goldens。
-C 名映射：ct_ExprAdtCtor -> ct_ExprAdtCtor。
+测试策略：check-ast 0 failed；type_cap ExprAdtCtor 5；该单元夹具；goldens。
+C 名映射：ExprAdtCtor -> ExprAdtCtor。

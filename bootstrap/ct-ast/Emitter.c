@@ -281,11 +281,11 @@ struct grammar_Expr;
 struct grammar_ct_ExprStaticType;
 struct grammar_ct_ExprTypeParse;
 struct grammar_ct_ExprInstantiate;
-struct grammar_ct_ExprCallCheck;
+struct grammar_ExprCallCheck;
 struct grammar_ct_ExprClosure;
 struct grammar_ct_ExprSubscript;
 struct grammar_ct_ExprOptional;
-struct grammar_ct_ExprAdtCtor;
+struct grammar_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
@@ -297,7 +297,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ct_ExprCoreNs;
+struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
@@ -307,7 +307,7 @@ struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
-struct emit_ct_EmitTextNs;
+struct emit_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
@@ -463,10 +463,10 @@ struct emit_ct_EmitRecipe;
 struct emit_ct_EmitClosure;
 struct emit_ct_EmitNode;
 struct emit_ct_EmitSupport;
-struct emit_ct_EmitSlices;
+struct emit_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
-struct emit_ct_EmitRun;
+struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
@@ -614,8 +614,8 @@ struct emit_ct_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
-struct emit_ct_EntryMap;
-struct emit_ct_EntryText;
+struct emit_EntryMap;
+struct emit_EntryText;
 struct emit_EntryWriter;
 struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
@@ -685,7 +685,7 @@ void ct_emit_ct_emit_set_body_hook(int (*)(const char *, void *, int, int, int *
 void ct_emit_EmitCfg_shell_ctx_init(struct emit_WriterContext * ctx, struct emit_Emitter * e, int unit, int header);
 void ct_emit_EmitBind_bind(void * arena, void * sym, void * ty, void * lex, const char * version, char * * outdir, const char * prog);
 void ct_emit_EmitBind_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n);
-int ct_emit_ct_EmitRun_abi_source(const char * path);
+int ct_emit_EmitRun_abi_source(const char * path);
 void ct_emit_EmitBind_bind_units(void * units);
 void ct_emit_EmitBind_bind_flags(int * freestanding, char * alloc_map, int * slice_used);
 void ct_emit_EmitBind_bind_layout(int * emit_layout);
@@ -699,15 +699,15 @@ void ct_emit_EmitCfg_set_path(const char * path);
 void ct_emit_EmitCfg_set_user_node_start(int n);
 void ct_emit_EmitCfg_set_self_trim(int on);
 void ct_emit_EmitCfg_set_user_trim(int on);
-int ct_emit_ct_EmitRun_program(int prog);
-int ct_emit_ct_EmitRun_unit(int u);
-int ct_emit_ct_EmitRun_unit_header(int u);
-int ct_emit_ct_EmitRun_header(const char * outc);
-int ct_emit_ct_EmitRun_map(const char * dest, int prog, int u);
-int ct_emit_ct_EmitRun_model(const char * dest, int prog);
-const char * ct_emit_ct_EmitRun_last_error();
-int ct_emit_ct_EmitRun_error_line();
-int ct_emit_ct_EmitRun_error_col();
+int ct_emit_EmitRun_program(int prog);
+int ct_emit_EmitRun_unit(int u);
+int ct_emit_EmitRun_unit_header(int u);
+int ct_emit_EmitRun_header(const char * outc);
+int ct_emit_EmitRun_map(const char * dest, int prog, int u);
+int ct_emit_EmitRun_model(const char * dest, int prog);
+const char * ct_emit_EmitRun_last_error();
+int ct_emit_EmitRun_error_line();
+int ct_emit_EmitRun_error_col();
 void ct_emit_EmitBind_bind_io_mask(int mask);
 void ct_emit_EmitCfg_set_no_write(int on);
 int ct_emit_EmitCfg_no_write();
@@ -1112,7 +1112,7 @@ void ct_emit_EmitBind_bind_tables(void * units, int * nunits, void * maps, int *
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1542 */
-int ct_emit_ct_EmitRun_abi_source(const char * path) {
+int ct_emit_EmitRun_abi_source(const char * path) {
     return ct_emit_Emitter_write_abi_source((&emit_g_emit), path);
 }
 
@@ -1195,19 +1195,19 @@ void ct_emit_EmitCfg_set_user_trim(int on) {
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1724 */
-int ct_emit_ct_EmitRun_program(int prog) {
+int ct_emit_EmitRun_program(int prog) {
     ct_emit_Emitter_emit_sync_alloc((&emit_g_emit));
     return emit_g_emit.__emit_emitops_vptr->emit_program(&emit_g_emit, prog);
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1734 */
-int ct_emit_ct_EmitRun_unit(int u) {
+int ct_emit_EmitRun_unit(int u) {
     ct_emit_Emitter_emit_sync_alloc((&emit_g_emit));
     return emit_g_emit.__emit_emitops_vptr->emit_unit(&emit_g_emit, u);
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1744 */
-int ct_emit_ct_EmitRun_unit_header(int u) {
+int ct_emit_EmitRun_unit_header(int u) {
     struct emit_WriterContext ctx;
     struct emit_ShellWriter w = { .__emit_shellwriterops_vptr = &ct_emit_ShellWriter_emit_ShellWriterOps_vtable,
         .__emit_shellheaderops_vptr = &ct_emit_ShellWriter_emit_ShellHeaderOps_vtable,
@@ -1227,32 +1227,32 @@ int ct_emit_ct_EmitRun_unit_header(int u) {
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1760 */
-int ct_emit_ct_EmitRun_header(const char * outc) {
+int ct_emit_EmitRun_header(const char * outc) {
     return ct_emit_Emitter_write_header((&emit_g_emit), outc);
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1769 */
-int ct_emit_ct_EmitRun_map(const char * dest, int prog, int u) {
+int ct_emit_EmitRun_map(const char * dest, int prog, int u) {
     return ct_emit_Emitter_write_map((&emit_g_emit), dest, prog, u);
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1778 */
-int ct_emit_ct_EmitRun_model(const char * dest, int prog) {
+int ct_emit_EmitRun_model(const char * dest, int prog) {
     return ct_emit_Emitter_write_model((&emit_g_emit), dest, prog);
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1787 */
-const char * ct_emit_ct_EmitRun_last_error() {
+const char * ct_emit_EmitRun_last_error() {
     return emit_g_emit.fails.errmsg;
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1797 */
-int ct_emit_ct_EmitRun_error_line() {
+int ct_emit_EmitRun_error_line() {
     return emit_g_emit.fails.failline;
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1807 */
-int ct_emit_ct_EmitRun_error_col() {
+int ct_emit_EmitRun_error_col() {
     return emit_g_emit.fails.failcol;
 }
 

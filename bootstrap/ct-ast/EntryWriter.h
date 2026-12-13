@@ -162,11 +162,11 @@ struct grammar_Expr;
 struct grammar_ct_ExprStaticType;
 struct grammar_ct_ExprTypeParse;
 struct grammar_ct_ExprInstantiate;
-struct grammar_ct_ExprCallCheck;
+struct grammar_ExprCallCheck;
 struct grammar_ct_ExprClosure;
 struct grammar_ct_ExprSubscript;
 struct grammar_ct_ExprOptional;
-struct grammar_ct_ExprAdtCtor;
+struct grammar_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
@@ -178,7 +178,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ct_ExprCoreNs;
+struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
@@ -188,7 +188,7 @@ struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
-struct emit_ct_EmitTextNs;
+struct emit_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
@@ -344,10 +344,10 @@ struct emit_ct_EmitRecipe;
 struct emit_ct_EmitClosure;
 struct emit_ct_EmitNode;
 struct emit_ct_EmitSupport;
-struct emit_ct_EmitSlices;
+struct emit_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
-struct emit_ct_EmitRun;
+struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
@@ -495,8 +495,8 @@ struct emit_ct_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
-struct emit_ct_EntryMap;
-struct emit_ct_EntryText;
+struct emit_EntryMap;
+struct emit_EntryText;
 struct emit_EntryWriter;
 struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
@@ -678,9 +678,9 @@ extern const struct emit_EntrySurfaceOps_vtbl ct_emit_EntryWriter_emit_EntrySurf
 extern const struct emit_EntryPlanOps_vtbl ct_emit_EntryWriter_emit_EntryPlanOps_vtable;
 extern const struct emit_EntryGlueOps_vtbl ct_emit_EntryWriter_emit_EntryGlueOps_vtable;
 
-struct emit_ct_EntryMap {
+struct emit_EntryMap {
 };
-struct emit_ct_EntryText {
+struct emit_EntryText {
 };
 struct emit_EntryWriter {
     struct lir_LModulePlan * plan;
@@ -705,20 +705,20 @@ struct emit_EntryWriter {
     const struct emit_EntryGlueOps_vtbl *__emit_entryglueops_vptr;
 };
 int ct_emit_ee_lir_body(const char *, void *, int, int, int *, int);
-int ct_emit_ct_EntryMap_map_count();
-struct program_MapTable * ct_emit_ct_EntryMap_map_at(int i);
-int ct_emit_ct_EntryMap_call_count();
-struct program_Call * ct_emit_ct_EntryMap_call_at(int i);
-int ct_emit_ct_EntryMap_elem_foreign(const char * type, int tmpl);
-int ct_emit_ct_EntryText_iface_type_text(const char * type, const char * * tout);
-int ct_emit_ct_EntryText_type_has_array_init(const char * type);
-const char * ct_emit_ct_EntryMap_io_header_for(const char * name);
-int ct_emit_ct_EntryMap_map_row_live(const struct program_MapTable * m);
-int ct_emit_ct_EntryMap_shell_inc(int unit, int pos, const char * line);
-const char * ct_emit_ct_EntryText_layout_base(const char * ctype);
-const char * ct_emit_ct_EntryText_norm_type_text(struct symbols_Symbols * sym, const char * type);
-const char * ct_emit_ct_EntryText_base_type_text(const char * type);
-int ct_emit_ct_EntryText_spell_container_release(struct symbols_Symbols * sym, const char * type);
-int ct_emit_ct_EntryMap_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5);
+int ct_emit_EntryMap_map_count();
+struct program_MapTable * ct_emit_EntryMap_map_at(int i);
+int ct_emit_EntryMap_call_count();
+struct program_Call * ct_emit_EntryMap_call_at(int i);
+int ct_emit_EntryMap_elem_foreign(const char * type, int tmpl);
+int ct_emit_EntryText_iface_type_text(const char * type, const char * * tout);
+int ct_emit_EntryText_type_has_array_init(const char * type);
+const char * ct_emit_EntryMap_io_header_for(const char * name);
+int ct_emit_EntryMap_map_row_live(const struct program_MapTable * m);
+int ct_emit_EntryMap_shell_inc(int unit, int pos, const char * line);
+const char * ct_emit_EntryText_layout_base(const char * ctype);
+const char * ct_emit_EntryText_norm_type_text(struct symbols_Symbols * sym, const char * type);
+const char * ct_emit_EntryText_base_type_text(const char * type);
+int ct_emit_EntryText_spell_container_release(struct symbols_Symbols * sym, const char * type);
+int ct_emit_EntryMap_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5);
 
 #endif

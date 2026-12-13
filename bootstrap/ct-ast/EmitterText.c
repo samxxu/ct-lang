@@ -152,11 +152,11 @@ struct grammar_Expr;
 struct grammar_ct_ExprStaticType;
 struct grammar_ct_ExprTypeParse;
 struct grammar_ct_ExprInstantiate;
-struct grammar_ct_ExprCallCheck;
+struct grammar_ExprCallCheck;
 struct grammar_ct_ExprClosure;
 struct grammar_ct_ExprSubscript;
 struct grammar_ct_ExprOptional;
-struct grammar_ct_ExprAdtCtor;
+struct grammar_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
@@ -168,7 +168,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ct_ExprCoreNs;
+struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
@@ -178,7 +178,7 @@ struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
-struct emit_ct_EmitTextNs;
+struct emit_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
@@ -334,10 +334,10 @@ struct emit_ct_EmitRecipe;
 struct emit_ct_EmitClosure;
 struct emit_ct_EmitNode;
 struct emit_ct_EmitSupport;
-struct emit_ct_EmitSlices;
+struct emit_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
-struct emit_ct_EmitRun;
+struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
@@ -485,8 +485,8 @@ struct emit_ct_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
-struct emit_ct_EntryMap;
-struct emit_ct_EntryText;
+struct emit_EntryMap;
+struct emit_EntryText;
 struct emit_EntryWriter;
 struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
@@ -551,17 +551,17 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-int ct_emit_ct_EmitTextNs_dims(const char * dims);
-int ct_emit_ct_EmitTextNs_hoist(int n, char * out, int cap, int * depth);
-const char * ct_emit_ct_EmitTextNs_prefix(int kind);
-int ct_emit_ct_EmitTextNs_has_word(const char * txt, const char * w);
-int ct_emit_ct_EmitTextNs_is_place(const char * e);
-int ct_emit_ct_EmitTextNs_view_ret(const char * t);
-int ct_emit_ct_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only);
-int ct_emit_ct_EmitTextNs_has_elem_groups(const char * t);
-const char * ct_emit_ct_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int inst, const char * text);
+int ct_emit_EmitTextNs_dims(const char * dims);
+int ct_emit_EmitTextNs_hoist(int n, char * out, int cap, int * depth);
+const char * ct_emit_EmitTextNs_prefix(int kind);
+int ct_emit_EmitTextNs_has_word(const char * txt, const char * w);
+int ct_emit_EmitTextNs_is_place(const char * e);
+int ct_emit_EmitTextNs_view_ret(const char * t);
+int ct_emit_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only);
+int ct_emit_EmitTextNs_has_elem_groups(const char * t);
+const char * ct_emit_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int inst, const char * text);
 /* selfhost/ct-ast/emit/EmitterText.h.ct:61 */
-int ct_emit_ct_EmitTextNs_dims(const char * dims) {
+int ct_emit_EmitTextNs_dims(const char * dims) {
     int i;
     int n;
     n = 0;
@@ -574,19 +574,19 @@ int ct_emit_ct_EmitTextNs_dims(const char * dims) {
 }
 
 /* selfhost/ct-ast/emit/EmitterText.h.ct:76 */
-int ct_emit_ct_EmitTextNs_hoist(int n, char * out, int cap, int * depth) {
+int ct_emit_EmitTextNs_hoist(int n, char * out, int cap, int * depth) {
     struct grammar_Expr * ex;
     ex = ct_grammar_Expr_get();
     return ex->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype(ex->slices.static_type, n, out, cap, depth, 0);
 }
 
 /* selfhost/ct-ast/emit/EmitterText.h.ct:87 */
-const char * ct_emit_ct_EmitTextNs_prefix(int kind) {
+const char * ct_emit_EmitTextNs_prefix(int kind) {
     return ((kind == 2) ? "U16String" : "String");
 }
 
 /* selfhost/ct-ast/emit/EmitterText.h.ct:96 */
-int ct_emit_ct_EmitTextNs_has_word(const char * txt, const char * w) {
+int ct_emit_EmitTextNs_has_word(const char * txt, const char * w) {
     size_t n = strlen(w);
     const char * p = txt;
     if (n == 0)     {
@@ -604,7 +604,7 @@ int ct_emit_ct_EmitTextNs_has_word(const char * txt, const char * w) {
 }
 
 /* selfhost/ct-ast/emit/EmitterText.h.ct:115 */
-int ct_emit_ct_EmitTextNs_is_place(const char * e) {
+int ct_emit_EmitTextNs_is_place(const char * e) {
     const char * p = e;
     int n;
     if ((!p))     {
@@ -677,7 +677,7 @@ int ct_emit_ct_EmitTextNs_is_place(const char * e) {
 }
 
 /* selfhost/ct-ast/emit/EmitterText.h.ct:168 */
-int ct_emit_ct_EmitTextNs_view_ret(const char * t) {
+int ct_emit_EmitTextNs_view_ret(const char * t) {
     if (t == 0)     {
         return 0;
     }
@@ -694,7 +694,7 @@ int ct_emit_ct_EmitTextNs_view_ret(const char * t) {
 }
 
 /* selfhost/ct-ast/emit/EmitterText.h.ct:190 */
-int ct_emit_ct_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only) {
+int ct_emit_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only) {
     int i;
     int n;
     struct symbols_AdtTable * _ct_tmp99 = ct_symbols_Symbols_adt(sym);
@@ -712,7 +712,7 @@ int ct_emit_ct_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_o
 }
 
 /* selfhost/ct-ast/emit/EmitterText.h.ct:209 */
-int ct_emit_ct_EmitTextNs_has_elem_groups(const char * t) {
+int ct_emit_EmitTextNs_has_elem_groups(const char * t) {
     int i;
     int depth;
     depth = 0;
@@ -744,7 +744,7 @@ int ct_emit_ct_EmitTextNs_has_elem_groups(const char * t) {
 }
 
 /* selfhost/ct-ast/emit/EmitterText.h.ct:243 */
-const char * ct_emit_ct_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int inst, const char * text) {
+const char * ct_emit_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int inst, const char * text) {
     const char * cur;
     int ti;
     int tn;

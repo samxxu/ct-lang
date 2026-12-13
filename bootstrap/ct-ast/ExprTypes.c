@@ -230,11 +230,11 @@ struct grammar_Expr;
 struct grammar_ct_ExprStaticType;
 struct grammar_ct_ExprTypeParse;
 struct grammar_ct_ExprInstantiate;
-struct grammar_ct_ExprCallCheck;
+struct grammar_ExprCallCheck;
 struct grammar_ct_ExprClosure;
 struct grammar_ct_ExprSubscript;
 struct grammar_ct_ExprOptional;
-struct grammar_ct_ExprAdtCtor;
+struct grammar_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
@@ -246,7 +246,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ct_ExprCoreNs;
+struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
@@ -256,7 +256,7 @@ struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
-struct emit_ct_EmitTextNs;
+struct emit_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
@@ -412,10 +412,10 @@ struct emit_ct_EmitRecipe;
 struct emit_ct_EmitClosure;
 struct emit_ct_EmitNode;
 struct emit_ct_EmitSupport;
-struct emit_ct_EmitSlices;
+struct emit_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
-struct emit_ct_EmitRun;
+struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
@@ -563,8 +563,8 @@ struct emit_ct_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
-struct emit_ct_EntryMap;
-struct emit_ct_EntryText;
+struct emit_EntryMap;
+struct emit_EntryText;
 struct emit_EntryWriter;
 struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
@@ -1215,9 +1215,9 @@ int ct_grammar_ct_ExprTypes_ck_callptr_args(struct grammar_ct_ExprTypes * et, co
             if (out)             {
                 int pline;
                 int pcol;
-                if ((ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->argcap)                 {
-                    pline = ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_line[(ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k)];
-                    pcol = ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_col[(ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k)];
+                if ((ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k) < ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->argcap)                 {
+                    pline = ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_line[(ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k)];
+                    pcol = ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_col[(ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k)];
                 }
                 else                 {
                     pline = srcpos.line;
@@ -1609,9 +1609,9 @@ int ct_grammar_ct_ExprTypes_ck_mcall_args(struct grammar_ct_ExprTypes * et, cons
             if (out)             {
                 int pline = ct_grammar_ct_TypeChkNs_chk_pos_line((&et->e->slices.static_type->pos));
                 int pcol = ct_grammar_ct_TypeChkNs_chk_pos_col((&et->e->slices.static_type->pos));
-                if ((ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k) < ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->argcap)                 {
-                    pline = ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_line[(ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k)];
-                    pcol = ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_col[(ct_grammar_ct_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k)];
+                if ((ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k) < ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->argcap)                 {
+                    pline = ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_line[(ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k)];
+                    pcol = ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_col[(ct_grammar_ExprCoreNs_expr_call_site(et->e->slices.call_check)->arg_base + k)];
                 }
                 ct_grammar_ct_TypeChkNs_chk_pos_set((&et->e->slices.static_type->pos), ct_source_ct_PosNs_new(pline, pcol), (k + 1));
                 if (ct_grammar_ct_ExprTypes_ck_assignable(et, fty, out, is_zero, 6) != 0)                 {

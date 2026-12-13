@@ -3,7 +3,7 @@
  *
  * The expression reader keeps the direct-call source names for the call graph,
  * the call token position and one argument-position frame per nested argument
- * list. R3-1 left that state on the `ct_ExprCallCheck` host; R4-4 makes it a
+ * list. R3-1 left that state on the `ExprCallCheck` host; R4-4 makes it a
  * grammar record so the call shape has one owner, while the checking functions
  * stay in ExprCallCheck.h.ct and ask for it through `expr_call_site`.
  *

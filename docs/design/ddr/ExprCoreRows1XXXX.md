@@ -2,12 +2,12 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.h.ct，17 项。
 
-## ct_ExprCoreNs
+## ExprCoreNs
 
-类型：ct_ExprCoreNs
+类型：ExprCoreNs
 文件：selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：namespace
-责任：ct_ExprCoreNs 是 selfhost/ct-ast/grammar/ExprCore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：ExprCoreNs 是 selfhost/ct-ast/grammar/ExprCore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -20,7 +20,7 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprCoreNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ExprCoreNs -> ct_ExprCoreNs。
+C 名映射：ExprCoreNs -> ExprCoreNs。
 
 ## ct_ExprModes
 
@@ -58,7 +58,7 @@ C 名映射：ct_ExprModes -> ct_ExprModes。
 为什么是它：ExprSlices 的职责单一，放在 ExprCoreNs 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprCoreNs。
-结构后果：字段保持：struct ct_ExprStaticType *static_type; struct ct_ExprTypeParse *type_parse; struct ct_ExprInstantiate *instantiate; struct ct_ExprCallCheck *call_check; struct ct_ExprClosure *closure; struct ct_ExprSubscript *subscript; struct ct_ExprOptional *optional; struct ct_ExprAdtCtor *adt_ctor; struct ct_ExprTypes *types; struct ct_ExprTemplate *tmpl; struct ct_ExprConvert *conv; struct ct_ExprScan *scan; struct ct_ExprAtom *atom; struct ct_ExprPostfix *postfix; struct ct_ExprChain *chain。
+结构后果：字段保持：struct ct_ExprStaticType *static_type; struct ct_ExprTypeParse *type_parse; struct ct_ExprInstantiate *instantiate; struct ExprCallCheck *call_check; struct ct_ExprClosure *closure; struct ct_ExprSubscript *subscript; struct ct_ExprOptional *optional; struct ExprAdtCtor *adt_ctor; struct ct_ExprTypes *types; struct ct_ExprTemplate *tmpl; struct ct_ExprConvert *conv; struct ct_ExprScan *scan; struct ct_ExprAtom *atom; struct ct_ExprPostfix *postfix; struct ct_ExprChain *chain。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_ExprSlices -> ct_ExprSlices。
 

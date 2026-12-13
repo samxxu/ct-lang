@@ -238,11 +238,11 @@ struct grammar_Expr;
 struct grammar_ct_ExprStaticType;
 struct grammar_ct_ExprTypeParse;
 struct grammar_ct_ExprInstantiate;
-struct grammar_ct_ExprCallCheck;
+struct grammar_ExprCallCheck;
 struct grammar_ct_ExprClosure;
 struct grammar_ct_ExprSubscript;
 struct grammar_ct_ExprOptional;
-struct grammar_ct_ExprAdtCtor;
+struct grammar_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
@@ -254,7 +254,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ct_ExprCoreNs;
+struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
@@ -264,7 +264,7 @@ struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
-struct emit_ct_EmitTextNs;
+struct emit_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
@@ -420,10 +420,10 @@ struct emit_ct_EmitRecipe;
 struct emit_ct_EmitClosure;
 struct emit_ct_EmitNode;
 struct emit_ct_EmitSupport;
-struct emit_ct_EmitSlices;
+struct emit_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
-struct emit_ct_EmitRun;
+struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
@@ -571,8 +571,8 @@ struct emit_ct_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
-struct emit_ct_EntryMap;
-struct emit_ct_EntryText;
+struct emit_EntryMap;
+struct emit_EntryText;
 struct emit_EntryWriter;
 struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
@@ -2394,7 +2394,7 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignBodyOps_pes_plain_assign(v
         }
     }
     if (strstr(tt, "(*"))     {
-        ct_grammar_ct_ExprCoreNs_expr_call_site(h_e->wire.ex->slices.call_check)->fnval_ok = 1;
+        ct_grammar_ExprCoreNs_expr_call_site(h_e->wire.ex->slices.call_check)->fnval_ok = 1;
     }
     if ((((ct_lex_TokenStream_peek(&h_e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_e->wire.stream, "{")) && ((strncmp(tt, "struct Vec_", 11) == 0) || (strncmp(tt, "Vec_", 4) == 0))))     {
         return ct_grammar_ParseSupport_ps_fail(h_e->wire.sup, "a brace list is not an expression; use Vec<T>::from or push");
@@ -2407,7 +2407,7 @@ static int ct_grammar_ct_StmtAssign_grammar_StmtAssignBodyOps_pes_plain_assign(v
     rcol = ((ct_lex_TokenStream_tokstart(&h_e->wire.stream) - ct_lex_TokenStream_lstart(&h_e->wire.stream)) + 1);
     rhs = h_e->wire.ex->__grammar_exprparseops_vptr->parse_expr(h_e->wire.ex);
     h_e->wire.ex->slices.closure->into_ok = 0;
-    ct_grammar_ct_ExprCoreNs_expr_call_site(h_e->wire.ex->slices.call_check)->fnval_ok = 0;
+    ct_grammar_ExprCoreNs_expr_call_site(h_e->wire.ex->slices.call_check)->fnval_ok = 0;
     if (rhs < 0)     {
         return (-1);
     }
@@ -3198,7 +3198,7 @@ static int ct_grammar_ct_StmtSpecial_grammar_StmtSpecialAttrOps_stmt_ps_alignas(
     int depth;
     char nbuf[64];
     char * dpx;
-    if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix[0])     {
+    if (ct_grammar_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix[0])     {
         return ct_grammar_ParseSupport_ps_fail(h_e->wire.sup, "duplicate _Alignas on one declaration");
     }
     dpx = (char *)(malloc(TEXT_LIMIT));
@@ -3247,18 +3247,18 @@ static int ct_grammar_ct_StmtSpecial_grammar_StmtSpecialAttrOps_stmt_ps_alignas(
         }
         ct_grammar_ParseSupport_ps_lex_next(h_e->wire.sup);
     }
-    ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = ct_source_ct_InternNs_intern(dpx);
+    ct_grammar_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = ct_source_ct_InternNs_intern(dpx);
     free(dpx);
-    if ((!ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix))     {
+    if ((!ct_grammar_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix))     {
         return ct_grammar_ParseSupport_ps_fail(h_e->wire.sup, "out of memory");
     }
     r = h_e->__grammar_stmtops_vptr->parse_stmt(h_e);
     if (r < 0)     {
-        ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = "";
+        ct_grammar_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = "";
         return r;
     }
-    if (ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix[0])     {
-        ct_grammar_ct_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = "";
+    if (ct_grammar_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix[0])     {
+        ct_grammar_ExprCoreNs_expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix = "";
         return ct_grammar_ParseSupport_ps_fail(h_e->wire.sup, "an _Alignas specifier must prefix a variable declaration");
     }
     return r;
@@ -4393,12 +4393,12 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_decl_node(void *self) {
         int stars = 0;
         int si;
         size_t tl;
-        is_fnptr = ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state;
+        is_fnptr = ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state;
         if (is_fnptr)         {
             if ((!first_decl))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "a function pointer declares one name");
             }
-            name = ct_source_ct_InternNs_intern(ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_name);
+            name = ct_source_ct_InternNs_intern(ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_name);
             if ((!name))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
             }
@@ -4468,8 +4468,8 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_decl_node(void *self) {
         if (_self->slices.assign->__grammar_stmtassignops_vptr->pd_register_var(_self->slices.assign, name, is_slice, slice_elem, slice_const) != 0)         {
             return (-1);
         }
-        if ((ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state && ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_dims[0]))         {
-            (*ct_ast_Arena_node(_self->wire.arena, n)).text3 = ct_source_ct_InternNs_intern(ct_grammar_ct_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_dims);
+        if ((ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_state && ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_dims[0]))         {
+            (*ct_ast_Arena_node(_self->wire.arena, n)).text3 = ct_source_ct_InternNs_intern(ct_grammar_ExprCoreNs_expr_type_spelling(_self->wire.ex->slices.type_parse)->fnptr_dims);
             if ((!(*ct_ast_Arena_node(_self->wire.arena, n)).text3))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
             }
@@ -4548,7 +4548,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_decl_node(void *self) {
                         int eline;
                         int ecol;
                         if (strstr(typebuf, "(*"))                         {
-                            ct_grammar_ct_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->fnval_ok = 1;
+                            ct_grammar_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->fnval_ok = 1;
                         }
                         _self->wire.ex->slices.closure->into_ok = 1;
                         eline = ct_lex_TokenStream_line(&_self->wire.stream);
@@ -4562,7 +4562,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_decl_node(void *self) {
                             _self->wire.ex->slices.types->static_init = save_sinit;
                         }
                         _self->wire.ex->slices.closure->into_ok = 0;
-                        ct_grammar_ct_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->fnval_ok = 0;
+                        ct_grammar_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->fnval_ok = 0;
                         if (e < 0)                         {
                             return (-1);
                         }

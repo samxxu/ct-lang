@@ -153,11 +153,11 @@ struct grammar_Expr;
 struct grammar_ct_ExprStaticType;
 struct grammar_ct_ExprTypeParse;
 struct grammar_ct_ExprInstantiate;
-struct grammar_ct_ExprCallCheck;
+struct grammar_ExprCallCheck;
 struct grammar_ct_ExprClosure;
 struct grammar_ct_ExprSubscript;
 struct grammar_ct_ExprOptional;
-struct grammar_ct_ExprAdtCtor;
+struct grammar_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprTemplate;
 struct grammar_ct_ExprConvert;
@@ -169,7 +169,7 @@ struct grammar_ct_ExprSlices;
 struct grammar_ct_ExprWire;
 struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
-struct grammar_ct_ExprCoreNs;
+struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ct_ExprSubscriptNs;
 struct grammar_ct_ExprSubscriptLookupNs;
@@ -179,7 +179,7 @@ struct grammar_ct_ExprTypeParseNs;
 struct grammar_ct_ExprStaticTypeNs;
 struct grammar_ct_ExprNs;
 struct semantics_TypeCheck;
-struct emit_ct_EmitTextNs;
+struct emit_EmitTextNs;
 struct emit_EmitterText;
 struct emit_EmitQueryNs;
 struct emit_EmitterQuery;
@@ -335,10 +335,10 @@ struct emit_ct_EmitRecipe;
 struct emit_ct_EmitClosure;
 struct emit_ct_EmitNode;
 struct emit_ct_EmitSupport;
-struct emit_ct_EmitSlices;
+struct emit_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
-struct emit_ct_EmitRun;
+struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 struct semantics_ct_OwnTable;
@@ -486,8 +486,8 @@ struct emit_ct_LirExpr;
 struct emit_ct_LirExprLeaf;
 struct emit_ct_LirStmt;
 struct emit_ct_LirStmtArm;
-struct emit_ct_EntryMap;
-struct emit_ct_EntryText;
+struct emit_EntryMap;
+struct emit_EntryText;
 struct emit_EntryWriter;
 struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
@@ -802,7 +802,7 @@ struct grammar_ct_ExprInstantiate {
     const struct grammar_ExprInstantiate_vtbl *__grammar_exprinstantiate_vptr;
     const struct grammar_ExprInstantiateCallOps_vtbl *__grammar_exprinstantiatecallops_vptr;
 };
-struct grammar_ct_ExprCallCheck {
+struct grammar_ExprCallCheck {
     struct grammar_Expr * e;
     struct grammar_CallSite site;
     const struct grammar_ExprBinding_vtbl *__grammar_exprbinding_vptr;
@@ -834,7 +834,7 @@ struct grammar_ct_ExprOptional {
     const struct grammar_ExprOptional_vtbl *__grammar_exproptional_vptr;
     const struct grammar_ExprTraitInst_vtbl *__grammar_exprtraitinst_vptr;
 };
-struct grammar_ct_ExprAdtCtor {
+struct grammar_ExprAdtCtor {
     struct grammar_Expr * e;
     const struct grammar_ExprNew_vtbl *__grammar_exprnew_vptr;
 };
@@ -855,11 +855,11 @@ struct grammar_ct_ExprSlices {
     struct grammar_ct_ExprStaticType * static_type;
     struct grammar_ct_ExprTypeParse * type_parse;
     struct grammar_ct_ExprInstantiate * instantiate;
-    struct grammar_ct_ExprCallCheck * call_check;
+    struct grammar_ExprCallCheck * call_check;
     struct grammar_ct_ExprClosure * closure;
     struct grammar_ct_ExprSubscript * subscript;
     struct grammar_ct_ExprOptional * optional;
-    struct grammar_ct_ExprAdtCtor * adt_ctor;
+    struct grammar_ExprAdtCtor * adt_ctor;
     struct grammar_ct_ExprTypes * types;
     struct grammar_ct_ExprTemplate * tmpl;
     struct grammar_ct_ExprConvert * conv;
@@ -907,10 +907,10 @@ struct grammar_Expr {
     const struct grammar_ExprPostfixParseOps_vtbl *__grammar_exprpostfixparseops_vptr;
     const struct grammar_ExprQualArgsOps_vtbl *__grammar_exprqualargsops_vptr;
 };
-struct grammar_ct_ExprCoreNs {
+struct grammar_ExprCoreNs {
 };
 struct grammar_PrecedenceChain * ct_grammar_Expr_expr_prec(struct grammar_Expr *);
-struct grammar_TypeSpelling * ct_grammar_ct_ExprCoreNs_expr_type_spelling(struct grammar_ct_ExprTypeParse * host);
-struct grammar_CallSite * ct_grammar_ct_ExprCoreNs_expr_call_site(struct grammar_ct_ExprCallCheck * host);
+struct grammar_TypeSpelling * ct_grammar_ExprCoreNs_expr_type_spelling(struct grammar_ct_ExprTypeParse * host);
+struct grammar_CallSite * ct_grammar_ExprCoreNs_expr_call_site(struct grammar_ExprCallCheck * host);
 
 #endif

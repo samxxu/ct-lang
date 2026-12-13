@@ -444,7 +444,7 @@ pub struct ct_ExprInstantiate {
 } use ExprInstantiate, ExprInstantiateCallOps;
 
 
-pub struct ct_ExprCallCheck {
+pub struct ExprCallCheck {
     struct Expr *e;
     /* R4-4: the call-site facts (direct-call table, call position, argument
        position frames, fn-value flag) live in the grammar record. */
@@ -512,7 +512,7 @@ pub struct ct_ExprOptional {
 
 
 
-pub struct ct_ExprAdtCtor {
+pub struct ExprAdtCtor {
     struct Expr *e;
 } use ExprNew;
 
@@ -567,11 +567,11 @@ pub struct ct_ExprSlices {
     struct ct_ExprStaticType *static_type;
     struct ct_ExprTypeParse *type_parse;
     struct ct_ExprInstantiate *instantiate;
-    struct ct_ExprCallCheck *call_check;
+    struct ExprCallCheck *call_check;
     struct ct_ExprClosure *closure;
     struct ct_ExprSubscript *subscript;
     struct ct_ExprOptional *optional;
-    struct ct_ExprAdtCtor *adt_ctor;
+    struct ExprAdtCtor *adt_ctor;
     struct ct_ExprTypes *types;
     /* REF-3 O5: the free-function hosts of Expr.h.ct became real sub-objects. */
     struct ct_ExprTemplate *tmpl;
@@ -672,16 +672,16 @@ pub struct PrecedenceChain *expr_prec(){
    owner passed in, so they live on an explicit static-only namespace.
    no-state: the namespace has no fields; each call reads the host it is
    given. */
-pub struct ct_ExprCoreNs {
+pub struct ExprCoreNs {
 }
 
-impl ct_ExprCoreNs {
+impl ExprCoreNs {
     pub static struct TypeSpelling *expr_type_spelling(struct ct_ExprTypeParse *host)
     {
         return &host->spelling;
     }
 
-    pub static struct CallSite *expr_call_site(struct ct_ExprCallCheck *host)
+    pub static struct CallSite *expr_call_site(struct ExprCallCheck *host)
     {
         return &host->site;
     }

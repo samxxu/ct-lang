@@ -42,8 +42,8 @@ g_emit	selfhost/ct-ast/emit/Emitter.h.ct	1468	1	Emitter	type-spec host
 g_en	selfhost/ct-ast/grammar/Parser.h.ct	240	1	ct_ParseEnum	type-spec host
 g_entry	selfhost/ct-ast/build/EmitBoundary.h.ct	40	1	EmitBoundaryCfg	type-spec type_with_static
 g_expr	selfhost/ct-ast/grammar/Expr.h.ct	487	2	Emitter	type-spec host
-g_expr_adt_ctor	selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	48	1	ct_ExprAdtCtor	type-spec host
-g_expr_call_check	selfhost/ct-ast/grammar/ExprCallCheck.h.ct	219	1	ct_ExprCallCheck	type-spec host
+g_expr_adt_ctor	selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	48	1	ExprAdtCtor	type-spec host
+g_expr_call_check	selfhost/ct-ast/grammar/ExprCallCheck.h.ct	219	1	ExprCallCheck	type-spec host
 g_expr_closure	selfhost/ct-ast/grammar/ExprClosure.h.ct	347	1	ct_ExprClosure	type-spec host
 g_expr_inst_override	selfhost/ct-ast/grammar/ExprTypeParse.h.ct	132	1	Expr	type-spec host
 g_expr_instantiate	selfhost/ct-ast/grammar/ExprInstantiate.h.ct	149	1	ct_ExprInstantiate	type-spec host
