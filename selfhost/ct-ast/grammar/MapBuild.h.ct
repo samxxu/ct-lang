@@ -123,10 +123,10 @@ pub struct MapBuild {
 /* REF-3c O7.7: the four recipe predicates take only their arguments and
    keep no state, so they live on an explicit static-only namespace.
    no-state: the namespace has no fields. */
-pub struct ct_MapBuildNs {
+pub struct MapBuildNs {
 }
 
-impl ct_MapBuildNs {
+impl MapBuildNs {
     pub static int mapb_ident(int c)
     {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
@@ -860,7 +860,7 @@ impl MapBuildParseOps for MapBuild {
     while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
     if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_'))
         return self->sup->ps_fail( "a map recipe must be a single call");
-    while (ct_MapBuildNs::mapb_ident((unsigned char)*p)) p++;
+    while (MapBuildNs::mapb_ident((unsigned char)*p)) p++;
     while (*p == ' ' || *p == '\t') p++;
     if (*p != '(') return self->sup->ps_fail( "a map recipe must be a single call");
     depth = 0;
@@ -941,13 +941,13 @@ impl MapBuildParseOps for MapBuild {
         }
         if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_') {
             const char *tstart = p;
-            while (ct_MapBuildNs::mapb_ident((unsigned char)*p)) p++;
+            while (MapBuildNs::mapb_ident((unsigned char)*p)) p++;
             tok = source::ct_scratch_fmt("%.*s", (int)(p - tstart), tstart);
             member = (strcmp(prev, ".") == 0 || strcmp(prev, "->") == 0);
-            after_type = ct_MapBuildNs::mapb_type_word(prev);
+            after_type = MapBuildNs::mapb_type_word(prev);
             after_sizeof = (strcmp(prev, "sizeof") == 0);
             after_inc = (strcmp(prev, "++") == 0 || strcmp(prev, "--") == 0);
-            i = ct_MapBuildNs::mapb_param_index(b, tok);
+            i = MapBuildNs::mapb_param_index(b, tok);
             if (i >= 0) {
                 if (after_inc || after_sizeof) {
                     if (after_inc) {
@@ -971,7 +971,7 @@ impl MapBuildParseOps for MapBuild {
                     }
                     b->uses[i]++;
                 }
-            } else if (strcmp(tok, "sizeof") == 0 || ct_MapBuildNs::mapb_type_word(tok)) {
+            } else if (strcmp(tok, "sizeof") == 0 || MapBuildNs::mapb_type_word(tok)) {
                 /* context words: the next token decides how it reads. A
                    binding parameter is named directly (`sizeof s`); the
                    parenthesised form would emit `sizeof((actual))` -- the
@@ -984,17 +984,17 @@ impl MapBuildParseOps for MapBuild {
                         r++;
                         while (*r == ' ' || *r == '\t' || *r == '\n' || *r == '\r') r++;
                         n = 0;
-                        while (ct_MapBuildNs::mapb_ident((unsigned char)r[n])) n++;
+                        while (MapBuildNs::mapb_ident((unsigned char)r[n])) n++;
                         if (n > 0) {
                             pn = source::ct_scratch_fmt("%.*s", n, r);
-                            if (ct_MapBuildNs::mapb_param_index(b, pn) >= 0) {
+                            if (MapBuildNs::mapb_param_index(b, pn) >= 0) {
                                 return self->sup->ps_fail( source::ct_scratch_fmt(
                                     "map recipe takes 'sizeof %s', not 'sizeof(%s)'", pn, pn));
                             }
                         }
                     }
                 }
-            } else if (!seen_callee || member || after_type || ct_MapBuildNs::mapb_all_caps(tok)) {
+            } else if (!seen_callee || member || after_type || MapBuildNs::mapb_all_caps(tok)) {
                 /* the callee, a member name, a type word's tag, or a macro */
             } else {
                 return self->sup->ps_fail( source::ct_scratch_fmt(

@@ -586,11 +586,11 @@ impl LowerSession {
         char atag[512];
         const char *asp = self->cursor.m->tmod_cspell(t->type);
         if ((asp
-             && ct_LwTypesNs1::lw_spelling_tag(asp, atag, (int)sizeof(atag)) == 0
+             && LwTypesNs1::lw_spelling_tag(asp, atag, (int)sizeof(atag)) == 0
              && self->lw_adt_owns( atag, 0))
             || (t->text && strstr(t->text, "){ .tag = ")
                 && strstr(t->text, ".u = {"))) {
-            if (ct_LwTypesNs1::lw_raw_adt_place_p(t->text)) {
+            if (LwTypesNs1::lw_raw_adt_place_p(t->text)) {
                 self->lw_abort( "Ladtraw");
                 return 0;
             }
@@ -624,9 +624,9 @@ impl LwExprRec for LowerSession {
     self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
     for (i = 0; i < t->nkids; i++) {
         const char *ft = i < v->nfields ? v->fields[i].type : "";
-        int owns = ct_LwTypesNs1::lw_is_string_value(ft) != 0
+        int owns = LwTypesNs1::lw_is_string_value(ft) != 0
                 || self->lw_own_kind( ft) != 0
-                || ct_LwTypesNs1::lw_spelling_container(ft);
+                || LwTypesNs1::lw_spelling_container(ft);
         if (owns) {
             int ak = self->cursor.m->pools_view()->exprs[t->kids[i] - 1].kind;
             if (ak == TK_NAME_LOCAL || ak == TK_NAME_GLOBAL
@@ -653,8 +653,8 @@ impl LwExprRec for LowerSession {
        the AST writer's guard can diagnose it. */
     if (t->kind == TK_ASSIGN && t->op == 0) {
         struct ct_texpr *lt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
-        if (ct_LwTypesNs2::lw_tir_is_place(lt) && lt->type > 0
-            && !ct_LwTypesNs1::lw_internal_name(lt->text)
+        if (LwTypesNs2::lw_tir_is_place(lt) && lt->type > 0
+            && !LwTypesNs1::lw_internal_name(lt->text)
             && self->lw_owning_struct_place(
                    self->cursor.m->tmod_cspell(lt->type),
                    t->kids[1])) {
@@ -927,22 +927,22 @@ return e;
        writer a declaration uses would print, so a trait-carrying
        struct gets its vptr items before the closing brace. */
     const char *csp = self->cursor.m->tmod_cspell(t->type);
-    if (ct_LwTypesNs1::lw_spelling_by_value(csp)
+    if (LwTypesNs1::lw_spelling_by_value(csp)
         && self->lw_spelling_glue( csp, 0)) {
         self->lw_abort( "Lgluecompound");
         return 0;
     }
     {
         char atag[512];
-        int adt_owns = ct_LwTypesNs1::lw_spelling_tag(csp, atag, (int)sizeof(atag)) == 0
+        int adt_owns = LwTypesNs1::lw_spelling_tag(csp, atag, (int)sizeof(atag)) == 0
                        && self->lw_adt_owns( atag, 0);
         const char *rewritten = 0;
         int rw_kid = -1;
-        if (adt_owns || ct_LwTypesNs1::lw_spelling_container(csp)) {
+        if (adt_owns || LwTypesNs1::lw_spelling_container(csp)) {
             for (i = 0; i < t->nkids; i++) {
                 struct ct_texpr *ck = &self->cursor.m->pools_view()->exprs[t->kids[i] - 1];
                 if (ck->kind != TK_RAW || !ck->text) continue;
-                if (ct_LwTypesNs1::lw_spelling_container(csp)) {
+                if (LwTypesNs1::lw_spelling_container(csp)) {
                     const char *rw = self->lw_rewrite_struct_init( csp, ck->text, (int)strlen(ck->text));
                     if (!rw) { self->lw_abort( "Lcompoundinit"); return 0; }
                     if (strcmp(rw, ck->text) != 0) {
@@ -953,9 +953,9 @@ return e;
                         continue;
                     }
                 }
-                if (ct_LwTypesNs1::lw_raw_adt_place_p(ck->text)
+                if (LwTypesNs1::lw_raw_adt_place_p(ck->text)
                     || (self->lw_struct_has_any_owning_field( csp)
-                        && ct_LwTypesNs2::lw_raw_has_place_item(ck->text))) {
+                        && LwTypesNs2::lw_raw_has_place_item(ck->text))) {
                     /* an owning payload handed over from a place; the
                        emitter's retain rewrite is not modelled here.
                        A place in a non-owning payload (e.g.
@@ -1057,7 +1057,7 @@ return e;
     int kind = t->kind == TK_INIT_RANGE ? LE_INIT_RANGE
              : (t->kind == TK_INIT_BRACE ? LE_INIT_BRACE
                                          : LE_INIT_MBRACE);
-    if (ct_LwTypesNs1::lw_spelling_by_value(self->cursor.m->tmod_cspell(t->type))
+    if (LwTypesNs1::lw_spelling_by_value(self->cursor.m->tmod_cspell(t->type))
         && self->lw_spelling_glue( self->cursor.m->tmod_cspell(t->type), 0)) {
         self->lw_abort( "Lglueinit");
         return 0;
@@ -1520,7 +1520,7 @@ return e;
        lowerer may walk: refuse the function instead of dereferencing null. */
     if (t->nkids > 0 && !t->kids) { self->lw_abort( "Lkids"); return -1; }
     if (t->kind == TK_OPTIONAL_CHAIN) {
-        if (t->nkids >= 1 && !ct_LwTypesNs1::lw_is_name_kind(self->cursor.m->pools_view()->exprs[t->kids[0] - 1].kind)) {
+        if (t->nkids >= 1 && !LwTypesNs1::lw_is_name_kind(self->cursor.m->pools_view()->exprs[t->kids[0] - 1].kind)) {
             int temp = LmodFunc::lmod_new_temp(self->cursor.l, LTK_OPT,
                                      self->lw_hoist_type( t->kids[0]),
                                      self->walk.hoist_block);

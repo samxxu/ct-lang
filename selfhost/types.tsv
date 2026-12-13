@@ -71,9 +71,9 @@ grammar	ct_ExprPostfix	host
 grammar	ct_ExprChain	session
 grammar	LabelRow	row
 grammar	MapBuild	session
-grammar	ct_MapBuildNs	host
+grammar	MapBuildNs	host
 grammar	Mem2Writes	row
-grammar	ct_Mem2WritesNs	host
+grammar	Mem2WritesNs	host
 grammar	ParseSupport	host
 grammar	ParseUnit	row
 grammar	ct_ParseUnitOpts	row
@@ -158,8 +158,8 @@ grammar	ct_StmtJump	row
 grammar	StmtLoopHost	row
 grammar	ct_StmtLoopNs	host
 grammar	StmtMatchHost	row
-grammar	ct_MatchGroupNs	host
-grammar	ct_MatchArmNs	host
+grammar	MatchGroupNs	host
+grammar	MatchArmNs	host
 grammar	ct_StmtMatchNs	host
 grammar	ct_StmtSlices	row
 grammar	StmtSwitchHost	row
@@ -347,9 +347,9 @@ lir	ct_own_local	row
 lir	ct_own_table	row
 lir	ct_param_own	row
 lir	ct_param_table	row
-lir	ct_LwSessionFactory	host
-lir	ct_LwTypesNs1	host
-lir	ct_LwTypesNs2	host
+lir	LwSessionFactory	host
+lir	LwTypesNs1	host
+lir	LwTypesNs2	host
 lir	LwExprNs	host
 lir	LwEntryNs1	host
 lir	LwEntryNs2	host
@@ -450,7 +450,7 @@ pkg	LockBuffer	row
 pkg	ct_RecBuffer	row
 build	ct_ModulePaths	host
 build	ct_ModuleScan	session
-build	ct_ModuleSlices	row
+build	ModuleSlices	row
 build	ct_ModuleUnits	session
 build	BuiltinLayer	row
 build	CheckBoundary	row

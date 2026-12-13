@@ -335,11 +335,11 @@ LwEntryNs2	LwEntryNs2	host
 LwExprNs	LwExprNs	host
 LwHostNs1	LwHostNs1	host
 LwHostNs1	LwHostNs2	host
-LwSessionFactory	ct_LwSessionFactory	host
-LwTypesNs1	ct_LwTypesNs1	host
-LwTypesNs2	ct_LwTypesNs2	host
-MapBuildNs	ct_MapBuildNs	host
-MatchArmNs	ct_MatchArmNs	host
+LwSessionFactory	LwSessionFactory	host
+LwTypesNs1	LwTypesNs1	host
+LwTypesNs2	LwTypesNs2	host
+MapBuildNs	MapBuildNs	host
+MatchArmNs	MatchArmNs	host
 ModuleBoundaryNs	ct_ModuleBoundaryNs	host
 ModuleBuild	ct_ModuleBuild	value
 ModuleCc	ct_ModuleCc	host
@@ -350,7 +350,7 @@ ModuleNs	ct_ModuleNs	host
 ModuleOptions	ct_ModuleOptions	host
 ModulePaths	ct_ModulePaths	host
 ModuleScan	ct_ModuleScan	host
-ModuleSlices	ct_ModuleSlices	row
+ModuleSlices	ModuleSlices	row
 ModuleUnits	ct_ModuleUnits	host
 NodeRefNs	ct_NodeRefNs	host
 OutConv	ct_OutConv	row

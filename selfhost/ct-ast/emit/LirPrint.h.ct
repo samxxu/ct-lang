@@ -1526,7 +1526,7 @@ impl LirExprLeafOps for LirExprLeaf {
     switch (e->kind) {
         case LE_VMCALL: {
             char low[256];
-            lir::ct_LwTypesNs1::lw_low_text(e->member, low, (int)sizeof(low));
+            lir::LwTypesNs1::lw_low_text(e->member, low, (int)sizeof(low));
             if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             if (e->op == 0 || e->op == 1) {
                 fprintf(w->cursor.out, ".__%s_vptr->%s(&", low,

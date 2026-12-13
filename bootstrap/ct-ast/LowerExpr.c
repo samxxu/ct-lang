@@ -341,11 +341,11 @@ struct emit_EmitHeader;
 struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
-struct grammar_ct_MapBuildNs;
+struct grammar_MapBuildNs;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
-struct grammar_ct_Mem2WritesNs;
+struct grammar_Mem2WritesNs;
 struct grammar_StmtRangeText;
 struct grammar_ct_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
@@ -373,8 +373,8 @@ struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
-struct grammar_ct_MatchGroupNs;
-struct grammar_ct_MatchArmNs;
+struct grammar_MatchGroupNs;
+struct grammar_MatchArmNs;
 struct grammar_ct_StmtMatchNs;
 struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
@@ -544,8 +544,8 @@ struct lir_LowerWalk;
 struct lir_LowerTables;
 struct lir_LowerSession;
 struct lir_LowerHooks;
-struct lir_ct_LwTypesNs1;
-struct lir_ct_LwTypesNs2;
+struct lir_LwTypesNs1;
+struct lir_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
@@ -560,7 +560,7 @@ struct lir_LirExpect;
 struct lir_LowerConfig;
 struct lir_LwHostNs1;
 struct lir_LwHostNs2;
-struct lir_ct_LwSessionFactory;
+struct lir_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
 struct emit_LirCond;
@@ -592,7 +592,7 @@ struct build_ct_ModuleOptions;
 struct build_ct_ModuleBuild;
 struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
-struct build_ct_ModuleSlices;
+struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
 struct cli_ct_SourceScanNs;
@@ -678,7 +678,7 @@ static int ct_lir_LowerSession_lir_LwExprRec_lw_eb_adt_ctor(void *self, struct t
         _self->cursor.l->exprs[(e - 1)].type = ct_lir_LowerSession_lw_type(_self, t->type);
         for (i = 0; i < t->nkids; i++)         {
             const char * ft = ((i < v->nfields) ? v->fields[i].type : "");
-            int owns = (((ct_lir_ct_LwTypesNs1_lw_is_string_value(ft) != 0) || (ct_lir_LowerSession_lw_own_kind(_self, ft) != 0)) || ct_lir_ct_LwTypesNs1_lw_spelling_container(ft));
+            int owns = (((ct_lir_LwTypesNs1_lw_is_string_value(ft) != 0) || (ct_lir_LowerSession_lw_own_kind(_self, ft) != 0)) || ct_lir_LwTypesNs1_lw_spelling_container(ft));
             if (owns)             {
                 int ak = ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[i] - 1)].kind;
                 if (((((ak == TK_NAME_LOCAL) || (ak == TK_NAME_GLOBAL)) || (ak == TK_FIELD)) || (ak == TK_INDEX)))                 {
@@ -705,7 +705,7 @@ static int ct_lir_LowerSession_lir_LwExprRec_lw_eb_binary(void *self, struct tir
     }
     if (((t->kind == TK_ASSIGN) && (t->op == 0)))     {
         struct tir_ct_texpr * lt = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[0] - 1)]);
-        if ((((ct_lir_ct_LwTypesNs2_lw_tir_is_place(lt) && (lt->type > 0)) && (!ct_lir_ct_LwTypesNs1_lw_internal_name(lt->text))) && ct_lir_LowerSession_lw_owning_struct_place(_self, ct_tir_TModule_tmod_cspell(_self->cursor.m, lt->type), t->kids[1])))         {
+        if ((((ct_lir_LwTypesNs2_lw_tir_is_place(lt) && (lt->type > 0)) && (!ct_lir_LwTypesNs1_lw_internal_name(lt->text))) && ct_lir_LowerSession_lw_owning_struct_place(_self, ct_tir_TModule_tmod_cspell(_self->cursor.m, lt->type), t->kids[1])))         {
             ct_lir_LowerSession_lw_abort(_self, "Lstructalias");
             return 0;
         }
@@ -992,22 +992,22 @@ static int ct_lir_LowerSession_lir_LwExprRec_lw_eb_compound(void *self, struct t
     int i;
     {
         const char * csp = ct_tir_TModule_tmod_cspell(_self->cursor.m, t->type);
-        if ((ct_lir_ct_LwTypesNs1_lw_spelling_by_value(csp) && _self->__lir_lwtypesrec_vptr->lw_spelling_glue(_self, csp, 0)))         {
+        if ((ct_lir_LwTypesNs1_lw_spelling_by_value(csp) && _self->__lir_lwtypesrec_vptr->lw_spelling_glue(_self, csp, 0)))         {
             ct_lir_LowerSession_lw_abort(_self, "Lgluecompound");
             return 0;
         }
         {
             char atag[512];
-            int adt_owns = ((ct_lir_ct_LwTypesNs1_lw_spelling_tag(csp, atag, (int)(sizeof(atag))) == 0) && _self->__lir_lwtypesrec_vptr->lw_adt_owns(_self, atag, 0));
+            int adt_owns = ((ct_lir_LwTypesNs1_lw_spelling_tag(csp, atag, (int)(sizeof(atag))) == 0) && _self->__lir_lwtypesrec_vptr->lw_adt_owns(_self, atag, 0));
             const char * rewritten = 0;
             int rw_kid = (-1);
-            if ((adt_owns || ct_lir_ct_LwTypesNs1_lw_spelling_container(csp)))             {
+            if ((adt_owns || ct_lir_LwTypesNs1_lw_spelling_container(csp)))             {
                 for (i = 0; i < t->nkids; i++)                 {
                     struct tir_ct_texpr * ck = (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[i] - 1)]);
                     if (((ck->kind != TK_RAW) || (!ck->text)))                     {
                         continue;
                     }
-                    if (ct_lir_ct_LwTypesNs1_lw_spelling_container(csp))                     {
+                    if (ct_lir_LwTypesNs1_lw_spelling_container(csp))                     {
                         const char * rw = ct_lir_LowerSession_lw_rewrite_struct_init(_self, csp, ck->text, (int)(strlen(ck->text)));
                         if ((!rw))                         {
                             ct_lir_LowerSession_lw_abort(_self, "Lcompoundinit");
@@ -1019,7 +1019,7 @@ static int ct_lir_LowerSession_lir_LwExprRec_lw_eb_compound(void *self, struct t
                             continue;
                         }
                     }
-                    if ((ct_lir_ct_LwTypesNs1_lw_raw_adt_place_p(ck->text) || (ct_lir_LowerSession_lw_struct_has_any_owning_field(_self, csp) && ct_lir_ct_LwTypesNs2_lw_raw_has_place_item(ck->text))))                     {
+                    if ((ct_lir_LwTypesNs1_lw_raw_adt_place_p(ck->text) || (ct_lir_LowerSession_lw_struct_has_any_owning_field(_self, csp) && ct_lir_LwTypesNs2_lw_raw_has_place_item(ck->text))))                     {
                         ct_lir_LowerSession_lw_abort(_self, "Lcompoundplace");
                         return 0;
                     }
@@ -1136,7 +1136,7 @@ static int ct_lir_LowerSession_lir_LwExprRec_lw_eb_init(void *self, struct tir_c
     int i;
     {
         int kind = ((t->kind == TK_INIT_RANGE) ? LE_INIT_RANGE : ((t->kind == TK_INIT_BRACE) ? LE_INIT_BRACE : LE_INIT_MBRACE));
-        if ((ct_lir_ct_LwTypesNs1_lw_spelling_by_value(ct_tir_TModule_tmod_cspell(_self->cursor.m, t->type)) && _self->__lir_lwtypesrec_vptr->lw_spelling_glue(_self, ct_tir_TModule_tmod_cspell(_self->cursor.m, t->type), 0)))         {
+        if ((ct_lir_LwTypesNs1_lw_spelling_by_value(ct_tir_TModule_tmod_cspell(_self->cursor.m, t->type)) && _self->__lir_lwtypesrec_vptr->lw_spelling_glue(_self, ct_tir_TModule_tmod_cspell(_self->cursor.m, t->type), 0)))         {
             ct_lir_LowerSession_lw_abort(_self, "Lglueinit");
             return 0;
         }
@@ -1701,7 +1701,7 @@ static int ct_lir_LowerSession_lir_LwExprRec_lw_hoist_scan_body(void *self, int 
         return (-1);
     }
     if (t->kind == TK_OPTIONAL_CHAIN)     {
-        if (((t->nkids >= 1) && (!ct_lir_ct_LwTypesNs1_lw_is_name_kind(ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[0] - 1)].kind))))         {
+        if (((t->nkids >= 1) && (!ct_lir_LwTypesNs1_lw_is_name_kind(ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(t->kids[0] - 1)].kind))))         {
             int temp = ct_lir_LmodFunc_lmod_new_temp(_self->cursor.l, LTK_OPT, ct_lir_LowerSession_lw_hoist_type(_self, t->kids[0]), _self->walk.hoist_block);
             if (temp <= 0)             {
                 _self->flags.hard = 1;
@@ -2356,8 +2356,8 @@ int ct_lir_LowerSession_lw_eb_raw(struct lir_LowerSession *self, struct tir_ct_t
     {
         char atag[512];
         const char * asp = ct_tir_TModule_tmod_cspell(_self->cursor.m, t->type);
-        if ((((asp && (ct_lir_ct_LwTypesNs1_lw_spelling_tag(asp, atag, (int)(sizeof(atag))) == 0)) && _self->__lir_lwtypesrec_vptr->lw_adt_owns(_self, atag, 0)) || ((t->text && strstr(t->text, "){ .tag = ")) && strstr(t->text, ".u = {"))))         {
-            if (ct_lir_ct_LwTypesNs1_lw_raw_adt_place_p(t->text))             {
+        if ((((asp && (ct_lir_LwTypesNs1_lw_spelling_tag(asp, atag, (int)(sizeof(atag))) == 0)) && _self->__lir_lwtypesrec_vptr->lw_adt_owns(_self, atag, 0)) || ((t->text && strstr(t->text, "){ .tag = ")) && strstr(t->text, ".u = {"))))         {
+            if (ct_lir_LwTypesNs1_lw_raw_adt_place_p(t->text))             {
                 ct_lir_LowerSession_lw_abort(_self, "Ladtraw");
                 return 0;
             }

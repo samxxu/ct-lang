@@ -264,11 +264,11 @@ struct emit_EmitHeader;
 struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
-struct grammar_ct_MapBuildNs;
+struct grammar_MapBuildNs;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
-struct grammar_ct_Mem2WritesNs;
+struct grammar_Mem2WritesNs;
 struct grammar_StmtRangeText;
 struct grammar_ct_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
@@ -296,8 +296,8 @@ struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
-struct grammar_ct_MatchGroupNs;
-struct grammar_ct_MatchArmNs;
+struct grammar_MatchGroupNs;
+struct grammar_MatchArmNs;
 struct grammar_ct_StmtMatchNs;
 struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
@@ -467,8 +467,8 @@ struct lir_LowerWalk;
 struct lir_LowerTables;
 struct lir_LowerSession;
 struct lir_LowerHooks;
-struct lir_ct_LwTypesNs1;
-struct lir_ct_LwTypesNs2;
+struct lir_LwTypesNs1;
+struct lir_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
@@ -483,7 +483,7 @@ struct lir_LirExpect;
 struct lir_LowerConfig;
 struct lir_LwHostNs1;
 struct lir_LwHostNs2;
-struct lir_ct_LwSessionFactory;
+struct lir_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
 struct emit_LirCond;
@@ -515,7 +515,7 @@ struct build_ct_ModuleOptions;
 struct build_ct_ModuleBuild;
 struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
-struct build_ct_ModuleSlices;
+struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
 struct cli_ct_SourceScanNs;
@@ -560,10 +560,10 @@ const struct grammar_MapBuildOps_vtbl ct_grammar_MapBuild_grammar_MapBuildOps_vt
 const struct grammar_MapBuildParseOps_vtbl ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable;
 
 void ct_grammar_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
-int ct_grammar_ct_MapBuildNs_mapb_ident(int c);
-int ct_grammar_ct_MapBuildNs_mapb_type_word(const char * s);
-int ct_grammar_ct_MapBuildNs_mapb_all_caps(const char * s);
-int ct_grammar_ct_MapBuildNs_mapb_param_index(struct program_MapBind * b, const char * name);
+int ct_grammar_MapBuildNs_mapb_ident(int c);
+int ct_grammar_MapBuildNs_mapb_type_word(const char * s);
+int ct_grammar_MapBuildNs_mapb_all_caps(const char * s);
+int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const char * name);
 struct grammar_MapBuild * ct_grammar_MapBuild_get();
 static struct grammar_MapBuild grammar_g_mapbuild = { .__grammar_mapbuildops_vptr = &ct_grammar_MapBuild_grammar_MapBuildOps_vtable,
         .__grammar_mapbuildparseops_vptr = &ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable };
@@ -1498,7 +1498,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
     if ((!(((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_'))))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "a map recipe must be a single call");
     }
-    while (ct_grammar_ct_MapBuildNs_mapb_ident((unsigned char)((*p))))     {
+    while (ct_grammar_MapBuildNs_mapb_ident((unsigned char)((*p))))     {
         p++;
     }
     while ((((*p) == ' ') || ((*p) == '\t')))     {
@@ -1606,15 +1606,15 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
         }
         if ((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_')))         {
             const char * tstart = p;
-            while (ct_grammar_ct_MapBuildNs_mapb_ident((unsigned char)((*p))))             {
+            while (ct_grammar_MapBuildNs_mapb_ident((unsigned char)((*p))))             {
                 p++;
             }
             tok = ct_source_ct_scratch_fmt("%.*s", (int)((p - tstart)), tstart);
             member = ((strcmp(prev, ".") == 0) || (strcmp(prev, "->") == 0));
-            after_type = ct_grammar_ct_MapBuildNs_mapb_type_word(prev);
+            after_type = ct_grammar_MapBuildNs_mapb_type_word(prev);
             after_sizeof = (strcmp(prev, "sizeof") == 0);
             after_inc = ((strcmp(prev, "++") == 0) || (strcmp(prev, "--") == 0));
-            i = ct_grammar_ct_MapBuildNs_mapb_param_index(b, tok);
+            i = ct_grammar_MapBuildNs_mapb_param_index(b, tok);
             if (i >= 0)             {
                 if ((after_inc || after_sizeof))                 {
                     if (after_inc)                     {
@@ -1650,7 +1650,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
                 }
             }
             else             {
-                if (((strcmp(tok, "sizeof") == 0) || ct_grammar_ct_MapBuildNs_mapb_type_word(tok)))                 {
+                if (((strcmp(tok, "sizeof") == 0) || ct_grammar_MapBuildNs_mapb_type_word(tok)))                 {
                     if (strcmp(tok, "sizeof") == 0)                     {
                         const char * r = p;
                         while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r')))                         {
@@ -1662,12 +1662,12 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
                                 r++;
                             }
                             n = 0;
-                            while (ct_grammar_ct_MapBuildNs_mapb_ident((unsigned char)(r[n])))                             {
+                            while (ct_grammar_MapBuildNs_mapb_ident((unsigned char)(r[n])))                             {
                                 n++;
                             }
                             if (n > 0)                             {
                                 pn = ct_source_ct_scratch_fmt("%.*s", n, r);
-                                if (ct_grammar_ct_MapBuildNs_mapb_param_index(b, pn) >= 0)                                 {
+                                if (ct_grammar_MapBuildNs_mapb_param_index(b, pn) >= 0)                                 {
                                     return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe takes 'sizeof %s', not 'sizeof(%s)'", pn, pn));
                                 }
                             }
@@ -1675,7 +1675,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
                     }
                 }
                 else                 {
-                    if (((((!seen_callee) || member) || after_type) || ct_grammar_ct_MapBuildNs_mapb_all_caps(tok)))                     {
+                    if (((((!seen_callee) || member) || after_type) || ct_grammar_MapBuildNs_mapb_all_caps(tok)))                     {
                     }
                     else                     {
                         return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe names '%s' but it is not a binding parameter", tok));
@@ -1936,12 +1936,12 @@ const struct grammar_MapBuildParseOps_vtbl ct_grammar_MapBuild_grammar_MapBuildP
 };
 
 /* selfhost/ct-ast/grammar/MapBuild.h.ct:130 */
-int ct_grammar_ct_MapBuildNs_mapb_ident(int c) {
+int ct_grammar_MapBuildNs_mapb_ident(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 
 /* selfhost/ct-ast/grammar/MapBuild.h.ct:136 */
-int ct_grammar_ct_MapBuildNs_mapb_type_word(const char * s) {
+int ct_grammar_MapBuildNs_mapb_type_word(const char * s) {
     static const char * words[] = {
             "int", "char", "short", "long", "unsigned", "signed", "float", "double",
             "void", "const", "struct", "union", "enum", "size_t", "_Bool"
@@ -1956,7 +1956,7 @@ int ct_grammar_ct_MapBuildNs_mapb_type_word(const char * s) {
 }
 
 /* selfhost/ct-ast/grammar/MapBuild.h.ct:145 */
-int ct_grammar_ct_MapBuildNs_mapb_all_caps(const char * s) {
+int ct_grammar_MapBuildNs_mapb_all_caps(const char * s) {
     int i;
     if ((!s[0]))     {
         return 0;
@@ -1971,7 +1971,7 @@ int ct_grammar_ct_MapBuildNs_mapb_all_caps(const char * s) {
 }
 
 /* selfhost/ct-ast/grammar/MapBuild.h.ct:156 */
-int ct_grammar_ct_MapBuildNs_mapb_param_index(struct program_MapBind * b, const char * name) {
+int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const char * name) {
     int i;
     for (i = 0; i < b->nparams; i++)     {
         if (strcmp(b->params[i], name) == 0)         {

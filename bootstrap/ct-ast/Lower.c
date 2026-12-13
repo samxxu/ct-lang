@@ -465,11 +465,11 @@ struct emit_EmitHeader;
 struct emit_EmitHeaderNs;
 struct semantics_TraitSlot;
 struct grammar_MapBuild;
-struct grammar_ct_MapBuildNs;
+struct grammar_MapBuildNs;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
-struct grammar_ct_Mem2WritesNs;
+struct grammar_Mem2WritesNs;
 struct grammar_StmtRangeText;
 struct grammar_ct_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
@@ -497,8 +497,8 @@ struct grammar_ct_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
 struct grammar_PatCtx;
-struct grammar_ct_MatchGroupNs;
-struct grammar_ct_MatchArmNs;
+struct grammar_MatchGroupNs;
+struct grammar_MatchArmNs;
 struct grammar_ct_StmtMatchNs;
 struct grammar_ct_StmtLoopNs;
 struct grammar_ct_StmtSwitchNs;
@@ -668,8 +668,8 @@ struct lir_LowerWalk;
 struct lir_LowerTables;
 struct lir_LowerSession;
 struct lir_LowerHooks;
-struct lir_ct_LwTypesNs1;
-struct lir_ct_LwTypesNs2;
+struct lir_LwTypesNs1;
+struct lir_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
@@ -684,7 +684,7 @@ struct lir_LirExpect;
 struct lir_LowerConfig;
 struct lir_LwHostNs1;
 struct lir_LwHostNs2;
-struct lir_ct_LwSessionFactory;
+struct lir_LwSessionFactory;
 struct emit_LirPrint;
 struct emit_ct_LirPrinter;
 struct emit_LirCond;
@@ -716,7 +716,7 @@ struct build_ct_ModuleOptions;
 struct build_ct_ModuleBuild;
 struct build_ct_ModuleLoad;
 struct build_ct_ModuleFinish;
-struct build_ct_ModuleSlices;
+struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_ct_PeEntry;
 struct cli_ct_SourceScanNs;
@@ -769,7 +769,7 @@ static __attribute__((unused)) int ct_lw_cb_expr(struct lir_LowerSession *, int)
 static __attribute__((unused)) int ct_lw_cb_match_arm(struct lir_LowerSession *, int, int, int, int, int, int);
 struct lir_LwHostNs1 * ct_lir_LwHostNs1_get();
 struct lir_LwHostNs2 * ct_lir_LwHostNs2_get();
-struct lir_LowerSession * ct_lir_ct_LwSessionFactory_lw_session_new();
+struct lir_LowerSession * ct_lir_LwSessionFactory_lw_session_new();
 void ct_lir_LwHostNs1_ct_lir_default_build(struct lir_LwHostNs1 *);
 void ct_lir_LwHostNs1_ct_lir_default_compile(struct lir_LwHostNs1 *);
 void ct_lir_LwHostNs1_ct_lir_disable_bodies(struct lir_LwHostNs1 *);
@@ -809,7 +809,7 @@ struct lir_LwHostNs2 * ct_lir_LwHostNs2_get() {
 }
 
 /* selfhost/ct-ast/lir/Lower.h.ct:352 */
-struct lir_LowerSession * ct_lir_ct_LwSessionFactory_lw_session_new() {
+struct lir_LowerSession * ct_lir_LwSessionFactory_lw_session_new() {
     struct lir_LowerSession * w;
     w = (struct lir_LowerSession *)(calloc(1, sizeof(struct lir_LowerSession)));
     (*w) = lir_g_lw_proto;
@@ -1037,7 +1037,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
     _self->flags.func_has_self = 0;
     ct_lir_LowerSession_lw_rows_clear(_self);
     _self->cursor.ret_type = _self->cursor.l->funcs[(f - 1)].ret;
-    if (((strstr(rs, "_iface") != 0) || (ct_lir_ct_LwTypesNs1_lw_spelling_by_value(rs) && (ct_lir_LowerSession_lw_own_kind(_self, rs) != 0))))     {
+    if (((strstr(rs, "_iface") != 0) || (ct_lir_LwTypesNs1_lw_spelling_by_value(rs) && (ct_lir_LowerSession_lw_own_kind(_self, rs) != 0))))     {
         if (getenv("CT_LIR_DEBUG"))         {
             fprintf(stderr, "lir: return type '%s' needs owning glue\n", rs);
         }
@@ -1074,11 +1074,11 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
             {
                 const char * psp = ct_tir_TModule_tmod_cspell(_self->cursor.m, v->type);
                 int pk;
-                if (((v->is_ref && ct_lir_ct_LwTypesNs1_lw_spelling_by_value(psp)) && (ct_lir_LowerSession_lw_own_kind(_self, psp) != 0)))                 {
+                if (((v->is_ref && ct_lir_LwTypesNs1_lw_spelling_by_value(psp)) && (ct_lir_LowerSession_lw_own_kind(_self, psp) != 0)))                 {
                     _self->flags.aborted = 1;
                     break;
                 }
-                pk = (((!v->is_ref) && ct_lir_ct_LwTypesNs1_lw_spelling_by_value(psp)) ? ct_lir_LowerSession_lw_own_kind(_self, psp) : 0);
+                pk = (((!v->is_ref) && ct_lir_LwTypesNs1_lw_spelling_by_value(psp)) ? ct_lir_LowerSession_lw_own_kind(_self, psp) : 0);
                 if (pk)                 {
                     if (ct_lir_LowerSession_lw_param_add(_self, v->name, ct_lir_LowerSession_lw_own_prefix(_self, psp, pk), pk) == 0)                     {
                         _self->flags.hard = 1;
@@ -1203,7 +1203,7 @@ struct lir_LowerSession * ct_lir_LwHostNs2_lw_session_take(struct lir_LwHostNs2 
         w->sym = sym;
         return w;
     }
-    w = ct_lir_ct_LwSessionFactory_lw_session_new();
+    w = ct_lir_LwSessionFactory_lw_session_new();
     if ((!w))     {
         return 0;
     }
@@ -1235,7 +1235,7 @@ int ct_lir_LowerSession_lw_tables_have_long_text(struct lir_LowerSession *self, 
     int j;
     int k;
     for (i = mark->ndecls; i < ct_tir_TModule_pools_view(m)->ndecls; i++)     {
-        if ((ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->decls[i].name) || ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->decls[i].cname)))         {
+        if ((ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->decls[i].name) || ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->decls[i].cname)))         {
             return 1;
         }
     }
@@ -1243,52 +1243,52 @@ int ct_lir_LowerSession_lw_tables_have_long_text(struct lir_LowerSession *self, 
         if (((ct_tir_TModule_pools_view(m)->exprs[i].kind == TK_STRING_LIT) || (ct_tir_TModule_pools_view(m)->exprs[i].kind == TK_RAW)))         {
             continue;
         }
-        if (((ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->exprs[i].text) || ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->exprs[i].member)) || ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->exprs[i].target_key)))         {
+        if (((ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->exprs[i].text) || ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->exprs[i].member)) || ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->exprs[i].target_key)))         {
             return 1;
         }
     }
     for (i = mark->nstmts; i < ct_tir_TModule_pools_view(m)->nstmts; i++)     {
-        if ((ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->stmts[i].text) || ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->stmts[i].text2)))         {
+        if ((ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->stmts[i].text) || ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->stmts[i].text2)))         {
             return 1;
         }
     }
     for (i = mark->nvars; i < ct_tir_TModule_body_view(m)->nvars; i++)     {
-        if (((ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_body_view(m)->vars[i].name) || ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_body_view(m)->vars[i].spelling)) || ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_body_view(m)->vars[i].dims)))         {
+        if (((ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_body_view(m)->vars[i].name) || ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_body_view(m)->vars[i].spelling)) || ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_body_view(m)->vars[i].dims)))         {
             return 1;
         }
     }
     for (i = mark->ntypes; i < ct_tir_TModule_pools_view(m)->ntypes; i++)     {
-        if ((ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->types[i].key) || ct_lir_ct_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->types[i].cspell)))         {
+        if ((ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->types[i].key) || ct_lir_LwTypesNs1_lw_text_long(ct_tir_TModule_pools_view(m)->types[i].cspell)))         {
             return 1;
         }
     }
     for (i = 0; i < ct_tir_TModule_adt_view(m)->nstructs; i++)     {
         struct tir_ct_tstruct * s = (&ct_tir_TModule_adt_view(m)->structs[i]);
-        if (ct_lir_ct_LwTypesNs1_lw_text_long(s->name))         {
+        if (ct_lir_LwTypesNs1_lw_text_long(s->name))         {
             return 1;
         }
         for (j = 0; j < s->nuses; j++)         {
-            if (ct_lir_ct_LwTypesNs1_lw_text_long(s->uses[j]))             {
+            if (ct_lir_LwTypesNs1_lw_text_long(s->uses[j]))             {
                 return 1;
             }
         }
         for (j = 0; j < s->nfields; j++)         {
-            if (((ct_lir_ct_LwTypesNs1_lw_text_long(s->fields[j].name) || ct_lir_ct_LwTypesNs1_lw_text_long(s->fields[j].type)) || ct_lir_ct_LwTypesNs1_lw_text_long(s->fields[j].dims)))             {
+            if (((ct_lir_LwTypesNs1_lw_text_long(s->fields[j].name) || ct_lir_LwTypesNs1_lw_text_long(s->fields[j].type)) || ct_lir_LwTypesNs1_lw_text_long(s->fields[j].dims)))             {
                 return 1;
             }
         }
     }
     for (i = 0; i < ct_tir_TModule_adt_view(m)->nadts; i++)     {
         struct tir_ct_tadt * a = (&ct_tir_TModule_adt_view(m)->adts[i]);
-        if ((ct_lir_ct_LwTypesNs1_lw_text_long(a->name) || ct_lir_ct_LwTypesNs1_lw_text_long(a->full)))         {
+        if ((ct_lir_LwTypesNs1_lw_text_long(a->name) || ct_lir_LwTypesNs1_lw_text_long(a->full)))         {
             return 1;
         }
         for (j = 0; j < a->nvariants; j++)         {
-            if ((ct_lir_ct_LwTypesNs1_lw_text_long(a->variants[j].name) || ct_lir_ct_LwTypesNs1_lw_text_long(a->variants[j].cname)))             {
+            if ((ct_lir_LwTypesNs1_lw_text_long(a->variants[j].name) || ct_lir_LwTypesNs1_lw_text_long(a->variants[j].cname)))             {
                 return 1;
             }
             for (k = 0; k < a->variants[j].nfields; k++)             {
-                if ((ct_lir_ct_LwTypesNs1_lw_text_long(a->variants[j].fields[k].name) || ct_lir_ct_LwTypesNs1_lw_text_long(a->variants[j].fields[k].type)))                 {
+                if ((ct_lir_LwTypesNs1_lw_text_long(a->variants[j].fields[k].name) || ct_lir_LwTypesNs1_lw_text_long(a->variants[j].fields[k].type)))                 {
                     return 1;
                 }
             }

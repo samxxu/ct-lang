@@ -288,7 +288,7 @@ pub trait ModuleFinishOps {
     int br_finish(struct BuildRun *r);
 }
 
-pub struct ct_ModuleSlices {
+pub struct ModuleSlices {
     struct ct_ModulePaths *paths;
     struct ct_ModuleScan *scan;
     struct ct_ModuleLayout *layout;
@@ -337,7 +337,7 @@ pub struct ct_ModuleFinish {
     void *m;
 } use ModuleFinishOps;
 
-static struct ct_ModuleSlices g_mslices;
+static struct ModuleSlices g_mslices;
 static struct ct_ModulePaths g_paths;
 static struct ct_ModuleScan g_scan;
 static struct ct_ModuleLayout g_layout;

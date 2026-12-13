@@ -178,10 +178,10 @@ static struct PatCtx g_pat;
    pattern-application entries are stateless over their arguments, so they
    live on explicit static-only namespaces. no-state: no namespace has
    fields. */
-pub struct ct_MatchGroupNs {
+pub struct MatchGroupNs {
 }
 
-impl ct_MatchGroupNs {
+impl MatchGroupNs {
     pub static int pat_buf_put(char **buf, int *len, int *cap, const char *s)
     {
         int n, need, ncap;
@@ -227,7 +227,7 @@ impl ct_MatchGroupNs {
         int i;
 
         if (!grp) return;
-        for (i = 0; i < n; i++) ct_MatchGroupNs::pat_group_clear(&grp[i]);
+        for (i = 0; i < n; i++) MatchGroupNs::pat_group_clear(&grp[i]);
         free(grp);
     }
 
@@ -244,8 +244,8 @@ impl ct_MatchGroupNs {
         g->bcap = 0;
         g->root_form = 0;
         g->root_variant = -1;
-        if (ct_MatchGroupNs::pat_buf_put(&g->conds, &g->condlen, &g->condcap, "")) return -1;
-        if (ct_MatchGroupNs::pat_buf_put(&g->sig, &g->siglen, &g->sigcap, "")) return -1;
+        if (MatchGroupNs::pat_buf_put(&g->conds, &g->condlen, &g->condcap, "")) return -1;
+        if (MatchGroupNs::pat_buf_put(&g->sig, &g->siglen, &g->sigcap, "")) return -1;
         return 0;
     }
 
@@ -258,7 +258,7 @@ impl ct_MatchGroupNs {
         g = (struct PatGroup *)calloc((size_t)n, sizeof(*g));
         if (!g) return -1;
         for (i = 0; i < n; i++)
-            if (ct_MatchGroupNs::pat_group_init(&g[i])) { ct_MatchGroupNs::pat_groups_clear(g, n); return -1; }
+            if (MatchGroupNs::pat_group_init(&g[i])) { MatchGroupNs::pat_groups_clear(g, n); return -1; }
         *out = g;
         return 0;
     }
@@ -276,9 +276,9 @@ impl ct_MatchGroupNs {
         dst->bcap = 0;
         dst->root_form = src->root_form;
         dst->root_variant = src->root_variant;
-        if (ct_MatchGroupNs::pat_buf_put(&dst->conds, &dst->condlen, &dst->condcap,
+        if (MatchGroupNs::pat_buf_put(&dst->conds, &dst->condlen, &dst->condcap,
                         src->conds ? src->conds : "")) return -1;
-        if (ct_MatchGroupNs::pat_buf_put(&dst->sig, &dst->siglen, &dst->sigcap,
+        if (MatchGroupNs::pat_buf_put(&dst->sig, &dst->siglen, &dst->sigcap,
                         src->sig ? src->sig : "")) return -1;
         if (src->nbinds > 0) {
             dst->binds = (struct PatBind *)malloc(
@@ -302,8 +302,8 @@ impl ct_MatchGroupNs {
         g = (struct PatGroup *)calloc((size_t)n, sizeof(*g));
         if (!g) return -1;
         for (i = 0; i < n; i++) {
-            if (ct_MatchGroupNs::pat_group_copy(&g[i], &src[i])) {
-                ct_MatchGroupNs::pat_groups_clear(g, n);
+            if (MatchGroupNs::pat_group_copy(&g[i], &src[i])) {
+                MatchGroupNs::pat_groups_clear(g, n);
                 return -1;
             }
         }
@@ -325,8 +325,8 @@ impl ct_MatchGroupNs {
         base = *nacc;
         memset(grown + base, 0, (size_t)n * sizeof(*grown));
         for (i = 0; i < n; i++) {
-            if (ct_MatchGroupNs::pat_group_copy(&grown[base + i], &src[i])) {
-                ct_MatchGroupNs::pat_groups_clear(grown + base, i);
+            if (MatchGroupNs::pat_group_copy(&grown[base + i], &src[i])) {
+                MatchGroupNs::pat_groups_clear(grown + base, i);
                 *acc = grown;
                 return -1;
             }
@@ -341,7 +341,7 @@ impl ct_MatchGroupNs {
         int i;
 
         for (i = 0; i < g_pat.ngrp; i++)
-            if (ct_MatchGroupNs::pat_buf_put(&g_pat.grp[i].conds, &g_pat.grp[i].condlen,
+            if (MatchGroupNs::pat_buf_put(&g_pat.grp[i].conds, &g_pat.grp[i].condlen,
                             &g_pat.grp[i].condcap, row)) return -1;
         return 0;
     }
@@ -351,7 +351,7 @@ impl ct_MatchGroupNs {
         int i;
 
         for (i = 0; i < g_pat.ngrp; i++)
-            if (ct_MatchGroupNs::pat_buf_put(&g_pat.grp[i].sig, &g_pat.grp[i].siglen,
+            if (MatchGroupNs::pat_buf_put(&g_pat.grp[i].sig, &g_pat.grp[i].siglen,
                             &g_pat.grp[i].sigcap, s)) return -1;
         return 0;
     }
@@ -396,10 +396,10 @@ impl ct_MatchGroupNs {
     }
 }
 
-pub struct ct_MatchArmNs {
+pub struct MatchArmNs {
 }
 
-impl ct_MatchArmNs {
+impl MatchArmNs {
     pub static int pat_int_base(const char *b)
     {
         static const char *names[] = {
@@ -528,7 +528,7 @@ impl ct_MatchArmNs {
         len = 0;
         cap = 0;
         for (i = 0; i < g_pat.ngrp; i++) {
-            if (i > 0 && ct_MatchGroupNs::pat_buf_put(&out, &len, &cap, "|")) {
+            if (i > 0 && MatchGroupNs::pat_buf_put(&out, &len, &cap, "|")) {
                 free(out);
                 return -1;
             }
@@ -536,9 +536,9 @@ impl ct_MatchArmNs {
                 char row[64];
                 snprintf(row, sizeof row, "%stag=%d;",
                          g_pat.is_ptr ? "->" : ".", grp[i].root_variant);
-                if (ct_MatchGroupNs::pat_buf_put(&out, &len, &cap, row)) { free(out); return -1; }
+                if (MatchGroupNs::pat_buf_put(&out, &len, &cap, row)) { free(out); return -1; }
             }
-            if (ct_MatchGroupNs::pat_buf_put(&out, &len, &cap, grp[i].conds ? grp[i].conds : "")) {
+            if (MatchGroupNs::pat_buf_put(&out, &len, &cap, grp[i].conds ? grp[i].conds : "")) {
                 free(out);
                 return -1;
             }
@@ -549,11 +549,11 @@ impl ct_MatchArmNs {
         len = 0;
         cap = 0;
         for (i = 0; i < g_pat.ngrp; i++) {
-            if (i > 0 && ct_MatchGroupNs::pat_buf_put(&out, &len, &cap, "|")) {
+            if (i > 0 && MatchGroupNs::pat_buf_put(&out, &len, &cap, "|")) {
                 free(out);
                 return -1;
             }
-            if (ct_MatchGroupNs::pat_buf_put(&out, &len, &cap, grp[i].sig ? grp[i].sig : "")) {
+            if (MatchGroupNs::pat_buf_put(&out, &len, &cap, grp[i].sig ? grp[i].sig : "")) {
                 free(out);
                 return -1;
             }
@@ -568,10 +568,10 @@ impl ct_MatchArmNs {
     {
         const char *r;
 
-        if (ct_MatchArmNs::pat_int_base(type)) return 1;
+        if (MatchArmNs::pat_int_base(type)) return 1;
         struct BareTable *w11_bares_55 = sym->bares();
         r = w11_bares_55->resolve_type_text(type);
-        if (r && ct_MatchArmNs::pat_int_base(r)) return 1;
+        if (r && MatchArmNs::pat_int_base(r)) return 1;
         return 0;
     }
 }
@@ -690,11 +690,11 @@ impl ct_StmtMatchNs {
         first = -1;
         last = -1;
         snprintf(msgbuf, sizeof msgbuf, "V%d(", v);
-        if (ct_MatchGroupNs::pat_sig_add(msgbuf)) return -1;
+        if (MatchGroupNs::pat_sig_add(msgbuf)) return -1;
         if (path[0] != 0) {
             /* the inner tag test goes before the payload tests so the C
                union read always follows its discriminator */
-            rc = ct_MatchGroupNs::pat_cond_add(source::ct_scratch_fmt("%s.tag=%d;", path, v));
+            rc = MatchGroupNs::pat_cond_add(source::ct_scratch_fmt("%s.tag=%d;", path, v));
             if (rc) return -1;
         }
         for (i = 0; i < adts[adt].variants[v].nfields; i++) {
@@ -756,8 +756,8 @@ impl ct_StmtMatchNs {
         if (path[0] != 0 && adts[adt].nvariants > 1)
             (*host->e->wire.arena->node(id)).b = 0;
         (*host->e->wire.arena->node(id)).a = first;
-        if (ct_MatchGroupNs::pat_sig_add(")")) return -1;
-        if (path[0] == 0) ct_MatchGroupNs::pat_root_set(PAT_VARIANT, v);
+        if (MatchGroupNs::pat_sig_add(")")) return -1;
+        if (path[0] == 0) MatchGroupNs::pat_root_set(PAT_VARIANT, v);
         return id;
         }
         return -1;
@@ -812,7 +812,7 @@ impl ct_StmtMatchNs {
                 id = host->e->slices.match->pat_desc(PAT_STRUCT, sd->name, type, 0);
                 if (id < 0) return -1;
                 snprintf(msgbuf, sizeof msgbuf, "S%d{", si);
-                if (ct_MatchGroupNs::pat_sig_add(msgbuf)) return -1;
+                if (MatchGroupNs::pat_sig_add(msgbuf)) return -1;
                 seen = (int *)calloc((size_t)(sd->nfields > 0 ? sd->nfields : 1),
                                      sizeof(*seen));
                 if (!seen) return host->e->wire.sup->ps_fail( "out of memory");
@@ -877,7 +877,7 @@ impl ct_StmtMatchNs {
                         sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
                         fp = source::ct_scratch_fmt("%s%s%s", path, sep, sd->field_at(fi)->name);
                         child = host->e->slices.match->pat_desc(PAT_BINDER, fname, sd->field_at(fi)->type, 0);
-                        if (child >= 0 && ct_MatchGroupNs::pat_group_bind_add(fname, sd->field_at(fi)->type,
+                        if (child >= 0 && MatchGroupNs::pat_group_bind_add(fname, sd->field_at(fi)->type,
                                                        source::InternNs::intern(fp)) == -2) {
                             free(seen);
                             snprintf(msgbuf, sizeof msgbuf,
@@ -886,7 +886,7 @@ impl ct_StmtMatchNs {
                                                             ct_PsUtilNs::path());
                         }
                         if (child >= 0) (*host->e->wire.arena->node(child)).b = 1;
-                        if (ct_MatchGroupNs::pat_sig_add("*")) {
+                        if (MatchGroupNs::pat_sig_add("*")) {
                             free(seen);
                             return -1;
                         }
@@ -898,7 +898,7 @@ impl ct_StmtMatchNs {
                     (*host->e->wire.arena->node(wrap)).b = (*host->e->wire.arena->node(child)).b;
                     if (!(*host->e->wire.arena->node(child)).b) any_refutable = 1;
                     snprintf(msgbuf, sizeof msgbuf, "%d:", fi);
-                    if (ct_MatchGroupNs::pat_sig_add(msgbuf)) {
+                    if (MatchGroupNs::pat_sig_add(msgbuf)) {
                         free(seen);
                         return -1;
                     }
@@ -924,8 +924,8 @@ impl ct_StmtMatchNs {
                    and is therefore still irrefutable. */
                 (*host->e->wire.arena->node(id)).b = any_refutable ? 0 : 1;
                 (*host->e->wire.arena->node(id)).a = first;
-                if (ct_MatchGroupNs::pat_sig_add("}")) return -1;
-                if (path[0] == 0) ct_MatchGroupNs::pat_root_set(PAT_STRUCT, -1);
+                if (MatchGroupNs::pat_sig_add("}")) return -1;
+                if (path[0] == 0) MatchGroupNs::pat_root_set(PAT_STRUCT, -1);
                 return id;
     }
 }
@@ -1041,7 +1041,7 @@ impl Stmt {
         if (!same) {
             char *enc;
             int elen, ecap;
-            if (!ct_MatchArmNs::pat_cond_bind_ok(self->wire.sym, ty)) {
+            if (!MatchArmNs::pat_cond_bind_ok(self->wire.sym, ty)) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "an or-pattern cannot bind '%s' of type '%s' at different offsets"
                          " (S5: integer payloads only)", nm, ty);
@@ -1060,8 +1060,8 @@ impl Stmt {
                         break;
                     }
                 snprintf(head, sizeof head, "%s%d:", k == 0 ? "?" : ",", k);
-                if (ct_MatchGroupNs::pat_buf_put(&enc, &elen, &ecap, head)
-                    || ct_MatchGroupNs::pat_buf_put(&enc, &elen, &ecap,
+                if (MatchGroupNs::pat_buf_put(&enc, &elen, &ecap, head)
+                    || MatchGroupNs::pat_buf_put(&enc, &elen, &ecap,
                                    found >= 0 ? g_pat.grp[k].binds[found].path : "")) {
                     free(enc);
                     return self->wire.sup->ps_fail( "out of memory");
@@ -1148,7 +1148,7 @@ impl Stmt {
         if (!guarded) {
             if (adt >= 0) {
                 for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                    int v = ct_MatchArmNs::pat_group_variant(ngi);
+                    int v = MatchArmNs::pat_group_variant(ngi);
                     if (v < 0) continue;
                     if (covered[v]) {
                         snprintf(msg, sizeof msg,
@@ -1168,7 +1168,7 @@ impl Stmt {
                at run time, so the next arm must still be able to take it */
             if (adt >= 0) {
                 for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                    int v = ct_MatchArmNs::pat_group_mention(ngi);
+                    int v = MatchArmNs::pat_group_mention(ngi);
                     if (v >= 0) mention[v] = 1;
                 }
             }
@@ -1417,7 +1417,7 @@ impl Stmt {
 impl StmtMatchPatternOps for StmtMatchHost {
     int pat_begin(int adt, const char *subject_type, int is_ptr)
     {
-        ct_MatchGroupNs::pat_groups_clear(g_pat.grp, g_pat.ngrp);
+        MatchGroupNs::pat_groups_clear(g_pat.grp, g_pat.ngrp);
         free((void *)g_pat.bname);
         free((void *)g_pat.btype);
         free((void *)g_pat.bpath);
@@ -1437,7 +1437,7 @@ impl StmtMatchPatternOps for StmtMatchHost {
         g_pat.arm_conds = "";
         g_pat.arm_sig = "";
         g_pat.cbase = "";
-        if (ct_MatchGroupNs::pat_groups_alloc(1, &g_pat.grp)) return -1;
+        if (MatchGroupNs::pat_groups_alloc(1, &g_pat.grp)) return -1;
         g_pat.ngrp = 1;
         g_pat.grpcap = 1;
         return 0;
@@ -1528,7 +1528,7 @@ impl StmtMatchPatternOps for StmtMatchHost {
         if (adt >= 0) result = PAT_K_ADT;
         else if (si >= 0) result = PAT_K_STRUCT;
         else if (ptr) result = PAT_K_PTR;
-        else if (ct_MatchArmNs::pat_int_base(b)) result = PAT_K_INT;
+        else if (MatchArmNs::pat_int_base(b)) result = PAT_K_INT;
         free(buf);
         return result;
     }
@@ -1561,44 +1561,44 @@ impl StmtMatchPatternOps for StmtMatchHost {
         struct PatGroup *acc;
         int nbase, nacc, rc;
 
-        if (ct_MatchGroupNs::pat_groups_copy(&base, &nbase, g_pat.grp, g_pat.ngrp)) return -1;
+        if (MatchGroupNs::pat_groups_copy(&base, &nbase, g_pat.grp, g_pat.ngrp)) return -1;
         rc = self->e->slices.match->pat_parse_atom(type, path);
-        if (rc < 0) { ct_MatchGroupNs::pat_groups_clear(base, nbase); return -1; }
+        if (rc < 0) { MatchGroupNs::pat_groups_clear(base, nbase); return -1; }
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("|")))
-            { ct_MatchGroupNs::pat_groups_clear(base, nbase); return rc; }
+            { MatchGroupNs::pat_groups_clear(base, nbase); return rc; }
         acc = (struct PatGroup *)0;
         nacc = 0;
-        if (ct_MatchGroupNs::pat_groups_append(&acc, &nacc, g_pat.grp, g_pat.ngrp)) {
-            ct_MatchGroupNs::pat_groups_clear(base, nbase);
+        if (MatchGroupNs::pat_groups_append(&acc, &nacc, g_pat.grp, g_pat.ngrp)) {
+            MatchGroupNs::pat_groups_clear(base, nbase);
             return -1;
         }
         while (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("|")) {
             self->e->wire.sup->ps_lex_next();
-            ct_MatchGroupNs::pat_groups_clear(g_pat.grp, g_pat.ngrp);
+            MatchGroupNs::pat_groups_clear(g_pat.grp, g_pat.ngrp);
             g_pat.grp = (struct PatGroup *)0;
             g_pat.ngrp = 0;
-            if (ct_MatchGroupNs::pat_groups_copy(&g_pat.grp, &g_pat.ngrp, base, nbase)) {
-                ct_MatchGroupNs::pat_groups_clear(acc, nacc);
-                ct_MatchGroupNs::pat_groups_clear(base, nbase);
+            if (MatchGroupNs::pat_groups_copy(&g_pat.grp, &g_pat.ngrp, base, nbase)) {
+                MatchGroupNs::pat_groups_clear(acc, nacc);
+                MatchGroupNs::pat_groups_clear(base, nbase);
                 return -1;
             }
             rc = self->e->slices.match->pat_parse_atom(type, path);
             if (rc < 0) {
-                ct_MatchGroupNs::pat_groups_clear(acc, nacc);
-                ct_MatchGroupNs::pat_groups_clear(base, nbase);
+                MatchGroupNs::pat_groups_clear(acc, nacc);
+                MatchGroupNs::pat_groups_clear(base, nbase);
                 return -1;
             }
-            if (ct_MatchGroupNs::pat_groups_append(&acc, &nacc, g_pat.grp, g_pat.ngrp)) {
-                ct_MatchGroupNs::pat_groups_clear(acc, nacc);
-                ct_MatchGroupNs::pat_groups_clear(base, nbase);
+            if (MatchGroupNs::pat_groups_append(&acc, &nacc, g_pat.grp, g_pat.ngrp)) {
+                MatchGroupNs::pat_groups_clear(acc, nacc);
+                MatchGroupNs::pat_groups_clear(base, nbase);
                 return -1;
             }
         }
-        ct_MatchGroupNs::pat_groups_clear(g_pat.grp, g_pat.ngrp);
+        MatchGroupNs::pat_groups_clear(g_pat.grp, g_pat.ngrp);
         g_pat.grp = acc;
         g_pat.ngrp = nacc;
         g_pat.grpcap = nacc;
-        ct_MatchGroupNs::pat_groups_clear(base, nbase);
+        MatchGroupNs::pat_groups_clear(base, nbase);
         return rc;
     }
 
@@ -1630,8 +1630,8 @@ impl StmtMatchPatternOps for StmtMatchHost {
             id = self->e->slices.match->pat_desc(PAT_WILD, "", "", 0);
             if (id < 0) return -1;
             (*self->e->wire.arena->node(id)).b = 1;
-            if (ct_MatchGroupNs::pat_sig_add("*")) return -1;
-            if (path[0] == 0) ct_MatchGroupNs::pat_root_set(PAT_WILD, -1);
+            if (MatchGroupNs::pat_sig_add("*")) return -1;
+            if (path[0] == 0) MatchGroupNs::pat_root_set(PAT_WILD, -1);
             return id;
         }
         if (self->e->wire.stream.peek() == T_NUM
@@ -1652,7 +1652,7 @@ impl StmtMatchPatternOps for StmtMatchHost {
             is_char = !neg && self->e->wire.stream.peek() == T_STR;
             if (is_char) {
                 char cview[MAX_TEXT];
-                val = ct_MatchArmNs::pat_char_value(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len());
+                val = MatchArmNs::pat_char_value(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len());
                 if (val < 0)
                     return self->e->wire.sup->ps_fail( "expected a one-character pattern literal");
                 if (self->e->wire.stream.tok_copy(cview, (int)sizeof cview) != 0)
@@ -1675,17 +1675,17 @@ impl StmtMatchPatternOps for StmtMatchHost {
             if (id < 0) return -1;
             (*self->e->wire.arena->node(id)).b = 0;
             snprintf(msgbuf, sizeof msgbuf, "#%ld", val);
-            if (ct_MatchGroupNs::pat_sig_add(msgbuf)) return -1;
+            if (MatchGroupNs::pat_sig_add(msgbuf)) return -1;
             if (path[0] != 0) {
                 /* S8b D3: the path row is a run-scoped text, not a hand-sized
                    malloc + snprintf + free triple. */
-                rc = ct_MatchGroupNs::pat_cond_add(source::ct_scratch_fmt("%s=%ld;", path, val));
+                rc = MatchGroupNs::pat_cond_add(source::ct_scratch_fmt("%s=%ld;", path, val));
                 if (rc) return -1;
             } else {
                 snprintf(msgbuf, sizeof msgbuf, "=%ld;", val);
-                if (g_pat.non_adt && ct_MatchGroupNs::pat_cond_add(msgbuf)) return -1;
+                if (g_pat.non_adt && MatchGroupNs::pat_cond_add(msgbuf)) return -1;
             }
-            if (path[0] == 0) ct_MatchGroupNs::pat_root_set(PAT_LITERAL, -1);
+            if (path[0] == 0) MatchGroupNs::pat_root_set(PAT_LITERAL, -1);
             return id;
         }
         if (self->e->wire.stream.peek() == T_STR && self->e->wire.stream.text_len() > 0
@@ -1770,7 +1770,7 @@ impl StmtMatchPatternOps for StmtMatchHost {
             const char *bp;
             if (path[0] == 0 && g_pat.is_ptr) bp = "*";
             else bp = path[0] != 0 ? source::InternNs::intern(path) : "";
-            rc = ct_MatchGroupNs::pat_group_bind_add(bname, type, bp);
+            rc = MatchGroupNs::pat_group_bind_add(bname, type, bp);
         }
         if (rc == -2) {
             snprintf(msgbuf, sizeof msgbuf,
@@ -1778,8 +1778,8 @@ impl StmtMatchPatternOps for StmtMatchHost {
             return diag::DiagBanner::sem_error(source::ct_PosNs::new(line, col), msgbuf, ct_PsUtilNs::path());
         }
         if (rc < 0) return self->e->wire.sup->ps_fail( "out of memory");
-        if (ct_MatchGroupNs::pat_sig_add("*")) return -1;
-        if (path[0] == 0) ct_MatchGroupNs::pat_root_set(PAT_BINDER, -1);
+        if (MatchGroupNs::pat_sig_add("*")) return -1;
+        if (path[0] == 0) MatchGroupNs::pat_root_set(PAT_BINDER, -1);
         return id;
     }
 
@@ -2012,7 +2012,7 @@ impl StmtMatch for StmtMatchHost {
             if (self->e->slices.match->pat_begin(adt, subject, is_ptr) != 0) { free(covered); return -1; }
             if (self->e->slices.match->pat_parse_top() != 0) { free(covered); return -1; }
             for (ngi = 0; ngi < g_pat.ngrp; ngi++)
-                if (ct_MatchArmNs::pat_group_catch(ngi)) ncatch++;
+                if (MatchArmNs::pat_group_catch(ngi)) ncatch++;
             arm_catch = ncatch > 0;
             arm_wild = (g_pat.ngrp == 1 && g_pat.grp[0].root_form == PAT_WILD);
             if (seen_catch) {
@@ -2039,7 +2039,7 @@ impl StmtMatch for StmtMatchHost {
             }
             /* Freeze the arm's facts before the guard or body parses a nested
                match: that parser reuses this same scratch. */
-            if (ct_MatchArmNs::pat_arm_finish(&arm_num) != 0) {
+            if (MatchArmNs::pat_arm_finish(&arm_num) != 0) {
                 self->e->wire.sup->ps_pop_scope();
                 free(covered);
                 return -1;
@@ -2298,7 +2298,7 @@ impl StmtMatchExprOps for StmtMatchHost {
             if (self->e->slices.match->pat_begin(adt, tname, is_ptr) != 0) return -1;
             if (self->e->slices.match->pat_parse_top() != 0) return -1;
             for (ngi = 0; ngi < g_pat.ngrp; ngi++)
-                if (ct_MatchArmNs::pat_group_catch(ngi)) ncatch++;
+                if (MatchArmNs::pat_group_catch(ngi)) ncatch++;
             arm_catch = ncatch > 0;
             arm_wild = (g_pat.ngrp == 1 && g_pat.grp[0].root_form == PAT_WILD);
             if (seen_wild) {
@@ -2315,7 +2315,7 @@ impl StmtMatchExprOps for StmtMatchHost {
             guarded = (self->e->wire.stream.peek() == T_ID && self->e->wire.stream.tok_is("if"));
             if (!guarded) {
                 for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                    int v = ct_MatchArmNs::pat_group_variant(ngi);
+                    int v = MatchArmNs::pat_group_variant(ngi);
                     if (v < 0) continue;
                     if (covered[v]) {
                         snprintf(msg, sizeof msg,
@@ -2332,13 +2332,13 @@ impl StmtMatchExprOps for StmtMatchHost {
             } else {
                 /* a guarded arm never covers a variant (S5) */
                 for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                    int v = ct_MatchArmNs::pat_group_mention(ngi);
+                    int v = MatchArmNs::pat_group_mention(ngi);
                     if (v >= 0) mention[v] = 1;
                 }
             }
             /* Freeze the arm's facts before the guard or body parses a nested
                match: that parser reuses this same scratch. */
-            if (ct_MatchArmNs::pat_arm_finish(&variant) != 0) {
+            if (MatchArmNs::pat_arm_finish(&variant) != 0) {
                 self->e->wire.sup->ps_pop_scope();
                 return -1;
             }

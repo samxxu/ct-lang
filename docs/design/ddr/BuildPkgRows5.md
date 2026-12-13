@@ -102,9 +102,9 @@ C 名映射：ct_ModulePaths -> ct_ModulePaths。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_ModuleScan -> ct_ModuleScan。
 
-## ct_ModuleSlices
+## ModuleSlices
 
-类型：ct_ModuleSlices
+类型：ModuleSlices
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：row
 责任：ModuleSlices 位于 selfhost/ct-ast/build/Module.h.ct；字段：struct ct_ModulePaths * paths, struct ct_ModuleScan * scan, struct ct_ModuleLayout * layout 等 9 字段。
@@ -120,7 +120,7 @@ C 名映射：ct_ModuleScan -> ct_ModuleScan。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：struct ct_ModulePaths * paths; struct ct_ModuleScan * scan; struct ct_ModuleLayout * layout; struct ct_ModuleUnits * units; struct ct_ModuleCc * cc; struct ct_ModuleOptions * options; struct ct_ModuleBuild * build; struct ct_ModuleLoad * load; struct ct_ModuleFinish * finish。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_ModuleSlices -> ct_ModuleSlices。
+C 名映射：ModuleSlices -> ModuleSlices。
 
 ## ct_ModuleUnits
 

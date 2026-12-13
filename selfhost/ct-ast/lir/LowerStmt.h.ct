@@ -725,7 +725,7 @@ impl LwStmtRec for LowerSession {
         return 0;
     }
     /* LANG-43/44: the value-local autodrop edge is emitter-owned. */
-    if (ct_LwTypesNs2::lw_value_autodrop_local(sp) && !v->is_static
+    if (LwTypesNs2::lw_value_autodrop_local(sp) && !v->is_static
         && !(v->dims && v->dims[0])) {
         self->lw_abort( "Lvalueautodrop");
         return 0;
@@ -742,13 +742,13 @@ impl LwStmtRec for LowerSession {
     /* A typedef alias of a vptr / Handback / owning-field struct has
        no `struct <tag>` spelling of its own, so the vptr-item writer
        below cannot reach its row; the function stays on AST. */
-    if (ct_LwTypesNs1::lw_spelling_by_value(sp) && self->lw_spelling_glue( sp, 0)
+    if (LwTypesNs1::lw_spelling_by_value(sp) && self->lw_spelling_glue( sp, 0)
         && strncmp(sp, "struct ", 7) != 0
         && strncmp(sp, "union ", 6) != 0) {
         self->lw_abort( "Lgluealias");
         return 0;
     }
-    if (ct_LwTypesNs1::lw_spelling_by_value(sp) && strstr(sp, "__")
+    if (LwTypesNs1::lw_spelling_by_value(sp) && strstr(sp, "__")
         && self->lw_type_needs_init( v->type)) {
         /* an instance spelling (`Box_Box__Circle`) resolves its vptr
            items through the emitter's instance table, not the struct
@@ -756,7 +756,7 @@ impl LwStmtRec for LowerSession {
         self->lw_abort( "Lglueinst");
         return 0;
     }
-    if (ct_LwTypesNs1::lw_spelling_by_value(sp)
+    if (LwTypesNs1::lw_spelling_by_value(sp)
         && self->lw_struct_has_vptr_array_field( sp)) {
         /* an array field of trait-carrying elements needs the
            emitter's per-element vptr loop, not a flat item list */
@@ -769,8 +769,8 @@ impl LwStmtRec for LowerSession {
     if (s->nkids == 1 && !(v->dims && v->dims[0])) {
         struct ct_texpr *ir = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
         if (ir->kind == TK_RAW && ir->text && ir->text[0] == '{'
-            && ct_LwTypesNs1::lw_spelling_container(sp)
-            && ct_LwTypesNs2::lw_raw_has_place_item(ir->text)) {
+            && LwTypesNs1::lw_spelling_container(sp)
+            && LwTypesNs2::lw_raw_has_place_item(ir->text)) {
             /* a container instance's raw initialiser hands an owning
                payload from a place; its element glue retains it, and
                the instance struct row does not spell the substituted
@@ -893,7 +893,7 @@ impl LwStmtRec for LowerSession {
             int sk = self->lw_own_kind( sp);
             if (sk && !v->is_static && !v->is_borrow
                 && !(v->dims && v->dims[0])
-                && ct_LwTypesNs2::lw_tir_is_place(&self->cursor.m->pools_view()->exprs[s->kids[0] - 1])) {
+                && LwTypesNs2::lw_tir_is_place(&self->cursor.m->pools_view()->exprs[s->kids[0] - 1])) {
                 self->cursor.l->stmts[sid - 1].retain_rhs = 1;
                 self->cursor.l->stmts[sid - 1].retain_pfx =
                     self->lw_own_prefix( sp, sk);
@@ -975,8 +975,8 @@ impl LwStmtRec for LowerSession {
            stays on that path. */
         if (t->op == 0 && t->nkids >= 2) {
             struct ct_texpr *alt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
-            if (ct_LwTypesNs2::lw_tir_is_place(alt) && alt->type > 0
-                && !ct_LwTypesNs1::lw_internal_name(alt->text)
+            if (LwTypesNs2::lw_tir_is_place(alt) && alt->type > 0
+                && !LwTypesNs1::lw_internal_name(alt->text)
                 && self->lw_owning_struct_place(
                        self->cursor.m->tmod_cspell(alt->type),
                        t->kids[1])) {
@@ -1038,7 +1038,7 @@ impl LwStmtRec for LowerSession {
             self->cursor.l->stmts[sid - 1].value_type =
                 LmodTypes::lmod_cspell(self->cursor.l, self->lw_type( self->cursor.m->body_view()->vars[ta - 1].type));
             self->cursor.l->stmts[sid - 1].retain_pfx = self->lw_own_at( tracked)->prefix;
-            if (ct_LwTypesNs2::lw_tir_is_place(&self->cursor.m->pools_view()->exprs[t->kids[1] - 1]))
+            if (LwTypesNs2::lw_tir_is_place(&self->cursor.m->pools_view()->exprs[t->kids[1] - 1]))
                 self->cursor.l->stmts[sid - 1].retain_rhs = 1;
         } else if (tracked >= 0 && s->is_borrow) {
             /* a borrowed right-hand side: the target owns nothing */
@@ -1068,7 +1068,7 @@ impl LwStmtRec for LowerSession {
                     self->cursor.l->stmts[sid - 1].value_type =
                         LmodTypes::lmod_cspell(self->cursor.l, self->lw_type( dlt->type));
                     self->cursor.l->stmts[sid - 1].retain_pfx = self->lw_own_prefix( dsp, dk);
-                    if (ct_LwTypesNs2::lw_tir_is_place(&self->cursor.m->pools_view()->exprs[t->kids[1] - 1]))
+                    if (LwTypesNs2::lw_tir_is_place(&self->cursor.m->pools_view()->exprs[t->kids[1] - 1]))
                         self->cursor.l->stmts[sid - 1].retain_rhs = 1;
                 }
             }
@@ -1301,7 +1301,7 @@ impl LwStmtRec for LowerSession {
        documented move and a call result / brace is fresh. */
     if (s->nkids == 1 && self->cursor.ret_type > 0) {
         const char *rsp = LmodTypes::lmod_cspell(self->cursor.l, self->cursor.ret_type);
-        if (ct_LwTypesNs1::lw_spelling_by_value(rsp)
+        if (LwTypesNs1::lw_spelling_by_value(rsp)
             && self->lw_struct_has_owning_field( rsp)
             && self->lw_ret_unsafe_place( s->kids[0])) {
             self->lw_abort( "Lstructret");
@@ -1349,7 +1349,7 @@ impl LwStmtRec for LowerSession {
         const char *ret_pfx = 0;
         const char *rsp = LmodTypes::lmod_cspell(self->cursor.l, self->cursor.ret_type);
         void_ret = self->cursor.ret_type > 0 && strcmp(rsp, "void") == 0;
-        ret_own = (self->cursor.ret_type > 0 && ct_LwTypesNs1::lw_spelling_by_value(rsp))
+        ret_own = (self->cursor.ret_type > 0 && LwTypesNs1::lw_spelling_by_value(rsp))
                       ? self->lw_own_kind( rsp) : 0;
         if (ret_own)
             ret_pfx = self->lw_own_prefix( rsp, ret_own);
@@ -1375,7 +1375,7 @@ impl LwStmtRec for LowerSession {
             }
         }
         if (ret_own && s->nkids == 1
-            && ct_LwTypesNs1::lw_spelling_view(self->cursor.m->tmod_cspell(
+            && LwTypesNs1::lw_spelling_view(self->cursor.m->tmod_cspell(
                     self->cursor.m->pools_view()->exprs[s->kids[0] - 1].type))) {
             /* handing back a borrowed `Str` / `U16Str` where the
                caller expects an owning handle is the emitter's
@@ -1420,7 +1420,7 @@ impl LwStmtRec for LowerSession {
                block tail, i.e. after the return (unreachable). */
             for (q = self->lw_own_count() - 1; q >= 0; q--) {
                 int rsid;
-                int view_ret = ct_LwTypesNs1::lw_spelling_view(rsp)
+                int view_ret = LwTypesNs1::lw_spelling_view(rsp)
                     && b->ret_expr > 0
                     && self->lw_lir_mentions( b->ret_expr,
                                        self->lw_own_at( q)->name);
@@ -1568,7 +1568,7 @@ impl LowerSession {
         if (*enc == ';') enc++;
         {
             int bs, ok2;
-            if (ct_LwTypesNs1::lw_spelling_container(ty)) {
+            if (LwTypesNs1::lw_spelling_container(ty)) {
                 /* a container payload binding keeps its own reference and is
                    released by the container glue; that shape stays on AST */
                 self->lw_abort( "Lbindcontainer");

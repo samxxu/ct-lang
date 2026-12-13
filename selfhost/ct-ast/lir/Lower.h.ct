@@ -345,10 +345,10 @@ static struct LowerSession g_lw_proto;
    a unit that sees every implementing unit's vtable symbol -- that is this
    host. The factory copies the zeroed `g_lw_proto` after `calloc`, so every
    session starts with the same vtable pointers a static object would have. */
-pub struct ct_LwSessionFactory {
+pub struct LwSessionFactory {
 }
 
-impl ct_LwSessionFactory {
+impl LwSessionFactory {
     pub static struct LowerSession * lw_session_new(void)
 {
     struct LowerSession *w;
@@ -623,7 +623,7 @@ impl LowerSession {
     self->lw_rows_clear();
     self->cursor.ret_type = self->cursor.l->funcs[f - 1].ret;
     if ((strstr(rs, "_iface") != 0)
-        || (ct_LwTypesNs1::lw_spelling_by_value(rs) && self->lw_own_kind( rs) != 0)) {
+        || (LwTypesNs1::lw_spelling_by_value(rs) && self->lw_own_kind( rs) != 0)) {
         /* D-013: a by-value owning result is materialised into _ct_sretN and
            the live handles are released first; an interface of a local value
            is boxed by the AST writer. */
@@ -663,7 +663,7 @@ impl LowerSession {
             {
                 const char *psp = self->cursor.m->tmod_cspell(v->type);
                 int pk;
-                if (v->is_ref && ct_LwTypesNs1::lw_spelling_by_value(psp)
+                if (v->is_ref && LwTypesNs1::lw_spelling_by_value(psp)
                     && self->lw_own_kind( psp) != 0) {
                     /* a `ref` / `out` owning handle target is the caller's
                        storage; the emitter's param_own rebind contract is not
@@ -671,7 +671,7 @@ impl LowerSession {
                     self->flags.aborted = 1;
                     break;
                 }
-                pk = (!v->is_ref && ct_LwTypesNs1::lw_spelling_by_value(psp))
+                pk = (!v->is_ref && LwTypesNs1::lw_spelling_by_value(psp))
                          ? self->lw_own_kind( psp) : 0;
                 if (pk) {
                     /* D-013 §3: a by-value owning parameter is retained at
@@ -806,7 +806,7 @@ impl LwHostNs2 {
         w->sym = sym;
         return w;
     }
-    w = ct_LwSessionFactory::lw_session_new();
+    w = LwSessionFactory::lw_session_new();
     if (!w) return 0;
     w->sym = sym;
     w->hooks.cb_expr = lw_cb_expr;
@@ -840,7 +840,7 @@ impl LowerSession {
     int i, j, k;
 
     for (i = mark->ndecls; i < m->pools_view()->ndecls; i++)
-        if (ct_LwTypesNs1::lw_text_long(m->pools_view()->decls[i].name) || ct_LwTypesNs1::lw_text_long(m->pools_view()->decls[i].cname))
+        if (LwTypesNs1::lw_text_long(m->pools_view()->decls[i].name) || LwTypesNs1::lw_text_long(m->pools_view()->decls[i].cname))
             return 1;
     for (i = mark->nexprs; i < m->pools_view()->nexprs; i++) {
         /* `text` also carries payloads the bounded scratch rows never copy:
@@ -850,40 +850,40 @@ impl LowerSession {
            guard stays for the name / spelling / member rows it protects. */
         if (m->pools_view()->exprs[i].kind == TK_STRING_LIT || m->pools_view()->exprs[i].kind == TK_RAW)
             continue;
-        if (ct_LwTypesNs1::lw_text_long(m->pools_view()->exprs[i].text) || ct_LwTypesNs1::lw_text_long(m->pools_view()->exprs[i].member)
-            || ct_LwTypesNs1::lw_text_long(m->pools_view()->exprs[i].target_key))
+        if (LwTypesNs1::lw_text_long(m->pools_view()->exprs[i].text) || LwTypesNs1::lw_text_long(m->pools_view()->exprs[i].member)
+            || LwTypesNs1::lw_text_long(m->pools_view()->exprs[i].target_key))
             return 1;
     }
     for (i = mark->nstmts; i < m->pools_view()->nstmts; i++)
-        if (ct_LwTypesNs1::lw_text_long(m->pools_view()->stmts[i].text) || ct_LwTypesNs1::lw_text_long(m->pools_view()->stmts[i].text2))
+        if (LwTypesNs1::lw_text_long(m->pools_view()->stmts[i].text) || LwTypesNs1::lw_text_long(m->pools_view()->stmts[i].text2))
             return 1;
     for (i = mark->nvars; i < m->body_view()->nvars; i++)
-        if (ct_LwTypesNs1::lw_text_long(m->body_view()->vars[i].name) || ct_LwTypesNs1::lw_text_long(m->body_view()->vars[i].spelling)
-            || ct_LwTypesNs1::lw_text_long(m->body_view()->vars[i].dims))
+        if (LwTypesNs1::lw_text_long(m->body_view()->vars[i].name) || LwTypesNs1::lw_text_long(m->body_view()->vars[i].spelling)
+            || LwTypesNs1::lw_text_long(m->body_view()->vars[i].dims))
             return 1;
     for (i = mark->ntypes; i < m->pools_view()->ntypes; i++)
-        if (ct_LwTypesNs1::lw_text_long(m->pools_view()->types[i].key) || ct_LwTypesNs1::lw_text_long(m->pools_view()->types[i].cspell))
+        if (LwTypesNs1::lw_text_long(m->pools_view()->types[i].key) || LwTypesNs1::lw_text_long(m->pools_view()->types[i].cspell))
             return 1;
     for (i = 0; i < m->adt_view()->nstructs; i++) {
         struct ct_tstruct *s = &m->adt_view()->structs[i];
-        if (ct_LwTypesNs1::lw_text_long(s->name)) return 1;
+        if (LwTypesNs1::lw_text_long(s->name)) return 1;
         for (j = 0; j < s->nuses; j++)
-            if (ct_LwTypesNs1::lw_text_long(s->uses[j])) return 1;
+            if (LwTypesNs1::lw_text_long(s->uses[j])) return 1;
         for (j = 0; j < s->nfields; j++)
-            if (ct_LwTypesNs1::lw_text_long(s->fields[j].name)
-                || ct_LwTypesNs1::lw_text_long(s->fields[j].type)
-                || ct_LwTypesNs1::lw_text_long(s->fields[j].dims))
+            if (LwTypesNs1::lw_text_long(s->fields[j].name)
+                || LwTypesNs1::lw_text_long(s->fields[j].type)
+                || LwTypesNs1::lw_text_long(s->fields[j].dims))
                 return 1;
     }
     for (i = 0; i < m->adt_view()->nadts; i++) {
         struct ct_tadt *a = &m->adt_view()->adts[i];
-        if (ct_LwTypesNs1::lw_text_long(a->name) || ct_LwTypesNs1::lw_text_long(a->full)) return 1;
+        if (LwTypesNs1::lw_text_long(a->name) || LwTypesNs1::lw_text_long(a->full)) return 1;
         for (j = 0; j < a->nvariants; j++) {
-            if (ct_LwTypesNs1::lw_text_long(a->variants[j].name)
-                || ct_LwTypesNs1::lw_text_long(a->variants[j].cname)) return 1;
+            if (LwTypesNs1::lw_text_long(a->variants[j].name)
+                || LwTypesNs1::lw_text_long(a->variants[j].cname)) return 1;
             for (k = 0; k < a->variants[j].nfields; k++)
-                if (ct_LwTypesNs1::lw_text_long(a->variants[j].fields[k].name)
-                    || ct_LwTypesNs1::lw_text_long(a->variants[j].fields[k].type))
+                if (LwTypesNs1::lw_text_long(a->variants[j].fields[k].name)
+                    || LwTypesNs1::lw_text_long(a->variants[j].fields[k].type))
                     return 1;
         }
     }
