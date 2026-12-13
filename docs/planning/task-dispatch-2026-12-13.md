@@ -1,0 +1,83 @@
+# 任务派工总清单（2026-12-13，USER 指令落库）
+
+> 排期权威：[master-schedule](master-schedule.md)（2026-12-13 方案 1 再锚定）。
+> 本文按 USER 指令汇总：**§1 DEV 立即指令**、**§2 已排期任务全景**、**§3 未排期任务全景**、**§4 排期缺口登记**。
+> 单写者纪律：`selfhost/ct-ast/**` 源码线串行；上一项未收口，下一项不因日期自动开工；
+> 完成以推送为准（[D-092](../decisions/D-092.md)：谁提交谁推送、当次会话内）。
+
+## §1 DEV 立即动作（按序执行）
+
+| # | 指令 | 验收 / 产出 |
+| --- | --- | --- |
+| **D-1** | **收口在途改动**：工作区现存 7 文件未提交（`selfhost/ct-ast/emit/EmitHeader.h.ct`、`EntryWriter.h.ct`、`ShellWriter.h.ct`、`lir/LModule.h.ct`、`lir/LowerEntry.h.ct`、`selfhost/types.tsv`、`tools/gates/type-cap-baseline.tsv`），判定归属批次（S3 后段 / S4 前置）→ 完成 → `check-all` 绿 → 提交 → **当次推送** | 0 dirty / 0 ahead；在此之前不开任何新源码窗 |
+| **D-2** | **SH-190 复现定性**：受控容器（≤1 GiB RAM，GCC 12，Linux）跑自举构建取峰值 RSS；红/绿证回卡 | 复现 → P1 插队源码线；不复现 → P2 并入 M2 OOM 语义（[SH-190](../../issues/selfhost/sh190-scratch-unbounded-growth.md)，[D-094](../decisions/D-094.md)） |
+| **D-3** | **SH-191 复核**：CI 加 GCC 12 job 或容器跑 `check-seed.sh`；确认 `-Wformat-truncation` → 修 StmtMatch 缓冲（快赢包节奏）；顺带评估 check-seed 门钉工具链 | 红/绿证回 [SH-191](../../issues/selfhost/sh191-stmtmatch-format-truncation-gcc12.md)；门禁工具链结论落文档 |
+| **D-4** | **SH-182 修复小窗**：S3 收口后、S4 开工前（2–3 天）——trait impl 自递归 + static-call 接收者两条解析限制 + 正/负例 + seed 重钉 | 两片段可编译；`check-ast` 0 failed；seed 两轮逐字节（[SH-182](../../issues/selfhost/sh182-method-resolution-limits.md)） |
+| **D-5** | **CI-22/23**：12-15～17 窗修复发布链 + 负例 | 红/绿证 + 负例（[CI-22](../../issues/ci/ci-22-release-pipeline.md) / [CI-23](../../issues/ci/ci-23-installer-seed-manifest.md)） |
+| **D-6** | 之后按 §2 源码线队列**串行**执行；每项收口 = 红→绿证 + 独立 PATCH（V-3，`1.7.13` 起）+ 推送 | 每卡验收节 |
+
+## §2 已排期任务全景
+
+### 2.1 源码线（selfhost 单写者，DEV）
+
+| 窗口 | 任务 | 卡 |
+| --- | --- | --- |
+| 现在 | S3 收口（D-1） | — |
+| S3 收口后、S4 开工前 | SH-182 修复小窗（D-4） | [SH-182](../../issues/selfhost/sh182-method-resolution-limits.md) |
+| 12-15～17 | CI-22/23 修复 + 负例（D-5） | CI-22/CI-23 |
+| 12-18～31 | **MEM-OWN M1**：SH-165/166 + SH-155 残留（REV 顺带确认开工） | SH-165/166/155 |
+| 01-01～12 | **MEM-OWN M2**：首项 [LANG-72](../../issues/lang/lang-72-question-owning-payload-overretain.md)，其后 Rc 布局别名 / OOM 语义 | LANG-72 |
+| 01-13～14 | **审计快赢包**：SH-183（Cache `" A0"`）、SH-188（push 上限）、SH-184（realpath）、SH-185（banner）、SH-186（rtag）、SH-187（ferror） | [D-094](../decisions/D-094.md) |
+| 01-15～20 | **GATE-SEC**：SH-159/160/161/162/163 + CI-21 | 各卡 |
+| 01-21～22 | SH-167 `.m.ct` 宏 ABI hash | SH-167 |
+| 01-23 | SH-154 shell 命令注入 | SH-154 |
+| 01-24～26 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`） | B3/A3 卡 |
+| 01-27～02-02 | SH-170 / SH-171 / SH-172 | 各卡 |
+| 02-03～05 | SH-173 / SH-174 | 各卡 |
+| 02-06 | LANG-65 `$` 标识符可移植性 | LANG-65 |
+| 02-07～08 | **SH-189** C99 严格符合性发射器改造 | [SH-189](../../issues/selfhost/sh189-c99-conformance-emit.md) |
+| 02-09～20 | SH-178 / SH-179 / SH-180 实施（type-cap 清零） | 各卡 |
+| 02-23 起 | **OO S4–S7 恢复**（S7 收口早于 ~06-26） | [批次卡](oo-batches/) |
+| 07-06～24 | LANG-62 实施（provisional） | LANG-62 |
+| S7 后队列 | REQ-CAP-CONV-1（provisional 2027-07-06 起；C0 去重复核 **02-20 前**）、M3–M5（M0 签收时定序） | 各卡 |
+
+### 2.2 并行线（不占源码单写者）
+
+| 窗口 | 任务 | Owner |
+| --- | --- | --- |
+| 12-15～17 | **M0** 内存模型规范（REQ 需求口径 + ARCH 技术语义，双签） | REQ/ARCH |
+| 12-18～24 | **REV 五裁决**：①M1 如期开工确认（原 M1/S1 顺序裁决前提已失效）；②M1→M2 交接；③SH-181 处置；④CI-22/23 复核；⑤D-090 复签 | REV |
+| 12-18～19 | DOC-118 AGENTS pin 漂移处置 | EDITOR |
+| 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线） | DEV/AN |
+| 01-12～16 | DOC-86 README 0.8.8 重写；TEST-28 全评审一致性复核 | DOC/REQ；REV |
+| 01-19～23 | B2/A2（critical-fix 链；见 §4 缺口登记） | DEV |
+| 01-19～24 | **ARCH ADR 清账窗**；**01-24 硬闸**（溢出顺延 S7 后） | ARCH |
+| 01-22～24 | SH-177 SHA collect exclusions（`tools/` 线） | DEV |
+| 01-27～02-06 | SH-178/179/180 六状态域设计（ARCH，不滑动）+ LANG-62 诊断设计（REQ/AN） | ARCH；REQ/AN |
+
+## §3 未排期任务全景（触发 / 外部 / backlog）
+
+| 项 | 唤醒 / 触发条件 | 卡 |
+| --- | --- | --- |
+| SH-190 scratch 无界增长 | DEV 受控容器复现定性（D-2） | SH-190 |
+| SH-191 GCC12 `-Wformat-truncation` | CI GCC 12 job 或容器复核（D-3） | SH-191 |
+| SH-192 codegen hygiene | 随 SH-189 顺手项或 S7 后清账 | SH-192 |
+| SH-181 strict 边界测试助手 | [D-091](../decisions/D-091.md) 条件式（REV 裁决③处置） | SH-181 |
+| LANG-66 TypeId 图 | [D-088](../decisions/D-088.md) 触发条件 | LANG-66 |
+| LANG-69 DX 工具链 | [D-089](../decisions/D-089.md) 触发条件 | LANG-69 |
+| TEST-22 真板 DMA | 硬件到位（USER 采购：Pico 套件 ≈¥170 或 nRF52840 DK ≈¥300） | TEST-22 |
+| REQ-PKG-CSTD-1 C 路 | 任一包声明 `c-std` 或 CTPKG 要求锁 schema → ARCH 一周内出 ADR | REQ-PKG-CSTD-1 |
+| REQ-ABI-2 | 下游 `#if` 编译期 pin 需求 | REQ-ABI-2 |
+| REQ-MEM-1 | 复评触发 | REQ-MEM-1 |
+| REQ-PKG-1 / REQ-STD-COVER-1 | 外部仓 | 各卡 |
+| HW-2 | 外部硬件 | — |
+| JSON-P4 | 外部 Jason 组 | — |
+| CQ-1 | 并入 BOOT-C B3 | — |
+| M3–M6 | M0 签收时定序 | — |
+
+## §4 排期缺口登记（REV 12-18～24 窗顺带裁决）
+
+[B0/A0](critical-fix-schedule.md)（GATE-SEC 绿后，暂定 01-05～07）、B1/A1（01-12～16）、B2/A2（01-19～23）
+出自 critical-fix-schedule.md（**2026-12-13 压缩排期前的旧档**，其 SEC 日期亦已过时）；
+master-schedule 仅收录 B3/A3（01-24～26）。三者的压缩版日历缺口列入 REV 复核窗顺带裁决；
+裁决前本文按 critical-fix 原日期列出，**不视为既定承诺**。
