@@ -91,6 +91,8 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S6：S6-01/S6-02 done（`0c7d98a02`）；**S6-03 done**（B6a 两条全关：① AmalgamTrim 死字段删除 type-cap 16→14；② OwnDecl→OwnHost 合并 17 方法/215 调用面/账本清零，`64b01da2f`，合并终链 1895/1→p88 重钉 188462 后 9/0）；S6-04 **done**（[复核报告](../reviews/2026-12-14-oo-s6-04-abi-rev.md)：abi_adapter 51/0、p73 OK、ff4 终链 1895/1→p88 重钉 188462 后 9/0、seed 两轮逐字节；**S6 全面收口**）；
 - SH-182：**三批全关闭**——批① inherent/模板 N_METHOD 前登记（`d50ccf354`）；批② 复验不存在独立缺口（五形态矩阵，正例钉固）；批③ static-call 接收者四钩物化 + `<` 模板守卫（`1d9fc161d`+`c28604a2c`+seed `adabf34c4`），双探针 `sh182_inherent_selfrec`/`sh182_static_recv` 均已注册 check-ast 硬段；待 REV 复核转 verified；
 - S7：**进行中**——S7-01 **done**（2026-12-14，D-099 裁定一：`tools/oo-gates.sh` 新子节 + check-all 硬链 + ci-gates `oo` + preflight 无跳过清单；负例夹具 `test/gates/s701_oo_negative.sh` 8/8——命名注入/type-cap 增长必红、干净镜像绿控；naming 基线收紧 48/337/0/323→0/0/0/0 消除假绿余量；红 `d4feddd80`→绿 `abd21a2f5`，check-all 全链 10/10 硬门禁绿，两提交逆序 revert 干净）。S7-02 **首刀 done**（2026-12-14，D-099 裁定二授权先行：`migrate_v2_legacy` 131 行整块迁往新单元 `pkg/PkgMigrateOps.h.ct`，PkgInstall 16→15 回到 pin，DDR `BuildPkgRows8.md` 留 ARCH 复核位，`83e11cf91`；OwnHost 冻结、LowerSession 160/Parser 38 归 ARCH M0 窗 D-14③）。偏离收敛主体完成：S7 子批1 ExprTypesHost 5 个 ck_*（`6f33ba720`）、子批2 Parser 16 个 ct_parse_* + 55 外部调用入口绑定（`d8edc505f`）、seed 重签（`b231fd011`）、p88 终钉 188510（合并态全链 1897/1→单跑 9/0）；SH-210 立案（链式接收者 AST/LIR parity）；S7-04 清单建档（25 单例基线）。余量：S7-01 CI 接入、S7-02 三容量拆分（Parser 38/LowerSession 160/PkgInstall 16）、S7-03/04 收口；
+- S7-03：**done**（2026-12-14）——终 HEAD `ef84ca8e5` 全量 `check-all` 绿（10 硬门禁 + S7-01 新增 oo-gates 前置）。首轮红在 gate 13：S7-02 新增 pub struct 使每发射单元 +1 前向声明行，seed 快照未随源（S1-02 同类涟漪先例）；`gen-seed.sh` 重签 + `check-seed` 两轮逐字节（hand-edit 负红）后转绿。
+- S7-04：**DEV 侧证据齐**——S7-01 两提交逆序 revert（revert rc=0、回滚后 g0/g1 绿）、S7-02 单提交 revert（rc=0、回滚后 oo-gates/g1/g6/ddr 绿、新单元消失、type-cap 回到自洽 16/16）、全链原始输出 `/tmp/s703all2.log`。收口判定与 REV 复核留 12-18～24 窗（D-14 授权"先推进能做的事"边界内不代判）。
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
 - LANG-63/67/70/71：verified。
 
@@ -154,5 +156,5 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | --- | --- | --- | --- |
 | S7-01 | naming/oo checker 接 CI | DEV | **done**（2026-12-14，D-099 方案 C：ci-gates `oo` 子节 + check-all 硬链 + 注入必红，见 §7） |
 | S7-02 | B6b 三条容量 | DEV | **部分**：PkgInstall done（`83e11cf91`，pre-red 16>15 红证 + 终链 1897/0）；OwnHost 冻结至 static→instance 完成；LowerSession/Parser 归 M0 窗 ARCH（D-14③） |
-| S7-03 | check-all 全绿 | DEV | exit 0 |
-| S7-04 | 回滚/收口 | REV/EDITOR | 单批可 revert |
+| S7-03 | check-all 全绿 | DEV | **done**（2026-12-14，终 HEAD `ef84ca8e5`：10 硬门禁绿 rc=0；首轮 gate 13 红已按 `gen-seed.sh` 重签闭环，见 §7） |
+| S7-04 | 回滚/收口 | REV/EDITOR | DEV 侧证据齐（S7-01/S7-02 revert 演练 + 全链输出），收口判定留 REV/EDITOR 12-18～24 窗 |
