@@ -2,6 +2,25 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.13（2026-12-15）
+
+> patch：**`install.sh` 的 Next steps 指向安装后即删除的临时目录**（SH-212，
+> P3）——v1.7.12 安装输出的示例 `ct build examples/01_greeter/greeter.ct`
+> 是相对路径，只在解包期间存在，trap 清理后用户照做必失败。
+
+### 安装器文案自足化
+
+- `Next steps` 改为任意目录可直接执行的三条：`ct -h`、`ct --version`、
+  `printf … > /tmp/hello.ct && ct /tmp/hello.ct -o /tmp/hello.c`；
+  greeter 示例显式注明需先 `git clone`（源码树语境）。
+- 同批小修：`mktemp` 前归一化 `${TMPDIR%/}`——macOS 的 `TMPDIR` 带尾斜杠，
+  打印出 `T//ct-install.…` 双斜杠路径（无功能影响，展示整洁）。
+- 纯文案：不新增选项、不改安装位置、不改下载来源（§2 行为变更闸不触发）。
+- `CTC_VERSION 1.7.13`；seed 重钉（v1.7.13 banner）；57 个 expected banner
+  重钉；`install.sh` 默认 ref 与 p80/p81/p82 版本探针同步。
+- `red: n/a`（纯文案无行为面；缺陷证据=用户 2026-12-15 实跑输出，见
+  [SH-212](issues/selfhost/sh212-install-next-steps-stale-path.md)）。
+
 ## v1.7.12（2026-12-14）
 
 > patch：**AST 预言机路径对具名静态调用接收者求值两次**（SH-210，P2）——
@@ -19,9 +38,9 @@
   `emit_hoists` 声明自身的原始发射由 `fails.raw_call` 豁免，既有语料产物
   逐字节不变。
 - 测试：`test/ast/sh182_static_recv.sh` 增补 SH-210 组：`CT_LIR=0` 与默认
-  产物逐字节一致、接收者读用具名临时量。红提交 `48294a8a0`
+  产物逐字节一致、接收者读用具名临时量。红提交 `f69d2a7ce`
   （baseline `6a1582b63`，`rc=1, "FAIL SH-210 AST path diverges from LIR"`），
-  实现 `6de521e0b`。
+  实现 `4c5182cf5`。
 - `CTC_VERSION 1.7.12`；seed 重钉（v1.7.12 banner，吸收 S7-02 的
   PkgMigrateOps 拆分）；57 个 expected banner 重钉；
   链式 `T::get()->m()` 自此可正式采用（SH-182 ③ 的验收补全）。

@@ -24,7 +24,7 @@ set -eu
 repo=${CT_REPO:-samxxu/ct-lang}
 # O2 (F02a): a release tag or a commit SHA -- never a branch. This default is
 # the newest release tag; bump it (and CTC_VERSION) when a release is cut.
-ref=${CT_REF:-v1.7.12}
+ref=${CT_REF:-v1.7.13}
 prefix=${CT_PREFIX:-$HOME/.local/bin}
 CC=${CC:-cc}
 # F02b / O1: the production release key that signs SHA256SUMS, mirrored in
@@ -91,7 +91,9 @@ esac
 # not against the source tree we cd into later.
 start_dir=$(pwd) || die "cannot determine the working directory"
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/ct-install.XXXXXX") || die "cannot create a temporary directory"
+tmpbase=${TMPDIR:-/tmp}                # macOS exports TMPDIR with a trailing /
+tmpbase=${tmpbase%/}                   # normalise it: `T//ct-install..` was cosmetic noise (SH-212)
+work=$(mktemp -d "$tmpbase/ct-install.XXXXXX") || die "cannot create a temporary directory"
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 # --- 1. locate the source tree -------------------------------------------------
@@ -468,8 +470,14 @@ cat <<EOF
 
 Next steps:
   ct -h                                  # usage
-  ct build examples/01_greeter/greeter.ct -o /tmp/greeter
-  /tmp/greeter
+  ct --version                           # should print ct $ref
+  printf 'int main(void){ return 0; }' > /tmp/hello.ct   # smallest file, any dir
+  ct /tmp/hello.ct -o /tmp/hello.c       # compile mode, no project needed
+
+  # the examples below live in the source tree (this installer removes its
+  # temporary checkout), so get the sources first:
+  #   git clone https://github.com/$repo && cd ${repo#*/}
+  #   ct build examples/01_greeter/greeter.ct -o /tmp/greeter && /tmp/greeter
 
 Standard library (a ct-pkg package, per project; no built-in pin table):
   ct get https://github.com/ct-pkg/std   # or a local checkout / an index row
