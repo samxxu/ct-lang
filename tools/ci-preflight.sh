@@ -43,10 +43,21 @@ if command -v python3 >/dev/null 2>&1; then
     fi
 fi
 
-# The gate entry plus every script the `g1 g2 g4 g5 g6 g7 g9` dispatch needs.
+# The gate entry plus every script the `g1 g2 g4 g5 g6 g7 g9` dispatch needs,
+# and the OO subsection `oo` dispatches to (tools/oo-gates.sh, D-099 S7-01).
 # This list is the no-skip contract: delete a script and CI stops here.
 for f in \
     tools/check.sh \
+    tools/oo-gates.sh \
+    tools/check-naming.py \
+    tools/gates/naming-baseline.tsv \
+    tools/check-oo-view.py \
+    tools/check-oo-ddr.py \
+    tools/type_cap_report.py \
+    tools/module_check.py \
+    tools/p85_inventory.py \
+    tools/gates/type-cap-baseline.tsv \
+    docs/design/oo-type-spec.tsv \
     tools/gates/phase_id.py \
     tools/gates/phase_card.py \
     tools/gates/free_fn_check.py \

@@ -55,6 +55,14 @@ root0="$(cd "$(dirname "$0")/.." && pwd)"
     ( cd "$root0" && bash tools/check.sh g8 ) >&2 || true
     exit 1
 }
+# OO checker subsection (S7-01, D-099 ruling 1): naming / view / ddr / type-cap
+# ratchets hard-linked here, not only in CI -- the SH-193 lesson is that a
+# checker wired to nothing is a checker that reports nothing.
+( cd "$root0" && bash tools/oo-gates.sh >/dev/null ) || {
+    echo "check-all: FAIL (OO ratchet subsection, D-099)" >&2
+    ( cd "$root0" && bash tools/oo-gates.sh ) >&2 || true
+    exit 1
+}
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root" || exit 1

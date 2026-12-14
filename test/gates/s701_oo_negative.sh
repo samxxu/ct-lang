@@ -23,7 +23,7 @@ if grep -q 'oo-gates.sh' "$root/selfhost/check-all.sh"; then
 else
     bad "check-all does not call tools/oo-gates.sh"
 fi
-if grep -q '|oo)' "$root/tools/ci-gates.sh"; then
+if grep -Eq '^[[:space:]]*oo\)' "$root/tools/ci-gates.sh"; then
     ok "ci-gates dispatches the oo subsection"
 else
     bad "tools/ci-gates.sh rejects 'oo'"
