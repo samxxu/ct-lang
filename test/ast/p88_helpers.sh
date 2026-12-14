@@ -45,7 +45,7 @@ TARGETS = [
     # (same three-match inventory, one match each).
     ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_mb_addr_ok", 1),
     ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_mb_iface_array_ok", 1),
-    ("selfhost/ct-ast/grammar/ExprTypes.h.ct", "ck_type_text_impl", 1),
+    ("selfhost/ct-ast/grammar/ExprTypes.h.ct", "ck_type_text", 1),
 ]
 
 def skip(s, i):

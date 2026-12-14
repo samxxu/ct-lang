@@ -298,11 +298,11 @@ impl ExprTypesHost {
 
 
 impl ExprTypesHost {
-    /* S3-03b: `ck_type_text` is self-recursive; a static method cannot resolve its
-       own name, so the recursive core is a file-level helper and the method
-       delegates. */
-    /* SH-193 M1: methodized from a file-level helper (SH-182 P1 unblocked self-recursion). */
-    pub const char *ck_type_text_impl(int n, int *is_zero)
+    /* SH-193 M2: the S3-03b split (file-level recursive core + delegating
+       wrapper) existed only because a static method could not resolve its own
+       name; with the N_METHOD pre-registration (SH-182 P1) the core lives in
+       the method and recurses through `self->`. */
+    pub const char *ck_type_text(int n, int *is_zero)
     {
             if (is_zero) *is_zero = 0;
             if (n < 0) return (const char *)0;
@@ -345,8 +345,8 @@ impl ExprTypesHost {
                         || op == B_BAND || op == B_BOR || op == B_SHL || op == B_SHR) {
                         int zl = 0;
                         int zr = 0;
-                        const char *l = self->ck_type_text_impl((*self->e->wire.arena->node(n)).a, &zl);
-                        const char *r = self->ck_type_text_impl((*self->e->wire.arena->node(n)).b, &zr);
+                        const char *l = self->ck_type_text((*self->e->wire.arena->node(n)).a, &zl);
+                        const char *r = self->ck_type_text((*self->e->wire.arena->node(n)).b, &zr);
                         if (!l || !r) return (const char *)0;
                         if (strcmp(l, "double") == 0 || strcmp(r, "double") == 0)
                             return "double";
@@ -368,7 +368,7 @@ impl ExprTypesHost {
                     if (op == U_NOT || op == U_BNOT) return "int";
                     if (op == U_NEG) {
                         int z = 0;
-                        const char *t = self->ck_type_text_impl((*self->e->wire.arena->node(n)).a, &z);
+                        const char *t = self->ck_type_text((*self->e->wire.arena->node(n)).a, &z);
                         if (!t) return (const char *)0;
                         if (strcmp(t, "int") != 0 && strcmp(t, "double") != 0)
                             return (const char *)0;
@@ -404,8 +404,8 @@ impl ExprTypesHost {
                     /* Both arms must agree; the node's value type is that type. */
                     int z1 = 0;
                     int z2 = 0;
-                    const char *t1 = self->ck_type_text_impl((*self->e->wire.arena->node(n)).b, &z1);
-                    const char *t2 = self->ck_type_text_impl((*self->e->wire.arena->node(n)).c, &z2);
+                    const char *t1 = self->ck_type_text((*self->e->wire.arena->node(n)).b, &z1);
+                    const char *t2 = self->ck_type_text((*self->e->wire.arena->node(n)).c, &z2);
                     if (!t1 || !t2) return (const char *)0;
                     if (strcmp(t1, t2) != 0) return (const char *)0;
                     return t1;
@@ -535,10 +535,6 @@ impl ExprTypesHost {
                 }
             }
     }
-    pub static const char *ck_type_text(struct ExprTypesHost *et, int n, int *is_zero)
-    {
-        return et->ck_type_text_impl(n, is_zero);
-    }
 
     pub static int ck_assignable(struct ExprTypesHost *et, const char *formal, const char *actual, int is_zero, int diag)
     {
@@ -630,7 +626,7 @@ impl ExprTypesHost {
             }
             if (pt[0]) {
                 int z = 0;
-                const char *out = ExprTypesHost::ck_type_text(et, ai, &z);
+                const char *out = et->ck_type_text( ai, &z);
                 if (out) {
                     int pline, pcol;
                     if (ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(et->e->slices.call_check)->argcap) {
@@ -821,7 +817,7 @@ impl ExprTypesHost {
         if (is_zero) *is_zero = 0;
         if (n < 0 || !out || cap < 2) return -1;
         out[0] = 0;
-        t = ExprTypesHost::ck_type_text(et, n, is_zero);
+        t = et->ck_type_text( n, is_zero);
         if (!t) return -1;
         if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
         return 0;
@@ -923,7 +919,7 @@ impl ExprTypesHost {
                 int is_zero = 0;
                 const char *fty = ExprTypeTextSubstNs::subst_tparam_text((*et->e->wire.arena->node(pi)).text,
                                                     bn, bv, bnt);
-                const char *out = fty ? ExprTypesHost::ck_type_text(et, ai, &is_zero)
+                const char *out = fty ? et->ck_type_text( ai, &is_zero)
                                       : (const char *)0;
                 if (out) {
                     int pline = grammar::TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos);
@@ -991,7 +987,8 @@ static int chk_h_type(void *ctx, int n, char *out, int cap, int *is_zero)
 /* ct-free: callback -- ChkHost.type_text dispatch hook installed by ExprTypesHost::get */
 static const char *chk_h_type_text(void *ctx, int n, int *is_zero)
 {
-    return ExprTypesHost::ck_type_text((struct ExprTypesHost *)ctx, n, is_zero);
+    struct ExprTypesHost *et = (struct ExprTypesHost *)ctx;
+    return et->ck_type_text(n, is_zero);
 }
 
 /* ct-free: callback -- ChkHost.assignable dispatch hook installed by ExprTypesHost::get */
