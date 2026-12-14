@@ -88,7 +88,8 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S4-01～S4-03：done（批次代码）；S4-04：done（REV `review-p42` PASS 2026-12-13，R2）；**S4 已收口**；
 - S5-01～S5-04：done（S5-04 REV `review-p42` PASS 2026-12-13）；**S5 已收口**；S5.5 R3 已把 owner 表按宽扫更新为 147（替代原 119 行证据）；
 - S5.5-01～S5.5-03：done（批次代码）；S5.5-04：done（REV `review-p42` PASS 2026-12-13，R3）；**S5.5 已收口，S6 可开工**；
-- S6–S7：未开工；
+- S6：进行中——S6-01/S6-02 done（`0c7d98a02`，naming 六指标归零，2026-12-14 接管 DeepSeek 在途批补齐 BoxHdr 联动）；S6-03/S6-04 未开工。注：type-cap 基线 `OwnType 0f/13m` 行（pre-red #6「不抬 pin」）待 S6-03 复核。SH-182 自递归限制实测仍在（沙盘复现 `no method`），SH-193 的 `ck_type_text_impl` 方法化依赖之；
+- S7：未开工；
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
 - LANG-63/67/70/71：verified。
 
@@ -141,8 +142,8 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
-| S6-01 | `ct_[a-z]` 清理 | DEV | 0 |
-| S6-02 | `ct_[A-Z]` 清理 | DEV | 0 |
+| S6-01 | `ct_[a-z]` 清理 | DEV | **done**（2026-12-14）：`3059f355a` 归零 + 二～二十九批 + `0c7d98a02` 终批；`check-naming --check` ct_lower=0 |
+| S6-02 | `ct_[A-Z]` 清理 | DEV | **done**（2026-12-14）：`0c7d98a02` 终批 DiagCfg/EmitClosureHost 落地；ct_upper=0、ct_unique=0、target 两项 0 |
 | S6-03 | B6a AmalgamTrim/OwnDecl | DEV | 2 条关 |
 | S6-04 | C ABI 回归 | REV | 源名/C 名分离 |
 
