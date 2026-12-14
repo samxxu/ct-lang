@@ -515,6 +515,7 @@ pkg	Pkg	row
 pkg	PkgGit	row
 pkg	PkgIndex	row
 pkg	PkgInstall	row
+pkg	PkgMigrateOps	session
 pkg	PkgLock	row
 pkg	PkgMeta	row
 pkg	PkgRec	row

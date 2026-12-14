@@ -114,7 +114,7 @@ EXPECT = {
     "PkgInstall.h.ct": (INSTALL_FUNCS,
                         ["PkgInstall", "PkgCache", "Fetched",
                          "GitFetcher", "InstallPlanner"],
-                        ["PkgText", "PkgMeta", "PkgStore", "PkgLock",
+                        ["PkgText", "PkgMeta", "PkgStore", "PkgLock", "PkgMigrateOps",
                          "PkgGit", "PkgIndex"]),
 }
 
