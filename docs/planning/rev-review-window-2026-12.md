@@ -16,16 +16,24 @@
 > 2026-12-12 状态更新：S1-05 验收口径已裁定（strict 0 failed，A/B 不再必要）；
 > S1-06 评审已入库（`2026-12-12-oo-s1-06-rev.md`）；S2-01 CallTemps DDR 已提前开工
 > 且文档线 ARCH/REV 签收完毕。清单按此现状编写。
+>
+> 2026-12-14 状态更新（本次重写）：①S1 线全部收口、S2-01 实现（S4-04 R2 PASS）；
+> ②OO 线远超排期（S4/S5/S5.5/S6-01/02 已完，S6-01 第十九批）；③**M1 全线后置至
+> OO 完全收口后**（USER 裁定，[LANG-73](../../issues/lang/lang-73-file-type-family.md)），
+> 原"裁决 1（M1 vs S1-05/06）"与"裁决 2（M1→M2 交接）"失去裁决对象；
+> ④pass-2 四卡进快赢包（01-13～15，9→12 项）后与 GATE-SEC 01-15 起点重叠一天，
+> 此前明确登记"待本窗确认重排"；⑤积压 12 提交已由计划线代推（D-092 违规事实，
+> D-12 已发）。清单按此现状重写为五项。
 
-## 五项裁决（逐条勾选）
+## 五项裁决（2026-12-14 重写，逐条勾选）
 
 | # | 裁决 | 证据锚点 | 解锁 | 逾期影响 |
 | --- | --- | --- | --- | --- |
-| 1 | **M1 vs S1-05/06 先后顺序**（12-18～31 源码窗分工；S2-01 提前开工后，需一并确认 S2-01 实现是否占用本窗，若是则 M1 顺延点明） | [memory-model-roadmap](memory-model-roadmap.md) §3、[oo-task-board](oo-task-board.md) | 12-18～31 分工定案；M2（01-01～12）与 GATE-SEC（01-13～20）开工前提 | M2/GATE-SEC 前置悬空，01-01 起点失守 |
-| 2 | **M1→M2 交接确认**：M2（01-01～12，首项 LANG-72）由"默认生效"转正式 | [memory-model-roadmap](memory-model-roadmap.md) M2 行 | M2 开工许可；LANG-72 开工红证 | M2/LANG-72 悬空 |
-| 3 | **SH-181 处置**：护栏路径（不 bump）或行为修复（v1.7.12），二选一落定并回链 | [D-091](../decisions/D-091.md) §5、[SH-181](../../issues/selfhost/sh181-strict-boundary-test-helpers.md) 处置段 | 测试卫生修复收口；版本动作定案 | 护栏文件持续未入库，strict 模式卫生问题开放 |
-| 4 | **CI-22/23 复核回链**：正例绿 + 负例红逐条贴输出 | [release-closeout-plan](release-closeout-plan.md) | publish 门（01-12）前提 | 发布线阻塞 |
-| 5 | **D-090 复签** | [D-090](../decisions/D-090.md) §4 | DEV 的 TModule 基线单行更新 + 第 94 个方法列名（S1-06 收口内） | type-cap 红着收不了口 |
+| 1 | **旧序解除 + 窗口改派**：确认 M2（01-01～12，首项 LANG-72）开工许可**不再依赖 M1**（M1 已后置，LANG-72 独立）；12-18～31 源码窗改派 **OO S6/S7 收尾**（排期文档对齐 S6 提前 ~5 个月的事实） | [LANG-73](../../issues/lang/lang-73-file-type-family.md) 窗口行、[master-schedule](master-schedule.md) §5.2、[memory-model-roadmap](memory-model-roadmap.md) M2 行 | M2/LANG-72 开工红证；排期-事实一致 | M2 悬空；排期文档继续与现实脱节 |
+| 2 | **SH-181 处置**：护栏路径（不 bump）或行为修复（v1.7.12），二选一落定并回链 | [D-091](../decisions/D-091.md) §5、[SH-181](../../issues/selfhost/sh181-strict-boundary-test-helpers.md) 处置段 | 测试卫生修复收口；版本动作定案 | 护栏文件持续未入库，strict 模式卫生问题开放 |
+| 3 | **CI-22/23 复核回链**：正例绿 + 负例红逐条贴输出（窗 12-15～17 明日开） | [release-closeout-plan](release-closeout-plan.md) | publish 门（01-12）前提 | 发布线阻塞 |
+| 4 | **D-090 复签** | [D-090](../decisions/D-090.md) §4 | DEV 的 TModule 基线单行更新 + 第 94 个方法列名（S1-06 收口内） | type-cap 红着收不了口 |
+| 5 | **GATE-SEC 重叠重排**：快赢包 12 项（01-13～15）与 GATE-SEC 起点 01-15 重叠一天——裁定顺延 GATE-SEC 至 01-16～21，或压缩快赢窗；SH-167/154/B3/A3 相应微调（整体不得越过 01-24 B3/A3 与 01-27 SH-170 边界） | [master-schedule](master-schedule.md) §5.2/§5.4 归位补充（2026-12-13 两条） | 1 月源码线日历定案 | 快赢包与 GATE-SEC 撞车，DEV 无所适从 |
 
 ## 收口口径
 
