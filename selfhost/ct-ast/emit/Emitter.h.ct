@@ -577,7 +577,7 @@ static int *g_slice_used;
 /* ---- PH-81 / S1: `Box<T>` per-instance helpers -------------------------
    The template lives in `lib/core/Box.h.ct`; the compiler writes two static
    functions per instance because both need the concrete payload spelling:
-     - `Box_X__new(T *v)` allocates the shared `ct_Box_hdr` plus payload and
+     - `Box_X__new(T *v)` allocates the shared `BoxHdr` plus payload and
        copies the captured initializer into it (refs = 1);
      - `Box_X__payload_release(T *p)` releases the payload's owning fields when
        the last handle goes away. This is the "release by static type" half:
@@ -1655,7 +1655,7 @@ impl EmitCfg {
     /* SH-116: the array holds every layer unit; the cap once said four, so Box
        was loaded and then dropped here, and a user unit never included
        `Box.h` (its instances stayed local, with only a forward declaration of
-       `struct ct_Box_hdr`). SH-120 raises the array/cap to eight; D-036 D1
+       `struct BoxHdr`). SH-120 raises the array/cap to eight; D-036 D1
        raises it to nine for the layer's own mapping unit. */
     if (g_emit.view.nbuiltin < 9) {
         g_emit.view.builtins[g_emit.view.nbuiltin] = u;

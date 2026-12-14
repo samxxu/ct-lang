@@ -47,7 +47,7 @@ pub struct TypeCheck {
    narrow facade, so a consumer that already imports `TypeCheck` (every
    backend unit does) keeps one import and the SH-128 backend->frontend
    budget does not grow. The definitions link from `TypeInitRewrite.h.ct`; the inference
-   entry points moved to the `ct_TypeInfer*` companions in REF-3c O7.2, so
+   entry points moved to the `TypeInferHost*` companions in REF-3c O7.2, so
    this block no longer declares them (a declaration without a definition
    would dangle). This block declares, it does not implement. */
 

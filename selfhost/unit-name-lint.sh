@@ -3,7 +3,7 @@
 # compiler tree (SH-120, REF-1 W1 R1-5).
 #
 # A `.h.ct` unit is named after its main type. Auxiliary records that the main
-# type needs (`ct_str_hdr`, `ct_buf`, `ct_Box_hdr`) and the container companion
+# type needs (`StrHdr`, `Buf`, `BoxHdr`) and the container companion
 # `MapEntry` are allowed; `Map` sharing `Vec.h.ct` is the one pre-existing
 # exception (PH-29). Anything else is a second main type and fails.
 #

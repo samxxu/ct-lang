@@ -1694,13 +1694,13 @@ impl ShellCellOps for ShellWriter {
             fprintf(self->ctx->host->env.out,
                     "static __attribute__((unused)) struct %s %s__new(%s *v) {\n",
                     ins[i].name, ins[i].name, ctype);
-            fputs("    struct ct_Box_hdr *h;\n", self->ctx->host->env.out);
+            fputs("    struct BoxHdr *h;\n", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out, "    struct %s b;\n", ins[i].name);
             fputs("    size_t off;\n", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out,
-                    "    off = ((sizeof(struct ct_Box_hdr) + _Alignof(%s) - 1)"
+                    "    off = ((sizeof(struct BoxHdr) + _Alignof(%s) - 1)"
                     " / _Alignof(%s)) * _Alignof(%s);\n", ctype, ctype, ctype);
-            fputs("    h = (struct ct_Box_hdr *)malloc(off + sizeof(*v));\n"
+            fputs("    h = (struct BoxHdr *)malloc(off + sizeof(*v));\n"
                   "    if (h == 0) abort();\n"
                   "    h->refs = 1;\n"
                   "    h->aux = 0;\n"
@@ -1712,13 +1712,13 @@ impl ShellCellOps for ShellWriter {
             fprintf(self->ctx->host->env.out,
                     "static __attribute__((unused)) struct %s %s__copy(%s *v) {\n",
                     ins[i].name, ins[i].name, ctype);
-            fputs("    struct ct_Box_hdr *h;\n", self->ctx->host->env.out);
+            fputs("    struct BoxHdr *h;\n", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out, "    struct %s b;\n", ins[i].name);
             fputs("    size_t off;\n", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out,
-                    "    off = ((sizeof(struct ct_Box_hdr) + _Alignof(%s) - 1)"
+                    "    off = ((sizeof(struct BoxHdr) + _Alignof(%s) - 1)"
                     " / _Alignof(%s)) * _Alignof(%s);\n", ctype, ctype, ctype);
-            fputs("    h = (struct ct_Box_hdr *)malloc(off + sizeof(*v));\n"
+            fputs("    h = (struct BoxHdr *)malloc(off + sizeof(*v));\n"
                   "    if (h == 0) abort();\n"
                   "    h->refs = 1;\n"
                   "    h->aux = 0;\n"

@@ -217,7 +217,7 @@ struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
-struct semantics_ct_TypeInfer;
+struct semantics_TypeInferHost;
 struct semantics_TypeInferIface;
 struct semantics_TypeInferBox;
 struct semantics_TypeInferNode;
@@ -381,7 +381,7 @@ struct semantics_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
-struct grammar_ct_CNameRow;
+struct grammar_UnitCNameRow;
 struct grammar_PuCfg;
 struct grammar_PuImports;
 struct grammar_PuUnit;
@@ -542,7 +542,7 @@ struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGitNs;
 struct pkg_PkgGit;
-struct pkg_ct_Cache;
+struct pkg_PkgCache;
 struct pkg_Fetched;
 struct pkg_GitFetcher;
 struct pkg_InstallPlanner;
@@ -566,12 +566,12 @@ struct semantics_TypeInferRec_iface {
     const struct semantics_TypeInferRec_vtbl *vt;
 };
 
-extern const struct semantics_TypeInferRec_vtbl ct_semantics_ct_TypeInfer_semantics_TypeInferRec_vtable;
+extern const struct semantics_TypeInferRec_vtbl ct_semantics_TypeInferHost_semantics_TypeInferRec_vtable;
 
 struct semantics_TypeInfer {
     int unused;
 };
-struct semantics_ct_TypeInfer {
+struct semantics_TypeInferHost {
     struct semantics_TypeCheck * ty;
     const struct semantics_TypeInferRec_vtbl *__semantics_typeinferrec_vptr;
 };
@@ -606,7 +606,7 @@ int ct_semantics_TypeInferNode_tc_expr_str(struct semantics_TypeCheck * h, int n
 int ct_semantics_TypeInferNode_tc_expr_var(struct semantics_TypeCheck * h, int n, char * out, int cap);
 int ct_semantics_TypeInferNodeExtra_tc_format_value(struct semantics_TypeCheck * h, int n);
 int ct_semantics_TypeInferNode_tc_template_carrier(struct semantics_TypeCheck * h, int n);
-struct semantics_ct_TypeInfer * ct_semantics_ct_TypeInfer_of(struct semantics_TypeCheck * tc);
+struct semantics_TypeInferHost * ct_semantics_TypeInferHost_of(struct semantics_TypeCheck * tc);
 int ct_semantics_TypeInferQuery_tc_expr_type(struct semantics_TypeCheck * h, int n, char * out, int cap);
 int ct_semantics_TypeInferQuery_tc_expr_ctype(struct semantics_TypeCheck * h, int n, char * out, int cap);
 int ct_semantics_TypeInferQuery_tc_expr_type_text(struct semantics_TypeCheck * h, int n, const char * * out);

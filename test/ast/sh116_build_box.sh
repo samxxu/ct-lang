@@ -15,7 +15,7 @@
 #                            warns exactly once per alias token;
 #   4. box<T>     compile -> same warning, one TU;
 #   5. user `struct Box` build -> the built-in layer stays out (LANG-24), the
-#                            product still runs, and no `ct_Box_hdr` leaks in;
+#                            product still runs, and no `BoxHdr` leaks in;
 #   6. user `struct Box` compile -> same, byte-shape unchanged.
 #
 # Usage: sh test/ast/sh116_build_box.sh <ct-ast>
@@ -113,9 +113,9 @@ if build_case box_build 7; then
     if [ ! -f "$dir/.ctbuild/Box.c" ] || [ ! -f "$dir/.ctbuild/Box.h" ]; then
         bad "box_build: .ctbuild is missing the Box unit" \
             "$(ls "$dir/.ctbuild" 2>/dev/null | tr '\n' ' ')"
-    elif ! grep -Fq 'struct ct_Box_hdr {' "$dir/.ctbuild/Box.h"; then
+    elif ! grep -Fq 'struct BoxHdr {' "$dir/.ctbuild/Box.h"; then
         bad "box_build: Box.h keeps only a forward declaration" \
-            "$(grep -n 'ct_Box_hdr' "$dir/.ctbuild/Box.h" | head -3)"
+            "$(grep -n 'BoxHdr' "$dir/.ctbuild/Box.h" | head -3)"
     elif ! grep -Fq 'Box_P__new' "$dir/.ctbuild/main.c"; then
         bad "box_build: the consuming unit has no Box_P__new" \
             "$(grep -c 'Box_P' "$dir/.ctbuild/main.c")"
@@ -143,7 +143,7 @@ int main(void)
 }
 CT
 if compile_case box_compile 7; then
-    if ! grep -Fq 'struct ct_Box_hdr {' "$work/box_compile/main.c"; then
+    if ! grep -Fq 'struct BoxHdr {' "$work/box_compile/main.c"; then
         bad "box_compile: the one TU lost the header definition"
     elif ! grep -Fq 'Box_P__new' "$work/box_compile/main.c"; then
         bad "box_compile: the one TU lost Box_P__new"
@@ -197,7 +197,7 @@ if build_case user_box_build 5; then
     dir=$work/user_box_build
     if [ -e "$dir/.ctbuild/Box.c" ] || [ -e "$dir/.ctbuild/Box.h" ]; then
         bad "user_box_build: the built-in Box unit was emitted anyway"
-    elif grep -Fq 'ct_Box_hdr' "$dir/.ctbuild/main.c"; then
+    elif grep -Fq 'BoxHdr' "$dir/.ctbuild/main.c"; then
         bad "user_box_build: the built-in header leaked into the product"
     else
         ok "user_box_build: the built-in layer stays out"
@@ -218,7 +218,7 @@ int main(void)
 }
 CT
 if compile_case user_box_compile 5; then
-    if grep -Fq 'ct_Box_hdr' "$work/user_box_compile/main.c"; then
+    if grep -Fq 'BoxHdr' "$work/user_box_compile/main.c"; then
         bad "user_box_compile: the built-in header leaked into the one TU"
     else
         ok "user_box_compile: the built-in layer stays out"

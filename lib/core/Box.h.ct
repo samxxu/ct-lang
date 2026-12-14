@@ -2,8 +2,8 @@ namespace core;
 /*
  * Box.h.ct - the built-in single-object owning handle `Box<T>` (PH-81 / v0.81.0).
  *
- *   struct ct_Box_hdr { int refs; int aux; };   (8 bytes, before the payload)
- *   struct Box<T>     { struct ct_Box_hdr *h; T *ptr; };  (16 bytes on LP64)
+ *   struct BoxHdr { int refs; int aux; };   (8 bytes, before the payload)
+ *   struct Box<T>     { struct BoxHdr *h; T *ptr; };  (16 bytes on LP64)
  *
  * The header sits at `round_up(8, _Alignof(T))` bytes before `ptr`, so the
  * payload stays aligned. The handle keeps both the allocation base and the
@@ -27,13 +27,13 @@ namespace core;
    by the static type: the compiler emits the payload-release helper for each
    `Box<T>` instance (a borrowed view of `T[]` would need a length and a byte
    offset, so it is not the shared header here). */
-pub struct ct_Box_hdr {
+pub struct BoxHdr {
     int refs;
     int aux;
 }
 
 pub struct Box<T> {
-    struct ct_Box_hdr *h;
+    struct BoxHdr *h;
     T *ptr;
 } use Drop
 

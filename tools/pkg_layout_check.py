@@ -112,7 +112,7 @@ EXPECT = {
     "PkgGit.h.ct": (GIT_FUNCS, ["PkgGit"],
                     ["PkgText", "PkgMeta", "PkgStore"]),
     "PkgInstall.h.ct": (INSTALL_FUNCS,
-                        ["PkgInstall", "ct_Cache", "Fetched",
+                        ["PkgInstall", "PkgCache", "Fetched",
                          "GitFetcher", "InstallPlanner"],
                         ["PkgText", "PkgMeta", "PkgStore", "PkgLock",
                          "PkgGit", "PkgIndex"]),
@@ -316,7 +316,7 @@ def make_tree(root):
             out = ["namespace pkg;"]
             out += ["import pkg::%s;" % d for d in allowed]
             out += ["import pkg::PkgIndex;"]
-            out += ["pub struct ct_Cache { int x; }",
+            out += ["pub struct PkgCache { int x; }",
                     "pub struct Fetched { int x; }",
                     "pub struct GitFetcher { int x; }",
                     "pub struct InstallPlanner {\n    Vec<char *> seen;\n    int x;\n}",

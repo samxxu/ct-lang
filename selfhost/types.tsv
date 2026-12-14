@@ -240,7 +240,7 @@ semantics	PeEntry	host
 semantics	StrRetain	row
 semantics	TypeCheck	host
 semantics	TypeInfer	row
-semantics	ct_TypeInfer	host
+semantics	TypeInferHost	host
 semantics	TypeInferBox	host
 semantics	TypeInferIface	host
 semantics	TypeInferNode	host
@@ -442,7 +442,7 @@ build	ModuleFinish	value
 build	ModuleLayout	session
 build	ModuleLoad	value
 build	ModuleOptions	value
-pkg	ct_Cache	row
+pkg	PkgCache	row
 pkg	Fetched	row
 pkg	GitFetcher	value
 pkg	InstallPlanner	session

@@ -41,7 +41,7 @@ namespace pkg;
    report rows stay with the Installer (M4), so G7/G2 bookkeeping is not in
    this record. */
 
-pub struct ct_Cache {
+pub struct PkgCache {
     char *root;
     int   root_cap;
     char *cache;
@@ -73,15 +73,15 @@ pub trait GitFetcherOps {
     int fetch(struct Fetched *out, const char *url, const char *name,
               const char *cache_pub, const char *range, const char *pin_tag,
               int depth);
-    int ensure_cache(struct ct_Cache *c, const char *url, const char *name,
+    int ensure_cache(struct PkgCache *c, const char *url, const char *name,
                      const char *cache_pub, const char *range,
                      const char *pin_tag, int depth);
-    int sync(struct ct_Cache *c, const char *url, const char *name,
+    int sync(struct PkgCache *c, const char *url, const char *name,
              const char *cache_pub);
-    int pick_tag(struct ct_Cache *c, const char *range, const char *name,
+    int pick_tag(struct PkgCache *c, const char *range, const char *name,
                  char *tag, int cap);
-    int checkout(struct ct_Cache *c, const char *tag, int mode);
-    int resolve_commit(struct ct_Cache *c, const char *name,
+    int checkout(struct PkgCache *c, const char *tag, int mode);
+    int resolve_commit(struct PkgCache *c, const char *name,
                        char **commit, int *commitcap);
 }
 
@@ -106,7 +106,7 @@ impl GitFetcherOps for GitFetcher {
         return 0;
     }
 
-    int ensure_cache(struct ct_Cache *c, const char *url, const char *name,
+    int ensure_cache(struct PkgCache *c, const char *url, const char *name,
                      const char *cache_pub, const char *range,
                      const char *pin_tag, int depth)
     {
@@ -225,7 +225,7 @@ impl GitFetcherOps for GitFetcher {
         return 0;
     }
 
-    int sync(struct ct_Cache *c, const char *url, const char *name,
+    int sync(struct PkgCache *c, const char *url, const char *name,
              const char *cache_pub)
     {
         struct Pkg *self_arena;
@@ -327,7 +327,7 @@ impl GitFetcherOps for GitFetcher {
         return 0;
     }
 
-    int pick_tag(struct ct_Cache *c, const char *range, const char *name,
+    int pick_tag(struct PkgCache *c, const char *range, const char *name,
                  char *tag, int cap)
     {
         (void)name;
@@ -335,7 +335,7 @@ impl GitFetcherOps for GitFetcher {
                                  range, tag, (size_t)cap);
     }
 
-    int checkout(struct ct_Cache *c, const char *tag, int mode)
+    int checkout(struct PkgCache *c, const char *tag, int mode)
     {
         struct Pkg *self_arena;
         char *q1, *q2, *cmd;
@@ -371,7 +371,7 @@ impl GitFetcherOps for GitFetcher {
         return 0;
     }
 
-    int resolve_commit(struct ct_Cache *c, const char *name,
+    int resolve_commit(struct PkgCache *c, const char *name,
                        char **commit, int *commitcap)
     {
         struct Pkg *self_arena;
@@ -408,7 +408,7 @@ impl GitFetcherOps for GitFetcher {
               int depth)
     {
         struct Pkg *self_arena;
-        struct ct_Cache c;
+        struct PkgCache c;
         const char *mname, *mver;
         const char *publisher;
         char *nsroot, *commit, *picked;

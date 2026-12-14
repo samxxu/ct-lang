@@ -797,7 +797,7 @@ impl ModuleOps for Module {
     /* PH-81: the `Box.h.ct` unit is loaded only when a build input names a
        `Box<...>` type (or its deprecated `box<...>` alias) or a `new T { ... }`
        construction in code (comments and strings are skipped). An unused fifth
-       unit would add `struct ct_Box_hdr;`
+       unit would add `struct BoxHdr;`
        to every product and change the `--emit-c` bytes of unrelated programs. */
 
     /* SH-126 B3: collect the ordered pieces of one cc invocation. The

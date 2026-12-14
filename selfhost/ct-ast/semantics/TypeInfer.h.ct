@@ -84,7 +84,7 @@ pub trait TypeInferRec {
     int ctype_member(int n, char *out, int cap, int is_ptr);
 }
 
-pub struct ct_TypeInfer {
+pub struct TypeInferHost {
     struct TypeCheck *ty;
 } use TypeInferRec;
 
@@ -103,7 +103,7 @@ pub struct TypeInferNodeExtra {
 pub struct TypeInferQuery {
 }
 
-static struct ct_TypeInfer g_ti;
+static struct TypeInferHost g_ti;
 impl TypeInferIface {
     pub static int tc_is_iface_type_text(struct TypeCheck *h, const char *type, const char **tout)
 {
@@ -527,7 +527,7 @@ impl TypeInferNode {
 }
 }
 
-impl TypeInferRec for ct_TypeInfer {
+impl TypeInferRec for TypeInferHost {
     int tc_expr_type(int n, char *out, int cap)
 {
         int k;
@@ -843,8 +843,8 @@ impl TypeInferRec for ct_TypeInfer {
 
 }
 
-impl ct_TypeInfer {
-    pub static struct ct_TypeInfer * of(struct TypeCheck *tc)
+impl TypeInferHost {
+    pub static struct TypeInferHost * of(struct TypeCheck *tc)
     {
         g_ti.ty = tc;
         return &g_ti;
@@ -854,49 +854,49 @@ impl ct_TypeInfer {
 impl TypeInferQuery {
     pub static int tc_expr_type(struct TypeCheck *h, int n, char *out, int cap)
     {
-        struct ct_TypeInfer *ti = ct_TypeInfer::of(h);
+        struct TypeInferHost *ti = TypeInferHost::of(h);
         return ti->tc_expr_type(n, out, cap);
     }
 
     pub static int tc_expr_ctype(struct TypeCheck *h, int n, char *out, int cap)
     {
-        struct ct_TypeInfer *ti = ct_TypeInfer::of(h);
+        struct TypeInferHost *ti = TypeInferHost::of(h);
         return ti->tc_expr_ctype(n, out, cap);
     }
 
     pub static int tc_expr_type_text(struct TypeCheck *h, int n, const char **out)
     {
-        struct ct_TypeInfer *ti = ct_TypeInfer::of(h);
+        struct TypeInferHost *ti = TypeInferHost::of(h);
         return ti->tc_expr_type_text(n, out);
     }
 
     pub static int tc_expr_index(struct TypeCheck *h, int n, char *out, int cap)
     {
-        struct ct_TypeInfer *ti = ct_TypeInfer::of(h);
+        struct TypeInferHost *ti = TypeInferHost::of(h);
         return ti->tc_expr_index(n, out, cap);
     }
 
     pub static int tc_expr_addr(struct TypeCheck *h, int n, char *out, int cap)
     {
-        struct ct_TypeInfer *ti = ct_TypeInfer::of(h);
+        struct TypeInferHost *ti = TypeInferHost::of(h);
         return ti->tc_expr_addr(n, out, cap);
     }
 
     pub static int tc_expr_deref(struct TypeCheck *h, int n, char *out, int cap)
     {
-        struct ct_TypeInfer *ti = ct_TypeInfer::of(h);
+        struct TypeInferHost *ti = TypeInferHost::of(h);
         return ti->tc_expr_deref(n, out, cap);
     }
 
     pub static int tc_expr_member_or_arrow(struct TypeCheck *h, int n, char *out, int cap)
     {
-        struct ct_TypeInfer *ti = ct_TypeInfer::of(h);
+        struct TypeInferHost *ti = TypeInferHost::of(h);
         return ti->tc_expr_member_or_arrow(n, out, cap);
     }
 
     pub static int ctype_member(struct TypeCheck *h, int n, char *out, int cap, int is_ptr)
     {
-        struct ct_TypeInfer *ti = ct_TypeInfer::of(h);
+        struct TypeInferHost *ti = TypeInferHost::of(h);
         return ti->ctype_member(n, out, cap, is_ptr);
     }
 

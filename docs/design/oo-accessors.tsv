@@ -40,7 +40,7 @@ sb_field_at	OwnRows	sb_field_row	behavior	selfhost/ct-ast/semantics/OwnershipPla
 sb_local_at	OwnRows	sb_local_row	behavior	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	353
 map_at	BndTables	MapTable	behavior	selfhost/ct-ast/semantics/ParseBoundary.h.ct	304
 call_at	BndTables	Call	behavior	selfhost/ct-ast/semantics/ParseBoundary.h.ct	318
-of	ct_TypeInfer	ct_TypeInfer	behavior	selfhost/ct-ast/semantics/TypeInfer.h.ct	847
+of	TypeInferHost	TypeInferHost	behavior	selfhost/ct-ast/semantics/TypeInfer.h.ct	847
 type_get	TypeCheck	TypeCheck	behavior	selfhost/ct-ast/semantics/TypeCheck.h.ct	98
 abi_plan_at	AbiPlanNs	AbiMethod	behavior	selfhost/ct-ast/program/AbiPlan.h.ct	139
 field_at	MethodSigOps	Field	behavior	selfhost/ct-ast/symbols/Symbols.h.ct	532

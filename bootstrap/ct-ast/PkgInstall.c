@@ -221,7 +221,7 @@ struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
-struct semantics_ct_TypeInfer;
+struct semantics_TypeInferHost;
 struct semantics_TypeInferIface;
 struct semantics_TypeInferBox;
 struct semantics_TypeInferNode;
@@ -385,7 +385,7 @@ struct semantics_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
-struct grammar_ct_CNameRow;
+struct grammar_UnitCNameRow;
 struct grammar_PuCfg;
 struct grammar_PuImports;
 struct grammar_PuUnit;
@@ -546,7 +546,7 @@ struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGitNs;
 struct pkg_PkgGit;
-struct pkg_ct_Cache;
+struct pkg_PkgCache;
 struct pkg_Fetched;
 struct pkg_GitFetcher;
 struct pkg_InstallPlanner;
@@ -573,7 +573,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_init(void *self, struct pkg_Pkg *
 }
 
 /* selfhost/ct-ast/pkg/PkgInstall.h.ct:109 */
-static int ct_pkg_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struct pkg_ct_Cache * c, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, int depth) {
+static int ct_pkg_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struct pkg_PkgCache * c, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, int depth) {
     struct pkg_GitFetcher *_self = self;
     struct pkg_Pkg * self_arena;
     char * hdir;
@@ -704,7 +704,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struct p
 }
 
 /* selfhost/ct-ast/pkg/PkgInstall.h.ct:228 */
-static int ct_pkg_GitFetcher_pkg_GitFetcherOps_sync(void *self, struct pkg_ct_Cache * c, const char * url, const char * name, const char * cache_pub) {
+static int ct_pkg_GitFetcher_pkg_GitFetcherOps_sync(void *self, struct pkg_PkgCache * c, const char * url, const char * name, const char * cache_pub) {
     struct pkg_GitFetcher *_self = self;
     struct pkg_Pkg * self_arena;
     char * q1;
@@ -810,14 +810,14 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_sync(void *self, struct pkg_ct_Ca
 }
 
 /* selfhost/ct-ast/pkg/PkgInstall.h.ct:330 */
-static int ct_pkg_GitFetcher_pkg_GitFetcherOps_pick_tag(void *self, struct pkg_ct_Cache * c, const char * range, const char * name, char * tag, int cap) {
+static int ct_pkg_GitFetcher_pkg_GitFetcherOps_pick_tag(void *self, struct pkg_PkgCache * c, const char * range, const char * name, char * tag, int cap) {
     struct pkg_GitFetcher *_self = self;
     (void)(name);
     return ct_pkg_PkgGitNs_pkgo_git_pick_tag(_self->arena, _self->err_path, c->cache, range, tag, (size_t)(cap));
 }
 
 /* selfhost/ct-ast/pkg/PkgInstall.h.ct:338 */
-static int ct_pkg_GitFetcher_pkg_GitFetcherOps_checkout(void *self, struct pkg_ct_Cache * c, const char * tag, int mode) {
+static int ct_pkg_GitFetcher_pkg_GitFetcherOps_checkout(void *self, struct pkg_PkgCache * c, const char * tag, int mode) {
     struct pkg_GitFetcher *_self = self;
     struct pkg_Pkg * self_arena;
     char * q1;
@@ -862,7 +862,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_checkout(void *self, struct pkg_c
 }
 
 /* selfhost/ct-ast/pkg/PkgInstall.h.ct:374 */
-static int ct_pkg_GitFetcher_pkg_GitFetcherOps_resolve_commit(void *self, struct pkg_ct_Cache * c, const char * name, char * * commit, int * commitcap) {
+static int ct_pkg_GitFetcher_pkg_GitFetcherOps_resolve_commit(void *self, struct pkg_PkgCache * c, const char * name, char * * commit, int * commitcap) {
     struct pkg_GitFetcher *_self = self;
     struct pkg_Pkg * self_arena;
     char * q2;
@@ -897,7 +897,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_resolve_commit(void *self, struct
 static int ct_pkg_GitFetcher_pkg_GitFetcherOps_fetch(void *self, struct pkg_Fetched * out, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, int depth) {
     struct pkg_GitFetcher *_self = self;
     struct pkg_Pkg * self_arena;
-    struct pkg_ct_Cache c;
+    struct pkg_PkgCache c;
     const char * mname;
     const char * mver;
     const char * publisher;

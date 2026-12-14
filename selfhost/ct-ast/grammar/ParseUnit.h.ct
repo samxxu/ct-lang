@@ -86,11 +86,11 @@ static int g_pe_inited;
    private copy of the source (positions stay), and the C name binds to the
    next `struct` declaration. `CNameTable`/TIR consume the mapping later. */
 #define CT_CNAME_MAX 512
-struct ct_CNameRow {
+struct UnitCNameRow {
     const char *type;
     const char *cname;
 };
-static struct ct_CNameRow g_ct_cnames[CT_CNAME_MAX];
+static struct UnitCNameRow g_ct_cnames[CT_CNAME_MAX];
 static int g_ct_ncname;
 static char *g_ct_cname_buf;
 static int g_ct_cname_len;

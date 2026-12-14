@@ -224,13 +224,13 @@ BndImports	BndImports	host
 BndScan	BndScan	host
 BndTables	BndTables	host
 BndUnit	BndUnit	host
-BoxHdr	ct_Box_hdr	row
+BoxHdr	BoxHdr	row
 BuildApiNs	BuildApiNs	host
 BuildChecksAbiNs	BuildChecksAbiNs	host
 BuildChecksNs	BuildChecksNs	host
 BuildCtxNs	BuildCtxNs	host
 BuildTextNs	BuildTextNs	host
-Cache	ct_Cache	row
+Cache	PkgCache	row
 CallTemps	ct_CallTempsNs	host
 CcCommandNs	ct_CcCommandNs	host
 CheckBoundaryNs	CheckBoundaryNs	host
@@ -440,7 +440,7 @@ TraitSlot	ct_TraitSlotNs	host
 TsSnap	TsSnap	row
 TypeBuilder	TypeBuilder	value
 TypeCheck	ct_TypeCheckNs	host
-TypeInfer	ct_TypeInfer	host
+TypeInfer	TypeInferHost	host
 TypeInferBox	TypeInferBox	host
 TypeInferIface	TypeInferIface	host
 TypeInferNode	TypeInferNode	host

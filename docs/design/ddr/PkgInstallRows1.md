@@ -22,9 +22,9 @@
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：PkgInstall -> PkgInstall。
 
-## ct_Cache
+## PkgCache
 
-类型：ct_Cache
+类型：PkgCache
 文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
 分类：row
 责任：Cache 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：char *root, int root_cap, char *cache 等 13 字段。
@@ -40,7 +40,7 @@ C 名映射：PkgInstall -> PkgInstall。
 为什么不是别的模式：不做额外 singleton，生命周期随 GitFetcher。
 结构后果：字段保持：char *root; int root_cap; char *cache; int cache_cap; char *gitdir; int gitdir_cap; char *out; int out_cap; char *surl; int surl_cap; char *sdiag; int sdiag_cap; int fresh。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_Cache -> ct_Cache。
+C 名映射：PkgCache -> PkgCache。
 
 ## Fetched
 

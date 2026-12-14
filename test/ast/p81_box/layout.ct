@@ -10,10 +10,10 @@ int main(void)
 {
     Box<Record> r = new Record { 7, "x" };
     _Static_assert(sizeof(Box<Record>) == 2 * sizeof(void *), "Box handle is two words");
-    _Static_assert(sizeof(struct ct_Box_hdr) == 8, "the shared header is 8 bytes");
+    _Static_assert(sizeof(struct BoxHdr) == 8, "the shared header is 8 bytes");
     _Static_assert(sizeof(Box<Record>) == 16, "on LP64 the Box handle is 16 bytes");
     printf("sizeof(Box)=%d sizeof(header)=%d alignof(Box)=%d\n",
-           (int)sizeof(Box<Record>), (int)sizeof(struct ct_Box_hdr),
+           (int)sizeof(Box<Record>), (int)sizeof(struct BoxHdr),
            (int)_Alignof(Box<Record>));
     printf("payload_offset=%d expected=%d\n", r.payload_offset(),
            (int)(((8 + _Alignof(struct Record) - 1) / _Alignof(struct Record))

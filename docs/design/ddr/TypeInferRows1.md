@@ -8,8 +8,8 @@
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：row
 责任：TypeInfer 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
-不变量：1 个字段由 ct_TypeInfer 方法写；外部只读。
-状态归属：ct_TypeInfer。
+不变量：1 个字段由 TypeInferHost 方法写；外部只读。
+状态归属：TypeInferHost。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInfer 注入；不反向拥有上游宿主。
 对外接口：-。
@@ -23,7 +23,7 @@
 C 名映射：TypeInfer -> TypeInfer。
 
 
-状态归属：ct_TypeInfer。
+状态归属：TypeInferHost。
 生命周期：无运行时状态，随进程/编译期。
 依赖及注入：由 TypeInfer 注入；不反向拥有上游宿主。
 对外接口：-。
@@ -36,9 +36,9 @@ C 名映射：TypeInfer -> TypeInfer。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：TypeInfer -> TypeInfer。
 
-## ct_TypeInfer
+## TypeInferHost
 
-类型：ct_TypeInfer
+类型：TypeInferHost
 文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
 分类：object
 责任：TypeInfer 位于 selfhost/ct-ast/semantics/TypeInfer.h.ct；字段：struct TypeCheck *ty。
@@ -54,7 +54,7 @@ C 名映射：TypeInfer -> TypeInfer。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeInfer。
 结构后果：字段保持：struct TypeCheck *ty。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_TypeInfer -> ct_TypeInfer。
+C 名映射：TypeInferHost -> TypeInferHost。
 
 ## TypeInferBox
 

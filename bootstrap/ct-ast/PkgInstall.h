@@ -218,7 +218,7 @@ struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
-struct semantics_ct_TypeInfer;
+struct semantics_TypeInferHost;
 struct semantics_TypeInferIface;
 struct semantics_TypeInferBox;
 struct semantics_TypeInferNode;
@@ -382,7 +382,7 @@ struct semantics_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
-struct grammar_ct_CNameRow;
+struct grammar_UnitCNameRow;
 struct grammar_PuCfg;
 struct grammar_PuImports;
 struct grammar_PuUnit;
@@ -543,7 +543,7 @@ struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGitNs;
 struct pkg_PkgGit;
-struct pkg_ct_Cache;
+struct pkg_PkgCache;
 struct pkg_Fetched;
 struct pkg_GitFetcher;
 struct pkg_InstallPlanner;
@@ -555,11 +555,11 @@ struct MainNs;
 struct pkg_GitFetcherOps_vtbl {
     int (*init)(void *, struct pkg_Pkg *, int);
     int (*fetch)(void *, struct pkg_Fetched *, const char *, const char *, const char *, const char *, const char *, int);
-    int (*ensure_cache)(void *, struct pkg_ct_Cache *, const char *, const char *, const char *, const char *, const char *, int);
-    int (*sync)(void *, struct pkg_ct_Cache *, const char *, const char *, const char *);
-    int (*pick_tag)(void *, struct pkg_ct_Cache *, const char *, const char *, char *, int);
-    int (*checkout)(void *, struct pkg_ct_Cache *, const char *, int);
-    int (*resolve_commit)(void *, struct pkg_ct_Cache *, const char *, char * *, int *);
+    int (*ensure_cache)(void *, struct pkg_PkgCache *, const char *, const char *, const char *, const char *, const char *, int);
+    int (*sync)(void *, struct pkg_PkgCache *, const char *, const char *, const char *);
+    int (*pick_tag)(void *, struct pkg_PkgCache *, const char *, const char *, char *, int);
+    int (*checkout)(void *, struct pkg_PkgCache *, const char *, int);
+    int (*resolve_commit)(void *, struct pkg_PkgCache *, const char *, char * *, int *);
 };
 struct pkg_GitFetcherOps_iface {
     void *self;
@@ -624,7 +624,7 @@ extern const struct pkg_PkgInstallOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallOps_v
 extern const struct pkg_PkgInstallFetchOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_vtable;
 extern const struct pkg_PkgInstallMainOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallMainOps_vtable;
 
-struct pkg_ct_Cache {
+struct pkg_PkgCache {
     char * root;
     int root_cap;
     char * cache;

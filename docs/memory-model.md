@@ -72,7 +72,7 @@
 
 ### 4.4 `Box<T>`
 
-单对象非原子 RC 句柄，`{ struct ct_Box_hdr *h; T *ptr; }`，16 字节；头 `{int refs; int aux;}`。`new T { ... }` 是 move 构造；`Box<T>::of(v)` 是复制构造（payload owning 叶各自 retain）；`new` 只接受具名非泛型 struct。`retain()`/`release()` 显式协议；按值传参、字段赋值、容器插入**不自动 retain**；容器元素 glue 会 retain。局部句柄出口自动 `release()`（LANG-44）；转手时不再注入。`b.at()` 返回借用 `T *`，`release()` 后失效；失效后读取由 ASan 抓，不做运行期检查。引用环是作者责任；`leaks` 只对 `Box<X>` 字段的直接环（限深 3 条边）告警，不做运行期环回收。跨线程：否（§9）。
+单对象非原子 RC 句柄，`{ struct BoxHdr *h; T *ptr; }`，16 字节；头 `{int refs; int aux;}`。`new T { ... }` 是 move 构造；`Box<T>::of(v)` 是复制构造（payload owning 叶各自 retain）；`new` 只接受具名非泛型 struct。`retain()`/`release()` 显式协议；按值传参、字段赋值、容器插入**不自动 retain**；容器元素 glue 会 retain。局部句柄出口自动 `release()`（LANG-44）；转手时不再注入。`b.at()` 返回借用 `T *`，`release()` 后失效；失效后读取由 ASan 抓，不做运行期检查。引用环是作者责任；`leaks` 只对 `Box<X>` 字段的直接环（限深 3 条边）告警，不做运行期环回收。跨线程：否（§9）。
 
 ### 4.5 `Rc<T>`（M2，未实现）
 

@@ -3600,8 +3600,8 @@ parse("ab", n);  /* 调用点不写 out */
 > MINOR 的兼容窗内仍可用（§4.51.1）。`box<T>` 是 v1.0 的弃用别名：仍可解析、每次使用打印
 > `warning: 'box<T>' is deprecated; write 'Box<T>'`，v1.1 删除（§1.2 弃用窗口表）。
 
-- **类型**：`Box<T>` 是单元素 owning 句柄，布局 `{ struct ct_Box_hdr *h; T *ptr; }`
-  （LP64 16 字节）；8 字节头 `struct ct_Box_hdr { int refs; int aux; }` 在 payload 前，
+- **类型**：`Box<T>` 是单元素 owning 句柄，布局 `{ struct BoxHdr *h; T *ptr; }`
+  （LP64 16 字节）；8 字节头 `struct BoxHdr { int refs; int aux; }` 在 payload 前，
   偏移 `header_size(T) = round_up(8, _Alignof(T))`。`refs` 从 1 起；Box 不使用
   `refs = -1` immortal（那是 `String` 字面量 / 空串专用）。refcount 非原子、非线程安全。
 - **构造**：`new T { ... }` 是 move 构造，`T` 只能是**具名、非泛型 struct**；花括号与

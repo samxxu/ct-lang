@@ -298,7 +298,7 @@ struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_TypeInfer;
-struct semantics_ct_TypeInfer;
+struct semantics_TypeInferHost;
 struct semantics_TypeInferIface;
 struct semantics_TypeInferBox;
 struct semantics_TypeInferNode;
@@ -462,7 +462,7 @@ struct semantics_BuildChecksNs;
 struct semantics_BuildChecks;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
-struct grammar_ct_CNameRow;
+struct grammar_UnitCNameRow;
 struct grammar_PuCfg;
 struct grammar_PuImports;
 struct grammar_PuUnit;
@@ -623,7 +623,7 @@ struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGitNs;
 struct pkg_PkgGit;
-struct pkg_ct_Cache;
+struct pkg_PkgCache;
 struct pkg_Fetched;
 struct pkg_GitFetcher;
 struct pkg_InstallPlanner;
@@ -1535,7 +1535,7 @@ int ct_grammar_ExprSubscriptNs_ci_probe(struct grammar_Expr * host, const char *
 
 /* selfhost/ct-ast/grammar/ExprSubscript.h.ct:493 */
 int ct_grammar_ExprSubscriptLookupNs_ckf_builtin_base(const char * base) {
-    if (((((((strcmp(base, "Str") == 0) || (strcmp(base, "String") == 0)) || (strcmp(base, "U16Str") == 0)) || (strcmp(base, "U16String") == 0)) || (strcmp(base, "Buf") == 0)) || (strcmp(base, "ct_Box_hdr") == 0)))     {
+    if (((((((strcmp(base, "Str") == 0) || (strcmp(base, "String") == 0)) || (strcmp(base, "U16Str") == 0)) || (strcmp(base, "U16String") == 0)) || (strcmp(base, "Buf") == 0)) || (strcmp(base, "BoxHdr") == 0)))     {
         return 1;
     }
     if ((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Box_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)))     {

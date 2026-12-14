@@ -2300,7 +2300,7 @@ int main(void) {
 }
 ```
 
-`Box<T>` 是 16 字节句柄（`ct_Box_hdr *h` + `T *ptr`），8 字节 `{refs, aux}` 头在 payload
+`Box<T>` 是 16 字节句柄（`BoxHdr *h` + `T *ptr`），8 字节 `{refs, aux}` 头在 payload
 前；`release()` 归零时按静态类型释放 payload 的 owning 字段，`retain()` 共享。`at()` 返回
 `T *` 借用视图，`release()` 后失效（ASan 可抓，编译器不做运行期检查）。
 

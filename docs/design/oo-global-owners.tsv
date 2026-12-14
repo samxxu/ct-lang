@@ -134,7 +134,7 @@ g_structtmpl_template	selfhost/ct-ast/symbols/Symbols.h.ct	1009	1	TmplReg	type-s
 g_support	selfhost/ct-ast/grammar/ParseSupport.h.ct	235	2	Emitter	type-spec host
 g_symbols_template	selfhost/ct-ast/symbols/Symbols.h.ct	1492	1	Symbols	type-spec host
 g_tb	selfhost/ct-ast/tir/TBuilder.h.ct	3033	1	TBuilder	type-spec host
-g_ti	selfhost/ct-ast/semantics/TypeInfer.h.ct	106	1	ct_TypeInfer	type-spec host
+g_ti	selfhost/ct-ast/semantics/TypeInfer.h.ct	106	1	TypeInferHost	type-spec host
 g_tir	selfhost/ct-ast/tir/TModule.h.ct	252	1	TModule	type-spec host
 g_tirentry	selfhost/ct-ast/tir/TBuilder.h.ct	3039	1	TBuilder	type-spec host
 g_tmpl	selfhost/ct-ast/grammar/Expr.h.ct	352	1	ExprTemplate	type-spec host
