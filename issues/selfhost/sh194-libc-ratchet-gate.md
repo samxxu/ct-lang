@@ -9,15 +9,16 @@
 | 锚点 | `17deab1cd`，2026-12-13 |
 | 来源 | 独立狗粮化分析报告建议二（[D-095](../../docs/decisions/D-095.md) 采纳） |
 
-## 现状（2026-12-13 实测，官方 grep 口径）
+## 现状（口径修正 2026-12-14：**基线采用 Mode 3 干净口径**）
 
-`snprintf` 294、`strcmp` 1,452、`strlen` 393、`memcpy` 91、`memcmp` 22、
-`malloc` 99、`realloc` 128、`free(` 632、`void *` 606。
-（注意：外部报告 `free(` 1,057 与官方口径 632 不符——**基线必须以本卡口径重测为准**。）
+verbatim `grep -F` 口径有 **206 个误报**（90 个 `*_free(` 方法名被计入 `free(`、16 个 `vsnprintf(` 计入 `snprintf`、68 处注释/字符串）——**棘轮口径定为 Mode 3**：剥离注释与字符串字面量后按 `\b<sym>\s*\(` 计数（[SH-208](sh208-gate-metric-hygiene.md) 落实剥离器）。
+
+Mode 3 基线（`68c345c71`，2026-12-14 狗粮化评审 Direction J）：`strcmp` 1,442、`strlen` 391、`memcpy` 89、`memcmp` 21、`snprintf` 269、`malloc` 66、`realloc` 94、`free(` 541、`void *` 486；98 文件逐文件 pin 表见 [2026-12-14 狗粮化评审](../../docs/reviews/2026-12-14-selfhost-dogfooding-review.md) §J。旧 verbatim 数字（§3.8.1/2026-12-13）仅作历史对照，不作 pin。
 
 ## 门禁设计
 
-- 口径：`selfhost/ct-ast/**/*.ct` 中上述 libc 调用计数，逐文件 pin、只降不升（与 `free_fn_check` 同模式）；
+- 口径：**Mode 3**（剥离注释/字符串 + `\b<sym>\s*\(`），`selfhost/ct-ast/**/*.ct` 逐文件 pin、只降不升（与 `free_fn_check` 同模式）；
+- 防钻空：`malloc` 自身在钉面内，"堆分配替代栈缓冲"的绕行会抬高 `malloc` 计数被本门禁直接拦截；`dogfood_metrics.py` 的 fixed_buf 绕行原路（DG-08）由 SH-208 修复；
 - 例外：`.m.ct` shim 层与 `ct-free: ffi` 标签段豁免；
 - 落点：`tools/gates/libc_ratchet_check.py` + `tools/gates/libc-ratchet-baseline.tsv`；接 `tools/check.sh`；
 - selftest 带 5 个负例夹具。

@@ -61,6 +61,7 @@
 
 - 编译器**内部推断** kind（单遍编译内从类型声明判 value/session/host/row），`.trait.ct` 白名单检查查推断结果，**从出生起不读 TSV**——消除"编译器依赖生成物"的自举循环；
 - 新增一道对账门禁：diff"编译器推断 vs types.tsv"，防两套口径漂移；
+- **硬前置（2026-12-14 评审 DG-02，[SH-207](../selfhost/sh207-types-ledger-reclass.md)）**：types.tsv 现对账率仅 67.4%（37 个 row 带方法、14 个 value/session 超限）——对账门禁上线前必须完成重分类，并钉定零字段 `*Ns` 类型的 kind 归类规则（host vs 新增 `ns`，归 ARCH 裁）；
 - types.tsv 保留至 **M2 完成（`.h.ct` 归零）**，期间仍是 `type_level_check` 的过渡账本；M2 验收含**删除 types.tsv + type_level_check 收缩**（退出条件，ratchet 纪律）；
 - type-cap 基线是另一份文件（type-cap-baseline.tsv，D-090），S7 清零节奏不变，本卡不触；
 - **每类型一个 `.type.ct` 文件明确不做**（非目标：236 个行为类型拆分 = 碎片化灾难，提案 §3.3 反碎片化原则一致）。

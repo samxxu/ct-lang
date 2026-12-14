@@ -9,11 +9,12 @@
 | 锚点 | `17deab1cd`，2026-12-13 |
 | 来源 | [dogfooding.md](../../docs/planning/dogfooding.md) §3.6 剩余 + 独立分析报告建议一 |
 
-## 范围（登记项，非新发现）
+## 范围（2026-12-14 评审 DG-16 刷新，锚点 `68c345c71`）
 
-- **D2 大表容器化剩余**：Symbols `funcs`/`vars`/`structs` 等裸指针+容量、约 34 处 realloc；
-- **D3 命名构建剩余**：`snprintf` → `String`（实测 294 处；需行字段改 pool 文本）；
-- **D4 判别式剩余**：parser NodeKind `else if` 链（实测 758）、`EmitExpr`/`TypeCheck` match 扩展（match 83）。
+- **D2 大表容器化剩余**：全树干净 `realloc(` **94** 处（38 文件）；Symbols 实为 **15** 处（1 处 `rows_ensure` + 14 直调 = 27 个增长点，旧估"约 34"不准；注：D-045 有意保留 6 个 row 数组走裸数组避免头文件 Vec 符号发射）；次簇 EmitWriters 7、Expr/StmtMatch 6、MapBuild/PkgLock 5；
+- **D3 命名构建剩余**：干净 `snprintf(` **269** 处（grammar 135 占 50%，StmtMatch 43/Parser 29 居首）；与 `strcmp` 1,442→`Str::eq` 合并计 AI 语料收益；
+- **D4 判别式剩余**：干净 `match (` **29**（旧 83 系注释/字符串虚报）vs `else if` **755**（其中 737 个 `kind ==/!=` 标签比较）；最大目标 EmitWriters 113、Expr 65、Parser 52、Stmt 43；
+- **语料评分基线**（方向 H）：热路径 953 函数均分 5.56/10、0 个 ≥9 分（String/Map/Option/Result 热路径零采用）——最差域 build_pkg 4.75，作优先级排序依据。
 
 ## 排期裁定（USER 2026-12-13）
 

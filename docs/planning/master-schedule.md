@@ -90,7 +90,7 @@
 | 01-12～01-16 | **TEST-28** 全评审门禁一致性复核（复核线并行） | 复核 | REV | 一致性报告回链 issue |
 | 01-21～01-22 | **SH-167** `.m.ct` 宏 ABI hash | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 01-23 | **SH-154** shell 命令注入 | selfhost 源码 | DEV | 红/绿证 + PATCH |
-| 01-22～01-24 | **SH-177** SHA collect exclusions（随 CI-22/23 框架，`tools/` 线并行）；**SH-194** libc 棘轮门禁同窗（[D-095](../decisions/D-095.md)） | tools | DEV | 负例 + 运行记录；注入负例红、上线全绿 |
+| 01-22～01-24 | **SH-177** SHA collect exclusions（随 CI-22/23 框架，`tools/` 线并行）；**SH-194** libc 棘轮门禁同窗（[D-095](../decisions/D-095.md)）；**SH-208** 度量与门禁口径卫生包同窗（[2026-12-14 评审](../reviews/2026-12-14-selfhost-dogfooding-review.md) §4） | tools | DEV | 负例 + 运行记录；注入负例红、上线全绿 |
 | D-1 收口后、S4 尾 | **SH-193** g1 残留收口（free_fn/type_level 5+1 违规清零或合法 pin；不得宽基线） | selfhost 源码 | DEV | 双门禁官方口径绿；check-ast 0 failed |
 | 01-24～01-26 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`；GATE-SEC 已于 01-20 清零，前置满足） | selfhost 源码 | DEV | 既有计划 |
 | 01-27～02-02 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |
@@ -111,6 +111,7 @@
 - SH-191 GCC12 `-Wformat-truncation`：CI GCC 12 job 或容器复核——确认→修复（快赢包节奏）；否→关闭并记录环境差异；
 - SH-192 hygiene backlog：随 SH-189 顺手项或 S7 后清账；
 - SH-195 狗粮化 D2/D3/D4 剩余：S7 后队列（2027-07-06 起与 LANG-62 并列定序）；SH-194 棘轮先行冻结存量（[D-095](../decisions/D-095.md)）；
+- SH-207（types.tsv 重分类，P1，LANG-73 Q3 硬前置）与 SH-209（架构卫生 backlog）：S7 后队列（[2026-12-14 评审](../reviews/2026-12-14-selfhost-dogfooding-review.md) §4，USER 批）；
 - TEST-35 `?` owning payload：待 REQ 立项（立项后并入 MEM-OWN M2）；
 - TEST-22 真板：HW-1 外部；
 - REQ-CAP-CONV-1：provisional 2027-07-06（S7 收口 ~06-26 后；C0 去重复核 02-20 前；原 04-20 与 S2–S7 撞车已撤销）；
