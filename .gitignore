@@ -45,3 +45,6 @@ dist/
 # belong under docs/history/reports/; a root `YYYY-MM-DD/` is working material,
 # not part of the tree.
 /20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
+
+# 会话生成的构建产物目录（SH-211，DB-4 同类边界）
+emit2/
