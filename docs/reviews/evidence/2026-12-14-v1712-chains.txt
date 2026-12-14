@@ -1,0 +1,27 @@
+# v1.7.12 链验原始输出摘要（2026-12-14，release 4feaed37b / rebase 终态复验）
+
+## check-ast（重钉前）: == summary: 1897 passed, 1 failed, 5 skipped ==
+FAIL p88metrics: emitted C is 49115 -> 189182, doc says 49115 -> 189178
+
+## p88_metrics 重钉后单跑:
+  p88metrics: emitted C 49115 -> 189182
+  p88metrics: 9 passed, 0 failed
+
+## check-seed（rebase 终态复验）: 14 ok / 0 FAIL
+ok   the seed binary runs (ct v1.7.12)
+ok   round 1: the seed rebuilds ct-ast byte-identically
+ok   round 2: the rebuild is a fixpoint (both rounds byte-identical)
+
+## test/ir/run.sh: rc=rc=0
+
+## check-all（rebase 前终树）: rc=rc=0
+lib-contract: OK (27 checks)
+check-all: OK (10 hard gates green)
+
+## sh182 探针（修复后二进制）:
+  ok   static-call receiver materialised once and runs
+  ok   SH-210 AST/LIR parity: receiver named and evaluated once
+  sh182_static_recv: OK
+
+## 治理门: g0 g1 g2 g4 g5 g6 g7 g8 g9 全 rc=0（tools/check.sh，rebase 终态复跑 g6/g8 rc=0）
+## 红证: baseline 6a1582b63, sh test/ast/sh182_static_recv.sh /tmp/gt4e/ct → rc=1, "FAIL SH-210 AST path diverges from LIR"
