@@ -118,3 +118,17 @@ selfhost/ct-ast/grammar/ExprTypes.h.ct:347:1: error: no method 'ck_type_text_imp
 扩到接收者位 + E-IR-103 路径复核）；④ seed 两轮 + `check-ast` 全绿；⑤ 关闭本卡，
 接 SH-193/偏离收敛。
 
+> 补充更正（同日沙盘二验）：上条「修复路径」中「trait 侧候选走 maps 表」的推测**不成立**——
+> maps 表只登记 `map` 声明（MapBuild.h.ct）。三站点补丁（inherent :6906、trait builder
+> :6685、inst :7136）全部前移后，r1 固有自递归绿，但 r4/r4b 的 trait 自递归仍红；
+> N_IMPL 节点创建于 :6560（早于方法循环，挂链时序无恙），缺口收敛到
+> **struct→trait 绑定集/vtable 的注册时机**（候选判定在 `grammar/Expr.h.ct:5456`
+> SH-60 一带，emit 文案 `no method` 出自 `emit/EmitWriters.h.ct:5222`）。
+> 批②（trait 自递归）从这条线查起；inherent 修复可先行独立入库（SH-193
+> 的 `ck_type_text_impl` 即固有形态，不等批②）。
+> 批②入口再收敛（同日三验）：接收者解析 `inst_inherent_method`
+> （`grammar/ExprInstantiate.h.ct:697`）扫 `regs->impl` 的 `StructImpl`
+> （`use[]`/`ct_impl_matches`）；trait 候选缺失机制与 inherent 同型——
+> StructImpl 条目（含 use=trait 名）登记晚于体解析。开工第一步：查
+> `regs->impl` add/register 在 parse_impl 的调用位，若确晚则同法前移。
+
