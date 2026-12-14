@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=188533 io_cap=4096
+     emitted_before=49115 emitted_after=188539 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -856,6 +856,9 @@
 
 - **SH-193 M1 复测**：`ck_type_text_impl` 方法化 + 10 条 `ct-free:` 标签；发射 C
   188531 → **188533**（+2：ExprTypes.c 方法体隐式接收者行；标签为注释不进产物）。
+
+- **D-13④ 复测**：`ct_cstd_scan_file` 行视图重写（DG-08）；发射 C 188533 →
+  **188539**（+6：ModuleBoundary.c 扫描器重写的净行差）。
 
 ## 1 切片清单
 

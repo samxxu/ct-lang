@@ -512,4 +512,13 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 | 回填（改卡不动排期） | SH-194 ← Mode 3 口径 + 防 gaming 说明；SH-195 ← DG-16 范围刷新；LANG-73 Q3 ← DG-02 硬前置；SH-155 ← DG-13（与 pass-3 F-11 税目互补，已并入记录） | — |
 | 已覆盖（无动作） | DG-01（＝ D-12 已发）、DG-04（＝ SH-190 已定性，源层指引一致） | — |
 
+## D-13 随批清执行记录（2026-12-14，OO 会话）
+
+| 项 | 状态 | 落点 |
+| --- | --- | --- |
+| DG-03 悬挂名三台账 | done | `589743c42`（types.tsv/oo-accessors/lir module.toml 六行归新名，grep 归零） |
+| DG-12 type-spec:247 target | done | `589743c42` 定 target=DiagCfg；`0c7d98a02` 兑现改名，naming target 双指标转 0 |
+| DG-15 deps 修剪 | done | `14847ca8c`（cli 删 program、grammar 删 semantics；unit/b3/b2 layout 绿） |
+| DG-08 ModuleBoundary 视图化 | done | 本提交（`ct_cstd_scan_file` 重写为可增长行缓冲+(ptr,len) 视图匹配，删 tok 堆缓冲与自白注释；SEC 全层绿） |
+
 **抽验记录（评审前）**：DG-08/05/02 实锤；DG-06 机制可信未逐字复核；报告基线快照 `68c345c71` 与台账一致；台账对账纪律合规（§3 全部带 [NEW]/[BACKFILL] 标签）。

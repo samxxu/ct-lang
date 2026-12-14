@@ -932,12 +932,15 @@ int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w) {
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:429 */
 int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask) {
     FILE * f;
+    char * line;
     int c;
     int d;
     int state;
     int n;
-    char * tok;
-    char * line;
+    int cap;
+    int i;
+    int len;
+    int tl;
     int atomic_compat = 0;
     if (((!path) || (!mask)))     {
         return 1;
@@ -959,132 +962,135 @@ int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask) {
     }
     free(line);
     rewind(f);
-    tok = (char *)(malloc(64));
-    if ((!tok))     {
+    cap = 256;
+    line = (char *)(malloc((size_t)(cap)));
+    if ((!line))     {
         fclose(f);
         return 1;
     }
     state = 0;
     for (; ; )     {
-        c = fgetc(f);
-        if (c == EOF)         {
-            break;
-        }
-        if (state == 1)         {
-            if (c == '\n')             {
-                state = 0;
-            }
-            continue;
-        }
-        if (state == 2)         {
-            if (c == '*')             {
-                d = fgetc(f);
-                if (d == EOF)                 {
-                    break;
-                }
-                if (d == '/')                 {
-                    state = 0;
-                }
-            }
-            continue;
-        }
-        if (((state == 3) || (state == 4)))         {
-            if (c == '\\')             {
-                d = fgetc(f);
-                if (d == EOF)                 {
-                    break;
-                }
-                continue;
-            }
-            if ((((state == 3) && (c == '"')) || ((state == 4) && (c == '\''))))             {
-                state = 0;
-            }
-            continue;
-        }
-        if (c == '/')         {
-            d = fgetc(f);
-            if (d == '/')             {
-                state = 1;
-                continue;
-            }
-            if (d == '*')             {
-                state = 2;
-                continue;
-            }
-            if (d != EOF)             {
-                ungetc(d, f);
-            }
-            continue;
-        }
-        if (c == '"')         {
-            state = 3;
-            continue;
-        }
-        if (c == '\'')         {
-            state = 4;
-            continue;
-        }
-        if ((!(((c == '_') || ((c >= 'A') && (c <= 'Z'))) || ((c >= 'a') && (c <= 'z')))))         {
-            continue;
-        }
         n = 0;
-        tok[n] = (char)(c);
-        n++;
         for (; ; )         {
             c = fgetc(f);
-            if (c == EOF)             {
+            if (((c == EOF) && (n == 0)))             {
+                free(line);
+                fclose(f);
+                return 0;
+            }
+            if ((n + 2) > cap)             {
+                char * grown;
+                cap *= 2;
+                grown = (char *)(realloc(line, (size_t)(cap)));
+                if ((!grown))                 {
+                    free(line);
+                    fclose(f);
+                    return 1;
+                }
+                line = grown;
+            }
+            line[n++] = (char)(c);
+            if (c == '\n')             {
                 break;
             }
-            if ((!((((c == '_') || ((c >= 'A') && (c <= 'Z'))) || ((c >= 'a') && (c <= 'z'))) || ((c >= '0') && (c <= '9')))))             {
-                ungetc(c, f);
-                break;
-            }
-            if (n < 63)             {
-                tok[n] = (char)(c);
-                n++;
-            }
         }
-        tok[n] = 0;
-        if (((strcmp(tok, "_Atomic") == 0) && (!atomic_compat)))         {
-            (*mask) |= CT_CSTD_ATOMIC;
-        }
-        else         {
-            if (strcmp(tok, "_Alignas") == 0)             {
-                (*mask) |= CT_CSTD_ALIGNAS;
+        line[n] = 0;
+        len = n;
+        i = 0;
+        while (i < len)         {
+            c = (unsigned char)(line[i]);
+            i++;
+            if (state == 1)             {
+                if (c == '\n')                 {
+                    state = 0;
+                }
+                continue;
+            }
+            if (state == 2)             {
+                if ((((c == '*') && (i < len)) && (line[i] == '/')))                 {
+                    i++;
+                    state = 0;
+                }
+                continue;
+            }
+            if (((state == 3) || (state == 4)))             {
+                if (c == '\\')                 {
+                    i++;
+                    continue;
+                }
+                if ((((state == 3) && (c == '"')) || ((state == 4) && (c == '\''))))                 {
+                    state = 0;
+                }
+                continue;
+            }
+            if (c == '/')             {
+                if (((i < len) && (line[i] == '/')))                 {
+                    i++;
+                    state = 1;
+                    continue;
+                }
+                if (((i < len) && (line[i] == '*')))                 {
+                    i++;
+                    state = 2;
+                    continue;
+                }
+                continue;
+            }
+            if (c == '"')             {
+                state = 3;
+                continue;
+            }
+            if (c == '\'')             {
+                state = 4;
+                continue;
+            }
+            if ((!(((c == '_') || ((c >= 'A') && (c <= 'Z'))) || ((c >= 'a') && (c <= 'z')))))             {
+                continue;
+            }
+            d = i;
+            while (((d < len) && ((((line[d] == '_') || ((line[d] >= 'A') && (line[d] <= 'Z'))) || ((line[d] >= 'a') && (line[d] <= 'z'))) || ((line[d] >= '0') && (line[d] <= '9')))))             {
+                d++;
+            }
+            tl = (d - (i - 1));
+            if ((((tl == 7) && (memcmp(((line + i) - 1), "_Atomic", 7) == 0)) && (!atomic_compat)))             {
+                (*mask) |= CT_CSTD_ATOMIC;
             }
             else             {
-                if (strcmp(tok, "_Static_assert") == 0)                 {
-                    (*mask) |= CT_CSTD_STATIC_ASSERT;
+                if (((tl == 8) && (memcmp(((line + i) - 1), "_Alignas", 8) == 0)))                 {
+                    (*mask) |= CT_CSTD_ALIGNAS;
                 }
                 else                 {
-                    if (strcmp(tok, "_Generic") == 0)                     {
-                        (*mask) |= CT_CSTD_GENERIC;
+                    if (((tl == 14) && (memcmp(((line + i) - 1), "_Static_assert", 14) == 0)))                     {
+                        (*mask) |= CT_CSTD_STATIC_ASSERT;
                     }
                     else                     {
-                        if (strcmp(tok, "_Alignof") == 0)                         {
-                            (*mask) |= CT_CSTD_ALIGNOF;
+                        if (((tl == 8) && (memcmp(((line + i) - 1), "_Generic", 8) == 0)))                         {
+                            (*mask) |= CT_CSTD_GENERIC;
                         }
                         else                         {
-                            if (strcmp(tok, "_Noreturn") == 0)                             {
-                                (*mask) |= CT_CSTD_NORETURN;
+                            if (((tl == 8) && (memcmp(((line + i) - 1), "_Alignof", 8) == 0)))                             {
+                                (*mask) |= CT_CSTD_ALIGNOF;
                             }
                             else                             {
-                                if (strcmp(tok, "_Thread_local") == 0)                                 {
-                                    (*mask) |= CT_CSTD_THREAD_LOCAL;
+                                if (((tl == 9) && (memcmp(((line + i) - 1), "_Noreturn", 9) == 0)))                                 {
+                                    (*mask) |= CT_CSTD_NORETURN;
+                                }
+                                else                                 {
+                                    if (((tl == 13) && (memcmp(((line + i) - 1), "_Thread_local", 13) == 0)))                                     {
+                                        (*mask) |= CT_CSTD_THREAD_LOCAL;
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+            i = d;
         }
     }
-    free(tok);
-    fclose(f);
-    return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:529 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:523 */
 const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask) {
     if ((mask & CT_CSTD_ATOMIC))     {
         return "_Atomic";

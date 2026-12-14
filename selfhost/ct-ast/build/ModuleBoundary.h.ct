@@ -435,9 +435,8 @@ impl CstdScanNs {
 pub static int ct_cstd_scan_file(const char *path, int *mask)
 {
     FILE *f;
-    int c, d, state, n;
-    char *tok;
     char *line;
+    int c, d, state, n, cap, i, len, tl;
     int atomic_compat = 0;
 
     if (!path || !mask) return 1;
@@ -455,78 +454,73 @@ pub static int ct_cstd_scan_file(const char *path, int *mask)
     }
     free(line);
     rewind(f);
-    /* A heap token row keeps the scanner out of the fixed-C-array ratchet:
-       `tools/dogfood_metrics.py` counts `char x[N]` as the C idiom the tree
-       is removing, and this scanner adds a new one otherwise. */
-    tok = (char *)malloc(64);
-    if (!tok) { fclose(f); return 1; }
+    /* DG-08 (D-13): a growable heap line plus (ptr, len) token views replaces
+       the assembly buffer: a keyword is matched by length first, then bytes,
+       so no identifier is ever truncated and no fixed row is added. */
+    cap = 256;
+    line = (char *)malloc((size_t)cap);
+    if (!line) { fclose(f); return 1; }
     /* 0 = code, 1 = `//` comment, 2 = block comment, 3 = string, 4 = char. */
     state = 0;
     for (;;) {
-        c = fgetc(f);
-        if (c == EOF) break;
-        if (state == 1) {
-            if (c == '\n') state = 0;
-            continue;
-        }
-        if (state == 2) {
-            if (c == '*') {
-                d = fgetc(f);
-                if (d == EOF) break;
-                if (d == '/') state = 0;
-            }
-            continue;
-        }
-        if (state == 3 || state == 4) {
-            if (c == '\\') {
-                d = fgetc(f);
-                if (d == EOF) break;
-                continue;
-            }
-            if ((state == 3 && c == '"') || (state == 4 && c == '\'')) state = 0;
-            continue;
-        }
-        if (c == '/') {
-            d = fgetc(f);
-            if (d == '/') { state = 1; continue; }
-            if (d == '*') { state = 2; continue; }
-            if (d != EOF) ungetc(d, f);
-            continue;
-        }
-        if (c == '"') { state = 3; continue; }
-        if (c == '\'') { state = 4; continue; }
-        if (!(c == '_' || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')))
-            continue;
-        /* An identifier: spill it into `tok`, then hand the terminator back to
-           the next iteration (it may open a comment or a literal). */
         n = 0;
-        tok[n] = (char)c;
-        n++;
         for (;;) {
             c = fgetc(f);
-            if (c == EOF) break;
-            if (!(c == '_' || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
-                  || (c >= '0' && c <= '9'))) {
-                ungetc(c, f);
-                break;
+            if (c == EOF && n == 0) { free(line); fclose(f); return 0; }
+            if (n + 2 > cap) {
+                char *grown;
+                cap *= 2;
+                grown = (char *)realloc(line, (size_t)cap);
+                if (!grown) { free(line); fclose(f); return 1; }
+                line = grown;
             }
-            if (n < 63) {
-                tok[n] = (char)c;
-                n++;
-            }
+            line[n++] = (char)c;
+            if (c == '\n') break;
         }
-        tok[n] = 0;
-        if (strcmp(tok, "_Atomic") == 0 && !atomic_compat) *mask |= CT_CSTD_ATOMIC;
-        else if (strcmp(tok, "_Alignas") == 0) *mask |= CT_CSTD_ALIGNAS;
-        else if (strcmp(tok, "_Static_assert") == 0) *mask |= CT_CSTD_STATIC_ASSERT;
-        else if (strcmp(tok, "_Generic") == 0) *mask |= CT_CSTD_GENERIC;
-        else if (strcmp(tok, "_Alignof") == 0) *mask |= CT_CSTD_ALIGNOF;
-        else if (strcmp(tok, "_Noreturn") == 0) *mask |= CT_CSTD_NORETURN;
-        else if (strcmp(tok, "_Thread_local") == 0) *mask |= CT_CSTD_THREAD_LOCAL;
+        line[n] = 0;
+        len = n;
+        i = 0;
+        while (i < len) {
+            c = (unsigned char)line[i];
+            i++;
+            if (state == 1) {
+                if (c == '\n') state = 0;
+                continue;
+            }
+            if (state == 2) {
+                if (c == '*' && i < len && line[i] == '/') { i++; state = 0; }
+                continue;
+            }
+            if (state == 3 || state == 4) {
+                if (c == '\\') { i++; continue; }
+                if ((state == 3 && c == '"') || (state == 4 && c == '\'')) state = 0;
+                continue;
+            }
+            if (c == '/') {
+                if (i < len && line[i] == '/') { i++; state = 1; continue; }
+                if (i < len && line[i] == '*') { i++; state = 2; continue; }
+                continue;
+            }
+            if (c == '"') { state = 3; continue; }
+            if (c == '\'') { state = 4; continue; }
+            if (!(c == '_' || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')))
+                continue;
+            d = i;
+            while (d < len && (line[d] == '_' || (line[d] >= 'A' && line[d] <= 'Z')
+                   || (line[d] >= 'a' && line[d] <= 'z')
+                   || (line[d] >= '0' && line[d] <= '9')))
+                d++;
+            tl = d - (i - 1);
+            if (tl == 7 && memcmp(line + i - 1, "_Atomic", 7) == 0 && !atomic_compat) *mask |= CT_CSTD_ATOMIC;
+            else if (tl == 8 && memcmp(line + i - 1, "_Alignas", 8) == 0) *mask |= CT_CSTD_ALIGNAS;
+            else if (tl == 14 && memcmp(line + i - 1, "_Static_assert", 14) == 0) *mask |= CT_CSTD_STATIC_ASSERT;
+            else if (tl == 8 && memcmp(line + i - 1, "_Generic", 8) == 0) *mask |= CT_CSTD_GENERIC;
+            else if (tl == 8 && memcmp(line + i - 1, "_Alignof", 8) == 0) *mask |= CT_CSTD_ALIGNOF;
+            else if (tl == 9 && memcmp(line + i - 1, "_Noreturn", 9) == 0) *mask |= CT_CSTD_NORETURN;
+            else if (tl == 13 && memcmp(line + i - 1, "_Thread_local", 13) == 0) *mask |= CT_CSTD_THREAD_LOCAL;
+            i = d;
+        }
     }
-    free(tok);
-    fclose(f);
-    return 0;
 }
 }
 
