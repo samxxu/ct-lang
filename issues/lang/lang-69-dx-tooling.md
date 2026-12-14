@@ -6,7 +6,7 @@
 | 严重度 | P2（采用率） |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
-| 触发 | deferred（[D-089](../../docs/decisions/D-089.md) 触发条件 + 最小起步） |
+| 触发 | deferred（[D-089](../../docs/decisions/D-089.md) 触发条件 + 最小起步；**T4**：SH-195 收口 + LANG-73 迁移完成即立项 `ct fmt` 定形步，post-oo 定序 P4） |
 | 来源 | [现代性评估](../../docs/reviews/2026-12-11-antigravity-modernity-evaluation.md) |
 
 ## 背景

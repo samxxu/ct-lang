@@ -22,7 +22,7 @@
 | **P1 小 P1 清账**（OO 收口当日开工，约一周） | [SH-199](../../issues/selfhost/sh199-lower-session-deref-before-null.md)（TypeInitRewrite 越界）→ [SH-200](../../issues/selfhost/sh200-setsource-return-ignored-sigsegv.md)（set_source 丢弃返回值）→ [SH-190](../../issues/selfhost/sh190-scratch-unbounded-growth.md)（AmalgamWriter/ShellWriter scratch→String，OOM P1）→ SH-203/205/206（小 P2） | 仅 S6/S7 收口（防改名冲突） |
 | **P2 结构准备**（约两周） | [SH-201](../../issues/selfhost/sh201-map-int-overflow-silent-truncation.md)（Map int 溢出）∥ [SH-207](../../issues/selfhost/sh207-types-ledger-reclass.md)（types.tsv 重分类 + `*Ns` kind 规则，ARCH 裁）→ LANG-73 编译器检查实现（2–3 天）→ Q3 对账门禁灰度 | SH-207 先于 Q3；SH-201 先于 D2 |
 | **P3 大块实施**（主体期） | LANG-73 M1（需 ARCH/EDITOR 签 Q1）→ M2/M3 迁移；[SH-195](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md) **D4→D3→D2**（语料评分最差的 build_pkg 域优先）；[SH-209](../../issues/selfhost/sh209-arch-hygiene-backlog.md)（DG-09/10/11；DG-14 随 M1） | Q1 签收；SH-188/201；M2 OOM 契约（SH-155） |
-| **P4 远期** | M3–M5（M0 定序）、REQ-CAP-CONV-1（C0 复核 2027-02-20 后重估）、LANG-62 实施 | M0；各自设计窗 |
+| **P4 远期** | **`ct fmt` 定形步**（[D-089](../decisions/D-089.md) **T4** 触发：SH-195 收口 + LANG-73 迁移完成即立项，最小起步验收——两次 fmt 逐字节一致、goldens 不变）、M3–M5（M0 定序）、REQ-CAP-CONV-1（C0 复核 2027-02-20 后重估）、LANG-62 实施 | T4 两个前置；M0；各自设计窗 |
 
 ## 设计要点
 
