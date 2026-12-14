@@ -190,7 +190,7 @@ tarflags=
 # still matches. Without GNU tar (local bsdtar dev runs) the old path stands;
 # the published artefact is always built on the Linux runner.
 if [ -n "${SOURCE_DATE_EPOCH:-}" ] && tar --version 2>/dev/null | head -1 | grep -qi 'gnu tar'; then
-    ( cd "$pkg" && tar --format=gnu --numeric-owner --owner=0 --group=0 \
+    ( cd "$pkg" && tar -c --format=gnu --numeric-owner --owner=0 --group=0 \
         --mtime="@${SOURCE_DATE_EPOCH}" --use-compress-program='gzip -n' \
         --file "$tarfile" -T "$work/tar.list" ) || exit 1
 else
