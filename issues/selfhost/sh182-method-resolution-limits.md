@@ -72,3 +72,29 @@ pp->ct_parse_lex_next();
 - 上述两个最小片段均可编译；
 - `bash selfhost/check-ast.sh` 0 failed；seed 两轮逐字节；
 - S3-03/S4 可按“方法并入目标 host”继续，不再需要 static 规避。
+
+## 复现与根因补充（2026-12-14，沙盘 `0c7d98a02` 基线）
+
+在沙盘把 `ck_type_text_impl`（**固有 impl**，非 trait）并入 `impl ExprTypesHost`、
+体内 `et->`→隐式 `self` 后，seed 实编译报：
+
+```console
+selfhost/ct-ast/grammar/ExprTypes.h.ct:347:1: error: no method 'ck_type_text_impl'
+  for type 'struct grammar_ExprTypesHost'
+```
+
+- 结论①：限制**不限于 trait impl**，固有 impl 的方法体内直接自递归（`self->m()`）
+  同样触发 `no method`。原卡标题「trait impl 自递归」应扩为「impl 方法自递归」。
+- 结论②（分派落点）：`no method ... for type` 文案在 `emit/EmitWriters.h.ct:5364`；
+  `method receiver must be a variable, an element, a call or a field chain` 在 `:5501`；
+  `call has no resolved target [E-IR-103]` 在 `tir/Verifier.h.ct:192`。分派在发射/降级期，
+  非解析期——所以「解析器把它当前向原型」的方向要落到**方法登记表 `add_meth_ann`
+  的登记时机**（`grammar/Parser.h.ct:6431 parse_impl` → `:6870 add_meth_ann`，
+  `Symbols.h.ct:2681`，键 `host\0name`）与发射期查表两处。
+- 结论③（修复路径）：`parse_impl` 已能在解析完签名（`ret`/`mname`/`params`）后才
+  `parse_block()` 读体（`:6456` 序），只要在 `parse_block()` **之前**对固有 impl 也调
+  `add_meth_ann(rname, mname, ...)`（trait 侧已有 `:6870`/`:7100` 两处先例），自递归即可
+  命中前向登记；接收者白名单 `:5501` 需允许「static-call 结果作链首」并在降级时物化临时。
+- 关联：本卡关闭后，SH-193 的 `ck_type_text_impl` 才能从「文件级 helper」转 instance
+  方法，`s3/s6-static-on-host` 偏离（27 个 static 转 instance）亦以本卡为钥匙。
+
