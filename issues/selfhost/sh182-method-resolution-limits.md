@@ -145,6 +145,23 @@ selfhost/ct-ast/grammar/ExprTypes.h.ct:347:1: error: no method 'ck_type_text_imp
   text=struct P text2=get`，缺口=静态方法**结果类型**不可得——候选：解析期把
   ret 记入调用节点空闲字段，或 hoist_receiver_ctype 扫 N_METHOD (aux,text2)）。
 
+### 批②复验结论：trait 侧不存在独立缺口（2026-12-14，五形态矩阵）
+
+用含①（ct-p1）与未含①（`.temp/s29/ct`）双编译器实测（夹具存 `/tmp/p182`）：
+
+| 形态 | 夹具 | 含① | 未含① |
+| --- | --- | --- | --- |
+| trait 实例方法 `self->m()` 自递归（带 `use` 绑定） | r4c | ✅ run=10 | ✅（vptr 派发本就晚绑定） |
+| 无 `use` 绑定的 trait 调用 | r4b | ❌ 正确拒绝 | ❌ |
+| trait impl 内 `pub static` 方法 | r4d | ❌「a trait impl method cannot…」既有规则 | ❌ |
+| 固有 impl 方法经接收者表达式调 trait 方法 | r4f | ✅ run=10 | ✅ |
+| 固有 impl 自递归 | r1 | ✅（① 修复） | ❌ `no method` |
+
+结论：原卡「trait impl 自递归不可解析」在当前树**不可复现**——S3-03b 当年的复现形态
+应为 static 裸名或 use 绑定缺失的组合；真正的解析期缺口只有**固有 impl 自递归**，
+已由批① `d50ccf354` 关闭。vptr 派发是晚绑定（发射期拼 `<S>_<T>_<m>`），天然无需
+前向原型。剩余唯一开放项 = 批③（static-call 接收者物化）。
+
 ### 批③战况（2026-12-14 夜，lab10 四版迭代，未入树）
 
 - **hunk1 可行**：`Expr.h.ct:7781`（静态调用成节点处）记 `mn.text4 = node(smi).text`

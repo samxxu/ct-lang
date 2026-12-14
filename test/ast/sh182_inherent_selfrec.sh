@@ -79,5 +79,40 @@ else
     bad "local-receiver control regressed"
 fi
 
+# SH-182 re-verification (2026-12-14): trait instance methods recurse through
+# the vtable (late-bound), which needs no forward prototype -- pinned as a
+# positive so the "trait impl self-recursion" misdiagnosis never returns.
+cat >"$work/trait_rec.ct" <<'CT'
+#include <stdio.h>
+
+pub trait Sum {
+    int sum(int k);
+}
+
+pub struct Tree { int v; } use Sum;
+
+impl Sum for Tree {
+    int sum(int k)
+    {
+        if (k <= 0) return 0;
+        return k + self->sum(k - 1);
+    }
+}
+
+int main(void)
+{
+    Tree t;
+    t.v = 1;
+    printf("%d\n", t.sum(4));
+    return 0;
+}
+CT
+if "$ctast" "$work/trait_rec.ct" -o "$work/trait_rec.c" 2>/dev/null \
+   && cc -w "$work/trait_rec.c" -o "$work/trait_rec" 2>/dev/null && [ "$("$work/trait_rec")" = 10 ]; then
+    ok "trait vptr self-recursion positive pinned"
+else
+    bad "trait vptr self-recursion failed"
+fi
+
 rm -rf "$work"
 [ "$fail" = 0 ] && echo "sh182_inherent_selfrec: OK" || { echo "sh182_inherent_selfrec: $fail failed"; exit 1; }
