@@ -115,7 +115,8 @@ static int ct_cname_scan(const char *src, int len)
 {
     char *buf;
     const char *pending = 0;
-    int i, p, q, ls, le, pend_ls, pend_le;
+    int i, p, q, ls, le;
+    int pend_ls = -1, pend_le = -1;
 
     if (!src || len <= 0) return 0;
     buf = (char *)malloc((size_t)len + 1);

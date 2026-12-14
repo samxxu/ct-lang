@@ -22,3 +22,15 @@ ParseUnit.h.ct:118 `int i, p, q, ls, le, pend_ls, pend_le;` 声明未初始化�
 ## 验收
 
 - `-Wmaybe-uninitialized` 0 命中；`check-all` 绿；seed 两轮逐字节；随 S5.5 批次 PATCH。
+
+## 处置（DEV，2026-12-14）
+
+- 修复：`selfhost/ct-ast/grammar/ParseUnit.h.ct:118` 声明处 `int pend_ls = -1,
+  pend_le = -1;`（与 :194 `pend_ls >= 0` 哨兵语义一致，行为不变；OO 批循例
+  不 bump，同 S5.5 fix 批 `89059eb21` 口径）。
+- 红证依据：本卡 pass-3 审计 GCC 12 `-O1 -Wall` 原始输出（锚 `e761a603e`，
+  「本地抽验属实」）；本机最小同型复现 `/tmp/p204.c` 经 clang
+  `-Wsometimes-uninitialized` 命中同款路径。
+- 验证：`gen-seed` 重签 + `check-seed` 两轮逐字节 + `check-ast`
+  1895 passed / 0 failed / 6 skipped（2026-12-14，含本修复的完整链）。
+- 提交：fix(oo)（与本卡互链），随 D-12③ 推送。
