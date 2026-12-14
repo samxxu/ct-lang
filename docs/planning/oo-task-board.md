@@ -156,6 +156,6 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |
 | S7-01 | naming/oo checker 接 CI | DEV | **done**（2026-12-14，D-099 方案 C：ci-gates `oo` 子节 + check-all 硬链 + 注入必红，见 §7） |
-| S7-02 | B6b 三条容量 | DEV | **部分**：PkgInstall done（`83e11cf91`，pre-red 16>15 红证 + 终链 1897/0）；OwnHost 冻结至 static→instance 完成；LowerSession/Parser 归 M0 窗 ARCH（D-14③） |
+| S7-02 | B6b 三条容量 | DEV | **部分**：PkgInstall done（`83e11cf91`，pre-red 16>15 红证 + 终链 1897/0）；OwnHost 冻结至 static→instance 完成；LowerSession/Parser 归 M0 窗 ARCH（D-14③，实测分布与拆分选项见 [容量备料](s7-02-capacity-prep.md)） |
 | S7-03 | check-all 全绿 | DEV | **done**（2026-12-14，终 HEAD `ef84ca8e5`：10 硬门禁绿 rc=0；首轮 gate 13 红已按 `gen-seed.sh` 重签闭环，见 §7） |
 | S7-04 | 回滚/收口 | REV/EDITOR | DEV 侧证据齐（S7-01/S7-02 revert 演练 + 全链输出），收口判定留 REV/EDITOR 12-18～24 窗 |
