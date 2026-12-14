@@ -346,7 +346,8 @@ impl TypeInferNode {
             /* SH-182 P3: a static method call records its result type on text4
                at parse time; the chain receiver lookup consumes it here. */
             if ((*h->arena->node(n)).kind == N_MCALL
-                && (*h->arena->node(n)).text4[0]) {
+                && (*h->arena->node(n)).text4[0]
+                && !strchr((*h->arena->node(n)).text4, '<')) {
                 size_t sh182l = strlen((*h->arena->node(n)).text4);
                 if (sh182l + 1 > (size_t)cap) return -1;
                 memcpy(out, (*h->arena->node(n)).text4, sh182l + 1);
