@@ -38,6 +38,20 @@ cd "$root" || exit 1
 CC="${CC:-cc}"
 # The seed uses POSIX `lstat`; glibc hides it under strict -std=c99 without this.
 CFLAGS="${CFLAGS:--Wall -Wextra -std=c99} -D_DEFAULT_SOURCE"
+
+# CI-22 follow-up: gate 13 first ran on the Linux release runner here, where
+# cc is GCC >= 8 and -Wformat-truncation/-Wimplicit-fallthrough fire on the
+# frozen layers (AGENTS.md section 6). selfhost/check-all.sh wraps CC the same
+# way; do it here too so the gate means the same thing everywhere without
+# editing generated/frozen seed code.
+if "${CC:-cc}" --version 2>/dev/null | grep -q 'Free Software Foundation'; then
+    _seed_ccbin="$(command -v "${CC:-cc}")" || _seed_ccbin="${CC:-cc}"
+    _seed_cctmp=$(mktemp -d "${TMPDIR:-/tmp}/seedcc.XXXXXX") || exit 1
+    printf '#!/bin/sh\nexec "%s" -Wno-format-truncation -Wno-implicit-fallthrough "$@"\n' "$_seed_ccbin" > "$_seed_cctmp/cc-gcc"
+    chmod +x "$_seed_cctmp/cc-gcc"
+    CC="$_seed_cctmp/cc-gcc"; export CC
+    printf 'check-seed: CC is GCC: wrapping with -Wno-format-truncation -Wno-implicit-fallthrough\n'
+fi
 seeddir="$root/bootstrap/ct-ast"
 manifest="$root/bootstrap/MANIFEST.sha256"
 
