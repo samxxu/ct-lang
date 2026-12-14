@@ -109,7 +109,7 @@ struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
-struct ast_ct_StrPoolNs;
+struct ast_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_DiagCodeNs;
@@ -282,11 +282,11 @@ struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
 struct grammar_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
+struct grammar_StmtAgg;
+struct grammar_StmtOwn;
+struct grammar_StmtBrace;
+struct grammar_StmtAssign;
+struct grammar_StmtSpecial;
 struct grammar_StmtSlices;
 struct grammar_StmtWire;
 struct grammar_StmtJump;
@@ -349,7 +349,7 @@ struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
-struct build_ct_UnitGraphNsRec;
+struct build_UnitGraphNsRec;
 struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
@@ -435,9 +435,9 @@ struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_TbState;
-struct tir_ct_TypeBuilder;
+struct tir_TypeBuilder;
 struct tir_ExprBuilder;
-struct tir_ct_StmtBuilder;
+struct tir_StmtBuilder;
 struct tir_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
@@ -517,10 +517,10 @@ struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
-struct cli_ct_SourceScanNs;
+struct cli_SourceScanNs;
 struct cli_SourceScan;
-struct pkg_ct_PkgTextBufNs;
-struct pkg_ct_PkgTextNs;
+struct pkg_PkgTextBufNs;
+struct pkg_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
@@ -533,13 +533,13 @@ struct pkg_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
-struct pkg_ct_PkgStoreNs;
-struct pkg_ct_PkgShaNs;
+struct pkg_PkgStoreNs;
+struct pkg_PkgShaNs;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
-struct pkg_ct_PkgShaNsRec;
-struct pkg_ct_PkgStoreNsRec;
+struct pkg_PkgShaNsRec;
+struct pkg_PkgStoreNsRec;
 struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
@@ -633,14 +633,14 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struct p
         int pdircap;
         pdir = 0;
         pdircap = 0;
-        if (((ct_pkg_ct_PkgStoreNs_pkgo_ensure_dir(self_arena, hdir) != 0) || (ct_pkg_ct_PkgStoreNs_pkgo_ensure_dir(self_arena, c->root) != 0)))         {
+        if (((ct_pkg_PkgStoreNs_pkgo_ensure_dir(self_arena, hdir) != 0) || (ct_pkg_PkgStoreNs_pkgo_ensure_dir(self_arena, c->root) != 0)))         {
             fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
             return (-1);
         }
         if (ct_pkg_pkg_text_printf(self_arena, (&pdir), (&pdircap), "%s/%s", c->root, cache_pub) != 0)         {
             return (-1);
         }
-        if (ct_pkg_ct_PkgStoreNs_pkgo_ensure_dir(self_arena, pdir) != 0)         {
+        if (ct_pkg_PkgStoreNs_pkgo_ensure_dir(self_arena, pdir) != 0)         {
             fprintf(stderr, "ctc: cannot create the package cache '%s'\n", pdir);
             return (-1);
         }
@@ -659,7 +659,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struct p
     if (ct_pkg_pkg_text_printf(self_arena, (&c->out), (&c->out_cap), "%s/.ct-pkg.out", c->root) != 0)     {
         return (-1);
     }
-    if (((ct_pkg_ct_PkgStoreNs_pkgo_ensure_dir(self_arena, hdir) != 0) || (ct_pkg_ct_PkgStoreNs_pkgo_ensure_dir(self_arena, c->root) != 0)))     {
+    if (((ct_pkg_PkgStoreNs_pkgo_ensure_dir(self_arena, hdir) != 0) || (ct_pkg_PkgStoreNs_pkgo_ensure_dir(self_arena, c->root) != 0)))     {
         fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
         return (-1);
     }
@@ -732,7 +732,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_sync(void *self, struct pkg_ct_Ca
             if (ct_pkg_PkgGitNs_pkgo_sh_quote(self_arena, c->cache, (&q2), (&q2cap)) != 0)             {
                 return (-1);
             }
-            if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "rm -rf %s", q2) != 0)))             {
+            if (((ct_pkg_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "rm -rf %s", q2) != 0)))             {
                 return (-1);
             }
             if (system(cmd) != 0)             {
@@ -746,7 +746,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_sync(void *self, struct pkg_ct_Ca
         if (ct_pkg_PkgGitNs_pkgo_sh_quote(self_arena, c->cache, (&q2), (&q2cap)) != 0)         {
             return (-1);
         }
-        if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s config --get remote.origin.url", q2) != 0)))         {
+        if (((ct_pkg_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s config --get remote.origin.url", q2) != 0)))         {
             return (-1);
         }
         orc = ct_pkg_PkgGitNs_pkgo_git_run(self_arena, _self->err_path, cmd, c->out);
@@ -786,7 +786,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_sync(void *self, struct pkg_ct_Ca
         return (-1);
     }
     if (c->fresh)     {
-        if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git clone --quiet -- %s %s", q1, q2) != 0)))         {
+        if (((ct_pkg_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git clone --quiet -- %s %s", q1, q2) != 0)))         {
             return (-1);
         }
         if (ct_pkg_PkgGitNs_pkgo_git_run(self_arena, _self->err_path, cmd, NULL) != 0)         {
@@ -796,7 +796,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_sync(void *self, struct pkg_ct_Ca
         }
     }
     else     {
-        if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s fetch --quiet --tags --force", q2) != 0)))         {
+        if (((ct_pkg_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s fetch --quiet --tags --force", q2) != 0)))         {
             return (-1);
         }
         if (ct_pkg_PkgGitNs_pkgo_git_run(self_arena, _self->err_path, cmd, NULL) != 0)         {
@@ -840,7 +840,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_checkout(void *self, struct pkg_c
         if (ct_pkg_PkgGitNs_pkgo_sh_quote(self_arena, tag, (&q1), (&q1cap)) != 0)         {
             return (-1);
         }
-        if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s checkout --quiet --detach %s", q2, q1) != 0)))         {
+        if (((ct_pkg_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s checkout --quiet --detach %s", q2, q1) != 0)))         {
             return (-1);
         }
         if (ct_pkg_PkgGitNs_pkgo_git_run(self_arena, _self->err_path, cmd, NULL) != 0)         {
@@ -851,7 +851,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_checkout(void *self, struct pkg_c
     }
     else     {
         if ((!c->fresh))         {
-            if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)))             {
+            if (((ct_pkg_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)))             {
                 return (-1);
             }
             ct_pkg_PkgGitNs_pkgo_git_run(self_arena, _self->err_path, cmd, NULL);
@@ -877,7 +877,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_resolve_commit(void *self, struct
     if (ct_pkg_PkgGitNs_pkgo_sh_quote(self_arena, c->cache, (&q2), (&q2cap)) != 0)     {
         return (-1);
     }
-    if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s rev-parse --verify HEAD", q2) != 0)))     {
+    if (((ct_pkg_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s rev-parse --verify HEAD", q2) != 0)))     {
         return (-1);
     }
     if (ct_pkg_PkgGitNs_pkgo_git_run(self_arena, _self->err_path, cmd, c->out) != 0)     {
@@ -928,7 +928,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_fetch(void *self, struct pkg_Fetc
         rc = 0;
     }
     else     {
-        picked = ct_pkg_ct_PkgTextBufNs_pkgo_row(self_arena);
+        picked = ct_pkg_PkgTextBufNs_pkgo_row(self_arena);
         if ((!picked))         {
             return (-1);
         }
@@ -971,7 +971,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_fetch(void *self, struct pkg_Fetc
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", c.cache);
         return (-1);
     }
-    if (ct_pkg_ct_PkgStoreNs_pkg_identity_check(c.cache, publisher, mname, nsroot) != 0)     {
+    if (ct_pkg_PkgStoreNs_pkg_identity_check(c.cache, publisher, mname, nsroot) != 0)     {
         return (-1);
     }
     if (((cache_pub && (strcmp(cache_pub, "ct") == 0)) && (strcmp(publisher, "ct") != 0)))     {
@@ -1048,11 +1048,11 @@ static int ct_pkg_InstallPlanner_pkg_PlannerOps_classify(void *self, const char 
 static int ct_pkg_InstallPlanner_pkg_PlannerOps_resolve(void *self, const char * path, const char * base, char * * full) {
     struct pkg_InstallPlanner *_self = self;
     if (strncmp(path, "file://", 7) == 0)     {
-        (*full) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(_self->arena, (path + 7));
+        (*full) = ct_pkg_PkgTextBufNs_pkgo_text_dup(_self->arena, (path + 7));
     }
     else     {
         if (path[0] == '/')         {
-            (*full) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(_self->arena, path);
+            (*full) = ct_pkg_PkgTextBufNs_pkgo_text_dup(_self->arena, path);
         }
         else         {
             (*full) = ct_pkg_pkg_pathf(_self->arena, "%s/%s", base, path);
@@ -1174,7 +1174,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_commit(void *self, const char * k
         fprintf(stderr, "ctc: '%s' is pinned with a legacy v1 tree digest (%s); ""regenerate the index with sha256v2:<64 hex>\n", name, expect_sha);
         return (-1);
     }
-    if (ct_pkg_ct_PkgStoreNs_pkgo_dir_digest(_self->arena, src, dig, sizeof(dig)) != 0)     {
+    if (ct_pkg_PkgStoreNs_pkgo_dir_digest(_self->arena, src, dig, sizeof(dig)) != 0)     {
         fprintf(stderr, "ctc: cannot hash '%s'\n", src);
         return (-1);
     }
@@ -1183,14 +1183,14 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_commit(void *self, const char * k
         return (-1);
     }
     existed = 0;
-    store = ct_pkg_ct_PkgStoreNs_pkg_store_dir(publisher, name, version);
+    store = ct_pkg_PkgStoreNs_pkg_store_dir(publisher, name, version);
     if ((!store))     {
         return (-1);
     }
     if (stat(store, (&st)) == 0)     {
         existed = 1;
     }
-    store = ct_pkg_ct_PkgStoreNs_pkg_store_commit(src, publisher, name, version, nsroot, dig);
+    store = ct_pkg_PkgStoreNs_pkg_store_commit(src, publisher, name, version, nsroot, dig);
     if ((!store))     {
         return (-1);
     }
@@ -1256,17 +1256,17 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_report_append(void *self, const c
     rec->version = version;
     rec->publisher = publisher;
     rec->kind = kind;
-    rec->url = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(_self->arena, url);
+    rec->url = ct_pkg_PkgTextBufNs_pkgo_text_dup(_self->arena, url);
     if (rec->url == 0)     {
         return (-1);
     }
-    rec->store = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(_self->arena, store);
+    rec->store = ct_pkg_PkgTextBufNs_pkgo_text_dup(_self->arena, store);
     if (rec->store == 0)     {
         return (-1);
     }
     rec->tag = tag;
     if (strcmp(kind, "git") == 0)     {
-        rec->commit = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(_self->arena, commit_col);
+        rec->commit = ct_pkg_PkgTextBufNs_pkgo_text_dup(_self->arena, commit_col);
         if (rec->commit == 0)         {
             return (-1);
         }
@@ -1274,7 +1274,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_report_append(void *self, const c
     else     {
         rec->commit = "-";
     }
-    rec->digest = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(_self->arena, dig);
+    rec->digest = ct_pkg_PkgTextBufNs_pkgo_text_dup(_self->arena, dig);
     if (rec->digest == 0)     {
         return (-1);
     }
@@ -1330,8 +1330,8 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_git(void *self, const char * 
     arena = _self->arena;
     char * url;
     int urlcap;
-    char * name = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
-    char * publisher = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
+    char * name = ct_pkg_PkgTextBufNs_pkgo_row(arena);
+    char * publisher = ct_pkg_PkgTextBufNs_pkgo_row(arena);
     const char * slash;
     if (((!name) || (!publisher)))     {
         return (-1);
@@ -1373,9 +1373,9 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_spec(void *self, const char *
     char * full;
     char * url;
     int urlcap;
-    char * tag = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
+    char * tag = ct_pkg_PkgTextBufNs_pkgo_row(arena);
     char sha[80];
-    char * pub = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
+    char * pub = ct_pkg_PkgTextBufNs_pkgo_row(arena);
     const char * ix;
     int kind;
     int rc;
@@ -1443,7 +1443,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_one(void *self, const char * 
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", dir);
         return (-1);
     }
-    if (ct_pkg_ct_PkgStoreNs_pkg_identity_check(dir, publisher, name, nsroot) != 0)     {
+    if (ct_pkg_PkgStoreNs_pkg_identity_check(dir, publisher, name, nsroot) != 0)     {
         return (-1);
     }
     if ((!_self->plan.__pkg_plannerops_vptr->range_ok(&_self->plan, range, ver)))     {
@@ -1501,8 +1501,8 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_remember_dep(void *self, con
     struct pkg_Pkg * arena;
     arena = _self->arena;
     char * buf;
-    char * newname = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
-    char * cn = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
+    char * newname = ct_pkg_PkgTextBufNs_pkgo_row(arena);
+    char * cn = ct_pkg_PkgTextBufNs_pkgo_row(arena);
     char * cur;
     char * p;
     char * end;
@@ -1591,7 +1591,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_remember_dep(void *self, con
             break;
         }
         if (have_name)         {
-            cur = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn(arena, v, vl);
+            cur = ct_pkg_PkgTextBufNs_pkgo_text_dupn(arena, v, vl);
             if ((!cur))             {
                 free(buf);
                 fprintf(stderr, "ctc: out of memory\n");
@@ -1677,7 +1677,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_get(void *self, const char *
             int fr;
             line = 0;
             linecap = 0;
-            while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(arena, (&line), (&linecap), f)) == 1)             {
+            while ((fr = ct_pkg_PkgTextBufNs_pkgo_text_fgets(arena, (&line), (&linecap), f)) == 1)             {
                 if (strncmp(line, "std/std ", 8) == 0)                 {
                     legacy = 1;
                 }
@@ -1810,10 +1810,10 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
     int qlfcap;
     char * dpath;
     char * drange;
-    char * dname = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
+    char * dname = ct_pkg_PkgTextBufNs_pkgo_row(arena);
     char * iline;
     int ilinecap;
-    char * imp = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
+    char * imp = ct_pkg_PkgTextBufNs_pkgo_row(arena);
     char * rel;
     char * cand;
     int nlock;
@@ -1889,12 +1889,12 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
         if (strcmp(lrows[i].typ, "dir") == 0)         {
             hasdir = 1;
         }
-        vdir = ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
+        vdir = ct_pkg_PkgStoreNs_pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
         if ((!vdir))         {
             return 1;
         }
         if (strcmp(lrows[i].ns, ".") == 0)         {
-            lrows[i].ipath = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(arena, vdir);
+            lrows[i].ipath = ct_pkg_PkgTextBufNs_pkgo_text_dup(arena, vdir);
         }
         else         {
             lrows[i].ipath = ct_pkg_pkg_pathf(arena, "%s/%s", vdir, lrows[i].ns);
@@ -1913,7 +1913,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
             }
             fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
         }
-        if (((ct_pkg_ct_PkgTextNs_pkgo_append_words(arena, (&allcf), (&allcfcap), cf) != 0) || (ct_pkg_ct_PkgTextNs_pkgo_append_words(arena, (&alldf), (&alldfcap), lf) != 0)))         {
+        if (((ct_pkg_PkgTextNs_pkgo_append_words(arena, (&allcf), (&allcfcap), cf) != 0) || (ct_pkg_PkgTextNs_pkgo_append_words(arena, (&alldf), (&alldfcap), lf) != 0)))         {
             fprintf(stderr, "ctc: package flags are too long\n");
             return 1;
         }
@@ -1933,7 +1933,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
             if (f == NULL)             {
                 continue;
             }
-            while (ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(arena, (&iline), (&ilinecap), f) == 1)             {
+            while (ct_pkg_PkgTextBufNs_pkgo_text_fgets(arena, (&iline), (&ilinecap), f) == 1)             {
                 char * p = iline;
                 char * q = imp;
                 while ((((*p) == ' ') || ((*p) == '\t')))                 {
@@ -1959,7 +1959,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
                 if ((!imp[0]))                 {
                     continue;
                 }
-                rel = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(arena, imp);
+                rel = ct_pkg_PkgTextBufNs_pkgo_text_dup(arena, imp);
                 if ((!rel))                 {
                     rc = 1;
                     continue;
@@ -2104,7 +2104,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_get_main(void *self, int argc
                 return 1;
             }
             i++;
-            _self->plan.index = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(arena, argv[i]);
+            _self->plan.index = ct_pkg_PkgTextBufNs_pkgo_text_dup(arena, argv[i]);
             if ((!_self->plan.index))             {
                 return 1;
             }
@@ -2150,12 +2150,12 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
     char * cpath;
     char * cline;
     int clinecap;
-    char * cname = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
-    char * cpub = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
-    char * cver = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
-    char * cns = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
-    char * ckey = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
-    char * cval = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
+    char * cname = ct_pkg_PkgTextBufNs_pkgo_row(arena);
+    char * cpub = ct_pkg_PkgTextBufNs_pkgo_row(arena);
+    char * cver = ct_pkg_PkgTextBufNs_pkgo_row(arena);
+    char * cns = ct_pkg_PkgTextBufNs_pkgo_row(arena);
+    char * ckey = ct_pkg_PkgTextBufNs_pkgo_row(arena);
+    char * cval = ct_pkg_PkgTextBufNs_pkgo_row(arena);
     char * cp;
     char * ck;
     char * cv;
@@ -2212,7 +2212,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
         cpub[0] = 0;
         cver[0] = 0;
         cns[0] = 0;
-        while (ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(arena, (&cline), (&clinecap), cf) == 1)         {
+        while (ct_pkg_PkgTextBufNs_pkgo_text_fgets(arena, (&cline), (&clinecap), cf) == 1)         {
             cp = cline;
             while ((((*cp) == ' ') || ((*cp) == '\t')))             {
                 cp++;
@@ -2302,7 +2302,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
             fprintf(stderr, "ctc: out of memory\n");
             return 1;
         }
-        cqueue[cqt] = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(arena, argv[1]);
+        cqueue[cqt] = ct_pkg_PkgTextBufNs_pkgo_text_dup(arena, argv[1]);
         if ((!cqueue[cqt]))         {
             return 1;
         }
@@ -2329,7 +2329,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
                             fprintf(stderr, "ctc: out of memory\n");
                             return 1;
                         }
-                        cqueue[cqt] = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(arena, cpath);
+                        cqueue[cqt] = ct_pkg_PkgTextBufNs_pkgo_text_dup(arena, cpath);
                         if ((!cqueue[cqt]))                         {
                             return 1;
                         }
@@ -2346,7 +2346,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
                     if (cf == NULL)                     {
                         continue;
                     }
-                    while (ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(arena, (&cline), (&clinecap), cf) == 1)                     {
+                    while (ct_pkg_PkgTextBufNs_pkgo_text_fgets(arena, (&cline), (&clinecap), cf) == 1)                     {
                         for (cp = cline; (cp = strstr(cp, "-I")) != NULL; cp += 2)                         {
                             if ((((((cp != cline) && (cp[(-1)] != ' ')) && (cp[(-1)] != '\t')) && (cp[(-1)] != '"')) && (cp[(-1)] != '\'')))                             {
                                 continue;
@@ -2436,12 +2436,12 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate_v2_legacy(void *self,
         fprintf(stderr, "ctc: no './ct.lock'; nothing to migrate\n");
         return 1;
     }
-    if (ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(arena, (&out), (&outcap)) != 0)     {
+    if (ct_pkg_PkgTextBufNs_pkgo_text_begin(arena, (&out), (&outcap)) != 0)     {
         fclose(f);
         fprintf(stderr, "ctc: out of memory\n");
         return 1;
     }
-    while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(arena, (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_PkgTextBufNs_pkgo_text_fgets(arena, (&line), (&linecap), f)) == 1)     {
         ntok = 0;
         p = line;
         ll = strlen(line);
@@ -2449,7 +2449,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate_v2_legacy(void *self,
             ll = (ll - 1);
             line[ll] = 0;
         }
-        raw = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(arena, line);
+        raw = ct_pkg_PkgTextBufNs_pkgo_text_dup(arena, line);
         if ((!raw))         {
             rc = (-1);
             break;
@@ -2474,7 +2474,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate_v2_legacy(void *self,
             }
         }
         if (((ntok == 0) || (tok[0][0] == '#')))         {
-            if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), raw) != 0) || (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), "\n") != 0)))             {
+            if (((ct_pkg_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), raw) != 0) || (ct_pkg_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), "\n") != 0)))             {
                 rc = (-1);
                 break;
             }
@@ -2486,29 +2486,29 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate_v2_legacy(void *self,
             continue;
         }
         if (strncmp(tok[(ntok - 1)], "sha256:", 7) != 0)         {
-            if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), raw) != 0) || (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), "\n") != 0)))             {
+            if (((ct_pkg_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), raw) != 0) || (ct_pkg_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), "\n") != 0)))             {
                 rc = (-1);
                 break;
             }
             continue;
         }
-        sdir = ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(tok[0], tok[1]);
-        if (((!sdir) || (ct_pkg_ct_PkgStoreNs_pkgo_dir_digest(arena, sdir, vdig, sizeof(vdig)) != 0)))         {
+        sdir = ct_pkg_PkgStoreNs_pkg_store_pkgdir(tok[0], tok[1]);
+        if (((!sdir) || (ct_pkg_PkgStoreNs_pkgo_dir_digest(arena, sdir, vdig, sizeof(vdig)) != 0)))         {
             fprintf(stderr, "ctc: '%s' still has a legacy digest but is not installed; ""re-run '%s get' for it\n", tok[0], prog);
             rc = 1;
             continue;
         }
         for (i = 0; i < (ntok - 1); i++)         {
-            if (((i > 0) && (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), " ") != 0)))             {
+            if (((i > 0) && (ct_pkg_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), " ") != 0)))             {
                 rc = (-1);
                 break;
             }
-            if (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), tok[i]) != 0)             {
+            if (ct_pkg_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), tok[i]) != 0)             {
                 rc = (-1);
                 break;
             }
         }
-        if ((((ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), " ") != 0) || (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), vdig) != 0)) || (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), "\n") != 0)))         {
+        if ((((ct_pkg_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), " ") != 0) || (ct_pkg_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), vdig) != 0)) || (ct_pkg_PkgTextBufNs_pkgo_text_cat(arena, (&out), (&outcap), "\n") != 0)))         {
             rc = (-1);
             break;
         }
@@ -2569,7 +2569,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate(void *self, const cha
     char dig[80];
     char cdig[80];
     char vdig[80];
-    char * name = ct_pkg_ct_PkgTextBufNs_pkgo_row(arena);
+    char * name = ct_pkg_PkgTextBufNs_pkgo_row(arena);
     char ver[32];
     char typ[16];
     char commit[64];
@@ -2611,7 +2611,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate(void *self, const cha
     }
     nrow = 0;
     rc = 0;
-    while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(arena, (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_PkgTextBufNs_pkgo_text_fgets(arena, (&line), (&linecap), f)) == 1)     {
         char * tok[12];
         char * p;
         int ntok;
@@ -2682,25 +2682,25 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate(void *self, const cha
             continue;
         }
         if (strncmp(dig, "sha256:", 7) == 0)         {
-            if (((ct_pkg_ct_PkgStoreNs_pkgo_dir_digest_mode(arena, src, cdig, sizeof(cdig), 1) != 0) || (strcmp(cdig, dig) != 0)))             {
+            if (((ct_pkg_PkgStoreNs_pkgo_dir_digest_mode(arena, src, cdig, sizeof(cdig), 1) != 0) || (strcmp(cdig, dig) != 0)))             {
                 fprintf(stderr, "ctc: '%s' does not match ct.lock\n", name);
                 rc = 1;
                 continue;
             }
         }
         else         {
-            if (((ct_pkg_ct_PkgStoreNs_pkgo_dir_digest(arena, src, cdig, sizeof(cdig)) != 0) || (strcmp(cdig, dig) != 0)))             {
+            if (((ct_pkg_PkgStoreNs_pkgo_dir_digest(arena, src, cdig, sizeof(cdig)) != 0) || (strcmp(cdig, dig) != 0)))             {
                 fprintf(stderr, "ctc: '%s' does not match ct.lock\n", name);
                 rc = 1;
                 continue;
             }
         }
-        if (ct_pkg_ct_PkgStoreNs_pkgo_dir_digest(arena, src, vdig, sizeof(vdig)) != 0)         {
+        if (ct_pkg_PkgStoreNs_pkgo_dir_digest(arena, src, vdig, sizeof(vdig)) != 0)         {
             fprintf(stderr, "ctc: cannot compute the framed digest of '%s'\n", name);
             rc = 1;
             continue;
         }
-        store = ct_pkg_ct_PkgStoreNs_pkg_store_commit(src, publisher, name, ver, nsroot, vdig);
+        store = ct_pkg_PkgStoreNs_pkg_store_commit(src, publisher, name, ver, nsroot, vdig);
         if ((!store))         {
             rc = 1;
             continue;

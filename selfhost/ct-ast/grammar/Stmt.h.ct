@@ -150,11 +150,11 @@ import program::MapTable;
 namespace grammar;
 
 /* REF-3 O5: grammar sub-objects -- declarations (see report). */
-pub struct ct_StmtAgg;
-pub struct ct_StmtOwn;
-pub struct ct_StmtBrace;
-pub struct ct_StmtAssign;
-pub struct ct_StmtSpecial;
+pub struct StmtAgg;
+pub struct StmtOwn;
+pub struct StmtBrace;
+pub struct StmtAssign;
+pub struct StmtSpecial;
 pub trait StmtAggOps {
     int agg_lookahead_has_method();
     int agg_struct_index(const char *typebuf);
@@ -212,46 +212,46 @@ pub trait StmtSpecialAttrOps {
     int stmt_ps_alignas();
     int stmt_ps_static();
 }
-pub struct ct_StmtAgg {
+pub struct StmtAgg {
     struct Stmt *e;
-    struct ct_StmtOwn *own;
-    struct ct_StmtBrace *brace;
-    struct ct_StmtAssign *assign;
-    struct ct_StmtSpecial *special;
+    struct StmtOwn *own;
+    struct StmtBrace *brace;
+    struct StmtAssign *assign;
+    struct StmtSpecial *special;
 } use StmtAggOps;
-pub struct ct_StmtOwn {
+pub struct StmtOwn {
     struct Stmt *e;
-    struct ct_StmtAgg *agg;
-    struct ct_StmtBrace *brace;
-    struct ct_StmtAssign *assign;
-    struct ct_StmtSpecial *special;
+    struct StmtAgg *agg;
+    struct StmtBrace *brace;
+    struct StmtAssign *assign;
+    struct StmtSpecial *special;
 } use StmtOwnOps;
-pub struct ct_StmtBrace {
+pub struct StmtBrace {
     struct Stmt *e;
-    struct ct_StmtAgg *agg;
-    struct ct_StmtOwn *own;
-    struct ct_StmtAssign *assign;
-    struct ct_StmtSpecial *special;
+    struct StmtAgg *agg;
+    struct StmtOwn *own;
+    struct StmtAssign *assign;
+    struct StmtSpecial *special;
 } use StmtBraceOps;
-pub struct ct_StmtAssign {
+pub struct StmtAssign {
     struct Stmt *e;
-    struct ct_StmtAgg *agg;
-    struct ct_StmtOwn *own;
-    struct ct_StmtBrace *brace;
-    struct ct_StmtSpecial *special;
+    struct StmtAgg *agg;
+    struct StmtOwn *own;
+    struct StmtBrace *brace;
+    struct StmtSpecial *special;
 } use StmtAssignOps, StmtAssignBodyOps;
-pub struct ct_StmtSpecial {
+pub struct StmtSpecial {
     struct Stmt *e;
-    struct ct_StmtAgg *agg;
-    struct ct_StmtOwn *own;
-    struct ct_StmtBrace *brace;
-    struct ct_StmtAssign *assign;
+    struct StmtAgg *agg;
+    struct StmtOwn *own;
+    struct StmtBrace *brace;
+    struct StmtAssign *assign;
 } use StmtSpecialOps, StmtSpecialAttrOps;
-static struct ct_StmtAgg g_agg;
-static struct ct_StmtOwn g_own;
-static struct ct_StmtBrace g_brace;
-static struct ct_StmtAssign g_assign;
-static struct ct_StmtSpecial g_special;
+static struct StmtAgg g_agg;
+static struct StmtOwn g_own;
+static struct StmtBrace g_brace;
+static struct StmtAssign g_assign;
+static struct StmtSpecial g_special;
 
 
 /* LANG-45 S1 (b): the structured channel's source lookahead. The classifier
@@ -566,7 +566,7 @@ impl StmtAggNs {
 /* R6-types (D-050): the thirteen statement-kind readers are called from
    `parse_stmt` only and do not dispatch through the vtable; they become
    stmt_ps_* free functions. StmtOps keeps 12 methods. */
-impl StmtAggOps for ct_StmtAgg {
+impl StmtAggOps for StmtAgg {
     int agg_lookahead_has_method()
     {
         struct Stmt *h_e = self->e;
@@ -754,18 +754,18 @@ impl StmtAggOps for ct_StmtAgg {
         (*h_e->wire.arena->node(n)).b = first;
         e = h_e->wire.sup->ps_new_node( N_RAW);
         if (e < 0) return -1;
-        off = ast::ct_StrPoolNs::strpool_begin();
+        off = ast::StrPoolNs::strpool_begin();
         for (k = 0; "{ 0 }"[k]; k++)
-            if (ast::ct_StrPoolNs::strpool_put( "{ 0 }"[k]) != 0)
+            if (ast::StrPoolNs::strpool_put( "{ 0 }"[k]) != 0)
                 return h_e->wire.sup->ps_fail( "initializer is too long");
-        ast::ct_StrPoolNs::strpool_end();
+        ast::StrPoolNs::strpool_end();
         (*h_e->wire.arena->node(e)).num = off;
         (*h_e->wire.arena->node(e)).aux = 1;
         (*h_e->wire.arena->node(e)).attr = bc;
         return e;
     }
 }
-impl StmtOwnOps for ct_StmtOwn {
+impl StmtOwnOps for StmtOwn {
     int retire_before_return(int ret, int permanent)
     {
         struct Stmt *h_e = self->e;
@@ -1202,7 +1202,7 @@ impl StmtOwnOps for ct_StmtOwn {
         return 0;
     }
 }
-impl StmtBraceOps for ct_StmtBrace {
+impl StmtBraceOps for StmtBrace {
     int parse_vec_brace_init(const char *elem, const char *iname)
     {
         struct Stmt *h_e = self->e;
@@ -1283,7 +1283,7 @@ impl StmtBraceOps for ct_StmtBrace {
         if (n < 0) return 0;
         if ((*h_e->wire.arena->node(n)).kind != N_STR) return 0;
         if (source::TextNs::init(&buf, &cap, 32) != 0) return 0;
-        s = ast::ct_StrPoolNs::strpool_at( (*h_e->wire.arena->node(n)).num);
+        s = ast::StrPoolNs::strpool_at( (*h_e->wire.arena->node(n)).num);
         while (s[i]) {
             int c;
             if (s[i] != '"') { i++; continue; }
@@ -1500,7 +1500,7 @@ impl StmtBraceOps for ct_StmtBrace {
         return e;
     }
 }
-impl StmtAssignOps for ct_StmtAssign {
+impl StmtAssignOps for StmtAssign {
     int pdn_bind_local(int n, const char *name, const char *typebuf, int dline, int dcol, int iline, int icol)
     {
         struct Stmt *h_e = self->e;
@@ -1700,13 +1700,13 @@ impl StmtAssignOps for ct_StmtAssign {
                             free(fixed);
                             return -1;
                         }
-                        off = ast::ct_StrPoolNs::strpool_begin();
+                        off = ast::StrPoolNs::strpool_begin();
                         for (k = 0; fixed[k]; k++)
-                            if (ast::ct_StrPoolNs::strpool_put( fixed[k]) != 0) {
+                            if (ast::StrPoolNs::strpool_put( fixed[k]) != 0) {
                                 free(fixed);
                                 return h_e->wire.sup->ps_fail( "initializer is too long");
                             }
-                        ast::ct_StrPoolNs::strpool_end();
+                        ast::StrPoolNs::strpool_end();
                         free(fixed);
                         (*h_e->wire.arena->node(e)).num = off;
                         (*h_e->wire.arena->node(e)).aux = 1;
@@ -1766,11 +1766,11 @@ impl StmtAssignOps for ct_StmtAssign {
                                     if (!raw2) return h_e->wire.sup->ps_fail( "out of memory");
                                     e = h_e->wire.sup->ps_new_node( N_RAW);
                                     if (e < 0) return -1;
-                                    off2 = ast::ct_StrPoolNs::strpool_begin();
+                                    off2 = ast::StrPoolNs::strpool_begin();
                                     for (k2 = 0; raw2[k2]; k2++)
-                                        if (ast::ct_StrPoolNs::strpool_put( raw2[k2]) != 0)
+                                        if (ast::StrPoolNs::strpool_put( raw2[k2]) != 0)
                                             return h_e->wire.sup->ps_fail( "initializer is too long");
-                                    ast::ct_StrPoolNs::strpool_end();
+                                    ast::StrPoolNs::strpool_end();
                                     (*h_e->wire.arena->node(e)).num = off2;
                                     (*h_e->wire.arena->node(e)).aux = 1;
                                     sroot = !w11_scope_142->var_at(svi)->is_global
@@ -1939,7 +1939,7 @@ impl StmtAssignOps for ct_StmtAssign {
         return n;
     }
 }
-impl StmtAssignBodyOps for ct_StmtAssign {
+impl StmtAssignBodyOps for StmtAssign {
     int pes_plain_assign(int e, int scol)
     {
         struct Stmt *h_e = self->e;
@@ -2102,7 +2102,7 @@ impl StmtAssignBodyOps for ct_StmtAssign {
         return n;
     }
 }
-impl StmtSpecialOps for ct_StmtSpecial {
+impl StmtSpecialOps for StmtSpecial {
     int stmt_ps_static_assert()
     {
         struct Stmt *h_e = self->e;
@@ -2635,7 +2635,7 @@ impl StmtSpecialOps for ct_StmtSpecial {
         return s;
     }
 }
-impl StmtSpecialAttrOps for ct_StmtSpecial {
+impl StmtSpecialAttrOps for StmtSpecial {
     int stmt_ps_attribute()
     {
         struct Stmt *h_e = self->e;

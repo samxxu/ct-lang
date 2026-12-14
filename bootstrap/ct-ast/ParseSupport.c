@@ -119,7 +119,7 @@ struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
-struct ast_ct_StrPoolNs;
+struct ast_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_DiagCodeNs;
@@ -292,11 +292,11 @@ struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
 struct grammar_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
+struct grammar_StmtAgg;
+struct grammar_StmtOwn;
+struct grammar_StmtBrace;
+struct grammar_StmtAssign;
+struct grammar_StmtSpecial;
 struct grammar_StmtSlices;
 struct grammar_StmtWire;
 struct grammar_StmtJump;
@@ -359,7 +359,7 @@ struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
-struct build_ct_UnitGraphNsRec;
+struct build_UnitGraphNsRec;
 struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
@@ -445,9 +445,9 @@ struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_TbState;
-struct tir_ct_TypeBuilder;
+struct tir_TypeBuilder;
 struct tir_ExprBuilder;
-struct tir_ct_StmtBuilder;
+struct tir_StmtBuilder;
 struct tir_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
@@ -527,10 +527,10 @@ struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
-struct cli_ct_SourceScanNs;
+struct cli_SourceScanNs;
 struct cli_SourceScan;
-struct pkg_ct_PkgTextBufNs;
-struct pkg_ct_PkgTextNs;
+struct pkg_PkgTextBufNs;
+struct pkg_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
@@ -543,13 +543,13 @@ struct pkg_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
-struct pkg_ct_PkgStoreNs;
-struct pkg_ct_PkgShaNs;
+struct pkg_PkgStoreNs;
+struct pkg_PkgShaNs;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
-struct pkg_ct_PkgShaNsRec;
-struct pkg_ct_PkgStoreNsRec;
+struct pkg_PkgShaNsRec;
+struct pkg_PkgStoreNsRec;
 struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
@@ -2278,7 +2278,7 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
             return ct_grammar_ParseSupport_ps_fail(_self, ct_source_ct_scratch_fmt("redeclaration of '%s' changes the ref/out annotation of parameter %d", name, (k + 1)));
         }
         if ((*ct_ast_Arena_node(_self->wire.arena, p)).attr >= 0)         {
-            pdm = ct_source_ct_internf("%s %s", pdm, ct_ast_ct_StrPoolNs_strpool_at((*ct_ast_Arena_node(_self->wire.arena, p)).attr));
+            pdm = ct_source_ct_internf("%s %s", pdm, ct_ast_StrPoolNs_strpool_at((*ct_ast_Arena_node(_self->wire.arena, p)).attr));
             if ((!pdm))             {
                 return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
             }
@@ -2308,7 +2308,7 @@ int ct_grammar_ParseSupport_ps_attr_pool(struct grammar_ParseSupport *self, int 
     if ((!((ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "__attribute__"))))     {
         return 0;
     }
-    (*out) = ct_ast_ct_StrPoolNs_strpool_begin();
+    (*out) = ct_ast_StrPoolNs_strpool_begin();
     got = 0;
     first = 1;
     prev = "";
@@ -2351,11 +2351,11 @@ int ct_grammar_ParseSupport_ps_attr_pool(struct grammar_ParseSupport *self, int 
                     }
                 }
             }
-            if ((sep && (ct_ast_ct_StrPoolNs_strpool_put(' ') != 0)))             {
+            if ((sep && (ct_ast_StrPoolNs_strpool_put(' ') != 0)))             {
                 return ct_grammar_ParseSupport_ps_fail(_self, "__attribute__ is too long");
             }
             for (k = 0; tbuf[k]; k++)             {
-                if (ct_ast_ct_StrPoolNs_strpool_put(tbuf[k]) != 0)                 {
+                if (ct_ast_StrPoolNs_strpool_put(tbuf[k]) != 0)                 {
                     return ct_grammar_ParseSupport_ps_fail(_self, "__attribute__ is too long");
                 }
             }
@@ -2374,7 +2374,7 @@ int ct_grammar_ParseSupport_ps_attr_pool(struct grammar_ParseSupport *self, int 
             ct_grammar_ParseSupport_ps_lex_next(_self);
         }
     }
-    ct_ast_ct_StrPoolNs_strpool_end();
+    ct_ast_StrPoolNs_strpool_end();
     return got;
 }
 

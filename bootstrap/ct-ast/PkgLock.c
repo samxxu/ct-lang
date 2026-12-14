@@ -103,7 +103,7 @@ struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
-struct ast_ct_StrPoolNs;
+struct ast_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_DiagCodeNs;
@@ -276,11 +276,11 @@ struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
 struct grammar_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
+struct grammar_StmtAgg;
+struct grammar_StmtOwn;
+struct grammar_StmtBrace;
+struct grammar_StmtAssign;
+struct grammar_StmtSpecial;
 struct grammar_StmtSlices;
 struct grammar_StmtWire;
 struct grammar_StmtJump;
@@ -343,7 +343,7 @@ struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
-struct build_ct_UnitGraphNsRec;
+struct build_UnitGraphNsRec;
 struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
@@ -429,9 +429,9 @@ struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_TbState;
-struct tir_ct_TypeBuilder;
+struct tir_TypeBuilder;
 struct tir_ExprBuilder;
-struct tir_ct_StmtBuilder;
+struct tir_StmtBuilder;
 struct tir_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
@@ -511,10 +511,10 @@ struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
-struct cli_ct_SourceScanNs;
+struct cli_SourceScanNs;
 struct cli_SourceScan;
-struct pkg_ct_PkgTextBufNs;
-struct pkg_ct_PkgTextNs;
+struct pkg_PkgTextBufNs;
+struct pkg_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
@@ -527,13 +527,13 @@ struct pkg_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
-struct pkg_ct_PkgStoreNs;
-struct pkg_ct_PkgShaNs;
+struct pkg_PkgStoreNs;
+struct pkg_PkgShaNs;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
-struct pkg_ct_PkgShaNsRec;
-struct pkg_ct_PkgStoreNsRec;
+struct pkg_PkgShaNsRec;
+struct pkg_PkgStoreNsRec;
 struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
@@ -729,7 +729,7 @@ int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_L
         fprintf(stderr, "ctc: ct.lock is v1 (no '# ct-lock 2' header); run 'ct migrate'\n");
         return 1;
     }
-    while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * tok[12];
         char * p;
         int ntok;
@@ -773,16 +773,16 @@ int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_L
             fclose(f);
             return 1;
         }
-        (*rows)[(*nlock)].name = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[0]);
+        (*rows)[(*nlock)].name = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[0]);
         if ((!(*rows)[(*nlock)].name))         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
         snprintf((*rows)[(*nlock)].ver, 32, "%s", tok[1]);
-        (*rows)[(*nlock)].typ = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[2]);
-        (*rows)[(*nlock)].loc = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[3]);
-        (*rows)[(*nlock)].ns = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[5]);
+        (*rows)[(*nlock)].typ = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[2]);
+        (*rows)[(*nlock)].loc = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[3]);
+        (*rows)[(*nlock)].ns = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[5]);
         if ((((!(*rows)[(*nlock)].typ) || (!(*rows)[(*nlock)].loc)) || (!(*rows)[(*nlock)].ns)))         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
@@ -808,7 +808,7 @@ int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_L
                         rc = 1;
                     }
                     else                     {
-                        if (ct_pkg_ct_PkgStoreNs_pkgo_dir_digest((&pkg_g_pkg), tok[3], vdig, sizeof(vdig)) != 0)                         {
+                        if (ct_pkg_PkgStoreNs_pkgo_dir_digest((&pkg_g_pkg), tok[3], vdig, sizeof(vdig)) != 0)                         {
                             fprintf(stderr, "ctc: cannot hash the dev override '%s' at '%s'\n", tok[0], tok[3]);
                             rc = 1;
                         }
@@ -848,11 +848,11 @@ int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_L
                         rc = 1;
                     }
                     else                     {
-                        if ((vdir = ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(tok[0], tok[1])) == 0)                         {
+                        if ((vdir = ct_pkg_PkgStoreNs_pkg_store_pkgdir(tok[0], tok[1])) == 0)                         {
                             rc = 1;
                         }
                         else                         {
-                            if (ct_pkg_ct_PkgStoreNs_pkgo_dir_digest((&pkg_g_pkg), vdir, vdig, sizeof(vdig)) != 0)                             {
+                            if (ct_pkg_PkgStoreNs_pkgo_dir_digest((&pkg_g_pkg), vdir, vdig, sizeof(vdig)) != 0)                             {
                                 fprintf(stderr, "ctc: '%s' is not installed at '%s'\n", tok[0], vdir);
                                 rc = 1;
                             }
@@ -932,7 +932,7 @@ int ct_pkg_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * s
     if ((!f))     {
         return 0;
     }
-    while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(self_, (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_PkgTextBufNs_pkgo_text_fgets(self_, (&line), (&linecap), f)) == 1)     {
         char * p;
         p = line;
         while ((((*p) == ' ') || ((*p) == '\t')))         {
@@ -1025,7 +1025,7 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     for (i = 0; i < pdeps.n; i++)     {
         char * path;
         char * range;
-        char * dname = ct_pkg_ct_PkgTextBufNs_pkgo_row((&pkg_g_pkg));
+        char * dname = ct_pkg_PkgTextBufNs_pkgo_row((&pkg_g_pkg));
         char * spec;
         if ((!dname))         {
             return 1;
@@ -1155,7 +1155,7 @@ int ct_pkg_PkgLockNs_pkg_verify_strict() {
         fclose(f);
         return 1;
     }
-    while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * tok[12];
         char * p;
         int ntok;
@@ -1231,7 +1231,7 @@ int ct_pkg_PkgLockNs_manifest_strict_default() {
     if (f == NULL)     {
         return 0;
     }
-    while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * p = line;
         char * eq;
         size_t kl;

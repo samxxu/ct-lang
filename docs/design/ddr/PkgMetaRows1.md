@@ -8,16 +8,16 @@
 文件：selfhost/ct-ast/pkg/PkgMeta.h.ct
 分类：row
 责任：DepList 位于 selfhost/ct-ast/pkg/PkgMeta.h.ct；字段：char ** spec, int n, int cap。
-不变量：3 个字段由 ct_PkgStoreNs 方法写；外部只读，计数与容量成对。
-状态归属：ct_PkgStoreNs。
-生命周期：随 ct_PkgStoreNs；会话/行按入口或池管理。
-依赖及注入：由 ct_PkgStoreNs 注入；不反向拥有上游宿主。
+不变量：3 个字段由 PkgStoreNs 方法写；外部只读，计数与容量成对。
+状态归属：PkgStoreNs。
+生命周期：随 PkgStoreNs；会话/行按入口或池管理。
+依赖及注入：由 PkgStoreNs 注入；不反向拥有上游宿主。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 ct_PkgStoreNs；view 只读。
+变化点：保持 row；写者收回 PkgStoreNs；view 只读。
 模式：row（单元数据）。
-为什么是它：DepList 的职责单一，放在 ct_PkgStoreNs 下可共享上下文。
+为什么是它：DepList 的职责单一，放在 PkgStoreNs 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_PkgStoreNs。
+为什么不是别的模式：不做额外 singleton，生命周期随 PkgStoreNs。
 结构后果：字段保持：char ** spec; int n; int cap。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：DepList -> DepList。
@@ -28,16 +28,16 @@ C 名映射：DepList -> DepList。
 文件：selfhost/ct-ast/pkg/PkgMeta.h.ct
 分类：row
 责任：IndexRow 位于 selfhost/ct-ast/pkg/PkgMeta.h.ct；字段：int line, char *dir, const char *name 等 8 字段。
-不变量：8 个字段由 ct_PkgStoreNs 方法写；外部只读。
-状态归属：ct_PkgStoreNs。
-生命周期：随 ct_PkgStoreNs；会话/行按入口或池管理。
-依赖及注入：由 ct_PkgStoreNs 注入；不反向拥有上游宿主。
+不变量：8 个字段由 PkgStoreNs 方法写；外部只读。
+状态归属：PkgStoreNs。
+生命周期：随 PkgStoreNs；会话/行按入口或池管理。
+依赖及注入：由 PkgStoreNs 注入；不反向拥有上游宿主。
 对外接口：直接字段访问。
-变化点：保持 row；写者收回 ct_PkgStoreNs；view 只读。
+变化点：保持 row；写者收回 PkgStoreNs；view 只读。
 模式：row（单元数据）。
-为什么是它：IndexRow 的职责单一，放在 ct_PkgStoreNs 下可共享上下文。
+为什么是它：IndexRow 的职责单一，放在 PkgStoreNs 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_PkgStoreNs。
+为什么不是别的模式：不做额外 singleton，生命周期随 PkgStoreNs。
 结构后果：字段保持：int line; char *dir; const char *name; const char *ver; const char *pub; char *url; char tag[64]; char dig[80]。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：IndexRow -> IndexRow。
@@ -71,13 +71,13 @@ C 名映射：PkgMeta -> PkgMeta。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：由 ct_PkgStoreNs 注入；不反向拥有上游宿主。
+依赖及注入：由 PkgStoreNs 注入；不反向拥有上游宿主。
 对外接口：sha_hex_ok; pkgo_read_manifest; pkgo_version_parse; pkgo_version_cmp; pkgo_range_match; pkg_index_lookup; pkgo_split_spec; pkgo_is_git_ref; pkgo_git_url; pkgo_git_name; pkgo_dep_name。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：PkgMetaIndexNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_PkgStoreNs。
+为什么不是别的模式：不做额外 singleton，生命周期随 PkgStoreNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：PkgMetaIndexNs -> PkgMetaIndexNs。
@@ -91,13 +91,13 @@ C 名映射：PkgMetaIndexNs -> PkgMetaIndexNs。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：由 ct_PkgStoreNs 注入；不反向拥有上游宿主。
+依赖及注入：由 PkgStoreNs 注入；不反向拥有上游宿主。
 对外接口：pkg_read_meta; pkg_read_identity; pkg_identity_msg; pkg_version_component_ok; pkg_deps_ensure; pkg_deps_free; pkg_url_msg; pkg_url_validate; index_row_parse; index_legacy_msg; index_row_check; pkg_check_requires。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：PkgMetaNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_PkgStoreNs。
+为什么不是别的模式：不做额外 singleton，生命周期随 PkgStoreNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：PkgMetaNs -> PkgMetaNs。

@@ -22,9 +22,9 @@
 测试策略：check-ast 0 failed；`CT_TIR=1` 与未设两路；p88/goldens；seed 两轮。
 C 名映射：TirEntry -> TirEntry。
 
-## ct_TypeBuilder
+## TypeBuilder
 
-类型：ct_TypeBuilder
+类型：TypeBuilder
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：value
 责任：TypeBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TbState *st。
@@ -40,7 +40,7 @@ C 名映射：TirEntry -> TirEntry。
 为什么不是别的模式：不做额外 singleton，生命周期随 TypeBuilder。
 结构后果：字段保持：struct TbState *st。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_TypeBuilder -> ct_TypeBuilder。
+C 名映射：TypeBuilder -> TypeBuilder。
 
 ## Tr_item
 

@@ -328,7 +328,7 @@ static const char *ck_type_text_impl(struct ExprTypesHost *et, int n, int *is_ze
                    already bound to String/Str answers that type. */
                 if ((*et->e->wire.arena->node(n)).aux == 1) return "String";
                 if ((*et->e->wire.arena->node(n)).aux == 2) return "Str";
-                return ast::ct_StrPoolNs::strpool_at( (int)(*et->e->wire.arena->node(n)).num)[0] == '\''
+                return ast::StrPoolNs::strpool_at( (int)(*et->e->wire.arena->node(n)).num)[0] == '\''
                        ? "int" : "char *";
                 }
                 NodeKind.NK_VAR() => { return et->e->chk_type_static_text( n); }
@@ -1088,7 +1088,7 @@ impl ExprTypes for ExprTypesHost {
             }
         }
         if (e < 0 || (*self->e->wire.arena->node(e)).kind != N_STR) return 0;
-        if (ast::ct_StrPoolNs::strpool_at( (int)(*self->e->wire.arena->node(e)).num)[0] == '\'')
+        if (ast::StrPoolNs::strpool_at( (int)(*self->e->wire.arena->node(e)).num)[0] == '\'')
             return 0;                          /* a character literal */
         p = type;
         while (*p == ' ' || *p == '\t') p++;

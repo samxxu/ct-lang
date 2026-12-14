@@ -2,12 +2,12 @@
 
 > S0.5-02 W1，17 项。
 
-## ct_PkgShaNsRec
+## PkgShaNsRec
 
-类型：ct_PkgShaNsRec
+类型：PkgShaNsRec
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：namespace
-责任：ct_PkgShaNsRec 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgShaNsRec 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -20,34 +20,34 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 PkgShaNsRec。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_PkgShaNsRec -> ct_PkgShaNsRec。
+C 名映射：PkgShaNsRec -> PkgShaNsRec。
 
-## ct_PkgStoreNs
+## PkgStoreNs
 
-类型：ct_PkgStoreNs
+类型：PkgStoreNs
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：namespace
-责任：ct_PkgStoreNs 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgStoreNs 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：由 ct_PkgStoreNs 注入；不反向拥有 Symbols/Arena。
+依赖及注入：由 PkgStoreNs 注入；不反向拥有 Symbols/Arena。
 对外接口：sha_sort; pkgo_copy_file; pkgo_copy_tree; pkgo_dir_digest; pkgo_ensure_dir; pkg_store_root; pkg_store_dir; pkg_store_pkgdir; pkg_mkdirs; pkg_identity_check; pkg_store_commit。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：PkgStoreNs 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_PkgStoreNs。
+为什么不是别的模式：不做额外 singleton，生命周期随 PkgStoreNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_PkgStoreNs -> ct_PkgStoreNs。
+C 名映射：PkgStoreNs -> PkgStoreNs。
 
-## ct_PkgStoreNsRec
+## PkgStoreNsRec
 
-类型：ct_PkgStoreNsRec
+类型：PkgStoreNsRec
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：namespace
-责任：ct_PkgStoreNsRec 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgStoreNsRec 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -60,14 +60,14 @@ C 名映射：ct_PkgStoreNs -> ct_PkgStoreNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 PkgStoreNsRec。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_PkgStoreNsRec -> ct_PkgStoreNsRec。
+C 名映射：PkgStoreNsRec -> PkgStoreNsRec。
 
-## ct_PkgTextBufNs
+## PkgTextBufNs
 
-类型：ct_PkgTextBufNs
+类型：PkgTextBufNs
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：namespace
-责任：ct_PkgTextBufNs 是 selfhost/ct-ast/pkg/PkgText.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgTextBufNs 是 selfhost/ct-ast/pkg/PkgText.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -80,14 +80,14 @@ C 名映射：ct_PkgStoreNsRec -> ct_PkgStoreNsRec。
 为什么不是别的模式：不做额外 singleton，生命周期随 PkgTextBufNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_PkgTextBufNs -> ct_PkgTextBufNs。
+C 名映射：PkgTextBufNs -> PkgTextBufNs。
 
-## ct_PkgTextNs
+## PkgTextNs
 
-类型：ct_PkgTextNs
+类型：PkgTextNs
 文件：selfhost/ct-ast/pkg/PkgText.h.ct
 分类：namespace
-责任：ct_PkgTextNs 是 selfhost/ct-ast/pkg/PkgText.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgTextNs 是 selfhost/ct-ast/pkg/PkgText.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -100,7 +100,7 @@ C 名映射：ct_PkgTextBufNs -> ct_PkgTextBufNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 PkgTextNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_PkgTextNs -> ct_PkgTextNs。
+C 名映射：PkgTextNs -> PkgTextNs。
 
 ## RecBuffer
 
@@ -122,12 +122,12 @@ C 名映射：ct_PkgTextNs -> ct_PkgTextNs。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：RecBuffer -> RecBuffer。
 
-## ct_StmtBuilder
+## StmtBuilder
 
-类型：ct_StmtBuilder
+类型：StmtBuilder
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：value
-责任：StmtBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TbState * st, struct ct_TypeBuilder * types, struct ExprBuilder * exprs 等 4 字段。
+责任：StmtBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TbState * st, struct TypeBuilder * types, struct ExprBuilder * exprs 等 4 字段。
 不变量：4 个字段由 StmtBuilder 方法写；外部只读。
 状态归属：StmtBuilder。
 生命周期：随 StmtBuilder；会话/行按入口或池管理。
@@ -138,9 +138,9 @@ C 名映射：RecBuffer -> RecBuffer。
 为什么是它：StmtBuilder 的职责单一，放在 StmtBuilder 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 StmtBuilder。
-结构后果：字段保持：struct TbState * st; struct ct_TypeBuilder * types; struct ExprBuilder * exprs; struct BlockBuilder * blocks。
+结构后果：字段保持：struct TbState * st; struct TypeBuilder * types; struct ExprBuilder * exprs; struct BlockBuilder * blocks。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_StmtBuilder -> ct_StmtBuilder。
+C 名映射：StmtBuilder -> StmtBuilder。
 
 ## TbState
 

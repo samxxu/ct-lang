@@ -90,7 +90,7 @@ struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
-struct ast_ct_StrPoolNs;
+struct ast_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_DiagCodeNs;
@@ -263,11 +263,11 @@ struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
 struct grammar_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
+struct grammar_StmtAgg;
+struct grammar_StmtOwn;
+struct grammar_StmtBrace;
+struct grammar_StmtAssign;
+struct grammar_StmtSpecial;
 struct grammar_StmtSlices;
 struct grammar_StmtWire;
 struct grammar_StmtJump;
@@ -330,7 +330,7 @@ struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
-struct build_ct_UnitGraphNsRec;
+struct build_UnitGraphNsRec;
 struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
@@ -416,9 +416,9 @@ struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_TbState;
-struct tir_ct_TypeBuilder;
+struct tir_TypeBuilder;
 struct tir_ExprBuilder;
-struct tir_ct_StmtBuilder;
+struct tir_StmtBuilder;
 struct tir_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
@@ -498,10 +498,10 @@ struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
-struct cli_ct_SourceScanNs;
+struct cli_SourceScanNs;
 struct cli_SourceScan;
-struct pkg_ct_PkgTextBufNs;
-struct pkg_ct_PkgTextNs;
+struct pkg_PkgTextBufNs;
+struct pkg_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
@@ -514,13 +514,13 @@ struct pkg_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
-struct pkg_ct_PkgStoreNs;
-struct pkg_ct_PkgShaNs;
+struct pkg_PkgStoreNs;
+struct pkg_PkgShaNs;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
-struct pkg_ct_PkgShaNsRec;
-struct pkg_ct_PkgStoreNsRec;
+struct pkg_PkgShaNsRec;
+struct pkg_PkgStoreNsRec;
 struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
@@ -537,24 +537,24 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-struct ast_StrPool * ct_ast_ct_StrPoolNs_strpool_get();
-int ct_ast_ct_StrPoolNs_strpool_begin();
-int ct_ast_ct_StrPoolNs_strpool_put(int c);
-void ct_ast_ct_StrPoolNs_strpool_end();
-const char * ct_ast_ct_StrPoolNs_strpool_at(int off);
+struct ast_StrPool * ct_ast_StrPoolNs_strpool_get();
+int ct_ast_StrPoolNs_strpool_begin();
+int ct_ast_StrPoolNs_strpool_put(int c);
+void ct_ast_StrPoolNs_strpool_end();
+const char * ct_ast_StrPoolNs_strpool_at(int off);
 static struct ast_StrPool ast_g_strpool;
 /* selfhost/ct-ast/ast/StrPool.h.ct:31 */
-struct ast_StrPool * ct_ast_ct_StrPoolNs_strpool_get() {
+struct ast_StrPool * ct_ast_StrPoolNs_strpool_get() {
     return (&ast_g_strpool);
 }
 
 /* selfhost/ct-ast/ast/StrPool.h.ct:40 */
-int ct_ast_ct_StrPoolNs_strpool_begin() {
+int ct_ast_StrPoolNs_strpool_begin() {
     return ast_g_strpool.len;
 }
 
 /* selfhost/ct-ast/ast/StrPool.h.ct:48 */
-int ct_ast_ct_StrPoolNs_strpool_put(int c) {
+int ct_ast_StrPoolNs_strpool_put(int c) {
     if ((!ast_g_strpool.pool))     {
         ast_g_strpool.cap = 262144;
         ast_g_strpool.pool = calloc((size_t)(ast_g_strpool.cap), 1);
@@ -571,7 +571,7 @@ int ct_ast_ct_StrPoolNs_strpool_put(int c) {
 }
 
 /* selfhost/ct-ast/ast/StrPool.h.ct:64 */
-void ct_ast_ct_StrPoolNs_strpool_end() {
+void ct_ast_StrPoolNs_strpool_end() {
     if ((!ast_g_strpool.pool))     {
         return;
     }
@@ -580,7 +580,7 @@ void ct_ast_ct_StrPoolNs_strpool_end() {
 }
 
 /* selfhost/ct-ast/ast/StrPool.h.ct:74 */
-const char * ct_ast_ct_StrPoolNs_strpool_at(int off) {
+const char * ct_ast_StrPoolNs_strpool_at(int off) {
     if ((!ast_g_strpool.pool))     {
         return "";
     }

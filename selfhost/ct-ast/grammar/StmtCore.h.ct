@@ -334,11 +334,11 @@ pub struct StmtDefer {
 /* REF-3 O5: the statement helper-family sub-objects. Each is declared in
    Stmt.h.ct and holds only collaborator pointers; the forward declarations
    here keep the generated C tag qualified (`grammar_ct_Stmt*`). */
-pub struct ct_StmtAgg;
-pub struct ct_StmtOwn;
-pub struct ct_StmtBrace;
-pub struct ct_StmtAssign;
-pub struct ct_StmtSpecial;
+pub struct StmtAgg;
+pub struct StmtOwn;
+pub struct StmtBrace;
+pub struct StmtAssign;
+pub struct StmtSpecial;
 
 pub struct StmtSlices {
     struct StmtUninitHost *uninit;
@@ -348,11 +348,11 @@ pub struct StmtSlices {
     struct StmtMatchHost *match;
     struct StmtDefer *defer;
     /* REF-3 O5: the five free-function hosts became real sub-objects. */
-    struct ct_StmtAgg *agg;
-    struct ct_StmtOwn *own;
-    struct ct_StmtBrace *brace;
-    struct ct_StmtAssign *assign;
-    struct ct_StmtSpecial *special;
+    struct StmtAgg *agg;
+    struct StmtOwn *own;
+    struct StmtBrace *brace;
+    struct StmtAssign *assign;
+    struct StmtSpecial *special;
 };
 
 /* R6-types (D-050): the 15-field host splits into the collaborator wire, the

@@ -2,12 +2,12 @@
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct，17 项。
 
-## ct_StmtAgg
+## StmtAgg
 
-类型：ct_StmtAgg
+类型：StmtAgg
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
-责任：StmtAgg 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt *e, struct ct_StmtOwn *own, struct ct_StmtBrace *brace 等 5 字段。
+责任：StmtAgg 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt *e, struct StmtOwn *own, struct StmtBrace *brace 等 5 字段。
 不变量：5 个字段由 StmtAgg 方法写；外部只读。
 状态归属：StmtAgg。
 生命周期：随 StmtAgg；会话/行按入口或池管理。
@@ -18,16 +18,16 @@
 为什么是它：StmtAgg 的职责单一，放在 StmtAgg 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 StmtAgg。
-结构后果：字段保持：struct Stmt *e; struct ct_StmtOwn *own; struct ct_StmtBrace *brace; struct ct_StmtAssign *assign; struct ct_StmtSpecial *special。
+结构后果：字段保持：struct Stmt *e; struct StmtOwn *own; struct StmtBrace *brace; struct StmtAssign *assign; struct StmtSpecial *special。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtAgg -> ct_StmtAgg。
+C 名映射：StmtAgg -> StmtAgg。
 
-## ct_StmtAssign
+## StmtAssign
 
-类型：ct_StmtAssign
+类型：StmtAssign
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
-责任：StmtAssign 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt *e, struct ct_StmtAgg *agg, struct ct_StmtOwn *own 等 5 字段。
+责任：StmtAssign 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt *e, struct StmtAgg *agg, struct StmtOwn *own 等 5 字段。
 不变量：5 个字段由 StmtAssign 方法写；外部只读。
 状态归属：StmtAssign。
 生命周期：随 StmtAssign；会话/行按入口或池管理。
@@ -38,16 +38,16 @@ C 名映射：ct_StmtAgg -> ct_StmtAgg。
 为什么是它：StmtAssign 的职责单一，放在 StmtAssign 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 StmtAssign。
-结构后果：字段保持：struct Stmt *e; struct ct_StmtAgg *agg; struct ct_StmtOwn *own; struct ct_StmtBrace *brace; struct ct_StmtSpecial *special。
+结构后果：字段保持：struct Stmt *e; struct StmtAgg *agg; struct StmtOwn *own; struct StmtBrace *brace; struct StmtSpecial *special。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtAssign -> ct_StmtAssign。
+C 名映射：StmtAssign -> StmtAssign。
 
-## ct_StmtBrace
+## StmtBrace
 
-类型：ct_StmtBrace
+类型：StmtBrace
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
-责任：StmtBrace 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtOwn * own 等 5 字段。
+责任：StmtBrace 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct StmtAgg * agg, struct StmtOwn * own 等 5 字段。
 不变量：5 个字段由 StmtBrace 方法写；外部只读。
 状态归属：StmtBrace。
 生命周期：随 StmtBrace；会话/行按入口或池管理。
@@ -58,16 +58,16 @@ C 名映射：ct_StmtAssign -> ct_StmtAssign。
 为什么是它：StmtBrace 的职责单一，放在 StmtBrace 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 StmtBrace。
-结构后果：字段保持：struct Stmt * e; struct ct_StmtAgg * agg; struct ct_StmtOwn * own; struct ct_StmtAssign * assign; struct ct_StmtSpecial * special。
+结构后果：字段保持：struct Stmt * e; struct StmtAgg * agg; struct StmtOwn * own; struct StmtAssign * assign; struct StmtSpecial * special。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtBrace -> ct_StmtBrace。
+C 名映射：StmtBrace -> StmtBrace。
 
-## ct_StmtOwn
+## StmtOwn
 
-类型：ct_StmtOwn
+类型：StmtOwn
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
-责任：StmtOwn 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtBrace * brace 等 5 字段。
+责任：StmtOwn 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct StmtAgg * agg, struct StmtBrace * brace 等 5 字段。
 不变量：5 个字段由 StmtOwn 方法写；外部只读。
 状态归属：StmtOwn。
 生命周期：随 StmtOwn；会话/行按入口或池管理。
@@ -78,16 +78,16 @@ C 名映射：ct_StmtBrace -> ct_StmtBrace。
 为什么是它：StmtOwn 的职责单一，放在 StmtOwn 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 StmtOwn。
-结构后果：字段保持：struct Stmt * e; struct ct_StmtAgg * agg; struct ct_StmtBrace * brace; struct ct_StmtAssign * assign; struct ct_StmtSpecial * special。
+结构后果：字段保持：struct Stmt * e; struct StmtAgg * agg; struct StmtBrace * brace; struct StmtAssign * assign; struct StmtSpecial * special。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtOwn -> ct_StmtOwn。
+C 名映射：StmtOwn -> StmtOwn。
 
-## ct_StmtSpecial
+## StmtSpecial
 
-类型：ct_StmtSpecial
+类型：StmtSpecial
 文件：selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct
 分类：object
-责任：StmtSpecial 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct ct_StmtAgg * agg, struct ct_StmtOwn * own 等 5 字段。
+责任：StmtSpecial 位于 selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Stmt * e, struct StmtAgg * agg, struct StmtOwn * own 等 5 字段。
 不变量：5 个字段由 StmtSpecial 方法写；外部只读。
 状态归属：StmtSpecial。
 生命周期：随 StmtSpecial；会话/行按入口或池管理。
@@ -98,6 +98,6 @@ C 名映射：ct_StmtOwn -> ct_StmtOwn。
 为什么是它：StmtSpecial 的职责单一，放在 StmtSpecial 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 StmtSpecial。
-结构后果：字段保持：struct Stmt * e; struct ct_StmtAgg * agg; struct ct_StmtOwn * own; struct ct_StmtBrace * brace; struct ct_StmtAssign * assign。
+结构后果：字段保持：struct Stmt * e; struct StmtAgg * agg; struct StmtOwn * own; struct StmtBrace * brace; struct StmtAssign * assign。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_StmtSpecial -> ct_StmtSpecial。
+C 名映射：StmtSpecial -> StmtSpecial。

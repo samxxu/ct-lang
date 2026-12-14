@@ -142,12 +142,12 @@ C 名映射：ModuleSlices -> ModuleSlices。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ModuleUnits -> ModuleUnits。
 
-## ct_PkgShaNs
+## PkgShaNs
 
-类型：ct_PkgShaNs
+类型：PkgShaNs
 文件：selfhost/ct-ast/pkg/PkgStore.h.ct
 分类：namespace
-责任：ct_PkgShaNs 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgShaNs 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -160,4 +160,4 @@ C 名映射：ModuleUnits -> ModuleUnits。
 为什么不是别的模式：不做额外 singleton，生命周期随 PkgShaNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_PkgShaNs -> ct_PkgShaNs。
+C 名映射：PkgShaNs -> PkgShaNs。

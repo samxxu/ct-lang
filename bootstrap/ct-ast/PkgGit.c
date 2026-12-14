@@ -99,7 +99,7 @@ struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
-struct ast_ct_StrPoolNs;
+struct ast_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_DiagCodeNs;
@@ -272,11 +272,11 @@ struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
 struct grammar_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
+struct grammar_StmtAgg;
+struct grammar_StmtOwn;
+struct grammar_StmtBrace;
+struct grammar_StmtAssign;
+struct grammar_StmtSpecial;
 struct grammar_StmtSlices;
 struct grammar_StmtWire;
 struct grammar_StmtJump;
@@ -339,7 +339,7 @@ struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
-struct build_ct_UnitGraphNsRec;
+struct build_UnitGraphNsRec;
 struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
@@ -425,9 +425,9 @@ struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_TbState;
-struct tir_ct_TypeBuilder;
+struct tir_TypeBuilder;
 struct tir_ExprBuilder;
-struct tir_ct_StmtBuilder;
+struct tir_StmtBuilder;
 struct tir_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
@@ -507,10 +507,10 @@ struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
-struct cli_ct_SourceScanNs;
+struct cli_SourceScanNs;
 struct cli_SourceScan;
-struct pkg_ct_PkgTextBufNs;
-struct pkg_ct_PkgTextNs;
+struct pkg_PkgTextBufNs;
+struct pkg_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
@@ -523,13 +523,13 @@ struct pkg_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
-struct pkg_ct_PkgStoreNs;
-struct pkg_ct_PkgShaNs;
+struct pkg_PkgStoreNs;
+struct pkg_PkgShaNs;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
-struct pkg_ct_PkgShaNsRec;
-struct pkg_ct_PkgStoreNsRec;
+struct pkg_PkgShaNsRec;
+struct pkg_PkgStoreNsRec;
 struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
@@ -560,7 +560,7 @@ int ct_pkg_PkgGitNs_pkgo_scrub(struct pkg_Pkg * self_, const char * in, char * *
     const char * q;
     const char * at;
     size_t o;
-    if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, out, cap, ((int)(strlen(in)) + 1)) != 0)     {
+    if (ct_pkg_PkgTextNs_pkgo_text_grow(self_, out, cap, ((int)(strlen(in)) + 1)) != 0)     {
         return (-1);
     }
     o = 0;
@@ -626,14 +626,14 @@ int ct_pkg_PkgGitNs_pkgo_git_diag(struct pkg_Pkg * self_, const char * errfile, 
         ring[i] = 0;
         ringcap[i] = 0;
     }
-    if (ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_, (&all), (&allcap)) != 0)     {
+    if (ct_pkg_PkgTextBufNs_pkgo_text_begin(self_, (&all), (&allcap)) != 0)     {
         fprintf(stderr, "  git said: (out of memory while collecting git output)\n");
         remove(errfile);
         return (-1);
     }
     f = fopen(errfile, "r");
     if (f != 0)     {
-        while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(self_, (&line), (&linecap), f)) == 1)         {
+        while ((fr = ct_pkg_PkgTextBufNs_pkgo_text_fgets(self_, (&line), (&linecap), f)) == 1)         {
             ll = strlen(line);
             while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r'))))             {
                 ll--;
@@ -643,13 +643,13 @@ int ct_pkg_PkgGitNs_pkgo_git_diag(struct pkg_Pkg * self_, const char * errfile, 
                 continue;
             }
             slot = (n % MAX_PKG_GITERR);
-            if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_, (&ring[slot]), (&ringcap[slot])) != 0) || (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(self_, (&ring[slot]), (&ringcap[slot]), line) != 0)))             {
+            if (((ct_pkg_PkgTextBufNs_pkgo_text_begin(self_, (&ring[slot]), (&ringcap[slot])) != 0) || (ct_pkg_PkgTextBufNs_pkgo_text_cat(self_, (&ring[slot]), (&ringcap[slot]), line) != 0)))             {
                 if ((!over))                 {
                     fprintf(stderr, "  git said: (failure output over 65536 bytes; ""only the first lines are summarized)\n");
                     over = 1;
                 }
             }
-            if ((((ct_pkg_PkgGitNs_pkgo_scrub(self_, line, (&scrubbed), (&scrubbedcap)) != 0) || (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(self_, (&all), (&allcap), scrubbed) != 0)) || (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(self_, (&all), (&allcap), "\n") != 0)))             {
+            if ((((ct_pkg_PkgGitNs_pkgo_scrub(self_, line, (&scrubbed), (&scrubbedcap)) != 0) || (ct_pkg_PkgTextBufNs_pkgo_text_cat(self_, (&all), (&allcap), scrubbed) != 0)) || (ct_pkg_PkgTextBufNs_pkgo_text_cat(self_, (&all), (&allcap), "\n") != 0)))             {
                 if ((!over))                 {
                     fprintf(stderr, "  git said: (failure output over 65536 bytes; ""only the first lines are summarized)\n");
                     over = 1;
@@ -716,11 +716,11 @@ int ct_pkg_PkgGitNs_pkgo_git_avail(struct pkg_Pkg * self_) {
 
 /* selfhost/ct-ast/pkg/PkgGit.h.ct:239 */
 int ct_pkg_PkgGitNs_pkgo_sh_quote(struct pkg_Pkg * self_, const char * s, char * * out, int * cap) {
-    if ((((*out) == 0) && (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, out, cap, 1) != 0)))     {
+    if ((((*out) == 0) && (ct_pkg_PkgTextNs_pkgo_text_grow(self_, out, cap, 1) != 0)))     {
         return (-1);
     }
     (*out)[0] = 0;
-    return ct_pkg_ct_PkgTextBufNs_pkgo_text_quote(self_, out, cap, s);
+    return ct_pkg_PkgTextBufNs_pkgo_text_quote(self_, out, cap, s);
 }
 
 /* selfhost/ct-ast/pkg/PkgGit.h.ct:248 */
@@ -729,7 +729,7 @@ int ct_pkg_PkgGitNs_pkgo_sh_quote_flags(struct pkg_Pkg * self_, const char * s, 
     const char * start;
     char tok[1024];
     int n;
-    if ((((*out) == 0) && (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, out, cap, 1) != 0)))     {
+    if ((((*out) == 0) && (ct_pkg_PkgTextNs_pkgo_text_grow(self_, out, cap, 1) != 0)))     {
         return (-1);
     }
     (*out)[0] = 0;
@@ -757,10 +757,10 @@ int ct_pkg_PkgGitNs_pkgo_sh_quote_flags(struct pkg_Pkg * self_, const char * s, 
         if (strpbrk(tok, ";|&$`<>\\\"'") != 0)         {
             return (-2);
         }
-        if (((*out)[0] && (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(self_, out, cap, " ") != 0)))         {
+        if (((*out)[0] && (ct_pkg_PkgTextBufNs_pkgo_text_cat(self_, out, cap, " ") != 0)))         {
             return (-1);
         }
-        if (ct_pkg_ct_PkgTextBufNs_pkgo_text_quote(self_, out, cap, tok) != 0)         {
+        if (ct_pkg_PkgTextBufNs_pkgo_text_quote(self_, out, cap, tok) != 0)         {
             return (-1);
         }
     }
@@ -862,14 +862,14 @@ int ct_pkg_PkgGitNs_pkgo_read_line_of(struct pkg_Pkg * self_, const char * path,
     if ((!f))     {
         return (-1);
     }
-    if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, 1) != 0)     {
+    if (ct_pkg_PkgTextNs_pkgo_text_grow(self_, buf, cap, 1) != 0)     {
         fclose(f);
         return (-1);
     }
     c = fgetc(f);
     while ((((c != EOF) && (c != '\n')) && (c != '\r')))     {
         if ((n + 2) > (size_t)((*cap)))         {
-            if (ct_pkg_ct_PkgTextNs_pkgo_text_grow(self_, buf, cap, (int)((n + 2))) != 0)             {
+            if (ct_pkg_PkgTextNs_pkgo_text_grow(self_, buf, cap, (int)((n + 2))) != 0)             {
                 fclose(f);
                 return (-1);
             }
@@ -946,7 +946,7 @@ int ct_pkg_PkgGitNs_pkgo_git_pick_tag(struct pkg_Pkg * self_, const char * errfi
         size_t vl;
         size_t tl;
         size_t ll;
-        fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(self_, (&line), (&linecap), f);
+        fr = ct_pkg_PkgTextBufNs_pkgo_text_fgets(self_, (&line), (&linecap), f);
         if (fr < 0)         {
             fclose(f);
             return (-1);
@@ -976,7 +976,7 @@ int ct_pkg_PkgGitNs_pkgo_git_pick_tag(struct pkg_Pkg * self_, const char * errfi
         if (vl == 0)         {
             continue;
         }
-        tmp = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn(self_, vp, vl);
+        tmp = ct_pkg_PkgTextBufNs_pkgo_text_dupn(self_, vp, vl);
         if ((!tmp))         {
             continue;
         }

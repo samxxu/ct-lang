@@ -76,19 +76,19 @@ pub static int unitgraph_reaches(struct UnitGraph *g, int from, int to)
    wrapper on `UnitGraph` keeps the public call shape; the recursive body
    lives on its own 0-field object so the main companion stays <=12
    methods. */
-struct ct_UnitGraphNsRec;
+struct UnitGraphNsRec;
 pub trait ct_UnitGraphNsRecOps {
     int unitgraph_cache_order_rec(struct UnitGraph *g, int u, int *state, int *order,
                                int *n);
 }
 
-pub struct ct_UnitGraphNsRec {
+pub struct UnitGraphNsRec {
 } use ct_UnitGraphNsRecOps;
 
-static struct ct_UnitGraphNsRec g_ct_UnitGraphNsRec;
+static struct UnitGraphNsRec g_ct_UnitGraphNsRec;
 
-impl ct_UnitGraphNsRec {
-    pub static struct ct_UnitGraphNsRec *get()
+impl UnitGraphNsRec {
+    pub static struct UnitGraphNsRec *get()
     {
         return &g_ct_UnitGraphNsRec;
     }
@@ -98,11 +98,11 @@ impl UnitGraph {
     pub static int unitgraph_cache_order(struct UnitGraph *g, int u, int *state, int *order,
                                int *n)
     {
-        struct ct_UnitGraphNsRec *ns = ct_UnitGraphNsRec::get();
+        struct UnitGraphNsRec *ns = UnitGraphNsRec::get();
         return ns->unitgraph_cache_order_rec(g, u, state, order, n);
     }
 }
-impl ct_UnitGraphNsRecOps for ct_UnitGraphNsRec {
+impl ct_UnitGraphNsRecOps for UnitGraphNsRec {
 int unitgraph_cache_order_rec(struct UnitGraph *g, int u, int *state, int *order,
                               int *n)
 {

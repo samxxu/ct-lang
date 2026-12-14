@@ -224,7 +224,7 @@ struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
-struct ast_ct_StrPoolNs;
+struct ast_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_DiagCodeNs;
@@ -397,11 +397,11 @@ struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
 struct grammar_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
+struct grammar_StmtAgg;
+struct grammar_StmtOwn;
+struct grammar_StmtBrace;
+struct grammar_StmtAssign;
+struct grammar_StmtSpecial;
 struct grammar_StmtSlices;
 struct grammar_StmtWire;
 struct grammar_StmtJump;
@@ -464,7 +464,7 @@ struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
-struct build_ct_UnitGraphNsRec;
+struct build_UnitGraphNsRec;
 struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
@@ -550,9 +550,9 @@ struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_TbState;
-struct tir_ct_TypeBuilder;
+struct tir_TypeBuilder;
 struct tir_ExprBuilder;
-struct tir_ct_StmtBuilder;
+struct tir_StmtBuilder;
 struct tir_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
@@ -632,10 +632,10 @@ struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
-struct cli_ct_SourceScanNs;
+struct cli_SourceScanNs;
 struct cli_SourceScan;
-struct pkg_ct_PkgTextBufNs;
-struct pkg_ct_PkgTextNs;
+struct pkg_PkgTextBufNs;
+struct pkg_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
@@ -648,13 +648,13 @@ struct pkg_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
-struct pkg_ct_PkgStoreNs;
-struct pkg_ct_PkgShaNs;
+struct pkg_PkgStoreNs;
+struct pkg_PkgShaNs;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
-struct pkg_ct_PkgShaNsRec;
-struct pkg_ct_PkgStoreNsRec;
+struct pkg_PkgShaNsRec;
+struct pkg_PkgStoreNsRec;
 struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
@@ -2293,7 +2293,7 @@ static int ct_emit_EmitInit_emit_EmitInitOps_emit_raw_init(void *self, int raw, 
     int only_space;
     int si;
     (void)(ct_host);
-    t = ((*ct_ast_Arena_node(ct_host->env.arena, raw)).aux ? ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(ct_host->env.arena, raw)).num)) : (*ct_ast_Arena_node(ct_host->env.arena, raw)).text);
+    t = ((*ct_ast_Arena_node(ct_host->env.arena, raw)).aux ? ct_ast_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(ct_host->env.arena, raw)).num)) : (*ct_ast_Arena_node(ct_host->env.arena, raw)).text);
     len = (int)(strlen(t));
     base = ct_host->gen.init->__emit_initops_vptr->strip_quals(ct_host->gen.init, type);
     if (strncmp(base, "struct ", 7) == 0)     {
@@ -4133,7 +4133,7 @@ static int ct_emit_EmitInline_emit_EmitInlineOps_em_field_fields(void *self, int
             }
         }
         if ((*ct_ast_Arena_node(ct_host->env.arena, c)).attr >= 0)         {
-            fprintf(ct_host->env.out, " %s", ct_ast_ct_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, c)).attr));
+            fprintf(ct_host->env.out, " %s", ct_ast_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, c)).attr));
         }
     }
     return 0;
@@ -4243,7 +4243,7 @@ static int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_decl_field(void *self
         fputs(" __attribute__((unused))", ct_host->env.out);
     }
     if ((*ct_ast_Arena_node(ct_host->env.arena, n)).attr >= 0)     {
-        fprintf(ct_host->env.out, " %s", ct_ast_ct_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, n)).attr));
+        fprintf(ct_host->env.out, " %s", ct_ast_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, n)).attr));
     }
     if (nk == N_DECL)     {
         int iv = (*ct_ast_Arena_node(ct_host->env.arena, n)).a;
@@ -4390,7 +4390,7 @@ static int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_field_bitfield(void *
         return (-1);
     }
     if ((*ct_ast_Arena_node(ct_host->env.arena, n)).attr >= 0)     {
-        fprintf(ct_host->env.out, " %s", ct_ast_ct_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, n)).attr));
+        fprintf(ct_host->env.out, " %s", ct_ast_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, n)).attr));
     }
     return 0;
 }
@@ -5060,7 +5060,7 @@ static int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_raw(void *self, int
     (void)(ct_host);
     (void)(nk);
     {
-        const char * rt = ((*ct_ast_Arena_node(ct_host->env.arena, n)).aux ? ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(ct_host->env.arena, n)).num)) : (*ct_ast_Arena_node(ct_host->env.arena, n)).text);
+        const char * rt = ((*ct_ast_Arena_node(ct_host->env.arena, n)).aux ? ct_ast_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(ct_host->env.arena, n)).num)) : (*ct_ast_Arena_node(ct_host->env.arena, n)).text);
         ct_emit_Emitter_emit_raw_c_text(ct_host, rt, (int)(strlen(rt)));
     }
     return 0;
@@ -5596,7 +5596,7 @@ static int ct_emit_EmitCall_emit_EmitCallOps_em_mc_aux6(void *self, int n) {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s'; import the mapping trait that declares '%s' or add an inherent '%s' method", rt, (*ct_ast_Arena_node(ct_host->env.arena, n)).text4, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2));
         }
         if (((ct_host->modes.freestanding && (*ct_host->modes.freestanding)) && (strcmp(rk, "char*") == 0)))         {
-            if (((((r >= 0) && ((*ct_ast_Arena_node(ct_host->env.arena, r)).kind == N_STR)) && ((*ct_ast_Arena_node(ct_host->env.arena, r)).aux == 0)) && (ct_ast_ct_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(ct_host->env.arena, r)).num))[0] != '\'')))             {
+            if (((((r >= 0) && ((*ct_ast_Arena_node(ct_host->env.arena, r)).kind == N_STR)) && ((*ct_ast_Arena_node(ct_host->env.arena, r)).aux == 0)) && (ct_ast_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(ct_host->env.arena, r)).num))[0] != '\'')))             {
                 return ct_host->__emit_emitops_vptr->fail_from_col(ct_host, r, (*ct_ast_Arena_node(ct_host->env.arena, r)).attr, "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build");
             }
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("'%s' is not available on 'char *' in a freestanding build: the built-in layer is not loaded", (*ct_ast_Arena_node(ct_host->env.arena, n)).text2));
@@ -6792,7 +6792,7 @@ static int ct_emit_EmitFunc_emit_EmitFuncOps_em_node_func(void *self, int n, int
                 }
             }
             if ((*ct_ast_Arena_node(ct_host->env.arena, c)).attr >= 0)             {
-                fprintf(ct_host->env.out, " %s", ct_ast_ct_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, c)).attr));
+                fprintf(ct_host->env.out, " %s", ct_ast_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, c)).attr));
             }
             first = 0;
             c = (*ct_ast_Arena_node(ct_host->env.arena, c)).next;
@@ -6803,7 +6803,7 @@ static int ct_emit_EmitFunc_emit_EmitFuncOps_em_node_func(void *self, int n, int
         fputs(") ", ct_host->env.out);
     }
     if ((*ct_ast_Arena_node(ct_host->env.arena, n)).attr >= 0)     {
-        fprintf(ct_host->env.out, "%s ", ct_ast_ct_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, n)).attr));
+        fprintf(ct_host->env.out, "%s ", ct_ast_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, n)).attr));
     }
     {
         int (*body_hook)(const char *, void *, int, int, int *, int) = emit_g_body_hook;
@@ -9800,7 +9800,7 @@ static int ct_emit_EmitSupport_emit_EmitSupportOps_em_expr_str(void *self, int n
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
-    const char * lit = ct_ast_ct_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, n)).num);
+    const char * lit = ct_ast_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, n)).num);
     if ((*ct_ast_Arena_node(ct_host->env.arena, n)).aux == 1)     {
         fprintf(ct_host->env.out, "((struct String){ (char *)ct_str_lit_%d.d,"" (int)(sizeof(ct_str_lit_%d.d) - 1) })", n, n);
         return 0;

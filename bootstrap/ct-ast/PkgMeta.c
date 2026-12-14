@@ -101,7 +101,7 @@ struct lex_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
 struct ast_Arena;
-struct ast_ct_StrPoolNs;
+struct ast_StrPoolNs;
 struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_DiagCodeNs;
@@ -274,11 +274,11 @@ struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
 struct grammar_StmtDefer;
-struct grammar_ct_StmtAgg;
-struct grammar_ct_StmtOwn;
-struct grammar_ct_StmtBrace;
-struct grammar_ct_StmtAssign;
-struct grammar_ct_StmtSpecial;
+struct grammar_StmtAgg;
+struct grammar_StmtOwn;
+struct grammar_StmtBrace;
+struct grammar_StmtAssign;
+struct grammar_StmtSpecial;
 struct grammar_StmtSlices;
 struct grammar_StmtWire;
 struct grammar_StmtJump;
@@ -341,7 +341,7 @@ struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
 struct build_UnitGraph;
-struct build_ct_UnitGraphNsRec;
+struct build_UnitGraphNsRec;
 struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
@@ -427,9 +427,9 @@ struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_TbState;
-struct tir_ct_TypeBuilder;
+struct tir_TypeBuilder;
 struct tir_ExprBuilder;
-struct tir_ct_StmtBuilder;
+struct tir_StmtBuilder;
 struct tir_BlockBuilder;
 struct tir_TBuilder;
 struct tir_TirEntry;
@@ -509,10 +509,10 @@ struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
-struct cli_ct_SourceScanNs;
+struct cli_SourceScanNs;
 struct cli_SourceScan;
-struct pkg_ct_PkgTextBufNs;
-struct pkg_ct_PkgTextNs;
+struct pkg_PkgTextBufNs;
+struct pkg_PkgTextNs;
 struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
@@ -525,13 +525,13 @@ struct pkg_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
-struct pkg_ct_PkgStoreNs;
-struct pkg_ct_PkgShaNs;
+struct pkg_PkgStoreNs;
+struct pkg_PkgShaNs;
 struct pkg_PkgStore;
 struct pkg_Sha256;
 struct pkg_ShaPaths;
-struct pkg_ct_PkgShaNsRec;
-struct pkg_ct_PkgStoreNsRec;
+struct pkg_PkgShaNsRec;
+struct pkg_PkgStoreNsRec;
 struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
@@ -592,7 +592,7 @@ int ct_pkg_PkgMetaNs_pkg_read_meta(const char * dir, const char * * cflags, cons
         return 0;
     }
     ok = 1;
-    while (ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f) == 1)     {
+    while (ct_pkg_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f) == 1)     {
         char * ls;
         char * le;
         char * eq;
@@ -637,7 +637,7 @@ int ct_pkg_PkgMetaNs_pkg_read_meta(const char * dir, const char * * cflags, cons
         kl = (size_t)((k - ls));
         vl = (size_t)((ve - v));
         if (((kl == 6) && (strncmp(ls, "cflags", 6) == 0)))         {
-            (*cflags) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn((&pkg_g_pkg), v, vl);
+            (*cflags) = ct_pkg_PkgTextBufNs_pkgo_text_dupn((&pkg_g_pkg), v, vl);
             if ((!(*cflags)))             {
                 ok = 0;
                 break;
@@ -645,7 +645,7 @@ int ct_pkg_PkgMetaNs_pkg_read_meta(const char * dir, const char * * cflags, cons
         }
         else         {
             if (((kl == 7) && (strncmp(ls, "ldflags", 7) == 0)))             {
-                (*ldflags) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn((&pkg_g_pkg), v, vl);
+                (*ldflags) = ct_pkg_PkgTextBufNs_pkgo_text_dupn((&pkg_g_pkg), v, vl);
                 if ((!(*ldflags)))                 {
                     ok = 0;
                     break;
@@ -653,7 +653,7 @@ int ct_pkg_PkgMetaNs_pkg_read_meta(const char * dir, const char * * cflags, cons
             }
             else             {
                 if (((kl == 8) && (strncmp(ls, "requires", 8) == 0)))                 {
-                    (*req) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn((&pkg_g_pkg), v, vl);
+                    (*req) = ct_pkg_PkgTextBufNs_pkgo_text_dupn((&pkg_g_pkg), v, vl);
                     if ((!(*req)))                     {
                         ok = 0;
                         break;
@@ -684,7 +684,7 @@ int ct_pkg_PkgMetaNs_pkg_read_identity(const char * dir, const char * * publishe
     if ((!f))     {
         return (-1);
     }
-    while (ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f) == 1)     {
+    while (ct_pkg_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f) == 1)     {
         char * ls;
         char * eq;
         char * v;
@@ -716,7 +716,7 @@ int ct_pkg_PkgMetaNs_pkg_read_identity(const char * dir, const char * * publishe
         }
         kl = (size_t)((eq - ls));
         if (((kl == 9) && (strncmp(ls, "publisher", 9) == 0)))         {
-            (*publisher) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn((&pkg_g_pkg), v, vl);
+            (*publisher) = ct_pkg_PkgTextBufNs_pkgo_text_dupn((&pkg_g_pkg), v, vl);
             if ((!(*publisher)))             {
                 fclose(f);
                 return (-1);
@@ -724,7 +724,7 @@ int ct_pkg_PkgMetaNs_pkg_read_identity(const char * dir, const char * * publishe
         }
         else         {
             if (((kl == 7) && (strncmp(ls, "ns-root", 7) == 0)))             {
-                (*nsroot) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn((&pkg_g_pkg), v, vl);
+                (*nsroot) = ct_pkg_PkgTextBufNs_pkgo_text_dupn((&pkg_g_pkg), v, vl);
                 if ((!(*nsroot)))                 {
                     fclose(f);
                     return (-1);
@@ -734,7 +734,7 @@ int ct_pkg_PkgMetaNs_pkg_read_identity(const char * dir, const char * * publishe
     }
     fclose(f);
     if ((!(*nsroot)))     {
-        (*nsroot) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), "");
+        (*nsroot) = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), "");
     }
     return ((*nsroot) ? 0 : (-1));
 }
@@ -1040,7 +1040,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_read_manifest(struct pkg_Pkg * self_, const char 
     }
     deps->n = 0;
     ok = 1;
-    while (ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets(self_, (&line), (&linecap), f) == 1)     {
+    while (ct_pkg_PkgTextBufNs_pkgo_text_fgets(self_, (&line), (&linecap), f) == 1)     {
         char * ls;
         char * le;
         char * eq;
@@ -1085,7 +1085,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_read_manifest(struct pkg_Pkg * self_, const char 
         kl = (size_t)((k - ls));
         vl = (size_t)((ve - v));
         if (((kl == 4) && (strncmp(ls, "name", 4) == 0)))         {
-            (*name) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn(self_, v, vl);
+            (*name) = ct_pkg_PkgTextBufNs_pkgo_text_dupn(self_, v, vl);
             if ((!(*name)))             {
                 ok = 0;
                 break;
@@ -1093,7 +1093,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_read_manifest(struct pkg_Pkg * self_, const char 
         }
         else         {
             if (((kl == 7) && (strncmp(ls, "version", 7) == 0)))             {
-                (*ver) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn(self_, v, vl);
+                (*ver) = ct_pkg_PkgTextBufNs_pkgo_text_dupn(self_, v, vl);
                 if ((!(*ver)))                 {
                     ok = 0;
                     break;
@@ -1250,7 +1250,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_range_match(struct pkg_Pkg * self_, const char * 
         if (((vl == 1) && (q[0] == '*')))         {
             continue;
         }
-        verstr = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn(self_, q, vl);
+        verstr = ct_pkg_PkgTextBufNs_pkgo_text_dupn(self_, q, vl);
         if ((!verstr))         {
             return 0;
         }
@@ -1316,9 +1316,9 @@ int ct_pkg_PkgMetaIndexNs_pkg_index_lookup(const char * index, const char * name
     char * bestmsg;
     int linecap;
     int bestmsgcap;
-    char * ambb = ct_pkg_ct_PkgTextBufNs_pkgo_row((&pkg_g_pkg));
-    char * bestpub = ct_pkg_ct_PkgTextBufNs_pkgo_row((&pkg_g_pkg));
-    char * bestver = ct_pkg_ct_PkgTextBufNs_pkgo_row((&pkg_g_pkg));
+    char * ambb = ct_pkg_PkgTextBufNs_pkgo_row((&pkg_g_pkg));
+    char * bestpub = ct_pkg_PkgTextBufNs_pkgo_row((&pkg_g_pkg));
+    char * bestver = ct_pkg_PkgTextBufNs_pkgo_row((&pkg_g_pkg));
     const char * bestkind;
     const char * ip;
     const char * slash;
@@ -1367,7 +1367,7 @@ int ct_pkg_PkgMetaIndexNs_pkg_index_lookup(const char * index, const char * name
     bad = 0;
     amb = 0;
     ambb[0] = 0;
-    while ((fr = ct_pkg_ct_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_PkgTextBufNs_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * tok[8];
         const char * publisher;
         const char * rurl;
@@ -1444,7 +1444,7 @@ int ct_pkg_PkgMetaIndexNs_pkg_index_lookup(const char * index, const char * name
                 best_legacy = legacy;
                 best_line = lineno;
                 if ((!legacy))                 {
-                    if (((ct_pkg_ct_PkgTextBufNs_pkgo_text_begin((&pkg_g_pkg), url, ucap) != 0) || (ct_pkg_ct_PkgTextBufNs_pkgo_text_cat((&pkg_g_pkg), url, ucap, rurl) != 0)))                     {
+                    if (((ct_pkg_PkgTextBufNs_pkgo_text_begin((&pkg_g_pkg), url, ucap) != 0) || (ct_pkg_PkgTextBufNs_pkgo_text_cat((&pkg_g_pkg), url, ucap, rurl) != 0)))                     {
                         return (-1);
                     }
                     snprintf(tag, tcap, "%s", rtag);
@@ -1526,13 +1526,13 @@ int ct_pkg_PkgMetaIndexNs_pkgo_split_spec(struct pkg_Pkg * self_, const char * s
         }
     }
     if ((!at))     {
-        (*path) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(self_, spec);
-        (*range) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(self_, "");
+        (*path) = ct_pkg_PkgTextBufNs_pkgo_text_dup(self_, spec);
+        (*range) = ct_pkg_PkgTextBufNs_pkgo_text_dup(self_, "");
         return (((*path) && (*range)) ? 0 : (-1));
     }
     n = (size_t)((at - spec));
-    (*path) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dupn(self_, spec, n);
-    (*range) = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(self_, (at + 1));
+    (*path) = ct_pkg_PkgTextBufNs_pkgo_text_dupn(self_, spec, n);
+    (*range) = ct_pkg_PkgTextBufNs_pkgo_text_dup(self_, (at + 1));
     return (((*path) && (*range)) ? 0 : (-1));
 }
 
@@ -1553,13 +1553,13 @@ int ct_pkg_PkgMetaIndexNs_pkgo_git_url(struct pkg_Pkg * self_, const char * spec
     const char * reg;
     (void)(self_);
     if (strstr(spec, "://"))     {
-        if (ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_, url, ucap) != 0)         {
+        if (ct_pkg_PkgTextBufNs_pkgo_text_begin(self_, url, ucap) != 0)         {
             return (-1);
         }
-        return ct_pkg_ct_PkgTextBufNs_pkgo_text_cat(self_, url, ucap, spec);
+        return ct_pkg_PkgTextBufNs_pkgo_text_cat(self_, url, ucap, spec);
     }
     if (strchr(spec, '/'))     {
-        if (ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_, url, ucap) != 0)         {
+        if (ct_pkg_PkgTextBufNs_pkgo_text_begin(self_, url, ucap) != 0)         {
             return (-1);
         }
         return ct_pkg_pkg_text_printf(self_, url, ucap, "https://%s", spec);
@@ -1568,7 +1568,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_git_url(struct pkg_Pkg * self_, const char * spec
     if (((!reg) || (!reg[0])))     {
         reg = "https://github.com/ct-pkg";
     }
-    if (ct_pkg_ct_PkgTextBufNs_pkgo_text_begin(self_, url, ucap) != 0)     {
+    if (ct_pkg_PkgTextBufNs_pkgo_text_begin(self_, url, ucap) != 0)     {
         return (-1);
     }
     return ct_pkg_pkg_text_printf(self_, url, ucap, "%s/%s", reg, spec);
@@ -1618,11 +1618,11 @@ int ct_pkg_PkgMetaIndexNs_pkgo_dep_name(struct pkg_Pkg * self_, const char * spe
         return ct_pkg_PkgMetaIndexNs_pkgo_git_name(self_, path, name, cap);
     }
     if (strncmp(path, "file://", 7) == 0)     {
-        full = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(self_, (path + 7));
+        full = ct_pkg_PkgTextBufNs_pkgo_text_dup(self_, (path + 7));
     }
     else     {
         if (path[0] == '/')         {
-            full = ct_pkg_ct_PkgTextBufNs_pkgo_text_dup(self_, path);
+            full = ct_pkg_PkgTextBufNs_pkgo_text_dup(self_, path);
         }
         else         {
             full = ct_pkg_pkg_pathf(self_, "./%s", path);
