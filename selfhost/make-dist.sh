@@ -184,7 +184,18 @@ rm -f "$tarfile" "$tarfile.sha256"
 # about on extraction; the artefact carries none when built there.
 tarflags=
 [ "$(uname -s)" = "Darwin" ] && tarflags=--no-xattrs
-( cd "$pkg" && COPYFILE_DISABLE=1 tar $tarflags -czf "$tarfile" -T "$work/tar.list" ) || exit 1
+# CI-22: with SOURCE_DATE_EPOCH set, a GNU-tar host packages reproducibly --
+# member mtimes, ownership and the gzip header are normalised, so two builds
+# of the same tree agree byte for byte and a rebuild after a later checkout
+# still matches. Without GNU tar (local bsdtar dev runs) the old path stands;
+# the published artefact is always built on the Linux runner.
+if [ -n "${SOURCE_DATE_EPOCH:-}" ] && tar --version 2>/dev/null | head -1 | grep -qi 'gnu tar'; then
+    ( cd "$pkg" && tar --format=gnu --numeric-owner --owner=0 --group=0 \
+        --mtime="@${SOURCE_DATE_EPOCH}" --use-compress-program='gzip -n' \
+        --file "$tarfile" -T "$work/tar.list" ) || exit 1
+else
+    ( cd "$pkg" && COPYFILE_DISABLE=1 tar $tarflags -czf "$tarfile" -T "$work/tar.list" ) || exit 1
+fi
 ( cd "$out" && { command -v sha256sum >/dev/null 2>&1 && sha256sum ct-linux-x64.tar.gz \
     || shasum -a 256 ct-linux-x64.tar.gz; } >ct-linux-x64.tar.gz.sha256 ) || exit 1
 echo "artefact: $tarfile"

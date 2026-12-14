@@ -187,6 +187,8 @@ jobs:
           bash test/gates/sh193_g1_negative.sh
           # S7-01 / D-099: OO subsection wiring + injection negatives
           bash test/gates/s701_oo_negative.sh
+          # CI-22 / P1: release pipeline must run the audited producers
+          bash test/gates/ci22_release_negative.sh
       - name: hard gates
         run: |
           set -o pipefail

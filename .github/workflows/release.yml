@@ -15,6 +15,16 @@ name: release
 #     PUBLISH_TAGS (default v1.2.1,v1.2.2,v1.2.3,v1.2.4) cut a GitHub Release. Other patch
 #     tags are tag-only and skip `publish`, so a missing signing key cannot turn
 #     every tag push red.
+#
+# CI-22 (P1, window 12-15..17): the artefact is no longer a raw `tar ct ctc`.
+#   * the seed is verified with gate 13 (check-seed) before anything compiles;
+#   * the binary tarball comes from selfhost/make-dist.sh (ct + ctc + licences
+#     + lib/core), never a glob compile or a bare tar step here;
+#   * selfhost/check-dist-install.sh --require runs in the build job, so what
+#     CI gates is byte-for-byte what publish uploads;
+#   * SOURCE_DATE_EPOCH (the tag commit date) makes the packaging reproducible;
+#   * build provenance is attested (SLSA) over the dist artefacts.
+#   Negatives: test/gates/ci22_release_negative.sh (registered in ci.yml).
 on:
   push:
     tags:
@@ -38,6 +48,11 @@ jobs:
     name: ct-linux-x64 (build)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # CI-22: id-token:write is only for the SLSA provenance attestation;
+    # repository contents stay read-only in this job (SEC-16 split holds).
+    permissions:
+      contents: read
+      id-token: write
     outputs:
       digest: ${{ steps.package.outputs.digest }}
       sums: ${{ steps.package.outputs.sums }}
@@ -48,10 +63,22 @@ jobs:
           ref: ${{ inputs.tag || github.ref_name }}
           fetch-depth: 0
 
-      - name: Build static ct from the frozen seed
+      - name: Verify the seed (gate 13, CI-22)
         run: |
           set -eu
-          cc -O2 -std=c99 -D_DEFAULT_SOURCE -static -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o ct
+          bash selfhost/check-seed.sh
+
+      - name: Build the dist artefact through make-dist
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -eu
+          epoch=$(git log -1 --format=%ct "$TAG")
+          echo "SOURCE_DATE_EPOCH=$epoch (tag commit date)"
+          SOURCE_DATE_EPOCH=$epoch bash selfhost/make-dist.sh --out dist
+          # The version and smoke steps read ./ct: take it out of the very
+          # artefact publish will upload, not a second, ungated build.
+          tar -xzf dist/ct-linux-x64.tar.gz ct ctc
           file ct
           file ct | grep -Eq 'ELF 64-bit.*x86-64' || {
             echo "release: not an ELF 64-bit x86-64 binary" >&2; exit 1; }
@@ -81,19 +108,21 @@ jobs:
           grep -qx '4 4' "$work/p52.out"
           echo "smoke: OK"
 
-      - name: Package ct-linux-x64 and the source tarball
+      - name: Gate the artefact (dist-install --require, CI-22)
+        run: |
+          set -eu
+          sh selfhost/check-dist-install.sh --require
+
+      - name: Source tarball, checksums, attestation inputs
         id: package
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -eu
-          rm -rf dist pkg
-          mkdir -p pkg dist
-          cp ct pkg/ct
-          chmod +x pkg/ct
-          ln -s ct pkg/ctc
-          ( cd pkg && COPYFILE_DISABLE=1 tar -czf ../dist/ct-linux-x64.tar.gz ct ctc )
-          ( cd dist && sha256sum ct-linux-x64.tar.gz > ct-linux-x64.tar.gz.sha256 )
+          # CI-22: dist/ct-linux-x64.tar.gz(.sha256) come from make-dist; this
+          # job no longer tars the binary itself.
+          test -s dist/ct-linux-x64.tar.gz || {
+            echo "release: make-dist wrote no artefact" >&2; exit 1; }
           # The installer verifies the bytes it unpacks, so the source archive
           # is built here with a stable prefix instead of relying on the
           # on-demand archive endpoint.
@@ -110,6 +139,13 @@ jobs:
           tar -tzf dist/ct-linux-x64.tar.gz
           tar -tzf "dist/ct-src-$TAG.tar.gz" | head -1
           file ct
+
+      - name: Attest build provenance (SLSA, CI-22)
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: |
+            dist/ct-linux-x64.tar.gz
+            dist/ct-src-*.tar.gz
 
       - name: Upload build artefacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
