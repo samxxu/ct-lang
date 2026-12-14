@@ -90,7 +90,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S5.5-01～S5.5-03：done（批次代码）；S5.5-04：done（REV `review-p42` PASS 2026-12-13，R3）；**S5.5 已收口，S6 可开工**；
 - S6：S6-01/S6-02 done（`0c7d98a02`）；**S6-03 done**（B6a 两条全关：① AmalgamTrim 死字段删除 type-cap 16→14；② OwnDecl→OwnHost 合并 17 方法/215 调用面/账本清零，`64b01da2f`，合并终链 1895/1→p88 重钉 188462 后 9/0）；S6-04 **done**（[复核报告](../reviews/2026-12-14-oo-s6-04-abi-rev.md)：abi_adapter 51/0、p73 OK、ff4 终链 1895/1→p88 重钉 188462 后 9/0、seed 两轮逐字节；**S6 全面收口**）；
 - SH-182：**三批全关闭**——批① inherent/模板 N_METHOD 前登记（`d50ccf354`）；批② 复验不存在独立缺口（五形态矩阵，正例钉固）；批③ static-call 接收者四钩物化 + `<` 模板守卫（`1d9fc161d`+`c28604a2c`+seed `adabf34c4`），双探针 `sh182_inherent_selfrec`/`sh182_static_recv` 均已注册 check-ast 硬段；待 REV 复核转 verified；
-- S7：未开工——③ 已入库，`s3/s6-static-on-host` 偏离收敛（27 static→instance）解锁，为 S7-01/S7-02 首项；
+- S7：**进行中**——偏离收敛主体完成：S7 子批1 ExprTypesHost 5 个 ck_*（`6f33ba720`）、子批2 Parser 16 个 ct_parse_* + 55 外部调用入口绑定（`d8edc505f`）、seed 重签（`b231fd011`）、p88 终钉 188510（合并态全链 1897/1→单跑 9/0）；SH-210 立案（链式接收者 AST/LIR parity）；S7-04 清单建档（25 单例基线）。余量：S7-01 CI 接入、S7-02 三容量拆分（Parser 38/LowerSession 160/PkgInstall 16）、S7-03/04 收口；
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
 - LANG-63/67/70/71：verified。
 

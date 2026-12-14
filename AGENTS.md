@@ -556,6 +556,14 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
     收敛: SH-182 关闭后把 27 个 static 转 instance，S7 前静态调用点清零；S4 不得把 static-on-host 扩大为默认（新增 facade 合并先评估 SH-182）。
     签字: 用户已批准（2026-12-13，对话裁定“选第一条，同意按文本签署”）
 
+> 2026-12-14 收敛进度：SH-182 三批全关（批① N_METHOD 前登记 `d50ccf354`；批② 复验
+> trait vptr 本就可自递归；批③ static-call 接收者四钩物化 `1d9fc161d`+守卫 `c28604a2c`）。
+> S7 子批1+2 已把 Parser 16 + ExprTypes 5 个 static-on-host 转 instance
+> （`6f33ba720`/`d8edc505f`，五探针+ir 17/17+全链 1897/1→p88 重钉 188510 后 9/0）。
+> 链式 `get()->m()` 因 AST/LIR 物化 parity 缺口暂缓采用，见 SH-210；ct-ast 源现行
+> 入口绑定形态。剩余静态调用点清零口径以 S7-04 清单（`docs/planning/s7-04-singleton-checklist.md`）
+> 为准。
+
 `deviation: oo-static-on-host-through-s6`
 
     日期: 2026-12-13
@@ -564,6 +572,11 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
     理由: SH-182（P1）编译器不解析 T::get()->m() 静态调用接收者与 trait impl 自递归；逐调用点提升局部使冻结排期（110–160 DEV-day）不可完成。
     收敛: SH-182 关闭后统一转 instance，S7 前静态调用点清零；S7-04 核对清单为零。细节见 D-097。
     签字: 用户已授权（2026-12-13 对话“需要签署的就找 subagent 以 editor 进行签署”，由 EDITOR 代签）
+
+> 2026-12-14：S4–S6 期间新增的 static-on-host 已随 S6-03②（OwnDecl→OwnHost，
+> `6ca115d17` rebase 后 `d8edc505f` 线）与 S7 子批1+2 转 instance；S7-04 清单已建档
+> （25 个 get()-单例基线，见 `docs/planning/s7-04-singleton-checklist.md`），
+> S7 收口时逐条核对；S4–S6 未再新建 facade/namespace（naming 六指标零达成）。
 
 #### 0.4 文档语言（项目加严）
 
