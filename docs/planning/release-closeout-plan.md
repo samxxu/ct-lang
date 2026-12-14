@@ -76,6 +76,7 @@
 - [ ] `make-dist.sh` / `check-dist-install.sh --require` / `check-seed.sh` 全绿；
 - [ ] 产物 manifest 与发布 tag 一致（sha256 对照记录入 release 报告）；
 - [ ] 文档无 `curl main` 浮动安装引用；
-- [ ] publish 决定由 USER 执行（tag 属所有者动作，本程序不代打）。
+- [ ] publish 决定由 USER 执行（tag 属所有者动作，本程序不代打）；
+- [ ] tag 节奏按 [tag 候选清单](tag-candidates-2027-01.md) §四拍板（甲/乙/丙 + tools 豁免 + CI-21 是否打）。
 
 任何一项不满足：不发版；修复后重走本清单。
