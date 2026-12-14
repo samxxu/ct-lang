@@ -5428,6 +5428,13 @@ impl EmitCallTailOps for EmitCallTail {
         int c2;
     const char *base;
     int si;
+    /* SH-210: once the hoist pass names this static call (`text3`), every
+       later emission reads the temporary, exactly like the aux-9 receiver.
+       The declaration's own raw emission is exempted through fails.raw_call. */
+    if ((*ct_host->env.arena->node(n)).text3[0] && n != ct_host->fails.raw_call) {
+        fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
+        return 0;
+    }
     base = (*ct_host->env.arena->node(n)).text;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
     struct AdtTable *w11_adt_432 = ct_host->env.sym->adt();

@@ -40,4 +40,22 @@ AST 路径内联接收者调用，LIR 路径物化为 `_ct_tmpN`——26 个站�
 ## 验收
 
 - `bash test/ir/run.sh` 17/17（含链式形态进 ct-ast 源后）；
-- 复现夹具：`test/ast/sh182_static_recv.sh` 增补 `--ir=on` 字节对照断言。
+- 复现夹具：`test/ast/sh182_static_recv.sh` 增补字节对照断言（口径修正：
+  单文件路径默认即 LIR，oracle 是 `CT_LIR=0`，不是 `--ir=on` 打印开关）。
+
+## 处置（DEV，2026-12-14）
+
+- 根因：`emit/EmitWriters.h.ct` 的 `em_mc_aux11`（静态方法调用发射器）缺
+  `em_mc_aux9` :5355 同款的 text3 具名短路——hoist 扫描给接收者命名后，
+  外层调用点 `emit_expr(receiver)` 经 aux 11 分派**早于** :4998 的通用短路，
+  把 `ct_P_get()` 原样内联重发：`_ct_tmp0` 被声明却不用（unused-variable），
+  静态调用**求值两次**。不是格式差异，是 AST 预言机路径的求值语义缺陷。
+- 修复：`em_mc_aux11` 头部补 `text3 && n != fails.raw_call` 短路（发射具名
+  临时量），与 Phase 31 O3 / SH-110 不变式对齐；`emit_hoists` 声明自身的
+  原始发射由 `fails.raw_call` 豁免，行为不变。
+- 红绿：红提交 `test(ast): sh210 红`（baseline `6a1582b63`，
+  `rc=1, "FAIL SH-210 AST path diverges from LIR"`）；实现提交后
+  `sh test/ast/sh182_static_recv.sh <ct-ast>` 2/2 OK，
+  r2 夹具 `CT_LIR=0` 与默认产物 `diff` 逐字节一致。
+- 全链（seed 两轮 / check-ast / test/ir）在收口批贴原始输出；本卡随 v1.7.12
+  fix 入库，待 REV 复核转 verified。
