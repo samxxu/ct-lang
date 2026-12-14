@@ -88,7 +88,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S4-01～S4-03：done（批次代码）；S4-04：done（REV `review-p42` PASS 2026-12-13，R2）；**S4 已收口**；
 - S5-01～S5-04：done（S5-04 REV `review-p42` PASS 2026-12-13）；**S5 已收口**；S5.5 R3 已把 owner 表按宽扫更新为 147（替代原 119 行证据）；
 - S5.5-01～S5.5-03：done（批次代码）；S5.5-04：done（REV `review-p42` PASS 2026-12-13，R3）；**S5.5 已收口，S6 可开工**；
-- S6：S6-01/S6-02 done（`0c7d98a02`）；**S6-03 done**（B6a 两条全关：① AmalgamTrim 死字段删除 type-cap 16→14；② OwnDecl→OwnHost 合并 17 方法/215 调用面/账本清零，`64b01da2f`，合并终链 1895/1→p88 重钉 188462 后 9/0）；S6-04 未开工（REV ABI 回归，判据 p73/abi_adapter 已在 check-ast 自动化）；
+- S6：S6-01/S6-02 done（`0c7d98a02`）；**S6-03 done**（B6a 两条全关：① AmalgamTrim 死字段删除 type-cap 16→14；② OwnDecl→OwnHost 合并 17 方法/215 调用面/账本清零，`64b01da2f`，合并终链 1895/1→p88 重钉 188462 后 9/0）；S6-04 **done**（[复核报告](../reviews/2026-12-14-oo-s6-04-abi-rev.md)：abi_adapter 51/0、p73 OK、ff4 终链 1895/1→p88 重钉 188462 后 9/0、seed 两轮逐字节；**S6 全面收口**）；
 - SH-182：**三批全关闭**——批① inherent/模板 N_METHOD 前登记（`d50ccf354`）；批② 复验不存在独立缺口（五形态矩阵，正例钉固）；批③ static-call 接收者四钩物化 + `<` 模板守卫（`1d9fc161d`+`c28604a2c`+seed `adabf34c4`），双探针 `sh182_inherent_selfrec`/`sh182_static_recv` 均已注册 check-ast 硬段；待 REV 复核转 verified；
 - S7：未开工——③ 已入库，`s3/s6-static-on-host` 偏离收敛（27 static→instance）解锁，为 S7-01/S7-02 首项；
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
@@ -146,7 +146,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 | S6-01 | `ct_[a-z]` 清理 | DEV | **done**（2026-12-14）：`3059f355a` 归零 + 二～二十九批 + `0c7d98a02` 终批；`check-naming --check` ct_lower=0 |
 | S6-02 | `ct_[A-Z]` 清理 | DEV | **done**（2026-12-14）：`0c7d98a02` 终批 DiagCfg/EmitClosureHost 落地；ct_upper=0、ct_unique=0、target 两项 0 |
 | S6-03 | B6a AmalgamTrim/OwnDecl | DEV | **done**（2026-12-14 两条关闭；见 §7） |
-| S6-04 | C ABI 回归 | REV | 源名/C 名分离 |
+| S6-04 | C ABI 回归 | REV | **done**（[rev](../reviews/2026-12-14-oo-s6-04-abi-rev.md)，EDITOR 复签） |
 
 ## 14 S7 门禁（06-28～07-10）
 
