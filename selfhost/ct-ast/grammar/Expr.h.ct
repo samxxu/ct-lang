@@ -4225,7 +4225,7 @@ impl ExprPostfixOps for ExprPostfix {
                compile default path judges it through the assignment
                class gate; `--types` / `build` are unchanged. */
             if ((h_expr->modes.types_mode && *h_expr->modes.types_mode)
-                || diag::ct_DiagCfg::class_assign()) {
+                || diag::DiagCfg::class_assign()) {
                 grammar::TypeChkNs::chk_pos_set(&h_expr->slices.static_type->pos, source::PosNs::new(dl, dc), 0);
                 struct Scope *w11_scope_248 = h_expr->wire.sym->scope();
                 if (grammar::TypeChkNs::chk_assignable(w11_scope_248->var_at(mvi)->type, rty, 0, 8) != 0)
@@ -5266,7 +5266,7 @@ impl ExprMemberOps for ExprPostfix {
                            default path through the container class gate;
                            `--types` / `build` keep the whole-B switch. */
                         if ((h_expr->modes.types_mode && *h_expr->modes.types_mode)
-                            || diag::ct_DiagCfg::class_container()) {
+                            || diag::DiagCfg::class_container()) {
                             if (grammar::TypeChkNs::chk_mcall_args(ibase, fname, args) != 0)
                                 return -1;
                         }

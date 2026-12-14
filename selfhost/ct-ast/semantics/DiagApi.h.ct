@@ -84,7 +84,7 @@ pub static int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
 impl DiagApiNs {
 pub static int diagapi_emit(int json, int to_stderr)
 {
-    return diag::ct_DiagCfg::emit_all(json, to_stderr);
+    return diag::DiagCfg::emit_all(json, to_stderr);
 }
 }
 
@@ -105,34 +105,34 @@ pub static int diagapi_nwarn(void)
 impl DiagApiNs {
 pub static int diagapi_leaks_failed(void)
 {
-    return diag::ct_DiagCfg::leaks_failed();
+    return diag::DiagCfg::leaks_failed();
 }
 }
 
 impl DiagApiNs {
 pub static void diagapi_set_codes(int on)
 {
-    diag::ct_DiagCfg::codes(on);
+    diag::DiagCfg::codes(on);
 }
 }
 
 impl DiagApiNs {
 pub static void diagapi_set_leaks_error(int on)
 {
-    diag::ct_DiagCfg::leaks_error(on);
+    diag::DiagCfg::leaks_error(on);
 }
 }
 
 impl DiagApiNs {
 pub static void diagapi_set_strict(int on)
 {
-    diag::ct_DiagCfg::strict(on);
+    diag::DiagCfg::strict(on);
 }
 }
 
 impl DiagApiNs {
 pub static void diagapi_set_types_level(int on)
 {
-    diag::ct_DiagCfg::types_level(on);
+    diag::DiagCfg::types_level(on);
 }
 }

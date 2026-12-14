@@ -235,7 +235,7 @@ struct diag_Diag;
 struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
-struct diag_ct_DiagCfg;
+struct diag_DiagCfg;
 struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
 struct grammar_PsMemProbe;
@@ -451,7 +451,7 @@ struct emit_EmitControl;
 struct emit_EmitStmtMisc;
 struct emit_EmitMatch;
 struct emit_EmitRecipe;
-struct emit_ct_EmitClosure;
+struct emit_EmitClosureHost;
 struct emit_EmitNode;
 struct emit_EmitSupport;
 struct emit_EmitSlices;
@@ -686,7 +686,7 @@ const struct emit_EmitControlOps_vtbl ct_emit_EmitControl_emit_EmitControlOps_vt
 const struct emit_EmitStmtMiscOps_vtbl ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_vtable;
 const struct emit_EmitMatchOps_vtbl ct_emit_EmitMatch_emit_EmitMatchOps_vtable;
 const struct emit_EmitRecipeOps_vtbl ct_emit_EmitRecipe_emit_EmitRecipeOps_vtable;
-const struct emit_EmitClosureOps_vtbl ct_emit_ct_EmitClosure_emit_EmitClosureOps_vtable;
+const struct emit_EmitClosureOps_vtbl ct_emit_EmitClosureHost_emit_EmitClosureOps_vtable;
 const struct emit_EmitNodeOps_vtbl ct_emit_EmitNode_emit_EmitNodeOps_vtable;
 const struct emit_EmitSupportOps_vtbl ct_emit_EmitSupport_emit_EmitSupportOps_vtable;
 const struct emit_EmitBufOps_vtbl ct_emit_EmitBuf_emit_EmitBufOps_vtable;
@@ -747,7 +747,7 @@ static struct emit_EmitControl emit_g_control = { .__emit_emitcontrolops_vptr = 
 static struct emit_EmitStmtMisc emit_g_misc = { .__emit_emitstmtmiscops_vptr = &ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_vtable };
 static struct emit_EmitMatch emit_g_match = { .__emit_emitmatchops_vptr = &ct_emit_EmitMatch_emit_EmitMatchOps_vtable };
 static struct emit_EmitRecipe emit_g_recipe = { .__emit_emitrecipeops_vptr = &ct_emit_EmitRecipe_emit_EmitRecipeOps_vtable };
-static struct emit_ct_EmitClosure emit_g_closure = { .__emit_emitclosureops_vptr = &ct_emit_ct_EmitClosure_emit_EmitClosureOps_vtable };
+static struct emit_EmitClosureHost emit_g_closure = { .__emit_emitclosureops_vptr = &ct_emit_EmitClosureHost_emit_EmitClosureOps_vtable };
 static struct emit_EmitNode emit_g_node = { .__emit_emitnodeops_vptr = &ct_emit_EmitNode_emit_EmitNodeOps_vtable };
 static struct emit_EmitSupport emit_g_support = { .__emit_emitsupportops_vptr = &ct_emit_EmitSupport_emit_EmitSupportOps_vtable };
 static struct semantics_OwnHost emit_g_own_host;
@@ -9171,8 +9171,8 @@ const struct emit_EmitRecipeOps_vtbl ct_emit_EmitRecipe_emit_EmitRecipeOps_vtabl
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8347 */
-static int ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_arg(void *self, int n) {
-    struct emit_ct_EmitClosure *_self = self;
+static int ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_arg(void *self, int n) {
+    struct emit_EmitClosureHost *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     if (emit_g_slices.closure->__emit_emitclosureops_vptr->emit_closure_fn(emit_g_slices.closure, n) != 0)     {
@@ -9183,8 +9183,8 @@ static int ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_arg(void *sel
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8355 */
-static int ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_decl(void *self, int n) {
-    struct emit_ct_EmitClosure *_self = self;
+static int ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_decl(void *self, int n) {
+    struct emit_EmitClosureHost *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int ci = (*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).num;
@@ -9206,8 +9206,8 @@ static int ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_decl(void *se
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8376 */
-static int ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_env(void *self, int n) {
-    struct emit_ct_EmitClosure *_self = self;
+static int ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_env(void *self, int n) {
+    struct emit_EmitClosureHost *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int ci = (*ct_ast_Arena_node(ct_host->env.arena, n)).num;
@@ -9220,8 +9220,8 @@ static int ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_env(void *sel
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8387 */
-static int ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_fn(void *self, int n) {
-    struct emit_ct_EmitClosure *_self = self;
+static int ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_fn(void *self, int n) {
+    struct emit_EmitClosureHost *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int ci = (*ct_ast_Arena_node(ct_host->env.arena, n)).num;
@@ -9230,8 +9230,8 @@ static int ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_fn(void *self
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8396 */
-static int ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_values(void *self, int ci) {
-    struct emit_ct_EmitClosure *_self = self;
+static int ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_values(void *self, int ci) {
+    struct emit_EmitClosureHost *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     struct symbols_Closure * c = (&ct_symbols_Symbols_scope(ct_host->env.sym)->closures[ci]);
@@ -9268,12 +9268,12 @@ static int ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_values(void *
     return 0;
 }
 
-const struct emit_EmitClosureOps_vtbl ct_emit_ct_EmitClosure_emit_EmitClosureOps_vtable = {
-    .emit_closure_arg = ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_arg,
-    .emit_closure_decl = ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_decl,
-    .emit_closure_env = ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_env,
-    .emit_closure_fn = ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_fn,
-    .emit_closure_values = ct_emit_ct_EmitClosure_emit_EmitClosureOps_emit_closure_values
+const struct emit_EmitClosureOps_vtbl ct_emit_EmitClosureHost_emit_EmitClosureOps_vtable = {
+    .emit_closure_arg = ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_arg,
+    .emit_closure_decl = ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_decl,
+    .emit_closure_env = ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_env,
+    .emit_closure_fn = ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_fn,
+    .emit_closure_values = ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_values
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8430 */

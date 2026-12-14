@@ -158,6 +158,6 @@ C 名映射：EmitRecipe -> EmitRecipe。
 为什么是它：EmitSlices 的职责单一，放在 Emitter 下可共享发射上下文。
 为什么不是更简单写法：为每行建独立对象会复制 writer/错误状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
-结构后果：字段保持：struct EmitHoist *hoist; struct EmitCond *cond; struct EmitInit *init; struct EmitExpr *expr; struct EmitArgTemp *argtemp; struct EmitInline *inl; struct EmitExprKind *exprkind; struct EmitCall *call; struct EmitCallTail *calltail; struct EmitTry *try; struct EmitStmtDecl *stmtdecl; struct EmitFunc *func; struct EmitControl *control; struct EmitStmtMisc *misc; struct EmitMatch *match; struct EmitRecipe *recipe; struct ct_EmitClosure *closure; struct EmitNode *node; struct EmitSupport *support。
+结构后果：字段保持：struct EmitHoist *hoist; struct EmitCond *cond; struct EmitInit *init; struct EmitExpr *expr; struct EmitArgTemp *argtemp; struct EmitInline *inl; struct EmitExprKind *exprkind; struct EmitCall *call; struct EmitCallTail *calltail; struct EmitTry *try; struct EmitStmtDecl *stmtdecl; struct EmitFunc *func; struct EmitControl *control; struct EmitStmtMisc *misc; struct EmitMatch *match; struct EmitRecipe *recipe; struct EmitClosureHost *closure; struct EmitNode *node; struct EmitSupport *support。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
 C 名映射：EmitSlices -> EmitSlices。

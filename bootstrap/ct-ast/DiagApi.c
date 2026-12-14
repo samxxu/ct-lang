@@ -104,7 +104,7 @@ struct diag_Diag;
 struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
-struct diag_ct_DiagCfg;
+struct diag_DiagCfg;
 struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
 struct grammar_PsMemProbe;
@@ -320,7 +320,7 @@ struct emit_EmitControl;
 struct emit_EmitStmtMisc;
 struct emit_EmitMatch;
 struct emit_EmitRecipe;
-struct emit_ct_EmitClosure;
+struct emit_EmitClosureHost;
 struct emit_EmitNode;
 struct emit_EmitSupport;
 struct emit_EmitSlices;
@@ -586,7 +586,7 @@ int ct_semantics_DiagWarnNs_diagapi_std_shadow_warn(struct source_Pos pos, const
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:85 */
 int ct_semantics_DiagApiNs_diagapi_emit(int json, int to_stderr) {
-    return ct_diag_ct_DiagCfg_emit_all(json, to_stderr);
+    return ct_diag_DiagCfg_emit_all(json, to_stderr);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:92 */
@@ -601,26 +601,26 @@ int ct_semantics_DiagApiNs_diagapi_nwarn() {
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:106 */
 int ct_semantics_DiagApiNs_diagapi_leaks_failed() {
-    return ct_diag_ct_DiagCfg_leaks_failed();
+    return ct_diag_DiagCfg_leaks_failed();
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:113 */
 void ct_semantics_DiagApiNs_diagapi_set_codes(int on) {
-    ct_diag_ct_DiagCfg_codes(on);
+    ct_diag_DiagCfg_codes(on);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:120 */
 void ct_semantics_DiagApiNs_diagapi_set_leaks_error(int on) {
-    ct_diag_ct_DiagCfg_leaks_error(on);
+    ct_diag_DiagCfg_leaks_error(on);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:127 */
 void ct_semantics_DiagApiNs_diagapi_set_strict(int on) {
-    ct_diag_ct_DiagCfg_strict(on);
+    ct_diag_DiagCfg_strict(on);
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.h.ct:134 */
 void ct_semantics_DiagApiNs_diagapi_set_types_level(int on) {
-    ct_diag_ct_DiagCfg_types_level(on);
+    ct_diag_DiagCfg_types_level(on);
 }
 

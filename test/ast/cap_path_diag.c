@@ -34,7 +34,7 @@ int main(void)
         fprintf(stderr, "FAIL diag: the short record was rejected\n");
         return 1;
     }
-    if (ct_diag_ct_DiagCfg_emit_all(0, 1) != 0) {
+    if (ct_diag_DiagCfg_emit_all(0, 1) != 0) {
         fprintf(stderr, "FAIL diag: text emit failed\n");
         return 1;
     }

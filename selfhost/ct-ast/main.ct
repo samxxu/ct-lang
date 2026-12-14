@@ -221,7 +221,7 @@ int main(int argc, char **argv)
            S1a-0 C2l: the run-scoped path blocks (unit paths, output/map/model
            paths, emitter paths) are released together after the command. */
         build::ct_module_free_flags();
-        diag::ct_DiagCfg::reset_all();
+        diag::DiagCfg::reset_all();
         source::ScratchNs::scratch_free_all();
         return rc;
     }

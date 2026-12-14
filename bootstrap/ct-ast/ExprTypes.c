@@ -193,7 +193,7 @@ struct diag_Diag;
 struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
-struct diag_ct_DiagCfg;
+struct diag_DiagCfg;
 struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
 struct grammar_PsMemProbe;
@@ -409,7 +409,7 @@ struct emit_EmitControl;
 struct emit_EmitStmtMisc;
 struct emit_EmitMatch;
 struct emit_EmitRecipe;
-struct emit_ct_EmitClosure;
+struct emit_EmitClosureHost;
 struct emit_EmitNode;
 struct emit_EmitSupport;
 struct emit_EmitSlices;
@@ -1263,7 +1263,7 @@ int ct_grammar_ExprTypesHost_ck_brace_init(struct grammar_ExprTypesHost * et, co
     int aline;
     int acol;
     size_t bl;
-    if (((!(et->e->modes.types_mode && (*et->e->modes.types_mode))) && (!ct_diag_ct_DiagCfg_class_assign())))     {
+    if (((!(et->e->modes.types_mode && (*et->e->modes.types_mode))) && (!ct_diag_DiagCfg_class_assign())))     {
         return 0;
     }
     if (((!type) || (!raw)))     {

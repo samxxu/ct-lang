@@ -482,7 +482,7 @@ impl DriverOps for Driver {
         /* S7 REQ-TYPE-1: the default-path class gate is per run. `build` and
            `check --types` leave it at 0 and keep their own severity; the
            compile branch below raises it. */
-        diag::ct_DiagCfg::types_class(0, 0);
+        diag::DiagCfg::types_class(0, 0);
         rc = self->precheck(argc, argv);
         if (rc != 0) return rc;
         if (argc > 1 && strcmp(argv[1], "build") == 0)
@@ -504,7 +504,7 @@ impl DriverOps for Driver {
            reaches here with `check_mode == 0`, so its `--types` opt-in is
            untouched. */
         if (self->m->opts.check_mode == 0)
-            diag::ct_DiagCfg::types_class(7, 2);
+            diag::DiagCfg::types_class(7, 2);
         self->m->program.build_mode = 0;
         self->m->opts.line_mode = 0;
         self->m->opts.line_force = -1;
@@ -618,7 +618,7 @@ impl DriverOps for Driver {
                 if (strcmp(argv[ai], "--locked") == 0) locked = 1;
                 if (strcmp(argv[ai], "--allow-dev-override") == 0) allow_dev = 1;
                 if (strcmp(argv[ai], "--deny-deprecated") == 0)
-                    diag::ct_DiagCfg::deny_deprecated(1);
+                    diag::DiagCfg::deny_deprecated(1);
                 if (strcmp(argv[ai], "-h") == 0 || strcmp(argv[ai], "--help") == 0
                     || strcmp(argv[ai], "-v") == 0 || strcmp(argv[ai], "--version") == 0)
                     want_help = 1;
@@ -703,7 +703,7 @@ impl DriverOps for Driver {
                     if (strcmp(argv[ai], "--diag-codes") == 0) self->m->opts.diag_codes = 1;
                 ai = 2;
                 self->m->opts.check_mode = 1;
-                diag::ct_DiagCfg::strict(1);
+                diag::DiagCfg::strict(1);
                 while (ai < argc && argv[ai][0] == '-') ai++;
                 if (ai < argc) inp = argv[ai];
                 if (inp && SourceScanNs::file_has_import(inp)) {
@@ -895,7 +895,7 @@ impl DriverOps for Driver {
             }
             /* LANG-63: the compile/bare host of the deprecation policy. */
             if (strcmp(argv[i], "--deny-deprecated") == 0) {
-                diag::ct_DiagCfg::deny_deprecated(1);
+                diag::DiagCfg::deny_deprecated(1);
                 continue;
             }
             /* Phase 32: consumed here so the pre-scan's gate is not an
@@ -928,7 +928,7 @@ impl DriverOps for Driver {
                     fprintf(stderr, "ctc: --check-level takes off, warn or error, not '%s'\n", v);
                     return 1;
                 }
-                diag::ct_DiagCfg::types_class(7, lv);
+                diag::DiagCfg::types_class(7, lv);
                 continue;
             }
         handled = 0;
@@ -1131,7 +1131,7 @@ impl DriverOps for Driver {
         /* LANG-10 7b: a parse failure follows the chosen diagnostics channel
            (compile/check -> stdout). Set before any lexer/parser call. */
         grammar::Parser::ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
-        diag::ct_DiagCfg::codes(self->m->opts.diag_codes);
+        diag::DiagCfg::codes(self->m->opts.diag_codes);
         self->mem->set_path(self->m->path);
         grammar::Parser::ct_parse_set_path(self->m->path);
         self->sym->scope()->path = self->mem->path();
@@ -1142,10 +1142,10 @@ impl DriverOps for Driver {
         self->stream.set_tokline(1);
         self->stream.set_lstart(0);
         self->stream.set_tokstart(0);
-        diag::ct_DiagCfg::reset_all();
+        diag::DiagCfg::reset_all();
         /* PH-82: `ct compile`/`ct check` ignore `-I`, so the policy resolves
            from the input's own package directory here. */
-        diag::ct_DiagCfg::leaks_error(self->m->leaks_for(in));
+        diag::DiagCfg::leaks_error(self->m->leaks_for(in));
         self->arena->truncate(0);
         grammar::ct_parser_calltemps()->reset();
         struct CNameTable *w11_cnames_420 = self->sym->cnames();
@@ -1324,8 +1324,8 @@ impl DriverOps for Driver {
            flush. */
         if (self->m->cycle_check() != 0)
             return grammar::Parser::ct_parse_report();
-        if (!self->m->opts.check_mode && diag::ct_DiagCfg::leaks_failed()) {
-            diag::ct_DiagCfg::emit_all(self->m->opts.diag_json, 0);
+        if (!self->m->opts.check_mode && diag::DiagCfg::leaks_failed()) {
+            diag::DiagCfg::emit_all(self->m->opts.diag_json, 0);
             return 1;
         }
         /* REQ-MEM-2 S7-c: the single-unit paths (`ct check`, and a build that
@@ -1349,7 +1349,7 @@ impl DriverOps for Driver {
            its exit code -- 1 when any was reported, 0 when clean. Nothing is
            emitted, so compile and build artifacts cannot change. */
         if (self->m->opts.check_mode) {
-            if (diag::ct_DiagCfg::emit_all(self->m->opts.diag_json, 0) != 0) return 1;
+            if (diag::DiagCfg::emit_all(self->m->opts.diag_json, 0) != 0) return 1;
             if (diag::DiagStats::nwarn() > 0) return 1;
             return 2;
         }
@@ -1497,7 +1497,7 @@ impl DriverOps for Driver {
         if (self->m->program.have_model && self->m->write_model(self->m->program.model_path, prog) != 0) {
             return grammar::Parser::ct_parse_report();
         }
-        if (diag::ct_DiagCfg::emit_all(self->m->opts.diag_json, 0) != 0) return 1;
+        if (diag::DiagCfg::emit_all(self->m->opts.diag_json, 0) != 0) return 1;
         return 0;
 }
 }

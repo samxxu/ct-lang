@@ -150,7 +150,7 @@
 - `Diag` → `Diag` / `keep-factory` / naming=`ok` / pattern=`-`
 - `Warn` → `Warn` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_DiagBanner` → `DiagBanner` / `singleton-instance` / naming=`rename` / pattern=`-`
-- `ct_DiagCfg` → `DiagCfg` / `singleton-instance` / naming=`rename` / pattern=`-`
+- `DiagCfg` → `DiagCfg` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_DiagStats` → `DiagStats` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_DiagWarn` → `DiagWarn` / `singleton-instance` / naming=`rename` / pattern=`-`
 
@@ -183,7 +183,7 @@
 - `ct_EmitArgTemp` → `EmitArgTemp` / `keep-instance` / naming=`rename` / pattern=`-`
 - `ct_EmitCall` → `EmitCall` / `keep-instance` / naming=`rename` / pattern=`-`
 - `ct_EmitCallTail` → `EmitCallTail` / `keep-instance` / naming=`rename` / pattern=`-`
-- `ct_EmitClosure` → `EmitClosure` / `keep-instance` / naming=`rename` / pattern=`-`
+- `EmitClosureHost` → `EmitClosure` / `keep-instance` / naming=`rename` / pattern=`-`
 - `ct_EmitCond` → `EmitCond` / `keep-instance` / naming=`rename` / pattern=`-`
 - `ct_EmitControl` → `EmitControl` / `keep-instance` / naming=`rename` / pattern=`-`
 - `ct_EmitExpr` → `EmitExpr` / `keep-instance` / naming=`rename` / pattern=`-`

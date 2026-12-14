@@ -107,7 +107,7 @@ struct diag_Diag;
 struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
-struct diag_ct_DiagCfg;
+struct diag_DiagCfg;
 struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
 struct grammar_PsMemProbe;
@@ -323,7 +323,7 @@ struct emit_EmitControl;
 struct emit_EmitStmtMisc;
 struct emit_EmitMatch;
 struct emit_EmitRecipe;
-struct emit_ct_EmitClosure;
+struct emit_EmitClosureHost;
 struct emit_EmitNode;
 struct emit_EmitSupport;
 struct emit_EmitSlices;
@@ -613,7 +613,7 @@ int ct_semantics_CheckOpts_reset(struct semantics_CheckOpts *self, struct semant
     ct_semantics_Memory_set_leak_frame(semantics_g_ce_mem, (-1));
     ct_semantics_Memory_set_leak_impl(semantics_g_ce_mem, 0);
     ct_semantics_Memory_set_ret_owned(semantics_g_ce_mem, 0);
-    ct_diag_ct_DiagCfg_reset_all();
+    ct_diag_DiagCfg_reset_all();
     if (out != 0)     {
         out->units = (((_self != 0) && (_self->program != 0)) ? _self->program->unit_table.nunits : 0);
         out->check_mode = ((_self != 0) ? _self->check_mode : 0);

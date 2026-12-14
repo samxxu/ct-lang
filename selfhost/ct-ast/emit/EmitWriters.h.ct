@@ -205,7 +205,7 @@ pub struct EmitControl;
 pub struct EmitStmtMisc;
 pub struct EmitMatch;
 pub struct EmitRecipe;
-pub struct ct_EmitClosure;
+pub struct EmitClosureHost;
 pub struct EmitNode;
 pub struct EmitSupport;
 
@@ -444,7 +444,7 @@ pub struct EmitSlices {
     struct EmitStmtMisc *misc;
     struct EmitMatch *match;
     struct EmitRecipe *recipe;
-    struct ct_EmitClosure *closure;
+    struct EmitClosureHost *closure;
     struct EmitNode *node;
     struct EmitSupport *support;
 };
@@ -507,7 +507,7 @@ pub struct EmitMatch {
 pub struct EmitRecipe {
     void *e;
 } use EmitRecipeOps;
-pub struct ct_EmitClosure {
+pub struct EmitClosureHost {
     void *e;
 } use EmitClosureOps;
 pub struct EmitNode {
@@ -534,7 +534,7 @@ static struct EmitControl g_control;
 static struct EmitStmtMisc g_misc;
 static struct EmitMatch g_match;
 static struct EmitRecipe g_recipe;
-static struct ct_EmitClosure g_closure;
+static struct EmitClosureHost g_closure;
 static struct EmitNode g_node;
 static struct EmitSupport g_support;
 /* Globals referenced by the methods above. */
@@ -8344,7 +8344,7 @@ impl EmitRecipeOps for EmitRecipe {
     }
 }
 
-impl EmitClosureOps for ct_EmitClosure {
+impl EmitClosureOps for EmitClosureHost {
     int emit_closure_arg(int n)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;

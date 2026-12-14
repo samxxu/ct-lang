@@ -215,7 +215,7 @@ struct diag_Diag;
 struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
-struct diag_ct_DiagCfg;
+struct diag_DiagCfg;
 struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
 struct grammar_PsMemProbe;
@@ -431,7 +431,7 @@ struct emit_EmitControl;
 struct emit_EmitStmtMisc;
 struct emit_EmitMatch;
 struct emit_EmitRecipe;
-struct emit_ct_EmitClosure;
+struct emit_EmitClosureHost;
 struct emit_EmitNode;
 struct emit_EmitSupport;
 struct emit_EmitSlices;
@@ -4552,7 +4552,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_dollar(void *self, i
         if (((!rty) || (!rty[0])))         {
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(dl, dc), "'$' needs a non-void result; this hop has none (PH-76)", ct_grammar_PsUtilNs_path());
         }
-        if (((h_expr->modes.types_mode && (*h_expr->modes.types_mode)) || ct_diag_ct_DiagCfg_class_assign()))         {
+        if (((h_expr->modes.types_mode && (*h_expr->modes.types_mode)) || ct_diag_DiagCfg_class_assign()))         {
             ct_grammar_TypeChkNs_chk_pos_set((&h_expr->slices.static_type->pos), ct_source_PosNs_new(dl, dc), 0);
             struct symbols_Scope * w11_scope_248 = ct_symbols_Symbols_scope(h_expr->wire.sym);
             if (ct_grammar_TypeChkNs_chk_assignable(w11_scope_248->__symbols_scopecoreops_vptr->var_at(w11_scope_248, mvi)->type, rty, 0, 8) != 0)             {
@@ -5502,7 +5502,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_inherent(void *s
             (*ct_ast_Arena_node(h_expr->wire.arena, m)).b = ((args == 0) ? (-1) : args);
         }
     }
-    if (((h_expr->modes.types_mode && (*h_expr->modes.types_mode)) || ct_diag_ct_DiagCfg_class_container()))     {
+    if (((h_expr->modes.types_mode && (*h_expr->modes.types_mode)) || ct_diag_DiagCfg_class_container()))     {
         if (ct_grammar_TypeChkNs_chk_mcall_args(ibase, fname, args) != 0)         {
             return (-1);
         }

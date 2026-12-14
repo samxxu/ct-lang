@@ -118,7 +118,7 @@ struct diag_Diag;
 struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
-struct diag_ct_DiagCfg;
+struct diag_DiagCfg;
 struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
 struct grammar_PsMemProbe;
@@ -334,7 +334,7 @@ struct emit_EmitControl;
 struct emit_EmitStmtMisc;
 struct emit_EmitMatch;
 struct emit_EmitRecipe;
-struct emit_ct_EmitClosure;
+struct emit_EmitClosureHost;
 struct emit_EmitNode;
 struct emit_EmitSupport;
 struct emit_EmitSlices;
@@ -699,7 +699,7 @@ int main(int argc, char * * argv) {
     {
         int rc = ct_cli_ct_driver_run(argc, argv);
         ct_build_ct_module_free_flags();
-        ct_diag_ct_DiagCfg_reset_all();
+        ct_diag_DiagCfg_reset_all();
         ct_source_ScratchNs_scratch_free_all();
         return rc;
     }

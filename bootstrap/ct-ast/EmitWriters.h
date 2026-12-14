@@ -136,7 +136,7 @@ struct diag_Diag;
 struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
-struct diag_ct_DiagCfg;
+struct diag_DiagCfg;
 struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
 struct grammar_PsMemProbe;
@@ -352,7 +352,7 @@ struct emit_EmitControl;
 struct emit_EmitStmtMisc;
 struct emit_EmitMatch;
 struct emit_EmitRecipe;
-struct emit_ct_EmitClosure;
+struct emit_EmitClosureHost;
 struct emit_EmitNode;
 struct emit_EmitSupport;
 struct emit_EmitSlices;
@@ -893,7 +893,7 @@ extern const struct emit_EmitControlOps_vtbl ct_emit_EmitControl_emit_EmitContro
 extern const struct emit_EmitStmtMiscOps_vtbl ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_vtable;
 extern const struct emit_EmitMatchOps_vtbl ct_emit_EmitMatch_emit_EmitMatchOps_vtable;
 extern const struct emit_EmitRecipeOps_vtbl ct_emit_EmitRecipe_emit_EmitRecipeOps_vtable;
-extern const struct emit_EmitClosureOps_vtbl ct_emit_ct_EmitClosure_emit_EmitClosureOps_vtable;
+extern const struct emit_EmitClosureOps_vtbl ct_emit_EmitClosureHost_emit_EmitClosureOps_vtable;
 extern const struct emit_EmitNodeOps_vtbl ct_emit_EmitNode_emit_EmitNodeOps_vtable;
 extern const struct emit_EmitSupportOps_vtbl ct_emit_EmitSupport_emit_EmitSupportOps_vtable;
 extern const struct emit_EmitBufOps_vtbl ct_emit_EmitBuf_emit_EmitBufOps_vtable;
@@ -920,7 +920,7 @@ struct emit_EmitSlices {
     struct emit_EmitStmtMisc * misc;
     struct emit_EmitMatch * match;
     struct emit_EmitRecipe * recipe;
-    struct emit_ct_EmitClosure * closure;
+    struct emit_EmitClosureHost * closure;
     struct emit_EmitNode * node;
     struct emit_EmitSupport * support;
 };
@@ -989,7 +989,7 @@ struct emit_EmitRecipe {
     void * e;
     const struct emit_EmitRecipeOps_vtbl *__emit_emitrecipeops_vptr;
 };
-struct emit_ct_EmitClosure {
+struct emit_EmitClosureHost {
     void * e;
     const struct emit_EmitClosureOps_vtbl *__emit_emitclosureops_vptr;
 };

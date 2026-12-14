@@ -114,7 +114,7 @@ impl CheckOpts {
     g_ce_mem->set_leak_frame(-1);
     g_ce_mem->set_leak_impl(0);
     g_ce_mem->set_ret_owned(0);
-    diag::ct_DiagCfg::reset_all();
+    diag::DiagCfg::reset_all();
     if (out != 0) {
         out->units = (self != 0 && self->program != 0)
             ? self->program->unit_table.nunits : 0;

@@ -110,7 +110,7 @@ struct diag_Diag;
 struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
-struct diag_ct_DiagCfg;
+struct diag_DiagCfg;
 struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
 struct grammar_PsMemProbe;
@@ -326,7 +326,7 @@ struct emit_EmitControl;
 struct emit_EmitStmtMisc;
 struct emit_EmitMatch;
 struct emit_EmitRecipe;
-struct emit_ct_EmitClosure;
+struct emit_EmitClosureHost;
 struct emit_EmitNode;
 struct emit_EmitSupport;
 struct emit_EmitSlices;
@@ -595,18 +595,18 @@ int ct_diag_DiagWarn_cycle_limit_warn(struct source_Pos srcpos, const char * msg
 int ct_diag_DiagWarn_type_class_warn(struct source_Pos srcpos, const char * callee, const char * msg, const char * path);
 int ct_diag_DiagWarn_leak_warn(int kind, int line, int path_line, const char * file, const char * var, const char * tname);
 int ct_diag_DiagWarn_borrow_warn(int line, const char * var, const char * path);
-int ct_diag_ct_DiagCfg_emit_all(int json, int to_stderr);
-void ct_diag_ct_DiagCfg_strict(int on);
-void ct_diag_ct_DiagCfg_types_level(int on);
-void ct_diag_ct_DiagCfg_types_class(int mask, int level);
-void ct_diag_ct_DiagCfg_codes(int on);
-void ct_diag_ct_DiagCfg_leaks_error(int on);
-void ct_diag_ct_DiagCfg_deny_deprecated(int on);
-int ct_diag_ct_DiagCfg_leaks_failed();
-int ct_diag_ct_DiagCfg_class_assign();
-int ct_diag_ct_DiagCfg_class_return();
-int ct_diag_ct_DiagCfg_class_container();
-void ct_diag_ct_DiagCfg_reset_all();
+int ct_diag_DiagCfg_emit_all(int json, int to_stderr);
+void ct_diag_DiagCfg_strict(int on);
+void ct_diag_DiagCfg_types_level(int on);
+void ct_diag_DiagCfg_types_class(int mask, int level);
+void ct_diag_DiagCfg_codes(int on);
+void ct_diag_DiagCfg_leaks_error(int on);
+void ct_diag_DiagCfg_deny_deprecated(int on);
+int ct_diag_DiagCfg_leaks_failed();
+int ct_diag_DiagCfg_class_assign();
+int ct_diag_DiagCfg_class_return();
+int ct_diag_DiagCfg_class_container();
+void ct_diag_DiagCfg_reset_all();
 int ct_diag_DiagStats_nsem();
 int ct_diag_DiagStats_nwarn();
 struct diag_Diag * ct_diag_Diag_new();
@@ -1645,42 +1645,42 @@ int ct_diag_DiagWarn_borrow_warn(int line, const char * var, const char * path) 
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1138 */
-int ct_diag_ct_DiagCfg_emit_all(int json, int to_stderr) {
+int ct_diag_DiagCfg_emit_all(int json, int to_stderr) {
     return ct_diag_Diag_emit(&diag_g_diag, json, to_stderr);
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1143 */
-void ct_diag_ct_DiagCfg_strict(int on) {
+void ct_diag_DiagCfg_strict(int on) {
     ct_diag_Diag_set_strict(&diag_g_diag, on);
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1148 */
-void ct_diag_ct_DiagCfg_types_level(int on) {
+void ct_diag_DiagCfg_types_level(int on) {
     ct_diag_Diag_set_types_level(&diag_g_diag, on);
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1153 */
-void ct_diag_ct_DiagCfg_types_class(int mask, int level) {
+void ct_diag_DiagCfg_types_class(int mask, int level) {
     ct_diag_Diag_set_types_class(&diag_g_diag, mask, level);
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1158 */
-void ct_diag_ct_DiagCfg_codes(int on) {
+void ct_diag_DiagCfg_codes(int on) {
     ct_diag_Diag_set_codes(&diag_g_diag, on);
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1163 */
-void ct_diag_ct_DiagCfg_leaks_error(int on) {
+void ct_diag_DiagCfg_leaks_error(int on) {
     ct_diag_Diag_set_leaks_error(&diag_g_diag, on);
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1168 */
-void ct_diag_ct_DiagCfg_deny_deprecated(int on) {
+void ct_diag_DiagCfg_deny_deprecated(int on) {
     diag_g_deny_deprecated = (on ? 1 : 0);
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1173 */
-int ct_diag_ct_DiagCfg_leaks_failed() {
+int ct_diag_DiagCfg_leaks_failed() {
     int i;
     if ((!diag_g_diag.leaks_error))     {
         return 0;
@@ -1695,22 +1695,22 @@ int ct_diag_ct_DiagCfg_leaks_failed() {
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1185 */
-int ct_diag_ct_DiagCfg_class_assign() {
+int ct_diag_DiagCfg_class_assign() {
     return ((diag_g_diag.types_class_level > 0) && ((diag_g_diag.types_class_mask & 1) != 0));
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1190 */
-int ct_diag_ct_DiagCfg_class_return() {
+int ct_diag_DiagCfg_class_return() {
     return ((diag_g_diag.types_class_level > 0) && ((diag_g_diag.types_class_mask & 2) != 0));
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1195 */
-int ct_diag_ct_DiagCfg_class_container() {
+int ct_diag_DiagCfg_class_container() {
     return ((diag_g_diag.types_class_level > 0) && ((diag_g_diag.types_class_mask & 4) != 0));
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1200 */
-void ct_diag_ct_DiagCfg_reset_all() {
+void ct_diag_DiagCfg_reset_all() {
     ct_diag_Diag_reset(&diag_g_diag);
 }
 

@@ -42,9 +42,9 @@ C 名映射：EmitCall -> EmitCall。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
 C 名映射：EmitCallTail -> EmitCallTail。
 
-## ct_EmitClosure
+## EmitClosureHost
 
-类型：ct_EmitClosure
+类型：EmitClosureHost
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：value
 责任：EmitClosure 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -60,7 +60,7 @@ C 名映射：EmitCallTail -> EmitCallTail。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitClosure -> ct_EmitClosure。
+C 名映射：EmitClosureHost -> EmitClosureHost。
 
 ## EmitCond
 

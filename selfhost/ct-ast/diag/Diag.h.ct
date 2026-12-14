@@ -1131,10 +1131,10 @@ impl DiagWarn {
     }
 }
 
-pub struct ct_DiagCfg {
+pub struct DiagCfg {
 }
 
-impl ct_DiagCfg {
+impl DiagCfg {
     pub static int emit_all(int json, int to_stderr)
     {
         return g_diag.emit(json, to_stderr);

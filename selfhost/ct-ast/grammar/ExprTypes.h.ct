@@ -667,7 +667,7 @@ impl ExprTypesHost {
            initializer class, so the compile default path reaches it through
            the class gate; `check --types` / `build` keep the whole-B switch. */
         if (!(et->e->modes.types_mode && *et->e->modes.types_mode)
-            && !diag::ct_DiagCfg::class_assign()) return 0;
+            && !diag::DiagCfg::class_assign()) return 0;
         if (!type || !raw) return 0;
         bt = type;
         if (strncmp(bt, "struct ", 7) == 0) bt += 7;

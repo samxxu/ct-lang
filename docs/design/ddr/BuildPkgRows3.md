@@ -51,36 +51,36 @@ C 名映射：BlockBuilder -> BlockBuilder。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
+依赖及注入：由 DiagCfg 注入；不反向拥有 Symbols/Arena。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：DiagBanner 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_DiagCfg。
+为什么不是别的模式：不做额外 singleton，生命周期随 DiagCfg。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：DiagBanner -> DiagBanner。
 
-## ct_DiagCfg
+## DiagCfg
 
-类型：ct_DiagCfg
+类型：DiagCfg
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：namespace
-责任：ct_DiagCfg 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：DiagCfg 是 selfhost/ct-ast/diag/Diag.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
+依赖及注入：由 DiagCfg 注入；不反向拥有 Symbols/Arena。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
-为什么是它：ct_DiagCfg 只承担命名/转发，不需要状态对象。
+为什么是它：DiagCfg 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_DiagCfg。
+为什么不是别的模式：不做额外 singleton，生命周期随 DiagCfg。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_DiagCfg -> ct_DiagCfg。
+C 名映射：DiagCfg -> DiagCfg。
 
 ## DiagStats
 
@@ -91,13 +91,13 @@ C 名映射：ct_DiagCfg -> ct_DiagCfg。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
+依赖及注入：由 DiagCfg 注入；不反向拥有 Symbols/Arena。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：DiagStats 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_DiagCfg。
+为什么不是别的模式：不做额外 singleton，生命周期随 DiagCfg。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：DiagStats -> DiagStats。
@@ -111,13 +111,13 @@ C 名映射：DiagStats -> DiagStats。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
-依赖及注入：由 ct_DiagCfg 注入；不反向拥有 Symbols/Arena。
+依赖及注入：由 DiagCfg 注入；不反向拥有 Symbols/Arena。
 对外接口：-。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：DiagWarn 只承担命名/转发，不需要状态对象。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 ct_DiagCfg。
+为什么不是别的模式：不做额外 singleton，生命周期随 DiagCfg。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：DiagWarn -> DiagWarn。

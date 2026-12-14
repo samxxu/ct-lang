@@ -364,7 +364,7 @@ emit	EmitRun	host
 emit	EmitArgTemp	session
 emit	EmitCall	session
 emit	EmitCallTail	value
-emit	ct_EmitClosure	value
+emit	EmitClosureHost	value
 emit	EmitCond	session
 emit	EmitControl	session
 emit	EmitExpr	session
@@ -504,7 +504,7 @@ diag	DiagRegistry	row
 diag	DiagCodeNs	host
 diag	DiagBanner	host
 diag	DiagWarn	host
-diag	ct_DiagCfg	host
+diag	DiagCfg	host
 diag	DiagStats	host
 diag	DiagWarnCodeRow	row
 diag	Warn	row

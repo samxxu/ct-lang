@@ -241,7 +241,7 @@ ChkPos	ChkPos	host
 CstdScanNs	CstdScanNs	host
 DiagApiNs	DiagApiNs	host
 DiagBanner	DiagBanner	host
-ct_DiagCfg	ct_DiagCfg	host
+DiagCfg	DiagCfg	host
 DiagCodeNs	DiagCodeNs	host
 DiagStats	DiagStats	host
 DiagWarn	DiagWarn	host
@@ -254,7 +254,7 @@ EmitBoundaryRun	EmitBoundaryRun	host
 EmitCall	EmitCall	session
 EmitCallTail	EmitCallTail	value
 EmitCfg	EmitCfg	host
-EmitClosure	ct_EmitClosure	value
+EmitClosure	EmitClosureHost	value
 EmitCond	EmitCond	session
 EmitControl	EmitControl	session
 EmitExpr	EmitExpr	session

@@ -5,7 +5,7 @@
 - 表：[oo-global-owners.tsv](oo-global-owners.tsv)
 - 口径：每个 `g_*` 行有唯一 owner；owner 取自 type-spec 的 host/session/
   type_with_static 行；6 个新增/未收录项按 S5-02 手工归属（`g_deny_deprecated`
-  →`ct_DiagCfg`、`g_lir_range_k`→`ct_LirPrinter`、`g_lver1_state`→`ct_LverNs1`、
+  →`DiagCfg`、`g_lir_range_k`→`ct_LirPrinter`、`g_lver1_state`→`ct_LverNs1`、
   `g_lver2_view`→`ct_LverNs2`、`g_lwhost1_state`→`ct_LwHostNs1`、
   `g_lwhost2_view`→`ct_LwHostNs2`）。
 - 计数：**147 个唯一 `g_*`（155 处定义）**；冻结卡的“140”为旧值；宽口径（含 `*g_` 与大写段）实测 147，S5.5 REV 修正了 S5-02 的窄扫漏项

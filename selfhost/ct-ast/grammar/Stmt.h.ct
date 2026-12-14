@@ -2029,7 +2029,7 @@ impl StmtAssignBodyOps for StmtAssign {
            `expr_type` derives from the receiver record. S7 adds the
            compile default path through the assignment class gate. */
         if (((h_e->wire.ex->modes.types_mode && *h_e->wire.ex->modes.types_mode)
-             || diag::ct_DiagCfg::class_assign()) && tt[0]) {
+             || diag::DiagCfg::class_assign()) && tt[0]) {
             int is_zero = 0;
             const char *out = grammar::TypeChkNs::chk_type_text(rhs, &is_zero);
             if (out) {
@@ -2238,7 +2238,7 @@ impl StmtSpecialOps for StmtSpecial {
                `return;`. The position is the `return` keyword. S7 adds the
                compile default path through the return class gate. */
             if (((h_e->wire.ex->modes.types_mode && *h_e->wire.ex->modes.types_mode)
-                 || diag::ct_DiagCfg::class_return())
+                 || diag::DiagCfg::class_return())
                 && h_e->wire.ex->slices.closure->ncl_stack == 0
                 && h_e->wire.sym->ctx()->ret_type[0]
                 && strcmp(h_e->wire.sym->ctx()->ret_type, "void") != 0) {
@@ -2361,7 +2361,7 @@ impl StmtSpecialOps for StmtSpecial {
            ordinary return keeps the opt-in warning path. */
         if (h_e->wire.ex->slices.closure->ncl_stack == 0 && h_e->wire.sym->ctx()->ret_type[0]
             && (is_err || (h_e->wire.ex->modes.types_mode && *h_e->wire.ex->modes.types_mode)
-                || diag::ct_DiagCfg::class_return())) {
+                || diag::DiagCfg::class_return())) {
             if (strcmp(h_e->wire.sym->ctx()->ret_type, "void") == 0) {
                 if (diag::DiagWarn::type_class_warn(source::PosNs::new(eline, ecol), "",
                         "return: a value is not allowed in a void function",
@@ -3775,7 +3775,7 @@ impl StmtDeclNodeOps for Stmt {
         }
         if (ity && ity[0]
             && ((self->wire.ex->modes.types_mode && *self->wire.ex->modes.types_mode)
-                || diag::ct_DiagCfg::class_assign()))
+                || diag::DiagCfg::class_assign()))
             if (grammar::TypeChkNs::chk_assignable(host, ity, is_zero, 1) != 0) return -1;
         n = self->wire.sup->ps_new_node( N_DECL);
         if (n < 0) return -1;
@@ -4010,7 +4010,7 @@ impl StmtDeclNodeOps for Stmt {
                        enables it on the compile default path through the
                        assignment class gate. */
                     if ((self->wire.ex->modes.types_mode && *self->wire.ex->modes.types_mode)
-                        || diag::ct_DiagCfg::class_assign()) {
+                        || diag::DiagCfg::class_assign()) {
                         int is_zero = 0;
                         const char *out = grammar::TypeChkNs::chk_type_text(e, &is_zero);
                         if (out) {

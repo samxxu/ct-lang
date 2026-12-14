@@ -201,7 +201,7 @@ struct diag_Diag;
 struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
-struct diag_ct_DiagCfg;
+struct diag_DiagCfg;
 struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
 struct grammar_PsMemProbe;
@@ -417,7 +417,7 @@ struct emit_EmitControl;
 struct emit_EmitStmtMisc;
 struct emit_EmitMatch;
 struct emit_EmitRecipe;
-struct emit_ct_EmitClosure;
+struct emit_EmitClosureHost;
 struct emit_EmitNode;
 struct emit_EmitSupport;
 struct emit_EmitSlices;
@@ -2435,7 +2435,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignBodyOps_pes_plain_assign(void
             return (-1);
         }
     }
-    if ((((h_e->wire.ex->modes.types_mode && (*h_e->wire.ex->modes.types_mode)) || ct_diag_ct_DiagCfg_class_assign()) && tt[0]))     {
+    if ((((h_e->wire.ex->modes.types_mode && (*h_e->wire.ex->modes.types_mode)) || ct_diag_DiagCfg_class_assign()) && tt[0]))     {
         int is_zero = 0;
         const char * out = ct_grammar_TypeChkNs_chk_type_text(rhs, (&is_zero));
         if (out)         {
@@ -2688,7 +2688,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void *se
         if (((is_err && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "void") != 0)))         {
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(rline, rcol), "an error return needs a value", ct_grammar_PsUtilNs_path());
         }
-        if ((((((h_e->wire.ex->modes.types_mode && (*h_e->wire.ex->modes.types_mode)) || ct_diag_ct_DiagCfg_class_return()) && (h_e->wire.ex->slices.closure->ncl_stack == 0)) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "void") != 0)))         {
+        if ((((((h_e->wire.ex->modes.types_mode && (*h_e->wire.ex->modes.types_mode)) || ct_diag_DiagCfg_class_return()) && (h_e->wire.ex->slices.closure->ncl_stack == 0)) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "void") != 0)))         {
             if (ct_diag_DiagWarn_type_class_warn(ct_source_PosNs_new(rline, rcol), "", ct_source_ct_scratch_fmt("return: missing a value (function returns '%s')", ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type), ct_grammar_PsUtilNs_path()) != 0)             {
                 return (-1);
             }
@@ -2800,7 +2800,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void *se
             return (-1);
         }
     }
-    if ((((h_e->wire.ex->slices.closure->ncl_stack == 0) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && ((is_err || (h_e->wire.ex->modes.types_mode && (*h_e->wire.ex->modes.types_mode))) || ct_diag_ct_DiagCfg_class_return())))     {
+    if ((((h_e->wire.ex->slices.closure->ncl_stack == 0) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && ((is_err || (h_e->wire.ex->modes.types_mode && (*h_e->wire.ex->modes.types_mode))) || ct_diag_DiagCfg_class_return())))     {
         if (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "void") == 0)         {
             if (ct_diag_DiagWarn_type_class_warn(ct_source_PosNs_new(eline, ecol), "", "return: a value is not allowed in a void function", ct_grammar_PsUtilNs_path()) != 0)             {
                 return (-1);
@@ -4308,7 +4308,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_type_class_decl(void *s
         }
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, ct_source_ct_internf("cannot infer the host type of type class '%s' from this initializer", tc));
     }
-    if (((ity && ity[0]) && ((_self->wire.ex->modes.types_mode && (*_self->wire.ex->modes.types_mode)) || ct_diag_ct_DiagCfg_class_assign())))     {
+    if (((ity && ity[0]) && ((_self->wire.ex->modes.types_mode && (*_self->wire.ex->modes.types_mode)) || ct_diag_DiagCfg_class_assign())))     {
         if (ct_grammar_TypeChkNs_chk_assignable(host, ity, is_zero, 1) != 0)         {
             return (-1);
         }
@@ -4578,7 +4578,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_decl_node(void *self) {
                                 return (-1);
                             }
                         }
-                        if (((_self->wire.ex->modes.types_mode && (*_self->wire.ex->modes.types_mode)) || ct_diag_ct_DiagCfg_class_assign()))                         {
+                        if (((_self->wire.ex->modes.types_mode && (*_self->wire.ex->modes.types_mode)) || ct_diag_DiagCfg_class_assign()))                         {
                             int is_zero = 0;
                             const char * out = ct_grammar_TypeChkNs_chk_type_text(e, (&is_zero));
                             if (out)                             {
