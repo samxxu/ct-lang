@@ -91,3 +91,28 @@ bash test/pkg/run.sh                                 # 0，包管理行为不变
 - 同族：[SH-179](sh179-lowersession-type-cap.md)（同型）、[SH-152](sh152-type-level-oo-gate.md)。
 - 上游：[D-087](../../docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
 - 来源修复：`d77a0e401`（SH-175）。
+
+## 处置（DEV，2026-12-14，D-099 裁定二授权先行；kind amend 未做，卡保持 open）
+
+- 拆分：`PkgInstall.h.ct` 的 `migrate_v2_legacy` 131 行（1814–1940，含 SH-175 注释）
+  整块迁往新单元 `selfhost/ct-ast/pkg/PkgMigrateOps.h.ct`（session，1 字段
+  `struct Pkg *arena` / 1 方法；逐行核对：体内 `self->` 只出现 `arena`）。
+  唯一调用点改为 `PkgInstall::migrate` fmt==2 分支的栈局部
+  `struct PkgMigrateOps sh180_mig;` 注入；无 get()、无新 `g_*`。
+- 台账：`selfhost/types.tsv` 增 `pkg PkgMigrateOps session`；
+  `pkg/module.toml` owns/types 增新单元；`oo-type-spec.tsv` 增 PkgMigrateOps 行
+  （ARCH 复核位留任务板 §14）；DDR `docs/design/ddr/BuildPkgRows8.md`（17 项）；
+  `tools/check-oo-ddr.py` covered 期望 506→507（新行覆盖数，`--selftest` 10 例绿）；
+  `tools/pkg_layout_check.py` PkgInstall import 白名单随批加 `PkgMigrateOps`
+  （非法 import 必红负例在 selftest 九条内，`--check`/`--selftest` 双绿）。
+- 实现提交 `83e11cf91`。
+- pre-red（T-7，本地取证不入红态）：`type-cap-baseline.tsv` `pkg/PkgInstall`
+  10/16→10/15 先收紧，`rc=1, "type_cap_report: FAIL: pkg/PkgInstall: methods
+  16 > pinned 15 (only-down)"`（baseline `6b57f3f78` 实跑）；实现后同提交转绿。
+- 证据：seed→ct-ast 不动点逐字节一致；`bash test/pkg/run.sh` 170/0；
+  `tools/check.sh g1/g2/g4/g6/g8` rc=0；oo-gates 4/4；
+  p88 `emitted_after` 188510→**189178** 重钉（+668=新单元自包含前言 680 行
+  −旧块减行−每单元 ±1 行 import 面，逐文件对账），`p88_metrics.sh` 9/0；
+  `bash selfhost/check-ast.sh` 全量 `1897 passed / 0 failed / 6 skipped`（rc=0，2026-12-14 夜，含本批全部改动）。
+- 剩余（不关卡）：§「kind 重分类依赖」的 `row→session` signed baseline amend
+  （`--amend --decision` 机制未实现），与本批拆分正交。
