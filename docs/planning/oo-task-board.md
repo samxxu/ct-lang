@@ -88,8 +88,9 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - S4-01～S4-03：done（批次代码）；S4-04：done（REV `review-p42` PASS 2026-12-13，R2）；**S4 已收口**；
 - S5-01～S5-04：done（S5-04 REV `review-p42` PASS 2026-12-13）；**S5 已收口**；S5.5 R3 已把 owner 表按宽扫更新为 147（替代原 119 行证据）；
 - S5.5-01～S5.5-03：done（批次代码）；S5.5-04：done（REV `review-p42` PASS 2026-12-13，R3）；**S5.5 已收口，S6 可开工**；
-- S6：进行中——S6-01/S6-02 done（`0c7d98a02`，naming 六指标归零，2026-12-14 接管 DeepSeek 在途批补齐 BoxHdr 联动）；S6-03/S6-04 未开工。注：type-cap 基线 `OwnType 0f/13m` 行（pre-red #6「不抬 pin」）待 S6-03 复核。SH-182 自递归限制实测仍在（沙盘复现 `no method`），SH-193 的 `ck_type_text_impl` 方法化依赖之；
-- S7：未开工；
+- S6：进行中——S6-01/S6-02 done（`0c7d98a02`，naming 六指标归零）；S6-03 部分：AmalgamTrim 死字段 src/n 删除 done（type-cap 16→14，`02b1d95ea`+seed `c93425b51`，主链 1896/0/6）；S6-03 OwnDecl→OwnHost 合并在 `oo-s603-ownhost` worktree 全链验到 1896/1（仅 p88 pin 待重钉）；S6-04 未开工；
+- SH-182：批① inherent 前登记 done（T-7 双提交 `dc4d8066c`/`d50ccf354`，SH-193 M2 拆委托层 `453a4ba3b` 随之落地）；批②复验关闭（trait vptr 自递归本就通）；批③四钩方案在 `sh182-p3` worktree 全链验中（r2 物化 `struct P * _ct_tmp0 = ct_P_get();` 四夹具全绿）；
+- S7：未开工——关键路径：③ 入库解锁 `s3/s6-static-on-host` 偏离收敛（27 static→instance），再走 S7-02 三容量结构收缩（非 pin 放宽）；
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
 - LANG-63/67/70/71：verified。
 
