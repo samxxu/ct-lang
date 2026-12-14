@@ -415,11 +415,11 @@ static int g_lir_range_k;   /* the range initialiser's current index */
    print a body whose temporaries would renumber the rest of the file. */
 /* The statements of a root block without its braces (an impl method body). */
 
-/* REF-3c O7.5: the LIR printer is one object (`ct_LirPrinter`) holding the
+/* REF-3c O7.5: the LIR printer is one object (`LirPrinter`) holding the
    lowering session, with five static-only sub-objects; the recursive
    expr/stmt walk lives in `use` traits so no method needs a forward
    declaration (B8).  No `lw_pw_*` free function is left. */
-pub struct ct_LirPrinter;
+pub struct LirPrinter;
 
 pub trait LirCondOps {
     int cond_group(const char *enc, int gi, const char **start,
@@ -493,30 +493,30 @@ pub trait LirStmtArmOps {
 
 pub struct LirCond {
     struct LowerSession *w;
-    struct ct_LirPrinter *p;
+    struct LirPrinter *p;
 } use LirCondOps;
 
 pub struct LirExpr {
     struct LowerSession *w;
-    struct ct_LirPrinter *p;
+    struct LirPrinter *p;
 } use LirExprOps;
 
 pub struct LirExprLeaf {
     struct LowerSession *w;
-    struct ct_LirPrinter *p;
+    struct LirPrinter *p;
 } use LirExprLeafOps;
 
 pub struct LirStmt {
     struct LowerSession *w;
-    struct ct_LirPrinter *p;
+    struct LirPrinter *p;
 } use LirStmtOps;
 
 pub struct LirStmtArm {
     struct LowerSession *w;
-    struct ct_LirPrinter *p;
+    struct LirPrinter *p;
 } use LirStmtArmOps;
 
-pub struct ct_LirPrinter {
+pub struct LirPrinter {
     struct LowerSession *w;
     struct LirCond cond;
     struct LirExpr ex;
@@ -525,8 +525,8 @@ pub struct ct_LirPrinter {
     struct LirStmtArm arm;
 }
 
-impl ct_LirPrinter {
-    pub static void init(struct ct_LirPrinter *pp, struct LowerSession *w)
+impl LirPrinter {
+    pub static void init(struct LirPrinter *pp, struct LowerSession *w)
     {
         pp->w = w;
         pp->cond.w = w; pp->cond.p = pp;
@@ -2701,7 +2701,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
 }
 
-impl ct_LirPrinter {
+impl LirPrinter {
     pub static int try_body(const char *name, void *out, int ind, int ntmp,
                         int *new_ntmp, int stmts)
     {
@@ -2710,8 +2710,8 @@ impl ct_LirPrinter {
     struct LowerSession *w = (struct LowerSession *)l->lower;
     int i;
     (void)i;
-    struct ct_LirPrinter pp;
-    ct_LirPrinter::init(&pp, w);
+    struct LirPrinter pp;
+    LirPrinter::init(&pp, w);
 
     struct LwHostNs1 *lw1 = lir::LwHostNs1::get();
     if (!w || !l->enabled || lw1->ct_lir_mode() == 2) return 0;
@@ -2755,7 +2755,7 @@ impl ct_LirPrinter {
     }
 }
 
-impl ct_LirPrinter {
+impl LirPrinter {
     pub static int emit(FILE *out)
     {
 
@@ -2763,8 +2763,8 @@ impl ct_LirPrinter {
     struct LowerSession *w = (struct LowerSession *)l->lower;
     int i;
     (void)i;
-    struct ct_LirPrinter pp;
-    ct_LirPrinter::init(&pp, w);
+    struct LirPrinter pp;
+    LirPrinter::init(&pp, w);
 
     if (!out || !w) return 1;
     w->cursor.out = out;

@@ -77,7 +77,7 @@ struct symbols_ImplReg;
 struct symbols_AdtReg;
 struct emit_InitNs;
 struct emit_Init;
-struct lex_ct_LexerNs;
+struct lex_LexerNs;
 struct lex_TokView;
 struct lex_LexView;
 struct lex_LexCursor;
@@ -147,11 +147,11 @@ struct grammar_ExprSubscriptHost;
 struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprTypesHost;
-struct grammar_ct_ExprTemplate;
+struct grammar_ExprTemplate;
 struct grammar_ExprConvert;
-struct grammar_ct_ExprScan;
+struct grammar_ExprScan;
 struct grammar_ExprAtom;
-struct grammar_ct_ExprPostfix;
+struct grammar_ExprPostfix;
 struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
@@ -354,7 +354,7 @@ struct build_Tr_item;
 struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_CstdScanNs;
-struct build_ct_ModuleBoundaryNs;
+struct build_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
@@ -468,7 +468,7 @@ struct lir_LwHostNs1;
 struct lir_LwHostNs2;
 struct lir_LwSessionFactory;
 struct emit_LirPrint;
-struct emit_ct_LirPrinter;
+struct emit_LirPrinter;
 struct emit_LirCond;
 struct emit_LirExpr;
 struct emit_LirExprLeaf;
@@ -484,20 +484,20 @@ struct build_EmitBoundary;
 struct lir_LwEntryNs1;
 struct lir_LwEntryNs2;
 struct lir_LowerEntry;
-struct build_ct_LowerBoundaryPlanNs;
-struct build_ct_LowerBoundaryNs;
+struct build_LowerBoundaryPlanNs;
+struct build_LowerBoundaryNs;
 struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
-struct build_ct_ModulePaths;
+struct build_ModulePaths;
 struct build_ct_ModuleScan;
-struct build_ct_ModuleLayout;
+struct build_ModuleLayout;
 struct build_ct_ModuleUnits;
-struct build_ct_ModuleCc;
-struct build_ct_ModuleOptions;
-struct build_ct_ModuleBuild;
-struct build_ct_ModuleLoad;
-struct build_ct_ModuleFinish;
+struct build_ModuleCc;
+struct build_ModuleOptions;
+struct build_ModuleBuild;
+struct build_ModuleLoad;
+struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
@@ -510,7 +510,7 @@ struct pkg_PkgRec;
 struct pkg_LockBuffer;
 struct pkg_RecBuffer;
 struct pkg_Pkg;
-struct pkg_ct_IndexModelNs;
+struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_ct_PkgMetaIndexNs;
 struct pkg_ct_PkgMetaNs;
@@ -548,13 +548,13 @@ int ct_build_CcCommand_cc_compose(struct build_CcOptions * o, char * * cmd, int 
     if (ct_program_BuildTextNs_prog_text_init(cmd, cap, MAX_CMD) != 0)     {
         return 1;
     }
-    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->cc) != 0)     {
+    if (ct_build_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->cc) != 0)     {
         return 1;
     }
-    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_raw(cmd, cap, o->std_flag) != 0)     {
+    if (ct_build_ModuleBoundaryNs_ct_cmd_raw(cmd, cap, o->std_flag) != 0)     {
         return 1;
     }
-    rc = ct_build_ct_ModuleBoundaryNs_ct_cmd_flags(cmd, cap, o->cflags);
+    rc = ct_build_ModuleBoundaryNs_ct_cmd_flags(cmd, cap, o->cflags);
     if (rc == (-2))     {
         return 2;
     }
@@ -562,40 +562,40 @@ int ct_build_CcCommand_cc_compose(struct build_CcOptions * o, char * * cmd, int 
         return 1;
     }
     for (i = 0; i < o->nincdirs; i++)     {
-        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_raw(cmd, cap, "-I") != 0)         {
+        if (ct_build_ModuleBoundaryNs_ct_cmd_raw(cmd, cap, "-I") != 0)         {
             return 1;
         }
-        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->incdirs[i]) != 0)         {
+        if (ct_build_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->incdirs[i]) != 0)         {
             return 1;
         }
     }
-    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_raw(cmd, cap, "-I") != 0)     {
+    if (ct_build_ModuleBoundaryNs_ct_cmd_raw(cmd, cap, "-I") != 0)     {
         return 1;
     }
-    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->outdir) != 0)     {
+    if (ct_build_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->outdir) != 0)     {
         return 1;
     }
     for (i = 0; i < o->nsrcs; i++)     {
-        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->srcs[i]) != 0)         {
+        if (ct_build_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->srcs[i]) != 0)         {
             return 1;
         }
     }
     for (i = 0; i < o->nshims; i++)     {
-        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->shims[i]) != 0)         {
+        if (ct_build_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->shims[i]) != 0)         {
             return 1;
         }
     }
-    rc = ct_build_ct_ModuleBoundaryNs_ct_cmd_flags(cmd, cap, o->ldflags);
+    rc = ct_build_ModuleBoundaryNs_ct_cmd_flags(cmd, cap, o->ldflags);
     if (rc == (-2))     {
         return 2;
     }
     if (rc != 0)     {
         return 1;
     }
-    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, "-o") != 0)     {
+    if (ct_build_ModuleBoundaryNs_ct_cmd_token(cmd, cap, "-o") != 0)     {
         return 1;
     }
-    if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->out) != 0)     {
+    if (ct_build_ModuleBoundaryNs_ct_cmd_token(cmd, cap, o->out) != 0)     {
         return 1;
     }
     return 0;

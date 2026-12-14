@@ -87,7 +87,7 @@ struct symbols_ImplReg;
 struct symbols_AdtReg;
 struct emit_InitNs;
 struct emit_Init;
-struct lex_ct_LexerNs;
+struct lex_LexerNs;
 struct lex_TokView;
 struct lex_LexView;
 struct lex_LexCursor;
@@ -157,11 +157,11 @@ struct grammar_ExprSubscriptHost;
 struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprTypesHost;
-struct grammar_ct_ExprTemplate;
+struct grammar_ExprTemplate;
 struct grammar_ExprConvert;
-struct grammar_ct_ExprScan;
+struct grammar_ExprScan;
 struct grammar_ExprAtom;
-struct grammar_ct_ExprPostfix;
+struct grammar_ExprPostfix;
 struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
@@ -364,7 +364,7 @@ struct build_Tr_item;
 struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_CstdScanNs;
-struct build_ct_ModuleBoundaryNs;
+struct build_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
@@ -478,7 +478,7 @@ struct lir_LwHostNs1;
 struct lir_LwHostNs2;
 struct lir_LwSessionFactory;
 struct emit_LirPrint;
-struct emit_ct_LirPrinter;
+struct emit_LirPrinter;
 struct emit_LirCond;
 struct emit_LirExpr;
 struct emit_LirExprLeaf;
@@ -494,20 +494,20 @@ struct build_EmitBoundary;
 struct lir_LwEntryNs1;
 struct lir_LwEntryNs2;
 struct lir_LowerEntry;
-struct build_ct_LowerBoundaryPlanNs;
-struct build_ct_LowerBoundaryNs;
+struct build_LowerBoundaryPlanNs;
+struct build_LowerBoundaryNs;
 struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
-struct build_ct_ModulePaths;
+struct build_ModulePaths;
 struct build_ct_ModuleScan;
-struct build_ct_ModuleLayout;
+struct build_ModuleLayout;
 struct build_ct_ModuleUnits;
-struct build_ct_ModuleCc;
-struct build_ct_ModuleOptions;
-struct build_ct_ModuleBuild;
-struct build_ct_ModuleLoad;
-struct build_ct_ModuleFinish;
+struct build_ModuleCc;
+struct build_ModuleOptions;
+struct build_ModuleBuild;
+struct build_ModuleLoad;
+struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
@@ -520,7 +520,7 @@ struct pkg_PkgRec;
 struct pkg_LockBuffer;
 struct pkg_RecBuffer;
 struct pkg_Pkg;
-struct pkg_ct_IndexModelNs;
+struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_ct_PkgMetaIndexNs;
 struct pkg_ct_PkgMetaNs;
@@ -550,23 +550,23 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-int ct_build_ct_ModuleBoundaryNs_c_manifest_boundary(const char * dir);
-int ct_build_ct_ModuleBoundaryNs_ct_append_flags(char * * buf, int * cap, int init, const char * val);
-int ct_build_ct_ModuleBoundaryNs_ct_cmd_raw(char * * cmd, int * cap, const char * frag);
-int ct_build_ct_ModuleBoundaryNs_ct_cmd_token(char * * cmd, int * cap, const char * tok);
-int ct_build_ct_ModuleBoundaryNs_ct_cmd_flags(char * * cmd, int * cap, const char * flags);
-int ct_build_ct_ModuleBoundaryNs_ct_ensure_dir(const char * path);
-int ct_build_ct_ModuleBoundaryNs_ct_norm_path(const char * in, char * * out);
-int ct_build_ct_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key, const char * * out);
-int ct_build_ct_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback);
-int ct_build_ct_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err);
-int ct_build_ct_ModuleBoundaryNs_has_word(const char * s, const char * w);
+int ct_build_ModuleBoundaryNs_c_manifest_boundary(const char * dir);
+int ct_build_ModuleBoundaryNs_ct_append_flags(char * * buf, int * cap, int init, const char * val);
+int ct_build_ModuleBoundaryNs_ct_cmd_raw(char * * cmd, int * cap, const char * frag);
+int ct_build_ModuleBoundaryNs_ct_cmd_token(char * * cmd, int * cap, const char * tok);
+int ct_build_ModuleBoundaryNs_ct_cmd_flags(char * * cmd, int * cap, const char * flags);
+int ct_build_ModuleBoundaryNs_ct_ensure_dir(const char * path);
+int ct_build_ModuleBoundaryNs_ct_norm_path(const char * in, char * * out);
+int ct_build_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key, const char * * out);
+int ct_build_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback);
+int ct_build_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err);
+int ct_build_ModuleBoundaryNs_has_word(const char * s, const char * w);
 const char * ct_build_CstdScanNs_io_header_for(const char * name);
-int ct_build_ct_ModuleBoundaryNs_word_is(const char * s, const char * w);
+int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w);
 int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask);
 const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask);
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:59 */
-int ct_build_ct_ModuleBoundaryNs_c_manifest_boundary(const char * dir) {
+int ct_build_ModuleBoundaryNs_c_manifest_boundary(const char * dir) {
     char * p;
     char line[512];
     FILE * f;
@@ -623,7 +623,7 @@ int ct_build_ct_ModuleBoundaryNs_c_manifest_boundary(const char * dir) {
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:102 */
-int ct_build_ct_ModuleBoundaryNs_ct_append_flags(char * * buf, int * cap, int init, const char * val) {
+int ct_build_ModuleBoundaryNs_ct_append_flags(char * * buf, int * cap, int init, const char * val) {
     if (((!val) || (!val[0])))     {
         return 0;
     }
@@ -637,7 +637,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_append_flags(char * * buf, int * cap, int in
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:116 */
-int ct_build_ct_ModuleBoundaryNs_ct_cmd_raw(char * * cmd, int * cap, const char * frag) {
+int ct_build_ModuleBoundaryNs_ct_cmd_raw(char * * cmd, int * cap, const char * frag) {
     if (((!frag) || (!frag[0])))     {
         return 0;
     }
@@ -648,7 +648,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_cmd_raw(char * * cmd, int * cap, const char 
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:130 */
-int ct_build_ct_ModuleBoundaryNs_ct_cmd_token(char * * cmd, int * cap, const char * tok) {
+int ct_build_ModuleBoundaryNs_ct_cmd_token(char * * cmd, int * cap, const char * tok) {
     if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_program_BuildTextNs_prog_text_cat(cmd, cap, " ") != 0)))     {
         return (-1);
     }
@@ -656,7 +656,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_cmd_token(char * * cmd, int * cap, const cha
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:147 */
-int ct_build_ct_ModuleBoundaryNs_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
+int ct_build_ModuleBoundaryNs_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
     const char * p;
     const char * start;
     char tok[65536];
@@ -687,7 +687,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_cmd_flags(char * * cmd, int * cap, const cha
             fprintf(stderr, "ctc: compiler flags contain a shell metacharacter\n");
             return (-2);
         }
-        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, tok) != 0)         {
+        if (ct_build_ModuleBoundaryNs_ct_cmd_token(cmd, cap, tok) != 0)         {
             return (-1);
         }
     }
@@ -695,7 +695,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_cmd_flags(char * * cmd, int * cap, const cha
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:181 */
-int ct_build_ct_ModuleBoundaryNs_ct_ensure_dir(const char * path) {
+int ct_build_ModuleBoundaryNs_ct_ensure_dir(const char * path) {
     struct stat st;
     if (stat(path, (&st)) == 0)     {
         return (S_ISDIR(st.st_mode) ? 0 : (-1));
@@ -704,7 +704,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_ensure_dir(const char * path) {
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:196 */
-int ct_build_ct_ModuleBoundaryNs_ct_norm_path(const char * in, char * * out) {
+int ct_build_ModuleBoundaryNs_ct_norm_path(const char * in, char * * out) {
     char buf[4096];
     if (realpath(in, buf))     {
         (*out) = ct_program_BuildApiNs_prog_dup(buf);
@@ -716,7 +716,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_norm_path(const char * in, char * * out) {
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:213 */
-int ct_build_ct_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key, const char * * out) {
+int ct_build_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key, const char * * out) {
     char * path;
     char * buf;
     FILE * f;
@@ -786,12 +786,12 @@ int ct_build_ct_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key,
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:279 */
-int ct_build_ct_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback) {
+int ct_build_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback) {
     const char * ns;
     size_t nl;
     (*first) = ct_program_BuildApiNs_prog_dup(rel);
     (*fallback) = (char *)(0);
-    if ((!ct_build_ct_ModuleBoundaryNs_ct_pkg_key(root, "namespace", (&ns))))     {
+    if ((!ct_build_ModuleBoundaryNs_ct_pkg_key(root, "namespace", (&ns))))     {
         return 1;
     }
     nl = strlen(ns);
@@ -804,7 +804,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * re
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:303 */
-int ct_build_ct_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err) {
+int ct_build_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err) {
     char * flat;
     char * doubled;
     char * hdr;
@@ -825,7 +825,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_root_find(const char * root, const char * re
     first_hdr = 0;
     first_map = 0;
     nhit = 0;
-    nc = ct_build_ct_ModuleBoundaryNs_ct_rel_cands(root, rel, (&flat), (&doubled));
+    nc = ct_build_ModuleBoundaryNs_ct_rel_cands(root, rel, (&flat), (&doubled));
     for (ci = 0; ci < nc; ci++)     {
         const char * c;
         if (ci == 0)         {
@@ -872,7 +872,7 @@ int ct_build_ct_ModuleBoundaryNs_ct_root_find(const char * root, const char * re
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:366 */
-int ct_build_ct_ModuleBoundaryNs_has_word(const char * s, const char * w) {
+int ct_build_ModuleBoundaryNs_has_word(const char * s, const char * w) {
     size_t wn = strlen(w);
     const char * p = s;
     while ((*p))     {
@@ -918,7 +918,7 @@ const char * ct_build_CstdScanNs_io_header_for(const char * name) {
 }
 
 /* selfhost/ct-ast/build/ModuleBoundary.h.ct:411 */
-int ct_build_ct_ModuleBoundaryNs_word_is(const char * s, const char * w) {
+int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w) {
     size_t n = strlen(w);
     if (strncmp(s, w, n) != 0)     {
         return 0;

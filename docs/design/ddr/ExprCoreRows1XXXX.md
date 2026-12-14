@@ -58,7 +58,7 @@ C 名映射：ExprModes -> ExprModes。
 为什么是它：ExprSlices 的职责单一，放在 ExprCoreNs 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprCoreNs。
-结构后果：字段保持：struct ExprStaticTypeHost *static_type; struct ExprTypeParseHost *type_parse; struct ExprInstantiateHost *instantiate; struct ExprCallCheck *call_check; struct ExprClosureHost *closure; struct ExprSubscriptHost *subscript; struct ExprOptionalHost *optional; struct ExprAdtCtor *adt_ctor; struct ExprTypesHost *types; struct ct_ExprTemplate *tmpl; struct ExprConvert *conv; struct ct_ExprScan *scan; struct ExprAtom *atom; struct ct_ExprPostfix *postfix; struct ExprChain *chain。
+结构后果：字段保持：struct ExprStaticTypeHost *static_type; struct ExprTypeParseHost *type_parse; struct ExprInstantiateHost *instantiate; struct ExprCallCheck *call_check; struct ExprClosureHost *closure; struct ExprSubscriptHost *subscript; struct ExprOptionalHost *optional; struct ExprAdtCtor *adt_ctor; struct ExprTypesHost *types; struct ExprTemplate *tmpl; struct ExprConvert *conv; struct ExprScan *scan; struct ExprAtom *atom; struct ExprPostfix *postfix; struct ExprChain *chain。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ExprSlices -> ExprSlices。
 

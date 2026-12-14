@@ -15,7 +15,7 @@ lir	LverNs2	host	1	11
 build	AmalgamWriter	value	10	17
 build	Module	host	6	24
 build	AmalgamTrim	value	16	20
-build	ct_ModulePaths	host	4	19
+build	ModulePaths	host	4	19
 build	Amal_buf	row	3	9
 build	Amal_list	row	3	7
 build	Tr_names	row	3	9
@@ -39,11 +39,11 @@ grammar	ExprClosureHost	host	9	12
 grammar	ExprConvert	host	6	14
 grammar	ExprInstantiateHost	host	4	13
 grammar	ExprOptionalHost	host	1	8
-grammar	ct_ExprPostfix	host	6	15
-grammar	ct_ExprScan	host	8	17
+grammar	ExprPostfix	host	6	15
+grammar	ExprScan	host	8	17
 grammar	ExprStaticTypeHost	row	2	22
 grammar	ExprSubscriptHost	row	7	7
-grammar	ct_ExprTemplate	host	6	16
+grammar	ExprTemplate	host	6	16
 grammar	ExprTypeParseHost	row	2	7
 grammar	ExprTypesHost	host	9	14
 grammar	ct_ParseBody	host	5	15

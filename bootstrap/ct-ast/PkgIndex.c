@@ -82,7 +82,7 @@ struct symbols_ImplReg;
 struct symbols_AdtReg;
 struct emit_InitNs;
 struct emit_Init;
-struct lex_ct_LexerNs;
+struct lex_LexerNs;
 struct lex_TokView;
 struct lex_LexView;
 struct lex_LexCursor;
@@ -152,11 +152,11 @@ struct grammar_ExprSubscriptHost;
 struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprTypesHost;
-struct grammar_ct_ExprTemplate;
+struct grammar_ExprTemplate;
 struct grammar_ExprConvert;
-struct grammar_ct_ExprScan;
+struct grammar_ExprScan;
 struct grammar_ExprAtom;
-struct grammar_ct_ExprPostfix;
+struct grammar_ExprPostfix;
 struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
@@ -359,7 +359,7 @@ struct build_Tr_item;
 struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_CstdScanNs;
-struct build_ct_ModuleBoundaryNs;
+struct build_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
@@ -473,7 +473,7 @@ struct lir_LwHostNs1;
 struct lir_LwHostNs2;
 struct lir_LwSessionFactory;
 struct emit_LirPrint;
-struct emit_ct_LirPrinter;
+struct emit_LirPrinter;
 struct emit_LirCond;
 struct emit_LirExpr;
 struct emit_LirExprLeaf;
@@ -489,20 +489,20 @@ struct build_EmitBoundary;
 struct lir_LwEntryNs1;
 struct lir_LwEntryNs2;
 struct lir_LowerEntry;
-struct build_ct_LowerBoundaryPlanNs;
-struct build_ct_LowerBoundaryNs;
+struct build_LowerBoundaryPlanNs;
+struct build_LowerBoundaryNs;
 struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
-struct build_ct_ModulePaths;
+struct build_ModulePaths;
 struct build_ct_ModuleScan;
-struct build_ct_ModuleLayout;
+struct build_ModuleLayout;
 struct build_ct_ModuleUnits;
-struct build_ct_ModuleCc;
-struct build_ct_ModuleOptions;
-struct build_ct_ModuleBuild;
-struct build_ct_ModuleLoad;
-struct build_ct_ModuleFinish;
+struct build_ModuleCc;
+struct build_ModuleOptions;
+struct build_ModuleBuild;
+struct build_ModuleLoad;
+struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
@@ -515,7 +515,7 @@ struct pkg_PkgRec;
 struct pkg_LockBuffer;
 struct pkg_RecBuffer;
 struct pkg_Pkg;
-struct pkg_ct_IndexModelNs;
+struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_ct_PkgMetaIndexNs;
 struct pkg_ct_PkgMetaNs;
@@ -545,14 +545,14 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-int ct_pkg_ct_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg);
-void ct_pkg_ct_IndexModelNs_index_json_str(const char * s);
-void ct_pkg_ct_IndexModelNs_index_json_err_list(const char * errs, int nerr);
-int ct_pkg_ct_IndexModelNs_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg);
-int ct_pkg_ct_IndexModelNs_index_name_ok(const char * s);
-int ct_pkg_ct_IndexModelNs_index_version_ok(const char * s);
+int ct_pkg_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg);
+void ct_pkg_IndexModelNs_index_json_str(const char * s);
+void ct_pkg_IndexModelNs_index_json_err_list(const char * errs, int nerr);
+int ct_pkg_IndexModelNs_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg);
+int ct_pkg_IndexModelNs_index_name_ok(const char * s);
+int ct_pkg_IndexModelNs_index_version_ok(const char * s);
 /* selfhost/ct-ast/pkg/PkgIndex.h.ct:36 */
-int ct_pkg_ct_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg) {
+int ct_pkg_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg) {
     char * p;
     int nc;
     if ((*nerr) >= (*cerr))     {
@@ -573,7 +573,7 @@ int ct_pkg_ct_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, 
 }
 
 /* selfhost/ct-ast/pkg/PkgIndex.h.ct:60 */
-void ct_pkg_ct_IndexModelNs_index_json_str(const char * s) {
+void ct_pkg_IndexModelNs_index_json_str(const char * s) {
     const unsigned char * p = (const unsigned char *)(s);
     putchar('"');
     while ((*p))     {
@@ -610,7 +610,7 @@ void ct_pkg_ct_IndexModelNs_index_json_str(const char * s) {
 }
 
 /* selfhost/ct-ast/pkg/PkgIndex.h.ct:89 */
-void ct_pkg_ct_IndexModelNs_index_json_err_list(const char * errs, int nerr) {
+void ct_pkg_IndexModelNs_index_json_err_list(const char * errs, int nerr) {
     int i;
     for (i = 0; i < nerr; i++)     {
         const char * rec = (errs + ((size_t)(i) * (size_t)(INDEX_ERR_STRIDE)));
@@ -620,22 +620,22 @@ void ct_pkg_ct_IndexModelNs_index_json_err_list(const char * errs, int nerr) {
             putchar(',');
         }
         printf("{\"line\":%d,\"kind\":", eline);
-        ct_pkg_ct_IndexModelNs_index_json_str((rec + INDEX_ERR_KIND_OFF));
+        ct_pkg_IndexModelNs_index_json_str((rec + INDEX_ERR_KIND_OFF));
         printf(",\"message\":");
-        ct_pkg_ct_IndexModelNs_index_json_str((rec + INDEX_ERR_MSG_OFF));
+        ct_pkg_IndexModelNs_index_json_str((rec + INDEX_ERR_MSG_OFF));
         putchar('}');
     }
 }
 
 /* selfhost/ct-ast/pkg/PkgIndex.h.ct:112 */
-int ct_pkg_ct_IndexModelNs_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg) {
+int ct_pkg_IndexModelNs_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg) {
     if (json)     {
         printf("{\"index\":");
-        ct_pkg_ct_IndexModelNs_index_json_str(path);
+        ct_pkg_IndexModelNs_index_json_str(path);
         printf(",\"ok\":false,\"rows\":0,\"valid\":0,\"invalid\":1,""\"errors\":[{\"line\":0,\"kind\":");
-        ct_pkg_ct_IndexModelNs_index_json_str(kind);
+        ct_pkg_IndexModelNs_index_json_str(kind);
         printf(",\"message\":");
-        ct_pkg_ct_IndexModelNs_index_json_str(msg);
+        ct_pkg_IndexModelNs_index_json_str(msg);
         printf("}]}\n");
     }
     else     {
@@ -645,7 +645,7 @@ int ct_pkg_ct_IndexModelNs_index_io_fail(const char * prog, const char * path, i
 }
 
 /* selfhost/ct-ast/pkg/PkgIndex.h.ct:133 */
-int ct_pkg_ct_IndexModelNs_index_name_ok(const char * s) {
+int ct_pkg_IndexModelNs_index_name_ok(const char * s) {
     const char * p;
     if ((!s[0]))     {
         return 0;
@@ -663,7 +663,7 @@ int ct_pkg_ct_IndexModelNs_index_name_ok(const char * s) {
 }
 
 /* selfhost/ct-ast/pkg/PkgIndex.h.ct:152 */
-int ct_pkg_ct_IndexModelNs_index_version_ok(const char * s) {
+int ct_pkg_IndexModelNs_index_version_ok(const char * s) {
     const char * p;
     int parts;
     int digits;

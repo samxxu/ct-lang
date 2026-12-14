@@ -19,12 +19,12 @@ namespace build;
 
 /* REF-3c: static-only namespace for the unit's stateless helpers.
    no-state: the namespace has no fields. */
-pub struct ct_LowerBoundaryPlanNs {
+pub struct LowerBoundaryPlanNs {
 }
 
 /* REF-3c: static-only namespace for the unit's stateless helpers.
    no-state: the namespace has no fields. */
-pub struct ct_LowerBoundaryNs {
+pub struct LowerBoundaryNs {
 }
 
 /* A stateless unit: the type exists only because a unit file is named after
@@ -33,88 +33,88 @@ pub struct LowerBoundary {
     int unused;
 }
 
-struct ct_LowerBoundaryNs;
-impl ct_LowerBoundaryNs {
+struct LowerBoundaryNs;
+impl LowerBoundaryNs {
 pub static int lower_boundary_on(void)
 {
     return lir::LwEntryNs1::ct_lower_entry_on();
 }
 }
 
-struct ct_LowerBoundaryNs;
-impl ct_LowerBoundaryNs {
+struct LowerBoundaryNs;
+impl LowerBoundaryNs {
 pub static int lower_boundary_emit_on(void)
 {
     return lir::LwEntryNs1::ct_lower_entry_emit_on();
 }
 }
 
-struct ct_LowerBoundaryNs;
-impl ct_LowerBoundaryNs {
+struct LowerBoundaryNs;
+impl LowerBoundaryNs {
 pub static void lower_boundary_set_switch(int mode)
 {
     lir::LwEntryNs1::ct_lower_entry_set_switch(mode);
 }
 }
 
-struct ct_LowerBoundaryNs;
-impl ct_LowerBoundaryNs {
+struct LowerBoundaryNs;
+impl LowerBoundaryNs {
 pub static void lower_boundary_default_build(void)
 {
     lir::LwEntryNs1::ct_lower_entry_default_build();
 }
 }
 
-struct ct_LowerBoundaryNs;
-impl ct_LowerBoundaryNs {
+struct LowerBoundaryNs;
+impl LowerBoundaryNs {
 pub static void lower_boundary_disable_bodies(void)
 {
     lir::LwEntryNs1::ct_lower_entry_disable_bodies();
 }
 }
 
-struct ct_LowerBoundaryNs;
-impl ct_LowerBoundaryNs {
+struct LowerBoundaryNs;
+impl LowerBoundaryNs {
 pub static int lower_boundary_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
 {
     return lir::LwEntryNs1::ct_lower_entry_build_unit(up, mod_unit, tmp_base, symp);
 }
 }
 
-struct ct_LowerBoundaryNs;
-impl ct_LowerBoundaryNs {
+struct LowerBoundaryNs;
+impl LowerBoundaryNs {
 pub static void lower_boundary_report_printed(void)
 {
     lir::LwEntryNs1::ct_lower_entry_report_printed();
 }
 }
 
-struct ct_LowerBoundaryPlanNs;
-impl ct_LowerBoundaryPlanNs {
+struct LowerBoundaryPlanNs;
+impl LowerBoundaryPlanNs {
 pub static void lower_boundary_plan_reset(void)
 {
     lir::LwEntryNs1::ct_lower_entry_plan_reset();
 }
 }
 
-struct ct_LowerBoundaryPlanNs;
-impl ct_LowerBoundaryPlanNs {
+struct LowerBoundaryPlanNs;
+impl LowerBoundaryPlanNs {
 pub static void lower_boundary_plan_set_live(int *live, int n)
 {
     lir::LwEntryNs1::ct_lower_entry_plan_set_live(live, n);
 }
 }
 
-struct ct_LowerBoundaryPlanNs;
-impl ct_LowerBoundaryPlanNs {
+struct LowerBoundaryPlanNs;
+impl LowerBoundaryPlanNs {
 pub static void lower_boundary_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
 {
     lir::LwEntryNs1::ct_lower_entry_plan_set_builtin_headers(bunit, bhead, n);
 }
 }
 
-struct ct_LowerBoundaryPlanNs;
-impl ct_LowerBoundaryPlanNs {
+struct LowerBoundaryPlanNs;
+impl LowerBoundaryPlanNs {
 pub static void lower_boundary_plan_set_abi(int root, int *exports, int n)
 {
     lir::LwEntryNs1::ct_lower_entry_plan_set_abi(root, exports, n);
@@ -123,32 +123,32 @@ pub static void lower_boundary_plan_set_abi(int root, int *exports, int n)
 
 /* -- the TIR shadow seam (R6-2c S5) -------------------------------------- */
 
-struct ct_LowerBoundaryNs;
-impl ct_LowerBoundaryNs {
+struct LowerBoundaryNs;
+impl LowerBoundaryNs {
 pub static int lower_boundary_tir_shadow_on(void)
 {
     return lir::LwEntryNs2::ct_lower_entry_tir_shadow_on();
 }
 }
 
-struct ct_LowerBoundaryNs;
-impl ct_LowerBoundaryNs {
+struct LowerBoundaryNs;
+impl LowerBoundaryNs {
 pub static int lower_boundary_tir_shadow_unit(void *up, int mod_unit, void *symp)
 {
     return lir::LwEntryNs2::ct_lower_entry_tir_shadow_unit(up, mod_unit, symp);
 }
 }
 
-struct ct_LowerBoundaryNs;
-impl ct_LowerBoundaryNs {
+struct LowerBoundaryNs;
+impl LowerBoundaryNs {
 pub static int lower_boundary_verifier_errors(void)
 {
     return lir::LwEntryNs2::ct_lower_entry_verifier_errors();
 }
 }
 
-struct ct_LowerBoundaryNs;
-impl ct_LowerBoundaryNs {
+struct LowerBoundaryNs;
+impl LowerBoundaryNs {
 pub static int lower_boundary_tgraph_builtin_live(void *units, int nunits,
                                        int *bunit, int nbuiltin,
                                        void *arena, void *sym, int *live)

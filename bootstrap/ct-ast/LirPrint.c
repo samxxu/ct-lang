@@ -292,7 +292,7 @@ struct symbols_ImplReg;
 struct symbols_AdtReg;
 struct emit_InitNs;
 struct emit_Init;
-struct lex_ct_LexerNs;
+struct lex_LexerNs;
 struct lex_TokView;
 struct lex_LexView;
 struct lex_LexCursor;
@@ -362,11 +362,11 @@ struct grammar_ExprSubscriptHost;
 struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprTypesHost;
-struct grammar_ct_ExprTemplate;
+struct grammar_ExprTemplate;
 struct grammar_ExprConvert;
-struct grammar_ct_ExprScan;
+struct grammar_ExprScan;
 struct grammar_ExprAtom;
-struct grammar_ct_ExprPostfix;
+struct grammar_ExprPostfix;
 struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
@@ -569,7 +569,7 @@ struct build_Tr_item;
 struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_CstdScanNs;
-struct build_ct_ModuleBoundaryNs;
+struct build_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
@@ -683,7 +683,7 @@ struct lir_LwHostNs1;
 struct lir_LwHostNs2;
 struct lir_LwSessionFactory;
 struct emit_LirPrint;
-struct emit_ct_LirPrinter;
+struct emit_LirPrinter;
 struct emit_LirCond;
 struct emit_LirExpr;
 struct emit_LirExprLeaf;
@@ -699,20 +699,20 @@ struct build_EmitBoundary;
 struct lir_LwEntryNs1;
 struct lir_LwEntryNs2;
 struct lir_LowerEntry;
-struct build_ct_LowerBoundaryPlanNs;
-struct build_ct_LowerBoundaryNs;
+struct build_LowerBoundaryPlanNs;
+struct build_LowerBoundaryNs;
 struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
-struct build_ct_ModulePaths;
+struct build_ModulePaths;
 struct build_ct_ModuleScan;
-struct build_ct_ModuleLayout;
+struct build_ModuleLayout;
 struct build_ct_ModuleUnits;
-struct build_ct_ModuleCc;
-struct build_ct_ModuleOptions;
-struct build_ct_ModuleBuild;
-struct build_ct_ModuleLoad;
-struct build_ct_ModuleFinish;
+struct build_ModuleCc;
+struct build_ModuleOptions;
+struct build_ModuleBuild;
+struct build_ModuleLoad;
+struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
@@ -725,7 +725,7 @@ struct pkg_PkgRec;
 struct pkg_LockBuffer;
 struct pkg_RecBuffer;
 struct pkg_Pkg;
-struct pkg_ct_IndexModelNs;
+struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_ct_PkgMetaIndexNs;
 struct pkg_ct_PkgMetaNs;
@@ -760,9 +760,9 @@ const struct emit_LirExprLeafOps_vtbl ct_emit_LirExprLeaf_emit_LirExprLeafOps_vt
 const struct emit_LirStmtOps_vtbl ct_emit_LirStmt_emit_LirStmtOps_vtable;
 const struct emit_LirStmtArmOps_vtbl ct_emit_LirStmtArm_emit_LirStmtArmOps_vtable;
 
-void ct_emit_ct_LirPrinter_init(struct emit_ct_LirPrinter * pp, struct lir_LowerSession * w);
-int ct_emit_ct_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts);
-int ct_emit_ct_LirPrinter_emit(FILE * out);
+void ct_emit_LirPrinter_init(struct emit_LirPrinter * pp, struct lir_LowerSession * w);
+int ct_emit_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts);
+int ct_emit_LirPrinter_emit(FILE * out);
 static int emit_g_lir_range_k;
 /* selfhost/ct-ast/emit/LirPrint.h.ct:541 */
 static int ct_emit_LirCond_emit_LirCondOps_cond_group(void *self, const char * enc, int gi, const char * * start, const char * * end) {
@@ -3765,7 +3765,7 @@ const struct emit_LirStmtArmOps_vtbl ct_emit_LirStmtArm_emit_LirStmtArmOps_vtabl
 };
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:529 */
-void ct_emit_ct_LirPrinter_init(struct emit_ct_LirPrinter * pp, struct lir_LowerSession * w) {
+void ct_emit_LirPrinter_init(struct emit_LirPrinter * pp, struct lir_LowerSession * w) {
     pp->w = w;
     pp->cond.w = w;
     pp->cond.p = pp;
@@ -3780,17 +3780,17 @@ void ct_emit_ct_LirPrinter_init(struct emit_ct_LirPrinter * pp, struct lir_Lower
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:2704 */
-int ct_emit_ct_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
+int ct_emit_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     struct lir_LModule * l = ct_lir_LModule_get();
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);
     int i;
     (void)(i);
-    struct emit_ct_LirPrinter pp = { .cond.__emit_lircondops_vptr = &ct_emit_LirCond_emit_LirCondOps_vtable,
+    struct emit_LirPrinter pp = { .cond.__emit_lircondops_vptr = &ct_emit_LirCond_emit_LirCondOps_vtable,
         .ex.__emit_lirexprops_vptr = &ct_emit_LirExpr_emit_LirExprOps_vtable,
         .leaf.__emit_lirexprleafops_vptr = &ct_emit_LirExprLeaf_emit_LirExprLeafOps_vtable,
         .st.__emit_lirstmtops_vptr = &ct_emit_LirStmt_emit_LirStmtOps_vtable,
         .arm.__emit_lirstmtarmops_vptr = &ct_emit_LirStmtArm_emit_LirStmtArmOps_vtable };
-    ct_emit_ct_LirPrinter_init((&pp), w);
+    ct_emit_LirPrinter_init((&pp), w);
     struct lir_LwHostNs1 * lw1 = ct_lir_LwHostNs1_get();
     if ((((!w) || (!l->enabled)) || (ct_lir_LwHostNs1_ct_lir_mode(lw1) == 2)))     {
         return 0;
@@ -3838,17 +3838,17 @@ int ct_emit_ct_LirPrinter_try_body(const char * name, void * out, int ind, int n
 }
 
 /* selfhost/ct-ast/emit/LirPrint.h.ct:2758 */
-int ct_emit_ct_LirPrinter_emit(FILE * out) {
+int ct_emit_LirPrinter_emit(FILE * out) {
     struct lir_LModule * l = ct_lir_LModule_get();
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);
     int i;
     (void)(i);
-    struct emit_ct_LirPrinter pp = { .cond.__emit_lircondops_vptr = &ct_emit_LirCond_emit_LirCondOps_vtable,
+    struct emit_LirPrinter pp = { .cond.__emit_lircondops_vptr = &ct_emit_LirCond_emit_LirCondOps_vtable,
         .ex.__emit_lirexprops_vptr = &ct_emit_LirExpr_emit_LirExprOps_vtable,
         .leaf.__emit_lirexprleafops_vptr = &ct_emit_LirExprLeaf_emit_LirExprLeafOps_vtable,
         .st.__emit_lirstmtops_vptr = &ct_emit_LirStmt_emit_LirStmtOps_vtable,
         .arm.__emit_lirstmtarmops_vptr = &ct_emit_LirStmtArm_emit_LirStmtArmOps_vtable };
-    ct_emit_ct_LirPrinter_init((&pp), w);
+    ct_emit_LirPrinter_init((&pp), w);
     if (((!out) || (!w)))     {
         return 1;
     }

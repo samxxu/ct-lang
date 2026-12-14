@@ -2,9 +2,9 @@
 
 > S0.5-02 W1，17 项。
 
-## ct_ModuleLoad
+## ModuleLoad
 
-类型：ct_ModuleLoad
+类型：ModuleLoad
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
 责任：ModuleLoad 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m。
@@ -20,7 +20,7 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void * m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_ModuleLoad -> ct_ModuleLoad。
+C 名映射：ModuleLoad -> ModuleLoad。
 
 ## ct_ModuleNs
 
@@ -42,9 +42,9 @@ C 名映射：ct_ModuleLoad -> ct_ModuleLoad。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ct_ModuleNs -> ct_ModuleNs。
 
-## ct_ModuleOptions
+## ModuleOptions
 
-类型：ct_ModuleOptions
+类型：ModuleOptions
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
 责任：ModuleOptions 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m。
@@ -60,11 +60,11 @@ C 名映射：ct_ModuleNs -> ct_ModuleNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void * m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_ModuleOptions -> ct_ModuleOptions。
+C 名映射：ModuleOptions -> ModuleOptions。
 
-## ct_ModulePaths
+## ModulePaths
 
-类型：ct_ModulePaths
+类型：ModulePaths
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
 责任：ModulePaths 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m, char * cwd, char * core 等 4 字段。
@@ -80,7 +80,7 @@ C 名映射：ct_ModuleOptions -> ct_ModuleOptions。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void * m; char * cwd; char * core; char * builtin。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_ModulePaths -> ct_ModulePaths。
+C 名映射：ModulePaths -> ModulePaths。
 
 ## ct_ModuleScan
 
@@ -107,7 +107,7 @@ C 名映射：ct_ModuleScan -> ct_ModuleScan。
 类型：ModuleSlices
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：row
-责任：ModuleSlices 位于 selfhost/ct-ast/build/Module.h.ct；字段：struct ct_ModulePaths * paths, struct ct_ModuleScan * scan, struct ct_ModuleLayout * layout 等 9 字段。
+责任：ModuleSlices 位于 selfhost/ct-ast/build/Module.h.ct；字段：struct ModulePaths * paths, struct ct_ModuleScan * scan, struct ModuleLayout * layout 等 9 字段。
 不变量：9 个字段由 Module 方法写；外部只读。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
@@ -118,7 +118,7 @@ C 名映射：ct_ModuleScan -> ct_ModuleScan。
 为什么是它：ModuleSlices 的职责单一，放在 Module 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
-结构后果：字段保持：struct ct_ModulePaths * paths; struct ct_ModuleScan * scan; struct ct_ModuleLayout * layout; struct ct_ModuleUnits * units; struct ct_ModuleCc * cc; struct ct_ModuleOptions * options; struct ct_ModuleBuild * build; struct ct_ModuleLoad * load; struct ct_ModuleFinish * finish。
+结构后果：字段保持：struct ModulePaths * paths; struct ct_ModuleScan * scan; struct ModuleLayout * layout; struct ct_ModuleUnits * units; struct ModuleCc * cc; struct ModuleOptions * options; struct ModuleBuild * build; struct ModuleLoad * load; struct ModuleFinish * finish。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ModuleSlices -> ModuleSlices。
 

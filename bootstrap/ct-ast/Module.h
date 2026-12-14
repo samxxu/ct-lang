@@ -103,7 +103,7 @@ struct symbols_ImplReg;
 struct symbols_AdtReg;
 struct emit_InitNs;
 struct emit_Init;
-struct lex_ct_LexerNs;
+struct lex_LexerNs;
 struct lex_TokView;
 struct lex_LexView;
 struct lex_LexCursor;
@@ -173,11 +173,11 @@ struct grammar_ExprSubscriptHost;
 struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprTypesHost;
-struct grammar_ct_ExprTemplate;
+struct grammar_ExprTemplate;
 struct grammar_ExprConvert;
-struct grammar_ct_ExprScan;
+struct grammar_ExprScan;
 struct grammar_ExprAtom;
-struct grammar_ct_ExprPostfix;
+struct grammar_ExprPostfix;
 struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
@@ -380,7 +380,7 @@ struct build_Tr_item;
 struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_CstdScanNs;
-struct build_ct_ModuleBoundaryNs;
+struct build_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
@@ -494,7 +494,7 @@ struct lir_LwHostNs1;
 struct lir_LwHostNs2;
 struct lir_LwSessionFactory;
 struct emit_LirPrint;
-struct emit_ct_LirPrinter;
+struct emit_LirPrinter;
 struct emit_LirCond;
 struct emit_LirExpr;
 struct emit_LirExprLeaf;
@@ -510,20 +510,20 @@ struct build_EmitBoundary;
 struct lir_LwEntryNs1;
 struct lir_LwEntryNs2;
 struct lir_LowerEntry;
-struct build_ct_LowerBoundaryPlanNs;
-struct build_ct_LowerBoundaryNs;
+struct build_LowerBoundaryPlanNs;
+struct build_LowerBoundaryNs;
 struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
-struct build_ct_ModulePaths;
+struct build_ModulePaths;
 struct build_ct_ModuleScan;
-struct build_ct_ModuleLayout;
+struct build_ModuleLayout;
 struct build_ct_ModuleUnits;
-struct build_ct_ModuleCc;
-struct build_ct_ModuleOptions;
-struct build_ct_ModuleBuild;
-struct build_ct_ModuleLoad;
-struct build_ct_ModuleFinish;
+struct build_ModuleCc;
+struct build_ModuleOptions;
+struct build_ModuleBuild;
+struct build_ModuleLoad;
+struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
@@ -536,7 +536,7 @@ struct pkg_PkgRec;
 struct pkg_LockBuffer;
 struct pkg_RecBuffer;
 struct pkg_Pkg;
-struct pkg_ct_IndexModelNs;
+struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_ct_PkgMetaIndexNs;
 struct pkg_ct_PkgMetaNs;
@@ -726,15 +726,15 @@ struct build_ModuleOps_iface {
 };
 
 extern const struct build_ModuleOps_vtbl ct_build_Module_build_ModuleOps_vtable;
-extern const struct build_ModulePathOps_vtbl ct_build_ct_ModulePaths_build_ModulePathOps_vtable;
+extern const struct build_ModulePathOps_vtbl ct_build_ModulePaths_build_ModulePathOps_vtable;
 extern const struct build_ModuleScanOps_vtbl ct_build_ct_ModuleScan_build_ModuleScanOps_vtable;
-extern const struct build_ModuleLayoutOps_vtbl ct_build_ct_ModuleLayout_build_ModuleLayoutOps_vtable;
+extern const struct build_ModuleLayoutOps_vtbl ct_build_ModuleLayout_build_ModuleLayoutOps_vtable;
 extern const struct build_ModuleUnitsOps_vtbl ct_build_ct_ModuleUnits_build_ModuleUnitsOps_vtable;
-extern const struct build_ModuleCcOps_vtbl ct_build_ct_ModuleCc_build_ModuleCcOps_vtable;
-extern const struct build_ModuleOptionsOps_vtbl ct_build_ct_ModuleOptions_build_ModuleOptionsOps_vtable;
-extern const struct build_ModuleBuildOps_vtbl ct_build_ct_ModuleBuild_build_ModuleBuildOps_vtable;
-extern const struct build_ModuleLoadOps_vtbl ct_build_ct_ModuleLoad_build_ModuleLoadOps_vtable;
-extern const struct build_ModuleFinishOps_vtbl ct_build_ct_ModuleFinish_build_ModuleFinishOps_vtable;
+extern const struct build_ModuleCcOps_vtbl ct_build_ModuleCc_build_ModuleCcOps_vtable;
+extern const struct build_ModuleOptionsOps_vtbl ct_build_ModuleOptions_build_ModuleOptionsOps_vtable;
+extern const struct build_ModuleBuildOps_vtbl ct_build_ModuleBuild_build_ModuleBuildOps_vtable;
+extern const struct build_ModuleLoadOps_vtbl ct_build_ModuleLoad_build_ModuleLoadOps_vtable;
+extern const struct build_ModuleFinishOps_vtbl ct_build_ModuleFinish_build_ModuleFinishOps_vtable;
 
 struct build_BuildRun {
     const char * * inputs;
@@ -758,17 +758,17 @@ struct build_BuildRun {
     int rc;
 };
 struct build_ModuleSlices {
-    struct build_ct_ModulePaths * paths;
+    struct build_ModulePaths * paths;
     struct build_ct_ModuleScan * scan;
-    struct build_ct_ModuleLayout * layout;
+    struct build_ModuleLayout * layout;
     struct build_ct_ModuleUnits * units;
-    struct build_ct_ModuleCc * cc;
-    struct build_ct_ModuleOptions * options;
-    struct build_ct_ModuleBuild * build;
-    struct build_ct_ModuleLoad * load;
-    struct build_ct_ModuleFinish * finish;
+    struct build_ModuleCc * cc;
+    struct build_ModuleOptions * options;
+    struct build_ModuleBuild * build;
+    struct build_ModuleLoad * load;
+    struct build_ModuleFinish * finish;
 };
-struct build_ct_ModulePaths {
+struct build_ModulePaths {
     void * m;
     char * cwd;
     char * core;
@@ -781,7 +781,7 @@ struct build_ct_ModuleScan {
     int path_warned;
     const struct build_ModuleScanOps_vtbl *__build_modulescanops_vptr;
 };
-struct build_ct_ModuleLayout {
+struct build_ModuleLayout {
     void * m;
     const struct build_ModuleLayoutOps_vtbl *__build_modulelayoutops_vptr;
 };
@@ -790,23 +790,23 @@ struct build_ct_ModuleUnits {
     struct program_Unit * units;
     const struct build_ModuleUnitsOps_vtbl *__build_moduleunitsops_vptr;
 };
-struct build_ct_ModuleCc {
+struct build_ModuleCc {
     void * m;
     const struct build_ModuleCcOps_vtbl *__build_moduleccops_vptr;
 };
-struct build_ct_ModuleOptions {
+struct build_ModuleOptions {
     void * m;
     const struct build_ModuleOptionsOps_vtbl *__build_moduleoptionsops_vptr;
 };
-struct build_ct_ModuleBuild {
+struct build_ModuleBuild {
     void * m;
     const struct build_ModuleBuildOps_vtbl *__build_modulebuildops_vptr;
 };
-struct build_ct_ModuleLoad {
+struct build_ModuleLoad {
     void * m;
     const struct build_ModuleLoadOps_vtbl *__build_moduleloadops_vptr;
 };
-struct build_ct_ModuleFinish {
+struct build_ModuleFinish {
     void * m;
     const struct build_ModuleFinishOps_vtbl *__build_modulefinishops_vptr;
 };

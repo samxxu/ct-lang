@@ -177,15 +177,15 @@ pub struct Module;
    composition record, injected by `module_slices_init` from `ct_module_bind`.
    The facade stays the ModuleOps object; build_main still owns the stage
    order and only calls the writers through the record. */
-pub struct ct_ModulePaths;
+pub struct ModulePaths;
 pub struct ct_ModuleScan;
-pub struct ct_ModuleLayout;
+pub struct ModuleLayout;
 pub struct ct_ModuleUnits;
-pub struct ct_ModuleCc;
-pub struct ct_ModuleOptions;
-pub struct ct_ModuleBuild;
-pub struct ct_ModuleLoad;
-pub struct ct_ModuleFinish;
+pub struct ModuleCc;
+pub struct ModuleOptions;
+pub struct ModuleBuild;
+pub struct ModuleLoad;
+pub struct ModuleFinish;
 
 pub trait ModulePathOps {
     void pkgroot_note_builtin(const char *cand, const char *base);
@@ -289,18 +289,18 @@ pub trait ModuleFinishOps {
 }
 
 pub struct ModuleSlices {
-    struct ct_ModulePaths *paths;
+    struct ModulePaths *paths;
     struct ct_ModuleScan *scan;
-    struct ct_ModuleLayout *layout;
+    struct ModuleLayout *layout;
     struct ct_ModuleUnits *units;
-    struct ct_ModuleCc *cc;
-    struct ct_ModuleOptions *options;
-    struct ct_ModuleBuild *build;
-    struct ct_ModuleLoad *load;
-    struct ct_ModuleFinish *finish;
+    struct ModuleCc *cc;
+    struct ModuleOptions *options;
+    struct ModuleBuild *build;
+    struct ModuleLoad *load;
+    struct ModuleFinish *finish;
 };
 
-pub struct ct_ModulePaths {
+pub struct ModulePaths {
     void *m;
     /* the old g_pkgroot_cwd/core/builtin */
     char *cwd;
@@ -313,7 +313,7 @@ pub struct ct_ModuleScan {
     int env_warned;
     int path_warned;
 } use ModuleScanOps;
-pub struct ct_ModuleLayout {
+pub struct ModuleLayout {
     void *m;
 } use ModuleLayoutOps;
 pub struct ct_ModuleUnits {
@@ -321,32 +321,32 @@ pub struct ct_ModuleUnits {
     /* the old g_units cache block */
     struct Unit *units;
 } use ModuleUnitsOps;
-pub struct ct_ModuleCc {
+pub struct ModuleCc {
     void *m;
 } use ModuleCcOps;
-pub struct ct_ModuleOptions {
+pub struct ModuleOptions {
     void *m;
 } use ModuleOptionsOps;
-pub struct ct_ModuleBuild {
+pub struct ModuleBuild {
     void *m;
 } use ModuleBuildOps;
-pub struct ct_ModuleLoad {
+pub struct ModuleLoad {
     void *m;
 } use ModuleLoadOps;
-pub struct ct_ModuleFinish {
+pub struct ModuleFinish {
     void *m;
 } use ModuleFinishOps;
 
 static struct ModuleSlices g_mslices;
-static struct ct_ModulePaths g_paths;
+static struct ModulePaths g_paths;
 static struct ct_ModuleScan g_scan;
-static struct ct_ModuleLayout g_layout;
+static struct ModuleLayout g_layout;
 static struct ct_ModuleUnits g_modunits;
-static struct ct_ModuleCc g_cc;
-static struct ct_ModuleOptions g_options;
-static struct ct_ModuleBuild g_build;
-static struct ct_ModuleLoad g_load;
-static struct ct_ModuleFinish g_finish;
+static struct ModuleCc g_cc;
+static struct ModuleOptions g_options;
+static struct ModuleBuild g_build;
+static struct ModuleLoad g_load;
+static struct ModuleFinish g_finish;
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
 
@@ -1360,7 +1360,7 @@ void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void
     g_module.opts.show_io_headers = 0;
 }
 
-impl ModulePathOps for ct_ModulePaths {
+impl ModulePathOps for ModulePaths {
     void pkgroot_note_builtin(const char *cand, const char *base)
     {
         size_t cl, bl;
@@ -1432,7 +1432,7 @@ impl ModulePathOps for ct_ModulePaths {
         env = getenv("CT_CORE_DIR");
         if (env == 0 || env[0] == 0) env = getenv("CT_STD_DIR");
         if (env == 0 || env[0] == 0) env = "lib/core";
-        ct_ModuleBoundaryNs::ct_norm_path(env, &n);
+        ModuleBoundaryNs::ct_norm_path(env, &n);
         g_mslices.paths->core = n;
         return g_mslices.paths->core;
     }
@@ -1454,12 +1454,12 @@ impl ModulePathOps for ct_ModulePaths {
         if (slash == 0) dir = ".";
         else if (slash == path) dir = "/";
         else dir = program::prog_fmt("%.*s", (int)(slash - path), path);
-        ct_ModuleBoundaryNs::ct_norm_path(dir, &ndir);
+        ModuleBoundaryNs::ct_norm_path(dir, &ndir);
         root = 0;
         best = 0;
         for (i = 0; i < ninc; i++) {
             if (incdirs == 0 || incdirs[i] == 0 || incdirs[i][0] == 0) continue;
-            ct_ModuleBoundaryNs::ct_norm_path(incdirs[i], &ncand);
+            ModuleBoundaryNs::ct_norm_path(incdirs[i], &ncand);
             if (!g_mslices.paths->pkgroot_under(ndir, ncand, &rl)) continue;
             if (root == 0 || rl > best) {
                 root = ncand;
@@ -1470,7 +1470,7 @@ impl ModulePathOps for ct_ModulePaths {
            layer is not in the import roots, so without this its manifest would
            be a dead file (D-032 card §5). */
         if (g_mslices.paths->builtin != 0) {
-            ct_ModuleBoundaryNs::ct_norm_path(g_mslices.paths->builtin, &ncand);
+            ModuleBoundaryNs::ct_norm_path(g_mslices.paths->builtin, &ncand);
             if (g_mslices.paths->pkgroot_under(ndir, ncand, &rl) && (root == 0 || rl > best)) {
                 root = ncand;
                 best = rl;
@@ -1658,7 +1658,7 @@ impl ModulePathOps for ct_ModulePaths {
            default. A manifest without the key is strict (S9 flipped the old
            allow window; `ct migrate` writes the key for an old package). */
         if (g_mslices.paths->pkgroot_for(mm->program.imports.incdirs, mm->program.imports.ninc, path, &root)) {
-            r = ct_ModuleBoundaryNs::c_manifest_boundary(root);
+            r = ModuleBoundaryNs::c_manifest_boundary(root);
             return r >= 0 ? r : 1;
         }
         return 1;
@@ -1672,7 +1672,7 @@ impl ModulePathOps for ct_ModulePaths {
 
         if (path == 0 || path[0] == 0) return 0;
         if (g_mslices.paths->pkgroot_for(mm->program.imports.incdirs, mm->program.imports.ninc, path, &root)) {
-            if (ct_ModuleBoundaryNs::ct_pkg_key(root, "leaks", &v))
+            if (ModuleBoundaryNs::ct_pkg_key(root, "leaks", &v))
                 return strcmp(v, "error") == 0 ? 1 : 0;
         }
         return 0;
@@ -1789,7 +1789,7 @@ impl ModuleScanOps for ct_ModuleScan {
             return 1;
         /* S8 emitter contract: the export set is plan data; the ABI writer
            renders it instead of re-deriving it from the symbol table. */
-        ct_LowerBoundaryPlanNs::lower_boundary_plan_set_abi(mm->opts.lib_root, mm->opts.abi_exports,
+        LowerBoundaryPlanNs::lower_boundary_plan_set_abi(mm->opts.lib_root, mm->opts.abi_exports,
                                     mm->opts.abi_n);
         return 0;
     }
@@ -2033,8 +2033,8 @@ impl ModuleScanOps for ct_ModuleScan {
                `-I <dir>/host`, `import host::host` probes `host/host` and
                `host` and both land on `<dir>/host/host.m.ct`. That is one
                unit, not an ambiguity; compare the normalised paths. */
-            ct_ModuleBoundaryNs::ct_norm_path(fout, &nfout);
-            ct_ModuleBoundaryNs::ct_norm_path(pout, &npout);
+            ModuleBoundaryNs::ct_norm_path(fout, &nfout);
+            ModuleBoundaryNs::ct_norm_path(pout, &npout);
             if (strcmp(nfout, npout) == 0) pst = 0;
         }
         if (fst == 1 && pst == 1) {
@@ -2087,7 +2087,7 @@ impl ModuleScanOps for ct_ModuleScan {
         if (g_mslices.scan->path_dir( from, &dir) != 0) return -1;
         for (r = -1; r < mm->program.imports.ninc; r++) {
             root = (r < 0) ? dir : mm->program.imports.incdirs[r];
-            st = ct_ModuleBoundaryNs::ct_root_find(root, rel, &cand, &cand_hdr, &cand_map, &msg);
+            st = ModuleBoundaryNs::ct_root_find(root, rel, &cand, &cand_hdr, &cand_map, &msg);
             if (st < 0) {
                 if (line > 0) return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), msg, from);
                 return mm->fail(msg);
@@ -2108,11 +2108,11 @@ impl ModuleScanOps for ct_ModuleScan {
                normalized first: `-I x` and `-I ./x`, `a/../b`, or a symlinked
                root all name one directory, and comparing the spellings would
                report a clash that is not there. */
-            ct_ModuleBoundaryNs::ct_norm_path(cand, &ncand);
-            ct_ModuleBoundaryNs::ct_norm_path(first, &nfirst);
+            ModuleBoundaryNs::ct_norm_path(cand, &ncand);
+            ModuleBoundaryNs::ct_norm_path(first, &nfirst);
             if (strcmp(ncand, nfirst) == 0) continue;
-            ct_ModuleBoundaryNs::ct_norm_path(root, &nroot);
-            ct_ModuleBoundaryNs::ct_norm_path(firstroot, &nfirstroot);
+            ModuleBoundaryNs::ct_norm_path(root, &nroot);
+            ModuleBoundaryNs::ct_norm_path(firstroot, &nfirstroot);
             if (strcmp(nroot, nfirstroot) == 0) continue;
             if (first_local) continue;
             msg = program::prog_fmt(
@@ -2146,17 +2146,17 @@ impl ModuleScanOps for ct_ModuleScan {
                 return mm->fail(bmsg);
             }
             broot = g_mslices.paths->builtin_provenance_root();
-            bst = ct_ModuleBoundaryNs::ct_root_find(broot, sub, &bcand, &bhdr, &bmap, &bmsg);
+            bst = ModuleBoundaryNs::ct_root_find(broot, sub, &bcand, &bhdr, &bmap, &bmsg);
             if (bst < 0) {
                 if (line > 0) return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), bmsg, from);
                 return mm->fail(bmsg);
             }
             if (bst > 0 && (bhdr || bmap)) {
                 char *nb;
-                ct_ModuleBoundaryNs::ct_norm_path(bcand, &nb);
+                ModuleBoundaryNs::ct_norm_path(bcand, &nb);
                 for (bi = 0; bi < mm->program.unit_table.nunits; bi++) {
                     char *nu;
-                    ct_ModuleBoundaryNs::ct_norm_path(mm->program.unit_table.units[bi].path, &nu);
+                    ModuleBoundaryNs::ct_norm_path(mm->program.unit_table.units[bi].path, &nu);
                     if (strcmp(nb, nu) == 0) {
                         *out = mm->program.unit_table.units[bi].path;
                         *is_hdr = mm->program.unit_table.units[bi].is_hdr;
@@ -2176,7 +2176,7 @@ impl ModuleScanOps for ct_ModuleScan {
             char *doubled;
             int nc, ci;
             root = (r < 0) ? dir : mm->program.imports.incdirs[r];
-            nc = ct_ModuleBoundaryNs::ct_rel_cands(root, rel, &flat, &doubled);
+            nc = ModuleBoundaryNs::ct_rel_cands(root, rel, &flat, &doubled);
             for (ci = 0; ci < nc; ci++) {
                 const char *c;
                 if (ci == 0) c = flat;
@@ -2331,7 +2331,7 @@ impl ModuleScanOps for ct_ModuleScan {
     }
 }
 
-impl ModuleLayoutOps for ct_ModuleLayout {
+impl ModuleLayoutOps for ModuleLayout {
     int assign_layout_owners()
     {
         struct Module *mm = (struct Module *)self->m;
@@ -2794,7 +2794,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
            resolved one of its bindings". */
         if (m->program.unit_table.units[u].is_map) return m->program.unit_table.units[u].builtin_map_used;
         if (!m->program.tgraph_done) {
-            rc = ct_LowerBoundaryNs::lower_boundary_tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits,
+            rc = LowerBoundaryNs::lower_boundary_tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits,
                                                    BuiltinLayerNs::builtin_layer_units(&m->builtins),
                                                    BuiltinLayerNs::builtin_layer_count(&m->builtins),
                                                    m->ctx.arena,
@@ -2858,15 +2858,15 @@ impl ModuleUnitsOps for ct_ModuleUnits {
         *msg = (char *)0;
         *file = (char *)0;
         for (i = 0; i < m->program.imports.ninc; i++) {
-            if (!ct_ModuleBoundaryNs::ct_pkg_key(m->program.imports.incdirs[i], "namespace", &ns)) continue;
-            ct_ModuleBoundaryNs::ct_norm_path(m->program.imports.incdirs[i], &nroot);
+            if (!ModuleBoundaryNs::ct_pkg_key(m->program.imports.incdirs[i], "namespace", &ns)) continue;
+            ModuleBoundaryNs::ct_norm_path(m->program.imports.incdirs[i], &nroot);
             for (j = 0; j < i; j++) {
                 const char *other;
-                if (!ct_ModuleBoundaryNs::ct_pkg_key(m->program.imports.incdirs[j], "namespace", &other)) continue;
+                if (!ModuleBoundaryNs::ct_pkg_key(m->program.imports.incdirs[j], "namespace", &other)) continue;
                 if (strcmp(ns, other) != 0) continue;
                 /* One directory spelled twice (`-I a -I ./a`) is one package, not a
                    clash with itself. */
-                ct_ModuleBoundaryNs::ct_norm_path(m->program.imports.incdirs[j], &nother);
+                ModuleBoundaryNs::ct_norm_path(m->program.imports.incdirs[j], &nother);
                 if (strcmp(nroot, nother) == 0) continue;
                 *msg = program::prog_fmt(
                     "package namespace '%s' is declared by two import roots: '%s' and '%s'",
@@ -2879,7 +2879,7 @@ impl ModuleUnitsOps for ct_ModuleUnits {
     }
 }
 
-impl ModuleCcOps for ct_ModuleCc {
+impl ModuleCcOps for ModuleCc {
     int cc_options(struct CcOptions *o, int emit_only)
     {
         struct Module *mm = (struct Module *)self->m;
@@ -3068,7 +3068,7 @@ impl ModuleCcOps for ct_ModuleCc {
     }
 }
 
-impl ModuleOptionsOps for ct_ModuleOptions {
+impl ModuleOptionsOps for ModuleOptions {
     int br_options(struct BuildRun *r, int argc, char **argv)
     {
         struct Module *mm = (struct Module *)self->m;
@@ -3169,7 +3169,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
             r->outdir = mm->opts.outdir_opt ? mm->opts.outdir_opt : ".ctbuild";
         }
         mm->program.outdir = program::BuildApiNs::prog_dup(r->outdir);
-        if (!mm->opts.emit_c && ct_ModuleBoundaryNs::ct_ensure_dir(mm->program.outdir) != 0) {
+        if (!mm->opts.emit_c && ModuleBoundaryNs::ct_ensure_dir(mm->program.outdir) != 0) {
             fprintf(stderr, "ctc: cannot create '%s'%s\n", mm->program.outdir,
                     mm->opts.diag_codes ? " [E-DRIVER-004]" : "");
             { r->rc = 1; return 1; }
@@ -3243,15 +3243,15 @@ impl ModuleOptionsOps for ct_ModuleOptions {
         if (strncmp(argv[r->i], "--ir=", 5) == 0) {
             const char *v = argv[r->i] + 5;
             if (strcmp(v, "on") == 0) {
-                ct_LowerBoundaryNs::lower_boundary_set_switch(1);
+                LowerBoundaryNs::lower_boundary_set_switch(1);
                 return 0;
             }
             if (strcmp(v, "shadow") == 0) {
-                ct_LowerBoundaryNs::lower_boundary_set_switch(2);
+                LowerBoundaryNs::lower_boundary_set_switch(2);
                 return 0;
             }
             if (strcmp(v, "off") == 0) {
-                ct_LowerBoundaryNs::lower_boundary_set_switch(0);
+                LowerBoundaryNs::lower_boundary_set_switch(0);
                 return 0;
             }
             fprintf(stderr, "ctc: unknown --ir mode '%s' (on|off|shadow)\n", v);
@@ -3348,7 +3348,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
                 fp = &mm->opts.ldflags;
                 fcap = &mm->opts.ldflagscap;
             }
-            if (ct_ModuleBoundaryNs::ct_append_flags(fp, fcap, MAX_FLAGS, argv[r->i]) != 0) {
+            if (ModuleBoundaryNs::ct_append_flags(fp, fcap, MAX_FLAGS, argv[r->i]) != 0) {
                 fprintf(stderr, "ctc: %s value is too long\n", is_cf ? "--cflags" : "--ldflags");
                 { r->rc = 1; return -1; }
             }
@@ -3483,7 +3483,7 @@ impl ModuleOptionsOps for ct_ModuleOptions {
     }
 }
 
-impl ModuleBuildOps for ct_ModuleBuild {
+impl ModuleBuildOps for ModuleBuild {
     int br_lib(struct BuildRun *r)
     {
         struct Module *mm = (struct Module *)self->m;
@@ -3503,7 +3503,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                    the semantic graph here (`ct_inst_dead_layer` falls back to
                    `builtin_live_for`), so a dead layer's eagerly-created
                    instances do not leak methods into the archive. */
-                ct_LowerBoundaryPlanNs::lower_boundary_plan_reset();
+                LowerBoundaryPlanNs::lower_boundary_plan_reset();
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
                     if (mm->program.unit_table.units[r->u].is_map) continue;
                     if (EmitBoundaryPlan::plan_program(mm->program.unit_table.units[r->u].prog, r->u,
@@ -3515,7 +3515,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
                 g_mslices.units->emit_bind();
                 if (EmitBoundaryPlan::plan_abi() != 0) { r->rc = 1; return 1; }
                 mm->program.outdir = program::BuildApiNs::prog_dup(od);
-                if (ct_ModuleBoundaryNs::ct_ensure_dir(mm->program.outdir) != 0) {
+                if (ModuleBoundaryNs::ct_ensure_dir(mm->program.outdir) != 0) {
                     fprintf(stderr, "ctc: cannot create '%s'%s\n", mm->program.outdir,
                     mm->opts.diag_codes ? " [E-DRIVER-004]" : "");
                     { r->rc = 1; return 1; }
@@ -3581,12 +3581,12 @@ impl ModuleBuildOps for ct_ModuleBuild {
                     obj = program::prog_fmt("%s/%s.o", mm->program.outdir, mm->program.unit_table.units[r->u].base);
                     if (!ccp || !ccp[0]) ccp = "cc";
                     if (program::BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
-                    if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, ccp) != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
+                    if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, ccp) != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
                                         cstd) != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-fvisibility=hidden") != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, mm->program.outdir) != 0) {
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-fvisibility=hidden") != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, mm->program.outdir) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
                         program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
@@ -3598,8 +3598,8 @@ impl ModuleBuildOps for ct_ModuleBuild {
                             /* D-036 D4.6: a fully shadowed mapping unit adds
                                no root unless a qualified call used it. */
                             if (g_mslices.paths->ct_unit_shadow_skip( kk)) continue;
-                            if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
-                                || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
+                            if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
+                                || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
                                                 mm->program.unit_table.units[kk].shim_dir) != 0) {
                                 fprintf(stderr, "ctc: the cc command line is too long\n");
                                 program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
@@ -3607,10 +3607,10 @@ impl ModuleBuildOps for ct_ModuleBuild {
                             }
                         }
                     }
-                    if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-c") != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, src) != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-o") != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
+                    if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-c") != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, src) != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-o") != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
                         program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
@@ -3642,11 +3642,11 @@ impl ModuleBuildOps for ct_ModuleBuild {
                     cmd = 0;
                     cmdcap = 0;
                     if (program::BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
-                    if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, ccp) != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, cstd) != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-fvisibility=hidden") != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, mm->program.outdir) != 0) {
+                    if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, ccp) != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, cstd) != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-fvisibility=hidden") != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, mm->program.outdir) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
                         program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
@@ -3656,8 +3656,8 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         for (kk = 0; kk < mm->program.unit_table.nunits; kk++) {
                             if (!mm->program.unit_table.units[kk].has_shim) continue;
                             if (g_mslices.paths->ct_unit_shadow_skip( kk)) continue;
-                            if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
-                                || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
+                            if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
+                                || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
                                                 mm->program.unit_table.units[kk].shim_dir) != 0) {
                                 fprintf(stderr, "ctc: the cc command line is too long\n");
                                 program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
@@ -3665,10 +3665,10 @@ impl ModuleBuildOps for ct_ModuleBuild {
                             }
                         }
                     }
-                    if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-c") != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, src) != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-o") != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
+                    if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-c") != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, src) != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-o") != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
                         program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
@@ -3701,9 +3701,9 @@ impl ModuleBuildOps for ct_ModuleBuild {
                                                             mm->program.unit_table.units[r->root_u].base);
                     remove(archive);
                     if (program::BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
-                    if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, arp) != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "rcsD") != 0
-                        || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, archive) != 0) {
+                    if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, arp) != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "rcsD") != 0
+                        || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, archive) != 0) {
                         fprintf(stderr, "ctc: the ar command line is too long\n");
                         program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
@@ -3729,9 +3729,9 @@ impl ModuleBuildOps for ct_ModuleBuild {
                         /* fallback: non-deterministic ar, fixed timestamp via
                            the shell's environment assignment (C99 has no setenv) */
                         program::BuildTextNs::prog_text_reset(&cmd, &cmdcap, MAX_CMD);
-                        if (ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, arp) != 0
-                            || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "rcs") != 0
-                            || ct_ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, archive) != 0) {
+                        if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, arp) != 0
+                            || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "rcs") != 0
+                            || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, archive) != 0) {
                             fprintf(stderr, "ctc: the ar command line is too long\n");
                             program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
@@ -3957,7 +3957,7 @@ impl ModuleBuildOps for ct_ModuleBuild {
     }
 }
 
-impl ModuleLoadOps for ct_ModuleLoad {
+impl ModuleLoadOps for ModuleLoad {
     int br_prepare(struct BuildRun *r)
     {
         struct Module *mm = (struct Module *)self->m;
@@ -4002,12 +4002,12 @@ impl ModuleLoadOps for ct_ModuleLoad {
            bodies from LIR by default. `--ir=off` and `CT_LIR=0` keep the AST
            path as the oracle; compile mode stays AST by default until the
            remaining shapes in the S8 diff list are closed. */
-        if (!mm->opts.check_mode) ct_LowerBoundaryNs::lower_boundary_default_build();
-        if (mm->opts.runtime_checks) ct_LowerBoundaryNs::lower_boundary_disable_bodies();
+        if (!mm->opts.check_mode) LowerBoundaryNs::lower_boundary_default_build();
+        if (mm->opts.runtime_checks) LowerBoundaryNs::lower_boundary_disable_bodies();
         /* `--freestanding` / `--alloc` rewrite malloc/free/realloc/calloc at
            emit time (`sync_alloc`); the lowerer has no such mapping. */
         if (mm->opts.freestanding || mm->opts.alloc_map[0])
-            ct_LowerBoundaryNs::lower_boundary_disable_bodies();
+            LowerBoundaryNs::lower_boundary_disable_bodies();
         return 0;
     }
     int br_load_builtin(struct BuildRun *r)
@@ -4170,16 +4170,16 @@ impl ModuleLoadOps for ct_ModuleLoad {
             /* S1b-S1: the TIR shadow (CT_TIR=1). Every unit is built and
                V1-V4 verified before the first product is opened, so a failure
                writes no `.c`/`.h`. The default path is untouched. */
-            if (ct_LowerBoundaryNs::lower_boundary_tir_shadow_on()) {
+            if (LowerBoundaryNs::lower_boundary_tir_shadow_on()) {
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
                     /* S8: with LIR on (the build default), the LIR entry
                        builds and verifies the unit's TIR slice before its
                        `.c` is opened; a second shadow build would duplicate
                        every row. Map units have no LIR body, so they keep
                        the shadow. */
-                    if (ct_LowerBoundaryNs::lower_boundary_on() && !mm->program.unit_table.units[r->u].is_map)
+                    if (LowerBoundaryNs::lower_boundary_on() && !mm->program.unit_table.units[r->u].is_map)
                         continue;
-                    if (ct_LowerBoundaryNs::lower_boundary_tir_shadow_unit((void *)&mm->program.unit_table.units[r->u], r->u, (void *)mm->ctx.sym) != 0)
+                    if (LowerBoundaryNs::lower_boundary_tir_shadow_unit((void *)&mm->program.unit_table.units[r->u], r->u, (void *)mm->ctx.sym) != 0)
                         { r->rc = 1; return 1; }
                 }
             }
@@ -4196,7 +4196,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
         g_mslices.units->emit_bind();
         /* S8 emitter contract: the liveness decision is TGraph's; the emitter
            receives it as LModule plan metadata, never as a module table. */
-        ct_LowerBoundaryPlanNs::lower_boundary_plan_set_live(BuiltinLayerNs::builtin_layer_lives(&mm->builtins),
+        LowerBoundaryPlanNs::lower_boundary_plan_set_live(BuiltinLayerNs::builtin_layer_lives(&mm->builtins),
                                      BuiltinLayerNs::builtin_layer_count(&mm->builtins));
         {
             int bi, nb = 0;
@@ -4211,7 +4211,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                 bh[nb] = strcmp(bb, "String") == 0 ? "String_" : bb;
                 nb++;
             }
-            ct_LowerBoundaryPlanNs::lower_boundary_plan_set_builtin_headers(bu, bh, nb);
+            LowerBoundaryPlanNs::lower_boundary_plan_set_builtin_headers(bu, bh, nb);
         }
         /* LANG-53 S3: bind the user-unit trim for an `--emit-c` product. It
            only makes the emitter bracket raw text with the keep tags; the
@@ -4219,7 +4219,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
         EmitBoundaryCfg::set_user_trim(!mm->opts.lib_mode);
         /* S8 emitter contract: the shell plan is built once, after every unit
            and the symbol table are final. The shell writers only render it. */
-        ct_LowerBoundaryPlanNs::lower_boundary_plan_reset();
+        LowerBoundaryPlanNs::lower_boundary_plan_reset();
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
             if (mm->program.unit_table.units[r->u].is_map) continue;
             if (EmitBoundaryPlan::plan_program(mm->program.unit_table.units[r->u].prog, r->u,
@@ -4236,9 +4236,9 @@ impl ModuleLoadOps for ct_ModuleLoad {
             /* S1b-S2b: build and verify this unit's LIR before its `.c` is
                opened, then let the body seam print what the lowerer covered.
                A verifier failure removes the (still absent) product. */
-            if (ct_LowerBoundaryNs::lower_boundary_on() && ct_LowerBoundaryNs::lower_boundary_emit_on()) {
-                int verr = ct_LowerBoundaryNs::lower_boundary_verifier_errors();
-                if (ct_LowerBoundaryNs::lower_boundary_build_unit((void *)&mm->program.unit_table.units[r->u], r->u,
+            if (LowerBoundaryNs::lower_boundary_on() && LowerBoundaryNs::lower_boundary_emit_on()) {
+                int verr = LowerBoundaryNs::lower_boundary_verifier_errors();
+                if (LowerBoundaryNs::lower_boundary_build_unit((void *)&mm->program.unit_table.units[r->u], r->u,
                         EmitBoundaryCfg::ntmp(), (void *)mm->ctx.sym) != 0) {
                     /* S8: the TIR/LIR verifier and the emitter still own
                        different diagnostics. A program the AST path rejects
@@ -4248,9 +4248,9 @@ impl ModuleLoadOps for ct_ModuleLoad {
                        the AST oracle for the rest of the run instead of
                        replacing the diagnostic. `CT_LIR_STRICT=1` keeps the
                        verifier fatal (test/ir's negatives). */
-                    if (ct_LowerBoundaryNs::lower_boundary_verifier_errors() > verr
+                    if (LowerBoundaryNs::lower_boundary_verifier_errors() > verr
                         && !getenv("CT_LIR_STRICT")) {
-                        ct_LowerBoundaryNs::lower_boundary_set_switch(0);
+                        LowerBoundaryNs::lower_boundary_set_switch(0);
                     } else {
                         outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
                                                         mm->program.unit_table.units[r->u].base);
@@ -4269,7 +4269,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
                 remove(outc);
                 { r->rc = BndCfg::report(); return 1; }
             }
-            ct_LowerBoundaryNs::lower_boundary_report_printed();
+            LowerBoundaryNs::lower_boundary_report_printed();
             if (mm->program.unit_table.units[r->u].is_hdr && g_mslices.units->write_unit_header( r->u) != 0) {
                 /* symmetric with the `.c` above: a half-written `.h` looks like
                    a real artefact, so drop it too */
@@ -4467,7 +4467,7 @@ impl ModuleLoadOps for ct_ModuleLoad {
     }
 }
 
-impl ModuleFinishOps for ct_ModuleFinish {
+impl ModuleFinishOps for ModuleFinish {
     int br_trim_builtin()
     {
         struct Module *mm = (struct Module *)self->m;
@@ -4583,7 +4583,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
             if (EmitBoundaryPlan::unit_dead_builtin(u)) continue;
             obj = program::prog_fmt("%s/%s.o", mm->program.outdir,
                                            mm->program.unit_table.units[u].base);
-            if (ct_ModuleBoundaryNs::ct_cmd_token(cmd, cap, obj) != 0) {
+            if (ModuleBoundaryNs::ct_cmd_token(cmd, cap, obj) != 0) {
                 fprintf(stderr, "ctc: the ar command line is too long\n");
                 return 1;
             }
@@ -4591,7 +4591,7 @@ impl ModuleFinishOps for ct_ModuleFinish {
         if (mm->opts.abi_src_written) {
             char *obj = program::prog_fmt("%s/%s.abi.o", mm->program.outdir,
                                           mm->program.unit_table.units[mm->opts.lib_root].base);
-            if (ct_ModuleBoundaryNs::ct_cmd_token(cmd, cap, obj) != 0) {
+            if (ModuleBoundaryNs::ct_cmd_token(cmd, cap, obj) != 0) {
                 fprintf(stderr, "ctc: the ar command line is too long\n");
                 return 1;
             }

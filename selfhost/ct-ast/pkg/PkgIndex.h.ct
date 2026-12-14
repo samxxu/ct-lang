@@ -21,7 +21,7 @@ import source::Sh;
 namespace pkg;
 /* REF-3c: static-only namespace for the unit's stateless helpers.
    no-state: the namespace has no fields. */
-pub struct ct_IndexModelNs {
+pub struct IndexModelNs {
 }
 
 /* A stateless unit: the type exists only because a unit file is
@@ -31,8 +31,8 @@ pub struct PkgIndex {
 }
 
 
-struct ct_IndexModelNs;
-impl ct_IndexModelNs {
+struct IndexModelNs;
+impl IndexModelNs {
 pub static int index_err_add(char **errs, int *nerr, int *cerr,
                          int line, const char *kind, const char *msg)
 {
@@ -55,8 +55,8 @@ pub static int index_err_add(char **errs, int *nerr, int *cerr,
 }
 }
 
-struct ct_IndexModelNs;
-impl ct_IndexModelNs {
+struct IndexModelNs;
+impl IndexModelNs {
 pub static void index_json_str(const char *s)
 {
     const unsigned char *p = (const unsigned char *)s;
@@ -84,8 +84,8 @@ pub static void index_json_str(const char *s)
 }
 
 /* Emit the accumulated row errors as a JSON array body (no brackets). */
-struct ct_IndexModelNs;
-impl ct_IndexModelNs {
+struct IndexModelNs;
+impl IndexModelNs {
 pub static void index_json_err_list(const char *errs, int nerr)
 {
     int i;
@@ -96,9 +96,9 @@ pub static void index_json_err_list(const char *errs, int nerr)
         memcpy(&eline, rec, sizeof eline);
         if (i) putchar(',');
         printf("{\"line\":%d,\"kind\":", eline);
-        ct_IndexModelNs::index_json_str(rec + INDEX_ERR_KIND_OFF);
+        IndexModelNs::index_json_str(rec + INDEX_ERR_KIND_OFF);
         printf(",\"message\":");
-        ct_IndexModelNs::index_json_str(rec + INDEX_ERR_MSG_OFF);
+        IndexModelNs::index_json_str(rec + INDEX_ERR_MSG_OFF);
         putchar('}');
     }
 }
@@ -107,19 +107,19 @@ pub static void index_json_err_list(const char *errs, int nerr)
 /* A fatal input error: the path is not a regular file, cannot be opened, or
    could not be read. Exit 2 (contract §4.4). `--json` must still be a failure
    object -- never `ok:true` for a directory/device/FIFO (PKG-14). */
-struct ct_IndexModelNs;
-impl ct_IndexModelNs {
+struct IndexModelNs;
+impl IndexModelNs {
 pub static int index_io_fail(const char *prog, const char *path, int json,
                          const char *kind, const char *msg)
 {
     if (json) {
         printf("{\"index\":");
-        ct_IndexModelNs::index_json_str(path);
+        IndexModelNs::index_json_str(path);
         printf(",\"ok\":false,\"rows\":0,\"valid\":0,\"invalid\":1,"
                "\"errors\":[{\"line\":0,\"kind\":");
-        ct_IndexModelNs::index_json_str(kind);
+        IndexModelNs::index_json_str(kind);
         printf(",\"message\":");
-        ct_IndexModelNs::index_json_str(msg);
+        IndexModelNs::index_json_str(msg);
         printf("}]}\n");
     } else {
         fprintf(stderr, "%s: %s\n", prog, msg);
@@ -128,8 +128,8 @@ pub static int index_io_fail(const char *prog, const char *path, int json,
 }
 }
 
-struct ct_IndexModelNs;
-impl ct_IndexModelNs {
+struct IndexModelNs;
+impl IndexModelNs {
 pub static int index_name_ok(const char *s)
 {
     const char *p;
@@ -147,8 +147,8 @@ pub static int index_name_ok(const char *s)
 /* `x.y.z`: three non-empty digit runs of at most nine digits, no sign. The
    resolver's `version_parse` is looser (it accepts a bare major); verify is
    the strict contract check. */
-struct ct_IndexModelNs;
-impl ct_IndexModelNs {
+struct IndexModelNs;
+impl IndexModelNs {
 pub static int index_version_ok(const char *s)
 {
     const char *p;

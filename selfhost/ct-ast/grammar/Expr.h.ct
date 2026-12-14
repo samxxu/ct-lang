@@ -174,11 +174,11 @@ import grammar::TypeChk;
 namespace grammar;
 
 /* REF-3 O5: grammar sub-objects -- declarations (see report). */
-pub struct ct_ExprTemplate;
+pub struct ExprTemplate;
 pub struct ExprConvert;
-pub struct ct_ExprScan;
+pub struct ExprScan;
 pub struct ExprAtom;
-pub struct ct_ExprPostfix;
+pub struct ExprPostfix;
 pub struct ExprChain;
 pub trait ExprTemplateOps {
     int tmpl_is_carrier(int n);
@@ -299,61 +299,61 @@ pub trait ExprChainOps {
     int expr_parse_mul();
     int expr_parse_bitor();
 }
-pub struct ct_ExprTemplate {
+pub struct ExprTemplate {
     struct Expr *e;
     struct ExprConvert *conv;
-    struct ct_ExprScan *scan;
+    struct ExprScan *scan;
     struct ExprAtom *atom;
-    struct ct_ExprPostfix *postfix;
+    struct ExprPostfix *postfix;
     struct ExprChain *chain;
 } use ExprTemplateOps;
 pub struct ExprConvert {
     struct Expr *e;
-    struct ct_ExprTemplate *tmpl;
-    struct ct_ExprScan *scan;
+    struct ExprTemplate *tmpl;
+    struct ExprScan *scan;
     struct ExprAtom *atom;
-    struct ct_ExprPostfix *postfix;
+    struct ExprPostfix *postfix;
     struct ExprChain *chain;
 } use ExprConvertOps, ExprConvertArgOps;
-pub struct ct_ExprScan {
+pub struct ExprScan {
     struct Expr *e;
     const char *vararg_warned[64];
     int nvararg_warned;
-    struct ct_ExprTemplate *tmpl;
+    struct ExprTemplate *tmpl;
     struct ExprConvert *conv;
     struct ExprAtom *atom;
-    struct ct_ExprPostfix *postfix;
+    struct ExprPostfix *postfix;
     struct ExprChain *chain;
 } use ExprScanOps;
 pub struct ExprAtom {
     struct Expr *e;
-    struct ct_ExprTemplate *tmpl;
+    struct ExprTemplate *tmpl;
     struct ExprConvert *conv;
-    struct ct_ExprScan *scan;
-    struct ct_ExprPostfix *postfix;
+    struct ExprScan *scan;
+    struct ExprPostfix *postfix;
     struct ExprChain *chain;
 } use ExprAtomOps, ExprAtomNameOps, ExprAtomPathOps, ExprAtomQualOps;
-pub struct ct_ExprPostfix {
+pub struct ExprPostfix {
     struct Expr *e;
-    struct ct_ExprTemplate *tmpl;
+    struct ExprTemplate *tmpl;
     struct ExprConvert *conv;
-    struct ct_ExprScan *scan;
+    struct ExprScan *scan;
     struct ExprAtom *atom;
     struct ExprChain *chain;
 } use ExprPostfixOps, ExprCallOps, ExprMemberOps, ExprPostfixTailOps;
 pub struct ExprChain {
     struct Expr *e;
-    struct ct_ExprTemplate *tmpl;
+    struct ExprTemplate *tmpl;
     struct ExprConvert *conv;
-    struct ct_ExprScan *scan;
+    struct ExprScan *scan;
     struct ExprAtom *atom;
-    struct ct_ExprPostfix *postfix;
+    struct ExprPostfix *postfix;
 } use ExprChainOps;
-static struct ct_ExprTemplate g_tmpl;
+static struct ExprTemplate g_tmpl;
 static struct ExprConvert g_conv;
-static struct ct_ExprScan g_scan;
+static struct ExprScan g_scan;
 static struct ExprAtom g_atom;
-static struct ct_ExprPostfix g_postfix;
+static struct ExprPostfix g_postfix;
 static struct ExprChain g_chain;
 
 /* Argument count of a call: `parse_args` hands back the first node of the
@@ -1130,7 +1130,7 @@ impl ExprNs {
 /* R6-types (D-050): the seven precedence-level readers are a private chain
    and do not dispatch through the vtable; they become expr_parse_* free
    functions. ExprOps keeps 11 methods. */
-impl ExprTemplateOps for ct_ExprTemplate {
+impl ExprTemplateOps for ExprTemplate {
     int tmpl_is_carrier(int n)
     {
         struct Expr *h_expr = self->e;
@@ -2082,7 +2082,7 @@ impl ExprConvertArgOps for ExprConvert {
         return 0;
     }
 }
-impl ExprScanOps for ct_ExprScan {
+impl ExprScanOps for ExprScan {
     int closure_ahead()
     {
         struct Expr *h_expr = self->e;
@@ -4169,7 +4169,7 @@ impl ExprAtomQualOps for ExprAtom {
         return self->pp_name_value(n, id_line, id_col);
     }
 }
-impl ExprPostfixOps for ct_ExprPostfix {
+impl ExprPostfixOps for ExprPostfix {
     int pf_dollar(int n)
     {
         struct Expr *h_expr = self->e;
@@ -4665,7 +4665,7 @@ impl ExprPostfixOps for ct_ExprPostfix {
         return m;
     }
 }
-impl ExprCallOps for ct_ExprPostfix {
+impl ExprCallOps for ExprPostfix {
     int pf_member(int n)
     {
         struct Expr *h_expr = self->e;
@@ -5121,7 +5121,7 @@ impl ExprCallOps for ct_ExprPostfix {
         return 0;
     }
 }
-impl ExprMemberOps for ct_ExprPostfix {
+impl ExprMemberOps for ExprPostfix {
     int pf_call_inherent(int n, int m, const char *fname, int *args_in, const char *ibase, int inm, int piface, int mline, int mcol, int arrow)
     {
         struct Expr *h_expr = self->e;
@@ -5611,7 +5611,7 @@ impl ExprMemberOps for ct_ExprPostfix {
         return 0;
     }
 }
-impl ExprPostfixTailOps for ct_ExprPostfix {
+impl ExprPostfixTailOps for ExprPostfix {
     int pf_member_field(int n, const char *fname, int arrow, int mline, int mcol)
     {
         struct Expr *h_expr = self->e;

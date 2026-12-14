@@ -27,7 +27,7 @@ C 名映射：LirPrint -> LirPrint。
 类型：LirCond
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
-责任：LirCond 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
+责任：LirCond 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct LirPrinter * p。
 不变量：2 个字段由 LirPrinter 方法写；外部只读。
 状态归属：LirPrinter。
 生命周期：随 LirCond；会话/行按入口或池管理。
@@ -38,7 +38,7 @@ C 名映射：LirPrint -> LirPrint。
 为什么是它：LirCond 的职责单一，放在 LirCond 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirCond。
-结构后果：字段保持：struct LowerSession * w; struct ct_LirPrinter * p。
+结构后果：字段保持：struct LowerSession * w; struct LirPrinter * p。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LirCond -> LirCond。
 
@@ -47,7 +47,7 @@ C 名映射：LirCond -> LirCond。
 类型：LirExpr
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
-责任：LirExpr 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
+责任：LirExpr 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct LirPrinter * p。
 不变量：2 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LirExpr；会话/行按入口或池管理。
@@ -58,7 +58,7 @@ C 名映射：LirCond -> LirCond。
 为什么是它：LirExpr 的职责单一，放在 LirExpr 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirExpr。
-结构后果：字段保持：struct LowerSession * w; struct ct_LirPrinter * p。
+结构后果：字段保持：struct LowerSession * w; struct LirPrinter * p。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LirExpr -> LirExpr。
 
@@ -67,7 +67,7 @@ C 名映射：LirExpr -> LirExpr。
 类型：LirExprLeaf
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
-责任：LirExprLeaf 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
+责任：LirExprLeaf 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct LirPrinter * p。
 不变量：2 个字段由 LirExprLeaf 方法写；外部只读。
 状态归属：LirExprLeaf。
 生命周期：随 LirExprLeaf；会话/行按入口或池管理。
@@ -78,13 +78,13 @@ C 名映射：LirExpr -> LirExpr。
 为什么是它：LirExprLeaf 的职责单一，放在 LirExprLeaf 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirExprLeaf。
-结构后果：字段保持：struct LowerSession * w; struct ct_LirPrinter * p。
+结构后果：字段保持：struct LowerSession * w; struct LirPrinter * p。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LirExprLeaf -> LirExprLeaf。
 
-## ct_LirPrinter
+## LirPrinter
 
-类型：ct_LirPrinter
+类型：LirPrinter
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
 责任：LirPrinter 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct LirCond cond, struct LirExpr ex 等 6 字段。
@@ -100,14 +100,14 @@ C 名映射：LirExprLeaf -> LirExprLeaf。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirPrinter。
 结构后果：字段保持：struct LowerSession * w; struct LirCond cond; struct LirExpr ex; struct LirExprLeaf leaf; struct LirStmt st; struct LirStmtArm arm。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_LirPrinter -> ct_LirPrinter。
+C 名映射：LirPrinter -> LirPrinter。
 
 ## LirStmt
 
 类型：LirStmt
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
-责任：LirStmt 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
+责任：LirStmt 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct LirPrinter * p。
 不变量：2 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LirStmt；会话/行按入口或池管理。
@@ -118,7 +118,7 @@ C 名映射：ct_LirPrinter -> ct_LirPrinter。
 为什么是它：LirStmt 的职责单一，放在 LirStmt 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirStmt。
-结构后果：字段保持：struct LowerSession * w; struct ct_LirPrinter * p。
+结构后果：字段保持：struct LowerSession * w; struct LirPrinter * p。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LirStmt -> LirStmt。
 
@@ -127,7 +127,7 @@ C 名映射：LirStmt -> LirStmt。
 类型：LirStmtArm
 文件：selfhost/ct-ast/emit/LirPrint.h.ct
 分类：object
-责任：LirStmtArm 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct ct_LirPrinter * p。
+责任：LirStmtArm 位于 selfhost/ct-ast/emit/LirPrint.h.ct；字段：struct LowerSession * w, struct LirPrinter * p。
 不变量：2 个字段由 LirStmtArm 方法写；外部只读。
 状态归属：LirStmtArm。
 生命周期：随 LirStmtArm；会话/行按入口或池管理。
@@ -138,6 +138,6 @@ C 名映射：LirStmt -> LirStmt。
 为什么是它：LirStmtArm 的职责单一，放在 LirStmtArm 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 LirStmtArm。
-结构后果：字段保持：struct LowerSession * w; struct ct_LirPrinter * p。
+结构后果：字段保持：struct LowerSession * w; struct LirPrinter * p。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：LirStmtArm -> LirStmtArm。

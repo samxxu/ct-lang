@@ -85,7 +85,7 @@ struct symbols_ImplReg;
 struct symbols_AdtReg;
 struct emit_InitNs;
 struct emit_Init;
-struct lex_ct_LexerNs;
+struct lex_LexerNs;
 struct lex_TokView;
 struct lex_LexView;
 struct lex_LexCursor;
@@ -155,11 +155,11 @@ struct grammar_ExprSubscriptHost;
 struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprTypesHost;
-struct grammar_ct_ExprTemplate;
+struct grammar_ExprTemplate;
 struct grammar_ExprConvert;
-struct grammar_ct_ExprScan;
+struct grammar_ExprScan;
 struct grammar_ExprAtom;
-struct grammar_ct_ExprPostfix;
+struct grammar_ExprPostfix;
 struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
@@ -362,7 +362,7 @@ struct build_Tr_item;
 struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_CstdScanNs;
-struct build_ct_ModuleBoundaryNs;
+struct build_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
@@ -476,7 +476,7 @@ struct lir_LwHostNs1;
 struct lir_LwHostNs2;
 struct lir_LwSessionFactory;
 struct emit_LirPrint;
-struct emit_ct_LirPrinter;
+struct emit_LirPrinter;
 struct emit_LirCond;
 struct emit_LirExpr;
 struct emit_LirExprLeaf;
@@ -492,20 +492,20 @@ struct build_EmitBoundary;
 struct lir_LwEntryNs1;
 struct lir_LwEntryNs2;
 struct lir_LowerEntry;
-struct build_ct_LowerBoundaryPlanNs;
-struct build_ct_LowerBoundaryNs;
+struct build_LowerBoundaryPlanNs;
+struct build_LowerBoundaryNs;
 struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
-struct build_ct_ModulePaths;
+struct build_ModulePaths;
 struct build_ct_ModuleScan;
-struct build_ct_ModuleLayout;
+struct build_ModuleLayout;
 struct build_ct_ModuleUnits;
-struct build_ct_ModuleCc;
-struct build_ct_ModuleOptions;
-struct build_ct_ModuleBuild;
-struct build_ct_ModuleLoad;
-struct build_ct_ModuleFinish;
+struct build_ModuleCc;
+struct build_ModuleOptions;
+struct build_ModuleBuild;
+struct build_ModuleLoad;
+struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
@@ -518,7 +518,7 @@ struct pkg_PkgRec;
 struct pkg_LockBuffer;
 struct pkg_RecBuffer;
 struct pkg_Pkg;
-struct pkg_ct_IndexModelNs;
+struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_ct_PkgMetaIndexNs;
 struct pkg_ct_PkgMetaNs;
@@ -602,7 +602,7 @@ static __attribute__((unused)) struct lex_Lexer lex_g_lexer = { .__lex_lexops_vp
 static const struct lex_LexOps_vtbl ct_lex_Lexer_lex_LexOps_vtable __attribute__((unused)) = { 0 };
 
 /* selfhost/ct-ast/lex/Lexer.h.ct:171 */
-static __attribute__((unused)) __attribute__((unused)) long ct_lex_ct_LexerNs_num_accumulate(long v, int base, int d, int * ovf) {
+static __attribute__((unused)) __attribute__((unused)) long ct_lex_LexerNs_num_accumulate(long v, int base, int d, int * ovf) {
     if (v > ((LONG_MAX - d) / base))     {
         (*ovf) = 1;
         return LONG_MAX;
@@ -703,7 +703,7 @@ void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
                     }
                 }
             }
-            _self->token.toknum = ct_lex_ct_LexerNs_num_accumulate(_self->token.toknum, 16, dv, (&_self->token.tokovf));
+            _self->token.toknum = ct_lex_LexerNs_num_accumulate(_self->token.toknum, 16, dv, (&_self->token.tokovf));
             _self->cursor.pos++;
         }
     }
@@ -711,14 +711,14 @@ void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
         if ((((c == '0') && (_self->cursor.src[(_self->cursor.pos + 1)] >= '0')) && (_self->cursor.src[(_self->cursor.pos + 1)] <= '7')))         {
             _self->cursor.pos++;
             while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '7')))             {
-                _self->token.toknum = ct_lex_ct_LexerNs_num_accumulate(_self->token.toknum, 8, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
+                _self->token.toknum = ct_lex_LexerNs_num_accumulate(_self->token.toknum, 8, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
                 _self->cursor.pos++;
             }
         }
         else         {
             int isflt = 0;
             while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '9')))             {
-                _self->token.toknum = ct_lex_ct_LexerNs_num_accumulate(_self->token.toknum, 10, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
+                _self->token.toknum = ct_lex_LexerNs_num_accumulate(_self->token.toknum, 10, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
                 _self->cursor.pos++;
             }
             if (((_self->cursor.src[_self->cursor.pos] == '.') && (_self->cursor.src[(_self->cursor.pos + 1)] != '.')))             {

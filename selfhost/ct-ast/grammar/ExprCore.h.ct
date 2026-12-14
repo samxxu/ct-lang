@@ -556,11 +556,11 @@ pub struct ExprTypesHost {
    Expr.h.ct and holds only collaborator pointers; the forward declarations
    here keep the generated C tag qualified (`grammar_ct_Expr*`) when Expr
    composes them. */
-pub struct ct_ExprTemplate;
+pub struct ExprTemplate;
 pub struct ExprConvert;
-pub struct ct_ExprScan;
+pub struct ExprScan;
 pub struct ExprAtom;
-pub struct ct_ExprPostfix;
+pub struct ExprPostfix;
 pub struct ExprChain;
 
 pub struct ExprSlices {
@@ -574,11 +574,11 @@ pub struct ExprSlices {
     struct ExprAdtCtor *adt_ctor;
     struct ExprTypesHost *types;
     /* REF-3 O5: the free-function hosts of Expr.h.ct became real sub-objects. */
-    struct ct_ExprTemplate *tmpl;
+    struct ExprTemplate *tmpl;
     struct ExprConvert *conv;
-    struct ct_ExprScan *scan;
+    struct ExprScan *scan;
     struct ExprAtom *atom;
-    struct ct_ExprPostfix *postfix;
+    struct ExprPostfix *postfix;
     struct ExprChain *chain;
 };
 

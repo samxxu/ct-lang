@@ -129,7 +129,7 @@ static const char *g_layer_files[] = {
 static int drv_lir_body(const char *name, void *out, int ind, int ntmp,
                         int *new_ntmp, int stmts)
 {
-    return emit::ct_LirPrinter::try_body(name, out, ind, ntmp, new_ntmp, stmts);
+    return emit::LirPrinter::try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
 
 
@@ -991,7 +991,7 @@ impl DriverOps for Driver {
                     fp = &self->m->opts.ldflags;
                     fcap = &self->m->opts.ldflagscap;
                 }
-                if (build::ct_ModuleBoundaryNs::ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0) {
+                if (build::ModuleBoundaryNs::ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0) {
                     fprintf(stderr, "ctc: %s value is too long\n", is_cf ? "--cflags" : "--ldflags");
                     return 1;
                 }

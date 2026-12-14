@@ -182,7 +182,7 @@ struct symbols_ImplReg;
 struct symbols_AdtReg;
 struct emit_InitNs;
 struct emit_Init;
-struct lex_ct_LexerNs;
+struct lex_LexerNs;
 struct lex_TokView;
 struct lex_LexView;
 struct lex_LexCursor;
@@ -252,11 +252,11 @@ struct grammar_ExprSubscriptHost;
 struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprTypesHost;
-struct grammar_ct_ExprTemplate;
+struct grammar_ExprTemplate;
 struct grammar_ExprConvert;
-struct grammar_ct_ExprScan;
+struct grammar_ExprScan;
 struct grammar_ExprAtom;
-struct grammar_ct_ExprPostfix;
+struct grammar_ExprPostfix;
 struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
@@ -459,7 +459,7 @@ struct build_Tr_item;
 struct build_Tr_names;
 struct build_AmalgamTrim;
 struct build_CstdScanNs;
-struct build_ct_ModuleBoundaryNs;
+struct build_ModuleBoundaryNs;
 struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
@@ -573,7 +573,7 @@ struct lir_LwHostNs1;
 struct lir_LwHostNs2;
 struct lir_LwSessionFactory;
 struct emit_LirPrint;
-struct emit_ct_LirPrinter;
+struct emit_LirPrinter;
 struct emit_LirCond;
 struct emit_LirExpr;
 struct emit_LirExprLeaf;
@@ -589,20 +589,20 @@ struct build_EmitBoundary;
 struct lir_LwEntryNs1;
 struct lir_LwEntryNs2;
 struct lir_LowerEntry;
-struct build_ct_LowerBoundaryPlanNs;
-struct build_ct_LowerBoundaryNs;
+struct build_LowerBoundaryPlanNs;
+struct build_LowerBoundaryNs;
 struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
-struct build_ct_ModulePaths;
+struct build_ModulePaths;
 struct build_ct_ModuleScan;
-struct build_ct_ModuleLayout;
+struct build_ModuleLayout;
 struct build_ct_ModuleUnits;
-struct build_ct_ModuleCc;
-struct build_ct_ModuleOptions;
-struct build_ct_ModuleBuild;
-struct build_ct_ModuleLoad;
-struct build_ct_ModuleFinish;
+struct build_ModuleCc;
+struct build_ModuleOptions;
+struct build_ModuleBuild;
+struct build_ModuleLoad;
+struct build_ModuleFinish;
 struct build_ModuleSlices;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
@@ -615,7 +615,7 @@ struct pkg_PkgRec;
 struct pkg_LockBuffer;
 struct pkg_RecBuffer;
 struct pkg_Pkg;
-struct pkg_ct_IndexModelNs;
+struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
 struct pkg_ct_PkgMetaIndexNs;
 struct pkg_ct_PkgMetaNs;
@@ -645,15 +645,15 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 const struct build_ModuleOps_vtbl ct_build_Module_build_ModuleOps_vtable;
-const struct build_ModulePathOps_vtbl ct_build_ct_ModulePaths_build_ModulePathOps_vtable;
+const struct build_ModulePathOps_vtbl ct_build_ModulePaths_build_ModulePathOps_vtable;
 const struct build_ModuleScanOps_vtbl ct_build_ct_ModuleScan_build_ModuleScanOps_vtable;
-const struct build_ModuleLayoutOps_vtbl ct_build_ct_ModuleLayout_build_ModuleLayoutOps_vtable;
+const struct build_ModuleLayoutOps_vtbl ct_build_ModuleLayout_build_ModuleLayoutOps_vtable;
 const struct build_ModuleUnitsOps_vtbl ct_build_ct_ModuleUnits_build_ModuleUnitsOps_vtable;
-const struct build_ModuleCcOps_vtbl ct_build_ct_ModuleCc_build_ModuleCcOps_vtable;
-const struct build_ModuleOptionsOps_vtbl ct_build_ct_ModuleOptions_build_ModuleOptionsOps_vtable;
-const struct build_ModuleBuildOps_vtbl ct_build_ct_ModuleBuild_build_ModuleBuildOps_vtable;
-const struct build_ModuleLoadOps_vtbl ct_build_ct_ModuleLoad_build_ModuleLoadOps_vtable;
-const struct build_ModuleFinishOps_vtbl ct_build_ct_ModuleFinish_build_ModuleFinishOps_vtable;
+const struct build_ModuleCcOps_vtbl ct_build_ModuleCc_build_ModuleCcOps_vtable;
+const struct build_ModuleOptionsOps_vtbl ct_build_ModuleOptions_build_ModuleOptionsOps_vtable;
+const struct build_ModuleBuildOps_vtbl ct_build_ModuleBuild_build_ModuleBuildOps_vtable;
+const struct build_ModuleLoadOps_vtbl ct_build_ModuleLoad_build_ModuleLoadOps_vtable;
+const struct build_ModuleFinishOps_vtbl ct_build_ModuleFinish_build_ModuleFinishOps_vtable;
 
 static __attribute__((unused)) int ct_mod_visible_alias_reaches(void *, int, int);
 void ct_build_ct_module_free_flags(void);
@@ -663,15 +663,15 @@ int ct_build_Module_br_status_code(int st);
 struct build_Module * ct_build_Module_get();
 int ct_build_Module_import_file_exists_cs(const char * path);
 static struct build_ModuleSlices build_g_mslices;
-static __attribute__((unused)) struct build_ct_ModulePaths build_g_paths = { .__build_modulepathops_vptr = &ct_build_ct_ModulePaths_build_ModulePathOps_vtable };
+static __attribute__((unused)) struct build_ModulePaths build_g_paths = { .__build_modulepathops_vptr = &ct_build_ModulePaths_build_ModulePathOps_vtable };
 static __attribute__((unused)) struct build_ct_ModuleScan build_g_scan = { .__build_modulescanops_vptr = &ct_build_ct_ModuleScan_build_ModuleScanOps_vtable };
-static __attribute__((unused)) struct build_ct_ModuleLayout build_g_layout = { .__build_modulelayoutops_vptr = &ct_build_ct_ModuleLayout_build_ModuleLayoutOps_vtable };
+static __attribute__((unused)) struct build_ModuleLayout build_g_layout = { .__build_modulelayoutops_vptr = &ct_build_ModuleLayout_build_ModuleLayoutOps_vtable };
 static __attribute__((unused)) struct build_ct_ModuleUnits build_g_modunits = { .__build_moduleunitsops_vptr = &ct_build_ct_ModuleUnits_build_ModuleUnitsOps_vtable };
-static __attribute__((unused)) struct build_ct_ModuleCc build_g_cc = { .__build_moduleccops_vptr = &ct_build_ct_ModuleCc_build_ModuleCcOps_vtable };
-static __attribute__((unused)) struct build_ct_ModuleOptions build_g_options = { .__build_moduleoptionsops_vptr = &ct_build_ct_ModuleOptions_build_ModuleOptionsOps_vtable };
-static __attribute__((unused)) struct build_ct_ModuleBuild build_g_build = { .__build_modulebuildops_vptr = &ct_build_ct_ModuleBuild_build_ModuleBuildOps_vtable };
-static __attribute__((unused)) struct build_ct_ModuleLoad build_g_load = { .__build_moduleloadops_vptr = &ct_build_ct_ModuleLoad_build_ModuleLoadOps_vtable };
-static __attribute__((unused)) struct build_ct_ModuleFinish build_g_finish = { .__build_modulefinishops_vptr = &ct_build_ct_ModuleFinish_build_ModuleFinishOps_vtable };
+static __attribute__((unused)) struct build_ModuleCc build_g_cc = { .__build_moduleccops_vptr = &ct_build_ModuleCc_build_ModuleCcOps_vtable };
+static __attribute__((unused)) struct build_ModuleOptions build_g_options = { .__build_moduleoptionsops_vptr = &ct_build_ModuleOptions_build_ModuleOptionsOps_vtable };
+static __attribute__((unused)) struct build_ModuleBuild build_g_build = { .__build_modulebuildops_vptr = &ct_build_ModuleBuild_build_ModuleBuildOps_vtable };
+static __attribute__((unused)) struct build_ModuleLoad build_g_load = { .__build_moduleloadops_vptr = &ct_build_ModuleLoad_build_ModuleLoadOps_vtable };
+static __attribute__((unused)) struct build_ModuleFinish build_g_finish = { .__build_modulefinishops_vptr = &ct_build_ModuleFinish_build_ModuleFinishOps_vtable };
 static __attribute__((unused)) struct build_Module build_g_module = { .__build_moduleops_vptr = &ct_build_Module_build_ModuleOps_vtable };
 /* selfhost/ct-ast/build/Module.h.ct:533 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_fail(void *self, const char * msg) {
@@ -1152,8 +1152,8 @@ const struct build_ModuleOps_vtbl ct_build_Module_build_ModuleOps_vtable = {
 };
 
 /* selfhost/ct-ast/build/Module.h.ct:1364 */
-static __attribute__((unused)) void ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_note_builtin(void *self, const char * cand, const char * base) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) void ct_build_ModulePaths_build_ModulePathOps_pkgroot_note_builtin(void *self, const char * cand, const char * base) {
+    struct build_ModulePaths *_self = self;
     (void)_self;
     size_t cl;
     size_t bl;
@@ -1172,8 +1172,8 @@ static __attribute__((unused)) void ct_build_ct_ModulePaths_build_ModulePathOps_
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1376 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_under(void *self, const char * path, const char * root, size_t * len) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_pkgroot_under(void *self, const char * path, const char * root, size_t * len) {
+    struct build_ModulePaths *_self = self;
     (void)_self;
     size_t l;
     if (((path == 0) || (root == 0)))     {
@@ -1198,8 +1198,8 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_p
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1394 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_manifest_at(void *self, const char * dir) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_pkgroot_manifest_at(void *self, const char * dir) {
+    struct build_ModulePaths *_self = self;
     (void)_self;
     char * p;
     FILE * f;
@@ -1216,8 +1216,8 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_p
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1406 */
-static __attribute__((unused)) char * ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_parent(void *self, const char * dir) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) char * ct_build_ModulePaths_build_ModulePathOps_pkgroot_parent(void *self, const char * dir) {
+    struct build_ModulePaths *_self = self;
     (void)_self;
     const char * slash;
     if (((dir == 0) || (strcmp(dir, "/") == 0)))     {
@@ -1234,8 +1234,8 @@ static __attribute__((unused)) char * ct_build_ct_ModulePaths_build_ModulePathOp
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1416 */
-static __attribute__((unused)) const char * ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_cwd(void *self) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) const char * ct_build_ModulePaths_build_ModulePathOps_pkgroot_cwd(void *self) {
+    struct build_ModulePaths *_self = self;
     (void)_self;
     char buf[4096];
     if (build_g_mslices.paths->cwd == 0)     {
@@ -1248,8 +1248,8 @@ static __attribute__((unused)) const char * ct_build_ct_ModulePaths_build_Module
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1426 */
-static __attribute__((unused)) const char * ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_core(void *self) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) const char * ct_build_ModulePaths_build_ModulePathOps_pkgroot_core(void *self) {
+    struct build_ModulePaths *_self = self;
     (void)_self;
     const char * env;
     char * n;
@@ -1263,14 +1263,14 @@ static __attribute__((unused)) const char * ct_build_ct_ModulePaths_build_Module
     if (((env == 0) || (env[0] == 0)))     {
         env = "lib/core";
     }
-    ct_build_ct_ModuleBoundaryNs_ct_norm_path(env, (&n));
+    ct_build_ModuleBoundaryNs_ct_norm_path(env, (&n));
     build_g_mslices.paths->core = n;
     return build_g_mslices.paths->core;
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1439 */
-static __attribute__((unused)) const char * ct_build_ct_ModulePaths_build_ModulePathOps_builtin_provenance_root(void *self) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) const char * ct_build_ModulePaths_build_ModulePathOps_builtin_provenance_root(void *self) {
+    struct build_ModulePaths *_self = self;
     (void)_self;
     if (build_g_mslices.paths->builtin != 0)     {
         return build_g_mslices.paths->builtin;
@@ -1279,8 +1279,8 @@ static __attribute__((unused)) const char * ct_build_ct_ModulePaths_build_Module
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1444 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_for(void *self, const char * * incdirs, int ninc, const char * path, char * * out) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_pkgroot_for(void *self, const char * * incdirs, int ninc, const char * path, char * * out) {
+    struct build_ModulePaths *_self = self;
     (void)_self;
     char * dir;
     char * ndir;
@@ -1308,14 +1308,14 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_p
             dir = ct_program_prog_fmt("%.*s", (int)((slash - path)), path);
         }
     }
-    ct_build_ct_ModuleBoundaryNs_ct_norm_path(dir, (&ndir));
+    ct_build_ModuleBoundaryNs_ct_norm_path(dir, (&ndir));
     root = 0;
     best = 0;
     for (i = 0; i < ninc; i++)     {
         if ((((incdirs == 0) || (incdirs[i] == 0)) || (incdirs[i][0] == 0)))         {
             continue;
         }
-        ct_build_ct_ModuleBoundaryNs_ct_norm_path(incdirs[i], (&ncand));
+        ct_build_ModuleBoundaryNs_ct_norm_path(incdirs[i], (&ncand));
         if ((!build_g_mslices.paths->__build_modulepathops_vptr->pkgroot_under(build_g_mslices.paths, ndir, ncand, (&rl))))         {
             continue;
         }
@@ -1325,7 +1325,7 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_p
         }
     }
     if (build_g_mslices.paths->builtin != 0)     {
-        ct_build_ct_ModuleBoundaryNs_ct_norm_path(build_g_mslices.paths->builtin, (&ncand));
+        ct_build_ModuleBoundaryNs_ct_norm_path(build_g_mslices.paths->builtin, (&ncand));
         if ((build_g_mslices.paths->__build_modulepathops_vptr->pkgroot_under(build_g_mslices.paths, ndir, ncand, (&rl)) && ((root == 0) || (rl > best))))         {
             root = ncand;
             best = rl;
@@ -1368,8 +1368,8 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_p
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1511 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_src_validate(void *self, const char * b, int n, const char * path) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_src_validate(void *self, const char * b, int n, const char * path) {
+    struct build_ModulePaths *_self = self;
     (void)_self;
     int i;
     int line;
@@ -1495,8 +1495,8 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_s
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1598 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_ct_shim_ambiguity(void *self, const struct program_Unit * units, int n) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_ct_shim_ambiguity(void *self, const struct program_Unit * units, int n) {
+    struct build_ModulePaths *_self = self;
     struct build_Module * m = (struct build_Module *)(_self->m);
     (void)(m);
     int i;
@@ -1521,8 +1521,8 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_c
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1617 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_ct_map_row_live(void *self, const struct program_MapTable * m) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_ct_map_row_live(void *self, const struct program_MapTable * m) {
+    struct build_ModulePaths *_self = self;
     (void)_self;
     int b;
     if ((!m->shadowed))     {
@@ -1537,8 +1537,8 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_c
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1626 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_ct_unit_shadow_skip(void *self, int u) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_ct_unit_shadow_skip(void *self, int u) {
+    struct build_ModulePaths *_self = self;
     struct build_Module * m = (struct build_Module *)(_self->m);
     (void)(m);
     int mi;
@@ -1568,8 +1568,8 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_c
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1643 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_c_boundary_for(void *self, const char * path) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_c_boundary_for(void *self, const char * path) {
+    struct build_ModulePaths *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     int r;
@@ -1587,15 +1587,15 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_c
         }
     }
     if (build_g_mslices.paths->__build_modulepathops_vptr->pkgroot_for(build_g_mslices.paths, mm->program.imports.incdirs, mm->program.imports.ninc, path, (&root)))     {
-        r = ct_build_ct_ModuleBoundaryNs_c_manifest_boundary(root);
+        r = ct_build_ModuleBoundaryNs_c_manifest_boundary(root);
         return ((r >= 0) ? r : 1);
     }
     return 1;
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1666 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_leaks_for(void *self, const char * path) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_leaks_for(void *self, const char * path) {
+    struct build_ModulePaths *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     const char * v;
@@ -1604,7 +1604,7 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_l
         return 0;
     }
     if (build_g_mslices.paths->__build_modulepathops_vptr->pkgroot_for(build_g_mslices.paths, mm->program.imports.incdirs, mm->program.imports.ninc, path, (&root)))     {
-        if (ct_build_ct_ModuleBoundaryNs_ct_pkg_key(root, "leaks", (&v)))         {
+        if (ct_build_ModuleBoundaryNs_ct_pkg_key(root, "leaks", (&v)))         {
             return ((strcmp(v, "error") == 0) ? 1 : 0);
         }
     }
@@ -1612,16 +1612,16 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_l
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1680 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_cycle_check(void *self) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_cycle_check(void *self) {
+    struct build_ModulePaths *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     return ct_semantics_BuildChecksNs_build_checks_cycle_check((&mm->program), mm->ctx.sym, (&mm->opts), mm->path);
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1687 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_io_header_mask_tail(void *self, int from) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_io_header_mask_tail(void *self, int from) {
+    struct build_ModulePaths *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     const char * h;
@@ -1647,8 +1647,8 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_i
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1704 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_io_first_line(void *self, int from) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_io_first_line(void *self, int from) {
+    struct build_ModulePaths *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     int i;
@@ -1665,8 +1665,8 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_i
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1718 */
-static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_io_call_count(void *self) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) int ct_build_ModulePaths_build_ModulePathOps_io_call_count(void *self) {
+    struct build_ModulePaths *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     (void)(mm);
@@ -1674,8 +1674,8 @@ static __attribute__((unused)) int ct_build_ct_ModulePaths_build_ModulePathOps_i
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1725 */
-static __attribute__((unused)) const char * ct_build_ct_ModulePaths_build_ModulePathOps_io_first_name(void *self, int from) {
-    struct build_ct_ModulePaths *_self = self;
+static __attribute__((unused)) const char * ct_build_ModulePaths_build_ModulePathOps_io_first_name(void *self, int from) {
+    struct build_ModulePaths *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     int i;
@@ -1691,26 +1691,26 @@ static __attribute__((unused)) const char * ct_build_ct_ModulePaths_build_Module
     return "";
 }
 
-const struct build_ModulePathOps_vtbl ct_build_ct_ModulePaths_build_ModulePathOps_vtable = {
-    .pkgroot_note_builtin = ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_note_builtin,
-    .pkgroot_under = ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_under,
-    .pkgroot_manifest_at = ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_manifest_at,
-    .pkgroot_parent = ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_parent,
-    .pkgroot_cwd = ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_cwd,
-    .pkgroot_core = ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_core,
-    .builtin_provenance_root = ct_build_ct_ModulePaths_build_ModulePathOps_builtin_provenance_root,
-    .pkgroot_for = ct_build_ct_ModulePaths_build_ModulePathOps_pkgroot_for,
-    .src_validate = ct_build_ct_ModulePaths_build_ModulePathOps_src_validate,
-    .ct_shim_ambiguity = ct_build_ct_ModulePaths_build_ModulePathOps_ct_shim_ambiguity,
-    .ct_map_row_live = ct_build_ct_ModulePaths_build_ModulePathOps_ct_map_row_live,
-    .ct_unit_shadow_skip = ct_build_ct_ModulePaths_build_ModulePathOps_ct_unit_shadow_skip,
-    .c_boundary_for = ct_build_ct_ModulePaths_build_ModulePathOps_c_boundary_for,
-    .leaks_for = ct_build_ct_ModulePaths_build_ModulePathOps_leaks_for,
-    .cycle_check = ct_build_ct_ModulePaths_build_ModulePathOps_cycle_check,
-    .io_header_mask_tail = ct_build_ct_ModulePaths_build_ModulePathOps_io_header_mask_tail,
-    .io_first_line = ct_build_ct_ModulePaths_build_ModulePathOps_io_first_line,
-    .io_call_count = ct_build_ct_ModulePaths_build_ModulePathOps_io_call_count,
-    .io_first_name = ct_build_ct_ModulePaths_build_ModulePathOps_io_first_name
+const struct build_ModulePathOps_vtbl ct_build_ModulePaths_build_ModulePathOps_vtable = {
+    .pkgroot_note_builtin = ct_build_ModulePaths_build_ModulePathOps_pkgroot_note_builtin,
+    .pkgroot_under = ct_build_ModulePaths_build_ModulePathOps_pkgroot_under,
+    .pkgroot_manifest_at = ct_build_ModulePaths_build_ModulePathOps_pkgroot_manifest_at,
+    .pkgroot_parent = ct_build_ModulePaths_build_ModulePathOps_pkgroot_parent,
+    .pkgroot_cwd = ct_build_ModulePaths_build_ModulePathOps_pkgroot_cwd,
+    .pkgroot_core = ct_build_ModulePaths_build_ModulePathOps_pkgroot_core,
+    .builtin_provenance_root = ct_build_ModulePaths_build_ModulePathOps_builtin_provenance_root,
+    .pkgroot_for = ct_build_ModulePaths_build_ModulePathOps_pkgroot_for,
+    .src_validate = ct_build_ModulePaths_build_ModulePathOps_src_validate,
+    .ct_shim_ambiguity = ct_build_ModulePaths_build_ModulePathOps_ct_shim_ambiguity,
+    .ct_map_row_live = ct_build_ModulePaths_build_ModulePathOps_ct_map_row_live,
+    .ct_unit_shadow_skip = ct_build_ModulePaths_build_ModulePathOps_ct_unit_shadow_skip,
+    .c_boundary_for = ct_build_ModulePaths_build_ModulePathOps_c_boundary_for,
+    .leaks_for = ct_build_ModulePaths_build_ModulePathOps_leaks_for,
+    .cycle_check = ct_build_ModulePaths_build_ModulePathOps_cycle_check,
+    .io_header_mask_tail = ct_build_ModulePaths_build_ModulePathOps_io_header_mask_tail,
+    .io_first_line = ct_build_ModulePaths_build_ModulePathOps_io_first_line,
+    .io_call_count = ct_build_ModulePaths_build_ModulePathOps_io_call_count,
+    .io_first_name = ct_build_ModulePaths_build_ModulePathOps_io_first_name
 };
 
 /* selfhost/ct-ast/build/Module.h.ct:1780 */
@@ -1721,7 +1721,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_li
     if (ct_semantics_BuildChecksNs_build_checks_lib_scan((&mm->program), (&mm->opts), mm->ctx.sym, mm->ctx.arena, ct_build_BuiltinLayerNs_builtin_layer_units((&mm->builtins)), ct_build_BuiltinLayerNs_builtin_layer_count((&mm->builtins)), root_u) != 0)     {
         return 1;
     }
-    ct_build_ct_LowerBoundaryPlanNs_lower_boundary_plan_set_abi(mm->opts.lib_root, mm->opts.abi_exports, mm->opts.abi_n);
+    ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_abi(mm->opts.lib_root, mm->opts.abi_exports, mm->opts.abi_n);
     return 0;
 }
 
@@ -1984,8 +1984,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         pst = 0;
     }
     if (((fst == 1) && (pst == 1)))     {
-        ct_build_ct_ModuleBoundaryNs_ct_norm_path(fout, (&nfout));
-        ct_build_ct_ModuleBoundaryNs_ct_norm_path(pout, (&npout));
+        ct_build_ModuleBoundaryNs_ct_norm_path(fout, (&nfout));
+        ct_build_ModuleBoundaryNs_ct_norm_path(pout, (&npout));
         if (strcmp(nfout, npout) == 0)         {
             pst = 0;
         }
@@ -2049,7 +2049,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
     }
     for (r = (-1); r < mm->program.imports.ninc; r++)     {
         root = ((r < 0) ? dir : mm->program.imports.incdirs[r]);
-        st = ct_build_ct_ModuleBoundaryNs_ct_root_find(root, rel, (&cand), (&cand_hdr), (&cand_map), (&msg));
+        st = ct_build_ModuleBoundaryNs_ct_root_find(root, rel, (&cand), (&cand_hdr), (&cand_map), (&msg));
         if (st < 0)         {
             if (line > 0)             {
                 return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(line, 1), msg, from);
@@ -2068,13 +2068,13 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
             (*is_map) = cand_map;
             continue;
         }
-        ct_build_ct_ModuleBoundaryNs_ct_norm_path(cand, (&ncand));
-        ct_build_ct_ModuleBoundaryNs_ct_norm_path(first, (&nfirst));
+        ct_build_ModuleBoundaryNs_ct_norm_path(cand, (&ncand));
+        ct_build_ModuleBoundaryNs_ct_norm_path(first, (&nfirst));
         if (strcmp(ncand, nfirst) == 0)         {
             continue;
         }
-        ct_build_ct_ModuleBoundaryNs_ct_norm_path(root, (&nroot));
-        ct_build_ct_ModuleBoundaryNs_ct_norm_path(firstroot, (&nfirstroot));
+        ct_build_ModuleBoundaryNs_ct_norm_path(root, (&nroot));
+        ct_build_ModuleBoundaryNs_ct_norm_path(firstroot, (&nfirstroot));
         if (strcmp(nroot, nfirstroot) == 0)         {
             continue;
         }
@@ -2108,7 +2108,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
             return mm->__build_moduleops_vptr->fail(mm, bmsg);
         }
         broot = build_g_mslices.paths->__build_modulepathops_vptr->builtin_provenance_root(build_g_mslices.paths);
-        bst = ct_build_ct_ModuleBoundaryNs_ct_root_find(broot, sub, (&bcand), (&bhdr), (&bmap), (&bmsg));
+        bst = ct_build_ModuleBoundaryNs_ct_root_find(broot, sub, (&bcand), (&bhdr), (&bmap), (&bmsg));
         if (bst < 0)         {
             if (line > 0)             {
                 return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(line, 1), bmsg, from);
@@ -2117,10 +2117,10 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         }
         if (((bst > 0) && (bhdr || bmap)))         {
             char * nb;
-            ct_build_ct_ModuleBoundaryNs_ct_norm_path(bcand, (&nb));
+            ct_build_ModuleBoundaryNs_ct_norm_path(bcand, (&nb));
             for (bi = 0; bi < mm->program.unit_table.nunits; bi++)             {
                 char * nu;
-                ct_build_ct_ModuleBoundaryNs_ct_norm_path(mm->program.unit_table.units[bi].path, (&nu));
+                ct_build_ModuleBoundaryNs_ct_norm_path(mm->program.unit_table.units[bi].path, (&nu));
                 if (strcmp(nb, nu) == 0)                 {
                     (*out) = mm->program.unit_table.units[bi].path;
                     (*is_hdr) = mm->program.unit_table.units[bi].is_hdr;
@@ -2141,7 +2141,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleScan_build_ModuleScanOps_re
         int nc;
         int ci;
         root = ((r < 0) ? dir : mm->program.imports.incdirs[r]);
-        nc = ct_build_ct_ModuleBoundaryNs_ct_rel_cands(root, rel, (&flat), (&doubled));
+        nc = ct_build_ModuleBoundaryNs_ct_rel_cands(root, rel, (&flat), (&doubled));
         for (ci = 0; ci < nc; ci++)         {
             const char * c;
             if (ci == 0)             {
@@ -2376,8 +2376,8 @@ const struct build_ModuleScanOps_vtbl ct_build_ct_ModuleScan_build_ModuleScanOps
 };
 
 /* selfhost/ct-ast/build/Module.h.ct:2335 */
-static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOps_assign_layout_owners(void *self) {
-    struct build_ct_ModuleLayout *_self = self;
+static __attribute__((unused)) int ct_build_ModuleLayout_build_ModuleLayoutOps_assign_layout_owners(void *self) {
+    struct build_ModuleLayout *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     int n;
@@ -2394,8 +2394,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOp
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:2349 */
-static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOps_inst_layout_owner(void *self, int ii) {
-    struct build_ct_ModuleLayout *_self = self;
+static __attribute__((unused)) int ct_build_ModuleLayout_build_ModuleLayoutOps_inst_layout_owner(void *self, int ii) {
+    struct build_ModuleLayout *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     int n;
@@ -2419,16 +2419,16 @@ static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOp
 /* selfhost/ct-ast/build/Module.h.ct:2370 */
 
 /* selfhost/ct-ast/build/Module.h.ct:2376 */
-static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOps_check_drop_visibility(void *self) {
-    struct build_ct_ModuleLayout *_self = self;
+static __attribute__((unused)) int ct_build_ModuleLayout_build_ModuleLayoutOps_check_drop_visibility(void *self) {
+    struct build_ModuleLayout *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     return ct_semantics_BuildChecksNs_build_checks_check_drop_visibility((&mm->program), mm->ctx.sym, mm->ctx.arena);
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:2383 */
-static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOps_check_ns_dir(void *self, int u) {
-    struct build_ct_ModuleLayout *_self = self;
+static __attribute__((unused)) int ct_build_ModuleLayout_build_ModuleLayoutOps_check_ns_dir(void *self, int u) {
+    struct build_ModuleLayout *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     char * dir;
@@ -2491,8 +2491,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOp
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:2431 */
-static __attribute__((unused)) unsigned long ct_build_ct_ModuleLayout_build_ModuleLayoutOps_keep_digest(void *self) {
-    struct build_ct_ModuleLayout *_self = self;
+static __attribute__((unused)) unsigned long ct_build_ModuleLayout_build_ModuleLayoutOps_keep_digest(void *self) {
+    struct build_ModuleLayout *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     unsigned long h;
@@ -2525,8 +2525,8 @@ static __attribute__((unused)) unsigned long ct_build_ct_ModuleLayout_build_Modu
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:2461 */
-static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOps_cache_key_of(void *self, int u, char * * out) {
-    struct build_ct_ModuleLayout *_self = self;
+static __attribute__((unused)) int ct_build_ModuleLayout_build_ModuleLayoutOps_cache_key_of(void *self, int u, char * * out) {
+    struct build_ModuleLayout *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     char * ih;
@@ -2598,13 +2598,13 @@ static __attribute__((unused)) int ct_build_ct_ModuleLayout_build_ModuleLayoutOp
     return 0;
 }
 
-const struct build_ModuleLayoutOps_vtbl ct_build_ct_ModuleLayout_build_ModuleLayoutOps_vtable = {
-    .assign_layout_owners = ct_build_ct_ModuleLayout_build_ModuleLayoutOps_assign_layout_owners,
-    .inst_layout_owner = ct_build_ct_ModuleLayout_build_ModuleLayoutOps_inst_layout_owner,
-    .check_drop_visibility = ct_build_ct_ModuleLayout_build_ModuleLayoutOps_check_drop_visibility,
-    .check_ns_dir = ct_build_ct_ModuleLayout_build_ModuleLayoutOps_check_ns_dir,
-    .keep_digest = ct_build_ct_ModuleLayout_build_ModuleLayoutOps_keep_digest,
-    .cache_key_of = ct_build_ct_ModuleLayout_build_ModuleLayoutOps_cache_key_of
+const struct build_ModuleLayoutOps_vtbl ct_build_ModuleLayout_build_ModuleLayoutOps_vtable = {
+    .assign_layout_owners = ct_build_ModuleLayout_build_ModuleLayoutOps_assign_layout_owners,
+    .inst_layout_owner = ct_build_ModuleLayout_build_ModuleLayoutOps_inst_layout_owner,
+    .check_drop_visibility = ct_build_ModuleLayout_build_ModuleLayoutOps_check_drop_visibility,
+    .check_ns_dir = ct_build_ModuleLayout_build_ModuleLayoutOps_check_ns_dir,
+    .keep_digest = ct_build_ModuleLayout_build_ModuleLayoutOps_keep_digest,
+    .cache_key_of = ct_build_ModuleLayout_build_ModuleLayoutOps_cache_key_of
 };
 
 /* selfhost/ct-ast/build/Module.h.ct:2533 */
@@ -2947,7 +2947,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
         return m->program.unit_table.units[u].builtin_map_used;
     }
     if ((!m->program.tgraph_done))     {
-        rc = ct_build_ct_LowerBoundaryNs_lower_boundary_tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits, ct_build_BuiltinLayerNs_builtin_layer_units((&m->builtins)), ct_build_BuiltinLayerNs_builtin_layer_count((&m->builtins)), m->ctx.arena, m->ctx.sym, m->program.tgraph_live);
+        rc = ct_build_LowerBoundaryNs_lower_boundary_tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits, ct_build_BuiltinLayerNs_builtin_layer_units((&m->builtins)), ct_build_BuiltinLayerNs_builtin_layer_count((&m->builtins)), m->ctx.arena, m->ctx.sym, m->program.tgraph_live);
         if (rc != 0)         {
             for (i = 0; i < 9; i++)             {
                 m->program.tgraph_live[i] = 1;
@@ -3019,19 +3019,19 @@ static __attribute__((unused)) int ct_build_ct_ModuleUnits_build_ModuleUnitsOps_
     (*msg) = (char *)(0);
     (*file) = (char *)(0);
     for (i = 0; i < m->program.imports.ninc; i++)     {
-        if ((!ct_build_ct_ModuleBoundaryNs_ct_pkg_key(m->program.imports.incdirs[i], "namespace", (&ns))))         {
+        if ((!ct_build_ModuleBoundaryNs_ct_pkg_key(m->program.imports.incdirs[i], "namespace", (&ns))))         {
             continue;
         }
-        ct_build_ct_ModuleBoundaryNs_ct_norm_path(m->program.imports.incdirs[i], (&nroot));
+        ct_build_ModuleBoundaryNs_ct_norm_path(m->program.imports.incdirs[i], (&nroot));
         for (j = 0; j < i; j++)         {
             const char * other;
-            if ((!ct_build_ct_ModuleBoundaryNs_ct_pkg_key(m->program.imports.incdirs[j], "namespace", (&other))))             {
+            if ((!ct_build_ModuleBoundaryNs_ct_pkg_key(m->program.imports.incdirs[j], "namespace", (&other))))             {
                 continue;
             }
             if (strcmp(ns, other) != 0)             {
                 continue;
             }
-            ct_build_ct_ModuleBoundaryNs_ct_norm_path(m->program.imports.incdirs[j], (&nother));
+            ct_build_ModuleBoundaryNs_ct_norm_path(m->program.imports.incdirs[j], (&nother));
             if (strcmp(nroot, nother) == 0)             {
                 continue;
             }
@@ -3059,8 +3059,8 @@ const struct build_ModuleUnitsOps_vtbl ct_build_ct_ModuleUnits_build_ModuleUnits
 };
 
 /* selfhost/ct-ast/build/Module.h.ct:2883 */
-static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_cc_options(void *self, struct build_CcOptions * o, int emit_only) {
-    struct build_ct_ModuleCc *_self = self;
+static __attribute__((unused)) int ct_build_ModuleCc_build_ModuleCcOps_cc_options(void *self, struct build_CcOptions * o, int emit_only) {
+    struct build_ModuleCc *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     int u;
@@ -3184,8 +3184,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_cc_opt
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:2985 */
-static __attribute__((unused)) void ct_build_ct_ModuleCc_build_ModuleCcOps_cc_options_free(void *self, struct build_CcOptions * o) {
-    struct build_ct_ModuleCc *_self = self;
+static __attribute__((unused)) void ct_build_ModuleCc_build_ModuleCcOps_cc_options_free(void *self, struct build_CcOptions * o) {
+    struct build_ModuleCc *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     (void)(mm);
@@ -3201,8 +3201,8 @@ static __attribute__((unused)) void ct_build_ct_ModuleCc_build_ModuleCcOps_cc_op
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:3000 */
-static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cstd(void *self, struct build_CcOptions * o) {
-    struct build_ct_ModuleCc *_self = self;
+static __attribute__((unused)) int ct_build_ModuleCc_build_ModuleCcOps_br_cstd(void *self, struct build_CcOptions * o) {
+    struct build_ModuleCc *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     int i;
@@ -3297,15 +3297,15 @@ static __attribute__((unused)) int ct_build_ct_ModuleCc_build_ModuleCcOps_br_cst
     return 0;
 }
 
-const struct build_ModuleCcOps_vtbl ct_build_ct_ModuleCc_build_ModuleCcOps_vtable = {
-    .cc_options = ct_build_ct_ModuleCc_build_ModuleCcOps_cc_options,
-    .cc_options_free = ct_build_ct_ModuleCc_build_ModuleCcOps_cc_options_free,
-    .br_cstd = ct_build_ct_ModuleCc_build_ModuleCcOps_br_cstd
+const struct build_ModuleCcOps_vtbl ct_build_ModuleCc_build_ModuleCcOps_vtable = {
+    .cc_options = ct_build_ModuleCc_build_ModuleCcOps_cc_options,
+    .cc_options_free = ct_build_ModuleCc_build_ModuleCcOps_cc_options_free,
+    .br_cstd = ct_build_ModuleCc_build_ModuleCcOps_br_cstd
 };
 
 /* selfhost/ct-ast/build/Module.h.ct:3072 */
-static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptionsOps_br_options(void *self, struct build_BuildRun * r, int argc, char * * argv) {
-    struct build_ct_ModuleOptions *_self = self;
+static __attribute__((unused)) int ct_build_ModuleOptions_build_ModuleOptionsOps_br_options(void *self, struct build_BuildRun * r, int argc, char * * argv) {
+    struct build_ModuleOptions *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     r->inputs = (const char * *)(calloc((size_t)(argc), sizeof((*r->inputs))));
@@ -3438,7 +3438,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
         r->outdir = (mm->opts.outdir_opt ? mm->opts.outdir_opt : ".ctbuild");
     }
     mm->program.outdir = ct_program_BuildApiNs_prog_dup(r->outdir);
-    if (((!mm->opts.emit_c) && (ct_build_ct_ModuleBoundaryNs_ct_ensure_dir(mm->program.outdir) != 0)))     {
+    if (((!mm->opts.emit_c) && (ct_build_ModuleBoundaryNs_ct_ensure_dir(mm->program.outdir) != 0)))     {
         fprintf(stderr, "ctc: cannot create '%s'%s\n", mm->program.outdir, (mm->opts.diag_codes ? " [E-DRIVER-004]" : ""));
         {
             r->rc = 1;
@@ -3470,8 +3470,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:3197 */
-static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptionsOps_br_opt_switch(void *self, struct build_BuildRun * r, char * * argv) {
-    struct build_ct_ModuleOptions *_self = self;
+static __attribute__((unused)) int ct_build_ModuleOptions_build_ModuleOptionsOps_br_opt_switch(void *self, struct build_BuildRun * r, char * * argv) {
+    struct build_ModuleOptions *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     if (((strcmp(argv[r->i], "-h") == 0) || (strcmp(argv[r->i], "--help") == 0)))     {
@@ -3516,15 +3516,15 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
     if (strncmp(argv[r->i], "--ir=", 5) == 0)     {
         const char * v = (argv[r->i] + 5);
         if (strcmp(v, "on") == 0)         {
-            ct_build_ct_LowerBoundaryNs_lower_boundary_set_switch(1);
+            ct_build_LowerBoundaryNs_lower_boundary_set_switch(1);
             return 0;
         }
         if (strcmp(v, "shadow") == 0)         {
-            ct_build_ct_LowerBoundaryNs_lower_boundary_set_switch(2);
+            ct_build_LowerBoundaryNs_lower_boundary_set_switch(2);
             return 0;
         }
         if (strcmp(v, "off") == 0)         {
-            ct_build_ct_LowerBoundaryNs_lower_boundary_set_switch(0);
+            ct_build_LowerBoundaryNs_lower_boundary_set_switch(0);
             return 0;
         }
         fprintf(stderr, "ctc: unknown --ir mode '%s' (on|off|shadow)\n", v);
@@ -3561,8 +3561,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:3287 */
-static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptionsOps_br_opt_arg(void *self, struct build_BuildRun * r, int argc, char * * argv) {
-    struct build_ct_ModuleOptions *_self = self;
+static __attribute__((unused)) int ct_build_ModuleOptions_build_ModuleOptionsOps_br_opt_arg(void *self, struct build_BuildRun * r, int argc, char * * argv) {
+    struct build_ModuleOptions *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     if (strncmp(argv[r->i], "--c-boundary=", 13) == 0)     {
@@ -3643,7 +3643,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
             fp = (&mm->opts.ldflags);
             fcap = (&mm->opts.ldflagscap);
         }
-        if (ct_build_ct_ModuleBoundaryNs_ct_append_flags(fp, fcap, MAX_FLAGS, argv[r->i]) != 0)         {
+        if (ct_build_ModuleBoundaryNs_ct_append_flags(fp, fcap, MAX_FLAGS, argv[r->i]) != 0)         {
             fprintf(stderr, "ctc: %s value is too long\n", (is_cf ? "--cflags" : "--ldflags"));
             {
                 r->rc = 1;
@@ -3779,8 +3779,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:3459 */
-static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptionsOps_br_opt_one(void *self, struct build_BuildRun * r, int argc, char * * argv) {
-    struct build_ct_ModuleOptions *_self = self;
+static __attribute__((unused)) int ct_build_ModuleOptions_build_ModuleOptionsOps_br_opt_one(void *self, struct build_BuildRun * r, int argc, char * * argv) {
+    struct build_ModuleOptions *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     int st = build_g_mslices.options->__build_moduleoptionsops_vptr->br_opt_switch(build_g_mslices.options, r, argv);
@@ -3802,8 +3802,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:3473 */
-static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptionsOps_br_file_ok(void *self, const char * path) {
-    struct build_ct_ModuleOptions *_self = self;
+static __attribute__((unused)) int ct_build_ModuleOptions_build_ModuleOptionsOps_br_file_ok(void *self, const char * path) {
+    struct build_ModuleOptions *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     (void)(mm);
@@ -3816,24 +3816,24 @@ static __attribute__((unused)) int ct_build_ct_ModuleOptions_build_ModuleOptions
     return 1;
 }
 
-const struct build_ModuleOptionsOps_vtbl ct_build_ct_ModuleOptions_build_ModuleOptionsOps_vtable = {
-    .br_options = ct_build_ct_ModuleOptions_build_ModuleOptionsOps_br_options,
-    .br_opt_switch = ct_build_ct_ModuleOptions_build_ModuleOptionsOps_br_opt_switch,
-    .br_opt_arg = ct_build_ct_ModuleOptions_build_ModuleOptionsOps_br_opt_arg,
-    .br_opt_one = ct_build_ct_ModuleOptions_build_ModuleOptionsOps_br_opt_one,
-    .br_file_ok = ct_build_ct_ModuleOptions_build_ModuleOptionsOps_br_file_ok
+const struct build_ModuleOptionsOps_vtbl ct_build_ModuleOptions_build_ModuleOptionsOps_vtable = {
+    .br_options = ct_build_ModuleOptions_build_ModuleOptionsOps_br_options,
+    .br_opt_switch = ct_build_ModuleOptions_build_ModuleOptionsOps_br_opt_switch,
+    .br_opt_arg = ct_build_ModuleOptions_build_ModuleOptionsOps_br_opt_arg,
+    .br_opt_one = ct_build_ModuleOptions_build_ModuleOptionsOps_br_opt_one,
+    .br_file_ok = ct_build_ModuleOptions_build_ModuleOptionsOps_br_file_ok
 };
 
 /* selfhost/ct-ast/build/Module.h.ct:3487 */
-static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_br_lib(void *self, struct build_BuildRun * r) {
-    struct build_ct_ModuleBuild *_self = self;
+static __attribute__((unused)) int ct_build_ModuleBuild_build_ModuleBuildOps_br_lib(void *self, struct build_BuildRun * r) {
+    struct build_ModuleBuild *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     if (mm->opts.lib_mode)     {
         const char * od = (mm->opts.outdir_opt ? mm->opts.outdir_opt : ".ctbuild");
         char * hp;
         build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
-        ct_build_ct_LowerBoundaryPlanNs_lower_boundary_plan_reset();
+        ct_build_LowerBoundaryPlanNs_lower_boundary_plan_reset();
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)         {
             if (mm->program.unit_table.units[r->u].is_map)             {
                 continue;
@@ -3853,7 +3853,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
             return 1;
         }
         mm->program.outdir = ct_program_BuildApiNs_prog_dup(od);
-        if (ct_build_ct_ModuleBoundaryNs_ct_ensure_dir(mm->program.outdir) != 0)         {
+        if (ct_build_ModuleBoundaryNs_ct_ensure_dir(mm->program.outdir) != 0)         {
             fprintf(stderr, "ctc: cannot create '%s'%s\n", mm->program.outdir, (mm->opts.diag_codes ? " [E-DRIVER-004]" : ""));
             {
                 r->rc = 1;
@@ -3932,7 +3932,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                 r->rc = 1;
                 return 1;
             }
-            if ((((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), ccp) != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), cstd) != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-fvisibility=hidden") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.outdir) != 0)))             {
+            if ((((((ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), ccp) != 0) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), cstd) != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-fvisibility=hidden") != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.outdir) != 0)))             {
                 fprintf(stderr, "ctc: the cc command line is too long\n");
                 ct_program_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                 {
@@ -3949,7 +3949,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                     if (build_g_mslices.paths->__build_modulepathops_vptr->ct_unit_shadow_skip(build_g_mslices.paths, kk))                     {
                         continue;
                     }
-                    if (((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.unit_table.units[kk].shim_dir) != 0)))                     {
+                    if (((ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.unit_table.units[kk].shim_dir) != 0)))                     {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
                         ct_program_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                         {
@@ -3959,7 +3959,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                     }
                 }
             }
-            if (((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-c") != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), src) != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), obj) != 0)))             {
+            if (((((ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-c") != 0) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), src) != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), obj) != 0)))             {
                 fprintf(stderr, "ctc: the cc command line is too long\n");
                 ct_program_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                 {
@@ -4004,7 +4004,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                 r->rc = 1;
                 return 1;
             }
-            if ((((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), ccp) != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), cstd) != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-fvisibility=hidden") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.outdir) != 0)))             {
+            if ((((((ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), ccp) != 0) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), cstd) != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-fvisibility=hidden") != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.outdir) != 0)))             {
                 fprintf(stderr, "ctc: the cc command line is too long\n");
                 ct_program_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                 {
@@ -4021,7 +4021,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                     if (build_g_mslices.paths->__build_modulepathops_vptr->ct_unit_shadow_skip(build_g_mslices.paths, kk))                     {
                         continue;
                     }
-                    if (((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.unit_table.units[kk].shim_dir) != 0)))                     {
+                    if (((ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), mm->program.unit_table.units[kk].shim_dir) != 0)))                     {
                         fprintf(stderr, "ctc: the cc command line is too long\n");
                         ct_program_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                         {
@@ -4031,7 +4031,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                     }
                 }
             }
-            if (((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-c") != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), src) != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), obj) != 0)))             {
+            if (((((ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-c") != 0) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), src) != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), obj) != 0)))             {
                 fprintf(stderr, "ctc: the cc command line is too long\n");
                 ct_program_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                 {
@@ -4079,7 +4079,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
                 r->rc = 1;
                 return 1;
             }
-            if ((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "rcsD") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), archive) != 0)))             {
+            if ((((ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "rcsD") != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), archive) != 0)))             {
                 fprintf(stderr, "ctc: the ar command line is too long\n");
                 ct_program_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                 {
@@ -4112,7 +4112,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
             }
             if (((st2 < 0) || (ct_build_Module_br_status_code(st2) != 0)))             {
                 ct_program_BuildTextNs_prog_text_reset((&cmd), (&cmdcap), MAX_CMD);
-                if ((((ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "rcs") != 0)) || (ct_build_ct_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), archive) != 0)))                 {
+                if ((((ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), "rcs") != 0)) || (ct_build_ModuleBoundaryNs_ct_cmd_token((&cmd), (&cmdcap), archive) != 0)))                 {
                     fprintf(stderr, "ctc: the ar command line is too long\n");
                     ct_program_BuildTextNs_prog_text_free((&cmd), (&cmdcap));
                     {
@@ -4173,8 +4173,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:3776 */
-static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_br_amalgam(void *self, struct build_BuildRun * r) {
-    struct build_ct_ModuleBuild *_self = self;
+static __attribute__((unused)) int ct_build_ModuleBuild_build_ModuleBuildOps_br_amalgam(void *self, struct build_BuildRun * r) {
+    struct build_ModuleBuild *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     char * * rtc;
@@ -4405,14 +4405,14 @@ static __attribute__((unused)) int ct_build_ct_ModuleBuild_build_ModuleBuildOps_
     return 0;
 }
 
-const struct build_ModuleBuildOps_vtbl ct_build_ct_ModuleBuild_build_ModuleBuildOps_vtable = {
-    .br_lib = ct_build_ct_ModuleBuild_build_ModuleBuildOps_br_lib,
-    .br_amalgam = ct_build_ct_ModuleBuild_build_ModuleBuildOps_br_amalgam
+const struct build_ModuleBuildOps_vtbl ct_build_ModuleBuild_build_ModuleBuildOps_vtable = {
+    .br_lib = ct_build_ModuleBuild_build_ModuleBuildOps_br_lib,
+    .br_amalgam = ct_build_ModuleBuild_build_ModuleBuildOps_br_amalgam
 };
 
 /* selfhost/ct-ast/build/Module.h.ct:3961 */
-static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br_prepare(void *self, struct build_BuildRun * r) {
-    struct build_ct_ModuleLoad *_self = self;
+static __attribute__((unused)) int ct_build_ModuleLoad_build_ModuleLoadOps_br_prepare(void *self, struct build_BuildRun * r) {
+    struct build_ModuleLoad *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     mm->program.unit_table.nunits = 0;
@@ -4435,20 +4435,20 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
     ct_semantics_DiagApiNs_diagapi_set_codes(mm->opts.diag_codes);
     mm->program.build_mode = 1;
     if ((!mm->opts.check_mode))     {
-        ct_build_ct_LowerBoundaryNs_lower_boundary_default_build();
+        ct_build_LowerBoundaryNs_lower_boundary_default_build();
     }
     if (mm->opts.runtime_checks)     {
-        ct_build_ct_LowerBoundaryNs_lower_boundary_disable_bodies();
+        ct_build_LowerBoundaryNs_lower_boundary_disable_bodies();
     }
     if ((mm->opts.freestanding || mm->opts.alloc_map[0]))     {
-        ct_build_ct_LowerBoundaryNs_lower_boundary_disable_bodies();
+        ct_build_LowerBoundaryNs_lower_boundary_disable_bodies();
     }
     return 0;
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:4013 */
-static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br_load_builtin(void *self, struct build_BuildRun * r) {
-    struct build_ct_ModuleLoad *_self = self;
+static __attribute__((unused)) int ct_build_ModuleLoad_build_ModuleLoadOps_br_load_builtin(void *self, struct build_BuildRun * r) {
+    struct build_ModuleLoad *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     ct_semantics_BndScan_set_builtin_tmpl_hi(CAP_LIMIT);
@@ -4528,8 +4528,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:4108 */
-static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br_load_inputs(void *self, struct build_BuildRun * r) {
-    struct build_ct_ModuleLoad *_self = self;
+static __attribute__((unused)) int ct_build_ModuleLoad_build_ModuleLoadOps_br_load_inputs(void *self, struct build_BuildRun * r) {
+    struct build_ModuleLoad *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     ct_semantics_BndScan_mark_func_base();
@@ -4596,12 +4596,12 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
             }
         }
     }
-    if (ct_build_ct_LowerBoundaryNs_lower_boundary_tir_shadow_on())     {
+    if (ct_build_LowerBoundaryNs_lower_boundary_tir_shadow_on())     {
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)         {
-            if ((ct_build_ct_LowerBoundaryNs_lower_boundary_on() && (!mm->program.unit_table.units[r->u].is_map)))             {
+            if ((ct_build_LowerBoundaryNs_lower_boundary_on() && (!mm->program.unit_table.units[r->u].is_map)))             {
                 continue;
             }
-            if (ct_build_ct_LowerBoundaryNs_lower_boundary_tir_shadow_unit((void *)((&mm->program.unit_table.units[r->u])), r->u, (void *)(mm->ctx.sym)) != 0)             {
+            if (ct_build_LowerBoundaryNs_lower_boundary_tir_shadow_unit((void *)((&mm->program.unit_table.units[r->u])), r->u, (void *)(mm->ctx.sym)) != 0)             {
                 r->rc = 1;
                 return 1;
             }
@@ -4611,8 +4611,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:4188 */
-static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br_emit(void *self, struct build_BuildRun * r) {
-    struct build_ct_ModuleLoad *_self = self;
+static __attribute__((unused)) int ct_build_ModuleLoad_build_ModuleLoadOps_br_emit(void *self, struct build_BuildRun * r) {
+    struct build_ModuleLoad *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     if (mm->__build_moduleops_vptr->setup_builtin_live(mm) != 0)     {
@@ -4620,7 +4620,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
         return 1;
     }
     build_g_mslices.units->__build_moduleunitsops_vptr->emit_bind(build_g_mslices.units);
-    ct_build_ct_LowerBoundaryPlanNs_lower_boundary_plan_set_live(ct_build_BuiltinLayerNs_builtin_layer_lives((&mm->builtins)), ct_build_BuiltinLayerNs_builtin_layer_count((&mm->builtins)));
+    ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_live(ct_build_BuiltinLayerNs_builtin_layer_lives((&mm->builtins)), ct_build_BuiltinLayerNs_builtin_layer_count((&mm->builtins)));
     {
         int bi;
         int nb = 0;
@@ -4639,10 +4639,10 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
             bh[nb] = ((strcmp(bb, "String") == 0) ? "String_" : bb);
             nb++;
         }
-        ct_build_ct_LowerBoundaryPlanNs_lower_boundary_plan_set_builtin_headers(bu, bh, nb);
+        ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_builtin_headers(bu, bh, nb);
     }
     ct_build_EmitBoundaryCfg_set_user_trim((!mm->opts.lib_mode));
-    ct_build_ct_LowerBoundaryPlanNs_lower_boundary_plan_reset();
+    ct_build_LowerBoundaryPlanNs_lower_boundary_plan_reset();
     for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)     {
         if (mm->program.unit_table.units[r->u].is_map)         {
             continue;
@@ -4666,11 +4666,11 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
         if ((!r->dirty[r->u]))         {
             continue;
         }
-        if ((ct_build_ct_LowerBoundaryNs_lower_boundary_on() && ct_build_ct_LowerBoundaryNs_lower_boundary_emit_on()))         {
-            int verr = ct_build_ct_LowerBoundaryNs_lower_boundary_verifier_errors();
-            if (ct_build_ct_LowerBoundaryNs_lower_boundary_build_unit((void *)((&mm->program.unit_table.units[r->u])), r->u, ct_build_EmitBoundaryCfg_ntmp(), (void *)(mm->ctx.sym)) != 0)             {
-                if (((ct_build_ct_LowerBoundaryNs_lower_boundary_verifier_errors() > verr) && (!getenv("CT_LIR_STRICT"))))                 {
-                    ct_build_ct_LowerBoundaryNs_lower_boundary_set_switch(0);
+        if ((ct_build_LowerBoundaryNs_lower_boundary_on() && ct_build_LowerBoundaryNs_lower_boundary_emit_on()))         {
+            int verr = ct_build_LowerBoundaryNs_lower_boundary_verifier_errors();
+            if (ct_build_LowerBoundaryNs_lower_boundary_build_unit((void *)((&mm->program.unit_table.units[r->u])), r->u, ct_build_EmitBoundaryCfg_ntmp(), (void *)(mm->ctx.sym)) != 0)             {
+                if (((ct_build_LowerBoundaryNs_lower_boundary_verifier_errors() > verr) && (!getenv("CT_LIR_STRICT"))))                 {
+                    ct_build_LowerBoundaryNs_lower_boundary_set_switch(0);
                 }
                 else                 {
                     outc = ct_program_prog_fmt("%s/%s.c", mm->program.outdir, mm->program.unit_table.units[r->u].base);
@@ -4693,7 +4693,7 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
                 return 1;
             }
         }
-        ct_build_ct_LowerBoundaryNs_lower_boundary_report_printed();
+        ct_build_LowerBoundaryNs_lower_boundary_report_printed();
         if ((mm->program.unit_table.units[r->u].is_hdr && (build_g_mslices.units->__build_moduleunitsops_vptr->write_unit_header(build_g_mslices.units, r->u) != 0)))         {
             outc = ct_program_prog_fmt("%s/%s.h", mm->program.outdir, mm->program.unit_table.units[r->u].base);
             remove(outc);
@@ -4776,8 +4776,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:4366 */
-static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br_cache(void *self, struct build_BuildRun * r) {
-    struct build_ct_ModuleLoad *_self = self;
+static __attribute__((unused)) int ct_build_ModuleLoad_build_ModuleLoadOps_br_cache(void *self, struct build_BuildRun * r) {
+    struct build_ModuleLoad *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)     {
@@ -4896,17 +4896,17 @@ static __attribute__((unused)) int ct_build_ct_ModuleLoad_build_ModuleLoadOps_br
     return 0;
 }
 
-const struct build_ModuleLoadOps_vtbl ct_build_ct_ModuleLoad_build_ModuleLoadOps_vtable = {
-    .br_prepare = ct_build_ct_ModuleLoad_build_ModuleLoadOps_br_prepare,
-    .br_load_builtin = ct_build_ct_ModuleLoad_build_ModuleLoadOps_br_load_builtin,
-    .br_load_inputs = ct_build_ct_ModuleLoad_build_ModuleLoadOps_br_load_inputs,
-    .br_emit = ct_build_ct_ModuleLoad_build_ModuleLoadOps_br_emit,
-    .br_cache = ct_build_ct_ModuleLoad_build_ModuleLoadOps_br_cache
+const struct build_ModuleLoadOps_vtbl ct_build_ModuleLoad_build_ModuleLoadOps_vtable = {
+    .br_prepare = ct_build_ModuleLoad_build_ModuleLoadOps_br_prepare,
+    .br_load_builtin = ct_build_ModuleLoad_build_ModuleLoadOps_br_load_builtin,
+    .br_load_inputs = ct_build_ModuleLoad_build_ModuleLoadOps_br_load_inputs,
+    .br_emit = ct_build_ModuleLoad_build_ModuleLoadOps_br_emit,
+    .br_cache = ct_build_ModuleLoad_build_ModuleLoadOps_br_cache
 };
 
 /* selfhost/ct-ast/build/Module.h.ct:4471 */
-static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOps_br_trim_builtin(void *self) {
-    struct build_ct_ModuleFinish *_self = self;
+static __attribute__((unused)) int ct_build_ModuleFinish_build_ModuleFinishOps_br_trim_builtin(void *self) {
+    struct build_ModuleFinish *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     char * * files;
@@ -4976,8 +4976,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:4530 */
-static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOps_br_copy_shim(void *self, int u, int keep_dead_builtin) {
-    struct build_ct_ModuleFinish *_self = self;
+static __attribute__((unused)) int ct_build_ModuleFinish_build_ModuleFinishOps_br_copy_shim(void *self, int u, int keep_dead_builtin) {
+    struct build_ModuleFinish *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     FILE * sf;
@@ -5023,8 +5023,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:4573 */
-static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOps_br_ar_objects(void *self, char * * cmd, int * cap) {
-    struct build_ct_ModuleFinish *_self = self;
+static __attribute__((unused)) int ct_build_ModuleFinish_build_ModuleFinishOps_br_ar_objects(void *self, char * * cmd, int * cap) {
+    struct build_ModuleFinish *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     int u;
@@ -5038,14 +5038,14 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
             continue;
         }
         obj = ct_program_prog_fmt("%s/%s.o", mm->program.outdir, mm->program.unit_table.units[u].base);
-        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, obj) != 0)         {
+        if (ct_build_ModuleBoundaryNs_ct_cmd_token(cmd, cap, obj) != 0)         {
             fprintf(stderr, "ctc: the ar command line is too long\n");
             return 1;
         }
     }
     if (mm->opts.abi_src_written)     {
         char * obj = ct_program_prog_fmt("%s/%s.abi.o", mm->program.outdir, mm->program.unit_table.units[mm->opts.lib_root].base);
-        if (ct_build_ct_ModuleBoundaryNs_ct_cmd_token(cmd, cap, obj) != 0)         {
+        if (ct_build_ModuleBoundaryNs_ct_cmd_token(cmd, cap, obj) != 0)         {
             fprintf(stderr, "ctc: the ar command line is too long\n");
             return 1;
         }
@@ -5054,8 +5054,8 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:4601 */
-static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOps_br_finish(void *self, struct build_BuildRun * r) {
-    struct build_ct_ModuleFinish *_self = self;
+static __attribute__((unused)) int ct_build_ModuleFinish_build_ModuleFinishOps_br_finish(void *self, struct build_BuildRun * r) {
+    struct build_ModuleFinish *_self = self;
     struct build_Module * mm = (struct build_Module *)(_self->m);
     (void)(mm);
     if (((!mm->opts.diag_emitted) && (ct_semantics_DiagApiNs_diagapi_emit(mm->opts.diag_json, 1) != 0)))     {
@@ -5134,11 +5134,11 @@ static __attribute__((unused)) int ct_build_ct_ModuleFinish_build_ModuleFinishOp
         return 1;
 }
 
-const struct build_ModuleFinishOps_vtbl ct_build_ct_ModuleFinish_build_ModuleFinishOps_vtable = {
-    .br_trim_builtin = ct_build_ct_ModuleFinish_build_ModuleFinishOps_br_trim_builtin,
-    .br_copy_shim = ct_build_ct_ModuleFinish_build_ModuleFinishOps_br_copy_shim,
-    .br_ar_objects = ct_build_ct_ModuleFinish_build_ModuleFinishOps_br_ar_objects,
-    .br_finish = ct_build_ct_ModuleFinish_build_ModuleFinishOps_br_finish
+const struct build_ModuleFinishOps_vtbl ct_build_ModuleFinish_build_ModuleFinishOps_vtable = {
+    .br_trim_builtin = ct_build_ModuleFinish_build_ModuleFinishOps_br_trim_builtin,
+    .br_copy_shim = ct_build_ModuleFinish_build_ModuleFinishOps_br_copy_shim,
+    .br_ar_objects = ct_build_ModuleFinish_build_ModuleFinishOps_br_ar_objects,
+    .br_finish = ct_build_ModuleFinish_build_ModuleFinishOps_br_finish
 };
 
 /* selfhost/ct-ast/build/Module.h.ct:511 */

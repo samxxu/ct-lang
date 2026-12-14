@@ -42,12 +42,12 @@ C 名映射：LexToken -> LexToken。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：LexView -> LexView。
 
-## ct_LexerNs
+## LexerNs
 
-类型：ct_LexerNs
+类型：LexerNs
 文件：selfhost/ct-ast/lex/Lexer.h.ct
 分类：namespace
-责任：ct_LexerNs 是 selfhost/ct-ast/lex/Lexer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：LexerNs 是 selfhost/ct-ast/lex/Lexer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -60,7 +60,7 @@ C 名映射：LexView -> LexView。
 为什么不是别的模式：不做额外 singleton，生命周期随 LexerNs。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_LexerNs -> ct_LexerNs。
+C 名映射：LexerNs -> LexerNs。
 
 ## LockBuffer
 
@@ -82,9 +82,9 @@ C 名映射：ct_LexerNs -> ct_LexerNs。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：LockBuffer -> LockBuffer。
 
-## ct_ModuleBuild
+## ModuleBuild
 
-类型：ct_ModuleBuild
+类型：ModuleBuild
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：value
 责任：ModuleBuild 位于 selfhost/ct-ast/build/Module.h.ct；字段：void *m。
@@ -100,11 +100,11 @@ C 名映射：LockBuffer -> LockBuffer。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void *m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_ModuleBuild -> ct_ModuleBuild。
+C 名映射：ModuleBuild -> ModuleBuild。
 
-## ct_ModuleCc
+## ModuleCc
 
-类型：ct_ModuleCc
+类型：ModuleCc
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
 责任：ModuleCc 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m。
@@ -120,11 +120,11 @@ C 名映射：ct_ModuleBuild -> ct_ModuleBuild。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void * m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_ModuleCc -> ct_ModuleCc。
+C 名映射：ModuleCc -> ModuleCc。
 
-## ct_ModuleFinish
+## ModuleFinish
 
-类型：ct_ModuleFinish
+类型：ModuleFinish
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
 责任：ModuleFinish 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m。
@@ -140,11 +140,11 @@ C 名映射：ct_ModuleCc -> ct_ModuleCc。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void * m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_ModuleFinish -> ct_ModuleFinish。
+C 名映射：ModuleFinish -> ModuleFinish。
 
-## ct_ModuleLayout
+## ModuleLayout
 
-类型：ct_ModuleLayout
+类型：ModuleLayout
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
 责任：ModuleLayout 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m。
@@ -160,4 +160,4 @@ C 名映射：ct_ModuleFinish -> ct_ModuleFinish。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void * m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_ModuleLayout -> ct_ModuleLayout。
+C 名映射：ModuleLayout -> ModuleLayout。

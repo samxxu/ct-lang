@@ -7,7 +7,7 @@
 类型：ExprAtom
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
-责任：ExprAtom 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct ct_ExprTemplate * tmpl, struct ExprConvert * conv 等 6 字段。
+责任：ExprAtom 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct ExprTemplate * tmpl, struct ExprConvert * conv 等 6 字段。
 不变量：6 个字段由 ExprAtom 方法写；外部只读。
 状态归属：ExprAtom。
 生命周期：随 ExprAtom；会话/行按入口或池管理。
@@ -18,7 +18,7 @@
 为什么是它：ExprAtom 的职责单一，放在 ExprAtom 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprAtom。
-结构后果：字段保持：struct Expr * e; struct ct_ExprTemplate * tmpl; struct ExprConvert * conv; struct ct_ExprScan * scan; struct ct_ExprPostfix * postfix; struct ExprChain * chain。
+结构后果：字段保持：struct Expr * e; struct ExprTemplate * tmpl; struct ExprConvert * conv; struct ExprScan * scan; struct ExprPostfix * postfix; struct ExprChain * chain。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ExprAtom -> ExprAtom。
 
@@ -27,7 +27,7 @@ C 名映射：ExprAtom -> ExprAtom。
 类型：ExprChain
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：session
-责任：ExprChain 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct ct_ExprTemplate * tmpl, struct ExprConvert * conv 等 6 字段。
+责任：ExprChain 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct ExprTemplate * tmpl, struct ExprConvert * conv 等 6 字段。
 不变量：6 个字段由 ExprChain 方法写；外部只读。
 状态归属：ExprChain。
 生命周期：随 ExprChain；会话/行按入口或池管理。
@@ -38,7 +38,7 @@ C 名映射：ExprAtom -> ExprAtom。
 为什么是它：ExprChain 的职责单一，放在 ExprChain 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprChain。
-结构后果：字段保持：struct Expr * e; struct ct_ExprTemplate * tmpl; struct ExprConvert * conv; struct ct_ExprScan * scan; struct ExprAtom * atom; struct ct_ExprPostfix * postfix。
+结构后果：字段保持：struct Expr * e; struct ExprTemplate * tmpl; struct ExprConvert * conv; struct ExprScan * scan; struct ExprAtom * atom; struct ExprPostfix * postfix。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ExprChain -> ExprChain。
 
@@ -47,7 +47,7 @@ C 名映射：ExprChain -> ExprChain。
 类型：ExprConvert
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
-责任：ExprConvert 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct ct_ExprTemplate * tmpl, struct ct_ExprScan * scan 等 6 字段。
+责任：ExprConvert 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct ExprTemplate * tmpl, struct ExprScan * scan 等 6 字段。
 不变量：6 个字段由 ExprConvert 方法写；外部只读。
 状态归属：ExprConvert。
 生命周期：随 ExprConvert；会话/行按入口或池管理。
@@ -58,16 +58,16 @@ C 名映射：ExprChain -> ExprChain。
 为什么是它：ExprConvert 的职责单一，放在 ExprConvert 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprConvert。
-结构后果：字段保持：struct Expr * e; struct ct_ExprTemplate * tmpl; struct ct_ExprScan * scan; struct ExprAtom * atom; struct ct_ExprPostfix * postfix; struct ExprChain * chain。
+结构后果：字段保持：struct Expr * e; struct ExprTemplate * tmpl; struct ExprScan * scan; struct ExprAtom * atom; struct ExprPostfix * postfix; struct ExprChain * chain。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ExprConvert -> ExprConvert。
 
-## ct_ExprPostfix
+## ExprPostfix
 
-类型：ct_ExprPostfix
+类型：ExprPostfix
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
-责任：ExprPostfix 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr *e, struct ct_ExprTemplate *tmpl, struct ExprConvert *conv 等 6 字段。
+责任：ExprPostfix 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr *e, struct ExprTemplate *tmpl, struct ExprConvert *conv 等 6 字段。
 不变量：6 个字段由 ExprPostfix 方法写；外部只读。
 状态归属：ExprPostfix。
 生命周期：随 ExprPostfix；会话/行按入口或池管理。
@@ -78,13 +78,13 @@ C 名映射：ExprConvert -> ExprConvert。
 为什么是它：ExprPostfix 的职责单一，放在 ExprPostfix 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprPostfix。
-结构后果：字段保持：struct Expr *e; struct ct_ExprTemplate *tmpl; struct ExprConvert *conv; struct ct_ExprScan *scan; struct ExprAtom *atom; struct ExprChain *chain。
+结构后果：字段保持：struct Expr *e; struct ExprTemplate *tmpl; struct ExprConvert *conv; struct ExprScan *scan; struct ExprAtom *atom; struct ExprChain *chain。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ExprPostfix -> ct_ExprPostfix。
+C 名映射：ExprPostfix -> ExprPostfix。
 
-## ct_ExprScan
+## ExprScan
 
-类型：ct_ExprScan
+类型：ExprScan
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
 责任：ExprScan 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr *e, const char *vararg_warned[64], int nvararg_warned 等 8 字段。
@@ -98,16 +98,16 @@ C 名映射：ct_ExprPostfix -> ct_ExprPostfix。
 为什么是它：ExprScan 的职责单一，放在 ExprScan 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprScan。
-结构后果：字段保持：struct Expr *e; const char *vararg_warned[64]; int nvararg_warned; struct ct_ExprTemplate *tmpl; struct ExprConvert *conv; struct ExprAtom *atom; struct ct_ExprPostfix *postfix; struct ExprChain *chain。
+结构后果：字段保持：struct Expr *e; const char *vararg_warned[64]; int nvararg_warned; struct ExprTemplate *tmpl; struct ExprConvert *conv; struct ExprAtom *atom; struct ExprPostfix *postfix; struct ExprChain *chain。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ExprScan -> ct_ExprScan。
+C 名映射：ExprScan -> ExprScan。
 
-## ct_ExprTemplate
+## ExprTemplate
 
-类型：ct_ExprTemplate
+类型：ExprTemplate
 文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
 分类：object
-责任：ExprTemplate 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr *e, struct ExprConvert *conv, struct ct_ExprScan *scan 等 6 字段。
+责任：ExprTemplate 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr *e, struct ExprConvert *conv, struct ExprScan *scan 等 6 字段。
 不变量：6 个字段由 ExprTemplate 方法写；外部只读。
 状态归属：ExprTemplate。
 生命周期：随 ExprTemplate；会话/行按入口或池管理。
@@ -118,6 +118,6 @@ C 名映射：ct_ExprScan -> ct_ExprScan。
 为什么是它：ExprTemplate 的职责单一，放在 ExprTemplate 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprTemplate。
-结构后果：字段保持：struct Expr *e; struct ExprConvert *conv; struct ct_ExprScan *scan; struct ExprAtom *atom; struct ct_ExprPostfix *postfix; struct ExprChain *chain。
+结构后果：字段保持：struct Expr *e; struct ExprConvert *conv; struct ExprScan *scan; struct ExprAtom *atom; struct ExprPostfix *postfix; struct ExprChain *chain。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_ExprTemplate -> ct_ExprTemplate。
+C 名映射：ExprTemplate -> ExprTemplate。
