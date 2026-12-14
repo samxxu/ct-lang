@@ -747,8 +747,6 @@ struct build_Tr_names {
     const struct build_TrNamesOps_vtbl *__build_trnamesops_vptr;
 };
 struct build_AmalgamTrim {
-    const char * src;
-    int n;
     struct build_Tr_item * items;
     int cnt;
     struct build_Tr_names * roots;
