@@ -145,3 +145,18 @@ selfhost/ct-ast/grammar/ExprTypes.h.ct:347:1: error: no method 'ck_type_text_imp
   text=struct P text2=get`，缺口=静态方法**结果类型**不可得——候选：解析期把
   ret 记入调用节点空闲字段，或 hoist_receiver_ctype 扫 N_METHOD (aux,text2)）。
 
+### 批③战况（2026-12-14 夜，lab10 四版迭代，未入树）
+
+- **hunk1 可行**：`Expr.h.ct:7781`（静态调用成节点处）记 `mn.text4 = node(smi).text`
+  ——结果类型可得，实测编译/链接/零回归（r1/r3 绿，lab10 全树 emit rc=0）；
+- **hunk4 可行但不够**：`hoist_receiver_ctype` 增 N_MCALL+text4 分支返回结果类型
+  ——仍红，因 **LANG-61 链走物化通道在「声明式初始化位」未触发**
+  （`int r = P::get()->x1();` 不进 :2011 chain walk）；
+- 直改白名单（hunk2/3）试过即废：vptr 分支拼 `__struct p_vptr` 畸形名+双重求值，
+  证明必须走物化通道而非绕过分类器；
+- **批③定界**：把 v1-PH-7 的接收者物化扩到「声明式初始化 + 静态调用链首」两个维度，
+  工作量对齐 v1-PH-7 本级（非钩子级），hunk1/4 可作其组成部分复用；脚本留存
+  `/tmp/sh182-p3-v2.py` + 本文记录。
+- 引导序约束（实操确立）：ct-ast 源内引入方法自递归的批次，bootstrap 必须已含
+  批①（现行 bootstrap 已满足；lab 复验时务必用①后二进制编译 methodized 源）。
+
