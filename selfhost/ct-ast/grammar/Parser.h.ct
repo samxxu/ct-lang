@@ -6661,6 +6661,12 @@ impl ParseImplDeclOps for Parser {
             PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
             PsLeakNs::set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
+            mnode = self->slices.imp->pim_method_node(  /* SH-182 P1 */ti, tm_i, si, mline, ret, mname, params, -1, meth_variadic);
+            if (mnode < 0) return -1;
+            if (has_abi) (*self->wire.arena->node(mnode)).sflags |= 2;
+            if (tail < 0) (*self->wire.arena->node(node)).a = mnode;
+            else (*self->wire.arena->node(tail)).next = mnode;
+            tail = mnode;
             body = self->wire.st->parse_block();
             PsLeakNs::set_leak_active(0);
             PsLeakNs::set_leak_frame(-1);
@@ -6682,12 +6688,7 @@ impl ParseImplDeclOps for Parser {
                 return -1;
             }
             self->wire.sup->ps_pop_scope();
-            mnode = self->slices.imp->pim_method_node(ti, tm_i, si, mline, ret, mname, params, body, meth_variadic);
-            if (mnode < 0) return -1;
-            if (has_abi) (*self->wire.arena->node(mnode)).sflags |= 2;
-            if (tail < 0) (*self->wire.arena->node(node)).a = mnode;
-            else (*self->wire.arena->node(tail)).next = mnode;
-            tail = mnode;
+            (*self->wire.arena->node(mnode)).b = body;  /* SH-182 P1: backfill */
         }
         if (self->wire.sup->ps_expect( "}") != 0) return -1;
         /* A missing method would leave a NULL slot in the vtable and crash on
@@ -6882,6 +6883,28 @@ impl ParseImplDeclOps for Parser {
             PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
             PsLeakNs::set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
+            mnode = self->wire.sup->ps_new_node( N_METHOD);  /* SH-182 P1: pre-register before body */
+            if (mnode < 0) return -1;
+            /* SH-130 O1: keep the method declaration line for the trace
+               marker; the node is created after the body, so `new_node`'s
+               current token line is the impl block's closing brace. */
+            (*self->wire.arena->node(mnode)).line = mline;
+            (*self->wire.arena->node(mnode)).text = source::InternNs::intern(ret);
+            if (!(*self->wire.arena->node(mnode)).text) return self->wire.sup->ps_fail( "out of memory");
+            (*self->wire.arena->node(mnode)).text2 = source::InternNs::intern(mname);
+            if (!(*self->wire.arena->node(mnode)).text2) return self->wire.sup->ps_fail( "out of memory");
+            (*self->wire.arena->node(mnode)).a = params;
+            (*self->wire.arena->node(mnode)).num = -1;   /* no trait */
+            (*self->wire.arena->node(mnode)).aux = si;
+            (*self->wire.arena->node(mnode)).c = is_static;
+            (*self->wire.arena->node(mnode)).d = is_pub;
+            /* D-035 D3.4: definition/prototype emission reads the tail from
+               this free `sflags` bit. */
+            if (meth_variadic) (*self->wire.arena->node(mnode)).sflags |= 1;
+            if (has_abi) (*self->wire.arena->node(mnode)).sflags |= 2;
+            if (tail < 0) (*self->wire.arena->node(node)).a = mnode;
+            else (*self->wire.arena->node(tail)).next = mnode;
+            tail = mnode;
             body = self->wire.st->parse_block();
             PsLeakNs::set_leak_active(0);
             PsLeakNs::set_leak_frame(-1);
@@ -6903,29 +6926,7 @@ impl ParseImplDeclOps for Parser {
                 return -1;
             }
             self->wire.sup->ps_pop_scope();
-            mnode = self->wire.sup->ps_new_node( N_METHOD);
-            if (mnode < 0) return -1;
-            /* SH-130 O1: keep the method declaration line for the trace
-               marker; the node is created after the body, so `new_node`'s
-               current token line is the impl block's closing brace. */
-            (*self->wire.arena->node(mnode)).line = mline;
-            (*self->wire.arena->node(mnode)).text = source::InternNs::intern(ret);
-            if (!(*self->wire.arena->node(mnode)).text) return self->wire.sup->ps_fail( "out of memory");
-            (*self->wire.arena->node(mnode)).text2 = source::InternNs::intern(mname);
-            if (!(*self->wire.arena->node(mnode)).text2) return self->wire.sup->ps_fail( "out of memory");
-            (*self->wire.arena->node(mnode)).a = params;
-            (*self->wire.arena->node(mnode)).b = body;
-            (*self->wire.arena->node(mnode)).num = -1;   /* no trait */
-            (*self->wire.arena->node(mnode)).aux = si;
-            (*self->wire.arena->node(mnode)).c = is_static;
-            (*self->wire.arena->node(mnode)).d = is_pub;
-            /* D-035 D3.4: definition/prototype emission reads the tail from
-               this free `sflags` bit. */
-            if (meth_variadic) (*self->wire.arena->node(mnode)).sflags |= 1;
-            if (has_abi) (*self->wire.arena->node(mnode)).sflags |= 2;
-            if (tail < 0) (*self->wire.arena->node(node)).a = mnode;
-            else (*self->wire.arena->node(tail)).next = mnode;
-            tail = mnode;
+            (*self->wire.arena->node(mnode)).b = body;  /* SH-182 P1: backfill */
         }
         if (self->wire.sup->ps_expect( "}") != 0) return -1;
         return node;
@@ -7112,6 +7113,28 @@ impl ParseImplInstOps for Parser {
             PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
             PsLeakNs::set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
+            mnode = self->wire.sup->ps_new_node( N_METHOD);  /* SH-182 P1: pre-register before body */
+            if (mnode < 0) return -1;
+            /* SH-130 O1: keep the method declaration line for the trace
+               marker; the node is created after the body, so `new_node`'s
+               current token line is the impl block's closing brace. */
+            (*self->wire.arena->node(mnode)).line = mline;
+            (*self->wire.arena->node(mnode)).text = source::InternNs::intern(ret);
+            if (!(*self->wire.arena->node(mnode)).text) return self->wire.sup->ps_fail( "out of memory");
+            (*self->wire.arena->node(mnode)).text2 = source::InternNs::intern(mname);
+            if (!(*self->wire.arena->node(mnode)).text2) return self->wire.sup->ps_fail( "out of memory");
+            (*self->wire.arena->node(mnode)).a = params;
+            (*self->wire.arena->node(mnode)).num = ti;
+            (*self->wire.arena->node(mnode)).aux = -1;
+            (*self->wire.arena->node(mnode)).d = is_pub;
+            /* P29-2: `c` marks a receiverless method; the emitter drops the
+               `void *self` parameter and the `_self` local. */
+            (*self->wire.arena->node(mnode)).c = is_static;
+            /* D-035 D3.4: the instance copies the impl's `variadic` flag. */
+            if (meth_variadic) (*self->wire.arena->node(mnode)).sflags |= 1;
+            if (tail < 0) (*self->wire.arena->node(node)).a = mnode;
+            else (*self->wire.arena->node(tail)).next = mnode;
+            tail = mnode;
             body = self->wire.st->parse_block();
             PsLeakNs::set_leak_active(0);
             PsLeakNs::set_leak_frame(-1);
@@ -7133,29 +7156,7 @@ impl ParseImplInstOps for Parser {
                 return -1;
             }
             self->wire.sup->ps_pop_scope();
-            mnode = self->wire.sup->ps_new_node( N_METHOD);
-            if (mnode < 0) return -1;
-            /* SH-130 O1: keep the method declaration line for the trace
-               marker; the node is created after the body, so `new_node`'s
-               current token line is the impl block's closing brace. */
-            (*self->wire.arena->node(mnode)).line = mline;
-            (*self->wire.arena->node(mnode)).text = source::InternNs::intern(ret);
-            if (!(*self->wire.arena->node(mnode)).text) return self->wire.sup->ps_fail( "out of memory");
-            (*self->wire.arena->node(mnode)).text2 = source::InternNs::intern(mname);
-            if (!(*self->wire.arena->node(mnode)).text2) return self->wire.sup->ps_fail( "out of memory");
-            (*self->wire.arena->node(mnode)).a = params;
-            (*self->wire.arena->node(mnode)).b = body;
-            (*self->wire.arena->node(mnode)).num = ti;
-            (*self->wire.arena->node(mnode)).aux = -1;
-            (*self->wire.arena->node(mnode)).d = is_pub;
-            /* P29-2: `c` marks a receiverless method; the emitter drops the
-               `void *self` parameter and the `_self` local. */
-            (*self->wire.arena->node(mnode)).c = is_static;
-            /* D-035 D3.4: the instance copies the impl's `variadic` flag. */
-            if (meth_variadic) (*self->wire.arena->node(mnode)).sflags |= 1;
-            if (tail < 0) (*self->wire.arena->node(node)).a = mnode;
-            else (*self->wire.arena->node(tail)).next = mnode;
-            tail = mnode;
+            (*self->wire.arena->node(mnode)).b = body;  /* SH-182 P1: backfill */
         }
         self->wire.ex->slices.instantiate->in_generic_tparam = 0;
         self->wire.ex->slices.instantiate->in_generic_ntparam = 0;

@@ -132,3 +132,16 @@ selfhost/ct-ast/grammar/ExprTypes.h.ct:347:1: error: no method 'ck_type_text_imp
 > StructImpl 条目（含 use=trait 名）登记晚于体解析。开工第一步：查
 > `regs->impl` add/register 在 parse_impl 的调用位，若确晚则同法前移。
 
+## 处置（DEV，2026-12-14，批① inherent 已修，卡保持 open）
+
+- 批①提交：`dc4d8066c`（test 红）+ 下一提交（fix 绿）——三站点 N_METHOD 前登记
+  （inherent :6906 / trait builder / inst），探针 `test/ast/sh182_inherent_selfrec.sh`
+  入 check-ast 硬段并链内绿。
+- 证据：check-seed 两轮逐字节；check-ast **1895 passed / 1 failed(p88 pin，已重钉
+  188530→188531 后单跑 9/9)/ 6 skipped**；lab 回归 sh116 10/10、p81 OK、
+  examples 抽检逐字节。
+- 剩余（卡不关）：约束② trait 自递归（批②，入口=StructImpl 登记时机，本卡三验）；
+  约束① 的 static-call 接收者（批③：lab6 实测 r2 接收者 `kind=N_MCALL
+  text=struct P text2=get`，缺口=静态方法**结果类型**不可得——候选：解析期把
+  ret 记入调用节点空闲字段，或 hoist_receiver_ctype 扫 N_METHOD (aux,text2)）。
+
