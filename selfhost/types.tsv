@@ -249,7 +249,7 @@ semantics	TypeInitRewrite	row
 semantics	CheckOpts	session
 semantics	CheckPoint	row
 semantics	LeakState	row
-semantics	OwnHost	row
+semantics	OwnHost	host
 semantics	OwnTable	row
 semantics	sb_block_row	row
 semantics	sb_field_row	row

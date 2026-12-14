@@ -84,3 +84,4 @@ tir	TModule	row	6	94
 tir	TbState	session	14	9
 tir	TypeBuilder	value	1	15
 semantics	OwnType	host	0	13
+semantics	OwnHost	host	26	17
