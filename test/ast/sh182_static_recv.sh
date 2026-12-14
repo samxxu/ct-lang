@@ -49,5 +49,24 @@ else
     bad "refused: $(head -1 "$work/recv.err")"
 fi
 
+# SH-210: the AST oracle path (CT_LIR=0) must agree with the default LIR path.
+# Once the hoist scan names a receiver `_ct_tmpN`, every later emission reads
+# the temporary -- so the static call is evaluated exactly once on both paths
+# and the two products are byte-identical.
+if "$ctast" "$work/recv.ct" -o "$work/recv-lir-ref.c" 2>/dev/null \
+   && CT_LIR=0 "$ctast" "$work/recv.ct" -o "$work/recv-ast.c" 2>"$work/recv-ast.err"; then
+    tmp=$(sed -n 's/.*struct P \* \(_ct_tmp[0-9]*\) = ct_P_get();.*/\1/p' "$work/recv-ast.c" | head -1)
+    if ! diff -q "$work/recv-lir-ref.c" "$work/recv-ast.c" >/dev/null 2>&1; then
+        bad "SH-210 AST path diverges from LIR" "$(diff "$work/recv-lir-ref.c" "$work/recv-ast.c" | head -4 | tr '\n' ' ')"
+    elif [ -z "$tmp" ] || ! grep -q "ct_P_x1($tmp)" "$work/recv-ast.c" \
+         || grep -q "ct_P_x1(ct_P_get())" "$work/recv-ast.c"; then
+        bad "SH-210 AST path evaluates the receiver twice" "$(grep -n 'ct_P_x1' "$work/recv-ast.c" | head -2 | tr '\n' ' ')"
+    else
+        ok "SH-210 AST/LIR parity: receiver named and evaluated once"
+    fi
+else
+    bad "SH-210 AST path refused the fixture: $(head -1 "$work/recv-ast.err" 2>/dev/null)"
+fi
+
 rm -rf "$work"
 [ "$fail" = 0 ] && echo "sh182_static_recv: OK" || { echo "sh182_static_recv: $fail failed"; exit 1; }
