@@ -14,7 +14,7 @@ lir	LverNs2	host	1	11
 # baseline: e44dbb24a
 build	AmalgamWriter	value	10	17
 build	Module	host	6	24
-build	AmalgamTrim	value	16	20
+build	AmalgamTrim	value	14	20
 build	ModulePaths	host	4	19
 build	Amal_buf	row	3	9
 build	Amal_list	row	3	7

@@ -2098,8 +2098,6 @@ pub trait AmalgamTrimFileOps {
 }
 
 pub struct AmalgamTrim {
-    const char *src;
-    int n;
     struct Tr_item *items;
     int cnt;
     struct Tr_names *roots;
@@ -2120,8 +2118,6 @@ impl AmalgamTrimOps for AmalgamTrim {
     int init(struct Tr_names *roots, struct Tr_names *calls,
              struct Tr_names *values)
     {
-        self->src = 0;
-        self->n = 0;
         self->items = 0;
         self->cnt = 0;
         self->roots = roots;
@@ -2154,8 +2150,6 @@ impl AmalgamTrimOps for AmalgamTrim {
         self->keep = 0;
         self->lib = 0;
         self->drop = 0;
-        self->src = 0;
-        self->n = 0;
         self->keep_inline = 0;
         self->out = 0;
         self->inited = 0;
@@ -2246,8 +2240,6 @@ impl AmalgamTrimOps for AmalgamTrim {
         self->lib = 0;
         self->drop = 0;
         self->vt_changed = 0;
-        self->src = src;
-        self->n = n;
         self->vt_only = vt_only;
         self->mode = mode;
         self->out = out;

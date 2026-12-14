@@ -169,8 +169,8 @@ C 名映射：Warn -> Warn。
 类型：AmalgamTrim
 文件：selfhost/ct-ast/build/AmalgamWriter.h.ct
 分类：session
-责任：AmalgamTrim 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：const char *src, int n, struct Tr_item *items 等 16 字段。
-不变量：16 个字段由 AmalgamTrim 方法写；外部只读。
+责任：AmalgamTrim 位于 selfhost/ct-ast/build/AmalgamWriter.h.ct；字段：struct Tr_item *items 等 14 字段（2026-12-14 D-13 死存储 src/n 已删）。
+不变量：14 个字段由 AmalgamTrim 方法写；外部只读。
 状态归属：AmalgamTrim。
 生命周期：随 AmalgamTrim；会话/行按入口或池管理。
 依赖及注入：由 AmalgamTrim 注入；不反向拥有 Symbols/Arena。
