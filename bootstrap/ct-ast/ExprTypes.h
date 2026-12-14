@@ -573,10 +573,10 @@ int ct_grammar_Expr_str_handle_value(struct grammar_Expr *, int e, char * base, 
 const char * ct_grammar_Expr_chk_type_static_text(struct grammar_Expr *, int n);
 struct grammar_ExprTypesHost * ct_grammar_ExprTypesHost_get();
 const char * ct_grammar_ExprTypesHost_ck_type_text(struct grammar_ExprTypesHost *, int n, int * is_zero);
-int ct_grammar_ExprTypesHost_ck_assignable(struct grammar_ExprTypesHost * et, const char * formal, const char * actual, int is_zero, int diag);
-int ct_grammar_ExprTypesHost_ck_callptr_args(struct grammar_ExprTypesHost * et, const char * ftype, const char * callee, int args, struct source_Pos srcpos);
-int ct_grammar_ExprTypesHost_ck_brace_init(struct grammar_ExprTypesHost * et, const char * type, const char * raw, struct source_Pos srcpos);
-int ct_grammar_ExprTypesHost_ck_type(struct grammar_ExprTypesHost * et, int n, char * out, int cap, int * is_zero);
-int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost * et, const char * ibase, const char * fname, int args);
+int ct_grammar_ExprTypesHost_ck_assignable(struct grammar_ExprTypesHost *, const char * formal, const char * actual, int is_zero, int diag);
+int ct_grammar_ExprTypesHost_ck_callptr_args(struct grammar_ExprTypesHost *, const char * ftype, const char * callee, int args, struct source_Pos srcpos);
+int ct_grammar_ExprTypesHost_ck_brace_init(struct grammar_ExprTypesHost *, const char * type, const char * raw, struct source_Pos srcpos);
+int ct_grammar_ExprTypesHost_ck_type(struct grammar_ExprTypesHost *, int n, char * out, int cap, int * is_zero);
+int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost *, const char * ibase, const char * fname, int args);
 
 #endif

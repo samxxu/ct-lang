@@ -641,22 +641,22 @@ static __attribute__((unused)) int ct_parser_st_hook(int, int);
 void ct_grammar_ct_parse_bind(void *, void *, void *, void *, void *);
 int ct_grammar_ct_parse_io_call_line(int);
 struct grammar_Parser * ct_grammar_Parser_get();
-void ct_grammar_Parser_ct_parse_set_path(const char * path);
-int ct_grammar_Parser_ct_parse_program();
-int ct_grammar_Parser_ct_parse_skip_import();
-int ct_grammar_Parser_ct_parse_fail(const char * msg);
-int ct_grammar_Parser_ct_parse_fail_at(int line, const char * msg);
-int ct_grammar_Parser_ct_parse_fail_at_col(struct source_Pos srcpos, const char * msg);
-int ct_grammar_Parser_ct_parse_fail_driver(const char * msg);
-int ct_grammar_Parser_ct_parse_report();
-void ct_grammar_Parser_ct_parse_set_json(int on, int to_stderr, int codes);
-void ct_grammar_Parser_ct_parse_lex_next();
-const char * ct_grammar_Parser_ct_parse_last_error();
-void ct_grammar_Parser_ct_parse_clear_error();
-int ct_grammar_Parser_ct_parse_io_call_count();
-const char * ct_grammar_Parser_ct_parse_io_call_name(int i);
-int ct_grammar_Parser_ct_parse_io_call_unit(int i);
-int ct_grammar_Parser_ct_parse_io_call_known(int i);
+void ct_grammar_Parser_ct_parse_set_path(struct grammar_Parser *, const char * path);
+int ct_grammar_Parser_ct_parse_program(struct grammar_Parser *);
+int ct_grammar_Parser_ct_parse_skip_import(struct grammar_Parser *);
+int ct_grammar_Parser_ct_parse_fail(struct grammar_Parser *, const char * msg);
+int ct_grammar_Parser_ct_parse_fail_at(struct grammar_Parser *, int line, const char * msg);
+int ct_grammar_Parser_ct_parse_fail_at_col(struct grammar_Parser *, struct source_Pos srcpos, const char * msg);
+int ct_grammar_Parser_ct_parse_fail_driver(struct grammar_Parser *, const char * msg);
+int ct_grammar_Parser_ct_parse_report(struct grammar_Parser *);
+void ct_grammar_Parser_ct_parse_set_json(struct grammar_Parser *, int on, int to_stderr, int codes);
+void ct_grammar_Parser_ct_parse_lex_next(struct grammar_Parser *);
+const char * ct_grammar_Parser_ct_parse_last_error(struct grammar_Parser *);
+void ct_grammar_Parser_ct_parse_clear_error(struct grammar_Parser *);
+int ct_grammar_Parser_ct_parse_io_call_count(struct grammar_Parser *);
+const char * ct_grammar_Parser_ct_parse_io_call_name(struct grammar_Parser *, int i);
+int ct_grammar_Parser_ct_parse_io_call_unit(struct grammar_Parser *, int i);
+int ct_grammar_Parser_ct_parse_io_call_known(struct grammar_Parser *, int i);
 const char * ct_grammar_Parser_struct_name_text(const char * spell);
 int ct_grammar_Parser_pp_is(const char * text, const char * name);
 int ct_grammar_Parser_tmpl_raw_receiver(const char * raw, int j);
@@ -7845,97 +7845,114 @@ struct grammar_Parser * ct_grammar_Parser_get() {
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:516 */
-void ct_grammar_Parser_ct_parse_set_path(const char * path) {
+void ct_grammar_Parser_ct_parse_set_path(struct grammar_Parser *self, const char * path) {
+    struct grammar_Parser *_self = self;
+    (void)_self;
     ct_grammar_PsUtilNs_set_path(path);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:521 */
-int ct_grammar_Parser_ct_parse_program() {
-    return grammar_g_parse.__grammar_parseops_vptr->parse_program(&grammar_g_parse);
+int ct_grammar_Parser_ct_parse_program(struct grammar_Parser *self) {
+    struct grammar_Parser *_self = self;
+    return _self->__grammar_parseops_vptr->parse_program(_self);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:526 */
-int ct_grammar_Parser_ct_parse_skip_import() {
-    return grammar_g_parse.decl->__grammar_parsedeclops_vptr->skip_import(grammar_g_parse.decl);
+int ct_grammar_Parser_ct_parse_skip_import(struct grammar_Parser *self) {
+    struct grammar_Parser *_self = self;
+    return _self->decl->__grammar_parsedeclops_vptr->skip_import(_self->decl);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:531 */
-int ct_grammar_Parser_ct_parse_fail(const char * msg) {
-    return ct_grammar_ParseSupport_ps_fail(grammar_g_parse.wire.sup, msg);
+int ct_grammar_Parser_ct_parse_fail(struct grammar_Parser *self, const char * msg) {
+    struct grammar_Parser *_self = self;
+    return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, msg);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:536 */
-int ct_grammar_Parser_ct_parse_fail_at(int line, const char * msg) {
-    return ct_grammar_ParseSupport_ps_fail_at(grammar_g_parse.wire.sup, line, msg);
+int ct_grammar_Parser_ct_parse_fail_at(struct grammar_Parser *self, int line, const char * msg) {
+    struct grammar_Parser *_self = self;
+    return ct_grammar_ParseSupport_ps_fail_at(_self->wire.sup, line, msg);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:541 */
-int ct_grammar_Parser_ct_parse_fail_at_col(struct source_Pos srcpos, const char * msg) {
-    return ct_grammar_ParseSupport_ps_fail_at_col(grammar_g_parse.wire.sup, srcpos, msg);
+int ct_grammar_Parser_ct_parse_fail_at_col(struct grammar_Parser *self, struct source_Pos srcpos, const char * msg) {
+    struct grammar_Parser *_self = self;
+    return ct_grammar_ParseSupport_ps_fail_at_col(_self->wire.sup, srcpos, msg);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:546 */
-int ct_grammar_Parser_ct_parse_fail_driver(const char * msg) {
-    return ct_grammar_ParseSupport_ps_fail_driver(grammar_g_parse.wire.sup, msg);
+int ct_grammar_Parser_ct_parse_fail_driver(struct grammar_Parser *self, const char * msg) {
+    struct grammar_Parser *_self = self;
+    return ct_grammar_ParseSupport_ps_fail_driver(_self->wire.sup, msg);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:551 */
-int ct_grammar_Parser_ct_parse_report() {
-    return ct_grammar_ParseSupport_ps_report(grammar_g_parse.wire.sup);
+int ct_grammar_Parser_ct_parse_report(struct grammar_Parser *self) {
+    struct grammar_Parser *_self = self;
+    return ct_grammar_ParseSupport_ps_report(_self->wire.sup);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:556 */
-void ct_grammar_Parser_ct_parse_set_json(int on, int to_stderr, int codes) {
-    grammar_g_parse.wire.sup->diag.diag_json = on;
-    grammar_g_parse.wire.sup->diag.diag_json_stderr = to_stderr;
-    grammar_g_parse.wire.sup->diag.diag_codes = codes;
+void ct_grammar_Parser_ct_parse_set_json(struct grammar_Parser *self, int on, int to_stderr, int codes) {
+    struct grammar_Parser *_self = self;
+    _self->wire.sup->diag.diag_json = on;
+    _self->wire.sup->diag.diag_json_stderr = to_stderr;
+    _self->wire.sup->diag.diag_codes = codes;
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:563 */
-void ct_grammar_Parser_ct_parse_lex_next() {
-    ct_grammar_ParseSupport_ps_lex_next(grammar_g_parse.wire.sup);
+void ct_grammar_Parser_ct_parse_lex_next(struct grammar_Parser *self) {
+    struct grammar_Parser *_self = self;
+    ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:568 */
-const char * ct_grammar_Parser_ct_parse_last_error() {
-    return ct_grammar_ParseSupport_ps_last_error(grammar_g_parse.wire.sup);
+const char * ct_grammar_Parser_ct_parse_last_error(struct grammar_Parser *self) {
+    struct grammar_Parser *_self = self;
+    return ct_grammar_ParseSupport_ps_last_error(_self->wire.sup);
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:573 */
-void ct_grammar_Parser_ct_parse_clear_error() {
-    grammar_g_parse.wire.sup->diag.errmsg = "";
-    grammar_g_parse.wire.sup->diag.errfile[0] = 0;
-    grammar_g_parse.wire.sup->diag.errline = 0;
-    grammar_g_parse.wire.sup->diag.errcol = 0;
+void ct_grammar_Parser_ct_parse_clear_error(struct grammar_Parser *self) {
+    struct grammar_Parser *_self = self;
+    _self->wire.sup->diag.errmsg = "";
+    _self->wire.sup->diag.errfile[0] = 0;
+    _self->wire.sup->diag.errline = 0;
+    _self->wire.sup->diag.errcol = 0;
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:580 */
-int ct_grammar_Parser_ct_parse_io_call_count() {
-    return ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio;
+int ct_grammar_Parser_ct_parse_io_call_count(struct grammar_Parser *self) {
+    struct grammar_Parser *_self = self;
+    return ct_grammar_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->nio;
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:585 */
-const char * ct_grammar_Parser_ct_parse_io_call_name(int i) {
-    if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
+const char * ct_grammar_Parser_ct_parse_io_call_name(struct grammar_Parser *self, int i) {
+    struct grammar_Parser *_self = self;
+    if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->nio)))     {
         return "";
     }
-    return ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_names[i];
+    return ct_grammar_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->io_names[i];
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:591 */
-int ct_grammar_Parser_ct_parse_io_call_unit(int i) {
-    if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
+int ct_grammar_Parser_ct_parse_io_call_unit(struct grammar_Parser *self, int i) {
+    struct grammar_Parser *_self = self;
+    if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->nio)))     {
         return (-1);
     }
-    return ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_owner[i];
+    return ct_grammar_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->io_owner[i];
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:597 */
-int ct_grammar_Parser_ct_parse_io_call_known(int i) {
-    if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
+int ct_grammar_Parser_ct_parse_io_call_known(struct grammar_Parser *self, int i) {
+    struct grammar_Parser *_self = self;
+    if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->nio)))     {
         return 0;
     }
-    return ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->io_known[i];
+    return ct_grammar_ExprCoreNs_expr_call_site(_self->wire.ex->slices.call_check)->io_known[i];
 }
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:603 */
