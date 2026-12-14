@@ -2,6 +2,30 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.12（2026-12-14）
+
+> patch：**AST 预言机路径对具名静态调用接收者求值两次**（SH-210，P2）——
+> `P::get()->x1()` 形态在默认 LIR 路径正确物化（`_ct_tmpN` 声明并读用），
+> 但 `CT_LIR=0` 的 AST 路径把接收者具名后仍在调用点内联重发 `ct_P_get()`：
+> 临时量声明而不用（unused-variable），静态调用**求值两次**，两路径产物
+> 逐字节不一致，破坏 SH-182 ③ 的单次求值承诺与 SH-131 自举不变式。
+
+### em_mc_aux11 补具名短路
+
+- 根因：`emit/EmitWriters.h.ct` 的 `em_mc_aux11`（静态方法调用发射器）缺
+  `em_mc_aux9` 同款的 `text3` 短路——aux 分派早于通用检查，被 hoist 命名的
+  静态调用在调用点仍按原始发射。
+- 修复：头部补 `text3 && n != fails.raw_call` 守卫（发射具名临时量）；
+  `emit_hoists` 声明自身的原始发射由 `fails.raw_call` 豁免，既有语料产物
+  逐字节不变。
+- 测试：`test/ast/sh182_static_recv.sh` 增补 SH-210 组：`CT_LIR=0` 与默认
+  产物逐字节一致、接收者读用具名临时量。红提交 `48294a8a0`
+  （baseline `6a1582b63`，`rc=1, "FAIL SH-210 AST path diverges from LIR"`），
+  实现 `6de521e0b`。
+- `CTC_VERSION 1.7.12`；seed 重钉（v1.7.12 banner，吸收 S7-02 的
+  PkgMigrateOps 拆分）；57 个 expected banner 重钉；
+  链式 `T::get()->m()` 自此可正式采用（SH-182 ③ 的验收补全）。
+
 ## v1.7.11（2026-12-12）
 
 > patch：**`Result` 局部的 owning payload 在标量复合实参后泄漏**（TEST-35，

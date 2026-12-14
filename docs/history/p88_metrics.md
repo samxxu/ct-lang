@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=189178 io_cap=4096
+     emitted_before=49115 emitted_after=189182 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -869,6 +869,10 @@
 - **S7 偏离收敛子批1+2 复测**：ExprTypes/Parser 21 个 static-on-host 转实例
   + 55 调用点入口绑定；发射 C 188462 → **188510**（+48：绑定行与实例化
   `_self` 位增，orphan 清理后）。
+
+- **SH-210 fix（v1.7.12）**：`em_mc_aux11` 补 text3 具名短路（AST 路径静态调用
+  接收者单次求值对齐 LIR）；发射 C 189178 → **189182**（+4：守卫判断/发射/
+  return 与包裹行）。
 
 - **S7-02 PkgInstall 拆分（SH-180，D-099 裁定二）**：`migrate_v2_legacy` 131 行
   整块迁往新单元 `pkg/PkgMigrateOps.h.ct`；发射 C 188510 → **189178**（+668：
