@@ -341,7 +341,6 @@ struct semantics_OwnSession;
 struct semantics_OwnBlock;
 struct semantics_OwnText;
 struct semantics_OwnType;
-struct semantics_OwnDecl;
 struct semantics_OwnRet;
 struct semantics_OwnFind;
 struct semantics_OwnClass;
@@ -7989,10 +7988,11 @@ static int ct_grammar_Expr_grammar_ExprQualArgsOps_pp_static_call(void *self, co
     if ((!(*ct_ast_Arena_node(_self->wire.arena, mn)).text2))     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
+    (*ct_ast_Arena_node(_self->wire.arena, mn)).text4 = (*ct_ast_Arena_node(_self->wire.arena, smi)).text;
     return mn;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:7773 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:7774 */
 static int ct_grammar_Expr_grammar_ExprQualArgsOps_parse_args(void *self) {
     struct grammar_Expr *_self = self;
     int first;
@@ -8427,7 +8427,7 @@ int ct_grammar_ExprNs_cast_std_opaque(const char * name) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:7849 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:7850 */
 void ct_grammar_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, void * cur_func, void * calls, void * ncalls, void * callcap, void * maps, void * nmaps) {
     grammar_g_expr.wire.arena = (struct ast_Arena *)(arena);
     grammar_g_expr.wire.lex = (struct lex_Lexer *)(lex);

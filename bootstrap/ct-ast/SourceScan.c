@@ -228,7 +228,6 @@ struct semantics_OwnSession;
 struct semantics_OwnBlock;
 struct semantics_OwnText;
 struct semantics_OwnType;
-struct semantics_OwnDecl;
 struct semantics_OwnRet;
 struct semantics_OwnFind;
 struct semantics_OwnClass;
@@ -1010,23 +1009,23 @@ int ct_cli_SourceScanNs_layer_wanted(const char * src, int bi) {
     if (src == 0)     {
         return 1;
     }
-    int _ct_match360 __attribute__((unused)) = (bi);
-    if (1 && (_ct_match360 == 0))     {
+    int _ct_match385 __attribute__((unused)) = (bi);
+    if (1 && (_ct_match385 == 0))     {
         return (((((((((ct_cli_SourceScanNs_src_has_word(src, "Vec") || ct_cli_SourceScanNs_src_has_word(src, "Map")) || ct_cli_SourceScanNs_src_has_word(src, "Str")) || ct_cli_SourceScanNs_src_has_word(src, "String")) || ct_cli_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_")) || ((ct_cli_SourceScanNs_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (_ct_match360 == 1))     {
+    else if (1 && (_ct_match385 == 1))     {
         return ct_cli_SourceScanNs_src_has_word(src, "Option");
     }
-    else if (1 && (_ct_match360 == 2))     {
+    else if (1 && (_ct_match385 == 2))     {
         return ct_cli_SourceScanNs_src_has_word(src, "Result");
     }
-    else if (1 && (_ct_match360 == 3))     {
+    else if (1 && (_ct_match385 == 3))     {
         return (((((((ct_cli_SourceScanNs_src_has_word(src, "Str") || ct_cli_SourceScanNs_src_has_word(src, "String")) || ct_cli_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_")) || (ct_cli_SourceScanNs_src_has_str_recv(src) != 0));
     }
-    else if (1 && (_ct_match360 == 4))     {
+    else if (1 && (_ct_match385 == 4))     {
         return (((((((ct_cli_SourceScanNs_src_has_word(src, "Str") || ct_cli_SourceScanNs_src_has_word(src, "String")) || ct_cli_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_")) || ((ct_cli_SourceScanNs_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (((_ct_match360 == 5)) || ((_ct_match360 == 6))))     {
+    else if (1 && (((_ct_match385 == 5)) || ((_ct_match385 == 6))))     {
         return ((ct_cli_SourceScanNs_src_has_word(src, "U16String") || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_"));
     }
     else     {

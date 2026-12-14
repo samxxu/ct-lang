@@ -257,7 +257,6 @@ struct semantics_OwnSession;
 struct semantics_OwnBlock;
 struct semantics_OwnText;
 struct semantics_OwnType;
-struct semantics_OwnDecl;
 struct semantics_OwnRet;
 struct semantics_OwnFind;
 struct semantics_OwnClass;
@@ -900,21 +899,21 @@ int ct_lir_LowerSession_lw_jump_cleanups(struct lir_LowerSession *self, int bloc
     int stop_scope;
     int n;
     if (loop <= 0)     {
-        int _ct_retval293 = (-1);
+        int _ct_retval318 = (-1);
         if (chain.h != 0) (void)ct_Vec_int_release(&chain);
-        return _ct_retval293;
+        return _ct_retval318;
     }
     stop_scope = _self->cursor.l->blocks[(loop - 1)].scope;
     if (ct_lir_LowerSession_lw_chain(_self, _self->cursor.l->blocks[(block - 1)].scope, stop_scope, 0, (&chain)) != 0)     {
-        int _ct_retval294 = (-1);
-        return _ct_retval294;
+        int _ct_retval319 = (-1);
+        return _ct_retval319;
     }
     n = ct_lir_LowerSession_lw_materialise(_self, (&chain), edge, srcpos, 0, block, ids);
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval295 = n;
-    return _ct_retval295;
+    int _ct_retval320 = n;
+    return _ct_retval320;
 }
 
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:290 */
@@ -959,15 +958,15 @@ int ct_lir_LowerSession_lw_return_cleanups(struct lir_LowerSession *self, int bl
     struct Vec_int chain = { 0 };
     int n;
     if (ct_lir_LowerSession_lw_chain(_self, _self->cursor.l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
-        int _ct_retval296 = (-1);
-        return _ct_retval296;
+        int _ct_retval321 = (-1);
+        return _ct_retval321;
     }
     n = ct_lir_LowerSession_lw_materialise(_self, (&chain), edge, srcpos, 0, block, ids);
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval297 = n;
-    return _ct_retval297;
+    int _ct_retval322 = n;
+    return _ct_retval322;
 }
 
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:337 */
@@ -1027,20 +1026,20 @@ int ct_lir_LowerSession_lw_tail_cleanups(struct lir_LowerSession *self, int blk,
     int n;
     if (ct_Vec_int_push(&chain, scope) == 0)     {
         _self->flags.hard = 1;
-        int _ct_retval298 = (-1);
+        int _ct_retval323 = (-1);
         if (keep.h != 0) (void)ct_Vec_int_release(&keep);
         if (ids.h != 0) (void)ct_Vec_int_release(&ids);
         if (chain.h != 0) (void)ct_Vec_int_release(&chain);
-        return _ct_retval298;
+        return _ct_retval323;
     }
     n = ct_lir_LowerSession_lw_materialise(_self, (&chain), 0, ct_source_PosNs_new(0, 0), 1, blk, (&ids));
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
     if (n != 0)     {
-        int _ct_retval299 = (-1);
+        int _ct_retval324 = (-1);
         if (keep.h != 0) (void)ct_Vec_int_release(&keep);
-        return _ct_retval299;
+        return _ct_retval324;
     }
     if (skip_owned)     {
         int i;
@@ -1056,15 +1055,15 @@ int ct_lir_LowerSession_lw_tail_cleanups(struct lir_LowerSession *self, int blk,
         if (ct_Vec_int_len(&ids) > 0)         {
             ct_Vec_int_release(&ids);
         }
-        int _ct_retval300 = n;
-        return _ct_retval300;
+        int _ct_retval325 = n;
+        return _ct_retval325;
     }
     n = ct_lir_LowerSession_lw_add_tail_to_block(_self, blk, (&ids));
     if (ct_Vec_int_len(&ids) > 0)     {
         ct_Vec_int_release(&ids);
     }
-    int _ct_retval301 = n;
-    return _ct_retval301;
+    int _ct_retval326 = n;
+    return _ct_retval326;
 }
 
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:451 */
@@ -1075,8 +1074,8 @@ int ct_lir_LowerSession_lw_active_for_return(struct lir_LowerSession *self, int 
     int k;
     int hit = 0;
     if (ct_lir_LowerSession_lw_chain(_self, _self->cursor.l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
-        int _ct_retval302 = 0;
-        return _ct_retval302;
+        int _ct_retval327 = 0;
+        return _ct_retval327;
     }
     for (ci = 0; ci < ct_Vec_int_len(&chain); ci++)     {
         struct lir_Lscope * sc = (&_self->cursor.l->scopes[(ct_Vec_int_get(&chain, ci) - 1)]);
@@ -1112,7 +1111,7 @@ int ct_lir_LowerSession_lw_active_for_return(struct lir_LowerSession *self, int 
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval303 = hit;
-    return _ct_retval303;
+    int _ct_retval328 = hit;
+    return _ct_retval328;
 }
 
