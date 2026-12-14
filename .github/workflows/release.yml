@@ -53,6 +53,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      attestations: write
     outputs:
       digest: ${{ steps.package.outputs.digest }}
       sums: ${{ steps.package.outputs.sums }}
