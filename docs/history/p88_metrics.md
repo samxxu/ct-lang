@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=188462 io_cap=4096
+     emitted_before=49115 emitted_after=188510 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -865,6 +865,10 @@
 
 - **SH-182③ + S6-03② 合并态复测**：text4 四钩物化（含 `<` 守卫）与
   OwnDecl→OwnHost 合并同树；发射 C 188528 → **188462**（-66）。
+
+- **S7 偏离收敛子批1+2 复测**：ExprTypes/Parser 21 个 static-on-host 转实例
+  + 55 调用点入口绑定；发射 C 188462 → **188510**（+48：绑定行与实例化
+  `_self` 位增，orphan 清理后）。
 
 ## 1 切片清单
 
