@@ -68,7 +68,8 @@ Install (built from source; requires a C compiler, `tar`, and `curl` or `wget`. 
 from the Xcode Command Line Tools; on Linux x64 you can also use the release artefact, see §6):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/v1.7.14/install.sh | sh
+# pin a release tag, never the floating main; the script verifies SHA256SUMS and its signature
 export PATH="$HOME/.local/bin:$PATH"   # if install.sh reports that it is not on PATH
 ct -v
 # ct v1.7.14

@@ -56,7 +56,8 @@ C 的极简、可预测与稳定的 ABI 是优点；问题在于项目变大后�
 Line Tools 提供；Linux x64 也可直接用发布产物，见 §6）：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/v1.7.14/install.sh | sh
+# 钉住发布 tag，勿用浮动 main；安装脚本会校验归档 SHA256SUMS 与签名
 export PATH="$HOME/.local/bin:$PATH"   # 若 install.sh 提示不在 PATH
 ct -v
 # ct v1.7.14

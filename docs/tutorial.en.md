@@ -68,7 +68,8 @@ You need three things: a C compiler (`cc`, clang or GCC ≥ 8 on macOS), `curl` 
 `tar`.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/v1.7.14/install.sh | sh
+# pin a release tag, never the floating main
 ```
 
 It: downloads the source archive → bootstraps locally through four levels (L0 → L1 → L2 →
