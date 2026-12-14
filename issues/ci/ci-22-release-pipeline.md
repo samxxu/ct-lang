@@ -46,3 +46,13 @@ tar -czf ct-linux-x64.tar.gz ct ctc
 - `check-dist-install` 绿；
 - 两次构建可复现；
 - `v1.7.0` tag 能实际发布。
+
+## 处置追加（DEV，2026-12-15，首飞返工）
+
+- 新流水线首飞（run 49413477355/49413485252）在 gate 13 变红：check-seed
+  首次在 ubuntu GCC 上运行，`-Wformat-truncation` 对冻结层误报（AGENTS §6
+  既定静音类，check-all 已带 wrapper，check-seed 缺）。
+- 返工 `934f86e1d`：check-seed 套用与 check-all 同款 GCC 探测 wrapper；
+  门禁脚本修不另计 fix（V-4），随 v1.7.15 重钉 tag 交付。
+- 首飞红恰好证明新流水线不再「CI 所测 ≠ 所发」：旧流程从不跑 gate 13，
+  该缺陷在 Linux 上存在至今未被发现。
