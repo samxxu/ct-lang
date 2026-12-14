@@ -174,6 +174,11 @@ selfhost/ct-ast/grammar/ExprTypes.h.ct:347:1: error: no method 'ck_type_text_imp
 - **批③定界**：把 v1-PH-7 的接收者物化扩到「声明式初始化 + 静态调用链首」两个维度，
   工作量对齐 v1-PH-7 本级（非钩子级），hunk1/4 可作其组成部分复用；脚本留存
   `/tmp/sh182-p3-v2.py` + 本文记录。
+- **三钩推进（lab18，hunk1/4/5 全绿回归）**：`hoist_receiver_root_ok` 补 N_MCALL+text4
+  分支后链走触发；r2 错误前移到 `cannot resolve the method trait`（:5508）——剩余缺口
+  在**解析侧**：`P::get()` 作为链首时其结果类型（text4/smi ret）要传播给外层调用的
+  接收者类型判定（pp 链，候选 `pp_alias_static_call`/postfix 接收者类型处）。三维齐备
+  （parse 传播 + root_ok + ctype）即可整批交付。
 - 引导序约束（实操确立）：ct-ast 源内引入方法自递归的批次，bootstrap 必须已含
   批①（现行 bootstrap 已满足；lab 复验时务必用①后二进制编译 methodized 源）。
 
