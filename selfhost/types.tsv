@@ -225,7 +225,6 @@ semantics	OwnDecision	row
 semantics	OwnPlaceKind	row
 semantics	OwnBlock	host
 semantics	OwnClass	host
-semantics	OwnDecl	host
 semantics	OwnFind	host
 semantics	OwnPlanner	host
 semantics	OwnRecHost	host

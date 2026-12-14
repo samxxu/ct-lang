@@ -1212,8 +1212,8 @@ impl DeclImplOps for DeclWriter {
                 /* SH-102: retain the by-value string parameters at entry. */
                 if (!semantics::OwnSession::sb_begin(own_host(), (*self->ctx->host->env.arena->node(m)).text2, sname))
                     return self->dfail("out of memory");
-                semantics::OwnDecl::sb_push_params(own_host(), (*self->ctx->host->env.arena->node(m)).a, 0, 0);
-                semantics::OwnDecl::sb_retain_params(own_host(), 1);
+                own_host()->sb_push_params( (*self->ctx->host->env.arena->node(m)).a, 0, 0);
+                own_host()->sb_retain_params( 1);
                 self->ctx->host->env.sym->ctx()->self_mode = 1;
                 /* Phase 44: a postfix `?` in an impl body propagates the
                    method's declared return type. */
@@ -1443,8 +1443,8 @@ impl DeclImplOps for DeclWriter {
                 /* SH-102: retain the by-value string parameters at entry. */
                 if (!semantics::OwnSession::sb_begin(own_host(), (*self->ctx->host->env.arena->node(m)).text2, sname))
                     return self->dfail("out of memory");
-                semantics::OwnDecl::sb_push_params(own_host(), (*self->ctx->host->env.arena->node(m)).a, 0, 0);
-                semantics::OwnDecl::sb_retain_params(own_host(), 1);
+                own_host()->sb_push_params( (*self->ctx->host->env.arena->node(m)).a, 0, 0);
+                own_host()->sb_retain_params( 1);
                 self->ctx->host->env.sym->ctx()->self_mode = is_static ? 0 : 1;
                 /* Phase 44: a postfix `?` in an inherent method body
                    propagates the method's declared return type. */
@@ -2190,7 +2190,7 @@ impl DeclInstOps for DeclWriter {
            dead code after the return -- and a `view` return would read as one more
            release after the value left. Reset the bookkeeping either way. */
         if (last > 0 && (*self->ctx->host->env.arena->node(last)).kind == N_RET) r = 0;
-        else r = semantics::OwnDecl::sb_release_from(own_host(), 0, -1, ind);
+        else r = own_host()->sb_release_from( 0, -1, ind);
         semantics::OwnSession::sb_reset(own_host());
         return r;
     }
@@ -2344,8 +2344,8 @@ impl DeclEmitOps for DeclWriter {
         fprintf(self->ctx->host->env.out, "    %s *_self = self;\n", stype);
         /* SH-102: retain the method's by-value string parameters at entry. */
         if (!semantics::OwnSession::sb_begin(own_host(), sig->name, stype)) return self->ctx->host->fail("out of memory");
-        semantics::OwnDecl::sb_push_params(own_host(), sig->pnode, 1, 0);
-        semantics::OwnDecl::sb_retain_params(own_host(), 1);
+        own_host()->sb_push_params( sig->pnode, 1, 0);
+        own_host()->sb_retain_params( 1);
         self->ctx->host->env.sym->ctx()->self_mode = 1;
         ai = 0;
         for (p = sig->pnode; p >= 0; p = (*self->ctx->host->env.arena->node(p)).next) {

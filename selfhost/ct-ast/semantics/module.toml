@@ -5,7 +5,7 @@ types = ["BuildChecks", "DiagApi", "ParseBoundary", "BndCfg", "BndUnit", "BndSca
  "TypeInferHost", "TypeInferBox", "TypeInferIface",
  "TypeInferNode", "TypeInferNodeExtra", "TypeInferQuery", "FldSnap", "Memory", "OwnTable", "LeakState", "OwnDecision", "OwnPlaceKind", "OwnPlanner",
  "OwnRecHost", "OwnRows", "OwnRowsPush", "OwnSession",
- "OwnBlock", "OwnText", "OwnType", "OwnDecl",
+ "OwnBlock", "OwnText", "OwnType",
  "OwnRet", "OwnFind", "OwnClass", "ParseEntry", "PeEntry", "CheckEntry", "CheckOpts", "CheckPoint", "StrRetain", "OwnHost", "sb_block_row", "sb_field_row", "sb_live_row", "sb_local_row", "DiagApiNs", "DiagWarnNs", "TypeInitRewriteNs", "BuildChecksAbiNs", "BuildChecksNs"]
 exports = ["CheckEntry", "OwnPlaceKind", "OwnClass"]
 deps = ["ast", "diag", "grammar", "lex", "program", "source", "symbols"]
