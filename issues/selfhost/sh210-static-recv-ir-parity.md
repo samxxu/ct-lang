@@ -6,6 +6,7 @@ area: selfhost
 severity: P2（当前仅内部影响：ct-ast 源改用入口绑定形态绕开；语言面用户代码可复现）
 opened: 2026-12-14
 confirmed-by: 本会话 REV 席位（单会话偏离，S7 开工自验）
+窗口: OO S7 线随批清（发现于 S7 子批2 自验；源已规避，parity 不变式 SH-131 收口前必清）
 ---
 
 # SH-210 · static-call 接收者物化的双路径产物差异
