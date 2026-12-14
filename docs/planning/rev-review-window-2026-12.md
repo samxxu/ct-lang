@@ -35,6 +35,7 @@
 | 3 | **CI-22/23 复核回链**：正例绿 + 负例红逐条贴输出（窗 12-15～17 明日开） | [release-closeout-plan](release-closeout-plan.md) | publish 门（01-12）前提 | 发布线阻塞 |
 | 4 | **D-090 复签** | [D-090](../decisions/D-090.md) §4 | DEV 的 TModule 基线单行更新 + 第 94 个方法列名（S1-06 收口内） | type-cap 红着收不了口 |
 | 5 | **GATE-SEC 重叠重排**：快赢包 12 项（01-13～15）与 GATE-SEC 起点 01-15 重叠一天——裁定顺延 GATE-SEC 至 01-16～21，或压缩快赢窗；SH-167/154/B3/A3 相应微调（整体不得越过 01-24 B3/A3 与 01-27 SH-170 边界；若裁决 1 把 M1 塞进 1 月空隙，本项须连带考虑） | [master-schedule](master-schedule.md) §5.2/§5.4 归位补充（2026-12-13 两条） | 1 月源码线日历定案 | 快赢包与 GATE-SEC 撞车，DEV 无所适从 |
+| 6 | **B0/A0/B1/A1 归位**（2026-12-12 版清单登记过的日历缺口，重写时遗漏，现补回）：四批次卡仍挂旧 provisional（B0/A0 `2027-01-05～07`、B1/A1 `01-26～30`）而 master-schedule 无行——裁定 tools 并行线归位（盘点/门禁搭建不占 selfhost 单写者，理论上可与源码线并行；B0/A0 与 M2、B1/A1 与 B3/A3 尾+SH-170 的实撞与否按 tools 线认定） | [boot-c-quality](boot-c-quality.md) §B0/B1、[abi-c-audit](abi-c-audit.md) §A0/A1 | BOOT-C/ABI-AUDIT 质量线开工许可 | 四批次持续"无主无窗"，1 月末突然到期无人认领 |
 
 ## 收口口径
 

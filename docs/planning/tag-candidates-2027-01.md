@@ -43,4 +43,6 @@
 2. tools-only 豁免是否成立；
 3. CI-21（CI 基建）是否打 tag；
 4. SH-181 走哪条路（联动 REV 裁决 2）；
-5. 确认 publish 白名单 tag 号与首 tag 新链实测安排。
+5. 确认 publish 白名单 tag 号与首 tag 新链实测安排；
+6. **首 tag 发布演练时点**：release-closeout-plan §4 要求"一次真实 tag 发布演练"但无明确窗——建议 01-05～09（publish 前），或随 CI-22/23 验证顺带，拍板时定；
+7. CHANGELOG 维护：文件已有（v1.7.3–v1.7.11 先例），确认"DEV 随每个 PATCH 附 CHANGELOG 条目"写入 V-3 或发布流程，避免 ~30 个 tag 时漏记。

@@ -31,8 +31,8 @@
 
 | 阶段 | 日期 | 交付 |
 | --- | --- | --- |
-| A0 | 2027-01-05 ～ 01-07 | 现有 `abi_adapter.sh` / `lib_contract` 覆盖盘点 |
-| A1 | 2027-01-26 ～ 01-30 | `check-abi-quality.sh` + 符号/布局断言 |
+| A0 | 2027-01-05 ～ 01-07（provisional，tools 并行线，归位待 [REV 裁决 6](rev-review-window-2026-12.md)） | 现有 `abi_adapter.sh` / `lib_contract` 覆盖盘点 |
+| A1 | 2027-01-26 ～ 01-30（provisional，tools 并行线，归位待 [REV 裁决 6](rev-review-window-2026-12.md)） | `check-abi-quality.sh` + 符号/布局断言 |
 | A2 | 2027-01-19 ～ 01-23 | C consumer/GCC+Clang/负例 |
 | A3 | 01-26 ～ 01-30 | 接第 17 道门禁 |
 
