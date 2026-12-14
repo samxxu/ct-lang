@@ -96,3 +96,12 @@ bash selfhost/check-ast.sh                       # 0 failed
 - 同族：[SH-152](sh152-type-level-oo-gate.md)（类型级对象边界）、[SH-126](sh126-selfhost-large-unit-split-backlog.md)（大单元拆分）。
 - 上游：[D-087](../../docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
 - 来源修复：`0ce3280a4`（SH-158）。
+
+## 盘点（2026-12-14，S7-02 前置输入）
+
+- 现状：`grammar Parser host` 计数 6/38 = pinned（S3-03 并入 21 static 后重钉的现状位）。
+- 收缩路径已解锁：SH-182③（static-call 接收者物化，`sh182-p3` 分支全链验中）落地后，
+  按 `deviation: s3-static-on-host` 收敛条款把 Parser 系 21 个 static-on-host 转实例
+  （跨单元调用 `grammar::Parser::ct_parse_*()` → 局部绑定 `p->ct_parse_*()`，r3 形态），
+  再走本卡结构收缩；SH-179/180 同路径。
+- 纪律：转实例批先于本卡；pin 只随实际计数下调，禁止先删后补。
