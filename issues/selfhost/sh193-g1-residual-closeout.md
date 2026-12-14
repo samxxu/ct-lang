@@ -38,3 +38,20 @@
   `check-all` 必须红（证明 g1 已在硬链内），随后撤销恢复；
 - `check-ast` 0 failed；seed 两轮逐字节；
 - g1 从此纳入批次卡验收清单（[D-095](../../docs/decisions/D-095.md) §2.4）。
+
+## 处置（DEV，2026-12-14）
+
+- 11+1 清零构成：**10 条 `ct-free:` 标签**（entry 先例=Module.h.ct:351「thin facade」，
+  理由分别引 S5.5-02 设计、owners.tsv PuCfg 归属登记、SH-182 递归限制）+
+  **`ck_type_text_impl` 方法化**（type_level 的「make them methods」；依赖 SH-182 P1
+  `d50ccf354` 的 N_METHOD 前登记，lab 实证 5 个 `self->` 递归点 + 委托点改写）。
+- 根因修复：`selfhost/check-all.sh` 硬门链在 g0 之后插入 `bash tools/check.sh g1`；
+  `ci.yml` 治理段追加 `test/gates/sh193_g1_negative.sh`（组1 接线扫描、组2 注入
+  未标签自由函数必红、组3 打标对照必绿——三组实测通过）。
+- 附带清理（check-all 全量跑出的 28 批漏网）：`test/pkg/sh175_paths.ct` 5 处
+  `ct_PkgShaNs::` → `PkgShaNs::`；stale goldens 重生成（34_loops/38_error_try/
+  sh130 multi·single，diff 审=纯改名+定义重排）；p88 pin 188531→188533（方法化 +2）。
+- 证据：g1 双门 `free_fn OK(129 tagged)/type_level OK`；p88 helpers 2/0、metrics 9/0；
+  gate12 33/33+4/4；check-all ⟨待最终链值⟩；seed 两轮逐字节。
+- 基线纪律：`ct-free-baseline.tsv`/`type-level-baseline.tsv` 保持 0 行，未用
+  `--write-baseline` 掩盖。

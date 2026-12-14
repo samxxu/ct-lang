@@ -60,6 +60,7 @@ static struct ExprAdtCtor g_expr_adt_ctor;
    `ExprNew` trait impl so the OO inventory attributes them to the host;
    `get` is a plain accessor. */
 impl ExprAdtCtor {
+    /* ct-free: factory -- singleton get for the adt ctor table */
     pub static struct ExprAdtCtor *get()
     {
         return &g_expr_adt_ctor;

@@ -581,7 +581,7 @@ int ct_tir_Layers_tg_layer_needs(struct tir_Layers *, struct tir_TGraph * g);
 int ct_tir_Layers_tg_instances(struct tir_Layers *, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits);
 int ct_tir_Layers_tg_reach(struct tir_Layers *, struct tir_TGraph * g, int * live);
 int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live);
-/* selfhost/ct-ast/tir/TGraph.h.ct:199 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:201 */
 void ct_tir_TGraph_reset(struct tir_TGraph *self) {
     struct tir_TGraph *_self = self;
     int i;
@@ -591,7 +591,7 @@ void ct_tir_TGraph_reset(struct tir_TGraph *self) {
     _self->nedges = 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:209 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:211 */
 void ct_tir_TGraph_dispose(struct tir_TGraph *self) {
     struct tir_TGraph *_self = self;
     free(_self->nodes);
@@ -604,7 +604,7 @@ void ct_tir_TGraph_dispose(struct tir_TGraph *self) {
     _self->ecap = 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:220 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:222 */
 int ct_tir_TGraph_node(struct tir_TGraph *self, int kind, int id) {
     struct tir_TGraph *_self = self;
     int i;
@@ -624,7 +624,7 @@ int ct_tir_TGraph_node(struct tir_TGraph *self, int kind, int id) {
     return slot;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:235 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:237 */
 int ct_tir_TGraph_edge(struct tir_TGraph *self, int from, int to, int kind, const char * key, int approximate) {
     struct tir_TGraph *_self = self;
     int slot;
@@ -661,7 +661,7 @@ int ct_tir_TGraph_edge(struct tir_TGraph *self, int from, int to, int kind, cons
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:261 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:263 */
 int ct_tir_TGraph_has_cycle(struct tir_TGraph *self, int kind) {
     struct tir_TGraph *_self = self;
     int * mark;
@@ -684,7 +684,7 @@ int ct_tir_TGraph_has_cycle(struct tir_TGraph *self, int kind) {
     return rc;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:282 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:284 */
 int ct_tir_Layers_tg_word(struct tir_Layers *self, const char * text, const char * name) {
     struct tir_Layers *_self = self;
     (void)_self;
@@ -713,7 +713,7 @@ int ct_tir_Layers_tg_word(struct tir_Layers *self, const char * text, const char
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:307 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:309 */
 void ct_tir_Layers_tg_layers_init(struct tir_Layers *self, struct program_Unit * units, int * bunit, int nbuiltin) {
     struct tir_Layers *_self = self;
     int i;
@@ -772,7 +772,7 @@ void ct_tir_Layers_tg_layers_init(struct tir_Layers *self, struct program_Unit *
     }
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:337 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:339 */
 int ct_tir_Layers_tg_slot_type(struct tir_Layers *self, int slot, const char * word) {
     struct tir_Layers *_self = self;
     if (slot == _self->s_vec)     {
@@ -781,7 +781,7 @@ int ct_tir_Layers_tg_slot_type(struct tir_Layers *self, int slot, const char * w
     return ct_tir_Layers_tg_word(_self, word, _self->base[slot]);
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:344 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:346 */
 int ct_tir_Layers_tg_slot_fn(struct tir_Layers *self, struct symbols_Symbols * sym, struct program_Unit * units, int unit, const char * word) {
     struct tir_Layers *_self = self;
     (void)_self;
@@ -803,7 +803,7 @@ int ct_tir_Layers_tg_slot_fn(struct tir_Layers *self, struct symbols_Symbols * s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:360 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:362 */
 int ct_tir_Layers_tg_scan_node(struct tir_Layers *self, struct tir_TGraph * g, struct ast_Arena * ar, struct symbols_Symbols * sym, struct program_Unit * units, int u, int n) {
     struct tir_Layers *_self = self;
     int k;
@@ -859,7 +859,7 @@ int ct_tir_Layers_tg_scan_node(struct tir_Layers *self, struct tir_TGraph * g, s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:410 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:412 */
 int ct_tir_Layers_tg_layer_needs(struct tir_Layers *self, struct tir_TGraph * g) {
     struct tir_Layers *_self = self;
     struct tir_Lneed e[16];
@@ -929,7 +929,7 @@ int ct_tir_Layers_tg_layer_needs(struct tir_Layers *self, struct tir_TGraph * g)
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:440 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:442 */
 int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits) {
     struct tir_Layers *_self = self;
     struct symbols_StructInst * ins;
@@ -999,7 +999,7 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:485 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:487 */
 int ct_tir_Layers_tg_reach(struct tir_Layers *self, struct tir_TGraph * g, int * live) {
     struct tir_Layers *_self = self;
     int * seen;
@@ -1065,7 +1065,7 @@ int ct_tir_Layers_tg_reach(struct tir_Layers *self, struct tir_TGraph * g, int *
     return rc;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:541 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:543 */
 int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live) {
     struct tir_TGraph g;
     struct tir_Layers l;
@@ -1129,7 +1129,7 @@ int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bu
     return rc;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:119 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:120 */
 static __attribute__((unused)) int ct_tg_reserve(void * * slot, int * cap, int need, int row) {
     int ncap;
     void * grown;
@@ -1155,7 +1155,7 @@ static __attribute__((unused)) int ct_tg_reserve(void * * slot, int * cap, int n
     (*cap) = ncap;
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:143 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:145 */
 static __attribute__((unused)) int ct_tg_dfs(struct tir_TGraph * g, int start, int kind, int * mark) {
     int * snode;
     int * sedge;

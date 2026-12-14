@@ -62,11 +62,13 @@ struct CtDirCName {
 static struct CtDirCName g_ct_dir_cnames[CT_DIR_CNAME_MAX];
 static int g_ct_dir_ncname;
 
+/* ct-free: entry -- facade over the #c-name directive table (S5.5-02) */
 pub void ct_dir_cname_reset(void)
 {
     g_ct_dir_ncname = 0;
 }
 
+/* ct-free: entry -- facade writing the #c-name directive table (S5.5-02) */
 pub int ct_dir_cname_add(const char *type, const char *cname)
 {
     int i;
@@ -82,6 +84,7 @@ pub int ct_dir_cname_add(const char *type, const char *cname)
     return 0;
 }
 
+/* ct-free: entry -- facade reading the #c-name directive table (S5.5-02) */
 pub const char *ct_dir_cname_for(const char *type)
 {
     int i;

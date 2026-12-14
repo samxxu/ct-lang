@@ -4,9 +4,9 @@
 #include "ct_runtime.h"
 
 #line 1 "test/goldens/ast/sh130/emit.ct"
-struct ct_buf;
+struct Buf;
 struct Str;
-struct ct_str_hdr;
+struct StrHdr;
 struct String;
 struct U16Str;
 struct U16String;
@@ -14,7 +14,7 @@ struct Vec_U16String;
 extern void ct_String_Drop_drop(void *self);
 
 /* PH-80: immortal String literal headers */
-static struct { struct ct_str_hdr h; char d[sizeof("golden")]; } ct_str_lit_8664 __attribute__((unused)) = { { -1, 0 }, "golden" };
+static struct { struct StrHdr h; char d[sizeof("golden")]; } ct_str_lit_8664 __attribute__((unused)) = { { -1, 0 }, "golden" };
 
 static __attribute__((unused)) int ct_twice(int);
 int main(void);

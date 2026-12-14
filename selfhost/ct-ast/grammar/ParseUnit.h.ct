@@ -95,12 +95,14 @@ static int g_ct_ncname;
 static char *g_ct_cname_buf;
 static int g_ct_cname_len;
 
+/* ct-free: pure -- character-class predicate for #c-name scanning */
 static int ct_cname_ident(int c)
 {
     return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
         || (c >= '0' && c <= '9') || c == '_';
 }
 
+/* ct-free: entry -- thin facade over the PuCfg-owned cname scratch */
 static void ct_cname_reset(void)
 {
     g_ct_ncname = 0;
@@ -111,6 +113,7 @@ static void ct_cname_reset(void)
     g_ct_cname_len = 0;
 }
 
+/* ct-free: entry -- thin facade filling the PuCfg-owned cname scratch */
 static int ct_cname_scan(const char *src, int len)
 {
     char *buf;

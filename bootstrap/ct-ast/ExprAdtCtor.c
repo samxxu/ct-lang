@@ -561,7 +561,7 @@ const struct grammar_ExprNew_vtbl ct_grammar_ExprAdtCtor_grammar_ExprNew_vtable;
 
 struct grammar_ExprAdtCtor * ct_grammar_ExprAdtCtor_get();
 static struct grammar_ExprAdtCtor grammar_g_expr_adt_ctor = { .__grammar_exprnew_vptr = &ct_grammar_ExprAdtCtor_grammar_ExprNew_vtable };
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:76 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:77 */
 static int ct_grammar_ExprAdtCtor_grammar_ExprNew_Box_member_deref(void *self, int recv, int arrow, const char * fname, struct source_Pos srcpos, int * out) {
     struct grammar_ExprAdtCtor *_self = self;
     const char * ty = "";
@@ -638,7 +638,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_Box_member_deref(void *self, i
     return 1;
 }
 
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:133 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:134 */
 static int ct_grammar_ExprAdtCtor_grammar_ExprNew_new_ahead(void *self) {
     struct grammar_ExprAdtCtor *_self = self;
     struct symbols_AliasExport * w11_alias_export_18 = ct_symbols_Symbols_aliases(_self->e->wire.sym);
@@ -723,7 +723,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_new_ahead(void *self) {
     return res;
 }
 
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:195 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:196 */
 static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) {
     struct grammar_ExprAdtCtor *_self = self;
     const char * tbuf;
@@ -846,7 +846,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) {
     }
 }
 
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:322 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:323 */
 static int ct_grammar_ExprAdtCtor_grammar_ExprNew_adt_ctor_ahead(void *self) {
     struct grammar_ExprAdtCtor *_self = self;
     const char * p;
@@ -920,7 +920,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_adt_ctor_ahead(void *self) {
     return ((*p) == '(');
 }
 
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:374 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:375 */
 static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_adt_ctor(void *self) {
     struct grammar_ExprAdtCtor *_self = self;
     int tline;
@@ -1112,7 +1112,7 @@ const struct grammar_ExprNew_vtbl ct_grammar_ExprAdtCtor_grammar_ExprNew_vtable 
     .parse_adt_ctor = ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_adt_ctor
 };
 
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:63 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:64 */
 struct grammar_ExprAdtCtor * ct_grammar_ExprAdtCtor_get() {
     return (&grammar_g_expr_adt_ctor);
 }

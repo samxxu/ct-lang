@@ -45,6 +45,11 @@ root0="$(cd "$(dirname "$0")/.." && pwd)"
     ( cd "$root0" && bash tools/check.sh g0 ) >&2 || true
     exit 1
 }
+( cd "$root0" && bash tools/check.sh g1 >/dev/null ) || {
+    echo "check-all: FAIL (G1 claim/quality gate)" >&2
+    ( cd "$root0" && bash tools/check.sh g1 ) >&2 || true
+    exit 1
+}
 ( cd "$root0" && bash tools/check.sh g8 >/dev/null ) || {
     echo "check-all: FAIL (G8 version gate)" >&2
     ( cd "$root0" && bash tools/check.sh g8 ) >&2 || true

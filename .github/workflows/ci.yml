@@ -184,6 +184,7 @@ jobs:
           bash tools/check.sh g0
           bash tools/check.sh g8
           bash test/gates/version_coherence_test.sh
+          bash test/gates/sh193_g1_negative.sh
       - name: hard gates
         run: |
           set -o pipefail

@@ -23,14 +23,14 @@ int main(void)
     sp.row = rows;
     sp.n = 2;
     sp.cap = 4;
-    if (ct_PkgShaNs::sha_paths_check(&sp) != 0) {
+    if (PkgShaNs::sha_paths_check(&sp) != 0) {
         printf("valid list rejected\n");
         bad = 1;
     }
 
     rows[0] = "";
     sp.n = 1;
-    if (ct_PkgShaNs::sha_paths_check(&sp) == 0) {
+    if (PkgShaNs::sha_paths_check(&sp) == 0) {
         printf("empty path accepted\n");
         bad = 1;
     }
@@ -38,14 +38,14 @@ int main(void)
     rows[0] = "b.txt";
     rows[1] = "b.txt";
     sp.n = 2;
-    if (ct_PkgShaNs::sha_paths_check(&sp) == 0) {
+    if (PkgShaNs::sha_paths_check(&sp) == 0) {
         printf("duplicate path accepted\n");
         bad = 1;
     }
 
     rows[0] = "/abs.txt";
     sp.n = 1;
-    if (ct_PkgShaNs::sha_paths_check(&sp) == 0) {
+    if (PkgShaNs::sha_paths_check(&sp) == 0) {
         printf("absolute path accepted\n");
         bad = 1;
     }
@@ -54,7 +54,7 @@ int main(void)
     big[65536] = 0;
     rows[0] = big;
     sp.n = 1;
-    if (ct_PkgShaNs::sha_paths_check(&sp) == 0) {
+    if (PkgShaNs::sha_paths_check(&sp) == 0) {
         printf("over-limit path accepted\n");
         bad = 1;
     }

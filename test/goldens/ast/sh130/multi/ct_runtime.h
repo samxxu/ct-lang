@@ -8,30 +8,30 @@
 #include <string.h>
 #include "Str.shim.h"
 
-struct ct_buf;
+struct Buf;
 struct Str;
-struct ct_str_hdr;
+struct StrHdr;
 struct String;
 struct U16Str;
 struct U16String;
 struct Vec_U16String;
-struct Str {
-    const char * ptr;
-    int len;
-};
-struct String {
-    char * ptr;
-    int len;
-};
-struct ct_buf {
+struct Buf {
     int refs;
     int len;
     int cap;
     void * data;
 };
-struct ct_str_hdr {
+struct Str {
+    const char * ptr;
+    int len;
+};
+struct StrHdr {
     int refs;
     int aux;
+};
+struct String {
+    char * ptr;
+    int len;
 };
 
 void ct_String_Drop_drop(void *);

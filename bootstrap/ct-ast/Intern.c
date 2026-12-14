@@ -562,7 +562,7 @@ static char * * source_g_iset;
 static int * source_g_ilen;
 static int source_g_icap;
 static int source_g_icount;
-/* selfhost/ct-ast/source/Intern.h.ct:105 */
+/* selfhost/ct-ast/source/Intern.h.ct:108 */
 static __attribute__((unused)) unsigned long ct_source_InternNs_hash(const char * s, int len) {
     unsigned long h = 2166136261UL;
     int i;
@@ -573,7 +573,7 @@ static __attribute__((unused)) unsigned long ct_source_InternNs_hash(const char 
     return h;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:203 */
+/* selfhost/ct-ast/source/Intern.h.ct:206 */
 const char * ct_source_InternNs_intern(const char * s) {
     struct Result_char_p_int r = { 0 };
     if ((!s))     {
@@ -590,7 +590,7 @@ const char * ct_source_InternNs_intern(const char * s) {
     return _ct_retval8;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:212 */
+/* selfhost/ct-ast/source/Intern.h.ct:215 */
 const char * ct_source_InternNs_intern_len(const char * s, int len) {
     struct Result_char_p_int r = { 0 };
     r = ct_intern_put(s, len);
@@ -602,7 +602,7 @@ const char * ct_source_InternNs_intern_len(const char * s, int len) {
     return _ct_retval10;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:220 */
+/* selfhost/ct-ast/source/Intern.h.ct:223 */
 const char * ct_source_InternNs_join(const char * a, const char * b) {
     size_t la;
     size_t lb;
@@ -635,7 +635,7 @@ const char * ct_source_InternNs_join(const char * a, const char * b) {
     return v;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:269 */
+/* selfhost/ct-ast/source/Intern.h.ct:272 */
 void ct_source_InternNs_reset() {
     int i;
     if (source_g_iset)     {
@@ -651,11 +651,11 @@ void ct_source_InternNs_reset() {
     source_g_icount = 0;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:65 */
+/* selfhost/ct-ast/source/Intern.h.ct:66 */
 void ct_source_ct_dir_cname_reset(void) {
     source_g_ct_dir_ncname = 0;
 }
-/* selfhost/ct-ast/source/Intern.h.ct:70 */
+/* selfhost/ct-ast/source/Intern.h.ct:72 */
 int ct_source_ct_dir_cname_add(const char * type, const char * cname) {
     int i;
     if ((((!type) || (!cname)) || (source_g_ct_dir_ncname >= CT_DIR_CNAME_MAX)))     {
@@ -675,7 +675,7 @@ int ct_source_ct_dir_cname_add(const char * type, const char * cname) {
     source_g_ct_dir_ncname++;
     return 0;
 }
-/* selfhost/ct-ast/source/Intern.h.ct:85 */
+/* selfhost/ct-ast/source/Intern.h.ct:88 */
 const char * ct_source_ct_dir_cname_for(const char * type) {
     int i;
     if ((!type))     {
@@ -688,7 +688,7 @@ const char * ct_source_ct_dir_cname_for(const char * type) {
     }
     return (const char *)(0);
 }
-/* selfhost/ct-ast/source/Intern.h.ct:123 */
+/* selfhost/ct-ast/source/Intern.h.ct:126 */
 static __attribute__((unused)) struct Result_int_int ct_intern_grow(void) {
     int ncap;
     int i;
@@ -729,7 +729,7 @@ static __attribute__((unused)) struct Result_int_int ct_intern_grow(void) {
     _ct_retval14 = ct_Result_int_int_retain(&_ct_retval14);
     return _ct_retval14;
 }
-/* selfhost/ct-ast/source/Intern.h.ct:162 */
+/* selfhost/ct-ast/source/Intern.h.ct:165 */
 static __attribute__((unused)) struct Result_char_p_int ct_intern_put(const char * s, int len) {
     unsigned long h;
     int idx;
@@ -789,7 +789,7 @@ if (!_ct_q17.ok) {
     _ct_retval19 = ct_Result_char_p_int_retain(&_ct_retval19);
     return _ct_retval19;
 }
-/* selfhost/ct-ast/source/Intern.h.ct:246 */
+/* selfhost/ct-ast/source/Intern.h.ct:249 */
 const char * ct_source_ct_internf(const char * fmt, ...) {
     va_list ap;
     int n;

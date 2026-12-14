@@ -116,6 +116,7 @@ pub struct Layers {
    face because Ct resolves a static companion call lexically (no
    method forward declaration). */
 /* The graph's internal machinery: file-level helpers (no host state). */
+/* ct-free: factory -- grow-or-alloc helper for caller-owned slot arrays */
 static int tg_reserve(void **slot, int *cap, int need, int row)
 {
     int ncap;
@@ -140,6 +141,7 @@ static int tg_reserve(void **slot, int *cap, int need, int row)
    edge.  A pure self-recursive method has no prototype (B8), so the walk
    carries its own frame stack.  `mark` is a nnodes-length array of 0/1/2
    colours, allocated by the caller. */
+/* ct-free: pure -- DFS over caller-provided colour arrays; recursion */
 static int tg_dfs(struct TGraph *g, int start, int kind, int *mark)
 {
     int *snode;
