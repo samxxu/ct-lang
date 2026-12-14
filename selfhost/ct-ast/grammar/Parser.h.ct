@@ -492,6 +492,7 @@ static struct Parser g_parse;
    downstream units (the nested row's type is opaque there), and a Parser method
    would add to the 17>14 capacity red (SH-178). A free function keeps the
    method face unchanged. */
+/* ct-free: entry -- session accessor for the parser scratch calltemps */
 pub struct CallTemps *ct_parser_calltemps(void)
 {
     return &g_parse.scratch.calltemps;
