@@ -41,6 +41,12 @@ while [ $# -gt 0 ]; do
     esac
 done
 cd "$root" || exit 1
+# CI-22: a relative --out must survive the packaging subshell's own cd; anchor
+# it to the repo root once, here.
+case "$out" in
+    /*) ;;
+    *) out="$root/$out" ;;
+esac
 
 work=$(mktemp -d "${CT_SHORT_TMP:-/tmp}/mkdist.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
