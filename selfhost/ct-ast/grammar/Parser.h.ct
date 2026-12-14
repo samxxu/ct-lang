@@ -130,11 +130,11 @@ namespace grammar;
 pub struct Parser;
 
 /* REF-3 O5: grammar sub-objects -- declarations (see report). */
-pub struct ct_ParseTrait;
-pub struct ct_ParseGeneric;
-pub struct ct_ParseEnum;
-pub struct ct_ParseImpl;
-pub struct ct_ParseBody;
+pub struct ParseTrait;
+pub struct ParseGeneric;
+pub struct ParseEnum;
+pub struct ParseImpl;
+pub struct ParseBody;
 pub trait ParseTraitOps {
     const char *trait_sig_text(int ti, int mi);
     int trait_method_params_match(int ti, int mi, int params, int nimpl);
@@ -200,46 +200,46 @@ pub trait ParseFieldOps {
     int parser_parse_field_def();
     int parser_parse_use_list(int sindex);
 }
-pub struct ct_ParseTrait {
+pub struct ParseTrait {
     struct Parser *p;
-    struct ct_ParseGeneric *gen;
-    struct ct_ParseEnum *en;
-    struct ct_ParseImpl *imp;
-    struct ct_ParseBody *body;
+    struct ParseGeneric *gen;
+    struct ParseEnum *en;
+    struct ParseImpl *imp;
+    struct ParseBody *body;
 } use ParseTraitOps;
-pub struct ct_ParseGeneric {
+pub struct ParseGeneric {
     struct Parser *p;
-    struct ct_ParseTrait *tr;
-    struct ct_ParseEnum *en;
-    struct ct_ParseImpl *imp;
-    struct ct_ParseBody *body;
+    struct ParseTrait *tr;
+    struct ParseEnum *en;
+    struct ParseImpl *imp;
+    struct ParseBody *body;
 } use ParseGenericOps;
-pub struct ct_ParseEnum {
+pub struct ParseEnum {
     struct Parser *p;
-    struct ct_ParseTrait *tr;
-    struct ct_ParseGeneric *gen;
-    struct ct_ParseImpl *imp;
-    struct ct_ParseBody *body;
+    struct ParseTrait *tr;
+    struct ParseGeneric *gen;
+    struct ParseImpl *imp;
+    struct ParseBody *body;
 } use ParseEnumOps;
-pub struct ct_ParseImpl {
+pub struct ParseImpl {
     struct Parser *p;
-    struct ct_ParseTrait *tr;
-    struct ct_ParseGeneric *gen;
-    struct ct_ParseEnum *en;
-    struct ct_ParseBody *body;
+    struct ParseTrait *tr;
+    struct ParseGeneric *gen;
+    struct ParseEnum *en;
+    struct ParseBody *body;
 } use ParseImplOps, ParseFuncOps;
-pub struct ct_ParseBody {
+pub struct ParseBody {
     struct Parser *p;
-    struct ct_ParseTrait *tr;
-    struct ct_ParseGeneric *gen;
-    struct ct_ParseEnum *en;
-    struct ct_ParseImpl *imp;
+    struct ParseTrait *tr;
+    struct ParseGeneric *gen;
+    struct ParseEnum *en;
+    struct ParseImpl *imp;
 } use ParseBodyOps, ParseFieldOps;
-static struct ct_ParseTrait g_tr;
-static struct ct_ParseGeneric g_gen;
-static struct ct_ParseEnum g_en;
-static struct ct_ParseImpl g_imp;
-static struct ct_ParseBody g_body;
+static struct ParseTrait g_tr;
+static struct ParseGeneric g_gen;
+static struct ParseEnum g_en;
+static struct ParseImpl g_imp;
+static struct ParseBody g_body;
 
 
 /* REF-3 O5b: the old 2,331-line `impl ParseOps for Parser` is six narrow
@@ -294,7 +294,7 @@ pub trait ParseImplInstOps {
    as `char *` and is cast in the body: a trait parameter list takes neither
    `void *` nor another unit's `struct` tag (the generated header has no
    #include, and naming the tag there trips -Wvisibility). */
-/* REF-3 O5b: the 716-line `impl ParseDeclOps for ct_ParseDecl` is three
+/* REF-3 O5b: the 716-line `impl ParseDeclOps for ParseDecl` is three
    narrow traits. `ParseDeclOps` keeps the translation-unit stage (the name the
    R3-2 fixture pins); the ahead reads and the two `drop` walkers get their own
    tables, so no block exceeds the 600-line signal. */
@@ -396,7 +396,7 @@ pub struct ParseState {
     int  fn_base;
 };
 
-pub struct ct_ParseDecl;
+pub struct ParseDecl;
 pub trait ParseTopOps {
     int top_decl_map_guard();
 }
@@ -447,11 +447,11 @@ pub struct ParserScratch {
 
 /* REF-3 O5: the five sub-objects the parser delegates its helper families to. */
 pub struct ParseSlices {
-    struct ct_ParseTrait *tr;
-    struct ct_ParseGeneric *gen;
-    struct ct_ParseEnum *en;
-    struct ct_ParseImpl *imp;
-    struct ct_ParseBody *body;
+    struct ParseTrait *tr;
+    struct ParseGeneric *gen;
+    struct ParseEnum *en;
+    struct ParseImpl *imp;
+    struct ParseBody *body;
 }
 
 pub struct Parser {
@@ -463,14 +463,14 @@ pub struct Parser {
     struct ParseState state;
     /* R3-2: the declaration stage host (8 ParseDeclOps methods + the two
        `drop` body walkers). */
-    struct ct_ParseDecl *decl;
+    struct ParseDecl *decl;
     /* REF-3 O5: the five helper-family sub-objects (all pointer fields). */
     struct ParseSlices slices;
 } use ParseOps, ParseParamsOps, ParseRecordDeclOps, ParseTypedefOps, ParseImplDeclOps, ParseImplInstOps;
 
 /* R3-2: the declaration-stage host. It points back at the parser, so every
    method body reads the same collaborators and calls the same parser methods. */
-pub struct ct_ParseDecl {
+pub struct ParseDecl {
     struct Parser *p;
 } use ParseDeclOps, ParseDeclAheadOps, ParseDeclDropOps, ParseTopOps, ParseTopOwnOps;
 
@@ -740,7 +740,7 @@ impl Parser {
 /* A `.m.ct` unit is a mapping-only unit: its whitelist is `pub trait`, `map`
    and `_Static_assert`; everything else is refused here so the message names
    what the unit is not allowed to carry. */
-impl ParseTopOps for ct_ParseDecl {
+impl ParseTopOps for ParseDecl {
     int top_decl_map_guard()
 {
             int dline, dcol, dn, dk;
@@ -789,7 +789,7 @@ impl ParseTopOps for ct_ParseDecl {
    (`own struct P *make(void) {`); a file-scope variable has `=` or `;` first.
    The lookahead restores the lexer exactly, so the old message still covers
    file-scope variables (`own P *global = malloc(...)`). */
-impl ParseTopOwnOps for ct_ParseDecl {
+impl ParseTopOwnOps for ParseDecl {
     int top_decl_own_guard()
 {
 
@@ -848,7 +848,7 @@ impl ParseTopOwnOps for ct_ParseDecl {
         }
 }
 
-impl ParseDeclAheadOps for ct_ParseDecl {
+impl ParseDeclAheadOps for ParseDecl {
     int struct_def_ahead(void)
     {
         int pos, bol, tok, line, tokline, tokstart, lstart, is_def;
@@ -1092,7 +1092,7 @@ impl ParseDeclAheadOps for ct_ParseDecl {
     }
 }
 
-impl ParseDeclOps for ct_ParseDecl {
+impl ParseDeclOps for ParseDecl {
     int skip_import(void)
     {
         TokView *seg = 0;
@@ -1562,7 +1562,7 @@ impl ParseDeclOps for ct_ParseDecl {
     }
 }
 
-impl ParseDeclDropOps for ct_ParseDecl {
+impl ParseDeclDropOps for ParseDecl {
     /* L36-1 (S1b): recursive walk of a `drop` body. Every `self->p->field.release()`
        (or `self.field.release()`) records the field name; a second call on the
        same field is an error. The released-field set is shared across the whole
@@ -1786,7 +1786,7 @@ impl ParseDeclDropOps for ct_ParseDecl {
    cap without changing a diagnostic or the emitted C. */
 
 
-impl ParseTraitOps for ct_ParseTrait {
+impl ParseTraitOps for ParseTrait {
     const char *trait_sig_text(int ti, int mi)
     {
         struct Parser *h_p = self->p;
@@ -2269,7 +2269,7 @@ impl ParseTraitOps for ct_ParseTrait {
         return 0;
     }
 }
-impl ParseGenericOps for ct_ParseGeneric {
+impl ParseGenericOps for ParseGeneric {
     int impl_declares(int si, const char *trait)
     {
         struct Parser *h_p = self->p;
@@ -2792,7 +2792,7 @@ impl ParseGenericOps for ct_ParseGeneric {
         }
     }
 }
-impl ParseEnumOps for ct_ParseEnum {
+impl ParseEnumOps for ParseEnum {
     int ped_early_tmpl(const char *name, const char *qname, int nt, char **tparam, char **bound, int is_pub, int tline, int ltline, int ltcol, int *early_out)
     {
         struct Parser *h_p = self->p;
@@ -3085,7 +3085,7 @@ impl ParseEnumOps for ct_ParseEnum {
         return 0;
     }
 }
-impl ParseImplOps for ct_ParseImpl {
+impl ParseImplOps for ParseImpl {
     int pim_sig_check(int ti, int params, int meth_variadic, const char *ret, const char *mname, const char *rtrait, const char *rstruct, int mline, int mcol, int *tm_out)
     {
         struct Parser *h_p = self->p;
@@ -3538,7 +3538,7 @@ impl ParseImplOps for ct_ParseImpl {
         return 1;
     }
 }
-impl ParseFuncOps for ct_ParseImpl {
+impl ParseFuncOps for ParseImpl {
     int pfun_global_var(const char *ret, const char *name, int ret_slice, int is_extern, int is_static, int is_pub, int func_line, int func_col, int lead)
     {
         struct Parser *h_p = self->p;
@@ -4043,7 +4043,7 @@ impl ParseFuncOps for ct_ParseImpl {
         return 0;
     }
 }
-impl ParseBodyOps for ct_ParseBody {
+impl ParseBodyOps for ParseBody {
     int borrow_struct_of(const char *type, int is_array)
     {
         struct Parser *h_p = self->p;
@@ -4488,7 +4488,7 @@ impl ParseBodyOps for ct_ParseBody {
         return m;
     }
 }
-impl ParseFieldOps for ct_ParseBody {
+impl ParseFieldOps for ParseBody {
     int parser_parse_field_def()
     {
         struct Parser *h_p = self->p;
@@ -7177,7 +7177,7 @@ impl ParseImplInstOps for Parser {
     }
 }
 
-static struct ct_ParseDecl g_parse_decl;
+static struct ParseDecl g_parse_decl;
 
 /* Storage for the tables whose element types belong to other units (see the
    comment on the fields): a generated header carries no `#include`, so the

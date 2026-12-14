@@ -62,9 +62,9 @@ C 名映射：OwnClass -> OwnClass。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：OwnFind -> OwnFind。
 
-## ct_OwnHost
+## OwnHost
 
-类型：ct_OwnHost
+类型：OwnHost
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：object
 责任：OwnHost 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：void * ctx, struct Arena * arena, struct Symbols * sym 等 26 字段。
@@ -80,14 +80,14 @@ C 名映射：OwnFind -> OwnFind。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void * ctx; struct Arena * arena; struct Symbols * sym; struct TypeCheck * ty; FILE ** out; int * ntmp; const char ** cur_ret; const char ** ginst; int * cbody; const char *** gtparam; const char *** gtarg; int * gtntparam; int (*emit_expr)(void *ctx, int n); int (*emit_indent)(void *ctx, int n); int (*emit_hoists)(void *ctx, int ind); int (*emit_type_name_dims)(void *ctx, const char *type, const char *name, const char *dims); int (*hoist_rvalue)(void *ctx, int n); int (*fail_from)(void *ctx, int n, const char *msg); int (*node_mentions)(void *ctx, int n, const char *name); const char *(*export_name)(const char *name); const char *(*prefix)(int kind); int (*text_place_p)(const char *e); int (*view_ret)(const char *t); int (*text_has_word)(const char *txt, const char *w); int (*life_needs_handle_guard)(const char *prefix); int (*is_builtin_box)(const char *name)。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
-C 名映射：ct_OwnHost -> ct_OwnHost。
+C 名映射：OwnHost -> OwnHost。
 
 ## OwnPlanner
 
 类型：OwnPlanner
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
 分类：object
-责任：OwnPlanner 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：void * rows, struct ct_OwnHost * host, int decision 等 4 字段。
+责任：OwnPlanner 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：void * rows, struct OwnHost * host, int decision 等 4 字段。
 不变量：4 个字段由 OwnPlanner 方法写；外部只读。
 状态归属：OwnPlanner。
 生命周期：随 OwnPlanner；会话型由 lower/own 入口创建，行型随池。
@@ -98,7 +98,7 @@ C 名映射：ct_OwnHost -> ct_OwnHost。
 为什么是它：OwnPlanner 的职责单一，放在 OwnPlanner 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 OwnPlanner。
-结构后果：字段保持：void * rows; struct ct_OwnHost * host; int decision; int ret_move。
+结构后果：字段保持：void * rows; struct OwnHost * host; int decision; int ret_move。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：OwnPlanner -> OwnPlanner。
 

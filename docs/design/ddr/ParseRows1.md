@@ -2,12 +2,12 @@
 
 > S0.5-02 W1；grammar，17 项。
 
-## ct_ParseBody
+## ParseBody
 
-类型：ct_ParseBody
+类型：ParseBody
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
-责任：ParseBody 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段。
+责任：ParseBody 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ParseTrait *tr, struct ParseGeneric *gen 等 5 字段。
 不变量：5 个字段由 ParseBody 方法写；外部只读。
 状态归属：ParseBody。
 生命周期：随 ParseBody；会话型由 parse 入口重置，行型随池。
@@ -18,13 +18,13 @@
 为什么是它：ParseBody 的职责单一，放在 ParseBody 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 ParseBody。
-结构后果：字段保持：struct Parser *p; struct ct_ParseTrait *tr; struct ct_ParseGeneric *gen; struct ct_ParseEnum *en; struct ct_ParseImpl *imp。
+结构后果：字段保持：struct Parser *p; struct ParseTrait *tr; struct ParseGeneric *gen; struct ParseEnum *en; struct ParseImpl *imp。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_ParseBody -> ct_ParseBody。
+C 名映射：ParseBody -> ParseBody。
 
-## ct_ParseDecl
+## ParseDecl
 
-类型：ct_ParseDecl
+类型：ParseDecl
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
 责任：ParseDecl 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p。
@@ -40,14 +40,14 @@ C 名映射：ct_ParseBody -> ct_ParseBody。
 为什么不是别的模式：不做额外 singleton，生命周期随 ParseDecl。
 结构后果：字段保持：struct Parser *p。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_ParseDecl -> ct_ParseDecl。
+C 名映射：ParseDecl -> ParseDecl。
 
-## ct_ParseEnum
+## ParseEnum
 
-类型：ct_ParseEnum
+类型：ParseEnum
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
-责任：ParseEnum 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段。
+责任：ParseEnum 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ParseTrait *tr, struct ParseGeneric *gen 等 5 字段。
 不变量：5 个字段由 ParseEnum 方法写；外部只读。
 状态归属：ParseEnum。
 生命周期：随 ParseEnum；会话型由 parse 入口重置，行型随池。
@@ -58,16 +58,16 @@ C 名映射：ct_ParseDecl -> ct_ParseDecl。
 为什么是它：ParseEnum 的职责单一，放在 ParseEnum 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 ParseEnum。
-结构后果：字段保持：struct Parser *p; struct ct_ParseTrait *tr; struct ct_ParseGeneric *gen; struct ct_ParseImpl *imp; struct ct_ParseBody *body。
+结构后果：字段保持：struct Parser *p; struct ParseTrait *tr; struct ParseGeneric *gen; struct ParseImpl *imp; struct ParseBody *body。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_ParseEnum -> ct_ParseEnum。
+C 名映射：ParseEnum -> ParseEnum。
 
-## ct_ParseGeneric
+## ParseGeneric
 
-类型：ct_ParseGeneric
+类型：ParseGeneric
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
-责任：ParseGeneric 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseEnum *en 等 5 字段。
+责任：ParseGeneric 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ParseTrait *tr, struct ParseEnum *en 等 5 字段。
 不变量：5 个字段由 ParseGeneric 方法写；外部只读。
 状态归属：ParseGeneric。
 生命周期：随 ParseGeneric；会话型由 parse 入口重置，行型随池。
@@ -78,16 +78,16 @@ C 名映射：ct_ParseEnum -> ct_ParseEnum。
 为什么是它：ParseGeneric 的职责单一，放在 ParseGeneric 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 ParseGeneric。
-结构后果：字段保持：struct Parser *p; struct ct_ParseTrait *tr; struct ct_ParseEnum *en; struct ct_ParseImpl *imp; struct ct_ParseBody *body。
+结构后果：字段保持：struct Parser *p; struct ParseTrait *tr; struct ParseEnum *en; struct ParseImpl *imp; struct ParseBody *body。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_ParseGeneric -> ct_ParseGeneric。
+C 名映射：ParseGeneric -> ParseGeneric。
 
-## ct_ParseImpl
+## ParseImpl
 
-类型：ct_ParseImpl
+类型：ParseImpl
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
-责任：ParseImpl 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen 等 5 字段。
+责任：ParseImpl 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ParseTrait *tr, struct ParseGeneric *gen 等 5 字段。
 不变量：5 个字段由 ParseImpl 方法写；外部只读。
 状态归属：ParseImpl。
 生命周期：随 ParseImpl；会话型由 parse 入口重置，行型随池。
@@ -98,16 +98,16 @@ C 名映射：ct_ParseGeneric -> ct_ParseGeneric。
 为什么是它：ParseImpl 的职责单一，放在 ParseImpl 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 ParseImpl。
-结构后果：字段保持：struct Parser *p; struct ct_ParseTrait *tr; struct ct_ParseGeneric *gen; struct ct_ParseEnum *en; struct ct_ParseBody *body。
+结构后果：字段保持：struct Parser *p; struct ParseTrait *tr; struct ParseGeneric *gen; struct ParseEnum *en; struct ParseBody *body。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_ParseImpl -> ct_ParseImpl。
+C 名映射：ParseImpl -> ParseImpl。
 
 ## ParseSlices
 
 类型：ParseSlices
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：row
-责任：ParseSlices 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct ct_ParseTrait *tr, struct ct_ParseGeneric *gen, struct ct_ParseEnum *en 等 5 字段。
+责任：ParseSlices 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct ParseTrait *tr, struct ParseGeneric *gen, struct ParseEnum *en 等 5 字段。
 不变量：5 个字段由 Parser 方法写；外部只读。
 状态归属：Parser。
 生命周期：随 Parser；会话型由 parse 入口重置，行型随池。
@@ -118,7 +118,7 @@ C 名映射：ct_ParseImpl -> ct_ParseImpl。
 为什么是它：ParseSlices 的职责单一，放在 Parser 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 Parser。
-结构后果：字段保持：struct ct_ParseTrait *tr; struct ct_ParseGeneric *gen; struct ct_ParseEnum *en; struct ct_ParseImpl *imp; struct ct_ParseBody *body。
+结构后果：字段保持：struct ParseTrait *tr; struct ParseGeneric *gen; struct ParseEnum *en; struct ParseImpl *imp; struct ParseBody *body。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：ParseSlices -> ParseSlices。
 

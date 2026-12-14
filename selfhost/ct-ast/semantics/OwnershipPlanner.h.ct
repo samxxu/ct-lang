@@ -8,7 +8,7 @@
  * state and the decisions now live here; `EmitExpr` (and the shell / decl
  * units) only call them while printing. R3-4 moved the unit into the semantics
  * slice and removed its dependency on the `Emitter` type: the printer state and
- * the fourteen call-backs it needs arrive through the injected `ct_OwnHost` value
+ * the fourteen call-backs it needs arrive through the injected `OwnHost` value
  * object, so this unit imports no `emit` / `lir` unit and the
  * import graph stays acyclic.
  *
@@ -43,7 +43,7 @@ namespace semantics;
    `ntmp`, the generic substitution rows) and the function pointers are the fourteen
    call-backs the printer half needs. No backend type appears in this record,
    so the planner never imports the unit that owns it. */
-pub struct ct_OwnHost {
+pub struct OwnHost {
     void *ctx;
     struct Arena *arena;
     struct Symbols *sym;
@@ -188,52 +188,52 @@ pub enum OwnPlaceKind {
 
 
 static int sb_scalar_text(const char *t);
-static int sb_expr_is_zero(struct ct_OwnHost *self, int e);
-pub int sb_expr_scalar_leaf(struct ct_OwnHost *self, int expr);
-pub int sb_expr_scalar_value(struct ct_OwnHost *self, int expr);
+static int sb_expr_is_zero(struct OwnHost *self, int e);
+pub int sb_expr_scalar_leaf(struct OwnHost *self, int expr);
+pub int sb_expr_scalar_value(struct OwnHost *self, int expr);
 pub int sb_container_view(const char *method);
-static int sb_raw_zero_init(struct ct_OwnHost *self, int init);
-pub const char *sb_expr_type_text(struct ct_OwnHost *self, int n);
-pub int sb_field_key(struct ct_OwnHost *self, int lhs, const char **base,
+static int sb_raw_zero_init(struct OwnHost *self, int init);
+pub const char *sb_expr_type_text(struct OwnHost *self, int n);
+pub int sb_field_key(struct OwnHost *self, int lhs, const char **base,
                         const char **field, int *owner);
-pub int sb_field_loop_unsafe(struct ct_OwnHost *self, int owner);
-pub void sb_field_mark(struct ct_OwnHost *self, const char *base, const char *field, int owner);
-pub void sb_field_merge(struct ct_OwnHost *self, int keep_depth, int keep_ln);
-pub int sb_field_state(struct ct_OwnHost *self, int owner, const char *base, const char *field, int *maybe);
-pub int sb_find(struct ct_OwnHost *self, const char *name);
-pub int sb_is_place(struct ct_OwnHost *self, int n);
-pub int sb_is_tparam(struct ct_OwnHost *self, const char *raw);
-pub int sb_lfind(struct ct_OwnHost *self, const char *name);
-pub const char *sb_life_prefix_text(struct ct_OwnHost *self, const char *type);
-pub int sb_payload_autodrop_type(struct ct_OwnHost *self, const char *type);
-pub int sb_container_autodrop_type(struct ct_OwnHost *self, const char *type);
-pub int sb_value_autodrop_type(struct ct_OwnHost *self, const char *type);
-pub const char *sb_value_drop_base(struct ct_OwnHost *self, const char *type);
-pub int sb_emit_value_drop(struct ct_OwnHost *self, const char *name, const char *type, int ind);
-pub int sb_value_drop_from(struct ct_OwnHost *self, int base, int ind);
-pub int sb_has_value_drop(struct ct_OwnHost *self);
-pub int sb_value_drop_mentions(struct ct_OwnHost *self, int expr);
-pub int sb_value_drop_suppress_place(struct ct_OwnHost *self, int expr);
-pub void sb_autodrop_clear_name(struct ct_OwnHost *self, const char *name);
-pub void sb_autodrop_mark_expr(struct ct_OwnHost *self, int expr);
-pub void sb_lpush(struct ct_OwnHost *self, const char *name, const char *type);
-pub void sb_mark_aggregate(struct ct_OwnHost *self, int decl);
-pub const char *sb_norm_own_type_text(struct ct_OwnHost *self, const char *t);
-pub const char *sb_norm_text(struct ct_OwnHost *self, const char *in);
+pub int sb_field_loop_unsafe(struct OwnHost *self, int owner);
+pub void sb_field_mark(struct OwnHost *self, const char *base, const char *field, int owner);
+pub void sb_field_merge(struct OwnHost *self, int keep_depth, int keep_ln);
+pub int sb_field_state(struct OwnHost *self, int owner, const char *base, const char *field, int *maybe);
+pub int sb_find(struct OwnHost *self, const char *name);
+pub int sb_is_place(struct OwnHost *self, int n);
+pub int sb_is_tparam(struct OwnHost *self, const char *raw);
+pub int sb_lfind(struct OwnHost *self, const char *name);
+pub const char *sb_life_prefix_text(struct OwnHost *self, const char *type);
+pub int sb_payload_autodrop_type(struct OwnHost *self, const char *type);
+pub int sb_container_autodrop_type(struct OwnHost *self, const char *type);
+pub int sb_value_autodrop_type(struct OwnHost *self, const char *type);
+pub const char *sb_value_drop_base(struct OwnHost *self, const char *type);
+pub int sb_emit_value_drop(struct OwnHost *self, const char *name, const char *type, int ind);
+pub int sb_value_drop_from(struct OwnHost *self, int base, int ind);
+pub int sb_has_value_drop(struct OwnHost *self);
+pub int sb_value_drop_mentions(struct OwnHost *self, int expr);
+pub int sb_value_drop_suppress_place(struct OwnHost *self, int expr);
+pub void sb_autodrop_clear_name(struct OwnHost *self, const char *name);
+pub void sb_autodrop_mark_expr(struct OwnHost *self, int expr);
+pub void sb_lpush(struct OwnHost *self, const char *name, const char *type);
+pub void sb_mark_aggregate(struct OwnHost *self, int decl);
+pub const char *sb_norm_own_type_text(struct OwnHost *self, const char *t);
+pub const char *sb_norm_text(struct OwnHost *self, const char *in);
 pub int sb_path_is(const char *path, const char *base, const char *field);
-pub void sb_push(struct ct_OwnHost *self, const char *name, const char *type, int own);
-pub const char *sb_raw_text(struct ct_OwnHost *self, int n);
-pub int sb_release_from(struct ct_OwnHost *self, int base, int skip, int ind);
-pub int sb_ret_move(struct ct_OwnHost *self, int e);
-pub int sb_rhs_fresh(struct ct_OwnHost *self, int n);
+pub void sb_push(struct OwnHost *self, const char *name, const char *type, int own);
+pub const char *sb_raw_text(struct OwnHost *self, int n);
+pub int sb_release_from(struct OwnHost *self, int base, int skip, int ind);
+pub int sb_ret_move(struct OwnHost *self, int e);
+pub int sb_rhs_fresh(struct OwnHost *self, int n);
 pub int sb_snap_find(struct FldSnap *s, int owner, const char *path);
-static int sb_rhs_place(struct ct_OwnHost *self, int n);
-pub int sb_struct_decl_check(struct ct_OwnHost *self, int n);
-static int sb_ret_place_unsafe(struct ct_OwnHost *self, int n);
-pub int sb_value_type_owns(struct ct_OwnHost *self, const char *type);
-pub int adt_owns(struct ct_OwnHost *self, int adi, int depth);
+static int sb_rhs_place(struct OwnHost *self, int n);
+pub int sb_struct_decl_check(struct OwnHost *self, int n);
+static int sb_ret_place_unsafe(struct OwnHost *self, int n);
+pub int sb_value_type_owns(struct OwnHost *self, const char *type);
+pub int adt_owns(struct OwnHost *self, int adi, int depth);
 pub const char *base_type_text(const char *type);
-pub const char *emit_gsub_type_text(struct ct_OwnHost *self, const char *type);
+pub const char *emit_gsub_type_text(struct OwnHost *self, const char *type);
 
 
 static const char *g_scalar_types[] = {
@@ -246,24 +246,24 @@ static const char *g_life_prefixes[] = {
 };
 
 /* REF-3c O7.2: the ownership planner is the stateful host object.  It holds
-   the `ct_OwnHost *` it was bound to, the private row tables and the last
+   the `OwnHost *` it was bound to, the private row tables and the last
    decision (the old `OwnPlanner` row plus the singleton entry).  The
    recursive decision cluster is a trait impl on it: Ct has no method forward
    declaration, so a recursive method cannot call itself from an inherent impl.
    `OwnRecHost` forwards the old explicit-host spelling for every caller. */
 pub trait OwnRec {
-    int sb_expr_is_zero(struct ct_OwnHost *h, int e);
-    const char * sb_expr_type_text(struct ct_OwnHost *h, int n);
-    int sb_ret_place_unsafe(struct ct_OwnHost *h, int n);
-    int sb_rhs_fresh(struct ct_OwnHost *h, int n);
-    int sb_rhs_place(struct ct_OwnHost *h, int n);
-    int adt_owns(struct ct_OwnHost *h, int adi, int depth);
-    int adt_own_kind(struct ct_OwnHost *h, const char *type, int depth);
+    int sb_expr_is_zero(struct OwnHost *h, int e);
+    const char * sb_expr_type_text(struct OwnHost *h, int n);
+    int sb_ret_place_unsafe(struct OwnHost *h, int n);
+    int sb_rhs_fresh(struct OwnHost *h, int n);
+    int sb_rhs_place(struct OwnHost *h, int n);
+    int adt_owns(struct OwnHost *h, int adi, int depth);
+    int adt_own_kind(struct OwnHost *h, const char *type, int depth);
 }
 
 pub struct OwnPlanner {
     void *rows;              /* private `struct StrRetain *` */
-    struct ct_OwnHost *host; /* bound by `sb_begin` / `sb_clear` */
+    struct OwnHost *host; /* bound by `sb_begin` / `sb_clear` */
     int decision;            /* the last `own_decide` tag */
     int ret_move;            /* move row index from the RETURN decision */
 } use OwnRec;
@@ -559,7 +559,7 @@ impl OwnText {
 }
 
 impl OwnSession {
-    pub static int sb_begin(struct ct_OwnHost *h, const char *method, const char *recv)
+    pub static int sb_begin(struct OwnHost *h, const char *method, const char *recv)
 {
     OwnRows::own_obj()->host = h;
     OwnRows::own_state()->method = source::InternNs::intern(method ? method : "");
@@ -569,7 +569,7 @@ impl OwnSession {
 }
 
 impl OwnSession {
-    pub static void sb_clear(struct ct_OwnHost *h)
+    pub static void sb_clear(struct OwnHost *h)
 {
     OwnRows::own_obj()->host = h;
     OwnRows::own_state()->method = "";
@@ -578,7 +578,7 @@ impl OwnSession {
 }
 
 impl OwnSession {
-    pub static void sb_reset(struct ct_OwnHost *h)
+    pub static void sb_reset(struct OwnHost *h)
 {
     (void)h;
     OwnRows::sb_rows_clear();
@@ -603,7 +603,7 @@ impl OwnType {
 }
 
 impl OwnText {
-    pub static const char * emit_gsub_type_text(struct ct_OwnHost *h, const char *type)
+    pub static const char * emit_gsub_type_text(struct OwnHost *h, const char *type)
 {
     const char *cur;
     int i;
@@ -637,7 +637,7 @@ impl OwnText {
 }
 
 impl OwnText {
-    pub static const char * sb_norm_text(struct ct_OwnHost *h, const char *in)
+    pub static const char * sb_norm_text(struct OwnHost *h, const char *in)
 {
     const char *t = in;
     const char *sub = OwnText::emit_gsub_type_text(h, in);
@@ -658,7 +658,7 @@ impl OwnText {
 }
 
 impl OwnType {
-    pub static const char * adt_base_type_text(struct ct_OwnHost *h, const char *type)
+    pub static const char * adt_base_type_text(struct OwnHost *h, const char *type)
 {
     const char *t = OwnText::sb_norm_text(h, type);
 
@@ -668,7 +668,7 @@ impl OwnType {
 }
 
 impl OwnText {
-    pub static int sb_is_tparam(struct ct_OwnHost *h, const char *raw)
+    pub static int sb_is_tparam(struct OwnHost *h, const char *raw)
 {
     size_t n;
     int i;
@@ -685,7 +685,7 @@ impl OwnText {
 }
 
 impl OwnFind {
-    pub static int sb_lfind(struct ct_OwnHost *h, const char *name)
+    pub static int sb_lfind(struct OwnHost *h, const char *name)
 {
     (void)h;
     int i;
@@ -696,7 +696,7 @@ impl OwnFind {
 }
 
 impl OwnText {
-    pub static const char * sb_raw_text(struct ct_OwnHost *h, int n)
+    pub static const char * sb_raw_text(struct OwnHost *h, int n)
 {
     if (n < 0 || (*h->arena->node(n)).kind != N_RAW) return 0;
     if ((*h->arena->node(n)).aux) return ast::ct_StrPoolNs::strpool_at( (int)(*h->arena->node(n)).num);
@@ -705,7 +705,7 @@ impl OwnText {
 }
 
 impl OwnRec for OwnPlanner {
-    int sb_expr_is_zero(struct ct_OwnHost *h, int e)
+    int sb_expr_is_zero(struct OwnHost *h, int e)
 {
     int k;
 
@@ -731,7 +731,7 @@ impl OwnRec for OwnPlanner {
     return 0;
 }
 
-    const char * sb_expr_type_text(struct ct_OwnHost *h, int n)
+    const char * sb_expr_type_text(struct OwnHost *h, int n)
 {
     const char *t;
     const char *out;
@@ -824,7 +824,7 @@ impl OwnRec for OwnPlanner {
     return (const char *)0;
 }
 
-    int sb_ret_place_unsafe(struct ct_OwnHost *h, int n)
+    int sb_ret_place_unsafe(struct OwnHost *h, int n)
 {
     int k, vi;
     if (n < 0)
@@ -873,7 +873,7 @@ impl OwnRec for OwnPlanner {
     return OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
 }
 
-    int sb_rhs_fresh(struct ct_OwnHost *h, int n)
+    int sb_rhs_fresh(struct OwnHost *h, int n)
 {
     int k;
     if (n < 0) return 1;
@@ -896,7 +896,7 @@ impl OwnRec for OwnPlanner {
     return 0;
 }
 
-    int sb_rhs_place(struct ct_OwnHost *h, int n)
+    int sb_rhs_place(struct OwnHost *h, int n)
 {
     int k;
     if (n < 0) return 0;
@@ -911,7 +911,7 @@ impl OwnRec for OwnPlanner {
         || k == N_DEREF || k == N_SLICE_INDEX;
 }
 
-    int adt_owns(struct ct_OwnHost *h, int adi, int depth)
+    int adt_owns(struct OwnHost *h, int adi, int depth)
 {
     int v, f, n;
     struct Adt *adts;
@@ -927,7 +927,7 @@ impl OwnRec for OwnPlanner {
     return 0;
 }
 
-    int adt_own_kind(struct ct_OwnHost *h, const char *type, int depth)
+    int adt_own_kind(struct OwnHost *h, const char *type, int depth)
 {
     const char *base;
     int ai;
@@ -946,43 +946,43 @@ impl OwnRec for OwnPlanner {
 }
 
 impl OwnRecHost {
-    pub static int sb_expr_is_zero(struct ct_OwnHost *h, int e)
+    pub static int sb_expr_is_zero(struct OwnHost *h, int e)
     {
         struct OwnPlanner *pl = OwnPlanner::get();
         return pl->sb_expr_is_zero(h, e);
     }
 
-    pub static const char * sb_expr_type_text(struct ct_OwnHost *h, int n)
+    pub static const char * sb_expr_type_text(struct OwnHost *h, int n)
     {
         struct OwnPlanner *pl = OwnPlanner::get();
         return pl->sb_expr_type_text(h, n);
     }
 
-    pub static int sb_ret_place_unsafe(struct ct_OwnHost *h, int n)
+    pub static int sb_ret_place_unsafe(struct OwnHost *h, int n)
     {
         struct OwnPlanner *pl = OwnPlanner::get();
         return pl->sb_ret_place_unsafe(h, n);
     }
 
-    pub static int sb_rhs_fresh(struct ct_OwnHost *h, int n)
+    pub static int sb_rhs_fresh(struct OwnHost *h, int n)
     {
         struct OwnPlanner *pl = OwnPlanner::get();
         return pl->sb_rhs_fresh(h, n);
     }
 
-    pub static int sb_rhs_place(struct ct_OwnHost *h, int n)
+    pub static int sb_rhs_place(struct OwnHost *h, int n)
     {
         struct OwnPlanner *pl = OwnPlanner::get();
         return pl->sb_rhs_place(h, n);
     }
 
-    pub static int adt_owns(struct ct_OwnHost *h, int adi, int depth)
+    pub static int adt_owns(struct OwnHost *h, int adi, int depth)
     {
         struct OwnPlanner *pl = OwnPlanner::get();
         return pl->adt_owns(h, adi, depth);
     }
 
-    pub static int adt_own_kind(struct ct_OwnHost *h, const char *type, int depth)
+    pub static int adt_own_kind(struct OwnHost *h, const char *type, int depth)
     {
         struct OwnPlanner *pl = OwnPlanner::get();
         return pl->adt_own_kind(h, type, depth);
@@ -1004,7 +1004,7 @@ impl OwnText {
    the symbol-table predicate, not another prefix. */
 
 impl OwnText {
-    pub static int sb_life_prefix_base(struct ct_OwnHost *h, const char *base)
+    pub static int sb_life_prefix_base(struct OwnHost *h, const char *base)
 {
     int i;
 
@@ -1018,7 +1018,7 @@ impl OwnText {
 }
 
 impl OwnText {
-    pub static const char * sb_life_prefix_text(struct ct_OwnHost *h, const char *type)
+    pub static const char * sb_life_prefix_text(struct OwnHost *h, const char *type)
 {
     const char *base;
     int k, ai, n;
@@ -1038,7 +1038,7 @@ impl OwnText {
 }
 
 impl OwnFind {
-    pub static int sb_find(struct ct_OwnHost *h, const char *name)
+    pub static int sb_find(struct OwnHost *h, const char *name)
 {
     (void)h;
     int i;
@@ -1049,7 +1049,7 @@ impl OwnFind {
 }
 
 impl OwnRet {
-    pub static int sb_ret_move(struct ct_OwnHost *h, int e)
+    pub static int sb_ret_move(struct OwnHost *h, int e)
 {
     if (e < 0) return -1;
     if ((*h->arena->node(e)).kind != N_VAR) return -1;
@@ -1058,7 +1058,7 @@ impl OwnRet {
 }
 
 impl OwnType {
-    pub static int sb_payload_autodrop_type(struct ct_OwnHost *h, const char *type)
+    pub static int sb_payload_autodrop_type(struct OwnHost *h, const char *type)
 {
     const char *base;
 
@@ -1078,7 +1078,7 @@ impl OwnType {
 }
 
 impl OwnType {
-    pub static int sb_value_type_owns(struct ct_OwnHost *h, const char *type)
+    pub static int sb_value_type_owns(struct OwnHost *h, const char *type)
 {
     int ai;
     if (!type || !type[0] || strchr(type, '*')) return 0;
@@ -1096,7 +1096,7 @@ impl OwnType {
 impl OwnPlanner {
     pub int own_decide(int node, int ctx)
 {
-    struct ct_OwnHost *h = self->host;
+    struct OwnHost *h = self->host;
     int srk, smove, sretain;
 
     self->decision = 0;
@@ -1127,7 +1127,7 @@ impl OwnPlanner {
 }
 
 impl OwnSession {
-    pub static int sb_funcbody_take(struct ct_OwnHost *h)
+    pub static int sb_funcbody_take(struct OwnHost *h)
 {
     int v;
     (void)h;
@@ -1138,7 +1138,7 @@ impl OwnSession {
 }
 
 impl OwnSession {
-    pub static int sb_branch_hold_take(struct ct_OwnHost *h)
+    pub static int sb_branch_hold_take(struct OwnHost *h)
 {
     int v;
     (void)h;
@@ -1149,7 +1149,7 @@ impl OwnSession {
 }
 
 impl OwnSession {
-    pub static int sb_mark_n(struct ct_OwnHost *h)
+    pub static int sb_mark_n(struct OwnHost *h)
 {
     (void)h;
     return OwnRows::sb_live_len();
@@ -1157,7 +1157,7 @@ impl OwnSession {
 }
 
 impl OwnSession {
-    pub static int sb_mark_ln(struct ct_OwnHost *h)
+    pub static int sb_mark_ln(struct OwnHost *h)
 {
     (void)h;
     return OwnRows::sb_local_len();
@@ -1165,7 +1165,7 @@ impl OwnSession {
 }
 
 impl OwnBlock {
-    pub static void sb_block_push_kind(struct ct_OwnHost *h, int save_sb, int save_l,
+    pub static void sb_block_push_kind(struct OwnHost *h, int save_sb, int save_l,
                             int bk)
 {
     (void)h;
@@ -1174,7 +1174,7 @@ impl OwnBlock {
 }
 
 impl OwnBlock {
-    pub static void sb_block_push_pending(struct ct_OwnHost *h, int save_sb, int save_l)
+    pub static void sb_block_push_pending(struct OwnHost *h, int save_sb, int save_l)
 {
     int bk = 0;
     if (OwnRows::own_state()->loop_pending) { bk = 1; OwnRows::own_state()->loop_pending = 0; }
@@ -1184,7 +1184,7 @@ impl OwnBlock {
 }
 
 impl OwnRet {
-    pub static void sb_field_merge(struct ct_OwnHost *h, int keep_depth, int keep_ln)
+    pub static void sb_field_merge(struct OwnHost *h, int keep_depth, int keep_ln)
 {
     int i, j = 0;
     (void)h;
@@ -1206,7 +1206,7 @@ impl OwnRet {
 }
 
 impl OwnBlock {
-    pub static void sb_block_leave(struct ct_OwnHost *h, int save_sb, int save_l,
+    pub static void sb_block_leave(struct OwnHost *h, int save_sb, int save_l,
                         int holdblk)
 {
     OwnRowsPush::sb_block_pop();
@@ -1232,7 +1232,7 @@ impl OwnBlock {
 }
 
 impl OwnBlock {
-    pub static void sb_block_leave_plain(struct ct_OwnHost *h, int save_sb, int save_l)
+    pub static void sb_block_leave_plain(struct OwnHost *h, int save_sb, int save_l)
 {
     OwnRowsPush::sb_live_truncate(save_sb);
     OwnRowsPush::sb_local_truncate(save_l);
@@ -1242,7 +1242,7 @@ impl OwnBlock {
 }
 
 impl OwnBlock {
-    pub static void sb_loop_pending(struct ct_OwnHost *h, int v)
+    pub static void sb_loop_pending(struct OwnHost *h, int v)
 {
     (void)h;
     OwnRows::own_state()->loop_pending = v;
@@ -1250,7 +1250,7 @@ impl OwnBlock {
 }
 
 impl OwnBlock {
-    pub static void sb_switch_pending(struct ct_OwnHost *h, int v)
+    pub static void sb_switch_pending(struct OwnHost *h, int v)
 {
     (void)h;
     OwnRows::own_state()->switch_pending = v;
@@ -1258,7 +1258,7 @@ impl OwnBlock {
 }
 
 impl OwnBlock {
-    pub static int sb_branch_hold_next(struct ct_OwnHost *h)
+    pub static int sb_branch_hold_next(struct OwnHost *h)
 {
     (void)h;
     OwnRows::own_state()->branch_hold = OwnRows::sb_block_len() + 1;
@@ -1267,7 +1267,7 @@ impl OwnBlock {
 }
 
 impl OwnBlock {
-    pub static void sb_branch_hold(struct ct_OwnHost *h, int v)
+    pub static void sb_branch_hold(struct OwnHost *h, int v)
 {
     (void)h;
     OwnRows::own_state()->branch_hold = v;
@@ -1275,7 +1275,7 @@ impl OwnBlock {
 }
 
 impl OwnSession {
-    pub static int sb_method_begin(struct ct_OwnHost *h, const char *text)
+    pub static int sb_method_begin(struct OwnHost *h, const char *text)
 {
     const char *m;
     (void)h;
@@ -1289,7 +1289,7 @@ impl OwnSession {
 }
 
 impl OwnSession {
-    pub static int sb_live_count(struct ct_OwnHost *h)
+    pub static int sb_live_count(struct OwnHost *h)
 {
     (void)h;
     return OwnRows::sb_live_len();
@@ -1297,7 +1297,7 @@ impl OwnSession {
 }
 
 impl OwnSession {
-    pub static int sb_own_row(struct ct_OwnHost *h, int i)
+    pub static int sb_own_row(struct OwnHost *h, int i)
 {
     (void)h;
     return OwnRows::sb_live_at(i)->own;
@@ -1305,7 +1305,7 @@ impl OwnSession {
 }
 
 impl OwnSession {
-    pub static void sb_own_row_set(struct ct_OwnHost *h, int i, int v)
+    pub static void sb_own_row_set(struct OwnHost *h, int i, int v)
 {
     (void)h;
     OwnRows::sb_live_at(i)->own = v;
@@ -1313,7 +1313,7 @@ impl OwnSession {
 }
 
 impl OwnSession {
-    pub static int sb_adrop_row(struct ct_OwnHost *h, int i)
+    pub static int sb_adrop_row(struct OwnHost *h, int i)
 {
     (void)h;
     return OwnRows::sb_live_at(i)->adrop;
@@ -1321,7 +1321,7 @@ impl OwnSession {
 }
 
 impl OwnBlock {
-    pub static const char * sb_ltype_row(struct ct_OwnHost *h, int i)
+    pub static const char * sb_ltype_row(struct OwnHost *h, int i)
 {
     (void)h;
     return OwnRows::sb_local_at(i)->type;
@@ -1329,7 +1329,7 @@ impl OwnBlock {
 }
 
 impl OwnType {
-    pub static void sb_autodrop_clear_name(struct ct_OwnHost *h, const char *name)
+    pub static void sb_autodrop_clear_name(struct OwnHost *h, const char *name)
 {
     int i;
 
@@ -1340,7 +1340,7 @@ impl OwnType {
 }
 
 impl OwnType {
-    pub static void sb_autodrop_mark_expr(struct ct_OwnHost *h, int expr)
+    pub static void sb_autodrop_mark_expr(struct OwnHost *h, int expr)
 {
     int i;
 
@@ -1353,7 +1353,7 @@ impl OwnType {
 }
 
 impl OwnText {
-    pub static int sb_field_key(struct ct_OwnHost *h, int lhs, const char **base,
+    pub static int sb_field_key(struct OwnHost *h, int lhs, const char **base,
                         const char **field, int *owner)
 {
     int b, vi;
@@ -1383,7 +1383,7 @@ impl OwnText {
 }
 
 impl OwnRet {
-    pub static int sb_field_loop_unsafe(struct ct_OwnHost *h, int owner)
+    pub static int sb_field_loop_unsafe(struct OwnHost *h, int owner)
 {
     int i;
     (void)h;
@@ -1411,7 +1411,7 @@ impl OwnText {
 }
 
 impl OwnRowsPush {
-    pub static int sb_field_find(struct ct_OwnHost *h, int owner, const char *base, const char *field)
+    pub static int sb_field_find(struct OwnHost *h, int owner, const char *base, const char *field)
 {
     int i;
     (void)h;
@@ -1422,7 +1422,7 @@ impl OwnRowsPush {
 }
 
 impl OwnRet {
-    pub static void sb_field_mark(struct ct_OwnHost *h, const char *base, const char *field, int owner)
+    pub static void sb_field_mark(struct OwnHost *h, const char *base, const char *field, int owner)
 {
     int i;
     const char *want;
@@ -1444,7 +1444,7 @@ impl OwnRet {
 }
 
 impl OwnRet {
-    pub static int sb_field_state(struct ct_OwnHost *h, int owner, const char *base, const char *field, int *maybe)
+    pub static int sb_field_state(struct OwnHost *h, int owner, const char *base, const char *field, int *maybe)
 {
     int i = OwnRowsPush::sb_field_find(h, owner, base, field);
     *maybe = 0;
@@ -1455,7 +1455,7 @@ impl OwnRet {
 }
 
 impl OwnFind {
-    pub static int sb_is_place(struct ct_OwnHost *h, int n)
+    pub static int sb_is_place(struct OwnHost *h, int n)
 {
     int k;
     if (n < 0) return 0;
@@ -1466,7 +1466,7 @@ impl OwnFind {
 }
 
 impl OwnText {
-    pub static const char * sb_norm_own_type_text(struct ct_OwnHost *h, const char *t)
+    pub static const char * sb_norm_own_type_text(struct OwnHost *h, const char *t)
 {
     int ai, n;
     struct Adt *adts;
@@ -1482,7 +1482,7 @@ impl OwnText {
 }
 
 impl OwnType {
-    pub static int sb_container_autodrop_type(struct ct_OwnHost *h, const char *type)
+    pub static int sb_container_autodrop_type(struct OwnHost *h, const char *type)
 {
     const char *base;
 
@@ -1504,7 +1504,7 @@ impl OwnType {
 }
 
 impl OwnType {
-    pub static int sb_value_autodrop_type(struct ct_OwnHost *h, const char *type)
+    pub static int sb_value_autodrop_type(struct OwnHost *h, const char *type)
 {
     return OwnType::sb_payload_autodrop_type(h, type)
            || OwnType::sb_container_autodrop_type(h, type);
@@ -1517,7 +1517,7 @@ impl OwnType {
    `Option` / `Result`, owning ADTs) keep their own release protocol; a plain
    `use Drop` struct is the one value whose scope exit must call
    `<S>_Drop_drop(&local)` (the field glue is generated for the host). */
-    pub static const char * sb_value_drop_base(struct ct_OwnHost *h, const char *type)
+    pub static const char * sb_value_drop_base(struct OwnHost *h, const char *type)
 {
     const char *t, *b;
     size_t n;
@@ -1552,7 +1552,7 @@ impl OwnType {
 impl OwnDecl {
 /* Emit one value-local Drop and report whether it handled the row. A by-value
    host is dropped in place: it is stack storage, so there is no `free`. */
-    pub static int sb_emit_value_drop(struct ct_OwnHost *h, const char *name, const char *type, int ind)
+    pub static int sb_emit_value_drop(struct OwnHost *h, const char *name, const char *type, int ind)
 {
     const char *base = OwnType::sb_value_drop_base(h, type);
     if (!base) return 0;
@@ -1565,7 +1565,7 @@ impl OwnDecl {
    The `?` error edge is an emitter-owned return, so it needs the same drop set
    the parser's try-cleanup chain gives the `own` releases (defer / handle rows
    are separate and already in that chain). */
-    pub static int sb_value_drop_from(struct ct_OwnHost *h, int base, int ind)
+    pub static int sb_value_drop_from(struct OwnHost *h, int base, int ind)
 {
     int i;
     if (base < 0) base = 0;
@@ -1580,7 +1580,7 @@ impl OwnDecl {
 /* SH-156: is any by-value `use Drop` host live? The `?` lowering only needs
    its return-value materialisation when the answer is yes; without a host the
    established shape is kept byte for byte. */
-    pub static int sb_has_value_drop(struct ct_OwnHost *h)
+    pub static int sb_has_value_drop(struct OwnHost *h)
 {
     int i;
     for (i = 0; i < OwnRows::sb_live_len(); i++) {
@@ -1593,7 +1593,7 @@ impl OwnDecl {
 /* SH-156: does the `?` operand mention a live value-drop host? A field operand
    is a shallow copy; a void function must let the host's Drop release the
    payload instead of releasing the copy first (double free). */
-    pub static int sb_value_drop_mentions(struct ct_OwnHost *h, int expr)
+    pub static int sb_value_drop_mentions(struct OwnHost *h, int expr)
 {
     int i;
     if (expr < 0) return 0;
@@ -1610,7 +1610,7 @@ impl OwnDecl {
    error edge would free the payload the copy still names. Keep the owner alive
    for the rest of the scope instead (leak, never UAF / double free): the
    language's conservative rule for an ambiguous transfer. */
-    pub static int sb_value_drop_suppress_place(struct ct_OwnHost *h, int expr)
+    pub static int sb_value_drop_suppress_place(struct OwnHost *h, int expr)
 {
     int root, k, i;
     if (expr < 0) return 0;
@@ -1636,7 +1636,7 @@ impl OwnDecl {
 }
 
 impl OwnDecl {
-    pub static int sb_assign(struct ct_OwnHost *h, int n, int ind)
+    pub static int sb_assign(struct OwnHost *h, int n, int ind)
 {
     const char *t;
     const char *fbase, *ffield;
@@ -1802,7 +1802,7 @@ impl OwnDecl {
 }
 
 impl OwnDecl {
-    pub static int sb_raw_zero_init(struct ct_OwnHost *h, int init)
+    pub static int sb_raw_zero_init(struct OwnHost *h, int init)
 {
     const char *t;
 
@@ -1831,7 +1831,7 @@ impl OwnDecl {
 }
 
 impl OwnDecl {
-    pub static void sb_lpush(struct ct_OwnHost *h, const char *name, const char *type)
+    pub static void sb_lpush(struct OwnHost *h, const char *name, const char *type)
 {
     (void)h;
     const char *pname, *ptype;
@@ -1843,7 +1843,7 @@ impl OwnDecl {
 }
 
 impl OwnDecl {
-    pub static void sb_mark_aggregate(struct ct_OwnHost *h, int decl)
+    pub static void sb_mark_aggregate(struct OwnHost *h, int decl)
 {
     const char *tp = (*h->arena->node(decl)).text;
     const char *txt;
@@ -1879,7 +1879,7 @@ impl OwnDecl {
 }
 
 impl OwnDecl {
-    pub static void sb_push(struct ct_OwnHost *h, const char *name, const char *type, int own)
+    pub static void sb_push(struct OwnHost *h, const char *name, const char *type, int own)
 {
     (void)h;
     const char *pname, *ptype;
@@ -1891,14 +1891,14 @@ impl OwnDecl {
 }
 
 impl OwnBlock {
-    pub static int sb_container_glue_body(struct ct_OwnHost *h)
+    pub static int sb_container_glue_body(struct OwnHost *h)
 {
     return (*h->cbody) != 0;
 }
 }
 
 impl OwnText {
-    pub static int sb_owning_struct_type(struct ct_OwnHost *h, const char *type)
+    pub static int sb_owning_struct_type(struct OwnHost *h, const char *type)
 {
     const char *t, *sname;
     int is_ptr, si, fi;
@@ -1920,7 +1920,7 @@ impl OwnText {
 }
 
 impl OwnDecl {
-    pub static int sb_struct_decl_check(struct ct_OwnHost *h, int n)
+    pub static int sb_struct_decl_check(struct OwnHost *h, int n)
 {
     const char *t;
     int init;
@@ -1947,7 +1947,7 @@ impl OwnDecl {
 }
 
 impl OwnDecl {
-    pub static int sb_decl(struct ct_OwnHost *h, int n, int ind)
+    pub static int sb_decl(struct OwnHost *h, int n, int ind)
 {
     const char *tp;
     const char *pfx;
@@ -2141,7 +2141,7 @@ impl OwnClass {
 }
 
 impl OwnRet {
-    pub static void sb_field_if_merge(struct ct_OwnHost *h, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els)
+    pub static void sb_field_if_merge(struct OwnHost *h, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els)
 {
     int i, j;
     (void)h;
@@ -2173,7 +2173,7 @@ impl OwnRet {
 }
 
 impl OwnRowsPush {
-    pub static void sb_field_restore(struct ct_OwnHost *h, struct FldSnap *s)
+    pub static void sb_field_restore(struct OwnHost *h, struct FldSnap *s)
 {
     int i;
     (void)h;
@@ -2185,7 +2185,7 @@ impl OwnRowsPush {
 }
 
 impl OwnRowsPush {
-    pub static void sb_field_snap(struct ct_OwnHost *h, struct FldSnap *s)
+    pub static void sb_field_snap(struct OwnHost *h, struct FldSnap *s)
 {
     int i;
     (void)h;
@@ -2200,7 +2200,7 @@ impl OwnRowsPush {
 }
 
 impl OwnRet {
-    pub static int sb_jump_base(struct ct_OwnHost *h, int is_cont)
+    pub static int sb_jump_base(struct OwnHost *h, int is_cont)
 {
     int i;
     (void)h;
@@ -2217,7 +2217,7 @@ impl OwnRet {
 }
 
 impl OwnDecl {
-    pub static int sb_release_from(struct ct_OwnHost *h, int base, int skip, int ind)
+    pub static int sb_release_from(struct OwnHost *h, int base, int skip, int ind)
 {
     int i;
     const char *pfx;
@@ -2244,14 +2244,14 @@ impl OwnDecl {
 }
 
 impl OwnRet {
-    pub static int sb_jump_release(struct ct_OwnHost *h, int ind, int is_cont)
+    pub static int sb_jump_release(struct OwnHost *h, int ind, int is_cont)
 {
     return OwnDecl::sb_release_from(h, OwnRet::sb_jump_base(h, is_cont), -1, ind);
 }
 }
 
 impl OwnType {
-    pub static void sb_own_clear_name(struct ct_OwnHost *h, const char *name)
+    pub static void sb_own_clear_name(struct OwnHost *h, const char *name)
 {
     int i;
 
@@ -2277,7 +2277,7 @@ impl OwnType {
    `sb_expr_scalar_leaf` classifies one arm / operand; it does not recurse (a
    static method cannot call itself before its row exists). `sb_expr_scalar_value`
    combines the compound shapes with it. */
-    pub static int sb_expr_scalar_leaf(struct ct_OwnHost *h, int expr)
+    pub static int sb_expr_scalar_leaf(struct OwnHost *h, int expr)
 {
     int k;
     const char *t;
@@ -2294,7 +2294,7 @@ impl OwnType {
 }
 
 impl OwnType {
-    pub static int sb_expr_scalar_value(struct ct_OwnHost *h, int expr)
+    pub static int sb_expr_scalar_value(struct OwnHost *h, int expr)
 {
     int k;
 
@@ -2315,7 +2315,7 @@ impl OwnType {
 }
 
 impl OwnType {
-    pub static void sb_autodrop_arg(struct ct_OwnHost *h, int expr)
+    pub static void sb_autodrop_arg(struct OwnHost *h, int expr)
 {
     int k;
     const char *t;
@@ -2361,7 +2361,7 @@ impl OwnType {
 }
 
 impl OwnDecl {
-    pub static int sb_push_params(struct ct_OwnHost *h, int first, int anon, int inst)
+    pub static int sb_push_params(struct OwnHost *h, int first, int anon, int inst)
 {
     int p, ai, ai2;
     const char *uname;
@@ -2415,7 +2415,7 @@ impl OwnDecl {
 }
 
 impl OwnRet {
-    pub static int sb_ret_mentions(struct ct_OwnHost *h, int expr, const char *name)
+    pub static int sb_ret_mentions(struct OwnHost *h, int expr, const char *name)
 {
     int r;
     if (expr < 0) return 0;
@@ -2431,7 +2431,7 @@ impl OwnRet {
 }
 
 impl OwnRet {
-    pub static int sb_ret_release(struct ct_OwnHost *h, int expr, int view, int skip, int ind)
+    pub static int sb_ret_release(struct OwnHost *h, int expr, int view, int skip, int ind)
 {
     int i;
     const char *pfx;
@@ -2465,7 +2465,7 @@ impl OwnRet {
 }
 
 impl OwnDecl {
-    pub static int sb_retain_params(struct ct_OwnHost *h, int ind)
+    pub static int sb_retain_params(struct OwnHost *h, int ind)
 {
     int i;
     const char *pfx;
@@ -2482,7 +2482,7 @@ impl OwnDecl {
 }
 
 impl OwnDecl {
-    pub static int sb_struct_assign_check(struct ct_OwnHost *h, int n)
+    pub static int sb_struct_assign_check(struct OwnHost *h, int n)
 {
     const char *t;
     int lhs, rhs;
@@ -2533,7 +2533,7 @@ impl OwnDecl {
 }
 
 impl OwnDecl {
-    pub static int sb_struct_return_check(struct ct_OwnHost *h, int n)
+    pub static int sb_struct_return_check(struct OwnHost *h, int n)
 {
     const char *t;
     int rhs;

@@ -77,9 +77,9 @@ ct_adts	AdtOps	Adt	behavior	selfhost/ct-ast/symbols/Symbols.h.ct	4454
 node	Arena	Node	behavior	selfhost/ct-ast/ast/Arena.h.ct	274
 strpool_get	ct_StrPoolNs	StrPool	behavior	selfhost/ct-ast/ast/StrPool.h.ct	31
 argtemp_at	CallTemps	ArgTemp	behavior	selfhost/ct-ast/ast/CallTemps.h.ct	79
-outconv_at	CallTemps	ct_OutConv	behavior	selfhost/ct-ast/ast/CallTemps.h.ct	85
+outconv_at	CallTemps	OutConv	behavior	selfhost/ct-ast/ast/CallTemps.h.ct	85
 map_at	EntryMap	MapTable	behavior	selfhost/ct-ast/emit/EntryWriter.h.ct	160
 call_at	EntryMap	Call	behavior	selfhost/ct-ast/emit/EntryWriter.h.ct	172
-own_host	Emitter	ct_OwnHost	behavior	selfhost/ct-ast/emit/EmitWriters.h.ct	830
-own_host	Emitter	ct_OwnHost	behavior	selfhost/ct-ast/emit/EmitWriters.h.ct	835
+own_host	Emitter	OwnHost	behavior	selfhost/ct-ast/emit/EmitWriters.h.ct	830
+own_host	Emitter	OwnHost	behavior	selfhost/ct-ast/emit/EmitWriters.h.ct	835
 param_row	EmitHeaderNs	LSpellRow	behavior	selfhost/ct-ast/emit/EmitHeader.h.ct	117

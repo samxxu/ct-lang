@@ -253,7 +253,7 @@ struct grammar_PsTyNs;
 struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_ct_OutConv;
+struct ast_OutConv;
 struct ast_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
@@ -342,7 +342,7 @@ struct semantics_TypeInferBox;
 struct semantics_TypeInferNode;
 struct semantics_TypeInferNodeExtra;
 struct semantics_TypeInferQuery;
-struct semantics_ct_OwnHost;
+struct semantics_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
 struct semantics_sb_block_row;
@@ -419,14 +419,14 @@ struct grammar_StmtControlNs;
 struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
-struct grammar_ct_ParseTrait;
-struct grammar_ct_ParseGeneric;
-struct grammar_ct_ParseEnum;
-struct grammar_ct_ParseImpl;
-struct grammar_ct_ParseBody;
+struct grammar_ParseTrait;
+struct grammar_ParseGeneric;
+struct grammar_ParseEnum;
+struct grammar_ParseImpl;
+struct grammar_ParseBody;
 struct grammar_ParseTables;
 struct grammar_ParseState;
-struct grammar_ct_ParseDecl;
+struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
@@ -621,9 +621,9 @@ struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
 struct build_ModulePaths;
-struct build_ct_ModuleScan;
+struct build_ModuleScan;
 struct build_ModuleLayout;
-struct build_ct_ModuleUnits;
+struct build_ModuleUnits;
 struct build_ModuleCc;
 struct build_ModuleOptions;
 struct build_ModuleBuild;
@@ -643,8 +643,8 @@ struct pkg_RecBuffer;
 struct pkg_Pkg;
 struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
-struct pkg_ct_PkgMetaIndexNs;
-struct pkg_ct_PkgMetaNs;
+struct pkg_PkgMetaIndexNs;
+struct pkg_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
@@ -655,18 +655,18 @@ struct pkg_Sha256;
 struct pkg_ShaPaths;
 struct pkg_ct_PkgShaNsRec;
 struct pkg_ct_PkgStoreNsRec;
-struct pkg_ct_PkgLockNs;
+struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
-struct pkg_ct_PkgGitNs;
+struct pkg_PkgGitNs;
 struct pkg_PkgGit;
 struct pkg_ct_Cache;
 struct pkg_Fetched;
 struct pkg_GitFetcher;
 struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
-struct pkg_ct_PkgCommandNs;
+struct pkg_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
@@ -705,7 +705,7 @@ static __attribute__((unused)) int ct_oh_view_ret(const char *);
 static __attribute__((unused)) int ct_oh_text_has_word(const char *, const char *);
 static __attribute__((unused)) int ct_oh_life_needs_handle_guard(const char *);
 static __attribute__((unused)) int ct_oh_is_builtin_box(const char *);
-struct semantics_ct_OwnHost * ct_emit_own_host(void);
+struct semantics_OwnHost * ct_emit_own_host(void);
 void ct_emit_Emitter_writers_init(struct emit_Emitter *);
 void ct_emit_Emitter_own_host_init(struct emit_Emitter *);
 const char * ct_emit_Emitter_map_copy_brackets(struct emit_Emitter *, const char * s);
@@ -750,7 +750,7 @@ static struct emit_EmitRecipe emit_g_recipe = { .__emit_emitrecipeops_vptr = &ct
 static struct emit_ct_EmitClosure emit_g_closure = { .__emit_emitclosureops_vptr = &ct_emit_ct_EmitClosure_emit_EmitClosureOps_vtable };
 static struct emit_EmitNode emit_g_node = { .__emit_emitnodeops_vptr = &ct_emit_EmitNode_emit_EmitNodeOps_vtable };
 static struct emit_EmitSupport emit_g_support = { .__emit_emitsupportops_vptr = &ct_emit_EmitSupport_emit_EmitSupportOps_vtable };
-static struct semantics_ct_OwnHost emit_g_own_host;
+static struct semantics_OwnHost emit_g_own_host;
 int (*emit_g_body_hook)(const char *, void *, int, int, int *, int);
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1462 */
 static int ct_emit_EmitHoist_emit_EmitHoistOps_ensure_hoist_capacity(void *self, int need) {
@@ -2969,7 +2969,7 @@ static int ct_emit_EmitExpr_emit_EmitExprOps_emit_outconv(void *self, int n) {
             continue;
         }
         struct ast_CallTemps * _ct_tmp184 = ct_grammar_ct_parser_calltemps();
-        struct ast_ct_OutConv * oc = ct_ast_CallTemps_outconv_at(_ct_tmp184, i);
+        struct ast_OutConv * oc = ct_ast_CallTemps_outconv_at(_ct_tmp184, i);
         fprintf(ct_host->env.out, "%s %s = ", oc->formal, (*ct_ast_Arena_node(ct_host->env.arena, oc->temp)).text2);
         if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, oc->fwd) != 0)         {
             return (-1);
@@ -10321,7 +10321,7 @@ const char * ct_emit_EmitWritersNs_path_base_ptr(const char * p) {
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4200 */
 int ct_emit_EmitWritersNs_em_cast_operand_primary(int n) {
-    struct semantics_ct_OwnHost * h = ct_emit_own_host();
+    struct semantics_OwnHost * h = ct_emit_own_host();
     int a = (*ct_ast_Arena_node(h->arena, n)).a;
     int k;
     if (a < 0)     {
@@ -10449,6 +10449,6 @@ static __attribute__((unused)) int ct_oh_is_builtin_box(const char * name) {
     return ct_emit_EmitQueryNs_is_builtin_Box(emit_g_own_host.sym, name);
 }
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:835 */
-struct semantics_ct_OwnHost * ct_emit_own_host(void) {
+struct semantics_OwnHost * ct_emit_own_host(void) {
     return (&emit_g_own_host);
 }

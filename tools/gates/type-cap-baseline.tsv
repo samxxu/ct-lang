@@ -46,9 +46,9 @@ grammar	ExprSubscriptHost	row	7	7
 grammar	ExprTemplate	host	6	16
 grammar	ExprTypeParseHost	row	2	7
 grammar	ExprTypesHost	host	9	14
-grammar	ct_ParseBody	host	5	15
-grammar	ct_ParseDecl	row	1	12
-grammar	ct_ParseImpl	host	5	16
+grammar	ParseBody	host	5	15
+grammar	ParseDecl	row	1	12
+grammar	ParseImpl	host	5	16
 grammar	StmtControlHost	row	8	5
 grammar	StmtDefer	row	11	13
 grammar	StmtLoopHost	row	3	6

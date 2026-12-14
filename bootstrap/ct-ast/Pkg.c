@@ -138,7 +138,7 @@ struct grammar_PsTyNs;
 struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_ct_OutConv;
+struct ast_OutConv;
 struct ast_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
@@ -227,7 +227,7 @@ struct semantics_TypeInferBox;
 struct semantics_TypeInferNode;
 struct semantics_TypeInferNodeExtra;
 struct semantics_TypeInferQuery;
-struct semantics_ct_OwnHost;
+struct semantics_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
 struct semantics_sb_block_row;
@@ -304,14 +304,14 @@ struct grammar_StmtControlNs;
 struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
-struct grammar_ct_ParseTrait;
-struct grammar_ct_ParseGeneric;
-struct grammar_ct_ParseEnum;
-struct grammar_ct_ParseImpl;
-struct grammar_ct_ParseBody;
+struct grammar_ParseTrait;
+struct grammar_ParseGeneric;
+struct grammar_ParseEnum;
+struct grammar_ParseImpl;
+struct grammar_ParseBody;
 struct grammar_ParseTables;
 struct grammar_ParseState;
-struct grammar_ct_ParseDecl;
+struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
@@ -506,9 +506,9 @@ struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
 struct build_ModulePaths;
-struct build_ct_ModuleScan;
+struct build_ModuleScan;
 struct build_ModuleLayout;
-struct build_ct_ModuleUnits;
+struct build_ModuleUnits;
 struct build_ModuleCc;
 struct build_ModuleOptions;
 struct build_ModuleBuild;
@@ -528,8 +528,8 @@ struct pkg_RecBuffer;
 struct pkg_Pkg;
 struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
-struct pkg_ct_PkgMetaIndexNs;
-struct pkg_ct_PkgMetaNs;
+struct pkg_PkgMetaIndexNs;
+struct pkg_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
@@ -540,18 +540,18 @@ struct pkg_Sha256;
 struct pkg_ShaPaths;
 struct pkg_ct_PkgShaNsRec;
 struct pkg_ct_PkgStoreNsRec;
-struct pkg_ct_PkgLockNs;
+struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
-struct pkg_ct_PkgGitNs;
+struct pkg_PkgGitNs;
 struct pkg_PkgGit;
 struct pkg_ct_Cache;
 struct pkg_Fetched;
 struct pkg_GitFetcher;
 struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
-struct pkg_ct_PkgCommandNs;
+struct pkg_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
@@ -563,10 +563,10 @@ int ct_pkg_ct_pkg_verify(int, char * *, const char *, const char *);
 int ct_pkg_ct_pkg_migrate(int, char * *, const char *, const char *);
 int ct_pkg_ct_index_verify(int, char * *, const char *, const char *);
 int ct_pkg_ct_index_refresh(int, char * *, const char *, const char *);
-int ct_pkg_ct_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version);
-int ct_pkg_ct_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, int allow_dev, char * * * roots, int * nroots, int * rootcap, char * * * notes, int * nnotes, int * notecap);
+int ct_pkg_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version);
+int ct_pkg_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, int allow_dev, char * * * roots, int * nroots, int * rootcap, char * * * notes, int * nnotes, int * notecap);
 /* selfhost/ct-ast/pkg/Pkg.h.ct:214 */
-static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pkg_index_verify(int argc, char * * argv, const char * prog, const char * version) {
+static __attribute__((unused)) int ct_pkg_PkgCommandNs_pkg_index_verify(int argc, char * * argv, const char * prog, const char * version) {
     const char * path;
     char * line;
     char * key;
@@ -692,12 +692,12 @@ static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pkg_index_verify(int a
         msg = 0;
         msgcap = 0;
         lineno++;
-        ntok = ct_pkg_ct_PkgMetaNs_index_row_parse(line, tok);
+        ntok = ct_pkg_PkgMetaNs_index_row_parse(line, tok);
         if (ntok == 0)         {
             continue;
         }
         rows++;
-        st = ct_pkg_ct_PkgMetaNs_index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap));
+        st = ct_pkg_PkgMetaNs_index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap));
         if (st != 0)         {
             if (ct_pkg_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0)             {
                 goto oom;
@@ -803,7 +803,7 @@ static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pkg_index_verify(int a
 }
 
 /* selfhost/ct-ast/pkg/Pkg.h.ct:442 */
-static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_parse_args(int argc, char * * argv, const char * prog, const char * version, int * check, char * * list_path, char * * out_path) {
+static __attribute__((unused)) int ct_pkg_PkgCommandNs_pir_parse_args(int argc, char * * argv, const char * prog, const char * version, int * check, char * * list_path, char * * out_path) {
     int ai;
     int have_list;
     int have_out;
@@ -870,7 +870,7 @@ static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_parse_args(int arg
 }
 
 /* selfhost/ct-ast/pkg/Pkg.h.ct:509 */
-static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_load_rows(const char * list_path, const char * prog, const char * out_path, struct pkg_IndexRow * * rows_out, int * nrows_out, int * seen_out, int * nerr_out, char * * errs_out) {
+static __attribute__((unused)) int ct_pkg_PkgCommandNs_pir_load_rows(const char * list_path, const char * prog, const char * out_path, struct pkg_IndexRow * * rows_out, int * nrows_out, int * seen_out, int * nerr_out, char * * errs_out) {
     char * list_dir;
     int list_dircap;
     char * line;
@@ -964,7 +964,7 @@ static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_load_rows(const ch
         char * tok[8];
         struct pkg_IndexRow * r;
         lineno++;
-        ntok = ct_pkg_ct_PkgMetaNs_index_row_parse(line, tok);
+        ntok = ct_pkg_PkgMetaNs_index_row_parse(line, tok);
         if (ntok == 0)         {
             continue;
         }
@@ -1026,23 +1026,23 @@ static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_load_rows(const ch
             }
             continue;
         }
-        if (ct_pkg_ct_PkgMetaIndexNs_pkgo_read_manifest((&pkg_g_pkg), r->dir, (&r->name), (&r->ver), (&deps)) != 0)         {
-            ct_pkg_ct_PkgMetaNs_pkg_deps_free((&deps));
+        if (ct_pkg_PkgMetaIndexNs_pkgo_read_manifest((&pkg_g_pkg), r->dir, (&r->name), (&r->ver), (&deps)) != 0)         {
+            ct_pkg_PkgMetaNs_pkg_deps_free((&deps));
             ct_pkg_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "cannot read '%s/ct.pkg' or it lacks 'name'/'version'", r->dir);
             if (ct_pkg_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
-        ct_pkg_ct_PkgMetaNs_pkg_deps_free((&deps));
-        if (ct_pkg_ct_PkgMetaNs_pkg_read_identity(r->dir, (&r->pub), (&nsroot)) != 0)         {
+        ct_pkg_PkgMetaNs_pkg_deps_free((&deps));
+        if (ct_pkg_PkgMetaNs_pkg_read_identity(r->dir, (&r->pub), (&nsroot)) != 0)         {
             ct_pkg_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "cannot read '%s/ct.pkg'", r->dir);
             if (ct_pkg_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
-        if (ct_pkg_ct_PkgMetaNs_pkg_identity_msg(r->dir, r->pub, r->name, nsroot, (&imsg), (&imsgcap)) != 0)         {
+        if (ct_pkg_PkgMetaNs_pkg_identity_msg(r->dir, r->pub, r->name, nsroot, (&imsg), (&imsgcap)) != 0)         {
             if (ct_pkg_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "identity", imsg) != 0)             {
                 goto refresh_oom;
             }
@@ -1058,8 +1058,8 @@ static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_load_rows(const ch
         if (ct_pkg_pkg_text_setf((&pkg_g_pkg), (&rowbuf), (&rowbufcap), "%s %s %s %s %s %s", r->name, r->ver, r->pub, r->url, r->tag, r->dig) != 0)         {
             goto refresh_oom;
         }
-        ntok = ct_pkg_ct_PkgMetaNs_index_row_parse(rowbuf, tok);
-        if (ct_pkg_ct_PkgMetaNs_index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap)) != 0)         {
+        ntok = ct_pkg_PkgMetaNs_index_row_parse(rowbuf, tok);
+        if (ct_pkg_PkgMetaNs_index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap)) != 0)         {
             if (ct_pkg_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0)             {
                 goto refresh_oom;
             }
@@ -1116,7 +1116,7 @@ static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_load_rows(const ch
 }
 
 /* selfhost/ct-ast/pkg/Pkg.h.ct:736 */
-static __attribute__((unused)) void ct_pkg_ct_PkgCommandNs_pir_print_errors(char * errs, int nerr, int seen) {
+static __attribute__((unused)) void ct_pkg_PkgCommandNs_pir_print_errors(char * errs, int nerr, int seen) {
     int i;
     for (i = 0; i < nerr; i++)     {
         char * rec = (errs + ((size_t)(i) * (size_t)(INDEX_ERR_STRIDE)));
@@ -1128,7 +1128,7 @@ static __attribute__((unused)) void ct_pkg_ct_PkgCommandNs_pir_print_errors(char
 }
 
 /* selfhost/ct-ast/pkg/Pkg.h.ct:752 */
-static __attribute__((unused)) void ct_pkg_ct_PkgCommandNs_pir_sort_rows(struct pkg_IndexRow * rows, int nrows) {
+static __attribute__((unused)) void ct_pkg_PkgCommandNs_pir_sort_rows(struct pkg_IndexRow * rows, int nrows) {
     struct pkg_IndexRow tmp;
     int i;
     int j;
@@ -1141,17 +1141,17 @@ static __attribute__((unused)) void ct_pkg_ct_PkgCommandNs_pir_sort_rows(struct 
         while (j >= 0)         {
             c = strcmp(tmp.name, rows[j].name);
             if (c == 0)             {
-                if (ct_pkg_ct_PkgMetaIndexNs_pkgo_version_parse((&pkg_g_pkg), tmp.ver, av) != 0)                 {
+                if (ct_pkg_PkgMetaIndexNs_pkgo_version_parse((&pkg_g_pkg), tmp.ver, av) != 0)                 {
                     av[0] = 0;
                     av[1] = 0;
                     av[2] = 0;
                 }
-                if (ct_pkg_ct_PkgMetaIndexNs_pkgo_version_parse((&pkg_g_pkg), rows[j].ver, bv) != 0)                 {
+                if (ct_pkg_PkgMetaIndexNs_pkgo_version_parse((&pkg_g_pkg), rows[j].ver, bv) != 0)                 {
                     bv[0] = 0;
                     bv[1] = 0;
                     bv[2] = 0;
                 }
-                c = ct_pkg_ct_PkgMetaIndexNs_pkgo_version_cmp((&pkg_g_pkg), av, bv);
+                c = ct_pkg_PkgMetaIndexNs_pkgo_version_cmp((&pkg_g_pkg), av, bv);
             }
             if (c == 0)             {
                 c = strcmp(tmp.pub, rows[j].pub);
@@ -1170,7 +1170,7 @@ static __attribute__((unused)) void ct_pkg_ct_PkgCommandNs_pir_sort_rows(struct 
 }
 
 /* selfhost/ct-ast/pkg/Pkg.h.ct:784 */
-static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_format_rows(struct pkg_IndexRow * rows, int nrows, char * * buf_out, size_t * off_out, const char * prog, const char * out_path) {
+static __attribute__((unused)) int ct_pkg_PkgCommandNs_pir_format_rows(struct pkg_IndexRow * rows, int nrows, char * * buf_out, size_t * off_out, const char * prog, const char * out_path) {
     char * buf;
     size_t total;
     size_t off;
@@ -1202,7 +1202,7 @@ static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_format_rows(struct
 }
 
 /* selfhost/ct-ast/pkg/Pkg.h.ct:824 */
-static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_check_index(const char * out_path, const char * buf, size_t off, int nrows, const char * prog) {
+static __attribute__((unused)) int ct_pkg_PkgCommandNs_pir_check_index(const char * out_path, const char * buf, size_t off, int nrows, const char * prog) {
     struct stat st;
     FILE * f;
     char * old;
@@ -1266,7 +1266,7 @@ static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_check_index(const 
 }
 
 /* selfhost/ct-ast/pkg/Pkg.h.ct:888 */
-static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_write_index(const char * out_path, const char * buf, size_t off, int nrows, const char * prog) {
+static __attribute__((unused)) int ct_pkg_PkgCommandNs_pir_write_index(const char * out_path, const char * buf, size_t off, int nrows, const char * prog) {
     struct stat st;
     char * tmpname;
     FILE * f;
@@ -1305,7 +1305,7 @@ static __attribute__((unused)) int ct_pkg_ct_PkgCommandNs_pir_write_index(const 
 }
 
 /* selfhost/ct-ast/pkg/Pkg.h.ct:932 */
-int ct_pkg_ct_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
+int ct_pkg_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
     int check;
     int rc;
     int nrows;
@@ -1317,7 +1317,7 @@ int ct_pkg_ct_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char
     char * buf;
     struct pkg_IndexRow * rows;
     size_t off;
-    rc = ct_pkg_ct_PkgCommandNs_pir_parse_args(argc, argv, prog, version, (&check), (&list_path), (&out_path));
+    rc = ct_pkg_PkgCommandNs_pir_parse_args(argc, argv, prog, version, (&check), (&list_path), (&out_path));
     if (rc == 1)     {
         return 0;
     }
@@ -1329,31 +1329,31 @@ int ct_pkg_ct_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char
     nrows = 0;
     seen = 0;
     nerr = 0;
-    rc = ct_pkg_ct_PkgCommandNs_pir_load_rows(list_path, prog, out_path, (&rows), (&nrows), (&seen), (&nerr), (&errs));
+    rc = ct_pkg_PkgCommandNs_pir_load_rows(list_path, prog, out_path, (&rows), (&nrows), (&seen), (&nerr), (&errs));
     if (rc != 0)     {
         return rc;
     }
     printf("index: %s\n", out_path);
     if (nerr > 0)     {
-        ct_pkg_ct_PkgCommandNs_pir_print_errors(errs, nerr, seen);
+        ct_pkg_PkgCommandNs_pir_print_errors(errs, nerr, seen);
         free(errs);
         free(rows);
         return 1;
     }
-    ct_pkg_ct_PkgCommandNs_pir_sort_rows(rows, nrows);
-    rc = ct_pkg_ct_PkgCommandNs_pir_format_rows(rows, nrows, (&buf), (&off), prog, out_path);
+    ct_pkg_PkgCommandNs_pir_sort_rows(rows, nrows);
+    rc = ct_pkg_PkgCommandNs_pir_format_rows(rows, nrows, (&buf), (&off), prog, out_path);
     free(errs);
     free(rows);
     if (rc != 0)     {
         return rc;
     }
-    rc = (check ? ct_pkg_ct_PkgCommandNs_pir_check_index(out_path, buf, off, nrows, prog) : ct_pkg_ct_PkgCommandNs_pir_write_index(out_path, buf, off, nrows, prog));
+    rc = (check ? ct_pkg_PkgCommandNs_pir_check_index(out_path, buf, off, nrows, prog) : ct_pkg_PkgCommandNs_pir_write_index(out_path, buf, off, nrows, prog));
     free(buf);
     return rc;
 }
 
 /* selfhost/ct-ast/pkg/Pkg.h.ct:1001 */
-int ct_pkg_ct_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, int allow_dev, char * * * roots, int * nroots, int * rootcap, char * * * notes, int * nnotes, int * notecap) {
+int ct_pkg_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, int allow_dev, char * * * roots, int * nroots, int * rootcap, char * * * notes, int * nnotes, int * notecap) {
     FILE * f;
     char * line;
     int linecap;
@@ -1430,7 +1430,7 @@ int ct_pkg_ct_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, int 
         if ((((ntok == 0) || (tok[0][0] == '#')) || (ntok < 4)))         {
             continue;
         }
-        if (ct_pkg_ct_PkgLockNs_pkg_lockparsed_ensure((&lrows), (&rowcap), (nrow + 1)) != 0)         {
+        if (ct_pkg_PkgLockNs_pkg_lockparsed_ensure((&lrows), (&rowcap), (nrow + 1)) != 0)         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
@@ -1519,7 +1519,7 @@ int ct_pkg_ct_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, int 
                 fprintf(stderr, "ctc: '%s' is not a directory at '%s'\n", lrows[i].full, (droot ? droot : lrows[i].loc));
                 return 1;
             }
-            if (((ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0) || (ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(notes, notecap, ((*nnotes) + 1)) != 0)))             {
+            if (((ct_pkg_PkgLockNs_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0) || (ct_pkg_PkgLockNs_pkg_ptrrows_ensure(notes, notecap, ((*nnotes) + 1)) != 0)))             {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
@@ -1551,7 +1551,7 @@ int ct_pkg_ct_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, int 
                     fprintf(stderr, "ctc: '%s' does not match ct.lock\n", lrows[i].full);
                     return 1;
                 }
-                if (ct_pkg_ct_PkgLockNs_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0)                 {
+                if (ct_pkg_PkgLockNs_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0)                 {
                     fprintf(stderr, "ctc: out of memory\n");
                     return 1;
                 }
@@ -1628,7 +1628,7 @@ int ct_pkg_ct_pkg_update(int argc, char * * argv, const char * prog, const char 
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    ai = ct_pkg_ct_PkgLockNs_pkg_update(prog);
+    ai = ct_pkg_PkgLockNs_pkg_update(prog);
     ct_pkg_ct_PkgTextNs_pkgo_owned_free((&pkg_g_pkg));
     return ai;
 }
@@ -1660,10 +1660,10 @@ int ct_pkg_ct_pkg_verify(int argc, char * * argv, const char * prog, const char 
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    if (((!strict) && ct_pkg_ct_PkgLockNs_manifest_strict_default()))     {
+    if (((!strict) && ct_pkg_PkgLockNs_manifest_strict_default()))     {
         strict = 1;
     }
-    ai = ct_pkg_ct_PkgLockNs_pkg_verify(prog, strict);
+    ai = ct_pkg_PkgLockNs_pkg_verify(prog, strict);
     ct_pkg_ct_PkgTextNs_pkgo_owned_free((&pkg_g_pkg));
     return ai;
 }
@@ -1701,14 +1701,14 @@ int ct_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const char
 /* selfhost/ct-ast/pkg/Pkg.h.ct:1354 */
 int ct_pkg_ct_index_verify(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
-    rc = ct_pkg_ct_PkgCommandNs_pkg_index_verify(argc, argv, prog, version);
+    rc = ct_pkg_PkgCommandNs_pkg_index_verify(argc, argv, prog, version);
     ct_pkg_ct_PkgTextNs_pkgo_owned_free((&pkg_g_pkg));
     return rc;
 }
 /* selfhost/ct-ast/pkg/Pkg.h.ct:1367 */
 int ct_pkg_ct_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
-    rc = ct_pkg_ct_PkgCommandNs_pkg_index_refresh(argc, argv, prog, version);
+    rc = ct_pkg_PkgCommandNs_pkg_index_refresh(argc, argv, prog, version);
     ct_pkg_ct_PkgTextNs_pkgo_owned_free((&pkg_g_pkg));
     return rc;
 }

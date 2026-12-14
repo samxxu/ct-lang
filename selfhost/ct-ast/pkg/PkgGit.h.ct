@@ -21,7 +21,7 @@ import pkg::PkgMeta;
 namespace pkg;
 /* REF-3c: static-only namespace for the unit's stateless helpers.
    no-state: the namespace has no fields. */
-pub struct ct_PkgGitNs {
+pub struct PkgGitNs {
 }
 
 /* A unit file is named after its main type; nothing instantiates it. */
@@ -30,8 +30,8 @@ pub struct PkgGit {
 }
 
 
-struct ct_PkgGitNs;
-impl ct_PkgGitNs {
+struct PkgGitNs;
+impl PkgGitNs {
     pub static int pkgo_scrub(struct Pkg *self_, const char *in, char **out, int *cap)
     {
         const char *p, *q, *at;
@@ -64,8 +64,8 @@ impl ct_PkgGitNs {
         return 0;
     }
 }
-struct ct_PkgGitNs;
-impl ct_PkgGitNs {
+struct PkgGitNs;
+impl PkgGitNs {
     pub static int pkgo_git_diag(struct Pkg *self_, const char *errfile, const char *cache,
                             const char *spec)
     {
@@ -118,7 +118,7 @@ impl ct_PkgGitNs {
                         over = 1;
                     }
                 }
-                if (ct_PkgGitNs::pkgo_scrub(self_, line, &scrubbed, &scrubbedcap) != 0
+                if (PkgGitNs::pkgo_scrub(self_, line, &scrubbed, &scrubbedcap) != 0
                     || ct_PkgTextBufNs::pkgo_text_cat(self_, &all, &allcap, scrubbed) != 0
                     || ct_PkgTextBufNs::pkgo_text_cat(self_, &all, &allcap, "\n") != 0) {
                     /* S1a-0 C2e: the summary stops at TEXT_LIMIT instead of
@@ -143,7 +143,7 @@ impl ct_PkgGitNs {
         if (shown > 0) {
             fprintf(stderr, "  git said (last %d line(s); credentials redacted):\n", shown);
             for (i = start; i < n; i++) {
-                if (ct_PkgGitNs::pkgo_scrub(self_, ring[i % MAX_PKG_GITERR], &scrubbed, &scrubbedcap) == 0)
+                if (PkgGitNs::pkgo_scrub(self_, ring[i % MAX_PKG_GITERR], &scrubbed, &scrubbedcap) == 0)
                     fprintf(stderr, "    %s\n", scrubbed);
             }
         }
@@ -226,16 +226,16 @@ impl ct_PkgGitNs {
         return 0;
     }
 }
-struct ct_PkgGitNs;
-impl ct_PkgGitNs {
+struct PkgGitNs;
+impl PkgGitNs {
     pub static int pkgo_git_avail(struct Pkg *self_)
     {
         (void)self_;
         return system("git --version >/dev/null 2>&1") == 0;
     }
 }
-struct ct_PkgGitNs;
-impl ct_PkgGitNs {
+struct PkgGitNs;
+impl PkgGitNs {
     pub static int pkgo_sh_quote(struct Pkg *self_, const char *s, char **out, int *cap)
     {
         if (*out == 0 && ct_PkgTextNs::pkgo_text_grow(self_, out, cap, 1) != 0) return -1;
@@ -243,8 +243,8 @@ impl ct_PkgGitNs {
         return ct_PkgTextBufNs::pkgo_text_quote(self_, out, cap, s);
     }
 }
-struct ct_PkgGitNs;
-impl ct_PkgGitNs {
+struct PkgGitNs;
+impl PkgGitNs {
     pub static int pkgo_sh_quote_flags(struct Pkg *self_, const char *s, char **out, int *cap)
     {
         const char *p;
@@ -271,8 +271,8 @@ impl ct_PkgGitNs {
         return 0;
     }
 }
-struct ct_PkgGitNs;
-impl ct_PkgGitNs {
+struct PkgGitNs;
+impl PkgGitNs {
     pub static int pkgo_git_run(struct Pkg *self_, const char *errfile, const char *cmd, const char *outfile)
     {
         char *full, *qo, *qe;
@@ -320,10 +320,10 @@ impl ct_PkgGitNs {
            cache path that expands past the old 2048 bytes still composes. */
         ef = errfile;
         if (ef != 0 && ef[0] != 0) {
-            if (ct_PkgGitNs::pkgo_sh_quote(self_, ef, &qe, &qecap) != 0) return -1;
+            if (PkgGitNs::pkgo_sh_quote(self_, ef, &qe, &qecap) != 0) return -1;
         }
         if (outfile != 0) {
-            if (ct_PkgGitNs::pkgo_sh_quote(self_, outfile, &qo, &qocap) != 0) return -1;
+            if (PkgGitNs::pkgo_sh_quote(self_, outfile, &qo, &qocap) != 0) return -1;
         }
         if (outfile != 0 && qe != 0) {
             rc = pkg_text_printf(self_, &full, &fullcap,
@@ -353,8 +353,8 @@ impl ct_PkgGitNs {
         return system(full);
     }
 }
-struct ct_PkgGitNs;
-impl ct_PkgGitNs {
+struct PkgGitNs;
+impl PkgGitNs {
     pub static int pkgo_read_line_of(struct Pkg *self_, const char *path, char **buf, int *cap)
     {
         FILE *f;
@@ -382,8 +382,8 @@ impl ct_PkgGitNs {
         return 0;
     }
 }
-struct ct_PkgGitNs;
-impl ct_PkgGitNs {
+struct PkgGitNs;
+impl PkgGitNs {
     pub static int pkgo_git_pick_tag(struct Pkg *self_, const char *errfile, const char *cache, const char *range, char *tag, size_t tcap)
     {
         char *q1, *cmd, *out, *root, *line;
@@ -408,9 +408,9 @@ impl ct_PkgGitNs {
         if (pkg_text_printf(self_, &out, &outcap, "%s/.ct-pkg.tags", root) != 0) return -1;
         tag[0] = 0;
         want_latest = (!range || !range[0] || strcmp(range, "*") == 0);
-        if (ct_PkgGitNs::pkgo_sh_quote(self_, cache, &q1, &q1cap) != 0) return -1;
+        if (PkgGitNs::pkgo_sh_quote(self_, cache, &q1, &q1cap) != 0) return -1;
         if (pkg_text_printf(self_, &cmd, &cmdcap, "git -C %s tag -l", q1) != 0) return -1;
-        if (ct_PkgGitNs::pkgo_git_run(self_, errfile, cmd, out) != 0) return -1;
+        if (PkgGitNs::pkgo_git_run(self_, errfile, cmd, out) != 0) return -1;
 
         f = fopen(out, "r");
         if (!f) return -1;
@@ -441,13 +441,13 @@ impl ct_PkgGitNs {
             if (vl == 0) continue;
             tmp = ct_PkgTextBufNs::pkgo_text_dupn(self_, vp, vl);
             if (!tmp) continue;
-            if (ct_PkgMetaIndexNs::pkgo_version_parse(self_, tmp, v) != 0) continue;
-            if (!ct_PkgMetaIndexNs::pkgo_range_match(self_, range, tmp)) continue;
+            if (PkgMetaIndexNs::pkgo_version_parse(self_, tmp, v) != 0) continue;
+            if (!PkgMetaIndexNs::pkgo_range_match(self_, range, tmp)) continue;
             tl = (size_t)(le - ls);
             if (tl == 0 || tl >= tcap) continue;
             if (!have
-                || (want_latest ? ct_PkgMetaIndexNs::pkgo_version_cmp(self_, v, best) > 0
-                                : ct_PkgMetaIndexNs::pkgo_version_cmp(self_, v, best) < 0)) {
+                || (want_latest ? PkgMetaIndexNs::pkgo_version_cmp(self_, v, best) > 0
+                                : PkgMetaIndexNs::pkgo_version_cmp(self_, v, best) < 0)) {
                 memcpy(tag, ls, tl);
                 tag[tl] = 0;
                 best[0] = v[0];

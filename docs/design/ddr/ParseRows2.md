@@ -2,12 +2,12 @@
 
 > S0.5-02 W1；grammar，17 项。
 
-## ct_ParseTrait
+## ParseTrait
 
-类型：ct_ParseTrait
+类型：ParseTrait
 文件：selfhost/ct-ast/grammar/Parser.h.ct
 分类：object
-责任：ParseTrait 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ct_ParseGeneric *gen, struct ct_ParseEnum *en 等 5 字段。
+责任：ParseTrait 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ParseGeneric *gen, struct ParseEnum *en 等 5 字段。
 不变量：5 个字段由 ParseTrait 方法写；外部只读。
 状态归属：ParseTrait。
 生命周期：随 ParseTrait；会话型由 parse 入口重置，行型随池。
@@ -18,9 +18,9 @@
 为什么是它：ParseTrait 的职责单一，放在 ParseTrait 下可共享 parse 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 wire/scratch。
 为什么不是别的模式：不做额外 singleton，生命周期随 ParseTrait。
-结构后果：字段保持：struct Parser *p; struct ct_ParseGeneric *gen; struct ct_ParseEnum *en; struct ct_ParseImpl *imp; struct ct_ParseBody *body。
+结构后果：字段保持：struct Parser *p; struct ParseGeneric *gen; struct ParseEnum *en; struct ParseImpl *imp; struct ParseBody *body。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
-C 名映射：ct_ParseTrait -> ct_ParseTrait。
+C 名映射：ParseTrait -> ParseTrait。
 
 ## ParserScratch
 

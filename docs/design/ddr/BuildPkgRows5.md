@@ -82,9 +82,9 @@ C 名映射：ModuleOptions -> ModuleOptions。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ModulePaths -> ModulePaths。
 
-## ct_ModuleScan
+## ModuleScan
 
-类型：ct_ModuleScan
+类型：ModuleScan
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
 责任：ModuleScan 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m, int env_warned, int path_warned。
@@ -100,14 +100,14 @@ C 名映射：ModulePaths -> ModulePaths。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void * m; int env_warned; int path_warned。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_ModuleScan -> ct_ModuleScan。
+C 名映射：ModuleScan -> ModuleScan。
 
 ## ModuleSlices
 
 类型：ModuleSlices
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：row
-责任：ModuleSlices 位于 selfhost/ct-ast/build/Module.h.ct；字段：struct ModulePaths * paths, struct ct_ModuleScan * scan, struct ModuleLayout * layout 等 9 字段。
+责任：ModuleSlices 位于 selfhost/ct-ast/build/Module.h.ct；字段：struct ModulePaths * paths, struct ModuleScan * scan, struct ModuleLayout * layout 等 9 字段。
 不变量：9 个字段由 Module 方法写；外部只读。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。
@@ -118,13 +118,13 @@ C 名映射：ct_ModuleScan -> ct_ModuleScan。
 为什么是它：ModuleSlices 的职责单一，放在 Module 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
-结构后果：字段保持：struct ModulePaths * paths; struct ct_ModuleScan * scan; struct ModuleLayout * layout; struct ct_ModuleUnits * units; struct ModuleCc * cc; struct ModuleOptions * options; struct ModuleBuild * build; struct ModuleLoad * load; struct ModuleFinish * finish。
+结构后果：字段保持：struct ModulePaths * paths; struct ModuleScan * scan; struct ModuleLayout * layout; struct ModuleUnits * units; struct ModuleCc * cc; struct ModuleOptions * options; struct ModuleBuild * build; struct ModuleLoad * load; struct ModuleFinish * finish。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ModuleSlices -> ModuleSlices。
 
-## ct_ModuleUnits
+## ModuleUnits
 
-类型：ct_ModuleUnits
+类型：ModuleUnits
 文件：selfhost/ct-ast/build/Module.h.ct
 分类：object
 责任：ModuleUnits 位于 selfhost/ct-ast/build/Module.h.ct；字段：void * m, struct Unit * units。
@@ -140,7 +140,7 @@ C 名映射：ModuleSlices -> ModuleSlices。
 为什么不是别的模式：不做额外 singleton，生命周期随 Module。
 结构后果：字段保持：void * m; struct Unit * units。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_ModuleUnits -> ct_ModuleUnits。
+C 名映射：ModuleUnits -> ModuleUnits。
 
 ## ct_PkgShaNs
 

@@ -36,7 +36,7 @@ C 名映射：TBuilder -> TBuilder。
 为什么是它：解析需要跨入口的 token/符号/表状态，单一宿主避免多份 scratch。
 为什么不是更简单写法：自由函数会传递 5 个以上上下文并失去状态边界。
 为什么不是别的模式：不做 row，因为存在真实实例方法与 g_parse；不做多实例。
-结构后果：字段保持：struct ParserWire wire; struct ParserScratch scratch; struct ParseTables tables; struct ParseState state; struct ct_ParseDecl * decl; struct ParseSlices slices。
+结构后果：字段保持：struct ParserWire wire; struct ParserScratch scratch; struct ParseTables tables; struct ParseState state; struct ParseDecl * decl; struct ParseSlices slices。
 测试策略：check-ast 1895/0/6；parser 夹具/诊断逐字；type_cap Parser 38（D-093 授权）；S7 后静态调用点清零。
 C 名映射：Parser -> Parser。
 

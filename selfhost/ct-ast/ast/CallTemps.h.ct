@@ -1,7 +1,7 @@
 /*
  * CallTemps.h.ct - the parser's call-rewrite temporaries (D-045).
  *
- * `ct_OutConv` (LANG-26 `out` actual conversion) and `ArgTemp` (LANG-41 owning
+ * `OutConv` (LANG-26 `out` actual conversion) and `ArgTemp` (LANG-41 owning
  * by-value temporary) are parser rewrite facts, not arena storage.  They used
  * to live in `Arena`, which put six count/row entries in the leaf's generated
  * header.  They are a value-record table of their own: the parser appends and
@@ -16,7 +16,7 @@ namespace ast;
    as one GNU statement expression, so the temporary lives exactly across the
    call and no parser/AST shape change is needed. `ret` empty means the callee
    returns void. */
-pub struct ct_OutConv {
+pub struct OutConv {
     int  call;       /* the N_CALL / N_MCALL node carrying the actual */
     int  actual;     /* the caller's place (conversion receiver, write target) */
     int  temp;       /* the `Formal temp` N_VAR between the two conversions */
@@ -49,7 +49,7 @@ pub struct ArgTemp {
    512 argument temporaries is a starting capacity (past it the rewrite is
    skipped, a leak, never a wrong release). */
 pub struct CallTemps {
-    struct ct_OutConv outconv[32];
+    struct OutConv outconv[32];
     int  noutconv;
     struct ArgTemp argtemp[512];
     int  nargtemp;
@@ -82,9 +82,9 @@ pub struct ArgTemp *argtemp_at(int i)
     return &self->argtemp[i];
 }
 
-pub struct ct_OutConv *outconv_at(int i)
+pub struct OutConv *outconv_at(int i)
 {
-    if (i < 0 || i >= 32) return (struct ct_OutConv *)0;
+    if (i < 0 || i >= 32) return (struct OutConv *)0;
     return &self->outconv[i];
 }
 

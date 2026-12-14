@@ -539,7 +539,7 @@ static struct EmitNode g_node;
 static struct EmitSupport g_support;
 /* Globals referenced by the methods above. */
 
-static struct ct_OwnHost g_own_host;
+static struct OwnHost g_own_host;
 
 
 
@@ -727,7 +727,7 @@ pub int node_mentions( int n, const char *name){
 /* A stateless unit: a unit file is named after its main type. Nothing
    instantiates the record. */
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_emit_expr(void *ctx, int n)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -735,7 +735,7 @@ static int oh_emit_expr(void *ctx, int n)
     return g_slices.expr->emit_expr( n);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_emit_indent(void *ctx, int n)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -743,7 +743,7 @@ static int oh_emit_indent(void *ctx, int n)
     return g_slices.expr->emit_indent( n);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_emit_hoists(void *ctx, int ind)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -751,7 +751,7 @@ static int oh_emit_hoists(void *ctx, int ind)
     return g_slices.hoist->emit_hoists( ind);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_emit_type_name_dims(void *ctx, const char *type, const char *name,
                                    const char *dims)
 {
@@ -760,7 +760,7 @@ static int oh_emit_type_name_dims(void *ctx, const char *type, const char *name,
     return g_slices.expr->emit_type_name_dims( type, name, dims);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_hoist_rvalue(void *ctx, int n)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -768,7 +768,7 @@ static int oh_hoist_rvalue(void *ctx, int n)
     return g_slices.hoist->hoist_rvalue( n);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_fail_from(void *ctx, int n, const char *msg)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -776,7 +776,7 @@ static int oh_fail_from(void *ctx, int n, const char *msg)
     return e->fail_from(n, msg);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_node_mentions(void *ctx, int n, const char *name)
 {
     struct Emitter *e = (struct Emitter *)ctx;
@@ -784,55 +784,55 @@ static int oh_node_mentions(void *ctx, int n, const char *name)
     return g_slices.support->node_mentions( n, name);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static const char *oh_export_name(const char *name)
 {
     return EmitName::export_name(name);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static const char *oh_prefix(int kind)
 {
     return EmitTextNs::prefix(kind);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_text_place_p(const char *e)
 {
     return EmitTextNs::is_place(e);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_view_ret(const char *t)
 {
     return EmitTextNs::view_ret(t);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_text_has_word(const char *txt, const char *w)
 {
     return EmitTextNs::has_word(txt, w);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_life_needs_handle_guard(const char *prefix)
 {
     return EmitQueryNs::needs_handle_guard(prefix);
 }
 
-/* ct-free: callback -- ct_OwnHost dispatch callback; signature fixed by callee */
+/* ct-free: callback -- OwnHost dispatch callback; signature fixed by callee */
 static int oh_is_builtin_box(const char *name)
 {
     return EmitQueryNs::is_builtin_Box(g_own_host.sym, name);
 }
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-pub struct ct_OwnHost *own_host(void);
+pub struct OwnHost *own_host(void);
 
 /* The one host object. `own_host_init` runs once from `ct_emit_bind`; every
    pointer field then tracks the emitter's live scalar. */
 /* ct-free: entry -- thin facade into the owning object; no policy */
-struct ct_OwnHost *own_host(void)
+struct OwnHost *own_host(void)
 {
     return &g_own_host;
 }
@@ -3288,7 +3288,7 @@ impl EmitExprOps for EmitExpr {
             fputs("({ ", ct_host->env.out);
             for (i = 0; i < grammar::ct_parser_calltemps()->noutconv(); i++) {
                 if (grammar::ct_parser_calltemps()->outconv_at( i)->call != n) continue;
-                struct ct_OutConv *oc = grammar::ct_parser_calltemps()->outconv_at( i);
+                struct OutConv *oc = grammar::ct_parser_calltemps()->outconv_at( i);
                 fprintf(ct_host->env.out, "%s %s = ", oc->formal,
                         (*ct_host->env.arena->node(oc->temp)).text2);
                 if (g_slices.expr->emit_expr( oc->fwd) != 0) return -1;
@@ -4199,7 +4199,7 @@ struct EmitWritersNs;
 impl EmitWritersNs {
 pub static int em_cast_operand_primary(int n)
 {
-    struct ct_OwnHost *h = own_host();
+    struct OwnHost *h = own_host();
     int a = (*h->arena->node(n)).a;
     int k;
 

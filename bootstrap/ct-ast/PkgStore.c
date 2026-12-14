@@ -131,7 +131,7 @@ struct grammar_PsTyNs;
 struct grammar_PsUtilNs;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_ct_OutConv;
+struct ast_OutConv;
 struct ast_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
@@ -220,7 +220,7 @@ struct semantics_TypeInferBox;
 struct semantics_TypeInferNode;
 struct semantics_TypeInferNodeExtra;
 struct semantics_TypeInferQuery;
-struct semantics_ct_OwnHost;
+struct semantics_OwnHost;
 struct semantics_FldSnap;
 struct semantics_sb_live_row;
 struct semantics_sb_block_row;
@@ -297,14 +297,14 @@ struct grammar_StmtControlNs;
 struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
 struct grammar_Parser;
-struct grammar_ct_ParseTrait;
-struct grammar_ct_ParseGeneric;
-struct grammar_ct_ParseEnum;
-struct grammar_ct_ParseImpl;
-struct grammar_ct_ParseBody;
+struct grammar_ParseTrait;
+struct grammar_ParseGeneric;
+struct grammar_ParseEnum;
+struct grammar_ParseImpl;
+struct grammar_ParseBody;
 struct grammar_ParseTables;
 struct grammar_ParseState;
-struct grammar_ct_ParseDecl;
+struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
@@ -499,9 +499,9 @@ struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
 struct build_ModulePaths;
-struct build_ct_ModuleScan;
+struct build_ModuleScan;
 struct build_ModuleLayout;
-struct build_ct_ModuleUnits;
+struct build_ModuleUnits;
 struct build_ModuleCc;
 struct build_ModuleOptions;
 struct build_ModuleBuild;
@@ -521,8 +521,8 @@ struct pkg_RecBuffer;
 struct pkg_Pkg;
 struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
-struct pkg_ct_PkgMetaIndexNs;
-struct pkg_ct_PkgMetaNs;
+struct pkg_PkgMetaIndexNs;
+struct pkg_PkgMetaNs;
 struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
@@ -533,18 +533,18 @@ struct pkg_Sha256;
 struct pkg_ShaPaths;
 struct pkg_ct_PkgShaNsRec;
 struct pkg_ct_PkgStoreNsRec;
-struct pkg_ct_PkgLockNs;
+struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
-struct pkg_ct_PkgGitNs;
+struct pkg_PkgGitNs;
 struct pkg_PkgGit;
 struct pkg_ct_Cache;
 struct pkg_Fetched;
 struct pkg_GitFetcher;
 struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
-struct pkg_ct_PkgCommandNs;
+struct pkg_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
@@ -1319,7 +1319,7 @@ char * ct_pkg_ct_PkgStoreNs_pkg_store_root() {
 /* selfhost/ct-ast/pkg/PkgStore.h.ct:711 */
 char * ct_pkg_ct_PkgStoreNs_pkg_store_dir(const char * publisher, const char * name, const char * ver) {
     char * root;
-    if ((!ct_pkg_ct_PkgMetaNs_pkg_version_component_ok(ver)))     {
+    if ((!ct_pkg_PkgMetaNs_pkg_version_component_ok(ver)))     {
         fprintf(stderr, "ctc: invalid package version '%s': only [A-Za-z0-9._+-] is allowed\n", (ver ? ver : ""));
         return (char *)(0);
     }
@@ -1333,7 +1333,7 @@ char * ct_pkg_ct_PkgStoreNs_pkg_store_dir(const char * publisher, const char * n
 /* selfhost/ct-ast/pkg/PkgStore.h.ct:727 */
 char * ct_pkg_ct_PkgStoreNs_pkg_store_pkgdir(const char * full, const char * ver) {
     char * root;
-    if ((!ct_pkg_ct_PkgMetaNs_pkg_version_component_ok(ver)))     {
+    if ((!ct_pkg_PkgMetaNs_pkg_version_component_ok(ver)))     {
         fprintf(stderr, "ctc: invalid package version '%s': only [A-Za-z0-9._+-] is allowed\n", (ver ? ver : ""));
         return (char *)(0);
     }
@@ -1378,7 +1378,7 @@ int ct_pkg_ct_PkgStoreNs_pkg_identity_check(const char * src, const char * publi
     int msgcap;
     msg = 0;
     msgcap = 0;
-    if (ct_pkg_ct_PkgMetaNs_pkg_identity_msg(src, publisher, name, nsroot, (&msg), (&msgcap)) != 0)     {
+    if (ct_pkg_PkgMetaNs_pkg_identity_msg(src, publisher, name, nsroot, (&msg), (&msgcap)) != 0)     {
         fprintf(stderr, "ctc: %s\n", msg);
         return (-1);
     }

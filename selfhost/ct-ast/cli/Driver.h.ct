@@ -643,7 +643,7 @@ impl DriverOps for Driver {
                 fprintf(stderr, "ctc: --allow-dev-override cannot be combined with --locked\n");
                 return 1;
             }
-            if (pkg::ct_PkgCommandNs::ct_pkg_lock_roots(self->version, locked, allow_dev,
+            if (pkg::PkgCommandNs::ct_pkg_lock_roots(self->version, locked, allow_dev,
                                               &roots, &nroots, &rootcap,
                                               &notes, &nnotes, &notecap) != 0)
                 return 1;

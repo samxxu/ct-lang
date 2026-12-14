@@ -178,9 +178,9 @@ pub struct Module;
    The facade stays the ModuleOps object; build_main still owns the stage
    order and only calls the writers through the record. */
 pub struct ModulePaths;
-pub struct ct_ModuleScan;
+pub struct ModuleScan;
 pub struct ModuleLayout;
-pub struct ct_ModuleUnits;
+pub struct ModuleUnits;
 pub struct ModuleCc;
 pub struct ModuleOptions;
 pub struct ModuleBuild;
@@ -290,9 +290,9 @@ pub trait ModuleFinishOps {
 
 pub struct ModuleSlices {
     struct ModulePaths *paths;
-    struct ct_ModuleScan *scan;
+    struct ModuleScan *scan;
     struct ModuleLayout *layout;
-    struct ct_ModuleUnits *units;
+    struct ModuleUnits *units;
     struct ModuleCc *cc;
     struct ModuleOptions *options;
     struct ModuleBuild *build;
@@ -307,7 +307,7 @@ pub struct ModulePaths {
     char *core;
     char *builtin;
 } use ModulePathOps;
-pub struct ct_ModuleScan {
+pub struct ModuleScan {
     void *m;
     /* the old g_module_legacy_* warn-once flags */
     int env_warned;
@@ -316,7 +316,7 @@ pub struct ct_ModuleScan {
 pub struct ModuleLayout {
     void *m;
 } use ModuleLayoutOps;
-pub struct ct_ModuleUnits {
+pub struct ModuleUnits {
     void *m;
     /* the old g_units cache block */
     struct Unit *units;
@@ -339,9 +339,9 @@ pub struct ModuleFinish {
 
 static struct ModuleSlices g_mslices;
 static struct ModulePaths g_paths;
-static struct ct_ModuleScan g_scan;
+static struct ModuleScan g_scan;
 static struct ModuleLayout g_layout;
-static struct ct_ModuleUnits g_modunits;
+static struct ModuleUnits g_modunits;
 static struct ModuleCc g_cc;
 static struct ModuleOptions g_options;
 static struct ModuleBuild g_build;
@@ -1776,7 +1776,7 @@ pub static int import_file_exists_cs(const char *path)
 }
 }
 
-impl ModuleScanOps for ct_ModuleScan {
+impl ModuleScanOps for ModuleScan {
     int lib_scan(int root_u)
     {
         struct Module *mm = (struct Module *)self->m;
@@ -2529,7 +2529,7 @@ impl ModuleLayoutOps for ModuleLayout {
     }
 }
 
-impl ModuleUnitsOps for ct_ModuleUnits {
+impl ModuleUnitsOps for ModuleUnits {
     void emit_bind()
     {
         struct Module *mm = (struct Module *)self->m;

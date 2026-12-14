@@ -13,7 +13,7 @@ namespace ast;
 
 /* REF-3c: static-only namespace for the unit's stateless helpers.
    no-state: the namespace has no fields. */
-pub struct ct_NodeRefNs {
+pub struct NodeRefNs {
 }
 
 pub struct NodeRef {
@@ -21,8 +21,8 @@ pub struct NodeRef {
     int index;
 }
 
-struct ct_NodeRefNs;
-impl ct_NodeRefNs {
+struct NodeRefNs;
+impl NodeRefNs {
 pub static struct NodeRef noderef_new(struct Arena *a, int index)
 {
     struct NodeRef r;
@@ -32,16 +32,16 @@ pub static struct NodeRef noderef_new(struct Arena *a, int index)
 }
 }
 
-struct ct_NodeRefNs;
-impl ct_NodeRefNs {
+struct NodeRefNs;
+impl NodeRefNs {
 pub static int noderef_index(struct NodeRef r)
 {
     return r.index;
 }
 }
 
-struct ct_NodeRefNs;
-impl ct_NodeRefNs {
+struct NodeRefNs;
+impl NodeRefNs {
 pub static int noderef_kind(struct NodeRef r)
 {
     struct Node *n;

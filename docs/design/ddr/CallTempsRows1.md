@@ -7,7 +7,7 @@
 类型：CallTemps
 文件：selfhost/ct-ast/ast/CallTemps.h.ct
 分类：object
-责任：CallTemps 位于 selfhost/ct-ast/ast/CallTemps.h.ct；保存 4 字段（struct ct_OutConv outconv[32]、int noutconv、struct ArgTemp argtemp[512]、int nargtemp），提供 7 个实例方法：nargtemp / set_nargtemp / noutconv / set_noutconv / argtemp_at / outconv_at / reset。
+责任：CallTemps 位于 selfhost/ct-ast/ast/CallTemps.h.ct；保存 4 字段（struct OutConv outconv[32]、int noutconv、struct ArgTemp argtemp[512]、int nargtemp），提供 7 个实例方法：nargtemp / set_nargtemp / noutconv / set_noutconv / argtemp_at / outconv_at / reset。
 不变量：noutconv<=32、nargtemp<=512；reset 只清计数，不释放表；行只由 owner 追加。
 状态归属：Parser（`g_parse.scratch.calltemps`），不是第二个单例。
 生命周期：随 Parser 单例存活；unit 起点 reset 清计数；表容量静态，不重建/不释放。
@@ -62,9 +62,9 @@ C 名映射：ArgTemp -> ArgTemp。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ct_CallTempsNs -> ct_CallTempsNs。
 
-## ct_OutConv
+## OutConv
 
-类型：ct_OutConv
+类型：OutConv
 文件：selfhost/ct-ast/ast/CallTemps.h.ct
 分类：row
 责任：OutConv 位于 selfhost/ct-ast/ast/CallTemps.h.ct；字段：int call, int actual, int temp 等 7 字段。
@@ -80,4 +80,4 @@ C 名映射：ct_CallTempsNs -> ct_CallTempsNs。
 为什么不是别的模式：不做额外 singleton，生命周期随 CallTemps。
 结构后果：字段保持：int call; int actual; int temp; int fwd; int writeback; const char * formal; const char * ret。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
-C 名映射：ct_OutConv -> ct_OutConv。
+C 名映射：OutConv -> OutConv。
