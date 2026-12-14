@@ -6,6 +6,7 @@
 | 严重度 | **P2** |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
+| 窗口 | 02-03～05（master-schedule §5.2） |
 | 来源 | [稳健性审计](../../docs/reviews/2026-12-11-antigravity-robustness-audit-evaluation.md) R-7 |
 
 ## 现象

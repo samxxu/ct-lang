@@ -6,6 +6,7 @@
 | 严重度 | **High** |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
+| 窗口 | 01-21～22（master-schedule §5.2） |
 | 来源 | [边界审计](../../docs/reviews/2026-12-11-antigravity-boundary-audit-evaluation.md) B-4 |
 
 ## 现象

@@ -6,6 +6,7 @@
 | 严重度 | P2（长期架构） |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
+| 触发 | deferred（[D-088](../../docs/decisions/D-088.md) 四触发条件，满足其一即排窗） |
 | 来源 | [现代性评估](../../docs/reviews/2026-12-11-antigravity-modernity-evaluation.md) |
 
 ## 背景

@@ -58,7 +58,7 @@
 
 | 阶段 | 起止 | Owner |
 | --- | --- | --- |
-| S2 CallTemps | 03-08～03-19 | DEV |
+| S2 CallTemps | ~~03-08～03-19~~ → 实际 **2026-12-13 完成**并 REV PASS（压缩版排期提前） | DEV |
 | S3 facade 1 | 03-22～04-09 | DEV |
 | S4 facade 2 | 04-12～04-30 | DEV |
 | S5 accessor/global | 05-03～05-14 | DEV |
@@ -93,7 +93,7 @@ S0.5-01/02 未完成，S1 不开工；S5.5 未完成，S6 不改名。
 - 阻塞：LANG-66、LANG-69、CI-22、CI-23；
 - LANG-63/67/70/71：verified。
 
-## 8 S2 CallTemps（03-08～03-19）
+## 8 S2 CallTemps（旧排 03-08～03-19；实际 2026-12-13 完成并 REV PASS）
 
 | ID | 任务 | Owner | 验收 |
 | --- | --- | --- | --- |

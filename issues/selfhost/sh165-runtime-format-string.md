@@ -6,6 +6,7 @@
 | 严重度 | **High** |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
+| 窗口 | 记忆模型 M1 窗（原 12-18～31，重排待 REV 裁决 1） |
 | 来源 | [边界审计](../../docs/reviews/2026-12-11-antigravity-boundary-audit-evaluation.md) B-2 |
 
 ## 现象

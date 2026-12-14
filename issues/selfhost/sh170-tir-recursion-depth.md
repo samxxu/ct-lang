@@ -6,6 +6,7 @@
 | 严重度 | **P1（DoS）** |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
+| 窗口 | SEC 批 01-27～02-02（master-schedule §5.2） |
 | 来源 | [稳健性审计](../../docs/reviews/2026-12-11-antigravity-robustness-audit-evaluation.md) R-3 |
 
 ## 现象

@@ -25,7 +25,7 @@ D-087 已签收。S0 done、S0.5 done（2026-12-12）；S1 进行中：S1-01～0
 | S0 冻结 | 12-14～12-18 | ✅ **done**（2026-12-12，REV rev3 + EDITOR 复签）：签收、baseline、审计附录、7 张批次卡 | 3–4 |
 | S0.5 逐类型 DDR | 12-21～02-05 | ✅ **done**（2026-12-12，提前）：517 个真实类型 DDR（38 行显式排除），REV PASS | 25–35 |
 | S1 TModule | 02-08～03-05 | 🟨 **进行中**：S1-01～04 done；S1-05（strict 6 红归 SH-181）/S1-06（REV 复核）open | 15–20 |
-| S2 CallTemps | 03-08～03-19 | parser-owned、109 调用点 | 7–10 |
+| S2 CallTemps | 旧排 03-08～03-19（实际 2026-12-13 完成并 REV PASS） | parser-owned、109 调用点 | 7–10 |
 | S3 facade 批 1 | 03-22～04-09 | 10 个宿主 facade | 10–14 |
 | S4 facade 批 2 | 04-12～04-30 | 其余 10 个宿主 facade | 10–14 |
 | S5 accessor/global | 05-03～05-14 | 98 accessor、140 `g_*` owner | 8–12 |

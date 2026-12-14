@@ -543,7 +543,7 @@ REF-3c 默认沿用 REF-3/REF-3b 的维护工作流：
 >
 > 窗口按**工作日**计、**跳过法定假日**；全部为 provisional（2026-12-10 所有者批准），任一批延期则后续整体顺延，不让后批插队。
 > **O7.6 解冻条件**：仍要求 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [`v1-PH-7`](../phases/v1-PH-7/card.md) 的 **E7-6 满足**（1,058 处调用点源码零改动，`free_fn_check` / `type_level_check` / ref1 全绿）；LANG-61 本身在窗口内完成，不等于 O7.6 可开。
-> **REQ-CAP-CONV-1 不由 REF-3c 承接**：31 个既有超限类型与 35 个 `row` 带方法类型转独立卡 [REQ-CAP-CONV-1](req-cap-conv-1-card.md)（provisional 自 `2027-04-20` 起，70–130 工作日）；它不占本计划 §2.2 的出口，也不阻塞 O7.1–O7.11。
+> **REQ-CAP-CONV-1 不由 REF-3c 承接**：31 个既有超限类型与 35 个 `row` 带方法类型转独立卡 [REQ-CAP-CONV-1](req-cap-conv-1-card.md)（provisional 自 `2027-07-06` 起——2026-12-13 压缩重锚，原 04-20 作废；70–130 工作日）；它不占本计划 §2.2 的出口，也不阻塞 O7.1–O7.11。
 
 | 批次 | 窗口（provisional） | 预估工作日 | 前置 | 交付 |
 | --- | --- | ---: | --- | --- |
@@ -563,7 +563,7 @@ REF-3c 默认沿用 REF-3/REF-3b 的维护工作流：
 
 REF-3c 本体合计约 62–85 个工作日；实际以单写者队列和门禁结果为准，不以日期倒逼设计。
 
-> REQ-CAP-CONV-1 的窗口（`2027-04-20` 起，70–130 工作日）是**另一张卡**的 provisional 起点，不进入上表，也不改变 REF-3c 的出口判据；见 [独立卡](req-cap-conv-1-card.md)。
+> REQ-CAP-CONV-1 的窗口（`2027-07-06` 起，2026-12-13 压缩重锚；70–130 工作日）是**另一张卡**的 provisional 起点，不进入上表，也不改变 REF-3c 的出口判据；见 [独立卡](req-cap-conv-1-card.md)。
 
 ## 9. 不做什么
 

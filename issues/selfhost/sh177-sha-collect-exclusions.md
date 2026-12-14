@@ -6,6 +6,7 @@
 | 严重度 | **P2** |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
+| 窗口 | 01-22～01-24（tools 线，master-schedule §5.2） |
 | 来源 | [供应链审计](../../docs/reviews/2026-12-11-antigravity-supply-chain-audit-evaluation.md) P-3 |
 
 ## 现象

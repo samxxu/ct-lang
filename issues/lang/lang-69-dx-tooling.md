@@ -6,6 +6,7 @@
 | 严重度 | P2（采用率） |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
+| 触发 | deferred（[D-089](../../docs/decisions/D-089.md) 触发条件 + 最小起步） |
 | 来源 | [现代性评估](../../docs/reviews/2026-12-11-antigravity-modernity-evaluation.md) |
 
 ## 背景

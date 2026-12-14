@@ -6,6 +6,7 @@
 | 严重度 | **Medium–High** |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
+| 窗口 | GATE-SEC 01-15～20（起点微调待 REV 裁决 5，dispatch §2） |
 | 来源 | [门禁审计](../../docs/reviews/2026-12-11-antigravity-gate-audit-evaluation.md) S-8 |
 
 ## 现象
