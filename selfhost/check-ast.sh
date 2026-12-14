@@ -2176,6 +2176,15 @@ if sh test/ast/sh182_inherent_selfrec.sh "$work/ct-ast" >"$work/sh182.out" 2>"$w
 else
     bad "SH-182 inherent self-recursion" "$(cat "$work/sh182.out" "$work/sh182.err" | tail -n 8 | tr '\n' ' ')"
 fi
+# SH-182 P3: a static method call that returns a pointer is an inline-legal
+# receiver; the hoist pass materialises it once into a `_ct_tmpN` local (the
+# v1-PH-7 argument-position shape extended to receivers). Template spellings
+# (`<`) keep the old refusal so generic results never leak a free parameter.
+if sh test/ast/sh182_static_recv.sh "$work/ct-ast" >"$work/sh182p3.out" 2>"$work/sh182p3.err"; then
+    ok "SH-182 static-call receiver materialised (single eval, runs)"
+else
+    bad "SH-182 static-call receiver" "$(cat "$work/sh182p3.out" "$work/sh182p3.err" | tail -n 8 | tr '\n' ' ')"
+fi
 # SH-169: `compile_unit` returns -1 for OOM / the warning cap / an
 # over-TEXT_LIMIT path; `run` only tested ==1 and ==2, so it fell into `emit`
 # with `prog == -1` (and `out == NULL` under `ct check`) and truncated the `-o`

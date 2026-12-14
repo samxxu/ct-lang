@@ -182,3 +182,17 @@ selfhost/ct-ast/grammar/ExprTypes.h.ct:347:1: error: no method 'ck_type_text_imp
 - 引导序约束（实操确立）：ct-ast 源内引入方法自递归的批次，bootstrap 必须已含
   批①（现行 bootstrap 已满足；lab 复验时务必用①后二进制编译 methodized 源）。
 
+## 处置终记（DEV，2026-12-14）
+
+- 约束①（固有/模板 impl 方法自递归）：批① `d50ccf354` N_METHOD 前登记，
+  探针 `test/ast/sh182_inherent_selfrec.sh` 硬链；trait 侧复验不存在独立缺口
+  （vptr 晚绑定，五形态矩阵 + 正例已钉）。
+- 约束②（static-call 结果作接收者）：批③ `1d9fc161d`+守卫 `c28604a2c` 四钩
+  物化（text4 记录/TypeInfer 快路/root_ok/ctype），产物 `_ct_tmpN` 单次求值；
+  探针 `test/ast/sh182_static_recv.sh` 本批注册硬链。模板拼写（`<`）保守拒绝。
+- 验收：两个最小片段均编译并运行正确；check-ast（合并态终链）1895/1→p88
+  重钉 188462 后单跑 9/0；seed 两轮逐字节；`test/ir/run.sh` 17/17。
+- 待 REV 复核转 verified。本卡关闭后 `deviation: s3-static-on-host` 与
+  `oo-static-on-host-through-s6` 的收敛前提（T::get()->m() 可解析）成立，
+  S7 窗按条款转 instance 并收缩 SH-178/179/180 pin。
+
