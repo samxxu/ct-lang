@@ -536,7 +536,7 @@ impl ExprTypesHost {
             }
     }
 
-    pub static int ck_assignable(struct ExprTypesHost *et, const char *formal, const char *actual, int is_zero, int diag)
+    pub int ck_assignable(const char *formal, const char *actual, int is_zero, int diag)
     {
         const char *fb;
         const char *ab;
@@ -546,12 +546,12 @@ impl ExprTypesHost {
         int r;
 
         if (!formal || !formal[0] || !actual || !actual[0]) return 0;
-        if (et->e->wire.sup->ps_is_iface_type_text( formal, &tr)) return 0;
+        if (self->e->wire.sup->ps_is_iface_type_text( formal, &tr)) return 0;
         if (is_zero && strchr(formal, '*')) return 0;
         r = ExprTypeTextNs::arg_class_text(formal, actual, &fb, &ab);
         if (r == -1) return 0;
         if (r == 2) {
-        struct AdtTable *w11_adt_164 = et->e->wire.sym->adt();
+        struct AdtTable *w11_adt_164 = self->e->wire.sym->adt();
             /* different struct spellings; the same row passes like `r == 0` */
             int fs = w11_adt_164->find_struct(fb + 6);
             int as = w11_adt_164->find_struct(ab + 6);
@@ -561,7 +561,7 @@ impl ExprTypesHost {
         }
         if (diag == 6) {
             msg = source::ct_scratch_fmt("argument %d: expected '%s', got '%s'",
-                                           grammar::TypeChkNs::chk_pos_arg(&et->e->slices.static_type->pos), formal, actual);
+                                           grammar::TypeChkNs::chk_pos_arg(&self->e->slices.static_type->pos), formal, actual);
         } else if (diag == 8) {
             msg = source::ct_scratch_fmt("'$' target: expected '%s', got '%s'",
                                            formal, actual);
@@ -574,17 +574,17 @@ impl ExprTypesHost {
         /* SH-115: a `$` target / hard-return mismatch is a C-invalid
            assignment, so it does not downgrade under `--check-level=warn`. */
         if (diag == 7 || diag == 8)
-            return diag::DiagBanner::sem_error(source::PosNs::new(grammar::TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)), msg,
+            return diag::DiagBanner::sem_error(source::PosNs::new(grammar::TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos), grammar::TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos)), msg,
                                             PsUtilNs::path());
         /* S7 REQ-TYPE-1: on the compile default path a §4.53 class finding is
            a hard error (level 2) or the explicit `warn` downgrade; with no
            class level it is the same `record_type_warn` call as before, so
            `ct build` and `ct check --types` are unchanged. */
-        return diag::DiagWarn::type_class_warn(source::PosNs::new(grammar::TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)), "", msg,
+        return diag::DiagWarn::type_class_warn(source::PosNs::new(grammar::TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos), grammar::TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos)), "", msg,
                                               PsUtilNs::path());
     }
 
-    pub static int ck_callptr_args(struct ExprTypesHost *et, const char *ftype, const char *callee, int args,
+    pub int ck_callptr_args(const char *ftype, const char *callee, int args,
                            struct Pos srcpos)
     {
         const char *ps;
@@ -592,7 +592,7 @@ impl ExprTypesHost {
         const char *lp;
         int off, ai, k, variadic;
 
-        if (!et->e->modes.types_mode || !*et->e->modes.types_mode) return 0;
+        if (!self->e->modes.types_mode || !*self->e->modes.types_mode) return 0;
         if (!ftype || strstr(ftype, "(*)") == 0) return 0;
         last = strrchr(ftype, ')');
         if (!last) return 0;
@@ -600,7 +600,7 @@ impl ExprTypesHost {
         while (lp > ftype && *lp != '(') lp--;
         if (*lp != '(' || last <= lp + 1) return 0;
         ps = source::InternNs::intern_len(lp + 1, (int)(last - lp - 1));
-        if (!ps) return et->e->wire.sup->ps_fail( "out of memory");
+        if (!ps) return self->e->wire.sup->ps_fail( "out of memory");
         off = 0;
         ai = (args == 0) ? -1 : args;
         k = 0;
@@ -615,43 +615,43 @@ impl ExprTypesHost {
             end = off;
             while (end > start && ps[end - 1] == ' ') end--;
             pt = source::InternNs::intern_len(ps + start, end - start);
-            if (!pt) return et->e->wire.sup->ps_fail( "out of memory");
+            if (!pt) return self->e->wire.sup->ps_fail( "out of memory");
             if (ps[off] == ',') off++;
             if (strcmp(pt, "void") == 0 && ai < 0) break;
             if (ai < 0) {
-                if (et->e->wire.sup->ps_arity_warn( srcpos, callee,
+                if (self->e->wire.sup->ps_arity_warn( srcpos, callee,
                         source::ct_scratch_fmt("takes more arguments, %d given", k)) != 0)
                     return -1;
                 break;
             }
             if (pt[0]) {
                 int z = 0;
-                const char *out = et->ck_type_text( ai, &z);
+                const char *out = self->ck_type_text( ai, &z);
                 if (out) {
                     int pline, pcol;
-                    if (ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(et->e->slices.call_check)->argcap) {
-                        pline = ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_line[ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k];
-                        pcol = ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k];
+                    if (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) {
+                        pline = ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
+                        pcol = ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
                     } else {
                         pline = srcpos.line;
                         pcol = srcpos.col;
                     }
-                    grammar::TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::PosNs::new(pline, pcol), k + 1);
-                    if (ExprTypesHost::ck_assignable(et, pt, out, z, 6) != 0) return -1;
+                    grammar::TypeChkNs::chk_pos_set(&self->e->slices.static_type->pos, source::PosNs::new(pline, pcol), k + 1);
+                    if (self->ck_assignable( pt, out, z, 6) != 0) return -1;
                 }
             }
             k++;
-            ai = (*et->e->wire.arena->node(ai)).next;
+            ai = (*self->e->wire.arena->node(ai)).next;
         }
         if (!variadic && ai >= 0) {
-            if (et->e->wire.sup->ps_arity_warn( srcpos, callee,
+            if (self->e->wire.sup->ps_arity_warn( srcpos, callee,
                     source::ct_scratch_fmt("takes fewer arguments, %d given", k + 1)) != 0)
                 return -1;
         }
         return 0;
     }
 
-    pub static int ck_brace_init(struct ExprTypesHost *et, const char *type, const char *raw, struct Pos srcpos)
+    pub int ck_brace_init(const char *type, const char *raw, struct Pos srcpos)
     {
         const char *base;
         const char *fname;
@@ -664,7 +664,7 @@ impl ExprTypesHost {
         /* S7 REQ-TYPE-1: a brace initializer belongs to the assignment /
            initializer class, so the compile default path reaches it through
            the class gate; `check --types` / `build` keep the whole-B switch. */
-        if (!(et->e->modes.types_mode && *et->e->modes.types_mode)
+        if (!(self->e->modes.types_mode && *self->e->modes.types_mode)
             && !diag::DiagCfg::class_assign()) return 0;
         if (!type || !raw) return 0;
         bt = type;
@@ -673,10 +673,10 @@ impl ExprTypesHost {
         bl = strlen(bt);
         while (bl > 0 && bt[bl - 1] == ' ') bl--;
         base = source::InternNs::intern_len(bt, (int)bl);
-        if (!base) return et->e->wire.sup->ps_fail( "out of memory");
+        if (!base) return self->e->wire.sup->ps_fail( "out of memory");
         if (!base[0] || strchr(base, '*') || strchr(base, '[') || strchr(base, '('))
             return 0;
-            struct AdtTable *w11_adt_156 = et->e->wire.sym->adt();
+            struct AdtTable *w11_adt_156 = self->e->wire.sym->adt();
         si = w11_adt_156->find_struct(base);
         if (si < 0) return 0;
         n = (int)strlen(raw);
@@ -748,11 +748,11 @@ impl ExprTypesHost {
                     k++;
                 }
                 fname = source::InternNs::intern_len(raw + s0 + 1, fn);
-                if (!fname) return et->e->wire.sup->ps_fail( "out of memory");
+                if (!fname) return self->e->wire.sup->ps_fail( "out of memory");
                 while (k < e0 && ExprPureNs::bplus_space(raw[k])) k++;
                 if (fn > 0 && k < e0 && raw[k] == '=') {
                     k++;
-                    struct AdtTable *w11_adt_158 = et->e->wire.sym->adt();
+                    struct AdtTable *w11_adt_158 = self->e->wire.sym->adt();
                     for (fi = 0; fi < w11_adt_158->struct_at(si)->nfields; fi++)
                         if (strcmp(w11_adt_158->struct_field_at(si, fi)->name, fname) == 0)
                             break;
@@ -764,7 +764,7 @@ impl ExprTypesHost {
                 vstart = s0;
             }
             pos++;
-            struct AdtTable *w11_adt_160 = et->e->wire.sym->adt();
+            struct AdtTable *w11_adt_160 = self->e->wire.sym->adt();
             if (fi < 0 || fi >= w11_adt_160->struct_at(si)->nfields) continue;
             if (w11_adt_160->struct_field_at(si, fi)->dims[0]) continue;
             while (vstart < e0 && ExprPureNs::bplus_space(raw[vstart])) vstart++;
@@ -780,7 +780,7 @@ impl ExprTypesHost {
                 if (raw[k] == '\n') { aline++; acol = 1; }
                 else acol++;
             }
-            grammar::TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::PosNs::new(aline, acol), 0);
+            grammar::TypeChkNs::chk_pos_set(&self->e->slices.static_type->pos, source::PosNs::new(aline, acol), 0);
             /* SH-118: two legal brace-item shapes are not `chk_assignable`
                mismatches. (1) `{ 0 }` is C aggregate zero-fill: every field
                is defined, including an owning `String` field (SH-102 / D-015
@@ -789,7 +789,7 @@ impl ExprTypesHost {
                performs (PH-80 / `lit_coerce`); SH-115's brace walk missed
                both and reported the legal p80_retain / p81_box fixtures. */
             {
-            struct AdtTable *w11_adt_162 = et->e->wire.sym->adt();
+            struct AdtTable *w11_adt_162 = self->e->wire.sym->adt();
                 const char *fp = w11_adt_162->struct_field_at(si, fi)->type;
                 size_t fl;
                 if (is_zero) continue;
@@ -802,28 +802,28 @@ impl ExprTypesHost {
                         || (fl == 3 && strncmp(fp, "Str", 3) == 0)))
                     continue;
             }
-            struct AdtTable *w11_adt_163 = et->e->wire.sym->adt();
-            if (ExprTypesHost::ck_assignable(et, w11_adt_163->struct_field_at(si, fi)->type,
+            struct AdtTable *w11_adt_163 = self->e->wire.sym->adt();
+            if (self->ck_assignable( w11_adt_163->struct_field_at(si, fi)->type,
                                      actual, is_zero, 1) != 0)
                 return -1;
         }
         return 0;
     }
 
-    pub static int ck_type(struct ExprTypesHost *et, int n, char *out, int cap, int *is_zero)
+    pub int ck_type(int n, char *out, int cap, int *is_zero)
     {
         const char *t;
 
         if (is_zero) *is_zero = 0;
         if (n < 0 || !out || cap < 2) return -1;
         out[0] = 0;
-        t = et->ck_type_text( n, is_zero);
+        t = self->ck_type_text( n, is_zero);
         if (!t) return -1;
         if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
         return 0;
     }
 
-    pub static int ck_mcall_args(struct ExprTypesHost *et, const char *ibase, const char *fname, int args)
+    pub int ck_mcall_args(const char *ibase, const char *fname, int args)
     {
         const char *base;
         char **bn = 0;
@@ -834,9 +834,9 @@ impl ExprTypesHost {
 
         if (strncmp(ibase, "struct ", 7) != 0) return 0;
         base = ibase + 7;
-        inst = et->e->wire.sym->adt()->regs->inst.ct_inst_find(base);
+        inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find(base);
         if (inst < 0) return 0;
-        im = et->e->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
+        im = self->e->wire.sym->adt()->regs->impl.ct_impls(&nimpls);
         found = -1;
         foundm = -1;
         {
@@ -849,11 +849,11 @@ impl ExprTypesHost {
             for (ii = 0; im && ii < nimpls; ii++) {
                 int score;
                 if (im[ii].use[0]) continue;
-                if (!et->e->wire.sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
-                score = ExprTypeTextSubstNs::inst_impl_score(et->e->wire.sym, ii);
-                for (m = (*et->e->wire.arena->node(im[ii].node)).a; m >= 0;
-                     m = (*et->e->wire.arena->node(m)).next)
-                    if (strcmp((*et->e->wire.arena->node(m)).text2, fname) == 0) {
+                if (!self->e->wire.sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
+                score = ExprTypeTextSubstNs::inst_impl_score(self->e->wire.sym, ii);
+                for (m = (*self->e->wire.arena->node(im[ii].node)).a; m >= 0;
+                     m = (*self->e->wire.arena->node(m)).next)
+                    if (strcmp((*self->e->wire.arena->node(m)).text2, fname) == 0) {
                         if (score > bestscore) {
                             bestscore = score;
                             found = ii;
@@ -870,34 +870,34 @@ impl ExprTypesHost {
         {
             int pair_ok = 0;
             int np = 0, pk2;
-            for (pk2 = (*et->e->wire.arena->node(foundm)).a; pk2 > 0; pk2 = (*et->e->wire.arena->node(pk2)).next) np++;
+            for (pk2 = (*self->e->wire.arena->node(foundm)).a; pk2 > 0; pk2 = (*self->e->wire.arena->node(pk2)).next) np++;
             if (np == 2) {
-                pk2 = (*et->e->wire.arena->node((*et->e->wire.arena->node(foundm)).a)).next;
-                if (pk2 > 0 && strstr((*et->e->wire.arena->node(pk2)).text, "void *")) pair_ok = 1;
+                pk2 = (*self->e->wire.arena->node((*self->e->wire.arena->node(foundm)).a)).next;
+                if (pk2 > 0 && strstr((*self->e->wire.arena->node(pk2)).text, "void *")) pair_ok = 1;
             }
             {
             int ca;
-            for (ca = args; ca >= 0; ca = (*et->e->wire.arena->node(ca)).next) {
+            for (ca = args; ca >= 0; ca = (*self->e->wire.arena->node(ca)).next) {
                 int is_cl = 0, clnode = -1;
-                if ((*et->e->wire.arena->node(ca)).kind == N_CLOSURE) {
+                if ((*self->e->wire.arena->node(ca)).kind == N_CLOSURE) {
                     is_cl = 1;
                     clnode = ca;
-                } else if ((*et->e->wire.arena->node(ca)).kind == N_VAR) {
-                struct ParseCtx *w11_ctx_311 = et->e->wire.sym->ctx();
-                    int cv = w11_ctx_311->find_var((*et->e->wire.arena->node(ca)).text2);
-                    struct Scope *w11_scope_312 = et->e->wire.sym->scope();
+                } else if ((*self->e->wire.arena->node(ca)).kind == N_VAR) {
+                struct ParseCtx *w11_ctx_311 = self->e->wire.sym->ctx();
+                    int cv = w11_ctx_311->find_var((*self->e->wire.arena->node(ca)).text2);
+                    struct Scope *w11_scope_312 = self->e->wire.sym->scope();
                     if (cv >= 0 && w11_scope_312->var_at(cv)->is_closure) is_cl = 1;
                 }
                 if (!is_cl) continue;
                 if (clnode >= 0 && pair_ok) {
-                    const char *host = (*et->e->wire.arena->node((*et->e->wire.arena->node(foundm)).a)).text;
-                    if (et->e->closure_match( (int)(*et->e->wire.arena->node(clnode)).num,
+                    const char *host = (*self->e->wire.arena->node((*self->e->wire.arena->node(foundm)).a)).text;
+                    if (self->e->closure_match( (int)(*self->e->wire.arena->node(clnode)).num,
                                       host, 1, 1) != 0)
                         return -1;
                     continue;
                 }
                 if (!symbols::TypeTextNs::is_container(ibase))
-                    return diag::DiagBanner::sem_error(source::PosNs::new(grammar::TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos), grammar::TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos)),
+                    return diag::DiagBanner::sem_error(source::PosNs::new(grammar::TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos), grammar::TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos)),
                         "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
                         PsUtilNs::path());
             }
@@ -909,30 +909,30 @@ impl ExprTypesHost {
             bv = symbols::TypeInstNs::rows_reserve(bv, bvcap, bnt, &bvcap);
             if (!bn || bcap < bnt || !bv || bvcap < bnt) return 0;
         }
-        if (et->e->wire.sym->adt()->regs->impl.ct_method_bind(found, inst, bn, bv, bnt) < 0)
+        if (self->e->wire.sym->adt()->regs->impl.ct_method_bind(found, inst, bn, bv, bnt) < 0)
             return 0;
         ai = args;
         k = 0;
         {
-            int pi = (*et->e->wire.arena->node(foundm)).a;
+            int pi = (*self->e->wire.arena->node(foundm)).a;
             while (pi >= 0 && ai > 0) {
                 int is_zero = 0;
-                const char *fty = ExprTypeTextSubstNs::subst_tparam_text((*et->e->wire.arena->node(pi)).text,
+                const char *fty = ExprTypeTextSubstNs::subst_tparam_text((*self->e->wire.arena->node(pi)).text,
                                                     bn, bv, bnt);
-                const char *out = fty ? et->ck_type_text( ai, &is_zero)
+                const char *out = fty ? self->ck_type_text( ai, &is_zero)
                                       : (const char *)0;
                 if (out) {
-                    int pline = grammar::TypeChkNs::chk_pos_line(&et->e->slices.static_type->pos);
-                    int pcol = grammar::TypeChkNs::chk_pos_col(&et->e->slices.static_type->pos);
-                    if (ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(et->e->slices.call_check)->argcap) {
-                        pline = ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_line[ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k];
-                        pcol = ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(et->e->slices.call_check)->arg_base + k];
+                    int pline = grammar::TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos);
+                    int pcol = grammar::TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos);
+                    if (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) {
+                        pline = ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
+                        pcol = ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
                     }
-                    grammar::TypeChkNs::chk_pos_set(&et->e->slices.static_type->pos, source::PosNs::new(pline, pcol), k + 1);
-                    if (ExprTypesHost::ck_assignable(et, fty, out, is_zero, 6) != 0) return -1;
+                    grammar::TypeChkNs::chk_pos_set(&self->e->slices.static_type->pos, source::PosNs::new(pline, pcol), k + 1);
+                    if (self->ck_assignable( fty, out, is_zero, 6) != 0) return -1;
                 }
-                ai = (*et->e->wire.arena->node(ai)).next;
-                pi = (*et->e->wire.arena->node(pi)).next;
+                ai = (*self->e->wire.arena->node(ai)).next;
+                pi = (*self->e->wire.arena->node(pi)).next;
                 k++;
             }
         }
@@ -981,7 +981,8 @@ impl ExprTypesHost {
 /* ct-free: callback -- ChkHost.type dispatch hook installed by ExprTypesHost::get */
 static int chk_h_type(void *ctx, int n, char *out, int cap, int *is_zero)
 {
-    return ExprTypesHost::ck_type((struct ExprTypesHost *)ctx, n, out, cap, is_zero);
+    struct ExprTypesHost *et = (struct ExprTypesHost *)ctx;
+    return et->ck_type(n, out, cap, is_zero);
 }
 
 /* ct-free: callback -- ChkHost.type_text dispatch hook installed by ExprTypesHost::get */
@@ -995,27 +996,31 @@ static const char *chk_h_type_text(void *ctx, int n, int *is_zero)
 static int chk_h_assignable(void *ctx, const char *formal, const char *actual,
                             int is_zero, int diag)
 {
-    return ExprTypesHost::ck_assignable((struct ExprTypesHost *)ctx, formal, actual, is_zero, diag);
+    struct ExprTypesHost *et = (struct ExprTypesHost *)ctx;
+    return et->ck_assignable(formal, actual, is_zero, diag);
 }
 
 /* ct-free: callback -- ChkHost.mcall_args dispatch hook installed by ExprTypesHost::get */
 static int chk_h_mcall_args(void *ctx, const char *ibase, const char *fname, int args)
 {
-    return ExprTypesHost::ck_mcall_args((struct ExprTypesHost *)ctx, ibase, fname, args);
+    struct ExprTypesHost *et = (struct ExprTypesHost *)ctx;
+    return et->ck_mcall_args(ibase, fname, args);
 }
 
 /* ct-free: callback -- ChkHost.callptr_args dispatch hook installed by ExprTypesHost::get */
 static int chk_h_callptr_args(void *ctx, const char *ftype, const char *callee,
                               int args, struct Pos srcpos)
 {
-    return ExprTypesHost::ck_callptr_args((struct ExprTypesHost *)ctx, ftype, callee, args, srcpos);
+    struct ExprTypesHost *et = (struct ExprTypesHost *)ctx;
+    return et->ck_callptr_args(ftype, callee, args, srcpos);
 }
 
 /* ct-free: callback -- ChkHost.brace_init dispatch hook installed by ExprTypesHost::get */
 static int chk_h_brace_init(void *ctx, const char *type, const char *raw,
                             struct Pos srcpos)
 {
-    return ExprTypesHost::ck_brace_init((struct ExprTypesHost *)ctx, type, raw, srcpos);
+    struct ExprTypesHost *et = (struct ExprTypesHost *)ctx;
+    return et->ck_brace_init(type, raw, srcpos);
 }
 impl ExprTypes for ExprTypesHost {
 
