@@ -614,6 +614,7 @@ struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGitNs;
 struct pkg_PkgGit;
+struct pkg_PkgMigrateOps;
 struct pkg_PkgCache;
 struct pkg_Fetched;
 struct pkg_GitFetcher;

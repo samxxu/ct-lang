@@ -18,6 +18,7 @@
 #include "PkgStore.h"
 #include "PkgLock.h"
 #include "PkgGit.h"
+#include "PkgMigrateOps.h"
 
 #include "ct_runtime.h"
 
@@ -542,6 +543,7 @@ struct pkg_LockRow;
 struct pkg_LockParsedRow;
 struct pkg_PkgGitNs;
 struct pkg_PkgGit;
+struct pkg_PkgMigrateOps;
 struct pkg_PkgCache;
 struct pkg_Fetched;
 struct pkg_GitFetcher;
@@ -607,7 +609,6 @@ struct pkg_PkgInstallFetchOps_iface {
 };
 
 struct pkg_PkgInstallMainOps_vtbl {
-    int (*migrate_v2_legacy)(void *, const char *);
     int (*migrate)(void *, const char *);
     int (*get_main)(void *, int, char * *);
     int (*install_main)(void *, int, char * *);
