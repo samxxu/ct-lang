@@ -7778,6 +7778,7 @@ impl ExprQualArgsOps for Expr {
         if (!(*self->wire.arena->node(mn)).text) return self->wire.sup->ps_fail( "out of memory");
         (*self->wire.arena->node(mn)).text2 = source::InternNs::intern(sm);
         if (!(*self->wire.arena->node(mn)).text2) return self->wire.sup->ps_fail( "out of memory");
+        (*self->wire.arena->node(mn)).text4 = (*self->wire.arena->node(smi)).text;  /* SH-182 P3 */
         return mn;
     }
 

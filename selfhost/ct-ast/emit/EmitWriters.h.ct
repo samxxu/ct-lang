@@ -1535,6 +1535,9 @@ impl EmitHoistOps for EmitHoist {
         (void)ct_host;
         if (root < 0) return 0;
         if ((*ct_host->env.arena->node(root)).text3[0]) return 0;
+        if ((*ct_host->env.arena->node(root)).kind == N_MCALL
+            && (*ct_host->env.arena->node(root)).text4[0])
+            return 1;
         if ((*ct_host->env.arena->node(root)).kind == N_CALL) {
             struct FnRegistry *fns = ct_host->env.sym->fns();
             ok = fns->find_func((*ct_host->env.arena->node(root)).text2) >= 0;
@@ -1572,6 +1575,9 @@ impl EmitHoistOps for EmitHoist {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
         int f, hd = 0;
+        if ((*ct_host->env.arena->node(hn)).kind == N_MCALL
+            && (*ct_host->env.arena->node(hn)).text4[0])
+            return source::InternNs::intern((*ct_host->env.arena->node(hn)).text4);
         if ((*ct_host->env.arena->node(hn)).kind == N_CALL) {
             struct FnRegistry *fns = ct_host->env.sym->fns();
             f = fns->find_func((*ct_host->env.arena->node(hn)).text2);

@@ -343,6 +343,15 @@ impl TypeInferNode {
             /* A static mapping call: the return type comes from the trait's
                method signature. `aux == 5` names the trait directly; `aux == 6`
                is a type host and the receiver's static type finds it. */
+            /* SH-182 P3: a static method call records its result type on text4
+               at parse time; the chain receiver lookup consumes it here. */
+            if ((*h->arena->node(n)).kind == N_MCALL
+                && (*h->arena->node(n)).text4[0]) {
+                size_t sh182l = strlen((*h->arena->node(n)).text4);
+                if (sh182l + 1 > (size_t)cap) return -1;
+                memcpy(out, (*h->arena->node(n)).text4, sh182l + 1);
+                return 0;
+            }
             if ((*h->arena->node(n)).aux == 5) {
             struct AliasTable *w11_aliases_360 = h->sym->aliases()->table;
             
