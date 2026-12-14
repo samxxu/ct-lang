@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；emit/EmitWriters + EmitterCore，17 项。
 
-## ct_EmitHoist
+## EmitHoist
 
-类型：ct_EmitHoist
+类型：EmitHoist
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitHoist 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -20,11 +20,11 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitHoist -> ct_EmitHoist。
+C 名映射：EmitHoist -> EmitHoist。
 
-## ct_EmitInit
+## EmitInit
 
-类型：ct_EmitInit
+类型：EmitInit
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitInit 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -40,11 +40,11 @@ C 名映射：ct_EmitHoist -> ct_EmitHoist。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitInit -> ct_EmitInit。
+C 名映射：EmitInit -> EmitInit。
 
-## ct_EmitInline
+## EmitInline
 
-类型：ct_EmitInline
+类型：EmitInline
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitInline 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -60,11 +60,11 @@ C 名映射：ct_EmitInit -> ct_EmitInit。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitInline -> ct_EmitInline。
+C 名映射：EmitInline -> EmitInline。
 
-## ct_EmitMatch
+## EmitMatch
 
-类型：ct_EmitMatch
+类型：EmitMatch
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitMatch 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -80,7 +80,7 @@ C 名映射：ct_EmitInline -> ct_EmitInline。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitMatch -> ct_EmitMatch。
+C 名映射：EmitMatch -> EmitMatch。
 
 ## EmitName
 
@@ -102,9 +102,9 @@ C 名映射：ct_EmitMatch -> ct_EmitMatch。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
 C 名映射：EmitName -> EmitName。
 
-## ct_EmitNode
+## EmitNode
 
-类型：ct_EmitNode
+类型：EmitNode
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitNode 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -120,11 +120,11 @@ C 名映射：EmitName -> EmitName。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitNode -> ct_EmitNode。
+C 名映射：EmitNode -> EmitNode。
 
-## ct_EmitRecipe
+## EmitRecipe
 
-类型：ct_EmitRecipe
+类型：EmitRecipe
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitRecipe 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -140,14 +140,14 @@ C 名映射：ct_EmitNode -> ct_EmitNode。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitRecipe -> ct_EmitRecipe。
+C 名映射：EmitRecipe -> EmitRecipe。
 
 ## EmitSlices
 
 类型：EmitSlices
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：row
-责任：EmitSlices 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：struct ct_EmitHoist *hoist, struct EmitCond *cond, struct ct_EmitInit *init 等 19 字段。
+责任：EmitSlices 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：struct EmitHoist *hoist, struct EmitCond *cond, struct EmitInit *init 等 19 字段。
 不变量：19 个字段由 Emitter 方法写；外部只读。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由发射入口创建/释放，行型随池。
@@ -158,6 +158,6 @@ C 名映射：ct_EmitRecipe -> ct_EmitRecipe。
 为什么是它：EmitSlices 的职责单一，放在 Emitter 下可共享发射上下文。
 为什么不是更简单写法：为每行建独立对象会复制 writer/错误状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
-结构后果：字段保持：struct ct_EmitHoist *hoist; struct EmitCond *cond; struct ct_EmitInit *init; struct EmitExpr *expr; struct EmitArgTemp *argtemp; struct ct_EmitInline *inl; struct EmitExprKind *exprkind; struct EmitCall *call; struct EmitCallTail *calltail; struct ct_EmitTry *try; struct ct_EmitStmtDecl *stmtdecl; struct ct_EmitFunc *func; struct EmitControl *control; struct ct_EmitStmtMisc *misc; struct ct_EmitMatch *match; struct ct_EmitRecipe *recipe; struct ct_EmitClosure *closure; struct ct_EmitNode *node; struct ct_EmitSupport *support。
+结构后果：字段保持：struct EmitHoist *hoist; struct EmitCond *cond; struct EmitInit *init; struct EmitExpr *expr; struct EmitArgTemp *argtemp; struct EmitInline *inl; struct EmitExprKind *exprkind; struct EmitCall *call; struct EmitCallTail *calltail; struct EmitTry *try; struct EmitStmtDecl *stmtdecl; struct EmitFunc *func; struct EmitControl *control; struct EmitStmtMisc *misc; struct EmitMatch *match; struct EmitRecipe *recipe; struct ct_EmitClosure *closure; struct EmitNode *node; struct EmitSupport *support。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
 C 名映射：EmitSlices -> EmitSlices。

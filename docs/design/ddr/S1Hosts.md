@@ -16,7 +16,7 @@
 为什么是它：构建过程需要跨 decl/struct/impl 的共享状态，集中宿主能保证 g_tb 唯一。
 为什么不是更简单写法：把 14 个方法散成自由函数会重复 ctx 参数并失去宿主边界。
 为什么不是别的模式：不做 row，因为存在真实实例方法与状态；不做多个 singleton。
-结构后果：字段保持：struct BuildContext ctx; struct TbState st; struct ct_TypeBuilder types; struct ct_ExprBuilder exprs; struct ct_StmtBuilder stmts; struct BlockBuilder blocks。
+结构后果：字段保持：struct BuildContext ctx; struct TbState st; struct ct_TypeBuilder types; struct ExprBuilder exprs; struct ct_StmtBuilder stmts; struct BlockBuilder blocks。
 测试策略：check-ast 0 failed；build 全部 corpus；S4 后静态调用点清零；goldens 不变。
 C 名映射：TBuilder -> TBuilder。
 

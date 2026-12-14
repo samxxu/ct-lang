@@ -399,11 +399,11 @@ struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprTypesHost;
 struct grammar_ct_ExprTemplate;
-struct grammar_ct_ExprConvert;
+struct grammar_ExprConvert;
 struct grammar_ct_ExprScan;
-struct grammar_ct_ExprAtom;
+struct grammar_ExprAtom;
 struct grammar_ct_ExprPostfix;
-struct grammar_ct_ExprChain;
+struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
@@ -552,28 +552,28 @@ struct grammar_ParserScratch;
 struct grammar_ParseSlices;
 struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
-struct emit_ct_EmitWritersNs;
+struct emit_EmitWritersNs;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
-struct emit_ct_EmitHoist;
+struct emit_EmitHoist;
 struct emit_EmitCond;
-struct emit_ct_EmitInit;
+struct emit_EmitInit;
 struct emit_EmitExpr;
 struct emit_EmitArgTemp;
-struct emit_ct_EmitInline;
+struct emit_EmitInline;
 struct emit_EmitExprKind;
 struct emit_EmitCall;
 struct emit_EmitCallTail;
-struct emit_ct_EmitTry;
-struct emit_ct_EmitStmtDecl;
-struct emit_ct_EmitFunc;
+struct emit_EmitTry;
+struct emit_EmitStmtDecl;
+struct emit_EmitFunc;
 struct emit_EmitControl;
-struct emit_ct_EmitStmtMisc;
-struct emit_ct_EmitMatch;
-struct emit_ct_EmitRecipe;
+struct emit_EmitStmtMisc;
+struct emit_EmitMatch;
+struct emit_EmitRecipe;
 struct emit_ct_EmitClosure;
-struct emit_ct_EmitNode;
-struct emit_ct_EmitSupport;
+struct emit_EmitNode;
+struct emit_EmitSupport;
 struct emit_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
@@ -671,7 +671,7 @@ struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_TbState;
 struct tir_ct_TypeBuilder;
-struct tir_ct_ExprBuilder;
+struct tir_ExprBuilder;
 struct tir_ct_StmtBuilder;
 struct tir_BlockBuilder;
 struct tir_TBuilder;
@@ -793,8 +793,8 @@ struct MainNs;
 const struct tir_TbStateOps_vtbl ct_tir_TbState_tir_TbStateOps_vtable;
 const struct tir_TypeBuilderOps_vtbl ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_vtable;
 const struct tir_TypeAuxOps_vtbl ct_tir_ct_TypeBuilder_tir_TypeAuxOps_vtable;
-const struct tir_ExprTargetOps_vtbl ct_tir_ct_ExprBuilder_tir_ExprTargetOps_vtable;
-const struct tir_ExprBuilderOps_vtbl ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_vtable;
+const struct tir_ExprTargetOps_vtbl ct_tir_ExprBuilder_tir_ExprTargetOps_vtable;
+const struct tir_ExprBuilderOps_vtbl ct_tir_ExprBuilder_tir_ExprBuilderOps_vtable;
 const struct tir_StmtDeclOps_vtbl ct_tir_ct_StmtBuilder_tir_StmtDeclOps_vtable;
 const struct tir_StmtBuilderOps_vtbl ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_vtable;
 const struct tir_BlockBuilderOps_vtbl ct_tir_BlockBuilder_tir_BlockBuilderOps_vtable;
@@ -812,8 +812,8 @@ static __attribute__((unused)) struct tir_TBuilder tir_g_tb = { .__tir_tbuildero
         .st.__tir_tbstateops_vptr = &ct_tir_TbState_tir_TbStateOps_vtable,
         .types.__tir_typebuilderops_vptr = &ct_tir_ct_TypeBuilder_tir_TypeBuilderOps_vtable,
         .types.__tir_typeauxops_vptr = &ct_tir_ct_TypeBuilder_tir_TypeAuxOps_vtable,
-        .exprs.__tir_exprtargetops_vptr = &ct_tir_ct_ExprBuilder_tir_ExprTargetOps_vtable,
-        .exprs.__tir_exprbuilderops_vptr = &ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_vtable,
+        .exprs.__tir_exprtargetops_vptr = &ct_tir_ExprBuilder_tir_ExprTargetOps_vtable,
+        .exprs.__tir_exprbuilderops_vptr = &ct_tir_ExprBuilder_tir_ExprBuilderOps_vtable,
         .stmts.__tir_stmtdeclops_vptr = &ct_tir_ct_StmtBuilder_tir_StmtDeclOps_vtable,
         .stmts.__tir_stmtbuilderops_vptr = &ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_vtable,
         .blocks.__tir_blockbuilderops_vptr = &ct_tir_BlockBuilder_tir_BlockBuilderOps_vtable };
@@ -1777,8 +1777,8 @@ const struct tir_TypeAuxOps_vtbl ct_tir_ct_TypeBuilder_tir_TypeAuxOps_vtable = {
 };
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:1178 */
-static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_set_target(void *self, int eid, int kind, int a, int b, const char * key) {
-    struct tir_ct_ExprBuilder *_self = self;
+static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprTargetOps_set_target(void *self, int eid, int kind, int a, int b, const char * key) {
+    struct tir_ExprBuilder *_self = self;
     struct tir_TbState * st = _self->st;
     struct tir_TModule * m = st->m;
     const char * pooled;
@@ -1800,8 +1800,8 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_set_t
 }
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:1199 */
-static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target_call(void *self, int eid, int n) {
-    struct tir_ct_ExprBuilder *_self = self;
+static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprTargetOps_target_call(void *self, int eid, int n) {
+    struct tir_ExprBuilder *_self = self;
     struct tir_TbState * st = _self->st;
     struct tir_ct_TypeBuilder * types = _self->types;
     struct ast_Arena * ar;
@@ -1864,8 +1864,8 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_targe
 }
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:1264 */
-static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target_mcall(void *self, int eid, int n) {
-    struct tir_ct_ExprBuilder *_self = self;
+static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprTargetOps_target_mcall(void *self, int eid, int n) {
+    struct tir_ExprBuilder *_self = self;
     struct tir_TbState * st = _self->st;
     struct tir_ct_TypeBuilder * types = _self->types;
     struct ast_Arena * ar;
@@ -1949,8 +1949,8 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_targe
 }
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:1341 */
-static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target_var(void *self, int eid, int n) {
-    struct tir_ct_ExprBuilder *_self = self;
+static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprTargetOps_target_var(void *self, int eid, int n) {
+    struct tir_ExprBuilder *_self = self;
     struct tir_TbState * st = _self->st;
     struct ast_Arena * ar;
     struct symbols_Symbols * sym;
@@ -1979,8 +1979,8 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_targe
 }
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:1365 */
-static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target(void *self, int eid, int n) {
-    struct tir_ct_ExprBuilder *_self = self;
+static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprTargetOps_target(void *self, int eid, int n) {
+    struct tir_ExprBuilder *_self = self;
     struct tir_TbState * st = _self->st;
     struct ast_Arena * ar;
     int k;
@@ -2015,17 +2015,17 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprTargetOps_targe
     }
 }
 
-const struct tir_ExprTargetOps_vtbl ct_tir_ct_ExprBuilder_tir_ExprTargetOps_vtable = {
-    .set_target = ct_tir_ct_ExprBuilder_tir_ExprTargetOps_set_target,
-    .target_call = ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target_call,
-    .target_mcall = ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target_mcall,
-    .target_var = ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target_var,
-    .target = ct_tir_ct_ExprBuilder_tir_ExprTargetOps_target
+const struct tir_ExprTargetOps_vtbl ct_tir_ExprBuilder_tir_ExprTargetOps_vtable = {
+    .set_target = ct_tir_ExprBuilder_tir_ExprTargetOps_set_target,
+    .target_call = ct_tir_ExprBuilder_tir_ExprTargetOps_target_call,
+    .target_mcall = ct_tir_ExprBuilder_tir_ExprTargetOps_target_mcall,
+    .target_var = ct_tir_ExprBuilder_tir_ExprTargetOps_target_var,
+    .target = ct_tir_ExprBuilder_tir_ExprTargetOps_target
 };
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:1399 */
-static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr_kid(void *self, int parent, int kid) {
-    struct tir_ct_ExprBuilder *_self = self;
+static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_kid(void *self, int parent, int kid) {
+    struct tir_ExprBuilder *_self = self;
     struct tir_TbState * st = _self->st;
     if (kid <= 0)     {
         return 0;
@@ -2034,8 +2034,8 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
 }
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:1409 */
-static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr_children(void *self, int eid, int n) {
-    struct tir_ct_ExprBuilder *_self = self;
+static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_children(void *self, int eid, int n) {
+    struct tir_ExprBuilder *_self = self;
     struct tir_TbState * st = _self->st;
     struct tir_ct_StmtBuilder * stmts = _self->stmts;
     struct ast_Arena * ar0 = st->ctx->arena;
@@ -2185,8 +2185,8 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
 }
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:1537 */
-static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr(void *self, int n, int hint) {
-    struct tir_ct_ExprBuilder *_self = self;
+static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr(void *self, int n, int hint) {
+    struct tir_ExprBuilder *_self = self;
     struct tir_TbState * st = _self->st;
     struct tir_ct_TypeBuilder * types = _self->types;
     struct ast_Arena * ar;
@@ -2450,10 +2450,10 @@ static __attribute__((unused)) int ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
     return eid;
 }
 
-const struct tir_ExprBuilderOps_vtbl ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_vtable = {
-    .expr_kid = ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr_kid,
-    .expr_children = ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr_children,
-    .expr = ct_tir_ct_ExprBuilder_tir_ExprBuilderOps_expr
+const struct tir_ExprBuilderOps_vtbl ct_tir_ExprBuilder_tir_ExprBuilderOps_vtable = {
+    .expr_kid = ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_kid,
+    .expr_children = ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_children,
+    .expr = ct_tir_ExprBuilder_tir_ExprBuilderOps_expr
 };
 
 /* selfhost/ct-ast/tir/TBuilder.h.ct:1791 */
@@ -2554,7 +2554,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_attr_de
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_stmt_decl(void *self, int n) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_TbState * st = _self->st;
-    struct tir_ct_ExprBuilder * exprs = _self->exprs;
+    struct tir_ExprBuilder * exprs = _self->exprs;
     struct ast_Arena * ar;
     struct tir_TModule * m;
     int sid;
@@ -2634,7 +2634,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_stmt_de
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtDeclOps_arm_bindings(void *self, int arm) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_TbState * st = _self->st;
-    struct tir_ct_ExprBuilder * exprs = _self->exprs;
+    struct tir_ExprBuilder * exprs = _self->exprs;
     struct ast_Arena * ar;
     struct tir_TModule * m;
     int c;
@@ -2674,7 +2674,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_TbState * st = _self->st;
     struct tir_ct_TypeBuilder * types = _self->types;
-    struct tir_ct_ExprBuilder * exprs = _self->exprs;
+    struct tir_ExprBuilder * exprs = _self->exprs;
     struct tir_BlockBuilder * blocks = _self->blocks;
     struct ast_Arena * ar;
     struct tir_TModule * m;
@@ -2985,7 +2985,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt_if(void *self, int n) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_TbState * st = _self->st;
-    struct tir_ct_ExprBuilder * exprs = _self->exprs;
+    struct tir_ExprBuilder * exprs = _self->exprs;
     struct ast_Arena * ar = st->ctx->arena;
     struct tir_TModule * m = st->m;
     int sid;
@@ -3009,7 +3009,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt_for(void *self, int n) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_TbState * st = _self->st;
-    struct tir_ct_ExprBuilder * exprs = _self->exprs;
+    struct tir_ExprBuilder * exprs = _self->exprs;
     struct ast_Arena * ar = st->ctx->arena;
     struct tir_TModule * m = st->m;
     int sid;
@@ -3061,7 +3061,7 @@ static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt
 static __attribute__((unused)) int ct_tir_ct_StmtBuilder_tir_StmtBuilderOps_stmt_match_arm(void *self, int n) {
     struct tir_ct_StmtBuilder *_self = self;
     struct tir_TbState * st = _self->st;
-    struct tir_ct_ExprBuilder * exprs = _self->exprs;
+    struct tir_ExprBuilder * exprs = _self->exprs;
     struct ast_Arena * ar;
     int sid;
     int saved;
@@ -3219,7 +3219,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_build(void *s
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
     struct tir_ct_TypeBuilder * types = (&_self->types);
-    struct tir_ct_ExprBuilder * exprs = (&_self->exprs);
+    struct tir_ExprBuilder * exprs = (&_self->exprs);
     struct tir_ct_StmtBuilder * stmts = (&_self->stmts);
     struct tir_BlockBuilder * blocks = (&_self->blocks);
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
@@ -3810,7 +3810,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_typedef_d
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_global_decl(void *self, int n) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
-    struct tir_ct_ExprBuilder * exprs = (&_self->exprs);
+    struct tir_ExprBuilder * exprs = (&_self->exprs);
     struct ast_Arena * ar;
     struct tir_TModule * m;
     int decl;

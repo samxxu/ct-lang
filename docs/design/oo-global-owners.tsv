@@ -6,7 +6,7 @@ g_agg	selfhost/ct-ast/grammar/Stmt.h.ct	250	1	ct_StmtAgg	type-spec host
 g_arena	selfhost/ct-ast/ast/Arena.h.ct	177	1	Arena	type-spec host
 g_argtemp	selfhost/ct-ast/emit/EmitWriters.h.ct	525	1	Emitter	type-spec host
 g_assign	selfhost/ct-ast/grammar/Stmt.h.ct	253	1	ct_StmtAssign	type-spec host
-g_atom	selfhost/ct-ast/grammar/Expr.h.ct	355	1	ct_ExprAtom	type-spec host
+g_atom	selfhost/ct-ast/grammar/Expr.h.ct	355	1	ExprAtom	type-spec host
 g_body	selfhost/ct-ast/grammar/Parser.h.ct	242	1	ct_ParseBody	type-spec host
 g_brace	selfhost/ct-ast/grammar/Stmt.h.ct	252	1	ct_StmtBrace	type-spec host
 g_build	selfhost/ct-ast/build/Module.h.ct	347	1	Module	type-spec host
@@ -16,13 +16,13 @@ g_calltail	selfhost/ct-ast/emit/EmitWriters.h.ct	529	1	Emitter	type-spec host
 g_cc	selfhost/ct-ast/build/Module.h.ct	345	1	Module	type-spec host
 g_ce_mem	selfhost/ct-ast/semantics/CheckEntry.h.ct	65	1	CheckOpts	type-spec session
 g_ce_ty	selfhost/ct-ast/semantics/CheckEntry.h.ct	64	1	CheckOpts	type-spec session
-g_chain	selfhost/ct-ast/grammar/Expr.h.ct	357	1	ct_ExprChain	type-spec session
+g_chain	selfhost/ct-ast/grammar/Expr.h.ct	357	1	ExprChain	type-spec session
 g_chk	selfhost/ct-ast/grammar/TypeChk.h.ct	72	1	TypeChk	type-spec row
 g_chk_host	selfhost/ct-ast/grammar/ExprTypes.h.ct	257	1	ExprTypesHost	type-spec host
 g_closure	selfhost/ct-ast/emit/EmitWriters.h.ct	537	1	Emitter	type-spec host
 g_cond	selfhost/ct-ast/emit/EmitWriters.h.ct	522	1	Emitter	type-spec host
 g_control	selfhost/ct-ast/emit/EmitWriters.h.ct	533	1	Emitter	type-spec host
-g_conv	selfhost/ct-ast/grammar/Expr.h.ct	353	1	ct_ExprConvert	type-spec host
+g_conv	selfhost/ct-ast/grammar/Expr.h.ct	353	1	ExprConvert	type-spec host
 g_ct_PkgShaNsRec	selfhost/ct-ast/pkg/PkgStore.h.ct	447	1	ct_PkgShaNsRec	manual (S5.5 REV R3)
 g_ct_PkgStoreNsRec	selfhost/ct-ast/pkg/PkgStore.h.ct	571	1	ct_PkgStoreNsRec	manual (S5.5 REV R3)
 g_ct_TypeInitRewriteNs	selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	46	1	TypeInitRewriteNs	manual (S5.5 REV R3)

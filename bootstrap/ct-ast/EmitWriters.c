@@ -279,11 +279,11 @@ struct grammar_ExprOptionalHost;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprTypesHost;
 struct grammar_ct_ExprTemplate;
-struct grammar_ct_ExprConvert;
+struct grammar_ExprConvert;
 struct grammar_ct_ExprScan;
-struct grammar_ct_ExprAtom;
+struct grammar_ExprAtom;
 struct grammar_ct_ExprPostfix;
-struct grammar_ct_ExprChain;
+struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
@@ -432,28 +432,28 @@ struct grammar_ParserScratch;
 struct grammar_ParseSlices;
 struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
-struct emit_ct_EmitWritersNs;
+struct emit_EmitWritersNs;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
-struct emit_ct_EmitHoist;
+struct emit_EmitHoist;
 struct emit_EmitCond;
-struct emit_ct_EmitInit;
+struct emit_EmitInit;
 struct emit_EmitExpr;
 struct emit_EmitArgTemp;
-struct emit_ct_EmitInline;
+struct emit_EmitInline;
 struct emit_EmitExprKind;
 struct emit_EmitCall;
 struct emit_EmitCallTail;
-struct emit_ct_EmitTry;
-struct emit_ct_EmitStmtDecl;
-struct emit_ct_EmitFunc;
+struct emit_EmitTry;
+struct emit_EmitStmtDecl;
+struct emit_EmitFunc;
 struct emit_EmitControl;
-struct emit_ct_EmitStmtMisc;
-struct emit_ct_EmitMatch;
-struct emit_ct_EmitRecipe;
+struct emit_EmitStmtMisc;
+struct emit_EmitMatch;
+struct emit_EmitRecipe;
 struct emit_ct_EmitClosure;
-struct emit_ct_EmitNode;
-struct emit_ct_EmitSupport;
+struct emit_EmitNode;
+struct emit_EmitSupport;
 struct emit_EmitSlices;
 struct emit_DeclWriter;
 struct emit_ShellWriter;
@@ -551,7 +551,7 @@ struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_TbState;
 struct tir_ct_TypeBuilder;
-struct tir_ct_ExprBuilder;
+struct tir_ExprBuilder;
 struct tir_ct_StmtBuilder;
 struct tir_BlockBuilder;
 struct tir_TBuilder;
@@ -670,25 +670,25 @@ struct pkg_ct_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-const struct emit_EmitHoistOps_vtbl ct_emit_ct_EmitHoist_emit_EmitHoistOps_vtable;
+const struct emit_EmitHoistOps_vtbl ct_emit_EmitHoist_emit_EmitHoistOps_vtable;
 const struct emit_EmitCondOps_vtbl ct_emit_EmitCond_emit_EmitCondOps_vtable;
-const struct emit_EmitInitOps_vtbl ct_emit_ct_EmitInit_emit_EmitInitOps_vtable;
+const struct emit_EmitInitOps_vtbl ct_emit_EmitInit_emit_EmitInitOps_vtable;
 const struct emit_EmitExprOps_vtbl ct_emit_EmitExpr_emit_EmitExprOps_vtable;
 const struct emit_EmitArgTempOps_vtbl ct_emit_EmitArgTemp_emit_EmitArgTempOps_vtable;
-const struct emit_EmitInlineOps_vtbl ct_emit_ct_EmitInline_emit_EmitInlineOps_vtable;
+const struct emit_EmitInlineOps_vtbl ct_emit_EmitInline_emit_EmitInlineOps_vtable;
 const struct emit_EmitExprKindOps_vtbl ct_emit_EmitExprKind_emit_EmitExprKindOps_vtable;
 const struct emit_EmitCallOps_vtbl ct_emit_EmitCall_emit_EmitCallOps_vtable;
 const struct emit_EmitCallTailOps_vtbl ct_emit_EmitCallTail_emit_EmitCallTailOps_vtable;
-const struct emit_EmitTryOps_vtbl ct_emit_ct_EmitTry_emit_EmitTryOps_vtable;
-const struct emit_EmitStmtDeclOps_vtbl ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_vtable;
-const struct emit_EmitFuncOps_vtbl ct_emit_ct_EmitFunc_emit_EmitFuncOps_vtable;
+const struct emit_EmitTryOps_vtbl ct_emit_EmitTry_emit_EmitTryOps_vtable;
+const struct emit_EmitStmtDeclOps_vtbl ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_vtable;
+const struct emit_EmitFuncOps_vtbl ct_emit_EmitFunc_emit_EmitFuncOps_vtable;
 const struct emit_EmitControlOps_vtbl ct_emit_EmitControl_emit_EmitControlOps_vtable;
-const struct emit_EmitStmtMiscOps_vtbl ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_vtable;
-const struct emit_EmitMatchOps_vtbl ct_emit_ct_EmitMatch_emit_EmitMatchOps_vtable;
-const struct emit_EmitRecipeOps_vtbl ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_vtable;
+const struct emit_EmitStmtMiscOps_vtbl ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_vtable;
+const struct emit_EmitMatchOps_vtbl ct_emit_EmitMatch_emit_EmitMatchOps_vtable;
+const struct emit_EmitRecipeOps_vtbl ct_emit_EmitRecipe_emit_EmitRecipeOps_vtable;
 const struct emit_EmitClosureOps_vtbl ct_emit_ct_EmitClosure_emit_EmitClosureOps_vtable;
-const struct emit_EmitNodeOps_vtbl ct_emit_ct_EmitNode_emit_EmitNodeOps_vtable;
-const struct emit_EmitSupportOps_vtbl ct_emit_ct_EmitSupport_emit_EmitSupportOps_vtable;
+const struct emit_EmitNodeOps_vtbl ct_emit_EmitNode_emit_EmitNodeOps_vtable;
+const struct emit_EmitSupportOps_vtbl ct_emit_EmitSupport_emit_EmitSupportOps_vtable;
 const struct emit_EmitBufOps_vtbl ct_emit_EmitBuf_emit_EmitBufOps_vtable;
 
 static __attribute__((unused)) int ct_oh_emit_expr(void *, int);
@@ -723,38 +723,38 @@ int ct_emit_Emitter_emit_type_name_dims(struct emit_Emitter *, const char * type
 int ct_emit_Emitter_ensure_reach(struct emit_Emitter *, int need);
 int ct_emit_Emitter_hoist_rvalue(struct emit_Emitter *, int n);
 int ct_emit_Emitter_node_mentions(struct emit_Emitter *, int n, const char * name);
-int ct_emit_ct_EmitWritersNs_cond_ctype_rank(const char * t);
-int ct_emit_ct_EmitWritersNs_em_cast_target_non_scalar(const char * t);
-int ct_emit_ct_EmitWritersNs_emit_find_group(const char * enc, int gi, const char * * start, const char * * end);
-const char * ct_emit_ct_EmitWritersNs_path_base_ptr(const char * p);
-int ct_emit_ct_EmitWritersNs_em_cast_operand_primary(int n);
-int ct_emit_ct_EmitWritersNs_em_cast_write(struct emit_Emitter * ct_host, int n, int tight);
-int ct_emit_ct_EmitWritersNs_em_postfix_base(struct emit_Emitter * ct_host, int a);
+int ct_emit_EmitWritersNs_cond_ctype_rank(const char * t);
+int ct_emit_EmitWritersNs_em_cast_target_non_scalar(const char * t);
+int ct_emit_EmitWritersNs_emit_find_group(const char * enc, int gi, const char * * start, const char * * end);
+const char * ct_emit_EmitWritersNs_path_base_ptr(const char * p);
+int ct_emit_EmitWritersNs_em_cast_operand_primary(int n);
+int ct_emit_EmitWritersNs_em_cast_write(struct emit_Emitter * ct_host, int n, int tight);
+int ct_emit_EmitWritersNs_em_postfix_base(struct emit_Emitter * ct_host, int a);
 static struct emit_EmitSlices emit_g_slices;
-static struct emit_ct_EmitHoist emit_g_hoist = { .__emit_emithoistops_vptr = &ct_emit_ct_EmitHoist_emit_EmitHoistOps_vtable };
+static struct emit_EmitHoist emit_g_hoist = { .__emit_emithoistops_vptr = &ct_emit_EmitHoist_emit_EmitHoistOps_vtable };
 static struct emit_EmitCond emit_g_cond = { .__emit_emitcondops_vptr = &ct_emit_EmitCond_emit_EmitCondOps_vtable };
-static struct emit_ct_EmitInit emit_g_init = { .__emit_emitinitops_vptr = &ct_emit_ct_EmitInit_emit_EmitInitOps_vtable };
+static struct emit_EmitInit emit_g_init = { .__emit_emitinitops_vptr = &ct_emit_EmitInit_emit_EmitInitOps_vtable };
 static struct emit_EmitExpr emit_g_expr = { .__emit_emitexprops_vptr = &ct_emit_EmitExpr_emit_EmitExprOps_vtable };
 static struct emit_EmitArgTemp emit_g_argtemp = { .__emit_emitargtempops_vptr = &ct_emit_EmitArgTemp_emit_EmitArgTempOps_vtable };
-static struct emit_ct_EmitInline emit_g_inl = { .__emit_emitinlineops_vptr = &ct_emit_ct_EmitInline_emit_EmitInlineOps_vtable };
+static struct emit_EmitInline emit_g_inl = { .__emit_emitinlineops_vptr = &ct_emit_EmitInline_emit_EmitInlineOps_vtable };
 static struct emit_EmitExprKind emit_g_exprkind = { .__emit_emitexprkindops_vptr = &ct_emit_EmitExprKind_emit_EmitExprKindOps_vtable };
 static struct emit_EmitCall emit_g_call = { .__emit_emitcallops_vptr = &ct_emit_EmitCall_emit_EmitCallOps_vtable };
 static struct emit_EmitCallTail emit_g_calltail = { .__emit_emitcalltailops_vptr = &ct_emit_EmitCallTail_emit_EmitCallTailOps_vtable };
-static struct emit_ct_EmitTry emit_g_try = { .__emit_emittryops_vptr = &ct_emit_ct_EmitTry_emit_EmitTryOps_vtable };
-static struct emit_ct_EmitStmtDecl emit_g_stmtdecl = { .__emit_emitstmtdeclops_vptr = &ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_vtable };
-static struct emit_ct_EmitFunc emit_g_func = { .__emit_emitfuncops_vptr = &ct_emit_ct_EmitFunc_emit_EmitFuncOps_vtable };
+static struct emit_EmitTry emit_g_try = { .__emit_emittryops_vptr = &ct_emit_EmitTry_emit_EmitTryOps_vtable };
+static struct emit_EmitStmtDecl emit_g_stmtdecl = { .__emit_emitstmtdeclops_vptr = &ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_vtable };
+static struct emit_EmitFunc emit_g_func = { .__emit_emitfuncops_vptr = &ct_emit_EmitFunc_emit_EmitFuncOps_vtable };
 static struct emit_EmitControl emit_g_control = { .__emit_emitcontrolops_vptr = &ct_emit_EmitControl_emit_EmitControlOps_vtable };
-static struct emit_ct_EmitStmtMisc emit_g_misc = { .__emit_emitstmtmiscops_vptr = &ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_vtable };
-static struct emit_ct_EmitMatch emit_g_match = { .__emit_emitmatchops_vptr = &ct_emit_ct_EmitMatch_emit_EmitMatchOps_vtable };
-static struct emit_ct_EmitRecipe emit_g_recipe = { .__emit_emitrecipeops_vptr = &ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_vtable };
+static struct emit_EmitStmtMisc emit_g_misc = { .__emit_emitstmtmiscops_vptr = &ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_vtable };
+static struct emit_EmitMatch emit_g_match = { .__emit_emitmatchops_vptr = &ct_emit_EmitMatch_emit_EmitMatchOps_vtable };
+static struct emit_EmitRecipe emit_g_recipe = { .__emit_emitrecipeops_vptr = &ct_emit_EmitRecipe_emit_EmitRecipeOps_vtable };
 static struct emit_ct_EmitClosure emit_g_closure = { .__emit_emitclosureops_vptr = &ct_emit_ct_EmitClosure_emit_EmitClosureOps_vtable };
-static struct emit_ct_EmitNode emit_g_node = { .__emit_emitnodeops_vptr = &ct_emit_ct_EmitNode_emit_EmitNodeOps_vtable };
-static struct emit_ct_EmitSupport emit_g_support = { .__emit_emitsupportops_vptr = &ct_emit_ct_EmitSupport_emit_EmitSupportOps_vtable };
+static struct emit_EmitNode emit_g_node = { .__emit_emitnodeops_vptr = &ct_emit_EmitNode_emit_EmitNodeOps_vtable };
+static struct emit_EmitSupport emit_g_support = { .__emit_emitsupportops_vptr = &ct_emit_EmitSupport_emit_EmitSupportOps_vtable };
 static struct semantics_ct_OwnHost emit_g_own_host;
 int (*emit_g_body_hook)(const char *, void *, int, int, int *, int);
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1462 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_ensure_hoist_capacity(void *self, int need) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_ensure_hoist_capacity(void *self, int need) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int cap;
@@ -783,8 +783,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_ensure_hoist_capacity(void *se
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1480 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_ensure_into_capacity(void *self, int need) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_ensure_into_capacity(void *self, int need) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int cap;
@@ -813,8 +813,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_ensure_into_capacity(void *sel
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1498 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_ensure_stmt_hoist_capacity(void *self, int need) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_ensure_stmt_hoist_capacity(void *self, int need) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int cap;
@@ -843,8 +843,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_ensure_stmt_hoist_capacity(voi
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1517 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_stmt_hoist_add(void *self, int n) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_stmt_hoist_add(void *self, int n) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     if (emit_g_slices.hoist->__emit_emithoistops_vptr->ensure_stmt_hoist_capacity(emit_g_slices.hoist, (ct_host->hoist.nstmt_hoists + 1)) != 0)     {
@@ -856,8 +856,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_stmt_hoist_add(void *self, int
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1531 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_root_ok(void *self, int lvl, int root) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_root_ok(void *self, int lvl, int root) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     int ok = 0;
     (void)(ct_host);
@@ -888,8 +888,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_root_ok(void *s
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1570 */
-static const char * ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_ctype(void *self, int hn) {
-    struct emit_ct_EmitHoist *_self = self;
+static const char * ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_ctype(void *self, int hn) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int f;
@@ -914,8 +914,8 @@ static const char * ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_ctype(
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1592 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_is_pointer(void *self, int hn) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_is_pointer(void *self, int hn) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     const char * ty;
     size_t n;
@@ -935,8 +935,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_is_pointer(void
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1610 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_chain_pointer_receiver(void *self, int n, int * chain, int nc) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_chain_pointer_receiver(void *self, int n, int * chain, int nc) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     int i;
     int aux;
@@ -961,8 +961,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_chain_pointer_receiver(v
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1630 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_order_unstable(void *self, int n) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_order_unstable(void *self, int n) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     int k;
     (void)(ct_host);
@@ -986,8 +986,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_order_unstable(void *sel
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1653 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_cond_receiver_check(void *self, int n) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_cond_receiver_check(void *self, int n) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     int k;
     int root;
@@ -1036,8 +1036,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_cond_receiver_check(void *self
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1710 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_now(void *self, int n, int ind) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_now(void *self, int n, int ind) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     int lvl;
     int root;
@@ -1114,8 +1114,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_now(void *self,
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1774 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_stmt_scan(void *self, int n) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_stmt_scan(void *self, int n) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int k;
@@ -1197,8 +1197,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_stmt_scan(void *self, in
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1841 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_expr_unstable(void *self, int n) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_expr_unstable(void *self, int n) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int k;
@@ -1223,8 +1223,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_expr_unstable(void *self, int 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1859 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_rvalue(void *self, int n) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_rvalue(void *self, int n) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int saved;
@@ -1249,8 +1249,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_rvalue(void *self, int n
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1885 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_scan(void *self, int n, int top) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_scan(void *self, int n, int top) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int seen = 0;
@@ -1258,8 +1258,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_scan(void *self, int n, 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1892 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_scan_seen(void *self, int n, int top, int * seen) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_scan_seen(void *self, int n, int top, int * seen) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int root;
@@ -1421,8 +1421,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_scan_seen(void *self, in
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2075 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_emit_hoists(void *self, int ind) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_emit_hoists(void *self, int ind) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int i;
@@ -1510,8 +1510,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_emit_hoists(void *self, int in
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2166 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_expr(void *self, int n, int ind) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_expr(void *self, int n, int ind) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     if (n < 0)     {
@@ -1530,8 +1530,8 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_expr(void *self, int n, 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2187 */
-static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_em_hoist_matches(void *self, int n, int ind) {
-    struct emit_ct_EmitHoist *_self = self;
+static int ct_emit_EmitHoist_emit_EmitHoistOps_em_hoist_matches(void *self, int n, int ind) {
+    struct emit_EmitHoist *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int a;
@@ -1567,26 +1567,26 @@ static int ct_emit_ct_EmitHoist_emit_EmitHoistOps_em_hoist_matches(void *self, i
     return 0;
 }
 
-const struct emit_EmitHoistOps_vtbl ct_emit_ct_EmitHoist_emit_EmitHoistOps_vtable = {
-    .ensure_hoist_capacity = ct_emit_ct_EmitHoist_emit_EmitHoistOps_ensure_hoist_capacity,
-    .ensure_into_capacity = ct_emit_ct_EmitHoist_emit_EmitHoistOps_ensure_into_capacity,
-    .ensure_stmt_hoist_capacity = ct_emit_ct_EmitHoist_emit_EmitHoistOps_ensure_stmt_hoist_capacity,
-    .stmt_hoist_add = ct_emit_ct_EmitHoist_emit_EmitHoistOps_stmt_hoist_add,
-    .hoist_receiver_root_ok = ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_root_ok,
-    .hoist_receiver_ctype = ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_ctype,
-    .hoist_receiver_is_pointer = ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_is_pointer,
-    .hoist_chain_pointer_receiver = ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_chain_pointer_receiver,
-    .hoist_order_unstable = ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_order_unstable,
-    .cond_receiver_check = ct_emit_ct_EmitHoist_emit_EmitHoistOps_cond_receiver_check,
-    .hoist_receiver_now = ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_receiver_now,
-    .hoist_stmt_scan = ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_stmt_scan,
-    .expr_unstable = ct_emit_ct_EmitHoist_emit_EmitHoistOps_expr_unstable,
-    .hoist_rvalue = ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_rvalue,
-    .hoist_scan = ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_scan,
-    .hoist_scan_seen = ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_scan_seen,
-    .emit_hoists = ct_emit_ct_EmitHoist_emit_EmitHoistOps_emit_hoists,
-    .hoist_expr = ct_emit_ct_EmitHoist_emit_EmitHoistOps_hoist_expr,
-    .em_hoist_matches = ct_emit_ct_EmitHoist_emit_EmitHoistOps_em_hoist_matches
+const struct emit_EmitHoistOps_vtbl ct_emit_EmitHoist_emit_EmitHoistOps_vtable = {
+    .ensure_hoist_capacity = ct_emit_EmitHoist_emit_EmitHoistOps_ensure_hoist_capacity,
+    .ensure_into_capacity = ct_emit_EmitHoist_emit_EmitHoistOps_ensure_into_capacity,
+    .ensure_stmt_hoist_capacity = ct_emit_EmitHoist_emit_EmitHoistOps_ensure_stmt_hoist_capacity,
+    .stmt_hoist_add = ct_emit_EmitHoist_emit_EmitHoistOps_stmt_hoist_add,
+    .hoist_receiver_root_ok = ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_root_ok,
+    .hoist_receiver_ctype = ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_ctype,
+    .hoist_receiver_is_pointer = ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_is_pointer,
+    .hoist_chain_pointer_receiver = ct_emit_EmitHoist_emit_EmitHoistOps_hoist_chain_pointer_receiver,
+    .hoist_order_unstable = ct_emit_EmitHoist_emit_EmitHoistOps_hoist_order_unstable,
+    .cond_receiver_check = ct_emit_EmitHoist_emit_EmitHoistOps_cond_receiver_check,
+    .hoist_receiver_now = ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_now,
+    .hoist_stmt_scan = ct_emit_EmitHoist_emit_EmitHoistOps_hoist_stmt_scan,
+    .expr_unstable = ct_emit_EmitHoist_emit_EmitHoistOps_expr_unstable,
+    .hoist_rvalue = ct_emit_EmitHoist_emit_EmitHoistOps_hoist_rvalue,
+    .hoist_scan = ct_emit_EmitHoist_emit_EmitHoistOps_hoist_scan,
+    .hoist_scan_seen = ct_emit_EmitHoist_emit_EmitHoistOps_hoist_scan_seen,
+    .emit_hoists = ct_emit_EmitHoist_emit_EmitHoistOps_emit_hoists,
+    .hoist_expr = ct_emit_EmitHoist_emit_EmitHoistOps_hoist_expr,
+    .em_hoist_matches = ct_emit_EmitHoist_emit_EmitHoistOps_em_hoist_matches
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2223 */
@@ -1713,8 +1713,8 @@ static const char * ct_emit_EmitCond_emit_EmitCondOps_cond_result_ctype(void *se
         ta = emit_g_slices.cond->__emit_emitcondops_vptr->cond_result_ctype(emit_g_slices.cond, (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
         tb = emit_g_slices.cond->__emit_emitcondops_vptr->cond_result_ctype(emit_g_slices.cond, (*ct_ast_Arena_node(ct_host->env.arena, n)).b);
         if ((ta && tb))         {
-            int ra = ct_emit_ct_EmitWritersNs_cond_ctype_rank(ta);
-            int rb = ct_emit_ct_EmitWritersNs_cond_ctype_rank(tb);
+            int ra = ct_emit_EmitWritersNs_cond_ctype_rank(ta);
+            int rb = ct_emit_EmitWritersNs_cond_ctype_rank(tb);
             if (((ra == rb) && (strcmp(ta, tb) != 0)))             {
                 return 0;
             }
@@ -1726,8 +1726,8 @@ static const char * ct_emit_EmitCond_emit_EmitCondOps_cond_result_ctype(void *se
         ta = emit_g_slices.cond->__emit_emitcondops_vptr->cond_result_ctype(emit_g_slices.cond, (*ct_ast_Arena_node(ct_host->env.arena, n)).b);
         tb = emit_g_slices.cond->__emit_emitcondops_vptr->cond_result_ctype(emit_g_slices.cond, (*ct_ast_Arena_node(ct_host->env.arena, n)).c);
         if ((ta && tb))         {
-            int ra = ct_emit_ct_EmitWritersNs_cond_ctype_rank(ta);
-            int rb = ct_emit_ct_EmitWritersNs_cond_ctype_rank(tb);
+            int ra = ct_emit_EmitWritersNs_cond_ctype_rank(ta);
+            int rb = ct_emit_EmitWritersNs_cond_ctype_rank(tb);
             if (((ra == rb) && (strcmp(ta, tb) != 0)))             {
                 return 0;
             }
@@ -2032,8 +2032,8 @@ const struct emit_EmitCondOps_vtbl ct_emit_EmitCond_emit_EmitCondOps_vtable = {
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2587 */
-static int ct_emit_ct_EmitInit_emit_EmitInitOps_sb_rewrite_init(void *self, const char * t, int len, int si) {
-    struct emit_ct_EmitInit *_self = self;
+static int ct_emit_EmitInit_emit_EmitInitOps_sb_rewrite_init(void *self, const char * t, int len, int si) {
+    struct emit_EmitInit *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int starts[64];
@@ -2282,8 +2282,8 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_sb_rewrite_init(void *self, cons
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2776 */
-static int ct_emit_ct_EmitInit_emit_EmitInitOps_emit_raw_init(void *self, int raw, const char * type, const char * dims, int assign) {
-    struct emit_ct_EmitInit *_self = self;
+static int ct_emit_EmitInit_emit_EmitInitOps_emit_raw_init(void *self, int raw, const char * type, const char * dims, int assign) {
+    struct emit_EmitInit *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     const char * t;
@@ -2369,8 +2369,8 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_emit_raw_init(void *self, int ra
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2853 */
-static int ct_emit_ct_EmitInit_emit_EmitInitOps_emit_range_init(void *self, int n) {
-    struct emit_ct_EmitInit *_self = self;
+static int ct_emit_EmitInit_emit_EmitInitOps_emit_range_init(void *self, int n) {
+    struct emit_EmitInit *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     long k;
@@ -2415,8 +2415,8 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_emit_range_init(void *self, int 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2884 */
-static int ct_emit_ct_EmitInit_emit_EmitInitOps_emit_brace_init(void *self, int n) {
-    struct emit_ct_EmitInit *_self = self;
+static int ct_emit_EmitInit_emit_EmitInitOps_emit_brace_init(void *self, int n) {
+    struct emit_EmitInit *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int e;
@@ -2445,8 +2445,8 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_emit_brace_init(void *self, int 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2907 */
-static int ct_emit_ct_EmitInit_emit_EmitInitOps_emit_map_brace_init(void *self, int n) {
-    struct emit_ct_EmitInit *_self = self;
+static int ct_emit_EmitInit_emit_EmitInitOps_emit_map_brace_init(void *self, int n) {
+    struct emit_EmitInit *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int it;
@@ -2480,12 +2480,12 @@ static int ct_emit_ct_EmitInit_emit_EmitInitOps_emit_map_brace_init(void *self, 
     return 0;
 }
 
-const struct emit_EmitInitOps_vtbl ct_emit_ct_EmitInit_emit_EmitInitOps_vtable = {
-    .sb_rewrite_init = ct_emit_ct_EmitInit_emit_EmitInitOps_sb_rewrite_init,
-    .emit_raw_init = ct_emit_ct_EmitInit_emit_EmitInitOps_emit_raw_init,
-    .emit_range_init = ct_emit_ct_EmitInit_emit_EmitInitOps_emit_range_init,
-    .emit_brace_init = ct_emit_ct_EmitInit_emit_EmitInitOps_emit_brace_init,
-    .emit_map_brace_init = ct_emit_ct_EmitInit_emit_EmitInitOps_emit_map_brace_init
+const struct emit_EmitInitOps_vtbl ct_emit_EmitInit_emit_EmitInitOps_vtable = {
+    .sb_rewrite_init = ct_emit_EmitInit_emit_EmitInitOps_sb_rewrite_init,
+    .emit_raw_init = ct_emit_EmitInit_emit_EmitInitOps_emit_raw_init,
+    .emit_range_init = ct_emit_EmitInit_emit_EmitInitOps_emit_range_init,
+    .emit_brace_init = ct_emit_EmitInit_emit_EmitInitOps_emit_brace_init,
+    .emit_map_brace_init = ct_emit_EmitInit_emit_EmitInitOps_emit_map_brace_init
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2937 */
@@ -3543,8 +3543,8 @@ const struct emit_EmitArgTempOps_vtbl ct_emit_EmitArgTemp_emit_EmitArgTempOps_vt
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3704 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_emit_field(void *self, int n, int ind) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_emit_field(void *self, int n, int ind) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int nk;
@@ -3809,8 +3809,8 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_emit_field(void *self, int n
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3805 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_emit_inline(void *self, int n) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_emit_inline(void *self, int n) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int nk;
@@ -4078,8 +4078,8 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_emit_inline(void *self, int 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3919 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_field_field_union(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_em_field_field_union(void *self, int n, int ind, int nk) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -4099,8 +4099,8 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_field_field_union(void *s
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3938 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_field_fields(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_em_field_fields(void *self, int n, int ind, int nk) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(ind);
@@ -4140,8 +4140,8 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_field_fields(void *self, 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3974 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_assign(void *self, int n, int nk) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_assign(void *self, int n, int nk) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -4205,8 +4205,8 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_assign(void *self,
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3998 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_bin_comma(void *self, int n, int nk) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_bin_comma(void *self, int n, int nk) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -4223,8 +4223,8 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_bin_comma(void *se
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4012 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_decl_field(void *self, int n, int nk) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_decl_field(void *self, int n, int nk) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     if (((nk == N_DECL) && (ct_semantics_OwnDecl_sb_struct_decl_check(ct_emit_own_host(), n) != 0)))     {
@@ -4303,8 +4303,8 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_decl_field(void *s
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4089 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_decls(void *self, int n, int nk) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_decls(void *self, int n, int nk) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -4364,8 +4364,8 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_decls(void *self, 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4137 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_expr(void *self, int n, int nk) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_expr(void *self, int n, int nk) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -4376,8 +4376,8 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_expr(void *self, i
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4151 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_field_bitfield(void *self, int n, int nk) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_field_bitfield(void *self, int n, int nk) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -4396,8 +4396,8 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_field_bitfield(voi
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4166 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_post(void *self, int n, int nk) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_post(void *self, int n, int nk) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -4409,8 +4409,8 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_post(void *self, i
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4177 */
-static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_try(void *self, int n, int nk) {
-    struct emit_ct_EmitInline *_self = self;
+static int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_try(void *self, int n, int nk) {
+    struct emit_EmitInline *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -4423,19 +4423,19 @@ static int ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_try(void *self, in
     return r;
 }
 
-const struct emit_EmitInlineOps_vtbl ct_emit_ct_EmitInline_emit_EmitInlineOps_vtable = {
-    .emit_field = ct_emit_ct_EmitInline_emit_EmitInlineOps_emit_field,
-    .emit_inline = ct_emit_ct_EmitInline_emit_EmitInlineOps_emit_inline,
-    .em_field_field_union = ct_emit_ct_EmitInline_emit_EmitInlineOps_em_field_field_union,
-    .em_field_fields = ct_emit_ct_EmitInline_emit_EmitInlineOps_em_field_fields,
-    .em_inline_assign = ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_assign,
-    .em_inline_bin_comma = ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_bin_comma,
-    .em_inline_decl_field = ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_decl_field,
-    .em_inline_decls = ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_decls,
-    .em_inline_expr = ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_expr,
-    .em_inline_field_bitfield = ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_field_bitfield,
-    .em_inline_post = ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_post,
-    .em_inline_try = ct_emit_ct_EmitInline_emit_EmitInlineOps_em_inline_try
+const struct emit_EmitInlineOps_vtbl ct_emit_EmitInline_emit_EmitInlineOps_vtable = {
+    .emit_field = ct_emit_EmitInline_emit_EmitInlineOps_emit_field,
+    .emit_inline = ct_emit_EmitInline_emit_EmitInlineOps_emit_inline,
+    .em_field_field_union = ct_emit_EmitInline_emit_EmitInlineOps_em_field_field_union,
+    .em_field_fields = ct_emit_EmitInline_emit_EmitInlineOps_em_field_fields,
+    .em_inline_assign = ct_emit_EmitInline_emit_EmitInlineOps_em_inline_assign,
+    .em_inline_bin_comma = ct_emit_EmitInline_emit_EmitInlineOps_em_inline_bin_comma,
+    .em_inline_decl_field = ct_emit_EmitInline_emit_EmitInlineOps_em_inline_decl_field,
+    .em_inline_decls = ct_emit_EmitInline_emit_EmitInlineOps_em_inline_decls,
+    .em_inline_expr = ct_emit_EmitInline_emit_EmitInlineOps_em_inline_expr,
+    .em_inline_field_bitfield = ct_emit_EmitInline_emit_EmitInlineOps_em_inline_field_bitfield,
+    .em_inline_post = ct_emit_EmitInline_emit_EmitInlineOps_em_inline_post,
+    .em_inline_try = ct_emit_EmitInline_emit_EmitInlineOps_em_inline_try
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4264 */
@@ -4523,7 +4523,7 @@ static int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_arrow(void *self, i
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
-    if (ct_emit_ct_EmitWritersNs_em_postfix_base(ct_host, (*ct_ast_Arena_node(ct_host->env.arena, n)).a) != 0)     {
+    if (ct_emit_EmitWritersNs_em_postfix_base(ct_host, (*ct_ast_Arena_node(ct_host->env.arena, n)).a) != 0)     {
         return (-1);
     }
     fprintf(ct_host->env.out, "->%s", (*ct_ast_Arena_node(ct_host->env.arena, n)).text2);
@@ -4803,7 +4803,7 @@ static int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_cast(void *self, in
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
-    return ct_emit_ct_EmitWritersNs_em_cast_write(ct_host, n, 0);
+    return ct_emit_EmitWritersNs_em_cast_write(ct_host, n, 0);
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4515 */
@@ -4846,7 +4846,7 @@ static int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_index(void *self, i
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
-    if (ct_emit_ct_EmitWritersNs_em_postfix_base(ct_host, (*ct_ast_Arena_node(ct_host->env.arena, n)).a) != 0)     {
+    if (ct_emit_EmitWritersNs_em_postfix_base(ct_host, (*ct_ast_Arena_node(ct_host->env.arena, n)).a) != 0)     {
         return (-1);
     }
     fputs("[", ct_host->env.out);
@@ -4909,7 +4909,7 @@ static int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_member(void *self, 
     (void)(nk);
     int a = (*ct_ast_Arena_node(ct_host->env.arena, n)).a;
     int self_arrow = (((ct_symbols_Symbols_ctx(ct_host->env.sym)->self_mode && (a >= 0)) && ((*ct_ast_Arena_node(ct_host->env.arena, a)).kind == N_VAR)) && (strcmp((*ct_ast_Arena_node(ct_host->env.arena, a)).text2, "self") == 0));
-    if (ct_emit_ct_EmitWritersNs_em_postfix_base(ct_host, a) != 0)     {
+    if (ct_emit_EmitWritersNs_em_postfix_base(ct_host, a) != 0)     {
         return (-1);
     }
     fprintf(ct_host->env.out, "%s%s", (self_arrow ? "->" : "."), (*ct_ast_Arena_node(ct_host->env.arena, n)).text2);
@@ -5235,7 +5235,7 @@ static int ct_emit_EmitCall_emit_EmitCallOps_em_expr_call(void *self, int n, int
     }
     else     {
         if ((*ct_ast_Arena_node(ct_host->env.arena, n)).aux == 2)         {
-            if (ct_emit_ct_EmitWritersNs_em_postfix_base(ct_host, (*ct_ast_Arena_node(ct_host->env.arena, n)).b) != 0)             {
+            if (ct_emit_EmitWritersNs_em_postfix_base(ct_host, (*ct_ast_Arena_node(ct_host->env.arena, n)).b) != 0)             {
                 return (-1);
             }
             fputs("(", ct_host->env.out);
@@ -5521,8 +5521,8 @@ static int ct_emit_EmitCall_emit_EmitCallOps_em_mc_aux12(void *self, int n) {
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s'; import a mapping unit with ""a 'map binding' for this pair, import a mapping trait that ""declares 'as', or add an inherent 'as' method", rt, tg));
     }
     if (cand2 >= 0)     {
-        const char * p1 = ct_emit_ct_EmitWritersNs_path_base_ptr((*ct_host->maps.maps)[cand].path);
-        const char * p2 = ct_emit_ct_EmitWritersNs_path_base_ptr((*ct_host->maps.maps)[cand2].path);
+        const char * p1 = ct_emit_EmitWritersNs_path_base_ptr((*ct_host->maps.maps)[cand].path);
+        const char * p2 = ct_emit_EmitWritersNs_path_base_ptr((*ct_host->maps.maps)[cand2].path);
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("ambiguous map binding for '%s' -> '%s': %s and %s; exactly one imported binding may serve a pair", rt, tg, p1, p2));
     }
     return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, (&(*ct_host->maps.maps)[cand]), (&(*ct_host->maps.maps)[cand].b[0]), (*ct_ast_Arena_node(ct_host->env.arena, n)).a, (-1), n);
@@ -6143,8 +6143,8 @@ const struct emit_EmitCallTailOps_vtbl ct_emit_EmitCallTail_emit_EmitCallTailOps
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5676 */
-static int ct_emit_ct_EmitTry_emit_EmitTryOps_em_expr_try(void *self, int n, int nk) {
-    struct emit_ct_EmitTry *_self = self;
+static int ct_emit_EmitTry_emit_EmitTryOps_em_expr_try(void *self, int n, int nk) {
+    struct emit_EmitTry *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -6328,8 +6328,8 @@ static int ct_emit_ct_EmitTry_emit_EmitTryOps_em_expr_try(void *self, int n, int
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5850 */
-static int ct_emit_ct_EmitTry_emit_EmitTryOps_em_try_stmts(void *self, int n, int ind, char * out, int cap) {
-    struct emit_ct_EmitTry *_self = self;
+static int ct_emit_EmitTry_emit_EmitTryOps_em_try_stmts(void *self, int n, int ind, char * out, int cap) {
+    struct emit_EmitTry *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     ct_semantics_OwnDecl_sb_value_drop_suppress_place(ct_emit_own_host(), (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
@@ -6504,14 +6504,14 @@ static int ct_emit_ct_EmitTry_emit_EmitTryOps_em_try_stmts(void *self, int n, in
     return 0;
 }
 
-const struct emit_EmitTryOps_vtbl ct_emit_ct_EmitTry_emit_EmitTryOps_vtable = {
-    .em_expr_try = ct_emit_ct_EmitTry_emit_EmitTryOps_em_expr_try,
-    .em_try_stmts = ct_emit_ct_EmitTry_emit_EmitTryOps_em_try_stmts
+const struct emit_EmitTryOps_vtbl ct_emit_EmitTry_emit_EmitTryOps_vtable = {
+    .em_expr_try = ct_emit_EmitTry_emit_EmitTryOps_em_expr_try,
+    .em_try_stmts = ct_emit_EmitTry_emit_EmitTryOps_em_try_stmts
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6004 */
-static int ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decl(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtDecl *_self = self;
+static int ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decl(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtDecl *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -6620,8 +6620,8 @@ static int ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decl(void *self,
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6115 */
-static int ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decls(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtDecl *_self = self;
+static int ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decls(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtDecl *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -6683,8 +6683,8 @@ static int ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decls(void *self
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6180 */
-static int ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_emit_decl_chain(void *self, int n, int ind) {
-    struct emit_ct_EmitStmtDecl *_self = self;
+static int ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_emit_decl_chain(void *self, int n, int ind) {
+    struct emit_EmitStmtDecl *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int q;
@@ -6699,15 +6699,15 @@ static int ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_emit_decl_chain(void *se
     return 0;
 }
 
-const struct emit_EmitStmtDeclOps_vtbl ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_vtable = {
-    .em_node_decl = ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decl,
-    .em_node_decls = ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decls,
-    .emit_decl_chain = ct_emit_ct_EmitStmtDecl_emit_EmitStmtDeclOps_emit_decl_chain
+const struct emit_EmitStmtDeclOps_vtbl ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_vtable = {
+    .em_node_decl = ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decl,
+    .em_node_decls = ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decls,
+    .emit_decl_chain = ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_emit_decl_chain
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6194 */
-static int ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_func(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitFunc *_self = self;
+static int ct_emit_EmitFunc_emit_EmitFuncOps_em_node_func(void *self, int n, int ind, int nk) {
+    struct emit_EmitFunc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -6831,8 +6831,8 @@ static int ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_func(void *self, int n, 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6340 */
-static int ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_ret(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitFunc *_self = self;
+static int ct_emit_EmitFunc_emit_EmitFuncOps_em_node_ret(void *self, int n, int ind, int nk) {
+    struct emit_EmitFunc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -7010,9 +7010,9 @@ static int ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_ret(void *self, int n, i
     return 0;
 }
 
-const struct emit_EmitFuncOps_vtbl ct_emit_ct_EmitFunc_emit_EmitFuncOps_vtable = {
-    .em_node_func = ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_func,
-    .em_node_ret = ct_emit_ct_EmitFunc_emit_EmitFuncOps_em_node_ret
+const struct emit_EmitFuncOps_vtbl ct_emit_EmitFunc_emit_EmitFuncOps_vtable = {
+    .em_node_func = ct_emit_EmitFunc_emit_EmitFuncOps_em_node_func,
+    .em_node_ret = ct_emit_EmitFunc_emit_EmitFuncOps_em_node_ret
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6561 */
@@ -7468,8 +7468,8 @@ const struct emit_EmitControlOps_vtbl ct_emit_EmitControl_emit_EmitControlOps_vt
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6968 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_block(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_block(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -7511,8 +7511,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_block(void *self
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7011 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_break(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_break(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -7531,8 +7531,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_break(void *self
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7030 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_cont(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_cont(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -7551,8 +7551,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_cont(void *self,
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7045 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(ct_host);
@@ -7563,8 +7563,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer(void *self
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7056 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer_run(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer_run(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -7575,8 +7575,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer_run(void *
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7067 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_delete(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_delete(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -7671,8 +7671,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_delete(void *sel
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7160 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_empty(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_empty(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(ct_host);
@@ -7683,8 +7683,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_empty(void *self
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7171 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expr_matseq(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expr_matseq(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -7692,8 +7692,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expr_matseq(void
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7179 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expression_statement(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expression_statement(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     if ((((nk == N_ASSIGN) || (nk == N_EXPR)) && ((*ct_ast_Arena_node(ct_host->env.arena, n)).a >= 0)))     {
@@ -7769,8 +7769,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expression_state
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7257 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_goto(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_goto(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -7780,8 +7780,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_goto(void *self,
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7268 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_label(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_label(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -7800,8 +7800,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_label(void *self
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7288 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_matseq(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_matseq(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -7835,8 +7835,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_matseq(void *sel
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7320 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_sassert(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_sassert(void *self, int n, int ind, int nk) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     static int sassert_n = 0;
@@ -7857,8 +7857,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_sassert(void *se
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7342 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_row(void *self, int arm, const char * p, const char * end, int k, int leading_and, int * ncond) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_row(void *self, int arm, const char * p, const char * end, int k, int leading_and, int * ncond) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     const char * eq;
@@ -7892,8 +7892,8 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_row(void *self
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7368 */
-static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_rows(void *self, int arm, const char * p, const char * end, int k, int * ncond) {
-    struct emit_ct_EmitStmtMisc *_self = self;
+static int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_rows(void *self, int arm, const char * p, const char * end, int k, int * ncond) {
+    struct emit_EmitStmtMisc *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int first = 1;
@@ -7916,27 +7916,27 @@ static int ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_rows(void *sel
     return 0;
 }
 
-const struct emit_EmitStmtMiscOps_vtbl ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_vtable = {
-    .em_node_block = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_block,
-    .em_node_break = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_break,
-    .em_node_cont = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_cont,
-    .em_node_defer = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer,
-    .em_node_defer_run = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer_run,
-    .em_node_delete = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_delete,
-    .em_node_empty = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_empty,
-    .em_node_expr_matseq = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expr_matseq,
-    .em_node_expression_statement = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expression_statement,
-    .em_node_goto = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_goto,
-    .em_node_label = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_label,
-    .em_node_matseq = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_matseq,
-    .em_node_sassert = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_sassert,
-    .emit_cond_row = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_row,
-    .emit_cond_rows = ct_emit_ct_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_rows
+const struct emit_EmitStmtMiscOps_vtbl ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_vtable = {
+    .em_node_block = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_block,
+    .em_node_break = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_break,
+    .em_node_cont = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_cont,
+    .em_node_defer = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer,
+    .em_node_defer_run = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer_run,
+    .em_node_delete = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_delete,
+    .em_node_empty = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_empty,
+    .em_node_expr_matseq = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expr_matseq,
+    .em_node_expression_statement = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expression_statement,
+    .em_node_goto = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_goto,
+    .em_node_label = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_label,
+    .em_node_matseq = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_matseq,
+    .em_node_sassert = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_sassert,
+    .emit_cond_row = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_row,
+    .emit_cond_rows = ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_rows
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7388 */
-static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_em_node_case(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitMatch *_self = self;
+static int ct_emit_EmitMatch_emit_EmitMatchOps_em_node_case(void *self, int n, int ind, int nk) {
+    struct emit_EmitMatch *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -7977,8 +7977,8 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_em_node_case(void *self, int n
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7429 */
-static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_em_node_match(void *self, int n, int ind, int nk) {
-    struct emit_ct_EmitMatch *_self = self;
+static int ct_emit_EmitMatch_emit_EmitMatchOps_em_node_match(void *self, int n, int ind, int nk) {
+    struct emit_EmitMatch *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -8097,8 +8097,8 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_em_node_match(void *self, int 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7524 */
-static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_emit_arm_conds(void *self, int arm, int k, int * ncond) {
-    struct emit_ct_EmitMatch *_self = self;
+static int ct_emit_EmitMatch_emit_EmitMatchOps_emit_arm_conds(void *self, int arm, int k, int * ncond) {
+    struct emit_EmitMatch *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     const char * enc;
@@ -8129,7 +8129,7 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_emit_arm_conds(void *self, int
         for (; ; )         {
             const char * gs;
             const char * ge;
-            if (ct_emit_ct_EmitWritersNs_emit_find_group(enc, gi, (&gs), (&ge)) != 0)             {
+            if (ct_emit_EmitWritersNs_emit_find_group(enc, gi, (&gs), (&ge)) != 0)             {
                 break;
             }
             if (gi > 0)             {
@@ -8148,8 +8148,8 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_emit_arm_conds(void *self, int
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7564 */
-static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_emit_match_arm(void *self, int arm, int ind, int k, int ptr) {
-    struct emit_ct_EmitMatch *_self = self;
+static int ct_emit_EmitMatch_emit_EmitMatchOps_emit_match_arm(void *self, int arm, int ind, int k, int ptr) {
+    struct emit_EmitMatch *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int b;
@@ -8209,8 +8209,8 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_emit_match_arm(void *self, int
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7609 */
-static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_emit_match_arm_ext(void *self, int arm, int ind, int k, int set_matched) {
-    struct emit_ct_EmitMatch *_self = self;
+static int ct_emit_EmitMatch_emit_EmitMatchOps_emit_match_arm_ext(void *self, int arm, int ind, int k, int set_matched) {
+    struct emit_EmitMatch *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int guard;
@@ -8262,8 +8262,8 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_emit_match_arm_ext(void *self,
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7649 */
-static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_bind_emit(void *self, int arm, int ind, int k) {
-    struct emit_ct_EmitMatch *_self = self;
+static int ct_emit_EmitMatch_emit_EmitMatchOps_match_bind_emit(void *self, int arm, int ind, int k) {
+    struct emit_EmitMatch *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int i;
@@ -8276,8 +8276,8 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_bind_emit(void *self, in
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7660 */
-static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_bind_one(void *self, int arm, int bind, int ind, int k) {
-    struct emit_ct_EmitMatch *_self = self;
+static int ct_emit_EmitMatch_emit_EmitMatchOps_match_bind_one(void *self, int arm, int bind, int ind, int k) {
+    struct emit_EmitMatch *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int decl;
@@ -8297,8 +8297,8 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_bind_one(void *self, int
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7674 */
-static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_bind_text(void *self, int arm, int bind, int k) {
-    struct emit_ct_EmitMatch *_self = self;
+static int ct_emit_EmitMatch_emit_EmitMatchOps_match_bind_text(void *self, int arm, int bind, int k) {
+    struct emit_EmitMatch *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     const char * path;
@@ -8393,7 +8393,7 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_bind_text(void *self, in
         for (i = 0; i < nentry; i++)         {
             const char * gs;
             const char * ge;
-            if (((((((b.__emit_emitbufops_vptr->eb_str(&b, "(") || (ct_emit_ct_EmitWritersNs_emit_find_group(enc, gis[i], (&gs), (&ge)) != 0)) || b.__emit_emitbufops_vptr->eb_rows(&b, arm, gs, ge, k)) || b.__emit_emitbufops_vptr->eb_str(&b, " ? _ct_match")) || b.__emit_emitbufops_vptr->eb_int(&b, k)) || b.__emit_emitbufops_vptr->eb_put(&b, paths[i], plens[i])) || b.__emit_emitbufops_vptr->eb_str(&b, " : ")))             {
+            if (((((((b.__emit_emitbufops_vptr->eb_str(&b, "(") || (ct_emit_EmitWritersNs_emit_find_group(enc, gis[i], (&gs), (&ge)) != 0)) || b.__emit_emitbufops_vptr->eb_rows(&b, arm, gs, ge, k)) || b.__emit_emitbufops_vptr->eb_str(&b, " ? _ct_match")) || b.__emit_emitbufops_vptr->eb_int(&b, k)) || b.__emit_emitbufops_vptr->eb_put(&b, paths[i], plens[i])) || b.__emit_emitbufops_vptr->eb_str(&b, " : ")))             {
                 free(b.p);
                 free(gis);
                 free((void *)(paths));
@@ -8430,8 +8430,8 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_bind_text(void *self, in
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7801 */
-static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_expr_emit(void *self, int n) {
-    struct emit_ct_EmitMatch *_self = self;
+static int ct_emit_EmitMatch_emit_EmitMatchOps_match_expr_emit(void *self, int n) {
+    struct emit_EmitMatch *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     if ((*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0])     {
@@ -8442,8 +8442,8 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_expr_emit(void *self, in
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7812 */
-static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_expr_emit_at(void *self, int n, int ind, char * out, int cap) {
-    struct emit_ct_EmitMatch *_self = self;
+static int ct_emit_EmitMatch_emit_EmitMatchOps_match_expr_emit_at(void *self, int n, int ind, char * out, int cap) {
+    struct emit_EmitMatch *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int k;
@@ -8623,8 +8623,8 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_expr_emit_at(void *self,
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7951 */
-static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_extended(void *self, int n) {
-    struct emit_ct_EmitMatch *_self = self;
+static int ct_emit_EmitMatch_emit_EmitMatchOps_match_extended(void *self, int n) {
+    struct emit_EmitMatch *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int arm;
@@ -8636,23 +8636,23 @@ static int ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_extended(void *self, int
     return 0;
 }
 
-const struct emit_EmitMatchOps_vtbl ct_emit_ct_EmitMatch_emit_EmitMatchOps_vtable = {
-    .em_node_case = ct_emit_ct_EmitMatch_emit_EmitMatchOps_em_node_case,
-    .em_node_match = ct_emit_ct_EmitMatch_emit_EmitMatchOps_em_node_match,
-    .emit_arm_conds = ct_emit_ct_EmitMatch_emit_EmitMatchOps_emit_arm_conds,
-    .emit_match_arm = ct_emit_ct_EmitMatch_emit_EmitMatchOps_emit_match_arm,
-    .emit_match_arm_ext = ct_emit_ct_EmitMatch_emit_EmitMatchOps_emit_match_arm_ext,
-    .match_bind_emit = ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_bind_emit,
-    .match_bind_one = ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_bind_one,
-    .match_bind_text = ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_bind_text,
-    .match_expr_emit = ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_expr_emit,
-    .match_expr_emit_at = ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_expr_emit_at,
-    .match_extended = ct_emit_ct_EmitMatch_emit_EmitMatchOps_match_extended
+const struct emit_EmitMatchOps_vtbl ct_emit_EmitMatch_emit_EmitMatchOps_vtable = {
+    .em_node_case = ct_emit_EmitMatch_emit_EmitMatchOps_em_node_case,
+    .em_node_match = ct_emit_EmitMatch_emit_EmitMatchOps_em_node_match,
+    .emit_arm_conds = ct_emit_EmitMatch_emit_EmitMatchOps_emit_arm_conds,
+    .emit_match_arm = ct_emit_EmitMatch_emit_EmitMatchOps_emit_match_arm,
+    .emit_match_arm_ext = ct_emit_EmitMatch_emit_EmitMatchOps_emit_match_arm_ext,
+    .match_bind_emit = ct_emit_EmitMatch_emit_EmitMatchOps_match_bind_emit,
+    .match_bind_one = ct_emit_EmitMatch_emit_EmitMatchOps_match_bind_one,
+    .match_bind_text = ct_emit_EmitMatch_emit_EmitMatchOps_match_bind_text,
+    .match_expr_emit = ct_emit_EmitMatch_emit_EmitMatchOps_match_expr_emit,
+    .match_expr_emit_at = ct_emit_EmitMatch_emit_EmitMatchOps_match_expr_emit_at,
+    .match_extended = ct_emit_EmitMatch_emit_EmitMatchOps_match_extended
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7965 */
-static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_emit_recipe(void *self, struct program_MapTable * m, struct program_MapBind * b, int recv, int args, int at) {
-    struct emit_ct_EmitRecipe *_self = self;
+static int ct_emit_EmitRecipe_emit_EmitRecipeOps_emit_recipe(void *self, struct program_MapTable * m, struct program_MapBind * b, int recv, int args, int at) {
+    struct emit_EmitRecipe *_self = self;
     struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
     (void)(e);
     int n;
@@ -8674,8 +8674,8 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_emit_recipe(void *self, stru
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7985 */
-static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_emit_recipe_impl(void *self, struct program_MapTable * m, struct program_MapBind * b, int recv, int args, int at, int * actual, int * half) {
-    struct emit_ct_EmitRecipe *_self = self;
+static int ct_emit_EmitRecipe_emit_EmitRecipeOps_emit_recipe_impl(void *self, struct program_MapTable * m, struct program_MapBind * b, int recv, int args, int at, int * actual, int * half) {
+    struct emit_EmitRecipe *_self = self;
     struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
     (void)(e);
     const char * arg;
@@ -8841,8 +8841,8 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_emit_recipe_impl(void *self,
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8105 */
-static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_actual_slots(void *self, int n) {
-    struct emit_ct_EmitRecipe *_self = self;
+static int ct_emit_EmitRecipe_emit_EmitRecipeOps_map_actual_slots(void *self, int n) {
+    struct emit_EmitRecipe *_self = self;
     struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
     (void)(e);
     if (n < 0)     {
@@ -8858,8 +8858,8 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_actual_slots(void *self,
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8115 */
-static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_actual_span(void *self, int recv, int args, int type_host, int idx, int * half) {
-    struct emit_ct_EmitRecipe *_self = self;
+static int ct_emit_EmitRecipe_emit_EmitRecipeOps_map_actual_span(void *self, int recv, int args, int type_host, int idx, int * half) {
+    struct emit_EmitRecipe *_self = self;
     struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
     (void)(e);
     int n = args;
@@ -8887,8 +8887,8 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_actual_span(void *self, 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8139 */
-static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_emit_actual(void *self, int n, int half) {
-    struct emit_ct_EmitRecipe *_self = self;
+static int ct_emit_EmitRecipe_emit_EmitRecipeOps_map_emit_actual(void *self, int n, int half) {
+    struct emit_EmitRecipe *_self = self;
     struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
     (void)(e);
     int cv;
@@ -8927,8 +8927,8 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_emit_actual(void *self, 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8169 */
-static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, const char * s, struct program_MapTable * m, struct program_MapBind * b, int * actual, int * half) {
-    struct emit_ct_EmitRecipe *_self = self;
+static int ct_emit_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, const char * s, struct program_MapTable * m, struct program_MapBind * b, int * actual, int * half) {
+    struct emit_EmitRecipe *_self = self;
     struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
     (void)(e);
     const char * tok;
@@ -9115,8 +9115,8 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, co
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8311 */
-static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_visible(void *self, int i) {
-    struct emit_ct_EmitRecipe *_self = self;
+static int ct_emit_EmitRecipe_emit_EmitRecipeOps_map_visible(void *self, int i) {
+    struct emit_EmitRecipe *_self = self;
     struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
     (void)(e);
     char * reach;
@@ -9160,14 +9160,14 @@ static int ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_visible(void *self, int 
     return ((((*e->maps.maps)[i].unit >= 0) && ((*e->maps.maps)[i].unit < (*e->view.nunits))) && reach[(*e->maps.maps)[i].unit]);
 }
 
-const struct emit_EmitRecipeOps_vtbl ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_vtable = {
-    .emit_recipe = ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_emit_recipe,
-    .emit_recipe_impl = ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_emit_recipe_impl,
-    .map_actual_slots = ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_actual_slots,
-    .map_actual_span = ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_actual_span,
-    .map_emit_actual = ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_emit_actual,
-    .map_subst_arg = ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_subst_arg,
-    .map_visible = ct_emit_ct_EmitRecipe_emit_EmitRecipeOps_map_visible
+const struct emit_EmitRecipeOps_vtbl ct_emit_EmitRecipe_emit_EmitRecipeOps_vtable = {
+    .emit_recipe = ct_emit_EmitRecipe_emit_EmitRecipeOps_emit_recipe,
+    .emit_recipe_impl = ct_emit_EmitRecipe_emit_EmitRecipeOps_emit_recipe_impl,
+    .map_actual_slots = ct_emit_EmitRecipe_emit_EmitRecipeOps_map_actual_slots,
+    .map_actual_span = ct_emit_EmitRecipe_emit_EmitRecipeOps_map_actual_span,
+    .map_emit_actual = ct_emit_EmitRecipe_emit_EmitRecipeOps_map_emit_actual,
+    .map_subst_arg = ct_emit_EmitRecipe_emit_EmitRecipeOps_map_subst_arg,
+    .map_visible = ct_emit_EmitRecipe_emit_EmitRecipeOps_map_visible
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8347 */
@@ -9277,8 +9277,8 @@ const struct emit_EmitClosureOps_vtbl ct_emit_ct_EmitClosure_emit_EmitClosureOps
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8430 */
-static int ct_emit_ct_EmitNode_emit_EmitNodeOps_emit_node(void *self, int n, int ind) {
-    struct emit_ct_EmitNode *_self = self;
+static int ct_emit_EmitNode_emit_EmitNodeOps_emit_node(void *self, int n, int ind) {
+    struct emit_EmitNode *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int nk;
@@ -9550,8 +9550,8 @@ static int ct_emit_ct_EmitNode_emit_EmitNodeOps_emit_node(void *self, int n, int
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8586 */
-static int ct_emit_ct_EmitNode_emit_EmitNodeOps_ensure_reach(void *self, int need) {
-    struct emit_ct_EmitNode *_self = self;
+static int ct_emit_EmitNode_emit_EmitNodeOps_ensure_reach(void *self, int need) {
+    struct emit_EmitNode *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int cap;
@@ -9580,8 +9580,8 @@ static int ct_emit_ct_EmitNode_emit_EmitNodeOps_ensure_reach(void *self, int nee
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8604 */
-static int ct_emit_ct_EmitNode_emit_EmitNodeOps_fail_unknown_statement(void *self, int nk) {
-    struct emit_ct_EmitNode *_self = self;
+static int ct_emit_EmitNode_emit_EmitNodeOps_fail_unknown_statement(void *self, int nk) {
+    struct emit_EmitNode *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     char msg[MAX_TEXT];
@@ -9589,15 +9589,15 @@ static int ct_emit_ct_EmitNode_emit_EmitNodeOps_fail_unknown_statement(void *sel
     return ct_host->__emit_emitops_vptr->fail(ct_host, msg);
 }
 
-const struct emit_EmitNodeOps_vtbl ct_emit_ct_EmitNode_emit_EmitNodeOps_vtable = {
-    .emit_node = ct_emit_ct_EmitNode_emit_EmitNodeOps_emit_node,
-    .ensure_reach = ct_emit_ct_EmitNode_emit_EmitNodeOps_ensure_reach,
-    .fail_unknown_statement = ct_emit_ct_EmitNode_emit_EmitNodeOps_fail_unknown_statement
+const struct emit_EmitNodeOps_vtbl ct_emit_EmitNode_emit_EmitNodeOps_vtable = {
+    .emit_node = ct_emit_EmitNode_emit_EmitNodeOps_emit_node,
+    .ensure_reach = ct_emit_EmitNode_emit_EmitNodeOps_ensure_reach,
+    .fail_unknown_statement = ct_emit_EmitNode_emit_EmitNodeOps_fail_unknown_statement
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8616 */
-static const char * ct_emit_ct_EmitSupport_emit_EmitSupportOps_emit_overload_suffix(void *self, int impl_node, int m) {
-    struct emit_ct_EmitSupport *_self = self;
+static const char * ct_emit_EmitSupport_emit_EmitSupportOps_emit_overload_suffix(void *self, int impl_node, int m) {
+    struct emit_EmitSupport *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     char * buf = 0;
@@ -9647,8 +9647,8 @@ static const char * ct_emit_ct_EmitSupport_emit_EmitSupportOps_emit_overload_suf
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8646 */
-static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_node_mentions(void *self, int n, const char * name) {
-    struct emit_ct_EmitSupport *_self = self;
+static int ct_emit_EmitSupport_emit_EmitSupportOps_node_mentions(void *self, int n, const char * name) {
+    struct emit_EmitSupport *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(ct_host);
@@ -9676,8 +9676,8 @@ static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_node_mentions(void *self, 
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8665 */
-static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_unit_has_drop_impl(void *self, int u, int si) {
-    struct emit_ct_EmitSupport *_self = self;
+static int ct_emit_EmitSupport_emit_EmitSupportOps_unit_has_drop_impl(void *self, int u, int si) {
+    struct emit_EmitSupport *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int n;
@@ -9693,8 +9693,8 @@ static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_unit_has_drop_impl(void *s
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8679 */
-static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_drop_visible(void *self, int si) {
-    struct emit_ct_EmitSupport *_self = self;
+static int ct_emit_EmitSupport_emit_EmitSupportOps_drop_visible(void *self, int si) {
+    struct emit_EmitSupport *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int owner;
@@ -9725,8 +9725,8 @@ static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_drop_visible(void *self, i
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8696 */
-static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_adt_row_for_emit(void *self, const char * tag) {
-    struct emit_ct_EmitSupport *_self = self;
+static int ct_emit_EmitSupport_emit_EmitSupportOps_adt_row_for_emit(void *self, const char * tag) {
+    struct emit_EmitSupport *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int a;
@@ -9781,8 +9781,8 @@ static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_adt_row_for_emit(void *sel
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8727 */
-static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_closure_var_lookup(void *self, const char * name) {
-    struct emit_ct_EmitSupport *_self = self;
+static int ct_emit_EmitSupport_emit_EmitSupportOps_closure_var_lookup(void *self, const char * name) {
+    struct emit_EmitSupport *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     int i;
@@ -9795,8 +9795,8 @@ static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_closure_var_lookup(void *s
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8737 */
-static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_em_expr_str(void *self, int n, int nk) {
-    struct emit_ct_EmitSupport *_self = self;
+static int ct_emit_EmitSupport_emit_EmitSupportOps_em_expr_str(void *self, int n, int nk) {
+    struct emit_EmitSupport *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -9814,8 +9814,8 @@ static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_em_expr_str(void *self, in
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8766 */
-static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_em_expr_var(void *self, int n, int nk) {
-    struct emit_ct_EmitSupport *_self = self;
+static int ct_emit_EmitSupport_emit_EmitSupportOps_em_expr_var(void *self, int n, int nk) {
+    struct emit_EmitSupport *_self = self;
     struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
     (void)(ct_host);
     (void)(nk);
@@ -9861,15 +9861,15 @@ static int ct_emit_ct_EmitSupport_emit_EmitSupportOps_em_expr_var(void *self, in
     return 0;
 }
 
-const struct emit_EmitSupportOps_vtbl ct_emit_ct_EmitSupport_emit_EmitSupportOps_vtable = {
-    .emit_overload_suffix = ct_emit_ct_EmitSupport_emit_EmitSupportOps_emit_overload_suffix,
-    .node_mentions = ct_emit_ct_EmitSupport_emit_EmitSupportOps_node_mentions,
-    .unit_has_drop_impl = ct_emit_ct_EmitSupport_emit_EmitSupportOps_unit_has_drop_impl,
-    .drop_visible = ct_emit_ct_EmitSupport_emit_EmitSupportOps_drop_visible,
-    .adt_row_for_emit = ct_emit_ct_EmitSupport_emit_EmitSupportOps_adt_row_for_emit,
-    .closure_var_lookup = ct_emit_ct_EmitSupport_emit_EmitSupportOps_closure_var_lookup,
-    .em_expr_str = ct_emit_ct_EmitSupport_emit_EmitSupportOps_em_expr_str,
-    .em_expr_var = ct_emit_ct_EmitSupport_emit_EmitSupportOps_em_expr_var
+const struct emit_EmitSupportOps_vtbl ct_emit_EmitSupport_emit_EmitSupportOps_vtable = {
+    .emit_overload_suffix = ct_emit_EmitSupport_emit_EmitSupportOps_emit_overload_suffix,
+    .node_mentions = ct_emit_EmitSupport_emit_EmitSupportOps_node_mentions,
+    .unit_has_drop_impl = ct_emit_EmitSupport_emit_EmitSupportOps_unit_has_drop_impl,
+    .drop_visible = ct_emit_EmitSupport_emit_EmitSupportOps_drop_visible,
+    .adt_row_for_emit = ct_emit_EmitSupport_emit_EmitSupportOps_adt_row_for_emit,
+    .closure_var_lookup = ct_emit_EmitSupport_emit_EmitSupportOps_closure_var_lookup,
+    .em_expr_str = ct_emit_EmitSupport_emit_EmitSupportOps_em_expr_str,
+    .em_expr_var = ct_emit_EmitSupport_emit_EmitSupportOps_em_expr_var
 };
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8823 */
@@ -10190,7 +10190,7 @@ int ct_emit_Emitter_node_mentions(struct emit_Emitter *self, int n, const char *
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:882 */
-int ct_emit_ct_EmitWritersNs_cond_ctype_rank(const char * t) {
+int ct_emit_EmitWritersNs_cond_ctype_rank(const char * t) {
     if ((!t))     {
         return 0;
     }
@@ -10228,7 +10228,7 @@ int ct_emit_ct_EmitWritersNs_cond_ctype_rank(const char * t) {
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:994 */
-int ct_emit_ct_EmitWritersNs_em_cast_target_non_scalar(const char * t) {
+int ct_emit_EmitWritersNs_em_cast_target_non_scalar(const char * t) {
     int begin;
     int end;
     int i;
@@ -10288,7 +10288,7 @@ int ct_emit_ct_EmitWritersNs_em_cast_target_non_scalar(const char * t) {
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1296 */
-int ct_emit_ct_EmitWritersNs_emit_find_group(const char * enc, int gi, const char * * start, const char * * end) {
+int ct_emit_EmitWritersNs_emit_find_group(const char * enc, int gi, const char * * start, const char * * end) {
     const char * p;
     int i;
     p = enc;
@@ -10308,7 +10308,7 @@ int ct_emit_ct_EmitWritersNs_emit_find_group(const char * enc, int gi, const cha
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1340 */
-const char * ct_emit_ct_EmitWritersNs_path_base_ptr(const char * p) {
+const char * ct_emit_EmitWritersNs_path_base_ptr(const char * p) {
     const char * b = p;
     const char * q;
     for (q = p; (*q); q++)     {
@@ -10320,7 +10320,7 @@ const char * ct_emit_ct_EmitWritersNs_path_base_ptr(const char * p) {
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4200 */
-int ct_emit_ct_EmitWritersNs_em_cast_operand_primary(int n) {
+int ct_emit_EmitWritersNs_em_cast_operand_primary(int n) {
     struct semantics_ct_OwnHost * h = ct_emit_own_host();
     int a = (*ct_ast_Arena_node(h->arena, n)).a;
     int k;
@@ -10332,7 +10332,7 @@ int ct_emit_ct_EmitWritersNs_em_cast_operand_primary(int n) {
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4216 */
-int ct_emit_ct_EmitWritersNs_em_cast_write(struct emit_Emitter * ct_host, int n, int tight) {
+int ct_emit_EmitWritersNs_em_cast_write(struct emit_Emitter * ct_host, int n, int tight) {
     const char * ct = (*ct_ast_Arena_node(ct_host->env.arena, n)).text;
     const char * ctsub;
     int save_disc;
@@ -10340,7 +10340,7 @@ int ct_emit_ct_EmitWritersNs_em_cast_write(struct emit_Emitter * ct_host, int n,
     if (ctsub)     {
         ct = ctsub;
     }
-    if (ct_emit_ct_EmitWritersNs_em_cast_target_non_scalar(ct))     {
+    if (ct_emit_EmitWritersNs_em_cast_target_non_scalar(ct))     {
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "a cast target must be a scalar or pointer type");
     }
     fprintf(ct_host->env.out, "(%s)", ct);
@@ -10363,7 +10363,7 @@ int ct_emit_ct_EmitWritersNs_em_cast_write(struct emit_Emitter * ct_host, int n,
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4251 */
-int ct_emit_ct_EmitWritersNs_em_postfix_base(struct emit_Emitter * ct_host, int a) {
+int ct_emit_EmitWritersNs_em_postfix_base(struct emit_Emitter * ct_host, int a) {
     if (a < 0)     {
         return emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, a);
     }
@@ -10371,7 +10371,7 @@ int ct_emit_ct_EmitWritersNs_em_postfix_base(struct emit_Emitter * ct_host, int 
         return emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, a);
     }
     fputs("(", ct_host->env.out);
-    if (ct_emit_ct_EmitWritersNs_em_cast_write(ct_host, a, ct_emit_ct_EmitWritersNs_em_cast_operand_primary(a)) != 0)     {
+    if (ct_emit_EmitWritersNs_em_cast_write(ct_host, a, ct_emit_EmitWritersNs_em_cast_operand_primary(a)) != 0)     {
         return (-1);
     }
     fputs(")", ct_host->env.out);

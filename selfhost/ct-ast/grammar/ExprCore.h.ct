@@ -557,11 +557,11 @@ pub struct ExprTypesHost {
    here keep the generated C tag qualified (`grammar_ct_Expr*`) when Expr
    composes them. */
 pub struct ct_ExprTemplate;
-pub struct ct_ExprConvert;
+pub struct ExprConvert;
 pub struct ct_ExprScan;
-pub struct ct_ExprAtom;
+pub struct ExprAtom;
 pub struct ct_ExprPostfix;
-pub struct ct_ExprChain;
+pub struct ExprChain;
 
 pub struct ExprSlices {
     struct ExprStaticTypeHost *static_type;
@@ -575,11 +575,11 @@ pub struct ExprSlices {
     struct ExprTypesHost *types;
     /* REF-3 O5: the free-function hosts of Expr.h.ct became real sub-objects. */
     struct ct_ExprTemplate *tmpl;
-    struct ct_ExprConvert *conv;
+    struct ExprConvert *conv;
     struct ct_ExprScan *scan;
-    struct ct_ExprAtom *atom;
+    struct ExprAtom *atom;
     struct ct_ExprPostfix *postfix;
-    struct ct_ExprChain *chain;
+    struct ExprChain *chain;
 };
 
 /* R6-types (D-050): the former 16-field flat host splits into three real

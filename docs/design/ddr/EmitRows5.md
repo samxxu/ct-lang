@@ -2,9 +2,9 @@
 
 > S0.5-02 W1；emit/EmitWriters + EmitterCore，17 项。
 
-## ct_EmitStmtDecl
+## EmitStmtDecl
 
-类型：ct_EmitStmtDecl
+类型：EmitStmtDecl
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitStmtDecl 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -20,11 +20,11 @@
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitStmtDecl -> ct_EmitStmtDecl。
+C 名映射：EmitStmtDecl -> EmitStmtDecl。
 
-## ct_EmitStmtMisc
+## EmitStmtMisc
 
-类型：ct_EmitStmtMisc
+类型：EmitStmtMisc
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitStmtMisc 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -40,11 +40,11 @@ C 名映射：ct_EmitStmtDecl -> ct_EmitStmtDecl。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitStmtMisc -> ct_EmitStmtMisc。
+C 名映射：EmitStmtMisc -> EmitStmtMisc。
 
-## ct_EmitSupport
+## EmitSupport
 
-类型：ct_EmitSupport
+类型：EmitSupport
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitSupport 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -60,11 +60,11 @@ C 名映射：ct_EmitStmtMisc -> ct_EmitStmtMisc。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitSupport -> ct_EmitSupport。
+C 名映射：EmitSupport -> EmitSupport。
 
-## ct_EmitTry
+## EmitTry
 
-类型：ct_EmitTry
+类型：EmitTry
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：session
 责任：EmitTry 位于 selfhost/ct-ast/emit/EmitWriters.h.ct；字段：void *e。
@@ -80,14 +80,14 @@ C 名映射：ct_EmitSupport -> ct_EmitSupport。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitTry -> ct_EmitTry。
+C 名映射：EmitTry -> EmitTry。
 
-## ct_EmitWritersNs
+## EmitWritersNs
 
-类型：ct_EmitWritersNs
+类型：EmitWritersNs
 文件：selfhost/ct-ast/emit/EmitWriters.h.ct
 分类：namespace
-责任：ct_EmitWritersNs 是 selfhost/ct-ast/emit/EmitWriters.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：EmitWritersNs 是 selfhost/ct-ast/emit/EmitWriters.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -100,4 +100,4 @@ C 名映射：ct_EmitTry -> ct_EmitTry。
 为什么不是别的模式：不做额外 singleton，生命周期随 Emitter。
 结构后果：0 字段（空结构体/占位）。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
-C 名映射：ct_EmitWritersNs -> ct_EmitWritersNs。
+C 名映射：EmitWritersNs -> EmitWritersNs。

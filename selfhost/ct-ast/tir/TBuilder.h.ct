@@ -451,7 +451,7 @@ pub struct TbState {
 
 
 pub struct ct_TypeBuilder;
-pub struct ct_ExprBuilder;
+pub struct ExprBuilder;
 pub struct ct_StmtBuilder;
 pub struct BlockBuilder;
 
@@ -459,7 +459,7 @@ pub struct ct_TypeBuilder {
     struct TbState *st;
 } use TypeBuilderOps, TypeAuxOps;
 
-pub struct ct_ExprBuilder {
+pub struct ExprBuilder {
     struct TbState *st;
     struct ct_TypeBuilder *types;
     struct ct_StmtBuilder *stmts;
@@ -468,7 +468,7 @@ pub struct ct_ExprBuilder {
 pub struct ct_StmtBuilder {
     struct TbState *st;
     struct ct_TypeBuilder *types;
-    struct ct_ExprBuilder *exprs;
+    struct ExprBuilder *exprs;
     struct BlockBuilder *blocks;
 } use StmtDeclOps, StmtBuilderOps;
 
@@ -481,7 +481,7 @@ pub struct TBuilder {
     struct BuildContext ctx;
     struct TbState st;
     struct ct_TypeBuilder types;
-    struct ct_ExprBuilder exprs;
+    struct ExprBuilder exprs;
     struct ct_StmtBuilder stmts;
     struct BlockBuilder blocks;
 } use TBuilderOps, TBuilderDeclOps;
@@ -1174,7 +1174,7 @@ impl TypeAuxOps for ct_TypeBuilder {
 
 }
 
-impl ExprTargetOps for ct_ExprBuilder {
+impl ExprTargetOps for ExprBuilder {
     int set_target(int eid, int kind, int a, int b, const char *key)
     {
         struct TbState *st = self->st;
@@ -1393,7 +1393,7 @@ impl ExprTargetOps for ct_ExprBuilder {
 
 }
 
-impl ExprBuilderOps for ct_ExprBuilder {
+impl ExprBuilderOps for ExprBuilder {
     /* Append one child expression id and keep the parent row address fresh (the
        pool may move under the append). */
     int expr_kid(int parent, int kid)
@@ -1873,7 +1873,7 @@ impl StmtDeclOps for ct_StmtBuilder {
     int stmt_decl(int n)
     {
         struct TbState *st = self->st;
-        struct ct_ExprBuilder *exprs = self->exprs;
+        struct ExprBuilder *exprs = self->exprs;
         struct Arena *ar;
         struct TModule *m;
         int sid, vid, init, t;
@@ -1934,7 +1934,7 @@ impl StmtDeclOps for ct_StmtBuilder {
     int arm_bindings(int arm)
     {
         struct TbState *st = self->st;
-        struct ct_ExprBuilder *exprs = self->exprs;
+        struct ExprBuilder *exprs = self->exprs;
         struct Arena *ar;
         struct TModule *m;
         int c, decl, vid, t;
@@ -1961,7 +1961,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
     {
         struct TbState *st = self->st;
         struct ct_TypeBuilder *types = self->types;
-        struct ct_ExprBuilder *exprs = self->exprs;
+        struct ExprBuilder *exprs = self->exprs;
         struct BlockBuilder *blocks = self->blocks;
         struct Arena *ar;
         struct TModule *m;
@@ -2205,7 +2205,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
     int stmt_if(int n)
     {
         struct TbState *st = self->st;
-        struct ct_ExprBuilder *exprs = self->exprs;
+        struct ExprBuilder *exprs = self->exprs;
         struct Arena *ar = st->ctx->arena;
         struct TModule *m = st->m;
         int sid;
@@ -2227,7 +2227,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
     int stmt_for(int n)
     {
         struct TbState *st = self->st;
-        struct ct_ExprBuilder *exprs = self->exprs;
+        struct ExprBuilder *exprs = self->exprs;
         struct Arena *ar = st->ctx->arena;
         struct TModule *m = st->m;
         int sid, saved;
@@ -2269,7 +2269,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
     int stmt_loop(int n)
     {
         struct TbState *st = self->st;
-        struct ct_ExprBuilder *exprs = self->exprs;
+        struct ExprBuilder *exprs = self->exprs;
         struct Arena *ar = st->ctx->arena;
         struct TModule *m = st->m;
         int sid;
@@ -2287,7 +2287,7 @@ impl StmtBuilderOps for ct_StmtBuilder {
     int stmt_match_arm(int n)
     {
         struct TbState *st = self->st;
-        struct ct_ExprBuilder *exprs = self->exprs;
+        struct ExprBuilder *exprs = self->exprs;
         struct Arena *ar;
         int sid, saved;
 
@@ -2423,7 +2423,7 @@ impl TBuilderOps for TBuilder {
     {
         struct TbState *st = &self->st;
         struct ct_TypeBuilder *types = &self->types;
-        struct ct_ExprBuilder *exprs = &self->exprs;
+        struct ExprBuilder *exprs = &self->exprs;
         struct ct_StmtBuilder *stmts = &self->stmts;
         struct BlockBuilder *blocks = &self->blocks;
         struct Symbols *sym = (struct Symbols *)symp;
@@ -2860,7 +2860,7 @@ impl TBuilderDeclOps for TBuilder {
     int global_decl(int n)
     {
         struct TbState *st = &self->st;
-        struct ct_ExprBuilder *exprs = &self->exprs;
+        struct ExprBuilder *exprs = &self->exprs;
         struct Arena *ar;
         struct TModule *m;
         int decl, tyid;

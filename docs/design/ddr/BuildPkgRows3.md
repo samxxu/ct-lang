@@ -122,9 +122,9 @@ C 名映射：DiagStats -> DiagStats。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：DiagWarn -> DiagWarn。
 
-## ct_ExprBuilder
+## ExprBuilder
 
-类型：ct_ExprBuilder
+类型：ExprBuilder
 文件：selfhost/ct-ast/tir/TBuilder.h.ct
 分类：value
 责任：ExprBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TbState * st, struct ct_TypeBuilder * types, struct ct_StmtBuilder * stmts。
@@ -140,7 +140,7 @@ C 名映射：DiagWarn -> DiagWarn。
 为什么不是别的模式：不做额外 singleton，生命周期随 ExprBuilder。
 结构后果：字段保持：struct TbState * st; struct ct_TypeBuilder * types; struct ct_StmtBuilder * stmts。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
-C 名映射：ct_ExprBuilder -> ct_ExprBuilder。
+C 名映射：ExprBuilder -> ExprBuilder。
 
 ## LexCursor
 
