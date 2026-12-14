@@ -2,6 +2,27 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.14（2026-12-15）
+
+> patch：**release 流水线绕过 dist/seed 检查**（CI-22，P1，供应链审计
+> P-4）——`release.yml` 用未校验 glob 直接编译 seed、裸 `tar ct ctc` 打包
+> （产物缺 `LICENSE`/`LICENSE.EXCEPTION`/`lib/core`），CI 所测与所发不是
+> 同一产物；两次构建不可复现；无 attestation。
+
+### 发布链改走审计过的生产者
+
+- build job 顺序：`check-seed.sh`（gate 13）→ `make-dist.sh`（LICENSE +
+  内置层 + 显式文件清单；GNU tar 下 `SOURCE_DATE_EPOCH`=tag 提交日期，
+  mtime/属主/gzip 头归一，两次构建逐字节）→ 从**产物**解出 `./ct` 做
+  版本与 smoke 断言 → `check-dist-install.sh --require` →
+  `attest-build-provenance@v2.4.0`（`id-token: write` 仅此用途）。
+- 删除 `bootstrap/ct-ast/*.c` glob 编译（SH-157 symlink 教训同源）。
+- 负例：`test/gates/ci22_release_negative.sh` 注册进 `ci.yml`
+  （结构 5 断言 + Linux/ZIG 在场时双构建逐字节断言）。
+  红 `e9825fd47`（baseline `35134d10c`，5 FAIL），实现 `bd3ad4068`。
+- `CTC_VERSION 1.7.14`；seed 重钉（v1.7.14 banner，两段 gen-seed 自洽，
+  check-seed 两轮逐字节）；57 个 expected banner 与 p80/p81/p82 同步。
+
 ## v1.7.13（2026-12-15）
 
 > patch：**`install.sh` 的 Next steps 指向安装后即删除的临时目录**（SH-212，
