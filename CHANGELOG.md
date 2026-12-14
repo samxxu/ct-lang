@@ -2,6 +2,25 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.15（2026-12-15）
+
+> patch：**installer/seed 供应链缺口**（CI-23，P1，供应链审计 P-5）——
+> 文档推荐 `curl …/main/install.sh | sh`：脚本来自浮动分支，与被安装的
+> 发布内容脱钩。（seed manifest 校验本体已由 SH-157 落地：install.sh 与
+> seed-ct.sh 编译前强制校验 `bootstrap/MANIFEST.sha256` 并拒绝 symlink，
+> 本批补机械证明与文档收口。）
+
+### 文档钉 tag + 夹具锁行为
+
+- README / README.en / tutorial / tutorial.en 的一键安装改为
+  `raw.githubusercontent.com/samxxu/ct-lang/v<tag>/install.sh`，注明
+  勿用浮动 main；发布工作流侧由 CI-22 的 check-seed/make-dist 链覆盖。
+- 夹具 `test/gates/ci23_seed_manifest_test.sh`（`*_test.sh` 循环节自动跑）：
+  pristine seed 通过、单字节篡改必拒、四文档 pin == `CTC_VERSION`。
+  红 `3bc724e2f`（baseline `3452bd254`，4 FAIL），实现 `2374091e2`。
+- `CTC_VERSION 1.7.15`；seed 重钉（v1.7.15 banner）；57 个 expected
+  banner、p80-p82 与文档 pin 随 bump 同步。
+
 ## v1.7.14（2026-12-15）
 
 > patch：**release 流水线绕过 dist/seed 检查**（CI-22，P1，供应链审计
