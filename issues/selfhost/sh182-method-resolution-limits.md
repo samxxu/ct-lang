@@ -91,10 +91,30 @@ selfhost/ct-ast/grammar/ExprTypes.h.ct:347:1: error: no method 'ck_type_text_imp
   非解析期——所以「解析器把它当前向原型」的方向要落到**方法登记表 `add_meth_ann`
   的登记时机**（`grammar/Parser.h.ct:6431 parse_impl` → `:6870 add_meth_ann`，
   `Symbols.h.ct:2681`，键 `host\0name`）与发射期查表两处。
-- 结论③（修复路径）：`parse_impl` 已能在解析完签名（`ret`/`mname`/`params`）后才
-  `parse_block()` 读体（`:6456` 序），只要在 `parse_block()` **之前**对固有 impl 也调
-  `add_meth_ann(rname, mname, ...)`（trait 侧已有 `:6870`/`:7100` 两处先例），自递归即可
-  命中前向登记；接收者白名单 `:5501` 需允许「static-call 结果作链首」并在降级时物化临时。
+- 结论③（修复路径，已被下方实验修正）：约束①的病灶不是 `add_meth_ann`（:6870
+  已在体前），而是 **N_METHOD 节点本身创建太晚**——`parse_impl_inherent` 在
+  `body = parse_block()`（:6885）之后的 :6906 才 `ps_new_node(N_METHOD)` 并挂链，
+  体内自递归降级时查不到。修复 = 把 mnode 创建与字段（除 `.b = body`）前移到
+  `func_begin()` 与 `parse_block()` 之间，体后仅补 `.b = body`。
+  约束②仍是接收者白名单 `:5497-5501` 未放行 static-call 结果作链首；注意
+  `N_CALL` 已在白名单、SH-110 已有「hoist 具名（text3）的 N_MCALL 视作 N_VAR」
+  通道——v1-PH-7（v1.7.0）刚在**实参位**做过指针临时接收者物化，把同一机制
+  扩到**接收者位**即是最小改动路径。
 - 关联：本卡关闭后，SH-193 的 `ck_type_text_impl` 才能从「文件级 helper」转 instance
   方法，`s3/s6-static-on-host` 偏离（27 个 static 转 instance）亦以本卡为钥匙。
+
+## 沙盘补丁实验（2026-12-14，约束①已被证明可修）
+
+基线 `a4dc70bcb`。把 `parse_impl_inherent` 的 mnode 创建/挂链前移到 `parse_block()`
+之前（lab 副本 /tmp/sh182lab，未入仓），用未打补丁的 seed 二进制编译 lab 全树：
+
+- `ct build`（lab ct-ast 源码 → 补丁编译器）**rc=0**，补丁与引导链兼容；
+- 最小夹具（/tmp/p182）实测：r1 固有 impl `self->down()` 自递归 **红转绿且运行正确**；
+  r3 局部接收者对照不回归（run=7）；r2 static-call 接收者仍红（本轮有意未打第二补丁，
+  留待与白名单/物化改动同批）。
+
+正式批待办：① 同补丁入仓，失败早退路径补 `ps_pop_scope()`/`func_end()` 清理；
+② r1/r2/r3 转 `test/ast` 正负例（先红后绿，T-7）；③ 约束②第二补丁（v1-PH-7 物化
+扩到接收者位 + E-IR-103 路径复核）；④ seed 两轮 + `check-ast` 全绿；⑤ 关闭本卡，
+接 SH-193/偏离收敛。
 
