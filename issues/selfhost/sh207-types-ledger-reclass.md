@@ -5,7 +5,7 @@
 | 模块 | selfhost/types.tsv + kind 判定规则（ARCH） |
 | 严重度 | **P1**（账本失真直接危及 LANG-73 Q3 对账门禁） |
 | 状态 | **open** |
-| 窗口 | **S7 后队列**（2027-07-06 起定序；[D-098](../../docs/decisions/D-098.md) 同批；与 SH-195/SH-209 协调先后） |
+| 窗口 | **S7 后队列**（2027-07-06 起定序；[D-098](../../docs/decisions/D-098.md) 同批；已并入 [S7 后队列定序草案](../../docs/planning/post-oo-queue-ordering.md) **P2 波次**——先于 LANG-73 Q3 门禁） |
 | 锚点 | `68c345c71`，2026-12-14 |
 | 来源 | 2026-12-14 狗粮化评审 DG-02（[评审报告](../../docs/reviews/2026-12-14-selfhost-dogfooding-review.md) §G） |
 

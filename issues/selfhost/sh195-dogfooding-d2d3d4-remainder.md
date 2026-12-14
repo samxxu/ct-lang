@@ -5,7 +5,7 @@
 | 模块 | selfhost 语义层（Symbols 大表 / 命名构建 / 判别式） |
 | 严重度 | P2（AI 语料 C 味最大存量；以 SH-194 棘轮冻结防恶化） |
 | 状态 | **open** |
-| 触发 | **S7 后队列（2027-07-06 起与 LANG-62 实施并列定序）**；M0 签收 / C0 复核时排窗（[D-095](../../docs/decisions/D-095.md)） |
+| 触发 | **S7 后队列（2027-07-06 起与 LANG-62 实施并列定序）**；M0 签收 / C0 复核时排窗（[D-095](../../docs/decisions/D-095.md)）；定序已并入 [S7 后队列定序草案](../../docs/planning/post-oo-queue-ordering.md) P3 波次（D4→D3→D2） |
 | 锚点 | `17deab1cd`，2026-12-13 |
 | 来源 | [dogfooding.md](../../docs/planning/dogfooding.md) §3.6 剩余 + 独立分析报告建议一 |
 
