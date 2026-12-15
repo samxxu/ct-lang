@@ -29,3 +29,12 @@
 - 正常 seed 绿；
 - installer 仍有签名校验；
 - 文档不再推荐 curl main。
+
+## 终记（DEV，2026-12-15）
+
+- 文档面：README/README.en/tutorial/tutorial.en 一键安装已钉 `v1.7.15`
+  （`2374091e2`），夹具 `test/gates/ci23_seed_manifest_test.sh` 将
+  「pin==CTC_VERSION」与「单字节篡改必拒」锁进 `*_test.sh` 循环。
+- 校验面：install.sh/seed-ct.sh 的 manifest 校验由 SH-157 已交付并在
+  Linux 首飞中实际生效（check-seed 负例全绿）；workflow 面随 CI-22 终记。
+- 状态待 REV 复核转 verified。

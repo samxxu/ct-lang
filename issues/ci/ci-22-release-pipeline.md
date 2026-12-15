@@ -56,3 +56,20 @@ tar -czf ct-linux-x64.tar.gz ct ctc
   门禁脚本修不另计 fix（V-4），随 v1.7.15 重钉 tag 交付。
 - 首飞红恰好证明新流水线不再「CI 所测 ≠ 所发」：旧流程从不跑 gate 13，
   该缺陷在 Linux 上存在至今未被发现。
+
+## 终记（DEV，2026-12-15，v1.7.15 发布成功）
+
+- 首飞返工四连（各带 run 原始红证，均归本卡返工、V-4 不另计 fix）：
+  ① `934f86e1d` gate13 GCC wrapper；② `b1cbbd9e2` GNU 分支补 `-c`；
+  ③ `d06157343` 相对 `--out` 锚定；④ `688213fdb` `attestations: write`。
+- 最终 run `49422615601` success：check-seed 两轮 → make-dist
+  （SOURCE_DATE_EPOCH=1797291953）→ 版本/smoke → check-dist-install
+  --require → attestation 81317540 → 签名 → 发布。
+- 发布产物核验：`ct-linux-x64.tar.gz` 17 条目（LICENSE/LICENSE.EXCEPTION/
+  lib/core 首飞齐全），SHA256SUMS 摘要与实下文件逐字节匹配。
+- 重发防护实证：重复 dispatch run `49422616532` 按设计红在
+  「Refuse to republish」——一个 tag 只发一次成立。
+- 操作教训（已入记忆）：tag 已在白名单时 `push -f tag` 自身即触发发布
+  run，**不要再补 dispatch**（会产生一对 run，第二个红在防重发，易误判）。
+- v1.7.14：tag 保留为版本指针，GitHub Release 不补（其树早于返工①，
+  gate13 在 GCC 必红）；产物由 v1.7.15 覆盖。如需回补由 12-18~24 窗裁定。
