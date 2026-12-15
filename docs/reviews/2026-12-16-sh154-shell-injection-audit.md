@@ -80,3 +80,26 @@ no injection
 **未覆盖**：`install.sh`（shell 脚本）本身的引用处理不在本审计范围；它由
 CI-23 的 manifest 校验覆盖。`CT_GIT_TIMEOUT` 只取数字（`PkgGit.h.ct:296-305`
 逐字符校验），不构成注入面。
+
+## REV 复核（2026-12-16）
+
+独立重跑当前树 `f1158eda7`（`b43fe5704..HEAD` 对 `selfhost/ct-ast` 无改动）：
+当前树经 `/tmp/ct-seed-s202` 重建 `/tmp/rev154-ct`（`cc -Wall -Wextra` 零告警）。
+
+- 枚举：`grep` 10 行 = 1 行注释（`grammar/ParseSupport.h.ct:397`）+ **9 处**
+  实际 `system()`；`popen(` 零命中，无 `fork/exec*`。§1 的 8 行表覆盖全部 9 处
+  （`PkgGit.h.ct:234/310` 同行），但**总数应写 9 而非 8**。
+- `pkgo_git_run` 全树 **7** 个调用点：§2 的 6 个之外另有
+  `PkgGit.h.ct:413`（`pkgo_git_pick_tag`），也经 `pkgo_sh_quote`；§2“6 个”
+  不完整。
+- 已核对 `TextNs::quote` / `pkgo_text_quote` 的 `'\''` 展开、`ct_cmd_flags` 的
+  元字符拒绝、`br_ar_objects` 与 `cc_compose` 的逐 token 引用。
+- 负例：路径负例 rc=0、`PWNED2` 未出现；flag 原命令 `--cflags="..."` 被当作
+  **unknown option**（rc=1），未到达 `ct_cmd_flags`；正确语法
+  `--cflags "..."` 得 rc=2 + `compiler flags contain a shell metacharacter`，
+  `CF_PWNED` 未出现。另以 `--outdir "outdir';touch PWNED3;'"` 直接验证 cc 行
+  转义：rc=0，`PWNED3` 未出现。
+
+判定：**verified**（安全结论成立；上述三处表述缺口已在 issue 的 REV 段登记）。
+未覆盖：同 §5 边界（`install.sh`、`CT_GIT_TIMEOUT`）；正常构建仅实跑 greeter，
+其余包管理路径未实跑。
