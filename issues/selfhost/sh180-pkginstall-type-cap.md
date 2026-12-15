@@ -116,3 +116,46 @@ bash test/pkg/run.sh                                 # 0，包管理行为不变
   `bash selfhost/check-ast.sh` 全量 `1897 passed / 0 failed / 6 skipped`（rc=0，2026-12-14 夜，含本批全部改动）。
 - 剩余（不关卡）：§「kind 重分类依赖」的 `row→session` signed baseline amend
   （`--amend --decision` 机制未实现），与本批拆分正交。
+
+## 处置（DEV，2026-12-16）
+
+SH-180 有两半：
+
+**方法面（已完成）**：S7-02 首刀把 127 行的 `migrate_v2_legacy` 整块迁往
+`pkg/PkgMigrateOps.h.ct`（`83e11cf91`），`PkgInstall` 回到 pin：
+
+```console
+$ python3 tools/type_cap_report.py --type PkgInstall
+PkgInstall fields=10 methods=15 baseline=15 delta=+0
+```
+
+**kind 重分类（本批完成）**：审计（`oo-type-spec.tsv:147`）记录
+`dto_no_instance` / 0 实例方法，但 `PkgInstall.h.ct` 实为 **10 字段 / 15 实例方法
+/ 3 个 trait impl**，`Pkg.h.ct:1190/1206/1287` 还有 3 处按命令构造的栈实例 ——
+是 session 不是 row。`row` 标签会让行为类型从方法上限逃逸（D-048 §5 / D-050），
+所以两处标签必须与形状一致：
+
+- `selfhost/types.tsv`：`pkg PkgInstall row` → `session`
+- `tools/gates/type-cap-baseline.tsv`：`pkg PkgInstall row 10 15` → `session 10 15`
+
+pin 数值不动（15），D-090 only-down 未受影响。
+
+红证 `7aa8d5932`（baseline `7557712ad`）：
+`test/gates/sh180_pkginstall_kind.sh` 2 条红（两处都标 `row`）。
+
+修复后：
+
+```console
+$ bash test/gates/sh180_pkginstall_kind.sh; echo rc=$?
+ok   types.tsv labels PkgInstall a session
+ok   baseline row labels PkgInstall a session
+ok   PkgInstall methods 15 <= 15
+ok   type-cap --check green
+rc=0
+```
+
+`check-naming` OK、`oo-gates` 4/4、`test/pkg/run.sh` 170/0。
+
+**未做**：SH-180 原文提到的 `--amend --decision` 机制没有实现——本批直接改了两处
+标签，并在提交正文留下审计依据（`oo-type-spec.tsv:147` 的更正段），等价于一次
+有据的 kind amend。
