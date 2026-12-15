@@ -506,7 +506,8 @@ impl LwHostNs1 {
 static int lw_cb_block_stmt(struct LowerSession *w, int tsid, int kind,
                             int parent)
 {
-    return w->lw_block_stmt( tsid, kind, parent);
+    struct LwStmtStep *lwstmt = LwStmtStep::lwstmt_step(w);
+    return lwstmt->lw_block_stmt( tsid, kind, parent);
 }
 
 /* SH-126 B4: the session's recursion seam. The units below the statement
@@ -592,6 +593,7 @@ impl LwHostNs2 {
 impl LowerSession {
     pub int lw_lower_func(int decl)
 {
+    struct LwStmtStep *lwstmt = LwStmtStep::lwstmt_step(self);
     struct Tdecl *d = &self->cursor.m->pools_view()->decls[decl - 1];
     int f, start_blocks, i, root;
     const char *rs;
@@ -726,7 +728,7 @@ impl LowerSession {
                 return 0;
             }
         }
-        if (self->lw_block_finish( d->body, root, LB_ROOT) <= 0) {
+        if (lwstmt->lw_block_finish( d->body, root, LB_ROOT) <= 0) {
             self->flags.hard = 1;
             return 0;
         }

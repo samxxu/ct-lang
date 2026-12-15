@@ -86,3 +86,33 @@ struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self->s);
 **下一步**：写一个用 `p85_inventory` 精确枚举宿主 impl 内方法归属的脚本，逐方法
 判定 `self` 类型，再统一 `->s` / 裸 `self`；然后用 `check-warnings` 收口。
 这条路径已验证能到 `emit rc=0` + `type-cap OK`，只差 warning 清零。
+
+## 处置（DEV，2026-12-16）—— 已解决
+
+**根因**：`use Trait` 要求宿主实现该 trait 的**全部**方法。`LwStmtRec` 声明了
+**19** 条 proto，而先前只迁了 8 个方法，于是报
+`trait method 'lw_block_finish' is not implemented for struct 'LwStmtStep'`，
+后续症状（39 × E-IR-103）都是它的级联。
+
+**规模判定**：用 `tools/p85_inventory.py` 列 `owner=LowerSession` 的方法行号，
+或用「最后一个 trait 方法的闭合行 + 1」确定 impl 终点——两种方法都给出
+**410-1538 / 19 方法**。此前「8 方法 / 465 行」是把 `lw_stmt_decl` 内部嵌套块
+误当作 impl 收尾。
+
+**修复**：整体迁移 19 个方法到 `impl LwStmtRec for LwStmtStep`，宿主 1 字段
+`struct LowerSession *s`，宿主内 session 访问走 `self->s->`、同宿主派发走
+`self->m(...)`，宿主外调用点绑 `lwstmt`。trait 声明随宿主迁到 `LowerStmt.h.ct`。
+
+**证据**：
+
+```console
+$ python3 tools/type_cap_report.py --type LowerSession
+LowerSession fields=7 methods=86 baseline=160 delta=-74
+$ python3 tools/type_cap_report.py --check
+type_cap_report: OK (84 pinned type(s), ... 0 removed)
+$ bash test/gates/s702_lower_session_batch4.sh
+6/6 ok, rc=0
+$ cc -Wall -Wextra ...        # 零 warning 零 error
+$ bash selfhost/check-seed.sh
+check-seed: OK (126 .c + 128 .h, two rebuild rounds byte-identical)
+```

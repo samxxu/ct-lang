@@ -312,6 +312,7 @@ lir	LowerFlags	row
 lir	LowerHooks	row
 lir	LowerLoops	row
 lir	LwStep	host
+lir	LwStmtStep	host
 lir	LwCleanupOps	session
 lir	LowerSession	row
 lir	LowerStmt	row

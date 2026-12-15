@@ -682,6 +682,7 @@ struct lir_CondText;
 struct lir_LowerExpr;
 struct lir_LwStep;
 struct lir_LowerStmt;
+struct lir_LwStmtStep;
 struct lir_LverNs1;
 struct lir_LverNs2;
 struct lir_LirExpect;
@@ -798,7 +799,7 @@ int ct_lir_LwHostNs2_ct_lir_build_program(struct lir_LwHostNs2 *, int prog, cons
 int ct_lir_LwHostNs2_ct_lir_build_unit(struct lir_LwHostNs2 *, void * up, int mod_unit, int tmp_base, void * symp);
 static struct lir_LwHostNs1 lir_g_lwhost1_state;
 static struct lir_LwHostNs2 lir_g_lwhost2_view;
-static struct lir_LowerSession lir_g_lw_proto = { .__lir_lwstmtrec_vptr = &ct_lir_LowerSession_lir_LwStmtRec_vtable };
+static struct lir_LowerSession lir_g_lw_proto;
 /* selfhost/ct-ast/lir/Lower.h.ct:320 */
 struct lir_LwHostNs1 * ct_lir_LwHostNs1_get() {
     return (&lir_g_lwhost1_state);
@@ -933,7 +934,7 @@ void ct_lir_LwHostNs1_ct_lir_set_switch(struct lir_LwHostNs1 *self, int mode) {
     ct_lir_LModule_get()->enabled = (mode != 0);
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:535 */
+/* selfhost/ct-ast/lir/Lower.h.ct:536 */
 int ct_lir_LowerSession_lw_copy_scopes(struct lir_LowerSession *self) {
     struct lir_LowerSession *_self = self;
     int i;
@@ -962,7 +963,7 @@ int ct_lir_LowerSession_lw_copy_scopes(struct lir_LowerSession *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:561 */
+/* selfhost/ct-ast/lir/Lower.h.ct:562 */
 int ct_lir_LwHostNs1_lw_env_switch(struct lir_LwHostNs1 *self) {
     struct lir_LwHostNs1 *_self = self;
     (void)_self;
@@ -980,7 +981,7 @@ int ct_lir_LwHostNs1_lw_env_switch(struct lir_LwHostNs1 *self) {
     return 1;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:574 */
+/* selfhost/ct-ast/lir/Lower.h.ct:575 */
 int ct_lir_LwHostNs1_ct_lir_on(struct lir_LwHostNs1 *self) {
     struct lir_LwHostNs1 *_self = self;
     struct lir_LModule * l = ct_lir_LModule_get();
@@ -991,7 +992,7 @@ int ct_lir_LwHostNs1_ct_lir_on(struct lir_LwHostNs1 *self) {
     return l->enabled;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:585 */
+/* selfhost/ct-ast/lir/Lower.h.ct:586 */
 int ct_lir_LwHostNs2_ct_lir_emit_on(struct lir_LwHostNs2 *self) {
     struct lir_LwHostNs2 *_self = self;
     if ((!ct_lir_LwHostNs1_ct_lir_on(_self->owner)))     {
@@ -1000,9 +1001,10 @@ int ct_lir_LwHostNs2_ct_lir_emit_on(struct lir_LwHostNs2 *self) {
     return (_self->owner->cfg_mode != 2);
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:593 */
+/* selfhost/ct-ast/lir/Lower.h.ct:594 */
 int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
     struct lir_LowerSession *_self = self;
+    struct lir_LwStmtStep * lwstmt = ct_lir_LwStmtStep_lwstmt_step(_self);
     struct tir_Tdecl * d = (&ct_tir_TModule_pools_view(_self->cursor.m)->decls[(decl - 1)]);
     int f;
     int start_blocks;
@@ -1124,7 +1126,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
                 return 0;
             }
         }
-        if (_self->__lir_lwstmtrec_vptr->lw_block_finish(_self, d->body, root, LB_ROOT) <= 0)         {
+        if (lwstmt->__lir_lwstmtrec_vptr->lw_block_finish(lwstmt, d->body, root, LB_ROOT) <= 0)         {
             _self->flags.hard = 1;
             return 0;
         }
@@ -1163,7 +1165,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:765 */
+/* selfhost/ct-ast/lir/Lower.h.ct:767 */
 int ct_lir_LowerSession_lw_lower_slice(struct lir_LowerSession *self, int unit, int start) {
     struct lir_LowerSession *_self = self;
     struct tir_TModule * m = _self->cursor.m;
@@ -1195,7 +1197,7 @@ int ct_lir_LowerSession_lw_lower_slice(struct lir_LowerSession *self, int unit, 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:801 */
+/* selfhost/ct-ast/lir/Lower.h.ct:803 */
 struct lir_LowerSession * ct_lir_LwHostNs2_lw_session_take(struct lir_LwHostNs2 *self, struct lir_LModule * l, void * symp) {
     struct lir_LwHostNs2 *_self = self;
     (void)_self;
@@ -1217,7 +1219,7 @@ struct lir_LowerSession * ct_lir_LwHostNs2_lw_session_take(struct lir_LwHostNs2 
     return w;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:826 */
+/* selfhost/ct-ast/lir/Lower.h.ct:828 */
 int ct_lir_LowerSession_lw_tables_have_into(struct lir_LowerSession *self, struct tir_Tmark * mark) {
     struct lir_LowerSession *_self = self;
     int i;
@@ -1229,7 +1231,7 @@ int ct_lir_LowerSession_lw_tables_have_into(struct lir_LowerSession *self, struc
     return 0;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:838 */
+/* selfhost/ct-ast/lir/Lower.h.ct:840 */
 int ct_lir_LowerSession_lw_tables_have_long_text(struct lir_LowerSession *self, struct tir_Tmark * mark) {
     struct lir_LowerSession *_self = self;
     struct tir_TModule * m = _self->cursor.m;
@@ -1299,7 +1301,7 @@ int ct_lir_LowerSession_lw_tables_have_long_text(struct lir_LowerSession *self, 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:896 */
+/* selfhost/ct-ast/lir/Lower.h.ct:898 */
 int ct_lir_LwHostNs2_ct_lir_build_program(struct lir_LwHostNs2 *self, int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp) {
     struct lir_LwHostNs2 *_self = self;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
@@ -1401,7 +1403,7 @@ int ct_lir_LwHostNs2_ct_lir_build_program(struct lir_LwHostNs2 *self, int prog, 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:1001 */
+/* selfhost/ct-ast/lir/Lower.h.ct:1003 */
 int ct_lir_LwHostNs2_ct_lir_build_unit(struct lir_LwHostNs2 *self, void * up, int mod_unit, int tmp_base, void * symp) {
     struct lir_LwHostNs2 *_self = self;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
@@ -1491,14 +1493,15 @@ int ct_lir_LwHostNs2_ct_lir_build_unit(struct lir_LwHostNs2 *self, void * up, in
 
 /* selfhost/ct-ast/lir/Lower.h.ct:506 */
 static __attribute__((unused)) int ct_lw_cb_block_stmt(struct lir_LowerSession * w, int tsid, int kind, int parent) {
-    return w->__lir_lwstmtrec_vptr->lw_block_stmt(w, tsid, kind, parent);
+    struct lir_LwStmtStep * lwstmt = ct_lir_LwStmtStep_lwstmt_step(w);
+    return lwstmt->__lir_lwstmtrec_vptr->lw_block_stmt(lwstmt, tsid, kind, parent);
 }
-/* selfhost/ct-ast/lir/Lower.h.ct:518 */
+/* selfhost/ct-ast/lir/Lower.h.ct:519 */
 static __attribute__((unused)) int ct_lw_cb_expr(struct lir_LowerSession * w, int teid) {
     struct lir_LwStep * lwstep = ct_lir_LwStep_lw_step(w);
     return lwstep->__lir_lwstepops_vptr->lw_expr(lwstep, teid);
 }
-/* selfhost/ct-ast/lir/Lower.h.ct:525 */
+/* selfhost/ct-ast/lir/Lower.h.ct:526 */
 static __attribute__((unused)) int ct_lw_cb_match_arm(struct lir_LowerSession * w, int arm_tsid, int match_temp, int is_expr, int parent, int ext, int set_matched) {
     return ct_lir_LowerSession_lw_match_arm_block(w, arm_tsid, match_temp, is_expr, parent, ext, set_matched);
 }

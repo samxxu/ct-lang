@@ -407,26 +407,62 @@ impl LowerSession {
 }
 }
 
-impl LwStmtRec for LowerSession {
+pub trait LwStmtRec {
+    int lw_block_finish(int tsid, int blk, int kind);
+    int lw_block_stmt(int tsid, int kind, int parent);
+    int lw_emit_hoists(int block);
+    int lw_fill_block(int tsid, int blk);
+    int lw_hoist_for(int block, int teid, int top, int temps);
+    int lw_one_stmt(int tsid, int block, int *out);
+    int lw_stmt_case(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_decl(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_decls(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_do(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_expr(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_for(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_foreach(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_if(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_label(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_loop(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_ret(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_switch(struct Tstmt *s, int tsid, int block, int *out);
+    int lw_stmt_while(struct Tstmt *s, int tsid, int block, int *out);
+}
+
+/* S7-02 batch 4 (SH-179): the statement dispatch moved off `LowerSession`. */
+pub struct LwStmtStep {
+    struct LowerSession *s;
+} use LwStmtRec;
+
+static struct LwStmtStep g_lw_stmt_step;
+
+impl LwStmtStep {
+    pub static struct LwStmtStep *lwstmt_step(struct LowerSession *w)
+    {
+        g_lw_stmt_step.s = w;
+        return &g_lw_stmt_step;
+    }
+}
+impl LwStmtRec for LwStmtStep {
     int lw_block_finish(int tsid, int blk, int kind)
 {
-    struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self);
-    struct Tstmt *s = &self->cursor.m->pools_view()->stmts[tsid - 1];
+    struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self->s);
+    struct Tstmt *s = &self->s->cursor.m->pools_view()->stmts[tsid - 1];
     int loop = (kind == LB_WHILE_BODY || kind == LB_FOR_BODY
                 || kind == LB_DO_BODY);
 
-    if (self->flags.aborted) return 0;
+    if (self->s->flags.aborted) return 0;
     if (self->lw_fill_block( tsid, blk) != 0) return -1;
-    if (!self->flags.aborted) {
+    if (!self->s->flags.aborted) {
         /* CQ-3 (SH-132): a block that ends in `return` already added every
            scope cleanup (defer bodies and owning releases) to the return
            edge, where they print before the `return`. The closing-brace
            tail copy is unreachable C, so it is not materialised at all. A
            label after the `return` makes the return its own RETBLOCK, so
            this block's terminator stays LT_NONE and the tail is kept. */
-        if (self->cursor.l->blocks[blk - 1].term != LT_RETURN
-            && self->cursor.l->blocks[blk - 1].term != LT_JUMP
-            && self->cursor.l->blocks[blk - 1].term != LT_GOTO
+        if (self->s->cursor.l->blocks[blk - 1].term != LT_RETURN
+            && self->s->cursor.l->blocks[blk - 1].term != LT_JUMP
+            && self->s->cursor.l->blocks[blk - 1].term != LT_GOTO
             && cl->lw_tail_cleanups( blk, s->scope, 0) != 0)
             return 0;
         /* SH-102: the block's own owning handles are released at its closing
@@ -436,52 +472,52 @@ impl LwStmtRec for LowerSession {
         /* the fall-out terminator for condition blocks: a CondJump back to
            the loop header / to the join, recorded for the S8 CFG pass */
         if ((kind == LB_WHILE_BODY || kind == LB_FOR_BODY)
-            && self->cursor.l->blocks[blk - 1].term == LT_NONE) {
+            && self->s->cursor.l->blocks[blk - 1].term == LT_NONE) {
             /* a body that ends in `return` keeps its terminator: the C loop
                already supplies the back edge, and the return must print. */
-            self->cursor.l->blocks[blk - 1].term = LT_CONDJUMP;
+            self->s->cursor.l->blocks[blk - 1].term = LT_CONDJUMP;
         }
     }
-    if (kind == LB_SWITCH) self->loops.nbreaks--;
-    if (loop) { self->loops.nloops--; self->loops.nbreaks--; }
+    if (kind == LB_SWITCH) self->s->loops.nbreaks--;
+    if (loop) { self->s->loops.nloops--; self->s->loops.nbreaks--; }
     return blk;
 }
     int lw_block_stmt(int tsid, int kind, int parent)
 {
     int blk, loop = 0;
 
-    blk = self->lw_block_new( tsid, kind, parent, &loop);
+    blk = self->s->lw_block_new( tsid, kind, parent, &loop);
     if (blk <= 0) return 0;
     return self->lw_block_finish( tsid, blk, kind);
 }
     int lw_emit_hoists(int block)
 {
-    struct LwStep *lwstep = LwStep::lw_step(self);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
     int i, k;
 
     for (k = 1; k <= 3; k++) {
-        for (i = 0; i < self->lw_hoist_count(); i++) {
-            struct HoistSlot hs = *self->lw_hoist_at( i);
+        for (i = 0; i < self->s->lw_hoist_count(); i++) {
+            struct HoistSlot hs = *self->s->lw_hoist_at( i);
             int sid, init_le = 0;
             if (hs.kind != k) continue;
             if (k != 1 && hs.init > 0) {
                 /* the initialiser is the hoisted expression itself (the
                    emitter's `raw_call`); lower it with the map bypassed so
                    it prints the call, not the temp. */
-                self->walk.bypass_te = hs.init;
+                self->s->walk.bypass_te = hs.init;
                 init_le = lwstep->lw_expr( hs.init);
-                self->walk.bypass_te = 0;
+                self->s->walk.bypass_te = 0;
                 if (init_le <= 0) return -1;
             }
-            sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_TEMPDECL, 0, source::PosNs::new(0, 0));
-            if (sid <= 0) { self->flags.hard = 1; return -1; }
-            self->cursor.l->stmts[sid - 1].origin = hs.temp;
-            self->cursor.l->stmts[sid - 1].expr = init_le;
-            self->cursor.l->stmts[sid - 1].type = hs.type;
-            self->cursor.l->stmts[sid - 1].aux = hs.cat;
-            self->cursor.l->stmts[sid - 1].kind = LS_TEMPDECL;
-            if (LmodBody::lmod_block_add_stmt(self->cursor.l, block, sid) != 0) {
-                self->flags.hard = 1;
+            sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_TEMPDECL, 0, source::PosNs::new(0, 0));
+            if (sid <= 0) { self->s->flags.hard = 1; return -1; }
+            self->s->cursor.l->stmts[sid - 1].origin = hs.temp;
+            self->s->cursor.l->stmts[sid - 1].expr = init_le;
+            self->s->cursor.l->stmts[sid - 1].type = hs.type;
+            self->s->cursor.l->stmts[sid - 1].aux = hs.cat;
+            self->s->cursor.l->stmts[sid - 1].kind = LS_TEMPDECL;
+            if (LmodBody::lmod_block_add_stmt(self->s->cursor.l, block, sid) != 0) {
+                self->s->flags.hard = 1;
                 return -1;
             }
             if (k == 3 && hs.blk > 0) {
@@ -489,13 +525,13 @@ impl LwStmtRec for LowerSession {
                    statement at a time; each runs its own hoist pass. `blk`
                    is the into TExpr id; kids 1.. are its statements. */
                 int j, t = hs.blk;
-                if (t <= 0 || t > self->cursor.m->pools_view()->nexprs) { self->flags.aborted = 1; return -1; }
-                for (j = 1; j < self->cursor.m->pools_view()->exprs[t - 1].nkids; j++) {
+                if (t <= 0 || t > self->s->cursor.m->pools_view()->nexprs) { self->s->flags.aborted = 1; return -1; }
+                for (j = 1; j < self->s->cursor.m->pools_view()->exprs[t - 1].nkids; j++) {
                     int ss = 0;
-                    if (self->lw_one_stmt( self->cursor.m->pools_view()->exprs[t - 1].kids[j], block,
+                    if (self->lw_one_stmt( self->s->cursor.m->pools_view()->exprs[t - 1].kids[j], block,
                                     &ss) != 0) return -1;
-                    if (ss > 0 && LmodBody::lmod_block_add_stmt(self->cursor.l, block, ss) != 0) {
-                        self->flags.hard = 1;
+                    if (ss > 0 && LmodBody::lmod_block_add_stmt(self->s->cursor.l, block, ss) != 0) {
+                        self->s->flags.hard = 1;
                         return -1;
                     }
                 }
@@ -511,28 +547,28 @@ impl LwStmtRec for LowerSession {
     struct Tstmt *s;
     int i;
 
-    if (tsid <= 0 || tsid > self->cursor.m->pools_view()->nstmts) { self->lw_abort( "L935"); return -1; }
-    s = &self->cursor.m->pools_view()->stmts[tsid - 1];
+    if (tsid <= 0 || tsid > self->s->cursor.m->pools_view()->nstmts) { self->s->lw_abort( "L935"); return -1; }
+    s = &self->s->cursor.m->pools_view()->stmts[tsid - 1];
     for (i = 0; i < s->nkids; i++) {
         int sid;
-        if (self->flags.aborted) return 0;
-        self->flags.stmt_is_last = (i == s->nkids - 1);
+        if (self->s->flags.aborted) return 0;
+        self->s->flags.stmt_is_last = (i == s->nkids - 1);
         if (self->lw_one_stmt( s->kids[i], blk, &sid) != 0) return -1;
         if (sid > 0) {
-            if (LmodBody::lmod_block_add_stmt(self->cursor.l, blk, sid) != 0) { self->flags.hard = 1; return -1; }
+            if (LmodBody::lmod_block_add_stmt(self->s->cursor.l, blk, sid) != 0) { self->s->flags.hard = 1; return -1; }
         }
     }
     return 0;
 }
     int lw_hoist_for(int block, int teid, int top, int temps)
 {
-    struct LwStep *lwstep = LwStep::lw_step(self);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
     if (teid <= 0) return 0;
-    self->lw_hoist_clear();
-    self->walk.hoist_block = block;
-    self->walk.hoist_temps = temps;
+    self->s->lw_hoist_clear();
+    self->s->walk.hoist_block = block;
+    self->s->walk.hoist_temps = temps;
     if (lwstep->lw_hoist_scan( teid, top) != 0) return -1;
-    if (self->lw_hoist_count() == 0) return 0;
+    if (self->s->lw_hoist_count() == 0) return 0;
     return self->lw_emit_hoists( block);
 }
     int lw_one_stmt(int tsid, int block, int *out)
@@ -541,15 +577,15 @@ impl LwStmtRec for LowerSession {
     int sid, blk;
 
     *out = 0;
-    if (self->flags.aborted) return 0;
-    if (tsid <= 0 || tsid > self->cursor.m->pools_view()->nstmts) { self->lw_abort( "L728"); return 0; }
-    s = &self->cursor.m->pools_view()->stmts[tsid - 1];
+    if (self->s->flags.aborted) return 0;
+    if (tsid <= 0 || tsid > self->s->cursor.m->pools_view()->nstmts) { self->s->lw_abort( "L728"); return 0; }
+    s = &self->s->cursor.m->pools_view()->stmts[tsid - 1];
     if (getenv("CT_LIR_DEBUG"))
         fprintf(stderr, "lir: stmt %d kind=%d kids=%d\n", tsid, s->kind, s->nkids);
     match ((TStmtKind){ .tag = s->kind }) {
         TStmtKind.TS_EMPTY() => {
-            sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_EMPTY, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-            if (sid <= 0) { self->flags.hard = 1; return 0; }
+            sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_EMPTY, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+            if (sid <= 0) { self->s->flags.hard = 1; return 0; }
             *out = sid;
             return 0;
         }
@@ -581,10 +617,10 @@ impl LwStmtRec for LowerSession {
             return self->lw_stmt_foreach( s, tsid, block, out);
         }
         TStmtKind.TS_BREAK() | TStmtKind.TS_CONT() => {
-            return self->lw_stmt_jump( s, tsid, block, out);
+            return self->s->lw_stmt_jump( s, tsid, block, out);
         }
         TStmtKind.TS_DELETE() => {
-            return self->lw_stmt_delete( s, tsid, block, out);
+            return self->s->lw_stmt_delete( s, tsid, block, out);
         }
         TStmtKind.TS_SWITCH() => {
             return self->lw_stmt_switch( s, tsid, block, out);
@@ -599,11 +635,11 @@ impl LwStmtRec for LowerSession {
             /* SH-131: the AST writer owns the C99 statement shape for every
                match; keeping the whole unit on that writer also makes
                `--ir=on` and `--ir=off` byte-identical. */
-            self->lw_abort( "Lmatchport");
+            self->s->lw_abort( "Lmatchport");
             return 0;
         }
         TStmtKind.TS_GOTO() => {
-            return self->lw_stmt_goto( s, tsid, block, out);
+            return self->s->lw_stmt_goto( s, tsid, block, out);
         }
         TStmtKind.TS_LABEL() => {
             return self->lw_stmt_label( s, tsid, block, out);
@@ -611,22 +647,22 @@ impl LwStmtRec for LowerSession {
         TStmtKind.TS_BLOCK() => {
             blk = self->lw_block_stmt( tsid, LB_BLOCK, block);
             if (blk <= 0) return 0;
-            sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_BLOCK, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-            if (sid <= 0) { self->flags.hard = 1; return 0; }
-            self->cursor.l->stmts[sid - 1].body_blk = blk;
+            sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_BLOCK, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+            if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+            self->s->cursor.l->stmts[sid - 1].body_blk = blk;
             *out = sid;
             return 0;
         }
         TStmtKind.TS_UNUSED0() | TStmtKind.TS_ARM() | TStmtKind.TS_SASSERT() | TStmtKind.TS_INTO() | TStmtKind.TS_MATSEQ() | TStmtKind.TS_DEFER_BODY() => {
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: unsupported TStmt kind=%d\n", s->kind);
-            self->lw_abort( "L923");
+            self->s->lw_abort( "L923");
             return 0;
         }
         TStmtKind.TS_OTHER() => {
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: unsupported TStmt kind=%d\n", s->kind);
-            self->lw_abort( "L923");
+            self->s->lw_abort( "L923");
             return 0;
         }
     }
@@ -635,38 +671,38 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_case(struct Tstmt *s, int tsid, int block, int *out)
 {
-    struct LwStep *lwstep = LwStep::lw_step(self);
-    struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
+    struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self->s);
     int sid;
     (void)tsid;
     int nval = s->aux ? 0 : ((s->flags & 1) ? 2 : 1);
     int i, v1 = 0, v2 = 0, cblk;
-    if (s->nkids < nval) { self->lw_abort( "L7910"); return 0; }
+    if (s->nkids < nval) { self->s->lw_abort( "L7910"); return 0; }
     for (i = 0; i < nval; i++) {
         int ve = lwstep->lw_expr( s->kids[i]);
         if (ve <= 0) return 0;
         if (i == 0) v1 = ve;
         else v2 = ve;
     }
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_CASE, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].aux = s->aux;
-    self->cursor.l->stmts[sid - 1].expr = v1;
-    self->cursor.l->stmts[sid - 1].rhs = v2;
-    cblk = LmodBody::lmod_new_block(self->cursor.l, LB_BLOCK, s->scope, block);
-    if (cblk <= 0) { self->flags.hard = 1; return 0; }
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_CASE, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+    self->s->cursor.l->stmts[sid - 1].aux = s->aux;
+    self->s->cursor.l->stmts[sid - 1].expr = v1;
+    self->s->cursor.l->stmts[sid - 1].rhs = v2;
+    cblk = LmodBody::lmod_new_block(self->s->cursor.l, LB_BLOCK, s->scope, block);
+    if (cblk <= 0) { self->s->flags.hard = 1; return 0; }
     for (i = nval; i < s->nkids; i++) {
         int sub = 0;
         if (self->lw_one_stmt( s->kids[i], cblk, &sub) != 0) return 0;
-        if (sub > 0 && LmodBody::lmod_block_add_stmt(self->cursor.l, cblk, sub) != 0) {
-            self->flags.hard = 1;
+        if (sub > 0 && LmodBody::lmod_block_add_stmt(self->s->cursor.l, cblk, sub) != 0) {
+            self->s->flags.hard = 1;
             return 0;
         }
     }
     if (cl->lw_tail_cleanups( cblk, s->scope, 0) != 0) return 0;
-    self->cursor.l->stmts[sid - 1].body_blk = cblk;
-    if (LmodBody::lmod_block_add_stmt(self->cursor.l, block, sid) != 0) {
-        self->flags.hard = 1;
+    self->s->cursor.l->stmts[sid - 1].body_blk = cblk;
+    if (LmodBody::lmod_block_add_stmt(self->s->cursor.l, block, sid) != 0) {
+        self->s->flags.hard = 1;
         return 0;
     }
     *out = 0;
@@ -674,51 +710,51 @@ impl LwStmtRec for LowerSession {
 }
     int lw_stmt_decl(struct Tstmt *s, int tsid, int block, int *out)
 {
-    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
-    struct LwStep *lwstep = LwStep::lw_step(self);
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self->s);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
     int sid;
     int e;
     (void)tsid;
     struct Tvar *v;
     const char *sp;
     const char *init_text = 0;
-    if (s->aux <= 0 || s->aux > self->cursor.m->body_view()->nvars) { self->lw_abort( "L738"); return 0; }
-    v = &self->cursor.m->body_view()->vars[s->aux - 1];
+    if (s->aux <= 0 || s->aux > self->s->cursor.m->body_view()->nvars) { self->s->lw_abort( "L738"); return 0; }
+    v = &self->s->cursor.m->body_view()->vars[s->aux - 1];
     if (getenv("CT_LIR_DEBUG"))
         fprintf(stderr, "lir: decl var '%s' type='%s' kids=%d\n",
                 v->name ? v->name : "",
-                self->cursor.m->tmod_cspell(v->type), s->nkids);
-    if (v->is_ref) { self->lw_abort( "L740"); return 0; }
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_DECL, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].type = self->lw_type( v->type);
-    self->cursor.l->stmts[sid - 1].name = v->name;
-    self->cursor.l->stmts[sid - 1].dims = v->dims ? v->dims : "";
-    self->cursor.l->stmts[sid - 1].spelling = v->spelling;
-    self->cursor.l->stmts[sid - 1].attr = v->attr;
-    self->cursor.l->stmts[sid - 1].aux = v->is_static ? 1 : 0;
-    self->cursor.l->stmts[sid - 1].err_edge = v->is_unused ? 1 : 0;
-    self->cursor.l->stmts[sid - 1].scope = s->scope;
-    if (s->nkids > 1) { self->lw_abort( "L746"); return 0; }
+                self->s->cursor.m->tmod_cspell(v->type), s->nkids);
+    if (v->is_ref) { self->s->lw_abort( "L740"); return 0; }
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_DECL, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+    self->s->cursor.l->stmts[sid - 1].type = self->s->lw_type( v->type);
+    self->s->cursor.l->stmts[sid - 1].name = v->name;
+    self->s->cursor.l->stmts[sid - 1].dims = v->dims ? v->dims : "";
+    self->s->cursor.l->stmts[sid - 1].spelling = v->spelling;
+    self->s->cursor.l->stmts[sid - 1].attr = v->attr;
+    self->s->cursor.l->stmts[sid - 1].aux = v->is_static ? 1 : 0;
+    self->s->cursor.l->stmts[sid - 1].err_edge = v->is_unused ? 1 : 0;
+    self->s->cursor.l->stmts[sid - 1].scope = s->scope;
+    if (s->nkids > 1) { self->s->lw_abort( "L746"); return 0; }
     if (s->nkids == 1
         && self->lw_hoist_for( block, s->kids[0], 1, 1) != 0)
         return 0;
     if (s->nkids == 1) {
-        struct Texpr *ct = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+        struct Texpr *ct = &self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1];
         if (ct->kind == TK_CLOSURE) {
             /* a closure binding: the declared name never becomes a C
                variable, its stack instance is the environment. */
-            if (self->lw_closure_register( v->name, (int)ct->num) != 0) {
+            if (self->s->lw_closure_register( v->name, (int)ct->num) != 0) {
                 /* the emitter's per-frame binding table is still a
                    fixed 64 and reports the capacity error itself; the
                    lowerer refuses the function instead of hard-failing
                    the whole compile (S1a-0 cap closure_bind). */
-                self->lw_abort( "Lclosurebind");
+                self->s->lw_abort( "Lclosurebind");
                 return 0;
             }
-            self->cursor.l->stmts[sid - 1].kind = LS_CLOSURE_DECL;
-            self->cursor.l->stmts[sid - 1].origin = (int)ct->num;
-            self->cursor.l->stmts[sid - 1].name = ct->text;
+            self->s->cursor.l->stmts[sid - 1].kind = LS_CLOSURE_DECL;
+            self->s->cursor.l->stmts[sid - 1].origin = (int)ct->num;
+            self->s->cursor.l->stmts[sid - 1].name = ct->text;
             *out = sid;
             return 0;
         }
@@ -727,19 +763,19 @@ impl LwStmtRec for LowerSession {
        (`int spare __attribute__((unused))`); the printer writes it
        after the declarator, exactly as the AST writer does. No glue
        depends on it, so the body stays on LIR. */
-    sp = self->cursor.m->tmod_cspell(v->type);
+    sp = self->s->cursor.m->tmod_cspell(v->type);
     /* SH-156: a by-value `use Drop` host needs a `<S>_Drop_drop(&x)` scope
        cleanup; the LIR handle table only has `<S>_release(&x)`, so this body
        stays on the AST writer (which now tracks the host). */
-    if (self->lw_value_drop_local( sp) && !v->is_static
+    if (self->s->lw_value_drop_local( sp) && !v->is_static
         && !(v->dims && v->dims[0])) {
-        self->lw_abort( "Lvaluedrop");
+        self->s->lw_abort( "Lvaluedrop");
         return 0;
     }
     /* LANG-43/44: the value-local autodrop edge is emitter-owned. */
     if (LwTypesNs2::lw_value_autodrop_local(sp) && !v->is_static
         && !(v->dims && v->dims[0])) {
-        self->lw_abort( "Lvalueautodrop");
+        self->s->lw_abort( "Lvalueautodrop");
         return 0;
     }
     /* LANG-36 F1: the declaration-initialiser half of the alias guard
@@ -747,8 +783,8 @@ impl LwStmtRec for LowerSession {
        place). */
     if (s->nkids == 1 && !v->is_static
         && !(v->dims && v->dims[0])
-        && self->lw_owning_struct_place( sp, s->kids[0])) {
-        self->lw_abort( "Lstructalias");
+        && self->s->lw_owning_struct_place( sp, s->kids[0])) {
+        self->s->lw_abort( "Lstructalias");
         return 0;
     }
     /* A typedef alias of a vptr / Handback / owning-field struct has
@@ -757,29 +793,29 @@ impl LwStmtRec for LowerSession {
     if (LwTypesNs1::lw_spelling_by_value(sp) && lwtypes->lw_spelling_glue( sp, 0)
         && strncmp(sp, "struct ", 7) != 0
         && strncmp(sp, "union ", 6) != 0) {
-        self->lw_abort( "Lgluealias");
+        self->s->lw_abort( "Lgluealias");
         return 0;
     }
     if (LwTypesNs1::lw_spelling_by_value(sp) && strstr(sp, "__")
-        && self->lw_type_needs_init( v->type)) {
+        && self->s->lw_type_needs_init( v->type)) {
         /* an instance spelling (`Box_Box__Circle`) resolves its vptr
            items through the emitter's instance table, not the struct
            row; keep the local on AST */
-        self->lw_abort( "Lglueinst");
+        self->s->lw_abort( "Lglueinst");
         return 0;
     }
     if (LwTypesNs1::lw_spelling_by_value(sp)
-        && self->lw_struct_has_vptr_array_field( sp)) {
+        && self->s->lw_struct_has_vptr_array_field( sp)) {
         /* an array field of trait-carrying elements needs the
            emitter's per-element vptr loop, not a flat item list */
-        self->lw_abort( "Lgluearray");
+        self->s->lw_abort( "Lgluearray");
         return 0;
     }
     /* D-013 / PH-81: an owning struct field initialised inside a raw
        brace initialiser keeps its own reference; rewrite before the
        vptr items are appended (the emitter's `sb_rewrite_init`). */
     if (s->nkids == 1 && !(v->dims && v->dims[0])) {
-        struct Texpr *ir = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+        struct Texpr *ir = &self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1];
         if (ir->kind == TK_RAW && ir->text && ir->text[0] == '{'
             && LwTypesNs1::lw_spelling_container(sp)
             && LwTypesNs2::lw_raw_has_place_item(ir->text)) {
@@ -787,37 +823,37 @@ impl LwStmtRec for LowerSession {
                payload from a place; its element glue retains it, and
                the instance struct row does not spell the substituted
                field type here */
-            self->lw_abort( "Linitplace");
+            self->s->lw_abort( "Linitplace");
             return 0;
         }
         if (ir->kind == TK_RAW && ir->text && ir->text[0] == '{') {
-            init_text = self->lw_rewrite_struct_init( sp, ir->text,
+            init_text = self->s->lw_rewrite_struct_init( sp, ir->text,
                                                (int)strlen(ir->text));
-            if (!init_text) { self->lw_abort( "Linitrewrite"); return 0; }
+            if (!init_text) { self->s->lw_abort( "Linitrewrite"); return 0; }
         }
     }
     if (sp && (strncmp(sp, "struct ", 7) == 0
                || strncmp(sp, "union ", 6) == 0)) {
         const char *tag = strncmp(sp, "struct ", 7) == 0 ? sp + 7 : sp + 6;
         if (strchr(tag, '*')) {
-            if (self->lw_decl_ptr_vptr( s, sid, v, tag) != 0) return 0;
-        } else if (self->lw_type_needs_init( v->type)) {
+            if (self->s->lw_decl_ptr_vptr( s, sid, v, tag) != 0) return 0;
+        } else if (self->s->lw_type_needs_init( v->type)) {
             char items[4096];
             int iused = 0, inject = 0;
             if (v->dims && v->dims[0]) {
-                int hr = self->lw_decl_array_vptr( s, sid, v, tag);
+                int hr = self->s->lw_decl_array_vptr( s, sid, v, tag);
                 if (hr < 0) return 0;
                 if (hr) { *out = sid; return 0; }
             }
             if (lwtypes->lw_vptr_items( tag, "", items, (int)sizeof(items),
                               &iused, 0) != 0) {
-                self->lw_abort( "L7553");
+                self->s->lw_abort( "L7553");
                 return 0;
             }
             if (iused == 0) inject = 0;
             else if (s->nkids == 0) inject = 1;
             else {
-                struct Texpr *it = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+                struct Texpr *it = &self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1];
                 if (it->kind == TK_RAW && it->text && it->text[0]
                     && it->text[strlen(it->text) - 1] == '}')
                     inject = 1;
@@ -828,7 +864,7 @@ impl LwStmtRec for LowerSession {
                 if (s->nkids == 0) {
                     m = snprintf(buf, sizeof(buf), "{ %s }", items);
                 } else {
-                    struct Texpr *it = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+                    struct Texpr *it = &self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1];
                     const char *rt = init_text ? init_text : it->text;
                     int n = (int)strlen(rt) - 1;
                     int only_space = 1, q;
@@ -840,7 +876,7 @@ impl LwStmtRec for LowerSession {
                         n--;
                     if (n < 0 || n >= (int)sizeof(buf) - 1
                         || n + iused + 4 >= (int)sizeof(buf)) {
-                        self->lw_abort( "L7554");
+                        self->s->lw_abort( "L7554");
                         return 0;
                     }
                     for (q = 1; q < n; q++)
@@ -861,54 +897,54 @@ impl LwStmtRec for LowerSession {
                         buf[m] = 0;
                     }
                 }
-                e = LmodBody::lmod_new_expr(self->cursor.l, LE_RAW, s->span.file,
+                e = LmodBody::lmod_new_expr(self->s->cursor.l, LE_RAW, s->span.file,
                                   source::PosNs::new(s->span.line, s->span.col));
-                if (e <= 0) { self->flags.hard = 1; return 0; }
-                self->cursor.l->exprs[e - 1].text = source::InternNs::intern_len(buf, m);
-                self->cursor.l->exprs[e - 1].type = self->lw_type( v->type);
-                self->cursor.l->stmts[sid - 1].expr = e;
+                if (e <= 0) { self->s->flags.hard = 1; return 0; }
+                self->s->cursor.l->exprs[e - 1].text = source::InternNs::intern_len(buf, m);
+                self->s->cursor.l->exprs[e - 1].type = self->s->lw_type( v->type);
+                self->s->cursor.l->stmts[sid - 1].expr = e;
                 *out = sid;
                 return 0;
             }
         }
     }
     {
-        int sk = self->lw_own_kind( sp);
+        int sk = self->s->lw_own_kind( sp);
         /* An array is not a value the emitter tracks (its elements are
            written by the container/source code); a borrowed initialiser
            (`String v = *map.get(k)`) keeps no reference of its own. */
         if (sk && !v->is_static && !(v->dims && v->dims[0])) {
-            if (self->lw_sb_add( v->name, block, sk,
-                          self->lw_own_prefix( sp, sk),
+            if (self->s->lw_sb_add( v->name, block, sk,
+                          self->s->lw_own_prefix( sp, sk),
                           v->is_borrow ? 0 : 1) != 0) {
-                self->flags.hard = 1;
+                self->s->flags.hard = 1;
                 return 0;
             }
-            if (s->nkids == 0) self->cursor.l->stmts[sid - 1].zero_init = 1;
+            if (s->nkids == 0) self->s->cursor.l->stmts[sid - 1].zero_init = 1;
         }
     }
     if (s->nkids == 1) {
         if (init_text) {
-            e = LmodBody::lmod_new_expr(self->cursor.l, LE_RAW, s->span.file,
+            e = LmodBody::lmod_new_expr(self->s->cursor.l, LE_RAW, s->span.file,
                               source::PosNs::new(s->span.line, s->span.col));
-            if (e <= 0) { self->flags.hard = 1; return 0; }
-            self->cursor.l->exprs[e - 1].text = init_text;
-            self->cursor.l->exprs[e - 1].type = self->lw_type( v->type);
+            if (e <= 0) { self->s->flags.hard = 1; return 0; }
+            self->s->cursor.l->exprs[e - 1].text = init_text;
+            self->s->cursor.l->exprs[e - 1].type = self->s->lw_type( v->type);
         } else {
             e = lwstep->lw_expr( s->kids[0]);
             if (e <= 0) return 0;
         }
-        self->cursor.l->stmts[sid - 1].expr = e;
+        self->s->cursor.l->stmts[sid - 1].expr = e;
         /* D-013 §3: a local handle initialised from a place keeps its
            own reference (`String b = a;` -> `String_retain(&(a))`). */
         {
-            int sk = self->lw_own_kind( sp);
+            int sk = self->s->lw_own_kind( sp);
             if (sk && !v->is_static && !v->is_borrow
                 && !(v->dims && v->dims[0])
-                && LwTypesNs2::lw_tir_is_place(&self->cursor.m->pools_view()->exprs[s->kids[0] - 1])) {
-                self->cursor.l->stmts[sid - 1].retain_rhs = 1;
-                self->cursor.l->stmts[sid - 1].retain_pfx =
-                    self->lw_own_prefix( sp, sk);
+                && LwTypesNs2::lw_tir_is_place(&self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1])) {
+                self->s->cursor.l->stmts[sid - 1].retain_rhs = 1;
+                self->s->cursor.l->stmts[sid - 1].retain_pfx =
+                    self->s->lw_own_prefix( sp, sk);
             }
         }
     }
@@ -922,17 +958,17 @@ impl LwStmtRec for LowerSession {
     int sid;
     (void)tsid;
     int i;
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_DECLS, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_DECLS, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->s->flags.hard = 1; return 0; }
     for (i = 0; i < s->nkids; i++) {
         int sub = 0;
-        if (self->cursor.m->pools_view()->stmts[s->kids[i] - 1].kind != TS_DECL) {
-            self->lw_abort( "L755");
+        if (self->s->cursor.m->pools_view()->stmts[s->kids[i] - 1].kind != TS_DECL) {
+            self->s->lw_abort( "L755");
             return 0;
         }
         if (self->lw_one_stmt( s->kids[i], block, &sub) != 0) return 0;
-        if (sub > 0 && LmodBody::lmod_stmt_add_kid(self->cursor.l, sid, sub) != 0) {
-            self->flags.hard = 1;
+        if (sub > 0 && LmodBody::lmod_stmt_add_kid(self->s->cursor.l, sid, sub) != 0) {
+            self->s->flags.hard = 1;
             return 0;
         }
     }
@@ -943,20 +979,20 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_do(struct Tstmt *s, int tsid, int block, int *out)
 {
-    struct LwStep *lwstep = LwStep::lw_step(self);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
     int sid;
     (void)tsid;
     int cond, body;
-    if (s->nkids < 2) { self->lw_abort( "L7920"); return 0; }
+    if (s->nkids < 2) { self->s->lw_abort( "L7920"); return 0; }
     if (self->lw_hoist_for( block, s->kids[1], 1, 0) != 0) return 0;
     body = self->lw_block_stmt( s->kids[0], LB_DO_BODY, block);
     if (body <= 0) return 0;
     cond = lwstep->lw_expr( s->kids[1]);
     if (cond <= 0) return 0;
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_DO, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].cond = cond;
-    self->cursor.l->stmts[sid - 1].body_blk = body;
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_DO, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+    self->s->cursor.l->stmts[sid - 1].cond = cond;
+    self->s->cursor.l->stmts[sid - 1].body_blk = body;
     *out = sid;
     return 0;
 }
@@ -964,13 +1000,13 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_expr(struct Tstmt *s, int tsid, int block, int *out)
 {
-    struct LwStep *lwstep = LwStep::lw_step(self);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
     int sid;
     int e;
     (void)tsid;
     struct Texpr *t;
-    if (s->nkids != 1) { self->lw_abort( "L757"); return 0; }
-    t = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+    if (s->nkids != 1) { self->s->lw_abort( "L757"); return 0; }
+    t = &self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1];
     if (self->lw_hoist_for( block,
                      t->kind == TK_ASSIGN ? t->kids[1] : s->kids[0],
                      1, 1) != 0)
@@ -988,13 +1024,13 @@ impl LwStmtRec for LowerSession {
            `sb_struct_assign_check` owns the diagnostic, so this body
            stays on that path. */
         if (t->op == 0 && t->nkids >= 2) {
-            struct Texpr *alt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
+            struct Texpr *alt = &self->s->cursor.m->pools_view()->exprs[t->kids[0] - 1];
             if (LwTypesNs2::lw_tir_is_place(alt) && alt->type > 0
                 && !LwTypesNs1::lw_internal_name(alt->text)
-                && self->lw_owning_struct_place(
-                       self->cursor.m->tmod_cspell(alt->type),
+                && self->s->lw_owning_struct_place(
+                       self->s->cursor.m->tmod_cspell(alt->type),
                        t->kids[1])) {
-                self->lw_abort( "Lstructalias");
+                self->s->lw_abort( "Lstructalias");
                 return 0;
             }
         }
@@ -1004,59 +1040,59 @@ impl LwStmtRec for LowerSession {
            N_MEMBER / N_INDEX). This slice has no field-state
            machine, so the function stays on the AST body seam. */
         if (t->op == 0 && t->nkids >= 2) {
-            struct Texpr *lt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
+            struct Texpr *lt = &self->s->cursor.m->pools_view()->exprs[t->kids[0] - 1];
             if (lt->kind == TK_FIELD && lt->op != 2) {
                 /* only a `.` member write on a struct local needs the
                    emitter's field-state machine; an arrow / index
                    target resolves its type differently on the AST
                    path and stays a plain assignment there */
-                const char *ltsp = self->cursor.m->tmod_cspell(
+                const char *ltsp = self->s->cursor.m->tmod_cspell(
                                                              lt->type);
                 /* a container field write is a plain assignment in
                    the emitter (its glue is the container's own); only
                    a String / owning ADT field needs the field-state
                    machine. */
-                if (self->lw_own_kind( ltsp) != 0) {
-                    self->lw_abort( "Lownfield");
+                if (self->s->lw_own_kind( ltsp) != 0) {
+                    self->s->lw_abort( "Lownfield");
                     return 0;
                 }
             }
         }
-        sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_ASSIGN, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-        if (sid <= 0) { self->flags.hard = 1; return 0; }
-        self->cursor.l->stmts[sid - 1].aux = t->op;
+        sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_ASSIGN, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+        if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+        self->s->cursor.l->stmts[sid - 1].aux = t->op;
         /* D-013 §3 / sb_assign: an owning-handle write is always
            wrapped in `{ … }`, even when the old value is borrowed and
            nothing is retained or released. The writer's brace is part
            of the shape, so reproduce it here. */
         if (t->op == 0 && t->nkids >= 2
-            && self->lw_assign_brace( t->kids[0]) != 0)
-            self->cursor.l->stmts[sid - 1].brace = 1;
+            && self->s->lw_assign_brace( t->kids[0]) != 0)
+            self->s->cursor.l->stmts[sid - 1].brace = 1;
         /* D-013 §3: rebinding a tracked owning local holds the old
            value, retains (or borrows) the new one, then releases the
            old -- the same shape the emitter's `sb_assign` writes. */
         if (t->op == 0 && t->nkids >= 2
-            && self->cursor.m->pools_view()->exprs[t->kids[0] - 1].kind == TK_NAME_LOCAL)
-            tracked = self->lw_sb_find( self->cursor.m->pools_view()->exprs[t->kids[0] - 1].text);
-        if (tracked >= 0 && !s->is_borrow && self->lw_own_at( tracked)->own) {
+            && self->s->cursor.m->pools_view()->exprs[t->kids[0] - 1].kind == TK_NAME_LOCAL)
+            tracked = self->s->lw_sb_find( self->s->cursor.m->pools_view()->exprs[t->kids[0] - 1].text);
+        if (tracked >= 0 && !s->is_borrow && self->s->lw_own_at( tracked)->own) {
             /* `struct String _ct_soldN = <lhs>; <lhs> = ...; release */
-            int stmp, ta = self->cursor.m->pools_view()->exprs[t->kids[0] - 1].target_a;
-            if (ta <= 0 || ta > self->cursor.m->body_view()->nvars) {
-                self->lw_abort( "Lownrebind");
+            int stmp, ta = self->s->cursor.m->pools_view()->exprs[t->kids[0] - 1].target_a;
+            if (ta <= 0 || ta > self->s->cursor.m->body_view()->nvars) {
+                self->s->lw_abort( "Lownrebind");
                 return 0;
             }
-            stmp = LmodFunc::lmod_new_temp(self->cursor.l, LTK_SOLD,
-                                 self->cursor.m->body_view()->vars[ta - 1].type, block);
-            if (stmp <= 0) { self->flags.hard = 1; return 0; }
-            self->cursor.l->stmts[sid - 1].sold_temp = stmp;
-            self->cursor.l->stmts[sid - 1].value_type =
-                LmodTypes::lmod_cspell(self->cursor.l, self->lw_type( self->cursor.m->body_view()->vars[ta - 1].type));
-            self->cursor.l->stmts[sid - 1].retain_pfx = self->lw_own_at( tracked)->prefix;
-            if (LwTypesNs2::lw_tir_is_place(&self->cursor.m->pools_view()->exprs[t->kids[1] - 1]))
-                self->cursor.l->stmts[sid - 1].retain_rhs = 1;
+            stmp = LmodFunc::lmod_new_temp(self->s->cursor.l, LTK_SOLD,
+                                 self->s->cursor.m->body_view()->vars[ta - 1].type, block);
+            if (stmp <= 0) { self->s->flags.hard = 1; return 0; }
+            self->s->cursor.l->stmts[sid - 1].sold_temp = stmp;
+            self->s->cursor.l->stmts[sid - 1].value_type =
+                LmodTypes::lmod_cspell(self->s->cursor.l, self->s->lw_type( self->s->cursor.m->body_view()->vars[ta - 1].type));
+            self->s->cursor.l->stmts[sid - 1].retain_pfx = self->s->lw_own_at( tracked)->prefix;
+            if (LwTypesNs2::lw_tir_is_place(&self->s->cursor.m->pools_view()->exprs[t->kids[1] - 1]))
+                self->s->cursor.l->stmts[sid - 1].retain_rhs = 1;
         } else if (tracked >= 0 && s->is_borrow) {
             /* a borrowed right-hand side: the target owns nothing */
-            self->lw_own_set_borrow( tracked);
+            self->s->lw_own_set_borrow( tracked);
         }
         /* SH-144 / P-4 R2: an owning write through a pointer target (`*p`) or
            a pointer-field target (`h->v`) releases the value it replaces, in
@@ -1065,40 +1101,40 @@ impl LwStmtRec for LowerSession {
            the write name the same place (a larger place would be evaluated
            twice). The AST writer's `sb_assign` takes the same decision. */
         if (t->op == 0 && t->nkids >= 2 && tracked < 0 && !s->is_borrow) {
-            struct Texpr *dlt = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
+            struct Texpr *dlt = &self->s->cursor.m->pools_view()->exprs[t->kids[0] - 1];
             int dsimple = 0;
             if ((dlt->kind == TK_DEREF || (dlt->kind == TK_FIELD && dlt->op == 2))
                 && dlt->nkids >= 1) {
-                int bk = self->cursor.m->pools_view()->exprs[dlt->kids[0] - 1].kind;
+                int bk = self->s->cursor.m->pools_view()->exprs[dlt->kids[0] - 1].kind;
                 dsimple = (bk == TK_NAME_LOCAL || bk == TK_NAME_GLOBAL);
             }
             if (dsimple && dlt->type > 0) {
-                const char *dsp = self->cursor.m->tmod_cspell(dlt->type);
-                int dk = self->lw_own_kind( dsp);
+                const char *dsp = self->s->cursor.m->tmod_cspell(dlt->type);
+                int dk = self->s->lw_own_kind( dsp);
                 if (dk != 0) {
-                    int stmp = LmodFunc::lmod_new_temp(self->cursor.l, LTK_SOLD, dlt->type, block);
-                    if (stmp <= 0) { self->flags.hard = 1; return 0; }
-                    self->cursor.l->stmts[sid - 1].sold_temp = stmp;
-                    self->cursor.l->stmts[sid - 1].value_type =
-                        LmodTypes::lmod_cspell(self->cursor.l, self->lw_type( dlt->type));
-                    self->cursor.l->stmts[sid - 1].retain_pfx = self->lw_own_prefix( dsp, dk);
-                    if (LwTypesNs2::lw_tir_is_place(&self->cursor.m->pools_view()->exprs[t->kids[1] - 1]))
-                        self->cursor.l->stmts[sid - 1].retain_rhs = 1;
+                    int stmp = LmodFunc::lmod_new_temp(self->s->cursor.l, LTK_SOLD, dlt->type, block);
+                    if (stmp <= 0) { self->s->flags.hard = 1; return 0; }
+                    self->s->cursor.l->stmts[sid - 1].sold_temp = stmp;
+                    self->s->cursor.l->stmts[sid - 1].value_type =
+                        LmodTypes::lmod_cspell(self->s->cursor.l, self->s->lw_type( dlt->type));
+                    self->s->cursor.l->stmts[sid - 1].retain_pfx = self->s->lw_own_prefix( dsp, dk);
+                    if (LwTypesNs2::lw_tir_is_place(&self->s->cursor.m->pools_view()->exprs[t->kids[1] - 1]))
+                        self->s->cursor.l->stmts[sid - 1].retain_rhs = 1;
                 }
             }
         }
         e = lwstep->lw_expr( t->kids[0]);
         if (e <= 0) return 0;
-        self->cursor.l->stmts[sid - 1].expr = e;
+        self->s->cursor.l->stmts[sid - 1].expr = e;
         e = lwstep->lw_expr( t->kids[1]);
         if (e <= 0) return 0;
-        self->cursor.l->stmts[sid - 1].rhs = e;
+        self->s->cursor.l->stmts[sid - 1].rhs = e;
     } else {
-        sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_EXPR, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-        if (sid <= 0) { self->flags.hard = 1; return 0; }
+        sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_EXPR, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+        if (sid <= 0) { self->s->flags.hard = 1; return 0; }
         e = lwstep->lw_expr( s->kids[0]);
         if (e <= 0) return 0;
-        self->cursor.l->stmts[sid - 1].expr = e;
+        self->s->cursor.l->stmts[sid - 1].expr = e;
     }
     *out = sid;
     return 0;
@@ -1107,28 +1143,28 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_for(struct Tstmt *s, int tsid, int block, int *out)
 {
-    struct LwStep *lwstep = LwStep::lw_step(self);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
     int sid;
     (void)tsid;
     int init = 0, cond = 0, step = 0, body_blk = 0, kid = 0;
     int static_init = 0;
     if (s->flags & 1) {
         int k = s->kids[kid++];
-        if (k <= 0) { self->lw_abort( "L854"); return 0; }
+        if (k <= 0) { self->s->lw_abort( "L854"); return 0; }
         /* `for (static int i = …; …)`: C99 only allows `register` or
            no storage class in a for-init, so the emitter hoists the
            declaration into a block and prints `for (; …)`. LIR
            reproduces that shape in the printer (the declaration row
            stays attached, `aux` marks the wrapper). */
-        if (k <= self->cursor.m->pools_view()->nstmts && self->cursor.m->pools_view()->stmts[k - 1].kind == TS_DECL) {
-            int vi = self->cursor.m->pools_view()->stmts[k - 1].aux;
-            if (vi > 0 && vi <= self->cursor.m->body_view()->nvars
-                && self->cursor.m->body_view()->vars[vi - 1].is_static) {
+        if (k <= self->s->cursor.m->pools_view()->nstmts && self->s->cursor.m->pools_view()->stmts[k - 1].kind == TS_DECL) {
+            int vi = self->s->cursor.m->pools_view()->stmts[k - 1].aux;
+            if (vi > 0 && vi <= self->s->cursor.m->body_view()->nvars
+                && self->s->cursor.m->body_view()->vars[vi - 1].is_static) {
                 static_init = 1;
             }
         }
         if (self->lw_one_stmt( k, block, &init) != 0) return 0;
-        if (init <= 0) { self->lw_abort( "L856"); return 0; }
+        if (init <= 0) { self->s->lw_abort( "L856"); return 0; }
     }
     if (s->flags & 2) {
         int ck = s->kids[kid++];
@@ -1144,19 +1180,19 @@ impl LwStmtRec for LowerSession {
     }
     if (s->flags & 8) {
         int k = s->kids[kid++];
-        if (k <= 0 || self->cursor.m->pools_view()->stmts[k - 1].kind != TS_BLOCK) { self->lw_abort( "L868"); return 0; }
+        if (k <= 0 || self->s->cursor.m->pools_view()->stmts[k - 1].kind != TS_BLOCK) { self->s->lw_abort( "L868"); return 0; }
         body_blk = self->lw_block_stmt( k, LB_FOR_BODY, block);
         if (body_blk <= 0) return 0;
     }
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_FOR, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].init_stmt = init;
-    self->cursor.l->stmts[sid - 1].cond = cond;
-    self->cursor.l->stmts[sid - 1].step = step;
-    self->cursor.l->stmts[sid - 1].body_blk = body_blk;
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_FOR, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+    self->s->cursor.l->stmts[sid - 1].init_stmt = init;
+    self->s->cursor.l->stmts[sid - 1].cond = cond;
+    self->s->cursor.l->stmts[sid - 1].step = step;
+    self->s->cursor.l->stmts[sid - 1].body_blk = body_blk;
     /* aux 1 tells the printer to wrap the declaration and the
        `for (; …)` in a block, the AST writer's static-for shape. */
-    self->cursor.l->stmts[sid - 1].aux = static_init ? 1 : 0;
+    self->s->cursor.l->stmts[sid - 1].aux = static_init ? 1 : 0;
     *out = sid;
     return 0;
 }
@@ -1164,32 +1200,32 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_foreach(struct Tstmt *s, int tsid, int block, int *out)
 {
-    struct LwStep *lwstep = LwStep::lw_step(self);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
     int sid;
     int e;
     int blk;
     (void)tsid;
     int n = s->nkids, body = 0, k;
-    if (n < 1) { self->lw_abort( "L910"); return 0; }
+    if (n < 1) { self->s->lw_abort( "L910"); return 0; }
     if (n >= 2 && s->kids[n - 1] > 0
-        && self->cursor.m->pools_view()->stmts[s->kids[n - 1] - 1].kind == TS_BLOCK) {
+        && self->s->cursor.m->pools_view()->stmts[s->kids[n - 1] - 1].kind == TS_BLOCK) {
         body = s->kids[n - 1];
     }
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_FOREACH, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].aux = s->aux;      /* 0 array, 1 Vec, 2 Map, 3 slice */
-    self->cursor.l->stmts[sid - 1].item_type = s->text;
-    self->cursor.l->stmts[sid - 1].fname = s->text2;
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_FOREACH, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+    self->s->cursor.l->stmts[sid - 1].aux = s->aux;      /* 0 array, 1 Vec, 2 Map, 3 slice */
+    self->s->cursor.l->stmts[sid - 1].item_type = s->text;
+    self->s->cursor.l->stmts[sid - 1].fname = s->text2;
     e = lwstep->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
-    self->cursor.l->stmts[sid - 1].expr = e;
-    k = self->cursor.l->tmp_next;
-    self->cursor.l->tmp_next++;
-    self->cursor.l->stmts[sid - 1].loop_k = k;
+    self->s->cursor.l->stmts[sid - 1].expr = e;
+    k = self->s->cursor.l->tmp_next;
+    self->s->cursor.l->tmp_next++;
+    self->s->cursor.l->stmts[sid - 1].loop_k = k;
     if (body > 0) {
         blk = self->lw_block_stmt( body, LB_FOR_BODY, block);
         if (blk <= 0) return 0;
-        self->cursor.l->stmts[sid - 1].body_blk = blk;
+        self->s->cursor.l->stmts[sid - 1].body_blk = blk;
     }
     *out = sid;
     return 0;
@@ -1198,32 +1234,32 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_if(struct Tstmt *s, int tsid, int block, int *out)
 {
-    struct LwStep *lwstep = LwStep::lw_step(self);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
     int sid;
     (void)tsid;
     int cond, then_blk = 0, else_blk = 0, kid = 0;
-    if (s->nkids < 2) { self->lw_abort( "L811"); return 0; }
+    if (s->nkids < 2) { self->s->lw_abort( "L811"); return 0; }
     if (self->lw_hoist_for( block, s->kids[0], 1, 0) != 0) return 0;
     cond = lwstep->lw_expr( s->kids[0]);
     if (cond <= 0) return 0;
     kid = 1;
     if (s->flags & 1) {
         int k = s->kids[kid++];
-        if (k <= 0 || self->cursor.m->pools_view()->stmts[k - 1].kind != TS_BLOCK) { self->lw_abort( "L817"); return 0; }
+        if (k <= 0 || self->s->cursor.m->pools_view()->stmts[k - 1].kind != TS_BLOCK) { self->s->lw_abort( "L817"); return 0; }
         then_blk = self->lw_block_stmt( k, LB_THEN, block);
         if (then_blk <= 0) return 0;
     }
     if (s->flags & 2) {
         int k = s->kids[kid++];
-        if (k <= 0 || self->cursor.m->pools_view()->stmts[k - 1].kind != TS_BLOCK) { self->lw_abort( "L823"); return 0; }
+        if (k <= 0 || self->s->cursor.m->pools_view()->stmts[k - 1].kind != TS_BLOCK) { self->s->lw_abort( "L823"); return 0; }
         else_blk = self->lw_block_stmt( k, LB_ELSE, block);
         if (else_blk <= 0) return 0;
     }
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_IF, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].cond = cond;
-    self->cursor.l->stmts[sid - 1].then_blk = then_blk;
-    self->cursor.l->stmts[sid - 1].else_blk = else_blk;
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_IF, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+    self->s->cursor.l->stmts[sid - 1].cond = cond;
+    self->s->cursor.l->stmts[sid - 1].then_blk = then_blk;
+    self->s->cursor.l->stmts[sid - 1].else_blk = else_blk;
     *out = sid;
     return 0;
 }
@@ -1234,26 +1270,26 @@ impl LwStmtRec for LowerSession {
     int sid;
     (void)tsid;
     int k;
-    if (!s->text || !s->text[0]) { self->lw_abort( "L907"); return 0; }
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_LABEL, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].name = s->text;
+    if (!s->text || !s->text[0]) { self->s->lw_abort( "L907"); return 0; }
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_LABEL, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+    self->s->cursor.l->stmts[sid - 1].name = s->text;
     /* The statements a label owns print one indentation level deeper
        (C99 forbids a declaration directly after a label, so the
        emitter writes an empty statement first). They live in a
        brace-less child block. */
     {
-        int lk = LmodBody::lmod_new_block(self->cursor.l, LB_BLOCK, s->scope, block);
-        if (lk <= 0) { self->flags.hard = 1; return 0; }
+        int lk = LmodBody::lmod_new_block(self->s->cursor.l, LB_BLOCK, s->scope, block);
+        if (lk <= 0) { self->s->flags.hard = 1; return 0; }
         for (k = 0; k < s->nkids; k++) {
             int sub = 0;
             if (self->lw_one_stmt( s->kids[k], lk, &sub) != 0) return 0;
-            if (sub > 0 && LmodBody::lmod_block_add_stmt(self->cursor.l, lk, sub) != 0) {
-                self->flags.hard = 1;
+            if (sub > 0 && LmodBody::lmod_block_add_stmt(self->s->cursor.l, lk, sub) != 0) {
+                self->s->flags.hard = 1;
                 return 0;
             }
         }
-        self->cursor.l->stmts[sid - 1].body_blk = lk;
+        self->s->cursor.l->stmts[sid - 1].body_blk = lk;
     }
     *out = sid;
     return 0;
@@ -1262,7 +1298,7 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_loop(struct Tstmt *s, int tsid, int block, int *out)
 {
-    struct LwStep *lwstep = LwStep::lw_step(self);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
     int sid;
     int e;
     int blk;
@@ -1270,32 +1306,32 @@ impl LwStmtRec for LowerSession {
     int n = s->nkids;
     int body = 0, has_range = 0;
     int k;
-    if (n < 1) { self->lw_abort( "L900"); return 0; }
+    if (n < 1) { self->s->lw_abort( "L900"); return 0; }
     if (n >= 1 && s->kids[n - 1] > 0
-        && self->cursor.m->pools_view()->stmts[s->kids[n - 1] - 1].kind == TS_BLOCK) {
+        && self->s->cursor.m->pools_view()->stmts[s->kids[n - 1] - 1].kind == TS_BLOCK) {
         body = s->kids[n - 1];
         n--;
     }
     if (n >= 2) has_range = 1;
-    if (n < 1 || n > 2) { self->lw_abort( "L901"); return 0; }
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_LOOP, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].aux = has_range;
+    if (n < 1 || n > 2) { self->s->lw_abort( "L901"); return 0; }
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_LOOP, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+    self->s->cursor.l->stmts[sid - 1].aux = has_range;
     e = lwstep->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
-    self->cursor.l->stmts[sid - 1].expr = e;
+    self->s->cursor.l->stmts[sid - 1].expr = e;
     if (has_range) {
         e = lwstep->lw_expr( s->kids[1]);
         if (e <= 0) return 0;
-        self->cursor.l->stmts[sid - 1].rhs = e;
+        self->s->cursor.l->stmts[sid - 1].rhs = e;
     }
-    k = self->cursor.l->tmp_next;
-    self->cursor.l->tmp_next++;
-    self->cursor.l->stmts[sid - 1].loop_k = k;
+    k = self->s->cursor.l->tmp_next;
+    self->s->cursor.l->tmp_next++;
+    self->s->cursor.l->stmts[sid - 1].loop_k = k;
     if (body > 0) {
         blk = self->lw_block_stmt( body, LB_FOR_BODY, block);
         if (blk <= 0) return 0;
-        self->cursor.l->stmts[sid - 1].body_blk = blk;
+        self->s->cursor.l->stmts[sid - 1].body_blk = blk;
     }
     *out = sid;
     return 0;
@@ -1304,41 +1340,41 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_ret(struct Tstmt *s, int tsid, int block, int *out)
 {
-    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
-    struct LwStep *lwstep = LwStep::lw_step(self);
-    struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self);
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self->s);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
+    struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self->s);
     int sid;
     int e;
     (void)tsid;
     Vec<int> ids;
     int bid = block;
-    struct Lblock *b = &self->cursor.l->blocks[bid - 1];
-    if (b->term != LT_NONE) { self->lw_abort( "L783"); return 0; }
-    if (s->nkids > 1) { self->lw_abort( "L784"); return 0; }
+    struct Lblock *b = &self->s->cursor.l->blocks[bid - 1];
+    if (b->term != LT_NONE) { self->s->lw_abort( "L783"); return 0; }
+    if (s->nkids > 1) { self->s->lw_abort( "L784"); return 0; }
     /* LANG-36 F2: returning a by-value owning aggregate from a stored
        place the source still owns is the return form of the shallow
        copy. The AST writer's `sb_struct_return_check` owns the
        diagnostic; this body falls back to it. A local return is the
        documented move and a call result / brace is fresh. */
-    if (s->nkids == 1 && self->cursor.ret_type > 0) {
-        const char *rsp = LmodTypes::lmod_cspell(self->cursor.l, self->cursor.ret_type);
+    if (s->nkids == 1 && self->s->cursor.ret_type > 0) {
+        const char *rsp = LmodTypes::lmod_cspell(self->s->cursor.l, self->s->cursor.ret_type);
         if (LwTypesNs1::lw_spelling_by_value(rsp)
-            && self->lw_struct_has_owning_field( rsp)
+            && self->s->lw_struct_has_owning_field( rsp)
             && lwtypes->lw_ret_unsafe_place( s->kids[0])) {
-            self->lw_abort( "Lstructret");
+            self->s->lw_abort( "Lstructret");
             return 0;
         }
     }
     if (s->nkids == 1
         && self->lw_hoist_for( block, s->kids[0], 1, 1) != 0)
         return 0;
-    if (!self->flags.stmt_is_last) {
+    if (!self->s->flags.stmt_is_last) {
         /* dead code follows this return (a label or a branch the
            emitter still prints); keep the source order by making the
            exit a statement on its own brace-less block. */
-        bid = LmodBody::lmod_new_block(self->cursor.l, LB_BLOCK, s->scope, block);
-        if (bid <= 0) { self->flags.hard = 1; return 0; }
-        b = &self->cursor.l->blocks[bid - 1];
+        bid = LmodBody::lmod_new_block(self->s->cursor.l, LB_BLOCK, s->scope, block);
+        if (bid <= 0) { self->s->flags.hard = 1; return 0; }
+        b = &self->s->cursor.l->blocks[bid - 1];
         b->span.file = s->span.file;
         b->span.line = s->span.line;
         b->span.col = s->span.col;
@@ -1353,7 +1389,7 @@ impl LwStmtRec for LowerSession {
         if (e <= 0) return 0;
         /* lowering the value may create blocks (arm bodies, nested
            matches), which reallocates the block table: re-acquire. */
-        b = &self->cursor.l->blocks[bid - 1];
+        b = &self->s->cursor.l->blocks[bid - 1];
         b->ret_expr = e;
     }
     if (cl->lw_return_cleanups( block, s->err_edge, source::PosNs::new(s->span.line, s->span.col), &ids) != 0) return 0;
@@ -1368,52 +1404,52 @@ impl LwStmtRec for LowerSession {
         int q, moved = -1, active = 0;
         int ret_own, need_retain = 0, void_ret;
         const char *ret_pfx = 0;
-        const char *rsp = LmodTypes::lmod_cspell(self->cursor.l, self->cursor.ret_type);
-        void_ret = self->cursor.ret_type > 0 && strcmp(rsp, "void") == 0;
-        ret_own = (self->cursor.ret_type > 0 && LwTypesNs1::lw_spelling_by_value(rsp))
-                      ? self->lw_own_kind( rsp) : 0;
+        const char *rsp = LmodTypes::lmod_cspell(self->s->cursor.l, self->s->cursor.ret_type);
+        void_ret = self->s->cursor.ret_type > 0 && strcmp(rsp, "void") == 0;
+        ret_own = (self->s->cursor.ret_type > 0 && LwTypesNs1::lw_spelling_by_value(rsp))
+                      ? self->s->lw_own_kind( rsp) : 0;
         if (ret_own)
-            ret_pfx = self->lw_own_prefix( rsp, ret_own);
-        if ((strstr(rsp, "_iface") != 0 || self->lw_spelling_is_trait( rsp))
+            ret_pfx = self->s->lw_own_prefix( rsp, ret_own);
+        if ((strstr(rsp, "_iface") != 0 || self->s->lw_spelling_is_trait( rsp))
             && s->nkids == 1) {
             /* returning a *local struct value* as a trait interface
                copies it into a heap box (SH-75, AST-only); returning
                a pointer just wraps (void *)p + vtable */
-            struct Texpr *rv = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
+            struct Texpr *rv = &self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1];
             if (rv->kind == TK_BOX && rv->nkids >= 1)
-                rv = &self->cursor.m->pools_view()->exprs[rv->kids[0] - 1];
+                rv = &self->s->cursor.m->pools_view()->exprs[rv->kids[0] - 1];
             if (rv->kind == TK_NAME_LOCAL) {
                 int ptr = 0;
-                if (rv->target_a > 0 && rv->target_a <= self->cursor.m->body_view()->nvars) {
-                    const char *vt = self->cursor.m->tmod_cspell(
-                        self->cursor.m->body_view()->vars[rv->target_a - 1].type);
+                if (rv->target_a > 0 && rv->target_a <= self->s->cursor.m->body_view()->nvars) {
+                    const char *vt = self->s->cursor.m->tmod_cspell(
+                        self->s->cursor.m->body_view()->vars[rv->target_a - 1].type);
                     if (vt && strchr(vt, '*')) ptr = 1;
                 }
                 if (!ptr) {
-                    self->lw_abort( "Lifaceret");
+                    self->s->lw_abort( "Lifaceret");
                     return 0;
                 }
             }
         }
         if (ret_own && s->nkids == 1
-            && LwTypesNs1::lw_spelling_view(self->cursor.m->tmod_cspell(
-                    self->cursor.m->pools_view()->exprs[s->kids[0] - 1].type))) {
+            && LwTypesNs1::lw_spelling_view(self->s->cursor.m->tmod_cspell(
+                    self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1].type))) {
             /* handing back a borrowed `Str` / `U16Str` where the
                caller expects an owning handle is the emitter's
                escape diagnostic; keep it on the AST body seam. */
-            self->lw_abort( "Lviewret");
+            self->s->lw_abort( "Lviewret");
             return 0;
         }
-        for (q = 0; q < self->lw_own_count(); q++)
-            if (cl->lw_block_within( block, self->lw_own_at( q)->block)) active++;
-        if (s->nkids == 1 && self->cursor.m->pools_view()->exprs[s->kids[0] - 1].kind
+        for (q = 0; q < self->s->lw_own_count(); q++)
+            if (cl->lw_block_within( block, self->s->lw_own_at( q)->block)) active++;
+        if (s->nkids == 1 && self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1].kind
             == TK_NAME_LOCAL) {
-            const char *nm = self->cursor.m->pools_view()->exprs[s->kids[0] - 1].text;
-            for (q = self->lw_own_count() - 1; q >= 0; q--)
-                if (self->lw_own_at( q)->name
-                    && strcmp(self->lw_own_at( q)->name, nm) == 0
-                    && self->lw_own_at( q)->own
-                    && cl->lw_block_within( block, self->lw_own_at( q)->block)) {
+            const char *nm = self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1].text;
+            for (q = self->s->lw_own_count() - 1; q >= 0; q--)
+                if (self->s->lw_own_at( q)->name
+                    && strcmp(self->s->lw_own_at( q)->name, nm) == 0
+                    && self->s->lw_own_at( q)->own
+                    && cl->lw_block_within( block, self->s->lw_own_at( q)->block)) {
                     moved = q;
                     break;
                 }
@@ -1423,10 +1459,10 @@ impl LwStmtRec for LowerSession {
                           || !lwtypes->lw_ret_is_fresh( s->kids[0]);
         if (active > 0) {
             if (!void_ret) {
-                int t = LmodFunc::lmod_new_temp(self->cursor.l, LTK_SRET, self->cursor.ret_type,
+                int t = LmodFunc::lmod_new_temp(self->s->cursor.l, LTK_SRET, self->s->cursor.ret_type,
                                       block);
-                if (t <= 0) { self->flags.hard = 1; return 0; }
-                b = &self->cursor.l->blocks[bid - 1];
+                if (t <= 0) { self->s->flags.hard = 1; return 0; }
+                b = &self->s->cursor.l->blocks[bid - 1];
                 b->ret_temp = t;
                 b->ret_retain = need_retain;
                 b->ret_pfx = ret_pfx;
@@ -1439,13 +1475,13 @@ impl LwStmtRec for LowerSession {
                and a by-value parameter's caller reference keeps the
                view alive. The old view skip left the release to the
                block tail, i.e. after the return (unreachable). */
-            for (q = self->lw_own_count() - 1; q >= 0; q--) {
+            for (q = self->s->lw_own_count() - 1; q >= 0; q--) {
                 int rsid;
                 int view_ret = LwTypesNs1::lw_spelling_view(rsp)
                     && b->ret_expr > 0
-                    && LwCleanupWalk::lw_cleanup_names(self->cursor.l, b->ret_expr,
-                                       self->lw_own_at( q)->name);
-                if (q == moved || !self->lw_own_at( q)->own) continue;
+                    && LwCleanupWalk::lw_cleanup_names(self->s->cursor.l, b->ret_expr,
+                                       self->s->lw_own_at( q)->name);
+                if (q == moved || !self->s->lw_own_at( q)->own) continue;
                 /* LANG-42: a local owner the returned view still names
                    is the buffer the view borrows; releasing it here
                    would hand the caller a dangling view. Keep the leak
@@ -1453,39 +1489,39 @@ impl LwStmtRec for LowerSession {
                    this frame's retained reference -- the caller's
                    reference keeps the buffer alive -- so it is
                    released on the return edge like every other owner. */
-                if (view_ret && !self->lw_own_at( q)->param) continue;
-                if (!cl->lw_block_within( block, self->lw_own_at( q)->block)) continue;
+                if (view_ret && !self->s->lw_own_at( q)->param) continue;
+                if (!cl->lw_block_within( block, self->s->lw_own_at( q)->block)) continue;
                 rsid = cl->lw_sb_release_stmt( q, 1, 0);
                 if (rsid <= 0) return 0;
-                if (LmodBody::lmod_block_add_cleanup(self->cursor.l, block, rsid) != 0) {
-                    self->flags.hard = 1;
+                if (LmodBody::lmod_block_add_cleanup(self->s->cursor.l, block, rsid) != 0) {
+                    self->s->flags.hard = 1;
                     return 0;
                 }
             }
         } else if (ret_own && need_retain && b->ret_expr > 0
                    && !void_ret) {
-            int t = LmodFunc::lmod_new_temp(self->cursor.l, LTK_SRET, self->cursor.ret_type, block);
-            if (t <= 0) { self->flags.hard = 1; return 0; }
-            b = &self->cursor.l->blocks[bid - 1];
+            int t = LmodFunc::lmod_new_temp(self->s->cursor.l, LTK_SRET, self->s->cursor.ret_type, block);
+            if (t <= 0) { self->s->flags.hard = 1; return 0; }
+            b = &self->s->cursor.l->blocks[bid - 1];
             b->ret_temp = t;
             b->ret_retain = 1;
             b->ret_pfx = ret_pfx;
-        } else if (b->ret_expr > 0 && self->cursor.ret_type > 0 && !void_ret
+        } else if (b->ret_expr > 0 && self->s->cursor.ret_type > 0 && !void_ret
                    && cl->lw_active_for_return( block, b->ret_expr,
                                            source::PosNs::new(s->span.line, s->span.col))) {
-            int t = LmodFunc::lmod_new_temp(self->cursor.l, LTK_RET, self->cursor.ret_type, block);
-            if (t <= 0) { self->flags.hard = 1; return 0; }
-            b = &self->cursor.l->blocks[bid - 1];
+            int t = LmodFunc::lmod_new_temp(self->s->cursor.l, LTK_RET, self->s->cursor.ret_type, block);
+            if (t <= 0) { self->s->flags.hard = 1; return 0; }
+            b = &self->s->cursor.l->blocks[bid - 1];
             b->ret_temp = t;
         }
     }
     /* consumed by the block terminator, no separate statement --
        unless the exit got a brace-less block of its own. */
-    if (!self->flags.stmt_is_last) {
-        sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_RETBLOCK, s->span.file,
+    if (!self->s->flags.stmt_is_last) {
+        sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_RETBLOCK, s->span.file,
                             source::PosNs::new(s->span.line, s->span.col));
-        if (sid <= 0) { self->flags.hard = 1; return 0; }
-        self->cursor.l->stmts[sid - 1].body_blk = (int)(b - self->cursor.l->blocks) + 1;
+        if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+        self->s->cursor.l->stmts[sid - 1].body_blk = (int)(b - self->s->cursor.l->blocks) + 1;
         *out = sid;
         return 0;
     }
@@ -1496,20 +1532,20 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_switch(struct Tstmt *s, int tsid, int block, int *out)
 {
-    struct LwStep *lwstep = LwStep::lw_step(self);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
     int sid;
     (void)tsid;
     int cond, swblk;
-    if (s->nkids < 2) { self->lw_abort( "L7900"); return 0; }
+    if (s->nkids < 2) { self->s->lw_abort( "L7900"); return 0; }
     if (self->lw_hoist_for( block, s->kids[0], 1, 0) != 0) return 0;
     cond = lwstep->lw_expr( s->kids[0]);
     if (cond <= 0) return 0;
     swblk = self->lw_block_stmt( s->kids[1], LB_SWITCH, block);
     if (swblk <= 0) return 0;
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_SWITCH, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].cond = cond;
-    self->cursor.l->stmts[sid - 1].body_blk = swblk;
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_SWITCH, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+    self->s->cursor.l->stmts[sid - 1].cond = cond;
+    self->s->cursor.l->stmts[sid - 1].body_blk = swblk;
     *out = sid;
     return 0;
 }
@@ -1517,21 +1553,21 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_while(struct Tstmt *s, int tsid, int block, int *out)
 {
-    struct LwStep *lwstep = LwStep::lw_step(self);
+    struct LwStep *lwstep = LwStep::lw_step(self->s);
     int sid;
     (void)tsid;
     int cond, body_blk;
-    if (s->nkids < 2 || !(s->flags & 1)) { self->lw_abort( "L837"); return 0; }
+    if (s->nkids < 2 || !(s->flags & 1)) { self->s->lw_abort( "L837"); return 0; }
     if (self->lw_hoist_for( block, s->kids[0], 1, 0) != 0) return 0;
     cond = lwstep->lw_expr( s->kids[0]);
     if (cond <= 0) return 0;
-    if (self->cursor.m->pools_view()->stmts[s->kids[1] - 1].kind != TS_BLOCK) { self->lw_abort( "L840"); return 0; }
+    if (self->s->cursor.m->pools_view()->stmts[s->kids[1] - 1].kind != TS_BLOCK) { self->s->lw_abort( "L840"); return 0; }
     body_blk = self->lw_block_stmt( s->kids[1], LB_WHILE_BODY, block);
     if (body_blk <= 0) return 0;
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_WHILE, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].cond = cond;
-    self->cursor.l->stmts[sid - 1].body_blk = body_blk;
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_WHILE, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->s->flags.hard = 1; return 0; }
+    self->s->cursor.l->stmts[sid - 1].cond = cond;
+    self->s->cursor.l->stmts[sid - 1].body_blk = body_blk;
     *out = sid;
     return 0;
 }
@@ -1540,6 +1576,7 @@ impl LwStmtRec for LowerSession {
 impl LowerSession {
     pub int lw_match_arm_block(int arm_tsid, int match_temp, int is_expr, int parent, int ext, int set_matched)
 {
+    struct LwStmtStep *lwstmt = LwStmtStep::lwstmt_step(self);
     struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self);
     struct Tstmt *arm, *body;
     int body_tsid, blk, i;
@@ -1644,7 +1681,7 @@ impl LowerSession {
                 if (sid <= 0) { self->flags.hard = 1; return 0; }
                 self->cursor.l->stmts[sid - 1].expr = re;
                 self->cursor.l->stmts[sid - 1].target = match_temp;
-            } else if (self->lw_one_stmt( body->kids[i], inner, &sid) != 0) {
+            } else if (lwstmt->lw_one_stmt( body->kids[i], inner, &sid) != 0) {
                 return 0;
             }
             if (sid > 0 && LmodBody::lmod_block_add_stmt(self->cursor.l, inner, sid) != 0) {

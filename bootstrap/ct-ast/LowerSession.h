@@ -475,6 +475,7 @@ struct lir_CondText;
 struct lir_LowerExpr;
 struct lir_LwStep;
 struct lir_LowerStmt;
+struct lir_LwStmtStep;
 struct lir_LverNs1;
 struct lir_LverNs2;
 struct lir_LirExpect;
@@ -555,32 +556,6 @@ struct pkg_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-struct lir_LwStmtRec_vtbl {
-    int (*lw_block_finish)(void *, int, int, int);
-    int (*lw_block_stmt)(void *, int, int, int);
-    int (*lw_emit_hoists)(void *, int);
-    int (*lw_fill_block)(void *, int, int);
-    int (*lw_hoist_for)(void *, int, int, int, int);
-    int (*lw_one_stmt)(void *, int, int, int *);
-    int (*lw_stmt_case)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_decl)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_decls)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_do)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_expr)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_for)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_foreach)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_if)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_label)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_loop)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_ret)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_switch)(void *, struct tir_Tstmt *, int, int, int *);
-    int (*lw_stmt_while)(void *, struct tir_Tstmt *, int, int, int *);
-};
-struct lir_LwStmtRec_iface {
-    void *self;
-    const struct lir_LwStmtRec_vtbl *vt;
-};
-
 struct lir_HoistRef {
     int te;
     int tmp;
@@ -673,7 +648,6 @@ struct lir_LowerSession {
     struct lir_LowerTables tables;
     struct lir_LowerHooks hooks;
     struct symbols_Symbols * sym;
-    const struct lir_LwStmtRec_vtbl *__lir_lwstmtrec_vptr;
 };
 struct Vec_lir__HoistRef ct_Vec_lir__HoistRef_from(struct lir_HoistRef * items, int n);
 int ct_Vec_lir__HoistRef_len(void *self);
