@@ -30,7 +30,7 @@ emit	EmitHoist	session	1	19
 emit	EmitStmtMisc	host	1	15
 grammar	Expr	host	5	71
 grammar	ParseSupport	host	3	84
-grammar	Parser	host	6	38
+grammar	Parser	host	6	33
 grammar	Stmt	host	4	34
 grammar	ExprAdtCtor	host	1	5
 grammar	ExprAtom	host	6	20
