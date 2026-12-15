@@ -5,7 +5,7 @@
 | 模块 | `lib/core` |
 | 严重度 | P2 |
 | 状态 | **open** |
-| 窗口 | **F6：12-18～12-24（P2）** |
+| 窗口 | **12-25～01-02**（M1 四卡顺延——急件包 12-16～24 插头部；2026-12-16 USER 前移预案执行确认） |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [Antigravity 源码审计](../../docs/reviews/2026-12-11-antigravity-source-audit-evaluation.md) A-5 |
 | 关联 | 2026-12-13 bootstrap 审计新增：`Vec::push` 容量倍增上限缺失另立 [SH-188](sh188-vec-push-cap-overflow.md)（guard 归 SH-188，abort/return-0 不一致仍归本卡）；scratch 无界增长见 [SH-190](sh190-scratch-unbounded-growth.md) |

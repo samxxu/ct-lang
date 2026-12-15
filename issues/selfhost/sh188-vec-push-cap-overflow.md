@@ -5,7 +5,7 @@
 | 模块 | `lib/core` / Vec |
 | 严重度 | **P1**（UB：`cap == 2^30` 时有符号溢出） |
 | 状态 | **open** |
-| 窗口 | **审计快赢包**（GATE-SEC 窗前置段，见 §5.2；[D-094](../../docs/decisions/D-094.md)） |
+| 窗口 | **01-13～01-15（正式）**（审计快赢包扩容 [D-10](../../docs/planning/task-dispatch-2026-12-13.md)；2026-12-16 USER 前移预案执行：SH-201 01-22～23、SH-195 D2 03 起，**本卡为硬前置**） |
 | 锚点 | `v1.7.11` worktree，2026-12-13 |
 | 来源 | [bootstrap C 审计处置](../../docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md) R-9（外部报告 P1-3，本地复核确认） |
 
