@@ -314,7 +314,7 @@ lir	LowerLoops	row
 lir	LwStep	host
 lir	LwStmtStep	host
 lir	LwCleanupOps	session
-lir	LowerSession	row
+lir	LowerSession	session
 lir	LowerStmt	row
 lir	LowerTables	row
 lir	LowerTypes	row

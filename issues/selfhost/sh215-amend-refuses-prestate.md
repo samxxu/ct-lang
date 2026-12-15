@@ -58,3 +58,44 @@ type_cap_report: decision says row -> session but the tree says session -> sessi
 
 - 由 [D-101](../../docs/decisions/D-101.md)（`LowerSession` kind amend）触发；
 - 工具由 `cb2b8fe01` 引入（SH-180 收口）。
+
+## 处置（DEV，2026-12-16）
+
+**红证** `b5f1e68f4`（baseline `fb95b7798`，selftest 原 6 例全绿）：
+
+```console
+$ python3 tools/type_cap_report.py --selftest; echo rc=$?
+type_cap_report selftest: FAIL: amend transforms the pre-state (rc=2, want 0, needle 'amended')
+type_cap_report: decision says host -> row but the tree says host -> host
+type_cap_report selftest: FAIL: amend did not write both kind cells
+type_cap_report selftest: FAIL: second amend refuses (rc=2, want 2, needle 'already reads row')
+type_cap_report: decision says host -> row but the tree says host -> host
+rc=1
+```
+
+**根因**：`amend()` 写成 `cur["kind"] != dec["kind_after"]` 去比工作树（`facts()`
+的 kind 来自 `selfhost/types.tsv`）；前态下它是 `kind_before`，必然不匹配，于是
+拒绝它唯一要做的事。
+
+**修复**：改为原子转换语义——前态要求 `pin["kind"] == dec["kind_before"]` 且
+`cur["kind"] == dec["kind_before"]`；两者都已是 `kind_after` 时报
+`already reads <kind>; nothing to amend`；其余不符报诊断
+`decision says A -> B but the tree says baseline X / inventory Y`，且不写任何文件。
+
+**绿证**（随 D-101 落地同提交）：
+
+```console
+$ python3 tools/type_cap_report.py --selftest
+type_cap_report selftest: ok (9 negative/positive cases)
+$ python3 tools/type_cap_report.py --amend --decision D-101
+amended type-cap-baseline.tsv: lir/LowerSession kind row -> session (D-101)
+amended types.tsv: lir/LowerSession kind row -> session (D-101)
+$ bash test/gates/sh179_lowersession_kind.sh     # 4/4 ok, rc=0
+$ bash test/gates/sh180_amend_decision.sh        # 10/10 ok, rc=0
+$ python3 tools/type_cap_report.py --check
+type_cap_report: OK (84 pinned type(s), 41 over-cap behaviour type(s), 35 row-with-methods type(s), 0 removed)
+```
+
+selftest 覆盖 A1（前态转换成功并改写两处 kind）、A2（二跑拒绝并报已读）、
+A3（决定与树不符时拒绝、不写文件）。A5：`--check` 与 `--write-baseline` 既有
+行为未动（selftest 原 6 例仍绿）。

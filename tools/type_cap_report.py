@@ -501,14 +501,19 @@ def amend(root, ident, baseline_path):
         print("type_cap_report: %s/%s is not pinned; add it with "
               "--write-baseline instead" % key, file=sys.stderr)
         return 2
-    if pin["kind"] != dec["kind_before"] or cur["kind"] != dec["kind_after"]:
-        print("type_cap_report: decision says %s -> %s but the tree says "
-              "%s -> %s" % (dec["kind_before"], dec["kind_after"],
-                            pin["kind"], cur["kind"]), file=sys.stderr)
-        return 2
-    if pin["kind"] == cur["kind"]:
+    # SH-215: an amend is an atomic transition. The pre-state is baseline and
+    # inventory BOTH at kind_before; the post-state is both at kind_after. The
+    # first version compared the inventory with kind_after, so it refused the
+    # very pre-state it was written to transform.
+    if pin["kind"] == dec["kind_after"] and cur["kind"] == dec["kind_after"]:
         print("type_cap_report: %s/%s already reads %s; nothing to amend"
-              % (key[0], key[1], cur["kind"]), file=sys.stderr)
+              % (key[0], key[1], dec["kind_after"]), file=sys.stderr)
+        return 2
+    if pin["kind"] != dec["kind_before"] or cur["kind"] != dec["kind_before"]:
+        print("type_cap_report: decision says %s -> %s but the tree says "
+              "baseline %s / inventory %s (both must be %s before the amend)"
+              % (dec["kind_before"], dec["kind_after"], pin["kind"], cur["kind"],
+                 dec["kind_before"]), file=sys.stderr)
         return 2
     # rewrite the kind cell in both files
     targets = [

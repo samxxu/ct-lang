@@ -61,7 +61,7 @@ lex	Lexer	host	5	17
 lex	TokenStream	session	5	53
 lir	LModule	row	49	12
 lir	LModulePlan	row	21	21
-lir	LowerSession	row	7	160
+lir	LowerSession	session	7	160
 lir	LwStep	host	1	27
 lir	LwStmtStep	host	1	20
 pkg	PkgInstall	session	10	15

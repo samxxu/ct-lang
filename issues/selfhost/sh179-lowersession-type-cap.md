@@ -157,3 +157,19 @@ ok   LowerSession methods 86 <= 86
 
 判定：`verified`。**未核**：批 2 红证 sha（DEV 正文写作 `4fa...`）未定位到提交，
 批 2 的「曾单独变红」无独立证据；全量 `check-ast` 未由 REV 重跑（DEV-recorded）。
+
+## 补记（2026-12-16）：第二步 kind amend 经 D-101 落地
+
+结构拆分（四批，160→86）完成后 kind 仍为 `row`；这是分类滞后，不是容量问题。
+按 D-100 / SH-180 建立的唯一合法路径 `--amend --decision` 完成第二步：
+
+- 决定 [D-101](../../docs/decisions/D-101.md)（沿用 ARCH 2026-12-12 预签的
+  `row→session` / `keep-instance`）；
+- `python3 tools/type_cap_report.py --amend --decision D-101` → 两处 TSV 的 kind
+  均 `row→session`，pin 数值 **7 / 160 未动**；
+- 夹具 `test/gates/sh179_lowersession_kind.sh` 4/4 绿；红证 `7ac5a7c14`；
+- 落地时发现 `--amend` 拒绝前态的工具缺陷，已立案并修复 **SH-215**
+  （selftest 红 `b5f1e68f4`）。
+
+批 2 红证 sha 前记 `4fa...` 已定位为 `b4fa68f15`（见
+[REV 报告](../../docs/reviews/2026-12-16-rev-issue-queue.md) §6）。
