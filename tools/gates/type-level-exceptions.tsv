@@ -10,3 +10,6 @@
 # 608 -> 474 ratchet cover the new shape).
 selfhost/ct-ast/emit/EmitWriters.h.ct	em_cast_write	abi	cast C spelling helper for generated C; no Ct type API
 selfhost/ct-ast/emit/EmitWriters.h.ct	em_postfix_base	abi	postfix base C spelling helper for generated C; no Ct type API
+selfhost/ct-ast/lir/Lower.h.ct	lw_cb_block_stmt	callback	LowerHooks function pointer seam (SH-126 B4); Ct takes a bare function name as a function value
+selfhost/ct-ast/lir/Lower.h.ct	lw_cb_expr	callback	LowerHooks function pointer seam (SH-126 B4); Ct takes a bare function name as a function value
+selfhost/ct-ast/lir/Lower.h.ct	lw_cb_match_arm	callback	LowerHooks function pointer seam (SH-126 B4); Ct takes a bare function name as a function value
