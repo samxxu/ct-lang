@@ -102,3 +102,20 @@ REV 窗裁决 2 呈 USER，裁定取**护栏路径**（「接受你的建议」�
 随批不单独占号）。行为修复路线（动 SH-158 规则面）否决。见
 [rev-review-window](../../docs/planning/rev-review-window-2026-12.md) 裁决表行 2、
 [D-091](../../docs/decisions/D-091.md) §5。
+
+## 护栏批执行记录（DEV，2026-12-15，`4dd4ebc68`，不占号）
+
+- **盘点改判**：原方向 1「修 6 个夹具」已无真实受害对象——当前树上
+  r2/p64 等以仓内 TMPDIR 单跑实测绿（夹具自带 shim/声明演化后不再触
+  boundary 拒绝），旧误红**自然消解**；剩余暴露面是 wrapper 通道本身。
+- **执行**：`test/c-boundary-wrap.sh` 咽喉点加临时根守卫（仓内 → rc=2
+  + 与 check-ast 入口同款指引；纯 bash 内置实现——首版 `sh` 子进程被
+  PH-83-S83b read-only 的 PATH shim 抓出，fork-free 后复验）；夹具
+  `sh181_tmp_outside.sh` 扩至 5 检（拒绝必红 + 仓外不受扰对照）；
+  check-ast 构建后二段注册（带真二进制）。
+- **证据**：red rc=1（"strict C boundary forbids '#include'" 误导形态，
+  baseline `be79a0328`）→ 修复后 rc=2 清晰拒绝；全量默认 strict
+  check-ast **1898 passed / 0 failed / 6 skipped**。
+- **状态口径**：按 2026-12-12 DEV 处置与本次执行，本条具备「文档化环境
+  不可复现 + 测试卫生护栏（双入口）」的收口条件，转 verified/rejected
+  归 REV/REQ 裁定（5.4 分权，DEV 不动 status）。
