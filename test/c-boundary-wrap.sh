@@ -17,6 +17,25 @@ shift
 root=$(cd -- "$(dirname -- "$0")/.." && pwd -P) || exit 1
 list="$root/test/c-boundary-allow.tsv"
 
+# SH-181 (guardrail batch): an in-repo temp root turns the harnesses' generated
+# `.ct` into strict corpus files -- the same false red `selfhost/tmp-outside.sh`
+# refuses at the check-ast entry. Refuse here too, at the choke point every
+# wrapped harness compiles through. The check is pure shell builtins: the
+# wrapper is exec'd by `ct index verify` read-only probes that shim `sh`/`git`/
+# `cc` on PATH to prove zero subprocess, so spawning `sh tmp-outside.sh` here
+# would trip that assertion. `$root` is already canonicalised above.
+for _t in "${TMPDIR:-}" "${CT_SHORT_TMP:-}"; do
+    [ -n "$_t" ] || continue
+    case "$_t" in /*) ;; *) _t="$PWD/$_t" ;; esac
+    case "$_t" in
+        "$root"|"$root"/*)
+            echo "check-ast: temp root is inside the repository: $_t" >&2
+            echo "  put it outside (e.g. /tmp/ctast): the C-boundary wrapper would" >&2
+            echo "  treat the temp fixtures as repo corpus and report false reds." >&2
+            exit 2 ;;
+    esac
+done
+
 listed() {
     local arg=$1 path rel
     case "$arg" in

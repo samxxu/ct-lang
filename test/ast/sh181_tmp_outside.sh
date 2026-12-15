@@ -32,7 +32,33 @@ if ! sh "$helper" "$root" TMPDIR ""; then
     bad "unset TMPDIR refused"
 fi
 
+# SH-181 guardrail batch (2026-12-15): the wrapper itself refuses the same
+# shape at the one choke point every harness compiles through.
+bad_probe="$inside/probe.ct"
+printf '#include <stdio.h>\n\nint main(void)\n{\n    undeclared_helper_x(1);\n    return 0;\n}\n' > "$bad_probe"
+out=$(CT_HARNESS_TEMP_ALLOW=1 TMPDIR="$inside" sh "$root/test/c-boundary-wrap.sh" "${1:-/bin/false}" "probe.ct" -o "$outside/probe.c" 2>&1)
+rc=$?
+if [ "$rc" -ne 2 ]; then
+    bad "wrap accepted in-repo TMPDIR (rc=$rc)"
+elif ! printf '%s\n' "$out" | grep -q "inside the repository"; then
+    bad "wrap refused without the temp-root diagnostic"
+fi
+
+# Control: with the real compiler and an outside TMPDIR the wrapper must still
+# compile normally (the guard may not over-refuse).
+if [ -n "${1:-}" ] && [ -x "$1" ]; then
+    printf 'int main(void)\n{\n    return 0;\n}\n' > "$outside/ok.ct"
+    if TMPDIR="$outside" sh "$root/test/c-boundary-wrap.sh" "$1" "$outside/ok.ct" -o "$outside/ok.c" >/dev/null 2>&1; then
+        :
+    else
+        bad "wrap blocked a valid outside-TMPDIR compile"
+    fi
+    checks=5
+else
+    checks=4
+fi
+
 if [ "$fail" -eq 0 ]; then
-    echo "sh181_tmp_outside: OK (3 checks)"
+    echo "sh181_tmp_outside: OK ($checks checks)"
 fi
 exit "$fail"

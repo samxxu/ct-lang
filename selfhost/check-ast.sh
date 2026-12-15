@@ -2180,6 +2180,11 @@ fi
 # receiver; the hoist pass materialises it once into a `_ct_tmpN` local (the
 # v1-PH-7 argument-position shape extended to receivers). Template spellings
 # (`<`) keep the old refusal so generic results never leak a free parameter.
+if sh test/ast/sh181_tmp_outside.sh "$work/ct-ast" >"$work/sh181w.out" 2>&1; then
+    ok "$(cat "$work/sh181w.out") (wrapper choke point)"
+else
+    bad "sh181 wrapper guard" "$(tail -3 "$work/sh181w.out" | tr '\n' ' ')"
+fi
 if sh test/ast/sh182_static_recv.sh "$work/ct-ast" >"$work/sh182p3.out" 2>"$work/sh182p3.err"; then
     ok "SH-182 static-call receiver materialised (single eval, runs)"
 else
