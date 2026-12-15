@@ -30,6 +30,7 @@ import grammar::Expr;
 import grammar::MapBuild;
 import grammar::Mem2Writes;
 import grammar::ParseSupport;
+import grammar::ParseUtilOps;
 import grammar::Stmt;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::Field as Field;
@@ -598,83 +599,6 @@ impl Parser {
     {
         if (i < 0 || i >= ExprCoreNs::expr_call_site(self->wire.ex->slices.call_check)->nio) return 0;
         return ExprCoreNs::expr_call_site(self->wire.ex->slices.call_check)->io_known[i];
-    }
-
-    pub static const char *struct_name_text(const char *spell)
-    {
-        const char *p = spell;
-        size_t n;
-
-        while (*p == ' ') p++;
-        n = strlen(p);
-        while (n > 0 && (p[n - 1] == ' ' || p[n - 1] == '*')) n--;
-        p = source::InternNs::intern_len(p, (int)n);
-        if (!p) return (const char *)0;
-        if (strncmp(p, "struct ", 7) == 0) p += 7;
-        return p;
-    }
-
-    pub static int pp_is(const char *text, const char *name)
-    {
-        int i = 0;
-        while (name[i] && text[i] == name[i]) i++;
-        if (name[i]) return 0;
-        while (text[i] == ' ' || text[i] == '\t' || text[i] == '\r') i++;
-        return text[i] == 0;
-    }
-
-    pub static int tmpl_raw_receiver(const char *raw, int j)
-    {
-        (void)raw;
-        (void)j;
-        return 0;
-    }
-
-    pub static int private_type_by_value(const char *type, const char *tag)
-    {
-        const char *p = type;
-        int n;
-        if (!type || !type[0] || !tag || !tag[0]) return 0;
-        n = (int)strlen(tag);
-        while ((p = strstr(p, tag)) != 0) {
-            const char *q = p + n;
-            char c = *q;
-            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
-                || (c >= '0' && c <= '9') || c == '_') {
-                p = q;
-                continue;
-            }
-            while (*q == ' ') q++;
-            if (*q != '*') return 1;
-            p = q + 1;
-        }
-        return 0;
-    }
-
-    pub static void trait_default_edges(struct Arena *arena, int n, struct Symbols *sym,
-                                        int ti, int from, char *edge, int stride)
-    {
-        int mi;
-        Vec<int> todo;
-
-        if (n >= 0) todo.push(n);
-        while (todo.len() > 0) {
-            n = todo.pop();
-            if ((*arena->node(n)).kind == N_MCALL
-                && strcmp((*arena->node(n)).text, sym->adt()->traits[ti].name) == 0) {
-                for (mi = 0; mi < sym->adt()->traits[ti].nm; mi++)
-                    if (strcmp(sym->adt()->traits[ti].m[mi].name, (*arena->node(n)).text2) == 0) {
-                        edge[from * stride + mi] = 1;
-                        break;
-                    }
-            }
-            if ((*arena->node(n)).next >= 0) todo.push((*arena->node(n)).next);
-            if ((*arena->node(n)).d >= 0) todo.push((*arena->node(n)).d);
-            if ((*arena->node(n)).c >= 0) todo.push((*arena->node(n)).c);
-            if ((*arena->node(n)).b >= 0) todo.push((*arena->node(n)).b);
-            if ((*arena->node(n)).a >= 0) todo.push((*arena->node(n)).a);
-        }
-        if (todo.len() > 0) todo.release();
     }
 }
 
@@ -2365,7 +2289,7 @@ impl ParseGenericOps for ParseGeneric {
                     diag::DiagBanner::sem_error(source::PosNs::new(ins[i].line, ins[i].col), msg, PsUtilNs::path());
                     continue;
                 }
-                tbase = Parser::struct_name_text(arg);
+                tbase = ParseUtilOps::struct_name_text(arg);
                 if (!tbase) return h_p->wire.sup->ps_fail( "out of memory");
                 struct AdtTable *w11_adt_185 = h_p->wire.sym->adt();
                 si = w11_adt_185->find_struct(tbase);
@@ -2421,7 +2345,7 @@ impl ParseGenericOps for ParseGeneric {
                     diag::DiagBanner::sem_error(source::PosNs::new(h_p->wire.sym->adt()->traits[i].line, 1), msg, PsUtilNs::path());
                     continue;
                 }
-                tbase = Parser::struct_name_text(arg);
+                tbase = ParseUtilOps::struct_name_text(arg);
                 if (!tbase) return h_p->wire.sup->ps_fail( "out of memory");
                 struct AdtTable *w11_adt_189 = h_p->wire.sym->adt();
                 si = w11_adt_189->find_struct(tbase);
@@ -2526,7 +2450,7 @@ impl ParseGenericOps for ParseGeneric {
                     k++;
                 }
                 if (raw[k] == '"') { k++; col++; }
-                if (Parser::tmpl_raw_receiver(raw, k)) {
+                if (ParseUtilOps::tmpl_raw_receiver(raw, k)) {
                     diag::DiagBanner::sem_error(source::PosNs::new(qline, qcol),
                         "a template print is a statement and does not produce a value",
                         PsUtilNs::path());
@@ -2606,7 +2530,7 @@ impl ParseGenericOps for ParseGeneric {
                     int ok;
                     sp--;
                     ok = (!call && lit && sig == 1);
-                    if (ok && Parser::tmpl_raw_receiver(raw, k)) {
+                    if (ok && ParseUtilOps::tmpl_raw_receiver(raw, k)) {
                         diag::DiagBanner::sem_error(source::PosNs::new(ql, qc),
                             "a template print is a statement and does not produce a value",
                             PsUtilNs::path());
@@ -6391,7 +6315,7 @@ impl ParseTypedefOps for Parser {
             if (!edge) return self->wire.sup->ps_fail( "out of memory");
             for (dm = 0; dm < stride; dm++)
                 if (self->wire.sym->adt()->traits[ti].m[dm].body >= 0)
-                    Parser::trait_default_edges(self->wire.arena,
+                    ParseUtilOps::trait_default_edges(self->wire.arena,
                                         (*self->wire.arena->node(self->wire.sym->adt()->traits[ti].m[dm].body)).a,
                                         self->wire.sym, ti, dm, edge, stride);
             for (dk = 0; dk < stride; dk++)
@@ -6839,11 +6763,11 @@ impl ParseImplDeclOps for Parser {
                it stays a hard error (the receiver is emitted as a pointer by
                construction and is not in `params`). */
             if (is_pub && !type_is_pub && adt < 0) {
-                int pv = Parser::private_type_by_value(ret, stype);
+                int pv = ParseUtilOps::private_type_by_value(ret, stype);
                 int pcur;
                 for (pcur = params; pcur > 0 && !pv;
                      pcur = (*self->wire.arena->node(pcur)).next)
-                    pv = Parser::private_type_by_value((*self->wire.arena->node(pcur)).text, stype);
+                    pv = ParseUtilOps::private_type_by_value((*self->wire.arena->node(pcur)).text, stype);
                 if (pv) {
                     self->wire.sup->ps_pop_scope();
                     return diag::DiagBanner::sem_error(source::PosNs::new(mline, 1),

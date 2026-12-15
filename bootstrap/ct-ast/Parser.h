@@ -18,6 +18,7 @@
 #include "MapBuild.h"
 #include "Mem2Writes.h"
 #include "ParseSupport.h"
+#include "ParseUtilOps.h"
 #include "Stmt.h"
 #include "Symbols.h"
 #include "Arena.h"
@@ -274,6 +275,7 @@ struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
+struct grammar_ParseUtilOps;
 struct grammar_StmtRangeText;
 struct grammar_StmtRangeTextNs;
 struct grammar_StmtRangeScan;
@@ -930,10 +932,5 @@ int ct_grammar_Parser_ct_parse_io_call_count(struct grammar_Parser *);
 const char * ct_grammar_Parser_ct_parse_io_call_name(struct grammar_Parser *, int i);
 int ct_grammar_Parser_ct_parse_io_call_unit(struct grammar_Parser *, int i);
 int ct_grammar_Parser_ct_parse_io_call_known(struct grammar_Parser *, int i);
-const char * ct_grammar_Parser_struct_name_text(const char * spell);
-int ct_grammar_Parser_pp_is(const char * text, const char * name);
-int ct_grammar_Parser_tmpl_raw_receiver(const char * raw, int j);
-int ct_grammar_Parser_private_type_by_value(const char * type, const char * tag);
-void ct_grammar_Parser_trait_default_edges(struct ast_Arena * arena, int n, struct symbols_Symbols * sym, int ti, int from, char * edge, int stride);
 
 #endif

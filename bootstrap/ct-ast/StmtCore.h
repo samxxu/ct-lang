@@ -258,6 +258,7 @@ struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
 struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
+struct grammar_ParseUtilOps;
 struct grammar_StmtRangeText;
 struct grammar_StmtRangeTextNs;
 struct grammar_StmtRangeScan;

@@ -1,0 +1,102 @@
+/*
+ * ParseUtilOps.h.ct - the parser's self-contained static helpers (SH-178
+ * S7-02 split batch 1, M0 ruling option A).
+ *
+ * These five `pub static` methods read no Parser state (`self->` count 0,
+ * every input arrives through parameters), so they move out of `Parser`
+ * without a session-pointer rewrite: the type-cap method face drops 38 -> 33
+ * while the parse core stays put. The call sites are all inside Parser.h.ct;
+ * the unit keeps the module's namespace so the C names stay `ct_grammar_*`.
+ */
+#include <string.h>
+
+import ast::Arena;
+import symbols::Symbols;
+import symbols::Symbols::Adt as Adt;
+import source::Intern;
+
+namespace grammar;
+
+#define N_MCALL 30
+
+pub struct ParseUtilOps {
+}
+
+impl ParseUtilOps {
+    pub static const char *struct_name_text(const char *spell)
+    {
+        const char *p = spell;
+        size_t n;
+
+        while (*p == ' ') p++;
+        n = strlen(p);
+        while (n > 0 && (p[n - 1] == ' ' || p[n - 1] == '*')) n--;
+        p = source::InternNs::intern_len(p, (int)n);
+        if (!p) return (const char *)0;
+        if (strncmp(p, "struct ", 7) == 0) p += 7;
+        return p;
+    }
+
+    pub static int pp_is(const char *text, const char *name)
+    {
+        int i = 0;
+        while (name[i] && text[i] == name[i]) i++;
+        if (name[i]) return 0;
+        while (text[i] == ' ' || text[i] == '\t' || text[i] == '\r') i++;
+        return text[i] == 0;
+    }
+
+    pub static int tmpl_raw_receiver(const char *raw, int j)
+    {
+        (void)raw;
+        (void)j;
+        return 0;
+    }
+
+    pub static int private_type_by_value(const char *type, const char *tag)
+    {
+        const char *p = type;
+        int n;
+        if (!type || !type[0] || !tag || !tag[0]) return 0;
+        n = (int)strlen(tag);
+        while ((p = strstr(p, tag)) != 0) {
+            const char *q = p + n;
+            char c = *q;
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+                || (c >= '0' && c <= '9') || c == '_') {
+                p = q;
+                continue;
+            }
+            while (*q == ' ') q++;
+            if (*q != '*') return 1;
+            p = q + 1;
+        }
+        return 0;
+    }
+
+    pub static void trait_default_edges(struct Arena *arena, int n, struct Symbols *sym,
+                                        int ti, int from, char *edge, int stride)
+    {
+        int mi;
+        Vec<int> todo;
+
+        if (n >= 0) todo.push(n);
+        while (todo.len() > 0) {
+            n = todo.pop();
+            if ((*arena->node(n)).kind == N_MCALL
+                && strcmp((*arena->node(n)).text, sym->adt()->traits[ti].name) == 0) {
+                for (mi = 0; mi < sym->adt()->traits[ti].nm; mi++)
+                    if (strcmp(sym->adt()->traits[ti].m[mi].name, (*arena->node(n)).text2) == 0) {
+                        edge[from * stride + mi] = 1;
+                        break;
+                    }
+            }
+            if ((*arena->node(n)).next >= 0) todo.push((*arena->node(n)).next);
+            if ((*arena->node(n)).d >= 0) todo.push((*arena->node(n)).d);
+            if ((*arena->node(n)).c >= 0) todo.push((*arena->node(n)).c);
+            if ((*arena->node(n)).b >= 0) todo.push((*arena->node(n)).b);
+            if ((*arena->node(n)).a >= 0) todo.push((*arena->node(n)).a);
+        }
+        if (todo.len() > 0) todo.release();
+    }
+}

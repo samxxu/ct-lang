@@ -83,6 +83,7 @@ grammar	PuUnit	host
 grammar	PuFail	host
 grammar	PuTables	host
 grammar	Parser	host
+grammar	ParseUtilOps	host
 grammar	PatBind	row
 grammar	PatCtx	row
 grammar	PatGroup	row
