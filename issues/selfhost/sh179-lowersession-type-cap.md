@@ -173,3 +173,27 @@ ok   LowerSession methods 86 <= 86
 
 批 2 红证 sha 前记 `4fa...` 已定位为 `b4fa68f15`（见
 [REV 报告](../../docs/reviews/2026-12-16-rev-issue-queue.md) §6）。
+
+## REV 复核（2026-12-16）
+
+独立复核（不引用 DEV 正文）：kind amend 步骤已按 D-101 落地。
+
+```console
+$ python3 tools/type_cap_report.py --type LowerSession
+LowerSession fields=7 methods=86 baseline=160 delta=-74
+$ awk -F'\t' '$1=="lir" && $2=="LowerSession" {print FILENAME": "$0}' selfhost/types.tsv tools/gates/type-cap-baseline.tsv
+selfhost/types.tsv: lir	LowerSession	session
+tools/gates/type-cap-baseline.tsv: lir	LowerSession	session	7	160
+$ bash test/gates/sh179_lowersession_kind.sh
+ok   types.tsv labels LowerSession a session
+ok   baseline row labels LowerSession a session
+ok   LowerSession methods 86 <= 160
+ok   type-cap --check green
+rc=0
+```
+
+`D-101`（`lir/LowerSession`，`row→session`，signer ARCH）经
+`--amend --decision D-101` 由提交 `f78f96ae8` 落地，提交正文含两行
+`amended ... kind row -> session (D-101)`；两处 TSV 的 kind 均已是 `session`，
+pin 7 / 160 未变；`--check` rc=0。判定：kind-amend 步骤成立。
+本次仅复核 kind 落地与上述夹具，未重跑 `selfhost/check-ast.sh`。

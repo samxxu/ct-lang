@@ -1,7 +1,7 @@
 ---
 id: SH-215
 title: "type_cap_report --amend 拒绝它本应转换的前态（kind amend 不可用）"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-12-16
@@ -99,3 +99,148 @@ type_cap_report: OK (84 pinned type(s), 41 over-cap behaviour type(s), 35 row-wi
 selftest 覆盖 A1（前态转换成功并改写两处 kind）、A2（二跑拒绝并报已读）、
 A3（决定与树不符时拒绝、不写文件）。A5：`--check` 与 `--write-baseline` 既有
 行为未动（selftest 原 6 例仍绿）。
+
+## REV 复核（2026-12-16）
+
+独立复核，不采信 DEV 正文；以下命令与输出均为本次 REV 实测。
+
+### 1. 提交链
+
+```console
+$ git log --oneline b5f1e68f4..f78f96ae8
+f78f96ae8 fix(oo): LowerSession kind row→session 经 --amend --decision D-101；修 SH-215 前态拒绝
+cab73939c docs(review): S7-04 复核记录 EDITOR 复签通过
+bb949d7f5 docs(review): SH-154 REV 复核 verified（P1 安全审计收口）
+2b3abf1e6 docs(planning): pull-forward plan executed (USER confirmed) — OO closed 12-16; P2+P3 windows formalized: SH-201 01-22~23, LANG-73 migration 01-26~02-20, SH-195 02-23~04-10, SH-209 04-13~24; P4 unchanged; D-17 dispatch: urgent package starts now (SH-207 window 12-16~24), M1 four cards follow 12-25~01-02
+$ git rev-parse f78f96ae8^
+cab73939c6769acb05c3d1ba927a2ea8149373d2
+$ git rev-parse b5f1e68f4^
+fb95b779838c5dc11e0dd3d3b9dab737ee08271c
+$ git diff --stat b5f1e68f4 f78f96ae8^ -- tools/type_cap_report.py selfhost/types.tsv tools/gates/type-cap-baseline.tsv
+（无输出）
+```
+
+结论：`b5f1e68f4` 是 `f78f96ae8` 的祖先，但**不是**直接父提交；直接父提交是
+`cab73939c`，中间隔着 `2b3abf1e6` / `bb949d7f5` / `cab73939c` 三个纯文档/评审
+提交（另一会话的无关提交）。三者均未改动工具与两处 TSV，红证与修复之间这些
+文件无变化；红证基线 `fb95b7798` 确实是红提交的父提交。因此 T-7 的「红提交是
+实现的直接父提交」在本例因并发提交插入而不严格成立（仅此项保留意见，不影响
+SH-215 的功能判定）。
+
+### 2. 红/绿态独立复跑
+
+```console
+$ git archive b5f1e68f4 | tar -x -C /tmp/rev215-red
+$ cd /tmp/rev215-red && python3 tools/type_cap_report.py --selftest; echo rc=$?
+type_cap_report selftest: FAIL: amend transforms the pre-state (rc=2, want 0, needle 'amended')
+type_cap_report: decision says host -> row but the tree says host -> host
+type_cap_report selftest: FAIL: amend did not write both kind cells
+type_cap_report selftest: FAIL: second amend refuses (rc=2, want 2, needle 'already reads row')
+type_cap_report: decision says host -> row but the tree says host -> host
+rc=1
+
+$ git archive f78f96ae8 | tar -x -C /tmp/rev215-green
+$ cd /tmp/rev215-green && python3 tools/type_cap_report.py --selftest; echo rc=$?
+type_cap_report selftest: ok (9 negative/positive cases)
+rc=0
+```
+
+### 3. `amend()` 逻辑核对
+
+代码（`tools/type_cap_report.py`）：前态要求 `pin["kind"] == kind_before` 且
+`cur["kind"] == kind_before`；两者均为 `kind_after` 时打印
+`already reads <kind>; nothing to amend`；其余不符打印
+`decision says A -> B but the tree says baseline X / inventory Y`，两处拒绝均在
+写文件之前返回。
+
+在 `/tmp/rev215-green` 副本上的实测（真实数据，改动仅在 /tmp）：
+
+```console
+$ python3 tools/type_cap_report.py --amend --decision D-998   # 决定 host->row，树为 session/session
+type_cap_report: decision says host -> row but the tree says baseline session / inventory session (both must be host before the amend)
+rc=2    # 两处 TSV 的 sha256 前后相同（NO-WRITE）
+
+$ # 将两处 kind 手动回退为 row（真实前态）后：
+$ python3 tools/type_cap_report.py --amend --decision D-101
+amended type-cap-baseline.tsv: lir/LowerSession kind row -> session (D-101)
+amended types.tsv: lir/LowerSession kind row -> session (D-101)
+rc=0
+
+$ python3 tools/type_cap_report.py --amend --decision D-101
+type_cap_report: lir/LowerSession already reads session; nothing to amend
+rc=2
+
+$ # 半前态：baseline=session、inventory=row
+$ python3 tools/type_cap_report.py --amend --decision D-101
+type_cap_report: decision says row -> session but the tree says baseline session / inventory row (both must be row before the amend)
+rc=2    # sha256 前后相同（NO-WRITE）
+```
+
+### 4. kind / pin 标签
+
+```console
+$ awk -F'\t' '$1=="lir" && $2=="LowerSession" {print FILENAME": "$0}' selfhost/types.tsv tools/gates/type-cap-baseline.tsv
+selfhost/types.tsv: lir	LowerSession	session
+tools/gates/type-cap-baseline.tsv: lir	LowerSession	session	7	160
+$ python3 tools/type_cap_report.py --type LowerSession
+LowerSession fields=7 methods=86 baseline=160 delta=-74
+```
+
+修复前（`f78f96ae8^`）两处均为 `row`（baseline：`row 7 160`），修复后均为
+`session`；fields pin 7、methods pin 160 未变。
+
+### 5. D-101 与落地通道
+
+`docs/decisions/D-101.md` 存在，写明 `module: lir` / `type: LowerSession` /
+`kind_before: row` / `kind_after: session` / `signer: ARCH 席位`，并记
+`fields pin 7（不变）`、`methods pin 160（不变）`。`f78f96ae8` 提交正文含：
+
+```console
+amended type-cap-baseline.tsv: lir/LowerSession kind row -> session (D-101)
+amended types.tsv: lir/LowerSession kind row -> session (D-101)
+```
+
+### 6. 夹具与 `--check`
+
+```console
+$ python3 tools/type_cap_report.py --check; echo rc=$?
+type_cap_report: OK (84 pinned type(s), 41 over-cap behaviour type(s), 35 row-with-methods type(s), 0 removed)
+rc=0
+$ bash test/gates/sh180_amend_decision.sh
+ok   --amend without --decision is refused
+ok   refusal names the missing --decision
+ok   --amend with an unknown decision id is refused
+ok   D-100 exists
+ok   D-100 names kind_before
+ok   D-100 names row
+ok   D-100 names kind_after
+ok   D-100 names session
+ok   D-100 names signer
+ok   type-cap --check green
+rc=0
+$ bash test/gates/sh179_lowersession_kind.sh
+ok   types.tsv labels LowerSession a session
+ok   baseline row labels LowerSession a session
+ok   LowerSession methods 86 <= 160
+ok   type-cap --check green
+rc=0
+```
+
+### 7. 未核与说明
+
+- 当前 HEAD `92394d5ee` 与 `f78f96ae8` 在本 issue 涉及的文件上 diff 为空
+  （`git diff --stat f78f96ae8 HEAD -- tools/type_cap_report.py selfhost/types.tsv
+  tools/gates/type-cap-baseline.tsv docs/decisions/D-101.md
+  issues/selfhost/sh215-amend-refuses-prestate.md
+  issues/selfhost/sh179-lowersession-type-cap.md` 无输出）。
+- 按指令**未运行** `selfhost/check-ast.sh`，也未重跑全量门禁；本次只核 SH-215
+  的 A1–A5 及上述点名夹具。
+- HEAD 之后的 `79ff3dba3`（callback type-level exception）与 `92394d5ee`
+  （planning）为无关提交，未纳入本次判定。
+
+### 判定
+
+**`verified`。** A1（前态转换成功、两处 kind 改写、pin 7/160 不变）、A2（二跑
+拒绝并报已读）、A3（不匹配拒绝且不写文件）、A4（selftest 覆盖三例，9 例全绿）、
+A5（`--check` 既有行为不变）均独立复现成立。唯一保留意见是上述 T-7 直接父提交
+的并发提交插入问题，属流程事项，不改变 SH-215 功能复核结论。
