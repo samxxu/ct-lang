@@ -54,3 +54,43 @@ MEM-OWN M2 第一项（provisional 2027-01-01～05；2026-12-13 压缩排期前�
 - [TEST-35](../testing/test35-result-release-asymmetry.md)（来源 + repro）
 - [SH-156](../selfhost/sh156-struct-drop.md)（Drop 语义，M1 同片）
 - [memory-model-roadmap](../../docs/planning/memory-model-roadmap.md) M2
+
+## 处置（DEV，2026-12-16）
+
+**红证**（baseline `d5a88d2ca`，v1.7.17 源码 + seed）：
+
+```console
+$ bash test/ast/lang72_try_owning.sh /tmp/ct-seed-s202
+g ok=0 refs=2 live=1
+g after release live=1
+FAIL lang72: error payload retained 2 times (want 1)
+FAIL lang72: leaked 1 String(s) after release (want 0)
+rc=1
+```
+
+夹具 `test/ast/lang72_try_owning.sh`（红提交 `e268547ee`）。
+
+**根因**：`emit/EmitWriters.h.ct` 的 `?` 错误边把 `qt.err` **浅拷贝**到
+`_ct_eN`、把 `qt` 清零、再调 `Result::err(_ct_eN)`。`_ct_eN` 持有的那次引用
+从未释放，而 `err()` 工厂又 retain 一次 → 多一份。
+
+**修复**（`EmitWriters.h.ct` 的两处 `ety[0]` 分支，第二处 `ind + 1` 缩进的是
+实际生效的那处）：先物化返回值 `_ct_retN = ct_R_err(_ct_eN)`（它自己持有一份
+引用），再 `X_release(&_ct_eN)` 释放我们那一份，最后 `return _ct_retN`。
+`vd`（`use Drop` 宿主）分支保持原有 host Drop 时序，只是改为在返回值物化之后。
+
+**证据**：
+
+```console
+$ bash test/ast/lang72_try_owning.sh <新编译的 ct>
+g ok=0 refs=1 live=1
+g after release live=0
+ok   error payload held once (refs=1)
+ok   nothing leaks after release (live=0)
+```
+
+`emit` rc=0，`cc -Wall -Wextra` 零 warning；seed 重签 126 .c / 128 .h 两轮逐字节。
+
+**未覆盖**：A2「值上下文 `T v = inner()?;` 补 host Drop」与字段宿主
+`h.slot?` 的 host Drop 分支——本批只修了 A1（引用计数）与 A3 的发射时序。
+A2/A3 的 golden 变化需随批核对；字段宿主形态登记为后续项。

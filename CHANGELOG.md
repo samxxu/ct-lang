@@ -2,6 +2,37 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.18（2026-12-16）
+
+> patch：**LANG-72 `?` 对 owning payload 的 over-retain**（P1）——`?` 的错误边把
+> `qt.err` 浅拷贝到 `_ct_eN`、清零 `qt`、再调 `Result::err(_ct_eN)`；`err()` 工厂
+> 又 retain 一次，而 `_ct_eN` 自己那次引用从未释放，载荷因此多活一份。
+
+### 修复
+
+- `emit/EmitWriters.h.ct` 的两处 `ety[0]` 分支改为「先物化
+  `_ct_retN = ct_R_err(_ct_eN)`（返回值独占一份引用）→ `X_release(&_ct_eN)`
+  → `return _ct_retN`」；`use Drop` 宿主的 host Drop 时序保持不变，只移到返回值
+  物化之后；
+- `emit/EmitterTry.h.ct` 的 `try_release_payload` 增加「整变量」形式（`field` 为空
+  时发 `&tmp` 而不是 `&tmp.field`），对没有 `release` 方法的 payload（如 `Str`）
+  自动跳过，避免发出不存在的符号。
+
+### 证据
+
+```console
+$ bash test/ast/lang72_try_owning.sh <ct>      # 修前 refs=2 live=1
+g ok=0 refs=1 live=1
+g after release live=0
+ok   error payload held once (refs=1)
+ok   nothing leaks after release (live=0)
+```
+
+`check-ast` 1898 passed / 0 failed / 6 skipped；seed 126 .c + 128 .h 两轮逐字节。
+
+**未覆盖**：值上下文 `T v = inner()?;` 的 host Drop（LANG-72 的 A2）与字段宿主
+`h.slot?` 的 host Drop 分支不在本批范围，登记为后续项。
+
 ## v1.7.17（2026-12-15）
 
 > patch：**SH-213 自举源码无法用种子编译**（P1）——`grammar/ExprTypes.h.ct`

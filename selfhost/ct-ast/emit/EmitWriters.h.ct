@@ -5810,18 +5810,24 @@ impl EmitTryOps for EmitTry {
             fprintf(ct_host->env.out, "%s _ct_e%d = %s.err;\n", ety, q, qt);
             g_slices.expr->emit_indent( 1);
             fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
+            /* LANG-72: `Result::err(_ct_eN)` retains the payload once; the copy
+               `_ct_eN` holds is ours to release, or the payload outlives the
+               returned result. Build the return value first (it owns its own
+               reference), then drop `_ct_eN`. */
+            rq = ct_host->into.ntmp++;
+            g_slices.expr->emit_indent( 1);
+            fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
+                    rtag, rq, rtag, q);
             if (vd) {
-                rq = ct_host->into.ntmp++;
-                g_slices.expr->emit_indent( 1);
-                fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
-                        rtag, rq, rtag, q);
+                /* a `use Drop` host dies here; the return value is already
+                   materialised, so its payload factory retains first */
                 if (own_host()->sb_value_drop_from( 0, 1) != 0) return -1;
-                g_slices.expr->emit_indent( 1);
-                fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
-            } else {
-                g_slices.expr->emit_indent( 1);
-                fprintf(ct_host->env.out, "return ct_%s_err(_ct_e%d);\n", rtag, q);
             }
+            g_slices.expr->emit_indent( 1);
+            if (ct_host->try_release_payload(ety, "_ct_e", "x") != 0) return -1;
+            fputs("\n", ct_host->env.out);
+            g_slices.expr->emit_indent( 1);
+            fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
         } else {
             if (vd) {
                 rq = ct_host->into.ntmp++;
@@ -5968,18 +5974,25 @@ impl EmitTryOps for EmitTry {
             fprintf(ct_host->env.out, "%s _ct_e%d = %s.err;\n", ety, q, qt);
             g_slices.expr->emit_indent( ind + 1);
             fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
+            /* LANG-72: `Result::err(_ct_eN)` retains the payload once; the copy
+               `_ct_eN` holds is ours to release. Build the return value first,
+               then drop `_ct_eN`, so the payload lives exactly as long as the
+               returned result. */
+            rq = ct_host->into.ntmp++;
+            g_slices.expr->emit_indent( ind + 1);
+            fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
+                    rtag, rq, rtag, q);
             if (vd) {
-                rq = ct_host->into.ntmp++;
-                g_slices.expr->emit_indent( ind + 1);
-                fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
-                        rtag, rq, rtag, q);
                 if (own_host()->sb_value_drop_from( 0, ind + 1) != 0) return -1;
-                g_slices.expr->emit_indent( ind + 1);
-                fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
-            } else {
-                g_slices.expr->emit_indent( ind + 1);
-                fprintf(ct_host->env.out, "return ct_%s_err(_ct_e%d);\n", rtag, q);
             }
+            g_slices.expr->emit_indent( ind + 1);
+            {
+                char *eq = source::ct_scratch_fmt("_ct_e%d", q);
+                if (ct_host->try_release_payload(ety, eq, "") != 0) return -1;
+                fputs("\n", ct_host->env.out);
+            }
+            g_slices.expr->emit_indent( ind + 1);
+            fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
         } else {
             if (vd) {
                 rq = ct_host->into.ntmp++;

@@ -149,12 +149,18 @@ impl EmitterTryOps for Emitter {
                 if (!((*self->env.arena->node(m)).d == 1 || self->view.cur_unit == -1
                       || w11_adt_414->struct_at(si)->owner == self->view.cur_unit))
                     continue;
-                fprintf(self->env.out, "%s_release(&%s.%s); ", EmitName::export_name(base), tmp, field);
+                if (field && field[0])
+                    fprintf(self->env.out, "%s_release(&%s.%s); ", EmitName::export_name(base), tmp, field);
+                else
+                    fprintf(self->env.out, "%s_release(&%s); ", EmitName::export_name(base), tmp);
                 return 0;
             }
         }
         if (w11_adt_413->struct_at(si)->uses_drop)
-            fprintf(self->env.out, "ct_%s_Drop_drop(&%s.%s); ", base, tmp, field);
+            if (field && field[0])
+                fprintf(self->env.out, "ct_%s_Drop_drop(&%s.%s); ", base, tmp, field);
+            else
+                fprintf(self->env.out, "ct_%s_Drop_drop(&%s); ", base, tmp);
         return 0;
     }
 }
