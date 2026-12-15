@@ -472,6 +472,7 @@ struct lir_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
+struct lir_LwTypesStep;
 struct lir_LwCleanupOps;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;

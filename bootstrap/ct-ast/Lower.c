@@ -674,6 +674,7 @@ struct lir_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
+struct lir_LwTypesStep;
 struct lir_LwCleanupOps;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;
@@ -797,8 +798,7 @@ int ct_lir_LwHostNs2_ct_lir_build_program(struct lir_LwHostNs2 *, int prog, cons
 int ct_lir_LwHostNs2_ct_lir_build_unit(struct lir_LwHostNs2 *, void * up, int mod_unit, int tmp_base, void * symp);
 static struct lir_LwHostNs1 lir_g_lwhost1_state;
 static struct lir_LwHostNs2 lir_g_lwhost2_view;
-static struct lir_LowerSession lir_g_lw_proto = { .__lir_lwtypesrec_vptr = &ct_lir_LowerSession_lir_LwTypesRec_vtable,
-        .__lir_lwstmtrec_vptr = &ct_lir_LowerSession_lir_LwStmtRec_vtable };
+static struct lir_LowerSession lir_g_lw_proto = { .__lir_lwstmtrec_vptr = &ct_lir_LowerSession_lir_LwStmtRec_vtable };
 /* selfhost/ct-ast/lir/Lower.h.ct:320 */
 struct lir_LwHostNs1 * ct_lir_LwHostNs1_get() {
     return (&lir_g_lwhost1_state);

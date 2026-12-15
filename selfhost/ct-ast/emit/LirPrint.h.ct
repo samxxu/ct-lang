@@ -959,6 +959,7 @@ impl LirExprOps for LirExpr {
     int expr_2(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(w);
 
     (void)ctx;
     int i;
@@ -981,7 +982,7 @@ impl LirExprOps for LirExpr {
                 row = w->lw_struct_row( base);
                 if (row && row->nuses > 0) {
                     nuses = 1;
-                    if (w->lw_vptr_items( base, "", items, (int)sizeof(items),
+                    if (lwtypes->lw_vptr_items( base, "", items, (int)sizeof(items),
                                       &iused, 0) != 0) return -1;
                 }
             }

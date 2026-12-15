@@ -162,6 +162,7 @@ impl LowerSession {
    row was written, 0 when the array form does not apply, -1 on abort. */
     pub int lw_decl_array_vptr(struct Tstmt *s, int sid, struct Tvar *v, const char *tag)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
 
             /* an array of trait-carrying values: the emitter
                prints the declaration, then one loop writing every
@@ -181,7 +182,7 @@ impl LowerSession {
             {
                 const char *recv = source::ct_internf(
                         "%s[_ct_i]", v->name ? v->name : "");
-                if (self->lw_vptr_stmts( tag, recv, stmts,
+                if (lwtypes->lw_vptr_stmts( tag, recv, stmts,
                                   (int)sizeof(stmts), &cs, 0) != 0
                     || cs == 0) {
                     self->lw_abort( "L7556");
@@ -205,6 +206,7 @@ impl LowerSession {
    strips the stars just like the type key it reads. */
     pub int lw_decl_ptr_vptr(struct Tstmt *s, int sid, struct Tvar *v, const char *tag)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
 
         /* A pointer to a struct: the emitter writes the vptr
            statements after a heap allocation (a call to
@@ -227,7 +229,7 @@ impl LowerSession {
                 base = source::InternNs::intern_len(tag, bl);
                 recv = source::ct_internf("(*%s)",
                                                  v->name ? v->name : "");
-                if (self->lw_vptr_stmts( base, recv, stmts,
+                if (lwtypes->lw_vptr_stmts( base, recv, stmts,
                                   (int)sizeof(stmts), &cs, 0) != 0) {
                     self->lw_abort( "L7552");
                     return 0;
@@ -672,6 +674,7 @@ impl LwStmtRec for LowerSession {
 }
     int lw_stmt_decl(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
     struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     int e;
@@ -751,7 +754,7 @@ impl LwStmtRec for LowerSession {
     /* A typedef alias of a vptr / Handback / owning-field struct has
        no `struct <tag>` spelling of its own, so the vptr-item writer
        below cannot reach its row; the function stays on AST. */
-    if (LwTypesNs1::lw_spelling_by_value(sp) && self->lw_spelling_glue( sp, 0)
+    if (LwTypesNs1::lw_spelling_by_value(sp) && lwtypes->lw_spelling_glue( sp, 0)
         && strncmp(sp, "struct ", 7) != 0
         && strncmp(sp, "union ", 6) != 0) {
         self->lw_abort( "Lgluealias");
@@ -806,7 +809,7 @@ impl LwStmtRec for LowerSession {
                 if (hr < 0) return 0;
                 if (hr) { *out = sid; return 0; }
             }
-            if (self->lw_vptr_items( tag, "", items, (int)sizeof(items),
+            if (lwtypes->lw_vptr_items( tag, "", items, (int)sizeof(items),
                               &iused, 0) != 0) {
                 self->lw_abort( "L7553");
                 return 0;
@@ -1301,6 +1304,7 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_ret(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
     struct LwStep *lwstep = LwStep::lw_step(self);
     struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self);
     int sid;
@@ -1320,7 +1324,7 @@ impl LwStmtRec for LowerSession {
         const char *rsp = LmodTypes::lmod_cspell(self->cursor.l, self->cursor.ret_type);
         if (LwTypesNs1::lw_spelling_by_value(rsp)
             && self->lw_struct_has_owning_field( rsp)
-            && self->lw_ret_unsafe_place( s->kids[0])) {
+            && lwtypes->lw_ret_unsafe_place( s->kids[0])) {
             self->lw_abort( "Lstructret");
             return 0;
         }
@@ -1416,7 +1420,7 @@ impl LwStmtRec for LowerSession {
         }
         if (ret_own && s->nkids == 1 && moved < 0)
             need_retain = s->is_borrow
-                          || !self->lw_ret_is_fresh( s->kids[0]);
+                          || !lwtypes->lw_ret_is_fresh( s->kids[0]);
         if (active > 0) {
             if (!void_ret) {
                 int t = LmodFunc::lmod_new_temp(self->cursor.l, LTK_SRET, self->cursor.ret_type,

@@ -467,6 +467,7 @@ struct lir_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
+struct lir_LwTypesStep;
 struct lir_LwCleanupOps;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;
@@ -554,21 +555,6 @@ struct pkg_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-struct lir_LwTypesRec_vtbl {
-    int (*lw_adt_owns)(void *, const char *, int);
-    int (*lw_ret_is_fresh)(void *, int);
-    int (*lw_ret_unsafe_place)(void *, int);
-    int (*lw_spelling_glue)(void *, const char *, int);
-    int (*lw_struct_needs_init)(void *, const char *, int);
-    int (*lw_tir_rhs_place)(void *, struct tir_Texpr *);
-    int (*lw_vptr_items)(void *, const char *, const char *, char *, int, int *, int);
-    int (*lw_vptr_stmts)(void *, const char *, const char *, char *, int, int *, int);
-};
-struct lir_LwTypesRec_iface {
-    void *self;
-    const struct lir_LwTypesRec_vtbl *vt;
-};
-
 struct lir_LwStmtRec_vtbl {
     int (*lw_block_finish)(void *, int, int, int);
     int (*lw_block_stmt)(void *, int, int, int);
@@ -687,7 +673,6 @@ struct lir_LowerSession {
     struct lir_LowerTables tables;
     struct lir_LowerHooks hooks;
     struct symbols_Symbols * sym;
-    const struct lir_LwTypesRec_vtbl *__lir_lwtypesrec_vptr;
     const struct lir_LwStmtRec_vtbl *__lir_lwstmtrec_vptr;
 };
 struct Vec_lir__HoistRef ct_Vec_lir__HoistRef_from(struct lir_HoistRef * items, int n);

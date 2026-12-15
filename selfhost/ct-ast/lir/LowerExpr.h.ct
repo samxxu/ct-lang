@@ -578,6 +578,7 @@ impl LowerSession {
 impl LowerSession {
     pub int lw_eb_raw(struct Texpr *t)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
     int e;
     if (!t->text || !t->text[0]) { self->lw_abort( "L485"); return 0; }
     /* a raw ADT constructor / brace value carries the emitter's
@@ -587,7 +588,7 @@ impl LowerSession {
         const char *asp = self->cursor.m->tmod_cspell(t->type);
         if ((asp
              && LwTypesNs1::lw_spelling_tag(asp, atag, (int)sizeof(atag)) == 0
-             && self->lw_adt_owns( atag, 0))
+             && lwtypes->lw_adt_owns( atag, 0))
             || (t->text && strstr(t->text, "){ .tag = ")
                 && strstr(t->text, ".u = {"))) {
             if (LwTypesNs1::lw_raw_adt_place_p(t->text)) {
@@ -973,6 +974,7 @@ return e;
     int lw_eb_compound(struct Texpr *t)
 {
     struct LowerSession *st = self->s;
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(st);
     int e;
     int i;
     {
@@ -981,14 +983,14 @@ return e;
        struct gets its vptr items before the closing brace. */
     const char *csp = st->cursor.m->tmod_cspell(t->type);
     if (LwTypesNs1::lw_spelling_by_value(csp)
-        && st->lw_spelling_glue( csp, 0)) {
+        && lwtypes->lw_spelling_glue( csp, 0)) {
         st->lw_abort( "Lgluecompound");
         return 0;
     }
     {
         char atag[512];
         int adt_owns = LwTypesNs1::lw_spelling_tag(csp, atag, (int)sizeof(atag)) == 0
-                       && st->lw_adt_owns( atag, 0);
+                       && lwtypes->lw_adt_owns( atag, 0);
         const char *rewritten = 0;
         int rw_kid = -1;
         if (adt_owns || LwTypesNs1::lw_spelling_container(csp)) {
@@ -1107,6 +1109,7 @@ return e;
     int lw_eb_init(struct Texpr *t)
 {
     struct LowerSession *st = self->s;
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(st);
     int e;
     int i;
     {
@@ -1114,7 +1117,7 @@ return e;
              : (t->kind == TK_INIT_BRACE ? LE_INIT_BRACE
                                          : LE_INIT_MBRACE);
     if (LwTypesNs1::lw_spelling_by_value(st->cursor.m->tmod_cspell(t->type))
-        && st->lw_spelling_glue( st->cursor.m->tmod_cspell(t->type), 0)) {
+        && lwtypes->lw_spelling_glue( st->cursor.m->tmod_cspell(t->type), 0)) {
         st->lw_abort( "Lglueinit");
         return 0;
     }

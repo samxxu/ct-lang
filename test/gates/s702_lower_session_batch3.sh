@@ -26,7 +26,9 @@ if grep -q 'pub trait LwTypesRec' "$SESS"; then
 else
     ok "LwTypesRec declaration left LowerSession.h.ct"
 fi
-if grep -q 'pub trait LwTypesStepOps' "$TYPES"; then ok "LwTypesStepOps trait declared"; else bad "LwTypesStepOps trait missing"; fi
+# the host re-declares the trait in its own unit so the protos act as the
+# forward declaration (an inherent impl has none).
+if grep -q 'pub trait LwTypesRec' "$TYPES"; then ok "LwTypesRec redeclared in LowerTypes.h.ct"; else bad "LwTypesRec declaration missing in LowerTypes.h.ct"; fi
 if grep -q 'struct LwTypesStep \*lwtypes' "$TYPES" || grep -q 'pub struct LwTypesStep' "$TYPES"; then
     ok "LwTypesStep host declared"
 else

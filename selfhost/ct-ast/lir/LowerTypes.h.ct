@@ -946,12 +946,41 @@ impl LwTypesNs2 {
 }
 }
 
-impl LwTypesRec for LowerSession {
+
+/* S7-02 batch 3 (SH-179): the type-side queries moved off `LowerSession`. */
+pub trait LwTypesRec {
+    int lw_adt_owns(const char *tag, int depth);
+    int lw_ret_is_fresh(int teid);
+    int lw_ret_unsafe_place(int te);
+    int lw_spelling_glue(const char *sp, int depth);
+    int lw_struct_needs_init(const char *tag, int depth);
+    int lw_tir_rhs_place(struct Texpr *t);
+    int lw_vptr_items(const char *tag, const char *prefix, char *buf, int cap, int *used, int depth);
+    int lw_vptr_stmts(const char *tag, const char *recv, char *buf, int cap, int *used, int depth);
+}
+
+/* The host carries only the session; the entry rebinds it. */
+pub struct LwTypesStep {
+    struct LowerSession *s;
+} use LwTypesRec;
+
+static struct LwTypesStep g_lw_types_step;
+
+impl LwTypesStep {
+    pub static struct LwTypesStep *lwtypes_step(struct LowerSession *w)
+    {
+        g_lw_types_step.s = w;
+        return &g_lw_types_step;
+    }
+}
+
+impl LwTypesRec for LwTypesStep {
 /* Does an ADT own a handle through any payload field? Mirrors the emitter's
    `adt_owns`: a String/U16String field or an owning container/ADT field. */
     int lw_adt_owns(const char *tag, int depth)
 {
-    struct Tadt *a = self->lw_adt_row( tag);
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self->s);
+    struct Tadt *a = self->s->lw_adt_row( tag);
     int i, j;
 
     if (!a || depth > 4) return 0;
@@ -960,16 +989,17 @@ impl LwTypesRec for LowerSession {
             const char *ft = a->variants[i].fields[j].type;
             if (LwTypesNs1::lw_is_string_value(ft)) return 1;
             if (LwTypesNs1::lw_container_prefix(ft)) return 1;
-            if (ft && self->lw_adt_owns( ft, depth + 1)) return 1;
+            if (ft && lwtypes->lw_adt_owns( ft, depth + 1)) return 1;
         }
     return 0;
 }
     int lw_ret_is_fresh(int teid)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self->s);
     struct Texpr *t;
 
-    if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) return 0;
-    t = &self->cursor.m->pools_view()->exprs[teid - 1];
+    if (teid <= 0 || teid > self->s->cursor.m->pools_view()->nexprs) return 0;
+    t = &self->s->cursor.m->pools_view()->exprs[teid - 1];
     switch (t->kind) {
         case TK_CALL:
         case TK_INTRINSIC:
@@ -981,10 +1011,10 @@ impl LwTypesRec for LowerSession {
         case TK_TRY_EXPR:
             return 1;
         case TK_CAST:
-            return t->nkids > 0 ? self->lw_ret_is_fresh( t->kids[0]) : 0;
+            return t->nkids > 0 ? lwtypes->lw_ret_is_fresh( t->kids[0]) : 0;
         case TK_DEREF:
             if (t->nkids > 0) {
-                struct Texpr *k = &self->cursor.m->pools_view()->exprs[t->kids[0] - 1];
+                struct Texpr *k = &self->s->cursor.m->pools_view()->exprs[t->kids[0] - 1];
                 if (k->kind == TK_CALL && k->text
                     && (strcmp(k->text, "get") == 0
                         || strcmp(k->text, "entry") == 0
@@ -1001,16 +1031,17 @@ impl LwTypesRec for LowerSession {
    the arms below carry no policy of their own. */
     int lw_ret_unsafe_place(int te)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self->s);
     struct Texpr *t;
 
-    if (self->lw_container_body())
+    if (self->s->lw_container_body())
         return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
-    if (te <= 0 || te > self->cursor.m->pools_view()->nexprs)
+    if (te <= 0 || te > self->s->cursor.m->pools_view()->nexprs)
         return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
-    t = &self->cursor.m->pools_view()->exprs[te - 1];
+    t = &self->s->cursor.m->pools_view()->exprs[te - 1];
     if (t->kind == TK_CAST && t->nkids >= 1)
         return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_CAST(),
-                                    self->lw_ret_unsafe_place( t->kids[0]), 0);
+                                    lwtypes->lw_ret_unsafe_place( t->kids[0]), 0);
     /* LANG-36 F4: a conditional / comma return supplies one of its operands.
        The shared table ORs the two arm facts; every place arm is unsafe. */
     if (t->kind == TK_TERNARY) {
@@ -1018,20 +1049,20 @@ impl LwTypesRec for LowerSession {
             return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
         return semantics::OwnClass::own_ret_place_decide(
             OwnPlaceKind.OWN_PK_TERN(),
-            self->lw_tir_rhs_place( &self->cursor.m->pools_view()->exprs[t->kids[1] - 1]),
-            self->lw_tir_rhs_place( &self->cursor.m->pools_view()->exprs[t->kids[2] - 1]));
+            lwtypes->lw_tir_rhs_place( &self->s->cursor.m->pools_view()->exprs[t->kids[1] - 1]),
+            lwtypes->lw_tir_rhs_place( &self->s->cursor.m->pools_view()->exprs[t->kids[2] - 1]));
     }
     if (t->kind == TK_BINARY && t->op == LB_COMMA && t->nkids >= 2)
         return semantics::OwnClass::own_ret_place_decide(
             OwnPlaceKind.OWN_PK_COMMA(),
-            self->lw_tir_rhs_place( &self->cursor.m->pools_view()->exprs[t->kids[t->nkids - 1] - 1]),
+            lwtypes->lw_tir_rhs_place( &self->s->cursor.m->pools_view()->exprs[t->kids[t->nkids - 1] - 1]),
             0);
     switch (t->kind) {
         case TK_NAME_LOCAL:
             if (LwTypesNs1::lw_internal_name(t->text))
                 return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
-            if (t->target_a > 0 && t->target_a <= self->cursor.m->body_view()->nvars) {
-                struct Tvar *v = &self->cursor.m->body_view()->vars[t->target_a - 1];
+            if (t->target_a > 0 && t->target_a <= self->s->cursor.m->body_view()->nvars) {
+                struct Tvar *v = &self->s->cursor.m->body_view()->vars[t->target_a - 1];
                 if (v->is_param || v->is_static || v->decl != 0)
                     return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
             }
@@ -1049,23 +1080,25 @@ impl LwTypesRec for LowerSession {
    `Handback` cleanup order, or a nested field with either. */
     int lw_spelling_glue(const char *sp, int depth)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self->s);
     struct Tstruct *s;
     int i;
 
     if (!sp || !sp[0] || depth > 4) return 0;
-    if (!self->lw_spelling_struct_row( sp, &s)) return 0;
+    if (!self->s->lw_spelling_struct_row( sp, &s)) return 0;
     if (s->nuses > 0 || s->uses_handback) return 1;
     for (i = 0; i < s->nfields; i++)
-        if (self->lw_spelling_glue( s->fields[i].type, depth + 1)) return 1;
+        if (lwtypes->lw_spelling_glue( s->fields[i].type, depth + 1)) return 1;
     return 0;
 }
     int lw_struct_needs_init(const char *tag, int depth)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self->s);
     struct Tstruct *d;
     int i;
 
     if (!tag || !tag[0] || depth > 8) return 0;
-    d = self->lw_struct_row( tag);
+    d = self->s->lw_struct_row( tag);
     if (!d) return 0;
     if (d->nuses > 0) return 1;
     for (i = 0; i < d->nfields; i++) {
@@ -1082,25 +1115,26 @@ impl LwTypesRec for LowerSession {
         if (fl <= 0 || fl >= (int)sizeof(buf)) continue;
         memcpy(buf, ftag, (size_t)fl);
         buf[fl] = 0;
-        if (self->lw_struct_needs_init( buf, depth + 1)) return 1;
+        if (lwtypes->lw_struct_needs_init( buf, depth + 1)) return 1;
     }
     return 0;
 }
     int lw_tir_rhs_place(struct Texpr *t)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self->s);
     if (!t) return 0;
     switch (t->kind) {
         case TK_CAST:
             if (t->nkids < 1) return 0;
-            return self->lw_tir_rhs_place( &self->cursor.m->pools_view()->exprs[t->kids[0] - 1]);
+            return lwtypes->lw_tir_rhs_place( &self->s->cursor.m->pools_view()->exprs[t->kids[0] - 1]);
         case TK_TERNARY:
             if (t->nkids < 3) return 0;
-            return self->lw_tir_rhs_place( &self->cursor.m->pools_view()->exprs[t->kids[1] - 1])
-                || self->lw_tir_rhs_place( &self->cursor.m->pools_view()->exprs[t->kids[2] - 1]);
+            return lwtypes->lw_tir_rhs_place( &self->s->cursor.m->pools_view()->exprs[t->kids[1] - 1])
+                || lwtypes->lw_tir_rhs_place( &self->s->cursor.m->pools_view()->exprs[t->kids[2] - 1]);
         case TK_BINARY:
             if (t->op == LB_COMMA && t->nkids >= 2)
-                return self->lw_tir_rhs_place(
-                        &self->cursor.m->pools_view()->exprs[t->kids[t->nkids - 1] - 1]);
+                return lwtypes->lw_tir_rhs_place(
+                        &self->s->cursor.m->pools_view()->exprs[t->kids[t->nkids - 1] - 1]);
             return LwTypesNs2::lw_tir_is_place(t);
         default:
             return LwTypesNs2::lw_tir_is_place(t);
@@ -1108,11 +1142,12 @@ impl LwTypesRec for LowerSession {
 }
     int lw_vptr_items(const char *tag, const char *prefix, char *buf, int cap, int *used, int depth)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self->s);
     struct Tstruct *d;
     int i, u = *used;
 
     if (depth > 6) return -1;
-    d = self->lw_struct_row( tag);
+    d = self->s->lw_struct_row( tag);
     if (!d) return 0;
     for (i = 0; i < d->nuses; i++) {
         char low[256];
@@ -1143,12 +1178,12 @@ impl LwTypesRec for LowerSession {
         if (fl <= 0 || fl >= (int)sizeof(fbuf) - 1) continue;
         memcpy(fbuf, ftag, (size_t)fl);
         fbuf[fl] = 0;
-        if (!self->lw_struct_row( fbuf)) continue;
+        if (!self->s->lw_struct_row( fbuf)) continue;
         {
             char p2[512];
             snprintf(p2, sizeof(p2), "%s%s.", prefix,
                      d->fields[i].name ? d->fields[i].name : "");
-            if (self->lw_vptr_items( fbuf, p2, buf, cap, &u, depth + 1) != 0)
+            if (lwtypes->lw_vptr_items( fbuf, p2, buf, cap, &u, depth + 1) != 0)
                 return -1;
         }
     }
@@ -1157,11 +1192,12 @@ impl LwTypesRec for LowerSession {
 }
     int lw_vptr_stmts(const char *tag, const char *recv, char *buf, int cap, int *used, int depth)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self->s);
     struct Tstruct *d;
     int i, u = *used;
 
     if (depth > 6) return -1;
-    d = self->lw_struct_row( tag);
+    d = self->s->lw_struct_row( tag);
     if (!d) return 0;
     for (i = 0; i < d->nuses; i++) {
         char low[256];
@@ -1188,10 +1224,10 @@ impl LwTypesRec for LowerSession {
         if (fl <= 0 || fl >= (int)sizeof(fbuf) - 1) continue;
         memcpy(fbuf, ftag, (size_t)fl);
         fbuf[fl] = 0;
-        if (!self->lw_struct_row( fbuf)) continue;
+        if (!self->s->lw_struct_row( fbuf)) continue;
         snprintf(r2, sizeof(r2), "%s.%s", recv,
                  d->fields[i].name ? d->fields[i].name : "");
-        if (self->lw_vptr_stmts( fbuf, r2, buf, cap, &u, depth + 1) != 0)
+        if (lwtypes->lw_vptr_stmts( fbuf, r2, buf, cap, &u, depth + 1) != 0)
             return -1;
     }
     *used = u;
@@ -1204,6 +1240,7 @@ impl LowerSession {
    owning user ADT (`Msg`). */
     pub int lw_own_kind(const char *sp)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
     int k = LwTypesNs1::lw_is_string_value(sp);
     char buf[512];
     const char *b;
@@ -1226,7 +1263,7 @@ impl LowerSession {
     memcpy(buf, b, (size_t)n);
     buf[n] = 0;
     if (!self->lw_adt_row( buf)) return 0;
-    return self->lw_adt_owns( buf, 0) ? 3 : 0;
+    return lwtypes->lw_adt_owns( buf, 0) ? 3 : 0;
 }
 }
 
@@ -1294,11 +1331,12 @@ impl LowerSession {
 impl LowerSession {
     pub int lw_owning_struct_place(const char *sp, int te)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
     if (self->lw_container_body()) return 0;
     if (!LwTypesNs1::lw_spelling_by_value(sp) || !self->lw_struct_has_owning_field( sp))
         return 0;
     if (te <= 0 || te > self->cursor.m->pools_view()->nexprs) return 0;
-    return self->lw_tir_rhs_place( &self->cursor.m->pools_view()->exprs[te - 1]);
+    return lwtypes->lw_tir_rhs_place( &self->cursor.m->pools_view()->exprs[te - 1]);
 }
 }
 
@@ -1325,13 +1363,14 @@ impl LowerSession {
    field of trait-carrying elements needs the emitter's element loop. */
     pub int lw_struct_has_vptr_array_field(const char *sp)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
     struct Tstruct *s;
     int i;
 
     if (!self->lw_spelling_struct_row( sp, &s)) return 0;
     for (i = 0; i < s->nfields; i++)
         if (s->fields[i].dims && s->fields[i].dims[0]
-            && self->lw_spelling_glue( s->fields[i].type, 0))
+            && lwtypes->lw_spelling_glue( s->fields[i].type, 0))
             return 1;
     return 0;
 }
@@ -1340,6 +1379,7 @@ impl LowerSession {
 impl LowerSession {
     pub int lw_type_needs_init(int tir_type)
 {
+    struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
     const char *sp;
     const char *tag;
     int n;
@@ -1356,7 +1396,7 @@ impl LowerSession {
     if (n <= 0 || n >= (int)sizeof(buf)) return 0;
     memcpy(buf, tag, (size_t)n);
     buf[n] = 0;
-    return self->lw_struct_needs_init( buf, 0);
+    return lwtypes->lw_struct_needs_init( buf, 0);
 }
 }
 

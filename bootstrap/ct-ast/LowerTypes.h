@@ -469,6 +469,7 @@ struct lir_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
+struct lir_LwTypesStep;
 struct lir_LwCleanupOps;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;
@@ -556,7 +557,22 @@ struct pkg_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-extern const struct lir_LwTypesRec_vtbl ct_lir_LowerSession_lir_LwTypesRec_vtable;
+struct lir_LwTypesRec_vtbl {
+    int (*lw_adt_owns)(void *, const char *, int);
+    int (*lw_ret_is_fresh)(void *, int);
+    int (*lw_ret_unsafe_place)(void *, int);
+    int (*lw_spelling_glue)(void *, const char *, int);
+    int (*lw_struct_needs_init)(void *, const char *, int);
+    int (*lw_tir_rhs_place)(void *, struct tir_Texpr *);
+    int (*lw_vptr_items)(void *, const char *, const char *, char *, int, int *, int);
+    int (*lw_vptr_stmts)(void *, const char *, const char *, char *, int, int *, int);
+};
+struct lir_LwTypesRec_iface {
+    void *self;
+    const struct lir_LwTypesRec_vtbl *vt;
+};
+
+extern const struct lir_LwTypesRec_vtbl ct_lir_LwTypesStep_lir_LwTypesRec_vtable;
 
 struct lir_LwTypesNs1 {
 };
@@ -564,6 +580,10 @@ struct lir_LwTypesNs2 {
 };
 struct lir_LowerTypes {
     int unused;
+};
+struct lir_LwTypesStep {
+    struct lir_LowerSession * s;
+    const struct lir_LwTypesRec_vtbl *__lir_lwtypesrec_vptr;
 };
 void ct_lir_LowerSession_lw_abort(struct lir_LowerSession *, const char * why);
 struct tir_Tadt * ct_lir_LowerSession_lw_adt_row(struct lir_LowerSession *, const char * name);
@@ -601,6 +621,7 @@ int ct_lir_LwTypesNs2_lw_tir_is_place(struct tir_Texpr * t);
 int ct_lir_LowerSession_lw_type(struct lir_LowerSession *, int tir_type);
 int ct_lir_LowerSession_lw_type_text(struct lir_LowerSession *, const char * spelling);
 int ct_lir_LwTypesNs2_lw_value_autodrop_local(const char * sp);
+struct lir_LwTypesStep * ct_lir_LwTypesStep_lwtypes_step(struct lir_LowerSession * w);
 int ct_lir_LowerSession_lw_own_kind(struct lir_LowerSession *, const char * sp);
 int ct_lir_LowerSession_lw_value_drop_local(struct lir_LowerSession *, const char * sp);
 int ct_lir_LowerSession_lw_assign_brace(struct lir_LowerSession *, int lhs_te);
