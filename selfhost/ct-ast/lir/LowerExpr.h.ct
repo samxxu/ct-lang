@@ -30,6 +30,7 @@ import tir::TModuleTypes::Tscope as Tscope;
 import tir::TModuleTypes::Tvar as Tvar;
 import lir::LModule;
 import lir::LowerSession;
+import lir::LwCleanupWalk;
 import lir::LowerSession::LwExprRec;
 import lir::LowerTypes;
 import lir::CleanupPlanner;
@@ -1250,6 +1251,7 @@ return e;
 }
     int lw_eb_try(struct Texpr *t)
 {
+    struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self);
     int e;
     {
     /* postfix `?`: a statement expression carrying the failure edge.
@@ -1258,7 +1260,7 @@ return e;
        Result instance through its generated `<tag>_err`. */
     const char *otag, *rtag, *vty, *ety, *rerr;
     int temp;
-    if (self->lw_func_has_cleanup( self->flags.func_scope)) {
+    if (cl->lw_func_has_cleanup( self->flags.func_scope)) {
         self->lw_abort( "L7700");
         return 0;
     }

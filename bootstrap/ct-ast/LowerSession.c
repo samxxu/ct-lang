@@ -456,11 +456,13 @@ struct lir_LowerWalk;
 struct lir_LowerTables;
 struct lir_LowerSession;
 struct lir_LowerHooks;
+struct lir_LwCleanupWalk;
 struct lir_LwTypesNs1;
 struct lir_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
+struct lir_LwCleanupOps;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;
 struct lir_CondText;
@@ -1980,22 +1982,22 @@ void ct_lir_LowerSession_lw_session_free(struct lir_LowerSession *);
 struct lir_OwnLocalTable * ct_lir_LowerSession_own_table_new();
 struct lir_ParamTable * ct_lir_LowerSession_param_table_new();
 struct lir_HoistSlotTable * ct_lir_LowerSession_slot_table_new();
-/* selfhost/ct-ast/lir/LowerSession.h.ct:264 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:259 */
 struct lir_ClosureTable * ct_lir_LowerSession_closure_table_new() {
     return (struct lir_ClosureTable *)(calloc(1, sizeof(struct lir_ClosureTable)));
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:272 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:267 */
 struct lir_HoistRefTable * ct_lir_LowerSession_href_table_new() {
     return (struct lir_HoistRefTable *)(calloc(1, sizeof(struct lir_HoistRefTable)));
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:279 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:274 */
 struct lir_IntoTable * ct_lir_LowerSession_into_table_new() {
     return (struct lir_IntoTable *)(calloc(1, sizeof(struct lir_IntoTable)));
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:292 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:287 */
 int ct_lir_LowerSession_lw_closure_register(struct lir_LowerSession *self, const char * name, int ci) {
     struct lir_LowerSession *_self = self;
     struct lir_ClosureBinding r;
@@ -2010,7 +2012,7 @@ int ct_lir_LowerSession_lw_closure_register(struct lir_LowerSession *self, const
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:306 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:301 */
 int ct_lir_LowerSession_lw_closure_var(struct lir_LowerSession *self, const char * name) {
     struct lir_LowerSession *_self = self;
     int i;
@@ -2025,7 +2027,7 @@ int ct_lir_LowerSession_lw_closure_var(struct lir_LowerSession *self, const char
     return (-1);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:320 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:315 */
 int ct_lir_LowerSession_lw_hoist_add(struct lir_LowerSession *self, int teid, int temp) {
     struct lir_LowerSession *_self = self;
     struct lir_HoistRef r;
@@ -2037,13 +2039,13 @@ int ct_lir_LowerSession_lw_hoist_add(struct lir_LowerSession *self, int teid, in
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:332 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:327 */
 struct lir_HoistSlot * ct_lir_LowerSession_lw_hoist_at(struct lir_LowerSession *self, int i) {
     struct lir_LowerSession *_self = self;
     return ct_Vec_lir__HoistSlot_at(&_self->tables.hoist->rows, i);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:340 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:335 */
 int ct_lir_LowerSession_lw_hoist_clear(struct lir_LowerSession *self) {
     struct lir_LowerSession *_self = self;
     ct_Vec_lir__HoistSlot_clear(&_self->tables.hoist->rows);
@@ -2051,13 +2053,13 @@ int ct_lir_LowerSession_lw_hoist_clear(struct lir_LowerSession *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:349 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:344 */
 int ct_lir_LowerSession_lw_hoist_count(struct lir_LowerSession *self) {
     struct lir_LowerSession *_self = self;
     return ct_Vec_lir__HoistSlot_len(&_self->tables.hoist->rows);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:356 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:351 */
 int ct_lir_LowerSession_lw_hoist_entry(struct lir_LowerSession *self, int kind, int temp, int init, int type, int cat, int blk) {
     struct lir_LowerSession *_self = self;
     struct lir_HoistSlot r;
@@ -2073,7 +2075,7 @@ int ct_lir_LowerSession_lw_hoist_entry(struct lir_LowerSession *self, int kind, 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:372 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:367 */
 int ct_lir_LowerSession_lw_hoist_into_add(struct lir_LowerSession *self, int ast, int temp, int cat) {
     struct lir_LowerSession *_self = self;
     struct lir_IntoSlot r;
@@ -2086,7 +2088,7 @@ int ct_lir_LowerSession_lw_hoist_into_add(struct lir_LowerSession *self, int ast
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:385 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:380 */
 int ct_lir_LowerSession_lw_hoist_into_cat(struct lir_LowerSession *self, int ast) {
     struct lir_LowerSession *_self = self;
     int i;
@@ -2098,7 +2100,7 @@ int ct_lir_LowerSession_lw_hoist_into_cat(struct lir_LowerSession *self, int ast
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:396 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:391 */
 int ct_lir_LowerSession_lw_hoist_into_lookup(struct lir_LowerSession *self, int ast) {
     struct lir_LowerSession *_self = self;
     int i;
@@ -2110,7 +2112,7 @@ int ct_lir_LowerSession_lw_hoist_into_lookup(struct lir_LowerSession *self, int 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:407 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:402 */
 int ct_lir_LowerSession_lw_hoist_lookup(struct lir_LowerSession *self, int teid) {
     struct lir_LowerSession *_self = self;
     int i;
@@ -2122,19 +2124,19 @@ int ct_lir_LowerSession_lw_hoist_lookup(struct lir_LowerSession *self, int teid)
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:418 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:413 */
 struct lir_OwnLocal * ct_lir_LowerSession_lw_own_at(struct lir_LowerSession *self, int i) {
     struct lir_LowerSession *_self = self;
     return ct_Vec_lir__OwnLocal_at(&_self->tables.own->rows, i);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:425 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:420 */
 int ct_lir_LowerSession_lw_own_count(struct lir_LowerSession *self) {
     struct lir_LowerSession *_self = self;
     return ct_Vec_lir__OwnLocal_len(&_self->tables.own->rows);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:432 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:427 */
 void ct_lir_LowerSession_lw_own_set_borrow(struct lir_LowerSession *self, int i) {
     struct lir_LowerSession *_self = self;
     struct lir_OwnLocal r = (*ct_Vec_lir__OwnLocal_at(&_self->tables.own->rows, i));
@@ -2142,7 +2144,7 @@ void ct_lir_LowerSession_lw_own_set_borrow(struct lir_LowerSession *self, int i)
     ct_Vec_lir__OwnLocal_set(&_self->tables.own->rows, i, r);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:442 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:437 */
 void ct_lir_LowerSession_lw_own_set_param(struct lir_LowerSession *self, int i) {
     struct lir_LowerSession *_self = self;
     struct lir_OwnLocal r = (*ct_Vec_lir__OwnLocal_at(&_self->tables.own->rows, i));
@@ -2150,7 +2152,7 @@ void ct_lir_LowerSession_lw_own_set_param(struct lir_LowerSession *self, int i) 
     ct_Vec_lir__OwnLocal_set(&_self->tables.own->rows, i, r);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:452 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:447 */
 int ct_lir_LowerSession_lw_param_add(struct lir_LowerSession *self, const char * name, const char * prefix, int kind) {
     struct lir_LowerSession *_self = self;
     struct lir_ParamOwn r;
@@ -2163,19 +2165,19 @@ int ct_lir_LowerSession_lw_param_add(struct lir_LowerSession *self, const char *
     return 1;
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:465 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:460 */
 struct lir_ParamOwn * ct_lir_LowerSession_lw_param_at(struct lir_LowerSession *self, int i) {
     struct lir_LowerSession *_self = self;
     return ct_Vec_lir__ParamOwn_at(&_self->tables.params->rows, i);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:472 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:467 */
 int ct_lir_LowerSession_lw_param_count(struct lir_LowerSession *self) {
     struct lir_LowerSession *_self = self;
     return ct_Vec_lir__ParamOwn_len(&_self->tables.params->rows);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:479 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:474 */
 void ct_lir_LowerSession_lw_rows_clear(struct lir_LowerSession *self) {
     struct lir_LowerSession *_self = self;
     ct_Vec_lir__ClosureBinding_clear(&_self->tables.closure->rows);
@@ -2186,7 +2188,7 @@ void ct_lir_LowerSession_lw_rows_clear(struct lir_LowerSession *self) {
     ct_Vec_lir__HoistSlot_clear(&_self->tables.hoist->rows);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:492 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:487 */
 int ct_lir_LowerSession_lw_sb_add2(struct lir_LowerSession *self, const char * name, int block, int kind, const char * prefix, int own, int notail) {
     struct lir_LowerSession *_self = self;
     struct lir_OwnLocal r;
@@ -2203,13 +2205,13 @@ int ct_lir_LowerSession_lw_sb_add2(struct lir_LowerSession *self, const char * n
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:509 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:504 */
 int ct_lir_LowerSession_lw_sb_add(struct lir_LowerSession *self, const char * name, int block, int kind, const char * prefix, int own) {
     struct lir_LowerSession *_self = self;
     return ct_lir_LowerSession_lw_sb_add2(_self, name, block, kind, prefix, own, 0);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:516 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:511 */
 int ct_lir_LowerSession_lw_sb_find(struct lir_LowerSession *self, const char * name) {
     struct lir_LowerSession *_self = self;
     int i;
@@ -2224,7 +2226,7 @@ int ct_lir_LowerSession_lw_sb_find(struct lir_LowerSession *self, const char * n
     return (-1);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:530 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:525 */
 void ct_lir_LowerSession_lw_session_free(struct lir_LowerSession *self) {
     struct lir_LowerSession *_self = self;
     if ((!_self))     {
@@ -2271,17 +2273,17 @@ void ct_lir_LowerSession_lw_session_free(struct lir_LowerSession *self) {
     free(_self);
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:564 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:559 */
 struct lir_OwnLocalTable * ct_lir_LowerSession_own_table_new() {
     return (struct lir_OwnLocalTable *)(calloc(1, sizeof(struct lir_OwnLocalTable)));
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:571 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:566 */
 struct lir_ParamTable * ct_lir_LowerSession_param_table_new() {
     return (struct lir_ParamTable *)(calloc(1, sizeof(struct lir_ParamTable)));
 }
 
-/* selfhost/ct-ast/lir/LowerSession.h.ct:578 */
+/* selfhost/ct-ast/lir/LowerSession.h.ct:573 */
 struct lir_HoistSlotTable * ct_lir_LowerSession_slot_table_new() {
     return (struct lir_HoistSlotTable *)(calloc(1, sizeof(struct lir_HoistSlotTable)));
 }

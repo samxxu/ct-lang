@@ -1,6 +1,6 @@
 # REF-1 W6d: one module directory, one declaration (D-040 D2).
 module = "lir"
-owns = ["CleanupPlanner.h.ct", "LModule.h.ct", "LModuleTypes.h.ct", "LirExpect.h.ct", "Lower.h.ct", "LowerEntry.h.ct", "LowerExpr.h.ct", "LowerSession.h.ct", "LowerStmt.h.ct", "LowerTypes.h.ct"]
+owns = ["CleanupPlanner.h.ct", "LwCleanupWalk.h.ct", "LModule.h.ct", "LModuleTypes.h.ct", "LirExpect.h.ct", "Lower.h.ct", "LowerEntry.h.ct", "LowerExpr.h.ct", "LowerSession.h.ct", "LowerStmt.h.ct", "LowerTypes.h.ct"]
 types = ["CleanupPlanner", "LirExpect", "LMapRow", "LModule", "LModulePlan", "LModuleTypes", "LSpellRow", "LowerConfig", "LowerEntry", "LowerExpr", "LowerSession", "LowerStmt", "LowerTypes", "ClosureBinding", "ClosureTable", "CondText", "HoistRef", "HoistRefTable", "HoistSlot", "HoistSlotTable", "IntoSlot", "IntoTable", "Lblock", "Lcleanup", "Lexpr", "Lfunc", "Lparam", "Lrawc", "Lscope", "ct_lshellrow", "Lspan", "Lstmt", "Ltemp", "Ltype", "ct_lw_container_prefix", "ct_lw_own_type", "OwnLocal", "OwnLocalTable", "ParamOwn", "ParamTable", "LowerCursor", "LowerLoops", "LowerFlags", "LowerWalk", "LowerTables", "LowerHooks", "LwSessionFactory", "LwTypesNs1", "LwTypesNs2", "LwExprNs", "LwEntryNs1", "LwEntryNs2", "LverNs1", "LverNs2", "LwHostNs1", "LwHostNs2", "LmodBase", "LmodTypes", "LmodBody", "LmodFunc"]
 exports = ["LowerEntry", "LModule", "LModulePlan"]
 deps = ["ast", "program", "semantics", "source", "symbols", "tir"]

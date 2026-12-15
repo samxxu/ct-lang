@@ -119,12 +119,12 @@ CLEANUP_PUB = [
     "lw_active_for_return", "lw_add_cleanups_to_stmt",
     "lw_add_cleanups_to_block", "lw_tail_cleanups", "lw_jump_cleanups",
     "lw_return_cleanups", "lw_sb_release_stmt", "lw_sb_tail",
-    "lw_block_within", "lw_lir_mentions", "lw_func_has_cleanup",
+    "lw_block_within", "lw_func_has_cleanup",
     "lw_push_loop", "lw_loop_id", "lw_push_break", "lw_break_id",
 ]
 CLEANUP_PRIVATE = [
     "lw_chain", "lw_drop_base", "lw_active", "lw_materialise",
-    "lw_add_tail_to_block", "lw_lir_returns",
+    "lw_add_tail_to_block",
 ]
 CLEANUP_ALL = CLEANUP_PUB + CLEANUP_PRIVATE
 
@@ -593,7 +593,8 @@ def seam_errors(root):
         for field in ("cb_expr", "cb_block_stmt"):
             if ("(*w->hooks.%s)" % field not in mat
                     and "(*w->%s)" % field not in mat
-                    and "(*self->hooks.%s)" % field not in mat):
+                    and "(*self->hooks.%s)" % field not in mat
+                    and "(*self->s->hooks.%s)" % field not in mat):
                 errs.append("seam: `lw_materialise` must reach the %s edge"
                             " through `(*w->%s)`" % (field, field))
     epath = os.path.join(root, LOWER_EXPR)

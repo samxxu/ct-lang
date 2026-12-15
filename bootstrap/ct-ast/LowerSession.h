@@ -461,11 +461,13 @@ struct lir_LowerWalk;
 struct lir_LowerTables;
 struct lir_LowerSession;
 struct lir_LowerHooks;
+struct lir_LwCleanupWalk;
 struct lir_LwTypesNs1;
 struct lir_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
+struct lir_LwCleanupOps;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;
 struct lir_CondText;
@@ -564,15 +566,6 @@ struct lir_LwTypesRec_vtbl {
 struct lir_LwTypesRec_iface {
     void *self;
     const struct lir_LwTypesRec_vtbl *vt;
-};
-
-struct lir_LwCleanupRec_vtbl {
-    int (*lw_lir_mentions)(void *, int, const char *);
-    int (*lw_lir_returns)(void *, int, const char *);
-};
-struct lir_LwCleanupRec_iface {
-    void *self;
-    const struct lir_LwCleanupRec_vtbl *vt;
 };
 
 struct lir_LwExprRec_vtbl {
@@ -727,7 +720,6 @@ struct lir_LowerSession {
     struct lir_LowerHooks hooks;
     struct symbols_Symbols * sym;
     const struct lir_LwTypesRec_vtbl *__lir_lwtypesrec_vptr;
-    const struct lir_LwCleanupRec_vtbl *__lir_lwcleanuprec_vptr;
     const struct lir_LwExprRec_vtbl *__lir_lwexprrec_vptr;
     const struct lir_LwStmtRec_vtbl *__lir_lwstmtrec_vptr;
 };

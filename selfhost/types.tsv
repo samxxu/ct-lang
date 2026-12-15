@@ -297,7 +297,7 @@ tir	Ttype	row
 tir	Tunit	row
 tir	Tvar	row
 tir	TirEntry	host
-lir	CleanupPlanner	row
+lir	CleanupPlanner	host
 lir	LowerEntry	row
 lir	LMapRow	row
 lir	LModule	row
@@ -311,6 +311,7 @@ lir	LowerExpr	row
 lir	LowerFlags	row
 lir	LowerHooks	row
 lir	LowerLoops	row
+lir	LwCleanupOps	session
 lir	LowerSession	row
 lir	LowerStmt	row
 lir	LowerTables	row

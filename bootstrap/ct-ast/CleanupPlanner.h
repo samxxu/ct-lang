@@ -13,6 +13,7 @@
 #include "TModuleTypes.h"
 #include "LModule.h"
 #include "LowerSession.h"
+#include "LwCleanupWalk.h"
 #include "LowerTypes.h"
 #include "LModuleTypes.h"
 #include "Pos.h"
@@ -461,11 +462,13 @@ struct lir_LowerWalk;
 struct lir_LowerTables;
 struct lir_LowerSession;
 struct lir_LowerHooks;
+struct lir_LwCleanupWalk;
 struct lir_LwTypesNs1;
 struct lir_LwTypesNs2;
 struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
+struct lir_LwCleanupOps;
 struct lir_CleanupPlanner;
 struct lir_LwExprNs;
 struct lir_CondText;
@@ -551,29 +554,32 @@ struct pkg_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-extern const struct lir_LwCleanupRec_vtbl ct_lir_LowerSession_lir_LwCleanupRec_vtable;
-
+struct lir_LwCleanupOps {
+    struct lir_LowerSession * s;
+};
 struct lir_CleanupPlanner {
     int unused;
 };
-int ct_lir_LowerSession_lw_active(struct lir_LowerSession *, struct lir_Lcleanup * c, struct source_Pos srcpos, int all);
-int ct_lir_LowerSession_lw_add_cleanups_to_block(struct lir_LowerSession *, int blk, struct Vec_int * ids);
-int ct_lir_LowerSession_lw_add_cleanups_to_stmt(struct lir_LowerSession *, int sid, struct Vec_int * ids);
-int ct_lir_LowerSession_lw_add_tail_to_block(struct lir_LowerSession *, int blk, struct Vec_int * ids);
-int ct_lir_LowerSession_lw_block_within(struct lir_LowerSession *, int blk, int cand);
-int ct_lir_LowerSession_lw_break_id(struct lir_LowerSession *);
-int ct_lir_LowerSession_lw_chain(struct lir_LowerSession *, int scope, int stop_scope, int stop_kind, struct Vec_int * out);
-int ct_lir_LowerSession_lw_drop_base(struct lir_LowerSession *, struct lir_Lcleanup * c, const char * * base);
-int ct_lir_LowerSession_lw_func_has_cleanup(struct lir_LowerSession *, int func_scope);
-int ct_lir_LowerSession_lw_loop_id(struct lir_LowerSession *);
-int ct_lir_LowerSession_lw_materialise(struct lir_LowerSession *, struct Vec_int * chain, int edge, struct source_Pos srcpos, int all, int parent_block, struct Vec_int * out);
-int ct_lir_LowerSession_lw_jump_cleanups(struct lir_LowerSession *, int block, int edge, int is_cont, struct source_Pos srcpos, struct Vec_int * ids);
-int ct_lir_LowerSession_lw_push_break(struct lir_LowerSession *, int block);
-int ct_lir_LowerSession_lw_push_loop(struct lir_LowerSession *, int block);
-int ct_lir_LowerSession_lw_return_cleanups(struct lir_LowerSession *, int block, int edge, struct source_Pos srcpos, struct Vec_int * ids);
-int ct_lir_LowerSession_lw_sb_release_stmt(struct lir_LowerSession *, int i, int kind, int ind_span);
-int ct_lir_LowerSession_lw_sb_tail(struct lir_LowerSession *, int blk);
-int ct_lir_LowerSession_lw_tail_cleanups(struct lir_LowerSession *, int blk, int scope, int skip_owned);
-int ct_lir_LowerSession_lw_active_for_return(struct lir_LowerSession *, int block, int ret_expr, struct source_Pos srcpos);
+struct lir_LwCleanupOps * ct_lir_CleanupPlanner_lw_cleanup_ops(struct lir_LowerSession * w);
+int ct_lir_CleanupPlanner_lw_active(struct lir_LowerSession * s, struct lir_Lcleanup * c, struct source_Pos srcpos, int all);
+int ct_lir_LwCleanupOps_lw_add_cleanups_to_block(struct lir_LwCleanupOps *, int blk, struct Vec_int * ids);
+int ct_lir_LwCleanupOps_lw_add_cleanups_to_stmt(struct lir_LwCleanupOps *, int sid, struct Vec_int * ids);
+int ct_lir_CleanupPlanner_lw_add_tail_to_block(struct lir_LowerSession * s, int blk, struct Vec_int * ids);
+int ct_lir_LwCleanupOps_lw_block_within(struct lir_LwCleanupOps *, int blk, int cand);
+int ct_lir_CleanupPlanner_lw_break_id(struct lir_LowerSession * s);
+int ct_lir_CleanupPlanner_lw_chain(struct lir_LowerSession * s, int scope, int stop_scope, int stop_kind, struct Vec_int * out);
+int ct_lir_CleanupPlanner_lw_drop_base(struct lir_LowerSession * s, struct lir_Lcleanup * c, const char * * base);
+int ct_lir_LwCleanupOps_lw_func_has_cleanup(struct lir_LwCleanupOps *, int func_scope);
+int ct_lir_CleanupPlanner_lw_loop_id(struct lir_LowerSession * s);
+int ct_lir_LwCleanupOps_lw_materialise(struct lir_LwCleanupOps *, struct Vec_int * chain, int edge, struct source_Pos srcpos, int all, int parent_block, struct Vec_int * out);
+int ct_lir_LwCleanupOps_lw_jump_cleanups(struct lir_LwCleanupOps *, int block, int edge, int is_cont, struct source_Pos srcpos, struct Vec_int * ids);
+int ct_lir_CleanupPlanner_lw_push_break(struct lir_LowerSession * s, int block);
+int ct_lir_CleanupPlanner_lw_push_loop(struct lir_LowerSession * s, int block);
+int ct_lir_LwCleanupOps_lw_return_cleanups(struct lir_LwCleanupOps *, int block, int edge, struct source_Pos srcpos, struct Vec_int * ids);
+int ct_lir_LwCleanupOps_lw_sb_release_stmt(struct lir_LwCleanupOps *, int i, int kind, int ind_span);
+int ct_lir_LwCleanupOps_lw_sb_tail(struct lir_LwCleanupOps *, int blk);
+int ct_lir_LwCleanupOps_lw_tail_cleanups(struct lir_LwCleanupOps *, int blk, int scope, int skip_owned);
+int ct_lir_LwCleanupOps_lw_active_for_return(struct lir_LwCleanupOps *, int block, int ret_expr, struct source_Pos srcpos);
+struct lir_LwCleanupOps * ct_lir_LwCleanupOps_lw_cleanup_ops(struct lir_LowerSession * w);
 
 #endif

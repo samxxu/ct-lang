@@ -29,6 +29,7 @@ import tir::TModule;
 import tir::TModuleTypes::Tscope as Tscope;
 import lir::LModule;
 import lir::LowerSession;
+import lir::LwCleanupWalk;
 import lir::LowerSession::LwCleanupRec;
 import lir::LowerTypes;
 import lir::LModuleTypes::Lscope as Lscope;
@@ -64,16 +65,31 @@ namespace lir;
 
 /* exported / forward prototypes: a callee may be defined after its caller */
 
+/* S7-02 batch 1 (SH-179, battle `s702-lowersession` ruling B): the 11 stateful
+   cleanup-planning methods live on this host; it carries only the session. */
+pub struct LwCleanupOps {
+    struct LowerSession *s;
+}
+
+static struct LwCleanupOps g_lw_cleanup_ops;
+
 pub struct CleanupPlanner {
     int unused;
 }
 
-impl LowerSession {
+impl CleanupPlanner {
+    pub static struct LwCleanupOps *lw_cleanup_ops(struct LowerSession *w)
+    {
+        g_lw_cleanup_ops.s = w;
+        return &g_lw_cleanup_ops;
+    }
+}
+
+impl CleanupPlanner {
 /* An exit only sees the entries registered before it. The block-tail flush
    sees every entry, so its caller passes `all = 1`. */
-    pub int lw_active(struct Lcleanup *c, struct Pos srcpos, int all)
+    pub static int lw_active(struct LowerSession *s, struct Lcleanup *c, struct Pos srcpos, int all)
 {
-    (void)self;
     if (all) return 1;
     if (c->span.line < srcpos.line) return 1;
     if (c->span.line == srcpos.line && c->span.col <= srcpos.col) return 1;
@@ -81,92 +97,92 @@ impl LowerSession {
 }
 }
 
-impl LowerSession {
+impl LwCleanupOps {
     pub int lw_add_cleanups_to_block(int blk, Vec<int> *ids)
 {
     int i;
     for (i = 0; i < ids->len(); i++)
-        if (LmodBody::lmod_block_add_cleanup(self->cursor.l, blk, ids->get(i)) != 0) {
-            self->flags.hard = 1;
+        if (LmodBody::lmod_block_add_cleanup(self->s->cursor.l, blk, ids->get(i)) != 0) {
+            self->s->flags.hard = 1;
             return -1;
         }
     return 0;
 }
 }
 
-impl LowerSession {
+impl LwCleanupOps {
     pub int lw_add_cleanups_to_stmt(int sid, Vec<int> *ids)
 {
     int i;
     for (i = 0; i < ids->len(); i++)
-        if (LmodBody::lmod_stmt_add_cleanup(self->cursor.l, sid, ids->get(i)) != 0) {
-            self->flags.hard = 1;
+        if (LmodBody::lmod_stmt_add_cleanup(self->s->cursor.l, sid, ids->get(i)) != 0) {
+            self->s->flags.hard = 1;
             return -1;
         }
     return 0;
 }
 }
 
-impl LowerSession {
-    pub int lw_add_tail_to_block(int blk, Vec<int> *ids)
+impl CleanupPlanner {
+    pub static int lw_add_tail_to_block(struct LowerSession *s, int blk, Vec<int> *ids)
 {
     int i;
     for (i = 0; i < ids->len(); i++)
-        if (LmodBody::lmod_block_add_tail(self->cursor.l, blk, ids->get(i)) != 0) {
-            self->flags.hard = 1;
+        if (LmodBody::lmod_block_add_tail(s->cursor.l, blk, ids->get(i)) != 0) {
+            s->flags.hard = 1;
             return -1;
         }
     return 0;
 }
 }
 
-impl LowerSession {
+impl LwCleanupOps {
 /* Is `blk` the block itself or an ancestor of it? */
     pub int lw_block_within(int blk, int cand)
 {
-    while (blk > 0 && blk <= self->cursor.l->nblocks) {
+    while (blk > 0 && blk <= self->s->cursor.l->nblocks) {
         if (blk == cand) return 1;
-        blk = self->cursor.l->blocks[blk - 1].parent;
+        blk = self->s->cursor.l->blocks[blk - 1].parent;
     }
     return 0;
 }
 }
 
-impl LowerSession {
-    pub int lw_break_id()
+impl CleanupPlanner {
+    pub static int lw_break_id(struct LowerSession *s)
 {
-    if (self->loops.nbreaks <= 0) return 0;
-    return self->loops.breaks[self->loops.nbreaks - 1];
+    if (s->loops.nbreaks <= 0) return 0;
+    return s->loops.breaks[s->loops.nbreaks - 1];
 }
 }
 
-impl LowerSession {
-    pub int lw_chain(int scope, int stop_scope, int stop_kind, Vec<int> *out)
+impl CleanupPlanner {
+    pub static int lw_chain(struct LowerSession *s, int scope, int stop_scope, int stop_kind, Vec<int> *out)
 {
     while (scope > 0) {
         if (stop_scope > 0 && scope == stop_scope) {
-            if (out->push(scope) == 0) { self->flags.hard = 1; return -1; }
+            if (out->push(scope) == 0) { s->flags.hard = 1; return -1; }
             break;
         }
-        if (stop_kind > 0 && self->lw_scope_kind( scope) == stop_kind) break;
-        if (out->push(scope) == 0) { self->flags.hard = 1; return -1; }
+        if (stop_kind > 0 && s->lw_scope_kind( scope) == stop_kind) break;
+        if (out->push(scope) == 0) { s->flags.hard = 1; return -1; }
         if (stop_scope == 0 && stop_kind == 0) break;
-        scope = self->lw_scope_parent( scope);
+        scope = s->lw_scope_parent( scope);
     }
     return 0;
 }
 }
 
-impl LowerSession {
-    pub int lw_drop_base(struct Lcleanup *c, const char **base)
+impl CleanupPlanner {
+    pub static int lw_drop_base(struct LowerSession *s, struct Lcleanup *c, const char **base)
 {
     int teid = c->body_stmt;
 
     *base = "";
-    if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) return -1;
+    if (teid <= 0 || teid > s->cursor.m->pools_view()->nexprs) return -1;
     {
-        int tid = self->cursor.m->pools_view()->exprs[teid - 1].type;
-        const char *sp = self->cursor.m->tmod_cspell(tid);
+        int tid = s->cursor.m->pools_view()->exprs[teid - 1].type;
+        const char *sp = s->cursor.m->tmod_cspell(tid);
         size_t n;
         if (strncmp(sp, "struct ", 7) == 0) sp += 7;
         n = strlen(sp);
@@ -178,20 +194,20 @@ impl LowerSession {
 }
 }
 
-impl LowerSession {
+impl LwCleanupOps {
     pub int lw_func_has_cleanup(int func_scope)
 {
     int i, k;
 
     if (func_scope <= 0) return 0;
-    for (i = 0; i < self->cursor.m->body_view()->nscopes; i++) {
-        struct Tscope *sc = &self->cursor.m->body_view()->scopes[i];
+    for (i = 0; i < self->s->cursor.m->body_view()->nscopes; i++) {
+        struct Tscope *sc = &self->s->cursor.m->body_view()->scopes[i];
         int s = sc->id;
-        while (s > 0 && s != func_scope) s = self->lw_scope_parent( s);
+        while (s > 0 && s != func_scope) s = self->s->lw_scope_parent( s);
         if (s != func_scope) continue;
         for (k = 0; k < sc->ncleanups; k++) {
             int cid = sc->cleanups[k];
-            if (cid <= 0 || cid > self->cursor.m->body_view()->ncleanups) continue;
+            if (cid <= 0 || cid > self->s->cursor.m->body_view()->ncleanups) continue;
             return 1;
         }
     }
@@ -199,38 +215,38 @@ impl LowerSession {
 }
 }
 
-impl LowerSession {
-    pub int lw_loop_id()
+impl CleanupPlanner {
+    pub static int lw_loop_id(struct LowerSession *s)
 {
-    if (self->loops.nloops <= 0) return 0;
-    return self->loops.loops[self->loops.nloops - 1];
+    if (s->loops.nloops <= 0) return 0;
+    return s->loops.loops[s->loops.nloops - 1];
 }
 }
 
-impl LowerSession {
+impl LwCleanupOps {
     pub int lw_materialise(Vec<int> *chain, int edge, struct Pos srcpos, int all, int parent_block, Vec<int> *out)
 {
     int ci, k;
 
     /* deferred entries first, layers inner -> outer, reverse source order */
     for (ci = 0; ci < chain->len(); ci++) {
-        struct Lscope *s = &self->cursor.l->scopes[chain->get(ci) - 1];
+        struct Lscope *s = &self->s->cursor.l->scopes[chain->get(ci) - 1];
         for (k = s->ncleanups - 1; k >= 0; k--) {
-            struct Lcleanup *c = &self->cursor.l->cleanups[s->cleanups[k] - 1];
+            struct Lcleanup *c = &self->s->cursor.l->cleanups[s->cleanups[k] - 1];
             int body, sid;
             if (c->kind != CL_DEFER && c->kind != CL_ERRDEFER) continue;
             if (edge == 0 && c->on_error) continue;
-            if (self->lw_active( c, srcpos, all) == 0) continue;
-            body = (*self->hooks.cb_block_stmt)(self, c->body_stmt, LB_DEFER_BODY,
+            if (CleanupPlanner::lw_active(self->s,  c, srcpos, all) == 0) continue;
+            body = (*self->s->hooks.cb_block_stmt)(self->s, c->body_stmt, LB_DEFER_BODY,
                                        parent_block);
             if (body <= 0) return -1;
-            sid = LmodBody::lmod_new_stmt(self->cursor.l, c->kind == CL_ERRDEFER ? LS_ERRDEFER_RUN
+            sid = LmodBody::lmod_new_stmt(self->s->cursor.l, c->kind == CL_ERRDEFER ? LS_ERRDEFER_RUN
                                                              : LS_DEFER_RUN,
                                 c->span.file, source::PosNs::new(c->span.line, c->span.col));
-            if (sid <= 0) { self->flags.hard = 1; return -1; }
-            self->cursor.l->stmts[sid - 1].body_blk = body;
-            self->cursor.l->stmts[sid - 1].aux = c->body_stmt;
-            self->cursor.l->stmts[sid - 1].origin = c->id;
+            if (sid <= 0) { self->s->flags.hard = 1; return -1; }
+            self->s->cursor.l->stmts[sid - 1].body_blk = body;
+            self->s->cursor.l->stmts[sid - 1].aux = c->body_stmt;
+            self->s->cursor.l->stmts[sid - 1].origin = c->id;
             if (out->push(sid) == 0) return -1;
         }
     }
@@ -240,28 +256,28 @@ impl LowerSession {
        source position, so this table is walked forward -- reversing here would
        release the first-declared handle first. */
     for (ci = 0; ci < chain->len(); ci++) {
-        struct Lscope *s = &self->cursor.l->scopes[chain->get(ci) - 1];
+        struct Lscope *s = &self->s->cursor.l->scopes[chain->get(ci) - 1];
         for (k = 0; k < s->ncleanups; k++) {
-            struct Lcleanup *c = &self->cursor.l->cleanups[s->cleanups[k] - 1];
+            struct Lcleanup *c = &self->s->cursor.l->cleanups[s->cleanups[k] - 1];
             const char *base;
             int sid, ex, ty;
             if (c->kind != CL_DROP && c->kind != CL_RELEASE
                 && c->kind != CL_HANDBACK) continue;
-            if (self->lw_active( c, srcpos, all) == 0) continue;
-            ex = (*self->hooks.cb_expr)(self, c->body_stmt);
+            if (CleanupPlanner::lw_active(self->s,  c, srcpos, all) == 0) continue;
+            ex = (*self->s->hooks.cb_expr)(self->s, c->body_stmt);
             if (ex <= 0) return -1;
-            if (self->lw_drop_base( c, &base) != 0) { self->flags.aborted = 1; return -1; }
-            ty = self->lw_type( self->cursor.m->pools_view()->exprs[c->body_stmt - 1].type);
-            sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_DROP, c->span.file, source::PosNs::new(c->span.line, c->span.col));
-            if (sid <= 0) { self->flags.hard = 1; return -1; }
-            self->cursor.l->stmts[sid - 1].expr = ex;
-            self->cursor.l->stmts[sid - 1].type = ty;
-            self->cursor.l->stmts[sid - 1].name = base;
-            self->cursor.l->stmts[sid - 1].aux = c->kind == CL_HANDBACK ? 1
+            if (CleanupPlanner::lw_drop_base(self->s,  c, &base) != 0) { self->s->flags.aborted = 1; return -1; }
+            ty = self->s->lw_type( self->s->cursor.m->pools_view()->exprs[c->body_stmt - 1].type);
+            sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_DROP, c->span.file, source::PosNs::new(c->span.line, c->span.col));
+            if (sid <= 0) { self->s->flags.hard = 1; return -1; }
+            self->s->cursor.l->stmts[sid - 1].expr = ex;
+            self->s->cursor.l->stmts[sid - 1].type = ty;
+            self->s->cursor.l->stmts[sid - 1].name = base;
+            self->s->cursor.l->stmts[sid - 1].aux = c->kind == CL_HANDBACK ? 1
                                      : (c->kind == CL_DROP ? 2 : 3);
-            self->cursor.l->stmts[sid - 1].origin = c->id;
-            self->cursor.l->stmts[sid - 1].err_edge = c->on_error;
-            self->cursor.l->stmts[sid - 1].assignable = 1;
+            self->s->cursor.l->stmts[sid - 1].origin = c->id;
+            self->s->cursor.l->stmts[sid - 1].err_edge = c->on_error;
+            self->s->cursor.l->stmts[sid - 1].assignable = 1;
             if (out->push(sid) == 0) return -1;
         }
     }
@@ -269,16 +285,16 @@ impl LowerSession {
 }
 }
 
-impl LowerSession {
+impl LwCleanupOps {
     pub int lw_jump_cleanups(int block, int edge, int is_cont, struct Pos srcpos, Vec<int> *ids)
 {
     Vec<int> chain;
-    int loop = is_cont ? self->lw_loop_id() : self->lw_break_id();
+    int loop = is_cont ? CleanupPlanner::lw_loop_id(self->s) : CleanupPlanner::lw_break_id(self->s);
     int stop_scope, n;
 
     if (loop <= 0) return -1;
-    stop_scope = self->cursor.l->blocks[loop - 1].scope;
-    if (self->lw_chain( self->cursor.l->blocks[block - 1].scope, stop_scope, 0, &chain) != 0)
+    stop_scope = self->s->cursor.l->blocks[loop - 1].scope;
+    if (CleanupPlanner::lw_chain(self->s,  self->s->cursor.l->blocks[block - 1].scope, stop_scope, 0, &chain) != 0)
         return -1;
     n = self->lw_materialise( &chain, edge, srcpos, 0, block, ids);
     if (chain.len() > 0) chain.release();
@@ -286,45 +302,45 @@ impl LowerSession {
 }
 }
 
-impl LowerSession {
-    pub int lw_push_break(int block)
+impl CleanupPlanner {
+    pub static int lw_push_break(struct LowerSession *s, int block)
 {
-    if (self->loops.nbreaks >= self->loops.breakcap) {
-        int cap = self->loops.breakcap > 0 ? self->loops.breakcap * 2 : 16;
-        int *grown = (int *)realloc(self->loops.breaks, (size_t)cap * sizeof(*grown));
-        if (!grown) { self->flags.hard = 1; return -1; }
-        self->loops.breaks = grown;
-        self->loops.breakcap = cap;
+    if (s->loops.nbreaks >= s->loops.breakcap) {
+        int cap = s->loops.breakcap > 0 ? s->loops.breakcap * 2 : 16;
+        int *grown = (int *)realloc(s->loops.breaks, (size_t)cap * sizeof(*grown));
+        if (!grown) { s->flags.hard = 1; return -1; }
+        s->loops.breaks = grown;
+        s->loops.breakcap = cap;
     }
-    self->loops.breaks[self->loops.nbreaks] = block;
-    self->loops.nbreaks++;
+    s->loops.breaks[s->loops.nbreaks] = block;
+    s->loops.nbreaks++;
     return 0;
 }
 }
 
-impl LowerSession {
-    pub int lw_push_loop(int block)
+impl CleanupPlanner {
+    pub static int lw_push_loop(struct LowerSession *s, int block)
 {
-    if (self->loops.nloops >= self->loops.loopcap) {
-        int cap = self->loops.loopcap > 0 ? self->loops.loopcap * 2 : 16;
-        int *grown = (int *)realloc(self->loops.loops, (size_t)cap * sizeof(*grown));
-        if (!grown) { self->flags.hard = 1; return -1; }
-        self->loops.loops = grown;
-        self->loops.loopcap = cap;
+    if (s->loops.nloops >= s->loops.loopcap) {
+        int cap = s->loops.loopcap > 0 ? s->loops.loopcap * 2 : 16;
+        int *grown = (int *)realloc(s->loops.loops, (size_t)cap * sizeof(*grown));
+        if (!grown) { s->flags.hard = 1; return -1; }
+        s->loops.loops = grown;
+        s->loops.loopcap = cap;
     }
-    self->loops.loops[self->loops.nloops] = block;
-    self->loops.nloops++;
+    s->loops.loops[s->loops.nloops] = block;
+    s->loops.nloops++;
     return 0;
 }
 }
 
-impl LowerSession {
+impl LwCleanupOps {
     pub int lw_return_cleanups(int block, int edge, struct Pos srcpos, Vec<int> *ids)
 {
     Vec<int> chain;
     int n;
 
-    if (self->lw_chain( self->cursor.l->blocks[block - 1].scope, 0, SC_FUNC, &chain) != 0)
+    if (CleanupPlanner::lw_chain(self->s,  self->s->cursor.l->blocks[block - 1].scope, 0, SC_FUNC, &chain) != 0)
         return -1;
     n = self->lw_materialise( &chain, edge, srcpos, 0, block, ids);
     if (chain.len() > 0) chain.release();
@@ -332,26 +348,26 @@ impl LowerSession {
 }
 }
 
-impl LowerSession {
+impl LwCleanupOps {
 /* A release statement for one tracked handle. */
     pub int lw_sb_release_stmt(int i, int kind, int ind_span)
 {
     int e, sid;
     (void)ind_span;
     (void)kind;
-    e = LmodBody::lmod_new_expr(self->cursor.l, LE_NAME, 0, source::PosNs::new(0, 0));
-    if (e <= 0) { self->flags.hard = 1; return -1; }
-    self->cursor.l->exprs[e - 1].text = self->lw_own_at( i)->name;
-    self->cursor.l->exprs[e - 1].type = LmodTypes::lmod_type(self->cursor.l, "void");
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_RELEASE, 0, source::PosNs::new(0, 0));
-    if (sid <= 0) { self->flags.hard = 1; return -1; }
-    self->cursor.l->stmts[sid - 1].expr = e;
-    self->cursor.l->stmts[sid - 1].name = self->lw_own_at( i)->prefix;
+    e = LmodBody::lmod_new_expr(self->s->cursor.l, LE_NAME, 0, source::PosNs::new(0, 0));
+    if (e <= 0) { self->s->flags.hard = 1; return -1; }
+    self->s->cursor.l->exprs[e - 1].text = self->s->lw_own_at( i)->name;
+    self->s->cursor.l->exprs[e - 1].type = LmodTypes::lmod_type(self->s->cursor.l, "void");
+    sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_RELEASE, 0, source::PosNs::new(0, 0));
+    if (sid <= 0) { self->s->flags.hard = 1; return -1; }
+    self->s->cursor.l->stmts[sid - 1].expr = e;
+    self->s->cursor.l->stmts[sid - 1].name = self->s->lw_own_at( i)->prefix;
     return sid;
 }
 }
 
-impl LowerSession {
+impl LwCleanupOps {
 /* The owning locals declared in `blk` are released at its closing brace, in
    reverse declaration order. */
     pub int lw_sb_tail(int blk)
@@ -361,17 +377,17 @@ impl LowerSession {
     /* LANG-42: a block that ends in `return` already added its releases to the
        return edge (see the TS_RETURN lowering), where they print before the
        return. Adding them to the tail would print dead code after it. */
-    if (self->cursor.l->blocks[blk - 1].term == LT_RETURN
-        || self->cursor.l->blocks[blk - 1].term == LT_JUMP
-        || self->cursor.l->blocks[blk - 1].term == LT_GOTO) return 0;
-    for (q = self->lw_own_count() - 1; q >= 0; q--) {
+    if (self->s->cursor.l->blocks[blk - 1].term == LT_RETURN
+        || self->s->cursor.l->blocks[blk - 1].term == LT_JUMP
+        || self->s->cursor.l->blocks[blk - 1].term == LT_GOTO) return 0;
+    for (q = self->s->lw_own_count() - 1; q >= 0; q--) {
         int rsid;
-        if (self->lw_own_at( q)->block != blk || !self->lw_own_at( q)->own
-            || self->lw_own_at( q)->notail) continue;
-        rsid = self->lw_sb_release_stmt( q, self->lw_own_at( q)->kind, 0);
+        if (self->s->lw_own_at( q)->block != blk || !self->s->lw_own_at( q)->own
+            || self->s->lw_own_at( q)->notail) continue;
+        rsid = self->lw_sb_release_stmt( q, self->s->lw_own_at( q)->kind, 0);
         if (rsid <= 0) return -1;
-        if (LmodBody::lmod_block_add_tail(self->cursor.l, blk, rsid) != 0) {
-            self->flags.hard = 1;
+        if (LmodBody::lmod_block_add_tail(self->s->cursor.l, blk, rsid) != 0) {
+            self->s->flags.hard = 1;
             return -1;
         }
     }
@@ -379,7 +395,7 @@ impl LowerSession {
 }
 }
 
-impl LowerSession {
+impl LwCleanupOps {
     pub int lw_tail_cleanups(int blk, int scope, int skip_owned)
 {
     Vec<int> chain;
@@ -387,89 +403,49 @@ impl LowerSession {
     Vec<int> keep;
     int n;
 
-    if (chain.push(scope) == 0) { self->flags.hard = 1; return -1; }
+    if (chain.push(scope) == 0) { self->s->flags.hard = 1; return -1; }
     n = self->lw_materialise( &chain, 0, source::PosNs::new(0, 0), 1, blk, &ids);
     if (chain.len() > 0) chain.release();
     if (n != 0) return -1;
     if (skip_owned) {
         int i;
         for (i = 0; i < ids.len(); i++)
-            if (self->cursor.l->stmts[ids.get(i) - 1].kind != LS_DROP)
+            if (self->s->cursor.l->stmts[ids.get(i) - 1].kind != LS_DROP)
                 keep.push(ids.get(i));
-        n = self->lw_add_tail_to_block( blk, &keep);
+        n = CleanupPlanner::lw_add_tail_to_block(self->s,  blk, &keep);
         if (keep.len() > 0) keep.release();
         if (ids.len() > 0) ids.release();
         return n;
     }
-    n = self->lw_add_tail_to_block( blk, &ids);
+    n = CleanupPlanner::lw_add_tail_to_block(self->s,  blk, &ids);
     if (ids.len() > 0) ids.release();
     return n;
 }
 }
 
-impl LwCleanupRec for LowerSession {
-/* Does the lowered return value name `name`? The AST rule counts a field
-   spelling too, because L2 scans words. */
-    int lw_lir_mentions(int eid, const char *name)
-{
-    struct Lexpr *e;
-    int i;
-
-    if (eid <= 0 || eid > self->cursor.l->nexprs || !name || !name[0]) return 0;
-    e = &self->cursor.l->exprs[eid - 1];
-    if (e->kind == LE_NAME)
-        return e->text && strcmp(e->text, name) == 0;
-    if (e->kind == LE_FIELD || e->kind == LE_ARROW)
-        return (e->text && strcmp(e->text, name) == 0)
-            || self->lw_lir_mentions( e->kids[0], name);
-    if (e->kind == LE_CALL || e->kind == LE_MCALL)
-        if (e->text && strcmp(e->text, name) == 0) return 1;
-    for (i = 0; i < e->nkids; i++)
-        if (self->lw_lir_mentions( e->kids[i], name)) return 1;
-    return 0;
-}
-/* Does the value hand `name` over? A field read is not a transfer; a bare
-   name and an element of it are. */
-    int lw_lir_returns(int eid, const char *name)
-{
-    struct Lexpr *e;
-    int i;
-
-    if (eid <= 0 || eid > self->cursor.l->nexprs || !name || !name[0]) return 0;
-    e = &self->cursor.l->exprs[eid - 1];
-    if (e->kind == LE_NAME)
-        return e->text && strcmp(e->text, name) == 0;
-    if (e->kind == LE_FIELD || e->kind == LE_ARROW) return 0;
-    if (e->kind == LE_INDEX) return self->lw_lir_returns( e->kids[0], name);
-    for (i = 0; i < e->nkids; i++)
-        if (self->lw_lir_returns( e->kids[i], name)) return 1;
-    return 0;
-}
-}
-
-impl LowerSession {
+impl LwCleanupOps {
     pub int lw_active_for_return(int block, int ret_expr, struct Pos srcpos)
 {
     Vec<int> chain;
     int ci, k, hit = 0;
 
-    if (self->lw_chain( self->cursor.l->blocks[block - 1].scope, 0, SC_FUNC, &chain) != 0)
+    if (CleanupPlanner::lw_chain(self->s,  self->s->cursor.l->blocks[block - 1].scope, 0, SC_FUNC, &chain) != 0)
         return 0;
     for (ci = 0; ci < chain.len(); ci++) {
-        struct Lscope *sc = &self->cursor.l->scopes[chain.get(ci) - 1];
+        struct Lscope *sc = &self->s->cursor.l->scopes[chain.get(ci) - 1];
         for (k = 0; k < sc->ncleanups; k++) {
-            struct Lcleanup *c = &self->cursor.l->cleanups[sc->cleanups[k] - 1];
+            struct Lcleanup *c = &self->s->cursor.l->cleanups[sc->cleanups[k] - 1];
             const char *nm;
-            if (self->lw_active( c, srcpos, 0) == 0) continue;
+            if (CleanupPlanner::lw_active(self->s,  c, srcpos, 0) == 0) continue;
             if (c->kind == CL_DEFER || c->kind == CL_ERRDEFER) { hit = 1; break; }
             if (c->kind != CL_DROP && c->kind != CL_RELEASE
                 && c->kind != CL_HANDBACK) continue;
             if (ret_expr <= 0 || c->body_stmt <= 0
-                || c->body_stmt > self->cursor.m->pools_view()->nexprs) continue;
-            if (self->cursor.m->pools_view()->exprs[c->body_stmt - 1].kind != TK_NAME_LOCAL) continue;
-            nm = self->cursor.m->pools_view()->exprs[c->body_stmt - 1].text;
-            if (self->lw_lir_mentions( ret_expr, nm)
-                && !self->lw_lir_returns( ret_expr, nm)) {
+                || c->body_stmt > self->s->cursor.m->pools_view()->nexprs) continue;
+            if (self->s->cursor.m->pools_view()->exprs[c->body_stmt - 1].kind != TK_NAME_LOCAL) continue;
+            nm = self->s->cursor.m->pools_view()->exprs[c->body_stmt - 1].text;
+            if (LwCleanupWalk::lw_cleanup_names(self->s->cursor.l, ret_expr, nm)
+                && !LwCleanupWalk::lw_cleanup_hands(self->s->cursor.l, ret_expr, nm)) {
                 hit = 1;
                 break;
             }
@@ -481,3 +457,10 @@ impl LowerSession {
 }
 }
 
+impl LwCleanupOps {
+    pub static struct LwCleanupOps *lw_cleanup_ops(struct LowerSession *w)
+    {
+        g_lw_cleanup_ops.s = w;
+        return &g_lw_cleanup_ops;
+    }
+}
