@@ -118,3 +118,30 @@ bash selfhost/check-ast.sh                       # 0 failed
   companion 持 `struct Parser *` 改写），按 M0 裁定 §5 方向推进至 ≤20。
 - 验证（批 1）：不动点逐字节、ir 17/17、check-seed 两轮、oo-gates 4/4、
   全量 check-ast 1897/0/6、终链 check-all 见随批记录。
+
+## 处置（DEV，2026-12-15/16）—— Parser 容量已收口
+
+**批 1**（`84854663e`）：5 个零 `self->` 的 `pub static` 迁 `grammar/ParseUtilOps.h.ct`，
+Parser 38 → 33。
+
+**批 2**（`236b1fd4b`，红 `4dd04a463`）：battle `s702-parser-batch2` 裁定 B ——
+`impl Parser` 块（`Parser.h.ct:516-603`，88 行）全是 16 个 `ct_parse_*` 透传包装，
+55 个调用点（`cli/Driver.h.ct` 23、`grammar/ParseUnit.h.ct` 32）的接收者都是
+`struct Parser *p = Parser::get()` 局部变量，整块删除、调用点直达目标：
+**Parser 33 → 17**。
+
+```console
+$ python3 tools/type_cap_report.py --type Parser
+Parser fields=6 methods=17 baseline=33 delta=-16
+$ bash test/gates/s702_parser_wrappers.sh
+4/4 ok, rc=0
+$ bash selfhost/check-ast.sh
+== summary: 1898 passed, 0 failed, 6 skipped ==
+```
+
+pin 33 未动（D-090 只降不升，禁 `--write-baseline`），实测 17 **≤ 20 达标**。
+DDR：`docs/design/ddr/ParserWrappersRows1.md`。
+
+**未做**：批 2/3 原计划的 6 个 parse trait 块重宿主。在 17 ≤ 20 已达标的前提下，
+这些属于「更彻底但非必要」的重构，登记为后续可选工作。编译器侧
+「固有 impl 无方法前向声明」的限制见 SH-213/SH-214。

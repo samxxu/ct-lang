@@ -103,3 +103,35 @@ bash test/ir/run.sh <ct-ast>                          # 0，影子不变
 - 同族：[SH-152](sh152-type-level-oo-gate.md)、[SH-126](sh126-selfhost-large-unit-split-backlog.md)、[SH-180](sh180-pkginstall-type-cap.md)（同型）。
 - 上游：[D-087](../../docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
 - 来源修复：`35b53d06a`（SH-156）。
+
+## 处置（DEV，2026-12-15/16）—— LowerSession 容量从 160 降到 86
+
+按 battle 裁定的「有状态 → companion / 无状态 → 既有命名空间 static /
+递归 → 显式栈」三分，与「`use Trait` 的 proto 充当前向声明」的 host 形态，
+分四批推进（每批独立红/绿提交 + 全量门禁 + seed 重签）：
+
+| 批 | 内容 | LowerSession | 提交 |
+| --- | --- | --- | --- |
+| 1 | `CleanupPlanner` 21 方法：11 有状态 → `LwCleanupOps`；8 无状态 → `CleanupPlanner` static；2 递归查询 → 新单元 `LwCleanupWalk`（显式栈） | 160 → 139 | `7c1ae4859`（红 `78142bfbe`） |
+| 2 | `LwExprRec` 26 方法 → `LwStep`（trait proto 作前向声明） | 139 → 113 | `57c157362`（红 `4fa...`） |
+| 3 | `LwTypesRec` 8 方法 → `LwTypesStep` | 113 → 105 | `39618cbd4` |
+| 4 | `LwStmtRec` 19 方法 → `LwStmtStep` | 105 → **86** | `d5a88d2ca` |
+
+```console
+$ python3 tools/type_cap_report.py --type LowerSession
+LowerSession fields=7 methods=86 baseline=160 delta=-74
+$ python3 tools/type_cap_report.py --check
+type_cap_report: OK (84 pinned type(s), ... 0 removed)
+$ bash selfhost/check-ast.sh
+== summary: 1898 passed, 0 failed, 6 skipped ==
+```
+
+pin 160 未动（D-090 只降不升）。ARCH 备料文档的 M0 目标为「4 批后约 100」，
+**实测 86，超额完成**。
+
+DDR：`LwCleanupOpsRows1.md`、`LwStepRows1.md`、`LwTypesStepRows1.md`、
+`LwStmtStepRows1.md`。过程中立案并关闭 **SH-214**（`use Trait` 要求实现全部
+proto，导致只迁部分方法时报「trait method not implemented」）。
+
+**未做**：`LowerSession` 余下 86 个方法（`LowerTypes` 27 / `LowerSession` 29 /
+`Lower` 5 等）不再强推——备料文档明确「不追求 160→0」，余量登记任务板滚动窗。
