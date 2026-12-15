@@ -94,3 +94,11 @@ $ TMPDIR=/tmp/ctlang-s105 bash selfhost/check-ast.sh
 - 本条 `status` 保持 `open`，由 REV/REQ 裁定后更新；DEV 未改 `status`。
 - EDITOR 复签 S1（`judge-p39-2`，2026-12-12）：确认本条不阻塞 S1/S2；`status` 保持 `open`，待 REQ 裁定（建议按非缺陷 `rejected`，guard 记为测试卫生修复、不 bump）。
 
+## 裁决回链（2026-12-15，USER 裁定，DEV 记录）
+
+REV 窗裁决 2 呈 USER，裁定取**护栏路径**（「接受你的建议」）：不 bump、不占版本
+号；`selfhost/tmp-outside.sh` 护栏维持已入库形态（`a018502c4`），余下 6 个夹具的
+公开 API/受控 shim 修复留在 DEV 队列（S7-02 批 2 前的空隙执行，纯测试卫生，
+随批不单独占号）。行为修复路线（动 SH-158 规则面）否决。见
+[rev-review-window](../../docs/planning/rev-review-window-2026-12.md) 裁决表行 2、
+[D-091](../../docs/decisions/D-091.md) §5。
