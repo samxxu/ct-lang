@@ -33,12 +33,18 @@ else
 fi
 
 # 2) none of the 21 methods stay on `impl LowerSession` in that unit.
-left=$(grep -cE '^\s+pub int lw_(active|add_cleanups_to_block|add_cleanups_to_stmt|add_tail_to_block|block_within|break_id|chain|drop_base|func_has_cleanup|loop_id|materialise|jump_cleanups|push_break|push_loop|return_cleanups|sb_release_stmt|sb_tail|tail_cleanups|lir_mentions|lir_returns|active_for_return)\(' "$COMP" 2>/dev/null || true)
+#    Battle `s702-lowersession` ruling B: 11 stateful -> LwCleanupOps,
+#    8 stateless -> CleanupPlanner statics, 2 trait -> impl for LwCleanupOps.
+left=$(grep -cE '^    (pub )?(static )?(int|void|const char \*) *\** *(lw_(active|add_cleanups_to_block|add_cleanups_to_stmt|add_tail_to_block|block_within|break_id|chain|drop_base|func_has_cleanup|loop_id|materialise|jump_cleanups|push_break|push_loop|return_cleanups|sb_release_stmt|sb_tail|tail_cleanups|lir_mentions|lir_returns|active_for_return))\(' "$COMP" 2>/dev/null || true)
 if [ "${left:-0}" = "0" ]; then
     ok "no CleanupPlanner method left on impl LowerSession"
 else
     bad "$left CleanupPlanner method(s) still declared on impl LowerSession"
 fi
+
+# 2b) the 8 stateless helpers live as statics on the CleanupPlanner namespace.
+st=$(grep -cE '^    pub static int (lw_(active|chain|drop_base|add_tail_to_block|break_id|loop_id|push_break|push_loop))\(' "$COMP" 2>/dev/null || true)
+if [ "${st:-0}" = "8" ]; then ok "8 stateless helpers are CleanupPlanner statics"; else bad "$st/8 stateless helpers on CleanupPlanner"; fi
 
 # 3) the capacity face moved: type-cap stays green and LowerSession <= 139.
 if python3 tools/type_cap_report.py --check >/tmp/s702b-cap.out 2>&1; then
