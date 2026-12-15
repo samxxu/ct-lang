@@ -32,3 +32,14 @@
 ## 证据
 
 评审报告 §G 全表（30 样本逐类对照 + 168 处 mismatch 清单）。
+
+
+## 初裁（ARCH，2026-12-15）—— 零字段 `*Ns` 归 `host`，不新增 `ns`
+
+- 裁定见 [m0-prep-answers §5](../../docs/planning/m0-prep-answers.md)。三要点：`*Ns` 有
+  static 行为方法契合 `host`；`source PosNs host` 已确立惯例；新增第 5 类会迫使编译器内部
+  推断（Q3/M2）与 `--limits`/type-cap/free_fn 四消费方在对账门禁上线前同步扩词汇，风险不划算。
+- 37 row 带方法 + 14 超限的**重分类执行**仍归 P2 波次（2027-07-06 起，先于 LANG-73 Q3 门禁）；
+  本窗只出规则初裁，不动 168 处账本（避免与 S7-02 拆分账本 churn 叠加）。
+- 若 Q3 首批灰度 diff 显示 `*Ns→host` 系统性失真（>阈值），据实复议 `ns` 类。
+- 签收：ARCH（2026-12-15，单会话席位，USER 授权）

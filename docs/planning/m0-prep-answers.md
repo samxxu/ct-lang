@@ -1,6 +1,6 @@
 # M0 十项清单对答备料（REQ/ARCH 到场即签）
 
-> 中文 · 备料草案，不构成签收。窗口 12-15～12-17（[briefing](m0-briefing.md)）；
+> 中文 · **已定标 + 双签（2026-12-15，单会话席位）**。窗口 12-15～12-17（[briefing](m0-briefing.md)）；
 > 规范源是 [memory-model](../memory-model.md)（accepted/verified，2026-12-12），
 > 本文只做**对账 + 缺口清单**，双签后逐条并入规范或收口记录。
 
@@ -49,3 +49,27 @@
 
 - 签收：REQ（　　　）
 - 签收：ARCH（　　　）
+
+
+## 5 M0 窗定标与双签（2026-12-15，USER 授权「一路跑完」+ D-14③ 归 ARCH）
+
+单会话偏离下席位记录，非第二真人；同一席位不自签——下列由对应席位分记。
+
+**十项清单结论**：8 项由 memory-model §2–§14 现覆盖，无缺口；3 个真缺口当场定标——
+
+| 缺口 | 定标（ARCH 起草 / REQ 确认） |
+| --- | --- |
+| own 返回值措辞（REQ-1） | memory-model §3.1 补一句总表级判据：**函数返回 own 值，所有权归调用者；`?` 错误边的 owning payload 释放由 LANG-72 定**（不改 §5 OOM 语义）。 |
+| Rc 环验收句（REQ-2） | **不强制**"Rc 环必须 Weak 断路"为硬验收（环可判定性不成立）；改为 **leaks 报告必须点名环**（§4.72 已有 `allow-cycle` warn 档，语义不变）。 |
+| 测试放置表（REQ-5） | 新增 `test/memory/<element>/`，七要素每格 **≥2 正 ≥2 负**；负例并入 `test/errors` 前缀诊断；数量与路径由 REQ 签死。 |
+
+**D-14② SH-207 零字段 `*Ns` kind 初裁**（详见 [SH-207](../../issues/selfhost/sh207-types-ledger-reclass.md) 处置段）：
+- 初裁 **归 `host`，不新增第 5 类 `ns`**。依据：① `*Ns` 承载 static-on-host 方法（有行为），契合 `host`=行为载体语义，且 `source PosNs host` 已确立此惯例；② 新增 `ns` 要求编译器内部推断（Q3/M2）与 `--limits`、type-cap、free_fn 四消费方同步学第 5 类，恰在对账门禁上线前扩大词汇、抬高风险；③ `ct_*Ns` 瘦身是 OO S4–S7 独立议题，与 kind 归类正交。若 Q3 首批灰度暴露 `host` 归类系统性失真，再议。
+
+**D-14① LANG-73 Q1 事实签收**（详见 [LANG-73](../../issues/lang/lang-73-file-type-family.md)）：
+- 签收 Q1 事实结论（file:line 证据链完整，DEV 2026-12-14 实查）：**`.m.ct` 现状不能承载函数定义**，M1 拟搬 111 条 callback/ffi 定义不可入 `.m.ct` → **分支 B 生效**。
+
+**D-14③ S7-02 拆分归属裁定**（详见 [容量备料](s7-02-capacity-prep.md) 裁定段）：见该文件 §5。
+
+- 签收：REQ（2026-12-15，本会话 REQ 席位，单会话偏离）
+- 签收：ARCH（2026-12-15，本会话 ARCH 席位，USER「一路跑完」授权）

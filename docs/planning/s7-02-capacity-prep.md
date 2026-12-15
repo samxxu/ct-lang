@@ -73,3 +73,37 @@
 - [ ] 各 companion 的 fields pin 与 DDR 编号；
 - [ ] 与 M0 内存模型定稿的耦合点：Lw 域方法的 `own` 参数若 M0/M1 改语义，
   拆分应连带适配（映射草表见 [m0-prep-answers](m0-prep-answers.md) §3）。
+
+## 5 拆分归属裁定（ARCH，2026-12-15，M0 窗 / D-14③）
+
+USER 授权「一路跑完」+ D-14③ 归 ARCH 席位。本窗交付**裁定与分批方向**；代码迁移
+按裁定分批执行（每批一次全链 + 一个版本槽），不在本窗内合并。实测定标基于
+`153cea372` 的 `p85_inventory` 快照。
+
+**关键实据（本窗新增耦合盘点）**：CleanupPlanner 的 21 个 LowerSession 方法里仅
+1 个无状态（`lw_active`），其余 16+ 深绑 `self->cursor.l` / `self->flags.hard` /
+`self->cursor.l->blocks`。⇒ **不存在 PkgMigrateOps 那种自足单块搬迁**；首刀必须走
+「companion 持 `struct LowerSession *s` + 方法体 `self->X`→`self->s->X` + 调用点重指」，
+这是真实 OO 手术，每单元一批。
+
+| 域 | 首刀 companion | fields pin（初值） | 目标 | 批次数 |
+| --- | --- | --- | --- | --- |
+| Parser 38 | `ParseTraitEdgesOps`（先切 `trait_default_edges` 4053 行单方法） | 需先盘 `self->` 依赖（同法） | 38→≤20 | 2（edges + trait/impl 家族 11） |
+| LowerSession 160 | 方案 A：`LwCleanupOps`（CleanupPlanner 21）→ 再 `LwExprOps`（LowerExpr 41）… | 各 companion 1（session 指针） | 160→~100 | 4（每单元一 companion） |
+
+**裁定要点**：
+1. 选 **方案 A（按域改 owner + session 指针）**，非 B（下沉小对象）——B 改数据布局，
+   与 S7-04 静态调用点归零清单叠加风险过高；A 只改方法归属与调用面，逐单元 revert 友好。
+2. **OwnHost 维持冻结**（D-099 裁定二不变）。
+3. 每批联动账本（PkgMigrateOps 先例）：`types.tsv` 增 companion 行 +
+   `pkg|lir/module.toml owns/types` + `oo-type-spec.tsv` 增行 + 新建
+   `docs/design/ddr/LowerSessionOps<N>.md` + `check-oo-ddr` 期望；type-cap 只降不升。
+4. 发射名由 `ct_lir_LowerSession_*` 变 `<companion>_*`：bootstrap 内部 ABI（S6-03② 先例
+   已核非发布 ABI）；`test/ir` parity 与 p88 pin 每批波动 +600 级，批批重钉。
+5. **内存模型耦合点（§4 第 4 项）**：Lw 域方法签名若含 owning 参数，SH-210 已让链式
+   `Session::get()->m()` 两路径一致（v1.7.12），companion 入口绑定可用；own 语义变更挂
+   M1，拆分不提前绑定。
+6. **执行序**：Parser-edges → CleanupPlanner → LowerExpr → 余量；每批一个
+   `test(gates)` 红 + `refactor(oo)` 绿 + `release` 收口（占 PATCH，V-3）。
+
+- 签收：ARCH（2026-12-15，单会话席位，USER 授权）
