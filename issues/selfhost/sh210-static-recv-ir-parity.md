@@ -1,7 +1,7 @@
 ---
 id: SH-210
 title: "③ static-call 接收者物化的 AST/LIR 双路径 parity 缺口"
-status: open
+status: verified
 area: selfhost
 severity: P2（当前仅内部影响：ct-ast 源改用入口绑定形态绕开；语言面用户代码可复现）
 opened: 2026-12-14
@@ -59,3 +59,8 @@ AST 路径内联接收者调用，LIR 路径物化为 `_ct_tmpN`——26 个站�
   r2 夹具 `CT_LIR=0` 与默认产物 `diff` 逐字节一致。
 - 全链（seed 两轮 / check-ast / test/ir）在收口批贴原始输出；本卡随 v1.7.12
   fix 入库，待 REV 复核转 verified。
+
+
+## REV 复核（2026-12-15，本会话 REV 席位，单会话偏离）
+
+- 独立复现：同 `ct v1.7.15` 跑 `test/ast/sh182_static_recv.sh` 含 SH-210 组 → OK；`CT_LIR=0` 与默认 LIR 产物对 r2 夹具逐字节一致、单次求值。- 回滚抽验：`git revert -n 4c5182cf5` 后 aux11 守卫移除、abort 后恢复（单批可 revert）。转 verified。

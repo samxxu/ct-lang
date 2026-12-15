@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | `selfhost/ct-ast/grammar/ParseUnit.h.ct` |
 | 严重度 | P2（当前被使用顺序掩蔽；编译器新增告警面） |
-| 状态 | open |
+| 状态 | **verified** |
 | 窗口 | **OO 会话 S5.5 批次尾立即修**（本批次自身回归，1 行；不占源码线排期窗——[D-098](../../docs/decisions/D-098.md) 唯一例外） |
 | 锚点 | `e761a603e`（v1.7.11 线 HEAD），2026-12-13 |
 | 来源 | pass-3 审计 F-08（GCC 12 `-O1 -Wall` 新告警；本地抽验属实） |
@@ -34,3 +34,8 @@ ParseUnit.h.ct:118 `int i, p, q, ls, le, pend_ls, pend_le;` 声明未初始化�
 - 验证：`gen-seed` 重签 + `check-seed` 两轮逐字节 + `check-ast`
   1895 passed / 0 failed / 6 skipped（2026-12-14，含本修复的完整链）。
 - 提交：fix(oo)（与本卡互链），随 D-12③ 推送。
+
+
+## REV 复核（2026-12-15，本会话 REV 席位，单会话偏离）
+
+- 独立复现：`ParseUnit.h.ct:122` `int pend_ls = -1, pend_le = -1;`（声明处初始化）；seed-ct.sh 全量重建 `-Wmaybe-uninitialized` 命中 = 0。转 verified。

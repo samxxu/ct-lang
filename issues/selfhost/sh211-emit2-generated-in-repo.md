@@ -1,7 +1,7 @@
 ---
 id: SH-211
 title: "生成物目录 emit2/ 误入库（S6-03② 批次 git add 误扫）"
-status: open
+status: verified
 area: selfhost
 severity: P3（仓库卫生：违反 AGENTS §2「生成的 .c/.h 不入库」与 §7 禁止事项；不影响门禁行为）
 opened: 2026-12-14
@@ -30,3 +30,8 @@ $ grep -rn emit2 selfhost/*.sh test/*.sh
 - 纯清理、不改行为、不占 PATCH（6.7 V-4：该类别不是 fix）。
 - 验证：`git ls-files | grep -c '^emit2/'` 为 0；收口链 `check-all` 全绿后贴输出。
 - 待 REV 复核转 verified。
+
+
+## REV 复核（2026-12-15，本会话 REV 席位，单会话偏离）
+
+- 独立复现：`git ls-files | grep -c '^emit2/'` = 0；`.gitignore` 含 `emit2/`；v1.7.15 全链 check-all 绿。转 verified。

@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | grammar / semantics / OO 迁移 |
 | 严重度 | **P1**（阻断 OO S3-03/S4 的 facade 实例化） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | S3 收口后、S4 开工前插入 2–3 天修复小窗（USER 裁定方案 A，2026-12-13；绝对日期随排期再锚定落定） |
 | 锚点 | `v1.7.11`，2026-12-13 |
 | 来源 | S3-03b Types / S3-03c ParserApi 迁移复现 |
@@ -196,3 +196,8 @@ selfhost/ct-ast/grammar/ExprTypes.h.ct:347:1: error: no method 'ck_type_text_imp
   `oo-static-on-host-through-s6` 的收敛前提（T::get()->m() 可解析）成立，
   S7 窗按条款转 instance 并收缩 SH-178/179/180 pin。
 
+
+
+## REV 复核（2026-12-15，本会话 REV 席位，单会话偏离）
+
+- 独立复现：`ct v1.7.15`（从 tip `679996b8b` 经 seed-ct.sh 重建）跑 `test/ast/sh182_inherent_selfrec.sh` 3/3 OK（inherent 自递归 + 局部接收者对照 + trait vptr 正例）。批① inherent 修复、批②「trait 无独立缺口」结论、批③ static-call 接收者物化均复现成立。转 verified。
