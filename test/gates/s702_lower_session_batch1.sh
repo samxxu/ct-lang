@@ -35,7 +35,27 @@ fi
 # 2) none of the 21 methods stay on `impl LowerSession` in that unit.
 #    Battle `s702-lowersession` ruling B: 11 stateful -> LwCleanupOps,
 #    8 stateless -> CleanupPlanner statics, 2 trait -> impl for LwCleanupOps.
-left=$(grep -cE '^    (pub )?(static )?(int|void|const char \*) *\** *(lw_(active|add_cleanups_to_block|add_cleanups_to_stmt|add_tail_to_block|block_within|break_id|chain|drop_base|func_has_cleanup|loop_id|materialise|jump_cleanups|push_break|push_loop|return_cleanups|sb_release_stmt|sb_tail|tail_cleanups|lir_mentions|lir_returns|active_for_return))\(' "$COMP" 2>/dev/null || true)
+left=$(python3 - "$COMP" <<'PYEOF'
+import re, sys
+src = open(sys.argv[1], encoding='utf-8').read().split('\n')
+names = {'lw_active','lw_add_cleanups_to_block','lw_add_cleanups_to_stmt','lw_add_tail_to_block',
+         'lw_block_within','lw_break_id','lw_chain','lw_drop_base','lw_func_has_cleanup',
+         'lw_loop_id','lw_materialise','lw_jump_cleanups','lw_push_break','lw_push_loop',
+         'lw_return_cleanups','lw_sb_release_stmt','lw_sb_tail','lw_tail_cleanups',
+         'lw_lir_mentions','lw_lir_returns','lw_active_for_return'}
+inside = False
+n = 0
+for line in src:
+    if re.match(r'^impl (LwCleanupRec for )?LowerSession \{$', line):
+        inside = True; continue
+    if inside and line == '}':
+        inside = False; continue
+    if inside:
+        m = re.match(r'^    (?:pub )?(?:static )?(?:int|void|const char \*)\s*\**\s*(\w+)\(', line)
+        if m and m.group(1) in names: n += 1
+print(n)
+PYEOF
+)
 if [ "${left:-0}" = "0" ]; then
     ok "no CleanupPlanner method left on impl LowerSession"
 else
