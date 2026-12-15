@@ -29,9 +29,13 @@ else
     ok "LwExprRec declaration left LowerSession.h.ct"
 fi
 
-# 2) the host exists and carries the 24 dispatch-cycle methods as one impl.
-n=$(grep -c '^impl LwStep' "$EXPR" || true)
-if [ "${n:-0}" -ge 1 ]; then ok "LwStep host declared"; else bad "LwStep host missing"; fi
+# 2) the host exists and hosts the 26 dispatch-cycle methods under a trait
+#    (an inherent impl cannot forward-reference, so the trait is the proto).
+STEP=$EXPR
+if grep -q 'pub trait LwStepOps' "$STEP" 2>/dev/null; then ok "LwStepOps trait declared"; else bad "LwStepOps trait missing in LowerExpr.h.ct"; fi
+n=$(grep -cE '^    int lw_' "$STEP" 2>/dev/null || true)
+if [ "${n:-0}" -ge 26 ]; then ok "host carries $n methods"; else bad "LowerExpr.h.ct carries ${n:-0} < 26 host methods"; fi
+if grep -q 'impl LwExprRec for LowerSession' "$EXPR"; then bad "impl LwExprRec still in LowerExpr.h.ct"; else ok "LwExprRec impl gone from LowerExpr.h.ct"; fi
 
 # 3) LowerSession drops below the batch-1 figure.
 line=$(python3 tools/type_cap_report.py --type LowerSession 2>&1)

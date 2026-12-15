@@ -601,7 +601,9 @@ def seam_errors(root):
     etext = read(epath) if os.path.isfile(epath) else host
     if ("(*w->hooks.cb_match_arm)" not in etext
             and "(*w->cb_match_arm)" not in etext
-            and "(*self->hooks.cb_match_arm)" not in etext):
+            and "(*self->hooks.cb_match_arm)" not in etext
+            and "(*st->hooks.cb_match_arm)" not in etext
+            and "(*self->s->hooks.cb_match_arm)" not in etext):
         errs.append("seam: `lw_expr_body` must reach the match-arm block"
                     " through `(*w->cb_match_arm)`")
     if "lw_match_arm_block(" in etext.replace(

@@ -290,6 +290,7 @@ impl LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     pub int lw_stmt_delete(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     int e;
     (void)tsid;
@@ -302,7 +303,7 @@ impl LowerSession {
     size_t bl;
     struct Texpr *te;
     if (s->nkids != 1) { self->lw_abort( "L9000"); return 0; }
-    e = self->lw_expr( s->kids[0]);
+    e = lwstep->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
     te = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
     sp = self->cursor.m->tmod_cspell(te->type);
@@ -453,6 +454,7 @@ impl LwStmtRec for LowerSession {
 }
     int lw_emit_hoists(int block)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int i, k;
 
     for (k = 1; k <= 3; k++) {
@@ -465,7 +467,7 @@ impl LwStmtRec for LowerSession {
                    emitter's `raw_call`); lower it with the map bypassed so
                    it prints the call, not the temp. */
                 self->walk.bypass_te = hs.init;
-                init_le = self->lw_expr( hs.init);
+                init_le = lwstep->lw_expr( hs.init);
                 self->walk.bypass_te = 0;
                 if (init_le <= 0) return -1;
             }
@@ -522,11 +524,12 @@ impl LwStmtRec for LowerSession {
 }
     int lw_hoist_for(int block, int teid, int top, int temps)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     if (teid <= 0) return 0;
     self->lw_hoist_clear();
     self->walk.hoist_block = block;
     self->walk.hoist_temps = temps;
-    if (self->lw_hoist_scan( teid, top) != 0) return -1;
+    if (lwstep->lw_hoist_scan( teid, top) != 0) return -1;
     if (self->lw_hoist_count() == 0) return 0;
     return self->lw_emit_hoists( block);
 }
@@ -630,6 +633,7 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_case(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self);
     int sid;
     (void)tsid;
@@ -637,7 +641,7 @@ impl LwStmtRec for LowerSession {
     int i, v1 = 0, v2 = 0, cblk;
     if (s->nkids < nval) { self->lw_abort( "L7910"); return 0; }
     for (i = 0; i < nval; i++) {
-        int ve = self->lw_expr( s->kids[i]);
+        int ve = lwstep->lw_expr( s->kids[i]);
         if (ve <= 0) return 0;
         if (i == 0) v1 = ve;
         else v2 = ve;
@@ -668,6 +672,7 @@ impl LwStmtRec for LowerSession {
 }
     int lw_stmt_decl(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     int e;
     (void)tsid;
@@ -887,7 +892,7 @@ impl LwStmtRec for LowerSession {
             self->cursor.l->exprs[e - 1].text = init_text;
             self->cursor.l->exprs[e - 1].type = self->lw_type( v->type);
         } else {
-            e = self->lw_expr( s->kids[0]);
+            e = lwstep->lw_expr( s->kids[0]);
             if (e <= 0) return 0;
         }
         self->cursor.l->stmts[sid - 1].expr = e;
@@ -935,6 +940,7 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_do(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     (void)tsid;
     int cond, body;
@@ -942,7 +948,7 @@ impl LwStmtRec for LowerSession {
     if (self->lw_hoist_for( block, s->kids[1], 1, 0) != 0) return 0;
     body = self->lw_block_stmt( s->kids[0], LB_DO_BODY, block);
     if (body <= 0) return 0;
-    cond = self->lw_expr( s->kids[1]);
+    cond = lwstep->lw_expr( s->kids[1]);
     if (cond <= 0) return 0;
     sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_DO, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->flags.hard = 1; return 0; }
@@ -955,6 +961,7 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_expr(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     int e;
     (void)tsid;
@@ -1077,16 +1084,16 @@ impl LwStmtRec for LowerSession {
                 }
             }
         }
-        e = self->lw_expr( t->kids[0]);
+        e = lwstep->lw_expr( t->kids[0]);
         if (e <= 0) return 0;
         self->cursor.l->stmts[sid - 1].expr = e;
-        e = self->lw_expr( t->kids[1]);
+        e = lwstep->lw_expr( t->kids[1]);
         if (e <= 0) return 0;
         self->cursor.l->stmts[sid - 1].rhs = e;
     } else {
         sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_EXPR, s->span.file, source::PosNs::new(s->span.line, s->span.col));
         if (sid <= 0) { self->flags.hard = 1; return 0; }
-        e = self->lw_expr( s->kids[0]);
+        e = lwstep->lw_expr( s->kids[0]);
         if (e <= 0) return 0;
         self->cursor.l->stmts[sid - 1].expr = e;
     }
@@ -1097,6 +1104,7 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_for(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     (void)tsid;
     int init = 0, cond = 0, step = 0, body_blk = 0, kid = 0;
@@ -1122,13 +1130,13 @@ impl LwStmtRec for LowerSession {
     if (s->flags & 2) {
         int ck = s->kids[kid++];
         if (self->lw_hoist_for( block, ck, 1, 0) != 0) return 0;
-        cond = self->lw_expr( ck);
+        cond = lwstep->lw_expr( ck);
         if (cond <= 0) return 0;
     }
     if (s->flags & 4) {
         int sk = s->kids[kid++];
         if (self->lw_hoist_for( block, sk, 1, 0) != 0) return 0;
-        step = self->lw_expr( sk);
+        step = lwstep->lw_expr( sk);
         if (step <= 0) return 0;
     }
     if (s->flags & 8) {
@@ -1153,6 +1161,7 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_foreach(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     int e;
     int blk;
@@ -1168,7 +1177,7 @@ impl LwStmtRec for LowerSession {
     self->cursor.l->stmts[sid - 1].aux = s->aux;      /* 0 array, 1 Vec, 2 Map, 3 slice */
     self->cursor.l->stmts[sid - 1].item_type = s->text;
     self->cursor.l->stmts[sid - 1].fname = s->text2;
-    e = self->lw_expr( s->kids[0]);
+    e = lwstep->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
     self->cursor.l->stmts[sid - 1].expr = e;
     k = self->cursor.l->tmp_next;
@@ -1186,12 +1195,13 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_if(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     (void)tsid;
     int cond, then_blk = 0, else_blk = 0, kid = 0;
     if (s->nkids < 2) { self->lw_abort( "L811"); return 0; }
     if (self->lw_hoist_for( block, s->kids[0], 1, 0) != 0) return 0;
-    cond = self->lw_expr( s->kids[0]);
+    cond = lwstep->lw_expr( s->kids[0]);
     if (cond <= 0) return 0;
     kid = 1;
     if (s->flags & 1) {
@@ -1249,6 +1259,7 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_loop(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     int e;
     int blk;
@@ -1267,11 +1278,11 @@ impl LwStmtRec for LowerSession {
     sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_LOOP, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->flags.hard = 1; return 0; }
     self->cursor.l->stmts[sid - 1].aux = has_range;
-    e = self->lw_expr( s->kids[0]);
+    e = lwstep->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
     self->cursor.l->stmts[sid - 1].expr = e;
     if (has_range) {
-        e = self->lw_expr( s->kids[1]);
+        e = lwstep->lw_expr( s->kids[1]);
         if (e <= 0) return 0;
         self->cursor.l->stmts[sid - 1].rhs = e;
     }
@@ -1290,6 +1301,7 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_ret(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self);
     int sid;
     int e;
@@ -1333,7 +1345,7 @@ impl LwStmtRec for LowerSession {
     b->span.line = s->span.line;
     b->span.col = s->span.col;
     if (s->nkids == 1) {
-        e = self->lw_expr( s->kids[0]);
+        e = lwstep->lw_expr( s->kids[0]);
         if (e <= 0) return 0;
         /* lowering the value may create blocks (arm bodies, nested
            matches), which reallocates the block table: re-acquire. */
@@ -1480,12 +1492,13 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_switch(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     (void)tsid;
     int cond, swblk;
     if (s->nkids < 2) { self->lw_abort( "L7900"); return 0; }
     if (self->lw_hoist_for( block, s->kids[0], 1, 0) != 0) return 0;
-    cond = self->lw_expr( s->kids[0]);
+    cond = lwstep->lw_expr( s->kids[0]);
     if (cond <= 0) return 0;
     swblk = self->lw_block_stmt( s->kids[1], LB_SWITCH, block);
     if (swblk <= 0) return 0;
@@ -1500,12 +1513,13 @@ impl LwStmtRec for LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     int lw_stmt_while(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     (void)tsid;
     int cond, body_blk;
     if (s->nkids < 2 || !(s->flags & 1)) { self->lw_abort( "L837"); return 0; }
     if (self->lw_hoist_for( block, s->kids[0], 1, 0) != 0) return 0;
-    cond = self->lw_expr( s->kids[0]);
+    cond = lwstep->lw_expr( s->kids[0]);
     if (cond <= 0) return 0;
     if (self->cursor.m->pools_view()->stmts[s->kids[1] - 1].kind != TS_BLOCK) { self->lw_abort( "L840"); return 0; }
     body_blk = self->lw_block_stmt( s->kids[1], LB_WHILE_BODY, block);
@@ -1595,6 +1609,7 @@ impl LowerSession {
         }
     }
     {
+    struct LwStep *lwstep = LwStep::lw_step(self);
         int inner = blk;
         if (ext) {
             /* S5 guard shape: the arm's bindings stay in the arm block; the
@@ -1619,7 +1634,7 @@ impl LowerSession {
                                 yt->kind, yt->nkids);
                     return 0;
                 }
-                re = self->lw_expr( yt->kids[1]);
+                re = lwstep->lw_expr( yt->kids[1]);
                 if (re <= 0) return 0;
                 sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCHYIELD, 0, source::PosNs::new(0, 0));
                 if (sid <= 0) { self->flags.hard = 1; return 0; }
@@ -1640,7 +1655,7 @@ impl LowerSession {
                                     source::PosNs::new(arm->span.line, arm->span.col));
             if (wid <= 0) { self->flags.hard = 1; return 0; }
             if (arm->guard > 0) {
-                int ge = self->lw_expr( arm->guard);
+                int ge = lwstep->lw_expr( arm->guard);
                 if (ge <= 0) return 0;
                 self->cursor.l->stmts[wid - 1].expr = ge;
             }
@@ -1664,6 +1679,7 @@ impl LowerSession {
    statement kind; the dispatcher reads `s->kind` once). */
     pub int lw_stmt_match(struct Tstmt *s, int tsid, int block, int *out)
 {
+    struct LwStep *lwstep = LwStep::lw_step(self);
     int sid;
     int e;
     (void)tsid;
@@ -1682,7 +1698,7 @@ impl LowerSession {
     if (temp <= 0) { self->flags.hard = 1; return 0; }
     sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCH, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->flags.hard = 1; return 0; }
-    e = self->lw_expr( s->kids[0]);
+    e = lwstep->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
     self->cursor.l->stmts[sid - 1].expr = e;
     self->cursor.l->stmts[sid - 1].name = nonadt

@@ -189,34 +189,6 @@ pub trait LwTypesRec {
     int lw_vptr_stmts(const char *tag, const char *recv, char *buf, int cap, int *used, int depth);
 }
 
-pub trait LwExprRec {
-    int lw_eb_adt_ctor(struct Texpr *t);
-    int lw_eb_binary(struct Texpr *t);
-    int lw_eb_box(struct Texpr *t);
-    int lw_eb_call(struct Texpr *t);
-    int lw_eb_call_closure(struct Texpr *t);
-    int lw_eb_call_generic(struct Texpr *t);
-    int lw_eb_call_indirect(struct Texpr *t);
-    int lw_eb_call_virtual(struct Texpr *t);
-    int lw_eb_compound(struct Texpr *t);
-    int lw_eb_emit_mcall(struct Texpr *t, int nmcap);
-    int lw_eb_field(struct Texpr *t);
-    int lw_eb_init(struct Texpr *t);
-    int lw_eb_match_arm(struct Texpr *t);
-    int lw_eb_newobj(struct Texpr *t);
-    int lw_eb_opt(struct Texpr *t);
-    int lw_eb_postfix(struct Texpr *t);
-    int lw_eb_sizeof(struct Texpr *t);
-    int lw_eb_slice(struct Texpr *t);
-    int lw_eb_try(struct Texpr *t);
-    int lw_eb_unary(struct Texpr *t);
-    int lw_expr(int teid);
-    int lw_expr_actual(int teid);
-    int lw_expr_body(int teid);
-    int lw_expr_kid(int parent, int kid);
-    int lw_hoist_scan(int teid, int top);
-    int lw_hoist_scan_body(int teid, int top);
-}
 
 pub trait LwStmtRec {
     int lw_block_finish(int tsid, int blk, int kind);
@@ -251,7 +223,7 @@ pub struct LowerSession {
        `lw_session_take` at the lowering entry; the run never reads a process
        singleton for the template/instance/impl/ADT rows. */
     struct Symbols *sym;
-} use LwTypesRec, LwExprRec, LwStmtRec;
+} use LwTypesRec, LwStmtRec;
 /* ------------------------------------------------------------------------- */
 /* Lifecycle                                                                  */
 

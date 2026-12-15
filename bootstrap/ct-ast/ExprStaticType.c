@@ -556,6 +556,7 @@ struct lir_CleanupPlanner;
 struct lir_LwExprNs;
 struct lir_CondText;
 struct lir_LowerExpr;
+struct lir_LwStep;
 struct lir_LowerStmt;
 struct lir_LverNs1;
 struct lir_LverNs2;

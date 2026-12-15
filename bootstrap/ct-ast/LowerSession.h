@@ -472,6 +472,7 @@ struct lir_CleanupPlanner;
 struct lir_LwExprNs;
 struct lir_CondText;
 struct lir_LowerExpr;
+struct lir_LwStep;
 struct lir_LowerStmt;
 struct lir_LverNs1;
 struct lir_LverNs2;
@@ -566,39 +567,6 @@ struct lir_LwTypesRec_vtbl {
 struct lir_LwTypesRec_iface {
     void *self;
     const struct lir_LwTypesRec_vtbl *vt;
-};
-
-struct lir_LwExprRec_vtbl {
-    int (*lw_eb_adt_ctor)(void *, struct tir_Texpr *);
-    int (*lw_eb_binary)(void *, struct tir_Texpr *);
-    int (*lw_eb_box)(void *, struct tir_Texpr *);
-    int (*lw_eb_call)(void *, struct tir_Texpr *);
-    int (*lw_eb_call_closure)(void *, struct tir_Texpr *);
-    int (*lw_eb_call_generic)(void *, struct tir_Texpr *);
-    int (*lw_eb_call_indirect)(void *, struct tir_Texpr *);
-    int (*lw_eb_call_virtual)(void *, struct tir_Texpr *);
-    int (*lw_eb_compound)(void *, struct tir_Texpr *);
-    int (*lw_eb_emit_mcall)(void *, struct tir_Texpr *, int);
-    int (*lw_eb_field)(void *, struct tir_Texpr *);
-    int (*lw_eb_init)(void *, struct tir_Texpr *);
-    int (*lw_eb_match_arm)(void *, struct tir_Texpr *);
-    int (*lw_eb_newobj)(void *, struct tir_Texpr *);
-    int (*lw_eb_opt)(void *, struct tir_Texpr *);
-    int (*lw_eb_postfix)(void *, struct tir_Texpr *);
-    int (*lw_eb_sizeof)(void *, struct tir_Texpr *);
-    int (*lw_eb_slice)(void *, struct tir_Texpr *);
-    int (*lw_eb_try)(void *, struct tir_Texpr *);
-    int (*lw_eb_unary)(void *, struct tir_Texpr *);
-    int (*lw_expr)(void *, int);
-    int (*lw_expr_actual)(void *, int);
-    int (*lw_expr_body)(void *, int);
-    int (*lw_expr_kid)(void *, int, int);
-    int (*lw_hoist_scan)(void *, int, int);
-    int (*lw_hoist_scan_body)(void *, int, int);
-};
-struct lir_LwExprRec_iface {
-    void *self;
-    const struct lir_LwExprRec_vtbl *vt;
 };
 
 struct lir_LwStmtRec_vtbl {
@@ -720,7 +688,6 @@ struct lir_LowerSession {
     struct lir_LowerHooks hooks;
     struct symbols_Symbols * sym;
     const struct lir_LwTypesRec_vtbl *__lir_lwtypesrec_vptr;
-    const struct lir_LwExprRec_vtbl *__lir_lwexprrec_vptr;
     const struct lir_LwStmtRec_vtbl *__lir_lwstmtrec_vptr;
 };
 struct Vec_lir__HoistRef ct_Vec_lir__HoistRef_from(struct lir_HoistRef * items, int n);

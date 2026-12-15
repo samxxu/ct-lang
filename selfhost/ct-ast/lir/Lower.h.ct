@@ -517,7 +517,8 @@ static int lw_cb_block_stmt(struct LowerSession *w, int tsid, int kind,
 /* ct-free: callback -- installed as a LowerHooks function pointer */
 static int lw_cb_expr(struct LowerSession *w, int teid)
 {
-    return w->lw_expr( teid);
+    struct LwStep *lwstep = LwStep::lw_step(w);
+    return lwstep->lw_expr( teid);
 }
 
 /* ct-free: callback -- installed as a LowerHooks function pointer */

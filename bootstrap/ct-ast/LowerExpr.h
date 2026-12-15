@@ -474,6 +474,7 @@ struct lir_CleanupPlanner;
 struct lir_LwExprNs;
 struct lir_CondText;
 struct lir_LowerExpr;
+struct lir_LwStep;
 struct lir_LowerStmt;
 struct lir_LverNs1;
 struct lir_LverNs2;
@@ -555,7 +556,40 @@ struct pkg_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-extern const struct lir_LwExprRec_vtbl ct_lir_LowerSession_lir_LwExprRec_vtable;
+struct lir_LwStepOps_vtbl {
+    int (*lw_eb_adt_ctor)(void *, struct tir_Texpr *);
+    int (*lw_eb_binary)(void *, struct tir_Texpr *);
+    int (*lw_eb_box)(void *, struct tir_Texpr *);
+    int (*lw_eb_call)(void *, struct tir_Texpr *);
+    int (*lw_eb_call_closure)(void *, struct tir_Texpr *);
+    int (*lw_eb_call_generic)(void *, struct tir_Texpr *);
+    int (*lw_eb_call_indirect)(void *, struct tir_Texpr *);
+    int (*lw_eb_call_virtual)(void *, struct tir_Texpr *);
+    int (*lw_eb_compound)(void *, struct tir_Texpr *);
+    int (*lw_eb_emit_mcall)(void *, struct tir_Texpr *, int);
+    int (*lw_eb_field)(void *, struct tir_Texpr *);
+    int (*lw_eb_init)(void *, struct tir_Texpr *);
+    int (*lw_eb_match_arm)(void *, struct tir_Texpr *);
+    int (*lw_eb_newobj)(void *, struct tir_Texpr *);
+    int (*lw_eb_opt)(void *, struct tir_Texpr *);
+    int (*lw_eb_postfix)(void *, struct tir_Texpr *);
+    int (*lw_eb_sizeof)(void *, struct tir_Texpr *);
+    int (*lw_eb_slice)(void *, struct tir_Texpr *);
+    int (*lw_eb_try)(void *, struct tir_Texpr *);
+    int (*lw_eb_unary)(void *, struct tir_Texpr *);
+    int (*lw_expr)(void *, int);
+    int (*lw_expr_actual)(void *, int);
+    int (*lw_expr_body)(void *, int);
+    int (*lw_expr_kid)(void *, int, int);
+    int (*lw_hoist_scan)(void *, int, int);
+    int (*lw_hoist_scan_body)(void *, int, int);
+};
+struct lir_LwStepOps_iface {
+    void *self;
+    const struct lir_LwStepOps_vtbl *vt;
+};
+
+extern const struct lir_LwStepOps_vtbl ct_lir_LwStep_lir_LwStepOps_vtable;
 
 struct lir_LwExprNs {
 };
@@ -566,6 +600,10 @@ struct lir_CondText {
 };
 struct lir_LowerExpr {
     int unused;
+};
+struct lir_LwStep {
+    struct lir_LowerSession * s;
+    const struct lir_LwStepOps_vtbl *__lir_lwstepops_vptr;
 };
 int ct_lir_LowerSession_lw_call_name(struct lir_LowerSession *, struct tir_Texpr * t);
 int ct_lir_LowerSession_lw_chain_value_receiver(struct lir_LowerSession *, int teid, int * chain, int nc);
@@ -587,5 +625,6 @@ int ct_lir_LowerSession_lw_eb_name(struct lir_LowerSession *, struct tir_Texpr *
 int ct_lir_LowerSession_lw_hoist_type(struct lir_LowerSession *, int teid);
 const char * ct_lir_LowerSession_lw_rewrite_raw(struct lir_LowerSession *, const char * t);
 int ct_lir_LowerSession_lw_eb_raw(struct lir_LowerSession *, struct tir_Texpr * t);
+struct lir_LwStep * ct_lir_LwStep_lw_step(struct lir_LowerSession * w);
 
 #endif
