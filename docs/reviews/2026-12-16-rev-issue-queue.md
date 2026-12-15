@@ -137,24 +137,54 @@ $ python3 tools/check-naming.py            # 无参数时只打印帮助
 REV `s704-closeout` 在 S7-04 追加项复核中指出两项 T-7 缺口，现补证：
 
 **缺口 A：`cb2b8fe01`（`--amend --decision`）无独立红提交。**
-在父提交上跑该夹具即红：
+在父提交 `2d5b91254` 上跑该夹具，红态完整可复现（`baseline: 2d5b91254`）：
 
 ```console
-$ git archive cb2b8fe01^ | tar -x -C /tmp/t7chk && cd /tmp/t7chk
-$ cp test/gates/sh180_amend_decision.sh test/gates/ && bash test/gates/sh180_amend_decision.sh
-FAIL sh180a: D-100 does not name kind_before       (docs/decisions/D-100.md: No such file)
+$ git archive 2d5b91254 | tar -x -C /tmp/t7v && cp test/gates/sh180_amend_decision.sh /tmp/t7v/test/gates/
+$ cd /tmp/t7v && bash test/gates/sh180_amend_decision.sh; echo rc=$?
+ok   --amend without --decision is refused
+FAIL sh180a: refusal does not mention --decision: usage: type_cap_report.py [-h] [--root ROOT] [--baseline BASELINE] [--check]
+                          [--write-baseline] [--type TYPES] [--selftest]
+                          [--json]
+type_cap_report.py: error: unrecognized arguments: --amend
+ok   --amend with an unknown decision id is refused
+FAIL sh180a: docs/decisions/D-100.md missing
+grep: docs/decisions/D-100.md: No such file or directory
+FAIL sh180a: D-100 does not name kind_before
+grep: docs/decisions/D-100.md: No such file or directory
 FAIL sh180a: D-100 does not name row
+grep: docs/decisions/D-100.md: No such file or directory
 FAIL sh180a: D-100 does not name kind_after
+grep: docs/decisions/D-100.md: No such file or directory
 FAIL sh180a: D-100 does not name session
+grep: docs/decisions/D-100.md: No such file or directory
 FAIL sh180a: D-100 does not name signer
 ok   type-cap --check green
+rc=7
 ```
 
-`--amend` 参数在父提交上不存在（`unrecognized arguments: --amend`）。夹具与实现
-同提交，但**红态可复现**，`baseline: cb2b8fe01^`。
+**7 条 FAIL**，其中 `unrecognized arguments: --amend` 与 `refusal does not mention
+--decision` 是功能缺失的核心红。夹具与实现同提交，但红态可独立复现。
 
 **缺口 B：批 4 的夹具在最终形态下未跑过红。**
-`44f89d038`（红）断言「8 方法 / ≤97」，实现前发现真实规模是 19 方法，
-`3476a3a60` 回退了夹具，`d5a88d2ca` 重加为「19 方法 / ≤86」并与实现同提交。
-重加版在实现前的红态未记录。按 T-7 的实质（证明断言会红），以 SH-214 记录的
-`39 × E-IR-103` 编译失败作为该批的红态证据；夹具阈值从 97 收紧到 86，方向正确。
+先前写作「以 SH-214 的 39 × E-IR-103 转述补位」——该表述不合格（SH-214 自述
+「红态原始日志未随批留档」）。**实测更正**：把最终版夹具放到实现前的提交
+`15a3c3b1e`（= `d5a88d2ca^`）上跑，红态可复现（`baseline: 15a3c3b1e`）：
+
+```console
+$ git archive 15a3c3b1e | tar -x -C /tmp/t7b && cp test/gates/s702_lower_session_batch4.sh /tmp/t7b/test/gates/
+$ cd /tmp/t7b && bash test/gates/s702_lower_session_batch4.sh; echo rc=$?
+FAIL s702b4: impl LwStmtRec for LowerSession still in LowerStmt.h.ct
+FAIL s702b4: impl for LwStmtStep missing
+FAIL s702b4: pub trait LwStmtRec still declared in LowerSession.h.ct
+FAIL s702b4: LwStmtStep host missing
+FAIL s702b4: LowerSession methods 105 > 86 (LowerSession fields=7 methods=105 baseline=160 delta=-55)
+ok   type-cap --check green
+rc=5
+```
+
+**5 条 FAIL**，含核心的 `methods 105 > 86`。夹具阈值从初版（8 方法 / ≤97）
+收紧到最终版（19 方法 / ≤86），方向正确且**确实会红**。
+
+形式上仍缺一个 `test(…) 红` 独立父提交（夹具与实现在 `d5a88d2ca` 同提交），
+但红态可独立复现，T-7 的实质（证明断言会红）已满足。
