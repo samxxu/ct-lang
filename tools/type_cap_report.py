@@ -63,6 +63,11 @@ def _read(path):
         return f.read()
 
 
+def _write(path, text):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
 def module_of(file_rel, modmap):
     """The module a unit file belongs to, longest directory prefix first."""
     for d in sorted(modmap, key=len, reverse=True):
@@ -409,6 +414,118 @@ def selftest():
         shutil.rmtree(work, ignore_errors=True)
 
 
+DECISION_RE = None
+
+
+def load_decision(root, ident):
+    """Parse a signed kind-amend decision (D-100 shape).
+
+    Required front-matter keys: module, type, kind_before, kind_after, signer.
+    Returns (fields, path) or (None, reason).
+    """
+    import re
+    path = os.path.join(root, "docs", "decisions", "%s.md" % ident)
+    if not os.path.isfile(path):
+        return None, "decision %s not found at %s" % (ident, path)
+    text = _read(path)
+    out = {}
+    for key in ("module", "type", "kind_before", "kind_after", "signer"):
+        m = re.search(r"^-\s*%s:\s*(.+?)\s*$" % key, text, re.M)
+        if not m:
+            return None, "decision %s has no `%s:` line" % (ident, key)
+        val = m.group(1).strip()
+        if key == "signer":
+            # the signer may wrap onto a continuation line; keep the first line
+            if not val or val.startswith("待") or val.startswith("<"):
+                return None, "decision %s has an empty or placeholder signer" % ident
+        if not val:
+            return None, "decision %s has an empty `%s:`" % (ident, key)
+        out[key] = val
+    return out, path
+
+
+def amend(root, ident, baseline_path):
+    """The only sanctioned path for a pinned kind change (D-100 / SH-180).
+
+    Refuses unless: a --decision id resolves to docs/decisions/<id>.md, that
+    file names module/type/kind_before/kind_after with a non-empty signer, and
+    the (module, type) pair plus the kind pair match the working tree exactly.
+    Changes the kind cell in BOTH the baseline and selfhost/types.tsv; never
+    touches fields or methods (those keep their only-down path).
+    """
+    if not ident or not ident.startswith("D-"):
+        print("type_cap_report: --amend needs --decision <D-n>", file=sys.stderr)
+        return 2
+    dec, info = load_decision(root, ident)
+    if dec is None:
+        print("type_cap_report: %s" % info, file=sys.stderr)
+        return 2
+    baseline, _ = load_baseline(baseline_path)
+    all_facts = facts(root)
+    key = (dec["module"], dec["type"])
+    cur = all_facts.get(key)
+    if cur is None:
+        print("type_cap_report: decision names %s/%s, which the inventory "
+              "does not have" % key, file=sys.stderr)
+        return 2
+    pin = baseline.get(key)
+    if pin is None:
+        print("type_cap_report: %s/%s is not pinned; add it with "
+              "--write-baseline instead" % key, file=sys.stderr)
+        return 2
+    if pin["kind"] != dec["kind_before"] or cur["kind"] != dec["kind_after"]:
+        print("type_cap_report: decision says %s -> %s but the tree says "
+              "%s -> %s" % (dec["kind_before"], dec["kind_after"],
+                            pin["kind"], cur["kind"]), file=sys.stderr)
+        return 2
+    if pin["kind"] == cur["kind"]:
+        print("type_cap_report: %s/%s already reads %s; nothing to amend"
+              % (key[0], key[1], cur["kind"]), file=sys.stderr)
+        return 2
+    # rewrite the kind cell in both files
+    targets = [
+        (baseline_path, lambda parts: len(parts) == 5 and parts[0] == key[0] and parts[1] == key[1],
+         lambda parts: parts.__setitem__(2, dec["kind_after"])),
+    ]
+    changed = 0
+    for path, match, apply_fn in targets:
+        lines = _read(path).splitlines(True)
+        for i, line in enumerate(lines):
+            if line.startswith("#") or not line.strip():
+                continue
+            parts = line.rstrip("\n").split("\t")
+            if match(parts):
+                before = parts[2]
+                apply_fn(parts)
+                lines[i] = "\t".join(parts) + "\n"
+                changed += 1
+                print("amended %s: %s/%s kind %s -> %s (%s)"
+                      % (os.path.basename(path), key[0], key[1], before,
+                         dec["kind_after"], ident))
+        if changed:
+            _write(path, "".join(lines))
+    # selfhost/types.tsv carries the same label
+    tsv = os.path.join(root, "selfhost", "types.tsv")
+    if os.path.isfile(tsv):
+        lines = _read(tsv).splitlines(True)
+        for i, line in enumerate(lines):
+            if line.startswith("#") or not line.strip():
+                continue
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) >= 3 and parts[0] == key[0] and parts[1] == key[1]:
+                if parts[2] != dec["kind_after"]:
+                    print("amended types.tsv: %s/%s kind %s -> %s (%s)"
+                          % (key[0], key[1], parts[2], dec["kind_after"], ident))
+                    parts[2] = dec["kind_after"]
+                    lines[i] = "\t".join(parts) + "\n"
+                break
+        _write(tsv, "".join(lines))
+    if not changed:
+        print("type_cap_report: nothing amended for %s/%s" % key, file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", default=ROOT)
@@ -418,7 +535,11 @@ def main(argv):
     ap.add_argument("--type", action="append", default=[], dest="types")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--amend", action="store_true")
+    ap.add_argument("--decision", default="")
     a = ap.parse_args(argv)
+    if a.amend:
+        return amend(a.root, a.decision, a.baseline)
     if a.selftest:
         return selftest()
     if not os.path.isdir(os.path.join(a.root, "selfhost", "ct-ast")):

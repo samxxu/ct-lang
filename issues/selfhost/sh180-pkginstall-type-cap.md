@@ -156,9 +156,25 @@ rc=0
 
 `check-naming` OK、`oo-gates` 4/4、`test/pkg/run.sh` 170/0。
 
-**未做**：SH-180 原文提到的 `--amend --decision` 机制没有实现——本批直接改了两处
-标签，并在提交正文留下审计依据（`oo-type-spec.tsv:147` 的更正段），等价于一次
-有据的 kind amend。
+**订正（2026-12-16，battle `sh180-kind-amend` 裁定）**：原文「等价于一次有据的
+kind amend」是**错的**，已删除。实际情况是：
+
+- **目的上不违规**——`row → session` 是收紧方向（fields pin 只在 `kind != row` 时
+  生效），两个 pin 数值（10 / 15）都未动；且所执行的值已由 ARCH 于 **2026-12-12**
+  在 `docs/design/oo-type-spec.tsv:147` 预先签署（`kind_after=session`、
+  `action=keep-instance`）。
+- **程序上有偏离**——`--amend --decision` 机制当时并不存在，本批直接改了两处 TSV，
+  只在提交正文里写了审计依据。现在补签 [D-100](../../docs/decisions/D-100.md)，
+  它**认受内容、不认受方法**。
+
+**遗留**（不再由 SH-180 承担，登记为后续项）：
+1. `tools/type_cap_report.py` 的 `--amend --decision <id>` 未实现——kind 切换仍无
+   可复现的签字路径；
+2. `selfhost/types.tsv` 头部计数行仍写「308 rows (286/16/5/1) @2026-12-06」，
+   实际为 287 row / 185 host / **30** session / 23 value；
+3. `docs/design/oo-type-spec.tsv:147` 的方法列仍是切分前的 15 个；
+4. `PKGInstall` 现被 `type_level_check` 计入，但 `tools/gates/type-level-baseline.tsv`
+   无对应行（当前靠 15 < cap 偶然通过）。
 
 ## REV 复核（2026-12-16）
 

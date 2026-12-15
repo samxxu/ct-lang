@@ -24,14 +24,14 @@ D-087 已签收。S0 done、S0.5 done（2026-12-12）；S1 进行中：S1-01～0
 | --- | --- | --- | ---: |
 | S0 冻结 | 12-14～12-18 | ✅ **done**（2026-12-12，REV rev3 + EDITOR 复签）：签收、baseline、审计附录、7 张批次卡 | 3–4 |
 | S0.5 逐类型 DDR | 12-21～02-05 | ✅ **done**（2026-12-12，提前）：517 个真实类型 DDR（38 行显式排除），REV PASS | 25–35 |
-| S1 TModule | 02-08～03-05 | 🟨 **进行中**：S1-01～04 done；S1-05（strict 6 红归 SH-181）/S1-06（REV 复核）open | 15–20 |
-| S2 CallTemps | 旧排 03-08～03-19（实际 2026-12-13 完成并 REV PASS） | parser-owned、109 调用点 | 7–10 |
-| S3 facade 批 1 | 03-22～04-09 | 10 个宿主 facade | 10–14 |
-| S4 facade 批 2 | 04-12～04-30 | 其余 10 个宿主 facade | 10–14 |
-| S5 accessor/global | 05-03～05-14 | 98 accessor、140 `g_*` owner | 8–12 |
-| S5.5 c_name 机制 | 05-17～06-04 | `#c-name` 行指令、parser/emitter、`#ct-raw` 映射、ABI 对照 | 10–15 |
-| S6 命名 | 06-07～06-25 | 357 → Pascal；B6a | 12–18 |
-| S7 门禁/收口 | 06-28～07-10 | `naming_check`/`oo_check`；B6b 决定 | 6–9 |
+| S1 TModule | 02-08～03-05 | ✅ **done**（2026-12-12 收口）：S1-01～06 全 done；S1-05 的 6 红为仓内 `TMPDIR` 假红（护栏 `a018502c4`），默认 strict `1895/0/6`；S1-06 REV `review-p42` PASS + EDITOR `judge-p39-2` 复签 | 15–20 |
+| S2 CallTemps | ✅ **done**（旧排 03-08～03-19，实际 2026-12-13 完成并 REV PASS） | parser-owned、109 调用点 | 7–10 |
+| S3 facade 批 1 | ✅ **done**（S3-01～04 全 done，REV PASS 2026-12-13） | 10 个宿主 facade | 10–14 |
+| S4 facade 批 2 | ✅ **done**（S4-01～04 全 done） | 其余 10 个宿主 facade | 10–14 |
+| S5 accessor/global | ✅ **done**（S5-01～04 全 done） | 98 accessor、140 `g_*` owner | 8–12 |
+| S5.5 c_name 机制 | ✅ **done**（S5.5 各子项全 done） | `#c-name` 行指令、parser/emitter、`#ct-raw` 映射、ABI 对照 | 10–15 |
+| S6 命名 | ✅ **done**（S6-01～04 全 done，`ct_[a-z]`/`ct_[A-Z]` 归零） | 357 → Pascal；B6a | 12–18 |
+| S7 门禁/收口 | 🟨 **进行中**：S7-01/03 done；S7-02 Parser 38→17、LowerSession 160→86（四批全 done）；**S7-04 收口待 12-18～24 窗** | `naming_check`/`oo_check`；B6b 决定 | 6–9 |
 | 缓冲 | 07-13～07-17 | 失败重跑、回滚演练 | 3–5 |
 | **合计** | **12-14～07-17** | | **110–160** |
 

@@ -101,13 +101,18 @@ $ python3 tools/check-naming.py            # 无参数时只打印帮助
    seed 重签与源码修复）。SH-213 的源码修复确实在其中，但**一提交一事**（§8.3）
    在形式上不满足；REV 只核对了「源码修复在列、自举 rc=0」，未拆分评估该提交的
    其余 300+ 文件，也未判断其版本落点是否一次改全（属 `g4-version` 时点检查）。
-5. **SH-180 的 kind amend 机制缺口**：`--amend --decision` 仍未实现，本批是直接改
-   `types.tsv` + baseline TSV 两处标签。按 SH-180/SH-179 原文「不得用手改 TSV 绕过」，
-   这是一个**流程口径的偏离**：功能上 `--check` 绿了，但签字化工具链仍未补。
-   本记录不改判定，只登记为 GH 缺口，供 EDITOR 决定是否立新条目。
-6. **SH-179 批 2 红证 sha 未核**：DEV 表格写作 `4fa...`（截断），`git log` 未定位到
-   该提交，批 2 的红证以 `s702_lower_session_batch2.sh` 的现行绿为准，**没有确认
-   红态曾单独变红**。批 1/3/4 的红/绿顺序已按批次夹具入库核对。
+5. **SH-180 的 kind amend 机制缺口（已由 battle 裁定 + D-100 收口）**：
+   `--amend --decision` 未实现，本批直接改了 `types.tsv` + baseline TSV 两处标签。
+   battle `sh180-kind-amend` 裁定：**目的上不违规**（`row → session` 是收紧方向，
+   fields pin 只在 `kind != row` 时生效；两 pin 数值未动；且 `oo-type-spec.tsv:147`
+   已于 2026-12-12 由 ARCH 预先签署 `kind_after=session`），**程序上有偏离**
+   （绕过了尚不存在的可复现 amend 动作）。已补签
+   [D-100](../../decisions/D-100.md)，它**认受内容、不认受方法**；`--amend --decision`
+   的实现登记为后续项。
+6. **SH-179 批 2 红证 sha（已补正）**：复核时 DEV 表格写作 `4fa...`（截断），
+   未能定位。**后续定位到实际提交为 `b4fa68f15`**（`test(gates): s702 lower_session
+   batch2 红`，只加夹具、5 条断言），且 `git merge-base --is-ancestor b4fa68f15
+   57c157362` 为真 —— 红/绿顺序成立。DEV 表格已改回完整 sha。
 7. **SH-214 缺口**：批 4 夹具与实现同提交入库（`d5a88d2ca`），不存在独立「只含测试与
    红证」的 T-7 提交；DEV 正文里 39×E-IR-103 的红态输出**未留原始日志**（只有转述）。
 

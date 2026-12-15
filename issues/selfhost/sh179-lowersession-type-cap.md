@@ -113,7 +113,7 @@ bash test/ir/run.sh <ct-ast>                          # 0，影子不变
 | 批 | 内容 | LowerSession | 提交 |
 | --- | --- | --- | --- |
 | 1 | `CleanupPlanner` 21 方法：11 有状态 → `LwCleanupOps`；8 无状态 → `CleanupPlanner` static；2 递归查询 → 新单元 `LwCleanupWalk`（显式栈） | 160 → 139 | `7c1ae4859`（红 `78142bfbe`） |
-| 2 | `LwExprRec` 26 方法 → `LwStep`（trait proto 作前向声明） | 139 → 113 | `57c157362`（红 `4fa...`） |
+| 2 | `LwExprRec` 26 方法 → `LwStep`（trait proto 作前向声明） | 139 → 113 | `57c157362`（红 `b4fa68f15`） |
 | 3 | `LwTypesRec` 8 方法 → `LwTypesStep` | 113 → 105 | `39618cbd4` |
 | 4 | `LwStmtRec` 19 方法 → `LwStmtStep` | 105 → **86** | `d5a88d2ca` |
 
