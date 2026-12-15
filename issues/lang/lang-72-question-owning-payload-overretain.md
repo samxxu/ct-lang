@@ -6,7 +6,7 @@ area: lang
 severity: P1
 opened: 2026-12-12
 source: TEST-35 §关联发现（USER 2026-12-12 批准立项）
-window: "MEM-OWN M2 第一项（provisional 2027-01-01～05）；M1 提前收口已满足，REV 12-18～24 交接确认后即开工"
+window: "已完成 v1.7.18（2026-12-16，先红后绿 verified）——较 M2 provisional 窗提前约两周；M2 首项已消化"
 ---
 
 # LANG-72 · `?` owning payload over-retain
@@ -46,7 +46,7 @@ commit；若已不红（被其他改动顺带修复），转 REV 复核后按 ve
 
 ## 排期
 
-MEM-OWN M2 第一项（provisional 2027-01-01～05；2026-12-13 压缩排期前移）。
+**已完成 v1.7.18（2026-12-16）**——较 M2 provisional 窗（原 2027-01-01～05；2026-12-13 压缩排期前移）提前约两周。
 归 [master-schedule](../../docs/planning/master-schedule.md) §5.2。
 
 ## 交叉引用
