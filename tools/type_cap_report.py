@@ -406,9 +406,37 @@ def selftest():
         write_tree(fresh_n=13)
         bad += expect("write-baseline refuses new debt",
                       run("--write-baseline"), 1, "refusing to pin new debt")
+        # SH-215: --amend transforms a pre-state (A1/A2/A3)
+        decdir = os.path.join(work, "docs", "decisions")
+        os.makedirs(decdir)
+        with open(os.path.join(decdir, "D-901.md"), "w", encoding="utf-8") as f:
+            f.write("- module: demo\n- type: Pinned\n- kind_before: host\n"
+                    "- kind_after: row\n- signer: selftest\n")
+        with open(os.path.join(decdir, "D-902.md"), "w", encoding="utf-8") as f:
+            f.write("- module: demo\n- type: Pinned\n- kind_before: session\n"
+                    "- kind_after: row\n- signer: selftest\n")
+        write_tree()
+        write_base("demo\tPinned\thost\t2\t2\ndemo\tRowy\trow\t1\t1\n")
+        bad += expect("amend transforms the pre-state",
+                      run("--amend", "--decision", "D-901"), 0, "amended")
+        with open(types, encoding="utf-8") as f:
+            ttext = f.read()
+        with open(base, encoding="utf-8") as f:
+            btext = f.read()
+        if "demo\tPinned\trow" not in ttext or "\tPinned\trow\t" not in btext:
+            print("type_cap_report selftest: FAIL: amend did not write both kind cells")
+            bad += 1
+        bad += expect("second amend refuses",
+                      run("--amend", "--decision", "D-901"), 2,
+                      "already reads row")
+        write_tree()
+        write_base("demo\tPinned\thost\t2\t2\ndemo\tRowy\trow\t1\t1\n")
+        bad += expect("amend refuses a mismatched decision",
+                      run("--amend", "--decision", "D-902"), 2,
+                      "decision says session -> row")
         if bad:
             return 1
-        print("type_cap_report selftest: ok (6 negative/positive cases)")
+        print("type_cap_report selftest: ok (9 negative/positive cases)")
         return 0
     finally:
         shutil.rmtree(work, ignore_errors=True)
