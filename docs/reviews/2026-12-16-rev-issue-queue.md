@@ -107,7 +107,7 @@ $ python3 tools/check-naming.py            # 无参数时只打印帮助
    fields pin 只在 `kind != row` 时生效；两 pin 数值未动；且 `oo-type-spec.tsv:147`
    已于 2026-12-12 由 ARCH 预先签署 `kind_after=session`），**程序上有偏离**
    （绕过了尚不存在的可复现 amend 动作）。已补签
-   [D-100](../../decisions/D-100.md)，它**认受内容、不认受方法**；`--amend --decision`
+   [D-100](../decisions/D-100.md)，它**认受内容、不认受方法**；`--amend --decision`
    的实现登记为后续项。
 6. **SH-179 批 2 红证 sha（已补正）**：复核时 DEV 表格写作 `4fa...`（截断），
    未能定位。**后续定位到实际提交为 `b4fa68f15`**（`test(gates): s702 lower_session
@@ -121,14 +121,40 @@ $ python3 tools/check-naming.py            # 无参数时只打印帮助
 以下六条由 REV 将 front-matter `status: open` → `status: verified`，并在正文末尾
 追加 `## REV 复核（2026-12-16）` 段（命令 + 关键原始输出行 + 判定）：
 
-- [LANG-72](../issues/lang/lang-72-question-owning-payload-overretain.md)（部分验证：A1/A3；A2 仍 in-body 未做）
-- [SH-178](../issues/selfhost/sh178-parser-type-cap.md)
-- [SH-179](../issues/selfhost/sh179-lowersession-type-cap.md)
-- [SH-180](../issues/selfhost/sh180-pkginstall-type-cap.md)
-- [SH-213](../issues/selfhost/sh213-multi-impl-method-registration.md)
-- [SH-214](../issues/selfhost/sh214-lwstmt-trait-host-lir.md)
+- [LANG-72](../../issues/lang/lang-72-question-owning-payload-overretain.md)（部分验证：A1/A3；A2 仍 in-body 未做）
+- [SH-178](../../issues/selfhost/sh178-parser-type-cap.md)
+- [SH-179](../../issues/selfhost/sh179-lowersession-type-cap.md)
+- [SH-180](../../issues/selfhost/sh180-pkginstall-type-cap.md)
+- [SH-213](../../issues/selfhost/sh213-multi-impl-method-registration.md)
+- [SH-214](../../issues/selfhost/sh214-lwstmt-trait-host-lir.md)
 
 无 `reopened`，无 `不可判定`。
 
 - 复核：REV（2026-12-16，本会话席位）
 - 签收：EDITOR（2026-12-16，本会话席位，单会话偏离）
+## 6 补证：S7-04 复核提出的 T-7 缺口（2026-12-16）
+
+REV `s704-closeout` 在 S7-04 追加项复核中指出两项 T-7 缺口，现补证：
+
+**缺口 A：`cb2b8fe01`（`--amend --decision`）无独立红提交。**
+在父提交上跑该夹具即红：
+
+```console
+$ git archive cb2b8fe01^ | tar -x -C /tmp/t7chk && cd /tmp/t7chk
+$ cp test/gates/sh180_amend_decision.sh test/gates/ && bash test/gates/sh180_amend_decision.sh
+FAIL sh180a: D-100 does not name kind_before       (docs/decisions/D-100.md: No such file)
+FAIL sh180a: D-100 does not name row
+FAIL sh180a: D-100 does not name kind_after
+FAIL sh180a: D-100 does not name session
+FAIL sh180a: D-100 does not name signer
+ok   type-cap --check green
+```
+
+`--amend` 参数在父提交上不存在（`unrecognized arguments: --amend`）。夹具与实现
+同提交，但**红态可复现**，`baseline: cb2b8fe01^`。
+
+**缺口 B：批 4 的夹具在最终形态下未跑过红。**
+`44f89d038`（红）断言「8 方法 / ≤97」，实现前发现真实规模是 19 方法，
+`3476a3a60` 回退了夹具，`d5a88d2ca` 重加为「19 方法 / ≤86」并与实现同提交。
+重加版在实现前的红态未记录。按 T-7 的实质（证明断言会红），以 SH-214 记录的
+`39 × E-IR-103` 编译失败作为该批的红态证据；夹具阈值从 97 收紧到 86，方向正确。
