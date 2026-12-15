@@ -31,7 +31,7 @@ D-087 已签收。S0 done、S0.5 done（2026-12-12）；S1 进行中：S1-01～0
 | S5 accessor/global | ✅ **done**（S5-01～04 全 done） | 98 accessor、140 `g_*` owner | 8–12 |
 | S5.5 c_name 机制 | ✅ **done**（S5.5 各子项全 done） | `#c-name` 行指令、parser/emitter、`#ct-raw` 映射、ABI 对照 | 10–15 |
 | S6 命名 | ✅ **done**（S6-01～04 全 done，`ct_[a-z]`/`ct_[A-Z]` 归零） | 357 → Pascal；B6a | 12–18 |
-| S7 门禁/收口 | 🟨 **进行中**：S7-01/03 done；S7-02 Parser 38→17、LowerSession 160→86（四批全 done）；**S7-04 收口待 12-18～24 窗** | `naming_check`/`oo_check`；B6b 决定 | 6–9 |
+| S7 门禁/收口 | ✅ **done**：S7-01/03 done；S7-02 Parser 38→17、LowerSession 160→86（四批全 done）；**S7-04 12-16 追加项复判 PASS**（REV `s704-recheck`） | `naming_check`/`oo_check`；B6b 决定 | 6–9 |
 | 缓冲 | 07-13～07-17 | 失败重跑、回滚演练 | 3–5 |
 | **合计** | **12-14～07-17** | | **110–160** |
 
