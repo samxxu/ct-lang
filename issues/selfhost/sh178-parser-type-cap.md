@@ -105,3 +105,16 @@ bash selfhost/check-ast.sh                       # 0 failed
   （跨单元调用 `grammar::Parser::ct_parse_*()` → 局部绑定 `p->ct_parse_*()`，r3 形态），
   再走本卡结构收缩；SH-179/180 同路径。
 - 纪律：转实例批先于本卡；pin 只随实际计数下调，禁止先删后补。
+
+## 处置（DEV，2026-12-14/15，批 1 完成；卡保持 open——批 2/3 待做）
+
+- **批 1（v1.7.16，`b2c6dd422` 红 → `84854663e` 绿）**：5 个零 `self->` 依赖
+  `pub static` 整迁新单元 `grammar/ParseUtilOps.h.ct`（0 字段 host，SH-207
+  初裁归 host），方法面 38→33 = pin。备料 §1 两处误测随批更正
+  （edges 实测 24 行非 4053；out/check 家族 owner 为 ParseBody/ParseGeneric），
+  详见 [DDR ParseUtilOpsRows1](../../docs/design/ddr/ParseUtilOpsRows1.md)。
+- **批 2/3（后续占 PATCH）**：6 个 parse trait 块（ParseOps/Params/Record/
+  Typedef/ImplDecl/ImplInst）重宿主——真实 OO 手术（每块 87–242 个 `self->`，
+  companion 持 `struct Parser *` 改写），按 M0 裁定 §5 方向推进至 ≤20。
+- 验证（批 1）：不动点逐字节、ir 17/17、check-seed 两轮、oo-gates 4/4、
+  全量 check-ast 1897/0/6、终链 check-all 见随批记录。

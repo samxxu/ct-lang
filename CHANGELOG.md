@@ -2,6 +2,35 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.16（2026-12-15）
+
+> patch：**SH-178 `Parser` 类型容量超限**（B6b 三条之一，P1，OO S7-02 拆分
+> 执行批 1，M0 窗裁定方案 A）——`grammar/Parser` 方法面 38 超过 type-cap
+> only-down 基线，容量红线必须在链式语言面前收口（D-099 裁定二、D-14③）。
+
+### 批 1：5 个零 self 静态迁往新单元 ParseUtilOps
+
+- 实测首刀：`struct_name_text` / `pp_is` / `tmpl_raw_receiver` /
+  `private_type_by_value` / `trait_default_edges` 均 `pub static` 且
+  `self->` 依赖为 0（参数全量传入），整块迁往新单元
+  `selfhost/ct-ast/grammar/ParseUtilOps.h.ct`（0 字段 host，PkgLockNs 先例，
+  SH-207 初裁归 host 不新增 ns）；Parser 方法面 **38 → 33**，pin 同批收紧。
+- 备料事实更正（随红提交 `b2c6dd422` 与 DDR `ParseUtilOpsRows1.md`）：
+  「`trait_default_edges` 4053 行」为 span 启发式误测（实测 24 行）；
+  `parser_out_*`/`check_*` 家族 owner 实为 ParseBody/ParseGeneric，
+  不在 Parser 38 之列。38→≤20 终目标由批 2/批 3 对 6 个 parse trait 块
+  重宿主承接（每块 87–242 个 `self->`，session 指针手术，续占 PATCH）。
+- 发射名 `ct_grammar_Parser_<util>` → `ct_grammar_ParseUtilOps_<util>`：
+  bootstrap 内部 ABI，非发布 ABI（S6-03② 先例已核）。
+- 测试：红 `b2c6dd422`（rc=1 "grammar/Parser: methods 38 > pinned 33"，
+  baseline `55d0028d1`）；实现 `84854663e` 转绿。seed→ct-ast 自举不动点
+  逐字节；`test/ir/run.sh` 17/17；`check-seed` 两轮逐字节；
+  oo-gates 4/4；全量 `check-ast` 1897 passed / 0 failed / 6 skipped。
+- p88 度量重钉：发射 C 189182 → **189851**（+669，新单元自包含前言段）。
+- `CTC_VERSION 1.7.16`；install.sh 默认 ref；README / docs/README /
+  tutorial 安装 URL 与 p80–p82 版本探针同步；57 个 expected banner 重钉；
+  seed 两段重钉（v1.7.16 banner）。
+
 ## v1.7.15（2026-12-15）
 
 > patch：**installer/seed 供应链缺口**（CI-23，P1，供应链审计 P-5）——
