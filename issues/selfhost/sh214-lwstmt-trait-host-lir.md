@@ -49,3 +49,40 @@ recipe 一次通过，`check-ast` 1898/0。
 trait host，确认单独迁移是否能过 LIR 降低；逐步加到 8 个，定位触发阈值。
 `LowerStmt` 与 `LowerTypes` 的关键差异是前者方法体里**嵌套块**
 （`{ int sk = ...; }`）更多，且互相递归更密。
+
+## 2026-12-16 补充：真实规模与卡点（实测）
+
+**规模更正**：`impl LwStmtRec for LowerSession` 不是 8 个方法，而是 **19 个**
+（`LwStmtRec` 声明了 19 条 proto；8 个是 `lw_block_*`/`lw_one_stmt`/`lw_stmt_case`/
+`lw_stmt_decl`，另外 11 个是 `lw_stmt_decls`/`lw_stmt_do`/`lw_stmt_expr`/`lw_stmt_for`/
+`lw_stmt_foreach`/`lw_stmt_if`/`lw_stmt_label`/`lw_stmt_loop`/`lw_stmt_ret`/
+`lw_stmt_switch`/`lw_stmt_while`）。块跨 **410–1586 行**（约 1177 行 / 377 处 `self->`）。
+先前"8 个方法、465 行"的记法来自把 `lw_stmt_decl` 内部的嵌套块误当作 impl 收尾。
+
+**已达成**（一次完整的机械迁移后）：
+
+```console
+$ python3 tools/type_cap_report.py --type LowerSession
+LowerSession fields=7 methods=86 baseline=160 delta=-74
+$ python3 tools/type_cap_report.py --check
+type_cap_report: OK (84 pinned type(s), ... 0 removed)
+$ TMPDIR=... build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o /tmp/q5
+rc=0
+```
+
+即 **生成本身是通过的**，`LowerSession` 105 → 86。
+
+**卡点**：`cc -Wall -Wextra` 阶段剩 4 个
+`incompatible pointer types` / `no member named 's'`，全部形如
+
+```
+struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self->s);
+```
+
+`_self` 在该处实际是 `struct lir_LowerSession *`，不该有 `->s`。说明宿主 impl
+（446–1586）里混入了**不属于宿主**的方法，或 source 行号到 C 行号的映射有偏移，
+导致无法用行号定位后批量修正。
+
+**下一步**：写一个用 `p85_inventory` 精确枚举宿主 impl 内方法归属的脚本，逐方法
+判定 `self` 类型，再统一 `->s` / 裸 `self`；然后用 `check-warnings` 收口。
+这条路径已验证能到 `emit rc=0` + `type-cap OK`，只差 warning 清零。
