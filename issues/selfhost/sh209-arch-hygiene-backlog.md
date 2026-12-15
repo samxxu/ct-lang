@@ -5,7 +5,7 @@
 | 模块 | selfhost/ct-ast（多文件）+ ctc（固有方法递归） |
 | 严重度 | P2/P3（卫生 backlog，不阻塞在途） |
 | 状态 | **open** |
-| 窗口 | **S7 后队列**（2027-07-06 起定序；须在 S6/S7 收口后动工防改名冲突；已并入 [S7 后队列定序草案](../../docs/planning/post-oo-queue-ordering.md) **P3 波次**——DG-14 随 LANG-73 M1） |
+| 窗口 | **04-13～04-24（正式）**（USER 2026-12-16 按前移预案执行；[定序](../../docs/planning/post-oo-queue-ordering.md) P2+P3 尾段——DG-14 随 LANG-73 迁移段） |
 | 锚点 | `68c345c71`，2026-12-14 |
 | 来源 | 2026-12-14 狗粮化评审 DG-09/DG-10/DG-11/DG-14（[评审报告](../../docs/reviews/2026-12-14-selfhost-dogfooding-review.md) §B/§D/§G） |
 
