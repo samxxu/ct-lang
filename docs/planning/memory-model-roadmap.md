@@ -12,11 +12,11 @@
 | 阶段 | 内容 | 交付 | 窗口 |
 | --- | --- | --- | --- |
 | **M0** | 内存模型规范 | `docs/memory-model.md`：值/own/Rc/Arc/Weak/Str/裸指针/unsafe。**Owner（2026-12-12 USER 指派）：REQ（需求口径/验收范围）+ ARCH（技术语义/设计）双签** | **12-15～12-17** |
-| **M1** | 当前正确性收口 | SH-156 Drop、SH-153 race、SH-155 OOM、SH-165/166 | **12-18～12-31**（与 CRITICAL-FIX 同步；SH-153 W4） |
+| **M1** | 当前正确性收口 | SH-156 Drop、SH-153 race、SH-155 OOM、SH-165/166 | **12-18～01-02**（急件包插头部 12-18～24，四卡顺延至 12-25～01-02 完成——USER 2026-12-15 裁定；SH-153 W4） |
 | M2 | RC 类型家族 | `Rc<T>` 同布局别名（`Box` 1.x 仍规范名）；`Arc`/`Weak` 语义定稿（2.0 才实现）；OOM 语义；**首项 LANG-72**（`?` owning payload over-retain） | 2027-01-01～01-12（**默认生效，前移**；REV 12-18～24 复核确认 M1→M2 交接后转正式） |
-| M3 | 显式 `unsafe` 边界 | C/FFI 裸指针、C 调用、`#ct-raw` 的调用边界标记；Ct 自有 `T *` 仍 safe | **窗口待 M0 签收时定**（S7 后队列；原 02-01～02-12 provisional 撤销——与 GATE-SEC 后 SEC 批撞车） |
-| M4 | 逃逸/生命周期诊断 | LANG-62：Str/slice/interface 逃逸 | **窗口待 M0 签收时定**（S7 后队列，与 LANG-62 实施同队列排队；原 02-15～02-26 撤销） |
-| M5 | 线程文档 + TSan | ThreadAffine/ThreadSafe 文档标签；TSan 夹具；不做类型标记 | **窗口待 M0 签收时定**（S7 后队列；原 03-01～03-12 撤销——与 OO S2–S7 撞车） |
+| M3 | 显式 `unsafe` 边界 | C/FFI 裸指针、C 调用、`#ct-raw` 的调用边界标记；Ct 自有 `T *` 仍 safe | **05-11～05-29 provisional**（post-oo P4 首位，M2 RC 分类就绪后；新语法面必须先于 `ct` fmt 锁形——2026-12-15 定序） |
+| M4 | 逃逸/生命周期诊断 | LANG-62：Str/slice/interface 逃逸 | **06-22～07-31 provisional**（= LANG-62 实施载体；设计输入 01-27～02-06 已备） |
+| M5 | 线程文档 + TSan | ThreadAffine/ThreadSafe 文档标签；TSan 夹具；不做类型标记 | **08-03～08-14 provisional**（M4 后收尾，最轻） |
 | M6 | Dogfooding | 关键 selfhost 模块用安全类型 | **挂 2.0**（Arc/Weak 实现落地后；不排 1.x 日期；原 03-15～03-26 撤销） |
 
 ## 2 依赖

@@ -18,11 +18,13 @@
 
 | 波次 | 内容 | 依赖 |
 | --- | --- | --- |
-| **P0 已在途**（不在本草案内） | SH-193/204（D-12）、D-13 四项、SH-194+SH-208（01-22～24）、GATE-SEC 全部（1 月窗）、记忆模型 M2（01-01～12，LANG-72） | — |
-| **P1 小 P1 清账**（OO 收口当日开工，约一周） | [SH-199](../../issues/selfhost/sh199-lower-session-deref-before-null.md)（TypeInitRewrite 越界）→ [SH-200](../../issues/selfhost/sh200-setsource-return-ignored-sigsegv.md)（set_source 丢弃返回值）→ [SH-190](../../issues/selfhost/sh190-scratch-unbounded-growth.md)（AmalgamWriter/ShellWriter scratch→String，OOM P1）→ SH-203/205/206（小 P2） | 仅 S6/S7 收口（防改名冲突） |
-| **P2 结构准备**（约两周） | [SH-201](../../issues/selfhost/sh201-map-int-overflow-silent-truncation.md)（Map int 溢出）∥ [SH-207](../../issues/selfhost/sh207-types-ledger-reclass.md)（types.tsv 重分类 + `*Ns` kind 规则，ARCH 裁）→ LANG-73 编译器检查实现（2–3 天）→ Q3 对账门禁灰度 | SH-207 先于 Q3；SH-201 先于 D2 |
-| **P3 大块实施**（主体期） | LANG-73 M1（需 ARCH/EDITOR 签 Q1）→ M2/M3 迁移；[SH-195](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md) **D4→D3→D2**（语料评分最差的 build_pkg 域优先）；[SH-209](../../issues/selfhost/sh209-arch-hygiene-backlog.md)（DG-09/10/11；DG-14 随 M1） | Q1 签收；SH-188/201；M2 OOM 契约（SH-155） |
-| **P4 远期** | **`ct fmt` 定形步**（[D-089](../decisions/D-089.md) **T4** 触发：SH-195 收口 + LANG-73 迁移完成即立项，最小起步验收——两次 fmt 逐字节一致、goldens 不变）、M3–M5（M0 定序）、REQ-CAP-CONV-1（C0 复核 2027-02-20 后重估）、LANG-62 实施 | T4 两个前置；M0；各自设计窗 |
+| **急件包 12-18～24**（USER 2026-12-15 裁定置顶："OO 化一完成就可以着手，比较急"） | **LANG-73 编译器支持包**：①编译器检查实现（`.type.ct` 禁自由函数 + `.trait.ct` 白名单，语义启用，2–3 天）②[SH-207](../../issues/selfhost/sh207-types-ledger-reclass.md) 重分类实施（37+14，kind 方向 M0 窗已裁）③OO 门禁子节灰度（[D-099](../decisions/D-099.md) 方案 C：check-all 硬链 + T-7 负例 + 注入必红） | OO S7 收口（本周） |
+| **P0 已在途（微调）** | **M1 尾段顺延**：急件包插 M1 窗头部，M1 四卡（SH-156/153/155/165-166）改 12-25～01-02 完成，M2（01-01～12）不动；**P1 三小卡**（SH-199/200/190）随 M1/M2 批间空隙**随批清**（D-12 先例），不占独立窗 | 急件包完成 |
+| **P1 → 并入随批清** | （见上，不再独立设窗） | — |
+| **P2+P3 合并 02-23 ～ 05-08** | [SH-201](../../issues/selfhost/sh201-map-int-overflow-silent-truncation.md)（Map 溢出，先行）→ **LANG-73 迁移批次**（M1/M2/M3 段：编译器特性同窗）→ [SH-195](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md) **D4→D3→D2**（build_pkg 域优先）→ [SH-209](../../issues/selfhost/sh209-arch-hygiene-backlog.md)（DG-14 随迁移） | M2 RC 分类（01-12）；SH-188 |
+| **P4 05-11 起** | **M3 显式 unsafe 边界**（05-11～05-29 provisional）→ **`ct fmt` 定形步**（06-01～06-19，[D-089](../decisions/D-089.md) T4 前置已扩含 M3）→ **M4 逃逸诊断**（06-22～07-31，= LANG-62 实施载体）→ **M5 线程文档+TSan**（08-03～08-14）；REQ-CAP-CONV-1（C0 复核 2027-02-20 后，07-06～24 provisional） | M2；M3→M4→M5 依赖链；T4 两前置 + M3 |
+
+> 2026-12-15 修订（USER 批准）：LANG-73 急件包置顶（急）；M1 尾段顺延 3～5 天；P1 改随批清；P2/P3 合并、LANG-73 迁移先于 SH-195；P4 内序定案 **M3 → fmt → M4 → M5**（M3 新语法面必须在 fmt 锁形之前；M4/M5 只加诊断/文档不动 fmt 产物）。
 
 ## 设计要点
 
