@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | install / seed / supply chain |
 | 严重度 | **P1** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | 12-15～17（master-schedule §5.1） |
 | 来源 | [供应链审计](../../docs/reviews/2026-12-11-antigravity-supply-chain-audit-evaluation.md) P-5 |
@@ -38,3 +38,9 @@
 - 校验面：install.sh/seed-ct.sh 的 manifest 校验由 SH-157 已交付并在
   Linux 首飞中实际生效（check-seed 负例全绿）；workflow 面随 CI-22 终记。
 - 状态待 REV 复核转 verified。
+
+## REV 复核回链（裁决 3，2026-12-15，径行）
+
+- CI-23 验收实证：v1.7.15 Release 成功（run 49422615601）——`ct-linux-x64.tar.gz` 17 条目含 LICENSE/LICENSE.EXCEPTION/lib/core，SHA256 与实下一致，attestation 81317540，防重发护栏在重复 run 上实证；负例已注册 ci.yml。
+- 转 **verified**（[裁决卡](../../docs/planning/rev-review-window-2026-12.md) 裁决 3；复核记录见卡内终记）。
+- 复核：REV 席位（2026-12-15，两档授权协议径行档）

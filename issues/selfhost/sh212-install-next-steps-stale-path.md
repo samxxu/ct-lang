@@ -1,7 +1,7 @@
 ---
 id: SH-212
 title: "install.sh 的 Next steps 指向安装后即删除的临时解包目录"
-status: open
+status: verified
 area: selfhost
 severity: P3（安装器文案缺陷：用户照做即失败；不影响已安装的编译器行为）
 opened: 2026-12-15
@@ -49,3 +49,13 @@ ls: no such file or directory                                  # 解包目录已
 - 属 V-4 例外（被立案的文档缺陷）：计一次 fix，PATCH +1 → v1.7.13。
 - `red: n/a（纯文案，无行为面可红；缺陷证据=用户实跑输出，见现象段）`。
 - 待 REV 复核转 verified。
+
+## REV 复核（2026-12-15，径行）
+
+- 独立复现（原始输出，2026-12-15，main=`35134d10c`）：
+  `curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/main/install.sh | CT_PREFIX=/tmp/v1713/bin sh`
+  → `==> installed /tmp/v1713/bin/ct (ct v1.7.13)`、rc=0；新 Next steps 无 `vv`、
+  解包路径无 `T//`；`ct /tmp/hello.ct -o … && cc … && ./hello; echo $?` → `7`。
+  修复与 release 同提交 `35134d10c`（tag `v1.7.13`，Release 已发）。
+- 独立复现：真实下载路径跑 `install.sh`（CT_PREFIX 隔离）→ 装出 ct v1.7.13，新 Next steps 渲染正确（无 `vv`）、`T//` 消失、hello 冒烟 rc=7 正确（见 `2026-12-15-s7-closeout-rev.md` §1 基线注记）。
+- 转 **verified**。
