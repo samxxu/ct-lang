@@ -1,7 +1,7 @@
 ---
 id: SH-213
 title: "第二个 impl 块的方法不可用于自举：方法调用在体内解析失败（cecde107e 起）"
-status: open
+status: verified
 area: selfhost
 severity: P1（自举源码无法用种子编译：check-seed / check-ast / gen-seed 全红）
 opened: 2026-12-15
@@ -101,3 +101,23 @@ $ bash selfhost/check-ast.sh
 
 **遗留待办**：`v1.7.15` / `v1.7.16` 的发布源码仍不可自举；如需修复历史 tag，
 需由 USER 裁定是否回填（tag 不可回改，只能注释说明）。
+
+## REV 复核（2026-12-16）
+
+```console
+$ bash test/gates/sh213_bootstrap.sh
+ok   one impl ExprTypesHost block
+ok   get() returns once
+rc=0
+$ mkdir -p /tmp/rev-o2 && TMPDIR=/tmp/rev-o2 /tmp/ct-seed-s202 build --emit-c \
+      -I selfhost/ct-ast selfhost/ct-ast/main.ct -o /tmp/rev-o2
+rc=0
+```
+
+源码侧实测：`ExprTypes.h.ct` 只剩一个 `impl ExprTypesHost`（:280）；`ck_type_text`
+递归体回到文件级 static（:1027），host 方法委托（:298-300）；重复
+`return &g_expr_types;` 已删。`git merge-base --is-ancestor 090ae0663 cd1791753` → 真。
+
+判定：`verified`。**登记缺口**：实现提交 `cd1791753` 是 327 文件的 release 提交
+（版本重钉 + seed 重签 + 源码修复同提交），源码修复在列但形式上一提交多事，见
+[REV 记录](../../docs/reviews/2026-12-16-rev-issue-queue.md) §4.4。

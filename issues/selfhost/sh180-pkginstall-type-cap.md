@@ -1,7 +1,7 @@
 ---
 id: SH-180
 title: "B6b-3：PkgInstall 方法 16 > pinned 15（type-cap 红 + kind 待重分类）"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-12
@@ -159,3 +159,27 @@ rc=0
 **未做**：SH-180 原文提到的 `--amend --decision` 机制没有实现——本批直接改了两处
 标签，并在提交正文留下审计依据（`oo-type-spec.tsv:147` 的更正段），等价于一次
 有据的 kind amend。
+
+## REV 复核（2026-12-16）
+
+```console
+$ python3 tools/type_cap_report.py --type PkgInstall
+PkgInstall fields=10 methods=15 baseline=15 delta=+0
+$ bash test/gates/sh180_pkginstall_kind.sh
+ok   types.tsv labels PkgInstall a session
+ok   baseline row labels PkgInstall a session
+ok   PkgInstall methods 15 <= 15
+ok   type-cap --check green
+rc=0
+$ bash test/pkg/run.sh
+== summary: 170 passed, 0 failed ==   rc=0
+```
+
+两处标签实测：`selfhost/types.tsv:521` `pkg PkgInstall session`、
+`tools/gates/type-cap-baseline.tsv:67` `pkg PkgInstall session 10 15`；pin 数值 15 未动。
+`git merge-base --is-ancestor 7aa8d5932 0bf40b323` → 真；`0bf40b323` 只触
+`types.tsv` + baseline TSV + issue（3 文件）。
+
+判定：`verified`。**登记缺口**：`--amend --decision` 机制仍未实现，本批是直接改
+两处 TSV 标签——与 SH-179/SH-180 原文「不得用手改 TSV 绕过」口径存在偏离，
+功能绿但签字化工具链未补齐，留给 EDITOR 决定是否另立条目。

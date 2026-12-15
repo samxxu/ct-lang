@@ -1,7 +1,7 @@
 ---
 id: SH-178
 title: "B6b-1：Parser 方法 17 > pinned 14（type-cap 红）"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-12
@@ -145,3 +145,26 @@ DDR：`docs/design/ddr/ParserWrappersRows1.md`。
 **未做**：批 2/3 原计划的 6 个 parse trait 块重宿主。在 17 ≤ 20 已达标的前提下，
 这些属于「更彻底但非必要」的重构，登记为后续可选工作。编译器侧
 「固有 impl 无方法前向声明」的限制见 SH-213/SH-214。
+
+## REV 复核（2026-12-16）
+
+```console
+$ python3 tools/type_cap_report.py --type Parser
+Parser fields=6 methods=17 baseline=33 delta=-16
+$ bash test/gates/s702_parser_wrappers.sh
+ok   no ct_parse_* wrapper left on Parser
+ok   no ->ct_parse_* call site left
+ok   Parser methods 17 <= 20
+ok   type-cap --check green
+rc=0
+$ python3 tools/type_cap_report.py --check
+type_cap_report: OK (84 pinned type(s), 40 over-cap behaviour type(s), 36 row-with-methods type(s), 0 removed)
+rc=0
+```
+
+`git merge-base --is-ancestor 4dd04a463 236b1fd4b` → 真（夹具 37 行先入库）；
+`84854663e` 触 `grammar/ParseUtilOps.h.ct` / `Parser.h.ct`，`236b1fd4b` 删
+`grammar/Parser.h.ct` 88 行并改 `cli/Driver.h.ct`、`grammar/ParseUnit.h.ct` 调用点。
+
+判定：`verified`。17 ≤ 20 达标；`baseline=33` 是批 1 下调后的 pin（only-down，
+未放宽）。全量 `check-ast` 未由 REV 重跑（DEV-recorded）。

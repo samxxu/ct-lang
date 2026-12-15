@@ -1,7 +1,7 @@
 ---
 id: SH-214
 title: "LwStmtRec 迁 companion 后 LIR 降低报 39 处 E-IR-103（批 2/3 同形态却成功）"
-status: open
+status: verified
 area: selfhost
 severity: P3（阻断 S7-02 批 4，不影响已发布行为）
 opened: 2026-12-16
@@ -116,3 +116,26 @@ $ cc -Wall -Wextra ...        # 零 warning 零 error
 $ bash selfhost/check-seed.sh
 check-seed: OK (126 .c + 128 .h, two rebuild rounds byte-identical)
 ```
+
+## REV 复核（2026-12-16）
+
+```console
+$ bash test/gates/s702_lower_session_batch4.sh
+ok   LwStmtRec impl left LowerSession
+ok   impl LwStmtRec for LwStmtStep present
+ok   LwStmtRec declaration left LowerSession.h.ct
+ok   LwStmtStep host declared
+ok   LowerSession methods 86 <= 86
+ok   type-cap --check green
+rc=0
+$ python3 tools/type_cap_report.py --type LowerSession
+LowerSession fields=7 methods=86 baseline=160 delta=-74
+$ cc -Wall -Wextra -std=c99 -I /tmp/rev-o /tmp/rev-o/*.c -o /tmp/rev-ct
+cc_rc=0        # 零 warning 零 error
+```
+
+`d5a88d2ca` 路径命中 `lir/LowerStmt.h.ct`（699 行）、`lir/LowerSession.h.ct`、
+`selfhost/types.tsv`、`issues/selfhost/sh214-*.md`、`s702_lower_session_batch4.sh`。
+
+判定：`verified`。**登记缺口**：批 4 夹具与实现同提交入库，没有独立「只含测试与
+红证」的 T-7 提交；39 × E-IR-103 的红态原始日志未随批留档（只有转述）。

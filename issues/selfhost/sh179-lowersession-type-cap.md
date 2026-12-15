@@ -1,7 +1,7 @@
 ---
 id: SH-179
 title: "B6b-2：LowerSession 方法 160 > pinned 159（type-cap 红 + kind 待重分类）"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-12
@@ -135,3 +135,25 @@ proto，导致只迁部分方法时报「trait method not implemented」）。
 
 **未做**：`LowerSession` 余下 86 个方法（`LowerTypes` 27 / `LowerSession` 29 /
 `Lower` 5 等）不再强推——备料文档明确「不追求 160→0」，余量登记任务板滚动窗。
+
+## REV 复核（2026-12-16）
+
+```console
+$ python3 tools/type_cap_report.py --type LowerSession
+LowerSession fields=7 methods=86 baseline=160 delta=-74
+$ bash test/gates/s702_lower_session_batch1.sh   # rc=0
+ok   8 stateless helpers are CleanupPlanner statics
+ok   LowerSession methods 86 <= 139
+$ bash test/gates/s702_lower_session_batch2.sh   # rc=0, 7/7 ok
+ok   LowerSession methods 86 <= 113
+$ bash test/gates/s702_lower_session_batch3.sh   # rc=0, 6/6 ok
+ok   LowerSession methods 86 <= 105
+$ bash test/gates/s702_lower_session_batch4.sh   # rc=0, 6/6 ok
+ok   LowerSession methods 86 <= 86
+```
+
+四批提交 `7c1ae4859` / `57c157362` / `39618cbd4` / `d5a88d2ca` 均在，路径命中
+`lir/Lower*.h.ct` + `selfhost/types.tsv` + 各批 batch 夹具；`baseline=160` 未动。
+
+判定：`verified`。**未核**：批 2 红证 sha（DEV 正文写作 `4fa...`）未定位到提交，
+批 2 的「曾单独变红」无独立证据；全量 `check-ast` 未由 REV 重跑（DEV-recorded）。

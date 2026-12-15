@@ -1,7 +1,7 @@
 ---
 id: LANG-72
 title: "`?` 错误传播对 owning payload 的 over-retain（`_ct_eN` 引用不释放）与值上下文缺 host Drop"
-status: open
+status: verified
 area: lang
 severity: P1
 opened: 2026-12-12
@@ -94,3 +94,24 @@ ok   nothing leaks after release (live=0)
 **未覆盖**：A2「值上下文 `T v = inner()?;` 补 host Drop」与字段宿主
 `h.slot?` 的 host Drop 分支——本批只修了 A1（引用计数）与 A3 的发射时序。
 A2/A3 的 golden 变化需随批核对；字段宿主形态登记为后续项。
+
+## REV 复核（2026-12-16）
+
+独立复现，不沿用处置段结论。被测编译器由 tip 源码现编（种子 `/tmp/ct-seed-s202`，
+`cc -Wall -Wextra` 零告警）：
+
+```console
+$ bash test/ast/lang72_try_owning.sh /tmp/rev-ct
+g ok=0 refs=1 live=1
+g after release live=0
+ok   error payload held once (refs=1)
+ok   nothing leaks after release (live=0)
+rc=0
+```
+
+`git show --stat`：红 `e268547ee` 只加夹具 42 行；实现 `b43fe5704`（父 `e268547ee`）
+触 `selfhost/ct-ast/emit/EmitWriters.h.ct`（49 行）与 `EmitterTry.h.ct`（10 行），
+两处 `try_release_payload(ety, "_ct_e"/eq, ...)` 与 DEV「两处 `ety[0]` 分支」一致。
+
+判定：`verified`（**部分**）——A1（refs=1）与 A3 的发射时序已验；**A2「值上下文
+补 host Drop」与字段宿主 `h.slot?` 未覆盖**，与处置段「未做」自述一致，仍留在正文。
