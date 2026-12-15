@@ -55,3 +55,49 @@ $ git archive v1.7.16 | tar -x -C /tmp/v716 && cd /tmp/v716
 $ CT_CORE_DIR=<repo>/lib/core TMPDIR=/tmp/o /tmp/ct-seed-s202 \
       build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o /tmp/o
 ```
+
+## 处置（DEV，2026-12-15，v1.7.17）
+
+**根因更正**：立案时的「两个 impl 块」只是表象。逐项排除：
+
+| 试验 | 结果 |
+| --- | --- |
+| 只合并两个 impl 块 | 仍红 |
+| 合并 + 删重复 `return` | 仍红 |
+| 把 `ck_type_text` 改回文件级 static（递归体） | **rc=0** |
+
+真正根因：`cecde107e` 把 `ck_type_text_impl` 从文件级 static 改成 instance
+方法，主体内用 `self->` 递归调用；**自举编译器无法解析实例方法对自身的
+`self->` 调用**，即使该方法独处一个 impl 块。
+
+**修复**：`ck_type_text` 回到文件级 static core（`ct-free: callback` 标签），
+`impl ExprTypesHost` 里的同名方法委托给它；同时合并 impl 块并删掉重复
+`return &g_expr_types;`。
+
+**证据**：
+
+```console
+$ bash test/gates/sh213_bootstrap.sh; echo rc=$?
+ok   one impl ExprTypesHost block
+ok   get() returns once
+rc=0
+
+$ TMPDIR=<out> /tmp/ct-seed-s202 build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o <out>
+rc=0
+
+$ bash selfhost/gen-seed.sh            # seed 123/125 -> 125/127（此前已不同步）
+$ bash selfhost/check-seed.sh
+check-seed: OK (125 .c + 127 .h, two rebuild rounds byte-identical, hand-edit negative red)
+
+$ bash selfhost/check-ast.sh
+== summary: 1898 passed, 0 failed, 6 skipped ==   rc=0
+```
+
+**版本**：v1.7.16 → **v1.7.17**（PATCH，§6.7 V-3 一次缺陷一次 fix）。
+
+**未覆盖声明**：编译器侧的「实例方法 `self->` 自递归不登记」仍存在（SH-182
+的 P1 只覆盖了 N_METHOD 前登记与 static-call 接收者）；本条只做源码侧止血，
+编译器侧另立跟进项。
+
+**遗留待办**：`v1.7.15` / `v1.7.16` 的发布源码仍不可自举；如需修复历史 tag，
+需由 USER 裁定是否回填（tag 不可回改，只能注释说明）。

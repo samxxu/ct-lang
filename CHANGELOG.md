@@ -2,6 +2,38 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.7.17（2026-12-15）
+
+> patch：**SH-213 自举源码无法用种子编译**（P1）——`grammar/ExprTypes.h.ct`
+> 的 `ck_type_text` 在 `cecde107e`（SH-193 g1 双门清零）里从文件级 static
+> 改成实例方法，方法体内的 `self->` 自递归自举编译器解析不了，于是
+> `gen-seed.sh` / `check-seed.sh` / `check-ast.sh` 全红。
+
+### 修复
+
+- `ck_type_text` 的递归体回到文件级 static core（`ct-free: callback`），
+  `impl ExprTypesHost` 的同名方法委托给它；
+- 合并 `ExprTypes.h.ct` 的两个 `impl ExprTypesHost` 块，删掉 `get()` 里重复的
+  `return &g_expr_types;`；
+- 红测试 `test/gates/sh213_bootstrap.sh`（impl 块数 + 单 return 双断言）。
+
+### 已知问题（battle v1715-v1716-source-flag 裁定 B）
+
+> **v1.7.12 至 v1.7.16 的源码快照不能自举**（`cecde107e` 起，见 SH-213）。
+> 这些 tag 的**发布产物**（`bootstrap/ct-ast` 预编译种子 + `install.sh`）
+> 不受影响，可正常安装使用；只有从这些 tag 的 `.ct` 源码自举构建才会失败。
+> 从源码构建请用 **v1.7.17 及其后版本**。
+
+### 附带
+
+- **CI-23 回归修复**：`docs/tutorial.md`、`docs/tutorial.en.md` 的安装
+  one-liner 仍钉 `v1.7.16`（不可自举的版本），现改钉 `v1.7.17`；
+  `docs/README.en.md` 的版本行同步。该检查
+  （`test/gates/ci23_seed_manifest_test.sh`）原先只在 `ci.yml` 里跑，
+  按 AGENTS.md 8.3「本地先行，CI 收官」接入 `selfhost/check-all.sh`（gate 13b）。
+- 57 个 `test/**/*.expected.[ch]` 与 `test/modules/p39_lib/lib.expected.abi.h`
+  的生成物 banner 重钉到 v1.7.17。
+
 ## v1.7.16（2026-12-15）
 
 > patch：**SH-178 `Parser` 类型容量超限**（B6b 三条之一，P1，OO S7-02 拆分

@@ -289,252 +289,20 @@ impl ExprTypesHost {
         g_chk_host.brace_init = chk_h_brace_init;
         TypeChkNs::chk_bind(&g_chk_host);
         return &g_expr_types;
-        return &g_expr_types;
     }
-}
-
-
-
-
-
-impl ExprTypesHost {
+    /* SH-213: the recursive body stays a file-level static core and the
+       method delegates. A `self->` self-recursion inside the body is not
+       resolvable by the bootstrapping compiler even when the method is the
+       only one in its impl block, so the S3-03b split is load-bearing, not
+       historical. */
+    pub const char *ck_type_text_checked(int n, int *is_zero)
+    {
+        return ck_type_text(self, n, is_zero);
+    }
     /* SH-193 M2: the S3-03b split (file-level recursive core + delegating
        wrapper) existed only because a static method could not resolve its own
        name; with the N_METHOD pre-registration (SH-182 P1) the core lives in
        the method and recurses through `self->`. */
-    pub const char *ck_type_text(int n, int *is_zero)
-    {
-            if (is_zero) *is_zero = 0;
-            if (n < 0) return (const char *)0;
-            {
-                int nk;
-    
-                nk = (*self->e->wire.arena->node(n)).kind;
-                match ((NodeKind){ .tag = nk }) {
-                    NodeKind.NK_UNUSED0() => { return (const char *)0; }
-                    NodeKind.NK_PROG() => { return (const char *)0; }
-                    NodeKind.NK_PP() => { return (const char *)0; }
-                    NodeKind.NK_FUNC() => { return (const char *)0; }
-                    NodeKind.NK_BLOCK() => { return (const char *)0; }
-                    NodeKind.NK_RET() => { return (const char *)0; }
-                    NodeKind.NK_EXPR() => { return (const char *)0; }
-                    NodeKind.NK_CALL() => { return self->e->chk_type_static_text( n); }
-                    NodeKind.NK_NUM() => {
-                    /* D32-5: every arithmetic spelling is one class, so the literal
-                       stays `int` whatever its suffix. `is_zero` is the null pointer
-                       constant flag the caller hands to `chk_assignable`. */
-                    if (is_zero) *is_zero = ((*self->e->wire.arena->node(n)).num == 0);
-                    return "int";
-                    }
-                    NodeKind.NK_STR() => {
-                    /* a string literal is `char *` in a value context; a character
-                       literal stays the arithmetic class (`int`). PH-80: a literal
-                       already bound to String/Str answers that type. */
-                    if ((*self->e->wire.arena->node(n)).aux == 1) return "String";
-                    if ((*self->e->wire.arena->node(n)).aux == 2) return "Str";
-                    return ast::StrPoolNs::strpool_at( (int)(*self->e->wire.arena->node(n)).num)[0] == '\''
-                           ? "int" : "char *";
-                    }
-                    NodeKind.NK_VAR() => { return self->e->chk_type_static_text( n); }
-                    NodeKind.NK_BIN() => {
-        {
-                    int op = (int)(*self->e->wire.arena->node(n)).aux;
-                    if ((op >= B_LT && op <= B_NE) || op == B_AND || op == B_OR)
-                        return "int";
-                    if ((op >= B_ADD && op <= B_MOD) || op == B_XOR
-                        || op == B_BAND || op == B_BOR || op == B_SHL || op == B_SHR) {
-                        int zl = 0;
-                        int zr = 0;
-                        const char *l = self->ck_type_text((*self->e->wire.arena->node(n)).a, &zl);
-                        const char *r = self->ck_type_text((*self->e->wire.arena->node(n)).b, &zr);
-                        if (!l || !r) return (const char *)0;
-                        if (strcmp(l, "double") == 0 || strcmp(r, "double") == 0)
-                            return "double";
-                        if (strcmp(l, "int") == 0 && strcmp(r, "int") == 0)
-                            return "int";
-                        return (const char *)0;
-                    }
-                    return (const char *)0;
-                }
-                    }
-                    NodeKind.NK_DECL() => { return (const char *)0; }
-                    NodeKind.NK_ASSIGN() => { return (const char *)0; }
-                    NodeKind.NK_IF() => { return (const char *)0; }
-                    NodeKind.NK_WHILE() => { return (const char *)0; }
-                    NodeKind.NK_FOR() => { return (const char *)0; }
-                    NodeKind.NK_UNARY() => {
-        {
-                    int op = (int)(*self->e->wire.arena->node(n)).aux;
-                    if (op == U_NOT || op == U_BNOT) return "int";
-                    if (op == U_NEG) {
-                        int z = 0;
-                        const char *t = self->ck_type_text((*self->e->wire.arena->node(n)).a, &z);
-                        if (!t) return (const char *)0;
-                        if (strcmp(t, "int") != 0 && strcmp(t, "double") != 0)
-                            return (const char *)0;
-                        return t;
-                    }
-                    return (const char *)0;
-                }
-                    }
-                    NodeKind.NK_POST() => { return (const char *)0; }
-                    NodeKind.NK_PARAM() => { return (const char *)0; }
-                    NodeKind.NK_STRUCT() => { return (const char *)0; }
-                    NodeKind.NK_TYPEDEF() => { return (const char *)0; }
-                    NodeKind.NK_GLOBAL() => { return (const char *)0; }
-                    NodeKind.NK_FIELD() => { return (const char *)0; }
-                    NodeKind.NK_MEMBER() => { return self->e->chk_type_static_text( n); }
-                    NodeKind.NK_ARROW() => { return self->e->chk_type_static_text( n); }
-                    NodeKind.NK_INDEX() => { return self->e->chk_type_static_text( n); }
-                    NodeKind.NK_ADDR() => { return self->e->chk_type_static_text( n); }
-                    NodeKind.NK_DEREF() => { return self->e->chk_type_static_text( n); }
-                    NodeKind.NK_METHOD() => { return (const char *)0; }
-                    NodeKind.NK_MCALL() => { return self->e->chk_type_static_text( n); }
-                    NodeKind.NK_RAW() => { return (const char *)0; }
-                    NodeKind.NK_UNUSED32() => { return (const char *)0; }
-                    NodeKind.NK_IMPL() => { return (const char *)0; }
-                    NodeKind.NK_BOX() => { return (const char *)0; }
-                    NodeKind.NK_CAST() => {
-                    /* PH-68-R2: a cast's type is its target spelling. */
-                    return (*self->e->wire.arena->node(n)).text;
-                    }
-                    NodeKind.NK_SIZEOF() => { return (const char *)0; }
-                    NodeKind.NK_TERN() => {
-        {
-                    /* Both arms must agree; the node's value type is that type. */
-                    int z1 = 0;
-                    int z2 = 0;
-                    const char *t1 = self->ck_type_text((*self->e->wire.arena->node(n)).b, &z1);
-                    const char *t2 = self->ck_type_text((*self->e->wire.arena->node(n)).c, &z2);
-                    if (!t1 || !t2) return (const char *)0;
-                    if (strcmp(t1, t2) != 0) return (const char *)0;
-                    return t1;
-                }
-                    }
-                    NodeKind.NK_BREAK() => { return (const char *)0; }
-                    NodeKind.NK_CONT() => { return (const char *)0; }
-                    NodeKind.NK_DECLS() => { return (const char *)0; }
-                    NodeKind.NK_DELETE() => { return (const char *)0; }
-                    NodeKind.NK_SWITCH() => { return (const char *)0; }
-                    NodeKind.NK_CASE() => { return (const char *)0; }
-                    NodeKind.NK_DOWHILE() => { return (const char *)0; }
-                    NodeKind.NK_ENUM() => { return (const char *)0; }
-                    NodeKind.NK_ENUMVAL() => { return (const char *)0; }
-                    NodeKind.NK_OFFSETOF() => { return (const char *)0; }
-                    NodeKind.NK_UNION() => { return (const char *)0; }
-                    NodeKind.NK_LABEL() => { return (const char *)0; }
-                    NodeKind.NK_GOTO() => { return (const char *)0; }
-                    NodeKind.NK_COMPOUND() => { return (const char *)0; }
-                    NodeKind.NK_EMPTY() => { return (const char *)0; }
-                    NodeKind.NK_VAARG() => { return (const char *)0; }
-                    NodeKind.NK_FNUM() => { return "double"; }
-                    NodeKind.NK_SASSERT() => { return (const char *)0; }
-                    NodeKind.NK_FIELDS() => { return (const char *)0; }
-                    NodeKind.NK_PRE() => { return (const char *)0; }
-                    NodeKind.NK_RAW_TEXT() => { return (const char *)0; }
-                    NodeKind.NK_CLOSURE() => { return (const char *)0; }
-                    NodeKind.NK_LOOP() => { return (const char *)0; }
-                    NodeKind.NK_INIT_RANGE() => { return (const char *)0; }
-                    NodeKind.NK_FOREACH() => { return (const char *)0; }
-                    NodeKind.NK_INTO() => { return (const char *)0; }
-                    NodeKind.NK_INTO_SELF() => { return (const char *)0; }
-                    NodeKind.NK_INIT_BRACE() => { return (const char *)0; }
-                    NodeKind.NK_INIT_ITEM() => { return (const char *)0; }
-                    NodeKind.NK_INIT_MBRACE() => { return (const char *)0; }
-                    NodeKind.NK_UNUSED68() => { return (const char *)0; }
-                    NodeKind.NK_DEFER() => { return (const char *)0; }
-                    NodeKind.NK_DEFER_RUN() => { return (const char *)0; }
-                    NodeKind.NK_TRY() => {
-        {
-                    int ad = 0;
-                    /* Phase 44 (D44-2 / D44-5, L44-1..3): the operand must be a
-                       `Result<T, E>`, and a value-returning function must answer a
-                       `Result<U, E>` whose error parameter is the same `E`. A void
-                       function only needs some `Result` operand: its failure has no
-                       payload to carry. The judged type is `T`. */
-                    const char *opty;
-                    const char *otag;
-                    const char *oval;
-                    const char *oerr;
-                    const char *rtag;
-                    const char *rval;
-                    const char *rerr;
-                    int oi;
-                    int line = (*self->e->wire.arena->node(n)).line;
-                    int col = (int)(*self->e->wire.arena->node(n)).num;
-    
-                    opty = self->e->slices.static_type->static_ctype_text((*self->e->wire.arena->node(n)).a, &ad, 0);
-                    if (!opty || ad != 0) {
-                        diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' needs a Result operand",
-                                                 PsUtilNs::path());
-                        return (const char *)0;
-                    }
-                    otag = self->e->slices.types->result_tag_text(opty);
-                    if (!otag) {
-                        diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' needs a Result operand",
-                                                 PsUtilNs::path());
-                        return (const char *)0;
-                    }
-                    oi = self->e->wire.sym->adt()->regs->inst.ct_inst_find(otag);
-                    oval = self->e->slices.types->result_cols_text(oi, &oerr);
-                    if (!oval) {
-                        diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' needs a Result operand",
-                                                 PsUtilNs::path());
-                        return (const char *)0;
-                    }
-                    if (!self->e->wire.sym->ctx()->ret_type[0]) {
-                        diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' is not allowed here",
-                                                 PsUtilNs::path());
-                        return (const char *)0;
-                    }
-                    if (strcmp(self->e->wire.sym->ctx()->ret_type, "void") != 0) {
-                        rtag = self->e->slices.types->result_tag_text(self->e->wire.sym->ctx()->ret_type);
-                        if (!rtag) {
-                            diag::DiagBanner::sem_error(source::PosNs::new(line, col),
-                                "postfix '?' needs a function returning Result",
-                                PsUtilNs::path());
-                            return (const char *)0;
-                        }
-                        oi = self->e->wire.sym->adt()->regs->inst.ct_inst_find(rtag);
-                        rval = self->e->slices.types->result_cols_text(oi, &rerr);
-                        if (!rval) {
-                            diag::DiagBanner::sem_error(source::PosNs::new(line, col),
-                                "postfix '?' needs a function returning Result",
-                                PsUtilNs::path());
-                            return (const char *)0;
-                        }
-                        if (strcmp(oerr, rerr) != 0) {
-                            diag::DiagBanner::sem_error(source::PosNs::new(line, col), source::ct_scratch_fmt(
-                                "'?': expected error type '%s', got '%s'", rerr, oerr),
-                                PsUtilNs::path());
-                            return (const char *)0;
-                        }
-                    }
-                    return oval;
-                }
-                    }
-                    NodeKind.NK_OPT() => { return (const char *)0; }
-                    NodeKind.NK_MATSEQ() => { return (const char *)0; }
-                    NodeKind.NK_SLICE_INDEX() => { return (const char *)0; }
-                    NodeKind.NK_SLICE_RANGE() => { return (const char *)0; }
-                    NodeKind.NK_SLICE_GET() => { return (const char *)0; }
-                    NodeKind.NK_NEWOBJ() => { return (const char *)0; }
-                    NodeKind.NK_MATCH() => {
-                    /* LANG-29 S4 / B5: an expression match carries its unified arm
-                       type; the statement form still has none here. */
-                    if (((*self->e->wire.arena->node(n)).sflags & 8) != 0
-                        && (*self->e->wire.arena->node(n)).text2[0])
-                        return (*self->e->wire.arena->node(n)).text2;
-                    return (const char *)0;
-                    }
-                    NodeKind.NK_ARM() => { return (const char *)0; }
-                    NodeKind.NK_BIND() => { return (const char *)0; }
-                    NodeKind.NK_ADTCTOR() => { return self->e->chk_type_static_text( n); }
-                    NodeKind.NK_ADTFIELD() => { return (const char *)0; }
-                    NodeKind.NK_ADTMEM() => { return (const char *)0; }
-                }
-            }
-    }
 
     pub int ck_assignable(const char *formal, const char *actual, int is_zero, int diag)
     {
@@ -626,7 +394,7 @@ impl ExprTypesHost {
             }
             if (pt[0]) {
                 int z = 0;
-                const char *out = self->ck_type_text( ai, &z);
+                const char *out = ck_type_text(self,  ai, &z);
                 if (out) {
                     int pline, pcol;
                     if (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) {
@@ -817,7 +585,7 @@ impl ExprTypesHost {
         if (is_zero) *is_zero = 0;
         if (n < 0 || !out || cap < 2) return -1;
         out[0] = 0;
-        t = self->ck_type_text( n, is_zero);
+        t = ck_type_text(self,  n, is_zero);
         if (!t) return -1;
         if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
         return 0;
@@ -919,7 +687,7 @@ impl ExprTypesHost {
                 int is_zero = 0;
                 const char *fty = ExprTypeTextSubstNs::subst_tparam_text((*self->e->wire.arena->node(pi)).text,
                                                     bn, bv, bnt);
-                const char *out = fty ? self->ck_type_text( ai, &is_zero)
+                const char *out = fty ? ck_type_text(self,  ai, &is_zero)
                                       : (const char *)0;
                 if (out) {
                     int pline = grammar::TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos);
@@ -989,7 +757,7 @@ static int chk_h_type(void *ctx, int n, char *out, int cap, int *is_zero)
 static const char *chk_h_type_text(void *ctx, int n, int *is_zero)
 {
     struct ExprTypesHost *et = (struct ExprTypesHost *)ctx;
-    return et->ck_type_text(n, is_zero);
+    return ck_type_text(et, n, is_zero);
 }
 
 /* ct-free: callback -- ChkHost.assignable dispatch hook installed by ExprTypesHost::get */
@@ -1022,6 +790,11 @@ static int chk_h_brace_init(void *ctx, const char *type, const char *raw,
     struct ExprTypesHost *et = (struct ExprTypesHost *)ctx;
     return et->ck_brace_init(type, raw, srcpos);
 }
+
+
+
+
+
 impl ExprTypes for ExprTypesHost {
 
     /* PH-79 fix SH-100: an array value where a `T[]` is expected is a view.
@@ -1250,3 +1023,237 @@ impl ExprTry for ExprTypesHost {
     }
 }
 
+/* ct-free: callback -- recursive body delegated by the host method (SH-213) */
+static const char *ck_type_text(struct ExprTypesHost *self, int n, int *is_zero)
+    {
+            if (is_zero) *is_zero = 0;
+            if (n < 0) return (const char *)0;
+            {
+                int nk;
+    
+                nk = (*self->e->wire.arena->node(n)).kind;
+                match ((NodeKind){ .tag = nk }) {
+                    NodeKind.NK_UNUSED0() => { return (const char *)0; }
+                    NodeKind.NK_PROG() => { return (const char *)0; }
+                    NodeKind.NK_PP() => { return (const char *)0; }
+                    NodeKind.NK_FUNC() => { return (const char *)0; }
+                    NodeKind.NK_BLOCK() => { return (const char *)0; }
+                    NodeKind.NK_RET() => { return (const char *)0; }
+                    NodeKind.NK_EXPR() => { return (const char *)0; }
+                    NodeKind.NK_CALL() => { return self->e->chk_type_static_text( n); }
+                    NodeKind.NK_NUM() => {
+                    /* D32-5: every arithmetic spelling is one class, so the literal
+                       stays `int` whatever its suffix. `is_zero` is the null pointer
+                       constant flag the caller hands to `chk_assignable`. */
+                    if (is_zero) *is_zero = ((*self->e->wire.arena->node(n)).num == 0);
+                    return "int";
+                    }
+                    NodeKind.NK_STR() => {
+                    /* a string literal is `char *` in a value context; a character
+                       literal stays the arithmetic class (`int`). PH-80: a literal
+                       already bound to String/Str answers that type. */
+                    if ((*self->e->wire.arena->node(n)).aux == 1) return "String";
+                    if ((*self->e->wire.arena->node(n)).aux == 2) return "Str";
+                    return ast::StrPoolNs::strpool_at( (int)(*self->e->wire.arena->node(n)).num)[0] == '\''
+                           ? "int" : "char *";
+                    }
+                    NodeKind.NK_VAR() => { return self->e->chk_type_static_text( n); }
+                    NodeKind.NK_BIN() => {
+        {
+                    int op = (int)(*self->e->wire.arena->node(n)).aux;
+                    if ((op >= B_LT && op <= B_NE) || op == B_AND || op == B_OR)
+                        return "int";
+                    if ((op >= B_ADD && op <= B_MOD) || op == B_XOR
+                        || op == B_BAND || op == B_BOR || op == B_SHL || op == B_SHR) {
+                        int zl = 0;
+                        int zr = 0;
+                        const char *l = ck_type_text(self, (*self->e->wire.arena->node(n)).a, &zl);
+                        const char *r = ck_type_text(self, (*self->e->wire.arena->node(n)).b, &zr);
+                        if (!l || !r) return (const char *)0;
+                        if (strcmp(l, "double") == 0 || strcmp(r, "double") == 0)
+                            return "double";
+                        if (strcmp(l, "int") == 0 && strcmp(r, "int") == 0)
+                            return "int";
+                        return (const char *)0;
+                    }
+                    return (const char *)0;
+                }
+                    }
+                    NodeKind.NK_DECL() => { return (const char *)0; }
+                    NodeKind.NK_ASSIGN() => { return (const char *)0; }
+                    NodeKind.NK_IF() => { return (const char *)0; }
+                    NodeKind.NK_WHILE() => { return (const char *)0; }
+                    NodeKind.NK_FOR() => { return (const char *)0; }
+                    NodeKind.NK_UNARY() => {
+        {
+                    int op = (int)(*self->e->wire.arena->node(n)).aux;
+                    if (op == U_NOT || op == U_BNOT) return "int";
+                    if (op == U_NEG) {
+                        int z = 0;
+                        const char *t = ck_type_text(self, (*self->e->wire.arena->node(n)).a, &z);
+                        if (!t) return (const char *)0;
+                        if (strcmp(t, "int") != 0 && strcmp(t, "double") != 0)
+                            return (const char *)0;
+                        return t;
+                    }
+                    return (const char *)0;
+                }
+                    }
+                    NodeKind.NK_POST() => { return (const char *)0; }
+                    NodeKind.NK_PARAM() => { return (const char *)0; }
+                    NodeKind.NK_STRUCT() => { return (const char *)0; }
+                    NodeKind.NK_TYPEDEF() => { return (const char *)0; }
+                    NodeKind.NK_GLOBAL() => { return (const char *)0; }
+                    NodeKind.NK_FIELD() => { return (const char *)0; }
+                    NodeKind.NK_MEMBER() => { return self->e->chk_type_static_text( n); }
+                    NodeKind.NK_ARROW() => { return self->e->chk_type_static_text( n); }
+                    NodeKind.NK_INDEX() => { return self->e->chk_type_static_text( n); }
+                    NodeKind.NK_ADDR() => { return self->e->chk_type_static_text( n); }
+                    NodeKind.NK_DEREF() => { return self->e->chk_type_static_text( n); }
+                    NodeKind.NK_METHOD() => { return (const char *)0; }
+                    NodeKind.NK_MCALL() => { return self->e->chk_type_static_text( n); }
+                    NodeKind.NK_RAW() => { return (const char *)0; }
+                    NodeKind.NK_UNUSED32() => { return (const char *)0; }
+                    NodeKind.NK_IMPL() => { return (const char *)0; }
+                    NodeKind.NK_BOX() => { return (const char *)0; }
+                    NodeKind.NK_CAST() => {
+                    /* PH-68-R2: a cast's type is its target spelling. */
+                    return (*self->e->wire.arena->node(n)).text;
+                    }
+                    NodeKind.NK_SIZEOF() => { return (const char *)0; }
+                    NodeKind.NK_TERN() => {
+        {
+                    /* Both arms must agree; the node's value type is that type. */
+                    int z1 = 0;
+                    int z2 = 0;
+                    const char *t1 = ck_type_text(self, (*self->e->wire.arena->node(n)).b, &z1);
+                    const char *t2 = ck_type_text(self, (*self->e->wire.arena->node(n)).c, &z2);
+                    if (!t1 || !t2) return (const char *)0;
+                    if (strcmp(t1, t2) != 0) return (const char *)0;
+                    return t1;
+                }
+                    }
+                    NodeKind.NK_BREAK() => { return (const char *)0; }
+                    NodeKind.NK_CONT() => { return (const char *)0; }
+                    NodeKind.NK_DECLS() => { return (const char *)0; }
+                    NodeKind.NK_DELETE() => { return (const char *)0; }
+                    NodeKind.NK_SWITCH() => { return (const char *)0; }
+                    NodeKind.NK_CASE() => { return (const char *)0; }
+                    NodeKind.NK_DOWHILE() => { return (const char *)0; }
+                    NodeKind.NK_ENUM() => { return (const char *)0; }
+                    NodeKind.NK_ENUMVAL() => { return (const char *)0; }
+                    NodeKind.NK_OFFSETOF() => { return (const char *)0; }
+                    NodeKind.NK_UNION() => { return (const char *)0; }
+                    NodeKind.NK_LABEL() => { return (const char *)0; }
+                    NodeKind.NK_GOTO() => { return (const char *)0; }
+                    NodeKind.NK_COMPOUND() => { return (const char *)0; }
+                    NodeKind.NK_EMPTY() => { return (const char *)0; }
+                    NodeKind.NK_VAARG() => { return (const char *)0; }
+                    NodeKind.NK_FNUM() => { return "double"; }
+                    NodeKind.NK_SASSERT() => { return (const char *)0; }
+                    NodeKind.NK_FIELDS() => { return (const char *)0; }
+                    NodeKind.NK_PRE() => { return (const char *)0; }
+                    NodeKind.NK_RAW_TEXT() => { return (const char *)0; }
+                    NodeKind.NK_CLOSURE() => { return (const char *)0; }
+                    NodeKind.NK_LOOP() => { return (const char *)0; }
+                    NodeKind.NK_INIT_RANGE() => { return (const char *)0; }
+                    NodeKind.NK_FOREACH() => { return (const char *)0; }
+                    NodeKind.NK_INTO() => { return (const char *)0; }
+                    NodeKind.NK_INTO_SELF() => { return (const char *)0; }
+                    NodeKind.NK_INIT_BRACE() => { return (const char *)0; }
+                    NodeKind.NK_INIT_ITEM() => { return (const char *)0; }
+                    NodeKind.NK_INIT_MBRACE() => { return (const char *)0; }
+                    NodeKind.NK_UNUSED68() => { return (const char *)0; }
+                    NodeKind.NK_DEFER() => { return (const char *)0; }
+                    NodeKind.NK_DEFER_RUN() => { return (const char *)0; }
+                    NodeKind.NK_TRY() => {
+        {
+                    int ad = 0;
+                    /* Phase 44 (D44-2 / D44-5, L44-1..3): the operand must be a
+                       `Result<T, E>`, and a value-returning function must answer a
+                       `Result<U, E>` whose error parameter is the same `E`. A void
+                       function only needs some `Result` operand: its failure has no
+                       payload to carry. The judged type is `T`. */
+                    const char *opty;
+                    const char *otag;
+                    const char *oval;
+                    const char *oerr;
+                    const char *rtag;
+                    const char *rval;
+                    const char *rerr;
+                    int oi;
+                    int line = (*self->e->wire.arena->node(n)).line;
+                    int col = (int)(*self->e->wire.arena->node(n)).num;
+    
+                    opty = self->e->slices.static_type->static_ctype_text((*self->e->wire.arena->node(n)).a, &ad, 0);
+                    if (!opty || ad != 0) {
+                        diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' needs a Result operand",
+                                                 PsUtilNs::path());
+                        return (const char *)0;
+                    }
+                    otag = self->e->slices.types->result_tag_text(opty);
+                    if (!otag) {
+                        diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' needs a Result operand",
+                                                 PsUtilNs::path());
+                        return (const char *)0;
+                    }
+                    oi = self->e->wire.sym->adt()->regs->inst.ct_inst_find(otag);
+                    oval = self->e->slices.types->result_cols_text(oi, &oerr);
+                    if (!oval) {
+                        diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' needs a Result operand",
+                                                 PsUtilNs::path());
+                        return (const char *)0;
+                    }
+                    if (!self->e->wire.sym->ctx()->ret_type[0]) {
+                        diag::DiagBanner::sem_error(source::PosNs::new(line, col), "'?' is not allowed here",
+                                                 PsUtilNs::path());
+                        return (const char *)0;
+                    }
+                    if (strcmp(self->e->wire.sym->ctx()->ret_type, "void") != 0) {
+                        rtag = self->e->slices.types->result_tag_text(self->e->wire.sym->ctx()->ret_type);
+                        if (!rtag) {
+                            diag::DiagBanner::sem_error(source::PosNs::new(line, col),
+                                "postfix '?' needs a function returning Result",
+                                PsUtilNs::path());
+                            return (const char *)0;
+                        }
+                        oi = self->e->wire.sym->adt()->regs->inst.ct_inst_find(rtag);
+                        rval = self->e->slices.types->result_cols_text(oi, &rerr);
+                        if (!rval) {
+                            diag::DiagBanner::sem_error(source::PosNs::new(line, col),
+                                "postfix '?' needs a function returning Result",
+                                PsUtilNs::path());
+                            return (const char *)0;
+                        }
+                        if (strcmp(oerr, rerr) != 0) {
+                            diag::DiagBanner::sem_error(source::PosNs::new(line, col), source::ct_scratch_fmt(
+                                "'?': expected error type '%s', got '%s'", rerr, oerr),
+                                PsUtilNs::path());
+                            return (const char *)0;
+                        }
+                    }
+                    return oval;
+                }
+                    }
+                    NodeKind.NK_OPT() => { return (const char *)0; }
+                    NodeKind.NK_MATSEQ() => { return (const char *)0; }
+                    NodeKind.NK_SLICE_INDEX() => { return (const char *)0; }
+                    NodeKind.NK_SLICE_RANGE() => { return (const char *)0; }
+                    NodeKind.NK_SLICE_GET() => { return (const char *)0; }
+                    NodeKind.NK_NEWOBJ() => { return (const char *)0; }
+                    NodeKind.NK_MATCH() => {
+                    /* LANG-29 S4 / B5: an expression match carries its unified arm
+                       type; the statement form still has none here. */
+                    if (((*self->e->wire.arena->node(n)).sflags & 8) != 0
+                        && (*self->e->wire.arena->node(n)).text2[0])
+                        return (*self->e->wire.arena->node(n)).text2;
+                    return (const char *)0;
+                    }
+                    NodeKind.NK_ARM() => { return (const char *)0; }
+                    NodeKind.NK_BIND() => { return (const char *)0; }
+                    NodeKind.NK_ADTCTOR() => { return self->e->chk_type_static_text( n); }
+                    NodeKind.NK_ADTFIELD() => { return (const char *)0; }
+                    NodeKind.NK_ADTMEM() => { return (const char *)0; }
+                }
+            }
+    }

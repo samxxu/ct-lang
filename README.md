@@ -1,7 +1,7 @@
 ![Ct logo](docs/assets/ct-logo.png)
 # Ct — C with Traits 编译器
 
-> **v1.7.16** · 中文 · [English](README.en.md)
+> **v1.7.17** · 中文 · [English](README.en.md)
 
 > **A modern way to write C.**
 
@@ -56,11 +56,11 @@ C 的极简、可预测与稳定的 ABI 是优点；问题在于项目变大后�
 Line Tools 提供；Linux x64 也可直接用发布产物，见 §6）：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/v1.7.16/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/v1.7.17/install.sh | sh
 # 钉住发布 tag，勿用浮动 main；安装脚本会校验归档 SHA256SUMS 与签名
 export PATH="$HOME/.local/bin:$PATH"   # 若 install.sh 提示不在 PATH
 ct -v
-# ct v1.7.16
+# ct v1.7.17
 ```
 
 默认装到 `~/.local/bin/ct`，内置层在 `~/.local/share/ct/lib/core`；上面的命令装 `main` 最新代码，
@@ -322,7 +322,7 @@ int main(void)
 
 ## 8. 兼容性与状态
 
-- **当前版本**：v1.7.16。平台：Linux 与 macOS 可从源码构建（C99 编译器；`atomic` 需要 C11；
+- **当前版本**：v1.7.17。平台：Linux 与 macOS 可从源码构建（C99 编译器；`atomic` 需要 C11；
   `ct get` 需要 `git`）；预编译产物为 Linux x64。
 - **兼容承诺**：v1.0 起不再自称 C 超集；C 核心按原语法透传，但函数式宏、strict 边界下的
   `#include` / `#ct-raw` / `extern`、旧版管线语法不再承诺。旧工程用 v0.x 编译器或 `ct migrate`
@@ -346,7 +346,7 @@ CT_SOURCE_DIR=. ./install.sh        # 装到 ~/.local/bin
 
 开发门禁（仓库根目录；需要 `cc`、`diff`、`git`、`python3`）：
 
-- `bash selfhost/check-all.sh`：一键跑完 10 道硬门禁（先过 G0 规范落地、G8 版本一致性两道治理门禁）：
+- `bash selfhost/check-all.sh`：一键跑完 11 道硬门禁（先过 G0 规范落地、G8 版本一致性两道治理门禁）：
   `test/run.sh`、`test/pkg/run.sh`、`check-ast.sh`、`check-warnings.sh`、`check-semantics.sh`、
   `test/docs/check-docs.py`、`check-goldens-ast.sh`、`check-seed.sh`、`test/security/run.sh`、
   `test/ast/lib_contract.sh`；
@@ -354,7 +354,7 @@ CT_SOURCE_DIR=. ./install.sh        # 装到 ~/.local/bin
 - `bash tools/ci-gates.sh g1 g2 g4 g5 g6 g7 g9`：逐条跑七道治理门禁并打印每道的退出码
   （CI 的 Linux `ubuntu-gcc` 与 macOS `macos-clang` 主 job 都显式执行这一条；前置检查
   Python >= 3.7，缺脚本或依赖直接失败，不 skip）；
-- `python3 tools/check-feature-matrix.py --strict`：特性 × 样例 × 测试矩阵（不在 10 道硬门禁内，
+- `python3 tools/check-feature-matrix.py --strict`：特性 × 样例 × 测试矩阵（不在 11 道硬门禁内，
   由 `tools/check.sh` 的治理门禁调用）。
 
 改动前先读 [AGENTS.md](AGENTS.md)；问题与建议开

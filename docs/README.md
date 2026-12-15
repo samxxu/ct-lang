@@ -2,7 +2,7 @@
 
 > 中文 · [English](README.en.md)
 >
-> **当前版本 v1.7.16。** 全部 phase 卡集中在 [phases/](phases/)，一卡一目录（`docs/phases/v<M>-PH-<n>/card.md`，PN-1）；`design/` 只保留计划、评审与映射等辅助记录，`history/design/` 为历史快照；评审报告
+> **当前版本 v1.7.17。** 全部 phase 卡集中在 [phases/](phases/)，一卡一目录（`docs/phases/v<M>-PH-<n>/card.md`，PN-1）；`design/` 只保留计划、评审与映射等辅助记录，`history/design/` 为历史快照；评审报告
 > 与其余历史记录在 [history/](history/README.md)。仓库入口见 [../README.md](../README.md)，改动
 > 规约见 [../AGENTS.md](../AGENTS.md)。
 >
@@ -173,7 +173,7 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 3. **版本标记**：`README.md` 与本文出现的 `vX.Y.Z` 必须是当前版本（取自 `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`）。
    历史版本只出现在 [history/phase-log.md](history/phase-log.md) 的版本记录与 [history/](history/README.md)。
 4. **门禁条数**：`README.md`、本文与 [glossary.md](glossary.md) 写出的硬门禁条数必须等于
-   `selfhost/check-all.sh` 实际运行的条数（当前共 10 道硬门禁）。
+   `selfhost/check-all.sh` 实际运行的条数（当前共 11 道硬门禁）。
 5. **阶段状态**：`docs/design/phase*.md` 的状态行（完成 / 实施中 / 规划中）必须与 [roadmap.md](roadmap.md)
    的简要阶段表一致（✅ / 🟨 / ⬜）；详细证据见 [history/phase-log.md](history/phase-log.md)。
 6. **路线图与流水账**：[roadmap.md](roadmap.md) 只做简要索引，不写逐相叙述；逐相细节、版本记录与决策全文在

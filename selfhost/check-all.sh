@@ -19,6 +19,7 @@
 #  13. selfhost/check-seed.sh                   frozen seed: regular-files-only + manifest,
 #                                                two rebuild rounds byte-identical,
 #                                                hand-edit + content negatives (D-022, SH-157)
+# 13b. test/gates/ci23_seed_manifest_test.sh    docs install pin == CTC_VERSION (CI-23)
 #  14. test/security/run.sh                      security probes (F00); a failing
 #                                                probe makes this script non-zero
 #                                                (TEST-28 FR-03, fail-closed)
@@ -134,6 +135,12 @@ run_gate "10) semantic entry (Phase 19.4)" bash selfhost/check-semantics.sh
 run_gate "11) docs (links, version, gate count, phase status)" python3 test/docs/check-docs.py
 run_gate "12) CT: ct-ast static goldens" bash selfhost/check-goldens-ast.sh "${CT_AST_KEEP:?ct-ast binary path not set}"
 run_gate "13) CT: frozen seed (bootstrap/ct-ast)" bash selfhost/check-seed.sh
+
+# CI-23: the released install pins (README / docs/tutorial) must name the same
+# tag as `CTC_VERSION`. Local-first (AGENTS.md 8.3, 2026-12-15): this gate used
+# to run only in ci.yml, and the v1.7.16 -> v1.7.17 rebump silently regressed
+# both tutorial one-liners without it.
+run_gate "13b) docs: install pin == CTC_VERSION (CI-23)" sh test/gates/ci23_seed_manifest_test.sh
 
 # TEST-30: generated-C quality gates (G1 warnings, G2 symbols, G3 determinism,
 # G4 structure). Soft in v1.2.4: this call reports but never blocks, as the card
