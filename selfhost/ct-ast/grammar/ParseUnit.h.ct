@@ -372,14 +372,14 @@ impl PuImports {
     g_pe_stream.set_lstart(0);
     g_pe_stream.set_tokline(1);
     g_pe_stream.set_tok(0);
-    pparser->ct_parse_lex_next();
+    pparser->wire.sup->ps_lex_next();
     for (;;) {
         if (g_pe_stream.peek() == T_PP) {
-            pparser->ct_parse_lex_next();
+            pparser->wire.sup->ps_lex_next();
             continue;
         }
         if (g_pe_stream.peek() == T_ID && g_pe_stream.tok_is("import")) {
-            if (pparser->ct_parse_skip_import() != 0) {
+            if (pparser->decl->skip_import() != 0) {
                 g_pe_parse->state.scan_only = 0;
                 return -1;
             }
@@ -512,22 +512,22 @@ impl PuUnit {
             gname = (*g_pe_arena->node(gn)).text2;
             if ((*g_pe_arena->node(gn)).aux == 2 || !prog->unit_table.units[dn].nsprefix[0]) {
                 gcn = source::InternNs::intern(gname);
-                if (!gcn) return pparser->ct_parse_fail_driver("out of memory");
+                if (!gcn) return pparser->wire.sup->ps_fail_driver("out of memory");
                 gns = "";
             } else {
                 gcn = source::InternNs::join(prog->unit_table.units[dn].nsprefix, gname);
-                if (!gcn) return pparser->ct_parse_fail_driver("out of memory");
+                if (!gcn) return pparser->wire.sup->ps_fail_driver("out of memory");
                 gl = strlen(prog->unit_table.units[dn].nsprefix);
                 gns = source::InternNs::intern_len(prog->unit_table.units[dn].nsprefix,
                                                    (int)(gl > 0 ? gl - 1 : 0));
-                if (!gns) return pparser->ct_parse_fail_driver("out of memory");
+                if (!gns) return pparser->wire.sup->ps_fail_driver("out of memory");
             }
-            if (!gcn) return pparser->ct_parse_fail_driver("out of memory");
+            if (!gcn) return pparser->wire.sup->ps_fail_driver("out of memory");
             struct ParseCtx *w11_ctx_185 = g_pe_sym->ctx();
             struct CNameTable *w11_cnames_186 = g_pe_sym->cnames();
             if (w11_ctx_185->declare_global(gname, (*g_pe_arena->node(gn)).text,
                                           gcn, gns, 1) < 0)
-                return pparser->ct_parse_fail_driver(w11_cnames_186->last_error());
+                return pparser->wire.sup->ps_fail_driver(w11_cnames_186->last_error());
             /* V29-4e: an imported pub array keeps its dimensions, so the
                subscript checker still sees `table[0]` as one element. */
             if ((*g_pe_arena->node(gn)).text3[0]) {
@@ -539,7 +539,7 @@ impl PuUnit {
                     w11_scope_188->var_at(vi)->dims =
                         source::InternNs::intern((*g_pe_arena->node(gn)).text3);
                     if (!w11_scope_188->var_at(vi)->dims)
-                        return pparser->ct_parse_fail_driver("out of memory");
+                        return pparser->wire.sup->ps_fail_driver("out of memory");
                 }
             }
         }
@@ -568,16 +568,16 @@ impl PuUnit {
                     cl = strlen(prog->unit_table.units[dn].nsprefix);
                     cns = source::InternNs::intern_len(prog->unit_table.units[dn].nsprefix,
                                                        (int)(cl > 0 ? cl - 1 : 0));
-                    if (!cns) return pparser->ct_parse_fail_driver("out of memory");
+                    if (!cns) return pparser->wire.sup->ps_fail_driver("out of memory");
                 }
-                if (!ccn) return pparser->ct_parse_fail_driver("out of memory");
+                if (!ccn) return pparser->wire.sup->ps_fail_driver("out of memory");
                 struct ParseCtx *w11_ctx_191 = g_pe_sym->ctx();
                 struct CNameTable *w11_cnames_192 = g_pe_sym->cnames();
                 if (w11_ctx_191->declare_const(cmn, ccn, cns, 1) < 0)
-                    return pparser->ct_parse_fail_driver(w11_cnames_192->last_error());
+                    return pparser->wire.sup->ps_fail_driver(w11_cnames_192->last_error());
                 if (w11_ctx_191->declare_const(cmn, ccn,
                                              (*g_pe_arena->node(gn)).text, 1) < 0)
-                    return pparser->ct_parse_fail_driver(w11_cnames_192->last_error());
+                    return pparser->wire.sup->ps_fail_driver(w11_cnames_192->last_error());
             }
         }
         /* Exported types of the dependency, reachable by their bare name
@@ -600,7 +600,7 @@ impl PuUnit {
             struct BareTable *w11_bares_18 = g_pe_sym->bares();
             struct CNameTable *w11_cnames_195 = g_pe_sym->cnames();
             if (w11_bares_18->add_bare_type(bare, full) != 0)
-                return pparser->ct_parse_fail_driver(w11_cnames_195->last_error());
+                return pparser->wire.sup->ps_fail_driver(w11_cnames_195->last_error());
             /* Phase 84 fix (F2): a `pub typedef enum Tag { … } Alias;`
                publishes `lib_Alias` as the declaration's name, but the
                source tag `Shape` must also resolve — otherwise the
@@ -616,7 +616,7 @@ impl PuUnit {
                 struct CNameTable *w11_cnames_196 = g_pe_sym->cnames();
                 if (adts && adi >= 0 && adi < nadts
                     && w11_bares_19->add_bare_type(adts[adi].name, adts[adi].full) != 0)
-                    return pparser->ct_parse_fail_driver(w11_cnames_196->last_error());
+                    return pparser->wire.sup->ps_fail_driver(w11_cnames_196->last_error());
             }
         }
         for (gn = prog->unit_table.units[dn].tr_start; gn < prog->unit_table.units[dn].tr_end; gn++) {
@@ -631,7 +631,7 @@ impl PuUnit {
             struct BareTable *w11_bares_20 = g_pe_sym->bares();
             struct CNameTable *w11_cnames_197 = g_pe_sym->cnames();
             if (w11_bares_20->add_bare_type(bare, full) != 0)
-                return pparser->ct_parse_fail_driver(w11_cnames_197->last_error());
+                return pparser->wire.sup->ps_fail_driver(w11_cnames_197->last_error());
         }
     }
     return 0;
@@ -716,13 +716,13 @@ impl PuUnit {
                 struct CNameTable *w11_cnames_199 = g_pe_sym->cnames();
                 struct AliasExport *w11_alias_export_7 = g_pe_sym->aliases();
             if (w11_alias_export_7->add_forward_type_alias(prev, path, prev2_line, owner) != 0)
-                return pparser->ct_parse_fail_driver(w11_cnames_199->last_error());
+                return pparser->wire.sup->ps_fail_driver(w11_cnames_199->last_error());
         }
         prev2 = prev;
         prev2_line = prev_line;
         prev = source::InternNs::intern_len(g_pe_stream.text_ptr(),
                                             g_pe_stream.text_len());
-        if (!prev) return pparser->ct_parse_fail_driver("out of memory");
+        if (!prev) return pparser->wire.sup->ps_fail_driver("out of memory");
         prev_line = g_pe_stream.line();
         g_pe_stream.next();
     }
@@ -767,7 +767,7 @@ impl PuUnit {
            lowering is captured separately so the emitter can be precise. */
         int prev_atomic = g_pe_sym->fns()->atomic_used;
         g_pe_sym->fns()->atomic_used = 0;
-        un->prog = pparser->ct_parse_program();
+        un->prog = pparser->parse_program();
         un->atomic_used = g_pe_sym->fns()->atomic_used;
         g_pe_sym->fns()->atomic_used = prev_atomic || un->atomic_used;
     }
@@ -801,16 +801,16 @@ impl PuUnit {
     /* Every local alias now exists: rewrite the exported targets in terms of
        the underlying spelling so an importer never depends on a private one. */
     if (w11_alias_export_8->resolve_exported_type_aliases(u) != 0)
-        return pparser->ct_parse_fail_driver(w11_cnames_200->last_error());
+        return pparser->wire.sup->ps_fail_driver(w11_cnames_200->last_error());
     un->fn_end = g_pe_sym->fns()->nfunc;
     un->tr_end = g_pe_sym->adt()->ntraits;
     un->call_end = g_pe_parse->tables.ncalls;
     un->ns = source::InternNs::intern(g_pe_parse->tables.ns_decl);
-    if (!un->ns) return pparser->ct_parse_fail_driver("out of memory");
+    if (!un->ns) return pparser->wire.sup->ps_fail_driver("out of memory");
     /* `sym->scope()->ns` is the mangled prefix the unit's parser used for
        its exported names; its globals need the same prefix here. */
     un->nsprefix = source::InternNs::intern(g_pe_sym->scope()->ns);
-    if (!un->nsprefix) return pparser->ct_parse_fail_driver("out of memory");
+    if (!un->nsprefix) return pparser->wire.sup->ps_fail_driver("out of memory");
     return 0;
 }
 }
@@ -877,7 +877,7 @@ impl PuFail {
     pub static int report(void)
 {
     struct Parser *pparser = Parser::get();
-    return pparser->ct_parse_report();
+    return pparser->wire.sup->ps_report();
 }
 }
 
@@ -885,7 +885,7 @@ impl PuFail {
     pub static int fail_driver(const char *msg)
 {
     struct Parser *pparser = Parser::get();
-    return pparser->ct_parse_fail_driver(msg);
+    return pparser->wire.sup->ps_fail_driver(msg);
 }
 }
 
@@ -893,7 +893,7 @@ impl PuFail {
     pub static int fail_at_col(struct Pos srcpos, const char *msg)
 {
     struct Parser *pparser = Parser::get();
-    return pparser->ct_parse_fail_at_col(srcpos, msg);
+    return pparser->wire.sup->ps_fail_at_col(srcpos, msg);
 }
 }
 
@@ -902,7 +902,9 @@ impl PuFail {
 {
     struct Parser *pparser = Parser::get();
     PuCfg::init();
-    pparser->ct_parse_set_json(on, to_stderr, codes);
+    pparser->wire.sup->diag.diag_json = on;
+    pparser->wire.sup->diag.diag_json_stderr = to_stderr;
+    pparser->wire.sup->diag.diag_codes = codes;
 }
 }
 
@@ -911,7 +913,8 @@ impl PuFail {
 {
     struct Parser *pparser = Parser::get();
     PuCfg::init();
-    pparser->ct_parse_clear_error();
+    pparser->wire.sup->diag.errmsg = "";
+    pparser->wire.sup->diag.errfile[0] = 0;
 }
 }
 
@@ -951,7 +954,7 @@ impl PuTables {
     pub static int io_call_count(void)
 {
     struct Parser *pparser = Parser::get();
-    return pparser->ct_parse_io_call_count();
+    return ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->nio;
 }
 }
 
@@ -959,7 +962,7 @@ impl PuTables {
     pub static const char * io_call_name(int i)
 {
     struct Parser *pparser = Parser::get();
-    return pparser->ct_parse_io_call_name(i);
+    return ((i) < 0 || (i) >= ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->nio ? "" : ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->io_names[i]);
 }
 }
 
@@ -967,7 +970,7 @@ impl PuTables {
     pub static int io_call_unit(int i)
 {
     struct Parser *pparser = Parser::get();
-    return pparser->ct_parse_io_call_unit(i);
+    return ((i) < 0 || (i) >= ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->nio ? -1 : ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->io_owner[i]);
 }
 }
 
@@ -975,7 +978,7 @@ impl PuTables {
     pub static int io_call_known(int i)
 {
     struct Parser *pparser = Parser::get();
-    return pparser->ct_parse_io_call_known(i);
+    return ((i) < 0 || (i) >= ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->nio ? 0 : ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->io_known[i]);
 }
 }
 
@@ -1052,7 +1055,7 @@ int parse_entry_visible_aliases(struct Program *prog, int u,
                                               g_pe_sym->aliases()->table->gtaliases[i].path,
                                               g_pe_sym->aliases()->table->gtaliases[i].line,
                                               owner) != 0)
-            return pparser->ct_parse_fail_driver(w11_cnames_198->last_error());
+            return pparser->wire.sup->ps_fail_driver(w11_cnames_198->last_error());
     }
     return 0;
 }

@@ -916,21 +916,5 @@ struct ast_CallTemps * ct_grammar_ct_parser_calltemps(void);
 void ct_grammar_ct_parse_bind(void *, void *, void *, void *, void *);
 int ct_grammar_ct_parse_io_call_line(int);
 struct grammar_Parser * ct_grammar_Parser_get();
-void ct_grammar_Parser_ct_parse_set_path(struct grammar_Parser *, const char * path);
-int ct_grammar_Parser_ct_parse_program(struct grammar_Parser *);
-int ct_grammar_Parser_ct_parse_skip_import(struct grammar_Parser *);
-int ct_grammar_Parser_ct_parse_fail(struct grammar_Parser *, const char * msg);
-int ct_grammar_Parser_ct_parse_fail_at(struct grammar_Parser *, int line, const char * msg);
-int ct_grammar_Parser_ct_parse_fail_at_col(struct grammar_Parser *, struct source_Pos srcpos, const char * msg);
-int ct_grammar_Parser_ct_parse_fail_driver(struct grammar_Parser *, const char * msg);
-int ct_grammar_Parser_ct_parse_report(struct grammar_Parser *);
-void ct_grammar_Parser_ct_parse_set_json(struct grammar_Parser *, int on, int to_stderr, int codes);
-void ct_grammar_Parser_ct_parse_lex_next(struct grammar_Parser *);
-const char * ct_grammar_Parser_ct_parse_last_error(struct grammar_Parser *);
-void ct_grammar_Parser_ct_parse_clear_error(struct grammar_Parser *);
-int ct_grammar_Parser_ct_parse_io_call_count(struct grammar_Parser *);
-const char * ct_grammar_Parser_ct_parse_io_call_name(struct grammar_Parser *, int i);
-int ct_grammar_Parser_ct_parse_io_call_unit(struct grammar_Parser *, int i);
-int ct_grammar_Parser_ct_parse_io_call_known(struct grammar_Parser *, int i);
 
 #endif

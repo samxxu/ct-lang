@@ -21,6 +21,7 @@
 #include "AmalgamWriter.h"
 #include "Parser.h"
 #include "Mem2Writes.h"
+#include "ParseSupport.h"
 #include "Symbols.h"
 #include "Arena.h"
 #include "CallTemps.h"

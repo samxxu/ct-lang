@@ -762,14 +762,14 @@ int ct_grammar_PuImports_scan_imports(const char * from) {
     ct_lex_TokenStream_set_lstart(&grammar_g_pe_stream, 0);
     ct_lex_TokenStream_set_tokline(&grammar_g_pe_stream, 1);
     ct_lex_TokenStream_set_tok(&grammar_g_pe_stream, 0);
-    ct_grammar_Parser_ct_parse_lex_next(pparser);
+    ct_grammar_ParseSupport_ps_lex_next(pparser->wire.sup);
     for (; ; )     {
         if (ct_lex_TokenStream_peek(&grammar_g_pe_stream) == T_PP)         {
-            ct_grammar_Parser_ct_parse_lex_next(pparser);
+            ct_grammar_ParseSupport_ps_lex_next(pparser->wire.sup);
             continue;
         }
         if (((ct_lex_TokenStream_peek(&grammar_g_pe_stream) == T_ID) && ct_lex_TokenStream_tok_is(&grammar_g_pe_stream, "import")))         {
-            if (ct_grammar_Parser_ct_parse_skip_import(pparser) != 0)             {
+            if (pparser->decl->__grammar_parsedeclops_vptr->skip_import(pparser->decl) != 0)             {
                 grammar_g_pe_parse->state.scan_only = 0;
                 return (-1);
             }
@@ -886,28 +886,28 @@ int ct_grammar_PuUnit_dep_exports(struct program_Program * prog, int u) {
             if ((((*ct_ast_Arena_node(grammar_g_pe_arena, gn)).aux == 2) || (!prog->unit_table.units[dn].nsprefix[0])))             {
                 gcn = ct_source_InternNs_intern(gname);
                 if ((!gcn))                 {
-                    return ct_grammar_Parser_ct_parse_fail_driver(pparser, "out of memory");
+                    return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, "out of memory");
                 }
                 gns = "";
             }
             else             {
                 gcn = ct_source_InternNs_join(prog->unit_table.units[dn].nsprefix, gname);
                 if ((!gcn))                 {
-                    return ct_grammar_Parser_ct_parse_fail_driver(pparser, "out of memory");
+                    return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, "out of memory");
                 }
                 gl = strlen(prog->unit_table.units[dn].nsprefix);
                 gns = ct_source_InternNs_intern_len(prog->unit_table.units[dn].nsprefix, (int)(((gl > 0) ? (gl - 1) : 0)));
                 if ((!gns))                 {
-                    return ct_grammar_Parser_ct_parse_fail_driver(pparser, "out of memory");
+                    return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, "out of memory");
                 }
             }
             if ((!gcn))             {
-                return ct_grammar_Parser_ct_parse_fail_driver(pparser, "out of memory");
+                return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, "out of memory");
             }
             struct symbols_ParseCtx * w11_ctx_185 = ct_symbols_Symbols_ctx(grammar_g_pe_sym);
             struct symbols_CNameTable * w11_cnames_186 = ct_symbols_Symbols_cnames(grammar_g_pe_sym);
             if (w11_ctx_185->__symbols_declops_vptr->declare_global(w11_ctx_185, gname, (*ct_ast_Arena_node(grammar_g_pe_arena, gn)).text, gcn, gns, 1) < 0)             {
-                return ct_grammar_Parser_ct_parse_fail_driver(pparser, w11_cnames_186->__symbols_cnameops_vptr->last_error(w11_cnames_186));
+                return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, w11_cnames_186->__symbols_cnameops_vptr->last_error(w11_cnames_186));
             }
             if ((*ct_ast_Arena_node(grammar_g_pe_arena, gn)).text3[0])             {
                 struct symbols_ParseCtx * w11_ctx_187 = ct_symbols_Symbols_ctx(grammar_g_pe_sym);
@@ -917,7 +917,7 @@ int ct_grammar_PuUnit_dep_exports(struct program_Program * prog, int u) {
                     w11_scope_188->__symbols_scopecoreops_vptr->var_at(w11_scope_188, vi)->is_array = 1;
                     w11_scope_188->__symbols_scopecoreops_vptr->var_at(w11_scope_188, vi)->dims = ct_source_InternNs_intern((*ct_ast_Arena_node(grammar_g_pe_arena, gn)).text3);
                     if ((!w11_scope_188->__symbols_scopecoreops_vptr->var_at(w11_scope_188, vi)->dims))                     {
-                        return ct_grammar_Parser_ct_parse_fail_driver(pparser, "out of memory");
+                        return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, "out of memory");
                     }
                 }
             }
@@ -945,19 +945,19 @@ int ct_grammar_PuUnit_dep_exports(struct program_Program * prog, int u) {
                     cl = strlen(prog->unit_table.units[dn].nsprefix);
                     cns = ct_source_InternNs_intern_len(prog->unit_table.units[dn].nsprefix, (int)(((cl > 0) ? (cl - 1) : 0)));
                     if ((!cns))                     {
-                        return ct_grammar_Parser_ct_parse_fail_driver(pparser, "out of memory");
+                        return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, "out of memory");
                     }
                 }
                 if ((!ccn))                 {
-                    return ct_grammar_Parser_ct_parse_fail_driver(pparser, "out of memory");
+                    return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, "out of memory");
                 }
                 struct symbols_ParseCtx * w11_ctx_191 = ct_symbols_Symbols_ctx(grammar_g_pe_sym);
                 struct symbols_CNameTable * w11_cnames_192 = ct_symbols_Symbols_cnames(grammar_g_pe_sym);
                 if (w11_ctx_191->__symbols_declops_vptr->declare_const(w11_ctx_191, cmn, ccn, cns, 1) < 0)                 {
-                    return ct_grammar_Parser_ct_parse_fail_driver(pparser, w11_cnames_192->__symbols_cnameops_vptr->last_error(w11_cnames_192));
+                    return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, w11_cnames_192->__symbols_cnameops_vptr->last_error(w11_cnames_192));
                 }
                 if (w11_ctx_191->__symbols_declops_vptr->declare_const(w11_ctx_191, cmn, ccn, (*ct_ast_Arena_node(grammar_g_pe_arena, gn)).text, 1) < 0)                 {
-                    return ct_grammar_Parser_ct_parse_fail_driver(pparser, w11_cnames_192->__symbols_cnameops_vptr->last_error(w11_cnames_192));
+                    return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, w11_cnames_192->__symbols_cnameops_vptr->last_error(w11_cnames_192));
                 }
             }
         }
@@ -980,7 +980,7 @@ int ct_grammar_PuUnit_dep_exports(struct program_Program * prog, int u) {
             struct symbols_BareTable * w11_bares_18 = ct_symbols_Symbols_bares(grammar_g_pe_sym);
             struct symbols_CNameTable * w11_cnames_195 = ct_symbols_Symbols_cnames(grammar_g_pe_sym);
             if (w11_bares_18->__symbols_nameops_vptr->add_bare_type(w11_bares_18, bare, full) != 0)             {
-                return ct_grammar_Parser_ct_parse_fail_driver(pparser, w11_cnames_195->__symbols_cnameops_vptr->last_error(w11_cnames_195));
+                return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, w11_cnames_195->__symbols_cnameops_vptr->last_error(w11_cnames_195));
             }
             if (((((*ct_ast_Arena_node(grammar_g_pe_arena, gn)).kind == N_ENUM) && (((*ct_ast_Arena_node(grammar_g_pe_arena, gn)).aux & 3) == 3)) && ((*ct_ast_Arena_node(grammar_g_pe_arena, gn)).num > 0)))             {
                 struct symbols_Adt * adts;
@@ -992,7 +992,7 @@ int ct_grammar_PuUnit_dep_exports(struct program_Program * prog, int u) {
                 struct symbols_BareTable * w11_bares_19 = ct_symbols_Symbols_bares(grammar_g_pe_sym);
                 struct symbols_CNameTable * w11_cnames_196 = ct_symbols_Symbols_cnames(grammar_g_pe_sym);
                 if ((((adts && (adi >= 0)) && (adi < nadts)) && (w11_bares_19->__symbols_nameops_vptr->add_bare_type(w11_bares_19, adts[adi].name, adts[adi].full) != 0)))                 {
-                    return ct_grammar_Parser_ct_parse_fail_driver(pparser, w11_cnames_196->__symbols_cnameops_vptr->last_error(w11_cnames_196));
+                    return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, w11_cnames_196->__symbols_cnameops_vptr->last_error(w11_cnames_196));
                 }
             }
         }
@@ -1012,7 +1012,7 @@ int ct_grammar_PuUnit_dep_exports(struct program_Program * prog, int u) {
             struct symbols_BareTable * w11_bares_20 = ct_symbols_Symbols_bares(grammar_g_pe_sym);
             struct symbols_CNameTable * w11_cnames_197 = ct_symbols_Symbols_cnames(grammar_g_pe_sym);
             if (w11_bares_20->__symbols_nameops_vptr->add_bare_type(w11_bares_20, bare, full) != 0)             {
-                return ct_grammar_Parser_ct_parse_fail_driver(pparser, w11_cnames_197->__symbols_cnameops_vptr->last_error(w11_cnames_197));
+                return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, w11_cnames_197->__symbols_cnameops_vptr->last_error(w11_cnames_197));
             }
         }
     }
@@ -1105,14 +1105,14 @@ int ct_grammar_PuUnit_scan_forward_aliases(const char * path, int owner) {
             struct symbols_CNameTable * w11_cnames_199 = ct_symbols_Symbols_cnames(grammar_g_pe_sym);
             struct symbols_AliasExport * w11_alias_export_7 = ct_symbols_Symbols_aliases(grammar_g_pe_sym);
             if (w11_alias_export_7->__symbols_typealiasops_vptr->add_forward_type_alias(w11_alias_export_7, prev, path, prev2_line, owner) != 0)             {
-                return ct_grammar_Parser_ct_parse_fail_driver(pparser, w11_cnames_199->__symbols_cnameops_vptr->last_error(w11_cnames_199));
+                return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, w11_cnames_199->__symbols_cnameops_vptr->last_error(w11_cnames_199));
             }
         }
         prev2 = prev;
         prev2_line = prev_line;
         prev = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&grammar_g_pe_stream), ct_lex_TokenStream_text_len(&grammar_g_pe_stream));
         if ((!prev))         {
-            return ct_grammar_Parser_ct_parse_fail_driver(pparser, "out of memory");
+            return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, "out of memory");
         }
         prev_line = ct_lex_TokenStream_line(&grammar_g_pe_stream);
         ct_lex_TokenStream_next(&grammar_g_pe_stream);
@@ -1157,7 +1157,7 @@ int ct_grammar_PuUnit_parse_unit(const char * path, const struct grammar_ParseUn
     {
         int prev_atomic = ct_symbols_Symbols_fns(grammar_g_pe_sym)->atomic_used;
         ct_symbols_Symbols_fns(grammar_g_pe_sym)->atomic_used = 0;
-        un->prog = ct_grammar_Parser_ct_parse_program(pparser);
+        un->prog = pparser->__grammar_parseops_vptr->parse_program(pparser);
         un->atomic_used = ct_symbols_Symbols_fns(grammar_g_pe_sym)->atomic_used;
         ct_symbols_Symbols_fns(grammar_g_pe_sym)->atomic_used = (prev_atomic || un->atomic_used);
     }
@@ -1189,18 +1189,18 @@ int ct_grammar_PuUnit_finish_unit(struct program_Program * out_program, int u) {
     struct symbols_CNameTable * w11_cnames_200 = ct_symbols_Symbols_cnames(grammar_g_pe_sym);
     struct symbols_AliasExport * w11_alias_export_8 = ct_symbols_Symbols_aliases(grammar_g_pe_sym);
     if (w11_alias_export_8->__symbols_typealiasops_vptr->resolve_exported_type_aliases(w11_alias_export_8, u) != 0)     {
-        return ct_grammar_Parser_ct_parse_fail_driver(pparser, w11_cnames_200->__symbols_cnameops_vptr->last_error(w11_cnames_200));
+        return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, w11_cnames_200->__symbols_cnameops_vptr->last_error(w11_cnames_200));
     }
     un->fn_end = ct_symbols_Symbols_fns(grammar_g_pe_sym)->nfunc;
     un->tr_end = ct_symbols_Symbols_adt(grammar_g_pe_sym)->ntraits;
     un->call_end = grammar_g_pe_parse->tables.ncalls;
     un->ns = ct_source_InternNs_intern(grammar_g_pe_parse->tables.ns_decl);
     if ((!un->ns))     {
-        return ct_grammar_Parser_ct_parse_fail_driver(pparser, "out of memory");
+        return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, "out of memory");
     }
     un->nsprefix = ct_source_InternNs_intern(ct_symbols_Symbols_scope(grammar_g_pe_sym)->ns);
     if ((!un->nsprefix))     {
-        return ct_grammar_Parser_ct_parse_fail_driver(pparser, "out of memory");
+        return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, "out of memory");
     }
     return 0;
 }
@@ -1251,84 +1251,87 @@ void ct_grammar_PuUnit_mark_func_base() {
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:877 */
 int ct_grammar_PuFail_report() {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
-    return ct_grammar_Parser_ct_parse_report(pparser);
+    return ct_grammar_ParseSupport_ps_report(pparser->wire.sup);
 }
 
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:885 */
 int ct_grammar_PuFail_fail_driver(const char * msg) {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
-    return ct_grammar_Parser_ct_parse_fail_driver(pparser, msg);
+    return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, msg);
 }
 
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:893 */
 int ct_grammar_PuFail_fail_at_col(struct source_Pos srcpos, const char * msg) {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
-    return ct_grammar_Parser_ct_parse_fail_at_col(pparser, srcpos, msg);
+    return ct_grammar_ParseSupport_ps_fail_at_col(pparser->wire.sup, srcpos, msg);
 }
 
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:901 */
 void ct_grammar_PuFail_set_json(int on, int to_stderr, int codes) {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
     ct_grammar_PuCfg_init();
-    ct_grammar_Parser_ct_parse_set_json(pparser, on, to_stderr, codes);
+    pparser->wire.sup->diag.diag_json = on;
+    pparser->wire.sup->diag.diag_json_stderr = to_stderr;
+    pparser->wire.sup->diag.diag_codes = codes;
 }
 
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:910 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:912 */
 void ct_grammar_PuFail_clear_error() {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
     ct_grammar_PuCfg_init();
-    ct_grammar_Parser_ct_parse_clear_error(pparser);
+    pparser->wire.sup->diag.errmsg = "";
+    pparser->wire.sup->diag.errfile[0] = 0;
 }
 
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:919 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:922 */
 int ct_grammar_PuTables_map_count() {
     ct_grammar_PuCfg_init();
     return grammar_g_pe_parse->tables.nmaps;
 }
 
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:927 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:930 */
 struct program_MapTable * ct_grammar_PuTables_map_at(int i) {
     ct_grammar_PuCfg_init();
     return (&grammar_g_pe_parse->tables.maps[i]);
 }
 
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:935 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:938 */
 int ct_grammar_PuTables_call_count() {
     ct_grammar_PuCfg_init();
     return grammar_g_pe_parse->tables.ncalls;
 }
 
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:943 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:946 */
 struct program_Call * ct_grammar_PuTables_call_at(int i) {
     ct_grammar_PuCfg_init();
     return (&grammar_g_pe_parse->tables.calls[i]);
 }
 
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:951 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:954 */
 int ct_grammar_PuTables_io_call_count() {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
-    return ct_grammar_Parser_ct_parse_io_call_count(pparser);
+    return ct_grammar_ExprCoreNs_expr_call_site(pparser->wire.ex->slices.call_check)->nio;
 }
 
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:959 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:962 */
 const char * ct_grammar_PuTables_io_call_name(int i) {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
-    return ct_grammar_Parser_ct_parse_io_call_name(pparser, i);
+    return (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(pparser->wire.ex->slices.call_check)->nio)) ? "" : ct_grammar_ExprCoreNs_expr_call_site(pparser->wire.ex->slices.call_check)->io_names[i]);
 }
 
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:967 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:970 */
 int ct_grammar_PuTables_io_call_unit(int i) {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
-    return ct_grammar_Parser_ct_parse_io_call_unit(pparser, i);
+    return (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(pparser->wire.ex->slices.call_check)->nio)) ? (-1) : ct_grammar_ExprCoreNs_expr_call_site(pparser->wire.ex->slices.call_check)->io_owner[i]);
 }
 
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:975 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:978 */
 int ct_grammar_PuTables_io_call_known(int i) {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
-    return ct_grammar_Parser_ct_parse_io_call_known(pparser, i);
+    return (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(pparser->wire.ex->slices.call_check)->nio)) ? 0 : ct_grammar_ExprCoreNs_expr_call_site(pparser->wire.ex->slices.call_check)->io_known[i]);
 }
 
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:983 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:986 */
 int ct_grammar_PuTables_io_call_line(int i) {
     return ct_grammar_ct_parse_io_call_line(i);
 }
@@ -1490,7 +1493,7 @@ static __attribute__((unused)) int ct_cname_scan(const char * src, int len) {
     grammar_g_ct_cname_len = len;
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:1035 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:1038 */
 int ct_grammar_parse_entry_visible_aliases(struct program_Program * prog, int u, int (*reaches)(void *, int, int), void * env) {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
     (void)(prog);
@@ -1510,7 +1513,7 @@ int ct_grammar_parse_entry_visible_aliases(struct program_Program * prog, int u,
         struct symbols_CNameTable * w11_cnames_198 = ct_symbols_Symbols_cnames(grammar_g_pe_sym);
         struct symbols_AliasExport * w11_alias_export_6 = ct_symbols_Symbols_aliases(grammar_g_pe_sym);
         if (w11_alias_export_6->__symbols_typealiasops_vptr->add_visible_type_alias(w11_alias_export_6, ct_symbols_Symbols_aliases(grammar_g_pe_sym)->table->gtaliases[i].name, ct_symbols_Symbols_aliases(grammar_g_pe_sym)->table->gtaliases[i].target, ct_symbols_Symbols_aliases(grammar_g_pe_sym)->table->gtaliases[i].path, ct_symbols_Symbols_aliases(grammar_g_pe_sym)->table->gtaliases[i].line, owner) != 0)         {
-            return ct_grammar_Parser_ct_parse_fail_driver(pparser, w11_cnames_198->__symbols_cnameops_vptr->last_error(w11_cnames_198));
+            return ct_grammar_ParseSupport_ps_fail_driver(pparser->wire.sup, w11_cnames_198->__symbols_cnameops_vptr->last_error(w11_cnames_198));
         }
     }
     return 0;
