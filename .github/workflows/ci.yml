@@ -147,6 +147,12 @@ jobs:
           # SH-125 F1: the tarball must be usable where it is unpacked -- the
           # built-in layer travels with it and `ct` finds it from its own path.
           sh selfhost/check-dist-install.sh /tmp/ct-dist/ct-linux-x64.tar.gz --require
+      # CI-22 gap: Q-9 smoke builds WITHOUT SOURCE_DATE_EPOCH, so the GNU
+      # deterministic packaging branch only runs at release time. Gate it on
+      # every push here (uname=Linux activates the fixture's double-build
+      # byte-compare; the macOS gates job only sees structural assertions).
+      - name: determinism gate (CI-22, GNU tar branch)
+        run: sh test/gates/ci22_release_negative.sh
 
       # SH-125: an install has to hand back a working compiler -- including the
       # built-in layer (String / Vec / ...) -- from a clean `git archive` copy,
