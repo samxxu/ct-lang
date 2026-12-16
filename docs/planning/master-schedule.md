@@ -80,6 +80,7 @@
 | 12-17～19 | **test-only 并行线**（D-20 提前）：~~SH-181 余项夹具~~ ✅ **已核实无具体工作**（`94325df6c`：六夹具形态未变、仓内 6 红是环境合同的正确拒绝、护栏已在 `check-ast.sh` 两处注册；**余项为零**——§5 记的「`lang32_r2` 1 项 FAIL」经更正为**裸二进制调用假象**，包装件下六夹具全 PASS；REV 已落定 `status: rejected`，不 bump）+ ~~TEST-34 TSan 负例~~ ✅ **接线完成**（`fb871448f`：13e 块接入 `check-all` + 传入 `CT_AST_KEEP` + 接线负例 8 检 + 修掉「给了不可执行编译器却 skip」的 fail-open）；`status` 归 REV/REQ（见 [TEST-34](../../issues/testing/test34-tsan-thread-negative.md)） | DEV（test 线并行） |
 | 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23 复核、SH-181 裁定；~~DOC-118 处置~~ ✅ 已收口（`067a9fe97`）；SH-193 验收复核 ✅ verified（`afafee2ef`）；**SH-194 / TEST-34 接线复核** ✅ 已出（`e49b9098f`） | REV/REQ/EDITOR |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行） | DEV/AN |
+| 12-26～12-31 | **REQ-HW-020 P0 bring-up**（test/硬件线并行，D-103/D-26）：clone pico-sdk → `--emit-c` 产物 + Pico SDK 厂商构建 → UART/GPIO/状态机上板跑通；证据 = USB 串口原始字节（对照 T22-S 同款 `od -c` 口径）；烧录需 USER 按 BOOTSEL 配合一次 | DEV（硬件线） |
 | 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；急件包插头部顺延口径，PH-8 收口后开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致） | DEV |
 
 ### 5.2 新排窗口（2027-01-01 起；**2026-12-13 压缩版**——M2 前移，链条整体前移约 2 周，OO S2 提前至 02-23）
