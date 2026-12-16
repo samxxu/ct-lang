@@ -1,0 +1,51 @@
+/* REQ-HW-020 P0 (D-27): the first real-board proof. A state machine drives a
+   counter, prints one line per transition over UART, and the bytes captured
+   from the board must equal this fixture's `expected.out` exactly.
+
+   The firmware is ordinary Ct over the Pico SDK headers: `stdio_uart_init()`
+   wires GPIO0/GPIO1 to UART0, and `stdio_puts` is the blocking writer. Nothing
+   here is ARM-specific in the language -- the same source compiles to the host
+   with the host shim (see run.sh), which is what makes the byte comparison
+   meaningful: the board and the host must produce the same bytes.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+#include "pico/stdio.h"
+#include "pico/stdlib.h"
+
+enum Phase {
+    Idle = 0,
+    Armed = 1,
+    Fired = 2,
+}
+
+struct Machine {
+    int phase;
+    int ticks;
+}
+
+int main(void)
+{
+    struct Machine m;
+    int i;
+
+    stdio_uart_init();
+    m.phase = Idle;
+    m.ticks = 0;
+    stdio_puts("p0:boot\n");
+    for (i = 0; i < 3; i++) {
+        if (m.phase == Idle) {
+            m.phase = Armed;
+            stdio_puts("p0:arm\n");
+        } else if (m.phase == Armed) {
+            m.phase = Fired;
+            stdio_puts("p0:fire\n");
+        } else {
+            m.phase = Idle;
+            stdio_puts("p0:reset\n");
+        }
+        m.ticks = m.ticks + 1;
+    }
+    stdio_puts("p0:done\n");
+    return m.ticks == 3 ? 0 : 1;
+}

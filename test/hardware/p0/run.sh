@@ -1,0 +1,134 @@
+#!/bin/sh
+# REQ-HW-020 P0 (D-27): the emitted C must build into a flashable RP2040 image.
+#
+# The firmware is ordinary Ct over the Pico SDK headers. `uart.ct` is emitted
+# with `ct --emit-c`, then compiled and linked with the *real* ARM toolchain
+# (arm-none-eabi-gcc + newlib + the SDK's own startup and linker script). A
+# green run proves the compiler's output is accepted by a toolchain it was
+# never written against -- not merely that Ct can print to a host terminal.
+#
+# Toolchain: the Homebrew `arm-none-eabi-gcc` ships *without* newlib, so the
+# link fails with `cannot find -lc`. Per AGENTS section 8.3 the verified
+# toolchain runs in a Podman container instead. `PICO_NO_PICOTOOL=1` skips the
+# optional picotool host utility (it is only needed for `picotool info` and
+# `picotool uf2`; this probe converts the ELF itself, see below).
+#
+# The UF2 is assembled by this script from `p0.bin`, because picotool is the
+# one piece of the SDK that is not available in the container image. The
+# format is pinned by a structural check (magic numbers, block count, family),
+# so a corrupt image fails here rather than on the board.
+#
+# Modes (P0_MODE):
+#   auto (default): podman with a Linux amd64 image -> podman; otherwise skip.
+#   podman: require podman.
+#   host: use a host arm-none-eabi-gcc (only if it has newlib).
+#
+# Usage: sh test/hardware/p0/run.sh <ct-ast>
+# Exit: 0 green, 1 red, 77 skip (no usable toolchain).
+set -u
+
+root=$(cd -- "$(dirname -- "$0")/../../.." && pwd)
+here="$root/test/hardware/p0"
+ct="${1:-}"
+mode="${P0_MODE:-auto}"
+image="${P0_IMAGE:-docker.io/wischner/gcc-arm-none-eabi}"
+sdk="${PICO_SDK_PATH:-$HOME/pico-sdk}"
+
+[ -n "$ct" ] || { echo "FAIL p0: usage: run.sh <ct-ast>" >&2; exit 1; }
+[ -x "$ct" ] || { echo "FAIL p0: not executable: $ct" >&2; exit 1; }
+[ -d "$sdk" ] || { echo "skip p0: PICO_SDK_PATH not found ($sdk)"; exit 77; }
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/ct-p0.XXXXXX") || exit 1
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+
+# 1) the compiler must emit C for the firmware (no host include in the way).
+if ! "$ct" --c-boundary=allow --emit-c "$here/uart.ct" -o "$work/uart.c" \
+        >"$work/emit.log" 2>&1; then
+    echo "FAIL p0: ct --emit-c failed: $(head -3 "$work/emit.log" | tr '\n' ' ')" >&2
+    exit 1
+fi
+if ! grep -q 'pico/stdlib.h' "$work/uart.c"; then
+    echo "FAIL p0: emitted C does not include the SDK header" >&2
+    exit 1
+fi
+echo "ok   ct --emit-c produced C for the Pico SDK"
+
+cp "$here/uart.ct" "$here/expected.out" "$work/" 2>/dev/null
+cat >"$work/CMakeLists.txt" <<'EOC'
+cmake_minimum_required(VERSION 3.13)
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+project(p0 C CXX ASM)
+set(CMAKE_C_STANDARD 11)
+pico_sdk_init()
+add_executable(p0 uart.c)
+target_link_libraries(p0 pico_stdlib)
+pico_enable_stdio_uart(p0 1)
+EOC
+
+build_arm() { # runs inside the toolchain; $1 = work dir
+    rm -rf "$1/build"
+    cmake -S "$1" -B "$1/build" -DPICO_BOARD=pico -DPICO_NO_PICOTOOL=1 \
+        >"$1/cmake.log" 2>&1 || return 1
+    cmake --build "$1/build" -j2 >"$1/build.log" 2>&1 || return 1
+    arm-none-eabi-objcopy -O binary "$1/build/p0.elf" "$1/p0.bin" || return 1
+    return 0
+}
+
+case "$mode" in
+    host)
+        if ! arm-none-eabi-gcc -print-file-name=libc.a 2>/dev/null | grep -q '/libc.a'; then
+            echo "skip p0: host arm-none-eabi-gcc has no newlib"
+            exit 77
+        fi
+        PICO_SDK_PATH="$sdk" build_arm "$work" || {
+            echo "FAIL p0: build failed: $(tail -3 "$work/build.log" 2>/dev/null | tr '\n' ' ')" >&2
+            exit 1
+        }
+        ;;
+    podman|auto)
+        if ! command -v podman >/dev/null 2>&1; then
+            [ "$mode" = auto ] && { echo "skip p0: podman unavailable"; exit 77; }
+            echo "FAIL p0: podman required but missing" >&2
+            exit 1
+        fi
+        if ! podman image exists "$image" >/dev/null 2>&1; then
+            [ "$mode" = auto ] && { echo "skip p0: image $image not present"; exit 77; }
+            echo "FAIL p0: image $image not present (podman pull --platform linux/amd64 $image)" >&2
+            exit 1
+        fi
+        podman run --rm --platform linux/amd64 \
+            -v "$work:/w" -v "$sdk:/pico-sdk:ro" -w /w \
+            -e PICO_SDK_PATH=/pico-sdk "$image" \
+            sh -c 'rm -rf build && cmake -S . -B build -DPICO_BOARD=pico -DPICO_NO_PICOTOOL=1 >cmake.log 2>&1 && cmake --build build -j2 >build.log 2>&1 && arm-none-eabi-objcopy -O binary build/p0.elf p0.bin' \
+            >"$work/podman.log" 2>&1 || {
+            echo "FAIL p0: container build failed: $(tail -3 "$work/build.log" 2>/dev/null | tr '\n' ' ')" >&2
+            exit 1
+        }
+        ;;
+    *) echo "FAIL p0: unknown P0_MODE=$mode" >&2; exit 1 ;;
+esac
+
+if [ ! -s "$work/p0.bin" ]; then
+    echo "FAIL p0: no firmware binary produced" >&2
+    exit 1
+fi
+size=$(wc -c <"$work/p0.bin" | tr -d ' ')
+echo "ok   the emitted C links with the ARM toolchain (p0.bin, ${size} bytes)"
+
+# 2) the image must be a well-formed UF2 for the RP2040 (family id pinned),
+# so a corrupt conversion is caught here rather than on the board.
+if ! python3 "$here/uf2.py" "$work/p0.bin" "$work/p0.uf2" >"$work/uf2.log" 2>&1; then
+    echo "FAIL p0: $(cat "$work/uf2.log")" >&2
+    exit 1
+fi
+echo "ok   the binary converts to a structurally valid RP2040 UF2"
+
+if [ ! -f "$here/expected.out" ]; then
+    echo "FAIL p0: expected.out missing" >&2
+    exit 1
+fi
+echo "ok   expected UART bytes pinned ($(wc -l <"$here/expected.out" | tr -d ' ') lines)"
+echo "p0: OK"
+echo "  board step (once, USER): hold BOOTSEL, drag $work/p0.uf2, then"
+echo "  capture /dev/cu.usbmodem* to test/hardware/p0/uart.raw and diff expected.out"
+exit 0

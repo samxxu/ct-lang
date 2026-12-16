@@ -1,0 +1,74 @@
+# test/hardware/p0 — REQ-HW-020 P0 工具链侧
+
+> 中文 · REQ-HW-020 P0（[D-27](../../../docs/planning/task-dispatch-2026-12-13.md)）
+
+## 这一层证明什么、不证明什么
+
+**证明**：Ct 源经 `ct --emit-c` 产出的 C，能被**真实的 ARM 工具链**（`arm-none-eabi-gcc`
++ newlib + Pico SDK 的启动代码与链接脚本）完整编译并链接成 RP2040 镜像，且该镜像可转成
+结构合法的 UF2。即编译器输出对一条它从未针对过的工具链是**可用的**。
+
+**不证明**：固件在真板上跑出正确字节。那需要一次 BOOTSEL 烧录 + 串口抓取，见下面「板上一步」。
+
+## 运行
+
+```sh
+sh test/hardware/p0/run.sh <ct-ast>
+# 0 绿 / 1 红 / 77 skip（无可用工具链）
+```
+
+四道检查：
+
+1. `ct --emit-c` 能为 `uart.ct` 产出 C，且含 `pico/stdlib.h`；
+2. 该 C 经 ARM 工具链编译链接，产出 `p0.bin`；
+3. `p0.bin` 转成**结构合法**的 RP2040 UF2（魔数、块数、family id、地址、尾魔数逐项校验）；
+4. `expected.out` 已固定（5 行）。
+
+## 工具链
+
+Homebrew 的 `arm-none-eabi-gcc` **不含 newlib**，链接会报 `cannot find -lc`。
+按 AGENTS §8.3，验证用的工具链跑在 Podman 容器里：
+
+```sh
+podman pull --platform linux/amd64 docker.io/wischner/gcc-arm-none-eabi
+```
+
+容器内是 `arm-none-eabi-gcc 10.3.1` + newlib + cmake。`PICO_NO_PICOTOOL=1` 跳过
+picotool（它只是 `picotool info` / `picotool uf2` 用；本夹具自行打包 UF2）。
+
+`P0_MODE=host` 只在宿主工具链带 newlib 时可用；`P0_MODE=podman` 强制用容器。
+
+## UF2 由本夹具自行打包
+
+容器镜像不含 picotool，所以 `uf2.py` 把 ELF 转出的 `p0.bin` 打成 UF2。
+打包不是「尽力而为」：`uf2.py` 写完会**回读并逐块校验**（16 个头部字段 + 尾魔数 +
+无尾随字节），任何一处不符即失败——坏镜像在这里红，而不是在板上。
+
+## 板上一步（USER，一次）
+
+```sh
+# 1. 按住 BOOTSEL 插入板子，拖入 run.sh 末尾打印的 p0.uf2 路径
+# 2. 抓串口：
+cat /dev/cu.usbmodem* > test/hardware/p0/uart.raw
+# 3. 比对：
+diff test/hardware/p0/expected.out test/hardware/p0/uart.raw
+```
+
+`differences` 为空即 P0 真板验收通过。累计上板次数按 D-28 ≤3 次。
+
+## 固件做了什么
+
+`uart.ct` 是一个三态状态机（`Idle → Armed → Fired → Idle`），每步打印一行，共 5 行：
+
+```text
+p0:boot
+p0:arm
+p0:fire
+p0:reset
+p0:done
+```
+
+选状态机而非「hello world」，是因为它让每行都由**不同的控制流分支**产生：
+任何一处 lowering 走错，字节序列就对不上，而不仅是少打印一行。
+
+- 夹具：DEV（2026-12-17，本会话席位）
