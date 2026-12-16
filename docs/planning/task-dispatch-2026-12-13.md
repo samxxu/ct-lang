@@ -36,6 +36,7 @@
 | **D-25** | **悬空清扫补漏 + §3 刷新（2026-12-16 USER"可以"批准）**：①发现 D-24 盲区——状态行非加粗格式（`\| 状态 \| open \|`）的卡漏检：**SH-199/200/202/203/205/206 六卡仍挂"S7 后队列"**（S7 已 12-16 收口）；②归置：六卡→**M1/M2 批间空隙随批清，余量随 SH-195 窗（03-09～04-24）**（SH-199/200 系 D-16 归置的卡面同步；202/203/205/206 比照同先例，USER 批准）；③§3 刷新：移除已排期行（SH-190/191/192/195、LANG-66/69）与已拒绝行（SH-181 rejected），登记 tools 改进项（issue_ledger 认非加粗状态行，随批清不占号）；④M3–M6 行补注：M0 定标已落地，签收在 REV 12-18～24 窗，M6 随签收一并定。**至此含非加粗格式卡在内，台账零悬空** | §3 未排期全景（重写）+ 6 卡窗口行（2026-12-16） |
 | **D-26** | **H0 板卡冻结 + 硬件到货处置（[D-103](../decisions/D-103.md)，2026-12-16）**：USER 已购 RP2040 Pico + 在库 ESP32（Xtensa 不覆盖）——**H0 冻结 = RP2040 Pico**（Pico SDK + `arm-none-eabi-gcc` + UF2），**REQ-HW-020 参考工程解除 H0 依赖、进入可执行**：P0 = UART/GPIO/状态机板上跑通，P1 = ISR + DMA 通道过 A1–A10 + 生成 C 与手写 C 体积/周期/栈对比；窗口 = **今晚 12-16 clone + 工具链侧打通 → 12-17 正式 P0 → 12-18 verified**（源码线 PH-8 刚收口、M1 未启动，空窗 8 天，硬件线全力推进；test-only 并行；烧录 USER 仅需按 BOOTSEL 拖文件一次）；随 REQ-HW-021 构建集成同批；**TEST-22 T22-H 保持 deferred**（非 STM32F4 等价板，不移植 scope；可选补购 Discovery ¥100～150 原样收口） | [D-103](../decisions/D-103.md) · [hardware-readiness](hardware-readiness-requirements.md) §在库硬件 · [TEST-22](../../issues/testing/test22-dma-real-transfer-hardware-gated.md) 处置段 |
 | **D-27** | **Pico REQ-HW-020 P0 今晚启动指令（v1.8.0 刚收口 + USER 板子整晚插着 BOOTSEL）**：DEV clone pico-sdk + blinky 工具链侧打通 → 明天 12-17 正式 P0（具体 checklist + USER 配合见下方补充段） | 板卡健康已验证（BOOTSEL v3.0，INFO_UF2.TXT） · selfhost 源码线 12-17～24 空窗 |
+| **D-28** | **排期再优化 + 真板夹具非常规化（2026-12-16 USER 裁定）**：①**夹具纪律**——真板夹具非常规夹具：仅一次性 bring-up 验收（累计上板 ≤3 次），P0/P1 固件逻辑验收后以 Renode 等价 Cortex-M 模型复刻进 CI 常规回归，此后一切回归容器/模拟器内跑，**无需插线插板**；分歧时真板仅仲裁抽检（[hardware-readiness](hardware-readiness-requirements.md) 执行口径段）；②**空窗利用**——SH-202/203/205/206（pass-3 P2）从 M1/M2 批间**提前至 12-17～24 源码线空窗随批清**，M1/M2 压力减小；SH-190/191/192 原窗不动 | 4 卡窗口行 + master-schedule §5.1 空窗行（12-16） |
 
 > **D-27 补充段（v1.8.0 收口加速版）**：v1-PH-8 已于 12-16 收口（commit `25584831b`，tag `v1.8.0` + Release 对象 + 资产五件套），selfhost 源码线自 12-17 起空窗 8 天（至 M1 四卡 12-25 启动）——硬件线**全力推进**，不占 selfhost 单写者纪律。USER 已将 RP2040 Pico 整晚插着 BOOTSEL 模式，**DEVs 立即执行**：
 >
@@ -52,6 +53,8 @@
 > 4. REQ-HW-020 P0 verified（12-18），REQ-HW-021 构建集成随批
 >
 > **USER 配合仅此一次**：DEV 出正式 uf2 后通知 → 按 BOOTSEL 拖文件 → 结束。ESP32/STM32 补购另行处理，到板后 D-103 冻结条款更新。
+>
+> **D-28 夹具纪律（USER 2026-12-16）**：真板夹具**不是常规夹具**——本次 bring-up 验收（blinky + 正式 P0 + 一次抽检，累计 ≤3 次上板）做完即封存；P0/P1 固件逻辑以 Renode 等价 Cortex-M 模型复刻为常规回归夹具进 CI（同 TEST-20/21/22-S 口径），此后一切回归都在容器/模拟器里跑，无需插线插板。
 
 ## §2 已排期任务全景
 
@@ -64,7 +67,7 @@
 | S3 收口后、S4 开工前 | SH-182 修复小窗（D-4） | [SH-182](../../issues/selfhost/sh182-method-resolution-limits.md) |
 | ~~12-15～17~~ | ~~CI-22/23 修复 + 负例（D-5）~~ ✅ 已交付（`de60e32cf`，v1.7.15 Release 实证） | CI-22/CI-23 |
 | ~~12-16～24~~ | ~~v1-PH-8 LANG-73 编译器支持面~~ ✅ **已收口**（commit `25584831b`，tag `v1.8.0` + Release 对象 + 资产五件套，比原定 12-24 提前 8 天；S0 红证 + S1 形态硬错 + S2 OO 门禁子节灰度 + S3 收口四阶段全过） | [phase 卡](../phases/v1-PH-8/card.md) |
-| 12-17～24 | **selfhost 源码线空窗**（PH-8 收口 → M1 启动前）——硬件线全力推进 REQ-HW-020 P0，可穿插 SH-190/191/192/202/203/205/206 随批清 | — |
+| 12-17～24 | **源码线空窗利用**（PH-8 收口 → M1 启动前）：pass-3 P2 缺陷包 SH-202/203/205/206 随批清（D-28 提前）+ 硬件线并行 REQ-HW-020 P0 | SH-202/203/205/206 |
 | 12-25～01-02 | **MEM-OWN M1 四卡**（PH-8 已收口，如期开工；急件包插头部顺延；SH-165/166 + SH-155 残留） | SH-165/166/155 |
 | 01-01～12 | **MEM-OWN M2**：首项 [LANG-72](../../issues/lang/lang-72-question-owning-payload-overretain.md)，其后 Rc 布局别名 / OOM 语义 | LANG-72 |
 | 01-13～16 | **审计快赢包（扩容，D-10 + D-19）**：SH-183（Cache `" A0"`）、SH-188（push 上限）、SH-184（realpath）、SH-185（banner）、SH-186（rtag）、SH-187（ferror）+ SH-196（TypeInitRewrite 下溢）、SH-197（包管理加固）、SH-198（SEC-09 harness）+ **SH-201**（Map int 溢出，撞车修正并入，硬前置 SH-188 同包先清） | [D-094](../decisions/D-094.md) + [D-10] |

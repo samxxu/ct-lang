@@ -78,11 +78,11 @@
 | 12-16 | ~~v1-PH-8 LANG-73 编译器支持面~~ ✅ **已收口**（commit `25584831b`，tag `v1.8.0` + Release 对象 + 资产五件套；S0/S1/S2/S3 四阶段全过，比原定 12-24 提前 8 天，DEV 守纪律） | DEV |
 | 12-17～19 | ~~tools 三线~~ ✅ **全部交付**：~~SH-177~~ ✅ `a8b802b87` / ~~SH-208~~ ✅ `216d9960a` / ~~SH-194~~ ✅ 修红 `0f8502219` + 接线 `efb814bab`；棘轮基线重 pin 191151（D-23）；窗口空出让硬件线 | DEV（`tools/` 线并行） |
 | 12-17～19 | ~~test-only 并行线~~ ✅ **全部闭环**：~~SH-181~~ ✅ REV rejected（`a9132751c`）+ ~~TEST-34~~ ✅ 接线 `fb871448f`；status 归 REV/REQ，同批签收 | DEV（test 线并行） |
-| 12-17～24 | **selfhost 源码线空窗**（PH-8 收口 → M1 启动前）——硬件线全力推进 REQ-HW-020 P0 + 可穿插 SH-190/191/192/202/203/205/206 随批清 | — |
-| 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23 复核、SH-181/194/TEST-34 签收；~~DOC-118~~ ✅ `067a9fe97` / ~~SH-193~~ ✅ verified `afafee2ef` | REV/REQ/EDITOR |
+| 12-17～24 | **selfhost 源码线空窗利用**（PH-8 收口 → M1 启动前）：源码线排 pass-3 P2 缺陷包 **SH-202/203/205/206 随批清**（D-28 提前，原 M1/M2 批间作废，M1/M2 压力减小）+ 硬件线并行全力推进 REQ-HW-020 P0；SH-190/191/192 维持原窗不动 | DEV（源码 + 硬件双线） |
+| 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23 复核；~~SH-181~~ ✅ rejected `a9132751c`、~~SH-194~~ ✅ **verified**（注入必红 + 接线 6 检）、~~TEST-34~~ ✅ **verified**（TSan 实跑 + 接线 8 检 + fail-open 消除）；~~DOC-118~~ ✅ `067a9fe97` / ~~SH-193~~ ✅ verified `afafee2ef` | REV/REQ/EDITOR |
 | **12-16（今晚）** | **REQ-HW-020 P0 工具链侧打通**（硬件线立即启动，D-27 加速）：DEV clone pico-sdk → submodule → blinky 编译 → 烧录验证亮灯（**板子用户已整晚插着**，不需等待）；USER 仅在出 uf2 后按 BOOTSEL 拖文件一次 | DEV（硬件线，不占 selfhost 单写者） |
 | **12-17** | **REQ-HW-020 P0 正式验收**：`ct` `--emit-c` 产物 + Pico SDK CMake 构建 → UART/GPIO/状态机固件 uf2 → USER 按 BOOTSEL 烧录 → DEV 从 `/dev/cu.usbmodem*` 抓串口原始字节 → 证据落 `test/hardware/p0/uart.raw`（`od -c` 口径，同 T22-S） | DEV（硬件线） + USER（1 次 BOOTSEL 拖文件） |
-| 12-18 | REQ-HW-020 P0 verified；REQ-HW-021 构建集成随批 | REV/DEV |
+| 12-18 | REQ-HW-020 P0 verified；REQ-HW-021 构建集成随批。**真板夹具非常规化**（D-28，USER 裁定）：P0/P1 验收后固件逻辑以 Renode 等价 Cortex-M 模型复刻进 CI 常规回归，此后不再插板；真板仅留一次性仲裁抽检（累计 ≤3 次） | REV/DEV |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行） | DEV/AN |
 | 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；PH-8 已收口，如期开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致） | DEV |
 
