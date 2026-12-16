@@ -304,3 +304,63 @@ $ git log --oneline b2a9b66f2..HEAD | grep -c 'S6-01\|去前缀'
 本段只登记事实，不改 golden、不改门禁强度（DEV 不代做 REV/REQ 的裁定）。
 
 - 复核：DEV（2026-12-16，本会话席位）
+
+## 复核补充（DEV，2026-12-16，全量差异读完后的更正）
+
+上文 §复核记录初稿只描述了 diff 的**前 12 行**（`check-codegen-quality.sh:386`
+用 `head -n 12` 截断），据此写成「差异只是结构体改名」。**该描述不完整**，
+读完完整 diff 后更正如下。
+
+### 1 差异规模远大于两处改名
+
+```console
+$ wc -l test/goldens/codegen/greeter.c  /tmp/ge/greeter.c
+     227 test/goldens/codegen/greeter.c
+    1414 /tmp/ge/greeter.c
+```
+
+golden 227 行、实测 1414 行，**差 1187 行**。主要内容：golden 里内建层把
+`ct_Str_*` / `ct_String_*` 的声明与**大段实现**直接内联在单文件产物中，而实测产物
+把这些移到后面（且 `ct_str_len` 等 helper 从「无」变为「有定义」）：
+
+```console
+$ grep -c "static __attribute__((unused)) inline int ct_str_len" \
+      test/goldens/codegen/greeter.c /tmp/ge/greeter.c
+test/goldens/codegen/greeter.c:0
+/tmp/ge/greeter.c:1
+```
+
+### 2 但实测产物是**自洽且正确**的，不是回归
+
+```console
+$ cc -std=c11 /tmp/ge/greeter.c -o app && ./app
+Hello, I'm Tom, age 36
+Hello Jerry, I'm Tom                 # rc=0，输出正确
+$ bash selfhost/check-codegen-quality.sh <ct-ast>
+PASS G1-T1 (0 warnings on 15 corpora)
+PASS G1-T2 (every count <= baseline)
+PASS G2 greeter/T: 7 <= baseline 58   # 全局符号比 baseline 还少
+PASS G3 (two directories, byte-identical after path normalisation)
+FAIL golden greeter / FAIL golden match_adt / PASS golden functor
+```
+
+G1–G4 全 PASS，只有两个 golden 陈旧；`functor`（31 行、不含内建层）仍 PASS，
+进一步印证差异集中在**内建层发射形态**这一面。
+
+### 3 根源：S6-01 去前缀批触动了 emit 侧，golden 未跟随
+
+`golden` 停在 `b2a9b66f2`（2026-12-11），其后有 27 个「去前缀」提交，其中
+`b7f2ff49a` / `c574a4bb3` / `962c4d648` 等直接改 `emit/EmitterCore.h.ct`。
+即：**内建层的发射形态随 OO 去前缀改变，而 golden 没重生成**。
+
+### 4 结论（比初稿更明确）
+
+- 不是编译器回归：新产物编译、运行、G1–G4 全过，且全局符号**减少**（7 ≤ 58）；
+- 是 **golden 陈旧**，需按 §1 第 7 条「人工看 diff」后重生成；
+- 但「内建层由内联改为后续外置」是否为**预期语义**，须由 REV/REQ 确认后才可
+  `--update-goldens`——**DEV 不自行判定发射形态是否符合预期**，故仍未重生成。
+
+**处置建议不变**（①重生成并审 diff / ②改硬须走 decision），但 §1 的「两处改名」
+表述作废，以本节为准。
+
+- 复核：DEV（2026-12-16，本会话席位）
