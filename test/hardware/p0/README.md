@@ -80,3 +80,46 @@ p0:done
 任何一处 lowering 走错，字节序列就对不上，而不仅是少打印一行。
 
 - 夹具：DEV（2026-12-17，本会话席位）
+
+## ⛔ 暂停：D-29 打回未闭合前不要烧录
+
+**当前固件没有 USB CDC 接口。** `run.sh` 的 CMakeLists 只有
+`pico_enable_stdio_uart(p0 1)`；ELF 实测 **USB 符号为 0**。而下面「板上一步」用的是
+`cat /dev/cu.usbmodem*`——该设备不会出现，**照此烧录会浪费 D-28 上板预算的一次**。
+
+[task-dispatch](../../../docs/planning/task-dispatch-2026-12-13.md) **D-29** 已打回，
+要求 DEV 加 `pico_enable_stdio_usb(p0 1)` 并重跑四道检查。
+
+### DEV 进展（2026-12-17）：一行修复**未生效**，缺口仍在
+
+按 D-29 加了 `pico_enable_stdio_usb(p0 1)` 后实测：
+
+```console
+$ arm-none-eabi-nm build_check/b/p0.elf | grep -ciE "stdio_usb|tud_"
+0                       # 仍为 0
+$ tr ' ' '\n' < CMakeFiles/p0.dir/link.txt | grep stdio
+.../pico_stdio/stdio.c.o
+.../pico_stdio_uart/stdio_uart.c.o     # 只有 uart，没有 stdio_usb
+```
+
+已排除的假设：
+
+| 尝试 | 结果 |
+| --- | --- |
+| `pico_enable_stdio_usb` 置于 `target_link_libraries` **前** | USB 符号 0 |
+| 置于**后** | USB 符号 0 |
+| 加 `-DPICO_STDIO_USB=1` | USB 符号 0 |
+| 显式 `target_link_libraries(p0 pico_stdlib pico_stdio_usb)` | 链接失败（`collect2`，未见 undefined reference，原因未定位） |
+
+**SDK 侧事实**（`~/pico-sdk/src/rp2_common/pico_stdio/CMakeLists.txt`）：
+`pico_enable_stdio_usb` 只是 `set_target_properties(... PICO_TARGET_STDIO_USB ...)`；
+真正生效靠 `:67` 的生成器表达式 `$<IF:$<BOOL:$<TARGET_PROPERTY:PICO_TARGET_STDIO_USB>...>,pico_stdio_usb,>`
+挂在 `pico_stdio` 的 **INTERFACE** 上。`PICO_STDIO_USB` 选项默认 **0**（`:4`）。
+
+**结论**：一行修复**不足以**闭合 D-29；`pico_stdlib` → `pico_stdio` → `pico_stdio_usb`
+这条 INTERFACE 链在当前 SDK 2.3.1 + 该容器工具链下没有按预期传递。
+
+**下一轮需要**：用 `cmake --trace-expand` 或 `--debug-output` 定位属性在哪一环丢失；
+或改用 Pico SDK 官方推荐的 `pico_enable_stdio_usb` + `pico_stdio_usb` 组合写法。
+
+**在闭合前，任何人不要烧录**（上板预算 ≤3 次，D-28）。
