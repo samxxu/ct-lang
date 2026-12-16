@@ -152,6 +152,24 @@ rc=0
 本卡转 `verified` 的判据是 R2–R5 的独立复现；第④条按 `cecde107e` 声称 + 12-18～24
 REV 窗顺带全链复核（登记于此，不默认为已验证）。
 
+> **④ 已于 2026-12-16 补齐（第 2 轮同席，只读复核）**：视窗容量评估有误——`check-ast`
+> 与 `check-seed` 可在本轮内跑完，故当场跑在 `f017821a2` 的**提交后、无未提交改动**的工作树上（`git status --porcelain` 为空）：
+>
+> ```console
+> $ bash selfhost/check-seed.sh
+> check-seed: OK (126 .c + 128 .h, two rebuild rounds byte-identical, hand-edit negative red)
+> real 2m34.633s
+>
+> $ bash selfhost/check-ast.sh
+> == summary: 1899 passed, 0 failed, 6 skipped ==
+> rc=0
+> ```
+>
+> ④ 两项均实测通过（`0 failed` + seed 两轮逐字节），**DEV 的 `cecde107e` 主张得到独立证实**。
+> 12-18～24 REV 窗不再需要为该条补跑；本卡 `verified` 的判据由 R2–R5 扩为 R2–R5 + R7。
+> 注：1899/0/6 是 `f017821a2` 树上的全链值，非 `cecde107e` 当日的 1898/0/6；差异来自
+> 其后新增夹具（如 SH-215/s180 amend 等），不影响本条判定。
+
 ## 签收（REV，2026-12-16）
 
 - 签收：REV（`review-p42` 席位，D-20③ planning 线径行；独立复跑 R2–R5，红证取自
