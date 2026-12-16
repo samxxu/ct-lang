@@ -912,10 +912,17 @@ static int pir_write_index(const char *out_path, const char *buf, size_t off,
         fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
         return 2;
     }
-    if (fflush(f) != 0 || fclose(f) != 0) {
-        remove(tmpname);
-        fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
-        return 2;
+    /* SH-202: evaluate both unconditionally. With `fflush(f) != 0 || fclose(f)`
+       the short circuit skipped `fclose` whenever the flush failed (disk full),
+       leaking the FILE* -- and the temp file stayed open until exit. */
+    {
+        int fl = fflush(f);
+        int cl = fclose(f);
+        if (fl != 0 || cl != 0) {
+            remove(tmpname);
+            fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
+            return 2;
+        }
     }
     if (rename(tmpname, out_path) != 0) {
         remove(tmpname);

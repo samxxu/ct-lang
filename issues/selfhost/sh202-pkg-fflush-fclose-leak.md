@@ -53,3 +53,31 @@ selfhost/ct-ast/pkg/Pkg.h.ct:1287:9: warning: leak of 'f' [CWE-401] [-Wanalyzer-
    `--wrap` 桩，macOS 上 ASan 无 leak 检测，故按项目既有口径——编译期分析 +
    生成程序 `leaks`——取证，见 `selfhost/check-sanitizers.sh:17-19`）；
 3. 独立 PATCH `1.8.1`（V-3：一次 fix 一处缺陷、只 +1 一次）。
+
+## 处置（DEV，2026-12-16，`v1.8.1`）
+
+**红证** `8326a4c4e`（baseline `f7c22f3e0`）：夹具 5 条 FAIL，rc=1；容器内 fd 数注入后 4 vs 基线 3。
+
+**修复**：`pir_write_index` 改为无条件求值——`int fl = fflush(f); int cl = fclose(f);`
+再判 `if (fl != 0 || cl != 0)`。失败路径仍 `remove(tmpname)` + `return 2`，成功路径行为不变。
+
+**绿证**：
+
+```console
+$ bash test/pkg/sh202_fflush_close.sh
+ok   the short-circuit flush/close form is gone
+ok   fflush and fclose are both evaluated unconditionally
+ok   the failure test uses the saved results
+ok   the failure path still removes the temp file / returns 2
+ok   exactly one flush/close site was rewritten
+sh202_fflush_close: OK
+```
+
+容器内复测（修复后）：注入失败 → `open_fds_at_exit=3`（基线 3），**泄漏消除**。
+
+    # 修复前: 注入 4 / 基线 3  <- 泄漏
+    # 修复后: 注入 3 / 基线 3  <- 已关闭
+
+`check-seed` 两轮逐字节；门禁 g0/g1/g4/g6/g8/g9 全绿。
+
+**版本**：`1.8.0` → `1.8.1`（V-3：一次 fix 一处缺陷，PATCH +1）。

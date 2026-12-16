@@ -105,8 +105,8 @@ pub static int check_boundary_type_has_array_init(const char *type)
 
 struct CheckBoundaryNs;
 impl CheckBoundaryNs {
-pub static const char *check_boundary_type_key_text(const char *in)
-{
-    return semantics::CheckOpts::ct_check_entry_type_key_text(in);
-}
+    pub static const char *check_boundary_type_key_text(const char *in)
+    {
+        return semantics::CheckOpts::ct_check_entry_type_key_text(in);
+    }
 }

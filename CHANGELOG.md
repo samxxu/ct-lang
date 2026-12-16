@@ -2,6 +2,32 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.8.1（2026-12-16）
+
+> patch：**SH-202 `ct index refresh` 的 FILE\* 泄漏（CWE-775）**——写索引时
+> `if (fflush(f) != 0 || fclose(f) != 0)` 的 `||` 短路使 `fflush` 失败（磁盘满）
+> 时 `fclose` 被跳过，`FILE*` 与描述符一直开到进程退出，临时文件也迟关。
+
+### 修复
+
+- `pkg/Pkg.h.ct` 的 `pir_write_index`：改为先分别求值
+  `int fl = fflush(f); int cl = fclose(f);` 再判 `if (fl != 0 || cl != 0)`，
+  两路都必定关闭；失败路径仍 `remove(tmpname)` 并返回 2，成功路径行为不变。
+
+### 证据
+
+Linux 容器内用链接期 `fflush` 桩（`-Wl,--wrap=fflush`，首调失败）测退出时的 fd 数
+（macOS `ld` 无 `--wrap`，按 AGENTS §8.3 在 Podman 内完成）：
+
+```console
+# 修复前：注入失败 -> open_fds_at_exit=4（基线 3）——泄漏 1 个
+# 修复后：注入失败 -> open_fds_at_exit=3（基线 3）——已关闭
+$ bash test/pkg/sh202_fflush_close.sh
+sh202_fflush_close: OK
+$ bash selfhost/check-seed.sh
+check-seed: OK (126 .c + 128 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
 ## v1.8.0（2026-12-16）
 
 > minor：**`v1-PH-8` 收口** —— LANG-73 编译器支持面（`.type.ct` / `.trait.ct` 文件类型
