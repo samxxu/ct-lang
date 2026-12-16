@@ -6,6 +6,7 @@
 | 严重度 | P3（不急；随 [SH-189](sh189-c99-conformance-emit.md) 或 S7 后清账） |
 | 状态 | **open** |
 | 触发 | backlog：SH-189 实施时顺手项优先；未消化部分入 S7 后队列 |
+| 窗口 | **04-27～05-08**（随 [SH-209](sh209-arch-hygiene-backlog.md) arch-hygiene 窗随批清——SH-189 顺手项消化后的余量归本窗；D-24 2026-12-16 USER 批准定序） |
 | 锚点 | `v1.7.11` worktree，2026-12-13 |
 | 来源 | [bootstrap C 审计处置](../../docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md) R-11（外部报告 P3-1/P3-2/P3-3） |
 

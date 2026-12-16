@@ -5,7 +5,7 @@
 | 模块 | source / Sh（scratch）、main |
 | 严重度 | **P1（定性收口 2026-12-13：Linux 1 GiB 实测 OOM，根因三处实锤）** |
 | 状态 | **open** |
-| 窗口 | **S7 后队列**（OO 化改造完成后定序；原 D-094"复现→P1 插队"条款由 [D-098](../../docs/decisions/D-098.md) override——USER 裁定 pass-3 新排期一律 OO 化完成后） |
+| 窗口 | **SEC 批 02-03～02-05**（2026-12-16 USER 批准 D-24 定序：S7 已于 12-16 收口，原"S7 后队列"触发已满足；D-094 条款继续有效——受控容器复现→P1 插队、不复现→P2 并入 M2 OOM 语义评估） |
 | 锚点 | `v1.7.11` worktree，2026-12-13 |
 | 来源 | [bootstrap C 审计处置](../../docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md) R-1（外部报告 P1-1） |
 

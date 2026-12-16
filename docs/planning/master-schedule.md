@@ -93,18 +93,18 @@
 | 01-17～01-21 | **GATE-SEC**：SH-159（baseline 写入完整性）、SH-160（扫描器盲区）、SH-161（`--lib` ABI 面泄漏）、SH-162（门禁 fail-open）、SH-163（C 边界 env 覆盖）、CI-21（secret scan 全文本）；顺延 1 天让位快赢包扩容（2026-12-16 撞车修正，不越 01-24 边界） | selfhost 源码，逐条独立 PATCH（1.7.13 起） | DEV | 各 issue 红证→绿证；check-all 绿 |
 | 01-21～01-22 | **SH-167** `.m.ct` 宏 ABI hash | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 01-23 | **SH-154** shell 命令注入 | selfhost 源码 | DEV | 红/绿证 + PATCH |
-| ~~01-22～01-24~~ | ~~SH-177 / SH-194 / SH-208（tools 三线）~~ → 已提前至 **12-17～19**（D-20，见 §5.1）；~~SH-181 余项夹具 + TEST-34~~ → 同移 test-only 并行线 **12-17～19** | tools / test | DEV | 见 §5.1 近期排期 |
+| 01-22～01-24 | ~~SH-177 / SH-194 / SH-208（tools 三线）~~ → 已提前至 **12-17～19**（D-20，见 §5.1）；~~SH-181 余项夹具 + TEST-34~~ → 同移 test-only 并行线 **12-17～19**；腾空后改排 **LANG-69 DX 工具链起步**（tools 线，D-24 2026-12-16；`ct fmt` 定形步仍按 T4 触发） | tools | DEV | 起步范围见 [卡](../../issues/lang/lang-69-dx-tooling.md) |
 | D-1 收口后、S4 尾 | ~~**SH-193** g1 残留收口~~ ✅ **verified（2026-12-16，`afafee2ef`；free_fn/type_level 双门禁绿 + check-all 硬链）** | selfhost 源码 | DEV | 双门禁官方口径绿；check-ast 0 failed |
 | 01-24～01-26 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`；GATE-SEC 已于 01-20 清零，前置满足） | selfhost 源码 | DEV | 既有计划 |
 | 01-27～02-02 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |
-| 02-03～02-05 | **SH-173/174**（leak 声明二次方、非常规文件读取） | selfhost 源码 | DEV | 红/绿证 + PATCH |
+| 02-03～02-05 | **SH-173/174**（leak 声明二次方、非常规文件读取）+ **SH-190** scratch 无界增长定性复现（D-24 2026-12-16 定序；D-094 条款不变） | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 02-06 | **LANG-65** `$` 标识符可移植性 | selfhost 源码 | DEV | 红/绿证 + PATCH |
-| 02-07～02-08 | **SH-189** C99 严格符合性发射器改造（空结构体 pad + `(void)` 原型 + GNU 语句表达式；[D-094](../decisions/D-094.md)） | selfhost 源码 | DEV | 严格警告 98.6% 清零；seed 两轮逐字节 |
+| 02-07～02-08 | **SH-189** C99 严格符合性发射器改造（空结构体 pad + `(void)` 原型 + GNU 语句表达式；[D-094](../decisions/D-094.md)）+ **SH-191** StmtMatch `-Wformat-truncation` GCC-12 复核（D-24；确认警告→修复 / 不存在→记录关闭） | selfhost 源码 | DEV | 严格警告 98.6% 清零；seed 两轮逐字节 |
 | 01-27～02-06 | **SH-178/179/180** type-cap 拆分 **ARCH 设计**（D-090 轨道；设计不改源码，与源码线并行，提前为 02-09 实施铺路） | 设计 | ARCH | 六状态域对象边界 ADR |
 | 01-27～02-06 | **LANG-62** lifetime 诊断设计（REQ/AN，不改源码，同步前移） | 设计 | REQ/AN | 诊断口径 + 负例清单 |
 | ~~02-09～02-20~~ | **SH-178/179/180 实施**——✅ **已提前完成（2026-12-14～16，全部 verified）**；本窗腾空改排 **LANG-73 迁移批次**（02-09～03-06；.h.ct→.type.ct 家族迁移 + 编译器特性同窗；迁移不做格式化，T4 锁形） | selfhost 源码 | DEV | `type_cap_report --check` 0 违规 ✅；迁移批次：g6 全绿 + seed 两轮逐字节 |
 | 03-09～04-24 | **SH-195** 狗粮化 D4→D3→D2（build_pkg 域优先；2026-12-16 撞车修正：原 02-23 起，为 1 月已批准 SEC 窗让位；前置 SH-188/201 快赢包内先清） | selfhost 源码 | DEV | D2 realloc 直调归零；D3 snprintf 归零；D4 判定核心 match 化；seed 两轮逐字节 |
-| 04-27～05-08 | **SH-209** 架构卫生 backlog（2026-12-16 撞车修正顺延；DG-14 随迁移段） | selfhost 源码 | DEV | 各 DG 红/绿证 |
+| 04-27～05-08 | **SH-209** 架构卫生 backlog（2026-12-16 撞车修正顺延；DG-14 随迁移段）+ **SH-192** 生成 C hygiene backlog 随批清（D-24；SH-189 顺手项后的余量） | selfhost 源码 | DEV | 各 DG 红/绿证 |
 | S3 收口后、S4 开工前 | **SH-182** 方法解析限制修复（trait impl 自递归 + static-call 接收者；相对窗口，USER 裁定方案 A 2026-12-13，绝对日期随排期再锚定落定） | selfhost 源码 | DEV | 卡上验收：两片段可编译；check-ast 0 failed；seed 两轮逐字节 |
 | 02-23 起 | **OO S4–S7 恢复**（USER 方案 1，2026-12-13：S2 全部 + S3-01～04 已于 12-13 完成并 REV PASS，S3 收口后先插 SH-182 修复小窗，随后 OO 线暂停转 M1/M2/GATE-SEC，S4 于 02-23 恢复；**全部已批准日期不变**，S7 收口相应早于 ~06-26） | selfhost 源码 | DEV | 详见 [oo-refactor-schedule](oo-refactor-schedule.md) 批次卡 |
 | 07-06～07-24 | **LANG-62 实施**（provisional；S7 收口 ~06-26 后） | selfhost 源码 | DEV | 按 01-27～02-06 设计 |
@@ -122,7 +122,7 @@
 - LANG-66 / LANG-69：[D-088](../decisions/D-088.md) / [D-089](../decisions/D-089.md) 触发条件；
 - SH-190 scratch 无界增长：DEV 受控容器（≤1 GiB，GCC 12）复现定性——复现→P1 插队；不复现→P2 并入 M2 OOM 语义评估（[D-094](../decisions/D-094.md)）；
 - SH-191 GCC12 `-Wformat-truncation`：CI GCC 12 job 或容器复核——确认→修复（快赢包节奏）；否→关闭并记录环境差异；
-- SH-192 hygiene backlog：随 SH-189 顺手项或 S7 后清账；
+- SH-192 hygiene backlog：SH-189 顺手项优先，余量随 SH-209 窗（04-27～05-08）随批清（D-24）；
 - SH-195 狗粮化 D2/D3/D4 剩余：S7 后队列（2027-07-06 起与 LANG-62 并列定序）；SH-194 棘轮先行冻结存量（[D-095](../decisions/D-095.md)）；
 - SH-207（types.tsv 重分类，P1，LANG-73 Q3 硬前置）与 SH-209（架构卫生 backlog）：S7 后队列（[2026-12-14 评审](../reviews/2026-12-14-selfhost-dogfooding-review.md) §4，USER 批）；
 - TEST-35 `?` owning payload：待 REQ 立项（立项后并入 MEM-OWN M2）；

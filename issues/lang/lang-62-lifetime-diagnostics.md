@@ -7,7 +7,7 @@
 | 严重度 | P2 |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 状态 | **open** |
-| 窗口 | backlog；不插队 REF-3c/质量门禁 |
+| 窗口 | **M4 窗 06-22～07-31**（memory-model roadmap 载体批次；2026-12-16 D-24 窗口同步，不再 backlog；不插队 REF-3c/质量门禁条款不变） |
 | 来源 | [Antigravity 处置](../../docs/reviews/2026-12-11-antigravity-disposition.md) |
 
 ## 1 现象

@@ -5,7 +5,7 @@
 | 模块 | codegen / portability |
 | 严重度 | P2 |
 | 状态 | **open** |
-| 窗口 | **F5：12-18～12-24（P2）** |
+| 窗口 | **02-06（正式）**（2026-12-16 D-19/D-24 窗口同步：旧 F5"12-18～24"作废——1 月已批准窗口径中 LANG-65 定于 02-06，见 master-schedule §5.2） |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [Antigravity 源码审计](../../docs/reviews/2026-12-11-antigravity-source-audit-evaluation.md) A-3 |
 
