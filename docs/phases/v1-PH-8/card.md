@@ -70,14 +70,37 @@ S2 是**已开 phase 内的进行中 stage**，不是「尚未开始的新窗」
 `test/gates/s701_oo_negative.sh` 8/8（干净镜像绿控 + 命名注入必红 + type-cap 增长必红）；
 T-7 红绿对 `d4feddd80`（红，其父即 baseline）→ `abd21a2f5`（绿），相邻且同链。
 
-**待办（3 项窄缺口，effort S）**：
+**待办（3 项，effort S / M，见下「缺口 1 的体量修正」）**：
 
 1. `s701_oo_negative.sh` 目前只在 `ci.yml:195` 调用，未进本地门禁 → 「注入必红」只靠单点 CI；
-   建议挂进 `check-all` 或其 tests 清单；
+   建议挂进 `check-all` 或其 tests 清单；**实测体量非「一行」**——见下；
 2. oo-gates 作为 governance pre-block 成功时**静默**（`check-all.sh:62-66`），E8-5 要求
    「子节在 `check-all` 输出可见」**当前不满足**；需一行可见 OK 或改为编号 gate；
+   **不得与缺口 1 同提交**（会跨进 E8-5 读取的输出契约）；
 3. PN-10 要求每 stage 有独立红/绿提交与贴出的验收输出——S2 的红绿对属 S7-01 的历史提交，
    本卡需把 `baseline: 6b57f3f78` 与实跑输出补进 S2 段，E8-5 才有可核锚点。
+
+**缺口 1 的体量修正（DEV 席实测，2026-12-16）**：本条原记「一行 `run_gate`」，实测不是。
+
+`test/docs/check-docs.py:879-901` 把 `selfhost/check-all.sh` 里 `run_gate "` 的**出现次数**
+当作硬门禁数，并与 `README.md` / `docs/README.md` / `docs/glossary.md` 的声明及
+`issues/README.md` 的 `<!-- gates:N -->` 标记比对。在 `HEAD` 归档上实测加一行：
+
+```console
+$ python3 test/docs/check-docs.py        # 加一行 run_gate 之后
+FAIL: README.md: states 11 hard gates, check-all.sh runs 12
+FAIL: docs/README.md: states 11 hard gates, check-all.sh runs 12
+FAIL: docs/glossary.md: states 11 hard gates, check-all.sh runs 12
+```
+
+故缺口 1 的最小改动是 **5 个文件**（`check-all.sh` + 3 份文档 + `issues/README.md` 标记），
+已不属于「窄缺口」。S2 开工时二选一：①把这 5 处同提交更新为 12；
+②**不新增计数 gate**，把夹具挂在既有编号块内（如 `13c`）或放进 `test/gates` 的既有聚合点，
+改前先跑 `python3 test/docs/check-docs.py` 确认门数不变。取②更小。
+
+另：G8「门禁变更带负例」要求补一条**接线 grep 负例**（断言 `check-all.sh` 里仍引用
+`s701_oo_negative.sh`）——删掉接线时现负例仍会绿，这是现有夹具抓不到的洞；
+该负例写在 `test/gates/`，不触 `selfhost/**`。
 
 > S1 的红证是 S0 的提交，S1 实现提交必须是其子提交（格式同 LANG-59/LANG-60/LANG-61 §7）。
 
