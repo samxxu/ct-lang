@@ -27,3 +27,45 @@ Mode 3 基线（`68c345c71`，2026-12-14 狗粮化评审 Direction J）：`strcm
 
 - 门禁上线当日全绿（基线 = 上线时点实测）；人为注入一个新 `snprintf` → 红；
 - `check-all` 绿；口径脚本与计数说明落 `docs/design/` 或门禁 docstring。
+
+## 处置（DEV，2026-12-16）
+
+**红证** `9048b1eba`（baseline `2ae50ca8a`）：夹具首条即红
+`tools/gates/libc_ratchet_check.py does not exist`，rc=1。
+
+**实现**：
+
+| 落点 | 内容 |
+| --- | --- |
+| `tools/gates/libc_ratchet_check.py` | Mode 3 计数（复用 SH-208 的 `strip_comments_and_literals`）+ 逐文件 pin + `--report` / `--write-baseline` / `--selftest` |
+| `tools/gates/libc-ratchet-baseline.tsv` | 129 个 `.ct` 单元逐文件 pin（`.m.ct` 豁免） |
+| `tools/check.sh` | 新增 `libc-ratchet` 子命令（selftest + 真实树）；**不新增门禁编号**（挂 g1 的「不新增自由函数债」族），`run_gate` 计数仍 11 |
+
+**Mode 3 基线（上线时点实测，129 单元）**：
+
+```console
+$ python3 tools/gates/libc_ratchet_check.py .
+libc-ratchet: OK (129 units, Mode 3; strcmp=1447 strlen=394 memcpy=90 memcmp=28
+snprintf=269 malloc=66 realloc=95 free=542 void *=486)
+```
+
+`void *` 486 与评审 Direction J 的 `68c345c71` 基线**逐字一致**，其余因 12-14 后的
+代码演进小幅上浮（strcmp 1442→1447 等），按「基线 = 上线时点实测」口径重钉。
+
+**绿证**：
+
+```console
+$ bash test/gates/sh194_libc_ratchet.sh; echo rc=$?
+ok   libc ratchet green on the real tree: libc-ratchet: OK (129 units, Mode 3; ...)
+ok   Mode 3 counts only the real call (demo/Demo.h.ct strcmp=1)
+ok   an injected strcmp turns the gate red (… strcmp 3 > pinned 1 (only-down))
+ok   --write-baseline refuses to raise a count
+ok   wired into tools/check.sh
+sh194_libc_ratchet: OK
+rc=0
+$ python3 tools/gates/libc_ratchet_check.py --selftest
+libc_ratchet selftest: ok (6 cases)
+```
+
+**口径说明**：`--write-baseline` 允许为新单元建行（一次性 onboard / 拆单元搬代码），
+但任何**已有行**的上升都被拒——新债拦截在 `check()`，所以 onboard 能力不开口子。

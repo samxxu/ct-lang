@@ -136,6 +136,14 @@ g8() { gate=g8; python3 "$root/tools/gates/version_coherence.py" "$root"; }
 
 g9() { gate=g9; python3 "$root/tools/gates/spec_pin.py" "$root"; }
 
+# SH-194: method-body libc direct-call ratchet (Mode 3, D-095). No new gate
+# number -- it rides under g1's "no new free-function debt" family.
+libc_ratchet() {
+    python3 "$root/tools/gates/libc_ratchet_check.py" --selftest >/dev/null || {
+        fail "libc ratchet selftest"; return 1; }
+    python3 "$root/tools/gates/libc_ratchet_check.py" "$root"
+}
+
 battle_selftest() { bash "$root/test/battle/run.sh"; }
 
 case "${1:-}" in
@@ -148,6 +156,7 @@ case "${1:-}" in
   g7) g7 ;;
   g8) g8 ;;
   g9) g9 ;;
+  libc-ratchet) libc_ratchet ;;
   lint) python3 "$root/tools/migrate_lint.py" --selftest && python3 "$root/tools/migrate_lint.py" ;;
   battle-selftest) battle_selftest ;;
   *) echo "usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | lint | battle-selftest" >&2; exit 2 ;;

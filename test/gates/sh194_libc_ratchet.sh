@@ -45,8 +45,9 @@ cat >"$tmp/selfhost/ct-ast/demo/Demo.h.ct" <<'CT'
 const char *s = "strcmp(a,b) and snprintf(x) and free(p)";
 int real(void) { return strcmp("a", "b"); }
 CT
+$TOOL "$tmp" --write-baseline >/dev/null 2>&1 || true
 out=$($TOOL "$tmp" --report 2>&1)
-if printf '%s\n' "$out" | grep -qE 'demo/Demo\.h\.ct.*strcmp[[:space:]]+1([^0-9]|$)'; then
+if printf '%s\n' "$out" | awk -F'\t' '$1 ~ /demo\/Demo\.h\.ct$/ { exit !($2 == 1) }'; then
     ok "Mode 3 counts only the real call (demo/Demo.h.ct strcmp=1)"
 else
     bad "Mode 3 miscounted: $(printf '%s\n' "$out" | grep -m1 Demo)"
