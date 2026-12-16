@@ -45,5 +45,11 @@ int main(void) {
         m.ticks = (m.ticks + 1);
     }
     stdio_puts("p0:done\n");
-    return ((m.ticks == 3) ? 0 : 1);
+    for (; ; )     {
+        gpio_put(PICO_DEFAULT_LED_PIN, 1);
+        sleep_ms(250);
+        gpio_put(PICO_DEFAULT_LED_PIN, 0);
+        sleep_ms(750);
+    }
+    return 0;
 }

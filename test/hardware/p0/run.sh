@@ -165,25 +165,45 @@ fi
 size=$(wc -c <"$work/p0.bin" | tr -d ' ')
 echo "ok   the emitted C links with the ARM toolchain (p0.bin, ${size} bytes)"
 
-# 2) the UF2 packer's geometry is pinned by its own self-test. An earlier
-# version packed 292-byte blocks; a bootloader rejects that silently, so the
-# self-test runs before anything is packed.
-if ! sh "$here/uf2_selftest.sh" >"$work/uf2st.log" 2>&1; then
-    echo "FAIL p0: uf2 packer self-test failed:" >&2
-    sed 's/^/  /' "$work/uf2st.log" >&2
+# 2) Pack the UF2 with picotool, not by hand. A hand-rolled packer shipped
+# twice with the wrong geometry (292-byte blocks, then 476-byte payloads); the
+# bootrom rejects anything but 256-byte payloads *silently*, so two MSC drags
+# never reached flash (D-30). picotool's own output is the reference.
+if ! command -v picotool >/dev/null 2>&1; then
+    echo "FAIL p0: picotool not found (brew install picotool); it packs the UF2" >&2
     exit 1
 fi
-echo "ok   the UF2 packer self-test passes (512-byte blocks)"
-
-# 3) the image must be a well-formed UF2 for the RP2040 (family id pinned),
-# so a corrupt conversion is caught here rather than on the board.
-if ! python3 "$here/uf2.py" "$work/p0.bin" "$work/p0.uf2" >"$work/uf2.log" 2>&1; then
-    echo "FAIL p0: $(cat "$work/uf2.log")" >&2
+if ! picotool uf2 convert "$work/p0.bin" "$work/p0.uf2" --family rp2040 \
+        >"$work/uf2.log" 2>&1; then
+    echo "FAIL p0: picotool uf2 convert failed: $(tail -2 "$work/uf2.log" | tr '\n' ' ')" >&2
     exit 1
 fi
-echo "ok   the binary converts to a structurally valid RP2040 UF2"
 
-# P0_OUT: keep a copy that outlives the work dir, for dragging onto RPI-RP2.
+# 3) assert picotool's geometry independently of picotool itself: every block
+# 512 bytes with a 256-byte payload (D-30).
+if ! python3 - "$work/p0.uf2" <<'PY'
+import struct, sys
+d = open(sys.argv[1], "rb").read()
+assert len(d) % 512 == 0, "not 512-aligned: %d bytes" % len(d)
+n = len(d) // 512
+for i in range(n):
+    o = i * 512
+    m0, m1, fl, addr, size, seq, tot, fam = struct.unpack("<IIIIIIII", d[o:o+32])
+    tail = struct.unpack("<I", d[o+508:o+512])[0]
+    assert m0 == 0x0A324655 and m1 == 0x9E5D5157, "header magic block %d" % i
+    assert tail == 0x0AB16F30, "tail magic block %d" % i
+    assert size == 256, "payload size %d at block %d (UF2 requires 256)" % (size, i)
+    assert seq == i and tot == n, "seq/count at block %d" % i
+    assert fam == 0xE48BFF56, "family at block %d" % i
+    assert addr == 0x10000000 + i * 256, "addr at block %d" % i
+PY
+then
+    echo "FAIL p0: the UF2 geometry is not the 512/256 the bootrom expects (D-30)" >&2
+    exit 1
+fi
+echo "ok   picotool packed a 512-byte-block / 256-byte-payload RP2040 UF2"
+
+# P0_OUT: keep a copy that outlives the work dir.
 if [ -n "$out" ]; then
     cp "$work/p0.bin" "$work/p0.uf2" "$out" || {
         echo "FAIL p0: cannot write P0_OUT=$out" >&2
