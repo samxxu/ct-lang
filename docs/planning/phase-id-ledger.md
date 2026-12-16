@@ -10,6 +10,8 @@ window: W2
 > `v1-PH-4` 于 2026-12-08 恢复为正式 phase（trait C ABI adapter，`v1.4.0`）；原 vararg 糖取消记录保留在 `docs/history/revoked/v1-PH-4.md`。
 > `v1-PH-7`（`v1.7.0`）为 LANG-61 指针型临时接收者的正式 phase，2026-12-10 已解冻并收口；卡已落库，故账本按 live 卡记 `migrated`，开工/收口记录见 [卡](../phases/v1-PH-7/card.md) 与 [selfhost 单写者队列](selfhost-writer-queue.md)。
 
+> `v1-PH-8`（`v1.8.0`）为 LANG-73 编译器支持面（`.type.ct` / `.trait.ct` 形态硬错 + OO 门禁子节灰度）的正式 phase，2026-12-16 USER 批准方案 A 开卡，S0/S1 已交付、目标 12-24 前收口；见 [卡](../phases/v1-PH-8/card.md) 与 [任务派工](task-dispatch-2026-12-13.md) D-21。
+
 | 旧 ID | 新 ID | 旧路径 | 新路径 | 版本 | 状态 |
 | --- | --- | --- | --- | --- | --- |
 | PH-5 | v0-PH-5 | docs/history/design/phase5.md | docs/phases/v0-PH-5/card.md | v0.5.0 | migrated |
@@ -21,6 +23,7 @@ window: W2
 | v1-PH-5 | v1-PH-5 | — | docs/phases/v1-PH-5/card.md | v1.5.0 | migrated |
 | v1-PH-6 | v1-PH-6 | — | docs/phases/v1-PH-6/card.md | v1.6.0 | migrated |
 | v1-PH-7 | v1-PH-7 | — | docs/phases/v1-PH-7/card.md | v1.7.0 | migrated |
+| v1-PH-8 | v1-PH-8 | — | docs/phases/v1-PH-8/card.md | v1.8.0 | migrated |
 | PH-8 | v0-PH-8 | docs/history/design/phase8.md | docs/phases/v0-PH-8/card.md | v0.8.0 | migrated |
 | PH-9 | v0-PH-9 | docs/history/design/phase9.md | docs/phases/v0-PH-9/card.md | v0.9.0 | migrated |
 | PH-10 | v0-PH-10 | docs/history/design/phase10.md | docs/phases/v0-PH-10/card.md | v0.10.0 | migrated |

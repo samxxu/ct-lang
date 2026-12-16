@@ -1,0 +1,82 @@
+---
+phase-id: v1-PH-8
+version-minor: 8
+---
+
+# v1-PH-8 — v1.8.0：LANG-73 编译器支持面（`.type.ct` / `.trait.ct` 形态硬错 + OO 门禁子节灰度）
+
+> **状态：🟨 在途（2026-12-16 开卡，USER 批准方案 A）。**
+> **性质**：语言面新增（MINOR），不是 bug fix——V-2 明文 phase 内新功能不得占用 PATCH，
+> MINOR 随本卡收口 +1（V-1）；item 1a 的 feat 提交不占版本位，版本体现在收口。
+> **依据**：[LANG-73](../../../issues/lang/lang-73-file-type-family.md)（急件包 item 1 验收
+> N1～T7 已由 REQ 补写，battle `lang73-compiler-check`）·
+> [D-099](../../decisions/D-099.md) 方案 C（OO 门禁子节）·
+> [任务派工](../../planning/task-dispatch-2026-12-13.md) D-16/D-17/D-21。
+> **版本位**：收口时 `1.8.0`（`MINOR = 8`，PATCH 归零）；收口前的 fix 提交仍按 V-3 挂 `1.7.x`。
+> **Owner**：DEV（实现/收口）· ARCH（门禁子节边界）· VERIFY（红/绿证）· REVIEW（签收）。
+
+- 签收：USER（2026-12-16 批准方案 A：立 v1-PH-8 收口编译器支持面，12 月内完成并打 v1.8.0 标签）
+
+## 0 卡片字段
+
+| 项 | 值 |
+| --- | --- |
+| 编号 | `v1-PH-8`（`MINOR = 8` ↔ `v1.8.0`） |
+| 目标 | 把 `.type.ct` / `.trait.ct` 文件类型家族的形态层硬约束内建为编译器硬错，并以 ci-gates 新子节灰度 OO 门禁（D-099 方案 C） |
+| 范围 | S0–S3（§2）：LANG-73 急件包 item 1a + OO 门禁子节灰度 + 验收 N1～T7 |
+| 非目标 | 迁移批次（02-09～03-06：`.h.ct`→`.type.ct` 家族迁移，只换扩展名不改布局、不动编译器行为，**不占 MINOR、随批交付**）；`.trait.ct` import-kind 白名单与编译器 kind 推断、`types.tsv` 对账门禁、SH-207 重分类（已延期 P2，2027-07-06 起）；M1/M2/M3 的 `.h.ct` 归零、`ct fmt` 锁形、`pat_arg_room` 静态方法化（归 M1） |
+| 交付物 | S0 红证夹具；S1 形态硬错实现；S2 OO 门禁子节灰度；S3 收口（v1.8.0 + phase tag + GitHub Release + 种子自举判据） |
+| 任务清单 | §2（4 项，开卡冻结） |
+| 退出判据 | E8-1–E8-6（§3，开卡冻结） |
+| 依赖 | `v1.7.0` 已收口（`v1-PH-7`）；红测试 `0b682fe88` 已立（红证 baseline `f029697c9`）；SH-207 延期已裁定（`9f7e38870`） |
+| 规范版本 | `1.18.0` |
+
+## 1 入口与约束
+
+| 闸 | 内容 | 现状 |
+| --- | --- | --- |
+| 决策 | USER 2026-12-16 批准方案 A：编译器支持面立 phase、12 月内收口 v1.8.0；迁移批次随批交付不占 MINOR | 已签发（本卡签收行） |
+| 版本定性 | 语言面新增 → MINOR `v1.8.0`；不是 PATCH（V-2）、不夹带进快赢包 / fix 号 | 已定 |
+| 先红后绿 | T-7：测试提交 `0b682fe88`（LANG-73 夹具 + 正例 + check-ast 段）是实现提交 `1e13c2a72` 的父提交；红证 baseline `f029697c9`（`bash test/gates/lang73_file_types.sh <ct>` → 22 failure(s)，rc=1） | 已满足（S0/S1） |
+| 诊断 | 不新增诊断码、不改 `DiagRegistry.h.ct` 与诊断表；复用 `DiagBanner::sem_error`，固定文案两条：`a .type.ct unit cannot define a function` / `a .trait.ct unit may only declare traits` | 冻结 |
+| 边界 | 编译器不读 `types.tsv`、不做 kind 推断；selfhost `.h.ct` 零改名；`.type.ct`/`.trait.ct` 与 `.h.ct` 同族发射规则与 ambiguous 语义按 LANG-73 卡验收 §item 1，逐条冻结 | 冻结 |
+| 单写者 | 与 M1 四卡（12-25 起）串行：本卡收口先于 M1 开工；与 `tools/` 三线（SH-177/194/208，12-17～19）及 test-only 并行线（SH-181 余项夹具 + TEST-34）不冲突 | 冻结 |
+| 发布判据 | 收口前必须先跑 `git archive <tag>` 解包 + 种子自举（`released-tag-source-unbootstrappable` 偏离的收敛条款，v1.7.18 起强制） | 冻结 |
+
+## 2 任务
+
+| 任务 | 目标窗口 | 交付 | 验收（verify） | effort | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| S0 | 2026-12-15 ～ 12-16 | LANG-73 夹具 + 正例模块 + `check-ast` 段（红） | `bash test/gates/lang73_file_types.sh <ct>` → 22 failure(s)，rc=1 | S | ✅ 已完成（`0b682fe88`） |
+| S1 | 2026-12-16 | 形态硬错实现（item 1a）：文件类型识别与同族发射、`.type.ct` 禁函数定义、`.trait.ct` 顶层白名单、ambiguous 拒绝、固定文案两条 | LANG-73 卡 N1/N2/N3 全过；`git merge-base --is-ancestor 0b682fe88 1e13c2a72` 成立 | M | ✅ 已完成（`1e13c2a72`） |
+| S2 | 2026-12-17 ～ 12-22（provisional） | OO 门禁子节灰度（D-099 方案 C）：ci-gates 新子节 + `check-all` 硬链 + T-7 负例先红 + 人为注入必红 | 子节在 `check-all` 输出可见；负例先红后绿记录；注入负例必红 | M | 待 DEV |
+| S3 | 2026-12-23 ～ 12-24（provisional） | 收口：`CTC_VERSION "1.8.0"`、goldens/seed 重钉、spec/CHANGELOG、版本落点三处一致、phase tag + GitHub Release | E8-1～E8-6 全过；`g4-version`；`check-all` 10 门；seed 两轮逐字节 | M | 待 DEV |
+
+> 窗口是 provisional，不是日期承诺：上一项未收口，下一项不因日期自动开工（单写者队列规则）。
+> S1 的红证是 S0 的提交，S1 实现提交必须是其子提交（格式同 LANG-59/LANG-60/LANG-61 §7）。
+
+## 3 退出判据（E8-1–E8-6，二值）
+
+| # | 判据 | 命令 / 锚点 | 通过条件 |
+| --- | --- | --- | --- |
+| E8-1 | `.type.ct` 形态硬错 | LANG-73 卡 N1：`ct-ast check`（单文件）与 `ct-ast build`（经 import）两路径，普通/`pub`/`static`/`inline`/`ct-free` 标签负例各至少 1 例 | 两路径均非零退出，stderr 逐字含 `error: a .type.ct unit cannot define a function` |
+| E8-2 | `.trait.ct` 顶层白名单 | LANG-73 卡 N2：struct/enum/union/impl/函数定义/原型/const/type alias/全局/`extern`/`map`/`_Static_assert` 负例各至少 1 例 | 两路径均非零退出，stderr 逐字含 `error: a .trait.ct unit may only declare traits` |
+| E8-3 | 同 base ambiguous | LANG-73 卡 N3：同目录同 base 同时有 `X.h.ct` 与 `X.type.ct` | build 非零退出并报 ambiguous，不静默择一 |
+| E8-4 | 正例与无回归 | LANG-73 卡 P1/P2/P3：`lang73_type_unit` / `lang73_trait_unit` build 退出 0 且输出逐字；`bash tools/check.sh g1`、`bash selfhost/check-all.sh`、`bash selfhost/check-seed.sh` 两轮逐字节、`check-goldens-ast`、`check-warnings`、`bash tools/oo-gates.sh` 全绿 | 正例产物含 `<base>.c`/`<base>.h`；`.h.ct` 含自由函数仍被接受（opt-in）；全部门禁绿 |
+| E8-5 | 零越界 + 门禁子节 | LANG-73 卡 P4（`git diff` 不含 `types.tsv` / `free_fn_check.py` / `type_level_check.py` / `diag/` / `type-cap-baseline.tsv`；`selfhost/` 下无改名）+ D-099 方案 C（ci-gates 子节挂入 `check-all`） | 越界为零；子节负例先红后绿、人为注入必红 |
+| E8-6 | 收口三件套 + 自举判据 | annotated tag `v1.8.0` 指向收口提交（message 含 phase-id 与收口 sha）；`gh release create` Release 对象存在且 Latest 正确；`git archive v1.8.0` 解包 + 种子自举两轮逐字节 | 三级齐备（提交已推 / tag 已推 / Release 对象在）；自举成立（偏离收敛条款） |
+
+## 4 不做什么
+
+- 不做迁移批次（`.h.ct` 改名与家族迁移，02-09～03-06 随批交付，不占 MINOR）；
+- 不做 `.trait.ct` import-kind 白名单、编译器 kind 推断、`types.tsv` 对账门禁、SH-207 重分类（已延期 P2）；
+- 不做 M1/M2/M3 的 `.h.ct` 归零、共享 trait 搬迁、`ct fmt` 锁形；
+- 不新增诊断码、不改 `DiagRegistry.h.ct`、不改 goldens 语义期望；
+- 不把本卡改动夹带进快赢包 / GATE-SEC / tools 三线的批次 commit。
+
+## 5 开卡记录
+
+- 2026-12-16：USER 批准方案 A（立 v1-PH-8 收口编译器支持面，12 月内完成并打 v1.8.0 标签）。
+- 2026-12-16：S0/S1 已在开卡前交付（红 `0b682fe88` → 绿 `1e13c2a72`，急件包 item 1a）；
+  LANG-73 卡验收 N1～T7 由 REQ 补写完毕（battle `lang73-compiler-check`）。
+- 2026-12-16：SH-207 重分类延期 P2（2027-07-06 起）已裁定（`9f7e38870`），不在本卡范围。
