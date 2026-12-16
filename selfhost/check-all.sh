@@ -193,6 +193,31 @@ if [ "$st" -ne 0 ]; then
     fail=1
 fi
 
+# The wiring negatives (E8-5 / SH-194 / TEST-34) prove that a fixture is
+# actually reachable from this chain, by deleting the call from a copy and
+# requiring the detector to red. They are the anti-SH-193 device -- and until
+# now they were themselves unwired: `s701_oo_negative_wiring.sh` ran nowhere,
+# locally or in CI, so the proof that 13c is reachable was itself unproven.
+# One block runs all three; a missing file is a failure, not a skip.
+banner "13f) wiring negatives (E8-5 / SH-194 / TEST-34)"
+st=0
+for w in s701_oo_negative_wiring sh194_libc_ratchet_wiring test34_tsan_wiring; do
+    if [ -f "test/gates/$w.sh" ]; then
+        # No argument: each fixture resolves the tree from its own location
+        # ($1 means the repo root for s701 but the check-all.sh *path* for the
+        # other two, so passing one value here would feed s701 a file path).
+        bash "test/gates/$w.sh" || st=1
+    else
+        printf 'FAIL: test/gates/%s.sh is missing\n' "$w" >&2
+        st=1
+    fi
+done
+nrun=$((nrun + 1))
+if [ "$st" -ne 0 ]; then
+    printf 'FAIL: %s (exit %d)\n' "13f) wiring negatives" "$st"
+    fail=1
+fi
+
 # TEST-30: generated-C quality gates (G1 warnings, G2 symbols, G3 determinism,
 # G4 structure). Soft in v1.2.4: this call reports but never blocks, as the card
 # asks while the baseline beds in. The same script run without `--soft` is hard,

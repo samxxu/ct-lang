@@ -337,3 +337,50 @@ $ grep -cE '^\s*run_gate\s+"' selfhost/check-all.sh -> 11（计数未变）
 一行后复跑夹具，第 1 检与第 6 检变红、rc=1；恢复后复绿。
 
 - 处置：DEV（2026-12-16，本会话席位）
+
+## 处置（DEV，2026-12-16，补 13f——接线证明本身也没人跑）
+
+**发现的洞（递归同型）**：本卡与 TEST-34 各自新增了接线负例，用来证明「夹具确实能从
+`check-all` 到达」；但**这三个接线负例自己都不在任何门禁链上**：
+
+```console
+$ grep -rn "s701_oo_negative_wiring\|sh194_libc_ratchet_wiring\|test34_tsan_wiring" \
+      tools/ selfhost/ test/*.sh .github/ | grep -v "^test/gates/"
+（无输出）
+```
+
+即：`s701_oo_negative_wiring.sh`（E8-5 的接线证明）自 S2 交付起**本地与 CI 都没跑过**，
+`sh194_libc_ratchet_wiring.sh` / `test34_tsan_wiring.sh` 同样。手工跑过 ≠ 有人守着；
+这正是 SH-193 的教训在第 N 层复现。
+
+**落点**：`selfhost/check-all.sh` 新增编号块 **13f) wiring negatives (E8-5 / SH-194 / TEST-34)**，
+一次跑完全部三个接线负例；**文件缺失按失败处理，不 skip**。
+
+**参数注意**：三个夹具的 `$1` 语义不一致——`s701_oo_negative_wiring.sh` 的 `$1` 是
+**repo-root**，另两个是 **check-all.sh 路径**。13f **一律不传参数**，各自回落到按
+`__file__` 推导的默认值；传同一个值会把 check-all.sh 的文件路径喂给 s701。
+
+**绿证**：
+
+```console
+$ bash /private/tmp/sim13f.sh        # 单独模拟 13f 块
+ok   …
+s701_oo_negative_wiring: OK
+sh194_libc_ratchet_wiring: OK
+test34_tsan_wiring: OK
+block_fail=0 nrun=1
+```
+
+**注入验证**：从 `check-all.sh` 删掉 13e 的调用行后复跑 13f：
+
+```console
+FAIL test34w: the negative copy is degenerate; assertion 1 would not be meaningful
+test34_tsan_wiring: 3 failure(s)
+FAIL: 13f) wiring negatives (exit 1)
+block_fail=1 nrun=1
+```
+
+即「接线被删除」现在会被本地 `check-all` 抓到——补上了 E8-5 一直缺的那一环。
+恢复后 13f 复绿。`run_gate` 计数仍 11。
+
+- 处置：DEV（2026-12-16，本会话席位）
