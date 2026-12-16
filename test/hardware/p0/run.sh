@@ -165,7 +165,17 @@ fi
 size=$(wc -c <"$work/p0.bin" | tr -d ' ')
 echo "ok   the emitted C links with the ARM toolchain (p0.bin, ${size} bytes)"
 
-# 2) the image must be a well-formed UF2 for the RP2040 (family id pinned),
+# 2) the UF2 packer's geometry is pinned by its own self-test. An earlier
+# version packed 292-byte blocks; a bootloader rejects that silently, so the
+# self-test runs before anything is packed.
+if ! sh "$here/uf2_selftest.sh" >"$work/uf2st.log" 2>&1; then
+    echo "FAIL p0: uf2 packer self-test failed:" >&2
+    sed 's/^/  /' "$work/uf2st.log" >&2
+    exit 1
+fi
+echo "ok   the UF2 packer self-test passes (512-byte blocks)"
+
+# 3) the image must be a well-formed UF2 for the RP2040 (family id pinned),
 # so a corrupt conversion is caught here rather than on the board.
 if ! python3 "$here/uf2.py" "$work/p0.bin" "$work/p0.uf2" >"$work/uf2.log" 2>&1; then
     echo "FAIL p0: $(cat "$work/uf2.log")" >&2
