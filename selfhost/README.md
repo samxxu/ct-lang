@@ -61,6 +61,26 @@ git clone <repo> /tmp/ct-clean && cd /tmp/ct-clean
 bash selfhost/check-all.sh         # 期望末行：check-all: OK (10 hard gates green)
 ```
 
+### 手工跑单个夹具时，必须用「包装件」
+
+`check-ast.sh` 不直接用裸 `ct-ast` 跑夹具：`check-ast.sh:594` 先用
+`test/make-ct-ast-wrapper.sh` 把 `test/c-boundary-wrap.sh` 包在编译器前面
+（`CT_AST_KEEP` 也是包装件，见 `:10237-10238`）。wrapper 会按
+`test/c-boundary-allow.tsv` 对**仓内语料**放行 C 边界，并拒绝**仓内临时根**。
+
+**手工用裸 `ct-ast` 跑夹具会得到假红**——这不是编译器坏了。2026-12-16 一天内曾三次
+据此误判（`lang32_r2` 的 `F1 paren_t`、`check-goldens-ast` 的 6 项 strict-boundary、
+codegen golden 的 1187 行「形态差异」）。正确姿势：
+
+```bash
+cc -Wall -Wextra -std=c99 -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o "$PWD/.temp/ct"
+sh test/make-ct-ast-wrapper.sh "$PWD/.temp/ct" "$PWD"     # 原地变成包装件
+CT_HARNESS_TEMP_ALLOW=1 TMPDIR=/private/tmp/x bash test/ast/<fixture>.sh "$PWD/.temp/ct"
+```
+
+两条硬约束：**TMPDIR 必须在仓库外**（`selfhost/tmp-outside.sh` 会拒绝仓内临时根，rc=2），
+**编译器必须是包装件**。任一条不满足，看到的红都不是产品的红。
+
 干净 clone 不需要预处理：`.gitignore` 只忽略按名字的生成物（`/ctc`、`*.o`、`a.out`、`examples/*/*.c|h`、
 `.ctcache/` 等），门禁用 `bootstrap/ct-ast` 构建 ct-ast；L0/L1/L2 已退役（SH-119），不再构建 oracle。Linux 容器只需 `gcc`、`git`、`python3`
 与常规 POSIX 工具（`sh`/`bash`、`diff`、`sed`、`awk`、`mktemp`）。两点平台差异属预期：
