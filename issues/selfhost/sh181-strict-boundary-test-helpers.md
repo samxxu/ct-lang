@@ -120,3 +120,111 @@ REV 窗裁决 2 呈 USER，裁定取**护栏路径**（「接受你的建议」�
 - **状态口径**：按 2026-12-12 DEV 处置与本次执行，本条具备「文档化环境
   不可复现 + 测试卫生护栏（双入口）」的收口条件，转 verified/rejected
   归 REV/REQ 裁定（5.4 分权，DEV 不动 status）。
+
+## 余项核实（DEV，2026-12-16，12-17～19 test-only 并行线窗口）
+
+排期把本条列为 test-only 并行线「余项夹具修复」窗口项（`master-schedule:80`），但卡内
+**没有列出任何具体的余项工作**，只有窗口标签。本节做一次核实，结论：**该窗口项没有
+真实工作可做**，建议 REV/REQ 据此裁定 `status`（DEV 不动 `status`）。
+
+### 1 六个原始夹具仍在，且形态未变
+
+`p64_freestanding` / `lang32_r2` / `lang32_t` / `lang37_format` / `lang43_payload_drop` /
+`p72_maxcalls` 全部存在（`.sh`，非目录），都 `mktemp -d "${TMPDIR:-/tmp}/…"` 后直接调用
+**裸 ct-ast**，不经 `test/c-boundary-wrap.sh`。
+
+### 2 仓内 TMPDIR 下六项仍全红——但这**不是缺陷**
+
+```console
+$ CT_HARNESS_TEMP_ALLOW=1 TMPDIR="$PWD/.temp" bash test/ast/lang32_r2.sh <ct-ast>
+FAIL lang32r2: F1 paren_t mode agreement: compile=0 build=1 check=0
+$ … 六个夹具逐一跑 → 6/6 FAIL（仓内 TMPDIR）
+$ CT_HARNESS_TEMP_ALLOW=1 TMPDIR=/private/tmp/ok1 bash test/ast/lang32_r2.sh <ct-ast>
+FAIL lang32r2: F1 paren_t mode agreement: compile=0 build=1 check=0   ← 见 §2.1
+```
+
+形态与卡内 2026-12-12 记录的完全一致。**但这是设计内行为**：
+
+```console
+$ bash test/make-ct-ast-wrapper.sh <ct-ast> "$PWD"      # 按 check-ast.sh 的方式包 wrapper
+$ CT_HARNESS_TEMP_ALLOW=1 TMPDIR="$PWD/.temp" bash test/ast/lang32_r2.sh <wrapped-ct-ast>
+FAIL … check-ast: temp root is inside the repository: /Users/samxx/dsh-ws/ct-lang/.temp
+```
+
+`selfhost/tmp-outside.sh` 与 wrapper 咽喉点**都正确拒绝**仓内临时根（rc=2 + 明确指引），
+`check-ast.sh:230-232` 也是这个口径。即 SH-181 的裁定是**拒绝该环境**，而不是让夹具在
+仓内也能跑（「文档化环境下不可复现」）。
+
+### 3 护栏已在门禁链上
+
+```console
+$ bash test/ast/sh181_tmp_outside.sh  → sh181_tmp_outside: OK (4 checks)  rc=0
+$ grep -n sh181_tmp_outside selfhost/check-ast.sh
+259:if sh test/ast/sh181_tmp_outside.sh >"$work/sh181.out" 2>&1; then
+2183:if sh test/ast/sh181_tmp_outside.sh "$work/ct-ast" >"$work/sh181w.out" 2>&1; then
+```
+
+两处注册（含带真二进制的二段），不存在 SH-194 / TEST-34 那种「夹具不接线」的洞。
+
+### 3.1 根因确认：`check-ast.sh` 把 wrapper 一并交给下游 gate
+
+讨论中曾出现「`check-goldens-ast` 单独跑 6 红、在 `check-all` 里 `33/33` 绿」的不一致。
+本轮定位到根因，**不是缺陷**：
+
+```console
+$ bash selfhost/check-goldens-ast.sh <裸 ct-ast>                  -> 27/33（6 红）
+$ bash test/make-ct-ast-wrapper.sh <ct-ast> "$PWD"                 # 按 check-ast.sh 的方式包 wrapper
+$ bash selfhost/check-goldens-ast.sh <wrapped ct-ast>              -> 33/33（绿）
+```
+
+原因在 `selfhost/check-ast.sh:10237-10238`：gate 8 把 `$work/ct-ast.real` 复制到
+`CT_AST_KEEP` 后**再包一层 `test/c-boundary-wrap.sh`**。gate 12 拿到的因此是带 wrapper 的
+二进制，wrapper 按 `test/c-boundary-allow.tsv` 对仓内语料放行，goldens 即全绿。
+**单独用裸二进制跑才 6 红**——那是我先前调用方式的问题，不是门禁坏了。
+
+### 4 结论与建议
+
+- 卡内 2026-12-15 的「盘点改判」（原方向 1 已无真实受害对象）经本次核实**基本成立**，
+  但**不能整句照抄**：仓内 TMPDIR 下的 6 红确实是环境合同的正确拒绝（§2/§3.1），
+  **但 `lang32_r2` 的 `F1 paren_t` 在仓外文档化环境下也稳定 1 项失败**（§5），
+  且经改动前编译器对照证明是既有状态。故余项不是「零」，需 REV/REQ 判定这 1 项归属：
+- **建议 REMOVE 排期的「SH-181 余项夹具」标签**，本条只留 `status` 裁定（归 REV/REQ）；
+- 若 REV/REQ 认为应让这 6 个夹具在仓内 TMPDIR 下也绿，那是**改 SH-158/SH-181 的环境
+  合同**（会削弱 strict 边界保护），必须走 decision，不得作为「夹具修复」顺手做。
+
+## 5 更正与待定：仓外 TMPDIR 下 `lang32_r2` 仍有 1 项 FAIL（稳定复现）
+
+上文 §2 初稿写「仓外 TMPDIR 全绿」，**该结论不成立**，在此更正。实测：
+
+```console
+$ for i in 1 2 3; do CT_HARNESS_TEMP_ALLOW=1 TMPDIR=/private/tmp/okN \
+      bash test/ast/lang32_r2.sh <ct-ast>; done
+run1: FAIL   run2: FAIL   run3: FAIL
+$ … | grep -c FAIL
+1
+```
+
+失败项恒为 `F1 paren_t mode agreement: compile=0 build=1 check=0`（19 项 ok / 1 项 fail）。
+**仓内与仓外的差别只是失败项数**（仓内 2 项、仓外 1 项），不是「仓外全绿」。
+
+初稿的误判来自一次偶发通过的运行，未做重复与计数——这正是 §7 要求「凭独立复现、
+不沿用自述结论」要防的：**单次绿不算绿**。
+
+**待定**：这 1 项 `paren_t` 在文档化环境（仓外 TMPDIR）下是否属既有已知问题，需与
+该项的引入批次（LANG-32 r2）对照；**本段只登记事实，不下结论**，由 REV/REQ 判定是否
+另立条目（若是本卡范围内的真缺陷，则「余项无工作可做」的结论也需相应收缩为
+「余项 = 这 1 项」）。
+
+**对照已做**：用**改动前** `55dae6b5b` 的源码编出编译器，在同一仓外 TMPDIR 下跑同一夹具：
+
+```console
+$ CT_HARNESS_TEMP_ALLOW=1 TMPDIR=/private/tmp/ok1 bash test/ast/lang32_r2.sh <55dae6b5b-ct>
+1        # 失败项数
+$ CT_HARNESS_TEMP_ALLOW=1 TMPDIR=/private/tmp/ok1 bash test/ast/lang32_r2.sh <current-ct>
+1        # 失败项数
+```
+
+两边同为 1 项，**证明该 FAIL 不是 2026-12-16 的改动引入**，是既有状态。
+「是否应另立条目」仍归 REV/REQ。
+
+- 核实：DEV（2026-12-16，本会话席位）
