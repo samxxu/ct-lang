@@ -1,0 +1,112 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "s3-closeout-blocked-1",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-16T19:50:00+07:00",
+  "head": {
+    "baseline": "ede4ed3d1",
+    "version": "1.7.18"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "ct v1.7.18 seed build",
+    "date": "2026-12-16",
+    "scope": "read-only: git state, archive copy builds"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "git status --porcelain",
+      "output": "M selfhost/ct-ast/build/CheckBoundary.h.ct\n?? battle/s3-closeout-blocked-1/",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "grep -c '^pub static' selfhost/ct-ast/build/CheckBoundary.h.ct",
+      "output": "7",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "grep -c '^    pub static' selfhost/ct-ast/build/CheckBoundary.h.ct",
+      "output": "1",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "diff <(tr -d ' \\t' < /private/tmp/cb_clean.ct) <(tr -d ' \\t' < /private/tmp/cb_dirty.ct) && echo EQUIVALENT",
+      "output": "EQUIVALENT",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "diff -rq /private/tmp/arc/o1 /private/tmp/arc/o2 | wc -l",
+      "output": "132",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-06",
+      "command": "diff -rq /private/tmp/arc/o1 /private/tmp/arc/o2 | grep -vc .ctcache",
+      "output": "0",
+      "exit": 1,
+      "reproduced": true
+    },
+    {
+      "id": "E-07",
+      "command": "ls /private/tmp/arc/o1/*.c | wc -l",
+      "output": "126",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "A",
+      "note": "纯空白，语义等价",
+      "evidence": [
+        "E-04"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "B",
+      "note": "8 块仅 1 块缩进，改动不完整",
+      "evidence": [
+        "E-02",
+        "E-03"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "B",
+      "note": "属 ct fmt 锁形方向（非目标），不得夹带",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-4",
+      "result": "A",
+      "note": "产物零差异：132 差异全在 .ctcache，126 个 .c 全同",
+      "evidence": [
+        "E-05",
+        "E-06",
+        "E-07"
+      ]
+    },
+    {
+      "id": "J-5",
+      "result": "B",
+      "note": "不可逆：tag/Release 推送后不可回改",
+      "evidence": [
+        "E-01"
+      ]
+    }
+  ]
+}
