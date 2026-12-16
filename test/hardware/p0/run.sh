@@ -42,7 +42,10 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/ct-p0.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 # 1) the compiler must emit C for the firmware (no host include in the way).
-if ! "$ct" --c-boundary=allow --emit-c "$here/uart.ct" -o "$work/uart.c" \
+# Emitted from inside test/hardware/p0 so the banner records the same relative
+# path the committed uart.generated.c carries; an absolute path would make the
+# REQ-HW-021 comparison fail on a path-only difference.
+if ! ( cd "$root" && "$ct" --c-boundary=allow --emit-c test/hardware/p0/uart.ct -o "$work/uart.c" ) \
         >"$work/emit.log" 2>&1; then
     echo "FAIL p0: ct --emit-c failed: $(head -3 "$work/emit.log" | tr '\n' ' ')" >&2
     exit 1
@@ -52,6 +55,25 @@ if ! grep -q 'pico/stdlib.h' "$work/uart.c"; then
     exit 1
 fi
 echo "ok   ct --emit-c produced C for the Pico SDK"
+
+# REQ-HW-021: the emitted C is a versioned artefact. It is committed so the
+# firmware can be rebuilt without a Ct toolchain, and so a compiler upgrade
+# shows up as a reviewable diff instead of a silent change. A mismatch means
+# either the .ct changed without re-emitting, or the compiler changed -- both
+# need a human look before the image ships.
+if [ ! -f "$here/uart.generated.c" ]; then
+    echo "FAIL p0: uart.generated.c is not committed (REQ-HW-021)" >&2
+    echo "  emit it: ct --c-boundary=allow --emit-c test/hardware/p0/uart.ct -o test/hardware/p0/uart.generated.c" >&2
+    exit 1
+fi
+if cmp -s "$here/uart.generated.c" "$work/uart.c"; then
+    echo "ok   the committed C matches this compiler's output (REQ-HW-021)"
+else
+    echo "FAIL p0: uart.generated.c differs from the current compiler output" >&2
+    echo "  review the diff, then re-emit and commit it (REQ-HW-021: upgrades must diff)" >&2
+    diff "$here/uart.generated.c" "$work/uart.c" | head -12 >&2 || true
+    exit 1
+fi
 
 cp "$here/uart.ct" "$here/expected.out" "$work/" 2>/dev/null
 cat >"$work/CMakeLists.txt" <<'EOC'
