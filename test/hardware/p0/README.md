@@ -78,20 +78,27 @@ picotool（它只是 `picotool info` / `picotool uf2` 用；本夹具自行打�
 打包不是「尽力而为」：`uf2.py` 写完会**回读并逐块校验**（16 个头部字段 + 尾魔数 +
 无尾随字节），任何一处不符即失败——坏镜像在这里红，而不是在板上。
 
-## 板上一步（USER，一次）
+## 板上一步（picotool，D-30）
+
+**不要拖拽 MSC**：本机 fskit 挂载 + 缓存，`cp`/`sync`/强制卸载都没能真正写入 flash
+（D-30 实证）。一律走宿主机 `picotool`：
 
 ```sh
-# 1. 按住 BOOTSEL 插入板子，拖入 run.sh 打印的 p0.uf2 路径
-# 2. 拔插一次（不按 BOOTSEL）——UF2 烧完不会自动重启，
-#    不拔插固件不跑，串口设备也不会出现
-# 3. 抓串口（拔插后设备才在，开机 5 行随即输出，需立刻 cat）：
+# 1. 板子插好（若在跑固件，先强制进 BOOTSEL）
+picotool reboot -f -u
+
+# 2. 打包后的 uf2 在 run.sh 的 P0_OUT 目录（如 .temp/p0-flash/p0.uf2）
+picotool load .temp/p0-flash/p0.uf2 -fx      # -f 强制, -x 加载后执行
+
+# 3. 等 /dev/cu.usbmodem* 出现，立刻抓开机 5 行
 cat /dev/cu.usbmodem* > test/hardware/p0/uart.raw
-# 4. 复跑夹具：证据在时自动比对
+
+# 4. 复跑夹具，自动比对
 sh test/hardware/p0/run.sh <ct-ast>
 ```
 
-> **必须拔插一次**（D-29）：BOOTSEL 拖文件后板子停在 bootloader，不会自动跳回固件。
-> 不拔插则 `/dev/cu.usbmodem*` 不出现、`cat` 抓不到任何字节。
+固件末尾是 `for (;;)` 心跳（LED 亮 250ms / 灭 750ms），**不会自己退出**——CDC 端口
+会一直保持，不存在「主机来不及枚举」的窗口（D-30 缺陷③已修）。
 
 `run.sh` 对 `uart.raw` 有三态：
 
