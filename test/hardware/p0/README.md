@@ -48,11 +48,16 @@ picotool（它只是 `picotool info` / `picotool uf2` 用；本夹具自行打�
 
 ```sh
 # 1. 按住 BOOTSEL 插入板子，拖入 run.sh 打印的 p0.uf2 路径
-# 2. 抓串口：
+# 2. 拔插一次（不按 BOOTSEL）——UF2 烧完不会自动重启，
+#    不拔插固件不跑，串口设备也不会出现
+# 3. 抓串口（拔插后设备才在，开机 5 行随即输出，需立刻 cat）：
 cat /dev/cu.usbmodem* > test/hardware/p0/uart.raw
-# 3. 复跑夹具：证据在时自动比对
+# 4. 复跑夹具：证据在时自动比对
 sh test/hardware/p0/run.sh <ct-ast>
 ```
+
+> **必须拔插一次**（D-29）：BOOTSEL 拖文件后板子停在 bootloader，不会自动跳回固件。
+> 不拔插则 `/dev/cu.usbmodem*` 不出现、`cat` 抓不到任何字节。
 
 `run.sh` 对 `uart.raw` 有三态：
 
@@ -81,7 +86,43 @@ p0:done
 
 - 夹具：DEV（2026-12-17，本会话席位）
 
-## ⛔ 暂停：D-29 打回未闭合前不要烧录
+## D-29 已闭合：USB CDC 缺口修复
+
+**背景**：D-29（planning 线预检）打回——旧固件只有 `pico_enable_stdio_uart`，
+ELF 零 USB 符号，而板上步骤用 `cat /dev/cu.usbmodem*`：照烧会浪费 D-28 上板预算的一次。
+该打回正确。
+
+**三层根因**（缺一不可，逐层查出）：
+
+| # | 层 | 现象 | 解决 |
+| --- | --- | --- | --- |
+| 1 | pico-sdk 环境 | `lib/tinyusb` submodule 未初始化 → `pico_stdio_usb` 目标不创建 | `git -C ~/pico-sdk submodule update --init lib/tinyusb` |
+| 2 | CMake | 未启用 USB CDC | CMakeLists 加 `pico_enable_stdio_usb(p0 1)` |
+| 3 | **固件源码** | 调的是 `stdio_uart_init()`（只起 UART），USB 驱动被 `--gc-sections` 回收 | 改为 `stdio_init_all()`（初始化所有已配置驱动） |
+
+第 3 层是最隐蔽的：`pico_enable_stdio_usb` 只让**构建**包含 USB 代码，
+而**运行**时是否初始化由固件自己决定。
+
+**验证**（符号级，不是「能编译」）：
+
+```console
+# 修复前
+$ arm-none-eabi-nm p0.elf | grep -c stdio_usb
+0
+# 修复后
+$ arm-none-eabi-nm p0.elf | grep stdio_usb
+T stdio_usb_init
+T stdio_usb_in_chars
+T stdio_usb_out_chars
+...
+```
+
+`p0.bin` 8064 → **23084 字节**（TinyUSB 栈入列）。
+
+**夹具已加断言防回归**：`run.sh` 现在 grep ELF 的 `T stdio_usb_init`；
+缺失即 `FAIL p0: no stdio_usb_init in the ELF`（实测旧固件 rc=1、新固件 rc=0）。
+CMake 标志对了但固件没调 `stdio_init_all()` 的情况，从此会被抓住。
+
 
 **当前固件没有 USB CDC 接口。** `run.sh` 的 CMakeLists 只有
 `pico_enable_stdio_uart(p0 1)`；ELF 实测 **USB 符号为 0**。而下面「板上一步」用的是
@@ -90,76 +131,5 @@ p0:done
 [task-dispatch](../../../docs/planning/task-dispatch-2026-12-13.md) **D-29** 已打回，
 要求 DEV 加 `pico_enable_stdio_usb(p0 1)` 并重跑四道检查。
 
-### DEV 进展（2026-12-17）：一行修复**未生效**，缺口仍在
-
-按 D-29 加了 `pico_enable_stdio_usb(p0 1)` 后实测：
-
-```console
-$ arm-none-eabi-nm build_check/b/p0.elf | grep -ciE "stdio_usb|tud_"
-0                       # 仍为 0
-$ tr ' ' '\n' < CMakeFiles/p0.dir/link.txt | grep stdio
-.../pico_stdio/stdio.c.o
-.../pico_stdio_uart/stdio_uart.c.o     # 只有 uart，没有 stdio_usb
-```
-
-已排除的假设：
-
-| 尝试 | 结果 |
-| --- | --- |
-| `pico_enable_stdio_usb` 置于 `target_link_libraries` **前** | USB 符号 0 |
-| 置于**后** | USB 符号 0 |
-| 加 `-DPICO_STDIO_USB=1` | USB 符号 0 |
-| 显式 `target_link_libraries(p0 pico_stdlib pico_stdio_usb)` | 链接失败（`collect2`，未见 undefined reference，原因未定位） |
-
-**SDK 侧事实**（`~/pico-sdk/src/rp2_common/pico_stdio/CMakeLists.txt`）：
-`pico_enable_stdio_usb` 只是 `set_target_properties(... PICO_TARGET_STDIO_USB ...)`；
-真正生效靠 `:67` 的生成器表达式 `$<IF:$<BOOL:$<TARGET_PROPERTY:PICO_TARGET_STDIO_USB>...>,pico_stdio_usb,>`
-挂在 `pico_stdio` 的 **INTERFACE** 上。`PICO_STDIO_USB` 选项默认 **0**（`:4`）。
-
-### 根因已定位：pico-sdk 的 `lib/tinyusb` submodule **未初始化**
-
-`cmake --trace-expand` 显示属性**确实设上了**：
-
-```text
-pico_stdio/CMakeLists.txt(42):  set_target_properties(p0 PROPERTIES PICO_TARGET_STDIO_USB 1 )
-```
-
-但它没有传导，因为 `pico_stdio_usb` 目标**根本没被创建**——
-`src/rp2_common/pico_stdio_usb/CMakeLists.txt:1` 的门是：
-
-```cmake
-if (TARGET tinyusb_device_unmarked)
-    pico_add_library(pico_stdio_usb)
-```
-
-而 `tinyusb_device_unmarked` 只有在 TinyUSB submodule 完整时才建。实测：
-
-```console
-$ git -C ~/pico-sdk submodule status lib/tinyusb
--86ad6e56c1... lib/tinyusb        # 前导 '-' = 未初始化
-$ ls ~/pico-sdk/lib/tinyusb/hw/bsp/rp2040
-（不存在）
-```
-
-SDK 自己的 CMakeLists 也警告这条路：「TinyUSB submodule has been initialized, but does
-not contain hw/bsp/rp2040; **USB support will be unavailable**」。
-
-**因此**：问题**不在** `run.sh` 的 CMakeLists，也不在 `pico_enable_stdio_usb` 的写法——
-在**本机的 pico-sdk 装得不完整**。换任何写法都不会有 USB 符号。
-
-### 解除条件（需在本仓之外操作，DEV 无权限）
-
-```sh
-git -C ~/pico-sdk submodule update --init lib/tinyusb
-```
-
-本会话尝试该命令被沙箱拒绝（`~/pico-sdk` 不在工作区内）：
-
-```text
-fatal: could not open '/Users/samxx/pico-sdk/lib/tinyusb/.git' for writing: Operation not permitted
-```
-
-初始化后 `pico_stdio_usb` 才会被创建，`pico_enable_stdio_usb(p0 1)` 才能生效。
-**在此之前 D-29 无法闭合，不要烧录。**
 
 **在闭合前，任何人不要烧录**（上板预算 ≤3 次，D-28）。

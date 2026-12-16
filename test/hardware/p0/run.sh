@@ -63,6 +63,10 @@ pico_sdk_init()
 add_executable(p0 uart.c)
 target_link_libraries(p0 pico_stdlib)
 pico_enable_stdio_uart(p0 1)
+# D-29: the board step captures /dev/cu.usbmodem*, which only exists when the
+# USB CDC interface is built in. Without this the firmware enumerates as a
+# plain UART device and one of the D-28 <=3 flashes is wasted.
+pico_enable_stdio_usb(p0 1)
 EOC
 
 build_arm() { # runs inside the toolchain; $1 = work dir
@@ -110,6 +114,25 @@ esac
 
 if [ ! -s "$work/p0.bin" ]; then
     echo "FAIL p0: no firmware binary produced" >&2
+    exit 1
+fi
+
+# D-29: the board step captures /dev/cu.usbmodem*, so the image must actually
+# contain the USB CDC driver. `pico_enable_stdio_usb` alone does not put it
+# there (it needs TinyUSB, and the firmware must call stdio_init_all), so this
+# greps the linked ELF rather than trusting the CMake flag.
+if ! podman run --rm --platform linux/amd64 -v "$work:/w:ro" -w /w "$image" \
+        arm-none-eabi-nm /w/build/p0.elf >"$work/nm.txt" 2>/dev/null; then
+    if [ "$mode" = host ]; then
+        arm-none-eabi-nm "$work/build/p0.elf" >"$work/nm.txt" 2>/dev/null || true
+    fi
+fi
+if grep -q ' T stdio_usb_init$' "$work/nm.txt" 2>/dev/null; then
+    echo "ok   the image carries the USB CDC driver (stdio_usb_init linked)"
+else
+    echo "FAIL p0: no stdio_usb_init in the ELF -- /dev/cu.usbmodem* would not appear" >&2
+    echo "  build the firmware with stdio_init_all() and pico_enable_stdio_usb(p0 1)" >&2
+    echo "  and make sure the pico-sdk lib/tinyusb submodule is initialised" >&2
     exit 1
 fi
 size=$(wc -c <"$work/p0.bin" | tr -d ' ')

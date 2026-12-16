@@ -2,10 +2,15 @@
    counter, prints one line per transition over UART, and the bytes captured
    from the board must equal this fixture's `expected.out` exactly.
 
-   The firmware is ordinary Ct over the Pico SDK headers: `stdio_uart_init()`
-   wires GPIO0/GPIO1 to UART0, and `stdio_puts` is the blocking writer. Nothing
-   here is ARM-specific in the language -- the same source compiles to the host
-   with the host shim (see run.sh), which is what makes the byte comparison
+   The firmware is ordinary Ct over the Pico SDK headers. `stdio_init_all()`
+   brings up every stdio driver the build configured -- UART0 on GPIO0/GPIO1
+   *and* the USB CDC port that `run.sh` enables (D-29). Calling the narrower
+   `stdio_uart_init()` alone would leave the CDC interface uninitialised, so no
+   /dev/cu.usbmodem* would appear and the board capture could not happen.
+   `stdio_puts` is the blocking writer for both.
+
+   Nothing here is ARM-specific in the language -- the same source compiles to
+   the host with the host shim, which is what makes the byte comparison
    meaningful: the board and the host must produce the same bytes.
 
    License: MIT; see LICENSE.EXCEPTION */
@@ -30,7 +35,7 @@ int main(void)
     struct Machine m;
     int i;
 
-    stdio_uart_init();
+    stdio_init_all();
     m.phase = Idle;
     m.ticks = 0;
     stdio_puts("p0:boot\n");
