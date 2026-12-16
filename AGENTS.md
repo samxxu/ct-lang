@@ -322,7 +322,7 @@ $ git log --oneline -2
 | 一提交一事 | 提交内文件集合只服务一个目的；无关格式化不得混入 |
 | 正文写"为什么" | 说明动机、因果关系、验证命令与结果 |
 | 本地先行，CI 收官（USER 2026-12-15 裁定） | push 前全部适用测试在本地完成并全绿：门禁与单测本地跑；特定工具链版本（GCC 12、clang 等）与隔离复现（受控容器、fork-free、跨架构 seed）一律本地起 Podman 容器（或 QEMU）完成，证据贴进卡/提交正文；GitHub CI（`ci.yml`/`nightly.yml`）只作最后一道权威关（发布门 + 跨平台复核）——禁止"推上去看 CI 结果"式迭代。T-7 预期红夹具例外：可推，但提交正文须声明预期红并随后随批转绿。判据：push 的提交正文或关联卡内有本地全绿（或 T-7 预期红）记录；CI 触发的修复须能给出本地复现路径 |
-| 收口三件套（USER 2026-12-16 裁定） | 收口三级缺一不可、当次会话内完成：①提交级——commit 并当次 push（D-092，谁提交谁推送）；②版本级——fix 只进 CHANGELOG 不打 tag（V-4/V-3），phase 收口才打 tag 并随收口自动推送（V-7）；③发布级——phase tag 必须配 GitHub Release 对象（`gh release create <tag> --title --notes-file --latest`，notes 从 CHANGELOG 对应节生成）。判据：任一会话收口时三级齐备（提交已推 / tag 已推 / Release 对象存在且 Latest 指向正确）；后续会话发现漏项时**打回原会话补齐并记录**，不得默认代推 |
+| 收口三件套（USER 2026-12-16 裁定；2026-12-16 资产级修正） | 收口三级缺一不可、当次会话内完成：①提交级——commit 并当次 push（D-092，谁提交谁推送）；②版本级——fix 只进 CHANGELOG 不打 tag（V-4/V-3），phase 收口才打 tag 并随收口自动推送（V-7）；③发布级——phase tag 必须配 GitHub Release **且资产齐**：`ct-linux-x64.tar.gz(.sha256)` + `ct-src-<tag>.tar.gz` + `SHA256SUMS(.sig)` 五件，由 release.yml 原生产出（含 Ed25519 签名，install.sh F02b 强制验签）。**禁止手工先行 `gh release create` 创建 Release 对象**——会触发 release.yml「existing release is refused」护栏（release.yml:216），堵死流水线的资产上传路径（v1.7.17/18 事故根因，2026-12-16）；tag 不在 `PUBLISH_TAGS` 变量内时 publish 被静默跳过（run 显示绿但无资产），**新 patch tag 必须同步追加 `PUBLISH_TAGS`**。判据：tag 推送后核对 release.yml run 全绿且五资产齐备；漏项（对象/资产/签名/PUBLISH_TAGS）一律**打回原会话补齐**，不得手工伪造签名或空壳补建 |
 | 路径在权限内 | 与第 5 节矩阵一致，且落在 9.8 的三类位置与公共目录白名单内；越界由 G8 拦截 |
 | claim 变更带 CR | 提交正文含 `CR-<n>` |
 | 门禁变更带负例 | 同一提交内有可失败的负例 fixture |
