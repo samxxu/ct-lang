@@ -72,7 +72,7 @@
 | 01-12～16 | DOC-86 README 0.8.8 重写；TEST-28 全评审一致性复核 | DOC/REQ；REV |
 | 01-19～23 | B2/A2（critical-fix 链；见 §4 缺口登记） | DEV |
 | 01-19～24 | **ARCH ADR 清账窗**；**01-24 硬闸**（溢出顺延 S7 后） | ARCH |
-| ~~01-22～24~~ → **12-17～19**（D-20 提前） | SH-177 SHA collect exclusions（`tools/` 线）；**SH-194 libc 棘轮门禁同窗**（D-8）；**SH-181 余项夹具 + TEST-34 TSan 负例同窗**（test-only 并行，主卡 status 归 REV/REQ 不变） | DEV |
+| ~~01-22～24~~ → **12-17～19**（D-20 提前） | ~~SH-177~~ ✅ 已交付（`a8b802b87`）；**SH-194 ⚠️ 棘轮 HEAD 为红**（`free 31 > pinned 27`，REV 二分证红线落在 `a8b802b87`，待 DEV 修红 + 接线）；~~TEST-34 夹具/runner~~ ✅ 双绿，**余接线**（两者均不在门禁链上）；**SH-181 余项夹具**窗口未变（主卡 status 归 REV/REQ） | DEV |
 | 01-27～02-06 | SH-178/179/180 六状态域设计（ARCH，不滑动）+ LANG-62 诊断设计（REQ/AN） | ARCH；REQ/AN |
 
 ## §3 未排期任务全景（触发 / 外部 / backlog）
