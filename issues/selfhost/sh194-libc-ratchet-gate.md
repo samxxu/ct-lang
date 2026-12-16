@@ -157,3 +157,118 @@ rc=1
 3. 本条 `status` 归 REV/REQ，DEV 不改。
 
 - 复核：REV（2026-12-16，本会话席位）
+
+## 处置（DEV，2026-12-16，REV 复核 `e49b9098f` 提出的棘轮红）
+
+**红证**（baseline `77ed730b0`，归档副本实跑）：
+
+```console
+$ bash tools/check.sh libc-ratchet; echo rc=$?
+libc-ratchet: selfhost/ct-ast/pkg/PkgStore.h.ct: free 31 > pinned 27 (only-down)
+rc=1
+```
+
+**判定**：不是门禁过严，是 SH-177 的 fix 引入的**真实新增调用**——`sha_collect_rec`
+在 `lstat` 之后新增了两处早退（排除集命中、symlink/特殊文件硬错），各 `free(full); free(r)`。
+处置沿 REV 给出的**方案①（合并出口）**，不改棘轮、不抬 pin。
+
+**修复**（`PkgStore.h.ct` 的 `sha_collect_rec`，**最小改动**）：把 `lstat` 失败、
+排除集命中、symlink 硬错这三处早退统一 `goto release;`，复用循环末尾已有的
+`free(full); free(r);` 出口；出口追加 `if (rc != 0) break;` 以保持「出错即退出循环」。
+**未改动**其余分支（`sha_paths_add` / 递归调用失败那条仍走原来的 `break`）——
+首版曾把它们一并并入出口，属越界重构，已回退。
+
+**语义等价**：排除集路径上 `rc` 仍为 0，落到出口后 `free(full); free(r);` 再继续下一条，
+与原先的 `free(full); free(r); continue;` 等价；`lstat` 失败与 symlink 路径 `rc = -1`，
+出口处释放后 `break`，与原 `free(full); free(r); rc = -1; break;` 等价。
+
+**计数**：`PkgStore.h.ct` Mode 3 `free` 27 → 25，全局 542 → 540。
+`--write-baseline` 只能下调既有行（升高被拒），故 pin 同步为 25。
+
+**绿证**：
+
+```console
+$ bash tools/check.sh libc-ratchet; echo rc=$?
+libc-ratchet: OK (129 units, Mode 3; strcmp=1447 strlen=394 memcpy=90 memcmp=28
+snprintf=269 malloc=66 realloc=95 free=540 void *=486)
+rc=0
+$ bash test/gates/sh194_libc_ratchet.sh; echo rc=$?
+ok   libc ratchet green on the real tree: libc-ratchet: OK (…)
+ok   Mode 3 counts only the real call (demo/Demo.h.ct strcmp=1)
+ok   an injected strcmp turns the gate red (… strcmp 3 > pinned 1 (only-down))
+ok   --write-baseline refuses to raise a count
+ok   wired into tools/check.sh
+sh194_libc_ratchet: OK
+rc=0
+```
+
+**行为无回归**（改动命中 SH-177 的三条分支，逐条回归）：
+
+```console
+$ bash test/pkg/pkg31_sha_collect_store.sh      → pkg31: OK（9/9，含 lstat 失败、symlink 硬错、排除在 lstat 之后）rc=0
+$ bash test/pkg/run.sh                          → == summary: 170 passed, 0 failed ==   rc=0
+$ bash test/package-conformance/pkg/run.sh      → conformance: 19 passed, 0 failed (data: v2)  rc=0
+      ok   digest vector2 (sha256v2:feb53f3f6762881e3973227f48816dbc0787cc09be0c0427282654cc6f03887e)
+```
+
+`feb53f3f…` 与 [SH-177](sh177-sha-collect-exclusions.md) 处置段引用的已发布向量**逐字一致**，
+已发布摘要不变。
+
+**自举不动点**（源码线改动，必证）：
+
+```console
+$ ct build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o .temp/boot8/out   rc=0（零警告）
+$ ./.temp/boot8/ct2 build --emit-c … -o .temp/boot8/g2                             rc=0
+$ diff -r .temp/boot8/out .temp/boot8/g2                                           rc=0（逐字节一致）
+```
+
+**接线缺口未在本批处理**：`tools/check.sh libc-ratchet` 仍不在任何门禁链上，
+本批只修红、只下调 pin；**接线 + 接线负例**按 §REV 复核 §5 仍待办（窗口 12-17～19）。
+本文件 `status` 不改（归 REV/REQ）。
+
+- 处置：DEV（2026-12-16，本会话席位）
+
+### 既有红，非本批引入：`check-goldens-ast` 6 项 strict-boundary 误红
+
+为本批做回归时跑 gate 12，实测 **27/33 passed、6 failure(s)**。用**改动前**的源码
+（`git archive 77ed730b0`）编出对照编译器跑同一套件，失败集合**逐字相同**：
+
+```console
+$ diff <(grep FAIL new.log) <(grep FAIL baseline.log) && echo IDENTICAL FAILURES
+IDENTICAL FAILURES
+```
+
+失败项：`01_trait_basic` / `03_passthrough` / `04_signatures` / `17_heap` /
+`25_rvalue_receiver` / `33_own_drop`，形态一律是
+
+```text
+error: a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h
+error: a strict C boundary forbids function-like '#define'; use an object-like macro or <base>.shim.h
+```
+
+与 [SH-181](sh181-strict-boundary-test-helpers.md) 记录的环境面同型（strict 边界把
+夹具当仓内语料拒绝）。**REV/REQ 需判定**这是 SH-181 的遗留还是另立的门槛缺陷；
+本批不修、不改 goldens、不放宽 strict 规则——修 gate 12 与修棘轮是两件事，不得夹带
+（AGENTS §8.3「一提交一事」）。
+
+### 既有红，非本批引入：`p88/metrics` 的 emitted-C 计数差 1
+
+`test/ast/p88_metrics.sh` 另报一项：
+
+```text
+FAIL p88metrics: emitted C is 49115 -> 191151, doc says 49115 -> 191152
+```
+
+**对照证明与本次改动无关**——用**改动前**源码编出的编译器（`/private/tmp/ctbase/ct`）
+在当前树上跑同一套件，给出**逐字相同**的失败行（两个编译器各命中 1 次）：
+
+```console
+$ bash test/ast/p88_metrics.sh <baseline-compiler> | grep -c "191151, doc says … 191152"
+1
+$ bash test/ast/p88_metrics.sh <patched-compiler>  | grep -c "191151, doc says … 191152"
+1
+```
+
+`docs/history/p88_metrics.md:11` 记 `emitted_after=191152`，实测 191151——差 1 字节，
+属文档与实测的口径漂移（历史文档的数值随代码演进漂移），应由 REV/REQ 判定是否
+按 V-6 立案。本批不夹带（§8.3「一提交一事」）。

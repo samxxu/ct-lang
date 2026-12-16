@@ -487,7 +487,7 @@ int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
            that stat() rejects and the walker silently skipped). A symlink or
            any other non-regular entry is a hard error so the digest never
            over- or under-describes the store. */
-        if (lstat(full, &st) != 0) { free(full); free(r); rc = -1; break; }
+        if (lstat(full, &st) != 0) { rc = -1; goto release; }
         /* SH-177 + ct-pkg-get-contract I6: the tree digest skips DIRECTORIES
            named `.git`, `vendor` and `.ctcache` at any depth. This is the fixed
            contract the digest pass (and reference.sh / pkg18) were built
@@ -505,7 +505,7 @@ int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
             && (strcmp(e->d_name, ".git") == 0
                 || strcmp(e->d_name, "vendor") == 0
                 || strcmp(e->d_name, ".ctcache") == 0)) {
-            free(full); free(r); continue;
+            goto release; /* excluded: neither hashed nor descended into */
         }
         /* SH-177: a store tree may not carry links or special files. The digest
            pass hashes with lstat, so following a link here (or silently
@@ -516,7 +516,8 @@ int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
             fprintf(stderr, "ctc: package tree entry '%s' is not a regular file "
                             "or directory; a package store may not carry links "
                             "or special files\n", full);
-            free(full); free(r); rc = -1; break;
+            rc = -1;
+            goto release;
         }
         if (S_ISDIR(st.st_mode)) {
             /* SEC-23/F19b: the directory row itself is part of the tree digest,
@@ -528,8 +529,10 @@ int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
         } else if (S_ISREG(st.st_mode)) {
             if (PkgShaNs::sha_paths_add(sp, r) != 0) { free(full); free(r); rc = -1; break; }
         }
+    release:
         free(full);
         free(r);
+        if (rc != 0) break;
     }
     closedir(d);
     return rc;
