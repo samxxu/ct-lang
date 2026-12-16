@@ -1,0 +1,87 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "s3-gap-window-1",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-16T21:45:00+07:00",
+  "head": {
+    "baseline": "4a356930f",
+    "version": "1.8.0"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "n/a (read-only)",
+    "date": "2026-12-16",
+    "scope": "read-only: issue cards, schedule, source paths"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "for id in sh190 sh191 sh192 sh202 sh203 sh205 sh206; do grep -m1 '| 模块' issues/*/$id-*.md; done",
+      "output": "| 模块 | source / Sh（scratch）、main |\n| 模块 | grammar / StmtMatch |\n| 模块 | emit / DeclWriter / ShellWriter / shim |\n| 模块 | `selfhost/ct-ast/pkg/Pkg.h.ct` |\n| 模块 | `selfhost/ct-ast/lir/LowerTypes.h.ct` |\n| 模块 | `selfhost/ct-ast/emit/EmitWriters.h.ct` |\n| 模块 | `lib/core/String.h.ct` |",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "ls selfhost/ct-ast/grammar/StmtMatch.h.ct",
+      "output": "selfhost/ct-ast/grammar/StmtMatch.h.ct",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "grep -n '原则' docs/planning/master-schedule.md | head -1",
+      "output": "7:| 原则 | 上一项未收口，下一项不因日期自动开工 |",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "grep -rn '批间空隙' docs/ --include=*.md | grep -v .temp | wc -l",
+      "output": "7",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "B",
+      "note": "七卡窗口全部已排定",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "B",
+      "note": "「批间空隙」无正式定义，未被定义为涵盖 M1 之前",
+      "evidence": [
+        "E-04"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "B",
+      "note": "违反「不因日期自动开工」",
+      "evidence": [
+        "E-03"
+      ]
+    },
+    {
+      "id": "J-4",
+      "result": "B",
+      "note": "7/7 占 selfhost 单写者，A 的子集为空",
+      "evidence": [
+        "E-01",
+        "E-02"
+      ]
+    },
+    {
+      "id": "J-5",
+      "result": "-",
+      "note": "无需改卡，只改 §5.1 表述",
+      "evidence": []
+    }
+  ]
+}
