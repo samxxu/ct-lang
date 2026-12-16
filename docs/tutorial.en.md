@@ -68,7 +68,7 @@ You need three things: a C compiler (`cc`, clang or GCC ≥ 8 on macOS), `curl` 
 `tar`.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/v1.7.18/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/v1.8.0/install.sh | sh
 # pin a release tag, never the floating main
 ```
 

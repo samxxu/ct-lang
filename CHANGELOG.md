@@ -2,6 +2,59 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.8.0（2026-12-16）
+
+> minor：**`v1-PH-8` 收口** —— LANG-73 编译器支持面（`.type.ct` / `.trait.ct` 文件类型
+> 家族的形态硬错）+ OO 门禁子节灰度。语言面新增，非缺陷修复（V-2：phase 内新功能
+> 不占 PATCH）。
+
+### 新增
+
+- **文件类型家族形态硬错（LANG-73 急件包 item 1a）**：`.type.ct` 单元不得定义函数
+  （`error: a .type.ct unit cannot define a function`）；`.trait.ct` 单元只能声明
+  trait（`error: a .trait.ct unit may only declare traits`）；同目录同 base 的
+  `X.h.ct` 与 `X.type.ct` 并存报 ambiguous，不静默择一。复用既有诊断出口，
+  **不新增诊断码**；
+- **本地硬门禁链扩展（D-099 方案 C 余项）**：`check-all.sh` 新增三个编号块——
+  `13d` libc 直调棘轮（SH-194）、`13e` TSan 线程契约负例（TEST-34）、
+  `13f` 接线负例聚合（E8-5 / SH-194 / TEST-34）。三块均走既有 banner 机制，
+  `run_gate` 计数保持 11（`test/docs/check-docs.py` 以该计数与四处文档比对）。
+
+### 修复
+
+- `pkg/PkgStore.h.ct` 的 `sha_collect_rec` 把 lstat 失败、排除集命中、symlink 硬错
+  三处早退合并到单一 `release:` 出口，`free(` 由 31 回到 25（SH-177 的 fix 遗留）；
+- `tools/gates/libc-ratchet-baseline.tsv` 同步下调 `PkgStore.h.ct` pin 27 → 25；
+- `check-goldens-ast.sh` 对裸 ct-ast（非包装件）fail-fast 并给出正确调用方式，
+  不再印 6 条 strict-boundary 伪红（D-23②）；
+- `p88_metrics.md` 的 `emitted_after` 按双编译器实测重 pin 191152 → 191151（D-23①）。
+
+### 门禁与夹具
+
+- `test/gates/` 新增 `sh194_libc_ratchet_wiring.sh`（6 检）、`test34_tsan_wiring.sh`（8 检）；
+  `s701_oo_negative_wiring.sh` 第 5 检原为**空断言**（`if`/`elif` 条件逐字相同），已改为
+  真执行检测器；
+- `test34_tsan_negative.sh` 修 fail-open：调用方给了不可执行的编译器时由 `skip` 改为**红**；
+- `test/goldens/codegen/` 重生成：S6-01 去前缀后的 `ct_buf`→`Buf`、`ct_str_hdr`→`StrHdr`
+  （38 处纯符号改名，行数不变，行为一致；battle `codegen-golden-drift-1`）。
+
+### 收口证据
+
+```console
+$ bash selfhost/check-seed.sh
+check-seed: OK (126 .c + 128 .h, two rebuild rounds byte-identical, hand-edit negative red)
+$ bash selfhost/check-all.sh
+check-all: OK (15 hard gates green)
+$ bash tools/check.sh g0 / g1 / g4 / g6 / g8 / g9
+（全 rc=0）
+```
+
+### 已知问题
+
+- 源快照自举：`v1.7.12`～`v1.7.16` 的 tag 源码不能自举（SH-213），见
+  `AGENTS.md` 偏离 `released-tag-source-unbootstrappable`；本版起收口前须跑
+  `git archive <tag> | tar -x && 种子自举` 作为发布判据。
+
 ## v1.7.18（2026-12-16）
 
 > patch：**LANG-72 `?` 对 owning payload 的 over-retain**（P1）——`?` 的错误边把
