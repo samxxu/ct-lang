@@ -41,6 +41,11 @@ sdk="${PICO_SDK_PATH:-$HOME/pico-sdk}"
 work=$(mktemp -d "${TMPDIR:-/tmp}/ct-p0.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
+# P0_OUT: where to keep the flashable image. The work dir is removed on exit,
+# so a caller that wants to drag the .uf2 onto a mounted RPI-RP2 volume needs a
+# copy that outlives this script.
+out="${P0_OUT:-}"
+
 # 1) the compiler must emit C for the firmware (no host include in the way).
 # Emitted from inside test/hardware/p0 so the banner records the same relative
 # path the committed uart.generated.c carries; an absolute path would make the
@@ -168,6 +173,15 @@ if ! python3 "$here/uf2.py" "$work/p0.bin" "$work/p0.uf2" >"$work/uf2.log" 2>&1;
 fi
 echo "ok   the binary converts to a structurally valid RP2040 UF2"
 
+# P0_OUT: keep a copy that outlives the work dir, for dragging onto RPI-RP2.
+if [ -n "$out" ]; then
+    cp "$work/p0.bin" "$work/p0.uf2" "$out" || {
+        echo "FAIL p0: cannot write P0_OUT=$out" >&2
+        exit 1
+    }
+    echo "ok   kept p0.bin / p0.uf2 in $out"
+fi
+
 if [ ! -f "$here/expected.out" ]; then
     echo "FAIL p0: expected.out missing" >&2
     exit 1
@@ -181,7 +195,7 @@ echo "p0: OK"
 # toolchain arm above is what this probe can prove on its own.
 if [ ! -f "$here/uart.raw" ]; then
     echo "skip p0: no board evidence yet (test/hardware/p0/uart.raw)"
-    echo "  board step (once, USER): hold BOOTSEL, drag $work/p0.uf2, then"
+    echo "  board step (once, USER): hold BOOTSEL, drag ${out:+$out/}p0.uf2, then"
     echo "  capture /dev/cu.usbmodem* to test/hardware/p0/uart.raw"
     exit 0
 fi
