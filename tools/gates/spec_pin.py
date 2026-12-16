@@ -48,6 +48,23 @@ def main():
     if actual != pinned:
         print(f"g9: FAIL: AGENTS.md pins {pinned} but {source} is {actual}", file=sys.stderr)
         return 1
+    # DOC-118: the pin table above the block carries the same two numbers. g9
+    # used to read only the block header, so a stale table passed silently.
+    head = open(os.path.join(root, "AGENTS.md"), encoding="utf-8").read(8192)
+    tv = re.search(r"^> \| `spec-version` \| `([^`]*)` \|$", head, re.M)
+    ts = re.search(r"^> \| `spec-sha256` \| `([^`]*)` \|$", head, re.M)
+    if tv is None or ts is None:
+        print("g9: FAIL: AGENTS.md pin table is missing "
+              "(`spec-version` / `spec-sha256`)", file=sys.stderr)
+        return 1
+    if tv.group(1).strip() != version:
+        print(f"g9: FAIL: pin table spec-version {tv.group(1).strip()} != block "
+              f"header {version}", file=sys.stderr)
+        return 1
+    if ts.group(1).strip() != pinned:
+        print(f"g9: FAIL: pin table spec-sha256 {ts.group(1).strip()[:12]}… != "
+              f"block header {pinned[:12]}…", file=sys.stderr)
+        return 1
     if source == "master spec":
         head = open(path, encoding="utf-8").read(4096)
         hm = re.search(r"\| spec-version \| `?([^`|]+?)`? \|", head)

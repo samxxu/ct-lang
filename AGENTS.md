@@ -20,8 +20,8 @@
 >
 > | 键 | 值 |
 > | --- | --- |
-> | `spec-version` | `1.17.0` |
-> | `spec-sha256` | `c22c85ee08f26cd1e98087a42e2156a59b63c6ba2179a450ea8e92b3bc69a3f9` |
+> | `spec-version` | `1.18.0` |
+> | `spec-sha256` | `27a6456db1b1809d657c4478ed5680edddb7b9d1f5f906fdf0d9c5090ca9300e` |
 
 ### 0. 方法论（跨项目，必须遵守）
 

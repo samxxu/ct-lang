@@ -38,3 +38,38 @@
 ## 处置
 
 - 2026-12-12：立案（GLM，USER 批准）。执行方不代改治理文件；本 issue 只立案不修。
+
+## 处置（DEV，2026-12-16）
+
+**红证** `b73a7e327`（baseline `02c03e5d3`）：`test/gates/doc118_pin_table.sh` 4 条 FAIL——
+pin 表 `1.17.0 / c22c85ee…` 与生成块头 `1.18.0 / 27a6456d…` 不一致，且 g9 仍 OK；
+两条负例（临时副本改错 pin 表）同样静默通过。
+
+**修复两处**：
+
+1. **同步 pin 表**（`AGENTS.md`）：`spec-version` `1.17.0` → `1.18.0`，
+   `spec-sha256` `c22c85ee…` → `27a6456db1b1…`。权威侧确认：块头与
+   `docs/spec/ai-coding-workflow.md` 实算 sha256 都是 `27a6456db1b1…`（1.18.0）。
+2. **补 g9 一致性断言**（`tools/gates/spec_pin.py`）：除原「块头 sha == 规范」外，
+   新增「pin 表 `spec-version`/`spec-sha256` == 块头」两条判据，缺任一键即红。
+   诊断含 `pin table` 字样，便于与旧判据区分。
+
+**绿证**：
+
+```console
+$ bash test/gates/doc118_pin_table.sh; echo rc=$?
+ok   pin table spec-version 1.18.0 == block header
+ok   pin table spec-sha256 matches block header
+ok   g9 green
+ok   a stale pin-table version turns g9 red
+ok   a stale pin-table sha turns g9 red
+doc118_pin_table: OK
+rc=0
+$ bash tools/check.sh g9
+g9: OK (spec 1.18.0, sha256 27a6456d…, in-repo full copy)
+$ bash tools/check.sh g0
+g0: OK (block 1.18.0, session-map present)
+$ python3 test/docs/check-docs.py    # 0 FAIL
+```
+
+单侧盲区已消除：任何一侧写错都会红。
