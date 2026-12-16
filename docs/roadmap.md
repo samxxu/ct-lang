@@ -135,7 +135,7 @@
 | `ABI-AUDIT` | **`*.abi.c`/`*.abi.h` 单独 ABI 审计**：布局/符号/所有权/C consumer；不混普通 C 门禁 | 🟨 **已定方向（2026-12-10）**；A0 2027-01-05～07；A1 01-12～16；A2 01-19～23；**A3 01-24～26**（2026-12-13 压缩版；GATE-SEC 已于 01-20 清零） | —（不 bump） | [D-077](decisions/D-077.md) · [计划](planning/abi-c-audit.md) |
 | `CQ-1` | **生成 C 品位项软门禁**：可读性/前奏/行宽报告 + 只降不升基线；不阻断构建 | 🟨 **并入 BOOT-C-QUALITY B3（D-084）**：2027-01-12 ～ 01-16 | —（不 bump） | [计划](planning/generated-c-soft-gates.md) |
 | `JSON-P4` | **JSON 存储 P-4 判据**：外部交接给 JSON 包/Jason 组；Ct 不排期 | ⬜ 外部（2026-12-10 复核；待 Jason 结果） | — | [交接](planning/json-p4-handoff.md) |
-| `HW-1` | **真板 pilot**（REQ-HW-020：真实板卡 + 厂商 HAL + RTOS；含 [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) DMA 真实搬运） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [需求](planning/hardware-readiness-requirements.md) · [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) |
+| `HW-1` | **真板 pilot**（REQ-HW-020：真实板卡 + 厂商 HAL + RTOS；含 [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) DMA 真实搬运） | 🟨 在途（硬件 RP2040 Pico 已到位；P0 12-26～31 本地物理环境启动，**不进 CI 门禁**；T22-H 等 STM32F4 补购） | — | [需求](planning/hardware-readiness-requirements.md) · [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) |
 | `HW-2` | **第二厂商真板**（nRF52840 / RP2040 的烧录、调试与电气验证） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [v0-PH-67 卡](phases/v0-PH-67/card.md) · [TEST-21](../issues/testing/test21-baremetal-renode-stm32f4.md) |
 > **连续性规则**：任一工作流完成前，必须在 roadmap/计划写清下一项或下一窗口；没有下一项就标 backlog，不得留空窗后再说“停在某版本”。
 >
