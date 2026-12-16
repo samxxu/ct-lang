@@ -37,11 +37,12 @@
 
 | 窗口 | 任务 | 卡 |
 | --- | --- | --- |
-| 现在 | S3 收口（D-1） | — |
-| D-1 后、S4 尾 | SH-193 g1 残留收口（D-7） | [SH-193](../../issues/selfhost/sh193-g1-residual-closeout.md) |
+| ~~现在~~ | ~~S3 收口（D-1）~~ ✅（12-13，OO 线） | — |
+| ~~D-1 后、S4 尾~~ | ~~SH-193 g1 残留收口（D-7）~~ ✅ **verified（12-16，`afafee2ef`）** | [SH-193](../../issues/selfhost/sh193-g1-residual-closeout.md) |
 | S3 收口后、S4 开工前 | SH-182 修复小窗（D-4） | [SH-182](../../issues/selfhost/sh182-method-resolution-limits.md) |
-| 12-15～17 | CI-22/23 修复 + 负例（D-5） | CI-22/CI-23 |
-| 12-18～31 | **MEM-OWN M1**：SH-165/166 + SH-155 残留（REV 顺带确认开工） | SH-165/166/155 |
+| ~~12-15～17~~ | ~~CI-22/23 修复 + 负例（D-5）~~ ✅ 已交付（`de60e32cf`，v1.7.15 Release 实证） | CI-22/CI-23 |
+| 12-16～24 | **v1-PH-8 LANG-73 编译器支持面**（D-21）：S0 红证 + S1 形态硬错已交付；S2 OO 门禁子节灰度（12-17～22）→ S3 收口 **v1.8.0**（12-23～24，tag + Release + 种子自举判据） | [phase 卡](../phases/v1-PH-8/card.md) |
+| 12-25～01-02 | **MEM-OWN M1 四卡**（急件包插头部顺延，PH-8 收口后开工）：SH-165/166 + SH-155 残留 | SH-165/166/155 |
 | 01-01～12 | **MEM-OWN M2**：首项 [LANG-72](../../issues/lang/lang-72-question-owning-payload-overretain.md)，其后 Rc 布局别名 / OOM 语义 | LANG-72 |
 | 01-13～16 | **审计快赢包（扩容，D-10 + D-19）**：SH-183（Cache `" A0"`）、SH-188（push 上限）、SH-184（realpath）、SH-185（banner）、SH-186（rtag）、SH-187（ferror）+ SH-196（TypeInitRewrite 下溢）、SH-197（包管理加固）、SH-198（SEC-09 harness）+ **SH-201**（Map int 溢出，撞车修正并入，硬前置 SH-188 同包先清） | [D-094](../decisions/D-094.md) + [D-10] |
 | 01-17～21 | **GATE-SEC**（D-19 顺延 1 天让位快赢包扩容，不越 01-24 边界）：SH-159/160/161/162/163 + CI-21 | 各卡 |
@@ -63,9 +64,9 @@
 
 | 窗口 | 任务 | Owner |
 | --- | --- | --- |
-| 12-15～17 | **M0** 内存模型规范（REQ 需求口径 + ARCH 技术语义，双签） | REQ/ARCH |
+| ~~12-15～17~~ | ~~**M0** 内存模型规范~~ ✅ 定标落地（`02c03e5d3`） | REQ/ARCH |
 | 12-18～24 | **REV 五裁决**：①M1 如期开工确认（原 M1/S1 顺序裁决前提已失效）；②M1→M2 交接；③SH-181 处置；④CI-22/23 复核；⑤D-090 复签 | REV |
-| 12-18～19 | DOC-118 AGENTS pin 漂移处置 | EDITOR |
+| ~~12-18～19~~ | ~~DOC-118 AGENTS pin 漂移处置~~ ✅ 已收口（`067a9fe97`，g9 盲区消除） | EDITOR |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线） | DEV/AN |
 | 01-12～16 | DOC-86 README 0.8.8 重写；TEST-28 全评审一致性复核 | DOC/REQ；REV |
 | 01-19～23 | B2/A2（critical-fix 链；见 §4 缺口登记） | DEV |
