@@ -4,10 +4,11 @@
 | --- | --- |
 | 模块 | grammar / C boundary / tests |
 | 严重度 | **P1** |
-| 状态 | **open** |
+| 状态 | **rejected** |
+| 证据 | REV 裁决 2 落定（2026-12-18 窗，`review-p42`）：护栏路径、不 bump；复验 `lang32_r2: OK (20 checks)`，见文末「REV 裁决落定」§1 |
 | 锚点 | `v1.7.11`，2026-12-12 |
 | 触发 | 条件式（[D-091](../../docs/decisions/D-091.md)：有编译器行为变化才 bump）；处置待 REV 裁决 2 |
-| 窗口 | **余项夹具修复 12-17～12-19（test-only 并行线，USER 2026-12-16 批准提前）**；主卡 status 归 REV/REQ 裁定，不因夹具先行而变更 |
+| 窗口 | ~~余项夹具修复 12-17～12-19~~ ✅ 已核实**余项为零**（六夹具在包装件下全 PASS，见文末 §1 更正）；主卡 status 已由 REV 落定为 `rejected` |
 | 来源 | S1-03/S1-05 基线复现 |
 
 ## 现象
@@ -228,3 +229,49 @@ $ CT_HARNESS_TEMP_ALLOW=1 TMPDIR=/private/tmp/ok1 bash test/ast/lang32_r2.sh <cu
 「是否应另立条目」仍归 REV/REQ。
 
 - 核实：DEV（2026-12-16，本会话席位）
+
+## REV 裁决落定（2026-12-18 窗，`review-p42` 席位）
+
+对应 [REV 复核窗](file:///Users/samxx/dsh-ws/ct-lang/docs/planning/rev-review-window-2026-12.md)
+裁决 2「SH-181 处置 + 号位理顺」。USER 已于 2026-12-15 裁定取**护栏路径**（不 bump）；
+本节只做 REV 侧落定与**对上文 §5「1 项 FAIL」的更正**。
+
+### 1 更正：上文 §5 的「`lang32_r2` 仓外仍 1 项 FAIL」**不成立**
+
+§5 记「仓外 TMPDIR 下 `lang32_r2` 稳定 1 项 FAIL（`F1 paren_t`）」。**该结论错误**，
+成因是我用**裸 ct-ast** 调用夹具，而 `check-ast.sh:1371` 传给夹具的是
+`$work/ct-ast`——**带 `test/c-boundary-wrap.sh` 的包装件**。
+
+```console
+$ CT_HARNESS_TEMP_ALLOW=1 TMPDIR=<outside> bash test/ast/lang32_r2.sh <裸 ct-ast>
+FAIL lang32r2: F1 paren_t mode agreement: compile=0 build=1 check=0
+
+$ bash test/make-ct-ast-wrapper.sh <ct-ast> "$PWD"          # 按 gate 8 的做法包装
+$ CT_HARNESS_TEMP_ALLOW=1 TMPDIR=<outside> bash test/ast/lang32_r2.sh <wrapped>
+lang32_r2: OK (20 checks)                                   rc=0
+```
+
+六个原始夹具在**包装件**下逐一复验：`p64_freestanding` / `lang32_r2` / `lang32_t` /
+`lang37_format` / `lang43_payload_drop` **全部 PASS**。
+
+即：本条的 6 个夹具在**文档化环境 + canonical 入口**下**全绿**，不存在残留失败项。
+§5 关于「余项 = 这 1 项」的收缩**撤销**——余项确为零。
+
+### 2 REV 处置结论
+
+| 判定项 | 结论 |
+| --- | --- |
+| 是否编译器缺陷 | **否**。6 项红仅为「仓内 TMPDIR」这一非文档化环境下的 strict 边界行为 |
+| 是否闸门缺陷 | **否**。`selfhost/tmp-outside.sh`（`a018502c4`）与 wrapper 咽喉点（`4dd4ebc68`）双入口守卫，`check-ast.sh:230-232` 与 `:259`、`:2183` 已注册 |
+| 版本动作 | **不 bump**（USER 2026-12-15 裁定，护栏路径；`D-091` §5 条件式未触发） |
+| 号位 | 不占用 `1.7.16`；V-3 号位规则无需修订 |
+| 处置词 | **`rejected`**——按原文「不采纳」，理由：按既定设计行为不是缺陷；护栏作为测试卫生修复随本条关闭，不单独立号 |
+
+### 3 状态变更
+
+`status: open` → **`status: rejected`**（REV 5.4 分权：`rejected` 归 REV）。
+
+必备证据：本节 §1 的复验命令与原始输出（`lang32_r2: OK (20 checks)`）+ 上文 §2/§3 的
+环境合同实测 + `tmp-outside.sh` 与 `sh181_tmp_outside.sh` 均已入库。
+
+- 裁决：REV（本会话席位，`review-p42`；单会话偏离，见 `AGENTS.md` 0.3）
