@@ -116,10 +116,50 @@ $ tr ' ' '\n' < CMakeFiles/p0.dir/link.txt | grep stdio
 真正生效靠 `:67` 的生成器表达式 `$<IF:$<BOOL:$<TARGET_PROPERTY:PICO_TARGET_STDIO_USB>...>,pico_stdio_usb,>`
 挂在 `pico_stdio` 的 **INTERFACE** 上。`PICO_STDIO_USB` 选项默认 **0**（`:4`）。
 
-**结论**：一行修复**不足以**闭合 D-29；`pico_stdlib` → `pico_stdio` → `pico_stdio_usb`
-这条 INTERFACE 链在当前 SDK 2.3.1 + 该容器工具链下没有按预期传递。
+### 根因已定位：pico-sdk 的 `lib/tinyusb` submodule **未初始化**
 
-**下一轮需要**：用 `cmake --trace-expand` 或 `--debug-output` 定位属性在哪一环丢失；
-或改用 Pico SDK 官方推荐的 `pico_enable_stdio_usb` + `pico_stdio_usb` 组合写法。
+`cmake --trace-expand` 显示属性**确实设上了**：
+
+```text
+pico_stdio/CMakeLists.txt(42):  set_target_properties(p0 PROPERTIES PICO_TARGET_STDIO_USB 1 )
+```
+
+但它没有传导，因为 `pico_stdio_usb` 目标**根本没被创建**——
+`src/rp2_common/pico_stdio_usb/CMakeLists.txt:1` 的门是：
+
+```cmake
+if (TARGET tinyusb_device_unmarked)
+    pico_add_library(pico_stdio_usb)
+```
+
+而 `tinyusb_device_unmarked` 只有在 TinyUSB submodule 完整时才建。实测：
+
+```console
+$ git -C ~/pico-sdk submodule status lib/tinyusb
+-86ad6e56c1... lib/tinyusb        # 前导 '-' = 未初始化
+$ ls ~/pico-sdk/lib/tinyusb/hw/bsp/rp2040
+（不存在）
+```
+
+SDK 自己的 CMakeLists 也警告这条路：「TinyUSB submodule has been initialized, but does
+not contain hw/bsp/rp2040; **USB support will be unavailable**」。
+
+**因此**：问题**不在** `run.sh` 的 CMakeLists，也不在 `pico_enable_stdio_usb` 的写法——
+在**本机的 pico-sdk 装得不完整**。换任何写法都不会有 USB 符号。
+
+### 解除条件（需在本仓之外操作，DEV 无权限）
+
+```sh
+git -C ~/pico-sdk submodule update --init lib/tinyusb
+```
+
+本会话尝试该命令被沙箱拒绝（`~/pico-sdk` 不在工作区内）：
+
+```text
+fatal: could not open '/Users/samxx/pico-sdk/lib/tinyusb/.git' for writing: Operation not permitted
+```
+
+初始化后 `pico_stdio_usb` 才会被创建，`pico_enable_stdio_usb(p0 1)` 才能生效。
+**在此之前 D-29 无法闭合，不要烧录。**
 
 **在闭合前，任何人不要烧录**（上板预算 ≤3 次，D-28）。
