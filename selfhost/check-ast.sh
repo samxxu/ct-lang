@@ -726,7 +726,7 @@ for d in test/ast/*/; do
     # build-mode feature), so a mapping unit or a header unit sends it through
     # `build`. A shim is found by base name, so every directory holding one is
     # an include root.
-    if [ -n "$(find "$d" \( -name '*.m.ct' -o -name '*.h.ct' \) -print -quit)" ]; then
+    if [ -n "$(find "$d" \( -name '*.m.ct' -o -name '*.h.ct' -o -name '*.type.ct' -o -name '*.trait.ct' \) -print -quit)" ]; then
         md="$work/$name.mod"
         incs=""
         rm -rf "$md"
@@ -10216,6 +10216,15 @@ if bash test/ast/lang53_cache.sh "$work/ct-ast" >"$work/lang53k.out" 2>"$work/la
 else
     bad "lang53 S4 (cache keep-set digest)" \
         "$(grep -m3 'FAIL' "$work/lang53k.err" | tr '\n' ' ')"
+fi
+
+
+echo
+echo "== LANG-73 file-type family: .type.ct / .trait.ct (urgent item 1) =="
+if bash test/gates/lang73_file_types.sh "$work/ct-ast" >"$work/l73.out" 2>"$work/l73.err"; then
+    ok "lang73 file types: $(tail -n 1 "$work/l73.out")"
+else
+    bad "lang73 file types" "$(grep -m3 'FAIL' "$work/l73.err" | tr '\n' ' ')"
 fi
 
 echo

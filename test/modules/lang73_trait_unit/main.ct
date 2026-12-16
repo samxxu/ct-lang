@@ -1,0 +1,30 @@
+import lib::names;
+import lib::base;
+
+struct Dog {
+    int v;
+} use Named;
+
+impl Named for Dog {
+    int name() { return self->v; }
+}
+
+struct Reader {
+    int n;
+} use ReadsBase;
+
+impl ReadsBase for Reader {
+    int read(Base *b) { return b->v + self->n; }
+}
+
+int main(void)
+{
+    struct Dog d;
+    struct Base b;
+    struct Reader r;
+    d.v = 3;
+    b.v = 4;
+    r.n = 1;
+    printf("%d %d %d\n", d.name(), d.base(), r.read(&b));
+    return 0;
+}

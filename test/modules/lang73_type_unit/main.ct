@@ -1,0 +1,17 @@
+import lib::lib;
+
+int scale(int v)
+{
+    return v * 3 + g_counter;
+}
+
+int main(void)
+{
+    Point p;
+    int v;
+    p.x = 2;
+    p.y = 5;
+    v = p.sum() + Point::zero() + p.name();
+    printf("%d %d %d %d\n", v, p.base(), scale(3), g_counter);
+    return 0;
+}

@@ -1,0 +1,51 @@
+/* LANG-73: a .type.ct unit is the pure-type layer. It may declare structs,
+   enums, unions, impls, traits, consts, type aliases, globals and prototypes;
+   only a file-level function DEFINITION is a hard error. */
+#include <stdio.h>
+
+namespace lib;
+
+const int k_scale = 2;
+
+pub trait Named {
+    int name();
+    int base(void) { return 7; }
+}
+
+pub struct Point {
+    int x;
+    int y;
+} use Named;
+
+impl Point {
+    pub int sum()
+    {
+        return self->x + self->y;
+    }
+    pub static int zero(void)
+    {
+        _Static_assert(sizeof(int) == 4, "int is four bytes");
+        return k_scale - 2;
+    }
+}
+
+impl Named for Point {
+    int name() { return 1; }
+}
+
+pub enum Kind {
+    Circle(int r),
+    Empty(),
+}
+
+pub union Num {
+    int i;
+    char c;
+}
+
+pub type Coord = int;
+
+pub int g_counter = 5;
+
+pub int scale(int v);
+
