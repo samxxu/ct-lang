@@ -69,3 +69,91 @@ libc_ratchet selftest: ok (6 cases)
 
 **口径说明**：`--write-baseline` 允许为新单元建行（一次性 onboard / 拆单元搬代码），
 但任何**已有行**的上升都被拒——新债拦截在 `check()`，所以 onboard 能力不开口子。
+
+## REV 复核（2026-12-16，席位）——**门禁在 HEAD 为红，且未被任何门禁链调用**
+
+本段按标准「独立复现，不沿用处置段自述」记录；**不修改** `status`（仍 `open`），
+也不改处置段的任何主张。结论：**本条未达到 §验收「门禁上线当日全绿」**，
+且门禁**未接线**，两条都需 DEV 处置。
+
+### 1 红证：棘轮在 HEAD 为红（`free` 31 > pin 27）
+
+```console
+$ bash tools/check.sh libc-ratchet; echo rc=$?
+libc-ratchet: selfhost/ct-ast/pkg/PkgStore.h.ct: free 31 > pinned 27 (only-down)
+rc=1
+```
+
+`--selftest` 自身是绿的（`libc_ratchet selftest: ok (6 cases)`），红只出在真实树一侧。
+
+### 2 逐提交二分：红线落在 `a8b802b87`（SH-177 的 fix），不是上线时就有
+
+在**归档副本**上跑（`git archive <c> | tar -x`，不使用工作树产物）：
+
+```console
+$ for c in 0a006f3db 1f0ac83e5 a8b802b87; do …; done
+0a006f3db -> libc-ratchet: OK (129 units, Mode 3; … free=542 …)          # 上线提交，绿
+1f0ac83e5 -> libc-ratchet: OK (129 units, Mode 3; … free=542 …)          # SH-177 红提交前，绿
+a8b802b87 -> libc-ratchet: selfhost/ct-ast/pkg/PkgStore.h.ct: free 31 > pinned 27   # 红
+```
+
+即：门禁上线时确实全绿（处置段主张成立），**此后被 SH-177 的 fix 弄红而无人察觉**。
+
+### 3 根因：SH-177 的 fix 加了 `free(full); free(r)` 早退分支，pin 未随之下调
+
+`a8b802b87` 对 `PkgStore.h.ct` 的 `sha_collect_rec` 改动逐行如下（`git show --diff-filter=M`
+只取 `free(` 相关行）：
+
+```text
+-        if (stat(full, &st) != 0) { free(full); free(r); continue; }
++        if (lstat(full, &st) != 0) { free(full); free(r); rc = -1; break; }
++            free(full); free(r); continue;
++            free(full); free(r); rc = -1; break;
+```
+
+第一对是**改写**（`stat`→`lstat`，`continue`→`rc=-1; break`），调用数不变；真正新增的是
+lstat 之后的两处早退——排除集命中（`S_ISDIR` 且名字属 `.git`/`vendor`/`.ctcache`）
+与 symlink/特殊文件硬错。每处 2 个 `free(`，故 Mode 3 实测 27 → 31（**+4**）。
+`tools/gates/libc-ratchet-baseline.tsv:99` 的 `PkgStore.h.ct` 行仍是 `… 27 0`。
+
+**这是棘轮的正确行为**（新增免费调用必须显式登记），处置方向是二选一，由 DEV 判定：
+①把这三处早退合并成单一 `out:` 出口，调用数回落到 27（棘轮不动）；
+②按「新债必须可解释」原则以 `--write-baseline` 之外的**显式下调拒绝**机制登记——
+注意 `--write-baseline` 本身**拒绝对既有行升高**，所以 ②需要通过口径评审而非机械重钉。
+REV 不替 DEV 选，也不代改 pin。
+
+### 4 接线缺口：门禁与夹具都没进任何门禁链
+
+```console
+$ grep -rn "libc-ratchet\|libc_ratchet" tools/ci-gates.sh selfhost/check-all.sh \
+      .github/workflows/*.yml tools/ci-preflight.sh
+（无输出）
+$ grep -rln "sh194_libc_ratchet" --include=*.sh --include=*.yml tools/ selfhost/ .github/ test/
+test/gates/sh194_libc_ratchet.sh        # 只有夹具自己，没有任何调用点
+```
+
+`test/gates/sh194_libc_ratchet.sh` 的第 5 条「wired into tools/check.sh」只 `grep`
+`tools/check.sh` 里出现 `libc_ratchet_check` 字样，**不检验任何门禁链是否真的调用
+`tools/check.sh libc-ratchet`**——这与 S2/E8-5 修掉的 `s701` 洞同型（SH-193 教训：
+「接到空处的检查器只会报告空」）。当前该夹具单跑为红：
+
+```console
+$ bash test/gates/sh194_libc_ratchet.sh; echo rc=$?
+FAIL sh194: libc ratchet red: … free 31 > pinned 27 (only-down)
+ok   Mode 3 counts only the real call (demo/Demo.h.ct strcmp=1)
+ok   an injected strcmp turns the gate red (… strcmp 3 > pinned 1 (only-down))
+ok   --write-baseline refuses to raise a count
+ok   wired into tools/check.sh
+sh194_libc_ratchet: 1 failure(s)
+rc=1
+```
+
+### 5 建议处置（DEV，不代议）
+
+1. 先修红（§3 二选一），使 `bash tools/check.sh libc-ratchet` 与夹具双双 rc=0；
+2. 补一条**接线负例**（同 `s701_oo_negative_wiring.sh` 的做法）：断言门禁链里存在对
+   `tools/check.sh libc-ratchet`（或 `libc_ratchet_check.py`）的调用，删掉接线时必红；
+   落点必须是既有编号块（`run_gate` 计数保持 11，见 phase 卡 §2.1 缺口 1 的体量修正）；
+3. 本条 `status` 归 REV/REQ，DEV 不改。
+
+- 复核：REV（2026-12-16，本会话席位）
