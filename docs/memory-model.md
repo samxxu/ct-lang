@@ -52,6 +52,8 @@
 
 `own` 是上下文关键字，只允许在函数体内、声明行行首；`T` 必须是 `use Drop` 的具名 struct 指针。初始化式只允许 `malloc(...)`、`calloc(...)`，或返回 `struct X *` 的自由函数调用；`= 0` 合法但不登记 AutoDrop。释放点：声明作用域的闭合 `}`、每个 `return` 之前、每个 `break`/`continue` 之前；同一作用域多个 `own` 按**声明逆序**释放；生成 `if (p) { S_Drop_drop(p); free(p); p = 0; }`。`delete p;` 提前释放并**取消** AutoDrop，不重复释放；`p = …;` 重新赋值取消 AutoDrop；`q = p;` / `return p;` 让 `p` 以独立值出现即视为逃逸，取消 AutoDrop；读取 `p->n` / `p[i]` 不算逃逸。逃逸判定是**保守**的：宁可漏放（泄漏）不可错放（重复释放 / 释放借用对象）。`own` 不得出现在文件作用域、形参位置、数组形态、`switch` 体内、`static` 局部。跨线程：`own` 不是可共享句柄，只能 **move**，包必须用显式 `transfer-in` 约定，转移后原线程不得再访问。
 
+**返回值所有权（M0 定标，REQ-1）**：函数**返回 `own` 值时，所有权归调用者**——被调方交出、调用方负责释放；`?` 错误边上 owning payload 的释放时机由 [LANG-72](../issues/lang/lang-72-question-owning-payload-overretain.md) 定（错误载荷随返回值转移，临时句柄按 §6 清理顺序释放）。本条不改 §5 的 OOM 语义。
+
 ### 3.2 `borrow`
 
 参数注解 `void f(borrow S *p)` 与局部 `borrow S *p = …` 表示「借来的」；出口只 `handback`，**不** `free`。借用句柄不得 `delete`、不得重新赋值、不得存入 `static` 局部或文件作用域；`impl Handback for S` 必须与借用点同单元；`return` 借用局部会警告并取消注入。已知限制：`store(c)`（实参未标 `borrow`）与字段级 `s->p = c` 不检查；`goto` 跨过声明静默失效。**不得**宣称「有了 `borrow` 就不会悬垂」。
@@ -72,7 +74,7 @@
 
 ### 4.4 `Box<T>`
 
-单对象非原子 RC 句柄，`{ struct BoxHdr *h; T *ptr; }`，16 字节；头 `{int refs; int aux;}`。`new T { ... }` 是 move 构造；`Box<T>::of(v)` 是复制构造（payload owning 叶各自 retain）；`new` 只接受具名非泛型 struct。`retain()`/`release()` 显式协议；按值传参、字段赋值、容器插入**不自动 retain**；容器元素 glue 会 retain。局部句柄出口自动 `release()`（LANG-44）；转手时不再注入。`b.at()` 返回借用 `T *`，`release()` 后失效；失效后读取由 ASan 抓，不做运行期检查。引用环是作者责任；`leaks` 只对 `Box<X>` 字段的直接环（限深 3 条边）告警，不做运行期环回收。跨线程：否（§9）。
+单对象非原子 RC 句柄，`{ struct BoxHdr *h; T *ptr; }`，16 字节；头 `{int refs; int aux;}`。`new T { ... }` 是 move 构造；`Box<T>::of(v)` 是复制构造（payload owning 叶各自 retain）；`new` 只接受具名非泛型 struct。`retain()`/`release()` 显式协议；按值传参、字段赋值、容器插入**不自动 retain**；容器元素 glue 会 retain。局部句柄出口自动 `release()`（LANG-44）；转手时不再注入。`b.at()` 返回借用 `T *`，`release()` 后失效；失效后读取由 ASan 抓，不做运行期检查。引用环是作者责任；`leaks` 只对 `Box<X>` 字段的直接环（限深 3 条边）告警，不做运行期环回收。**验收口径（M0 定标，REQ-2）**：不把「Rc 环必须有 Weak 断路」作为硬验收项（环的可判定性不成立）；改为**要求 `leaks` 报告点名环**——`leaks` 发现环时必须报出环上的类型与边，`allow-cycle` 维持既有 warn 档、语义不变。跨线程：否（§9）。
 
 ### 4.5 `Rc<T>`（M2，未实现）
 
