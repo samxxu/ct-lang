@@ -5,7 +5,7 @@
 | 标题 | 文件类型家族：`.type.ct` / `.trait.ct`（形态层硬约束内建为编译器硬错） |
 | 状态 | **open** |
 | 严重度 | P2（特性提案，非缺陷；实施前置 = 四问过审） |
-| 窗口 | **急件包 12-18～24 置顶**（USER 2026-12-15 裁定："OO 化一完成就着手，比较急"）：编译器检查实现 + [SH-207](../../issues/selfhost/sh207-types-ledger-reclass.md) 重分类 + OO 门禁子节灰度一包走；**迁移批次**随后于 post-oo P2+P3（02-23 起，先于 SH-195）；四问结论全部就绪（Q1 已签、Q3 方向 M0 已裁） |
+| 窗口 | **急件包 12-18～24 置顶**（USER 2026-12-15 裁定："OO 化一完成就着手，比较急"）：编译器检查实现 + [SH-207](../../issues/selfhost/sh207-types-ledger-reclass.md) 重分类 + OO 门禁子节灰度一包走；**迁移批次 02-09～03-06**（2026-12-16 撞车修正：1 月已批准窗 02-08 止腾空后启动，仍先于 SH-195（03-09 起），原"02-23 起"作废）；四问结论全部就绪（Q1 已签、Q3 方向 M0 已裁） |
 | 验收说明 | **迁移批次不做格式化**（USER 2026-12-15 最终裁定，撤销同日早先"迁移即格式化"要求）：迁移只换扩展名不改布局；全量 `ct fmt` 一次性锁形仍在 [T4](../../docs/decisions/D-089.md)（避免与 SH-195 重写双格式化的返工） |
 | 来源 | 外部提案（基线 `34dece6`，2026-12-13）+ 排期线评估核查 |
 | Owner | 编译器检查实现 → DEV；M1/M2/M3 → DEV；四问裁决 → ARCH/USER |
@@ -84,7 +84,78 @@ LANG-73 各段（M1/M2/M3）验收清单**并入 g1 双门禁**（与 [D-095](..
 
 ## 验收
 
-待四问裁决后由 ARCH/REQ 补写（编译器负例 + `.h.ct` 归零 + 门禁退役条件，提案 §6 为底稿）。
+### 急件包 item 1（REQ 补写 2026-12-16，battle `lang73-compiler-check` 裁定）
+
+**本窗只交付形态层硬错（1a）；`.trait.ct` 的 §3.2 import-kind 白名单、编译器 kind
+推断、对账门禁与 SH-207 重分类延期（1b），见下「延期项」。**
+
+1. **文件类型识别**：`.type.ct` / `.trait.ct` 与 `.h.ct` 同族——可被 `import`、可作
+   build/check/compile 输入、按 `.h.ct` 发射 `<base>.c` / `<base>.h`（base 去掉完整
+   后缀，不是 `<base>.type`）；同 base 不同后缀同时存在时 import 必须报 ambiguous，
+   不得静默择一。
+2. **`.type.ct`**：impl/trait 块外、带函数体的**函数定义**一律硬错；`pub`/`static`/
+   `inline`/`ct-free` 标签全部不豁免、无例外清单。函数**原型**（无函数体）、`extern`
+   声明、`map`、`_Static_assert`/`static_assert`、全局变量、const、type alias、
+   struct/enum/union、impl（含静态方法）、trait 声明，均保持 `.h.ct` 现状，不新增拒绝。
+3. **`.trait.ct`**：顶层**只允许** `[pub] trait` 声明（含默认方法）；`import` 与
+   `namespace` 照旧允许；其它顶层声明（struct/enum/union/typedef/type、impl、函数定义/
+   原型、const、全局、`extern`、`map`、`_Static_assert`/`static_assert`）一律硬错。
+   本包不要求 trait 必须 `pub`。
+4. **诊断**：不新增诊断码、不改 `DiagRegistry.h.ct` 与诊断表；复用
+   `DiagBanner::sem_error`。固定文本：
+   - `.type.ct`：`a .type.ct unit cannot define a function`
+   - `.trait.ct`：`a .trait.ct unit may only declare traits`
+   位置在声明首 token，路径用当前单元。
+5. **边界**：编译器不读 `selfhost/types.tsv`，不实现 kind 推断；本包不检查
+   `.trait.ct` 的 import 对象 kind。现有 selfhost `.h.ct` 单元零改名；
+   `pat_arg_room` 静态方法化归 M1；不动 `free_fn_check.py` / `type_level_check.py` /
+   `types.tsv`。
+
+### 判据（每条可复跑；阈值=退出码与原文）
+
+- **N1** `.type.ct` 负例：普通、`pub`、`static`、`inline`、`static inline`、
+  `pub static inline`、带 `ct-free: pure` 标签各至少 1 例；`ct-ast check`（单文件）与
+  `ct-ast build`（经 import）两条路径都必须非零退出且 stderr 含
+  `error: a .type.ct unit cannot define a function`。
+- **N2** `.trait.ct` 负例：struct、enum、union、impl、函数定义、函数原型、const、
+  type alias、全局、`extern`、`map`、`_Static_assert` 各至少 1 例；`check` 与 `build`
+  两条路径都必须非零退出且 stderr 含 `error: a .trait.ct unit may only declare traits`。
+- **N3** import 解析：同目录同 base 同时有 `X.h.ct` 与 `X.type.ct` 时 build 必须非零并报
+  ambiguous（不得静默取一个）。
+- **P1** `.type.ct` 正例：`test/modules/lang73_type_unit/`，`main.ct` import `lib::lib`
+  （`lib/lib.type.ct`）；该单元含 struct、enum、union、impl（实例+静态方法）、trait、
+  const、type alias、全局、函数原型、`_Static_assert`；build 退出 0，产物含
+  `lib.c`/`lib.h`，可执行输出与 `expected.out` 逐字一致；`ct-ast check
+  lib/lib.type.ct` 退出 0。
+- **P2** `.trait.ct` 正例：`test/modules/lang73_trait_unit/`，trait 含默认方法并被
+  消费者 struct 实现，`names.trait.ct` import 一个非 trait 单元（`base.h.ct`）并把其
+  类型用于签名；build 退出 0、输出匹配、产物含 `names.c`/`names.h`。
+- **P3** 无回归：`bash tools/check.sh g1`、`bash selfhost/check-all.sh`、
+  `bash selfhost/check-seed.sh` 两轮逐字节、`check-goldens-ast`、`check-warnings`
+  对 P1/P2 零警告、`bash tools/oo-gates.sh` 全绿；`.h.ct` 含自由函数仍被接受（opt-in）。
+- **P4** 零越界：`git diff` 不含 `selfhost/types.tsv`、`free_fn_check.py`、
+  `type_level_check.py`、`selfhost/ct-ast/diag/`、`type-cap-baseline.tsv`；
+  `selfhost/` 下不出现 `*.type.ct`/`*.trait.ct`，无 `.h.ct` 改名。
+- **T7** 先红后绿：测试提交 `0b682fe88`（LANG-73 夹具 + 正例 + check-ast 段）是实现
+  提交的父提交；红证 `baseline: f029697c9`，命令
+  `bash test/gates/lang73_file_types.sh <ct>` → 22 failure(s)，rc=1。
+
+### 延期项（本窗明确不做，不得悄悄实现；battle 裁定）
+
+- **`.trait.ct` §3.2 import-kind 白名单**（host/session import = hard error）。
+- 编译器 kind 推断（value/session/host/row）、`types.tsv` 对账门禁、SH-207 重分类。
+- 触发条件（全部满足后另开 T-7 任务，目标不晚于 M3）：① ARCH/EDITOR 签署精确的
+  单遍推断规则（至少钉死 `g_*` 是否计入、零字段 `*Ns` 特例、跨单元 impl/`use` trait
+  计数、builtin String/Vec/Map、enum/union、import 到单元还是到类型）；② SH-207
+  账本 ≥99% 对齐；③ 对账门禁设计定稿。ARCH battle 备忘录给出的候选规则：
+  `m=0 → row`；`m>0 且 f=0 且全 static → host`（M0/D-14② `*Ns`）；`f<=5 且 m<=5 →
+  value`；`f<=10 且 m<=12 → session`；其余 `host`；builtin（lib/core）一律 value
+  且不进对账；import 到 trait → 放行、到类型则按 kind ∈ {value,row} 放行。
+- M1/M2/M3 的 `.h.ct` 归零、`free_fn_check` 退役、共享 trait 搬迁、`ct fmt` 锁形、
+  `pat_arg_room` 搬迁，均不在本窗。
+- 旧验收里「`.h.ct` 归零」一句与 Q1 签收冲突（111 条 callback/ffi 定义留在 `.h.ct`），
+  待迁移设计时重写；不属本窗。
+
 
 
 ## Q1 事实签收（ARCH，2026-12-15）

@@ -27,6 +27,7 @@
 | **D-16** | **急件：LANG-73 编译器支持包，OO 收口后立即开工（USER 2026-12-15："OO 化一完成就可以着手，比较急"）**：①编译器检查实现（`.type.ct` 禁自由函数 + `.trait.ct` 白名单语义启用，2–3 天，先红后绿 T-7）②[SH-207](../../issues/selfhost/sh207-types-ledger-reclass.md) 重分类实施（37+14，kind 方向按 M0 窗裁定）③OO 门禁子节灰度（D-099 方案 C：check-all 硬链 + 负例先红 + 人为注入必红）——**插 M1 窗头部 12-18～24，M1 四卡顺延至 12-25～01-02**；P1 三小卡（SH-199/200/190）改随 M1/M2 批间空隙随批清；后续迁移批次与全局波次见 [post-oo 定序](post-oo-queue-ordering.md) 2026-12-15 修订版；**迁移批次不做格式化**（USER 2026-12-15 最终裁定：只换扩展名不改布局，全量 `ct fmt` 一次性锁形在 T4） | [D-099](../decisions/D-099.md) 方案 C + post-oo 修订（USER 批准） |
 | **D-17** | **OO 收口确认（12-16）+ 前移预案执行（USER "同意，你安排吧"）+ 急件包立即开工**：①S7 收口（SH-178/179/180/213 verified）已确认；②P2+P3 正式窗回写——SH-201 **01-22～23**、LANG-73 迁移 **01-26～02-20**、SH-195 **02-23～04-10**、SH-209 **04-13～24**（P4 不变）；③**急件包立即开工**（D-16 的"OO 收口后立即"条件已触发）：LANG-73 编译器检查（T-7 先红）+ [SH-207](../../issues/selfhost/sh207-types-ledger-reclass.md) 重分类（窗口改 **12-16～12-24**）+ OO 门禁子节灰度（D-099 方案 C）→ 随后 M1 四卡（12-25～01-02，急件包插头部不变） | post-oo 前移预案（USER 批准 12-15、执行 12-16）+ D-16 |
 | **D-18** | **dev 三问裁定（[D-102](../decisions/D-102.md)）**：①deviation `released-tag-source-unbootstrappable` USER 亲签（缓解充分）；②**D-100/D-101 交 EDITOR 签收**（执行级 amend，M0 已裁方向；新语义打回不代签）；③**C 不做**——急件包优先（D-17），LANG-72 A2 随 M1/M2 批间空隙随批清，P2 队列照已定排期执行 | [D-102](../decisions/D-102.md)（USER 2026-12-16 批准） |
+| **D-19** | **前移撞车修正（2026-12-16，USER"那你调整一下吧"批准）——D-17② 窗口与 1 月已批准窗（B3/A3 01-24～26、SH-170～174 01-27～02-05、LANG-65 02-06、SH-189 02-07～08）双重订占 14 天，作废重排**：①SH-201 并入审计快赢包 **01-13～16**（硬前置 SH-188 同包先清）；②GATE-SEC 顺延 **01-17～21**（不越 01-24 B3/A3 边界）；③LANG-73 迁移批次 **02-09～03-06**（1 月窗 02-08 止腾空后启动；迁移不做格式化不变）；④SH-195 **03-09～04-24**（D4→D3→D2 不变，D2 压轴）；⑤SH-209 **04-27～05-08**；⑥P4 不变。**硬门禁：任何前移只能占用实际腾空的窗——"实际腾空才算腾空，预计腾空不算"，前置核对为开工硬条件非清单** | [post-oo 定序](post-oo-queue-ordering.md) 撞车修正注记 + [master-schedule](master-schedule.md) §5.2 已同步（2026-12-16） |
 
 ## §2 已排期任务全景
 
@@ -40,8 +41,8 @@
 | 12-15～17 | CI-22/23 修复 + 负例（D-5） | CI-22/CI-23 |
 | 12-18～31 | **MEM-OWN M1**：SH-165/166 + SH-155 残留（REV 顺带确认开工） | SH-165/166/155 |
 | 01-01～12 | **MEM-OWN M2**：首项 [LANG-72](../../issues/lang/lang-72-question-owning-payload-overretain.md)，其后 Rc 布局别名 / OOM 语义 | LANG-72 |
-| 01-13～15 | **审计快赢包（扩容，D-10）**：SH-183（Cache `" A0"`）、SH-188（push 上限）、SH-184（realpath）、SH-185（banner）、SH-186（rtag）、SH-187（ferror）+ SH-196（TypeInitRewrite 下溢）、SH-197（包管理加固）、SH-198（SEC-09 harness） | [D-094](../decisions/D-094.md) + [D-10] |
-| 01-15～20 | **GATE-SEC**：SH-159/160/161/162/163 + CI-21 | 各卡 |
+| 01-13～16 | **审计快赢包（扩容，D-10 + D-19）**：SH-183（Cache `" A0"`）、SH-188（push 上限）、SH-184（realpath）、SH-185（banner）、SH-186（rtag）、SH-187（ferror）+ SH-196（TypeInitRewrite 下溢）、SH-197（包管理加固）、SH-198（SEC-09 harness）+ **SH-201**（Map int 溢出，撞车修正并入，硬前置 SH-188 同包先清） | [D-094](../decisions/D-094.md) + [D-10] |
+| 01-17～21 | **GATE-SEC**（D-19 顺延 1 天让位快赢包扩容，不越 01-24 边界）：SH-159/160/161/162/163 + CI-21 | 各卡 |
 | 01-21～22 | SH-167 `.m.ct` 宏 ABI hash | SH-167 |
 | 01-23 | SH-154 shell 命令注入 | SH-154 |
 | 01-24～26 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`） | B3/A3 卡 |
@@ -49,7 +50,9 @@
 | 02-03～05 | SH-173 / SH-174 | 各卡 |
 | 02-06 | LANG-65 `$` 标识符可移植性 | LANG-65 |
 | 02-07～08 | **SH-189** C99 严格符合性发射器改造 | [SH-189](../../issues/selfhost/sh189-c99-conformance-emit.md) |
-| 02-09～20 | SH-178 / SH-179 / SH-180 实施（type-cap 清零） | 各卡 |
+| 02-09～03-06 | **LANG-73 迁移批次**（SH-178/179/180 已提前完成腾空，D-19；迁移不做格式化，T4 锁形） | [LANG-73](../../issues/lang/lang-73-file-type-family.md) |
+| 03-09～04-24 | **SH-195** 狗粮化 D4→D3→D2（D-19 撞车修正） | [SH-195](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md) |
+| 04-27～05-08 | **SH-209** 架构卫生 backlog（D-19 顺延） | [SH-209](../../issues/selfhost/sh209-arch-hygiene-backlog.md) |
 | 02-23 起 | **OO S4–S7 恢复**（S7 收口早于 ~06-26） | [批次卡](oo-batches/) |
 | 07-06～24 | LANG-62 实施（provisional） | LANG-62 |
 | S7 后队列 | REQ-CAP-CONV-1（provisional 2027-07-06 起；C0 去重复核 **02-20 前**）、M3–M5（M0 签收时定序） | 各卡 |
@@ -75,8 +78,8 @@
 | SH-190 scratch 无界增长 | DEV 受控容器复现定性（D-2） | SH-190 |
 | SH-191 GCC12 `-Wformat-truncation` | CI GCC 12 job 或容器复核（D-3） | SH-191 |
 | SH-192 codegen hygiene | 随 SH-189 顺手项或 S7 后清账 | SH-192 |
-| SH-195 狗粮化 D2/D3/D4 剩余 | S7 后队列（2027-07-06 起与 LANG-62 并列定序）；SH-194 棘轮先行冻结存量 | [SH-195](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md) |
-| **pass-3 审计包**：SH-199/200/201（P1）/ SH-202/203/205/206（P2）/ SH-190（定性收口 P1） | **S7 后队列**（OO 化改造完成后定序，USER 裁定 [D-098](../decisions/D-098.md)）；SH-204 例外归 OO 会话立即（D-11） | 各卡 |
+| SH-195 狗粮化 D2/D3/D4 剩余 | ~~S7 后队列~~ → **已排 03-09～04-24**（D-19 撞车修正，移 §2.1）；SH-194 棘轮先行冻结存量 | [SH-195](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md) |
+| **pass-3 审计包**：SH-202/203/205/206（P2） | **S7 后队列**（OO 化改造完成后定序，USER 裁定 [D-098](../decisions/D-098.md)）；SH-204 例外归 OO 会话立即（D-11）；**SH-201 已入快赢包 01-13～16（D-19 撞车修正）**；SH-199/200/190 随 M1/M2 批间空隙随批清（D-16） | 各卡 |
 | SH-181 strict 边界测试助手 | [D-091](../decisions/D-091.md) 条件式（REV 裁决③处置） | SH-181 |
 | LANG-66 TypeId 图 | [D-088](../decisions/D-088.md) 触发条件 | LANG-66 |
 | LANG-69 DX 工具链 | [D-089](../decisions/D-089.md) 触发条件 | LANG-69 |
