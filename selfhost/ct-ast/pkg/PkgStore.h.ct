@@ -476,14 +476,48 @@ int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
         e = readdir(d);
         if (e == NULL) break;
         if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) continue;
-        if (strcmp(e->d_name, ".git") == 0 || strcmp(e->d_name, "vendor") == 0) continue;
-        if (strcmp(e->d_name, ".ctcache") == 0) continue;
         full = PkgShaNs::sha_join(dir, e->d_name);
         if (!full) { rc = -1; break; }
         if (rel[0]) r = PkgShaNs::sha_join(rel, e->d_name);
         else        r = PkgShaNs::sha_copy(e->d_name);
         if (!r) { free(full); rc = -1; break; }
-        if (stat(full, &st) != 0) { free(full); free(r); continue; }
+        /* SH-177: lstat, not stat. The digest pass below uses lstat, and a
+           walker that follows links describes a different tree than the one
+           being hashed (`vendor/x.h.ct` behind a symlink, or a dangling link
+           that stat() rejects and the walker silently skipped). A symlink or
+           any other non-regular entry is a hard error so the digest never
+           over- or under-describes the store. */
+        if (lstat(full, &st) != 0) { free(full); free(r); rc = -1; break; }
+        /* SH-177 + ct-pkg-get-contract I6: the tree digest skips DIRECTORIES
+           named `.git`, `vendor` and `.ctcache` at any depth. This is the fixed
+           contract the digest pass (and reference.sh / pkg18) were built
+           around -- it keeps the value stable across a vendored checkout and
+           the compiler's own `.ctcache`. A same-named regular FILE is hashed
+           normally. Do not narrow or widen this without a contract revision
+           plus a conformance vector bump (I12).
+
+           The skip is applied AFTER the lstat and only for directories: a link
+           or a FIFO under such a subtree never reaches the walker, which is
+           exactly the historical behaviour. Applying it before the lstat would
+           turn one into a hard error on trees that already have a published
+           sha256v2 digest. */
+        if (S_ISDIR(st.st_mode)
+            && (strcmp(e->d_name, ".git") == 0
+                || strcmp(e->d_name, "vendor") == 0
+                || strcmp(e->d_name, ".ctcache") == 0)) {
+            free(full); free(r); continue;
+        }
+        /* SH-177: a store tree may not carry links or special files. The digest
+           pass hashes with lstat, so following a link here (or silently
+           skipping a dangling one) would describe a tree the store does not
+           have. This is the only behaviour change against the pre-SH-177
+           walker; the exclusion set above is untouched. */
+        if (S_ISLNK(st.st_mode) || (!S_ISDIR(st.st_mode) && !S_ISREG(st.st_mode))) {
+            fprintf(stderr, "ctc: package tree entry '%s' is not a regular file "
+                            "or directory; a package store may not carry links "
+                            "or special files\n", full);
+            free(full); free(r); rc = -1; break;
+        }
         if (S_ISDIR(st.st_mode)) {
             /* SEC-23/F19b: the directory row itself is part of the tree digest,
                so an empty directory is hashed too (the old walk only saw

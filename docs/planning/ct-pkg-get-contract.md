@@ -87,7 +87,10 @@ collect(root):
     rows = []
     walk(root):
         for each entry:
-            skip dirs named .git, vendor, .ctcache
+            if lstat fails: abort
+            skip DIRECTORIES named .git, vendor, .ctcache (any depth;
+                a same-named regular file is collected and hashed)
+            if symlink or special file: abort        # SH-177
             if regular file: rows.push(relative_path with '/' separators)
     sort rows by byte-wise ascending order      # strcmp, not locale
     h = SHA-256()
