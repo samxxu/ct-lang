@@ -57,11 +57,11 @@ static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *
     return __atomic_compare_exchange_n((void **)p, e, v, 0,
                               __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
 }
-struct ct_buf;
+struct Buf;
 struct ct_str_append_view;
 struct ct_str_append_hdr;
 struct Str;
-struct ct_str_hdr;
+struct StrHdr;
 struct String;
 struct Person;
 struct Greeter_vtbl {
@@ -75,7 +75,7 @@ struct Greeter_iface {
 
 static const struct Greeter_vtbl ct_Person_Greeter_vtable __attribute__((unused));
 
-struct ct_buf {
+struct Buf {
     int refs;
     int len;
     int cap;
@@ -93,7 +93,7 @@ struct Str {
     const char * ptr;
     int len;
 };
-struct ct_str_hdr {
+struct StrHdr {
     int refs;
     int aux;
 };
@@ -110,8 +110,8 @@ struct String ct_String_retain(struct String *);
 void ct_String_release(struct String *);
 
 /* PH-80: immortal String literal headers */
-static struct { struct ct_str_hdr h; char d[sizeof("Tom")]; } ct_str_lit_7760 __attribute__((unused)) = { { -1, 0 }, "Tom" };
-static struct { struct ct_str_hdr h; char d[sizeof("Jerry")]; } ct_str_lit_7763 __attribute__((unused)) = { { -1, 0 }, "Jerry" };
+static struct { struct StrHdr h; char d[sizeof("Tom")]; } ct_str_lit_7760 __attribute__((unused)) = { { -1, 0 }, "Tom" };
+static struct { struct StrHdr h; char d[sizeof("Jerry")]; } ct_str_lit_7763 __attribute__((unused)) = { { -1, 0 }, "Jerry" };
 
 struct Str ct_str_view(const char *, int);
 
@@ -163,14 +163,14 @@ void ct_String_print(struct String *self) {
 struct String ct_String_retain(struct String *self) {
     struct String *_self = self;
     struct String r = { 0 };
-    struct ct_str_hdr * h;
+    struct StrHdr * h;
     r.ptr = _self->ptr;
     r.len = _self->len;
     if (r.ptr == 0)     {
         struct String _ct_retval3 = r;
         return _ct_retval3;
     }
-    h = (struct ct_str_hdr *)(((char *)(r.ptr) - sizeof(struct ct_str_hdr)));
+    h = (struct StrHdr *)(((char *)(r.ptr) - sizeof(struct StrHdr)));
     if (h->refs >= 0)     {
         h->refs = (h->refs + 1);
     }
@@ -179,11 +179,11 @@ struct String ct_String_retain(struct String *self) {
 }
 void ct_String_release(struct String *self) {
     struct String *_self = self;
-    struct ct_str_hdr * h;
+    struct StrHdr * h;
     if (_self->ptr == 0)     {
         return;
     }
-    h = (struct ct_str_hdr *)(((char *)(_self->ptr) - sizeof(struct ct_str_hdr)));
+    h = (struct StrHdr *)(((char *)(_self->ptr) - sizeof(struct StrHdr)));
     if (h->refs < 0)     {
         return;
     }
