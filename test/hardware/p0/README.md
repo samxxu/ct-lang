@@ -174,3 +174,47 @@ CMake 标志对了但固件没调 `stdio_init_all()` 的情况，从此会被抓
 
 
 **在闭合前，任何人不要烧录**（上板预算 ≤3 次，D-28）。
+
+## Renode 复刻的阻塞（D-28「真板夹具非常规化」的前置，2026-12-17 调研）
+
+D-28 要求「P0/P1 验收后固件逻辑以 **Renode 等价 Cortex-M 模型**复刻进 CI 常规回归，
+此后不再插板」。本轮调研结论：**当前不可行**，两个障碍都需要裁决，不是夹具层能解决的。
+
+### 障碍一：Renode 无 RP2040 平台
+
+```console
+$ ls /opt/homebrew/Cellar/renode/1.17.0/libexec/platforms/boards/ | wc -l
+64                                    # 64 个板级定义
+$ ls .../platforms/boards/ | grep -ci "rp2040\|pico"
+0                                     # 没有 RP2040
+$ find .../libexec -iname "*rp2040*"
+.../tools/dts2repl/dts2repl/overlay/raspberrypi,rp2040.repl   # 仅 dts2repl 的 overlay
+```
+
+Renode v1.17.0 未提供 RP2040 的 `.repl` 板级模型。可用的 Cortex-M 板是 STM32F4/F7、
+nRF52840、sam4s 等。
+
+### 障碍二：P0 固件是 Pico SDK 专用的
+
+`uart.ct` 依赖 3 个 SDK 头、9 处 `PICO_` 引用：
+
+```c
+#include "pico/stdio.h"
+#include "pico/stdlib.h"
+#include "hardware/gpio.h"
+```
+
+`stdio_init_all()` / `stdio_puts()` / `gpio_put(PICO_DEFAULT_LED_PIN, …)` / `sleep_ms()`
+全部是 RP2040 外设抽象。**直接丢进 STM32 模型跑不通**——不是换 platform 文件的事，
+要么重写一份不依赖 SDK 的等价固件（那验证的就不是 P0 的交付物了），要么等 Renode
+出 RP2040 平台。
+
+### 需要裁决
+
+1. **「Renode 等价 Cortex-M 模型」的含义**：是「在任意 Cortex-M 上跑等价**逻辑**」
+   （那需要一份可移植的等价固件，与 P0 的 SDK 专用固件是两个交付物），
+   还是「在 Renode 跑 **RP2040** 模型」（当前无此平台）？
+2. 若接受「等价逻辑」路线，那份固件应由谁写、验收到什么程度？
+3. 若两条都不成立，**D-28「不再插板」的前提不成立**，真板预算的压力需要 re-baseline。
+
+**本会话未提交任何 Renode 夹具**——在含义澄清前写出来的东西不一定是被要的。
