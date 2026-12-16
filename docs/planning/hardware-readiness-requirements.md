@@ -112,7 +112,7 @@
 
 | 板 | 架构 | 角色 |
 | --- | --- | --- |
-| RP2040 Pico | Cortex-M0+ | **H0 pilot 主板**（Pico SDK + UF2） |
+| RP2040 Pico | Cortex-M0+ | **H0 pilot 主板**（Pico SDK + UF2）——✅ 连通性已验证（2026-12-16：BOOTSEL v3.0，`RPI-RP2` 卷挂载，数据线确认；本机 `arm-none-eabi-gcc 16.2.0` + `cmake` 就绪，缺 pico-sdk clone，P0 带起前补） |
 | ESP32 | Xtensa LX6 | 在库不覆盖——`--emit-c` 目标为 ARM Thumb，Xtensa 工具链未立项 |
 | （缺）STM32F4 | Cortex-M4F | 未购——TEST-22 T22-H 触发板；可选补购 Discovery（¥100～150） |
 
