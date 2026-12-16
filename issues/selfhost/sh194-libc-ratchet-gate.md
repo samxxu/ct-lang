@@ -4,7 +4,8 @@
 | --- | --- |
 | 模块 | tools/gates（新门禁） |
 | 严重度 | P2（防回潮棘轮；纯门禁、零源码改动、不阻塞在途） |
-| 状态 | **open** |
+| 状态 | **verified** |
+| 证据 | REV 签收（2026-12-18 窗）：注入必红 + 接线 6 检 + T-7 祖先关系，见文末「REV 签收」 |
 | 窗口 | **12-17～12-19（提前，USER 2026-12-16 批准；原 01-22～01-24 作废）**（与 SH-177 同 `tools/` 线窗；[D-095](../../docs/decisions/D-095.md)） |
 | 锚点 | `17deab1cd`，2026-12-13 |
 | 来源 | 独立狗粮化分析报告建议二（[D-095](../../docs/decisions/D-095.md) 采纳） |
@@ -408,3 +409,56 @@ rc=0
 不再印伪红），承 §3.1 的根因结论。
 
 - 处置：DEV（2026-12-16，本会话席位）
+
+## REV 签收（2026-12-18 窗，`review-p42` 席位）
+
+对应 [REV 复核窗](../../docs/planning/rev-review-window-2026-12.md) 12-18～24 窗
+「SH-181/194/TEST-34 签收」。本节为 REV 侧独立复现，**不沿用 DEV 自述结论**。
+
+### 1 独立复现（命令 + 原始输出）
+
+```console
+$ bash tools/check.sh libc-ratchet; echo rc=$?
+libc-ratchet: OK (129 units, Mode 3; strcmp=1447 strlen=394 memcpy=90 memcmp=28
+snprintf=269 malloc=66 realloc=95 free=540 void *=486)
+rc=0
+
+$ bash test/gates/sh194_libc_ratchet_wiring.sh; echo rc=$?
+… 6 检全 ok …
+sh194_libc_ratchet_wiring: OK
+rc=0
+```
+
+### 2 注入必红（E8-5 / D-099 方案 C 的核心判据）
+
+把 `PkgStore.h.ct` 的 pin 由 25 改为 20 注入违规：
+
+```console
+$ bash tools/check.sh libc-ratchet; echo rc=$?
+libc-ratchet: selfhost/ct-ast/pkg/PkgStore.h.ct: free 25 > pinned 20 (only-down)
+rc=1
+```
+
+恢复后复绿。**注入必红成立**。
+
+### 3 T-7 红绿对与接线链
+
+```console
+$ git merge-base --is-ancestor 344b5e823 a8b802b87 && echo YES   # 红是绿的祖先
+YES
+$ git merge-base --is-ancestor 0f8502219 efb814bab && echo YES   # 修红是接线的祖先
+YES
+```
+
+### 4 判定
+
+| 判据 | 结果 |
+| --- | --- |
+| 门禁真实有效（非空转） | ✅ 注入必红 |
+| 接线在本地硬门链 | ✅ 13d 块 + 6 检接线负例 |
+| T-7 先红后绿 | ✅ 祖先关系成立 |
+| 红例已清 | ✅ 棘轮 25 ≤ pin 25；gate 8 `1899/0/6` |
+
+**`status: open` → `verified`**（REV 5.4 分权）。
+
+- 签收：REV（本会话席位，`review-p42`；单会话偏离见 `AGENTS.md` 0.3）

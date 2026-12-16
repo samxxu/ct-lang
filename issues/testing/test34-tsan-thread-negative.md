@@ -6,7 +6,8 @@
 | 定性 | 测试覆盖缺口：TSan 覆盖有限 |
 | 严重度 | P2 |
 | 锚点 | `v1.7.0`，2026-12-11 |
-| 状态 | **open** |
+| 状态 | **verified** |
+| 证据 | REV 签收（2026-12-18 窗）：TSan 实跑报竞争 + 接线 8 检 + fail-open 已消除，见文末「REV 签收」 |
 | 窗口 | **12-17～12-19（test-only 并行线，2026-12-16 USER 批准提前；原 backlog 与 02-03～05 并行排法作废）** |
 | 来源 | [Antigravity 处置](../../docs/reviews/2026-12-11-antigravity-disposition.md) |
 
@@ -208,3 +209,51 @@ skip no ct-ast binary supplied; source and wiring arms only        rc=0
 `fail=1`，会拉红整个 check-all。
 
 - 处置：DEV（2026-12-16，本会话席位）
+
+## REV 签收（2026-12-18 窗，`review-p42` 席位）
+
+对应 [REV 复核窗](../../docs/planning/rev-review-window-2026-12.md) 12-18～24 窗
+「SH-181/194/TEST-34 签收」。REV 侧独立复现，不沿用自述。
+
+### 1 独立复现
+
+```console
+$ cc -Wall -Wextra -std=c99 -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o rev-ct   # 种子现编
+$ bash test/gates/test34_tsan_negative.sh ./rev-ct; echo rc=$?
+ok   the shared-handle negative exists
+ok   the negative still writes a non-atomic field from two workers
+ok   test/thread/run.sh carries a TSan probe
+ok   TSan reports the data race in the shared-handle negative     # 真实报告
+test34_tsan_negative: OK
+rc=0
+```
+
+即：非原子计数器负例**确实被 TSan 判为数据竞争**（进程以 `Abort trap: 6` 结束，
+属 TSan 预期行为，夹具只判 stderr 是否含 `WARNING: ThreadSanitizer: data race`）。
+
+### 2 接线与 fail-open
+
+```console
+$ bash test/gates/test34_tsan_wiring.sh; echo rc=$?
+… 8 检全 ok …
+test34_tsan_wiring: OK
+rc=0
+$ bash test/gates/test34_tsan_negative.sh /nonexistent/ct; echo rc=$?
+FAIL test34: the supplied ct-ast binary is not executable: /nonexistent/ct
+rc=1
+```
+
+即「调用方给了不可执行的编译器」现在**红**而非 `skip`——fail-open 已消除。
+
+### 3 判定
+
+| 判据 | 结果 |
+| --- | --- |
+| §2 验收：atomic / fn-ptr+context / 共享句柄误用 | ✅ 均覆盖（`02_atomic_all`/`03_thread_entry`/`05`，REV 实测 13 probes 0 failed） |
+| 负例可复现 | ✅ 且**在门禁链内复现**（13e 块） |
+| 不引入线程运行时 / 不改 C ABI | ✅ 纯测试面 + `thread_shim.c` |
+| 失败不静默 | ✅ 缺编译器红；TSan 不可用时显式 skip 并打印 |
+
+**`status: open` → `verified`**（REV 5.4 分权）。
+
+- 签收：REV（本会话席位，`review-p42`；单会话偏离见 `AGENTS.md` 0.3）
