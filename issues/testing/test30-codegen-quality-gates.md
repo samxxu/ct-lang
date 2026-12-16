@@ -262,3 +262,45 @@ Linux 行未完成。本卡整体 **`deferred`**，不是 `verified`。
 - 证据：CI run `47777777132` artifact `codegen-baseline-gcc`；`G2 greeter gcc 15 ... T 9`。
 - 跨机 Linux 行仍只有 macOS 3 行；按 §3「缺失只提示、不阻断」保留为发布记录提示，不再阻塞本卡。
 - 本卡 `deferred → verified`。
+
+## 复核记录（DEV，2026-12-16，check-all 全绿后的软失败清点）
+
+`bash selfhost/check-all.sh` 本轮**首次全绿**（`check-all: OK (15 hard gates green)`，rc=0），
+但 TEST-30 的**软门禁**仍报两项 golden 失败（`--soft` 只报告、退出 0，故不阻断）：
+
+```text
+FAIL golden greeter: generated C differs from test/goldens/codegen/greeter.c
+    -struct ct_buf;
+    +struct Buf;
+    -struct ct_str_hdr;
+    …
+FAIL golden match_adt: generated C differs from test/goldens/codegen/match_adt.c
+```
+
+**性质：既有漂移，非 2026-12-16 改动引入。**
+
+```console
+$ git log --oneline -1 -- test/goldens/codegen/greeter.c
+b2a9b66f2 fix(core): SH-153 ct_str_live 改为原子计数…     # 2026-12-11
+$ git log --oneline b2a9b66f2..HEAD | grep -c 'S6-01\|去前缀'
+（S6-01 去前缀批次在该提交之后）
+```
+
+即 `test/goldens/codegen/` 停在 **2026-12-11**，而 OO **S6-01 去前缀**（`ct_buf` → `Buf`、
+`ct_str_hdr` → `StrHdr` 等）在其后完成，golden 未随代码前进。
+
+**为什么这值得记**：本卡 §1 第 7 条要求「固定 3 个样例的生成 C 快照入库，**发射器改动需人工
+看 diff**」。发射器确实变了（类型前缀消失），而无人看这份 diff —— 守护在软模式下静默了两个月。
+
+**建议（归 REV/REQ 定）**：
+
+1. **重生成 golden 并人工审 diff**：若 `Buf`/`StrHdr` 是 S6 去前缀的**预期结果**，重生成即可
+   （一次 `test/goldens/codegen/` 更新提交，不占版本号——纯夹具同步，§6.7 V-4）；
+2. **或**把 TEST-30 golden 从软改硬（`check-all` 里去掉 `--soft`）——但那需要先清掉存量，
+   且会让「golden 漂移」直接阻断流水线，属门禁加严，须走 decision；
+3. 不论选哪条，**本项都不该继续以软失败形态挂在全绿的 check-all 后面**——那正是 SH-193
+   「接到空处的检查器只会报告空」的同型问题。
+
+本段只登记事实，不改 golden、不改门禁强度（DEV 不代做 REV/REQ 的裁定）。
+
+- 复核：DEV（2026-12-16，本会话席位）
