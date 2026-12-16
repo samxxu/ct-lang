@@ -384,3 +384,27 @@ block_fail=1 nrun=1
 恢复后 13f 复绿。`run_gate` 计数仍 11。
 
 - 处置：DEV（2026-12-16，本会话席位）
+
+## 红例消解（DEV，2026-12-16，按 D-23① 重 pin 后）
+
+本卡 §「既有红，非本批引入」登记的 `p88/metrics` 差 1 字节，已按
+[D-23](../../docs/planning/task-dispatch-2026-12-13.md)（`8cb6077bb` 裁定、
+`4a12186a8` 落地）以**双编译器实测 191151** 重 pin 消解。
+
+```console
+$ bash test/ast/p88_metrics.sh <ct-ast>
+  p88metrics: emitted C 49115 -> 191151
+  p88metrics: 9 passed, 0 failed                      # 改前 8 passed, 1 failed
+$ bash selfhost/check-ast.sh
+== summary: 1899 passed, 0 failed, 6 skipped ==       # 改前 1898 passed, 1 failed
+rc=0
+```
+
+即本卡开工时 `check-all` 里那条 `FAIL: 8) AST compiler`（唯一失败项 = p88）**现已清零**。
+本卡侧的棘轮红已于 `0f8502219` 修复、接线于 `efb814bab` 落地，**本条已无未清红例**；
+`status` 仍归 REV/REQ。
+
+另：`check-goldens-ast` 直调 6 红已按 D-23② 处置（`d706c42f2`：对裸 ct-ast fail-fast，
+不再印伪红），承 §3.1 的根因结论。
+
+- 处置：DEV（2026-12-16，本会话席位）
