@@ -41,6 +41,7 @@ if [ -z "${CHECK_GOLDENS_AST_ALLOW_BARE:-}" ] && ! head -c 2 "$CT" 2>/dev/null |
     echo "check-goldens-ast: FAIL: '$CT' is a bare ct-ast, not the wrapped one." >&2
     echo "  Canonical entry:  bash selfhost/check-all.sh" >&2
     echo "  Or wrap it first: bash test/make-ct-ast-wrapper.sh $CT \"\$PWD\"" >&2
+    echo "  then run:         export CT_AST_KEEP=<ct-ast path>  # the wrapped one" >&2
     echo "  Symptom if you ignore this: six goldens fail with \"a strict C boundary" >&2
     echo "  forbids '#include'\" -- an environment artefact, not a regression." >&2
     echo "  Override with CHECK_GOLDENS_AST_ALLOW_BARE=1 if you really mean it." >&2
