@@ -1,0 +1,93 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "t7-red-evidence-1",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-17T01:10:00+07:00",
+  "head": {
+    "baseline": "b91d2afcf",
+    "version": "1.8.1"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64) + Podman gcc:13",
+    "compiler": "ct v1.8.1 seed build",
+    "date": "2026-12-17",
+    "scope": "read-only: archive copy, spec, review record"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "grep -n '^| T-7 ' AGENTS.md",
+      "output": "| T-7 | 先红后绿…例外只列纯文档/纯配置/纯注释 |",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "sed -n '169,186p' docs/reviews/2026-12-16-rev-issue-queue.md",
+      "output": "缺口 B：把最终版夹具放到实现前的提交 15a3c3b1e 上跑，红态可复现（baseline: 15a3c3b1e）",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "gen-seed.sh on fixed copy",
+      "output": "seed: 126 .c + 128 .h",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "./ct-g a.ct -o an.c | grep -c 'done freed=1'",
+      "output": "18",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "awk '/^    int em_mc_aux9/{print NR}' EmitWriters.h.ct",
+      "output": "5345",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "B",
+      "note": "T-7 不允许静态证据替代，例外只列纯文档/配置/注释",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "B",
+      "note": "静态能证明缺陷存在，不能证明修复消除",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "A",
+      "note": "SH-214 先例：事后补红成立，实质是红态可复现",
+      "evidence": [
+        "E-02"
+      ]
+    },
+    {
+      "id": "J-4",
+      "result": "-",
+      "note": "裁定二给出四条护栏",
+      "evidence": []
+    },
+    {
+      "id": "J-5",
+      "result": "B",
+      "note": "阻塞无上界，但裁定四禁止先修后补",
+      "evidence": [
+        "E-03"
+      ]
+    }
+  ]
+}
