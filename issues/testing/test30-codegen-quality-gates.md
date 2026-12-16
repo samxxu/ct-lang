@@ -409,3 +409,13 @@ rc=0
 都源于此。
 
 - 复核：DEV（2026-12-16，本会话席位）
+
+**执行结果回填（2026-12-16）**：golden 重生成已落地（`622dc7448`），全量
+`check-all` 复跑：
+
+```console
+$ bash selfhost/check-all.sh
+check-all: OK (15 hard gates green)        rc=0        # 零 FAIL，软失败亦清零
+```
+
+即本卡的两项软失败已消解。剩余后续项（golden 转硬 / 加 `WARN` 可见行）仍归 REV/REQ。
