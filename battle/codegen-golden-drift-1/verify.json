@@ -1,0 +1,110 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "codegen-golden-drift-1",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-16T18:35:00+07:00",
+  "head": {
+    "baseline": "da2a598ed",
+    "version": "1.7.18"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "ct v1.7.18 seed build (cc, bootstrap/ct-ast)",
+    "date": "2026-12-16",
+    "scope": "read-only: goldens, freshly emitted C, git history, docs grep"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "grep -c 'inline int ct_str_len' test/goldens/codegen/greeter.c",
+      "output": "0",
+      "exit": 1,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "grep -c 'inline int ct_str_len' <freshly emitted greeter.c>",
+      "output": "1",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "grep -rn '内建层.*外置|外置.*内建层|内建层.*内联' docs/ | wc -l",
+      "output": "0",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "git log --oneline -1 -- test/goldens/codegen/greeter.c",
+      "output": "b2a9b66f2 fix(core): SH-153 ct_str_live 改为原子计数，消除跨线程数据竞争",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "diff <old-golden-built>.out <new-built>.out; echo",
+      "output": "IDENTICAL",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-06",
+      "command": "cat <new-built>.out",
+      "output": "Hello, I'm Tom, age 36\nHello Jerry, I'm Tom",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "A",
+      "note": "产物可用：G1-T1 零告警、G2 7<=58、G3 确定性全 PASS；cc 编译运行输出正确",
+      "evidence": [
+        "E-06"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "A",
+      "note": "差异可归因于 S6-01 去前缀批触及 emit/EmitterCore.h.ct；非随机",
+      "evidence": [
+        "E-04"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "B",
+      "note": "内建层外置无设计记录（零命中）——但正因为无记录，其反面（内联）同样无记录，故此项不支持 B 的『先裁语义』主张：无可裁对象",
+      "evidence": [
+        "E-03"
+      ]
+    },
+    {
+      "id": "J-4",
+      "result": "-",
+      "note": "未执行：重生成时验证路径集合",
+      "evidence": []
+    },
+    {
+      "id": "J-5",
+      "result": "B",
+      "note": "反对席此点成立：软失败使守护拦截力为 0，裁定三采纳（重基线后不得静默）",
+      "evidence": [
+        "E-01",
+        "E-02"
+      ]
+    },
+    {
+      "id": "J-6",
+      "result": "A",
+      "note": "行为一致性实测：旧 golden 产物与新产物输出逐字节相同、退出码相同（greeter/match_adt），推翻反对席 E3 预测 1",
+      "evidence": [
+        "E-05",
+        "E-06"
+      ]
+    }
+  ]
+}

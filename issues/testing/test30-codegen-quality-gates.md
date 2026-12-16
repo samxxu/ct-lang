@@ -364,3 +364,48 @@ G1–G4 全 PASS，只有两个 golden 陈旧；`functor`（31 行、不含内�
 表述作废，以本节为准。
 
 - 复核：DEV（2026-12-16，本会话席位）
+
+## 复核结论（DEV，2026-12-16，battle `codegen-golden-drift-1` 裁定后；**§复核补充的「1187 行」作废**）
+
+**上一节「复核补充」里的 1187 行差异是错误证据，在此撤销。** 本会话曾用一次**非门禁口径**
+的调用产物（1414 行）当作实测基准，而门禁脚本（`check-codegen-quality.sh:144`）的
+emit 命令 `"$ct" --c-boundary=allow --emit-c "$src" -o "$out"` 得 **227 行**，与 golden
+**行数相同**。据此写下的「内建层由内联改为外置」不成立。
+
+**真实差异（`--update-goldens` 后 `git diff --stat`）**：
+
+```console
+ test/goldens/codegen/greeter.c   | 20 ++++++++++----------
+ test/goldens/codegen/match_adt.c | 18 +++++++++---------
+ 2 files changed, 19 insertions(+), 19 deletions(-)
+```
+
+38 处变更行**全部是纯符号改名**：`ct_buf` → `Buf`、`ct_str_hdr` → `StrHdr`
+（含前向声明、定义、`sizeof(...)` 与指针声明）。**无任何逻辑或结构变化。**
+
+**裁定与执行**：battle `codegen-golden-drift-1`（HEAD `da2a598ed`）裁定采
+「差异清单后重基线」（D-026 §2 选定程序），已执行 `--update-goldens`：
+
+```console
+$ bash selfhost/check-codegen-quality.sh <ct-ast>
+PASS G1-T1 (0 warnings on 15 corpora)
+PASS G1-T2 (every count <= baseline)
+PASS G2 greeter/T: 7 <= baseline 58
+PASS G3 (two directories, byte-identical after path normalisation)
+PASS golden greeter / PASS golden match_adt / PASS golden functor
+rc=0
+```
+
+**行为一致性**：旧 golden 单独 `cc` 成可执行后与新产物对比，`greeter` 与 `match_adt`
+**输出逐字节相同、退出码相同**（`diff` 为空，`IDENTICAL BEHAVIOUR`）。D-026 §2
+「防止绿了但行为变了被掩盖」的关切因此已满足。
+
+**仍未做（归 REV/REQ）**：golden 比对仍处 `--soft`，**失败不阻断**。battle 裁定三要求
+「重基线后不得再静默」——本卡登记后续项：golden 转硬（或至少在 `check-all` 输出给
+`WARN golden …` 可见行）为一独立 decision，需先清存量并评估对流水线的影响。
+
+**教训**：凡以「产物 vs golden 差异」作证据，**必须用门禁自身的 emit 命令作唯一口径**，
+并以 `git diff --stat` 给出规模。本卡两次误判（初稿 `head -n 12` 截断、补充稿非门禁口径）
+都源于此。
+
+- 复核：DEV（2026-12-16，本会话席位）
