@@ -51,3 +51,13 @@
 - Release notes 恢复为 CHANGELOG 对应节节选（存档回填），Latest 指向 v1.7.18。
 - release.yml 对「publish 被跳过」的静默行为给出红噪：tag-only 路径在 run summary
   打 `publish: skipped (tag not in PUBLISH_TAGS)` 一行（防再犯，归 DEV，随批清）。
+
+## 处置结果（planning 线复核，2026-12-16）
+
+- ✅ 两个重建 run 全绿：`49737255349`（v1.7.18，6m19s）、`49737335453`（v1.7.17，6m22s）。
+- ✅ 五资产齐（v1.7.18 / v1.7.17 均含 `SHA256SUMS.sig` 有效签名）。
+- ✅ notes 回填 CHANGELOG 节选；`gh release list` Latest = v1.7.18。
+- ✅ **端到端实测通过**：`curl -fsSL .../v1.7.18/install.sh | CT_PREFIX=/tmp sh`
+  下载 → SHA256SUMS 验签（Ed25519）→ 源码构建 → 安装成功，
+  `ct --version` = `ct v1.7.18`（exit 0）。
+- ⏳ 防再犯红噪（验收第 4 条）归 DEV 随批清；卡保持 open 待该项。
