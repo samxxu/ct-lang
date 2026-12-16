@@ -1,0 +1,65 @@
+---
+id: SH-217
+title: "v1.8.1 的种子版本元数据滞后：bootstrap/ct-ast/main.c 仍是 1.8.0"
+status: open
+area: selfhost
+severity: P2
+opened: 2026-12-17
+confirmed-by: DEV（SH-205 重签种子时发现）
+---
+
+# SH-217 · `v1.8.1` 种子版本元数据滞后（`main.c` 仍是 `1.8.0`）
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | selfhost / bootstrap seed |
+| 严重度 | **P2**（版本元数据错误；不影响编译正确性，但 `ct --version` 与实际发布不符） |
+| 状态 | **open** |
+| 窗口 | 随 SH-205 批次（12-17～24 源码线空窗，D-28） |
+| 锚点 | `58371c11a`（v1.8.1 提交） |
+
+## 现象
+
+```console
+$ git show 58371c11a:bootstrap/ct-ast/main.c | grep 'CTC_VERSION "'
+#define CTC_VERSION "1.8.0"      <- 种子
+
+$ git show 58371c11a:selfhost/ct-ast/main.ct | grep 'define CTC_VERSION'
+#define CTC_VERSION "1.8.1"      <- 源码
+```
+
+即 `v1.8.1` 提交里的**种子与源码版本号不一致**。用该种子构建出的编译器，
+`ct --version` 会报告 `1.8.0`。
+
+## 根因
+
+SH-202 把 `CTC_VERSION` 从 `1.8.0` 改到 `1.8.1` 并重签了种子，但**重签用的 emitter
+仍是 `1.8.0` 的冻结种子**——`gen-seed.sh` 默认以 `bootstrap/` 现有种子作 emitter，
+它产出的 banner（`#define CTC_VERSION`）因此仍是旧版本。
+
+正确做法是**两步自举**（`CT_BOOTSTRAP_CT`）：先用旧种子编出**新版本源码**得到
+`v1.8.1` 编译器，再用它重签种子。SH-205 本轮重签时用两步自举，`main.c` 随即变为
+`1.8.1`，`check-seed` 通过。
+
+## 为什么 `check-seed` 当时是绿的
+
+`check-seed` 校验的是「种子重建产物与种子逐字节一致」，而两者**都来自同一个 1.8.0
+emitter**，所以自洽——它抓不到「种子落后于源码」这一层。这是本条的价值所在：
+**`check-seed` 的绿不蕴含种子版本与源码同步**。
+
+## 修复方向
+
+随 SH-205 的种子重签一并修正（该重签已用两步自举，`main.c` 已变为 `1.8.1`）。
+本条作为**过程缺陷登记**，记录「重签必须两步自举」这一判据。
+
+## 验收
+
+- `bootstrap/ct-ast/main.c` 的 `CTC_VERSION` 等于 `selfhost/ct-ast/main.ct` 的
+  `CTC_VERSION`；
+- 用种子构建的 `ct --version` 输出与 `CTC_VERSION` 相同；
+- `check-seed` 两轮逐字节绿。
+
+## 建议（交 REQ/REV）
+
+`check-seed` 增加一条断言：**种子内的 `CTC_VERSION` 必须等于源码的 `CTC_VERSION`**
+——这正是本轮 251 处失败时才会暴露的差异，但当前门禁只比对字节一致，不比对源码版本。

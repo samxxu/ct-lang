@@ -5392,7 +5392,7 @@ impl EmitCallTailOps for EmitCallTail {
         fputs("&", ct_host->env.out);
     if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
     {
-        int *pann = 0, pai = 0, has, nargs = 0;
+        int *pann = 0, pai = 0, has, nargs = 0, rc = 0;
         /* S1a-0 C1: a method may carry more than 16 parameters now, so
            the annotation buffer is sized by the actual argument count. */
         for (c2 = (*ct_host->env.arena->node(n)).b; c2 >= 0; c2 = (*ct_host->env.arena->node(c2)).next)
@@ -5409,14 +5409,17 @@ impl EmitCallTailOps for EmitCallTail {
         while (c2 >= 0) {
             fputs(", ", ct_host->env.out);
             if (has == 0 && (pann[pai] == 2 || pann[pai] == 3)) {
-                if (g_slices.expr->emit_ref_arg( c2) != 0) return -1;
+                if (g_slices.expr->emit_ref_arg( c2) != 0) { rc = -1; goto done; }
             } else if (g_slices.expr->emit_expr( c2) != 0) {
-                return -1;
+                rc = -1;
+                goto done;
             }
             pai++;
             c2 = (*ct_host->env.arena->node(c2)).next;
         }
+    done:
         free(pann);
+        if (rc != 0) return -1;
     }
     fputs(")", ct_host->env.out);
     return 0;
@@ -5461,7 +5464,7 @@ impl EmitCallTailOps for EmitCallTail {
                 (*ct_host->env.arena->node(n)).text2, ""));
     }
     {
-        int *pann = 0, pai = 0, has, nargs = 0;
+        int *pann = 0, pai = 0, has, nargs = 0, rc = 0;
         for (c2 = (*ct_host->env.arena->node(n)).b; c2 >= 0; c2 = (*ct_host->env.arena->node(c2)).next)
             nargs++;
         if (nargs > 0) {
@@ -5476,14 +5479,17 @@ impl EmitCallTailOps for EmitCallTail {
         while (c2 >= 0) {
             if (c2 != (*ct_host->env.arena->node(n)).b) fputs(", ", ct_host->env.out);
             if (has == 0 && (pann[pai] == 2 || pann[pai] == 3)) {
-                if (g_slices.expr->emit_ref_arg( c2) != 0) return -1;
+                if (g_slices.expr->emit_ref_arg( c2) != 0) { rc = -1; goto done; }
             } else if (g_slices.expr->emit_expr( c2) != 0) {
-                return -1;
+                rc = -1;
+                goto done;
             }
             pai++;
             c2 = (*ct_host->env.arena->node(c2)).next;
         }
+    done:
         free(pann);
+        if (rc != 0) return -1;
     }
     fputs(")", ct_host->env.out);
     return 0;

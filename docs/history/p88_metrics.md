@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=191151 io_cap=4096
+     emitted_before=49115 emitted_after=191171 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -882,6 +882,12 @@
   整块迁往新单元 `pkg/PkgMigrateOps.h.ct`；发射 C 188510 → **189178**（+668：
   新增 `PkgMigrateOps.c` 680 行——生成物逐单元自包含，新单元携带自己的
   前言/结构定义段；`PkgInstall.c` 相应减行，其余单元各 ±1 行 import 面）。
+
+- **SH-205 修复后复测（2026-12-17）**：发射 C **191151 → 191171（+20）**。
+  `EmitWriters.h.ct` 的 `em_mc_aux9` / `em_mc_aux11` 各自把 2 处早退改成
+  `rc = -1; goto done;`、并在统一出口 `free(pann)`，新增 4 个 `goto`、2 个 `done:` 标签
+  与 2 个 `rc` 局部变量——发射行数随之增加，属**预期变化**，非回归。
+  以实测 191171 重 pin（同本条 D-23 口径：以双编译器实测为准）。
 
 - **SH-194 棘轮对账复测（2026-12-16）**：发射 C = **191151**（baseline 与 patched
   双编译器实测一致，证明与 SH-177/`pkg/PkgStore.h.ct` 改动无关；初始行

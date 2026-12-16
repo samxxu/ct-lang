@@ -2,6 +2,41 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.8.2（2026-12-17）
+
+> patch：**SH-205 `em_mc_aux9` / `em_mc_aux11` 的 `pann` 堆泄漏**——参数注解缓冲区
+  `pann = calloc(...)` 之后，参数循环内的两处 `return -1` 早退**未 `free(pann)`**，
+  两函数各 2 处、共 4 处（CWE-401）。
+
+### 修复
+
+- `emit/EmitWriters.h.ct` 的两个函数把 4 处早退统一改为 `rc = -1; goto done;`，
+  `done:` 处先 `free(pann)` 再 `if (rc != 0) return -1`；函数内新增 `rc` 局部变量。
+  成功路径行为不变。
+
+### 证据
+
+分支级注入（`em_mc_aux9` 首轮强制失败）：
+
+```console
+# 修复前
+S205: EARLY pann_allocated=1 leaked=1        # calloc 成功、早退、未 free
+# 修复后（统一出口）
+S205: done freed=1 rc=-1                     # 同一路径经 done 释放后返回
+```
+
+```console
+$ bash selfhost/check-seed.sh
+check-seed: OK (126 .c + 128 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+发射 C 行数 191151 → 191171（+20，`goto`/`done:`/`rc` 的开销，属预期），
+`docs/history/p88_metrics.md` 已按实测重 pin。
+
+> 已知：本红证为**分支级注入**，非真实业务路径（「带注解参数的方法调用」用例尚未构造）。
+> 依据 battle `t7-red-evidence-1` 裁定二第 3 条，缺口已在
+> `issues/selfhost/sh205-emitwriters-pann-leak.md` 登记。
+
 ## v1.8.1（2026-12-16）
 
 > patch：**SH-202 `ct index refresh` 的 FILE\* 泄漏（CWE-775）**——写索引时

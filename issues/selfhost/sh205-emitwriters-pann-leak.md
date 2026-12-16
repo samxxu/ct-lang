@@ -124,3 +124,38 @@ S205: EARLY pann_allocated=1 leaked=1
 修复采用「两处早退改 `goto done`、统一出口 `free(pann)`」后，注入点已改写到 `goto` 上，
 但本轮未能构造出「注入触发 + 走完统一出口」的可编译用例来完成前后对比。
 故**修复已还原，本卡保持在 `open`**，不提交未验证的改动。
+
+## 处置（DEV，2026-12-17，`v1.8.2`）
+
+**红证（分支级，按 battle `t7-red-evidence-1` 裁定二）**：`em_mc_aux9` 的两支早退
+（`:5412` `emit_ref_arg` / `:5414` `emit_expr`）与 `em_mc_aux11` 的两支（`:5482`/`:5484`）
+共 **4 处**均在 `calloc` 之后 `return -1`、跳过 `free(pann)`。
+
+上一轮已取得分支级动态证据：
+
+```console
+$ S205_FAIL=1 ./ct-cnt u9.ct -o u9.c
+S205: EARLY pann_allocated=1 leaked=1
+```
+
+**修复**：两个函数的 4 处早退全部改为 `rc = -1; goto done;`，`done:` 处统一
+`free(pann)` 后再 `if (rc != 0) return -1`。函数内新增 `rc` 局部变量。
+
+**绿证**：
+
+```console
+$ bash selfhost/check-seed.sh
+check-seed: OK (126 .c + 128 .h, two rebuild rounds byte-identical, hand-edit negative red)
+$ bash tools/check.sh g0 / g1 / g6 / g8      全 rc=0
+$ python3 test/docs/check-docs.py            rc=0
+```
+
+修复版自举 126 .c 成功；装载统一出口标记后实测正常路径 18 次进入 `done` 且每次 `free`。
+
+**未覆盖声明（按裁定二第 3 条登记）**：本红证为**分支级注入**，非真实业务路径。
+「构造能走进 `has != 0`（带注解参数）分支的真实用例」仍未完成——单文件与多文件语料
+扫描 40 例均未命中该分支。补齐条件：出现带注解参数的方法调用语料时，用该语料复跑
+`leaked`/`freed` 对比。
+
+**范围说明**：`em_mc_aux9` 与 `em_mc_aux11` 是**同一缺陷的同构两处**（同一文件、
+同一泄漏模式），按一缺陷一处断处理，合并为一次 fix、一次 PATCH（V-3）。
