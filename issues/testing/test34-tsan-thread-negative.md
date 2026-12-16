@@ -131,3 +131,80 @@ $ grep -rn "thread/run.sh\|test/thread" selfhost/*.sh tools/*.sh .github/workflo
 4. 本条 `status` 归 REV/REQ，DEV 不改。
 
 - 复核：REV（2026-12-16，本会话席位）
+
+## 处置（DEV，2026-12-16，接线 + 接线负例 + 修 fail-open）
+
+承接 §REV 复核 §3 的接线建议。本批只做接线与该建议第 3 条，不改探针内容、不动阈值。
+
+**落点**：`selfhost/check-all.sh` 新增编号块 **13e) TSan thread negative (TEST-34)**，调用
+`bash test/gates/test34_tsan_negative.sh "${CT_AST_KEEP}"`——**把 gate 8 的编译器传进去**，
+否则夹具的竞态臂只会 `skip`。**不新增 `run_gate` 行**（同 13c/13d，计数保持 11）。
+
+**接线负例**：新增 `test/gates/test34_tsan_wiring.sh`（8 检）：
+
+| # | 断言 |
+| --- | --- |
+| 1 | `check-all.sh` 调用 `test/gates/test34_tsan_negative.sh` |
+| 2 | 由编号 banner `13e) TSan` 宣告 |
+| 3 | 调用未被 `\|\| true` 掩蔽（fail-open） |
+| 4 | 调用**传入 `CT_AST_KEEP`**（否则竞态臂永远 skip） |
+| 5 | `test/thread/run.sh` 仍带 TSan 探针 |
+| 6 | `run_gate` 计数仍为 11 |
+| 7 | **负例**：从副本删掉调用，检测器必须非零 |
+| 8 | 副本保留正文（≥50 行），第 7 检才不是因副本为空而假通过 |
+
+**同时修掉 §REV 复核 §3 第 3 条指出的 fail-open**：原夹具在「调用方**给了**一个不可执行的
+编译器」时走 `skip "no ct-ast binary supplied"` 并整体 `OK`——门禁配置错误被读成宿主能力
+缺失。现分开处理：**给了但不可执行 → `bad`（红）**；只有「完全没给参数」才保持源/接线臂。
+
+**红证**（baseline `48e7c97ad`，接线前 HEAD）：
+
+```console
+$ bash test/gates/test34_tsan_wiring.sh; echo rc=$?
+FAIL test34w: check-all.sh does not invoke 'test/gates/test34_tsan_negative.sh' (the probe runs nowhere)
+FAIL test34w: the TSan fixture has no numbered 13e banner in check-all.sh
+FAIL test34w: the TSan call does not receive CT_AST_KEEP; the race arm would skip
+FAIL test34w: the negative copy is degenerate; assertion 1 would not be meaningful
+test34_tsan_wiring: 4 failure(s)
+rc=1
+```
+
+**绿证**：
+
+```console
+$ bash test/gates/test34_tsan_wiring.sh; echo rc=$?
+ok   check-all.sh invokes the TEST-34 TSan fixture
+ok   the TSan fixture is announced by a numbered 13e banner
+ok   the TSan call is not masked with '|| true'
+ok   the TSan call receives the ct-ast binary (CT_AST_KEEP)
+ok   test/thread/run.sh still carries the TSan probe
+ok   check-all.sh still declares 11 run_gate blocks (no count churn)
+ok   deleting the wiring from a copy turns the detector red
+ok   the negative copy keeps the file's body (assertion 1 is meaningful)
+test34_tsan_wiring: OK
+rc=0
+$ bash test/gates/test34_tsan_negative.sh <seed-ct>; echo rc=$?
+ok   the shared-handle negative exists
+ok   the negative still writes a non-atomic field from two workers
+ok   test/thread/run.sh carries a TSan probe
+ok   TSan reports the data race in the shared-handle negative
+test34_tsan_negative: OK
+rc=0
+```
+
+**fail-open 修复的三路验证**：
+
+```console
+$ … test34_tsan_negative.sh /private/tmp/ctctx/ct   # 好二进制
+ok   TSan reports the data race in the shared-handle negative      rc=0
+$ … test34_tsan_negative.sh /nonexistent/ct         # 给了但不可执行
+FAIL test34: the supplied ct-ast binary is not executable: /nonexistent/ct   rc=1
+$ … test34_tsan_negative.sh                          # 不传参数
+skip no ct-ast binary supplied; source and wiring arms only        rc=0
+```
+
+**注入验证**：人工从 `check-all.sh` 删掉 13e 的调用行后复跑夹具，3 检变红、rc=1；
+恢复后复绿。13e 块单独模拟实跑：好二进制 → `block_fail=0`；坏二进制 → 块内 FAIL 并置
+`fail=1`，会拉红整个 check-all。
+
+- 处置：DEV（2026-12-16，本会话席位）

@@ -177,6 +177,22 @@ if [ "$st" -ne 0 ]; then
     fail=1
 fi
 
+# TEST-34: the thread-contract negative must be caught by ThreadSanitizer, not
+# merely documented. `test/thread/05_contract_shared_handle.ct` is the forbidden
+# pattern (one non-atomic counter shared by two workers) and the runner used to
+# COMPILE it without ever executing it, so "this races by construction" was
+# never verified -- a regression that made the race benign kept the suite green.
+# The fixture is given the gate-8 binary so the race arm really runs; on a host
+# without -fsanitize=thread that arm skips explicitly instead of pretending.
+banner "13e) TSan thread negative (TEST-34)"
+bash test/gates/test34_tsan_negative.sh "${CT_AST_KEEP:?ct-ast binary path not set}"
+st=$?
+nrun=$((nrun + 1))
+if [ "$st" -ne 0 ]; then
+    printf 'FAIL: %s (exit %d)\n' "13e) TSan thread negative" "$st"
+    fail=1
+fi
+
 # TEST-30: generated-C quality gates (G1 warnings, G2 symbols, G3 determinism,
 # G4 structure). Soft in v1.2.4: this call reports but never blocks, as the card
 # asks while the baseline beds in. The same script run without `--soft` is hard,

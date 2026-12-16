@@ -45,7 +45,12 @@ if ! echo 'int main(void){return 0;}' >"$work/t.c" ||
     skip "ThreadSanitizer is not available on this host (${cc})"
 else
     ct="${1:-}"
-    if [ -n "$ct" ] && [ -x "$ct" ]; then
+    # TEST-34 wiring: a caller that SUPPLIES a compiler it cannot execute is a
+    # gate misconfiguration, not a host limitation -- red, never skip. Only the
+    # "no binary supplied at all" case stays a source/wiring-only run.
+    if [ -n "$ct" ] && [ ! -x "$ct" ]; then
+        bad "the supplied ct-ast binary is not executable: $ct"
+    elif [ -n "$ct" ]; then
         mkdir -p "$work/emit"
         if CT_C_BOUNDARY=allow "$ct" build --emit-c -I test/thread "$src" \
                 -o "$work/emit" >"$work/build.log" 2>&1; then
