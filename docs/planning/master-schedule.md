@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 当前版本 | `1.7.11`（worktree；按派工指令未打 tag） |
+| 当前版本 | `1.7.18`（worktree；已打 tag `v1.7.18`）；在途 phase `v1-PH-8` → 收口 `v1.8.0`（12-24 前） |
 | 当前阶段 | REF-3c O7.0–O7.11 全部完成（2026-12-11，0 legacy / pure 0）；SH-153 已交付（`v1.7.2`）、SH-168 已交付（`v1.7.3`）、SH-164 已交付（`v1.7.4`）、SH-157 已交付（`v1.7.5`）、SH-175 已交付（`v1.7.6`）、SH-158 已交付（`v1.7.7`）、SH-169 已交付（`v1.7.8`）、CI-20 已交付（`v1.7.9`）、SH-176 已交付（`v1.7.10`）、TEST-35 已交付（`v1.7.11`，局部释放不对称）；OO 线超前：S2-01～04、S3-01～04 已于 2026-12-13 完成（REV 复核 PASS，D-093 立案）；LANG-72 已立项并排入 M2 首项 |
 | 原则 | 上一项未收口，下一项不因日期自动开工 |
 | 空窗处理 | O7.0 收口后 12-18～24 做证据复核，不留无主窗口 |
@@ -73,12 +73,14 @@
 
 | 窗口 | 内容 | Owner |
 | --- | --- | --- |
-| 12-15～17 | CI-22/23 修复 + 负例 | DEV |
-| 12-16～24 | **v1-PH-8 LANG-73 编译器支持面**（急件包：S0 红证 + S1 形态硬错已交付 + S2 OO 门禁子节灰度 + N1～T7 验收）→ 收口 **v1.8.0**（tag + GitHub Release + 种子自举判据；USER 2026-12-16 批准方案 A，[phase 卡](../phases/v1-PH-8/card.md)） | DEV |
-| 12-15～17 | MEM-OWN M0 规范（不改源码，并行） | REQ/AN |
-| 12-18～31 | MEM-OWN M1（SH-165/166 + SH-155 未清部分）如期开工；OO S1-05/06 已完成，REV 12-18～24 顺带确认（原"顺序裁决"前提已失效） | DEV |
-| 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23、DOC-118 处置、SH-181 裁定 | REV/REQ/EDITOR |
+| ~~12-15～17~~ | ~~CI-22/23 修复 + 负例~~ ✅ 已交付（`de60e32cf`，v1.7.15 Release 实证 + 负例注册） | DEV |
+| ~~12-15～17~~ | ~~MEM-OWN M0 规范~~ ✅ 定标落地（`02c03e5d3`，REQ-1/REQ-2 并入 + REQ-5 test/memory 放置表） | REQ/AN |
+| 12-16～24 | **v1-PH-8 LANG-73 编译器支持面**（S0 红证 + S1 形态硬错已交付；S2 OO 门禁子节灰度 12-17～22；S3 收口 **v1.8.0** 12-23～24：tag + GitHub Release + 种子自举判据；USER 2026-12-16 批准方案 A，[phase 卡](../phases/v1-PH-8/card.md)，D-21） | DEV |
+| 12-17～19 | **tools 三线**（D-20 提前）：SH-177、SH-194、~~SH-208~~（✅ 已收口 `216d9960a`） | DEV（`tools/` 线并行） |
+| 12-17～19 | **test-only 并行线**（D-20 提前）：SH-181 余项夹具（主卡 status 归 REV/REQ 不变）+ TEST-34 TSan 负例 | DEV（test 线并行） |
+| 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23 复核、SH-181 裁定；~~DOC-118 处置~~ ✅ 已收口（`067a9fe97`）；SH-193 验收复核 ✅ verified（`afafee2ef`） | REV/REQ/EDITOR |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行） | DEV/AN |
+| 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；急件包插头部顺延口径，PH-8 收口后开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致） | DEV |
 
 ### 5.2 新排窗口（2027-01-01 起；**2026-12-13 压缩版**——M2 前移，链条整体前移约 2 周，OO S2 提前至 02-23）
 
@@ -91,9 +93,8 @@
 | 01-17～01-21 | **GATE-SEC**：SH-159（baseline 写入完整性）、SH-160（扫描器盲区）、SH-161（`--lib` ABI 面泄漏）、SH-162（门禁 fail-open）、SH-163（C 边界 env 覆盖）、CI-21（secret scan 全文本）；顺延 1 天让位快赢包扩容（2026-12-16 撞车修正，不越 01-24 边界） | selfhost 源码，逐条独立 PATCH（1.7.13 起） | DEV | 各 issue 红证→绿证；check-all 绿 |
 | 01-21～01-22 | **SH-167** `.m.ct` 宏 ABI hash | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 01-23 | **SH-154** shell 命令注入 | selfhost 源码 | DEV | 红/绿证 + PATCH |
-| ~~01-22～01-24~~ → **12-17～12-19**（2026-12-16 USER 批准提前；tools 线不占 selfhost 单写者） | **SH-177** SHA collect exclusions（随 CI-22/23 框架，`tools/` 线并行）；**SH-194** libc 棘轮门禁同窗（[D-095](../decisions/D-095.md)）；**SH-208** 度量与门禁口径卫生包同窗（[2026-12-14 评审](../reviews/2026-12-14-selfhost-dogfooding-review.md) §4） | tools | DEV | 负例 + 运行记录；注入负例红、上线全绿 |
-| 12-17～12-19 | **SH-181 余项夹具修复 + TEST-34 TSan 负例**（test-only 并行线，2026-12-16 USER 批准提前；SH-181 主卡 status 归 REV/REQ 裁定不变） | test | DEV | 六夹具复跑定性（清除或确认自然消解）；TSan 夹具；check-ast 0 failed |
-| D-1 收口后、S4 尾 | **SH-193** g1 残留收口（free_fn/type_level 5+1 违规清零或合法 pin；不得宽基线） | selfhost 源码 | DEV | 双门禁官方口径绿；check-ast 0 failed |
+| ~~01-22～01-24~~ | ~~SH-177 / SH-194 / SH-208（tools 三线）~~ → 已提前至 **12-17～19**（D-20，见 §5.1）；~~SH-181 余项夹具 + TEST-34~~ → 同移 test-only 并行线 **12-17～19** | tools / test | DEV | 见 §5.1 近期排期 |
+| D-1 收口后、S4 尾 | ~~**SH-193** g1 残留收口~~ ✅ **verified（2026-12-16，`afafee2ef`；free_fn/type_level 双门禁绿 + check-all 硬链）** | selfhost 源码 | DEV | 双门禁官方口径绿；check-ast 0 failed |
 | 01-24～01-26 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`；GATE-SEC 已于 01-20 清零，前置满足） | selfhost 源码 | DEV | 既有计划 |
 | 01-27～02-02 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |
 | 02-03～02-05 | **SH-173/174**（leak 声明二次方、非常规文件读取） | selfhost 源码 | DEV | 红/绿证 + PATCH |

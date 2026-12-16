@@ -49,10 +49,36 @@ version-minor: 8
 | --- | --- | --- | --- | --- | --- |
 | S0 | 2026-12-15 ～ 12-16 | LANG-73 夹具 + 正例模块 + `check-ast` 段（红） | `bash test/gates/lang73_file_types.sh <ct>` → 22 failure(s)，rc=1 | S | ✅ 已完成（`0b682fe88`） |
 | S1 | 2026-12-16 | 形态硬错实现（item 1a）：文件类型识别与同族发射、`.type.ct` 禁函数定义、`.trait.ct` 顶层白名单、ambiguous 拒绝、固定文案两条 | LANG-73 卡 N1/N2/N3 全过；`git merge-base --is-ancestor 0b682fe88 1e13c2a72` 成立 | M | ✅ 已完成（`1e13c2a72`） |
-| S2 | 2026-12-17 ～ 12-22（provisional） | OO 门禁子节灰度（D-099 方案 C）：ci-gates 新子节 + `check-all` 硬链 + T-7 负例先红 + 人为注入必红 | 子节在 `check-all` 输出可见；负例先红后绿记录；注入负例必红 | M | 待 DEV |
+| S2 | 2026-12-17 ～ 12-22（provisional；**最早 12-17 开工**，见 §2.1） | OO 门禁子节灰度（D-099 方案 C）：ci-gates 新子节 + `check-all` 硬链 + T-7 负例先红 + 人为注入必红 | 子节在 `check-all` 输出**可见**（当前 pre-block 成功时静默，不满足）；负例先红后绿记录；注入负例必红且**本地可跑**（当前仅 CI 单点） | S（原记 M，见 §2.1） | ⏳ 主体已于 2026-12-14 交付（S7-01，`d4feddd80`→`abd21a2f5`）；余 3 项窄缺口待 12-17 开工 |
 | S3 | 2026-12-23 ～ 12-24（provisional） | 收口：`CTC_VERSION "1.8.0"`、goldens/seed 重钉、spec/CHANGELOG、版本落点三处一致、phase tag + GitHub Release | E8-1～E8-6 全过；`g4-version`；`check-all` 10 门；seed 两轮逐字节 | M | 待 DEV |
 
 > 窗口是 provisional，不是日期承诺：上一项未收口，下一项不因日期自动开工（单写者队列规则）。
+
+### 2.1 S2 现状核对（REQ + REV 两席，2026-12-16；不改判据，只登记事实）
+
+S2 是**已开 phase 内的进行中 stage**，不是「尚未开始的新窗」；但今日（12-16）仍**不得开工**：
+
+- **闸**：D-19（`task-dispatch:30`）「任何前移只能占用**实际腾空**的窗」。今日
+  `master-schedule:76/78` 的 CI-22/23 与 MEM-OWN M0 均列至 12-17，未腾空 → 最早 12-17。
+- **窗口不矛盾**：`master-schedule:77` 的 `12-16～24` 是 phase **容器**；本卡 S2/S3 是同一容器的
+  provisional 切分（12-17～24 ⊂ 12-16～24）。**容器不把 S2 起点提前到 12-16。**
+- **不属纯 tools 线**：`selfhost/check-all.sh:62` 硬链与 `test/gates/s701_oo_negative.sh`
+  的镜像注入均触 `selfhost/**`；`master-schedule:66` 的并行豁免不适用。
+
+**已交付（S7-01，2026-12-14）**：`tools/oo-gates.sh`、`tools/ci-gates.sh:35` `oo)` 分派、
+`selfhost/check-all.sh:62-66` 硬链、`ci.yml:38/187` 两个 job、`tools/ci-preflight.sh:51` 无跳过清单、
+`test/gates/s701_oo_negative.sh` 8/8（干净镜像绿控 + 命名注入必红 + type-cap 增长必红）；
+T-7 红绿对 `d4feddd80`（红，其父即 baseline）→ `abd21a2f5`（绿），相邻且同链。
+
+**待办（3 项窄缺口，effort S）**：
+
+1. `s701_oo_negative.sh` 目前只在 `ci.yml:195` 调用，未进本地门禁 → 「注入必红」只靠单点 CI；
+   建议挂进 `check-all` 或其 tests 清单；
+2. oo-gates 作为 governance pre-block 成功时**静默**（`check-all.sh:62-66`），E8-5 要求
+   「子节在 `check-all` 输出可见」**当前不满足**；需一行可见 OK 或改为编号 gate；
+3. PN-10 要求每 stage 有独立红/绿提交与贴出的验收输出——S2 的红绿对属 S7-01 的历史提交，
+   本卡需把 `baseline: 6b57f3f78` 与实跑输出补进 S2 段，E8-5 才有可核锚点。
+
 > S1 的红证是 S0 的提交，S1 实现提交必须是其子提交（格式同 LANG-59/LANG-60/LANG-61 §7）。
 
 ## 3 退出判据（E8-1–E8-6，二值）
