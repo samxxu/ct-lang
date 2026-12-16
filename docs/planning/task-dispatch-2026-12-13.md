@@ -42,10 +42,10 @@
 > **前置 checklist（DEV 本地执行，不进 CI）**：
 > 1. clone pico-sdk（如遇网络：`git clone --branch master https://github.com/raspberrypi/pico-sdk.git ~/pico-sdk`；代理镜像可选 `https://mirror.ghproxy.com/https://github.com/raspberrypi/pico-sdk.git`）
 > 2. `git submodule update --init --recursive`
-> 3. `PICO_SDK_PATH=~/pico-sdk cmake -B build -S ~/pico-sdk/examples/blinky -DPICO_BOARD=pico` → `cmake --build build` → 生成 `blinky.uf2` → 验证烧录到 Pico 能亮灯（**本机工具链侧先打通，不等 ct 产物**）
+> 3. `PICO_SDK_PATH=~/pico-sdk cmake -B build -S ~/pico-sdk/examples/blinky -DPICO_BOARD=pico` → `cmake --build build` → 生成 `blinky.uf2` → 验证烧录到 Pico 能亮灯（**本机工具链侧先打通，不等 `ct` 产物**）
 > 4. blinky 亮灯 → SDK/CMake/arm-gcc/烧录全通，P0 工具链侧就绪
 >
-> **正式 P0（12-22 起）**：ct `--emit-c` 产物 + pico-sdk CMake 构建 → UART/GPIO/状态机固件 → USER 按 BOOTSEL 烧录 → DEV 从 `/dev/cu.usbmodem*` 抓串口原始字节 → 证据落 `test/hardware/p0/uart.raw`（`od -c` 口径，同 T22-S）。**USER 动作仅此一步**：DEV 出 `.uf2` 后通知 → USER 按住 BOOTSEL 插入 USB → 把 `.uf2` 拖进 `RPI-RP2` 盘 → 板子自动重启运行。
+> **正式 P0（12-22 起）**：`ct` `--emit-c` 产物 + pico-sdk CMake 构建 → UART/GPIO/状态机固件 → USER 按 BOOTSEL 烧录 → DEV 从 `/dev/cu.usbmodem*` 抓串口原始字节 → 证据落 `test/hardware/p0/uart.raw`（`od -c` 口径，同 T22-S）。**USER 动作仅此一步**：DEV 出 `.uf2` 后通知 → USER 按住 BOOTSEL 插入 USB → 把 `.uf2` 拖进 `RPI-RP2` 盘 → 板子自动重启运行。
 >
 > ESP32/STM32 补购由 USER 另行处理，到板后 D-103 H0 冻结条款更新。
 
