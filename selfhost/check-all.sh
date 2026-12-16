@@ -59,11 +59,13 @@ root0="$(cd "$(dirname "$0")/.." && pwd)"
 # OO checker subsection (S7-01, D-099 ruling 1): naming / view / ddr / type-cap
 # ratchets hard-linked here, not only in CI -- the SH-193 lesson is that a
 # checker wired to nothing is a checker that reports nothing.
-( cd "$root0" && bash tools/oo-gates.sh >/dev/null ) || {
+# E8-5: the subsection must be visible when it passes too -- a silent success
+# is indistinguishable from a subsection that was never wired (SH-193).
+( cd "$root0" && bash tools/oo-gates.sh ) || {
     echo "check-all: FAIL (OO ratchet subsection, D-099)" >&2
-    ( cd "$root0" && bash tools/oo-gates.sh ) >&2 || true
     exit 1
 }
+echo "check-all: OO ratchet subsection: OK (D-099 option C)"
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root" || exit 1
@@ -141,6 +143,25 @@ run_gate "13) CT: frozen seed (bootstrap/ct-ast)" bash selfhost/check-seed.sh
 # to run only in ci.yml, and the v1.7.16 -> v1.7.17 rebump silently regressed
 # both tutorial one-liners without it.
 run_gate "13b) docs: install pin == CTC_VERSION (CI-23)" sh test/gates/ci23_seed_manifest_test.sh
+
+# v1-PH-8 S2 (D-099 option C remainder): "inject a violation and it must go red"
+# used to be proven by ci.yml:195 only, so a local check-all could not reproduce
+# it. It rides inside the existing 13b block rather than adding a fourth
+# run_gate line, because test/docs/check-docs.py counts `run_gate "` occurrences
+# and compares them with README / docs/README / docs/glossary / issues/README.
+# E8-5: the "inject a violation and it must go red" fixture belongs in the local
+# chain, not only in ci.yml:195. It is announced by the 13b block above and
+# keeps `run_gate` count at 11 (test/docs/check-docs.py compares that count with
+# README / docs/README / docs/glossary / issues/README, so a fourth top-level
+# `run_gate` line would force all five to move for a proof, not a new gate).
+banner "13c) OO negative fixtures (D-099 option C, E8-5)"
+bash test/gates/s701_oo_negative.sh
+st=$?
+nrun=$((nrun + 1))
+if [ "$st" -ne 0 ]; then
+    printf 'FAIL: %s (exit %d)\n' "13c) OO negative fixtures" "$st"
+    fail=1
+fi
 
 # TEST-30: generated-C quality gates (G1 warnings, G2 symbols, G3 determinism,
 # G4 structure). Soft in v1.2.4: this call reports but never blocks, as the card

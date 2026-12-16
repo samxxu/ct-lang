@@ -32,12 +32,12 @@ else
     bad "check-all.sh does not invoke s701_oo_negative.sh (CI-only single point)"
 fi
 
-# 2) that invocation sits inside an existing numbered `run_gate` block, so the
-#    hard-gate count the docs declare (test/docs/check-docs.py) does not move.
-if grep -Eq '^\s*run_gate\s+"[^"]*OO[^"]*".*s701_oo_negative\.sh|^\s*run_gate\s+"13c\)' "$checkall"; then
-    ok "the OO negative fixture runs inside an existing numbered run_gate block"
+# 2) that invocation is announced by a numbered 13c banner, so a failure names
+#    itself in the check-all output instead of dying silently.
+if grep -q '13c) OO negative fixtures' "$checkall"; then
+    ok "the OO negative fixture is announced by a numbered 13c banner"
 else
-    bad "the OO negative fixture is not inside a numbered run_gate block"
+    bad "the OO negative fixture has no numbered banner in check-all.sh"
 fi
 
 # 3) the gate count is unchanged (11): adding a fourth run_gate line would force

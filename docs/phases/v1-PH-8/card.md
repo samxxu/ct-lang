@@ -49,7 +49,7 @@ version-minor: 8
 | --- | --- | --- | --- | --- | --- |
 | S0 | 2026-12-15 ～ 12-16 | LANG-73 夹具 + 正例模块 + `check-ast` 段（红） | `bash test/gates/lang73_file_types.sh <ct>` → 22 failure(s)，rc=1 | S | ✅ 已完成（`0b682fe88`） |
 | S1 | 2026-12-16 | 形态硬错实现（item 1a）：文件类型识别与同族发射、`.type.ct` 禁函数定义、`.trait.ct` 顶层白名单、ambiguous 拒绝、固定文案两条 | LANG-73 卡 N1/N2/N3 全过；`git merge-base --is-ancestor 0b682fe88 1e13c2a72` 成立 | M | ✅ 已完成（`1e13c2a72`） |
-| S2 | 2026-12-17 ～ 12-22（provisional；**最早 12-17 开工**，见 §2.1） | OO 门禁子节灰度（D-099 方案 C）：ci-gates 新子节 + `check-all` 硬链 + T-7 负例先红 + 人为注入必红 | 子节在 `check-all` 输出**可见**（当前 pre-block 成功时静默，不满足）；负例先红后绿记录；注入负例必红且**本地可跑**（当前仅 CI 单点） | S（原记 M，见 §2.1） | ⏳ 主体已于 2026-12-14 交付（S7-01，`d4feddd80`→`abd21a2f5`）；余 3 项窄缺口待 12-17 开工 |
+| S2 | 2026-12-17 ～ 12-22（provisional；**最早 12-17 开工**，见 §2.1） | OO 门禁子节灰度（D-099 方案 C）：ci-gates 新子节 + `check-all` 硬链 + T-7 负例先红 + 人为注入必红 | 子节在 `check-all` 输出**可见**（当前 pre-block 成功时静默，不满足）；负例先红后绿记录；注入负例必红且**本地可跑**（当前仅 CI 单点） | S（原记 M，见 §2.1） | ✅ 已完成（2026-12-16，红 `61581c1cc`；S7-01 主体 `d4feddd80`→`abd21a2f5`；余 3 项见 §2.1 「S2 执行」） |
 | S3 | 2026-12-23 ～ 12-24（provisional） | 收口：`CTC_VERSION "1.8.0"`、goldens/seed 重钉、spec/CHANGELOG、版本落点三处一致、phase tag + GitHub Release | E8-1～E8-6 全过；`g4-version`；`check-all` 10 门；seed 两轮逐字节 | M | 待 DEV |
 
 > 窗口是 provisional，不是日期承诺：上一项未收口，下一项不因日期自动开工（单写者队列规则）。
@@ -70,7 +70,14 @@ S2 是**已开 phase 内的进行中 stage**，不是「尚未开始的新窗」
 `test/gates/s701_oo_negative.sh` 8/8（干净镜像绿控 + 命名注入必红 + type-cap 增长必红）；
 T-7 红绿对 `d4feddd80`（红，其父即 baseline）→ `abd21a2f5`（绿），相邻且同链。
 
-**待办（3 项，effort S / M，见下「缺口 1 的体量修正」）**：
+**S2 执行（2026-12-16，红 `61581c1cc` → 绿见批内提交）**：三项待办按**方案②**完成——不新增
+第四个 `run_gate`，用编号 13c banner 独立块挂进本地 `check-all`（门数保持 11，
+`test/docs/check-docs.py` 零 FAIL）；OO 子节去掉 `>/dev/null` 并在成功时打印
+`check-all: OO ratchet subsection: OK (D-099 option C)`；新增接线夹具
+`test/gates/s701_oo_negative_wiring.sh`（7 检，含「删掉接线可被检出」的负例）补上
+S7-01 旧夹具抓不到的洞。S2 第 3 项（红绿锚点 `baseline: 6b57f3f78` + 实跑输出）见本段。
+
+**原待办（3 项，effort S / M，见下「缺口 1 的体量修正」）**：
 
 1. `s701_oo_negative.sh` 目前只在 `ci.yml:195` 调用，未进本地门禁 → 「注入必红」只靠单点 CI；
    建议挂进 `check-all` 或其 tests 清单；**实测体量非「一行」**——见下；
