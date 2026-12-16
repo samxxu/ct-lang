@@ -583,8 +583,8 @@ impl ModuleOps for Module {
         return 0;
     }
 
-    /* `foo.ct` -> `foo`; `foo.h.ct` -> `foo` and `is_hdr = 1`;
-       `foo.m.ct` -> `foo` and `is_map = 1`. */
+    /* `foo.ct` -> `foo`; `foo.h.ct` / `foo.type.ct` / `foo.trait.ct` -> `foo`
+       and `is_hdr = 1`; `foo.m.ct` -> `foo` and `is_map = 1`. */
 
     /* S1a-0 C2l: the directory is a fresh owned block; the caller's old
        `char[MAX_PATH]` (and its "path is too long") is gone. */
@@ -1000,14 +1000,17 @@ impl ModuleOps for Module {
 
 
     /* Compile mode has no unit table, so the rule is read from the input path:
-       a `.h.ct` source publishes its header, a plain `.ct` one does not. */
+       a `.h.ct` / `.type.ct` / `.trait.ct` source publishes its header, a plain
+       `.ct` one does not. */
     int write_header(const char *outc)
     {
         const char *why;
         size_t pl;
         (void)self;
         pl = strlen(self->path);
-        if (!(pl > 5 && strcmp(self->path + pl - 5, ".h.ct") == 0)) return 0;
+        if (!((pl > 5 && strcmp(self->path + pl - 5, ".h.ct") == 0)
+              || (pl > 8 && strcmp(self->path + pl - 8, ".type.ct") == 0)
+              || (pl > 9 && strcmp(self->path + pl - 9, ".trait.ct") == 0))) return 0;
         if (EmitBoundaryRun::header(outc) != 0) {
             why = EmitBoundaryRun::last_error();
             if (why[0]) return self->fail(why);
@@ -1935,7 +1938,13 @@ impl ModuleScanOps for ModuleScan {
         n = strlen(name);
         *is_hdr = 0;
         *is_map = 0;
-        if (n > 5 && strcmp(name + n - 5, ".h.ct") == 0) {
+        if (n > 8 && strcmp(name + n - 8, ".type.ct") == 0) {
+            *is_hdr = 1;
+            n -= 8;
+        } else if (n > 9 && strcmp(name + n - 9, ".trait.ct") == 0) {
+            *is_hdr = 1;
+            n -= 9;
+        } else if (n > 5 && strcmp(name + n - 5, ".h.ct") == 0) {
             *is_hdr = 1;
             n -= 5;
         } else if (n > 5 && strcmp(name + n - 5, ".m.ct") == 0) {

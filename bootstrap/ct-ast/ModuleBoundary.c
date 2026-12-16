@@ -809,20 +809,24 @@ int ct_build_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, 
     return 2;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:303 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:304 */
 int ct_build_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err) {
     char * flat;
     char * doubled;
     char * hdr;
     char * map;
+    char * type;
+    char * trait;
+    char * p1;
+    char * p2;
     char * first_hit = (char *)(0);
     int first_hdr;
     int first_map;
     int nc;
     int ci;
-    int has_h;
-    int has_m;
     int nhit;
+    int nh;
+    int m1;
     FILE * f;
     (*out) = (char *)(0);
     (*err) = (char *)(0);
@@ -842,30 +846,70 @@ int ct_build_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, 
         }
         hdr = ct_program_prog_fmt("%s/%s.h.ct", root, c);
         map = ct_program_prog_fmt("%s/%s.m.ct", root, c);
+        type = ct_program_prog_fmt("%s/%s.type.ct", root, c);
+        trait = ct_program_prog_fmt("%s/%s.trait.ct", root, c);
+        p1 = (char *)(0);
+        p2 = (char *)(0);
+        nh = 0;
+        m1 = 0;
         f = fopen(hdr, "rb");
-        has_h = (f != NULL);
         if (f)         {
             fclose(f);
+            p1 = hdr;
+            nh++;
         }
         f = fopen(map, "rb");
-        has_m = (f != NULL);
         if (f)         {
             fclose(f);
+            if (nh == 0)             {
+                p1 = map;
+                m1 = 1;
+            }
+            else             {
+                p2 = map;
+            }
+            nh++;
         }
-        if ((has_h && has_m))         {
-            (*err) = ct_program_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, hdr, map);
+        f = fopen(type, "rb");
+        if (f)         {
+            fclose(f);
+            if (nh == 0)             {
+                p1 = type;
+            }
+            else             {
+                if (p2 == 0)                 {
+                    p2 = type;
+                }
+            }
+            nh++;
+        }
+        f = fopen(trait, "rb");
+        if (f)         {
+            fclose(f);
+            if (nh == 0)             {
+                p1 = trait;
+            }
+            else             {
+                if (p2 == 0)                 {
+                    p2 = trait;
+                }
+            }
+            nh++;
+        }
+        if (nh > 1)         {
+            (*err) = ct_program_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, p1, p2);
             return (-1);
         }
-        if (((!has_h) && (!has_m)))         {
+        if (nh == 0)         {
             continue;
         }
         if (nhit > 0)         {
-            (*err) = ct_program_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, first_hit, (has_h ? hdr : map));
+            (*err) = ct_program_prog_fmt("import '%s' is ambiguous: both %s and %s exist", rel, first_hit, p1);
             return (-1);
         }
-        first_hit = ct_program_BuildApiNs_prog_dup((has_h ? hdr : map));
-        first_hdr = has_h;
-        first_map = has_m;
+        first_hit = ct_program_BuildApiNs_prog_dup(p1);
+        first_hdr = (m1 ? 0 : 1);
+        first_map = m1;
         nhit = 1;
     }
     if (nhit == 1)     {
@@ -877,7 +921,7 @@ int ct_build_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, 
     return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:366 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:379 */
 int ct_build_ModuleBoundaryNs_has_word(const char * s, const char * w) {
     size_t wn = strlen(w);
     const char * p = s;
@@ -899,7 +943,7 @@ int ct_build_ModuleBoundaryNs_has_word(const char * s, const char * w) {
     return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:393 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:406 */
 const char * ct_build_CstdScanNs_io_header_for(const char * name) {
     static const char * const stdio_fns[13] = {
         "printf", "fprintf", "sprintf", "snprintf",
@@ -923,7 +967,7 @@ const char * ct_build_CstdScanNs_io_header_for(const char * name) {
     return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:411 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:424 */
 int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w) {
     size_t n = strlen(w);
     if (strncmp(s, w, n) != 0)     {
@@ -935,7 +979,7 @@ int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w) {
     return 1;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:429 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:442 */
 int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask) {
     FILE * f;
     char * line;
@@ -1096,7 +1140,7 @@ int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask) {
     }
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:523 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:536 */
 const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask) {
     if ((mask & CT_CSTD_ATOMIC))     {
         return "_Atomic";

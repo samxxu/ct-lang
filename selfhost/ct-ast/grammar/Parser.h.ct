@@ -1128,6 +1128,20 @@ impl ParseDeclOps for ParseDecl {
             return self->top_decl(1);
         }
         self->p->state.decl_pub = is_pub;
+        /* LANG-73: a `.trait.ct` unit is the shared contract layer. Its
+           top-level whitelist is the trait declaration (imports, `namespace`
+           and preprocessor lines are handled by the program loop before
+           `top_decl`); everything else is refused here. */
+        {
+            size_t ul = strlen(PsUtilNs::path());
+            if (ul > 9 && strcmp(PsUtilNs::path() + ul - 9, ".trait.ct") == 0
+                && !(self->p->wire.stream.peek() == T_ID
+                     && self->p->wire.stream.tok_is("trait")))
+                return diag::DiagBanner::sem_error(
+                    source::PosNs::new(self->p->wire.stream.line(),
+                        self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1),
+                    "a .trait.ct unit may only declare traits", PsUtilNs::path());
+        }
         /* A `.m.ct` unit is a mapping-only unit: its whitelist is `pub trait`,
            `map` and `_Static_assert`; everything else is refused here so the
            message names what the unit is not allowed to carry. */
@@ -5016,6 +5030,16 @@ impl ParseOps for Parser {
                                 is_pub, params, func_line, attr);
             if (pr < 0) return -1;
             if (pr) return NO_NODE;
+        }
+        /* LANG-73: a `.type.ct` unit is the pure-type layer; a file-level
+           function DEFINITION is a hard error with zero exemptions. A
+           prototype returned above; globals went to `pfun_global_var`. */
+        {
+            size_t ul = strlen(PsUtilNs::path());
+            if (ul > 8 && strcmp(PsUtilNs::path() + ul - 8, ".type.ct") == 0)
+                return diag::DiagBanner::sem_error(
+                    source::PosNs::new(func_line, func_col),
+                    "a .type.ct unit cannot define a function", PsUtilNs::path());
         }
         self->wire.sym->ctx()->ret_type = ret;
         self->scratch.cur_func = name;

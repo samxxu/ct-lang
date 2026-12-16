@@ -294,10 +294,11 @@ pub static int ct_rel_cands(const char *root, const char *rel, char **first, cha
 }
 
 /* Resolve `rel` under one root: 1 found, 0 absent, -1 ambiguous or too long
-   (`err` carries the message). Both importable suffixes in one root are an
-   ambiguity, exactly as before; the namespace candidates are tried in order,
-   but a hit in the flat and the doubled layout at once is also an ambiguity
-   (M6) -- picking the first silently would hide a second definition. */
+   (`err` carries the message). The four importable suffixes (`.h.ct`,
+   `.m.ct`, `.type.ct`, `.trait.ct`) in one root are an ambiguity, exactly as
+   before; the namespace candidates are tried in order, but a hit in the flat
+   and the doubled layout at once is also an ambiguity (M6) -- picking the
+   first silently would hide a second definition. */
 struct ModuleBoundaryNs;
 impl ModuleBoundaryNs {
 pub static int ct_root_find(const char *root, const char *rel, char **out,
@@ -307,9 +308,13 @@ pub static int ct_root_find(const char *root, const char *rel, char **out,
     char *doubled;
     char *hdr;
     char *map;
+    char *type;
+    char *trait;
+    char *p1;
+    char *p2;
     char *first_hit = (char *)0;
     int first_hdr, first_map;
-    int nc, ci, has_h, has_m, nhit;
+    int nc, ci, nhit, nh, m1;
     FILE *f;
 
     *out = (char *)0;
@@ -326,27 +331,35 @@ pub static int ct_root_find(const char *root, const char *rel, char **out,
         else c = doubled;
         hdr = program::prog_fmt("%s/%s.h.ct", root, c);
         map = program::prog_fmt("%s/%s.m.ct", root, c);
+        type = program::prog_fmt("%s/%s.type.ct", root, c);
+        trait = program::prog_fmt("%s/%s.trait.ct", root, c);
+        p1 = (char *)0;
+        p2 = (char *)0;
+        nh = 0;
+        m1 = 0;
         f = fopen(hdr, "rb");
-        has_h = (f != NULL);
-        if (f) fclose(f);
+        if (f) { fclose(f); p1 = hdr; nh++; }
         f = fopen(map, "rb");
-        has_m = (f != NULL);
-        if (f) fclose(f);
-        if (has_h && has_m) {
+        if (f) { fclose(f); if (nh == 0) { p1 = map; m1 = 1; } else p2 = map; nh++; }
+        f = fopen(type, "rb");
+        if (f) { fclose(f); if (nh == 0) p1 = type; else if (p2 == 0) p2 = type; nh++; }
+        f = fopen(trait, "rb");
+        if (f) { fclose(f); if (nh == 0) p1 = trait; else if (p2 == 0) p2 = trait; nh++; }
+        if (nh > 1) {
             *err = program::prog_fmt(
-                "import '%s' is ambiguous: both %s and %s exist", rel, hdr, map);
+                "import '%s' is ambiguous: both %s and %s exist", rel, p1, p2);
             return -1;
         }
-        if (!has_h && !has_m) continue;
+        if (nh == 0) continue;
         if (nhit > 0) {
             *err = program::prog_fmt(
                 "import '%s' is ambiguous: both %s and %s exist",
-                rel, first_hit, has_h ? hdr : map);
+                rel, first_hit, p1);
             return -1;
         }
-        first_hit = program::BuildApiNs::prog_dup(has_h ? hdr : map);
-        first_hdr = has_h;
-        first_map = has_m;
+        first_hit = program::BuildApiNs::prog_dup(p1);
+        first_hdr = m1 ? 0 : 1;
+        first_map = m1;
         nhit = 1;
     }
     if (nhit == 1) {

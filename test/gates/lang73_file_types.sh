@@ -95,7 +95,7 @@ mkdir -p "$work/p1"
 if CT_C_BOUNDARY=allow "$CT" build --emit-c test/modules/lang73_type_unit/main.ct -o "$work/p1" \
         >"$work/p1.out" 2>"$work/p1.err" \
    && [ -f "$work/p1/lib.c" ] && [ -f "$work/p1/lib.h" ] \
-   && "$CT" check test/modules/lang73_type_unit/lib/lib.type.ct \
+   && CT_C_BOUNDARY=allow "$CT" check test/modules/lang73_type_unit/lib/lib.type.ct \
         >"$work/p1c.out" 2>"$work/p1c.err" \
    && "${CC:-cc}" -Wall -Wextra -std=c99 "$work/p1"/*.c -o "$work/p1.bin" 2>"$work/p1.cc" \
    && "$work/p1.bin" >"$work/p1.stdout" 2>&1 \
