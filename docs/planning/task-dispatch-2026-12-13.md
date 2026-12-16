@@ -33,6 +33,7 @@
 | **D-22** | **发布资产事故处置（[CI-24](../../issues/ci/ci-24-release-assets-missing.md)，2026-12-16 USER 实测 install.sh 404）**：①根因 = PUBLISH_TAGS 止于 v1.7.16 + 手工空壳补建触发 release.yml:216 existing-release 护栏——planning 线已代执行：变量补 v1.7.17/18、删空壳、workflow_dispatch 原生重跑（run `49737255349` / `49737335453`），**DEV 核对两 run 全绿 + 五资产齐 + 实测 install.sh 全路径**，回填 notes 后在 CI-24 卡转 verified；②**release.yml 补防再犯红噪**：tag-only 路径在 run summary 打 `publish: skipped (tag not in PUBLISH_TAGS)` 一行（随批清，不占号）；③**main CI 现红**（run `49731792889`：governance G0/PN-2 + AST suite + G1～G9 OO subsection 三 job 红）——违反 AGENTS.md §8.3 本地先行纪律，**打回：本地全绿（Podman 复现）后再推，S2 残项修法（run_gate 连锁 5 文件）先在本地验**；④v1.7.14 不补资产（不可自举快照，deviation 已记录） | [CI-24](../../issues/ci/ci-24-release-assets-missing.md) · AGENTS.md §8.3 收口三件套（资产级修正） · run `49731792889` |
 | **D-23** | **DEV 三问裁定（2026-12-16，planning 线径行，REV 复核签收）**：①**p88/metrics 191151 vs 文档 191152**——裁定以 191151 为准重 pin：DEV 对照编译器实验（baseline 与 patched 一致）证明与改动无关，初始行 191152 属早期记录口径；[p88_metrics.md](../history/p88_metrics.md) 链尾已补复测注记（D-8 实测重 pin 条款），**DEV 把棘轮基线重 pin 到 191151**（随批清，不占号），SH-194 卡红例按此消解，REV 12-18～24 窗签收；②**check-goldens-ast 直调 6 失败**——裁定非回归：直调缺 `CT_AST_KEEP` 环境契约（check-all 经 `run_gate` 注入），canonical 入口 = `check-all`（33/33 绿）；DEV 给 fail-fast 文案（缺 `CT_AST_KEEP` 时明确报"经 check-all 调用或 `export CT_AST_KEEP=<ct-ast 路径>`"，随批清）；③**SH-194/TEST-34 status 归 REV/REQ**——确认，DEV 未改是对的，REV 12-18～24 复核窗签收 | [p88_metrics.md](../history/p88_metrics.md) 链尾 · [SH-194](../../issues/selfhost/sh194-libc-ratchet-gate.md) 卡红例 · `selfhost/check-all.sh:138` |
 | **D-24** | **悬空清扫 + 窗口同步（2026-12-16 USER"可以按你的建议来"批准，12 卡 1 表）**：①定序：SH-190→**SEC 批 02-03～05**（S7 已收口，原"S7 后队列"触发满足；D-094 条款不变）、SH-191→**02-07～02-08**（随 SH-189）、SH-192→**04-27～05-08**（随 SH-209 随批清）、LANG-66→**P4 队列**（D-088 触发满足即定序，M3 收口后批间空隙优先）、LANG-69→**tools 线 01-22～01-24**（SH-177/194/208 提前腾空窗，`ct fmt` 定形步仍按 T4）；②窗口同步：SH-159～163 五卡 GATE-SEC 01-15～20→**01-17～21**（D-19 漏网）、LANG-65 旧 F5→**02-06**、LANG-62 backlog→**M4 窗 06-22～07-31**；③master-schedule §5.2 四行同步。**至此 open 卡全部有窗或真实触发，无悬空** | master-schedule §5.2 + 12 卡窗口行（2026-12-16） |
+| **D-25** | **悬空清扫补漏 + §3 刷新（2026-12-16 USER"可以"批准）**：①发现 D-24 盲区——状态行非加粗格式（`\| 状态 \| open \|`）的卡漏检：**SH-199/200/202/203/205/206 六卡仍挂"S7 后队列"**（S7 已 12-16 收口）；②归置：六卡→**M1/M2 批间空隙随批清，余量随 SH-195 窗（03-09～04-24）**（SH-199/200 系 D-16 归置的卡面同步；202/203/205/206 比照同先例，USER 批准）；③§3 刷新：移除已排期行（SH-190/191/192/195、LANG-66/69）与已拒绝行（SH-181 rejected），登记 tools 改进项（issue_ledger 认非加粗状态行，随批清不占号）；④M3–M6 行补注：M0 定标已落地，签收在 REV 12-18～24 窗，M6 随签收一并定。**至此含非加粗格式卡在内，台账零悬空** | §3 未排期全景（重写）+ 6 卡窗口行（2026-12-16） |
 
 ## §2 已排期任务全景
 
@@ -81,14 +82,8 @@
 
 | 项 | 唤醒 / 触发条件 | 卡 |
 | --- | --- | --- |
-| SH-190 scratch 无界增长 | DEV 受控容器复现定性（D-2） | SH-190 |
-| SH-191 GCC12 `-Wformat-truncation` | CI GCC 12 job 或容器复核（D-3） | SH-191 |
-| SH-192 codegen hygiene | 随 SH-189 顺手项或 S7 后清账 | SH-192 |
-| SH-195 狗粮化 D2/D3/D4 剩余 | ~~S7 后队列~~ → **已排 03-09～04-24**（D-19 撞车修正，移 §2.1）；SH-194 棘轮先行冻结存量 | [SH-195](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md) |
-| **pass-3 审计包**：SH-202/203/205/206（P2） | **S7 后队列**（OO 化改造完成后定序，USER 裁定 [D-098](../decisions/D-098.md)）；SH-204 例外归 OO 会话立即（D-11）；**SH-201 已入快赢包 01-13～16（D-19 撞车修正）**；SH-199/200/190 随 M1/M2 批间空隙随批清（D-16） | 各卡 |
-| SH-181 strict 边界测试助手 | [D-091](../decisions/D-091.md) 条件式（REV 裁决③处置） | SH-181 |
-| LANG-66 TypeId 图 | [D-088](../decisions/D-088.md) 触发条件 | LANG-66 |
-| LANG-69 DX 工具链 | [D-089](../decisions/D-089.md) 触发条件 | LANG-69 |
+| **pass-3 审计包**：SH-199/200/202/203/205/206（P2；状态行非加粗格式——g6 清扫盲区，已登记 tools 改进项） | **M1/M2 批间空隙随批清，余量随 SH-195 窗（03-09～04-24）**（SH-199/200 系 D-16 归置的卡面同步；SH-202/203/205/206 系 D-25 2026-12-16 USER 批准；SH-204 已随 OO 会话闭环 D-11；SH-201 已入快赢包 01-13～16 D-19） | 各卡 |
+| 台账工具改进：issue_ledger / 清扫口径认非加粗状态行（`\| 状态 \| open \|`）——D-24 清扫因格式盲区漏检 6 卡 | `tools/` 线随批清，不占号 | — |
 | TEST-22 真板 DMA | 硬件到位（USER 采购：Pico 套件 ≈¥170 或 nRF52840 DK ≈¥300） | TEST-22 |
 | REQ-PKG-CSTD-1 C 路 | 任一包声明 `c-std` 或 CTPKG 要求锁 schema → ARCH 一周内出 ADR | REQ-PKG-CSTD-1 |
 | REQ-ABI-2 | 下游 `#if` 编译期 pin 需求 | REQ-ABI-2 |
@@ -97,7 +92,7 @@
 | HW-2 | 外部硬件 | — |
 | JSON-P4 | 外部 Jason 组 | — |
 | CQ-1 | 并入 BOOT-C B3 | — |
-| M3–M6 | M0 签收时定序 | — |
+| M3–M6 | M0 签收时定序（M0 定标已落地 12-16，签收在 REV 12-18～24 窗；M3/M4/M5 provisional 已见 [roadmap](../roadmap.md)，M6 待签收时一并定） | — |
 
 ## §4 排期缺口登记（REV 12-18～24 窗顺带裁决）
 

@@ -5,7 +5,7 @@
 | 模块 | `selfhost/ct-ast/emit/EmitWriters.h.ct` |
 | 严重度 | P2（堆泄漏，仅错误路径） |
 | 状态 | open |
-| 窗口 | **S7 后队列**（OO 化改造完成后定序；USER 裁定 [D-098](../../docs/decisions/D-098.md)） |
+| 窗口 | **M1/M2 批间空隙随批清，余量随 SH-195 窗（03-09～04-24）**（D-25 2026-12-16 USER 批准，比照 D-16 SH-199/200 先例；原"S7 后队列"作废——S7 已于 12-16 收口） |
 | 锚点 | `e761a603e`（v1.7.11 线 HEAD），2026-12-13 |
 | 来源 | pass-3 审计 F-09（`gcc -fanalyzer` malloc-leak 人工甄别） |
 

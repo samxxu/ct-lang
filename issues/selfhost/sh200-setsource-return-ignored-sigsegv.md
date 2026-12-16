@@ -5,7 +5,7 @@
 | 模块 | `selfhost/ct-ast/build/Module.h.ct` |
 | 严重度 | **P1**（内存安全：live-repro） |
 | 状态 | open |
-| 窗口 | **S7 后队列**（OO 化改造完成后定序；USER 裁定 [D-098](../../docs/decisions/D-098.md)） |
+| 窗口 | **M1/M2 批间空隙随批清，余量随 SH-195 窗（03-09～04-24）**（D-16 归置、D-25 2026-12-16 卡面同步；原"S7 后队列"作废——S7 已于 12-16 收口） |
 | 锚点 | `e761a603e`（v1.7.11 线 HEAD），2026-12-13 |
 | 来源 | pass-3 审计 F-02（LD_PRELOAD OOM 注入 live-repro；本地抽验属实） |
 
