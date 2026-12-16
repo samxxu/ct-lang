@@ -129,6 +129,24 @@ if [ ! -f "$here/expected.out" ]; then
 fi
 echo "ok   expected UART bytes pinned ($(wc -l <"$here/expected.out" | tr -d ' ') lines)"
 echo "p0: OK"
-echo "  board step (once, USER): hold BOOTSEL, drag $work/p0.uf2, then"
-echo "  capture /dev/cu.usbmodem* to test/hardware/p0/uart.raw and diff expected.out"
-exit 0
+
+# 3) board evidence, when present: the bytes captured from the board must equal
+# expected.out exactly. The file is written once by the USER (BOOTSEL + serial
+# capture, D-28 <=3 flashes), so its absence is a skip, not a failure -- the
+# toolchain arm above is what this probe can prove on its own.
+if [ ! -f "$here/uart.raw" ]; then
+    echo "skip p0: no board evidence yet (test/hardware/p0/uart.raw)"
+    echo "  board step (once, USER): hold BOOTSEL, drag $work/p0.uf2, then"
+    echo "  capture /dev/cu.usbmodem* to test/hardware/p0/uart.raw"
+    exit 0
+fi
+if cmp -s "$here/expected.out" "$here/uart.raw"; then
+    echo "ok   board UART bytes match expected.out"
+    echo "p0: board verified"
+    exit 0
+fi
+echo "FAIL p0: board UART bytes differ from expected.out" >&2
+diff "$here/expected.out" "$here/uart.raw" | head -8 >&2 || true
+echo "  od -c of the board capture:" >&2
+od -c "$here/uart.raw" 2>/dev/null | head -10 >&2
+exit 1

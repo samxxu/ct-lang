@@ -47,14 +47,22 @@ picotool（它只是 `picotool info` / `picotool uf2` 用；本夹具自行打�
 ## 板上一步（USER，一次）
 
 ```sh
-# 1. 按住 BOOTSEL 插入板子，拖入 run.sh 末尾打印的 p0.uf2 路径
+# 1. 按住 BOOTSEL 插入板子，拖入 run.sh 打印的 p0.uf2 路径
 # 2. 抓串口：
 cat /dev/cu.usbmodem* > test/hardware/p0/uart.raw
-# 3. 比对：
-diff test/hardware/p0/expected.out test/hardware/p0/uart.raw
+# 3. 复跑夹具：证据在时自动比对
+sh test/hardware/p0/run.sh <ct-ast>
 ```
 
-`differences` 为空即 P0 真板验收通过。累计上板次数按 D-28 ≤3 次。
+`run.sh` 对 `uart.raw` 有三态：
+
+| 证据 | 结果 |
+| --- | --- |
+| 不存在 | `skip p0: no board evidence yet`（rc=0） |
+| 与 `expected.out` 逐字节相同 | `p0: board verified`（rc=0） |
+| 不同 | `FAIL`，打印 `diff` 与 **`od -c`**（rc=1） |
+
+`uart.raw` **入库**（它是 P0 的证据物）。累计上板次数按 D-28 ≤3 次。
 
 ## 固件做了什么
 
