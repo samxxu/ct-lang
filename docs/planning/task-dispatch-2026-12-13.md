@@ -34,20 +34,24 @@
 | **D-23** | **DEV 三问裁定（2026-12-16，planning 线径行，REV 复核签收）**：①**p88/metrics 191151 vs 文档 191152**——裁定以 191151 为准重 pin：DEV 对照编译器实验（baseline 与 patched 一致）证明与改动无关，初始行 191152 属早期记录口径；[p88_metrics.md](../history/p88_metrics.md) 链尾已补复测注记（D-8 实测重 pin 条款），**DEV 把棘轮基线重 pin 到 191151**（随批清，不占号），SH-194 卡红例按此消解，REV 12-18～24 窗签收；②**check-goldens-ast 直调 6 失败**——裁定非回归：直调缺 `CT_AST_KEEP` 环境契约（check-all 经 `run_gate` 注入），canonical 入口 = `check-all`（33/33 绿）；DEV 给 fail-fast 文案（缺 `CT_AST_KEEP` 时明确报"经 check-all 调用或 `export CT_AST_KEEP=<ct-ast 路径>`"，随批清）；③**SH-194/TEST-34 status 归 REV/REQ**——确认，DEV 未改是对的，REV 12-18～24 复核窗签收 | [p88_metrics.md](../history/p88_metrics.md) 链尾 · [SH-194](../../issues/selfhost/sh194-libc-ratchet-gate.md) 卡红例 · `selfhost/check-all.sh:138` |
 | **D-24** | **悬空清扫 + 窗口同步（2026-12-16 USER"可以按你的建议来"批准，12 卡 1 表）**：①定序：SH-190→**SEC 批 02-03～05**（S7 已收口，原"S7 后队列"触发满足；D-094 条款不变）、SH-191→**02-07～02-08**（随 SH-189）、SH-192→**04-27～05-08**（随 SH-209 随批清）、LANG-66→**P4 队列**（D-088 触发满足即定序，M3 收口后批间空隙优先）、LANG-69→**tools 线 01-22～01-24**（SH-177/194/208 提前腾空窗，`ct fmt` 定形步仍按 T4）；②窗口同步：SH-159～163 五卡 GATE-SEC 01-15～20→**01-17～21**（D-19 漏网）、LANG-65 旧 F5→**02-06**、LANG-62 backlog→**M4 窗 06-22～07-31**；③master-schedule §5.2 四行同步。**至此 open 卡全部有窗或真实触发，无悬空** | master-schedule §5.2 + 12 卡窗口行（2026-12-16） |
 | **D-25** | **悬空清扫补漏 + §3 刷新（2026-12-16 USER"可以"批准）**：①发现 D-24 盲区——状态行非加粗格式（`\| 状态 \| open \|`）的卡漏检：**SH-199/200/202/203/205/206 六卡仍挂"S7 后队列"**（S7 已 12-16 收口）；②归置：六卡→**M1/M2 批间空隙随批清，余量随 SH-195 窗（03-09～04-24）**（SH-199/200 系 D-16 归置的卡面同步；202/203/205/206 比照同先例，USER 批准）；③§3 刷新：移除已排期行（SH-190/191/192/195、LANG-66/69）与已拒绝行（SH-181 rejected），登记 tools 改进项（issue_ledger 认非加粗状态行，随批清不占号）；④M3–M6 行补注：M0 定标已落地，签收在 REV 12-18～24 窗，M6 随签收一并定。**至此含非加粗格式卡在内，台账零悬空** | §3 未排期全景（重写）+ 6 卡窗口行（2026-12-16） |
-| **D-26** | **H0 板卡冻结 + 硬件到货处置（[D-103](../decisions/D-103.md)，2026-12-16）**：USER 已购 RP2040 Pico + 在库 ESP32（Xtensa 不覆盖）——**H0 冻结 = RP2040 Pico**（Pico SDK + `arm-none-eabi-gcc` + UF2），**REQ-HW-020 参考工程解除 H0 依赖、进入可执行**：P0 = UART/GPIO/状态机板上跑通，P1 = ISR + DMA 通道过 A1–A10 + 生成 C 与手写 C 体积/周期/栈对比；窗口 = **立即启动 clone + 工具链验证 → 12-22～12-31 正式 P0**（test/硬件线并行，master-schedule §5.1；烧录需 USER 按 BOOTSEL 配合一次），随 REQ-HW-021 构建集成同批；**TEST-22 T22-H 保持 deferred**（非 STM32F4 等价板，不移植 scope；可选补购 Discovery ¥100～150 原样收口） | [D-103](../decisions/D-103.md) · [hardware-readiness](hardware-readiness-requirements.md) §在库硬件 · [TEST-22](../../issues/testing/test22-dma-real-transfer-hardware-gated.md) 处置段 |
-| **D-27** | **Pico REQ-HW-020 P0 立即启动指令（USER 2026-12-16 接入 USB）**：DEV 机器侧 clone pico-sdk + blinky 验证 + 正式 P0，具体 checklist 与烧录配合见下方补充段 | 板卡健康已验证（BOOTSEL v3.0，INFO_UF2.TXT） |
+| **D-26** | **H0 板卡冻结 + 硬件到货处置（[D-103](../decisions/D-103.md)，2026-12-16）**：USER 已购 RP2040 Pico + 在库 ESP32（Xtensa 不覆盖）——**H0 冻结 = RP2040 Pico**（Pico SDK + `arm-none-eabi-gcc` + UF2），**REQ-HW-020 参考工程解除 H0 依赖、进入可执行**：P0 = UART/GPIO/状态机板上跑通，P1 = ISR + DMA 通道过 A1–A10 + 生成 C 与手写 C 体积/周期/栈对比；窗口 = **今晚 12-16 clone + 工具链侧打通 → 12-17 正式 P0 → 12-18 verified**（源码线 PH-8 刚收口、M1 未启动，空窗 8 天，硬件线全力推进；test-only 并行；烧录 USER 仅需按 BOOTSEL 拖文件一次）；随 REQ-HW-021 构建集成同批；**TEST-22 T22-H 保持 deferred**（非 STM32F4 等价板，不移植 scope；可选补购 Discovery ¥100～150 原样收口） | [D-103](../decisions/D-103.md) · [hardware-readiness](hardware-readiness-requirements.md) §在库硬件 · [TEST-22](../../issues/testing/test22-dma-real-transfer-hardware-gated.md) 处置段 |
+| **D-27** | **Pico REQ-HW-020 P0 今晚启动指令（v1.8.0 刚收口 + USER 板子整晚插着 BOOTSEL）**：DEV clone pico-sdk + blinky 工具链侧打通 → 明天 12-17 正式 P0（具体 checklist + USER 配合见下方补充段） | 板卡健康已验证（BOOTSEL v3.0，INFO_UF2.TXT） · selfhost 源码线 12-17～24 空窗 |
 
-> **D-27 补充段**：USER 已将 RP2040 Pico 接入 USB（BOOTSEL 模式，健康）。DEV 机器侧可**立即执行**，不必等 PH-8 收口——硬件线与 selfhost 源码线并行（单写者纪律只约束 `selfhost/`，不约束 pico-sdk clone 与 test/hardware/ 夹具）。
+> **D-27 补充段（v1.8.0 收口加速版）**：v1-PH-8 已于 12-16 收口（commit `25584831b`，tag `v1.8.0` + Release 对象 + 资产五件套），selfhost 源码线自 12-17 起空窗 8 天（至 M1 四卡 12-25 启动）——硬件线**全力推进**，不占 selfhost 单写者纪律。USER 已将 RP2040 Pico 整晚插着 BOOTSEL 模式，**DEVs 立即执行**：
 >
-> **前置 checklist（DEV 本地执行，不进 CI）**：
+> **今晚 12-16（进行中）——前置 checklist（本地执行，不进 CI）**：
 > 1. clone pico-sdk（如遇网络：`git clone --branch master https://github.com/raspberrypi/pico-sdk.git ~/pico-sdk`；代理镜像可选 `https://mirror.ghproxy.com/https://github.com/raspberrypi/pico-sdk.git`）
-> 2. `git submodule update --init --recursive`
-> 3. `PICO_SDK_PATH=~/pico-sdk cmake -B build -S ~/pico-sdk/examples/blinky -DPICO_BOARD=pico` → `cmake --build build` → 生成 `blinky.uf2` → 验证烧录到 Pico 能亮灯（**本机工具链侧先打通，不等 `ct` 产物**）
-> 4. blinky 亮灯 → SDK/CMake/arm-gcc/烧录全通，P0 工具链侧就绪
+> 2. `cd ~/pico-sdk && git submodule update --init --recursive`
+> 3. `PICO_SDK_PATH=~/pico-sdk cmake -B build -S ~/pico-sdk/examples/blinky -DPICO_BOARD=pico && cmake --build build` → 生成 `blinky.uf2`
+> 4. 验证烧录到 Pico 能亮灯（板子用户已插着！按住 BOOTSEL 插 USB → 把 `blinky.uf2` 拖进 `RPI-RP2` 盘 → 自动重启 → LED 闪 ✅ = SDK/CMake/arm-gcc/烧录**全通**，工具链侧就绪）
 >
-> **正式 P0（12-22 起）**：`ct` `--emit-c` 产物 + pico-sdk CMake 构建 → UART/GPIO/状态机固件 → USER 按 BOOTSEL 烧录 → DEV 从 `/dev/cu.usbmodem*` 抓串口原始字节 → 证据落 `test/hardware/p0/uart.raw`（`od -c` 口径，同 T22-S）。**USER 动作仅此一步**：DEV 出 `.uf2` 后通知 → USER 按住 BOOTSEL 插入 USB → 把 `.uf2` 拖进 `RPI-RP2` 盘 → 板子自动重启运行。
+> **明天 12-17——正式 P0**：
+> 1. `ct` `--emit-c` 产物 + pico-sdk CMake 构建 → UART/GPIO/状态机固件 uf2
+> 2. DEV 通知 USER → USER 按住 BOOTSEL 插入 USB → 把 `.uf2` 拖进 `RPI-RP2` 盘 → 板子自动重启
+> 3. DEV 从 `/dev/cu.usbmodem*` 抓串口原始字节 → 证据落 `test/hardware/p0/uart.raw`（`od -c` 口径，同 T22-S）+ 板上 LED 闪照片
+> 4. REQ-HW-020 P0 verified（12-18），REQ-HW-021 构建集成随批
 >
-> ESP32/STM32 补购由 USER 另行处理，到板后 D-103 H0 冻结条款更新。
+> **USER 配合仅此一次**：DEV 出正式 uf2 后通知 → 按 BOOTSEL 拖文件 → 结束。ESP32/STM32 补购另行处理，到板后 D-103 冻结条款更新。
 
 ## §2 已排期任务全景
 
@@ -59,8 +63,9 @@
 | ~~D-1 后、S4 尾~~ | ~~SH-193 g1 残留收口（D-7）~~ ✅ **verified（12-16，`afafee2ef`）** | [SH-193](../../issues/selfhost/sh193-g1-residual-closeout.md) |
 | S3 收口后、S4 开工前 | SH-182 修复小窗（D-4） | [SH-182](../../issues/selfhost/sh182-method-resolution-limits.md) |
 | ~~12-15～17~~ | ~~CI-22/23 修复 + 负例（D-5）~~ ✅ 已交付（`de60e32cf`，v1.7.15 Release 实证） | CI-22/CI-23 |
-| 12-16～24 | **v1-PH-8 LANG-73 编译器支持面**（D-21）：S0 红证 + S1 形态硬错已交付；S2 OO 门禁子节灰度（12-17～22）→ S3 收口 **v1.8.0**（12-23～24，tag + Release + 种子自举判据） | [phase 卡](../phases/v1-PH-8/card.md) |
-| 12-25～01-02 | **MEM-OWN M1 四卡**（急件包插头部顺延，PH-8 收口后开工）：SH-165/166 + SH-155 残留 | SH-165/166/155 |
+| ~~12-16～24~~ | ~~v1-PH-8 LANG-73 编译器支持面~~ ✅ **已收口**（commit `25584831b`，tag `v1.8.0` + Release 对象 + 资产五件套，比原定 12-24 提前 8 天；S0 红证 + S1 形态硬错 + S2 OO 门禁子节灰度 + S3 收口四阶段全过） | [phase 卡](../phases/v1-PH-8/card.md) |
+| 12-17～24 | **selfhost 源码线空窗**（PH-8 收口 → M1 启动前）——硬件线全力推进 REQ-HW-020 P0，可穿插 SH-190/191/192/202/203/205/206 随批清 | — |
+| 12-25～01-02 | **MEM-OWN M1 四卡**（PH-8 已收口，如期开工；急件包插头部顺延；SH-165/166 + SH-155 残留） | SH-165/166/155 |
 | 01-01～12 | **MEM-OWN M2**：首项 [LANG-72](../../issues/lang/lang-72-question-owning-payload-overretain.md)，其后 Rc 布局别名 / OOM 语义 | LANG-72 |
 | 01-13～16 | **审计快赢包（扩容，D-10 + D-19）**：SH-183（Cache `" A0"`）、SH-188（push 上限）、SH-184（realpath）、SH-185（banner）、SH-186（rtag）、SH-187（ferror）+ SH-196（TypeInitRewrite 下溢）、SH-197（包管理加固）、SH-198（SEC-09 harness）+ **SH-201**（Map int 溢出，撞车修正并入，硬前置 SH-188 同包先清） | [D-094](../decisions/D-094.md) + [D-10] |
 | 01-17～21 | **GATE-SEC**（D-19 顺延 1 天让位快赢包扩容，不越 01-24 边界）：SH-159/160/161/162/163 + CI-21 | 各卡 |

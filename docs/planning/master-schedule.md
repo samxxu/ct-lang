@@ -75,13 +75,16 @@
 | --- | --- | --- |
 | ~~12-15～17~~ | ~~CI-22/23 修复 + 负例~~ ✅ 已交付（`de60e32cf`，v1.7.15 Release 实证 + 负例注册） | DEV |
 | ~~12-15～17~~ | ~~MEM-OWN M0 规范~~ ✅ 定标落地（`02c03e5d3`，REQ-1/REQ-2 并入 + REQ-5 test/memory 放置表） | REQ/AN |
-| 12-16～24 | **v1-PH-8 LANG-73 编译器支持面**（S0 红证 + S1 形态硬错已交付；S2 OO 门禁子节灰度 12-17～22；S3 收口 **v1.8.0** 12-23～24：tag + GitHub Release + 种子自举判据；USER 2026-12-16 批准方案 A，[phase 卡](../phases/v1-PH-8/card.md)，D-21） | DEV |
-| 12-17～19 | **tools 三线**（D-20 提前）：~~SH-177~~ ✅ 已交付（`a8b802b87`）、~~SH-208~~ ✅ 已收口 `216d9960a`、~~SH-194~~ ✅ **修红 + 接线完成**（棘轮红修于 `0f8502219`，`free` 27→25 且种子重签；13d 块接入 `check-all` + 接线负例 `efb814bab`；`status` 归 REV/REQ，见 [SH-194](../../issues/selfhost/sh194-libc-ratchet-gate.md)） | DEV（`tools/` 线并行） |
-| 12-17～19 | **test-only 并行线**（D-20 提前）：~~SH-181 余项夹具~~ ✅ **已核实无具体工作**（`94325df6c`：六夹具形态未变、仓内 6 红是环境合同的正确拒绝、护栏已在 `check-ast.sh` 两处注册；**余项为零**——§5 记的「`lang32_r2` 1 项 FAIL」经更正为**裸二进制调用假象**，包装件下六夹具全 PASS；REV 已落定 `status: rejected`，不 bump）+ ~~TEST-34 TSan 负例~~ ✅ **接线完成**（`fb871448f`：13e 块接入 `check-all` + 传入 `CT_AST_KEEP` + 接线负例 8 检 + 修掉「给了不可执行编译器却 skip」的 fail-open）；`status` 归 REV/REQ（见 [TEST-34](../../issues/testing/test34-tsan-thread-negative.md)） | DEV（test 线并行） |
-| 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23 复核、SH-181 裁定；~~DOC-118 处置~~ ✅ 已收口（`067a9fe97`）；SH-193 验收复核 ✅ verified（`afafee2ef`）；**SH-194 / TEST-34 接线复核** ✅ 已出（`e49b9098f`） | REV/REQ/EDITOR |
+| 12-16 | ~~v1-PH-8 LANG-73 编译器支持面~~ ✅ **已收口**（commit `25584831b`，tag `v1.8.0` + Release 对象 + 资产五件套；S0/S1/S2/S3 四阶段全过，比原定 12-24 提前 8 天，DEV 守纪律） | DEV |
+| 12-17～19 | ~~tools 三线~~ ✅ **全部交付**：~~SH-177~~ ✅ `a8b802b87` / ~~SH-208~~ ✅ `216d9960a` / ~~SH-194~~ ✅ 修红 `0f8502219` + 接线 `efb814bab`；棘轮基线重 pin 191151（D-23）；窗口空出让硬件线 | DEV（`tools/` 线并行） |
+| 12-17～19 | ~~test-only 并行线~~ ✅ **全部闭环**：~~SH-181~~ ✅ REV rejected（`a9132751c`）+ ~~TEST-34~~ ✅ 接线 `fb871448f`；status 归 REV/REQ，同批签收 | DEV（test 线并行） |
+| 12-17～24 | **selfhost 源码线空窗**（PH-8 收口 → M1 启动前）——硬件线全力推进 REQ-HW-020 P0 + 可穿插 SH-190/191/192/202/203/205/206 随批清 | — |
+| 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23 复核、SH-181/194/TEST-34 签收；~~DOC-118~~ ✅ `067a9fe97` / ~~SH-193~~ ✅ verified `afafee2ef` | REV/REQ/EDITOR |
+| **12-16（今晚）** | **REQ-HW-020 P0 工具链侧打通**（硬件线立即启动，D-27 加速）：DEV clone pico-sdk → submodule → blinky 编译 → 烧录验证亮灯（**板子用户已整晚插着**，不需等待）；USER 仅在出 uf2 后按 BOOTSEL 拖文件一次 | DEV（硬件线，不占 selfhost 单写者） |
+| **12-17** | **REQ-HW-020 P0 正式验收**：`ct` `--emit-c` 产物 + Pico SDK CMake 构建 → UART/GPIO/状态机固件 uf2 → USER 按 BOOTSEL 烧录 → DEV 从 `/dev/cu.usbmodem*` 抓串口原始字节 → 证据落 `test/hardware/p0/uart.raw`（`od -c` 口径，同 T22-S） | DEV（硬件线） + USER（1 次 BOOTSEL 拖文件） |
+| 12-18 | REQ-HW-020 P0 verified；REQ-HW-021 构建集成随批 | REV/DEV |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行） | DEV/AN |
-| 12-26～12-31 | **REQ-HW-020 P0 bring-up**（test/硬件线并行，D-103/D-26）：clone pico-sdk → `--emit-c` 产物 + Pico SDK 厂商构建 → UART/GPIO/状态机上板跑通；证据 = USB 串口原始字节（对照 T22-S 同款 `od -c` 口径）；烧录需 USER 按 BOOTSEL 配合一次 | DEV（硬件线） |
-| 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；急件包插头部顺延口径，PH-8 收口后开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致） | DEV |
+| 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；PH-8 已收口，如期开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致） | DEV |
 
 ### 5.2 新排窗口（2027-01-01 起；**2026-12-13 压缩版**——M2 前移，链条整体前移约 2 周，OO S2 提前至 02-23）
 
