@@ -46,24 +46,22 @@ if ! echo 'int main(void){return 0;}' >"$work/t.c" ||
 else
     ct="${1:-}"
     if [ -n "$ct" ] && [ -x "$ct" ]; then
-        if CT_C_BOUNDARY=allow "$ct" build "$src" -o "$work/race" \
-                >"$work/build.log" 2>&1; then
-            if "$cc" -fsanitize=thread -g -std=c99 -I test/thread \
-                    "$work/race" -o "$work/race-tsan" >"$work/cc.log" 2>&1; then
-                :
-            else
-                # `ct build` already drove cc; rebuild from the emitted tree.
-                :
-            fi
+        mkdir -p "$work/emit"
+        if CT_C_BOUNDARY=allow "$ct" build --emit-c -I test/thread "$src" \
+                -o "$work/emit" >"$work/build.log" 2>&1; then
+            # rebuild the emitted sources under TSan
+            "$cc" -fsanitize=thread -g -std=c99 -I "$work/emit" -I test/thread \
+                "$work/emit"/*.c test/thread/thread_shim.c \
+                -o "$work/race-tsan" >"$work/cc.log" 2>&1 || true
             if [ -x "$work/race-tsan" ]; then
                 "$work/race-tsan" >"$work/run.out" 2>"$work/run.err" || true
                 if grep -q "WARNING: ThreadSanitizer: data race" "$work/run.err"; then
                     ok "TSan reports the data race in the shared-handle negative"
                 else
-                    bad "TSan saw no race: $(head -2 "$work/run.err" | tr '\n' ' ')"
+                    bad "TSan saw no race: $(head -3 "$work/run.err" | tr '\n' ' ')"
                 fi
             else
-                skip "the emitted tree did not link under TSan"
+                skip "the emitted tree did not link under TSan: $(head -2 "$work/cc.log")"
             fi
         else
             bad "ct build failed: $(head -2 "$work/build.log" | tr '\n' ' ')"

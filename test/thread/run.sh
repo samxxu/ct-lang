@@ -9,7 +9,8 @@
 #   02_atomic_all      atomic int/long/bool/void *, seq_cst ct_atomic_*
 #   03_thread_entry    C fn-pointer + void *context entry, own handoff
 #   04_no_send_sync    Send/Sync stay ordinary identifiers
-#   05_contract_*      compile-only: shared handle is a contract, not a check
+#   05_contract_*      compile-only + TSan: shared handle is a contract, not a
+#                      check -- and the forbidden pattern provably races
 #   06_gap_cast_chain  (T*)x->f keeps the cast parentheses (T3-C1)
 #   07_gap_own_param   negative: `own` in a parameter position is rejected
 #   contract_check.sh  documentation-contract assertions
@@ -199,6 +200,41 @@ fi
 echo
 echo "== contract-only probes =="
 compile_only 05_contract_shared_handle
+
+# TEST-34: `compile_only` claims the pattern "is a data race by construction"
+# without ever executing it. Run it under ThreadSanitizer and require the report;
+# a regression that made the race benign would otherwise keep this suite green.
+# TSan is optional at the host level: an unavailable sanitizer is an explicit
+# skip, never a silent pass.
+echo
+echo "== TSan race negative (TEST-34) =="
+printf 'int main(void){return 0;}\n' >"$work/tsan-probe.c"
+if "$CC" -fsanitize=thread "$work/tsan-probe.c" -o "$work/tsan-probe" >/dev/null 2>&1; then
+    ok "ThreadSanitizer is available"
+else
+    printf '  skip  ThreadSanitizer is not available on this host (%s)\n' "$CC"
+fi
+if [ -x "$work/tsan-probe" ]; then
+    mkdir -p "$work/tsan"
+    if CT_C_BOUNDARY=allow "$ct" build --emit-c -I "$suit" \
+            "$suit/05_contract_shared_handle.ct" -o "$work/tsan" \
+            >"$work/tsan-build.log" 2>&1; then
+        if "$CC" -fsanitize=thread -g -std=c99 -I "$work/tsan" -I "$suit" \
+                "$work/tsan"/*.c "$suit/thread_shim.c" \
+                -o "$work/tsan-race" >"$work/tsan-cc.log" 2>&1; then
+            "$work/tsan-race" >"$work/tsan.out" 2>"$work/tsan.err" || true
+            if grep -q "WARNING: ThreadSanitizer: data race" "$work/tsan.err"; then
+                ok "the shared-handle negative races under TSan (TEST-34)"
+            else
+                bad "tsan-race" "TSan reported no data race: $(head -3 "$work/tsan.err" | tr '\n' ' ')"
+            fi
+        else
+            bad "tsan-race" "did not link under TSan: $(head -2 "$work/tsan-cc.log" | tr '\n' ' ')"
+        fi
+    else
+        bad "tsan-race" "ct build failed: $(head -2 "$work/tsan-build.log" | tr '\n' ' ')"
+    fi
+fi
 reject_probe 07_gap_own_param "'own' is only allowed inside a function body" 25:14
 
 echo
