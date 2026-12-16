@@ -61,10 +61,35 @@ $ python3 tools/dogfood_metrics.py --check
 dogfood_metrics: OK (16 domains, C-style down-only / L2 up-only ...)
 ```
 
-**第 2 项（`test/check-global-owners.sh` 加宽）**：夹具已验证当前正则可以命中
-`pub g_*`（`ok global-owners pattern covers pub g_*`）；加宽为覆盖「非 `g_` 前缀的
-文件级可变 static + 函数内 static」属于**门禁口径变更**，需同步重钉其基线，
-按 D-20 的 12-17～19 窗继续，不在本批范围。
+**第 2 项（`test/check-global-owners.sh` 加宽）—— 已完成的第二次处置（2026-12-16）**：
+红证 `27e7a5af8`。检测器从 `^static [^;]*\bg_` 加宽为四条臂：
+
+| 形态 | 例 |
+| --- | --- |
+| `pub` 全局数据 | `pub int g_pkg`、`pub struct Pkg g_pkg` |
+| 非 `g_` 前缀的文件级 static | `static int mem2_args` 等 6 个 `mem2_*` |
+| 函数内 static | `static int cwd_state`、`static char buf[256]` |
+| 函数指针全局 | `pub int (*g_body_hook)(...)`（多行声明，专用臂） |
+
+并排除三类误报：**只读 `static const` 表**（`g_diag_codes`、`g_layer_files` 等 10 个
+原有行因此**移出**表——它们不是可变状态）、**裸类型声明**（`pub struct X;`）、
+**函数/原型**（`()` 出现在终止符前）。排序改用 `LC_ALL=C`（`g_body_hook` 的 `_`
+在不同 locale 下位次不同，曾造成假 red）。
+
+owner 表 `docs/design/oo-global-owners.tsv` 由 148 → **154** 行（+16 可变、−10 只读）。
+
+```console
+$ bash test/check-global-owners.sh
+global owners: OK (154 unique globals, wide set)
+$ bash test/gates/sh208_global_owners_wide.sh; echo rc=$?
+ok   wide set includes pub global g_pkg
+ok   wide set includes non-g_ static mem2_args … mem2_ccap（6 条）
+ok   --list prints the detected set
+ok   an injected pub global is detected
+ok   owner table matches the wide set (global owners: OK (154 unique globals, wide set))
+sh208_global_owners_wide: OK
+rc=0
+```
 
 **第 3 项（SH-194 剥离器共享）**：`strip_comments_and_literals()` 已是模块级
 函数，SH-194 可直接 `import dogfood_metrics` 复用；SH-194 门禁本体按
