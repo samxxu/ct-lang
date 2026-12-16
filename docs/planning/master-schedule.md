@@ -77,7 +77,7 @@
 | ~~12-15～17~~ | ~~MEM-OWN M0 规范~~ ✅ 定标落地（`02c03e5d3`，REQ-1/REQ-2 并入 + REQ-5 test/memory 放置表） | REQ/AN |
 | 12-16～24 | **v1-PH-8 LANG-73 编译器支持面**（S0 红证 + S1 形态硬错已交付；S2 OO 门禁子节灰度 12-17～22；S3 收口 **v1.8.0** 12-23～24：tag + GitHub Release + 种子自举判据；USER 2026-12-16 批准方案 A，[phase 卡](../phases/v1-PH-8/card.md)，D-21） | DEV |
 | 12-17～19 | **tools 三线**（D-20 提前）：~~SH-177~~ ✅ 已交付（`a8b802b87`）、~~SH-208~~ ✅ 已收口 `216d9960a`、~~SH-194~~ ✅ **修红 + 接线完成**（棘轮红修于 `0f8502219`，`free` 27→25 且种子重签；13d 块接入 `check-all` + 接线负例 `efb814bab`；`status` 归 REV/REQ，见 [SH-194](../../issues/selfhost/sh194-libc-ratchet-gate.md)） | DEV（`tools/` 线并行） |
-| 12-17～19 | **test-only 并行线**（D-20 提前）：SH-181 余项夹具（主卡 status 归 REV/REQ 不变）+ ~~TEST-34 TSan 负例~~ ✅ 夹具与 runner 双绿（REV 独立复现 4/4 + 13 probes 0 failed）；**余接线**——`test34_tsan_negative.sh` 与 `test/thread/run.sh` 均不在门禁链上（见 [TEST-34](../../issues/testing/test34-tsan-thread-negative.md) §REV 复核） | DEV（test 线并行） |
+| 12-17～19 | **test-only 并行线**（D-20 提前）：SH-181 余项夹具（主卡 status 归 REV/REQ 不变）+ ~~TEST-34 TSan 负例~~ ✅ **接线完成**（`fb871448f`：13e 块接入 `check-all` + 传入 `CT_AST_KEEP` + 接线负例 8 检 + 修掉「给了不可执行编译器却 skip」的 fail-open）；`status` 归 REV/REQ（见 [TEST-34](../../issues/testing/test34-tsan-thread-negative.md)） | DEV（test 线并行） |
 | 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23 复核、SH-181 裁定；~~DOC-118 处置~~ ✅ 已收口（`067a9fe97`）；SH-193 验收复核 ✅ verified（`afafee2ef`）；**SH-194 / TEST-34 接线复核** ✅ 已出（`e49b9098f`） | REV/REQ/EDITOR |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行） | DEV/AN |
 | 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；急件包插头部顺延口径，PH-8 收口后开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致） | DEV |
