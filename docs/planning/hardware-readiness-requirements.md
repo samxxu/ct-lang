@@ -108,6 +108,14 @@
 
 ## 3. 硬件 pilot（验证项目，不占 phase）
 
+### 在库硬件（2026-12-16，[D-103](../decisions/D-103.md)）
+
+| 板 | 架构 | 角色 |
+| --- | --- | --- |
+| RP2040 Pico | Cortex-M0+ | **H0 pilot 主板**（Pico SDK + UF2） |
+| ESP32 | Xtensa LX6 | 在库不覆盖——`--emit-c` 目标为 ARM Thumb，Xtensa 工具链未立项 |
+| （缺）STM32F4 | Cortex-M4F | 未购——TEST-22 T22-H 触发板；可选补购 Discovery（¥100～150） |
+
 > **QEMU 冒烟（2026-11-17，[TEST-20](../../issues/testing/test20-baremetal-qemu-smoke.md)）**：
 > `test/baremetal-qemu/` 已能在 QEMU 的 `lm3s6965evb`（Cortex-M3）上启动 `--freestanding` 产物，
 > 覆盖向量表、`.data/.bss`、UART、SysTick ISR 与 `SYS_EXIT_EXTENDED`；这是 **pre-pilot 证据**，
@@ -121,7 +129,7 @@
 | 状态 | 采纳（需求；v0-PH-64 后执行） |
 | 内容 | 一块真实 Cortex-M 板 + 厂商 HAL + 一个 RTOS 候选；Ct 只做上层状态机/协议/驱动接口；底层 UART/GPIO/ISR/DMA 用 C shim；用 `--emit-c` 纳入厂商构建 |
 | 验收 | P0：UART/GPIO/状态机在板上运行；P1：一个 ISR + 一个 DMA 通道通过 A1–A10；生成 C 与手写 C 的体积/周期/栈对比；失败 no-go |
-| 依赖 | v0-PH-64 收口；板卡/工具链 H0 冻结 |
+| 依赖 | v0-PH-64 收口；板卡/工具链 H0 已冻结（[D-103](../decisions/D-103.md)，2026-12-16：RP2040 Pico） |
 | 版本 | 不占 phase；独立验证项目 |
 | 来源 | ChatGPT 试点提案 + battle J-2 |
 

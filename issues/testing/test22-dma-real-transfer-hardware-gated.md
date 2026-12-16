@@ -172,3 +172,12 @@ hard gates 后断言该行必须是 `ok`（skip 即失败），并用 `if: alway
 本地无 Linux 版时按 `test/hardware/t22s/README.md` 用 podman 或 CI。
 
 范围：版本保持 `1.3.4`；不改 C ABI、不改诊断文本、不手改 bootstrap。
+
+## 处置（2026-12-16，D-103）
+
+USER 已购 RP2040 Pico（H0 冻结为 REQ-HW-020 pilot 主板，[D-103](../../docs/decisions/D-103.md)）。
+**T22-H 保持 `deferred`**：到货板非 STM32F4 等价板，`dma.c` 的 DMA1 Stream6 寄存器模型
+无法在 RP2040 上原样验收——不移植 scope、不伪造证据。可选收口路径：补购 STM32F4
+Discovery（约 ¥100～150）后按原夹具原样验收（触发条件 1 即满足）。REQ-HW-020 的
+DMA 通道验收（P1）与 T22-H 相互独立：前者在 RP2040 HAL 上走 A1–A10，后者保持
+STM32F4 原样口径。
