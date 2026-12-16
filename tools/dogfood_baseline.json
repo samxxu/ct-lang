@@ -20,13 +20,13 @@
     "match": 0,
     "snprintf": 10,
     "switch": 0,
-    "vec": 2,
+    "vec": 0,
     "vec_op": 0
   },
   "cli": {
     "array_field": 5,
     "errdefer": 0,
-    "fixed_buf": 3,
+    "fixed_buf": 2,
     "global_state": 0,
     "intern": 2,
     "match": 1,
@@ -37,7 +37,7 @@
   },
   "diag": {
     "array_field": 1,
-    "errdefer": 2,
+    "errdefer": 0,
     "fixed_buf": 1,
     "global_state": 0,
     "intern": 4,
@@ -48,28 +48,28 @@
     "vec_op": 0
   },
   "emit": {
-    "array_field": 32,
-    "errdefer": 5,
-    "fixed_buf": 32,
+    "array_field": 31,
+    "errdefer": 0,
+    "fixed_buf": 31,
     "global_state": 0,
-    "intern": 92,
-    "match": 9,
+    "intern": 108,
+    "match": 8,
     "snprintf": 25,
-    "switch": 31,
-    "vec": 27,
-    "vec_op": 7
+    "switch": 29,
+    "vec": 0,
+    "vec_op": 0
   },
   "grammar": {
     "array_field": 65,
-    "errdefer": 27,
-    "fixed_buf": 37,
+    "errdefer": 0,
+    "fixed_buf": 36,
     "global_state": 0,
-    "intern": 541,
-    "match": 20,
+    "intern": 571,
+    "match": 7,
     "snprintf": 135,
-    "switch": 4,
-    "vec": 35,
-    "vec_op": 23
+    "switch": 1,
+    "vec": 5,
+    "vec_op": 48
   },
   "lex": {
     "array_field": 0,
@@ -92,20 +92,20 @@
     "match": 0,
     "snprintf": 0,
     "switch": 0,
-    "vec": 11,
-    "vec_op": 7
+    "vec": 8,
+    "vec_op": 4
   },
   "lir": {
     "array_field": 28,
-    "errdefer": 4,
+    "errdefer": 0,
     "fixed_buf": 29,
     "global_state": 0,
-    "intern": 46,
+    "intern": 47,
     "match": 2,
     "snprintf": 12,
-    "switch": 6,
+    "switch": 5,
     "vec": 22,
-    "vec_op": 69
+    "vec_op": 68
   },
   "pkg": {
     "array_field": 26,
@@ -116,7 +116,7 @@
     "match": 0,
     "snprintf": 30,
     "switch": 0,
-    "vec": 5,
+    "vec": 3,
     "vec_op": 11
   },
   "program": {
@@ -146,25 +146,25 @@
   "semantics": {
     "array_field": 7,
     "errdefer": 0,
-    "fixed_buf": 3,
+    "fixed_buf": 2,
     "global_state": 0,
-    "intern": 39,
+    "intern": 45,
     "match": 9,
     "snprintf": 30,
     "switch": 1,
-    "vec": 7,
-    "vec_op": 17
+    "vec": 4,
+    "vec_op": 16
   },
   "source": {
     "array_field": 0,
-    "errdefer": 2,
+    "errdefer": 1,
     "fixed_buf": 0,
     "global_state": 0,
     "intern": 4,
     "match": 0,
-    "snprintf": 1,
+    "snprintf": 0,
     "switch": 0,
-    "vec": 2,
+    "vec": 1,
     "vec_op": 4
   },
   "symbols": {
@@ -172,23 +172,23 @@
     "errdefer": 0,
     "fixed_buf": 10,
     "global_state": 0,
-    "intern": 112,
+    "intern": 113,
     "match": 0,
     "snprintf": 25,
     "switch": 0,
-    "vec": 19,
+    "vec": 0,
     "vec_op": 0
   },
   "tir": {
     "array_field": 3,
-    "errdefer": 3,
+    "errdefer": 0,
     "fixed_buf": 2,
     "global_state": 0,
-    "intern": 82,
+    "intern": 84,
     "match": 0,
     "snprintf": 0,
     "switch": 9,
-    "vec": 1,
+    "vec": 0,
     "vec_op": 0
   }
 }

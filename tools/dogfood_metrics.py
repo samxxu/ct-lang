@@ -61,10 +61,57 @@ def domain_of(rel):
     return parts[0]
 
 
+def strip_comments_and_literals(text):
+    """DG-06: blank out C comments and string/char literals, keep newlines.
+
+    `count_text` used to match raw source, so an `errdefer` in a doc comment or
+    a `Vec<` inside a string was counted as a real usage (the review measured
+    43 vs 1, 118 vs 35, 43 vs 29). Newlines stay so the line-anchored patterns
+    in `DOWN` keep working, and the replacement is a space so tokens on either
+    side do not fuse.
+    """
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "/" and i + 1 < n and text[i + 1] == "/":
+            j = text.find("\n", i)
+            if j < 0:
+                j = n
+            out.append(" " * (j - i))
+            i = j
+            continue
+        if c == "/" and i + 1 < n and text[i + 1] == "*":
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append("".join("\n" if ch == "\n" else " " for ch in text[i:j]))
+            i = j
+            continue
+        if c in "\"'":
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == c:
+                    j += 1
+                    break
+                if text[j] == "\n":
+                    break
+                j += 1
+            out.append("".join("\n" if ch == "\n" else " " for ch in text[i:j]))
+            i = j
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
 def count_text(text):
+    body = strip_comments_and_literals(text)
     out = {}
     for name, rx in DOWN + UP:
-        out[name] = len(rx.findall(text))
+        out[name] = len(rx.findall(body))
     return out
 
 

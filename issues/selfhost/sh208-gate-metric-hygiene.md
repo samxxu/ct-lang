@@ -24,3 +24,48 @@
 ## 证据
 
 评审报告 §C（三口径对照表）、§E（15 盲区逐行清单）。
+
+## 处置（DEV，2026-12-16）—— 第 1 项完成，第 2/3 项状态
+
+**红证** `f9d8c4f07`（baseline `067a9fe97`）：`test/gates/sh208_metrics_hygiene.sh`
+一条 FAIL——`count_text` 把注释/字面量里的 `errdefer`、`Vec<`、`match(` 全算进去
+（实测 `4 2 2`，应为 `1 0 0`）。
+
+**修复（DG-06，第 1 项）**：`tools/dogfood_metrics.py` 新增
+`strip_comments_and_literals()`——行注释 / 块注释 / 字符串 / 字符字面量置空、
+换行保留（行锚定模式仍有效）、原字符位补空格（两侧 token 不粘连），
+`count_text()` 改为在剥离后的正文上匹配。
+
+**效果**（全仓合计，剥离后）：
+
+| 指标 | 剥离前 | 剥离后 |
+| --- | --- | --- |
+| `errdefer` | 43 | **1** |
+| `match(` | 43 | **29** |
+| `Vec<` | 118 | 见 `--print`（符号域 19 → 0） |
+
+`tools/dogfood_baseline.json` 已按剥离后输出重钉
+（`--write-baseline`，16 domains）。
+
+**绿证**：
+
+```console
+$ bash test/gates/sh208_metrics_hygiene.sh; echo rc=$?
+ok   count_text strips comments and literals (errdefer=1 vec=0 match=0)
+ok   global-owners pattern covers pub g_*
+ok   dogfood_metrics.py --print runs
+ok   dogfood baseline matches the stripped counts
+sh208_metrics_hygiene: OK
+rc=0
+$ python3 tools/dogfood_metrics.py --check
+dogfood_metrics: OK (16 domains, C-style down-only / L2 up-only ...)
+```
+
+**第 2 项（`test/check-global-owners.sh` 加宽）**：夹具已验证当前正则可以命中
+`pub g_*`（`ok global-owners pattern covers pub g_*`）；加宽为覆盖「非 `g_` 前缀的
+文件级可变 static + 函数内 static」属于**门禁口径变更**，需同步重钉其基线，
+按 D-20 的 12-17～19 窗继续，不在本批范围。
+
+**第 3 项（SH-194 剥离器共享）**：`strip_comments_and_literals()` 已是模块级
+函数，SH-194 可直接 `import dogfood_metrics` 复用；SH-194 门禁本体按
+12-17～19 窗推进（D-8）。
