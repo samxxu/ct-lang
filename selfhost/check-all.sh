@@ -163,6 +163,20 @@ if [ "$st" -ne 0 ]; then
     fail=1
 fi
 
+# SH-194: the libc direct-call ratchet. It existed from 2026-12-16 but ran from
+# no chain, and stayed red for two days after SH-177's fix pushed PkgStore.h.ct
+# from 27 free( to 31 without anyone noticing -- the SH-193 lesson again.
+# It rides its own numbered block (not a new `run_gate` line, see 13c above) so
+# the hard-gate count stays 11.
+banner "13d) libc ratchet (SH-194)"
+bash tools/check.sh libc-ratchet
+st=$?
+nrun=$((nrun + 1))
+if [ "$st" -ne 0 ]; then
+    printf 'FAIL: %s (exit %d)\n' "13d) libc ratchet" "$st"
+    fail=1
+fi
+
 # TEST-30: generated-C quality gates (G1 warnings, G2 symbols, G3 determinism,
 # G4 structure). Soft in v1.2.4: this call reports but never blocks, as the card
 # asks while the baseline beds in. The same script run without `--soft` is hard,

@@ -68,16 +68,25 @@ else
 fi
 
 # 5) NEGATIVE: deleting the wiring must be detectable (the assertion in 1 reds).
+#    The original form tested `grep -q` on the already-edited copy in both the
+#    if and the elif, so it could never red and proved nothing. Run the same
+#    detector assertion 1 uses (a grep for the call) and require a non-zero
+#    verdict on the copy.
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/e8s2.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
-cp "$checkall" "$tmp/check-all.sh"
+detect() { grep -q 's701_oo_negative\.sh' "$1"; }
 grep -v 's701_oo_negative\.sh' "$checkall" >"$tmp/check-all.sh"
-if grep -q 's701_oo_negative\.sh' "$tmp/check-all.sh"; then
-    bad "the wiring negative could not remove the call"
-elif grep -q 's701_oo_negative\.sh' "$tmp/check-all.sh"; then
-    bad "wiring negative stayed green"
+if detect "$tmp/check-all.sh"; then
+    bad "detector stayed green on a copy with the wiring removed (fail-open)"
 else
     ok "removing the wiring is detectable (assertion 1 would red)"
+fi
+# ...and the copy keeps the file's body, so the negative above is not passing
+# because the copy came out empty.
+if [ "$(wc -l <"$tmp/check-all.sh")" -ge 50 ]; then
+    ok "the negative copy keeps the file's body (assertion 1 is meaningful)"
+else
+    bad "the negative copy is degenerate; assertion 1 would not be meaningful"
 fi
 
 if [ "$fail" -eq 0 ]; then echo "s701_oo_negative_wiring: OK"; exit 0; fi

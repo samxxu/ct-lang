@@ -272,3 +272,68 @@ $ bash test/ast/p88_metrics.sh <patched-compiler>  | grep -c "191151, doc says �
 `docs/history/p88_metrics.md:11` 记 `emitted_after=191152`，实测 191151——差 1 字节，
 属文档与实测的口径漂移（历史文档的数值随代码演进漂移），应由 REV/REQ 判定是否
 按 V-6 立案。本批不夹带（§8.3「一提交一事」）。
+
+## 处置（DEV，2026-12-16，接线 + 接线负例）
+
+承接上文「接线缺口未在本批处理」。本批只做接线，不动计数、不动 pin、不改判定逻辑。
+
+**落点**：`selfhost/check-all.sh` 新增编号块 **13d) libc ratchet (SH-194)**，调用
+`bash tools/check.sh libc-ratchet`，失败即 `fail=1` 计入 `nrun`。**不新增 `run_gate` 行**
+——`test/docs/check-docs.py` 把 `run_gate "` 出现次数当硬门禁数并与 README/
+`docs/README`/`docs/glossary`/`issues/README` 四处比对，新增一行会连坐 5 个文件；
+块内写法与既有 13c 完全同构（`banner` → 调用 → `st=$?` → `nrun+1` → 失败置 `fail`）。
+`check-all.sh` 只 `set -u`、无 `set -e`，故 `st=$?` 能正常捕获失败。
+
+**接线负例**：新增 `test/gates/sh194_libc_ratchet_wiring.sh`（6 检）：
+
+| # | 断言 |
+| --- | --- |
+| 1 | `check-all.sh` 调用 `tools/check.sh libc-ratchet` |
+| 2 | 该调用由编号 banner `13d) libc ratchet` 宣告 |
+| 3 | 调用**未被** `\|\| true` 掩蔽（fail-open） |
+| 4 | `run_gate` 计数仍为 11（不制造计数churn） |
+| 5 | **负例**：把调用从副本删掉，检测器必须非零 |
+| 6 | 副本保留正文（≥50 行），确保第 5 检不是因副本为空而"通过" |
+
+第 5 检是**真执行**检测器，不是对已改文件再 `grep` 一次——后者是空断言。
+
+**同时修掉 `s701_oo_negative_wiring.sh` 第 5 检的空断言**：原写法 `grep -v` 过滤后仍对
+副本 `grep -q` 同一字符串，且 `if` 与 `elif` 条件逐字相同（`elif` 是死代码），该负例
+**永远不可能变红**，证明不了任何事。改为 `detect()` 函数执行同一检测并要求非零，另加
+「副本保留正文」一条。
+
+**红证**（baseline `0f8502219`，即接线前的 HEAD）：
+
+```console
+$ bash test/gates/sh194_libc_ratchet_wiring.sh; echo rc=$?
+FAIL sh194w: check-all.sh does not invoke 'tools/check.sh libc-ratchet' (the gate runs nowhere)
+FAIL sh194w: the ratchet has no numbered 13d banner in check-all.sh
+FAIL sh194w: the negative copy is degenerate; assertion 1 would not be meaningful
+sh194_libc_ratchet_wiring: 3 failure(s)
+rc=1
+```
+
+**绿证**：
+
+```console
+$ bash test/gates/sh194_libc_ratchet_wiring.sh; echo rc=$?
+ok   check-all.sh invokes the libc ratchet
+ok   the ratchet is announced by a numbered 13d banner
+ok   the ratchet call is not masked with '|| true'
+ok   check-all.sh still declares 11 run_gate blocks (no count churn)
+ok   deleting the wiring from a copy turns the detector red
+ok   the negative copy keeps the file's body (assertion 1 is meaningful)
+sh194_libc_ratchet_wiring: OK
+rc=0
+$ bash test/gates/s701_oo_negative_wiring.sh; echo rc=$?
+… (8 检)
+s701_oo_negative_wiring: OK
+rc=0
+$ python3 test/docs/check-docs.py    -> check-docs: OK (… 11 hard gates …)   rc=0
+$ grep -cE '^\s*run_gate\s+"' selfhost/check-all.sh -> 11（计数未变）
+```
+
+**注入验证（负例真的会红）**：人工从 `check-all.sh` 删掉 `bash tools/check.sh libc-ratchet`
+一行后复跑夹具，第 1 检与第 6 检变红、rc=1；恢复后复绿。
+
+- 处置：DEV（2026-12-16，本会话席位）
