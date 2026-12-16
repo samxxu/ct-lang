@@ -90,11 +90,12 @@
 | 01-17～01-21 | **GATE-SEC**：SH-159（baseline 写入完整性）、SH-160（扫描器盲区）、SH-161（`--lib` ABI 面泄漏）、SH-162（门禁 fail-open）、SH-163（C 边界 env 覆盖）、CI-21（secret scan 全文本）；顺延 1 天让位快赢包扩容（2026-12-16 撞车修正，不越 01-24 边界） | selfhost 源码，逐条独立 PATCH（1.7.13 起） | DEV | 各 issue 红证→绿证；check-all 绿 |
 | 01-21～01-22 | **SH-167** `.m.ct` 宏 ABI hash | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 01-23 | **SH-154** shell 命令注入 | selfhost 源码 | DEV | 红/绿证 + PATCH |
-| 01-22～01-24 | **SH-177** SHA collect exclusions（随 CI-22/23 框架，`tools/` 线并行）；**SH-194** libc 棘轮门禁同窗（[D-095](../decisions/D-095.md)）；**SH-208** 度量与门禁口径卫生包同窗（[2026-12-14 评审](../reviews/2026-12-14-selfhost-dogfooding-review.md) §4） | tools | DEV | 负例 + 运行记录；注入负例红、上线全绿 |
+| ~~01-22～01-24~~ → **12-17～12-19**（2026-12-16 USER 批准提前；tools 线不占 selfhost 单写者） | **SH-177** SHA collect exclusions（随 CI-22/23 框架，`tools/` 线并行）；**SH-194** libc 棘轮门禁同窗（[D-095](../decisions/D-095.md)）；**SH-208** 度量与门禁口径卫生包同窗（[2026-12-14 评审](../reviews/2026-12-14-selfhost-dogfooding-review.md) §4） | tools | DEV | 负例 + 运行记录；注入负例红、上线全绿 |
+| 12-17～12-19 | **SH-181 余项夹具修复 + TEST-34 TSan 负例**（test-only 并行线，2026-12-16 USER 批准提前；SH-181 主卡 status 归 REV/REQ 裁定不变） | test | DEV | 六夹具复跑定性（清除或确认自然消解）；TSan 夹具；check-ast 0 failed |
 | D-1 收口后、S4 尾 | **SH-193** g1 残留收口（free_fn/type_level 5+1 违规清零或合法 pin；不得宽基线） | selfhost 源码 | DEV | 双门禁官方口径绿；check-ast 0 failed |
 | 01-24～01-26 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`；GATE-SEC 已于 01-20 清零，前置满足） | selfhost 源码 | DEV | 既有计划 |
 | 01-27～02-02 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |
-| 02-03～02-05 | **SH-173/174**（leak 声明二次方、非常规文件读取）；**TEST-34** TSan 负例（夹具线并行） | selfhost 源码 / test | DEV | 红/绿证 + PATCH；TSan 夹具 |
+| 02-03～02-05 | **SH-173/174**（leak 声明二次方、非常规文件读取） | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 02-06 | **LANG-65** `$` 标识符可移植性 | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 02-07～02-08 | **SH-189** C99 严格符合性发射器改造（空结构体 pad + `(void)` 原型 + GNU 语句表达式；[D-094](../decisions/D-094.md)） | selfhost 源码 | DEV | 严格警告 98.6% 清零；seed 两轮逐字节 |
 | 01-27～02-06 | **SH-178/179/180** type-cap 拆分 **ARCH 设计**（D-090 轨道；设计不改源码，与源码线并行，提前为 02-09 实施铺路） | 设计 | ARCH | 六状态域对象边界 ADR |

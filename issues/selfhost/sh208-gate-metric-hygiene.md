@@ -5,7 +5,7 @@
 | 模块 | tools（`dogfood_metrics.py`、`test/check-global-owners.sh`、SH-194 剥离器） |
 | 严重度 | P2（度量工具失真 + 门禁盲区；`tools/` 线，不占 OO 单写者） |
 | 状态 | **open** |
-| 窗口 | **01-22～01-24**（与 SH-177/SH-194 同 `tools/` 线窗） |
+| 窗口 | **12-17～12-19（提前，USER 2026-12-16 批准；原 01-22～01-24 作废）**（与 SH-177/SH-194 同 `tools/` 线窗） |
 | 锚点 | `68c345c71`，2026-12-14 |
 | 来源 | 2026-12-14 狗粮化评审 DG-05/DG-06（[评审报告](../../docs/reviews/2026-12-14-selfhost-dogfooding-review.md) §C/§E） |
 

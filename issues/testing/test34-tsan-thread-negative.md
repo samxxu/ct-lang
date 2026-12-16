@@ -7,7 +7,7 @@
 | 严重度 | P2 |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 状态 | **open** |
-| 窗口 | backlog；与 THREAD-1 后续 |
+| 窗口 | **12-17～12-19（test-only 并行线，2026-12-16 USER 批准提前；原 backlog 与 02-03～05 并行排法作废）** |
 | 来源 | [Antigravity 处置](../../docs/reviews/2026-12-11-antigravity-disposition.md) |
 
 ## 1 目标
