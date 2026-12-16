@@ -6,7 +6,7 @@
 | 严重度 | **Medium** |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
-| 窗口 | 12-15～17（master-schedule §5.1） |
+| 窗口 | **GATE-SEC 01-17～21**（[master-schedule](../../docs/planning/master-schedule.md) §5.2 2026-12-16 D-19 撞车修正；原卡片「12-15～17（§5.1）」已过时——§5.1 是 D-19 之前的快照，12-15～17 那一行实际归 CI-22/23，见 `de60e32cf` 已交付；2026-12-16 battle `slot-pick-20261216` 裁定 A） |
 | 来源 | [门禁审计](../../docs/reviews/2026-12-11-antigravity-gate-audit-evaluation.md) S-9 |
 
 ## 现象

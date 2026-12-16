@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | 治理 / AGENTS.md / g9 门禁 |
 | 严重度 | P2 |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 指派 | REQ（核对权威侧）+ EDITOR（评估 g9 一致性断言）；2026-12-12 EDITOR 签收立案（USER 授权） |
 | 锚点 | `v1.7.11`，2026-12-12 |
 | 触发 | REQ 核对权威侧版本后 EDITOR 修（2026-12-13 立案） |
@@ -73,3 +73,73 @@ $ python3 test/docs/check-docs.py    # 0 FAIL
 ```
 
 单侧盲区已消除：任何一侧写错都会红。
+
+## 复核（REV，2026-12-16；D-20③：「DOC-118 与 SH-193 的验收复核由 planning 线径行」）
+
+复核基线 `216d9960a`。只读复核，不改 `AGENTS.md`、不改 `spec_pin.py`、不放宽 g9。
+
+### C1 修复提交在链上
+
+```console
+$ git show --stat 067a9fe97 | tail -4
+ AGENTS.md                               |  4 ++--
+ issues/docs/doc-118-agents-pin-drift.md | 35 +++++++++++++++++++++++++++
+ tools/gates/spec_pin.py                 | 17 ++++++++++++++++
+ 3 files changed, 54 insertions(+), 2 deletions(-)
+$ git merge-base --is-ancestor 067a9fe97 HEAD; echo ancestor=$?
+ancestor=0
+```
+
+### C2 红证独立复跑（修复前 = `b73a7e327`，非当前工作树）
+
+```console
+$ git archive b73a7e327 | tar -x -C /tmp/doc118base && cd /tmp/doc118base
+$ bash test/gates/doc118_pin_table.sh; echo rc=$?
+ok   g9 green
+FAIL doc118: pin table spec-version '1.17.0' != block header '1.18.0'
+FAIL doc118: pin table spec-sha256 'c22c85ee08f26cd1e98087a42e2156a59b63c6ba2179a450ea8e92b3bc69a3f9' != block header '27a6456db1b1809d657c4478ed5680edddb7b9d1f5f906fdf0d9c5090ca9300e'
+FAIL doc118: a stale pin-table version still passed g9 (DOC-118 blind spot)
+FAIL doc118: a stale pin-table sha still passed g9
+doc118_pin_table: 4 failure(s)
+rc=1
+```
+
+红证要点：修复前 g9 对「pin 表写错」**静默通过**（`ok g9 green`），两条负例同时证明单侧盲区。
+
+### C3 绿证（复核基线 HEAD）
+
+```console
+$ bash test/gates/doc118_pin_table.sh; echo rc=$?
+ok   pin table spec-version 1.18.0 == block header
+ok   pin table spec-sha256 matches block header
+ok   g9 green
+ok   a stale pin-table version turns g9 red
+ok   a stale pin-table sha turns g9 red
+doc118_pin_table: OK
+rc=0
+$ bash tools/check.sh g9
+g9: OK (spec 1.18.0, sha256 27a6456db1b1…, in-repo full copy)
+rc=0
+```
+
+### C4 逐条对照（处置建议三条）
+
+| # | 处置建议 | 证据 | 判定 |
+| --- | --- | --- | --- |
+| 1 | 核对哪一侧权威，同步 pin 表 | `AGENTS.md` pin 表 `spec-version 1.18.0` / `spec-sha256 27a6456d…`，与块头、`docs/spec/ai-coding-workflow.md` 实算 sha 三者一致（C3 两条 `ok`） | 满足 |
+| 2 | 给 g9 补「pin 表与生成块头一致」断言，消除单侧盲区 | `tools/gates/spec_pin.py` +17 行（`git show --stat 067a9fe97`）；C2 两条 `still passed` → C3 两条 `turns g9 red` 为同一负例的修前/修后对照，证明**双向都能红** | 满足 |
+| 3 | 处置结果回填处置段 | 本卡「处置（DEV，2026-12-16）」段已含红/绿证与单侧盲区消除说明 | 满足 |
+
+### C5 结论
+
+三条处置建议逐条满足，且单侧盲区是否真的消除由**修前红、修后红**的同一负例对照证明
+（不是只看绿）。`g9` 与 `g0` 在复核基线均绿；`g6` 台账绿（519 issues）。
+
+无遗留工程项：剩余动作只有 §5.4 的状态字——DEV 的 `fixed` 主张在处置段，`verified`
+由 REV 写。
+
+## 签收（REV，2026-12-16）
+
+- 签收：REV（`review-p42` 席位，D-20③ planning 线径行；独立复跑 C2–C3，红证取自
+  `b73a7e327` 归档而非当前工作树）
+- 处置：`open` → `verified`
