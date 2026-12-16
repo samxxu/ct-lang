@@ -29,6 +29,23 @@ if [ ! -x "$CT" ]; then
     echo "check-goldens-ast: FAIL: not an executable ct-ast binary: $CT" >&2
     exit 1
 fi
+# D-23 ruling (2026-12-16): this gate must be handed the WRAPPED ct-ast. The
+# canonical entry is `selfhost/check-all.sh`, whose gate 8 copies
+# $work/ct-ast.real to CT_AST_KEEP and re-wraps it with test/c-boundary-wrap.sh
+# (check-ast.sh:10237-10238); the wrapper is what applies test/c-boundary-allow.tsv
+# to the in-repo corpus. Handed a bare binary, six goldens fail with
+# "a strict C boundary forbids '#include'" and read as compiler regressions when
+# nothing regressed. Fail fast with the fix instead of printing six false reds.
+# A wrapped ct-ast is a shell script ("#!"); a bare one is an ELF/Mach-O image.
+if [ -z "${CHECK_GOLDENS_AST_ALLOW_BARE:-}" ] && ! head -c 2 "$CT" 2>/dev/null | grep -q '#!'; then
+    echo "check-goldens-ast: FAIL: '$CT' is a bare ct-ast, not the wrapped one." >&2
+    echo "  Canonical entry:  bash selfhost/check-all.sh" >&2
+    echo "  Or wrap it first: bash test/make-ct-ast-wrapper.sh $CT \"\$PWD\"" >&2
+    echo "  Symptom if you ignore this: six goldens fail with \"a strict C boundary" >&2
+    echo "  forbids '#include'\" -- an environment artefact, not a regression." >&2
+    echo "  Override with CHECK_GOLDENS_AST_ALLOW_BARE=1 if you really mean it." >&2
+    exit 1
+fi
 cases="${CHECK_GOLDENS_AST_CASES:-$root/test/cases}"
 goldens="${CHECK_GOLDENS_AST_DIR:-$root/test/goldens/ast}"
 if [ ! -d "$cases" ]; then
