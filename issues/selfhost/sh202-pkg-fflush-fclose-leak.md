@@ -21,3 +21,35 @@ Pkg.h.ct:915：`if (fflush(f) != 0 || fclose(f) != 0)` —— `||` 短路，
 ## 验收
 
 - 注入 fflush 失败负例 → fd 关闭（ASan 无 file-leak）；SEC 回归全绿；独立 PATCH。
+
+## 开工准备：红证（2026-12-16，D-28 提前窗）
+
+按 D-28 提前执行。**红证在本地容器内取得**（AGENTS §8.3「特定工具链版本一律本地起
+Podman 容器完成」；本机 `gcc` 实为 Apple clang，无 `-fanalyzer`）。
+
+```console
+$ podman run --rm -v "$PWD/bootstrap/ct-ast:/s:ro" -w /s gcc:13 \
+    sh -c 'gcc -O1 -fanalyzer -c Pkg.c -o /dev/null'
+selfhost/ct-ast/pkg/Pkg.h.ct:1287:9: warning: leak of FILE 'f' [CWE-775] [-Wanalyzer-file-leak]
+selfhost/ct-ast/pkg/Pkg.h.ct:1287:9: warning: leak of 'f' [CWE-401] [-Wanalyzer-malloc-leak]
+```
+
+两条告警同行，即卡内描述的单点：`fflush(f) != 0 || fclose(f) != 0` 的短路使
+`fflush` 失败时 `fclose` 被跳过。对应生成的 C 在 `bootstrap/ct-ast/Pkg.c:1299`。
+
+**修复方向已试证**（在 `bootstrap/` 的副本上改生成 C，不动工作树）：
+
+```c
+{ int _fl = fflush(f); int _cl = fclose(f); if ((_fl != 0) || (_cl != 0)) { … } }
+```
+
+容器内复跑 `-fanalyzer`：`-Wanalyzer-file-leak` / `-Wanalyzer-malloc-leak` 命中数
+**2 → 0**。
+
+**待办**（本段只做红证，未改源码）：
+
+1. 源码侧改 `selfhost/ct-ast/pkg/Pkg.h.ct` 的同构写法（无条件求值）；
+2. 夹具：注入 `fflush` 失败 → `fclose` 仍被调用（可用 `fopencookie` 或
+   `--wrap` 桩，macOS 上 ASan 无 leak 检测，故按项目既有口径——编译期分析 +
+   生成程序 `leaks`——取证，见 `selfhost/check-sanitizers.sh:17-19`）；
+3. 独立 PATCH `1.8.1`（V-3：一次 fix 一处缺陷、只 +1 一次）。
