@@ -1,0 +1,33 @@
+/* SH-206 red fixture (1/2): invalid `Str` views must be refused, not dereferenced.
+ *
+ * `ct_str_view(0, 5)` is a public constructor: it builds a view with
+ * ptr == 0 and len > 0.  Before the guards, Map<...>::at / put copied that
+ * pointer (null dereference) and String::byte_index_of_from walked it; a
+ * negative-length view was not rejected either.  Reaching the end with
+ * ok=1 and the live count at its base is the green state. */
+int main(void)
+{
+    int ok;
+    int base;
+    Map<String, int> m;
+    Str bad;
+    Str neg;
+    String s;
+    int *p;
+    base = ct_str_live_count();
+    ok = 1;
+    m.h = 0;
+    bad = ct_str_view(0, 5);
+    p = m.at(bad);
+    if (p != 0) ok = 0;
+    if (m.put(bad, 1) != 0) ok = 0;
+    s = ct_str_alloc("hello", 5);
+    if (s.byte_index_of_from(bad, 0) != -1) ok = 0;
+    if (s.byte_index_of(bad) != -1) ok = 0;
+    neg = ct_str_view("x", -1);
+    if (s.byte_index_of_from(neg, 0) != -1) ok = 0;
+    s.release();
+    if (m.h != 0) m.release();
+    printf("ok=%d live=%d\n", ok, ct_str_live_count() - base);
+    return ok != 0 && ct_str_live_count() == base ? 0 : 1;
+}

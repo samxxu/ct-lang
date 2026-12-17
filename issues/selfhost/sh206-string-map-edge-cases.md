@@ -71,3 +71,33 @@
 - 若认为不值得做，可 `rejected` 或 `deferred`——**归 REQ/REV 裁定**，DEV 不自行降级。
 
 **本会话未提交任何改动**（未改源码、未留夹具）。
+
+## 红证（2026-12-18，T-7；按 D-43 的受控红证口径）
+
+先前「三处均非用户可触发」的结论**不再成立**：公开构造 `ct_str_view(0, 5)`
+（`Str.ptr == 0, len == 5`）与 `ct_str_view("x", -1)` 可直接构造非法句柄，
+绕过了「空态与 `len == 0` 恒等」的前提。
+
+**baseline**：`602f56c9d`（修复前）。夹具：
+- `test/ast/sh206_str_map_edges/prog.ct`：`Map::at` / `Map::put` /
+  `String::byte_index_of_from` 用非法 `Str` 触发（空指针与负长度）；
+- `test/ast/sh206_map_live/prog.ct`：空键提取 → retain → remove → release。
+
+```console
+$ TMPDIR=/tmp/sh206testtmp sh test/ast/sh206_string_map_edges.sh <ct-ast>
+test/ast/sh206_string_map_edges.sh: line 22: ... Segmentation fault: 11 ...
+FAIL sh206: str-map-edges: the fixture crashed or did not finish
+
+FAIL sh206: map-live: expected 'live=0'
+  live=-1
+sh206: 0 passed, 2 failed
+```
+
+逐项探针（同一 baseline，公开 API）：
+- `Map::at(ct_str_view(0, 5))` → 段错误，`rc=139`；
+- `Map::put(ct_str_view(0, 5), 1)` → 在同一复制点（`put` 也会拷贝 `k.ptr`）；
+- `String::byte_index_of_from(ct_str_view(0, 5), 0)` → 段错误，`rc=139`；
+- `forEach` 键 `retain` → `remove` → `release`：`base=0` → `after_release=-1`
+  （`ct_str_live_count()` 下溢）。
+
+红证 fixture/脚本与本节为 `test(ast): SH-206 红` 提交；修复提交随后。

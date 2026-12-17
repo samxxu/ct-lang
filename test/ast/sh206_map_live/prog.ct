@@ -1,0 +1,31 @@
+/* SH-206 red fixture (2/2): Map<String,V> keys are counted live buffers.
+ *
+ * The map's own key copy was allocated and freed without ct_str_live_add,
+ * while String::release() always decrements when it drops the last handle:
+ * retaining a key view, removing the entry and releasing the retained handle
+ * drove ct_str_live_count() below its base.  Green is live=0 and rc=0. */
+int main(void)
+{
+    int base;
+    String e;
+    String k;
+    Map<String, int> m;
+    base = ct_str_live_count();
+    m.h = 0;
+    e = ct_str_alloc("", 0);
+    if (!m.put(e.as_str(), 1)) {
+        printf("put failed\n");
+        return 2;
+    }
+    e.release();
+    k = ct_str_alloc("x", 0);
+    k.release();
+    foreach (m) {
+        k = item.key.retain();
+    }
+    m.remove(k.as_str());
+    k.release();
+    m.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}
