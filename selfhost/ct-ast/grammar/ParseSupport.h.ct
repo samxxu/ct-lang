@@ -1312,6 +1312,14 @@ pub int ps_fail_driver( const char *msg){
     return -1;
 }
 
+/* SH-155 follow-up: a recorded parse error is a diagnostic even though it does
+   not go through Diag::sem_error, so it does not bump the semantic counter.
+   The exit fallback in `main.ct` asks this before claiming "no diagnostic". */
+pub int ps_has_error(){
+    (void)self;
+    return (self->diag.errmsg && self->diag.errmsg[0]) ? 1 : 0;
+}
+
 pub int ps_report(){
     (void)self;
     if (!self->diag.errmsg || !self->diag.errmsg[0]) return 1;

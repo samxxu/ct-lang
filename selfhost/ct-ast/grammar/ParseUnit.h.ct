@@ -884,6 +884,14 @@ impl PuFail {
 }
 
 impl PuFail {
+    pub static int has_error(void)
+{
+    struct Parser *pparser = Parser::get();
+    return pparser->wire.sup->ps_has_error();
+}
+}
+
+impl PuFail {
     pub static int fail_driver(const char *msg)
 {
     struct Parser *pparser = Parser::get();

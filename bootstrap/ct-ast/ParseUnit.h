@@ -613,6 +613,7 @@ void ct_grammar_PuUnit_set_builtin_tmpl_hi(int hi);
 int ct_grammar_PuUnit_builtin_tmpl_hi();
 void ct_grammar_PuUnit_mark_func_base();
 int ct_grammar_PuFail_report();
+int ct_grammar_PuFail_has_error();
 int ct_grammar_PuFail_fail_driver(const char * msg);
 int ct_grammar_PuFail_fail_at_col(struct source_Pos srcpos, const char * msg);
 void ct_grammar_PuFail_set_json(int on, int to_stderr, int codes);

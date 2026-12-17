@@ -260,3 +260,24 @@ $ echo $?
 - **`oom_inject.so` 不存在**（卡里引用，本仓找不到），本轮的验证用
   「强制 OOM + 两步构建」替代，未恢复那个工具；
 - **`lib/core` 的跨类型不一致未动**（battle 裁定四：另立卡）。
+
+## 兜底的误报与修正（DEV，2026-12-17）
+
+`selfhost/check-all.sh` 发现出口兜底会**误报**：p86 的 342 条诊断里 140 条 stderr
+多了一行 `ctc: the run failed without a diagnostic ...`——解析器错误是
+`ps_fail` 记下的，它**不走 `Diag::sem_error`**，所以 `nsem()` 一直是 0，
+兜底把「已打印的解析错误」当成「没有任何诊断」。
+
+**修**：加只读判断 `ps_has_error()`（`ParseSupport.h.ct`）+ `PuFail::has_error()`
+（`ParseUnit.h.ct`），`main.ct` 的兜底条件收紧为：
+
+    rc != 0 && nsem() == 0 && PuFail::has_error() == 0
+
+**效果**：p86 从 140 differ 降到 **16 differ**（那 16 条是本次改动之前就存在的
+`#include` 边界诊断漂移，见下），解析错误不再被误报。
+
+**仍在**：16 条 `test/ast/errors/*.ct` 的 stderr hash 与基线清单不符——抽查
+`assign_own_value.ct` 在 `9975c48ec` 与 `2f7016405` 的副本上输出**完全相同**
+（同一 hash），**不是本次改动引入的**。它们是 `#include` 边界
+诊断（`a strict C boundary forbids '#include'`），疑为 SH-158 改了措辞后清单没跟。
+本席记录，未改清单（改基线需要确认措辞变更是有意的）。
