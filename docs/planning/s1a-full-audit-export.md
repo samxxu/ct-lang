@@ -52,3 +52,10 @@
 - `sh test/audit/ct_audit_all.sh <ct>`：2/2（draft schema + 缺输入不写半截）；
 - `check-seed`：128 .c + 130 .h，两轮逐字节；
 - AST goldens 33/33、emit goldens 4/4、codegen quality OK。
+
+## 验证（2026-12-18，实现提交 `64f6fd103`）
+
+- `selfhost/check-all.sh` → **check-all: OK (15 hard gates green)**；
+- `selfhost/check-seed.sh` → OK（128 .c + 130 .h，两轮逐字节）；
+- `tools/check.sh g0/g1/g6/g8`、`check-docs`、`type_cap_report --check`、
+  `libc_ratchet_check` 全绿。
