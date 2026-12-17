@@ -372,3 +372,50 @@ struct: Widget | fields: [
 - **字段可见性 → 必须扫源码**（`is_pub` 字段，`symbols/Field.type.ct:18`）。
 
 这个混合方案是 S0 的真实形态，不是「全部用模型」。
+
+## 14 「扫源码」那一半已实现并验证（DEV，2026-12-17）
+
+§13 确认模型不采集字段可见性，S0 必须扫源码。写了
+[`tools/field_visibility.py`](../../tools/field_visibility.py) 并验证。
+
+**判据**（从 F-44 的夹具 `test/ast/p73_export.sh` 学到的真实语法）：
+
+```ct
+pub struct Conn {
+    pub int fd;        <- pub 字段
+    int secret;        <- 私有字段
+}
+```
+
+**验证 1（正确性）**——用夹具的真实形态：
+
+```console
+$ python3 tools/field_visibility.py clean.ct
+file            struct   field   visibility
+clean.ct        Conn     fd      pub
+clean.ct        Conn     secret  private
+
+1 struct(s), 1 pub field(s), 1 private field(s)
+```
+
+`impl Conn { ... }` 没有被误判成第二个 struct（第一版测试输入里混进了夹具的
+C 代码块，导致出现假阳性——问题在测试输入，不在扫描器，已修正）。
+
+**验证 2（规模）**——全树扫描：
+
+```console
+$ python3 tools/field_visibility.py --all
+525 struct(s), 0 pub field(s), 1171 private field(s)
+```
+
+**525 个 struct、1171 个字段，`pub` 字段为 0。**
+
+用独立方式复核（`grep -rE '^    pub \w+ \w+;'`）：**同样是 0**。
+所以不是扫描器漏判，是 **selfhost 代码里确实没有 pub 字段**——
+所有 struct 都在编译器内部，字段全部私有。
+
+**这对 F-44 的意义**：F-44（字段级可见性）在 **selfhost 当前代码上无从演示**，
+因为一个 pub 字段都没有。演示必须用 **`test/` 里的用户侧夹具**
+（`test/ast/p73_export.sh` 就是），或者临时造一个。
+
+**这一条 S0 开工时要用到**，不是纸上结论。
