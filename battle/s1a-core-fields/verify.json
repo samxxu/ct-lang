@@ -1,0 +1,60 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "s1a-core-fields",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-18T02:32:00+07:00",
+  "head": {
+    "baseline": "76cb020ce",
+    "version": "1.8.2"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "grep/sed over docs, tools and selfhost",
+    "date": "2026-12-18",
+    "scope": "read-only"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "sed -n '40,47p' battle/s1-facts-scope/verdict.md",
+      "output": "S1a includes units/types/functions/field visibility/features; S1b is globals/nodes/imports/locals/calls",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "sed -n '48,56p' docs/planning/s0-audit-spike-report.md",
+      "output": "F-ID join 9/57 = 16%; empty features means cannot map, not unused",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "grep -n 'features' docs/decisions/D-070.md",
+      "output": "line 14: facts include features; lines 71-76: features keyed by F-ID count",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "grep -n 'struct Trait' selfhost/ct-ast/symbols/Symbols.h.ct; grep -n 'struct MethodSig' selfhost/ct-ast/symbols/Symbols.h.ct",
+      "output": "Trait at 478 and MethodSig at 400 exist with name/ret/params",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "grep -n 'coverage' selfhost/ct-ast/emit/EmitHeader.h.ct",
+      "output": "line 521 lists features among coverage.missing; draft document has no features key today",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "S1a core and the adjustable-fields clause read from the verdict", "evidence": ["E-01"]},
+    {"id": "J-2", "result": "A", "note": "D-070 defines features by F-ID count", "evidence": ["E-03"]},
+    {"id": "J-3", "result": "A", "note": "F-ID join is 16% per S0 report", "evidence": ["E-02"]},
+    {"id": "J-4", "result": "A", "note": "Trait and MethodSig data already available in the compiler", "evidence": ["E-04"]},
+    {"id": "J-5", "result": "A", "note": "current draft lists features as missing and has no features key", "evidence": ["E-05"]}
+  ]
+}
