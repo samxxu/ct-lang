@@ -119,55 +119,48 @@ selfhost/ct-ast/grammar/ExprCore.h.ct      <-- 声明在这里，不在本单元
 
 **`symbols/Symbols.h.ct` 是段 1 唯一的拆分件**（见 §4）。
 
-## 2.7 真拆一次的结果：**当前 loader 不支持 `.type.ct` + `.trait.ct` 并存**
+## 2.7 真拆一次的结果：同基名并存被拒是**正确行为**（我的判断错了）
 
-按裁定二把 `pkg/PkgStore.h.ct` 的两个 trait 声明真拆到 `PkgStore.trait.ct`（889 行 → 拆分）：
+按裁定二把 `pkg/PkgStore.h.ct` 的两个 trait 声明拆到 `PkgStore.trait.ct`（同基名）：
 
 ```console
 $ ct build --emit-c ...
-error: import 'pkg/PkgStore' is ambiguous: both .../PkgStore.h.ct and .../PkgStore.trait.ct exist
+error: import 'pkg/PkgStore' is ambiguous:
+  both .../PkgStore.h.ct and .../PkgStore.trait.ct exist
 ```
 
-把 `.h.ct` 改名 `.type.ct` 再试：
+改名 `.type.ct` 后再试，同样报错。
+
+**我一度把这条判为缺陷并立了 SH-218，那是错的。** USER 已于 2026-12-17 12:34–12:35
+裁定**同基名互斥不变量**：
+
+> `X.h.ct` / `X.type.ct` / `X.trait.ct` / `X.m.ct` **四者同一包内不得并存**（语义歧义禁则），
+> 改名一律 `git mv` **同 commit 原子改名**，门禁查同名冲突
+
+**loader 报歧义是对的**，不是需要修的东西。
+
+### 正确的拆分形态：拆到**不同基名**
+
+现有夹具已经示范了这个形态（`test/modules/lang73_trait_unit/lib/`）：
 
 ```console
-error: import 'pkg/PkgStore' is ambiguous: both .../PkgStore.type.ct and .../PkgStore.trait.ct exist
+$ ls test/modules/lang73_trait_unit/lib/
+base.h.ct        <-- 类型与实现
+names.trait.ct   <-- trait 声明，基名是 `names` 不是 `base`
 ```
 
-**根因**（`selfhost/ct-ast/build/ModuleBoundary.h.ct:343-347`）：
+`names.trait.ct` 声明 `Named` / `ReadsBase` 两个 trait；`base.h.ct` 是另一个基名。
+**没有 `base.trait.ct`**——正因为同基名不许并存。
 
-```c
-f = fopen(type, "rb");
-if (f) { ... nh++; }
-f = fopen(trait, "rb");
-if (f) { ... nh++; }
-...
-if (nh > 1) return sem_error(..., "import '%s' is ambiguous: both %s and %s exist", ...);
-```
+### 修正后的拆分动作
 
-`nh > 1` 就报错——**任何两个后缀并存都是歧义**，`.type.ct` + `.trait.ct` 一样。
+> 对一个含 ≥2 个 trait 实现的 `.h.ct`：
+> 1. 把它的 `trait` 块移到**一个新基名**的 `.trait.ct`（如 `PkgStore` → `PkgStoreTraits.trait.ct`）；
+> 2. `impl T for X` 与类型声明留在原单元，原单元改名 `.type.ct`；
+> 3. 两步在**同一个 commit** 内完成（`git mv` 原子化，杜绝过渡期同名双文件）。
 
-### 这意味着什么
-
-1. **`.type.ct` + `.trait.ct` 这种「一个逻辑单元两个文件」的形态，当前 loader 不支持**；
-2. 15 个拆分件**在段 0 完成之前一个都拆不了**；
-3. 这正好解释 D-36 为什么把「**段 0 loader 双扩展名**」列为**硬前置**——
-   不是预防性的，是**功能性阻塞**。
-
-### 段 0 必须改成什么（本席建议，未实施）
-
-`nh > 1` 的判定要区分两类并存：
-
-| 并存组合 | 应判 |
-| --- | --- |
-| `.type.ct` + `.trait.ct` | **合法**——一个逻辑单元的类型层与契约层 |
-| `.h.ct` + 任意新后缀 | 合法（兼容期双认，D-36 ①的搜索顺序） |
-| `.type.ct` + `.h.ct`（同单元） | 歧义（旧名与新名同时存在，迁移未完成） |
-| `.m.ct` + 任意 | 歧义（`.m.ct` 是纯映射层，不可拆分） |
-
-**注意 D-36 ①给的搜索顺序 `.trait.ct` → `.type.ct` → `.h.ct` → `.m.ct` 本身暗示了
-「按顺序取第一个命中」而非「多个命中即歧义」**——但当前实现是后者。
-段 0 的工作正是把「多命中即歧义」改成「按上述规则判定」。
+**基名怎么起**：现有夹具是 `base` → `names`（按内容命名），不是 `base.traits`。
+LANG-73 未规定命名规则，迁移时按内容取有意义的名字；这一点在 §7 列为未决。
 
 ## 3 每段的实际工作
 
@@ -251,6 +244,7 @@ if (nh > 1) return sem_error(..., "import '%s' is ambiguous: both %s and %s exis
 | 「拆成更小的 `.h.ct`」 | **目标后缀是 `.type.ct` / `.trait.ct`**，`.h.ct` 最终归零 |
 | 「新单元要 import 宏」 | **宏无法 import**，按 `limits_sync` 规矩加镜像 |
 | 「`CAP_LIMIT` 两份定义是漂移隐患」 | 是**设计**：权威 + 镜像 + `limits_sync.py` 校验（120 镜像 0 漂移） |
+| 「loader 拒绝同基名并存是缺陷」（曾立 SH-218） | **判错了，已撤卡**。USER 12-17 裁定的同基名互斥不变量，loader 报歧义是对的；拆分的正确形态是拆到**不同基名**（见 §2.7） |
 
 ## 7 未覆盖
 
@@ -258,6 +252,8 @@ if (nh > 1) return sem_error(..., "import '%s' is ambiguous: both %s and %s exis
 - **未验证拆分后循环依赖**在真实大件上的表现（只在 `SymRows` 小样本上验过）；
 - **未确定 `Symbols.trait.ct` 的具体内容**——需要逐 trait 判断哪些是多实现，
   `--by-target` 只给出「这个单元要拆」，不给出「拆哪些」；
-- 段 2/3 的 19 个拆分件未逐一做方案。
+- 段 2/3 的拆分件未逐一做方案；
+- **`.trait.ct` 的基名命名规则未定**：现有夹具用 `base` → `names`（按内容），
+  LANG-73 未规定；20 个拆分件各要起什么名，需要 ARCH 给口径。
 
 - 方案：DEV（2026-12-17，依 D-36；工具与实测数据可复跑）
