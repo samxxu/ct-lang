@@ -181,3 +181,36 @@ if (!p) ScratchNs::die("out of memory");    /* 会打印并 exit(1) */
 `rc` 正确为 1，失败消息机制已就位；剩余的是「某些失败路径不给原因」——
 这是一个独立的、需要更系统化的改动（把 `return -1` 全部换成带原因的形式），
 不适合在窗口外用零碎轮次推进。
+
+## 闭环（DEV，2026-12-17，锚点 `350bfd570`）
+
+**根因是我自己引入的**：上一条修 SH-155 时加的
+
+```c
+if (!res) return -1;          /* 返回 -1 却不设 errmsg */
+```
+
+正是这个 `(no detail)` 的来源。改成 `return self->dfail("out of memory resolving the field type")`。
+
+**强制 OOM 验证**（`350bfd570` 副本，两步构建）：
+
+```console
+$ ./tt/ct build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o tt/b
+ctc: writing the header of 'Vec' failed: out of memory resolving the field type
+ctc: out of memory resolving the field type
+$ echo $?
+1
+```
+
+**三件事同时成立**：
+1. `rc=1` —— 不再静默成功；
+2. 说出了**哪个单元**（`'Vec'`）；
+3. 说出了**什么原因**（`out of memory resolving the field type`）。
+
+**反向查的方法至此验证有效**：前几轮在「哪里 `return -1`」上正向搜，补了 6 处都不是；
+改为「先确认 `errmsg` 为空、`fail()` 未被调用，再从唯一未设消息的返回点收窄」，
+一步定位。
+
+**遗留**：`write_unit_header_body` 及其他位置的裸 `return -1` 仍有多处
+（本卡前面记录的那 5 处已补，其余未逐一检查）。那些路径在真实 OOM 下仍可能给出
+`(no detail)`。系统性替换是独立改动，不在本条继续。
