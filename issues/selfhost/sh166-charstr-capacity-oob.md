@@ -31,3 +31,44 @@ p.fill(65, 64);     /* 写入 64 字节到 4 字节栈缓冲 */
 - `fill`/`copy_from`/`move_from` 越界负例被拒绝/安全截断；
 - 正常使用不破坏；
 - 不改变 `Str`/`String` 语义。
+
+## 处置（DEV，2026-12-17）
+
+**已修**，锚点 `4a68d1009`。裁定见 battle `sh166-fill-api-shape`（采 A：加 `cap`）。
+
+**J-3 是本砍的关键证据，两席原先都漏了**：同一 trait 里 `transform_locale` 与
+`split_into` 这两个带 cap 的方法**都返回 `int`、超限返回 `-1`**；只有这三个是 `void` 且无 cap。
+**不是「API 不该存在」，是这三个签名与同 trait 其余部分不一致。**
+
+**改动**：
+
+```ct
+-int  copy_from(const char *src, int n);
+-int  move_from(const char *src, int n);
+-int  fill(int c, int n);
++int  copy_from(const char *src, int n, int cap);
++int  move_from(const char *src, int n, int cap);
++int  fill(int c, int n, int cap);
+```
+
+`-1` = 超限（`n > cap`）或 `cap <= 0` 或空指针；**不截断**。映射行与
+`lib/core/Str.shim.h` 同步；不动其余方法。
+
+**验收证据**：
+
+| 用例 | 结果 |
+| --- | --- |
+| `fill(65, 64, 4)` | `-1`，缓冲区未被写 |
+| `fill(65, 4, 4)` | `0`，写入正确 |
+| `copy_from("abcdefgh", 8, 4)` | `-1` |
+| ASan 全跑 | 零报告 |
+| `test/ast/p160_charstr.sh` | **12 passed, 0 failed**（新增 SH-166 用例） |
+
+**红证**：去掉 cap 检查 → ASan 报 `stack-buffer-overflow`；`p160_charstr.sh`
+从 12/0 变 11/1。恢复后 12/0。
+
+**顺带核实**：`CharStr` 现在所有接收 `char *` 并写入的方法**全部带 cap**，
+这三个是最后补齐的。
+
+**遗留（交 REQ）**：仓内零调用点，但这是公共 API 的签名变更，属破坏性变更。
+按版本规则应记一次 **MINOR**（项目已发布），本提交未动版本号——归属由 REQ 定。
