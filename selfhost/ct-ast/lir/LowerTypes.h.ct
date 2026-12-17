@@ -714,6 +714,7 @@ impl LowerSession {
     int i, depth, p, q, count, changed;
     char *buf;
     size_t cap, used;
+    int bail;
 
     if (!t || len < 2 || t[0] != '{' || t[len - 1] != '}') return t;
     if (!self->lw_spelling_struct_row( type, &s)) return t;
@@ -840,6 +841,7 @@ impl LowerSession {
     buf = (char *)malloc(cap);
     if (!buf) return 0;
     used = 0;
+    bail = 0;
     buf[used++] = '{';
     buf[used++] = ' ';
     for (i = 0; i < nitem; i++) {
@@ -854,14 +856,14 @@ impl LowerSession {
             if (eq < fs) {
                 de = eq;
                 while (de > s0 && (t[de - 1] == ' ' || t[de - 1] == '\t')) de--;
-                if (used + (size_t)(de - s0) + 3 >= cap) { free(buf); return 0; }
+                if (used + (size_t)(de - s0) + 3 >= cap) { bail = 1; break; }
                 memcpy(buf + used, t + s0, (size_t)(de - s0));
                 used += (size_t)(de - s0);
                 buf[used++] = ' ';
                 buf[used++] = '=';
                 buf[used++] = ' ';
             } else {
-                if (used + (size_t)(fs - s0) >= cap) { free(buf); return 0; }
+                if (used + (size_t)(fs - s0) >= cap) { bail = 1; break; }
                 memcpy(buf + used, t + s0, (size_t)(fs - s0));
                 used += (size_t)(fs - s0);
             }
@@ -871,28 +873,41 @@ impl LowerSession {
         if (litmode[i]) {
             const char *lit = "ct_str_alloc(";
             size_t ll = strlen(lit);
-            if (used + ll + (size_t)(e0 - fs) + 64 >= cap) { free(buf); return 0; }
+            size_t rem;
+            int sn;
+            /* SH-203: the snprintf repeats the literal, so the budget counts it
+               twice (+ the suffix); the snprintf return is checked so a
+               truncated write cannot push `used` past `cap`. */
+            if (used + ll + 2 * (size_t)(e0 - fs) + 32 >= cap) { bail = 1; break; }
             memcpy(buf + used, lit, ll);
             used += ll;
             memcpy(buf + used, t + fs, (size_t)(e0 - fs));
             used += (size_t)(e0 - fs);
-            used += (size_t)snprintf(buf + used, cap - used,
-                                     ", (int)(sizeof(%.*s) - 1))",
-                                     e0 - fs, t + fs);
+            rem = cap - used;
+            sn = snprintf(buf + used, rem,
+                          ", (int)(sizeof(%.*s) - 1))", e0 - fs, t + fs);
+            if (sn < 0 || (size_t)sn >= rem) { bail = 1; break; }
+            used += (size_t)sn;
         } else if (retmode[i] && kind) {
-            size_t pl = strlen(self->lw_own_prefix( s->fields[fi].type, kind)) + 10;
-            if (used + pl + (size_t)(e0 - fs) + 3 >= cap) { free(buf); return 0; }
-            used += (size_t)snprintf(buf + used, cap - used, "ct_%s_retain(&",
-                                     self->lw_own_prefix( s->fields[fi].type, kind));
+            size_t pl = strlen(self->lw_own_prefix( s->fields[fi].type, kind)) + 12;
+            size_t rem;
+            int sn;
+            if (used + pl + (size_t)(e0 - fs) + 2 >= cap) { bail = 1; break; }
+            rem = cap - used;
+            sn = snprintf(buf + used, rem, "ct_%s_retain(&",
+                          self->lw_own_prefix( s->fields[fi].type, kind));
+            if (sn < 0 || (size_t)sn >= rem) { bail = 1; break; }
+            used += (size_t)sn;
             memcpy(buf + used, t + fs, (size_t)(e0 - fs));
             used += (size_t)(e0 - fs);
             buf[used++] = ')';
         } else {
-            if (used + (size_t)(e0 - fs) >= cap) { free(buf); return 0; }
+            if (used + (size_t)(e0 - fs) >= cap) { bail = 1; break; }
             memcpy(buf + used, t + fs, (size_t)(e0 - fs));
             used += (size_t)(e0 - fs);
         }
     }
+    if (bail || used + 3 >= cap) { free(buf); return 0; }
     buf[used++] = ' ';
     buf[used++] = '}';
     buf[used] = 0;

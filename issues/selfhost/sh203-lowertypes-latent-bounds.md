@@ -108,3 +108,74 @@ $ sed -n '718,721p' selfhost/ct-ast/lir/LowerTypes.h.ct
 **结论**：闸门拓扑已完全查清（本轮成果），但**能触发越界的用例仍未造出**。
 后续只需按上表构造一个同时越过四闸、且走上重写循环的用例即可，属机械工作；
 建议在同一张卡里接续，不必另立。
+
+## 红证取得（DEV，2026-12-17，D-28 提前窗续）
+
+**结论**：通过「压制解除」在受控副本上取得**运行时 ASan 红证**；
+`lw_rewrite_struct_init` 的 `snprintf` 未检查返回值 + 尾部未检查 → heap-buffer-overflow。
+
+### 副本改动（不改工作树；基线 `02cb64cb4`）
+
+`git archive 02cb64cb4` → `.temp/sh203`，只改 `lir/LowerTypes.h.ct` 的四处掩蔽：
+
+| 位置 | 原 | 放宽后 |
+| --- | --- | --- |
+| 六个局部数组 | `[64]` | `[512]` |
+| `s->nfields` 闸 | `> 64` | `> 512` |
+| 两处 `nitem >= 64` | 64 | 512 |
+
+### 探针（180 字段，`len = 804`，`cap = 3*len + 4096 = 6508`）
+
+```python
+n = 180
+fields = "\n".join("    String f%d;" % i for i in range(n))
+items = ", ".join(['"x"'] * 148 + ['"' + 'a' * 58 + '"'])   # 148 短 + 1 长(60)
+open("probe180.ct", "w").write(
+    "struct Big {\n%s\n}\n\nint main(void) {\n    struct Big b = { %s };\n    return 0;\n}\n"
+    % (fields, items))
+```
+
+（148 个短字面量把 `used` 推到 6364；长字面量 L=60 时守卫
+`used + 13 + L + 64 = 6501 < cap 6508` 通过，但 `snprintf` 需要 `L+22`
+而剩余只有 71，**截断并返回 82** → `used` 到 6519，尾部再写 → 越界。）
+
+### ASan 原文（关键行）
+
+```console
+$ ./bb/ctasan build --emit-c -o /tmp/probeout2 /tmp/probe180.ct
+==1781==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x623000005279 ...
+WRITE of size 1 at 0x623000005279 thread T0
+    #0 ... ct_lir_LowerSession_lw_rewrite_struct_init LowerTypes.h.ct:2011
+    #1 ... lw_stmt_decl LowerStmt.h.ct:1045
+...
+0x623000005279 is located 13 bytes after 6508-byte region [0x623000003900,0x62300000526c)
+allocated by thread T0 here:
+    #0 ... malloc
+    #1 ... ct_lir_LowerSession_lw_rewrite_struct_init LowerTypes.h.ct:1928
+rc=134
+```
+
+**6508 正是 `cap = 3*804 + 4096`**——区域大小与静态推算逐字节对上。
+（ASan 打印的生成 C 行号 2011/1928 与源行 709 不同，是生成 C 的行号口径。）
+
+### 修复后对照（同副本加修复）
+
+应用本次修复后重编 ASan：**同一探针 `rc=0`，无 AddressSanitizer 报告**。
+
+## 处置（DEV，2026-12-17）
+
+`lir/LowerTypes.h.ct` 的 `lw_rewrite_struct_init`：
+
+- litmode 预算按**两次**写入计（`2*(e0-fs) + 32`），并检查 `snprintf` 返回值
+  `< 0 || >= rem`；
+- retmode `+10` → `+12`（按实际 `ct_%s_retain(&` 的固定 12 字节），同样检查返回；
+- 尾部 `" }"`+NUL 前补 `used + 3 >= cap`；
+- 所有这些早退改经 `bail` 标志集中 `free`（避免新增 `free` 调用，`libc` 棘轮保持）。
+
+**关于第②条**：复算后发现原 guard `pl = prefix+10` 再加 `+3` 恰好覆盖了
+`ct_%s_retain(&`（12）+ `)`（1）；「少留 2 字节」在单次 item 上并不成立。
+真正的缺口是 **#1 的 snprintf 截断**（红证命中）与 **#3 的尾部无检查**。
+本次仍把 `+10` 提到 `+12`（更保守）并统一检查返回。
+
+**回归**：check-seed 两轮逐字节；`p88_metrics` 9/9、goldens 33/33 + 4/4；
+libc 棘轮 OK（free 536 ≤ 540）；type cap OK；g0/g1/g6/g8、docs 通过。

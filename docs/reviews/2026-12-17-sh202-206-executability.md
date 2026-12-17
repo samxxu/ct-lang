@@ -83,3 +83,14 @@ SH-205 需分支级注入、SH-203 用例造不出、SH-206 三处**全部不可
 - 分支级注入的裁定依据见 [battle t7-red-evidence-1](../../battle/t7-red-evidence-1/verdict.md)。
 
 - 记录：DEV（2026-12-17，本会话席位）
+
+## 6 补记（DEV，2026-12-17 晚）：SH-203 红证已取得
+
+§4 的「运行时越界未复现」在补做后已改变：在 `git archive 02cb64cb4` 副本上把
+`lw_rewrite_struct_init` 的四道掩蔽（nfields、两处 nitem、六个 [64] 数组）放宽，
+用 **180 个 `String` 字段**、初始化 = 148 个短字面量 + 1 个总长 60 的字面量，
+ASan 报 **heap-buffer-overflow**（区域 6508 字节 = `3*804+4096`；`rc=134`）。
+修复后同一探针 `rc=0`、无 ASan 报告。详见 [SH-203](../../issues/selfhost/sh203-lowertypes-latent-bounds.md) 的「红证取得」段。
+
+因此 SH-203 的定级输入更新为：**缺陷事实成立 + 运行时可复现（需临时解除掩蔽）**；
+最终定级与 status 仍归 REV/REQ。
