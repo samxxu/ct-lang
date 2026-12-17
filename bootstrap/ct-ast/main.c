@@ -705,6 +705,9 @@ int main(int argc, char * * argv) {
     {
         int rc = ct_cli_ct_driver_run(argc, argv);
         ct_build_ct_module_free_flags();
+        if (((rc != 0) && (ct_diag_DiagStats_nsem() == 0)))         {
+            fprintf(stderr, "ctc: the run failed without a diagnostic (this is a compiler bug; ""rerun with a smaller input to narrow it down)\n");
+        }
         ct_diag_DiagCfg_reset_all();
         ct_source_ScratchNs_scratch_free_all();
         return rc;

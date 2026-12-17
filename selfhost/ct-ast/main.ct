@@ -221,6 +221,16 @@ int main(int argc, char **argv)
            S1a-0 C2l: the run-scoped path blocks (unit paths, output/map/model
            paths, emitter paths) are released together after the command. */
         build::ct_module_free_flags();
+        /* SH-155: a non-zero exit with no diagnostic is the one thing a user
+           cannot act on -- the compiler fails and says nothing. There are
+           ~2500 bare `return -1` sites in ct-ast and not all of them record a
+           reason, so the guarantee belongs at the exit rather than at each of
+           them: if the run failed and nothing was reported, say so.
+           `nsem()` counts reported semantic errors; a run that already printed
+           one is left alone. */
+        if (rc != 0 && diag::DiagStats::nsem() == 0)
+            fprintf(stderr, "ctc: the run failed without a diagnostic (this is a compiler bug; "
+                            "rerun with a smaller input to narrow it down)\n");
         diag::DiagCfg::reset_all();
         source::ScratchNs::scratch_free_all();
         return rc;
