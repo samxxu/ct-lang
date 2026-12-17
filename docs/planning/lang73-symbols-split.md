@@ -121,13 +121,31 @@ pub struct Scope {
 `Symbols.h.ct` 要调 `SymRows` 的方法，须显式 `import symbols::SymRows;`。
 这一条 §2 的切线里没提，**四个新单元每一个都要加**。
 
-**约束二：宏不跨单元。** `CAP_LIMIT` 原本定义在 `Symbols.h.ct:35`，拆走后新单元看不到它，
-第二轮自举才报错（首轮看不出来——这是**为什么必须跑两轮自举**的直接例证）。
-`symbols/Limits.h.ct:37` 里有一份同值定义，但 `SymRows` 并不 import 它，
-所以要么在新单元重定义，要么改成 import `Limits`——试验用了前者。
+**约束二：宏不跨单元（语言约束，非缺陷）。** `CAP_LIMIT` 原本定义在 `Symbols.h.ct:35`，
+拆走后新单元看不到它，第二轮自举才报错——这是**为什么必须跑两轮自举**的直接例证。
 
-**副产物**：`CAP_LIMIT` 在仓库里有两份相同值的定义（`Symbols.h.ct:35`、`Limits.h.ct:37`），
-是潜在的漂移点。不在 LANG-73 范围内，但值得登记。
+修法不是「import」，因为宏根本无法 import。正确做法是按 `tools/limits_sync.py` 的规矩：
+在新单元里**加一条镜像 `#define`**，值必须与权威 `symbols/Limits.h.ct:37` 一致，
+同步工具会校验。试验里补的就是这条镜像。
+
+**关于「两份定义」——不是漂移点，是设计。** 我一开始以为 `Symbols.h.ct:35` 与
+`Limits.h.ct:37` 各写一份是维护隐患，查了之后发现**恰恰相反**：
+
+- Ct 宏**不跨翻译单元**（每个 `.h.ct` 单独成 `.c`，生成的 header 只带类型），
+  所以一个 cap 被 N 个单元使用，就需要 N 份 `#define`；
+- `symbols/Limits.h.ct` 是**唯一权威**，其余全部是**镜像**；
+- `tools/limits_sync.py` 专门校验：每个镜像与权威一致、每个权威 cap 至少被镜像一次、
+  没有单元自造 cap、每个镜像确实被使用（未使用的算死拷贝）。
+
+实测：
+
+```console
+$ python3 tools/limits_sync.py --check
+limits_sync: 52 caps, 120 mirrors, 0 drift
+```
+
+**120 个镜像、零漂移、有工具兜着。** 我误判了一次，记在这里，因为「看起来像重复代码」
+和「语言约束下的必要重复 + 校验工具」是两回事——只看代码不看工具就会得出相反结论。
 
 ### 对 §2 切线的修正
 
