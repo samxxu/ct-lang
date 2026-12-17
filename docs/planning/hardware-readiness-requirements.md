@@ -162,7 +162,7 @@
 | A 项 | 探针 | 状态 |
 | --- | --- | --- |
 | A1 | `p1-dma` / `p1-debug` | ✅ |
-| **A2** | — | ❌ **未做**（需反汇编对照；「编译通过」不等于 A2 过） |
+| A2 | `p1-volatile` | ✅ 反汇编对照（含红证：去掉 volatile 后 Ct 少 3 条 str） |
 | A3 | `p1-isr` + `p1-stack` | ✅ |
 | A4 | `p1-dma` + `p1-faultinject` | ✅ |
 | A5 | `p1-mem` + `p1-stack` | ✅ |

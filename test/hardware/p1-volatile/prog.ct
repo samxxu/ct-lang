@@ -1,0 +1,39 @@
+/* REQ-HW-020 P1 / A2: a volatile object must keep every access -- same width,
+   same order, bits not merged -- and the disassembly must show it.
+
+   "It compiled" is not A2. An access the optimiser merges, widens or drops
+   compiles fine and only fails on the board, where the register ignores a
+   read-back or the LED never toggles. What A2 judges is the INSTRUCTIONS the
+   compiler emitted for the Ct source, compared against the hand-written C in
+   hand.c.
+
+   The object is a `volatile` global the Ct side owns (register traffic that
+   lives entirely inside a C shim would not exercise the compiler at all).
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+#include "board.h"
+#include "clock.h"
+
+/* The measured object. `volatile` is what A2 is about: every read and write in
+   the source must survive into the generated C and into the instructions. */
+static volatile unsigned int g_reg;
+
+/* Three accesses in a fixed order, one read-modify-write. Identical to the
+   sequence in hand.c so the two disassemblies are like-for-like. */
+int a2_sequence(unsigned int v)
+{
+    g_reg = v;                  /* 1. store word */
+    g_reg = g_reg | 0x100u;     /* 2. RMW: load, or bit 8, store */
+    g_reg = g_reg & ~1u;        /* 3. RMW: load, and-not bit 0, store */
+    return (int)(g_reg & 0xFFu); /* 4. load, masked */
+}
+
+int main(void)
+{
+    clock_init_168();
+    uart_puts("a2:boot\n");
+    a2_sequence(0x5A5A5A5Au);
+    uart_puts("a2:done\n");
+    return 0;
+}

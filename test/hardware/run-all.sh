@@ -21,7 +21,7 @@ shift 2>/dev/null || true
 [ -x "$ctast" ] || { echo "FAIL: not executable: $ctast" >&2; exit 1; }
 
 # probe:what it proves
-ALL="p0 p1-isr p1-dma p1-mem p1-abi p1-size p1-debug p1-rtos p1-stack p1-faultinject p1-timing"
+ALL="p0 p1-isr p1-dma p1-mem p1-abi p1-size p1-debug p1-rtos p1-stack p1-faultinject p1-timing p1-volatile"
 
 if [ "$#" -gt 0 ]; then
     probes="$*"
