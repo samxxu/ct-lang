@@ -1,0 +1,90 @@
+# `symbols/Symbols.h.ct` 拆分方案（LANG-73 段 1 最大件）
+
+> 中文 · 承接 [分类普查报告](lang73-census-report.md) §3/§4 的「段 1 风险点」
+> 普查判定：`mixed` · 17 个 trait 实现 · 52 个自有类型 · **4728 行**
+
+## 0 为什么单独出这一份
+
+普查发现段 1（叶子段，排期假设「先做、风险最低」）里有一块异常大的单元：
+
+| 单元 | 行数 | 占段 1 |
+| --- | --- | --- |
+| **`symbols/Symbols.h.ct`** | **4728** | **43.5%** |
+| `cli/Driver.h.ct`（段 1 第二大） | 1584 | 14.6% |
+| `diag/Diag.h.ct` | 1245 | 11.5% |
+
+段 1 共 13 个单元 10872 行，**一个文件占掉四成**。若不预先拆分，
+段 1 的「13 个小单元」实际是「12 个小单元 + 一个四千七百行的大块」。
+
+## 1 内部结构（可机械切分）
+
+92 个顶层声明。其中 **16 个 trait + 17 个 impl**，配对关系清楚：
+
+| trait | 实现者 | 说明 |
+| --- | --- | --- |
+| `TypeAliasOps` | `AliasExport` | 别名导出 |
+| `MethodSigOps` | `MethodSig` | 方法签名 |
+| `FieldRowOps` | `StructDef` / `StructTmpl` | **唯一一对多**：同一组操作被两个类型实现 |
+| `ScopeCoreOps` | `Scope` | 作用域 |
+| `DeclOps` | `ParseCtx` | 声明注册 |
+| `TypeOps` | `TypeTable` | 类型表 |
+| `NameOps` | `BareTable` | 名表 |
+| `TraitOps` | `AliasTable` | 别名表 |
+| `MethOps` | `ImportAliasTable` | 导入别名表 |
+| `StructOps` | `AdtTable` | ADT 表 |
+| `FnOps` | `FnRegistry` | 函数注册 |
+| `CNameOps` | `CNameTable` | C 名表 |
+| `TmplOps` | `TmplReg` | 模板注册 |
+| `InstOps` | `InstReg` | 实例注册 |
+| `ImplOps` | `ImplReg` | 实现注册 |
+| `AdtOps` | `AdtReg` | ADT 注册 |
+
+**规律**：除了 `MethodSigOps`（方法签名上的操作）与 `FieldRowOps`（行访问），
+其余 14 组都是「**一个注册表 / 表结构 + 一组操作**」。这个规律让拆分可以按组机械进行。
+
+## 2 建议的切线
+
+按「注册表族」切，每组 = 类型 + 它的 trait + 它的 impl：
+
+| 新单元 | 内容 | 规模估计 |
+| --- | --- | --- |
+| `SymbolsTypes.h.ct` | 全部纯数据类型（`SymRows` `TypeAlias` `FnParam` `FnParamSet` `Fn` `Var` `Closure` `MethAnn` `MethodSig` `Trait` `Field` …）及其固有 impl | 最大的一块，~1400 行 |
+| `SymbolsScopes.h.ct` | `Scope` `ScopeStack` `ParseCtx` + `ScopeCoreOps` + `DeclOps` 及其 impl | ~900 行 |
+| `SymbolsTables.h.ct` | `TypeTable` `BareTable` `AliasTable` `ImportAliasTable` `AdtTable` `FnRegistry` `CNameTable` + 对应 trait/impl | ~1500 行 |
+| `SymbolsRegistries.h.ct` | `TmplReg` `InstReg` `ImplReg` `AdtReg` + 对应 trait/impl | ~800 行 |
+| `Symbols.h.ct`（保留） | `Symbols` 主结构 + 汇总入口 | ~100 行 |
+
+**切线的依据**：现有文件里这四组的行号区间本来就基本连续
+（如 `TmplOps`/`InstOps`/`ImplOps`/`AdtOps` 集中在 3817–4382 行），
+说明作者写的时候就是按这个顺序组织的。按它切不需要重新组织代码。
+
+## 3 拆之前必须确认的三件事
+
+| # | 要确认什么 | 怎么确认 |
+| --- | --- | --- |
+| 1 | **循环依赖**：`Symbols` 主结构引用四组，四组是否反向引用 `Symbols`？ | 拆完编译；`ct build` 会直接报未解析 |
+| 2 | **私有类型的可见性**：`struct FnParam`（非 `pub`）跨单元是否可达 | 拆 `SymbolsTypes.h.ct` 时若被其它单元使用，需改 `pub` |
+| 3 | **三层准入**（符号数上限、依赖方向） | 本方案**未做**这套评估——那是 ARCH 的职责，不在本次普查范围 |
+
+## 4 与段划分的关系
+
+**方案 A（保守）**：段 1 照原计划开工，但**把 `Symbols.h.ct` 单独作为一段的子批量**，
+不与其余 12 个小单元混在一批。好处是不动排期，代价是段 1 的实际工期由它决定。
+
+**方案 B（激进）**：先拆 `Symbols.h.ct`（四个新单元），再按段 1 正常走。
+好处是段 1 真正变「叶子段」，代价是多出一批拆分工作，且拆分本身要过 check-all + seed。
+
+**建议 A**：拆分是在迁移过程中顺带完成的动作，先拆再迁等于把一个动作做两遍。
+但**开工前必须知道**段 1 的实际重心在这里——这正是本文件的目的。
+
+**最终由 REQ/ARCH 定**，本文件只提供切线与前置确认项。
+
+## 5 未覆盖
+
+- 未做三层准入评估（符号数、依赖方向）；
+- 未验证切分后是否存在循环依赖（要实际编译）；
+- 未估算拆分后各单元的编译时间变化；
+- `FieldRowOps` 一对多的情形（`StructDef` 与 `StructTmpl` 两个实现）拆到哪里需要单独决定——
+  两个 impl 在源文件里相距 406 行（587 与 993），不是相邻写的。
+
+- 方案：DEV（2026-12-17，依普查数据）
