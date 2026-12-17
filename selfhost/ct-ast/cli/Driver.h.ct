@@ -1062,6 +1062,19 @@ impl DriverOps for Driver {
                 *handled = 1;
                 return 0;
             }
+            if (strncmp(argv[i], "--emit-model-all", 16) == 0 && argv[i][16] == 0) {
+                if (i + 1 >= argc) {
+                    fprintf(stderr, "ctc: --emit-model-all needs an argument\n");
+                    return 1;
+                }
+                i++;
+                self->m->program.model_path = source::ScratchNs::scratch_dup(argv[i]);
+                self->m->program.have_model = 1;
+                self->m->opts.model_all = 1;
+                *pi = i;
+                *handled = 1;
+                return 0;
+            }
             if (strcmp(argv[i], "-o") == 0) {
                 if (i + 1 >= argc) {
                     fprintf(stderr, "ctc: -o needs an argument\n");
@@ -1512,7 +1525,8 @@ impl DriverOps for Driver {
         if (self->m->program.have_map && self->m->write_map(self->m->program.map_path, prog, -1) != 0) {
             return self->p->wire.sup->ps_report();
         }
-        if (self->m->program.have_model && self->m->write_model(self->m->program.model_path, prog) != 0) {
+        if (self->m->program.have_model && self->m->write_model(self->m->program.model_path,
+                self->m->opts.model_all ? -2 : prog) != 0) {
             return self->p->wire.sup->ps_report();
         }
         if (diag::DiagCfg::emit_all(self->m->opts.diag_json, 0) != 0) return 1;

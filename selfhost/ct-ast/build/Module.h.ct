@@ -3111,6 +3111,7 @@ impl ModuleOptionsOps for ModuleOptions {
         mm->program.have_model = 0;
         mm->opts.emit_c = 0;
         mm->opts.emit_layout = 0;
+        mm->opts.model_all = 0;
         mm->opts.lib_mode = 0;
         mm->opts.lib_root = -1;
         mm->opts.abi_mode = 0;
@@ -3437,6 +3438,17 @@ impl ModuleOptionsOps for ModuleOptions {
             r->i++;
             mm->program.model_path = program::BuildApiNs::prog_dup(argv[r->i]);
             mm->program.have_model = 1;
+            return 0;
+        }
+        if (strncmp(argv[r->i], "--emit-model-all", 16) == 0 && argv[r->i][16] == 0) {
+            if (r->i + 1 >= argc) {
+                fprintf(stderr, "ctc: --emit-model-all needs an argument\n");
+                { r->rc = 1; return -1; }
+            }
+            r->i++;
+            mm->program.model_path = program::BuildApiNs::prog_dup(argv[r->i]);
+            mm->program.have_model = 1;
+            mm->opts.model_all = 1;
             return 0;
         }
         if (strcmp(argv[r->i], "-o") == 0) {
@@ -4388,7 +4400,10 @@ impl ModuleLoadOps for ModuleLoad {
         if (mm->program.have_map && mm->write_map(mm->program.map_path, mm->program.unit_table.units[mm->opts.model_unit].prog, mm->opts.model_unit) != 0) {
             { r->rc = BndCfg::report(); return 1; }
         }
-        if (mm->program.have_model && mm->write_model(mm->program.model_path, mm->program.unit_table.units[mm->opts.model_unit].prog) != 0) {
+        if (mm->program.have_model
+            && mm->write_model(mm->program.model_path,
+                               mm->opts.model_all ? -2
+                               : mm->program.unit_table.units[mm->opts.model_unit].prog) != 0) {
             { r->rc = BndCfg::report(); return 1; }
         }
         return 0;

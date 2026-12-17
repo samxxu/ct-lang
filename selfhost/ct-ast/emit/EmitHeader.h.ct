@@ -509,6 +509,122 @@ pub int write_model( const char *dest, int prog){
         /* S8 closeout: the three sections are plan rows selected by the module
            layer; this writer no longer reads the symbol table or the AST. */
         nrows = lir::LModule::lmod_map_plan_count();
+        if (prog == -2) {
+            /* S1a draft: one document for every audited unit. This is a partial
+               D-070 v1: units / types / functions only (the other sections are
+               listed in `coverage.missing`). */
+            int u, nu, upfirst, ffirst;
+            nu = *self->view.nunits;
+            fputs("{\n  \"schema\": \"ct-audit/v1\",\n  \"schema_version\": 0,\n", f);
+            fputs("  \"draft\": true,\n  \"compiler\": \"ct v", f);
+            self->emit_json_str( f, self->env.version);
+            fputs("\",\n  \"coverage\": {\"missing\": [\"globals\", \"nodes\", \"imports\", \"locals\", \"calls\", \"features\"],\n", f);
+            fputs("    \"note\": \"S1a draft: units; types=struct/union/enum; functions=free; field visibility from the model\"},\n", f);
+            fputs("  \"units\": [", f);
+            upfirst = 1;
+            for (u = 0; u < nu; u++) {
+                struct Unit *un = &self->view.units[u];
+                const char *upath;
+                if (un->is_map) continue;
+                if (strncmp(un->path, "selfhost/ct-ast/", 16) != 0) continue;
+                upath = un->path;
+                if (!upfirst) fputc(',', f);
+                upfirst = 0;
+                fputs("{\n    \"path\": \"", f);
+                self->emit_json_str( f, upath);
+                fputs("\",\n    \"kind\": \"", f);
+                fputs(un->is_hdr ? "hct" : "ct", f);
+                fputs("\",\n    \"namespace\": \"", f);
+                self->emit_json_str( f, un->ns);
+                fputs("\",\n    \"types\": [", f);
+                first = 1;
+                for (i = 0; i < nrows; i++) {
+                    struct LMapRow *r = lir::LModule::lmod_map_plan_row(i);
+                    if (!r || r->unit != u) continue;
+                    if (r->kind != LMP_MSTRUCT && r->kind != LMP_MENUM) continue;
+                    if (!first) fputc(',', f);
+                    if (r->kind == LMP_MSTRUCT) {
+                        fputs("{\"kind\":\"", f);
+                        fputs(r->b ? "union" : "struct", f);
+                        fputs("\",\"name\":\"", f);
+                        self->emit_json_str( f, r->t1);
+                        fputs("\",\"file\":\"", f);
+                        self->emit_json_str( f, upath);
+                        fprintf(f, "\",\"line\":%d,\"fields\":[", r->line);
+                        ffirst = 1;
+                        for (j = 0; j < nrows; j++) {
+                            struct LMapRow *c = lir::LModule::lmod_map_plan_row(j);
+                            if (!c || c->kind != LMP_MSTRUCT_FIELD || c->parent != i) continue;
+                            if (!ffirst) fputc(',', f);
+                            ffirst = 0;
+                            fputs("{\"name\":\"", f);
+                            self->emit_json_str( f, c->t1);
+                            fputs("\",\"type\":\"", f);
+                            self->emit_json_str( f, c->t2);
+                            fputs("\",\"visibility\":\"", f);
+                            self->emit_json_str( f, c->t3[0] ? c->t3 : "unknown");
+                            fputs("\",\"loc\":{\"file\":\"", f);
+                            self->emit_json_str( f, upath);
+                            fprintf(f, "\",\"line\":%d,\"col\":%d}}", c->a, c->b);
+                        }
+                        fputs("]}", f);
+                    } else {
+                        fputs("{\"kind\":\"enum\",\"name\":\"", f);
+                        self->emit_json_str( f, r->t1);
+                        fputs("\",\"file\":\"", f);
+                        self->emit_json_str( f, upath);
+                        fprintf(f, "\",\"line\":%d,\"members\":[", r->line);
+                        ffirst = 1;
+                        for (j = 0; j < nrows; j++) {
+                            struct LMapRow *c = lir::LModule::lmod_map_plan_row(j);
+                            if (!c || c->kind != LMP_MENUM_M || c->parent != i) continue;
+                            if (!ffirst) fputc(',', f);
+                            ffirst = 0;
+                            fputs("{\"name\":\"", f);
+                            self->emit_json_str( f, c->t1);
+                            fprintf(f, "\",\"value\":%d}", c->a);
+                        }
+                        fputs("]}", f);
+                    }
+                    first = 0;
+                }
+                fputs("],\n    \"functions\": [", f);
+                first = 1;
+                for (i = 0; i < nrows; i++) {
+                    struct LMapRow *r = lir::LModule::lmod_map_plan_row(i);
+                    if (!r || r->unit != u || r->kind != LMP_MFUNC) continue;
+                    if (!first) fputc(',', f);
+                    fputs("{\"name\":\"", f);
+                    self->emit_json_str( f, r->t1);
+                    fputs("\",\"cname\":\"", f);
+                    self->emit_json_str( f, r->t2);
+                    fputs("\",\"visibility\":\"", f);
+                    self->emit_json_str( f, r->t4[0] ? r->t4 : "unknown");
+                    fputs("\",\"returns\":\"", f);
+                    self->emit_json_str( f, r->t3);
+                    fputs("\",\"file\":\"", f);
+                    self->emit_json_str( f, upath);
+                    fprintf(f, "\",\"line\":%d,\"params\":[", r->line);
+                    ffirst = 1;
+                    for (j = 0; j < nrows; j++) {
+                        struct LMapRow *c = lir::LModule::lmod_map_plan_row(j);
+                        if (!c || c->kind != LMP_MFUNC_PARAM || c->parent != i) continue;
+                        if (!ffirst) fputc(',', f);
+                        ffirst = 0;
+                        fputs("{\"type\":\"", f);
+                        self->emit_json_str( f, c->t1);
+                        fputs("\"}", f);
+                    }
+                    fputs("]}", f);
+                    first = 0;
+                }
+                fputs("]\n    }", f);
+            }
+            fputs("\n  ]\n}\n", f);
+            if (f != stdout && fclose(f) != 0) return self->fail("cannot write the model");
+            return 0;
+        }
+        nrows = lir::LModule::lmod_map_plan_count();
         fputs("{\n  \"schema\": \"ct.model\",\n  \"schema_version\": 1,\n", f);
         fputs("  \"compiler\": \"ct v", f);
         self->emit_json_str( f, self->env.version);

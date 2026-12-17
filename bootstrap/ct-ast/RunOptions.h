@@ -561,6 +561,7 @@ struct program_RunOptions {
     int lib_mode;
     int lib_root;
     int model_unit;
+    int model_all;
     int abi_mode;
     int abi_src_written;
     int abi_exports[256];

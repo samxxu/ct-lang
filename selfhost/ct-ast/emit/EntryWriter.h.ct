@@ -2031,6 +2031,78 @@ impl EntryPlanOps for EntryWriter {
         int n, i, j, si, bi, bn, skip, parent;
 
         lir::LModule::lmod_map_plan_reset();
+        if (prog == -2) {
+            /* S1a draft: one plan for every audited unit. Rows carry the unit
+               index so the writer can group their facts per unit. */
+            int u, nu, p, fi;
+            nu = self->program->unit_table.nunits;
+            for (u = 0; u < nu; u++) {
+                if (self->program->unit_table.units[u].is_map) continue;
+                if (strncmp(self->program->unit_table.units[u].path, "selfhost/ct-ast/", 16) != 0) continue;
+                p = self->program->unit_table.units[u].prog;
+                for (n = (p >= 0) ? (*self->arena->node(p)).a : -1; n >= 0;
+                     n = (*self->arena->node(n)).next) {
+                    int k = (*self->arena->node(n)).kind;
+                    if (k != N_STRUCT && k != N_UNION) continue;
+                    parent = lir::LModule::lmod_map_plan_count();
+                    if (EntryMap::map_plan_add(LMP_MSTRUCT, u, -1, (*self->arena->node(n)).line,
+                                        0, k == N_UNION,
+                                        (*self->arena->node(n)).text2, 0, 0, 0, 0) != 0)
+                        return 1;
+                    {
+                        struct AdtTable *w11_adt_633 = self->sym->adt();
+                        si = w11_adt_633->find_struct((*self->arena->node(n)).text2);
+                        if (si >= 0)
+                            for (i = 0; i < w11_adt_633->struct_at(si)->nfields; i++)
+                                if (EntryMap::map_plan_add(LMP_MSTRUCT_FIELD, u, parent, 0,
+                                                    w11_adt_633->struct_field_at(si, i)->line,
+                                                    w11_adt_633->struct_field_at(si, i)->col,
+                                                    w11_adt_633->struct_field_at(si, i)->name,
+                                                    w11_adt_633->struct_field_at(si, i)->type,
+                                                    w11_adt_633->struct_field_at(si, i)->is_pub ? "pub" : "private", 0, 0) != 0)
+                                    return 1;
+                    }
+                }
+                for (n = (p >= 0) ? (*self->arena->node(p)).a : -1; n >= 0;
+                     n = (*self->arena->node(n)).next) {
+                    int m;
+                    if ((*self->arena->node(n)).kind != N_ENUM) continue;
+                    if ((*self->arena->node(n)).aux & 2) continue;
+                    parent = lir::LModule::lmod_map_plan_count();
+                    if (EntryMap::map_plan_add(LMP_MENUM, u, -1, (*self->arena->node(n)).line,
+                                        0, 0, (*self->arena->node(n)).text, 0, 0, 0, 0) != 0)
+                        return 1;
+                    for (m = (*self->arena->node(n)).a, i = 0; m >= 0;
+                         m = (*self->arena->node(m)).next, i++) {
+                        int val = 0;
+                        if ((*self->arena->node(m)).a >= 0
+                            && (*self->arena->node((*self->arena->node(m)).a)).kind == N_NUM)
+                            val = (int)(*self->arena->node((*self->arena->node(m)).a)).num;
+                        if (EntryMap::map_plan_add(LMP_MENUM_M, u, parent, 0, val, 0,
+                                            (*self->arena->node(m)).text2, 0, 0, 0, 0) != 0)
+                            return 1;
+                    }
+                }
+                for (fi = self->program->unit_table.units[u].fn_start;
+                     fi < self->program->unit_table.units[u].fn_end; fi++) {
+                    struct FnRegistry *w11_fns_171 = self->sym->fns();
+                    if (fi < 0 || fi >= w11_fns_171->nfunc) continue;
+                    parent = lir::LModule::lmod_map_plan_count();
+                    if (EntryMap::map_plan_add(LMP_MFUNC, u, -1, w11_fns_171->fn_at(fi)->line,
+                                        0, 0, w11_fns_171->fn_at(fi)->name,
+                                        w11_fns_171->fn_at(fi)->cname,
+                                        w11_fns_171->fn_at(fi)->ret,
+                                        w11_fns_171->fn_at(fi)->is_pub ? "pub" : "private", 0) != 0)
+                        return 1;
+                    for (j = 0; j < w11_fns_171->fn_at(fi)->nparams; j++)
+                        if (EntryMap::map_plan_add(LMP_MFUNC_PARAM, u, parent, 0, 0, 0,
+                                            w11_fns_171->fn_ptype(fi, j), 0, 0, 0, 0) != 0)
+                            return 1;
+                }
+            }
+            return 0;
+        }
+        lir::LModule::lmod_map_plan_reset();
         for (n = (prog >= 0) ? (*self->arena->node(prog)).a : -1; n >= 0;
              n = (*self->arena->node(n)).next) {
             int k = (*self->arena->node(n)).kind;

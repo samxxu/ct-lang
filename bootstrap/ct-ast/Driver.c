@@ -1473,6 +1473,19 @@ static int ct_cli_Driver_cli_DriverOps_parse_tail_arg(void *self, int argc, char
         (*handled) = 1;
         return 0;
     }
+    if (((strncmp(argv[i], "--emit-model-all", 16) == 0) && (argv[i][16] == 0)))     {
+        if ((i + 1) >= argc)         {
+            fprintf(stderr, "ctc: --emit-model-all needs an argument\n");
+            return 1;
+        }
+        i++;
+        _self->m->program.model_path = ct_source_ScratchNs_scratch_dup(argv[i]);
+        _self->m->program.have_model = 1;
+        _self->m->opts.model_all = 1;
+        (*pi) = i;
+        (*handled) = 1;
+        return 0;
+    }
     if (strcmp(argv[i], "-o") == 0)     {
         if ((i + 1) >= argc)         {
             fprintf(stderr, "ctc: -o needs an argument\n");
@@ -1499,7 +1512,7 @@ static int ct_cli_Driver_cli_DriverOps_parse_tail_arg(void *self, int argc, char
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Driver.h.ct:1081 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1094 */
 static int ct_cli_Driver_cli_DriverOps_resolve_input(void *self, struct cli_Command * cmd) {
     struct cli_Driver *_self = self;
     const char * in;
@@ -1531,7 +1544,7 @@ static int ct_cli_Driver_cli_DriverOps_resolve_input(void *self, struct cli_Comm
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Driver.h.ct:1119 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1132 */
 static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Command * cmd) {
     struct cli_Driver *_self = self;
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
@@ -1759,7 +1772,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Driver.h.ct:1367 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1380 */
 static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd) {
     struct cli_Driver *_self = self;
     const char * in;
@@ -1857,7 +1870,7 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
     if ((_self->m->program.have_map && (_self->m->__build_moduleops_vptr->write_map(_self->m, _self->m->program.map_path, prog, (-1)) != 0)))     {
         return ct_grammar_ParseSupport_ps_report(_self->p->wire.sup);
     }
-    if ((_self->m->program.have_model && (_self->m->__build_moduleops_vptr->write_model(_self->m, _self->m->program.model_path, prog) != 0)))     {
+    if ((_self->m->program.have_model && (_self->m->__build_moduleops_vptr->write_model(_self->m, _self->m->program.model_path, (_self->m->opts.model_all ? (-2) : prog)) != 0)))     {
         return ct_grammar_ParseSupport_ps_report(_self->p->wire.sup);
     }
     if (ct_diag_DiagCfg_emit_all(_self->m->opts.diag_json, 0) != 0)     {
@@ -1885,7 +1898,7 @@ static const struct cli_DriverOps_vtbl ct_cli_Driver_cli_DriverOps_vtable __attr
 static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     return ct_emit_LirPrinter_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1557 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1571 */
 void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     cli_g_driver.arena = (struct ast_Arena *)(arena);
     cli_g_driver.lex = (struct lex_Lexer *)(lex);
@@ -1896,7 +1909,7 @@ void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, voi
     cli_g_driver.p = (struct grammar_Parser *)(p);
     cli_g_driver.version = version;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1571 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1585 */
 int ct_cli_ct_driver_run(int argc, char * * argv) {
     return cli_g_driver.__cli_driverops_vptr->run(&cli_g_driver, argc, argv);
 }

@@ -1162,6 +1162,153 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     }
     path = _self->env.path;
     nrows = ct_lir_LModule_lmod_map_plan_count();
+    if (prog == (-2))     {
+        int u;
+        int nu;
+        int upfirst;
+        int ffirst;
+        nu = (*_self->view.nunits);
+        fputs("{\n  \"schema\": \"ct-audit/v1\",\n  \"schema_version\": 0,\n", f);
+        fputs("  \"draft\": true,\n  \"compiler\": \"ct v", f);
+        ct_emit_Emitter_emit_json_str(_self, f, _self->env.version);
+        fputs("\",\n  \"coverage\": {\"missing\": [\"globals\", \"nodes\", \"imports\", \"locals\", \"calls\", \"features\"],\n", f);
+        fputs("    \"note\": \"S1a draft: units; types=struct/union/enum; functions=free; field visibility from the model\"},\n", f);
+        fputs("  \"units\": [", f);
+        upfirst = 1;
+        for (u = 0; u < nu; u++)         {
+            struct program_Unit * un = (&_self->view.units[u]);
+            const char * upath;
+            if (un->is_map)             {
+                continue;
+            }
+            if (strncmp(un->path, "selfhost/ct-ast/", 16) != 0)             {
+                continue;
+            }
+            upath = un->path;
+            if ((!upfirst))             {
+                fputc(',', f);
+            }
+            upfirst = 0;
+            fputs("{\n    \"path\": \"", f);
+            ct_emit_Emitter_emit_json_str(_self, f, upath);
+            fputs("\",\n    \"kind\": \"", f);
+            fputs((un->is_hdr ? "hct" : "ct"), f);
+            fputs("\",\n    \"namespace\": \"", f);
+            ct_emit_Emitter_emit_json_str(_self, f, un->ns);
+            fputs("\",\n    \"types\": [", f);
+            first = 1;
+            for (i = 0; i < nrows; i++)             {
+                struct lir_LMapRow * r = ct_lir_LModule_lmod_map_plan_row(i);
+                if (((!r) || (r->unit != u)))                 {
+                    continue;
+                }
+                if (((r->kind != LMP_MSTRUCT) && (r->kind != LMP_MENUM)))                 {
+                    continue;
+                }
+                if ((!first))                 {
+                    fputc(',', f);
+                }
+                if (r->kind == LMP_MSTRUCT)                 {
+                    fputs("{\"kind\":\"", f);
+                    fputs((r->b ? "union" : "struct"), f);
+                    fputs("\",\"name\":\"", f);
+                    ct_emit_Emitter_emit_json_str(_self, f, r->t1);
+                    fputs("\",\"file\":\"", f);
+                    ct_emit_Emitter_emit_json_str(_self, f, upath);
+                    fprintf(f, "\",\"line\":%d,\"fields\":[", r->line);
+                    ffirst = 1;
+                    for (j = 0; j < nrows; j++)                     {
+                        struct lir_LMapRow * c = ct_lir_LModule_lmod_map_plan_row(j);
+                        if ((((!c) || (c->kind != LMP_MSTRUCT_FIELD)) || (c->parent != i)))                         {
+                            continue;
+                        }
+                        if ((!ffirst))                         {
+                            fputc(',', f);
+                        }
+                        ffirst = 0;
+                        fputs("{\"name\":\"", f);
+                        ct_emit_Emitter_emit_json_str(_self, f, c->t1);
+                        fputs("\",\"type\":\"", f);
+                        ct_emit_Emitter_emit_json_str(_self, f, c->t2);
+                        fputs("\",\"visibility\":\"", f);
+                        ct_emit_Emitter_emit_json_str(_self, f, (c->t3[0] ? c->t3 : "unknown"));
+                        fputs("\",\"loc\":{\"file\":\"", f);
+                        ct_emit_Emitter_emit_json_str(_self, f, upath);
+                        fprintf(f, "\",\"line\":%d,\"col\":%d}}", c->a, c->b);
+                    }
+                    fputs("]}", f);
+                }
+                else                 {
+                    fputs("{\"kind\":\"enum\",\"name\":\"", f);
+                    ct_emit_Emitter_emit_json_str(_self, f, r->t1);
+                    fputs("\",\"file\":\"", f);
+                    ct_emit_Emitter_emit_json_str(_self, f, upath);
+                    fprintf(f, "\",\"line\":%d,\"members\":[", r->line);
+                    ffirst = 1;
+                    for (j = 0; j < nrows; j++)                     {
+                        struct lir_LMapRow * c = ct_lir_LModule_lmod_map_plan_row(j);
+                        if ((((!c) || (c->kind != LMP_MENUM_M)) || (c->parent != i)))                         {
+                            continue;
+                        }
+                        if ((!ffirst))                         {
+                            fputc(',', f);
+                        }
+                        ffirst = 0;
+                        fputs("{\"name\":\"", f);
+                        ct_emit_Emitter_emit_json_str(_self, f, c->t1);
+                        fprintf(f, "\",\"value\":%d}", c->a);
+                    }
+                    fputs("]}", f);
+                }
+                first = 0;
+            }
+            fputs("],\n    \"functions\": [", f);
+            first = 1;
+            for (i = 0; i < nrows; i++)             {
+                struct lir_LMapRow * r = ct_lir_LModule_lmod_map_plan_row(i);
+                if ((((!r) || (r->unit != u)) || (r->kind != LMP_MFUNC)))                 {
+                    continue;
+                }
+                if ((!first))                 {
+                    fputc(',', f);
+                }
+                fputs("{\"name\":\"", f);
+                ct_emit_Emitter_emit_json_str(_self, f, r->t1);
+                fputs("\",\"cname\":\"", f);
+                ct_emit_Emitter_emit_json_str(_self, f, r->t2);
+                fputs("\",\"visibility\":\"", f);
+                ct_emit_Emitter_emit_json_str(_self, f, (r->t4[0] ? r->t4 : "unknown"));
+                fputs("\",\"returns\":\"", f);
+                ct_emit_Emitter_emit_json_str(_self, f, r->t3);
+                fputs("\",\"file\":\"", f);
+                ct_emit_Emitter_emit_json_str(_self, f, upath);
+                fprintf(f, "\",\"line\":%d,\"params\":[", r->line);
+                ffirst = 1;
+                for (j = 0; j < nrows; j++)                 {
+                    struct lir_LMapRow * c = ct_lir_LModule_lmod_map_plan_row(j);
+                    if ((((!c) || (c->kind != LMP_MFUNC_PARAM)) || (c->parent != i)))                     {
+                        continue;
+                    }
+                    if ((!ffirst))                     {
+                        fputc(',', f);
+                    }
+                    ffirst = 0;
+                    fputs("{\"type\":\"", f);
+                    ct_emit_Emitter_emit_json_str(_self, f, c->t1);
+                    fputs("\"}", f);
+                }
+                fputs("]}", f);
+                first = 0;
+            }
+            fputs("]\n    }", f);
+        }
+        fputs("\n  ]\n}\n", f);
+        if (((f != stdout) && (fclose(f) != 0)))         {
+            return _self->__emit_emitops_vptr->fail(_self, "cannot write the model");
+        }
+        return 0;
+    }
+    nrows = ct_lir_LModule_lmod_map_plan_count();
     fputs("{\n  \"schema\": \"ct.model\",\n  \"schema_version\": 1,\n", f);
     fputs("  \"compiler\": \"ct v", f);
     ct_emit_Emitter_emit_json_str(_self, f, _self->env.version);
@@ -1280,7 +1427,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:605 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:721 */
 int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int prog, int u) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {
@@ -1530,7 +1677,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:808 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:924 */
 int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -1873,7 +2020,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1027 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1143 */
 int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -2094,7 +2241,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1180 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1296 */
 int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {

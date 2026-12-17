@@ -2691,6 +2691,82 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
     int skip;
     int parent;
     ct_lir_LModule_lmod_map_plan_reset();
+    if (prog == (-2))     {
+        int u;
+        int nu;
+        int p;
+        int fi;
+        nu = _self->program->unit_table.nunits;
+        for (u = 0; u < nu; u++)         {
+            if (_self->program->unit_table.units[u].is_map)             {
+                continue;
+            }
+            if (strncmp(_self->program->unit_table.units[u].path, "selfhost/ct-ast/", 16) != 0)             {
+                continue;
+            }
+            p = _self->program->unit_table.units[u].prog;
+            for (n = ((p >= 0) ? (*ct_ast_Arena_node(_self->arena, p)).a : (-1)); n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)             {
+                int k = (*ct_ast_Arena_node(_self->arena, n)).kind;
+                if (((k != N_STRUCT) && (k != N_UNION)))                 {
+                    continue;
+                }
+                parent = ct_lir_LModule_lmod_map_plan_count();
+                if (ct_emit_EntryMap_map_plan_add(LMP_MSTRUCT, u, (-1), (*ct_ast_Arena_node(_self->arena, n)).line, 0, (k == N_UNION), (*ct_ast_Arena_node(_self->arena, n)).text2, 0, 0, 0, 0) != 0)                 {
+                    return 1;
+                }
+                {
+                    struct symbols_AdtTable * w11_adt_633 = ct_symbols_Symbols_adt(_self->sym);
+                    si = w11_adt_633->__symbols_structops_vptr->find_struct(w11_adt_633, (*ct_ast_Arena_node(_self->arena, n)).text2);
+                    if (si >= 0)                     {
+                        for (i = 0; i < w11_adt_633->__symbols_structops_vptr->struct_at(w11_adt_633, si)->nfields; i++)                         {
+                            if (ct_emit_EntryMap_map_plan_add(LMP_MSTRUCT_FIELD, u, parent, 0, w11_adt_633->__symbols_structops_vptr->struct_field_at(w11_adt_633, si, i)->line, w11_adt_633->__symbols_structops_vptr->struct_field_at(w11_adt_633, si, i)->col, w11_adt_633->__symbols_structops_vptr->struct_field_at(w11_adt_633, si, i)->name, w11_adt_633->__symbols_structops_vptr->struct_field_at(w11_adt_633, si, i)->type, (w11_adt_633->__symbols_structops_vptr->struct_field_at(w11_adt_633, si, i)->is_pub ? "pub" : "private"), 0, 0) != 0)                             {
+                                return 1;
+                            }
+                        }
+                    }
+                }
+            }
+            for (n = ((p >= 0) ? (*ct_ast_Arena_node(_self->arena, p)).a : (-1)); n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)             {
+                int m;
+                if ((*ct_ast_Arena_node(_self->arena, n)).kind != N_ENUM)                 {
+                    continue;
+                }
+                if (((*ct_ast_Arena_node(_self->arena, n)).aux & 2))                 {
+                    continue;
+                }
+                parent = ct_lir_LModule_lmod_map_plan_count();
+                if (ct_emit_EntryMap_map_plan_add(LMP_MENUM, u, (-1), (*ct_ast_Arena_node(_self->arena, n)).line, 0, 0, (*ct_ast_Arena_node(_self->arena, n)).text, 0, 0, 0, 0) != 0)                 {
+                    return 1;
+                }
+                for ((m = (*ct_ast_Arena_node(_self->arena, n)).a, i = 0); m >= 0; (m = (*ct_ast_Arena_node(_self->arena, m)).next, i++))                 {
+                    int val = 0;
+                    if ((((*ct_ast_Arena_node(_self->arena, m)).a >= 0) && ((*ct_ast_Arena_node(_self->arena, (*ct_ast_Arena_node(_self->arena, m)).a)).kind == N_NUM)))                     {
+                        val = (int)((*ct_ast_Arena_node(_self->arena, (*ct_ast_Arena_node(_self->arena, m)).a)).num);
+                    }
+                    if (ct_emit_EntryMap_map_plan_add(LMP_MENUM_M, u, parent, 0, val, 0, (*ct_ast_Arena_node(_self->arena, m)).text2, 0, 0, 0, 0) != 0)                     {
+                        return 1;
+                    }
+                }
+            }
+            for (fi = _self->program->unit_table.units[u].fn_start; fi < _self->program->unit_table.units[u].fn_end; fi++)             {
+                struct symbols_FnRegistry * w11_fns_171 = ct_symbols_Symbols_fns(_self->sym);
+                if (((fi < 0) || (fi >= w11_fns_171->nfunc)))                 {
+                    continue;
+                }
+                parent = ct_lir_LModule_lmod_map_plan_count();
+                if (ct_emit_EntryMap_map_plan_add(LMP_MFUNC, u, (-1), w11_fns_171->__symbols_fnops_vptr->fn_at(w11_fns_171, fi)->line, 0, 0, w11_fns_171->__symbols_fnops_vptr->fn_at(w11_fns_171, fi)->name, w11_fns_171->__symbols_fnops_vptr->fn_at(w11_fns_171, fi)->cname, w11_fns_171->__symbols_fnops_vptr->fn_at(w11_fns_171, fi)->ret, (w11_fns_171->__symbols_fnops_vptr->fn_at(w11_fns_171, fi)->is_pub ? "pub" : "private"), 0) != 0)                 {
+                    return 1;
+                }
+                for (j = 0; j < w11_fns_171->__symbols_fnops_vptr->fn_at(w11_fns_171, fi)->nparams; j++)                 {
+                    if (ct_emit_EntryMap_map_plan_add(LMP_MFUNC_PARAM, u, parent, 0, 0, 0, w11_fns_171->__symbols_fnops_vptr->fn_ptype(w11_fns_171, fi, j), 0, 0, 0, 0) != 0)                     {
+                        return 1;
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+    ct_lir_LModule_lmod_map_plan_reset();
     for (n = ((prog >= 0) ? (*ct_ast_Arena_node(_self->arena, prog)).a : (-1)); n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)     {
         int k = (*ct_ast_Arena_node(_self->arena, n)).kind;
         if (((k != N_STRUCT) && (k != N_UNION)))         {
@@ -2785,7 +2861,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:2121 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:2193 */
 static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_abi(void *self) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -2810,7 +2886,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_abi(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:2151 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:2223 */
 static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *self, int unit) {
     struct emit_EntryWriter *_self = self;
     const char * * seen;
@@ -2952,7 +3028,7 @@ const struct emit_EntryPlanOps_vtbl ct_emit_EntryWriter_emit_EntryPlanOps_vtable
     .ct_spell_plan_add_mappro = ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro
 };
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:2267 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:2339 */
 static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *self, int unit, int is_header) {
     struct emit_EntryWriter *_self = self;
     int i;

@@ -1,0 +1,61 @@
+#!/bin/sh
+# S1a: --emit-model-all produces one draft audit document for the loaded units.
+#
+# A small root (NodeRef.h.ct) keeps the test fast; the full 131-unit run is the
+# S1 acceptance run itself.  The document must be JSON, claim the draft schema,
+# list the missing D-070 sections, and include only selfhost/ct-ast units; a
+# missing input must fail without leaving a half-written document.
+#
+# Usage: sh test/audit/ct_audit_all.sh <ct-ast>
+set -u
+root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
+ct="${1:-}"
+[ -x "$ct" ] || { echo "usage: ct_audit_all.sh <ct-ast>" >&2; exit 1; }
+work=$(mktemp -d "${TMPDIR:-/tmp}/ctauditall.XXXXXX") || exit 1
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+pass=0; fail=0
+ok()  { pass=$((pass+1)); echo "ok   $1"; }
+bad() { fail=$((fail+1)); echo "FAIL ct_audit_all: $1" >&2; }
+
+mkdir -p "$work/o"
+if CT_CORE_DIR="$root/lib/core" TMPDIR="$work" "$ct" build --emit-c \
+    --emit-model-all "$work/a.json" -o "$work/o" -I selfhost/ct-ast \
+    --ns-root selfhost/ct-ast selfhost/ct-ast/ast/NodeRef.h.ct \
+    >"$work/build.log" 2>&1; then
+    if python3 - "$work/a.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+assert d["schema"] == "ct-audit/v1", d.get("schema")
+assert d["schema_version"] == 0, d.get("schema_version")
+assert d["draft"] is True
+missing = set(d["coverage"]["missing"])
+assert {"globals", "nodes", "imports", "locals", "calls", "features"} <= missing, missing
+units = {u["path"]: u for u in d["units"]}
+assert "selfhost/ct-ast/ast/NodeRef.h.ct" in units, list(units)
+assert all(p.startswith("selfhost/ct-ast/") for p in units), list(units)
+u = units["selfhost/ct-ast/ast/NodeRef.h.ct"]
+assert u["kind"] == "hct" and u["namespace"] == "ast"
+t = next(x for x in u["types"] if x["name"].endswith("NodeRef"))
+assert [f["name"] for f in t["fields"]] == ["arena", "index"], t["fields"]
+assert all(f["visibility"] in ("pub", "private") for f in t["fields"])
+assert all(f["loc"]["file"] == "selfhost/ct-ast/ast/NodeRef.h.ct" for f in t["fields"])
+PY
+    then ok "draft envelope, coverage, units, field visibility"; else bad "draft audit shape"; fi
+else
+    bad "the all-model build failed: $(tail -3 "$work/build.log")"
+fi
+
+rm -f "$work/bad.json"
+if CT_CORE_DIR="$root/lib/core" TMPDIR="$work" "$ct" build --emit-c \
+    --emit-model-all "$work/bad.json" -o "$work/o" -I selfhost/ct-ast \
+    --ns-root selfhost/ct-ast selfhost/ct-ast/does-not-exist.ct \
+    >"$work/bad.log" 2>&1; then
+    bad "a missing input was accepted"
+elif [ -e "$work/bad.json" ]; then
+    bad "a failed run left a half-written document"
+else
+    ok "a missing input: rc=1, no document"
+fi
+
+echo "ct_audit_all: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]
