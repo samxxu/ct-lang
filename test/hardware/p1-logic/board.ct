@@ -1,0 +1,36 @@
+/* A9, target half: drive the SAME protocol machine on the board.
+
+   The transcript must byte-match what `host_check.ct` prints. That is the whole
+   point of A9's first half: one unit of logic, two backends, identical output.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+import p1_logic::proto;
+
+#include "board.h"
+#include "clock.h"
+
+int main(void)
+{
+    struct LineReader lr;
+    struct Step st;
+    const char *in;
+    int i;
+
+    clock_init_168();
+    lr.init();
+    in = "abc\nxy\n\n";
+    for (i = 0; in[i] != 0; i++) {
+        if (lr.feed(in[i], &st) == 1) {
+            uart_puts("R ");
+            uart_puts(st.line);
+            uart_puts("\n");
+        } else {
+            uart_puts("F\n");
+        }
+    }
+    uart_puts("SEEK ");
+    uart_putu((unsigned int)lr.seen_count());
+    uart_puts("\n");
+    return 0;
+}

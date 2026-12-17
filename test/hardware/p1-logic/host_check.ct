@@ -1,0 +1,29 @@
+/* A9, host half: drive the shared protocol machine on the host.
+
+   Prints the transcript the target firmware would send. `run.sh` compares this
+   with the transcript captured from the board-side build, so a divergence
+   between host and target shows up as a byte difference rather than as "it
+   looked fine on one of them".
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+import p1_logic::proto;
+
+int main(void)
+{
+    struct LineReader lr;
+    struct Step st;
+    const char *in;
+    int i;
+
+    lr.init();
+    in = "abc\nxy\n\n";
+    for (i = 0; in[i] != 0; i++) {
+        if (lr.feed(in[i], &st) == 1)
+            printf("R %s\n", st.line);
+        else
+            printf("F\n");
+    }
+    printf("SEEK %d\n", lr.seen_count());
+    return 0;
+}

@@ -27,6 +27,7 @@ sh test/hardware/run-all.sh <ct-ast>
 | `p1-faultinject` | A4 | DMA 失败路径被检测；**暴露载体无长度校验** | Renode |
 | `p1-timing` | A7 | 固定负载的 **SysTick 周期数**（1108） | Renode |
 | `p1-volatile` | **A2** | **反汇编对照**：volatile 访问宽度/顺序/位操作 | 容器（arm-none-eabi）|
+| `p1-logic` | **A9** | **host/board 双跑**：同一逻辑单元，记录逐字节相同 | Renode |
 | `t22s` | TEST-22-S | DMA1 Stream6 → USART2（既有的 STM32 夹具） | Renode |
 
 ## 依赖与获取

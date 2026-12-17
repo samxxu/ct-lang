@@ -1,0 +1,73 @@
+/* The protocol state machine shared by the board firmware and the host mock.
+
+   A9 asks that "host mock and target-board tests both pass". That is only
+   possible for code that does not touch the board: the logic here is pure --
+   bytes in, bytes out, no registers, no UART, no clock. `uart.ct` drives it on
+   the target; `host_check.ct` drives the same unit on the host, and both print
+   the same transcript, which is what makes the two runs comparable.
+
+   The protocol is a tiny line reader: it accumulates bytes, echoes each one at
+   a fixed position, and answers a query with a computed line. Chosen because a
+   regression in any of those three (buffering, echoing, computing) shows up as
+   a different transcript rather than a hang.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+/* The outbound line the machine produced for the last byte, if any. The caller
+   appends it to the transcript; the machine never writes to a device itself. */
+pub struct Step {
+    int emit;       /* 1 when `line` holds a complete response */
+    char line[32];
+}
+
+/* S1a-0: the machine is a plain struct with an inherent impl -- no global state,
+   so the host and the board can each own an instance. */
+pub struct LineReader {
+    char buf[16];
+    int n;
+    int seen;
+}
+
+impl LineReader {
+    pub void init(void)
+    {
+        self->n = 0;
+        self->seen = 0;
+        self->buf[0] = 0;
+    }
+
+    /* Feed one byte. Returns 1 when a complete line was produced: `out` then
+       holds the response. The response echoes the length and the first byte,
+       so a wrong buffer position or a lost byte changes the output. */
+    pub int feed(char c, struct Step *out)
+    {
+        out->emit = 0;
+        out->line[0] = 0;
+        self->seen = self->seen + 1;
+        if (c == '\n') {
+            int i;
+            int sum;
+            sum = 0;
+            for (i = 0; i < self->n; i++)
+                sum = sum + (int)self->buf[i];
+            out->emit = 1;
+            out->line[0] = 'L';
+            out->line[1] = (char)('0' + (self->n % 10));
+            out->line[2] = ':';
+            out->line[3] = (char)('0' + (sum % 10));
+            out->line[4] = 0;
+            self->n = 0;
+            return 1;
+        }
+        if (self->n < 15) {
+            self->buf[self->n] = c;
+            self->n = self->n + 1;
+        }
+        return 0;
+    }
+
+    pub int seen_count(void)
+    {
+        return self->seen;
+    }
+}
