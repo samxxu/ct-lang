@@ -224,7 +224,9 @@ v1-pre 的 CI/发布门禁在 FP=0 前以 `--check-level=warn` 运行、FP=0 后
 `X.trait.ct` / `X.m.ct` 四者不得并存（语义歧义禁则）。内容规则：`.type.ct` 禁自由函数；
 `.trait.ct` 白名单只放 trait 声明，且**一个 `.trait.ct` 文件只允许一个 trait**（USER
 2026-12-17 裁定，OO 风格）；单一实现的 trait 可随宿主类型留在 `.type.ct`，多实现 trait
-必须独立 `.trait.ct`。
+必须独立 `.trait.ct`。**命名锚定**（USER 2026-12-17）：`.trait.ct` 的 trait 名必须与文件
+基名一致（`Foo.trait.ct` 内恰为 `trait Foo`）；`.type.ct` 的基名必须与文件**主类型**完全
+一致（`Foo.type.ct` 以 `Foo` 为主类型）。
 
 **顶层构造**（ct-ast 接受，详见 §3）：
 
