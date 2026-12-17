@@ -1,0 +1,58 @@
+/* REQ-HW-020 P1 / A3 + A5: stack high-water mark.
+
+   A3 asks that the stack not be exhausted; A5 asks for the usage to be
+   explainable. Neither can be answered by "it ran" -- a firmware that overflows
+   its stack may still print the right bytes and corrupt something else.
+
+   The technique: paint the unused stack with a known pattern before running the
+   workload, then scan from the bottom up for the deepest word still holding
+   that pattern. The distance from the top is the high-water mark.
+
+   The workload is the same state machine the other P1 probes use, so the number
+   is comparable across them.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+#include "board.h"
+#include "clock.h"
+
+/* The linker symbols live on the C side: `stack_paint` / `stack_used` are
+   plain C functions in the carrier's shim (see stackshim.c), so the Ct source
+   never has to name `_estack` / `_ebss` itself. */
+#include "stackshim.h"
+
+struct Machine {
+    int phase;
+    int ticks;
+}
+
+int main(void)
+{
+    struct Machine m;
+    int i;
+    unsigned int used;
+
+    stack_paint();
+
+    uart_puts("stk:boot\n");
+    clock_init_168();
+
+    m.phase = 0;
+    m.ticks = 0;
+    for (i = 0; i < 3; i++) {
+        if (m.phase == 0) {
+            m.phase = 1;
+        } else if (m.phase == 1) {
+            m.phase = 2;
+        } else {
+            m.phase = 0;
+        }
+        m.ticks = m.ticks + 1;
+    }
+
+    used = stack_used();
+    uart_puts("stk:used=");
+    uart_putu(used);
+    uart_puts("\nstk:done\n");
+    return 0;
+}

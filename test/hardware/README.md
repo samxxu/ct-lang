@@ -23,6 +23,7 @@ sh test/hardware/run-all.sh <ct-ast>
 | `p1-size` | A7 前置 | 与手写 C 的体积比 | ARM 工具链 |
 | `p1-debug` | A8 前置 | 断点命中、**映射指回 `.ct`** | Renode + gdb-multiarch |
 | `p1-rtos` | D-32 RTOS | FreeRTOS 双任务 + 队列，字节精确 | FreeRTOS + Renode |
+| `p1-stack` | A3 + A5 | **栈高水位实测**（图案填充 + 扫描） | Renode |
 | `t22s` | TEST-22-S | DMA1 Stream6 → USART2（既有的 STM32 夹具） | Renode |
 
 ## 依赖与获取
