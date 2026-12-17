@@ -87,6 +87,7 @@
 | 12-18 | ~~REQ-HW-020 P0 verified~~ ✅ **已通过**（2026-12-17 `afd1a7d30`，`p0: board verified` 逐字节 55B，七缺陷复盘入 README）；REQ-HW-021 构建集成随批（provenance 已落 `0ddca9695`）。真板/模拟器分工已按 D-31 re-baseline（原 Renode 复刻路线否决） | REV/DEV |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行） | DEV/AN |
 | 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；PH-8 已收口，如期开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致） | DEV |
+| 12-26～01-02 | **LANG-73 分类普查扫描器**（tools 线，与 M1 源码线并行，[D-36](task-dispatch-2026-12-13.md)）：128 个 `.h.ct` 逐文件判定 `pure-type / has-single-impl-trait / has-multi-impl-trait / mixed` + 拆分切线建议，**普查结果校准迁移段划分**（02-09 开工硬前置） | DEV（tools 线） |
 
 ### 5.2 新排窗口（2027-01-01 起；**2026-12-13 压缩版**——M2 前移，链条整体前移约 2 周，OO S2 提前至 02-23）
 
