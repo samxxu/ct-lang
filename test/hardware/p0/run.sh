@@ -86,6 +86,33 @@ echo "ok   ct build --emit-c produced C for the Pico SDK (firmware + logic unit)
 # shows up as a reviewable diff instead of a silent change. A mismatch means
 # either the .ct changed without re-emitting, or the compiler changed -- both
 # need a human look before the image ships.
+# Provenance (REQ-HW-021 验收项「`ct -v`/sha 记录；生成 C 与二进制可追溯」):
+# the committed PROVENANCE records which compiler produced the artefacts and
+# what they hashed to, so a binary can be traced back to a compiler build. This
+# runs BEFORE the per-unit comparison so a stale manifest is reported on its own
+# terms rather than as a generic C mismatch.
+prov="$here/PROVENANCE"
+if [ ! -f "$prov" ]; then
+    echo "FAIL p0: PROVENANCE missing (REQ-HW-021)" >&2
+    exit 1
+fi
+gen_version=$("$ct" -v 2>&1 | sed -n 's/^ct v\([0-9.]*\).*/\1/p')
+rec_version=$(sed -n 's/^ct_version=//p' "$prov")
+if [ "$gen_version" != "$rec_version" ]; then
+    echo "FAIL p0: PROVENANCE says ct $rec_version, this compiler is $gen_version" >&2
+    echo "  re-emit the units, refresh PROVENANCE, and commit both (REQ-HW-021)" >&2
+    exit 1
+fi
+for base in uart p0_logic; do
+    rec_sum=$(sed -n "s/^${base}_sha256=//p" "$prov")
+    got_sum=$( ( cd "$here" && shasum -a 256 "$base.generated.c" ) | cut -d' ' -f1)
+    if [ "$rec_sum" != "$got_sum" ]; then
+        echo "FAIL p0: PROVENANCE $base sha256 does not match $base.generated.c" >&2
+        exit 1
+    fi
+done
+echo "ok   PROVENANCE records ct $gen_version and both artefact hashes (REQ-HW-021)"
+
 # Both units are committed artefacts: the firmware entry point and the logic it
 # imports. Compare each against what this compiler just produced.
 for pair in "uart:uart.c" "p0_logic:p0_logic.c"; do
