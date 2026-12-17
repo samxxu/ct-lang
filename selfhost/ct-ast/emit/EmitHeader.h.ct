@@ -50,6 +50,7 @@ import lir::LModuleTypes::LSpellRow as LSpellRow;
 /* the node kinds these writers filter on (mirror of Emitter.h.ct / Arena) */
 #define N_NUM     8
 #define N_STRUCT  20
+#define N_GLOBAL  22
 #define N_IMPL    33
 #define N_ENUM    45
 #define N_UNION   48
@@ -518,7 +519,7 @@ pub int write_model( const char *dest, int prog){
             fputs("{\n  \"schema\": \"ct-audit/v1\",\n  \"schema_version\": 0,\n", f);
             fputs("  \"draft\": true,\n  \"compiler\": \"ct v", f);
             self->emit_json_str( f, self->env.version);
-            fputs("\",\n  \"coverage\": {\"missing\": [\"globals\", \"nodes\", \"locals\", \"calls\", \"features\"],\n", f);
+            fputs("\",\n  \"coverage\": {\"missing\": [\"nodes\", \"locals\", \"calls\", \"features\"],\n", f);
             fputs("    \"note\": \"S1a draft: units; types=struct/union/enum/trait(+trait methods); functions=free; features empty means the F-ID join is not implemented (not 'unused')\"},\n", f);
             fputs("  \"features\": {},\n", f);
             fputs("  \"units\": [", f);
@@ -547,6 +548,31 @@ pub int write_model( const char *dest, int prog){
                     fputs("\"", f);
                     self->emit_json_str( f, self->view.units[d].path);
                     fputs("\"", f);
+                }
+                fputs("],\n    \"globals\": [", f);
+                ffirst = 1;
+                if (un->prog >= 0) {
+                    int gn;
+                    for (gn = (*self->env.arena->node(un->prog)).a; gn >= 0;
+                         gn = (*self->env.arena->node(gn)).next) {
+                        if ((*self->env.arena->node(gn)).kind != N_GLOBAL) continue;
+                        if (!ffirst) fputc(',', f);
+                        ffirst = 0;
+                        fputs("{\"name\":\"", f);
+                        self->emit_json_str( f, (*self->env.arena->node(gn)).text2);
+                        fputs("\",\"type\":\"", f);
+                        self->emit_json_str( f, (*self->env.arena->node(gn)).text);
+                        fputs("\",\"visibility\":\"", f);
+                        fputs((*self->env.arena->node(gn)).d ? "pub" : "private", f);
+                        fputs("\",\"mutable\":true,\"line\":", f);
+                        fprintf(f, "%d", (*self->env.arena->node(gn)).line);
+                        if ((*self->env.arena->node(gn)).text3[0]) {
+                            fputs(",\"dims\":\"", f);
+                            self->emit_json_str( f, (*self->env.arena->node(gn)).text3);
+                            fputs("\"", f);
+                        }
+                        fputs("}", f);
+                    }
                 }
                 fputs("],\n    \"types\": [", f);
                 first = 1;
