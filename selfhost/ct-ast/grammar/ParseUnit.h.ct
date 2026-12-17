@@ -887,7 +887,11 @@ impl PuFail {
     pub static int has_error(void)
 {
     struct Parser *pparser = Parser::get();
-    return pparser->wire.sup->ps_has_error();
+    /* SH-155 follow-up: a recorded parse error is a diagnostic even though it
+       does not go through Diag::sem_error, so it does not bump nsem. Read the
+       field directly: adding a method to ParseSupport would trip the type-cap
+       ratchet (it was at its pin). */
+    return (pparser->wire.sup->diag.errmsg && pparser->wire.sup->diag.errmsg[0]) ? 1 : 0;
 }
 }
 

@@ -281,3 +281,8 @@ $ echo $?
 （同一 hash），**不是本次改动引入的**。它们是 `#include` 边界
 诊断（`a strict C boundary forbids '#include'`），疑为 SH-158 改了措辞后清单没跟。
 本席记录，未改清单（改基线需要确认措辞变更是有意的）。
+
+**type-cap 棘轮**：第一版把 `ps_has_error()` 加在 `ParseSupport` 上，
+`type_cap_report` 报 `grammar/ParseSupport: methods 85 > pinned 84 (only-down)`。
+改为在 `PuFail::has_error`（`ParseUnit.h.ct`）里**直接读 `wire.sup->diag.errmsg`**
+（ParseUnit 本来就这样访问），`ParseSupport` 退回 84，门禁恢复绿。

@@ -772,7 +772,6 @@ int ct_grammar_ParseSupport_ps_slice_brackets_ahead(struct grammar_ParseSupport 
 int ct_grammar_ParseSupport_ps_fail_at(struct grammar_ParseSupport *, int line, const char * msg);
 int ct_grammar_ParseSupport_ps_fail_at_col(struct grammar_ParseSupport *, struct source_Pos srcpos, const char * msg);
 int ct_grammar_ParseSupport_ps_fail_driver(struct grammar_ParseSupport *, const char * msg);
-int ct_grammar_ParseSupport_ps_has_error(struct grammar_ParseSupport *);
 int ct_grammar_ParseSupport_ps_report(struct grammar_ParseSupport *);
 int ct_grammar_ParseSupport_ps_accept(struct grammar_ParseSupport *, const char * p);
 int ct_grammar_ParseSupport_ps_expect(struct grammar_ParseSupport *, const char * p);
