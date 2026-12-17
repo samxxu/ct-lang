@@ -321,3 +321,54 @@ $ python3 -c "import json; d=json.load(open('/tmp/model.json')); print(list(d.ke
 - `--emit-model -` 与构建命令混流，输出不可解析；
 - 模型里的 `"visibility":"unknown"` —— 字段可见性（正是 F-44 关注的）是 unknown，
   需要确认这是模型不采集还是采集失败。
+
+## 13 模型的字段能力未验证完（DEV，2026-12-17）——如实登记
+
+§12 确认 `--emit-model <file>` 输出合法 JSON。进一步想验证「字段级可见性」
+（F-44 关心的那个）是否在模型里，**没验成功**：
+
+| 尝试 | 结果 |
+| --- | --- |
+| 完整构建 `main.ct` 的模型 | ✅ 合法 JSON，但只有 1 个 struct（`MainNs`，字段空）——`main.ct` 本身就没几个 struct |
+| `lib/core/Vec.h.ct` 单文件 | ❌ 内建层不能单独构建（`Vec` 是 built-in type） |
+| `selfhost/.../Field.type.ct` + `-I` | ❌ `namespace 'symbols' does not match the directory ''` |
+
+**所以「模型里 struct 的 field 是否带可见性」仍未验证。** 已知的只有：
+
+```console
+$ # from the full-build model
+struct 的字段: ['kind', 'name', 'file', 'line', 'fields']
+function 的字段: ['name', 'cname', 'visibility', 'returns', 'line', 'params']
+```
+
+`fields` 存在但样例为空；`visibility` 是 **function** 的，不是字段的。
+
+**这直接影响 S0 的可行性判断**：若模型不采集字段可见性，则 F-44 的演示需要
+改从源码扫描（像普查工具那样）而不是从模型。**这是 12-22 开工第一个要确认的事。**
+
+**已补验（用一个专门造的入口单元）**：
+
+```ct
+pub struct Widget {
+    pub int shown;      /* pub */
+    int hidden;         /* 私有 */
+}
+```
+
+```console
+$ ct build --emit-model w.json probe.ct
+struct: Widget | fields: [
+  {'name': 'shown',  'type':'int', 'visibility':'unknown', 'loc':{...}},
+  {'name': 'hidden', 'type':'int', 'visibility':'unknown', 'loc':{...}} ]
+```
+
+**`pub` 与私有字段都报 `unknown`——模型没有采集字段可见性。**
+
+**这是 S0 的硬阻塞**：F-44（字段级可见性）**无法从模型得到**，
+只能像普查工具那样**从源码扫描**。
+
+**S0 的实现路径因此分成两半**：
+- 符号/函数/trait 级事实 → 用 `--emit-model`（已有）；
+- **字段可见性 → 必须扫源码**（`is_pub` 字段，`symbols/Field.type.ct:18`）。
+
+这个混合方案是 S0 的真实形态，不是「全部用模型」。
