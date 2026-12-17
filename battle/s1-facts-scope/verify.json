@@ -1,0 +1,60 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "s1-facts-scope",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-17T23:59:00+07:00",
+  "head": {
+    "baseline": "bf3d534e0",
+    "version": "1.8.2"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "ct v1.8.2 built from the tree; grep/sed over docs",
+    "date": "2026-12-17",
+    "scope": "read-only"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "ct build --emit-c --emit-model m.json -I selfhost/ct-ast selfhost/ct-ast/main.ct; python3 -c 'json.load(...)'",
+      "output": "model keys ['schema','schema_version','compiler','file','structs','enums','functions']; structs=1 enums=0 functions=197; no globals/nodes/features/imports/locals/calls; file is the entry unit",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "time (ct build --emit-c --emit-model m.json -I selfhost/ct-ast selfhost/ct-ast/main.ct)",
+      "output": "real 0m46.614s (successful build, rc=0, model produced)",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "grep -n 'types|functions|globals|nodes|features|新增节点' docs/decisions/D-070.md",
+      "output": "14: facts: units / types / functions / globals / features; 15: nodes; 117: new node/field bumps schema minor",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "grep -n '不引入第二套|性能目标|只审' docs/decisions/D-069.md",
+      "output": "29: no second parser/typechecker; 34: only selfhost/ct-ast/** .ct/.h.ct; 37: full audit < 5 s",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "grep -n 'S1' docs/planning/feature-audit-rollout.md",
+      "output": "123: S1 | 12-29 ~ 12-31 | schema v1 full facts; 130: S1 blocks S2",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "D-070 field set and additive-minor clause read from the decision", "evidence": ["E-03"]},
+    {"id": "J-2", "result": "A", "note": "current model emits only three sections, per entry unit", "evidence": ["E-01", "E-02"]},
+    {"id": "J-3", "result": "A", "note": "facts must come from the compiler; no second parser", "evidence": ["E-04"]},
+    {"id": "J-4", "result": "A", "note": "full audit target < 5 s vs 46.6 s per unit", "evidence": ["E-02", "E-04"]},
+    {"id": "J-5", "result": "A", "note": "S1 window is three days and gates S2", "evidence": ["E-05"]}
+  ]
+}
