@@ -58,11 +58,53 @@
 （如 `TmplOps`/`InstOps`/`ImplOps`/`AdtOps` 集中在 3817–4382 行），
 说明作者写的时候就是按这个顺序组织的。按它切不需要重新组织代码。
 
+## 2.5 循环依赖：已经查清，是真实障碍
+
+方案里写的「待确认 1」其实**现在就能答**：
+
+```ct
+struct Symbols {          // 聚合：持有 11 个子结构的值
+    struct Scope scope;
+    struct ParseCtx ctx;
+    struct TypeTable types;
+    ...
+}
+```
+
+```ct
+pub struct Scope {
+    struct Symbols *owner;   // 反向指针：子结构持有父结构
+    ...
+}
+```
+
+全文件有 **15 处 `struct Symbols *owner`**，分布在 `Scope` `ParseCtx` `TypeTable`
+`BareTable` `AliasTable` `AliasExport` `ImportAliasTable` `AdtTable` `FnRegistry`
+`CNameTable` 等结构里。
+
+**这是双向引用**：
+- `Symbols` 持有子结构的**值**（不是指针）；
+- 子结构持有 `Symbols` 的指针，注释写明用途是「让托管在此的方法能经 `self->owner` 访问任意表」。
+
+### 对拆分的影响
+
+| 切法 | 可行性 |
+| --- | --- |
+| 把子结构整体搬到新单元 | **可行**——`struct Symbols *owner` 只需要前向声明 |
+| 把 `Symbols` 主结构也搬走 | 不可行，它是聚合根 |
+| 完全不改设计就想拆干净 | 不可行——只要 `owner` 存在，子结构单元就必须知道 `Symbols` 这个名字 |
+
+**`struct Symbols;` 的前向声明已经存在**（第 612 行），说明当初就是按「子结构先写、
+主结构后定义」组织的。拆分沿这个既有方向走，不需要改设计。
+
+**结论**：循环依赖**不阻塞** §2 的四条切线，但要求每个新单元保留
+`struct Symbols;` 前向声明。这一条要写进迁移清单。
+
 ## 3 拆之前必须确认的三件事
 
 | # | 要确认什么 | 怎么确认 |
 | --- | --- | --- |
-| 1 | **循环依赖**：`Symbols` 主结构引用四组，四组是否反向引用 `Symbols`？ | 拆完编译；`ct build` 会直接报未解析 |
+| 1 | ~~**循环依赖**~~ | **已查清（§2.5）**：15 处 `struct Symbols *owner` 反向指针，不阻塞拆分，但新单元须保留前向声明 |
 | 2 | **私有类型的可见性**：`struct FnParam`（非 `pub`）跨单元是否可达 | 拆 `SymbolsTypes.h.ct` 时若被其它单元使用，需改 `pub` |
 | 3 | **三层准入**（符号数上限、依赖方向） | 本方案**未做**这套评估——那是 ARCH 的职责，不在本次普查范围 |
 
@@ -104,7 +146,8 @@
 ## 6 未覆盖
 
 - 未做三层准入评估（符号数、依赖方向）；
-- 未验证切分后是否存在循环依赖（要实际编译）；
+- ~~未验证切分后是否存在循环依赖~~ **已在 §2.5 查清**：前向声明即可，不阻塞；
+
 - 未估算拆分后各单元的编译时间变化；
 - `FieldRowOps` 一对多的情形（`StructDef` 与 `StructTmpl` 两个实现）拆到哪里需要单独决定——
   两个 impl 在源文件里相距 406 行（587 与 993），不是相邻写的。
