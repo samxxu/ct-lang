@@ -1,0 +1,91 @@
+---
+id: SH-222
+title: "emit-model 的三处缺陷：stdout 混流、字段可见性恒 unknown、跨单元类型归属错文件"
+status: open
+area: selfhost
+severity: P2
+opened: 2026-12-17
+confirmed-by: DEV（S0 spike，battle s0-audit-json-schema）
+---
+
+# SH-222 · `--emit-model` 的三处缺陷
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | selfhost / `program` + `emit` 的 model 导出 |
+| 严重度 | **P2**（S0/S1 的 SOURCE-AUDIT 依赖模型；缺陷会让 facts 错误或不可解析） |
+| 状态 | **open** |
+| 窗口 | S0（12-22～23）开工前或其中处理 |
+| 锚点 | `e79adf840` |
+| 来源 | battle `s0-audit-json-schema` §12/§13/§15 |
+
+## 现象
+
+### 1. `--emit-model -` 输出不是合法 JSON（P1）
+
+```console
+$ ct build --emit-model - -I selfhost/ct-ast selfhost/ct-ast/main.ct
+{
+  "schema": "ct.model",
+  ...
+}
+'cc' -std=c99 -I '.ctbuild' '.ctbuild/Vec.c' ...
+```
+
+模型与构建命令（`'cc' ...`）**都打到 stdout**，`json.load` 报
+`Extra data: line 10 column 1`。
+
+**写文件时正常**（`--emit-model <file>` → 合法 JSON，实测 `json.load` 通过）——
+所以缺陷只在 `-` 通道。
+
+### 2. 字段可见性恒为 `unknown`（P1，S1 的硬阻塞）
+
+```ct
+pub struct Widget { pub int shown; int hidden; }
+```
+
+```console
+$ ct build --emit-model w.json probe.ct
+fields: [{'name':'shown','visibility':'unknown'}, {'name':'hidden','visibility':'unknown'}]
+```
+
+`pub` 与私有都报 `unknown`——**模型没有采集字段可见性**。
+F-44 正是「字段级可见性」，**模型答不了它**。S0 因此改为「模型 + 扫源码」。
+
+### 3. 跨单元类型的来源位置归属到入口文件（P2）
+
+构建 `main.ct`（import `lib/s.h.ct`）时，模型里出现 `lib_Conn`，
+它的 `loc.file` 是 **`main.ct`**、`line` 是 main.ct 里 `int main` 那一行——
+**实际声明在 `lib/s.h.ct:2`**。行号有时对（取自节点）、文件名错（取自当前单元）。
+
+`loc.file` 错了会让审计把事实归到错误的文件——比没有位置更糟。
+
+## 影响
+
+| 事实 | S0/S1 能不能从模型拿 |
+| --- | --- |
+| struct / enum / function 名 | ✅ |
+| 函数 visibility | 有字段，语义未核 |
+| **字段可见性** | ❌ 恒 unknown |
+| 跨单元类型的来源文件 | ❌ 错归属 |
+| stdout 直接管道解析 | ❌ 混流 |
+
+## 修法（未实施）
+
+1. stdout 混流：`--emit-model -` 时不再往 stdout 打构建命令（或把命令改到 stderr）；
+2. 字段可见性：导出 `is_pub`（`symbols/Field.type.ct` 已有该字段，注释「PH-73: only
+   `pub` fields enter the public header」）；
+3. 跨单元归属：model 节点的 `file` 应取自该节点所属单元的路径，而非当前 emit 的单元。
+
+## 临时绕行（已实现在 `tools/ct_audit.py`）
+
+- 用 `--emit-model <file>`（避开 stdout 混流）；
+- 字段可见性由 `tools/field_visibility.py` 扫源码补齐；
+- 跨单元归属：join 时按 struct 名 + 字段名匹配，不依赖 `loc.file`。
+
+## 验收
+
+1. `ct build --emit-model - <unit> | python3 -c 'import json,sys;json.load(sys.stdin)'` 通过；
+2. `pub` 字段的 `visibility` 是 `pub`，私有的是 `private`（造一个混合 struct 验）；
+3. 导入的 struct 的 `loc.file` 是它自己的文件；
+4. 现有 S0 回归 `test/audit/ct_audit.sh` 仍绿（模型修好后它应能不再依赖扫描器）。
