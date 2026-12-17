@@ -267,3 +267,57 @@ EmitWriters.h.ct   /* PH-81: a bare string literal in a `String` field is ... */
 
 **对 S0 的建议**：S0 的演示报告应当**同时给出两个数字**，让 S1 看清
 「文件覆盖 55%、特性覆盖 16%」这个落差来自哪里（phase 编号是一对多的）。
+
+## 12 重大发现：`--emit-model` 已经存在，但输出不是合法 JSON（DEV，2026-12-17）
+
+S0 要的 `ct audit --json` 看起来要从零做。**查了一下，编译器已有 `--emit-model`**：
+
+```console
+$ ct build --emit-model - -I selfhost/ct-ast selfhost/ct-ast/main.ct
+{
+  "schema": "ct.model",
+  "schema_version": 1,
+  "compiler": "ct v1.8.2",
+  "file": "lib/core/Result.h.ct",
+  "structs": [{"kind":"struct","name":"MainNs","file":"...","line":43,"fields":[]}],
+  "enums": [],
+  "functions": [{"name":"ct_str_seq_len","cname":"...","visibility":"unknown",...}]
+}
+```
+
+**结构、字段、`schema_version` 都有了。** S0 的主体（结构化 fact 输出）不用重写。
+
+**但输出不是合法 JSON**——第 10 行起混进了构建命令：
+
+```console
+$ ct build --emit-model - ... | sed -n '10p'
+'cc' -std=c99 -I '.ctbuild' '.ctbuild/Vec.c' ...
+```
+
+`python3 -c 'json.load(sys.stdin)'` 直接报 `Extra data: line 10 column 1`。
+
+**根因**：`--emit-model -` 把模型写到 stdout，而 **构建命令（`'cc' ...`）也打到 stdout**，
+两者混流。
+
+**已验证**：换成 `--emit-model <file>` 时输出**是合法 JSON**：
+
+```console
+$ ct build --emit-model /tmp/model.json -I selfhost/ct-ast selfhost/ct-ast/main.ct
+$ python3 -c "import json; d=json.load(open('/tmp/model.json')); print(list(d.keys())[:6])"
+['schema', 'schema_version', 'compiler', 'file', 'structs', 'enums']      <- 合法
+```
+
+**所以缺陷只在 `-`（stdout）通道，不在模型本身。**
+
+**对 S0 的直接影响**：
+1. S0 的主体工作量**大幅下降**——不是从零写扫描器，而是**把已有模型输出整成一个
+   干净、可解析、可按单元查询的接口**；
+2. 「`ct audit --json <unit>`」可能只需要在 `--emit-model` 之上加**单元过滤**
+   与**输出通道分离**；
+3. 这条应当在 12-22 开工时先确认（`--emit-model <file>` 是否干净），
+   再决定是新建子命令还是修现有出口。
+
+**本席核到的两个真实缺陷**（不在 S0 scope 内，登记）：
+- `--emit-model -` 与构建命令混流，输出不可解析；
+- 模型里的 `"visibility":"unknown"` —— 字段可见性（正是 F-44 关注的）是 unknown，
+  需要确认这是模型不采集还是采集失败。
