@@ -3992,7 +3992,7 @@ static __attribute__((unused)) int ct_build_ModuleBuild_build_ModuleBuildOps_br_
                     return 1;
                 }
             }
-            if (((mm->program.have_model && mm->program.model_path) && (strcmp(mm->program.model_path, "-") == 0)))             {
+            if ((((mm->program.have_model && mm->program.model_path) && (mm->program.model_path[0] == '-')) && (mm->program.model_path[1] == 0)))             {
                 fprintf(stderr, "%s\n", cmd);
             }
             else             {
@@ -4069,7 +4069,7 @@ static __attribute__((unused)) int ct_build_ModuleBuild_build_ModuleBuildOps_br_
                     return 1;
                 }
             }
-            if (((mm->program.have_model && mm->program.model_path) && (strcmp(mm->program.model_path, "-") == 0)))             {
+            if ((((mm->program.have_model && mm->program.model_path) && (mm->program.model_path[0] == '-')) && (mm->program.model_path[1] == 0)))             {
                 fprintf(stderr, "%s\n", cmd);
             }
             else             {
@@ -4194,7 +4194,7 @@ static __attribute__((unused)) int ct_build_ModuleBuild_build_ModuleBuildOps_br_
                         return 1;
                     }
                 }
-                if (((mm->program.have_model && mm->program.model_path) && (strcmp(mm->program.model_path, "-") == 0)))                 {
+                if ((((mm->program.have_model && mm->program.model_path) && (mm->program.model_path[0] == '-')) && (mm->program.model_path[1] == 0)))                 {
                     fprintf(stderr, "%s\n", cmd);
                 }
                 else                 {
@@ -5129,7 +5129,7 @@ static __attribute__((unused)) int ct_build_ModuleFinish_build_ModuleFinishOps_b
                 goto cmd_too_long;
             }
         }
-        if (((mm->program.have_model && mm->program.model_path) && (strcmp(mm->program.model_path, "-") == 0)))         {
+        if ((((mm->program.have_model && mm->program.model_path) && (mm->program.model_path[0] == '-')) && (mm->program.model_path[1] == 0)))         {
             fprintf(stderr, "%s\n", r->cmd);
         }
         else         {
@@ -5159,7 +5159,7 @@ static __attribute__((unused)) int ct_build_ModuleFinish_build_ModuleFinishOps_b
             goto cmd_too_long;
         }
     }
-    if (((mm->program.have_model && mm->program.model_path) && (strcmp(mm->program.model_path, "-") == 0)))     {
+    if ((((mm->program.have_model && mm->program.model_path) && (mm->program.model_path[0] == '-')) && (mm->program.model_path[1] == 0)))     {
         fprintf(stderr, "%s\n", r->cmd);
     }
     else     {

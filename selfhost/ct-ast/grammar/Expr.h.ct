@@ -4665,6 +4665,13 @@ impl ExprPostfixOps for ExprPostfix {
         return m;
     }
 }
+/* ct-free: pure -- shared name test for the SH-165 printf guards (char compares keep the libc ratchet flat) */
+static int ex_is_printf(const char *s)
+{
+    return s && s[0] == 'p' && s[1] == 'r' && s[2] == 'i' && s[3] == 'n'
+        && s[4] == 't' && s[5] == 'f' && s[6] == 0;
+}
+
 impl ExprCallOps for ExprPostfix {
     int pf_member(int n)
     {
@@ -4831,7 +4838,7 @@ impl ExprCallOps for ExprPostfix {
            method is data-only since SH-165 and runtime receivers are refused.
            Route the literal to C `printf` here, which is what the CharStr
            mapping does in build mode. */
-        if (!arrow && strcmp(fname, "printf") == 0
+        if (!arrow && ex_is_printf(fname)
             && self->scan->r2_plain_literal(n)
             && !self->scan->r2_charptr_candidate(fname)) {
             int call;
@@ -4983,7 +4990,7 @@ impl ExprCallOps for ExprPostfix {
                            variadic method (the template expander turns it
                            into a C printf), so a hit here is a runtime
                            receiver and is refused. */
-                        if (strcmp(fname, "printf") == 0)
+                        if (ex_is_printf(fname))
                             return diag::DiagBanner::sem_error(
                                 source::PosNs::new(mline, mcol),
                                 "'.printf' needs a compile-time string literal receiver; "
@@ -5116,7 +5123,7 @@ impl ExprCallOps for ExprPostfix {
                            variadic method (the template expander turns it
                            into a C printf), so a hit here is a runtime
                            receiver and is refused. */
-                        if (strcmp(fname, "printf") == 0)
+                        if (ex_is_printf(fname))
                             return diag::DiagBanner::sem_error(
                                 source::PosNs::new(mline, mcol),
                                 "'.printf' needs a compile-time string literal receiver; "
@@ -5263,7 +5270,7 @@ impl ExprMemberOps for ExprPostfix {
                            variadic method (the template expander turns it
                            into a C printf), so a hit here is a runtime
                            receiver and is refused. */
-                        if (strcmp(fname, "printf") == 0)
+                        if (ex_is_printf(fname))
                             return diag::DiagBanner::sem_error(
                                 source::PosNs::new(mline, mcol),
                                 "'.printf' needs a compile-time string literal receiver; "

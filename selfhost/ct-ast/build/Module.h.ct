@@ -3634,7 +3634,7 @@ impl ModuleBuildOps for ModuleBuild {
                         { r->rc = 1; return 1; }
                     }
                     if (mm->program.have_model && mm->program.model_path
-                        && strcmp(mm->program.model_path, "-") == 0)
+                        && mm->program.model_path[0] == '-' && mm->program.model_path[1] == 0)
                         fprintf(stderr, "%s\n", cmd);
                     else
                         printf("%s\n", cmd);
@@ -3696,7 +3696,7 @@ impl ModuleBuildOps for ModuleBuild {
                         { r->rc = 1; return 1; }
                     }
                     if (mm->program.have_model && mm->program.model_path
-                        && strcmp(mm->program.model_path, "-") == 0)
+                        && mm->program.model_path[0] == '-' && mm->program.model_path[1] == 0)
                         fprintf(stderr, "%s\n", cmd);
                     else
                         printf("%s\n", cmd);
@@ -3791,7 +3791,7 @@ impl ModuleBuildOps for ModuleBuild {
                             { r->rc = 1; return 1; }
                         }
                         if (mm->program.have_model && mm->program.model_path
-                            && strcmp(mm->program.model_path, "-") == 0)
+                            && mm->program.model_path[0] == '-' && mm->program.model_path[1] == 0)
                             fprintf(stderr, "%s\n", cmd);
                         else
                             printf("%s\n", cmd);
@@ -4661,7 +4661,7 @@ impl ModuleFinishOps for ModuleFinish {
                 if (rc != 0) goto cmd_too_long;
             }
             if (mm->program.have_model && mm->program.model_path
-                && strcmp(mm->program.model_path, "-") == 0)
+                && mm->program.model_path[0] == '-' && mm->program.model_path[1] == 0)
                 fprintf(stderr, "%s\n", r->cmd);
             else
                 printf("%s\n", r->cmd);
@@ -4691,7 +4691,7 @@ impl ModuleFinishOps for ModuleFinish {
             if (rc != 0) goto cmd_too_long;
         }
         if (mm->program.have_model && mm->program.model_path
-            && strcmp(mm->program.model_path, "-") == 0)
+            && mm->program.model_path[0] == '-' && mm->program.model_path[1] == 0)
             fprintf(stderr, "%s\n", r->cmd);
         else
             printf("%s\n", r->cmd);
