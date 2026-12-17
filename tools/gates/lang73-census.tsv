@@ -67,7 +67,7 @@ emit/EmitterTry.h.ct	mixed	3	1	1	167	EmitterTryOps for Emitter
 emit/EntryWriter.h.ct	mixed	3	6	3	2427	EntryWriterOps for EntryWriter;EntryLayerOps for EntryWriter;EntryShellOps for EntryWriter;EntrySurfaceOps for EntryWriter;EntryPlanOps for EntryWriter;EntryGlueOps for EntryWriter
 emit/Init.h.ct	mixed	3	1	2	450	InitOps for Init
 emit/LirPrint.h.ct	mixed	3	5	8	2797	LirCondOps for LirCond;LirExprOps for LirExpr;LirExprLeafOps for LirExprLeaf;LirStmtOps for LirStmt;LirStmtArmOps for LirStmtArm
-emit/ShellWriter.h.ct	mixed	3	5	1	2400	ShellWriterOps for ShellWriter;ShellHeaderOps for ShellWriter;ShellHeaderWriteOps for ShellWriter;ShellCellOps for ShellWriter;ShellGlueOps for ShellWriter
+emit/ShellWriter.h.ct	mixed	3	5	1	2407	ShellWriterOps for ShellWriter;ShellHeaderOps for ShellWriter;ShellHeaderWriteOps for ShellWriter;ShellCellOps for ShellWriter;ShellGlueOps for ShellWriter
 grammar/Expr.h.ct	mixed	3	18	13	7995	ExprTemplateOps for ExprTemplate;ExprConvertOps for ExprConvert;ExprConvertArgOps for ExprConvert;ExprScanOps for ExprScan;ExprAtomOps for ExprAtom;ExprAtomNameOps for ExprAtom;ExprAtomPathOps for ExprAtom;ExprAtomQualOps for ExprAtom;ExprPostfixOps for ExprPostfix;ExprCallOps for ExprPostfix;ExprMemberOps for ExprPostfix;ExprPostfixTailOps for ExprPostfix;ExprChainOps for ExprChain;ExprTemplateExpandOps for Expr;ExprParseOps for Expr;ExprIntoOps for Expr;ExprPostfixParseOps for Expr;ExprQualArgsOps for Expr
 grammar/ExprStaticType.h.ct	mixed	3	3	1	1304	ExprStaticType for ExprStaticTypeHost;ExprStaticTypeCtypeOps for ExprStaticTypeHost;ExprStaticTypeFnptrOps for ExprStaticTypeHost
 grammar/ExprSubscript.h.ct	mixed	3	1	2	988	ExprSubscript for ExprSubscriptHost

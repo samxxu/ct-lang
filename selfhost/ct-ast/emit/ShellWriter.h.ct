@@ -280,6 +280,13 @@ impl ShellWriterOps for ShellWriter {
             self->ctx->host->view.cur_unit = u;
             rc = self->write_unit_header_body(u, guard);
             if (fclose(f) != 0 && rc == 0) rc = self->wfail("cannot write the header");
+            /* SH-155: same gap as the `.c` path -- `wfail` records the reason in
+               `fails.errmsg`, but nothing printed it, so a failed header left
+               the build returning non-zero in silence. */
+            if (rc != 0)
+                fprintf(stderr, "ctc: writing the header of '%s' failed: %s\n",
+                        self->ctx->host->view.units[u].base,
+                        self->ctx->host->fails.errmsg[0] ? self->ctx->host->fails.errmsg : "(no detail)");
             return rc;
         }
 
