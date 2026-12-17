@@ -1,0 +1,60 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "s1b-early-start",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-18T03:12:00+07:00",
+  "head": {
+    "baseline": "982985d41",
+    "version": "1.8.2"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "grep/sed over docs and issues",
+    "date": "2026-12-18",
+    "scope": "read-only"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "date; sed -n '3,4p' docs/planning/s1a-full-audit-export.md",
+      "output": "2026-12-18 03:09 +0700; S1a draft implemented; S1 not complete because of S1b",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "sed -n '40,47p' battle/s1-facts-scope/verdict.md",
+      "output": "S1b covers globals/nodes/imports/locals/calls, deadline before S2; S1 = S1a + S1b",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "sed -n '30,31p' battle/s1a-early-start/verdict.md",
+      "output": "the previous early approval was limited to S1a and forbids S1b early",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "grep -n '12-18～24' docs/planning/task-dispatch-2026-12-13.md | cut -c1-160",
+      "output": "D-38: 12-18~24 source line actually vacated; REV may insert SH-206 at any time",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "grep -n 'S1 facts\\|S2 H' docs/planning/master-schedule.md",
+      "output": "S1 window 12-29~31; S2 window 2027-01-05~09",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "S1a draft implemented; S1 not complete", "evidence": ["E-01"]},
+    {"id": "J-2", "result": "A", "note": "S1b fields and 01-05 deadline read from the verdict", "evidence": ["E-02"]},
+    {"id": "J-3", "result": "A", "note": "12-18~24 source line vacated per D-38", "evidence": ["E-04"]},
+    {"id": "J-4", "result": "A", "note": "previous early approval limited to S1a", "evidence": ["E-03"]},
+    {"id": "J-5", "result": "A", "note": "S2 opens 01-05", "evidence": ["E-05"]}
+  ]
+}
