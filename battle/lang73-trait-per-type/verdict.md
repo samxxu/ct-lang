@@ -52,13 +52,26 @@ pub static int ct_root_find(const char *root, const char *rel, char **out,
 
 **采甲（trait 用裸基名），并明确一条命名规则与一条待用户确认项。**
 
-### 裁定一：`.trait.ct` 的基名规则
+### 裁定一：`.trait.ct` 的基名规则 —— **2026-12-17 12:47 已被规范取代**
 
-> **一 trait 一文件；基名 = 该 trait 服务的宿主类型名。**
-> 例：`Scope.trait.ct`（`ScopeCoreOps`）、`TypeTable.trait.ct`（`TypeOps`）。
-> **多宿主 trait 用能力名**：`FieldRow.trait.ct`（`FieldRowOps` 服务 `StructDef` 与 `StructTmpl`）。
+本席原裁「基名 = 宿主类型名」（`Scope.trait.ct`），**与随后落地的语言规范冲突**。
+规范 §1「类型文件家族」的**命名锚定**是权威：
 
-这落实了 USER「一个 trait 一个文件 + 用宿主类型名」的指示。
+> `.trait.ct` 的 trait 名必须与文件基名一致（`Foo.trait.ct` 内恰为 `trait Foo`）
+
+即 **基名 = trait 名**，不是宿主类型名：
+
+| trait | 宿主类型 | **规范要求** | 本席原裁定（作废） |
+| --- | --- | --- | --- |
+| `ScopeCoreOps` | `Scope` | `ScopeCoreOps.trait.ct` | `Scope.trait.ct` ✗ |
+| `TypeOps` | `TypeTable` | `TypeOps.trait.ct` | `TypeTable.trait.ct` ✗ |
+| `FieldRowOps` | `StructDef` + `StructTmpl` | `FieldRowOps.trait.ct` | `FieldRow.trait.ct` ✗ |
+
+**按规范，多宿主 trait 的问题自动消失**——不需要「能力名」例外，
+因为基名本来就取 trait 名，与宿主个数无关。本席原裁定的裁定一第 2 条（多宿主用能力名）**一并无必要**。
+
+**本裁定的第 1、2 条作废，以语言规范为准。** 第 3 条（`.type.ct` 包级）与第 4 条
+（不采 `XxxTraits`）已由规范确认，继续有效。
 
 ### 裁定二：`.type.ct` 保持包级
 

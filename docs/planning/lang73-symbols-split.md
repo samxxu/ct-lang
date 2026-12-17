@@ -196,15 +196,23 @@ trait 的签名往往引用宿主单元的类型（`ShaPaths`、`Pkg`……）�
 ### 修正后的拆分动作
 
 > 对一个含 ≥2 个 trait 实现的 `.h.ct`：
-> 1. 把它的 `trait` 块按 **battle `lang73-trait-per-type` 裁定一**拆成多个 `.trait.ct`：
->    **一 trait 一文件，基名 = 宿主类型名**（`ct_PkgShaNsRecOps` → `PkgStoreShaNsRec.trait.ct`；
->    多宿主 trait 用能力名，如 `FieldRow.trait.ct`）；
+> 1. 把它的 `trait` 块拆成多个 `.trait.ct`：**一 trait 一文件，基名 = trait 名**
+>    （语言规范 §1 命名锚定：`Foo.trait.ct` 内恰为 `trait Foo`）。
+>    例：`ct_PkgShaNsRecOps` → **`ct_PkgShaNsRecOps.trait.ct`**；
 > 2. `impl T for X` 与类型声明留在原单元，原单元改名 `.type.ct`（**包级，一个包一个**）；
 > 3. 两步在**同一个 commit** 内完成（`git mv` 原子化，杜绝过渡期同名双文件）。
 
-**命名规则**（裁定一/二）：`.trait.ct` 用**宿主类型名**，`.type.ct` 用**包名**——
-两者基名天然不同，满足同基名互斥。（§2.7.1 试验里用的 `PkgStoreTraits.trait.ct`
-是当时的临时名，不符合本规则，已作废。）
+**命名规则**（语言规范 §1「类型文件家族」命名锚定，权威）：
+
+| 文件 | 基名 | 例 |
+| --- | --- | --- |
+| `.trait.ct` | **trait 名**（与文件内那个 trait 完全一致） | `ct_PkgShaNsRecOps.trait.ct` |
+| `.type.ct` | **主类型名** | `Foo.type.ct` 以 `Foo` 为主类型 |
+
+加上「一个 `.trait.ct` 只允许一个 trait」，多宿主 trait（`FieldRowOps`）的问题**自动消失**——
+基名取 trait 名，与宿主个数无关。
+
+（§2.7.1 试验里用的 `PkgStoreTraits.trait.ct` 与本节先前的「宿主类型名」写法都不符合规范，已作废。）
 
 **基名怎么起**：现有夹具是 `base` → `names`（按内容命名），不是 `base.traits`。
 LANG-73 未规定命名规则，迁移时按内容取有意义的名字；这一点在 §7 列为未决。
