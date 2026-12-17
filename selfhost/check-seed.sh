@@ -195,6 +195,32 @@ else
     bad "the seed produced no binary"
 fi
 
+# SH-217: check-seed's byte-identity cannot see a seed whose CTC_VERSION lags
+# the source (both sides come from the same emitter). Compare the versions.
+seed_ver=$(sed -n 's/^#define CTC_VERSION "\([^"]*\)".*/\1/p' "$seeddir/main.c" | head -n 1)
+src_ver=$(sed -n 's/^#define CTC_VERSION "\([^"]*\)".*/\1/p' "$root/selfhost/ct-ast/main.ct" | head -n 1)
+if [ -n "$seed_ver" ] && [ "$seed_ver" = "$src_ver" ]; then
+    ok "the seed CTC_VERSION ($seed_ver) matches the source"
+else
+    bad "the seed CTC_VERSION (${seed_ver:-missing}) does not match the source (${src_ver:-missing})"
+fi
+if [ -x "$work/bin1/ct" ]; then
+    seed_bin_ver=$("$work/bin1/ct" -v 2>/dev/null | awk '{print $NF}')
+    if [ "v$src_ver" = "$seed_bin_ver" ]; then
+        ok "the seed binary reports v$src_ver"
+    else
+        bad "the seed binary reports ${seed_bin_ver:-nothing}, source says v$src_ver"
+    fi
+fi
+# negative: a seed main.c with a different CTC_VERSION must compare unequal
+sed 's/^#define CTC_VERSION "\([^"]*\)".*/#define CTC_VERSION "0.0.0"/' "$seeddir/main.c" >"$work/badver_main.c"
+bad_ver=$(sed -n 's/^#define CTC_VERSION "\([^"]*\)".*/\1/p' "$work/badver_main.c" | head -n 1)
+if [ -n "$bad_ver" ] && [ "$bad_ver" = "$src_ver" ]; then
+    bad "negative: a seed version mismatch was accepted"
+else
+    ok "negative: a seed version mismatch is rejected"
+fi
+
 # ---------------------------------------------------------------------------
 # 3./4. round 1 and round 2: the seed rebuilds itself byte for byte
 # ---------------------------------------------------------------------------
