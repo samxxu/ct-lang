@@ -41,7 +41,7 @@ FIELD_RE = re.compile(
     r"^\s*(pub\s+)?"
     r"((?:const\s+)?[A-Za-z_][A-Za-z0-9_]*(?:\s*\*)*"
     r"(?:\s*<[^;{}]*>)?)"
-    r"\s+([A-Za-z_][A-Za-z0-9_]*)"
+    r"\s*([A-Za-z_][A-Za-z0-9_]*)"
     r"\s*(\[[^\]]*\])?"
     r"\s*;"
 )

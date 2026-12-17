@@ -453,3 +453,39 @@ Conn  (model name: lib_Conn)
 **又发现一个模型缺陷**（登记，不在 S0 scope）：导入的 struct 被归属到**入口文件**——
 `lib_Conn` 的 `loc.file` 是 `main2.ct`、`line: 2`（那是 `int main` 所在行），
 而它实际声明在 `lib/s.h.ct:2`。模型没有为跨单元类型保留来源位置。
+
+## 16 S0 的命令形态已可运行（DEV，2026-12-17）——`tools/ct_audit.py`
+
+S0 的交付物写的是 `ct audit --json Parser.h.ct`。做成 `ct` 的子命令要动
+`Driver.h.ct`（并重签种子），本席先交一个**等价的包装层** `tools/ct_audit.py`，
+它做三件事（正是裁定一/二定下的）：
+
+1. `ct build --emit-c -o <dir> --emit-model <file> -I selfhost/ct-ast main.ct <unit>`
+   ——`--emit-c` 用来跳过会失败的 C 编译阶段（双输入下 cc 会报错，见 §15 的坑）；
+2. `field_visibility.scan(unit)` 拿字段可见性；
+3. 按 (struct, field) join，输出一份 JSON。
+
+**实测**：
+
+```console
+$ python3 tools/ct_audit.py --unit selfhost/ct-ast/symbols/Field.type.ct --ct ./ct
+{"schema":"ct.audit","schema_version":0,"unit":"selfhost/ct-ast/symbols/Field.type.ct",
+ "compiler":"ct v1.8.2",
+ "structs":[{"struct":"Field","model_name":"symbols_Field","fields":[
+   {"name":"name","type":"const char *","public":false,"visibility":"private"}, ... ]}]}
+
+$ python3 tools/ct_audit.py --unit selfhost/ct-ast/grammar/Parser.h.ct --ct ./ct
+structs: 12  functions: 196          <- S0 指定的那个单元
+```
+
+**失败路径**：不存在的单元 → `rc=1`、**stdout 零字节**（不产半截 JSON）：
+`ct audit: no model produced (rc=1)`。
+
+**顺手修的扫描器缺陷**：`const char *name;` 这样的**指针字段**被漏掉了——
+正则要求 `*` 与名字间有空格，而实际写作 `*name`。修后 `Field` 从 4 字段变 7 字段
+（`name`/`type`/`line`/`col`/`dims`/`is_pub`/`is_bitfield`）。**漏字段会让审计静默少报，
+不能留。**
+
+**未做**：没做成 `ct` 的子命令本身（需改 `Driver.h.ct` + 重签种子），
+`tools/ct_audit.py` 是它的前置；schema 仍是草案（`schema_version: 0`），
+按裁定三归 S1 定型；F 编号关联未加入（16% 覆盖率，见 §11）。
