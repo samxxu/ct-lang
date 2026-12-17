@@ -122,6 +122,20 @@ def classify(path):
     return cls, trait_impls, types, traits, raw.count("\n") + 1, note
 
 
+def target_of(cls, trait_impls, own_types):
+    """D-36 ②: where the unit lands after migration.
+
+    `pure-type` and "single-impl trait only" both go straight to `.type.ct`;
+    only units carrying MORE THAN ONE trait impl must split out a `.trait.ct`.
+    This is the rule the census exists to apply -- reporting the raw class and
+    letting the reader derive the target hid the fact that only 20 of 128 units
+    actually need splitting.
+    """
+    if trait_impls <= 1:
+        return "type-only"          # -> .type.ct (rename only)
+    return "split-trait"            # -> .type.ct + .trait.ct
+
+
 def segment_of(rel):
     """Migration segment from D-36: 1 = leaves, 2 = middle, 3 = upper."""
     top = rel.split(os.sep)[0]
@@ -144,6 +158,7 @@ def collect():
             rel = os.path.relpath(path, SRC)
             cls, impls, types, traits, lines, note = classify(path)
             rows.append({
+                "target": target_of(cls, len(impls), len(types)),
                 "path": rel.replace(os.sep, "/"),
                 "class": cls,
                 "segment": segment_of(rel),
@@ -171,6 +186,8 @@ def main():
                     choices=("pure-type", "has-single-impl-trait",
                              "has-multi-impl-trait", "mixed"),
                     help="only units in this class")
+    ap.add_argument("--by-target", dest="by_target", action="store_true",
+                    help="group by migration target (.type.ct only vs split)")
     ap.add_argument("--batch", action="store_true",
                     help="per-segment work order for the migration batches")
     args = ap.parse_args()
@@ -235,6 +252,20 @@ def main():
             print("  %-46s %s" % (r["path"], r["note"]))
         if len(mixed) > 10:
             print("  ... and %d more" % (len(mixed) - 10))
+        return 0
+
+    if args.by_target:
+        splits = [r for r in rows if r["target"] == "split-trait"]
+        renames = [r for r in rows if r["target"] == "type-only"]
+        print("D-36 target split over %d unit(s):" % len(rows))
+        print("  rename only (.type.ct)   %3d" % len(renames))
+        print("  split (.type.ct+.trait)  %3d" % len(splits))
+        print()
+        print("units that must split a .trait.ct (sorted by trait-impl count):")
+        for r in sorted(splits, key=lambda x: -x["trait_impls"]):
+            print("  seg%d %-40s impl=%-2d types=%-3d %d lines"
+                  % (r["segment"], r["path"], r["trait_impls"],
+                     r["own_types"], r["lines"]))
         return 0
 
     if args.batch:
