@@ -292,3 +292,10 @@ $ echo $?
 记录的**警告**（`nwarn++`，不 bump `nsem`）。兜底条件再收紧：
 
     rc != 0 && nsem() == 0 && nwarn() == 0 && PuFail::has_error() == 0
+
+## 全量门禁复验（DEV，2026-12-17）
+
+`selfhost/check-all.sh` 于 `b08d7cbbd` 后：**OK (15 hard gates green)**。
+本轮由它发现并已修的连带项：兜底误报（解析错误 → `PuFail::has_error`；
+警告 → `nwarn()==0`）、type-cap（把 helper 移出 ParseSupport）、
+libc 棘轮（strcmp 改字符判定）、p85/p86 测试派生、goldens、p88 计数。

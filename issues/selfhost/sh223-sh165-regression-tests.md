@@ -66,3 +66,12 @@ error: '.printf' needs a compile-time string literal receiver ...
 2. `bash test/ast/lang30_print.sh <ct>`、`lang33_charstr.sh`、`lang35_print.sh`、
    `p88_metrics.sh` 全绿（已测得 3 语言测试 + p88 9/9）；
 3. check-all 全绿（待重跑）。
+
+## 复验与追加（DEV，2026-12-17）
+
+`check-all` 在 `b08d7cbbd` 后 **OK（15 hard gates green）**。本轮后续修掉的：
+- 兜底误报（解析错误 → `has_error`；警告 → `nwarn()`）；
+- type-cap 棘轮（helper 移到 `PuFail` 直接读 diag）；
+- libc 棘轮（`strcmp` → 字符判定，strcmp 回到 1447）；
+- static / emit / codegen goldens 重钉；p88 计数 192370；
+- p86 harness 走 c-boundary wrapper（16 条基线恢复）、p85 语料清单重钉（27 行）。
