@@ -119,6 +119,56 @@ selfhost/ct-ast/grammar/ExprCore.h.ct      <-- 声明在这里，不在本单元
 
 **`symbols/Symbols.h.ct` 是段 1 唯一的拆分件**（见 §4）。
 
+## 2.7 真拆一次的结果：**当前 loader 不支持 `.type.ct` + `.trait.ct` 并存**
+
+按裁定二把 `pkg/PkgStore.h.ct` 的两个 trait 声明真拆到 `PkgStore.trait.ct`（889 行 → 拆分）：
+
+```console
+$ ct build --emit-c ...
+error: import 'pkg/PkgStore' is ambiguous: both .../PkgStore.h.ct and .../PkgStore.trait.ct exist
+```
+
+把 `.h.ct` 改名 `.type.ct` 再试：
+
+```console
+error: import 'pkg/PkgStore' is ambiguous: both .../PkgStore.type.ct and .../PkgStore.trait.ct exist
+```
+
+**根因**（`selfhost/ct-ast/build/ModuleBoundary.h.ct:343-347`）：
+
+```c
+f = fopen(type, "rb");
+if (f) { ... nh++; }
+f = fopen(trait, "rb");
+if (f) { ... nh++; }
+...
+if (nh > 1) return sem_error(..., "import '%s' is ambiguous: both %s and %s exist", ...);
+```
+
+`nh > 1` 就报错——**任何两个后缀并存都是歧义**，`.type.ct` + `.trait.ct` 一样。
+
+### 这意味着什么
+
+1. **`.type.ct` + `.trait.ct` 这种「一个逻辑单元两个文件」的形态，当前 loader 不支持**；
+2. 15 个拆分件**在段 0 完成之前一个都拆不了**；
+3. 这正好解释 D-36 为什么把「**段 0 loader 双扩展名**」列为**硬前置**——
+   不是预防性的，是**功能性阻塞**。
+
+### 段 0 必须改成什么（本席建议，未实施）
+
+`nh > 1` 的判定要区分两类并存：
+
+| 并存组合 | 应判 |
+| --- | --- |
+| `.type.ct` + `.trait.ct` | **合法**——一个逻辑单元的类型层与契约层 |
+| `.h.ct` + 任意新后缀 | 合法（兼容期双认，D-36 ①的搜索顺序） |
+| `.type.ct` + `.h.ct`（同单元） | 歧义（旧名与新名同时存在，迁移未完成） |
+| `.m.ct` + 任意 | 歧义（`.m.ct` 是纯映射层，不可拆分） |
+
+**注意 D-36 ①给的搜索顺序 `.trait.ct` → `.type.ct` → `.h.ct` → `.m.ct` 本身暗示了
+「按顺序取第一个命中」而非「多个命中即歧义」**——但当前实现是后者。
+段 0 的工作正是把「多命中即歧义」改成「按上述规则判定」。
+
 ## 3 每段的实际工作
 
 | 段 | 目录 | 单元数 | 改名 | **拆分** |
