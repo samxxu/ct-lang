@@ -1,0 +1,60 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "s1a-early-start",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-18T00:30:00+07:00",
+  "head": {
+    "baseline": "b668eea46",
+    "version": "1.8.2"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "grep/sed over docs and issues",
+    "date": "2026-12-18",
+    "scope": "read-only"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "date '+%Y-%m-%d %H:%M %z'; grep -n 'S1 facts' docs/planning/master-schedule.md",
+      "output": "2026-12-18 00:28 +0700; line 37: S1 facts | 12-29 ~ 12-31 | waiting for DEV (S0 done, prerequisite met)",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "grep -n 'D-38' docs/planning/task-dispatch-2026-12-13.md",
+      "output": "line 45: the 12-18~24 source line is actually empty; REV may insert SH-203/206 at any time",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "grep -n '12-18～24 | REV 复核窗' docs/planning/master-schedule.md",
+      "output": "line 82: 12-18~24 REV review window includes SH-203/206 red-evidence threshold ruling",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "sed -n '7,8p' issues/selfhost/sh206-string-map-edge-cases.md",
+      "output": "status open; window 12-17~24 (early source-line empty window)",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "sed -n '40,47p' battle/s1-facts-scope/verdict.md",
+      "output": "S1 split into S1a (12-29~31) + S1b; S1 complete only when both done",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "S1 window is 12-29~31; today is 12-18", "evidence": ["E-01"]},
+    {"id": "J-2", "result": "A", "note": "12-18~24 source line vacated per D-38", "evidence": ["E-02"]},
+    {"id": "J-3", "result": "A", "note": "S1a/S1b split and S1 completion condition", "evidence": ["E-05"]},
+    {"id": "J-4", "result": "A", "note": "SH-206 open and waiting on REV", "evidence": ["E-04"]},
+    {"id": "J-5", "result": "A", "note": "REV window occupies 12-18~24; empty capacity is conditional", "evidence": ["E-02", "E-03"]}
+  ]
+}
