@@ -82,7 +82,9 @@
 | 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23 复核；~~SH-181~~ ✅ rejected `a9132751c`、~~SH-194~~ ✅ **verified**（注入必红 + 接线 6 检）、~~TEST-34~~ ✅ **verified**（TSan 实跑 + 接线 8 检 + fail-open 消除）；~~DOC-118~~ ✅ `067a9fe97` / ~~SH-193~~ ✅ verified `afafee2ef` | REV/REQ/EDITOR |
 | **12-16（今晚）** | **REQ-HW-020 P0 工具链侧打通**（硬件线立即启动，D-27 加速）：DEV clone pico-sdk → submodule → blinky 编译 → 烧录验证亮灯（**板子用户已整晚插着**，不需等待）；USER 仅在出 uf2 后按 BOOTSEL 拖文件一次 | DEV（硬件线，不占 selfhost 单写者） |
 | **12-17** | **REQ-HW-020 P0 正式验收**：`ct` `--emit-c` 产物 + Pico SDK CMake 构建 → UART/GPIO/状态机固件 uf2 → USER 按 BOOTSEL 烧录 → DEV 从 `/dev/cu.usbmodem*` 抓串口原始字节 → 证据落 `test/hardware/p0/uart.raw`（`od -c` 口径，同 T22-S） | DEV（硬件线） + USER（1 次 BOOTSEL 拖文件） |
-| 12-18 | REQ-HW-020 P0 verified；REQ-HW-021 构建集成随批。**真板夹具非常规化**（D-28，USER 裁定）：P0/P1 验收后固件逻辑以 Renode 等价 Cortex-M 模型复刻进 CI 常规回归，此后不再插板；真板仅留一次性仲裁抽检（累计 ≤3 次） | REV/DEV |
+| 12-18～24 | **SH-190 定性复现实验提前**（D-32，USER 2026-12-17 批）：受控容器复现 scratch 无界增长，tools/test 线并行；结论处置窗仍留 02-03～05（复现→P1 插队；不复现→并入 M2 OOM 评估） | DEV（test 线） |
+| 12-22～01-08 | **REQ-HW-020 P1 模拟器侧**（D-32 新排，USER 批）：ISR + DMA 通道 + RTOS 候选经 Renode STM32 模型承载（TEST-21/22-S 同款载体），`test/hardware/` 线不占源码单写者；真板侧按 D-31 一次性口径届时提出（DEV 已在产出 isr-dma-cache-matrix） | DEV（test 线） |
+| 12-18 | ~~REQ-HW-020 P0 verified~~ ✅ **已通过**（2026-12-17 `afd1a7d30`，`p0: board verified` 逐字节 55B，七缺陷复盘入 README）；REQ-HW-021 构建集成随批（provenance 已落 `0ddca9695`）。真板/模拟器分工已按 D-31 re-baseline（原 Renode 复刻路线否决） | REV/DEV |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行） | DEV/AN |
 | 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；PH-8 已收口，如期开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致） | DEV |
 
@@ -101,7 +103,7 @@
 | D-1 收口后、S4 尾 | ~~**SH-193** g1 残留收口~~ ✅ **verified（2026-12-16，`afafee2ef`；free_fn/type_level 双门禁绿 + check-all 硬链）** | selfhost 源码 | DEV | 双门禁官方口径绿；check-ast 0 failed |
 | 01-24～01-26 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`；GATE-SEC 已于 01-20 清零，前置满足） | selfhost 源码 | DEV | 既有计划 |
 | 01-27～02-02 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |
-| 02-03～02-05 | **SH-173/174**（leak 声明二次方、非常规文件读取）+ **SH-190** scratch 无界增长定性复现（D-24 2026-12-16 定序；D-094 条款不变） | selfhost 源码 | DEV | 红/绿证 + PATCH |
+| 02-03～02-05 | **SH-173/174**（leak 声明二次方、非常规文件读取）+ **SH-190** scratch 无界增长结论处置（复现实验已提前 12-18～24，D-32；本窗处置结论：复现→P1 插队修复，不复现→并入 M2 OOM 评估，[D-094](../decisions/D-094.md) 条款不变） | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 02-06 | **LANG-65** `$` 标识符可移植性 | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 02-07～02-08 | **SH-189** C99 严格符合性发射器改造（空结构体 pad + `(void)` 原型 + GNU 语句表达式；[D-094](../decisions/D-094.md)）+ **SH-191** StmtMatch `-Wformat-truncation` GCC-12 复核（D-24；确认警告→修复 / 不存在→记录关闭） | selfhost 源码 | DEV | 严格警告 98.6% 清零；seed 两轮逐字节 |
 | 01-27～02-06 | **SH-178/179/180** type-cap 拆分 **ARCH 设计**（D-090 轨道；设计不改源码，与源码线并行，提前为 02-09 实施铺路） | 设计 | ARCH | 六状态域对象边界 ADR |
@@ -124,13 +126,13 @@
 ### 5.3 明确不排（触发/外部，维持现状）
 
 - LANG-66 / LANG-69：[D-088](../decisions/D-088.md) / [D-089](../decisions/D-089.md) 触发条件；
-- SH-190 scratch 无界增长：DEV 受控容器（≤1 GiB，GCC 12）复现定性——复现→P1 插队；不复现→P2 并入 M2 OOM 语义评估（[D-094](../decisions/D-094.md)）；
+- SH-190 scratch 无界增长：**复现实验已提前 12-18～24**（D-32，受控容器 ≤1 GiB GCC 12，tools/test 线并行）——复现→P1 插队（处置窗 02-03～05）；不复现→P2 并入 M2 OOM 语义评估（[D-094](../decisions/D-094.md)）；
 - SH-191 GCC12 `-Wformat-truncation`：CI GCC 12 job 或容器复核——确认→修复（快赢包节奏）；否→关闭并记录环境差异；
 - SH-192 hygiene backlog：SH-189 顺手项优先，余量随 SH-209 窗（04-27～05-08）随批清（D-24）；
 - SH-195 狗粮化 D2/D3/D4 剩余：S7 后队列（2027-07-06 起与 LANG-62 并列定序）；SH-194 棘轮先行冻结存量（[D-095](../decisions/D-095.md)）；
 - SH-207（types.tsv 重分类，P1，LANG-73 Q3 硬前置）与 SH-209（架构卫生 backlog）：S7 后队列（[2026-12-14 评审](../reviews/2026-12-14-selfhost-dogfooding-review.md) §4，USER 批）；
 - TEST-35 `?` owning payload：待 REQ 立项（立项后并入 MEM-OWN M2）；
-- TEST-22 真板：HW-1 外部；
+- TEST-22 真板 T22-H：触发式（USER 补购 STM32F4 板，到货即排 3 天窗，D-32）；ESP32 为 Xtensa 不在 pilot 覆盖（在库备注，硬件实测连通性未通过已挂起）；
 - REQ-CAP-CONV-1：provisional 2027-07-06（S7 收口 ~06-26 后；C0 去重复核 02-20 前；原 04-20 与 S2–S7 撞车已撤销）；
 - MEM-OWN M2：**01-01～12（默认生效，前移）**；M3–M6：M0 签收时定 / 2.0；
 - CQ-1：并入 BOOT-C B3；
