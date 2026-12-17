@@ -79,7 +79,7 @@
 | 12-17～19 | ~~tools 三线~~ ✅ **全部交付**：~~SH-177~~ ✅ `a8b802b87` / ~~SH-208~~ ✅ `216d9960a` / ~~SH-194~~ ✅ 修红 `0f8502219` + 接线 `efb814bab`；棘轮基线重 pin 191151（D-23）；窗口空出让硬件线 | DEV（`tools/` 线并行） |
 | 12-17～19 | ~~test-only 并行线~~ ✅ **全部闭环**：~~SH-181~~ ✅ REV rejected（`a9132751c`）+ ~~TEST-34~~ ✅ 接线 `fb871448f`；status 归 REV/REQ，同批签收 | DEV（test 线并行） |
 | 12-17～24 | **selfhost 源码线空窗利用**（PH-8 收口 → M1 启动前）：源码线排 pass-3 P2 缺陷包 **SH-202/203/205/206 随批清**（D-28 提前，原 M1/M2 批间作废，M1/M2 压力减小）+ 硬件线并行全力推进 REQ-HW-020 P0；SH-190/191/192 维持原窗不动 | DEV（源码 + 硬件双线） |
-| 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23 复核；~~SH-181~~ ✅ rejected `a9132751c`、~~SH-194~~ ✅ **verified**（注入必红 + 接线 6 检）、~~TEST-34~~ ✅ **verified**（TSan 实跑 + 接线 8 检 + fail-open 消除）；~~DOC-118~~ ✅ `067a9fe97` / ~~SH-193~~ ✅ verified `afafee2ef` | REV/REQ/EDITOR |
+| 12-18～24 | REV 复核窗：O7.0 证据、CI-22/23 复核、**SH-203/206 运行时红证取证门槛裁定**（D-35，battle `t7-red-evidence-1` 门槛适用）；~~SH-181~~ ✅ rejected `a9132751c`、~~SH-194~~ ✅ **verified**（注入必红 + 接线 6 检）、~~TEST-34~~ ✅ **verified**（TSan 实跑 + 接线 8 检 + fail-open 消除）；~~DOC-118~~ ✅ `067a9fe97` / ~~SH-193~~ ✅ verified `afafee2ef` | REV/REQ/EDITOR |
 | **12-16（今晚）** | **REQ-HW-020 P0 工具链侧打通**（硬件线立即启动，D-27 加速）：DEV clone pico-sdk → submodule → blinky 编译 → 烧录验证亮灯（**板子用户已整晚插着**，不需等待）；USER 仅在出 uf2 后按 BOOTSEL 拖文件一次 | DEV（硬件线，不占 selfhost 单写者） |
 | **12-17** | **REQ-HW-020 P0 正式验收**：`ct` `--emit-c` 产物 + Pico SDK CMake 构建 → UART/GPIO/状态机固件 uf2 → USER 按 BOOTSEL 烧录 → DEV 从 `/dev/cu.usbmodem*` 抓串口原始字节 → 证据落 `test/hardware/p0/uart.raw`（`od -c` 口径，同 T22-S） | DEV（硬件线） + USER（1 次 BOOTSEL 拖文件） |
 | 12-18～24 | **SH-190 定性复现实验提前**（D-32，USER 2026-12-17 批）：受控容器复现 scratch 无界增长，tools/test 线并行；结论处置窗仍留 02-03～05（复现→P1 插队；不复现→并入 M2 OOM 评估） | DEV（test 线） |
@@ -99,7 +99,7 @@
 | 01-17～01-21 | **GATE-SEC**：SH-159（baseline 写入完整性）、SH-160（扫描器盲区）、SH-161（`--lib` ABI 面泄漏）、SH-162（门禁 fail-open）、SH-163（C 边界 env 覆盖）、CI-21（secret scan 全文本）；顺延 1 天让位快赢包扩容（2026-12-16 撞车修正，不越 01-24 边界） | selfhost 源码，逐条独立 PATCH（1.7.13 起） | DEV | 各 issue 红证→绿证；check-all 绿 |
 | 01-21～01-22 | **SH-167** `.m.ct` 宏 ABI hash | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 01-23 | **SH-154** shell 命令注入 | selfhost 源码 | DEV | 红/绿证 + PATCH |
-| 01-22～01-28 | ~~SH-177 / SH-194 / SH-208（tools 三线）~~ → 已提前至 **12-17～19**（D-20，见 §5.1）；~~SH-181 余项夹具 + TEST-34~~ → 同移 test-only 并行线 **12-17～19**；腾空后改排 **LANG-69 DX 工具链起步 + `ct fmt` 定形步 + 首次全量锁形**（tools 线 3→5 天，[D-34](task-dispatch-2026-12-13.md) 2026-12-17 USER 方案 A：原 T4 定形步提前；窗内棘轮基线重 pin + seed 两轮逐字节；02-09 起迁移批/SH-195 随批 fmt；06-01～06-19 留 M3 后最终复核锁形） | tools | DEV | 起步范围见 [卡](../../issues/lang/lang-69-dx-tooling.md) |
+| 01-22～01-28 | ~~SH-177 / SH-194 / SH-208（tools 三线）~~ → 已提前至 **12-17～19**（D-20，见 §5.1）；~~SH-181 余项夹具 + TEST-34~~ → 同移 test-only 并行线 **12-17～19**；腾空后改排 **LANG-69 DX 工具链起步 + `ct fmt` MVP 定形**（tools 线，[D-34](task-dispatch-2026-12-13.md) + [D-35](task-dispatch-2026-12-13.md) 修正：**仅定形，不含首次锁形**——锁形为源码线独占动作，1 月源码线全满无空隙，重锚 03-06 迁移收口；06-01～06-19 留 M3 后最终复核锁形） | tools | DEV | 起步范围见 [卡](../../issues/lang/lang-69-dx-tooling.md) |
 | D-1 收口后、S4 尾 | ~~**SH-193** g1 残留收口~~ ✅ **verified（2026-12-16，`afafee2ef`；free_fn/type_level 双门禁绿 + check-all 硬链）** | selfhost 源码 | DEV | 双门禁官方口径绿；check-ast 0 failed |
 | 01-24～01-26 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`；GATE-SEC 已于 01-20 清零，前置满足） | selfhost 源码 | DEV | 既有计划 |
 | 01-27～02-02 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |
@@ -108,7 +108,7 @@
 | 02-07～02-08 | **SH-189** C99 严格符合性发射器改造（空结构体 pad + `(void)` 原型 + GNU 语句表达式；[D-094](../decisions/D-094.md)）+ **SH-191** StmtMatch `-Wformat-truncation` GCC-12 复核（D-24；确认警告→修复 / 不存在→记录关闭） | selfhost 源码 | DEV | 严格警告 98.6% 清零；seed 两轮逐字节 |
 | 01-27～02-06 | **SH-178/179/180** type-cap 拆分 **ARCH 设计**（D-090 轨道；设计不改源码，与源码线并行，提前为 02-09 实施铺路） | 设计 | ARCH | 六状态域对象边界 ADR |
 | 01-27～02-06 | **LANG-62** lifetime 诊断设计（REQ/AN，不改源码，同步前移） | 设计 | REQ/AN | 诊断口径 + 负例清单 |
-| ~~02-09～02-20~~ | **SH-178/179/180 实施**——✅ **已提前完成（2026-12-14～16，全部 verified）**；本窗腾空改排 **LANG-73 迁移批次**（02-09～03-06；.h.ct→.type.ct 家族迁移 + 编译器特性同窗；迁移不做格式化，T4 锁形） | selfhost 源码 | DEV | `type_cap_report --check` 0 违规 ✅；迁移批次：g6 全绿 + seed 两轮逐字节 |
+| ~~02-09～02-20~~ | **SH-178/179/180 实施**——✅ **已提前完成（2026-12-14～16，全部 verified）**；本窗腾空改排 **LANG-73 迁移批次**（02-09～03-06；.h.ct→.type.ct 家族迁移 + 编译器特性同窗；迁移全程不做格式化，**03-06 收口含首次全量 fmt 锁形（源码线独占半窗，D-35）** + 棘轮基线重 pin + seed 两轮逐字节） | selfhost 源码 | DEV | `type_cap_report --check` 0 违规 ✅；迁移批次：g6 全绿 + seed 两轮逐字节 |
 | 03-09～04-24 | **SH-195** 狗粮化 D4→D3→D2（build_pkg 域优先；2026-12-16 撞车修正：原 02-23 起，为 1 月已批准 SEC 窗让位；前置 SH-188/201 快赢包内先清） | selfhost 源码 | DEV | D2 realloc 直调归零；D3 snprintf 归零；D4 判定核心 match 化；seed 两轮逐字节 |
 | 04-27～05-08 | **SH-209** 架构卫生 backlog（2026-12-16 撞车修正顺延；DG-14 随迁移段）+ **SH-192** 生成 C hygiene backlog 随批清（D-24；SH-189 顺手项后的余量） | selfhost 源码 | DEV | 各 DG 红/绿证 |
 | S3 收口后、S4 开工前 | **SH-182** 方法解析限制修复（trait impl 自递归 + static-call 接收者；相对窗口，USER 裁定方案 A 2026-12-13，绝对日期随排期再锚定落定） | selfhost 源码 | DEV | 卡上验收：两片段可编译；check-ast 0 failed；seed 两轮逐字节 |
