@@ -145,3 +145,20 @@ selfhost/ct-ast/semantics/BuildChecks.h.ct
 
 **破环可行**，代价是「补 import」这一类机械改动。
 D-38 段 0 的 `FieldRow.trait.ct` 示范迁移有可执行路径了。
+
+## 与 D-39 的一致性核对（2026-12-17）
+
+D-39 裁定「**trait 随第二实现诞生**」——禁止为单实现立 trait，单实现 = 固有 impl，
+第二个实现真实出现才晋升 trait。
+
+**`FieldRowOps` 恰好是这条原则的正例**：
+
+```console
+$ grep -c "impl FieldRowOps for" selfhost/ct-ast/symbols/Symbols.h.ct
+2                       <-- StructDef + StructTmpl，两个真实实现
+```
+
+所以 D-38 选它做 `FieldRow.trait.ct` 示范件是**对的**——它是全仓唯一满足
+「第二实现真实出现」的 trait，也是唯一应该继续以 trait 形态存在的。
+
+D-37 的折叠批次（180 个单实现）**不涉及它**，两者互不干扰。
