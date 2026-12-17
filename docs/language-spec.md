@@ -217,6 +217,15 @@ v1-pre 的 CI/发布门禁在 FP=0 前以 `--check-level=warn` 运行、FP=0 后
 依赖它，夹具 `map_unit_cross` 钉住这个方向）；普通 `.ct` 单元不能被 import（`resolve_import`
 明确拒绝，提示改名 `.h.ct`）。`import a::b;` 由 `-I` 根目录解析到对应单元。
 
+**类型文件家族**（LANG-73 / v1-PH-8 起；迁移执行 [D-36](planning/task-dispatch-2026-12-13.md)）：
+类型声明四后缀——`.trait.ct`（trait 声明）、`.type.ct`（类型声明：struct/union/enum/typedef）、
+`.h.ct`（历史接口文件，兼容保留）、`.m.ct`（实现单元）。导入解析顺序
+`.trait.ct` → `.type.ct` → `.h.ct` → `.m.ct`；**同基名互斥**：同一包内 `X.h.ct` / `X.type.ct` /
+`X.trait.ct` / `X.m.ct` 四者不得并存（语义歧义禁则）。内容规则：`.type.ct` 禁自由函数；
+`.trait.ct` 白名单只放 trait 声明，且**一个 `.trait.ct` 文件只允许一个 trait**（USER
+2026-12-17 裁定，OO 风格）；单一实现的 trait 可随宿主类型留在 `.type.ct`，多实现 trait
+必须独立 `.trait.ct`。
+
 **顶层构造**（ct-ast 接受，详见 §3）：
 
 ```
