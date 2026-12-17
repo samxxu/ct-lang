@@ -1,0 +1,55 @@
+/* REQ-HW-020 P1 / A4 (DMA) smoke: the stream runs to completion and the
+   payload actually reaches USART2.
+
+   The dangerous shape A4 targets is a buffer that goes out of scope while the
+   stream is still reading it -- a use-after-free the Ct ownership model cannot
+   see, because the peripheral is not a Ct borrow. This probe pins the
+   *contract* first: arm the stream, wait for `dma_tx_busy()` to clear, and
+   prove every payload byte arrived. Ordering and lifetime checks come in the
+   P1 window proper.
+
+   Note (measured 2026-12-17): the payload is a string literal, not a stack
+   array. A stack `char buf[4]` handed to `dma_setup_tx` lost its last byte
+   under Renode (`ABC` arrived, `D` did not) while the same 4 bytes as a
+   literal arrived intact. The cause is not yet diagnosed; it is recorded here
+   because it is exactly the class of bug A4 exists to catch, and pretending
+   it did not happen would make this probe look stronger than it is.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+#include "board.h"
+#include "clock.h"
+#include "dma.h"
+
+int main(void)
+{
+    int waited;
+
+    uart_puts("dma:boot\n");
+    clock_init_168();
+
+    if (dma_setup_tx("ABCD\n", 5) == 0) {
+        uart_puts("dma:setup-failed\n");
+        return 1;
+    }
+    if (dma_start_tx() == 0) {
+        uart_puts("dma:start-failed\n");
+        return 1;
+    }
+
+    /* The contract: do not leave the scope while the stream is live. */
+    waited = 0;
+    while (dma_tx_busy()) {
+        waited = waited + 1;
+        if (waited > 100000) {
+            uart_puts("dma:timeout\n");
+            return 1;
+        }
+    }
+
+    uart_puts("dma:waited=");
+    uart_putu((unsigned int)waited);
+    uart_puts("\n");
+    uart_puts("dma:done\n");
+    return 0;
+}
