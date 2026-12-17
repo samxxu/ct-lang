@@ -48,6 +48,9 @@ t = next(x for x in u["types"] if x["name"].endswith("NodeRef"))
 assert [f["name"] for f in t["fields"]] == ["arena", "index"], t["fields"]
 assert all(f["visibility"] in ("pub", "private") for f in t["fields"])
 assert all(f["loc"]["file"] == "selfhost/ct-ast/ast/NodeRef.h.ct" for f in t["fields"])
+adts = [t for u in d["units"] for t in u["types"] if t["kind"] == "adt"]
+assert adts, "no ADT types"
+assert any(len(a["variants"]) > 10 for a in adts), [len(a["variants"]) for a in adts]
 PY
     then ok "draft envelope, coverage, units, field visibility"; else bad "draft audit shape"; fi
 else
@@ -88,6 +91,9 @@ assert all(c.get("caller") for c in calls), calls[:2]
 locs = [l for u in d["units"] for l in u["locals"]]
 assert locs, "no locals"
 assert all(l.get("name") for l in locs), locs[:2]
+adts = [t for u in d["units"] for t in u["types"] if t["kind"] == "adt"]
+assert adts, "no ADT types"
+assert any(a.get("variants") for a in adts), "ADT without variants"
 traits = [t for u in d["units"] for t in u["types"] if t["kind"] == "trait"]
 assert traits, "no trait types"
 assert any(t.get("methods") for t in traits), "no trait methods"

@@ -30,8 +30,9 @@
 - `locals`：单元内 `N_DECL` 局部声明（name/type/line/dims/static；当前为
   单元级，尚未按函数分组）；
 - `types`：struct / union / enum（字段名、类型、可见性、`loc.file/line/col`）+
-  trait 声明（`visibility`、`line`、`methods[]`：name/kind/returns/params）；
-  不含 trait 泛型实例（`tmpl >= 0`）；
+  trait 声明（`visibility`、`line`、`methods[]`：name/kind/returns/params）+
+  ADT（`full`、`variants[]`：name/line/payload[{name,type}]）；不含
+  trait/ADT 泛型实例（`tmpl >= 0`）；
 - `features`：`{}`（显式空；F-ID join 未实现，**空不等于未使用**；见
   `battle/s1a-core-fields` 裁定）；
 - `functions`：`name` / `cname` / `visibility` / `returns` / `file` / `line` /
@@ -56,9 +57,9 @@
 
 - `nodes` / `features`（F-ID 计数/annotation 机制）：S1b 补；
   `imports`、`globals`、`calls`、`locals`（单元级）已进入 S1b 前四批；
-- `types`：struct / union / enum + trait（含 trait 方法）；**ADT `variants[]`、
-  inherent 方法与 trait 泛型实例** 尚未导出（按 `battle/s1a-core-fields` 归 S1b
-  或后续 minor）；interface 类别未单独导出；
+- `types`：struct / union / enum + trait（含 trait 方法）+ ADT（含 variants/payload）；
+  **inherent 方法与 trait/ADT 泛型实例** 尚未导出（按 `battle/s1a-core-fields`
+  归 S1b 或后续 minor）；interface 类别未单独导出；
 - `functions` 目前只有自由函数；没有 `qualified` / `kind` / 参数名 / `body_span` /
   `calls` / `locals` / `has_goto` / `returns` / `annotations`；
 - 函数按单元的 `fn_start..fn_end` 区间取；

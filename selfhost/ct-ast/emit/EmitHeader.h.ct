@@ -650,6 +650,41 @@ pub int write_model( const char *dest, int prog){
                     first = 0;
                 }
                 {
+                    struct Adt *adts;
+                    int nad, ai, vi;
+                    adts = self->env.sym->adt()->regs->adt.ct_adts(&nad);
+                    for (ai = 0; adts && ai < nad; ai++) {
+                        if (adts[ai].owner != u) continue;
+                        if (adts[ai].tmpl >= 0) continue;
+                        if (!first) fputc(',', f);
+                        fputs("{\"kind\":\"adt\",\"name\":\"", f);
+                        self->emit_json_str( f, adts[ai].name);
+                        fputs("\",\"full\":\"", f);
+                        self->emit_json_str( f, adts[ai].full);
+                        fputs("\",\"file\":\"", f);
+                        self->emit_json_str( f, upath);
+                        fprintf(f, "\",\"line\":%d,\"visibility\":\"%s\",\"variants\":[", adts[ai].line, adts[ai].is_pub ? "pub" : "private");
+                        for (vi = 0; vi < adts[ai].nvariants; vi++) {
+                            int fi;
+                            if (vi) fputc(',', f);
+                            fputs("{\"name\":\"", f);
+                            self->emit_json_str( f, adts[ai].variants[vi].name);
+                            fputs("\",\"payload\":[", f);
+                            for (fi = 0; fi < adts[ai].variants[vi].nfields; fi++) {
+                                if (fi) fputc(',', f);
+                                fputs("{\"name\":\"", f);
+                                self->emit_json_str( f, adts[ai].variants[vi].fields[fi].name);
+                                fputs("\",\"type\":\"", f);
+                                self->emit_json_str( f, adts[ai].variants[vi].fields[fi].type);
+                                fputs("\"}", f);
+                            }
+                            fprintf(f, "],\"line\":%d}", adts[ai].variants[vi].line);
+                        }
+                        fputs("]}", f);
+                        first = 0;
+                    }
+                }
+                {
                     struct AdtTable *adt = self->env.sym->adt();
                     int ti, mk, pk;
                     for (ti = un->tr_start; ti < un->tr_end; ti++) {
