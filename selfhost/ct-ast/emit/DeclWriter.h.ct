@@ -1943,7 +1943,13 @@ impl DeclInstOps for DeclWriter {
                 const char *ft = w11_adt_571->struct_field_at(ti, j)->type;
                 if (strchr(ft, '<')) {
                     char *res = (char *)malloc(TEXT_LIMIT);
-                    if (res && self->ctx->host->env.sym->adt()->regs->inst.ct_inst_resolve(ft, res, TEXT_LIMIT) == 0) {
+                    /* SH-155 (battle `sh155-oom-policy`): the old
+                       `if (res && ...)` short-circuited on OOM and went on to
+                       print the UNRESOLVED `ft` -- wrong C, exit code 0. A
+                       failed allocation must stop here instead of producing a
+                       different answer than the non-OOM run. */
+                    if (!res) return -1;
+                    if (self->ctx->host->env.sym->adt()->regs->inst.ct_inst_resolve(ft, res, TEXT_LIMIT) == 0) {
                         const char *pooled = source::InternNs::intern(res);
                         if (pooled) ft = pooled;
                     }
