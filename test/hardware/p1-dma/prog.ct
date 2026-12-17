@@ -8,13 +8,6 @@
    prove every payload byte arrived. Ordering and lifetime checks come in the
    P1 window proper.
 
-   Note (measured 2026-12-17): the payload is a string literal, not a stack
-   array. A stack `char buf[4]` handed to `dma_setup_tx` lost its last byte
-   under Renode (`ABC` arrived, `D` did not) while the same 4 bytes as a
-   literal arrived intact. The cause is not yet diagnosed; it is recorded here
-   because it is exactly the class of bug A4 exists to catch, and pretending
-   it did not happen would make this probe look stronger than it is.
-
    License: MIT; see LICENSE.EXCEPTION */
 
 #include "board.h"

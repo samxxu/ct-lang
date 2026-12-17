@@ -154,7 +154,9 @@ waited=$(sed -n 's/^dma:waited=\([0-9]*\)$/\1/p' "$work/out/uart.txt")
     exit 1
 }
 # The payload must have actually gone out on USART2, not just been queued.
-if ! grep -q '^ABCD$' "$work/out/uart.txt"; then
+# Match the payload as a substring: it is written mid-stream without a
+# trailing newline of its own, so an anchored `^ABCD$` never matches.
+if ! grep -q 'ABCD' "$work/out/uart.txt"; then
     echo "FAIL p1dma: the payload ABCD never appeared on USART2" >&2
     sed 's/^/  /' "$work/out/uart.txt" >&2
     exit 1
