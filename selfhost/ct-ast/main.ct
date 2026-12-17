@@ -228,7 +228,8 @@ int main(int argc, char **argv)
            them: if the run failed and nothing was reported, say so.
            `nsem()` counts reported semantic errors; a run that already printed
            one is left alone. */
-        if (rc != 0 && diag::DiagStats::nsem() == 0 && PuFail::has_error() == 0)
+        if (rc != 0 && diag::DiagStats::nsem() == 0 && diag::DiagStats::nwarn() == 0
+            && PuFail::has_error() == 0)
             fprintf(stderr, "ctc: the run failed without a diagnostic (this is a compiler bug; "
                             "rerun with a smaller input to narrow it down)\n");
         diag::DiagCfg::reset_all();

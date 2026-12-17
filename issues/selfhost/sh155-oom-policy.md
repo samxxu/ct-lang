@@ -286,3 +286,9 @@ $ echo $?
 `type_cap_report` 报 `grammar/ParseSupport: methods 85 > pinned 84 (only-down)`。
 改为在 `PuFail::has_error`（`ParseUnit.h.ct`）里**直接读 `wire.sup->diag.errmsg`**
 （ParseUnit 本来就这样访问），`ParseSupport` 退回 84，门禁恢复绿。
+
+**nwarn 也补上**（`check-all` 的 p32 legal manifest）：15 条 `ct check --types`
+输出 `loop shadows the outer 'i'` 后仍多一行兜底——这类是 `DiagBanner::loop_warn`
+记录的**警告**（`nwarn++`，不 bump `nsem`）。兜底条件再收紧：
+
+    rc != 0 && nsem() == 0 && nwarn() == 0 && PuFail::has_error() == 0
