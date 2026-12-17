@@ -10,8 +10,6 @@
 > （[test/hardware/p0](../test/hardware/p0/README.md)，2026-12-17，真板验收通过）。
 > 每一步都踩过坑，下面记录的是**踩过之后的做法**，不是理想流程。
 
----
-
 ## 1 五层结构
 
 一件 Pico 固件从 Ct 源码到板子上跑起来，要过五道关。**每一关都会失败，且失败方式不同**：
@@ -33,17 +31,8 @@
 
 ### 2.1 ARM 工具链：必须是容器
 
-Homebrew 的 `arm-none-eabi-gcc` **不含 newlib**：
-
-```console
-$ arm-none-eabi-gcc --version | head -1
-arm-none-eabi-gcc (Homebrew ...) 15.2.0
-$ echo 'int main(void){return 0;}' > /tmp/t.c
-$ arm-none-eabi-gcc /tmp/t.c -o /tmp/t.elf
-.../ld: cannot find -lc: No such file or directory
-```
-
-按 AGENTS §8.3，用 Podman：
+Homebrew 的 `arm-none-eabi-gcc` **不含 newlib**，链接报
+`cannot find -lc: No such file or directory`。按 AGENTS §8.3 用 Podman：
 
 ```sh
 podman pull --platform linux/amd64 docker.io/wischner/gcc-arm-none-eabi
@@ -58,9 +47,8 @@ $ git -C ~/pico-sdk submodule status lib/tinyusb
 -86ad6e56c1... lib/tinyusb        # 前导 '-' = 未初始化
 ```
 
-`lib/tinyusb` 是 **USB CDC 的前提**。未初始化时 SDK 会警告
-「USB support will be unavailable」，而 `pico_stdio_usb` 目标**根本不会被创建**——
-此时无论 CMakeLists 怎么写都不会有 USB 符号。
+`lib/tinyusb` 是 **USB CDC 的前提**。未初始化时 `pico_stdio_usb` 目标**根本不会被创建**，
+此时无论 CMakeLists 怎么写都不会有 USB 符号。修复：
 
 ```sh
 git -C ~/pico-sdk submodule update --init lib/tinyusb
@@ -68,20 +56,16 @@ git -C ~/pico-sdk submodule update --init lib/tinyusb
 
 ### 2.3 picotool：打包与烧录都用它
 
-```console
-$ picotool version
-picotool v2.3.1 (Darwin, ...)
-```
-
-`picotool` 同时负责**打包 UF2** 和**烧录**。不要自己写打包器（见 §5）。
+`picotool`（本项目实测 v2.3.1）同时负责**打包 UF2** 和**烧录**。
+不要自己写打包器（见 §5）。
 
 ---
 
 ## 3 写固件
 
-### 3.1 最小骨架
+### 3.1 最小固件（Ct 源码）
 
-```c
+```ct
 #include "pico/stdio.h"
 #include "pico/stdlib.h"
 #include "pico/stdio_usb.h"
@@ -89,10 +73,12 @@ picotool v2.3.1 (Darwin, ...)
 
 int main(void)
 {
+    int i;
+
     stdio_init_all();                 /* 不是 stdio_uart_init()，见 §6.1 */
 
-    /* 等主机打开 CDC 端口，见 §6.2 */
-    for (int i = 0; i < 500 && !stdio_usb_connected(); i++) sleep_ms(10);
+    /* 等主机打开 CDC 端口，见 §6.3 */
+    for (i = 0; i < 500 && !stdio_usb_connected(); i++) sleep_ms(10);
 
     gpio_init(PICO_DEFAULT_LED_PIN);
     gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
@@ -106,6 +92,14 @@ int main(void)
     }
 }
 ```
+
+> **Ct 与 C 长得很像，但不是 C。** 这段是 `.ct` 源码：变量在块首声明（C99 之前的形态）、
+> 没有隐式转换、`for (;;)` 是 Ct 的无限循环写法。上板前必须经 `ct --emit-c` 生成 `.c`
+> 再交给 ARM 工具链——见 §4。手写的 C 不能直接替代 `.ct`，`uart.generated.c` 才是产物。
+>
+> **单文件模式不支持 `import`**，所以 `uart.ct` 里状态机与固件同文件。要抽成可复用单元
+> 须用 `.h.ct` + `ct build`（主机侧，见 §7），那样就是**两份实现**，靠 §7 的检查防逻辑
+> 错误、但防不了漂移——当前已知缺口。
 
 ### 3.2 三个必写项
 
@@ -233,10 +227,35 @@ Renode **没有 RP2040 平台**（64 个板级模型里没有，也没有 USB �
 
 替代方案：**把不依赖硬件的逻辑抽出来，在主机上跑**。
 
-```c
-/* p0_logic.h.ct —— 不含任何 SDK 头 */
-pub int machine_step(Machine *m) { ... }
-pub char *transition_label(int phase) { ... }
+逻辑放在 `.h.ct` 单元里，不含任何 SDK 头：
+
+```ct
+pub struct Machine {
+    int phase;
+    int ticks;
+}
+
+/* Idle -> Armed -> Fired -> Idle。返回转移后的相位。 */
+pub int machine_step(Machine *m)
+{
+    if (m->phase == 0) {
+        m->phase = 1;
+    } else if (m->phase == 1) {
+        m->phase = 2;
+    } else {
+        m->phase = 0;
+    }
+    m->ticks = m->ticks + 1;
+    return m->phase;
+}
+
+/* 转移要打印的那一行。与 LED 电平同源，两者不会各自漂移。 */
+pub char *transition_label(int phase)
+{
+    if (phase == 1) return "p0:arm";
+    if (phase == 2) return "p0:fire";
+    return "p0:reset";
+}
 ```
 
 主机侧用 `ct build` 编译同一份逻辑并比对输出：
@@ -251,8 +270,6 @@ diff host_check_expected.out got.txt
 
 本仓实现见 [host_check.sh](../test/hardware/p0/host_check.sh)，
 `run.sh` 每次先跑它，通过了才编译 ARM。
-
----
 
 ## 8 检查清单
 
@@ -273,16 +290,9 @@ diff host_check_expected.out got.txt
 
 ## 9 参考实现
 
-完整可运行版本：[test/hardware/p0](../test/hardware/p0/README.md)
-
-| 文件 | 作用 |
-| --- | --- |
-| `uart.ct` | 固件源码 |
-| `uart.generated.c` | 入库的生成 C（REQ-HW-021） |
-| `p0_logic.h.ct` | 硬件无关的状态机 |
-| `host_check.ct` / `host_check.sh` | 主机侧等价验证 |
-| `run.sh` | 七道检查的总入口 |
-| `uart.raw` | 真板抓取证据（55 字节） |
-| `expected.out` | 期望字节，按真板实测形态固定 |
+[test/hardware/p0](../test/hardware/p0/README.md)：`uart.ct`（固件）·
+`uart.generated.c`（入库生成 C）· `p0_logic.h.ct`（硬件无关状态机）·
+`host_check.ct`/`host_check.sh`（主机侧验证）· `run.sh`（七道检查）·
+`uart.raw`（真板证据）· `expected.out`（期望字节）。
 
 - 文档：DEV（2026-12-17，基于 P0 真板交付的实际经验）
