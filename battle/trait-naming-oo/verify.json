@@ -1,0 +1,94 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "trait-naming-oo",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-17T13:05:00+07:00",
+  "head": {
+    "baseline": "93144c3b9",
+    "version": "1.8.2"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "grep over lib/ selfhost/ bootstrap/",
+    "date": "2026-12-17",
+    "scope": "read-only"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "grep -rhoE 'pub trait [A-Za-z_]+' lib/ | sort -u",
+      "output": "CharStr, Drop, Handback - zero Ops",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "trait suffix census over selfhost",
+      "output": "182 traits: 160 with Ops (88%), 22 without",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "grep -n MethodSigOps bootstrap/ct-ast/Symbols.c",
+      "output": "11 occurrences incl. vtable symbol",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "grep -rn 'struct AliasTable'",
+      "output": "tir/TBuilder.h.ct:1020",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "grep -rnE '(struct|enum|trait) (TypeAliasTable|MethodSignature|ScopeStore)'",
+      "output": "(empty)",
+      "exit": 1,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "A",
+      "note": "lib/ 是 OO 风格，零个 Ops",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "A",
+      "note": "Ops 里确实只是操作打包",
+      "evidence": [
+        "E-02"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "B",
+      "note": "无成文命名要求，Q1 是设计判断不是规范推导",
+      "evidence": []
+    },
+    {
+      "id": "J-4",
+      "result": "A",
+      "note": "改名改变种子，不宜搭迁移车",
+      "evidence": [
+        "E-03"
+      ]
+    },
+    {
+      "id": "J-5",
+      "result": "A",
+      "note": "命名规则已给，须避开类型名",
+      "evidence": [
+        "E-04",
+        "E-05"
+      ]
+    }
+  ]
+}
