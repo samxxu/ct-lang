@@ -29,6 +29,7 @@ import diag::Diag;
 import source::Intern;
 import source::Sh;
 import symbols::Symbols;
+import symbols::Field;
 import semantics::DiagApi;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::StructInst as StructInst;

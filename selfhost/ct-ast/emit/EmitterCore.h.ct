@@ -26,6 +26,7 @@ import program::MapTable;
 import program::Unit;
 import symbols::Symbols::Field as Field;
 import symbols::Symbols;
+import symbols::Field;
 import semantics::TypeCheck;
 import ast::Arena;
 import source::Intern;

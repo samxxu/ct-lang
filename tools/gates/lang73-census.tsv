@@ -1,7 +1,7 @@
 path	class	segment	trait_impls	own_types	lines	impl_detail
 cli/Driver.h.ct	mixed	1	1	2	1585	DriverOps for Driver
 lex/Lexer.h.ct	mixed	1	1	7	651	LexOps for Lexer
-symbols/Symbols.h.ct	mixed	1	17	52	4729	MethodSigOps for MethodSig;FieldRowOps for StructDef;FieldRowOps for StructTmpl;ScopeCoreOps for Scope;DeclOps for ParseCtx;TypeOps for TypeTable;NameOps for BareTable;TraitOps for AliasTable;MethOps for ImportAliasTable;StructOps for AdtTable;FnOps for FnRegistry;CNameOps for CNameTable;TypeAliasOps for AliasExport;TmplOps for TmplReg;InstOps for InstReg;ImplOps for ImplReg;AdtOps for AdtReg
+symbols/Symbols.h.ct	mixed	1	17	51	4715	MethodSigOps for MethodSig;FieldRowOps for StructDef;FieldRowOps for StructTmpl;ScopeCoreOps for Scope;DeclOps for ParseCtx;TypeOps for TypeTable;NameOps for BareTable;TraitOps for AliasTable;MethOps for ImportAliasTable;StructOps for AdtTable;FnOps for FnRegistry;CNameOps for CNameTable;TypeAliasOps for AliasExport;TmplOps for TmplReg;InstOps for InstReg;ImplOps for ImplReg;AdtOps for AdtReg
 ast/Arena.h.ct	pure-type	1	0	3	280	
 ast/CallTemps.h.ct	pure-type	1	0	5	97	
 ast/NodeRef.h.ct	pure-type	1	0	5	54	
@@ -62,19 +62,19 @@ grammar/ExprClosure.h.ct	has-single-impl-trait	3	1	0	680	ExprClosure for ExprClo
 emit/DeclWriter.h.ct	mixed	3	6	1	2384	DeclWriterOps for DeclWriter;DeclTypeOps for DeclWriter;DeclSurfaceOps for DeclWriter;DeclImplOps for DeclWriter;DeclInstOps for DeclWriter;DeclEmitOps for DeclWriter
 emit/EmitInvariant.h.ct	mixed	3	1	1	404	EmitInvariant for Emitter
 emit/EmitWriters.h.ct	mixed	3	20	52	8938	EmitHoistOps for EmitHoist;EmitCondOps for EmitCond;EmitInitOps for EmitInit;EmitExprOps for EmitExpr;EmitArgTempOps for EmitArgTemp;EmitInlineOps for EmitInline;EmitExprKindOps for EmitExprKind;EmitCallOps for EmitCall;EmitCallTailOps for EmitCallTail;EmitTryOps for EmitTry;EmitStmtDeclOps for EmitStmtDecl;EmitFuncOps for EmitFunc;EmitControlOps for EmitControl;EmitStmtMiscOps for EmitStmtMisc;EmitMatchOps for EmitMatch;EmitRecipeOps for EmitRecipe;EmitClosureOps for EmitClosureHost;EmitNodeOps for EmitNode;EmitSupportOps for EmitSupport;EmitBufOps for EmitBuf
-emit/Emitter.h.ct	mixed	3	1	3	1839	EmitOps for Emitter
+emit/Emitter.h.ct	mixed	3	1	3	1840	EmitOps for Emitter
 emit/EmitterTry.h.ct	mixed	3	1	1	167	EmitterTryOps for Emitter
 emit/EntryWriter.h.ct	mixed	3	6	3	2427	EntryWriterOps for EntryWriter;EntryLayerOps for EntryWriter;EntryShellOps for EntryWriter;EntrySurfaceOps for EntryWriter;EntryPlanOps for EntryWriter;EntryGlueOps for EntryWriter
 emit/Init.h.ct	mixed	3	1	2	450	InitOps for Init
 emit/LirPrint.h.ct	mixed	3	5	8	2797	LirCondOps for LirCond;LirExprOps for LirExpr;LirExprLeafOps for LirExprLeaf;LirStmtOps for LirStmt;LirStmtArmOps for LirStmtArm
-emit/ShellWriter.h.ct	mixed	3	5	1	2399	ShellWriterOps for ShellWriter;ShellHeaderOps for ShellWriter;ShellHeaderWriteOps for ShellWriter;ShellCellOps for ShellWriter;ShellGlueOps for ShellWriter
+emit/ShellWriter.h.ct	mixed	3	5	1	2400	ShellWriterOps for ShellWriter;ShellHeaderOps for ShellWriter;ShellHeaderWriteOps for ShellWriter;ShellCellOps for ShellWriter;ShellGlueOps for ShellWriter
 grammar/Expr.h.ct	mixed	3	18	13	7956	ExprTemplateOps for ExprTemplate;ExprConvertOps for ExprConvert;ExprConvertArgOps for ExprConvert;ExprScanOps for ExprScan;ExprAtomOps for ExprAtom;ExprAtomNameOps for ExprAtom;ExprAtomPathOps for ExprAtom;ExprAtomQualOps for ExprAtom;ExprPostfixOps for ExprPostfix;ExprCallOps for ExprPostfix;ExprMemberOps for ExprPostfix;ExprPostfixTailOps for ExprPostfix;ExprChainOps for ExprChain;ExprTemplateExpandOps for Expr;ExprParseOps for Expr;ExprIntoOps for Expr;ExprPostfixParseOps for Expr;ExprQualArgsOps for Expr
 grammar/ExprStaticType.h.ct	mixed	3	3	1	1304	ExprStaticType for ExprStaticTypeHost;ExprStaticTypeCtypeOps for ExprStaticTypeHost;ExprStaticTypeFnptrOps for ExprStaticTypeHost
 grammar/ExprSubscript.h.ct	mixed	3	1	2	988	ExprSubscript for ExprSubscriptHost
 grammar/ExprTypeParse.h.ct	mixed	3	1	1	1395	ExprTypeParse for ExprTypeParseHost
 grammar/MapBuild.h.ct	mixed	3	2	2	1228	MapBuildOps for MapBuild;MapBuildParseOps for MapBuild
 grammar/ParseSupport.h.ct	mixed	3	1	16	2508	SupportOps for ParseSupport
-grammar/Parser.h.ct	mixed	3	18	20	7234	ParseTopOps for ParseDecl;ParseTopOwnOps for ParseDecl;ParseDeclAheadOps for ParseDecl;ParseDeclOps for ParseDecl;ParseDeclDropOps for ParseDecl;ParseTraitOps for ParseTrait;ParseGenericOps for ParseGeneric;ParseEnumOps for ParseEnum;ParseImplOps for ParseImpl;ParseFuncOps for ParseImpl;ParseBodyOps for ParseBody;ParseFieldOps for ParseBody;ParseOps for Parser;ParseParamsOps for Parser;ParseRecordDeclOps for Parser;ParseTypedefOps for Parser;ParseImplDeclOps for Parser;ParseImplInstOps for Parser
+grammar/Parser.h.ct	mixed	3	18	20	7235	ParseTopOps for ParseDecl;ParseTopOwnOps for ParseDecl;ParseDeclAheadOps for ParseDecl;ParseDeclOps for ParseDecl;ParseDeclDropOps for ParseDecl;ParseTraitOps for ParseTrait;ParseGenericOps for ParseGeneric;ParseEnumOps for ParseEnum;ParseImplOps for ParseImpl;ParseFuncOps for ParseImpl;ParseBodyOps for ParseBody;ParseFieldOps for ParseBody;ParseOps for Parser;ParseParamsOps for Parser;ParseRecordDeclOps for Parser;ParseTypedefOps for Parser;ParseImplDeclOps for Parser;ParseImplInstOps for Parser
 grammar/Stmt.h.ct	mixed	3	10	11	4396	StmtAggOps for StmtAgg;StmtOwnOps for StmtOwn;StmtBraceOps for StmtBrace;StmtAssignOps for StmtAssign;StmtAssignBodyOps for StmtAssign;StmtSpecialOps for StmtSpecial;StmtSpecialAttrOps for StmtSpecial;StmtOps for Stmt;StmtFormOps for Stmt;StmtDeclNodeOps for Stmt
 grammar/StmtControl.h.ct	mixed	3	1	1	249	StmtControl for StmtControlHost
 grammar/StmtDefer.h.ct	mixed	3	1	1	471	StmtDeferOps for StmtDefer
@@ -87,7 +87,7 @@ semantics/OwnershipPlanner.h.ct	mixed	3	1	20	2557	OwnRec for OwnPlanner
 semantics/TypeInfer.h.ct	mixed	3	1	7	1328	TypeInferRec for TypeInferHost
 semantics/TypeInitRewrite.h.ct	mixed	3	1	2	543	ct_TypeInitRewriteOps for TypeInitRewriteNs
 emit/EmitHeader.h.ct	pure-type	3	0	2	1295	
-emit/EmitterCore.h.ct	pure-type	3	0	15	442	
+emit/EmitterCore.h.ct	pure-type	3	0	15	443	
 emit/EmitterMapText.h.ct	pure-type	3	0	2	157	
 emit/EmitterQuery.h.ct	pure-type	3	0	2	232	
 emit/EmitterText.h.ct	pure-type	3	0	2	283	
@@ -120,7 +120,7 @@ program/Program.h.ct	pure-type	3	0	1	43
 program/RunOptions.h.ct	pure-type	3	0	1	85	
 program/Unit.h.ct	pure-type	3	0	1	79	
 program/UnitTable.h.ct	pure-type	3	0	1	24	
-semantics/BuildChecks.h.ct	pure-type	3	0	27	1088	
+semantics/BuildChecks.h.ct	pure-type	3	0	27	1089	
 semantics/CheckEntry.h.ct	pure-type	3	0	3	142	
 semantics/DiagApi.h.ct	pure-type	3	0	3	139	
 semantics/ParseBoundary.h.ct	pure-type	3	0	6	361	

@@ -7,6 +7,7 @@
 #include "Intern.h"
 #include "Sh.h"
 #include "Symbols.h"
+#include "Field.h"
 #include "DiagApi.h"
 #include "AbiPlan.h"
 #include "BuildApi.h"
@@ -45,6 +46,7 @@ struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct symbols_TypeTextNs;
 struct symbols_TypeInstNs;
+struct symbols_Field;
 struct source_Pos;
 struct source_PosNs;
 struct symbols_SymRows;
@@ -62,7 +64,6 @@ struct symbols_MethParam;
 struct symbols_MethParamSet;
 struct symbols_MethodSig;
 struct symbols_Trait;
-struct symbols_Field;
 struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
@@ -574,7 +575,7 @@ int ct_semantics_BuildChecksNs_build_checks_check_drop_visibility(struct program
 int ct_semantics_BuildChecksNs_build_checks_lib_scan(struct program_Program * prog, struct program_RunOptions * opts, void * symp, void * arenap, int * bunit, int nbuiltin, int root_u);
 int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program * prog, void * symp, struct program_RunOptions * opts, const char * path);
 void ct_semantics_BuildChecksNs_build_checks_arena_reset(void * arenap);
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:82 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:83 */
 static __attribute__((unused)) const char * ct_semantics_BuildChecksNs_bc_cycle_file(struct program_Program * prog, struct symbols_Symbols * sym, const char * path, int si) {
     struct symbols_AdtTable * w11_adt_369 = ct_symbols_Symbols_adt(sym);
     int o = w11_adt_369->__symbols_structops_vptr->struct_at(w11_adt_369, si)->owner;
@@ -584,7 +585,7 @@ static __attribute__((unused)) const char * ct_semantics_BuildChecksNs_bc_cycle_
     return path;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:105 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:106 */
 static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_is_builtin_Box(struct symbols_Symbols * sym, const char * name) {
     int inst;
     int ti;
@@ -620,7 +621,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_is_builti
     return (((ti < ct_symbols_Symbols_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:129 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:130 */
 static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_Box_target(struct symbols_Symbols * sym, int si, int fi) {
     const char * t;
     const char * ptype;
@@ -691,7 +692,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_Box_targe
     return ti;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:172 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:173 */
 static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_emit(struct symbols_Symbols * sym, struct program_Program * prog, struct program_RunOptions * opts, const char * path, int a, int b, int c) {
     const char * chain;
     const char * msg;
@@ -734,7 +735,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_emit(stru
     return ct_semantics_DiagWarnNs_diagapi_cycle_warn(ct_program_BuildApiNs_prog_pos(w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, a)->line, w11_adt_379->__symbols_structops_vptr->struct_at(w11_adt_379, a)->col), msg, file);
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:219 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:220 */
 static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bc_forward_struct_row(struct program_Program * prog, struct symbols_Symbols * sym, const char * base) {
     int si;
     int u;
@@ -770,7 +771,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bc_forward_stru
     return hit;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:252 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:253 */
 static __attribute__((unused)) const char * ct_semantics_BuildChecksAbiNs_bc_forward_ptr_tag(struct program_Program * prog, struct symbols_Symbols * sym, const char * type) {
     const char * p;
     const char * b;
@@ -832,7 +833,7 @@ static __attribute__((unused)) const char * ct_semantics_BuildChecksAbiNs_bc_for
     return ct_program_prog_fmt("struct %s %s", name, rest);
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:297 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:298 */
 int ct_semantics_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_Program * prog, void * symp) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     int n;
@@ -895,7 +896,7 @@ int ct_semantics_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_P
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:344 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:345 */
 int ct_semantics_BuildChecksAbiNs_build_checks_inst_count(void * symp) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
@@ -907,7 +908,7 @@ int ct_semantics_BuildChecksAbiNs_build_checks_inst_count(void * symp) {
     return n;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:356 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:357 */
 int ct_semantics_BuildChecksAbiNs_build_checks_layout_owner(void * symp, int ii) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
@@ -919,7 +920,7 @@ int ct_semantics_BuildChecksAbiNs_build_checks_layout_owner(void * symp, int ii)
     return ins[ii].layout_owner;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:368 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:369 */
 void ct_semantics_BuildChecksNs_build_checks_layout_owner_set(void * symp, int ii, int owner) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
@@ -931,7 +932,7 @@ void ct_semantics_BuildChecksNs_build_checks_layout_owner_set(void * symp, int i
     ins[ii].layout_owner = owner;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:380 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:381 */
 int ct_semantics_BuildChecksNs_build_checks_struct_header_form(struct program_Program * prog, void * symp, int si) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     struct symbols_StructDef * sd;
@@ -954,7 +955,7 @@ int ct_semantics_BuildChecksNs_build_checks_struct_header_form(struct program_Pr
     return 1;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:399 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:400 */
 int ct_semantics_BuildChecksNs_build_checks_inst_header_form(struct program_Program * prog, void * symp, int ii) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     int n;
@@ -988,7 +989,7 @@ int ct_semantics_BuildChecksNs_build_checks_inst_header_form(struct program_Prog
     return 1;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:422 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:423 */
 int ct_semantics_BuildChecksNs_build_checks_check_drop_visibility(struct program_Program * prog, void * symp, void * arenap) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     struct ast_Arena * arena = (struct ast_Arena *)(arenap);
@@ -1049,7 +1050,7 @@ int ct_semantics_BuildChecksNs_build_checks_check_drop_visibility(struct program
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:486 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:487 */
 static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_needs_prefix(const char * s) {
     if (((!s) || (!s[0])))     {
         return 0;
@@ -1063,7 +1064,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_needs_prefi
     return 1;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:498 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:499 */
 static __attribute__((unused)) const char * ct_semantics_BuildChecksAbiNs_bca_sym(const char * a, const char * b, const char * c) {
     const char * j = ct_source_ct_internf("%s_%s%s", (a ? a : ""), (b ? b : ""), (c ? c : ""));
     if ((!j))     {
@@ -1075,7 +1076,7 @@ static __attribute__((unused)) const char * ct_semantics_BuildChecksAbiNs_bca_sy
     return ct_source_ct_internf("ct_%s", j);
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:512 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:513 */
 static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_name_boundary(const char * s, const char * name) {
     size_t l = strlen(name);
     if (((!s) || (strncmp(s, name, l) != 0)))     {
@@ -1084,7 +1085,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_name_bounda
     return (((((s[l] == 0) || (s[l] == ' ')) || (s[l] == '*')) || (s[l] == '[')) || (s[l] == ')'));
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:525 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:526 */
 static __attribute__((unused)) const char * ct_semantics_BuildChecksAbiNs_bca_type_reason(struct symbols_Symbols * sym, const char * tp) {
     const char * base;
     struct symbols_AliasTable * aliases;
@@ -1125,7 +1126,7 @@ static __attribute__((unused)) const char * ct_semantics_BuildChecksAbiNs_bca_ty
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:555 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:556 */
 static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_method_count(struct ast_Arena * arena, int impl_node, const char * name) {
     int m;
     int n = 0;
@@ -1137,7 +1138,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_method_coun
     return n;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:570 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:571 */
 static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_one_method(struct program_Program * prog, struct symbols_Symbols * sym, struct ast_Arena * arena, int u, int impl_node, int m, int si, int ti, const char * tag, const char * trait, int is_static, int is_pub) {
     int k;
     int p;
@@ -1252,7 +1253,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_one_method(
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:690 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:691 */
 static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_is_builtin_unit(int * bunit, int nbuiltin, int u) {
     int i;
     for (i = 0; i < nbuiltin; i++)     {
@@ -1263,7 +1264,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_is_builtin_unit
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:702 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:703 */
 static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_scan_abi(struct program_Program * prog, struct symbols_Symbols * sym, struct ast_Arena * arena, int * bunit, int nbuiltin, int * exports, int nexports) {
     int u;
     int n;
@@ -1387,7 +1388,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_scan_abi(st
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:825 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:826 */
 int ct_semantics_BuildChecksNs_build_checks_lib_scan(struct program_Program * prog, struct program_RunOptions * opts, void * symp, void * arenap, int * bunit, int nbuiltin, int root_u) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     struct ast_Arena * arena = (struct ast_Arena *)(arenap);
@@ -1523,7 +1524,7 @@ int ct_semantics_BuildChecksNs_build_checks_lib_scan(struct program_Program * pr
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:970 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:971 */
 int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program * prog, void * symp, struct program_RunOptions * opts, const char * path) {
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
     int nrows;
@@ -1672,7 +1673,7 @@ int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program *
     return rc;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.h.ct:1080 */
+/* selfhost/ct-ast/semantics/BuildChecks.h.ct:1081 */
 void ct_semantics_BuildChecksNs_build_checks_arena_reset(void * arenap) {
     if (arenap)     {
         ct_ast_Arena_truncate((struct ast_Arena *)(arenap), 0);

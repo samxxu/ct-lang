@@ -20,6 +20,8 @@
 #include <ctype.h>
 
 import symbols::SymbolsTypeText;
+import symbols::Field;
+import symbols::FieldRow;
 import source::Intern;
 import source::Sh;
 import source::Pos;
@@ -512,25 +514,9 @@ pub struct Trait {
     int  owner;
 }
 
-pub struct Field {
-    const char *name;
-    const char *type;
-    int  line;                  /* PH-59: declaration line for the model export */
-    int  col;                   /* PH-74/J11: declaration column for the model export */
-    /* array dims (`[2]`, `[N]`): a designated initialiser cannot reach an
-       element, so such a field's vptrs are written by a loop instead */
-    const char *dims;
-    int  is_pub;                /* PH-73: only `pub` fields enter the public header */
-    /* Phase 78 fix SH-95: a bit-field has no C address, so it can never be a
-       `ref`/`out` place. The parser records the N_FIELD marker here. */
-    int  is_bitfield;
-}
 
 /* D-054 W11 B6: the field-row reader shared by StructDef and StructTmpl.
    A `pub` trait keeps `field_at` out of the generated header as a function. */
-pub trait FieldRowOps {
-    struct Field *field_at(int i);
-}
 
 /* S8b R7: the field rows of one struct or template, kept behind an opaque
    pointer (only `StructDef` / `StructTmpl` sees it). The rows grow through

@@ -7,6 +7,7 @@
 #include "MapTable.h"
 #include "Unit.h"
 #include "Symbols.h"
+#include "Field.h"
 #include "TypeCheck.h"
 #include "Arena.h"
 #include "Intern.h"
@@ -34,6 +35,7 @@ struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct symbols_TypeTextNs;
 struct symbols_TypeInstNs;
+struct symbols_Field;
 struct source_Pos;
 struct source_PosNs;
 struct symbols_SymRows;
@@ -51,7 +53,6 @@ struct symbols_MethParam;
 struct symbols_MethParamSet;
 struct symbols_MethodSig;
 struct symbols_Trait;
-struct symbols_Field;
 struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
@@ -558,7 +559,7 @@ const char * ct_emit_EmitName_export_join(const char * a, const char * b, const 
 const char * ct_emit_EmitName_export_join3(const char * a, const char * b, const char * c);
 int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *, int n);
 void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *, const char * t, int len);
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:44 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:45 */
 const char * ct_emit_EmitName_export_name(const char * name) {
     if (((!name) || (!name[0])))     {
         return name;
@@ -593,17 +594,17 @@ const char * ct_emit_EmitName_export_name(const char * name) {
     return ct_source_ct_internf("ct_%s", name);
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:77 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:78 */
 const char * ct_emit_EmitName_export_join(const char * a, const char * b, const char * c) {
     return ct_emit_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:87 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:88 */
 const char * ct_emit_EmitName_export_join3(const char * a, const char * b, const char * c) {
     return ct_emit_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:341 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:342 */
 int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     struct emit_Emitter *_self = self;
     int bi;
@@ -632,7 +633,7 @@ int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:359 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:360 */
 void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, int len) {
     struct emit_Emitter *_self = self;
     int i = 0;

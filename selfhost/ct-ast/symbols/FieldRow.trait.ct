@@ -1,0 +1,14 @@
+/*
+ * FieldRow.trait.ct - the field-row reader shared by StructDef and StructTmpl.
+ *
+ * LANG-73 D-38 段 0 示范件：全仓唯一真多态 trait（两个真实实现）。
+ * 文件名去 Ops 后缀（规范 §1），trait 名由 D-37 改名批次处理。
+ */
+
+import symbols::Field;
+
+namespace symbols;
+
+pub trait FieldRowOps {
+    struct Field *field_at(int i);
+}

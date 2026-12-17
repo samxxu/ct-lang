@@ -37,6 +37,7 @@ import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
 import symbols::Symbols;
+import symbols::Field;
 import symbols::Symbols::Adt as Adt;
 import semantics::TypeCheck;
 import ast::Arena;

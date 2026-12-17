@@ -13,6 +13,7 @@
 #include "MapTable.h"
 #include "Unit.h"
 #include "Symbols.h"
+#include "Field.h"
 #include "TypeCheck.h"
 #include "Arena.h"
 #include "Intern.h"
@@ -39,6 +40,7 @@ struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct symbols_TypeTextNs;
 struct symbols_TypeInstNs;
+struct symbols_Field;
 struct source_Pos;
 struct source_PosNs;
 struct symbols_SymRows;
@@ -56,7 +58,6 @@ struct symbols_MethParam;
 struct symbols_MethParamSet;
 struct symbols_MethodSig;
 struct symbols_Trait;
-struct symbols_Field;
 struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;

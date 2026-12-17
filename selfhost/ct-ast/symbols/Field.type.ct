@@ -1,0 +1,22 @@
+/*
+ * Field.type.ct - one struct field, split out of Symbols (LANG-73).
+ *
+ * Split so that FieldRow.trait.ct can name it without importing Symbols,
+ * which would be a circular import (Symbols uses FieldRowOps).
+ */
+
+namespace symbols;
+
+pub struct Field {
+    const char *name;
+    const char *type;
+    int  line;                  /* PH-59: declaration line for the model export */
+    int  col;                   /* PH-74/J11: declaration column for the model export */
+    /* array dims (`[2]`, `[N]`): a designated initialiser cannot reach an
+       element, so such a field's vptrs are written by a loop instead */
+    const char *dims;
+    int  is_pub;                /* PH-73: only `pub` fields enter the public header */
+    /* Phase 78 fix SH-95: a bit-field has no C address, so it can never be a
+       `ref`/`out` place. The parser records the N_FIELD marker here. */
+    int  is_bitfield;
+}

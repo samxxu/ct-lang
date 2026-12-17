@@ -207,6 +207,8 @@ def main():
                     choices=("pure-type", "has-single-impl-trait",
                              "has-multi-impl-trait", "mixed"),
                     help="only units in this class")
+    ap.add_argument("--progress", action="store_true",
+                    help="LANG-73 migration progress: units per suffix")
     ap.add_argument("--by-target", dest="by_target", action="store_true",
                     help="group by migration target (.type.ct only vs split)")
     ap.add_argument("--batch", action="store_true",
@@ -273,6 +275,27 @@ def main():
             print("  %-46s %s" % (r["path"], r["note"]))
         if len(mixed) > 10:
             print("  ... and %d more" % (len(mixed) - 10))
+        return 0
+
+    if args.progress:
+        # The census proper only classifies `.h.ct` (the units still to
+        # migrate). This view answers the other question the migration needs:
+        # how far along is it -- how many units already carry a new suffix.
+        import glob as _glob
+        counts = {}
+        for suf in (".h.ct", ".type.ct", ".trait.ct", ".m.ct"):
+            counts[suf] = len(_glob.glob(os.path.join(SRC, "**", "*" + suf),
+                                         recursive=True))
+        total = sum(counts.values())
+        print("LANG-73 migration progress under %s:" % os.path.relpath(SRC, ROOT))
+        for suf, n in counts.items():
+            print("  %-11s %3d" % (suf, n))
+        print("  %-11s %3d" % ("total", total))
+        print()
+        remaining = counts[".h.ct"]
+        print("  still to migrate (.h.ct): %d" % remaining)
+        if remaining == 0:
+            print("  D-36 closeout target reached (128 归零)")
         return 0
 
     if args.by_target:

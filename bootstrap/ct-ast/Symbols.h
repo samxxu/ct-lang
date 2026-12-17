@@ -11,6 +11,8 @@
 #include <ctype.h>
 
 #include "SymbolsTypeText.h"
+#include "Field.h"
+#include "FieldRow.h"
 #include "Intern.h"
 #include "Sh.h"
 #include "Pos.h"
@@ -36,6 +38,7 @@ struct source_ScratchNs;
 struct symbols_SymbolsTypeText;
 struct symbols_TypeTextNs;
 struct symbols_TypeInstNs;
+struct symbols_Field;
 struct source_Pos;
 struct source_PosNs;
 struct symbols_SymRows;
@@ -53,7 +56,6 @@ struct symbols_MethParam;
 struct symbols_MethParamSet;
 struct symbols_MethodSig;
 struct symbols_Trait;
-struct symbols_Field;
 struct symbols_FieldSet;
 struct symbols_StructDef;
 struct symbols_StructTable;
@@ -582,14 +584,6 @@ struct symbols_MethodSigOps_iface {
     const struct symbols_MethodSigOps_vtbl *vt;
 };
 
-struct symbols_FieldRowOps_vtbl {
-    struct symbols_Field * (*field_at)(void *, int);
-};
-struct symbols_FieldRowOps_iface {
-    void *self;
-    const struct symbols_FieldRowOps_vtbl *vt;
-};
-
 struct symbols_ScopeCoreOps_vtbl {
     int (*grow)(void *);
     int (*ensure_var_capacity)(void *, int);
@@ -939,15 +933,6 @@ struct symbols_Trait {
     char * * carg;
     int cacap;
     int owner;
-};
-struct symbols_Field {
-    const char * name;
-    const char * type;
-    int line;
-    int col;
-    const char * dims;
-    int is_pub;
-    int is_bitfield;
 };
 struct symbols_StructDef {
     const char * name;
