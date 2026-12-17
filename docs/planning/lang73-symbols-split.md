@@ -100,6 +100,42 @@ pub struct Scope {
 **结论**：循环依赖**不阻塞** §2 的四条切线，但要求每个新单元保留
 `struct Symbols;` 前向声明。这一条要写进迁移清单。
 
+## 2.6 试验性拆分：已做过，成功（2026-12-17）
+
+方案不能只停在纸上。在 `git archive` 副本上真拆了一个单元验证方法：
+
+**样本**：`SymRows`（63–101 行，39 行代码）——选它是因为它不依赖任何 symbols 结构，
+是整份文件里最独立的一块。
+
+| 步骤 | 结果 |
+| --- | --- |
+| 切出 63–101 到新的 `sym/SymRows.h.ct` | ✅ |
+| 直接编译 | ❌ `Symbols.h.ct:1659: no function of that name in that namespace` |
+| 加 `import symbols::SymRows;` | ✅ 首轮构建通过，产出 127 个 `.c`（原 126） |
+| 编译生成的 C（第二轮自举） | ❌ `SymRows.h.ct:561: use of undeclared identifier 'CAP_LIMIT'` |
+| 在新单元里补 `#define CAP_LIMIT 65536` | ✅ **自举成功，`ct-ast v1.8.2` 自报正常** |
+
+### 两个方案里原本没写的约束
+
+**约束一：拆出去必须加 `import`。** 同一 `namespace` 内的单元不会自动可见——
+`Symbols.h.ct` 要调 `SymRows` 的方法，须显式 `import symbols::SymRows;`。
+这一条 §2 的切线里没提，**四个新单元每一个都要加**。
+
+**约束二：宏不跨单元。** `CAP_LIMIT` 原本定义在 `Symbols.h.ct:35`，拆走后新单元看不到它，
+第二轮自举才报错（首轮看不出来——这是**为什么必须跑两轮自举**的直接例证）。
+`symbols/Limits.h.ct:37` 里有一份同值定义，但 `SymRows` 并不 import 它，
+所以要么在新单元重定义，要么改成 import `Limits`——试验用了前者。
+
+**副产物**：`CAP_LIMIT` 在仓库里有两份相同值的定义（`Symbols.h.ct:35`、`Limits.h.ct:37`），
+是潜在的漂移点。不在 LANG-73 范围内，但值得登记。
+
+### 对 §2 切线的修正
+
+原切线按「类型 + trait + impl」分组是对的，但要补一条：
+
+> **每个新单元需要**：①`import symbols::Symbols;` 前向（若引用 `owner`）；
+> ②`import` 它实际调用的兄弟单元；③把它用到的宏一并带过去或改为 import。
+
 ## 3 拆之前必须确认的三件事
 
 | # | 要确认什么 | 怎么确认 |
