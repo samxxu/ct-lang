@@ -126,7 +126,7 @@ static __attribute__((unused)) void ct_Msg_release(struct Msg *self) {
 }
 
 /* PH-80: immortal String literal headers */
-static struct { struct StrHdr h; char d[sizeof("hi")]; } ct_str_lit_7717 __attribute__((unused)) = { { -1, 0 }, "hi" };
+static struct { struct StrHdr h; char d[sizeof("hi")]; } ct_str_lit_7797 __attribute__((unused)) = { { -1, 0 }, "hi" };
 
 static __attribute__((unused)) void ct_str_write(void *, const char *, int, int) __attribute__((unused));
 static __attribute__((unused)) void * ct_str_stdout(void) __attribute__((unused));
@@ -232,7 +232,7 @@ static __attribute__((unused)) void ct_str_live_add(int delta) {
 }
 
 int main(void) {
-    struct Msg m = ((struct Msg){ .tag = 0, .u = { .Text = { .body = (((struct String){ (char *)ct_str_lit_7717.d, (int)(sizeof(ct_str_lit_7717.d) - 1) })) } } });
+    struct Msg m = ((struct Msg){ .tag = 0, .u = { .Text = { .body = (((struct String){ (char *)ct_str_lit_7797.d, (int)(sizeof(ct_str_lit_7797.d) - 1) })) } } });
     struct Msg _ct_match7 __attribute__((unused)) = (m);
     if (_ct_match7.tag == 0)     {
         struct String body __attribute__((unused)) = ct_String_retain(&_ct_match7.u.Text.body);
