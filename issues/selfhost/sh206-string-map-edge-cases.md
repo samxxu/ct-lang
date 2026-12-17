@@ -101,3 +101,22 @@ sh206: 0 passed, 2 failed
   （`ct_str_live_count()` 下溢）。
 
 红证 fixture/脚本与本节为 `test(ast): SH-206 红` 提交；修复提交随后。
+
+## 处置（DEV，2026-12-18）
+
+修复 `lib/core/String.h.ct`：
+
+1. `Map::at` / `Map::put` 在入口拒绝 `k.len < 0 || (k.len > 0 && k.ptr == 0)`；
+2. `String::byte_index_of_from` 增加 `needle.len < 0 || needle.ptr == 0` 返回 -1；
+3. Map 的键 StrHdr 分配与此前遗漏的 `ct_str_live_add(1)` / 释放路径的
+   `ct_str_live_add(-1)` 对齐（`at`/`put` 的分配、`put` 覆盖旧键、`remove`/
+   `clear`/`release` 的最后一个引用释放）；为 static helper 加 `#ct-raw` 前置
+   声明（Map 的 impl 在生成 C 中先于顶层 static 定义）。
+
+新增回归（红证提交已含）：
+- `test/ast/sh206_str_map_edges`：at/put/byte_index_of_from 空针与负长度；
+- `test/ast/sh206_map_live`：retain → remove → release 后 live 回到基线；
+- 脚本 `test/ast/sh206_string_map_edges.sh`，修复后 **2/2**；既有 `p47_map`
+  **0 failure**；`check-seed` 两轮逐字节。
+
+版本动作：按 D-43 的打包节奏随 M1 批归置；卡状态保持 `open`，待 REV 复核。
