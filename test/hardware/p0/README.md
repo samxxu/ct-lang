@@ -22,7 +22,7 @@ sh test/hardware/p0/run.sh <ct-ast>
 1. `ct --emit-c` 能为 `uart.ct` 产出 C，且含 `pico/stdlib.h`；
 2. 该 C 经 ARM 工具链编译链接，产出 `p0.bin`；
 3. `p0.bin` 转成**结构合法**的 RP2040 UF2（魔数、块数、family id、地址、尾魔数逐项校验）；
-4. `expected.out` 已固定（5 行）。
+4. `expected.out` 已按**真板实测形态**固定（5 条输出；真板把每行 `\n` 展开成 `\r\n\r\n`）。
 
 ## 生成 C 入库与可追溯（REQ-HW-021）
 
@@ -218,3 +218,46 @@ nRF52840、sam4s 等。
 3. 若两条都不成立，**D-28「不再插板」的前提不成立**，真板预算的压力需要 re-baseline。
 
 **本会话未提交任何 Renode 夹具**——在含义澄清前写出来的东西不一定是被要的。
+
+## P0 验收记录（2026-12-17）
+
+**结论：通过。** `uart.raw`（55 字节）与 `expected.out` 逐字节相同，`run.sh` 输出
+`p0: board verified`。
+
+### 真板抓取
+
+```console
+$ cat /dev/cu.usbmodem21101 | od -c
+0000000    p   0   :   b   o   o   t  \r  \n  \r  \n   p   0   :   a   r
+0000020    m  \r  \n  \r  \n   p   0   :   f   i   r   e  \r  \n  \r  \n
+0000040    p   0   :   r    e   s   e   t  \r  \n  \r  \n   p   0   :   d
+0000060    o   n   e  \r  \n  \r  \n
+0000067
+```
+
+**两次独立抓取逐字节相同**（`cmp` IDENTICAL），非偶然。
+
+### 沿路修掉的七个缺陷
+
+真板关花了七轮，其中**三个是夹具/固件自身的缺陷**：
+
+| # | 缺陷 | 表现 | 来源 |
+| --- | --- | --- | --- |
+| 1 | UF2 块长 292（应 512） | bootrom 静默拒收 | DEV |
+| 2 | UF2 payload 476（应 256） | 同上；**校验器共用同一常数，自证其错** | DEV |
+| 3 | `stdio_uart_init` 不启 CDC | 无串口设备 | DEV |
+| 4 | `main` 返回杀 USB | 枚举后立即消失 | D-30 |
+| 5 | `lib/tinyusb` submodule 未初始化 | 编译不出 USB | D-29 |
+| 6 | 直写 MSC 在本机不可靠 | 从未落 flash | D-30 |
+| 7 | **CDC 连接前的输出被丢弃** | 串口存在但零字节 | DEV |
+
+第 7 个是烧进去才暴露的：`stdio_init_all()` 后立即 `stdio_puts`，而驱动对主机
+尚未打开端口时的写入直接丢弃。修复为 `stdio_usb_connected()` 轮询（500×10ms 上限）。
+
+**教训**：#2 与「校验器和生成器共享 bug」是同一个失败模式，前一轮 commit 里刚写过，
+换个常数又犯——**绿证必须由与被测物独立的判据给出**，否则只是自洽。
+
+### 关于 `\r\n\r\n`
+
+真板把每条 `\n` 展开成 `\r\n\r\n`（stdio 的 CRLF 转换 + puts 自身换行）。
+`expected.out` 按**实测形态**固定，不是把真板输出改造成期望里的样子。
