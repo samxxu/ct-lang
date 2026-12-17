@@ -102,3 +102,6 @@
 
 - S1b 第二批（globals）提交 `712c425a2` 后，`selfhost/check-all.sh` 再次
   **OK (15 hard gates green)**。
+
+- S1b 第三批（calls）提交 `d5efb9181` 后，`selfhost/check-all.sh` 再次
+  **OK (15 hard gates green)**。
