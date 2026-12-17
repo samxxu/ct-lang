@@ -162,3 +162,35 @@ $ grep -c "impl FieldRowOps for" selfhost/ct-ast/symbols/Symbols.h.ct
 「第二实现真实出现」的 trait，也是唯一应该继续以 trait 形态存在的。
 
 D-37 的折叠批次（180 个单实现）**不涉及它**，两者互不干扰。
+
+## 段 0 第 2 项「一文件一 trait」的探索（2026-12-17，未完成）
+
+D-38 段 0 第 2 项要在编译器侧收紧：一个 `.trait.ct` 只允许一个 trait。
+
+**探索结果：现有白名单检查放过多个 trait。**
+
+```console
+$ cat Two.trait.ct
+namespace lib;
+pub trait A { int f(void); }
+pub trait B { int g(void); }
+
+$ ct build --emit-c main.ct -o out      # main.ct: import lib::Two;
+（rc=0，正常产出）
+```
+
+**已排除的解释**（逐个实测）：
+
+| 尝试 | 结果 |
+| --- | --- |
+| 在 `top_decl` 顶层白名单（`Parser.h.ct:1139`）加计数器 | **计数代码从未执行**（加了 `fprintf` 调试，零输出） |
+| 移到 `top_decl` 内的 trait 分派点（`:1264`） | 仍未触发 |
+| 对照：`.trait.ct` 里放非 trait 声明（`int bad(void)`） | ✅ **正确报错**「may only declare traits」 |
+
+最后一行说明**白名单本身是生效的**，只是「同一文件里出现第二个 trait」不在它的判定范围内。
+推测：`pub trait` 走了与 `int bad` 不同的分派——`top_decl` 里对 `pub` 的处理是
+「吃掉 `pub` 再递归」，而递归进入分支后的计数时机与我假设的不一致。
+
+**本轮未解决**，改动已全部还原（工作树干净）。段 0 开工时应从这里继续：
+用 `--trace-expand` 式的路径追踪（或在 `parse_trait` 入口打点）确认
+`pub trait` 的真实调用链，再决定计数器放在哪一层。
