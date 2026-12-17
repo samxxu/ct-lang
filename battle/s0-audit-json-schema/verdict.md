@@ -419,3 +419,37 @@ $ python3 tools/field_visibility.py --all
 （`test/ast/p73_export.sh` 就是），或者临时造一个。
 
 **这一条 S0 开工时要用到**，不是纸上结论。
+
+## 15 S0 端到端演示已做（DEV，2026-12-17）——模型 + 扫描器 join
+
+用 F-44 的真实形态（`pub struct Conn { pub int fd; int secret; }`）走通了整个流程。
+
+**第一步：取模型**。踩了两个坑才拿到：
+
+- `--emit-model <file>` 导出的是**最后一个输入**对应的单元（`Module.h.ct:4346-4355`
+  的 `want = r->inputs[r->ninput - 1]`）——把目标单元放最后；
+- `namespace lib` 要求单元在 `<root>/lib/` 下（`check_ns_dir`），否则报
+  `namespace 'lib' does not match the directory ''`——并且这条**没有诊断**，是 SH-155
+  的出口兜底补了一句。
+
+```console
+$ ct build --emit-model m2.json -I .temp/s0 main2.ct lib/s.h.ct
+$ python3 -c "import json; d=json.load(open('m2.json')); print(d['structs'])"
+lib_Conn: fields=[{'name':'fd','visibility':'unknown'},{'name':'secret','visibility':'unknown'}]
+```
+
+**第二步：join**（[`tools/s0_join_demo.py`](../../tools/s0_join_demo.py)）：
+
+```console
+$ python3 tools/s0_join_demo.py --model m2.json --source lib/s.h.ct
+Conn  (model name: lib_Conn)
+  fd           int        source=pub      model=unknown
+  secret       int        source=private  model=unknown
+```
+
+**合并后每个字段既拿到了模型的结构信息，也拿到了源码的可见性**——
+这正是 S0 要证明的「混合方案可行」。
+
+**又发现一个模型缺陷**（登记，不在 S0 scope）：导入的 struct 被归属到**入口文件**——
+`lib_Conn` 的 `loc.file` 是 `main2.ct`、`line: 2`（那是 `int main` 所在行），
+而它实际声明在 `lib/s.h.ct:2`。模型没有为跨单元类型保留来源位置。
