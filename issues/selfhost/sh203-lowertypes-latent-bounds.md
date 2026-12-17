@@ -179,3 +179,5 @@ rc=134
 
 **回归**：check-seed 两轮逐字节；`p88_metrics` 9/9、goldens 33/33 + 4/4；
 libc 棘轮 OK（free 536 ≤ 540）；type cap OK；g0/g1/g6/g8、docs 通过。
+
+**全量门禁**：修复提交 `eeeafb2ac` 后 `selfhost/check-all.sh` → **OK (15 hard gates green)**。
