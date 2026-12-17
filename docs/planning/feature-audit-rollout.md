@@ -87,7 +87,7 @@
 
 ## 4 机械缺口检查
 
-新增 `tools/feature_audit_check.py`（规划）：
+`tools/feature_audit_check.py`（已实现 2026-12-17，`--selftest` + G1 `--strict`）：
 
 - 读 register F-ID 集合；
 - 读 coverage TSV；

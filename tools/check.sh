@@ -84,6 +84,11 @@ g1() {
   # not start against a stale map, so a change in any unit's class/impl count is
   # red until the recorded table is refreshed deliberately.
   python3 "$root/tools/gates/lang73_census.py" --check-expected
+  # SOURCE-AUDIT S1 (D-073 §6 / D-076 §6): the feature audit ledger must agree
+  # across spec sections, the F-ID map, the register, coverage and capabilities.
+  # The selftest carries the injected-gap fixtures.
+  python3 "$root/tools/feature_audit_check.py" --selftest >/dev/null
+  python3 "$root/tools/feature_audit_check.py" --root "$root" --strict
 }
 
 g2() { gate=g2; python3 "$root/tools/gates/acc_map.py" "$root"; }
