@@ -1,0 +1,68 @@
+---
+id: SH-223
+title: "SH-165 的回归与测试后果：compile 模式字面量 .printf、3 个语言测试、p88 计数"
+status: open
+area: selfhost
+severity: P1
+opened: 2026-12-17
+confirmed-by: DEV（check-all 于 89be9e7a6 之后）
+---
+
+# SH-223 · SH-165 的回归与后果
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | selfhost / grammar / tests |
+| 严重度 | **P1**（`ct compile` 的字面量 `.printf` 被误拒；多个 check-all 门禁变红） |
+| 状态 | **open** |
+| 锚点 | `bf04f2901`（修复提交） |
+| 来源 | SH-165 的编译期守卫 + check-all 复验 |
+
+## 现象与根因
+
+SH-165 在 `Expr::vararg_warn` 的三个调用点加了守卫：运行时接收者调用 `.printf(...)`
+→ 编译期硬错。守卫的假设是「字面量接收者永远走 C printf，不会到变参方法」。
+
+**该假设只在 build 模式成立**（build 有零 import 的 `CharStr`/`char *` 映射）。
+**`ct compile` 单文件模式没有该映射**，字面量落到 `Str.printf`：
+
+```console
+$ ct compile x.ct -o out.c          # x.ct: "literal=%d\n".printf(7);
+error: '.printf' needs a compile-time string literal receiver ...
+```
+
+而且 `Str.printf` 在 SH-165 已改为**数据-only**，无参数的字面量调用
+`"100%%\n".printf()` 虽然不报错，却输出 `100%%` 加 `<suppressed...>`。
+
+## 后果（check-all 变红）
+
+| 门禁 | 现象 | 原因 |
+| --- | --- | --- |
+| `lang30/str-print` | 断言 `ct_Str_printf` body 含 `ct_str_emit` | SH-165 改为数据-only |
+| `lang33/charstr` | 断言 `Str.h.ct` 走 `ct_str_emit` | 同上 |
+| `lang35/data + printf split` | S2/S3/J8 夹具用运行时接收者 + 实参 | 被 SH-165 守卫拒绝 |
+| `p88/metrics` | Emitter.h.ct 行数、发射 C 数漂移 | 后续改动累积（非错误） |
+
+## 已修（DEV，2026-12-17，`bf04f2901`）
+
+- **compile 模式字面量 `.printf`**：`Expr.h.ct` 的 `pf_member_call` 加规则——字面量
+  接收者 + `printf` + 无 `char *` 映射时转成 C `printf`（规范 §4.78 的格式通道）。
+  验证 `printf("literal=%d\n", 7)` → 运行输出 `literal=7`；`"100%%\n".printf()` → `100%`。
+- **lang30/lang33**：断言改为 SH-165 后的数据-only body（`fwrite` + suppressed 提示）。
+- **lang35**：S2/S3 夹具改为字面量接收者；J8 的 32KB「是数据」旧断言改为
+  「长字面量在两种长度都格式化（C printf 无阈值）」。
+
+## 待办
+
+- **`ct_str_emit` 的格式阈值现在是否还有用户路径**：疑似没有（只有
+  `ct_str_emit_raw` 常量 `"%.*s"` 的调用）。如果确实没有，应在文档里写清或清理；
+  这条属于设计，需 REQ 定。
+- **lang35 J8 语义变更**需 REV 复核（旧 32768 数据断言已删除）。
+- 其余测试是否还有依赖「运行时接收者格式化」的未跑到的（本次是 check-all 报的 3 个）。
+
+## 验收
+
+1. `ct compile` + 字面量 `.printf` 编译通过并正确格式化；
+2. `bash test/ast/lang30_print.sh <ct>`、`lang33_charstr.sh`、`lang35_print.sh`、
+   `p88_metrics.sh` 全绿（已测得 3 语言测试 + p88 9/9）；
+3. check-all 全绿（待重跑）。

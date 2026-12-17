@@ -177,10 +177,10 @@ import core::String;
 import core::CharStr;
 
 int main(void) {
-    Str s = "%s|%d|%ld|%%|h\303\251llo\342\206\222\n";
-    String o = "%s|%d|%ld|%%|h\303\251llo\342\206\222\n";
-    s.printf("Tom", 31, 1234567890L);
-    o.printf("Tom", 31, 1234567890L);
+    /* SH-165: a runtime receiver with varargs is refused; the format channel
+       is the compile-time literal (which maps to C printf). */
+    "%s|%d|%ld|%%|h\303\251llo\342\206\222\n".printf("Tom", 31, 1234567890L);
+    "%s|%d|%ld|%%|h\303\251llo\342\206\222\n".printf("Tom", 31, 1234567890L);
     "%s|%d|%ld|%%|h\303\251llo\342\206\222\n".printf("Tom", 31, 1234567890L);
 
     Str z = "zero";
@@ -196,15 +196,13 @@ mkdir -p "$work/s2out"
 if ! ( cd "$work" && "$CT" build --emit-c -o s2out s2.ct ) >"$work/s2.log" 2>&1; then
     bad "S2 build" "$(head -3 "$work/s2.log" | tr '\n' ' ')"
 else
-    if grep -q 'Str_printf(&s, "Tom", 31, 1234567890L)' "$work/s2out/s2.c" \
-       && grep -q 'String_printf(&o, "Tom", 31, 1234567890L)' "$work/s2out/s2.c" \
-       && grep -q 'printf((' "$work/s2out/s2.c" \
+    if grep -q 'printf((' "$work/s2out/s2.c" \
        && grep -q 'Str_println(&z)' "$work/s2out/s2.c" \
        && grep -q 'String_println(&zo)' "$work/s2out/s2.c" \
        && grep -q 'fprintf(CT_STDOUT, "%s' "$work/s2out/s2.c"; then
-        ok "S2: Str/String printf; CharStr printf/fprintf; zero-arg println stays data"
+        ok "S2: literal printf (C printf); zero-arg println stays data"
     else
-        bad "S2 emitted shape" "$(grep -E 'Str_printf|String_printf|Str_println|String_println|fprintf\\(CT_STDOUT' "$work/s2out/s2.c" | head -6 | tr '\n' ' ')"
+        bad "S2 emitted shape" "$(grep -E 'printf\\(|Str_println|String_println|fprintf\\(CT_STDOUT' "$work/s2out/s2.c" | head -6 | tr '\n' ' ')"
     fi
 fi
 if ! ( cd "$work" && "$CT" build -o s2.bin s2.ct ) >"$work/s2b.log" 2>&1; then
@@ -229,10 +227,10 @@ fi
 # exercises the literal receiver path as well.
 cat >"$work/s3.ct" <<'CT'
 int main(void) {
-    Str s = "%s|%d|%ld|%%|h\303\251llo\342\206\222\n";
-    String o = "%s|%d|%ld|%%|h\303\251llo\342\206\222\n";
-    s.printf("Tom", 31, 1234567890L);
-    o.printf("Tom", 31, 1234567890L);
+    /* SH-165: a runtime receiver with varargs is refused; the format channel
+       is the compile-time literal (which maps to C printf). */
+    "%s|%d|%ld|%%|h\303\251llo\342\206\222\n".printf("Tom", 31, 1234567890L);
+    "%s|%d|%ld|%%|h\303\251llo\342\206\222\n".printf("Tom", 31, 1234567890L);
     "%s|%d|%ld|%%|h\303\251llo\342\206\222\n".printf("Tom", 31, 1234567890L);
 
     Str z = "zero";
@@ -241,11 +239,9 @@ int main(void) {
     zo.println();
     "zero".println();
 
-    Str fa = "A%d";
-    String fb = "B%d";
-    fa.printf(1);
+    "A%d".printf(1);
     "|".print();
-    fb.printf(2);
+    "B%d".printf(2);
     "|".print();
     "C%d".printf(3);
     "\n".print();
@@ -284,12 +280,14 @@ else
     else
         bad "S3 bytes" "$(diff <(od -An -c "$work/s3.expected") <(od -An -c "$work/s3.out") | head -10 | tr '\n' ' ')"
     fi
+    # SH-165: the format channel is a compile-time literal (C printf), so the
+    # runtime variadic-method notice is no longer raised for it.
     nprintf=$(grep -c "warning: the '\.\.\.' arguments of 'printf' are passed through unchecked" "$work/s3.log" || true)
     ntotal=$(grep -c "warning: the '\.\.\.' arguments of" "$work/s3.log" || true)
-    if [ "$nprintf" = "1" ] && [ "$ntotal" = "1" ]; then
-        ok "S3: one D035-W1 notice for the printf method (CharStr recipe stays silent)"
+    if [ "$nprintf" = "0" ] && [ "$ntotal" = "0" ]; then
+        ok "S3: no runtime variadic-method notice (format channel is C printf now)"
     else
-        bad "S3 warning count" "printf=$nprintf total=$ntotal (want 1/1)"
+        bad "S3 warning count" "printf=$nprintf total=$ntotal (want 0/0)"
     fi
 fi
 
@@ -444,20 +442,21 @@ else
     bad "F9 emit" "no Str.shim.h include in $work/.ctbuild/f9_int.c"
 fi
 
-# ---- J8: the 32 KB stack threshold (S1a) ----------------------------------
-# The kernel copies the format range onto the stack, so at and above
-# `CT_STR_EMIT_STACK_CAP` (32768) the range is written as raw bytes and `%` is
-# no longer a conversion. Pin the constant, both sides of the boundary, and the
-# emitted shape, so a later "always vfprintf" change cannot silently reintroduce
-# a full-string stack copy for a long message.
+# ---- J8: long literal formats (C printf; no 32 KB threshold) ----------------
+# Before SH-165 `Str.printf` parsed a runtime receiver and J8 pinned the 32 KB
+# stack threshold in `ct_str_emit`. SH-165 refuses a runtime receiver with
+# varargs and routes a compile-time literal to C printf, so there is no longer
+# a "is it still a format" boundary at 32768 on a user path. Pin what still
+# holds: the shim constants above, and that a long LITERAL formats at both
+# lengths (the old 32768 = data claim no longer applies).
 rep() { # <n> <char>
     head -c "$1" /dev/zero | tr '\0' "$2"
 }
 j8_case() { # <tag> <receiver-len>
     tag=$1; n=$2
-    { printf 'int main(void)\n{\n    Str s = "'
+    { printf 'int main(void)\n{\n    "'
       rep $((n - 2)) 'x'
-      printf '%%s";\n    s.printf("Z");\n    "\\n".print();\n    return 0;\n}\n'
+      printf '%%s".printf("Z");\n    "\\n".print();\n    return 0;\n}\n'
     } >"$work/$tag.ct"
     if ! ( cd "$work" && "$CT" build "$tag.ct" -o "$tag.bin" ) >"$work/$tag.log" 2>&1; then
         bad "J8 $tag build" "$(head -3 "$work/$tag.log" | tr '\n' ' ')"
@@ -482,7 +481,7 @@ if j8_case j8_low 32767; then
     got=$(wc -c <"$work/j8_low.out" | tr -d ' ')
     tail3=$(tail -c 3 "$work/j8_low.out" | od -An -c | tr -s ' ' ' ')
     if [ "$got" = "32767" ] && printf '%s' "$tail3" | grep -q 'x Z'; then
-        ok "J8: 32767 bytes is a format string (\"%s\" -> Z, ${got} bytes)"
+        ok "J8: a 32767-byte literal formats (\"%s\" -> Z, ${got} bytes)"
     else
         bad "J8 32767" "bytes=$got tail=$tail3"
     fi
@@ -490,8 +489,8 @@ fi
 if j8_case j8_high 32768; then
     got=$(wc -c <"$work/j8_high.out" | tr -d ' ')
     tail3=$(tail -c 3 "$work/j8_high.out" | od -An -c | tr -s ' ' ' ')
-    if [ "$got" = "32769" ] && printf '%s' "$tail3" | grep -q '% s'; then
-        ok "J8: 32768 bytes is data (\"%s\" stays, ${got} bytes)"
+    if [ "$got" = "32768" ] && printf '%s' "$tail3" | grep -q 'x Z'; then
+        ok "J8: a 32768-byte literal still formats (C printf, no threshold; ${got} bytes)"
     else
         bad "J8 32768" "bytes=$got tail=$tail3"
     fi
