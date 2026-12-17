@@ -489,3 +489,26 @@ structs: 12  functions: 196          <- S0 指定的那个单元
 **未做**：没做成 `ct` 的子命令本身（需改 `Driver.h.ct` + 重签种子），
 `tools/ct_audit.py` 是它的前置；schema 仍是草案（`schema_version: 0`），
 按裁定三归 S1 定型；F 编号关联未加入（16% 覆盖率，见 §11）。
+
+## 17 F 关联也加进了 `ct_audit`（DEV，2026-12-17）——裁定二的那一次 join
+
+`ct_audit.py` 现在还会从 `test/planning/feature-audit-coverage.tsv` 建一张
+「phase 编号 → F-编号」的表，再扫单元源码里的 `PH-nn` / `LANG-nn` 标签，把命中的
+F 编号写进输出的 `features` 字段。
+
+**实测**：
+
+```console
+$ ct_audit.py --unit selfhost/ct-ast/symbols/Field.type.ct
+features: [{'fid': 'F-44', 'feature': '字段级可见性', 'via': 'PH-73'}]
+
+$ ct_audit.py --unit selfhost/ct-ast/grammar/Parser.h.ct
+unit: Parser.h.ct | structs: 12 | features: 4   ['F-56','F-55','F-44','F-14']
+```
+
+**`Field.type.ct` → F-44 via PH-73**：这正是裁定二要求「至少一个可核对为真的 F 关联」
+的那个样本，现在它是**程序输出**而不是手工填的。
+
+**注意覆盖率的边界仍然在**：只有注释里写了 phase 编号的单元才有 `features`（16%）。
+没写的就是空数组——那不是「没有特性」，是「关联不到」。这个局限写进了输出的语义，
+S1 不能把空数组理解成「确认未使用」。

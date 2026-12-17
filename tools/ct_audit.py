@@ -31,6 +31,42 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from field_visibility import scan  # noqa: E402
 
 
+def feature_index():
+    """Map a phase tag (number) -> F id, from the human-maintained coverage table.
+
+    The only mechanical link measured so far: a fixture is named after the phase
+    that added the feature (`p73_export.sh`), and the code comment carries the
+    same phase tag (`PH-73`). Coverage is 16% (battle `s0-audit-json-schema` §8).
+    """
+    import re
+    idx = {}
+    cov = os.path.join(ROOT, "test", "planning", "feature-audit-coverage.tsv")
+    if not os.path.isfile(cov):
+        return idx
+    for line in open(cov, encoding="utf-8"):
+        if line.startswith("#") or line.startswith("fid\t"):
+            continue
+        p = line.rstrip("\n").split("\t")
+        if len(p) < 5:
+            continue
+        for tag in re.findall(r"(?:^|/)(?:p|lang)(\d+)", p[2], re.I):
+            idx.setdefault(str(int(tag)), {"fid": p[0], "feature": p[1]})
+    return idx
+
+
+def features_of(unit, idx):
+    """F ids whose phase tag appears in the unit's own comments."""
+    import re
+    s = open(unit, encoding="utf-8").read()
+    tags = {str(int(t)) for t in re.findall(r"\b(?:PH-|LANG-)(\d+)", s)}
+    out = []
+    for t in sorted(tags, key=int):
+        if t in idx:
+            out.append({"fid": idx[t]["fid"], "feature": idx[t]["feature"],
+                        "via": "PH-" + t})
+    return out
+
+
 def run_model(ct, unit, srcdir, work):
     model_path = os.path.join(work, "model.json")
     outdir = os.path.join(work, "out")
@@ -93,6 +129,7 @@ def main():
             "structs": structs,
             "enums": model.get("enums", []),
             "functions": model.get("functions", []),
+            "features": features_of(unit, feature_index()),
         }
         json.dump(out, sys.stdout, indent=2)
         sys.stdout.write("\n")
