@@ -2732,7 +2732,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_emit
             if (strchr(ft, '<'))             {
                 char * res = (char *)(malloc(TEXT_LIMIT));
                 if ((!res))                 {
-                    return (-1);
+                    return _self->__emit_declwriterops_vptr->dfail(_self, "out of memory resolving the field type");
                 }
                 if (ct_symbols_Symbols_adt(_self->ctx->host->env.sym)->regs->inst.__symbols_instops_vptr->ct_inst_resolve(&ct_symbols_Symbols_adt(_self->ctx->host->env.sym)->regs->inst, ft, res, TEXT_LIMIT) == 0)                 {
                     const char * pooled = ct_source_InternNs_intern(res);
