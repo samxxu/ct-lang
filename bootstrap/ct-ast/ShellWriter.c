@@ -682,7 +682,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         const char * hb = ((strcmp(_self->ctx->host->view.units[u].base, "String") == 0) ? "String_" : _self->ctx->host->view.units[u].base);
         path = ct_source_ct_scratch_fmt("%s/%s.h", (*_self->ctx->host->abi.outdir), hb);
         if (ct_emit_Emitter_header_guard(_self->ctx->host, hb, (&guard)) != 0)         {
-            return (-1);
+            return _self->__emit_shellwriterops_vptr->wfail(_self, "cannot form the header guard");
         }
     }
     f = ct_source_ScratchNs_product_open(path, "w");

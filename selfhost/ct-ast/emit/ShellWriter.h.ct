@@ -265,7 +265,7 @@ impl ShellWriterOps for ShellWriter {
                 const char *hb = strcmp(self->ctx->host->view.units[u].base, "String") == 0
                                  ? "String_" : self->ctx->host->view.units[u].base;
                 path = source::ct_scratch_fmt("%s/%s.h", *self->ctx->host->abi.outdir, hb);
-                if (self->ctx->host->header_guard( hb, &guard) != 0) return -1;
+                if (self->ctx->host->header_guard( hb, &guard) != 0) return self->wfail("cannot form the header guard");
             }
             f = source::ScratchNs::product_open(path, "w");
             if (!f) return self->wfail("cannot write the header (a symbolic link or non-regular file is in the way)");
