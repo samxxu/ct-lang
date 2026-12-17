@@ -175,3 +175,38 @@ $ # 与 coverage.tsv 的 feature 描述取交集
 
 **对 S0 的影响**：裁定二「演示一次 join」仍然合理——它证明了**存在**可机械发现的关联，
 也顺带证明了**这种关联是稀疏的**（16%）。S0 的报告应把 16% 这个数字写进去。
+
+## 9 16% 那 9 条的真伪复核（DEV，2026-12-17）——可用，但粒度是「文件集合」
+
+§8 说 16% 依赖偶然。抽查这 9 条后发现**还要再细分一层**：
+
+`F-14`（Box/new）对上的 `PH-81` 在代码里散布 **16 个文件**（`Module` / `Driver` /
+`SourceScan` / `DeclWriter` / `EmitWriters` …）。第一反应是「假阳性」——
+一个特性怎么会散在 16 个文件？
+
+抽查每处的注释内容：
+
+```console
+Module.h.ct        /* PH-81: the `Box.h.ct` unit is loaded only when a build input ... */
+Driver.h.ct        /* PH-81: the built-in layer must load for `Box<T>` ... */
+SourceScan.h.ct    /* PH-81: the Box template has its own unit, so programs ... */
+DeclWriter.h.ct    /* PH-81: a built-in Box instance carries per-instance helpers ... */
+EmitWriters.h.ct   /* PH-81: a bare string literal in a `String` field is ... */
+```
+
+**五处全部与 Box 相关。** `PH-81` 不是「Box 实现在这里」，而是
+**「Box 这个特性批次改过这里」**——所以它天然是一对多。
+
+**修正 §8 的措辞**：这 16% 不是「假阳性」，而是**粒度不同**：
+
+| 问法 | phase 编号能答吗 |
+| --- | --- |
+| 「F-14 对应哪个**符号**？」 | ❌ 不能（Box 相关代码散在 16 个文件） |
+| 「F-14 涉及**哪些文件**？」 | ✅ **能**（这 16 个文件都是） |
+
+**这对 S1 的意义**：如果 `feature_usage` 的粒度是**文件级**（"这个特性涉及哪些单元"），
+那 16% 是可用的；如果是**符号级**（"这个特性由哪个 struct 实现"），那 16% 也不够用。
+
+**这个粒度问题必须先定，否则 S0 演示出来的东西可能不是 S1 想要的。**
+本席不擅自定 —— 建议 S0 的交付里**同时给出文件级与符号级两种切法**，
+让 S1 看到差别后再选。
