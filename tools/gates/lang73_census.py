@@ -34,7 +34,7 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "selfhost", "ct-ast")
 EXPECTED = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                         "lang73-census.tsv")

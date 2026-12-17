@@ -80,6 +80,10 @@ g1() {
   # free instance/factory red. The selftest carries the five REF-3b fixtures.
   python3 "$root/tools/gates/type_level_check.py" --selftest >/dev/null
   python3 "$root/tools/gates/type_level_check.py" --root "$root"       --baseline "$root/tools/gates/type-level-baseline.tsv"
+  # LANG-73 (D-36): the .h.ct classification census. The migration batches must
+  # not start against a stale map, so a change in any unit's class/impl count is
+  # red until the recorded table is refreshed deliberately.
+  python3 "$root/tools/gates/lang73_census.py" --check-expected
 }
 
 g2() { gate=g2; python3 "$root/tools/gates/acc_map.py" "$root"; }

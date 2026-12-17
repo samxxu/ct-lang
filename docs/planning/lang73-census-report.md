@@ -1,14 +1,14 @@
 # LANG-73 分类普查报告（12-26 窗口前置）
 
-> 中文 · 生成工具 [`tools/lang73_census.py`](../../tools/lang73_census.py) · 数据 [`tools/lang73-census.tsv`](../../tools/lang73-census.tsv)
+> 中文 · 生成工具 [`tools/lang73_census.py`](../../tools/gates/lang73_census.py) · 数据 [`tools/lang73-census.tsv`](../../tools/gates/lang73-census.tsv)
 > 对应 D-36「128 个 `.h.ct` 逐文件判定 + 拆分切线建议，普查结果校准迁移段划分」
 
 ## 0 复跑
 
 ```sh
-python3 tools/lang73_census.py --summary        # 汇总
-python3 tools/lang73_census.py                  # 逐文件表
-python3 tools/lang73_census.py --check-expected # 与已记录表格比对，漂移即红
+python3 tools/gates/lang73_census.py --summary        # 汇总
+python3 tools/gates/lang73_census.py                  # 逐文件表
+python3 tools/gates/lang73_census.py --check-expected # 与已记录表格比对，漂移即红
 ```
 
 `--check-expected` 在源码变化后返回 1 并打印 diff（实测：给 `ast/Arena.h.ct` 加一个
