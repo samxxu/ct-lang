@@ -98,3 +98,6 @@
 
 - S1b 第一批（imports）提交 `2de26ec93` 后，`selfhost/check-all.sh` 再次
   **OK (15 hard gates green)**。
+
+- S1b 第二批（globals）提交 `712c425a2` 后，`selfhost/check-all.sh` 再次
+  **OK (15 hard gates green)**。
