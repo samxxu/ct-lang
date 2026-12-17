@@ -1,0 +1,32 @@
+/* Host-side check for the P0 firmware logic.
+
+   Runs the same `p0_logic.ct` the board firmware uses and prints the lines the
+   board would send. `run.sh` compares this output with `expected.out`, so any
+   change to the state machine, the labels or the tick accounting is caught in
+   CI without touching hardware.
+
+   This does NOT prove the USB transport -- only the board can do that. It
+   proves everything above the transport, which is where compiler regressions
+   actually show up.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+import p0_logic::p0_logic;
+
+int main(void)
+{
+    Machine m;
+    int i;
+    int phase;
+
+    m.phase = 0;
+    m.ticks = 0;
+    printf("p0:boot\n");
+    for (i = 0; i < 3; i++) {
+        phase = machine_step(&m);
+        printf("%s\n", transition_label(phase));
+    }
+    printf("p0:done\n");
+    printf("ticks=%d\n", m.ticks);
+    return m.ticks == 3 ? 0 : 1;
+}

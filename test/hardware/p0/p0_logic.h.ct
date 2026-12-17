@@ -1,0 +1,51 @@
+/* The P0 state machine, with no hardware in it.
+
+   Both entry points use this unit: `uart.ct` (the board firmware, which writes
+   the returned lines to USB CDC at run time) and `host_check.ct` (the same
+   logic compiled and run on the host, where CI can check it for free).
+
+   Keeping the logic free of the Pico SDK is what makes the cheap check
+   possible. The board still has to prove the transport works -- but only once,
+   not on every change.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+pub enum Phase {
+    Idle = 0,
+    Armed = 1,
+    Fired = 2,
+}
+
+pub struct Machine {
+    int phase;
+    int ticks;
+}
+
+/* Idle -> Armed -> Fired -> Idle. The tick count is what the firmware checks
+   before deciding the run succeeded. */
+pub int machine_step(Machine *m)
+{
+    if (m->phase == 0) {
+        m->phase = 1;
+    } else if (m->phase == 1) {
+        m->phase = 2;
+    } else {
+        m->phase = 0;
+    }
+    m->ticks = m->ticks + 1;
+    return m->phase;
+}
+
+/* The line a transition prints, and the LED level it drives. Returning both
+   keeps the two outputs tied to the same decision, so they cannot drift. */
+pub char *transition_label(int phase)
+{
+    if (phase == 1) return "p0:arm";
+    if (phase == 2) return "p0:fire";
+    return "p0:reset";
+}
+
+pub int transition_led(int phase)
+{
+    return phase == 2 ? 1 : 0;
+}

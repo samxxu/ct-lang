@@ -46,6 +46,15 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 # copy that outlives this script.
 out="${P0_OUT:-}"
 
+# 0) the firmware logic on the host first -- it is the cheap check, and it runs
+# on every change. See host_check.sh for why Renode is not the answer here.
+if ! sh "$here/host_check.sh" "$ct" >"$work/host.log" 2>&1; then
+    echo "FAIL p0: host-side logic check failed:" >&2
+    sed 's/^/  /' "$work/host.log" >&2
+    exit 1
+fi
+echo "ok   the firmware logic passes on the host (see host_check.sh)"
+
 # 1) the compiler must emit C for the firmware (no host include in the way).
 # Emitted from inside test/hardware/p0 so the banner records the same relative
 # path the committed uart.generated.c carries; an absolute path would make the
