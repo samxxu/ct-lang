@@ -183,5 +183,37 @@ else
     bad "S4 ABI" "$(head -3 "$tmp/abi.log" | tr '\n' ' ')"
 fi
 
+# SH-166: a capped write must refuse an over-long request, never truncate
+# silently and never write past the caller's capacity. `fill`/`copy_from`/
+# `move_from` grew a `cap` parameter for this; the assertion is on BOTH the
+# return value and the bytes actually written.
+p="$tmp/cap"; mkdir -p "$p"
+cat >"$p/main.ct" <<'CTEOF'
+import core::CharStr;
+int main(void)
+{
+    char buf[4];
+    char *p = buf;
+    int rc;
+    buf[0] = 'z'; buf[1] = 'z'; buf[2] = 'z'; buf[3] = 'z';
+    rc = p.fill(65, 64, 4);          /* 64 bytes into a 4-byte buffer */
+    printf("over=%d untouched=%c\n", rc, buf[0]);
+    rc = p.fill(65, 4, 4);           /* exactly the capacity: allowed */
+    printf("exact=%d first=%c\n", rc, buf[0]);
+    rc = p.copy_from("abcdefgh", 8, 4);
+    printf("copy_over=%d\n", rc);
+    return 0;
+}
+CTEOF
+if run "$p" "$tmp/cap.bin" main.ct >"$tmp/cap.log" 2>&1 \
+   && "$tmp/cap.bin" >"$tmp/cap.out" 2>&1 \
+   && grep -q '^over=-1 untouched=z$' "$tmp/cap.out" \
+   && grep -q '^exact=0 first=A$' "$tmp/cap.out" \
+   && grep -q '^copy_over=-1$' "$tmp/cap.out"; then
+    ok "SH-166: an over-long capped write returns -1 and leaves the buffer alone"
+else
+    bad "SH-166 capped write" "$(cat "$tmp/cap.log" "$tmp/cap.out" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
 echo "p160charstr: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

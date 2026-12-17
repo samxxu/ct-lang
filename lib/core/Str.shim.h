@@ -97,9 +97,9 @@ static int ct_str_concat(const char *a, const char *b, char *out, int cap) __att
 static int ct_str_lower(const char *s, char *out, int cap) __attribute__((unused));
 static int ct_str_upper(const char *s, char *out, int cap) __attribute__((unused));
 static int ct_str_compare_cstr(const char *a, const char *b) __attribute__((unused));
-static void ct_str_copy_from(char *dst, const char *src, int n) __attribute__((unused));
-static void ct_str_move_from(char *dst, const char *src, int n) __attribute__((unused));
-static void ct_str_fill(char *dst, int c, int n) __attribute__((unused));
+static int ct_str_copy_from(char *dst, const char *src, int n, int cap) __attribute__((unused));
+static int ct_str_move_from(char *dst, const char *src, int n, int cap) __attribute__((unused));
+static int ct_str_fill(char *dst, int c, int n, int cap) __attribute__((unused));
 static int ct_str_compare_with(const char *a, const char *b, int n) __attribute__((unused));
 static char *ct_str_find_byte(const char *s, int c, int n) __attribute__((unused));
 static int ct_str_compare_prefix(const char *a, const char *b, int n) __attribute__((unused));
@@ -372,25 +372,34 @@ static inline int ct_str_compare_cstr(const char *a, const char *b)
 
 /* The `memcpy` shape behind `dst.copy_from(src, n)`: exactly `n` bytes.
    Source and destination must not overlap; use `move_from` when they may. */
-static inline void ct_str_copy_from(char *dst, const char *src, int n)
+static inline int ct_str_copy_from(char *dst, const char *src, int n, int cap)
 {
-    if (!src || !dst || n <= 0) return;
+    /* SH-166: a capped write never truncates -- it reports -1, matching
+       ct_str_transform_locale. Silently copying `cap` bytes would be the same
+       class of surprise the missing capacity was. */
+    if (!src || !dst || n <= 0) return -1;
+    if (cap <= 0 || n > cap) return -1;
     memcpy(dst, src, (size_t)n);
+    return 0;
 }
 
 /* The `memmove` shape behind `dst.move_from(src, n)`: exactly `n` bytes,
    overlapping ranges allowed. */
-static inline void ct_str_move_from(char *dst, const char *src, int n)
+static inline int ct_str_move_from(char *dst, const char *src, int n, int cap)
 {
-    if (!src || !dst || n <= 0) return;
+    if (!src || !dst || n <= 0) return -1;
+    if (cap <= 0 || n > cap) return -1;
     memmove(dst, src, (size_t)n);
+    return 0;
 }
 
 /* The `memset` shape behind `dst.fill(c, n)`: exactly `n` bytes set to `c`. */
-static inline void ct_str_fill(char *dst, int c, int n)
+static inline int ct_str_fill(char *dst, int c, int n, int cap)
 {
-    if (!dst || n <= 0) return;
+    if (!dst || n <= 0) return -1;
+    if (cap <= 0 || n > cap) return -1;
     memset(dst, c, (size_t)n);
+    return 0;
 }
 
 /* The `memcmp` shape behind `a.compare_with(b, n)`: three-state, stops after

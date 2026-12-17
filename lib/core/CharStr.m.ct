@@ -43,9 +43,12 @@ pub trait CharStr {
     int compare_locale(const char *other);
     int transform_locale(char *out, int cap);
     int compare_ignore_case(const char *other);
-    void copy_from(const char *src, int n);
-    void move_from(const char *src, int n);
-    void fill(int c, int n);
+    /* SH-166: capped writes. `-1` when `n > cap` or `cap <= 0`, matching the
+       other capped writer in this trait (`transform_locale`, `split_into`);
+       never truncates silently. */
+    int copy_from(const char *src, int n, int cap);
+    int move_from(const char *src, int n, int cap);
+    int fill(int c, int n, int cap);
     int compare_with(const char *other, int n);
     char *find_byte(int c, int n);
     int compare_prefix(const char *other, int n);
@@ -84,9 +87,9 @@ map trait CharStr for type char * {
     compare_locale(s, other) -> ct_str_compare_locale(s, other);
     transform_locale(s, out, cap) -> ct_str_transform_locale(s, out, cap);
     compare_ignore_case(s, other) -> ct_str_compare_ignore_case(s, other);
-    copy_from(dst, src, n) -> ct_str_copy_from(dst, src, n);
-    move_from(dst, src, n) -> ct_str_move_from(dst, src, n);
-    fill(dst, c, n) -> ct_str_fill(dst, c, n);
+    copy_from(dst, src, n, cap) -> ct_str_copy_from(dst, src, n, cap);
+    move_from(dst, src, n, cap) -> ct_str_move_from(dst, src, n, cap);
+    fill(dst, c, n, cap) -> ct_str_fill(dst, c, n, cap);
     compare_with(a, b, n) -> ct_str_compare_with(a, b, n);
     find_byte(s, c, n) -> ct_str_find_byte(s, c, n);
     compare_prefix(a, b, n) -> ct_str_compare_prefix(a, b, n);

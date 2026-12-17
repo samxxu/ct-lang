@@ -1,0 +1,86 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "sh166-fill-api-shape",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-17T17:05:00+07:00",
+  "head": {
+    "baseline": "23c1a111e",
+    "version": "1.8.2"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "grep/sed over lib/ selfhost/ test/",
+    "date": "2026-12-17",
+    "scope": "read-only"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "for d in selfhost lib test; do grep -rn '\\.fill(\\|\\.copy_from(\\|\\.move_from(' $d; done",
+      "output": "no real call sites",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "sed -n '40,55p' lib/core/CharStr.m.ct",
+      "output": "transform_locale(char*,int cap) and split_into(...,int cap,...) HAVE cap; copy_from/move_from/fill do not",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "sed -n '88,91p' lib/core/Str.h.ct",
+      "output": "the no-writable-alias rule is scoped to a borrowed Str",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "sed -n '200,207p' lib/core/Vec.h.ct",
+      "output": "pub int push(T v) -- self-managed capacity",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "A",
+      "note": "零调用",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "A",
+      "note": "Vec 自持容量，Str 只读",
+      "evidence": [
+        "E-04"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "A",
+      "note": "同 trait 其他写方法带 cap，这三个漏了",
+      "evidence": [
+        "E-02"
+      ]
+    },
+    {
+      "id": "J-4",
+      "result": "A",
+      "note": "三种修法破坏面都是 0",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-5",
+      "result": "B",
+      "note": "C 无目的地，不可执行",
+      "evidence": []
+    }
+  ]
+}
