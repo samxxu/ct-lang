@@ -18,16 +18,23 @@ ok()  { printf 'ok   %s\n' "$1"; }
 bad() { echo "FAIL p80/docs: $1" >&2; fail=1; }
 cd "$root" || exit 1
 
+# The real version, read from the single source of truth. These probes check
+# that the version LANDINGS AGREE with each other; pinning them to a literal
+# made every release turn them red for no reason (they were still asserting
+# 1.8.1 after the bump to 1.8.2).
+ver=$(sed -n 's/^#define CTC_VERSION "\(.*\)"$/\1/p' selfhost/ct-ast/main.ct | head -1)
+[ -n "$ver" ] || { echo "FAIL p80/docs: cannot read CTC_VERSION" >&2; exit 1; }
+
 for f in selfhost/ct-ast/main.ct; do
-    if grep -q '#define CTC_VERSION "1.8.1"' "$f"; then
-        ok "$f CTC_VERSION 1.8.1"
+    if grep -q "#define CTC_VERSION \"$ver\"" "$f"; then
+        ok "$f CTC_VERSION $ver"
     else
-        bad "$f CTC_VERSION is not 1.8.1"
+        bad "$f CTC_VERSION is not $ver"
     fi
 done
 
-if grep -q 'v1\.8\.1' README.md; then ok "README carries v1.8.1"; else bad "README version"; fi
-if grep -q 'v1\.8\.1' docs/README.md; then ok "docs/README carries v1.8.1"; else bad "docs/README version"; fi
+if grep -q "v${ver}" README.md; then ok "README carries v$ver"; else bad "README version"; fi
+if grep -q "v${ver}" docs/README.md; then ok "docs/README carries v$ver"; else bad "docs/README version"; fi
 if grep -q 'Phase 80' docs/roadmap.md && grep -q 'v0\.80\.4' docs/roadmap.md \
    && grep -q 'Phase 81' docs/roadmap.md && grep -q 'v0\.81\.0' docs/roadmap.md; then
     ok "roadmap lists Phase 80 (v0.80.4) and Phase 81 (v0.81.0)"

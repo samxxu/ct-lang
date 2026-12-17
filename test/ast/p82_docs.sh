@@ -28,15 +28,22 @@ ok()  { printf 'ok   %s\n' "$1"; }
 bad() { echo "FAIL p82/docs: $1" >&2; [ $# -gt 1 ] && printf '  %s\n' "$2" >&2; fail=1; }
 cd "$root" || exit 1
 
+# The real version, read from the single source of truth. These probes check
+# that the version LANDINGS AGREE with each other; pinning them to a literal
+# made every release turn them red for no reason (they were still asserting
+# 1.8.1 after the bump to 1.8.2).
+ver=$(sed -n 's/^#define CTC_VERSION "\(.*\)"$/\1/p' selfhost/ct-ast/main.ct | head -1)
+[ -n "$ver" ] || { echo "FAIL p82/docs: cannot read CTC_VERSION" >&2; exit 1; }
+
 for f in selfhost/ct-ast/main.ct; do
-    if grep -q '#define CTC_VERSION "1.8.1"' "$f"; then
-        ok "$f CTC_VERSION 1.8.1"
+    if grep -q "#define CTC_VERSION \"$ver\"" "$f"; then
+        ok "$f CTC_VERSION $ver"
     else
-        bad "$f CTC_VERSION is not 1.8.1"
+        bad "$f CTC_VERSION is not $ver"
     fi
 done
 
-if grep -q 'v1\.8\.1' README.md && grep -q 'v1\.8\.1' docs/README.md; then
+if grep -q "v${ver}" README.md && grep -q "v${ver}" docs/README.md; then
     ok "README / docs/README carry v1.8.1"
 else
     bad "README version"

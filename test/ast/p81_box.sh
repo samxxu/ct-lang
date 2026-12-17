@@ -14,7 +14,7 @@
 #     the refs the compiler leaves behind) and no cycle detection is claimed;
 #   - E81-6: the same generated code passes ASan/UBSan warning-free, and the
 #     source CTC_VERSION site / README / spec 4.71 / tutorial 17 / package-guide
-#     / roadmap / D-016 agree with v1.8.1.
+#     / roadmap / D-016 agree with the real version.
 #
 # `new` is contextual: `int new;`, `r.new`, a parameter named `new` and
 # `new = ...` stay identifiers (ctx.ct); the construction form is refused in a
@@ -38,6 +38,11 @@ fail=0
 ok()  { printf 'ok   %s\n' "$1"; }
 bad() { echo "FAIL p81/box: $1" >&2; [ $# -gt 1 ] && printf '  %s\n' "$2" >&2; fail=1; }
 cd "$root" || exit 1
+
+# Read the real version instead of pinning a literal: this probe checks that the
+# version LANDINGS AGREE, and a pinned 1.8.1 turned it red on every release.
+ver=$(sed -n 's/^#define CTC_VERSION "\(.*\)"$/\1/p' selfhost/ct-ast/main.ct | head -1)
+[ -n "$ver" ] || { echo "FAIL p81/box: cannot read CTC_VERSION" >&2; exit 1; }
 
 run_case() {
     name=$1
@@ -171,13 +176,13 @@ neg neg_new_static "cannot initialize a static object" "new in a static local"
 
 # E81-6: the written contract and the version落点 stay in step.
 for f in selfhost/ct-ast/main.ct; do
-    if grep -q '#define CTC_VERSION "1.8.1"' "$f"; then
-        ok "$f CTC_VERSION 1.8.1"
+    if grep -q "#define CTC_VERSION \"$ver\"" "$f"; then
+        ok "$f CTC_VERSION $ver"
     else
-        bad "$f CTC_VERSION is not 1.8.1"
+        bad "$f CTC_VERSION is not $ver"
     fi
 done
-if grep -q 'v1\.8\.1' README.md && grep -q 'v1\.8\.1' docs/README.md; then
+if grep -q "v${ver}" README.md && grep -q "v${ver}" docs/README.md; then
     ok "README / docs/README carry v1.8.1"
 else
     bad "README version"
