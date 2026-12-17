@@ -65,3 +65,18 @@
 - `selfhost/check-seed.sh` → OK（128 .c + 130 .h，两轮逐字节）；
 - `tools/check.sh g0/g1/g6/g8`、`check-docs`、`type_cap_report --check`、
   `libc_ratchet_check` 全绿。
+
+## 性能构成（2026-12-18 实测）
+
+同一棵 `selfhost/ct-ast`、同一批 131 单元输入，`.temp/k3/ct`：
+
+| 动作 | 耗时 |
+| --- | --- |
+| `ct build --emit-c -o <dir>`（不做 audit） | 47.5s |
+| 其中 `--emit-model-all` 的 audit 自身 | 47.8 - 47.5 = **0.3s** |
+| `ct check selfhost/ct-ast/main.ct`（无 emit） | 17.0s |
+
+**结论**：47.8s 里几乎全是完整构建 + C 发射；audit 写文档本身可忽略。
+要接近 D-069 的 <5s，需要一条独立的 **audit 路径**：加载/检查后直接取事实，
+不进入 C 发射和链接（可参考 check 的 17s），并在其上继续削减不必要的语义检查；
+只优化文档输出没有意义。S1 报告必须把这条列为未达标的性能缺口与优化项。
