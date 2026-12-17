@@ -122,7 +122,7 @@ def classify(path):
     return cls, trait_impls, types, traits, raw.count("\n") + 1, note
 
 
-def target_of(cls, trait_impls, own_types):
+def target_of(cls, trait_impls, own_types, trait_decls=0):
     """D-36 ②: where the unit lands after migration.
 
     `pure-type` and "single-impl trait only" both go straight to `.type.ct`;
@@ -139,6 +139,13 @@ def target_of(cls, trait_impls, own_types):
     """
     if trait_impls <= 1:
         return "type-only"          # -> .type.ct (rename only)
+    if trait_decls == 0:
+        # Implements traits declared elsewhere. Ruling 2 moves DECLARATIONS to
+        # `.trait.ct`; with none here there is nothing to move, so this unit is
+        # a rename even though it carries several impls. 5 of the 20 are like
+        # this (ExprOptional / ExprInstantiate / ExprTypes / ExprStaticType /
+        # StmtMatch) -- found when trying to actually split one.
+        return "type-only-impls"    # -> .type.ct (impls stay; nothing to move)
     return "split-trait"            # -> .type.ct + .trait.ct
 
 
@@ -164,7 +171,7 @@ def collect():
             rel = os.path.relpath(path, SRC)
             cls, impls, types, traits, lines, note = classify(path)
             rows.append({
-                "target": target_of(cls, len(impls), len(types)),
+                "target": target_of(cls, len(impls), len(types), len(traits)),
                 "path": rel.replace(os.sep, "/"),
                 "class": cls,
                 "segment": segment_of(rel),
@@ -263,9 +270,11 @@ def main():
     if args.by_target:
         splits = [r for r in rows if r["target"] == "split-trait"]
         renames = [r for r in rows if r["target"] == "type-only"]
+        impl_only = [r for r in rows if r["target"] == "type-only-impls"]
         print("D-36 target split over %d unit(s):" % len(rows))
-        print("  rename only (.type.ct)   %3d" % len(renames))
-        print("  split (.type.ct+.trait)  %3d" % len(splits))
+        print("  rename only (.type.ct)        %3d" % len(renames))
+        print("  rename only, impls no decl    %3d  (several impls, none declared here)" % len(impl_only))
+        print("  split (.type.ct+.trait)       %3d" % len(splits))
         print()
         print("units that must split a .trait.ct (sorted by trait-impl count):")
         for r in sorted(splits, key=lambda x: -x["trait_impls"]):

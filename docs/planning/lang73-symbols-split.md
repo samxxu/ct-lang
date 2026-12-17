@@ -5,7 +5,8 @@
 
 ## 0 一句话结论
 
-**128 个单元里，只有 20 个需要拆出 `.trait.ct`，其余 108 个是纯改名。**
+**128 个单元里，只有 15 个真的需要拆出 `.trait.ct`；108 个纯改名，还有 5 个有多个 impl
+但声明在别处、本单元无可移。**
 
 我先前把它写成「41 个 mixed 全要拆」，方向是错的。
 按 D-36 的判定闭合规则重算后，真正的工作量比直觉小一半以上。
@@ -31,7 +32,7 @@
 
 所以拆出去的是**声明**，不是实现。先前写「拆出 trait 实现」是错的，已改。
 
-**不是**为每个 trait 建一个文件：20 个拆分单元各产出 1 个 `.trait.ct`，共 20 个文件。
+**不是**为每个 trait 建一个文件：15 个拆分单元各产出 1 个 `.trait.ct`，共 15 个文件。
 
 ## 1 D-36 的两条规则决定了工作量
 
@@ -62,11 +63,43 @@
 ```console
 $ python3 tools/gates/lang73_census.py --by-target
 D-36 target split over 128 unit(s):
-  rename only (.type.ct)   108
-  split (.type.ct+.trait)   20
+  rename only (.type.ct)        108
+  rename only, impls no decl      5  (several impls, none declared here)
+  split (.type.ct+.trait)        15
 ```
 
-### 需要拆分的 20 个（按 trait 实现数排序）
+**注意 15，不是 20。** 早期版本说 20，是只数了「impl ≥2」；实际去拆才发现
+**5 个单元的多实现用的是别处声明的 trait**（见 §2.1），本单元无可移的声明，
+按裁定二只能是改名。这个数字是**尝试真拆一个单元时才发现的**。
+
+### 2.1 五「多实现但无可移」的单元
+
+裁定二说移的是 **trait 声明**。以下 5 个单元有 ≥2 个 trait 实现，但
+**trait 全部声明在别的单元**，本单元只有 `impl`：
+
+| 单元 | impl 数 | 本单元 trait 声明 | 自有类型 |
+| --- | --- | --- | --- |
+| `grammar/ExprOptional.h.ct` | 2 | **0** | 0 |
+| `grammar/ExprInstantiate.h.ct` | 2 | **0** | 0 |
+| `grammar/ExprTypes.h.ct` | 2 | **0** | 0 |
+| `grammar/ExprStaticType.h.ct` | 2 | **0** | 1 |
+| `grammar/StmtMatch.h.ct` | 2 | **0** | 6 |
+
+以 `ExprOptional.h.ct` 为例：
+
+```console
+$ grep -nE "^impl .* for " selfhost/ct-ast/grammar/ExprOptional.h.ct
+162:impl ExprOptional for ExprOptionalHost {
+374:impl ExprTraitInst for ExprOptionalHost {
+
+$ grep -ln "^pub trait ExprOptional " selfhost/ct-ast/grammar/*.ct
+selfhost/ct-ast/grammar/ExprCore.h.ct      <-- 声明在这里，不在本单元
+```
+
+**处置**：`.type.ct` 改名即可。`impl` 不是自由函数，`.type.ct` 的白名单允许它
+（只禁自由函数定义）。**不需要也不应该**建一个空的 `.trait.ct`。
+
+### 需要拆分的 15 个（按 trait 实现数排序）
 
 | 单元 | 段 | trait impl | 自有类型 | 行数 |
 | --- | --- | --- | --- | --- |
@@ -92,7 +125,7 @@ D-36 target split over 128 unit(s):
 | --- | --- | --- | --- | --- |
 | 段 1 叶子 | `lex` `diag` `ast` `symbols` `cli` | 13 | 12 | **1**（`Symbols`） |
 | 段 2 中层 | `source` `pkg` `build` `tir` `lir` | 41 | 36 | **5** |
-| 段 3 上层 | `program` `semantics` `emit` `grammar` | 74 | 60 | **14** |
+| 段 3 上层 | `program` `semantics` `emit` `grammar` | 74 | 60 | **9**（另 5 个无移） |
 
 **段 1 的工作量集中在唯一那个拆分件上**：12 个改名是机械的，`Symbols.h.ct`
 （4729 行 / 17 个 trait / 52 个类型）才是段 1 真正的时间。
@@ -153,7 +186,7 @@ D-36 target split over 128 unit(s):
       ↓
 段 2  02-23～27  36 改名 + 5 拆分
       ↓
-段 3  03-02～05  60 改名 + 14 拆分
+段 3  03-02～05  60 改名 + 9 拆分（+5 无移）
       ↓
 收口  03-06      128 归零 → fmt 锁形 → 棘轮重 pin → seed 两轮逐字节
 ```
@@ -164,7 +197,7 @@ D-36 target split over 128 unit(s):
 
 | 先前说法 | 实际 |
 | --- | --- |
-| 「41 个 mixed 都要拆」 | **只有 20 个需要拆**；24 个 mixed 的 trait 是单实现，跟着类型走 |
+| 「41 个 mixed 都要拆」 | **只有 15 个真要拆**；24 个单实现跟着类型走，另 5 个声明在别处无可移 |
 | 「拆成更小的 `.h.ct`」 | **目标后缀是 `.type.ct` / `.trait.ct`**，`.h.ct` 最终归零 |
 | 「新单元要 import 宏」 | **宏无法 import**，按 `limits_sync` 规矩加镜像 |
 | 「`CAP_LIMIT` 两份定义是漂移隐患」 | 是**设计**：权威 + 镜像 + `limits_sync.py` 校验（120 镜像 0 漂移） |
