@@ -57,5 +57,32 @@ else
     ok "a missing input: rc=1, no document"
 fi
 
+# The full-tree wrapper: discovers every source unit, passes the unimported
+# roots plus main.ct, and prints one document covering all 131 units.
+if CT_AST="$ct" TMPDIR="$work" "$root/tools/ct_audit_all.py" --json >"$work/all.json" 2>"$work/all.err"; then
+    if python3 - "$work/all.json" "$root" <<'PY'
+import glob, json, os, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+root = sys.argv[2]
+src = {os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "selfhost/ct-ast/**/*.ct"), recursive=True)
+       if not p.endswith(".m.ct")}
+got = {u["path"] for u in d["units"]}
+assert got == src, (sorted(src - got)[:5], sorted(got - src)[:5])
+PY
+    then ok "wrapper: all source units in one document"; else bad "wrapper coverage"; fi
+else
+    bad "the wrapper failed: $(tail -3 "$work/all.err")"
+fi
+
+mkdir -p "$work/empty"
+if CT_AST="$ct" TMPDIR="$work" "$root/tools/ct_audit_all.py" --root "$work/empty" --json \
+    >"$work/empty.json" 2>"$work/empty.err"; then
+    bad "an empty source root was accepted"
+elif [ -s "$work/empty.json" ]; then
+    bad "an empty source root produced bytes on stdout"
+else
+    ok "an empty source root: rc=1, empty stdout"
+fi
+
 echo "ct_audit_all: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

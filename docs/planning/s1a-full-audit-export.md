@@ -4,7 +4,10 @@
 - 状态：**S1a 草稿已实现**；S1 未完成（S1a 完成后仍需 S1b 的 D-070 剩余字段）
 - 裁定：`battle/s1-facts-scope`（v1 验收对象不缩）、`battle/s1a-early-start`
   （12-18 起可提前开工，REV/REQ 的 P1 一插队就让位）
-- 入口：`ct build --emit-c --emit-model-all <file> -o <dir> -I selfhost/ct-ast --ns-root selfhost/ct-ast <all units>`（S1a 先用编译器侧路径，不新增第二 parser）
+- 入口（S1a 包装器，一条命令）：`tools/ct_audit_all.py --json`
+  （发现全部 `.ct`/`.h.ct` 单元，只把 main 与未被任何文件导入的根交给编译器，
+  其余由 loader 经 import 拉入；不解析源码、不合并事实，失败不输出半截 JSON）；
+- 编译器底层：`ct build --emit-c --emit-model-all <file> -o <dir> -I selfhost/ct-ast <roots>`
 
 ## 输出（draft）
 
@@ -27,9 +30,11 @@
 ## 全量跑法的实测（2026-12-18，`.temp/k2/ct`）
 
 - 单传 `main.ct`：**127** 个已加载单元（不包含 4 个未被 main 导入的 `.h.ct`）；
-- 把全部 131 个 `.ct`/`.h.ct` 作为输入 + `--emit-c`：**131/131 单元**，
-  **527 types、182 functions**；4 个孤立单元（NodeRef、Limits、SourceFile、
-  LineIndex）也在内；
+- `tools/ct_audit_all.py --json`：**131/131 单元**，**527 types、182 functions**；
+  4 个孤立单元（NodeRef、Limits、SourceFile、LineIndex）也在内；
+- 为什么不能把 131 个都当根：导入单元会被重复解析（`duplicate struct 'LexerNs'`）；
+  包装器只传 main + 未被导入的根（NodeRef、SourceFile、Limits），LineIndex 由
+  SourceFile 的 import 带入；
 - 全量耗时：**47.8s**（`real 0m47.800s`）——**远未达到 D-069 的 <5s**；
   这是 S1a 的性能基线，S1 报告必须如实记录并给优化项；
 - 失败面：不存在的输入 → 非零退出，且**不写入 audit 文档**（`ct_audit_all.sh`
@@ -49,7 +54,8 @@
 ## 回归
 
 - `sh test/audit/ct_audit.sh <ct>`：3/3（普通 `--emit-model` 行为不变）；
-- `sh test/audit/ct_audit_all.sh <ct>`：2/2（draft schema + 缺输入不写半截）；
+- `sh test/audit/ct_audit_all.sh <ct>`：4/4（draft schema、缺输入不写半截、
+  包装器 131/131 单元覆盖、空源根不输出）；
 - `check-seed`：128 .c + 130 .h，两轮逐字节；
 - AST goldens 33/33、emit goldens 4/4、codegen quality OK。
 

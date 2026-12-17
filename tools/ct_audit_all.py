@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""S1a: one full-tree audit document, schema ct-audit/v1 (draft).
+
+This is the CLI shell around the compiler path: it finds every `.ct` / `.h.ct`
+unit under `selfhost/ct-ast` (not the `.m.ct` mapping units), passes them all to
+one `ct build --emit-c --emit-model-all`, and prints the resulting JSON only
+after it parses.  It does not parse source and does not merge facts; the
+document is exactly what the compiler wrote.
+
+The separate `--emit-model-all` input list is needed because the compiler only
+records the units loaded by a build; the 4 orphan `.h.ct` files are therefore
+passed as extra roots.  Performance is the S1a baseline (~48s on the project
+tree), not the D-069 <5s target yet.
+
+Usage:
+    tools/ct_audit_all.py [--json] [--root DIR] [--ct CT]
+Exit: 0 on a valid document, 1 otherwise (never prints a half document).
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def units(root, repo):
+    out = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames.sort()
+        for name in sorted(filenames):
+            if not name.endswith(".ct") or name.endswith(".m.ct"):
+                continue
+            path = os.path.join(dirpath, name)
+            out.append(os.path.relpath(path, repo))
+    return out
+
+
+def module_of(path, root):
+    """The unit's import name, inferred from its path (ast/NodeRef.h.ct -> ast::NodeRef)."""
+    rel = os.path.relpath(path, root)
+    base = rel[:-3]
+    for suf in (".h", ".type", ".trait", ".m"):
+        if base.endswith(suf):
+            base = base[:-len(suf)]
+            break
+    return base.replace(os.sep, "::")
+
+
+def roots_for(root, repo):
+    """main.ct plus the units no file imports (the 4 orphan .h.ct need these roots).
+
+    Passing every unit as a root would parse imported units twice (duplicate
+    declarations); passing only unimported roots lets the loader pull the rest
+    through their imports, so the unit table still gets all units exactly once.
+    """
+    import re
+    files = units(root, repo)
+    names = {module_of(os.path.join(repo, u), os.path.join(repo, "selfhost", "ct-ast"))
+             for u in files}
+    imported = set()
+    pat = re.compile(r"^\s*import\s+([A-Za-z_][A-Za-z0-9_:]*)", re.M)
+    for u in files:
+        for m in pat.findall(open(os.path.join(repo, u), encoding="utf-8").read()):
+            imported.add(m)
+    roots = [u for u in files if module_of(os.path.join(repo, u), os.path.join(repo, "selfhost", "ct-ast")) not in imported]
+    main = os.path.join("selfhost", "ct-ast", "main.ct")
+    if main in files and main not in roots:
+        roots.insert(0, main)
+    return roots
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", action="store_true",
+                    help="accepted for the ct audit --json spelling; output is always JSON")
+    ap.add_argument("--root", default=os.path.join(ROOT, "selfhost", "ct-ast"))
+    ap.add_argument("--ct", default=os.environ.get("CT_AST", "ct-ast"))
+    args = ap.parse_args()
+
+    srcdir = os.path.abspath(args.root)
+    if not units(srcdir, ROOT):
+        sys.stderr.write("ct audit: no .ct/.h.ct units under %s\n" % srcdir)
+        return 1
+    us = roots_for(srcdir, ROOT)
+
+    work = tempfile.mkdtemp(prefix="ctauditall.", dir=os.environ.get("TMPDIR") or ROOT)
+    try:
+        outdir = os.path.join(work, "out")
+        os.makedirs(outdir, exist_ok=True)
+        doc = os.path.join(work, "audit.json")
+        env = dict(os.environ)
+        env.setdefault("CT_CORE_DIR", os.path.join(ROOT, "lib", "core"))
+        env.setdefault("TMPDIR", work)
+        inc = os.path.relpath(srcdir, ROOT)
+        cmd = [args.ct, "build", "--emit-c", "-o", outdir, "--emit-model-all", doc,
+               "-I", inc] + us
+        p = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True)
+        if p.returncode != 0 or not os.path.isfile(doc):
+            sys.stderr.write("ct audit: the compiler did not produce a document (rc=%d)\n"
+                             % p.returncode)
+            sys.stderr.write((p.stderr or p.stdout)[-2000:])
+            return 1
+        try:
+            data = json.load(open(doc, encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            sys.stderr.write("ct audit: invalid JSON: %s\n" % e)
+            return 1
+        if data.get("schema") != "ct-audit/v1" or not isinstance(data.get("units"), list):
+            sys.stderr.write("ct audit: unexpected document shape\n")
+            return 1
+        json.dump(data, sys.stdout, indent=2)
+        sys.stdout.write("\n")
+        return 0
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
