@@ -59,35 +59,52 @@ echo "ok   the firmware logic passes on the host (see host_check.sh)"
 # Emitted from inside test/hardware/p0 so the banner records the same relative
 # path the committed uart.generated.c carries; an absolute path would make the
 # REQ-HW-021 comparison fail on a path-only difference.
-if ! ( cd "$root" && "$ct" --c-boundary=allow --emit-c test/hardware/p0/uart.ct -o "$work/uart.c" ) \
+# The firmware imports `p0_logic.h.ct`, so it needs multi-file mode. Both the
+# board image and the host check therefore exercise ONE implementation of the
+# state machine -- previously the firmware kept a second copy, which could
+# drift silently.
+mkdir -p "$work/emit/"
+if ! ( cd "$root" && TMPDIR="$work" "$ct" build --c-boundary=allow --emit-c \
+        -I test/hardware/p0 test/hardware/p0/uart.ct -o "$work/emit/" ) \
         >"$work/emit.log" 2>&1; then
-    echo "FAIL p0: ct --emit-c failed: $(head -3 "$work/emit.log" | tr '\n' ' ')" >&2
+    echo "FAIL p0: ct build --emit-c failed: $(head -3 "$work/emit.log" | tr '\n' ' ')" >&2
     exit 1
 fi
+cp "$work/emit/uart.c" "$work/uart.c"
+cp "$work/emit/p0_logic.c" "$work/p0_logic.c"
+cp "$work/emit/p0_logic.h" "$work/p0_logic.h"
+cp "$work/emit/ct_runtime.c" "$work/ct_runtime.c"
+cp "$work/emit/ct_runtime.h" "$work/ct_runtime.h"
 if ! grep -q 'pico/stdlib.h' "$work/uart.c"; then
     echo "FAIL p0: emitted C does not include the SDK header" >&2
     exit 1
 fi
-echo "ok   ct --emit-c produced C for the Pico SDK"
+echo "ok   ct build --emit-c produced C for the Pico SDK (firmware + logic unit)"
 
 # REQ-HW-021: the emitted C is a versioned artefact. It is committed so the
 # firmware can be rebuilt without a Ct toolchain, and so a compiler upgrade
 # shows up as a reviewable diff instead of a silent change. A mismatch means
 # either the .ct changed without re-emitting, or the compiler changed -- both
 # need a human look before the image ships.
-if [ ! -f "$here/uart.generated.c" ]; then
-    echo "FAIL p0: uart.generated.c is not committed (REQ-HW-021)" >&2
-    echo "  emit it: ct --c-boundary=allow --emit-c test/hardware/p0/uart.ct -o test/hardware/p0/uart.generated.c" >&2
-    exit 1
-fi
-if cmp -s "$here/uart.generated.c" "$work/uart.c"; then
-    echo "ok   the committed C matches this compiler's output (REQ-HW-021)"
-else
-    echo "FAIL p0: uart.generated.c differs from the current compiler output" >&2
-    echo "  review the diff, then re-emit and commit it (REQ-HW-021: upgrades must diff)" >&2
-    diff "$here/uart.generated.c" "$work/uart.c" | head -12 >&2 || true
-    exit 1
-fi
+# Both units are committed artefacts: the firmware entry point and the logic it
+# imports. Compare each against what this compiler just produced.
+for pair in "uart:uart.c" "p0_logic:p0_logic.c"; do
+    base=${pair%%:*}
+    gen="$here/$base.generated.c"
+    if [ ! -f "$gen" ]; then
+        echo "FAIL p0: $base.generated.c is not committed (REQ-HW-021)" >&2
+        echo "  emit both units: ct build --c-boundary=allow --emit-c -I test/hardware/p0 test/hardware/p0/uart.ct -o <dir>/" >&2
+        exit 1
+    fi
+    if cmp -s "$gen" "$work/$base.c"; then
+        echo "ok   $base.generated.c matches this compiler's output (REQ-HW-021)"
+    else
+        echo "FAIL p0: $base.generated.c differs from the current compiler output" >&2
+        echo "  review the diff, then re-emit and commit it (REQ-HW-021: upgrades must diff)" >&2
+        diff "$gen" "$work/$base.c" | head -12 >&2 || true
+        exit 1
+    fi
+done
 
 cp "$here/uart.ct" "$here/expected.out" "$work/" 2>/dev/null
 cat >"$work/CMakeLists.txt" <<'EOC'
@@ -96,7 +113,7 @@ include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
 project(p0 C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 pico_sdk_init()
-add_executable(p0 uart.c)
+add_executable(p0 uart.c p0_logic.c ct_runtime.c)
 target_link_libraries(p0 pico_stdlib)
 pico_enable_stdio_uart(p0 1)
 # D-29: the board step captures /dev/cu.usbmodem*, which only exists when the

@@ -20,21 +20,13 @@
 #include "pico/stdio_usb.h"
 #include "hardware/gpio.h"
 
-enum Phase {
-    Idle = 0,
-    Armed = 1,
-    Fired = 2,
-}
-
-struct Machine {
-    int phase;
-    int ticks;
-}
+import p0_logic::p0_logic;
 
 int main(void)
 {
-    struct Machine m;
+    Machine m;
     int i;
+    int phase;
 
     stdio_init_all();
 
@@ -44,26 +36,16 @@ int main(void)
        a board with no host attached from hanging forever. */
     for (i = 0; i < 500 && !stdio_usb_connected(); i++) sleep_ms(10);
 
-    m.phase = Idle;
+    m.phase = 0;
     m.ticks = 0;
     stdio_puts("p0:boot\n");
     gpio_init(PICO_DEFAULT_LED_PIN);
     gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
     for (i = 0; i < 3; i++) {
-        if (m.phase == Idle) {
-            m.phase = Armed;
-            gpio_put(PICO_DEFAULT_LED_PIN, 0);
-            stdio_puts("p0:arm\n");
-        } else if (m.phase == Armed) {
-            m.phase = Fired;
-            gpio_put(PICO_DEFAULT_LED_PIN, 1);
-            stdio_puts("p0:fire\n");
-        } else {
-            m.phase = Idle;
-            gpio_put(PICO_DEFAULT_LED_PIN, 0);
-            stdio_puts("p0:reset\n");
-        }
-        m.ticks = m.ticks + 1;
+        phase = machine_step(&m);
+        gpio_put(PICO_DEFAULT_LED_PIN, transition_led(phase));
+        stdio_puts(transition_label(phase));
+        stdio_puts("\n");
     }
     stdio_puts("p0:done\n");
 
