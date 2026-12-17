@@ -28,6 +28,7 @@ d = json.load(open(sys.argv[1], encoding="utf-8"))
 assert d["schema"] == "ct-audit/v1", d.get("schema")
 assert d["schema_version"] == 0, d.get("schema_version")
 assert d["draft"] is True
+assert d["features"] == {}, d.get("features")
 missing = set(d["coverage"]["missing"])
 assert {"globals", "nodes", "imports", "locals", "calls", "features"} <= missing, missing
 units = {u["path"]: u for u in d["units"]}
@@ -68,6 +69,9 @@ src = {os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "selfhost/
        if not p.endswith(".m.ct")}
 got = {u["path"] for u in d["units"]}
 assert got == src, (sorted(src - got)[:5], sorted(got - src)[:5])
+traits = [t for u in d["units"] for t in u["types"] if t["kind"] == "trait"]
+assert traits, "no trait types"
+assert any(t.get("methods") for t in traits), "no trait methods"
 PY
     then ok "wrapper: all source units in one document"; else bad "wrapper coverage"; fi
 else

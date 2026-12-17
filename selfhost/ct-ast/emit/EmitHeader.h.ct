@@ -519,7 +519,8 @@ pub int write_model( const char *dest, int prog){
             fputs("  \"draft\": true,\n  \"compiler\": \"ct v", f);
             self->emit_json_str( f, self->env.version);
             fputs("\",\n  \"coverage\": {\"missing\": [\"globals\", \"nodes\", \"imports\", \"locals\", \"calls\", \"features\"],\n", f);
-            fputs("    \"note\": \"S1a draft: units; types=struct/union/enum; functions=free; field visibility from the model\"},\n", f);
+            fputs("    \"note\": \"S1a draft: units; types=struct/union/enum/trait(+trait methods); functions=free; features empty means the F-ID join is not implemented (not 'unused')\"},\n", f);
+            fputs("  \"features\": {},\n", f);
             fputs("  \"units\": [", f);
             upfirst = 1;
             for (u = 0; u < nu; u++) {
@@ -587,6 +588,39 @@ pub int write_model( const char *dest, int prog){
                         fputs("]}", f);
                     }
                     first = 0;
+                }
+                {
+                    struct AdtTable *adt = self->env.sym->adt();
+                    int ti, mk, pk;
+                    for (ti = un->tr_start; ti < un->tr_end; ti++) {
+                        struct Trait *tr;
+                        if (ti < 0 || ti >= adt->ntraits) continue;
+                        tr = &adt->traits[ti];
+                        if (tr->tmpl >= 0) continue;
+                        if (!first) fputc(',', f);
+                        fputs("{\"kind\":\"trait\",\"name\":\"", f);
+                        self->emit_json_str( f, tr->name);
+                        fputs("\",\"file\":\"", f);
+                        self->emit_json_str( f, upath);
+                        fprintf(f, "\",\"line\":%d,\"visibility\":\"%s\",\"methods\":[", tr->line, tr->is_pub ? "pub" : "private");
+                        for (mk = 0; mk < tr->nm; mk++) {
+                            if (mk) fputc(',', f);
+                            fputs("{\"name\":\"", f);
+                            self->emit_json_str( f, tr->m[mk].name);
+                            fputs("\",\"kind\":\"trait\",\"returns\":\"", f);
+                            self->emit_json_str( f, tr->m[mk].ret);
+                            fputs("\",\"params\":[", f);
+                            for (pk = 0; pk < tr->m[mk].nparams; pk++) {
+                                if (pk) fputc(',', f);
+                                fputs("{\"type\":\"", f);
+                                self->emit_json_str( f, tr->m[mk].type_at(pk));
+                                fputs("\"}", f);
+                            }
+                            fputs("]}", f);
+                        }
+                        fputs("]}", f);
+                        first = 0;
+                    }
                 }
                 fputs("],\n    \"functions\": [", f);
                 first = 1;

@@ -17,38 +17,48 @@
 {"schema":"ct-audit/v1","schema_version":0,"draft":true,
  "compiler":"ct v1.8.2",
  "coverage":{"missing":["globals","nodes","imports","locals","calls","features"]},
+ "features":{},
  "units":[]}
 ```
 
 `units[]` 覆盖构建中加载的、路径在 `selfhost/ct-ast/**` 且非 `.m.ct` 的单元；
 每单元含 `path` / `kind`（`ct`|`hct`）/ `namespace` / `types` / `functions`：
 
-- `types`：struct / union / enum（字段名、类型、可见性、`loc.file/line/col`）；
+- `types`：struct / union / enum（字段名、类型、可见性、`loc.file/line/col`）+
+  trait 声明（`visibility`、`line`、`methods[]`：name/kind/returns/params）；
+  不含 trait 泛型实例（`tmpl >= 0`）；
+- `features`：`{}`（显式空；F-ID join 未实现，**空不等于未使用**；见
+  `battle/s1a-core-fields` 裁定）；
 - `functions`：`name` / `cname` / `visibility` / `returns` / `file` / `line` /
   `params[].type`。
 
 ## 全量跑法的实测（2026-12-18，`.temp/k2/ct`）
 
 - 单传 `main.ct`：**127** 个已加载单元（不包含 4 个未被 main 导入的 `.h.ct`）；
-- `tools/ct_audit_all.py --json`：**131/131 单元**，**527 types、182 functions**；
+- `tools/ct_audit_all.py --json`：**131/131 单元**，**708 types（含 181 trait）、
+  182 functions**；
   4 个孤立单元（NodeRef、Limits、SourceFile、LineIndex）也在内；
 - 为什么不能把 131 个都当根：导入单元会被重复解析（`duplicate struct 'LexerNs'`）；
   包装器只传 main + 未被导入的根（NodeRef、SourceFile、Limits），LineIndex 由
   SourceFile 的 import 带入；
-- 全量耗时：**47.8s**（`real 0m47.800s`）——**远未达到 D-069 的 <5s**；
+- 全量耗时：约 **47.8s**（trait 加入前的实测 `real 0m47.800s`；trait 写 JSON 是
+  常数级开销）——**远未达到 D-069 的 <5s**；
   这是 S1a 的性能基线，S1 报告必须如实记录并给优化项；
 - 失败面：不存在的输入 → 非零退出，且**不写入 audit 文档**（`ct_audit_all.sh`
   的第二个用例）。
 
 ## 已知缺口（S1b / 后续 minor）
 
-- `globals` / `nodes` / `imports` / `locals` / `calls` / `features`：S1b 补；
-- `types` 目前只有 struct / union / enum；ADT / trait / interface、`methods[]`、
-  `variants[]` 尚未导出；
+- `globals` / `nodes` / `imports` / `locals` / `calls` / `features`（F-ID 计数/
+  annotation 机制）：S1b 补；
+- `types`：struct / union / enum + trait（含 trait 方法）；**ADT `variants[]`、
+  inherent 方法与 trait 泛型实例** 尚未导出（按 `battle/s1a-core-fields` 归 S1b
+  或后续 minor）；interface 类别未单独导出；
 - `functions` 目前只有自由函数；没有 `qualified` / `kind` / 参数名 / `body_span` /
   `calls` / `locals` / `has_goto` / `returns` / `annotations`；
 - 函数按单元的 `fn_start..fn_end` 区间取；
-- 4 个孤立单元需要把“全部源文件”作为输入，尚无 `ct audit --json --root` 包装；
+- 已有 `tools/ct_audit_all.py` 包装层（发现全部单元并传根）；尚无编译器内的
+  `ct audit` 子命令；
 - 性能：47.8s vs D-069 的 <5s。
 
 ## 回归
