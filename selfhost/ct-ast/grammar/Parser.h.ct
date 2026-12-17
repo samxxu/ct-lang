@@ -428,6 +428,10 @@ pub struct ParserScratch {
     /* Set while the unit being parsed is a `.m.ct` mapping unit: the content
        whitelist and the static-trait rules key off it. */
     int  unit_is_map;
+    /* LANG-73 / D-38 段 0: trait declarations seen in the current unit. A
+       `.trait.ct` allows exactly one (one file one trait, USER 2026-12-17);
+       reset per unit alongside `unit_is_map`. */
+    int  unit_trait_decls;
     /* Parse scratch the emitter reads through pointers (`ct_emit_bind_parse`). */
     int  nparams;
     int  nout;
@@ -6129,6 +6133,24 @@ impl ParseTypedefOps for Parser {
     int parse_trait(int is_pub)
     {
         int ti, trait_line, dm, di, dj, dk, dcycle;
+        /* D-38 段 0 1a (USER 2026-12-17: one file one trait): a `.trait.ct`
+           carries exactly one trait declaration. Counted here, at the parse
+           entry, because this is the one place every trait declaration passes
+           through -- the top-level whitelist in `top_decl` only sees that the
+           token IS a trait, not how many there have been.
+           `unit_trait_decls` is reset per unit in ParseUnit.h.ct. */
+        {
+            size_t ul = strlen(PsUtilNs::path());
+            if (ul > 9 && strcmp(PsUtilNs::path() + ul - 9, ".trait.ct") == 0) {
+                self->scratch.unit_trait_decls =
+                    self->scratch.unit_trait_decls + 1;
+                if (self->scratch.unit_trait_decls > 1)
+                    return diag::DiagBanner::sem_error(
+                        source::PosNs::new(self->wire.stream.line(),
+                            self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                        "a .trait.ct unit may declare exactly one trait", PsUtilNs::path());
+            }
+        }
         int ntp, pi, discard, save_ntraits, save_ntype, save_nnode, stride;
         char **tparam = 0;
         char **tbound = 0;

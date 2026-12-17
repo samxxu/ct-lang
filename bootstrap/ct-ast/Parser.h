@@ -880,6 +880,7 @@ struct grammar_ParserScratch {
     int cur_unit;
     const char * cur_func;
     int unit_is_map;
+    int unit_trait_decls;
     int nparams;
     int nout;
     int variadic;

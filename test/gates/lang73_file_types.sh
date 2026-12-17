@@ -87,6 +87,39 @@ traitbad extern_decl 'extern int g;\n'
 traitbad map_decl 'pub trait T { int m(); }\nmap trait T for namespace lib { m() -> rand(); }\n'
 traitbad static_assert '_Static_assert(1 == 1, "x");\n'
 
+# N6 (D-38 段 0 1a): a .trait.ct carries exactly one trait. The second one is
+# refused on both the multi-file build and the single-file check path.
+rm -rf "$work/n6"
+mkdir -p "$work/n6/lib" "$work/n6/out"
+printf 'pub trait A {\n    int f(void);\n}\npub trait B {\n    int g(void);\n}\n' >"$work/n6/lib/Two.trait.ct"
+printf 'import lib::Two;\nint main(void) { return 0; }\n' >"$work/n6/main.ct"
+if "$CT" build --emit-c "$work/n6/main.ct" -o "$work/n6/out" \
+        >"$work/n6/out.txt" 2>"$work/n6/err.txt"; then
+    bad "N6 two traits: build expected a non-zero exit"
+elif ! grep -qF "exactly one trait" "$work/n6/err.txt"; then
+    bad "N6 two traits build: $(head -2 "$work/n6/err.txt" | tr '\n' ' ')"
+elif ! grep -q "Two.trait.ct:4:" "$work/n6/err.txt"; then
+    bad "N6 two traits build: message does not point at the second trait"
+elif "$CT" check "$work/n6/lib/Two.trait.ct" >"$work/n6/chk.txt" 2>"$work/n6/chk.err.txt"; then
+    bad "N6 two traits: single-file check expected a non-zero exit"
+elif ! grep -qF "exactly one trait" "$work/n6/chk.err.txt"; then
+    bad "N6 two traits check: $(head -2 "$work/n6/chk.err.txt" | tr '\n' ' ')"
+else
+    ok "N6 .trait.ct declares exactly one trait (second refused, both paths)"
+fi
+
+# P5: the rule does not over-fire -- a one-trait unit is still accepted.
+rm -rf "$work/p5"
+mkdir -p "$work/p5/lib" "$work/p5/out"
+printf 'pub trait Solo {\n    int f(void);\n}\n' >"$work/p5/lib/Solo.trait.ct"
+printf 'import lib::Solo;\nint main(void) { return 0; }\n' >"$work/p5/main.ct"
+if "$CT" build --emit-c "$work/p5/main.ct" -o "$work/p5/out" \
+        >"$work/p5/out.txt" 2>"$work/p5/err.txt"; then
+    ok "P5 a one-trait .trait.ct is still accepted"
+else
+    bad "P5 $(head -2 "$work/p5/err.txt" | tr '\n' ' ')"
+fi
+
 # P1: a .type.ct unit carries the type surface (struct/enum/union/impl with
 # instance + static methods/trait/const/type alias/global/prototype), emits
 # lib.c + lib.h; the single-file check path accepts it; the program runs.
@@ -111,11 +144,12 @@ rm -rf "$work/p2"
 mkdir -p "$work/p2"
 if CT_C_BOUNDARY=allow "$CT" build --emit-c test/modules/lang73_trait_unit/main.ct -o "$work/p2" \
         >"$work/p2.out" 2>"$work/p2.err" \
-   && [ -f "$work/p2/names.c" ] && [ -f "$work/p2/names.h" ] \
+   && [ -f "$work/p2/Named.c" ] && [ -f "$work/p2/Named.h" ] \
+   && [ -f "$work/p2/ReadsBase.c" ] && [ -f "$work/p2/ReadsBase.h" ] \
    && "${CC:-cc}" -Wall -Wextra -std=c99 "$work/p2"/*.c -o "$work/p2.bin" 2>"$work/p2.cc" \
    && "$work/p2.bin" >"$work/p2.stdout" 2>&1 \
    && cmp -s "$work/p2.stdout" test/modules/lang73_trait_unit/expected.out; then
-    ok "P2 .trait.ct trait + default method + data import: emits names.c/names.h"
+    ok "P2 .trait.ct trait + default method + data import: emits Named.c/ReadsBase.c"
 else
     bad "P2 lang73_trait_unit: $(cat "$work/p2.err" "$work/p2.cc" "$work/p2.stdout" 2>/dev/null | head -3 | tr '\n' ' ')"
 fi

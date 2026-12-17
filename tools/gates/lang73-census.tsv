@@ -74,7 +74,7 @@ grammar/ExprSubscript.h.ct	mixed	3	1	2	988	ExprSubscript for ExprSubscriptHost
 grammar/ExprTypeParse.h.ct	mixed	3	1	1	1395	ExprTypeParse for ExprTypeParseHost
 grammar/MapBuild.h.ct	mixed	3	2	2	1228	MapBuildOps for MapBuild;MapBuildParseOps for MapBuild
 grammar/ParseSupport.h.ct	mixed	3	1	16	2508	SupportOps for ParseSupport
-grammar/Parser.h.ct	mixed	3	18	20	7212	ParseTopOps for ParseDecl;ParseTopOwnOps for ParseDecl;ParseDeclAheadOps for ParseDecl;ParseDeclOps for ParseDecl;ParseDeclDropOps for ParseDecl;ParseTraitOps for ParseTrait;ParseGenericOps for ParseGeneric;ParseEnumOps for ParseEnum;ParseImplOps for ParseImpl;ParseFuncOps for ParseImpl;ParseBodyOps for ParseBody;ParseFieldOps for ParseBody;ParseOps for Parser;ParseParamsOps for Parser;ParseRecordDeclOps for Parser;ParseTypedefOps for Parser;ParseImplDeclOps for Parser;ParseImplInstOps for Parser
+grammar/Parser.h.ct	mixed	3	18	20	7234	ParseTopOps for ParseDecl;ParseTopOwnOps for ParseDecl;ParseDeclAheadOps for ParseDecl;ParseDeclOps for ParseDecl;ParseDeclDropOps for ParseDecl;ParseTraitOps for ParseTrait;ParseGenericOps for ParseGeneric;ParseEnumOps for ParseEnum;ParseImplOps for ParseImpl;ParseFuncOps for ParseImpl;ParseBodyOps for ParseBody;ParseFieldOps for ParseBody;ParseOps for Parser;ParseParamsOps for Parser;ParseRecordDeclOps for Parser;ParseTypedefOps for Parser;ParseImplDeclOps for Parser;ParseImplInstOps for Parser
 grammar/Stmt.h.ct	mixed	3	10	11	4396	StmtAggOps for StmtAgg;StmtOwnOps for StmtOwn;StmtBraceOps for StmtBrace;StmtAssignOps for StmtAssign;StmtAssignBodyOps for StmtAssign;StmtSpecialOps for StmtSpecial;StmtSpecialAttrOps for StmtSpecial;StmtOps for Stmt;StmtFormOps for Stmt;StmtDeclNodeOps for Stmt
 grammar/StmtControl.h.ct	mixed	3	1	1	249	StmtControl for StmtControlHost
 grammar/StmtDefer.h.ct	mixed	3	1	1	471	StmtDeferOps for StmtDefer
@@ -101,7 +101,7 @@ grammar/ExprTraitInst.h.ct	pure-type	3	0	1	121
 grammar/ExprTry.h.ct	pure-type	3	0	1	119	
 grammar/ExprTypeText.h.ct	pure-type	3	0	3	487	
 grammar/Mem2Writes.h.ct	pure-type	3	0	2	398	
-grammar/ParseUnit.h.ct	pure-type	3	0	8	1100	
+grammar/ParseUnit.h.ct	pure-type	3	0	8	1102	
 grammar/ParseUtilOps.h.ct	pure-type	3	0	1	103	
 grammar/PrecedenceChain.h.ct	pure-type	3	0	1	19	
 grammar/StdTable.h.ct	pure-type	3	0	2	144	

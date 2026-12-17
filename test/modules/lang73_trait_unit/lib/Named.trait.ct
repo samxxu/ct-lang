@@ -6,7 +6,3 @@ pub trait Named {
     int name();
     int base(void) { return self->name() + 7; }
 }
-
-pub trait ReadsBase {
-    int read(Base *b);
-}

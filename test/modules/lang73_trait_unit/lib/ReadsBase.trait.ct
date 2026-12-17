@@ -1,0 +1,7 @@
+import base;
+
+namespace lib;
+
+pub trait ReadsBase {
+    int read(Base *b);
+}

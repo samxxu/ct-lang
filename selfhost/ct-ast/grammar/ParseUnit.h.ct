@@ -352,6 +352,7 @@ impl PuCfg {
 {
     PuCfg::init();
     g_pe_parse->scratch.unit_is_map = is_map;
+    g_pe_parse->scratch.unit_trait_decls = 0;
     g_pe_parse->state.unit_is_hdr = is_hdr;
     g_pe_parse->state.c_strict = c_strict ? 1 : 0;
     g_pe_parse->state.c_base = base;
@@ -486,6 +487,7 @@ impl PuUnit {
     g_pe_sym->scope()->cur_unit = u;
     g_pe_sym->scope()->cur_unit_is_hdr = un->is_hdr;
     g_pe_parse->scratch.unit_is_map = un->is_map;
+    g_pe_parse->scratch.unit_trait_decls = 0;
     g_pe_parse->state.unit_is_hdr = un->is_hdr;
     g_pe_parse->state.c_strict = c_strict ? 1 : 0;
     g_pe_parse->state.c_base = un->base;
