@@ -17,6 +17,7 @@
 
 #include "pico/stdio.h"
 #include "pico/stdlib.h"
+#include "pico/stdio_usb.h"
 #include "hardware/gpio.h"
 
 enum Phase {
@@ -36,6 +37,13 @@ int main(void)
     int i;
 
     stdio_init_all();
+
+    /* D-30 (4): on USB CDC the driver drops what is written before the host
+       opens the port -- the boot lines were emitted into a closed pipe and
+       never seen. Wait for a host connection first; the bounded timeout keeps
+       a board with no host attached from hanging forever. */
+    for (i = 0; i < 500 && !stdio_usb_connected(); i++) sleep_ms(10);
+
     m.phase = Idle;
     m.ticks = 0;
     stdio_puts("p0:boot\n");

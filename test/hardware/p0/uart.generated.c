@@ -2,6 +2,7 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "pico/stdio.h"
 #include "pico/stdlib.h"
+#include "pico/stdio_usb.h"
 #include "hardware/gpio.h"
 struct Machine;
 
@@ -19,6 +20,9 @@ int main(void) {
     struct Machine m;
     int i;
     stdio_init_all();
+    for (i = 0; ((i < 500) && (!stdio_usb_connected())); i++)     {
+        sleep_ms(10);
+    }
     m.phase = Idle;
     m.ticks = 0;
     stdio_puts("p0:boot\n");
