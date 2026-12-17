@@ -210,3 +210,33 @@ EmitWriters.h.ct   /* PH-81: a bare string literal in a `String` field is ... */
 **这个粒度问题必须先定，否则 S0 演示出来的东西可能不是 S1 想要的。**
 本席不擅自定 —— 建议 S0 的交付里**同时给出文件级与符号级两种切法**，
 让 S1 看到差别后再选。
+
+## 10 粒度问题有答案，在文档里——**unit 级（文件级）**（DEV，2026-12-17）
+
+§9 说「粒度必须先定」。开了 battle 准备裁定，结果**查文档时发现早有答案**：
+
+`docs/planning/selfhost-source-audit-gate.md:83`：
+
+> **按 unit 统计** Ct 正向特性使用：trait/impl、`::`、ADT/match、`own`/Drop、
+> defer/errdefer/`?`、generic/typeclass、closure、map/shim、
+> `?.`/`$`/`into`/`loop`/`foreach`、String/Str/Vec/Map/Box
+
+**粒度是 unit（= 一个 `.ct` 文件），正是文件级。**
+
+所以 §9 的两种切法里，**文件级是对的**，符号级不是需求：
+
+| 问法 | 是否是需求 |
+| --- | --- |
+| 「F-14 涉及**哪些文件**？」 | ✅ **这是 `feature_usage` 的定义** |
+| 「F-14 对应哪个**符号**？」 | ❌ 不是需求 |
+
+**§8 那句「F-编号与代码符号之间没有可靠的自动 join」因此要再收窄**：
+准确说法是「没有可靠的**符号级** join；**文件级**有，覆盖率 16%」。
+
+**battle 已撤回**——文档里有的东西不该开 battle 裁定，是我没先查全。
+（教训：裁定前先搜「我要裁定的这个东西，是不是已经有定义」。）
+
+**对 S0 的最终影响**：
+1. S0 演示的 join 应当是**文件级**（F-44 → `symbols/Field.type.ct`）；
+2. 16% 的覆盖率是**文件级 join 的真实覆盖**，不是乐观估计；
+3. 剩下 84% 的文件没有 phase 编号注释——S1 若要求全覆盖，需要新增标注。
