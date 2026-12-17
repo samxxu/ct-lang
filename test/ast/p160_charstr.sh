@@ -215,5 +215,34 @@ else
     bad "SH-166 capped write" "$(cat "$tmp/cap.log" "$tmp/cap.out" 2>/dev/null | head -3 | tr '\n' ' ')"
 fi
 
+# SH-165: a RUNTIME receiver of `.printf` is data, never a format string.
+# Before the fix this printed leaked addresses for "%p%p"; the assertion is that
+# the bytes come out literally AND nothing that looks like an address appears.
+p="$tmp/fmt"; mkdir -p "$p"
+cat >"$p/main.ct" <<'CTEOF'
+import core::Str;
+int main(void)
+{
+    Str s = Str::from_char_str("leak=%p%p%p");
+    s.printf();
+    "literal=%d\n".printf(7);
+    return 0;
+}
+CTEOF
+if run "$p" "$tmp/fmt.bin" main.ct >"$tmp/fmt.log" 2>&1 \
+   && "$tmp/fmt.bin" >"$tmp/fmt.out" 2>"$tmp/fmt.err"; then
+    if grep -qE '0x[0-9a-f]{6,}' "$tmp/fmt.out" "$tmp/fmt.err"; then
+        bad "SH-165 runtime printf" "an address-shaped token was emitted: $(head -2 "$tmp/fmt.out" | tr '\n' ' ')"
+    elif ! grep -qF 'leak=%p%p%p' "$tmp/fmt.out"; then
+        bad "SH-165 runtime printf" "the receiver was not echoed literally: $(head -2 "$tmp/fmt.out" | tr '\n' ' ')"
+    elif ! grep -qF 'literal=7' "$tmp/fmt.out"; then
+        bad "SH-165 runtime printf" "a literal receiver stopped formatting: $(head -2 "$tmp/fmt.out" | tr '\n' ' ')"
+    else
+        ok "SH-165: a runtime .printf receiver is data (no leak); a literal still formats"
+    fi
+else
+    bad "SH-165 runtime printf" "$(cat "$tmp/fmt.log" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
 echo "p160charstr: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
