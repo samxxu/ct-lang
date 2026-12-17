@@ -130,6 +130,12 @@ def target_of(cls, trait_impls, own_types):
     This is the rule the census exists to apply -- reporting the raw class and
     letting the reader derive the target hid the fact that only 20 of 128 units
     actually need splitting.
+
+    What moves, per battle `lang73-multi-impl-meaning` ruling 2: the **trait
+    declarations** go to `.trait.ct`; `impl T for X` and the type declarations
+    stay in `.type.ct`. The compiler allows no `impl` in a `.trait.ct`
+    (Parser.h.ct: "a .trait.ct unit may only declare traits") and only forbids
+    free functions in `.type.ct`, so implementations cannot move at all.
     """
     if trait_impls <= 1:
         return "type-only"          # -> .type.ct (rename only)

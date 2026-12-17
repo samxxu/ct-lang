@@ -1,0 +1,97 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "lang73-multi-impl-meaning",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-17T12:40:00+07:00",
+  "head": {
+    "baseline": "5dccc277e",
+    "version": "1.8.2"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "read-only grep/sed over selfhost; census tool",
+    "date": "2026-12-17",
+    "scope": "read-only: Parser.h.ct, ModuleBoundary.h.ct, census tool"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "sed -n '1131,1143p' selfhost/ct-ast/grammar/Parser.h.ct",
+      "output": "a .trait.ct unit may only declare traits",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "sed -n '5034,5043p' selfhost/ct-ast/grammar/Parser.h.ct",
+      "output": "a .type.ct unit cannot define a function",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "python3 tools/gates/lang73_census.py --by-target",
+      "output": "rename only 108 / split 20",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "trait usage scan over 128 units",
+      "output": "declared 181; multi-used 181; isolated 0",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "grep -rn '^impl .* for ' | uniq -c",
+      "output": "FieldRowOps 2; others 1",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "-",
+      "note": "D-36 说哪些文件要动；LANG-73 说动完什么样",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "B",
+      "note": "白名单按文件内容(tok_is trait)，不按 impl 数",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "A",
+      "note": "A=20，B=1，C 无区分度(181)",
+      "evidence": [
+        "E-03",
+        "E-04"
+      ]
+    },
+    {
+      "id": "J-4",
+      "result": "A",
+      "note": "按 A 拆不空转",
+      "evidence": [
+        "E-03"
+      ]
+    },
+    {
+      "id": "J-5",
+      "result": "A",
+      "note": "编译器已实现：.trait.ct 只许 trait、.type.ct 只禁自由函数",
+      "evidence": [
+        "E-01",
+        "E-02"
+      ]
+    }
+  ]
+}

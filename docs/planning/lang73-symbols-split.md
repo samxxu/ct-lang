@@ -10,6 +10,29 @@
 我先前把它写成「41 个 mixed 全要拆」，方向是错的。
 按 D-36 的判定闭合规则重算后，真正的工作量比直觉小一半以上。
 
+## 0.5 拆的是什么：battle 裁定（`lang73-multi-impl-meaning`）
+
+原争点「多实现 trait 指文件还是指 trait」已裁定，且**两读法都不完全对**。
+编译器规则是决定性证据：
+
+```c
+/* selfhost/ct-ast/grammar/Parser.h.ct */
+"a .trait.ct unit may only declare traits"     /* 只放行 tok_is("trait") */
+"a .type.ct unit cannot define a function"     /* 只禁自由函数定义 */
+```
+
+`impl T for X` 既不是 trait 声明、也不是自由函数：
+**放不进 `.trait.ct`**（第一条拦下），**可以留在 `.type.ct`**（第二条不拦）。
+
+### 裁定二（本方案的执行口径）
+
+> 对一个含 ≥2 个 trait 实现的 `.h.ct`：
+> **把该单元内声明的 `trait` 块移入 `.trait.ct`；`impl T for X` 与类型声明全部留在 `.type.ct`。**
+
+所以拆出去的是**声明**，不是实现。先前写「拆出 trait 实现」是错的，已改。
+
+**不是**为每个 trait 建一个文件：20 个拆分单元各产出 1 个 `.trait.ct`，共 20 个文件。
+
 ## 1 D-36 的两条规则决定了工作量
 
 ### 规则一：只有多实现 trait 才独立
@@ -113,7 +136,7 @@ D-36 target split over 128 unit(s):
 | `SymbolsScopes.type.ct` | `Scope` `ScopeStack` `ParseCtx` + 各自单实现 trait | ~900 行 |
 | `SymbolsTables.type.ct` | `TypeTable` `BareTable` `AliasTable` `AdtTable` `FnRegistry` `CNameTable` | ~1500 行 |
 | `SymbolsRegistries.type.ct` | `TmplReg` `InstReg` `ImplReg` `AdtReg` | ~800 行 |
-| `Symbols.trait.ct` | **多实现的那部分 trait 操作** | 待定 |
+| `Symbols.trait.ct` | **该单元声明的 trait 块**（不含 impl） | 16 个 trait 声明 |
 | `Symbols.h.ct`（迁移期）→ 删 | 聚合根 `Symbols` | ~100 行 |
 
 **注意**：`Symbols.h.ct` 的 17 个 trait 实现里，多数是「一个 trait 一个 impl」——
