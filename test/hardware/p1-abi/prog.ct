@@ -1,0 +1,56 @@
+/* REQ-HW-020 P1 / A5 (memory): a representative production path.
+
+   The carrier is freestanding -- no `_sbrk`, no allocator -- so "no heap
+   allocation on the production path" is checkable at link time rather than by
+   sampling one run. `p1-mem/run.sh` asserts that the ELF references no
+   allocator symbol and reports the static footprint.
+
+   The body is deliberately ordinary: an ISR increments a volatile counter, the
+   main loop reads it and drives a small state machine. That is the shape a real
+   firmware has, so the footprint number means something.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+#include "board.h"
+#include "clock.h"
+
+volatile int g_app_ticks;
+
+enum Phase {
+    Idle = 0,
+    Armed = 1,
+    Fired = 2,
+}
+
+struct Machine {
+    int phase;
+    int ticks;
+}
+
+int main(void)
+{
+    struct Machine m;
+    int i;
+
+    uart_puts("mem:boot\n");
+    clock_init_168();
+
+    m.phase = Idle;
+    m.ticks = 0;
+    for (i = 0; i < 3; i++) {
+        if (m.phase == Idle) {
+            m.phase = Armed;
+        } else if (m.phase == Armed) {
+            m.phase = Fired;
+        } else {
+            m.phase = Idle;
+        }
+        m.ticks = m.ticks + 1;
+    }
+
+    uart_puts("mem:ticks=");
+    uart_putu((unsigned int)m.ticks);
+    uart_puts("\n");
+    uart_puts("mem:done\n");
+    return 0;
+}
