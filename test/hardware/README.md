@@ -51,3 +51,28 @@ RP2040 **没有模拟器**，真板只走真机测试，不设上板硬上限、
 其余能走模拟器（QEMU/Renode）的一律走模拟器。
 
 P0 真板验收已于 2026-12-17 通过（`p0: board verified`，55 字节逐字节相同）。
+
+## 一个待确认的 CI 疑点（2026-12-17 观察，未处置）
+
+`ci.yml` L48-55 从官方 `renode-1.17.0.linux-portable.tar.gz` 解压到 `.temp/renode-linux/`，
+随后 L58 直接执行 `.temp/renode-linux/renode`。但实测该 tarball **不含名为 `renode`
+的可执行文件**——只有 `Renode.dll` 与一堆 `.so`：
+
+```console
+$ curl -fsSL -o r.tgz .../renode-1.17.0.linux-portable.tar.gz
+$ tar -xzf r.tgz --strip-components=1 && ls | grep -x renode
+（无输出）
+$ tar -tzf r.tgz | grep -E '/renode$'
+（无输出）
+```
+
+而本机 `.temp/renode-linux/renode` **是存在的**，且是 `ELF 64-bit ARM aarch64` ——
+与那个 portable 包（x86_64 的 .NET 发行）不是同一种东西。本机这份来源不明。
+
+**两条互斥的解释**：①CI 那段其实没跑通过（或有前置步骤未在此文件内）；
+②官方包在某次更新后改了布局。**我无法判定是哪一种**，也不应在这里替 CI 改配置
+（DB-5：发现别处问题只登记不代改）。
+
+**对 P1 的影响**：P1 夹具在本地靠 `.temp/renode-linux/`（aarch64 + 容器）验证，
+不依赖 CI 这条路径。若要在 CI 里跑 `run-all.sh`，**必须先查清上面这个问题**，
+否则会挂在一个「可执行文件不存在」上。留给 CI 线或 P1 窗口处理。
