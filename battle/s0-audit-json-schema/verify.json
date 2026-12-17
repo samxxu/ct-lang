@@ -1,0 +1,95 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "s0-audit-json-schema",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-17T19:30:00+07:00",
+  "head": {
+    "baseline": "cf483b72c",
+    "version": "1.8.2"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "grep/sed over docs and test/planning",
+    "date": "2026-12-17",
+    "scope": "read-only"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "grep -rn 'schema' docs/planning/feature-audit-rollout.md",
+      "output": "one hit, S1 row only; never defined",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "grep -n 'S0' docs/decisions/D-075.md",
+      "output": "'S0 spike (1 unit)' and the gate; no acceptance criteria",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "grep -n 'R feature_usage' docs/planning/feature-audit-rollout.md",
+      "output": "S4 deliverable is feature_usage -- i.e. a join",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "head -3 test/planning/feature-audit-coverage.tsv",
+      "output": "fid/feature/fixture/negative/status/note -- human-maintained map, no code structure",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "python3 tools/gates/lang73_census.py --summary",
+      "output": "compiler-side structural scan already works",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "A",
+      "note": "schema v1 never defined",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "-",
+      "note": "S0 has no acceptance criteria",
+      "evidence": [
+        "E-02"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "A",
+      "note": "coverage.tsv is a human map",
+      "evidence": [
+        "E-04"
+      ]
+    },
+    {
+      "id": "J-4",
+      "result": "A",
+      "note": "compiler can already emit structure",
+      "evidence": [
+        "E-05"
+      ]
+    },
+    {
+      "id": "J-5",
+      "result": "A",
+      "note": "no criteria existed; ruling four supplies them",
+      "evidence": [
+        "E-02"
+      ]
+    }
+  ]
+}
