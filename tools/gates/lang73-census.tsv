@@ -62,7 +62,7 @@ grammar/ExprClosure.h.ct	has-single-impl-trait	3	1	0	680	ExprClosure for ExprClo
 emit/DeclWriter.h.ct	mixed	3	6	1	2390	DeclWriterOps for DeclWriter;DeclTypeOps for DeclWriter;DeclSurfaceOps for DeclWriter;DeclImplOps for DeclWriter;DeclInstOps for DeclWriter;DeclEmitOps for DeclWriter
 emit/EmitInvariant.h.ct	mixed	3	1	1	404	EmitInvariant for Emitter
 emit/EmitWriters.h.ct	mixed	3	20	52	8938	EmitHoistOps for EmitHoist;EmitCondOps for EmitCond;EmitInitOps for EmitInit;EmitExprOps for EmitExpr;EmitArgTempOps for EmitArgTemp;EmitInlineOps for EmitInline;EmitExprKindOps for EmitExprKind;EmitCallOps for EmitCall;EmitCallTailOps for EmitCallTail;EmitTryOps for EmitTry;EmitStmtDeclOps for EmitStmtDecl;EmitFuncOps for EmitFunc;EmitControlOps for EmitControl;EmitStmtMiscOps for EmitStmtMisc;EmitMatchOps for EmitMatch;EmitRecipeOps for EmitRecipe;EmitClosureOps for EmitClosureHost;EmitNodeOps for EmitNode;EmitSupportOps for EmitSupport;EmitBufOps for EmitBuf
-emit/Emitter.h.ct	mixed	3	1	3	1840	EmitOps for Emitter
+emit/Emitter.h.ct	mixed	3	1	3	1848	EmitOps for Emitter
 emit/EmitterTry.h.ct	mixed	3	1	1	167	EmitterTryOps for Emitter
 emit/EntryWriter.h.ct	mixed	3	6	3	2427	EntryWriterOps for EntryWriter;EntryLayerOps for EntryWriter;EntryShellOps for EntryWriter;EntrySurfaceOps for EntryWriter;EntryPlanOps for EntryWriter;EntryGlueOps for EntryWriter
 emit/Init.h.ct	mixed	3	1	2	450	InitOps for Init

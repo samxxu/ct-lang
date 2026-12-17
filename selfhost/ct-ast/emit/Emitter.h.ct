@@ -1386,6 +1386,14 @@ impl EmitOps for Emitter {
             rc = w.emit_unit_body(u);
         }
         if (fclose(f) != 0 && rc == 0) rc = self->fail("cannot write the output file");
+        /* SH-155: a failed unit already records WHY in `fails.errmsg`, but
+           nothing on the failure path ever printed it -- the build returned a
+           non-zero code in complete silence, so the user had no line to go on.
+           Emit the message here, where it is still in scope. */
+        if (rc != 0)
+            fprintf(stderr, "ctc: emitting '%s' failed: %s\n",
+                    self->view.units[u].base,
+                    self->fails.errmsg[0] ? self->fails.errmsg : "(no detail)");
         return rc;
     }
 
