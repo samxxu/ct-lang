@@ -1,0 +1,91 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "sh165-printf-format",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-17T17:15:00+07:00",
+  "head": {
+    "baseline": "7912917b6",
+    "version": "1.8.2"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "ct-ast v1.8.2 via bootstrap seed",
+    "date": "2026-12-17",
+    "scope": "built one throwaway binary; read-only on sources"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "./bin2 with Str::printf(\"SECRET=%p%p%p\")",
+      "output": "SECRET=0x400000000x99abb9d00x102960a11",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "grep -rn '\\.printf(' lib selfhost test",
+      "output": "1 call site, literal receiver",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "sed -n '1134,1141p' selfhost/ct-ast/grammar/Expr.h.ct",
+      "output": "tmpl_is_carrier keys off _ct_template_print/_ct_template_format",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "grep -n '\"printf\"' selfhost/ct-ast/grammar/Expr.h.ct",
+      "output": "only tmpl_printf and record_io_call; no method dispatch",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "sed -n '145,160p' lib/core/Str.shim.h",
+      "output": "short strings go to vfprintf, long ones to fwrite",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "A",
+      "note": "1 call site, literal",
+      "evidence": [
+        "E-02"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "A",
+      "note": "carrier concept exists, reusable",
+      "evidence": [
+        "E-03"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "B",
+      "note": "_raw has no known demand",
+      "evidence": []
+    },
+    {
+      "id": "J-4",
+      "result": "B",
+      "note": "C would break the literal case",
+      "evidence": [
+        "E-02"
+      ]
+    },
+    {
+      "id": "J-5",
+      "result": "-",
+      "note": "not checked",
+      "evidence": []
+    }
+  ]
+}
