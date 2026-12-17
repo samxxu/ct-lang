@@ -4953,6 +4953,19 @@ impl ExprCallOps for ExprPostfix {
                                 h_expr->wire.sym->adt()->traits[t].m[mi].nparams,
                                 source::PosNs::new(mline, mcol)) != 0)
                             return -1;
+                                                /* SH-165 (battle `sh165-printf-format` ruling 4.1): a `.printf`
+                           whose receiver is not a compile-time literal lets
+                           the DATA choose the format -- `%p` leaks, `%n`
+                           writes. A literal receiver never resolves to this
+                           variadic method (the template expander turns it
+                           into a C printf), so a hit here is a runtime
+                           receiver and is refused. */
+                        if (strcmp(fname, "printf") == 0)
+                            return diag::DiagBanner::sem_error(
+                                source::PosNs::new(mline, mcol),
+                                "'.printf' needs a compile-time string literal receiver; "
+                                "a runtime string is data, not a format",
+                                PsUtilNs::path());
                         self->scan->vararg_warn(fname);
                     }
                 }
@@ -5073,6 +5086,19 @@ impl ExprCallOps for ExprPostfix {
                         h_expr->wire.sym->adt()->traits[bt].m[bmi].nparams,
                         source::PosNs::new(mline, mcol)) != 0)
                     return -1;
+                                /* SH-165 (battle `sh165-printf-format` ruling 4.1): a `.printf`
+                           whose receiver is not a compile-time literal lets
+                           the DATA choose the format -- `%p` leaks, `%n`
+                           writes. A literal receiver never resolves to this
+                           variadic method (the template expander turns it
+                           into a C printf), so a hit here is a runtime
+                           receiver and is refused. */
+                        if (strcmp(fname, "printf") == 0)
+                            return diag::DiagBanner::sem_error(
+                                source::PosNs::new(mline, mcol),
+                                "'.printf' needs a compile-time string literal receiver; "
+                                "a runtime string is data, not a format",
+                                PsUtilNs::path());
                 self->scan->vararg_warn(fname);
             }
         } else if (h_expr->slices.call_check->arity_check(source::PosNs::new(mline, mcol), fname, bgot,
@@ -5207,6 +5233,19 @@ impl ExprMemberOps for ExprPostfix {
                                     if (self->scan->vararg_closure_tail(args, want,
                                                             source::PosNs::new(mline, mcol)) != 0)
                                         return -1;
+                                                                        /* SH-165 (battle `sh165-printf-format` ruling 4.1): a `.printf`
+                           whose receiver is not a compile-time literal lets
+                           the DATA choose the format -- `%p` leaks, `%n`
+                           writes. A literal receiver never resolves to this
+                           variadic method (the template expander turns it
+                           into a C printf), so a hit here is a runtime
+                           receiver and is refused. */
+                        if (strcmp(fname, "printf") == 0)
+                            return diag::DiagBanner::sem_error(
+                                source::PosNs::new(mline, mcol),
+                                "'.printf' needs a compile-time string literal receiver; "
+                                "a runtime string is data, not a format",
+                                PsUtilNs::path());
                                     self->scan->vararg_warn(fname);
                                 }
                             } else if (h_expr->slices.call_check->arity_check(source::PosNs::new(mline, mcol), fname,
