@@ -127,6 +127,16 @@ import grammar::TypeChk;
 #define TMPL_RAW_GROUP_MAX 32
 namespace grammar;
 
+/* LANG-73: is `path` a `.trait.ct` unit? One definition for the top-level
+   whitelist and the one-trait counter -- both used to spell the suffix test
+   out, and the libc ratchet (strcmp/strlen, only-down) counts every copy. */
+static int ps_unit_is_trait_ct(const char *path) /* ct-free: pure -- suffix predicate shared by the whitelist and the one-trait counter */
+{
+    size_t ul = strlen(path);
+    return ul > 9 && strcmp(path + ul - 9, ".trait.ct") == 0;
+}
+
+
 /* REF-3 O5: the sub-object fields below point at Parser; declare the tag
    before them so the generated C spells it `struct grammar_Parser`. */
 pub struct Parser;
@@ -303,6 +313,7 @@ pub trait ParseImplInstOps {
 pub trait ParseDeclOps {
     int  skip_import(void);
     int  top_decl(int is_pub);
+
     int  parse_namespace(int prog);
 }
 
@@ -1138,8 +1149,7 @@ impl ParseDeclOps for ParseDecl {
            and preprocessor lines are handled by the program loop before
            `top_decl`); everything else is refused here. */
         {
-            size_t ul = strlen(PsUtilNs::path());
-            if (ul > 9 && strcmp(PsUtilNs::path() + ul - 9, ".trait.ct") == 0
+            if (ps_unit_is_trait_ct(PsUtilNs::path())
                 && !(self->p->wire.stream.peek() == T_ID
                      && self->p->wire.stream.tok_is("trait")))
                 return diag::DiagBanner::sem_error(
@@ -6141,8 +6151,7 @@ impl ParseTypedefOps for Parser {
            token IS a trait, not how many there have been.
            `unit_trait_decls` is reset per unit in ParseUnit.h.ct. */
         {
-            size_t ul = strlen(PsUtilNs::path());
-            if (ul > 9 && strcmp(PsUtilNs::path() + ul - 9, ".trait.ct") == 0) {
+            if (ps_unit_is_trait_ct(PsUtilNs::path())) {
                 self->scratch.unit_trait_decls =
                     self->scratch.unit_trait_decls + 1;
                 if (self->scratch.unit_trait_decls > 1)

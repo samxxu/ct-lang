@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1839 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=192278 io_cap=4096
+     emitted_before=49115 emitted_after=192282 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -774,7 +774,9 @@
     (LANG-73 段 0 后复测：Emitter.h.ct 1838 -> 1839（+1：`import symbols::Field;`
      一行，Field 从 Symbols 拆出后 emit/Emitter 需显式导入）；发射 C
      191171 -> 192278（+1107：Symbols.h.ct 拆出 Field.type.ct 与 FieldRow.trait.ct
-     两个新单元，各产出 .c/.h 并带自己的 import/原型；段 0 的 FieldRow 示范迁移）
+     两个新单元，各产出 .c/.h 并带自己的 import/原型；段 0 的 FieldRow 示范迁移；
+     其后 +4：把  后缀判定抽成 Parser 里唯一的 static 谓词，
+     消掉重复的 strlen/strcmp（libc 棘轮只降不升））
 -->
 
 - **S2-02 后的 live 校准**：`CallTemps` 由 row 改 host，7 个 `ct_CallTempsNs`
