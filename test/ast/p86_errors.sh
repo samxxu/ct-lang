@@ -34,7 +34,12 @@ for line in open("test/probes/p86_error_diags.tsv", encoding="utf-8"):
         continue
     path, want_exit, want_sha = line.rstrip("\n").split("\t")
     out = os.path.join(work, "e.c")
-    p = subprocess.run([ct, path, "-o", out], capture_output=True)
+    # v1-PH-2 S9 M4: the registry rows are C-interop fixtures and get the
+    # explicit allow through the wrapper the other gates use. Running them raw
+    # turned their expected semantic error into a boundary error (SH-222
+    # follow-up, 2026-12-17).
+    p = subprocess.run(["sh", "test/c-boundary-wrap.sh", ct, path, "-o", out],
+                       capture_output=True)
     got_sha = hashlib.sha256(p.stderr).hexdigest()
     n += 1
     if str(p.returncode) != want_exit or got_sha != want_sha:
@@ -49,7 +54,7 @@ if [ $? -eq 0 ]; then ok; else bad "$(head -12 "$work/manifest.out" | tr '\n' ' 
 # ---- 2) the lexer-boundary fixtures keep their exact text ----------------
 for f in test/ast/p86_errors/*.ct; do
     b=$(basename "$f" .ct)
-    "$CT" "$f" -o "$work/$b.c" >"$work/$b.out" 2>"$work/$b.err"
+    sh test/c-boundary-wrap.sh "$CT" "$f" -o "$work/$b.c" >"$work/$b.out" 2>"$work/$b.err"
     if cmp -s "$work/$b.err" "test/ast/p86_errors/$b.expected.err"; then
         ok
     else
