@@ -2265,7 +2265,8 @@ int apply(int base) {
 **trait 命名原则**（USER 2026-12-17，D-37）：trait 必须描述**特征**（如 `Comparable`、
 `Iterable` 式的能力契约），**禁用 `XxxOps` 操作打包式命名**——一串操作的集合不是特征；
 单实现接缝应使用固有 `impl S { }`（成员方法与 `static` 静态方法均可直接挂载，无需
-经过 trait）。
+经过 trait）。**trait 随第二实现诞生**（USER 2026-12-17，D-39）：禁止为单实现立
+trait——单实现 = 固有 impl；**第二个实现真实出现的那一刻，才把接缝提升为 trait**。
 
 | 产物 | 规则 | 示例（trait `Greeter`，struct `Person`，方法 `greet`） |
 | --- | --- | --- |
