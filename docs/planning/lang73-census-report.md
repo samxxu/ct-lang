@@ -9,6 +9,9 @@
 python3 tools/gates/lang73_census.py --summary        # 汇总
 python3 tools/gates/lang73_census.py                  # 逐文件表
 python3 tools/gates/lang73_census.py --check-expected # 与已记录表格比对，漂移即红
+python3 tools/gates/lang73_census.py --batch        # 按段的开工顺序（含行数占比）
+python3 tools/gates/lang73_census.py --segment 1    # 只看某段
+python3 tools/gates/lang73_census.py --class-of mixed # 只看某类
 ```
 
 `--check-expected` 在源码变化后返回 1 并打印 diff（实测：给 `ast/Arena.h.ct` 加一个

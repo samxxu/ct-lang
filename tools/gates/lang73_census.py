@@ -165,6 +165,14 @@ def main():
                     help="write the recorded table to tools/lang73-census.tsv")
     ap.add_argument("--check-expected", action="store_true",
                     help="fail if the census drifted from the recorded table")
+    ap.add_argument("--segment", type=int, choices=(0, 1, 2, 3),
+                    help="only units in this migration segment")
+    ap.add_argument("--class-of", dest="filter_class",
+                    choices=("pure-type", "has-single-impl-trait",
+                             "has-multi-impl-trait", "mixed"),
+                    help="only units in this class")
+    ap.add_argument("--batch", action="store_true",
+                    help="per-segment work order for the migration batches")
     args = ap.parse_args()
 
     rows = collect()
@@ -229,8 +237,40 @@ def main():
             print("  ... and %d more" % (len(mixed) - 10))
         return 0
 
+    if args.batch:
+        # The migration works one segment at a time; this prints the order plus
+        # the two numbers that decide whether a unit is a small edit or a
+        # project of its own.
+        for seg, name in ((1, "leaves (02-16～20)"),
+                          (2, "middle (02-23～27)"),
+                          (3, "upper  (03-02～05)")):
+            rows_seg = [r for r in rows if r["segment"] == seg]
+            if not rows_seg:
+                continue
+            total_lines = sum(r["lines"] for r in rows_seg)
+            mixed = [r for r in rows_seg if r["class"] == "mixed"]
+            print("\n=== segment %d: %s — %d unit(s), %d line(s), %d mixed"
+                  % (seg, name, len(rows_seg), total_lines, len(mixed)))
+            for r in sorted(rows_seg, key=lambda x: -x["lines"]):
+                share = (r["lines"] * 100.0 / total_lines) if total_lines else 0
+                flag = "  <-- largest" if r["lines"] > total_lines * 0.3 else ""
+                print("  %-44s %5d lines %5.1f%% %-20s impl=%-2d%s"
+                      % (r["path"], r["lines"], share, r["class"],
+                         r["trait_impls"], flag))
+        return 0
+
+    if args.segment is not None:
+        rows = [r for r in rows if r["segment"] == args.segment]
+    if args.filter_class:
+        rows = [r for r in rows if r["class"] == args.filter_class]
+
     if args.tsv:
-        sys.stdout.write(tsv)
+        out_lines = ["path\tclass\tsegment\ttrait_impls\town_types\tlines\timpl_detail"]
+        for r in rows:
+            out_lines.append("\t".join(str(r[k]) for k in
+                                        ("path", "class", "segment", "trait_impls",
+                                         "own_types", "lines", "impl_detail")))
+        sys.stdout.write("\n".join(out_lines) + "\n")
         return 0
 
     print("%-48s %-22s %s %4s %4s" % ("path", "class", "seg", "impl", "type"))
