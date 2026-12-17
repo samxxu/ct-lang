@@ -1,0 +1,93 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "fieldrow-trait-basename",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-17T13:20:00+07:00",
+  "head": {
+    "baseline": "34cb675db",
+    "version": "1.8.2"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "grep over docs/ selfhost/ test/",
+    "date": "2026-12-17",
+    "scope": "read-only"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "sed -n '227,229p' docs/language-spec.md",
+      "output": "trait name must match file basename",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "sed -n '2262,2264p' docs/language-spec.md",
+      "output": "禁用 XxxOps 操作打包式命名",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "grep -c 'impl FieldRowOps for' symbols/Symbols.h.ct",
+      "output": "2 (dual impl, D-37 does not apply)",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "grep -c '^pub trait ' test/modules/lang73_trait_unit/lib/names.trait.ct",
+      "output": "2",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "grep -o 'FieldRow.trait.ct' task-dispatch",
+      "output": "present; FieldRowOps.trait.ct absent",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "-",
+      "note": "§1 是成文规范；D-38 括注与之一致，文件名冲突",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "A",
+      "note": "D-38 自相矛盾",
+      "evidence": [
+        "E-05"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "B",
+      "note": "D-37 不影响 FieldRowOps（双实现）",
+      "evidence": [
+        "E-03"
+      ]
+    },
+    {
+      "id": "J-4",
+      "result": "A",
+      "note": "夹具违反 2 条规范",
+      "evidence": [
+        "E-04"
+      ]
+    },
+    {
+      "id": "J-5",
+      "result": "-",
+      "note": "裁定三给出清单",
+      "evidence": []
+    }
+  ]
+}
