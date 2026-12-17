@@ -519,7 +519,7 @@ pub int write_model( const char *dest, int prog){
             fputs("{\n  \"schema\": \"ct-audit/v1\",\n  \"schema_version\": 0,\n", f);
             fputs("  \"draft\": true,\n  \"compiler\": \"ct v", f);
             self->emit_json_str( f, self->env.version);
-            fputs("\",\n  \"coverage\": {\"missing\": [\"nodes\", \"locals\", \"calls\", \"features\"],\n", f);
+            fputs("\",\n  \"coverage\": {\"missing\": [\"nodes\", \"locals\", \"features\"],\n", f);
             fputs("    \"note\": \"S1a draft: units; types=struct/union/enum/trait(+trait methods); functions=free; features empty means the F-ID join is not implemented (not 'unused')\"},\n", f);
             fputs("  \"features\": {},\n", f);
             fputs("  \"units\": [", f);
@@ -688,6 +688,22 @@ pub int write_model( const char *dest, int prog){
                     }
                     fputs("]}", f);
                     first = 0;
+                }
+                fputs("],\n    \"calls\": [", f);
+                {
+                    int ci;
+                    int nc = *self->maps.ncalls;
+                    first = 1;
+                    for (ci = un->call_start; ci < un->call_end && ci < nc; ci++) {
+                        if (ci < 0) continue;
+                        if (!first) fputc(',', f);
+                        first = 0;
+                        fputs("{\"caller\":\"", f);
+                        self->emit_json_str( f, (*self->maps.calls)[ci].caller);
+                        fputs("\",\"callee\":\"", f);
+                        self->emit_json_str( f, (*self->maps.calls)[ci].callee);
+                        fprintf(f, "\",\"line\":%d}", (*self->maps.calls)[ci].line);
+                    }
                 }
                 fputs("]\n    }", f);
             }
