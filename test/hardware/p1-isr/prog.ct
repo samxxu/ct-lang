@@ -1,0 +1,39 @@
+/* REQ-HW-020 P1 / A3 (ISR): an interrupt must fire, advance a counter the main
+   flow reads, and leave the main flow running.
+
+   The carrier already wires `SysTick_Handler` to an incrementing `g_ticks`, so
+   this needs no new hardware model: `systick_start` arms it, the main loop
+   spins a bounded number of times, and the output proves two things -- the
+   tick count grew (the ISR ran) and the loop completed (the ISR did not wedge
+   or blow the stack).
+
+   The ISR deliberately does ONE volatile increment and nothing else: no
+   allocation, no release, no blocking. That is the rule REQ-HW-023 §2 states,
+   and this fixture is the positive example of it.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+#include "board.h"
+
+int main(void)
+{
+    int i;
+    unsigned int first;
+    unsigned int last;
+
+    uart_puts("isr:boot\n");
+    systick_start(10000);
+    first = tick_count();
+    for (i = 0; i < 200000; i++)
+        ;
+    last = tick_count();
+
+    uart_puts("isr:first=");
+    uart_putu(first);
+    uart_puts("\n");
+    uart_puts("isr:last=");
+    uart_putu(last);
+    uart_puts("\n");
+    uart_puts("isr:done\n");
+    return 0;
+}
