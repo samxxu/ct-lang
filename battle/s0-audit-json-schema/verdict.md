@@ -512,3 +512,29 @@ unit: Parser.h.ct | structs: 12 | features: 4   ['F-56','F-55','F-44','F-14']
 **注意覆盖率的边界仍然在**：只有注释里写了 phase 编号的单元才有 `features`（16%）。
 没写的就是空数组——那不是「没有特性」，是「关联不到」。这个局限写进了输出的语义，
 S1 不能把空数组理解成「确认未使用」。
+
+## 18 S0 回归测试（DEV，2026-12-17）
+
+`test/audit/ct_audit.sh <ct>` 固定住三条行为，防止后面的改动悄悄改坏：
+
+| 用例 | 断言 |
+| --- | --- |
+| `Field.type.ct` | 7 个字段、全 private、`features` 含 `F-44` |
+| `Parser.h.ct` | 产出含 struct 与 function 的文档 |
+| 不存在的单元 | `rc=1` 且 stdout 零字节 |
+
+```console
+$ sh test/audit/ct_audit.sh ./ct
+ok   Field.type.ct: 7 fields, private, F-44 linked
+ok   Parser.h.ct: a document with structs and functions
+ok   a missing unit: rc=1, empty stdout
+ct_audit: 3 passed, 0 failed
+```
+
+**第三条是负例**：`ct_audit` 失败时必须不产出任何东西——半截 JSON 会被下游当成
+有效文档读进去。这条是唯一一个专门防「半成功」的用例。
+
+写测试时发现一件事：三个工具脚本的权限是 `-rw-------`，**没有可执行位**，
+测试里直接调用会静默失败（stderr 被重定向掉）。已加 `chmod +x`。
+EOF
+python3 test/docs/check-docs.py >/tmp/d.log 2>&1; echo "docs=$?"; bash tools/check.sh g6 >/tmp/g6.log 2>&1; echo "g6=$?"
