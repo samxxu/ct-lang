@@ -35,7 +35,7 @@ m=json.load(open(sys.argv[1])); s=m["structs"]
 box=next(x for x in s if x["name"].endswith("Box"))
 assert [f["name"] for f in box["fields"]] == ["value","hidden","kind"]
 assert all(f["loc"]["line"] > 0 for f in box["fields"])
-assert box["fields"][1]["visibility"] == "unknown"
+assert box["fields"][1]["visibility"] == "private"   # SH-222: was "unknown" before the emitter carried is_pub
 e=next(x for x in m["enums"] if x["name"].endswith("Kind"))
 assert [x["name"] for x in e["members"]] == ["KIND_SMALL","KIND_LARGE"]
 assert [x["value"] for x in e["members"]] == [1,7]

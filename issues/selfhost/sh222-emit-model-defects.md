@@ -89,3 +89,35 @@ F-44 正是「字段级可见性」，**模型答不了它**。S0 因此改为�
 2. `pub` 字段的 `visibility` 是 `pub`，私有的是 `private`（造一个混合 struct 验）；
 3. 导入的 struct 的 `loc.file` 是它自己的文件；
 4. 现有 S0 回归 `test/audit/ct_audit.sh` 仍绿（模型修好后它应能不再依赖扫描器）。
+
+## 处置（DEV，2026-12-17）——第②条已修
+
+**已修**：字段可见性现在由模型自己给出，不再恒为 `unknown`。
+
+**改动**（两处，均非侵入）：
+
+1. `emit/EntryWriter.h.ct:2068`——建 `LMP_MSTRUCT_FIELD` 行时把
+   `struct_field_at(si,i)->is_pub` 写成 `t3` 槽的 `"pub"` / `"private"`；
+2. `emit/EmitHeader.h.ct:542`——发 `visibility` 时读 `c->t3`（空时仍回落到 `unknown`）。
+
+**验证**：
+
+```ct
+pub struct Widget { pub int shown; int hidden; }
+```
+
+```console
+$ ct build --emit-model vis.json m.ct demo/p.h.ct
+[('demo_Widget', [('shown','pub'), ('hidden','private')])]
+```
+
+**回归**：`test/model/run.sh` 里那条 `visibility == "unknown"` 的断言改为
+`"private"`（夹具 `box.ct` 的字段全为私有）——它原本**把这个缺陷写成了契约**，
+不改正就会被当成预期行为；`test/model` 12/12、`p74_model` OK、
+`test/audit/ct_audit.sh` 3/3、`check-seed` 两轮逐字节。
+
+**后果**：`tools/ct_audit.py` 不再必须依赖扫描器拿可见性；
+`field_visibility.py` 仍保留（用于核对、且 S1 的 §**现状**可见性也要它）。
+
+**未修**（本项目仍 open）：① `--emit-model -` 与 cc 命令混流；③ 跨单元类型的
+`loc.file` 归到入口文件。

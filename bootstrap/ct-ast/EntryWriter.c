@@ -2723,7 +2723,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
         si = w11_adt_632->__symbols_structops_vptr->find_struct(w11_adt_632, (*ct_ast_Arena_node(_self->arena, n)).text2);
         if (si >= 0)         {
             for (i = 0; i < w11_adt_632->__symbols_structops_vptr->struct_at(w11_adt_632, si)->nfields; i++)             {
-                if (ct_emit_EntryMap_map_plan_add(LMP_MSTRUCT_FIELD, (-1), parent, 0, w11_adt_632->__symbols_structops_vptr->struct_field_at(w11_adt_632, si, i)->line, w11_adt_632->__symbols_structops_vptr->struct_field_at(w11_adt_632, si, i)->col, w11_adt_632->__symbols_structops_vptr->struct_field_at(w11_adt_632, si, i)->name, w11_adt_632->__symbols_structops_vptr->struct_field_at(w11_adt_632, si, i)->type, 0, 0, 0) != 0)                 {
+                if (ct_emit_EntryMap_map_plan_add(LMP_MSTRUCT_FIELD, (-1), parent, 0, w11_adt_632->__symbols_structops_vptr->struct_field_at(w11_adt_632, si, i)->line, w11_adt_632->__symbols_structops_vptr->struct_field_at(w11_adt_632, si, i)->col, w11_adt_632->__symbols_structops_vptr->struct_field_at(w11_adt_632, si, i)->name, w11_adt_632->__symbols_structops_vptr->struct_field_at(w11_adt_632, si, i)->type, (w11_adt_632->__symbols_structops_vptr->struct_field_at(w11_adt_632, si, i)->is_pub ? "pub" : "private"), 0, 0) != 0)                 {
                     return 1;
                 }
             }

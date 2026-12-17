@@ -1198,7 +1198,9 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
             ct_emit_Emitter_emit_json_str(_self, f, c->t1);
             fputs("\",\"type\":\"", f);
             ct_emit_Emitter_emit_json_str(_self, f, c->t2);
-            fputs("\",\"visibility\":\"unknown\",\"loc\":{\"file\":\"", f);
+            fputs("\",\"visibility\":\"", f);
+            ct_emit_Emitter_emit_json_str(_self, f, (c->t3[0] ? c->t3 : "unknown"));
+            fputs("\",\"loc\":{\"file\":\"", f);
             ct_emit_Emitter_emit_json_str(_self, f, path);
             fprintf(f, "\",\"line\":%d,\"col\":%d}}", c->a, c->b);
         }
@@ -1278,7 +1280,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:603 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:605 */
 int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int prog, int u) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {
@@ -1528,7 +1530,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:806 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:808 */
 int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -1871,7 +1873,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1025 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1027 */
 int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -2092,7 +2094,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1178 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1180 */
 int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {

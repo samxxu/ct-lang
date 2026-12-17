@@ -2065,7 +2065,7 @@ impl EntryPlanOps for EntryWriter {
                                         w11_adt_632->struct_field_at(si, i)->col,
                                         w11_adt_632->struct_field_at(si, i)->name,
                                         w11_adt_632->struct_field_at(si, i)->type,
-                                        0, 0, 0) != 0)
+                                        w11_adt_632->struct_field_at(si, i)->is_pub ? "pub" : "private", 0, 0) != 0)
                         return 1;
         }
         for (n = (prog >= 0) ? (*self->arena->node(prog)).a : -1; n >= 0;

@@ -538,3 +538,23 @@ ct_audit: 3 passed, 0 failed
 测试里直接调用会静默失败（stderr 被重定向掉）。已加 `chmod +x`。
 EOF
 python3 test/docs/check-docs.py >/tmp/d.log 2>&1; echo "docs=$?"; bash tools/check.sh g6 >/tmp/g6.log 2>&1; echo "g6=$?"
+
+## 19 SH-222 第②条已修：模型自己给字段可见性（DEV，2026-12-17）
+
+§13 说「模型不采集字段可见性」，这直接否掉了 `ct audit` 用模型的可能。
+查了根源后把它修了——**改动只有两行**：
+
+- `emit/EntryWriter.h.ct:2068`：建 `LMP_MSTRUCT_FIELD` 行时把
+  `struct_field_at(si,i)->is_pub` 放入 `t3` 槽（`"pub"` / `"private"`）；
+- `emit/EmitHeader.h.ct:542`：发 `visibility` 时读 `c->t3`（空则回落 `unknown`）。
+
+```console
+$ ct build --emit-model vis.json m.ct demo/p.h.ct
+[('demo_Widget', [('shown','pub'), ('hidden','private')])]
+```
+
+**`test/model/run.sh:38` 原本断言 `visibility == "unknown"`** —— 它把这个缺陷
+写成了契约。不改的话，修好模型反而会被测试打红。已改为 `"private"`（夹具字段全私有）。
+
+**这一条修完，S0 的「混合方案」少了一半负担**：`ct_audit` 可以只读模型拿可见性，
+`field_visibility.py` 降为**核对工具**（保留）。

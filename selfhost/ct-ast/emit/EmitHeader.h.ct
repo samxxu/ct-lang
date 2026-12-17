@@ -538,7 +538,9 @@ pub int write_model( const char *dest, int prog){
                 self->emit_json_str( f, c->t1);
                 fputs("\",\"type\":\"", f);
                 self->emit_json_str( f, c->t2);
-                fputs("\",\"visibility\":\"unknown\",\"loc\":{\"file\":\"", f);
+                fputs("\",\"visibility\":\"", f);
+                self->emit_json_str( f, c->t3[0] ? c->t3 : "unknown");
+                fputs("\",\"loc\":{\"file\":\"", f);
                 self->emit_json_str( f, path);
                 fprintf(f, "\",\"line\":%d,\"col\":%d}}", c->a, c->b);
             }
