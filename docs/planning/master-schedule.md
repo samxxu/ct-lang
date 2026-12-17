@@ -33,8 +33,8 @@
 | --- | --- | --- |
 | 数据补齐 | 12-10 ～ 12-12 | ✅ F-01～F-57 映射完成 |
 | F-44 | 12-12 ～ 12-14 | ✅ 映射到 `p73_export.sh` |
-| S0 spike | 12-22 ～ 12-23 | 待 DEV |
-| S1 facts | 12-29 ～ 12-31 | 待 S0 |
+| S0 spike | 12-22 ～ 12-23 | ✅ 已提前完成（2026-12-17，[S0 报告](s0-audit-spike-report.md) + `tools/ct_audit.py`；D-42） |
+| S1 facts | 12-29 ～ 12-31 | 待 DEV（S0 已提前完成，前置满足） |
 | S2 H 规则 | 2027-01-05 ～ 01-09 | 待 S1 |
 | S3 W 规则 | 01-12 ～ 01-16 | 待 S2 |
 | S4 R 报告 | 01-19 ～ 01-21 | 待 S3 |
@@ -85,9 +85,9 @@
 | 12-18～24 | **SH-190 定性复现实验提前**（D-32，USER 2026-12-17 批）：受控容器复现 scratch 无界增长，tools/test 线并行；结论处置窗仍留 02-03～05（复现→P1 插队；不复现→并入 M2 OOM 评估） | DEV（test 线） |
 | 12-22～01-08 | **REQ-HW-020 P1 模拟器侧**（D-32 新排，USER 批）：ISR + DMA 通道 + RTOS 候选经 Renode STM32 模型承载（TEST-21/22-S 同款载体），`test/hardware/` 线不占源码单写者；真板侧按 D-31 一次性口径届时提出（DEV 已在产出 isr-dma-cache-matrix） | DEV（test 线） |
 | 12-18 | ~~REQ-HW-020 P0 verified~~ ✅ **已通过**（2026-12-17 `afd1a7d30`，`p0: board verified` 逐字节 55B，七缺陷复盘入 README）；REQ-HW-021 构建集成随批（provenance 已落 `0ddca9695`）。真板/模拟器分工已按 D-31 re-baseline（原 Renode 复刻路线否决） | REV/DEV |
-| 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行） | DEV/AN |
+| 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行）：~~S0 spike~~ ✅ **已提前完成 2026-12-17**（[S0 报告](s0-audit-spike-report.md)，D-42）；**S1–S5 按原窗**（S1 12-29～31 → S5 01-26～28） | DEV/AN |
 | 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；PH-8 已收口，如期开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致） | DEV |
-| 12-26～01-02 | **LANG-73 分类普查扫描器**（tools 线，与 M1 源码线并行，[D-36](task-dispatch-2026-12-13.md)）：128 个 `.h.ct` 逐文件判定 `pure-type / has-single-impl-trait / has-multi-impl-trait / mixed` + 拆分切线建议，**普查结果校准迁移段划分**（02-09 开工硬前置） | DEV（tools 线） |
+| ~~12-26～01-02~~ | ~~**LANG-73 分类普查扫描器**~~ ✅ **已提前完成 2026-12-17**（`c08a2bcd7`，[普查报告](lang73-census-report.md)；128/128 归类、已接 g1 漂移门禁，[D-42](task-dispatch-2026-12-13.md)）——**原窗释放，不再排工**（不另派新任务） | DEV（tools 线） |
 
 ### 5.2 新排窗口（2027-01-01 起；**2026-12-13 压缩版**——M2 前移，链条整体前移约 2 周，OO S2 提前至 02-23）
 
