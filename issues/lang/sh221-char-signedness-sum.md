@@ -71,3 +71,32 @@ A10 是**审查记录**：它描述被审对象在某一锚点的状态。
 - 非 ASCII 输入的累加结果为非负（新的单元断言或夹具用例）；
 - ASCII 输入的 host/board 记录**逐字节不变**（`p1-logic` 仍绿）；
 - A10 记录 §2.1 更新为「已修」，并注明修复锚点。
+
+## 处置（DEV，2026-12-17）
+
+**已修**。`test/hardware/p1-logic/p1_logic/proto.h.ct:52` 改为：
+
+```ct
+sum = sum + (int)(unsigned char)self->buf[i];
+```
+
+**验证**：
+
+| 输入 | 修复前 | 修复后 |
+| --- | --- | --- |
+| ASCII `"abc\nxy\n\n"` | `F F F R L3:4 F F R L2:1 R L0:0 SEEK 8` | **完全相同**（`p1log: OK`） |
+| 两个 `0xFF` + `\n` | `sum=-2`，输出 `.`（0x2E） | **`L2:0`**（510 % 10 = 0） |
+
+命令：
+
+```console
+$ sh test/hardware/p1-logic/run.sh <ct-ast>
+ok   host and board transcripts are byte-identical
+ok   the transcript exercises the machine (L3:4 present)
+p1log: OK
+```
+
+非 ASCII 用例是本机的临时探针（未入库）——它可以做成 `p1-logic` 的常驻断言，
+但那会让夹具承担「协议正确性」而不只是「A9 等价性」，本条不做。
+
+A10 审查记录 §2.1 已同步为「已修」。

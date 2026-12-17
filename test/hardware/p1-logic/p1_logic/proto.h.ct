@@ -49,7 +49,10 @@ impl LineReader {
             int sum;
             sum = 0;
             for (i = 0; i < self->n; i++)
-                sum = sum + (int)self->buf[i];
+                /* A10/SH-221: widen through unsigned char. A plain
+                   (int) of a signed char turns 0x80..0xFF into a negative
+                   number, and `sum % 10` then lands below '0'. */
+                sum = sum + (int)(unsigned char)self->buf[i];
             out->emit = 1;
             out->line[0] = 'L';
             out->line[1] = (char)('0' + (self->n % 10));
