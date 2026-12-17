@@ -38,3 +38,67 @@
 
 - 复现环境红证 → 修复后峰值 RSS 显著下降且不再 OOM；
 - 不复现 → 设计改进 + 大输入压力测试（合成 10× 自举语料）RSS 有界。
+
+## 定性复现实验（D-32 提前窗 12-18～24，DEV，2026-12-17）
+
+**结论：在受控 Linux 容器内复现成功——自举构建峰值 RSS 789 MiB，被 OOM-kill（SIGKILL）。**
+
+### 环境
+
+| 项 | 值 |
+| --- | --- |
+| 容器 | `docker.io/gcc:12`（`--platform linux/amd64`），**GCC 12** |
+| 内存 | `--memory=1g --memory-swap=1g` |
+| 宿主 | macOS arm64，24 GiB；**podman VM 总内存 2048 MB**（`MemTotal: 1938 MB`） |
+| 代码 | `git archive HEAD`（`76c446de5` 时点），种子 126 个 `.c` |
+
+### 命令与原始输出
+
+```console
+$ gcc -O2 -std=c99 -D_DEFAULT_SOURCE -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o /tmp/seed
+seed ok
+$ sh ./peak.sh /tmp/seed build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o /tmp/out
+peak_rss_kb=808140 rc=137
+emitted: 126 files
+```
+
+- `peak_rss_kb=808140` → **≈789 MiB** 峰值 RSS；
+- `rc=137` = **128 + 9** = 被 `SIGKILL`（OOM-killer），不是编译错误；
+- 产物 `126 files` 说明发射**进行到了最后**才被杀——与卡内「emit 段 +709 MiB、
+  AmalgamTrim 段再 +2,200 MiB」的时间线一致。
+
+### 对照：放宽容器内存到 4 GiB 仍 OOM
+
+```console
+$ podman run --memory=4g ...
+peak_rss_kb=802988 rc=137
+```
+
+**但这不是「4 GiB 不够」的证据**：podman VM 总内存只有 2048 MB，
+`--memory=4g` 被 VM 上限截断，两次实际可用内存相同。**该对照无效，不能据此提高结论强度。**
+
+### 与卡内既有数据的对照
+
+| 来源 | 峰值 | 结果 |
+| --- | --- | --- |
+| 外部报告（2026-12-13） | 718.2 MiB | OOM-kill @954 MiB 容器 |
+| pass-3 定性（2026-12-13） | 760.9 MiB | OOM-kill |
+| **本轮（2026-12-17）** | **≈789 MiB** | **OOM-kill** |
+
+三次独立测量落在同一量级（718/761/789 MiB），差异可归因于代码时点与编译选项。
+**「量级未复现」的疑问至此关闭：量级已复现。**
+
+### 未做到的部分（如实登记）
+
+- **未能取得「内存充足时不 OOM」的对照**——podman VM 上限 2048 MB 无法调整
+  （需写 `~/.config/containers/`，沙箱拒绝），故无法给出「RSS 有界」的正向证据；
+- 未做 `VmRSS` 时间线分段（Parse/TypeCheck/emit/AmalgamTrim），只有峰值；
+  卡内已有的分段结论（`EmitWriters`/`AmalgamWriter` 三处元凶）本轮未复核。
+
+### 对窗口判据的结论
+
+D-24/D-32 的判据是「受控容器复现 → P1 插队；不复现 → P2 并入 M2 OOM 评估」。
+
+**本文给出的是「复现」**：GCC 12 + Linux 容器 + OOM-kill + 789 MiB 峰值。
+按该判据，SH-190 应向 **P1** 处置（而非降级为 P2）。**最终定级归 REQ/REV**；
+DEV 只提供测量与原始输出，不自行改 `status` 与严重度。
