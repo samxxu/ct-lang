@@ -110,8 +110,9 @@ sh206: 0 passed, 2 failed
 2. `String::byte_index_of_from` 增加 `needle.len < 0 || needle.ptr == 0` 返回 -1；
 3. Map 的键 StrHdr 分配与此前遗漏的 `ct_str_live_add(1)` / 释放路径的
    `ct_str_live_add(-1)` 对齐（`at`/`put` 的分配、`put` 覆盖旧键、`remove`/
-   `clear`/`release` 的最后一个引用释放）；为 static helper 加 `#ct-raw` 前置
-   声明（Map 的 impl 在生成 C 中先于顶层 static 定义）。
+   `clear`/`release` 的最后一个引用释放）。`ct_str_live_add` 提为 `pub`
+   （Map 泛型实例会生成到其它单元，需外部链接），并在字符串单元顶部以
+   `#ct-raw` 非 static 原型兜住同单元内的生成顺序。
 
 新增回归（红证提交已含）：
 - `test/ast/sh206_str_map_edges`：at/put/byte_index_of_from 空针与负长度；

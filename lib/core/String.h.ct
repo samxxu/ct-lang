@@ -44,8 +44,8 @@ namespace core;
 
 #ct-raw
 /* Map key allocation/release sits in impl methods emitted before the top-level
-   static helper; declare the helper there so C sees it first. */
-static void ct_str_live_add(int delta);
+   helper; declare the helper at the top of this unit's C as well. */
+void ct_str_live_add(int delta);
 #ct-endraw
 
 pub struct StrHdr {
@@ -77,7 +77,7 @@ pub int ct_str_live_count(void)
 }
 
 /* Add `delta` to the live counter with a seq_cst CAS loop. */
-static void ct_str_live_add(int delta)
+pub void ct_str_live_add(int delta)
 {
     int old = ct_atomic_load(&ct_str_live);
     while (!ct_atomic_cas(&ct_str_live, &old, old + delta))
