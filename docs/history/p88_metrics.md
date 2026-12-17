@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1838 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1839 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=191171 io_cap=4096
+     emitted_before=49115 emitted_after=192278 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -770,7 +770,12 @@
       25 goldens、seed 两轮与切片清单（76）不变)
      (REF-3c O7.2 TypeInfer 对象化后复测：33 条 `tc_*` 从自由函数改为 `ct_TypeInfer` 宿主的方法与 5 个 companion 静态方法，发射 C 169011 -> 169858（+847：trait 原型/方法原型、companion 方法原型与调用点前缀）；切片清单仍为 76，seed 两轮逐字节不变)
      (REF-3c O7.2 OwnershipPlanner 对象化后复测：104 条 `sb_*`/`adt_*`/`own_*` 从自由函数改为 `ct_OwnPlanner` 宿主的方法（含 7 条递归 trait slice）与 11 个 companion 静态方法，发射 C 169858 -> 171415（+1557：trait/companion 方法原型、`ct_OwnPlanner::get` 与调用点前缀）；切片清单仍为 76，seed 两轮逐字节不变)
-     -->
+     
+    (LANG-73 段 0 后复测：Emitter.h.ct 1838 -> 1839（+1：`import symbols::Field;`
+     一行，Field 从 Symbols 拆出后 emit/Emitter 需显式导入）；发射 C
+     191171 -> 192278（+1107：Symbols.h.ct 拆出 Field.type.ct 与 FieldRow.trait.ct
+     两个新单元，各产出 .c/.h 并带自己的 import/原型；段 0 的 FieldRow 示范迁移）
+-->
 
 - **S2-02 后的 live 校准**：`CallTemps` 由 row 改 host，7 个 `ct_CallTempsNs`
   static 改为 `impl CallTemps` 实例方法，`g_calltemps` 移入
