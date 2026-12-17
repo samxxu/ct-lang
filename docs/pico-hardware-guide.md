@@ -96,10 +96,14 @@ int main(void)
 > **Ct 与 C 长得很像，但不是 C。** 这段是 `.ct` 源码：变量在块首声明（C99 之前的形态）、
 > 没有隐式转换、`for (;;)` 是 Ct 的无限循环写法。上板前必须经 `ct --emit-c` 生成 `.c`
 > 再交给 ARM 工具链——见 §4。手写的 C 不能直接替代 `.ct`，`uart.generated.c` 才是产物。
->
-> **单文件模式不支持 `import`**，所以 `uart.ct` 里状态机与固件同文件。要抽成可复用单元
-> 须用 `.h.ct` + `ct build`（主机侧，见 §7），那样就是**两份实现**，靠 §7 的检查防逻辑
-> 错误、但防不了漂移——当前已知缺口。
+> **单文件模式不支持 `import`**，要抽成可复用单元须改走 `ct build` 多文件模式：
+
+```text
+ct build --c-boundary=allow --emit-c -I test/hardware/p0 test/hardware/p0/uart.ct -o <dir>/
+```
+
+> 产出 `uart.c` + `p0_logic.c` + `p0_logic.h` + `ct_runtime.{c,h}` 全部进厂商构建（漏
+> `ct_runtime.c` 会 `undefined reference`）；板端与主机侧跑**同一份状态机**，不会漂移。
 
 ### 3.2 三个必写项
 
@@ -290,9 +294,6 @@ diff host_check_expected.out got.txt
 
 ## 9 参考实现
 
-[test/hardware/p0](../test/hardware/p0/README.md)：`uart.ct`（固件）·
-`uart.generated.c`（入库生成 C）· `p0_logic.h.ct`（硬件无关状态机）·
-`host_check.ct`/`host_check.sh`（主机侧验证）· `run.sh`（七道检查）·
-`uart.raw`（真板证据）· `expected.out`（期望字节）。
-
-- 文档：DEV（2026-12-17，基于 P0 真板交付的实际经验）
+[test/hardware/p0](../test/hardware/p0/README.md)：`uart.ct` / `p0_logic.h.ct`（源码）·
+`*.generated.c`（入库产物）· `host_check.*` · `run.sh` · `uart.raw`。
+文档：DEV（2026-12-17，基于 P0 真板交付的实际经验）
