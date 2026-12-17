@@ -35,3 +35,42 @@ user.printf();
 - 字面量格式串正例；
 - `%p`/`%n` 负例；
 - 不改变 `.print()`/`.println()` 数据语义。
+
+## 处置（DEV，2026-12-17）
+
+**已修，两层都落地**。裁定见 battle `sh165-printf-format`（采 A + 两层防护）。
+
+| 层 | 提交 | 内容 |
+| --- | --- | --- |
+| 库层 | `081acbf0a` | `Str::printf` / `String::printf` 把接收者当数据 `fwrite`，尾部不再转发 `vfprintf` |
+| 编译期 | `5e3022ba3` | 运行时接收者 → **硬错** |
+
+**漏洞可复现（修复前）**：
+
+```ct
+Str s = Str::from_char_str("SECRET=%p%p%p");
+s.printf();
+```
+
+```console
+SECRET=0x400000000x99abb9d00x102960a11     <- 三个地址泄露
+```
+
+**修复后**：
+
+| 用例 | 结果 |
+| --- | --- |
+| 运行时接收者 | **编译期硬错** `'.printf' needs a compile-time string literal receiver` |
+| `"n=%d\n".printf(3)` | `n=3`，正常 |
+| 运行时串强行绕过编译器（库层） | 字面输出，**零地址泄露** + stderr 说明 |
+
+**关键实现事实**：**字面量接收者根本不走 `Str::printf`**——编译器把它展开成 C 的
+`printf("...", args)`。所以凡到达该方法的，必然来自运行时数据，库层可无条件加固。
+
+**踩的坑**：`vararg_warn` 有 **3 个调用点**，只改第一个不生效；想在函数内统一处理不行
+（返回 `void`）。三处各加守卫。
+
+**验收**：`test/ast/p160_charstr.sh` 新增 2 条（SH-165、SH-166），**13 passed, 0 failed**；
+红证：恢复旧实现 → 12/1，失败信息带三个泄露地址。
+
+**未做**：与 SH-194（方法体 libc 直接调用棘轮）的边界未查——见 battle 未消解项。
