@@ -152,6 +152,47 @@ names.trait.ct   <-- trait 声明，基名是 `names` 不是 `base`
 `names.trait.ct` 声明 `Named` / `ReadsBase` 两个 trait；`base.h.ct` 是另一个基名。
 **没有 `base.trait.ct`**——正因为同基名不许并存。
 
+### 2.7.1 按正确形态真拆一次：**循环 import**
+
+用正确形态（拆到不同基名 `PkgStoreTraits.trait.ct`）重做试验：
+
+| 步骤 | 结果 |
+| --- | --- |
+| traits 移到 `PkgStoreTraits.trait.ct`（不同基名） | ✅ 不再报同基名歧义 |
+| 编译 | ❌ `struct 'PkgShaNsRec' uses undefined trait 'ct_PkgShaNsRecOps'` |
+| 在 `PkgStore` 加 `import pkg::PkgStoreTraits;` | ✅ 首轮通过（127 个 `.c`） |
+| 编译生成的 C（第二轮自举） | ❌ `struct ShaPaths` 与 `struct pkg_ShaPaths` 类型不一致 |
+| 在 `PkgStoreTraits` 加 `import pkg::PkgStore;`（取 `ShaPaths`） | ❌ **`circular import`** |
+
+```console
+$ ct build ...
+error: circular import: '.../PkgStoreTraits.trait.ct' imports '.../PkgStore.h.ct',
+  which is still being loaded
+```
+
+**循环来源**：
+
+- `PkgStore` **需要** `PkgStoreTraits`——它的 struct 要 `use ct_PkgShaNsRecOps`；
+- `PkgStoreTraits` **需要** `PkgStore`——trait 签名里写着 `struct ShaPaths *sp`，
+  而 `ShaPaths` 定义在 `PkgStore`。
+
+两个方向都是必需的，形成环。
+
+### 这不是个例，是结构性约束
+
+trait 的签名往往引用宿主单元的类型（`ShaPaths`、`Pkg`……），而宿主单元要用该 trait。
+**只要 trait 签名里出现本单元定义的类型，拆分就会成环。**
+
+对 15 个拆分件的含义：**不能机械地「把 trait 搬走」，要先处理类型依赖**。
+可选方向（本席未验证，交 ARCH）：
+
+1. **把被 trait 引用的类型一并搬到 `.trait.ct`**——但 `ShaPaths` 是数据层类型，
+   搬走后 `PkgStore` 又要反向 import；
+2. **让 trait 签名用不依赖具体类型的抽象**——改签名，影响所有实现；
+3. **拉出第三单元**：`PkgStoreTypes.type.ct`（类型）+ `PkgStoreTraits.trait.ct`（契约）
+   + `PkgStore.type.ct`（实现），让依赖成链而非成环；
+4. **允许 loader 处理循环 import**——但那是改 loader，且风险高。
+
 ### 修正后的拆分动作
 
 > 对一个含 ≥2 个 trait 实现的 `.h.ct`：
