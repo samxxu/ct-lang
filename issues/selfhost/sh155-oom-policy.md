@@ -115,3 +115,33 @@ rc=1                           <- 最终非零
 
 **已确认可用的**：`rc=1` 是正确的（不用管道测），失败消息机制已就位
 （`Emitter.h.ct` 的 `rc != 0` 分支），只是当前的失败路径没走到它。
+
+## 验证结果（DEV，2026-12-17，锚点 `6db77fe3f`）
+
+在已提交版本的副本上强制 OOM（`DeclWriter` 处 `if (1)` + 分配返回 0），两步构建后跑：
+
+```console
+$ ./tt/ct build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o tt/b
+ctc: writing the header of 'Vec' failed: (no detail)
+$ echo $?
+1
+```
+
+**两件事同时得到确认**：
+
+1. **失败消息机制生效了** —— 现在会说出「哪个单元的哪个阶段失败了」
+   （`writing the header of 'Vec'`），不再完全静默；
+2. **`.h` 路径才是这次强制 OOM 的实际出口** —— 与二分定位的 `R11` 一致
+   （`Module.h.ct:4288`）。
+
+**剩下的问题**：消息是 `(no detail)` —— 触发失败的 `return -1` **没有设置
+`fails.errmsg`**。
+
+已排除「`wfail` 没设消息」（它转发到 `h->fail(msg)`，会设）。
+所以这个 `-1` 来自 `write_unit_header_body` 里**某个裸 `return -1`**：
+`header_layout_check`（`:1202`）、`shell_inc_rows`（`:1208`/`:1222`）、
+`emit_struct_fwd`（`:1224`）、`emit_trait_decls`（`:1225`）、
+`emit_link_externs`（`:1226`）——这几处都没有在失败时记下原因。
+
+**这是同一族问题的最后一层**：消息机制接上了，但**失败点自己不产生消息**。
+下一步是给这些裸 `return -1` 补上 `wfail(...)` / `dfail(...)` 的原因。
