@@ -39,3 +39,23 @@ trait impl 块（`impl T for S`）、固有 impl（`impl S`）。方法计数按
 - 方法计数为文本级近似（非编译器 AST 口径）；段 0 loader 双认落地后可用
   `--emit-model` 做编译器级复核。
 - 本普查可作为 12-26 普查扫描器的基线对照（文本口径 vs 编译器口径差异应 <2%）。
+
+## 复扫修正（2026-12-17 二次稳健扫描）
+
+初扫有花括号失衡噪声（`ParseImplDeclOps` 误计 3348）。稳健复扫（181 trait）修正：
+
+- **单方法 trait：16 个**（全清单，全部单实现）：EntryGlueOps、ExprConvertArgOps、
+  ExprAtomQualOps、ExprTemplateExpandOps、ExprStaticTypeFnptrOps、ExprTraitInst、
+  ParseImplInstOps、ParseTopOps、ParseTopOwnOps、ct_PkgShaNsRecOps、ct_PkgStoreNsRecOps、
+  StmtAssignBodyOps、FieldRowOps、BlockBuilderOps、ct_TypeInitRewriteOps、ct_UnitGraphNsRecOps
+- **两方法 trait：18 个**（AmalgamWriterSingleOps、ModuleBuildOps、DeclEmitOps、EmitTryOps、
+  EmitFuncOps、EmitterTryOps、EntrySurfaceOps、ShellHeaderWriteOps、ExprPostfixTailOps、
+  ExprParseOps、ExprTypes、MapBuildOps、ParseFieldOps、ParseRecordDeclOps、ParseImplDeclOps、
+  ParseDeclDropOps、StmtMatchExprOps 等）
+- **薄 trait 合计（≤2 方法）：34 个**，全部单实现——D-37 折叠批的第一优先组
+- **多实现 trait（真多态）：全仓仅 1 个**——`FieldRowOps`（StructDef + StructTmpl，
+  同文件 Symbols.h.ct）。它是唯一的真特征抽象；按 D-37 命名原则去掉 Ops 后缀即为
+  特征式命名（`FieldRow`），是唯一应保留/迁入 `.trait.ct` 的 trait（一文件一 trait、
+  基名锚定规则的现成示范）
+- 结论修正：独立 `.trait.ct` 文件预计 **1 个**（FieldRow）；其余 180 个 trait 全部
+  具备折叠为固有 impl 的条件（D-37 SH-209 窗实施）
