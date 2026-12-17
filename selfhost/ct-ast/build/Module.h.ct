@@ -1037,6 +1037,15 @@ impl ModuleOps for Module {
     int write_model(const char *dest, int prog)
     {
         const char *why;
+        int wu;
+        /* SH-222 (3): the model's loc.file must be the unit that OWNS the node,
+           not whichever unit was emitted last. Find the unit by its prog and
+           point the emitter's path at it before writing. */
+        for (wu = 0; wu < self->program.unit_table.nunits; wu++)
+            if (self->program.unit_table.units[wu].prog == prog) {
+                EmitBoundaryCfg::set_path(self->program.unit_table.units[wu].path);
+                break;
+            }
         /* S8 closeout: same contract for the model's three sections. */
         g_mslices.units->emit_bind();
         if (EmitBoundaryPlan::plan_model(prog) != 0) return self->fail("out of memory");
@@ -3624,7 +3633,11 @@ impl ModuleBuildOps for ModuleBuild {
                         program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
-                    printf("%s\n", cmd);
+                    if (mm->program.have_model && mm->program.model_path
+                        && strcmp(mm->program.model_path, "-") == 0)
+                        fprintf(stderr, "%s\n", cmd);
+                    else
+                        printf("%s\n", cmd);
                     fflush(stdout);
                     st2 = system(cmd);
                     program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
@@ -3682,7 +3695,11 @@ impl ModuleBuildOps for ModuleBuild {
                         program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
-                    printf("%s\n", cmd);
+                    if (mm->program.have_model && mm->program.model_path
+                        && strcmp(mm->program.model_path, "-") == 0)
+                        fprintf(stderr, "%s\n", cmd);
+                    else
+                        printf("%s\n", cmd);
                     fflush(stdout);
                     st3 = system(cmd);
                     program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
@@ -3773,7 +3790,11 @@ impl ModuleBuildOps for ModuleBuild {
                             program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
-                        printf("%s\n", cmd);
+                        if (mm->program.have_model && mm->program.model_path
+                            && strcmp(mm->program.model_path, "-") == 0)
+                            fprintf(stderr, "%s\n", cmd);
+                        else
+                            printf("%s\n", cmd);
                         fflush(stdout);
                     }
                     program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
@@ -4639,7 +4660,11 @@ impl ModuleFinishOps for ModuleFinish {
                 }
                 if (rc != 0) goto cmd_too_long;
             }
-            printf("%s\n", r->cmd);
+            if (mm->program.have_model && mm->program.model_path
+                && strcmp(mm->program.model_path, "-") == 0)
+                fprintf(stderr, "%s\n", r->cmd);
+            else
+                printf("%s\n", r->cmd);
             program::BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
             return 0;
         }
@@ -4665,7 +4690,11 @@ impl ModuleFinishOps for ModuleFinish {
             }
             if (rc != 0) goto cmd_too_long;
         }
-        printf("%s\n", r->cmd);
+        if (mm->program.have_model && mm->program.model_path
+            && strcmp(mm->program.model_path, "-") == 0)
+            fprintf(stderr, "%s\n", r->cmd);
+        else
+            printf("%s\n", r->cmd);
         fflush(stdout);
         r->st = system(r->cmd);
         program::BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);

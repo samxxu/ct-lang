@@ -121,3 +121,33 @@ $ ct build --emit-model vis.json m.ct demo/p.h.ct
 
 **未修**（本项目仍 open）：① `--emit-model -` 与 cc 命令混流；③ 跨单元类型的
 `loc.file` 归到入口文件。
+
+## 处置续（DEV，2026-12-17）——第①③条也修了
+
+**① `--emit-model -` 混流**：在 `build/Module.h.ct` 的 5 处 cc 命令回显
+（`printf("%s\n", cmd)` / `r->cmd`）前加了条件——当 `model_path == "-"` 时改打
+`stderr`。
+
+```console
+$ ct build --emit-model - -I selfhost/ct-ast selfhost/ct-ast/main.ct | python3 -c 'import json,sys; print(list(json.load(sys.stdin)))'
+['schema', 'schema_version', 'compiler', 'file', 'structs', 'enums', 'functions']
+```
+
+（`stderr` 仍会有 cc 行与 C 编译错误，标准输出是干净 JSON。）
+
+**③ 跨单元类型归属错文件**：`Module::write_model` 在写之前按 `prog` 找到所属单元，
+`EmitBoundaryCfg::set_path(units[wu].path)` 把 `env.path` 指到它——之前 `env.path`
+停在「最后 emit 的单元」。
+
+```console
+$ # m.ct 导入 demo/p.h.ct，模型单元是 demo/p.h.ct
+$ ct build --emit-model vis.json m.ct demo/p.h.ct
+file: .temp/b/demo/p.h.ct
+demo_Widget | struct.file: .temp/b/demo/p.h.ct
+   shown pub .temp/b/demo/p.h.ct 3
+   hidden private .temp/b/demo/p.h.ct 4
+```
+
+**三条都修完**；回归：`test/model` 12/12、`p74_model` OK、`test/audit/ct_audit.sh` 3/3、
+`check-seed` 两轮逐字节、g0/g1/g6/g8 全绿；种子已重签。
+**`tools/ct_audit.py` 现在可以只用模型**（扫描器降为核对工具，仍保留）。

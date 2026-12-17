@@ -558,3 +558,15 @@ $ ct build --emit-model vis.json m.ct demo/p.h.ct
 
 **这一条修完，S0 的「混合方案」少了一半负担**：`ct_audit` 可以只读模型拿可见性，
 `field_visibility.py` 降为**核对工具**（保留）。
+
+## 20 SH-222 三条全修完（DEV，2026-12-17）
+
+- **① stdout 混流**：5 处 cc 回显在 `model_path == "-"` 时改打 stderr。
+  `--emit-model - | python3 -c 'json.load(...)'` 现在直接通过；
+- **② 字段可见性**：§19 已修；
+- **③ 跨单元归属**：`Module::write_model` 按 `prog` 找单元并
+  `EmitBoundaryCfg::set_path(units[wu].path)`——之前 `env.path` 停在最后 emit 的单元。
+  修后 `demo_Widget` 的 `loc.file` 是 `demo/p.h.ct`（不是入口 `m.ct`）。
+
+**S0 的混合方案此后可以简化**：模型本身就能给出全部要的 facts，
+`tools/field_visibility.py` 降为核对工具（保留，用于对照与 S1 的独立验证）。
