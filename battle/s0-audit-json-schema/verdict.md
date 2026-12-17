@@ -87,3 +87,35 @@ S0 产出的 JSON 是**草案**，可以是主张席提议的那个最小集
 **比「只做代码事实」多一项，但少掉了 S1 撞墙的风险。**
 
 - 裁决：EDITOR（本会话席位）
+
+## 7 裁定后补充：F-44 的 join 已经找到机械依据（DEV，2026-12-17）
+
+裁定五说「F-44 对应代码里的哪个符号本席没查」。查了，结果比预期好：
+
+```console
+$ grep "F-44" test/planning/feature-audit-coverage.tsv
+F-44  字段级可见性  test/ast/p73_export.sh  test/ast/lang51_export_layout.sh  candidate  ...
+
+$ sed -n '18p' selfhost/ct-ast/symbols/Field.type.ct
+    int  is_pub;                /* PH-73: only `pub` fields enter the public header */
+```
+
+**F-44 的夹具名里有 `p73`，代码注释里有 `PH-73`** —— 两边用同一个 phase 编号，
+**join 可以机械对上，不需要人工标注**。
+
+进一步统计这类线索的覆盖面：
+
+```console
+$ grep -rho "PH-44\|PH-73\|LANG-51\|PH-59\|PH-74" selfhost/ct-ast/*/*.ct | sort | uniq -c
+  50 LANG-51
+   1 PH-44
+   2 PH-59
+   1 PH-73
+   1 PH-74
+```
+
+**结论**：join 的机制是「用 phase 编号对上代码注释与夹具名」。它可行，
+但**只覆盖那些注释里写了编号的地方**——覆盖率未知，这正是 S0 该量的东西。
+
+**对 S0 判据的细化**：裁定四第 ③ 条「至少一个 F 关联可人工核对为真」，
+现在有具体样本：`F-44 ↔ Field.is_pub`（`symbols/Field.type.ct:18`）。
