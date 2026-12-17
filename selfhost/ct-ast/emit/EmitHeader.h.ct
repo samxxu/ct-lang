@@ -51,6 +51,7 @@ import lir::LModuleTypes::LSpellRow as LSpellRow;
 #define N_NUM     8
 #define N_STRUCT  20
 #define N_GLOBAL  22
+#define N_DECL    12
 #define N_IMPL    33
 #define N_ENUM    45
 #define N_UNION   48
@@ -519,8 +520,8 @@ pub int write_model( const char *dest, int prog){
             fputs("{\n  \"schema\": \"ct-audit/v1\",\n  \"schema_version\": 0,\n", f);
             fputs("  \"draft\": true,\n  \"compiler\": \"ct v", f);
             self->emit_json_str( f, self->env.version);
-            fputs("\",\n  \"coverage\": {\"missing\": [\"nodes\", \"locals\", \"features\"],\n", f);
-            fputs("    \"note\": \"S1a draft: units; types=struct/union/enum/trait(+trait methods); functions=free; features empty means the F-ID join is not implemented (not 'unused')\"},\n", f);
+            fputs("\",\n  \"coverage\": {\"missing\": [\"nodes\", \"features\"],\n", f);
+            fputs("    \"note\": \"S1a/S1b draft: units; types=struct/union/enum/trait(+trait methods); functions=free; calls/locals/globals are unit-level; features empty means the F-ID join is not implemented (not 'unused')\"},\n", f);
             fputs("  \"features\": {},\n", f);
             fputs("  \"units\": [", f);
             upfirst = 1;
@@ -571,6 +572,28 @@ pub int write_model( const char *dest, int prog){
                             self->emit_json_str( f, (*self->env.arena->node(gn)).text3);
                             fputs("\"", f);
                         }
+                        fputs("}", f);
+                    }
+                }
+                fputs("],\n    \"locals\": [", f);
+                ffirst = 1;
+                if (un->node_start >= 0) {
+                    int li;
+                    for (li = un->node_start; li < un->node_end; li++) {
+                        if ((*self->env.arena->node(li)).kind != N_DECL) continue;
+                        if (!ffirst) fputc(',', f);
+                        ffirst = 0;
+                        fputs("{\"name\":\"", f);
+                        self->emit_json_str( f, (*self->env.arena->node(li)).text2);
+                        fputs("\",\"type\":\"", f);
+                        self->emit_json_str( f, (*self->env.arena->node(li)).text);
+                        fprintf(f, "\",\"line\":%d", (*self->env.arena->node(li)).line);
+                        if ((*self->env.arena->node(li)).text3[0]) {
+                            fputs(",\"dims\":\"", f);
+                            self->emit_json_str( f, (*self->env.arena->node(li)).text3);
+                            fputs("\"", f);
+                        }
+                        if ((*self->env.arena->node(li)).aux == 1) fputs(",\"static\":true", f);
                         fputs("}", f);
                     }
                 }

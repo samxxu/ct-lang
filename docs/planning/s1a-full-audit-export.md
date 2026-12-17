@@ -16,7 +16,7 @@
 ```json
 {"schema":"ct-audit/v1","schema_version":0,"draft":true,
  "compiler":"ct v1.8.2",
- "coverage":{"missing":["nodes","locals","features"]},
+ "coverage":{"missing":["nodes","features"]},
  "features":{},
  "units":[]}
 ```
@@ -27,6 +27,8 @@
 - `imports`：导入目标单元的路径数组；
 - `globals`：文件作用域 `N_GLOBAL`（name/type/visibility/mutable/line/dims）；
 - `calls`：单元的调用片段（caller/callee/line；来自 Unit 的 call 区间）；
+- `locals`：单元内 `N_DECL` 局部声明（name/type/line/dims/static；当前为
+  单元级，尚未按函数分组）；
 - `types`：struct / union / enum（字段名、类型、可见性、`loc.file/line/col`）+
   trait 声明（`visibility`、`line`、`methods[]`：name/kind/returns/params）；
   不含 trait 泛型实例（`tmpl >= 0`）；
@@ -52,8 +54,8 @@
 
 ## 已知缺口（S1b / 后续 minor）
 
-- `nodes` / `locals` / `features`（F-ID 计数/annotation 机制）：S1b 补；
-  `imports`、`globals`、`calls` 已进入 S1b 前三批（见 `battle/s1b-early-start`）；
+- `nodes` / `features`（F-ID 计数/annotation 机制）：S1b 补；
+  `imports`、`globals`、`calls`、`locals`（单元级）已进入 S1b 前四批；
 - `types`：struct / union / enum + trait（含 trait 方法）；**ADT `variants[]`、
   inherent 方法与 trait 泛型实例** 尚未导出（按 `battle/s1a-core-fields` 归 S1b
   或后续 minor）；interface 类别未单独导出；

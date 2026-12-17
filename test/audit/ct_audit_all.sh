@@ -30,9 +30,10 @@ assert d["schema_version"] == 0, d.get("schema_version")
 assert d["draft"] is True
 assert d["features"] == {}, d.get("features")
 missing = set(d["coverage"]["missing"])
-assert {"nodes", "locals", "features"} <= missing, missing
+assert {"nodes", "features"} <= missing, missing
 assert "globals" not in missing, missing
 assert "calls" not in missing, missing
+assert "locals" not in missing, missing
 assert "imports" not in missing, missing
 units = {u["path"]: u for u in d["units"]}
 assert "selfhost/ct-ast/ast/NodeRef.h.ct" in units, list(units)
@@ -84,6 +85,9 @@ assert any(g["name"] == "g_arena" for g in allg), "g_arena global missing"
 calls = [c for u in d["units"] for c in u["calls"]]
 assert calls, "no calls"
 assert all(c.get("caller") for c in calls), calls[:2]
+locs = [l for u in d["units"] for l in u["locals"]]
+assert locs, "no locals"
+assert all(l.get("name") for l in locs), locs[:2]
 traits = [t for u in d["units"] for t in u["types"] if t["kind"] == "trait"]
 assert traits, "no trait types"
 assert any(t.get("methods") for t in traits), "no trait methods"

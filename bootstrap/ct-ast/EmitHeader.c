@@ -27,6 +27,7 @@
 #define N_NUM     8
 #define N_STRUCT  20
 #define N_GLOBAL  22
+#define N_DECL    12
 #define N_IMPL    33
 #define N_ENUM    45
 #define N_UNION   48
@@ -622,7 +623,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *, const char * dest, int prog
 int ct_emit_Emitter_write_abi_header(struct emit_Emitter *, const char * path);
 int ct_emit_Emitter_write_abi_source(struct emit_Emitter *, const char * path);
 int ct_emit_Emitter_write_header(struct emit_Emitter *, const char * outc);
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:118 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:119 */
 struct lir_LSpellRow * ct_emit_EmitHeaderNs_param_row(int funrow, int k) {
     int nr = ct_lir_LModule_lmod_spell_count();
     int i;
@@ -640,7 +641,7 @@ struct lir_LSpellRow * ct_emit_EmitHeaderNs_param_row(int funrow, int k) {
     return (struct lir_LSpellRow *)(0);
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:133 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:134 */
 void ct_emit_EmitHeaderNs_write_param(FILE * f, const char * tp, const char * name, const char * dim, int ann) {
     const char * star;
     if ((!tp))     {
@@ -664,7 +665,7 @@ void ct_emit_EmitHeaderNs_write_param(FILE * f, const char * tp, const char * na
     fprintf(f, "%.*s(*%s%s)%s", (int)((star - tp)), tp, name, dim, (star + 3));
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:155 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:156 */
 void ct_emit_EmitHeaderNs_write_sig(FILE * f, struct program_AbiMethod * m) {
     int k;
     if ((!m->is_static))     {
@@ -679,7 +680,7 @@ void ct_emit_EmitHeaderNs_write_sig(FILE * f, struct program_AbiMethod * m) {
     }
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:171 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:172 */
 int ct_emit_EmitHeaderNs_fwd_add(const char * tp, const char * * fwd, int * ns, int cap) {
     const char * nm;
     int q;
@@ -728,7 +729,7 @@ int ct_emit_EmitHeaderNs_fwd_add(const char * tp, const char * * fwd, int * ns, 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:194 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:195 */
 const char * ct_emit_EmitHeaderNs_obj_name(const char * trait) {
     const char * raw = ct_source_ct_internf("%sObj", (trait ? trait : ""));
     if ((!raw))     {
@@ -737,7 +738,7 @@ const char * ct_emit_EmitHeaderNs_obj_name(const char * trait) {
     return ct_emit_EmitName_export_name(raw);
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:203 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:204 */
 int ct_emit_EmitHeaderNs_sig_same(struct program_AbiMethod * a, struct program_AbiMethod * b) {
     int k;
     if (a->is_static != b->is_static)     {
@@ -763,7 +764,7 @@ int ct_emit_EmitHeaderNs_sig_same(struct program_AbiMethod * a, struct program_A
     return 1;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:221 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:222 */
 int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj, int * bntype, const char * * btypes, int * bnmeth, const char * * bmeth, int * bmrow) {
     int i;
     int j;
@@ -906,7 +907,7 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
     return ng;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:311 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:312 */
 int ct_emit_Emitter_adoption_default_only(struct emit_Emitter *self, int si, const char * tname) {
     struct emit_Emitter *_self = self;
     int ti;
@@ -930,7 +931,7 @@ int ct_emit_Emitter_adoption_default_only(struct emit_Emitter *self, int si, con
     return 1;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:324 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:325 */
 int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     struct emit_Emitter *_self = self;
     int k;
@@ -974,7 +975,7 @@ int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:372 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:373 */
 int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
     struct emit_Emitter *_self = self;
     int nr = _self->env.plan->__lir_lmoduleplanops_vptr->row_count(_self->env.plan);
@@ -1042,7 +1043,7 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:426 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:427 */
 int ct_emit_Emitter_emit_struct_fwd(struct emit_Emitter *self) {
     struct emit_Emitter *_self = self;
     int nr = _self->env.plan->__lir_lmoduleplanops_vptr->row_count(_self->env.plan);
@@ -1073,7 +1074,7 @@ int ct_emit_Emitter_emit_struct_fwd(struct emit_Emitter *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:450 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:451 */
 int ct_emit_Emitter_header_guard(struct emit_Emitter *self, const char * base, char * * out) {
     struct emit_Emitter *_self = self;
     size_t n;
@@ -1107,7 +1108,7 @@ int ct_emit_Emitter_header_guard(struct emit_Emitter *self, const char * base, c
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:476 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:477 */
 int ct_emit_Emitter_emit_json_str(struct emit_Emitter *self, FILE * f, const char * s) {
     struct emit_Emitter *_self = self;
     (void)(_self);
@@ -1138,7 +1139,7 @@ int ct_emit_Emitter_emit_json_str(struct emit_Emitter *self, FILE * f, const cha
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:495 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:496 */
 int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, int prog) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {
@@ -1174,8 +1175,8 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
         fputs("{\n  \"schema\": \"ct-audit/v1\",\n  \"schema_version\": 0,\n", f);
         fputs("  \"draft\": true,\n  \"compiler\": \"ct v", f);
         ct_emit_Emitter_emit_json_str(_self, f, _self->env.version);
-        fputs("\",\n  \"coverage\": {\"missing\": [\"nodes\", \"locals\", \"features\"],\n", f);
-        fputs("    \"note\": \"S1a draft: units; types=struct/union/enum/trait(+trait methods); functions=free; features empty means the F-ID join is not implemented (not 'unused')\"},\n", f);
+        fputs("\",\n  \"coverage\": {\"missing\": [\"nodes\", \"features\"],\n", f);
+        fputs("    \"note\": \"S1a/S1b draft: units; types=struct/union/enum/trait(+trait methods); functions=free; calls/locals/globals are unit-level; features empty means the F-ID join is not implemented (not 'unused')\"},\n", f);
         fputs("  \"features\": {},\n", f);
         fputs("  \"units\": [", f);
         upfirst = 1;
@@ -1238,6 +1239,34 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
                         fputs(",\"dims\":\"", f);
                         ct_emit_Emitter_emit_json_str(_self, f, (*ct_ast_Arena_node(_self->env.arena, gn)).text3);
                         fputs("\"", f);
+                    }
+                    fputs("}", f);
+                }
+            }
+            fputs("],\n    \"locals\": [", f);
+            ffirst = 1;
+            if (un->node_start >= 0)             {
+                int li;
+                for (li = un->node_start; li < un->node_end; li++)                 {
+                    if ((*ct_ast_Arena_node(_self->env.arena, li)).kind != N_DECL)                     {
+                        continue;
+                    }
+                    if ((!ffirst))                     {
+                        fputc(',', f);
+                    }
+                    ffirst = 0;
+                    fputs("{\"name\":\"", f);
+                    ct_emit_Emitter_emit_json_str(_self, f, (*ct_ast_Arena_node(_self->env.arena, li)).text2);
+                    fputs("\",\"type\":\"", f);
+                    ct_emit_Emitter_emit_json_str(_self, f, (*ct_ast_Arena_node(_self->env.arena, li)).text);
+                    fprintf(f, "\",\"line\":%d", (*ct_ast_Arena_node(_self->env.arena, li)).line);
+                    if ((*ct_ast_Arena_node(_self->env.arena, li)).text3[0])                     {
+                        fputs(",\"dims\":\"", f);
+                        ct_emit_Emitter_emit_json_str(_self, f, (*ct_ast_Arena_node(_self->env.arena, li)).text3);
+                        fputs("\"", f);
+                    }
+                    if ((*ct_ast_Arena_node(_self->env.arena, li)).aux == 1)                     {
+                        fputs(",\"static\":true", f);
                     }
                     fputs("}", f);
                 }
@@ -1539,7 +1568,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:808 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:831 */
 int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int prog, int u) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {
@@ -1789,7 +1818,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1011 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1034 */
 int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -2132,7 +2161,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1230 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1253 */
 int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -2353,7 +2382,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1383 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1406 */
 int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {

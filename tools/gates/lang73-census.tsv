@@ -86,7 +86,7 @@ semantics/Memory.h.ct	mixed	3	1	3	804	MemoryOps for Memory
 semantics/OwnershipPlanner.h.ct	mixed	3	1	20	2557	OwnRec for OwnPlanner
 semantics/TypeInfer.h.ct	mixed	3	1	7	1328	TypeInferRec for TypeInferHost
 semantics/TypeInitRewrite.h.ct	mixed	3	1	2	543	ct_TypeInitRewriteOps for TypeInitRewriteNs
-emit/EmitHeader.h.ct	pure-type	3	0	2	1500	
+emit/EmitHeader.h.ct	pure-type	3	0	2	1523	
 emit/EmitterCore.h.ct	pure-type	3	0	15	443	
 emit/EmitterMapText.h.ct	pure-type	3	0	2	157	
 emit/EmitterQuery.h.ct	pure-type	3	0	2	232	
