@@ -63,14 +63,42 @@
 ```console
 $ python3 tools/gates/lang73_census.py --by-target
 D-36 target split over 128 unit(s):
-  rename only (.type.ct)        108
-  rename only, impls no decl      5  (several impls, none declared here)
-  split (.type.ct+.trait)        15
+  rename only (.type.ct)         31
+  rename only, impls no decl     96
+  split (.type.ct+.trait)         1
+
+units that must split a .trait.ct:
+  seg1 symbols/Symbols.h.ct    multi-impl trait(s)=1  impls=17 types=52  4729 lines
 ```
 
-**注意 15，不是 20。** 早期版本说 20，是只数了「impl ≥2」；实际去拆才发现
-**5 个单元的多实现用的是别处声明的 trait**（见 §2.1），本单元无可移的声明，
-按裁定二只能是改名。这个数字是**尝试真拆一个单元时才发现的**。
+**只有 1 个单元需要拆，而且只拆 1 个 trait。**
+
+### 我先前两次算错，根因是同一个
+
+| 版本 | 数字 | 错在哪 |
+| --- | --- | --- |
+| 第一版 | 41 | 忘了「单实现 trait 内联」规则 |
+| 第二版 | 20 | 数的是**文件内 impl 总数** |
+| **正解** | **1** | 该数的是**每个 trait 被实现几次** |
+
+D-36 的规则是「**多实现 trait** 必须独立」，主语是 trait 不是文件。
+`symbols/Symbols.h.ct` 有 17 个 impl，但分布在 16 个 trait 上——**15 个只实现一次**，
+只有 `FieldRowOps` 被 `StructDef` 与 `StructTmpl` 各实现一次：
+
+```console
+$ grep -n "impl FieldRowOps for" selfhost/ct-ast/symbols/Symbols.h.ct
+587:impl FieldRowOps for StructDef {
+993:impl FieldRowOps for StructTmpl {
+```
+
+**全仓唯一的多实现 trait 就是它。** planning 线的 2026-12-17 普查
+（[报告](../../docs/reviews/2026-12-17-trait-usage-survey.md)：175 个 trait 中 174 个单实现）
+与修正后的工具结论一致。
+
+### 对迁移工作量的结论
+
+**没有 trait 拆分批量。** 128 个单元全是改名（`.h.ct` → `.type.ct`），
+只有 `Symbols.h.ct` 要额外把 `FieldRowOps` 的声明挪出去。
 
 ### 2.1 五「多实现但无可移」的单元
 
@@ -222,8 +250,10 @@ LANG-73 未规定命名规则，迁移时按内容取有意义的名字；这一
 | 段 | 目录 | 单元数 | 改名 | **拆分** |
 | --- | --- | --- | --- | --- |
 | 段 1 叶子 | `lex` `diag` `ast` `symbols` `cli` | 13 | 12 | **1**（`Symbols`） |
-| 段 2 中层 | `source` `pkg` `build` `tir` `lir` | 41 | 36 | **5** |
-| 段 3 上层 | `program` `semantics` `emit` `grammar` | 74 | 60 | **9**（另 5 个无移） |
+| 段 2 中层 | `source` `pkg` `build` `tir` `lir` | 41 | 41 | **0** |
+| 段 3 上层 | `program` `semantics` `emit` `grammar` | 74 | 74 | **0** |
+
+**段 2 与段 3 完全没有拆分工作**——纯改名。
 
 **段 1 的工作量集中在唯一那个拆分件上**：12 个改名是机械的，`Symbols.h.ct`
 （4729 行 / 17 个 trait / 52 个类型）才是段 1 真正的时间。
@@ -282,9 +312,9 @@ LANG-73 未规定命名规则，迁移时按内容取有意义的名字；这一
       ↓
 段 1  02-16～20  12 改名 + Symbols 拆分
       ↓
-段 2  02-23～27  36 改名 + 5 拆分
+段 2  02-23～27  41 全改名（无拆分）
       ↓
-段 3  03-02～05  60 改名 + 9 拆分（+5 无移）
+段 3  03-02～05  74 全改名（无拆分）
       ↓
 收口  03-06      128 归零 → fmt 锁形 → 棘轮重 pin → seed 两轮逐字节
 ```
@@ -295,7 +325,8 @@ LANG-73 未规定命名规则，迁移时按内容取有意义的名字；这一
 
 | 先前说法 | 实际 |
 | --- | --- |
-| 「41 个 mixed 都要拆」 | **只有 15 个真要拆**；24 个单实现跟着类型走，另 5 个声明在别处无可移 |
+| 「41 个 mixed 都要拆」 | **只有 1 个单元要拆，只拆 1 个 trait**（`FieldRowOps`）——先前数的是文件内 impl 数，D-36 数的是每个 trait 的实现次数 |
+| 「20 个多实现单元」/「15 个真拆」 | 同上，都错在计数口径；正解 **1**，与 planning 线普查（174/175 单实现）一致 |
 | 「拆成更小的 `.h.ct`」 | **目标后缀是 `.type.ct` / `.trait.ct`**，`.h.ct` 最终归零 |
 | 「新单元要 import 宏」 | **宏无法 import**，按 `limits_sync` 规矩加镜像 |
 | 「`CAP_LIMIT` 两份定义是漂移隐患」 | 是**设计**：权威 + 镜像 + `limits_sync.py` 校验（120 镜像 0 漂移） |

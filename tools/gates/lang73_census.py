@@ -106,6 +106,17 @@ def classify(path):
         if m:
             traits.append(m.group(1))
 
+    # How many DISTINCT traits in this unit are implemented more than once?
+    # That -- not the total impl count -- is what D-36 counts: "多实现 trait".
+    # Symbols.h.ct has 17 impls but 16 traits, 15 of them singly implemented,
+    # so by the rule it needs almost no splitting. Counting impls per FILE put
+    # it in `split` wrongly; the planning-line survey caught this.
+    per_trait = {}
+    for spec in trait_impls:
+        name = spec.split(" for ")[0]
+        per_trait[name] = per_trait.get(name, 0) + 1
+    multi_impl_traits = sum(1 for v in per_trait.values() if v > 1)
+
     n = len(trait_impls)
     if n == 0:
         cls = "pure-type"
@@ -119,17 +130,17 @@ def classify(path):
         cls = "mixed"
         note = "own types %s with %d trait impl(s)" % (",".join(types), n)
 
-    return cls, trait_impls, types, traits, raw.count("\n") + 1, note
+    return cls, trait_impls, types, traits, raw.count("\n") + 1, note, multi_impl_traits
 
 
-def target_of(cls, trait_impls, own_types, trait_decls=0):
+def target_of(cls, multi_impl_traits, own_types, trait_decls=0):
     """D-36 ②: where the unit lands after migration.
 
-    `pure-type` and "single-impl trait only" both go straight to `.type.ct`;
-    only units carrying MORE THAN ONE trait impl must split out a `.trait.ct`.
-    This is the rule the census exists to apply -- reporting the raw class and
-    letting the reader derive the target hid the fact that only 20 of 128 units
-    actually need splitting.
+    D-36 counts **traits implemented more than once**, not impl blocks in a
+    file. `symbols/Symbols.h.ct` has 17 impls across 16 traits -- 15 singly
+    implemented -- so by the rule it splits almost nothing. Counting per file
+    put it (and 14 others) in `split` wrongly; the planning line's 2026-12-17
+    survey (174/175 traits singly implemented) caught it.
 
     What moves, per battle `lang73-multi-impl-meaning` ruling 2: the **trait
     declarations** go to `.trait.ct`; `impl T for X` and the type declarations
@@ -137,16 +148,12 @@ def target_of(cls, trait_impls, own_types, trait_decls=0):
     (Parser.h.ct: "a .trait.ct unit may only declare traits") and only forbids
     free functions in `.type.ct`, so implementations cannot move at all.
     """
-    if trait_impls <= 1:
-        return "type-only"          # -> .type.ct (rename only)
-    if trait_decls == 0:
-        # Implements traits declared elsewhere. Ruling 2 moves DECLARATIONS to
-        # `.trait.ct`; with none here there is nothing to move, so this unit is
-        # a rename even though it carries several impls. 5 of the 20 are like
-        # this (ExprOptional / ExprInstantiate / ExprTypes / ExprStaticType /
-        # StmtMatch) -- found when trying to actually split one.
-        return "type-only-impls"    # -> .type.ct (impls stay; nothing to move)
-    return "split-trait"            # -> .type.ct + .trait.ct
+    if multi_impl_traits == 0:
+        # Nothing to split out. Either the unit has no traits at all, or every
+        # trait it implements is implemented exactly once -- D-36 keeps those
+        # inline with the hosting type.
+        return "type-only" if trait_decls else "type-only-impls"
+    return "split-trait"
 
 
 def segment_of(rel):
@@ -169,9 +176,10 @@ def collect():
                 continue
             path = os.path.join(dirpath, fn)
             rel = os.path.relpath(path, SRC)
-            cls, impls, types, traits, lines, note = classify(path)
+            cls, impls, types, traits, lines, note, multi = classify(path)
             rows.append({
-                "target": target_of(cls, len(impls), len(types), len(traits)),
+                "target": target_of(cls, multi, len(types), len(traits)),
+                "multi_impl_traits": multi,
                 "path": rel.replace(os.sep, "/"),
                 "class": cls,
                 "segment": segment_of(rel),
@@ -276,11 +284,11 @@ def main():
         print("  rename only, impls no decl    %3d  (several impls, none declared here)" % len(impl_only))
         print("  split (.type.ct+.trait)       %3d" % len(splits))
         print()
-        print("units that must split a .trait.ct (sorted by trait-impl count):")
-        for r in sorted(splits, key=lambda x: -x["trait_impls"]):
-            print("  seg%d %-40s impl=%-2d types=%-3d %d lines"
-                  % (r["segment"], r["path"], r["trait_impls"],
-                     r["own_types"], r["lines"]))
+        print("units that must split a .trait.ct:")
+        for r in sorted(splits, key=lambda x: -x["multi_impl_traits"]):
+            print("  seg%d %-40s multi-impl trait(s)=%-2d impls=%-2d types=%-3d %d lines"
+                  % (r["segment"], r["path"], r["multi_impl_traits"],
+                     r["trait_impls"], r["own_types"], r["lines"]))
         return 0
 
     if args.batch:
