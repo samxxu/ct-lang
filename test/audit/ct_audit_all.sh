@@ -30,12 +30,14 @@ assert d["schema_version"] == 0, d.get("schema_version")
 assert d["draft"] is True
 assert d["features"] == {}, d.get("features")
 missing = set(d["coverage"]["missing"])
-assert {"globals", "nodes", "imports", "locals", "calls", "features"} <= missing, missing
+assert {"globals", "nodes", "locals", "calls", "features"} <= missing, missing
+assert "imports" not in missing, missing
 units = {u["path"]: u for u in d["units"]}
 assert "selfhost/ct-ast/ast/NodeRef.h.ct" in units, list(units)
 assert all(p.startswith("selfhost/ct-ast/") for p in units), list(units)
 u = units["selfhost/ct-ast/ast/NodeRef.h.ct"]
 assert u["kind"] == "hct" and u["namespace"] == "ast"
+assert "selfhost/ct-ast/ast/Arena.h.ct" in u["imports"], u["imports"]
 t = next(x for x in u["types"] if x["name"].endswith("NodeRef"))
 assert [f["name"] for f in t["fields"]] == ["arena", "index"], t["fields"]
 assert all(f["visibility"] in ("pub", "private") for f in t["fields"])
@@ -69,6 +71,9 @@ src = {os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "selfhost/
        if not p.endswith(".m.ct")}
 got = {u["path"] for u in d["units"]}
 assert got == src, (sorted(src - got)[:5], sorted(got - src)[:5])
+for u in d["units"]:
+    for p in u["imports"]:
+        assert p in got, (u["path"], p)
 traits = [t for u in d["units"] for t in u["types"] if t["kind"] == "trait"]
 assert traits, "no trait types"
 assert any(t.get("methods") for t in traits), "no trait methods"

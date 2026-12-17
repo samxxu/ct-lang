@@ -1167,11 +1167,13 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
         int nu;
         int upfirst;
         int ffirst;
+        int ip;
+        int any_imp;
         nu = (*_self->view.nunits);
         fputs("{\n  \"schema\": \"ct-audit/v1\",\n  \"schema_version\": 0,\n", f);
         fputs("  \"draft\": true,\n  \"compiler\": \"ct v", f);
         ct_emit_Emitter_emit_json_str(_self, f, _self->env.version);
-        fputs("\",\n  \"coverage\": {\"missing\": [\"globals\", \"nodes\", \"imports\", \"locals\", \"calls\", \"features\"],\n", f);
+        fputs("\",\n  \"coverage\": {\"missing\": [\"globals\", \"nodes\", \"locals\", \"calls\", \"features\"],\n", f);
         fputs("    \"note\": \"S1a draft: units; types=struct/union/enum/trait(+trait methods); functions=free; features empty means the F-ID join is not implemented (not 'unused')\"},\n", f);
         fputs("  \"features\": {},\n", f);
         fputs("  \"units\": [", f);
@@ -1196,7 +1198,22 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
             fputs((un->is_hdr ? "hct" : "ct"), f);
             fputs("\",\n    \"namespace\": \"", f);
             ct_emit_Emitter_emit_json_str(_self, f, un->ns);
-            fputs("\",\n    \"types\": [", f);
+            fputs("\",\n    \"imports\": [", f);
+            any_imp = 1;
+            for (ip = 0; ip < un->ndep; ip++)             {
+                int d = un->depu[ip];
+                if (((d < 0) || (d >= nu)))                 {
+                    continue;
+                }
+                if ((!any_imp))                 {
+                    fputc(',', f);
+                }
+                any_imp = 0;
+                fputs("\"", f);
+                ct_emit_Emitter_emit_json_str(_self, f, _self->view.units[d].path);
+                fputs("\"", f);
+            }
+            fputs("],\n    \"types\": [", f);
             first = 1;
             for (i = 0; i < nrows; i++)             {
                 struct lir_LMapRow * r = ct_lir_LModule_lmod_map_plan_row(i);
@@ -1473,7 +1490,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:755 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:766 */
 int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int prog, int u) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {
@@ -1723,7 +1740,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:958 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:969 */
 int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -2066,7 +2083,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1177 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1188 */
 int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -2287,7 +2304,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1330 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1341 */
 int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {

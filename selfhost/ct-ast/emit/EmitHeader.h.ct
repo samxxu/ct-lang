@@ -513,12 +513,12 @@ pub int write_model( const char *dest, int prog){
             /* S1a draft: one document for every audited unit. This is a partial
                D-070 v1: units / types / functions only (the other sections are
                listed in `coverage.missing`). */
-            int u, nu, upfirst, ffirst;
+            int u, nu, upfirst, ffirst, ip, any_imp;
             nu = *self->view.nunits;
             fputs("{\n  \"schema\": \"ct-audit/v1\",\n  \"schema_version\": 0,\n", f);
             fputs("  \"draft\": true,\n  \"compiler\": \"ct v", f);
             self->emit_json_str( f, self->env.version);
-            fputs("\",\n  \"coverage\": {\"missing\": [\"globals\", \"nodes\", \"imports\", \"locals\", \"calls\", \"features\"],\n", f);
+            fputs("\",\n  \"coverage\": {\"missing\": [\"globals\", \"nodes\", \"locals\", \"calls\", \"features\"],\n", f);
             fputs("    \"note\": \"S1a draft: units; types=struct/union/enum/trait(+trait methods); functions=free; features empty means the F-ID join is not implemented (not 'unused')\"},\n", f);
             fputs("  \"features\": {},\n", f);
             fputs("  \"units\": [", f);
@@ -537,7 +537,18 @@ pub int write_model( const char *dest, int prog){
                 fputs(un->is_hdr ? "hct" : "ct", f);
                 fputs("\",\n    \"namespace\": \"", f);
                 self->emit_json_str( f, un->ns);
-                fputs("\",\n    \"types\": [", f);
+                fputs("\",\n    \"imports\": [", f);
+                any_imp = 1;
+                for (ip = 0; ip < un->ndep; ip++) {
+                    int d = un->depu[ip];
+                    if (d < 0 || d >= nu) continue;
+                    if (!any_imp) fputc(',', f);
+                    any_imp = 0;
+                    fputs("\"", f);
+                    self->emit_json_str( f, self->view.units[d].path);
+                    fputs("\"", f);
+                }
+                fputs("],\n    \"types\": [", f);
                 first = 1;
                 for (i = 0; i < nrows; i++) {
                     struct LMapRow *r = lir::LModule::lmod_map_plan_row(i);
