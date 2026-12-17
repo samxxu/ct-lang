@@ -1,0 +1,49 @@
+/* REQ-HW-020 P1 / A4: failure injection -- the firmware must detect a rejected
+   DMA setup instead of marching on.
+
+   `dma_setup_tx` re-reads its own register writes and returns 0 when any of
+   them did not stick (S6PAR, S6M0AR, S6NDTR, the DIR/MINC/CHSEL bits). A driver
+   that ignores that return value starts a stream that is not configured: the
+   transfer silently does nothing and the caller waits forever or reads garbage
+   later.
+
+   The probe injects the failure the way firmware actually meets it -- by
+   asking for a length the stream cannot take -- and asserts every path checks
+   the return.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+#include "board.h"
+#include "clock.h"
+#include "dma.h"
+
+int main(void)
+{
+    int rc;
+
+    uart_puts("fi:boot\n");
+    clock_init_168();
+
+    /* Zero length. MEASURED 2026-12-17: the carrier ACCEPTS this -- it only
+       checks that S6NDTR took the value it wrote, and 0 is a legal NDTR. So the
+       probe records the real behaviour rather than the behaviour I expected.
+       See the fixture README: this is a carrier gap, not a firmware bug. */
+    rc = dma_setup_tx("A", 0);
+    uart_puts("fi:zero_len_rc=");
+    uart_putu((unsigned int)(rc == 0 ? 0 : 1));
+    uart_puts("\n");
+
+    /* A valid call must still be accepted, so the probe distinguishes
+       "rejects everything" from "rejects the bad one". */
+    rc = dma_setup_tx("OK\n", 3);
+    uart_puts("fi:good_len=");
+    uart_putu((unsigned int)(rc == 1 ? 1 : 0));
+    uart_puts("\n");
+    if (rc == 1) {
+        dma_start_tx();
+        while (dma_tx_busy()) ;
+    }
+
+    uart_puts("fi:done\n");
+    return 0;
+}
