@@ -64,6 +64,24 @@
 
 > 本批为径行档执行；按协议事后给 USER 一页纸摘要（即上表）。裁决 2 已由 USER 2026-12-15 裁定为护栏路径（「接受你的建议」引用裁决 2 的 REV 建议行），全六项至此落定。
 
+## 12-18 窗执行记录（2026-12-18，REV `review-p42` 席位，D-43）
+
+原窗清单与 12-17 后新增事项逐项裁定；全部属径行档（不动 01-24/01-27 边界与 1 月窗）：
+
+| # | 事项 | 裁定 | 证据锚点 |
+| --- | --- | --- | --- |
+| 1 | **O7.0 证据复核** | ✅ PASS：`type_cap_report --check` OK（84 pinned / 41 over-cap / 35 row-with-methods / 0 removed），baseline 与 pinned 一致；O7.1～O7.11 已全部交付，原「O7.1 开工许可」条款失效化，复核记录化 | `tools/type_cap_report.py --check` 实跑 |
+| 2 | **CI-22/23 复核** | ✅ 已于 12-15 径行档转 verified（裁决 3），本窗零新增 | rev 卡裁决 3 行 |
+| 3 | **SH-203 红证门槛 + 修复复核** | ✅ **verified**（卡已翻）：T-7 红证合规（受控副本 ASan 6508 逐字节对上，修复后 rc=0）+ 四项验收全过；第②条复算修正认可；MAX_FIELDS 双定义不另立卡；版本动作随 M1 批收口补 | [SH-203 卡](../../issues/selfhost/sh203-lowertypes-latent-bounds.md) REV 段 · `eeeafb2ac` |
+| 4 | **SH-206 红证门槛裁定**（D-35 待裁项） | ✅ 裁定：按 **SH-203 同款 T-7 受控红证口径**执行（battle `t7-red-evidence-1` 适用）——红证 commit 先于修复 commit 入卡；SH-206 三缺陷无 64 闸掩蔽，卡面负例（空键提取 → release → `ct_str_live_count()` 不下溢）可直接构造，无需放宽掩蔽；维持 12-17～24 随批清，余量不变 | [SH-206 卡](../../issues/selfhost/sh206-string-map-edge-cases.md) · D-35 |
+| 5 | **M0 签收** | ✅ **verified**：规范 accepted + REV 终审（`ef2a32d48`）+ M0 双签（12-15，`679996b8b`）+ 定标三件（`02c03e5d3` REQ-1/2/5）+ 七要素放置表判据可复跑（`test/memory/README.md`）；**M3–M5 provisional 转正式（P4 行日期不变）**，M6 挂 2.0 维持 | [memory-model.md](../memory-model.md) §12 · [test/memory/README.md](../../test/memory/README.md) |
+| 6 | **D-23 p88 重 pin 签收** | ✅ PASS：链尾 191151 权威口径在案；演进链完整（191151 → SH-205 +20 → 191171 → 段 0 拆分 192278 → p88 9/9 现值 192392）；初始行 191152 仅存历史 | [p88_metrics.md](../history/p88_metrics.md) L902-912 |
+| 7 | **DOC-118 / SH-193 / SH-194 / TEST-34** | ✅ 均已闭环（verified/rejected），本窗零新增 | master-schedule §5.1 |
+| 8 | **段 0 交付顺带确认**（D-38 前移件） | ✅ 三项齐：loader 双扩展名（v1-PH-8 已含，N3 歧义验收）+ 一文件一 trait 收紧（`680a87403`）+ FieldRow.trait.ct 示范（`81c81cc31`）；段 0 完成，段 1（02-16～20）就绪核对 13/13 | `680a87403` · `81c81cc31` · [普查报告](lang73-census-report.md) |
+| 9 | **版本合规缺口（打回，不阻塞）** | SH-155/165/203/217 已修未发版——按 V-3/D-20④ **打回 DEV 于 M1 批收口（12-25～01-02）补 CHANGELOG+tag**，与 SH-166 残留同批按序取号（v1.8.3 起） | D-20④ 收口三件套 |
+
+> 窗内余项：SH-190 复现实验（DEV 线 12-18～24）与 SH-206 施工（随批清）由 DEV 推进，REV 不再插手；本窗 REV 裁决面至此清空。
+
 ## 收口口径
 
 - 每项裁决在对应文档回链（勾选 + 日期 + 结论一句话）；
