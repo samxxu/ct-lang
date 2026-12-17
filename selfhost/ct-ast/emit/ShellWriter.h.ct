@@ -1199,13 +1199,13 @@ impl ShellHeaderWriteOps for ShellWriter {
         self->ctx->plan->set_shell(u, 1);
         /* LANG-50: refuse an exported by-value instance whose layout this header
            cannot carry, before any product line is written. */
-        if (self->header_layout_check(u) != 0) return -1;
+        if (self->header_layout_check(u) != 0) return self->wfail("the header cannot carry an exported by-value instance layout");
 
         fprintf(self->ctx->host->env.out, "#ifndef %s\n", guard);
         fprintf(self->ctx->host->env.out, "#define %s\n", guard);
         /* Phase 84: a `pub` ADT publishes its layout and `offsetof` assertions.
            S8 shell finishing: the pre-banner include line is a module row. */
-        if (self->shell_inc_rows(u, LINC_H_PRE) != 0) return -1;
+        if (self->shell_inc_rows(u, LINC_H_PRE) != 0) return self->wfail("cannot write the pre-banner include rows");
         fputs("\n", self->ctx->host->env.out);
         source::ScratchNs::comment_text(source::ScratchNs::stable_path(self->ctx->host->env.path),
                                   banner_path, sizeof banner_path);
@@ -1219,11 +1219,11 @@ impl ShellHeaderWriteOps for ShellWriter {
            shim publishes it unless the author already included it. S8 shell
            finishing: the module layer selected the whole block, blank-line
            grouping included. */
-        if (self->shell_inc_rows(u, LINC_H_POST) != 0) return -1;
+        if (self->shell_inc_rows(u, LINC_H_POST) != 0) return self->wfail("cannot write the post-banner include rows");
 
-        if (self->ctx->host->emit_struct_fwd() != 0) return -1;
-        if (self->decl->emit_trait_decls() != 0) return -1;
-        if (self->decl->emit_link_externs(self->ctx->host->view.units[u].prog, u) != 0) return -1;
+        if (self->ctx->host->emit_struct_fwd() != 0) return self->wfail("cannot emit the struct forward declarations");
+        if (self->decl->emit_trait_decls() != 0) return self->wfail("cannot emit the trait declarations");
+        if (self->decl->emit_link_externs(self->ctx->host->view.units[u].prog, u) != 0) return self->wfail("cannot emit the link externs");
 
         {
             int nr = self->ctx->plan->row_count(), r;
