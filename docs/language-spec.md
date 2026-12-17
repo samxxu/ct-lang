@@ -2952,6 +2952,33 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
   error、1 warn、0 off）。`ct build` 对既有四族（`loop` 遮蔽、非 immortal `Str` 视图、
   `loop` 计数、trait 方法歧义）的严重级保持原样，本节的升级只作用于上述三类判定。
 
+**能力边界（REQ-HW-022）：Ct 不保证完整类型安全。**
+
+上面是 `ct check --types` **能**做的；下面明确它**不做**什么，避免把它当成完整类型系统：
+
+| 维度 | 实际情况 |
+| --- | --- |
+| 覆盖面 | **部分**且 **opt-in**——只覆盖 4.53 列出的三处：声明初值、赋值、`return`、容器/泛型实参 |
+| 判不出的位置 | 数组、函数指针、`void` 实际值、`sizeof` / `_Generic` / 宏等**一律静默** |
+| 跨单元 | 跨单元函数体与 `import` 单元**不检查** |
+| 算术类 | 内部一律兼容（`int x = 1.5` 不报） |
+| 闭包 | 块体内的 `return` 静默（闭包没有自己的 `ret_type`） |
+| 其余程序点 | 局部变量窄化、指针生命周期、数组越界、未初始化读、别名分析、并发竞态——**均不检查** |
+
+**因此，Ct 的类型检查不是安全保证**，而是一层「早发现常见错写」的辅助。对可靠性、
+内存安全或安全敏感的代码（尤其**硬件代码**：ISR、DMA buffer 生命周期、寄存器访问、
+Cache/MPU），仍必须叠加：
+
+1. **目标 C 编译器的告警**（至少 `-Wall -Wextra`，硬件项目建议 `-Wconversion`
+   `-Wshadow` `-Wcast-align`）；
+2. **静态分析**（如 MISRA C 检查器、`clang-tidy`、`cppcheck`）；
+3. **人工审查**——尤其是 Ct 不建模的域：中断上下文、DMA 与 CPU 的可见性、内存屏障；
+4. **运行时验证**——sanitizer（主机侧）、真板上的断言与逻辑分析仪。
+
+这条边界在 `v1-PH-8` 期间由 [REQ-HW-022](planning/hardware-readiness-requirements.md)
+明确要求写入；P0 pilot 的验收因此包含 `-Wall -Wextra` 编译与静态分析，见
+[test/hardware/p0](../test/hardware/p0/README.md)。
+
 ## 4.54 有界泛型 struct 与嵌套 impl pattern（Phase 33）
 
 - **声明**：`struct Box<T: Show> { … }` 给类型参数一个 trait 约束，约束与参数按位置对齐；每个参数
