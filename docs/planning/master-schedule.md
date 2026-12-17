@@ -99,7 +99,7 @@
 | 01-17～01-21 | **GATE-SEC**：SH-159（baseline 写入完整性）、SH-160（扫描器盲区）、SH-161（`--lib` ABI 面泄漏）、SH-162（门禁 fail-open）、SH-163（C 边界 env 覆盖）、CI-21（secret scan 全文本）；顺延 1 天让位快赢包扩容（2026-12-16 撞车修正，不越 01-24 边界） | selfhost 源码，逐条独立 PATCH（1.7.13 起） | DEV | 各 issue 红证→绿证；check-all 绿 |
 | 01-21～01-22 | **SH-167** `.m.ct` 宏 ABI hash | selfhost 源码 | DEV | 红/绿证 + PATCH |
 | 01-23 | **SH-154** shell 命令注入 | selfhost 源码 | DEV | 红/绿证 + PATCH |
-| 01-22～01-24 | ~~SH-177 / SH-194 / SH-208（tools 三线）~~ → 已提前至 **12-17～19**（D-20，见 §5.1）；~~SH-181 余项夹具 + TEST-34~~ → 同移 test-only 并行线 **12-17～19**；腾空后改排 **LANG-69 DX 工具链起步**（tools 线，D-24 2026-12-16；`ct fmt` 定形步仍按 T4 触发） | tools | DEV | 起步范围见 [卡](../../issues/lang/lang-69-dx-tooling.md) |
+| 01-22～01-28 | ~~SH-177 / SH-194 / SH-208（tools 三线）~~ → 已提前至 **12-17～19**（D-20，见 §5.1）；~~SH-181 余项夹具 + TEST-34~~ → 同移 test-only 并行线 **12-17～19**；腾空后改排 **LANG-69 DX 工具链起步 + `ct fmt` 定形步 + 首次全量锁形**（tools 线 3→5 天，[D-34](task-dispatch-2026-12-13.md) 2026-12-17 USER 方案 A：原 T4 定形步提前；窗内棘轮基线重 pin + seed 两轮逐字节；02-09 起迁移批/SH-195 随批 fmt；06-01～06-19 留 M3 后最终复核锁形） | tools | DEV | 起步范围见 [卡](../../issues/lang/lang-69-dx-tooling.md) |
 | D-1 收口后、S4 尾 | ~~**SH-193** g1 残留收口~~ ✅ **verified（2026-12-16，`afafee2ef`；free_fn/type_level 双门禁绿 + check-all 硬链）** | selfhost 源码 | DEV | 双门禁官方口径绿；check-ast 0 failed |
 | 01-24～01-26 | **BOOT-C B3 + ABI-AUDIT A3**（含 LANG-64 `#line`；GATE-SEC 已于 01-20 清零，前置满足） | selfhost 源码 | DEV | 既有计划 |
 | 01-27～02-02 | **SH-170/171/172**（TIR 递归深度、TypeInfer 链 DoS、pointer-star 内存） | selfhost 源码 | DEV | 各自红/绿证 + PATCH |

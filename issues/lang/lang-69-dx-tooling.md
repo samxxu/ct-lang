@@ -6,8 +6,8 @@
 | 严重度 | P2（采用率） |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
-| 触发 | deferred（[D-089](../../docs/decisions/D-089.md) 触发条件 + 最小起步；**T4**：SH-195 收口 + LANG-73 迁移完成即立项 `ct fmt` 定形步，post-oo 定序 P4） |
-| 窗口 | **tools 线 01-22～01-24**（D-24 2026-12-16 USER 批准：SH-177/194/208 提前后腾空的窗；tools 线不占 selfhost 单写者；DX 基建起步范围见卡，`ct fmt` 定形步仍按 T4 触发） |
+| 触发 | deferred（[D-089](../../docs/decisions/D-089.md) 触发条件 + 最小起步；**`ct fmt` 定形步已提前**：[D-34](../../docs/planning/task-dispatch-2026-12-13.md) 2026-12-17 USER 方案 A——本窗内完成 `ct fmt` MVP 定形 + 首次全量锁形；原 T4 语义由 06-01～06-19 M3 后最终复核锁形承接） |
+| 窗口 | **tools 线 01-22～01-28**（D-24 2026-12-16 USER 批准 + D-34 扩容 3→5 天：SH-177/194/208 提前后腾空的窗；tools 线不占 selfhost 单写者；窗内含 fmt 定形 + 首次全量锁形 + 棘轮基线重 pin + seed 两轮逐字节） |
 | 来源 | [现代性评估](../../docs/reviews/2026-12-11-antigravity-modernity-evaluation.md) |
 
 ## 背景
