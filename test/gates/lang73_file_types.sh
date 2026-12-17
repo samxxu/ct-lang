@@ -149,6 +149,38 @@ else
     bad "P3 $(head -2 "$work/p3/err.txt" | tr '\n' ' ')"
 fi
 
+# P4 (D-38 段 0): a unit may be split across <Base>.type.ct + <Other>.trait.ct --
+# different basenames, so the same-base exclusion does not apply. This is the
+# shape the LANG-73 migration produces (e.g. Symbols.type.ct + FieldRow.trait.ct).
+# RED before the loader returns more than one path per unit.
+rm -rf "$work/p4"
+mkdir -p "$work/p4/lib" "$work/p4/out"
+printf 'namespace lib;\npub struct Row { int v; }\n' >"$work/p4/lib/Row.type.ct"
+printf 'namespace lib;\npub trait RowOps {\n    int get(void);\n}\n' >"$work/p4/lib/RowOps.trait.ct"
+printf 'import lib::Row;\nimport lib::RowOps;\nint main(void) { return 0; }\n' >"$work/p4/main.ct"
+if "$CT" build --emit-c "$work/p4/main.ct" -o "$work/p4/out" \
+        >"$work/p4/out.txt" 2>"$work/p4/err.txt"; then
+    ok "P4 .type.ct and .trait.ct with different basenames coexist"
+else
+    bad "P4 $(head -2 "$work/p4/err.txt" | tr '\n' ' ')"
+fi
+
+# N5 (D-38 段 0): the same-base exclusion still holds for .h.ct vs .type.ct --
+# migration must rename atomically, never leave both names on disk.
+rm -rf "$work/n5"
+mkdir -p "$work/n5/lib" "$work/n5/out"
+printf 'pub struct S { int v; }\n' >"$work/n5/lib/lib.h.ct"
+printf 'pub struct S { int v; }\n' >"$work/n5/lib/lib.type.ct"
+printf 'import lib::lib;\nint main(void) { return 0; }\n' >"$work/n5/main.ct"
+if "$CT" build --emit-c "$work/n5/main.ct" -o "$work/n5/out" \
+        >"$work/n5/out.txt" 2>"$work/n5/err.txt"; then
+    bad "N5 expected a non-zero exit for lib.h.ct + lib.type.ct"
+elif grep -q "is ambiguous" "$work/n5/err.txt"; then
+    ok "N5 same-base .h.ct + .type.ct still ambiguous (atomic rename required)"
+else
+    bad "N5 $(head -2 "$work/n5/err.txt" | tr '\n' ' ')"
+fi
+
 if [ "$fail" -eq 0 ]; then
     echo "lang73_file_types: OK"
     exit 0
