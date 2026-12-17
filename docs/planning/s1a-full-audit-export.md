@@ -111,3 +111,6 @@
 
 - S1b 第四批（locals）提交 `79e88fbcb` 后，`selfhost/check-all.sh` 再次
   **OK (15 hard gates green)**。
+
+- S1b ADT（variants/payload）提交 `c310038ca` 后，`selfhost/check-all.sh` 再次
+  **OK (15 hard gates green)**。
