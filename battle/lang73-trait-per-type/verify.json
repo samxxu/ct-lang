@@ -1,0 +1,95 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "lang73-trait-per-type",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-17T12:55:00+07:00",
+  "head": {
+    "baseline": "60e3b6437",
+    "version": "1.8.2"
+  },
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "ct-ast v1.8.2 seed build",
+    "date": "2026-12-17",
+    "scope": "read-only: loader, Parser, Symbols, fixtures; one throwaway build tree"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "ct build with Foo.type.ct + Foo.trait.ct",
+      "output": "error: import 'Foo' is ambiguous",
+      "exit": 1,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "ls test/modules/lang73_trait_unit/lib/",
+      "output": "base.h.ct  names.trait.ct",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "sed -n '304,310p' build/ModuleBoundary.h.ct",
+      "output": "ct_root_find(..., char **out, ...) - one path only",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "grep '^impl .* for ' symbols/Symbols.h.ct",
+      "output": "17 impls / 16 traits; FieldRowOps has 2 hosts",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "sed -n '5043p' grammar/Parser.h.ct",
+      "output": "a .type.ct unit cannot define a function",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "A",
+      "note": "同基名不可兼得（实测 ambiguous）",
+      "evidence": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "A",
+      "note": "夹具用无关联基名，支持甲",
+      "evidence": [
+        "E-02"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "A",
+      "note": ".type.ct 只禁自由函数，可装多类型",
+      "evidence": [
+        "E-05"
+      ]
+    },
+    {
+      "id": "J-4",
+      "result": "A",
+      "note": "丙需改 ct_root_find 签名并推翻 USER 裁定",
+      "evidence": [
+        "E-03"
+      ]
+    },
+    {
+      "id": "J-5",
+      "result": "A",
+      "note": "多宿主用能力名",
+      "evidence": [
+        "E-04"
+      ]
+    }
+  ]
+}

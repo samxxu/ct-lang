@@ -196,9 +196,15 @@ trait 的签名往往引用宿主单元的类型（`ShaPaths`、`Pkg`……）�
 ### 修正后的拆分动作
 
 > 对一个含 ≥2 个 trait 实现的 `.h.ct`：
-> 1. 把它的 `trait` 块移到**一个新基名**的 `.trait.ct`（如 `PkgStore` → `PkgStoreTraits.trait.ct`）；
-> 2. `impl T for X` 与类型声明留在原单元，原单元改名 `.type.ct`；
+> 1. 把它的 `trait` 块按 **battle `lang73-trait-per-type` 裁定一**拆成多个 `.trait.ct`：
+>    **一 trait 一文件，基名 = 宿主类型名**（`ct_PkgShaNsRecOps` → `PkgStoreShaNsRec.trait.ct`；
+>    多宿主 trait 用能力名，如 `FieldRow.trait.ct`）；
+> 2. `impl T for X` 与类型声明留在原单元，原单元改名 `.type.ct`（**包级，一个包一个**）；
 > 3. 两步在**同一个 commit** 内完成（`git mv` 原子化，杜绝过渡期同名双文件）。
+
+**命名规则**（裁定一/二）：`.trait.ct` 用**宿主类型名**，`.type.ct` 用**包名**——
+两者基名天然不同，满足同基名互斥。（§2.7.1 试验里用的 `PkgStoreTraits.trait.ct`
+是当时的临时名，不符合本规则，已作废。）
 
 **基名怎么起**：现有夹具是 `base` → `names`（按内容命名），不是 `base.traits`。
 LANG-73 未规定命名规则，迁移时按内容取有意义的名字；这一点在 §7 列为未决。
@@ -294,7 +300,7 @@ LANG-73 未规定命名规则，迁移时按内容取有意义的名字；这一
 - **未确定 `Symbols.trait.ct` 的具体内容**——需要逐 trait 判断哪些是多实现，
   `--by-target` 只给出「这个单元要拆」，不给出「拆哪些」；
 - 段 2/3 的拆分件未逐一做方案；
-- **`.trait.ct` 的基名命名规则未定**：现有夹具用 `base` → `names`（按内容），
-  LANG-73 未规定；20 个拆分件各要起什么名，需要 ARCH 给口径。
+- ~~`.trait.ct` 的基名命名规则未定~~ **已由 battle `lang73-trait-per-type` 裁定**：
+  一 trait 一文件、基名 = 宿主类型名、多宿主用能力名；`.type.ct` 保持包级；
 
 - 方案：DEV（2026-12-17，依 D-36；工具与实测数据可复跑）
