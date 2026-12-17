@@ -214,3 +214,28 @@ $ echo $?
 **遗留**：`write_unit_header_body` 及其他位置的裸 `return -1` 仍有多处
 （本卡前面记录的那 5 处已补，其余未逐一检查）。那些路径在真实 OOM 下仍可能给出
 `(no detail)`。系统性替换是独立改动，不在本条继续。
+
+## 出口兜底（DEV，2026-12-17，锚点 `b22103003`）
+
+**不再逐处补那 2497 个 `return -1`**（emit 822 / grammar 1258 / build 121 /
+semantics 114 / tir 182）——逐处补不现实，新代码还会继续产生。
+
+改为在 `main.ct` 的退出块兜底：`rc != 0` 且 `DiagStats::nsem() == 0` 时补一句。
+
+**验证**（`b22103003` 副本，故意把 `dfail` 改回裸 `return -1` 制造静默失败）：
+
+```console
+$ ./tt/ct build --emit-c ...
+ctc: writing the header of 'Vec' failed: (no detail)
+ctc: the run failed without a diagnostic (this is a compiler bug; rerun with a smaller input to narrow it down)
+$ echo $?
+1
+```
+
+**兜底把「零输出的失败」变成了「有输出的失败」**——即使失败点自己不产生消息，
+用户至少知道这是编译器的问题、知道该往哪查。
+
+**至此 SH-155 的三层防护**：
+1. `emit_unit` / `write_unit_header` 说出哪个单元、哪个阶段（`6db77fe3f`、`28451eee8`）；
+2. 具体失败点补原因（`350bfd570`）；
+3. 出口兜底，覆盖所有漏网的（`b22103003`）。
