@@ -83,11 +83,13 @@ else
     bad "ct_Str_println body" "expected fwrite + fputc and no ct_str_emit/va_start"
 fi
 if no_alloc "$tmp/prog.c" ct_Str_printf \
-        && grep -q 'ct_str_emit(_self->ptr, _self->len, ap, 0)' "$tmp/ct_Str_printf.body" \
-        && grep -q 'va_start(ap, self)' "$tmp/ct_Str_printf.body"; then
-    ok "ct_Str_printf: the one formatting body (ct_str_emit, va_start)"
+        && grep -q 'fwrite(_self->ptr, 1, (size_t)(_self->len), stdout)' "$tmp/ct_Str_printf.body" \
+        && grep -q 'a runtime string is not a format string' "$tmp/ct_Str_printf.body" \
+        && grep -q 'va_start(ap, self)' "$tmp/ct_Str_printf.body" \
+        && ! grep -q 'ct_str_emit\|vfprintf' "$tmp/ct_Str_printf.body"; then
+    ok "ct_Str_printf: a runtime receiver is data, not a format (SH-165)"
 else
-    bad "ct_Str_printf body" "expected ct_str_emit(..., 0) and va_start(ap, self)"
+    bad "ct_Str_printf body" "expected data-only fwrite + suppressed note, no ct_str_emit/vfprintf"
 fi
 if sed -n '/^static .*inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -q 'vfprintf(stdout' \
    && [ "$(grep -c 'vfprintf(stdout' "$tmp/prog.c")" = "1" ] \
@@ -114,10 +116,12 @@ for fn in ct_String_print ct_String_println; do
 done
 if no_alloc "$tmp/prog.c" ct_String_printf \
    && grep -q 'String_as_str' "$tmp/ct_String_printf.body" \
-   && grep -q 'ct_str_emit(v.ptr, v.len, ap' "$tmp/ct_String_printf.body"; then
-    ok "ct_String_printf: forwards to as_str(), then ct_str_emit"
+   && grep -q 'fwrite(v.ptr, 1, (size_t)(v.len), stdout)' "$tmp/ct_String_printf.body" \
+   && grep -q 'a runtime string is not a format string' "$tmp/ct_String_printf.body" \
+   && ! grep -q 'ct_str_emit\|vfprintf' "$tmp/ct_String_printf.body"; then
+    ok "ct_String_printf: as_str() then data-only fwrite (SH-165)"
 else
-    bad "ct_String_printf body" "expected String_as_str + ct_str_emit and no allocator"
+    bad "ct_String_printf body" "expected String_as_str + data-only fwrite, no ct_str_emit/vfprintf"
 fi
 
 # ---- 3. build mode ---------------------------------------------------------

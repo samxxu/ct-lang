@@ -4825,6 +4825,29 @@ impl ExprCallOps for ExprPostfix {
            declares the method. `char *` keeps priority everywhere
            D-036 binds one, so the NUL-terminated byte count of
            `"a\0b".print()` does not move. */
+        /* SH-165 follow-up (spec 4.78): a literal receiver is a compile-time
+           format in every mode. In single-file compile mode there is no
+           `char *` mapping, so the literal falls through to `Str.printf`; that
+           method is data-only since SH-165 and runtime receivers are refused.
+           Route the literal to C `printf` here, which is what the CharStr
+           mapping does in build mode. */
+        if (!arrow && strcmp(fname, "printf") == 0
+            && self->scan->r2_plain_literal(n)
+            && !self->scan->r2_charptr_candidate(fname)) {
+            int call;
+            (*h_expr->wire.arena->node(n)).next = (args == 0) ? -1 : args;
+            call = h_expr->wire.sup->ps_new_node( N_CALL);
+            if (call < 0) return -1;
+            (*h_expr->wire.arena->node(call)).a = n;
+            (*h_expr->wire.arena->node(call)).b = -1;
+            (*h_expr->wire.arena->node(call)).aux = 0;
+            (*h_expr->wire.arena->node(call)).text2 = source::InternNs::intern("printf");
+            if (!(*h_expr->wire.arena->node(call)).text2) return h_expr->wire.sup->ps_fail( "out of memory");
+            (*h_expr->wire.arena->node(call)).line = mline;
+            (*h_expr->wire.arena->node(call)).num = mcol;
+            if (self->scan->record_io_call("printf", 0, mline) != 0) return -1;
+            return call;
+        }
         r2str = 0;
         struct AdtTable *w11_adt_101 = h_expr->wire.sym->adt();
         if (!arrow && self->scan->r2_plain_literal(n)

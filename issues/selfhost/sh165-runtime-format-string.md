@@ -78,3 +78,30 @@ SECRET=0x400000000x99abb9d00x102960a11     <- 三个地址泄露
 **随附的计数更新**：本修改改变了带 `String`/`Str` 打印的程序的发射文本（`ct_str_emit`
 → `fwrite` + stderr 提示），因此 `test/probes/p85_corpus_sha.tsv` 中 27/95 行过期，
 已在 `8f4a5f0c9` 重钉（与 SH-166 一起；diff 证明变化就是这两处修改）。
+
+## 回归与修复（DEV，2026-12-17）——compile 模式的字面量 `.printf` 被误杀
+
+SH-165 的编译期守卫假设「字面量接收者永远走 C printf，不会到变参方法」。
+**这只在 build 模式成立**：build 有零 import 的 `CharStr`（`char *`）映射，字面量按
+`char *` 候选走 C printf；**ct compile 单文件模式没有该映射**，字面量落到 `Str.printf`，
+被守卫拒绝：
+
+```console
+$ ct compile x.ct -o out.c          # x.ct: "literal=%d\n".printf(7);
+error: '.printf' needs a compile-time string literal receiver ...
+```
+
+而且 `Str.printf` 已改为数据-only，**无参数的字面量调用**（`"100%%\n".printf()`）
+虽然不报错，却输出 `100%%` 加 `<suppressed...>`——也不对。
+
+**修**（`Expr.h.ct` `pf_member_call`）：字面量接收者 + `printf` + **没有 `char *` 映射**时，
+直接把调用转成 C `printf`（与 build 的 CharStr 映射同一结果，规范 §4.78）。
+
+```console
+$ ct compile x.ct -o out.c    # now: printf("literal=%d\n", 7);
+$ ./out                       # literal=7
+$ # "100%%\n".printf()        # now: printf("100%%\n"); -> 100%
+```
+
+**影响测试**（同一改动引起，见 SH-223 记录）：lang30/lang33 已按新语义更新断言；
+lang35 的 S2/S3/J8 仍按「运行时接收者格式化」写，待按新语义改写。
