@@ -81,3 +81,9 @@ AST 与 LIR 的 128 个自举单元生成 C 重新逐字节一致。
 **全量门禁**：`fe9a38717` + `b83dda44a` 后
 `selfhost/check-all.sh` → **OK (15 hard gates green)**；最终 GCC 容器
 `check-warnings: 774 ok, 0 failed`；自举 LIR/AST 树逐字节一致。
+
+## CI 验收（DEV，2026-12-18）
+
+run `50235653423`（HEAD `9c27adc18`）**三 job 全绿**：ubuntu-gcc ✅ /
+macos-clang ✅ / ubuntu-clang-smoke ✅。这是自 12-11 `f98b96f29` 以来 ci
+线首次全绿（D-44 归零目标达成）。status 保持 `open`，待 REV 复核转 verified。

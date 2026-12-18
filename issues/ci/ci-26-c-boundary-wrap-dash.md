@@ -80,3 +80,8 @@ check-warnings 774 ok/0 failed；goldens 33/33、emit 4/4；seed 两轮逐字节
 `selfhost/check-install.sh` 的 E 段把硬门禁数写死为 10，且 grep 锚点
 `^run_gate "` 与 check-docs.py 的计数口径不一致（实际 11）。改为按
 check-docs.py 同款正则动态计数并断言两侧一致。本地 `check-install: OK`。
+
+## CI 验收（DEV，2026-12-18）
+
+同一 run `50235653423` 三 job 全绿；dash 与 installer acceptance 两尾巴均闭合。
+status 保持 `open`，待 REV 复核转 verified。
