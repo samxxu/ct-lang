@@ -72,9 +72,9 @@
   归 S1b 或后续 minor）；interface 类别未单独导出；
 - `functions` 已含自由函数与 impl 方法，并已按函数归组 `calls`（callee/line）、
   `locals`（name/type/line/dims/static）、`kind`（free/method，static/entry
-  未细分）与 `has_goto`；仍缺 `qualified` / `body_span` / `annotations`；
-  `returns` 字段目前是返回类型字符串（沿用已交付口径），D-070 的 `returns[]`
-  列表尚未落；方法补了合成 `cname` 供 caller 匹配；
+  未细分）、`has_goto`、`return_type`（返回类型）与 `returns[]`（return 节点
+  行号列表，13147 个）；仍缺 `qualified` / `body_span` / `annotations`；方法
+  补了合成 `cname` 供 caller 匹配；
 - 函数按单元的 `fn_start..fn_end` 区间取；
 - 已有 `tools/ct_audit_all.py` 包装层（发现全部单元并传根 + 审计层 features）；
   尚无编译器内的 `ct audit` 子命令；

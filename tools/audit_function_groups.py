@@ -60,8 +60,14 @@ def apply(data):
             if not fn.get("kind"):
                 fn["kind"] = "free"
             fn.setdefault("has_goto", False)
+            # D-070 names the return type `return_type` and the return sites
+            # `returns[]`; the fact layer used `returns` for the type. Keep the
+            # type under the spec name and reserve `returns` for the list.
+            if isinstance(fn.get("returns"), str):
+                fn["return_type"] = fn.get("return_type") or fn["returns"]
+            fn["returns"] = []
         for node in unit.get("nodes") or []:
-            if node.get("kind") != "goto":
+            if node.get("kind") not in ("goto", "return"):
                 continue
             owner = None
             nline = node.get("line") or 0
@@ -71,7 +77,10 @@ def apply(data):
                 else:
                     break
             if owner is not None:
-                owner["has_goto"] = True
+                if node.get("kind") == "goto":
+                    owner["has_goto"] = True
+                else:
+                    owner["returns"].append(node.get("line"))
         for local in unit.get("locals") or []:
             owner = None
             lline = local.get("line") or 0
@@ -118,6 +127,17 @@ def check(data):
             if not isinstance(fn.get("has_goto"), bool):
                 errs.append("%s: function %r has no has_goto"
                             % (unit.get("path"), fn.get("name")))
+            if not isinstance(fn.get("return_type"), str):
+                errs.append("%s: function %r has no return_type"
+                            % (unit.get("path"), fn.get("name")))
+            if not isinstance(fn.get("returns"), list):
+                errs.append("%s: function %r has no returns list"
+                            % (unit.get("path"), fn.get("name")))
+        ret_nodes = sum(1 for n in unit.get("nodes") or [] if n.get("kind") == "return")
+        ret_grouped = sum(len(f.get("returns") or []) for f in funcs)
+        if ret_nodes != ret_grouped:
+            errs.append("%s: %d grouped returns != %d return nodes"
+                        % (unit.get("path"), ret_grouped, ret_nodes))
     return errs
 
 

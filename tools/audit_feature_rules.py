@@ -54,8 +54,9 @@ def _type_texts(unit):
             if f.get("type"):
                 yield f["type"]
     for f in unit.get("functions", []):
-        if f.get("returns"):
-            yield f["returns"]
+        rt = f.get("return_type") or f.get("returns")
+        if isinstance(rt, str) and rt:
+            yield rt
         for p in f.get("params", []):
             if p.get("type"):
                 yield p["type"]

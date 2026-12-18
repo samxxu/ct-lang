@@ -147,6 +147,13 @@ assert all(f.get("kind") in ("free", "method")
 assert all(isinstance(f.get("has_goto"), bool)
            for u in d["units"] for f in u["functions"])
 assert any(f.get("has_goto") for u in d["units"] for f in u["functions"])
+assert all(isinstance(f.get("return_type"), str)
+           for u in d["units"] for f in u["functions"])
+assert all(isinstance(f.get("returns"), list)
+           for u in d["units"] for f in u["functions"])
+ret_nodes = sum(1 for u in d["units"] for n in u["nodes"] if n["kind"] == "return")
+ret_grouped = sum(len(f["returns"]) for u in d["units"] for f in u["functions"])
+assert ret_nodes == ret_grouped, (ret_nodes, ret_grouped)
 PY
     then ok "wrapper: all source units in one document"; else bad "wrapper coverage"; fi
 else
