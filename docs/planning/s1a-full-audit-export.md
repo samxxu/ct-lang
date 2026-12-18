@@ -115,3 +115,6 @@
 
 - S1b ADT（variants/payload）提交 `c310038ca` 后，`selfhost/check-all.sh` 再次
   **OK (15 hard gates green)**。
+
+- S1b 第五批（impl 方法 / trait 实现进入 functions）提交 `098bb404d` 后，
+  `selfhost/check-all.sh` 再次 **OK (15 hard gates green)**。
