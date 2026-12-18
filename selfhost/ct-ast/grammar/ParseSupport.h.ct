@@ -1822,10 +1822,12 @@ pub int ps_ensure_raw( int need){
 }
 
 pub int ps_init_raw( char **out){
-    int depth, n, c;
+    int depth, n, c, nl, lastnl;
     (void)self;
 
     n = 0;
+    nl = 0;
+    lastnl = -1;
     if (self->ps_ensure_raw( n + 2) != 0) return -1;
     self->flags.raw[n] = '{';
     n++;
@@ -1847,6 +1849,10 @@ pub int ps_init_raw( char **out){
                 if (self->ps_ensure_raw( n + 2) != 0) return -1;
                 self->flags.raw[n] = self->wire.stream.src()[self->wire.stream.pos()];
                 n++;
+                if (self->wire.stream.src()[self->wire.stream.pos()] == '\n') {
+                    nl++;
+                    lastnl = self->wire.stream.pos();
+                }
                 self->wire.stream.set_pos(self->wire.stream.pos() + 1);
             }
             if (self->wire.stream.src()[self->wire.stream.pos()] == '"') {
@@ -1862,9 +1868,21 @@ pub int ps_init_raw( char **out){
         if (self->ps_ensure_raw( n + 2) != 0) return -1;
         self->flags.raw[n] = (char)c;
         n++;
+        if (c == '\n') {
+            nl++;
+            lastnl = self->wire.stream.pos();
+        }
         self->wire.stream.set_pos(self->wire.stream.pos() + 1);
     }
     if (depth != 0) return self->ps_fail( "unterminated initializer");
+    /* The raw initializer is scanned with set_pos only; newlines inside it
+       must still advance the lexer's line state or every later diagnostic and
+       fact line drifts (the same class as SH-27). */
+    if (nl > 0) {
+        self->wire.stream.set_line(self->wire.stream.cur_line() + nl);
+        self->wire.stream.set_lstart(lastnl + 1);
+    }
+    self->wire.stream.set_bol(0);
     self->flags.raw[n] = 0;
     self->ps_lex_next();
     *out = self->flags.raw;
@@ -2437,7 +2455,6 @@ static void put_json_parse(FILE *f, const char *s)
 /* R6-types (D-050): the support entries are free ps_* functions now; the
    ParseSupport host keeps no methods. These prototypes are the unit-local
    surface the bodies below call. */
-
 
 
 

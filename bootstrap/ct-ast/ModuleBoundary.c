@@ -967,7 +967,7 @@ const char * ct_build_CstdScanNs_io_header_for(const char * name) {
     return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:424 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:430 */
 int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w) {
     size_t n = strlen(w);
     if (strncmp(s, w, n) != 0)     {
@@ -979,7 +979,7 @@ int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w) {
     return 1;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:442 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:448 */
 int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask) {
     FILE * f;
     char * line;
@@ -1140,7 +1140,7 @@ int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask) {
     }
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:536 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:542 */
 const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask) {
     if ((mask & CT_CSTD_ATOMIC))     {
         return "_Atomic";

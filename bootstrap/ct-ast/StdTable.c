@@ -634,7 +634,7 @@ static const struct grammar_StdRow grammar_g_std_rows[] = {
     { "locale_t", "locale.h" },
     { 0, 0 }
 };
-/* selfhost/ct-ast/grammar/StdTable.h.ct:47 */
+/* selfhost/ct-ast/grammar/StdTable.h.ct:131 */
 int ct_grammar_ParseSupport_map_std_typedef(struct grammar_ParseSupport *self, const char * name) {
     struct grammar_ParseSupport *_self = self;
     int i;

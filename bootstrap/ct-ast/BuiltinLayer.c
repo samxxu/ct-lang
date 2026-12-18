@@ -565,12 +565,12 @@ static const char * const build_g_layer_files[9] = {
     "Box.h.ct",
     "CharStr.m.ct"
 };
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:44 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:54 */
 int ct_build_BuiltinLayerNs_builtin_layer_slot_count() {
     return 9;
 }
 
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:52 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:62 */
 const char * ct_build_BuiltinLayerNs_builtin_layer_file(int slot) {
     if (((slot < 0) || (slot >= 9)))     {
         return "";
@@ -578,12 +578,12 @@ const char * ct_build_BuiltinLayerNs_builtin_layer_file(int slot) {
     return build_g_layer_files[slot];
 }
 
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:62 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:72 */
 int ct_build_BuiltinLayerNs_builtin_layer_is_box(int slot) {
     return (slot == 7);
 }
 
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:70 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:80 */
 void ct_build_BuiltinLayerNs_builtin_layer_init(struct build_BuiltinLayer * self_) {
     int i;
     self_->n = 0;
@@ -593,7 +593,7 @@ void ct_build_BuiltinLayerNs_builtin_layer_init(struct build_BuiltinLayer * self
     }
 }
 
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:86 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:96 */
 int ct_build_BuiltinLayerNs_builtin_layer_add(struct build_BuiltinLayer * self_, int unit) {
     if (((self_->n < 0) || (self_->n >= 9)))     {
         return 0;
@@ -604,12 +604,12 @@ int ct_build_BuiltinLayerNs_builtin_layer_add(struct build_BuiltinLayer * self_,
     return 1;
 }
 
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:98 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:108 */
 int ct_build_BuiltinLayerNs_builtin_layer_count(struct build_BuiltinLayer * self_) {
     return self_->n;
 }
 
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:107 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:117 */
 int ct_build_BuiltinLayerNs_builtin_layer_unit(struct build_BuiltinLayer * self_, int i) {
     if (((i < 0) || (i >= self_->n)))     {
         return (-1);
@@ -617,7 +617,7 @@ int ct_build_BuiltinLayerNs_builtin_layer_unit(struct build_BuiltinLayer * self_
     return self_->unit[i];
 }
 
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:117 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:127 */
 int ct_build_BuiltinLayerNs_builtin_layer_slot(struct build_BuiltinLayer * self_, int unit) {
     int i;
     for (i = 0; i < self_->n; i++)     {
@@ -628,7 +628,7 @@ int ct_build_BuiltinLayerNs_builtin_layer_slot(struct build_BuiltinLayer * self_
     return (-1);
 }
 
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:129 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:139 */
 int ct_build_BuiltinLayerNs_builtin_layer_live(struct build_BuiltinLayer * self_, int i) {
     if (((i < 0) || (i >= self_->n)))     {
         return 0;
@@ -636,7 +636,7 @@ int ct_build_BuiltinLayerNs_builtin_layer_live(struct build_BuiltinLayer * self_
     return self_->live[i];
 }
 
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:138 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:148 */
 void ct_build_BuiltinLayerNs_builtin_layer_set_live(struct build_BuiltinLayer * self_, int i, int live) {
     if (((i < 0) || (i >= self_->n)))     {
         return;
@@ -644,12 +644,12 @@ void ct_build_BuiltinLayerNs_builtin_layer_set_live(struct build_BuiltinLayer * 
     self_->live[i] = (live ? 1 : 0);
 }
 
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:149 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:159 */
 int * ct_build_BuiltinLayerNs_builtin_layer_units(struct build_BuiltinLayer * self_) {
     return self_->unit;
 }
 
-/* selfhost/ct-ast/build/BuiltinLayer.h.ct:157 */
+/* selfhost/ct-ast/build/BuiltinLayer.h.ct:167 */
 int * ct_build_BuiltinLayerNs_builtin_layer_lives(struct build_BuiltinLayer * self_) {
     return self_->live;
 }

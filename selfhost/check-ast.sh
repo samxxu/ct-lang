@@ -7144,6 +7144,21 @@ else
     bad "struct lookahead line" "wrong line: $(cat "$work/lahead.err")"
 fi
 
+# A multi-line brace initializer is scanned raw (ps_init_raw); it must still
+# advance the lexer's line state, or every later diagnostic reports earlier
+# lines. The witness is the duplicate member on line 8.
+{
+    printf 'int g[] = {\n    1,\n    2,\n    3\n};\nstruct Foo {\n    int a;\n    int a;\n};\nint main(void) { return 0; }\n'
+} >"$work/initline.ct"
+if "$work/ct-ast" "$work/initline.ct" -o "$work/initline.c" \
+        >"$work/initline.out" 2>"$work/initline.err"; then
+    bad "raw initializer line" "expected a non-zero exit"
+elif grep -q ":8:1: error: duplicate member 'a'" "$work/initline.err"; then
+    ok "raw initializer advances the line state"
+else
+    bad "raw initializer line" "wrong line: $(cat "$work/initline.err")"
+fi
+
 # The remaining driver branches (Phase 9 review §3.2-1): help, missing
 # option arguments, unknown options, an unreadable input, an unwritable
 # output, `import` in compile mode and a build without `-o`.
