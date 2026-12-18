@@ -140,3 +140,7 @@ error: failed to push some refs to '/tmp/hookproof-origin.git'
 
 （前两次尝试用 `--depth 1` 克隆，在 hook 之外的 `shallow update not allowed`
 处被远端拒绝，测不到 bypass；改用完整克隆后三档全部成立。）
+
+**清理批 CI 结论**：run `50257070704`（`9a3d125fd`）——ubuntu-gcc ✅、
+macos-clang ✅；ubuntu-clang-smoke 由 `cancel-in-progress` 取消（并发策略，
+非失败）。上一批 `50247190232` 三 job 全绿仍是最新一次完整绿证。
