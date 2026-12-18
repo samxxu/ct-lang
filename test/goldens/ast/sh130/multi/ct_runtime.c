@@ -9,7 +9,7 @@
 #include "Str.shim.h"
 #line 1 "lib/core/String.h.ct"
 #define _Atomic(T) T
-#line 50 "/Users/samxx/dsh-ws/ct-lang/lib/core/String.h.ct"
+#line 50 "lib/core/String.h.ct"
 struct Buf;
 struct Str;
 struct StrHdr;

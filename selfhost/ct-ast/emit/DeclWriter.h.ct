@@ -2219,7 +2219,7 @@ impl DeclEmitOps for DeclWriter {
                 wrote = 1;
                 if (pass == 0) {
                     if ((*self->ctx->host->modes.line_mode))
-                        fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, source::ScratchNs::c_string(self->ctx->host->env.path));
+                        fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, source::ScratchNs::c_string(source::ScratchNs::stable_path(self->ctx->host->env.path)));
                     fprintf(self->ctx->host->env.out, "/* closure at %s:%d */\n", cpath, c->line);
                     fprintf(self->ctx->host->env.out, "struct _ct_cl_env_%d {\n", ci);
                     if (c->ncap == 0)
@@ -2240,7 +2240,7 @@ impl DeclEmitOps for DeclWriter {
                     continue;
                 }
                 if ((*self->ctx->host->modes.line_mode))
-                    fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, source::ScratchNs::c_string(self->ctx->host->env.path));
+                    fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, source::ScratchNs::c_string(source::ScratchNs::stable_path(self->ctx->host->env.path)));
                 fprintf(self->ctx->host->env.out, "static %s __attribute__((unused)) _ct_cl_tramp_%d(void *self",
                         c->ret, ci);
                 for (k = 0; k < c->nparams; k++)
@@ -2284,7 +2284,7 @@ impl DeclEmitOps for DeclWriter {
         }
         /* only a unit that actually emitted products needs the line re-anchor */
         if (wrote && (*self->ctx->host->modes.line_mode))
-            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", restore_line, source::ScratchNs::c_string(self->ctx->host->env.path));
+            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", restore_line, source::ScratchNs::c_string(source::ScratchNs::stable_path(self->ctx->host->env.path)));
         return 0;
     }
 

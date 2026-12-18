@@ -521,7 +521,7 @@ impl ShellWriterOps for ShellWriter {
         if (i > 0 && text[i - 1] != '\n') fputc('\n', self->ctx->host->env.out);
         if (self->ctx->host->view.user_trim) fputs("/*@ct-endkeep*/\n", self->ctx->host->env.out);
         if ((*self->ctx->host->modes.line_mode))
-            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", (*self->ctx->host->env.arena->node(n)).line + nl + 2, source::ScratchNs::c_string(self->ctx->host->env.path));
+            fprintf(self->ctx->host->env.out, "#line %d \"%s\"\n", (*self->ctx->host->env.arena->node(n)).line + nl + 2, source::ScratchNs::c_string(source::ScratchNs::stable_path(self->ctx->host->env.path)));
         return 0;
     }
 

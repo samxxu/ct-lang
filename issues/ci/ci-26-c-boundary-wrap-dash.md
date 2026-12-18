@@ -54,3 +54,16 @@ $ sh test/ast/p86_errors.sh <ct>          # 23 passed, 0 failed
 版本动作：按 D-43 随 M1 批归置；status 保持 `open`，待 REV 复核。
 
 **全量门禁**：`40d5946d3` 后 `selfhost/check-all.sh` → **OK (15 hard gates green)**。
+
+## 追加（DEV，2026-12-18）：macos-clang g7 红——#line 绝对路径泄漏
+
+CI run `50216032574` 的 macos-clang 在 governance gates 步骤红。根因不是 dash，
+而是 SH-164 的 `#line` 注入路径未走 `stable_path()`：四个发射点里
+`ShellWriter.h.ct:524`（raw block 后恢复）与 `DeclWriter.h.ct:2222/2243/2287`
+（closure trampoline）直接发 `env.path`，把生成机的绝对仓库路径写进
+`ct_runtime.c`；golden 在本地钉死该路径后，任何别的 checkout 路径都逐字节不同。
+
+修复：四处统一改 `source::ScratchNs::stable_path(...)`；sh130 multi golden
+重钉为相对形态。验收：同一编译器对相对/绝对输入产出逐字节一致；
+`check-goldens-ast` 33/33、`check-emit-goldens` 4/4；种子重签 + check-seed
+两轮逐字节；GCC 容器 check-warnings 774 ok/0 failed。

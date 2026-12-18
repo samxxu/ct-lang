@@ -914,7 +914,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_ShellWriter_e
         fputs("/*@ct-endkeep*/\n", _self->ctx->host->env.out);
     }
     if ((*_self->ctx->host->modes.line_mode))     {
-        fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", (((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).line + nl) + 2), ct_source_ScratchNs_c_string(_self->ctx->host->env.path));
+        fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", (((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).line + nl) + 2), ct_source_ScratchNs_c_string(ct_source_ScratchNs_stable_path(_self->ctx->host->env.path)));
     }
     return 0;
 }

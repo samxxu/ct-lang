@@ -3102,7 +3102,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_clos
             wrote = 1;
             if (pass == 0)             {
                 if ((*_self->ctx->host->modes.line_mode))                 {
-                    fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, ct_source_ScratchNs_c_string(_self->ctx->host->env.path));
+                    fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, ct_source_ScratchNs_c_string(ct_source_ScratchNs_stable_path(_self->ctx->host->env.path)));
                 }
                 fprintf(_self->ctx->host->env.out, "/* closure at %s:%d */\n", cpath, c->line);
                 fprintf(_self->ctx->host->env.out, "struct _ct_cl_env_%d {\n", ci);
@@ -3124,7 +3124,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_clos
                 continue;
             }
             if ((*_self->ctx->host->modes.line_mode))             {
-                fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, ct_source_ScratchNs_c_string(_self->ctx->host->env.path));
+                fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", c->line, ct_source_ScratchNs_c_string(ct_source_ScratchNs_stable_path(_self->ctx->host->env.path)));
             }
             fprintf(_self->ctx->host->env.out, "static %s __attribute__((unused)) _ct_cl_tramp_%d(void *self", c->ret, ci);
             for (k = 0; k < c->nparams; k++)             {
@@ -3183,7 +3183,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_clos
         }
     }
     if ((wrote && (*_self->ctx->host->modes.line_mode)))     {
-        fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", restore_line, ct_source_ScratchNs_c_string(_self->ctx->host->env.path));
+        fprintf(_self->ctx->host->env.out, "#line %d \"%s\"\n", restore_line, ct_source_ScratchNs_c_string(ct_source_ScratchNs_stable_path(_self->ctx->host->env.path)));
     }
     return 0;
 }
