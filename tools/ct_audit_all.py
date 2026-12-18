@@ -36,6 +36,7 @@ from audit_function_groups import apply as group_functions, check as check_group
 from audit_node_links import apply as link_nodes, check as check_node_links  # noqa: E402
 from audit_annotations import apply as annotate, check as check_annotations  # noqa: E402
 from audit_body_span import apply as body_spans, check as check_body_spans  # noqa: E402
+from audit_type_names import apply as type_names, check as check_type_names  # noqa: E402
 
 
 def units(root, repo):
@@ -133,8 +134,10 @@ def main():
         data = link_nodes(data)
         data = annotate(data, ROOT)
         data = body_spans(data, ROOT)
+        data = type_names(data)
         errs = (check_groups(data) + check_node_links(data)
-                + check_annotations(data) + check_body_spans(data))
+                + check_annotations(data) + check_body_spans(data)
+                + check_type_names(data))
         if errs:
             for e in errs:
                 sys.stderr.write("ct audit: function grouping: %s\n" % e)

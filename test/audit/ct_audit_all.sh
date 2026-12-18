@@ -173,6 +173,8 @@ assert all(sp is None or all(isinstance(sp.get(k), int)
            for k in ("start_line", "start_col", "end_line", "end_col"))
            for sp in spans)
 assert sum(1 for sp in spans if sp) > 3000
+assert all(t.get("qualified") for u in d["units"] for t in u["types"])
+assert any("::" in t["qualified"] for u in d["units"] for t in u["types"])
 PY
     then ok "wrapper: all source units in one document"; else bad "wrapper coverage"; fi
 else
