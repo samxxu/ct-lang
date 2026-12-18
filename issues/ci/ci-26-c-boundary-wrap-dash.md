@@ -75,3 +75,8 @@ CI run `50216032574` 的 macos-clang 在 governance gates 步骤红。根因不�
 **全量门禁（stable_path + ci.yml 修复后）**：`657ce512a` 后
 `selfhost/check-all.sh` → **OK (15 hard gates green)**；GCC 容器
 check-warnings 774 ok/0 failed；goldens 33/33、emit 4/4；seed 两轮逐字节。
+
+**D-45 尾巴三（ubuntu-gcc installer acceptance）**：run `50226884314` 里
+`selfhost/check-install.sh` 的 E 段把硬门禁数写死为 10，且 grep 锚点
+`^run_gate "` 与 check-docs.py 的计数口径不一致（实际 11）。改为按
+check-docs.py 同款正则动态计数并断言两侧一致。本地 `check-install: OK`。
