@@ -649,66 +649,71 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, struct pr
         struct ast_Node * n = ct_ast_Arena_node(em->env.arena, li);
         const char * kind = "";
         int k;
-        int kk;
-        int nk;
-        int kids[4];
         const char * ps;
         if ((!n))         {
             continue;
         }
         k = n->kind;
-        switch (k)         {
-            case N_IF:
-                ;
-                kind = "if";
-                break;
-            case N_SWITCH:
-                ;
+        if (k == N_IF)         {
+            kind = "if";
+        }
+        else         {
+            if (k == N_SWITCH)             {
                 kind = "switch";
-                break;
-            case N_MATCH:
-                ;
-                kind = "match";
-                break;
-            case N_FOR:
-                ;
-                kind = "for";
-                break;
-            case N_WHILE:
-                ;
-                kind = "while";
-                break;
-            case N_CALL:
-                ;
-                kind = "call";
-                break;
-            case N_FIELD:
-                ;
-                kind = "field";
-                break;
-            case N_INDEX:
-                ;
-                kind = "subscript";
-                break;
-            case N_CAST:
-                ;
-                kind = "cast";
-                break;
-            case N_RET:
-                ;
-                kind = "return";
-                break;
-            case N_GOTO:
-                ;
-                kind = "goto";
-                break;
-            case N_ASSIGN:
-                ;
-                kind = "assignment";
-                break;
-            default:
-                ;
-                continue;
+            }
+            else             {
+                if (k == N_MATCH)                 {
+                    kind = "match";
+                }
+                else                 {
+                    if (k == N_FOR)                     {
+                        kind = "for";
+                    }
+                    else                     {
+                        if (k == N_WHILE)                         {
+                            kind = "while";
+                        }
+                        else                         {
+                            if (k == N_CALL)                             {
+                                kind = "call";
+                            }
+                            else                             {
+                                if (k == N_FIELD)                                 {
+                                    kind = "field";
+                                }
+                                else                                 {
+                                    if (k == N_INDEX)                                     {
+                                        kind = "subscript";
+                                    }
+                                    else                                     {
+                                        if (k == N_CAST)                                         {
+                                            kind = "cast";
+                                        }
+                                        else                                         {
+                                            if (k == N_RET)                                             {
+                                                kind = "return";
+                                            }
+                                            else                                             {
+                                                if (k == N_GOTO)                                                 {
+                                                    kind = "goto";
+                                                }
+                                                else                                                 {
+                                                    if (k == N_ASSIGN)                                                     {
+                                                        kind = "assignment";
+                                                    }
+                                                    else                                                     {
+                                                        continue;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
         if ((!first))         {
             fputc(',', em->env.out);
@@ -740,27 +745,33 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, struct pr
             }
         }
         fprintf(em->env.out, "\",\"line\":%d,\"children\":[", n->line);
-        kids[0] = n->a;
-        kids[1] = n->b;
-        kids[2] = n->c;
-        kids[3] = n->d;
-        nk = 0;
-        for (kk = 0; kk < 4; kk++)         {
-            if (kids[kk] <= 0)             {
-                continue;
-            }
-            if (nk)             {
+        if (n->a > 0)         {
+            fprintf(em->env.out, "\"%d\"", n->a);
+        }
+        if (n->b > 0)         {
+            if (n->a > 0)             {
                 fputc(',', em->env.out);
             }
-            fprintf(em->env.out, "\"%d\"", kids[kk]);
-            nk++;
+            fprintf(em->env.out, "\"%d\"", n->b);
+        }
+        if (n->c > 0)         {
+            if (((n->a > 0) || (n->b > 0)))             {
+                fputc(',', em->env.out);
+            }
+            fprintf(em->env.out, "\"%d\"", n->c);
+        }
+        if (n->d > 0)         {
+            if ((((n->a > 0) || (n->b > 0)) || (n->c > 0)))             {
+                fputc(',', em->env.out);
+            }
+            fprintf(em->env.out, "\"%d\"", n->d);
         }
         fputs("]}", em->env.out);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:194 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:187 */
 struct lir_LSpellRow * ct_emit_EmitHeaderNs_param_row(int funrow, int k) {
     int nr = ct_lir_LModule_lmod_spell_count();
     int i;
@@ -778,7 +789,7 @@ struct lir_LSpellRow * ct_emit_EmitHeaderNs_param_row(int funrow, int k) {
     return (struct lir_LSpellRow *)(0);
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:209 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:202 */
 void ct_emit_EmitHeaderNs_write_param(FILE * f, const char * tp, const char * name, const char * dim, int ann) {
     const char * star;
     if ((!tp))     {
@@ -802,7 +813,7 @@ void ct_emit_EmitHeaderNs_write_param(FILE * f, const char * tp, const char * na
     fprintf(f, "%.*s(*%s%s)%s", (int)((star - tp)), tp, name, dim, (star + 3));
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:231 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:224 */
 void ct_emit_EmitHeaderNs_write_sig(FILE * f, struct program_AbiMethod * m) {
     int k;
     if ((!m->is_static))     {
@@ -817,7 +828,7 @@ void ct_emit_EmitHeaderNs_write_sig(FILE * f, struct program_AbiMethod * m) {
     }
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:247 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:240 */
 int ct_emit_EmitHeaderNs_fwd_add(const char * tp, const char * * fwd, int * ns, int cap) {
     const char * nm;
     int q;
@@ -866,7 +877,7 @@ int ct_emit_EmitHeaderNs_fwd_add(const char * tp, const char * * fwd, int * ns, 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:270 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:263 */
 const char * ct_emit_EmitHeaderNs_obj_name(const char * trait) {
     const char * raw = ct_source_ct_internf("%sObj", (trait ? trait : ""));
     if ((!raw))     {
@@ -875,7 +886,7 @@ const char * ct_emit_EmitHeaderNs_obj_name(const char * trait) {
     return ct_emit_EmitName_export_name(raw);
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:279 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:272 */
 int ct_emit_EmitHeaderNs_sig_same(struct program_AbiMethod * a, struct program_AbiMethod * b) {
     int k;
     if (a->is_static != b->is_static)     {
@@ -901,7 +912,7 @@ int ct_emit_EmitHeaderNs_sig_same(struct program_AbiMethod * a, struct program_A
     return 1;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:297 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:290 */
 int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj, int * bntype, const char * * btypes, int * bnmeth, const char * * bmeth, int * bmrow) {
     int i;
     int j;
@@ -1044,7 +1055,7 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
     return ng;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:387 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:380 */
 int ct_emit_Emitter_adoption_default_only(struct emit_Emitter *self, int si, const char * tname) {
     struct emit_Emitter *_self = self;
     int ti;
@@ -1068,7 +1079,7 @@ int ct_emit_Emitter_adoption_default_only(struct emit_Emitter *self, int si, con
     return 1;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:400 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:393 */
 int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     struct emit_Emitter *_self = self;
     int k;
@@ -1112,7 +1123,7 @@ int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:448 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:441 */
 int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
     struct emit_Emitter *_self = self;
     int nr = _self->env.plan->__lir_lmoduleplanops_vptr->row_count(_self->env.plan);
@@ -1180,7 +1191,7 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:502 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:495 */
 int ct_emit_Emitter_emit_struct_fwd(struct emit_Emitter *self) {
     struct emit_Emitter *_self = self;
     int nr = _self->env.plan->__lir_lmoduleplanops_vptr->row_count(_self->env.plan);
@@ -1211,7 +1222,7 @@ int ct_emit_Emitter_emit_struct_fwd(struct emit_Emitter *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:526 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:519 */
 int ct_emit_Emitter_header_guard(struct emit_Emitter *self, const char * base, char * * out) {
     struct emit_Emitter *_self = self;
     size_t n;
@@ -1245,7 +1256,7 @@ int ct_emit_Emitter_header_guard(struct emit_Emitter *self, const char * base, c
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:552 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:545 */
 int ct_emit_Emitter_emit_json_str(struct emit_Emitter *self, FILE * f, const char * s) {
     struct emit_Emitter *_self = self;
     (void)(_self);
@@ -1276,7 +1287,7 @@ int ct_emit_Emitter_emit_json_str(struct emit_Emitter *self, FILE * f, const cha
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:571 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:564 */
 int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, int prog) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {
@@ -1808,7 +1819,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:988 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:981 */
 int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int prog, int u) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {
@@ -2058,7 +2069,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1191 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1184 */
 int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -2401,7 +2412,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1410 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1403 */
 int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -2622,7 +2633,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1563 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1556 */
 int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {

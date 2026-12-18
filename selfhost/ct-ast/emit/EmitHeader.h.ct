@@ -147,27 +147,24 @@ impl EmitHeaderNs {
         for (li = un->node_start; li < un->node_end; li++) {
             struct Node *n = em->env.arena->node(li);
             const char *kind = "";
-            int k, kk, nk;
-            int kids[4];
+            int k;
             const char *ps;
 
             if (!n) continue;
             k = n->kind;
-            switch (k) {
-                case N_IF: kind = "if"; break;
-                case N_SWITCH: kind = "switch"; break;
-                case N_MATCH: kind = "match"; break;
-                case N_FOR: kind = "for"; break;
-                case N_WHILE: kind = "while"; break;
-                case N_CALL: kind = "call"; break;
-                case N_FIELD: kind = "field"; break;
-                case N_INDEX: kind = "subscript"; break;
-                case N_CAST: kind = "cast"; break;
-                case N_RET: kind = "return"; break;
-                case N_GOTO: kind = "goto"; break;
-                case N_ASSIGN: kind = "assignment"; break;
-                default: continue;
-            }
+            if (k == N_IF) kind = "if";
+            else if (k == N_SWITCH) kind = "switch";
+            else if (k == N_MATCH) kind = "match";
+            else if (k == N_FOR) kind = "for";
+            else if (k == N_WHILE) kind = "while";
+            else if (k == N_CALL) kind = "call";
+            else if (k == N_FIELD) kind = "field";
+            else if (k == N_INDEX) kind = "subscript";
+            else if (k == N_CAST) kind = "cast";
+            else if (k == N_RET) kind = "return";
+            else if (k == N_GOTO) kind = "goto";
+            else if (k == N_ASSIGN) kind = "assignment";
+            else continue;
             if (!first) fputc(',', em->env.out);
             first = 0;
             fprintf(em->env.out, "{\"id\":\"%d\",\"kind\":\"%s\",\"file\":\"", li, kind);
@@ -179,14 +176,10 @@ impl EmitHeaderNs {
                 else fputc(*ps, em->env.out);
             }
             fprintf(em->env.out, "\",\"line\":%d,\"children\":[", n->line);
-            kids[0] = n->a; kids[1] = n->b; kids[2] = n->c; kids[3] = n->d;
-            nk = 0;
-            for (kk = 0; kk < 4; kk++) {
-                if (kids[kk] <= 0) continue;
-                if (nk) fputc(',', em->env.out);
-                fprintf(em->env.out, "\"%d\"", kids[kk]);
-                nk++;
-            }
+            if (n->a > 0) fprintf(em->env.out, "\"%d\"", n->a);
+            if (n->b > 0) { if (n->a > 0) fputc(',', em->env.out); fprintf(em->env.out, "\"%d\"", n->b); }
+            if (n->c > 0) { if (n->a > 0 || n->b > 0) fputc(',', em->env.out); fprintf(em->env.out, "\"%d\"", n->c); }
+            if (n->d > 0) { if (n->a > 0 || n->b > 0 || n->c > 0) fputc(',', em->env.out); fprintf(em->env.out, "\"%d\"", n->d); }
             fputs("]}", em->env.out);
         }
         return 0;
