@@ -17,7 +17,7 @@
 test/unit/test_helpers.c
 ```
 
-[test/README.md](test/README.md) 明确说 `unit/` 是 L0 历史夹具，**不再进 gate 1**。  
+[test/README.md](../../test/README.md) 明确说 `unit/` 是 L0 历史夹具，**不再进 gate 1**。  
 所以如果“单元测试”只按目录理解，实际可评审内容很少。
 
 本计划建议把“单元测试”理解为：
