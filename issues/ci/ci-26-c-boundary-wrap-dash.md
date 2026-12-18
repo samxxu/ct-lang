@@ -67,3 +67,7 @@ CI run `50216032574` 的 macos-clang 在 governance gates 步骤红。根因不�
 重钉为相对形态。验收：同一编译器对相对/绝对输入产出逐字节一致；
 `check-goldens-ast` 33/33、`check-emit-goldens` 4/4；种子重签 + check-seed
 两轮逐字节；GCC 容器 check-warnings 774 ok/0 failed。
+
+**D-45 第二尾巴（ci.yml L193）**：macos-clang 的 `bash test/gates/sh193_g1_negative.sh`
+缺 `<repo-root>` 参数，脚本 `${1:?usage}` 直接失败。改为传 `$GITHUB_WORKSPACE`；
+本地无参 rc=1、带 root rc=0 验证。
