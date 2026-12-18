@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from audit_feature_rules import apply as apply_features, validate as validate_rules  # noqa: E402
 from audit_function_groups import apply as group_functions, check as check_groups  # noqa: E402
 from audit_node_links import apply as link_nodes, check as check_node_links  # noqa: E402
+from audit_annotations import apply as annotate, check as check_annotations  # noqa: E402
 
 
 def units(root, repo):
@@ -129,7 +130,8 @@ def main():
         data = apply_features(data)
         data = group_functions(data)
         data = link_nodes(data)
-        errs = check_groups(data) + check_node_links(data)
+        data = annotate(data, ROOT)
+        errs = check_groups(data) + check_node_links(data) + check_annotations(data)
         if errs:
             for e in errs:
                 sys.stderr.write("ct audit: function grouping: %s\n" % e)
