@@ -110,6 +110,28 @@ assert any(m.get("target") and m.get("name") for m in methods), methods[:2]
 traits = [t for u in d["units"] for t in u["types"] if t["kind"] == "trait"]
 assert traits, "no trait types"
 assert any(t.get("methods") for t in traits), "no trait methods"
+# D-46 route C: features are filled by the audit layer, traceable to a rule name
+# and a fact selector; manual rows are inferred:false and carry no guess.
+feats = d["features"]
+assert len(feats) == 57, len(feats)
+assert d["coverage"]["missing"] == [], d["coverage"]["missing"]
+assert all(isinstance(v["count"], int) and isinstance(v["units"], int)
+           for v in feats.values()), feats
+assert all(v.get("rule") and isinstance(v.get("inferred"), bool)
+           for v in feats.values()), feats
+fact = [v for v in feats.values() if v["inferred"]]
+manual = [v for v in feats.values() if not v["inferred"]]
+assert len(fact) >= 10 and manual, (len(fact), len(manual))
+switch = sum(1 for u in d["units"] for n in u["nodes"] if n["kind"] == "switch")
+static = sum(1 for u in d["units"] for l in u["locals"] if l.get("static"))
+pubm = sum(1 for u in d["units"] for f in u["functions"]
+           if f.get("kind") == "method" and f.get("visibility") == "pub")
+goto = sum(1 for u in d["units"] for n in u["nodes"] if n["kind"] == "goto")
+assert feats["F-35"]["count"] == switch, (feats["F-35"], switch)
+assert feats["F-38"]["count"] == static, (feats["F-38"], static)
+assert feats["F-18"]["count"] == pubm, (feats["F-18"], pubm)
+assert feats["F-36"]["count"] == goto, (feats["F-36"], goto)
+assert all(v["count"] == 0 and v["units"] == 0 for v in manual)
 PY
     then ok "wrapper: all source units in one document"; else bad "wrapper coverage"; fi
 else
@@ -124,6 +146,51 @@ elif [ -s "$work/empty.json" ]; then
     bad "an empty source root produced bytes on stdout"
 else
     ok "an empty source root: rc=1, empty stdout"
+fi
+
+# D-46 route C gates (a)/(b): the rule table is coherent with the register /
+# coverage / capability map, and every inferred rule has a fixture anchor that
+# actually carries the syntax/construct it counts.
+if python3 "$root/tools/audit_feature_rules.py" --check >"$work/rules.log" 2>&1; then
+    ok "feature rule table: $(cat "$work/rules.log")"
+else
+    bad "feature rule table coherence: $(tail -2 "$work/rules.log")"
+fi
+
+if python3 - "$root" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+rows = [l.rstrip("\n").split("\t") for l in open(
+    os.path.join(root, "tools/audit_feature_rules.tsv"), encoding="utf-8")][1:]
+inferred = [r for r in rows if r[3] == "true"]
+assert len(inferred) >= 10, len(inferred)
+classes = {r[4] for r in inferred}
+assert {"syntax", "semantic"} <= classes, classes
+hits = 0
+for r in inferred:
+    fid, anchor, signal = r[0], r[6], r[7]
+    path = os.path.join(root, anchor)
+    assert os.path.exists(path), (fid, anchor)
+    files = []
+    if os.path.isdir(path):
+        for dp, _dn, fn in os.walk(path):
+            files += [os.path.join(dp, f) for f in fn
+                      if f.endswith((".ct", ".h.ct", ".sh"))]
+    else:
+        files = [path]
+    rx = re.compile(signal)
+    if any(rx.search(open(f, encoding="utf-8", errors="ignore").read())
+           for f in files):
+        hits += 1
+    else:
+        raise AssertionError("anchor carries no %r signal: %s (%s)"
+                             % (signal, fid, anchor))
+assert hits == len(inferred), (hits, len(inferred))
+PY
+then
+    ok "feature anchors: >=10 inferred F-IDs reconcile with their fixture anchors"
+else
+    bad "feature anchors do not reconcile with the coverage fixtures"
 fi
 
 # D-070 section 3 on the full tree: the selected kinds actually appear.

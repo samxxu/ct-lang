@@ -4,8 +4,13 @@
 This is the CLI shell around the compiler path: it finds every `.ct` / `.h.ct`
 unit under `selfhost/ct-ast` (not the `.m.ct` mapping units), passes them all to
 one `ct build --emit-c --emit-model-all`, and prints the resulting JSON only
-after it parses.  It does not parse source and does not merge facts; the
-document is exactly what the compiler wrote.
+after it parses.
+
+D-46 route C: the compiler is the facts layer (units/types/functions/nodes/
+calls/globals/locals); this wrapper is the interpretation layer and fills
+`features` from `tools/audit_feature_rules.tsv` (rule -> F-ID counts over
+those facts).  The wrapper does not parse source and the compiler performs no
+judgement; `coverage.missing` loses `features` once the rule table supplies it.
 
 The separate `--emit-model-all` input list is needed because the compiler only
 records the units loaded by a build; the 4 orphan `.h.ct` files are therefore
@@ -25,6 +30,8 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from audit_feature_rules import apply as apply_features, validate as validate_rules  # noqa: E402
 
 
 def units(root, repo):
@@ -112,6 +119,12 @@ def main():
         if data.get("schema") != "ct-audit/v1" or not isinstance(data.get("units"), list):
             sys.stderr.write("ct audit: unexpected document shape\n")
             return 1
+        errs = validate_rules()
+        if errs:
+            for e in errs:
+                sys.stderr.write("ct audit: feature rule table: %s\n" % e)
+            return 1
+        data = apply_features(data)
         json.dump(data, sys.stdout, indent=2)
         sys.stdout.write("\n")
         return 0

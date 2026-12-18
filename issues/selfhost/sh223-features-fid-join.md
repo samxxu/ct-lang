@@ -60,3 +60,31 @@
 4. D-070 §2 补语义注记（计数由审计层产出，编译器只供事实）。
 
 裁定：REV（`review-p42` 席位）。三验收门过 → 本卡 verified。
+
+## 处置（DEV，2026-12-18，路线 C）
+
+按 D-46（采路线 C）实现审计层规则匹配：
+- 新增 `tools/audit_feature_rules.tsv`（57 F-ID；**13 条 `R_*` 事实规则 + 44 条
+  `manual`**；逐行带 `fact` / `anchor` / `anchor_signal` / `capability` / `note`；
+  与 `ct-feature-audit-register.md`、`feature-audit-coverage.tsv`、
+  `capability-fid-map.tsv` 对齐）；
+- 新增 `tools/audit_feature_rules.py`：从编译器事实计算 features；`manual` 行
+  一律 `inferred:false` 且 count/units=0（不硬凑）；`tools/ct_audit_all.py`
+  接入：填 `features`、清空 `coverage.missing`（原编译器事实层仍列
+  `missing:["features"]`，产出分两层已写入 `coverage.note`）；
+- 三验收门对应证据：
+  - (a) `python3 tools/audit_feature_rules.py --check` →
+    `OK (57 F-IDs, 13 inferred facts, 44 manual)`（对齐三份台账 + capability map）；
+  - (b) 13 条 inferred 规则的 `anchor` 与 `feature-audit-coverage.tsv` 的第一个
+    夹具锚点逐一对上且锚点源内确有对应语法信号（`test/audit/ct_audit_all.sh`
+    的 "feature anchors" 断言；语法型 8 + 语义型 5，≥10 覆盖）；
+  - (c) wrapper 输出 `coverage.missing == []`、features 57 项、计数抽查
+    （F-35 switch / F-38 static local / F-18 pub method / F-36 goto 与 facts 完全相等）。
+- 全树实测例子：F-02=3130/115 units、F-15=34/15、F-18=2872/111、
+  F-35=46/8、F-36=279/17、F-38=23/14、F-39=79/10、F-44=2286/111；
+  F-05=0（selfhost 类型事实中没有 String/Str 记号，不是漏计）。
+- 验证：`sh test/audit/ct_audit_all.sh <ct>` → **7 passed, 0 failed**；
+  `docs` / `type-cap` / `libc` / `g0` / `g1` / `g6` / `g8` 绿。
+
+边界（如实）：44 条 manual 是既有 facts 不足的显式登记（规则表 `note` 逐条写明
+为什么）；D-46 允许的 B 回退（注解原文导出）未启用。待 REV 复核（status 保持 open）。
