@@ -56,6 +56,22 @@ def apply(data):
                 owner.setdefault("calls", []).append(
                     {"callee": call.get("callee"), "line": call.get("line")})
         ordered = sorted(funcs, key=lambda f: f.get("line") or 0)
+        for fn in funcs:
+            if not fn.get("kind"):
+                fn["kind"] = "free"
+            fn.setdefault("has_goto", False)
+        for node in unit.get("nodes") or []:
+            if node.get("kind") != "goto":
+                continue
+            owner = None
+            nline = node.get("line") or 0
+            for fn in ordered:
+                if (fn.get("line") or 0) <= nline:
+                    owner = fn
+                else:
+                    break
+            if owner is not None:
+                owner["has_goto"] = True
         for local in unit.get("locals") or []:
             owner = None
             lline = local.get("line") or 0
@@ -95,6 +111,12 @@ def check(data):
         for fn in funcs:
             if not fn.get("cname"):
                 errs.append("%s: function %r has no cname"
+                            % (unit.get("path"), fn.get("name")))
+            if not fn.get("kind"):
+                errs.append("%s: function %r has no kind"
+                            % (unit.get("path"), fn.get("name")))
+            if not isinstance(fn.get("has_goto"), bool):
+                errs.append("%s: function %r has no has_goto"
                             % (unit.get("path"), fn.get("name")))
     return errs
 
