@@ -30,7 +30,8 @@ assert d["schema_version"] == 0, d.get("schema_version")
 assert d["draft"] is True
 assert d["features"] == {}, d.get("features")
 missing = set(d["coverage"]["missing"])
-assert {"nodes", "features"} <= missing, missing
+assert {"features"} <= missing, missing
+assert "nodes" not in missing, "nodes is implemented now"
 assert "globals" not in missing, missing
 assert "calls" not in missing, missing
 assert "locals" not in missing, missing
@@ -94,6 +95,15 @@ assert all(l.get("name") for l in locs), locs[:2]
 adts = [t for u in d["units"] for t in u["types"] if t["kind"] == "adt"]
 assert adts, "no ADT types"
 assert any(a.get("variants") for a in adts), "ADT without variants"
+# `nodes` is per-unit: the tiny NodeRef root may have none, so the shape is the
+# assertion here; kind coverage is proven on the full tree in a later section.
+assert all("nodes" in u and isinstance(u["nodes"], list) for u in d["units"])
+nodes = [n for u in d["units"] for n in u["nodes"]]
+allowed = {"if", "switch", "match", "for", "while", "call", "field",
+           "subscript", "cast", "return", "goto", "assignment"}
+assert all(n.get("kind") in allowed for n in nodes), sorted({n["kind"] for n in nodes})
+assert all(n.get("file") and isinstance(n.get("line"), int) for n in nodes), nodes[:1]
+assert all(isinstance(n.get("children"), list) for n in nodes), nodes[:1]
 methods = [f for u in d["units"] for f in u["functions"] if f.get("kind") == "method"]
 assert methods, "no method functions"
 assert any(m.get("target") and m.get("name") for m in methods), methods[:2]
@@ -114,6 +124,25 @@ elif [ -s "$work/empty.json" ]; then
     bad "an empty source root produced bytes on stdout"
 else
     ok "an empty source root: rc=1, empty stdout"
+fi
+
+# D-070 section 3 on the full tree: the selected kinds actually appear.
+mkdir -p "$work/o2"
+cat > "$work/kinds.py" <<'KPY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+kinds = {n["kind"] for u in d["units"] for n in u["nodes"]}
+need = {"if", "switch", "for", "call", "return", "assignment"}
+missing = need - kinds
+assert not missing, sorted(missing)
+KPY
+if CT_CORE_DIR="$root/lib/core" TMPDIR="$work" "$ct" build --emit-c \
+    --emit-model-all "$work/b.json" -o "$work/o2" -I selfhost/ct-ast \
+    --ns-root selfhost/ct-ast selfhost/ct-ast/main.ct >"$work/build2.log" 2>&1 \
+   && python3 "$work/kinds.py" "$work/b.json"; then
+    ok "the full tree emits the D-070 node kinds"
+else
+    bad "the full-tree node kinds are incomplete ($(tail -2 "$work/build2.log"))"
 fi
 
 echo "ct_audit_all: $pass passed, $fail failed"

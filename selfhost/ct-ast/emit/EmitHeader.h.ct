@@ -57,6 +57,20 @@ import lir::LModuleTypes::LSpellRow as LSpellRow;
 #define N_IMPL    33
 #define N_ENUM    45
 #define N_UNION   48
+/* D-070 section 3: the node kinds a rule can reason about; the AST's own
+   numbers (Emitter.h.ct). A unit's `nodes[]` keeps only these. */
+#define N_RET     5
+#define N_CALL    7
+#define N_ASSIGN  13
+#define N_IF      14
+#define N_WHILE   15
+#define N_FOR     16
+#define N_FIELD   23
+#define N_INDEX   26
+#define N_CAST    35
+#define N_SWITCH  42
+#define N_GOTO    50
+#define N_MATCH   78
 /* S8 closeout: map / model plan row kinds (mirror of backend/lir/LModule.h.ct). */
 #define LMP_TRAIT          1
 #define LMP_TRAIT_M        2
@@ -118,6 +132,65 @@ pub struct EmitHeaderNs {
 }
 
 impl EmitHeaderNs {
+
+/* D-070 section 3: the selected structural nodes of one unit. An AST node
+   carries a kind, a line and ordered children (`a`/`b`/`c`/`d`); the rule set
+   needs if/switch/match/loop/call/field/index/cast/return/goto/assignment.
+   Columns and end positions are not recorded per node, so this is a line-only
+   span; `coverage.note` says so. */
+    pub static int emit_nodes_for_unit( struct Emitter *em, struct Unit *un, const char *upath)
+    {
+        int li;
+        int first = 1;
+
+        if (un->node_start < 0) return 0;
+        for (li = un->node_start; li < un->node_end; li++) {
+            struct Node *n = em->env.arena->node(li);
+            const char *kind = "";
+            int k, kk, nk;
+            int kids[4];
+            const char *ps;
+
+            if (!n) continue;
+            k = n->kind;
+            switch (k) {
+                case N_IF: kind = "if"; break;
+                case N_SWITCH: kind = "switch"; break;
+                case N_MATCH: kind = "match"; break;
+                case N_FOR: kind = "for"; break;
+                case N_WHILE: kind = "while"; break;
+                case N_CALL: kind = "call"; break;
+                case N_FIELD: kind = "field"; break;
+                case N_INDEX: kind = "subscript"; break;
+                case N_CAST: kind = "cast"; break;
+                case N_RET: kind = "return"; break;
+                case N_GOTO: kind = "goto"; break;
+                case N_ASSIGN: kind = "assignment"; break;
+                default: continue;
+            }
+            if (!first) fputc(',', em->env.out);
+            first = 0;
+            fprintf(em->env.out, "{\"id\":\"%d\",\"kind\":\"%s\",\"file\":\"", li, kind);
+            for (ps = upath; ps && *ps; ps++) {
+                if (*ps == '"' || *ps == '\\') { fputc('\\', em->env.out); fputc(*ps, em->env.out); }
+                else if (*ps == '\n') fputs("\\n", em->env.out);
+                else if (*ps == '\t') fputs("\\t", em->env.out);
+                else if ((unsigned char)*ps < 0x20) fputc('?', em->env.out);
+                else fputc(*ps, em->env.out);
+            }
+            fprintf(em->env.out, "\",\"line\":%d,\"children\":[", n->line);
+            kids[0] = n->a; kids[1] = n->b; kids[2] = n->c; kids[3] = n->d;
+            nk = 0;
+            for (kk = 0; kk < 4; kk++) {
+                if (kids[kk] <= 0) continue;
+                if (nk) fputc(',', em->env.out);
+                fprintf(em->env.out, "\"%d\"", kids[kk]);
+                nk++;
+            }
+            fputs("]}", em->env.out);
+        }
+        return 0;
+    }
     pub static struct LSpellRow * param_row(int funrow, int k)
     {
     int nr = lir::LModule::lmod_spell_count(), i, got = 0;
@@ -522,8 +595,8 @@ pub int write_model( const char *dest, int prog){
             fputs("{\n  \"schema\": \"ct-audit/v1\",\n  \"schema_version\": 0,\n", f);
             fputs("  \"draft\": true,\n  \"compiler\": \"ct v", f);
             self->emit_json_str( f, self->env.version);
-            fputs("\",\n  \"coverage\": {\"missing\": [\"nodes\", \"features\"],\n", f);
-            fputs("    \"note\": \"S1a/S1b draft: units; types=struct/union/enum/trait(+trait methods); functions=free; calls/locals/globals are unit-level; features empty means the F-ID join is not implemented (not 'unused')\"},\n", f);
+            fputs("\",\n  \"coverage\": {\"missing\": [\"features\"],\n", f);
+            fputs("    \"note\": \"S1a/S1b draft: units; types=struct/union/enum/trait(+trait methods); functions=free+impl methods; nodes=selected structural nodes (line-only span, D-070 section 3); calls/locals/globals are unit-level; features empty means the F-ID join is not implemented (not 'unused')\"},\n", f);
             fputs("  \"features\": {},\n", f);
             fputs("  \"units\": [", f);
             upfirst = 1;
@@ -599,6 +672,8 @@ pub int write_model( const char *dest, int prog){
                         fputs("}", f);
                     }
                 }
+                fputs("],\n    \"nodes\": [", f);
+                EmitHeaderNs::emit_nodes_for_unit( (struct Emitter *)self, un, upath);
                 fputs("],\n    \"types\": [", f);
                 first = 1;
                 for (i = 0; i < nrows; i++) {

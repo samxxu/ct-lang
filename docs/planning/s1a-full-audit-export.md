@@ -16,7 +16,7 @@
 ```json
 {"schema":"ct-audit/v1","schema_version":0,"draft":true,
  "compiler":"ct v1.8.2",
- "coverage":{"missing":["nodes","features"]},
+ "coverage":{"missing":["features"]},
  "features":{},
  "units":[]}
 ```
@@ -33,6 +33,10 @@
   trait 声明（`visibility`、`line`、`methods[]`：name/kind/returns/params）+
   ADT（`full`、`variants[]`：name/line/payload[{name,type}]）；不含
   trait/ADT 泛型实例（`tmpl >= 0`）；
+- `nodes`：D-070 §3 的选中结构节点（if/switch/match/for/while/call/field/
+  subscript/cast/return/goto/assignment）：`id`（AST 节点序号）/`kind`/
+  `file`/`line`/`children[]`。**已知缺口**：AST 节点只记 `line`，没有列号与
+  结束位置，因此 `span` 是 line-only（D-070 的 end_line/end_col 待 Arena 扩展）；
 - `features`：`{}`（显式空；F-ID join 未实现，**空不等于未使用**；见
   `battle/s1a-core-fields` 裁定）；
 - `functions`：自由函数（name/cname/visibility/returns/file/line/params[].type）
@@ -56,7 +60,7 @@
 
 ## 已知缺口（S1b / 后续 minor）
 
-- `nodes` / `features`（F-ID 计数/annotation 机制）：S1b 补；
+- `features`（F-ID 计数/annotation 机制）：S1b 补；`nodes` 已由 S1b 交付（见下）。
   `imports`、`globals`、`calls`、`locals`（单元级）已进入 S1b 前四批；
 - `types`：struct / union / enum + trait（含 trait 方法）+ ADT（含 variants/payload）；
   **inherent 方法与 trait/ADT 泛型实例** 尚未导出（按 `battle/s1a-core-fields`
