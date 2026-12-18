@@ -136,3 +136,7 @@ error: failed to push some refs to '/tmp/hookproof-origin.git'
 ```
 
 结论：hook 从「已安装」升级为「已实测能拦下 runner 口径不通过的树」。
+| 坏树 + `git push --no-verify` | 绕过 | `rc=0`，`* [new branch] HEAD -> probe` |
+
+（前两次尝试用 `--depth 1` 克隆，在 hook 之外的 `shallow update not allowed`
+处被远端拒绝，测不到 bypass；改用完整克隆后三档全部成立。）
