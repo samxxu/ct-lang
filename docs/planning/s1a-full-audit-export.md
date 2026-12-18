@@ -51,17 +51,17 @@
   + impl 方法（kind=method，target/trait/visibility/returns/file/line/
   params[].{name,type}）；函数级字段详见下方。
 
-## 全量跑法的实测（2026-12-18，`.temp/k2/ct`）
+## 全量跑法的实测（2026-12-19，行号修复后的编译器）
 
 - 单传 `main.ct`：**127** 个已加载单元（不包含 4 个未被 main 导入的 `.h.ct`）；
-- `tools/ct_audit_all.py --json`：**131/131 单元**，**708 types（含 181 trait）、
-  182 functions**；
+- `tools/ct_audit_all.py --json`：**131/131 单元**，**713 types（含 181 trait）、
+  3131 functions、6395 params、73719 nodes、1019 calls、12237 locals**；
   4 个孤立单元（NodeRef、Limits、SourceFile、LineIndex）也在内；
 - 为什么不能把 131 个都当根：导入单元会被重复解析（`duplicate struct 'LexerNs'`）；
   包装器只传 main + 未被导入的根（NodeRef、SourceFile、Limits），LineIndex 由
   SourceFile 的 import 带入；
-- 全量耗时：约 **47.8s**（trait 加入前的实测 `real 0m47.800s`；trait 写 JSON 是
-  常数级开销）——**远未达到 D-069 的 <5s**；
+- 全量耗时：约 **49.9s**（`real 0m49.887s`，2026-12-19 复测；旧基线 47.8s）
+  ——**远未达到 D-069 的 <5s**；
   这是 S1a 的性能基线，S1 报告必须如实记录并给优化项；
 - 失败面：不存在的输入 → 非零退出，且**不写入 audit 文档**（`ct_audit_all.sh`
   的第二个用例）。
@@ -87,13 +87,14 @@
   尚无编译器内的 `ct audit` 子命令；
 - 44/57 个 F-ID 在既有 facts 下可靠推断不足，按 D-46 降级 manual（规则表逐条
   注明原因）；不是空实现，是**不硬凑**的显式边界；
-- 性能：47.8s vs D-069 的 <5s。
+- 性能：49.9s vs D-069 的 <5s。
 
 ## 回归
 
 - `sh test/audit/ct_audit.sh <ct>`：3/3（普通 `--emit-model` 行为不变）；
-- `sh test/audit/ct_audit_all.sh <ct>`：4/4（draft schema、缺输入不写半截、
-  包装器 131/131 单元覆盖、空源根不输出）；
+- `sh test/audit/ct_audit_all.sh <ct>`：8/8（draft schema、缺输入不写半截、
+  包装器 131/131 单元覆盖、空源根不输出、feature 规则/锚点、节点 kind、
+  S1b 字段负例）；
 - `check-seed`：128 .c + 130 .h，两轮逐字节；
 - AST goldens 33/33、emit goldens 4/4、codegen quality OK。
 
