@@ -87,6 +87,9 @@ struct Str {
     const char * ptr;
     int len;
 };
+/* Map key allocation/release sits in impl methods emitted before the top-level
+   helper; declare the helper at the top of this unit's C as well. */
+void ct_str_live_add(int delta);
 struct StrHdr {
     int refs;
     int aux;
@@ -438,7 +441,7 @@ struct Str ct_str_view(const char *, int);
 struct Str ct_str_slice(struct Str, int, int);
 int ct_str_compare(struct Str, struct Str);
 int ct_str_live_count(void);
-static __attribute__((unused)) void ct_str_live_add(int);
+void ct_str_live_add(int);
 struct String ct_str_alloc(const char *, int);
 static __attribute__((unused)) struct Result_int_Str ct_parse(int);
 static __attribute__((unused)) struct Result_long_Str ct_twice(int);
@@ -952,6 +955,9 @@ int ct_String_byte_index_of_from(struct String *self, struct Str needle, int fro
     struct String *_self = self;
     int i;
     int j;
+    if (((needle.len < 0) || (needle.ptr == 0)))     {
+        return (-1);
+    }
     if (from < 0)     {
         from = 0;
     }
@@ -1644,7 +1650,7 @@ int ct_str_compare(struct Str a, struct Str b) {
 int ct_str_live_count(void) {
     return _ct_atomic_load_int((&ct_str_live));
 }
-static __attribute__((unused)) void ct_str_live_add(int delta) {
+void ct_str_live_add(int delta) {
     int old = _ct_atomic_load_int((&ct_str_live));
     while ((!_ct_atomic_cas_int((&ct_str_live), (&old), (old + delta))))     {
     }

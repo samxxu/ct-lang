@@ -9,6 +9,7 @@
 #include "Str.shim.h"
 #line 1 "lib/core/String.h.ct"
 #define _Atomic(T) T
+#line 50 "/Users/samxx/dsh-ws/ct-lang/lib/core/String.h.ct"
 struct Buf;
 struct Str;
 struct StrHdr;
@@ -17,9 +18,9 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 extern void ct_String_Drop_drop(void *self);
-static struct { struct StrHdr h; char d[sizeof("golden")]; } ct_str_lit_8693 __attribute__((unused)) = { { -1, 0 }, "golden" };
+static struct { struct StrHdr h; char d[sizeof("golden")]; } ct_str_lit_8753 __attribute__((unused)) = { { -1, 0 }, "golden" };
 
-static __attribute__((unused)) void ct_str_live_add(int);
+void ct_str_live_add(int delta);
 
 int ct_String_len(struct String *);
 
@@ -78,7 +79,7 @@ void ct_String_release(struct String *self) {
     _self->len = 0;
 }
 
-static __attribute__((unused)) void ct_str_live_add(int delta) {
+void ct_str_live_add(int delta) {
     int old = _ct_atomic_load_int((&ct_str_live));
     while ((!_ct_atomic_cas_int((&ct_str_live), (&old), (old + delta))))     {
     }

@@ -33,7 +33,7 @@ struct String {
 void ct_String_Drop_drop(void *);
 int ct_String_len(struct String *);
 void ct_String_release(struct String *);
-static struct { struct StrHdr h; char d[sizeof("golden")]; } ct_str_lit_8693 __attribute__((unused)) = { { -1, 0 }, "golden" };
+static struct { struct StrHdr h; char d[sizeof("golden")]; } ct_str_lit_8753 __attribute__((unused)) = { { -1, 0 }, "golden" };
 static __attribute__((unused)) int ct_twice(int);
 int main(void);
 #define _Atomic(T) T
@@ -43,7 +43,7 @@ static __attribute__((unused)) int ct_twice(int n) {
 }
 /* test/goldens/ast/sh130/emit.ct:8 */
 int main(void) {
-    struct String s = ((struct String){ (char *)ct_str_lit_8693.d, (int)(sizeof(ct_str_lit_8693.d) - 1) });
+    struct String s = ((struct String){ (char *)ct_str_lit_8753.d, (int)(sizeof(ct_str_lit_8753.d) - 1) });
     printf("%d %d\n", ct_twice(21), ct_String_len(&s));
     int _ct_retval7 = 0;
     ct_String_release(&s);
@@ -52,7 +52,7 @@ int main(void) {
 
 /* ---- ct runtime (lib/core) ---- */
 
-static __attribute__((unused)) void ct_str_live_add(int);
+void ct_str_live_add(int);
 
 static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {
     return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);
@@ -107,7 +107,7 @@ void ct_String_release(struct String *self) {
     _self->len = 0;
 }
 
-static __attribute__((unused)) void ct_str_live_add(int delta) {
+void ct_str_live_add(int delta) {
     int old = _ct_atomic_load_int((&ct_str_live));
     while ((!_ct_atomic_cas_int((&ct_str_live), (&old), (old + delta))))     {
     }

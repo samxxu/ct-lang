@@ -93,6 +93,9 @@ struct Str {
     const char * ptr;
     int len;
 };
+/* Map key allocation/release sits in impl methods emitted before the top-level
+   helper; declare the helper at the top of this unit's C as well. */
+void ct_str_live_add(int delta);
 struct StrHdr {
     int refs;
     int aux;
@@ -110,12 +113,12 @@ struct String ct_String_retain(struct String *);
 void ct_String_release(struct String *);
 
 /* PH-80: immortal String literal headers */
-static struct { struct StrHdr h; char d[sizeof("Tom")]; } ct_str_lit_7840 __attribute__((unused)) = { { -1, 0 }, "Tom" };
-static struct { struct StrHdr h; char d[sizeof("Jerry")]; } ct_str_lit_7843 __attribute__((unused)) = { { -1, 0 }, "Jerry" };
+static struct { struct StrHdr h; char d[sizeof("Tom")]; } ct_str_lit_7900 __attribute__((unused)) = { { -1, 0 }, "Tom" };
+static struct { struct StrHdr h; char d[sizeof("Jerry")]; } ct_str_lit_7903 __attribute__((unused)) = { { -1, 0 }, "Jerry" };
 
 struct Str ct_str_view(const char *, int);
 
-static __attribute__((unused)) void ct_str_live_add(int);
+void ct_str_live_add(int);
 
 static __attribute__((unused)) struct Person ct_person(struct String, int);
 int main(void);
@@ -203,7 +206,7 @@ struct Str ct_str_view(const char * p, int len) {
     return v;
 }
 
-static __attribute__((unused)) void ct_str_live_add(int delta) {
+void ct_str_live_add(int delta) {
     int old = _ct_atomic_load_int((&ct_str_live));
     while ((!_ct_atomic_cas_int((&ct_str_live), (&old), (old + delta))))     {
     }
@@ -217,8 +220,8 @@ static __attribute__((unused)) struct Person ct_person(struct String name, int a
     return _ct_retval7;
 }
 int main(void) {
-    struct Person p = ct_person(((struct String){ (char *)ct_str_lit_7840.d, (int)(sizeof(ct_str_lit_7840.d) - 1) }), 36);
-    struct String jerry = ((struct String){ (char *)ct_str_lit_7843.d, (int)(sizeof(ct_str_lit_7843.d) - 1) });
+    struct Person p = ct_person(((struct String){ (char *)ct_str_lit_7900.d, (int)(sizeof(ct_str_lit_7900.d) - 1) }), 36);
+    struct String jerry = ((struct String){ (char *)ct_str_lit_7903.d, (int)(sizeof(ct_str_lit_7903.d) - 1) });
     p.__greeter_vptr->greet(&p);
     p.__greeter_vptr->greet_name(&p, jerry);
     int _ct_retval8 = 0;

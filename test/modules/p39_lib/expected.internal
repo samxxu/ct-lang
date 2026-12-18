@@ -88,6 +88,7 @@ ct_str_alloc
 ct_str_cp_count
 ct_str_cp_off
 ct_str_decode
+ct_str_live_add
 ct_str_live_count
 ct_str_seq_len
 ct_str_view

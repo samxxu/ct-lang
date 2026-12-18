@@ -83,6 +83,9 @@ struct Str {
     const char * ptr;
     int len;
 };
+/* Map key allocation/release sits in impl methods emitted before the top-level
+   helper; declare the helper at the top of this unit's C as well. */
+void ct_str_live_add(int delta);
 struct StrHdr {
     int refs;
     int aux;
@@ -126,14 +129,14 @@ static __attribute__((unused)) void ct_Msg_release(struct Msg *self) {
 }
 
 /* PH-80: immortal String literal headers */
-static struct { struct StrHdr h; char d[sizeof("hi")]; } ct_str_lit_7797 __attribute__((unused)) = { { -1, 0 }, "hi" };
+static struct { struct StrHdr h; char d[sizeof("hi")]; } ct_str_lit_7857 __attribute__((unused)) = { { -1, 0 }, "hi" };
 
 static __attribute__((unused)) void ct_str_write(void *, const char *, int, int) __attribute__((unused));
 static __attribute__((unused)) void * ct_str_stdout(void) __attribute__((unused));
 
 struct Str ct_str_view(const char *, int);
 
-static __attribute__((unused)) void ct_str_live_add(int);
+void ct_str_live_add(int);
 
 int main(void);
 
@@ -225,14 +228,14 @@ struct Str ct_str_view(const char * p, int len) {
     return v;
 }
 
-static __attribute__((unused)) void ct_str_live_add(int delta) {
+void ct_str_live_add(int delta) {
     int old = _ct_atomic_load_int((&ct_str_live));
     while ((!_ct_atomic_cas_int((&ct_str_live), (&old), (old + delta))))     {
     }
 }
 
 int main(void) {
-    struct Msg m = ((struct Msg){ .tag = 0, .u = { .Text = { .body = (((struct String){ (char *)ct_str_lit_7797.d, (int)(sizeof(ct_str_lit_7797.d) - 1) })) } } });
+    struct Msg m = ((struct Msg){ .tag = 0, .u = { .Text = { .body = (((struct String){ (char *)ct_str_lit_7857.d, (int)(sizeof(ct_str_lit_7857.d) - 1) })) } } });
     struct Msg _ct_match7 __attribute__((unused)) = (m);
     if (_ct_match7.tag == 0)     {
         struct String body __attribute__((unused)) = ct_String_retain(&_ct_match7.u.Text.body);
