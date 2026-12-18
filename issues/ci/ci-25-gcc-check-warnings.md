@@ -1,0 +1,74 @@
+# CI-25 · ubuntu-gcc check-warnings 两条 GCC 警告 + g7 失败路径不打印 FAIL
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | CI / selfhost / tools |
+| 严重度 | **P1**（ci job 自 12-11 起 0 绿） |
+| 状态 | **open** |
+| 窗口 | **12-18 立即**（D-44，优先于 S1b 续批） |
+| 锚点 | `78643a610`，2026-12-18 |
+| 来源 | D-44（USER："本地测试肯定是要通过的，另外 CI 测试不通过的话也要纠正"） |
+
+## 现象
+
+`ubuntu-gcc` 的 g7 `check-warnings.sh` 在 Linux GCC 12 上 **772 ok, 2 failed**；
+macOS clang 772 ok 全绿（GCC 独有）：
+
+1. `selfhost/ct-ast/grammar/StmtMatch.h.ct` 的字符字面量缓冲
+   `char lit[64]` + `snprintf(lit, sizeof lit, "'%s'", cview)`，
+   `cview[MAX_TEXT]` 最长 160 字节 → `-Wformat-truncation=`；
+2. `test/ast/28_switch`：case 3 有意贯穿到 case 4（语言规范 §4.13 允许），
+   生成 C 无 fallthrough 标记 → GCC `-Wimplicit-fallthrough=`。
+
+`tools/check.sh g7` 失败时只 `tail -25` 日志，可能看不到 `  FAIL  ...` 行
+（CI 日志因此无法定位）。
+
+## 红证
+
+baseline `78643a610`，Podman `gcc:12` 容器：
+
+```console
+$ podman run --rm -v "$PWD":/src -w /src -e CC=gcc gcc:12 bash selfhost/check-warnings.sh
+check-warnings: 772 ok, 2 failed
+  FAIL  ct-ast/StmtMatch.c: generated C warns: ... -Wformat-truncation=
+  FAIL  28_switch: generated C warns: ... warning: this statement may fall through [-Wimplicit-fallthrough=]
+```
+
+## 修复方向
+
+- `StmtMatch.h.ct`：把字面量缓冲扩到 `MAX_TEXT + 8`（或等效安全尺寸）；
+- 发射器：case 末尾在可能贯穿时生成 `/* fallthrough */`（GCC 可识别），
+  不引入 `-Wno-*` 全局豁免；
+- `tools/check.sh` g7：失败路径先打印所有 `  FAIL` 行，再保留 tail；
+- 验收：GCC 容器 check-warnings 774 ok 0 failed；CI 三 job 全绿。
+
+## 处置（DEV，2026-12-18）
+
+- `selfhost/ct-ast/grammar/StmtMatch.h.ct`：`char lit[64]` → `char lit[MAX_TEXT + 8]`
+  （GCC `-Wformat-truncation`：`cview[MAX_TEXT]` 进 64 字节缓冲）；
+- `selfhost/ct-ast/emit/EmitWriters.h.ct` 的 `em_node_case` 与
+  `selfhost/ct-ast/emit/LirPrint.h.ct` 的 `LS_CASE`：case 最后语句不是
+  break/return/continue/goto 时在 case 末尾发 `/* fallthrough */`（规范 §4.13
+  允许 case 贯穿；不引入任何 `-Wno-*`）；
+- `tools/check.sh` g7：失败路径先 `grep -E '^  FAIL'` 再 tail。
+
+红证（baseline `0cc4e736f`，Podman `gcc:12`）：
+```console
+$ podman run --rm -v "$PWD":/src -w /src -e CC=gcc gcc:12 bash selfhost/check-warnings.sh
+check-warnings: 772 ok, 2 failed
+```
+
+绿证（同一容器、修复后，种子已重签）：
+```console
+$ podman run ... gcc:12 bash selfhost/check-warnings.sh
+check-warnings: 774 ok, 0 failed
+```
+
+g7 失败路径负例（归档副本叠加修复后的 `tools/check.sh`，把
+`selfhost/check-warnings.sh` 换为打印 `  FAIL` 的失败脚本）：
+```
+  FAIL  synthetic-check: g7 failure path test
+g7: FAIL: check-warnings.sh is red
+```
+
+版本动作：按 D-43 随 M1 批归置；status 保持 `open`，待 REV 复核。

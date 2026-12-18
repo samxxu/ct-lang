@@ -2230,8 +2230,24 @@ impl LirStmtArmOps for LirStmtArm {
             fputs("\n", w->cursor.out);
             self->p->cond.ind(ind + 1, w->cursor.out);
             fputs(";\n", w->cursor.out);
-            if (s->body_blk > 0)
-                return self->p->st.stmts_only(s->body_blk, ind + 1);
+            if (s->body_blk > 0) {
+                struct Lblock *cb;
+                int falls = 1;
+                if (self->p->st.stmts_only(s->body_blk, ind + 1) != 0) return -1;
+                cb = &w->cursor.l->blocks[s->body_blk - 1];
+                if (cb->term == LT_RETURN || cb->term == LT_GOTO) falls = 0;
+                if (falls && cb->nstmts > 0) {
+                    int lid = cb->stmts[cb->nstmts - 1];
+                    if (lid > 0) {
+                        int lk = w->cursor.l->stmts[lid - 1].kind;
+                        if (lk == LS_JUMP || lk == LS_GOTO) falls = 0;
+                    }
+                }
+                if (falls) {
+                    self->p->cond.ind(ind + 1, w->cursor.out);
+                    fputs("/* fallthrough */\n", w->cursor.out);
+                }
+            }
             return 0;
         case LS_DO:
             self->p->cond.ind(ind, w->cursor.out);

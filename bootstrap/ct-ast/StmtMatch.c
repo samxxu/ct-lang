@@ -986,7 +986,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
     const char * bname;
     const char * gtb;
     char msgbuf[3 * MAX_TEXT];
-    char lit[64];
+    char lit[MAX_TEXT + 8];
     line = ct_lex_TokenStream_line(&_self->e->wire.stream);
     col = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
     kind = _self->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_classify(_self->e->slices.match, type, (&adt), (&si), (&ptr));

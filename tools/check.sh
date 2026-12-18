@@ -130,6 +130,7 @@ g7() {
   local log
   log="$(mktemp "${TMPDIR:-/tmp}/g7warn.XXXXXX")"
   if ! bash "$root/selfhost/check-warnings.sh" >"$log" 2>&1; then
+    grep -E '^  FAIL' "$log" >&2 || true
     tail -25 "$log" >&2
     rm -f "$log"
     fail "check-warnings.sh is red"

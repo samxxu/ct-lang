@@ -7453,11 +7453,21 @@ impl EmitMatchOps for EmitMatch {
            not release the enclosing scope's handles. */
         {
             int sbase = semantics::OwnSession::sb_mark_n(own_host()), lbase = semantics::OwnSession::sb_mark_ln(own_host());
+            int last = -1;
             semantics::OwnBlock::sb_block_push_kind(own_host(), sbase, lbase, 0);
-            for (c = (*ct_host->env.arena->node(n)).a; c >= 0; c = (*ct_host->env.arena->node(c)).next)
+            for (c = (*ct_host->env.arena->node(n)).a; c >= 0; c = (*ct_host->env.arena->node(c)).next) {
+                last = c;
                 if (g_slices.node->emit_node( c, ind + 1) != 0) return -1;
+            }
             own_host()->sb_release_from( sbase, -1, ind + 1);
             semantics::OwnBlock::sb_block_leave_plain(own_host(), sbase, lbase);
+            if (last >= 0) {
+                int lk = (*ct_host->env.arena->node(last)).kind;
+                if (lk != N_BREAK && lk != N_CONT && lk != N_RET && lk != N_GOTO) {
+                    g_slices.expr->emit_indent( ind + 1);
+                    fputs("/* fallthrough */\n", ct_host->env.out);
+                }
+            }
         }
         return 0;
     }

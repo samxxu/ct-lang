@@ -1102,27 +1102,35 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_lir_LmodB
         case LTK_RECV:
             ;
             return "_ct_recv";
+            /* fallthrough */
         case LTK_OPT:
             ;
             return "_ct_opt";
+            /* fallthrough */
         case LTK_RET:
             ;
             return "_ct_retval";
+            /* fallthrough */
         case LTK_SRET:
             ;
             return "_ct_retval";
+            /* fallthrough */
         case LTK_NEW:
             ;
             return "_ct_new";
+            /* fallthrough */
         case LTK_Q:
             ;
             return "_ct_q";
+            /* fallthrough */
         case LTK_MATCH:
             ;
             return "_ct_match";
+            /* fallthrough */
         case LTK_SOLD:
             ;
             return "_ct_sold";
+            /* fallthrough */
         default:
             ;
             return "_ct_tmp";

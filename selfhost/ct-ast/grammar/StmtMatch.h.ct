@@ -1613,7 +1613,7 @@ impl StmtMatchPatternOps for StmtMatchHost {
         const char *bname;
         const char *gtb;
         char msgbuf[3 * MAX_TEXT];
-        char lit[64];
+        char lit[MAX_TEXT + 8];
 
         line = self->e->wire.stream.line();
         col = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;

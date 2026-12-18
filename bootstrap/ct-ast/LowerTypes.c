@@ -680,23 +680,31 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_is_fresh(void *self, int tei
     switch (t->kind)     {
         case TK_CALL:
             ;
+            /* fallthrough */
         case TK_INTRINSIC:
             ;
+            /* fallthrough */
         case TK_STRING_LIT:
             ;
+            /* fallthrough */
         case TK_LITERAL:
             ;
+            /* fallthrough */
         case TK_ADT_CTOR:
             ;
+            /* fallthrough */
         case TK_MATCH_ARM:
             ;
             return 1;
+            /* fallthrough */
         case TK_TRY_EXPR:
             ;
             return 1;
+            /* fallthrough */
         case TK_CAST:
             ;
             return ((t->nkids > 0) ? lwtypes->__lir_lwtypesrec_vptr->lw_ret_is_fresh(lwtypes, t->kids[0]) : 0);
+            /* fallthrough */
         case TK_DEREF:
             ;
             if (t->nkids > 0)             {
@@ -751,13 +759,17 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_unsafe_place(void *self, int
             return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 4 }), 0, 0);
         case TK_NAME_GLOBAL:
             ;
+            /* fallthrough */
         case TK_FIELD:
             ;
+            /* fallthrough */
         case TK_INDEX:
             ;
+            /* fallthrough */
         case TK_DEREF:
             ;
             return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 7 }), 0, 0);
+            /* fallthrough */
         default:
             ;
             return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 0 }), 0, 0);
@@ -2066,15 +2078,20 @@ int ct_lir_LwTypesNs2_lw_tir_is_place(struct tir_Texpr * t) {
     switch (t->kind)     {
         case TK_NAME_LOCAL:
             ;
+            /* fallthrough */
         case TK_NAME_GLOBAL:
             ;
+            /* fallthrough */
         case TK_FIELD:
             ;
+            /* fallthrough */
         case TK_INDEX:
             ;
+            /* fallthrough */
         case TK_DEREF:
             ;
             return 1;
+            /* fallthrough */
         default:
             ;
             return 0;
