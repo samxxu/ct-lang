@@ -111,3 +111,6 @@ linux-verify: OK (2 check(s))
 $ sh test/gates/ci26_gate_count_negative.sh
 OK ci26/gate-count (control green; a spelled count is red and named)
 ```
+
+**根治批 CI 验收**：run `50247190232`（`5ec87c0b1`）三 job 全绿
+（ubuntu-gcc ✅ / macos-clang ✅ / ubuntu-clang-smoke ✅）。
