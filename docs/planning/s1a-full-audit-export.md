@@ -47,9 +47,9 @@
   `rule` / `fact` / `inferred`；`inferred:false` 为 manual，不硬凑。编译器事实层
   原始文档仍列 `missing:["features"]`，消费入口 `tools/ct_audit_all.py` 填充
   `features` 并把 `missing` 清空（`coverage.note` 记两层产出）；
-- `functions`：自由函数（name/cname/visibility/returns/file/line/params[].type）
+- `functions`：自由函数（name/cname/visibility/returns/file/line/params[].{name,type}）
   + impl 方法（kind=method，target/trait/visibility/returns/file/line/
-  params[].{name,type}）。
+  params[].{name,type}）；函数级字段详见下方。
 
 ## 全量跑法的实测（2026-12-18，`.temp/k2/ct`）
 
@@ -79,7 +79,7 @@
   行号列表，13147 个）、`annotations[]`（源码注释里的 `ct-free:` /
   `ct-audit:` 原样截取，129 个函数）、`qualified`（ns::name / Type::method）、
   `body_span`（源码花括号匹配，3085 个定义有体、46 个 prototype 为 null）、
-  `params[].span`（源码签名参数位置，6395 个）、`calls[].span`（1019 个）
+  `params[].name/type/span`（6395 个参数均有名字与源码位置）、`calls[].span`（1019 个）
   与 `calls[].args`（源码实参文本列表）；
   方法补了合成 `cname` 供 caller 匹配；
 - 函数按单元的 `fn_start..fn_end` 区间取；

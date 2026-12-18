@@ -1,7 +1,27 @@
 #!/usr/bin/env python3
 """S1b: source spans for function parameter declarations (D-070)."""
 import os
+import re
 import sys
+
+
+def _param_name(text):
+    t = text.strip()
+    t = re.sub(r"(\[\s*\])+\s*$", "", t).rstrip()
+    if t.endswith("*"):
+        return ""
+    m = re.search(r"\(\s*\*\s*([A-Za-z_]\w*)\s*\)", t)
+    if m:
+        return m.group(1)
+    m = re.search(r"([A-Za-z_]\w*)\s*$", t)
+    if not m:
+        return ""
+    n = m.group(1)
+    if n in ("int", "char", "void", "const", "struct", "union", "enum",
+             "unsigned", "signed", "long", "short", "float", "double",
+             "static", "extern", "register", "volatile", "restrict"):
+        return ""
+    return n
 
 
 def _scan(lines, decl_line):
@@ -118,9 +138,10 @@ def _scan(lines, decl_line):
                     continue
                 if ch not in " \t" and start is None:
                     start = (line + 1, c + 1)
+                if start is not None:
+                    text.append(ch)
                 if ch not in " \t":
                     end = (line + 1, c + 1)
-                    text.append(ch)
                 c += 1
                 continue
             if state == "line":
@@ -171,6 +192,10 @@ def apply(data, root):
                     "end_line": seg[2],
                     "end_col": seg[3],
                 }
+                if not param.get("name"):
+                    name = _param_name(seg[4])
+                    if name:
+                        param["name"] = name
     return data
 
 

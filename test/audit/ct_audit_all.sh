@@ -180,6 +180,9 @@ assert all(isinstance(g.get("span"), dict)
 assert all(isinstance(p.get("span"), dict)
            for u in d["units"] for f in u["functions"]
            for p in f.get("params", []))
+assert all(p.get("name")
+           for u in d["units"] for f in u["functions"]
+           for p in f.get("params", []))
 assert all(isinstance(c.get("span"), dict)
            for u in d["units"] for c in u.get("calls", []))
 assert all(isinstance(c.get("args"), list)
