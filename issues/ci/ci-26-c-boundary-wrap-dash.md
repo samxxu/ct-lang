@@ -71,3 +71,7 @@ CI run `50216032574` 的 macos-clang 在 governance gates 步骤红。根因不�
 **D-45 第二尾巴（ci.yml L193）**：macos-clang 的 `bash test/gates/sh193_g1_negative.sh`
 缺 `<repo-root>` 参数，脚本 `${1:?usage}` 直接失败。改为传 `$GITHUB_WORKSPACE`；
 本地无参 rc=1、带 root rc=0 验证。
+
+**全量门禁（stable_path + ci.yml 修复后）**：`657ce512a` 后
+`selfhost/check-all.sh` → **OK (15 hard gates green)**；GCC 容器
+check-warnings 774 ok/0 failed；goldens 33/33、emit 4/4；seed 两轮逐字节。
