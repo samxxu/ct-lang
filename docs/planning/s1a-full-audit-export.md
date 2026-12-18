@@ -75,9 +75,9 @@
 - `functions` 已含自由函数与 impl 方法，并已按函数归组 `calls`（callee/line）、
   `locals`（name/type/line/dims/static）、`kind`（free/method，static/entry
   未细分）、`has_goto`、`return_type`（返回类型）、`returns[]`（return 节点
-  行号列表，13147 个）与 `annotations[]`（源码注释里的 `ct-free:` /
-  `ct-audit:` 原样截取，107 个函数）；仍缺 `qualified` / `body_span`；方法
-  补了合成 `cname` 供 caller 匹配；
+  行号列表，13147 个）、`annotations[]`（源码注释里的 `ct-free:` /
+  `ct-audit:` 原样截取，107 个函数）与 `qualified`（ns::name / Type::method）；
+  仍缺 `body_span`；方法补了合成 `cname` 供 caller 匹配；
 - 函数按单元的 `fn_start..fn_end` 区间取；
 - 已有 `tools/ct_audit_all.py` 包装层（发现全部单元并传根 + 审计层 features）；
   尚无编译器内的 `ct audit` 子命令；

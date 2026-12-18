@@ -27,6 +27,20 @@ def _target_tail(fn):
     return target
 
 
+def _qualified(fn, namespace):
+    """Source-level qualified name: `ns::name` for a free function and
+    `Type::method` for a method (the fact-layer target carries the unit's
+    namespace prefix; strip it to recover the source type name)."""
+    if fn.get("kind") == "method":
+        target = _target_tail(fn)
+        ns = namespace or ""
+        if ns and target.startswith(ns + "_"):
+            target = target[len(ns) + 1:]
+        return "%s::%s" % (target, fn.get("name") or "")
+    name = fn.get("name") or ""
+    return "%s::%s" % (namespace, name) if namespace else name
+
+
 def _caller_name(fn):
     if fn.get("kind") == "method":
         name = fn.get("name") or ""
@@ -59,6 +73,7 @@ def apply(data):
         for fn in funcs:
             if not fn.get("kind"):
                 fn["kind"] = "free"
+            fn["qualified"] = _qualified(fn, unit.get("namespace") or "")
             fn.setdefault("has_goto", False)
             # D-070 names the return type `return_type` and the return sites
             # `returns[]`; the fact layer used `returns` for the type. Keep the
@@ -126,6 +141,9 @@ def check(data):
                             % (unit.get("path"), fn.get("name")))
             if not isinstance(fn.get("has_goto"), bool):
                 errs.append("%s: function %r has no has_goto"
+                            % (unit.get("path"), fn.get("name")))
+            if not fn.get("qualified"):
+                errs.append("%s: function %r has no qualified"
                             % (unit.get("path"), fn.get("name")))
             if not isinstance(fn.get("return_type"), str):
                 errs.append("%s: function %r has no return_type"
