@@ -1,229 +1,143 @@
-# 单元测试评审计划（2026-12-18）
+# 单元测试评审计划（仅 `.ct` 夹具，2026-12-18 修订）
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | **草案（待用户敲定范围/口径后签字）** |
+| 状态 | **草案（待用户敲定范围/基线/输出后签字）** |
 | 席位 | REVIEW |
-| 基线 | 计划基线 `263a8ff25`（2026-12-18）；实际评审前必须再确认 clean commit |
-| 范围 | `test/**` 的单元/行为测试与测试夹具、runner、gate 接线；不评审硬件真机 |
-| 不改 | 评审阶段不改源码、不改测试夹具、不 bump、不 tag；发现另立 issue |
-| 性质 | 测试质量与测试治理评审，不是编译器功能评审 |
+| 计划基线 | `263a8ff25`（2026-12-18）；实际评审前必须重新确认 clean commit |
+| 范围 | **`.ct` 测试夹具及其配套 expected 文件**；不做 runner/CI/硬件/包管理/安全基础设施的全面审计 |
+| 不改 | 评审阶段不改源码、不改测试、不 bump、不 tag；发现另立 issue |
+| 性质 | 单元测试的语义覆盖、夹具质量、oracle 强度与语料维护评审 |
 
-## 0. 先确认一个事实
+## 0. 先确认范围
 
-本仓库的 **`test/unit/` 只有一个历史文件**：
+本仓库的 `test/unit/` **没有 `.ct` 文件**；它只有一个历史 C 文件：
 
 ```text
 test/unit/test_helpers.c
 ```
 
-[test/README.md](../../test/README.md) 明确说 `unit/` 是 L0 历史夹具，**不再进 gate 1**。  
-所以如果“单元测试”只按目录理解，实际可评审内容很少。
+[test/README.md](../../test/README.md) 明确说它是 L0 历史夹具，不再进 gate 1。
 
-本计划建议把“单元测试”理解为：
+因此，按“只审单元测试、主要针对 `.ct`”这个方向，建议把“单元测试”定义为：
 
-> **编译器单元/行为测试层 + 这些测试的 runner、gate 接线、golden/负例夹具、测试自证与覆盖质量。**
+> **`test/` 下以 `.ct` 为输入、验证编译器行为的测试夹具，以及和这些 `.ct` 直接配对的 expected/args/negative 断言文件。**
 
-不是只审 `test/unit/` 一个文件。
+不把 shell runner、CI、包管理、安全、硬件和覆盖基础设施本身作为主评审对象；只在解释一个 `.ct` 如何被执行/判定时阅读必要的 runner 片段。
 
-## 1. 现有测试版图（初扫，后续以脚本重算）
+## 1. 建议纳入的目录
 
-当前 `test/**` 初扫约：
+| 目录 | `.ct` 数量（初扫） | 判定 |
+| --- | ---: | --- |
+| `test/cases/**/*.ct` | 33 | 纳入：L0 编译 golden |
+| `test/ast/**/*.ct`（含 `test/ast/errors`） | 1,057（其中 `errors` 411） | 纳入：主行为/负例 |
+| `test/errors/**/*.ct` | 62 | 纳入：active/retired 负例 |
+| `test/modules/**/*.ct` | 231 | 纳入：多单元/命名空间行为 |
+| `test/patterns/**/*.ct` | 6 | 纳入：行为探针（数量少） |
+| `test/ref1/**/*.ct`、`test/ref3/**/*.ct`、`test/ref4/**/*.ct` | 5 | 纳入：重构回归夹具 |
+| `test/acceptance/**/*.ct` | 2 | **边界**：smoke/验收，不是单元测试 |
+| `test/pkg/**/*.ct` | 16 | **排除**：包管理集成 |
+| `test/security/**/*.ct` | 1 | **排除**：安全探针 |
+| `test/fuzz/**` | 0（生成） | **排除**：变异/fuzz 语料 |
+| `test/hardware/**`、`test/baremetal-*` | — | **排除**：模拟/硬件 |
+| `test/unit/**` | 0 | 无 `.ct`，不纳入 |
 
-- 3,134 个文件
-- 392 个 `.sh`
-- 1,541 个 `.ct`
-- 142 个 C 夹具
-- 61 个 `.py`
+数量会随仓库前进变化；实际评审以 U0 重算的清单为准。当前 `test/README.md` 的计数也有过期迹象（例如 `test/ast` 目录数），这是 U1 的核查项，不在开工前先下结论。
 
-主要层：
+## 2. 要审什么
 
-| 层 | 目录/入口 | 作用 | 当前门禁状态 |
-| --- | --- | --- | --- |
-| L0 历史入口 | `test/run.sh` | seed 构建 → `test/cases` → 一个示例 | gate 1 |
-| 行为探针 | `test/ast/**` | 一目录一程序，编译/运行/比对 | `check-ast.sh` gate 8 |
-| 裸负例 | `test/ast/errors/**` | 362 个裸负例 + 3 个 warning-only | `check-ast.sh` gate 8 |
-| 多单元探针 | `test/modules/**` | 跨单元/命名空间/多文件行为 | `check-ast.sh` gate 8 |
-| 错误夹具 | `test/errors/**` | `errors/run.sh`，active/retired | `check-ast.sh` gate 8 |
-| 模式用例 | `test/patterns/**` | 设计模式端到端 | `check-ast.sh` gate 8 |
-| 结构重构回归 | `test/ref1`, `test/ref3`, `test/ref4` | 重构不回归的专项夹具 | 各自 runner / 部分未入 check-all |
-| 包管理 | `test/pkg/**` | get/install/update/verify | gate 7 |
-| 安全 | `test/security/**` | 安全探针 | gate 14 |
-| 文档 | `test/docs/**` | 文档门禁、snippet、镜像 | gate 11 |
-| 门禁自证 | `test/gates/**` | 负例/防盲接线 | check-all 的 13b/13c/13d 等 |
-| 覆盖 | `test/coverage/**` | gcov 报告型 | 默认 report-only，失败才红 |
-| fuzz | `test/fuzz/**` | 固定 seed 变异 | nightly，不是 check-all |
-| 验收 | `test/acceptance/**` | PENDING/REGRESSION 探针 | 非阻断 |
-| 硬件 | `test/hardware/**`, `baremetal-*` | 模拟/真机前置 | 不在本轮 |
+### Q1 语义覆盖
 
-## 2. 评审范围选项
+- 每个 `.ct` 测的是哪个语言/编译器行为？是否有对应正式需求/issue/phase 判据？
+- 正向、负向、边界、错误路径、所有权/drop、ABI/跨单元、诊断位置/文案是否覆盖？
+- 哪些 `.ct` 是重复的、重叠的、只测“能编译”的、或没有明确行为断言？
+- 哪些 LANG/SH/phase 判据找不到 `.ct` 夹具？
 
-### A. 只审 `test/unit/`
+### Q2 `.ct` 夹具质量
 
-不推荐：
+- 一个夹具是否只测一个主要行为，是否最小化；
+- 是否依赖外部环境、路径、网络、locale、随机数、时间或未声明的 stdout；
+- 是否使用未稳定的内部机制来伪造行为，导致测试和实现耦合；
+- 是否有“测试通过但无法证明目标行为”的空壳（只 `return 0`、只编译、无输出断言）；
+- 命名、编号、目录约定是否一致；`prog.ct`/`<case>.ct` 与 expected 是否成对。
 
-- 只有一个历史文件；
-- 不在 gate；
-- 不能代表当前编译器的测试质量。
+### Q3 oracle 强度
 
-### B. 编译器单元/行为测试层（推荐）
+- `.expected.out` 是否逐字比对 stdout/退出码，还是只检查某一前缀；
+- `.expected.c`/`.h` 的 golden 来源是否为编译器生成、是否经过人工核对、是否可复现；
+- 负例是否同时验证：
+  - 非零退出；
+  - 诊断位置；
+  - 诊断码/关键文案；
+  - 不写产物/不改旧文件（适用时）；
+- 只 grep 一行、只看 `rc=0`、只看“文件存在”的弱 oracle 清单。
 
-主范围：
+### Q4 语料维护
 
-- `test/cases`
-- `test/ast`（含 `test/ast/errors`）
-- `test/modules`
-- `test/errors`
-- `test/patterns`
-- `test/ref1` / `test/ref3` / `test/ref4`
-- `test/run.sh`、`selfhost/check-ast.sh`、`selfhost/check-semantics.sh`
-- `selfhost/check-warnings.sh`、`selfhost/check-goldens-ast.sh`、`selfhost/check-seed.sh`
-- `test/gates`、`test/docs` 中与测试门禁接线相关的部分
-- `test/pkg`、`test/security`、`test/acceptance`、`test/fuzz`、`test/coverage`：作为**相邻质量层**做边界审计
+- 孤儿/未执行/重复/退役 `.ct`；
+- `archive/`、`errors/retired`、历史 `test/unit` 的标记是否明确；
+- expected 与 `.ct` 的配对是否完整；
+- 大量相同 prelude/helper 是否应当抽取；
+- `test/README` 与目录/计数/runner 映射是否漂移。
 
-不包含：
+### Q5 测试自证（只针对 `.ct` 语义）
 
-- 真实硬件/板级验证；
-- 性能/功耗的硬件实测；
-- 包生态外部仓库的实现。
+- 抽取一部分 `.ct`：在**临时副本**中故意破坏一个行为，确认对应 expected/runner 会变红；
+- 只验证 `.ct` 夹具能否失败，不要求审完整 CI/runner 架构；
+- 不修改当前工作树。
 
-### C. 全部测试系统
+## 3. 方法
 
-包含 hardware、baremetal、外部包、CI 全链路。  
-范围更大，建议作为后续评审，不在本轮。
+| 阶段 | 工作 | 产物 |
+| --- | --- | --- |
+| V0 | 冻结 clean commit；重算每个目录的 `.ct`/expected/args 配对和数量；确认工作树状态 | 基线记录 |
+| V1 | 建 `.ct` 夹具清单；按语言特性/需求/phase 判据建覆盖矩阵；找缺口/重复/孤儿 | `test-ct-inventory.tsv`、`test-ct-trace.tsv` |
+| V2 | 按风险抽样（解析/类型/diagnostics/所有权/ABI/跨单元/边界）逐类审 `.ct` 内容与最小性 | 夹具审计表 |
+| V3 | 审 expected/oracle：stdout、退出码、诊断、golden 来源、弱断言 | oracle 审计表 |
+| V4 | 检查 `.ct` 的确定性/隔离：环境、路径、输出来源、平台、随机/时间；必要时在临时环境重跑 | 复现记录 |
+| V5 | 语料维护：孤儿/重复/retired/archive、命名编号、README 计数、expected 配对 | 语料清单 |
+| V6 | 汇总 findings，按 T0–T3 分级，提出补测试/治理计划 | 评审报告 |
 
-## 3. 评审问题
+### 建议抽样口径
 
-### Q1 覆盖与可追溯
-
-- 每个 LANG/SH/phase 退出判据有没有测试？
-- 正向/负向/边界/错误路径/所有权/ABI 各有多少测试？
-- 哪些源码/行为没有被测试？`gcov` 未覆盖行与未映射需求清单是什么？
-- `test/ref*`、`test/gates` 是专项自证，还是替代了通用覆盖？
-
-### Q2 oracle 与断言强度
-
-- golden/expected 由编译器生成后是否经过人工核对？
-- 测试断言是“退出码 0”还是同时验证输出、C 编译、运行结果、诊断文本？
-- 是否存在弱 oracle：只 grep 一行、只检查 rc、只检查前缀、只检查文件存在？
-- 负例是否验证错误位置、错误码/文案、不会写产物、旧文件不变？
-- `expected.c/.h/.out` 是否有来源记录/哈希/冻结边界？
-
-### Q3 harness 正确性
-
-- runner 的失败处理：`set -e`/`set -u`、rc 汇总、输出/错误分离、cleanup、临时目录；
-- 缺失工具、编译失败、`SKIP`/exit 77、`CI` 环境差异是否会导致“假绿”；
-- `TMPDIR`、`timeout`、shell（sh/bash/zsh）、locale、路径含空格、只读目录；
-- 测试发现是否有重复/孤儿/未跑目录；编号与 gate 清单是否漂移。
-
-### Q4 确定性与隔离
-
-- 固定 seed、测试顺序、并行/串行、缓存、网络、git、时间、环境变量；
-- 测试是否会写仓库、污染 `bootstrap`/`goldens`、留下临时文件；
-- macOS 与 Linux/GCC 的 skip/fail 语义是否一致。
-
-### Q5 门禁与 CI
-
-- 哪些测试只是 nightly/报告型/非阻断：fuzz、coverage、acceptance、部分 ref*；
-- 这些“未进门禁”的原因是否合理，是否有替代门禁；
-- 测试自证（negative fixtures）是否覆盖 gate 本身，删除/漏传测试是否变红；
-- 当前开放的 CI-25/26 类问题与本地先行规则是否一致。
-
-### Q6 测试数据与维护
-
-- `test/README.md` 的计数、目录数量、gate 映射是否过期；
-- `archive/`、`errors/retired`、历史 `test/unit` 是否明确标注；
-- 大量重复脚本/公共 prelude/helper 是否应抽取；
-- golden 变更是否有 PR 说明、是否容易误改为“测试追着实现跑”。
-
-## 4. 评审方法
-
-### U0 基线冻结（0.5 天）
-
-- 确认 clean commit（当前工作树有未提交变更，必须先冻结/协调）；
-- 重算测试数量、runner、gate 映射；
-- 记录当前 `check-all`/`check-ast`/`test/run.sh`/`pkg`/`security` 的 passed/skip/fail 与耗时；
-- 不修改源码。
-
-### U1 清单与追溯（1.5 天）
-
-- 生成 `test-inventory.tsv`：文件、目录、层、runner、gate、fixture 类型、最后修改/owner（如可查）；
-- 生成 `test-trace.tsv`：需求/issue/phase 退出判据 → 测试；
-- 找出孤儿测试、未执行目录、重复/近似测试、只在一处存在的关键断言。
-
-### U2 harness 静态审计（1 天）
-
-- 逐个检查 gate 1/7/8/9/10/11/12/13/13b/13c/13d/14 的 runner；
-- 检查 `test/run.sh`、`check-ast.sh`、`check-warnings.sh`、`check-goldens-ast.sh`、`check-seed.sh`；
-- 检查 `test/unit` 历史入口、`archive`、`errors/retired`、`acceptance` 的边界说明；
-- 用负例/缺工具/失败路径审查假绿可能。
-
-### U3 oracle 与断言审计（1.5 天）
-
-- 按风险抽样：
+- 全量机器扫描全部 `.ct` 的路径/配对/规模/命名/引用；
+- 人工深读按类别抽样：
+  - 解析/语法；
+  - 类型/泛型/trait；
   - 所有权/drop/return/错误路径；
-  - 解析/诊断/负例；
-  - trait/ABI/跨 unit；
-  - 生成 C 的 warning/golden/体积；
-  - 包管理 lock/安全；
-- 检查 expected 的来源与断言强度；
-- 抽样重跑 plain compile、build、run、`-Wall -Wextra`、ASan/UBSan、golden diff。
+  - ABI/跨单元/导出；
+  - 诊断/负例；
+  - 边界/容量/平台相关；
+- 负例和高风险 `.ct` 优先；不做“每行都读”的机械承诺。
 
-### U4 覆盖与动态质量（1.5 天）
+## 4. 交付物
 
-- 跑 `test/coverage/run.sh`，分析 gcov 覆盖与未覆盖模块；
-- 跑 `test/fuzz/run.sh`，确认 seed、时间/输出上限、崩溃检测；
-- 临时环境跑 acceptance PENDING，确认它们不代表 pass；
-- 跑固定 seed/重复运行，检查确定性、skips、平台差异。
-
-### U5 测试自证/变异（1 天）
-
-- 用 **临时副本** 注入可控故障（如故意改 expected、删一个 runner 断言、改诊断输出），验证对应 gate 变红；
-- 检查 gate 负例是否真的能变红，不修改当前工作树；
-- 对不进门禁的 fuzz/coverage/acceptance 记录它们实际能阻止什么。
-
-### U6 报告（1 天）
-
-- 输出 findings，按测试风险分级：
-  - **T0** 测试/门禁假绿或关键断言缺失；
-  - **T1** 关键行为/错误路径无测试或 oracle 不可靠；
-  - **T2** 覆盖/隔离/维护性问题；
-  - **T3** 文档/计数/命名/历史夹具问题；
-- 给出可执行的测试补充/门禁调整计划，不直接改测试。
-
-## 5. 交付物
-
-- 本计划（签署版）；
-- `test/test-inventory.tsv`（或临时评审产物，按最终约定落库）；
-- `test/test-trace.tsv`；
-- 测试基线运行记录（命令、版本、退出码、passed/skip）；
-- 覆盖率/未覆盖模块表；
+- 本计划的签署版；
+- `.ct` 清单/配对表（TSV）；
+- 需求到 `.ct` 的追溯矩阵；
+- oracle/弱断言清单；
 - 评审报告：`docs/reviews/2026-12-18-unit-test-review.md`；
-- findings/建议 issue 列表（不直接改实现）。
+- findings/issues（由用户决定是否单独立项）。
 
-## 6. 初排期（待确认）
+## 5. 初排期（待确认）
 
-| 阶段 | 目标窗口 | 工作日 | 产物 |
-| --- | --- | ---: | --- |
-| U0 | 2026-12-18 | 0.5 | 基线/环境/当前计数 |
-| U1 | 2026-12-19 ～ 12-20 | 1.5 | 测试清单/追溯矩阵 |
-| U2 | 2026-12-21 | 1 | runner/gate 静态审计 |
-| U3 | 2026-12-22 ～ 12-23 | 1.5 | oracle/断言审计 |
-| U4 | 2026-12-24 ～ 12-25 | 1.5 | 覆盖/fuzz/acceptance/确定性 |
-| U5 | 2026-12-26 | 1 | 测试自证/变异 |
-| U6 | 2026-12-29 | 1 | 报告与建议 |
+| 阶段 | 目标窗口 | 工作日 |
+| --- | --- | ---: |
+| V0 | 2026-12-18 | 0.5 |
+| V1 | 2026-12-19 | 1 |
+| V2 | 2026-12-22 ～ 12-23 | 1.5 |
+| V3 | 2026-12-24 | 1 |
+| V4 | 2026-12-25 | 0.5 |
+| V5 | 2026-12-26 | 0.5 |
+| V6 | 2026-12-29 | 0.5 |
 
-总计约 **8 人日**；不占 phase、不 bump、不打 tag、不触碰硬件。  
-若只看 `test/unit`，范围会降到不足半天，但结论没有代表性。
+合计约 **5.5 人日**；不占 phase、不 bump、不打 tag、不触碰硬件。
 
-## 7. 需要先敲定的 4 件事
+## 6. 需要确认
 
-1. **范围**：按推荐 B（编译器单元/行为测试层 + 相邻质量层），还是只审 `test/unit`，还是 C 全测试系统？
-2. **基线**：当前工作树有未提交的 bootstrap/test golden 变更；是否先冻结到某个 clean commit（建议）？
-3. **是否包含** `test/pkg` / `test/security` / `test/acceptance` / `test/fuzz` / `test/coverage` 这五个相邻层？
-4. **输出口径**：只出报告，还是报告 + findings issue；是否授权在评审阶段运行全量门禁（不改代码）？
+1. **范围**：是否按上表纳入 `cases` / `ast`（含 `errors`）/ `errors` / `modules` / `patterns` / `ref1/ref3/ref4`，并把 `acceptance`、`pkg`、`security`、`fuzz`、`hardware` 排除？
+2. **配套文件**：审 `.ct` 时是否同时审其 `.expected.out` / `.expected.c` / `.expected.h` / `.expected-err` / `.args`？（建议是；否则无法判断 oracle。）
+3. **基线**：当前 HEAD 是 `7dbced58c`，工作树仍有未提交的 bootstrap/DeclWriter/ShellWriter/golden 变更；是否先冻结到一个 clean commit 再开始？
+4. **输出**：只出评审报告，还是报告 + findings issues；评审过程中是否允许运行相关 `.ct` 子集（不改源码/测试）？
 
-## 8. 默认建议
-
-按 **B** 执行，基线冻结到 clean commit；包含五个相邻层做边界审计；先出报告和 findings issue，不直接改测试代码。  
-评审重点不是“测试数量多不多”，而是：**关键行为是否有可靠 oracle、门禁是否真能变红、测试是否覆盖了实现的所有权/错误/ABI 边界。**
+默认建议：**按本计划范围执行；`.ct` 必须连同 expected/args 一起审；先冻结 clean commit；只运行测试子集与必要的临时复现，不改测试。**
