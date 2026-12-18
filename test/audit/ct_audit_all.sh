@@ -104,6 +104,14 @@ allowed = {"if", "switch", "match", "for", "while", "call", "field",
 assert all(n.get("kind") in allowed for n in nodes), sorted({n["kind"] for n in nodes})
 assert all(n.get("file") and isinstance(n.get("line"), int) for n in nodes), nodes[:1]
 assert all(isinstance(n.get("children"), list) for n in nodes), nodes[:1]
+ids = {n["id"] for n in nodes}
+by_id = {n["id"]: n for n in nodes}
+assert all(c in ids for u in d["units"] for n in u["nodes"] for c in n["children"])
+assert all(n.get("parent") is None or n["parent"] in ids
+           for u in d["units"] for n in u["nodes"])
+assert all(by_id[c]["parent"] == n["id"]
+           for u in d["units"] for n in u["nodes"] for c in n["children"])
+assert any(n.get("parent") for n in nodes)
 methods = [f for u in d["units"] for f in u["functions"] if f.get("kind") == "method"]
 assert methods, "no method functions"
 assert any(m.get("target") and m.get("name") for m in methods), methods[:2]
