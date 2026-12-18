@@ -94,6 +94,9 @@ assert all(l.get("name") for l in locs), locs[:2]
 adts = [t for u in d["units"] for t in u["types"] if t["kind"] == "adt"]
 assert adts, "no ADT types"
 assert any(a.get("variants") for a in adts), "ADT without variants"
+methods = [f for u in d["units"] for f in u["functions"] if f.get("kind") == "method"]
+assert methods, "no method functions"
+assert any(m.get("target") and m.get("name") for m in methods), methods[:2]
 traits = [t for u in d["units"] for t in u["types"] if t["kind"] == "trait"]
 assert traits, "no trait types"
 assert any(t.get("methods") for t in traits), "no trait methods"

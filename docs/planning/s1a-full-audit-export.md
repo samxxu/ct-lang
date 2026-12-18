@@ -35,8 +35,9 @@
   trait/ADT 泛型实例（`tmpl >= 0`）；
 - `features`：`{}`（显式空；F-ID join 未实现，**空不等于未使用**；见
   `battle/s1a-core-fields` 裁定）；
-- `functions`：`name` / `cname` / `visibility` / `returns` / `file` / `line` /
-  `params[].type`。
+- `functions`：自由函数（name/cname/visibility/returns/file/line/params[].type）
+  + impl 方法（kind=method，target/trait/visibility/returns/file/line/
+  params[].{name,type}）。
 
 ## 全量跑法的实测（2026-12-18，`.temp/k2/ct`）
 

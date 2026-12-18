@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1847 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=192832 io_cap=4096
+     emitted_before=49115 emitted_after=192887 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -782,10 +782,10 @@
       printf 接收者改数据-only、SH-166 的 CharStr 三个写方法补 cap 参数、SH-222
       的 emit-model 可见性/路径与 SH-155 的失败消息；切片清单仍为 76，seed 两轮
       逐字节不变）
-     (S1a/S1b 后复测：发射 C 192392 -> 192832（+440：--emit-model-all 选项、
+     (S1a/S1b 后复测：发射 C 192392 -> 192887（+495：--emit-model-all 选项、
       全单元 plan 分支与 ct-audit/v1 draft writer；含 trait/ADT 类型导出、
-      features 空字段、imports/globals/calls/locals 四批 S1b 字段）；Emitter.h.ct
-      仍 1847，切片清单仍为 76）
+      features 空字段、imports/globals/calls/locals 四批 S1b 字段与 impl 方法）；
+      Emitter.h.ct 仍 1847，切片清单仍为 76）
 -->
 
 - **S2-02 后的 live 校准**：`CallTemps` 由 row 改 host，7 个 `ct_CallTempsNs`
