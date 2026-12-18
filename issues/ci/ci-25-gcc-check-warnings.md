@@ -114,3 +114,25 @@ OK ci26/gate-count (control green; a spelled count is red and named)
 
 **根治批 CI 验收**：run `50247190232`（`5ec87c0b1`）三 job 全绿
 （ubuntu-gcc ✅ / macos-clang ✅ / ubuntu-clang-smoke ✅）。
+
+### pre-push hook 受控验证（DEV，2026-12-18）
+
+此前只有「手工调用返回 0」这一层证据。现做三档受控实验（临时克隆，
+`core.hooksPath=tools/githooks`，远端为本地 bare 仓）：
+
+| 树 | 期望 | 实测 |
+| --- | --- | --- |
+| 干净树 | 通过 | `rc=0`，`* [new branch] HEAD -> probe` |
+| 把 `test/c-boundary-wrap.sh` 改为 `exit 1` | 拦下 | `rc=1`，`FAIL c-boundary wrapper fails under dash` + `pre-push: the runner dialect rejects this tree` + `failed to push some refs` |
+
+坏树输出节选：
+```console
+$ git push origin HEAD:refs/heads/probe
+FAIL c-boundary wrapper fails under dash
+linux-verify: FAIL (0 passed, 1 failed)
+pre-push: the runner dialect rejects this tree (above).
+  Fix it, or push with --no-verify and accept that ci will be red.
+error: failed to push some refs to '/tmp/hookproof-origin.git'
+```
+
+结论：hook 从「已安装」升级为「已实测能拦下 runner 口径不通过的树」。
