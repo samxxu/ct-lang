@@ -11,6 +11,12 @@
 # Usage: c-boundary-wrap.sh <real-ct-ast> [ct-ast args...]
 set -u
 
+# CI-26: Ubuntu's /bin/sh is dash; this script uses bash features (`exec -a`,
+# `local`).  Re-exec under bash when a caller reached us through `sh`.
+if [ -z "${BASH_VERSION:-}" ]; then
+    exec bash "$0" "$@"
+fi
+
 real=${1:?usage: c-boundary-wrap.sh <real-ct-ast> [args...]}
 shift
 

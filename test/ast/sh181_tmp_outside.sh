@@ -36,7 +36,7 @@ fi
 # shape at the one choke point every harness compiles through.
 bad_probe="$inside/probe.ct"
 printf '#include <stdio.h>\n\nint main(void)\n{\n    undeclared_helper_x(1);\n    return 0;\n}\n' > "$bad_probe"
-out=$(CT_HARNESS_TEMP_ALLOW=1 TMPDIR="$inside" sh "$root/test/c-boundary-wrap.sh" "${1:-/bin/false}" "probe.ct" -o "$outside/probe.c" 2>&1)
+out=$(CT_HARNESS_TEMP_ALLOW=1 TMPDIR="$inside" bash "$root/test/c-boundary-wrap.sh" "${1:-/bin/false}" "probe.ct" -o "$outside/probe.c" 2>&1)
 rc=$?
 if [ "$rc" -ne 2 ]; then
     bad "wrap accepted in-repo TMPDIR (rc=$rc)"
@@ -48,7 +48,7 @@ fi
 # compile normally (the guard may not over-refuse).
 if [ -n "${1:-}" ] && [ -x "$1" ]; then
     printf 'int main(void)\n{\n    return 0;\n}\n' > "$outside/ok.ct"
-    if TMPDIR="$outside" sh "$root/test/c-boundary-wrap.sh" "$1" "$outside/ok.ct" -o "$outside/ok.c" >/dev/null 2>&1; then
+    if TMPDIR="$outside" bash "$root/test/c-boundary-wrap.sh" "$1" "$outside/ok.ct" -o "$outside/ok.c" >/dev/null 2>&1; then
         :
     else
         bad "wrap blocked a valid outside-TMPDIR compile"
