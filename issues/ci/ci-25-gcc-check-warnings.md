@@ -87,3 +87,27 @@ AST 与 LIR 的 128 个自举单元生成 C 重新逐字节一致。
 run `50235653423`（HEAD `9c27adc18`）**三 job 全绿**：ubuntu-gcc ✅ /
 macos-clang ✅ / ubuntu-clang-smoke ✅。这是自 12-11 `f98b96f29` 以来 ci
 线首次全绿（D-44 归零目标达成）。status 保持 `open`，待 REV 复核转 verified。
+
+## 根源治理（DEV，2026-12-18）
+
+「本地绿、CI 红」反复出现的三条缺口各有对应动作：
+
+1. **无机械拦截**：新增 `tools/linux-verify.sh`（Podman 跑 gcc:12 的
+   check-warnings + ubuntu:24.04 的 dash wrapper）与 `tools/githooks/pre-push`
+   （push 前跑 `--quick` 版）。安装：`bash tools/githooks/install.sh`；
+   绕过：`git push --no-verify`（CI 会裁决）。`--quick` 约 10 秒，全量约 10 分钟。
+2. **口径未固化**：`tools/linux-verify.sh` 的全量输出即「本地绿 = CI 绿」的证据，
+   已接入 `tools/ci-preflight.sh` 的存在性校验（缺脚本即 CI 红）。
+3. **断言写死**：`test/docs/check-docs.py` 的 gate-count 扫描扩到全部
+   `.sh/.py/.yml`，并新增负例 `test/gates/ci26_gate_count_negative.sh`
+   （写死错误计数必须红并点名文件），已接入 ci.yml。
+
+验证：
+```console
+$ bash tools/linux-verify.sh
+ok   c-boundary wrapper survives /bin/sh=dash (ubuntu:24.04)
+ok   check-warnings under GCC (gcc:12): check-warnings: 774 ok, 0 failed
+linux-verify: OK (2 check(s))
+$ sh test/gates/ci26_gate_count_negative.sh
+OK ci26/gate-count (control green; a spelled count is red and named)
+```

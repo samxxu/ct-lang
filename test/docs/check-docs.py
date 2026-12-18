@@ -906,6 +906,33 @@ def check_gate_count(errors):
             claim = int(token) if token.isdigit() else spelled[token]
             if claim != actual:
                 errors.append(f"{source}: states {claim} hard gates, check-all.sh runs {actual}")
+    # CI-26 / D-45: a hard-coded gate count inside a script rots the moment the
+    # chain grows. `selfhost/check-install.sh` asserted "10" while the chain ran
+    # 11 and turned ubuntu-gcc red for a reason unrelated to any code change.
+    # Every tracked script must derive the number (like check-install.sh does
+    # now) instead of spelling it, except this checker and check-all.sh itself.
+    skip = {"test/docs/check-docs.py", "selfhost/check-all.sh"}
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames
+                       if d not in {".git", ".temp", "node_modules", "battle"}]
+        for name in filenames:
+            if not name.endswith((".sh", ".py", ".yml", ".yaml")):
+                continue
+            path = os.path.join(dirpath, name)
+            rel = os.path.relpath(path, ROOT)
+            if rel in skip:
+                continue
+            try:
+                text = read(path)
+            except (OSError, UnicodeDecodeError):
+                continue
+            for match in re.finditer(r"\b(\d+)\s+hard gates", text, re.I):
+                claim = int(match.group(1))
+                if claim != actual:
+                    errors.append(
+                        f"{rel}: spells {claim} hard gates, check-all.sh runs {actual}"
+                        " (derive it, see CI-26)"
+                    )
     return actual
 
 

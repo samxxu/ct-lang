@@ -191,6 +191,8 @@ jobs:
           bash tools/check.sh g8
           bash test/gates/version_coherence_test.sh
           bash test/gates/sh193_g1_negative.sh "$GITHUB_WORKSPACE"
+          # CI-26 / D-45: a spelled hard-gate count must be red
+          sh test/gates/ci26_gate_count_negative.sh
           # S7-01 / D-099: OO subsection wiring + injection negatives
           bash test/gates/s701_oo_negative.sh
           # CI-22 / P1: release pipeline must run the audited producers

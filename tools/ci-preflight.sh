@@ -43,6 +43,10 @@ if command -v python3 >/dev/null 2>&1; then
     fi
 fi
 
+# `tools/linux-verify.sh` (D-44/D-45) is the local complement that replays the
+# runner dialect (GCC warnings, dash /bin/sh) in containers. It is not a gate
+# here, but a missing copy means nobody can reproduce a Linux-only red.
+#
 # The gate entry plus every script the `g1 g2 g4 g5 g6 g7 g9` dispatch needs,
 # and the OO subsection `oo` dispatches to (tools/oo-gates.sh, D-099 S7-01).
 # This list is the no-skip contract: delete a script and CI stops here.
@@ -73,6 +77,7 @@ for f in \
     test/docs/check-docs.py \
     selfhost/check-warnings.sh \
     selfhost/seed-files.sh \
+    tools/linux-verify.sh \
     bootstrap/MANIFEST.sha256 \
     AGENTS.md \
     docs/session-map.md \

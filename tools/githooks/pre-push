@@ -1,0 +1,38 @@
+#!/bin/sh
+# tools/githooks/pre-push - refuse a push the runner dialect would reject (D-44).
+#
+# The 2026-12-11..18 CI reds all shared one shape: the gate was green on macOS
+# and red on the ubuntu runners (GCC-only warnings, dash `/bin/sh`, a pinned
+# absolute `#line` path). D-44 makes "confirm the three CI jobs are green
+# before starting the next burst" a rule; this hook moves the cheapest half of
+# that check to the one moment it can still stop the push.
+#
+# It runs `tools/linux-verify.sh --quick` (one container, the dash wrapper). The
+# GCC warning suite takes ~10 minutes, so it is NOT in the hook: run it by hand
+# (`tools/linux-verify.sh`) before a burst closes, as D-44 requires. A missing
+# container runtime is reported and skipped, never turned into a false red.
+#
+# Install once per clone:
+#   bash tools/githooks/install.sh
+#
+# Bypass (you own the red then, and CI will say so):
+#   git push --no-verify
+set -u
+
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+[ -f "$root/tools/linux-verify.sh" ] || exit 0
+
+out=$(bash "$root/tools/linux-verify.sh" --quick 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ]; then
+    exit 0
+fi
+if [ "$rc" -eq 2 ]; then
+    echo "pre-push: skipped linux-verify (no container runtime); CI will judge." >&2
+    exit 0
+fi
+printf '%s\n' "$out" >&2
+echo >&2
+echo "pre-push: the runner dialect rejects this tree (above)." >&2
+echo "  Fix it, or push with --no-verify and accept that ci will be red." >&2
+exit 1
