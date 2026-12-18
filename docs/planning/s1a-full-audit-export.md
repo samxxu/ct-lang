@@ -118,3 +118,14 @@
 
 - S1b 第五批（impl 方法 / trait 实现进入 functions）提交 `098bb404d` 后，
   `selfhost/check-all.sh` 再次 **OK (15 hard gates green)**。
+
+## CI-25/26 插队（D-44/D-45，2026-12-18）
+
+S1b methods 批（`098bb404d`）后按 D-44 让位于 CI 红灯归零：
+- CI-25：ubuntu-gcc check-warnings 772 ok/2 failed → **774 ok/0 failed**
+  （StmtMatch lit 缓冲、AST/LIR fallthrough 注释、g7 FAIL 行打印；LIR 阴影对齐）；
+- CI-26：dash `exec -a` 自举 bash + stable_path #line 修复 + ci.yml sh193 参数 +
+  check-install 门禁计数动态化；
+- run `50235653423` **三 job 全绿**（ci 线自 12-11 首次），记录在
+  `issues/ci/ci-25-gcc-check-warnings.md` / `ci-26-c-boundary-wrap-dash.md`。
+S1b 下一批从「函数级 calls/locals 分组」或「nodes/features」继续。
