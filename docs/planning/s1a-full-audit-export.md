@@ -27,12 +27,12 @@
 每单元含 `path` / `kind`（`ct`|`hct`）/ `namespace` / `types` / `functions`：
 
 - `imports`：导入目标单元的路径数组；
-- `globals`：文件作用域 `N_GLOBAL`（name/type/visibility/mutable/line/dims）；
+- `globals`：文件作用域 `N_GLOBAL`（name/type/visibility/mutable/line/dims/span）；
 - `calls`：单元的调用片段（caller/callee/line；来自 Unit 的 call 区间）；
   函数级 `calls[]` 另见 functions；
 - `locals`：单元内 `N_DECL` 局部声明（name/type/line/dims/static）；函数级
   `locals[]` 由 `audit_function_groups.py` 按行区间归组后另见 functions；
-- `types`：struct / union / enum（字段名、类型、可见性、`loc.file/line/col`；
+- `types`：struct / union / enum（字段名、类型、可见性、`loc.file/line/col`、`span`；
   另有 `qualified` = `ns::Type`）+ trait 声明（`visibility`、`line`、
   `methods[]`：name/kind/returns/params）+ ADT（`full`、`variants[]`：
   name/line/payload[{name,type}]）；不含 trait/ADT 泛型实例（`tmpl >= 0`）；
