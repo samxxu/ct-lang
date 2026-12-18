@@ -28,7 +28,7 @@
 
 - `imports`：导入目标单元的路径数组；
 - `globals`：文件作用域 `N_GLOBAL`（name/type/visibility/mutable/line/dims/span）；
-- `calls`：单元的调用片段（caller/callee/line/span；来自 Unit 的 call 区间）；
+- `calls`：单元的调用片段（caller/callee/line/args/span；来自 Unit 的 call 区间）；
   函数级 `calls[]` 另见 functions（同样带 span）；
 - `locals`：单元内 `N_DECL` 局部声明（name/type/line/dims/static）；函数级
   `locals[]` 由 `audit_function_groups.py` 按行区间归组后另见 functions；
@@ -79,7 +79,8 @@
   行号列表，13147 个）、`annotations[]`（源码注释里的 `ct-free:` /
   `ct-audit:` 原样截取，129 个函数）、`qualified`（ns::name / Type::method）、
   `body_span`（源码花括号匹配，3085 个定义有体、46 个 prototype 为 null）、
-  `params[].span`（源码签名参数位置，6395 个）与 `calls[].span`（1019 个）；
+  `params[].span`（源码签名参数位置，6395 个）、`calls[].span`（1019 个）
+  与 `calls[].args`（源码实参文本列表）；
   方法补了合成 `cname` 供 caller 匹配；
 - 函数按单元的 `fn_start..fn_end` 区间取；
 - 已有 `tools/ct_audit_all.py` 包装层（发现全部单元并传根 + 审计层 features）；

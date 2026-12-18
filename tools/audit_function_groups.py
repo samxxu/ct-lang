@@ -70,6 +70,8 @@ def apply(data):
                 out = {"callee": call.get("callee"), "line": call.get("line")}
                 if call.get("span") is not None:
                     out["span"] = call["span"]
+                if call.get("args") is not None:
+                    out["args"] = call["args"]
                 owner.setdefault("calls", []).append(out)
         ordered = sorted(funcs, key=lambda f: f.get("line") or 0)
         for fn in funcs:

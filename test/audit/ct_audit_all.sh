@@ -182,9 +182,15 @@ assert all(isinstance(p.get("span"), dict)
            for p in f.get("params", []))
 assert all(isinstance(c.get("span"), dict)
            for u in d["units"] for c in u.get("calls", []))
+assert all(isinstance(c.get("args"), list)
+           for u in d["units"] for c in u.get("calls", []))
 assert all(isinstance(c.get("span"), dict)
            for u in d["units"] for f in u["functions"]
            for c in f.get("calls", []))
+assert all(isinstance(c.get("args"), list)
+           for u in d["units"] for f in u["functions"]
+           for c in f.get("calls", []))
+assert any(c.get("args") for u in d["units"] for c in u.get("calls", []))
 assert all(isinstance(f.get("span"), dict)
            for u in d["units"] for t in u["types"] for f in t.get("fields", []))
 assert sum(1 for u in d["units"] for g in u["globals"]) > 100
