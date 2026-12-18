@@ -970,75 +970,57 @@ static const char * ct_emit_LirCond_emit_LirCondOps_bin_op(void *self, int op) {
         case LB_SUB:
             ;
             return "-";
-            /* fallthrough */
         case LB_MUL:
             ;
             return "*";
-            /* fallthrough */
         case LB_DIV:
             ;
             return "/";
-            /* fallthrough */
         case LB_MOD:
             ;
             return "%";
-            /* fallthrough */
         case LB_LT:
             ;
             return "<";
-            /* fallthrough */
         case LB_GT:
             ;
             return ">";
-            /* fallthrough */
         case LB_LE:
             ;
             return "<=";
-            /* fallthrough */
         case LB_GE:
             ;
             return ">=";
-            /* fallthrough */
         case LB_EQ:
             ;
             return "==";
-            /* fallthrough */
         case LB_NE:
             ;
             return "!=";
-            /* fallthrough */
         case LB_AND:
             ;
             return "&&";
-            /* fallthrough */
         case LB_OR:
             ;
             return "||";
-            /* fallthrough */
         case LB_XOR:
             ;
             return "^";
-            /* fallthrough */
         case LB_BAND:
             ;
             return "&";
-            /* fallthrough */
         case LB_BOR:
             ;
             return "|";
-            /* fallthrough */
         case LB_SHL:
             ;
             return "<<";
-            /* fallthrough */
         case LB_SHR:
             ;
             return ">>";
-            /* fallthrough */
         case LB_COMMA:
             ;
             return ",";
-            /* fallthrough */
         default:
             ;
             return "+";
@@ -1053,43 +1035,33 @@ static const char * ct_emit_LirCond_emit_LirCondOps_assign_op(void *self, int op
         case 1:
             ;
             return " += ";
-            /* fallthrough */
         case 2:
             ;
             return " -= ";
-            /* fallthrough */
         case 3:
             ;
             return " *= ";
-            /* fallthrough */
         case 4:
             ;
             return " /= ";
-            /* fallthrough */
         case 5:
             ;
             return " %= ";
-            /* fallthrough */
         case 6:
             ;
             return " &= ";
-            /* fallthrough */
         case 7:
             ;
             return " |= ";
-            /* fallthrough */
         case 8:
             ;
             return " ^= ";
-            /* fallthrough */
         case 9:
             ;
             return " <<= ";
-            /* fallthrough */
         case 10:
             ;
             return " >>= ";
-            /* fallthrough */
         default:
             ;
             return " = ";
@@ -1221,147 +1193,104 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr(void *self, int eid, int ctx) {
     switch (e->kind)     {
         case LE_NUM:
             ;
-            /* fallthrough */
         case LE_FNUM:
             ;
-            /* fallthrough */
         case LE_STR:
             ;
-            /* fallthrough */
         case LE_NAME:
             ;
             return _self->__emit_lirexprops_vptr->expr_0(_self, e, ctx);
-            /* fallthrough */
         case LE_SLICE:
             ;
             return _self->__emit_lirexprops_vptr->expr_1(_self, e, ctx);
-            /* fallthrough */
         case LE_COMPOUND:
             ;
-            /* fallthrough */
         case LE_STRLIT:
             ;
             return _self->__emit_lirexprops_vptr->expr_2(_self, e, ctx);
-            /* fallthrough */
         case LE_TEMP:
             ;
-            /* fallthrough */
         case LE_CLOSURE_ARG:
             ;
-            /* fallthrough */
         case LE_CLOSURE_PAIR:
             ;
-            /* fallthrough */
         case LE_CLOSURE_CALL:
             ;
             return _self->__emit_lirexprops_vptr->expr_3(_self, e, ctx);
-            /* fallthrough */
         case LE_ADTCTOR:
             ;
             return _self->__emit_lirexprops_vptr->expr_4(_self, e, ctx);
-            /* fallthrough */
         case LE_MATCHEXPR:
             ;
             return _self->__emit_lirexprops_vptr->expr_5(_self, e, ctx);
-            /* fallthrough */
         case LE_TRY:
             ;
             return _self->__emit_lirexprops_vptr->expr_6(_self, e, ctx);
-            /* fallthrough */
         case LE_OPT:
             ;
             return _self->__emit_lirexprops_vptr->expr_7(_self, e, ctx);
-            /* fallthrough */
         case LE_FIELD:
             ;
-            /* fallthrough */
         case LE_ARROW:
             ;
-            /* fallthrough */
         case LE_INDEX:
             ;
-            /* fallthrough */
         case LE_DEREF:
             ;
-            /* fallthrough */
         case LE_ADDR:
             ;
-            /* fallthrough */
         case LE_CAST:
             ;
-            /* fallthrough */
         case LE_UNARY:
             ;
-            /* fallthrough */
         case LE_POST:
             ;
-            /* fallthrough */
         case LE_PRE:
             ;
-            /* fallthrough */
         case LE_BINARY:
             ;
-            /* fallthrough */
         case LE_ASSIGN:
             ;
-            /* fallthrough */
         case LE_TERN:
             ;
             return _self->p->leaf.__emit_lirexprleafops_vptr->expr_8(&_self->p->leaf, e, ctx);
-            /* fallthrough */
         case LE_MCALL:
             ;
-            /* fallthrough */
         case LE_RANGEK:
             ;
             return _self->p->leaf.__emit_lirexprleafops_vptr->expr_9(&_self->p->leaf, e, ctx);
-            /* fallthrough */
         case LE_INIT_RANGE:
             ;
-            /* fallthrough */
         case LE_INIT_BRACE:
             ;
-            /* fallthrough */
         case LE_INIT_MBRACE:
             ;
             return _self->p->leaf.__emit_lirexprleafops_vptr->expr_10(&_self->p->leaf, e, ctx);
-            /* fallthrough */
         case LE_BOX:
             ;
-            /* fallthrough */
         case LE_NEWOBJ:
             ;
             return _self->p->leaf.__emit_lirexprleafops_vptr->expr_11(&_self->p->leaf, e, ctx);
-            /* fallthrough */
         case LE_VMCALL:
             ;
-            /* fallthrough */
         case LE_FNCALL:
             ;
-            /* fallthrough */
         case LE_CALLEXPR:
             ;
-            /* fallthrough */
         case LE_RAW:
             ;
-            /* fallthrough */
         case LE_SIZEOF:
             ;
             return _self->p->leaf.__emit_lirexprleafops_vptr->expr_12(&_self->p->leaf, e, ctx);
-            /* fallthrough */
         case LE_REF:
             ;
-            /* fallthrough */
         case LE_OFFSETOF:
             ;
-            /* fallthrough */
         case LE_CALL:
             ;
-            /* fallthrough */
         case LE_INTRINSIC:
             ;
             return _self->p->leaf.__emit_lirexprleafops_vptr->expr_13(&_self->p->leaf, e, ctx);
-            /* fallthrough */
         default:
             ;
             if (getenv("CT_LIR_DEBUG"))             {
@@ -1382,13 +1311,10 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_0(void *self, struct lir_Lexpr *
             ;
             fprintf(w->cursor.out, "%ld%s", e->num, (e->text ? e->text : ""));
             return 0;
-            /* fallthrough */
         case LE_FNUM:
             ;
-            /* fallthrough */
         case LE_STR:
             ;
-            /* fallthrough */
         case LE_NAME:
             ;
             fputs((e->text ? e->text : ""), w->cursor.out);
@@ -1644,12 +1570,10 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_3(void *self, struct lir_Lexpr *
             ;
             fprintf(w->cursor.out, "_ct_cl_tramp_%ld, &(struct _ct_cl_env_%ld){ %s }", e->num, e->num, (e->text ? e->text : "0"));
             return 0;
-            /* fallthrough */
         case LE_CLOSURE_PAIR:
             ;
             fprintf(w->cursor.out, "_ct_cl_tramp_%ld, &_ct_cl_env_v_%ld", e->num, e->num);
             return 0;
-            /* fallthrough */
         case LE_CLOSURE_CALL:
             ;
             fprintf(w->cursor.out, "_ct_cl_tramp_%ld(&_ct_cl_env_v_%ld", e->num, e->num);
@@ -2010,7 +1934,6 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_8(void *self, struct lir
         case LE_CAST:
             ;
             return _self->__emit_lirexprleafops_vptr->cast(_self, e, 0);
-            /* fallthrough */
         case LE_UNARY:
             ;
             fputs(((e->op == LU_NEG) ? "(-" : ((e->op == LU_BNOT) ? "(~" : "(!")), w->cursor.out);
@@ -2030,7 +1953,6 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_8(void *self, struct lir
             ;
             fputs(((e->op == LP_INC) ? "++" : "--"), w->cursor.out);
             return _self->p->ex.__emit_lirexprops_vptr->kid(&_self->p->ex, e, 0, PW_EXPR);
-            /* fallthrough */
         case LE_BINARY:
             ;
             if (e->op == LB_COMMA)             {
@@ -2399,7 +2321,6 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_12(void *self, struct li
             ;
             fputs(ct_lir_LowerSession_lw_rewrite_raw(w, (e->text ? e->text : "")), w->cursor.out);
             return 0;
-            /* fallthrough */
         case LE_SIZEOF:
             ;
             {
@@ -2435,15 +2356,12 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_13(void *self, struct li
             ;
             fputs("&", w->cursor.out);
             return _self->p->ex.__emit_lirexprops_vptr->kid(&_self->p->ex, e, 0, PW_EXPR);
-            /* fallthrough */
         case LE_OFFSETOF:
             ;
             fprintf(w->cursor.out, "offsetof(%s, %s)", (e->text ? e->text : ""), (e->member ? e->member : ""));
             return 0;
-            /* fallthrough */
         case LE_CALL:
             ;
-            /* fallthrough */
         case LE_INTRINSIC:
             ;
             {
@@ -2689,102 +2607,73 @@ static int ct_emit_LirStmt_emit_LirStmtOps_stmt(void *self, int sid, int ind) {
     switch (s->kind)     {
         case LS_EMPTY:
             ;
-            /* fallthrough */
         case LS_DECL:
             ;
             return _self->p->arm.__emit_lirstmtarmops_vptr->stmt_0(&_self->p->arm, s, ind);
-            /* fallthrough */
         case LS_DECLS:
             ;
             return _self->p->arm.__emit_lirstmtarmops_vptr->stmt_1(&_self->p->arm, s, ind);
-            /* fallthrough */
         case LS_ASSIGN:
             ;
-            /* fallthrough */
         case LS_EXPR:
             ;
-            /* fallthrough */
         case LS_CLOSURE_DECL:
             ;
             return _self->p->arm.__emit_lirstmtarmops_vptr->stmt_2(&_self->p->arm, s, ind);
-            /* fallthrough */
         case LS_SWITCH:
             ;
-            /* fallthrough */
         case LS_CASE:
             ;
-            /* fallthrough */
         case LS_DO:
             ;
             return _self->p->arm.__emit_lirstmtarmops_vptr->stmt_3(&_self->p->arm, s, ind);
-            /* fallthrough */
         case LS_MATCH:
             ;
             return _self->p->arm.__emit_lirstmtarmops_vptr->stmt_4(&_self->p->arm, s, ind);
-            /* fallthrough */
         case LS_MATCHBIND:
             ;
-            /* fallthrough */
         case LS_MATCHWRAP:
             ;
             return _self->p->arm.__emit_lirstmtarmops_vptr->stmt_5(&_self->p->arm, s, ind);
-            /* fallthrough */
         case LS_MATCHYIELD:
             ;
-            /* fallthrough */
         case LS_RETBLOCK:
             ;
-            /* fallthrough */
         case LS_RELEASE:
             ;
-            /* fallthrough */
         case LS_RETAINPARAM:
             ;
-            /* fallthrough */
         case LS_TEMPDECL:
             ;
             return _self->p->arm.__emit_lirstmtarmops_vptr->stmt_6(&_self->p->arm, s, ind);
-            /* fallthrough */
         case LS_DROP:
             ;
-            /* fallthrough */
         case LS_DEFER_RUN:
             ;
-            /* fallthrough */
         case LS_ERRDEFER_RUN:
             ;
             return _self->p->arm.__emit_lirstmtarmops_vptr->stmt_7(&_self->p->arm, s, ind);
-            /* fallthrough */
         case LS_BLOCK:
             ;
-            /* fallthrough */
         case LS_IF:
             ;
-            /* fallthrough */
         case LS_WHILE:
             ;
-            /* fallthrough */
         case LS_FOR:
             ;
             return _self->p->arm.__emit_lirstmtarmops_vptr->stmt_8(&_self->p->arm, s, ind);
-            /* fallthrough */
         case LS_FOREACH:
             ;
             return _self->p->arm.__emit_lirstmtarmops_vptr->stmt_9(&_self->p->arm, s, ind);
-            /* fallthrough */
         case LS_LOOP:
             ;
-            /* fallthrough */
         case LS_JUMP:
             ;
-            /* fallthrough */
         case LS_GOTO:
             ;
-            /* fallthrough */
         case LS_LABEL:
             ;
             return _self->p->arm.__emit_lirstmtarmops_vptr->stmt_10(&_self->p->arm, s, ind);
-            /* fallthrough */
         default:
             ;
             if (getenv("CT_LIR_DEBUG"))             {
@@ -3091,7 +2980,6 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_0(void *self, struct lir_L
         case LS_EMPTY:
             ;
             return 0;
-            /* fallthrough */
         case LS_DECL:
             ;
             if (_self->p->st.__emit_lirstmtops_vptr->decl(&_self->p->st, s, ind, 0) != 0)             {
@@ -3293,11 +3181,14 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_3(void *self, struct lir_L
                 if (((cb->term == LT_RETURN) || (cb->term == LT_GOTO)))                 {
                     falls = 0;
                 }
+                if (((cb->nstmts == 0) && (cb->ntail == 0)))                 {
+                    falls = 0;
+                }
                 if ((falls && (cb->nstmts > 0)))                 {
                     int lid = cb->stmts[(cb->nstmts - 1)];
                     if (lid > 0)                     {
                         int lk = w->cursor.l->stmts[(lid - 1)].kind;
-                        if (((lk == LS_JUMP) || (lk == LS_GOTO)))                         {
+                        if ((((lk == LS_JUMP) || (lk == LS_GOTO)) || (lk == LS_RETBLOCK)))                         {
                             falls = 0;
                         }
                     }
@@ -3326,7 +3217,7 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_3(void *self, struct lir_L
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2263 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2264 */
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_4(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
@@ -3444,7 +3335,7 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_4(void *self, struct lir_L
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2358 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2359 */
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_5(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
@@ -3512,7 +3403,7 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_5(void *self, struct lir_L
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2410 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2411 */
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_6(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
@@ -3550,7 +3441,6 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_6(void *self, struct lir_L
             _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, ind, w->cursor.out);
             fprintf(w->cursor.out, "%s = ct_%s_retain(&%s);\n", (s->name ? s->name : ""), (s->retain_pfx ? s->retain_pfx : "String"), (s->name ? s->name : ""));
             return 0;
-            /* fallthrough */
         case LS_TEMPDECL:
             ;
             {
@@ -3585,7 +3475,7 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_6(void *self, struct lir_L
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2463 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2464 */
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_7(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
@@ -3633,7 +3523,6 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_7(void *self, struct lir_L
             /* fallthrough */
         case LS_DEFER_RUN:
             ;
-            /* fallthrough */
         case LS_ERRDEFER_RUN:
             ;
             return _self->p->st.__emit_lirstmtops_vptr->block(&_self->p->st, s->body_blk, ind);
@@ -3641,7 +3530,7 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_7(void *self, struct lir_L
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2507 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2508 */
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_8(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
@@ -3651,7 +3540,6 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_8(void *self, struct lir_L
         case LS_BLOCK:
             ;
             return _self->p->st.__emit_lirstmtops_vptr->block(&_self->p->st, s->body_blk, ind);
-            /* fallthrough */
         case LS_IF:
             ;
             _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, ind, w->cursor.out);
@@ -3753,7 +3641,7 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_8(void *self, struct lir_L
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2584 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2585 */
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_9(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
@@ -3858,7 +3746,7 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_9(void *self, struct lir_L
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2672 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2673 */
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_10(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
@@ -3904,7 +3792,6 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_10(void *self, struct lir_
             _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, ind, w->cursor.out);
             fprintf(w->cursor.out, "goto %s;\n", (s->name ? s->name : ""));
             return 0;
-            /* fallthrough */
         case LS_LABEL:
             ;
             _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, ind, w->cursor.out);
@@ -3948,7 +3835,7 @@ void ct_emit_LirPrinter_init(struct emit_LirPrinter * pp, struct lir_LowerSessio
     pp->arm.p = pp;
 }
 
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2721 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2722 */
 int ct_emit_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     struct lir_LModule * l = ct_lir_LModule_get();
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);
@@ -4006,7 +3893,7 @@ int ct_emit_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp
     return 0;
 }
 
-/* selfhost/ct-ast/emit/LirPrint.h.ct:2775 */
+/* selfhost/ct-ast/emit/LirPrint.h.ct:2776 */
 int ct_emit_LirPrinter_emit(FILE * out) {
     struct lir_LModule * l = ct_lir_LModule_get();
     struct lir_LowerSession * w = (struct lir_LowerSession *)(l->lower);

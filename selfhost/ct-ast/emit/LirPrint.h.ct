@@ -2236,11 +2236,12 @@ impl LirStmtArmOps for LirStmtArm {
                 if (self->p->st.stmts_only(s->body_blk, ind + 1) != 0) return -1;
                 cb = &w->cursor.l->blocks[s->body_blk - 1];
                 if (cb->term == LT_RETURN || cb->term == LT_GOTO) falls = 0;
+                if (cb->nstmts == 0 && cb->ntail == 0) falls = 0;
                 if (falls && cb->nstmts > 0) {
                     int lid = cb->stmts[cb->nstmts - 1];
                     if (lid > 0) {
                         int lk = w->cursor.l->stmts[lid - 1].kind;
-                        if (lk == LS_JUMP || lk == LS_GOTO) falls = 0;
+                        if (lk == LS_JUMP || lk == LS_GOTO || lk == LS_RETBLOCK) falls = 0;
                     }
                 }
                 if (falls) {

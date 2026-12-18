@@ -3888,16 +3888,12 @@ void ct_semantics_OwnType_sb_autodrop_arg(struct semantics_OwnHost * h, int expr
     switch (k)     {
         case N_TERN:
             ;
-            /* fallthrough */
         case N_CAST:
             ;
-            /* fallthrough */
         case N_COMPOUND:
             ;
-            /* fallthrough */
         case N_BIN:
             ;
-            /* fallthrough */
         case N_CLOSURE:
             ;
             ct_semantics_OwnType_sb_autodrop_mark_expr(h, expr);

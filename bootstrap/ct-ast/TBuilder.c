@@ -1088,14 +1088,11 @@ static __attribute__((unused)) int ct_tir_TypeBuilder_tir_TypeBuilderOps_type_of
             return _self->__tir_typebuilderops_vptr->type_of(_self, (*ct_ast_Arena_node(ar, n)).b, hint);
         case N_ASSIGN:
             ;
-            /* fallthrough */
         case N_POST:
             ;
-            /* fallthrough */
         case N_PRE:
             ;
             return _self->__tir_typebuilderops_vptr->type_of(_self, (*ct_ast_Arena_node(ar, n)).a, hint);
-            /* fallthrough */
         case N_UNARY:
             ;
             if (aux == U_NOT)             {
@@ -1105,7 +1102,6 @@ static __attribute__((unused)) int ct_tir_TypeBuilder_tir_TypeBuilderOps_type_of
         case N_TERN:
             ;
             return _self->__tir_typebuilderops_vptr->type_of(_self, (*ct_ast_Arena_node(ar, n)).b, hint);
-            /* fallthrough */
         case N_ADDR:
             ;
             {
@@ -1153,7 +1149,6 @@ static __attribute__((unused)) int ct_tir_TypeBuilder_tir_TypeBuilderOps_type_of
             /* fallthrough */
         case N_MEMBER:
             ;
-            /* fallthrough */
         case N_ARROW:
             ;
             {
@@ -1221,25 +1216,18 @@ static __attribute__((unused)) int ct_tir_TypeBuilder_tir_TypeBuilderOps_type_of
             break;
         case N_CAST:
             ;
-            /* fallthrough */
         case N_COMPOUND:
             ;
-            /* fallthrough */
         case N_VAARG:
             ;
-            /* fallthrough */
         case N_SLICE_INDEX:
             ;
-            /* fallthrough */
         case N_SLICE_RANGE:
             ;
-            /* fallthrough */
         case N_SLICE_GET:
             ;
-            /* fallthrough */
         case N_INTO:
             ;
-            /* fallthrough */
         case N_INTO_SELF:
             ;
             sp = (*ct_ast_Arena_node(ar, n)).text;
@@ -1249,11 +1237,9 @@ static __attribute__((unused)) int ct_tir_TypeBuilder_tir_TypeBuilderOps_type_of
             break;
         case N_SIZEOF:
             ;
-            /* fallthrough */
         case N_OFFSETOF:
             ;
             return ct_tir_TModule_tmod_type(st->m, "unsigned long", 0);
-            /* fallthrough */
         case N_CLOSURE:
             ;
             {
@@ -1299,26 +1285,19 @@ static __attribute__((unused)) int ct_tir_TypeBuilder_tir_TypeBuilderOps_type_of
         case N_NEWOBJ:
             ;
             return ct_tir_TModule_tmod_type(st->m, ct_source_ct_internf("struct %s *", (*ct_ast_Arena_node(ar, n)).text2), st->in_template);
-            /* fallthrough */
         case N_MATSEQ:
             ;
             return _self->__tir_typebuilderops_vptr->type_of(_self, (*ct_ast_Arena_node(ar, n)).b, hint);
-            /* fallthrough */
         case N_RAW:
             ;
-            /* fallthrough */
         case N_RAW_TEXT:
             ;
-            /* fallthrough */
         case N_INIT_RANGE:
             ;
-            /* fallthrough */
         case N_INIT_BRACE:
             ;
-            /* fallthrough */
         case N_INIT_ITEM:
             ;
-            /* fallthrough */
         case N_INIT_MBRACE:
             ;
             if (hint > 0)             {
@@ -1354,33 +1333,24 @@ static __attribute__((unused)) int ct_tir_TypeBuilder_tir_TypeBuilderOps_vclass(
     switch (k)     {
         case N_VAR:
             ;
-            /* fallthrough */
         case N_MEMBER:
             ;
-            /* fallthrough */
         case N_ARROW:
             ;
-            /* fallthrough */
         case N_INDEX:
             ;
-            /* fallthrough */
         case N_DEREF:
             ;
-            /* fallthrough */
         case N_SLICE_INDEX:
             ;
-            /* fallthrough */
         case N_INTO:
             ;
-            /* fallthrough */
         case N_INTO_SELF:
             ;
             return VC_PLACE;
-            /* fallthrough */
         case N_OPT:
             ;
             return VC_OPTIONAL;
-            /* fallthrough */
         default:
             ;
             return VC_RVALUE;
@@ -1394,158 +1364,118 @@ static __attribute__((unused)) int ct_tir_TypeBuilder_tir_TypeBuilderOps_expr_ki
     switch (k)     {
         case N_NUM:
             ;
-            /* fallthrough */
         case N_FNUM:
             ;
             return TK_LITERAL;
-            /* fallthrough */
         case N_STR:
             ;
             return TK_STRING_LIT;
-            /* fallthrough */
         case N_VAR:
             ;
             return TK_NAME_LOCAL;
-            /* fallthrough */
         case N_MEMBER:
             ;
-            /* fallthrough */
         case N_ARROW:
             ;
             return TK_FIELD;
-            /* fallthrough */
         case N_INDEX:
             ;
             return TK_INDEX;
-            /* fallthrough */
         case N_DEREF:
             ;
             return TK_DEREF;
-            /* fallthrough */
         case N_ADDR:
             ;
             return TK_ADDR;
-            /* fallthrough */
         case N_CAST:
             ;
             return TK_CAST;
-            /* fallthrough */
         case N_UNARY:
             ;
             return TK_UNARY;
-            /* fallthrough */
         case N_BIN:
             ;
             return TK_BINARY;
-            /* fallthrough */
         case N_CALL:
             ;
             return TK_CALL;
-            /* fallthrough */
         case N_MCALL:
             ;
             return TK_CALL;
-            /* fallthrough */
         case N_CLOSURE:
             ;
             return TK_CLOSURE;
-            /* fallthrough */
         case N_OPT:
             ;
             return TK_OPTIONAL_CHAIN;
-            /* fallthrough */
         case N_INTO:
             ;
             return TK_INTO_TARGET;
-            /* fallthrough */
         case N_INTO_SELF:
             ;
             return TK_INTO_SELF;
-            /* fallthrough */
         case N_TRY:
             ;
             return TK_TRY_EXPR;
-            /* fallthrough */
         case N_MATCH:
             ;
             return TK_MATCH_ARM;
-            /* fallthrough */
         case N_ADTCTOR:
             ;
             return TK_ADT_CTOR;
-            /* fallthrough */
         case N_RAW:
             ;
-            /* fallthrough */
         case N_RAW_TEXT:
             ;
             return TK_RAW;
-            /* fallthrough */
         case N_BOX:
             ;
             return TK_BOX;
-            /* fallthrough */
         case N_NEWOBJ:
             ;
             return TK_NEWOBJ;
-            /* fallthrough */
         case N_COMPOUND:
             ;
             return TK_COMPOUND;
-            /* fallthrough */
         case N_SIZEOF:
             ;
-            /* fallthrough */
         case N_OFFSETOF:
             ;
             return TK_SIZEOF;
-            /* fallthrough */
         case N_TERN:
             ;
             return TK_TERNARY;
-            /* fallthrough */
         case N_ASSIGN:
             ;
             return TK_ASSIGN;
-            /* fallthrough */
         case N_POST:
             ;
             return TK_POSTFIX;
-            /* fallthrough */
         case N_PRE:
             ;
             return TK_PREFIX;
-            /* fallthrough */
         case N_VAARG:
             ;
             return TK_VAARG;
-            /* fallthrough */
         case N_SLICE_INDEX:
             ;
-            /* fallthrough */
         case N_SLICE_RANGE:
             ;
-            /* fallthrough */
         case N_SLICE_GET:
             ;
             return TK_SLICE;
-            /* fallthrough */
         case N_MATSEQ:
             ;
             return TK_MATSEQ;
-            /* fallthrough */
         case N_INIT_RANGE:
             ;
             return TK_INIT_RANGE;
-            /* fallthrough */
         case N_INIT_BRACE:
             ;
             return TK_INIT_BRACE;
-            /* fallthrough */
         case N_INIT_MBRACE:
             ;
             return TK_INIT_MBRACE;
-            /* fallthrough */
         default:
             ;
             return TK_OTHER;
@@ -2074,20 +2004,16 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprTargetOps_target(v
         case N_CALL:
             ;
             return _self->__tir_exprtargetops_vptr->target_call(_self, eid, n);
-            /* fallthrough */
         case N_MCALL:
             ;
             return _self->__tir_exprtargetops_vptr->target_mcall(_self, eid, n);
-            /* fallthrough */
         case N_VAR:
             ;
             return _self->__tir_exprtargetops_vptr->target_var(_self, eid, n);
-            /* fallthrough */
         case N_ADTCTOR:
             ;
             sp = (*ct_ast_Arena_node(ar, n)).text;
             return _self->__tir_exprtargetops_vptr->set_target(_self, eid, RT_BUILTIN, 0, BI_ADT_CTOR, sp);
-            /* fallthrough */
         case N_NEWOBJ:
             ;
             decl = st->__tir_tbstateops_vptr->find_decl(st, TD_STRUCT, (*ct_ast_Arena_node(ar, n)).text2);
@@ -2178,29 +2104,21 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_ch
     switch (k)     {
         case N_RAW:
             ;
-            /* fallthrough */
         case N_RAW_TEXT:
             ;
-            /* fallthrough */
         case N_NUM:
             ;
-            /* fallthrough */
         case N_STR:
             ;
-            /* fallthrough */
         case N_FNUM:
             ;
-            /* fallthrough */
         case N_VAARG:
             ;
-            /* fallthrough */
         case N_SIZEOF:
             ;
-            /* fallthrough */
         case N_OFFSETOF:
             ;
             return 0;
-            /* fallthrough */
         case N_INTO:
             ;
             _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).a, 0));
@@ -2214,7 +2132,6 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_ch
         case N_INTO_SELF:
             ;
             return 0;
-            /* fallthrough */
         case N_CLOSURE:
             ;
             t = stmts->__tir_stmtbuilderops_vptr->stmt(stmts, (*ct_ast_Arena_node(ar, n)).a);
@@ -2237,7 +2154,6 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_ch
             _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).a, 0));
             _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).b, 0));
             return 0;
-            /* fallthrough */
         case N_MATSEQ:
             ;
             for (c = (*ct_ast_Arena_node(ar, n)).a; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)             {
@@ -2248,10 +2164,8 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_ch
             return 0;
         case N_INIT_RANGE:
             ;
-            /* fallthrough */
         case N_INIT_BRACE:
             ;
-            /* fallthrough */
         case N_INIT_MBRACE:
             ;
             for (c = (*ct_ast_Arena_node(ar, n)).a; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)             {
@@ -2272,7 +2186,6 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_ch
             _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).a, 0));
             _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).b, 0));
             return 0;
-            /* fallthrough */
         default:
             ;
             break;
@@ -2375,10 +2288,8 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr(vo
             break;
         case N_SIZEOF:
             ;
-            /* fallthrough */
         case N_VAARG:
             ;
-            /* fallthrough */
         case N_COMPOUND:
             ;
             ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
@@ -2386,7 +2297,6 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr(vo
             break;
         case N_RAW:
             ;
-            /* fallthrough */
         case N_RAW_TEXT:
             ;
             ct_tir_TModule_tmod_expr_set_text(m, eid, ((*ct_ast_Arena_node(ar, n)).aux ? ct_source_InternNs_intern(ct_ast_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(ar, n)).num))) : ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text)));
@@ -2420,10 +2330,8 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr(vo
             break;
         case N_SLICE_INDEX:
             ;
-            /* fallthrough */
         case N_SLICE_RANGE:
             ;
-            /* fallthrough */
         case N_SLICE_GET:
             ;
             ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
@@ -2432,10 +2340,8 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr(vo
             break;
         case N_INIT_RANGE:
             ;
-            /* fallthrough */
         case N_INIT_BRACE:
             ;
-            /* fallthrough */
         case N_INIT_MBRACE:
             ;
             ct_tir_TModule_tmod_expr_set_text(m, eid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
@@ -2529,16 +2435,12 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr(vo
             break;
         case N_BIN:
             ;
-            /* fallthrough */
         case N_UNARY:
             ;
-            /* fallthrough */
         case N_ASSIGN:
             ;
-            /* fallthrough */
         case N_POST:
             ;
-            /* fallthrough */
         case N_PRE:
             ;
             ct_tir_TModule_tmod_expr_set_op(m, eid, (*ct_ast_Arena_node(ar, n)).aux);
@@ -2806,23 +2708,18 @@ static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt(vo
         case N_DEFER:
             ;
             return _self->__tir_stmtdeclops_vptr->stmt_defer(_self, n);
-            /* fallthrough */
         case N_DEFER_RUN:
             ;
             return 0;
-            /* fallthrough */
         case N_DECL:
             ;
             return _self->__tir_stmtdeclops_vptr->stmt_decl(_self, n);
-            /* fallthrough */
         case N_DECLS:
             ;
             return _self->__tir_stmtdeclops_vptr->stmt_decls(_self, n);
-            /* fallthrough */
         case N_BLOCK:
             ;
             return blocks->__tir_blockbuilderops_vptr->block(blocks, n, TS_BLOCK);
-            /* fallthrough */
         case N_EXPR:
             ;
             sid = ct_tir_TModule_tmod_new_stmt(m, TS_EXPR, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
@@ -2835,10 +2732,8 @@ static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt(vo
             return sid;
         case N_ASSIGN:
             ;
-            /* fallthrough */
         case N_POST:
             ;
-            /* fallthrough */
         case N_PRE:
             ;
             sid = ct_tir_TModule_tmod_new_stmt(m, TS_EXPR, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
@@ -2872,7 +2767,6 @@ static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt(vo
         case N_IF:
             ;
             return _self->__tir_stmtbuilderops_vptr->stmt_if(_self, n);
-            /* fallthrough */
         case N_WHILE:
             ;
             sid = ct_tir_TModule_tmod_new_stmt(m, TS_WHILE, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
@@ -2899,7 +2793,6 @@ static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt(vo
         case N_FOR:
             ;
             return _self->__tir_stmtbuilderops_vptr->stmt_for(_self, n);
-            /* fallthrough */
         case N_FOREACH:
             ;
             {
@@ -2965,7 +2858,6 @@ static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt(vo
             return sid;
         case N_BREAK:
             ;
-            /* fallthrough */
         case N_CONT:
             ;
             sid = ct_tir_TModule_tmod_new_stmt(m, ((k == N_BREAK) ? TS_BREAK : TS_CONT), st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
@@ -3024,7 +2916,6 @@ static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt(vo
         case N_ARM:
             ;
             return _self->__tir_stmtbuilderops_vptr->stmt_match_arm(_self, n);
-            /* fallthrough */
         case N_DELETE:
             ;
             {
@@ -3081,10 +2972,8 @@ static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt(vo
         case N_EMPTY:
             ;
             return ct_tir_TModule_tmod_new_stmt(m, TS_EMPTY, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            /* fallthrough */
         case N_INTO:
             ;
-            /* fallthrough */
         case N_MATSEQ:
             ;
             sid = ct_tir_TModule_tmod_new_stmt(m, ((k == N_INTO) ? TS_INTO : TS_MATSEQ), st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
@@ -3470,31 +3359,24 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_top_decl(void
         case N_FUNC:
             ;
             return _self->__tir_tbuilderdeclops_vptr->func_decl(_self, n, (*ct_ast_Arena_node(ar, n)).text2, 0, 0);
-            /* fallthrough */
         case N_GLOBAL:
             ;
             return _self->__tir_tbuilderdeclops_vptr->global_decl(_self, n);
-            /* fallthrough */
         case N_STRUCT:
             ;
             return _self->__tir_tbuilderdeclops_vptr->struct_decl(_self, n, TD_STRUCT);
-            /* fallthrough */
         case N_UNION:
             ;
             return _self->__tir_tbuilderdeclops_vptr->struct_decl(_self, n, TD_UNION);
-            /* fallthrough */
         case N_ENUM:
             ;
             return _self->__tir_tbuilderdeclops_vptr->enum_decl(_self, n);
-            /* fallthrough */
         case N_TYPEDEF:
             ;
             return _self->__tir_tbuilderdeclops_vptr->typedef_decl(_self, n);
-            /* fallthrough */
         case N_IMPL:
             ;
             return _self->__tir_tbuilderdeclops_vptr->impl_decl(_self, n);
-            /* fallthrough */
         default:
             ;
             return 0;

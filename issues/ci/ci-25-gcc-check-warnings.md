@@ -72,3 +72,8 @@ g7: FAIL: check-warnings.sh is red
 ```
 
 版本动作：按 D-43 随 M1 批归置；status 保持 `open`，待 REV 复核。
+
+**自举阴影对齐（CHECK-ALL gate 8 发现）**：LIR 路径最初还会在空 case 与
+return 之后多发 `/* fallthrough */`，导致 `--ir=on` 的自举树与基线差行；
+已把 `LS_RETBLOCK` 与空块（无语句/tail cleanup、无 terminator）按终止处理，
+AST 与 LIR 的 128 个自举单元生成 C 重新逐字节一致。
