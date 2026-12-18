@@ -229,7 +229,10 @@ jobs:
   # to compiler differences, without paying for the whole matrix twice.
   ubuntu-clang-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # CI-25 follow-up (D-44): the AST suite plus warning-free pass now runs longer
+    # than 45 min on a slow runner (it was killed mid-SH-126 B4, still making
+    # progress); 90 min matches the main jobs.
+    timeout-minutes: 90
     env:
       CC: clang
       CT_SKIP_EXTERNAL_NET: "1"
