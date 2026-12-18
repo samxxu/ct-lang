@@ -196,6 +196,31 @@ else
     ok "an empty source root: rc=1, empty stdout"
 fi
 
+# S1b acceptance needs a negative that can fail: a fact document missing the
+# new fields must be rejected by the layer checks (not silently accepted).
+if python3 - "$root" <<'PY'
+import os, sys
+root = sys.argv[1]
+sys.path.insert(0, os.path.join(root, "tools"))
+import audit_annotations, audit_body_span, audit_decl_spans, audit_type_names
+bad = {"units": [{
+    "path": "x.ct", "namespace": "",
+    "functions": [{"name": "f", "line": 1}],
+    "types": [{"name": "T"}],
+    "globals": [{"name": "g", "line": 1}],
+    "nodes": [],
+}]}
+assert audit_annotations.check(bad)
+assert audit_body_span.check(bad)
+assert audit_decl_spans.check(bad)
+assert audit_type_names.check(bad)
+PY
+then
+    ok "negative: an incomplete S1b fact document is rejected"
+else
+    bad "negative: an incomplete S1b fact document was accepted"
+fi
+
 # D-46 route C gates (a)/(b): the rule table is coherent with the register /
 # coverage / capability map, and every inferred rule has a fixture anchor that
 # actually carries the syntax/construct it counts.
