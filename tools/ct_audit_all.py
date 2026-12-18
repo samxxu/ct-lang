@@ -32,6 +32,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from audit_feature_rules import apply as apply_features, validate as validate_rules  # noqa: E402
+from audit_function_groups import apply as group_functions, check as check_groups  # noqa: E402
 
 
 def units(root, repo):
@@ -125,6 +126,12 @@ def main():
                 sys.stderr.write("ct audit: feature rule table: %s\n" % e)
             return 1
         data = apply_features(data)
+        data = group_functions(data)
+        errs = check_groups(data)
+        if errs:
+            for e in errs:
+                sys.stderr.write("ct audit: function grouping: %s\n" % e)
+            return 1
         json.dump(data, sys.stdout, indent=2)
         sys.stdout.write("\n")
         return 0

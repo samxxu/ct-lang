@@ -70,9 +70,10 @@
 - `types`：struct / union / enum + trait（含 trait 方法）+ ADT（含 variants/payload）；
   **inherent 方法与 trait/ADT 泛型实例** 尚未导出（按 `battle/s1a-core-fields`
   归 S1b 或后续 minor）；interface 类别未单独导出；
-- `functions` 已含自由函数与 impl 方法；仍缺 `qualified` / 精确 `kind`
-  （free/method/static/entry）/ `body_span` / 函数级 `calls`、`locals` /
-  `has_goto` / `returns` / `annotations`；
+- `functions` 已含自由函数与 impl 方法，并已按函数归组 `calls`（callee/line）
+  与 `locals`（name/type/line/dims/static）；仍缺 `qualified` / 精确 `kind`
+  （free/method/static/entry）/ `body_span` / `has_goto` / `returns` /
+  `annotations`；方法补了合成的 `cname` 供 caller 匹配；
 - 函数按单元的 `fn_start..fn_end` 区间取；
 - 已有 `tools/ct_audit_all.py` 包装层（发现全部单元并传根 + 审计层 features）；
   尚无编译器内的 `ct audit` 子命令；
