@@ -121,3 +121,6 @@ sh206: 0 passed, 2 failed
   **0 failure**；`check-seed` 两轮逐字节。
 
 版本动作：按 D-43 的打包节奏随 M1 批归置；卡状态保持 `open`，待 REV 复核。
+
+**全量门禁**：修复 + 预期/golden 重钉提交 `ac072a78f` 后
+`selfhost/check-all.sh` → **OK (15 hard gates green)**。
