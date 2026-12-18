@@ -49,3 +49,14 @@
 若准确率不足再回退 B（引入纯数据注解、编译器原样导出）。
 
 按 AGENTS 5.4，状态词由 REV/REQ 定；本卡提交 battle 待裁。
+
+## REV 裁定（2026-12-18，D-46）：**已裁，采路线 C，可开工**（卡状态维持 open=待实施；三验收门过由 REV 翻 verified）
+
+**采路线 C（外部规则匹配），B 为回退，A 不在本 phase。**
+
+1. **口径修订**：S1 验收"features 由编译器产出"不是硬要求——`tools/ct_audit_all.py` 在编译器事实输出（`nodes[]`/types/calls）之上产出 `features`；`ct-audit/v1` 形态不变；产出分两层：编译器=事实层，tools=解释层。D-070 §5 红线不动。
+2. **三验收门**：(a) 每个 F-ID 匹配规则登记入 tools 规则表、与 `capability-fid-map.tsv` 对齐，count 可追溯（规则名 + nodes 事实）；(b) 准确率证据：与 `feature-audit-coverage.tsv` 夹具锚点对账，抽验 ≥10 个 F-ID（语法型 + 语义型）；语义型不稳的标 `inferred:false` 降级 manual，不硬凑；(c) (a)(b) 过后 `coverage.missing` 清空。
+3. **回退序**：C 准确率不足 → B（纯数据注解 + 编译器原样导出）；A（`#[fid]` 注解语法）= 语言变更，不在本 phase，如需立 LANG 卡走 phase 流程。
+4. D-070 §2 补语义注记（计数由审计层产出，编译器只供事实）。
+
+裁定：REV（`review-p42` 席位）。三验收门过 → 本卡 verified。

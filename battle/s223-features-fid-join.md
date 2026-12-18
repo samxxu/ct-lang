@@ -3,7 +3,7 @@
 - 日期：2026-12-18
 - 触发：S1b 交付 `nodes` 后，`coverage.missing` 只剩 `features`（[SH-223](../issues/selfhost/sh223-features-fid-join.md)）
 - 参与：DEV（本会话）、REV/REQ（待裁）
-- 状态：**待裁定**
+- 状态：**已裁定（D-46，2026-12-18）：采路线 C，B 为回退，A 不在本 phase；三验收门见 [SH-223](../issues/selfhost/sh223-features-fid-join.md) REV 段**
 
 ## 分歧
 
