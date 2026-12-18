@@ -77,9 +77,10 @@
   `locals`（name/type/line/dims/static）、`kind`（free/method，static/entry
   未细分）、`has_goto`、`return_type`（返回类型）、`returns[]`（return 节点
   行号列表，13147 个）、`annotations[]`（源码注释里的 `ct-free:` /
-  `ct-audit:` 原样截取，129 个函数）、`qualified`（ns::name / Type::method）
-  与 `body_span`（源码花括号匹配，3085 个定义有体、46 个 prototype 为
-  null）；方法补了合成 `cname` 供 caller 匹配；
+  `ct-audit:` 原样截取，129 个函数）、`qualified`（ns::name / Type::method）、
+  `body_span`（源码花括号匹配，3085 个定义有体、46 个 prototype 为 null）与
+  `params[].span`（源码签名参数位置，6395 个）；方法补了合成 `cname` 供
+  caller 匹配；
 - 函数按单元的 `fn_start..fn_end` 区间取；
 - 已有 `tools/ct_audit_all.py` 包装层（发现全部单元并传根 + 审计层 features）；
   尚无编译器内的 `ct audit` 子命令；

@@ -38,6 +38,7 @@ from audit_annotations import apply as annotate, check as check_annotations  # n
 from audit_body_span import apply as body_spans, check as check_body_spans  # noqa: E402
 from audit_type_names import apply as type_names, check as check_type_names  # noqa: E402
 from audit_decl_spans import apply as decl_spans, check as check_decl_spans  # noqa: E402
+from audit_param_spans import apply as param_spans, check as check_param_spans  # noqa: E402
 
 
 def units(root, repo):
@@ -137,9 +138,11 @@ def main():
         data = body_spans(data, ROOT)
         data = type_names(data)
         data = decl_spans(data, ROOT)
+        data = param_spans(data, ROOT)
         errs = (check_groups(data) + check_node_links(data)
                 + check_annotations(data) + check_body_spans(data)
-                + check_type_names(data) + check_decl_spans(data))
+                + check_type_names(data) + check_decl_spans(data)
+                + check_param_spans(data))
         if errs:
             for e in errs:
                 sys.stderr.write("ct audit: function grouping: %s\n" % e)

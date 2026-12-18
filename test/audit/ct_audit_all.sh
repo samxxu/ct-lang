@@ -177,6 +177,9 @@ assert all(t.get("qualified") for u in d["units"] for t in u["types"])
 assert any("::" in t["qualified"] for u in d["units"] for t in u["types"])
 assert all(isinstance(g.get("span"), dict)
            for u in d["units"] for g in u["globals"])
+assert all(isinstance(p.get("span"), dict)
+           for u in d["units"] for f in u["functions"]
+           for p in f.get("params", []))
 assert all(isinstance(f.get("span"), dict)
            for u in d["units"] for t in u["types"] for f in t.get("fields", []))
 assert sum(1 for u in d["units"] for g in u["globals"]) > 100
