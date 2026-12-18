@@ -52,3 +52,5 @@ $ sh test/ast/p86_errors.sh <ct>          # 23 passed, 0 failed
 ```
 
 版本动作：按 D-43 随 M1 批归置；status 保持 `open`，待 REV 复核。
+
+**全量门禁**：`40d5946d3` 后 `selfhost/check-all.sh` → **OK (15 hard gates green)**。

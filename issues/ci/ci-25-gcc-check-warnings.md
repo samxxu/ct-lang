@@ -77,3 +77,7 @@ g7: FAIL: check-warnings.sh is red
 return 之后多发 `/* fallthrough */`，导致 `--ir=on` 的自举树与基线差行；
 已把 `LS_RETBLOCK` 与空块（无语句/tail cleanup、无 terminator）按终止处理，
 AST 与 LIR 的 128 个自举单元生成 C 重新逐字节一致。
+
+**全量门禁**：`fe9a38717` + `b83dda44a` 后
+`selfhost/check-all.sh` → **OK (15 hard gates green)**；最终 GCC 容器
+`check-warnings: 774 ok, 0 failed`；自举 LIR/AST 树逐字节一致。
