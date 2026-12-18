@@ -180,6 +180,11 @@ assert all(isinstance(g.get("span"), dict)
 assert all(isinstance(p.get("span"), dict)
            for u in d["units"] for f in u["functions"]
            for p in f.get("params", []))
+assert all(isinstance(c.get("span"), dict)
+           for u in d["units"] for c in u.get("calls", []))
+assert all(isinstance(c.get("span"), dict)
+           for u in d["units"] for f in u["functions"]
+           for c in f.get("calls", []))
 assert all(isinstance(f.get("span"), dict)
            for u in d["units"] for t in u["types"] for f in t.get("fields", []))
 assert sum(1 for u in d["units"] for g in u["globals"]) > 100
@@ -205,16 +210,18 @@ if python3 - "$root" <<'PY'
 import os, sys
 root = sys.argv[1]
 sys.path.insert(0, os.path.join(root, "tools"))
-import audit_annotations, audit_body_span, audit_decl_spans, audit_type_names
+import audit_annotations, audit_body_span, audit_call_spans, audit_decl_spans, audit_type_names
 bad = {"units": [{
     "path": "x.ct", "namespace": "",
     "functions": [{"name": "f", "line": 1}],
     "types": [{"name": "T"}],
     "globals": [{"name": "g", "line": 1}],
+    "calls": [{"callee": "f", "line": 1}],
     "nodes": [],
 }]}
 assert audit_annotations.check(bad)
 assert audit_body_span.check(bad)
+assert audit_call_spans.check(bad)
 assert audit_decl_spans.check(bad)
 assert audit_type_names.check(bad)
 PY

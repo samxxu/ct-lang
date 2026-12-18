@@ -67,8 +67,10 @@ def apply(data):
         for call in unit.get("calls") or []:
             owner = by_caller.get(call.get("caller"))
             if owner is not None:
-                owner.setdefault("calls", []).append(
-                    {"callee": call.get("callee"), "line": call.get("line")})
+                out = {"callee": call.get("callee"), "line": call.get("line")}
+                if call.get("span") is not None:
+                    out["span"] = call["span"]
+                owner.setdefault("calls", []).append(out)
         ordered = sorted(funcs, key=lambda f: f.get("line") or 0)
         for fn in funcs:
             if not fn.get("kind"):
