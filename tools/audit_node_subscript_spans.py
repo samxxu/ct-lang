@@ -1,7 +1,18 @@
 #!/usr/bin/env python3
 """S1b: source spans for `subscript` nodes (node-level)."""
 import os
+import re
 import sys
+
+
+def _blank_literals(s):
+    def blank(m):
+        return " " * len(m.group(0))
+    s = re.sub(r'"(?:\\.|[^"\\])*"', blank, s)
+    s = re.sub(r"'(?:\\.|[^'\\])*'", blank, s)
+    s = re.sub(r"/\*.*?\*/", blank, s)
+    s = re.sub(r"//.*$", blank, s)
+    return s
 
 
 def _start(s, bracket):
@@ -87,13 +98,16 @@ def apply(data, root):
                 cand = ln - back
                 if cand < 1:
                     break
-                if "[" in lines[cand - 1]:
+                if "[" in _blank_literals(lines[cand - 1]):
                     op_line = cand
                     break
             else:
                 continue
             s = lines[op_line - 1]
-            opens = [i for i, ch in enumerate(s) if ch == "["]
+            code = _blank_literals(s)
+            opens = [i for i, ch in enumerate(code) if ch == "["]
+            if not opens:
+                continue
             k = used.get(op_line, 0)
             used[op_line] = k + 1
             op = opens[min(k, len(opens) - 1)]
