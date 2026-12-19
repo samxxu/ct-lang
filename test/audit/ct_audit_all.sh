@@ -117,6 +117,11 @@ assert all("type" in n and (n["type"] is None or isinstance(n["type"], str))
            for u in d["units"] for n in u["nodes"])
 assert all(isinstance(n.get("fields"), dict)
            for u in d["units"] for n in u["nodes"])
+assert all(isinstance(n.get("span"), dict)
+           for u in d["units"] for n in u["nodes"]
+           if n.get("kind") in ("return", "goto"))
+assert sum(1 for u in d["units"] for n in u["nodes"]
+           if n.get("kind") in ("return", "goto")) > 10000
 methods = [f for u in d["units"] for f in u["functions"] if f.get("kind") == "method"]
 assert methods, "no method functions"
 assert any(m.get("target") and m.get("name") for m in methods), methods[:2]
