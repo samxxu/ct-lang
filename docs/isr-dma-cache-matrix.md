@@ -104,11 +104,11 @@ REQ-HW-023 的三项验收：
 | 验收项 | 状态 | 说明 |
 | --- | --- | --- |
 | 文档列失效矩阵 | ✅ **本文** | 1.1–1.4 四张表 + §2 三条硬规矩 |
-| pilot P1 的 A3 通过（ISR 上板中断测试 + 栈高水位） | ⛔ **未做** | 需真板 + 中断源 + 栈测量工具；pilot P1 未排期 |
-| pilot P1 的 A4 通过（DMA 失败注入 + ASan/板上断言） | ⛔ **未做** | 需真板 DMA 通道 + 注入机制；同上 |
+| pilot P1 的 A3 通过（ISR 上板中断测试 + 栈高水位） | 🟡 **模拟器侧通过** | 2026-12-19：`p1-isr`（SysTick）、`p1-nested`（SysTick 抢占 IRQ0）、`p1-stack`（栈高水位 24B）在 Renode 通过；真板未跑 |
+| pilot P1 的 A4 通过（DMA 失败注入 + ASan/板上断言） | 🟡 **模拟器侧通过（部分）** | 2026-12-19：`p1-dma`（DMA→USART2 payload）、`p1-faultinject`（失败注入）在 Renode 通过；close-race/alignment/cache 不在当前 STM32F4 模型覆盖范围 |
 | ISR 不调用分配/清理函数 | ⚠️ **部分** | 本文件给了判据（§2），但**尚无机械门禁**检查代码是否违反；见下 |
 
-### 为什么 A3/A4 做不了
+### 为什么还不是完整的真板 P1
 
 A3/A4 属于 pilot **P1**（[提案](proposals/ct-hardware-pilot-proposal.md) 的 H3/H4 工作项），
 需要：
@@ -116,8 +116,10 @@ A3/A4 属于 pilot **P1**（[提案](proposals/ct-hardware-pilot-proposal.md) �
 - A3：板上中断源 + 栈高水位测量（如填充栈后扫描水位线）；
 - A4：DMA 通道 + 可控失败注入（中止传输、对齐错误），并用 ASan 或板上断言验证。
 
-P0 刚验收完，**P1 尚未排期**（`master-schedule` 只有「P0/P1 验收后」这个前置，没有 P1 本身的窗口）。
-因此这两项在当前无法取得证据，本文如实标为未做，不写成「待补」蒙混过去。
+2026-12-19 P1 Renode 窗口提前启动，`test/hardware/p1-*` 给出了模拟器侧证据；
+真板 P1 仍按 D-31/D-51 的“特定条件、USER 提出再测”处理，本文不把模拟器结论写成
+真板已验或整项 verified。close-race/alignment/cache 在当前模型不可构造，留待真板或
+更强的 DMA/cache 模型，不在模拟器里硬写假用例。
 
 ### §2 的三条规矩可以被机械检查吗
 

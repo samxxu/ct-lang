@@ -159,20 +159,24 @@
 | A9 | 回归 | host mock 与目标板测试都通过；生成 C 与手写 C 的差异可解释 | 测试报告 |
 | A10 | 生成 C 审计 | 首模块 100% 行级审查；无隐藏分配、无意外清理、无未定义行为 | 审查记录 |
 
-**覆盖现状（2026-12-17，`test/hardware/` 探针）**：
+**覆盖现状（2026-12-17，`test/hardware/` 探针；2026-12-19 P1 窗口补）**：
 
 | A 项 | 探针 | 状态 |
 | --- | --- | --- |
 | A1 | `p1-dma` / `p1-debug` | ✅ |
 | A2 | `p1-volatile` | ✅ 反汇编对照（含红证：去掉 volatile 后 Ct 少 3 条 str） |
 | A3 | `p1-isr` + `p1-nested` + `p1-stack` | ✅ 2026-12-19 补 SysTick 抢占低优先级 IRQ0；栈高水位见 `p1-stack` |
-| A4 | `p1-dma` + `p1-faultinject` | ✅ |
-| A5 | `p1-mem` + `p1-stack` | ✅ |
+| A4 | `p1-dma` + `p1-faultinject` | ✅ 模拟器侧（payload/失败注入）；close-race、alignment、cache 不在 STM32F4 Renode 模型范围，真板按 D-31/D-51 |
+| A5 | `p1-mem` + `p1-stack` | ✅ 链接期无堆分配 + 栈高水位 24B；真实固件最坏深度/递归上限未覆盖 |
 | A6 | `p1-abi` | ✅ |
 | A7 | `p1-size` + `p1-timing` | ⚠️ 体积 ✅（2026-12-19 放大到 5 状态机：Ct=126B / hand=170B）周期 ✅；**ISR 延迟 = USER 裁定的延后项**（两个载体都缺周期计数器，见下） |
 | A8 | `p1-debug` | ✅ 断点/源码映射；2026-12-19 补 `-O0` 下 Ct struct 字段变量观察（phase=0, ticks=3） |
 | A9 | `p1-logic` | ✅ 前半（host/board 双跑逐字节相同）；后半「差异可解释」见 [A10 审查记录](../reviews/2026-12-17-a10-generated-c-audit.md) |
 | A10 | [审查记录](../reviews/2026-12-17-a10-generated-c-audit.md) | ✅ 94/94 行审完；发现 1 处缺陷（SH-221）+ 1 处契约缺口；2026-12-19 补 `p1-logic` host 的 ASan/UBSan 动态检测（clean） |
+
+P1 Renode 窗口 2026-12-19 提前启动的完整记录见
+[2026-12-19 REQ-HW-020 P1 Renode 证据](../reviews/2026-12-19-req-hw-020-p1-renode.md)；
+真板 P1 仍未跑，A7 ISR 延迟按 USER 2026-12-17 裁定延后。
 
 **A10 与 A9 的「证据」是记录，不是门禁**：「100% 行级审查」与「差异可解释」
 是人工结论，自动化检查不能替代。二者的通过标准 = 一份记录入 `docs/reviews/`，
