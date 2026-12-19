@@ -725,7 +725,6 @@ pub int write_model( const char *dest, int prog){
                     adts = self->env.sym->adt()->regs->adt.ct_adts(&nad);
                     for (ai = 0; adts && ai < nad; ai++) {
                         if (adts[ai].owner != u) continue;
-                        if (adts[ai].tmpl >= 0) continue;
                         if (!first) fputc(',', f);
                         fputs("{\"kind\":\"adt\",\"name\":\"", f);
                         self->emit_json_str( f, adts[ai].name);
@@ -761,7 +760,6 @@ pub int write_model( const char *dest, int prog){
                         struct Trait *tr;
                         if (ti < 0 || ti >= adt->ntraits) continue;
                         tr = &adt->traits[ti];
-                        if (tr->tmpl >= 0) continue;
                         if (!first) fputc(',', f);
                         fputs("{\"kind\":\"trait\",\"name\":\"", f);
                         self->emit_json_str( f, tr->name);
@@ -1667,6 +1665,5 @@ pub int write_header( const char *outc){
    only when the plan has a wrapper or a B dispatch; `ABI pub` methods alone
    need no source file. Returns 0 when written, 1 when not needed, -1 on a
    hard failure. */
-
 
 

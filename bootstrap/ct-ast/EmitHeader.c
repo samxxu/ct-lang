@@ -1499,9 +1499,6 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
                     if (adts[ai].owner != u)                     {
                         continue;
                     }
-                    if (adts[ai].tmpl >= 0)                     {
-                        continue;
-                    }
                     if ((!first))                     {
                         fputc(',', f);
                     }
@@ -1547,9 +1544,6 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
                         continue;
                     }
                     tr = (&adt->traits[ti]);
-                    if (tr->tmpl >= 0)                     {
-                        continue;
-                    }
                     if ((!first))                     {
                         fputc(',', f);
                     }
@@ -1819,7 +1813,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:981 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:979 */
 int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int prog, int u) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {
@@ -2069,7 +2063,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1184 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1182 */
 int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -2412,7 +2406,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1403 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1401 */
 int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -2633,7 +2627,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.h.ct:1556 */
+/* selfhost/ct-ast/emit/EmitHeader.h.ct:1554 */
 int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {

@@ -35,7 +35,8 @@
 - `types`：struct / union / enum（字段名、类型、可见性、`loc.file/line/col`、`span`；
   另有 `qualified` = `ns::Type`）+ trait 声明（`visibility`、`line`、
   `methods[]`：name/kind/pub/returns/params）+ ADT（`full`、`variants[]`：
-  name/line/payload[{name,type}]）；不含 trait/ADT 泛型实例（`tmpl >= 0`）；
+  name/line/payload[{name,type}]）；含 trait/ADT 泛型实例（`tmpl >= 0`
+  的具体行，例如 fixture 中的 `Opt_int` / `Iter_int`）；
 - `nodes`：D-070 §3 的选中结构节点（if/switch/match/for/while/call/field/
   subscript/cast/return/goto/assignment）：`id`（AST 节点序号）/`kind`/
   `file`/`line`/`children[]`/`parent`/`type:null`/`fields:{}`；`children` 只保留
@@ -70,9 +71,10 @@
 
 - `features`（F-ID 计数/annotation 机制）：S1b 补；`nodes` 已由 S1b 交付（见下）。
   `imports`、`globals`、`calls`、`locals`（单元级）已进入 S1b 前四批；
-- `types`：struct / union / enum + trait（含 trait 方法）+ ADT（含 variants/payload）；
-  **inherent 方法与 trait/ADT 泛型实例** 尚未导出（按 `battle/s1a-core-fields`
-  归 S1b 或后续 minor）；interface 类别未单独导出；
+- `types`：struct / union / enum + trait（含 trait 方法）+ ADT（含 variants/payload）
+  + trait/ADT 泛型实例（`tmpl >= 0`）；**inherent 方法** 仍在 functions[] 而不在
+  types[].methods[]（按 `battle/s1a-core-fields` 归 S1b 或后续 minor）；interface
+  类别未单独导出；
 - `functions` 已含自由函数与 impl 方法，并已按函数归组 `calls`（callee/line）、
   `locals`（name/type/line/dims/static）、`kind`（free/method，static/entry
   未细分）、`has_goto`、`return_type`（返回类型）、`returns[]`（return 节点
@@ -92,9 +94,9 @@
 ## 回归
 
 - `sh test/audit/ct_audit.sh <ct>`：3/3（普通 `--emit-model` 行为不变）；
-- `sh test/audit/ct_audit_all.sh <ct>`：8/8（draft schema、缺输入不写半截、
+- `sh test/audit/ct_audit_all.sh <ct>`：10/10（draft schema、缺输入不写半截、
   包装器 131/131 单元覆盖、空源根不输出、feature 规则/锚点、节点 kind、
-  S1b 字段负例）；
+  S1b 字段负例、泛型实例 `Opt_int`/`Iter_int` 导出）；
 - `check-seed`：128 .c + 130 .h，两轮逐字节；
 - AST goldens 33/33、emit goldens 4/4、codegen quality OK。
 

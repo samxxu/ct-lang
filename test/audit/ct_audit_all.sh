@@ -12,7 +12,8 @@ root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 ct="${1:-}"
 [ -x "$ct" ] || { echo "usage: ct_audit_all.sh <ct-ast>" >&2; exit 1; }
 work=$(mktemp -d "${TMPDIR:-/tmp}/ctauditall.XXXXXX") || exit 1
-trap 'rm -rf "$work"' EXIT HUP INT TERM
+probe=""
+trap 'rm -rf "$work"; if [ -n "${probe:-}" ]; then rm -f "$probe"; fi' EXIT HUP INT TERM
 pass=0; fail=0
 ok()  { pass=$((pass+1)); echo "ok   $1"; }
 bad() { fail=$((fail+1)); echo "FAIL ct_audit_all: $1" >&2; }
@@ -309,6 +310,39 @@ if CT_CORE_DIR="$root/lib/core" TMPDIR="$work" "$ct" build --emit-c \
 else
     bad "the full-tree node kinds are incomplete ($(tail -2 "$work/build2.log"))"
 fi
+
+# D-070 types includes trait/ADT generic instances (tmpl >= 0 rows), not only
+# the templates. The model writer must export the instantiated rows too.
+probe="$root/selfhost/ct-ast/__audit_generic_probe.ct"
+for spec in "test/ast/308_adt_generic_option/prog.ct:Opt_int" \
+            "test/cases/36_generic_trait.ct:Iter_int"; do
+    src=${spec%%:*}
+    want=${spec##*:}
+    cp "$root/$src" "$probe"
+    rm -rf "$work/gout"
+    mkdir -p "$work/gout"
+    if CT_CORE_DIR="$root/lib/core" TMPDIR="$work" "$ct" build --emit-c \
+        --emit-model-all "$work/gen.json" -o "$work/gout" -I selfhost/ct-ast \
+        --ns-root selfhost/ct-ast "selfhost/ct-ast/__audit_generic_probe.ct" \
+        >"$work/gen.log" 2>&1; then
+        if python3 - "$work/gen.json" "$want" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+want = sys.argv[2]
+names = [t.get("name") for u in d["units"] for t in u["types"]]
+assert want in names, (want, names)
+PY
+        then
+            ok "generic instance type exported: $want"
+        else
+            bad "generic instance type missing: $want ($(tail -2 "$work/gen.log"))"
+        fi
+    else
+        bad "generic instance probe failed: $src ($(tail -2 "$work/gen.log"))"
+    fi
+    rm -f "$probe"
+done
+probe=""
 
 echo "ct_audit_all: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
