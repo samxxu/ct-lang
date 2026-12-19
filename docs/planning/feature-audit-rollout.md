@@ -121,7 +121,7 @@
 | S0 spike | 12-22 ～ 12-23 | ✅ 已提前完成 2026-12-17（[S0 报告](s0-audit-spike-report.md) / `tools/ct_audit.py`；D-42） |
 | F-44 夹具 | 12-12 ～ 12-14 | 字段可见性正/负例；coverage 转 candidate |
 | S1 | 12-29 ～ 12-31 | schema v1 全量 facts |
-| S2 | 2027-01-05 ～ 01-09 | H 规则 |
+| S2 | 2027-01-05 ～ 01-09 | H 规则 ✅ DEV 提前交付（2026-12-20，[S2 报告](s2-source-audit-report.md)；待 REV） |
 | S3 | 01-12 ～ 01-16 | W 规则 warn |
 | S4 | 01-19 ～ 01-21 | R feature_usage |
 | S5 | 01-26 ～ 01-28 | G1 集成 |
