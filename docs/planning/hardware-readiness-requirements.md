@@ -113,7 +113,7 @@
 | 板 | 架构 | 角色 |
 | --- | --- | --- |
 | RP2040 Pico | Cortex-M0+ | **H0 pilot 主板**（Pico SDK + UF2）——✅ 连通性已验证（2026-12-16：BOOTSEL v3.0，`RPI-RP2` 卷挂载，数据线确认；本机 `arm-none-eabi-gcc 16.2.0` + `cmake` 就绪，缺 pico-sdk clone，P0 带起前补）；P0 窗 **12-26～12-31**（master-schedule §5.1），届时 USER 配合按 BOOTSEL 烧录 |
-| ESP32 | Xtensa LX6 | 在库不覆盖——`--emit-c` 目标为 ARM Thumb，Xtensa 工具链未立项；⚠️ 连通性未通过（2026-12-16：USB 未枚举，桥接芯片 CP210x/CH340 无识别，无驱动加载——疑似充电线或桥芯片故障，待物理排查换线重试） |
+| ESP32 | Xtensa LX6 | 在库不覆盖——`--emit-c` 目标为 ARM Thumb，Xtensa 工具链未立项；✅ **连通性已通过**（2026-12-19 D-53 首验：CH340 `/dev/cu.usbserial-2140`，esptool v5.7 全通，ESP32-D0WD-V3 rev v3.1 双核 240MHz，自动下载电路正常，MAC `f4:65:0b:d6:3b:9c`；此前 12-16 未枚举实为充电线/未插问题）；架构不覆盖维持挂起；LA 验证伙伴用途可用（USER 提出即做） |
 | （缺）STM32F4 | Cortex-M4F | 未购——TEST-22 T22-H 触发板；可选补购 Discovery（¥100～150） |
 
 > **QEMU 冒烟（2026-11-17，[TEST-20](../../issues/testing/test20-baremetal-qemu-smoke.md)）**：
