@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | lib/core / C boundary |
 | 严重度 | **High** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | **12-25～01-02**（M1 四卡顺延——急件包 12-16～24 插头部；2026-12-16 USER 前移预案执行确认） |
 | 来源 | [边界审计](../../docs/reviews/2026-12-11-antigravity-boundary-audit-evaluation.md) B-2 |
@@ -31,7 +31,7 @@ user.printf();
 
 ## 验收
 
-- 运行时 `Str`/`String`/`char *` 作为格式串 → 编译错误；
+- 运行时 `Str`/`String` 作为格式串 → 编译错误；`char *` 作为 `CharStr` 按规范 §4.78 直接映射 C `printf`，运行时格式串属于 C 互操作语义，不在本卡的编译期字面量约束内（USER 2026-12-19 确认）；
 - 字面量格式串正例；
 - `%p`/`%n` 负例；
 - 不改变 `.print()`/`.println()` 数据语义。
@@ -105,3 +105,15 @@ $ # "100%%\n".printf()        # now: printf("100%%\n"); -> 100%
 
 **影响测试**（同一改动引起，见 SH-223 记录）：lang30/lang33 已按新语义更新断言；
 lang35 的 S2/S3/J8 仍按「运行时接收者格式化」写，待按新语义改写。
+
+## REV 复核签收（2026-12-19）
+
+- USER 2026-12-19 明确范围：`char *` 是作为 `CharStr` 类型使用，`.printf` 自动映射为
+  C `printf("p", param1, param2...)` 是预期行为；`SH-165` 的编译期字面量约束只针对
+  `Str` / `String`。
+- 独立复跑 `ct-ast v1.8.1`：`test/ast/p160_charstr.sh` 13/13、`test/ast/lang30_print.sh`、
+  `test/ast/lang35_print.sh` 全部通过；运行时 `Str` 带变参时 compile 模式硬错，无变参时
+  库层数据化防护生效；`char *` 运行时 `p.printf()` 按 C 互操作直映射 C `printf`，不再
+  视为本卡缺口。
+- 证据见 [docs/reviews/2026-12-19-sh155-165-166-rev.md](../../docs/reviews/2026-12-19-sh155-165-166-rev.md)。
+- 签收：`verified`（REV，2026-12-19）。
