@@ -9934,9 +9934,9 @@ else
     fi
 fi
 
-# Phase 31 S24 (E31-27): a capacity failure leaves before any element is
-# retained. Each emitted body runs to its closing brace, and the failure return
-# must come first, so a half-grown receiver never takes a reference.
+# Phase 31 S24 (E31-27): a capacity failure aborts before any element is
+# retained. Each emitted body runs to its closing brace; SH-155 made the
+# growth failure abort instead of returning 0/partial m.
 p31_order() {
     fn=$1; ret=$2; tag=$3
     sed -n "/^[^[:space:]].*${fn}(/,/^}/p" "$work/p31own.c" >"$work/p31fn.c"
@@ -9954,29 +9954,28 @@ p31_from_order() {
     fn=$1
     sed -n "/^[^[:space:]].*${fn}(/,/^}/p" "$work/p31own.c" >"$work/p31fn.c"
     rl=$(grep -n 'realloc(' "$work/p31fn.c" | head -1 | cut -d: -f1)
-    r=$(grep -n 'return m;' "$work/p31fn.c" | cut -d: -f1 | awk -v R="$rl" '$1 > R { print; exit }')
+    r=$(grep -n 'abort();' "$work/p31fn.c" | cut -d: -f1 | awk -v R="$rl" '$1 > R { print; exit }')
     if [ -z "$rl" ] || [ -z "$r" ]; then
-        bad "p31 E31-27 ($fn)" "no realloc / failure return in the body"
+        bad "p31 E31-27 ($fn)" "no realloc / abort in the body"
     elif sed -n "${rl},${r}p" "$work/p31fn.c" | grep -q '__elem_retain'; then
-        bad "p31 E31-27 ($fn)" "the failure branch retains before returning the partial map"
+        bad "p31 E31-27 ($fn)" "the failure branch retains before aborting"
     else
-        ok "p31 E31-27 (from capacity: $fn returns the partial map before retaining)"
+        ok "p31 E31-27 (from capacity: $fn aborts before retaining)"
     fi
 }
 if ! "$work/ct-ast" test/ast/191_alloc_order/prog.ct -o "$work/p31own.c" \
         >"$work/p31own.log" 2>&1; then
     bad "p31 E31-27 (ownership product)" "ct-ast failed: $(head -3 "$work/p31own.log")"
 else
-    p31_order Vec_int_push 'return 0;' 'push capacity'
-    p31_order Map_char_p_int_put 'return 0;' 'put capacity'
+    p31_order Vec_int_push 'abort();' 'push capacity'
+    p31_order Map_char_p_int_put 'abort();' 'put capacity'
     p31_from_order Map_char_p_int_from
 fi
 
 # Phase 31 S24 (E31-29): the OOM contract. Every `malloc(` in a `from` body must
-# reach `abort()` within two lines, `from` never frees, and the header alloc of
-# `push` / `put` / `Map::from` aborts exactly once. The card's "3 aborts" count
-# predates S19's single header allocation; the real body has one header and one
-# data malloc, so the count asserted here is one abort per malloc.
+# reach `abort()` within two lines, `from` never frees, and each of the header
+# and growth allocations aborts. SH-155 unified the growth failures to abort,
+# so `push` / `put` / `Map::from` now hold two aborts (one per allocation).
 p31_oom() {
     fn=$1; body="$work/p31oom.c"
     sed -n "/^[^[:space:]].*${fn}(/,/^}/p" "$body" >"$work/p31fn.c"
@@ -10005,10 +10004,10 @@ p31_hdr() {
         bad "p31 E31-29 ($fn)" "no header allocation in the body"
     elif ! sed -n "${l},$((l + 2))p" "$work/p31fn.c" | grep -q 'abort();'; then
         bad "p31 E31-29 ($fn)" "the header allocation does not abort"
-    elif [ "$a" -ne 1 ]; then
-        bad "p31 E31-29 ($fn)" "the body holds $a aborts, expected 1"
+    elif [ "$a" -ne 2 ]; then
+        bad "p31 E31-29 ($fn)" "the body holds $a aborts, expected 2"
     else
-        ok "p31 E31-29 ($fn: header allocation aborts once)"
+        ok "p31 E31-29 ($fn: header and growth allocation abort)"
     fi
 }
 if ! "$work/ct-ast" test/ast/193_alloc_contract/prog.ct -o "$work/p31oom.c" \
