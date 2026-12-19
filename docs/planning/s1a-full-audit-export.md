@@ -34,7 +34,7 @@
   `locals[]` 由 `audit_function_groups.py` 按行区间归组后另见 functions；
 - `types`：struct / union / enum（字段名、类型、可见性、`loc.file/line/col`、`span`；
   另有 `qualified` = `ns::Type`）+ trait 声明（`visibility`、`line`、
-  `methods[]`：name/kind/returns/params）+ ADT（`full`、`variants[]`：
+  `methods[]`：name/kind/pub/returns/params）+ ADT（`full`、`variants[]`：
   name/line/payload[{name,type}]）；不含 trait/ADT 泛型实例（`tmpl >= 0`）；
 - `nodes`：D-070 §3 的选中结构节点（if/switch/match/for/while/call/field/
   subscript/cast/return/goto/assignment）：`id`（AST 节点序号）/`kind`/

@@ -122,6 +122,8 @@ assert any(m.get("target") and m.get("name") for m in methods), methods[:2]
 traits = [t for u in d["units"] for t in u["types"] if t["kind"] == "trait"]
 assert traits, "no trait types"
 assert any(t.get("methods") for t in traits), "no trait methods"
+assert all(isinstance(m.get("pub"), bool)
+           for t in traits for m in t.get("methods", []))
 # D-46 route C: features are filled by the audit layer, traceable to a rule name
 # and a fact selector; manual rows are inferred:false and carry no guess.
 feats = d["features"]
