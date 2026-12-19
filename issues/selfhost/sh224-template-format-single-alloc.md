@@ -23,29 +23,31 @@ ct_str_append(&_ct_fmt5, ".", (int)((sizeof(".") - 1)));
 
 根因：[`ct_str_append`](../../lib/core/Str.shim.h#L655) **每次调用一次 `realloc`**（`need = hdr + len + n + 1`，无倍增扩容）。N 段模板 = 1 malloc + (N−1) realloc + N memcpy，段数多时内存搬运 O(L²)。
 
-## 目标形态（2026-12-19 USER 裁定三次修订定稿：骨架串 + varargs，调用点零生成代码）
+## 目标形态（2026-12-19 USER 三次裁定定稿：`ct_charstr_format(char *parts[])`）
 
-格式化逻辑**不下沉到调用点生成**，收敛为**手写 C 运行时入口**（进 `lib/core`，与 `ct_str_append` 同层）。发射器只发**一个编译期常量骨架串 + 原样实参**：
+发射器把 `.format()` 拆成**片段数组**，全部统一为 `char *`；手写 C 运行时函数只做**拼接**：
 
 ```c
-/* 手写 C，固定实现，全库唯一：sizing → 单 malloc → memcpy 填充 */
-struct String ct_str_format(const char *skel, ...);
+/* 手写 C，进 lib/core，全库唯一实现：NULL 哨兵结尾 */
+struct String ct_charstr_format(char *parts[]);
 
-/* 调用点产物——printf 级人机工学，零 struct、零生成 helper */
-struct String s = ct_str_format("hi \xC5, n=\xC1.", who, n);
+/* 调用点产物：片段数组 + 标量转串用固定栈缓冲 helper（均为手写 C，零生成函数逻辑） */
+char _ct_b1[24];
+char *parts[] = { "hi ", (who), ", n=", ct_charstr_int(_ct_b1, n), ".", 0 };
+struct String s = ct_charstr_format(parts);
 ```
 
-- **标记字节内嵌类型**：`\xC1`=int、`\xC2`=long、`\xC3`=bool、`\xC4`=char *、`\xC5`=Str、`\xC6`=String；按出现顺序消费 varargs（与 §4.82 占位按源码顺序求值一次的语义一致）。varargs 消费必须逐实参知道类型——类型编译期已知，直接编进标记字节，调用点无需任何附加数据结构
-- `Str`/`String` 实参传指针（`va_arg` 取指针，ABI 干净）；字面文本中的 `\xC0`-`\xCF` 字节编译期成对转义（遍历器还原为字面），罕见路径
-- `ct_str_format` 内部：一趟 sizing（字面段 strlen 直加、标记字节跳过、按 tag 分型：CSTR 用 strlen / STR·STRING 读 len O(1) / 整数 digits 计数）→ **单 malloc** → 一趟 memcpy 填充，0 realloc
-- **安全不变**：全程无 `%` 解析、无格式解释器（SH-165 根因消除态保持）；占位类型白名单检查保留在 Ct 编译期
-- 演进记录：struct 段表+arg 数组双数组形态（初稿）→ USER 裁定过度设计，定稿为骨架串 + varargs
+- `ct_charstr_format`：一趟 strlen 求和 sizing → 单 malloc → 一趟 memcpy，0 realloc——**就做拼接这一件事**
+- 标量占位（int/long/bool）→ 固定栈缓冲 helper（`ct_charstr_int(buf, v)` 等手写 C，返回 buf 指针；重入安全，无堆分配）
+- `Str`/`String` 占位 → `.cstr()` 视图（`ct_Str_cstr`，NUL 拷贝一次；长度感知路径留待后续，先求 ABI 极简）
+- **安全不变**：片段就是数据，无任何 `%`/标记解析（SH-165 根因消除态保持）；占位类型白名单检查保留在 Ct 编译期
+- 演进记录：struct 双数组形态 → 骨架串+varargs → **USER 终裁 `char *parts[]` 片段数组**（最简 ABI）
 
 ## 验收
 
 | # | 判据 |
 | --- | --- |
-| A1 | 探针产物 `.format()` 路径 = 一个常量骨架串 + 原样实参的**一次 `ct_str_format` 调用**；无内联 `ct_str_alloc`/`ct_str_append` 链、0 处 `realloc(`、无逐调用点生成的 helper 函数；输出与现实现逐字节一致 |
+| A1 | 探针产物 `.format()` 路径 = `char *parts[]` 片段数组 + **一次 `ct_charstr_format` 调用**；无内联 `ct_str_alloc`/`ct_str_append` 链、0 处 `realloc(`、无逐调用点生成的 helper 函数；输出与现实现逐字节一致 |
 | A2 | golden 重 pin 按 [D-48](../../docs/decisions/D-48.md)① 默认授权（发射器改动 + 验证通过即 pin，不停等） |
 | A3 | seed 两轮逐字节 + check-all 绿；`ct_str_append`/`ct_str_append_int` 运行时函数保留（其他调用方仍用） |
 | A4 | 段数压力夹具（如 8/16/32 段模板）编译产物 malloc 计数 = 1（计数探针或源码审查记录）；`ct_str_format` 位于手写 C（`lib/core`），非 Ct 生成 |
