@@ -33,7 +33,7 @@ struct String {
 void ct_String_Drop_drop(void *);
 int ct_String_len(struct String *);
 void ct_String_release(struct String *);
-static struct { struct StrHdr h; char d[sizeof("golden")]; } ct_str_lit_8753 __attribute__((unused)) = { { -1, 0 }, "golden" };
+static struct { struct StrHdr h; char d[sizeof("golden")]; } ct_str_lit_8729 __attribute__((unused)) = { { -1, 0 }, "golden" };
 static __attribute__((unused)) int ct_twice(int);
 int main(void);
 #define _Atomic(T) T
@@ -43,11 +43,11 @@ static __attribute__((unused)) int ct_twice(int n) {
 }
 /* test/goldens/ast/sh130/emit.ct:8 */
 int main(void) {
-    struct String s = ((struct String){ (char *)ct_str_lit_8753.d, (int)(sizeof(ct_str_lit_8753.d) - 1) });
+    struct String s = ((struct String){ (char *)ct_str_lit_8729.d, (int)(sizeof(ct_str_lit_8729.d) - 1) });
     printf("%d %d\n", ct_twice(21), ct_String_len(&s));
-    int _ct_retval7 = 0;
+    int _ct_retval5 = 0;
     ct_String_release(&s);
-    return _ct_retval7;
+    return _ct_retval5;
 }
 
 /* ---- ct runtime (lib/core) ---- */

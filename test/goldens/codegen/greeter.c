@@ -113,8 +113,8 @@ struct String ct_String_retain(struct String *);
 void ct_String_release(struct String *);
 
 /* PH-80: immortal String literal headers */
-static struct { struct StrHdr h; char d[sizeof("Tom")]; } ct_str_lit_7900 __attribute__((unused)) = { { -1, 0 }, "Tom" };
-static struct { struct StrHdr h; char d[sizeof("Jerry")]; } ct_str_lit_7903 __attribute__((unused)) = { { -1, 0 }, "Jerry" };
+static struct { struct StrHdr h; char d[sizeof("Tom")]; } ct_str_lit_7883 __attribute__((unused)) = { { -1, 0 }, "Tom" };
+static struct { struct StrHdr h; char d[sizeof("Jerry")]; } ct_str_lit_7886 __attribute__((unused)) = { { -1, 0 }, "Jerry" };
 
 struct Str ct_str_view(const char *, int);
 
@@ -170,15 +170,15 @@ struct String ct_String_retain(struct String *self) {
     r.ptr = _self->ptr;
     r.len = _self->len;
     if (r.ptr == 0)     {
-        struct String _ct_retval3 = r;
-        return _ct_retval3;
+        struct String _ct_retval2 = r;
+        return _ct_retval2;
     }
     h = (struct StrHdr *)(((char *)(r.ptr) - sizeof(struct StrHdr)));
     if (h->refs >= 0)     {
         h->refs = (h->refs + 1);
     }
-    struct String _ct_retval4 = r;
-    return _ct_retval4;
+    struct String _ct_retval3 = r;
+    return _ct_retval3;
 }
 void ct_String_release(struct String *self) {
     struct String *_self = self;
@@ -215,16 +215,16 @@ void ct_str_live_add(int delta) {
 static __attribute__((unused)) struct Person ct_person(struct String name, int age) {
     name = ct_String_retain(&name);
     struct Person p = { .name = ct_String_retain(&name), .age = age, .__greeter_vptr = &ct_Person_Greeter_vtable};
-    struct Person _ct_retval7 = p;
+    struct Person _ct_retval5 = p;
     ct_String_release(&name);
-    return _ct_retval7;
+    return _ct_retval5;
 }
 int main(void) {
-    struct Person p = ct_person(((struct String){ (char *)ct_str_lit_7900.d, (int)(sizeof(ct_str_lit_7900.d) - 1) }), 36);
-    struct String jerry = ((struct String){ (char *)ct_str_lit_7903.d, (int)(sizeof(ct_str_lit_7903.d) - 1) });
+    struct Person p = ct_person(((struct String){ (char *)ct_str_lit_7883.d, (int)(sizeof(ct_str_lit_7883.d) - 1) }), 36);
+    struct String jerry = ((struct String){ (char *)ct_str_lit_7886.d, (int)(sizeof(ct_str_lit_7886.d) - 1) });
     p.__greeter_vptr->greet(&p);
     p.__greeter_vptr->greet_name(&p, jerry);
-    int _ct_retval8 = 0;
+    int _ct_retval6 = 0;
     ct_String_release(&jerry);
-    return _ct_retval8;
+    return _ct_retval6;
 }

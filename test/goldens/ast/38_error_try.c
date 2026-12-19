@@ -579,7 +579,7 @@ char * ct_Str_cstr(struct Str *self) {
     int i;
     p = (char *)(malloc(((size_t)(_self->len) + 1)));
     if (p == 0)     {
-        return 0;
+        abort();
     }
     for (i = 0; i < _self->len; i++)     {
         p[i] = _self->ptr[i];
@@ -690,10 +690,7 @@ struct String ct_Str_concat(struct Str *self, struct Str b) {
     int i;
     h = (struct StrHdr *)(malloc((((sizeof(struct StrHdr) + (size_t)(_self->len)) + (size_t)(b.len)) + 1)));
     if (h == 0)     {
-        r.ptr = 0;
-        r.len = 0;
-        struct String _ct_retval6 = r;
-        return _ct_retval6;
+        abort();
     }
     h->refs = 1;
     h->aux = 0;
@@ -707,8 +704,8 @@ struct String ct_Str_concat(struct Str *self, struct Str b) {
         r.ptr[(_self->len + i)] = b.ptr[i];
     }
     r.ptr[r.len] = 0;
-    struct String _ct_retval7 = r;
-    return _ct_retval7;
+    struct String _ct_retval6 = r;
+    return _ct_retval6;
 }
 
 int ct_String_len(struct String *self) {
@@ -763,7 +760,7 @@ char * ct_String_cstr(struct String *self) {
     int i;
     p = (char *)(malloc(((size_t)(_self->len) + 1)));
     if (p == 0)     {
-        return 0;
+        abort();
     }
     for (i = 0; i < _self->len; i++)     {
         p[i] = _self->ptr[i];
@@ -868,8 +865,8 @@ struct String ct_String_copy(struct String *self) {
             h->refs = (h->refs + 1);
         }
     }
-    struct String _ct_retval8 = r;
-    return _ct_retval8;
+    struct String _ct_retval7 = r;
+    return _ct_retval7;
 }
 
 int ct_String_refs(struct String *self) {
@@ -889,15 +886,15 @@ struct String ct_String_retain(struct String *self) {
     r.ptr = _self->ptr;
     r.len = _self->len;
     if (r.ptr == 0)     {
-        struct String _ct_retval9 = r;
-        return _ct_retval9;
+        struct String _ct_retval8 = r;
+        return _ct_retval8;
     }
     h = (struct StrHdr *)(((char *)(r.ptr) - sizeof(struct StrHdr)));
     if (h->refs >= 0)     {
         h->refs = (h->refs + 1);
     }
-    struct String _ct_retval10 = r;
-    return _ct_retval10;
+    struct String _ct_retval9 = r;
+    return _ct_retval9;
 }
 
 void ct_String_release(struct String *self) {
@@ -1509,7 +1506,7 @@ static __attribute__((unused)) inline int ct_str_append(void * dst, const char *
     need = (((sizeof((*h)) + (size_t)(d.len)) + (size_t)(n)) + 1);
     nh = (struct ct_str_append_hdr *)(realloc(h, need));
     if ((!nh))     {
-        return (-1);
+        abort();
     }
     d.ptr = (char *)((nh + 1));
     if (((n > 0) && p))     {
@@ -1664,10 +1661,7 @@ struct String ct_str_alloc(const char * p, int len) {
     }
     h = (struct StrHdr *)(malloc(((sizeof(struct StrHdr) + (size_t)(len)) + 1)));
     if (h == 0)     {
-        s.ptr = 0;
-        s.len = 0;
-        struct String _ct_retval11 = s;
-        return _ct_retval11;
+        abort();
     }
     h->refs = 1;
     h->aux = 0;
@@ -1678,37 +1672,37 @@ struct String ct_str_alloc(const char * p, int len) {
         s.ptr[i] = (p ? p[i] : 0);
     }
     s.ptr[len] = 0;
-    struct String _ct_retval12 = s;
-    return _ct_retval12;
+    struct String _ct_retval10 = s;
+    return _ct_retval10;
 }
 static __attribute__((unused)) struct Result_int_Str ct_parse(int n) {
     struct Str e = ((struct Str){ "negative", (int)(sizeof("negative") - 1) });
     struct Str z = ((struct Str){ "", (int)(sizeof("") - 1) });
     if (n < 0)     {
-        struct Result_int_Str _ct_retval13 = (struct Result_int_Str){ 0, 0, e };
-        _ct_retval13 = ct_Result_int_Str_retain(&_ct_retval13);
-        return _ct_retval13;
+        struct Result_int_Str _ct_retval11 = (struct Result_int_Str){ 0, 0, e };
+        _ct_retval11 = ct_Result_int_Str_retain(&_ct_retval11);
+        return _ct_retval11;
     }
-    struct Result_int_Str _ct_retval14 = (struct Result_int_Str){ 1, n * 2, z };
-    _ct_retval14 = ct_Result_int_Str_retain(&_ct_retval14);
-    return _ct_retval14;
+    struct Result_int_Str _ct_retval12 = (struct Result_int_Str){ 1, n * 2, z };
+    _ct_retval12 = ct_Result_int_Str_retain(&_ct_retval12);
+    return _ct_retval12;
 }
 static __attribute__((unused)) struct Result_long_Str ct_twice(int n) {
     struct Str z = ((struct Str){ "", (int)(sizeof("") - 1) });
-    struct Result_int_Str _ct_q15 = ct_parse(n);
-    if (!_ct_q15.ok) {
-        struct Str _ct_e15 = _ct_q15.err;
-        _ct_q15 = (struct Result_int_Str){0};
-        struct Result_long_Str _ct_ret16 = ct_Result_long_Str_err(_ct_e15);
+    struct Result_int_Str _ct_q13 = ct_parse(n);
+    if (!_ct_q13.ok) {
+        struct Str _ct_e13 = _ct_q13.err;
+        _ct_q13 = (struct Result_int_Str){0};
+        struct Result_long_Str _ct_ret14 = ct_Result_long_Str_err(_ct_e13);
         
-        return _ct_ret16;
+        return _ct_ret14;
     }
-    int _ct_v15 = _ct_q15.value;
-    _ct_q15 = (struct Result_int_Str){0};
-    long v = _ct_v15;
-    struct Result_long_Str _ct_retval17 = (struct Result_long_Str){ 1, v + 1, z };
-    _ct_retval17 = ct_Result_long_Str_retain(&_ct_retval17);
-    return _ct_retval17;
+    int _ct_v13 = _ct_q13.value;
+    _ct_q13 = (struct Result_int_Str){0};
+    long v = _ct_v13;
+    struct Result_long_Str _ct_retval15 = (struct Result_long_Str){ 1, v + 1, z };
+    _ct_retval15 = ct_Result_long_Str_retain(&_ct_retval15);
+    return _ct_retval15;
 }
 int main(void) {
     struct Result_long_Str ok = ct_twice(5);
@@ -1721,8 +1715,8 @@ int main(void) {
     else     {
         ct_Str_println(&bad.err);
     }
-    int _ct_retval18 = 0;
+    int _ct_retval16 = 0;
     ct_Result_long_Str_release(&bad);
     ct_Result_long_Str_release(&ok);
-    return _ct_retval18;
+    return _ct_retval16;
 }

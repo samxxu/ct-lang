@@ -18,7 +18,7 @@ struct U16Str;
 struct U16String;
 struct Vec_U16String;
 extern void ct_String_Drop_drop(void *self);
-static struct { struct StrHdr h; char d[sizeof("golden")]; } ct_str_lit_8753 __attribute__((unused)) = { { -1, 0 }, "golden" };
+static struct { struct StrHdr h; char d[sizeof("golden")]; } ct_str_lit_8729 __attribute__((unused)) = { { -1, 0 }, "golden" };
 
 void ct_str_live_add(int delta);
 
