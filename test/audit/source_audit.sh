@@ -66,6 +66,45 @@ else
     ok "missing facts rejected"
 fi
 
+# W2/W4 positive: void* + fnptr, char* + len in the same type/function.
+cat >"$work/w24.json" <<'JSON'
+{"schema":"ct-audit/v1","units":[{"path":"x.ct","types":[
+ {"kind":"struct","name":"Bad","line":3,"fields":[
+   {"name":"env","type":"void *"},{"name":"cb","type":"int (*)(void *)"},
+   {"name":"buf","type":"char *"},{"name":"len","type":"int"}],"methods":[]}],
+ "globals":[],"functions":[
+  {"name":"f2","file":"x.ct","line":9,"params":[
+   {"name":"p","type":"void *"},{"name":"cb","type":"int (*)(void *)"}],
+   "annotations":[],"body_span":{"start_line":9,"end_line":9}},
+  {"name":"f4","file":"x.ct","line":12,"params":[
+   {"name":"s","type":"const char *"},{"name":"n","type":"int"}],
+   "annotations":[],"body_span":{"start_line":12,"end_line":12}}],
+ "nodes":[]}]}
+JSON
+if python3 "$tool" --facts "$work/w24.json" --warn >"$work/w24.out" 2>"$work/w24.err" \
+   && grep -q 'W2/Bad' "$work/w24.err" && grep -q 'W2/f2' "$work/w24.err" \
+   && grep -q 'W4/Bad' "$work/w24.err" && grep -q 'W4/f4' "$work/w24.err"; then
+    ok "W2/W4 warnings"
+else
+    bad "W2/W4 warnings: $(cat "$work/w24.err")"
+fi
+
+# W2/W4 negative: a lone void* or char* with no pair stays silent.
+cat >"$work/w24clean.json" <<'JSON'
+{"schema":"ct-audit/v1","units":[{"path":"x.ct","types":[
+ {"kind":"struct","name":"Ok","line":3,"fields":[
+   {"name":"env","type":"void *"},{"name":"buf","type":"char *"}],"methods":[]}],
+ "globals":[],"functions":[
+  {"name":"f","file":"x.ct","line":9,"params":[{"name":"s","type":"const char *"}],
+   "annotations":[],"body_span":{"start_line":9,"end_line":9}}],
+ "nodes":[]}]}
+JSON
+if python3 "$tool" --facts "$work/w24clean.json" --warn >"$work/w24clean.out" 2>"$work/w24clean.err"; then
+    ok "W2/W4 negative: lone void*/char* silent"
+else
+    bad "W2/W4 negative: $(cat "$work/w24clean.err")"
+fi
+
 # H4 negative: same function, different variables (row_set pattern) must be silent.
 cat >"$work/h4diff.json" <<'JSON'
 {"schema":"ct-audit/v1","units":[{"path":"test/audit/source_audit/h4_fixture.h.ct",

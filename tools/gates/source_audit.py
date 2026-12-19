@@ -3,6 +3,7 @@
 
 Rules implemented here (D-075 S2, feature-audit-rules H2/H3/H4/H5/H7):
   H2  empty shell struct (`int unused;` or no fields and no methods)
+  W2/W4 (S3, warn-only via --warn): void*+fnptr / char*+len pairs
   H3  mutable file-scope global
   H4  manual malloc/calloc/realloc + free of the same local variable
   H5  new goto
@@ -119,6 +120,57 @@ def _h4_vars(unit, fn):
                 if re.search(r"\bfree\s*\(\s*%s\b" % re.escape(name), text):
                     frees.add(name)
     return alloc & frees
+
+
+def _void_ptr(t):
+    return bool(re.search(r"\bvoid\s*\*", t or ""))
+
+
+def _fnptr(t):
+    return "(*" in (t or "") or "fnptr" in (t or "")
+
+
+def _char_ptr(t):
+    return bool(re.search(r"\bchar\s*\*", t or ""))
+
+
+def _int_type(t):
+    return bool(re.match(r"^(?:const\s+)?(?:unsigned\s+|signed\s+)?(?:int|long|short|size_t|u32|u64|char)$", (t or "").strip()))
+
+
+def _len_name(n):
+    return bool(re.search(r"(?:^|_)(?:len|length|size|count|n)$", (n or "").lower()))
+
+
+def warnings(facts):
+    """S3 W2/W4 (warn-only; no baseline/exit status)."""
+    out = []
+    for unit in facts.get("units", []):
+        path = unit.get("path", "")
+        for t in unit.get("types", []):
+            fs = t.get("fields") or []
+            types = [(f.get("name"), f.get("type") or "") for f in fs]
+            if any(_void_ptr(x[1]) for x in types) and any(_fnptr(x[1]) for x in types):
+                out.append({"rule": "W2", "path": path, "line": _line(t),
+                            "name": t.get("name", ""),
+                            "message": "void* + function pointer in one struct; prefer trait/generic"})
+            if any(_char_ptr(x[1]) for x in types) and any(
+                    _int_type(x[1]) and _len_name(x[0]) for x in types):
+                out.append({"rule": "W4", "path": path, "line": _line(t),
+                            "name": t.get("name", ""),
+                            "message": "char* + length pair; prefer String/Str"})
+        for fn in unit.get("functions", []):
+            ps = [(p.get("name"), p.get("type") or "") for p in (fn.get("params") or [])]
+            if any(_void_ptr(x[1]) for x in ps) and any(_fnptr(x[1]) for x in ps):
+                out.append({"rule": "W2", "path": fn.get("file") or path,
+                            "line": _line(fn), "name": fn.get("name", ""),
+                            "message": "void* + function pointer in one function; prefer trait/generic"})
+            if any(_char_ptr(x[1]) for x in ps) and any(
+                    _int_type(x[1]) and _len_name(x[0]) for x in ps):
+                out.append({"rule": "W4", "path": fn.get("file") or path,
+                            "line": _line(fn), "name": fn.get("name", ""),
+                            "message": "char* + length pair; prefer String/Str"})
+    return out
 
 
 def findings(facts):
@@ -336,6 +388,7 @@ def main():
     ap.add_argument("--baseline", default=DEFAULT_BASELINE)
     ap.add_argument("--write-baseline", action="store_true")
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--warn", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
@@ -348,6 +401,14 @@ def main():
     except (OSError, ValueError) as exc:
         print("source_audit: %s" % exc, file=sys.stderr)
         return 2
+    if args.warn:
+        rows = warnings(data)
+        for w in rows:
+            print("%s/%s %s:%d: %s (%s)" %
+                  (w["rule"], w["name"], w["path"], w["line"],
+                   w["message"], w["name"]), file=sys.stderr)
+        print("source_audit: %d W finding(s)" % len(rows))
+        return 0
     if args.report:
         feats = data.get("features") or {}
         names = {}
