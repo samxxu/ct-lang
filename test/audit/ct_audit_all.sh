@@ -182,9 +182,11 @@ assert glocal == ulocal, (glocal, ulocal)
 assert any(f.get("calls") for u in d["units"] for f in u["functions"])
 assert any(f.get("locals") for u in d["units"] for f in u["functions"])
 assert all(f.get("cname") for u in d["units"] for f in u["functions"])
-assert all(f.get("kind") in ("free", "method", "static")
+assert all(f.get("kind") in ("free", "method", "static", "entry")
            for u in d["units"] for f in u["functions"])
 assert any(f.get("kind") == "static"
+           for u in d["units"] for f in u["functions"])
+assert any(f.get("kind") == "entry"
            for u in d["units"] for f in u["functions"])
 assert all(isinstance(f.get("has_goto"), bool)
            for u in d["units"] for f in u["functions"])

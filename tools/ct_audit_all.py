@@ -42,6 +42,7 @@ from audit_param_spans import apply as param_spans, check as check_param_spans  
 from audit_call_spans import apply as call_spans, check as check_call_spans  # noqa: E402
 from audit_type_methods import apply as type_methods, check as check_type_methods  # noqa: E402
 from audit_function_static import apply as function_static  # noqa: E402
+from audit_function_entry import apply as function_entry  # noqa: E402
 from audit_node_spans import apply as node_spans, check as check_node_spans  # noqa: E402
 from audit_control_spans import apply as control_spans  # noqa: E402
 from audit_assignment_spans import apply as assignment_spans  # noqa: E402
@@ -155,6 +156,7 @@ def main():
         data = node_subscript_spans(data, ROOT)
         data = node_cast_spans(data, ROOT)
         data = annotate(data, ROOT)
+        data = function_entry(data)
         data = body_spans(data, ROOT)
         data = type_spans(data, ROOT)
         data = type_names(data)

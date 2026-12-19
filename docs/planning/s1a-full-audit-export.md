@@ -81,8 +81,8 @@
   中 kind=method/static，来自 impl 方法）；types 均有声明块 `span`；interface
   类别未单独导出；
 - `functions` 已含自由函数与 impl 方法，并已按函数归组 `calls`（callee/line）、
-  `locals`（name/type/line/dims/static/own）、`kind`（free/method/static；entry
-  未细分）、`has_goto`、`return_type`（返回类型）、`returns[]`（return 节点
+  `locals`（name/type/line/dims/static/own）、`kind`（free/method/static/entry；
+  entry 来自 `ct-free: entry` 注解）、`has_goto`、`return_type`（返回类型）、`returns[]`（return 节点
   行号列表，13147 个）、`annotations[]`（源码注释里的 `ct-free:` /
   `ct-audit:` 原样截取，129 个函数）、`qualified`（ns::name / Type::method）、
   `body_span`（源码花括号匹配，3085 个定义有体、46 个 prototype 为 null）、
