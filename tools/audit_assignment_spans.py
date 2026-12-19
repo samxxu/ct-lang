@@ -7,6 +7,16 @@ import sys
 OP = re.compile(r"(?<![=!<>])(?:<<|>>|\+|-|\*|/|%|&|\||\^)?=(?![=>])")
 
 
+def _blank_literals(s):
+    def blank(m):
+        return " " * len(m.group(0))
+    s = re.sub(r'"(?:\\.|[^"\\])*"', blank, s)
+    s = re.sub(r"'(?:\\.|[^'\\])*'", blank, s)
+    s = re.sub(r"/\*.*?\*/", blank, s)
+    s = re.sub(r"//.*$", blank, s)
+    return s
+
+
 def _start(s, op):
     i = op - 1
     while i >= 0 and s[i] in " \t":
@@ -93,13 +103,13 @@ def apply(data, root):
                 cand = ln - back
                 if cand < 1:
                     break
-                if OP.search(lines[cand - 1]):
+                if OP.search(_blank_literals(lines[cand - 1])):
                     op_line = cand
                     break
             else:
                 continue
             s = lines[op_line - 1]
-            matches = list(OP.finditer(s))
+            matches = list(OP.finditer(_blank_literals(s)))
             if not matches:
                 continue
             k = used.get(op_line, 0)

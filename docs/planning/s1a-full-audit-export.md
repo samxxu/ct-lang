@@ -44,7 +44,7 @@
   AST 节点只记 `line`，没有列号与结束位置，因此目前有源码 `span` 的节点是
   `return`/`goto`（13426 个）、if/while/for/switch/match（全部 19007 个）、
   `field`（2286 个，结构体字段声明）、`assignment`
-  （17544/17558 个；剩余 14 个跨行/复杂形态待扩展）、`call`（8533/8533 个，
+  （17550/17558 个；剩余 8 个跨行/复杂形态待扩展）、`call`（8533/8533 个，
   含函数指针调用 `(*...)(...)`）、`subscript`（9387/9387 个）与
   `cast`（3516/3519 个；3 个跨行/边缘形态待扩展）；`field` 节点已从
   types[].fields 回填 `type`/`fields.name`，`call` 节点已填 `fields.callee`，
