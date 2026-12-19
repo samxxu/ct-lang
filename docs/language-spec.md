@@ -3647,6 +3647,11 @@ parse("ab", n);  /* 调用点不写 out */
 > MINOR 的兼容窗内仍可用（§4.51.1）。`box<T>` 是 v1.0 的弃用别名：仍可解析、每次使用打印
 > `warning: 'box<T>' is deprecated; write 'Box<T>'`，v1.1 删除（§1.2 弃用窗口表）。
 
+- **M2 拼写别名**：`Rc<T>`（含 `core::Rc<T>`）在 1.x 是 `Box<T>` 的编译期拼写别名：
+  同布局、同 C 符号、同 ABI、同显式 retain 协议，生成物不出现 `Rc_` 符号；用户同单元声明的
+  `struct Rc<T>` 仍可遮蔽它。2.0 才把 `Rc<T>` 转正并把 `Box<T>` 硬切为 `Rc<T>`。
+- **1.x 的 `Arc<T>` / `Weak<T>`**：在 2.0 才实现；1.x 写这两种类型报 `E-LANG-005`
+  （`'Arc<T>' / 'Weak<T>' is not available in Ct 1.x; it lands in 2.0`）。
 - **类型**：`Box<T>` 是单元素 owning 句柄，布局 `{ struct BoxHdr *h; T *ptr; }`
   （LP64 16 字节）；8 字节头 `struct BoxHdr { int refs; int aux; }` 在 payload 前，
   偏移 `header_size(T) = round_up(8, _Alignof(T))`。`refs` 从 1 起；Box 不使用

@@ -924,7 +924,7 @@ int ct_cli_SourceScanNs_src_has_Box_type(const char * s) {
             while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_')))             {
                 q++;
             }
-            if ((((size_t)((q - p)) == 3) && ((strncmp(p, "Box", 3) == 0) || (strncmp(p, "box", 3) == 0))))             {
+            if (((((size_t)((q - p)) == 3) && ((strncmp(p, "Box", 3) == 0) || (strncmp(p, "box", 3) == 0))) || (((size_t)((q - p)) == 2) && (strncmp(p, "Rc", 2) == 0))))             {
                 const char * t = q;
                 while ((((*t) == ' ') || ((*t) == '\t')))                 {
                     t++;
@@ -939,7 +939,7 @@ int ct_cli_SourceScanNs_src_has_Box_type(const char * s) {
     return 0;
 }
 
-/* selfhost/ct-ast/cli/SourceScan.h.ct:353 */
+/* selfhost/ct-ast/cli/SourceScan.h.ct:354 */
 int ct_cli_SourceScanNs_src_declares_Box(const char * s) {
     const char * p = s;
     int after_tag = 0;
@@ -1011,7 +1011,7 @@ int ct_cli_SourceScanNs_src_declares_Box(const char * s) {
     return 0;
 }
 
-/* selfhost/ct-ast/cli/SourceScan.h.ct:405 */
+/* selfhost/ct-ast/cli/SourceScan.h.ct:406 */
 int ct_cli_SourceScanNs_layer_wanted(const char * src, int bi) {
     if (src == 0)     {
         return 1;

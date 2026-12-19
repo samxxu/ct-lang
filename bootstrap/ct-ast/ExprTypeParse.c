@@ -659,7 +659,7 @@ int ct_grammar_Expr_tp_qualified(struct grammar_Expr *, char * out, int cap, int
 int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *, char * out, int cap, int * np);
 static const char * grammar_g_expr_inst_override = 0;
 static struct grammar_ExprTypeParseHost grammar_g_expr_type_parse = { .__grammar_exprtypeparse_vptr = &ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_vtable };
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1001 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1064 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_functor_type_ahead(void *self) {
     struct grammar_ExprTypeParseHost *_self = self;
     if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_PUNCT) || (!ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "("))))     {
@@ -671,14 +671,14 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_functor_type_ahead
     return ct_grammar_Expr_functor_arrow_on_line(_self->e);
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1012 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1075 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_is_type_word(void *self, const char * w) {
     struct grammar_ExprTypeParseHost *_self = self;
     (void)(_self->e);
     return ((((((((((((((((((((((((((((((((((strcmp(w, "void") == 0) || (strcmp(w, "char") == 0)) || (strcmp(w, "short") == 0)) || (strcmp(w, "int") == 0)) || (strcmp(w, "long") == 0)) || (strcmp(w, "float") == 0)) || (strcmp(w, "double") == 0)) || (strcmp(w, "signed") == 0)) || (strcmp(w, "unsigned") == 0)) || (strcmp(w, "_Bool") == 0)) || (strcmp(w, "bool") == 0)) || (strcmp(w, "const") == 0)) || (strcmp(w, "volatile") == 0)) || (strcmp(w, "restrict") == 0)) || (strcmp(w, "__restrict") == 0)) || (strcmp(w, "__restrict__") == 0)) || (strcmp(w, "struct") == 0)) || (strcmp(w, "union") == 0)) || (strcmp(w, "enum") == 0)) || (strcmp(w, "size_t") == 0)) || (strcmp(w, "ssize_t") == 0)) || (strcmp(w, "ptrdiff_t") == 0)) || (strcmp(w, "wchar_t") == 0)) || (strcmp(w, "va_list") == 0)) || (strcmp(w, "int8_t") == 0)) || (strcmp(w, "int16_t") == 0)) || (strcmp(w, "int32_t") == 0)) || (strcmp(w, "int64_t") == 0)) || (strcmp(w, "uint8_t") == 0)) || (strcmp(w, "uint16_t") == 0)) || (strcmp(w, "uint32_t") == 0)) || (strcmp(w, "uint64_t") == 0)) || (strcmp(w, "FILE") == 0)) || (strcmp(w, "DIR") == 0));
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1034 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1097 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_type_append(void *self, char * out, int cap, int * n, const char * tok) {
     struct grammar_ExprTypeParseHost *_self = self;
     int w;
@@ -698,7 +698,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_type_append(void *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1049 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1112 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type(void *self, char * out, int cap) {
     struct grammar_ExprTypeParseHost *_self = self;
     int n;
@@ -787,7 +787,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1155 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1218 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type_text(void *self, const char * * out) {
     struct grammar_ExprTypeParseHost *_self = self;
     char * buf;
@@ -815,7 +815,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type_text(vo
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1176 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1239 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(void *self, char * out, int cap) {
     struct grammar_ExprTypeParseHost *_self = self;
     const char * tname;
@@ -845,6 +845,9 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
         ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
+        if ((((((tname[0] == 'R') && (tname[1] == 'c')) && (tname[2] == 0)) && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Rc", _self->e->modes.cur_unit) < 0)) && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Box", _self->e->modes.cur_unit) >= 0)))         {
+            tname = ct_source_InternNs_intern("Box");
+        }
     }
     if ((!tname[0]))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected a generic type name");
@@ -989,7 +992,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1372 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1439 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type_text(void *self, const char * * out) {
     struct grammar_ExprTypeParseHost *_self = self;
     char * buf;
@@ -1715,6 +1718,9 @@ int ct_grammar_Expr_tp_qualified(struct grammar_Expr *self, char * out, int cap,
                         if (strcmp(resq, "box") == 0)                         {
                             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
                         }
+                        if ((((((resq[0] == 'R') && (resq[1] == 'c')) && (resq[2] == 0)) && (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Rc", _self->modes.cur_unit) < 0)) && (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Box", _self->modes.cur_unit) >= 0)))                         {
+                            resq = "Box";
+                        }
                         if (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, resq, _self->modes.cur_unit) >= 0)                         {
                             grammar_g_expr_inst_override = ct_source_InternNs_intern(resq);
                             if ((!grammar_g_expr_inst_override))                             {
@@ -1773,7 +1779,7 @@ int ct_grammar_Expr_tp_qualified(struct grammar_Expr *self, char * out, int cap,
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:723 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:730 */
 int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap, int * np) {
     struct grammar_Expr *_self = self;
     int n = (*np);
@@ -1836,6 +1842,84 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
         n = (int)(strlen(out));
         (*np) = n;
         return 1;
+    }
+    if (ct_lex_TokenStream_tok_is(&_self->wire.stream, "Rc"))     {
+        const char * bp = ((ct_lex_TokenStream_src(&_self->wire.stream) + ct_lex_TokenStream_tokstart(&_self->wire.stream)) + 2);
+        int bd = 0;
+        int bclosed = 0;
+        while ((((*bp) == ' ') || ((*bp) == '\t')))         {
+            bp++;
+        }
+        if ((*bp) == '<')         {
+            bp++;
+            while (((*bp) && ((*bp) != '\n')))             {
+                if ((*bp) == '<')                 {
+                    bd++;
+                }
+                else                 {
+                    if ((*bp) == '>')                     {
+                        if (bd == 0)                         {
+                            bclosed = 1;
+                            break;
+                        }
+                        bd--;
+                    }
+                }
+                bp++;
+            }
+        }
+        if ((!bclosed))         {
+            return 0;
+        }
+        if (((ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Rc", _self->modes.cur_unit) < 0) && (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Box", _self->modes.cur_unit) >= 0)))         {
+            grammar_g_expr_inst_override = ct_source_InternNs_intern("Box");
+            if ((!grammar_g_expr_inst_override))             {
+                return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
+            }
+            ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
+            if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->parse_inst_type(_self->slices.type_parse, out, cap) != 0)             {
+                return (-1);
+            }
+            n = 0;
+            while (out[n])             {
+                n++;
+            }
+            (*np) = n;
+            return 1;
+        }
+    }
+    if ((ct_lex_TokenStream_tok_is(&_self->wire.stream, "Arc") || ct_lex_TokenStream_tok_is(&_self->wire.stream, "Weak")))     {
+        const char * an = (ct_lex_TokenStream_tok_is(&_self->wire.stream, "Arc") ? "Arc" : "Weak");
+        const char * bp = ((ct_lex_TokenStream_src(&_self->wire.stream) + ct_lex_TokenStream_tokstart(&_self->wire.stream)) + ((an[0] == 'A') ? 3 : 4));
+        int bd = 0;
+        int bclosed = 0;
+        while ((((*bp) == ' ') || ((*bp) == '\t')))         {
+            bp++;
+        }
+        if ((*bp) == '<')         {
+            bp++;
+            while (((*bp) && ((*bp) != '\n')))             {
+                if ((*bp) == '<')                 {
+                    bd++;
+                }
+                else                 {
+                    if ((*bp) == '>')                     {
+                        if (bd == 0)                         {
+                            bclosed = 1;
+                            break;
+                        }
+                        bd--;
+                    }
+                }
+                bp++;
+            }
+        }
+        if (bclosed)         {
+            if (an[0] == 'A')             {
+                return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "'Arc<T>' is not available in Ct 1.x; it lands in 2.0");
+            }
+            return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "'Weak<T>' is not available in Ct 1.x; it lands in 2.0");
+        }
     }
     if (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, ct_lex_TokenStream_tok_cstr(&_self->wire.stream), _self->modes.cur_unit) >= 0)     {
         if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->parse_inst_type(_self->slices.type_parse, out, cap) != 0)         {

@@ -103,6 +103,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-IR-110 | error | LIR V10: empty raw C behaviour, an illegal origin, or untrusted raw C naming a compiler-local helper | v1.2.0+ (unreleased) | `error: untrusted raw C names a compiler-local helper` | test/ir/run.sh |
 | W-TYPE-001 | warning | The argument count does not match the signature; `ct check` raises it to error | v0.88.3+ (unreleased) | `warning: arity mismatch: 'f' takes 2 argument(s), 1 given` | test/ast/p_lang25.sh |
 | W-TYPE-002 | warning | The argument type does not match the signature; `ct check` raises it to error | v0.88.3+ (unreleased) | `warning: type mismatch: 'f' argument 1: ...` | test/ast/p_lang25.sh |
+| E-LANG-005 | error | LANG-67 M2: Ct 1.x does not provide `Arc<T>` / `Weak<T>` (those land in 2.0); `Rc<T>` is a silent alias | v1.8.1+ (unreleased) | `error: 'Arc<T>' is not available in Ct 1.x; it lands in 2.0` (`Weak` likewise) | test/ast/lang67_rc_alias.sh |
 | W-TYPE-003 | warning | An interface value borrows an automatic-storage local and is stored in a longer-lived container (LANG-46); `ct check` raises it to error | v1.2.0+ (unreleased) | `warning: interface value of the local 'l' is stored where it outlives this frame ...` | test/ast/lang46_iface_escape.sh |
 | W-TRAIT-001 | warning | Two traits declare a method with the same name; the first in `use` order wins | v0.88.3+ (unreleased) | `warning: ambiguous method: 'f' declared by 'A' and 'B'` | test/ast/p_lang25.sh |
 | W-TRAIT-002 | warning | The impl method signature disagrees with the trait | v0.88.3+ (unreleased) | `warning: signature mismatch: ...` | test/ast/p_lang25.sh |
@@ -129,8 +130,8 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 3. **No reuse**: when a code's meaning changes, add a new code; keep the old code and mark it
    `retired` in this table (a `retired` row is not deleted, but the source must no longer
    reference it).
-4. **One batch at a time**: this table registers **65** wired-in codes across 9 domains
-   (`E` 49 + `W` 16: PARSE 22, DRIVER 5, LOWER 7, IR 10, TYPE 7, LANG 2, MEM 8, NAME 2,
+4. **One batch at a time**: this table registers **66** wired-in codes across 9 domains
+   (`E` 50 + `W` 16: PARSE 22, DRIVER 5, LOWER 7, IR 10, TYPE 7, LANG 3, MEM 8, NAME 2,
    TRAIT 2); existing diagnostics that are not mapped fall back to each domain's `999`, and new
    domains must not be invented.
 5. **Tests**: every code has at least one re-runnable command (the last column of the table

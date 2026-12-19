@@ -589,6 +589,8 @@ static const struct diag_DiagCodeRow diag_g_diag_codes[] = {
     { "lowering invariant I2", "E-LOWER-005" },
     { "lowering invariant I3", "E-LOWER-006" },
     { "lowering invariant I4", "E-LOWER-007" },
+    { "'Arc<T>' is not available in Ct 1.x", "E-LANG-005" },
+    { "'Weak<T>' is not available in Ct 1.x", "E-LANG-005" },
     { "whole-struct assignment", "E-LANG-001" },
     { "whole-struct declaration initialiser", "E-LANG-001" },
     { "whole-struct return", "E-LANG-001" },
@@ -619,7 +621,7 @@ static const struct diag_DiagWarnCodeRow diag_g_diag_warn_codes[] = {
     { 17, "W-DEPRECATED" },
     { -1, 0 }
 };
-/* selfhost/ct-ast/diag/DiagRegistry.h.ct:115 */
+/* selfhost/ct-ast/diag/DiagRegistry.h.ct:117 */
 const char * ct_diag_DiagCodeNs_code_for_error(const char * msg) {
     int i;
     for (i = 0; diag_g_diag_codes[i].needle; i++)     {
@@ -630,7 +632,7 @@ const char * ct_diag_DiagCodeNs_code_for_error(const char * msg) {
     return "E-PARSE-999";
 }
 
-/* selfhost/ct-ast/diag/DiagRegistry.h.ct:124 */
+/* selfhost/ct-ast/diag/DiagRegistry.h.ct:126 */
 const char * ct_diag_DiagCodeNs_warn_code(int kind) {
     int i;
     for (i = 0; diag_g_diag_warn_codes[i].code; i++)     {

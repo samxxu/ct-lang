@@ -44,3 +44,16 @@
 - REV 终审 **verified**：commit `9776760ab`（方案 286 行；memory-model 223 行）。
 - EDITOR `judge-p39-2` 2026-12-12 **accepted**：方案整体；memory-model §4.6 补丁，生效范围 `57f17ed24..9776760ab`（§4.6、§14；其余节未改）。
 - 非阻断：N13 只覆盖 Rc（Arc/Weak 迁移检查未覆盖）；sed 只覆盖 `.ct`/`.h.ct`（文档手工迁移）；§13⑥ 与无 warning 的对应在 2.0 MAJOR decision 复核。
+
+## M2 实现（2026-12-19）
+
+- `Rc<T>` / `core::Rc<T>` 在类型位置、`Rc<T>::of` 静态调用、`impl<T> Rc<T>`、`Vec<Rc<T>>` 等路径规范化为 `Box<T>`；用户 `struct Rc<T>` 仍可遮蔽，普通标识符 `Rc` 保持合法。
+- `Arc<T>` / `Weak<T>` 在 1.x 报 `E-LANG-005`；`Rc<T>` / `Box<T>` 静默，`--deny-deprecated` 无 warning。
+- 夹具：`test/ast/lang67_rc_alias.sh`（已接入 `selfhost/check-ast.sh`）。
+  - `Box`/`Rc` `--emit-c --no-line` 逐字节一致；
+  - 生成 C 无 `Rc_` 符号，保留 `Box_Item__new` / `Box_Item__payload_release`；
+  - `Rc::of`、`Vec<Rc<T>>`、句柄复制不自动 clone；
+  - `Arc`/`Weak` 负例、用户 `struct Rc<T>` 遮蔽、标识符 `Rc`。
+- 文档同步：spec §4.71、memory-model §4.5/§11、glossary、`docs/diagnostics/codes(.en).md`。
+- 验证：`lang67/rc-alias: 8 passed, 0 failed`；`p81_box: OK`；`check-all: OK (16 hard gates green)`；`check-seed: OK`；`check-goldens` 通过。
+- 未 bump 版本、未发版；版本归属待后续 release 窗口。

@@ -2769,8 +2769,13 @@ impl StmtOps for Stmt {
         /* P-7.2 / LANG-24: `Box<T> name` (and its deprecated `box<T>` alias)
            is a declaration shape; a bare `Box box;` stays an ordinary
            declaration once `Box` resolves as a user type. */
+        if (self->wire.stream.tok_is("Arc") || self->wire.stream.tok_is("Weak"))
+            return self->wire.ex->slices.static_type->tok_is_type_name();
         if (self->wire.stream.tok_is("box")
             || (self->wire.stream.tok_is("Box")
+                && self->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", -1) >= 0)
+            || (self->wire.stream.tok_is("Rc")
+                && self->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Rc", -1) < 0
                 && self->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", -1) >= 0))
             return self->wire.ex->slices.static_type->tok_is_type_name();
         /* an alignment or atomic specifier may open a block-scope declaration */

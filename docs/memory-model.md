@@ -30,7 +30,7 @@
 | `String` / `U16String` | 非原子 RC owning 值句柄；`refs = -1` 为 immortal；按值传参自动 retain、被调方出口 release | **否**；同一句柄不得被两线程同时持有；跨线程只 move 或深拷贝 | 作用域出口 `release()`；字段胶水；显式 `release()` | 已实现 |
 | `Vec` / `Map` | 非原子 RC 共享 `ct_buf` 句柄；显式 `retain`/`release`；局部句柄出口自动 `release`；按值传参/赋字段/取地址按转手处理 | **否**；同 `String` | `release()` 归零；局部出口自动；容器 `release` 不递归额外释放 | 已实现 |
 | `Box<T>`（1.x 规范名） | 单对象非原子 RC 句柄，16 字节 `{h, ptr}`；`new` move 构造、`::of` 复制构造；显式 `retain`/`release`；局部句柄出口自动 `release` | **否**；跨线程共享是数据竞争 | 最后 `release()` 按静态类型释放 payload；环是作者责任 | 已实现 |
-| `Rc<T>` | 与 `Box<T>` 同布局/同符号/同 ABI 的编译期别名；不是 Rust `Rc::clone` 的自动克隆 | **否** | 同 `Box<T>` | 未实现（M2） |
+| `Rc<T>` | 与 `Box<T>` 同布局/同符号/同 ABI 的编译期别名；不是 Rust `Rc::clone` 的自动克隆 | **否** | 同 `Box<T>` | 已实现（M2） |
 | `Arc<T>` | 原子 RC；强引用归零 drop payload，弱引用归零释放控制块；显式 `retain`/`release` | **是**（`T` 可跨线程时；不检查） | 最后一个强引用释放 payload | 未实现（2.0） |
 | `Weak<T>` | 非拥有句柄；不延长 payload 生命；`upgrade()` 返回 `Option<Arc<T>>` | **是**（配 `Arc`） | 不释放 payload；最后一个弱引用释放控制块 | 未实现（2.0） |
 | `Str` | 借用视图 `{const char *, int}`；不拥有、不分配、不释放；字面量为 immortal | 只读安全以 owner 存活为前提；不得跨线程保存 | 无 | 已实现 |
@@ -76,9 +76,9 @@
 
 单对象非原子 RC 句柄，`{ struct BoxHdr *h; T *ptr; }`，16 字节；头 `{int refs; int aux;}`。`new T { ... }` 是 move 构造；`Box<T>::of(v)` 是复制构造（payload owning 叶各自 retain）；`new` 只接受具名非泛型 struct。`retain()`/`release()` 显式协议；按值传参、字段赋值、容器插入**不自动 retain**；容器元素 glue 会 retain。局部句柄出口自动 `release()`（LANG-44）；转手时不再注入。`b.at()` 返回借用 `T *`，`release()` 后失效；失效后读取由 ASan 抓，不做运行期检查。引用环是作者责任；`leaks` 只对 `Box<X>` 字段的直接环（限深 3 条边）告警，不做运行期环回收。**验收口径（M0 定标，REQ-2）**：不把「Rc 环必须有 Weak 断路」作为硬验收项（环的可判定性不成立）；改为**要求 `leaks` 报告点名环**——`leaks` 发现环时必须报出环上的类型与边，`allow-cycle` 维持既有 warn 档、语义不变。跨线程：否（§9）。
 
-### 4.5 `Rc<T>`（M2，未实现）
+### 4.5 `Rc<T>`（M2，已实现别名）
 
-`Rc<T>` 是 `Box<T>` 的编译期拼写别名：同布局、同 C 符号、同 ABI、同显式 retain 协议。1.x 规范名仍是 `Box<T>`；`Rc<T>` 在 M2 加入，2.0 才转正并把 `Box<T>` 硬切为 `Rc<T>`。它不是 Rust `Rc`：**不会**自动克隆，也不提供 `Weak`。在 M2 落地前写 `Rc<…>` 是未声明类型。
+`Rc<T>` 是 `Box<T>` 的编译期拼写别名：同布局、同 C 符号、同 ABI、同显式 retain 协议。1.x 规范名仍是 `Box<T>`；`Rc<T>` 在 M2 加入，2.0 才转正并把 `Box<T>` 硬切为 `Rc<T>`。它不是 Rust `Rc`：**不会**自动克隆，也不提供 `Weak`。M2 起 `Rc<…>` / `core::Rc<…>` 静默可用，生成物不出现 `Rc_` 符号。
 
 ### 4.6 `Arc<T>` / `Weak<T>`（2.0，未实现）
 
@@ -204,7 +204,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 | 局部视图逃逸告警（return/temp/store） | 已实现 | SH-106（v0.88.2）；LANG-22（v1.1）；`test/ast/p106_str_escape`、`lang22_str_store.sh` |
 | `atomic` + `ct_atomic_*`、`own` move、函数指针 + context | 已实现 | spec §4.59；[THREAD-1](planning/thread-language-support.md) T0–T3，`test/thread/run.sh` 11/11 |
 | OOM 统一 abort | 已实现并复核（SH-155 verified，2026-12-19） | 2026-12-19 core 分配失败分支统一 `abort()`；`test/memory/sh155_oom/run.sh` 覆盖 7 条路径 |
-| `Rc<T>` 别名 | 未实现 | 仓内 `Rc<` 零命中；M2 落地；语义见 §4.5 |
+| `Rc<T>` 别名 | 已实现（M2） | `test/ast/lang67_rc_alias.sh`；语义见 §4.5 |
 | `Arc<T>`/`Weak<T>` | 未实现 | 仓内 `Arc<`/`Weak<` 零命中；2.0 落地；语义见 §4.6 |
 | `unsafe` 块/函数标记 | 语义已定 | 无 `unsafe` 关键字；当前只有 strict C 边界；M3 落地（U1–U3，强制面 strict-only，见 §8.3） |
 | `Send`/`Sync` | 语义已定（按设计不实现） | §9；M5 降为文档标签 |
@@ -226,7 +226,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 6. SH-106 与 LANG-22 既有夹具全绿；新增负例证明跨过程逃逸**不被诊断**（如实标注，不假装覆盖）——负例待补。
 7. `unsafe` 的 M3 验收（落地后；夹具待补）：strict 单元里 safe 代码调用 `.m.ct` 映射、调用 `unsafe` 声明的 Ct 构造器、`void *`/整数转指针（`0` 除外）负例红；`unsafe` 块/函数正例绿；Ct 自有 `T *` 解引用**不**报；`grep -n unsafe` 能列出全部 unsafe 点；strict 单元 `#ct-raw`/`#include`/`extern`/`malloc` 仍是既有硬错（`unsafe` 不豁免）。
 8. 线程夹具：两线程各持独立 `String` 干净（SH-153 已证）；故意共享同一 `String` 的 TSan race 只作为“契约违反可被 TSan 发现”，**不进入默认绿门禁**（共享句柄 TSan 负例待补）。
-9. `Rc<T>` 与 `Box<T>` 布局/符号一致的正例（M2；夹具待补）；`Arc`/`Weak` 在 1.x 是未声明类型。
+9. `Rc<T>` 与 `Box<T>` 布局/符号一致的正例（M2；`test/ast/lang67_rc_alias.sh`）；`Arc`/`Weak` 在 1.x 报 `E-LANG-005`。
 
 **ACC 豁免**：本文件是 `docs/` 根下的规范文档，不占 `docs/design/acc-scope.tsv` 的 design 接口表；豁免理由是本文件不是 phase 卡/施工卡，接口承诺由 §1 总表与 §12 判据承担。若 REQ 要求登记，再按 G2 补 `ACC-70-*` 行与 `<!-- g2:interface -->`/`## ACC 映射`。
 

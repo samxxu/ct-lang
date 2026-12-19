@@ -2127,6 +2127,13 @@ else
     bad "PH-81-S1 Box<T>/new" "$(sed -n '1,14p' "$work/p81box.out")"
 fi
 
+# LANG-67 M2: Rc<T> source-spelling alias for Box<T> (same layout/symbols/ABI).
+if sh test/ast/lang67_rc_alias.sh "$work/ct-ast" >"$work/lang67rc.out" 2>&1; then
+    ok "LANG-67-M2 Rc<T> alias (A67-2/3/4/5/6)"
+else
+    bad "LANG-67-M2 Rc<T> alias" "$(sed -n '1,14p' "$work/lang67rc.out")"
+fi
+
 # LANG-27: `Vec` / `Map` fields join the automatic Drop glue (container
 # cascade). The probe pins the generated release shape, the explicit-impl and
 # no-`use Drop` negatives, the build-mode instance-visibility guard, the

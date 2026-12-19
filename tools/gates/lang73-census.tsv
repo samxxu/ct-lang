@@ -6,9 +6,9 @@ ast/Arena.h.ct	pure-type	1	0	3	280
 ast/CallTemps.h.ct	pure-type	1	0	5	97	
 ast/NodeRef.h.ct	pure-type	1	0	5	54	
 ast/StrPool.h.ct	pure-type	1	0	7	80	
-cli/SourceScan.h.ct	pure-type	1	0	14	462	
+cli/SourceScan.h.ct	pure-type	1	0	14	463	
 diag/Diag.h.ct	pure-type	1	0	6	1246	
-diag/DiagRegistry.h.ct	pure-type	1	0	4	133	
+diag/DiagRegistry.h.ct	pure-type	1	0	4	135	
 lex/TokenStream.h.ct	pure-type	1	0	2	688	
 symbols/Limits.h.ct	pure-type	1	0	1	99	
 symbols/SymbolsTypeText.h.ct	pure-type	1	0	3	781	
@@ -68,14 +68,14 @@ emit/EntryWriter.h.ct	mixed	3	6	3	2499	EntryWriterOps for EntryWriter;EntryLayer
 emit/Init.h.ct	mixed	3	1	2	450	InitOps for Init
 emit/LirPrint.h.ct	mixed	3	5	8	2814	LirCondOps for LirCond;LirExprOps for LirExpr;LirExprLeafOps for LirExprLeaf;LirStmtOps for LirStmt;LirStmtArmOps for LirStmtArm
 emit/ShellWriter.h.ct	mixed	3	5	1	2407	ShellWriterOps for ShellWriter;ShellHeaderOps for ShellWriter;ShellHeaderWriteOps for ShellWriter;ShellCellOps for ShellWriter;ShellGlueOps for ShellWriter
-grammar/Expr.h.ct	mixed	3	18	13	8025	ExprTemplateOps for ExprTemplate;ExprConvertOps for ExprConvert;ExprConvertArgOps for ExprConvert;ExprScanOps for ExprScan;ExprAtomOps for ExprAtom;ExprAtomNameOps for ExprAtom;ExprAtomPathOps for ExprAtom;ExprAtomQualOps for ExprAtom;ExprPostfixOps for ExprPostfix;ExprCallOps for ExprPostfix;ExprMemberOps for ExprPostfix;ExprPostfixTailOps for ExprPostfix;ExprChainOps for ExprChain;ExprTemplateExpandOps for Expr;ExprParseOps for Expr;ExprIntoOps for Expr;ExprPostfixParseOps for Expr;ExprQualArgsOps for Expr
-grammar/ExprStaticType.h.ct	mixed	3	3	1	1304	ExprStaticType for ExprStaticTypeHost;ExprStaticTypeCtypeOps for ExprStaticTypeHost;ExprStaticTypeFnptrOps for ExprStaticTypeHost
+grammar/Expr.h.ct	mixed	3	18	13	8031	ExprTemplateOps for ExprTemplate;ExprConvertOps for ExprConvert;ExprConvertArgOps for ExprConvert;ExprScanOps for ExprScan;ExprAtomOps for ExprAtom;ExprAtomNameOps for ExprAtom;ExprAtomPathOps for ExprAtom;ExprAtomQualOps for ExprAtom;ExprPostfixOps for ExprPostfix;ExprCallOps for ExprPostfix;ExprMemberOps for ExprPostfix;ExprPostfixTailOps for ExprPostfix;ExprChainOps for ExprChain;ExprTemplateExpandOps for Expr;ExprParseOps for Expr;ExprIntoOps for Expr;ExprPostfixParseOps for Expr;ExprQualArgsOps for Expr
+grammar/ExprStaticType.h.ct	mixed	3	3	1	1308	ExprStaticType for ExprStaticTypeHost;ExprStaticTypeCtypeOps for ExprStaticTypeHost;ExprStaticTypeFnptrOps for ExprStaticTypeHost
 grammar/ExprSubscript.h.ct	mixed	3	1	2	988	ExprSubscript for ExprSubscriptHost
-grammar/ExprTypeParse.h.ct	mixed	3	1	1	1395	ExprTypeParse for ExprTypeParseHost
+grammar/ExprTypeParse.h.ct	mixed	3	1	1	1462	ExprTypeParse for ExprTypeParseHost
 grammar/MapBuild.h.ct	mixed	3	2	2	1228	MapBuildOps for MapBuild;MapBuildParseOps for MapBuild
 grammar/ParseSupport.h.ct	mixed	3	1	16	2525	SupportOps for ParseSupport
 grammar/Parser.h.ct	mixed	3	18	20	7244	ParseTopOps for ParseDecl;ParseTopOwnOps for ParseDecl;ParseDeclAheadOps for ParseDecl;ParseDeclOps for ParseDecl;ParseDeclDropOps for ParseDecl;ParseTraitOps for ParseTrait;ParseGenericOps for ParseGeneric;ParseEnumOps for ParseEnum;ParseImplOps for ParseImpl;ParseFuncOps for ParseImpl;ParseBodyOps for ParseBody;ParseFieldOps for ParseBody;ParseOps for Parser;ParseParamsOps for Parser;ParseRecordDeclOps for Parser;ParseTypedefOps for Parser;ParseImplDeclOps for Parser;ParseImplInstOps for Parser
-grammar/Stmt.h.ct	mixed	3	10	11	4396	StmtAggOps for StmtAgg;StmtOwnOps for StmtOwn;StmtBraceOps for StmtBrace;StmtAssignOps for StmtAssign;StmtAssignBodyOps for StmtAssign;StmtSpecialOps for StmtSpecial;StmtSpecialAttrOps for StmtSpecial;StmtOps for Stmt;StmtFormOps for Stmt;StmtDeclNodeOps for Stmt
+grammar/Stmt.h.ct	mixed	3	10	11	4401	StmtAggOps for StmtAgg;StmtOwnOps for StmtOwn;StmtBraceOps for StmtBrace;StmtAssignOps for StmtAssign;StmtAssignBodyOps for StmtAssign;StmtSpecialOps for StmtSpecial;StmtSpecialAttrOps for StmtSpecial;StmtOps for Stmt;StmtFormOps for Stmt;StmtDeclNodeOps for Stmt
 grammar/StmtControl.h.ct	mixed	3	1	1	249	StmtControl for StmtControlHost
 grammar/StmtDefer.h.ct	mixed	3	1	1	471	StmtDeferOps for StmtDefer
 grammar/StmtLoop.h.ct	mixed	3	1	1	880	StmtLoop for StmtLoopHost

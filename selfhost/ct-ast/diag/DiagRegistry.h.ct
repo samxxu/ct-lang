@@ -67,6 +67,8 @@ static const struct DiagCodeRow g_diag_codes[] = {
     { "lowering invariant I2", "E-LOWER-005" },
     { "lowering invariant I3", "E-LOWER-006" },
     { "lowering invariant I4", "E-LOWER-007" },
+    { "'Arc<T>' is not available in Ct 1.x", "E-LANG-005" },
+    { "'Weak<T>' is not available in Ct 1.x", "E-LANG-005" },
     { "whole-struct assignment", "E-LANG-001" },
     { "whole-struct declaration initialiser", "E-LANG-001" },
     { "whole-struct return", "E-LANG-001" },

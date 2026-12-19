@@ -718,8 +718,12 @@ impl ExprStaticType for ExprStaticTypeHost {
                is a type in every type position (`sizeof(Box<T>)`, a cast, a
                field). Recognise only a balanced `<...>` after the name, so
                `Box < 3` / `box < 3` stay comparisons. */
-            if ((self->e->wire.stream.tok_is("Box") || self->e->wire.stream.tok_is("box"))
-                && self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", self->e->modes.cur_unit) >= 0) {
+            if (self->e->wire.stream.tok_is("Arc")
+                || self->e->wire.stream.tok_is("Weak")
+                || ((self->e->wire.stream.tok_is("Box") || self->e->wire.stream.tok_is("box")
+                     || (self->e->wire.stream.tok_is("Rc")
+                         && self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Rc", self->e->modes.cur_unit) < 0))
+                    && self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", self->e->modes.cur_unit) >= 0)) {
                 size_t p2 = self->e->wire.stream.pos();
                 int d2 = 0;
                 int closed = 0;
