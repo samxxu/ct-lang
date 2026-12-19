@@ -19,7 +19,7 @@ sh test/hardware/run-all.sh <ct-ast>
 | `p1-isr` | A3 前置 | 中断触发、主流程不被卡死 | Renode |
 | `p1-dma` | A4 前置 | 传输完成、payload 完整 | Renode |
 | `p1-mem` | A5 前置 | 链接期无分配器、静态占用 | ARM 工具链 |
-| `p1-abi` | A6 前置 | **指令级**跨语言调用边 | ARM 工具链 |
+| `p1-abi` | A6 | **指令级**调用边 + struct 按值/返回、varargs、C→Ct 回调运行验证 | ARM 工具链 + Renode |
 | `p1-size` | A7 前置 | 与手写 C 的体积比 | ARM 工具链 |
 | `p1-debug` | A8 前置 | 断点命中、**映射指回 `.ct`** | Renode + gdb-multiarch |
 | `p1-rtos` | D-32 RTOS | FreeRTOS 双任务 + 队列，字节精确 | FreeRTOS + Renode |

@@ -1,56 +1,54 @@
-/* REQ-HW-020 P1 / A5 (memory): a representative production path.
+/* REQ-HW-020 P1 / A6 (ABI): the richer carrier the P1 window called for.
 
-   The carrier is freestanding -- no `_sbrk`, no allocator -- so "no heap
-   allocation on the production path" is checkable at link time rather than by
-   sampling one run. `p1-mem/run.sh` asserts that the ELF references no
-   allocator symbol and reports the static footprint.
+   Ct -> C:
+     - a struct passed by value
+     - a struct returned by value
+     - a C variadic function
+   C -> Ct:
+     - the hand-written shim calls a pub Ct function through its C symbol.
 
-   The body is deliberately ordinary: an ISR increments a volatile counter, the
-   main loop reads it and drives a small state machine. That is the shape a real
-   firmware has, so the footprint number means something.
-
+   The UART output is compared byte for byte with expected.out by run.sh.
    License: MIT; see LICENSE.EXCEPTION */
 
 #include "board.h"
 #include "clock.h"
+#include "p1_abi_shim.h"
 
-volatile int g_app_ticks;
-
-enum Phase {
-    Idle = 0,
-    Armed = 1,
-    Fired = 2,
-}
-
-struct Machine {
-    int phase;
-    int ticks;
+pub int ct_abi_add(int a, int b)
+{
+    return a + b;
 }
 
 int main(void)
 {
-    struct Machine m;
-    int i;
+    struct Pair p;
+    struct Pair q;
+    int s;
+    int v;
+    int c;
 
-    uart_puts("mem:boot\n");
+    uart_puts("abi:boot\n");
     clock_init_168();
 
-    m.phase = Idle;
-    m.ticks = 0;
-    for (i = 0; i < 3; i++) {
-        if (m.phase == Idle) {
-            m.phase = Armed;
-        } else if (m.phase == Armed) {
-            m.phase = Fired;
-        } else {
-            m.phase = Idle;
-        }
-        m.ticks = m.ticks + 1;
-    }
+    p.a = 3;
+    p.b = 4;
+    s = shim_pair_sum(p);
+    q = shim_pair_make(10, 20);
+    v = shim_vsum(3, 1, 2, 3);
+    c = shim_call_ct(7, 8);
 
-    uart_puts("mem:ticks=");
-    uart_putu((unsigned int)m.ticks);
+    uart_puts("abi:sum=");
+    uart_putu((unsigned int)s);
     uart_puts("\n");
-    uart_puts("mem:done\n");
+    uart_puts("abi:make=");
+    uart_putu((unsigned int)(q.a + q.b));
+    uart_puts("\n");
+    uart_puts("abi:var=");
+    uart_putu((unsigned int)v);
+    uart_puts("\n");
+    uart_puts("abi:callback=");
+    uart_putu((unsigned int)c);
+    uart_puts("\n");
+    uart_puts("abi:done\n");
     return 0;
 }
