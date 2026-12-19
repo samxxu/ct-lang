@@ -42,8 +42,8 @@
   `file`/`line`/`children[]`/`parent`/`type:null`/`fields:{}`；`children` 只保留
   选中节点，`parent` 由反向边回填（无选中直接父节点时为 null）。**已知缺口**：
   AST 节点只记 `line`，没有列号与结束位置，因此目前有源码 `span` 的节点是
-  `return`/`goto`（13426 个）、if/while/for/switch/match（for 有 2 个嵌套
-  if 体尚未覆盖）、`field`（2286 个，结构体字段声明）、`assignment`
+  `return`/`goto`（13426 个）、if/while/for/switch/match（全部 19007 个）、
+  `field`（2286 个，结构体字段声明）、`assignment`
   （17069/17558 个；跨行赋值待 Arena 扩展）、`call`（8530/8533 个；3 个跨行
   调用待扩展）、`subscript`（9337/9387 个；50 个跨行 receiver 待扩展）与
   `cast`（3510/3519 个；9 个跨行/边缘形态待扩展）；`type`/`fields` 目前为

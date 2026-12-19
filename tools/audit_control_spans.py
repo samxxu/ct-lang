@@ -13,6 +13,61 @@ import sys
 KINDS = ("if", "while", "for", "switch", "match")
 
 
+
+def _brace_end(lines, i, j):
+    depth = 0
+    state = "code"
+    ii, jj = i, j
+    while ii < len(lines):
+        s = lines[ii]
+        while jj < len(s):
+            ch = s[jj]
+            nxt = s[jj + 1] if jj + 1 < len(s) else ""
+            if state == "code":
+                if ch == "/" and nxt == "/":
+                    state = "line"; jj += 2; continue
+                if ch == "/" and nxt == "*":
+                    state = "block"; jj += 2; continue
+                if ch == '"':
+                    state = "str"; jj += 1; continue
+                if ch == "'":
+                    state = "char"; jj += 1; continue
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        return ii + 1, jj + 1
+                jj += 1
+                continue
+            if state == "line":
+                break
+            if state == "block":
+                if ch == "*" and nxt == "/":
+                    state = "code"; jj += 2; continue
+                jj += 1
+                continue
+            if state == "str":
+                if ch == "\\":
+                    jj += 2; continue
+                if ch == '"':
+                    state = "code"
+                jj += 1
+                continue
+            if state == "char":
+                if ch == "\\":
+                    jj += 2; continue
+                if ch == "'":
+                    state = "code"
+                jj += 1
+                continue
+        ii += 1
+        jj = 0
+        if state == "line":
+            state = "code"
+    return None
+
+
 def scan(lines, line, kw, occ):
     # line 1-based; find nth keyword occurrence on line
     s=lines[line-1]
@@ -113,6 +168,11 @@ def scan(lines, line, kw, occ):
                                         if c2=='/' and n3=='*': st='block'; jj+=2; continue
                                         if c2=='"': st='str'; jj+=1; continue
                                         if c2=="'": st='char'; jj+=1; continue
+                                        if c2=='{' and depth2==0:
+                                            e = _brace_end(lines, ii, jj)
+                                            if e is not None:
+                                                return ({'start_line':line,'start_col':m.start()+1,'end_line':e[0],'end_col':e[1]},'ok')
+                                            return (None,'bracefail')
                                         if c2 in '([{': depth2+=1
                                         elif c2 in ')]}':
                                             if depth2>0: depth2-=1

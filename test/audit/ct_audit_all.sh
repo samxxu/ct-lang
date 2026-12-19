@@ -124,7 +124,7 @@ assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") in ("return", "goto")) > 10000
 assert all(isinstance(n.get("span"), dict)
            for u in d["units"] for n in u["nodes"]
-           if n.get("kind") in ("if", "while", "switch", "match"))
+           if n.get("kind") in ("if", "while", "for", "switch", "match"))
 assert all(isinstance(n.get("span"), dict)
            for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "field")
