@@ -73,7 +73,7 @@ fi
 
 # The full-tree wrapper: discovers every source unit, passes the unimported
 # roots plus main.ct, and prints one document covering all 131 units.
-if CT_AST="$ct" TMPDIR="$work" "$root/tools/ct_audit_all.py" --json >"$work/all.json" 2>"$work/all.err"; then
+if CT_AST="$ct" TMPDIR="$work" CT_AUDIT_CACHE_DIR="$work/audit-cache" "$root/tools/ct_audit_all.py" --json >"$work/all.json" 2>"$work/all.err"; then
     if python3 - "$work/all.json" "$root" <<'PY'
 import glob, json, os, sys
 d = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -252,6 +252,13 @@ PY
     then ok "wrapper: all source units in one document"; else bad "wrapper coverage"; fi
 else
     bad "the wrapper failed: $(tail -3 "$work/all.err")"
+fi
+
+# A warm raw-facts cache must not change the interpreted document.
+if CT_AST="$ct" TMPDIR="$work" CT_AUDIT_CACHE_DIR="$work/audit-cache" "$root/tools/ct_audit_all.py" --json >"$work/all-cache.json" 2>"$work/all-cache.err"; then
+    if cmp -s "$work/all.json" "$work/all-cache.json"; then ok "audit cache: warm output is identical"; else bad "audit cache changed the document"; fi
+else
+    bad "the cached wrapper run failed: $(tail -3 "$work/all-cache.err")"
 fi
 
 mkdir -p "$work/empty"

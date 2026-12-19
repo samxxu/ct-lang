@@ -22,6 +22,7 @@ Usage:
 Exit: 0 on a valid document, 1 otherwise (never prints a half document).
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -106,6 +107,8 @@ def main():
                     help="accepted for the ct audit --json spelling; output is always JSON")
     ap.add_argument("--root", default=os.path.join(ROOT, "selfhost", "ct-ast"))
     ap.add_argument("--ct", default=os.environ.get("CT_AST", "ct-ast"))
+    ap.add_argument("--no-cache", action="store_true",
+                    help="ignore the raw compiler audit document cache")
     args = ap.parse_args()
 
     srcdir = os.path.abspath(args.root)
@@ -113,6 +116,31 @@ def main():
         sys.stderr.write("ct audit: no .ct/.h.ct units under %s\n" % srcdir)
         return 1
     us = roots_for(srcdir, ROOT)
+    cache_file = None
+    raw = None
+    if not args.no_cache:
+        h = hashlib.sha256()
+        h.update(b"ct-audit-raw-v1\0")
+        h.update(os.path.relpath(srcdir, ROOT).encode() + b"\0")
+        for u in us:
+            h.update(u.encode() + b"\0")
+            with open(os.path.join(ROOT, u), "rb") as f:
+                h.update(f.read())
+            h.update(b"\0")
+        ctpath = shutil.which(args.ct) or args.ct
+        if os.path.isfile(ctpath):
+            with open(ctpath, "rb") as f:
+                h.update(f.read())
+        else:
+            h.update(ctpath.encode())
+        cdir = os.environ.get("CT_AUDIT_CACHE_DIR") or os.path.join(ROOT, ".temp", "ctaudit-cache")
+        try:
+            os.makedirs(cdir, exist_ok=True)
+            cache_file = os.path.join(cdir, h.hexdigest() + ".json")
+            if os.path.isfile(cache_file):
+                raw = json.load(open(cache_file, encoding="utf-8"))
+        except (OSError, ValueError):
+            raw = None
 
     work = tempfile.mkdtemp(prefix="ctauditall.", dir=os.environ.get("TMPDIR") or ROOT)
     try:
@@ -125,17 +153,27 @@ def main():
         inc = os.path.relpath(srcdir, ROOT)
         cmd = [args.ct, "build", "--emit-c", "-o", outdir, "--emit-model-all", doc,
                "-I", inc] + us
-        p = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True)
-        if p.returncode != 0 or not os.path.isfile(doc):
-            sys.stderr.write("ct audit: the compiler did not produce a document (rc=%d)\n"
-                             % p.returncode)
-            sys.stderr.write((p.stderr or p.stdout)[-2000:])
-            return 1
-        try:
-            data = json.load(open(doc, encoding="utf-8"))
-        except (OSError, ValueError) as e:
-            sys.stderr.write("ct audit: invalid JSON: %s\n" % e)
-            return 1
+        if raw is None:
+            p = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True)
+            if p.returncode != 0 or not os.path.isfile(doc):
+                sys.stderr.write("ct audit: the compiler did not produce a document (rc=%d)\n"
+                                 % p.returncode)
+                sys.stderr.write((p.stderr or p.stdout)[-2000:])
+                return 1
+            try:
+                raw = json.load(open(doc, encoding="utf-8"))
+            except (OSError, ValueError) as e:
+                sys.stderr.write("ct audit: invalid JSON: %s\n" % e)
+                return 1
+            if cache_file:
+                try:
+                    tmpc = cache_file + ".tmp"
+                    with open(tmpc, "w", encoding="utf-8") as f:
+                        json.dump(raw, f)
+                    os.replace(tmpc, cache_file)
+                except OSError:
+                    pass
+        data = raw
         if data.get("schema") != "ct-audit/v1" or not isinstance(data.get("units"), list):
             sys.stderr.write("ct audit: unexpected document shape\n")
             return 1

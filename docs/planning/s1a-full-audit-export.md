@@ -64,8 +64,10 @@
 - 为什么不能把 131 个都当根：导入单元会被重复解析（`duplicate struct 'LexerNs'`）；
   包装器只传 main + 未被导入的根（NodeRef、SourceFile、Limits），LineIndex 由
   SourceFile 的 import 带入；
-- 全量耗时：约 **49.9s**（`real 0m49.887s`，2026-12-19 复测；旧基线 47.8s）
-  ——**远未达到 D-069 的 <5s**；
+- 全量耗时：冷跑约 **53.1s**（`real 0m53.07s`，2026-12-19 实测）；审计结果
+  原始事实缓存命中约 **1.80s**（`tools/ct_audit_all.py` 默认读
+  `.temp/ctaudit-cache/`，`--no-cache` 可强制冷跑）——**冷路径远未达到
+  D-069 的 <5s**，缓存命中路径已 <5s；
   这是 S1a 的性能基线，S1 报告必须如实记录并给优化项；
 - 失败面：不存在的输入 → 非零退出，且**不写入 audit 文档**（`ct_audit_all.sh`
   的第二个用例）。
