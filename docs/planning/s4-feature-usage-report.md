@@ -1,7 +1,7 @@
 # SOURCE-AUDIT S4 R feature_usage 报告
 
 - 日期：2026-12-20
-- 状态：DEV 提前交付，待 REV 复核
+- 状态：DEV 提前交付，REV 复核通过（2026-12-20，见[复核报告](../reviews/2026-12-20-source-audit-s1-s2-s4-rev.md)）
 - 事实源：`ct-audit/v1` 的 `features`，57 个 F-ID 全部列出（D-46 规则表；manual 行 count=0 不是“未使用”）
 
 | fid | feature | count | units |

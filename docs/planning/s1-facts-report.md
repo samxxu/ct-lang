@@ -1,7 +1,7 @@
 # SOURCE-AUDIT S1 facts 收口报告
 
 - 日期：2026-12-20
-- 状态：**S1a + S1b 实现已交付，待 REV 复核**；性能缺口如实保留
+- 状态：**S1a + S1b 实现已交付，REV 复核通过（2026-12-20，见[复核报告](../reviews/2026-12-20-source-audit-s1-s2-s4-rev.md)）**；性能缺口如实保留
 - 依据：`battle/s1-facts-scope`、`s1a-early-start`、`s1b-early-start`、D-069/D-070/D-075
 
 ## 1 交付对象
