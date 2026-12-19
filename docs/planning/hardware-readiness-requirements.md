@@ -169,7 +169,7 @@
 | A4 | `p1-dma` + `p1-faultinject` | ✅ |
 | A5 | `p1-mem` + `p1-stack` | ✅ |
 | A6 | `p1-abi` | ✅ |
-| A7 | `p1-size` + `p1-timing` | ⚠️ 体积 ✅ 周期 ✅；**ISR 延迟 = USER 裁定的延后项**（两个载体都缺周期计数器，见下） |
+| A7 | `p1-size` + `p1-timing` | ⚠️ 体积 ✅（2026-12-19 放大到 5 状态机：Ct=126B / hand=170B）周期 ✅；**ISR 延迟 = USER 裁定的延后项**（两个载体都缺周期计数器，见下） |
 | A8 | `p1-debug` | ✅ 断点/源码映射；2026-12-19 补 `-O0` 下 Ct struct 字段变量观察（phase=0, ticks=3） |
 | A9 | `p1-logic` | ✅ 前半（host/board 双跑逐字节相同）；后半「差异可解释」见 [A10 审查记录](../reviews/2026-12-17-a10-generated-c-audit.md) |
 | A10 | [审查记录](../reviews/2026-12-17-a10-generated-c-audit.md) | ✅ 94/94 行审完；发现 1 处缺陷（SH-221）+ 1 处契约缺口；2026-12-19 补 `p1-logic` host 的 ASan/UBSan 动态检测（clean） |

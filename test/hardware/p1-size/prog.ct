@@ -1,15 +1,5 @@
-/* REQ-HW-020 P1 / A7 (footprint): what the same program costs in Ct.
-
-   `prog_hand.c` is the same state machine written by hand. Both are compiled
-   with identical flags against the identical carrier, and `run.sh` reports the
-   two `text` sizes side by side. A7's judge is "代码体积与手写 C 对比"; this
-   puts the number on record instead of claiming an overhead percentage.
-
-   The program is deliberately tiny so the carrier dominates the image. The
-   probe therefore compares the *generated object*, not the whole ELF.
-
-   License: MIT; see LICENSE.EXCEPTION */
-
+/* REQ-HW-020 P1 / A7 (footprint) — larger state machine so the 2x size
+   guard sees a non-trivial object rather than a 77-byte coincidence. */
 #include "board.h"
 #include "clock.h"
 
@@ -17,11 +7,38 @@ enum Phase {
     Idle = 0,
     Armed = 1,
     Fired = 2,
+    Cooldown = 3,
+    Done = 4,
 }
 
 struct Machine {
     int phase;
     int ticks;
+    int acc;
+}
+
+int mix(int a, int b)
+{
+    if (a > b) {
+        return a - b;
+    } else if (b > a) {
+        return b - a;
+    }
+    return a + b;
+}
+
+int advance(struct Machine m)
+{
+    if (m.phase == Idle) {
+        return Armed;
+    } else if (m.phase == Armed) {
+        return Fired;
+    } else if (m.phase == Fired) {
+        return Cooldown;
+    } else if (m.phase == Cooldown) {
+        return Idle;
+    }
+    return Done;
 }
 
 int main(void)
@@ -33,18 +50,16 @@ int main(void)
     clock_init_168();
     m.phase = Idle;
     m.ticks = 0;
-    for (i = 0; i < 3; i++) {
-        if (m.phase == Idle) {
-            m.phase = Armed;
-        } else if (m.phase == Armed) {
-            m.phase = Fired;
-        } else {
-            m.phase = Idle;
-        }
+    m.acc = 0;
+    for (i = 0; i < 9; i++) {
+        m.phase = advance(m);
         m.ticks = m.ticks + 1;
+        m.acc = mix(m.acc, m.ticks);
     }
     uart_puts("sz:ticks=");
     uart_putu((unsigned int)m.ticks);
+    uart_puts("\nsz:acc=");
+    uart_putu((unsigned int)m.acc);
     uart_puts("\nsz:done\n");
     return 0;
 }
