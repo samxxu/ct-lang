@@ -113,7 +113,7 @@
 | 板 | 架构 | 角色 |
 | --- | --- | --- |
 | RP2040 Pico | Cortex-M0+ | **H0 pilot 主板**（Pico SDK + UF2）——✅ 连通性已验证（2026-12-16：BOOTSEL v3.0，`RPI-RP2` 卷挂载，数据线确认；本机 `arm-none-eabi-gcc 16.2.0` + `cmake` 就绪，缺 pico-sdk clone，P0 带起前补）；P0 窗 **12-26～12-31**（master-schedule §5.1），届时 USER 配合按 BOOTSEL 烧录 |
-| ESP32 | Xtensa LX6 | 在库不覆盖——`--emit-c` 目标为 ARM Thumb，Xtensa 工具链未立项；✅ **连通性已通过**（2026-12-19 D-53 首验：CH340 `/dev/cu.usbserial-2140`，esptool v5.7 全通，ESP32-D0WD-V3 rev v3.1 双核 240MHz，自动下载电路正常，MAC `f4:65:0b:d6:3b:9c`；此前 12-16 未枚举实为充电线/未插问题）；架构不覆盖维持挂起；LA 验证伙伴用途可用（USER 提出即做） |
+| ESP32 | Xtensa LX6 | ✅ **连通性 + Ct 可行性双通过**（连通性 2026-12-19 D-53：CH340 `/dev/cu.usbserial-2140`，esptool v5.7 全通，ESP32-D0WD-V3 rev v3.1 双核，MAC `f4:65:0b:d6:3b:9c`；可行性 2026-12-19 D-54：Ct→emit-c→xtensa-esp-elf-gcc→全 IRAM→esptool 全链路板上运行，USER 确认节奏，[实测记录](../reviews/2026-12-19-ct-esp32-feasibility.md)）。**修正旧结论**：`--emit-c` 产物是平台无关 C，原「目标为 ARM Thumb、Xtensa 未覆盖」不再成立；Xtensa 工具链无 brew 包，来源 = crosstool-NG releases。pilot 支持面立卡 **REQ-HW-027**（窗 12-26～12-31）；LA 验证伙伴用途可用（USER 提出即做） |
 | （缺）STM32F4 | Cortex-M4F | 未购——TEST-22 T22-H 触发板；可选补购 Discovery（¥100～150） |
 
 > **QEMU 冒烟（2026-11-17，[TEST-20](../../issues/testing/test20-baremetal-qemu-smoke.md)）**：
@@ -253,6 +253,18 @@ P1 Renode 窗口 2026-12-19 提前启动的完整记录见
 | 依赖 | 无 |
 | 版本 | 不占 phase（门禁 + 需求；不改发射器） |
 | 来源 | 2026-12-19 Ct→ESP32 blinky 实测（ESP32-D0WD-V3，xtensa-esp-elf-gcc 16.2.0 + 全 IRAM 链接 + MicroPython bootloader + esptool elf2image 链路验证通过，板上闪灯节奏符合规格） |
+
+### REQ-HW-027 — ESP32 pilot 支持面（2026-12-19）
+
+| 项 | 值 |
+| --- | --- |
+| 优先级 | **P2**（不阻塞任何主线；纯增量） |
+| 状态 | 采纳（USER 2026-12-19 批准 D-54 方案：「可以按你的意见来」——可行性实测闭环后立卡） |
+| 内容 | 「能跑」→「能用」三缺口：①UART0 轮询输出（pilot 证据通道）；②启动层规范化（entry stub / 全 IRAM 链接脚本 / 时钟基准 80MHz 文档化，模板进 `test/hardware/esp32/`）；③MMIO/寄存器层约定（`#ct-raw` 边界用法 + GPIO/定时器 Ct 写法 + 夹具）。前置事实：[可行性实测](../reviews/2026-12-19-ct-esp32-feasibility.md)（含 CPU 复位默认 80MHz、分区表 MD5 记录格式、入口 `main` 透传） |
+| 验收 | UART 串口逐字节日志（`od -c` 口径，同 RP2040 p0）；`test/hardware/esp32/` 模板可复现（编译命令序列）；bindings 约定文档 + 编译通过夹具；真机口径按 D-51（一次性、证据定死、封存） |
+| 依赖 | REQ-HW-026（入口契约，已落库门禁）；xtensa-esp-elf-gcc 16.2.0（已装，来源 crosstool-NG releases） |
+| 版本 | 不占 phase；窗 **12-26～12-31**（D-54） |
+| 来源 | 2026-12-19 Ct→ESP32 blinky 实测闭环后 USER 指示安排 |
 
 ## 4. 顺序与版本
 
