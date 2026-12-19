@@ -1,0 +1,44 @@
+/* SH-155: force every core owning constructor's allocation to fail.
+   run.sh checks each case exits by SIGABRT (134), with ct_str_live_count() at
+   0, and each case still works when OOM injection is disabled. */
+
+#include "oomshim.h"
+
+struct P { int x; }
+
+int main(void)
+{
+    int c = oom_case();
+    int live0 = ct_str_live_count();
+
+    if (oom_enabled()) oom_arm();
+
+    if (c == 0) {
+        String s = "abc".to_string();
+        printf("oom:returned:%d len=%d\n", c, s.len());
+    } else if (c == 1) {
+        Vec<int> v;
+        v.push(7);
+        printf("oom:returned:%d len=%d\n", c, v.len());
+    } else if (c == 2) {
+        Map<int, int> m;
+        m.put(1, 2);
+        printf("oom:returned:%d len=%d\n", c, m.len());
+    } else if (c == 3) {
+        Box<P> b = new P { 7 };
+        printf("oom:returned:%d val=%d\n", c, b.at()->x);
+    } else if (c == 4) {
+        U16String u = U16String::from_utf8("abc");
+        printf("oom:returned:%d len=%d\n", c, u.len());
+    } else if (c == 5) {
+        String s = "abc";
+        char *p = s.cstr();
+        printf("oom:returned:%d cstr=%d\n", c, p != 0);
+    } else if (c == 6) {
+        Map<String, int> m;
+        m.put(Str::from_char_str("k"), 3);
+        printf("oom:returned:%d len=%d\n", c, m.len());
+    }
+    printf("oom:live0=%d\n", live0);
+    return 0;
+}

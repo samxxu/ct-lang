@@ -1229,6 +1229,14 @@ else
     bad "p160/charstr" "$(cat "$work/p160char.out" "$work/p160char.err" | head -8)"
 fi
 
+# SH-155: every core owning constructor must abort on allocation failure;
+# the generated C is linked with an OOM-injection wrapper in the probe.
+if sh test/memory/sh155_oom/run.sh "$work/ct-ast" >"$work/sh155oom.out" 2>"$work/sh155oom.err"; then
+    ok "sh155/oom ($(tail -1 "$work/sh155oom.out"))"
+else
+    bad "sh155/oom" "$(cat "$work/sh155oom.out" "$work/sh155oom.err" | head -8)"
+fi
+
 # TEST-25: white-box unit tests for the pure slice helpers. ct-ast is Ct
 # source, so the probe takes the emitted C tree and reaches the `static`
 # `em_*` / `ctype_*` / `tc_expr_*` functions the same way test/unit reaches
