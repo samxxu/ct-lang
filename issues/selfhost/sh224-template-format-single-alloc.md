@@ -41,6 +41,7 @@ const struct Str parts[] = {
 struct String s = ct_str_format(parts);
 ```
 
+- **三类字符串统一（2026-12-19 USER 裁定）**：模板格式化**只有一种实现**——三种字符串类型的占位在编译期降层统一为 `Str` 视图后再进入 `ct_str_format`：`CharStr`（`char *`）→ 隐式视图转换（运行时一次 `strlen` 构造 `{ptr, len}`，C 串本质成本仅此一处）；`String` → `as_str()` 借用（零拷贝，现成 API）；`Str` → 本体直传。运行时函数**无任何字符串类型分支**，标量占位（int/long/bool）走栈缓冲 helper 转 `Str` 视图，同样归一
 - `ct_str_format` 内部：sizing（字面段 len 常量折叠 + `Str` 参读 len O(1) + `char *` 参 strlen——C 串本质成本 + 标量 digits）→ **单 malloc** → 一趟 memcpy，0 realloc
 - **性能封顶**：剩余成本 = 问题下限（1 分配 + 1 趟 memcpy + 参数信息成本），无结构性瓶颈；实现时顺手做常量段表 `.rodata` 静态化
 - **正确性红利**：视图承载内嵌 `\0` 保真（`char *` 形态会经 `.cstr()` 语义降级，此形态消除该步）
@@ -51,7 +52,7 @@ struct String s = ct_str_format(parts);
 
 | # | 判据 |
 | --- | --- |
-| A1 | 探针产物 `.format()` 路径 = `Str` 视图片段数组 + **一次 `ct_str_format` 调用**；无内联 `ct_str_alloc`/`ct_str_append` 链、0 处 `realloc(`、无 `.cstr()` 降级拷贝、无逐调用点生成的 helper 函数；输出与现实现逐字节一致 |
+| A1 | 探针产物 `.format()` 路径 = `Str` 视图片段数组 + **一次 `ct_str_format` 调用**；三类字符串占位（CharStr/String/Str）降层后统一为 `Str` 视图（运行时无类型分支）；无内联 `ct_str_alloc`/`ct_str_append` 链、0 处 `realloc(`、无 `.cstr()` 降级拷贝、无逐调用点生成的 helper 函数；输出与现实现逐字节一致 |
 | A2 | golden 重 pin 按 [D-48](../../docs/decisions/D-48.md)① 默认授权（发射器改动 + 验证通过即 pin，不停等） |
 | A3 | seed 两轮逐字节 + check-all 绿；`ct_str_append`/`ct_str_append_int` 运行时函数保留（其他调用方仍用） |
 | A4 | 段数压力夹具（如 8/16/32 段模板）编译产物 malloc 计数 = 1（计数探针或源码审查记录）；`ct_str_format` 位于手写 C（`lib/core`），非 Ct 生成 |
