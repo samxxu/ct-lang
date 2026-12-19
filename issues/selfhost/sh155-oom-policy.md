@@ -305,8 +305,9 @@ libc 棘轮（strcmp 改字符判定）、p85/p86 测试派生、goldens、p88 �
 按 M0/D3 的「core owning 句柄 OOM 一律 abort」契约，统一了 `lib/core` 的
 分配失败分支并补 OOM 注入夹具：
 
-- `String` / `Str`：`ct_str_alloc`、`Str.concat`、`String.cstr`、`Str.cstr` 的
-  NULL 分支改为 `abort()`；不再返回 `{ptr=0,len=0}` 或 NULL；
+- `String` / `Str`：`ct_str_alloc`、`Str.concat`、`String.cstr`、`Str.cstr` 与
+  `ct_str_append` 的 OOM 分支改为 `abort()`；不再返回 `{ptr=0,len=0}`、NULL
+  或半增长前缀；
 - `Vec`：`push` 的增长失败改为 `abort()`（头分配与 `from`/`set` 原本已 abort）；
 - `Map`：`char *` / `String` / 泛型三个块的 `put` / `at` 头、增长与键复制失败
   改为 `abort()`，`from` 的增长失败不再返回部分 map；
