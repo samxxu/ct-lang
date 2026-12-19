@@ -88,20 +88,30 @@ def apply(data, root):
             ln = node.get("line") or 0
             if not (1 <= ln <= len(lines)):
                 continue
-            s = lines[ln - 1]
+            op_line = ln
+            for back in range(0, 5):
+                cand = ln - back
+                if cand < 1:
+                    break
+                if OP.search(lines[cand - 1]):
+                    op_line = cand
+                    break
+            else:
+                continue
+            s = lines[op_line - 1]
             matches = list(OP.finditer(s))
             if not matches:
                 continue
-            k = used.get(ln, 0)
-            used[ln] = k + 1
+            k = used.get(op_line, 0)
+            used[op_line] = k + 1
             m = matches[min(k, len(matches) - 1)]
             st = _start(s, m.start())
-            end = _end(lines, ln - 1, m.end())
+            end = _end(lines, op_line - 1, m.end())
             if end is None:
                 continue
             node["span"] = {
                 "file": unit.get("path"),
-                "line": ln,
+                "line": op_line,
                 "col": st + 1,
                 "end_line": end[0],
                 "end_col": end[1],

@@ -44,9 +44,9 @@
   AST 节点只记 `line`，没有列号与结束位置，因此目前有源码 `span` 的节点是
   `return`/`goto`（13426 个）、if/while/for/switch/match（全部 19007 个）、
   `field`（2286 个，结构体字段声明）、`assignment`
-  （17069/17558 个；跨行赋值待 Arena 扩展）、`call`（8530/8533 个；3 个跨行
-  调用待扩展）、`subscript`（9337/9387 个；50 个跨行 receiver 待扩展）与
-  `cast`（3510/3519 个；9 个跨行/边缘形态待扩展）；`type`/`fields` 目前为
+  （17544/17558 个；剩余 14 个跨行/复杂形态待扩展）、`call`（8530/8533 个；
+  3 个跨行调用待扩展）、`subscript`（9337/9387 个；50 个跨行 receiver 待扩展）
+  与 `cast`（3510/3519 个；9 个跨行/边缘形态待扩展）；`type`/`fields` 目前为
   null/空对象；
 - `features`：D-46 路线 C 的审计层规则匹配（`tools/audit_feature_rules.tsv`
   57 行：13 条 `R_*` 事实规则 + 44 条 `manual`）。每项含 `count` / `units` /
