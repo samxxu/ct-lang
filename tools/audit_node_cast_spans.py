@@ -196,19 +196,29 @@ def apply(data, root):
             ln = node.get("line") or 0
             if not (1 <= ln <= len(lines)):
                 continue
-            s = lines[ln - 1]
-            candidates = [m for m in CAST.finditer(s) if _is_type(m.group(1), types)]
+            cast_line = ln
+            candidates = []
+            for back in range(0, 5):
+                cand = ln - back
+                if cand < 1:
+                    break
+                s = lines[cand - 1]
+                candidates = [m for m in CAST.finditer(s) if _is_type(m.group(1), types)]
+                if candidates:
+                    cast_line = cand
+                    break
             if not candidates:
                 continue
-            k = used.get(ln, 0)
-            used[ln] = k + 1
+            s = lines[cast_line - 1]
+            k = used.get(cast_line, 0)
+            used[cast_line] = k + 1
             m = candidates[min(k, len(candidates) - 1)]
-            end = _operand_end(lines, ln - 1, m.end())
+            end = _operand_end(lines, cast_line - 1, m.end())
             if end is None:
                 continue
             node["span"] = {
                 "file": unit.get("path"),
-                "line": ln,
+                "line": cast_line,
                 "col": m.start() + 1,
                 "end_line": end[0],
                 "end_col": end[1],
