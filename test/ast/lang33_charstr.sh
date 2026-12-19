@@ -303,10 +303,9 @@ if ! grep -q '#include "Str.shim.h"' "$real/Str.h.ct"; then
     bad "S3 Str base" "Str.h.ct does not include Str.shim.h"
 elif ! grep -q 'fwrite(self->ptr, 1, (size_t)self->len, stdout)' "$real/Str.h.ct" \
      || ! grep -q "fputc('\\\\n', stdout)" "$real/Str.h.ct" \
-     || ! grep -q 'a runtime string is not a format string' "$real/Str.h.ct" \
-     || ! grep -q 'ct_str_find_n(self->ptr, self->len' "$real/Str.h.ct" \
+      || ! grep -q 'ct_str_find_n(self->ptr, self->len' "$real/Str.h.ct" \
      || ! grep -q 'ct_str_compare_n(a.ptr, a.len, b.ptr, b.len)' "$real/Str.h.ct"; then
-    bad "S3 Str calls" "Str does not route data print/println/printf(suppressed) and find/compare through the base"
+    bad "S3 Str calls" "Str does not route data print/println and find/compare through the base"
 else
     ok "S3: Str includes and calls the shared ct_str_* base"
 fi

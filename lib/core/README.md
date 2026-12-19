@@ -33,8 +33,9 @@ std 0.21.0 删除，迁移期按 D-036 D4 由 core 胜出并给一条 warning。
 Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头文件，这个顺序就是 DAG 的拓扑序。
 `CharStr.m.ct` 没有自己的 `.shim.h`：它的 prologue 直接 `#include "Str.shim.h"`，与 `Str`
 共用同一个 C 基座：`print` / `println` 是数据通道（`fwrite` / `fputc`，`char *` 用
-`fputs` / `fprintf`），`printf` 是唯一格式通道（`ct_str_emit`，`char *` 直接映射 C
-`printf`），模板仍用 `ct_str_emit_raw`（常量 `"%.*s"`，数据不进格式串）；其余共享原语是
+`fputs` / `fprintf`），`CharStr.printf` 直接映射 C `printf`；`Str` / `String` 无 `printf`
+成员（格式化用模板 `.format()`），模板通过 `ct_str_emit_raw`（常量 `"%.*s"`，数据不进
+格式串）使用低层 `ct_str_emit` sink；其余共享原语是
 `ct_str_len` / `ct_str_find_n` / `ct_str_compare_n`。`ct_str_emit_cstr` /
 `ct_str_write_cstr` 已在 LANG-52 删除（[spec §4.78](../../docs/language-spec.md)）。基座是
 header-only 的 `static inline`，因此两份 shim 可以同 TU 共存。

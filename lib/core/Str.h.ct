@@ -174,26 +174,6 @@ impl Str {
         (void)fputc('\n', stdout);
     }
 
-    /* SH-165: a RUNTIME string is data, never a format.
-       `printf` used to hand `self->ptr` to `vfprintf`, so
-       `Str::from_char_str(argv[1]).printf()` let the input choose the format:
-       `%p` leaked addresses and `%n` could write. A compile-time literal never
-       reaches this method (the compiler expands it to C `printf`), so anything
-       that does arrive here came from data. The receiver is therefore written
-       out as bytes and the tail is refused with a message rather than
-       formatted.
-
-       `print` / `println` stay data-only, unchanged. */
-    pub void printf(...) {
-        va_list ap;
-        va_start(ap, self);
-        if (self->len > 0)
-            (void)fwrite(self->ptr, 1, (size_t)self->len, stdout);
-        (void)fputs(" <suppressed: a runtime string is not a format string; "
-                    "use a literal receiver for %-formatting>", stderr);
-        va_end(ap);
-    }
-
     /* LANG-37 S1#3: a pure write of the full `ptr`/`len` bytes to an opaque
        stream; neither `%` nor braces are parsed, and `out == NULL` is a
        no-op. The stream type is `void *` so the signature is legal on both

@@ -4,7 +4,8 @@
 // `print` / `println` are data-only: the receiver's `ptr`/`len` bytes are
 // written as-is, `%` is ordinary data, and an embedded NUL is data (so
 // `"a\0b"` writes three bytes, not `a`). `println` adds exactly one '\n'.
-// The formatting path is `printf(...)`; this fixture exercises data only.
+// Formatting lives in the template syntax or CharStr C printf interop; this
+// fixture exercises the data channel only.
 int main(void) {
     Str empty = "";
 

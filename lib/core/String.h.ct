@@ -190,21 +190,6 @@ impl String {
         (void)fputc('\n', stdout);
     }
 
-    /* SH-165: same rule as `Str::printf` -- a runtime receiver is data, not a
-       format string. `as_str()` is always data here, so the bytes are written
-       out and the tail is refused instead of forwarded to `vfprintf`. */
-    pub void printf(...) {
-        Str v;
-        va_list ap;
-        v = self->as_str();
-        va_start(ap, self);
-        if (v.len > 0)
-            (void)fwrite(v.ptr, 1, (size_t)v.len, stdout);
-        (void)fputs(" <suppressed: a runtime string is not a format string; "
-                    "use a literal receiver for %-formatting>", stderr);
-        va_end(ap);
-    }
-
     /* F20 / SEC-26: data-only stdout exits through `as_str()`; the receiver is
        written byte for byte, never interpreted as a C format string. */
     pub void write() {

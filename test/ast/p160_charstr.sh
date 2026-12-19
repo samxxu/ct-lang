@@ -215,33 +215,41 @@ else
     bad "SH-166 capped write" "$(cat "$tmp/cap.log" "$tmp/cap.out" 2>/dev/null | head -3 | tr '\n' ' ')"
 fi
 
-# SH-165: a RUNTIME receiver of `.printf` is data, never a format string.
-# Before the fix this printed leaked addresses for "%p%p"; the assertion is that
-# the bytes come out literally AND nothing that looks like an address appears.
-p="$tmp/fmt"; mkdir -p "$p"
+# SH-165 removal: Str/String have no printf member. Literal receivers still
+# lower to C printf (covered by lang35); char * / CharStr keeps its direct C
+# printf mapping.
+p="$tmp/removed"; mkdir -p "$p"
 cat >"$p/main.ct" <<'CTEOF'
-import core::Str;
 int main(void)
 {
     Str s = Str::from_char_str("leak=%p%p%p");
     s.printf();
-    "literal=%d\n".printf(7);
     return 0;
 }
 CTEOF
-if run "$p" "$tmp/fmt.bin" main.ct >"$tmp/fmt.log" 2>&1 \
-   && "$tmp/fmt.bin" >"$tmp/fmt.out" 2>"$tmp/fmt.err"; then
-    if grep -qE '0x[0-9a-f]{6,}' "$tmp/fmt.out" "$tmp/fmt.err"; then
-        bad "SH-165 runtime printf" "an address-shaped token was emitted: $(head -2 "$tmp/fmt.out" | tr '\n' ' ')"
-    elif ! grep -qF 'leak=%p%p%p' "$tmp/fmt.out"; then
-        bad "SH-165 runtime printf" "the receiver was not echoed literally: $(head -2 "$tmp/fmt.out" | tr '\n' ' ')"
-    elif ! grep -qF 'literal=7' "$tmp/fmt.out"; then
-        bad "SH-165 runtime printf" "a literal receiver stopped formatting: $(head -2 "$tmp/fmt.out" | tr '\n' ' ')"
-    else
-        ok "SH-165: a runtime .printf receiver is data (no leak); a literal still formats"
-    fi
+if run "$p" "$tmp/removed.bin" main.ct >"$tmp/removed.log" 2>&1; then
+    bad "SH-165 removed" "Str.printf unexpectedly compiled"
+elif grep -q "no method 'printf' for type 'struct Str'" "$tmp/removed.log"; then
+    ok "SH-165 removed: Str has no printf member"
 else
-    bad "SH-165 runtime printf" "$(cat "$tmp/fmt.log" 2>/dev/null | head -3 | tr '\n' ' ')"
+    bad "SH-165 removed" "$(head -3 "$tmp/removed.log" | tr '\n' ' ')"
+fi
+
+# CharStr keeps the full C printf mapping, including runtime char* receivers.
+p="$tmp/cprintf"; mkdir -p "$p"
+cat >"$p/main.ct" <<'CTEOF'
+int main(void)
+{
+    char *p = "val=%d\n";
+    p.printf(7);
+    return 0;
+}
+CTEOF
+if run "$p" "$tmp/cprintf.bin" main.ct >"$tmp/cprintf.log" 2>&1 \
+   && [ "$("$tmp/cprintf.bin")" = "val=7" ]; then
+    ok "CharStr.printf: runtime char* still maps to C printf"
+else
+    bad "CharStr.printf runtime" "$(head -3 "$tmp/cprintf.log" | tr '\n' ' ')"
 fi
 
 echo "p160charstr: $pass passed, $fail failed"

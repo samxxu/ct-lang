@@ -133,7 +133,7 @@
 - [4.75 发射器的判别式切片与自举不动点轮数（v0-PH-88，实现内部）](#475-发射器的判别式切片与自举不动点轮数v0-ph-88实现内部)
 - [4.76 绑定点转换（LANG-26 / D-020，v1.1 切片）](#476-绑定点转换lang-26--d-020v11-切片)
 - [4.77 函子签名糖 `(A, B) => R`（v1-PH-2 S3，仅 ct-ast）](#477-函子签名糖-a-b--rv1-ph-2-s3仅-ct-ast)
-- [4.78 字符串出口：`print` / `println` 数据通道，`printf` 格式通道（v1.3）](#478-字符串出口print--println-数据通道printf-格式通道v13)
+- [4.78 字符串出口：`print` / `println` 数据通道，`CharStr.printf` C 互操作](#478-字符串出口print--println-数据通道charstrprintf-c-互操作)
 - [4.79 常量键折叠（v1-PH-2 S8a，仅 ct-ast）](#479-常量键折叠v1-ph-2-s8a仅-ct-ast)
 - [4.80 接口值下标（v1.2 / D-034，仅 ct-ast）](#480-接口值下标v12--d-034仅-ct-ast)
 - [4.81 内置层宿主映射与 `CharStr`（LANG-33 / D-036，仅 ct-ast）](#481-内置层宿主映射与-charstrlang-33--d-036仅-ct-ast)
@@ -4265,37 +4265,37 @@ wrapper、vtable 或分配；`.h` / `.abi.h` 发射同一个抽象声明符。�
 其 `npm test` 覆盖两个 scope；本仓只保证编译器展开与本节一致
 （[editors/README.md](../editors/README.md)）。
 
-## 4.78 字符串出口：`print` / `println` 数据通道，`printf` 格式通道（v1.3）
+## 4.78 字符串出口：`print` / `println` 数据通道，`CharStr.printf` C 互操作
 
-> **状态：v1.3（LANG-52）。** LANG-30 建立出口；LANG-35 把三种字符串类型统一为
-> **变参 + C 格式透传**；LANG-52 把出口拆成**数据通道** `print` / `println` 与
-> **格式通道** `printf`。本节是签名、字节语义与错误面的权威定义；裁定与迁移见
-> [D-039](decisions/D-039.md)。
+> **状态：v1.3（LANG-52），2026-12-19 修正。** LANG-30 建立出口；LANG-35 把三种
+> 字符串类型统一为变参出口；LANG-52 拆成数据通道 `print` / `println` 与格式通道
+> `printf`。2026-12-19 USER 决定：**删除 `Str.printf` / `String.printf` 成员**，
+> 格式化统一走模板（§4.82）或 `CharStr`（`char *`）的 C `printf` 互操作。
 
-**签名。** `Str` / `String` / `CharStr`（`char *`）三个类型都提供数据通道与格式通道：
+**签名。** `Str` / `String` 提供数据通道；`CharStr`（`char *`）提供数据通道与 C
+`printf` 映射：
 
 ```ct
 impl Str {
     pub void print();          /* 数据：ptr[0..len) */
     pub void println();        /* 数据 + 恰好一个 '\n' */
-    pub void printf(...);      /* 格式：receiver 是 C 格式串，无自动换行 */
 }
 impl String {
     pub void print();          /* 经 as_str() 借用自身 */
     pub void println();
-    pub void printf(...);
 }
 trait CharStr {                /* map trait CharStr for type char * */
     void print();
     void println();
     void print_to(void *out);
     void println_to(void *out);
-    void printf(...);
+    void printf(...);          /* C 互操作：直接映射 C printf */
 }
 ```
 
-`print` / `println` 没有显式参数，也不接受额外实参；`printf` 的 receiver 是格式串，
-尾段接受任意实参。`CharStr` 是 `char *` 的宿主映射，零 import 可用（§4.81）。
+`print` / `println` 没有显式参数，也不接受额外实参。`Str` / `String` 没有 `printf`
+成员；需要格式化时用字面量模板 `.format()`（§4.82）或显式 C 互操作。`CharStr.printf`
+是 `char *` 的 C `printf` 映射，`char *` 运行时变量也按 C 语义作为格式串。
 
 **数据语义（`print` / `println`）。**
 
@@ -4304,20 +4304,18 @@ trait CharStr {                /* map trait CharStr for type char * */
   `println` 只写 `'\n'`。
 - `Str` / `String` 用 `fwrite`，因此内嵌 `\0` 保留；`char *` 用 `fputs` /
   `fprintf("%s\n", ...)`，因此首个 `\0` 截断（C 字符串本身没有长度）。
-- 不做格式解释，没有 32 KB 阈值；不可信文本可以安全地走这两个出口。
+- 数据通道不做格式解释，没有 32 KB 阈值；不可信文本可以安全地走这两个出口。
 
-**格式语义（`printf`）。**
+**格式语义（仅 `CharStr` / `char *`）。**
 
-- receiver 是 C 格式串：`%s` / `%d` / `%ld` / `%%` 等按 C `printf` 解释；实参个数与类型
-  不检查，错误在运行期暴露，责任在调用方（§4.83 的 D035-W1）。
+- `CharStr.printf(...)` 直接映射 C `printf`：receiver 是 C 格式串，`%s` / `%d` /
+  `%ld` / `%%` 等按 C 解释，尾参原样透传；实参个数与类型不检查，错误在运行期暴露，
+  责任在调用方（§4.83 的 D035-W1）。
 - `printf` **不**自动换行；需要换行时把 `'\n'` 写进格式串。
-- `Str` / `String` 的 `printf` 先把 `ptr[0..len)` 复制成 NUL 终止视图再 `vfprintf`，
-  所以内嵌 `\0` 在第一个 `\0` 截断，与 C 一致；`n >= 32768` 时不再做格式解释，
-  按原始字节写出（阈值只属于格式通道）。
-- `char *` 的 `printf` 直接映射 C `printf`，没有额外的阈值包装；`%` 由 C 解释。
-- `printf` 是**显式**格式出口；`print` / `println` 不再接受实参。旧写法
-  `"x=%d".println(x)` 必须迁移为 `"x=%d\n".printf(x)`（或
-  `"x=%d".printf(x); "\n".print();`）。
+- 运行时 `char *` 变量也直接进入 C `printf`；这是 C 互操作语义，不是
+  `Str` / `String.printf` 的运行时格式化通道。
+- 模板原始字节适配器 `ct_str_emit_raw` 保留给模板；`ct_str_emit` 是低层 sink，
+  不再是 `Str` / `String` 的用户方法。
 
 **长度前缀与 `\0`。**
 
@@ -4326,38 +4324,13 @@ trait CharStr {                /* map trait CharStr for type char * */
 | `Str s = "a\0b"; s.print()` | `a\0b`（3 字节；数据通道保留 NUL） |
 | `String o = "a\0b"; o.print()` | 同上 |
 | `char *c = "a\0b"; c.print()` | `a`（`fputs`，首个 NUL 截断） |
-| `Str s = "a\0b"; s.printf()` | `a`（格式通道的 NUL 视图截断） |
 | `"a\0b".printf()` | `a`（C `printf`，NUL 截断） |
 
-数据通道按长度写，格式通道按 C 字符串写；这是 1.3 的明确分工，不再要求三种类型在
-内嵌 NUL 上“逐字节相同”。
-
-**长串阈值 32 KB（仅 `printf`）。** `Str` / `String` 的格式视图建在栈上；长度即栈用量。
-超过阈值后不再复制、也不再做格式解释：
-
-| receiver 长度 `n` | `Str` / `String.printf` 行为 |
-| --- | --- |
-| `n < 32768` | 栈上 NUL 视图 + `vfprintf`，`%` 按 C 解释 |
-| `n >= 32768` | 按原始字节写出（`fwrite`），`%` 不解析 |
-
-阈值常量是 `CT_STR_EMIT_STACK_CAP`（`lib/core/Str.shim.h`，值 `32768`）。数据通道
-`print` / `println` 没有阈值，总是写全部字节。
-
-**一份实现。**
-
-- `Str.print` / `println` 与 `String.print` / `println`：`fwrite` + `fputc`，
-  `String` 经 `as_str()` 借用自身；零堆分配。
-- `CharStr.print` / `println` / `print_to` / `println_to`：`.m.ct` recipe 直接展开为
-  `fputs` / `fprintf`，`%` 与 NUL 按数据；`CharStr.printf` 直接展开为 C `printf`。
-- `Str.printf` / `String.printf`：唯一格式内核 `ct_str_emit(fmt, n, ap, 0)`；栈上
-  NUL 视图、一次 `vfprintf(stdout, view, ap)`、零堆分配。
-- `ct_str_emit_cstr` / `ct_str_write_cstr` 已删除；`ct_str_emit_raw` 保留给模板与
-  其它分段写。
-- `write` / `puts` 仍是数据通道的别名；`print_to` / `println_to` 是流版本。
+数据通道按长度写；C `printf` 按 NUL 终止字符串写。二者分工明确。
 
 **零分配与错误面。** 数据通道不分配；`String` 经 `as_str()` 借用，不复制缓冲区。
-格式通道的视图是栈上 VLA，不 `malloc`；`n >= 32768` 时直接 `fwrite`，同样不分配。
-写入结果被忽略（与 `printf` 一致），错误出口不在本节。
+`CharStr.printf` 直接展开为 C `printf`，不经过 `ct_str_emit`。写入结果被忽略（与
+`printf` 一致），错误出口不在本节。
 
 **C 边界与平台。** `stdout` / `fwrite` / `fputs` / `fprintf` / `printf` / `vfprintf` /
 `fputc` / `va_list` 由 `Str.shim.h` 的 `#include <stdio.h>` / `<stdarg.h>` 提供
@@ -4365,13 +4338,14 @@ trait CharStr {                /* map trait CharStr for type char * */
 `--freestanding` 下没有 stdout 概念，本 API 不适用。Windows 文本模式可能把 `'\n'`
 写成 `"\r\n"`；`println` 的规范字节契约只覆盖 `'\n'` 本身。
 
-**与模板字面量的关系（LANG-37）。** `print` / `println` / `printf` 都不解析花括号：
-字面量接收者上的 `{` / `}` 是普通字符。模板只有一个入口：字面量接收者的 `.format()`
+**与模板字面量的关系（LANG-37）。** 模板只有一个入口：字面量接收者的 `.format()`
 （§4.82），它返回 owning `String`；要写流时用数据通道或 `print_to` / `println_to`。
-`ct_str_emit_raw` 适配器保留，但数据通道不引用它。
+模板不解析花括号之外的 C 格式；`ct_str_emit_raw` 适配器保留，但数据通道不引用它。
 
 **与既有 API 的关系。** `cstr()` 保留原语义（分配一份 NUL 结尾的副本、调用方 `free`，
 只用于 C 互操作）；`printf` 与 `%s` 的行为不变；`printf("%s", s.data)` 仍是硬错（§4.70）。
+`"x=%d".println(x)` 必须迁移为模板或显式 C 互操作；`Str` / `String` 的 `.printf` 不再是
+可用迁移目标。
 
 **IDE。** `print` / `println` / `printf` 是普通方法名，不是关键字；编辑器不需要新增
 scope，按既有「标识符 + `.` + 方法名」高亮即可（[editors/README.md](../editors/README.md)）。
@@ -4586,8 +4560,8 @@ trait 的 map，是迁移期逃生口；core 不注册 `std::str::CharStr` 别�
 `printf(...)` 是**格式通道**，直接映射 C `printf`，`%` 按 C 解释、不自动换行。
 
 **一份 C 基座。** `Str` / `String` / `CharStr` 共用 `lib/core/Str.shim.h`：数据通道是
-`fwrite` / `fputc`（`char *` 是 `fputs` / `fprintf`），唯一格式内核是 `ct_str_emit`
-（`Str` / `String.printf`），模板原始字节适配器是 `ct_str_emit_raw`；其余共享原语是
+`fwrite` / `fputc`（`char *` 是 `fputs` / `fprintf`），模板原始字节适配器是
+`ct_str_emit_raw`（`ct_str_emit` 是其低层 sink，不再挂 `Str` / `String.printf`）；其余共享原语是
 `ct_str_len` / `ct_str_find_n` / `ct_str_compare_n`。`ct_str_emit_cstr` /
 `ct_str_write_cstr` 已删除。其余 `ct_str_*` 是 std 0.20.0 同名 recipe 的机械改名。
 **不建 `CharStr.shim.h`**：`CharStr.m.ct` 的 prologue 直接 `#include "Str.shim.h"`，
@@ -4600,12 +4574,10 @@ trait 的 map，是迁移期逃生口；core 不注册 `std::str::CharStr` 别�
 | --- | --- |
 | `Str s = "a\0b"; s.print()` | 3 字节（`fwrite`；数据通道保留 NUL） |
 | `char *c = "a\0b"; c.print()` | 1 字节（`fputs`，首个 NUL 截断） |
-| `Str s = "a\0b"; s.printf()` | 1 字节（格式通道的 NUL 视图截断） |
 | 各族 `println()` | 对应数据输出 + 恰好一个 `'\n'`（空输入只写换行） |
 
-数据通道不解释 `%`；格式通道按 C `printf` 解释 `"100%%"` → `100%`，实参不检查，
-责任在调用方；`Str` / `String.printf` 的 receiver ≥ 32 KB 时整串按原始字节写出、
-`%` 不解析。详见 §4.78。
+数据通道不解释 `%`；`CharStr.printf` 按 C `printf` 解释 `"100%%"` → `100%`，实参不检查，
+责任在调用方；`Str` / `String` 已无 `printf` 成员。详见 §4.78。
 
 **比较。** `CharStr.compare` / 自由函数 `str_compare` 按 `unsigned char` 字节序返回 -1 / 0 / 1
 （C `strcmp` 契约）。旧 std recipe 按 `char` 比较，在有符号 `char` 平台对 ≥ 0x80 字节给出相反符号；

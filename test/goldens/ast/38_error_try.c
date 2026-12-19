@@ -457,7 +457,6 @@ struct Str ct_Str_as_str(struct Str *);
 char * ct_Str_cstr(struct Str *);
 void ct_Str_print(struct Str *);
 void ct_Str_println(struct Str *);
-void ct_Str_printf(struct Str *, ...);
 void ct_Str_print_to(struct Str *, void * out);
 void ct_Str_println_to(struct Str *, void * out);
 void ct_Str_write(struct Str *);
@@ -477,7 +476,6 @@ struct Str ct_String_as_str(struct String *);
 char * ct_String_cstr(struct String *);
 void ct_String_print(struct String *);
 void ct_String_println(struct String *);
-void ct_String_printf(struct String *, ...);
 void ct_String_write(struct String *);
 void ct_String_puts(struct String *);
 void ct_String_print_to(struct String *, void * out);
@@ -597,18 +595,6 @@ void ct_Str_println(struct Str *self) {
     struct Str *_self = self;
     (void)(fwrite(_self->ptr, 1, (size_t)(_self->len), stdout));
     (void)(fputc('\n', stdout));
-}
-
-void ct_Str_printf(struct Str *self, ...) {
-    struct Str *_self = self;
-    (void)_self;
-    va_list ap;
-    va_start(ap, self);
-    if (_self->len > 0)     {
-        (void)(fwrite(_self->ptr, 1, (size_t)(_self->len), stdout));
-    }
-    (void)(fputs(" <suppressed: a runtime string is not a format string; ""use a literal receiver for %-formatting>", stderr));
-    va_end(ap);
 }
 
 void ct_Str_print_to(struct Str *self, void * out) {
@@ -780,20 +766,6 @@ void ct_String_println(struct String *self) {
     struct Str v = ct_String_as_str(_self);
     (void)(fwrite(v.ptr, 1, (size_t)(v.len), stdout));
     (void)(fputc('\n', stdout));
-}
-
-void ct_String_printf(struct String *self, ...) {
-    struct String *_self = self;
-    (void)_self;
-    struct Str v;
-    va_list ap;
-    v = ct_String_as_str(_self);
-    va_start(ap, self);
-    if (v.len > 0)     {
-        (void)(fwrite(v.ptr, 1, (size_t)(v.len), stdout));
-    }
-    (void)(fputs(" <suppressed: a runtime string is not a format string; ""use a literal receiver for %-formatting>", stderr));
-    va_end(ap);
 }
 
 void ct_String_write(struct String *self) {

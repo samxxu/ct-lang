@@ -41,9 +41,10 @@ the order `Vec, Option, Result, Str, String, U16Str, U16String, Box, CharStr.m.c
 automatically includes each built-in unit's headers in the others; this order is the DAG's
 topological order. `CharStr.m.ct` has no `.shim.h` of its own: its prologue includes `Str.shim.h`
 directly and shares one C base with `Str`: `print` / `println` are the data channel (`fwrite` /
-`fputc`; `char *` uses `fputs` / `fprintf`), `printf` is the only format channel (`ct_str_emit`;
-`char *` maps directly to C `printf`), templates still use `ct_str_emit_raw` (the constant
-`"%.*s"`, so data never enters the format string), and the remaining shared primitives are
+`fputc`; `char *` uses `fputs` / `fprintf`), `CharStr.printf` maps directly to C `printf`;
+`Str` / `String` have no `printf` member (formatting uses template `.format()`), and templates
+reach the low-level `ct_str_emit` sink through `ct_str_emit_raw` (the constant `"%.*s"`, so data
+never enters the format string). The remaining shared primitives are
 `ct_str_len` / `ct_str_find_n` / `ct_str_compare_n`. `ct_str_emit_cstr` / `ct_str_write_cstr` were
 deleted in LANG-52 ([spec §4.78](../../docs/language-spec.en.md)). The base is header-only
 `static inline`, so two shims can coexist in one TU.

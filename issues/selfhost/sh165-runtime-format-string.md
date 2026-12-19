@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | lib/core / C boundary |
 | 严重度 | **High** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | **12-25～01-02**（M1 四卡顺延——急件包 12-16～24 插头部；2026-12-16 USER 前移预案执行确认） |
 | 来源 | [边界审计](../../docs/reviews/2026-12-11-antigravity-boundary-audit-evaluation.md) B-2 |
@@ -31,7 +31,7 @@ user.printf();
 
 ## 验收
 
-- 运行时 `Str`/`String` 作为格式串 → 编译错误；`char *` 作为 `CharStr` 按规范 §4.78 直接映射 C `printf`，运行时格式串属于 C 互操作语义，不在本卡的编译期字面量约束内（USER 2026-12-19 确认）；
+- `Str`/`String` 的 `printf` 成员已删除，不再有运行时格式串入口；`char *` 作为 `CharStr` 按规范 §4.78 直接映射 C `printf`（含运行时格式串，C 互操作语义）；
 - 字面量格式串正例；
 - `%p`/`%n` 负例；
 - 不改变 `.print()`/`.println()` 数据语义。
@@ -116,4 +116,4 @@ lang35 的 S2/S3/J8 仍按「运行时接收者格式化」写，待按新语义
   库层数据化防护生效；`char *` 运行时 `p.printf()` 按 C 互操作直映射 C `printf`，不再
   视为本卡缺口。
 - 证据见 [docs/reviews/2026-12-19-sh155-165-166-rev.md](../../docs/reviews/2026-12-19-sh155-165-166-rev.md)。
-- **2026-12-19 后续：USER 追问后重开**。若目标是“运行时 `Str`/`String` 也能 `.printf(...)` 格式化”，当前实现（编译期拒绝 + 库层数据化）只是禁止该路径，并没有实现运行时格式化；在此之前不能签 `verified`。
+- **2026-12-19 USER 最终决定**：既然 Ct 已有 template 语法，删除 `Str.printf`���`String.printf` 两个运行时成员；保留 `CharStr`/`char *` 的完整 C `printf` 映射与字面量 `.printf` 降级。实现已落：`lib/core/Str.h.ct`、`lib/core/String.h.ct` 删除成员；`p160_charstr.sh` 改为断言 `Str` 无 `printf` 成员并回归 `CharStr` 运行时 C `printf`；`lang30`/`lang33`/`lang35`、`p85`、goldens、seed 与规范 §4.78 同步。`check-all` 16 门绿。

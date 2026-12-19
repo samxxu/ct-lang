@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
 # LANG-30 / REQ-PRINT-1, updated by LANG-52 (1.3): `Str.print` / `println` and
-# the `String` forwarding pair are data-only; `printf(...)` is the formatting
-# exit. The fixture pins:
+# the `String` forwarding pair are data-only. The fixture pins:
 #   1. `ct compile` and `ct build` both accept the API;
 #   2. output is byte-identical to the expected file: an empty view writes zero
 #      bytes, `println` adds exactly one '\n', UTF-8 passes through unchanged,
 #      and `%` / an embedded NUL are data (`"a\0b"` writes three bytes);
-#   3. `ct_Str_print` / `ct_Str_println` lower to `fwrite` / `fputc`; the
-#      formatting body `ct_Str_printf` still calls the shared `ct_str_emit`
-#      kernel with `va_start(ap, self)`;
-#   4. `String.print` / `String.println` are data-only too; `String.printf`
-#      forwards through `as_str()` and `ct_str_emit`;
+#   3. `ct_Str_print` / `ct_Str_println` lower to `fwrite` / `fputc`;
+#   4. `String.print` / `String.println` are data-only too;
 #   5. ASAN + LSan see no report from the fixture.
 #
-# `ct_str_emit_cstr` / `ct_str_write_cstr` are gone (the `char *` mapping now
-# expands to `fprintf` / `fputs`); `ct_str_emit` remains as the one formatting
-# kernel behind `printf`.
+# `Str.printf` / `String.printf` were removed: formatting is the template
+# syntax or the C `printf` interop on `CharStr`/`char *`. `ct_str_emit` remains
+# the low-level template sink (`ct_str_emit_raw`), not a Str/String method.
 #
 # Usage: bash test/ast/lang30_print.sh <ct-ast>
 set -u
@@ -82,21 +78,17 @@ if no_alloc "$tmp/prog.c" ct_Str_println \
 else
     bad "ct_Str_println body" "expected fwrite + fputc and no ct_str_emit/va_start"
 fi
-if no_alloc "$tmp/prog.c" ct_Str_printf \
-        && grep -q 'fwrite(_self->ptr, 1, (size_t)(_self->len), stdout)' "$tmp/ct_Str_printf.body" \
-        && grep -q 'a runtime string is not a format string' "$tmp/ct_Str_printf.body" \
-        && grep -q 'va_start(ap, self)' "$tmp/ct_Str_printf.body" \
-        && ! grep -q 'ct_str_emit\|vfprintf' "$tmp/ct_Str_printf.body"; then
-    ok "ct_Str_printf: a runtime receiver is data, not a format (SH-165)"
-else
-    bad "ct_Str_printf body" "expected data-only fwrite + suppressed note, no ct_str_emit/vfprintf"
-fi
 if sed -n '/^static .*inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -q 'vfprintf(stdout' \
    && [ "$(grep -c 'vfprintf(stdout' "$tmp/prog.c")" = "1" ] \
    && ! sed -n '/^static .*inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -Eq 'malloc[[:space:]]*\(|free[[:space:]]*\('; then
     ok "shared kernel: one vfprintf, stack view, no heap allocator"
 else
     bad "shared kernel definitions" "expected one vfprintf and no heap allocator in ct_str_emit"
+fi
+if grep -q 'ct_Str_printf\|ct_String_printf' "$tmp/prog.c"; then
+    bad "retired Str/String printf members" "ct_Str_printf / ct_String_printf are still emitted"
+else
+    ok "retired Str/String printf members are gone"
 fi
 if grep -q 'ct_str_emit_cstr\|ct_str_write_cstr' "$tmp/prog.c"; then
     bad "retired adapters" "ct_str_emit_cstr / ct_str_write_cstr are still referenced"
@@ -114,15 +106,6 @@ for fn in ct_String_print ct_String_println; do
         bad "$fn body" "expected String_as_str + fwrite and no ct_str_emit/va_start"
     fi
 done
-if no_alloc "$tmp/prog.c" ct_String_printf \
-   && grep -q 'String_as_str' "$tmp/ct_String_printf.body" \
-   && grep -q 'fwrite(v.ptr, 1, (size_t)(v.len), stdout)' "$tmp/ct_String_printf.body" \
-   && grep -q 'a runtime string is not a format string' "$tmp/ct_String_printf.body" \
-   && ! grep -q 'ct_str_emit\|vfprintf' "$tmp/ct_String_printf.body"; then
-    ok "ct_String_printf: as_str() then data-only fwrite (SH-165)"
-else
-    bad "ct_String_printf body" "expected String_as_str + data-only fwrite, no ct_str_emit/vfprintf"
-fi
 
 # ---- 3. build mode ---------------------------------------------------------
 if ! ( cd "$root" && "$CT" build "$fixture/prog.ct" -o "$tmp/prog.bin" ) \
