@@ -1,7 +1,7 @@
 # SOURCE-AUDIT S2 H 规则实现报告
 
 - 日期：2026-12-20
-- 状态：**H2/H3/H4/H5/H7 扫描器与 baseline 已交付；首轮 REV 发现 H4 同变量/例外/负例缺口，已修正，待二次 REV 复核**；S5 的 G1 接线未做（按排期留待 S5）
+- 状态：**H2/H3/H4/H5/H7 扫描器与 baseline 已交付；首轮 REV 缺口已修正，REV 复核通过（2026-12-20，见[追加复核报告](../reviews/2026-12-20-source-audit-s2-rev2.md)）**；S5 的 G1 接线未做（按排期留待 S5）
 - 依据：D-074/D-075/D-076、`docs/planning/feature-audit-rules.md`
 
 ## 交付
