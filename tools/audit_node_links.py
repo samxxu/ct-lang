@@ -19,6 +19,8 @@ def apply(data):
         for n in nodes:
             n["children"] = [c for c in (n.get("children") or []) if c in ids]
             n["parent"] = None
+            n.setdefault("type", None)
+            n.setdefault("fields", {})
         for n in nodes:
             for c in n["children"]:
                 child = by_id.get(c)
@@ -44,6 +46,12 @@ def check(data):
             if n.get("parent") is not None and n.get("parent") not in by_id:
                 errs.append("%s: node %s parent %r is not selected"
                             % (unit.get("path"), n.get("id"), n.get("parent")))
+            if "type" not in n or (n.get("type") is not None and not isinstance(n.get("type"), str)):
+                errs.append("%s: node %s type is not null/string"
+                            % (unit.get("path"), n.get("id")))
+            if not isinstance(n.get("fields"), dict):
+                errs.append("%s: node %s fields is not an object"
+                            % (unit.get("path"), n.get("id")))
     return errs
 
 

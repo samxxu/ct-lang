@@ -112,6 +112,10 @@ assert all(n.get("parent") is None or n["parent"] in ids
 assert all(by_id[c]["parent"] == n["id"]
            for u in d["units"] for n in u["nodes"] for c in n["children"])
 assert any(n.get("parent") for n in nodes)
+assert all("type" in n and (n["type"] is None or isinstance(n["type"], str))
+           for u in d["units"] for n in u["nodes"])
+assert all(isinstance(n.get("fields"), dict)
+           for u in d["units"] for n in u["nodes"])
 methods = [f for u in d["units"] for f in u["functions"] if f.get("kind") == "method"]
 assert methods, "no method functions"
 assert any(m.get("target") and m.get("name") for m in methods), methods[:2]
