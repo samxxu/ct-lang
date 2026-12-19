@@ -1,0 +1,69 @@
+// esp32_blinky.ct — CT→ESP32 闪灯（单文件，compile 模式 --c-boundary=allow）
+//
+// 入口契约完全遵照 C 标准：入口函数名就是 main，CT 发射器对 main 逐字保留、
+// 不加前缀、不改签名（LowerExpr.h.ct lw_export_c_name：main 与 ct_ 前缀名透传）。
+// C freestanding 的启动层（装栈 stub + 链接脚本）由标准 C 工具链提供，CT 不参与。
+//
+// 分层：
+//   #ct-raw 原样透传：MMIO 寄存器 + Xtensa 内联汇编（AST 无法表达，逐字节进产物）
+//   Ct AST 部分：main + 主循环节奏逻辑（编译器解析/类型检查后重发射）
+// 烧录节奏：每秒闪一下（100ms）；逢偶数秒连跳两下，间隔 200ms。
+
+#ct-raw
+typedef unsigned int u32;
+
+/* GPIO2 = 板载蓝灯；W1TS/W1TC = 写 1 置位/清零；ENABLE_W1TS = 输出使能 */
+void led_enable(void) { (*(volatile u32 *)0x3FF44024) = (1u << 2); }
+void led_on(void)     { (*(volatile u32 *)0x3FF44008) = (1u << 2); }
+void led_off(void)    { (*(volatile u32 *)0x3FF4400C) = (1u << 2); }
+
+/* 延时基准：CPU 周期计数器（240MHz），忙等 */
+u32 ccount(void)
+{
+    u32 v;
+    __asm__ volatile("rsr.ccount %0" : "=r"(v));
+    return v;
+}
+void delay_cycles(u32 cycles)
+{
+    u32 s = ccount();
+    while ((u32)(ccount() - s) < cycles) { }
+}
+void blink(void)   /* 亮 100ms */
+{
+    led_on();
+    delay_cycles(24000000u);
+    led_off();
+}
+#ct-endraw
+
+void led_enable(void);
+void led_off(void);
+void delay_cycles(unsigned int cycles);
+void blink(void);
+
+int main(void)
+{
+    led_enable();
+    led_off();
+
+    unsigned int count = 0;
+    for (;;) {
+        /* 每秒一跳，按第一次/第二次/…计数；跳宽 100ms
+           基准 80000000u：ESP32 复位后 CPU 默认 80MHz（裸机未配时钟，
+           IDF 应用才会在启动时提到 240MHz），周期计数按实际主频算 */
+        led_on();
+        delay_cycles(80000000u / 10);          /* 第一跳：亮 100ms */
+        led_off();
+        unsigned int used = 80000000u / 10;
+        if (count % 2 == 1) {                  /* 逢双跳两次：隔 50ms 再跳一次 */
+            delay_cycles(80000000u / 20);      /* 灭 50ms */
+            led_on();
+            delay_cycles(80000000u / 10);      /* 第二跳：亮 100ms */
+            led_off();
+            used = 80000000u / 10 + 80000000u / 20 + 80000000u / 10;
+        }
+        count++;
+        delay_cycles(80000000u - used);        /* 灭到满 1s 周期 */
+    }
+}

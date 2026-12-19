@@ -1,0 +1,26 @@
+// ESP32 pilot UART0 polling channel (REQ-HW-027 gap ①).
+// The raw block only owns UART0 MMIO; Ct code stays on the AST.
+#ct-raw
+typedef unsigned int u32;
+
+static void uart0_putc(u32 c)
+{
+    volatile u32 *fifo = (volatile u32 *)0x3FF40000;
+    volatile u32 *status = (volatile u32 *)0x3FF4001C;
+    while (((*status >> 16) & 0xFFu) >= 128u) { }
+    *fifo = c;
+}
+
+void uart0_puts(const char *s)
+{
+    while (*s) uart0_putc((unsigned char)*s++);
+}
+#ct-endraw
+
+void uart0_puts(const char *s);
+
+int main(void)
+{
+    uart0_puts("ct esp32 pilot\r\n");
+    return 0;
+}
