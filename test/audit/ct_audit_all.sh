@@ -78,6 +78,9 @@ if CT_AST="$ct" TMPDIR="$work" CT_AUDIT_CACHE_DIR="$work/audit-cache" "$root/too
 import glob, json, os, sys
 d = json.load(open(sys.argv[1], encoding="utf-8"))
 root = sys.argv[2]
+assert d["schema"] == "ct-audit/v1", d.get("schema")
+assert d["schema_version"] == 1, d.get("schema_version")
+assert d["draft"] is False, d.get("draft")
 src = {os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "selfhost/ct-ast/**/*.ct"), recursive=True)
        if not p.endswith(".m.ct")}
 got = {u["path"] for u in d["units"]}

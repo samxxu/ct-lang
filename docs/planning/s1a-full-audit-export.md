@@ -1,7 +1,7 @@
 # S1a 全量事实导出（draft）— 实现记录
 
 - 日期：2026-12-18
-- 状态：**S1a 草稿已实现**；S1 未完成（S1a 完成后仍需 S1b 的 D-070 剩余字段）
+- 状态：**S1a/S1b 实现已交付**（raw 探针保留 draft；S1 包装器输出最终 v1）；见 [S1 facts 收口报告](s1-facts-report.md)
 - 裁定：`battle/s1-facts-scope`（v1 验收对象不缩）、`battle/s1a-early-start`
   （12-18 起可提前开工，REV/REQ 的 P1 一插队就让位）
 - 入口（S1a 包装器，一条命令）：`tools/ct_audit_all.py --json`
@@ -99,7 +99,7 @@
 ## 回归
 
 - `sh test/audit/ct_audit.sh <ct>`：3/3（普通 `--emit-model` 行为不变）；
-- `sh test/audit/ct_audit_all.sh <ct>`：11/11（draft schema、缺输入不写半截、
+- `sh test/audit/ct_audit_all.sh <ct>`：11/11（包装器最终 v1、缺输入不写半截、
   包装器 131/131 单元覆盖、空源根不输出、feature 规则/锚点、节点 kind、
   S1b 字段负例、泛型实例 `Opt_int`/`Iter_int` 导出）；
 - `check-seed`：128 .c + 130 .h，两轮逐字节；

@@ -196,7 +196,7 @@ def apply(data, rules=None):
     cov = data.setdefault("coverage", {})
     if isinstance(cov.get("missing"), list):
         cov["missing"] = [m for m in cov["missing"] if m != "features"]
-    cov["note"] = ("S1a/S1b draft: units; types=struct/union/enum/trait(+trait "
+    cov["note"] = ("S1 facts: units; types=struct/union/enum/trait(+trait "
                    "methods); functions=free+impl methods; nodes=selected "
                    "structural nodes (line-only span); features=audit-layer rule "
                    "matches per tools/audit_feature_rules.tsv (D-46 route C; "

@@ -185,6 +185,11 @@ def main():
         data = call_spans(data, ROOT)
         data = locals_own(data, ROOT)
         data = apply_features(data)
+        # S1 facts final: the compiler's raw --emit-model-all document stays a
+        # draft for the S0/S1a probe, but the S1 entry fills the audit-layer
+        # fields and publishes the final schema v1 marker.
+        data["schema_version"] = 1
+        data["draft"] = False
         data = function_static(data, ROOT)
         data = group_functions(data)
         data = link_nodes(data)
