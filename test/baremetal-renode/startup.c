@@ -10,6 +10,7 @@ extern unsigned int _ebss;
 extern int main(void);
 void Reset_Handler(void);
 void SysTick_Handler(void);
+void WWDG_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 
 void Default_Handler(void)
 {
@@ -25,7 +26,8 @@ void (*const g_vectors[16 + 82])(void) = {
     Default_Handler, 0, 0,
     Default_Handler,
     SysTick_Handler,
-    /* IRQ 0..81 have no handler yet. */
+    WWDG_IRQHandler,
+    /* IRQ 1..81 have no handler yet. */
 };
 
 void Reset_Handler(void)

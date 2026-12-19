@@ -17,6 +17,7 @@ sh test/hardware/run-all.sh <ct-ast>
 | --- | --- | --- | --- |
 | `p0` | REQ-HW-020 P0 | `ct --emit-c` → ARM 链接 → 有效 UF2 → **真板字节** | ARM 容器 + picotool + Podman |
 | `p1-isr` | A3 前置 | 中断触发、主流程不被卡死 | Renode |
+| `p1-nested` | A3 | **高优先级 SysTick 抢占低优先级 IRQ0**（自旋等待 tick 前进） | Renode |
 | `p1-dma` | A4 前置 | 传输完成、payload 完整 | Renode |
 | `p1-mem` | A5 前置 | 链接期无分配器、静态占用 | ARM 工具链 |
 | `p1-abi` | A6 | **指令级**调用边 + struct 按值/返回、varargs、C→Ct 回调运行验证 | ARM 工具链 + Renode |

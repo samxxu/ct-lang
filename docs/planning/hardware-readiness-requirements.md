@@ -165,7 +165,7 @@
 | --- | --- | --- |
 | A1 | `p1-dma` / `p1-debug` | ✅ |
 | A2 | `p1-volatile` | ✅ 反汇编对照（含红证：去掉 volatile 后 Ct 少 3 条 str） |
-| A3 | `p1-isr` + `p1-stack` | ✅ |
+| A3 | `p1-isr` + `p1-nested` + `p1-stack` | ✅ 2026-12-19 补 SysTick 抢占低优先级 IRQ0；栈高水位见 `p1-stack` |
 | A4 | `p1-dma` + `p1-faultinject` | ✅ |
 | A5 | `p1-mem` + `p1-stack` | ✅ |
 | A6 | `p1-abi` | ✅ |

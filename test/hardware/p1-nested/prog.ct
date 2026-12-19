@@ -1,0 +1,23 @@
+/* REQ-HW-020 P1 / A3: a higher-priority SysTick must preempt the low-priority
+   WWDG IRQ0 handler.  The low handler only returns after the tick count
+   advances, so no-preemption would hang (timeout) instead of passing. */
+
+#include "board.h"
+#include "nested.h"
+
+int main(void)
+{
+    nested_init();
+    nested_trigger();
+
+    uart_puts("nest:low=");
+    uart_putu(nested_low());
+    uart_puts("\nnest:before=");
+    uart_putu(nested_before());
+    uart_puts("\nnest:after=");
+    uart_putu(nested_after());
+    uart_puts("\nnest:nested=");
+    uart_putu(nested_was_nested());
+    uart_puts("\nnest:done\n");
+    return 0;
+}
