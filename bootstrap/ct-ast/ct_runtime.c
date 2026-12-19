@@ -640,7 +640,7 @@ int ct_Vec_char_p_push(void *self, char * v) {
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {
-            return 0;
+            abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
@@ -727,7 +727,7 @@ int ct_Vec_int_push(void *self, int v) {
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {
-            return 0;
+            abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;

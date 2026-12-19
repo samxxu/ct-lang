@@ -748,7 +748,7 @@ int ct_Vec_lir__HoistRef_push(void *self, struct lir_HoistRef v) {
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {
-            return 0;
+            abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
@@ -965,7 +965,7 @@ int ct_Vec_lir__HoistSlot_push(void *self, struct lir_HoistSlot v) {
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {
-            return 0;
+            abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
@@ -1182,7 +1182,7 @@ int ct_Vec_lir__IntoSlot_push(void *self, struct lir_IntoSlot v) {
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {
-            return 0;
+            abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
@@ -1399,7 +1399,7 @@ int ct_Vec_lir__OwnLocal_push(void *self, struct lir_OwnLocal v) {
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {
-            return 0;
+            abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
@@ -1616,7 +1616,7 @@ int ct_Vec_lir__ParamOwn_push(void *self, struct lir_ParamOwn v) {
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {
-            return 0;
+            abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
@@ -1833,7 +1833,7 @@ int ct_Vec_lir__ClosureBinding_push(void *self, struct lir_ClosureBinding v) {
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {
-            return 0;
+            abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
