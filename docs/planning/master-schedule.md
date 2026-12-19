@@ -87,7 +87,7 @@
 | ~~12-22～01-08~~ | ~~**REQ-HW-020 P1 模拟器侧**（D-32 新排，USER 批）：ISR + DMA 通道 + RTOS 候选经 Renode STM32 模型承载（TEST-21/22-S 同款载体），`test/hardware/` 线不占源码单写者；真板侧按 D-31 一次性口径届时提出~~ ✅ **2026-12-19 提前交付（模拟器侧）**：见 [2026-12-19 P1 Renode 证据](../reviews/2026-12-19-req-hw-020-p1-renode.md)；A7 ISR 延迟按 USER 2026-12-17 裁定延后，A4 close-race/alignment/cache 受 Renode 模型范围限制，真板 P1 按 D-31/D-51 未跑不伪造 | DEV（test 线） |
 | 12-18 | ~~REQ-HW-020 P0 verified~~ ✅ **已通过**（2026-12-17 `afd1a7d30`，`p0: board verified` 逐字节 55B，七缺陷复盘入 README）；REQ-HW-021 构建集成随批（provenance 已落 `0ddca9695`）。真板/模拟器分工已按 D-31 re-baseline（原 Renode 复刻路线否决） | REV/DEV |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行）：~~S0 spike~~ ✅ **已提前完成 2026-12-17**（[S0 报告](s0-audit-spike-report.md)，D-42）；**S1–S5 按原窗**（S1 12-29～31 → S5 01-26～28） | DEV/AN |
-| 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；PH-8 已收口，如期开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致） | DEV |
+| 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；PH-8 已收口，如期开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致）— 🟡 **2026-12-19 提前启动**：SH-155 OOM 行为表 + 注入夹具已交付并推送（待 REV 复核）；SH-165/166 证据保持全绿；版本 CHANGELOG+tag+Release 仍按 12-25～01-02 收口 | DEV |
 | ~~12-26～01-02~~ | ~~**LANG-73 分类普查扫描器**~~ ✅ **已提前完成 2026-12-17**（`c08a2bcd7`，[普查报告](lang73-census-report.md)；128/128 归类、已接 g1 漂移门禁，[D-42](task-dispatch-2026-12-13.md)）——**原窗释放，不再排工**（不另派新任务） | DEV（tools 线） |
 
 ### 5.2 新排窗口（2027-01-01 起；**2026-12-13 压缩版**——M2 前移，链条整体前移约 2 周，OO S2 提前至 02-23）
