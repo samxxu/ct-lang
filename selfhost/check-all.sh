@@ -193,6 +193,21 @@ if [ "$st" -ne 0 ]; then
     fail=1
 fi
 
+# REQ-HW-025 (2026-12-19 USER): the emitted-C entry symbol contract. The
+# freestanding startup layer (stack stub, linker script, elf2image) is
+# standard-C territory and references the program through the plain `main`
+# symbol, so the emitter must never rename, alias, prefix or privatise the
+# entry. It rides its own numbered block (not a `run_gate` line, see 13c)
+# so the hard-gate count stays 11.
+banner "13g) entry C-name contract (REQ-HW-025)"
+bash test/gates/entry_c_name.sh "${CT_AST_KEEP:?ct-ast binary path not set}"
+st=$?
+nrun=$((nrun + 1))
+if [ "$st" -ne 0 ]; then
+    printf 'FAIL: %s (exit %d)\n' "13g) entry C-name contract (REQ-HW-025)" "$st"
+    fail=1
+fi
+
 # The wiring negatives (E8-5 / SH-194 / TEST-34) prove that a fixture is
 # actually reachable from this chain, by deleting the call from a copy and
 # requiring the detector to red. They are the anti-SH-193 device -- and until
