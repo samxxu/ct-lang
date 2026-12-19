@@ -137,6 +137,9 @@ assert sum(1 for u in d["units"] for n in u["nodes"]
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "cast" and n.get("span")) > 3500
 assert sum(1 for u in d["units"] for n in u["nodes"]
+           if n.get("kind") == "call"
+           and n.get("fields", {}).get("callee")) > 8500
+assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") in ("if", "while", "for", "switch", "match")
            and n.get("span")) >= 19000
 methods = [f for u in d["units"] for f in u["functions"] if f.get("kind") == "method"]
