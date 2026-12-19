@@ -1,6 +1,6 @@
 fid	feature	rule	inferred	class	fact	anchor	anchor_signal	capability	note
 F-01	paths 两档写法	manual	false	semantic	-	examples/13_builder_chain	-	paths	paths 两档写法：需路径/导入解析，当前 facts 不含路径语法形态
-F-02	trait / impl / use / 默认方法 / 接口值	R_TRAIT_IMPL	true	semantic	types[].kind==trait + functions[].kind==method	test/ast/24_trait_voidptr	trait	traits	trait 类型 + impl 方法；默认方法/接口值未单列
+F-02	trait / impl / use / 默认方法 / 接口值	R_TRAIT_IMPL	true	semantic	types[].kind==trait + functions[].kind in (method,static)	test/ast/24_trait_voidptr	trait	traits	trait 类型 + impl 方法；默认方法/接口值未单列
 F-03	memory：Drop/delete/own/defer/borrow/泄漏	manual	false	semantic	-	test/ast/247_own_try	-	memory	memory：Drop/own/defer/borrow 语法标记不在 facts，语义推断不稳
 F-04	ref/out 参数与切片	manual	false	semantic	-	examples/50_ref_out	-	params-slices	ref/out 参数与切片：params 只含类型文本，不含参数修饰
 F-05	String / Str	R_STRING_STR	true	semantic	type texts match (struct )?(String|Str) word	test/ast/230_str_embedded_nul	Str|String	strings	类型文本里的 String/Str 记号，不做名字子串匹配
@@ -16,10 +16,10 @@ F-14	Box / new	manual	false	semantic	-	test/ast/p81_box	-	box	Box/new：N_NEWOBJ
 F-15	ADT 与 match	R_ADT_MATCH	true	semantic	types[].kind==adt + nodes[].kind==match	test/ast/290_adt_match	enum|match	adt	ADT 声明 + match 节点
 F-16	C ABI 静态库	manual	false	semantic	-	test/ast/lib_contract.sh	-	abi	C ABI 静态库：ABI/导出表不在 facts
 F-17	atomic / ct_atomic_*	manual	false	semantic	-	test/ast/p41_atomic_types	-	atomics	atomic：locals/params 的 type 已剥掉 atomic 修饰，facts 不可判
-F-18	impl 方法级 pub	R_METHOD_PUB	true	syntax	functions[].kind==method && visibility==pub	test/ast/p42_pub.sh	pub	method-pub	impl 方法级 pub
+F-18	impl 方法级 pub	R_METHOD_PUB	true	syntax	functions[].kind in (method,static) && visibility==pub	test/ast/p42_pub.sh	pub	method-pub	impl 方法级 pub
 F-19	errdefer / return err	manual	false	semantic	-	test/ast/234_err_return_contract	-	return-err	errdefer/return err：无对应语法 fact
 F-20	后缀 `?`	manual	false	semantic	-	test/ast/235_result_try	-	try	后缀 ?：无对应节点/语法 fact
-F-21	静态方法 `Type::name`	manual	false	semantic	-	test/ast/330_static_colon	-		静态方法 Type::name：method facts 不区分 static
+F-21	静态方法 `Type::name`	manual	false	semantic	-	test/ast/330_static_colon	-		静态方法调用形式 Type::name：kind=static 已可区分方法，调用语法形态仍无节点/fact
 F-22	type class / mapping host	manual	false	semantic	-	test/ast/p160_charstr.sh	-		type class / mapping host：需类型类/映射表事实
 F-23	`import ... as`	manual	false	semantic	-	test/modules/alias	-		import as：imports 只给路径，无别名
 F-24	类型别名 `type`	manual	false	semantic	-	test/ast/67_type_alias	-		type alias：facts 无 typedef/alias 行

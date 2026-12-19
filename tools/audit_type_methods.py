@@ -11,7 +11,7 @@ def apply(data):
                 by_name.setdefault(t["name"], t)
     for unit in data.get("units", []):
         for fn in unit.get("functions", []):
-            if fn.get("kind") != "method" or fn.get("trait"):
+            if fn.get("kind") not in ("method", "static") or fn.get("trait"):
                 continue
             target = (fn.get("target") or "").replace("struct ", "")
             t = by_name.get(target)
@@ -19,7 +19,7 @@ def apply(data):
                 continue
             t.setdefault("methods", []).append({
                 "name": fn.get("name"),
-                "kind": "method",
+                "kind": fn.get("kind"),
                 "pub": fn.get("visibility") == "pub",
                 "returns": fn.get("return_type") or "",
                 "params": [

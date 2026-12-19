@@ -69,7 +69,8 @@ def _type_texts(unit):
 
 
 def _methods(unit):
-    return [f for f in unit.get("functions", []) if f.get("kind") == "method"]
+    return [f for f in unit.get("functions", [])
+            if f.get("kind") in ("method", "static")]
 
 
 def _count_type_regex(unit, pattern):

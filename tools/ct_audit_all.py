@@ -41,6 +41,7 @@ from audit_decl_spans import apply as decl_spans, check as check_decl_spans  # n
 from audit_param_spans import apply as param_spans, check as check_param_spans  # noqa: E402
 from audit_call_spans import apply as call_spans, check as check_call_spans  # noqa: E402
 from audit_type_methods import apply as type_methods, check as check_type_methods  # noqa: E402
+from audit_function_static import apply as function_static  # noqa: E402
 from audit_node_spans import apply as node_spans, check as check_node_spans  # noqa: E402
 from audit_control_spans import apply as control_spans  # noqa: E402
 from audit_assignment_spans import apply as assignment_spans  # noqa: E402
@@ -144,6 +145,7 @@ def main():
         data = call_spans(data, ROOT)
         data = locals_own(data, ROOT)
         data = apply_features(data)
+        data = function_static(data, ROOT)
         data = group_functions(data)
         data = link_nodes(data)
         data = node_spans(data, ROOT)

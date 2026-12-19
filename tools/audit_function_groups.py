@@ -31,7 +31,7 @@ def _qualified(fn, namespace):
     """Source-level qualified name: `ns::name` for a free function and
     `Type::method` for a method (the fact-layer target carries the unit's
     namespace prefix; strip it to recover the source type name)."""
-    if fn.get("kind") == "method":
+    if fn.get("kind") in ("method", "static"):
         target = _target_tail(fn)
         ns = namespace or ""
         if ns and target.startswith(ns + "_"):
@@ -42,7 +42,7 @@ def _qualified(fn, namespace):
 
 
 def _caller_name(fn):
-    if fn.get("kind") == "method":
+    if fn.get("kind") in ("method", "static"):
         name = fn.get("name") or ""
         target = _target_tail(fn)
         trait = fn.get("trait") or ""
@@ -62,7 +62,7 @@ def apply(data):
             if not fn.get("cname"):
                 fn["cname"] = cname
             by_caller[cname] = fn
-            if fn.get("kind") != "method" and fn.get("name"):
+            if fn.get("kind") not in ("method", "static") and fn.get("name"):
                 by_caller.setdefault(fn["name"], fn)
         for call in unit.get("calls") or []:
             owner = by_caller.get(call.get("caller"))
