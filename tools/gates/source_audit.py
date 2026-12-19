@@ -248,6 +248,7 @@ def main():
     ap.add_argument("--diff", nargs="?", const="HEAD")
     ap.add_argument("--baseline", default=DEFAULT_BASELINE)
     ap.add_argument("--write-baseline", action="store_true")
+    ap.add_argument("--report", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
@@ -260,6 +261,26 @@ def main():
     except (OSError, ValueError) as exc:
         print("source_audit: %s" % exc, file=sys.stderr)
         return 2
+    if args.report:
+        feats = data.get("features") or {}
+        names = {}
+        try:
+            with open(os.path.join(ROOT, "tools", "audit_feature_rules.tsv"),
+                      encoding="utf-8") as f:
+                for line in f:
+                    p = line.rstrip("\n").split("\t")
+                    if len(p) >= 2 and p[0].startswith("F-"):
+                        names[p[0]] = p[1]
+        except OSError:
+            pass
+        print("fid\tfeature\tcount\tunits")
+        for fid in sorted(feats, key=lambda x: int(x.split("-")[1])):
+            v = feats[fid]
+            print("%s\t%s\t%d\t%d" %
+                  (fid, names.get(fid, v.get("feature", "")),
+                   v.get("count", 0), v.get("units", 0)))
+        print("source_audit: %d feature row(s)" % len(feats))
+        return 0
     rows = findings(data)
     if args.write_baseline:
         write_baseline(args.baseline, rows)

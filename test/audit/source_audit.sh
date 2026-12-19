@@ -53,6 +53,13 @@ else
     bad "diff fixture: $(cat "$work/diff.err")"
 fi
 
+if python3 "$tool" --facts "$work/clean.json" --report >"$work/report.out" 2>"$work/report.err" \
+   && grep -q '^fid.feature.count.units$' "$work/report.out"; then
+    ok "feature_usage report table"
+else
+    bad "feature_usage report: $(cat "$work/report.err")"
+fi
+
 if python3 "$tool" --facts "$work/no-such.json" >"$work/missing.out" 2>"$work/missing.err"; then
     bad "missing facts were accepted"
 else
