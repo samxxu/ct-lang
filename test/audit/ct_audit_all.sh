@@ -207,6 +207,8 @@ assert all(sp is None or all(isinstance(sp.get(k), int)
 assert sum(1 for sp in spans if sp) > 3000
 assert all(t.get("qualified") for u in d["units"] for t in u["types"])
 assert any("::" in t["qualified"] for u in d["units"] for t in u["types"])
+assert all(isinstance(t.get("span"), dict)
+           for u in d["units"] for t in u["types"])
 assert all(isinstance(g.get("span"), dict)
            for u in d["units"] for g in u["globals"])
 assert all(isinstance(p.get("span"), dict)

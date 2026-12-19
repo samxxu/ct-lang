@@ -47,6 +47,7 @@ from audit_assignment_spans import apply as assignment_spans  # noqa: E402
 from audit_node_call_spans import apply as node_call_spans  # noqa: E402
 from audit_node_subscript_spans import apply as node_subscript_spans  # noqa: E402
 from audit_node_cast_spans import apply as node_cast_spans  # noqa: E402
+from audit_type_spans import apply as type_spans  # noqa: E402
 from audit_locals_own import apply as locals_own, check as check_locals_own  # noqa: E402
 
 
@@ -153,6 +154,7 @@ def main():
         data = node_cast_spans(data, ROOT)
         data = annotate(data, ROOT)
         data = body_spans(data, ROOT)
+        data = type_spans(data, ROOT)
         data = type_names(data)
         data = decl_spans(data, ROOT)
         data = param_spans(data, ROOT)

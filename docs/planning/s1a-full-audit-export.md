@@ -78,7 +78,8 @@
   `imports`、`globals`、`calls`、`locals`（单元级）已进入 S1b 前四批；
 - `types`：struct / union / enum + trait（含 trait 方法）+ ADT（含 variants/payload）
   + trait/ADT 泛型实例（`tmpl >= 0`）+ inherent 方法（types[].methods[] 中
-  kind=method，来自 impl 方法）；interface 类别未单独导出；
+  kind=method，来自 impl 方法）；types 均有声明块 `span`；interface 类别未
+  单独导出；
 - `functions` 已含自由函数与 impl 方法，并已按函数归组 `calls`（callee/line）、
   `locals`（name/type/line/dims/static/own）、`kind`（free/method，static/entry
   未细分）、`has_goto`、`return_type`（返回类型）、`returns[]`（return 节点
