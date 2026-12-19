@@ -29,3 +29,10 @@ USER 确认节奏符合规格；入口符号标准 C 契约已落库 REQ-HW-026 
 - 烧录工具 esptool v5.7 已通；bootloader/分区表沿用 MicroPython 标准件（可行性实测已验证）
 - 不改发射器（REQ-HW-026 门禁保证入口契约）；`#ct-raw` 之外的 Ct 代码保持 strict 边界
 - 分区表/固件布局：bootloader 0x1000 / 分区表 0x8000 / app 0x10000（factory）
+
+## 实现与证据（2026-12-20）
+
+- 已落 `test/hardware/esp32/`：`entry.S`、`link.ld`、`blinky.ct`、`uart0.ct`、`README.md`、`MMIO.md`；
+- UART0 轮询输出真机通过：115200 串口收到 `ct esp32 pilot\r\n`（见 [真机证据](../../docs/reviews/2026-12-20-req-hw-027-esp32-uart.md)）；
+- 启动模板与 MMIO/寄存器约定已按 D-51 口径固化；真机证据封存。
+- 仍待 REV 复核。

@@ -12,7 +12,7 @@
 ## 构建（本地工具链验证）
 
 ```sh
-~/.local/share/xtensa-esp-elf/bin/xtensa-esp-elf-gcc \
+~/.local/share/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc \
     -nostdlib -T test/hardware/esp32/link.ld test/hardware/esp32/entry.S \
     "$(pwd)/.temp/uart0.c" -o "$(pwd)/.temp/uart0.elf"
 ```
