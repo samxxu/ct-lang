@@ -1,0 +1,20 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "s3-w-facts-gap",
+  "environment": {"os": "macOS arm64", "date": "2026-12-20", "scope": "read-only facts audit"},
+  "evidence": [
+    {"id": "E-01", "command": "python3 - <<'PY'\nimport json\nd=json.load(open('.temp/rev2-facts.json'))\nfor k in ['switch','if','for','while']:\n xs=[n for u in d['units'] for n in u['nodes'] if n.get('kind')==k]\n print(k, len(xs), 'fields-filled', len([n for n in xs if n.get('fields')]))\nPY", "output": "switch 45 fields-filled 0; if 16126 fields-filled 0; for 1734 fields-filled 0; while 1097 fields-filled 0", "exit": 0, "reproduced": true},
+    {"id": "E-02", "command": "grep -n '新增节点' docs/decisions/D-070.md", "output": "121:- 新增节点/字段升 schema minor；", "exit": 0, "reproduced": true},
+    {"id": "E-03", "command": "grep -n 'H/W/R 规则' docs/decisions/D-069.md", "output": "27:3. H/W/R 规则在 `tools/gates/source_audit.py` 中实现，读 JSON。", "exit": 0, "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "docs/decisions/D-070.md", "line": 121},
+    {"file": "docs/decisions/D-069.md", "line": 27}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "no rule in compiler; external source_audit reads facts", "evidence": ["E-03"]},
+    {"id": "J-2", "result": "A", "note": "schema additive/minor allowed by D-070", "evidence": ["E-02"]},
+    {"id": "J-3", "result": "A", "note": "current selected node fields are empty for W condition/discriminant facts", "evidence": ["E-01"]},
+    {"id": "J-4", "result": "A", "note": "if facts are not extended, W1/W3/W5/W6 must be explicitly deferred", "evidence": ["E-01"]}
+  ]
+}
