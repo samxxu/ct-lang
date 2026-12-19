@@ -43,8 +43,9 @@
   选中节点，`parent` 由反向边回填（无选中直接父节点时为 null）。**已知缺口**：
   AST 节点只记 `line`，没有列号与结束位置，因此目前有源码 `span` 的节点是
   `return`/`goto`（13426 个）、if/while/for/switch/match（for 有 2 个嵌套
-  if 体尚未覆盖）以及 `field`（2286 个，结构体字段声明）；call/subscript/cast/
-  assignment 待 Arena 扩展；`type`/`fields` 目前为 null/空对象；
+  if 体尚未覆盖）、`field`（2286 个，结构体字段声明）以及 `assignment`
+  （17069/17558 个；跨行赋值待 Arena 扩展）；call/subscript/cast 待 Arena
+  扩展；`type`/`fields` 目前为 null/空对象；
 - `features`：D-46 路线 C 的审计层规则匹配（`tools/audit_feature_rules.tsv`
   57 行：13 条 `R_*` 事实规则 + 44 条 `manual`）。每项含 `count` / `units` /
   `rule` / `fact` / `inferred`；`inferred:false` 为 manual，不硬凑。编译器事实层

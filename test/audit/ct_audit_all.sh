@@ -129,6 +129,8 @@ assert all(isinstance(n.get("span"), dict)
            for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "field")
 assert sum(1 for u in d["units"] for n in u["nodes"]
+           if n.get("kind") == "assignment" and n.get("span")) > 17000
+assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") in ("if", "while", "for", "switch", "match")
            and n.get("span")) >= 19000
 methods = [f for u in d["units"] for f in u["functions"] if f.get("kind") == "method"]

@@ -43,6 +43,7 @@ from audit_call_spans import apply as call_spans, check as check_call_spans  # n
 from audit_type_methods import apply as type_methods, check as check_type_methods  # noqa: E402
 from audit_node_spans import apply as node_spans, check as check_node_spans  # noqa: E402
 from audit_control_spans import apply as control_spans  # noqa: E402
+from audit_assignment_spans import apply as assignment_spans  # noqa: E402
 from audit_locals_own import apply as locals_own, check as check_locals_own  # noqa: E402
 
 
@@ -143,6 +144,7 @@ def main():
         data = link_nodes(data)
         data = node_spans(data, ROOT)
         data = control_spans(data, ROOT)
+        data = assignment_spans(data, ROOT)
         data = annotate(data, ROOT)
         data = body_spans(data, ROOT)
         data = type_names(data)
