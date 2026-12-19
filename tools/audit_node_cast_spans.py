@@ -196,26 +196,25 @@ def apply(data, root):
             ln = node.get("line") or 0
             if not (1 <= ln <= len(lines)):
                 continue
-            cast_line = ln
-            candidates = []
+            cast_line = None
+            valid = []
             for back in range(0, 5):
                 cand = ln - back
                 if cand < 1:
                     break
                 s = lines[cand - 1]
                 candidates = [m for m in CAST.finditer(s) if _is_type(m.group(1), types)]
-                if candidates:
+                if not candidates:
+                    continue
+                valid = []
+                for m in candidates:
+                    e = _operand_end(lines, cand - 1, m.end())
+                    if e is not None:
+                        valid.append((m, e))
+                if valid:
                     cast_line = cand
                     break
-            if not candidates:
-                continue
-            s = lines[cast_line - 1]
-            valid = []
-            for m in candidates:
-                e = _operand_end(lines, cast_line - 1, m.end())
-                if e is not None:
-                    valid.append((m, e))
-            if not valid:
+            if cast_line is None:
                 continue
             k = used.get(cast_line, 0)
             used[cast_line] = k + 1

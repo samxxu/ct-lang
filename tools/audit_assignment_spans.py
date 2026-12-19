@@ -99,7 +99,7 @@ def apply(data, root):
             if not (1 <= ln <= len(lines)):
                 continue
             op_line = ln
-            for back in range(0, 5):
+            for back in range(0, 17):
                 cand = ln - back
                 if cand < 1:
                     break

@@ -41,14 +41,11 @@
   subscript/cast/return/goto/assignment）：`id`（AST 节点序号）/`kind`/
   `file`/`line`/`children[]`/`parent`/`type:null`/`fields:{}`；`children` 只保留
   选中节点，`parent` 由反向边回填（无选中直接父节点时为 null）。**已知缺口**：
-  AST 节点只记 `line`，没有列号与结束位置，因此目前有源码 `span` 的节点是
-  `return`/`goto`（13426 个）、if/while/for/switch/match（全部 19007 个）、
-  `field`（2286 个，结构体字段声明）、`assignment`
-  （17550/17558 个；剩余 8 个跨行/复杂形态待扩展）、`call`（8533/8533 个，
-  含函数指针调用 `(*...)(...)`）、`subscript`（9387/9387 个）与
-  `cast`（3518/3519 个；1 个边缘形态待扩展）；`field` 节点已从
-  types[].fields 回填 `type`/`fields.name`，`call` 节点已填 `fields.callee`，
-  其余节点 `type` 为 null、`fields` 为空对象；
+  AST 节点只记 `line`，没有列号与结束位置；审计层通过源码扫描补齐：**全部
+  73716 个选中节点均有 span**（return/goto 13426、if/while/for/switch/match
+  19007、field 2286、assignment 17558、call 8533、subscript 9387、cast 3519）。
+  `field` 节点已从 types[].fields 回填 `type`/`fields.name`，`call` 节点已填
+  `fields.callee`，其余节点 `type` 为 null、`fields` 为空对象；
 - `features`：D-46 路线 C 的审计层规则匹配（`tools/audit_feature_rules.tsv`
   57 行：13 条 `R_*` 事实规则 + 44 条 `manual`）。每项含 `count` / `units` /
   `rule` / `fact` / `inferred`；`inferred:false` 为 manual，不硬凑。编译器事实层
