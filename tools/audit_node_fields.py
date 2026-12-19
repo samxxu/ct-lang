@@ -14,7 +14,20 @@ def apply(data, root):
             lines = open(path, encoding="utf-8").read().splitlines()
         except OSError:
             lines = []
+        field_by_pos = {}
+        for t in unit.get("types", []):
+            for f in t.get("fields", []):
+                sp = f.get("span") or {}
+                if sp.get("line") and sp.get("col"):
+                    field_by_pos[(sp["line"], sp["col"])] = f
         for node in unit.get("nodes", []):
+            if node.get("kind") == "field":
+                sp = node.get("span") or {}
+                f = field_by_pos.get((sp.get("line"), sp.get("col")))
+                if f is not None:
+                    node["type"] = f.get("type")
+                    node.setdefault("fields", {})["name"] = f.get("name")
+                continue
             if node.get("kind") != "call":
                 continue
             sp = node.get("span")

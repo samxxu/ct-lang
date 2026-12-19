@@ -117,6 +117,9 @@ assert all("type" in n and (n["type"] is None or isinstance(n["type"], str))
            for u in d["units"] for n in u["nodes"])
 assert all(isinstance(n.get("fields"), dict)
            for u in d["units"] for n in u["nodes"])
+assert all(isinstance(n.get("type"), str) and n.get("fields", {}).get("name")
+           for u in d["units"] for n in u["nodes"]
+           if n.get("kind") == "field")
 assert all(isinstance(n.get("span"), dict)
            for u in d["units"] for n in u["nodes"]
            if n.get("kind") in ("return", "goto"))
