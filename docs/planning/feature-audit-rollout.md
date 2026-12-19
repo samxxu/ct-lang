@@ -122,7 +122,7 @@
 | F-44 夹具 | 12-12 ～ 12-14 | 字段可见性正/负例；coverage 转 candidate |
 | S1 | 12-29 ～ 12-31 | schema v1 全量 facts ✅ DEV 提前交付（2026-12-20，[S1 报告](s1-facts-report.md)；REV 复核通过（2026-12-20，见[复核报告](../reviews/2026-12-20-source-audit-s1-s2-s4-rev.md)）） |
 | S2 | 2027-01-05 ～ 01-09 | H 规则 ✅ DEV 提前交付（2026-12-20，[S2 报告](s2-source-audit-report.md)；REV 复核通过（2026-12-20，见[追加复核报告](../reviews/2026-12-20-source-audit-s2-rev2.md)）） |
-| S3 | 01-12 ～ 01-16 | W 规则 ✅ W2/W4 已实现，W1/W3/W5/W6 待 facts 扩展（[S3 报告](s3-source-audit-report.md)；待 REV） |
+| S3 | 01-12 ～ 01-16 | W 规则 ✅ W1–W6 已实现（additive facts；[S3 报告](s3-source-audit-report.md)；待 REV） |
 | S4 | 01-19 ～ 01-21 | R feature_usage ✅ DEV 提前交付（2026-12-20，[S4 报告](s4-feature-usage-report.md)；REV 复核通过（2026-12-20，见[复核报告](../reviews/2026-12-20-source-audit-s1-s2-s4-rev.md)）） |
 | S5 | 01-26 ～ 01-28 | G1 集成 |
 | S6 | 01-05 ～ 01-06 | F-44 夹具（与 S2 并行） |

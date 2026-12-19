@@ -105,6 +105,47 @@ else
     bad "W2/W4 negative: $(cat "$work/w24clean.err")"
 fi
 
+# W1/W3/W5/W6 positive/negative synthetic facts.
+cat >"$work/w1356.json" <<'JSON'
+{"schema":"ct-audit/v1","units":[{"path":"x.ct","types":[],"globals":[],
+ "functions":[{"name":"f","file":"x.ct","line":3,"return_type":"int","params":[],
+   "annotations":[],"body_span":{"start_line":3,"end_line":20}}],
+ "nodes":[
+  {"kind":"switch","file":"x.ct","line":4,"span":{"line":4,"end_line":4},"fields":{"discriminant":"x.tag"}},
+  {"kind":"if","file":"x.ct","line":5,"span":{"line":5,"end_line":5},"fields":{"condition":"p && p->x"}},
+  {"kind":"if","file":"x.ct","line":6,"span":{"line":6,"end_line":6},"fields":{"condition":"y"}},
+  {"kind":"return","file":"x.ct","line":7},
+  {"kind":"return","file":"x.ct","line":8},
+  {"kind":"for","file":"x.ct","line":9,"span":{"line":9,"end_line":12},"fields":{"header":"i = 0; i < n; i++"}},
+  {"kind":"subscript","file":"x.ct","line":10}
+ ]}]}
+JSON
+if python3 "$tool" --facts "$work/w1356.json" --warn >"$work/w1356.out" 2>"$work/w1356.err" \
+   && grep -q 'W1/' "$work/w1356.err" && grep -q 'W3/' "$work/w1356.err" \
+   && grep -q 'W5/' "$work/w1356.err" && grep -q 'W6/' "$work/w1356.err"; then
+    ok "W1/W3/W5/W6 warnings"
+else
+    bad "W1/W3/W5/W6 warnings: $(cat "$work/w1356.err")"
+fi
+
+cat >"$work/w1356clean.json" <<'JSON'
+{"schema":"ct-audit/v1","units":[{"path":"x.ct","types":[],"globals":[],
+ "functions":[{"name":"f","file":"x.ct","line":3,"return_type":"void","params":[],
+   "annotations":[],"body_span":{"start_line":3,"end_line":20}}],
+ "nodes":[
+  {"kind":"switch","file":"x.ct","line":4,"span":{"line":4,"end_line":4},"fields":{"discriminant":"plain"}},
+  {"kind":"if","file":"x.ct","line":5,"span":{"line":5,"end_line":5},"fields":{"condition":"ok"}},
+  {"kind":"return","file":"x.ct","line":7},
+  {"kind":"for","file":"x.ct","line":9,"span":{"line":9,"end_line":12}},
+  {"kind":"subscript","file":"x.ct","line":20}
+ ]}]}
+JSON
+if python3 "$tool" --facts "$work/w1356clean.json" --warn >"$work/w1356clean.out" 2>"$work/w1356clean.err"; then
+    ok "W1/W3/W5/W6 negative: clean patterns silent"
+else
+    bad "W1/W3/W5/W6 negative: $(cat "$work/w1356clean.err")"
+fi
+
 # H4 negative: same function, different variables (row_set pattern) must be silent.
 cat >"$work/h4diff.json" <<'JSON'
 {"schema":"ct-audit/v1","units":[{"path":"test/audit/source_audit/h4_fixture.h.ct",

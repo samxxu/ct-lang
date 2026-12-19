@@ -143,7 +143,7 @@ def _len_name(n):
 
 
 def warnings(facts):
-    """S3 W2/W4 (warn-only; no baseline/exit status)."""
+    """S3 W2/W4/W1/W3/W5/W6 (warn-only; no baseline/exit status)."""
     out = []
     for unit in facts.get("units", []):
         path = unit.get("path", "")
@@ -170,6 +170,40 @@ def warnings(facts):
                 out.append({"rule": "W4", "path": fn.get("file") or path,
                             "line": _line(fn), "name": fn.get("name", ""),
                             "message": "char* + length pair; prefer String/Str"})
+        # W1 ADT tag + switch/if; W6 null-check chain; W5 for + subscript.
+        fn_nodes = unit.get("nodes", [])
+        for n in fn_nodes:
+            f = n.get("fields") or {}
+            if n.get("kind") in ("switch", "if"):
+                expr = f.get("discriminant") if n.get("kind") == "switch" else f.get("condition")
+                if expr and (".tag" in expr or "->tag" in expr):
+                    out.append({"rule": "W1", "path": n.get("file") or path,
+                                "line": _line(n), "name": "",
+                                "message": "ADT tag + switch/if; prefer match"})
+            if n.get("kind") == "if":
+                expr = f.get("condition") or ""
+                if "&&" in expr and "->" in expr:
+                    out.append({"rule": "W6", "path": n.get("file") or path,
+                                "line": _line(n), "name": "",
+                                "message": "manual null-check chain; prefer ?."})
+        for fn in unit.get("functions", []):
+            ret = (fn.get("return_type") or "").strip()
+            if ret == "int":
+                ifs = [n for n in fn_nodes if n.get("kind") == "if" and _in_body(n, fn)]
+                rets = [n for n in fn_nodes if n.get("kind") == "return" and _in_body(n, fn)]
+                if len(ifs) >= 2 and len(rets) >= 2:
+                    out.append({"rule": "W3", "path": fn.get("file") or path,
+                                "line": _line(fn), "name": fn.get("name", ""),
+                                "message": "manual int error code returns; prefer ?/Result"})
+        for n in fn_nodes:
+            if n.get("kind") == "for":
+                sp = n.get("span") or {}
+                lo, hi = sp.get("line", 0), sp.get("end_line", 0)
+                if any(m.get("kind") == "subscript" and lo <= _line(m) <= hi
+                       for m in fn_nodes):
+                    out.append({"rule": "W5", "path": n.get("file") or path,
+                                "line": _line(n), "name": "",
+                                "message": "hand-written index loop over a container; prefer foreach/loop"})
     return out
 
 

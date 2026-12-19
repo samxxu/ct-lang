@@ -7,6 +7,25 @@ import sys
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
+def _paren_after(line, keyword):
+    i = line.find(keyword)
+    if i < 0:
+        return None
+    i = line.find("(", i + len(keyword))
+    if i < 0:
+        return None
+    depth = 0
+    for j in range(i, len(line)):
+        c = line[j]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return line[i + 1:j].strip()
+    return None
+
+
 def apply(data, root):
     for unit in data.get("units", []):
         path = os.path.join(root, unit.get("path", ""))
@@ -28,18 +47,25 @@ def apply(data, root):
                     node["type"] = f.get("type")
                     node.setdefault("fields", {})["name"] = f.get("name")
                 continue
-            if node.get("kind") != "call":
-                continue
             sp = node.get("span")
             if not isinstance(sp, dict):
                 continue
             ln = sp.get("line") or 0
             if not (1 <= ln <= len(lines)):
                 continue
-            col = (sp.get("col") or 1) - 1
-            m = IDENT.match(lines[ln - 1][col:])
-            if m:
-                node.setdefault("fields", {})["callee"] = m.group(0)
+            line = lines[ln - 1]
+            if node.get("kind") == "call":
+                col = (sp.get("col") or 1) - 1
+                m = IDENT.match(line[col:])
+                if m:
+                    node.setdefault("fields", {})["callee"] = m.group(0)
+            elif node.get("kind") in ("switch", "if", "while", "for"):
+                keyword = node.get("kind")
+                expr = _paren_after(line, keyword)
+                if expr is not None:
+                    key = {"switch": "discriminant", "if": "condition",
+                           "while": "condition", "for": "header"}[keyword]
+                    node.setdefault("fields", {})[key] = expr
     return data
 
 
