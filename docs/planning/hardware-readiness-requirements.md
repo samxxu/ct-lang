@@ -249,7 +249,7 @@ P1 Renode 窗口 2026-12-19 提前启动的完整记录见
 | 优先级 | **P1** |
 | 状态 | 采纳（USER 2026-12-19 于 Ct→ESP32 实测后指示落库：「入口函数必须要遵照标准 C，不能做任何的别名和更名」） |
 | 内容 | 入口函数必须遵照标准 C：发射的 C **逐字保留入口符号名**——不得别名、更名、加 `ct_` 前缀、加 `static` 私有化或经宏改名。依据：freestanding 启动层（装栈 stub / 链接脚本 / elf2image）是标准 C 工具链的领域，通过 `main` 符号引用用户程序；Ct 的职责到「发射出标准 C」为止，不碰入口语义。发射器现状（`lw_export_c_name`）：`main` 与 `ct_` 前缀名透传，其余用户符号加 `ct_` 前缀——入口透传行为由此门禁钉死 |
-| 验收 | `test/gates/entry_c_name.sh`（check-all 13g 硬链）：`pub int main(void)` 夹具发射 `int main(void) {` 逐字匹配；无 `ct_main`、无 `static`、无 `#define main`；阳性对照（非入口函数 `helper`→`ct_helper`，证明改名引擎在跑、绿不空洞）+ 红注入（改名后的 main 必须被断言拒绝，E8-5 口径） |
+| 验收 | `test/gates/entry_c_name.sh`（check-all 13g 硬链）：标准形态 `int main(void)` 夹具（无 pub——发射器对 main 完整特判，连 static 都不加）发射 `int main(void) {` 逐字匹配；无 `ct_main`、无 `static`、无 `#define main`；阳性对照（非入口函数 `helper`→`ct_helper`，证明改名引擎在跑、绿不空洞）+ 红注入（改名后的 main 必须被断言拒绝，E8-5 口径） |
 | 依赖 | 无 |
 | 版本 | 不占 phase（门禁 + 需求；不改发射器） |
 | 来源 | 2026-12-19 Ct→ESP32 blinky 实测（ESP32-D0WD-V3，xtensa-esp-elf-gcc 16.2.0 + 全 IRAM 链接 + MicroPython bootloader + esptool elf2image 链路验证通过，板上闪灯节奏符合规格） |

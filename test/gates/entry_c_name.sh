@@ -33,7 +33,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 # renaming proves the detector exercises the live rename rule.
 cat > "$work/fixture.ct" <<'EOF'
 int helper(void);
-pub int main(void)
+int main(void)
 {
     int n = helper();
     return n;
