@@ -6,6 +6,9 @@
 
 **同一份逻辑单元，在 host 上和板上跑出的记录逐字节相同。**
 
+host 侧同时用 ASan/UBSan 跑同一份生成 C，补上 A10 记录的动态检测缺口：
+没有越界、符号溢出或 sanitizer 报告。
+
 A9 的前半要求 host 与目标板**都通过**。只有把逻辑抽成不碰硬件的单元，
 两边的运行才可比——所以机器本体放在 `p1_logic/proto.h.ct`，
 没有寄存器、没有 UART、没有时钟。
@@ -43,6 +46,7 @@ SEEK 8
 ```console
 $ sh test/hardware/p1-logic/run.sh <ct-ast>
 ok   the logic unit runs on the host
+ok   the generated C is clean under ASan/UBSan
 ok   the same unit compiles for the board
 ok   the same unit runs on the board
 ok   host and board transcripts are byte-identical
@@ -70,6 +74,8 @@ FAIL p1log: the expected response L3:4 is missing -- the transcript is not
 
 - **A9 的后半**：「生成 C 与手写 C 的差异可解释」是一份**书面说明**，不是这个脚本。
   它和 A10 同类，需要记录入 `docs/reviews/`；
+- **全量动态覆盖**：ASan/UBSan 只跑 host 驱动；目标板固件仍由 Renode 运行，
+  sanitizer 不在 Cortex-M4 交叉构建里；
 - **真实传输**：板上用 UART，不是 USB CDC；传输层由 P0 覆盖；
 - **并发**：单线程顺序喂字节。
 

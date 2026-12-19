@@ -114,6 +114,9 @@ out->line[0] = 0;
 
 - **未做 UBSan/ASan 实跑**：本记录是**读代码**，不是动态检测。补动态检测需要把
   `p1-logic` 的 host 构建加 sanitizer——是一条独立的工作；
+  **2026-12-19 P1 窗口已补**：`p1-logic/run.sh` 的 host 构建加
+  `-fsanitize=address,undefined`，重跑生成 C 无 stderr、与普通 host 输出逐字节一致
+  （见 `test/hardware/p1-logic/README.md`）。本条缺口关闭；
 - **未审 `board.c` 的载体调用**（`uart_puts` 等）：那些是载体代码，不在「生成 C」范围；
 - **未审其它 P1 夹具的生成物**：本条只覆盖 A10 要求的「首模块」；
 - **`char` 符号性缺陷未修**：见 §2.1，立卡跟踪，不在本条修。
@@ -128,3 +131,4 @@ out->line[0] = 0;
 4. §4 的「未覆盖」是否属实——特别是「未做 sanitizer」这一条不该被当成已做。
 
 - 记录：DEV（2026-12-17）
+- P1 动态检测补记：DEV（2026-12-19）

@@ -172,7 +172,7 @@
 | A7 | `p1-size` + `p1-timing` | ⚠️ 体积 ✅ 周期 ✅；**ISR 延迟 = USER 裁定的延后项**（两个载体都缺周期计数器，见下） |
 | A8 | `p1-debug` | ✅ |
 | A9 | `p1-logic` | ✅ 前半（host/board 双跑逐字节相同）；后半「差异可解释」见 [A10 审查记录](../reviews/2026-12-17-a10-generated-c-audit.md) |
-| A10 | [审查记录](../reviews/2026-12-17-a10-generated-c-audit.md) | ✅ 94/94 行审完；发现 1 处缺陷（SH-221）+ 1 处契约缺口 |
+| A10 | [审查记录](../reviews/2026-12-17-a10-generated-c-audit.md) | ✅ 94/94 行审完；发现 1 处缺陷（SH-221）+ 1 处契约缺口；2026-12-19 补 `p1-logic` host 的 ASan/UBSan 动态检测（clean） |
 
 **A10 与 A9 的「证据」是记录，不是门禁**：「100% 行级审查」与「差异可解释」
 是人工结论，自动化检查不能替代。二者的通过标准 = 一份记录入 `docs/reviews/`，

@@ -43,6 +43,33 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     echo "FAIL p1log: the host check exited non-zero" >&2; exit 1; }
 echo "ok   the logic unit runs on the host"
 
+# A10 dynamic check: the same generated C under ASan/UBSan.  The static audit
+# is a record; this is the executable half that can catch an out-of-bounds or
+# signed-overflow regression.
+if ! "${CC:-cc}" -std=c99 -g -fsanitize=address,undefined \
+        -fno-omit-frame-pointer -I "$work/host" "$work/host"/*.c \
+        -o "$work/host.san" 2>"$work/host.san.cc"; then
+    echo "FAIL p1log: sanitizer host build failed" >&2
+    head -3 "$work/host.san.cc" | sed 's/^/  /' >&2
+    exit 1
+fi
+if ! "$work/host.san" >"$work/host.san.txt" 2>"$work/host.san.err"; then
+    echo "FAIL p1log: the sanitized host check exited non-zero" >&2
+    head -12 "$work/host.san.err" | sed 's/^/  /' >&2
+    exit 1
+fi
+if [ -s "$work/host.san.err" ]; then
+    echo "FAIL p1log: sanitizers reported output on stderr" >&2
+    head -12 "$work/host.san.err" | sed 's/^/  /' >&2
+    exit 1
+fi
+if ! cmp -s "$work/host.txt" "$work/host.san.txt"; then
+    echo "FAIL p1log: sanitized and normal host transcripts differ" >&2
+    diff -u "$work/host.txt" "$work/host.san.txt" | head -12 | sed 's/^/  /' >&2
+    exit 1
+fi
+echo "ok   the generated C is clean under ASan/UBSan"
+
 # --- target half ---
 ( cd "$root" && "$ctast" build --freestanding --c-boundary=allow --emit-c \
     -I "$here" "$here/board.ct" -o "$work/bt" ) >"$work/bt.log" 2>&1 || {
