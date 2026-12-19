@@ -3,6 +3,6 @@
 #   ct build --c-boundary=allow --emit-c -I test/hardware/p0 test/hardware/p0/uart.ct -o <dir>/
 #   shasum -a 256 <dir>/uart.c <dir>/p0_logic.c
 
-ct_version=1.8.2
-uart_sha256=33e7fb61463f7124ea63e16be1a973b12a9be26ae66b892265e3973977be3452
-p0_logic_sha256=8bb7daa93df0e32121f4f1fb699d9a735f72637b7837d327a949b50c5b23addc
+ct_version=1.8.1
+uart_sha256=3124c61351777a47338b8c1691b4d7b05af0d45cc96e31364411abeb342ee1dc
+p0_logic_sha256=ee136ebafeb4b50f60c2388cc5db7131d8e5fb127b16ba523db5ce14257394a0

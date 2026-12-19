@@ -2,66 +2,35 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
-## v1.8.2（2026-12-17）
+## v1.8.1（2026-12-19）
 
-> patch：**SH-205 `em_mc_aux9` / `em_mc_aux11` 的 `pann` 堆泄漏**——参数注解缓冲区
-  `pann = calloc(...)` 之后，参数循环内的两处 `return -1` 早退**未 `free(pann)`**，
-  两函数各 2 处、共 4 处（CWE-401）。
-
-### 修复
-
-- `emit/EmitWriters.h.ct` 的两个函数把 4 处早退统一改为 `rc = -1; goto done;`，
-  `done:` 处先 `free(pann)` 再 `if (rc != 0) return -1`；函数内新增 `rc` 局部变量。
-  成功路径行为不变。
-
-### 证据
-
-分支级注入（`em_mc_aux9` 首轮强制失败）：
-
-```console
-# 修复前
-S205: EARLY pann_allocated=1 leaked=1        # calloc 成功、早退、未 free
-# 修复后（统一出口）
-S205: done freed=1 rc=-1                     # 同一路径经 done 释放后返回
-```
-
-```console
-$ bash selfhost/check-seed.sh
-check-seed: OK (126 .c + 128 .h, two rebuild rounds byte-identical, hand-edit negative red)
-```
-
-发射 C 行数 191151 → 191171（+20，`goto`/`done:`/`rc` 的开销，属预期），
-`docs/history/p88_metrics.md` 已按实测重 pin。
-
-> 已知：本红证为**分支级注入**，非真实业务路径（「带注解参数的方法调用」用例尚未构造）。
-> 依据 battle `t7-red-evidence-1` 裁定二第 3 条，缺口已在
-> `issues/selfhost/sh205-emitwriters-pann-leak.md` 登记。
-
-## v1.8.1（2026-12-16）
-
-> patch：**SH-202 `ct index refresh` 的 FILE\* 泄漏（CWE-775）**——写索引时
-> `if (fflush(f) != 0 || fclose(f) != 0)` 的 `||` 短路使 `fflush` 失败（磁盘满）
-> 时 `fclose` 被跳过，`FILE*` 与描述符一直开到进程退出，临时文件也迟关。
+> patch：**v1.8.0 之后首个实际 tag/Release**。按 D-50 将原 CHANGELOG-only 的 v1.8.1（SH-202）
+> 与 v1.8.2（SH-205）重排并入本版；同时纳入 M1 提前收口的 SH-155（core OOM 统一 abort）、
+> SH-165/166（运行时格式串 / CharStr 容量）及同批已修未发版项。
+>
+> 历史注记：v1.8.1/v1.8.2 两条 CHANGELOG-only 号从未打 tag；D-49 的“v1.8.3 批量发版”由 D-50 取代。
 
 ### 修复
 
-- `pkg/Pkg.h.ct` 的 `pir_write_index`：改为先分别求值
-  `int fl = fflush(f); int cl = fclose(f);` 再判 `if (fl != 0 || cl != 0)`，
-  两路都必定关闭；失败路径仍 `remove(tmpname)` 并返回 2，成功路径行为不变。
+- **SH-205（原 v1.8.2）**：`em_mc_aux9` / `em_mc_aux11` 的 `pann` 参数注解缓冲区 4 处早退未
+  `free`；改为统一 `rc = -1; goto done;` 出口释放（CWE-401），成功路径不变；
+- **SH-202（原 v1.8.1）**：`pir_write_index` 的 `fflush(f) != 0 || fclose(f) != 0` 短路改为
+  两路都求值并关闭（CWE-775）；
+- **SH-155**：core 的 `String`/`Str`、`Vec`、`Map`、`U16String` 分配失败统一 `abort()`，不再
+  返回空句柄或半增长容器；新增 `test/memory/sh155_oom/` 注入夹具；
+- **SH-165 / SH-166**：运行时 `Str`/`String` 格式串拒绝；`CharStr.fill`/`copy_from`/`move_from`
+  增加容量约束；
+- **SH-203**：`LowerTypes` 初始化重写的越界修复；
+- **SH-217**：冻结 seed 改用两步自举重签，`check-seed` 增加种子/源码版本同步断言；
+- **SH-223**：audit S1b `features` 的 F-ID 计数按 D-46 路线 C 交付。
 
 ### 证据
 
-Linux 容器内用链接期 `fflush` 桩（`-Wl,--wrap=fflush`，首调失败）测退出时的 fd 数
-（macOS `ld` 无 `--wrap`，按 AGENTS §8.3 在 Podman 内完成）：
-
-```console
-# 修复前：注入失败 -> open_fds_at_exit=4（基线 3）——泄漏 1 个
-# 修复后：注入失败 -> open_fds_at_exit=3（基线 3）——已关闭
-$ bash test/pkg/sh202_fflush_close.sh
-sh202_fflush_close: OK
-$ bash selfhost/check-seed.sh
-check-seed: OK (126 .c + 128 .h, two rebuild rounds byte-identical, hand-edit negative red)
-```
+- `bash selfhost/check-all.sh` → `check-all: OK (16 hard gates green)`
+- `bash selfhost/check-seed.sh` → OK（两轮 byte-identical；含种子/源码版本同步断言）
+- `bash selfhost/check-goldens-ast.sh` → 33/33、sh130 4/4
+- `sh test/memory/sh155_oom/run.sh ./.temp/p1/ct` → `sh155oom: OK`
+- 各修复的红/绿原始输出见对应 issue 卡。
 
 ## v1.8.0（2026-12-16）
 

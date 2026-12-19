@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 当前版本 | `v1.8.0`（tag + Release 已发，12-16）；v1.8.1/1.8.2 曾 CHANGELOG-only、**已并入首实发版**（D-50 重排）；下一发版点 = M1 批收口发 **v1.8.1**（12-25～01-02，三件套齐发，D-49② 硬闸） |
+| 当前版本 | `v1.8.1`（2026-12-19 tag + Release；D-50 重排：原 CHANGELOG-only v1.8.1/v1.8.2 并入本版，M1 提前收口）；下一发版点由后续 phase 排期决定 |
 | 当前阶段 | REF-3c O7.0–O7.11 全部完成（2026-12-11，0 legacy / pure 0）；SH-153 已交付（`v1.7.2`）、SH-168 已交付（`v1.7.3`）、SH-164 已交付（`v1.7.4`）、SH-157 已交付（`v1.7.5`）、SH-175 已交付（`v1.7.6`）、SH-158 已交付（`v1.7.7`）、SH-169 已交付（`v1.7.8`）、CI-20 已交付（`v1.7.9`）、SH-176 已交付（`v1.7.10`）、TEST-35 已交付（`v1.7.11`，局部释放不对称）；OO 线超前：S2-01～04、S3-01～04 已于 2026-12-13 完成（REV 复核 PASS，D-093 立案）；LANG-72 已立项并排入 M2 首项 |
 | 原则 | 上一项未收口，下一项不因日期自动开工 |
 | 空窗处理 | O7.0 收口后 12-18～24 做证据复核，不留无主窗口 |
@@ -88,7 +88,7 @@
 | **12-26～12-31** | **ESP32 pilot 支持面**（REQ-HW-027，D-54 立卡，USER 2026-12-19 批）：可行性实测已闭环（[实测记录](../reviews/2026-12-19-ct-esp32-feasibility.md)），本窗做三缺口——UART 通道 / 启动层规范化（`test/hardware/esp32/` 模板）/ MMIO 层约定；真机按 D-51 一次性口径（证据口径开工前定死）；[esp32-pilot 卡](../../issues/testing/esp32-pilot.md)；硬件线不占 selfhost 单写者 | DEV（硬件线） | DEV（test 线） |
 | 12-18 | ~~REQ-HW-020 P0 verified~~ ✅ **已通过**（2026-12-17 `afd1a7d30`，`p0: board verified` 逐字节 55B，七缺陷复盘入 README）；REQ-HW-021 构建集成随批（provenance 已落 `0ddca9695`）。真板/模拟器分工已按 D-31 re-baseline（原 Renode 复刻路线否决） | REV/DEV |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行）：~~S0 spike~~ ✅ **已提前完成 2026-12-17**（[S0 报告](s0-audit-spike-report.md)，D-42）；**S1–S5 按原窗**（S1 12-29～31 → S5 01-26～28） | DEV/AN |
-| 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；PH-8 已收口，如期开工；与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致）— 🟡 **2026-12-19 提前启动**：SH-155 OOM 行为表 + 注入夹具已交付并推送（待 REV 复核）；SH-165/166 证据保持全绿；版本 CHANGELOG+tag+Release 仍按 12-25～01-02 收口 | DEV |
+| 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；PH-8 已收口，与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致）— ✅ **2026-12-19 提前收口**：SH-155 OOM 行为表 + 注入夹具、SH-165/166 边界修复随 v1.8.1 发布（SH-155/165/166 仍 open 待 REV 复核） | DEV |
 | ~~12-26～01-02~~ | ~~**LANG-73 分类普查扫描器**~~ ✅ **已提前完成 2026-12-17**（`c08a2bcd7`，[普查报告](lang73-census-report.md)；128/128 归类、已接 g1 漂移门禁，[D-42](task-dispatch-2026-12-13.md)）——**原窗释放，不再排工**（不另派新任务） | DEV（tools 线） |
 
 ### 5.2 新排窗口（2027-01-01 起；**2026-12-13 压缩版**——M2 前移，链条整体前移约 2 周，OO S2 提前至 02-23）
