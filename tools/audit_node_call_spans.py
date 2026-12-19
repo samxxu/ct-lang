@@ -7,6 +7,7 @@ import sys
 PAT = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 KEY = {"if", "while", "for", "switch", "match", "return", "sizeof", "cast",
        "new", "delete", "goto", "else"}
+INDIRECT = re.compile(r"\(\s*\*[^()]*\)\s*\(")
 
 
 def _find_close(lines, line_idx, col):
@@ -80,19 +81,41 @@ def apply(data, root):
                 continue
             s = lines[ln - 1]
             matches = [m for m in PAT.finditer(s) if m.group(1) not in KEY]
-            if not matches:
+            if matches:
+                k = used.get(ln, 0)
+                used[ln] = k + 1
+                m = matches[min(k, len(matches) - 1)]
+                p = s.find("(", m.start())
+                end = _find_close(lines, ln - 1, p)
+                if end is None:
+                    continue
+                node["span"] = {
+                    "file": unit.get("path"),
+                    "line": ln,
+                    "col": m.start() + 1,
+                    "end_line": end[0],
+                    "end_col": end[1],
+                }
                 continue
-            k = used.get(ln, 0)
-            used[ln] = k + 1
-            m = matches[min(k, len(matches) - 1)]
-            p = s.find("(", m.start())
-            end = _find_close(lines, ln - 1, p)
+            call_line = None
+            for back in range(0, 5):
+                cand = ln - back
+                if cand < 1:
+                    break
+                im = INDIRECT.search(lines[cand - 1])
+                if im:
+                    call_line = cand
+                    break
+            if call_line is None:
+                continue
+            im = INDIRECT.search(lines[call_line - 1])
+            end = _find_close(lines, call_line - 1, im.end() - 1)
             if end is None:
                 continue
             node["span"] = {
                 "file": unit.get("path"),
-                "line": ln,
-                "col": m.start() + 1,
+                "line": call_line,
+                "col": im.start() + 1,
                 "end_line": end[0],
                 "end_col": end[1],
             }

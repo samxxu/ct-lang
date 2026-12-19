@@ -134,7 +134,7 @@ assert all(isinstance(n.get("span"), dict)
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "assignment" and n.get("span")) > 17500
 assert sum(1 for u in d["units"] for n in u["nodes"]
-           if n.get("kind") == "call" and n.get("span")) > 8500
+           if n.get("kind") == "call" and n.get("span")) == 8533
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "subscript" and n.get("span")) > 9380
 assert sum(1 for u in d["units"] for n in u["nodes"]
