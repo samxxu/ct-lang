@@ -45,11 +45,7 @@ static U16String ct_u16_alloc(const uint16_t *p, int len)
     if (len < 0) len = 0;
     h = (struct StrHdr *)malloc(sizeof(struct StrHdr)
                                     + (size_t)(len + 1) * sizeof(uint16_t));
-    if (h == 0) {
-        s.ptr = 0;
-        s.len = 0;
-        return s;
-    }
+    if (h == 0) abort();
     h->refs = 1;
     h->aux = 0;
     ct_u16_live = ct_u16_live + 1;

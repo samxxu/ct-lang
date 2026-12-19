@@ -299,3 +299,37 @@ $ echo $?
 本轮由它发现并已修的连带项：兜底误报（解析错误 → `PuFail::has_error`；
 警告 → `nwarn()==0`）、type-cap（把 helper 移出 ParseSupport）、
 libc 棘轮（strcmp 改字符判定）、p85/p86 测试派生、goldens、p88 计数。
+
+## 验收补齐（DEV，2026-12-19）
+
+按 M0/D3 的「core owning 句柄 OOM 一律 abort」契约，统一了 `lib/core` 的
+分配失败分支并补 OOM 注入夹具：
+
+- `String` / `Str`：`ct_str_alloc`、`Str.concat`、`String.cstr`、`Str.cstr` 的
+  NULL 分支改为 `abort()`；不再返回 `{ptr=0,len=0}` 或 NULL；
+- `Vec`：`push` 的增长失败改为 `abort()`（头分配与 `from`/`set` 原本已 abort）；
+- `Map`：`char *` / `String` / 泛型三个块的 `put` / `at` 头、增长与键复制失败
+  改为 `abort()`，`from` 的增长失败不再返回部分 map；
+- `U16String`：`ct_u16_alloc` 失败改为 `abort()`；
+- `Option` / `Result` 不新增 OOM 变体；`Vec.get` / `Map.get` 的越界/缺键零值
+  保持软访问语义。
+
+**行为表**：写入 [docs/memory-model.md](../../docs/memory-model.md) §5 的
+「OOM 契约表」。
+
+**OOM 注入夹具**：`test/memory/sh155_oom/run.sh`（生成 C 用 malloc/realloc 宏
+重命名 + C wrapper 在 `oom_arm()` 后返回 NULL）。七个路径覆盖
+String / Vec / Map / Box / U16String / `String.cstr` / `Map<String,V>`；
+每条要求 OOM 时 SIGABRT（rc=134）、`ct_str_live_count()==0`，且不注入时
+正常路径通过。
+
+```console
+$ sh test/memory/sh155_oom/run.sh ./.temp/p1/ct
+ok   ct emitted the fixture C
+ok   OOM-injection binary linked
+ok   all 7 core constructors abort with live String count 0
+sh155oom: OK
+```
+
+**状态**：实现与夹具已落；`status` 仍留 `open` 待 REV 复核，不自行改
+`verified`。

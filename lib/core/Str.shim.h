@@ -646,8 +646,8 @@ static inline int ct_str_transform_locale(const char *s, char *out, int cap)
  * mirror with memcpy (no aliasing assumption, no extra include, no `.m.ct`).
  * `ct_str_alloc` creates the block (String unit); an append reallocs the
  * whole `hdr + payload` block, so `refs`/`aux` and `ct_str_live` are
- * untouched -- only the payload grows. An OOM leaves `dst` byte-identical and
- * answers -1; the generated sequence then keeps the already-built prefix.
+ * untouched -- only the payload grows. OOM aborts (SH-155); it never answers
+ * -1 with a half-grown handle. Other validation failures still return -1.
  * ---------------------------------------------------------------------- */
 struct ct_str_append_view { char *ptr; int len; };
 struct ct_str_append_hdr { int refs; int aux; };
@@ -666,7 +666,7 @@ static inline int ct_str_append(void *dst, const char *p, int n)
     h = (struct ct_str_append_hdr *)((char *)d.ptr - sizeof *h);
     need = sizeof *h + (size_t)d.len + (size_t)n + 1;
     nh = (struct ct_str_append_hdr *)realloc(h, need);
-    if (!nh) return -1;
+    if (!nh) abort();
     d.ptr = (char *)(nh + 1);
     if (n > 0 && p) memcpy(d.ptr + d.len, p, (size_t)n);
     d.len += n;

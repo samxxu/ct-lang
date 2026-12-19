@@ -155,7 +155,7 @@ impl Str {
         char *p;
         int i;
         p = (char *)malloc((size_t)self->len + 1);
-        if (p == 0) return 0;
+        if (p == 0) abort();
         for (i = 0; i < self->len; i++) p[i] = self->ptr[i];
         p[self->len] = 0;
         return p;

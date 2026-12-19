@@ -92,11 +92,7 @@ pub String ct_str_alloc(const char *p, int len)
     int i;
     if (len < 0) len = 0;
     h = (struct StrHdr *)malloc(sizeof(struct StrHdr) + (size_t)len + 1);
-    if (h == 0) {
-        s.ptr = 0;
-        s.len = 0;
-        return s;
-    }
+    if (h == 0) abort();
     h->refs = 1;
     h->aux = 0;
     ct_str_live_add(1);
@@ -110,18 +106,14 @@ pub String ct_str_alloc(const char *p, int len)
 impl Str {
     /* LANG-38: join two byte ranges into one new owning `String`. One malloc,
        refs = 1, `\0`/empty semantics unchanged from the retired
-       `str_concat` free function; OOM answers an empty handle. */
+       `str_concat` free function; OOM aborts (SH-155). */
     pub String concat(Str b) {
         String r;
         struct StrHdr *h;
         int i;
         h = (struct StrHdr *)malloc(sizeof(struct StrHdr)
                                         + (size_t)self->len + (size_t)b.len + 1);
-        if (h == 0) {
-            r.ptr = 0;
-            r.len = 0;
-            return r;
-        }
+        if (h == 0) abort();
         h->refs = 1;
         h->aux = 0;
         ct_str_live_add(1);
@@ -179,7 +171,7 @@ impl String {
         char *p;
         int i;
         p = (char *)malloc((size_t)self->len + 1);
-        if (p == 0) return 0;
+        if (p == 0) abort();
         for (i = 0; i < self->len; i++) p[i] = self->ptr[i];
         p[self->len] = 0;
         return p;
@@ -357,8 +349,9 @@ impl Str {
    body has no prototype in compile mode, and calling a sibling method from a
    generic body is forbidden (P15). */
 impl<V> Map<String, V> {
-    /* 1 when overwritten, 1 when appended, 0 on a failed copy or growth. The
-       deep copy is the `str_dup` semantics (an independent owning handle). */
+    /* 1 when overwritten, 1 when appended, 0 only for an invalid key (OOM
+       aborts, SH-155). The deep copy is the `str_dup` semantics (an independent
+       owning handle). */
     pub int put(Str k, V v)
     {
         int i, j, same;
@@ -385,7 +378,7 @@ impl<V> Map<String, V> {
             if (same) {
                 nh = (struct StrHdr *)malloc(sizeof(struct StrHdr)
                                                  + (size_t)k.len + 1);
-                if (nh == 0) return 0;
+                if (nh == 0) abort();
                 nh->refs = 1;
                 nh->aux = 0;
                 ct_str_live_add(1);
@@ -419,14 +412,14 @@ impl<V> Map<String, V> {
             void *raw;
             nc = self->h->cap == 0 ? 4 : self->h->cap * 2;
             raw = realloc(self->h->data, (size_t)(nc * (int)sizeof(ne[0])));
-            if (raw == 0) return 0;
+            if (raw == 0) abort();
             ne = raw;
             self->h->data = ne;
             self->h->cap = nc;
             es = ne;
         }
         nh = (struct StrHdr *)malloc(sizeof(struct StrHdr) + (size_t)k.len + 1);
-        if (nh == 0) return 0;
+        if (nh == 0) abort();
         nh->refs = 1;
         nh->aux = 0;
         ct_str_live_add(1);
@@ -491,14 +484,14 @@ impl<V> Map<String, V> {
             void *raw;
             nc = self->h->cap == 0 ? 4 : self->h->cap * 2;
             raw = realloc(self->h->data, (size_t)(nc * (int)sizeof(ne[0])));
-            if (raw == 0) return 0;
+            if (raw == 0) abort();
             ne = raw;
             self->h->data = ne;
             self->h->cap = nc;
             es = ne;
         }
         nh = (struct StrHdr *)malloc(sizeof(struct StrHdr) + (size_t)k.len + 1);
-        if (nh == 0) return 0;
+        if (nh == 0) abort();
         nh->refs = 1;
         nh->aux = 0;
         ct_str_live_add(1);

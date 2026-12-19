@@ -88,7 +88,7 @@
 
 ## 5 OOM 行为
 
-**目标契约（语义已定，实现待 SH-155 收口）**：
+**契约（2026-12-19 已按 SH-155 实现，待 REV 复核）**：
 
 1. core 的 `String`/`U16String`/`Vec`/`Map`/`Box`/`Option`/`Result` 在分配失败时**必须** `abort()`；**不得**返回半初始化句柄，**不得**把 `{0,0}`/`{h=0}` 当 OOM 信号。
 2. 零值只表示「空 / none / 未初始化」；`Vec.get` 越界返回零值、`Map.get` 缺键返回 0 是**软访问**语义，与 OOM 无关，保持。
@@ -96,7 +96,27 @@
 4. C shim 自己可以返回可恢复错误码，由 `.h.ct` 包装层翻译成 `Result`（c-shim-contract E-4/E-5），core 不跟随这条路径。
 5. 用户代码里的裸 `malloc` 仍需自己判 `0`；`own p = 0` 合法且不登记 AutoDrop。
 
-**当前状态**：在 SH-155 收口前，core 的现状是混合的（Vec/Map 头分配 abort、Map 增长返回 0、String 返回 `{0,0}`）。本节是目标契约；**不得**在 SH-155 收口前把 abort 当作当前保证。OOM 不是可恢复错误；需要可恢复分配的包走 C shim + `Result`，不依赖 core 句柄。
+**OOM 契约表（2026-12-19，SH-155 实现）**：
+
+| API / 分配路径 | 分配失败时 |
+| --- | --- |
+| `ct_str_alloc` / `Str.to_string` / `Str.concat` / `String` append | `abort()`；不返回空 `String` 或半增长前缀 |
+| `String.cstr` / `Str.cstr` | `abort()`；不返回 NULL |
+| `Vec<T>::from` / `Vec.set` / `Vec.push` 的头与增长 | `abort()`；不留下零句柄或半写入 |
+| `Map<char *, V>` / `Map<K, V>` / `Map<String, V>` 的头、增长与键复制 | `abort()`；不返回部分 map 或零键 |
+| `U16String::from_utf8` / `from_utf16` 及其组合操作 | `abort()`；不返回空 `U16String` |
+| `Box<T>::new` / `Box<T>::of`（发射器生成） | 分配失败 `abort()` |
+| `Option` / `Result` | 不分配；不新增 OOM 变体 |
+| `Vec.get` / `Map.get` 越界或缺失 | 零值属于软访问，**不是** OOM 信号 |
+
+**实现证据**：`test/memory/sh155_oom/run.sh` 用 `-Dmalloc=ct_oom_malloc`
+`-Drealloc=ct_oom_realloc` 注入 OOM，依次覆盖 String / Vec / Map / Box /
+U16String / `String.cstr` / `Map<String, V>` 七条路径；要求每条路径
+SIGABRT（rc=134）且 `ct_str_live_count()==0`，并复核不注入时正常路径仍通过。
+
+**当前状态（2026-12-19）**：core 的分配失败分支已统一为 `abort()`（上述
+契约表）；SH-155 的状态仍待 REV 复核，不在此提前写成 verified。OOM 不是
+可恢复错误；需要可恢复分配的包走 C shim + `Result`，不依赖 core 句柄。
 
 ## 6 清理顺序：`Drop` / `defer` / `errdefer`
 
@@ -183,14 +203,14 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 | `Str`/切片布局、边界检查、位置白名单 | 已实现 | spec §4.69/§4.70；SH-106、LANG-22 |
 | 局部视图逃逸告警（return/temp/store） | 已实现 | SH-106（v0.88.2）；LANG-22（v1.1）；`test/ast/p106_str_escape`、`lang22_str_store.sh` |
 | `atomic` + `ct_atomic_*`、`own` move、函数指针 + context | 已实现 | spec §4.59；[THREAD-1](planning/thread-language-support.md) T0–T3，`test/thread/run.sh` 11/11 |
-| OOM 统一 abort | 语义已定 | 实现未统一：SH-155 open；当前 Vec/Map 头 abort、Map growth 返 0、String `{0,0}` |
+| OOM 统一 abort | 已实现（待 SH-155 REV 复核） | 2026-12-19 core 分配失败分支统一 `abort()`；`test/memory/sh155_oom/run.sh` 覆盖 7 条路径 |
 | `Rc<T>` 别名 | 未实现 | 仓内 `Rc<` 零命中；M2 落地；语义见 §4.5 |
 | `Arc<T>`/`Weak<T>` | 未实现 | 仓内 `Arc<`/`Weak<` 零命中；2.0 落地；语义见 §4.6 |
 | `unsafe` 块/函数标记 | 语义已定 | 无 `unsafe` 关键字；当前只有 strict C 边界；M3 落地（U1–U3，强制面 strict-only，见 §8.3） |
 | `Send`/`Sync` | 语义已定（按设计不实现） | §9；M5 降为文档标签 |
 | `goto` 跨 `own` 硬错 | 未实现 | 当前静默泄漏（spec §4.9/§4.16）；LANG-62 M4 落地 |
 
-**状态定义**：已实现 = 当前编译器/core 行为与本节一致且有测试；语义已定 = 规则已定但实现未落地或未统一；未实现 = 无可用实现。**未实现项不得在 1.x 代码中当作可用**；写 `Rc`/`Arc`/`Weak`/`unsafe` 目前是未声明类型或未定义语法，OOM abort 在 SH-155 收口前不是当前保证。
+**状态定义**：已实现 = 当前编译器/core 行为与本节一致且有测试；语义已定 = 规则已定但实现未落地或未统一；未实现 = 无可用实现。**未实现项不得在 1.x 代码中当作可用**；写 `Rc`/`Arc`/`Weak`/`unsafe` 目前是未声明类型或未定义语法。OOM abort 的代码与注入夹具已落（2026-12-19），仍待 SH-155 的 REV 复核。
 
 ## 12 签收与验收
 
@@ -201,7 +221,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 1. `python3 test/docs/check-docs.py` 退出 0；本文件 ≤300 行；所有链接可解析。
 2. 与 [threading-contract](threading-contract.md) 一致：`Box`/`Rc` 非原子、`Arc`/`Weak` 1.x 不提供、无 `Send`/`Sync` 类型、`atomic` 只有 seq_cst。
 3. 与 spec 的句柄布局一致：`String`/`Str`/`Box` 的字节数与字段偏移不由本文件改动；本文件只引用 §4.51/§4.70/§4.71。
-4. OOM 表与 SH-155 一致（SH-155 收口后）：OOM 注入夹具下每个 core 构造器 SIGABRT，`ct_str_live_count()` 不增；不存在返回零句柄的 OOM 分支（夹具待补：SH-155 收口时）。
+4. OOM 表与 SH-155 一致（2026-12-19 已补夹具）：`test/memory/sh155_oom/run.sh` 注入 malloc/realloc 失败，7 条 core 构造路径均 SIGABRT（rc=134）且 `ct_str_live_count()==0`；不注入时正常路径通过。
 5. 清理顺序夹具覆盖嵌套 `defer`/`errdefer`/`own`、`return err:`、`break`/`continue`、显式 `impl Drop` 关闭字段胶水；ASan 无 double free/UAF（夹具待补：T1 后新增）。
 6. SH-106 与 LANG-22 既有夹具全绿；新增负例证明跨过程逃逸**不被诊断**（如实标注，不假装覆盖）——负例待补。
 7. `unsafe` 的 M3 验收（落地后；夹具待补）：strict 单元里 safe 代码调用 `.m.ct` 映射、调用 `unsafe` 声明的 Ct 构造器、`void *`/整数转指针（`0` 除外）负例红；`unsafe` 块/函数正例绿；Ct 自有 `T *` 解引用**不**报；`grep -n unsafe` 能列出全部 unsafe 点；strict 单元 `#ct-raw`/`#include`/`extern`/`malloc` 仍是既有硬错（`unsafe` 不豁免）。

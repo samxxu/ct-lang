@@ -116,7 +116,7 @@
 | `Str` / 切片布局、边界检查、位置白名单 | 已实现 | spec §4.69/§4.70；SH-106、LANG-22 |
 | 局部视图逃逸告警（return/temp/store） | 已实现 | SH-106（v0.88.2）；LANG-22（v1.1）；`test/ast/p106_str_escape`、`lang22_str_store.sh` |
 | `atomic` + `ct_atomic_*`、`own` move、函数指针 + context | 已实现 | spec §4.59；[THREAD-1](../planning/thread-language-support.md) T0–T3，`test/thread/run.sh` 11/11 |
-| OOM 统一 abort | 语义已定 | 实现未统一：SH-155 open；当前 Vec/Map header abort、Map growth 返 0、String `{0,0}` |
+| OOM 统一 abort | 已实现（待 SH-155 REV 复核） | 2026-12-19 core 分配失败分支统一 `abort()`；`test/memory/sh155_oom/run.sh` 覆盖 7 条路径 |
 | `Rc<T>` 别名 | 未实现 | 仓内 `Rc<` 零命中；M2 落地；语义已在本文件 D2 定 |
 | `Arc<T>` / `Weak<T>` | 未实现 | 仓内 `Arc<`/`Weak<` 零命中；2.0 落地；语义已定 |
 | `unsafe` 块/函数标记 | 语义已定 | 无 `unsafe` 关键字；当前只有 strict C 边界；M3 落地 |
