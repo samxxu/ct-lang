@@ -88,7 +88,7 @@
 
 ## 5 OOM 行为
 
-**契约（2026-12-19 已按 SH-155 实现，待 REV 复核）**：
+**契约（2026-12-19 已按 SH-155 实现，REV 复核通过）**：
 
 1. core 的 `String`/`U16String`/`Vec`/`Map`/`Box`/`Option`/`Result` 在分配失败时**必须** `abort()`；**不得**返回半初始化句柄，**不得**把 `{0,0}`/`{h=0}` 当 OOM 信号。
 2. 零值只表示「空 / none / 未初始化」；`Vec.get` 越界返回零值、`Map.get` 缺键返回 0 是**软访问**语义，与 OOM 无关，保持。
@@ -115,7 +115,7 @@ U16String / `String.cstr` / `Map<String, V>` 七条路径；要求每条路径
 SIGABRT（rc=134）且 `ct_str_live_count()==0`，并复核不注入时正常路径仍通过。
 
 **当前状态（2026-12-19）**：core 的分配失败分支已统一为 `abort()`（上述
-契约表）；SH-155 的状态仍待 REV 复核，不在此提前写成 verified。OOM 不是
+契约表）；SH-155 已由 REV 复核通过（2026-12-19，见 `docs/reviews/2026-12-19-sh155-165-166-rev.md`）。OOM 不是
 可恢复错误；需要可恢复分配的包走 C shim + `Result`，不依赖 core 句柄。
 
 ## 6 清理顺序：`Drop` / `defer` / `errdefer`
@@ -203,14 +203,14 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 | `Str`/切片布局、边界检查、位置白名单 | 已实现 | spec §4.69/§4.70；SH-106、LANG-22 |
 | 局部视图逃逸告警（return/temp/store） | 已实现 | SH-106（v0.88.2）；LANG-22（v1.1）；`test/ast/p106_str_escape`、`lang22_str_store.sh` |
 | `atomic` + `ct_atomic_*`、`own` move、函数指针 + context | 已实现 | spec §4.59；[THREAD-1](planning/thread-language-support.md) T0–T3，`test/thread/run.sh` 11/11 |
-| OOM 统一 abort | 已实现（待 SH-155 REV 复核） | 2026-12-19 core 分配失败分支统一 `abort()`；`test/memory/sh155_oom/run.sh` 覆盖 7 条路径 |
+| OOM 统一 abort | 已实现并复核（SH-155 verified，2026-12-19） | 2026-12-19 core 分配失败分支统一 `abort()`；`test/memory/sh155_oom/run.sh` 覆盖 7 条路径 |
 | `Rc<T>` 别名 | 未实现 | 仓内 `Rc<` 零命中；M2 落地；语义见 §4.5 |
 | `Arc<T>`/`Weak<T>` | 未实现 | 仓内 `Arc<`/`Weak<` 零命中；2.0 落地；语义见 §4.6 |
 | `unsafe` 块/函数标记 | 语义已定 | 无 `unsafe` 关键字；当前只有 strict C 边界；M3 落地（U1–U3，强制面 strict-only，见 §8.3） |
 | `Send`/`Sync` | 语义已定（按设计不实现） | §9；M5 降为文档标签 |
 | `goto` 跨 `own` 硬错 | 未实现 | 当前静默泄漏（spec §4.9/§4.16）；LANG-62 M4 落地 |
 
-**状态定义**：已实现 = 当前编译器/core 行为与本节一致且有测试；语义已定 = 规则已定但实现未落地或未统一；未实现 = 无可用实现。**未实现项不得在 1.x 代码中当作可用**；写 `Rc`/`Arc`/`Weak`/`unsafe` 目前是未声明类型或未定义语法。OOM abort 的代码与注入夹具已落（2026-12-19），仍待 SH-155 的 REV 复核。
+**状态定义**：已实现 = 当前编译器/core 行为与本节一致且有测试；语义已定 = 规则已定但实现未落地或未统一；未实现 = 无可用实现。**未实现项不得在 1.x 代码中当作可用**；写 `Rc`/`Arc`/`Weak`/`unsafe` 目前是未声明类型或未定义语法。OOM abort 的代码与注入夹具已落（2026-12-19），并经 SH-155 REV 复核（2026-12-19）。
 
 ## 12 签收与验收
 

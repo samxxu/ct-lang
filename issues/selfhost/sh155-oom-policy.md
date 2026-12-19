@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | `lib/core` |
 | 严重度 | P2 |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **12-25～01-02**（M1 四卡顺延——急件包 12-16～24 插头部；2026-12-16 USER 前移预案执行确认） |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 来源 | [Antigravity 源码审计](../../docs/reviews/2026-12-11-antigravity-source-audit-evaluation.md) A-5 |
@@ -332,5 +332,7 @@ ok   all 7 core constructors abort with live String count 0
 sh155oom: OK
 ```
 
-**状态**：实现与夹具已落；`status` 仍留 `open` 待 REV 复核，不自行改
-`verified`。
+**状态**：**verified**（REV 复核 2026-12-19）。独立复跑结果与静态审计记录见
+[docs/reviews/2026-12-19-sh155-165-166-rev.md](../../docs/reviews/2026-12-19-sh155-165-166-rev.md)：
+7 条注入路径全部 SIGABRT 且 `ct_str_live_count()==0`，core 所有 `malloc`/`realloc`
+调用点均可到达 `abort()`，不注入时正常路径通过。

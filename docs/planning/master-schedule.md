@@ -88,7 +88,7 @@
 | **12-26～12-31** | **ESP32 pilot 支持面**（REQ-HW-027，D-54 立卡，USER 2026-12-19 批）：可行性实测已闭环（[实测记录](../reviews/2026-12-19-ct-esp32-feasibility.md)），本窗做三缺口——UART 通道 / 启动层规范化（`test/hardware/esp32/` 模板）/ MMIO 层约定；真机按 D-51 一次性口径（证据口径开工前定死）；[esp32-pilot 卡](../../issues/testing/esp32-pilot.md)；硬件线不占 selfhost 单写者 | DEV（硬件线） | DEV（test 线） |
 | 12-18 | ~~REQ-HW-020 P0 verified~~ ✅ **已通过**（2026-12-17 `afd1a7d30`，`p0: board verified` 逐字节 55B，七缺陷复盘入 README）；REQ-HW-021 构建集成随批（provenance 已落 `0ddca9695`）。真板/模拟器分工已按 D-31 re-baseline（原 Renode 复刻路线否决） | REV/DEV |
 | 12-22～01-28 | SOURCE-AUDIT S0–S5（`tools/` 线，与源码线并行）：~~S0 spike~~ ✅ **已提前完成 2026-12-17**（[S0 报告](s0-audit-spike-report.md)，D-42）；**S1–S5 按原窗**（S1 12-29～31 → S5 01-26～28） | DEV/AN |
-| 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；PH-8 已收口，与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致）— ✅ **2026-12-19 提前收口**：SH-155 OOM 行为表 + 注入夹具、SH-165/166 边界修复随 v1.8.1 发布（SH-155/165/166 仍 open 待 REV 复核） | DEV |
+| 12-25～01-02 | **MEM-OWN M1 四卡**（SH-165/166 + SH-155 残留；PH-8 已收口，与 [SH-165](../../issues/selfhost/sh165-runtime-format-string.md)/[SH-166](../../issues/selfhost/sh166-charstr-capacity-oob.md) 卡窗口一致）— ✅ **2026-12-19 提前收口**：SH-155 OOM 行为表 + 注入夹具、SH-165/166 边界修复随 v1.8.1 发布；SH-155 ✅ verified（2026-12-19），SH-165/166 仍 open 待 REV 复核 | DEV |
 | ~~12-26～01-02~~ | ~~**LANG-73 分类普查扫描器**~~ ✅ **已提前完成 2026-12-17**（`c08a2bcd7`，[普查报告](lang73-census-report.md)；128/128 归类、已接 g1 漂移门禁，[D-42](task-dispatch-2026-12-13.md)）——**原窗释放，不再排工**（不另派新任务） | DEV（tools 线） |
 
 ### 5.2 新排窗口（2027-01-01 起；**2026-12-13 压缩版**——M2 前移，链条整体前移约 2 周，OO S2 提前至 02-23）
