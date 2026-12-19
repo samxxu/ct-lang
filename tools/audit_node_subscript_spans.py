@@ -82,19 +82,27 @@ def apply(data, root):
             ln = node.get("line") or 0
             if not (1 <= ln <= len(lines)):
                 continue
-            s = lines[ln - 1]
-            opens = [i for i, ch in enumerate(s) if ch == "["]
-            if not opens:
+            op_line = ln
+            for back in range(0, 5):
+                cand = ln - back
+                if cand < 1:
+                    break
+                if "[" in lines[cand - 1]:
+                    op_line = cand
+                    break
+            else:
                 continue
-            k = used.get(ln, 0)
-            used[ln] = k + 1
+            s = lines[op_line - 1]
+            opens = [i for i, ch in enumerate(s) if ch == "["]
+            k = used.get(op_line, 0)
+            used[op_line] = k + 1
             op = opens[min(k, len(opens) - 1)]
-            end = _find_close(lines, ln - 1, op)
+            end = _find_close(lines, op_line - 1, op)
             if end is None:
                 continue
             node["span"] = {
                 "file": unit.get("path"),
-                "line": ln,
+                "line": op_line,
                 "col": _start(s, op) + 1,
                 "end_line": end[0],
                 "end_col": end[1],
