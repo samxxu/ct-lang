@@ -1,4 +1,4 @@
-# test/hardware/p1-debug — REQ-HW-020 P1 / A8 调试冒烟
+# test/hardware/p1-debug — REQ-HW-020 P1 / A8 调试冒烟与变量观察
 
 > 中文 · P1 模拟器侧的前置验证（12-22～01-08 窗口正式开展）
 
@@ -13,10 +13,11 @@ A8 问的是「断点、变量观察、源码映射可接受」。三者里最�
 1. GDB 能 attach 并停在 `main`；
 2. 报告的位置**是 `prog.ct`，不是生成的 C**。
 
-## 不证明什么
+## P1 追加：Ct 层变量观察
 
-**Ct 层变量的观察**（看 `own` 值、看 enum、看 struct 字段）需要 A1 风格的
-struct 检查，留给 P1 窗口。
+在 `-O1` 下 `struct Machine` 的字段会被优化掉（实测 `ticks = <optimized out>`），
+所以同一份 `.ct` 再以 `-O0 -g` 构建一次，在 `uart_putu` 断点处回溯到 `main`
+后读取 `m.phase` / `m.ticks`；判据是 `phase=0, ticks=3`，不是只看断点命中。
 
 ## 运行
 
@@ -25,8 +26,8 @@ sh test/hardware/p1-debug/run.sh <ct-ast>
 # 0 绿 / 1 红 / 77 skip
 ```
 
-四道检查：emitted C 带 `#line` → `-g` 构建 → **Renode GDB server + GDB attach 并命中
-断点** → **映射命名 `prog.ct`**。
+五道检查：emitted C 带 `#line` → `-g` 构建 → **Renode GDB server + GDB attach 并命中
+断点** → **映射命名 `prog.ct`** → **`-O0` 下读取 Ct struct 字段**。
 
 ## 绿证（2026-12-17）
 
@@ -36,6 +37,7 @@ ok   the emitted C carries #line back to prog.ct
 ok   the firmware builds with -g
 ok   GDB attached to Renode's server and resolved the breakpoint
 ok   source mapping points at the .ct source: Line 17 of "test/hardware/p1-debug/prog.ct"
+ok   GDB observed the Ct struct fields (phase=0, ticks=3 at -O0)
 p1dbg: OK                                                            rc=0
 ```
 

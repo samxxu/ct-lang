@@ -15,8 +15,8 @@
 # linux/arm64 and cannot execute on a macOS host directly.
 #
 # What it proves: breakpoints work and source mapping points at .ct.
-# What it does NOT prove: variable watch over Ct-level types (needs A1-style
-# struct inspection) -- left to the P1 window.
+# P1 adds variable watch over a Ct-level struct (a second -O0 build, since
+# -O1 optimizes the fields away).
 #
 # Usage: sh test/hardware/p1-debug/run.sh <ct-ast>
 # Exit: 0 green, 1 red, 77 skip.
@@ -124,6 +124,60 @@ else
     grep -iE 'Line [0-9]+ of' "$work/container.log" | head -3 | sed 's/^/  /' >&2
     exit 1
 fi
+
+# 4) A8 variable watch: at -O1 the struct fields are optimized out, so build
+# the same .ct program at -O0 and inspect the Ct-level struct in the debugger.
+if ! "$armcc" -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard \
+        -ffreestanding -nostdlib -O0 -g -Wall -Wextra \
+        -I "$board" -I "$work/c" -T "$board/link.ld" \
+        "$board/startup.c" "$board/clock.c" "$board/dma.c" "$board/board.c" \
+        "$work/c/prog.c" -o "$work/fw-O0.elf" 2>"$work/cc-O0.log"; then
+    echo "FAIL p1dbg: the -O0 debug build failed" >&2
+    sed 's/^/  /' "$work/cc-O0.log" >&2
+    exit 1
+fi
+if [ -s "$work/cc-O0.log" ]; then
+    echo "FAIL p1dbg: the -O0 debug build emitted warnings" >&2
+    sed 's/^/  /' "$work/cc-O0.log" >&2
+    exit 1
+fi
+
+podman run --rm --platform linux/arm64 \
+    -v "$root":"$root" \
+    -v "$renode_dir":/renode:ro \
+    -w "$root" ubuntu:24.04 sh -c "
+        apt-get update -qq >/dev/null 2>&1
+        apt-get install -y -qq gdb-multiarch >/dev/null 2>&1 || exit 90
+        /renode/renode --disable-gui --plain -P -1 \
+          -e 'mach create \"stm32f4\"' \
+          -e 'machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl' \
+          -e 'sysbus LoadELF @$work/fw-O0.elf' \
+          -e 'machine StartGdbServer 3334' >$work/renode-O0.log 2>&1 &
+        sleep 12
+        timeout 45 gdb-multiarch -q -batch $work/fw-O0.elf \
+          -ex 'set confirm off' \
+          -ex 'target remote :3334' \
+          -ex 'break main' \
+          -ex 'continue' \
+          -ex 'break uart_putu' \
+          -ex 'continue' \
+          -ex 'up' \
+          -ex 'printf \"var:phase=%d\\n\", m.phase' \
+          -ex 'printf \"var:ticks=%d\\n\", m.ticks' >$work/gdb-var.log 2>&1
+        cat $work/gdb-var.log
+    " >"$work/container-var.log" 2>&1
+rc=$?
+if [ "$rc" -eq 90 ]; then
+    echo "FAIL p1dbg: gdb-multiarch could not be installed for the variable watch" >&2
+    exit 1
+fi
+if ! grep -q '^var:phase=0$' "$work/container-var.log" \
+   || ! grep -q '^var:ticks=3$' "$work/container-var.log"; then
+    echo "FAIL p1dbg: GDB could not observe the Ct struct fields" >&2
+    tail -16 "$work/container-var.log" | sed 's/^/  /' >&2
+    exit 1
+fi
+echo "ok   GDB observed the Ct struct fields (phase=0, ticks=3 at -O0)"
 
 echo "p1dbg: OK"
 exit 0
