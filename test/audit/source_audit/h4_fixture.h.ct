@@ -1,0 +1,10 @@
+/* S2 H4 source fixture */
+static void positive(void) {
+    char *p = malloc(4);
+    free(p);
+}
+static void negative(void) {
+    char *p = malloc(4);
+    char *rows = 0;
+    free(rows);
+}

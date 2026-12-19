@@ -1,0 +1,4 @@
+/* ct-audit: opaque -- ABI tag */
+struct Opaque { int unused; };
+/* ct-audit: allow H3 -- ABI table */
+int g_ok;

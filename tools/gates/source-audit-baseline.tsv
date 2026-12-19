@@ -1,7 +1,7 @@
 # source-audit baseline (D-071: path<TAB>rule<TAB>count)
 selfhost/ct-ast/ast/Arena.h.ct	H3	1
 selfhost/ct-ast/ast/StrPool.h.ct	H3	1
-selfhost/ct-ast/build/AmalgamWriter.h.ct	H4	5
+selfhost/ct-ast/build/AmalgamWriter.h.ct	H4	3
 selfhost/ct-ast/build/AmalgamWriter.h.ct	H5	78
 selfhost/ct-ast/build/BuiltinLayer.h.ct	H3	1
 selfhost/ct-ast/build/Cache.h.ct	H3	1
@@ -13,7 +13,7 @@ selfhost/ct-ast/build/EmitBoundary.h.ct	H2	1
 selfhost/ct-ast/build/EmitBoundary.h.ct	H3	1
 selfhost/ct-ast/build/LowerBoundary.h.ct	H2	1
 selfhost/ct-ast/build/Module.h.ct	H3	11
-selfhost/ct-ast/build/Module.h.ct	H4	5
+selfhost/ct-ast/build/Module.h.ct	H4	4
 selfhost/ct-ast/build/Module.h.ct	H5	2
 selfhost/ct-ast/build/ModuleBoundary.h.ct	H2	1
 selfhost/ct-ast/build/ModuleBoundary.h.ct	H4	1
@@ -30,7 +30,7 @@ selfhost/ct-ast/emit/EmitHeader.h.ct	H2	1
 selfhost/ct-ast/emit/EmitInvariant.h.ct	H2	1
 selfhost/ct-ast/emit/EmitWriters.h.ct	H2	1
 selfhost/ct-ast/emit/EmitWriters.h.ct	H3	22
-selfhost/ct-ast/emit/EmitWriters.h.ct	H4	7
+selfhost/ct-ast/emit/EmitWriters.h.ct	H4	5
 selfhost/ct-ast/emit/EmitWriters.h.ct	H5	7
 selfhost/ct-ast/emit/Emitter.h.ct	H3	2
 selfhost/ct-ast/emit/EmitterMapText.h.ct	H2	1
@@ -79,7 +79,7 @@ selfhost/ct-ast/grammar/ParseUnit.h.ct	H2	1
 selfhost/ct-ast/grammar/ParseUnit.h.ct	H3	11
 selfhost/ct-ast/grammar/ParseUnit.h.ct	H7	1
 selfhost/ct-ast/grammar/Parser.h.ct	H3	8
-selfhost/ct-ast/grammar/Parser.h.ct	H4	5
+selfhost/ct-ast/grammar/Parser.h.ct	H4	4
 selfhost/ct-ast/grammar/Parser.h.ct	H5	45
 selfhost/ct-ast/grammar/StdTable.h.ct	H2	1
 selfhost/ct-ast/grammar/StdTable.h.ct	H3	1
@@ -90,7 +90,7 @@ selfhost/ct-ast/grammar/StmtControl.h.ct	H3	1
 selfhost/ct-ast/grammar/StmtDefer.h.ct	H3	1
 selfhost/ct-ast/grammar/StmtLoop.h.ct	H3	1
 selfhost/ct-ast/grammar/StmtMatch.h.ct	H3	2
-selfhost/ct-ast/grammar/StmtMatch.h.ct	H4	4
+selfhost/ct-ast/grammar/StmtMatch.h.ct	H4	3
 selfhost/ct-ast/grammar/StmtRangeScan.h.ct	H2	1
 selfhost/ct-ast/grammar/StmtRangeText.h.ct	H2	1
 selfhost/ct-ast/grammar/StmtScope.h.ct	H2	1
@@ -115,7 +115,7 @@ selfhost/ct-ast/lir/LowerTypes.h.ct	H2	1
 selfhost/ct-ast/lir/LowerTypes.h.ct	H3	3
 selfhost/ct-ast/lir/LowerTypes.h.ct	H4	1
 selfhost/ct-ast/lir/LwCleanupWalk.h.ct	H2	1
-selfhost/ct-ast/pkg/Pkg.h.ct	H4	4
+selfhost/ct-ast/pkg/Pkg.h.ct	H4	3
 selfhost/ct-ast/pkg/Pkg.h.ct	H5	19
 selfhost/ct-ast/pkg/PkgGit.h.ct	H2	1
 selfhost/ct-ast/pkg/PkgIndex.h.ct	H2	1
@@ -123,7 +123,6 @@ selfhost/ct-ast/pkg/PkgInstall.h.ct	H4	3
 selfhost/ct-ast/pkg/PkgLock.h.ct	H2	1
 selfhost/ct-ast/pkg/PkgLock.h.ct	H4	1
 selfhost/ct-ast/pkg/PkgMeta.h.ct	H2	1
-selfhost/ct-ast/pkg/PkgMeta.h.ct	H4	1
 selfhost/ct-ast/pkg/PkgStore.h.ct	H2	1
 selfhost/ct-ast/pkg/PkgStore.h.ct	H3	4
 selfhost/ct-ast/pkg/PkgStore.h.ct	H5	3
@@ -132,9 +131,7 @@ selfhost/ct-ast/pkg/PkgText.h.ct	H3	1
 selfhost/ct-ast/pkg/PkgText.h.ct	H4	1
 selfhost/ct-ast/program/AbiPlan.h.ct	H2	1
 selfhost/ct-ast/program/AbiPlan.h.ct	H3	2
-selfhost/ct-ast/program/AbiPlan.h.ct	H4	1
 selfhost/ct-ast/program/BuildApi.h.ct	H2	1
-selfhost/ct-ast/program/BuildApi.h.ct	H4	2
 selfhost/ct-ast/semantics/BuildChecks.h.ct	H2	1
 selfhost/ct-ast/semantics/BuildChecks.h.ct	H4	1
 selfhost/ct-ast/semantics/CheckEntry.h.ct	H2	1
@@ -158,17 +155,15 @@ selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	H3	1
 selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	H4	1
 selfhost/ct-ast/source/Intern.h.ct	H2	1
 selfhost/ct-ast/source/Intern.h.ct	H3	6
-selfhost/ct-ast/source/Intern.h.ct	H4	3
+selfhost/ct-ast/source/Intern.h.ct	H4	2
 selfhost/ct-ast/source/Sh.h.ct	H2	1
 selfhost/ct-ast/source/Sh.h.ct	H3	1
-selfhost/ct-ast/source/Sh.h.ct	H4	2
 selfhost/ct-ast/source/SourceFile.h.ct	H4	1
 selfhost/ct-ast/symbols/Limits.h.ct	H2	1
 selfhost/ct-ast/symbols/Symbols.h.ct	H3	8
-selfhost/ct-ast/symbols/Symbols.h.ct	H4	6
+selfhost/ct-ast/symbols/Symbols.h.ct	H4	3
 selfhost/ct-ast/symbols/Symbols.h.ct	H5	9
 selfhost/ct-ast/symbols/SymbolsTypeText.h.ct	H2	1
-selfhost/ct-ast/symbols/SymbolsTypeText.h.ct	H4	1
 selfhost/ct-ast/symbols/SymbolsTypeText.h.ct	H5	16
 selfhost/ct-ast/tir/TBuilder.h.ct	H3	2
 selfhost/ct-ast/tir/TBuilder.h.ct	H5	3

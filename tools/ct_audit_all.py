@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S1a: one full-tree audit document, schema ct-audit/v1 (draft).
+"""S1: one full-tree audit document, schema ct-audit/v1 (final wrapper).
 
 This is the CLI shell around the compiler path: it finds every `.ct` / `.h.ct`
 unit under `selfhost/ct-ast` (not the `.m.ct` mapping units), passes them all to
@@ -14,8 +14,8 @@ judgement; `coverage.missing` loses `features` once the rule table supplies it.
 
 The separate `--emit-model-all` input list is needed because the compiler only
 records the units loaded by a build; the 4 orphan `.h.ct` files are therefore
-passed as extra roots.  Performance is the S1a baseline (~48s on the project
-tree), not the D-069 <5s target yet.
+passed as extra roots.  Performance is measured in docs/planning/s1-facts-report.md (cold ~52s,
+warm cache ~1.8s); the cold path is still above the D-069 <5s target.
 
 Usage:
     tools/ct_audit_all.py [--json] [--root DIR] [--ct CT]

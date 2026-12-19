@@ -4,13 +4,14 @@
 Rules implemented here (D-075 S2, feature-audit-rules H2/H3/H4/H5/H7):
   H2  empty shell struct (`int unused;` or no fields and no methods)
   H3  mutable file-scope global
-  H4  manual malloc/calloc/realloc + free in one function
+  H4  manual malloc/calloc/realloc + free of the same local variable
   H5  new goto
   H7  new `ct-free: pure|factory` label
 H1 (type ownership) and H6 (C boundary) stay in the existing
 type_level_check / c-boundary gates; source_audit does not duplicate them.
 
-The scanner is pure over facts (no regex over source).  `--diff <base>` limits
+The scanner reads ct-audit facts; H4 additionally reads the statement text at a
+call line to match the same local variable (D-076), never a second parser.  `--diff <base>` limits
 findings to added lines; `--selftest` exercises positive/negative fixtures.
 The S5 gate integration is intentionally not part of S2.
 
@@ -31,6 +32,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 DEFAULT_BASELINE = os.path.join(HERE, "source-audit-baseline.tsv")
 ALLOC = {"malloc", "calloc", "realloc"}
 GOTO_EXEMPT = ("state_machine", "generated")
+H4_EXEMPT = ("allocator", "ffi", "generated", "test")
+H2_EXEMPT = ("opaque",)
+_SRC = {}
 H_DESC = {
     "H2": "empty shell struct; give it a method or remove it",
     "H3": "mutable file-scope global; use a type-owned state or an explicit exception",
@@ -48,10 +52,73 @@ def _annotations(fn):
     return [str(a) for a in (fn.get("annotations") or [])]
 
 
-def _global_annotations(unit, g):
-    # globals do not carry annotations in ct-audit/v1; allow a source-tagged
-    # opt-out only via a future fact field, never by guessing a name.
-    return []
+def _categories(annotations):
+    out = set()
+    for a in annotations:
+        m = re.search(r"ct-free:\s*([A-Za-z_]+)", a)
+        if m:
+            out.add(m.group(1))
+    return out
+
+
+def _source_lines(path):
+    if path not in _SRC:
+        try:
+            with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+                _SRC[path] = f.read().splitlines()
+        except OSError:
+            _SRC[path] = []
+    return _SRC[path]
+
+
+def _source_line(path, line):
+    lines = _source_lines(path)
+    return lines[line - 1] if 0 < line <= len(lines) else ""
+
+
+def _allowed(path, line, rule):
+    """A source comment `ct-audit: allow Hn -- reason` / `ct-audit: opaque`."""
+    lines = _source_lines(path)
+    for i in range(max(0, line - 3), min(len(lines), line)):
+        text = lines[i]
+        if re.search(r"ct-audit:\s*allow\s+%s\b" % re.escape(rule), text):
+            return True
+        if rule == "H2" and re.search(r"ct-audit:\s*opaque\b", text):
+            return True
+    return False
+
+
+def _path_exempt(path, rule):
+    parts = set(path.split("/"))
+    if rule == "H3" and parts & {"generated", "abi", "entry"}:
+        return True
+    return False
+
+
+def _h4_vars(unit, fn):
+    """(allocated target names, free base names) for one function, from source.
+
+    The AST gives the call/body spans; the variable name is read from the
+    statement text at the call line.  Only a local name in the function's
+    declared locals is considered, matching D-076's "same local variable".
+    """
+    locals_ = {l.get("name") for l in (fn.get("locals") or []) if l.get("name")}
+    alloc, frees = set(), set()
+    for n in unit.get("nodes", []):
+        if n.get("kind") != "call" or not _in_body(n, fn):
+            continue
+        callee = (n.get("fields") or {}).get("callee")
+        path = n.get("file") or unit.get("path", "")
+        text = _source_line(path, _line(n))
+        if callee in ALLOC:
+            for name in locals_:
+                if re.search(r"\b%s\s*=(?!=)" % re.escape(name), text):
+                    alloc.add(name)
+        elif callee == "free":
+            for name in locals_:
+                if re.search(r"\bfree\s*\(\s*%s\b" % re.escape(name), text):
+                    frees.add(name)
+    return alloc & frees
 
 
 def findings(facts):
@@ -63,34 +130,40 @@ def findings(facts):
             methods = t.get("methods") or []
             if t.get("kind") == "struct":
                 names = [f.get("name") for f in fields]
-                if (not names and not methods) or (names == ["unused"]):
+                if ((not names and not methods) or (names == ["unused"])) \
+                        and not _allowed(path, _line(t), "H2"):
                     out.append({"rule": "H2", "path": path,
                                 "line": _line(t), "name": t.get("name", ""),
                                 "message": H_DESC["H2"]})
         for g in unit.get("globals", []):
-            if g.get("mutable"):
+            if g.get("mutable") and not _path_exempt(path, "H3") \
+                    and not _allowed(path, _line(g), "H3"):
                 out.append({"rule": "H3", "path": path,
                             "line": _line(g), "name": g.get("name", ""),
                             "message": H_DESC["H3"]})
         for fn in unit.get("functions", []):
-            node_calls = [n for n in unit.get("nodes", [])
-                          if n.get("kind") == "call"
-                          and _in_body(n, fn)]
-            alloc = [n for n in node_calls
-                     if (n.get("fields") or {}).get("callee") in ALLOC]
-            frees = [n for n in node_calls
-                     if (n.get("fields") or {}).get("callee") == "free"]
-            if alloc and frees:
-                n = frees[0]
-                out.append({"rule": "H4", "path": n.get("file") or path,
-                            "line": _line(n), "name": fn.get("name", ""),
-                            "message": H_DESC["H4"]})
+            if _categories(_annotations(fn)) & set(H4_EXEMPT):
+                continue
+            common = _h4_vars(unit, fn)
+            if common:
+                for n in unit.get("nodes", []):
+                    if n.get("kind") != "call" or n.get("fields", {}).get("callee") != "free":
+                        continue
+                    if not _in_body(n, fn):
+                        continue
+                    text = _source_line(n.get("file") or path, _line(n))
+                    if not any(re.search(r"\bfree\s*\(\s*%s\b" % re.escape(name), text)
+                               for name in common):
+                        continue
+                    out.append({"rule": "H4", "path": n.get("file") or path,
+                                "line": _line(n), "name": fn.get("name", ""),
+                                "message": H_DESC["H4"]})
+                    break
         for n in unit.get("nodes", []):
             if n.get("kind") != "goto":
                 continue
             fn = _enclosing_fn(n, unit.get("functions", []))
-            ann = " ".join(_annotations(fn)) if fn else ""
-            if any(tag in ann for tag in GOTO_EXEMPT):
+            if fn and (_categories(_annotations(fn)) & set(GOTO_EXEMPT)):
                 continue
             out.append({"rule": "H5", "path": n.get("file") or path,
                         "line": _line(n),
@@ -208,35 +281,49 @@ def baseline_failures(rows, baseline):
 
 
 def selftest():
+    fixture = "test/audit/source_audit/h4_fixture.h.ct"
     def unit():
-        return {"path": "selfhost/ct-ast/demo.h.ct", "schema": "ct-audit/v1",
+        return {"path": fixture, "schema": "ct-audit/v1",
                 "types": [], "globals": [], "functions": [], "nodes": []}
-    facts = {"schema": "ct-audit/v1", "units": [unit()]}
+    facts = {"schema": "ct-audit/v1", "units": [unit(),
+        {"path": "selfhost/ct-ast/demo.h.ct", "schema": "ct-audit/v1",
+         "types": [], "functions": [], "nodes": [],
+         "globals": [{"name": "g_bad", "line": 2, "mutable": True}]}]}
     u = facts["units"][0]
     u["types"].append({"kind": "struct", "name": "Empty", "line": 1,
                        "fields": [{"name": "unused"}], "methods": []})
-    u["globals"].append({"name": "g_bad", "line": 2, "mutable": True})
-    u["functions"].append({"name": "f", "file": "selfhost/ct-ast/demo.h.ct",
-                           "line": 3, "annotations": [],
-                           "body_span": {"start_line": 3, "end_line": 10}})
+    u["functions"].append({"name": "positive", "file": fixture, "line": 2,
+                           "locals": [{"name": "p"}], "annotations": [],
+                           "body_span": {"start_line": 2, "end_line": 5}})
     u["nodes"] = [
-        {"kind": "call", "file": "selfhost/ct-ast/demo.h.ct", "line": 4,
+        {"kind": "call", "file": fixture, "line": 3,
          "fields": {"callee": "malloc"}},
-        {"kind": "call", "file": "selfhost/ct-ast/demo.h.ct", "line": 5,
+        {"kind": "call", "file": fixture, "line": 4,
          "fields": {"callee": "free"}},
-        {"kind": "goto", "file": "selfhost/ct-ast/demo.h.ct", "line": 6},
+        {"kind": "goto", "file": fixture, "line": 5},
     ]
     u["functions"][0]["annotations"] = ["ct-free: pure -- old helper"]
     got = sorted((x["rule"], x["line"]) for x in findings(facts))
-    assert got == [("H2", 1), ("H3", 2), ("H4", 5), ("H5", 6), ("H7", 3)], got
+    assert got == [("H2", 1), ("H3", 2), ("H4", 4), ("H5", 5), ("H7", 2)], got
     # Negative: an allowed state machine goto and a normal struct stay silent.
     facts["units"][0]["functions"][0]["annotations"] = ["ct-free: state_machine -- parser"]
-    facts["units"][0]["nodes"][2]["line"] = 6
     facts["units"][0]["types"] = [{"kind": "struct", "name": "Ok",
                                     "line": 1, "fields": [{"name": "x"}],
                                     "methods": []}]
-    facts["units"][0]["globals"] = []
+    facts["units"][1]["globals"] = []
     facts["units"][0]["nodes"] = [facts["units"][0]["nodes"][2]]
+    assert findings(facts) == []
+    # Negative H4: same function, alloc p + free(rows) -- not the same variable.
+    facts["units"][0]["functions"] = [{
+        "name": "negative", "file": fixture, "line": 7,
+        "locals": [{"name": "p"}], "annotations": [],
+        "body_span": {"start_line": 6, "end_line": 10}}]
+    facts["units"][0]["nodes"] = [
+        {"kind": "call", "file": fixture, "line": 7,
+         "fields": {"callee": "malloc"}},
+        {"kind": "call", "file": fixture, "line": 9,
+         "fields": {"callee": "free"}},
+    ]
     assert findings(facts) == []
     print("source_audit: selftest OK (H2/H3/H4/H5/H7 positive + negative)")
     return 0

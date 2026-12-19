@@ -66,5 +66,65 @@ else
     ok "missing facts rejected"
 fi
 
+# H4 negative: same function, different variables (row_set pattern) must be silent.
+cat >"$work/h4diff.json" <<'JSON'
+{"schema":"ct-audit/v1","units":[{"path":"test/audit/source_audit/h4_fixture.h.ct",
+ "types":[],"globals":[],
+ "functions":[{"name":"negative","file":"test/audit/source_audit/h4_fixture.h.ct","line":7,
+   "locals":[{"name":"p"}],"annotations":[],
+   "body_span":{"start_line":6,"end_line":10}}],
+ "nodes":[{"kind":"call","file":"test/audit/source_audit/h4_fixture.h.ct","line":7,"fields":{"callee":"malloc"}},
+          {"kind":"call","file":"test/audit/source_audit/h4_fixture.h.ct","line":9,"fields":{"callee":"free"}}]}]}
+JSON
+if python3 "$tool" --facts "$work/h4diff.json" >"$work/h4diff.out" 2>"$work/h4diff.err"; then
+    ok "H4 negative: alloc p + free other variable is silent"
+else
+    bad "H4 false positive: $(cat "$work/h4diff.err")"
+fi
+
+# H4 exception category ffi must be silent.
+cat >"$work/h4ffi.json" <<'JSON'
+{"schema":"ct-audit/v1","units":[{"path":"test/audit/source_audit/h4_fixture.h.ct",
+ "types":[],"globals":[],
+ "functions":[{"name":"positive","file":"test/audit/source_audit/h4_fixture.h.ct","line":2,
+   "locals":[{"name":"p"}],"annotations":["ct-free: ffi -- shim"],
+   "body_span":{"start_line":2,"end_line":5}}],
+ "nodes":[{"kind":"call","file":"test/audit/source_audit/h4_fixture.h.ct","line":3,"fields":{"callee":"malloc"}},
+          {"kind":"call","file":"test/audit/source_audit/h4_fixture.h.ct","line":4,"fields":{"callee":"free"}}]}]}
+JSON
+if python3 "$tool" --facts "$work/h4ffi.json" >"$work/h4ffi.out" 2>"$work/h4ffi.err"; then
+    ok "H4 negative: ffi exception is silent"
+else
+    bad "H4 exception: $(cat "$work/h4ffi.err")"
+fi
+
+# H2 opaque and H3 allow annotations are silent.
+cat >"$work/allow.json" <<'JSON'
+{"schema":"ct-audit/v1","units":[{"path":"test/audit/source_audit/allow_fixture.h.ct",
+ "types":[{"kind":"struct","name":"Opaque","line":2,"fields":[{"name":"unused"}],"methods":[]}],
+ "globals":[{"name":"g_ok","line":4,"mutable":true}],
+ "functions":[],"nodes":[]}]}
+JSON
+if python3 "$tool" --facts "$work/allow.json" >"$work/allow.out" 2>"$work/allow.err"; then
+    ok "H2/H3 negative: opaque/allow annotations are silent"
+else
+    bad "H2/H3 exception: $(cat "$work/allow.err")"
+fi
+
+# H5 category parsing: 'state_machine' in the reason must not exempt a pure label.
+cat >"$work/h5cat.json" <<'JSON'
+{"schema":"ct-audit/v1","units":[{"path":"test/audit/source_audit/h4_fixture.h.ct",
+ "types":[],"globals":[],
+ "functions":[{"name":"pure_fn","file":"test/audit/source_audit/h4_fixture.h.ct","line":2,
+   "annotations":["ct-free: pure -- mentions state_machine in reason"],
+   "body_span":{"start_line":2,"end_line":5}}],
+ "nodes":[{"kind":"goto","file":"test/audit/source_audit/h4_fixture.h.ct","line":5}]}]}
+JSON
+if python3 "$tool" --facts "$work/h5cat.json" >"$work/h5cat.out" 2>"$work/h5cat.err"; then
+    bad "H5 reason-only category was accepted"
+else
+    grep -q 'H5/' "$work/h5cat.err" && ok "H5 negative: reason text does not exempt" || bad "H5 category parse"
+fi
+
 echo "source_audit: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
