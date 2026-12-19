@@ -46,7 +46,7 @@
   `field`（2286 个，结构体字段声明）、`assignment`
   （17550/17558 个；剩余 8 个跨行/复杂形态待扩展）、`call`（8533/8533 个，
   含函数指针调用 `(*...)(...)`）、`subscript`（9387/9387 个）与
-  `cast`（3516/3519 个；3 个跨行/边缘形态待扩展）；`field` 节点已从
+  `cast`（3518/3519 个；1 个边缘形态待扩展）；`field` 节点已从
   types[].fields 回填 `type`/`fields.name`，`call` 节点已填 `fields.callee`，
   其余节点 `type` 为 null、`fields` 为空对象；
 - `features`：D-46 路线 C 的审计层规则匹配（`tools/audit_feature_rules.tsv`

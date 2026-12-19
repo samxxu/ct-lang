@@ -138,7 +138,7 @@ assert sum(1 for u in d["units"] for n in u["nodes"]
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "subscript" and n.get("span")) == 9387
 assert sum(1 for u in d["units"] for n in u["nodes"]
-           if n.get("kind") == "cast" and n.get("span")) > 3510
+           if n.get("kind") == "cast" and n.get("span")) > 3515
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "call"
            and n.get("fields", {}).get("callee")) > 8500

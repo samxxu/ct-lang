@@ -210,12 +210,16 @@ def apply(data, root):
             if not candidates:
                 continue
             s = lines[cast_line - 1]
+            valid = []
+            for m in candidates:
+                e = _operand_end(lines, cast_line - 1, m.end())
+                if e is not None:
+                    valid.append((m, e))
+            if not valid:
+                continue
             k = used.get(cast_line, 0)
             used[cast_line] = k + 1
-            m = candidates[min(k, len(candidates) - 1)]
-            end = _operand_end(lines, cast_line - 1, m.end())
-            if end is None:
-                continue
+            m, end = valid[min(k, len(valid) - 1)]
             node["span"] = {
                 "file": unit.get("path"),
                 "line": cast_line,
