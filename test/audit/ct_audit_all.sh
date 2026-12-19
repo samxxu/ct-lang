@@ -122,6 +122,12 @@ assert all(isinstance(n.get("span"), dict)
            if n.get("kind") in ("return", "goto"))
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") in ("return", "goto")) > 10000
+assert all(isinstance(n.get("span"), dict)
+           for u in d["units"] for n in u["nodes"]
+           if n.get("kind") in ("if", "while", "switch", "match"))
+assert sum(1 for u in d["units"] for n in u["nodes"]
+           if n.get("kind") in ("if", "while", "for", "switch", "match")
+           and n.get("span")) >= 19000
 methods = [f for u in d["units"] for f in u["functions"] if f.get("kind") == "method"]
 assert methods, "no method functions"
 assert any(m.get("target") and m.get("name") for m in methods), methods[:2]
