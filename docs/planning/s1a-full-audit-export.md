@@ -59,7 +59,7 @@
 
 - 单传 `main.ct`：**127** 个已加载单元（不包含 4 个未被 main 导入的 `.h.ct`）；
 - `tools/ct_audit_all.py --json`：**131/131 单元**，**713 types（含 181 trait）、
-  3131 functions、6395 params、73719 nodes、1019 calls、12237 locals**；
+  3131 functions、6395 params、73765 nodes、1019 calls、12244 locals**；
   4 个孤立单元（NodeRef、Limits、SourceFile、LineIndex）也在内；
 - 为什么不能把 131 个都当根：导入单元会被重复解析（`duplicate struct 'LexerNs'`）；
   包装器只传 main + 未被导入的根（NodeRef、SourceFile、Limits），LineIndex 由
@@ -99,11 +99,12 @@
 ## 回归
 
 - `sh test/audit/ct_audit.sh <ct>`：3/3（普通 `--emit-model` 行为不变）；
-- `sh test/audit/ct_audit_all.sh <ct>`：10/10（draft schema、缺输入不写半截、
+- `sh test/audit/ct_audit_all.sh <ct>`：11/11（draft schema、缺输入不写半截、
   包装器 131/131 单元覆盖、空源根不输出、feature 规则/锚点、节点 kind、
   S1b 字段负例、泛型实例 `Opt_int`/`Iter_int` 导出）；
 - `check-seed`：128 .c + 130 .h，两轮逐字节；
 - AST goldens 33/33、emit goldens 4/4、codegen quality OK。
+- LANG-67 后节点计数重钉：`call 8534` / `subscript 9396`，提交 `cf01f2a55`；当前夹具 11/11。
 
 ## 验证（2026-12-18，实现提交 `64f6fd103`）
 
