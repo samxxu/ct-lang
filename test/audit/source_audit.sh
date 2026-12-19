@@ -1,0 +1,63 @@
+#!/bin/sh
+# S2: source_audit.py H2/H3/H4/H5/H7 over synthetic ct-audit/v1 facts.
+# The selftest covers one positive + negative fixture per H rule; this script
+# also checks the CLI finding/exit and diff-only filtering.
+set -u
+root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
+tool="$root/tools/gates/source_audit.py"
+work=$(mktemp -d "${TMPDIR:-/tmp}/sourceaudit.XXXXXX") || exit 1
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+pass=0; fail=0
+ok()  { pass=$((pass+1)); echo "ok   $1"; }
+bad() { fail=$((fail+1)); echo "FAIL source_audit: $1" >&2; }
+
+if python3 "$tool" --selftest >"$work/self.log" 2>&1; then ok "selftest H2/H3/H4/H5/H7"; else bad "selftest: $(tail -2 "$work/self.log")"; fi
+
+cat >"$work/facts.json" <<'JSON'
+{"schema":"ct-audit/v1","units":[{"path":"selfhost/ct-ast/demo.h.ct",
+ "types":[{"kind":"struct","name":"Empty","line":1,"fields":[{"name":"unused"}],"methods":[]}],
+ "globals":[{"name":"g_bad","line":2,"mutable":true}],
+ "functions":[{"name":"f","file":"selfhost/ct-ast/demo.h.ct","line":3,
+   "annotations":["ct-free: pure -- fixture"],
+   "body_span":{"start_line":3,"end_line":10}}],
+ "nodes":[{"kind":"call","file":"selfhost/ct-ast/demo.h.ct","line":4,"fields":{"callee":"malloc"}},
+           {"kind":"call","file":"selfhost/ct-ast/demo.h.ct","line":5,"fields":{"callee":"free"}},
+           {"kind":"goto","file":"selfhost/ct-ast/demo.h.ct","line":6}]}]}
+JSON
+if python3 "$tool" --facts "$work/facts.json" >"$work/out" 2>"$work/err"; then
+    bad "H fixtures were accepted"
+elif grep -q 'H2\|H3\|H4\|H5\|H7' "$work/err"; then
+    ok "H2/H3/H4/H5/H7 findings"
+else
+    bad "findings missing: $(cat "$work/err")"
+fi
+
+cat >"$work/clean.json" <<'JSON'
+{"schema":"ct-audit/v1","units":[{"path":"selfhost/ct-ast/demo.h.ct",
+ "types":[{"kind":"struct","name":"Ok","line":1,"fields":[{"name":"x"}],"methods":[]}],
+ "globals":[],
+ "functions":[{"name":"f","file":"selfhost/ct-ast/demo.h.ct","line":3,
+   "annotations":["ct-free: state_machine -- parser"],
+   "body_span":{"start_line":3,"end_line":10}}],
+ "nodes":[{"kind":"goto","file":"selfhost/ct-ast/demo.h.ct","line":6}]}]}
+JSON
+if python3 "$tool" --facts "$work/clean.json" >"$work/clean.out" 2>"$work/clean.err"; then
+    ok "clean fixture"
+else
+    bad "clean fixture: $(cat "$work/clean.err")"
+fi
+
+if python3 "$tool" --facts "$work/facts.json" --diff HEAD >"$work/diff.out" 2>"$work/diff.err"; then
+    ok "diff filters unchanged fixture paths"
+else
+    bad "diff fixture: $(cat "$work/diff.err")"
+fi
+
+if python3 "$tool" --facts "$work/no-such.json" >"$work/missing.out" 2>"$work/missing.err"; then
+    bad "missing facts were accepted"
+else
+    ok "missing facts rejected"
+fi
+
+echo "source_audit: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]

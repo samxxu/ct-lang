@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""source_audit.py — SOURCE-AUDIT S2 H rules over the ct-audit/v1 facts.
+
+Rules implemented here (D-075 S2, feature-audit-rules H2/H3/H4/H5/H7):
+  H2  empty shell struct (`int unused;` or no fields and no methods)
+  H3  mutable file-scope global
+  H4  manual malloc/calloc/realloc + free in one function
+  H5  new goto
+  H7  new `ct-free: pure|factory` label
+H1 (type ownership) and H6 (C boundary) stay in the existing
+type_level_check / c-boundary gates; source_audit does not duplicate them.
+
+The scanner is pure over facts (no regex over source).  `--diff <base>` limits
+findings to added lines; `--selftest` exercises positive/negative fixtures.
+The S5 gate integration is intentionally not part of S2.
+
+Usage:
+  python3 tools/gates/source_audit.py --facts audit.json [--diff BASE]
+  python3 tools/gates/source_audit.py --selftest
+Exit: 0 no H finding, 1 H finding, 2 usage/environment.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+DEFAULT_BASELINE = os.path.join(HERE, "source-audit-baseline.tsv")
+ALLOC = {"malloc", "calloc", "realloc"}
+GOTO_EXEMPT = ("state_machine", "generated")
+H_DESC = {
+    "H2": "empty shell struct; give it a method or remove it",
+    "H3": "mutable file-scope global; use a type-owned state or an explicit exception",
+    "H4": "manual malloc/calloc/realloc + free in one function; use own/Arena",
+    "H5": "new goto; use defer/errdefer or a state machine exception",
+    "H7": "new ct-free: pure/factory label; use a real type/method or an allowed category",
+}
+
+
+def _line(node, key="line"):
+    return int(node.get(key) or 0)
+
+
+def _annotations(fn):
+    return [str(a) for a in (fn.get("annotations") or [])]
+
+
+def _global_annotations(unit, g):
+    # globals do not carry annotations in ct-audit/v1; allow a source-tagged
+    # opt-out only via a future fact field, never by guessing a name.
+    return []
+
+
+def findings(facts):
+    out = []
+    for unit in facts.get("units", []):
+        path = unit.get("path", "")
+        for t in unit.get("types", []):
+            fields = t.get("fields") or []
+            methods = t.get("methods") or []
+            if t.get("kind") == "struct":
+                names = [f.get("name") for f in fields]
+                if (not names and not methods) or (names == ["unused"]):
+                    out.append({"rule": "H2", "path": path,
+                                "line": _line(t), "name": t.get("name", ""),
+                                "message": H_DESC["H2"]})
+        for g in unit.get("globals", []):
+            if g.get("mutable"):
+                out.append({"rule": "H3", "path": path,
+                            "line": _line(g), "name": g.get("name", ""),
+                            "message": H_DESC["H3"]})
+        for fn in unit.get("functions", []):
+            node_calls = [n for n in unit.get("nodes", [])
+                          if n.get("kind") == "call"
+                          and _in_body(n, fn)]
+            alloc = [n for n in node_calls
+                     if (n.get("fields") or {}).get("callee") in ALLOC]
+            frees = [n for n in node_calls
+                     if (n.get("fields") or {}).get("callee") == "free"]
+            if alloc and frees:
+                n = frees[0]
+                out.append({"rule": "H4", "path": n.get("file") or path,
+                            "line": _line(n), "name": fn.get("name", ""),
+                            "message": H_DESC["H4"]})
+        for n in unit.get("nodes", []):
+            if n.get("kind") != "goto":
+                continue
+            fn = _enclosing_fn(n, unit.get("functions", []))
+            ann = " ".join(_annotations(fn)) if fn else ""
+            if any(tag in ann for tag in GOTO_EXEMPT):
+                continue
+            out.append({"rule": "H5", "path": n.get("file") or path,
+                        "line": _line(n),
+                        "name": fn.get("name", "") if fn else "",
+                        "message": H_DESC["H5"]})
+        for fn in unit.get("functions", []):
+            for a in _annotations(fn):
+                m = re.search(r"ct-free:\s*(pure|factory)\b", a)
+                if m:
+                    out.append({"rule": "H7", "path": fn.get("file") or path,
+                                "line": _line(fn), "name": fn.get("name", ""),
+                                "message": H_DESC["H7"]})
+    return out
+
+
+def _in_body(node, fn):
+    b = fn.get("body_span")
+    if not b:
+        return False
+    return (int(b["start_line"]) <= _line(node)
+            <= int(b["end_line"]))
+
+
+def _enclosing_fn(node, functions):
+    for fn in functions:
+        if _in_body(node, fn):
+            return fn
+    return None
+
+
+def changed_lines(base):
+    """path -> set(added physical lines), from `git diff base..HEAD` (or worktree)."""
+    base = base or "HEAD"
+    try:
+        p = subprocess.run(["git", "-C", ROOT, "diff", "--unified=0", base, "--",
+                            "selfhost/ct-ast"],
+                           capture_output=True, text=True)
+    except OSError:
+        return None
+    if p.returncode != 0:
+        return None
+    current = None
+    new_line = 0
+    out = {}
+    for line in p.stdout.splitlines():
+        if line.startswith("+++ b/"):
+            current = line[6:]
+            out.setdefault(current, set())
+        elif line.startswith("@@") and current:
+            m = re.search(r"\+(\d+)(?:,(\d+))?", line)
+            if m:
+                new_line = int(m.group(1)) - 1
+        elif current and line.startswith("+") and not line.startswith("+++"):
+            new_line += 1
+            out[current].add(new_line)
+    return out
+
+
+def in_diff(finding, changed):
+    if changed is None:
+        return True
+    lines = changed.get(finding["path"])
+    if not lines:
+        return False
+    return finding["line"] in lines
+
+
+def load_facts(path):
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    if data.get("schema") != "ct-audit/v1" or not isinstance(data.get("units"), list):
+        raise ValueError("not a ct-audit/v1 document")
+    return data
+
+
+def _counts(rows):
+    out = {}
+    for f in rows:
+        key = (f["path"], f["rule"])
+        out[key] = out.get(key, 0) + 1
+    return out
+
+
+def load_baseline(path):
+    counts = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if not line or line.startswith("#"):
+                continue
+            p = line.split("\t")
+            if len(p) != 3 or not p[2].isdigit():
+                raise ValueError("%s: expected path<TAB>rule<TAB>count" % path)
+            counts[(p[0], p[1])] = int(p[2])
+    return counts
+
+
+def write_baseline(path, rows):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    counts = _counts(rows)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("# source-audit baseline (D-071: path<TAB>rule<TAB>count)\n")
+        for (p, rule), n in sorted(counts.items()):
+            f.write("%s\t%s\t%d\n" % (p, rule, n))
+
+
+def baseline_failures(rows, baseline):
+    counts = _counts(rows)
+    bad = []
+    for key, n in counts.items():
+        pin = baseline.get(key, 0)
+        if n > pin:
+            bad.append((key[0], key[1], pin, n))
+    return bad
+
+
+def selftest():
+    def unit():
+        return {"path": "selfhost/ct-ast/demo.h.ct", "schema": "ct-audit/v1",
+                "types": [], "globals": [], "functions": [], "nodes": []}
+    facts = {"schema": "ct-audit/v1", "units": [unit()]}
+    u = facts["units"][0]
+    u["types"].append({"kind": "struct", "name": "Empty", "line": 1,
+                       "fields": [{"name": "unused"}], "methods": []})
+    u["globals"].append({"name": "g_bad", "line": 2, "mutable": True})
+    u["functions"].append({"name": "f", "file": "selfhost/ct-ast/demo.h.ct",
+                           "line": 3, "annotations": [],
+                           "body_span": {"start_line": 3, "end_line": 10}})
+    u["nodes"] = [
+        {"kind": "call", "file": "selfhost/ct-ast/demo.h.ct", "line": 4,
+         "fields": {"callee": "malloc"}},
+        {"kind": "call", "file": "selfhost/ct-ast/demo.h.ct", "line": 5,
+         "fields": {"callee": "free"}},
+        {"kind": "goto", "file": "selfhost/ct-ast/demo.h.ct", "line": 6},
+    ]
+    u["functions"][0]["annotations"] = ["ct-free: pure -- old helper"]
+    got = sorted((x["rule"], x["line"]) for x in findings(facts))
+    assert got == [("H2", 1), ("H3", 2), ("H4", 5), ("H5", 6), ("H7", 3)], got
+    # Negative: an allowed state machine goto and a normal struct stay silent.
+    facts["units"][0]["functions"][0]["annotations"] = ["ct-free: state_machine -- parser"]
+    facts["units"][0]["nodes"][2]["line"] = 6
+    facts["units"][0]["types"] = [{"kind": "struct", "name": "Ok",
+                                    "line": 1, "fields": [{"name": "x"}],
+                                    "methods": []}]
+    facts["units"][0]["globals"] = []
+    facts["units"][0]["nodes"] = [facts["units"][0]["nodes"][2]]
+    assert findings(facts) == []
+    print("source_audit: selftest OK (H2/H3/H4/H5/H7 positive + negative)")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--facts")
+    ap.add_argument("--diff", nargs="?", const="HEAD")
+    ap.add_argument("--baseline", default=DEFAULT_BASELINE)
+    ap.add_argument("--write-baseline", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    if not args.facts:
+        print("source_audit: --facts or --selftest is required", file=sys.stderr)
+        return 2
+    try:
+        data = load_facts(args.facts)
+    except (OSError, ValueError) as exc:
+        print("source_audit: %s" % exc, file=sys.stderr)
+        return 2
+    rows = findings(data)
+    if args.write_baseline:
+        write_baseline(args.baseline, rows)
+        print("source_audit: wrote %s (%d finding(s))" %
+              (args.baseline, len(rows)))
+        return 0
+    changed = None
+    if args.diff is not None:
+        changed = changed_lines(args.diff)
+        if changed is None:
+            print("source_audit: cannot read git diff", file=sys.stderr)
+            return 2
+        rows = [f for f in rows if in_diff(f, changed)]
+        failures = rows
+    else:
+        try:
+            base = load_baseline(args.baseline)
+        except (OSError, ValueError) as exc:
+            print("source_audit: %s" % exc, file=sys.stderr)
+            return 2
+        failures = baseline_failures(rows, base)
+    for f in rows:
+        print("%s/%s %s:%d: %s (%s)" % (f["rule"], f["name"], f["path"],
+                                        f["line"], f["message"], f["name"]),
+              file=sys.stderr)
+    for path, rule, pin, n in failures:
+        print("source_audit: %s/%s %d > baseline %d" % (path, rule, n, pin),
+              file=sys.stderr)
+    print("source_audit: %d H finding(s), %d over baseline" %
+          (len(rows), len(failures)))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
