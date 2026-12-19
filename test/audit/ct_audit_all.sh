@@ -204,6 +204,11 @@ assert all(isinstance(p.get("span"), dict)
 assert all(p.get("name")
            for u in d["units"] for f in u["functions"]
            for p in f.get("params", []))
+assert all(isinstance(l.get("own"), bool)
+           for u in d["units"] for l in u.get("locals", []))
+assert all(isinstance(l.get("own"), bool)
+           for u in d["units"] for f in u["functions"]
+           for l in f.get("locals", []))
 assert all(isinstance(c.get("span"), dict)
            for u in d["units"] for c in u.get("calls", []))
 assert all(isinstance(c.get("args"), list)

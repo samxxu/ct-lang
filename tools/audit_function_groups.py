@@ -111,6 +111,8 @@ def apply(data):
             if owner is not None:
                 out = {"name": local.get("name"), "type": local.get("type"),
                        "line": local.get("line")}
+                if "own" in local:
+                    out["own"] = local["own"]
                 for k in ("dims", "static"):
                     if k in local:
                         out[k] = local[k]

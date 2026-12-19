@@ -30,7 +30,7 @@
 - `globals`：文件作用域 `N_GLOBAL`（name/type/visibility/mutable/line/dims/span）；
 - `calls`：单元的调用片段（caller/callee/line/args/span；来自 Unit 的 call 区间）；
   函数级 `calls[]` 另见 functions（同样带 span）；
-- `locals`：单元内 `N_DECL` 局部声明（name/type/line/dims/static）；函数级
+- `locals`：单元内 `N_DECL` 局部声明（name/type/line/dims/static/own）；函数级
   `locals[]` 由 `audit_function_groups.py` 按行区间归组后另见 functions；
 - `types`：struct / union / enum（字段名、类型、可见性、`loc.file/line/col`、`span`；
   另有 `qualified` = `ns::Type`）+ trait 声明（`visibility`、`line`、
@@ -77,7 +77,7 @@
   + trait/ADT 泛型实例（`tmpl >= 0`）+ inherent 方法（types[].methods[] 中
   kind=method，来自 impl 方法）；interface 类别未单独导出；
 - `functions` 已含自由函数与 impl 方法，并已按函数归组 `calls`（callee/line）、
-  `locals`（name/type/line/dims/static）、`kind`（free/method，static/entry
+  `locals`（name/type/line/dims/static/own）、`kind`（free/method，static/entry
   未细分）、`has_goto`、`return_type`（返回类型）、`returns[]`（return 节点
   行号列表，13147 个）、`annotations[]`（源码注释里的 `ct-free:` /
   `ct-audit:` 原样截取，129 个函数）、`qualified`（ns::name / Type::method）、
