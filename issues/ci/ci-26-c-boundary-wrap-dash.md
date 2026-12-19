@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | test / CI |
 | 严重度 | **P1**（ubuntu-clang-smoke 的 p86/errors + sh181 guard 红） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **12-18 立即**（D-44，优先于 S1b 续批） |
 | 锚点 | `78643a610`，2026-12-18 |
 | 来源 | D-44（CI 日志归因） |
@@ -85,3 +85,9 @@ check-docs.py 同款正则动态计数并断言两侧一致。本地 `check-inst
 
 同一 run `50235653423` 三 job 全绿；dash 与 installer acceptance 两尾巴均闭合。
 status 保持 `open`，待 REV 复核转 verified。
+
+## 机械验收自翻（D-48 B，DEV，2026-12-19）
+
+D-48 B 机械验收条件（门禁绿 + 证据全在卡/commit、无口径判断）满足：dash
+容器 wrapper / p86 / sh181 绿证已在卡内；run `50235653423` 三 job 全绿，
+最新 run `50435288881` 三 job 全绿。状态由 open 翻 verified，待 REV 周抽检。

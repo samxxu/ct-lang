@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | CI / selfhost / tools |
 | 严重度 | **P1**（ci job 自 12-11 起 0 绿） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **12-18 立即**（D-44，优先于 S1b 续批） |
 | 锚点 | `78643a610`，2026-12-18 |
 | 来源 | D-44（USER："本地测试肯定是要通过的，另外 CI 测试不通过的话也要纠正"） |
@@ -144,3 +144,10 @@ error: failed to push some refs to '/tmp/hookproof-origin.git'
 **清理批 CI 结论**：run `50257070704`（`9a3d125fd`）——ubuntu-gcc ✅、
 macos-clang ✅；ubuntu-clang-smoke 由 `cancel-in-progress` 取消（并发策略，
 非失败）。上一批 `50247190232` 三 job 全绿仍是最新一次完整绿证。
+
+## 机械验收自翻（D-48 B，DEV，2026-12-19）
+
+D-48 B 机械验收条件（门禁绿 + 证据全在卡/commit、无口径判断）满足：GCC
+容器 `check-warnings` 774 ok/0 failed；run `50235653423`、`50247190232`
+三 job 全绿，最新 run `50435288881` 三 job 全绿。状态由 open 翻 verified，
+待 REV 周抽检。
