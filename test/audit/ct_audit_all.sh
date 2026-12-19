@@ -125,6 +125,9 @@ assert sum(1 for u in d["units"] for n in u["nodes"]
 assert all(isinstance(n.get("span"), dict)
            for u in d["units"] for n in u["nodes"]
            if n.get("kind") in ("if", "while", "switch", "match"))
+assert all(isinstance(n.get("span"), dict)
+           for u in d["units"] for n in u["nodes"]
+           if n.get("kind") == "field")
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") in ("if", "while", "for", "switch", "match")
            and n.get("span")) >= 19000

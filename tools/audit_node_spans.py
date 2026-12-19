@@ -76,10 +76,26 @@ def apply(data, root):
         used = {}
         for node in unit.get("nodes", []):
             kind = node.get("kind")
-            if kind not in ("return", "goto"):
-                continue
             ln = node.get("line") or 0
             if not (1 <= ln <= len(lines)):
+                continue
+            if kind == "field":
+                first = len(lines[ln - 1])
+                for i, ch in enumerate(lines[ln - 1]):
+                    if ch not in " \t":
+                        first = i
+                        break
+                end = _semicolon(lines, ln - 1, first)
+                if end is not None:
+                    node["span"] = {
+                        "file": unit.get("path"),
+                        "line": ln,
+                        "col": first + 1,
+                        "end_line": end[0],
+                        "end_col": end[1],
+                    }
+                continue
+            if kind not in ("return", "goto"):
                 continue
             word = kind
             matches = list(re.finditer(r"\b" + word + r"\b", lines[ln - 1]))
@@ -106,7 +122,7 @@ def check(data):
     errs = []
     for unit in data.get("units", []):
         for node in unit.get("nodes", []):
-            if node.get("kind") not in ("return", "goto"):
+            if node.get("kind") not in ("return", "goto", "field"):
                 continue
             if not isinstance(node.get("span"), dict):
                 errs.append("%s: node %s (%s) has no span"
