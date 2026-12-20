@@ -125,6 +125,6 @@
 | S3 | 01-12 ～ 01-16 | W 规则 ✅ W1–W6 已实现（additive facts；[S3 报告](s3-source-audit-report.md)；REV 复核通过（2026-12-20，见[复核报告](../reviews/2026-12-20-source-audit-s3-rev.md)）） |
 | S4 | 01-19 ～ 01-21 | R feature_usage ✅ DEV 提前交付（2026-12-20，[S4 报告](s4-feature-usage-report.md)；REV 复核通过（2026-12-20，见[复核报告](../reviews/2026-12-20-source-audit-s1-s2-s4-rev.md)）） |
 | S5 | 01-26 ～ 01-28 | G1 集成 |
-| S6 | 01-05 ～ 01-06 | F-44 夹具（与 S2 并行） |
+| S6 | 01-05 ～ 01-06 | F-44 夹具 ✅ 既有 p73/lang51 夹具复核通过（[S6 报告](s6-f44-report.md)；待 REV） |
 
 > S0 不过，S1 不开工；S1 不过，S2 不开工。
