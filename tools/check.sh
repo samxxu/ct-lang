@@ -89,6 +89,11 @@ g1() {
   # The selftest carries the injected-gap fixtures.
   python3 "$root/tools/feature_audit_check.py" --selftest >/dev/null
   python3 "$root/tools/feature_audit_check.py" --root "$root" --strict
+  # SOURCE-AUDIT S5 (battle s5-audit-gate-placement): the hard H ratchet runs
+  # where a compiler or facts are available; check-all invokes it after gate 8.
+  if [ -n "${CT_AUDIT_FACTS:-}" ] || [ -n "${CT_AST:-}" ]; then
+    python3 "$root/tools/gates/source_audit_gate.py"       --facts "${CT_AUDIT_FACTS:-}" --ct "${CT_AST:-ct}"
+  fi
 }
 
 g2() { gate=g2; python3 "$root/tools/gates/acc_map.py" "$root"; }

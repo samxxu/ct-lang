@@ -10269,6 +10269,14 @@ else
 fi
 
 echo
+echo "== SOURCE-AUDIT S5: g1-source-audit (H ratchet + W report) =="
+if python3 tools/gates/source_audit_gate.py --ct "$work/ct-ast" >"$work/sourceaudit.out" 2>"$work/sourceaudit.err"; then
+    ok "SOURCE-AUDIT S5: H over baseline 0"
+else
+    bad "SOURCE-AUDIT S5 H ratchet" "$(tail -n 8 "$work/sourceaudit.out" "$work/sourceaudit.err" | tr '\n' ' ')"
+fi
+
+echo
 echo "== summary: $pass passed, $fail failed, $skipped skipped =="
 # Gate 12 (ct-ast static goldens) reuses this binary; opt-in so a standalone
 # check-ast run keeps its old behaviour.
