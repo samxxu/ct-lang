@@ -58,3 +58,11 @@ error: type mismatch: 'f' argument 1: expected 'struct Str', got 'char *'
 ## C2 修订（2026-12-20）
 
 - battle `s225-c2-tostring` 已裁定：`String::to_string()` 是 `ct_str_alloc` 深拷贝，不是恒等；p81 夹具依赖深拷贝，`copy()` 不兼容；保留深拷贝，C2 的恒等删除前提撤销。
+
+## 验收（2026-12-20）
+
+- `selfhost/check-all.sh` → `check-all: OK (16 hard gates green)`；SH-225 后重新构建并跑完 16 门。
+- `selfhost/check-ast.sh` → `1907 passed, 0 failed, 6 skipped`，含 SOURCE-AUDIT S5 hook。
+- `check-goldens-ast` 33/33、`check-emit-goldens` 4/4、`check-codegen-quality` OK；lib-contract 27 checks OK（baseline 重 pin）。
+- C1/C3/C4/C5/C6/C7/C8 已完成；C2 按 `battle/s225-c2-tostring` 保留深拷贝并修订卡片。
+- 仍待：A6 MINOR 发版三件套（按已批准窗口，不提前发版）。
