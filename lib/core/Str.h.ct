@@ -147,6 +147,10 @@ impl Str {
         return ct_str_view(self->ptr + off, n);
     }
 
+    pub Str as_str() {
+        return ct_str_view(self->ptr, self->len);
+    }
+
     pub char *cstr() {
         char *p;
         int i;
