@@ -26,3 +26,9 @@ HEAD seed（`155caf583` 重钉）实测：`TypeInitRewrite.c:908`（`cname`）�
 - 负例：构造超长 `cname`/`fn_cn` 触发 `return -1` 路径，ASan/UBSan 下无越界写；
 - 既有语义回归全绿；seed 两轮逐字节；
 - 独立 PATCH（V-3，1.7.13 起各自 PATCH）。
+
+## 处置（DEV，2026-12-20）
+
+- 修复：`tc_rewrite_init_names` 的 `cname` 与 `fn_cn` 写出前都计算 `clen = (int)strlen(...)`，并加 `if (w + clen >= cap) return -1;`；`w` 用 `clen` 累加。
+- 红证：`test/ast/sh196_typeinit_guards.sh`（`baseline: 48a2ead7f`，修复前无 `clen` 容量检查）。
+- 绿灯：探针通过；`check-seed` 两轮逐字节；p88 `emitted_after` 重 pin 为 193294；`check-all` 16 硬门禁通过。

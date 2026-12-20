@@ -826,6 +826,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
     int fi;
     int fn_hits;
     int fn_bad;
+    int clen;
     char c;
     (void)(self_);
     i = 0;
@@ -911,8 +912,12 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
         }
         if (((vi >= 0) && (strcmp(w11_scope_410->__symbols_scopecoreops_vptr->var_at(w11_scope_410, vi)->cname, id) != 0)))         {
             struct symbols_Scope * w11_scope_412 = ct_symbols_Symbols_scope(self_->sym);
+            clen = (int)(strlen(w11_scope_412->__symbols_scopecoreops_vptr->var_at(w11_scope_412, vi)->cname));
+            if ((w + clen) >= cap)             {
+                return (-1);
+            }
             snprintf((out + w), (size_t)((cap - w)), "%s", w11_scope_412->__symbols_scopecoreops_vptr->var_at(w11_scope_412, vi)->cname);
-            w += (int)(strlen(w11_scope_412->__symbols_scopecoreops_vptr->var_at(w11_scope_412, vi)->cname));
+            w += clen;
             last = id;
             continue;
         }
@@ -939,8 +944,12 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
             return ct_semantics_TypeCheck_tc_fail(self_, msg);
         }
         if (((fn_hits > 0) && (strcmp(fn_cn, id) != 0)))         {
+            clen = (int)(strlen(fn_cn));
+            if ((w + clen) >= cap)             {
+                return (-1);
+            }
             snprintf((out + w), (size_t)((cap - w)), "%s", fn_cn);
-            w += (int)(strlen(fn_cn));
+            w += clen;
         }
         else         {
             if ((w + n) >= cap)             {
@@ -958,7 +967,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:362 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:366 */
 static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_reserve(char * * buf, int * cap, int need) {
     int ncap;
     char * grown;
@@ -984,7 +993,7 @@ static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_rese
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:380 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:384 */
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap) {
     int len;
     int i;

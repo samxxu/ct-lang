@@ -236,7 +236,7 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
         const char *last;
         const char *fn_cn;
         const char *msg;
-        int i, i0, n, w, vi, fi, fn_hits, fn_bad;
+        int i, i0, n, w, vi, fi, fn_hits, fn_bad, clen;
         char c;
         (void)self_;
 
@@ -314,8 +314,10 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
             }
             if (vi >= 0 && strcmp(w11_scope_410->var_at(vi)->cname, id) != 0) {
             struct Scope *w11_scope_412 = self_->sym->scope();
+                clen = (int)strlen(w11_scope_412->var_at(vi)->cname);
+                if (w + clen >= cap) return -1;
                 snprintf(out + w, (size_t)(cap - w), "%s", w11_scope_412->var_at(vi)->cname);
-                w += (int)strlen(w11_scope_412->var_at(vi)->cname);
+                w += clen;
                 last = id;
                 continue;
             }
@@ -341,8 +343,10 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
                 return TypeCheck::tc_fail(self_, msg);
             }
             if (fn_hits > 0 && strcmp(fn_cn, id) != 0) {
+                clen = (int)strlen(fn_cn);
+                if (w + clen >= cap) return -1;
                 snprintf(out + w, (size_t)(cap - w), "%s", fn_cn);
-                w += (int)strlen(fn_cn);
+                w += clen;
             } else {
                 if (w + n >= cap) return -1;
                 snprintf(out + w, (size_t)(cap - w), "%s", id);
