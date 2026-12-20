@@ -34,10 +34,10 @@
 | 数据补齐 | 12-10 ～ 12-12 | ✅ F-01～F-57 映射完成 |
 | F-44 | 12-12 ～ 12-14 | ✅ 映射到 `p73_export.sh`；DEV 交付 + REV 复核通过（2026-12-20，[S6 报告](s6-f44-report.md) / [复核报告](../reviews/2026-12-20-source-audit-s6-rev.md)） |
 | S0 spike | 12-22 ～ 12-23 | ✅ 已提前完成（2026-12-17，[S0 报告](s0-audit-spike-report.md) + `tools/ct_audit.py`；D-42） |
-| S1 facts | 12-29 ～ 12-31 | **DEV 提前交付**（S1a/S1b，待 REV 复核；[S1 报告](s1-facts-report.md)；冷路径性能缺口已记录） |
+| S1 facts | 12-29 ～ 12-31 | ✅ DEV 提前交付 + REV 复核通过（2026-12-20，[S1 报告](s1-facts-report.md) / [复核报告](../reviews/2026-12-20-source-audit-s1-s2-s4-rev.md)）；冷路径性能缺口已记录 |
 | S2 H 规则 | 2027-01-05 ～ 01-09 | ✅ DEV 提前交付 + REV 复核通过（2026-12-20，[S2 报告](s2-source-audit-report.md) / [追加复核报告](../reviews/2026-12-20-source-audit-s2-rev2.md)） |
 | S3 W 规则 | 01-12 ～ 01-16 | ✅ DEV 提前交付 + REV 复核通过（2026-12-20，[S3 报告](s3-source-audit-report.md) / [复核报告](../reviews/2026-12-20-source-audit-s3-rev.md)） |
-| S4 R 报告 | 01-19 ～ 01-21 | 待 S3 |
+| S4 R 报告 | 01-19 ～ 01-21 | ✅ DEV 提前交付 + REV 复核通过（2026-12-20，[S4 报告](s4-feature-usage-report.md) / [复核报告](../reviews/2026-12-20-source-audit-s1-s2-s4-rev.md)） |
 | S5 G1 | 01-26 ～ 01-28 | ✅ DEV 提前交付 + REV 修复复核通过（2026-12-20，[S5 复核报告](../reviews/2026-12-20-source-audit-s5-rev.md)）；硬阻断在 `check-all` gate 8，governance job G1 无编译器不覆盖 `g1-source-audit`（显式缺口） |
 | core 第二阶段 | S5 后 | 未开 |
 
