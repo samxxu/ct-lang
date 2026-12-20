@@ -17,21 +17,21 @@ open(sys.argv[1], 'wb').write(
     b'struct A {  \r\n    int x;   \r\n}\r\n\r\n\r\n'
     b'/* keep  a  */  \r\nint f(void) { return 0; }\r\n')
 PY
-want=$(python3 - "$tmp/in.ct" <<'PY'
+python3 - "$tmp/in.ct" "$tmp/want" <<'PY'
 import sys
 data = open(sys.argv[1], 'rb').read().replace(b'\r\n', b'\n').replace(b'\r', b'\n')
 lines = [line.rstrip(b' \t') for line in data.split(b'\n')]
 while lines and lines[-1] == b'':
     lines.pop()
-sys.stdout.buffer.write(b'\n'.join(lines) + b'\n')
+open(sys.argv[2], 'wb').write(b'\n'.join(lines) + b'\n')
 PY
-)
+
 if python3 tools/ct_fmt.py "$tmp/in.ct" >"$tmp/got.ct" 2>"$tmp/err"; then
     ok "format command runs"
 else
     bad "format command runs" "$(cat "$tmp/err" | head -3 | tr '\n' ' ')"
 fi
-if cmp -s "$tmp/got.ct" <(printf '%s' "$want"); then ok "canonical output"; else bad "canonical output"; fi
+if cmp -s "$tmp/got.ct" "$tmp/want"; then ok "canonical output"; else bad "canonical output"; fi
 if python3 tools/ct_fmt.py --check "$tmp/in.ct" >/dev/null 2>&1; then
     bad "--check rejects unformatted input"
 else

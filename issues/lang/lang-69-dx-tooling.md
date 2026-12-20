@@ -38,3 +38,10 @@
 ## 优先级
 
 先 LSP + fmt，再 test/tree-sitter。
+
+## fmt MVP 定形记录（2026-12-20）
+
+- 交付 tools-only `tools/ct_fmt.py`；只做行尾/EOF 的保守规范化：CRLF/CR→LF、去每行尾随空格/制表符、去尾部空行并保留一个结尾 LF；不改缩进、注释、字面量和 token 文本。
+- 命令形态：`python3 tools/ct_fmt.py FILE...` 输出到 stdout；`--write` 原地写；`--check` 有需要格式化时退出 1。
+- `test/ast/lang69_fmt.sh`：红证（tool 缺失）→ 转绿 5/5；幂等、--check 拒绝/接受。
+- 明确限制：本 MVP 不重排/重缩进源布局；首次全量锁形及后续 `ct fmt` CLI 集成仍需单独窗口/任务，不在本次工具产品范围内。
