@@ -845,7 +845,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
         ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
-        if ((((((tname[0] == 'R') && (tname[1] == 'c')) && (tname[2] == 0)) && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Rc", _self->e->modes.cur_unit) < 0)) && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Box", _self->e->modes.cur_unit) >= 0)))         {
+        if ((((((tname[0] == 'R') && (tname[1] == 'c')) && (tname[2] == 0)) && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Rc", _self->e->modes.cur_unit) < 0)) && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Box", (-1)) >= 0)))         {
             tname = ct_source_InternNs_intern("Box");
         }
     }
@@ -1718,7 +1718,7 @@ int ct_grammar_Expr_tp_qualified(struct grammar_Expr *self, char * out, int cap,
                         if (strcmp(resq, "box") == 0)                         {
                             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
                         }
-                        if ((((((resq[0] == 'R') && (resq[1] == 'c')) && (resq[2] == 0)) && (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Rc", _self->modes.cur_unit) < 0)) && (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Box", _self->modes.cur_unit) >= 0)))                         {
+                        if ((((((resq[0] == 'R') && (resq[1] == 'c')) && (resq[2] == 0)) && (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Rc", _self->modes.cur_unit) < 0)) && (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Box", (-1)) >= 0)))                         {
                             resq = "Box";
                         }
                         if (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, resq, _self->modes.cur_unit) >= 0)                         {
@@ -1871,7 +1871,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
         if ((!bclosed))         {
             return 0;
         }
-        if (((ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Rc", _self->modes.cur_unit) < 0) && (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Box", _self->modes.cur_unit) >= 0)))         {
+        if (((ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Rc", _self->modes.cur_unit) < 0) && (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Box", (-1)) >= 0)))         {
             grammar_g_expr_inst_override = ct_source_InternNs_intern("Box");
             if ((!grammar_g_expr_inst_override))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");

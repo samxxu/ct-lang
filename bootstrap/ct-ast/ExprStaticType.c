@@ -897,7 +897,7 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
                 }
             }
         }
-        if (((ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "Arc") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "Weak")) || (((ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "Box") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "box")) || (ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "Rc") && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Rc", _self->e->modes.cur_unit) < 0))) && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Box", _self->e->modes.cur_unit) >= 0))))         {
+        if (((ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "Arc") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "Weak")) || (((ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "Box") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "box")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "Rc")) && ((ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Box", (-1)) >= 0) || (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Rc", _self->e->modes.cur_unit) >= 0)))))         {
             size_t p2 = ct_lex_TokenStream_pos(&_self->e->wire.stream);
             int d2 = 0;
             int closed = 0;

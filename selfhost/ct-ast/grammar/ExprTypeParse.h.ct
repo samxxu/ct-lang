@@ -679,7 +679,7 @@ pub int tp_qualified( char *out, int cap, int *np){
                        when reached through the bare spelling. */
                     if (resq[0] == 'R' && resq[1] == 'c' && resq[2] == 0
                         && self->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Rc", self->modes.cur_unit) < 0
-                        && self->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", self->modes.cur_unit) >= 0)
+                        && self->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", -1) >= 0)
                         resq = "Box";
                     if (self->wire.sym->adt()->regs->tmpl.ct_tmpl_find(resq, self->modes.cur_unit) >= 0) {
                         g_expr_inst_override = source::InternNs::intern(resq);
@@ -794,7 +794,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
         }
         if (!bclosed) return 0;
         if (self->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Rc", self->modes.cur_unit) < 0
-            && self->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", self->modes.cur_unit) >= 0) {
+            && self->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", -1) >= 0) {
             g_expr_inst_override = source::InternNs::intern("Box");
             if (!g_expr_inst_override)
                 return self->wire.sup->ps_fail( "out of memory");
@@ -1260,7 +1260,7 @@ impl ExprTypeParse for ExprTypeParseHost {
             self->e->wire.sup->ps_lex_next();
             if (tname[0] == 'R' && tname[1] == 'c' && tname[2] == 0
                 && self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Rc", self->e->modes.cur_unit) < 0
-                && self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", self->e->modes.cur_unit) >= 0)
+                && self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", -1) >= 0)
                 tname = source::InternNs::intern("Box");
         }
         if (!tname[0]) return self->e->wire.sup->ps_fail( "expected a generic type name");

@@ -2794,10 +2794,10 @@ impl ExprAtomOps for ExprAtom {
         struct Expr *h_expr = self->e;
         if ((h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find(h_expr->wire.stream.tok_cstr(), h_expr->modes.cur_unit) >= 0
              || (h_expr->wire.stream.tok_is("box")
-                 && h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", h_expr->modes.cur_unit) >= 0)
+                 && h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", -1) >= 0)
              || (h_expr->wire.stream.tok_is("Rc")
                  && h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Rc", h_expr->modes.cur_unit) < 0
-                 && h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", h_expr->modes.cur_unit) >= 0))
+                 && h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", -1) >= 0))
             && h_expr->slices.instantiate->static_call_ahead()) {
             const char *ibase;
             const char *sm;
@@ -4106,10 +4106,10 @@ impl ExprAtomQualOps for ExprAtom {
         id_col = h_expr->wire.stream.tokstart() - h_expr->wire.stream.lstart() + 1;
         if ((h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find(h_expr->wire.stream.tok_cstr(), h_expr->modes.cur_unit) >= 0
              || (h_expr->wire.stream.tok_is("box")
-                 && h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", h_expr->modes.cur_unit) >= 0)
+                 && h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", -1) >= 0)
              || (h_expr->wire.stream.tok_is("Rc")
                  && h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Rc", h_expr->modes.cur_unit) < 0
-                 && h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", h_expr->modes.cur_unit) >= 0))
+                 && h_expr->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", -1) >= 0))
             && h_expr->slices.instantiate->static_call_ahead())
             return self->pp_tmpl_static(id_line, id_col);
         {

@@ -2844,7 +2844,8 @@ impl StmtOps for Stmt {
                     && (self->wire.sym->adt()->regs->tmpl.ct_tmpl_find(qn, -1) >= 0
                         || (strncmp(qn, "core_", 5) == 0
                             && (self->wire.sym->adt()->regs->tmpl.ct_tmpl_find(qn + 5, -1) >= 0
-                                || strcmp(qn + 5, "box") == 0))))
+                                || strcmp(qn + 5, "box") == 0
+                                || strcmp(qn + 5, "Rc") == 0))))
                     return 1;
                 if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
                       || *p == '_' || *p == '*')) return 0;

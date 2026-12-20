@@ -119,5 +119,31 @@ else
     bad "A67-2/N7/N12" "$(cat "$work/userrc.log" "$work/idrc.log" | head -4 | tr '\n' ' ')"
 fi
 
+# 6. core::Rc<T> qualified spelling and first-use sizeof(Rc<T>) (M2 REV).
+cat >"$work/corequal.ct" <<'CT'
+struct Item { int v; }
+int main(void)
+{
+    core::Rc<Item> a = new Item { 5 };
+    return a.at()->v == 5 ? 0 : 1;
+}
+CT
+if ( cd "$work" && "$ct" build corequal.ct -o corequal.bin ) >"$work/corequal.log" 2>&1 \
+   && "$work/corequal.bin"; then
+    ok "A67-2: core::Rc<T> qualified declaration"
+else
+    bad "core::Rc qualified" "$(cat "$work/corequal.log" | head -4 | tr '\n' ' ')"
+fi
+cat >"$work/sizeofrc.ct" <<'CT'
+struct Item { int v; }
+int main(void) { return sizeof(Rc<Item>) > 0 ? 0 : 1; }
+CT
+if ( cd "$work" && "$ct" build sizeofrc.ct -o sizeofrc.bin ) >"$work/sizeofrc.log" 2>&1 \
+   && "$work/sizeofrc.bin"; then
+    ok "A67-2: sizeof(Rc<T>) first use"
+else
+    bad "sizeof(Rc<T>) first use" "$(cat "$work/sizeofrc.log" | head -4 | tr '\n' ' ')"
+fi
+
 echo "lang67/rc-alias: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
