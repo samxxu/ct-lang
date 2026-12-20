@@ -127,6 +127,13 @@ impl Str {
 }
 
 impl String {
+    /* Owning factory for a C string (NUL-terminated). SH-225: the CharStr
+       `to_string()` spelling lowers to this one-call factory. */
+    pub static String from_char_str(const char *p) {
+        if (p == 0) return ct_str_alloc(0, 0);
+        return ct_str_alloc(p, ct_str_len(p));
+    }
+
     /* The byte length (UTF-8 bytes, not codepoints). */
     pub int len() {
         return self->len;
