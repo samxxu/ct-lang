@@ -36,7 +36,7 @@
 | S0 spike | 12-22 ～ 12-23 | ✅ 已提前完成（2026-12-17，[S0 报告](s0-audit-spike-report.md) + `tools/ct_audit.py`；D-42） |
 | S1 facts | 12-29 ～ 12-31 | **DEV 提前交付**（S1a/S1b，待 REV 复核；[S1 报告](s1-facts-report.md)；冷路径性能缺口已记录） |
 | S2 H 规则 | 2027-01-05 ～ 01-09 | ✅ DEV 提前交付 + REV 复核通过（2026-12-20，[S2 报告](s2-source-audit-report.md) / [追加复核报告](../reviews/2026-12-20-source-audit-s2-rev2.md)） |
-| S3 W 规则 | 01-12 ～ 01-16 | 待 S2 |
+| S3 W 规则 | 01-12 ～ 01-16 | ✅ DEV 提前交付 + REV 复核通过（2026-12-20，[S3 报告](s3-source-audit-report.md) / [复核报告](../reviews/2026-12-20-source-audit-s3-rev.md)） |
 | S4 R 报告 | 01-19 ～ 01-21 | 待 S3 |
 | S5 G1 | 01-26 ～ 01-28 | 待 S4 |
 | core 第二阶段 | S5 后 | 未开 |

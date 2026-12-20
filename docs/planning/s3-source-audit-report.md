@@ -1,7 +1,7 @@
 # SOURCE-AUDIT S3 W 规则实现报告
 
 - 日期：2026-12-20
-- 状态：**W1–W6 全部实现，待 REV 复核**；S5 G1 接线仍未做
+- 状态：**W1–W6 全部实现，REV 复核通过（2026-12-20，见[复核报告](../reviews/2026-12-20-source-audit-s3-rev.md)）**；S5 G1 接线仍未做
 - 依据：D-074/D-075/D-076、battle/s3-w-facts-gap/verdict.md
 
 ## 交付
