@@ -38,3 +38,9 @@ Build1（`VERSION_1`）→ 改源 + mtime+5s → Build2 假命中仍输出 `VERS
 - 路径不含 `" A0"` 时行为与现状逐字节一致；
 - 上游 `.ct` 修改后经 [gen-seed.sh](../../selfhost/gen-seed.sh) 再生成，禁手改 `bootstrap/ct-ast/`；
 - `check-all` 绿；seed 两轮逐字节。
+
+## 处置（DEV，2026-12-20）
+
+- 修复：`Cache.key` 的 `keep == 0` 路径不再用 `strstr(buf, " A0")` 从头扫描，改为按 snprintf 的定长尾部 `w -= 3; buf[w] = 0` 去掉固定 ` A0` 组件；路径中的 `" A0"` 不再截断 key。
+- 红证：`test/ast/sh183_cache_key_a0.sh`（`baseline: 5f93fe3b4`，修复前失败：`path truncated`）。
+- 绿灯：`CT_HARNESS_TEMP_ALLOW=1 bash test/ast/sh183_cache_key_a0.sh <ct-ast>` 通过；`check-seed` 两轮逐字节；`check-all` 16 硬门禁通过（p88 当前 emitted_after 重 pin 为 193238）。

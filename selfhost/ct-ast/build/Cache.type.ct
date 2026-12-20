@@ -110,11 +110,13 @@ impl CacheOps for Cache {
                              "ctc %s L%d D%d N%s P%s S%s I%lu K%lu A%lu",
                              self->version, line_force, diag_json, nsroot,
                              path, stamp, self->digest(imports), dep, keep);
-            /* keep == 0 must reproduce the legacy spelling exactly */
-            if (keep == 0) {
-                char *amp;
-                amp = strstr(buf, " A0");
-                if (amp) { *amp = 0; w -= 3; }
+            /* keep == 0 must reproduce the legacy spelling exactly. The
+               format always ends in " A0" when keep is zero: drop that fixed
+               suffix by length, never search the path (SH-183: a path containing
+               " A0" used to truncate the key and cause stale cache hits). */
+            if (keep == 0 && w >= 3 && w < cap) {
+                w -= 3;
+                buf[w] = 0;
             }
             if (w < 0) { free(buf); return -1; }
             if (w < cap) break;
