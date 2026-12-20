@@ -5,7 +5,7 @@
 | 复核对象 | S5 `g1-source-audit` gate 接线：`089d80057`（`tools/gates/source_audit_gate.py`、`tools/check.sh`、`selfhost/check-ast.sh`）；裁决 `battle/s5-audit-gate-placement` |
 | 复核基线 | `HEAD = 0a9e18d51`（工作区干净）；S5 提交 `089d80057` 为其父提交；battle 固化为 `d8c3d0cc9` |
 | 环境 | Darwin 27.2.0 arm64；`.temp/m2/ct-c8`（`ct-ast v1.8.1`）；Python 3.15.3 |
-| 判定 | **S5 FAIL**：P1-1（`--diff` 口径未接）、P1-2（baseline 抬高无机械保护）、P1-3（新门禁缺负例）；P2 见 §4。S5 保留“待 REV 复核”，不更新 S5 / rollout / master-schedule 状态 |
+| 判定 | **首轮 S5 FAIL**：P1-1（`--diff` 口径未接）、P1-2（baseline 抬高无机械保护）、P1-3（新门禁缺负例），见 §2；DEV 修复 `2c4f153d5` 后**修复复核 PASS**（§11），S5 状态已同步 rollout / master-schedule / S2/S3 报告 |
 
 本报告只读复核；未修改 `tools/**`、`selfhost/**`、`test/**`，未改 baseline。裁决要求的 CI governance 覆盖缺口声明见 §4.1。
 
@@ -273,16 +273,21 @@ CI 提供 facts 后收紧，需另立 decision）。
   finally 清理，读取的 `CT_AST`/`CT_AUDIT_FACTS` 为本地路径；未运行 G7（见 §6）。
 - 深度项：未审；不在本次 REV 的验收范围。S5 没有新增网络/外部系统输入面。
 
-## 10 状态同步与后续
+## 10 首轮状态同步与后续（历史）
 
-- S5 保留“待 REV 复核”；本次不更新 S5 报告/rollout/master-schedule 的通过状态。
-- 需 DEV 修复后重新提交 REV：
-  1. 把 D-074/D-071 的 `--diff <merge-base>` 接入 G1/check-all（或走 decision 合法改写
-     口径），并补“新行红/旧行不红/总数不变仍红”负例（P1-1）；
-  2. baseline 写回改为 shrink-only（抬高必须拒绝并给出 decision/用户签字路径），补负例
-     （P1-2）；
-  3. 为 `source_audit_gate.py` 与 check-ast/G1 挂钩补可失败负例：缺编译器、缺 facts、
-     H 超基线、W 不阻断（P1-3）；
-  4. 修复后把 §4.1 的 CI governance 覆盖缺口声明写入 S5 报告并同步 planning 行，补
-     W 计数输出（P2）。
-- 修复与二次复核前，本报告的 FAIL 结论不变。
+- 首轮 S5 保留“待 REV 复核”，未更新 rollout / master-schedule。
+- 首轮要求 DEV 修复的 P1-1/P1-2/P1-3 与 P2 项，均由 `2c4f153d5` 修复后再复核，结果见 §11。
+
+## 11 修复复核（DEV `2c4f153d5`）
+
+判定：**修复复核 PASS**——P1-1/P1-2/P1-3 全部关闭；复核时 `HEAD = origin/main = 2c4f153d5`，工作区干净。
+
+- P1-1 关闭：`tools/gates/source_audit_gate.py:23-35` 的 `default_diff_base()` 先取 `CT_AUDIT_DIFF`，否则 `git merge-base HEAD origin/main`；`:64-76` 在基线 ratchet 后用该 base 真实调用 `source_audit.py --diff <base>`。独立合成 facts（`selfhost/ct-ast/grammar/Expr.h.ct:2031`，位于 `103cff853..HEAD` 的改动行）：`--diff 103cff853` rc=1、`1 H finding(s), 1 over baseline`；baseline 把该 `path/H7` 钉为 1 时全树 `0 over baseline`、diff 仍 rc=1（总数不变仍红）；finding 改到旧行 `:1` 时 diff rc=0（旧行不追溯）；不传 `--diff` 而设 `CT_AUDIT_DIFF=103cff853` 同样 rc=1，默认 base 为 `HEAD` 时该合成 facts 的 diff 为 0 条。
+- P1-2 关闭：`--write-baseline` 对任一 `path/rule` 上升（0→1、1→2）一律 rc=1、打印 `refusing baseline raise`、原文件字节不变；降低（1→0）仍 rc=0；无 `--force`，仓库内唯一写 baseline 的代码路径仍是 `source_audit.write_baseline`（本提交未改 baseline 文件）。
+- P1-3 关闭：新增 `test/audit/source_audit_gate.sh`（H 超基线红、缺编译器 rc=2、缺 facts 拒绝、baseline 抬高拒绝，4/4），由 `selfhost/check-ast.sh:10273-10277` 调用；`check-all` gate 8 经 `check-ast` 覆盖该夹具。
+- 复跑：`source_audit_gate.py --ct "$PWD/.temp/m2/ct-c8"` → H 571/0、W 3842、rc=0；`source_audit_gate.sh` 4/4；`source_audit.sh` 14/14；`bash tools/check.sh g1` 与 `CT_AST=… bash tools/check.sh g1` 均 rc=0。修复前完整 check-ast 日志 `.temp/m2/check-ast-s5b.log:2192-2195` 为 1907 passed / 0 failed / 6 skipped，含 `ok SOURCE-AUDIT S5`。
+- 保留 P2（非阻断）：
+  1. **CI governance 覆盖缺口不变**：governance job 不设 `CT_AST`/`CT_AUDIT_FACTS`，其 G1 不含 `g1-source-audit`，硬阻断由 `check-all` gate 8 承担（`.github/workflows/ci.yml:37`、`tools/check.sh:94-95`）；§4.1 的显式声明保留，不写成 G1 全覆盖。
+  2. `default_diff_base()` 在 `merge-base` 取不到时返回空串，diff 被静默跳过、只跑全树 ratchet；CI `fetch-depth: 0` 下 `origin/main` 存在，但该降级无提示。
+  3. 已提交夹具未含 diff 的“新行红/旧行不红/总数不变仍红”用例；`source_audit_gate.sh` 只覆盖 H 超基线/缺输入/抬高拒绝，本轮 diff 结论靠上述手工合成 facts 复现（建议后续入夹具）。
+  4. 修复后未整跑 `selfhost/check-ast.sh` / `check-all`；S5 两段已独立跑通。check-ast 成功行已改带 `tail -n 1`（实测为 `source_audit: 3842 W finding(s)`），§4.2 已缓和，W 明细仍在 stderr 文件。

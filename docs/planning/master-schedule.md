@@ -38,7 +38,7 @@
 | S2 H 规则 | 2027-01-05 ～ 01-09 | ✅ DEV 提前交付 + REV 复核通过（2026-12-20，[S2 报告](s2-source-audit-report.md) / [追加复核报告](../reviews/2026-12-20-source-audit-s2-rev2.md)） |
 | S3 W 规则 | 01-12 ～ 01-16 | ✅ DEV 提前交付 + REV 复核通过（2026-12-20，[S3 报告](s3-source-audit-report.md) / [复核报告](../reviews/2026-12-20-source-audit-s3-rev.md)） |
 | S4 R 报告 | 01-19 ～ 01-21 | 待 S3 |
-| S5 G1 | 01-26 ～ 01-28 | 待 S4 |
+| S5 G1 | 01-26 ～ 01-28 | ✅ DEV 提前交付 + REV 修复复核通过（2026-12-20，[S5 复核报告](../reviews/2026-12-20-source-audit-s5-rev.md)）；硬阻断在 `check-all` gate 8，governance job G1 无编译器不覆盖 `g1-source-audit`（显式缺口） |
 | core 第二阶段 | S5 后 | 未开 |
 
 ## 3 已完成 / 外部 / backlog

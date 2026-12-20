@@ -1,7 +1,7 @@
 # SOURCE-AUDIT S2 H 规则实现报告
 
 - 日期：2026-12-20
-- 状态：**H2/H3/H4/H5/H7 扫描器与 baseline 已交付；首轮 REV 缺口已修正，REV 复核通过（2026-12-20，见[追加复核报告](../reviews/2026-12-20-source-audit-s2-rev2.md)）**；S5 的 G1 接线未做（按排期留待 S5）
+- 状态：**H2/H3/H4/H5/H7 扫描器与 baseline 已交付；首轮 REV 缺口已修正，REV 复核通过（2026-12-20，见[追加复核报告](../reviews/2026-12-20-source-audit-s2-rev2.md)）**；S5 的 G1 接线已交付并在修复后复核通过（[S5 复核报告](../reviews/2026-12-20-source-audit-s5-rev.md)）
 - 依据：D-074/D-075/D-076、`docs/planning/feature-audit-rules.md`
 
 ## 交付
@@ -20,5 +20,6 @@
 
 ## 边界
 
-- S2 尚未接入 `tools/check.sh g1`（S5）；本阶段只交付规则+baseline+selftest。
-- 基线只允许下降；抬高需 decision/用户签字（S5 接线时加机械保护）。
+- S2 交付时尚未接入 `tools/check.sh g1`；S5（`089d80057` + `2c4f153d5`）已接入，详见 [S5 复核报告](../reviews/2026-12-20-source-audit-s5-rev.md)。
+- 基线只允许下降；抬高需 decision/用户签字；S5 接线时已加机械保护（`--write-baseline` 拒绝任何抬高，`2c4f153d5`）。
+- 覆盖边界：`g1-source-audit` 的硬阻断在 `check-all` gate 8（`check-ast`）执行；CI governance job 的 G1 无 `CT_AST`/`CT_AUDIT_FACTS`，不覆盖该检查（显式缺口）。

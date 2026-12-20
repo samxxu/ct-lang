@@ -124,7 +124,7 @@
 | S2 | 2027-01-05 ～ 01-09 | H 规则 ✅ DEV 提前交付（2026-12-20，[S2 报告](s2-source-audit-report.md)；REV 复核通过（2026-12-20，见[追加复核报告](../reviews/2026-12-20-source-audit-s2-rev2.md)）） |
 | S3 | 01-12 ～ 01-16 | W 规则 ✅ W1–W6 已实现（additive facts；[S3 报告](s3-source-audit-report.md)；REV 复核通过（2026-12-20，见[复核报告](../reviews/2026-12-20-source-audit-s3-rev.md)）） |
 | S4 | 01-19 ～ 01-21 | R feature_usage ✅ DEV 提前交付（2026-12-20，[S4 报告](s4-feature-usage-report.md)；REV 复核通过（2026-12-20，见[复核报告](../reviews/2026-12-20-source-audit-s1-s2-s4-rev.md)）） |
-| S5 | 01-26 ～ 01-28 | G1 集成 |
+| S5 | 01-26 ～ 01-28 | ✅ DEV 交付 + REV 修复复核通过（2026-12-20，[S5 复核报告](../reviews/2026-12-20-source-audit-s5-rev.md)；`089d80057` + `2c4f153d5`）；硬阻断在 `check-all` gate 8，CI governance job 的 G1 不设 `CT_AST`/`CT_AUDIT_FACTS`（覆盖缺口显式声明） |
 | S6 | 01-05 ～ 01-06 | F-44 夹具 ✅ 既有 p73/lang51 夹具复核通过（[S6 报告](s6-f44-report.md) / [REV 复核报告](../reviews/2026-12-20-source-audit-s6-rev.md)） |
 
 > S0 不过，S1 不开工；S1 不过，S2 不开工。
