@@ -39,3 +39,9 @@ check-all: OK (16 hard gates green)
 ## 结论
 
 M2 的当前窗口交付项已完成并经 REV 第四轮复核 PASS：LANG-72（A1–A5，含字段宿主与深链）、Rc 别名、RC 分类口径、OOM 语义与注入夹具均已落并复跑通过；完整 `check-all` 16 硬门禁绿。`Arc`/`Weak` 按用户裁定留在 2.0；LANG-73 迁移窗口不变。
+
+## 补记（2026-12-20，LANG-72 门禁接入）
+
+- `test/ast/lang72_try_owning.sh` 已接入 `selfhost/check-ast.sh`（A1/A2/A4/A5）。
+- 复跑 `bash selfhost/check-ast.sh`：`1909 passed, 0 failed, 6 skipped`，含 `LANG-72 try owning payload`。
+- 提交：`c7e6d0f47`。
