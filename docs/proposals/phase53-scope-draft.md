@@ -212,7 +212,7 @@
 | 计划表历史口径 | [phase46-52-plan.md](../design/phase46-52-plan.md) 顶部说明 |
 | 施工手册历史顺序 | [phase46-52-handoff.md](../design/phase46-52-handoff.md) 顶部说明 |
 | DF-1/2/3 修复单 | [ct-build-frontend-defects.md](ct-build-frontend-defects.md) |
-| DF-1 代码锚点 | `selfhost/ct-ast/frontend/lex/Lexer.h.ct:18`、`:90-99`、`:108-110` |
+| DF-1 代码锚点 | `selfhost/ct-ast/frontend/lex/Lexer.type.ct:18`、`:90-99`、`:108-110` |
 | 能力缺口总表（部分过期） | [language-capability-gaps.md:1530-1557](language-capability-gaps.md) |
 | 规范旧陈述 | [language-spec.md:673-677](../language-spec.md) |
 | `?.` 记录 | [phase53-optional-chain-draft.md](phase53-optional-chain-draft.md) |

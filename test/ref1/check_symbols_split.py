@@ -176,7 +176,7 @@ def main():
     direct = []
     for u in units:
         if u.dir == "symbols" or u.rel.endswith(
-                os.path.join("symbols", "Symbols.h.ct")):
+                os.path.join("symbols", "Symbols.type.ct")):
             continue
         for m in sym_re.finditer(u.code):
             # REF-3c O7.6: `sym->scope()` is the methodized accessor, not a

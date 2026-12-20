@@ -68,7 +68,7 @@ D-36 target split over 128 unit(s):
   split (.type.ct+.trait)         1
 
 units that must split a .trait.ct:
-  seg1 symbols/Symbols.h.ct    multi-impl trait(s)=1  impls=17 types=52  4729 lines
+  seg1 symbols/Symbols.type.ct    multi-impl trait(s)=1  impls=17 types=52  4729 lines
 ```
 
 **只有 1 个单元需要拆，而且只拆 1 个 trait。**
@@ -82,11 +82,11 @@ units that must split a .trait.ct:
 | **正解** | **1** | 该数的是**每个 trait 被实现几次** |
 
 D-36 的规则是「**多实现 trait** 必须独立」，主语是 trait 不是文件。
-`symbols/Symbols.h.ct` 有 17 个 impl，但分布在 16 个 trait 上——**15 个只实现一次**，
+`symbols/Symbols.type.ct` 有 17 个 impl，但分布在 16 个 trait 上——**15 个只实现一次**，
 只有 `FieldRowOps` 被 `StructDef` 与 `StructTmpl` 各实现一次：
 
 ```console
-$ grep -n "impl FieldRowOps for" selfhost/ct-ast/symbols/Symbols.h.ct
+$ grep -n "impl FieldRowOps for" selfhost/ct-ast/symbols/Symbols.type.ct
 587:impl FieldRowOps for StructDef {
 993:impl FieldRowOps for StructTmpl {
 ```
@@ -134,7 +134,7 @@ selfhost/ct-ast/grammar/ExprCore.h.ct      <-- 声明在这里，不在本单元
 | `emit/EmitWriters.h.ct` | 3 | 20 | 52 | 8938 |
 | `grammar/Expr.h.ct` | 3 | 18 | 13 | 7956 |
 | `grammar/Parser.h.ct` | 3 | 18 | 20 | 7212 |
-| **`symbols/Symbols.h.ct`** | **1** | **17** | **52** | **4729** |
+| **`symbols/Symbols.type.ct`** | **1** | **17** | **52** | **4729** |
 | `build/Module.h.ct` | 2 | 10 | 22 | 4728 |
 | `tir/TBuilder.h.ct` | 2 | 10 | 12 | 3098 |
 | `grammar/Stmt.h.ct` | 3 | 10 | 11 | 4396 |
@@ -145,7 +145,7 @@ selfhost/ct-ast/grammar/ExprCore.h.ct      <-- 声明在这里，不在本单元
 | `emit/LirPrint.h.ct` | 3 | 5 | 8 | 2797 |
 | …另 8 个 | — | 2–4 | — | — |
 
-**`symbols/Symbols.h.ct` 是段 1 唯一的拆分件**（见 §4）。
+**`symbols/Symbols.type.ct` 是段 1 唯一的拆分件**（见 §4）。
 
 ## 2.7 真拆一次的结果：同基名并存被拒是**正确行为**（我的判断错了）
 
@@ -277,7 +277,7 @@ LANG-73 未规定命名规则，迁移时按内容取有意义的名字；这一
 1. **拆出去必须加 `import`** —— 同 `namespace` 内单元不自动可见；
 2. **宏不跨单元** —— 不是缺陷，是 Ct 约束。正确做法是按
    `tools/limits_sync.py` 的规矩加一条值一致的**镜像 `#define`**
-   （权威在 `symbols/Limits.h.ct`，实测 `52 caps, 120 mirrors, 0 drift`）。
+   （权威在 `symbols/Limits.type.ct`，实测 `52 caps, 120 mirrors, 0 drift`）。
 
 ### 4.2 循环依赖：不阻塞
 

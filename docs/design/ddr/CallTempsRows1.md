@@ -1,13 +1,13 @@
 # DDR — CallTemps 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/ast/CallTemps.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/ast/CallTemps.type.ct，17 项。
 
 ## CallTemps
 
 类型：CallTemps
-文件：selfhost/ct-ast/ast/CallTemps.h.ct
+文件：selfhost/ct-ast/ast/CallTemps.type.ct
 分类：object
-责任：CallTemps 位于 selfhost/ct-ast/ast/CallTemps.h.ct；保存 4 字段（struct OutConv outconv[32]、int noutconv、struct ArgTemp argtemp[512]、int nargtemp），提供 7 个实例方法：nargtemp / set_nargtemp / noutconv / set_noutconv / argtemp_at / outconv_at / reset。
+责任：CallTemps 位于 selfhost/ct-ast/ast/CallTemps.type.ct；保存 4 字段（struct OutConv outconv[32]、int noutconv、struct ArgTemp argtemp[512]、int nargtemp），提供 7 个实例方法：nargtemp / set_nargtemp / noutconv / set_noutconv / argtemp_at / outconv_at / reset。
 不变量：noutconv<=32、nargtemp<=512；reset 只清计数，不释放表；行只由 owner 追加。
 状态归属：Parser（`g_parse.scratch.calltemps`），不是第二个单例。
 生命周期：随 Parser 单例存活；unit 起点 reset 清计数；表容量静态，不重建/不释放。
@@ -25,9 +25,9 @@ C 名映射：CallTemps -> CallTemps。
 ## ArgTemp
 
 类型：ArgTemp
-文件：selfhost/ct-ast/ast/CallTemps.h.ct
+文件：selfhost/ct-ast/ast/CallTemps.type.ct
 分类：row
-责任：ArgTemp 位于 selfhost/ct-ast/ast/CallTemps.h.ct；字段：int call, int actual, int temp 等 5 字段。
+责任：ArgTemp 位于 selfhost/ct-ast/ast/CallTemps.type.ct；字段：int call, int actual, int temp 等 5 字段。
 不变量：5 个字段由 CallTemps 方法写；外部只读。
 状态归属：CallTemps。
 生命周期：随 CallTemps；会话/行按入口或池管理。
@@ -45,9 +45,9 @@ C 名映射：ArgTemp -> ArgTemp。
 ## ct_CallTempsNs
 
 类型：ct_CallTempsNs
-文件：selfhost/ct-ast/ast/CallTemps.h.ct
+文件：selfhost/ct-ast/ast/CallTemps.type.ct
 分类：namespace
-责任：ct_CallTempsNs 是 selfhost/ct-ast/ast/CallTemps.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：ct_CallTempsNs 是 selfhost/ct-ast/ast/CallTemps.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -65,9 +65,9 @@ C 名映射：ct_CallTempsNs -> ct_CallTempsNs。
 ## OutConv
 
 类型：OutConv
-文件：selfhost/ct-ast/ast/CallTemps.h.ct
+文件：selfhost/ct-ast/ast/CallTemps.type.ct
 分类：row
-责任：OutConv 位于 selfhost/ct-ast/ast/CallTemps.h.ct；字段：int call, int actual, int temp 等 7 字段。
+责任：OutConv 位于 selfhost/ct-ast/ast/CallTemps.type.ct；字段：int call, int actual, int temp 等 7 字段。
 不变量：7 个字段由 CallTemps 方法写；外部只读。
 状态归属：CallTemps。
 生命周期：随 CallTemps；会话/行按入口或池管理。

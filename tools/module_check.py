@@ -1075,7 +1075,7 @@ def check_types(root, expect):
 
     # D-050: no empty shells.  A real split adds types that carry data,
     # behaviour or a consumer; a placeholder adds nothing and exists only to
-    # pad the inventory.  Unit anchors (`Limits.h.ct` -> `Limits`) are the one
+    # pad the inventory.  Unit anchors (`Limits.type.ct` -> `Limits`) are the one
     # pre-existing form and are not retroactively red.
     for key in sorted(declared_pairs):
         u, name, kind = declared_kind[key]
@@ -1518,8 +1518,8 @@ def selftest():
     # 5. opaque leaf: a pub struct is red, a private struct green.
     with tempfile.TemporaryDirectory() as root:
         spec = {"source": {"module": "source", "units": {
-            "Lexer.h.ct": "namespace source;\npub struct Lexer {\n    int a;\n}\n",
-            "Arena.h.ct": "namespace source;\nstruct Arena {\n    int a;\n}\n"},
+            "Lexer.type.ct": "namespace source;\npub struct Lexer {\n    int a;\n}\n",
+            "Arena.type.ct": "namespace source;\nstruct Arena {\n    int a;\n}\n"},
             "types": ["Lexer", "Arena"]}}
         write_selftest_tree(root, modules=spec)
         errors = check_opaque(root, ["Lexer", "Arena"])
@@ -1534,7 +1534,7 @@ def selftest():
         methods = "".join("    void m%d(void);\n" % i for i in range(nmethods))
         text = ("namespace source;\npub trait LexOps {\n" + methods + "}\n"
                 "struct Lexer {\n    int a;\n} use LexOps;\n")
-        return {"source": {"module": "source", "units": {"Lexer.h.ct": text},
+        return {"source": {"module": "source", "units": {"Lexer.type.ct": text},
                            "types": ["Lexer"]}}
 
     with tempfile.TemporaryDirectory() as root:
@@ -1561,7 +1561,7 @@ def selftest():
                            for i in range(nhidden))
         text = ("namespace source;\nstruct Arena {\n    int a;\n}\n"
                 "impl Arena {\n" + methods + "}\n")
-        return {"source": {"module": "source", "units": {"Arena.h.ct": text},
+        return {"source": {"module": "source", "units": {"Arena.type.ct": text},
                            "types": ["Arena"]}}
 
     with tempfile.TemporaryDirectory() as root:

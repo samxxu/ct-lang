@@ -123,7 +123,7 @@ struct <T>_vtbl → struct <T>_iface → 每条绑定一个 static <宿主>_<Tra
 ## 4. 静态 trait
 
 - 判定：**声明该 trait 的单元是 `.m.ct`** → 静态 trait。不引入新的 `static trait` 关键字。
-- `Trait` 增加 `int is_static;`（[Symbols.h.ct](../../../../selfhost/ct-ast/symbols/Symbols.h.ct)），
+- `Trait` 增加 `int is_static;`（[Symbols.h.ct](../../../../selfhost/ct-ast/symbols/Symbols.type.ct)），
   `parse_trait` 按 `self->unit_is_map` 置位。
 - 静态 trait：
 

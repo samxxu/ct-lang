@@ -118,10 +118,10 @@ source_audit: 57 feature row(s)
 
 ```console
 $ python3 tools/gates/source_audit.py --facts .temp/rev-facts.json 2>&1 >/dev/null | grep 'H4/row_set'
-H4/row_set selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:564: manual malloc/calloc/realloc + free in one function; use own/Arena (row_set)
+H4/row_set selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:564: manual malloc/calloc/realloc + free in one function; use own/Arena (row_set)
 ```
 
-对应源码：`selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:561` 为 `p = (char *)malloc(n + 1);`，`:564` 为 `free(rows[i]);`，二者不是同一变量。该条已进入基线 `tools/gates/source-audit-baseline.tsv:171`。按当前实现，S5 接线后的新代码同样会把“分配新块并释放旧行”判成手动 malloc/free 硬红。
+对应源码：`selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:561` 为 `p = (char *)malloc(n + 1);`，`:564` 为 `free(rows[i]);`，二者不是同一变量。该条已进入基线 `tools/gates/source-audit-baseline.tsv:171`。按当前实现，S5 接线后的新代码同样会把“分配新块并释放旧行”判成手动 malloc/free 硬红。
 
 **P1-2（阻断）H4 的例外类别未实现。**
 

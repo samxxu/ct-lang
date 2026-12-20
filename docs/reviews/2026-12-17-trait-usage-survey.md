@@ -15,7 +15,7 @@ trait impl 块（`impl T for S`）、固有 impl（`impl S`）。方法计数按
 | --- | --- |
 | trait 声明总数 | **175** |
 | trait impl 块总数 | 182，跨 **181** 个 trait |
-| **单实现 trait** | **174/175（99.4%）**——仅 `FieldRowOps`（symbols/Symbols.h.ct）有 2 个 impl，需复核第二实现是否解析噪声 |
+| **单实现 trait** | **174/175（99.4%）**——仅 `FieldRowOps`（symbols/Symbols.type.ct）有 2 个 impl，需复核第二实现是否解析噪声 |
 | 方法数分布（剔除噪声，174 个） | 单方法 13、2～4 方法 42、5～8 方法 ~55、9+ 方法 ~58；**均值 ~7.3** |
 | 命名模式 | 绝大多数为 `宿主名+域后缀 Ops`（ModuleOps/ModuleLoadOps/…ModuleCcOps 同域 10 个；emit 域 40+；Parse* 15+）——OO 化 S2~S6 把单体拆成域对象时的**接缝接口**模式 |
 

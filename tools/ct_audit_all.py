@@ -68,7 +68,7 @@ def units(root, repo):
 
 
 def module_of(path, root):
-    """The unit's import name, inferred from its path (ast/NodeRef.h.ct -> ast::NodeRef)."""
+    """The unit's import name, inferred from its path (ast/NodeRef.type.ct -> ast::NodeRef)."""
     rel = os.path.relpath(path, root)
     base = rel[:-3]
     for suf in (".h", ".type", ".trait", ".m"):

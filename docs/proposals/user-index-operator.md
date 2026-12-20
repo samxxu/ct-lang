@@ -203,7 +203,7 @@ ct-json 需要 `doc[0]` 与 `doc["k"]` 并存。方案 A 下同类型只能有�
 
 | 层 | 文件与锚点 | 改动 | 备注 |
 | --- | --- | --- | --- |
-| Lexer | [Lexer.h.ct](../../selfhost/ct-ast/lex/Lexer.h.ct) | **零改动** | `[` / `]` 已是单字符 punct |
+| Lexer | [Lexer.h.ct](../../selfhost/ct-ast/lex/Lexer.type.ct) | **零改动** | `[` / `]` 已是单字符 punct |
 | Parser 后缀 | [Expr.h.ct:4178-4286](../../selfhost/ct-ast/grammar/Expr.h.ct#L4178-L4286) | 已有 `[` 后缀与自定义下标分支（4230-4286）；把 4235 的判据从「是 struct 值」扩到「struct 值 + 能匹配到签名」 | 不改 `Vec_` / `Map_` 分支（4188-4229） |
 | 协议匹配 | [Expr.h.ct:6269-6320](../../selfhost/ct-ast/grammar/Expr.h.ct#L3073-L3124) `custom_index_method` | 增加「实参静态类型 → 候选签名」筛选与候选清单文案 | 现签名 `(bty, name, want, line, col, writable)` 需要多一个实参类型入参 |
 | 写形态守卫 | [Expr.h.ct:2994-3011](../../selfhost/ct-ast/grammar/Expr.h.ct#L2994-L3011) | 借用形态的 `*x[k] = v` 不被这条守卫误拦 | 守卫按 `container_subscript_kind(left) == 3` 判定 |
@@ -249,7 +249,7 @@ ct-json 需要 `doc[0]` 与 `doc["k"]` 并存。方案 A 下同类型只能有�
 
 - **相号**：`v0-PH-54`（`v0-PH-53` 已收口 `v0.53.0`，54 是下一个空位）。本提案只做候选登记，**不占号**。
 - **与当前工作的关系**：不抢正在做的两处 P0 缺陷修复（字符串截断在
-  [Lexer.h.ct](../../selfhost/ct-ast/lex/Lexer.h.ct) + [Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct) 的 `T_STR` 分支；
+  [Lexer.h.ct](../../selfhost/ct-ast/lex/Lexer.type.ct) + [Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct) 的 `T_STR` 分支；
   右值装箱在 [TypeCheck.h.ct](../../selfhost/ct-ast/semantics/TypeCheck.h.ct) 的 `maybe_box`），两边的改动文件区域不重叠。
   v0-PH-53 已收口，不存在占位冲突。
 - **拆两步**：**先只读**（S1，即 `REQ-JSACCESS-1`），**后借用写**（S2/S3）。理由：只读是下游 ct-json / rill-dsl 的

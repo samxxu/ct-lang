@@ -249,7 +249,7 @@ AGENTS 的当前版本一致。
 ```console
 $ git archive 2189c5f5 | tar -x -C /tmp/p86rev/rollhead
 $ (git show 7425d28d --format=) | git apply -R
-error: patch failed: selfhost/ct-ast/frontend/lex/Lexer.h.ct:43 (does not apply; exit 1)
+error: patch failed: selfhost/ct-ast/frontend/lex/Lexer.type.ct:43 (does not apply; exit 1)
 ```
 
 原因是收口提交 `2189c5f5` 自己改了 `Lexer.h.ct` 的一行注释
@@ -260,7 +260,7 @@ error: patch failed: selfhost/ct-ast/frontend/lex/Lexer.h.ct:43 (does not apply;
 $ git archive 32e0d5f1 | tar -x -C /tmp/p86rev/rollpre
 $ (git show 7425d28d --format=) | git apply -R   # S86b reverse OK
 $ (git show 3c41b5b7 --format=) | git apply -R   # S86a reverse OK
-$ grep -c toktext selfhost/ct-ast/frontend/lex/Lexer.h.ct
+$ grep -c toktext selfhost/ct-ast/frontend/lex/Lexer.type.ct
 58
 ```
 

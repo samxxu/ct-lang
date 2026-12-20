@@ -3,7 +3,7 @@
 依据：`docs/design/batch15-float-literal/spec.md`
 顺序即依赖顺序；每步完成后保持工作树可编译。
 
-## [x] T1 词法（`frontend/lex/Lexer.h.ct`）
+## [x] T1 词法（`frontend/lex/Lexer.type.ct`）
 
 - `Lexer` 加 `int tokfloat;`；数字分支开头清零。
 - 十进制分支：扫完整数位后，若 `.` 且下一个不是 `.`，或 `e`/`E`（可带符号）后接数字，

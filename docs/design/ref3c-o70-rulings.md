@@ -258,7 +258,7 @@ PY
 
 ### 5.1 9 条 accessor → `Symbols` 实例方法
 
-`symbols/Symbols.h.ct:1676-1684` 的 9 条 `sym_*` 全部改成 `impl Symbols` 的实例方法，方法名去掉 `sym_` 前缀、函数体仍是 `return &self-><table>`：
+`symbols/Symbols.type.ct:1676-1684` 的 9 条 `sym_*` 全部改成 `impl Symbols` 的实例方法，方法名去掉 `sym_` 前缀、函数体仍是 `return &self-><table>`：
 
 | 旧自由函数 | 新方法 | 返回 | 表字段 |
 | --- | --- | --- | --- |

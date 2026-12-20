@@ -35,7 +35,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SYMBOLS = "selfhost/ct-ast/symbols/Symbols.h.ct"
+SYMBOLS = "selfhost/ct-ast/symbols/Symbols.type.ct"
 TYPES = "selfhost/types.tsv"
 MAIN = "selfhost/ct-ast/main.ct"
 FIXTURES = "test/ast/two_instance"

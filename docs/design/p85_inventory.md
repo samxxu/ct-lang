@@ -51,7 +51,7 @@
 | `selfhost/ct-ast/backend/emit/EmitterText.h.ct` | backend::emit | 234 | EmitterText | 9 | 0 | - | 18 |
 | `selfhost/ct-ast/backend/emit/Init.h.ct` | backend::emit | 408 | InitOps, Init, Init | 4 | 9 | g_init | 1 |
 | `selfhost/ct-ast/backend/mem/Memory.h.ct` | backend::mem | 481 | MemoryOps, Memory, Memory | 1 | 14 | g_memory | 3 |
-| `selfhost/ct-ast/frontend/lex/Lexer.h.ct` | frontend::lex | 391 | LexOps, Lexer, Lexer | 2 | 1 | g_lexer | 0 |
+| `selfhost/ct-ast/frontend/lex/Lexer.type.ct` | frontend::lex | 391 | LexOps, Lexer, Lexer | 2 | 1 | g_lexer | 0 |
 | `selfhost/ct-ast/program/MapTable.h.ct` | frontend::module | 56 | Call, MapBind, MapTable | 0 | 0 | - | 0 |
 | `selfhost/ct-ast/build/Module.h.ct` | frontend::module | 2934 | ModuleOps, Module, Module | 10 | 37 | g_cycle_adj, g_cycle_nout, g_module, g_units | 13 |
 | `selfhost/ct-ast/build/ModuleBoundary.h.ct` | frontend::module | 379 | ModuleBoundary | 14 | 0 | - | 12 |
@@ -84,7 +84,7 @@
 
 | 状态 | 单元 | 使用方 | 规则 |
 | --- | --- | --- | --- |
-| `g_lexer` | `frontend/lex/Lexer.h.ct` | 本单元 `lexer_get()` | 随词法器走；token 的 `char[160]` 缓冲在结构体内 |
+| `g_lexer` | `frontend/lex/Lexer.type.ct` | 本单元 `lexer_get()` | 随词法器走；token 的 `char[160]` 缓冲在结构体内 |
 | `g_parse` | `frontend/parse/Parser.h.ct` | 本单元的 `ct_parse_*` 门面、`parser_st_hook` | 解析器单例；`g_calls`/`g_maps`/`g_pend_fields` 是它的数组，只被该单元读写 |
 | `g_expr` | `frontend/parse/Expr.h.ct` | 本单元 `ct_expr_bind`/`expr_get` | 表达式解析器的绑定门面 |
 | `g_stmt` | `frontend/parse/Stmt.h.ct` | 本单元 `ct_stmt_bind`/`stmt_get` | 语句解析器的绑定门面 |

@@ -78,14 +78,14 @@
 | --- | --- | --- |
 | `no function of that name in that namespace` | `Expr.h.ct:7248` | `::` 调用走完 form 1/4/5 都没命中；实测列号指向方法名后的 `(` |
 | `no variable of that name in that namespace (qualified type names are not supported; use the bare name or an alias import)` | `Expr.h.ct:3140-3142` | `ns::Type.member`（点形态）；`qf == 0` 且全局变量解析失败 |
-| `use of an undeclared variable` | `Expr.h.ct:3813`；诊断码 `E-PARSE-004`（`selfhost/ct-ast/diag/DiagRegistry.h.ct:33`） | `pp_name_value()` 兜底：名字既不是函数值也不是宏 |
+| `use of an undeclared variable` | `Expr.h.ct:3813`；诊断码 `E-PARSE-004`（`selfhost/ct-ast/diag/DiagRegistry.type.ct:33`） | `pp_name_value()` 兜底：名字既不是函数值也不是宏 |
 | LANG-7 补充 | `Expr.h.ct:2847-2851` | receiver 是类型名但 `.method(` 不能解析：`static method '%s' cannot be resolved: '%s' is a type name, not a variable` |
 
 ### 1.6 Arena 的现状
 
 | 项 | 位置/值 |
 | --- | --- |
-| 结构体 | `selfhost/ct-ast/ast/Arena.h.ct:170-179`：`struct Arena { struct Node *nodes; int nnode; int nodecap; } use ArenaOps;`（**非 `pub`**；现状，试点删除 `use ArenaOps`，见 §4.3） |
+| 结构体 | `selfhost/ct-ast/ast/Arena.type.ct:170-179`：`struct Arena { struct Node *nodes; int nnode; int nodecap; } use ArenaOps;`（**非 `pub`**；现状，试点删除 `use ArenaOps`，见 §4.3） |
 | trait | `Arena.h.ct:160-166`：`pub trait ArenaOps { int alloc(int kind, int line); }`（**现状；试点删除**，`alloc` 并入 `impl Arena::make_node`，见 §4.3） |
 | 单例 | `Arena.h.ct:181`、`:291-296`：`pub struct Arena *arena_get(void)`，`static struct Arena g_arena` |
 | 节点读取 | `Arena.h.ct:188` `pub struct Node *arena_node(...)`；`NodeRef.h.ct:14-17` |
@@ -269,7 +269,7 @@ ct v1.4.0
 **A. 私有 struct + `pub static`（最接近目标声明）**
 
 ```ct
-// /tmp/s0static/ast/Arena.h.ct
+// /tmp/s0static/ast/Arena.type.ct
 namespace ast;
 struct Arena { int nnode; };
 impl Arena {
@@ -280,7 +280,7 @@ impl Arena {
 
 ```console
 $ cd /tmp/s0static && /tmp/ctseed/ct build --c-boundary=allow -I . main.ct -o prog
-./ast/Arena.h.ct:10:1: error: a pub method needs a pub struct in a .h.ct unit
+./ast/Arena.type.ct:10:1: error: a pub method needs a pub struct in a .h.ct unit
 ctc: 1 error(s) generated
 rc=1
 ```
@@ -315,7 +315,7 @@ $ ... 私有 struct + 非 pub 实例方法 make_node，消费方 a->make_node(1,
 main.ct:6:23: error: method is private to its unit
 
 $ ... 同上但方法写 pub
-./ast/Arena.h.ct:10:1: error: a pub method needs a pub struct in a .h.ct unit
+./ast/Arena.type.ct:10:1: error: a pub method needs a pub struct in a .h.ct unit
 ```
 
 **H. 换成 `pub struct`（字段不带 `pub`）并不“不透明”**
@@ -400,7 +400,7 @@ trait 方法派发要读 receiver 内部的 `__<trait>_vptr` 字段；不透明 
 
 ### 4.3 推荐的精确声明与 ABI 签名（Option A：5 个方法全部化）
 
-源侧（`selfhost/ct-ast/ast/Arena.h.ct`，仅示意，非本报告修改）：
+源侧（`selfhost/ct-ast/ast/Arena.type.ct`，仅示意，非本报告修改）：
 
 ```ct
 namespace ast;
@@ -588,7 +588,7 @@ tir/TGraph.h.ct                  nnode=2
 | # | 现形态 | 处数 | 改为 |
 | --- | --- | --- | --- |
 | P1 | `(*ast::arena_node(R, I)).F` | **4910** | `R->node(I)->F`（例：`(*ast::arena_node(ar, n)).kind` → `ar->node(n)->kind`） |
-| P2 | `ast::arena_node(R, I)` 作为值/赋值/实参 | **1**（`ast/NodeRef.h.ct:36`） | `R->node(I)`（`n = r.arena->node(r.index);`） |
+| P2 | `ast::arena_node(R, I)` 作为值/赋值/实参 | **1**（`ast/NodeRef.type.ct:36`） | `R->node(I)`（`n = r.arena->node(r.index);`） |
 | P3 | `&(*ast::arena_node(R, I))` | **4**（`grammar/StmtSwitch.h.ct:125`、`grammar/ExprClosure.h.ct:223/261/285`） | `R->node(I)`（`&*p` 恒等于 `p`） |
 | P4 | `ast::arena_node(R, I)->F` | 当前 **0**（保留模式，供 `test/ref1/w2_ast.ct:20-28` 这类夹具使用） | `R->node(I)->F` |
 
@@ -596,7 +596,7 @@ tir/TGraph.h.ct                  nnode=2
 - **语义不变**：`node` 必须保持 `arena_node` 的越界返回 `0`（`Arena.h.ct:265-269`），否则 `NodeRef.h.ct:37` 与 `test/ref1/w2_ast.ct:27-28` 的断言会变。
 - **接收者类型**：`R` 必须是 `struct Arena *`，不能是值；写 `struct Arena a; a.node(1)` 不合法，必须 `(&a)->node(1)` 或持有指针。
 - **接收者例外清单（实际扫描 selfhost 结果）：0 处。** 18 种接收者全部是标识符或字段链（`self->wire.arena` 561、`self->e->wire.arena` 539、`ar` 479、`ct_host->env.arena` 1151、`h_expr->wire.arena` 665、`h_p`/`h_e`/`e` 的链、`g_pe_arena`、`r.arena` 等）；按形态统计：ident 642 处、field-chain 4273 处、**函数返回/强转/取地址 0 处**。
-- **为什么例外清单可能是 0、但仍要写规则**：本语言禁止“方法调用落在临时量上”，诊断 `E-LOWER-001`（`diag/DiagRegistry.h.ct:60`，正文在 `emit/EmitWriters.h.ct:1819`）。实测：`geta()->node(1)` 直接作为 `printf` 实参会报 `a method call on a temporary is only allowed at the start of a statement or of an assignment`；`(*geta()).node(1)` 通过；`r.arena->node(r.index)`（值参数里的指针字段）也通过。若未来用户代码出现 `f(geta()->node(i))`，改写为 `struct Arena *tmp = geta(); f(tmp->node(i));` 或 `f((*geta()).node(i));`。
+- **为什么例外清单可能是 0、但仍要写规则**：本语言禁止“方法调用落在临时量上”，诊断 `E-LOWER-001`（`diag/DiagRegistry.type.ct:60`，正文在 `emit/EmitWriters.h.ct:1819`）。实测：`geta()->node(1)` 直接作为 `printf` 实参会报 `a method call on a temporary is only allowed at the start of a statement or of an assignment`；`(*geta()).node(1)` 通过；`r.arena->node(r.index)`（值参数里的指针字段）也通过。若未来用户代码出现 `f(geta()->node(i))`，改写为 `struct Arena *tmp = geta(); f(tmp->node(i));` 或 `f((*geta()).node(i));`。
 - 迁移脚本建议：按 P1 正则整体替换 `\(\*ast::arena_node\(([^,]+),\s*([^)]+)\)\)\.` → `$1->node($2)->`，再单独处理 P2/P3/P4；P1 的 `R`/`I` 在本仓不含嵌套逗号或括号，正则可直接落地；替换后必须重新扫描确认 `ast::arena_node` 仅剩 `Arena.h.ct` 的定义（迁移面清零）。
 
 ### 5.3 seed / bootstrap / gate 13 / goldens 影响
@@ -615,7 +615,7 @@ tir/TGraph.h.ct                  nnode=2
 | `test/ast/261_ns_static_method` | `prog.ct:7` 改 `Box::make(3)`；`lib/lib.h.ct:4` 注释改 |
 | `test/probes/j5_leaf_overhead.sh:80,116` | C 探针直接写 `ct_ast_arena_get()` → 改 `ct_ast_Arena_get()`；`:142-145` 的标签也要改（该探针不使用 `arena_node`） |
 | `tools/ref1-externals-baseline.tsv` / C8 / C10 | Arena 行数值仍是 5，但 5 个名字全部变成 `ct_ast_Arena_*`，且无 `ct_ast_arena_node`、无 `ArenaOps_iface`/`ArenaOps_vtbl`；删除 `ArenaOps` 后 `--opaque` 是 **5 (cap 5)**（trait 原型 0）（§3.3） |
-| `selfhost/ct-ast/ast/Arena.h.ct` | 删除 `pub trait ArenaOps`（`:160-166`）、`use ArenaOps`（`:179`）、`impl ArenaOps for Arena`（`:233`）、`arena_alloc` 包装（`:286`）；把 `alloc` 方法体搬进 `impl Arena::make_node`；`:278` 的 `ArenaOps` 注释同步改 |
+| `selfhost/ct-ast/ast/Arena.type.ct` | 删除 `pub trait ArenaOps`（`:160-166`）、`use ArenaOps`（`:179`）、`impl ArenaOps for Arena`（`:233`）、`arena_alloc` 包装（`:286`）；把 `alloc` 方法体搬进 `impl Arena::make_node`；`:278` 的 `ArenaOps` 注释同步改 |
 | `arena_alloc` 调用者 | 2 处：`grammar/ParseSupport.h.ct:1016`、`semantics/TypeCheck.h.ct:82` → `a->make_node(kind, line)`；`test/ref1/w2_ast.ct:17-18` 同步 |
 | `ArenaOps` / `->alloc(` 残留 | 删除后必须为 0：`grep -rn "ArenaOps" selfhost bootstrap test tools`（仅允许 `docs/**` 历史记录）、`grep -rn -- "->alloc(" selfhost`、`grep -rn "arena_alloc" selfhost test`。已扫描：`test/**`、`selfhost/check-*.sh`、`tools/**` 当前**没有** `ArenaOps` 引用，不存在测试侧额外依赖；`selfhost/ct-ast/ast/module.toml` 的 `types`/`exports` 本来就不含 `ArenaOps`，无需改 |
 | `tools/module_check.py` | 需加 `INHERENT_IMPL_RE`（§3.3），否则 `--opaque` 继续空过 |
@@ -720,7 +720,7 @@ tir/TGraph.h.ct                  nnode=2
 - `:2924-2975` `pp_qual_elided`（form 4）
 - `:2977-3088` `pp_qual_recv`（form 5）
 - `:3090-3153` `pp_qual`；`:3140-3142` qualified type names 诊断
-- `:3813` undeclared variable；`diag/DiagRegistry.h.ct:33` E-PARSE-004
+- `:3813` undeclared variable；`diag/DiagRegistry.type.ct:33` E-PARSE-004
 - `:7004-7342` `parse_qual_path`；`:7090` `is_call`；`:7095-7122` 点静态 trait；`:7123-7148` 自由函数与类型前缀；`:7149-7196` form 5；`:7197-7249` form 4；`:7248` no function
 - `selfhost/ct-ast/grammar/ExprInstantiate.h.ct:744-800` `inst_static_method`；`:802` `static_call_ahead`
 - `selfhost/ct-ast/grammar/Parser.h.ct:6446-6468`、`:6687-6692` `pub method needs pub struct`
@@ -732,8 +732,8 @@ tir/TGraph.h.ct                  nnode=2
 - `selfhost/ct-ast/emit/EmitterCore.h.ct:44/66` `ct_` 前缀
 
 **Arena**
-- `selfhost/ct-ast/ast/Arena.h.ct:160-188`、`:284-296`
-- `selfhost/ct-ast/ast/NodeRef.h.ct:14-38`
+- `selfhost/ct-ast/ast/Arena.type.ct:160-188`、`:284-296`
+- `selfhost/ct-ast/ast/NodeRef.type.ct:14-38`
 - `bootstrap/ct-ast/Arena.h:89,435-439`
 - `selfhost/ct-ast/ast/module.toml`
 - `selfhost/types.tsv:34`
@@ -744,7 +744,7 @@ tir/TGraph.h.ct                  nnode=2
 - `test/ref1/run.sh:179,193,208-209`
 - `test/ref1/w2_ast.ct:10,15,17,18,20-28`；`test/probes/j5_leaf_overhead.sh:80,116`
 - `test/ast/two_instance/Arena.ct:7-10`
-- 临时量方法调用：`selfhost/ct-ast/emit/EmitWriters.h.ct:1819`（E-LOWER-001 正文）、`selfhost/ct-ast/diag/DiagRegistry.h.ct:60`（码表）
+- 临时量方法调用：`selfhost/ct-ast/emit/EmitWriters.h.ct:1819`（E-LOWER-001 正文）、`selfhost/ct-ast/diag/DiagRegistry.type.ct:60`（码表）
 - `selfhost/check-all.sh:115-122`；`selfhost/check-seed.sh:11-27`；`selfhost/gen-seed.sh:9-16`
 
 **规范 / 决策 / 规划**

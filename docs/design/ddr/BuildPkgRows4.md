@@ -5,9 +5,9 @@
 ## LexToken
 
 类型：LexToken
-文件：selfhost/ct-ast/lex/Lexer.h.ct
+文件：selfhost/ct-ast/lex/Lexer.type.ct
 分类：row
-责任：LexToken 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：int tok, TokView tokstr, long toknum 等 8 字段。
+责任：LexToken 位于 selfhost/ct-ast/lex/Lexer.type.ct；字段：int tok, TokView tokstr, long toknum 等 8 字段。
 不变量：8 个字段由 LexerNs 方法写；外部只读。
 状态归属：LexerNs。
 生命周期：随 LexerNs；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：LexToken -> LexToken。
 ## LexView
 
 类型：LexView
-文件：selfhost/ct-ast/lex/Lexer.h.ct
+文件：selfhost/ct-ast/lex/Lexer.type.ct
 分类：row
-责任：LexView 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char * src, int srclen, int pos 等 17 字段。
+责任：LexView 位于 selfhost/ct-ast/lex/Lexer.type.ct；字段：const char * src, int srclen, int pos 等 17 字段。
 不变量：17 个字段由 LexerNs 方法写；外部只读。
 状态归属：LexerNs。
 生命周期：随 LexerNs；会话/行按入口或池管理。
@@ -45,9 +45,9 @@ C 名映射：LexView -> LexView。
 ## LexerNs
 
 类型：LexerNs
-文件：selfhost/ct-ast/lex/Lexer.h.ct
+文件：selfhost/ct-ast/lex/Lexer.type.ct
 分类：namespace
-责任：LexerNs 是 selfhost/ct-ast/lex/Lexer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：LexerNs 是 selfhost/ct-ast/lex/Lexer.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

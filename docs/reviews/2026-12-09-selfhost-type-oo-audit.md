@@ -90,15 +90,15 @@
 | `diag/Diag` | `diag_session_new` | [Diag.h.ct:1225](../../selfhost/ct-ast/diag/Diag.h.ct#L1187) |
 | `grammar/Expr` | `expr_get` | [Expr.h.ct:7613](../../selfhost/ct-ast/grammar/Expr.h.ct#L7613) |
 | `emit/Init` | `init_get` | [Init.h.ct:430](../../selfhost/ct-ast/emit/Init.h.ct#L430) |
-| `lex/Lexer` | `lexer_get` | [Lexer.h.ct:570](../../selfhost/ct-ast/lex/Lexer.h.ct#L570) |
+| `lex/Lexer` | `lexer_get` | [Lexer.h.ct:570](../../selfhost/ct-ast/lex/Lexer.type.ct#L570) |
 | `grammar/MapBuild` | `mapbuild_get` | [MapBuild.h.ct:1195](../../selfhost/ct-ast/grammar/MapBuild.h.ct#L1195) |
 | `semantics/Memory` | `memory_get` | [Memory.h.ct:592](../../selfhost/ct-ast/semantics/Memory.h.ct#L592) |
 | `build/Module` | `module_get` | [Module.h.ct:1218](../../selfhost/ct-ast/build/Module.h.ct#L1218) |
 | `grammar/ParseSupport` | `parse_support_get` | [ParseSupport.h.ct:947](../../selfhost/ct-ast/grammar/ParseSupport.h.ct#L947) |
 | `grammar/Parser` | `parse_get` | [Parser.h.ct:6937](../../selfhost/ct-ast/grammar/Parser.h.ct#L6937) |
 | `grammar/Stmt` | `stmt_get` → `Stmt::get`（REF-3b T2） | [Stmt.h.ct:4154](../../selfhost/ct-ast/grammar/Stmt.h.ct#L4154) |
-| `symbols/Symbols` | `symbols_new` | [Symbols.h.ct:3916](../../selfhost/ct-ast/symbols/Symbols.h.ct#L3916) |
-| `lex/TokenStream` | `token_stream` | [TokenStream.h.ct:86](../../selfhost/ct-ast/lex/TokenStream.h.ct#L86) |
+| `symbols/Symbols` | `symbols_new` | [Symbols.h.ct:3916](../../selfhost/ct-ast/symbols/Symbols.type.ct#L3916) |
+| `lex/TokenStream` | `token_stream` | [TokenStream.h.ct:86](../../selfhost/ct-ast/lex/TokenStream.type.ct#L86) |
 
 这些不是普通 helper：
 
@@ -111,9 +111,9 @@
 
 ### 5.1 Arena
 
-- [Arena.h.ct:160](../../selfhost/ct-ast/ast/Arena.h.ct#L160) 的 `ArenaOps` 只有 `alloc`；
+- [Arena.h.ct:160](../../selfhost/ct-ast/ast/Arena.type.ct#L160) 的 `ArenaOps` 只有 `alloc`；
 - `arena_get:294`（v1.4.1 基线行号） 是全局工厂；
-- [arena_node:265](../../selfhost/ct-ast/ast/Arena.h.ct#L265)、`arena_nnode:284`、`arena_truncate:285`、`arena_alloc:286` 是自由实例函数；
+- [arena_node:265](../../selfhost/ct-ast/ast/Arena.type.ct#L265)、`arena_nnode:284`、`arena_truncate:285`、`arena_alloc:286` 是自由实例函数；
 - `arena_grow_nodes:194` 是 static helper。
 
 目标是：
@@ -136,7 +136,7 @@ impl Arena {
 
 ### 5.2 TokenStream（0 方法 / 52 自由）
 
-[TokenStream.h.ct:74](../../selfhost/ct-ast/lex/TokenStream.h.ct#L74) 的 `TokenStream` 拥有明确状态：
+[TokenStream.h.ct:74](../../selfhost/ct-ast/lex/TokenStream.type.ct#L74) 的 `TokenStream` 拥有明确状态：
 
 ```ct
 pub struct TokenStream {
@@ -165,7 +165,7 @@ pub struct TokenStream token_stream(struct Lexer *l)   // :85
 
 更具体的问题是 `ts_tok_cstr`：
 
-- 在 [:402](../../selfhost/ct-ast/lex/TokenStream.h.ct#L402) 用 `realloc` 维护 `ts->cbuf`；
+- 在 [:402](../../selfhost/ct-ast/lex/TokenStream.type.ct#L402) 用 `realloc` 维护 `ts->cbuf`；
 - `TokenStream` 按值复制（`token_stream` 返回值、赋值给 `wire.stream`）；
 - 没有 `release`/析构入口，也没有复制时转移/清空 `cbuf` 的规则；
 - 结果是：`cbuf` 的生命周期和所有权不在类型契约里，复制后可能指向同一块内存，丢弃时没有释放。
@@ -199,7 +199,7 @@ impl TokenStream {
 
 ### 5.3 Symbols（0 / 39）
 
-[Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.h.ct) 的多个表对象已经存在，但 `sym_scope`/`sym_ctx`/`sym_types`/`sym_bares`/`sym_aliases`/`sym_adt`/`sym_fns` 等 39 个自由函数仍是宿主 API；`symbols_new` 是全局工厂。  
+[Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.type.ct) 的多个表对象已经存在，但 `sym_scope`/`sym_ctx`/`sym_types`/`sym_bares`/`sym_aliases`/`sym_adt`/`sym_fns` 等 39 个自由函数仍是宿主 API；`symbols_new` 是全局工厂。  
 这不是“表对象不存在”，而是**facade 行为没回到 `Symbols` 对象**。
 
 ### 5.4 Diag（0 / 34）

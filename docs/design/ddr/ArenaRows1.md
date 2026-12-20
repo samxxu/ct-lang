@@ -1,13 +1,13 @@
 # DDR — Arena 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/ast/Arena.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/ast/Arena.type.ct，17 项。
 
 ## Arena
 
 类型：Arena
-文件：selfhost/ct-ast/ast/Arena.h.ct
+文件：selfhost/ct-ast/ast/Arena.type.ct
 分类：object
-责任：Arena 位于 selfhost/ct-ast/ast/Arena.h.ct；字段：struct Node *nodes, int nnode, int nodecap。
+责任：Arena 位于 selfhost/ct-ast/ast/Arena.type.ct；字段：struct Node *nodes, int nnode, int nodecap。
 不变量：3 个字段由 Arena 方法写；外部只读，计数与容量成对。
 状态归属：Arena。
 生命周期：随 Arena；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：Arena -> Arena。
 ## Node
 
 类型：Node
-文件：selfhost/ct-ast/ast/Arena.h.ct
+文件：selfhost/ct-ast/ast/Arena.type.ct
 分类：row
-责任：Node 位于 selfhost/ct-ast/ast/Arena.h.ct；字段：int kind, int a, int b 等 16 字段。
+责任：Node 位于 selfhost/ct-ast/ast/Arena.type.ct；字段：int kind, int a, int b 等 16 字段。
 不变量：16 个字段由 Arena 方法写；外部只读。
 状态归属：Arena。
 生命周期：随 Arena；会话/行按入口或池管理。

@@ -45,7 +45,7 @@ calltemps: FAIL (1 failed, 7 passed)
 
 ### 1.2 绿
 
-`ea96bf4c4` 只删 `ast/CallTemps.h.ct` 的 7 条 `pub` 声明，函数体、顺序、
+`ea96bf4c4` 只删 `ast/CallTemps.type.ct` 的 7 条 `pub` 声明，函数体、顺序、
 `pub struct` 均不动。验收：
 
 ```console

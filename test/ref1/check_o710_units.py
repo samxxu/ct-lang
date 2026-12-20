@@ -31,15 +31,15 @@ from free_fn_check import labels_for  # noqa: E402
 LANDED = ["Lexer", "CcCommand", "UnitGraph", "NodeRef", "StrPool", "CallTemps", "CheckBoundary", "BuiltinLayer", "SourceScan", "ModuleBoundary", "LowerBoundary", "Driver", "Main"]
 
 UNIT_PATH = {
-    "Lexer": "lex/Lexer.h.ct",
+    "Lexer": "lex/Lexer.type.ct",
     "CcCommand": "build/CcCommand.h.ct",
     "UnitGraph": "build/UnitGraph.h.ct",
-    "NodeRef": "ast/NodeRef.h.ct",
-    "StrPool": "ast/StrPool.h.ct",
-    "CallTemps": "ast/CallTemps.h.ct",
+    "NodeRef": "ast/NodeRef.type.ct",
+    "StrPool": "ast/StrPool.type.ct",
+    "CallTemps": "ast/CallTemps.type.ct",
     "CheckBoundary": "build/CheckBoundary.h.ct",
     "BuiltinLayer": "build/BuiltinLayer.h.ct",
-    "SourceScan": "cli/SourceScan.h.ct",
+    "SourceScan": "cli/SourceScan.type.ct",
     "ModuleBoundary": "build/ModuleBoundary.h.ct",
     "LowerBoundary": "build/LowerBoundary.h.ct",
     "Driver": "cli/Driver.h.ct",

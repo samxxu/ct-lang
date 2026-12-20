@@ -45,10 +45,10 @@ UNIT_PATH = {
     "SourceFile": "source/SourceFile.h.ct",
     "Intern": "source/Intern.h.ct",
     "Sh": "source/Sh.h.ct",
-    "DiagRegistry": "diag/DiagRegistry.h.ct",
-    "SymbolsTypeText": "symbols/SymbolsTypeText.h.ct",
+    "DiagRegistry": "diag/DiagRegistry.type.ct",
+    "SymbolsTypeText": "symbols/SymbolsTypeText.type.ct",
     "Diag": "diag/Diag.h.ct",
-    "Symbols": "symbols/Symbols.h.ct",
+    "Symbols": "symbols/Symbols.type.ct",
 }
 
 # unit -> {old free function: (new method, owner, static) | None}

@@ -69,7 +69,7 @@ fi
 # The retired shims' system headers are now in the units themselves (sample the
 # distinctive ones: lexer assert, TIR time, Pkg dirent).
 for pair in \
-    "selfhost/ct-ast/lex/Lexer.h.ct:#include <assert.h>" \
+    "selfhost/ct-ast/lex/Lexer.type.ct:#include <assert.h>" \
     "selfhost/ct-ast/tir/TGraph.h.ct:#include <time.h>" \
     "selfhost/ct-ast/pkg/Pkg.h.ct:#include <dirent.h>"; do
     f=${pair%%:*}; h=${pair#*:}

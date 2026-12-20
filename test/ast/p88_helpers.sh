@@ -30,7 +30,7 @@ cat >"$tmp/check.py" <<'PY'
 import os, re, sys
 
 root = sys.argv[1]
-arena = open(os.path.join(root, "selfhost/ct-ast/ast/Arena.h.ct"), encoding="utf-8").read()
+arena = open(os.path.join(root, "selfhost/ct-ast/ast/Arena.type.ct"), encoding="utf-8").read()
 
 def read(path):
     return open(os.path.join(root, path), encoding="utf-8").read()
@@ -112,7 +112,7 @@ def arms_of(block):
 
 m = re.search(r"^pub enum NodeKind \{(.*?)^\}", arena, re.S | re.M)
 if not m:
-    print("Arena.h.ct: the NodeKind enum is missing", file=sys.stderr)
+    print("Arena.type.ct: the NodeKind enum is missing", file=sys.stderr)
     sys.exit(1)
 variants = re.findall(r"^\s+NK_([A-Z0-9_]+)\(\),", m.group(1), re.M)
 

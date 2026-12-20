@@ -56,41 +56,41 @@ pub struct CallTemps {
 }
 
 impl CallTemps {
-pub int nargtemp()
-{
-    return self->nargtemp;
-}
+    pub int nargtemp()
+    {
+        return self->nargtemp;
+    }
 
-pub void set_nargtemp(int v)
-{
-    self->nargtemp = v;
-}
+    pub void set_nargtemp(int v)
+    {
+        self->nargtemp = v;
+    }
 
-pub int noutconv()
-{
-    return self->noutconv;
-}
+    pub int noutconv()
+    {
+        return self->noutconv;
+    }
 
-pub void set_noutconv(int v)
-{
-    self->noutconv = v;
-}
+    pub void set_noutconv(int v)
+    {
+        self->noutconv = v;
+    }
 
-pub struct ArgTemp *argtemp_at(int i)
-{
-    if (i < 0 || i >= 512) return (struct ArgTemp *)0;
-    return &self->argtemp[i];
-}
+    pub struct ArgTemp *argtemp_at(int i)
+    {
+        if (i < 0 || i >= 512) return (struct ArgTemp *)0;
+        return &self->argtemp[i];
+    }
 
-pub struct OutConv *outconv_at(int i)
-{
-    if (i < 0 || i >= 32) return (struct OutConv *)0;
-    return &self->outconv[i];
-}
+    pub struct OutConv *outconv_at(int i)
+    {
+        if (i < 0 || i >= 32) return (struct OutConv *)0;
+        return &self->outconv[i];
+    }
 
-pub void reset()
-{
-    self->noutconv = 0;
-    self->nargtemp = 0;
-}
+    pub void reset()
+    {
+        self->noutconv = 0;
+        self->nargtemp = 0;
+    }
 }

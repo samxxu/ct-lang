@@ -166,18 +166,18 @@ section_r12() {
 
 section_r24() {
     echo "== R2-4 ast: NodeRef + nodes[] entry =="
-    if [ -f selfhost/ct-ast/ast/NodeRef.h.ct ]; then
-        ok "ast/NodeRef.h.ct exists"
+    if [ -f selfhost/ct-ast/ast/NodeRef.type.ct ]; then
+        ok "ast/NodeRef.type.ct exists"
     else
-        bad "ast/NodeRef.h.ct exists" "missing"
+        bad "ast/NodeRef.type.ct exists" "missing"
     fi
-    if grep -q 'pub struct NodeRef {' selfhost/ct-ast/ast/NodeRef.h.ct 2>/dev/null; then
+    if grep -q 'pub struct NodeRef {' selfhost/ct-ast/ast/NodeRef.type.ct 2>/dev/null; then
         ok "NodeRef is a value type"
     else
         bad "NodeRef is a value type" "declaration missing"
     fi
-    if grep -q 'pub struct Node \*node(int i)' selfhost/ct-ast/ast/Arena.h.ct \
-       && ! grep -q 'arena_node' selfhost/ct-ast/ast/Arena.h.ct; then
+    if grep -q 'pub struct Node \*node(int i)' selfhost/ct-ast/ast/Arena.type.ct \
+       && ! grep -q 'arena_node' selfhost/ct-ast/ast/Arena.type.ct; then
         ok "Arena::node entry declared (no free arena_node)"
     else
         bad "Arena::node entry declared" "missing or stale free function"
@@ -218,12 +218,12 @@ section_r25() {
 
 section_r23() {
     echo "== R2-3 lex: TokenStream + lex-> entry =="
-    if [ -f selfhost/ct-ast/lex/TokenStream.h.ct ]; then
-        ok "lex/TokenStream.h.ct exists"
+    if [ -f selfhost/ct-ast/lex/TokenStream.type.ct ]; then
+        ok "lex/TokenStream.type.ct exists"
     else
-        bad "lex/TokenStream.h.ct exists" "missing"
+        bad "lex/TokenStream.type.ct exists" "missing"
     fi
-    if grep -q 'pub struct TokenStream {' selfhost/ct-ast/lex/TokenStream.h.ct 2>/dev/null; then
+    if grep -q 'pub struct TokenStream {' selfhost/ct-ast/lex/TokenStream.type.ct 2>/dev/null; then
         ok "TokenStream is a session type"
     else
         bad "TokenStream is a session type" "declaration missing"
@@ -606,9 +606,9 @@ section_r62d() {
     # assertion is gate 13's job and lands with the S3e regeneration below.
     miss=""
     for m in get make_node nnode truncate node; do
-        grep -q "pub .*$m(" selfhost/ct-ast/ast/Arena.h.ct || miss="$miss $m"
+        grep -q "pub .*$m(" selfhost/ct-ast/ast/Arena.type.ct || miss="$miss $m"
     done
-    if [ -z "$miss" ] && ! grep -q 'arena_node' selfhost/ct-ast/ast/Arena.h.ct; then
+    if [ -z "$miss" ] && ! grep -q 'arena_node' selfhost/ct-ast/ast/Arena.type.ct; then
         ok "Arena methods get/make_node/nnode/truncate/node"
     else
         bad "Arena methods" "missing:$miss or a stale free entry"

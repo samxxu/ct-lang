@@ -32,7 +32,7 @@
 | 4 | [`frontend/parse/Parser.h.ct`](../../selfhost/ct-ast/grammar/Parser.h.ct) | 6,166 | 程序/函数/记录/枚举/typedef/字段/属性 | 已有 `ParseDeclOps` 分片；可再拆 `ParseRecordOps` / `ParseFuncOps` / `ParseAttrOps` | **高**，2–4 周 |
 | 5 | [`tool/pkg/Pkg.h.ct`](../../selfhost/ct-ast/pkg/Pkg.h.ct) | 5,673 | 包管理：git、lock、store、install、index、meta | `PkgGit` / `PkgLock` / `PkgStore` / `PkgInstall` / `PkgMeta`；`PkgIndex` 已经独立 | **中高**，2–3 周 |
 | 6 | [`build/Module.h.ct`](../../selfhost/ct-ast/build/Module.h.ct) | 5,139 | 模块加载、import 解析、builtin、unit 依赖、cc 命令行 | `ModuleImport` / `ModuleUnits` / `ModuleBuiltin` / `ModuleCommand`；拆 `ModuleOps` | **高**，2–3 周 |
-| 7 | [`frontend/sym/Symbols.h.ct`](../../selfhost/ct-ast/symbols/Symbols.h.ct) | 3,954 | 符号表：类型别名、函数、变量、scope、trait、struct、ADT、closure | `SymbolTypes` / `SymbolFuncs` / `SymbolScopes` / `SymbolAdt`；已有多个小 trait | **中高**，1.5–3 周 |
+| 7 | [`frontend/sym/Symbols.h.ct`](../../selfhost/ct-ast/symbols/Symbols.type.ct) | 3,954 | 符号表：类型别名、函数、变量、scope、trait、struct、ADT、closure | `SymbolTypes` / `SymbolFuncs` / `SymbolScopes` / `SymbolAdt`；已有多个小 trait | **中高**，1.5–3 周 |
 | 8 | [`frontend/parse/Stmt.h.ct`](../../selfhost/ct-ast/grammar/Stmt.h.ct) | 3,410 | 语句/声明体、return/cleanup、loop、局部初始化 | `StmtDecl` / `StmtControl` / `StmtCleanup`；`StmtMatch` 已独立 | **高**，2–3 周 |
 | 9 | [`backend/tir/TBuilder.h.ct`](../../selfhost/ct-ast/tir/TBuilder.h.ct) | 2,827 | AST→TIR 构建、表达式/语句/decl | `TBuildExpr` / `TBuildStmt` / `TBuildDecl`；需要共享 builder 状态 | **中高**，1.5–3 周 |
 | 10 | [`frontend/parse/StmtMatch.h.ct`](../../selfhost/ct-ast/grammar/StmtMatch.h.ct) | 2,269 | match 模式读取、DNF、绑定校验、commit | `MatchPattern` / `MatchBind` / `MatchLower`；模式读与绑定检查可分开 | **中**，1–2 周 |

@@ -72,7 +72,7 @@ $ ct l6.ct -o l6.c && cc -std=c99 l6.c -o l6 && ./l6; echo $?
 
 **根因定位**（词法层为主，语法层二次拷贝为次）：
 
-1. 词法层：`selfhost/ct-ast/frontend/lex/Lexer.h.ct` 的 `LexOps::next`，T_PP 分支（第 90–97 行）
+1. 词法层：`selfhost/ct-ast/frontend/lex/Lexer.type.ct` 的 `LexOps::next`，T_PP 分支（第 90–97 行）
    逐字符拷进 `toktext`，条件是 `n + 1 < MAX_TEXT`，超出的字符**直接丢弃且不置 `toktrunc`**。
    对照同一函数的标识符分支（第 108–110 行）会置 `toktrunc`，由 parser 报 `identifier is too long`。
    `MAX_TEXT` 为 160（`Lexer.h.ct:18`、`frontend/sym/Symbols.h.ct:29`）。
@@ -157,7 +157,7 @@ $ echo $?
 1
 ```
 
-**根因定位**（词法层）：`selfhost/ct-ast/frontend/lex/Lexer.h.ct` 的 T_PP 分支（第 90–97 行）
+**根因定位**（词法层）：`selfhost/ct-ast/frontend/lex/Lexer.type.ct` 的 T_PP 分支（第 90–97 行）
 `while (self->src[self->pos] && self->src[self->pos] != '\n')` 只读到物理行尾就返回，不检查行尾的
 `\`，也不吞掉换行。下一次 `next()` 见到 `\n` 后置 `bol=1`，续行按普通 C 代码重新 token 化；
 语法层没有「T_PP 还有续行」的概念，于是 `((a) + (b))` 在顶层按声明解析，在 `(` 上报

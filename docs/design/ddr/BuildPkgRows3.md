@@ -145,9 +145,9 @@ C 名映射：ExprBuilder -> ExprBuilder。
 ## LexCursor
 
 类型：LexCursor
-文件：selfhost/ct-ast/lex/Lexer.h.ct
+文件：selfhost/ct-ast/lex/Lexer.type.ct
 分类：row
-责任：LexCursor 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char * src, int pos, int bol 等 7 字段。
+责任：LexCursor 位于 selfhost/ct-ast/lex/Lexer.type.ct；字段：const char * src, int pos, int bol 等 7 字段。
 不变量：7 个字段由 LexerNs 方法写；外部只读。
 状态归属：LexerNs。
 生命周期：随 LexerNs；会话/行按入口或池管理。

@@ -81,7 +81,7 @@
 | `T_PUNCT "."`，再下一个是 `T_ID` | 可选链 | `a?.b` → `(a ? a->b : 0)` |
 | 其他 | 维持 v0-PH-44 的后缀 `?` / 三目规则 | `x?;`、`a ? b : c` |
 
-**词法依据**（静态核对，`selfhost/ct-ast/frontend/lex/Lexer.h.ct`）：
+**词法依据**（静态核对，`selfhost/ct-ast/frontend/lex/Lexer.type.ct`）：
 
 - `.5` 在 `:244-271` 被整体扫成 `T_NUM`，不是 `.` + `5`；
 - `?` 在 `:356` 走单字符 `T_PUNCT` 兜底，不与其他字符合并；

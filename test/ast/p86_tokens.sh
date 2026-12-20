@@ -39,7 +39,7 @@ reject() { # reject <file> <regexp>
 }
 
 # ---- 1) the lexer source carries the view, not a token copy ----------------
-lex=selfhost/ct-ast/lex/Lexer.h.ct
+lex=selfhost/ct-ast/lex/Lexer.type.ct
 need "$lex" "pub struct TokView"
 need "$lex" "const char *ptr;"
 need "$lex" "TokView tokstr;"

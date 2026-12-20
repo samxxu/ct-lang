@@ -1,13 +1,13 @@
 # DDR — TokenStream 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/lex/TokenStream.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/lex/TokenStream.type.ct，17 项。
 
 ## TokenStream
 
 类型：TokenStream
-文件：selfhost/ct-ast/lex/TokenStream.h.ct
+文件：selfhost/ct-ast/lex/TokenStream.type.ct
 分类：object
-责任：TokenStream 位于 selfhost/ct-ast/lex/TokenStream.h.ct；字段：struct Lexer *lex, int marked, struct TsSnap snap 等 5 字段。
+责任：TokenStream 位于 selfhost/ct-ast/lex/TokenStream.type.ct；字段：struct Lexer *lex, int marked, struct TsSnap snap 等 5 字段。
 不变量：5 个字段由承载 host/调用方写；外部只读。
 状态归属：caller（承载 host 或调用方）。
 生命周期：随 caller；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：TokenStream -> TokenStream。
 ## TsSnap
 
 类型：TsSnap
-文件：selfhost/ct-ast/lex/TokenStream.h.ct
+文件：selfhost/ct-ast/lex/TokenStream.type.ct
 分类：row
-责任：TsSnap 位于 selfhost/ct-ast/lex/TokenStream.h.ct；字段：int pos, int line, int bol 等 15 字段。
+责任：TsSnap 位于 selfhost/ct-ast/lex/TokenStream.type.ct；字段：int pos, int line, int bol 等 15 字段。
 不变量：15 个字段由 TokenStream 方法写；外部只读。
 状态归属：TokenStream。
 生命周期：随 TokenStream；会话/行按入口或池管理。

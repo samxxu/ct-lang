@@ -28,10 +28,10 @@
 
 ```sh
 $ sh tools/lang73_migrate.sh --dry-run selfhost/ct-ast/ast
-would rename selfhost/ct-ast/ast/Arena.h.ct -> Arena.type.ct
-would rename selfhost/ct-ast/ast/CallTemps.h.ct -> CallTemps.type.ct
-would rename selfhost/ct-ast/ast/NodeRef.h.ct -> NodeRef.type.ct
-would rename selfhost/ct-ast/ast/StrPool.h.ct -> StrPool.type.ct
+would rename selfhost/ct-ast/ast/Arena.type.ct -> Arena.type.ct
+would rename selfhost/ct-ast/ast/CallTemps.type.ct -> CallTemps.type.ct
+would rename selfhost/ct-ast/ast/NodeRef.type.ct -> NodeRef.type.ct
+would rename selfhost/ct-ast/ast/StrPool.type.ct -> StrPool.type.ct
 lang73-migrate: 4 unit(s) planned (dry run, nothing changed)
 ```
 
@@ -88,3 +88,9 @@ exit=1
 2. **顶层函数**：`cli/Driver.h.ct` 的 3 个顶层函数（`drv_lir_body`、`ct_driver_bind`、`ct_driver_run`）与 `diag/Diag.h.ct` 的 `diag_loc` 按 Q1/battle `lang73-segment1-free-functions` 保留 `.h.ct`，不纳入本段。
 
 因此段 1 开工集合为 11 个；Driver/Diag 的 callback/ffi 方法化留待 M1/B6 或后续明确决策。
+
+## 段 1 施工记录（2026-12-20）
+
+按 battle `lang73-segment1-free-functions` 采 B，11 个无顶层函数单元已从 `.h.ct` 原子改名为 `.type.ct`：`ast/Arena`、`ast/CallTemps`、`ast/NodeRef`、`ast/StrPool`、`cli/SourceScan`、`diag/DiagRegistry`、`lex/Lexer`、`lex/TokenStream`、`symbols/Limits`、`symbols/Symbols`、`symbols/SymbolsTypeText`。`cli/Driver` 与 `diag/Diag` 按 Q1/battle 保留 `.h.ct`。
+
+验证：`check-seed` 两轮逐字节、`check-docs`、`g1`、`p85_m0` 及 `selfhost/check-all.sh` 16 硬门禁全绿；census 由 128 降至 117；seed 已按新路径重签；测试/工具/基线中的旧路径同步更新。

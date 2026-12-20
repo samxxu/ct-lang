@@ -1,17 +1,6 @@
 path	class	segment	trait_impls	own_types	lines	impl_detail
 cli/Driver.h.ct	mixed	1	1	2	1599	DriverOps for Driver
-lex/Lexer.h.ct	mixed	1	1	7	651	LexOps for Lexer
-symbols/Symbols.h.ct	mixed	1	17	51	4715	MethodSigOps for MethodSig;FieldRowOps for StructDef;FieldRowOps for StructTmpl;ScopeCoreOps for Scope;DeclOps for ParseCtx;TypeOps for TypeTable;NameOps for BareTable;TraitOps for AliasTable;MethOps for ImportAliasTable;StructOps for AdtTable;FnOps for FnRegistry;CNameOps for CNameTable;TypeAliasOps for AliasExport;TmplOps for TmplReg;InstOps for InstReg;ImplOps for ImplReg;AdtOps for AdtReg
-ast/Arena.h.ct	pure-type	1	0	3	280	
-ast/CallTemps.h.ct	pure-type	1	0	5	97	
-ast/NodeRef.h.ct	pure-type	1	0	5	54	
-ast/StrPool.h.ct	pure-type	1	0	7	80	
-cli/SourceScan.h.ct	pure-type	1	0	14	463	
 diag/Diag.h.ct	pure-type	1	0	6	1246	
-diag/DiagRegistry.h.ct	pure-type	1	0	4	135	
-lex/TokenStream.h.ct	pure-type	1	0	2	688	
-symbols/Limits.h.ct	pure-type	1	0	1	99	
-symbols/SymbolsTypeText.h.ct	pure-type	1	0	3	781	
 build/AmalgamWriter.h.ct	mixed	2	9	26	3057	AmalgamBufOps for Amal_buf;AmalgamListOps for Amal_list;AmalgamWriterOps for AmalgamWriter;AmalgamWriterMergeOps for AmalgamWriter;AmalgamWriterSingleOps for AmalgamWriter;TrNamesOps for Tr_names;AmalgamTrimOps for AmalgamTrim;AmalgamTrimVtableOps for AmalgamTrim;AmalgamTrimFileOps for AmalgamTrim
 build/Cache.h.ct	mixed	2	1	1	277	CacheOps for Cache
 build/Module.h.ct	mixed	2	10	22	4773	ModuleOps for Module;ModulePathOps for ModulePaths;ModuleScanOps for ModuleScan;ModuleLayoutOps for ModuleLayout;ModuleUnitsOps for ModuleUnits;ModuleCcOps for ModuleCc;ModuleOptionsOps for ModuleOptions;ModuleBuildOps for ModuleBuild;ModuleLoadOps for ModuleLoad;ModuleFinishOps for ModuleFinish

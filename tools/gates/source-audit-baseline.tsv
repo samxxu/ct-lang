@@ -1,6 +1,6 @@
 # source-audit baseline (D-071: path<TAB>rule<TAB>count)
-selfhost/ct-ast/ast/Arena.h.ct	H3	1
-selfhost/ct-ast/ast/StrPool.h.ct	H3	1
+selfhost/ct-ast/ast/Arena.type.ct	H3	1
+selfhost/ct-ast/ast/StrPool.type.ct	H3	1
 selfhost/ct-ast/build/AmalgamWriter.h.ct	H4	3
 selfhost/ct-ast/build/AmalgamWriter.h.ct	H5	78
 selfhost/ct-ast/build/BuiltinLayer.h.ct	H3	1
@@ -21,10 +21,10 @@ selfhost/ct-ast/build/UnitGraph.h.ct	H3	1
 selfhost/ct-ast/build/UnitGraph.h.ct	H4	1
 selfhost/ct-ast/cli/Driver.h.ct	H3	2
 selfhost/ct-ast/cli/Driver.h.ct	H4	1
-selfhost/ct-ast/cli/SourceScan.h.ct	H2	1
+selfhost/ct-ast/cli/SourceScan.type.ct	H2	1
 selfhost/ct-ast/diag/Diag.h.ct	H3	2
-selfhost/ct-ast/diag/DiagRegistry.h.ct	H2	1
-selfhost/ct-ast/diag/DiagRegistry.h.ct	H3	2
+selfhost/ct-ast/diag/DiagRegistry.type.ct	H2	1
+selfhost/ct-ast/diag/DiagRegistry.type.ct	H3	2
 selfhost/ct-ast/emit/DeclWriter.h.ct	H4	1
 selfhost/ct-ast/emit/EmitHeader.h.ct	H2	1
 selfhost/ct-ast/emit/EmitInvariant.h.ct	H2	1
@@ -98,7 +98,7 @@ selfhost/ct-ast/grammar/StmtSwitch.h.ct	H3	1
 selfhost/ct-ast/grammar/StmtUninit.h.ct	H3	1
 selfhost/ct-ast/grammar/TypeChk.h.ct	H2	1
 selfhost/ct-ast/grammar/TypeChk.h.ct	H3	1
-selfhost/ct-ast/lex/Lexer.h.ct	H3	1
+selfhost/ct-ast/lex/Lexer.type.ct	H3	1
 selfhost/ct-ast/lir/CleanupPlanner.h.ct	H2	1
 selfhost/ct-ast/lir/CleanupPlanner.h.ct	H3	1
 selfhost/ct-ast/lir/LModule.h.ct	H3	1
@@ -159,12 +159,12 @@ selfhost/ct-ast/source/Intern.h.ct	H4	2
 selfhost/ct-ast/source/Sh.h.ct	H2	1
 selfhost/ct-ast/source/Sh.h.ct	H3	1
 selfhost/ct-ast/source/SourceFile.h.ct	H4	1
-selfhost/ct-ast/symbols/Limits.h.ct	H2	1
-selfhost/ct-ast/symbols/Symbols.h.ct	H3	8
-selfhost/ct-ast/symbols/Symbols.h.ct	H4	3
-selfhost/ct-ast/symbols/Symbols.h.ct	H5	9
-selfhost/ct-ast/symbols/SymbolsTypeText.h.ct	H2	1
-selfhost/ct-ast/symbols/SymbolsTypeText.h.ct	H5	16
+selfhost/ct-ast/symbols/Limits.type.ct	H2	1
+selfhost/ct-ast/symbols/Symbols.type.ct	H3	8
+selfhost/ct-ast/symbols/Symbols.type.ct	H4	3
+selfhost/ct-ast/symbols/Symbols.type.ct	H5	9
+selfhost/ct-ast/symbols/SymbolsTypeText.type.ct	H2	1
+selfhost/ct-ast/symbols/SymbolsTypeText.type.ct	H5	16
 selfhost/ct-ast/tir/TBuilder.h.ct	H3	2
 selfhost/ct-ast/tir/TBuilder.h.ct	H5	3
 selfhost/ct-ast/tir/TGraph.h.ct	H4	4

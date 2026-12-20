@@ -113,9 +113,9 @@ C 名映射：ShaPaths -> ShaPaths。
 ## TokView
 
 类型：TokView
-文件：selfhost/ct-ast/lex/Lexer.h.ct
+文件：selfhost/ct-ast/lex/Lexer.type.ct
 分类：row
-责任：TokView 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：const char *ptr, int len。
+责任：TokView 位于 selfhost/ct-ast/lex/Lexer.type.ct；字段：const char *ptr, int len。
 不变量：2 个字段由 caller 方法写；外部只读。
 状态归属：caller。
 生命周期：随 TokView；会话/行按入口或池管理。

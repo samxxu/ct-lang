@@ -51,12 +51,12 @@ SCOPES = {
     "diag": {
         "dir": DIAG_DIR,
         "units": {
-            "DiagRegistry.h.ct": ("DiagRegistry", []),
+            "DiagRegistry.type.ct": ("DiagRegistry", []),
             "Diag.h.ct": ("Diag", ["DiagRegistry"]),
         },
         "owner": {
-            "code_for_error": "DiagRegistry.h.ct",
-            "warn_code": "DiagRegistry.h.ct",
+            "code_for_error": "DiagRegistry.type.ct",
+            "warn_code": "DiagRegistry.type.ct",
         },
         "s10": None,
     },
@@ -64,21 +64,21 @@ SCOPES = {
         "dir": DRIVER_DIR,
         "units": {
             "Driver.h.ct": ("Driver", ["SourceScan"]),
-            "SourceScan.h.ct": ("SourceScan", []),
+            "SourceScan.type.ct": ("SourceScan", []),
         },
         "owner": {
-            "file_has_import": "SourceScan.h.ct",
-            "src_has_word": "SourceScan.h.ct",
-            "src_has_prefix": "SourceScan.h.ct",
-            "src_id0": "SourceScan.h.ct",
-            "src_idc": "SourceScan.h.ct",
-            "src_skip_ws_com": "SourceScan.h.ct",
-            "src_recv_after": "SourceScan.h.ct",
-            "src_has_str_recv": "SourceScan.h.ct",
-            "src_has_new_expr": "SourceScan.h.ct",
-            "src_has_Box_type": "SourceScan.h.ct",
-            "src_declares_Box": "SourceScan.h.ct",
-            "layer_wanted": "SourceScan.h.ct",
+            "file_has_import": "SourceScan.type.ct",
+            "src_has_word": "SourceScan.type.ct",
+            "src_has_prefix": "SourceScan.type.ct",
+            "src_id0": "SourceScan.type.ct",
+            "src_idc": "SourceScan.type.ct",
+            "src_skip_ws_com": "SourceScan.type.ct",
+            "src_recv_after": "SourceScan.type.ct",
+            "src_has_str_recv": "SourceScan.type.ct",
+            "src_has_new_expr": "SourceScan.type.ct",
+            "src_has_Box_type": "SourceScan.type.ct",
+            "src_declares_Box": "SourceScan.type.ct",
+            "layer_wanted": "SourceScan.type.ct",
         },
         "s10": None,
     },
@@ -148,7 +148,7 @@ SCOPES = {
 def diag_s10(texts):
     """DiagRegistry: the code tables are data rows, not a strstr if-chain."""
     errs = []
-    reg = texts.get("DiagRegistry.h.ct", "")
+    reg = texts.get("DiagRegistry.type.ct", "")
     if not re.search(r"(?m)^struct\s+DiagCodeRow\s*\{", reg):
         errs.append("DiagRegistry must declare `struct DiagCodeRow`")
     if not re.search(r"(?m)^static\s+const\s+struct\s+DiagCodeRow\s+g_diag_codes\s*\[\]", reg):
@@ -194,7 +194,7 @@ SCOPES["parse"]["s10"] = parse_s10
 def driver_s10(texts):
     """layer_wanted is a `match`; the layer file names are one table."""
     errs = []
-    scan = blank(texts.get("SourceScan.h.ct", ""))
+    scan = blank(texts.get("SourceScan.type.ct", ""))
     drv = blank(texts.get("Driver.h.ct", ""))
     if not re.search(r"match\s*\(\s*bi\s*\)", scan):
         errs.append("layer_wanted must dispatch with `match (bi)`")
@@ -421,14 +421,14 @@ def selftest():
         if kind == "clean":
             return
         if kind == "missing_unit":
-            os.unlink(os.path.join(root, DIAG_DIR, "DiagRegistry.h.ct"))
+            os.unlink(os.path.join(root, DIAG_DIR, "DiagRegistry.type.ct"))
         elif kind == "host_readd":
             host = os.path.join(root, DIAG_DIR, "Diag.h.ct")
             with open(host, "a", encoding="utf-8") as fh:
                 fh.write("\npub const char *code_for_error(const char *m)\n"
                          "{\n    (void)m;\n    return \"\";\n}\n")
         elif kind == "reverse_import":
-            base = os.path.join(root, DIAG_DIR, "DiagRegistry.h.ct")
+            base = os.path.join(root, DIAG_DIR, "DiagRegistry.type.ct")
             with open(base, "a", encoding="utf-8") as fh:
                 fh.write("\nimport diag::Diag;\n")
         elif kind == "parse_vec":
@@ -436,7 +436,7 @@ def selftest():
             with open(ps, "a", encoding="utf-8") as fh:
                 fh.write("\nstatic int nmap_headers;\n")
         elif kind == "s10_chain":
-            base = os.path.join(root, DIAG_DIR, "DiagRegistry.h.ct")
+            base = os.path.join(root, DIAG_DIR, "DiagRegistry.type.ct")
             with open(base, "a", encoding="utf-8") as fh:
                 fh.write("\npub const char *probe(const char *m)\n{\n"
                          "    if (strstr(m, \"a\")) return \"A\";\n"
@@ -451,7 +451,7 @@ def selftest():
         ("s10_chain", True, "a re-inlined strstr chain is red"),
         ("parse_vec", True, "the header counter re-added to ParseSupport is red"),
     ]
-    if not os.path.isfile(os.path.join(real, DIAG_DIR, "DiagRegistry.h.ct")):
+    if not os.path.isfile(os.path.join(real, DIAG_DIR, "DiagRegistry.type.ct")):
         print("b2_layout: selftest skipped until the Diag split lands",
               file=sys.stderr)
         return 0

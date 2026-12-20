@@ -10,7 +10,7 @@
 
 ## [x] T2 代码修复
 
-- `frontend/lex/Lexer.h.ct`：`toktrunc`；标识符超缓冲置位。
+- `frontend/lex/Lexer.type.ct`：`toktrunc`；标识符超缓冲置位。
 - `frontend/parse/ParseSupport.h.ct`：`lex_next` 把 `toktrunc` 变成
   `identifier is too long` 并停在 EOF。
 - 新增 `test/ast/errors/identifier_too_long.ct`。

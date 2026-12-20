@@ -47,7 +47,7 @@ import sys
 import tempfile
 
 CT = os.path.join("selfhost", "ct-ast")
-SYMBOLS = os.path.join(CT, "symbols", "Symbols.h.ct")
+SYMBOLS = os.path.join(CT, "symbols", "Symbols.type.ct")
 
 # --- the frozen W11 batch table (D-054 §4) ---------------------------------
 BATCHES = [

@@ -108,7 +108,7 @@ def classify(path):
 
     # How many DISTINCT traits in this unit are implemented more than once?
     # That -- not the total impl count -- is what D-36 counts: "多实现 trait".
-    # Symbols.h.ct has 17 impls but 16 traits, 15 of them singly implemented,
+    # Symbols.type.ct has 17 impls but 16 traits, 15 of them singly implemented,
     # so by the rule it needs almost no splitting. Counting impls per FILE put
     # it in `split` wrongly; the planning-line survey caught this.
     per_trait = {}
@@ -137,7 +137,7 @@ def target_of(cls, multi_impl_traits, own_types, trait_decls=0):
     """D-36 ②: where the unit lands after migration.
 
     D-36 counts **traits implemented more than once**, not impl blocks in a
-    file. `symbols/Symbols.h.ct` has 17 impls across 16 traits -- 15 singly
+    file. `symbols/Symbols.type.ct` has 17 impls across 16 traits -- 15 singly
     implemented -- so by the rule it splits almost nothing. Counting per file
     put it (and 14 others) in `split` wrongly; the planning line's 2026-12-17
     survey (174/175 traits singly implemented) caught it.

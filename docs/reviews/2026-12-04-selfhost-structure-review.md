@@ -90,7 +90,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 2 | [Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct) | 6,416 | 单元加载、import、builtin 层、LANG-51 布局 owner、`br_*` 构建阶段、cc 命令行与输出 | **拆（P1）** | `ModuleLoad`、`ModuleBuiltin`、`ModuleLayout`（LANG-51）、`ModuleBuild`（`br_*`）、`ModuleOutput`、`ModuleDiag` |
 | 3 | [Parser.h.ct](../../selfhost/ct-ast/grammar/Parser.h.ct) | 6,231 | 顶层声明、函数/记录/枚举/typedef/字段/trait/impl、import/namespace | **拆（P1）** | `ParseFunc`、`ParseRecord`（record/enum/field）、`ParseImpl`（trait/impl/impl_inst）、`ParseTU`（top_decl/import/namespace） |
 | 4 | [EmitExpr.h.ct](../../selfhost/ct-ast/emit/EmitWriters.h.ct) | 6,000 | 表达式/语句 kind 判别与切片、retain/release、slice、match、格式与临时 | **拆（P1）** | `EmitBodyDispatch`、`EmitCall`（含 `em_expr_mcall`）、`EmitAggregate`（init/aggregate）、`EmitControl`（match/try/opt）、`EmitSlice`、`EmitFormat` |
-| 5 | [Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.h.ct) | 4,841 | 变量/作用域、函数、类型、struct/trait、ADT、布局 owner、入口门面 | **拆（P1）** | `SymbolVars`（var/scope/closure）、`SymbolFuncs`、`SymbolTypes`、`SymbolStructs`（struct/trait/ADT）、`SymbolLayout`（LANG-51） |
+| 5 | [Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.type.ct) | 4,841 | 变量/作用域、函数、类型、struct/trait、ADT、布局 owner、入口门面 | **拆（P1）** | `SymbolVars`（var/scope/closure）、`SymbolFuncs`、`SymbolTypes`、`SymbolStructs`（struct/trait/ADT）、`SymbolLayout`（LANG-51） |
 | 6 | [Stmt.h.ct](../../selfhost/ct-ast/grammar/Stmt.h.ct) | 3,788 | 块/控制流、声明、表达式语句、聚合初始化、delete/own 扫描 | **拆（P1）** | `StmtDecl`（`parse_decl_node`/聚合）、`StmtFlow`（`ps_return`/`parse_block`/`parse_expr_stmt_node`）、`StmtCore` 保留宿主与 `parse_stmt` |
 | 7 | [Lower.h.ct](../../selfhost/ct-ast/lir/Lower.h.ct) | 3,096 | 降低会话、函数入口、`lw_pw_expr`/`lw_pw_stmt`、cleanup | **拆（P1）** | 把 `lw_pw_expr` 迁入 `LowerExpr`、`lw_pw_stmt` 迁入 `LowerStmt`；`Lower` 只留 session/函数/cleanup |
 | 8 | [TBuilder.h.ct](../../selfhost/ct-ast/tir/TBuilder.h.ct) | 2,827 | AST→TIR、表达式/语句/类型/子节点 | **拆（P2）** | `TBuildExpr`、`TBuildStmt`、`TBuildType`、`TBuildChildren` |
@@ -183,7 +183,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 286 | 86 | [Expr.h.ct:4408-4693](../../selfhost/ct-ast/grammar/Expr.h.ct#L4408-L4693) | `pp_qual` | `A::B::method` 的限定名分段；抽 `pp_qual_seg` |
 | 271 | 79 | [StmtLoop.h.ct:412-682](../../selfhost/ct-ast/grammar/StmtLoop.h.ct#L412-L682) | `parse_foreach` | 头/源/绑定/体四段 |
 | 263 | 89 | [Expr.h.ct:2069-2331](../../selfhost/ct-ast/grammar/Expr.h.ct#L2069-L2331) | `template_expand` | 模板段扫描、替换、拼接三段 |
-| 257 | 140 | [Lexer.h.ct:216-472](../../selfhost/ct-ast/lex/Lexer.h.ct#L216-L472) | `next` | 扫描器主循环；可抽“数字/字符/字符串/标识符/运算符”五个 `scan_*`，**不建议**引入显式状态机对象 |
+| 257 | 140 | [Lexer.h.ct:216-472](../../selfhost/ct-ast/lex/Lexer.type.ct#L216-L472) | `next` | 扫描器主循环；可抽“数字/字符/字符串/标识符/运算符”五个 `scan_*`，**不建议**引入显式状态机对象 |
 
 完整 106 行清单见附录 A；上表覆盖前 30 名。其余函数的归并建议：
 
@@ -203,7 +203,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 223 | 139 | 0.62 | [Expr.h.ct:5111-5333](../../selfhost/ct-ast/grammar/Expr.h.ct#L5111-L5333) | `pp_name_value` | 嵌套 10 层，先抽早退 |
 | 182 | 112 | 0.62 | [MapBuild.h.ct:185-366](../../selfhost/ct-ast/grammar/MapBuild.h.ct#L185-L366) | `check_static_call` | 与 `check_call` 同族，可合并 |
 | 155 | 90 | 0.58 | [ExprTypes.h.ct:320-474](../../selfhost/ct-ast/grammar/ExprTypes.h.ct#L320-L474) | `chk_brace_init` | 聚合初始化类型检查，按字段形态拆 |
-| 257 | 140 | 0.54 | [Lexer.h.ct:216-472](../../selfhost/ct-ast/lex/Lexer.h.ct#L216-L472) | `next` | 字符分支密，但内聚；只抽字面量扫描 |
+| 257 | 140 | 0.54 | [Lexer.h.ct:216-472](../../selfhost/ct-ast/lex/Lexer.type.ct#L216-L472) | `next` | 字符分支密，但内聚；只抽字面量扫描 |
 | 195 | 101 | 0.52 | [Parser.h.ct:1625-1819](../../selfhost/ct-ast/grammar/Parser.h.ct#L1625-L1819) | `tmpl_raw_scan` | 模板原文扫描，抽“跳过嵌套” |
 | 197 | 99 | 0.50 | [PkgInstall.h.ct:1201-1397](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L1201-L1397) | `pkgo_install_main` | 安装主流程，阶段化 |
 
@@ -217,7 +217,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 | 方法数 | trait | 声明位置 | 唯一 impl |
 | ---: | --- | --- | --- |
-| 70 | `SymbolOps` | [Symbols.h.ct:541](../../selfhost/ct-ast/symbols/Symbols.h.ct#L541) | [Symbols.h.ct:1366](../../selfhost/ct-ast/symbols/Symbols.h.ct#L1366) |
+| 70 | `SymbolOps` | [Symbols.h.ct:541](../../selfhost/ct-ast/symbols/Symbols.type.ct#L541) | [Symbols.h.ct:1366](../../selfhost/ct-ast/symbols/Symbols.type.ct#L1366) |
 | 66 | `SupportOps` | [ParseSupport.h.ct:52](../../selfhost/ct-ast/grammar/ParseSupport.h.ct#L52) | [ParseSupport.h.ct:320](../../selfhost/ct-ast/grammar/ParseSupport.h.ct#L320) |
 | 57 | `ModuleOps` | [Module.h.ct:193](../../selfhost/ct-ast/build/Module.h.ct#L193) | [Module.h.ct:2738](../../selfhost/ct-ast/build/Module.h.ct#L2738) |
 | 28 | `DiagStore` | [Diag.h.ct:64](../../selfhost/ct-ast/diag/Diag.h.ct#L64) | [Diag.h.ct:209](../../selfhost/ct-ast/diag/Diag.h.ct#L209) |
@@ -252,7 +252,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 因此本次评审**没有发现“默认实现调用同一 trait 未实现方法”的耦合**：
 
-- language-spec §4.39 的默认方法机制存在，但只服务用户代码；编译器内 `trait_default` 状态仅用于展开用户 trait 默认体（[Symbols.h.ct:1183](../../selfhost/ct-ast/symbols/Symbols.h.ct#L1183)）；
+- language-spec §4.39 的默认方法机制存在，但只服务用户代码；编译器内 `trait_default` 状态仅用于展开用户 trait 默认体（[Symbols.h.ct:1183](../../selfhost/ct-ast/symbols/Symbols.type.ct#L1183)）；
 - 默认体互相派发成环由 `trait_default_edges` 检测（[Parser.h.ct:597](../../selfhost/ct-ast/grammar/Parser.h.ct#L597-L613)），不是本仓的 trait 结构问题；
 - 最接近“默认实现”的是 `map trait` 配方（[CharStr.m.ct](../../lib/core/CharStr.m.ct)），但每条配方都是 1:1 直映射到 C 函数，配方之间互不调用，不存在默认体依赖。
 
@@ -260,7 +260,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 ### 4.4 拆分边界与 vtable / 实例壳影响
 
-`MAX_METHODS` 现在是**初始容量**，不是硬上限：[Limits.h.ct:70](../../selfhost/ct-ast/symbols/Limits.h.ct#L70) 定义 64，[Symbols.h.ct:2573-2590](../../selfhost/ct-ast/symbols/Symbols.h.ct#L2573-L2590) 的 `ensure_trait_capacity` 按倍增扩到 `CAP_LIMIT`。所以拆 trait 的动机是 **SRP 与 vtable 体积**，不是“64 方法撞顶”。
+`MAX_METHODS` 现在是**初始容量**，不是硬上限：[Limits.h.ct:70](../../selfhost/ct-ast/symbols/Limits.type.ct#L70) 定义 64，[Symbols.h.ct:2573-2590](../../selfhost/ct-ast/symbols/Symbols.type.ct#L2573-L2590) 的 `ensure_trait_capacity` 按倍增扩到 `CAP_LIMIT`。所以拆 trait 的动机是 **SRP 与 vtable 体积**，不是“64 方法撞顶”。
 
 拆分边界建议：
 
@@ -283,7 +283,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 - **LANG-45**（聚合初始化内方法调用）：[Stmt.h.ct:147](../../selfhost/ct-ast/grammar/Stmt.h.ct#L147) 的结构化通道 lookahead、[Stmt.h.ct:3056](../../selfhost/ct-ast/grammar/Stmt.h.ct#L3056) 的扁平位置列表、`parse_struct_agg_init`（[Stmt.h.ct:257](../../selfhost/ct-ast/grammar/Stmt.h.ct#L257-L398)）都在 `parse_decl_node` 的拆分范围内。拆 `parse_decl_node` 时，LANG-45 的“结构化聚合”必须保留单一入口，不能把 `{…}` 初始化器拆到两个单元后各判一次。
 - **LANG-48**（ADT 构造实参字面量绑定）：落点在 `ExprAdtCtor`（[ExprAdtCtor.h.ct:96-245](../../selfhost/ct-ast/grammar/ExprAdtCtor.h.ct#L96-L245)）与绑定点转换；如果拆 `Expr`/`TypeInfer`，payload 的 `lit_coerce` + `binding_convert` 顺序不能变。
-- **LANG-51**（导出头泛型布局）：`Symbols` 的布局 owner（[Symbols.h.ct:829](../../selfhost/ct-ast/symbols/Symbols.h.ct#L829)、[Symbols.h.ct:3681](../../selfhost/ct-ast/symbols/Symbols.h.ct#L3681)）、`Module` 的实例布局 owner（[Module.h.ct:697](../../selfhost/ct-ast/build/Module.h.ct#L697-L851)）、`EmitDecl` 的实例壳预发射、`EmitShell` 的头文件写入是同一机制的四个落点；拆其中任一单元都要跑 LANG-51 的导出头夹具与 `check-seed` 两轮。
+- **LANG-51**（导出头泛型布局）：`Symbols` 的布局 owner（[Symbols.h.ct:829](../../selfhost/ct-ast/symbols/Symbols.type.ct#L829)、[Symbols.h.ct:3681](../../selfhost/ct-ast/symbols/Symbols.type.ct#L3681)）、`Module` 的实例布局 owner（[Module.h.ct:697](../../selfhost/ct-ast/build/Module.h.ct#L697-L851)）、`EmitDecl` 的实例壳预发射、`EmitShell` 的头文件写入是同一机制的四个落点；拆其中任一单元都要跑 LANG-51 的导出头夹具与 `check-seed` 两轮。
 
 **拆分代价 [推断]**：新增 trait 会改变生成 C 的符号与布局，即使语义不变，也需要重生成 seed、更新 goldens，并跑 `check-ast` 的自举不动点。纯重构提交不应同时改行为。
 
@@ -425,7 +425,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 27 | 286 | 86 | `frontend/parse/Expr.h.ct:4408-4693` | `pp_qual` |
 | 28 | 271 | 79 | `frontend/parse/StmtLoop.h.ct:412-682` | `parse_foreach` |
 | 29 | 263 | 89 | `frontend/parse/Expr.h.ct:2069-2331` | `template_expand` |
-| 30 | 257 | 140 | `frontend/lex/Lexer.h.ct:216-472` | `next` |
+| 30 | 257 | 140 | `frontend/lex/Lexer.type.ct:216-472` | `next` |
 | 31 | 252 | 79 | `frontend/parse/Expr.h.ct:4858-5109` | `pp_call` |
 | 32 | 249 | 112 | `frontend/parse/Stmt.h.ct:1868-2116` | `ps_return` |
 | 33 | 244 | 72 | `backend/tir/TBuilder.h.ct:1334-1577` | `tb_expr` |

@@ -39,10 +39,10 @@ gt0()  { # gt0 <regexp> <paths> <what>
 }
 
 src='selfhost/ct-ast'
-lex="$src/lex/Lexer.h.ct"
+lex="$src/lex/Lexer.type.ct"
 cons="$src/lex $src/grammar $src/build $src/program $src/symbols $src/semantics"
 # R2-3: the boundary itself is now the free function `lex_tok_cstr` in
-# Lexer.h.ct; the "never store / never return" rules judge consumers, so the
+# Lexer.type.ct; the "never store / never return" rules judge consumers, so the
 # lexer unit is excluded from those two checks.
 cons2="$src/grammar $src/build $src/program $src/symbols $src/semantics"
 

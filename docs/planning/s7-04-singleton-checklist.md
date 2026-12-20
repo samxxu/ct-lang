@@ -9,7 +9,7 @@
 
 | # | 单元 | 存储 | 宿主/形态 | 备注 |
 | --- | --- | --- | --- | --- |
-| 1 | ast/Arena.h.ct | `g_arena` | Arena | 节点池，条款点名类 |
+| 1 | ast/Arena.type.ct | `g_arena` | Arena | 节点池，条款点名类 |
 | 2 | build/Cache.h.ct | `g_cache` | Cache | 增量缓存 |
 | 3 | build/Module.h.ct | `g_module` | Module | S4 转实例批的宿主 |
 | 4 | emit/Init.h.ct | `g_init` | Init | |
@@ -24,7 +24,7 @@
 | 13 | grammar/ParseSupport.h.ct | `g_support` | ParseSupport | |
 | 14 | grammar/Parser.h.ct | `g_parse` | Parser | S7 子批2 转实例；38 方法容量见 SH-178 |
 | 15 | grammar/Stmt.h.ct | `g_stmt` | Stmt | |
-| 16 | lex/Lexer.h.ct | `g_lexer` | Lexer | |
+| 16 | lex/Lexer.type.ct | `g_lexer` | Lexer | |
 | 17 | lir/LModule.h.ct | `g_lir` | LModule | |
 | 18 | lir/LirExpect.h.ct | `g_lver1_state` | LverNs1 | 条款点名项 |
 | 19 | lir/LirExpect.h.ct | `g_lver2_view` | LverNs2 | 条款点名项 |

@@ -120,7 +120,7 @@ python3 test/docs/check-docs.py     → 1021 links / 180 files, v0.30.0, 11 hard
 
 需求侧判断“真正要解决的是 `ct_impl_matches` 不支持嵌套 pattern”，实测与代码都不支持这个判断：
 
-- `ct_impl_matches`（[Symbols.h.ct:1648-1678](../../../selfhost/ct-ast/symbols/Symbols.h.ct#L1648-L1678)）对 pattern 里的类型参数只做**整体绑定**，不解析实参内部结构；`impl<T> Vec<T>` 对 `Vec<Vec<int>>` 会把 `T` 绑成 `Vec<int>` 的规范拼写。
+- `ct_impl_matches`（[Symbols.h.ct:1648-1678](../../../selfhost/ct-ast/symbols/Symbols.type.ct#L1648-L1678)）对 pattern 里的类型参数只做**整体绑定**，不解析实参内部结构；`impl<T> Vec<T>` 对 `Vec<Vec<int>>` 会把 `T` 绑成 `Vec<int>` 的规范拼写。
 - `inst_register_nested`（[Expr.h.ct:1976-2004](../../../selfhost/ct-ast/grammar/Expr.h.ct#L1976-L2004)）已经递归注册内层实例，深度上限 4。
 - Phase 29 的 `Box<Box<int>>` 夹具已证明嵌套类型实参可实例化、可静态调用其实例方法；它不证明容器元素的生命周期协议，后者由本相 O2 补。
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """limits_sync.py - one authority for the ct-ast capacity caps (SH-94).
 
-`selfhost/ct-ast/symbols/Limits.h.ct` is the only place a cap value is
+`selfhost/ct-ast/symbols/Limits.type.ct` is the only place a cap value is
 chosen. The other `.h.ct` units still have to spell the macro themselves:
 ct macros do not cross a translation unit (each `.h.ct` becomes its own `.c`,
 and the generated header carries types only), so a cap used in N units needs N
@@ -37,7 +37,7 @@ import shutil
 import sys
 import tempfile
 
-AUTHORITY = os.path.join("selfhost", "ct-ast", "symbols", "Limits.h.ct")
+AUTHORITY = os.path.join("selfhost", "ct-ast", "symbols", "Limits.type.ct")
 SCAN_ROOT = os.path.join("selfhost", "ct-ast")
 CAP = re.compile(r"^#define\s+(MAX_[A-Z0-9_]+|CAP_LIMIT|TEXT_LIMIT|NODE_LIMIT)\s+([0-9]+)\s*(?:/\*.*\*/)?\s*$")
 CAP_LINE = re.compile(r"^(?P<pre>#define\s+(?P<name>MAX_[A-Z0-9_]+|CAP_LIMIT|TEXT_LIMIT|NODE_LIMIT)\s+)(?P<val>[0-9]+)(?P<post>\s*(?:/\*.*\*/)?\s*)$")
@@ -48,7 +48,7 @@ def iter_units(root):
     for dirpath, dirnames, filenames in os.walk(base):
         dirnames.sort()
         for name in sorted(filenames):
-            if name.endswith(".h.ct"):
+            if name.endswith((".h.ct", ".type.ct", ".trait.ct")):
                 yield os.path.join(dirpath, name)
 
 

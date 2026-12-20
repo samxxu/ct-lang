@@ -254,7 +254,7 @@ as-built：Phase 23 用逗号运算符定序（`i` 的单个初始化器），�
 - 临时量：`__ct_loop_n_<K>`，`K = self->ntmp++`。`ntmp` 是文件级单例 `g_emit` 上的
   **进程级单调计数器，从不重置**，与 `__ct_ret%d` / `__ct_tmp%d` 共用，故跨函数、跨单元不重号。
 - `__ct_` 前缀已由 `Symbols::reserved_name` 拒绝用户声明
-  （[Symbols.h.ct](../../../selfhost/ct-ast/symbols/Symbols.h.ct#L401-L402)），无需新增检查。
+  （[Symbols.h.ct](../../../selfhost/ct-ast/symbols/Symbols.type.ct#L401-L402)），无需新增检查。
 - 不新增全局表 / 容量常量；隐式 `i` 只占 1 个 `Var` 槽（`MAX_VARS 4096`）。
 - 生成物不登记进 `Symbols.Structs`，不占 `MAX_STRUCTS`。
 

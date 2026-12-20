@@ -62,7 +62,7 @@ pub int emit_node(struct Emitter *self, int n, int ind);
 | [EmitWriters.h.ct:171](../../selfhost/ct-ast/emit/EmitWriters.h.ct#L171) | 7,682 | 172 | `struct EmitWriters { int unused; }`，自由函数族 | 空壳对象 + 超大命名空间 |
 | [Expr.h.ct:2143](../../selfhost/ct-ast/grammar/Expr.h.ct#L2143) | 7,309 | 111 | 一个 `impl ExprOps for Expr` + 大量自由 helper | 单 trait 过宽，表达式职责集中 |
 | [Parser.h.ct:293](../../selfhost/ct-ast/grammar/Parser.h.ct#L293) | 6,687 | 94 | `Parser` + `ct_ParseDecl`/`ct_ParseState`，仍有大量自由函数 | 已有一部分子对象，但宿主仍过大 |
-| [Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.h.ct) | 4,996 | 149 | 多个真实表对象 + 多个 `impl ...Ops` | 对象化程度较高，但多对象挤在一个单元 |
+| [Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.type.ct) | 4,996 | 149 | 多个真实表对象 + 多个 `impl ...Ops` | 对象化程度较高，但多对象挤在一个单元 |
 | [Module.h.ct:730](../../selfhost/ct-ast/build/Module.h.ct#L730) | 4,050 | 78 | `impl ModuleOps for Module` + 自由构建函数 | 加载/导入/输出职责仍宽 |
 | [Stmt.h.ct:1933](../../selfhost/ct-ast/grammar/Stmt.h.ct#L1933) | 3,964 | 56 | `impl StmtOps for Stmt` + 自由 helper | 语句子对象仍需细分 |
 | [TBuilder.h.ct:341](../../selfhost/ct-ast/tir/TBuilder.h.ct#L341) | 2,883 | 56 | 有真实 `TBuilder` 状态，但 56 个函数以 `tb_*` 自由函数为主 | 有状态对象没有对象化行为 |

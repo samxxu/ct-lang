@@ -8,7 +8,7 @@
 只改：
 
 - `selfhost/ct-ast/diag/Diag.h.ct`
-- `selfhost/ct-ast/diag/DiagRegistry.h.ct`
+- `selfhost/ct-ast/diag/DiagRegistry.type.ct`
 - `selfhost/ct-ast/cli/Driver.h.ct`
 - 新增 `test/ast/lang63_deny_deprecated.sh`
 

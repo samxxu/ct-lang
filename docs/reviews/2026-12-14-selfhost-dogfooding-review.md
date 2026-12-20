@@ -47,7 +47,7 @@ done
 | `grammar/Parser.h.ct` | 7,350 | 106 | 157 | 2.14 | 47 | 6 | 8 |
 | `grammar/StmtMatch.h.ct` | 2,450 | 41 | 139 | 5.67 | 34 | 21 | 8 |
 | `build/Module.h.ct` | 4,719 | 97 | 137 | 2.90 | 60 | 34 | 5 |
-| `symbols/Symbols.h.ct` | 4,729 | 147 | 135 | 2.85 | 74 | 32 | 4 |
+| `symbols/Symbols.type.ct` | 4,729 | 147 | 135 | 2.85 | 74 | 32 | 4 |
 | `build/AmalgamWriter.h.ct` | 3,065 | 89 | 119 | 3.88 | 54 | 0 | 21 |
 | `pkg/PkgInstall.h.ct` | 2,191 | 31 | 104 | 4.75 | 14 | 1 | 6 |
 | `cli/Driver.h.ct` | 1,567 | 15 | 101 | 6.45 | 3 | 5 | 2 |
@@ -61,7 +61,7 @@ done
 | `pkg/PkgStore.h.ct` | 852 | 28 | 59 | 6.92 | 9 | 20 | 9 |
 | `emit/EntryWriter.h.ct` | 2,427 | 85 | 57 | 2.35 | 64 | 0 | 6 |
 | `grammar/ExprTypeText.h.ct` | 487 | 19 | 43 | **8.83** | 6 | 10 | 1 |
-| `symbols/SymbolsTypeText.h.ct` | 781 | 23 | 43 | 5.51 | 2 | 12 | 0 |
+| `symbols/SymbolsTypeText.type.ct` | 781 | 23 | 43 | 5.51 | 2 | 12 | 0 |
 | `grammar/ParseSupport.h.ct` | 2,508 | 141 | 43 | 1.71 | 6 | 2 | 6 |
 | `pkg/PkgMeta.h.ct` | 957 | 23 | 41 | 4.28 | 3 | 0 | 7 |
 | `emit/DeclWriter.h.ct` | 2,384 | 49 | 39 | 1.64 | 59 | 0 | 9 |
@@ -156,7 +156,7 @@ git grep -o 'match (' HEAD -- 'selfhost/ct-ast/*.ct' 'selfhost/ct-ast/**/*.ct' |
   - Largest stateful pseudo-namespaces: `ct_PkgCommandNs` (`312` meths → `g_pkg`), `ct_PkgLockNs` (`192` → `g_pkg`), `ct_TypeInitRewriteNs` (`160` → `g_ct_TypeInitRewriteNs`), `ct_PkgMetaIndexNs` (`138` → `g_pkg`), `ct_StmtMatchNs` (`114` → `g_pat, g_stmt_match`), `ExprSubscriptNs` (`107` → `g_expr_subscript`), `ct_PkgMetaNs` (`107` → `g_pkg`), `ct_PkgStoreNs` (`83` → `g_pkg`), `PuUnit` (`79` → 5 `g_pe_*` globals), `PuCfg` (`26` → **10** `g_pe_*`/`g_ct_cname*` globals), `ScratchNs` (`50` → `g_scratch, g_cwd`), `InternNs` (`19` → `g_icap, g_icount, g_ilen, g_iset`), `EmitRun`/`EmitCfg`/`EmitBind` (`39` combined → `g_emit, g_body_hook, g_slice_used`), `DiagStats`/`DiagBanner`/`DiagWarn`/`ct_DiagCfg` (`48` combined → `g_diag, g_deny_deprecated`), `AbiPlanNs` (`21` → `g_abi_rows, g_abi_n`).
 
 #### 2. Trait Audit (`170+` Traits)
-- **Multi-impl traits (`>=2` impls, genuine polymorphism)**: **ONLY `1`** — `FieldRowOps` ([Symbols.h.ct:531](file:///root/ws/ct-lang/selfhost/ct-ast/symbols/Symbols.h.ct#L531), `2` impls).
+- **Multi-impl traits (`>=2` impls, genuine polymorphism)**: **ONLY `1`** — `FieldRowOps` ([Symbols.h.ct:531](file:///root/ws/ct-lang/selfhost/ct-ast/symbols/Symbols.type.ct#L531), `2` impls).
 - **Zero-impl traits**: **`0`**.
 - **Single-impl traits**: **`99.4%`** of all traits! These exist almost exclusively for two compiler-imposed workarounds rather than polymorphism: (1) method-group splitting under the 12-method cap / cross-file impl visibility, and (2) REF-3c recursive-method vtable dispatch (`vptr` indirection because inherent methods couldn't forward-call recursively across blocks).
 
@@ -216,7 +216,7 @@ Despite both S5 gates reporting `OK`, full-tree scanning uncovered **`15` comple
 - **`TypeInfer` cluster** ([TypeInfer.h.ct:726,913](file:///root/ws/ct-lang/selfhost/ct-ast/semantics/TypeInfer.h.ct#L726)): `buf = malloc(TEXT_LIMIT); if (!buf) return (const char *)0;` — callers treat `NULL` identically to "type not inferred" and continue compilation with `rc=0`.
 - **`DeclWriter` / `EmitWriters` generic resolution cluster** ([DeclWriter.h.ct:1945](file:///root/ws/ct-lang/selfhost/ct-ast/emit/DeclWriter.h.ct#L1945), [EmitWriters.h.ct:2963](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct#L2963)): `if (res && ct_inst_resolve(...) == 0)` silently skips generic resolution on `malloc(TEXT_LIMIT)` failure!
 - **`Driver` builtin-scan cluster** ([Driver.h.ct:246,338](file:///root/ws/ct-lang/selfhost/ct-ast/cli/Driver.h.ct#L246)): `if (insrc) { ... }` silently skips reading the source/shim file on OOM.
-- **`Symbols` lazy registry cluster** ([Symbols.h.ct:3840](file:///root/ws/ct-lang/selfhost/ct-ast/symbols/Symbols.h.ct#L3840)): `ct_tmpls` returns `NULL` and sets `*n = 0` on `calloc` failure, turning OOM into "0 templates registered".
+- **`Symbols` lazy registry cluster** ([Symbols.h.ct:3840](file:///root/ws/ct-lang/selfhost/ct-ast/symbols/Symbols.type.ct#L3840)): `ct_tmpls` returns `NULL` and sets `*n = 0` on `calloc` failure, turning OOM into "0 templates registered".
 - **Polarity / ignored-return crash cluster** ([Module.h.ct:582,717](file:///root/ws/ct-lang/selfhost/ct-ast/build/Module.h.ct#L582)): `BndCfg::set_source` returns `int` (`-1` on `ct_cname_scan` OOM), discarded by both callers → `SIGSEGV` (`SH-200`).
 
 ---
@@ -310,7 +310,7 @@ Five dimensions (`0–2` points each):
 | 10 | **`4/10`** `(1,1,2,0,0)` | [PkgStore.h.ct:94](file:///root/ws/ct-lang/selfhost/ct-ast/pkg/PkgStore.h.ct#L94) | `sha256_block` | 48 | `loops=2`, `c89=4` (crypto kernel — low priority) | Exempt (kernel) |
 | 11 | **`5/10`** `(0,1,2,0,2)` | [EntryWriter.h.ct:1006](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EntryWriter.h.ct#L1006) | `ct_inst_elem_foreign` | 31 | `libc=7` (`strcmp`), `c89=4` | D3 (`Str`) |
 | 12 | **`5/10`** `(0,2,1,0,2)` | [TypeInfer.h.ct:1115](file:///root/ws/ct-lang/selfhost/ct-ast/semantics/TypeInfer.h.ct#L1115) | `tc_maybe_box` | 198 | `libc=6`, `loops=2`, `c89=5` | D3 (`String`) |
-| 13 | **`5/10`** `(0,1,1,1,2)` | [Symbols.h.ct:3902](file:///root/ws/ct-lang/selfhost/ct-ast/symbols/Symbols.h.ct#L3902) | `ct_tmpl_add` | 72 | `libc=6`, raw table | D2 (`Symbols`) |
+| 13 | **`5/10`** `(0,1,1,1,2)` | [Symbols.h.ct:3902](file:///root/ws/ct-lang/selfhost/ct-ast/symbols/Symbols.type.ct#L3902) | `ct_tmpl_add` | 72 | `libc=6`, raw table | D2 (`Symbols`) |
 | 14 | **`5/10`** `(0,1,2,0,2)` | [ExprSubscript.h.ct:702](file:///root/ws/ct-lang/selfhost/ct-ast/grammar/ExprSubscript.h.ct#L702) | `iface_index_method` | 116 | `libc=4`, `loops=3` | D3 (`Str`) |
 | 15 | **`5/10`** `(0,1,1,1,2)` | [Expr.h.ct:1742](file:///root/ws/ct-lang/selfhost/ct-ast/grammar/Expr.h.ct#L1742) | `bind_outconv_rewrite` | 181 | `libc=3`, `ei=3`, `loops=2` | D4 + D3 |
 | 16 | **`5/10`** `(1,1,1,0,2)` | [ShellWriter.h.ct:284](file:///root/ws/ct-lang/selfhost/ct-ast/emit/ShellWriter.h.ct#L284) | `emit_unit_body` | 216 | `libc=2`, `loops=6` | D2 + `SH-190` |
@@ -363,7 +363,7 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 
 | File (`selfhost/ct-ast/...`) | `strcmp(` | `strlen(` | `memcpy(` | `memcmp(` | `snprintf(` | `malloc(` | `realloc(` | `free(` | Total(8) | `void *` |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `ast/Arena.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | **1** | 0 |
+| `ast/Arena.type.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | **1** | 0 |
 | `build/AmalgamWriter.h.ct` | 13 | 18 | 5 | 4 | 0 | 4 | 4 | 81 | **129** | 0 |
 | `build/Cache.h.ct` | 0 | 3 | 0 | 1 | 3 | 2 | 1 | 11 | **21** | 0 |
 | `build/CheckBoundary.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 2 |
@@ -373,7 +373,7 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 | `build/ModuleBoundary.h.ct` | 12 | 6 | 1 | 0 | 0 | 2 | 0 | 2 | **23** | 0 |
 | `build/UnitGraph.h.ct` | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | **2** | 0 |
 | `cli/Driver.h.ct` | 73 | 14 | 2 | 0 | 1 | 3 | 0 | 8 | **101** | 16 |
-| `cli/SourceScan.h.ct` | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | **2** | 0 |
+| `cli/SourceScan.type.ct` | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | **2** | 0 |
 | `diag/Diag.h.ct` | 0 | 1 | 1 | 0 | 1 | 1 | 1 | 3 | **8** | 0 |
 | `emit/DeclWriter.h.ct` | 28 | 6 | 0 | 0 | 0 | 1 | 3 | 1 | **39** | 13 |
 | `emit/EmitHeader.h.ct` | 29 | 6 | 0 | 0 | 0 | 1 | 0 | 1 | **37** | 5 |
@@ -419,8 +419,8 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 | `grammar/StmtUninit.h.ct` | 5 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | **6** | 0 |
 | `grammar/TypeChk.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 7 |
 | `grammar/TypeSpelling.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 1 |
-| `lex/Lexer.h.ct` | 0 | 2 | 2 | 2 | 0 | 0 | 1 | 0 | **7** | 0 |
-| `lex/TokenStream.h.ct` | 0 | 2 | 2 | 2 | 0 | 0 | 1 | 0 | **7** | 0 |
+| `lex/Lexer.type.ct` | 0 | 2 | 2 | 2 | 0 | 0 | 1 | 0 | **7** | 0 |
+| `lex/TokenStream.type.ct` | 0 | 2 | 2 | 2 | 0 | 0 | 1 | 0 | **7** | 0 |
 | `lir/CleanupPlanner.h.ct` | 4 | 1 | 0 | 0 | 0 | 0 | 2 | 0 | **7** | 0 |
 | `lir/LModule.h.ct` | 2 | 1 | 0 | 0 | 1 | 0 | 1 | 11 | **16** | 21 |
 | `lir/LModuleTypes.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 5 |
@@ -456,8 +456,8 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 | `source/LineIndex.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | **2** | 0 |
 | `source/Sh.h.ct` | 0 | 12 | 3 | 0 | 3 | 6 | 3 | 8 | **35** | 0 |
 | `source/SourceFile.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | **2** | 0 |
-| `symbols/Symbols.h.ct` | 75 | 4 | 1 | 0 | 24 | 0 | 15 | 16 | **135** | 15 |
-| `symbols/SymbolsTypeText.h.ct` | 17 | 16 | 5 | 0 | 1 | 1 | 2 | 1 | **43** | 1 |
+| `symbols/Symbols.type.ct` | 75 | 4 | 1 | 0 | 24 | 0 | 15 | 16 | **135** | 15 |
+| `symbols/SymbolsTypeText.type.ct` | 17 | 16 | 5 | 0 | 1 | 1 | 2 | 1 | **43** | 1 |
 | `tir/TBuilder.h.ct` | 53 | 18 | 6 | 0 | 0 | 0 | 1 | 7 | **85** | 12 |
 | `tir/TGraph.h.ct` | 15 | 1 | 0 | 0 | 0 | 0 | 1 | 12 | **29** | 4 |
 | `tir/TModule.h.ct` | 7 | 1 | 0 | 0 | 0 | 0 | 1 | 1 | **10** | 31 |
@@ -490,7 +490,7 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 | **DG-10** | **[NEW] P2** | [LirExpect.h.ct:32](file:///root/ws/ct-lang/selfhost/ct-ast/lir/LirExpect.h.ct#L32), [Lower.h.ct:81](file:///root/ws/ct-lang/selfhost/ct-ast/lir/Lower.h.ct#L81), [lir/module.toml:6](file:///root/ws/ct-lang/selfhost/ct-ast/lir/module.toml#L6) | Undeclared cross-layer import `lir -> grammar` (`import grammar::Parser;` to fetch `CallTemps`), omitted from `lir/module.toml` `deps`. | Pass `struct CallTemps *` via `LowerConfig`/`LowerEntry` instead of importing `grammar::Parser` from `lir`. |
 | **DG-11** | **[NEW] P2** | `307` internal `void *` sites ([EmitWriters.h.ct](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct), [ParseSupport.h.ct](file:///root/ws/ct-lang/selfhost/ct-ast/grammar/ParseSupport.h.ct), [Module.h.ct](file:///root/ws/ct-lang/selfhost/ct-ast/build/Module.h.ct), [Emitter.h.ct](file:///root/ws/ct-lang/selfhost/ct-ast/emit/Emitter.h.ct)); `56` free-only fns | `63.2%` of clean `void *` uses are internal compiler plumbing (`bind()`, `struct { void *m; }`, `void *out` for `FILE *`), and `56` functions perform cross-boundary `free()` (up to `22`×/fn in `StmtMatch.h.ct:1925`) with zero local allocs. | Replace internal `void *` with typed pointers / `FILE *` and convert cross-boundary `char *` ownership to `String` + `errdefer`. |
 | **DG-12** | **[NEW] P2** | [docs/design/oo-type-spec.tsv:247](file:///root/ws/ct-lang/docs/design/oo-type-spec.tsv#L247) | `ct_DiagCfg` maps to target `ct_DiagCfg`, tripping `tools/check-naming.py --check` (`target_non_pascal=1`, `target_ct=1`). | Update target column on line 247 to `DiagCfg`. |
-| **DG-13** | **[BACKFILL `SH-155`] P2** | [Driver.h.ct:246,338](file:///root/ws/ct-lang/selfhost/ct-ast/cli/Driver.h.ct#L246), [DeclWriter.h.ct:1945](file:///root/ws/ct-lang/selfhost/ct-ast/emit/DeclWriter.h.ct#L1945), [EmitWriters.h.ct:2963](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct#L2963), [TypeInfer.h.ct:726,913](file:///root/ws/ct-lang/selfhost/ct-ast/semantics/TypeInfer.h.ct#L726), [Symbols.h.ct:3840](file:///root/ws/ct-lang/selfhost/ct-ast/symbols/Symbols.h.ct#L3840) | Only `2/3,074` fns (`0.1%`) use `Result<T,E>`; `886` use `-1/0` vs `318` inverted `1/0` vs `135` ambiguous `NULL`. Traced Pass-3 silent-`rc=0` OOM clusters to these 5 `.ct` sources. | Adopt uniform M2 OOM policy (`SH-155`) and `Result<T, E>` / `errdefer` at `selfhost/` boundaries. |
+| **DG-13** | **[BACKFILL `SH-155`] P2** | [Driver.h.ct:246,338](file:///root/ws/ct-lang/selfhost/ct-ast/cli/Driver.h.ct#L246), [DeclWriter.h.ct:1945](file:///root/ws/ct-lang/selfhost/ct-ast/emit/DeclWriter.h.ct#L1945), [EmitWriters.h.ct:2963](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct#L2963), [TypeInfer.h.ct:726,913](file:///root/ws/ct-lang/selfhost/ct-ast/semantics/TypeInfer.h.ct#L726), [Symbols.h.ct:3840](file:///root/ws/ct-lang/selfhost/ct-ast/symbols/Symbols.type.ct#L3840) | Only `2/3,074` fns (`0.1%`) use `Result<T,E>`; `886` use `-1/0` vs `318` inverted `1/0` vs `135` ambiguous `NULL`. Traced Pass-3 silent-`rc=0` OOM clusters to these 5 `.ct` sources. | Adopt uniform M2 OOM policy (`SH-155`) and `Result<T, E>` / `errdefer` at `selfhost/` boundaries. |
 
 ### P3 — Low Severity (Hygiene & Scoping Refreshes)
 
@@ -498,7 +498,7 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 | --- | --- | --- | --- | --- |
 | **DG-14** | **[NEW] P3** | [AmalgamWriter.h.ct:1712-3051](file:///root/ws/ct-lang/selfhost/ct-ast/build/AmalgamWriter.h.ct#L1712) (`13` `ffi`), [Module.h.ct:1299-4699](file:///root/ws/ct-lang/selfhost/ct-ast/build/Module.h.ct#L1299) (`19` `entry`) | 32 internal compiler wrappers tagged `ct-free: ffi`/`entry` have **zero external C callers** outside `test/ref1`/`test/ref3`. | Convert to methods on `AmalgamWriter`/`AmalgamTrim` and `Module` during `LANG-73` M1 cleanup. |
 | **DG-15** | **[NEW] P3** | `cli/module.toml`, `grammar/module.toml` | Declare `deps` on `program` and `semantics` respectively with `0` direct `import` statements. | Prune unused `deps` entries in both `module.toml` files. |
-| **DG-16** | **[BACKFILL `SH-195`] P3** | [SH-195](file:///root/ws/ct-lang/issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md), [Symbols.h.ct:84-103](file:///root/ws/ct-lang/selfhost/ct-ast/symbols/Symbols.h.ct#L84-L103) | Refreshes `SH-195` scope: `Symbols.h.ct` has `15` `realloc(` (`1` `rows_ensure` + `14` direct = `27` growth sites, not `~34`), clean `match (` = `29` (not `83`), clean `String`/`Map` = `0`. | Update `SH-195` baseline numbers from Direction I & J before S7-post scheduling. |
+| **DG-16** | **[BACKFILL `SH-195`] P3** | [SH-195](file:///root/ws/ct-lang/issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md), [Symbols.h.ct:84-103](file:///root/ws/ct-lang/selfhost/ct-ast/symbols/Symbols.type.ct#L84-L103) | Refreshes `SH-195` scope: `Symbols.h.ct` has `15` `realloc(` (`1` `rows_ensure` + `14` direct = `27` growth sites, not `~34`), clean `match (` = `29` (not `83`), clean `String`/`Map` = `0`. | Update `SH-195` baseline numbers from Direction I & J before S7-post scheduling. |
 
 ---
 

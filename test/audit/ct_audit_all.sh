@@ -1,7 +1,7 @@
 #!/bin/sh
 # S1a: --emit-model-all produces one draft audit document for the loaded units.
 #
-# A small root (NodeRef.h.ct) keeps the test fast; the full 131-unit run is the
+# A small root (NodeRef.type.ct) keeps the test fast; the full 131-unit run is the
 # S1 acceptance run itself.  The document must be JSON, claim the draft schema,
 # list the missing D-070 sections, and include only selfhost/ct-ast units; a
 # missing input must fail without leaving a half-written document.
@@ -21,7 +21,7 @@ bad() { fail=$((fail+1)); echo "FAIL ct_audit_all: $1" >&2; }
 mkdir -p "$work/o"
 if CT_CORE_DIR="$root/lib/core" TMPDIR="$work" "$ct" build --emit-c \
     --emit-model-all "$work/a.json" -o "$work/o" -I selfhost/ct-ast \
-    --ns-root selfhost/ct-ast selfhost/ct-ast/ast/NodeRef.h.ct \
+    --ns-root selfhost/ct-ast selfhost/ct-ast/ast/NodeRef.type.ct \
     >"$work/build.log" 2>&1; then
     if python3 - "$work/a.json" <<'PY'
 import json, sys
@@ -38,18 +38,18 @@ assert "calls" not in missing, missing
 assert "locals" not in missing, missing
 assert "imports" not in missing, missing
 units = {u["path"]: u for u in d["units"]}
-assert "selfhost/ct-ast/ast/NodeRef.h.ct" in units, list(units)
+assert "selfhost/ct-ast/ast/NodeRef.type.ct" in units, list(units)
 assert all(p.startswith("selfhost/ct-ast/") for p in units), list(units)
-u = units["selfhost/ct-ast/ast/NodeRef.h.ct"]
+u = units["selfhost/ct-ast/ast/NodeRef.type.ct"]
 assert u["kind"] == "hct" and u["namespace"] == "ast"
-assert "selfhost/ct-ast/ast/Arena.h.ct" in u["imports"], u["imports"]
-arena = next(x for x in d["units"] if x["path"].endswith("ast/Arena.h.ct"))
+assert "selfhost/ct-ast/ast/Arena.type.ct" in u["imports"], u["imports"]
+arena = next(x for x in d["units"] if x["path"].endswith("ast/Arena.type.ct"))
 g = next(x for x in arena["globals"] if x["name"] == "g_arena")
 assert "Arena" in g["type"] and g["visibility"] == "private", g
 t = next(x for x in u["types"] if x["name"].endswith("NodeRef"))
 assert [f["name"] for f in t["fields"]] == ["arena", "index"], t["fields"]
 assert all(f["visibility"] in ("pub", "private") for f in t["fields"])
-assert all(f["loc"]["file"] == "selfhost/ct-ast/ast/NodeRef.h.ct" for f in t["fields"])
+assert all(f["loc"]["file"] == "selfhost/ct-ast/ast/NodeRef.type.ct" for f in t["fields"])
 adts = [t for u in d["units"] for t in u["types"] if t["kind"] == "adt"]
 assert adts, "no ADT types"
 assert any(len(a["variants"]) > 10 for a in adts), [len(a["variants"]) for a in adts]

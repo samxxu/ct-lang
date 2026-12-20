@@ -122,7 +122,7 @@ ct-audit/v1 1 False []
 - **P2-3（既有 S0 单 unit 字段扫描器欠报，非 S6 改动）**
   `tools/field_visibility.py` 的 `FIELD_RE` 不识别 `struct Arena *arena;` 这类以
   `struct` 开头的字段类型。复现：
-  `python3 -c "import sys;sys.path.insert(0,'tools');from field_visibility import scan;print([(f['name'],f['type']) for f in scan('selfhost/ct-ast/ast/NodeRef.h.ct')[1]['fields']])"`
+  `python3 -c "import sys;sys.path.insert(0,'tools');from field_visibility import scan;print([(f['name'],f['type']) for f in scan('selfhost/ct-ast/ast/NodeRef.type.ct')[1]['fields']])"`
   输出只有 `[('index', 'int')]`，而 S1 facts 的 NodeRef 有 `arena`、`index` 两个字段。
   全树扫描 1693 字段 vs S1 facts 2286 字段。影响 S0 单 unit `ct_audit.py` 的字段可见性
   报告完整性；S1 全量 facts 走编译器模型，不受影响。S6 报告据此引用 `ct_audit.sh` 时

@@ -1,13 +1,13 @@
 # DDR — DiagRegistry 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/diag/DiagRegistry.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/diag/DiagRegistry.type.ct，17 项。
 
 ## DiagCodeRow
 
 类型：DiagCodeRow
-文件：selfhost/ct-ast/diag/DiagRegistry.h.ct
+文件：selfhost/ct-ast/diag/DiagRegistry.type.ct
 分类：row
-责任：DiagCodeRow 位于 selfhost/ct-ast/diag/DiagRegistry.h.ct；字段：const char * needle, const char * code。
+责任：DiagCodeRow 位于 selfhost/ct-ast/diag/DiagRegistry.type.ct；字段：const char * needle, const char * code。
 不变量：2 个字段由 DiagCodeNs 方法写；外部只读。
 状态归属：DiagCodeNs。
 生命周期：随 DiagCodeNs；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：DiagCodeRow -> DiagCodeRow。
 ## DiagRegistry
 
 类型：DiagRegistry
-文件：selfhost/ct-ast/diag/DiagRegistry.h.ct
+文件：selfhost/ct-ast/diag/DiagRegistry.type.ct
 分类：row
-责任：DiagRegistry 是 selfhost/ct-ast/diag/DiagRegistry.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：DiagRegistry 是 selfhost/ct-ast/diag/DiagRegistry.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 DiagCodeNs 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 DiagCodeNs 提供。
 生命周期：无运行时状态，随进程/编译期。
@@ -45,9 +45,9 @@ C 名映射：DiagRegistry -> DiagRegistry。
 ## DiagWarnCodeRow
 
 类型：DiagWarnCodeRow
-文件：selfhost/ct-ast/diag/DiagRegistry.h.ct
+文件：selfhost/ct-ast/diag/DiagRegistry.type.ct
 分类：row
-责任：DiagWarnCodeRow 位于 selfhost/ct-ast/diag/DiagRegistry.h.ct；字段：int kind, const char * code。
+责任：DiagWarnCodeRow 位于 selfhost/ct-ast/diag/DiagRegistry.type.ct；字段：int kind, const char * code。
 不变量：2 个字段由 DiagCodeNs 方法写；外部只读。
 状态归属：DiagCodeNs。
 生命周期：随 DiagCodeNs；会话/行按入口或池管理。
@@ -65,9 +65,9 @@ C 名映射：DiagWarnCodeRow -> DiagWarnCodeRow。
 ## DiagCodeNs
 
 类型：DiagCodeNs
-文件：selfhost/ct-ast/diag/DiagRegistry.h.ct
+文件：selfhost/ct-ast/diag/DiagRegistry.type.ct
 分类：namespace
-责任：DiagCodeNs 是 selfhost/ct-ast/diag/DiagRegistry.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：DiagCodeNs 是 selfhost/ct-ast/diag/DiagRegistry.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

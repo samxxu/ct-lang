@@ -1,6 +1,6 @@
 # v0-PH-85 S85b 单切片 spike：词法器等价重写（v0.85.0）
 
-> **S85b 交付物**。切片：`frontend/lex/Lexer.h.ct`（391 行，`LexOps` 1 个方法）。
+> **S85b 交付物**。切片：`frontend/lex/Lexer.type.ct`（391 行，`LexOps` 1 个方法）。
 > 重写后：425 行，`LexOps` 6 个方法 + 1 个自由谓词。
 > 原始输出：[test/probes/p85_spike_evidence.txt](../../test/probes/p85_spike_evidence.txt)；
 > 单文件改动（可 `git apply` 复现）：[p85_spike_lexer.patch](../../test/probes/p85_spike_lexer.patch)。

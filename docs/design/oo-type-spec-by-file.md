@@ -43,24 +43,24 @@
 - `U16Str` → `U16Str` / `keep-instance` / naming=`ok` / pattern=`-`
 - `U16String` → `U16String` / `keep-factory` / naming=`ok` / pattern=`-`
 
-## `selfhost/ct-ast/ast/Arena.h.ct`
+## `selfhost/ct-ast/ast/Arena.type.ct`
 
 - `Arena` → `Arena` / `host-instance` / naming=`ok` / pattern=`-`
 - `Node` → `Node` / `keep-row` / naming=`ok` / pattern=`-`
 
-## `selfhost/ct-ast/ast/CallTemps.h.ct`
+## `selfhost/ct-ast/ast/CallTemps.type.ct`
 
 - `CallTemps` → `CallTemps` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_ArgTemp` → `ArgTemp` / `keep-row` / naming=`rename` / pattern=`-`
 - `ct_CallTempsNs` → `CallTemps` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_OutConv` → `OutConv` / `keep-row` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/ast/NodeRef.h.ct`
+## `selfhost/ct-ast/ast/NodeRef.type.ct`
 
 - `NodeRef` → `NodeRef` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_NodeRefNs` → `NodeRefNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/ast/StrPool.h.ct`
+## `selfhost/ct-ast/ast/StrPool.type.ct`
 
 - `StrPool` → `StrPool` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_StrPoolNs` → `StrPool` / `singleton-instance` / naming=`rename` / pattern=`-`
@@ -140,7 +140,7 @@
 - `Command` → `Command` / `keep-row` / naming=`ok` / pattern=`-`
 - `Driver` → `Driver` / `keep-instance` / naming=`ok` / pattern=`-`
 
-## `selfhost/ct-ast/cli/SourceScan.h.ct`
+## `selfhost/ct-ast/cli/SourceScan.type.ct`
 
 - `SourceScan` → `SourceScan` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_SourceScanNs` → `SourceScanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
@@ -154,7 +154,7 @@
 - `ct_DiagStats` → `DiagStats` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_DiagWarn` → `DiagWarn` / `singleton-instance` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/diag/DiagRegistry.h.ct`
+## `selfhost/ct-ast/diag/DiagRegistry.type.ct`
 
 - `DiagCodeRow` → `DiagCodeRow` / `keep-row` / naming=`ok` / pattern=`-`
 - `DiagRegistry` → `DiagRegistry` / `keep-row` / naming=`ok` / pattern=`-`
@@ -561,7 +561,7 @@
 
 - `TypeSpelling` → `TypeSpelling` / `keep-row` / naming=`ok` / pattern=`-`
 
-## `selfhost/ct-ast/lex/Lexer.h.ct`
+## `selfhost/ct-ast/lex/Lexer.type.ct`
 
 - `Lexer` → `Lexer` / `keep-instance` / naming=`ok` / pattern=`-`
 - `TokView` → `TokView` / `keep-row` / naming=`ok` / pattern=`-`
@@ -570,7 +570,7 @@
 - `ct_LexView` → `LexView` / `keep-row` / naming=`rename` / pattern=`-`
 - `ct_LexerNs` → `LexerNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/lex/TokenStream.h.ct`
+## `selfhost/ct-ast/lex/TokenStream.type.ct`
 
 - `TokenStream` → `TokenStream` / `host-instance` / naming=`ok` / pattern=`-`
 - `ct_TsSnap` → `TsSnap` / `keep-row` / naming=`rename` / pattern=`-`
@@ -894,11 +894,11 @@
 - `Span` → `Span` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_SpanNs` → `SpanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/symbols/Limits.h.ct`
+## `selfhost/ct-ast/symbols/Limits.type.ct`
 
 - `Limits` → `Limits` / `keep-row` / naming=`ok` / pattern=`-`
 
-## `selfhost/ct-ast/symbols/Symbols.h.ct`
+## `selfhost/ct-ast/symbols/Symbols.type.ct`
 
 - `Adt` → `Adt` / `keep-row` / naming=`ok` / pattern=`-`
 - `AdtField` → `AdtField` / `keep-row` / naming=`ok` / pattern=`-`
@@ -947,7 +947,7 @@
 - `VarTable` → `VarTable` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_SymRows` → `SymRows` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/symbols/SymbolsTypeText.h.ct`
+## `selfhost/ct-ast/symbols/SymbolsTypeText.type.ct`
 
 - `SymbolsTypeText` → `SymbolsTypeText` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_TypeInstNs` → `TypeInstNs` / `pure-namespace` / naming=`rename` / pattern=`-`

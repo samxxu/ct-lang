@@ -32,7 +32,7 @@ python3 tools/gates/lang73_census.py --segment 1    # 只看某段
 python3 tools/gates/lang73_census.py --class-of mixed # 只看某类
 ```
 
-`--check-expected` 在源码变化后返回 1 并打印 diff（实测：给 `ast/Arena.h.ct` 加一个
+`--check-expected` 在源码变化后返回 1 并打印 diff（实测：给 `ast/Arena.type.ct` 加一个
 `impl SomeTrait for Arena {}` 后立即变红）。
 
 ## 1 分类口径
@@ -83,13 +83,13 @@ python3 tools/gates/lang73_census.py --class-of mixed # 只看某类
 | `emit/EmitWriters.h.ct` | 3 | **20** | 52 | 按 writer 族切；trait 实现各自独立成单元 |
 | `grammar/Expr.h.ct` | 3 | **18** | 13 | 同上；类型与行为分离后单元仍偏大，可能需要二次切 |
 | `grammar/Parser.h.ct` | 3 | **18** | 20 | 同上 |
-| `symbols/Symbols.h.ct` | 1 | **17** | 52 | **段 1 唯一的大块**：它是叶子段里最先动的，建议单独评估 |
+| `symbols/Symbols.type.ct` | 1 | **17** | 52 | **段 1 唯一的大块**：它是叶子段里最先动的，建议单独评估 |
 | `build/Module.h.ct` | 2 | 10 | 22 | 按 build 阶段切 |
 | `tir/TBuilder.h.ct` | 2 | 10 | 12 | 同上 |
 | `grammar/Stmt.h.ct` | 3 | 10 | 11 | 同上 |
 | `build/AmalgamWriter.h.ct` | 2 | 9 | 26 | 同上 |
 
-**段 1 的风险点**：段 1 只有 13 个单元却含 `symbols/Symbols.h.ct`（17 个 trait 实现、
+**段 1 的风险点**：段 1 只有 13 个单元却含 `symbols/Symbols.type.ct`（17 个 trait 实现、
 52 个自有类型）。它一开工就是最大的一块，与「叶子段先做、风险最低」的排期假设冲突。
 **建议在校准段划分时单独考虑是否把它挪后，或切成两个子单元。**
 
@@ -101,9 +101,9 @@ D-36 的段划分按目录分组。普查数据支持这个分法，但有一处
 | --- | --- |
 | 段 3 含 27 个 `mixed`（占该段 74 个的 36%） | 上层是主要工作量，与「上层最后做」的排期一致 |
 | 段 2 含 11 个 `mixed`（占 41 个的 27%） | 与段 1 相当，但单元总数是它的 3 倍 |
-| **段 1 含 `symbols/Symbols.h.ct`** | **段 1 平均复杂度最高**：3 个 `mixed` 里有一个是全场第 4 大 |
+| **段 1 含 `symbols/Symbols.type.ct`** | **段 1 平均复杂度最高**：3 个 `mixed` 里有一个是全场第 4 大 |
 
-**建议**：段 1 开工前先评估 `symbols/Symbols.h.ct` 是否单独成批。
+**建议**：段 1 开工前先评估 `symbols/Symbols.type.ct` 是否单独成批。
 
 ## 5 工具自身的两次修正（如实记录）
 
@@ -114,13 +114,13 @@ D-36 的段划分按目录分组。普查数据支持这个分法，但有一处
 **二：`impl Foo {` 不计入。** 若把固有方法也算作 trait 实现，`pure-type` 会从 81 掉到个位数，
 分类没有任何区分度。
 
-两次都是「判据看起来对、量出来不对」，靠抽样人工核对发现（`ast/Arena.h.ct` 确无 trait
-实现、`lex/Lexer.h.ct` 确有一个）。
+两次都是「判据看起来对、量出来不对」，靠抽样人工核对发现（`ast/Arena.type.ct` 确无 trait
+实现、`lex/Lexer.type.ct` 确有一个）。
 
 ## 6 未覆盖声明
 
 - **未判断拆分后的单元是否满足三层准入**（符号数、依赖方向）——本普查只做分类，不做设计；
-- **未评估 `mixed` 单元拆开后的循环依赖**——`symbols/Symbols.h.ct` 与
+- **未评估 `mixed` 单元拆开后的循环依赖**——`symbols/Symbols.type.ct` 与
   `grammar/*` 之间可能有；
 - **`0` 段（不在三个段内的目录）未出现**，若将来出现会以 `segment 0` 标出。
 

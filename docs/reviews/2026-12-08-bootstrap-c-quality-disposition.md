@@ -14,7 +14,7 @@
 | --- | --- | --- | --- |
 | P1-1 `Driver::load_builtin` 漏 `insrc` | `cli/Driver.h.ct:215-444` | **仍存在** | `insrc` 只在正常路径 `:444` 释放；`return -2`（`:260`）与 `return -1`（`:272`、`:371`、`:427`）均未释放 |
 | P1-2 `Parser::ensure_rels` 二次 realloc | `grammar/Parser.h.ct:1281-1308` | **仍存在** | 第一次 `realloc` 的 `grown` 在第二次 `realloc` 失败时尚未提交到 `self->tables.rels`；旧指针已被 `realloc` 释放/移动，且 `grown` 泄漏 |
-| P1-3 `Symbols` 的 `vals`/`set` 提前返回泄漏 | `symbols/Symbols.h.ct:4505-4575` | **仍存在** | `ct_impl_matches` 的 `!vals || !set` 与后续 `return 0` 均未释放；`ct_method_bind` 同样 |
+| P1-3 `Symbols` 的 `vals`/`set` 提前返回泄漏 | `symbols/Symbols.type.ct:4505-4575` | **仍存在** | `ct_impl_matches` 的 `!vals || !set` 与后续 `return 0` 均未释放；`ct_method_bind` 同样 |
 | P1-4 `hoist_scan` 的 `chain` 在 `ct_internf` 失败时泄漏 | `emit/EmitWriters.h.ct:1035-1073` | **仍存在** | `ensure_hoist_capacity` 失败路径有 `free(chain)`；`ct_internf` 返回空时直接 `return self->fail(...)`，未释放 |
 | P1-5 `Pkg::index_refresh` 的 `tmpname` 泄漏 | `pkg/Pkg.h.ct:860-900` | **仍存在** | `fopen` 失败、写入失败、`fflush/fclose` 失败、`rename` 失败与成功路径均无 `free(tmpname)` |
 

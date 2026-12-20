@@ -81,7 +81,7 @@ TEST_EXCLUDE = (
 
 ARENA_FN_RE = re.compile(r"\barena_(get|alloc|nnode|truncate)\s*\(")
 ARENA_NODE_RE = re.compile(r"ast::arena_node\s*\(")
-ARENA_EXCLUDE = ("selfhost/ct-ast/ast/Arena.h.ct",)
+ARENA_EXCLUDE = ("selfhost/ct-ast/ast/Arena.type.ct",)
 
 
 def strip_code(text):

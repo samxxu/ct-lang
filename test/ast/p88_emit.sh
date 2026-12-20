@@ -29,7 +29,7 @@ ok()  { pass=$((pass + 1)); }
 bad() { fail=$((fail + 1)); echo "FAIL p88emit: $1" >&2; }
 
 src=selfhost/ct-ast/emit/Emitter.h.ct
-arena=selfhost/ct-ast/ast/Arena.h.ct
+arena=selfhost/ct-ast/ast/Arena.type.ct
 if [ ! -f "$src" ]; then
     echo "FAIL p88emit: $src is missing" >&2
     exit 1
@@ -49,7 +49,7 @@ root = sys.argv[1]
 UNITS = ["Emitter.h.ct", "EmitWriters.h.ct", "DeclWriter.h.ct"]
 src = "\n".join(open(os.path.join(root, "selfhost/ct-ast/emit", u),
                      encoding="utf-8").read() for u in UNITS)
-arena = open(os.path.join(root, "selfhost/ct-ast/ast/Arena.h.ct"), encoding="utf-8").read()
+arena = open(os.path.join(root, "selfhost/ct-ast/ast/Arena.type.ct"), encoding="utf-8").read()
 
 # kind -> the helper its arm must call. The 76 entries are the 76 em_*
 # slices v0-PH-88 introduced; each kind has exactly one arm.
@@ -169,7 +169,7 @@ seen_helpers = set()
 # The NodeKind view must list exactly one variant per kind value, in order.
 m = re.search(r"^pub enum NodeKind \{(.*?)^\}", arena, re.S | re.M)
 if not m:
-    problems.append("Arena.h.ct: the NodeKind enum is missing")
+    problems.append("Arena.type.ct: the NodeKind enum is missing")
     node_variants = []
 else:
     node_variants = re.findall(r"^\s+NK_([A-Z0-9_]+)\(\),", m.group(1), re.M)

@@ -45,7 +45,7 @@
 
 ## 4. 影响面
 
-- 改：`frontend/lex/Lexer.h.ct`（`toksuffix`）、`frontend/parse/Expr.h.ct`
+- 改：`frontend/lex/Lexer.type.ct`（`toksuffix`）、`frontend/parse/Expr.h.ct`
   （`parse_primary` 后缀校验与存储、`is_type_word`）、
   `frontend/parse/ParseSupport.h.ct`（`add_func` 的 `ret`）、
   `frontend/parse/Stmt.h.ct` / `frontend/parse/Parser.h.ct`（`static_assert` 别名）、

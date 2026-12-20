@@ -85,9 +85,9 @@ C 名映射：Diag -> Diag。
 ## Lexer
 
 类型：Lexer
-文件：selfhost/ct-ast/lex/Lexer.h.ct
+文件：selfhost/ct-ast/lex/Lexer.type.ct
 分类：namespace
-责任：Lexer 位于 selfhost/ct-ast/lex/Lexer.h.ct；字段：struct LexCursor cursor, struct LexToken token, struct LexView view 等 5 字段。
+责任：Lexer 位于 selfhost/ct-ast/lex/Lexer.type.ct；字段：struct LexCursor cursor, struct LexToken token, struct LexView view 等 5 字段。
 不变量：5 个字段由 Lexer 方法写；外部只读，计数与容量成对。
 状态归属：Lexer。
 生命周期：随 Lexer；会话/行按入口或池管理。

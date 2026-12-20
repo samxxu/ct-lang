@@ -34,7 +34,7 @@
 
 ## 3. 影响面
 
-- 改：`frontend/lex/Lexer.h.ct`（`...` 记号）、`frontend/parse/Parser.h.ct`
+- 改：`frontend/lex/Lexer.type.ct`（`...` 记号）、`frontend/parse/Parser.h.ct`
   （`variadic` 字段、`parse_params`、`parse_func` 两处、`parse_impl` 的拒绝）、
   `frontend/sym/Symbols.h.ct`（`Func.variadic`）、
   `frontend/parse/Expr.h.ct`（`va_list` 类型词、`N_VAARG` 分支）、

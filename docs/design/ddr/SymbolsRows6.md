@@ -5,9 +5,9 @@
 ## TypeAlias
 
 类型：TypeAlias
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：row
-责任：TypeAlias 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *target, const char *path 等 8 字段。
+责任：TypeAlias 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：const char *name, const char *target, const char *path 等 8 字段。
 不变量：8 个字段由 Symbols 方法写；外部只读。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -25,9 +25,9 @@ C 名映射：TypeAlias -> TypeAlias。
 ## TypeRow
 
 类型：TypeRow
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：row
-责任：TypeRow 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, int kind, const char *target。
+责任：TypeRow 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：const char *name, int kind, const char *target。
 不变量：3 个字段由 TypeTable 方法写；外部只读。
 状态归属：TypeTable。
 生命周期：随 TypeTable；不单独释放，符号表 reset/释放统一清理。
@@ -45,9 +45,9 @@ C 名映射：TypeRow -> TypeRow。
 ## TypeTable
 
 类型：TypeTable
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：session
-责任：TypeTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct TypeRow *types, int ntype 等 6 字段。
+责任：TypeTable 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：struct Symbols *owner, struct TypeRow *types, int ntype 等 6 字段。
 不变量：6 个字段由 Symbols 方法写；外部只读，计数与容量成对。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -65,9 +65,9 @@ C 名映射：TypeTable -> TypeTable。
 ## Var
 
 类型：Var
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：row
-责任：Var 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *type, int is_array 等 31 字段。
+责任：Var 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：const char *name, const char *type, int is_array 等 31 字段。
 不变量：31 个字段由 Scope 方法写；外部只读；count/cap 由 VarTable 维护。
 状态归属：Scope。
 生命周期：随 Scope；不单独释放，符号表 reset/释放统一清理。
@@ -85,9 +85,9 @@ C 名映射：Var -> Var。
 ## VarTable
 
 类型：VarTable
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：row
-责任：VarTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Var *rows, int nrows, int cap。
+责任：VarTable 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：struct Var *rows, int nrows, int cap。
 不变量：3 个字段由 Scope 方法写；外部只读，计数与容量成对。
 状态归属：Scope。
 生命周期：随 Scope；不单独释放，符号表 reset/释放统一清理。
@@ -105,9 +105,9 @@ C 名映射：VarTable -> VarTable。
 ## SymRows
 
 类型：SymRows
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：namespace
-责任：SymRows 是 selfhost/ct-ast/symbols/Symbols.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：SymRows 是 selfhost/ct-ast/symbols/Symbols.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

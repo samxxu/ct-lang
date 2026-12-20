@@ -62,7 +62,7 @@ no .c
 同一语义用显式三目今天可编译运行：`a.b ? a.b->c : 0`（输出 `present=7 missing=0`）；
 `Map<char *, B>` 的 `get` + 三目同样 rc=0。**缺的是 `?.` 语法、接收者判定与单次求值，不是类型能力。**
 
-代码锚点：`.5` 整体扫成 `T_NUM`（`selfhost/ct-ast/frontend/lex/Lexer.h.ct:244-271`）；
+代码锚点：`.5` 整体扫成 `T_NUM`（`selfhost/ct-ast/frontend/lex/Lexer.type.ct:244-271`）；
 `?` 走单字符 `T_PUNCT`（`:356`）；后缀 `?` 诊断在 `Expr.h.ct:6414-6421`、
 `Emitter.h.ct:4786-4791`。S0 核对后按实际行号回填。
 

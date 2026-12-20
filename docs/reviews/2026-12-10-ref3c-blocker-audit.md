@@ -50,7 +50,7 @@ $ python3 tools/module_check.py --limits --fields 12 --methods 12 | wc -l
 `ParseSupport`、`Expr`、`Parser`、`Emitter`、`Module`、`Lexer`、`Symbols`、`Memory` 的归属：
 
 - **在 pin 列表**：`ParseSupport`、`Expr`、`Parser`、`Emitter`、`Lexer`、`Memory`（6 个）；
-- **不在 pin 列表**：`Module`（`build/Module.h.ct`，6 字段 / 21 方法）、`Symbols`（`symbols/Symbols.h.ct`，11 字段 / 0 方法）。
+- **不在 pin 列表**：`Module`（`build/Module.h.ct`，6 字段 / 21 方法）、`Symbols`（`symbols/Symbols.type.ct`，11 字段 / 0 方法）。
 
 `Module` 与 `Symbols` 不逃生：它们分别被 `test/ref1/check_emit_entry.py`（`Module <=50 methods`、`Module` 不得出现 `Emitter`/`emit::`）和 `test/ref1/check_symbols_methods.py:172`（`Symbols <=10 methods`）+ `test/ref1/run.sh:450-475`（`Symbols <=15 fields`、九张表各 `<=10 methods`）另行约束。
 
@@ -185,7 +185,7 @@ $ grep -rhoE "sym_(scope|ctx|types|bares|aliases|imports|adt|fns|cnames)\([^;]*\
 
 ### 3.3 `Symbols` 30 条的真实分解
 
-`symbols/Symbols.h.ct`（172 个函数）里 30 条自由函数：
+`symbols/Symbols.type.ct`（172 个函数）里 30 条自由函数：
 
 | 形态 | 条数 | 代表 | 转方法的后果 |
 | --- | ---: | --- | --- |

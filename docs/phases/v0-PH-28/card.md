@@ -274,10 +274,10 @@ Point m = max2<Point>(p, q);
 | 环节 | 现状 | 锚点 |
 | --- | --- | --- |
 | 类型参数解析 | 只吃 `T`，遇 `:` 即要求 `>` | [Parser.h.ct:1002-1022](../../../selfhost/ct-ast/grammar/Parser.h.ct#L1002-L1022) |
-| `Fn` 元数据 | 只有 `ntparams/tparam/body`，无约束字段 | [Symbols.h.ct:91-99](../../../selfhost/ct-ast/symbols/Symbols.h.ct#L91-L99) |
-| 方法解析 | 按接收者**静态类型拼写**查 `StructDef.use`；`T` 查不到 → 落 `aux==6` 静态映射兜底 | [Expr.h.ct:2415-2520](../../../selfhost/ct-ast/grammar/Expr.h.ct#L2415-L2520)、[Symbols.h.ct:729-767](../../../selfhost/ct-ast/symbols/Symbols.h.ct#L729-L767) |
+| `Fn` 元数据 | 只有 `ntparams/tparam/body`，无约束字段 | [Symbols.h.ct:91-99](../../../selfhost/ct-ast/symbols/Symbols.type.ct#L91-L99) |
+| 方法解析 | 按接收者**静态类型拼写**查 `StructDef.use`；`T` 查不到 → 落 `aux==6` 静态映射兜底 | [Expr.h.ct:2415-2520](../../../selfhost/ct-ast/grammar/Expr.h.ct#L2415-L2520)、[Symbols.h.ct:729-767](../../../selfhost/ct-ast/symbols/Symbols.type.ct#L729-L767) |
 | 方法落码 | 只认已解析 trait（`__<trait>_vptr->m`）、接口（`.vt->m`）与静态映射三种 | [Emitter.h.ct:3336-3356](../../../selfhost/ct-ast/emit/Emitter.h.ct#L3336-L3356) |
-| 约束满足性 | `impl`/`use` 是解析期符号，发射期只扫 `N_IMPL` 做 vtable 去重 | [Emitter.h.ct:247-258](../../../selfhost/ct-ast/emit/Emitter.h.ct#L247-L258)、[Symbols.h.ct:212-216](../../../selfhost/ct-ast/symbols/Symbols.h.ct#L212-L216) |
+| 约束满足性 | `impl`/`use` 是解析期符号，发射期只扫 `N_IMPL` 做 vtable 去重 | [Emitter.h.ct:247-258](../../../selfhost/ct-ast/emit/Emitter.h.ct#L247-L258)、[Symbols.h.ct:212-216](../../../selfhost/ct-ast/symbols/Symbols.type.ct#L212-L216) |
 
 ### 3.2 分层依赖链
 

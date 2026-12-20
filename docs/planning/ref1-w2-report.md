@@ -128,7 +128,7 @@ W2 的实现与证据已完成，**DEV 不宣称「P1 交付」已签**：
 
 ### 4.3 R2-3（`TokenStream` + `lex_*`）
 
-- `frontend/lex/TokenStream.h.ct`：`token_stream(l)` + `ts_next/peek/expect/mark/reset/span/
+- `frontend/lex/TokenStream.type.ct`：`token_stream(l)` + `ts_next/peek/expect/mark/reset/span/
   line/col/trunc`；`mark` 保存全部可变游标字段，`reset` 逐字恢复。
 - `Lexer.h.ct` 增加 `lex_init/lex_next`、17 字段 getter/setter、`tokstr/toksuffix` 子字段
   入口、`lex_tok_is/tok_prefix/tok_copy/tok_cstr/tok_first`。

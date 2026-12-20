@@ -29,7 +29,7 @@
 
 ## 3. 影响面
 
-- 改：`frontend/lex/Lexer.h.ct`（`tokfloat` 字段、小数 / 指数 / 后缀扫描、`.5` 分支）、
+- 改：`frontend/lex/Lexer.type.ct`（`tokfloat` 字段、小数 / 指数 / 后缀扫描、`.5` 分支）、
   `frontend/parse/Expr.h.ct`（`N_FNUM`、数字分支按 `tokfloat` 分流）、
   `backend/emit/Emitter.h.ct`（`N_FNUM` 一支）。
 - **impl 方法预算**：不新增方法（255/256）。

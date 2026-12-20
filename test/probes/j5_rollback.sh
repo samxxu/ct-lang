@@ -48,9 +48,9 @@ for sha in "$lex_sha" "$arena_sha"; do
     ( cd "$wt" && git revert --quit ) >/dev/null 2>&1 || true
 done
 
-grep -q '^pub struct Lexer {' "$wt/selfhost/ct-ast/lex/Lexer.h.ct" || {
+grep -q '^pub struct Lexer {' "$wt/selfhost/ct-ast/lex/Lexer.type.ct" || {
     echo "j5: Lexer field visibility did not come back"; exit 1; }
-grep -q '^pub struct Arena {' "$wt/selfhost/ct-ast/ast/Arena.h.ct" || {
+grep -q '^pub struct Arena {' "$wt/selfhost/ct-ast/ast/Arena.type.ct" || {
     echo "j5: Arena field visibility did not come back"; exit 1; }
 
 ct="$root/.temp/j5-seed"

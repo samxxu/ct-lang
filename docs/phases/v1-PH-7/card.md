@@ -98,7 +98,7 @@ version-minor: 7
 | --- | --- | --- | --- |
 | E7-1 | 链式指针型临时量放行 | `bash test/ast/p161_ptrtmp.sh "$CT"` | 13/13 rc=0；实参/`if` 条件/两级 hop 均编译运行，输出与本地绑定写法逐字一致（`arg=8 cond=1 hop=105 seq=1326145`） |
 | E7-2 | 值型临时量仍拒 | `p161` 的 `neg_value_arg` / `neg_value_cond`；`int r = g(f().m());`、`if (f().m())` | 两处均 `E-LOWER-001` rc=1；条件位置在 baseline 上原本**未**拒（产出编不过的 C），S1 补齐为定位诊断 |
-| E7-3 | `E-LOWER-001` 文案/码不变 | `docs/diagnostics/codes.md`、`test/ast/errors/diag-codes.tsv`、`diag/DiagRegistry.h.ct` | 无新增行；文案逐字不变；`p161` 每条负例断言 `[E-LOWER-001]` |
+| E7-3 | `E-LOWER-001` 文案/码不变 | `docs/diagnostics/codes.md`、`test/ast/errors/diag-codes.tsv`、`diag/DiagRegistry.type.ct` | 无新增行；文案逐字不变；`p161` 每条负例断言 `[E-LOWER-001]` |
 | E7-4 | ABI / 值接收者不变 | 生成头（p39 r3 ABI 逐字节）；`a.m()->n()` 的 p110 / p_lang25 用例 | 生成头仅版本 banner 随 1.7.0 重钉，声明面逐字不变；值接收者仍只在语句/赋值起点；接口/数组/函数指针接收者诊断不变 |
 | E7-5 | goldens / seed | `CT_C_BOUNDARY=allow bash selfhost/check-goldens-ast.sh "$CT"`；`bash selfhost/check-seed.sh` | goldens 33/33（用户可见产物不变）；seed 123 .c + 125 .h 两轮逐字节，hand-edit 负例红 |
 | E7-6 | O7.6 解冻条件 | `python3 tools/gates/free_fn_check.py --root . --ratchet`；`python3 tools/gates/type_level_check.py --root .`；`bash test/ref1/run.sh` | `free_fn_check: OK`、`type_level_check: OK`；1,058 处 `sym_*` 调用点源码零改动（本卡未做方法化，方法化属 REF-3c O7.6）。`test/ref1/run.sh` 为 **140 passed / 29 failed**，与 baseline `1a28bc8ef` 的失败集合**逐条相同**（29 条均为存量 REF-1/W12 棘轮，见 §6.5），本卡无新增失败；O7.6 规则前置满足、可开窗 |

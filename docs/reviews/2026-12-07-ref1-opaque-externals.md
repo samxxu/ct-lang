@@ -46,10 +46,10 @@ exit 1
 
 保留的 5 个入口：`arena_get` / `arena_node` / `arena_nnode` / `arena_truncate` / `arena_alloc`。
 
-- LANG-26/LANG-41 的 `OutConv`/`ArgTemp` 表搬到 `ast/CallTemps.h.ct`（7 个入口），
+- LANG-26/LANG-41 的 `OutConv`/`ArgTemp` 表搬到 `ast/CallTemps.type.ct`（7 个入口），
   它们是 parser 重写事实，不是 arena 存储；按 unit-name 约定改名为 `ct_OutConv`/
   `ct_ArgTemp`（辅助记录前缀），消费者与 types.tsv/module.toml 同步。
-- 字面量池搬到 `ast/StrPool.h.ct`（`begin/put/end/at`）；池生命期不变。
+- 字面量池搬到 `ast/StrPool.type.ct`（`begin/put/end/at`）；池生命期不变。
 - `arena_reset(0)` 与 `arena_set_nnode(save)` 合并为 `arena_truncate(a,n)`；Driver/
   BuildChecks reset 时同时 `calltemps_reset()`。
 - `ArenaOps` 只剩 `alloc`；`Arena` 结构只剩 nodes/nnode/nodecap。

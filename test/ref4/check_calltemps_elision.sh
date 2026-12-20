@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# check_calltemps_elision.sh - REF-4 R4-2 sample: `ast/CallTemps.h.ct` keeps
+# check_calltemps_elision.sh - REF-4 R4-2 sample: `ast/CallTemps.type.ct` keeps
 # seven `pub` definitions and no duplicate `pub` declarations.
 #
 # The gate is behavioural end to end:
@@ -26,7 +26,7 @@ root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 work=$(mktemp -d "${CT_SHORT_TMP:-${TMPDIR:-/tmp}}/ref4ct.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
-src="$root/selfhost/ct-ast/ast/CallTemps.h.ct"
+src="$root/selfhost/ct-ast/ast/CallTemps.type.ct"
 fail=0
 pass=0
 ok()  { pass=$((pass + 1)); printf 'ok   %s\n' "$1"; }

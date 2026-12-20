@@ -3,10 +3,10 @@
 # path<TAB>strcmp<TAB>strlen<TAB>memcpy<TAB>memcmp<TAB>snprintf<TAB>malloc<TAB>realloc<TAB>free<TAB>void *
 # Only shrinks: raising any cell is refused.
 # Regenerate: python3 tools/gates/libc_ratchet_check.py <root> --write-baseline
-selfhost/ct-ast/ast/Arena.h.ct	0	0	0	0	0	0	1	0	0
-selfhost/ct-ast/ast/CallTemps.h.ct	0	0	0	0	0	0	0	0	0
-selfhost/ct-ast/ast/NodeRef.h.ct	0	0	0	0	0	0	0	0	0
-selfhost/ct-ast/ast/StrPool.h.ct	0	0	0	0	0	0	0	0	0
+selfhost/ct-ast/ast/Arena.type.ct	0	0	0	0	0	0	1	0	0
+selfhost/ct-ast/ast/CallTemps.type.ct	0	0	0	0	0	0	0	0	0
+selfhost/ct-ast/ast/NodeRef.type.ct	0	0	0	0	0	0	0	0	0
+selfhost/ct-ast/ast/StrPool.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/build/AmalgamWriter.h.ct	13	18	5	4	0	4	4	71	0
 selfhost/ct-ast/build/BuiltinLayer.h.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/build/Cache.h.ct	0	3	0	1	3	2	1	11	0
@@ -18,9 +18,9 @@ selfhost/ct-ast/build/Module.h.ct	86	12	0	0	7	2	4	30	39
 selfhost/ct-ast/build/ModuleBoundary.h.ct	5	6	1	7	0	2	1	3	0
 selfhost/ct-ast/build/UnitGraph.h.ct	0	0	0	0	0	1	0	1	0
 selfhost/ct-ast/cli/Driver.h.ct	79	14	2	0	1	3	0	8	15
-selfhost/ct-ast/cli/SourceScan.h.ct	0	2	0	0	0	0	0	0	0
+selfhost/ct-ast/cli/SourceScan.type.ct	0	2	0	0	0	0	0	0	0
 selfhost/ct-ast/diag/Diag.h.ct	0	1	1	0	1	1	1	3	0
-selfhost/ct-ast/diag/DiagRegistry.h.ct	0	0	0	0	0	0	0	0	0
+selfhost/ct-ast/diag/DiagRegistry.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/emit/DeclWriter.h.ct	28	6	0	0	0	1	3	1	2
 selfhost/ct-ast/emit/EmitHeader.h.ct	29	6	0	0	0	0	0	0	0
 selfhost/ct-ast/emit/EmitInvariant.h.ct	12	0	0	0	0	0	0	0	0
@@ -75,8 +75,8 @@ selfhost/ct-ast/grammar/StmtSwitch.h.ct	1	0	0	0	0	0	2	0	0
 selfhost/ct-ast/grammar/StmtUninit.h.ct	5	0	0	0	1	0	0	0	0
 selfhost/ct-ast/grammar/TypeChk.h.ct	0	0	0	0	0	0	0	0	7
 selfhost/ct-ast/grammar/TypeSpelling.h.ct	0	0	0	0	0	0	0	0	0
-selfhost/ct-ast/lex/Lexer.h.ct	0	2	2	2	0	0	1	0	0
-selfhost/ct-ast/lex/TokenStream.h.ct	0	2	2	2	0	0	1	0	0
+selfhost/ct-ast/lex/Lexer.type.ct	0	2	2	2	0	0	1	0	0
+selfhost/ct-ast/lex/TokenStream.type.ct	0	2	2	2	0	0	1	0	0
 selfhost/ct-ast/lir/CleanupPlanner.h.ct	0	1	0	0	0	0	2	0	0
 selfhost/ct-ast/lir/LModule.h.ct	2	1	0	0	1	0	1	11	21
 selfhost/ct-ast/lir/LModuleTypes.h.ct	0	0	0	0	0	0	0	0	4
@@ -124,9 +124,9 @@ selfhost/ct-ast/source/Pos.h.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/source/Sh.h.ct	0	12	3	0	0	6	3	8	0
 selfhost/ct-ast/source/SourceFile.h.ct	0	0	0	0	0	0	0	2	0
 selfhost/ct-ast/source/Span.h.ct	0	0	0	0	0	0	0	0	0
-selfhost/ct-ast/symbols/Limits.h.ct	0	0	0	0	0	0	0	0	0
-selfhost/ct-ast/symbols/Symbols.h.ct	75	4	1	0	24	0	15	16	15
-selfhost/ct-ast/symbols/SymbolsTypeText.h.ct	17	16	5	0	1	1	2	1	1
+selfhost/ct-ast/symbols/Limits.type.ct	0	0	0	0	0	0	0	0	0
+selfhost/ct-ast/symbols/Symbols.type.ct	75	4	1	0	24	0	15	16	15
+selfhost/ct-ast/symbols/SymbolsTypeText.type.ct	17	16	5	0	1	1	2	1	1
 selfhost/ct-ast/tir/TBuilder.h.ct	53	18	6	0	0	0	1	0	12
 selfhost/ct-ast/tir/TGraph.h.ct	15	1	0	0	0	0	1	12	4
 selfhost/ct-ast/tir/TModule.h.ct	7	1	0	0	0	0	1	0	31

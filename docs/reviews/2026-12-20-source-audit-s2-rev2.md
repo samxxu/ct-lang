@@ -56,7 +56,7 @@ design window: ok (73/12)
 ### P1-1 H4「同一变量」—— 关闭
 
 - `_h4_vars()` 现在只在“函数声明的局部变量名同时出现在 alloc 赋值行与 free 调用行”时计入交集；`findings()` 只在交集非空且 free 行命中该名字时报一条 H4（`tools/gates/source_audit.py:98-121`、`:144-161`）。
-- 上一轮的 `H4/row_set selfhost/ct-ast/symbols/SymbolsTypeText.h.ct:564` 已消失，baseline 中该文件的 H4 行已删除。
+- 上一轮的 `H4/row_set selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:564` 已消失，baseline 中该文件的 H4 行已删除。
 - 对当前 facts 的全部 63 条 H4 做独立脚本核查：每条都能在函数 locals 中找到同名 alloc/free；未出现 `->`/`.` 字段赋值或 `free(p->field)` 形态。当前树无残留的“不同变量”误报。
 
 ### P1-2 H4 例外 —— 关闭

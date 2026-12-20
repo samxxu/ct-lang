@@ -14,7 +14,7 @@
 
 ```text
 类型：CallTemps
-文件：selfhost/ct-ast/ast/CallTemps.h.ct
+文件：selfhost/ct-ast/ast/CallTemps.type.ct
 分类：object（parser-owned table）
 责任：保存 out/arg 临时行，提供追加/读取/重置
 不变量：noutconv <= 32; nargtemp <= 512; 行数组只由本对象写

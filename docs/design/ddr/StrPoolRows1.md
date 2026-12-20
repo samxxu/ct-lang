@@ -1,13 +1,13 @@
 # DDR — StrPool 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/ast/StrPool.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/ast/StrPool.type.ct，17 项。
 
 ## StrPool
 
 类型：StrPool
-文件：selfhost/ct-ast/ast/StrPool.h.ct
+文件：selfhost/ct-ast/ast/StrPool.type.ct
 分类：row
-责任：StrPool 位于 selfhost/ct-ast/ast/StrPool.h.ct；字段：char *pool, int len, int cap。
+责任：StrPool 位于 selfhost/ct-ast/ast/StrPool.type.ct；字段：char *pool, int len, int cap。
 不变量：3 个字段由 StrPool 方法写；外部只读，计数与容量成对。
 状态归属：StrPool。
 生命周期：随 StrPool；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：StrPool -> StrPool。
 ## StrPoolNs
 
 类型：StrPoolNs
-文件：selfhost/ct-ast/ast/StrPool.h.ct
+文件：selfhost/ct-ast/ast/StrPool.type.ct
 分类：namespace
-责任：StrPoolNs 是 selfhost/ct-ast/ast/StrPool.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：StrPoolNs 是 selfhost/ct-ast/ast/StrPool.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

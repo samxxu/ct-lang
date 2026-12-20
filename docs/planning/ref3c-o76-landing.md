@@ -27,10 +27,10 @@
 | `source/SourceFile.h.ct` | 6 | 0 | `ct_SourceFileNs` 6 |
 | `source/Intern.h.ct` | 6 | 0 | `ct_InternNs` 5（`hash` 私有）+ `ct_internf` 1 `ffi` |
 | `source/Sh.h.ct` | 20 | 0 | `ct_TextNs` 8 + `ct_ScratchNs` 9 + 3 `ffi` 变参 |
-| `diag/DiagRegistry.h.ct` | 2 | 0 | `ct_DiagCodeNs` 2 |
-| `symbols/SymbolsTypeText.h.ct` | 23 | 0 | `ct_TypeTextNs` 12 + `ct_TypeInstNs` 11 |
+| `diag/DiagRegistry.type.ct` | 2 | 0 | `ct_DiagCodeNs` 2 |
+| `symbols/SymbolsTypeText.type.ct` | 23 | 0 | `ct_TypeTextNs` 12 + `ct_TypeInstNs` 11 |
 | `diag/Diag.h.ct` | 36 | 0 | `ct_DiagBanner` 9 / `ct_DiagWarn` 11 / `ct_DiagCfg` 11 / `ct_DiagStats` 4 + `diag_loc` 1 `callback` |
-| `symbols/Symbols.h.ct` | 30 | 0 | `Symbols` 10（9 accessor + `new`）+ `ct_SymRows` 6；14 条行 helper 内联 |
+| `symbols/Symbols.type.ct` | 30 | 0 | `Symbols` 10（9 accessor + `new`）+ `ct_SymRows` 6；14 条行 helper 内联 |
 | 账目 | 608 | **474** | 减少 134 = 每 unit 2+3+6+6+6+20+2+23+36+30 |
 | tagged | 110 | **115** | `ffi` 17 / `callback` 67 / `entry` 5 / `pure` 26 |
 | 类型级 | `171` behaviour type(s)，0 pinned / 0 new free instance/factory | 新增 15 个 0 状态宿主（source 8 / diag 3 / symbols 4） |

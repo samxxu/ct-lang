@@ -40,7 +40,7 @@
 | 1 | [EmitWriters.h.ct](../../selfhost/ct-ast/emit/EmitWriters.h.ct) | 7,682 | 172 | 205 | 95 |
 | 2 | [Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct) | 7,309 | 111 | 337 | 139 |
 | 3 | [Parser.h.ct](../../selfhost/ct-ast/grammar/Parser.h.ct) | 6,687 | 94 | 249 | 104 |
-| 4 | [Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.h.ct) | 4,996 | 149 | 149 | 45 |
+| 4 | [Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.type.ct) | 4,996 | 149 | 149 | 45 |
 | 5 | [Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct) | 4,050 | 78 | 217 | 65 |
 | 6 | [Stmt.h.ct](../../selfhost/ct-ast/grammar/Stmt.h.ct) | 3,964 | 56 | 249 | 116 |
 | 7 | [TBuilder.h.ct](../../selfhost/ct-ast/tir/TBuilder.h.ct) | 2,883 | 56 | 245 | 111 |

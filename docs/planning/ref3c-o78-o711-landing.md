@@ -83,16 +83,16 @@
 | `build/LowerBoundary.h.ct` | 15 | 0 | `ct_LowerBoundaryNs` 11 + `ct_LowerBoundaryPlanNs` 4 |
 | `build/ModuleBoundary.h.ct` | 15 | 0 | `ct_ModuleBoundaryNs` 12 + `ct_CstdScanNs` 3 |
 | `build/BuiltinLayer.h.ct` | 12 | 0 | `ct_BuiltinLayerNs` 12 |
-| `cli/SourceScan.h.ct` | 12 | 0 | `ct_SourceScanNs` 12 |
+| `cli/SourceScan.type.ct` | 12 | 0 | `ct_SourceScanNs` 12 |
 | `build/CheckBoundary.h.ct` | 8 | 0 | `ct_CheckBoundaryNs` 8 |
-| `ast/CallTemps.h.ct` | 7 | 0 | `ct_CallTempsNs` 7 |
-| `ast/StrPool.h.ct` | 5 | 0 | `ct_StrPoolNs` 5 |
-| `ast/NodeRef.h.ct` | 3 | 0 | `ct_NodeRefNs` 3 |
+| `ast/CallTemps.type.ct` | 7 | 0 | `ct_CallTempsNs` 7 |
+| `ast/StrPool.type.ct` | 5 | 0 | `ct_StrPoolNs` 5 |
+| `ast/NodeRef.type.ct` | 3 | 0 | `ct_NodeRefNs` 3 |
 | `cli/Driver.h.ct` | 3 | 0 | 2 `ffi` + 1 `callback`（无方法） |
 | `main.ct` | 3 | 0 | `MainNs` 2（私有）+ `main` `entry` |
 | `build/UnitGraph.h.ct` | 2 | 0 | `ct_UnitGraphNs` 2；`unitgraph_cache_order` 递归走 trait |
 | `build/CcCommand.h.ct` | 1 | 0 | `ct_CcCommandNs` 1 |
-| `lex/Lexer.h.ct` | 1 | 0 | `ct_LexerNs` 1 |
+| `lex/Lexer.type.ct` | 1 | 0 | `ct_LexerNs` 1 |
 
 - `ct_driver_bind` / `ct_driver_run` 是 C ABI 入口（`ffi`），
   `drv_lir_body` 是 `ct_OwnHost` 的 body hook（`callback`），均保留自由

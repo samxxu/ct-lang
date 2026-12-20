@@ -68,7 +68,7 @@ pub type Count = int;
 别名在**类型拼写解析阶段**展开，早于任何名字解析：
 
 - `expand_type_alias` 递归展开目标，链式别名立即折叠
-  （[Symbols.h.ct:1466](../../selfhost/ct-ast/symbols/Symbols.h.ct#L1466)）；
+  （[Symbols.h.ct:1466](../../selfhost/ct-ast/symbols/Symbols.type.ct#L1466)）；
 - `parse_type` 先查别名表，命中就直接把展开后的文本写进类型拼写，再去解析已知类型
   （[Expr.h.ct:1926-1936](../../selfhost/ct-ast/grammar/Expr.h.ct#L1926-L1936)）。
 

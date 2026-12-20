@@ -44,7 +44,7 @@ loop(0..n)  ≡  loop(n)          （仅当 a 是字面量 0，见 §3.2）
 
 ## 2. 词法（D23-1）
 
-`..` 是**新增的独立 token**，在 [Lexer.h.ct](../../../selfhost/ct-ast/lex/Lexer.h.ct) 中以
+`..` 是**新增的独立 token**，在 [Lexer.h.ct](../../../selfhost/ct-ast/lex/Lexer.type.ct) 中以
 `T_PUNCT` + 文本 `".."` 表示。分支必须放在 **`...` 之后、`.5` 之前**：
 
 ```c
@@ -276,7 +276,7 @@ for (int __ct_loop_n_K, __ct_loop_hi_K,
 
 | 切点 | 文件 | 内容 |
 | --- | --- | --- |
-| 23.1 词法 | `frontend/lex/Lexer.h.ct` | 新增 `..` token（`...` 之后、`.5` 之前） |
+| 23.1 词法 | `frontend/lex/Lexer.type.ct` | 新增 `..` token（`...` 之后、`.5` 之前） |
 | 23.2 解析 | `frontend/parse/Stmt.h.ct` | 双界解析、字面量 0 归一、`N_NUM` 宏、`.b` 写入 |
 | 23.3 发射 | `backend/emit/Emitter.h.ct` | 删守卫，改两支单行 `for`；`ntmp` 单调分配 |
 | 23.4 诊断 | `frontend/parse/Stmt.h.ct` | L23-1 / L23-3 用 `ct_sem_error`；L23-2 复用 kind 5；未改 `Diag.h.ct` |

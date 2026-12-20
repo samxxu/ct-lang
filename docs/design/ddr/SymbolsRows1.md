@@ -5,9 +5,9 @@
 ## Adt
 
 类型：Adt
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：row
-责任：Adt 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *full, int nvariants 等 15 字段。
+责任：Adt 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：const char *name, const char *full, int nvariants 等 15 字段。
 不变量：15 个字段由 AdtReg 方法写；外部只读，计数与容量成对。
 状态归属：AdtReg。
 生命周期：随 AdtReg；不单独释放，符号表 reset/释放统一清理。
@@ -25,9 +25,9 @@ C 名映射：Adt -> Adt。
 ## AdtField
 
 类型：AdtField
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：row
-责任：AdtField 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *type。
+责任：AdtField 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：const char *name, const char *type。
 不变量：2 个字段由 AdtVariant 方法写；外部只读。
 状态归属：AdtVariant。
 生命周期：随 AdtVariant；不单独释放，符号表 reset/释放统一清理。
@@ -45,9 +45,9 @@ C 名映射：AdtField -> AdtField。
 ## AdtReg
 
 类型：AdtReg
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：row
-责任：AdtReg 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct Adt *rows, int nrows 等 4 字段。
+责任：AdtReg 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：struct Symbols *owner, struct Adt *rows, int nrows 等 4 字段。
 不变量：4 个字段由 Symbols 方法写；外部只读，计数与容量成对。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -65,9 +65,9 @@ C 名映射：AdtReg -> AdtReg。
 ## AdtTable
 
 类型：AdtTable
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：row
-责任：AdtTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct Trait *traits, int ntraits 等 14 字段。
+责任：AdtTable 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：struct Symbols *owner, struct Trait *traits, int ntraits 等 14 字段。
 不变量：14 个字段由 Symbols 方法写；外部只读，计数与容量成对。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -85,9 +85,9 @@ C 名映射：AdtTable -> AdtTable。
 ## AdtVariant
 
 类型：AdtVariant
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：row
-责任：AdtVariant 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *cname, int nfields 等 7 字段。
+责任：AdtVariant 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：const char *name, const char *cname, int nfields 等 7 字段。
 不变量：7 个字段由 Adt 方法写；外部只读，计数与容量成对。
 状态归属：Adt。
 生命周期：随 Adt；不单独释放，符号表 reset/释放统一清理。
@@ -105,9 +105,9 @@ C 名映射：AdtVariant -> AdtVariant。
 ## AliasExport
 
 类型：AliasExport
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：session
-责任：AliasExport 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct AliasTable *table。
+责任：AliasExport 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：struct Symbols *owner, struct AliasTable *table。
 不变量：2 个字段由 Symbols 方法写；外部只读。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。
@@ -125,9 +125,9 @@ C 名映射：AliasExport -> AliasExport。
 ## AliasRow
 
 类型：AliasRow
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：row
-责任：AliasRow 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：const char *name, const char *full, const char *target 等 4 字段。
+责任：AliasRow 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：const char *name, const char *full, const char *target 等 4 字段。
 不变量：4 个字段由 ImportAliasTable 方法写；外部只读。
 状态归属：ImportAliasTable。
 生命周期：随 ImportAliasTable；不单独释放，符号表 reset/释放统一清理。
@@ -145,9 +145,9 @@ C 名映射：AliasRow -> AliasRow。
 ## AliasTable
 
 类型：AliasTable
-文件：selfhost/ct-ast/symbols/Symbols.h.ct
+文件：selfhost/ct-ast/symbols/Symbols.type.ct
 分类：row
-责任：AliasTable 位于 selfhost/ct-ast/symbols/Symbols.h.ct；字段：struct Symbols *owner, struct TypeAlias *taliases, int ntalias 等 10 字段。
+责任：AliasTable 位于 selfhost/ct-ast/symbols/Symbols.type.ct；字段：struct Symbols *owner, struct TypeAlias *taliases, int ntalias 等 10 字段。
 不变量：10 个字段由 Symbols 方法写；外部只读，计数与容量成对。
 状态归属：Symbols。
 生命周期：随 Symbols；不单独释放，符号表 reset/释放统一清理。

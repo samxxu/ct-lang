@@ -79,7 +79,7 @@ PY
 | 1 | `selfhost/ct-ast/emit/EmitWriters.h.ct` | 7682 | ● |
 | 2 | `selfhost/ct-ast/grammar/Expr.h.ct` | 7309 | ● |
 | 3 | `selfhost/ct-ast/grammar/Parser.h.ct` | 6686 | ● |
-| 4 | `selfhost/ct-ast/symbols/Symbols.h.ct` | 4996 | ● |
+| 4 | `selfhost/ct-ast/symbols/Symbols.type.ct` | 4996 | ● |
 | 5 | `selfhost/ct-ast/build/Module.h.ct` | 4050 | ● |
 | 6 | `selfhost/ct-ast/grammar/Stmt.h.ct` | 3964 | ● |
 | 7 | `selfhost/ct-ast/tir/TBuilder.h.ct` | 2883 | ● |
@@ -126,7 +126,7 @@ PY
 补充事实：
 
 - `trait` 声明本身最大 68 行（`ExprCore.h.ct:75-142`），**没有任何 `trait` 声明超过 600 行**；超限全部出现在承载行为的 `impl`。
-- 按“文件内 `trait`+`impl` 合计 >600 行”另有一个集合：8 个文件——它把 `Parser.h.ct` 的两块合并成一个文件，并纳入 `symbols/Symbols.h.ct`（3,803 行、87 个块，单块都 <600）。所以按块是 **8 块 / 7 个文件**，按文件是 **8 个文件**；两种口径不能混用，本表用按块口径。
+- 按“文件内 `trait`+`impl` 合计 >600 行”另有一个集合：8 个文件——它把 `Parser.h.ct` 的两块合并成一个文件，并纳入 `symbols/Symbols.type.ct`（3,803 行、87 个块，单块都 <600）。所以按块是 **8 块 / 7 个文件**，按文件是 **8 个文件**；两种口径不能混用，本表用按块口径。
 - 8 块全部在 `grammar`；`emit`/`symbols`/`build` 的债是自由函数，不是宽 `impl`。这直接影响 `free_fn_check` 的必要性（§4）。
 
 ## 3 R3 · 自由函数家族（前 18 族）
@@ -144,12 +144,12 @@ PY
 | `em_` | 87 | 2 | `selfhost/ct-ast/emit/EmitDecl.h.ct:1249` |
 | `tb_` | 58 | 1 | `selfhost/ct-ast/tir/TBuilder.h.ct:373` |
 | `lmod_` | 56 | 1 | `selfhost/ct-ast/lir/LModule.h.ct:395` |
-| `ts_` | 52 | 1 | `selfhost/ct-ast/lex/TokenStream.h.ct:173` |
+| `ts_` | 52 | 1 | `selfhost/ct-ast/lex/TokenStream.type.ct:173` |
 | `sem_` | 47 | 1 | `selfhost/ct-ast/semantics/ParseEntry.h.ct:36` |
 | `pkgo_` | 44 | 6 | `selfhost/ct-ast/pkg/PkgGit.h.ct:38` |
 | `tmod_` | 44 | 1 | `selfhost/ct-ast/tir/TModule.h.ct:390` |
 | `module_` | 42 | 1 | `selfhost/ct-ast/build/Module.h.ct:252` |
-| `sym_` | 42 | 1 | `selfhost/ct-ast/symbols/Symbols.h.ct:1554` |
+| `sym_` | 42 | 1 | `selfhost/ct-ast/symbols/Symbols.type.ct:1554` |
 | `tc_` | 40 | 3 | `selfhost/ct-ast/semantics/TypeCheck.h.ct:83` |
 | `diag_` | 38 | 1 | `selfhost/ct-ast/diag/Diag.h.ct:107` |
 | `pkg_` | 31 | 6 | `selfhost/ct-ast/pkg/Pkg.h.ct:209` |
@@ -173,7 +173,7 @@ PY
 
 | 类别 | 数量 | 说明 | 例子 |
 | --- | ---: | --- | --- |
-| 单例对象 | 72 | `static struct X g_x;`，对象状态放在文件级 | `ast/Arena.h.ct:294` `g_arena` |
+| 单例对象 | 72 | `static struct X g_x;`，对象状态放在文件级 | `ast/Arena.type.ct:294` `g_arena` |
 | 标志/计数 | 17 | `static int g_*`，跨调用记忆 | `emit/EmitWriters.h.ct:1580` `g_oc_bypass_node` |
 | 句柄/指针 | 9 | 外部对象回指 | `emit/EmitShell.h.ct:117` `g_plan`；`lir/LModule.h.ct:352` `g_plan` |
 | 常量表 | 14 | `static const ...` 查表，不是可变状态 | `grammar/StdTable.h.ct:40` `g_std_rows` |
@@ -189,7 +189,7 @@ PY
 ## 5 R5 · import cycle
 
 - 125 个单元、981 条 import 边、**0 个环**（Tarjan SCC + 基本环枚举）。
-- 入度最高：`symbols/Symbols.h.ct` 60、`ast/Arena.h.ct` 59、`source/Intern.h.ct` 48、`lex/Lexer.h.ct` 46、`source/Sh.h.ct` 44。
+- 入度最高：`symbols/Symbols.type.ct` 60、`ast/Arena.type.ct` 59、`source/Intern.h.ct` 48、`lex/Lexer.type.ct` 46、`source/Sh.h.ct` 44。
 - 结论：B4 的“当前无环”成立，但高入度单元是新对象的天然汇点；O1 的 `Installer`/`GitFetcher`/`InstallPlanner` 必须留在 `PkgInstall` 单元内，不得为它们新增边。
 
 ## 6 补充扫描

@@ -71,7 +71,7 @@ version-minor: 18
 ### 18.0 容量解除
 
 - 只改 `core.ct`（L2 已退役）：`MAX_FUNCS` 128 → **256**（与 ct-ast 的
-  [`Symbols.h.ct`](../../../selfhost/ct-ast/symbols/Symbols.h.ct) 对齐），`MAX_MAP_IMPLS` 256 → **512**。
+  [`Symbols.h.ct`](../../../selfhost/ct-ast/symbols/Symbols.type.ct) 对齐），`MAX_MAP_IMPLS` 256 → **512**。
 - 四张定长表（函数签名、trait、struct、反向映射）改为 `calloc` 堆分配，避免上限翻倍带来 BSS 膨胀；
   分配失败按既有约定 `exit(1)`。
 - 不改 L0 / L1；不改任何解析或发射语义——**在既有语料上产物逐字节不变**，golden 只在收口时因版本 token 变化。

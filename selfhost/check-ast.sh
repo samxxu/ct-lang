@@ -337,7 +337,7 @@ else
     bad "unit names" "$(cat "$work/unitnames.out" "$work/unitnames.err" | head -5)"
 fi
 
-# SH-94: `symbols/Limits.h.ct` is the one place a MAX_* cap value is
+# SH-94: `symbols/Limits.type.ct` is the one place a MAX_* cap value is
 # chosen; every other unit's define is a mirror and must agree. The negative
 # (a drifted mirror, a rogue cap, and the repair) is the tool's own selftest.
 if python3 tools/limits_sync.py --check >"$work/limits.out" 2>"$work/limits.err" \
@@ -397,7 +397,7 @@ fi
 echo
 echo "== v1-PH-5 S3: selfhost calls the Arena methods, not the free functions =="
 # S3c's migration surface: `ast::arena_node(...)` plus the four non-node free
-# calls, with `ast/Arena.h.ct` excluded (it owns the definitions).  Comments
+# calls, with `ast/Arena.type.ct` excluded (it owns the definitions).  Comments
 # and string literals are stripped, so a stale mention is not a finding.
 if python3 tools/migration_scan.py --arena --scope selfhost; then
     ok "selfhost uses Arena::get / a->make_node / a->nnode / a->truncate / a->node"
@@ -2361,7 +2361,7 @@ else
 fi
 
 # v1-PH-5 S3b: Arena's five entries are inherent methods now; the fixture
-# drives them through `struct Arena *` against `selfhost/ct-ast/ast/Arena.h.ct`.
+# drives them through `struct Arena *` against `selfhost/ct-ast/ast/Arena.type.ct`.
 if sh test/probes/v150_arena_methods.sh "$work/ct-ast" >"$work/am.out" 2>&1; then
     ok "v150_arena_methods ($(tail -1 "$work/am.out" | sed 's/^ok   //'))"
 else

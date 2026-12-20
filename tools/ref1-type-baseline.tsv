@@ -16,4 +16,4 @@ grammar/ExprCore.h.ct	Expr	70	103
 grammar/ParseSupport.h.ct	ParseSupport	22	66
 grammar/Parser.h.ct	Parser	43	33
 grammar/StmtCore.h.ct	Stmt	48	74
-symbols/Symbols.h.ct	Symbols	60	89
+symbols/Symbols.type.ct	Symbols	60	89

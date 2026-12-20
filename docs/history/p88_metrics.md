@@ -705,7 +705,7 @@
       自举与 seed 两轮不变，切片清单仍为 76)
      (SH-131 A3 后复测：`emit/EmitWriters.h.ct` 增条件表达式 lowering
       （`?:` 值分支、if/while/for 条件、`&&`/`||` 子表达式）、固定诊断
-      E-LOWER-003 与 `diag/DiagRegistry.h.ct` 一行；与 LANG-51 合流后发射 C
+      E-LOWER-003 与 `diag/DiagRegistry.type.ct` 一行；与 LANG-51 合流后发射 C
       143263 -> 143859（+596，仅编译器自身源码）；268 语料逐字节、25 goldens、
       seed 两轮不变，切片清单仍为 76)
      (R6-2c S1 把 `build` 的 parse 会话移入 `grammar/ParseUnit.h.ct` 并加
