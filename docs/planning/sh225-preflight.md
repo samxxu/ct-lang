@@ -72,3 +72,9 @@ error: type mismatch: 'f' argument 1: expected 'struct Str', got 'char *'
 - 独立复跑（`.temp/m2/ct-c9`）：`p80_docs` OK、`lang35_print` OK（20 checks）、`p80_cstr` OK、`check-docs` OK（7301 links / 1035 files）；`ct-c9` 三组诊断探针（`char *p = s;` / `.data` / `.ptr`）均指向 `to_char_str(buf, cap)`；`shasum -a 256 -c bootstrap/MANIFEST.sha256` 全部 OK；`.temp/m2/check-seed-sh225fix.log` 两轮逐字节 OK。
 - 判定：**FAIL（P1-1 残留）**。P1-2 已关闭；中文 normative 规范/README/guide/c-shim-contract/idioms/llm-guide/memory-guide 的 `cstr` 仅剩历史“取代旧 `cstr()`”说明，三类型表已补。但英文镜像 `docs/guide-for-c-programmers.en.md:260,548,577,619`、`docs/c-shim-contract.en.md:40,81`、`docs/llm-guide.en.md:42` 仍把 `cstr()` 写成现行 API，`docs/patterns.en.md:300` 仍指令“交给 C 的 `%s` 时才用 `cstr()`”；照写编译失败（`no method 'cstr' for type 'struct String'`，rc=1）。详见 `docs/reviews/2026-12-20-sh225-rev.md` §0。
 - P2 仍记：`CharStr.to_str()` 视图命名、A3 的 SH-224 联动未发生、C2 ADR 未登记、check-ast 1907 vs 1908、夹具注释/探针名（另含 selfhost 注释与 `test/c-boundary-allow.tsv` 理由）。A6 未执行，未改 issue `status`。
+
+## REV 最终修复复核（2026-12-20，对象 `d58d6f7db`）
+
+- 残留扫描：`grep -RIn "cstr()" docs/guide-for-c-programmers.en.md docs/c-shim-contract.en.md docs/llm-guide.en.md docs/patterns.en.md docs/patterns.md docs/tutorial.md docs/tutorial.en.md docs/language-spec*.md README*` 只剩 `docs/language-spec.md:4360` / `docs/language-spec.en.md:5325` 两条历史“取代旧 `cstr()`”说明，无现行 API 指引；其余 `cstr` 字样为已删除的 `ct_str_emit_cstr`/`ct_str_write_cstr` 与测试名 `test/ast/p80_cstr`。
+- `python3 test/docs/check-docs.py` → `check-docs: OK (7301 relative links in 1035 files, ..., 694 EN link(s) in 25 English mirror(s))`，`design window: ok (73/12)`，rc=0。
+- 判定：**PASS（P1-1 残留关闭，无新 P0/P1）**。`d58d6f7db` 为纯 `docs/**` 修复（7 文件），`8ca527f63` + `d58d6f7db` 均在 `origin/main`；P1-2 维持关闭；其他 P1/P2 状态沿用前轮；A6 未执行，未改 issue `status`。详见 `docs/reviews/2026-12-20-sh225-rev.md` §0。
