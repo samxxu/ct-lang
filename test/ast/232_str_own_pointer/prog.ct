@@ -7,12 +7,11 @@
 int main(void)
 {
     own String *p = calloc(1, sizeof(struct String));
-    char *c;
+    char c[4];
 
     *p = "hi".to_string();
-    c = p->cstr();
+    p->to_char_str(c, 4);
     printf("%s %d\n", c, p->len);
-    free(c);
     delete p;
     printf("%d\n", p == 0);
     return 0;

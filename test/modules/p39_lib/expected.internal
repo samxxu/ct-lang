@@ -1,4 +1,3 @@
-ct_Str_as_str
 ct_Str_byte_at
 ct_Str_byte_index_of
 ct_Str_byte_index_of_from
@@ -6,7 +5,6 @@ ct_Str_byte_slice
 ct_Str_char_at
 ct_Str_char_len
 ct_Str_codepoint_at
-ct_Str_cstr
 ct_Str_from_bytes
 ct_Str_from_char_str
 ct_Str_get
@@ -24,7 +22,6 @@ ct_String_char_at
 ct_String_char_len
 ct_String_codepoint_at
 ct_String_copy
-ct_String_cstr
 ct_String_drop
 ct_String_from_utf16
 ct_String_get
@@ -118,3 +115,6 @@ ct_Vec_U16String_push
 ct_Vec_U16String_release
 ct_Vec_U16String_retain
 ct_Vec_U16String_set
+ct_Str_to_char_str
+ct_String_from_char_str
+ct_String_to_char_str
