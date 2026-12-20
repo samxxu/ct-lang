@@ -233,7 +233,7 @@ sec09() {
         why="the legal source did not build"
         return 1
     fi
-    gen="$(ls "$d/out/"*.c 2>/dev/null | head -1)"
+    gen="$(find "$d/out" -maxdepth 1 -type f -name '*.c' ! -name 'ct_runtime.c' -print | LC_ALL=C sort | head -1)"
     if [ -z "$gen" ]; then
         why="no generated C"
         return 1

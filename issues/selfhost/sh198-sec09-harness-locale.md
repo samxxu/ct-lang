@@ -25,3 +25,9 @@
 - UTF-8 locale 下 SEC-09 实际检查对象为生成的 `.c` 样本；
 - `test/security` 13 探针全 PASS（含 GCC 12 环境口径，见 [SH-191](sh191-stmtmatch-format-truncation-gcc12.md)）；
 - 独立 PATCH。
+
+## 处置（DEV，2026-12-20）
+
+- 修复：`test/security/run.sh` 的 SEC-09 样本改为 `find "$d/out" -maxdepth 1 -type f -name '*.c' ! -name 'ct_runtime.c' -print | LC_ALL=C sort | head -1`，不再用 `ls | head -1` 受 locale 影响取错 `ct_runtime.c`。
+- 红证：`test/ast/sh198_sec09_harness.sh`（`baseline: d46f67b3c`，修复前仍用 ls 取首个 .c）。
+- 绿灯：结构探针通过；`test/security/run.sh` 13 探针 PASS；`check-all` 16 硬门禁通过。
