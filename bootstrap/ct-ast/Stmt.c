@@ -3405,7 +3405,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_is_decl_start(void *self) {
                     p++;
                 }
             }
-            if ((((*p) == '<') && ((ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, qn, (-1)) >= 0) || ((strncmp(qn, "core_", 5) == 0) && (((ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, (qn + 5), (-1)) >= 0) || (strcmp((qn + 5), "box") == 0)) || (strcmp((qn + 5), "Rc") == 0))))))             {
+            if ((((*p) == '<') && ((ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, qn, (-1)) >= 0) || ((strncmp(qn, "core_", 5) == 0) && (((ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, (qn + 5), (-1)) >= 0) || (strcmp((qn + 5), "box") == 0)) || (((qn[5] == 'R') && (qn[6] == 'c')) && (qn[7] == 0)))))))             {
                 return 1;
             }
             if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_')) || ((*p) == '*'))))             {
