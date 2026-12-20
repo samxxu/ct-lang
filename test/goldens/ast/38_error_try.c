@@ -453,8 +453,7 @@ int ct_Str_char_len(struct Str *);
 int ct_Str_byte_at(struct Str *, int i);
 int ct_Str_codepoint_at(struct Str *, int i);
 struct Str ct_Str_get(struct Str *, int i);
-struct Str ct_Str_as_str(struct Str *);
-char * ct_Str_cstr(struct Str *);
+int ct_Str_to_char_str(struct Str *, char * buf, int cap);
 void ct_Str_print(struct Str *);
 void ct_Str_println(struct Str *);
 void ct_Str_print_to(struct Str *, void * out);
@@ -467,13 +466,14 @@ struct Str ct_Str_byte_slice(struct Str *, int start, int n);
 int ct_Str_byte_index_of_from(struct Str *, struct Str needle, int from);
 int ct_Str_byte_index_of(struct Str *, struct Str needle);
 struct String ct_Str_concat(struct Str *, struct Str b);
+struct String ct_String_from_char_str(const char * p);
 int ct_String_len(struct String *);
 int ct_String_char_len(struct String *);
 int ct_String_byte_at(struct String *, int i);
 int ct_String_codepoint_at(struct String *, int i);
 struct Str ct_String_get(struct String *, int i);
 struct Str ct_String_as_str(struct String *);
-char * ct_String_cstr(struct String *);
+int ct_String_to_char_str(struct String *, char * buf, int cap);
 void ct_String_print(struct String *);
 void ct_String_println(struct String *);
 void ct_String_write(struct String *);
@@ -566,24 +566,17 @@ struct Str ct_Str_get(struct Str *self, int i) {
     return ct_str_view((_self->ptr + off), n);
 }
 
-struct Str ct_Str_as_str(struct Str *self) {
+int ct_Str_to_char_str(struct Str *self, char * buf, int cap) {
     struct Str *_self = self;
-    return ct_str_view(_self->ptr, _self->len);
-}
-
-char * ct_Str_cstr(struct Str *self) {
-    struct Str *_self = self;
-    char * p;
     int i;
-    p = (char *)(malloc(((size_t)(_self->len) + 1)));
-    if (p == 0)     {
-        abort();
+    if ((((buf == 0) || (cap <= 0)) || ((_self->len + 1) > cap)))     {
+        return (-1);
     }
     for (i = 0; i < _self->len; i++)     {
-        p[i] = _self->ptr[i];
+        buf[i] = _self->ptr[i];
     }
-    p[_self->len] = 0;
-    return p;
+    buf[_self->len] = 0;
+    return _self->len;
 }
 
 void ct_Str_print(struct Str *self) {
@@ -694,6 +687,13 @@ struct String ct_Str_concat(struct Str *self, struct Str b) {
     return _ct_retval6;
 }
 
+struct String ct_String_from_char_str(const char * p) {
+    if (p == 0)     {
+        return ct_str_alloc(0, 0);
+    }
+    return ct_str_alloc(p, ct_str_len(p));
+}
+
 int ct_String_len(struct String *self) {
     struct String *_self = self;
     return _self->len;
@@ -740,19 +740,17 @@ struct Str ct_String_as_str(struct String *self) {
     return ct_str_view(_self->ptr, _self->len);
 }
 
-char * ct_String_cstr(struct String *self) {
+int ct_String_to_char_str(struct String *self, char * buf, int cap) {
     struct String *_self = self;
-    char * p;
     int i;
-    p = (char *)(malloc(((size_t)(_self->len) + 1)));
-    if (p == 0)     {
-        abort();
+    if ((((buf == 0) || (cap <= 0)) || ((_self->len + 1) > cap)))     {
+        return (-1);
     }
     for (i = 0; i < _self->len; i++)     {
-        p[i] = _self->ptr[i];
+        buf[i] = _self->ptr[i];
     }
-    p[_self->len] = 0;
-    return p;
+    buf[_self->len] = 0;
+    return _self->len;
 }
 
 void ct_String_print(struct String *self) {
