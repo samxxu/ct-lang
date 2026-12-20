@@ -1,0 +1,20 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "lang73-remaining-hct",
+  "environment": {"os": "macOS arm64", "date": "2026-12-20", "scope": "census + docs inspection"},
+  "evidence": [
+    {"id": "E-01", "command": "python3 tools/gates/lang73_census.py --progress", "output": "104 migrated, 24 remaining", "exit": 0, "reproduced": true},
+    {"id": "E-02", "command": "grep Q1/callback .h.ct", "output": "Q1 signed: 111 callback/ffi definitions stay .h.ct", "exit": 0, "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "issues/lang/lang-73-file-type-family.md", "line": 167},
+    {"file": "docs/planning/lang73-segment3-readiness.md", "line": 4}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "Q1 says callback/ffi stay .h.ct", "evidence": ["E-02"]},
+    {"id": "J-2", "result": "A", "note": "methodizing would expand scope", "evidence": ["E-01"]},
+    {"id": "J-3", "result": "B", "note": "card still says 128 zeroing", "evidence": ["E-01"]},
+    {"id": "J-4", "result": "A", "note": "census 24 remaining", "evidence": ["E-01"]},
+    {"id": "J-5", "result": "A", "note": "remaining units documented", "evidence": ["E-01"]}
+  ]
+}
