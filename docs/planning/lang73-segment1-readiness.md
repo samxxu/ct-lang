@@ -78,3 +78,13 @@ exit=1
 - `check-all` 全量耗时未测。
 
 - 核对：DEV（2026-12-17，段 0 完成后）
+
+
+## 施工前修订（2026-12-20）
+
+段 1 的实际施工预检发现两个前置缺口，原“13 个可机械改名”结论需要修订：
+
+1. **门禁扫描**：`tools/p85_inventory.py` 原先只收 `.h.ct`/`.m.ct`；段 1 改名后 `g1` 的 `type_level_check` 报 24 条“behaviour type has no methods”。本修订已让 inventory 识别 `.type.ct`/`.trait.ct`（含 import 解析与产物基名）。
+2. **顶层函数**：段 1 的 `cli/Driver.h.ct` 有 3 个顶层函数（`drv_lir_body`、`ct_driver_bind`、`ct_driver_run`），`diag/Diag.h.ct` 有 1 个顶层函数（`diag_loc`）；`.type.ct` 硬拒绝任何顶层函数定义，`check-seed` 因此失败。需先决定并执行这些函数的方法化/拆分，才能做 13 个改名。
+
+因此段 1 尚未开工；须在窗口前补齐上述前置（并同步文档中的旧路径链接）。

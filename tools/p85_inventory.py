@@ -269,7 +269,7 @@ def scan(root):
     for dirpath, dirnames, filenames in os.walk(base):
         dirnames.sort()
         for name in sorted(filenames):
-            if not name.endswith((".h.ct", ".m.ct")):
+            if not name.endswith((".h.ct", ".type.ct", ".trait.ct", ".m.ct")):
                 continue
             rel = os.path.relpath(os.path.join(dirpath, name),
                                   os.path.join(root, CT_AST))
@@ -309,8 +309,13 @@ def import_edges(units):
             for cut in (len(segs), len(segs) - 1):
                 if cut <= 0:
                     continue
-                cand = os.path.join(CT_AST, "/".join(segs[:cut]) + ".h.ct")
-                if cand in known and cand != u["path"]:
+                stem = os.path.join(CT_AST, "/".join(segs[:cut]))
+                cand = None
+                for suffix in (".trait.ct", ".type.ct", ".h.ct", ".m.ct"):
+                    if stem + suffix in known:
+                        cand = stem + suffix
+                        break
+                if cand is not None and cand != u["path"]:
                     targets.append(cand)
                     break
         edges[u["path"]] = sorted(set(targets))
@@ -622,8 +627,17 @@ def products_for(root):
             continue
         seen.add(cur)
         stack.extend(edges.get(cur, ()))
-    return sorted(os.path.splitext(os.path.basename(p))[0] for p in seen
-                  if p.endswith(".h.ct"))
+    def base(p):
+        if p.endswith(".h.ct"):
+            # Preserve the historical inventory label (`Arena.h`).
+            return os.path.basename(p)[:-len(".ct")]
+        for suffix in (".trait.ct", ".type.ct"):
+            if p.endswith(suffix):
+                return os.path.basename(p)[:-len(suffix)]
+        return os.path.splitext(os.path.basename(p))[0]
+
+    return sorted(base(p) for p in seen
+                  if p.endswith((".h.ct", ".type.ct", ".trait.ct")))
 
 
 def cmd_m0_baseline(args):
