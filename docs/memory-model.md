@@ -84,7 +84,7 @@
 
 > **补丁（2026-12-12，LANG-67 REV）**：补 `strong=1/weak=1`、隐式弱计数、`weak_count`、`Weak` 显式 `retain`/`release`、零句柄 `release` no-op、payload drop 先于控制块 free、单块分配与 `downgrade`/`upgrade` 的接口细节；**EDITOR 已复签**（见 §14）。
 
-以下只是目标语义，1.x 不提供，写 `Arc<…>`/`Weak<…>` 是未声明类型。`Arc<T>`：16 字节 `{cb, ptr}`；控制块 8 字节 `{atomic int strong; atomic int weak;}`，与 payload **同块分配**（控制块 + `round_up(8, _Alignof(T))` 对齐填充 + payload；`ptr = (char *)cb + round_up(8, _Alignof(T))`），因此 `Weak` 只需 `cb` 就能在 `upgrade()` 时按静态 `T` 重算 payload 地址。`retain`/`release` 改原子计数（seq_cst）；初值 `strong = 1`、`weak = 1`（强引用自带一个隐式弱计数）；strong 归零时先 drop payload；若此时 `weak == 1`（没有 `Weak`）立即 `free(cb)`，否则保留控制块；`Weak` 释放时 `weak -= 1`，若 `strong == 0` 且 `weak == 1` 则 `free(cb)`。隐式弱计数作为哨兵**不递减、不使 weak 归零**，因此 `weak_count()` 始终是 raw − 1；**payload drop 先于控制块 free**。`Weak<T>`：8 字节 `{cb}`；不延长 payload 生命；只能由 `Arc<T>::downgrade()` 产生（`weak += 1`）；`upgrade()` 仅在 strong 非零时 CAS `strong + 1` 并返回 `Option<Arc<T>>`，否则 `none()`；`Weak` 有自己的显式 `retain()`/`release()`，零句柄 `release()` 是 no-op。`strong_count()` 读 raw strong；`weak_count()` 返回 raw weak − 1（无 `Weak` 时为 0；哨兵保证 raw 最小为 1）。`Weak` 只配 `Arc`；不提供 `Weak` 配 `Rc`/`Box`；`Rc` 的环仍由作者手工破环。跨线程：`Arc`/`Weak` 可以跨线程（`T` 可跨线程时），但这是文字契约，不是 `Send`/`Sync` 类型检查。
+以下只是目标语义，1.x 不提供；写 `Arc<…>`/`Weak<…>` 报 `E-LANG-005`。`Arc<T>`：16 字节 `{cb, ptr}`；控制块 8 字节 `{atomic int strong; atomic int weak;}`，与 payload **同块分配**（控制块 + `round_up(8, _Alignof(T))` 对齐填充 + payload；`ptr = (char *)cb + round_up(8, _Alignof(T))`），因此 `Weak` 只需 `cb` 就能在 `upgrade()` 时按静态 `T` 重算 payload 地址。`retain`/`release` 改原子计数（seq_cst）；初值 `strong = 1`、`weak = 1`（强引用自带一个隐式弱计数）；strong 归零时先 drop payload；若此时 `weak == 1`（没有 `Weak`）立即 `free(cb)`，否则保留控制块；`Weak` 释放时 `weak -= 1`，若 `strong == 0` 且 `weak == 1` 则 `free(cb)`。隐式弱计数作为哨兵**不递减、不使 weak 归零**，因此 `weak_count()` 始终是 raw − 1；**payload drop 先于控制块 free**。`Weak<T>`：8 字节 `{cb}`；不延长 payload 生命；只能由 `Arc<T>::downgrade()` 产生（`weak += 1`）；`upgrade()` 仅在 strong 非零时 CAS `strong + 1` 并返回 `Option<Arc<T>>`，否则 `none()`；`Weak` 有自己的显式 `retain()`/`release()`，零句柄 `release()` 是 no-op。`strong_count()` 读 raw strong；`weak_count()` 返回 raw weak − 1（无 `Weak` 时为 0；哨兵保证 raw 最小为 1）。`Weak` 只配 `Arc`；不提供 `Weak` 配 `Rc`/`Box`；`Rc` 的环仍由作者手工破环。跨线程：`Arc`/`Weak` 可以跨线程（`T` 可跨线程时），但这是文字契约，不是 `Send`/`Sync` 类型检查。
 
 ## 5 OOM 行为
 
@@ -210,7 +210,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 | `Send`/`Sync` | 语义已定（按设计不实现） | §9；M5 降为文档标签 |
 | `goto` 跨 `own` 硬错 | 未实现 | 当前静默泄漏（spec §4.9/§4.16）；LANG-62 M4 落地 |
 
-**状态定义**：已实现 = 当前编译器/core 行为与本节一致且有测试；语义已定 = 规则已定但实现未落地或未统一；未实现 = 无可用实现。**未实现项不得在 1.x 代码中当作可用**；写 `Rc`/`Arc`/`Weak`/`unsafe` 目前是未声明类型或未定义语法。OOM abort 的代码与注入夹具已落（2026-12-19），并经 SH-155 REV 复核（2026-12-19）。
+**状态定义**：已实现 = 当前编译器/core 行为与本节一致且有测试；语义已定 = 规则已定但实现未落地或未统一；未实现 = 无可用实现。**未实现项不得在 1.x 代码中当作可用**；`Rc<T>` 已在 M2 落地；`Arc`/`Weak`/`unsafe` 在 1.x 仍是未实现项（`Arc`/`Weak` 报 `E-LANG-005`）。OOM abort 的代码与注入夹具已落（2026-12-19），并经 SH-155 REV 复核（2026-12-19）。
 
 ## 12 签收与验收
 
@@ -232,7 +232,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 
 ## 13 不承诺与签收项（2026-12-12 已签）
 
-**不承诺**：完整 borrow checker、跨过程/跨单元生命周期分析、字段级 owner 生命周期；`Send`/`Sync` 类型检查、无数据竞争、无锁、acquire/release 内存序；Rust 级安全、GC、线程运行时、语言内 mutex/channel/调度器；`unsafe` 是沙箱或线程安全保证；OOM 在 core 中可恢复；未实现项（`Rc`/`Arc`/`Weak`/`unsafe`/OOM 统一/`goto` 诊断）在落地前享有本节承诺。
+**不承诺**：完整 borrow checker、跨过程/跨单元生命周期分析、字段级 owner 生命周期；`Send`/`Sync` 类型检查、无数据竞争、无锁、acquire/release 内存序；Rust 级安全、GC、线程运行时、语言内 mutex/channel/调度器；`unsafe` 是沙箱或线程安全保证；OOM 在 core 中可恢复；未实现项（`Arc`/`Weak`/`unsafe`/OOM 统一/`goto` 诊断）在落地前享有本节承诺。
 
 **签收项（EDITOR `judge-p39-2` 2026-12-12 已签；与 [LANG-70 方案](design/lang70-memory-model-plan.md) §7 对应）**：① 本文件整体签收（LANG-70 关闭条件）；② OOM 统一 abort 并据此改判 SH-155 验收；③ 1.x/2.0 不引入 `Send`/`Sync`、M5 标记降为文档标签；④ LANG-71 的 `unsafe` 采用“调用边界”口径（safe 不能调用 C/FFI、不能手工内存操作；Ct 自有 `T *` 解引用仍 safe）；⑤ LANG-62 边界：不做跨过程、容器存储维持 warning、`goto` 跨 `own` 在 M4 改硬错；⑥ LANG-67 的 M2 只加 `Rc` 别名、`Arc`/`Weak` 移到 2.0；`Box` 1.x 不加弃用 warning（USER 已确认 D1–D8，实施时仍需按版本政策落弃用窗）；⑦ 2.0 MAJOR：`Rc<T>` 转正、`Box<T>` 硬切；`Arc`/`Weak` 在 2.0 落地（plan §7-3，USER）。
 

@@ -115,3 +115,8 @@ rc=0
 
 判定：`verified`（**部分**）——A1（refs=1）与 A3 的发射时序已验；**A2「值上下文
 补 host Drop」与字段宿主 `h.slot?` 未覆盖**，与处置段「未做」自述一致，仍留在正文。
+
+
+## M2 收口复核补记（2026-12-20）
+
+A2 的值上下文 host/字段宿主探针、A4 三层传播链、A5 ASan/UBSan 夹具已补入 `test/ast/lang72_try_owning.sh`；M2 第四轮 REV 复核 PASS（[M2 复核](../reviews/2026-12-20-m2-rev4.md)）。本卡仍保持 `verified`；正文早先“部分”表述保留为历史。
