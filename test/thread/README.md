@@ -83,7 +83,7 @@ void *worker(void *context) {
 `(context)`，`cc` 报 `member reference base type 'void' is not a structure or union`。
 修复后发射 `((struct Ctx *)context)->n`，`06_gap_cast_chain.ct` 编译运行输出 `42`。
 
-实现落在两条发射路径：默认 LIR 打印（`emit/LirPrint.h.ct`）与 emitter 回退
+实现落在两条发射路径：默认 LIR 打印（`emit/LirPrint.type.ct`）与 emitter 回退
 （`emit/EmitWriters.h.ct`）。`->`、`.`、`[]` 和调用表达式的基座若是 cast，先补一层
 外层括号；cast 操作数是 primary 时不再重复加括号，所以文本保持源码形态。
 
@@ -116,7 +116,7 @@ $ echo $?
 ## 5 变动范围
 
 - 新增：`test/thread/`（本 README、`run.sh`、`contract_check.sh`、shim、7 个探针、期望输出）。
-- T3 改动：`selfhost/ct-ast/emit/LirPrint.h.ct`、`selfhost/ct-ast/emit/EmitWriters.h.ct`、
+- T3 改动：`selfhost/ct-ast/emit/LirPrint.type.ct`、`selfhost/ct-ast/emit/EmitWriters.h.ct`、
   `selfhost/ct-ast/grammar/Parser.h.ct`，以及随之再生的 `bootstrap/`（D-022 冻结种子）。
 - 未改：`lib/core`、`examples/`、任何 `tools/check.sh` 或 `selfhost/check-all.sh` 入口、
   诊断码表、C ABI、版本号；未新增 `g_` 全局、未引入 import cycle。

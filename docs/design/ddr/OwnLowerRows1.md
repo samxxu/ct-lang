@@ -5,9 +5,9 @@
 ## FldSnap
 
 类型：FldSnap
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：row
-责任：FldSnap 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：int n, const char *path[128], int owner[128] 等 4 字段。
+责任：FldSnap 位于 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct；字段：int n, const char *path[128], int owner[128] 等 4 字段。
 不变量：4 个字段由 OwnPlanner 方法写；外部只读。
 状态归属：OwnPlanner。
 生命周期：随 OwnPlanner；会话型由 lower/own 入口创建，行型随池。
@@ -145,9 +145,9 @@ C 名映射：LowerWalk -> LowerWalk。
 ## StrRetain
 
 类型：StrRetain
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：row
-责任：StrRetain 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：Vec<struct sb_live_row> live, Vec<struct sb_block_row> blocks, Vec<struct sb_field_row> fields 等 11 字段。
+责任：StrRetain 位于 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct；字段：Vec<struct sb_live_row> live, Vec<struct sb_block_row> blocks, Vec<struct sb_field_row> fields 等 11 字段。
 不变量：11 个字段由 OwnPlanner 方法写；外部只读。
 状态归属：OwnPlanner。
 生命周期：随 OwnPlanner；会话型由 lower/own 入口创建，行型随池。

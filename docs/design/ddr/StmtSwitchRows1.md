@@ -1,13 +1,13 @@
 # DDR — StmtSwitch 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct,selfhost/ct-ast/grammar/StmtMatch.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.type.ct,selfhost/ct-ast/grammar/StmtLoop.type.ct,selfhost/ct-ast/grammar/StmtMatch.type.ct,selfhost/ct-ast/grammar/StmtSwitch.type.ct，17 项。
 
 ## Stmt
 
 类型：Stmt
-文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct,selfhost/ct-ast/grammar/StmtMatch.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct
+文件：selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.type.ct,selfhost/ct-ast/grammar/StmtLoop.type.ct,selfhost/ct-ast/grammar/StmtMatch.type.ct,selfhost/ct-ast/grammar/StmtSwitch.type.ct
 分类：object
-责任：Stmt 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct,selfhost/ct-ast/grammar/StmtMatch.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct；字段：struct StmtWire wire, struct StmtJump jump, struct StmtDecl decl 等 4 字段。
+责任：Stmt 位于 selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/Stmt.h.ct,selfhost/ct-ast/grammar/StmtDefer.type.ct,selfhost/ct-ast/grammar/StmtLoop.type.ct,selfhost/ct-ast/grammar/StmtMatch.type.ct,selfhost/ct-ast/grammar/StmtSwitch.type.ct；字段：struct StmtWire wire, struct StmtJump jump, struct StmtDecl decl 等 4 字段。
 不变量：4 个字段由 Stmt 方法写；外部只读。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。

@@ -36,15 +36,15 @@ def read(path):
     return open(os.path.join(root, path), encoding="utf-8").read()
 
 # The three functions and the number of NodeKind matches each must carry.
-# SH-126 B2 moved the inference matches into TypeInfer.h.ct and renamed the
+# SH-126 B2 moved the inference matches into TypeInfer.type.ct and renamed the
 # functions `tc_*`; the shapes are unchanged.
 TARGETS = [
-    ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_expr_ctype", 1),
-    ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_maybe_box", 1),
+    ("selfhost/ct-ast/semantics/TypeInfer.type.ct", "tc_expr_ctype", 1),
+    ("selfhost/ct-ast/semantics/TypeInfer.type.ct", "tc_maybe_box", 1),
     # R6-fn: the two addressability/decay matches moved to `tc_mb_*` helpers
     # (same three-match inventory, one match each).
-    ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_mb_addr_ok", 1),
-    ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_mb_iface_array_ok", 1),
+    ("selfhost/ct-ast/semantics/TypeInfer.type.ct", "tc_mb_addr_ok", 1),
+    ("selfhost/ct-ast/semantics/TypeInfer.type.ct", "tc_mb_iface_array_ok", 1),
     ("selfhost/ct-ast/grammar/ExprTypes.h.ct", "ck_type_text", 1),
 ]
 

@@ -110,7 +110,7 @@ version-minor: 4
 
 **交付**：`ABI` 上下文标记（`Parser.h.ct`，`pim_abi_marker_ahead` 只前瞻、
 不消费；`ABI f()` 仍是返回类型 `ABI` 的普通方法，`ABI ABI f()` 才是标记）；
-`program/AbiPlan.h.ct` 的 ABI 行；`semantics/BuildChecks.h.ct` 的扫描与 D8
+`program/AbiPlan.type.ct` 的 ABI 行；`semantics/BuildChecks.type.ct` 的扫描与 D8
 拒绝；定义单元的 hidden bridge（`EmitDecl.h.ct`）；项目级
 `<root-base>.abi.c`（`EmitHeader.h.ct` + `EmitBoundary` + `Module` 编译/归档）。
 `.abi.h` 保持既有排序 + FNV-1a + `ABI_VERSION 1`；无 `ABI` 方法的项目逐字节不变。

@@ -1,13 +1,13 @@
 # DDR — CheckEntry 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/semantics/CheckEntry.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/semantics/CheckEntry.type.ct，17 项。
 
 ## CheckEntry
 
 类型：CheckEntry
-文件：selfhost/ct-ast/semantics/CheckEntry.h.ct
+文件：selfhost/ct-ast/semantics/CheckEntry.type.ct
 分类：row
-责任：CheckEntry 是 selfhost/ct-ast/semantics/CheckEntry.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：CheckEntry 是 selfhost/ct-ast/semantics/CheckEntry.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 CheckOpts 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 CheckOpts 提供。
 生命周期：无运行时状态，随进程/编译期。
@@ -25,9 +25,9 @@ C 名映射：CheckEntry -> CheckEntry。
 ## ct_CheckEntryNs
 
 类型：ct_CheckEntryNs
-文件：selfhost/ct-ast/semantics/CheckEntry.h.ct
+文件：selfhost/ct-ast/semantics/CheckEntry.type.ct
 分类：namespace
-责任：ct_CheckEntryNs 是 selfhost/ct-ast/semantics/CheckEntry.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：ct_CheckEntryNs 是 selfhost/ct-ast/semantics/CheckEntry.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -45,9 +45,9 @@ C 名映射：CheckOpts -> ct_CheckEntryNs。
 ## CheckOpts
 
 类型：CheckOpts
-文件：selfhost/ct-ast/semantics/CheckEntry.h.ct
+文件：selfhost/ct-ast/semantics/CheckEntry.type.ct
 分类：session
-责任：CheckOpts 位于 selfhost/ct-ast/semantics/CheckEntry.h.ct；字段：struct Program *program, int check_mode, int types_level。
+责任：CheckOpts 位于 selfhost/ct-ast/semantics/CheckEntry.type.ct；字段：struct Program *program, int check_mode, int types_level。
 不变量：3 个字段由 CheckOpts 方法写；外部只读。
 状态归属：CheckOpts。
 生命周期：随 CheckOpts；会话/行按入口或池管理。
@@ -65,9 +65,9 @@ C 名映射：CheckOpts -> CheckOpts。
 ## CheckPoint
 
 类型：CheckPoint
-文件：selfhost/ct-ast/semantics/CheckEntry.h.ct
+文件：selfhost/ct-ast/semantics/CheckEntry.type.ct
 分类：row
-责任：CheckPoint 位于 selfhost/ct-ast/semantics/CheckEntry.h.ct；字段：int units, int check_mode, int types_level 等 7 字段。
+责任：CheckPoint 位于 selfhost/ct-ast/semantics/CheckEntry.type.ct；字段：int units, int check_mode, int types_level 等 7 字段。
 不变量：7 个字段由 CheckOpts 方法写；外部只读。
 状态归属：CheckOpts。
 生命周期：随 CheckOpts；会话/行按入口或池管理。

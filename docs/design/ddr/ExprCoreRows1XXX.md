@@ -1,13 +1,13 @@
 # DDR — ExprCore 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/ExprClosure.type.ct,selfhost/ct-ast/grammar/ExprCore.type.ct，17 项。
 
 ## ExprClosureHost
 
 类型：ExprClosureHost
-文件：selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
+文件：selfhost/ct-ast/grammar/ExprClosure.type.ct,selfhost/ct-ast/grammar/ExprCore.type.ct
 分类：object
-责任：ExprClosure 位于 selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, int cl_stack[16], int cl_pstart[16] 等 9 字段。
+责任：ExprClosure 位于 selfhost/ct-ast/grammar/ExprClosure.type.ct,selfhost/ct-ast/grammar/ExprCore.type.ct；字段：struct Expr * e, int cl_stack[16], int cl_pstart[16] 等 9 字段。
 不变量：9 个字段由 ExprClosure 方法写；外部只读。
 状态归属：ExprClosure。
 生命周期：随 ExprClosure；会话/行按入口或池管理。

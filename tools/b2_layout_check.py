@@ -85,49 +85,49 @@ SCOPES = {
     "type": {
         "dir": TYPE_DIR,
         "units": {
-            "TypeCheck.h.ct": ("TypeCheck", []),
-            "TypeInfer.h.ct": ("TypeInfer", ["TypeCheck"]),
-            "TypeInitRewrite.h.ct": ("TypeInitRewrite", ["TypeCheck", "TypeInfer"]),
+            "TypeCheck.type.ct": ("TypeCheck", []),
+            "TypeInfer.type.ct": ("TypeInfer", ["TypeCheck"]),
+            "TypeInitRewrite.type.ct": ("TypeInitRewrite", ["TypeCheck", "TypeInfer"]),
         },
         "owner": {
-            "tc_fail": "TypeCheck.h.ct",
-            "tc_last_error": "TypeCheck.h.ct",
-            "tc_new_node": "TypeCheck.h.ct",
-            "tc_is_iface_type": "TypeInfer.h.ct",
-            "tc_iface_ref_type": "TypeInfer.h.ct",
-            "tc_is_iface_type_text": "TypeInfer.h.ct",
-            "tc_iface_ref_type_text": "TypeInfer.h.ct",
-            "tc_concrete_struct_text": "TypeInfer.h.ct",
-            "tc_expr_type": "TypeInfer.h.ct",
-            "tc_expr_ctype": "TypeInfer.h.ct",
-            "tc_expr_type_text": "TypeInfer.h.ct",
-            "tc_expr_ctype_text": "TypeInfer.h.ct",
-            "tc_maybe_box": "TypeInfer.h.ct",
-            "tc_inst_method_ret_text": "TypeInfer.h.ct",
-            "tc_expr_adtctor": "TypeInfer.h.ct",
-            "tc_expr_var": "TypeInfer.h.ct",
-            "tc_expr_index": "TypeInfer.h.ct",
-            "tc_expr_addr": "TypeInfer.h.ct",
-            "tc_expr_mcall": "TypeInfer.h.ct",
-            "tc_expr_call": "TypeInfer.h.ct",
-            "tc_expr_member_or_arrow": "TypeInfer.h.ct",
-            "tc_expr_box": "TypeInfer.h.ct",
-            "tc_expr_newobj": "TypeInfer.h.ct",
-            "tc_expr_num": "TypeInfer.h.ct",
-            "tc_expr_fnum": "TypeInfer.h.ct",
-            "tc_expr_str": "TypeInfer.h.ct",
-            "tc_expr_cast": "TypeInfer.h.ct",
-            "tc_expr_sizeof": "TypeInfer.h.ct",
-            "tc_template_carrier": "TypeInfer.h.ct",
-            "tc_format_value": "TypeInfer.h.ct",
-            "tc_expr_into": "TypeInfer.h.ct",
-            "ctype_member": "TypeInfer.h.ct",
-            "tc_expr_match": "TypeInfer.h.ct",
-            "tc_type_has_array_init": "TypeInitRewrite.h.ct",
-            "tc_needs_init": "TypeInitRewrite.h.ct",
-            "tc_init_item_text": "TypeInitRewrite.h.ct",
-            "tc_rewrite_init_text": "TypeInitRewrite.h.ct",
-            "tc_rewrite_init_names": "TypeInitRewrite.h.ct",
+            "tc_fail": "TypeCheck.type.ct",
+            "tc_last_error": "TypeCheck.type.ct",
+            "tc_new_node": "TypeCheck.type.ct",
+            "tc_is_iface_type": "TypeInfer.type.ct",
+            "tc_iface_ref_type": "TypeInfer.type.ct",
+            "tc_is_iface_type_text": "TypeInfer.type.ct",
+            "tc_iface_ref_type_text": "TypeInfer.type.ct",
+            "tc_concrete_struct_text": "TypeInfer.type.ct",
+            "tc_expr_type": "TypeInfer.type.ct",
+            "tc_expr_ctype": "TypeInfer.type.ct",
+            "tc_expr_type_text": "TypeInfer.type.ct",
+            "tc_expr_ctype_text": "TypeInfer.type.ct",
+            "tc_maybe_box": "TypeInfer.type.ct",
+            "tc_inst_method_ret_text": "TypeInfer.type.ct",
+            "tc_expr_adtctor": "TypeInfer.type.ct",
+            "tc_expr_var": "TypeInfer.type.ct",
+            "tc_expr_index": "TypeInfer.type.ct",
+            "tc_expr_addr": "TypeInfer.type.ct",
+            "tc_expr_mcall": "TypeInfer.type.ct",
+            "tc_expr_call": "TypeInfer.type.ct",
+            "tc_expr_member_or_arrow": "TypeInfer.type.ct",
+            "tc_expr_box": "TypeInfer.type.ct",
+            "tc_expr_newobj": "TypeInfer.type.ct",
+            "tc_expr_num": "TypeInfer.type.ct",
+            "tc_expr_fnum": "TypeInfer.type.ct",
+            "tc_expr_str": "TypeInfer.type.ct",
+            "tc_expr_cast": "TypeInfer.type.ct",
+            "tc_expr_sizeof": "TypeInfer.type.ct",
+            "tc_template_carrier": "TypeInfer.type.ct",
+            "tc_format_value": "TypeInfer.type.ct",
+            "tc_expr_into": "TypeInfer.type.ct",
+            "ctype_member": "TypeInfer.type.ct",
+            "tc_expr_match": "TypeInfer.type.ct",
+            "tc_type_has_array_init": "TypeInitRewrite.type.ct",
+            "tc_needs_init": "TypeInitRewrite.type.ct",
+            "tc_init_item_text": "TypeInitRewrite.type.ct",
+            "tc_rewrite_init_text": "TypeInitRewrite.type.ct",
+            "tc_rewrite_init_names": "TypeInitRewrite.type.ct",
         },
         "s10": None,
     },
@@ -135,10 +135,10 @@ SCOPES = {
         "dir": PARSE_DIR,
         "units": {
             "ParseSupport.h.ct": ("ParseSupport", []),
-            "StdTable.h.ct": ("StdTable", ["ParseSupport"]),
+            "StdTable.type.ct": ("StdTable", ["ParseSupport"]),
         },
         "owner": {
-            "map_std_typedef": "StdTable.h.ct",
+            "map_std_typedef": "StdTable.type.ct",
         },
         "s10": None,
     },
@@ -168,7 +168,7 @@ SCOPES["diag"]["s10"] = diag_s10
 def parse_s10(texts):
     """StdTable is one row table; ParseSupport keeps headers in a Vec."""
     errs = []
-    tbl = texts.get("StdTable.h.ct", "")
+    tbl = texts.get("StdTable.type.ct", "")
     ps = texts.get("ParseSupport.h.ct", "")
     if not re.search(r"(?m)^struct\s+StdRow\s*\{", tbl):
         errs.append("StdTable must declare `struct StdRow`")
@@ -215,7 +215,7 @@ SCOPES["driver"]["s10"] = driver_s10
 def type_s10(texts):
     """Inference dispatches on one subject (`k`) in one `match`."""
     errs = []
-    infer = blank(texts.get("TypeInfer.h.ct", ""))
+    infer = blank(texts.get("TypeInfer.type.ct", ""))
     # `match` patterns take enum constructors (a #define is not a literal
     # pattern here), so the accepted form is the NodeKind-tagged subject.
     if not re.search(r"match\s*\(\s*\(?\s*NodeKind", infer):
@@ -391,7 +391,7 @@ def check(root):
                             % (key, fn, unit))
 
         if key == "type" and re.search(r"(?m)^\s*(?:pub\s+)?trait\s+TypeOps\b",
-                                      texts.get("TypeCheck.h.ct", "")):
+                                      texts.get("TypeCheck.type.ct", "")):
             errs.append("type: trait TypeOps is still declared (single-impl "
                         "trait must be demoted before the split)")
 

@@ -220,16 +220,16 @@ ALLOWED_FREE = {
 }
 
 UNIT_PATH = {
-    "EmitterCore": "emit/EmitterCore.h.ct",
-    "Init": "emit/Init.h.ct",
-    "EmitterMapText": "emit/EmitterMapText.h.ct",
-    "EmitHeader": "emit/EmitHeader.h.ct",
-    "EmitterText": "emit/EmitterText.h.ct",
-    "EmitterQuery": "emit/EmitterQuery.h.ct",
+    "EmitterCore": "emit/EmitterCore.type.ct",
+    "Init": "emit/Init.type.ct",
+    "EmitterMapText": "emit/EmitterMapText.type.ct",
+    "EmitHeader": "emit/EmitHeader.type.ct",
+    "EmitterText": "emit/EmitterText.type.ct",
+    "EmitterQuery": "emit/EmitterQuery.type.ct",
     "EntryWriter": "emit/EntryWriter.h.ct",
     "EmitBoundary": "build/EmitBoundary.type.ct",
     "Emitter": "emit/Emitter.h.ct",
-    "LirPrint": "emit/LirPrint.h.ct",
+    "LirPrint": "emit/LirPrint.type.ct",
 }
 ALL = ["EmitterCore", "Init", "EmitterMapText", "EmitHeader", "EmitterText",
        "EmitterQuery", "EntryWriter", "EmitBoundary", "Emitter", "LirPrint"]

@@ -1,13 +1,13 @@
 # DDR — Program 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/program/Program.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/program/Program.type.ct，17 项。
 
 ## Program
 
 类型：Program
-文件：selfhost/ct-ast/program/Program.h.ct
+文件：selfhost/ct-ast/program/Program.type.ct
 分类：row
-责任：Program 位于 selfhost/ct-ast/program/Program.h.ct；字段：struct UnitTable unit_table, struct ImportTable imports, int build_mode 等 11 字段。
+责任：Program 位于 selfhost/ct-ast/program/Program.type.ct；字段：struct UnitTable unit_table, struct ImportTable imports, int build_mode 等 11 字段。
 不变量：11 个字段由 Module 方法写；外部只读。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。

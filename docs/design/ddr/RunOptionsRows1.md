@@ -1,13 +1,13 @@
 # DDR — RunOptions 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/program/RunOptions.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/program/RunOptions.type.ct，17 项。
 
 ## RunOptions
 
 类型：RunOptions
-文件：selfhost/ct-ast/program/RunOptions.h.ct
+文件：selfhost/ct-ast/program/RunOptions.type.ct
 分类：row
-责任：RunOptions 位于 selfhost/ct-ast/program/RunOptions.h.ct；字段：int line_mode, int line_force, const char *prog 等 33 字段。
+责任：RunOptions 位于 selfhost/ct-ast/program/RunOptions.type.ct；字段：int line_mode, int line_force, const char *prog 等 33 字段。
 不变量：33 个字段由 Module 方法写；外部只读，计数与容量成对。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。

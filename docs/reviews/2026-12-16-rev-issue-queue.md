@@ -54,7 +54,7 @@ $ python3 tools/check-naming.py            # 无参数时只打印帮助
 | 项 | 红提交 | 实现提交 | `git show --stat` 路径命中 | 红为绿的祖先 |
 | --- | --- | --- | --- | --- |
 | LANG-72 | `e268547ee`（只加夹具 42 行） | `b43fe5704`（父=`e268547ee`） | `selfhost/ct-ast/emit/EmitWriters.h.ct` 49 行、`EmitterTry.h.ct` 10 行 | 是 |
-| SH-178 | `4dd04a463`（只加夹具 37 行） | `236b1fd4b`（父=`4dd04a463`）、`84854663e` | `grammar/Parser.h.ct`、`grammar/ParseUtilOps.h.ct`、`cli/Driver.h.ct`、`grammar/ParseUnit.h.ct` | 是（批 2） |
+| SH-178 | `4dd04a463`（只加夹具 37 行） | `236b1fd4b`（父=`4dd04a463`）、`84854663e` | `grammar/Parser.h.ct`、`grammar/ParseUtilOps.type.ct`、`cli/Driver.h.ct`、`grammar/ParseUnit.h.ct` | 是（批 2） |
 | SH-179 | 批 1 `78142bfbe`（DEV 记） | `7c1ae4859`、`57c157362`、`39618cbd4`、`d5a88d2ca` | 四批均触 `lir/Lower*.h.ct` + `selfhost/types.tsv` + `lir/module.toml` | 四份 batch 夹具均随批入库 |
 | SH-180 | `7aa8d5932`（只加夹具 30 行） | `0bf40b323`（父=`7aa8d5932`） | `selfhost/types.tsv`、`tools/gates/type-cap-baseline.tsv`、issue 本身 | 是 |
 | SH-213 | `090ae0663`（只加夹具 36 行） | `cd1791753` | `selfhost/ct-ast/grammar/ExprTypes.h.ct` 在列 | 是 |

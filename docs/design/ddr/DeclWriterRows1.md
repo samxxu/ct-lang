@@ -1,13 +1,13 @@
 # DDR — DeclWriter 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/emit/DeclWriter.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/emit/DeclWriter.type.ct，17 项。
 
 ## DeclWriter
 
 类型：DeclWriter
-文件：selfhost/ct-ast/emit/DeclWriter.h.ct
+文件：selfhost/ct-ast/emit/DeclWriter.type.ct
 分类：value
-责任：DeclWriter 位于 selfhost/ct-ast/emit/DeclWriter.h.ct；字段：struct WriterContext * ctx, const char * life_proto_seen[256], int nlife_proto 等 7 字段。
+责任：DeclWriter 位于 selfhost/ct-ast/emit/DeclWriter.type.ct；字段：struct WriterContext * ctx, const char * life_proto_seen[256], int nlife_proto 等 7 字段。
 不变量：7 个字段由 EmitCfg 方法写；外部只读，计数与容量成对。
 状态归属：EmitCfg。
 生命周期：随 EmitCfg；会话/行按入口或池管理。

@@ -47,11 +47,11 @@
 | 3,817 | 2,949 | `selfhost/ct-ast/frontend/parse/Stmt.h.ct` |
 | 2,824 | 2,446 | `selfhost/ct-ast/backend/tir/TBuilder.type.ct` |
 | 2,536 | 2,055 | `selfhost/ct-ast/build/RuntimeAmalgam.h.ct` |
-| 2,478 | 2,316 | `selfhost/ct-ast/backend/emit/LirPrint.h.ct` |
+| 2,478 | 2,316 | `selfhost/ct-ast/backend/emit/LirPrint.type.ct` |
 | 2,292 | 2,046 | `selfhost/ct-ast/frontend/parse/StmtMatch.h.ct` |
 | 2,230 | 1,834 | `selfhost/ct-ast/backend/emit/EmitShell.h.ct` |
 | 2,154 | 1,760 | `selfhost/ct-ast/backend/emit/EmitDecl.h.ct` |
-| 1,983 | 1,684 | `selfhost/ct-ast/semantics/OwnershipPlanner.h.ct` |
+| 1,983 | 1,684 | `selfhost/ct-ast/semantics/OwnershipPlanner.type.ct` |
 | 1,659 | 1,390 | `selfhost/ct-ast/backend/lir/LowerStmt.type.ct` |
 | 1,654 | 560 | `selfhost/ct-ast/backend/emit/Emitter.h.ct` |
 | 1,641 | 1,427 | `selfhost/ct-ast/backend/lir/LowerExpr.type.ct` |

@@ -59,7 +59,7 @@ fi
 # v1-PH-2 S8 tail: the D5/D6 split moved the slices out of Emitter.h.ct into
 # EmitExpr.h.ct (expr/node/inline/field) and EmitDecl.h.ct (decl), so the
 # inventory counts the emit units, not just the host.
-slice_srcs="selfhost/ct-ast/emit/*.h.ct"
+slice_srcs="selfhost/ct-ast/emit/*.h.ct selfhost/ct-ast/emit/*.type.ct"
 count_slices() {
     cat $slice_srcs | grep -E "^[[:space:]]*(static |pub )?int $1" | grep -vc ';$'
 }

@@ -98,7 +98,7 @@ $ sh test/ref1/run.sh all    → 101 passed, 0 failed
   显式 `struct Emitter *self` 的自由函数。expr/hoist/init/ownbind 互递归，
   自由函数分居原单元会形成 import 环，故合成 `EmitWriters.h.ct`；
   `EmitDecl`/`EmitHeader` 仍是独立 writer。
-- **R5-3**：新增 `emit/LirPrint.h.ct`，`lw_pw_*`/`ct_lir_emit`/
+- **R5-3**：新增 `emit/LirPrint.type.ct`，`lw_pw_*`/`ct_lir_emit`/
   `ct_lir_try_body` 整体迁入；sink 从全局 `g_lir_out` 改为
   `LowerSession.cursor.out`（`lw_ind` 与三个 cond 助手显式收 `FILE *out`）；
   两个打印 switch 按 kind 拆到 `lw_pws_{expr,stmt}_N`。
@@ -164,7 +164,7 @@ R5-2/R5-3 是**文件位置**变化：
 
 - `EmitExpr.h.ct`/`EmitHoist.h.ct`/`EmitInit.h.ct`/`OwnBind.h.ct` 合并进
   `EmitWriters.h.ct`；`lw_pw_*` 从 `lir/Lower.h.ct` 迁到
-  `emit/LirPrint.h.ct`。
+  `emit/LirPrint.type.ct`。
 - 依赖这些文件的探针与布局工具改指新路径，判定口径不变；lower 的形状检查
   接受 R5-2 的记录访问（`w->cursor.*` / `w->tables.*` / `w->hooks.*`）。
 - `dogfood_baseline.json` 只刷新 `backend/emit` 与 `backend/lir`：

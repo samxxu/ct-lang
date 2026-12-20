@@ -1,13 +1,13 @@
 # DDR — Mem2Writes 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/Mem2Writes.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/Mem2Writes.type.ct，17 项。
 
 ## Mem2Writes
 
 类型：Mem2Writes
-文件：selfhost/ct-ast/grammar/Mem2Writes.h.ct
+文件：selfhost/ct-ast/grammar/Mem2Writes.type.ct
 分类：row
-责任：Mem2Writes 是 selfhost/ct-ast/grammar/Mem2Writes.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：Mem2Writes 是 selfhost/ct-ast/grammar/Mem2Writes.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 Mem2WritesNs 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 Mem2WritesNs 提供。
 生命周期：无运行时状态，随进程/编译期。
@@ -25,9 +25,9 @@ C 名映射：Mem2Writes -> Mem2Writes。
 ## ct_mem2_arg
 
 类型：ct_mem2_arg
-文件：selfhost/ct-ast/grammar/Mem2Writes.h.ct
+文件：selfhost/ct-ast/grammar/Mem2Writes.type.ct
 分类：row
-责任：Mem2Arg 位于 selfhost/ct-ast/grammar/Mem2Writes.h.ct；字段：int caller, int cparam, int callee 等 5 字段。
+责任：Mem2Arg 位于 selfhost/ct-ast/grammar/Mem2Writes.type.ct；字段：int caller, int cparam, int callee 等 5 字段。
 不变量：5 个字段由 Mem2WritesNs 方法写；外部只读。
 状态归属：Mem2WritesNs。
 生命周期：随 Mem2WritesNs；会话/行按入口或池管理。
@@ -45,9 +45,9 @@ C 名映射：ct_mem2_arg -> ct_mem2_arg。
 ## ct_mem2_call
 
 类型：ct_mem2_call
-文件：selfhost/ct-ast/grammar/Mem2Writes.h.ct
+文件：selfhost/ct-ast/grammar/Mem2Writes.type.ct
 分类：row
-责任：Mem2Call 位于 selfhost/ct-ast/grammar/Mem2Writes.h.ct；字段：int caller, int callee, int line。
+责任：Mem2Call 位于 selfhost/ct-ast/grammar/Mem2Writes.type.ct；字段：int caller, int callee, int line。
 不变量：3 个字段由 Mem2WritesNs 方法写；外部只读。
 状态归属：Mem2WritesNs。
 生命周期：随 Mem2WritesNs；会话/行按入口或池管理。

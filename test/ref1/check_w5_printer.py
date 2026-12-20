@@ -56,7 +56,7 @@ def main():
                 if fn in ("ct_lir_try_body", "ct_lir_emit"):
                     fails.append("%s is still a free function in %s"
                                  % (fn, rel))
-    lp = os.path.join(CT, "emit", "LirPrint.h.ct")
+    lp = os.path.join(CT, "emit", "LirPrint.type.ct")
     text = open(lp, encoding="utf-8", errors="replace").read()
     for needle in ("pub struct ct_LirPrinter", "pub static int try_body(",
                    "pub static int emit(", "impl LirCondOps for ct_LirCond",
@@ -76,7 +76,7 @@ def main():
         fails.append("fn_size did not return JSON")
         items = []
     for it in items:
-        if it.get("file") == "emit/LirPrint.h.ct":
+        if it.get("file") == "emit/LirPrint.type.ct":
             if it["lines"] > 250:
                 fails.append("%s is %d lines (cap 250)"
                              % (it["name"], it["lines"]))

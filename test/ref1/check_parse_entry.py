@@ -2,7 +2,7 @@
 """check_parse_entry.py - R6-2c S1: the parse entry, not a rename.
 
 S1 moves the per-unit parse orchestration out of `build/Module` into
-`grammar/ParseUnit.h.ct`:
+`grammar/ParseUnit.type.ct`:
 
   * the entry owns the Lexer / Parser / ParseSupport / Symbols / Arena
     session; its public surface is pure data (`Program` rows + plain values),
@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import free_fn_check  # noqa: E402
 import module_check  # noqa: E402
 
-ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "grammar", "ParseUnit.h.ct")
+ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "grammar", "ParseUnit.type.ct")
 BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "semantics", "ParseBoundary.h.ct")
 MODULE = os.path.join(ROOT, "selfhost", "ct-ast", "build", "Module.h.ct")
 
@@ -93,7 +93,7 @@ def count(text, pattern):
 
 def main():
     fails = []
-    for path, label in ((ENTRY, "grammar/ParseUnit.h.ct"),
+    for path, label in ((ENTRY, "grammar/ParseUnit.type.ct"),
                         (BOUNDARY, "semantics/ParseBoundary.h.ct"),
                         (MODULE, "build/Module.h.ct")):
         if not os.path.isfile(path):
@@ -143,11 +143,11 @@ def main():
 
     # The per-unit parse session's 41 free entries become static methods on
     # five companions; the module-private `g_pe_*` session stays in the unit.
-    entry_rel = "selfhost/ct-ast/grammar/ParseUnit.h.ct"
+    entry_rel = "selfhost/ct-ast/grammar/ParseUnit.type.ct"
     entry_legacy = [f for f in free
                     if f["path"] == entry_rel and not f["labels"]]
     if entry_legacy:
-        fails.append("grammar/ParseUnit.h.ct still has %d untagged free "
+        fails.append("grammar/ParseUnit.type.ct still has %d untagged free "
                      "function(s): %s" %
                      (len(entry_legacy),
                       " ".join(f["name"] for f in entry_legacy[:6])))

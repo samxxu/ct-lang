@@ -38,7 +38,7 @@
 | 可见性拒绝 | `Expr.h.ct:2747-2749` | `smi2 == -2` → `static method is private to its unit` |
 | 不存在拒绝 | `Expr.h.ct:2750-2752` | `'%s' has no static method '%s'` |
 | 节点形状 | `Expr.h.ct:2783-2792` | `N_MCALL`，`aux = 11`，`text = "struct <Type>"`，`text2 = method` |
-| 解析器实现 | `selfhost/ct-ast/grammar/ExprInstantiate.h.ct:744-800` | `inst_static_method()`；`:750` 要求 `"struct "` 前缀；`:790` 只接受 `c`（static）标记；`:792-796` 再次做单元可见性判定 |
+| 解析器实现 | `selfhost/ct-ast/grammar/ExprInstantiate.type.ct:744-800` | `inst_static_method()`；`:750` 要求 `"struct "` 前缀；`:790` 只接受 `c`（static）标记；`:792-796` 再次做单元可见性判定 |
 | 声明侧 | `Parser.h.ct:6446-6454` | `pub` / `static` 的读取顺序；`static` 只能进固有 impl |
 
 ### 1.2 泛型静态调用（`Type<Args>::name`）
@@ -46,7 +46,7 @@
 | 项 | 位置 |
 | --- | --- |
 | 入口 | `Expr.h.ct:2582` `pp_tmpl_static()`；`pp_ident()` 在 `:3871-3875` 先走它 |
-| 形状判定 | `selfhost/ct-ast/grammar/ExprInstantiate.h.ct:802` `static_call_ahead()` |
+| 形状判定 | `selfhost/ct-ast/grammar/ExprInstantiate.type.ct:802` `static_call_ahead()` |
 | `::` 强制 | `Expr.h.ct:2594-2595`：`expected '::' after the instance type` |
 | 节点 | `Expr.h.ct:2660-2668`，`N_MCALL aux = 11` |
 
@@ -122,7 +122,7 @@ type-path   := IDENT ( "::" IDENT )*            // ns::Type 或 Type
 | --- | --- | --- | --- |
 | 1 | 自由函数：`find_func("<qpath>_<name>")`；`nseg == 2` 时再按“类型→其命名空间前缀”重试 | 1 | `Expr.h.ct:7123-7148`；`test/modules/ns_qual/src/main.ct:9` 依赖它（`Point::size` → `app_size`） |
 | 2 | **类型静态固有方法**：把 `seg[0..nseg-1)` 解析成 struct，且 `inst_static_method` 命中且 `c`（static） | **6（新）** | `inst_static_method` 在 `ExprInstantiate.h.ct:744-800`；本方案唯一新增分支 |
-| 3 | **命名空间宿主的静态 trait**：`seg[nseg-2]` 解析成 static trait，且该 trait 的 map 行 `ns_host == 1`，且方法名匹配 | **3**（`::` 入口） | `MapTable.ns_host`（`selfhost/ct-ast/program/MapTable.h.ct:54`）；builder 复用 `pp_qual_trait_ns`（`Expr.h.ct:2858-2923`） |
+| 3 | **命名空间宿主的静态 trait**：`seg[nseg-2]` 解析成 static trait，且该 trait 的 map 行 `ns_host == 1`，且方法名匹配 | **3**（`::` 入口） | `MapTable.ns_host`（`selfhost/ct-ast/program/MapTable.type.ct:54`）；builder 复用 `pp_qual_trait_ns`（`Expr.h.ct:2858-2923`） |
 | 4 | 命名空间宿主省略 trait 段：`ns::method` 唯一命中 | 4 | `Expr.h.ct:7197-7249`；现有 `probe::apply(...)`（`test/modules/p25_static_closure/q4.ct:8`） |
 | 5 | 类型宿主的 receiver 显式：static trait 且 `type_host == 1` | 5 | `Expr.h.ct:7149-7196`；`a::ALen::len(s)`、`probe::P::probe_find(...)` |
 | 6 | 否则 | — | `no function of that name in that namespace`（`Expr.h.ct:7248`） |
@@ -227,7 +227,7 @@ m = inst_static_method(ibase, seg[nseg-1])
 
 ### 3.2 生成头原型
 
-- 方法原型由 `selfhost/ct-ast/emit/EntryWriter.h.ct:1320-1347`（`ct_shell_plan_add_inprots`）挑选：只挑“非模板、`pub` 固有 impl”的块；`:1337-1342` 还要求 struct 本身 `ct_decl_is_pub`。`selfhost/ct-ast/emit/DeclWriter.h.ct:413-439` 逐方法渲染，`:438` 只渲染 `d == 1`（`pub`）的方法。
+- 方法原型由 `selfhost/ct-ast/emit/EntryWriter.h.ct:1320-1347`（`ct_shell_plan_add_inprots`）挑选：只挑“非模板、`pub` 固有 impl”的块；`:1337-1342` 还要求 struct 本身 `ct_decl_is_pub`。`selfhost/ct-ast/emit/DeclWriter.type.ct:413-439` 逐方法渲染，`:438` 只渲染 `d == 1`（`pub`）的方法。
 - 所以私有 struct 的试点**不能只改 parser**：必须同时放宽 `EntryWriter.h.ct:1337-1342` 的“struct 必须 pub”判定，否则消费方头里没有方法原型，最终由 `cc` 报未声明。
 - 头的 tag 形态不变：`bootstrap/ct-ast/Arena.h:89` 已有 `struct ast_Arena;`；`test/ref1/w2_opaque.sh` 要求 `struct ast_Arena;` 存在且 `struct ast_Arena {` 不存在——试点必须保持这两条。
 
@@ -420,7 +420,7 @@ impl Arena {
 }
 ```
 
-- **删除 `pub trait ArenaOps`**（原 `Arena.h.ct:160-166`），`impl ArenaOps for Arena` 的 `alloc` 方法体整体搬到 `impl Arena::make_node`（或抽成同一 `impl Arena` 内的私有助手，由 `make_node` 调用）；`arena_alloc(a, kind, line)` 的 2 个调用者（`grammar/ParseSupport.h.ct:1016`、`semantics/TypeCheck.h.ct:82`）改为 `a->make_node(kind, line)`；`Arena.h.ct:286` 的自由包装 `arena_alloc` 删除。
+- **删除 `pub trait ArenaOps`**（原 `Arena.h.ct:160-166`），`impl ArenaOps for Arena` 的 `alloc` 方法体整体搬到 `impl Arena::make_node`（或抽成同一 `impl Arena` 内的私有助手，由 `make_node` 调用）；`arena_alloc(a, kind, line)` 的 2 个调用者（`grammar/ParseSupport.h.ct:1016`、`semantics/TypeCheck.type.ct:82`）改为 `a->make_node(kind, line)`；`Arena.h.ct:286` 的自由包装 `arena_alloc` 删除。
 - 结构体声明不再有 `use` 后缀，`struct Arena` 保持非 `pub`；`Arena.h.ct:278` 的 `str_* keep the ArenaOps protocol` 注释同步删除/改写为“free wrappers”。
 
 C 面（生成头正好 5 条，cap 5 不变；**全部是 `ct_ast_Arena_*`，没有 `ct_ast_arena_node`，也没有 `ArenaOps_iface`/`ArenaOps_vtbl`**）：
@@ -532,7 +532,7 @@ a->node(i);                              // 原 ast::arena_node(a, i)
 | `arena_alloc` | 2（迁移后 `a->make_node`） | — |
 | **非 node 小计** | **66** | **23** |
 | `arena_node` | **4915** | **42** |
-| 合计 | 4981 | **44**（并集；`main.ct` 与 `semantics/TypeCheck.h.ct` 只出现在非 node 组） |
+| 合计 | 4981 | **44**（并集；`main.ct` 与 `semantics/TypeCheck.type.ct` 只出现在非 node 组） |
 
 `arena_node` 的 4915 处分布在 42 个单元，头部集中（其余 30 个单元合计 867 处）：
 
@@ -542,44 +542,44 @@ a->node(i);                              // 原 ast::arena_node(a, i)
  424  grammar/Parser.h.ct
  404  tir/TBuilder.type.ct
  325  grammar/Stmt.h.ct
- 233  emit/DeclWriter.h.ct
- 161  semantics/OwnershipPlanner.h.ct
- 143  grammar/StmtMatch.h.ct
+ 233  emit/DeclWriter.type.ct
+ 161  semantics/OwnershipPlanner.type.ct
+ 143  grammar/StmtMatch.type.ct
  138  emit/EntryWriter.h.ct
- 107  semantics/TypeInfer.h.ct
-  87  emit/ShellWriter.h.ct
-  85  grammar/ExprStaticType.h.ct
+ 107  semantics/TypeInfer.type.ct
+  87  emit/ShellWriter.type.ct
+  85  grammar/ExprStaticType.type.ct
 ```
 
 23 个非 node 单元（每行是 `arena_nnode/arena_get/arena_truncate/arena_alloc` 的次数）：
 
 ```
 cli/Driver.h.ct                  nnode=1 truncate=1
-emit/DeclWriter.h.ct             nnode=2
-emit/EmitInvariant.h.ct          nnode=5
+emit/DeclWriter.type.ct             nnode=2
+emit/EmitInvariant.type.ct          nnode=5
 emit/EmitWriters.h.ct            nnode=1
-emit/EmitterQuery.h.ct           nnode=1
-emit/EmitterTry.h.ct             nnode=1
+emit/EmitterQuery.type.ct           nnode=1
+emit/EmitterTry.type.ct             nnode=1
 emit/EntryWriter.h.ct            nnode=2
-emit/ShellWriter.h.ct            nnode=4
-grammar/ExprInstantiate.h.ct     nnode=2
-grammar/ExprSubscript.h.ct       nnode=8
-grammar/Mem2Writes.h.ct          nnode=6
+emit/ShellWriter.type.ct            nnode=4
+grammar/ExprInstantiate.type.ct     nnode=2
+grammar/ExprSubscript.type.ct       nnode=8
+grammar/Mem2Writes.type.ct          nnode=6
 grammar/ParseSupport.h.ct        alloc=1
 grammar/ParseUnit.h.ct           get=1 nnode=3
 grammar/Parser.h.ct              nnode=6 truncate=1
-grammar/StmtLoop.h.ct            nnode=1
+grammar/StmtLoop.type.ct            nnode=1
 lir/LirExpect.type.ct               get=1 nnode=4
 main.ct                          get=1
-semantics/BuildChecks.h.ct       truncate=1
-semantics/TraitSlot.h.ct         get=2 nnode=4
-semantics/TypeCheck.h.ct         alloc=1
-semantics/TypeInfer.h.ct         nnode=1
+semantics/BuildChecks.type.ct       truncate=1
+semantics/TraitSlot.type.ct         get=2 nnode=4
+semantics/TypeCheck.type.ct         alloc=1
+semantics/TypeInfer.type.ct         nnode=1
 tir/TBuilder.type.ct                get=1 nnode=1
 tir/TGraph.h.ct                  nnode=2
 ```
 
-非 node 66 处的目标写法：`arena_get` → `Arena::get()`（6 处）；`arena_nnode` → `a->nnode()`（55 处）；`arena_truncate` → `a->truncate(n)`（3 处）；`arena_alloc` → `a->make_node(kind, line)`（2 处：`grammar/ParseSupport.h.ct:1016`、`semantics/TypeCheck.h.ct:82`）。
+非 node 66 处的目标写法：`arena_get` → `Arena::get()`（6 处）；`arena_nnode` → `a->nnode()`（55 处）；`arena_truncate` → `a->truncate(n)`（3 处）；`arena_alloc` → `a->make_node(kind, line)`（2 处：`grammar/ParseSupport.h.ct:1016`、`semantics/TypeCheck.type.ct:82`）。
 
 任务书的“23 个单元约 197 处”只吻合非 node 的单元数；按调用表达式实测：非 node 66 处，`arena_node` 4915 处，合计 4981 处 / 44 单元。
 
@@ -589,7 +589,7 @@ tir/TGraph.h.ct                  nnode=2
 | --- | --- | --- | --- |
 | P1 | `(*ast::arena_node(R, I)).F` | **4910** | `R->node(I)->F`（例：`(*ast::arena_node(ar, n)).kind` → `ar->node(n)->kind`） |
 | P2 | `ast::arena_node(R, I)` 作为值/赋值/实参 | **1**（`ast/NodeRef.type.ct:36`） | `R->node(I)`（`n = r.arena->node(r.index);`） |
-| P3 | `&(*ast::arena_node(R, I))` | **4**（`grammar/StmtSwitch.h.ct:125`、`grammar/ExprClosure.h.ct:223/261/285`） | `R->node(I)`（`&*p` 恒等于 `p`） |
+| P3 | `&(*ast::arena_node(R, I))` | **4**（`grammar/StmtSwitch.type.ct:125`、`grammar/ExprClosure.type.ct:223/261/285`） | `R->node(I)`（`&*p` 恒等于 `p`） |
 | P4 | `ast::arena_node(R, I)->F` | 当前 **0**（保留模式，供 `test/ref1/w2_ast.ct:20-28` 这类夹具使用） | `R->node(I)->F` |
 
 - **优先级**：`a->node(i)->f` 与 `(*a->node(i)).f` 都合法；`->` 比一元 `*` 绑得紧，生成 C 实测为 `ct_ast_Arena_node(a, 0)->kind` 与 `(*ct_ast_Arena_node(a, 1)).kind`，不需要额外括号。
@@ -616,7 +616,7 @@ tir/TGraph.h.ct                  nnode=2
 | `test/probes/j5_leaf_overhead.sh:80,116` | C 探针直接写 `ct_ast_arena_get()` → 改 `ct_ast_Arena_get()`；`:142-145` 的标签也要改（该探针不使用 `arena_node`） |
 | `tools/ref1-externals-baseline.tsv` / C8 / C10 | Arena 行数值仍是 5，但 5 个名字全部变成 `ct_ast_Arena_*`，且无 `ct_ast_arena_node`、无 `ArenaOps_iface`/`ArenaOps_vtbl`；删除 `ArenaOps` 后 `--opaque` 是 **5 (cap 5)**（trait 原型 0）（§3.3） |
 | `selfhost/ct-ast/ast/Arena.type.ct` | 删除 `pub trait ArenaOps`（`:160-166`）、`use ArenaOps`（`:179`）、`impl ArenaOps for Arena`（`:233`）、`arena_alloc` 包装（`:286`）；把 `alloc` 方法体搬进 `impl Arena::make_node`；`:278` 的 `ArenaOps` 注释同步改 |
-| `arena_alloc` 调用者 | 2 处：`grammar/ParseSupport.h.ct:1016`、`semantics/TypeCheck.h.ct:82` → `a->make_node(kind, line)`；`test/ref1/w2_ast.ct:17-18` 同步 |
+| `arena_alloc` 调用者 | 2 处：`grammar/ParseSupport.h.ct:1016`、`semantics/TypeCheck.type.ct:82` → `a->make_node(kind, line)`；`test/ref1/w2_ast.ct:17-18` 同步 |
 | `ArenaOps` / `->alloc(` 残留 | 删除后必须为 0：`grep -rn "ArenaOps" selfhost bootstrap test tools`（仅允许 `docs/**` 历史记录）、`grep -rn -- "->alloc(" selfhost`、`grep -rn "arena_alloc" selfhost test`。已扫描：`test/**`、`selfhost/check-*.sh`、`tools/**` 当前**没有** `ArenaOps` 引用，不存在测试侧额外依赖；`selfhost/ct-ast/ast/module.toml` 的 `types`/`exports` 本来就不含 `ArenaOps`，无需改 |
 | `tools/module_check.py` | 需加 `INHERENT_IMPL_RE`（§3.3），否则 `--opaque` 继续空过 |
 | `.ctbuild`（工作树） | 不入库；测试运行后重生成 |
@@ -722,14 +722,14 @@ tir/TGraph.h.ct                  nnode=2
 - `:3090-3153` `pp_qual`；`:3140-3142` qualified type names 诊断
 - `:3813` undeclared variable；`diag/DiagRegistry.type.ct:33` E-PARSE-004
 - `:7004-7342` `parse_qual_path`；`:7090` `is_call`；`:7095-7122` 点静态 trait；`:7123-7148` 自由函数与类型前缀；`:7149-7196` form 5；`:7197-7249` form 4；`:7248` no function
-- `selfhost/ct-ast/grammar/ExprInstantiate.h.ct:744-800` `inst_static_method`；`:802` `static_call_ahead`
+- `selfhost/ct-ast/grammar/ExprInstantiate.type.ct:744-800` `inst_static_method`；`:802` `static_call_ahead`
 - `selfhost/ct-ast/grammar/Parser.h.ct:6446-6468`、`:6687-6692` `pub method needs pub struct`
-- `selfhost/ct-ast/program/MapTable.h.ct:54-56` `ns_host` / `is_static` / `type_host`
+- `selfhost/ct-ast/program/MapTable.type.ct:54-56` `ns_host` / `is_static` / `type_host`
 
 **发射**
 - `selfhost/ct-ast/emit/EntryWriter.h.ct:1320-1347` 固有方法原型挑选；`:1337-1342` 要求 pub struct
-- `selfhost/ct-ast/emit/DeclWriter.h.ct:413-439`；`:438` 仅 `d == 1`
-- `selfhost/ct-ast/emit/EmitterCore.h.ct:44/66` `ct_` 前缀
+- `selfhost/ct-ast/emit/DeclWriter.type.ct:413-439`；`:438` 仅 `d == 1`
+- `selfhost/ct-ast/emit/EmitterCore.type.ct:44/66` `ct_` 前缀
 
 **Arena**
 - `selfhost/ct-ast/ast/Arena.type.ct:160-188`、`:284-296`

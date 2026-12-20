@@ -230,7 +230,7 @@ CONFLICT (modify/delete): docs/design/p85_m0.md deleted in parent of 33f06d17
 # 唯一冲突：M0 之后补写的 F2 说明在同一文件里。按“文档随单元一起删”解：
 $ git rm docs/design/p85_m0.md && git revert --continue
 [detached HEAD c74c4570] Revert "feat(ct-ast): p85_m0（S85c，6 单元纯搬移）"
- delete mode 100644 selfhost/ct-ast/backend/emit/EmitterText.h.ct
+ delete mode 100644 selfhost/ct-ast/backend/emit/EmitterText.type.ct
  ...（其余 5 个新单元 + 映射表 + design 文档删除）
 $ cp .temp/build-ct-ast.sh . && sh build-ct-ast.sh . .temp/b   # 全链
 built .temp/b/ct-ast                                     rc=0（-Wall -Wextra -std=c99 零警告）

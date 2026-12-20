@@ -1,13 +1,13 @@
 # DDR — ExprTypeParse 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprTypeParse.type.ct，17 项。
 
 ## ExprTypeParseHost
 
 类型：ExprTypeParseHost
-文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct
+文件：selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprTypeParse.type.ct
 分类：session
-责任：ExprTypeParse 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct；字段：struct Expr *e, struct TypeSpelling spelling。
+责任：ExprTypeParse 位于 selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprTypeParse.type.ct；字段：struct Expr *e, struct TypeSpelling spelling。
 不变量：2 个字段由 Expr 方法写；外部只读。
 状态归属：Expr。
 生命周期：随 Expr；会话/行按入口或池管理。

@@ -1,13 +1,13 @@
 # DDR — ExprStaticType 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/ExprStaticType.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/ExprStaticType.type.ct，17 项。
 
 ## ExprStaticTypeNs
 
 类型：ExprStaticTypeNs
-文件：selfhost/ct-ast/grammar/ExprStaticType.h.ct
+文件：selfhost/ct-ast/grammar/ExprStaticType.type.ct
 分类：namespace
-责任：ExprStaticTypeNs 是 selfhost/ct-ast/grammar/ExprStaticType.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：ExprStaticTypeNs 是 selfhost/ct-ast/grammar/ExprStaticType.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

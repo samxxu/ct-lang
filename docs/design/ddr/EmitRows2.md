@@ -5,9 +5,9 @@
 ## EmitIntoScratch
 
 类型：EmitIntoScratch
-文件：selfhost/ct-ast/emit/EmitterCore.h.ct
+文件：selfhost/ct-ast/emit/EmitterCore.type.ct
 分类：row
-责任：EmitIntoScratch 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int opt_nodes[8], int nopt, int opt_scan 等 7 字段。
+责任：EmitIntoScratch 位于 selfhost/ct-ast/emit/EmitterCore.type.ct；字段：int opt_nodes[8], int nopt, int opt_scan 等 7 字段。
 不变量：7 个字段由 EmitName 方法写；外部只读，计数与容量成对。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
@@ -25,9 +25,9 @@ C 名映射：EmitIntoScratch -> EmitIntoScratch。
 ## EmitMapScratch
 
 类型：EmitMapScratch
-文件：selfhost/ct-ast/emit/EmitterCore.h.ct
+文件：selfhost/ct-ast/emit/EmitterCore.type.ct
 分类：row
-责任：EmitMapScratch 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：struct MapTable **maps, int *nmaps, struct Call **calls 等 4 字段。
+责任：EmitMapScratch 位于 selfhost/ct-ast/emit/EmitterCore.type.ct；字段：struct MapTable **maps, int *nmaps, struct Call **calls 等 4 字段。
 不变量：4 个字段由 EmitName 方法写；外部只读。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
@@ -45,9 +45,9 @@ C 名映射：EmitMapScratch -> EmitMapScratch。
 ## EmitModes
 
 类型：EmitModes
-文件：selfhost/ct-ast/emit/EmitterCore.h.ct
+文件：selfhost/ct-ast/emit/EmitterCore.type.ct
 分类：row
-责任：EmitModes 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int io_mask, int no_write, int *build_mode 等 7 字段。
+责任：EmitModes 位于 selfhost/ct-ast/emit/EmitterCore.type.ct；字段：int io_mask, int no_write, int *build_mode 等 7 字段。
 不变量：7 个字段由 EmitName 方法写；外部只读。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
@@ -65,9 +65,9 @@ C 名映射：EmitModes -> EmitModes。
 ## EmitParseScratch
 
 类型：EmitParseScratch
-文件：selfhost/ct-ast/emit/EmitterCore.h.ct
+文件：selfhost/ct-ast/emit/EmitterCore.type.ct
 分类：row
-责任：EmitParseScratch 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：int *nparams, struct Field *pend_fields, int *npend。
+责任：EmitParseScratch 位于 selfhost/ct-ast/emit/EmitterCore.type.ct；字段：int *nparams, struct Field *pend_fields, int *npend。
 不变量：3 个字段由 EmitName 方法写；外部只读。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
@@ -85,9 +85,9 @@ C 名映射：EmitParseScratch -> EmitParseScratch。
 ## EmitUnitView
 
 类型：EmitUnitView
-文件：selfhost/ct-ast/emit/EmitterCore.h.ct
+文件：selfhost/ct-ast/emit/EmitterCore.type.ct
 分类：row
-责任：EmitUnitView 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：struct Unit *units, int *nunits, int builtins[9] 等 8 字段。
+责任：EmitUnitView 位于 selfhost/ct-ast/emit/EmitterCore.type.ct；字段：struct Unit *units, int *nunits, int builtins[9] 等 8 字段。
 不变量：8 个字段由 EmitName 方法写；外部只读。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
@@ -125,9 +125,9 @@ C 名映射：EmitWriters -> EmitWriters。
 ## WriterContext
 
 类型：WriterContext
-文件：selfhost/ct-ast/emit/EmitterCore.h.ct
+文件：selfhost/ct-ast/emit/EmitterCore.type.ct
 分类：row
-责任：WriterContext 位于 selfhost/ct-ast/emit/EmitterCore.h.ct；字段：struct Emitter *host, struct LModulePlan *plan, FILE *out 等 7 字段。
+责任：WriterContext 位于 selfhost/ct-ast/emit/EmitterCore.type.ct；字段：struct Emitter *host, struct LModulePlan *plan, FILE *out 等 7 字段。
 不变量：7 个字段由 EmitName 方法写；外部只读。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。

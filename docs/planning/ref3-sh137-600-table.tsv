@@ -12,9 +12,9 @@ grammar/Parser.h.ct	ParseOps	2331	497	split into 6 narrow traits
 grammar/Parser.h.ct	ParseDeclOps	716	423	split into 3 narrow traits
 grammar/Stmt.h.ct	StmtOps	1364	501	split into 3 narrow traits
 pkg/PkgInstall.type.ct	PkgInstallOps	1352	362	split into 3 narrow traits
-grammar/StmtMatch.h.ct	StmtMatch	1028	349	split into 3 narrow traits
+grammar/StmtMatch.type.ct	StmtMatch	1028	349	split into 3 narrow traits
 build/AmalgamWriter.h.ct	AmalgamTrimOps	819	402	split into 3 narrow traits
 build/AmalgamWriter.h.ct	AmalgamWriterOps	791	199	split into 3 narrow traits
-grammar/ExprStaticType.h.ct	ExprStaticType	786	446	split into 3 narrow traits
-grammar/ExprInstantiate.h.ct	ExprInstantiate	735	224	split into 2 narrow traits
+grammar/ExprStaticType.type.ct	ExprStaticType	786	446	split into 3 narrow traits
+grammar/ExprInstantiate.type.ct	ExprInstantiate	735	224	split into 2 narrow traits
 grammar/MapBuild.h.ct	MapBuildOps	615	247	split into 2 narrow traits

@@ -143,7 +143,7 @@ check_semantics_slice: FAIL: only 0 semantics::sb_* calls from the emitter (expe
 
 **(c) `OwnershipPlanner` 迁入语义切片。** 
 
-- `backend/emit/OwnershipPlanner.h.ct` → `semantics/OwnershipPlanner.h.ct`
+- `backend/emit/OwnershipPlanner.h.ct` → `semantics/OwnershipPlanner.type.ct`
   （`namespace semantics`），决策状态与打印半部原样保留；
 - 新 `ct_OwnHost` 值对象：**26 字段** = 12 个 live 指针
   （`out`/`ntmp`/`cur_ret`/`ginst`/`cbody`/`gtparam`/`gtarg`/`gtntparam` 等）
@@ -241,7 +241,7 @@ selftest 拼写重钉；`dogfood_baseline.json` 按 §S11 做「纯域转移」�
 ### 9.1 本轮收尾
 
 - 文档死链：`OwnershipPlanner` 迁移后 8 份文档的 14 个旧路径链接改为
-  `semantics/OwnershipPlanner.h.ct`；`check-docs` 0 问题。
+  `semantics/OwnershipPlanner.type.ct`；`check-docs` 0 问题。
 - p88 发射行数重钉；`p88_metrics: 9/9`。
 - 门禁夹具：`lower_layout_check` / `dogfood_baseline` 随迁重钉。
 

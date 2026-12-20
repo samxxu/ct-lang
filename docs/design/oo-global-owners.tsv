@@ -1,8 +1,8 @@
 global	file	line	occurrences	owner	basis
 buf	selfhost/ct-ast/grammar/ParseUnit.h.ct	155	1	Sh-Ns	wide-set (SH-208 DG-05)
 cwd_state	selfhost/ct-ast/source/Sh.h.ct	343	1	Sh-Ns	wide-set (SH-208 DG-05)
-g_abi_n	selfhost/ct-ast/program/AbiPlan.h.ct	63	1	AbiPlanNs	type-spec type_with_static
-g_abi_rows	selfhost/ct-ast/program/AbiPlan.h.ct	62	1	AbiPlanNs	type-spec type_with_static
+g_abi_n	selfhost/ct-ast/program/AbiPlan.type.ct	63	1	AbiPlanNs	type-spec type_with_static
+g_abi_rows	selfhost/ct-ast/program/AbiPlan.type.ct	62	1	AbiPlanNs	type-spec type_with_static
 g_adt_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1496	1	Symbols	type-spec host
 g_agg	selfhost/ct-ast/grammar/Stmt.h.ct	250	1	StmtAgg	type-spec host
 g_arena	selfhost/ct-ast/ast/Arena.h.ct	177	1	Arena	type-spec host
@@ -17,10 +17,10 @@ g_cache	selfhost/ct-ast/build/Cache.type.ct	268	1	Cache	type-spec value
 g_call	selfhost/ct-ast/emit/EmitWriters.h.ct	528	1	Emitter	type-spec host
 g_calltail	selfhost/ct-ast/emit/EmitWriters.h.ct	529	1	Emitter	type-spec host
 g_cc	selfhost/ct-ast/build/Module.h.ct	345	1	Module	type-spec host
-g_ce_mem	selfhost/ct-ast/semantics/CheckEntry.h.ct	65	1	CheckOpts	type-spec session
-g_ce_ty	selfhost/ct-ast/semantics/CheckEntry.h.ct	64	1	CheckOpts	type-spec session
+g_ce_mem	selfhost/ct-ast/semantics/CheckEntry.type.ct	65	1	CheckOpts	type-spec session
+g_ce_ty	selfhost/ct-ast/semantics/CheckEntry.type.ct	64	1	CheckOpts	type-spec session
 g_chain	selfhost/ct-ast/grammar/Expr.h.ct	357	1	ExprChain	type-spec session
-g_chk	selfhost/ct-ast/grammar/TypeChk.h.ct	72	1	TypeChk	type-spec row
+g_chk	selfhost/ct-ast/grammar/TypeChk.type.ct	72	1	TypeChk	type-spec row
 g_chk_host	selfhost/ct-ast/grammar/ExprTypes.h.ct	257	1	ExprTypesHost	type-spec host
 g_closure	selfhost/ct-ast/emit/EmitWriters.h.ct	537	1	Emitter	type-spec host
 g_cond	selfhost/ct-ast/emit/EmitWriters.h.ct	522	1	Emitter	type-spec host
@@ -28,7 +28,7 @@ g_control	selfhost/ct-ast/emit/EmitWriters.h.ct	533	1	Emitter	type-spec host
 g_conv	selfhost/ct-ast/grammar/Expr.h.ct	353	1	ExprConvert	type-spec host
 g_ct_PkgShaNsRec	selfhost/ct-ast/pkg/PkgStore.type.ct	447	1	PkgShaNsRec	manual (S5.5 REV R3)
 g_ct_PkgStoreNsRec	selfhost/ct-ast/pkg/PkgStore.type.ct	571	1	PkgStoreNsRec	manual (S5.5 REV R3)
-g_ct_TypeInitRewriteNs	selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	46	1	TypeInitRewriteNs	manual (S5.5 REV R3)
+g_ct_TypeInitRewriteNs	selfhost/ct-ast/semantics/TypeInitRewrite.type.ct	46	1	TypeInitRewriteNs	manual (S5.5 REV R3)
 g_ct_UnitGraphNsRec	selfhost/ct-ast/build/UnitGraph.type.ct	88	1	UnitGraphNsRec	manual (S5.5 REV R3)
 g_ct_cname_buf	selfhost/ct-ast/grammar/ParseUnit.h.ct	95	1	PuCfg	manual (S5.5 REV R3)
 g_ct_cname_len	selfhost/ct-ast/grammar/ParseUnit.h.ct	96	1	PuCfg	manual (S5.5 REV R3)
@@ -45,14 +45,14 @@ g_en	selfhost/ct-ast/grammar/Parser.h.ct	240	1	ParseEnum	type-spec host
 g_entry	selfhost/ct-ast/build/EmitBoundary.type.ct	40	1	EmitBoundaryCfg	type-spec type_with_static
 g_expr	selfhost/ct-ast/grammar/Expr.h.ct	487	2	Emitter	type-spec host
 g_expr_adt_ctor	selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	48	1	ExprAdtCtor	type-spec host
-g_expr_call_check	selfhost/ct-ast/grammar/ExprCallCheck.h.ct	219	1	ExprCallCheck	type-spec host
-g_expr_closure	selfhost/ct-ast/grammar/ExprClosure.h.ct	347	1	ExprClosureHost	type-spec host
-g_expr_inst_override	selfhost/ct-ast/grammar/ExprTypeParse.h.ct	132	1	Expr	type-spec host
-g_expr_instantiate	selfhost/ct-ast/grammar/ExprInstantiate.h.ct	149	1	ExprInstantiateHost	type-spec host
-g_expr_optional	selfhost/ct-ast/grammar/ExprOptional.h.ct	123	1	ExprOptionalHost	type-spec host
-g_expr_static_type	selfhost/ct-ast/grammar/ExprStaticType.h.ct	444	1	ExprStaticTypeHost	type-spec host
-g_expr_subscript	selfhost/ct-ast/grammar/ExprSubscript.h.ct	133	1	ExprSubscriptHost	type-spec host
-g_expr_type_parse	selfhost/ct-ast/grammar/ExprTypeParse.h.ct	139	1	ExprTypeParseHost	type-spec session
+g_expr_call_check	selfhost/ct-ast/grammar/ExprCallCheck.type.ct	219	1	ExprCallCheck	type-spec host
+g_expr_closure	selfhost/ct-ast/grammar/ExprClosure.type.ct	347	1	ExprClosureHost	type-spec host
+g_expr_inst_override	selfhost/ct-ast/grammar/ExprTypeParse.type.ct	132	1	Expr	type-spec host
+g_expr_instantiate	selfhost/ct-ast/grammar/ExprInstantiate.type.ct	149	1	ExprInstantiateHost	type-spec host
+g_expr_optional	selfhost/ct-ast/grammar/ExprOptional.type.ct	123	1	ExprOptionalHost	type-spec host
+g_expr_static_type	selfhost/ct-ast/grammar/ExprStaticType.type.ct	444	1	ExprStaticTypeHost	type-spec host
+g_expr_subscript	selfhost/ct-ast/grammar/ExprSubscript.type.ct	133	1	ExprSubscriptHost	type-spec host
+g_expr_type_parse	selfhost/ct-ast/grammar/ExprTypeParse.type.ct	139	1	ExprTypeParseHost	type-spec session
 g_expr_types	selfhost/ct-ast/grammar/ExprTypes.h.ct	254	1	ExprTypesHost	type-spec host
 g_exprkind	selfhost/ct-ast/emit/EmitWriters.h.ct	527	1	Emitter	type-spec host
 g_extra	selfhost/ct-ast/semantics/ParseEntry.h.ct	346	1	PeEntry	type-spec type_with_static
@@ -87,7 +87,7 @@ g_lwhost2_view	selfhost/ct-ast/lir/Lower.h.ct	317	1	LwHostNs2	manual (S5.5 REV R
 g_mapbuild	selfhost/ct-ast/grammar/MapBuild.h.ct	1201	1	MapBuild	type-spec session
 g_maps	selfhost/ct-ast/grammar/Parser.h.ct	7187	1	Parser	manual (S5.5 REV R3)
 g_match	selfhost/ct-ast/emit/EmitWriters.h.ct	535	1	Emitter	type-spec host
-g_memory	selfhost/ct-ast/semantics/Memory.h.ct	701	1	Memory	type-spec host
+g_memory	selfhost/ct-ast/semantics/Memory.type.ct	701	1	Memory	type-spec host
 g_misc	selfhost/ct-ast/emit/EmitWriters.h.ct	534	1	Emitter	type-spec host
 g_module	selfhost/ct-ast/build/Module.h.ct	1279	1	Module	type-spec host
 g_modunits	selfhost/ct-ast/build/Module.h.ct	344	1	Module	type-spec host
@@ -97,10 +97,10 @@ g_node	selfhost/ct-ast/emit/EmitWriters.h.ct	538	1	Emitter	type-spec host
 g_options	selfhost/ct-ast/build/Module.h.ct	346	1	Module	type-spec host
 g_own	selfhost/ct-ast/grammar/Stmt.h.ct	251	3	OwnBlock	type-spec type_with_static
 g_own_host	selfhost/ct-ast/emit/EmitWriters.h.ct	542	1	Emitter	type-spec host
-g_own_rows	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	135	1	OwnPlanner	type-spec host
+g_own_rows	selfhost/ct-ast/semantics/OwnershipPlanner.type.ct	135	1	OwnPlanner	type-spec host
 g_parse	selfhost/ct-ast/grammar/Parser.h.ct	488	1	Parser	type-spec host
 g_parse_decl	selfhost/ct-ast/grammar/Parser.h.ct	7180	1	ParseDecl	type-spec host
-g_pat	selfhost/ct-ast/grammar/StmtMatch.h.ct	175	1	Stmt	type-spec host
+g_pat	selfhost/ct-ast/grammar/StmtMatch.type.ct	175	1	Stmt	type-spec host
 g_paths	selfhost/ct-ast/build/Module.h.ct	341	1	Module	type-spec host
 g_pe_arena	selfhost/ct-ast/grammar/ParseUnit.h.ct	77	1	BndUnit	type-spec type_with_static
 g_pe_inited	selfhost/ct-ast/grammar/ParseUnit.h.ct	83	1	PuCfg	type-spec type_with_static
@@ -120,12 +120,12 @@ g_slice_used	selfhost/ct-ast/emit/Emitter.h.ct	223	1	Emitter	type-spec host
 g_slices	selfhost/ct-ast/emit/EmitWriters.h.ct	520	1	Emitter	type-spec host
 g_special	selfhost/ct-ast/grammar/Stmt.h.ct	254	1	StmtSpecial	type-spec host
 g_stmt	selfhost/ct-ast/grammar/Stmt.h.ct	4329	1	Stmt	type-spec host
-g_stmt_control	selfhost/ct-ast/grammar/StmtControl.h.ct	120	1	StmtControlHost	type-spec host
-g_stmt_defer	selfhost/ct-ast/grammar/StmtDefer.h.ct	111	1	StmtDefer	type-spec host
-g_stmt_loop	selfhost/ct-ast/grammar/StmtLoop.h.ct	288	1	StmtLoopHost	type-spec host
-g_stmt_match	selfhost/ct-ast/grammar/StmtMatch.h.ct	132	1	StmtMatchHost	type-spec host
-g_stmt_switch	selfhost/ct-ast/grammar/StmtSwitch.h.ct	165	1	StmtSwitchHost	type-spec host
-g_stmt_uninit	selfhost/ct-ast/grammar/StmtUninit.h.ct	121	1	StmtUninitHost	type-spec host
+g_stmt_control	selfhost/ct-ast/grammar/StmtControl.type.ct	120	1	StmtControlHost	type-spec host
+g_stmt_defer	selfhost/ct-ast/grammar/StmtDefer.type.ct	111	1	StmtDefer	type-spec host
+g_stmt_loop	selfhost/ct-ast/grammar/StmtLoop.type.ct	288	1	StmtLoopHost	type-spec host
+g_stmt_match	selfhost/ct-ast/grammar/StmtMatch.type.ct	132	1	StmtMatchHost	type-spec host
+g_stmt_switch	selfhost/ct-ast/grammar/StmtSwitch.type.ct	165	1	StmtSwitchHost	type-spec host
+g_stmt_uninit	selfhost/ct-ast/grammar/StmtUninit.type.ct	121	1	StmtUninitHost	type-spec host
 g_stmtdecl	selfhost/ct-ast/emit/EmitWriters.h.ct	531	1	Emitter	type-spec host
 g_strpool	selfhost/ct-ast/ast/StrPool.h.ct	27	1	StrPoolNs	type-spec type_with_static
 g_structdef_template	selfhost/ct-ast/symbols/Symbols.h.ct	1008	1	AdtTable	type-spec row
@@ -133,23 +133,23 @@ g_structtmpl_template	selfhost/ct-ast/symbols/Symbols.h.ct	1009	1	TmplReg	type-s
 g_support	selfhost/ct-ast/grammar/ParseSupport.h.ct	235	2	Emitter	type-spec host
 g_symbols_template	selfhost/ct-ast/symbols/Symbols.h.ct	1492	1	Symbols	type-spec host
 g_tb	selfhost/ct-ast/tir/TBuilder.type.ct	3033	1	TBuilder	type-spec host
-g_ti	selfhost/ct-ast/semantics/TypeInfer.h.ct	106	1	TypeInferHost	type-spec host
+g_ti	selfhost/ct-ast/semantics/TypeInfer.type.ct	106	1	TypeInferHost	type-spec host
 g_tir	selfhost/ct-ast/tir/TModule.type.ct	252	1	TModule	type-spec host
 g_tirentry	selfhost/ct-ast/tir/TBuilder.type.ct	3039	1	TBuilder	type-spec host
 g_tmpl	selfhost/ct-ast/grammar/Expr.h.ct	352	1	ExprTemplate	type-spec host
 g_tmpl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1493	1	Symbols	type-spec host
 g_tr	selfhost/ct-ast/grammar/Parser.h.ct	238	1	ParseTrait	type-spec host
-g_trait_slot_sym	selfhost/ct-ast/semantics/TraitSlot.h.ct	31	1	TraitSlot	type-spec row
+g_trait_slot_sym	selfhost/ct-ast/semantics/TraitSlot.type.ct	31	1	TraitSlot	type-spec row
 g_try	selfhost/ct-ast/emit/EmitWriters.h.ct	530	1	Emitter	type-spec host
 g_ty	selfhost/ct-ast/semantics/ParseEntry.h.ct	345	1	PeEntry	type-spec type_with_static
-g_type	selfhost/ct-ast/semantics/TypeCheck.h.ct	95	1	TypeCheck	type-spec host
+g_type	selfhost/ct-ast/semantics/TypeCheck.type.ct	95	1	TypeCheck	type-spec host
 g_unit_path	selfhost/ct-ast/grammar/ParseSupport.h.ct	237	1	ParseSupport	type-spec host
 g_verifier	selfhost/ct-ast/tir/Verifier.type.ct	100	1	Verifier	type-spec type_with_static
-mem2_acap	selfhost/ct-ast/grammar/Mem2Writes.h.ct	70	1	Mem2WritesNs	wide-set (SH-208 DG-05)
-mem2_args	selfhost/ct-ast/grammar/Mem2Writes.h.ct	68	1	Mem2WritesNs	wide-set (SH-208 DG-05)
-mem2_calls	selfhost/ct-ast/grammar/Mem2Writes.h.ct	71	1	Mem2WritesNs	wide-set (SH-208 DG-05)
-mem2_ccap	selfhost/ct-ast/grammar/Mem2Writes.h.ct	73	1	Mem2WritesNs	wide-set (SH-208 DG-05)
-mem2_nargs	selfhost/ct-ast/grammar/Mem2Writes.h.ct	69	1	Mem2WritesNs	wide-set (SH-208 DG-05)
-mem2_ncalls	selfhost/ct-ast/grammar/Mem2Writes.h.ct	72	1	Mem2WritesNs	wide-set (SH-208 DG-05)
+mem2_acap	selfhost/ct-ast/grammar/Mem2Writes.type.ct	70	1	Mem2WritesNs	wide-set (SH-208 DG-05)
+mem2_args	selfhost/ct-ast/grammar/Mem2Writes.type.ct	68	1	Mem2WritesNs	wide-set (SH-208 DG-05)
+mem2_calls	selfhost/ct-ast/grammar/Mem2Writes.type.ct	71	1	Mem2WritesNs	wide-set (SH-208 DG-05)
+mem2_ccap	selfhost/ct-ast/grammar/Mem2Writes.type.ct	73	1	Mem2WritesNs	wide-set (SH-208 DG-05)
+mem2_nargs	selfhost/ct-ast/grammar/Mem2Writes.type.ct	69	1	Mem2WritesNs	wide-set (SH-208 DG-05)
+mem2_ncalls	selfhost/ct-ast/grammar/Mem2Writes.type.ct	72	1	Mem2WritesNs	wide-set (SH-208 DG-05)
 sassert_n	selfhost/ct-ast/emit/EmitWriters.h.ct	7353	1	Emitter	wide-set (SH-208 DG-05)
 static_init		1	1	Sh-Ns	wide-set (SH-208 DG-05)

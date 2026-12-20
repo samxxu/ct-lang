@@ -202,7 +202,7 @@ known-gap 与 44 条失败已清零（保守回退见清单 §3d），证据见
 **S8 剩余子集（2026-11-27）**：外壳的写者身份（正在写哪个 unit、`.c` 还是 `.h`）
 已从 Emitter 单元内的 `g_shell_u` / `g_shell_header` 移入 `LModulePlan`
 （`shell_u` / `shell_header`），实例 shell 的走查状态移入 `struct Emitter`；
-D4 的 10 个写者方法已纯搬移到 `backend/emit/EmitHeader.h.ct`（`pub trait EmitHeader`），
+D4 的 10 个写者方法已纯搬移到 `backend/emit/EmitHeader.type.ct`（`pub trait EmitHeader`），
 D5 的 13 个声明/可见性方法与 3 个自由函数搬入 `EmitDecl.h.ct`，D6 的 6 个无 kind
 依赖 helper 搬入 `EmitExpr.h.ct`。仍未迁：`.c` 侧的 `write_unit_header` /
 `write_unit_header_body`（实例闭包与 ADT 胶水仍读宿主 `g_sb`）、`emit_type_decl`

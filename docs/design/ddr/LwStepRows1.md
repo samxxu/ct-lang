@@ -26,7 +26,7 @@ session 的 cursor / flags / walk / hooks 与 LIR 体，并调用 `LowerSession`
 为什么是它：这 26 个方法**互相递归成环**（`lw_expr` → `lw_expr_body` →
 `lw_eb_*` → `lw_expr_actual` / `lw_expr_kid` → `lw_expr`），而 Ct 的**固有
 impl 块没有方法前向声明**——调用点必须能在调用时于 arena 中检索到已登记的
-N_METHOD 节点（`grammar/ExprInstantiate.h.ct:697` `inst_inherent_method` 扫描
+N_METHOD 节点（`grammar/ExprInstantiate.type.ct:697` `inst_inherent_method` 扫描
 活 arena；`grammar/Parser.h.ct:6764` 只在方法体解析完才把节点挂到父 N_IMPL
 上）。所以任何线性顺序都无法同时满足环上所有「先声明后调用」。
 **trait 的 proto 就是语言缺失的那份前向声明**（`docs/design/ref3c-o70-rulings.md:350`

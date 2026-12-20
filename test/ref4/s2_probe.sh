@@ -13,7 +13,7 @@
 #       source: deleting it drops the prototype and the `--lib` export scan
 #       refuses the unit
 #   V3  a cross-unit `pub` declaration owns the header that publishes the
-#       symbol: the real `TypeCheck.h.ct` facade is the only declaration seen
+#       symbol: the real `TypeCheck.type.ct` facade is the only declaration seen
 #       by units that import `TypeCheck` only
 #   V4  an attribute on the declaration is carried into the generated C
 #       prototype; deleting the declaration drops it (ABI header unchanged)
@@ -134,7 +134,7 @@ fi
 # ---------------------------------------------------------------- V3 --------
 seed="$root/bootstrap/ct-ast"
 # REF-3c O7.2 moved the 11 inference entry points onto the `ct_TypeInfer*`
-# companions.  The narrow TypeCheck.h.ct facade they used to ride is gone
+# companions.  The narrow TypeCheck.type.ct facade they used to ride is gone
 # (a declaration without a definition would dangle), so V3 now asserts the
 # landed arrangement: TypeCheck.h publishes no inference symbol, TypeInfer.h
 # publishes the companion methods, and the one consumer that calls them
@@ -156,10 +156,10 @@ if grep -q 'import semantics::TypeCheck' "$root/selfhost/ct-ast/tir/TBuilder.typ
 else
     bad "V3 TBuilder import set changed"
 fi
-if [ "$(grep -cE '^pub int  ?tc_(type_has_array_init|needs_init|init_item_text|rewrite_init_text|rewrite_init_names)\(' "$root/selfhost/ct-ast/semantics/TypeCheck.h.ct")" -eq 5 ]; then
-    ok "V3 TypeCheck.h.ct keeps the 5 remaining rewrite facade declarations"
+if [ "$(grep -cE '^pub int  ?tc_(type_has_array_init|needs_init|init_item_text|rewrite_init_text|rewrite_init_names)\(' "$root/selfhost/ct-ast/semantics/TypeCheck.type.ct")" -eq 5 ]; then
+    ok "V3 TypeCheck.type.ct keeps the 5 remaining rewrite facade declarations"
 else
-    bad "V3 TypeCheck.h.ct facade count changed"
+    bad "V3 TypeCheck.type.ct facade count changed"
 fi
 
 # ------------------------------------------------------------- V4 / V5 ------

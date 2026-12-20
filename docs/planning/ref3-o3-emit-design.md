@@ -37,7 +37,7 @@ O0-a 记录的三处结构债在本片叠在一起：
 
 实现约束（Ct 语言层）：
 
-- **不引入新 import 环**：`WriterContext` 放 `emit/EmitterCore.h.ct`（它只
+- **不引入新 import 环**：`WriterContext` 放 `emit/EmitterCore.type.ct`（它只
   新增 `lir::LModuleTypes` 依赖，后者不 import emit）；
   `ShellWriter`/`DeclWriter`/`EntryWriter` 各自留在本单元，import 方向保持
   `Emitter -> {Shell, Decl, Entry}`、`Shell -> {Decl, Writers}`。

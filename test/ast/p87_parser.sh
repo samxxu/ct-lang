@@ -23,7 +23,7 @@ fail=0
 ok()  { pass=$((pass + 1)); }
 bad() { fail=$((fail + 1)); echo "FAIL p87parser: $1" >&2; }
 
-expr=selfhost/ct-ast/grammar/ExprStaticType.h.ct
+expr=selfhost/ct-ast/grammar/ExprStaticType.type.ct
 if [ ! -f "$expr" ]; then
     echo "FAIL p87parser: $expr is missing" >&2
     exit 1

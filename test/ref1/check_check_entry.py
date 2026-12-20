@@ -3,7 +3,7 @@
 
 S2 moves the build's semantics-session edge out of `build/Module`:
 
-  * `semantics/CheckEntry.h.ct` owns the TypeCheck / Memory session and the
+  * `semantics/CheckEntry.type.ct` owns the TypeCheck / Memory session and the
     pure-data queries Module used to make (`tc_*`, `mem_*`, `type_key_text`).
     Its public surface takes and returns only `Program`, the opts/checkpoint
     records, strings and ints -- no session pointer may leak back to build;
@@ -29,7 +29,7 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "semantics", "CheckEntry.h.ct")
+ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "semantics", "CheckEntry.type.ct")
 BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build", "CheckBoundary.type.ct")
 MODULE = os.path.join(ROOT, "selfhost", "ct-ast", "build", "Module.h.ct")
 MODULE_BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build",
@@ -111,7 +111,7 @@ def main(argv):
             return 2
 
     fails = []
-    for path, label in ((ENTRY, "semantics/CheckEntry.h.ct"),
+    for path, label in ((ENTRY, "semantics/CheckEntry.type.ct"),
                         (BOUNDARY, "build/CheckBoundary.type.ct"),
                         (MODULE, "build/Module.h.ct")):
         if not os.path.isfile(path):

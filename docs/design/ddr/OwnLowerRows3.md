@@ -5,9 +5,9 @@
 ## OwnSession
 
 类型：OwnSession
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：namespace
-责任：OwnSession 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnSession 是 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -25,9 +25,9 @@ C 名映射：OwnSession -> OwnSession。
 ## OwnText
 
 类型：OwnText
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：namespace
-责任：OwnText 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnText 是 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -45,9 +45,9 @@ C 名映射：OwnText -> OwnText。
 ## OwnType
 
 类型：OwnType
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：namespace
-责任：OwnType 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnType 是 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

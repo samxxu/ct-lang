@@ -19,8 +19,8 @@
 
 | 项 | 结论 |
 | --- | --- |
-| `semantics/TypeInfer.h.ct` | 33 → 0；`ct_TypeInfer`（1 字段 `struct TypeCheck *ty` + `of()` + 8 条递归 trait 方法）、`ct_TypeInferQuery` 8 条转发器、`ct_TypeInferIface` 6、`ct_TypeInferBox` 3、`ct_TypeInferNode` 12、`ct_TypeInferNodeExtra` 4 |
-| `semantics/OwnershipPlanner.h.ct` | 104 → 0；`ct_OwnPlanner`（4 字段 + `get()` + `own_decide` / `own_move_index` + 7 条递归 trait 方法）、`ct_OwnRec` 7 条转发器、`ct_OwnRows` 12、`ct_OwnRowsPush` 11、`ct_OwnSession` 12、`ct_OwnBlock` 10、`ct_OwnText` 12、`ct_OwnType` 10、`ct_OwnDecl` 12、`ct_OwnRet` 10、`ct_OwnFind` 3、`ct_OwnClass` 2 |
+| `semantics/TypeInfer.type.ct` | 33 → 0；`ct_TypeInfer`（1 字段 `struct TypeCheck *ty` + `of()` + 8 条递归 trait 方法）、`ct_TypeInferQuery` 8 条转发器、`ct_TypeInferIface` 6、`ct_TypeInferBox` 3、`ct_TypeInferNode` 12、`ct_TypeInferNodeExtra` 4 |
+| `semantics/OwnershipPlanner.type.ct` | 104 → 0；`ct_OwnPlanner`（4 字段 + `get()` + `own_decide` / `own_move_index` + 7 条递归 trait 方法）、`ct_OwnRec` 7 条转发器、`ct_OwnRows` 12、`ct_OwnRowsPush` 11、`ct_OwnSession` 12、`ct_OwnBlock` 10、`ct_OwnText` 12、`ct_OwnType` 10、`ct_OwnDecl` 12、`ct_OwnRet` 10、`ct_OwnFind` 3、`ct_OwnClass` 2 |
 | 递归（B8 / R3） | Ct 固有方法没有方法前向声明：`tc_expr_type ⇄ addr/ctype/deref/index/member_or_arrow/type_text`（含单向 helper `ctype_member`）与 `sb_expr_is_zero` / `sb_expr_type_text` / `sb_ret_place_unsafe` / `sb_rhs_fresh` / `sb_rhs_place` / `adt_owns ⇄ adt_own_kind` 各进一个 `trait` + `impl Trait for <host>` 块；不新增显式栈，DFS 顺序与输出逐字不变 |
 | 账目 | `free_fn_check`: `94 unit(s), 1110 legacy free function(s), 120 tagged exception(s)`；减少 137 = 104 + 33 |
 | tagged `pure` | 51 → 51（不增加）；`factory` 1 → 1；`ffi` 13 / `entry` 24 / `callback` 62 不变 |

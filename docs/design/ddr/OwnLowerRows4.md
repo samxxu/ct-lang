@@ -145,9 +145,9 @@ C 名映射：ct_param_table -> ct_param_table。
 ## sb_block_row
 
 类型：sb_block_row
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：row
-责任：SbBlockRow 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：int blk, int lblk, int kind。
+责任：SbBlockRow 位于 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct；字段：int blk, int lblk, int kind。
 不变量：3 个字段由 OwnPlanner 方法写；外部只读。
 状态归属：OwnPlanner。
 生命周期：随 OwnPlanner；会话型由 lower/own 入口创建，行型随池。

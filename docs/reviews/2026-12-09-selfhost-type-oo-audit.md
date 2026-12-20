@@ -89,10 +89,10 @@
 | `build/Cache` | `cache_get` | [Cache.h.ct:273](../../selfhost/ct-ast/build/Cache.type.ct#L273) |
 | `diag/Diag` | `diag_session_new` | [Diag.h.ct:1225](../../selfhost/ct-ast/diag/Diag.h.ct#L1187) |
 | `grammar/Expr` | `expr_get` | [Expr.h.ct:7613](../../selfhost/ct-ast/grammar/Expr.h.ct#L7613) |
-| `emit/Init` | `init_get` | [Init.h.ct:430](../../selfhost/ct-ast/emit/Init.h.ct#L430) |
+| `emit/Init` | `init_get` | [Init.h.ct:430](../../selfhost/ct-ast/emit/Init.type.ct#L430) |
 | `lex/Lexer` | `lexer_get` | [Lexer.h.ct:570](../../selfhost/ct-ast/lex/Lexer.type.ct#L570) |
 | `grammar/MapBuild` | `mapbuild_get` | [MapBuild.h.ct:1195](../../selfhost/ct-ast/grammar/MapBuild.h.ct#L1195) |
-| `semantics/Memory` | `memory_get` | [Memory.h.ct:592](../../selfhost/ct-ast/semantics/Memory.h.ct#L592) |
+| `semantics/Memory` | `memory_get` | [Memory.h.ct:592](../../selfhost/ct-ast/semantics/Memory.type.ct#L592) |
 | `build/Module` | `module_get` | [Module.h.ct:1218](../../selfhost/ct-ast/build/Module.h.ct#L1218) |
 | `grammar/ParseSupport` | `parse_support_get` | [ParseSupport.h.ct:947](../../selfhost/ct-ast/grammar/ParseSupport.h.ct#L947) |
 | `grammar/Parser` | `parse_get` | [Parser.h.ct:6937](../../selfhost/ct-ast/grammar/Parser.h.ct#L6937) |

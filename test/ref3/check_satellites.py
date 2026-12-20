@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """REF-3 O5b: the 15 expression/statement "satellite" units stop being shells.
 
-The SH-94 slices (`ExprStaticType.h.ct`, `ExprTypes.h.ct`, `StmtMatch.h.ct`, …)
+The SH-94 slices (`ExprStaticType.type.ct`, `ExprTypes.h.ct`, `StmtMatch.type.ct`, …)
 each used to carry a bare `pub struct <Unit> { int unused; }` placeholder so
 `unit-name-lint` was satisfied.  The real object already exists: a
-`ct_<Unit>` record declared in `ExprCore.h.ct` / `StmtCore.h.ct` (layout) with
+`ct_<Unit>` record declared in `ExprCore.type.ct` / `StmtCore.type.ct` (layout) with
 one unit-local instance and the `impl <Trait> for ct_<Unit>` methods.  The
 placeholder is therefore an empty shell (SH-137): it is never instantiated and
 adds no state or behaviour.

@@ -84,24 +84,24 @@ PY
 | 6 | `selfhost/ct-ast/grammar/Stmt.h.ct` | 3964 | ● |
 | 7 | `selfhost/ct-ast/tir/TBuilder.type.ct` | 2883 | ● |
 | 8 | `selfhost/ct-ast/build/RuntimeAmalgam.h.ct` | 2536 | ● |
-| 9 | `selfhost/ct-ast/emit/LirPrint.h.ct` | 2477 | ● |
-| 10 | `selfhost/ct-ast/grammar/StmtMatch.h.ct` | 2392 | ● |
+| 9 | `selfhost/ct-ast/emit/LirPrint.type.ct` | 2477 | ● |
+| 10 | `selfhost/ct-ast/grammar/StmtMatch.type.ct` | 2392 | ● |
 | 11 | `selfhost/ct-ast/emit/EmitEntry.h.ct` | 2377 | ● |
-| 12 | `selfhost/ct-ast/emit/ShellWriter.h.ct` | 2366 | ● |
+| 12 | `selfhost/ct-ast/emit/ShellWriter.type.ct` | 2366 | ● |
 | 13 | `selfhost/ct-ast/grammar/ParseSupport.h.ct` | 2235 | ● |
 | 14 | `selfhost/ct-ast/emit/EmitDecl.h.ct` | 2231 | ● |
-| 15 | `selfhost/ct-ast/semantics/OwnershipPlanner.h.ct` | 2014 | ● |
+| 15 | `selfhost/ct-ast/semantics/OwnershipPlanner.type.ct` | 2014 | ● |
 | 16 | `selfhost/ct-ast/lir/LowerStmt.type.ct` | 1681 |  |
 | 17 | `selfhost/ct-ast/emit/Emitter.h.ct` | 1654 |  |
 | 18 | `selfhost/ct-ast/lir/LowerExpr.type.ct` | 1641 |  |
 | 19 | `selfhost/ct-ast/pkg/PkgInstall.type.ct` | 1620 |  |
 | 20 | `selfhost/ct-ast/cli/Driver.h.ct` | 1469 |  |
-| 21 | `selfhost/ct-ast/grammar/ExprTypeParse.h.ct` | 1387 |  |
+| 21 | `selfhost/ct-ast/grammar/ExprTypeParse.type.ct` | 1387 |  |
 | 22 | `selfhost/ct-ast/pkg/Pkg.h.ct` | 1297 |  |
-| 23 | `selfhost/ct-ast/grammar/ExprStaticType.h.ct` | 1278 |  |
+| 23 | `selfhost/ct-ast/grammar/ExprStaticType.type.ct` | 1278 |  |
 | 24 | `selfhost/ct-ast/diag/Diag.h.ct` | 1263 |  |
 | 25 | `selfhost/ct-ast/lir/LowerTypes.type.ct` | 1259 |  |
-| 26 | `selfhost/ct-ast/semantics/TypeInfer.h.ct` | 1258 |  |
+| 26 | `selfhost/ct-ast/semantics/TypeInfer.type.ct` | 1258 |  |
 | 27 | `selfhost/ct-ast/lir/Lower.h.ct` | 1243 |  |
 | 28 | `selfhost/ct-ast/grammar/ExprTypes.h.ct` | 1202 |  |
 | 29 | `selfhost/ct-ast/grammar/MapBuild.h.ct` | 1189 |  |
@@ -117,9 +117,9 @@ PY
 | 1 | `selfhost/ct-ast/grammar/Parser.h.ct:3679-5963` | `impl ParseOps for Parser` | 2,285 | 13 | 拆 `ct_ParseUnit`/`ct_ParseImpl`/`ct_ParseAttr` 子对象；高耦合，排 Parser 批次 |
 | 2 | `selfhost/ct-ast/grammar/Expr.h.ct:2143-3772` | `impl ExprOps for Expr` | 1,630 | 12 | 拆后缀/调用/二元/模板子对象；高耦合，排 Expr 批次 |
 | 3 | `selfhost/ct-ast/grammar/Stmt.h.ct:1933-3296` | `impl StmtOps for Stmt` | 1,364 | 12 | 拆 block/control/decl 子对象；排 Stmt 批次 |
-| 4 | `selfhost/ct-ast/grammar/StmtMatch.h.ct:1364-2391` | `impl StmtMatch for ct_StmtMatch` | 1,028 | 11 | 模式匹配与 arm 发射分两个窄接口 |
-| 5 | `selfhost/ct-ast/grammar/ExprStaticType.h.ct:492-1277` | `impl ExprStaticType for ct_ExprStaticType` | 786 | 22 | 22 个方法但职责集中：优先拆方法步骤，暂不拆对象 |
-| 6 | `selfhost/ct-ast/grammar/ExprInstantiate.h.ct:153-887` | `impl ExprInstantiate for ct_ExprInstantiate` | 735 | 12 | 模板匹配与实例化两步分接口 |
+| 4 | `selfhost/ct-ast/grammar/StmtMatch.type.ct:1364-2391` | `impl StmtMatch for ct_StmtMatch` | 1,028 | 11 | 模式匹配与 arm 发射分两个窄接口 |
+| 5 | `selfhost/ct-ast/grammar/ExprStaticType.type.ct:492-1277` | `impl ExprStaticType for ct_ExprStaticType` | 786 | 22 | 22 个方法但职责集中：优先拆方法步骤，暂不拆对象 |
+| 6 | `selfhost/ct-ast/grammar/ExprInstantiate.type.ct:153-887` | `impl ExprInstantiate for ct_ExprInstantiate` | 735 | 12 | 模板匹配与实例化两步分接口 |
 | 7 | `selfhost/ct-ast/grammar/Parser.h.ct:1079-1778` | `impl ParseDeclOps for ct_ParseDecl` | 700 | 10 | 与 #1 同批：声明种类分派收进窄接口 |
 | 8 | `selfhost/ct-ast/grammar/MapBuild.h.ct:549-1163` | `impl MapBuildOps for MapBuild` | 615 | 4 | 4 个方法平均 154 行：拆方法步骤，不拆对象 |
 
@@ -136,7 +136,7 @@ PY
 | 家族 | 数量 | 文件数 | 代表 `file:line` |
 | --- | ---: | ---: | --- |
 | `ct_` | 293 | 27 | `selfhost/ct-ast/build/Module.h.ct:311` |
-| `lw_` | 224 | 7 | `selfhost/ct-ast/emit/LirPrint.h.ct:267` |
+| `lw_` | 224 | 7 | `selfhost/ct-ast/emit/LirPrint.type.ct:267` |
 | `ps_` | 127 | 1 | `selfhost/ct-ast/grammar/ParseSupport.h.ct:214` |
 | `emit_` | 107 | 9 | `selfhost/ct-ast/build/EmitBoundary.type.ct:40` |
 | `sb_` | 100 | 5 | `selfhost/ct-ast/emit/EmitDecl.h.ct:2077` |
@@ -150,7 +150,7 @@ PY
 | `tmod_` | 44 | 1 | `selfhost/ct-ast/tir/TModule.type.ct:390` |
 | `module_` | 42 | 1 | `selfhost/ct-ast/build/Module.h.ct:252` |
 | `sym_` | 42 | 1 | `selfhost/ct-ast/symbols/Symbols.type.ct:1554` |
-| `tc_` | 40 | 3 | `selfhost/ct-ast/semantics/TypeCheck.h.ct:83` |
+| `tc_` | 40 | 3 | `selfhost/ct-ast/semantics/TypeCheck.type.ct:83` |
 | `diag_` | 38 | 1 | `selfhost/ct-ast/diag/Diag.h.ct:107` |
 | `pkg_` | 31 | 6 | `selfhost/ct-ast/pkg/Pkg.h.ct:209` |
 
@@ -162,7 +162,7 @@ PY
 | --- | ---: | ---: |
 | `selfhost/ct-ast/emit/EmitWriters.h.ct` | 180 | 7,682 |
 | `selfhost/ct-ast/grammar/ParseSupport.h.ct` | 132 | 2,235 |
-| `selfhost/ct-ast/semantics/OwnershipPlanner.h.ct` | 104 | 2,014 |
+| `selfhost/ct-ast/semantics/OwnershipPlanner.type.ct` | 104 | 2,014 |
 | `selfhost/ct-ast/grammar/Expr.h.ct` | 103 | 7,309 |
 | `selfhost/ct-ast/emit/EmitEntry.h.ct` | 86 | 2,377 |
 | `selfhost/ct-ast/grammar/Parser.h.ct` | 76 | 6,686 |
@@ -176,7 +176,7 @@ PY
 | 单例对象 | 72 | `static struct X g_x;`，对象状态放在文件级 | `ast/Arena.type.ct:294` `g_arena` |
 | 标志/计数 | 17 | `static int g_*`，跨调用记忆 | `emit/EmitWriters.h.ct:1580` `g_oc_bypass_node` |
 | 句柄/指针 | 9 | 外部对象回指 | `emit/EmitShell.h.ct:117` `g_plan`；`lir/LModule.type.ct:352` `g_plan` |
-| 常量表 | 14 | `static const ...` 查表，不是可变状态 | `grammar/StdTable.h.ct:40` `g_std_rows` |
+| 常量表 | 14 | `static const ...` 查表，不是可变状态 | `grammar/StdTable.type.ct:40` `g_std_rows` |
 
 按目录：`grammar` 38、`emit` 17、`semantics` 15、`build` 8、`symbols` 8、`lir` 7，其余 7 个目录共 19。
 

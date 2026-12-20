@@ -132,7 +132,7 @@ ct-json 需要 `doc[0]` 与 `doc["k"]` 并存。方案 A 下同类型只能有�
 ### 2.6 参数类型匹配规则（D-IX-6）
 
 - 匹配维度：**方法名 + 参数个数 + 非 `static` + 实参类型**。
-- 类型比较复用 `type_key`（去空白、去 `const` / `volatile`、折叠整数别名，见 [TypeCheck.h.ct](../../selfhost/ct-ast/semantics/TypeCheck.h.ct) 的 `type_key`），
+- 类型比较复用 `type_key`（去空白、去 `const` / `volatile`、折叠整数别名，见 [TypeCheck.h.ct](../../selfhost/ct-ast/semantics/TypeCheck.type.ct) 的 `type_key`），
   不做隐式转换、不做数值提升；`int` 实参只匹配 `int` / `long` 之外的**同 key** 签名（`int` 与 `long` key 不同）。
 - 命中 0 条 → 硬错，列出该类型全部候选签名（名字 + 参数类型），文案见 §7。
 - 命中 ≥2 条且无法区分 → 硬错「ambiguous」，同样列出候选；**不做优先级规则**（不做通用重载决议，只按本节列出的规则判定）。
@@ -250,7 +250,7 @@ ct-json 需要 `doc[0]` 与 `doc["k"]` 并存。方案 A 下同类型只能有�
 - **相号**：`v0-PH-54`（`v0-PH-53` 已收口 `v0.53.0`，54 是下一个空位）。本提案只做候选登记，**不占号**。
 - **与当前工作的关系**：不抢正在做的两处 P0 缺陷修复（字符串截断在
   [Lexer.h.ct](../../selfhost/ct-ast/lex/Lexer.type.ct) + [Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct) 的 `T_STR` 分支；
-  右值装箱在 [TypeCheck.h.ct](../../selfhost/ct-ast/semantics/TypeCheck.h.ct) 的 `maybe_box`），两边的改动文件区域不重叠。
+  右值装箱在 [TypeCheck.h.ct](../../selfhost/ct-ast/semantics/TypeCheck.type.ct) 的 `maybe_box`），两边的改动文件区域不重叠。
   v0-PH-53 已收口，不存在占位冲突。
 - **拆两步**：**先只读**（S1，即 `REQ-JSACCESS-1`），**后借用写**（S2/S3）。理由：只读是下游 ct-json / rill-dsl 的
   真实阻塞（`doc[0]["k"]` 的第一跳），借用写是能力补齐；先只读可以让 ct-json 提前解阻塞，且 S1 的红证最小。

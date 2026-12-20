@@ -1,13 +1,13 @@
 # DDR — TypeCheck 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/semantics/TypeCheck.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/semantics/TypeCheck.type.ct，17 项。
 
 ## TypeCheck
 
 类型：TypeCheck
-文件：selfhost/ct-ast/semantics/TypeCheck.h.ct
+文件：selfhost/ct-ast/semantics/TypeCheck.type.ct
 分类：object
-责任：TypeCheck 位于 selfhost/ct-ast/semantics/TypeCheck.h.ct；字段：struct Arena *arena, struct Symbols *sym, struct Lexer *lex 等 7 字段。
+责任：TypeCheck 位于 selfhost/ct-ast/semantics/TypeCheck.type.ct；字段：struct Arena *arena, struct Symbols *sym, struct Lexer *lex 等 7 字段。
 不变量：7 个字段由 TypeCheck 方法写；外部只读。
 状态归属：TypeCheck。
 生命周期：随 TypeCheck；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：TypeCheck -> TypeCheck。
 ## ct_TypeCheckNs
 
 类型：ct_TypeCheckNs
-文件：selfhost/ct-ast/semantics/TypeCheck.h.ct
+文件：selfhost/ct-ast/semantics/TypeCheck.type.ct
 分类：namespace
-责任：ct_TypeCheckNs 是 selfhost/ct-ast/semantics/TypeCheck.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：ct_TypeCheckNs 是 selfhost/ct-ast/semantics/TypeCheck.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

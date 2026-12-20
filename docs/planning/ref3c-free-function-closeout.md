@@ -191,18 +191,18 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 
 | # | 单元 | 未标 | 观察 | 建议处置 |
 | ---: | --- | ---: | --- | --- |
-| 1 | `semantics/OwnershipPlanner.h.ct` | 104 | 75 条首参 `ct_OwnHost *`，25 条无首参，2 条 `OwnershipPlanner *`，2 条 row helper | 决策函数归 `ct_OwnPlanner` 宿主对象（持 `ct_OwnHost *` 与状态）；`ct_OwnHost` 的 14 个函数指针只作 `callback`；全局单例入口收成 `OwnPlanner::get`；纯分类器进静态 namespace |
+| 1 | `semantics/OwnershipPlanner.type.ct` | 104 | 75 条首参 `ct_OwnHost *`，25 条无首参，2 条 `OwnershipPlanner *`，2 条 row helper | 决策函数归 `ct_OwnPlanner` 宿主对象（持 `ct_OwnHost *` 与状态）；`ct_OwnHost` 的 14 个函数指针只作 `callback`；全局单例入口收成 `OwnPlanner::get`；纯分类器进静态 namespace |
 | 2 | `lir/LowerTypes.type.ct` | 50 | 34 条 `LowerSession *`，15 条无首参，1 条 `ct_texpr *` | 34 条归同模块 `impl LowerSession`；15 条类型拼写/范围 helper 进 `LowerTypes` 静态 namespace；1 条 row helper 归 `ct_texpr` 方法或 namespace |
 | 3 | `grammar/ParseSupport.h.ct` | 49 | 48 条无首参，1 条 `FILE *`；已有 84 个方法 | `ps_*` 全局访问器并入 `ParseSupport` 字段/方法；与 semantics 侧重复的 `ps_mem_*` 入口收敛到 `ct_PsSem`/`ParseEntry`；`FILE *` hook 标 `callback` |
 | 4 | `semantics/ParseEntry.h.ct` | 48 | 48 条无首参；`parse_entry_*` 全局单例 | 提升为 `ParseEntry` session 对象（状态 + 方法）；若只做转发，收进 `ParseEntryNs` 静态 namespace；禁止用 `pure` 继续全局化 |
-| 5 | `emit/LirPrint.h.ct` | 47 | 37 条 `LowerSession *`，9 条无首参，1 条 `FILE *` | 新建 `ct_LirPrinter` 对象持 `LowerSession *`，打印 helper 归其方法；`FILE *` sink hook 标 `callback`；不要跨模块给 `LowerSession` 加方法（emit 与 lir 不同模块） |
+| 5 | `emit/LirPrint.type.ct` | 47 | 37 条 `LowerSession *`，9 条无首参，1 条 `FILE *` | 新建 `ct_LirPrinter` 对象持 `LowerSession *`，打印 helper 归其方法；`FILE *` sink hook 标 `callback`；不要跨模块给 `LowerSession` 加方法（emit 与 lir 不同模块） |
 | 6 | `tir/TModule.type.ct` | 47 | 42 条 `TModule *`，5 条无首参 | 默认不升 kind（§2.4 B3）：读写/查询归 companion 对象/静态 namespace；构造/单例入口作 `TModule::new` / `TModule::get`；若裁定升 `session`，先拆方法到 ≤12 |
 | 7 | `lir/LowerExpr.type.ct` | 45 | 40 条 `LowerSession *`，4 条 `ct_cond_text *`，1 条无首参 | 40 条在本单元 `impl LowerSession`（同模块卫星 impl）；条件文本 helper 归 `ct_cond_text` 方法或静态 namespace；1 条静态入口归 `LowerExpr` |
 | 8 | `grammar/ParseUnit.h.ct` | 41 | 36 条无首参，4 条 `Program *`，1 条 `Pos` | 同 `ParseEntry`：提升 `ParseUnit` 状态对象；`Program *` helper 进静态 namespace（`Program` 在 program 模块，跨模块不加方法） |
 | 9 | `semantics/ParseBoundary.h.ct` | 40 | 35 条无首参，4 条 `Program *`，1 条 `Pos` | 边界报告/错误状态归 `ParseBoundary` session 对象；`Program *` helper 进静态 namespace |
 | 10 | `lir/LModule.type.ct` | 39 | 24 条 `LModule *`，14 条无首参，1 条 `LModulePlan *` | 默认不升 kind（§2.4 B3）：24 条归 companion 对象（`LModulePlan` 已有 21 方法）；14 条构造/reset/单例入口作 `LModule::new` / `LModule::get`；若裁定升 `session`，49 字段必须先拆 |
 | 11 | `diag/Diag.h.ct` | 36 | 18 条 `Pos`，17 条无首参，1 条 `FILE *`；已有 31 个方法 | 不再往 `Diag` 堆方法（12 方法上限）；`Pos` 告警入口放进子对象 `ct_DiagBanner`；计数器/注册表入口归 `Diag` 现有方法或 `DiagRegistry`；`FILE *` hook 标 `callback` |
-| 12 | `semantics/TypeInfer.h.ct` | 33 | 33 条 `TypeCheck *` | `TypeCheck` 是 `row`；新建 `ct_TypeInfer` 子对象持 `TypeCheck *`（或先按字段数评估升为 `session`）；不要为归零硬造 33 个 `TypeCheck` 方法撞上限 |
+| 12 | `semantics/TypeInfer.type.ct` | 33 | 33 条 `TypeCheck *` | `TypeCheck` 是 `row`；新建 `ct_TypeInfer` 子对象持 `TypeCheck *`（或先按字段数评估升为 `session`）；不要为归零硬造 33 个 `TypeCheck` 方法撞上限 |
 | 13 | `lir/LowerSession.type.ct` | 30 | 23 条 `LowerSession *`，7 条无首参 | 23 条归 `LowerSession` 实例方法；7 条 `*_table_new` 作静态工厂或表类型 `new`；`lw_session_new/free` 作静态/实例入口 |
 | 14 | `symbols/Symbols.type.ct` | 30 | 9 条 `Symbols *`，17 条表指针，4 条无首参；已有 142 个方法 | 9 条归 `Symbols` 实例方法但先处理 method-on-temporary；17 条表访问器按 D-045 facade 保留 `ffi` 或归表对象方法（需所有者裁定）；4 条作静态入口 |
 | 15 | `emit/Emitter.h.ct` | 29 | 28 条无首参，1 条 `WriterContext *`；已有 6 个方法 | `ct_emit_bind_*`/`set_*` 归 `Emitter` 实例方法；构造/绑定入口作 `Emitter::new`；`WriterContext *` 归 `WriterContext` 方法；接近 12 上限时拆 `ct_EmitBind` 子对象 |
@@ -210,7 +210,7 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 | 17 | `lir/LowerStmt.type.ct` | 29 | 29 条 `LowerSession *` | 全部归同模块 `impl LowerSession`；按语句种类分批；递归 `lw_stmt_*` 用显式栈或 trait |
 | 18 | `build/EmitBoundary.type.ct` | 28 | 27 条无首参，1 条 `Program *` | `EmitBoundary` 由 `row` 提升为边界 session 对象（`bind`/`reset`/`plan_*` 方法）；`Program *` helper 进静态 namespace |
 | 19 | `lir/Lower.h.ct` | 24 | 15 条无首参，8 条 `LowerSession *`，1 条 `LModule *` | 8 条归 `LowerSession` 实例方法；15 条编排/入口作静态或实例方法；`LModule` 参数归 `LModule` |
-| 20 | `semantics/BuildChecks.h.ct` | 24 | 11 条 `Program *`，4 条 `Symbols *`，8 条无首参，1 条 `Arena *` | 建 `ct_BuildChecks` 对象持 `Program *`/`Symbols *`，按检查项方法化；跨模块 `Program` 不加方法 |
+| 20 | `semantics/BuildChecks.type.ct` | 24 | 11 条 `Program *`，4 条 `Symbols *`，8 条无首参，1 条 `Arena *` | 建 `ct_BuildChecks` 对象持 `Program *`/`Symbols *`，按检查项方法化；跨模块 `Program` 不加方法 |
 
 ### 3.2 全量 95 个基线单元（按 subsystem）
 
@@ -220,16 +220,16 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 
 | 单元 | 未标数 | 批次 |
 | --- | ---: | --- |
-| `semantics/OwnershipPlanner.h.ct` | 104 | O7.2 |
+| `semantics/OwnershipPlanner.type.ct` | 104 | O7.2 |
 | `semantics/ParseEntry.h.ct` | 48 | O7.1 |
 | `semantics/ParseBoundary.h.ct` | 40 | O7.1 |
-| `semantics/TypeInfer.h.ct` | 33 | O7.2 |
-| `semantics/BuildChecks.h.ct` | 24 | O7.8 |
-| `semantics/DiagApi.h.ct` | 14 | O7.8 |
-| `semantics/TraitSlot.h.ct` | 8 | O7.8 |
-| `semantics/CheckEntry.h.ct` | 7 | O7.8 |
-| `semantics/TypeInitRewrite.h.ct` | 6 | O7.8 |
-| `semantics/TypeCheck.h.ct` | 5 | O7.8 |
+| `semantics/TypeInfer.type.ct` | 33 | O7.2 |
+| `semantics/BuildChecks.type.ct` | 24 | O7.8 |
+| `semantics/DiagApi.type.ct` | 14 | O7.8 |
+| `semantics/TraitSlot.type.ct` | 8 | O7.8 |
+| `semantics/CheckEntry.type.ct` | 7 | O7.8 |
+| `semantics/TypeInitRewrite.type.ct` | 6 | O7.8 |
+| `semantics/TypeCheck.type.ct` | 5 | O7.8 |
 
 #### grammar（287）
 
@@ -238,32 +238,32 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 | `grammar/ParseSupport.h.ct` | 49 | O7.1 |
 | `grammar/ParseUnit.h.ct` | 41 | O7.1 |
 | `grammar/Parser.h.ct` | 29 | O7.7 |
-| `grammar/StmtMatch.h.ct` | 23 | O7.7 |
-| `grammar/ExprTypeText.h.ct` | 19 | O7.7 |
-| `grammar/ExprSubscript.h.ct` | 14 | O7.7 |
+| `grammar/StmtMatch.type.ct` | 23 | O7.7 |
+| `grammar/ExprTypeText.type.ct` | 19 | O7.7 |
+| `grammar/ExprSubscript.type.ct` | 14 | O7.7 |
 | `grammar/ExprTypes.h.ct` | 13 | O7.7 |
-| `grammar/TypeChk.h.ct` | 12 | O7.7 |
+| `grammar/TypeChk.type.ct` | 12 | O7.7 |
 | `grammar/Expr.h.ct` | 11 | O7.7 |
-| `grammar/ExprPure.h.ct` | 11 | O7.7 |
-| `grammar/Mem2Writes.h.ct` | 11 | O7.7 |
-| `grammar/StmtRangeText.h.ct` | 11 | O7.7 |
-| `grammar/ExprCallCheck.h.ct` | 7 | O7.7 |
+| `grammar/ExprPure.type.ct` | 11 | O7.7 |
+| `grammar/Mem2Writes.type.ct` | 11 | O7.7 |
+| `grammar/StmtRangeText.type.ct` | 11 | O7.7 |
+| `grammar/ExprCallCheck.type.ct` | 7 | O7.7 |
 | `grammar/MapBuild.h.ct` | 5 | O7.7 |
 | `grammar/Stmt.h.ct` | 5 | O7.7 |
-| `grammar/StmtRangeScan.h.ct` | 4 | O7.7 |
+| `grammar/StmtRangeScan.type.ct` | 4 | O7.7 |
 | `grammar/ExprAdtCtor.h.ct` | 3 | O7.7 |
-| `grammar/ExprStaticType.h.ct` | 3 | O7.7 |
-| `grammar/ExprTypeParse.h.ct` | 3 | O7.7 |
-| `grammar/ExprCore.h.ct` | 2 | O7.7 |
-| `grammar/ExprOptional.h.ct` | 2 | O7.7 |
-| `grammar/StmtScope.h.ct` | 2 | O7.7 |
-| `grammar/ExprClosure.h.ct` | 1 | O7.7 |
-| `grammar/ExprInstantiate.h.ct` | 1 | O7.7 |
-| `grammar/StmtControl.h.ct` | 1 | O7.7 |
-| `grammar/StmtDefer.h.ct` | 1 | O7.7 |
-| `grammar/StmtLoop.h.ct` | 1 | O7.7 |
-| `grammar/StmtSwitch.h.ct` | 1 | O7.7 |
-| `grammar/StmtUninit.h.ct` | 1 | O7.7 |
+| `grammar/ExprStaticType.type.ct` | 3 | O7.7 |
+| `grammar/ExprTypeParse.type.ct` | 3 | O7.7 |
+| `grammar/ExprCore.type.ct` | 2 | O7.7 |
+| `grammar/ExprOptional.type.ct` | 2 | O7.7 |
+| `grammar/StmtScope.type.ct` | 2 | O7.7 |
+| `grammar/ExprClosure.type.ct` | 1 | O7.7 |
+| `grammar/ExprInstantiate.type.ct` | 1 | O7.7 |
+| `grammar/StmtControl.type.ct` | 1 | O7.7 |
+| `grammar/StmtDefer.type.ct` | 1 | O7.7 |
+| `grammar/StmtLoop.type.ct` | 1 | O7.7 |
+| `grammar/StmtSwitch.type.ct` | 1 | O7.7 |
+| `grammar/StmtUninit.type.ct` | 1 | O7.7 |
 
 #### lir（275）
 
@@ -283,15 +283,15 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 
 | 单元 | 未标数 | 批次 |
 | --- | ---: | --- |
-| `emit/LirPrint.h.ct` | 47 | O7.5 |
+| `emit/LirPrint.type.ct` | 47 | O7.5 |
 | `emit/Emitter.h.ct` | 29 | O7.5 |
-| `emit/EmitterQuery.h.ct` | 11 | O7.5 |
-| `emit/EmitterText.h.ct` | 9 | O7.5 |
-| `emit/EmitHeader.h.ct` | 7 | O7.5 |
-| `emit/EmitterMapText.h.ct` | 6 | O7.5 |
+| `emit/EmitterQuery.type.ct` | 11 | O7.5 |
+| `emit/EmitterText.type.ct` | 9 | O7.5 |
+| `emit/EmitHeader.type.ct` | 7 | O7.5 |
+| `emit/EmitterMapText.type.ct` | 6 | O7.5 |
 | `emit/EntryWriter.h.ct` | 6 | O7.5 |
-| `emit/Init.h.ct` | 4 | O7.5 |
-| `emit/EmitterCore.h.ct` | 3 | O7.5 |
+| `emit/Init.type.ct` | 4 | O7.5 |
+| `emit/EmitterCore.type.ct` | 3 | O7.5 |
 
 #### pkg（103）
 
@@ -356,8 +356,8 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 | 单元 | 未标数 | 批次 |
 | --- | ---: | --- |
 | `program/BuildApi.h.ct` | 16 | O7.8 |
-| `program/AbiPlan.h.ct` | 6 | O7.8 |
-| `program/BuildCtx.h.ct` | 1 | O7.8 |
+| `program/AbiPlan.type.ct` | 6 | O7.8 |
+| `program/BuildCtx.type.ct` | 1 | O7.8 |
 
 #### ast（15）
 
@@ -511,7 +511,7 @@ python3 test/docs/check-docs.py
 | ---: | --- | --- | --- |
 | R1 | method-on-temporary | `type-level-exceptions.tsv` 的 10 条 `Symbols` `ffi` 例外：`sym_scope(s)->find_var(...)` 在方法化后变成对指针型临时量调用，AST 路径报 “a method call on a temporary”（`EmitWriters.h.ct:1862`）；1,058 处链式调用 | B5 已裁方法化（2026-12-10）；规则由 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md) 放宽“指针型临时接收者”，值型仍拒；1,058 处源码不改；**不**落局部绑定、**不**保留 facade；O7.6 冻结至 LANG-61 落地 |
 | R2 | trait/类型方法上限 | `check_type_caps.py` 的 8 个 pinned 类型上限 12 字段/12 方法；当前 HEAD 对 `Stmt` 报 `methods 15 > 12`（既有红） | O7.7 开工前先裁定 `Stmt` 的既有红；新方法优先进子对象/静态 namespace；不得把行为类型改回 `row` 逃逸 |
-| R3 | 递归方法 | Ct 固有方法没有方法前向声明，不能自递归（`grammar/StmtCore.h.ct:115-116`）。HEAD 上仍有 **12 个单元**的活跃递归：O7.2 `OwnershipPlanner`（`sb_expr_is_zero`/`sb_expr_type_text`/`sb_ret_place_unsafe`/`sb_rhs_fresh`/`sb_rhs_place` 自递归；`adt_owns` ⇄ `adt_own_kind`）、`TypeInfer`（`tc_expr_type` ⇄ `tc_expr_addr`/`tc_expr_ctype`/`tc_expr_deref`/`tc_expr_index`/`tc_expr_member_or_arrow`）；O7.3 `LowerTypes`（8 个自递归：`lw_adt_owns`/`lw_ret_is_fresh`/`lw_ret_unsafe_place`/`lw_spelling_glue`/`lw_struct_needs_init`/`lw_tir_rhs_place`/`lw_vptr_items`/`lw_vptr_stmts`）、`LowerExpr`（`lw_expr` ⇄ `lw_expr_body` ⇄ `lw_eb_*`；`lw_expr_actual` ⇄ `lw_eb_call*`；`lw_hoist_scan` ⇄ `lw_hoist_scan_body`）、`LowerStmt`（`lw_one_stmt` ⇄ 17 个 `lw_stmt_*`；`lw_one_stmt` → `lw_block_stmt` → `lw_block_finish` → `lw_fill_block` → `lw_one_stmt`）、`CleanupPlanner`（`lw_lir_mentions`/`lw_lir_returns`）；O7.4 `TModule`（`tmod_type`）、`TGraph`（`tg_dfs`）；O7.5 `LirPrint`（`lw_pw_*` ⇄ `lw_pws_*`）、`EmitterQuery`（`default_missing_field_text`）、`EmitterMapText`（`map_repeatable`）；O7.7 `Parser`（`trait_default_edges`）。`map_fold_num`/`closure_walk` 已在 HEAD 解决（前者是 `trait StmtSwitch` 方法，后者是 `Expr` 方法 + 显式栈），不再是风险项 | 统一规则：同单元互递归 ⇒ 挂 `use` trait 拿 proto；纯自递归 ⇒ 显式栈（`Vec<int>` 逆序压栈）；必须保持 DFS 顺序与输出逐字；每个单元在 unit 卡里点名本次走哪条 |
+| R3 | 递归方法 | Ct 固有方法没有方法前向声明，不能自递归（`grammar/StmtCore.type.ct:115-116`）。HEAD 上仍有 **12 个单元**的活跃递归：O7.2 `OwnershipPlanner`（`sb_expr_is_zero`/`sb_expr_type_text`/`sb_ret_place_unsafe`/`sb_rhs_fresh`/`sb_rhs_place` 自递归；`adt_owns` ⇄ `adt_own_kind`）、`TypeInfer`（`tc_expr_type` ⇄ `tc_expr_addr`/`tc_expr_ctype`/`tc_expr_deref`/`tc_expr_index`/`tc_expr_member_or_arrow`）；O7.3 `LowerTypes`（8 个自递归：`lw_adt_owns`/`lw_ret_is_fresh`/`lw_ret_unsafe_place`/`lw_spelling_glue`/`lw_struct_needs_init`/`lw_tir_rhs_place`/`lw_vptr_items`/`lw_vptr_stmts`）、`LowerExpr`（`lw_expr` ⇄ `lw_expr_body` ⇄ `lw_eb_*`；`lw_expr_actual` ⇄ `lw_eb_call*`；`lw_hoist_scan` ⇄ `lw_hoist_scan_body`）、`LowerStmt`（`lw_one_stmt` ⇄ 17 个 `lw_stmt_*`；`lw_one_stmt` → `lw_block_stmt` → `lw_block_finish` → `lw_fill_block` → `lw_one_stmt`）、`CleanupPlanner`（`lw_lir_mentions`/`lw_lir_returns`）；O7.4 `TModule`（`tmod_type`）、`TGraph`（`tg_dfs`）；O7.5 `LirPrint`（`lw_pw_*` ⇄ `lw_pws_*`）、`EmitterQuery`（`default_missing_field_text`）、`EmitterMapText`（`map_repeatable`）；O7.7 `Parser`（`trait_default_edges`）。`map_fold_num`/`closure_walk` 已在 HEAD 解决（前者是 `trait StmtSwitch` 方法，后者是 `Expr` 方法 + 显式栈），不再是风险项 | 统一规则：同单元互递归 ⇒ 挂 `use` trait 拿 proto；纯自递归 ⇒ 显式栈（`Vec<int>` 逆序压栈）；必须保持 DFS 顺序与输出逐字；每个单元在 unit 卡里点名本次走哪条 |
 | R4 | 回调/入口/ABI 误判 | `ct_OwnHost` 的 14 个函数指针、`oh_*`、`main`、`ct_pkg_*`、`ct_amalgam_*` 是真实 C 面 | 只标 `callback`/`entry`/`ffi`；不做业务方法化；生成的 `<base>.abi.c` 不写 tag |
 | R5 | seed / 生成物漂移 | 方法化会改内部 C 符号名与发射行数；seed 是冻结自举物 | 每批跑 `check-seed.sh` 两轮；符号改名与 seed 重钉同批；用户产物、goldens、诊断逐字不变；报告中列出符号变更 |
 | R6 | 全局单例换皮 | 只把 `g_*` 包成 `T.get()` 自由函数，计数降了但结构债还在 | 要求状态进对象字段；`T.get()` 只作单例入口，业务方法必须在 `T` 上；新增 `g_*` 为红 |

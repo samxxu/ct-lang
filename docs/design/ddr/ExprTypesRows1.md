@@ -1,13 +1,13 @@
 # DDR — ExprTypes 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.h.ct,selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.type.ct,selfhost/ct-ast/grammar/ExprCallCheck.type.ct,selfhost/ct-ast/grammar/ExprClosure.type.ct,selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprInstantiate.type.ct,selfhost/ct-ast/grammar/ExprStaticType.type.ct,selfhost/ct-ast/grammar/ExprTypeParse.type.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct，17 项。
 
 ## Expr
 
 类型：Expr
-文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.h.ct,selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct
+文件：selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.type.ct,selfhost/ct-ast/grammar/ExprCallCheck.type.ct,selfhost/ct-ast/grammar/ExprClosure.type.ct,selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprInstantiate.type.ct,selfhost/ct-ast/grammar/ExprStaticType.type.ct,selfhost/ct-ast/grammar/ExprTypeParse.type.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct
 分类：object
-责任：Expr 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.h.ct,selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprClosure.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprInstantiate.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct,selfhost/ct-ast/grammar/ExprTypeParse.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct；字段：struct ExprWire wire, struct ExprTables tables, struct ExprModes modes 等 5 字段。
+责任：Expr 位于 selfhost/ct-ast/grammar/Expr.h.ct,selfhost/ct-ast/grammar/ExprBinding.type.ct,selfhost/ct-ast/grammar/ExprCallCheck.type.ct,selfhost/ct-ast/grammar/ExprClosure.type.ct,selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprInstantiate.type.ct,selfhost/ct-ast/grammar/ExprStaticType.type.ct,selfhost/ct-ast/grammar/ExprTypeParse.type.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct；字段：struct ExprWire wire, struct ExprTables tables, struct ExprModes modes 等 5 字段。
 不变量：5 个字段由 Expr 方法写；外部只读。
 状态归属：Expr。
 生命周期：随 Expr；会话/行按入口或池管理。

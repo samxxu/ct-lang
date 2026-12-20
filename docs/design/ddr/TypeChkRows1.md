@@ -1,13 +1,13 @@
 # DDR — TypeChk 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/TypeChk.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/TypeChk.type.ct，17 项。
 
 ## TypeChk
 
 类型：TypeChk
-文件：selfhost/ct-ast/grammar/TypeChk.h.ct
+文件：selfhost/ct-ast/grammar/TypeChk.type.ct
 分类：row
-责任：TypeChk 是 selfhost/ct-ast/grammar/TypeChk.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：TypeChk 是 selfhost/ct-ast/grammar/TypeChk.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 TypeChkNs 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 TypeChkNs 提供。
 生命周期：无运行时状态，随进程/编译期。
@@ -25,9 +25,9 @@ C 名映射：TypeChk -> TypeChk。
 ## ChkHost
 
 类型：ChkHost
-文件：selfhost/ct-ast/grammar/TypeChk.h.ct
+文件：selfhost/ct-ast/grammar/TypeChk.type.ct
 分类：row
-责任：ChkHost 位于 selfhost/ct-ast/grammar/TypeChk.h.ct；字段：void *ctx, int (*type)(void *ctx, int n, char *out, int cap, int *is_zero), const char *(*type_text)(void *ctx, int n, int *is_zero) 等 7 字段。
+责任：ChkHost 位于 selfhost/ct-ast/grammar/TypeChk.type.ct；字段：void *ctx, int (*type)(void *ctx, int n, char *out, int cap, int *is_zero), const char *(*type_text)(void *ctx, int n, int *is_zero) 等 7 字段。
 不变量：7 个字段由 ct_ExprTypesNs 方法写；外部只读，计数与容量成对。
 状态归属：ct_ExprTypesNs。
 生命周期：随 ct_ExprTypesNs；会话/行按入口或池管理。
@@ -45,9 +45,9 @@ C 名映射：ChkHost -> ChkHost。
 ## ChkPos
 
 类型：ChkPos
-文件：selfhost/ct-ast/grammar/TypeChk.h.ct
+文件：selfhost/ct-ast/grammar/TypeChk.type.ct
 分类：object
-责任：ChkPos 位于 selfhost/ct-ast/grammar/TypeChk.h.ct；字段：int line, int col, int arg。
+责任：ChkPos 位于 selfhost/ct-ast/grammar/TypeChk.type.ct；字段：int line, int col, int arg。
 不变量：3 个字段由 ChkPos 方法写；外部只读。
 状态归属：ChkPos。
 生命周期：随 ChkPos；会话/行按入口或池管理。

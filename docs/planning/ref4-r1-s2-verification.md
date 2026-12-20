@@ -100,8 +100,8 @@ import semantics::TraitSlot;
 import semantics::TypeCheck;
 ```
 
-- 定义在 `semantics/TypeInfer.h.ct:103`，但 `TypeInfer.h` 不发布该符号；
-- 发布者是 `semantics/TypeCheck.h.ct:53-68` 的 16 条门面声明；
+- 定义在 `semantics/TypeInfer.type.ct:103`，但 `TypeInfer.h` 不发布该符号；
+- 发布者是 `semantics/TypeCheck.type.ct:53-68` 的 16 条门面声明；
 - 只 import `TypeCheck` 的 `tir/TBuilder.type.ct` 在生成 C 里靠 `TypeCheck.h` 拿到原型。
 
 删掉门面声明会把符号移进 `TypeInfer.h`，而只 import 门面 unit 的消费者不会跟着
@@ -145,7 +145,7 @@ goldens/seed 的字节 diff）。R4-2 的 `CallTemps` 两者同序，不受影�
 | 样本 | 形态 | 说明 |
 | --- | --- | --- |
 | `test/modules/split/impl_dog.h.ct:21` | `pub struct Dog *dog_get(void);` + 不带 `pub` 的定义 | 生成 `impl_dog.h` 有 `dog_get` 原型，`.c` 定义是 external；删声明即 V2 |
-| `semantics/TypeCheck.h.ct:53-68` | 16 条跨 unit 门面 | V3；定义在 `TypeInfer.h.ct` / `TypeInitRewrite.h.ct` |
+| `semantics/TypeCheck.type.ct:53-68` | 16 条跨 unit 门面 | V3；定义在 `TypeInfer.h.ct` / `TypeInitRewrite.h.ct` |
 | `tir/TBuilder.type.ct:361-367` | 3 条声明与 `pub` 定义签名不同 | R4-0 的 `dup_pub_sigdiff`；基线生成头用定义签名，声明是陈旧源 |
 
 `impl_dog.h.ct` 的生成头（基线 seed 的期望文件）只有一行原型：

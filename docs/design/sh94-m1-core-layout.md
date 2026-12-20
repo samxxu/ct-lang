@@ -34,7 +34,7 @@ trait 必须是 `pub`：私有 trait 的 `_vtbl` 结构只写进**声明单元**
 | `frontend/parse/ExprCore.h.ct` | 459 | `ExprAdtCtor.h.ct`（ADT 构造语法） | 167 | `ExprAdt`：`adt_ctor_ahead`、`parse_adt_ctor` |
 | | | `ExprNewObject.h.ct`（`new` 构造 + Box 自动解引用） | 264 | `ExprNew`：`Box_member_deref`、`new_ahead`、`parse_new_expr` |
 | `frontend/parse/StmtCore.h.ct` | 195 | `StmtDefer.h.ct`（defer / errdefer / AutoDrop 释放） | 389 | `StmtDeferOps` 13 个方法 + `autodrop_append` |
-| `backend/emit/EmitterCore.h.ct` | 248 | `EmitterTry.h.ct`（postfix `?` 支持） | 151 | `EmitterTryOps`：`try_result_tag`、`try_result_cols`、`try_cleanup`、`try_release_payload` |
+| `backend/emit/EmitterCore.type.ct` | 248 | `EmitterTry.h.ct`（postfix `?` 支持） | 151 | `EmitterTryOps`：`try_result_tag`、`try_result_cols`、`try_cleanup`、`try_release_payload` |
 
 - 新 trait：`StmtDeferOps`、`EmitterTryOps` 都是 `pub`，与 `StmtOps` / `EmitOps`
   并列在各自 Core 里；struct 的 `use` 子句按追加顺序登记。
@@ -166,7 +166,7 @@ A1 是 spike：先验证“子单元只 import Core、宿主 import 子单元、
 `emit_program` / `emit_unit` / `fail` / `fail_from` 留在 `EmitOps` 作入口。
 
 **施工状态（2026-11-27，S8 尾）**：D4 已落 10/11 方法 + 依赖自由函数
-`adoption_default_only` 到 `backend/emit/EmitHeader.h.ct`；D5 全部落盘
+`adoption_default_only` 到 `backend/emit/EmitHeader.type.ct`；D5 全部落盘
 （`emit_type_decl` + 六个 `em_decl_*` + `emit_impls` + 实例/闭包/ADT 胶水
 27 个自由函数）到 `EmitDecl.h.ct`；D6 全部落盘（五个分发器 + 全部
 `em_*` / `sb_*` / `match_*` / `eb_*` 切片）到 `EmitExpr.h.ct`。
@@ -186,7 +186,7 @@ ADT 胶水与 map JSON 仍读符号表，“只消费 LModule”未完成，见
 
 | 片 | 方法（定义行） | 约行数 | 新单元 | 对外调用 |
 | --- | --- | --- | --- | --- |
-| D2 `EmitInvariant` | `invariant_edge` 10261 / `invariant_scan` 10304 / `invariant_check` 10392 / `invariant_temp_check` 10478 | 263 | `backend/emit/EmitInvariant.h.ct` | 组内互调；由 host `emit_unit` 调用 |
+| D2 `EmitInvariant` | `invariant_edge` 10261 / `invariant_scan` 10304 / `invariant_check` 10392 / `invariant_temp_check` 10478 | 263 | `backend/emit/EmitInvariant.type.ct` | 组内互调；由 host `emit_unit` 调用 |
 | D1 `EmitHoist` | `expr_unstable` 7285 / `hoist_rvalue` 7319 / `hoist_scan` 7341 / `emit_hoists` 7449 / `hoist_expr` 7529 | 243 | `backend/emit/EmitHoist.h.ct` | 调用留在 `EmitOps` 的 `emit_indent`（7302–7318）与 `emit_expr` |
 | D3 `EmitInit` | `emit_raw_init` 7982 / `emit_range_init` 8050 / `emit_brace_init` 8086 / `emit_map_brace_init` 8113 | 159 | `backend/emit/EmitInit.h.ct` | 调用 `emit_expr` / `emit_brace_init` 组内 |
 

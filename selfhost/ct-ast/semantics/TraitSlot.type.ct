@@ -1,6 +1,6 @@
 /*
  * TraitSlot.h.ct - trait vtable-slot and overload symbol spelling
- * (R6-revdep, D-050/W6g; sunk out of grammar/ExprTypeText.h.ct).
+ * (R6-revdep, D-050/W6g; sunk out of grammar/ExprTypeText.type.ct).
  *
  * These helpers are a symbol-table concern: they read the trait / impl rows
  * and turn a type spelling into an injective identifier fragment. Moving them

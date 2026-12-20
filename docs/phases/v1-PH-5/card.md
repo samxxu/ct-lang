@@ -101,7 +101,7 @@ version-minor: 5
 | 点形态真实调用（`examples` + `test`，`.ct`） | **51 处 / 21 文件** | 51 处 / 21 文件 | 无差异 |
 | Arena 非 node 调用（`selfhost`，排除定义单元） | **66 处 / 23 单元** | 66 处 / 23 单元 | 无差异 |
 | `arena_node` 调用（`selfhost`，排除定义单元） | **4915 处 / 42 单元（全部迁移，不保留）** | 4901 处 / 44 单元 | 调用 +14（`v1.4.1` 窗口新增）；单元 42：同一脚本在 ARCH 基线 `7393010c4` 复现为 42，ARCH 的 44 按该口径不可复现 |
-| Arena 迁移合计 | **4981 处 / 44 单元** | — | 非 node 66 + `arena_node` 4915；44 是两组单元的并集（`main.ct` 与 `semantics/TypeCheck.h.ct` 只在非 node 组） |
+| Arena 迁移合计 | **4981 处 / 44 单元** | — | 非 node 66 + `arena_node` 4915；44 是两组单元的并集（`main.ct` 与 `semantics/TypeCheck.type.ct` 只在非 node 组） |
 
 口径：点形态按 `\b[A-Z]\w*(<[^<>]*>)?\s*\.\s*[a-z_]\w*\s*\(` 与
 `\w*::[A-Z]\w*\.\s*[a-z_]\w*\s*\(` 扫描 `examples/**/*.ct` + `test/**/*.ct`，去行尾

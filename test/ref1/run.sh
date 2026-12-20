@@ -156,8 +156,8 @@ section_r12() {
         ok "no program namespace"
     fi
     # The map family travels with MapTable: MapBind and Call stay exported.
-    if grep -q 'pub struct MapBind' selfhost/ct-ast/program/MapTable.h.ct \
-       && grep -q 'pub struct Call' selfhost/ct-ast/program/MapTable.h.ct; then
+    if grep -q 'pub struct MapBind' selfhost/ct-ast/program/MapTable.type.ct \
+       && grep -q 'pub struct Call' selfhost/ct-ast/program/MapTable.type.ct; then
         ok "program/MapTable carries MapBind and Call"
     else
         bad "program/MapTable carries MapBind and Call" "missing"
@@ -547,14 +547,14 @@ section_r62() {
 
 section_r62c() {
     echo "== R6-2c/S1: parse entry owns the parse session =="
-    # The structural fixture pins the S1 edge: grammar/ParseUnit.h.ct owns
+    # The structural fixture pins the S1 edge: grammar/ParseUnit.type.ct owns
     # Lexer/Parser/ParseSupport/Symbols/Arena and returns pure data, while
     # build/Module.h.ct names neither lex:: nor grammar:: (the symbols::
     # tail is pinned for S3/S5).
     run "parse entry / Module edge fixture" \
         python3 test/ref1/check_parse_entry.py
     echo "== R6-2c/S2: check entry owns the semantics session =="
-    # S2 pins the other half: semantics/CheckEntry.h.ct owns the
+    # S2 pins the other half: semantics/CheckEntry.type.ct owns the
     # TypeCheck/Memory session and returns checkpoint data, build/CheckBoundary
     # is the only face Module sees, and Module's 19 semantics:: / 3 TypeCheck /
     # 3 Memory references go to zero (a staged slice can pin above zero via

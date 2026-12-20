@@ -45,13 +45,13 @@
 | 6 | [Stmt.h.ct](../../selfhost/ct-ast/grammar/Stmt.h.ct) | 3,964 | 56 | 249 | 116 |
 | 7 | [TBuilder.h.ct](../../selfhost/ct-ast/tir/TBuilder.type.ct) | 2,883 | 56 | 245 | 111 |
 | 8 | [RuntimeAmalgam.h.ct](../../selfhost/ct-ast/build/AmalgamWriter.h.ct) | 2,536 | 72 | 275 | 137 |
-| 9 | [LirPrint.h.ct](../../selfhost/ct-ast/emit/LirPrint.h.ct) | 2,477 | 45 | 92 | 47 |
-| 10 | [StmtMatch.h.ct](../../selfhost/ct-ast/grammar/StmtMatch.h.ct) | 2,392 | 39 | 241 | 80 |
+| 9 | [LirPrint.h.ct](../../selfhost/ct-ast/emit/LirPrint.type.ct) | 2,477 | 45 | 92 | 47 |
+| 10 | [StmtMatch.h.ct](../../selfhost/ct-ast/grammar/StmtMatch.type.ct) | 2,392 | 39 | 241 | 80 |
 | 11 | [EntryWriter.h.ct](../../selfhost/ct-ast/emit/EntryWriter.h.ct) | 2,377 | 78 | 221 | 104 |
-| 12 | [EmitShell.h.ct](../../selfhost/ct-ast/emit/ShellWriter.h.ct) | 2,271 | 43 | 215 | 63 |
+| 12 | [EmitShell.h.ct](../../selfhost/ct-ast/emit/ShellWriter.type.ct) | 2,271 | 43 | 215 | 63 |
 | 13 | [ParseSupport.h.ct](../../selfhost/ct-ast/grammar/ParseSupport.h.ct) | 2,236 | 125 | 120 | 43 |
-| 14 | [DeclWriter.h.ct](../../selfhost/ct-ast/emit/DeclWriter.h.ct) | 2,225 | 45 | 211 | 68 |
-| 15 | [OwnershipPlanner.h.ct](../../selfhost/ct-ast/semantics/OwnershipPlanner.h.ct) | 2,008 | 88 | 170 | 76 |
+| 14 | [DeclWriter.h.ct](../../selfhost/ct-ast/emit/DeclWriter.type.ct) | 2,225 | 45 | 211 | 68 |
+| 15 | [OwnershipPlanner.h.ct](../../selfhost/ct-ast/semantics/OwnershipPlanner.type.ct) | 2,008 | 88 | 170 | 76 |
 
 | # | 文件 | 行数 | 函数数 | 最大函数体 | 最大分支 |
 | ---: | --- | ---: | ---: | ---: | ---: |
@@ -60,13 +60,13 @@
 | 3 | [LowerExpr.h.ct](../../selfhost/ct-ast/lir/LowerExpr.type.ct) | 1,641 | 42 | 131 | 76 |
 | 4 | [PkgInstall.h.ct](../../selfhost/ct-ast/pkg/PkgInstall.type.ct) | 1,627 | 10 | 396 | 120 |
 | 5 | [Driver.h.ct](../../selfhost/ct-ast/cli/Driver.h.ct) | 1,469 | 15 | 239 | 63 |
-| 6 | [ExprTypeParse.h.ct](../../selfhost/ct-ast/grammar/ExprTypeParse.h.ct) | 1,387 | 18 | 220 | 67 |
+| 6 | [ExprTypeParse.h.ct](../../selfhost/ct-ast/grammar/ExprTypeParse.type.ct) | 1,387 | 18 | 220 | 67 |
 | 7 | [Pkg.h.ct](../../selfhost/ct-ast/pkg/Pkg.h.ct) | 1,297 | 17 | 219 | 54 |
-| 8 | [ExprStaticType.h.ct](../../selfhost/ct-ast/grammar/ExprStaticType.h.ct) | 1,278 | 20 | 160 | 59 |
+| 8 | [ExprStaticType.h.ct](../../selfhost/ct-ast/grammar/ExprStaticType.type.ct) | 1,278 | 20 | 160 | 59 |
 | 9 | [Diag.h.ct](../../selfhost/ct-ast/diag/Diag.h.ct) | 1,263 | 68 | 199 | 39 |
 | 10 | [LowerTypes.h.ct](../../selfhost/ct-ast/lir/LowerTypes.type.ct) | 1,259 | 44 | 52 | 56 |
 | 11 | [Lower.h.ct](../../selfhost/ct-ast/lir/Lower.h.ct) | 1,243 | 23 | 166 | 56 |
-| 12 | [TypeInfer.h.ct](../../selfhost/ct-ast/semantics/TypeInfer.h.ct) | 1,236 | 31 | 197 | 41 |
+| 12 | [TypeInfer.h.ct](../../selfhost/ct-ast/semantics/TypeInfer.type.ct) | 1,236 | 31 | 197 | 41 |
 | 13 | [ExprTypes.h.ct](../../selfhost/ct-ast/grammar/ExprTypes.h.ct) | 1,202 | 17 | 157 | 91 |
 | 14 | [MapBuild.h.ct](../../selfhost/ct-ast/grammar/MapBuild.h.ct) | 1,189 | 15 | 247 | 131 |
 | 15 | [LModule.h.ct](../../selfhost/ct-ast/lir/LModule.type.ct) | 1,106 | 51 | 25 | 11 |
@@ -105,8 +105,8 @@
 | 246 | 81 | 方法 | [Stmt.h.ct:2778](../../selfhost/ct-ast/grammar/Stmt.h.ct#L2778) | `parse_decl_node` |
 | 245 | 83 | 函数 | [TBuilder.h.ct:1353](../../selfhost/ct-ast/tir/TBuilder.type.ct#L1353) | `tb_expr` |
 | 245 | 78 | 函数 | [Parser.h.ct:635](../../selfhost/ct-ast/grammar/Parser.h.ct#L635) | `ptr_method` |
-| 243 | 73 | 方法 | [StmtLoop.h.ct:467](../../selfhost/ct-ast/grammar/StmtLoop.h.ct#L467) | `parse_foreach` |
-| 241 | 80 | 方法 | [StmtMatch.h.ct:1872](../../selfhost/ct-ast/grammar/StmtMatch.h.ct#L1872) | `parse_match` |
+| 243 | 73 | 方法 | [StmtLoop.h.ct:467](../../selfhost/ct-ast/grammar/StmtLoop.type.ct#L467) | `parse_foreach` |
+| 241 | 80 | 方法 | [StmtMatch.h.ct:1872](../../selfhost/ct-ast/grammar/StmtMatch.type.ct#L1872) | `parse_match` |
 | 239 | 95 | 函数 | [TBuilder.h.ct:1922](../../selfhost/ct-ast/tir/TBuilder.type.ct#L1922) | `tb_stmt` |
 | 239 | 45 | 函数 | [Driver.h.ct:1064](../../selfhost/ct-ast/cli/Driver.h.ct#L1064) | `cmd_compile_unit` |
 | 234 | 139 | 函数 | [Expr.h.ct:5104](../../selfhost/ct-ast/grammar/Expr.h.ct#L5104) | `pp_name_value` |
@@ -115,20 +115,20 @@
 | 231 | 63 | 方法 | [Driver.h.ct:216](../../selfhost/ct-ast/cli/Driver.h.ct#L216) | `load_builtin` |
 | 230 | 51 | 方法 | [Parser.h.ct:3946](../../selfhost/ct-ast/grammar/Parser.h.ct#L3946) | `parse_func` |
 | 229 | 66 | 函数 | [PkgInstall.h.ct:1399](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L1399) | `pkg_migrate` |
-| 226 | 69 | 方法 | [StmtMatch.h.ct:2165](../../selfhost/ct-ast/grammar/StmtMatch.h.ct#L2165) | `parse_match_expr` |
+| 226 | 69 | 方法 | [StmtMatch.h.ct:2165](../../selfhost/ct-ast/grammar/StmtMatch.type.ct#L2165) | `parse_match_expr` |
 | 226 | 65 | 方法 | [Parser.h.ct:4468](../../selfhost/ct-ast/grammar/Parser.h.ct#L4468) | `parse_record_def` |
 | 223 | 88 | 方法 | [PkgInstall.h.ct:916](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L916) | `pkgo_install` |
 | 222 | 78 | 方法 | [Expr.h.ct:2911](../../selfhost/ct-ast/grammar/Expr.h.ct#L2911) | `parse_unary` |
 | 221 | 104 | 函数 | [EntryWriter.h.ct](../../selfhost/ct-ast/emit/EntryWriter.h.ct) | `ct_shell_plan_add_surface` |
-| 220 | 67 | 函数 | [ExprTypeParse.h.ct:772](../../selfhost/ct-ast/grammar/ExprTypeParse.h.ct#L772) | `tp_ident_bare` |
+| 220 | 67 | 函数 | [ExprTypeParse.h.ct:772](../../selfhost/ct-ast/grammar/ExprTypeParse.type.ct#L772) | `tp_ident_bare` |
 | 219 | 64 | 函数 | [Expr.h.ct:6429](../../selfhost/ct-ast/grammar/Expr.h.ct#L6429) | `pf_call_inherent` |
 | 219 | 46 | 函数 | [Pkg.h.ct:501](../../selfhost/ct-ast/pkg/Pkg.h.ct#L501) | `pir_load_rows` |
 | 217 | 65 | 函数 | [Module.h.ct:2306](../../selfhost/ct-ast/build/Module.h.ct#L2306) | `module_br_lib` |
 | 215 | 111 | 函数 | [TBuilder.h.ct:632](../../selfhost/ct-ast/tir/TBuilder.type.ct#L632) | `tb_type_of` |
-| 215 | 63 | 函数 | [EmitShell.h.ct:970](../../selfhost/ct-ast/emit/ShellWriter.h.ct) | `emit_unit_body` |
-| 211 | 61 | 函数 | [DeclWriter.h.ct](../../selfhost/ct-ast/emit/DeclWriter.h.ct) | `emit_impls_trait_rows` |
+| 215 | 63 | 函数 | [EmitShell.h.ct:970](../../selfhost/ct-ast/emit/ShellWriter.type.ct) | `emit_unit_body` |
+| 211 | 61 | 函数 | [DeclWriter.h.ct](../../selfhost/ct-ast/emit/DeclWriter.type.ct) | `emit_impls_trait_rows` |
 | 210 | 71 | 方法 | [Parser.h.ct:4914](../../selfhost/ct-ast/grammar/Parser.h.ct#L4914) | `parse_typedef` |
-| 208 | 68 | 函数 | [DeclWriter.h.ct](../../selfhost/ct-ast/emit/DeclWriter.h.ct) | `emit_impls` |
+| 208 | 68 | 函数 | [DeclWriter.h.ct](../../selfhost/ct-ast/emit/DeclWriter.type.ct) | `emit_impls` |
 | 207 | 46 | 函数 | [Pkg.h.ct:209](../../selfhost/ct-ast/pkg/Pkg.h.ct#L209) | `pkg_index_verify` |
 | 206 | 72 | 方法 | [Parser.h.ct:4705](../../selfhost/ct-ast/grammar/Parser.h.ct#L4705) | `parse_enum_def` |
 | 205 | 95 | 方法 | [Parser.h.ct:1449](../../selfhost/ct-ast/grammar/Parser.h.ct#L1449) | `top_decl` |
@@ -136,7 +136,7 @@
 | 204 | 65 | 方法 | [Stmt.h.ct:3080](../../selfhost/ct-ast/grammar/Stmt.h.ct#L3080) | `parse_expr_stmt_node` |
 | 202 | 72 | 函数 | [RuntimeAmalgam.h.ct:1196](../../selfhost/ct-ast/build/AmalgamWriter.h.ct#L1196) | `merge_single_header` |
 | 202 | 65 | 函数 | [EmitWriters.h.ct:6178](../../selfhost/ct-ast/emit/EmitWriters.h.ct#L6178) | `em_node_ret` |
-| 202 | 57 | 函数 | [EmitHeader.h.ct:418](../../selfhost/ct-ast/emit/EmitHeader.h.ct#L418) | `write_map` |
+| 202 | 57 | 函数 | [EmitHeader.h.ct:418](../../selfhost/ct-ast/emit/EmitHeader.type.ct#L418) | `write_map` |
 
 ## 6. 分支热点
 

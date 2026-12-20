@@ -35,16 +35,16 @@
 | 7 | [`frontend/sym/Symbols.h.ct`](../../selfhost/ct-ast/symbols/Symbols.type.ct) | 3,954 | 符号表：类型别名、函数、变量、scope、trait、struct、ADT、closure | `SymbolTypes` / `SymbolFuncs` / `SymbolScopes` / `SymbolAdt`；已有多个小 trait | **中高**，1.5–3 周 |
 | 8 | [`frontend/parse/Stmt.h.ct`](../../selfhost/ct-ast/grammar/Stmt.h.ct) | 3,410 | 语句/声明体、return/cleanup、loop、局部初始化 | `StmtDecl` / `StmtControl` / `StmtCleanup`；`StmtMatch` 已独立 | **高**，2–3 周 |
 | 9 | [`backend/tir/TBuilder.type.ct`](../../selfhost/ct-ast/tir/TBuilder.type.ct) | 2,827 | AST→TIR 构建、表达式/语句/decl | `TBuildExpr` / `TBuildStmt` / `TBuildDecl`；需要共享 builder 状态 | **中高**，1.5–3 周 |
-| 10 | [`frontend/parse/StmtMatch.h.ct`](../../selfhost/ct-ast/grammar/StmtMatch.h.ct) | 2,269 | match 模式读取、DNF、绑定校验、commit | `MatchPattern` / `MatchBind` / `MatchLower`；模式读与绑定检查可分开 | **中**，1–2 周 |
-| 11 | [`backend/emit/DeclWriter.h.ct`](../../selfhost/ct-ast/emit/DeclWriter.h.ct) | 2,090 | 全局声明、trait/vtable、map、link extern | `EmitVtable` / `EmitMap` / `EmitProto` / `EmitExtern` | **中**，1–1.5 周 |
-| 12 | [`backend/emit/EmitShell.h.ct`](../../selfhost/ct-ast/emit/ShellWriter.h.ct) | 1,766 | unit 头、include、原型、shell 收尾 | `EmitIncludes` / `EmitProtos` / `EmitUnitShell` | **中**，1 周 |
-| 13 | [`frontend/type/TypeCheck.h.ct`](../../selfhost/ct-ast/semantics/TypeCheck.h.ct) | 1,729 | 类型推断、接口类型、初始化重写、box | `TypeIface` / `TypeExpr` / `TypeInit`；拆 `TypeOps` | **高**，1.5–3 周 |
+| 10 | [`frontend/parse/StmtMatch.h.ct`](../../selfhost/ct-ast/grammar/StmtMatch.type.ct) | 2,269 | match 模式读取、DNF、绑定校验、commit | `MatchPattern` / `MatchBind` / `MatchLower`；模式读与绑定检查可分开 | **中**，1–2 周 |
+| 11 | [`backend/emit/DeclWriter.type.ct`](../../selfhost/ct-ast/emit/DeclWriter.type.ct) | 2,090 | 全局声明、trait/vtable、map、link extern | `EmitVtable` / `EmitMap` / `EmitProto` / `EmitExtern` | **中**，1–1.5 周 |
+| 12 | [`backend/emit/EmitShell.h.ct`](../../selfhost/ct-ast/emit/ShellWriter.type.ct) | 1,766 | unit 头、include、原型、shell 收尾 | `EmitIncludes` / `EmitProtos` / `EmitUnitShell` | **中**，1 周 |
+| 13 | [`frontend/type/TypeCheck.h.ct`](../../selfhost/ct-ast/semantics/TypeCheck.type.ct) | 1,729 | 类型推断、接口类型、初始化重写、box | `TypeIface` / `TypeExpr` / `TypeInit`；拆 `TypeOps` | **高**，1.5–3 周 |
 | 14 | [`backend/emit/Emitter.h.ct`](../../selfhost/ct-ast/emit/Emitter.h.ct) | 1,610 | 发射器共享状态、类型/名字/生命周期工具 | **不建议为行数拆**；只可抽纯工具函数 | **低收益** |
 | 15 | [`tool/driver/Driver.h.ct`](../../selfhost/ct-ast/cli/Driver.h.ct) | 1,585 | CLI：compile/build/check/show、参数、输出 | `DriverCompile` / `DriverBuild` / `DriverCheck`；共享 `Driver` 状态 | **中**，1–2 周 |
-| 16 | [`frontend/parse/ExprTypeParse.h.ct`](../../selfhost/ct-ast/grammar/ExprTypeParse.h.ct) | 1,293 | 类型读取、泛型、functor 箭头、`My::Type` | `TypeAtom` / `TypeGeneric` / `TypeFunctor` | **中**，3–5 天 |
+| 16 | [`frontend/parse/ExprTypeParse.h.ct`](../../selfhost/ct-ast/grammar/ExprTypeParse.type.ct) | 1,293 | 类型读取、泛型、functor 箭头、`My::Type` | `TypeAtom` / `TypeGeneric` / `TypeFunctor` | **中**，3–5 天 |
 | 17 | [`backend/tir/TModule.type.ct`](../../selfhost/ct-ast/tir/TModule.type.ct) | 1,291 | TIR 类型定义/kind 枚举 | `TModuleTypes` / `TModuleKinds`；纯声明，低风险 | **易**，2–4 天 |
 | 18 | [`backend/lir/LModule.type.ct`](../../selfhost/ct-ast/lir/LModule.type.ct) | 1,278 | LIR 类型定义/kind 枚举 | `LModuleTypes` / `LModuleKinds`；纯声明 | **易**，2–4 天 |
-| 19 | [`frontend/parse/ExprStaticType.h.ct`](../../selfhost/ct-ast/grammar/ExprStaticType.h.ct) | 1,233 | 按 node kind 的静态类型分片 | 按 `ADTCTOR`/`VAR`/`TRY`/`INDEX`/`DEREF` 继续切片 | **中**，3–5 天 |
+| 19 | [`frontend/parse/ExprStaticType.h.ct`](../../selfhost/ct-ast/grammar/ExprStaticType.type.ct) | 1,233 | 按 node kind 的静态类型分片 | 按 `ADTCTOR`/`VAR`/`TRY`/`INDEX`/`DEREF` 继续切片 | **中**，3–5 天 |
 | 20 | [`frontend/parse/ParseSupport.h.ct`](../../selfhost/ct-ast/grammar/ParseSupport.h.ct) | 1,223 | parser 支持 trait + std 表 | `ParseSupportTables`（map std names/headers）+ 支持逻辑 | **易**，1–2 天 |
 | 21 | [`tool/diag/Diag.h.ct`](../../selfhost/ct-ast/diag/Diag.h.ct) | 1,182 | 诊断码 registry + warning store + JSON | `DiagRegistry`（码表/文本）+ `DiagStore` | **易**，1–2 天 |
 | 22 | [`frontend/parse/MapBuild.h.ct`](../../selfhost/ct-ast/grammar/MapBuild.h.ct) | 1,151 | `map trait` 构建/绑定/rewrite | `MapBuildParse` / `MapBuildBind` / `MapRewrite` | **中**，3–5 天 |

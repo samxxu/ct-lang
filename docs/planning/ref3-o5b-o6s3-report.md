@@ -213,7 +213,7 @@ free_fn_check: OK (105 unit(s), 1818 legacy free function(s), 67 tagged exceptio
    设计表，登记给 REF-1 维护。
 2. **10 个同类锚保留**（§1 末）：unit-name-lint 尚无“纯函数单元”例外。
 3. **`EmitterCore.h.ct` 14 个主类型**（原 baseline 记 13）与
-   `program/AbiPlan.h.ct` 的 `AbiMethod`+`AbiPlan` 是既有 unit-name 债；
+   `program/AbiPlan.type.ct` 的 `AbiMethod`+`AbiPlan` 是既有 unit-name 债；
    已在 `tools/ref1-unit-name-baseline.tsv` 记录，不在 O5b 拆。
 4. **自由函数仍有 1,818 个存量**：门槛是棘轮（只降不升），不是“归零”；
    15 个切片单元内的 static helper 仍在存量里。

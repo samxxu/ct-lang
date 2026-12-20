@@ -1,13 +1,13 @@
 # DDR — Memory 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/semantics/Memory.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/semantics/Memory.type.ct，17 项。
 
 ## Memory
 
 类型：Memory
-文件：selfhost/ct-ast/semantics/Memory.h.ct
+文件：selfhost/ct-ast/semantics/Memory.type.ct
 分类：object
-责任：Memory 位于 selfhost/ct-ast/semantics/Memory.h.ct；字段：struct Arena * arena, struct Symbols * sym, const char * path 等 7 字段。
+责任：Memory 位于 selfhost/ct-ast/semantics/Memory.type.ct；字段：struct Arena * arena, struct Symbols * sym, const char * path 等 7 字段。
 不变量：7 个字段由 Memory 方法写；外部只读。
 状态归属：Memory。
 生命周期：随 Memory；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：Memory -> Memory。
 ## LeakState
 
 类型：LeakState
-文件：selfhost/ct-ast/semantics/Memory.h.ct
+文件：selfhost/ct-ast/semantics/Memory.type.ct
 分类：row
-责任：LeakState 位于 selfhost/ct-ast/semantics/Memory.h.ct；字段：int active, int frame, int impl 等 4 字段。
+责任：LeakState 位于 selfhost/ct-ast/semantics/Memory.type.ct；字段：int active, int frame, int impl 等 4 字段。
 不变量：4 个字段由 Memory 方法写；外部只读。
 状态归属：Memory。
 生命周期：随 Memory；会话/行按入口或池管理。
@@ -45,9 +45,9 @@ C 名映射：LeakState -> LeakState。
 ## OwnTable
 
 类型：OwnTable
-文件：selfhost/ct-ast/semantics/Memory.h.ct
+文件：selfhost/ct-ast/semantics/Memory.type.ct
 分类：row
-责任：OwnTable 位于 selfhost/ct-ast/semantics/Memory.h.ct；字段：int own_decl[4096], int nowner, int own_kind[4096] 等 6 字段。
+责任：OwnTable 位于 selfhost/ct-ast/semantics/Memory.type.ct；字段：int own_decl[4096], int nowner, int own_kind[4096] 等 6 字段。
 不变量：6 个字段由 Memory 方法写；外部只读，计数与容量成对。
 状态归属：Memory。
 生命周期：随 Memory；会话/行按入口或池管理。

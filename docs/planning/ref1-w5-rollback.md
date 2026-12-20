@@ -30,7 +30,7 @@
 
 | 任务 | 单独 revert | 非 bootstrap 冲突 | 源码面 | 结果 |
 | --- | --- | --- | --- | --- |
-| R5-3 | **冲突（3 文件）** | `selfhost/ct-ast/backend/emit/LirPrint.h.ct`（modify/delete）；`bootstrap/MANIFEST.sha256`、`bootstrap/ct-ast/LirPrint.c` 为生成物/簿记 | 可解：revert 要删 `LirPrint.h.ct`，HEAD 的改动只是 `ee7ef1c23` 的 cap 宏去重；`git rm` 后源码一致 | drill3：`git rm LirPrint.h.ct` + 取 `31f78cfb7~1` 的 `bootstrap/` 后 **构建 OK**；再单独 revert 红提交 `31f78cfb7`（先绿后红会在绿的冲突处中止，红提交不会自动应用）后 **REF-1 100/0**；`--emit-c` 与旧 bootstrap 只差 `EmitWriters.c` 的重复 `#define` 块与行号注释（`ee7ef1c23`/`e71120252` 的簿记），**不是 R5-3 的源码差异** |
+| R5-3 | **冲突（3 文件）** | `selfhost/ct-ast/backend/emit/LirPrint.type.ct`（modify/delete）；`bootstrap/MANIFEST.sha256`、`bootstrap/ct-ast/LirPrint.c` 为生成物/簿记 | 可解：revert 要删 `LirPrint.h.ct`，HEAD 的改动只是 `ee7ef1c23` 的 cap 宏去重；`git rm` 后源码一致 | drill3：`git rm LirPrint.h.ct` + 取 `31f78cfb7~1` 的 `bootstrap/` 后 **构建 OK**；再单独 revert 红提交 `31f78cfb7`（先绿后红会在绿的冲突处中止，红提交不会自动应用）后 **REF-1 100/0**；`--emit-c` 与旧 bootstrap 只差 `EmitWriters.c` 的重复 `#define` 块与行号注释（`ee7ef1c23`/`e71120252` 的簿记），**不是 R5-3 的源码差异** |
 | R5-2 | **冲突（12 文件）** | `selfhost/ct-ast/backend/emit/EmitWriters.h.ct`（modify/delete）、`backend/emit/module.toml`、`backend/lir/Lower.h.ct`、`backend/lir/LowerSession.type.ct`、`types.tsv`、`test/ref1/run.sh`、`tools/ref1-unit-name-baseline.tsv`；另有 `bootstrap/ct-ast/{EmitWriters.c,Lower.c,LowerSession.c,LowerSession.h}`、`MANIFEST` | **冲突**：R5-3 的 `LirPrint`/sink 与 R5-2 的记录/宿主改动在同一批文件上；revert R5-2 会删掉 R5-3 仍引用的 `EmitWriters`/记录类型 | 不能单独：须先回滚 R5-3（drill1 在 `module.toml`/`Lower.h.ct` 处不可机械合并） |
 | R5-1 | **冲突（6 文件）** | `selfhost/ct-ast/backend/emit/EmitExpr.h.ct`（modify/delete）、`backend/lir/LowerExpr.type.ct`（内容）；`bootstrap/ct-ast/{EmitExpr.c,LowerExpr.c}`、`MANIFEST` | **冲突**：R5-2/R5-3 仍改 `LowerExpr.h.ct`/`EmitWriters.h.ct`，revert R5-1 的 891 行 `lw_expr_body` 会与后两片的切片形态打架 | 不能单独：须先回滚 R5-3、R5-2 |
 
@@ -122,7 +122,7 @@ $ git clone --no-hardlinks <worktree> "$TMPDIR/drill3"
 $ cd "$TMPDIR/drill3"
 $ git revert -n 31f78cfb7 && git commit -m "drill: revert R5-3 red"
 $ git revert -n 9b7b03d6a
-$ git rm selfhost/ct-ast/backend/emit/LirPrint.h.ct bootstrap/ct-ast/LirPrint.c
+$ git rm selfhost/ct-ast/backend/emit/LirPrint.type.ct bootstrap/ct-ast/LirPrint.c
 $ git checkout 31f78cfb7~1 -- bootstrap
 $ git add -A && git commit -m "drill: revert R5-3 green"
 $ sh selfhost/seed-ct.sh build "$TMPDIR/ct3" && mkdir -p "$TMPDIR/out3"

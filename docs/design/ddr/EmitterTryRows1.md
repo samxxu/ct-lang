@@ -1,13 +1,13 @@
 # DDR — EmitterTry 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/emit/EmitInvariant.h.ct,selfhost/ct-ast/emit/EmitWriters.h.ct,selfhost/ct-ast/emit/Emitter.h.ct,selfhost/ct-ast/emit/EmitterCore.h.ct,selfhost/ct-ast/emit/EmitterTry.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/emit/EmitInvariant.type.ct,selfhost/ct-ast/emit/EmitWriters.h.ct,selfhost/ct-ast/emit/Emitter.h.ct,selfhost/ct-ast/emit/EmitterCore.type.ct,selfhost/ct-ast/emit/EmitterTry.type.ct，17 项。
 
 ## Emitter
 
 类型：Emitter
-文件：selfhost/ct-ast/emit/EmitInvariant.h.ct,selfhost/ct-ast/emit/EmitWriters.h.ct,selfhost/ct-ast/emit/Emitter.h.ct,selfhost/ct-ast/emit/EmitterCore.h.ct,selfhost/ct-ast/emit/EmitterTry.h.ct
+文件：selfhost/ct-ast/emit/EmitInvariant.type.ct,selfhost/ct-ast/emit/EmitWriters.h.ct,selfhost/ct-ast/emit/Emitter.h.ct,selfhost/ct-ast/emit/EmitterCore.type.ct,selfhost/ct-ast/emit/EmitterTry.type.ct
 分类：object
-责任：Emitter 位于 selfhost/ct-ast/emit/EmitInvariant.h.ct,selfhost/ct-ast/emit/EmitWriters.h.ct,selfhost/ct-ast/emit/Emitter.h.ct,selfhost/ct-ast/emit/EmitterCore.h.ct,selfhost/ct-ast/emit/EmitterTry.h.ct；字段：struct EmitEnv env, struct EmitUnitView view, struct EmitModes modes 等 12 字段。
+责任：Emitter 位于 selfhost/ct-ast/emit/EmitInvariant.type.ct,selfhost/ct-ast/emit/EmitWriters.h.ct,selfhost/ct-ast/emit/Emitter.h.ct,selfhost/ct-ast/emit/EmitterCore.type.ct,selfhost/ct-ast/emit/EmitterTry.type.ct；字段：struct EmitEnv env, struct EmitUnitView view, struct EmitModes modes 等 12 字段。
 不变量：12 个字段由 Emitter 方法写；外部只读。
 状态归属：Emitter。
 生命周期：随 Emitter；会话/行按入口或池管理。

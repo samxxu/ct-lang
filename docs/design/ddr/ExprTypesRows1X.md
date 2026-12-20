@@ -1,13 +1,13 @@
 # DDR — ExprTypes 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct，17 项。
 
 ## ExprTypesHost
 
 类型：ExprTypesHost
-文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct
+文件：selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct
 分类：object
-责任：ExprTypes 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct；字段：struct Expr *e, int assign_ok, int dollar_ok 等 9 字段。
+责任：ExprTypes 位于 selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprTypes.h.ct；字段：struct Expr *e, int assign_ok, int dollar_ok 等 9 字段。
 不变量：9 个字段由 ExprTypes 方法写；外部只读。
 状态归属：ExprTypes。
 生命周期：随 ExprTypes；会话/行按入口或池管理。

@@ -45,14 +45,14 @@ CT = os.path.join("selfhost", "ct-ast")
 EXPR = os.path.join(CT, "grammar", "Expr.h.ct")
 MODULE = os.path.join(CT, "build", "Module.h.ct")
 EMIT_EXPR = os.path.join(CT, "emit", "EmitWriters.h.ct")
-EMIT_SHELL = os.path.join(CT, "emit", "ShellWriter.h.ct")
-EMIT_DECL = os.path.join(CT, "emit", "DeclWriter.h.ct")
+EMIT_SHELL = os.path.join(CT, "emit", "ShellWriter.type.ct")
+EMIT_DECL = os.path.join(CT, "emit", "DeclWriter.type.ct")
 EMIT_HOST = os.path.join(CT, "emit", "Emitter.h.ct")
-EMIT_HEADER = os.path.join(CT, "emit", "EmitHeader.h.ct")
+EMIT_HEADER = os.path.join(CT, "emit", "EmitHeader.type.ct")
 # SH-126 B4: the ownership state and its narrow entry now live in the
 # OwnershipPlanner unit; `EmitExpr` (the emission half) is the one consumer
 # that still reads `g_sb`, the shell / decl / host go through the entry.
-OWNERSHIP = os.path.join(CT, "semantics", "OwnershipPlanner.h.ct")
+OWNERSHIP = os.path.join(CT, "semantics", "OwnershipPlanner.type.ct")
 SB_ENTRY = ["sb_begin", "sb_clear", "sb_reset"]
 # SH-126 B4 O3: `EmitExpr` may not name the ownership state; the block /
 # pending / row transitions it used to spell inline go through this entry.
@@ -363,7 +363,7 @@ def emit_errors(root):
     otext = read(opath)
     if re.search(r"(?m)^(?:pub|static)\s+struct\s+StrRetain", etext):
         errs.append("emit: `EmitExpr` still declares the ownership state; it"
-                    " lives in OwnershipPlanner.h.ct")
+                    " lives in OwnershipPlanner.type.ct")
     if not re.search(r"(?m)^struct\s+StrRetain\s*\{", otext):
         errs.append("emit: `struct StrRetain` must be the planner's private"
                     " state")
@@ -380,7 +380,7 @@ def emit_errors(root):
                         " state is `Vec<row>`" % arr)
     if find_def(otext, "own_decide") < 0:
         errs.append("emit: `own_decide` must be the single decision entry in"
-                    " OwnershipPlanner.h.ct")
+                    " OwnershipPlanner.type.ct")
     for arm in ("OWN_NONE", "OWN_RETAIN", "OWN_MOVE", "OWN_RELEASE"):
         if arm + "()" not in otext:
             errs.append("emit: the `OwnDecision` arm `%s()` is missing" % arm)
@@ -392,7 +392,7 @@ def emit_errors(root):
                 if f["kind"] in ("free", "method")]
         if len(defs) != 1:
             errs.append("emit: `%s` must have exactly one definition"
-                        " in OwnershipPlanner.h.ct, found %d"
+                        " in OwnershipPlanner.type.ct, found %d"
                         % (name, len(defs)))
         elif not STATE_RX.search(defs[0]["body"]):
             errs.append("emit: `%s` must be the narrow entry over the"
@@ -407,7 +407,7 @@ def emit_errors(root):
                 if f["kind"] in ("free", "method")]
         if len(defs) != 1:
             errs.append("emit: `%s` must have exactly one definition"
-                        " in OwnershipPlanner.h.ct, found %d"
+                        " in OwnershipPlanner.type.ct, found %d"
                         % (name, len(defs)))
         elif not STATE_RX.search(defs[0]["body"]):
             errs.append("emit: `%s` must be the narrow entry over the"

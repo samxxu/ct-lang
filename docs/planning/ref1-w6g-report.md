@@ -118,7 +118,7 @@ rc=1
 
 本轮只做后者。`ct_overload_count/pos/key_text`、`ct_trait_slot_text/suffix`、
 `ct_trait_impl_slot_text` 是符号表拼写，不依赖 grammar 的 parser 状态；把它们
-从 `grammar/ExprTypeText.h.ct` 下沉到 `semantics/TraitSlot.h.ct`：
+从 `grammar/ExprTypeText.type.ct` 下沉到 `semantics/TraitSlot.type.ct`：
 
 - 只依赖 `symbols` 表、`ast` 节点与 `source` 池；
 - 放 `semantics` 而不是 `symbols`：`layering_check` 只允许 `symbols` 依赖

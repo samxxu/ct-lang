@@ -107,7 +107,7 @@ module_check: FAIL: grammar/Parser.h.ct:ct_ParseImpl methods 16 > 12
 module_check: FAIL: grammar/Parser.h.ct:ct_ParseBody methods 15 > 12
 module_check: FAIL: grammar/Stmt.h.ct:ct_StmtOwn methods 15 > 12
 module_check: FAIL: grammar/Stmt.h.ct:ct_StmtSpecial methods 13 > 12
-module_check: FAIL: grammar/StmtCore.h.ct:Stmt methods 15 > 12
+module_check: FAIL: grammar/StmtCore.type.ct:Stmt methods 15 > 12
 module_check: FAIL: tir/TBuilder.type.ct:ct_TbState fields 14 > 12
 module_check: FAIL: tir/TBuilder.type.ct:ct_TypeBuilder methods 15 > 12
 module_check: FAIL: tir/TBuilder.type.ct:TBuilder methods 14 > 12
@@ -208,7 +208,7 @@ $ grep -rhoE "sym_(scope|ctx|types|bares|aliases|imports|adt|fns|cnames)\([^;]*\
 
 ### 4.1 语言事实
 
-- Ct 固有方法没有方法前向声明，不能自递归——写在 `grammar/StmtCore.h.ct:115-116` 的注释里（“an inherent method cannot recurse in Ct”），也在 [REF-3b](../planning/ref3b-type-level-oo.md#L121-L123) 里复述；
+- Ct 固有方法没有方法前向声明，不能自递归——写在 `grammar/StmtCore.type.ct:115-116` 的注释里（“an inherent method cannot recurse in Ct”），也在 [REF-3b](../planning/ref3b-type-level-oo.md#L121-L123) 里复述；
 - `lir/LowerStmt.type.ct:137-153` 就是活证据：17 个 `lw_stmt_*` 现在靠文件级前向声明互递归；
 - 可用的两条出路：把方法挂到 `use` 的 trait 上（proto 自带声明），或改显式栈。
 
@@ -216,8 +216,8 @@ $ grep -rhoE "sym_(scope|ctx|types|bares|aliases|imports|adt|fns|cnames)\([^;]*\
 
 计划 R3 举的三例，HEAD 上两例已经解决：
 
-- `map_fold_num` 已是 `trait StmtSwitch` 的方法（`grammar/StmtCore.h.ct:111-119` + `grammar/StmtSwitch.h.ct:174`），递归调用是 `self->map_fold_num(...)`（`:186/:193/:274/:277`），编译通过；
-- `closure_walk` 已是 `Expr` 的方法（`grammar/ExprClosure.h.ct:207`），且内部已用 `Vec<int> todo` 显式栈；`grammar/ExprClosure.h.ct` 只剩 1 条自由函数（`expr_closure_host`）。
+- `map_fold_num` 已是 `trait StmtSwitch` 的方法（`grammar/StmtCore.type.ct:111-119` + `grammar/StmtSwitch.type.ct:174`），递归调用是 `self->map_fold_num(...)`（`:186/:193/:274/:277`），编译通过；
+- `closure_walk` 已是 `Expr` 的方法（`grammar/ExprClosure.type.ct:207`），且内部已用 `Vec<int> todo` 显式栈；`grammar/ExprClosure.type.ct` 只剩 1 条自由函数（`expr_closure_host`）。
 
 ### 4.3 实测到的活跃递归单元（计划未列）
 
@@ -225,16 +225,16 @@ $ grep -rhoE "sym_(scope|ctx|types|bares|aliases|imports|adt|fns|cnames)\([^;]*\
 
 | 批次 | 单元 | 递归形态 |
 | --- | --- | --- |
-| O7.2 | `semantics/OwnershipPlanner.h.ct` | `sb_expr_is_zero`、`sb_expr_type_text`、`sb_ret_place_unsafe`、`sb_rhs_fresh`、`sb_rhs_place` 自递归；`adt_owns` ⇄ `adt_own_kind` |
-| O7.2 | `semantics/TypeInfer.h.ct` | `tc_expr_type` ⇄ `tc_expr_addr` / `tc_expr_ctype` / `tc_expr_deref` / `tc_expr_index` / `tc_expr_member_or_arrow` |
+| O7.2 | `semantics/OwnershipPlanner.type.ct` | `sb_expr_is_zero`、`sb_expr_type_text`、`sb_ret_place_unsafe`、`sb_rhs_fresh`、`sb_rhs_place` 自递归；`adt_owns` ⇄ `adt_own_kind` |
+| O7.2 | `semantics/TypeInfer.type.ct` | `tc_expr_type` ⇄ `tc_expr_addr` / `tc_expr_ctype` / `tc_expr_deref` / `tc_expr_index` / `tc_expr_member_or_arrow` |
 | O7.3 | `lir/LowerTypes.type.ct` | `lw_adt_owns`、`lw_ret_is_fresh`、`lw_ret_unsafe_place`、`lw_spelling_glue`、`lw_struct_needs_init`、`lw_tir_rhs_place`、`lw_vptr_items`、`lw_vptr_stmts` 自递归 |
 | O7.3 | `lir/LowerExpr.type.ct` | `lw_expr` ⇄ `lw_expr_body` ⇄ 20+ 个 `lw_eb_*`（`lw_eb_box`/`lw_eb_newobj`/`lw_eb_unary`/`lw_eb_match_arm`…）；`lw_expr_actual` ⇄ `lw_eb_call*`；`lw_hoist_scan` ⇄ `lw_hoist_scan_body` |
 | O7.3 | `lir/LowerStmt.type.ct` | `lw_one_stmt` ⇄ 17 个 `lw_stmt_*`；`lw_one_stmt` → `lw_block_stmt` → `lw_block_finish` → `lw_fill_block` → `lw_one_stmt`；`lw_emit_hoists`/`lw_hoist_for` 同环 |
 | O7.3 | `lir/CleanupPlanner.type.ct` | `lw_lir_mentions`、`lw_lir_returns` 自递归 |
 | O7.4 | `tir/TModule.type.ct` | `tmod_type` 自递归 |
 | O7.4 | `tir/TGraph.h.ct` | `tg_dfs` 自递归 |
-| O7.5 | `emit/LirPrint.h.ct` | `lw_pw_*` 与 `lw_pws_*` 大面积互递归（`lw_pw_expr` ⇄ `lw_pw_kid` ⇄ `lw_pws_expr_*`，`lw_pw_stmt` ⇄ `lw_pws_stmt_*` …） |
-| O7.5 | `emit/EmitterQuery.h.ct`、`emit/EmitterMapText.h.ct` | `default_missing_field_text`、`map_repeatable` 自递归 |
+| O7.5 | `emit/LirPrint.type.ct` | `lw_pw_*` 与 `lw_pws_*` 大面积互递归（`lw_pw_expr` ⇄ `lw_pw_kid` ⇄ `lw_pws_expr_*`，`lw_pw_stmt` ⇄ `lw_pws_stmt_*` …） |
+| O7.5 | `emit/EmitterQuery.type.ct`、`emit/EmitterMapText.type.ct` | `default_missing_field_text`、`map_repeatable` 自递归 |
 | O7.7 | `grammar/Parser.h.ct` | `trait_default_edges` 自递归 |
 
 ### 4.4 判断

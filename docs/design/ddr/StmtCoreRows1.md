@@ -1,13 +1,13 @@
 # DDR — StmtCore 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.type.ct，17 项。
 
 ## LabelRow
 
 类型：LabelRow
-文件：selfhost/ct-ast/grammar/StmtCore.h.ct
+文件：selfhost/ct-ast/grammar/StmtCore.type.ct
 分类：row
-责任：LabelRow 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：const char *name, int line, int depth 等 5 字段。
+责任：LabelRow 位于 selfhost/ct-ast/grammar/StmtCore.type.ct；字段：const char *name, int line, int depth 等 5 字段。
 不变量：5 个字段由 Stmt 方法写；外部只读。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：LabelRow -> LabelRow。
 ## StmtDecl
 
 类型：StmtDecl
-文件：selfhost/ct-ast/grammar/StmtCore.h.ct
+文件：selfhost/ct-ast/grammar/StmtCore.type.ct
 分类：row
-责任：StmtDecl 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：int static_decl, int for_init, int decl_attr。
+责任：StmtDecl 位于 selfhost/ct-ast/grammar/StmtCore.type.ct；字段：int static_decl, int for_init, int decl_attr。
 不变量：3 个字段由 Stmt 方法写；外部只读。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -45,9 +45,9 @@ C 名映射：StmtDecl -> StmtDecl。
 ## StmtJump
 
 类型：StmtJump
-文件：selfhost/ct-ast/grammar/StmtCore.h.ct
+文件：selfhost/ct-ast/grammar/StmtCore.type.ct
 分类：row
-责任：StmtJump 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：int break_base[256], int break_is_switch[256], int nbreak 等 5 字段。
+责任：StmtJump 位于 selfhost/ct-ast/grammar/StmtCore.type.ct；字段：int break_base[256], int break_is_switch[256], int nbreak 等 5 字段。
 不变量：5 个字段由 Stmt 方法写；外部只读。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -65,9 +65,9 @@ C 名映射：StmtJump -> StmtJump。
 ## StmtSlices
 
 类型：StmtSlices
-文件：selfhost/ct-ast/grammar/StmtCore.h.ct
+文件：selfhost/ct-ast/grammar/StmtCore.type.ct
 分类：row
-责任：StmtSlices 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct StmtUninitHost * uninit, struct StmtControlHost * control, struct StmtSwitchHost * switch_ 等 11 字段。
+责任：StmtSlices 位于 selfhost/ct-ast/grammar/StmtCore.type.ct；字段：struct StmtUninitHost * uninit, struct StmtControlHost * control, struct StmtSwitchHost * switch_ 等 11 字段。
 不变量：11 个字段由 Stmt 方法写；外部只读。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。
@@ -85,9 +85,9 @@ C 名映射：StmtSlices -> StmtSlices。
 ## StmtWire
 
 类型：StmtWire
-文件：selfhost/ct-ast/grammar/StmtCore.h.ct
+文件：selfhost/ct-ast/grammar/StmtCore.type.ct
 分类：row
-责任：StmtWire 位于 selfhost/ct-ast/grammar/StmtCore.h.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 6 字段。
+责任：StmtWire 位于 selfhost/ct-ast/grammar/StmtCore.type.ct；字段：struct Arena *arena, struct Lexer *lex, struct TokenStream stream 等 6 字段。
 不变量：6 个字段由 Stmt 方法写；外部只读。
 状态归属：Stmt。
 生命周期：随 Stmt；会话/行按入口或池管理。

@@ -5,7 +5,7 @@ The refactor turns "directory = module" into a checked fact.  Every directory
 that holds `.ct` units carries a `module.toml` with four sections:
 
     module  = "program"            # one of the 14 target modules
-    owns    = ["Unit.h.ct", ...]   # every unit of this slice
+    owns    = ["Unit.type.ct", ...]   # every unit of this slice
     types   = ["Unit", ...]        # the type nodes this slice declares
     exports = ["Parser", "chk_*"]  # the narrow public face: facade type or
                                     # `prefix_*` pub-function family (<=3)
@@ -1294,7 +1294,7 @@ def selftest():
     good = {
         "program": {
             "module": "program",
-            "units": {"Unit.h.ct":
+            "units": {"Unit.type.ct":
                       "namespace program;\npub struct Unit {\n    int a;\n}\n"},
             "types": ["Unit"],
         },
@@ -1309,7 +1309,7 @@ def selftest():
     bad_dep = {
         "program": {
             "module": "program",
-            "units": {"Unit.h.ct":
+            "units": {"Unit.type.ct":
                       "namespace program;\npub struct Unit {\n    int a;\n}\n"
                       "import grammar::Parser;\n"},
             "types": ["Unit"], "deps": [],
@@ -1325,7 +1325,7 @@ def selftest():
     cyc = {
         "program": {
             "module": "program",
-            "units": {"Unit.h.ct":
+            "units": {"Unit.type.ct":
                       "namespace program;\nimport grammar::Parser;\n"
                       "pub struct Unit {\n    int a;\n}\n"},
             "types": ["Unit"], "deps": ["grammar"],
@@ -1393,7 +1393,7 @@ def selftest():
     with tempfile.TemporaryDirectory() as root:
         spec = {"program": {
             "module": "program",
-            "units": {"Unit.h.ct":
+            "units": {"Unit.type.ct":
                       "namespace program;\npub struct Unit {\n    int a;\n}\n"
                       "pub struct Pad {\n    int unused;\n}\n"},
             "types": ["Unit", "Pad"],

@@ -1,13 +1,13 @@
 # DDR — ExprRecvMut 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/ExprRecvMut.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/ExprRecvMut.type.ct，17 项。
 
 ## ExprRecvMut
 
 类型：ExprRecvMut
-文件：selfhost/ct-ast/grammar/ExprRecvMut.h.ct
+文件：selfhost/ct-ast/grammar/ExprRecvMut.type.ct
 分类：row
-责任：ExprRecvMut 是 selfhost/ct-ast/grammar/ExprRecvMut.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：ExprRecvMut 是 selfhost/ct-ast/grammar/ExprRecvMut.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 ExprCoreNs 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 ExprCoreNs 提供。
 生命周期：无运行时状态，随进程/编译期。

@@ -49,7 +49,7 @@ C 名：CallTemps 由 emitter 映射为 C 记录
 
 ```text
 类型：ExprCallCheck
-文件：selfhost/ct-ast/grammar/ExprCallCheck.h.ct
+文件：selfhost/ct-ast/grammar/ExprCallCheck.type.ct
 分类：host object
 责任：对调用参数/arity/receiver 做诊断判定
 不变量：e/site 在 host 生命周期内有效；诊断只通过 host 状态

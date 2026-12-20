@@ -107,7 +107,7 @@ static inline int ct_sock_errno(void) { return errno; }
 - `.shim.c` 存在而 `.shim.h` 缺失 → `tool::diag::ct_sem_error(1, 1,
   "a shim source needs a matching .shim.h: <头路径>", path)`。
 
-`Unit` 新增四个字段（[Unit.h.ct](../../../../selfhost/ct-ast/program/Unit.h.ct)）：
+`Unit` 新增四个字段（[Unit.h.ct](../../../../selfhost/ct-ast/program/Unit.type.ct)）：
 
 ```c
 int  has_shim;

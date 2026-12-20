@@ -41,7 +41,7 @@ CALL_FIELDS = [
 ]
 PREC_FIELDS = ["depth", "max"]
 NEW_TYPES = ["TypeSpelling", "CallSite", "PrecedenceChain"]
-NEW_UNITS = ["TypeSpelling.h.ct", "CallSite.h.ct", "PrecedenceChain.h.ct"]
+NEW_UNITS = ["TypeSpelling.type.ct", "CallSite.type.ct", "PrecedenceChain.type.ct"]
 
 
 def struct_fields(unit, name):

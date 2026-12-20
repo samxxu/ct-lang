@@ -43,7 +43,7 @@
 ## 3. 影响面
 
 - 改：`build/Module.h.ct`（`resolve_import` 两遍搜索、条件写头、`write_header`
-  后缀判断、缓存调用）、`program/Unit.h.ct`（字段注释）、
+  后缀判断、缓存调用）、`program/Unit.type.ct`（字段注释）、
   `backend/emit/Emitter.h.ct`（条件自包含 + `pub` 类型本地发射）、
   `tool/cache/Cache.h.ct`（`hit` 增加 `need_h`）。
 - 改名：ct-ast 3 个单元、bindings 1 个、`test/modules/**` 27 个（含 `inc_missing`、`hdr`、

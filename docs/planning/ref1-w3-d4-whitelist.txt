@@ -7,7 +7,7 @@ selfhost/ct-ast/emit/EmitDecl.h.ct
 selfhost/ct-ast/emit/EmitExpr.h.ct
 selfhost/ct-ast/emit/EmitShell.h.ct
 selfhost/ct-ast/emit/Emitter.h.ct
-selfhost/ct-ast/emit/EmitterText.h.ct
-selfhost/ct-ast/emit/EmitterTry.h.ct
+selfhost/ct-ast/emit/EmitterText.type.ct
+selfhost/ct-ast/emit/EmitterTry.type.ct
 selfhost/ct-ast/emit/OwnBind.h.ct
 selfhost/ct-ast/emit/module.toml

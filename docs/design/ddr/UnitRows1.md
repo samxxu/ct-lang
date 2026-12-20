@@ -1,13 +1,13 @@
 # DDR — Unit 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/program/Unit.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/program/Unit.type.ct，17 项。
 
 ## Unit
 
 类型：Unit
-文件：selfhost/ct-ast/program/Unit.h.ct
+文件：selfhost/ct-ast/program/Unit.type.ct
 分类：row
-责任：Unit 位于 selfhost/ct-ast/program/Unit.h.ct；字段：char *path, const char *base, const char *ns 等 31 字段。
+责任：Unit 位于 selfhost/ct-ast/program/Unit.type.ct；字段：char *path, const char *base, const char *ns 等 31 字段。
 不变量：31 个字段由 UnitTable 方法写；外部只读，计数与容量成对。
 状态归属：UnitTable。
 生命周期：随 UnitTable；会话/行按入口或池管理。

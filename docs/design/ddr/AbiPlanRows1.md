@@ -1,13 +1,13 @@
 # DDR — AbiPlan 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/program/AbiPlan.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/program/AbiPlan.type.ct，17 项。
 
 ## AbiMethod
 
 类型：AbiMethod
-文件：selfhost/ct-ast/program/AbiPlan.h.ct
+文件：selfhost/ct-ast/program/AbiPlan.type.ct
 分类：row
-责任：AbiMethod 位于 selfhost/ct-ast/program/AbiPlan.h.ct；字段：const char *type, const char *trait, const char *method 等 16 字段。
+责任：AbiMethod 位于 selfhost/ct-ast/program/AbiPlan.type.ct；字段：const char *type, const char *trait, const char *method 等 16 字段。
 不变量：16 个字段由 AbiPlanNs 方法写；外部只读。
 状态归属：AbiPlanNs。
 生命周期：随 AbiPlanNs；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：AbiMethod -> AbiMethod。
 ## AbiPlan
 
 类型：AbiPlan
-文件：selfhost/ct-ast/program/AbiPlan.h.ct
+文件：selfhost/ct-ast/program/AbiPlan.type.ct
 分类：row
-责任：AbiPlan 是 selfhost/ct-ast/program/AbiPlan.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：AbiPlan 是 selfhost/ct-ast/program/AbiPlan.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 AbiPlanNs 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 AbiPlanNs 提供。
 生命周期：无运行时状态，随进程/编译期。
@@ -45,9 +45,9 @@ C 名映射：AbiPlan -> AbiPlan。
 ## AbiPlanNs
 
 类型：AbiPlanNs
-文件：selfhost/ct-ast/program/AbiPlan.h.ct
+文件：selfhost/ct-ast/program/AbiPlan.type.ct
 分类：namespace
-责任：AbiPlanNs 是 selfhost/ct-ast/program/AbiPlan.h.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
+责任：AbiPlanNs 是 selfhost/ct-ast/program/AbiPlan.type.ct 的 0 字段静态命名空间；全局/owner 指针见依赖。
 不变量：不持有状态；不复制上游字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

@@ -79,7 +79,7 @@ O7.0 不移动 1,425。tagged 例外在 `v1.7.0` 后的实测为 **72**，与计
 | --- | ---: | ---: | --- |
 | `ffi` | 13 | 13 | 无 |
 | `callback` | 14 | 14 | 无 |
-| `entry` | 5 | **7** | +2 在 `emit/LirPrint.h.ct`（`ct_lir_try_body`/`ct_lir_emit`）；它们是打印内部入口，不是进程/命令入口，O7.5 须复核标签 |
+| `entry` | 5 | **7** | +2 在 `emit/LirPrint.type.ct`（`ct_lir_try_body`/`ct_lir_emit`）；它们是打印内部入口，不是进程/命令入口，O7.5 须复核标签 |
 | `pure` | 33 | **38** | +5：`EmitWriters` +3（THREAD-1 T3 新增）、`LirPrint` 1、`LowerExpr` 1 |
 | 合计 tagged | 65 | **72** | 1,425 未变 |
 
@@ -91,7 +91,7 @@ O7.0 不移动 1,425。tagged 例外在 `v1.7.0` 后的实测为 **72**，与计
 | `build/Module.h.ct` | 3 | O7.11 | O7.11 |
 | `emit/EmitWriters.h.ct` | 7 | O7.11（计划写 4） | **O7.11（26 = 16+3+7）** |
 | `emit/EntryWriter.h.ct` | 10 | O7.5 | O7.5 |
-| `emit/LirPrint.h.ct` | 1 | 未列 | **O7.5（11 = 10+1）** |
+| `emit/LirPrint.type.ct` | 1 | 未列 | **O7.5（11 = 10+1）** |
 | `lir/LowerExpr.type.ct` | 1 | 未列 | **O7.3（+1）** |
 | 合计 | 38 | — | O7.3 1 + O7.5 11 + O7.11 26 |
 

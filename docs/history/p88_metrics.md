@@ -193,7 +193,7 @@
       25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
 
      (R6-revdep 把 trait-slot / overload 拼写从 grammar 下沉到
-      semantics/TraitSlot.h.ct 后复测：lir/tir 不再 import grammar，
+      semantics/TraitSlot.type.ct 后复测：lir/tir 不再 import grammar，
       发射 C 140744 -> 141173（+429：新单元定义/调用行）；79 用户语料、
       25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
 
@@ -471,7 +471,7 @@
       Emitter.h.ct 不变（10966），发射 C 64590 -> 64772，切片清单仍为 76；
       Phase C 完成，StmtOps 只留 8 个文法方法)
      (v1-PH-2 S1a-1 D2 后复测：`EmitOps` 的 4 个 invariant 方法拆成
-      `EmitInvariant` trait，方法体搬入 `backend/emit/EmitInvariant.h.ct`；
+      `EmitInvariant` trait，方法体搬入 `backend/emit/EmitInvariant.type.ct`；
       Emitter.h.ct 10966 -> 10717，发射 C 64772 -> 64987，切片清单仍为 76)
      (v1-PH-2 S1a-1 D1 后复测：`EmitOps` 的 5 个 hoist 方法拆成
       `EmitHoist` trait，方法体与 2 个 helper 搬入
@@ -714,7 +714,7 @@
       143859 -> 145316（+1,457：新单元定义/入口调用行，另有全局 fwd 列表
       每个 .h/.c 各加 3 行）；79 用户语料、25 goldens、seed 两轮与 J-7 不变，
       切片清单仍为 76)
-     (R6-2c S2 把 `build` 的语义会话边移入 `semantics/CheckEntry.h.ct` 并加
+     (R6-2c S2 把 `build` 的语义会话边移入 `semantics/CheckEntry.type.ct` 并加
       `build/CheckBoundary.type.ct` 适配层后复测：`Module.h.ct` 6,396 -> 6,398 行，
       新增两个单元（231 行 .ct，发射 .c 783 行）使编译器自身发射 C
       145316 -> 146533（+1,217：新单元定义/入口调用行，另有全局 fwd 列表
@@ -733,9 +733,9 @@
       148097 -> 149097（+1,000 行）；79 用户语料、25 goldens、seed 两轮与
       J-7 不变，切片清单仍为 76)
      (R6-2c S5 把 Module 的 arena/symbol 协作者收进
-      `program/BuildCtx.h.ct`（不透明 void*），source 适配收进
+      `program/BuildCtx.type.ct`（不透明 void*），source 适配收进
       `program/BuildApi.h.ct`，符号表/AST/诊断体收进
-      `semantics/BuildChecks.h.ct` 与 `semantics/DiagApi.h.ct`；
+      `semantics/BuildChecks.type.ct` 与 `semantics/DiagApi.type.ct`；
       `Module.h.ct` 4,578 -> 4,048 行，三个新单元使编译器自身发射 C
       149097 -> 151261（+2,164 行，含全局 fwd 列表）；79 用户语料、
       25 goldens、J-7 不变，seed 两轮留待 S6 重新生成后复测，切片清单
@@ -898,7 +898,7 @@
   return 与包裹行）。
 
 - **SH-178 批1（S7-02 拆分执行，M0 方案 A）**：5 个零 self 静态迁往新单元
-  `grammar/ParseUtilOps.h.ct`；发射 C 189182 → **189851**（+669：新单元自包含
+  `grammar/ParseUtilOps.type.ct`；发射 C 189182 → **189851**（+669：新单元自包含
   前言 ~680 行；`Parser.c` 减方法体，调用点改 `ParseUtilOps::` 前缀）。
 
 - **S7-02 PkgInstall 拆分（SH-180，D-099 裁定二）**：`migrate_v2_legacy` 131 行
@@ -938,7 +938,7 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   54712 → 54792（+80：内建层拆分后的四个字符串单元、单元归属与前置声明）。上面 PH-88
   的历史数字保持不变；本文件头部的 `emitter_after` / `emitted_after` 是 p88_metrics 的
   live pin，随每次 emitter 变更同步。
-- **TEST-35 后的 live 校准**：`semantics/OwnershipPlanner.h.ct`
+- **TEST-35 后的 live 校准**：`semantics/OwnershipPlanner.type.ct`
   新增 `sb_expr_scalar_leaf` / `sb_expr_scalar_value`：标量复合实参
   （`cond ? a : b`、`a + b`、标量 cast、unary）不会再被 `sb_autodrop_arg`
   当作 handle handoff 而清掉 owning 局部的 AutoDrop 行；发射 C
@@ -1139,7 +1139,7 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   vtable/初始化形状；82 语料与自举 C 树逐字节相同）。切片清单仍为 76。
 - **v1-PH-2 S8 剩余子集（外壳 LModule 第一步 + D4）后的 live 校准**：
   `Emitter.h.ct` 11085 → 10358 行（-727：D4 的 10 个写者方法纯搬移到新单元
-  `backend/emit/EmitHeader.h.ct`；同片先把 `g_shell_u` / `g_shell_header` 移入
+  `backend/emit/EmitHeader.type.ct`；同片先把 `g_shell_u` / `g_shell_header` 移入
   `LModulePlan`、`g_shell_emit_state` 移入 `struct Emitter`，不增删方法），
   发射 C 90652 → 90830（+178：新增 EmitHeader 单元与它的 vtable/初始化形状；
   82 语料与自举 C 树逐字节相同）。切片清单仍为 76（D4 搬的是外壳方法，不是
@@ -1501,7 +1501,7 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   （94 .c + 96 .h）不变；`Emitter.h.ct` 仍 1610，切片清单仍 76。
 
 - **SH-126 B4 OwnershipPlanner 拆分后的 live 校准**：所有权状态与 61 个
-  `sb_*` / 类型拼写 helper 搬入 `semantics/OwnershipPlanner.h.ct`；
+  `sb_*` / 类型拼写 helper 搬入 `semantics/OwnershipPlanner.type.ct`；
   `EmitExpr` 只留打印路径。`Emitter.h.ct` 1610 → 1611（新增一行 planner
   import，p88 的 emitter 行数按该文件计）；发射 C 116482 → 116840
   （+358：新单元函数体；只改编译器自身源码）。用户语料 1,254 文件逐字节、

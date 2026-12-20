@@ -1,13 +1,13 @@
 # DDR — StdTable 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.type.ct，17 项。
 
 ## ParseSupport
 
 类型：ParseSupport
-文件：selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.h.ct
+文件：selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.type.ct
 分类：object
-责任：ParseSupport 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.h.ct；字段：struct PsWire wire, struct PsDiag diag, struct PsFlags flags。
+责任：ParseSupport 位于 selfhost/ct-ast/grammar/ParseSupport.h.ct,selfhost/ct-ast/grammar/StdTable.type.ct；字段：struct PsWire wire, struct PsDiag diag, struct PsFlags flags。
 不变量：3 个字段由 ParseSupport 方法写；外部只读。
 状态归属：ParseSupport。
 生命周期：随 ParseSupport；会话/行按入口或池管理。

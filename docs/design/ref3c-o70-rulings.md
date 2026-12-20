@@ -206,7 +206,7 @@ PY
 
 ### 4.1 `Emitter`：三个静态 companion，12 字段不动
 
-`Emitter` 本身 12 字段（`emit/EmitterCore.h.ct:294-307`，零字段余量）/ 44 方法（p85），本批**不增字段、不增方法**。29 条自由函数（全部在 `emit/Emitter.h.ct:1455-1739`）按“绑定期 / 配置期 / 运行期”拆三个 static-only companion，均声明在同一单元、读模块私有 `g_emit`（`:1445`），不新增状态：
+`Emitter` 本身 12 字段（`emit/EmitterCore.type.ct:294-307`，零字段余量）/ 44 方法（p85），本批**不增字段、不增方法**。29 条自由函数（全部在 `emit/Emitter.h.ct:1455-1739`）按“绑定期 / 配置期 / 运行期”拆三个 static-only companion，均声明在同一单元、读模块私有 `g_emit`（`:1445`），不新增状态：
 
 | 宿主 | 方法数 | 成员（去掉 `ct_emit_` 前缀） |
 | --- | ---: | --- |
@@ -347,8 +347,8 @@ PY
 
 规则（写进计划 R3）：
 
-- **同单元互递归 ⇒ 挂 `use` trait**，用 trait proto 承载前向声明（既有先例：`grammar/StmtCore.h.ct:115-117` 的 `map_fold_num`，实现于 `grammar/StmtSwitch.h.ct:174`，递归调用是 `self->map_fold_num(...)`）；
-- **纯自递归 ⇒ 显式栈**（`Vec<int>` 逆序压栈；既有先例：`grammar/ExprClosure.h.ct:207-211` 的 `closure_walk`，已是 `Expr` 方法 + `Vec<int> todo`）；
+- **同单元互递归 ⇒ 挂 `use` trait**，用 trait proto 承载前向声明（既有先例：`grammar/StmtCore.type.ct:115-117` 的 `map_fold_num`，实现于 `grammar/StmtSwitch.type.ct:174`，递归调用是 `self->map_fold_num(...)`）；
+- **纯自递归 ⇒ 显式栈**（`Vec<int>` 逆序压栈；既有先例：`grammar/ExprClosure.type.ct:207-211` 的 `closure_walk`，已是 `Expr` 方法 + `Vec<int> todo`）；
 - 两条都要求 DFS 顺序与输出逐字不变，goldens/seed 字节一致；每个 unit 卡写明本单元走哪条。
 
 12 个活跃单元（审计 §4.3，逐条保留）：`OwnershipPlanner`、`TypeInfer`（O7.2）；`LowerTypes`、`LowerExpr`、`LowerStmt`、`CleanupPlanner`（O7.3）；`TModule`、`TGraph`（O7.4）；`LirPrint`、`EmitterQuery`、`EmitterMapText`（O7.5）；`Parser`（O7.7）。计划 R3 里的 `map_fold_num`/`closure_walk` 已解决，不再算风险项。

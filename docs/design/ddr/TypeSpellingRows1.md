@@ -1,13 +1,13 @@
 # DDR — TypeSpelling 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/TypeSpelling.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/TypeSpelling.type.ct，17 项。
 
 ## TypeSpelling
 
 类型：TypeSpelling
-文件：selfhost/ct-ast/grammar/TypeSpelling.h.ct
+文件：selfhost/ct-ast/grammar/TypeSpelling.type.ct
 分类：row
-责任：TypeSpelling 位于 selfhost/ct-ast/grammar/TypeSpelling.h.ct；字段：const char *fnptr_name, const char *fnptr_dims, int fnptr_state 等 14 字段。
+责任：TypeSpelling 位于 selfhost/ct-ast/grammar/TypeSpelling.type.ct；字段：const char *fnptr_name, const char *fnptr_dims, int fnptr_state 等 14 字段。
 不变量：14 个字段由 ExprTypeParseHost 方法写；外部只读，计数与容量成对。
 状态归属：ExprTypeParseHost。
 生命周期：随 ExprTypeParseHost；会话/行按入口或池管理。

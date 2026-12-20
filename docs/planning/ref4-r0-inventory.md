@@ -103,7 +103,7 @@ TBuilder 批次处理，R4-3 只动 `static` forward。
 | `ast/CallTemps.type.ct:60-66` | `dup_pub` | 定义在 `:75-118`，7 条同签名同 `pub`；R4-2 样板 |
 | `ast/Arena.type.ct:181` `arena_get` | `pub_source` | 定义 `:296` 不带 `pub`；删了 `Arena.h` 少原型 |
 | `ast/Arena.type.ct:188` `arena_node` | `pub_source` | 定义 `:265` 不带 `pub` |
-| `semantics/TypeCheck.h.ct:53` `tc_is_iface_type` | `xunit_pub` | 定义 `semantics/TypeInfer.h.ct:103`；声明签名少 `self` |
+| `semantics/TypeCheck.type.ct:53` `tc_is_iface_type` | `xunit_pub` | 定义 `semantics/TypeInfer.type.ct:103`；声明签名少 `self` |
 | `lir/LModule.type.ct:465` `lmod_report_printed` | `no_def` | 全树无定义、无调用；先保留 |
 | `tir/TBuilder.type.ct:361` `ct_tir_shadow_unit` | `dup_pub_sigdiff` | 定义 `:2874` 多一个 `void *symp` |
 

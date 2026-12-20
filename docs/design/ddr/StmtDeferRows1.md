@@ -1,13 +1,13 @@
 # DDR — StmtDefer 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtDefer.type.ct，17 项。
 
 ## StmtDefer
 
 类型：StmtDefer
-文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct
+文件：selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtDefer.type.ct
 分类：object
-责任：StmtDefer 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtDefer.h.ct；字段：struct Stmt * e, int in_defer, int in_errdefer 等 11 字段。
+责任：StmtDefer 位于 selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtDefer.type.ct；字段：struct Stmt * e, int in_defer, int in_errdefer 等 11 字段。
 不变量：11 个字段由 StmtDefer 方法写；外部只读。
 状态归属：StmtDefer。
 生命周期：随 StmtDefer；会话/行按入口或池管理。

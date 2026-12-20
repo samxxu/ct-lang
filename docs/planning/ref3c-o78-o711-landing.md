@@ -38,15 +38,15 @@
 
 | unit | 旧 | 新 | 宿主（方法数） |
 | --- | ---: | ---: | --- |
-| `semantics/BuildChecks.h.ct` | 24 | 0 | `ct_BuildChecksNs` 12 + `ct_BuildChecksAbiNs` 12 |
+| `semantics/BuildChecks.type.ct` | 24 | 0 | `ct_BuildChecksNs` 12 + `ct_BuildChecksAbiNs` 12 |
 | `program/BuildApi.h.ct` | 16 | 0 | `ct_BuildApiNs` 7 + `ct_BuildTextNs` 6 + 3 变参 `ffi` |
-| `semantics/DiagApi.h.ct` | 14 | 0 | `ct_DiagWarnNs` 6 + `ct_DiagApiNs` 8 |
-| `semantics/TraitSlot.h.ct` | 8 | 0 | `ct_TraitSlotNs` 8 |
-| `semantics/CheckEntry.h.ct` | 7 | 0 | `ct_CheckEntryNs` 7（`ct_CheckOpts` 原方法不动） |
-| `program/AbiPlan.h.ct` | 6 | 0 | `ct_AbiPlanNs` 6 |
-| `semantics/TypeInitRewrite.h.ct` | 6 | 0 | `ct_TypeInitRewriteNs` 6；`tc_needs_init` 递归走 trait |
-| `semantics/TypeCheck.h.ct` | 5 | 0 | `ct_TypeCheckNs` 5 |
-| `program/BuildCtx.h.ct` | 1 | 0 | `ct_BuildCtxNs` 1 |
+| `semantics/DiagApi.type.ct` | 14 | 0 | `ct_DiagWarnNs` 6 + `ct_DiagApiNs` 8 |
+| `semantics/TraitSlot.type.ct` | 8 | 0 | `ct_TraitSlotNs` 8 |
+| `semantics/CheckEntry.type.ct` | 7 | 0 | `ct_CheckEntryNs` 7（`ct_CheckOpts` 原方法不动） |
+| `program/AbiPlan.type.ct` | 6 | 0 | `ct_AbiPlanNs` 6 |
+| `semantics/TypeInitRewrite.type.ct` | 6 | 0 | `ct_TypeInitRewriteNs` 6；`tc_needs_init` 递归走 trait |
+| `semantics/TypeCheck.type.ct` | 5 | 0 | `ct_TypeCheckNs` 5 |
+| `program/BuildCtx.type.ct` | 1 | 0 | `ct_BuildCtxNs` 1 |
 
 - 9 个 unit 全是 `row`/无状态壳，未给 row 加实例方法；每个 companion
   ≤12 方法，均登记 `types.tsv` 与所属 `module.toml`。

@@ -28,7 +28,7 @@
 
 1. **解析期 AutoDrop**：`selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:51`（`autodrop_append`：块尾逆序追加 `delete v;`，遮蔽走 `__ct_own_N` 私有别名）；
 2. **LIR 清理物化**：`selfhost/ct-ast/backend/lir/Lower.h.ct:2319`（`lw_tail_cleanups`，exit(scope)=defer 逆序+drop/release/handback，契约见文件头 :20-26）与 `:3211`（`lw_sb_release_stmt`）；
-3. **AST 实参位临时物化先例**：`selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1103-1135`——`out` 实参已有「`({ temp 声明; 调用; 写回; })` 语句表达式」完整机制（LANG-26）；`backend/emit/EmitterTry.h.ct:102-107`（`try_release_payload`：`?` 丢弃载荷的调用后 release）是同形状的第二先例。
+3. **AST 实参位临时物化先例**：`selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1103-1135`——`out` 实参已有「`({ temp 声明; 调用; 写回; })` 语句表达式」完整机制（LANG-26）；`backend/emit/EmitterTry.type.ct:102-107`（`try_release_payload`：`?` 丢弃载荷的调用后 release）是同形状的第二先例。
 
 **路线**：发射调用时，对「形参按值 owning（String/U16String/ADT）且实参是表达式临时量」的槽位，复用 outconv 的语句表达式形状——把临时量物化进 `__ct_tmpN`（hoist 机制现成：`backend/emit/EmitHoist.h.ct:264-273`），调用后追加 `release`。判定「是否临时量」在前端实参走查处做，可复用 `frontend/parse/Expr.h.ct:5609-5619` 的 `lit_coerce` 同一遍历。
 

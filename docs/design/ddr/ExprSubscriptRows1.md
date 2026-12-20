@@ -1,13 +1,13 @@
 # DDR — ExprSubscript 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprSubscript.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprSubscript.type.ct，17 项。
 
 ## ExprSubscriptHost
 
 类型：ExprSubscriptHost
-文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprSubscript.h.ct
+文件：selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprSubscript.type.ct
 分类：object
-责任：ExprSubscript 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprSubscript.h.ct；字段：struct Expr *e, int nview, int view_vi[64] 等 7 字段。
+责任：ExprSubscript 位于 selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprSubscript.type.ct；字段：struct Expr *e, int nview, int view_vi[64] 等 7 字段。
 不变量：7 个字段由 ExprSubscript 方法写；外部只读。
 状态归属：ExprSubscript。
 生命周期：随 ExprSubscript；会话/行按入口或池管理。

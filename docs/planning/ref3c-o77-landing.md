@@ -25,32 +25,32 @@
 | unit | 旧 | 新 | 宿主（方法数） |
 | --- | ---: | ---: | --- |
 | `grammar/Parser.h.ct` | 29 | 0 | `ct_ParserApiNs` 12 + `ct_ParserCallNs` 9 + `ct_ParseTrait` 6（原 impl 重新可见）+ 2 `callback`/`ffi` |
-| `grammar/StmtMatch.h.ct` | 23 | 0 | `ct_MatchGroupNs` 12 + `ct_MatchArmNs` 7 + `ct_StmtMatchNs` 4 |
-| `grammar/ExprTypeText.h.ct` | 19 | 0 | `ct_ExprTypeTextNs` 12 + `ct_ExprTypeTextSubstNs` 7 |
-| `grammar/ExprSubscript.h.ct` | 14 | 0 | `ct_ExprSubscriptNs` 10 + `ct_ExprSubscriptLookupNs` 4 |
+| `grammar/StmtMatch.type.ct` | 23 | 0 | `ct_MatchGroupNs` 12 + `ct_MatchArmNs` 7 + `ct_StmtMatchNs` 4 |
+| `grammar/ExprTypeText.type.ct` | 19 | 0 | `ct_ExprTypeTextNs` 12 + `ct_ExprTypeTextSubstNs` 7 |
+| `grammar/ExprSubscript.type.ct` | 14 | 0 | `ct_ExprSubscriptNs` 10 + `ct_ExprSubscriptLookupNs` 4 |
 | `grammar/ExprTypes.h.ct` | 13 | 0 | `ct_ExprTypesNs` 7（1 accessor + `ExprTypesOps` trait 6）+ 6 `callback` |
-| `grammar/TypeChk.h.ct` | 12 | 0 | `ct_TypeChkNs` 12 |
+| `grammar/TypeChk.type.ct` | 12 | 0 | `ct_TypeChkNs` 12 |
 | `grammar/Expr.h.ct` | 11 | 0 | `ct_ExprNs` 10 + 1 `ffi` |
-| `grammar/ExprPure.h.ct` | 11 | 0 | `ct_ExprPureNs` 11 |
-| `grammar/Mem2Writes.h.ct` | 11 | 0 | `ct_Mem2WritesNs` 11 |
-| `grammar/StmtRangeText.h.ct` | 11 | 0 | `ct_StmtRangeTextNs` 11 |
-| `grammar/ExprCallCheck.h.ct` | 7 | 0 | `ct_ExprCallCheckNs` 7（6 judge + `recv_mut_check`） |
+| `grammar/ExprPure.type.ct` | 11 | 0 | `ct_ExprPureNs` 11 |
+| `grammar/Mem2Writes.type.ct` | 11 | 0 | `ct_Mem2WritesNs` 11 |
+| `grammar/StmtRangeText.type.ct` | 11 | 0 | `ct_StmtRangeTextNs` 11 |
+| `grammar/ExprCallCheck.type.ct` | 7 | 0 | `ct_ExprCallCheckNs` 7（6 judge + `recv_mut_check`） |
 | `grammar/MapBuild.h.ct` | 5 | 0 | `ct_MapBuildNs` 4 + 1 `ffi` |
 | `grammar/Stmt.h.ct` | 5 | 0 | `ct_StmtAgg` 4（原 impl 重新可见）+ `ct_StmtAggNs` 1 + 1 `ffi` |
-| `grammar/StmtRangeScan.h.ct` | 4 | 0 | `ct_StmtRangeScanNs` 4 |
+| `grammar/StmtRangeScan.type.ct` | 4 | 0 | `ct_StmtRangeScanNs` 4 |
 | `grammar/ExprAdtCtor.h.ct` | 3 | 0 | `ct_ExprAdtCtorNs` 3（`ExprAdt` trait 退休） |
-| `grammar/ExprStaticType.h.ct` | 3 | 0 | `ct_ExprStaticTypeNs` 3 |
-| `grammar/ExprTypeParse.h.ct` | 3 | 0 | `ct_ExprTypeParseNs` 3 |
-| `grammar/ExprCore.h.ct` | 2 | 0 | `ct_ExprCoreNs` 2 |
-| `grammar/ExprOptional.h.ct` | 2 | 0 | `ct_ExprOptionalNs` 2 |
-| `grammar/StmtScope.h.ct` | 2 | 0 | `ct_StmtScopeNs` 2 |
-| `grammar/ExprClosure.h.ct` | 1 | 0 | `ct_ExprClosureNs` 1 |
-| `grammar/ExprInstantiate.h.ct` | 1 | 0 | `ct_ExprInstantiateNs` 1 |
-| `grammar/StmtControl.h.ct` | 1 | 0 | `ct_StmtControlNs` 1 |
-| `grammar/StmtDefer.h.ct` | 1 | 0 | `ct_StmtDeferNs` 1 |
-| `grammar/StmtLoop.h.ct` | 1 | 0 | `ct_StmtLoopNs` 1 |
-| `grammar/StmtSwitch.h.ct` | 1 | 0 | `ct_StmtSwitchNs` 1 |
-| `grammar/StmtUninit.h.ct` | 1 | 0 | `ct_StmtUninitNs` 1 |
+| `grammar/ExprStaticType.type.ct` | 3 | 0 | `ct_ExprStaticTypeNs` 3 |
+| `grammar/ExprTypeParse.type.ct` | 3 | 0 | `ct_ExprTypeParseNs` 3 |
+| `grammar/ExprCore.type.ct` | 2 | 0 | `ct_ExprCoreNs` 2 |
+| `grammar/ExprOptional.type.ct` | 2 | 0 | `ct_ExprOptionalNs` 2 |
+| `grammar/StmtScope.type.ct` | 2 | 0 | `ct_StmtScopeNs` 2 |
+| `grammar/ExprClosure.type.ct` | 1 | 0 | `ct_ExprClosureNs` 1 |
+| `grammar/ExprInstantiate.type.ct` | 1 | 0 | `ct_ExprInstantiateNs` 1 |
+| `grammar/StmtControl.type.ct` | 1 | 0 | `ct_StmtControlNs` 1 |
+| `grammar/StmtDefer.type.ct` | 1 | 0 | `ct_StmtDeferNs` 1 |
+| `grammar/StmtLoop.type.ct` | 1 | 0 | `ct_StmtLoopNs` 1 |
+| `grammar/StmtSwitch.type.ct` | 1 | 0 | `ct_StmtSwitchNs` 1 |
+| `grammar/StmtUninit.type.ct` | 1 | 0 | `ct_StmtUninitNs` 1 |
 | 账目 | 474 | **277** | 减少 197 = 每 unit 29+23+19+14+13+12+11+11+11+11+7+5+5+4+3+3+3+2+2+2+1+1+1+1+1+1+1 |
 | tagged | 110 | **126** | `callback` 74（+7：`parser_st_hook` + 6 `chk_h_*`）、`ffi` 21（+4：`ct_mapbuild_bind`/`ct_expr_bind`/`ct_stmt_bind`/`ct_parse_bind`）、`entry` 5（未动）、`pure` 26（未动） |
 | 类型级 | `191` behaviour type(s)，0 pinned / 0 new free instance/factory | 新增 21 个 0 字段宿主 |

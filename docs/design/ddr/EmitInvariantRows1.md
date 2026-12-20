@@ -1,13 +1,13 @@
 # DDR — EmitInvariant 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/emit/EmitInvariant.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/emit/EmitInvariant.type.ct，17 项。
 
 ## EmitInvariant
 
 类型：EmitInvariant
-文件：selfhost/ct-ast/emit/EmitInvariant.h.ct
+文件：selfhost/ct-ast/emit/EmitInvariant.type.ct
 分类：row
-责任：EmitInvariant 是 selfhost/ct-ast/emit/EmitInvariant.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：EmitInvariant 是 selfhost/ct-ast/emit/EmitInvariant.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 Emitter 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 Emitter 提供。
 生命周期：无运行时状态，随进程/编译期。

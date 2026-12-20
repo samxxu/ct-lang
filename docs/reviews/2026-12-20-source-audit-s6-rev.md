@@ -90,7 +90,7 @@ ct-audit/v1 1 False []
   `count=2286`、`units=111`、`rule=R_FIELD_VIS`、`fact=types[].fields[].visibility`。
 - 编译器模型确实按字段 `is_pub` 发射 `"pub"`/`"private"`
   （`selfhost/ct-ast/emit/EntryWriter.h.ct:2057-2062`、`:2135-2140`；
-  `selfhost/ct-ast/emit/EmitHeader.h.ct:697-700`）。
+  `selfhost/ct-ast/emit/EmitHeader.type.ct:697-700`）。
 - 复核结论：报告第三行的两项主张都成立；其中 “包含 pub/private” 是**值域/事实选择器**
   成立，当前全树没有真实 `pub` 字段样本（2286 个字段全为 private），`pub` 分支由
   `p73_export.sh` 的混合可见性夹具覆盖。措辞精度问题列 P2-1。

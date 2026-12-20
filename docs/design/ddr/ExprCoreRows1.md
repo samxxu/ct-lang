@@ -1,13 +1,13 @@
 # DDR — ExprCore 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/ExprAdtCtor.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/ExprAdtCtor.h.ct,selfhost/ct-ast/grammar/ExprCore.type.ct，17 项。
 
 ## ExprAdtCtor
 
 类型：ExprAdtCtor
-文件：selfhost/ct-ast/grammar/ExprAdtCtor.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
+文件：selfhost/ct-ast/grammar/ExprAdtCtor.h.ct,selfhost/ct-ast/grammar/ExprCore.type.ct
 分类：object
-责任：ExprAdtCtor 位于 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e。
+责任：ExprAdtCtor 位于 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct,selfhost/ct-ast/grammar/ExprCore.type.ct；字段：struct Expr * e。
 不变量：1 个字段由 ExprAdtCtor 方法写；外部只读。
 状态归属：ExprAdtCtor。
 生命周期：随 ExprAdtCtor；会话/行按入口或池管理。

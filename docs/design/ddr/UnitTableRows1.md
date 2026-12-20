@@ -1,13 +1,13 @@
 # DDR — UnitTable 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/program/UnitTable.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/program/UnitTable.type.ct，17 项。
 
 ## UnitTable
 
 类型：UnitTable
-文件：selfhost/ct-ast/program/UnitTable.h.ct
+文件：selfhost/ct-ast/program/UnitTable.type.ct
 分类：row
-责任：UnitTable 位于 selfhost/ct-ast/program/UnitTable.h.ct；字段：struct Unit *units, int nunits, int unitcap。
+责任：UnitTable 位于 selfhost/ct-ast/program/UnitTable.type.ct；字段：struct Unit *units, int nunits, int unitcap。
 不变量：3 个字段由 Program 方法写；外部只读，计数与容量成对。
 状态归属：Program。
 生命周期：随 Program；会话/行按入口或池管理。

@@ -34,15 +34,15 @@ from free_fn_check import labels_for  # noqa: E402
 LANDED = ["BuildCtx", "TypeCheck", "BuildApi", "DiagApi", "AbiPlan", "CheckEntry", "TraitSlot", "TypeInitRewrite", "BuildChecks"]
 
 UNIT_PATH = {
-    "BuildCtx": "program/BuildCtx.h.ct",
-    "TypeCheck": "semantics/TypeCheck.h.ct",
-    "TypeInitRewrite": "semantics/TypeInitRewrite.h.ct",
-    "AbiPlan": "program/AbiPlan.h.ct",
-    "CheckEntry": "semantics/CheckEntry.h.ct",
-    "TraitSlot": "semantics/TraitSlot.h.ct",
-    "DiagApi": "semantics/DiagApi.h.ct",
+    "BuildCtx": "program/BuildCtx.type.ct",
+    "TypeCheck": "semantics/TypeCheck.type.ct",
+    "TypeInitRewrite": "semantics/TypeInitRewrite.type.ct",
+    "AbiPlan": "program/AbiPlan.type.ct",
+    "CheckEntry": "semantics/CheckEntry.type.ct",
+    "TraitSlot": "semantics/TraitSlot.type.ct",
+    "DiagApi": "semantics/DiagApi.type.ct",
     "BuildApi": "program/BuildApi.h.ct",
-    "BuildChecks": "semantics/BuildChecks.h.ct",
+    "BuildChecks": "semantics/BuildChecks.type.ct",
 }
 
 # unit -> {old free function: (new method, owner, static)}

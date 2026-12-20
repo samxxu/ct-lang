@@ -25,7 +25,7 @@ fail=0
 ok()  { pass=$((pass + 1)); }
 bad() { fail=$((fail + 1)); echo "FAIL p87checker: $1" >&2; }
 
-tc=selfhost/ct-ast/semantics/TypeInfer.h.ct
+tc=selfhost/ct-ast/semantics/TypeInfer.type.ct
 if [ ! -f "$tc" ]; then
     echo "FAIL p87checker: $tc is missing" >&2
     exit 1

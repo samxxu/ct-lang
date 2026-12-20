@@ -4,7 +4,7 @@
 D-047 §3.1 target A: one decision table in `semantics` plus two representation
 adapters that only classify. The fixture pins the mechanical part of A1/A4:
 
-  * `semantics/OwnershipPlanner.h.ct` declares `pub enum OwnPlaceKind` and
+  * `semantics/OwnershipPlanner.type.ct` declares `pub enum OwnPlaceKind` and
     exactly one `own_ret_place_decide` definition, and the decision table names
     every category arm;
   * the AST adapter `sb_ret_place_unsafe` and the LIR adapter
@@ -30,7 +30,7 @@ import sys
 CAP = 250
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 CT = os.path.join(ROOT, "selfhost", "ct-ast")
-SEM = os.path.join(CT, "semantics", "OwnershipPlanner.h.ct")
+SEM = os.path.join(CT, "semantics", "OwnershipPlanner.type.ct")
 LIR = os.path.join(CT, "lir", "LowerTypes.type.ct")
 
 ARMS = ["OWN_PK_OTHER", "OWN_PK_CAST", "OWN_PK_TERN", "OWN_PK_COMMA",

@@ -214,10 +214,10 @@ DIAG_STDERR = "1c94928905206ea64dd1094cc750a1ec76406381d50a58e0f4974600e78e53ec"
 EMPTY_SHELL = re.compile(r"pub\s+struct\s+%s\s*\{\s*int\s+unused\s*;\s*\}")
 
 GS = {  # unit file -> short name used in messages
-    "emit/EmitterCore.h.ct": "EmitterCore",
-    "emit/ShellWriter.h.ct": "ShellWriter",
+    "emit/EmitterCore.type.ct": "EmitterCore",
+    "emit/ShellWriter.type.ct": "ShellWriter",
     "emit/EmitShell.h.ct": "EmitShell",
-    "emit/DeclWriter.h.ct": "DeclWriter",
+    "emit/DeclWriter.type.ct": "DeclWriter",
     "emit/EntryWriter.h.ct": "EntryWriter",
     "emit/Emitter.h.ct": "Emitter",
     "lir/LModule.type.ct": "LModule",
@@ -284,11 +284,11 @@ def scan_stage2():
         bad("emit/EmitShell.h.ct is gone (unit renamed after its object)")
     else:
         ok("emit/EmitShell.h.ct is gone (unit renamed after its object)")
-    if not os.path.isfile(unit_file("emit/ShellWriter.h.ct")):
-        bad("emit/ShellWriter.h.ct exists")
+    if not os.path.isfile(unit_file("emit/ShellWriter.type.ct")):
+        bad("emit/ShellWriter.type.ct exists")
         return
-    ok("emit/ShellWriter.h.ct exists")
-    src = read(unit_file("emit/ShellWriter.h.ct"))
+    ok("emit/ShellWriter.type.ct exists")
+    src = read(unit_file("emit/ShellWriter.type.ct"))
     code = blank(src)
 
     if re.search(r"pub\s+struct\s+ShellWriter\s*\{\s*int\s+unused\s*;\s*\}", code):
@@ -305,7 +305,7 @@ def scan_stage2():
     else:
         bad("ShellWriter declares its writer traits on the struct")
 
-    core = code_of("emit/EmitterCore.h.ct") or ""
+    core = code_of("emit/EmitterCore.type.ct") or ""
     m = re.search(r"pub\s+struct\s+WriterContext\s*\{(.*?)\n\}", core, re.S)
     if not m:
         bad("WriterContext is declared in EmitterCore")
@@ -356,10 +356,10 @@ def scan_stage3():
         bad("emit/EmitDecl.h.ct is gone (unit renamed after its object)")
     else:
         ok("emit/EmitDecl.h.ct is gone (unit renamed after its object)")
-    if not os.path.isfile(unit_file("emit/DeclWriter.h.ct")):
-        bad("emit/DeclWriter.h.ct exists")
+    if not os.path.isfile(unit_file("emit/DeclWriter.type.ct")):
+        bad("emit/DeclWriter.type.ct exists")
         return
-    src = read(unit_file("emit/DeclWriter.h.ct"))
+    src = read(unit_file("emit/DeclWriter.type.ct"))
     code = blank(src)
     if EMPTY_SHELL.search(code):
         bad("DeclWriter is a real object, not an `int unused` shell")

@@ -99,7 +99,7 @@ struct Person ps[2] = { { .name = "a", .age = 1 }, { .name = "b", .age = 2 }
 
 根因：`emit_raw_init` 只判断“初值以 `}` 结尾”，不看声明是否还有数组维度
 （[Emitter.h.ct:3613](../../selfhost/ct-ast/emit/Emitter.h.ct#L3613) →
-[Init.h.ct:91](../../selfhost/ct-ast/emit/Init.h.ct#L91)）。**局部数组与文件作用域数组都中招**；
+[Init.h.ct:91](../../selfhost/ct-ast/emit/Init.type.ct#L91)）。**局部数组与文件作用域数组都中招**；
 无初值的数组反而正常（逐元素写 / 走 constructor）。
 
 同一族的 [SH-25](../../issues/selfhost/sh25-typedef-alias-drops-dims.md) 是 `typedef` 别名漏拷 `dims`，

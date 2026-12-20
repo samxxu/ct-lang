@@ -37,12 +37,12 @@ D-046 与 J-12 的用户/自然人补签未签，补签前不写「已由自然�
 | 2 | `selfhost/ct-ast/backend/emit/EmitExpr.h.ct` | 102 / 101 | import + `semantics::` 调用 |
 | 3 | `selfhost/ct-ast/backend/emit/EmitShell.h.ct` | 12 / 11 | import + `semantics::` 调用 |
 | 4 | `selfhost/ct-ast/backend/emit/Emitter.h.ct` | 4 / 2 | import + `own_host_init` / `semantics::sb_clear` |
-| 5 | `selfhost/ct-ast/backend/emit/EmitterText.h.ct` | 1 / 1 | `static_ctype` 切片路由 |
-| 6 | `selfhost/ct-ast/backend/emit/EmitterTry.h.ct` | 2 / 2 | `try_cleanup_*` 切片路由 |
+| 5 | `selfhost/ct-ast/backend/emit/EmitterText.type.ct` | 1 / 1 | `static_ctype` 切片路由 |
+| 6 | `selfhost/ct-ast/backend/emit/EmitterTry.type.ct` | 2 / 2 | `try_cleanup_*` 切片路由 |
 | 7 | `selfhost/ct-ast/backend/emit/OwnBind.h.ct` | 145 / 0 | 新增纯装表（12 live 指针 + 14 回调） |
 | 8 | `selfhost/ct-ast/backend/emit/module.toml` | 3 / 3 | `owns`/`types`/`exports` 元数据 |
 
-- 迁移：`backend/emit/OwnershipPlanner.h.ct → semantics/OwnershipPlanner.h.ct`（`R079`），
+- 迁移：`backend/emit/OwnershipPlanner.h.ct → semantics/OwnershipPlanner.type.ct`（`R079`），
   按 D-046 §3.1 F 计入语义切片，不增加 emit 行为改动；`backend/lir` 改动 **0**。
 - 行为证据：
   - J-7 @ P2 基线 `81aa71037`：`3 passed, 0 failed`（342 / 58 / 4/4）。
@@ -76,7 +76,7 @@ $ git diff -M --name-only 81aa71037..HEAD | grep -c '^selfhost/ct-ast/backend/li
 
 ```console
 $ python3 tools/module_check.py --limits --fields 20 --methods 25 --type ct_OwnHost
-module_check: ct_OwnHost               fields  26 (row: exempt) methods   0  semantics/OwnershipPlanner.h.ct
+module_check: ct_OwnHost               fields  26 (row: exempt) methods   0  semantics/OwnershipPlanner.type.ct
 rc=0
 $ python3 tools/module_check.py --selftest
 module_check: selftest ok (... 13-field row exemption ...)

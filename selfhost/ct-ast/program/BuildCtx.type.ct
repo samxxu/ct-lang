@@ -5,8 +5,8 @@
  * fields; naming those types is what kept `ast::` and `symbols::` imports in
  * build.  S5 moves the two rows here as opaque `void *`: `program` is a low
  * layer on the module map (it may import `source` only), so nobody in this
- * slice dereferences them -- `semantics/BuildChecks.h.ct` and
- * `semantics/DiagApi.h.ct` own the symbol/AST/diag edges.
+ * slice dereferences them -- `semantics/BuildChecks.type.ct` and
+ * `semantics/DiagApi.type.ct` own the symbol/AST/diag edges.
  *
  * The cache and the built-in layer stay `build` concerns (module map §3:
  * build = cache / cc / built-in layer), so they remain fields on `Module`.

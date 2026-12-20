@@ -12,13 +12,13 @@
 | 1 | ast/Arena.type.ct | `g_arena` | Arena | 节点池，条款点名类 |
 | 2 | build/Cache.type.ct | `g_cache` | Cache | 增量缓存 |
 | 3 | build/Module.h.ct | `g_module` | Module | S4 转实例批的宿主 |
-| 4 | emit/Init.h.ct | `g_init` | Init | |
+| 4 | emit/Init.type.ct | `g_init` | Init | |
 | 5 | grammar/Expr.h.ct | `g_expr` | Expr | |
 | 6 | grammar/ExprAdtCtor.h.ct | `g_expr_adt_ctor` | ExprAdtCtor | get 已打 `ct-free: factory` |
-| 7 | grammar/ExprCallCheck.h.ct | `g_expr_call_check` | ExprCallCheck | |
-| 8 | grammar/ExprClosure.h.ct | `g_expr_closure` | ExprClosure | |
-| 9 | grammar/ExprInstantiate.h.ct | `g_expr_instantiate` | ExprInstantiate | |
-| 10 | grammar/ExprOptional.h.ct | `g_expr_optional` | ExprOptional | |
+| 7 | grammar/ExprCallCheck.type.ct | `g_expr_call_check` | ExprCallCheck | |
+| 8 | grammar/ExprClosure.type.ct | `g_expr_closure` | ExprClosure | |
+| 9 | grammar/ExprInstantiate.type.ct | `g_expr_instantiate` | ExprInstantiate | |
+| 10 | grammar/ExprOptional.type.ct | `g_expr_optional` | ExprOptional | |
 | 11 | grammar/ExprTypes.h.ct | `g_expr_types` | ExprTypesHost | S7 子批1 转实例 |
 | 12 | grammar/MapBuild.h.ct | `g_mapbuild` | MapBuild | |
 | 13 | grammar/ParseSupport.h.ct | `g_support` | ParseSupport | |
@@ -30,8 +30,8 @@
 | 19 | lir/LirExpect.type.ct | `g_lver2_view` | LverNs2 | 条款点名项 |
 | 20 | lir/Lower.h.ct | `g_lwhost1_state` | LwHostNs1 | 条款点名项 |
 | 21 | lir/Lower.h.ct | `g_lwhost2_view` | LwHostNs2 | 条款点名项 |
-| 22 | semantics/Memory.h.ct | `g_memory` | Memory | |
-| 23 | semantics/OwnershipPlanner.h.ct | `g_own` | OwnHost | S6-03② 合并宿主 |
+| 22 | semantics/Memory.type.ct | `g_memory` | Memory | |
+| 23 | semantics/OwnershipPlanner.type.ct | `g_own` | OwnHost | S6-03② 合并宿主 |
 | 24 | tir/TBuilder.type.ct | `g_tirentry` | TirEntry | |
 | 25 | tir/TModule.type.ct | `g_tir` | TModule | S1 收口宿主 |
 

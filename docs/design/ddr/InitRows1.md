@@ -1,13 +1,13 @@
 # DDR — Init 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/emit/Init.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/emit/Init.type.ct，17 项。
 
 ## Init
 
 类型：Init
-文件：selfhost/ct-ast/emit/Init.h.ct
+文件：selfhost/ct-ast/emit/Init.type.ct
 分类：namespace
-责任：Init 位于 selfhost/ct-ast/emit/Init.h.ct；字段：struct Symbols *sym, void **out。
+责任：Init 位于 selfhost/ct-ast/emit/Init.type.ct；字段：struct Symbols *sym, void **out。
 不变量：2 个字段由 Init 方法写；外部只读。
 状态归属：Init。
 生命周期：随 Init；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：Init -> Init。
 ## InitNs
 
 类型：InitNs
-文件：selfhost/ct-ast/emit/Init.h.ct
+文件：selfhost/ct-ast/emit/Init.type.ct
 分类：namespace
-责任：InitNs 是 selfhost/ct-ast/emit/Init.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：InitNs 是 selfhost/ct-ast/emit/Init.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

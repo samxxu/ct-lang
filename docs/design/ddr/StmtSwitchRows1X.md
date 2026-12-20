@@ -1,13 +1,13 @@
 # DDR — StmtSwitch 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtSwitch.type.ct，17 项。
 
 ## StmtSwitchHost
 
 类型：StmtSwitchHost
-文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct
+文件：selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtSwitch.type.ct
 分类：object
-责任：StmtSwitch 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtSwitch.h.ct；字段：struct Stmt * e, int switch_depth, int case_hi。
+责任：StmtSwitch 位于 selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtSwitch.type.ct；字段：struct Stmt * e, int switch_depth, int case_hi。
 不变量：3 个字段由 StmtSwitch 方法写；外部只读。
 状态归属：StmtSwitch。
 生命周期：随 StmtSwitch；会话/行按入口或池管理。

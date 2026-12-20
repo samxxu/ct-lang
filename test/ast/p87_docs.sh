@@ -81,10 +81,10 @@ if grep -qF "| \`grammar/Expr.h.ct\` | 8710 | $expr_lines |" "$metrics"; then
 else
     bad "metrics no longer records the current Expr.h.ct line count ($expr_lines)"
 fi
-if grep -qF "| \`semantics/TypeCheck.h.ct\` | 1082 | $tc_lines |" "$metrics"; then
+if grep -qF "| \`semantics/TypeCheck.type.ct\` | 1082 | $tc_lines |" "$metrics"; then
     ok
 else
-    bad "metrics no longer records the current TypeCheck.h.ct line count ($tc_lines)"
+    bad "metrics no longer records the current TypeCheck.type.ct line count ($tc_lines)"
 fi
 
 # ---- 4) the dogfood report is linked and says 10 / FP --------------------

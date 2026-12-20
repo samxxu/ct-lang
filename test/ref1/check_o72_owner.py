@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import free_fn_check  # noqa: E402
 import p85_inventory as inv  # noqa: E402
 
-UNIT = "selfhost/ct-ast/semantics/OwnershipPlanner.h.ct"
+UNIT = "selfhost/ct-ast/semantics/OwnershipPlanner.type.ct"
 CAP = 12
 # 104 bodies = 97 static methods + 2 planner instance methods + 7 trait
 # slices - 1 (own_planner becomes `get`) + 7 forwarders.

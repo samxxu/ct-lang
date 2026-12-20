@@ -54,7 +54,7 @@ fi
 
 # 2. mutate the shared arm and rebuild.
 cp -R selfhost/ct-ast "$work/src" || exit 2
-python3 - "$work/src/semantics/OwnershipPlanner.h.ct" <<'PY' || exit 2
+python3 - "$work/src/semantics/OwnershipPlanner.type.ct" <<'PY' || exit 2
 import sys
 p = sys.argv[1]
 s = open(p, encoding="utf-8").read()

@@ -69,7 +69,7 @@ seed 两轮 fixpoint / 33/33 goldens 证明降级结果正确。**实测偏差**
 | 6 | `grammar/Expr.h.ct:7300` | `adt()->find_struct` |
 | 7 | `grammar/Stmt.h.ct:3614` | `bares()->resolve_type_text` |
 | 8 | `grammar/MapBuild.h.ct:562` | `bares()->resolve_type_text` |
-| 9 | `emit/ShellWriter.h.ct:821` | `adt()->adt_from_type` |
+| 9 | `emit/ShellWriter.type.ct:821` | `adt()->adt_from_type` |
 
 `type-level-exceptions.tsv` 的 10 条 facade 例外全部删除（0 pinned）。
 

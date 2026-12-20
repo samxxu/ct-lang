@@ -18,16 +18,16 @@
 
 | unit | 旧 | 新 | 宿主（方法数） |
 | --- | ---: | ---: | --- |
-| `emit/LirPrint.h.ct` | 50 | 0 | `ct_LirPrinter` 2 静态入口 + `ct_LirPrinter` 持有的 5 个子对象：`ct_LirCond` 8 / `ct_LirExpr` 11 / `ct_LirExprLeaf` 9 / `ct_LirStmt` 9 / `ct_LirStmtArm` 11 |
+| `emit/LirPrint.type.ct` | 50 | 0 | `ct_LirPrinter` 2 静态入口 + `ct_LirPrinter` 持有的 5 个子对象：`ct_LirCond` 8 / `ct_LirExpr` 11 / `ct_LirExprLeaf` 9 / `ct_LirStmt` 9 / `ct_LirStmtArm` 11 |
 | `emit/Emitter.h.ct` | 29 | 0 | `ct_EmitBind` 7 / `ct_EmitCfg` 12 / `ct_EmitRun` 10 |
 | `build/EmitBoundary.type.ct` | 28 | 0 | `ct_EmitBoundaryCfg` 10 / `ct_EmitBoundaryPlan` 9 / `ct_EmitBoundaryRun` 9 |
-| `emit/EmitterQuery.h.ct` | 11 | 0 | `ct_EmitQueryNs` 11 |
-| `emit/EmitterText.h.ct` | 9 | 0 | `ct_EmitTextNs` 9 |
-| `emit/EmitHeader.h.ct` | 7 | 0 | `ct_EmitHeaderNs` 7 |
-| `emit/EmitterMapText.h.ct` | 6 | 0 | `ct_EmitMapTextNs` 6 |
+| `emit/EmitterQuery.type.ct` | 11 | 0 | `ct_EmitQueryNs` 11 |
+| `emit/EmitterText.type.ct` | 9 | 0 | `ct_EmitTextNs` 9 |
+| `emit/EmitHeader.type.ct` | 7 | 0 | `ct_EmitHeaderNs` 7 |
+| `emit/EmitterMapText.type.ct` | 6 | 0 | `ct_EmitMapTextNs` 6 |
 | `emit/EntryWriter.h.ct` | 16 | 0 | `ct_EntryText` 6 / `ct_EntryMap` 9 + `ee_lir_body` 1 条 `callback` |
-| `emit/Init.h.ct` | 4 | 0 | `ct_InitNs` 4 |
-| `emit/EmitterCore.h.ct` | 3 | 0 | `ct_EmitName` 3 |
+| `emit/Init.type.ct` | 4 | 0 | `ct_InitNs` 4 |
+| `emit/EmitterCore.type.ct` | 3 | 0 | `ct_EmitName` 3 |
 | 账目 | 758 | **608** | 减少 150 = 每 unit 13+…+50 逐项相加 |
 | tagged | 122 | **110** | `ffi` 13 / `entry` 5 / `callback` 66 / `pure` 26 |
 | 类型级 | `136` → **156** behaviour type(s)，0 pinned / 0 new free instance/factory | 新增 20 个 0 状态宿主 |

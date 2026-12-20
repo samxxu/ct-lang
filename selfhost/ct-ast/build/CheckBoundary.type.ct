@@ -1,7 +1,7 @@
 /*
  * CheckBoundary.h.ct - R6-2c S2: the build-side face of the check entry.
  *
- * `semantics/CheckEntry.h.ct` owns the TypeCheck / Memory session and returns
+ * `semantics/CheckEntry.type.ct` owns the TypeCheck / Memory session and returns
  * plain data; `build/Module` may not name a `semantics::` type or keep a
  * session pointer any more.  These adapters are that narrow edge: every
  * function takes or returns a `program` / string / int, never a session

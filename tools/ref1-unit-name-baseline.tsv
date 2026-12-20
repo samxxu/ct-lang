@@ -7,12 +7,12 @@
 selfhost/ct-ast/symbols/Symbols.type.ct	45
 selfhost/ct-ast/lex/Lexer.type.ct	2
 selfhost/ct-ast/build/CcCommand.type.ct	2
-selfhost/ct-ast/program/MapTable.h.ct	3
+selfhost/ct-ast/program/MapTable.type.ct	3
 selfhost/ct-ast/build/Module.h.ct	2
-selfhost/ct-ast/grammar/ExprCore.h.ct	4
-selfhost/ct-ast/grammar/StdTable.h.ct	2
-selfhost/ct-ast/grammar/StmtCore.h.ct	2
-selfhost/ct-ast/grammar/StmtMatch.h.ct	4
+selfhost/ct-ast/grammar/ExprCore.type.ct	4
+selfhost/ct-ast/grammar/StdTable.type.ct	2
+selfhost/ct-ast/grammar/StmtCore.type.ct	2
+selfhost/ct-ast/grammar/StmtMatch.type.ct	4
 selfhost/ct-ast/ast/Arena.type.ct	5
 selfhost/ct-ast/tir/TBuilder.type.ct	2
 selfhost/ct-ast/tir/TModuleTypes.type.ct	9
@@ -22,9 +22,9 @@ selfhost/ct-ast/lir/Lower.h.ct	1
 selfhost/ct-ast/lir/LowerSession.type.ct	7
 selfhost/ct-ast/tir/Verifier.type.ct	2
 selfhost/ct-ast/emit/EmitWriters.h.ct	2
-selfhost/ct-ast/emit/LirPrint.h.ct	1
+selfhost/ct-ast/emit/LirPrint.type.ct	1
 selfhost/ct-ast/emit/Emitter.h.ct	1
-selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	9
+selfhost/ct-ast/semantics/OwnershipPlanner.type.ct	9
 selfhost/ct-ast/diag/Diag.h.ct	2
 selfhost/ct-ast/diag/DiagRegistry.type.ct	3
 selfhost/ct-ast/pkg/Pkg.h.ct	1
@@ -34,7 +34,7 @@ selfhost/ct-ast/pkg/PkgStore.type.ct	3
 selfhost/ct-ast/pkg/PkgText.h.ct	3
 selfhost/ct-ast/tir/TModule.type.ct	7
 selfhost/ct-ast/cli/Driver.h.ct	2
-selfhost/ct-ast/program/AbiPlan.h.ct	2
+selfhost/ct-ast/program/AbiPlan.type.ct	2
 # REF-3 O5b: EmitterCore is a 14-type unit (EmitEnv/UnitView/Modes/Alloc/Abi/…);
 # the recorder had 13, so the recursive run was red before O5b. Recorded, not split here.
-selfhost/ct-ast/emit/EmitterCore.h.ct	14
+selfhost/ct-ast/emit/EmitterCore.type.ct	14

@@ -1,13 +1,13 @@
 # DDR — TypeInfer 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/semantics/TypeInfer.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/semantics/TypeInfer.type.ct，17 项。
 
 ## TypeInfer
 
 类型：TypeInfer
-文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
+文件：selfhost/ct-ast/semantics/TypeInfer.type.ct
 分类：row
-责任：TypeInfer 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：TypeInfer 是 selfhost/ct-ast/semantics/TypeInfer.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 TypeInferHost 方法写；外部只读。
 状态归属：TypeInferHost。
 生命周期：无运行时状态，随进程/编译期。
@@ -39,9 +39,9 @@ C 名映射：TypeInfer -> TypeInfer。
 ## TypeInferHost
 
 类型：TypeInferHost
-文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
+文件：selfhost/ct-ast/semantics/TypeInfer.type.ct
 分类：object
-责任：TypeInfer 位于 selfhost/ct-ast/semantics/TypeInfer.h.ct；字段：struct TypeCheck *ty。
+责任：TypeInfer 位于 selfhost/ct-ast/semantics/TypeInfer.type.ct；字段：struct TypeCheck *ty。
 不变量：1 个字段由 TypeInfer 方法写；外部只读。
 状态归属：TypeInfer。
 生命周期：随 TypeInfer；会话/行按入口或池管理。
@@ -59,9 +59,9 @@ C 名映射：TypeInferHost -> TypeInferHost。
 ## TypeInferBox
 
 类型：TypeInferBox
-文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
+文件：selfhost/ct-ast/semantics/TypeInfer.type.ct
 分类：namespace
-责任：TypeInferBox 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：TypeInferBox 是 selfhost/ct-ast/semantics/TypeInfer.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -79,9 +79,9 @@ C 名映射：TypeInferBox -> TypeInferBox。
 ## TypeInferIface
 
 类型：TypeInferIface
-文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
+文件：selfhost/ct-ast/semantics/TypeInfer.type.ct
 分类：namespace
-责任：TypeInferIface 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：TypeInferIface 是 selfhost/ct-ast/semantics/TypeInfer.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -99,9 +99,9 @@ C 名映射：TypeInferIface -> TypeInferIface。
 ## TypeInferNode
 
 类型：TypeInferNode
-文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
+文件：selfhost/ct-ast/semantics/TypeInfer.type.ct
 分类：namespace
-责任：TypeInferNode 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：TypeInferNode 是 selfhost/ct-ast/semantics/TypeInfer.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -119,9 +119,9 @@ C 名映射：TypeInferNode -> TypeInferNode。
 ## TypeInferNodeExtra
 
 类型：TypeInferNodeExtra
-文件：selfhost/ct-ast/semantics/TypeInfer.h.ct
+文件：selfhost/ct-ast/semantics/TypeInfer.type.ct
 分类：namespace
-责任：TypeInferNodeExtra 是 selfhost/ct-ast/semantics/TypeInfer.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：TypeInferNodeExtra 是 selfhost/ct-ast/semantics/TypeInfer.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

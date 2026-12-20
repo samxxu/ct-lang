@@ -1,13 +1,13 @@
 # DDR — ImportTable 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/program/ImportTable.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/program/ImportTable.type.ct，17 项。
 
 ## ImportTable
 
 类型：ImportTable
-文件：selfhost/ct-ast/program/ImportTable.h.ct
+文件：selfhost/ct-ast/program/ImportTable.type.ct
 分类：row
-责任：ImportTable 位于 selfhost/ct-ast/program/ImportTable.h.ct；字段：const char **incdirs, int ninc, int inccap 等 4 字段。
+责任：ImportTable 位于 selfhost/ct-ast/program/ImportTable.type.ct；字段：const char **incdirs, int ninc, int inccap 等 4 字段。
 不变量：4 个字段由 Module 方法写；外部只读，计数与容量成对。
 状态归属：Module。
 生命周期：随 Module；会话/行按入口或池管理。

@@ -1,13 +1,13 @@
 # DDR — PrecedenceChain 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/PrecedenceChain.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/PrecedenceChain.type.ct，17 项。
 
 ## PrecedenceChain
 
 类型：PrecedenceChain
-文件：selfhost/ct-ast/grammar/PrecedenceChain.h.ct
+文件：selfhost/ct-ast/grammar/PrecedenceChain.type.ct
 分类：row
-责任：PrecedenceChain 位于 selfhost/ct-ast/grammar/PrecedenceChain.h.ct；字段：int depth, int max。
+责任：PrecedenceChain 位于 selfhost/ct-ast/grammar/PrecedenceChain.type.ct；字段：int depth, int max。
 不变量：2 个字段由 Expr 方法写；外部只读。
 状态归属：Expr。
 生命周期：随 Expr；会话/行按入口或池管理。

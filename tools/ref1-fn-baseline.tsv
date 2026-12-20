@@ -5,5 +5,5 @@
 emit/EmitExpr.h.ct	em_expr_mcall	660
 lir/Lower.h.ct	lw_pw_expr	647
 lir/LowerExpr.type.ct	lw_expr_body	909
-grammar/ExprTypeParse.h.ct	parse_type	612
+grammar/ExprTypeParse.type.ct	parse_type	612
 cli/Driver.h.ct	run	866

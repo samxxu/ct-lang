@@ -46,7 +46,7 @@
   impl 方法（`parse_record_body` / `parse_anon_member` / `record_body_ahead` / `register_field` /
   `emit_field`），总数 255；最初拆出的 `field_dup` / `field_add` 两个 helper 已合并进
   `register_field` 才装得下。后续批次要先看这个预算。
-- 不动：`frontend/type/TypeCheck.h.ct`、`backend/emit/Init.h.ct`（拍平后即可复用）、
+- 不动：`frontend/type/TypeCheck.h.ct`、`backend/emit/Init.type.ct`（拍平后即可复用）、
   `frontend/sym/Symbols.h.ct`、`ctc.c` / `l1` / `l2`、`CTC_VERSION`、golden。
 
 ## 4. 验证

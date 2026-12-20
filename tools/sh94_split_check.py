@@ -16,9 +16,9 @@ units without touching a body. This tool re-derives three claims:
      skeleton is only boilerplate.
 
 Usage:
-    python3 tools/sh94_split_check.py --baseline <sha> --map host=a,b:NewUnit.h.ct
+    python3 tools/sh94_split_check.py --baseline <sha> --map host=a,b:NewUnit.type.ct
     python3 tools/sh94_split_check.py --methods --baseline <sha> \
-        --skeleton-baseline <parent-sha> --map host=Trait:fn1,fn2:NewUnit.h.ct
+        --skeleton-baseline <parent-sha> --map host=Trait:fn1,fn2:NewUnit.type.ct
     python3 tools/sh94_split_check.py --baseline <sha> --map ... --map ...
 
 `--map` is repeatable; the host is a repo-relative path, the unit is the path
@@ -109,7 +109,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--baseline", required=True)
     ap.add_argument("--map", action="append", default=[],
-                    help="host=a,b:NewUnit.h.ct (repeatable)")
+                    help="host=a,b:NewUnit.type.ct (repeatable)")
     ap.add_argument("--methods", action="store_true",
                     help="the mapped definitions are trait-impl methods")
     ap.add_argument("--skeleton-baseline", default=None,

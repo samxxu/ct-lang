@@ -48,14 +48,14 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `selfhost/ct-ast/main.ct` | entry | 139 | - | 1 | 0 | - | 14 |
 | `selfhost/ct-ast/backend/emit/Emitter.h.ct` | backend::emit | 8876 | EmitOps, FldSnap, StrRetain, Emitter | 117 | 53 | g_sb, g_slice_used, g_emit | 19 |
-| `selfhost/ct-ast/backend/emit/EmitterText.h.ct` | backend::emit | 234 | EmitterText | 9 | 0 | - | 18 |
-| `selfhost/ct-ast/backend/emit/Init.h.ct` | backend::emit | 408 | InitOps, Init, Init | 4 | 9 | g_init | 1 |
+| `selfhost/ct-ast/backend/emit/EmitterText.type.ct` | backend::emit | 234 | EmitterText | 9 | 0 | - | 18 |
+| `selfhost/ct-ast/backend/emit/Init.type.ct` | backend::emit | 408 | InitOps, Init, Init | 4 | 9 | g_init | 1 |
 | `selfhost/ct-ast/backend/mem/Memory.h.ct` | backend::mem | 481 | MemoryOps, Memory, Memory | 1 | 14 | g_memory | 3 |
 | `selfhost/ct-ast/frontend/lex/Lexer.type.ct` | frontend::lex | 391 | LexOps, Lexer, Lexer | 2 | 1 | g_lexer | 0 |
-| `selfhost/ct-ast/program/MapTable.h.ct` | frontend::module | 56 | Call, MapBind, MapTable | 0 | 0 | - | 0 |
+| `selfhost/ct-ast/program/MapTable.type.ct` | frontend::module | 56 | Call, MapBind, MapTable | 0 | 0 | - | 0 |
 | `selfhost/ct-ast/build/Module.h.ct` | frontend::module | 2934 | ModuleOps, Module, Module | 10 | 37 | g_cycle_adj, g_cycle_nout, g_module, g_units | 13 |
 | `selfhost/ct-ast/build/ModuleBoundary.type.ct` | frontend::module | 379 | ModuleBoundary | 14 | 0 | - | 12 |
-| `selfhost/ct-ast/program/Unit.h.ct` | frontend::module | 34 | Unit | 0 | 0 | - | 0 |
+| `selfhost/ct-ast/program/Unit.type.ct` | frontend::module | 34 | Unit | 0 | 0 | - | 0 |
 | `selfhost/ct-ast/frontend/parse/Expr.h.ct` | frontend::parse | 8703 | ExprOps, ExprTraitInst, ExprSubscript, ExprOptional, ExprNew, ExprAdt, ExprTypes, ExprTry, Expr, Expr | 28 | 85 | g_expr | 17 |
 | `selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct` | frontend::parse | 325 | ExprTypeText | 14 | 0 | - | 15 |
 | `selfhost/ct-ast/frontend/parse/MapBuild.h.ct` | frontend::parse | 897 | MapBuildOps, MapBuild, MapBuild | 7 | 3 | g_mapbuild | 8 |
@@ -92,7 +92,7 @@
 | `g_type` | `frontend/type/TypeCheck.h.ct` | `type_get()` | 类型推导单例 |
 | `g_module` | `build/Module.h.ct` | `module_get()`、`build_main` | 构建上下文；`g_units`（单元表）随它走 |
 | `g_emit` | `backend/emit/Emitter.h.ct` | `ct_emit_*` 门面 | 发射器单例；`g_sb`（`StrRetain` 簿记）、`g_slice_used` 指针是它的附属状态 |
-| `g_init` | `backend/emit/Init.h.ct` | `init_get()` | vptr/初始化器子对象 |
+| `g_init` | `backend/emit/Init.type.ct` | `init_get()` | vptr/初始化器子对象 |
 | `g_memory` | `backend/mem/Memory.h.ct` | `memory_get()` | 所有权分析单例 |
 | `g_arena` | `runtime/arena/Arena.h.ct` | `arena_get()` | 节点池/字符串池 |
 | `g_diag` | `tool/diag/Diag.h.ct` | `ct_*` 诊断门面 | 警告数组 + `nsem` + `types_level`（v0-PH-85） |
@@ -127,8 +127,8 @@
 | 单元 | 直接依赖 |
 | --- | --- |
 | `backend/emit/Emitter.h.ct` | `EmitterText.h.ct`, `Init.h.ct`, `Lexer.h.ct`, `MapTable.h.ct`, `Unit.h.ct`, `Expr.h.ct`, `Symbols.h.ct`, `SymbolsTypeText.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct` |
-| `backend/emit/EmitterText.h.ct` | `Init.h.ct`, `Lexer.h.ct`, `MapTable.h.ct`, `Unit.h.ct`, `Expr.h.ct`, `Symbols.h.ct`, `SymbolsTypeText.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct` |
-| `backend/emit/Init.h.ct` | `Symbols.h.ct` |
+| `backend/emit/EmitterText.type.ct` | `Init.h.ct`, `Lexer.h.ct`, `MapTable.h.ct`, `Unit.h.ct`, `Expr.h.ct`, `Symbols.h.ct`, `SymbolsTypeText.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct` |
+| `backend/emit/Init.type.ct` | `Symbols.h.ct` |
 | `backend/mem/Memory.h.ct` | `Symbols.h.ct`, `Arena.h.ct`, `Diag.h.ct` |
 | `build/Module.h.ct` | `Emitter.h.ct`, `Memory.h.ct`, `Lexer.h.ct`, `ModuleBoundary.h.ct`, `Unit.h.ct`, `Parser.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Cache.h.ct`, `Diag.h.ct`, `Sh.h.ct` |
 | `build/ModuleBoundary.type.ct` | `Emitter.h.ct`, `Memory.h.ct`, `Lexer.h.ct`, `Unit.h.ct`, `Parser.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Cache.h.ct`, `Diag.h.ct`, `Sh.h.ct` |

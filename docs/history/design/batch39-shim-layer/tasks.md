@@ -6,7 +6,7 @@
 
 ## [x] T0 数据结构
 
-- `program/Unit.h.ct`：`Unit` 增加 `has_shim` / `shim_dir[1024]` / `shim_h[1024]` /
+- `program/Unit.type.ct`：`Unit` 增加 `has_shim` / `shim_dir[1024]` / `shim_h[1024]` /
   `shim_c[1024]`。
 - 验收：构建 ct-ast 零警告；行为无变化；`bash selfhost/check-ast.sh` 全绿。
 

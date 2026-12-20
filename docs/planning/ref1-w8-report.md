@@ -52,7 +52,7 @@
 grammar 只调用 `ps_mem_*` / `ps_tc_*` / `ps_ct_*` 包装，不再 import 或命名 semantics。
 
 `chk_*` 的实现在 grammar 的 `ExprTypes`（`chk_h_*` + `chk_bind`），`TypeChk.h.ct`
-只是值对象 + 函数指针表，因此随实现归到 `grammar/TypeChk.h.ct`；调用点改为
+只是值对象 + 函数指针表，因此随实现归到 `grammar/TypeChk.type.ct`；调用点改为
 `grammar::chk_*`。`TraitSlot` 仍留在 semantics（它读 AST；移到 symbols 会引入
 `symbols → ast` 反向边），grammar 的 4 处调用走 `ps_ct_*` 入口。
 

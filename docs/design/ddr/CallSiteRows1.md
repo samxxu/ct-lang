@@ -1,13 +1,13 @@
 # DDR — CallSite 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/CallSite.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/CallSite.type.ct，17 项。
 
 ## CallSite
 
 类型：CallSite
-文件：selfhost/ct-ast/grammar/CallSite.h.ct
+文件：selfhost/ct-ast/grammar/CallSite.type.ct
 分类：row
-责任：CallSite 位于 selfhost/ct-ast/grammar/CallSite.h.ct；字段：char io_names[4096][64], int io_owner[4096], int io_known[4096] 等 13 字段。
+责任：CallSite 位于 selfhost/ct-ast/grammar/CallSite.type.ct；字段：char io_names[4096][64], int io_owner[4096], int io_known[4096] 等 13 字段。
 不变量：13 个字段由 Parser 方法写；外部只读，计数与容量成对。
 状态归属：Parser。
 生命周期：随 Parser；会话/行按入口或池管理。

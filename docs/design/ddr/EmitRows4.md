@@ -85,9 +85,9 @@ C 名映射：EmitMatch -> EmitMatch。
 ## EmitName
 
 类型：EmitName
-文件：selfhost/ct-ast/emit/EmitterCore.h.ct
+文件：selfhost/ct-ast/emit/EmitterCore.type.ct
 分类：namespace
-责任：EmitName 是 selfhost/ct-ast/emit/EmitterCore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：EmitName 是 selfhost/ct-ast/emit/EmitterCore.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

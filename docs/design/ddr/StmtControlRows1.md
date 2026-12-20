@@ -1,13 +1,13 @@
 # DDR — StmtControl 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtControl.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtControl.type.ct，17 项。
 
 ## StmtControlHost
 
 类型：StmtControlHost
-文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtControl.h.ct
+文件：selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtControl.type.ct
 分类：object
-责任：StmtControl 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtControl.h.ct；字段：struct Stmt * e, int nlabels, struct LabelRow * labels 等 8 字段。
+责任：StmtControl 位于 selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtControl.type.ct；字段：struct Stmt * e, int nlabels, struct LabelRow * labels 等 8 字段。
 不变量：8 个字段由 StmtControl 方法写；外部只读，计数与容量成对。
 状态归属：StmtControl。
 生命周期：随 StmtControl；会话/行按入口或池管理。

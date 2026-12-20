@@ -872,7 +872,7 @@ def scan_stage3():
         ok("the 21 accessors are impl methods")
 
     # The injection points: the plan pointer is bound once per object/context.
-    emcore = blank(read(os.path.join(UNIT, "emit", "EmitterCore.h.ct")))
+    emcore = blank(read(os.path.join(UNIT, "emit", "EmitterCore.type.ct")))
     emitter = blank(read(os.path.join(UNIT, "emit", "Emitter.h.ct")))
     entry = blank(read(os.path.join(UNIT, "emit", "EntryWriter.h.ct")))
     if not re.search(r"struct LModulePlan \*plan;", emcore):
@@ -898,9 +898,9 @@ def scan_stage3():
 
     # Call sites: the writers/renderers may only reach the plan through the
     # injected pointer; the free accessor name must not come back.
-    units = ["emit/ShellWriter.h.ct", "emit/DeclWriter.h.ct",
+    units = ["emit/ShellWriter.type.ct", "emit/DeclWriter.type.ct",
              "emit/EntryWriter.h.ct", "emit/Emitter.h.ct",
-             "emit/EmitHeader.h.ct", "emit/EmitWriters.h.ct",
+             "emit/EmitHeader.type.ct", "emit/EmitWriters.h.ct",
              "lir/LowerEntry.type.ct"]
     calls = 0
     allcode = []

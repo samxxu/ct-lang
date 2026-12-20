@@ -1,7 +1,7 @@
 /*
  * AbiPlan.h.ct - the v1-PH-4 S2 ABI-adapter plan rows.
  *
- * The `--lib` scan (`semantics/BuildChecks.h.ct`) validates every `ABI`
+ * The `--lib` scan (`semantics/BuildChecks.type.ct`) validates every `ABI`
  * method of the loaded user units and records one row here. The emitter reads
  * the rows twice: the definition unit writes the hidden bridge (S2), and the
  * project-level `.abi.c` writer emits the wrapper / `<Trait>Obj` dispatch.

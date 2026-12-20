@@ -880,7 +880,7 @@ design window: ok (12/12)
 | `Map` 索引 | 线性扫描 `entries[]`，无开放寻址 / 哈希索引 | 没有参数化 trait，无法对 `K` 做类型分派；`len` 仍 O(1)（`ct_buf` 计数），`get` / `put` / `remove` O(n) |
 | `mem.ct` | 未单独建；`Vec.h.ct` 直接调 libc `malloc` / `free` / `realloc` | 内置层只有四个类型，单独建单元反而要跨单元共享 `ct_buf` |
 | `MAX_CALLS` | `selfhost/l2/core.ct` 512 → **1024** | L2 是冻结 oracle，只放大接受能力以容纳变大的 ct-ast 源；行为不变，记为容量例外 |
-| `program/MapTable.h.ct` | 改名 `MapTable.h.ct`，类型 `Map` → `MapTable` | L29-7 把 `Map` 列为保留名；编译器自己的模块表不能占这个拼写 |
+| `program/MapTable.type.ct` | 改名 `MapTable.h.ct`，类型 `Map` → `MapTable` | L29-7 把 `Map` 列为保留名；编译器自己的模块表不能占这个拼写 |
 | `i` 的绑定范围 | 数组与 `Vec` 都绑定只读 `i`（D29-14）；`Map` 也绑定但任何使用都是 L29-18 | 数组原先只绑 `item`，本相统一；既有夹具中在 `foreach` 体内声明 `int i` 的写法现在命中 L29-17 |
 | L29-17 的范围 | 只覆盖循环体内的显式声明（`N_DECL`） | 嵌套 `foreach` 重绑 `item` 仍是 D27-10 的警告（`ct check` 下为错误），不叠加第二个诊断 |
 | L29-5 | **已实现** | `ct_inst_add` 在编码已存在但规范拼写不同时返回 -2，`inst_make` 报 `two type arguments encode to the same C name '<name>'`（`Expr.h.ct`，§2.2 第 6 步）。夹具无法在不扩编码表的前提下构造碰撞，故只留代码路径与逐字文案 |

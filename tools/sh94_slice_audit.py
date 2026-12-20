@@ -45,31 +45,31 @@ def _add(sid, unit, methods):
 _add("A1", PARSE + "ExprTypes.h.ct",
      ["chk_type", "chk_assignable", "chk_mcall_args", "chk_callptr_args",
       "chk_brace_init", "slice_view_from_array", "lit_coerce"])
-_add("A2", PARSE + "ExprSubscript.h.ct",
+_add("A2", PARSE + "ExprSubscript.type.ct",
      ["custom_index_label", "custom_index_method"])
-_add("A3", PARSE + "ExprOptional.h.ct",
+_add("A3", PARSE + "ExprOptional.type.ct",
      ["opt_suffix_kind", "opt_field", "opt_subscript", "opt_lvalue_check",
       "opt_result_ok"])
-_add("A4", PARSE + "ExprTraitInst.h.ct", ["parse_trait_inst_type"])
-_add("A5", PARSE + "ExprRecvMut.h.ct", ["recv_mut_check"])
-_add("A6", PARSE + "ExprTry.h.ct",
+_add("A4", PARSE + "ExprTraitInst.type.ct", ["parse_trait_inst_type"])
+_add("A5", PARSE + "ExprRecvMut.type.ct", ["recv_mut_check"])
+_add("A6", PARSE + "ExprTry.type.ct",
      ["q_suffix_ahead", "result_tag", "result_cols"])
-_add("A7", PARSE + "ExprBinding.h.ct", ["binding_convert"])
-_add("B1", PARSE + "ExprCallCheck.h.ct",
+_add("A7", PARSE + "ExprBinding.type.ct", ["binding_convert"])
+_add("B1", PARSE + "ExprCallCheck.type.ct",
      ["record_call", "arity_check", "map_arity", "argtype_check",
       "argtype_check_static", "argtype_mismatch"])
-_add("B2", PARSE + "ExprClosure.h.ct",
+_add("B2", PARSE + "ExprClosure.type.ct",
      ["type_is_fnptr", "type_is_void_ptr", "formal_is_env_fn", "arg_is_closure",
       "closure_arg_count", "closure_arg_check", "map_closure_check",
       "decl_type_compat", "parse_closure", "closure_bind", "closure_arg_bind"])
-_add("B3", PARSE + "ExprInstantiate.h.ct",
+_add("B3", PARSE + "ExprInstantiate.type.ct",
      ["inst_make", "inst_register_nested", "generic_instance",
       "inst_inherent_method", "inst_static_method", "static_call_ahead",
       "inst_subst_type", "container_elem_foreign", "container_vptr_type",
       "container_iface_ptr"])
-_add("B4", PARSE + "ExprTypeParse.h.ct",
+_add("B4", PARSE + "ExprTypeParse.type.ct",
      ["is_type_word", "type_append", "parse_type", "parse_inst_type"])
-_add("B5", PARSE + "ExprStaticType.h.ct",
+_add("B5", PARSE + "ExprStaticType.type.ct",
      ["static_ctype", "ctype_expand", "fnptr_ret", "peel_ptr",
       "container_init_check", "container_global_init_check",
       "container_subscript_kind", "container_write_check",
@@ -77,29 +77,29 @@ _add("B5", PARSE + "ExprStaticType.h.ct",
       "next_is_type_name", "tok_is_type_name", "offsetof_ahead",
       "fnptr_field", "const_ok"])
 # --- S2c: StmtOps split (design §4.4) and Emitter D1-D3 (design §4.5.1) -----
-_add("C1", PARSE + "StmtMatch.h.ct",
+_add("C1", PARSE + "StmtMatch.type.ct",
      ["match_ahead", "parse_match", "expr_match_ahead", "parse_match_expr"])
-_add("C2", PARSE + "StmtLoop.h.ct",
+_add("C2", PARSE + "StmtLoop.type.ct",
      ["loop_ahead", "parse_loop", "foreach_ahead", "parse_foreach",
       "range_init_ahead", "parse_range_init"])
-_add("C3", PARSE + "StmtSwitch.h.ct",
+_add("C3", PARSE + "StmtSwitch.type.ct",
      ["parse_switch_body", "parse_case_value", "parse_label", "label_ahead",
       "label_find", "parse_named_label", "parse_goto"])
-_add("C4", PARSE + "StmtControl.h.ct",
+_add("C4", PARSE + "StmtControl.type.ct",
      ["missing_return_check", "stmt_terminates", "body_has_jump", "func_begin",
       "func_end"])
-_add("C5", PARSE + "StmtUninit.h.ct",
+_add("C5", PARSE + "StmtUninit.type.ct",
      ["u_reset", "u_add", "u_mark_lvalue", "u_scan", "uninit_check", "del_base",
       "del_take"])
 # D ran D2 -> D1 -> D3 (§4.5.1); the id still names the method group, not the
 # order.
-_add("D2", EMIT + "EmitInvariant.h.ct",
+_add("D2", EMIT + "EmitInvariant.type.ct",
      ["invariant_check", "invariant_scan", "invariant_edge",
       "invariant_temp_check"])
 _add("D1", EMIT + "EmitHoist.h.ct",
      ["expr_unstable", "hoist_rvalue", "hoist_scan", "emit_hoists",
       "hoist_expr"])
-_add("D3", EMIT + "EmitInit.h.ct",
+_add("D3", EMIT + "EmitInit.type.ct",
      ["emit_raw_init", "emit_range_init", "emit_brace_init",
       "emit_map_brace_init"])
 

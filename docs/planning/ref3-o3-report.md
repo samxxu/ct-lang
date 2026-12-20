@@ -42,10 +42,10 @@ sha256 与夹具表一致——红的是对象边界，不是产品差异。
 
 ## 3 M2 · `WriterContext` + `ShellWriter`（`843f3ac9e`）
 
-- `emit/EmitterCore.h.ct` 新增 `pub struct WriterContext`：`host`、`plan`、
+- `emit/EmitterCore.type.ct` 新增 `pub struct WriterContext`：`host`、`plan`、
   `out`、`path`、`unit`、`header`、`slice_used`。它是 writer 与 facade 之间的
   注入缝；`plan` 由构造方注入，writer 不改写它。
-- `emit/EmitShell.h.ct` 更名 `emit/ShellWriter.h.ct`；`int unused` 空壳删除。
+- `emit/EmitShell.h.ct` 更名 `emit/ShellWriter.type.ct`；`int unused` 空壳删除。
   `ShellWriter` 只持有 `struct WriterContext *ctx` 与 `struct DeclWriter *decl`，
   方法表拆成 5 个窄 trait；每个 `impl` 块 ≤600 行（实测 444/363/279/591/515）。
 - 46 个 `foo(struct Emitter *self, ...)` 自由函数改为方法；宿主状态访问改为
@@ -65,7 +65,7 @@ sha256 与夹具表一致——红的是对象边界，不是产品差异。
 `emit/EmitDecl.h.ct` 是 `int unused` 空壳 + `Emitter *` 自由函数 + 4 个文件级
 状态全局。M3 改为对象：
 
-- 单元更名 `emit/DeclWriter.h.ct`。`DeclWriter` 持有 `WriterContext *ctx`、
+- 单元更名 `emit/DeclWriter.type.ct`。`DeclWriter` 持有 `WriterContext *ctx`、
   `life_proto_seen[256]` / `nlife_proto`（retain/release 原型去重）与
   `adt_layout_state/cap`、`inst_layout_state/cap`（layout 闭包）。
   `g_life_proto_seen`、`g_nlife_proto`、`g_adt_layout_state`、
@@ -118,9 +118,9 @@ sha256 与夹具表一致——红的是对象边界，不是产品差异。
 
 | 对象 | 落名 | 状态 |
 | --- | --- | --- |
-| `WriterContext` | `emit/EmitterCore.h.ct` | 产品上下文；纯数据、无 vtable |
-| `ShellWriter` | `emit/ShellWriter.h.ct` + 5 个窄 trait | `ctx`、`decl`、46 个方法 |
-| `DeclWriter` | `emit/DeclWriter.h.ct` + 6 个窄 trait | `ctx` + 去重/layout 状态，46 个方法 |
+| `WriterContext` | `emit/EmitterCore.type.ct` | 产品上下文；纯数据、无 vtable |
+| `ShellWriter` | `emit/ShellWriter.type.ct` + 5 个窄 trait | `ctx`、`decl`、46 个方法 |
+| `DeclWriter` | `emit/DeclWriter.type.ct` + 6 个窄 trait | `ctx` + 去重/layout 状态，46 个方法 |
 | `EntryWriter` | `emit/EntryWriter.h.ct` + 6 个窄 trait | 绑定上下文 + header scratch，69 个方法 |
 | `LModule` | `lir/LModuleTypes.type.ct` | 新增 `plan` 字段；`lmod_reset` 保存/恢复 |
 

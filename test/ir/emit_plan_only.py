@@ -24,8 +24,8 @@ import shutil
 import sys
 import tempfile
 
-EMIT_HEADER = "selfhost/ct-ast/emit/EmitHeader.h.ct"
-EMIT_SHELL = "selfhost/ct-ast/emit/ShellWriter.h.ct"
+EMIT_HEADER = "selfhost/ct-ast/emit/EmitHeader.type.ct"
+EMIT_SHELL = "selfhost/ct-ast/emit/ShellWriter.type.ct"
 
 # function -> (file, forbidden tokens). The tokens are matched as whole words
 # (`_` counts as a word character), so `adt_owns` does not match

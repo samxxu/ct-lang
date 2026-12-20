@@ -107,21 +107,21 @@ $ grep -n "impl FieldRowOps for" selfhost/ct-ast/symbols/Symbols.type.ct
 
 | 单元 | impl 数 | 本单元 trait 声明 | 自有类型 |
 | --- | --- | --- | --- |
-| `grammar/ExprOptional.h.ct` | 2 | **0** | 0 |
-| `grammar/ExprInstantiate.h.ct` | 2 | **0** | 0 |
+| `grammar/ExprOptional.type.ct` | 2 | **0** | 0 |
+| `grammar/ExprInstantiate.type.ct` | 2 | **0** | 0 |
 | `grammar/ExprTypes.h.ct` | 2 | **0** | 0 |
-| `grammar/ExprStaticType.h.ct` | 2 | **0** | 1 |
-| `grammar/StmtMatch.h.ct` | 2 | **0** | 6 |
+| `grammar/ExprStaticType.type.ct` | 2 | **0** | 1 |
+| `grammar/StmtMatch.type.ct` | 2 | **0** | 6 |
 
 以 `ExprOptional.h.ct` 为例：
 
 ```console
-$ grep -nE "^impl .* for " selfhost/ct-ast/grammar/ExprOptional.h.ct
+$ grep -nE "^impl .* for " selfhost/ct-ast/grammar/ExprOptional.type.ct
 162:impl ExprOptional for ExprOptionalHost {
 374:impl ExprTraitInst for ExprOptionalHost {
 
 $ grep -ln "^pub trait ExprOptional " selfhost/ct-ast/grammar/*.ct
-selfhost/ct-ast/grammar/ExprCore.h.ct      <-- 声明在这里，不在本单元
+selfhost/ct-ast/grammar/ExprCore.type.ct      <-- 声明在这里，不在本单元
 ```
 
 **处置**：`.type.ct` 改名即可。`impl` 不是自由函数，`.type.ct` 的白名单允许它
@@ -139,10 +139,10 @@ selfhost/ct-ast/grammar/ExprCore.h.ct      <-- 声明在这里，不在本单元
 | `tir/TBuilder.type.ct` | 2 | 10 | 12 | 3098 |
 | `grammar/Stmt.h.ct` | 3 | 10 | 11 | 4396 |
 | `build/AmalgamWriter.h.ct` | 2 | 9 | 26 | 3057 |
-| `emit/DeclWriter.h.ct` | 3 | 6 | 1 | — |
+| `emit/DeclWriter.type.ct` | 3 | 6 | 1 | — |
 | `emit/EntryWriter.h.ct` | 3 | 6 | 3 | — |
 | `pkg/PkgInstall.type.ct` | 2 | 5 | 5 | 2061 |
-| `emit/LirPrint.h.ct` | 3 | 5 | 8 | 2797 |
+| `emit/LirPrint.type.ct` | 3 | 5 | 8 | 2797 |
 | …另 8 个 | — | 2–4 | — | — |
 
 **`symbols/Symbols.type.ct` 是段 1 唯一的拆分件**（见 §4）。

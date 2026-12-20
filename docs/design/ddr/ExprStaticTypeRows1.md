@@ -1,13 +1,13 @@
 # DDR — ExprStaticType 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprStaticType.type.ct，17 项。
 
 ## ExprStaticTypeHost
 
 类型：ExprStaticTypeHost
-文件：selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct
+文件：selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprStaticType.type.ct
 分类：object
-责任：ExprStaticType 位于 selfhost/ct-ast/grammar/ExprCore.h.ct,selfhost/ct-ast/grammar/ExprStaticType.h.ct；字段：struct Expr *e, struct ChkPos pos。
+责任：ExprStaticType 位于 selfhost/ct-ast/grammar/ExprCore.type.ct,selfhost/ct-ast/grammar/ExprStaticType.type.ct；字段：struct Expr *e, struct ChkPos pos。
 不变量：2 个字段由 ExprStaticType 方法写；外部只读。
 状态归属：ExprStaticType。
 生命周期：随 ExprStaticType；会话/行按入口或池管理。

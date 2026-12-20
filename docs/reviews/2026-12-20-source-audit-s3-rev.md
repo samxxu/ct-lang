@@ -120,7 +120,7 @@ design window: ok (73/12)
 - **P2-2（additive condition 提取在同行嵌套 if 上取错）**
   `tools/audit_node_fields.py:62-68` 用 `line.find(keyword)` 而非节点
   `span.col`。同一行多个 `if` 时，内层节点会拿到外层条件：如
-  `selfhost/ct-ast/emit/EmitHeader.h.ct:180` 的内层 if（span col 29，真实条件
+  `selfhost/ct-ast/emit/EmitHeader.type.ct:180` 的内层 if（span col 29，真实条件
   `n->a > 0`）在 facts 中 `condition` 为外层 `n->b > 0`；共 10 个节点受影响，
   当前不触发任何 W1/W6 finding（已核对 0 条）。影响限于新字段精度，建议用
   `span.col` 定位或按出现序号去重。

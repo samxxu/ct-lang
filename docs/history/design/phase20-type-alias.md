@@ -386,7 +386,7 @@ pub type PngReader = struct ct_png_reader;
 | 文件 | 改动 |
 | --- | --- |
 | [Symbols.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/symbols/Symbols.type.ct) | 可见别名表（增/查/展开）、全局别名登记表、冲突与环诊断；`add_type` 增加「与别名冲突」检查 |
-| [Unit.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/program/Unit.h.ct) | 每个单元自己的别名记录（名字、目标、行号、是否 pub） |
+| [Unit.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/program/Unit.type.ct) | 每个单元自己的别名记录（名字、目标、行号、是否 pub） |
 | [Module.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/build/Module.h.ct) | 单元重置时清空可见别名表；解析前把 import 闭包内的 `pub` 别名注册进当前单元；设置 `unit_is_hdr` |
 | [Parser.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/grammar/Parser.h.ct) | `type_alias_ahead()` 前瞻、`parse_type_alias()`、`.m.ct` 白名单加入 `type`、单元限制诊断 |
 | [Expr.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/grammar/Expr.h.ct) | `parse_type` 裸标识符分支展开别名 |

@@ -38,10 +38,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 UNIT = os.path.join(ROOT, "selfhost", "ct-ast")
 GRAMMAR = os.path.join(UNIT, "grammar")
 EXPR = os.path.join(GRAMMAR, "Expr.h.ct")
-EXPR_CORE = os.path.join(GRAMMAR, "ExprCore.h.ct")
+EXPR_CORE = os.path.join(GRAMMAR, "ExprCore.type.ct")
 PARSER = os.path.join(GRAMMAR, "Parser.h.ct")
 STMT = os.path.join(GRAMMAR, "Stmt.h.ct")
-STMT_CORE = os.path.join(GRAMMAR, "StmtCore.h.ct")
+STMT_CORE = os.path.join(GRAMMAR, "StmtCore.type.ct")
 
 FAILS = []
 PASSES = 0

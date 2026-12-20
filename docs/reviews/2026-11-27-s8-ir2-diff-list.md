@@ -129,7 +129,7 @@ fail 与 `ct_emit_*` 绑定；`g_sb` / `g_body_hook` / `g_plan` / `g_slice_used`
 | --- | --- | --- |
 | S8 判活 + build 默认 | TGraph 判活、`ct build` 默认 LIR、差异清单 | 语料/自举逐字节；`test/ir` 15 checks |
 | 外壳 LModule 第一步 | 写者身份 `g_shell_*` → `LModulePlan.shell_*`；走查状态入 `Emitter` | 单文件 + 自举 C 树逐字节 |
-| D4 EmitHeader（部分） | `backend/emit/EmitHeader.h.ct`、`pub trait EmitHeader`；10 方法 + 自由函数 | body 多重集不变；cycles 0 |
+| D4 EmitHeader（部分） | `backend/emit/EmitHeader.type.ct`、`pub trait EmitHeader`；10 方法 + 自由函数 | body 多重集不变；cycles 0 |
 | D5 EmitDecl（部分） | `EmitDecl.h.ct`；13 方法 + 3 自由函数 | 同上 |
 | D6 EmitExpr（部分） | `EmitExpr.h.ct`；6 个无 kind 依赖 helper | 同上 |
 | **S8r2 单文件默认 LIR** | Driver 编译入口默认 LIR；默认路径验证器静默回退；D-013/vptr/into/static/attr/长名/闭包容量保守回退；`match` 占位名与逗号上下文修复 | 82 语料 + 839 个 `test/ast` 夹具逐字节；`check-ast` 0 失败；`check-all` 8 门；seed 两轮 |

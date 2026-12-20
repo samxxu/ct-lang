@@ -96,8 +96,8 @@ test/ref1: 1 passed, 3 failed        # rc=1
 
 ```console
 # R1-2 @ 6138f00e9 + test/ref1/run.sh
-  FAIL  program/Unit.h.ct exists: missing
-  FAIL  program/MapTable.h.ct exists: missing
+  FAIL  program/Unit.type.ct exists: missing
+  FAIL  program/MapTable.type.ct exists: missing
   FAIL  frontend/module program units moved out
   FAIL  no old program imports: .../frontend/module/ModuleBoundary.h.ct ...
   FAIL  no frontend::module namespace: the old namespace is still declared
@@ -137,8 +137,8 @@ test/ref1: 0 passed, 2 failed        # rc=1
 
 - 56 个叶子字段全部保留，只新增 4 个组合链接（`program`、`opts`、`unit_table`、
   `imports`）；`test/ref1/check_split.py` 用「5 类型字段和 − 4 链接 = 56」机械判定。
-- 四个拆出的类型各占一个单元：`program/Program.h.ct`、`program/UnitTable.h.ct`、
-  `program/ImportTable.h.ct`、`build/RunOptions.h.ct`；`builtins` 留在 `Module`
+- 四个拆出的类型各占一个单元：`program/Program.type.ct`、`program/UnitTable.type.ct`、
+  `program/ImportTable.type.ct`、`build/RunOptions.h.ct`；`builtins` 留在 `Module`
   （构建期状态，不是 emit/parse 读的程序模型），避免 `program -> build` 反边。
 - 访问路径重写为归属对象（`self->program.unit_table.units`、`self->opts.emit_c`、
   `g_module.opts.cflags`），`Module.h.ct` / `Driver.h.ct` / `main.ct` 共 850 处。

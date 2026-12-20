@@ -1,13 +1,13 @@
 # DDR — grammar ParseUtilOps 行批 1
 
-> SH-178 / M0 窗方案 A，S7-02 拆分执行批 1；selfhost/ct-ast/grammar/ParseUtilOps.h.ct，1 项。ARCH 定标 `679996b8b`（USER 授权），执行由 DEV 落。
+> SH-178 / M0 窗方案 A，S7-02 拆分执行批 1；selfhost/ct-ast/grammar/ParseUtilOps.type.ct，1 项。ARCH 定标 `679996b8b`（USER 授权），执行由 DEV 落。
 
 ## ParseUtilOps
 
 类型：ParseUtilOps
-文件：selfhost/ct-ast/grammar/ParseUtilOps.h.ct
+文件：selfhost/ct-ast/grammar/ParseUtilOps.type.ct
 分类：namespace
-责任：ParseUtilOps 是 selfhost/ct-ast/grammar/ParseUtilOps.h.ct 的 0 字段静态命名空间，承载 Parser 迁出的 5 个零 `self->` 依赖 `pub static` 工具方法；无自有字段。
+责任：ParseUtilOps 是 selfhost/ct-ast/grammar/ParseUtilOps.type.ct 的 0 字段静态命名空间，承载 Parser 迁出的 5 个零 `self->` 依赖 `pub static` 工具方法；无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

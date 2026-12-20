@@ -156,7 +156,7 @@ LOWER_STMT_PRIVATE = [
 LOWER_STMT_ALL = LOWER_STMT_PUB + LOWER_STMT_PRIVATE
 
 OWNERSHIP = os.path.join("selfhost", "ct-ast", "semantics",
-                         "OwnershipPlanner.h.ct")
+                         "OwnershipPlanner.type.ct")
 OWNERSHIP_PUB = [
     "sb_begin", "sb_clear", "sb_reset", "adt_base_type_text", "adt_own_kind",
     "adt_owns", "base_type_text", "sb_assign", "sb_container_view",
@@ -183,8 +183,8 @@ OWNERSHIP_PRIVATE = [
 # units that call the planner's narrow entry or its spelling helpers
 OWNERSHIP_IMPORTERS = [
     os.path.join("selfhost", "ct-ast", "emit", "EmitWriters.h.ct"),
-    os.path.join("selfhost", "ct-ast", "emit", "ShellWriter.h.ct"),
-    os.path.join("selfhost", "ct-ast", "emit", "DeclWriter.h.ct"),
+    os.path.join("selfhost", "ct-ast", "emit", "ShellWriter.type.ct"),
+    os.path.join("selfhost", "ct-ast", "emit", "DeclWriter.type.ct"),
     os.path.join("selfhost", "ct-ast", "emit", "Emitter.h.ct"),
 ]
 
@@ -694,7 +694,7 @@ def own_errors(root):
     errs = []
     if not re.search(r"(?m)^pub struct (?:OwnershipPlanner|ct_OwnPlanner|OwnPlanner)\s*\{",
                      ot):
-        errs.append("own: OwnershipPlanner.h.ct must declare its main type")
+        errs.append("own: OwnershipPlanner.type.ct must declare its main type")
     if not re.search(r"(?m)^struct StrRetain\s*\{", ot):
         errs.append("own: the ownership state (`struct StrRetain`) must"
                     " live in the planner unit")
@@ -711,7 +711,7 @@ def own_errors(root):
         errs.append("own: `own_decide` must be the single decision entry")
     for fn in OWNERSHIP_PUB + OWNERSHIP_PRIVATE:
         if find_function(ot, fn) is None:
-            errs.append("own: `%s` must be defined in OwnershipPlanner.h.ct"
+            errs.append("own: `%s` must be defined in OwnershipPlanner.type.ct"
                         % fn)
             continue
         # REF-3c O7.2: the entry is a `pub static` method (or a member of the
@@ -722,7 +722,7 @@ def own_errors(root):
                          % re.escape(fn), ot) \
            and not re.search(r"(?m)^\s+(?:int|const char \s*\*)\s+"
                              r"[^\n]*\b%s\s*\(" % re.escape(fn), ot):
-            errs.append("own: `%s` must be defined in OwnershipPlanner.h.ct"
+            errs.append("own: `%s` must be defined in OwnershipPlanner.type.ct"
                         % fn)
         if find_function(host, fn) is not None:
             errs.append("own: `EmitExpr` still defines `%s`" % fn)
@@ -1214,9 +1214,9 @@ def emit_fixture_files():
                  "pub int em_node_if(struct Emitter *self)\n{\n"
                  "    (void)self;\n    return sb_begin(self, \"\", \"\");\n}\n")
     importer = "import semantics::OwnershipPlanner;\n"
-    return {"selfhost/ct-ast/semantics/OwnershipPlanner.h.ct": own,
+    return {"selfhost/ct-ast/semantics/OwnershipPlanner.type.ct": own,
             "selfhost/ct-ast/emit/EmitWriters.h.ct": emit_expr,
-            "selfhost/ct-ast/emit/ShellWriter.h.ct": importer,
+            "selfhost/ct-ast/emit/ShellWriter.type.ct": importer,
             "selfhost/ct-ast/emit/EmitDecl.h.ct": importer,
             "selfhost/ct-ast/emit/Emitter.h.ct": importer}
 
@@ -1385,7 +1385,7 @@ def selftest():
 
     expect_own("a clean ownership planner is green", None, False)
     expect_own("a missing planner unit is red",
-               drop_file("selfhost/ct-ast/semantics/OwnershipPlanner.h.ct"),
+               drop_file("selfhost/ct-ast/semantics/OwnershipPlanner.type.ct"),
                True)
     expect_own("a state left in EmitExpr is red",
                mutate_file("selfhost/ct-ast/emit/EmitWriters.h.ct",
@@ -1393,7 +1393,7 @@ def selftest():
                            "pub struct StrRetain { int n; };\n"
                            "pub struct EmitExpr {"), True)
     expect_own("an uninstalled planner import is red",
-               mutate_file("selfhost/ct-ast/emit/ShellWriter.h.ct",
+               mutate_file("selfhost/ct-ast/emit/ShellWriter.type.ct",
                            "import semantics::OwnershipPlanner;\n", ""),
                True)
 
@@ -1411,21 +1411,21 @@ def selftest():
     expect_own_s10("a clean planner S10 is green", None, False)
     expect_own_s10("a dropped scalar row block is red",
                    mutate_file("selfhost/ct-ast/semantics/"
-                               "OwnershipPlanner.h.ct",
+                               "OwnershipPlanner.type.ct",
                                "g_scalar_types[]", "x"), True)
     expect_own_s10("a re-inlined lifecycle prefix is red",
                    mutate_file("selfhost/ct-ast/semantics/"
-                               "OwnershipPlanner.h.ct",
+                               "OwnershipPlanner.type.ct",
                                "if (sb_life_prefix_base(self, type))",
                                "if (strncmp(type, \"Vec_\", 4) == 0)"), True)
     expect_own_s10("a re-added fixed StrRetain array is red",
                    mutate_file("selfhost/ct-ast/semantics/"
-                               "OwnershipPlanner.h.ct",
+                               "OwnershipPlanner.type.ct",
                                "Vec<struct sb_live_row> live;",
                                "const char *name[256];"), True)
     expect_own_s10("a missing own_decide is red",
                    mutate_file("selfhost/ct-ast/semantics/"
-                               "OwnershipPlanner.h.ct",
+                               "OwnershipPlanner.type.ct",
                                "pub int own_decide(", "pub int own_gone("),
                    True)
 

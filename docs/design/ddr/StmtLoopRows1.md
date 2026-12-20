@@ -1,13 +1,13 @@
 # DDR — StmtLoop 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtLoop.type.ct，17 项。
 
 ## StmtLoopHost
 
 类型：StmtLoopHost
-文件：selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct
+文件：selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtLoop.type.ct
 分类：object
-责任：StmtLoop 位于 selfhost/ct-ast/grammar/StmtCore.h.ct,selfhost/ct-ast/grammar/StmtLoop.h.ct；字段：struct Stmt * e, int loop_depth, int foreach_depth。
+责任：StmtLoop 位于 selfhost/ct-ast/grammar/StmtCore.type.ct,selfhost/ct-ast/grammar/StmtLoop.type.ct；字段：struct Stmt * e, int loop_depth, int foreach_depth。
 不变量：3 个字段由 StmtLoop 方法写；外部只读。
 状态归属：StmtLoop。
 生命周期：随 StmtLoop；会话/行按入口或池管理。

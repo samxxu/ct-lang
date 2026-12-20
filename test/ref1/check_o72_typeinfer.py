@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import free_fn_check  # noqa: E402
 import p85_inventory as inv  # noqa: E402
 
-UNIT = "selfhost/ct-ast/semantics/TypeInfer.h.ct"
+UNIT = "selfhost/ct-ast/semantics/TypeInfer.type.ct"
 CAP = 12
 # 33 = 8 trait slices + 1 `of` + 8 query forwarders + 6 iface + 3 box
 #      + 12 node + 4 node-extra.

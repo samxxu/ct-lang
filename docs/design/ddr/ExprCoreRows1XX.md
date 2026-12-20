@@ -1,13 +1,13 @@
 # DDR — ExprCore 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/grammar/ExprCallCheck.type.ct,selfhost/ct-ast/grammar/ExprCore.type.ct，17 项。
 
 ## ExprCallCheck
 
 类型：ExprCallCheck
-文件：selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct
+文件：selfhost/ct-ast/grammar/ExprCallCheck.type.ct,selfhost/ct-ast/grammar/ExprCore.type.ct
 分类：object
-责任：ExprCallCheck 位于 selfhost/ct-ast/grammar/ExprCallCheck.h.ct,selfhost/ct-ast/grammar/ExprCore.h.ct；字段：struct Expr * e, struct CallSite site。
+责任：ExprCallCheck 位于 selfhost/ct-ast/grammar/ExprCallCheck.type.ct,selfhost/ct-ast/grammar/ExprCore.type.ct；字段：struct Expr * e, struct CallSite site。
 不变量：2 个字段由 ExprCallCheck 方法写；外部只读。
 状态归属：ExprCallCheck。
 生命周期：随 ExprCallCheck；会话/行按入口或池管理。

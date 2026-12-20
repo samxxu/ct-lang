@@ -4,18 +4,18 @@
 S5 moves the last non-orchestration rows out of `build/Module`:
 
   * the two collaborator rows (`arena`, `sym`) move into
-    `program/BuildCtx.h.ct`; they are held opaquely because `program` is a
+    `program/BuildCtx.type.ct`; they are held opaquely because `program` is a
     low layer on the module map (it may import only `source`), so nobody
     there may dereference them.  The cache and the built-in layer stay
     build concerns (`build/Cache.type.ct`, `build/BuiltinLayer.type.ct`);
   * the scratch / path / text adapters become `program/BuildApi.h.ct`;
   * the cycle / layout / `--lib` ABI / drop-visibility bodies and the
     diagnostic constructors need `symbols`/`ast`/`diag`, which `program`
-    may not import: they live in `semantics/BuildChecks.h.ct` and
-    `semantics/DiagApi.h.ct` (semantics owns those deps and already owns the
+    may not import: they live in `semantics/BuildChecks.type.ct` and
+    `semantics/DiagApi.type.ct` (semantics owns those deps and already owns the
     semantic diagnostics);
-  * `build/RunOptions.h.ct` changes owner (it becomes
-    `program/RunOptions.h.ct`).
+  * `build/RunOptions.type.ct` changes owner (it becomes
+    `program/RunOptions.type.ct`).
 
 After S5 `build/Module.h.ct` names no `ast::`, `source::`, `diag::`,
 `symbols::` or `tir::` unit any more; it only orchestrates the entries and
@@ -38,13 +38,13 @@ PROGRAM_TOML = os.path.join(CT, "program", "module.toml")
 SEMANTICS_TOML = os.path.join(CT, "semantics", "module.toml")
 
 PROGRAM_UNITS = {
-    "BuildCtx.h.ct": "BuildCtx",
+    "BuildCtx.type.ct": "BuildCtx",
     "BuildApi.h.ct": "BuildApi",
-    "RunOptions.h.ct": "RunOptions",
+    "RunOptions.type.ct": "RunOptions",
 }
 SEMANTICS_UNITS = {
-    "BuildChecks.h.ct": "BuildChecks",
-    "DiagApi.h.ct": "DiagApi",
+    "BuildChecks.type.ct": "BuildChecks",
+    "DiagApi.type.ct": "DiagApi",
 }
 # The moved bodies keep their behaviour under the semantics entry names.
 CORE_POINTS = [
@@ -135,8 +135,8 @@ def main():
     else:
         fails.append("semantics/module.toml is missing")
 
-    if os.path.isfile(os.path.join(CT, "build", "RunOptions.h.ct")):
-        fails.append("build/RunOptions.h.ct still exists (owner moved to "
+    if os.path.isfile(os.path.join(CT, "build", "RunOptions.type.ct")):
+        fails.append("build/RunOptions.type.ct still exists (owner moved to "
                      "program)")
     for name in ("Cache.type.ct", "BuiltinLayer.type.ct"):
         if not os.path.isfile(os.path.join(CT, "build", name)):
@@ -144,12 +144,12 @@ def main():
                          "program type)" % name)
     if os.path.isfile(os.path.join(CT, "program", "ProgramCore.h.ct")):
         fails.append("program/ProgramCore.h.ct still exists (bodies belong "
-                     "to semantics/BuildChecks.h.ct)")
+                     "to semantics/BuildChecks.type.ct)")
 
     if os.path.isfile(BUILD_TOML):
         toml = read(BUILD_TOML)
         if re.search(r'"RunOptions\.h\.ct"', toml):
-            fails.append("build/module.toml still owns RunOptions.h.ct")
+            fails.append("build/module.toml still owns RunOptions.type.ct")
         for name in ("Cache.type.ct", "BuiltinLayer.type.ct"):
             if not re.search(r'"%s"' % re.escape(name), toml):
                 fails.append("build/module.toml does not own %s" % name)
@@ -183,7 +183,7 @@ def main():
             if re.search(r"\b%s\s*\([^;]*\)\s*\n\s*\{" % body, module):
                 fails.append("Module still implements %s()" % body)
 
-    core_path = os.path.join(CT, "semantics", "BuildChecks.h.ct")
+    core_path = os.path.join(CT, "semantics", "BuildChecks.type.ct")
     if os.path.isfile(core_path):
         core = read(core_path)
         for fn in CORE_POINTS:

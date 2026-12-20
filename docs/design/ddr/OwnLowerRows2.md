@@ -5,9 +5,9 @@
 ## OwnBlock
 
 类型：OwnBlock
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：namespace
-责任：OwnBlock 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnBlock 是 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -25,9 +25,9 @@ C 名映射：OwnBlock -> OwnBlock。
 ## OwnClass
 
 类型：OwnClass
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：namespace
-责任：OwnClass 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnClass 是 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -45,9 +45,9 @@ C 名映射：OwnClass -> OwnClass。
 ## OwnFind
 
 类型：OwnFind
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：namespace
-责任：OwnFind 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnFind 是 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -65,9 +65,9 @@ C 名映射：OwnFind -> OwnFind。
 ## OwnHost
 
 类型：OwnHost
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：object
-责任：OwnHost 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：void * ctx, struct Arena * arena, struct Symbols * sym 等 26 字段。
+责任：OwnHost 位于 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct；字段：void * ctx, struct Arena * arena, struct Symbols * sym 等 26 字段。
 不变量：26 个字段由 Emitter 方法写；外部只读。
 状态归属：Emitter。
 生命周期：随 Emitter；会话型由 lower/own 入口创建，行型随池。
@@ -85,9 +85,9 @@ C 名映射：OwnHost -> OwnHost。
 ## OwnPlanner
 
 类型：OwnPlanner
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：object
-责任：OwnPlanner 位于 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct；字段：void * rows, struct OwnHost * host, int decision 等 4 字段。
+责任：OwnPlanner 位于 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct；字段：void * rows, struct OwnHost * host, int decision 等 4 字段。
 不变量：4 个字段由 OwnPlanner 方法写；外部只读。
 状态归属：OwnPlanner。
 生命周期：随 OwnPlanner；会话型由 lower/own 入口创建，行型随池。
@@ -105,9 +105,9 @@ C 名映射：OwnPlanner -> OwnPlanner。
 ## OwnRet
 
 类型：OwnRet
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：namespace
-责任：OwnRet 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnRet 是 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -125,9 +125,9 @@ C 名映射：OwnRet -> OwnRet。
 ## OwnRows
 
 类型：OwnRows
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：namespace
-责任：OwnRows 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnRows 是 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -145,9 +145,9 @@ C 名映射：OwnRows -> OwnRows。
 ## OwnRowsPush
 
 类型：OwnRowsPush
-文件：selfhost/ct-ast/semantics/OwnershipPlanner.h.ct
+文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：namespace
-责任：OwnRowsPush 是 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：OwnRowsPush 是 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

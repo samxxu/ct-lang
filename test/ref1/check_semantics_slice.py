@@ -7,7 +7,7 @@ W3 builds the `semantics` slice (roadmap §3 R3-4): `Memory` moves into
 the slice imports neither `emit::` nor `lir::`.
 
   * `semantics/module.toml` declares `module = "semantics"`;
-  * `semantics/Memory.h.ct` declares `Memory` in `namespace semantics;`;
+  * `semantics/Memory.type.ct` declares `Memory` in `namespace semantics;`;
   * no `import emit` / `import lir` under `semantics/`;
   * 0 `->mem->path` direct reads tree-wide; the entry pair is declared and
     actually used by the tree.
@@ -38,8 +38,8 @@ def main():
         sem_units = []
     else:
         sem_units = sorted(f for f in os.listdir(SEM) if f.endswith(".ct"))
-        if "Memory.h.ct" not in sem_units:
-            fails.append("semantics/Memory.h.ct is missing")
+        if "Memory.type.ct" not in sem_units:
+            fails.append("semantics/Memory.type.ct is missing")
         mt = os.path.join(SEM, "module.toml")
         if not os.path.isfile(mt):
             fails.append("semantics/module.toml is missing")
@@ -48,16 +48,16 @@ def main():
             if not re.search(r'^module\s*=\s*"semantics"\s*$', text, re.M):
                 fails.append("semantics/module.toml does not declare module = semantics")
             owns = re.search(r'^owns\s*=\s*\[(.*?)\]', text, re.M | re.S)
-            if not owns or "Memory.h.ct" not in owns.group(1):
-                fails.append("semantics/module.toml does not own Memory.h.ct")
+            if not owns or "Memory.type.ct" not in owns.group(1):
+                fails.append("semantics/module.toml does not own Memory.type.ct")
 
-    mem = os.path.join(SEM, "Memory.h.ct")
+    mem = os.path.join(SEM, "Memory.type.ct")
     mem_text = open(mem, encoding="utf-8").read() if os.path.isfile(mem) else ""
     if mem_text:
         if not re.search(r'^namespace\s+semantics\s*;', mem_text, re.M):
-            fails.append("semantics/Memory.h.ct is not in namespace semantics")
+            fails.append("semantics/Memory.type.ct is not in namespace semantics")
         if "pub struct Memory {" not in mem_text:
-            fails.append("semantics/Memory.h.ct does not declare Memory")
+            fails.append("semantics/Memory.type.ct does not declare Memory")
         for entry in ("mem_path(", "mem_set_path("):
             if entry not in mem_text:
                 fails.append("the %s entry is not declared" % entry)
@@ -121,7 +121,7 @@ def main():
     # R6-revdep-2: the judgement surface is implemented by grammar's expression
     # tables, so the surface unit lives with them; grammar reaches it without a
     # `semantics` import.
-    typechk = os.path.join(ROOT, "selfhost", "ct-ast", "grammar", "TypeChk.h.ct")
+    typechk = os.path.join(ROOT, "selfhost", "ct-ast", "grammar", "TypeChk.type.ct")
     tc_text = open(typechk, encoding="utf-8").read() if os.path.isfile(typechk) else ""
     for name in ("pub struct ct_ChkHost", "ct_ChkPos", "chk_bind(",
                  "chk_type(", "chk_type_text(", "chk_assignable(",
@@ -129,7 +129,7 @@ def main():
                  "chk_pos_set(", "chk_set_arg(", "chk_pos_line(",
                  "chk_pos_col(", "chk_pos_arg("):
         if name not in tc_text:
-            fails.append("grammar/TypeChk.h.ct does not declare %s" % name)
+            fails.append("grammar/TypeChk.type.ct does not declare %s" % name)
     chk_direct = 0
     chk_field = 0
     chk_calls = 0
@@ -148,7 +148,7 @@ def main():
     # R3-4 second slice: the ownership planner is a semantics unit with an
     # injected host (no `Emitter` type, no back-end import). The emitter writes
     # through the `semantics::sb_*` / `own_decide` entries only.
-    planner = os.path.join(SEM, "OwnershipPlanner.h.ct")
+    planner = os.path.join(SEM, "OwnershipPlanner.type.ct")
     pl_text = open(planner, encoding="utf-8").read() if os.path.isfile(planner) else ""
     # REF-3c O7.2: `OwnershipPlanner` is the `ct_OwnPlanner` host object now;
     # the decision entries are its methods (or `ct_OwnRec` forwarders).
@@ -156,12 +156,12 @@ def main():
                  "pub struct ct_OwnHost", "sb_assign(", "own_decide(",
                  "own_move_index("):
         if name not in pl_text:
-            fails.append("semantics/OwnershipPlanner.h.ct does not declare %s" % name)
+            fails.append("semantics/OwnershipPlanner.type.ct does not declare %s" % name)
     if os.path.isfile(os.path.join(ROOT, "selfhost", "ct-ast", "emit",
-                                   "OwnershipPlanner.h.ct")):
-        fails.append("emit/OwnershipPlanner.h.ct still exists")
+                                   "OwnershipPlanner.type.ct")):
+        fails.append("emit/OwnershipPlanner.type.ct still exists")
     if re.search(r"\bstruct\s+Emitter\b", pl_text):
-        fails.append("semantics/OwnershipPlanner.h.ct still names struct Emitter")
+        fails.append("semantics/OwnershipPlanner.type.ct still names struct Emitter")
     emit_calls = 0
     for f in tree_files():
         text = open(f, encoding="utf-8", errors="replace").read()

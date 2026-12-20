@@ -40,7 +40,7 @@ R4-0 的 793 条 `dup_pub`（当前树 786 条，R4-2 已删 `CallTemps` 7 条�
 
 ```console
 # TypeInfer：删掉本文件 11 条声明后
-selfhost/ct-ast/semantics/TypeInfer.h.ct:287:21: error: arity mismatch: 'tc_expr_ctype' takes 3 argument(s), 4 given
+selfhost/ct-ast/semantics/TypeInfer.type.ct:287:21: error: arity mismatch: 'tc_expr_ctype' takes 3 argument(s), 4 given
 # TypeCheck.h.ct:59 发布的是 `tc_expr_ctype(int, char *, int)` 门面
 
 # StmtSwitch：删掉 map_fold_num 声明后，发射 C 变成裸名
