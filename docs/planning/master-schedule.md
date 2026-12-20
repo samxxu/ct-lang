@@ -95,7 +95,7 @@
 
 | 窗口 | 项 | 线 | Owner | 产出 / 验收 |
 | --- | --- | --- | --- | --- |
-| **12-25～01-12** | **MEM-OWN M2**（默认生效前移；首项 LANG-72，其后 Rc 布局别名 / OOM 语义；SH-155 未清部分并入本窗，已清则取消）**（D-57 提前启动：M1 已提前收口 `ca58e4a90` 腾出 12-25 段；RC 分类 01-12 收口 = LANG-73 迁移硬前置不变）** | selfhost 源码 | DEV | LANG-72 红转绿；Rc 语义定稿 |
+| **12-25～01-12** | **MEM-OWN M2**（✅ DEV 提前交付，待 REV；[M2 收口报告](m2-closeout-report.md)：LANG-72、Rc 别名、RC 分类口径、SH-155 OOM 均已复跑；`Arc`/`Weak` 留 2.0；默认生效前移；首项 LANG-72，其后 Rc 布局别名 / OOM 语义；SH-155 未清部分并入本窗，已清则取消）**（D-57 提前启动：M1 已提前收口 `ca58e4a90` 腾出 12-25 段；RC 分类 01-12 收口 = LANG-73 迁移硬前置不变）** | selfhost 源码 | DEV | LANG-72 红转绿；Rc 语义定稿 |
 | 01-12～01-16 | **DOC-86** README 0.8.8 重写（文档线并行） | docs | DOC/REQ | 文档门禁绿 |
 | 01-12～01-16 | **TEST-28** 全评审门禁一致性复核（复核线并行） | 复核 | REV | 一致性报告回链 issue |
 | **02-04～02-07** | **审计快赢包（扩容）**（[D-094](../decisions/D-094.md) + D-10 pass-2 审计）：SH-183（Cache `" A0"` 截断）、SH-188（Vec::push 上限）、SH-184（realpath）、SH-185（LICENSE banner）、SH-186（rtag 初始化）、SH-187（ferror）、SH-196（TypeInitRewrite 下溢）、SH-197（包管理加固）、SH-198（SEC-09 harness）；**+ SH-201**（Map int 溢出，2026-12-16 撞车修正并入，硬前置 SH-188 同包先清）**（D-57 右移，原 01-13～16，让位 LANG-73 迁移）** | selfhost 源码 / lib-core，逐条独立 PATCH（1.7.13 起） | DEV | 各卡验收；check-all 绿 |
