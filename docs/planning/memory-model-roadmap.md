@@ -15,7 +15,7 @@
 | **M1** | 当前正确性收口 | SH-156 Drop、SH-153 race、SH-155 OOM、SH-165/166 | **12-18～01-02**（急件包插头部 12-18～24，四卡顺延至 12-25～01-02 完成——USER 2026-12-15 裁定；SH-153 W4） |
 | M2 | RC 类型家族 | `Rc<T>` 同布局别名（`Box` 1.x 仍规范名）；`Arc`/`Weak` 语义定稿（2.0 才实现）；OOM 语义；~~首项 LANG-72~~（**已提前完成**：v1.7.18，2026-12-16，先红后绿 verified；**Rc 别名 M2 实现 2026-12-19**，见 `test/ast/lang67_rc_alias.sh`；M2 窗余 OOM 语义收尾） | 2027-01-01～01-12（**默认生效，前移**；REV 12-18～24 复核确认 M1→M2 交接后转正式） |
 
-> **M2 提前交付（DEV 2026-12-20，待 REV）**：LANG-72 / `Rc<T>` 别名 / RC 分类口径 / SH-155 OOM 契约均已复跑通过；见 [M2 收口报告](m2-closeout-report.md)。`Arc`/`Weak` 按用户裁定留 2.0。
+> **M2 已收口（DEV 2026-12-20 提前交付；REV 2026-12-20 第四轮复核 PASS）**：LANG-72（含字段宿主 `h.slot?`）/ `Rc<T>` 别名（含 `core::Rc<T>` 与 `sizeof(Rc<T>)` 首次使用）/ RC 分类口径 / SH-155 OOM 契约均已复跑通过；见 [M2 收口报告](m2-closeout-report.md) 与 [最终复核报告](../reviews/2026-12-20-m2-rev4.md)。`Arc`/`Weak` 按用户裁定留 2.0。
 
 | M3 | 显式 `unsafe` 边界 | C/FFI 裸指针、C 调用、`#ct-raw` 的调用边界标记；Ct 自有 `T *` 仍 safe | **05-11～05-29 provisional**（post-oo P4 首位，M2 RC 分类就绪后；新语法面必须先于 `ct` fmt 锁形——2026-12-15 定序） |
 | M4 | 逃逸/生命周期诊断 | LANG-62：Str/slice/interface 逃逸 | **06-22～07-31 provisional**（= LANG-62 实施载体；设计输入 01-27～02-06 已备） |
