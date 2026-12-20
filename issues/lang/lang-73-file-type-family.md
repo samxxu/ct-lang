@@ -167,3 +167,12 @@ LANG-73 各段（M1/M2/M3）验收清单**并入 g1 双门禁**（与 [D-095](..
 - 设计落点：M1 的 111 条 callback/ffi **定义**留在 `.h.ct`（行为 host），`.m.ct` 仅承载
   map 声明；Q3 对账门禁按修正后账本首批灰度。
 - 签收：ARCH（2026-12-15，单会话席位）
+
+## 迁移执行记录（2026-12-20）
+
+- 段 1：迁移 11 个类型单元（`ast`/`cli`/`diag`/`lex`/`symbols` 的无顶层函数单元）；`cli/Driver`、`diag/Diag` 按 Q1/battle `lang73-segment1-free-functions` 留 `.h.ct`。提交 `56cd44acc`。
+- 段 2：迁移 33 个单元（2a 24 + 2c 9）；剩余 8 个含 callback/ffi 顶层函数单元留 `.h.ct`。提交 `77c7d6024`、`f100d8399`。
+- 段 3：迁移 60 个单元；剩余 14 个含顶层函数单元留 `.h.ct`（详见 `docs/planning/lang73-segment3-readiness.md`）。提交 `94e648ba7`。
+- 当前 census：**104 migrated / 24 remaining**。battle `lang73-remaining-hct` 采 A：迁移阶段不宣称全部收口，24 个 callback/ffi 单元交接 M1/B6 或后续决策；不得伪造“128 归零”。
+- 每段均完成 `check-seed` 两轮逐字节、`check-docs`、`g1` 与 `selfhost/check-all.sh` 16 硬门禁。
+- 剩余收口事项：`p85_inventory` 对函数指针签名漏计（`ParseUnit`/`ParseBoundary`/`Emitter`）；LANG-73 卡面旧“128 归零”验收需按 battle A 重写。
