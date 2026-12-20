@@ -184,6 +184,15 @@ impl String {
         return p;
     }
 
+    /* SH-225 C4: caller-owned stack/buffer form of the C boundary. */
+    pub int to_char_str(char *buf, int cap) {
+        int i;
+        if (buf == 0 || cap <= 0 || self->len + 1 > cap) return -1;
+        for (i = 0; i < self->len; i++) buf[i] = self->ptr[i];
+        buf[self->len] = 0;
+        return self->len;
+    }
+
     /* Data-only stdout: the owned buffer's bytes are written as-is;
        `%` is ordinary data, never a format string. */
     pub void print() {

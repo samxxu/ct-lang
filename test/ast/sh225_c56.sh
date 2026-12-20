@@ -15,6 +15,9 @@ int main(void)
     Str s = p.as_str();
     String t = p.to_string();
     if (s.len != 3 || t.len != 3) return 1;
+    char buf[4];
+    if (t.to_char_str(buf, 4) != 3 || buf[0] != 'a' || buf[3] != 0) return 2;
+    if (s.to_char_str(buf, 3) != -1) return 3;
     t.release();
     return 0;
 }
