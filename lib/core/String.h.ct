@@ -233,11 +233,6 @@ impl String {
         v.println_to(out);
     }
 
-    /* A new String over an independent copy. */
-    pub String to_string() {
-        return ct_str_alloc(self->ptr, self->len);
-    }
-
     /* LANG-38: the owning receiver delegates the byte-range join to `Str`; the
        result is a fresh owning handle, exactly the old `str_concat` contract. */
     pub String concat(Str b) {
