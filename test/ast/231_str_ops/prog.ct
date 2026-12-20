@@ -12,14 +12,14 @@ int main(void)
     String c = a.as_str().concat(b.as_str());
     String e = "".to_string();
     String z = ct_str_alloc("\0\0", 2);
-    char *cs = s.cstr();
+    char cs[4];
+    s.to_char_str(cs, 4);
 
     printf("%d %d %d\n", s.len(), b.len(), c.len());
     printf("%s %d %d\n", cs, e.len(), z.len());
     printf("%d %d %d %d\n", str_compare(a.as_str(), b.as_str()),
            str_compare(b.as_str(), a.as_str()),
            str_compare(a.as_str(), a.as_str()), str_compare(e.as_str(), e.as_str()));
-    free(cs);
     a.release();
     b.release();
     c.release();

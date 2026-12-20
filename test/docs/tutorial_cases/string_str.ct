@@ -8,7 +8,9 @@ int main(void)
 {
     String who = "ct";
     String msg = greet(who.as_str());
-    printf("%s\n", msg.cstr());
+    char buf[8];
+    msg.to_char_str(buf, 8);
+    printf("%s\n", buf);
     msg.release();
     return 0;
 }

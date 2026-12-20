@@ -8,9 +8,8 @@ int main(void)
 {
     Str lit = "uaf";
     String a = lit.to_string();
-    char *raw = a.cstr();
+    Str raw = a.as_str();
     a.release();
-    free(raw);
-    printf("read after free=%d\n", raw[0]);
+    printf("read after free=%d\n", raw.data[0]);
     return 0;
 }

@@ -7,9 +7,9 @@
 void put_u16(U16String *u)
 {
     Str v = u->to_utf8();
-    char *p = v.cstr();
+    char p[32];
+    v.to_char_str(p, 32);
     printf("%s", p);
-    free(p);
 }
 
 int main(void)
@@ -50,10 +50,9 @@ int main(void)
     }
     cp_own.release();
     {
-        char *cstr_p;
-        cstr_p = s.cstr();
+        char cstr_p[8];
+        s.to_char_str(cstr_p, 8);
         printf("u8 cstr first=%c\n", cstr_p[0]);
-        free(cstr_p);
     }
 
     /* ---- UTF-16: the JS core subset ---- */

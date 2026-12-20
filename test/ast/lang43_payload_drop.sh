@@ -173,7 +173,9 @@ int main(void)
         a.has = 1;
         v = a.unwrap();
     }
-    printf("v=%s live=%d\n", v.cstr(), ct_str_live_count());
+    char vbuf[16];
+    v.to_char_str(vbuf, 16);
+    printf("v=%s live=%d\n", vbuf, ct_str_live_count());
     v.release();
     printf("live=%d\n", ct_str_live_count());
     return 0;

@@ -31,9 +31,8 @@ int main(void)
         U16String u = U16String::from_utf8("abc");
         printf("oom:returned:%d len=%d\n", c, u.len());
     } else if (c == 5) {
-        String s = "abc";
-        char *p = s.cstr();
-        printf("oom:returned:%d cstr=%d\n", c, p != 0);
+        String s = String::from_char_str("abc");
+        printf("oom:returned:%d len=%d\n", c, s.len());
     } else if (c == 6) {
         Map<String, int> m;
         m.put(Str::from_char_str("k"), 3);
