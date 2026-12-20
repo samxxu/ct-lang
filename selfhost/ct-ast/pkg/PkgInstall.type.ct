@@ -113,7 +113,7 @@ impl GitFetcherOps for GitFetcher {
     {
         struct Pkg *self_arena;
         char *hdir, *diag_spec;
-        int hdircap, diag_speccap;
+        int hdircap, diag_speccap, tfd;
         struct stat st;
         const char *home;
 
@@ -186,18 +186,24 @@ impl GitFetcherOps for GitFetcher {
         if (pkg_text_printf(self_arena, &c->gitdir, &c->gitdir_cap,
                             "%s/.git", c->cache) != 0) return -1;
         if (pkg_text_printf(self_arena, &c->out, &c->out_cap,
-                            "%s/.ct-pkg.out", c->root) != 0) return -1;
+                            "%s/.ct-pkg.out.XXXXXX", c->root) != 0) return -1;
         if (PkgStoreNs::pkgo_ensure_dir(self_arena, hdir) != 0
             || PkgStoreNs::pkgo_ensure_dir(self_arena, c->root) != 0) {
             fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
             return -1;
         }
+        tfd = mkstemp(c->out);
+        if (tfd < 0) return -1;
+        close(tfd);
         /* G4: capture stderr under the shared cache root. The capture is
            discarded on success and read+removed on failure, so a credential
            that git echoed never survives in the cache directory. */
         if (pkg_text_printf(self_arena, &self->err_path, &self->err_cap,
-                            "%s/.ct-pkg.err", c->root) != 0)
+                            "%s/.ct-pkg.err.XXXXXX", c->root) != 0)
             return -1;
+        tfd = mkstemp(self->err_path);
+        if (tfd < 0) return -1;
+        close(tfd);
         /* The explicit spelling the failure advice points at: a
            publisher-qualified name is most useful as `ct/std@0.20.0`; a URL or
            an index-resolved name stays in the shape the user typed. */
@@ -354,7 +360,7 @@ impl GitFetcherOps for GitFetcher {
             if (PkgGitNs::pkgo_sh_quote(self_arena, tag, &q1, &q1cap) != 0) return -1;
             if (PkgTextBufNs::pkgo_text_begin(self_arena, &cmd, &cmdcap) != 0
                 || pkg_text_printf(self_arena, &cmd, &cmdcap,
-                                   "git -C %s checkout --quiet --detach %s", q2, q1) != 0)
+                                   "git -C %s checkout --quiet --detach %s --", q2, q1) != 0)
                 return -1;
             if (PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
                 fprintf(stderr, "ctc: git checkout of '%s' failed\n", tag);
@@ -366,7 +372,11 @@ impl GitFetcherOps for GitFetcher {
                 || pkg_text_printf(self_arena, &cmd, &cmdcap,
                                    "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)
                 return -1;
-            PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, NULL);
+            if (PkgGitNs::pkgo_git_run(self_arena, self->err_path, cmd, NULL) != 0) {
+                fprintf(stderr, "ctc: git reset of the cached checkout failed\n");
+                PkgGitNs::pkgo_git_diag(self_arena, self->err_path, c->cache, c->sdiag);
+                return -1;
+            }
         }
         remove(self->err_path);
         return 0;

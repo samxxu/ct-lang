@@ -587,6 +587,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struct p
     char * diag_spec;
     int hdircap;
     int diag_speccap;
+    int tfd;
     struct stat st;
     const char * home;
     self_arena = _self->arena;
@@ -663,16 +664,26 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struct p
     if (ct_pkg_pkg_text_printf(self_arena, (&c->gitdir), (&c->gitdir_cap), "%s/.git", c->cache) != 0)     {
         return (-1);
     }
-    if (ct_pkg_pkg_text_printf(self_arena, (&c->out), (&c->out_cap), "%s/.ct-pkg.out", c->root) != 0)     {
+    if (ct_pkg_pkg_text_printf(self_arena, (&c->out), (&c->out_cap), "%s/.ct-pkg.out.XXXXXX", c->root) != 0)     {
         return (-1);
     }
     if (((ct_pkg_PkgStoreNs_pkgo_ensure_dir(self_arena, hdir) != 0) || (ct_pkg_PkgStoreNs_pkgo_ensure_dir(self_arena, c->root) != 0)))     {
         fprintf(stderr, "ctc: cannot create the package cache '%s'\n", c->root);
         return (-1);
     }
-    if (ct_pkg_pkg_text_printf(self_arena, (&_self->err_path), (&_self->err_cap), "%s/.ct-pkg.err", c->root) != 0)     {
+    tfd = mkstemp(c->out);
+    if (tfd < 0)     {
         return (-1);
     }
+    close(tfd);
+    if (ct_pkg_pkg_text_printf(self_arena, (&_self->err_path), (&_self->err_cap), "%s/.ct-pkg.err.XXXXXX", c->root) != 0)     {
+        return (-1);
+    }
+    tfd = mkstemp(_self->err_path);
+    if (tfd < 0)     {
+        return (-1);
+    }
+    close(tfd);
     if ((cache_pub && cache_pub[0]))     {
         const char * vt;
         vt = ((pin_tag && pin_tag[0]) ? pin_tag : "");
@@ -710,7 +721,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_ensure_cache(void *self, struct p
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:229 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:235 */
 static int ct_pkg_GitFetcher_pkg_GitFetcherOps_sync(void *self, struct pkg_PkgCache * c, const char * url, const char * name, const char * cache_pub) {
     struct pkg_GitFetcher *_self = self;
     struct pkg_Pkg * self_arena;
@@ -816,14 +827,14 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_sync(void *self, struct pkg_PkgCa
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:331 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:337 */
 static int ct_pkg_GitFetcher_pkg_GitFetcherOps_pick_tag(void *self, struct pkg_PkgCache * c, const char * range, const char * name, char * tag, int cap) {
     struct pkg_GitFetcher *_self = self;
     (void)(name);
     return ct_pkg_PkgGitNs_pkgo_git_pick_tag(_self->arena, _self->err_path, c->cache, range, tag, (size_t)(cap));
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:339 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:345 */
 static int ct_pkg_GitFetcher_pkg_GitFetcherOps_checkout(void *self, struct pkg_PkgCache * c, const char * tag, int mode) {
     struct pkg_GitFetcher *_self = self;
     struct pkg_Pkg * self_arena;
@@ -847,7 +858,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_checkout(void *self, struct pkg_P
         if (ct_pkg_PkgGitNs_pkgo_sh_quote(self_arena, tag, (&q1), (&q1cap)) != 0)         {
             return (-1);
         }
-        if (((ct_pkg_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s checkout --quiet --detach %s", q2, q1) != 0)))         {
+        if (((ct_pkg_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s checkout --quiet --detach %s --", q2, q1) != 0)))         {
             return (-1);
         }
         if (ct_pkg_PkgGitNs_pkgo_git_run(self_arena, _self->err_path, cmd, NULL) != 0)         {
@@ -861,14 +872,18 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_checkout(void *self, struct pkg_P
             if (((ct_pkg_PkgTextBufNs_pkgo_text_begin(self_arena, (&cmd), (&cmdcap)) != 0) || (ct_pkg_pkg_text_printf(self_arena, (&cmd), (&cmdcap), "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)))             {
                 return (-1);
             }
-            ct_pkg_PkgGitNs_pkgo_git_run(self_arena, _self->err_path, cmd, NULL);
+            if (ct_pkg_PkgGitNs_pkgo_git_run(self_arena, _self->err_path, cmd, NULL) != 0)             {
+                fprintf(stderr, "ctc: git reset of the cached checkout failed\n");
+                ct_pkg_PkgGitNs_pkgo_git_diag(self_arena, _self->err_path, c->cache, c->sdiag);
+                return (-1);
+            }
         }
     }
     remove(_self->err_path);
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:375 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:385 */
 static int ct_pkg_GitFetcher_pkg_GitFetcherOps_resolve_commit(void *self, struct pkg_PkgCache * c, const char * name, char * * commit, int * commitcap) {
     struct pkg_GitFetcher *_self = self;
     struct pkg_Pkg * self_arena;
@@ -900,7 +915,7 @@ static int ct_pkg_GitFetcher_pkg_GitFetcherOps_resolve_commit(void *self, struct
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:407 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:417 */
 static int ct_pkg_GitFetcher_pkg_GitFetcherOps_fetch(void *self, struct pkg_Fetched * out, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, int depth) {
     struct pkg_GitFetcher *_self = self;
     struct pkg_Pkg * self_arena;
@@ -1006,7 +1021,7 @@ const struct pkg_GitFetcherOps_vtbl ct_pkg_GitFetcher_pkg_GitFetcherOps_vtable =
     .fetch = ct_pkg_GitFetcher_pkg_GitFetcherOps_fetch
 };
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:523 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:533 */
 static int ct_pkg_InstallPlanner_pkg_PlannerOps_init(void *self, struct pkg_Pkg * arena, const char * index, int have_index) {
     struct pkg_InstallPlanner *_self = self;
     _self->arena = arena;
@@ -1017,13 +1032,13 @@ static int ct_pkg_InstallPlanner_pkg_PlannerOps_init(void *self, struct pkg_Pkg 
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:533 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:543 */
 static int ct_pkg_InstallPlanner_pkg_PlannerOps_split(void *self, const char * spec, char * * path, char * * range) {
     struct pkg_InstallPlanner *_self = self;
     return ct_pkg_PkgMetaIndexNs_pkgo_split_spec(_self->arena, spec, path, range);
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:539 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:549 */
 static int ct_pkg_InstallPlanner_pkg_PlannerOps_classify(void *self, const char * spec, char * * path, char * * range) {
     struct pkg_InstallPlanner *_self = self;
     char * p;
@@ -1051,7 +1066,7 @@ static int ct_pkg_InstallPlanner_pkg_PlannerOps_classify(void *self, const char 
     return CT_SPEC_OFFICIAL;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:561 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:571 */
 static int ct_pkg_InstallPlanner_pkg_PlannerOps_resolve(void *self, const char * path, const char * base, char * * full) {
     struct pkg_InstallPlanner *_self = self;
     if (strncmp(path, "file://", 7) == 0)     {
@@ -1068,7 +1083,7 @@ static int ct_pkg_InstallPlanner_pkg_PlannerOps_resolve(void *self, const char *
     return ((*full) ? 0 : (-1));
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:575 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:585 */
 static int ct_pkg_InstallPlanner_pkg_PlannerOps_seen_add(void *self, const char * publisher, const char * name) {
     struct pkg_InstallPlanner *_self = self;
     char * ident;
@@ -1088,19 +1103,19 @@ static int ct_pkg_InstallPlanner_pkg_PlannerOps_seen_add(void *self, const char 
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:589 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:599 */
 static int ct_pkg_InstallPlanner_pkg_PlannerOps_depth_ok(void *self, int depth) {
     struct pkg_InstallPlanner *_self = self;
     return (depth <= _self->depth_max);
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:595 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:605 */
 static int ct_pkg_InstallPlanner_pkg_PlannerOps_range_ok(void *self, const char * range, const char * version) {
     struct pkg_InstallPlanner *_self = self;
     return ct_pkg_PkgMetaIndexNs_pkgo_range_match(_self->arena, range, version);
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:602 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:612 */
 static const char * ct_pkg_InstallPlanner_pkg_PlannerOps_index_path(void *self) {
     struct pkg_InstallPlanner *_self = self;
     if (((_self->have_index && _self->index) && _self->index[0]))     {
@@ -1120,7 +1135,7 @@ const struct pkg_PlannerOps_vtbl ct_pkg_InstallPlanner_pkg_PlannerOps_vtable = {
     .index_path = ct_pkg_InstallPlanner_pkg_PlannerOps_index_path
 };
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:674 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:684 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallOps_init(void *self, struct pkg_Pkg * arena, const char * prog, const char * version) {
     struct pkg_PkgInstall *_self = self;
     _self->arena = arena;
@@ -1143,7 +1158,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_init(void *self, struct pkg_Pkg *
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:699 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:709 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallOps_dispose(void *self) {
     struct pkg_PkgInstall *_self = self;
     if (_self->lock.buf)     {
@@ -1166,7 +1181,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_dispose(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:718 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:728 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallOps_commit(void *self, const char * kind, const char * src, const char * publisher, const char * name, const char * version, const char * nsroot, const char * url, const char * tag, const char * commit_col, const char * expect_sha) {
     struct pkg_PkgInstall *_self = self;
     char dig[80];
@@ -1221,7 +1236,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_commit(void *self, const char * k
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:772 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:782 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallOps_lock_append(void *self, const char * publisher, const char * name, const char * version, const char * kind, const char * source, const char * commit_col, const char * nsroot, const char * dig) {
     struct pkg_PkgInstall *_self = self;
     int w;
@@ -1247,7 +1262,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_lock_append(void *self, const cha
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:800 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:810 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallOps_report_append(void *self, const char * publisher, const char * name, const char * version, const char * kind, const char * url, const char * store, const char * tag, const char * commit_col, const char * dig, int existed) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_PkgRec * rec;
@@ -1289,7 +1304,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_report_append(void *self, const c
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:836 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:846 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallOps_fetch_git(void *self, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, const char * expect_sha, int depth) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Fetched fetched;
@@ -1330,7 +1345,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_fetch_git(void *self, const char 
     return _self->__pkg_pkginstallops_vptr->commit(_self, "git", fetched.cache, fetched.publisher, fetched.name, fetched.version, fetched.nsroot, url, fetched.tag, fetched.commit, expect_sha);
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:878 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:888 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_git(void *self, const char * spec, const char * range, int depth) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;
@@ -1370,7 +1385,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_git(void *self, const char * 
     return _self->__pkg_pkginstallops_vptr->fetch_git(_self, url, name, publisher, range, NULL, NULL, depth);
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:916 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:926 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_spec(void *self, const char * spec, const char * base, int depth) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;
@@ -1424,7 +1439,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_spec(void *self, const char *
     return _self->__pkg_pkginstallops_vptr->get_one(_self, full, range, depth);
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:967 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:977 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallOps_get_one(void *self, const char * dir, const char * range, int depth) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;
@@ -1502,7 +1517,7 @@ const struct pkg_PkgInstallOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallOps_vtable =
     .get_one = ct_pkg_PkgInstall_pkg_PkgInstallOps_get_one
 };
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1043 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1053 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_remember_dep(void *self, const char * spec) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;
@@ -1631,7 +1646,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_remember_dep(void *self, con
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1151 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1161 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_get(void *self, const char * spec, const char * root) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;
@@ -1790,7 +1805,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_get(void *self, const char *
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1305 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1315 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const char * prog) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;
@@ -2082,7 +2097,7 @@ const struct pkg_PkgInstallFetchOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallFetchOp
     .install = ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install
 };
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1542 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1552 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_get_main(void *self, int argc, char * * argv) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;
@@ -2147,7 +2162,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_get_main(void *self, int argc
     return _self->__pkg_pkginstallfetchops_vptr->get(_self, spec, ".");
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1608 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1618 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int argc, char * * argv) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;
@@ -2412,7 +2427,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
     return _self->__pkg_pkginstallfetchops_vptr->install(_self, arena->prog);
 }
 
-/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1809 */
+/* selfhost/ct-ast/pkg/PkgInstall.type.ct:1819 */
 static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate(void *self, const char * prog) {
     struct pkg_PkgInstall *_self = self;
     struct pkg_Pkg * arena;

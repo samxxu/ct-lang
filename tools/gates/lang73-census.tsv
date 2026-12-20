@@ -7,7 +7,7 @@ lir/Lower.h.ct	pure-type	2	0	5	1077
 pkg/Pkg.h.ct	pure-type	2	0	11	1382	
 pkg/PkgText.h.ct	pure-type	2	0	20	417	
 source/Intern.h.ct	pure-type	2	0	3	287	
-source/Sh.h.ct	pure-type	2	0	3	460	
+source/Sh.h.ct	pure-type	2	0	3	474	
 tir/TGraph.h.ct	pure-type	2	0	5	590	
 grammar/ExprTypes.h.ct	has-multi-impl-trait	3	2	0	1260	ExprTypes for ExprTypesHost;ExprTry for ExprTypesHost
 grammar/ExprAdtCtor.h.ct	has-single-impl-trait	3	1	0	527	ExprNew for ExprAdtCtor

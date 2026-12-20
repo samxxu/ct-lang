@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -228,10 +229,23 @@ impl ScratchNs {
 
     pub static FILE *product_open(const char *path, const char *mode)
     {
-        struct stat st;
+        int flags, fd;
+        FILE *f;
 
-        if (lstat(path, &st) == 0 && !S_ISREG(st.st_mode)) return 0;
-        return fopen(path, mode);
+        if (mode[0] == 'r') {
+            flags = O_RDONLY;
+        } else {
+            flags = O_WRONLY | O_CREAT;
+            if (mode[0] == 'a') flags |= O_APPEND;
+            else flags |= O_TRUNC;
+        }
+        if (strchr(mode, '+')) flags = (flags & ~(O_RDONLY | O_WRONLY)) | O_RDWR;
+        flags |= O_NOFOLLOW;
+        fd = open(path, flags, 0666);
+        if (fd < 0) return 0;
+        f = fdopen(fd, mode);
+        if (!f) close(fd);
+        return f;
     }
 
     pub static void comment_text(const char *s, char *out, size_t cap)

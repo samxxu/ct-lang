@@ -35,3 +35,12 @@
 - 四子项各一负例：`..` publisher 被拒、并发双跑不互踩、reset 失败中止安装、
   symlink 场景被拒；
 - `test/security` 13 探针全 PASS；独立 PATCH（1.7.13 起）。
+
+## 处置（DEV，2026-12-20）
+
+- publisher：`index_row_check` 与 `pkg_identity_msg` 使用 `IndexModelNs::index_name_ok` 校验 `[a-z0-9][a-z0-9-]*`，保留 local 的原有诊断。
+- 临时文件：PkgInstall 的 `.ct-pkg.out`/`.ct-pkg.err` 与 PkgGit 的 `.ct-pkg.tags` 改为 `XXXXXX` 模板 + `mkstemp`，关闭 fd 后交 git 重定向；PkgInstall 的 out 临时文件在 cache 目录创建之后建立。
+- git 原子性：checkout 命令在 ref 后补 `--`；reset 的 `pkgo_git_run` 返回码检查失败即报错中止。
+- `product_open`：改为 `open(..., O_NOFOLLOW)` 后 `fdopen`，保留 `w/wb` 等模式并拒绝最终路径 symlink。
+- 红证：`test/ast/sh197_pkg_hardening.sh`（`baseline: ebbeeef56`）。
+- 绿灯：`test/pkg/run.sh` 通过；`check-seed` 两轮逐字节；p88 `emitted_after` 重 pin 为 193348；`check-all` 16 硬门禁通过。

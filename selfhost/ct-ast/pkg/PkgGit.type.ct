@@ -387,7 +387,7 @@ impl PkgGitNs {
     pub static int pkgo_git_pick_tag(struct Pkg *self_, const char *errfile, const char *cache, const char *range, char *tag, size_t tcap)
     {
         char *q1, *cmd, *out, *root, *line;
-        int q1cap, cmdcap, outcap, rootcap, linecap;
+        int q1cap, cmdcap, outcap, rootcap, linecap, tfd;
         const char *home;
         FILE *f;
         int have, v[3], best[3], want_latest, fr;
@@ -405,7 +405,10 @@ impl PkgGitNs {
         home = getenv("HOME");
         if (!home || !home[0]) return -1;
         if (pkg_text_printf(self_, &root, &rootcap, "%s/.cache/ct-pkg", home) != 0) return -1;
-        if (pkg_text_printf(self_, &out, &outcap, "%s/.ct-pkg.tags", root) != 0) return -1;
+        if (pkg_text_printf(self_, &out, &outcap, "%s/.ct-pkg.tags.XXXXXX", root) != 0) return -1;
+        tfd = mkstemp(out);
+        if (tfd < 0) return -1;
+        close(tfd);
         tag[0] = 0;
         want_latest = (!range || !range[0] || strcmp(range, "*") == 0);
         if (PkgGitNs::pkgo_sh_quote(self_, cache, &q1, &q1cap) != 0) return -1;

@@ -901,6 +901,7 @@ int ct_pkg_PkgGitNs_pkgo_git_pick_tag(struct pkg_Pkg * self_, const char * errfi
     int outcap;
     int rootcap;
     int linecap;
+    int tfd;
     const char * home;
     FILE * f;
     int have;
@@ -925,9 +926,14 @@ int ct_pkg_PkgGitNs_pkgo_git_pick_tag(struct pkg_Pkg * self_, const char * errfi
     if (ct_pkg_pkg_text_printf(self_, (&root), (&rootcap), "%s/.cache/ct-pkg", home) != 0)     {
         return (-1);
     }
-    if (ct_pkg_pkg_text_printf(self_, (&out), (&outcap), "%s/.ct-pkg.tags", root) != 0)     {
+    if (ct_pkg_pkg_text_printf(self_, (&out), (&outcap), "%s/.ct-pkg.tags.XXXXXX", root) != 0)     {
         return (-1);
     }
+    tfd = mkstemp(out);
+    if (tfd < 0)     {
+        return (-1);
+    }
+    close(tfd);
     tag[0] = 0;
     want_latest = (((!range) || (!range[0])) || (strcmp(range, "*") == 0));
     if (ct_pkg_PkgGitNs_pkgo_sh_quote(self_, cache, (&q1), (&q1cap)) != 0)     {

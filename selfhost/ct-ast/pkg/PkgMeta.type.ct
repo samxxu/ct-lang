@@ -189,6 +189,11 @@ pub static int pkg_identity_msg(const char *src, const char *publisher,
         pkg_text_setf(&g_pkg, msg, msgcap, "invalid package identity '%s/%s'", publisher, name);
         return -1;
     }
+    if (!IndexModelNs::index_name_ok(publisher)) {
+        pkg_text_setf(&g_pkg, msg, msgcap,
+                      "invalid package identity '%s/%s'", publisher, name);
+        return -1;
+    }
     if (!nsroot[0]) {
         pkg_text_setf(&g_pkg, msg, msgcap, "'%s/ct.pkg' is missing 'ns-root'", src);
         return -1;
@@ -430,6 +435,12 @@ pub static int index_row_check(char *tok[8], int ntok, const char *legacy_spec,
         pkg_text_setf(&g_pkg, msg, msgcap,
                       "index publisher '%s' must be non-empty, not 'local', without '/'",
                       tok[2]);
+        return 2;
+    }
+    if (!IndexModelNs::index_name_ok(tok[2])) {
+        *kind = "identity";
+        pkg_text_setf(&g_pkg, msg, msgcap,
+                      "index publisher '%s' must match [a-z0-9][a-z0-9-]*", tok[2]);
         return 2;
     }
     if (!IndexModelNs::index_version_ok(tok[1])) {
