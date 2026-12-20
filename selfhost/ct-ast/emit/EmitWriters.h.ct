@@ -5714,7 +5714,7 @@ impl EmitTryOps for EmitTry {
         const char *otag;
         char *oval;
         char *oerr;
-        const char *rtag;
+        const char *rtag = 0;
         char *rval;
         char *rerr;
         const char *vty;

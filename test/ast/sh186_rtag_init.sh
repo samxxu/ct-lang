@@ -16,7 +16,7 @@ f="$work/gen/EmitWriters.c"
 if grep -q 'const char \*rtag;' "$f"; then
     echo "FAIL sh186: uninitialized rtag declaration remains" >&2; exit 1
 fi
-if ! grep -q 'const char \*rtag = 0;' "$f"; then
+if ! grep -Eq 'const char \* ?rtag = 0;' "$f"; then
     echo "FAIL sh186: initialized rtag declaration not found" >&2; exit 1
 fi
 echo "ok   sh186 rtag is initialized"

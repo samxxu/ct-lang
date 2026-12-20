@@ -25,3 +25,9 @@
 - `-O1` / `-O2` 下 0 警告（GCC 环境；clang 侧无回归）；
 - 正常路径生成输出逐字节不变；
 - 上游 `.ct` 修改 + seed 再生成；`check-all` 绿；seed 两轮逐字节。
+
+## 处置（DEV，2026-12-20）
+
+- 修复：`EmitWriters.ct` 的 `const char *rtag;` 改为 `const char *rtag = 0;`。
+- 红证：`test/ast/sh186_rtag_init.sh`（`baseline: e1edcb047`，修复前缺少初始化）；测试通过生成 EmitWriters.c 的声明形态检查。
+- 绿灯：探针通过；`check-seed` 两轮逐字节；p88 指标不变；`check-all` 16 硬门禁通过。

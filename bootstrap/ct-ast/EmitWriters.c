@@ -6186,7 +6186,7 @@ static int ct_emit_EmitTry_emit_EmitTryOps_em_expr_try(void *self, int n, int nk
     const char * otag;
     char * oval;
     char * oerr;
-    const char * rtag;
+    const char * rtag = 0;
     char * rval;
     char * rerr;
     const char * vty;
