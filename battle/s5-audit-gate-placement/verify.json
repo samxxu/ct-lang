@@ -1,0 +1,21 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "s5-audit-gate-placement",
+  "environment": {"os": "macOS arm64", "date": "2026-12-20", "scope": "read-only gate timing inspection"},
+  "evidence": [
+    {"id": "E-01", "command": "grep -n 'check.sh g1\\|CT_AST_KEEP=\\|run_gate \"8' selfhost/check-all.sh", "output": "49: G1 runs before; 113: CT_AST_KEEP exported; 134: gate 8 runs", "exit": 0, "reproduced": true},
+    {"id": "E-02", "command": "grep -n 'source_audit.py' docs/decisions/D-074.md", "output": "27: source_audit.py --diff; 45: source_audit.py rules read JSON", "exit": 0, "reproduced": true},
+    {"id": "E-03", "command": "grep -n 'governance gates G1' .github/workflows/ci.yml", "output": "37: governance gates G1...", "exit": 0, "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "selfhost/check-all.sh", "line": 49},
+    {"file": "selfhost/check-all.sh", "line": 134},
+    {"file": "docs/decisions/D-074.md", "line": 27}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "H can block in check-all after compiler; W report only; no new gate number", "evidence": ["E-01"]},
+    {"id": "J-2", "result": "A", "note": "reuse CT_AST_KEEP avoids rebuilding compiler", "evidence": ["E-01"]},
+    {"id": "J-3", "result": "A", "note": "facts generation/caching and missing-compiler failure must be explicit", "evidence": ["E-01"]},
+    {"id": "J-4", "result": "A", "note": "G1 governance runs before compiler; needs explicit placement ruling", "evidence": ["E-02", "E-03"]}
+  ]
+}
