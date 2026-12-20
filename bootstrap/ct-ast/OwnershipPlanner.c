@@ -786,6 +786,9 @@ int ct_Vec_semantics__sb__live__row_push(void *self, struct semantics_sb_live_ro
     if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {
@@ -1003,6 +1006,9 @@ int ct_Vec_semantics__sb__block__row_push(void *self, struct semantics_sb_block_
     if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {
@@ -1220,6 +1226,9 @@ int ct_Vec_semantics__sb__field__row_push(void *self, struct semantics_sb_field_
     if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {
@@ -1437,6 +1446,9 @@ int ct_Vec_semantics__sb__local__row_push(void *self, struct semantics_sb_local_
     if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {

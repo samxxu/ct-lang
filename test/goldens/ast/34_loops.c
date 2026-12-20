@@ -157,6 +157,9 @@ static __attribute__((unused)) int ct_Vec_int_push(void *self, int v) {
     if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0)         {

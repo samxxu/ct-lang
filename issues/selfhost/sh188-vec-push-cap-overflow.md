@@ -32,3 +32,9 @@
 - guard 存在且与 `set` 路径口径一致（上限常量单处定义或对齐说明）；
 - 正常路径行为不变（小容量 push 语义不变）；
 - 上游 `.ct` 修改 + seed 再生成；`check-all` 绿；ASan/UBSan 下大容量负例不触发 UB。
+
+## 处置（DEV，2026-12-20）
+
+- 修复：`Vec::push` 在 len==cap 且 `cap > 1073741823` 时返回 0，不再执行 `cap * 2` 有符号溢出；与 `set` 的 2^30 上限口径一致。
+- 红证：`test/ast/sh188_vec_push_cap.sh`（`baseline: 5def2ee77`；构造 len=cap=2^30 的 `Vec<int>`，旧实现 abort）。
+- 绿灯：探针通过；`check-seed` 两轮逐字节；p88 `emitted_after` 重 pin 为 193285；更新受影响的 sh130 goldens、34_loops golden、codegen goldens 与 P85 corpus manifest；`check-all` 16 硬门禁通过。

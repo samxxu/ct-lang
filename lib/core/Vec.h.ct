@@ -215,6 +215,9 @@ impl<T> Vec<T> {
         if (self->h->len == self->h->cap) {
             int nc;
             void *raw;
+            /* F17 / SEC-18: the same 2^30 ceiling as set(); doubling past it
+               would overflow signed int. push reports 0 (not appended). */
+            if (self->h->cap > 1073741823) return 0;
             nc = self->h->cap == 0 ? 4 : self->h->cap * 2;
             raw = realloc(self->h->data, (size_t)nc * sizeof(v));
             if (raw == 0) abort();
