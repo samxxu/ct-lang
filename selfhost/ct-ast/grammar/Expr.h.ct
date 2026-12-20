@@ -2028,6 +2028,27 @@ impl ExprConvertOps for ExprConvert {
                             (*h_expr->wire.arena->node(mn)).next = next;
                             cur = mn;
                         }
+                    } else if (self->strview_place(cur)
+                               && h_expr->wire.sup->ps_expr_type_text( cur, &at) == 0
+                               && strstr(at, "char") != 0
+                               && strchr(at, '*') != 0
+                               && strstr(at, "**") == 0) {
+                        int cn = h_expr->wire.sup->ps_new_node( N_CALL);
+                        if (cn < 0) return -1;
+                        (*h_expr->wire.arena->node(cn)).text2 =
+                            source::InternNs::intern("ct_Str_from_char_str");
+                        if (!(*h_expr->wire.arena->node(cn)).text2)
+                            return h_expr->wire.sup->ps_fail( "out of memory");
+                        (*h_expr->wire.arena->node(cn)).a = cur;
+                        (*h_expr->wire.arena->node(cn)).b = -1;
+                        (*h_expr->wire.arena->node(cn)).aux = 0;
+                        (*h_expr->wire.arena->node(cn)).line = (*h_expr->wire.arena->node(cur)).line;
+                        (*h_expr->wire.arena->node(cn)).num = (*h_expr->wire.arena->node(cur)).num > 0
+                                ? (*h_expr->wire.arena->node(cur)).num : (srcpos.col > 0 ? srcpos.col : 1);
+                        if (prev < 0) head = cn;
+                        else (*h_expr->wire.arena->node(prev)).next = cn;
+                        (*h_expr->wire.arena->node(cn)).next = next;
+                        cur = cn;
                     }
                 }
             }

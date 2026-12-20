@@ -1468,6 +1468,18 @@ else
     bad "core-str/Str factories" "$(cat "$work/corestr.out" "$work/corestr.err" | tail -n 12)"
 fi
 
+# SH-225 (in progress): CharStr conversions and argument-position Str views.
+if bash test/ast/sh225_c56.sh "$work/ct-ast" >"$work/sh225c56.out" 2>"$work/sh225c56.err"; then
+    ok "SH-225 CharStr as_str/to_string/to_char_str"
+else
+    bad "SH-225 CharStr conversion" "$(cat "$work/sh225c56.out" "$work/sh225c56.err" | tail -n 12)"
+fi
+if bash test/ast/sh225_c8.sh "$work/ct-ast" >"$work/sh225c8.out" 2>"$work/sh225c8.err"; then
+    ok "SH-225 argument Str view conversion (String/CharStr/Str)"
+else
+    bad "SH-225 C8 conversion" "$(cat "$work/sh225c8.out" "$work/sh225c8.err" | tail -n 12)"
+fi
+
 # LANG-35 / C16: the three core string types share one variadic print path.
 # S1 pins the `ct_str_emit` kernel (single vfprintf, format view, newline);
 # S2/S3 pin the three variadic methods, their byte-identical matrix, `%`
