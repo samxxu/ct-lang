@@ -190,7 +190,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 
 `.m.ct` 的接口约束：映射单元不得定义函数、不得分配、不得创建 `own`；映射调用是 C 调用，按 §8.3 的 M3 目标应视为 unsafe。每个映射的 C 声明来源必须是可审计的 shim 头（姊妹或显式 `#include`），写明 `/* borrow */`/`/* transfer-in */`/`/* transfer-out */` 与 `/* ctx: isr|task */`；C 侧所有权以 shim 头为准。`Str`/切片跨 `.m.ct` 只走 `const char * + len`；`.data` 只可下标，`to_char_str(buf, cap)` 是唯一复制出口。
 
-已知文档漂移（T2/T3 已修，T4 待补）：`docs/glossary.md` 需补 `Rc`/`Arc`/`Weak`/OOM/`unsafe` 词条；`docs/memory-guide.md` 需增加指向本文件的入口。
+文档入口已补齐（2026-12-20）：`docs/glossary.md` 已有 `Rc`/`Arc`/`Weak`/OOM/`unsafe` 词条；`docs/memory-guide.md` 顶部已加指向本文件的入口。
 
 ## 11 实现状态（三态）
 
