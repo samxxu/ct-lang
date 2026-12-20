@@ -1,13 +1,13 @@
 # DDR — Cache 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/build/Cache.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/build/Cache.type.ct，17 项。
 
 ## Cache
 
 类型：Cache
-文件：selfhost/ct-ast/build/Cache.h.ct
+文件：selfhost/ct-ast/build/Cache.type.ct
 分类：value
-责任：Cache 位于 selfhost/ct-ast/build/Cache.h.ct；字段：const char * version。
+责任：Cache 位于 selfhost/ct-ast/build/Cache.type.ct；字段：const char * version。
 不变量：1 个字段由 Cache 方法写；外部只读。
 状态归属：Cache。
 生命周期：随 Cache；会话/行按入口或池管理。

@@ -43,7 +43,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UNIT = os.path.join(ROOT, "selfhost", "ct-ast")
-TBFILE = os.path.join(UNIT, "tir", "TBuilder.h.ct")
+TBFILE = os.path.join(UNIT, "tir", "TBuilder.type.ct")
 
 FAILS = []
 PASSES = 0
@@ -513,7 +513,7 @@ def structure(stage):
     src = read(TBFILE)
     code = blank(src)
     if not re.search(r"(?m)^pub\s+struct\s+TBuilder\s*\{", code):
-        bad("tir/TBuilder.h.ct declares pub struct TBuilder")
+        bad("tir/TBuilder.type.ct declares pub struct TBuilder")
         return
     scan_stage1(code)
     if stage >= 2:

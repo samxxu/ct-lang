@@ -5,9 +5,9 @@
 ## PkgShaNsRec
 
 类型：PkgShaNsRec
-文件：selfhost/ct-ast/pkg/PkgStore.h.ct
+文件：selfhost/ct-ast/pkg/PkgStore.type.ct
 分类：namespace
-责任：PkgShaNsRec 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgShaNsRec 是 selfhost/ct-ast/pkg/PkgStore.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -25,9 +25,9 @@ C 名映射：PkgShaNsRec -> PkgShaNsRec。
 ## PkgStoreNs
 
 类型：PkgStoreNs
-文件：selfhost/ct-ast/pkg/PkgStore.h.ct
+文件：selfhost/ct-ast/pkg/PkgStore.type.ct
 分类：namespace
-责任：PkgStoreNs 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgStoreNs 是 selfhost/ct-ast/pkg/PkgStore.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -45,9 +45,9 @@ C 名映射：PkgStoreNs -> PkgStoreNs。
 ## PkgStoreNsRec
 
 类型：PkgStoreNsRec
-文件：selfhost/ct-ast/pkg/PkgStore.h.ct
+文件：selfhost/ct-ast/pkg/PkgStore.type.ct
 分类：namespace
-责任：PkgStoreNsRec 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgStoreNsRec 是 selfhost/ct-ast/pkg/PkgStore.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -125,9 +125,9 @@ C 名映射：RecBuffer -> RecBuffer。
 ## StmtBuilder
 
 类型：StmtBuilder
-文件：selfhost/ct-ast/tir/TBuilder.h.ct
+文件：selfhost/ct-ast/tir/TBuilder.type.ct
 分类：value
-责任：StmtBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TbState * st, struct TypeBuilder * types, struct ExprBuilder * exprs 等 4 字段。
+责任：StmtBuilder 位于 selfhost/ct-ast/tir/TBuilder.type.ct；字段：struct TbState * st, struct TypeBuilder * types, struct ExprBuilder * exprs 等 4 字段。
 不变量：4 个字段由 StmtBuilder 方法写；外部只读。
 状态归属：StmtBuilder。
 生命周期：随 StmtBuilder；会话/行按入口或池管理。
@@ -145,9 +145,9 @@ C 名映射：StmtBuilder -> StmtBuilder。
 ## TbState
 
 类型：TbState
-文件：selfhost/ct-ast/tir/TBuilder.h.ct
+文件：selfhost/ct-ast/tir/TBuilder.type.ct
 分类：session
-责任：TbState 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct BuildContext *ctx, struct TModule *m, int unit 等 14 字段。
+责任：TbState 位于 selfhost/ct-ast/tir/TBuilder.type.ct；字段：struct BuildContext *ctx, struct TModule *m, int unit 等 14 字段。
 不变量：14 个字段由 TbState 方法写；外部只读，计数与容量成对。
 状态归属：TbState。
 生命周期：随 TbState；会话/行按入口或池管理。

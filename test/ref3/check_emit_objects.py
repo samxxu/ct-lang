@@ -220,7 +220,7 @@ GS = {  # unit file -> short name used in messages
     "emit/DeclWriter.h.ct": "DeclWriter",
     "emit/EntryWriter.h.ct": "EntryWriter",
     "emit/Emitter.h.ct": "Emitter",
-    "lir/LModule.h.ct": "LModule",
+    "lir/LModule.type.ct": "LModule",
     "lir/LModuleTypes.type.ct": "LModuleTypes",
     "build/EmitBoundary.type.ct": "EmitBoundary",
 }
@@ -248,7 +248,7 @@ def scan_stage1():
     else:
         bad("LModule owns the plan as a field")
 
-    lmod = code_of("lir/LModule.h.ct") or ""
+    lmod = code_of("lir/LModule.type.ct") or ""
     if re.search(r"static\s+struct\s+LModulePlan\s+\w+\s*;", lmod):
         bad("LModule no longer declares a file-scope plan object")
     else:

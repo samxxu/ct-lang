@@ -21,10 +21,10 @@
 | 项 | 结论 |
 | --- | --- |
 | `tir/TModule.type.ct` | 47 → 0；`TModule::get` 1 条 + 6 个 companion 共 46 条（9/10/7/7/5/9） |
-| `lir/LModule.h.ct` | 39 → 0；`LModule::get`/`plan` + 实例 `reset` 3 条 + 5 个 companion 共 36 条（5/2/12/8/9） |
+| `lir/LModule.type.ct` | 39 → 0；`LModule::get`/`plan` + 实例 `reset` 3 条 + 5 个 companion 共 36 条（5/2/12/8/9） |
 | `tir/TGraph.h.ct` | 16 → 0；`TGraph` 方法面 6 条（5 实例 + `builtin_live` 静态）+ `ct_TgNs` 10 条 |
 | `tir/Verifier.type.ct` | 9 → 0；全部落 `Verifier` 方法（2 静态入口 + 6 实例 walk + 静态 `run`） |
-| `tir/TBuilder.h.ct` | 5 → 0；`ct_TirEntry` 5 条静态（TBuilder 仍 14 方法，不增长） |
+| `tir/TBuilder.type.ct` | 5 → 0；`ct_TirEntry` 5 条静态（TBuilder 仍 14 方法，不增长） |
 | 账目 | `free_fn_check`: `82 unit(s), 758 legacy free function(s), 122 tagged exception(s)`；减少 116 = 116 |
 | tagged | 122：`ffi` 13 / `entry` 7 / `callback` 65 / `pure` 37（本批不增不减） |
 | 类型级 | `type_level_check`: `136 behaviour type(s), 0 pinned, 0 new free instance/factory`（123 → 136，新增 13 个 companion） |

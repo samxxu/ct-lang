@@ -3,7 +3,7 @@
 
 The sample keeps a `static` forward declaration only when the function is
 called before its definition (a forward reference or a mutual recursion).
-It inspects `selfhost/ct-ast/tir/TBuilder.h.ct` and checks the four static
+It inspects `selfhost/ct-ast/tir/TBuilder.type.ct` and checks the four static
 forwards it carries:
 
   tb_type_of   definition first; no call before it  -> the forward is redundant
@@ -25,7 +25,7 @@ import sys
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else
                        os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-SRC = os.path.join(ROOT, "selfhost", "ct-ast", "tir", "TBuilder.h.ct")
+SRC = os.path.join(ROOT, "selfhost", "ct-ast", "tir", "TBuilder.type.ct")
 WANT = ["tb_type_of", "tb_expr", "tb_stmt", "tb_block"]
 KEEP = {"tb_expr", "tb_stmt", "tb_block"}
 

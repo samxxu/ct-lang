@@ -144,7 +144,7 @@ module_check: 110 unit(s), 14 module declaration(s), 62 dep edge(s), 0 cycle(s)
 
 红证：`d9cfb7802`（`test(ref1): R6-revdep lir/tir→grammar 红`），父提交
 `5e80dd5c0`；红输出为两个文件
-`selfhost/ct-ast/lir/LowerTypes.h.ct`、`selfhost/ct-ast/tir/TBuilder.h.ct`。
+`selfhost/ct-ast/lir/LowerTypes.type.ct`、`selfhost/ct-ast/tir/TBuilder.type.ct`。
 实现提交 `1a78995e0`。
 
 ## 4 R6-2c：未做，deps 仍是 11

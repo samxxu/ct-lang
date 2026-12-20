@@ -43,7 +43,7 @@
 | 单元 | 行数 | 接口规模 | kind 分派 | 全局访问 | 设计诊断 |
 | --- | ---: | --- | ---: | ---: | --- |
 | `backend/lir/Lower.h.ct` | 6,666 | 无 trait，135 个 `static` | switch 9 / case 172 | 5 | **上帝状态 + 单例 + 并行数组** |
-| `backend/tir/TBuilder.h.ct` | 2,827 | 无 trait | switch 8 / case 180 | 2 | **类型分派集中 + 隐式共享状态** |
+| `backend/tir/TBuilder.type.ct` | 2,827 | 无 trait | switch 8 / case 180 | 2 | **类型分派集中 + 隐式共享状态** |
 | `backend/emit/EmitExpr.h.ct` | 6,303 | `EmitExpr` 11 方法、1 impl | if-kind 37 / strcmp 64 | 0 | **发射与所有权记账混在一起** |
 | `backend/emit/Emitter.h.ct` | 1,610 | `EmitOps` 5 + 8 个角色 trait | 0 | 1 | 角色拆分已做对；本体是共享状态 + 工具 |
 | `frontend/parse/Expr.h.ct` | 6,425 | 15 个角色 trait | if-kind 54 | 3 | 剩 17 个文法方法承担 6k 行 → **大函数** |

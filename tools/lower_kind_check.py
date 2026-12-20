@@ -33,8 +33,8 @@ import p85_inventory as inv
 
 CT = os.path.join("selfhost", "ct-ast")
 TYPES = os.path.join(CT, "tir", "TModuleTypes.type.ct")
-STMT = os.path.join(CT, "lir", "LowerStmt.h.ct")
-EXPR = os.path.join(CT, "lir", "LowerExpr.h.ct")
+STMT = os.path.join(CT, "lir", "LowerStmt.type.ct")
+EXPR = os.path.join(CT, "lir", "LowerExpr.type.ct")
 
 STMT_ENUM = "TStmtKind"
 EXPR_ENUM = "TExprKind"

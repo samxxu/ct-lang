@@ -3,7 +3,7 @@
 
 R5-1 (roadmap §3 W5) splits the two giants that used to be single bodies:
 
-  * `lw_expr_body`  (lir/LowerExpr.h.ct)
+  * `lw_expr_body`  (lir/LowerExpr.type.ct)
   * `em_expr_mcall` (now in emit/EmitWriters.h.ct after R5-2)
 
 The W5 ceiling is 250 lines (roadmap §2.2). The split's extracted pieces keep
@@ -20,7 +20,7 @@ import sys
 
 CAP = 250
 TARGETS = {
-    "lw_expr_body": ("lir/LowerExpr.h.ct", "lw_eb_"),
+    "lw_expr_body": ("lir/LowerExpr.type.ct", "lw_eb_"),
     "em_expr_mcall": ("emit/EmitWriters.h.ct", "em_mc_"),
 }
 

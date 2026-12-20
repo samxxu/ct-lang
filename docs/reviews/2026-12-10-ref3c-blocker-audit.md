@@ -108,9 +108,9 @@ module_check: FAIL: grammar/Parser.h.ct:ct_ParseBody methods 15 > 12
 module_check: FAIL: grammar/Stmt.h.ct:ct_StmtOwn methods 15 > 12
 module_check: FAIL: grammar/Stmt.h.ct:ct_StmtSpecial methods 13 > 12
 module_check: FAIL: grammar/StmtCore.h.ct:Stmt methods 15 > 12
-module_check: FAIL: tir/TBuilder.h.ct:ct_TbState fields 14 > 12
-module_check: FAIL: tir/TBuilder.h.ct:ct_TypeBuilder methods 15 > 12
-module_check: FAIL: tir/TBuilder.h.ct:TBuilder methods 14 > 12
+module_check: FAIL: tir/TBuilder.type.ct:ct_TbState fields 14 > 12
+module_check: FAIL: tir/TBuilder.type.ct:ct_TypeBuilder methods 15 > 12
+module_check: FAIL: tir/TBuilder.type.ct:TBuilder methods 14 > 12
 ```
 
 其中 `EntryWriter`（65）、`ct_Emit*`（14/26/15）、`Expr` 子宿主（14–20）、`Parser` 子宿主（15/16）、`Stmt` 子宿主（13/15）、`TBuilder`/`ct_TbState`（14）正落在 **O7.5 / O7.4 / O7.7** 的“只做薄方法化”清单上。`test/ref1/run.sh` 不在 `selfhost/check-all.sh` 的 10 个硬门禁里，所以 `check-all` 现在是绿的；但任何一批若按 A9 原意跑 ref1，起点就是红的。
@@ -209,7 +209,7 @@ $ grep -rhoE "sym_(scope|ctx|types|bares|aliases|imports|adt|fns|cnames)\([^;]*\
 ### 4.1 语言事实
 
 - Ct 固有方法没有方法前向声明，不能自递归——写在 `grammar/StmtCore.h.ct:115-116` 的注释里（“an inherent method cannot recurse in Ct”），也在 [REF-3b](../planning/ref3b-type-level-oo.md#L121-L123) 里复述；
-- `lir/LowerStmt.h.ct:137-153` 就是活证据：17 个 `lw_stmt_*` 现在靠文件级前向声明互递归；
+- `lir/LowerStmt.type.ct:137-153` 就是活证据：17 个 `lw_stmt_*` 现在靠文件级前向声明互递归；
 - 可用的两条出路：把方法挂到 `use` 的 trait 上（proto 自带声明），或改显式栈。
 
 ### 4.2 计划举例已过期
@@ -227,9 +227,9 @@ $ grep -rhoE "sym_(scope|ctx|types|bares|aliases|imports|adt|fns|cnames)\([^;]*\
 | --- | --- | --- |
 | O7.2 | `semantics/OwnershipPlanner.h.ct` | `sb_expr_is_zero`、`sb_expr_type_text`、`sb_ret_place_unsafe`、`sb_rhs_fresh`、`sb_rhs_place` 自递归；`adt_owns` ⇄ `adt_own_kind` |
 | O7.2 | `semantics/TypeInfer.h.ct` | `tc_expr_type` ⇄ `tc_expr_addr` / `tc_expr_ctype` / `tc_expr_deref` / `tc_expr_index` / `tc_expr_member_or_arrow` |
-| O7.3 | `lir/LowerTypes.h.ct` | `lw_adt_owns`、`lw_ret_is_fresh`、`lw_ret_unsafe_place`、`lw_spelling_glue`、`lw_struct_needs_init`、`lw_tir_rhs_place`、`lw_vptr_items`、`lw_vptr_stmts` 自递归 |
-| O7.3 | `lir/LowerExpr.h.ct` | `lw_expr` ⇄ `lw_expr_body` ⇄ 20+ 个 `lw_eb_*`（`lw_eb_box`/`lw_eb_newobj`/`lw_eb_unary`/`lw_eb_match_arm`…）；`lw_expr_actual` ⇄ `lw_eb_call*`；`lw_hoist_scan` ⇄ `lw_hoist_scan_body` |
-| O7.3 | `lir/LowerStmt.h.ct` | `lw_one_stmt` ⇄ 17 个 `lw_stmt_*`；`lw_one_stmt` → `lw_block_stmt` → `lw_block_finish` → `lw_fill_block` → `lw_one_stmt`；`lw_emit_hoists`/`lw_hoist_for` 同环 |
+| O7.3 | `lir/LowerTypes.type.ct` | `lw_adt_owns`、`lw_ret_is_fresh`、`lw_ret_unsafe_place`、`lw_spelling_glue`、`lw_struct_needs_init`、`lw_tir_rhs_place`、`lw_vptr_items`、`lw_vptr_stmts` 自递归 |
+| O7.3 | `lir/LowerExpr.type.ct` | `lw_expr` ⇄ `lw_expr_body` ⇄ 20+ 个 `lw_eb_*`（`lw_eb_box`/`lw_eb_newobj`/`lw_eb_unary`/`lw_eb_match_arm`…）；`lw_expr_actual` ⇄ `lw_eb_call*`；`lw_hoist_scan` ⇄ `lw_hoist_scan_body` |
+| O7.3 | `lir/LowerStmt.type.ct` | `lw_one_stmt` ⇄ 17 个 `lw_stmt_*`；`lw_one_stmt` → `lw_block_stmt` → `lw_block_finish` → `lw_fill_block` → `lw_one_stmt`；`lw_emit_hoists`/`lw_hoist_for` 同环 |
 | O7.3 | `lir/CleanupPlanner.type.ct` | `lw_lir_mentions`、`lw_lir_returns` 自递归 |
 | O7.4 | `tir/TModule.type.ct` | `tmod_type` 自递归 |
 | O7.4 | `tir/TGraph.h.ct` | `tg_dfs` 自递归 |

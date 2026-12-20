@@ -31,13 +31,13 @@ name version publisher git-url tag sha256:<64 hex>
 | 列 | 语义 | 消费者怎么用 | 备注 |
 | --- | --- | --- | --- |
 | `name` | 包名 / 仓库名 | 裸名直接匹配；限定名匹配叶子段 | 取回后还要求清单里的 `name` 等于该叶子名（[PkgText.h.ct:359-363](../../selfhost/ct-ast/pkg/PkgText.h.ct#L359-L363)） |
-| `version` | 包的 `x.y.z` | 先按范围过滤，再取最低满足版本 | 只解析前三段；`1`、`1.2` 也接受，后缀不参与比较（[PkgStore.h.ct:141-163](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L141-L163)） |
+| `version` | 包的 `x.y.z` | 先按范围过滤，再取最低满足版本 | 只解析前三段；`1`、`1.2` 也接受，后缀不参与比较（[PkgStore.h.ct:141-163](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L141-L163)） |
 | `publisher` | 发布方 | store 路径、缓存键、限定名匹配、裸名歧义判定 | 仅六字段行有；五字段行该列为空 |
 | `git-url` | 包仓地址 | `git clone` / `fetch` | 支持 `file://`，本地验证可用 |
 | `tag` | 发布 tag | 命中索引后固定 checkout 该 tag，而不是重新挑 tag | `pin_tag`（[PkgText.h.ct:317-333](../../selfhost/ct-ast/pkg/PkgText.h.ct#L317-L333)） |
-| `sha256` | 包树摘要 | fetch 后、落 store 前比对 | 必须是 `sha256:` + 64 位小写十六进制（[PkgStore.h.ct:30-30](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L30-L30)） |
+| `sha256` | 包树摘要 | fetch 后、落 store 前比对 | 必须是 `sha256:` + 64 位小写十六进制（[PkgStore.h.ct:30-30](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L30-L30)） |
 
-解析细节（[PkgInstall.h.ct:255-352](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L255-L352)）：
+解析细节（[PkgInstall.h.ct:255-352](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L255-L352)）：
 
 - 空白分隔，`#` 开头整行注释，空行跳过；少于 5 个 token 的行跳过。
 - `ntok >= 6` 按六字段读：`publisher=tok[2]`、`url=tok[3]`、`tag=tok[4]`、`sha=tok[5]`；`ntok == 5` 按旧五字段读：`publisher=""`、`url=tok[2]`、`tag=tok[3]`、`sha=tok[4]`。超过 6 个 token 的多余列被忽略。
@@ -48,17 +48,17 @@ name version publisher git-url tag sha256:<64 hex>
 ctc: 'hello' is ambiguous; write acme/hello or zed/hello
 ```
 
-（[PkgInstall.h.ct:307-318](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L307-L318)）
+（[PkgInstall.h.ct:307-318](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L307-L318)）
 
-- 版本范围是空格分隔的 AND；`^` 只要求主版本相同，`~` 要求主、次版本相同（[PkgStore.h.ct:165-218](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L165-L218)）。`^0.1.0` 实际接受 `0.2.0`，不是常见 caret 的“0.x 不允许次版本漂移”。
-- 命中多条版本时取**最低**满足版本（MVS），不是最高版本（[PkgInstall.h.ct:324-343](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L324-L343)）。
+- 版本范围是空格分隔的 AND；`^` 只要求主版本相同，`~` 要求主、次版本相同（[PkgStore.h.ct:165-218](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L165-L218)）。`^0.1.0` 实际接受 `0.2.0`，不是常见 caret 的“0.x 不允许次版本漂移”。
+- 命中多条版本时取**最低**满足版本（MVS），不是最高版本（[PkgInstall.h.ct:324-343](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L324-L343)）。
 
 ### 1.2 裸名与限定名怎么匹配
 
 | 输入形态 | 匹配规则 | 五字段行能否命中 | 说明 |
 | --- | --- | --- | --- |
 | 裸名 `std` | `tok[0] == "std"` | 能 | 多个 publisher 同时命中才报歧义 |
-| 限定名 `ct/std` | `publisher == "ct"` 且 `tok[0] == "std"`；或 `tok[0]` 本身就是完整 `ct/std` | **不能**（`publisher` 为空） | 见 [PkgInstall.h.ct:297-305](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L297-L305) |
+| 限定名 `ct/std` | `publisher == "ct"` 且 `tok[0] == "std"`；或 `tok[0]` 本身就是完整 `ct/std` | **不能**（`publisher` 为空） | 见 [PkgInstall.h.ct:297-305](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L297-L305) |
 
 这条规则解释了为什么官方五字段索引无法支撑 `ct get ct/std`：不是 URL 错了，而是索引行里没有 `publisher` 这一列。
 
@@ -100,7 +100,7 @@ std/std 0.3.2 git https://github.com/ct-pkg/std a3f12172... . sha256:95fc010f...
 ctc: '<cache>/ct.pkg' is missing 'publisher'
 ```
 
-（[PkgInstall.h.ct:105-119](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L105-L119)）
+（[PkgInstall.h.ct:105-119](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L105-L119)）
 
 根因可以追到 v0-PH-54 的 S4：**“S4（包仓对齐）已移出本 phase：`publisher` / `ns-root` / tag / 各仓测试改写归对应包仓，本卡不再跟踪，也不再作为收口判据”**（[phase54.md:129](../phases/v0-PH-54/card.md#L129)）。消费者升级了，包仓对齐没有落在本仓任何 phase 的验收里。
 
@@ -182,7 +182,7 @@ ctc: '<home>/.cache/ct-pkg/std/ct.pkg' is missing 'publisher'
 
 - store 根：`CT_HOME` 原样使用；未设置时用 `$HOME/.ct`。包目录是 `<root>/pkg/<publisher>/<name>/<version>`（[PkgGit.h.ct:432-432](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L432-L432)）。默认即 `~/.ct/pkg`。
 - git 缓存根：固定 `$HOME/.cache/ct-pkg`，**不受 `CT_HOME` 影响**（[PkgText.h.ct:201-201](../../selfhost/ct-ast/pkg/PkgText.h.ct#L201-L201)）。缓存键带 publisher，PKG-5 已修（v0.58.1）。
-- store 落盘前强制要求 `publisher` 非空、非 `local`、不含 `/`/`..`，且 `ns-root` 非空、相对、无 `..`、目录存在（[PkgInstall.h.ct:105-130](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L105-L130)）。
+- store 落盘前强制要求 `publisher` 非空、非 `local`、不含 `/`/`..`，且 `ns-root` 非空、相对、无 `..`、目录存在（[PkgInstall.h.ct:105-130](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L105-L130)）。
 
 ### 3.2 lock v2
 
@@ -199,8 +199,8 @@ ctc: '<home>/.cache/ct-pkg/std/ct.pkg' is missing 'publisher'
 - `ct get` 只解析一个 spec，但会保留本次没有重解的旧行，避免第二次 get 把第一次的 pin 弄丢（[PkgMeta.h.ct:739-748](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L739-L748)）。
 - 成功后把 spec 写入工程 `ct.pkg` 的 `dep` 行（[PkgMeta.h.ct:755](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L755)）。
 - 已有 v1 lock 时，`ct get` / build / install / verify / update 都硬错并提示 `ct migrate`（[PkgMeta.h.ct:724-730](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L724-L730)）。
-- `ct build` 读 lock，自动补 store 的 `-I`；`dir` 行显示 dev override 提示；`--locked` 逐包校验摘要（[PkgInstall.h.ct:904-947](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L904-L947)）。
-- `ct install` 校验 store 摘要与 `dep` 覆盖、试解析 import，然后打印 `ct build` 命令；**v2 下不再打印 `-I`**，因为 `ct build` 会自己补，重复打印会与 dev override 冲突（SH-83，[PkgStore.h.ct:465-578](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L465-L578)）。
+- `ct build` 读 lock，自动补 store 的 `-I`；`dir` 行显示 dev override 提示；`--locked` 逐包校验摘要（[PkgInstall.h.ct:904-947](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L904-L947)）。
+- `ct install` 校验 store 摘要与 `dep` 覆盖、试解析 import，然后打印 `ct build` 命令；**v2 下不再打印 `-I`**，因为 `ct build` 会自己补，重复打印会与 dev override 冲突（SH-83，[PkgStore.h.ct:465-578](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L465-L578)）。
 
 ### 3.3 `vendor/` 删除
 
@@ -254,7 +254,7 @@ v0-PH-63 / S7（v0.62.0）删除了 `vendor/` 的读写：`get` 不创建 `vendo
 }
 ```
 
-（[PkgStore.h.ct:116-120](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L116-L120)；`MAX_PKG_DEPS = 16`、`MAX_PKG_DEPTH = 8`，见 `:24`、`:27`）
+（[PkgStore.h.ct:116-120](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L116-L120)；`MAX_PKG_DEPS = 16`、`MAX_PKG_DEPTH = 8`，见 `:24`、`:27`）
 
 `requires` 只接受编译器版本，写成包依赖会被明确拒绝：
 
@@ -263,7 +263,7 @@ ctc: package 'app4' has an unsupported requires 'std >= 0.1.0';
      use dep = pkg@range for package dependencies
 ```
 
-（[PkgInstall.h.ct:384-392](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L384-L392)）
+（[PkgInstall.h.ct:384-392](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L384-L392)）
 
 **真实可用的写法**（S1 用例，一个包依赖两个外部包）：
 
@@ -366,7 +366,7 @@ build_rc=0
 
 （U1 用例）
 
-- **`ct install` 是只读的**：连续 get 两个包后，前后 `shasum ct.pkg ct.lock` 不变，install 只打印命令（U3 用例）。`ct install` 已不再打印 `-I`（SH-83，v0.61.1；[PkgStore.h.ct:465-578](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L465-L578)）。
+- **`ct install` 是只读的**：连续 get 两个包后，前后 `shasum ct.pkg ct.lock` 不变，install 只打印命令（U3 用例）。`ct install` 已不再打印 `-I`（SH-83，v0.61.1；[PkgStore.h.ct:465-578](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L465-L578)）。
 
 所以：`get` 负责“取 + 落 store + 写 dep/lock”，是必需步骤；`install` 负责“离线校验 + 打印构建命令”，是可选检查。**不存在 `ct install` 把包“装进项目目录”的步骤**，也不再写 `vendor/`。
 
@@ -404,7 +404,7 @@ acme/demo 0.1.0 git file:///tmp/pkgi/ref/demo-git 9cb04d44... src sha256:0f3287.
 1. lock 是 `ct build` 找 store 的唯一索引：没有 lock，import 解析不到，build 直接失败（V2 用例：`cannot resolve import 'demo/Util'`）。
 2. lock 钉住版本、tag/commit、`ns-root`、摘要；不提交就无法复现同一棵树，CI/新机器会得到不同解析结果。
 3. 只提交 lock 也不够：git 行的 store 目录丢了，`verify` / `install` / `build` 都报 `is not installed at '<store>'`（V4 用例）；dir 行因为直接指向本地路径，store 丢了 build 仍可工作（V1 用例）。
-4. lock 与 store 是“清单 + 内容”的关系：lock 记录 store 路径和摘要，store 保存实际文件；`ct verify` / `install` 校验摘要，`ct build --locked` 也校验；默认 `ct build` 只检查目录存在（[PkgInstall.h.ct:930-936](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L930-L936)）。
+4. lock 与 store 是“清单 + 内容”的关系：lock 记录 store 路径和摘要，store 保存实际文件；`ct verify` / `install` 校验摘要，`ct build --locked` 也校验；默认 `ct build` 只检查目录存在（[PkgInstall.h.ct:930-936](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L930-L936)）。
 
 `ct.lock` 是**项目级**文件，不是全局；store 是**机器级**缓存。多个项目可以共享同一个 store，但各自提交自己的 lock。
 
@@ -443,7 +443,7 @@ root 从哪来：
 
 #### 同名不同版本
 
-- lock 合并按**裸包名**去重，不按 `publisher/name` 或版本：`pkg_lock_keep` 取冒号行第一列，剥掉 `/` 前缀后与 `seen[]` 比（[PkgInstall.h.ct:535-541](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L535-L541)）。
+- lock 合并按**裸包名**去重，不按 `publisher/name` 或版本：`pkg_lock_keep` 取冒号行第一列，剥掉 `/` 前缀后与 `seen[]` 比（[PkgInstall.h.ct:535-541](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L535-L541)）。
 - 因此第二次 `ct get` 同名包会**替换**旧行，不会并存。S7 用例：先 get `libx 0.1.0`，再 get `libx 0.2.0`，lock 只剩 0.2.0；`ct install` 随后报：
 
 ```text
@@ -456,11 +456,11 @@ ctc: dependency '../libx01@0.1.0' is not satisfied by ct.lock
 ctc: package 'libx' is required twice: acme/libx and acme/libx
 ```
 
-（[PkgInstall.h.ct:905-910](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L905-L910)）
+（[PkgInstall.h.ct:905-910](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L905-L910)）
 
 #### 传递依赖冲突
 
-- `get` 递归解析 `dep`，但 `seen[]` 只按**包名**记，不按版本：同名第二次出现时直接 `return 0`，不落 store、不写 lock（[PkgInstall.h.ct:571-582](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L571-L582)）。
+- `get` 递归解析 `dep`，但 `seen[]` 只按**包名**记，不按版本：同名第二次出现时直接 `return 0`，不落 store、不写 lock（[PkgInstall.h.ct:571-582](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L571-L582)）。
 - S5b 用例：`liba` 精确依赖 `libx 0.1.0`，`libb` 精确依赖 `libx 0.2.0`，`app` 同时依赖 `liba` 和 `libb`。`ct get ./app` 成功，lock 只有：
 
 ```text
@@ -472,13 +472,13 @@ acme/app 0.1.0 ...
 
 `libb` 要的 0.2.0 被静默丢弃，**没有任何告警**。
 
-- `ct install` 只检查工程 `ct.pkg` 的**直接依赖**是否被 lock 覆盖（[PkgStore.h.ct:358-374](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L358-L374)），不遍历 lock 内包的 `dep`。S6b 用例里 `ct install` 仍然 `rc=0`，即**发现不了这个传递冲突**。
+- `ct install` 只检查工程 `ct.pkg` 的**直接依赖**是否被 lock 覆盖（[PkgStore.h.ct:358-374](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L358-L374)），不遍历 lock 内包的 `dep`。S6b 用例里 `ct install` 仍然 `rc=0`，即**发现不了这个传递冲突**。
 - 影响：lock 可能同时“看起来成功”且不自洽；真正编译 `libb` 用到 `libx 0.2.0` 时才会失败。
 
 #### 版本范围
 
-- 每个 `dep` 自己带范围；索引查找先按范围过滤，再取**最低**满足版本（MVS，[PkgInstall.h.ct:324-343](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L324-L343)）。
-- `^` 只锁主版本（`0.1.0` 接受 `0.2.0`），`~` 锁主+次版本；没有完整 SemVer，也不处理预发布（[PkgStore.h.ct:165-218](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L165-L218)）。
+- 每个 `dep` 自己带范围；索引查找先按范围过滤，再取**最低**满足版本（MVS，[PkgInstall.h.ct:324-343](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L324-L343)）。
+- `^` 只锁主版本（`0.1.0` 接受 `0.2.0`），`~` 锁主+次版本；没有完整 SemVer，也不处理预发布（[PkgStore.h.ct:165-218](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L165-L218)）。
 - 没有“最高版本”“锁升级”“冲突回溯”；多个约束不能同时满足时，通常表现为 lock 里只有一个版本 + `install` 报某个直接依赖不满足。
 - 同一裸名不同 publisher 也走裸名去重，不能在同一 lock 共存；索引的歧义检查只发生在**裸名查找**，限定名查找不解决 lock 合并冲突。
 
@@ -498,7 +498,7 @@ acme/app 0.1.0 ...
 | `ct install` 在根单元 import `.m.ct` 时误报 | **属实，仍 open** | T1 用例在 v0.63.2 复现：`cannot resolve import 'std/fs/Fs'`，rc=1；同一工程 `ct build` rc=0 |
 | `ct install` 在任何 fsguard 工程都失败 | **不准确** | 在 ct-fsguard 仓根直接跑 `ct install` 会成功（根目录没有 `.ct` 单元可扫描）；缺陷只在“工程根单元 import 了 `.m.ct`”时触发 |
 
-FSG-02 的根因在当前代码仍在：`ct install` 的 import 校验只试 `%s.h.ct` 和 `%s.ct`，没有 `%s.m.ct`（[PkgStore.h.ct:440-451](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L440-L451)）；编译器本身是支持 `.m.ct` 的（[Module.h.ct:2410-2436](../../selfhost/ct-ast/build/Module.h.ct#L2410-L2436)）。FSG-02 在 ct-fsguard 仓仍标 `status: open`、`opened: 2026-11-16`（`issues/FSG-02.md:4-5`）；issue 里的锚点是旧行号 `Pkg.h.ct:1609-1618`，当前对应位置是 `Pkg.h.ct:1510-1526`（代码前移）。本次在 v0.63.2 再次复现。
+FSG-02 的根因在当前代码仍在：`ct install` 的 import 校验只试 `%s.h.ct` 和 `%s.ct`，没有 `%s.m.ct`（[PkgStore.h.ct:440-451](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L440-L451)）；编译器本身是支持 `.m.ct` 的（[Module.h.ct:2410-2436](../../selfhost/ct-ast/build/Module.h.ct#L2410-L2436)）。FSG-02 在 ct-fsguard 仓仍标 `status: open`、`opened: 2026-11-16`（`issues/FSG-02.md:4-5`）；issue 里的锚点是旧行号 `Pkg.h.ct:1609-1618`，当前对应位置是 `Pkg.h.ct:1510-1526`（代码前移）。本次在 v0.63.2 再次复现。
 
 另一个重要限定：fsguard 的 `std@0.3.2` 能工作，是因为 **lock 已提交、store 已存在**；当前官方索引仍停在 `std 0.2.0` 五字段，不能用 `ct get std@0.3.2` 在新机器上重建这份 lock（§2.3）。直接 URL `ct get https://github.com/ct-pkg/std@0.3.2` 可以重建（W 用例），说明包本身已合规，缺的是索引刷新。
 
@@ -930,9 +930,9 @@ std/std 0.3.2 git https://github.com/ct-pkg/std a3f12172... . sha256:95fc010f...
 | 主题 | 位置 |
 | --- | --- |
 | 索引“无内建默认” | [PkgText.h.ct:35-35](../../selfhost/ct-ast/pkg/PkgText.h.ct#L35-L35) |
-| sha 格式校验 | [PkgStore.h.ct:30-30](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L30-L30) |
-| 版本比较与 `^`/`~` | [PkgStore.h.ct:165-218](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L165-L218) |
-| 裸名 registry 拼 URL | [PkgStore.h.ct:340-340](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L340-L340) |
+| sha 格式校验 | [PkgStore.h.ct:30-30](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L30-L30) |
+| 版本比较与 `^`/`~` | [PkgStore.h.ct:165-218](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L165-L218) |
+| 裸名 registry 拼 URL | [PkgStore.h.ct:340-340](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L340-L340) |
 | git fetch / tag pin / 摘要 / store / lock | [PkgText.h.ct:232-232](../../selfhost/ct-ast/pkg/PkgText.h.ct#L232-L232) |
 | `get_spec` 路由与 `no index resolver` | [PkgGit.h.ct:54-124](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L54-L124) |
 | 本地目录 get | [PkgGit.h.ct:126-135](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L126-L135) |
@@ -940,14 +940,14 @@ std/std 0.3.2 git https://github.com/ct-pkg/std a3f12172... . sha256:95fc010f...
 | install / build 命令 | [PkgMeta.h.ct:763-803](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L763-L803) |
 | `--index` 参数解析 | [PkgMeta.h.ct:807-807](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L807-L807) |
 | store 根与目录 | [PkgGit.h.ct:432-432](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L432-L432) |
-| store 提交与身份校验 | [PkgInstall.h.ct:95-158](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L95-L158) |
-| 索引解析/匹配/MVS | [PkgInstall.h.ct:226-352](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L226-L352) |
-| `ct build` 从 lock 补根 | [PkgInstall.h.ct:904-947](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L904-L947) |
-| `dep` 逐行解析、16 条上限 | [PkgStore.h.ct:116-120](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L116-L120) |
-| `requires` 只约束编译器 | [PkgInstall.h.ct:384-392](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L384-L392) |
-| 递归 `seen` 按裸名 first-win | [PkgInstall.h.ct:571-582](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L571-L582) |
-| lock 合并按裸名去重 | [PkgInstall.h.ct:535-541](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L535-L541) |
-| install 只查 `.h.ct`/`.ct`（FSG-02） | [PkgStore.h.ct:440-451](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L440-L451) |
+| store 提交与身份校验 | [PkgInstall.h.ct:95-158](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L95-L158) |
+| 索引解析/匹配/MVS | [PkgInstall.h.ct:226-352](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L226-L352) |
+| `ct build` 从 lock 补根 | [PkgInstall.h.ct:904-947](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L904-L947) |
+| `dep` 逐行解析、16 条上限 | [PkgStore.h.ct:116-120](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L116-L120) |
+| `requires` 只约束编译器 | [PkgInstall.h.ct:384-392](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L384-L392) |
+| 递归 `seen` 按裸名 first-win | [PkgInstall.h.ct:571-582](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L571-L582) |
+| lock 合并按裸名去重 | [PkgInstall.h.ct:535-541](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L535-L541) |
+| install 只查 `.h.ct`/`.ct`（FSG-02） | [PkgStore.h.ct:440-451](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L440-L451) |
 | import 解析 `.h.ct`/`.m.ct` | [Module.h.ct:2410-2447](../../selfhost/ct-ast/build/Module.h.ct#L2410-L2447) |
 | build 追加 lock roots 为 `-I` | [Driver.h.ct:251-258](../../selfhost/ct-ast/cli/Driver.h.ct#L251-L258) |
 | 索引测试段 | [test/pkg/run.sh:589-667](../../test/pkg/run.sh#L589-L667)、`:673-739`、`:1251-1254` |

@@ -14,9 +14,9 @@ selfhost/ct-ast/grammar/StdTable.h.ct	2
 selfhost/ct-ast/grammar/StmtCore.h.ct	2
 selfhost/ct-ast/grammar/StmtMatch.h.ct	4
 selfhost/ct-ast/ast/Arena.type.ct	5
-selfhost/ct-ast/tir/TBuilder.h.ct	2
+selfhost/ct-ast/tir/TBuilder.type.ct	2
 selfhost/ct-ast/tir/TModuleTypes.type.ct	9
-selfhost/ct-ast/lir/LModule.h.ct	4
+selfhost/ct-ast/lir/LModule.type.ct	4
 selfhost/ct-ast/lir/LModuleTypes.type.ct	5
 selfhost/ct-ast/lir/Lower.h.ct	1
 selfhost/ct-ast/lir/LowerSession.type.ct	7
@@ -30,7 +30,7 @@ selfhost/ct-ast/diag/DiagRegistry.type.ct	3
 selfhost/ct-ast/pkg/Pkg.h.ct	1
 selfhost/ct-ast/pkg/PkgLock.type.ct	3
 selfhost/ct-ast/pkg/PkgMeta.type.ct	3
-selfhost/ct-ast/pkg/PkgStore.h.ct	3
+selfhost/ct-ast/pkg/PkgStore.type.ct	3
 selfhost/ct-ast/pkg/PkgText.h.ct	3
 selfhost/ct-ast/tir/TModule.type.ct	7
 selfhost/ct-ast/cli/Driver.h.ct	2

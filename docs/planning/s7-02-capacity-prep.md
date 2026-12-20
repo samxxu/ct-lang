@@ -33,10 +33,10 @@
 
 | 单元 | 方法数 |
 | --- | ---: |
-| `lir/LowerExpr.h.ct` | 41 |
-| `lir/LowerTypes.h.ct` | 35 |
+| `lir/LowerExpr.type.ct` | 41 |
+| `lir/LowerTypes.type.ct` | 35 |
 | `lir/LowerSession.type.ct` | 29 |
-| `lir/LowerStmt.h.ct` | 29 |
+| `lir/LowerStmt.type.ct` | 29 |
 | `lir/CleanupPlanner.type.ct` | 21 |
 | `lir/Lower.h.ct` | 5 |
 

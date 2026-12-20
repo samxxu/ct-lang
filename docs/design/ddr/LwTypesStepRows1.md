@@ -1,12 +1,12 @@
 # DDR — lir LwTypesStep 批 3
 
 > SH-179 / S7-02 拆分执行批 3（沿用批 2 裁定的 `lwstep-trait-host` 形态）；
-> selfhost/ct-ast/lir/LowerTypes.h.ct，1 项。
+> selfhost/ct-ast/lir/LowerTypes.type.ct，1 项。
 
 ## LwTypesStep
 
 类型：LwTypesStep
-文件：selfhost/ct-ast/lir/LowerTypes.h.ct
+文件：selfhost/ct-ast/lir/LowerTypes.type.ct
 分类：host
 责任：承载原 `impl LwTypesRec for LowerSession` 的 8 个类型侧查询
 （`lw_adt_owns` / `lw_ret_is_fresh` / `lw_ret_unsafe_place` / `lw_spelling_glue` /

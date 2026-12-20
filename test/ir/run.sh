@@ -5,7 +5,7 @@
 # What it proves, one section per claim:
 #
 #   A  the TIR vocabularies are one value set: every `#define` repeated in
-#      tir/TModule.type.ct, TBuilder.h.ct and tir/Verifier.type.ct
+#      tir/TModule.type.ct, TBuilder.type.ct and tir/Verifier.type.ct
 #      agrees (a macro does not cross a unit, so the mirrors must be checked);
 #   B  `CT_TIR=1` builds and verifies TIR over the pinned corpus and the
 #      generated C is byte-identical to the path without the switch (default
@@ -58,9 +58,9 @@ import re, sys
 root = sys.argv[1]
 files = [
     "selfhost/ct-ast/tir/TModule.type.ct",
-    "selfhost/ct-ast/tir/TBuilder.h.ct",
+    "selfhost/ct-ast/tir/TBuilder.type.ct",
     "selfhost/ct-ast/tir/TGraph.h.ct",
-    "selfhost/ct-ast/lir/LModule.h.ct",
+    "selfhost/ct-ast/lir/LModule.type.ct",
     "selfhost/ct-ast/lir/Lower.h.ct",
     "selfhost/ct-ast/tir/Verifier.type.ct",
     "selfhost/ct-ast/lir/LirExpect.type.ct",

@@ -5,7 +5,7 @@
 ## Lfunc
 
 类型：Lfunc
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LFunc 位于 selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：int id, const char *name, const char *cname 等 18 字段。
 不变量：18 个字段由 LModule 方法写；外部只读，计数与容量成对。
@@ -25,7 +25,7 @@ C 名映射：Lfunc -> Lfunc。
 ## Ltype
 
 类型：Ltype
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LType 位于 selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：int id, int kind, const char *cspell。
 不变量：3 个字段由 LModule 方法写；外部只读。
@@ -45,7 +45,7 @@ C 名映射：Ltype -> Ltype。
 ## Lexpr
 
 类型：Lexpr
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LExpr 位于 selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：int id, int kind, int type 等 12 字段。
 不变量：12 个字段由 LModule 方法写；外部只读，计数与容量成对。
@@ -65,7 +65,7 @@ C 名映射：Lexpr -> Lexpr。
 ## Lstmt
 
 类型：Lstmt
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LStmt 位于 selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：int id, int kind, int *kids 等 42 字段。
 不变量：42 个字段由 LModule 方法写；外部只读，计数与容量成对。
@@ -85,7 +85,7 @@ C 名映射：Lstmt -> Lstmt。
 ## Lblock
 
 类型：Lblock
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LBlock 位于 selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：int id, int kind, int scope 等 23 字段。
 不变量：23 个字段由 LModule 方法写；外部只读，计数与容量成对。
@@ -105,7 +105,7 @@ C 名映射：Lblock -> Lblock。
 ## Ltemp
 
 类型：Ltemp
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LTemp 位于 selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：int id, int kind, int num 等 7 字段。
 不变量：7 个字段由 LModule 方法写；外部只读。
@@ -125,7 +125,7 @@ C 名映射：Ltemp -> Ltemp。
 ## Lrawc
 
 类型：Lrawc
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LRawC 位于 selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：int id, int origin, int trusted 等 5 字段。
 不变量：5 个字段由 LModule 方法写；外部只读。
@@ -145,7 +145,7 @@ C 名映射：Lrawc -> Lrawc。
 ## Lcleanup
 
 类型：Lcleanup
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LCleanup 位于 selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：int id, int kind, int body_stmt 等 6 字段。
 不变量：6 个字段由 LModule 方法写；外部只读。
@@ -165,7 +165,7 @@ C 名映射：Lcleanup -> Lcleanup。
 ## Lscope
 
 类型：Lscope
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LScope 位于 selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：int id, int parent, int kind 等 6 字段。
 不变量：6 个字段由 LModule 方法写；外部只读，计数与容量成对。
@@ -185,7 +185,7 @@ C 名映射：Lscope -> Lscope。
 ## Lspan
 
 类型：Lspan
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LSpan 位于 selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：int file, int line, int col。
 不变量：3 个字段由 LModule 方法写；外部只读。
@@ -205,7 +205,7 @@ C 名映射：Lspan -> Lspan。
 ## Lparam
 
 类型：Lparam
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LParam 位于 selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：const char *name, int type, int is_ref。
 不变量：3 个字段由 LModule 方法写；外部只读。
@@ -225,7 +225,7 @@ C 名映射：Lparam -> Lparam。
 ## Lneed
 
 类型：Lneed
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
 责任：LNeed 位于 selfhost/ct-ast/tir/TGraph.h.ct；字段：int from, int to。
 不变量：2 个字段由 Layers 方法写；外部只读。

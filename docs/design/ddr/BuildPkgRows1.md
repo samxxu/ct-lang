@@ -25,9 +25,9 @@ C 名映射：AmalgamWriter -> AmalgamWriter。
 ## BuildContext
 
 类型：BuildContext
-文件：selfhost/ct-ast/tir/TBuilder.h.ct
+文件：selfhost/ct-ast/tir/TBuilder.type.ct
 分类：row
-责任：BuildContext 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct Arena *arena, struct Symbols *sym, struct TypeCheck *ty。
+责任：BuildContext 位于 selfhost/ct-ast/tir/TBuilder.type.ct；字段：struct Arena *arena, struct Symbols *sym, struct TypeCheck *ty。
 不变量：3 个字段由 TBuilder 方法写；外部只读。
 状态归属：TBuilder。
 生命周期：随 TBuilder；会话/行按入口或池管理。

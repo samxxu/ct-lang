@@ -13,7 +13,7 @@ Enforced (`--check`):
     acceptance);
   * every `pf_*` extraction of that split <= 400 lines -- a "split" that
     leaves a 900-line helper is the same debt under a new name;
-  * `lw_one_stmt` in `lir/LowerStmt.h.ct` <= 500 lines (the SH-127 cap
+  * `lw_one_stmt` in `lir/LowerStmt.type.ct` <= 500 lines (the SH-127 cap
     for the later functions; SH-126 B4 moved the statement walker into its own
     unit) and every `lw_stmt_*` slice <= 500.
 
@@ -43,7 +43,7 @@ import tempfile
 
 TRACKED = {
     ("grammar/Expr.h.ct", "parse_postfix"): 400,
-    ("lir/LowerStmt.h.ct", "lw_one_stmt"): 500,
+    ("lir/LowerStmt.type.ct", "lw_one_stmt"): 500,
     # SH-126 B3: the Stmt side of the same debt. SH-127 split the Lower
     # statement walker; `parse_stmt` is the parser-side counterpart.
     ("grammar/Stmt.h.ct", "parse_stmt"): 150,
@@ -216,7 +216,7 @@ def write_fixture(root, name, body_lines, rel="grammar/Expr.h.ct"):
     body = "".join("    n = n + 1;\n" for _ in range(body_lines - 2))
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("static int %s(void)\n{\n%s}\n" % (name, body))
-        if rel.endswith("LowerStmt.h.ct") and name != "lw_one_stmt":
+        if rel.endswith("LowerStmt.type.ct") and name != "lw_one_stmt":
             fh.write("\nstatic int lw_one_stmt(struct Lower *w, int tsid)\n"
                      "{\n    return 0;\n}\n")
         if rel.endswith("Expr.h.ct"):
@@ -276,7 +276,7 @@ def write_module_fixture(root, name, body_lines):
 def write_lw_stub(root):
     """Every selftest tree carries the second tracked function, so the check
     measures the fixture it was built for instead of reporting it missing."""
-    path = os.path.join(root, CT_ROOT, "lir", "LowerStmt.h.ct")
+    path = os.path.join(root, CT_ROOT, "lir", "LowerStmt.type.ct")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("static int lw_one_stmt(struct Lower *w, int tsid)\n"
@@ -315,10 +315,10 @@ def selftest():
            lambda r: write_fixture(r, "pp_ok", 399), False)
     expect("a 501-line lw_stmt helper is red",
            lambda r: write_fixture(r, "lw_stmt_giant", 501,
-                                   "lir/LowerStmt.h.ct"), True)
+                                   "lir/LowerStmt.type.ct"), True)
     expect("a 450-line lw_stmt helper is green",
            lambda r: write_fixture(r, "lw_stmt_ok", 450,
-                                   "lir/LowerStmt.h.ct"), False)
+                                   "lir/LowerStmt.type.ct"), False)
     expect("a 151-line parse_stmt is red",
            lambda r: write_fixture(r, "parse_stmt", 151,
                                    "grammar/Stmt.h.ct"), True)

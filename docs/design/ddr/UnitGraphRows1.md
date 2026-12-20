@@ -1,13 +1,13 @@
 # DDR — UnitGraph 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/build/UnitGraph.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/build/UnitGraph.type.ct，17 项。
 
 ## UnitGraph
 
 类型：UnitGraph
-文件：selfhost/ct-ast/build/UnitGraph.h.ct
+文件：selfhost/ct-ast/build/UnitGraph.type.ct
 分类：row
-责任：UnitGraph 位于 selfhost/ct-ast/build/UnitGraph.h.ct；字段：struct Unit *units, int n。
+责任：UnitGraph 位于 selfhost/ct-ast/build/UnitGraph.type.ct；字段：struct Unit *units, int n。
 不变量：2 个字段由 UnitGraphNs 方法写；外部只读。
 状态归属：UnitGraphNs。
 生命周期：随 UnitGraphNs；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：UnitGraph -> UnitGraph。
 ## ct_UnitGraphNs
 
 类型：ct_UnitGraphNs
-文件：selfhost/ct-ast/build/UnitGraph.h.ct
+文件：selfhost/ct-ast/build/UnitGraph.type.ct
 分类：namespace
-责任：ct_UnitGraphNs 是 selfhost/ct-ast/build/UnitGraph.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：ct_UnitGraphNs 是 selfhost/ct-ast/build/UnitGraph.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -45,9 +45,9 @@ C 名映射：ct_UnitGraphNs -> ct_UnitGraphNs。
 ## UnitGraphNsRec
 
 类型：UnitGraphNsRec
-文件：selfhost/ct-ast/build/UnitGraph.h.ct
+文件：selfhost/ct-ast/build/UnitGraph.type.ct
 分类：namespace
-责任：UnitGraphNsRec 是 selfhost/ct-ast/build/UnitGraph.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：UnitGraphNsRec 是 selfhost/ct-ast/build/UnitGraph.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

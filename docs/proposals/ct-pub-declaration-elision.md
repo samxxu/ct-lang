@@ -4,7 +4,7 @@
 | --- | --- |
 | 状态 | **有条件接受并已排期（2026-12-08）**：进入 [REF-4](../planning/ref4-pub-declaration-elision.md)；R4-1 S2 通过前不删源码 |
 | 范围 | `.ct` 源文件的 `pub` 声明/定义形态；不改 C ABI、不改生成 `.h`/`.c` 的分离模型 |
-| 关联 | [CallTemps.h.ct](../../selfhost/ct-ast/ast/CallTemps.type.ct#L60-L66)、[TBuilder.h.ct](../../selfhost/ct-ast/tir/TBuilder.h.ct#L550) 的 static 前向声明 |
+| 关联 | [CallTemps.h.ct](../../selfhost/ct-ast/ast/CallTemps.type.ct#L60-L66)、[TBuilder.h.ct](../../selfhost/ct-ast/tir/TBuilder.type.ct#L550) 的 static 前向声明 |
 | 结论 | `pub` 定义本身就是对外契约；源文件不再手写同签名的 `pub` 声明。`static` 只在前向引用/互递归时保留声明 |
 
 ## 0. 问题
@@ -170,7 +170,7 @@ static int odd(int n)
 
 ### 2.3 现有 `TBuilder` 的例子
 
-[TBuilder.h.ct:550](../../selfhost/ct-ast/tir/TBuilder.h.ct#L550)：
+[TBuilder.h.ct:550](../../selfhost/ct-ast/tir/TBuilder.type.ct#L550)：
 
 ```ct
 static int tb_type_of(struct TBuilder *tb, int n, int hint);
@@ -180,9 +180,9 @@ static int tb_type_of(struct TBuilder *tb, int n, int hint);
 
 同文件还有：
 
-- `tb_expr` 原型（[L1211](../../selfhost/ct-ast/tir/TBuilder.h.ct#L1211)）
-- `tb_stmt` 原型（[L1224](../../selfhost/ct-ast/tir/TBuilder.h.ct#L1224)）
-- `tb_block` 原型（[L1602](../../selfhost/ct-ast/tir/TBuilder.h.ct#L1602)）
+- `tb_expr` 原型（[L1211](../../selfhost/ct-ast/tir/TBuilder.type.ct#L1211)）
+- `tb_stmt` 原型（[L1224](../../selfhost/ct-ast/tir/TBuilder.type.ct#L1224)）
+- `tb_block` 原型（[L1602](../../selfhost/ct-ast/tir/TBuilder.type.ct#L1602)）
 
 这些应按“是否真的前向引用/互递归”逐一判断，而不是一刀切。
 

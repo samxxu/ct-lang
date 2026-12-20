@@ -180,7 +180,7 @@ fuzz: OK (2964 runs, seed 20261102, no crash / timeout / unbounded output)
 在 Ubuntu 24.04 容器内用 `cc -std=c99` 重新构建 bootstrap 时，二进制可生成，但出现与 macOS 不同的 warning：
 
 ```text
-selfhost/ct-ast/tool/pkg/PkgStore.h.ct:671:13: warning: implicit declaration of function 'lstat'
+selfhost/ct-ast/tool/pkg/PkgStore.type.ct:671:13: warning: implicit declaration of function 'lstat'
 selfhost/ct-ast/tool/sh/Sh.h.ct:571:11: warning: implicit declaration of function 'lstat'
 selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:679:40: warning: '%s' directive output may be truncated
 ```

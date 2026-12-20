@@ -50,7 +50,7 @@ CT_IR_SELFHOST=0 bash test/ir/run.sh <ct-ast>   # 跳过自举（约 6s）
 
 ## S2b–S2c：LIR 发射缝（`--ir=on` / `CT_LIR=1`）
 
-S1b-S2 落下 LIR 对象模型（`backend/lir/LModule.h.ct` + `Lower.h.ct`）与 CP2
+S1b-S2 落下 LIR 对象模型（`backend/lir/LModule.type.ct` + `Lower.h.ct`）与 CP2
 （`E-IR-105`…`E-IR-110`）。S2b 把它接成 **函数体发射缝**，S2c 把剩余构造
 全部降级并让缝在 `build` 模式也真正生效：
 

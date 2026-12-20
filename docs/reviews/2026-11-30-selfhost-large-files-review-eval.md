@@ -122,7 +122,7 @@ ctc: 1 error(s) generated
 | `build/Module.h.ct` | 5,139 | import/unit/builtin/cc 命令行 |
 | `frontend/sym/Symbols.h.ct` | 3,954 | 类型/函数/scope/ADT |
 | `backend/lir/Lower.h.ct` | 6,666 | TIR→LIR；SH-94 未覆盖 |
-| `backend/tir/TBuilder.h.ct` | 2,827 | AST→TIR |
+| `backend/tir/TBuilder.type.ct` | 2,827 | AST→TIR |
 | `frontend/type/TypeCheck.h.ct` | 1,729 | 类型推断 |
 | `tool/driver/Driver.h.ct` | 1,585 | CLI 子命令 |
 | 低风险声明/表类 | `TModule` 1,291（0 impl）、`LModule` 1,278（0 impl） | 纯声明，可最先做 |

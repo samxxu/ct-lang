@@ -101,7 +101,7 @@ tbuilder: FAIL (1)
 
 ### 2.3 绿
 
-`de9066d03` 只删 `tir/TBuilder.h.ct:550` 一行。验收：
+`de9066d03` 只删 `tir/TBuilder.type.ct:550` 一行。验收：
 
 ```console
 $ python3 test/ref4/check_tbuilder_forwards.py

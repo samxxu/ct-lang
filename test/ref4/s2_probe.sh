@@ -150,8 +150,8 @@ if grep -q 'ct_semantics_TypeInferIface_tc_is_iface_type' "$seed/TypeInfer.h" 2>
 else
     bad "V3 TypeInfer.h companion method shape changed"
 fi
-if grep -q 'import semantics::TypeCheck' "$root/selfhost/ct-ast/tir/TBuilder.h.ct" \
-   && grep -q 'import semantics::TypeInfer' "$root/selfhost/ct-ast/tir/TBuilder.h.ct"; then
+if grep -q 'import semantics::TypeCheck' "$root/selfhost/ct-ast/tir/TBuilder.type.ct" \
+   && grep -q 'import semantics::TypeInfer' "$root/selfhost/ct-ast/tir/TBuilder.type.ct"; then
     ok "V3 TBuilder imports TypeCheck + TypeInfer (the companions are cross-unit)"
 else
     bad "V3 TBuilder import set changed"

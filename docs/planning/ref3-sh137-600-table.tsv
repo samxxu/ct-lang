@@ -11,7 +11,7 @@ grammar/Expr.h.ct	ExprQualArgsOps	0	405	kept (<=600)
 grammar/Parser.h.ct	ParseOps	2331	497	split into 6 narrow traits
 grammar/Parser.h.ct	ParseDeclOps	716	423	split into 3 narrow traits
 grammar/Stmt.h.ct	StmtOps	1364	501	split into 3 narrow traits
-pkg/PkgInstall.h.ct	PkgInstallOps	1352	362	split into 3 narrow traits
+pkg/PkgInstall.type.ct	PkgInstallOps	1352	362	split into 3 narrow traits
 grammar/StmtMatch.h.ct	StmtMatch	1028	349	split into 3 narrow traits
 build/AmalgamWriter.h.ct	AmalgamTrimOps	819	402	split into 3 narrow traits
 build/AmalgamWriter.h.ct	AmalgamWriterOps	791	199	split into 3 narrow traits

@@ -19,7 +19,7 @@ O0-a 记录的三处结构债在本片叠在一起：
    `foo(struct Emitter *self, ...)` 自由函数；
 2. writer 的产品状态写在宿主 `Emitter` 上（`env.out`、`env.path`、
    `view.cur_unit`、`gen.gprefix`），三个 writer 没有自己的状态；
-3. `g_plan` 双位置：`lir/LModule.h.ct` 的 `static struct LModulePlan g_plan`
+3. `g_plan` 双位置：`lir/LModule.type.ct` 的 `static struct LModulePlan g_plan`
    与 `emit/EmitShell.h.ct` 的 `pub struct LModulePlan *g_plan`
    （发射侧只有一次赋值，没有读者）。
 

@@ -92,7 +92,7 @@ O7.0 不移动 1,425。tagged 例外在 `v1.7.0` 后的实测为 **72**，与计
 | `emit/EmitWriters.h.ct` | 7 | O7.11（计划写 4） | **O7.11（26 = 16+3+7）** |
 | `emit/EntryWriter.h.ct` | 10 | O7.5 | O7.5 |
 | `emit/LirPrint.h.ct` | 1 | 未列 | **O7.5（11 = 10+1）** |
-| `lir/LowerExpr.h.ct` | 1 | 未列 | **O7.3（+1）** |
+| `lir/LowerExpr.type.ct` | 1 | 未列 | **O7.3（+1）** |
 | 合计 | 38 | — | O7.3 1 + O7.5 11 + O7.11 26 |
 
 > 这是**实测口径修正**，不是新裁定：D-067 B6 的 23 是审计时点（`v1.6.0` 线）的数字，`v1.7.0`（LANG-61）与 THREAD-1 T3 之后 `EmitWriters` 的 `pure` 由 4 变 7。是否把“LirPrint 2 条 `entry` 改判”写成独立裁定，由 O7.5 的 unit 卡决定；本批只登记事实。

@@ -20,9 +20,9 @@
 | 项 | 结论 |
 | --- | --- |
 | `lir/LowerSession.type.ct` | 30 → 0；23 条 session-first 归 `impl LowerSession` 实例方法，6 条表构造归同一类型的 `pub static`；`lw_session_new` 移到 `ct_LwSessionFactory`（`Lower.h.ct`） |
-| `lir/LowerTypes.h.ct` | 50 → 0；34 条 session-first 归 `LowerSession`（8 条自递归进 `impl LwTypesRec`），16 条拼写/范围 helper 分进 `ct_LwTypesNs1`（12）/`ct_LwTypesNs2`（4） |
-| `lir/LowerExpr.h.ct` | 45 未标 + 1 `pure` → 0；41 条 session-first 归 `LowerSession`（26 条表达式/hoist 递归进 `impl LwExprRec`），`lw_export_c_name` + 4 条 `lw_conds_*` 进 `ct_LwExprNs`；`pure` tag 随方法化删除 |
-| `lir/LowerStmt.h.ct` | 29 → 0；29 条全部归 `LowerSession`，其中 19 条语句走查递归进 `impl LwStmtRec` |
+| `lir/LowerTypes.type.ct` | 50 → 0；34 条 session-first 归 `LowerSession`（8 条自递归进 `impl LwTypesRec`），16 条拼写/范围 helper 分进 `ct_LwTypesNs1`（12）/`ct_LwTypesNs2`（4） |
+| `lir/LowerExpr.type.ct` | 45 未标 + 1 `pure` → 0；41 条 session-first 归 `LowerSession`（26 条表达式/hoist 递归进 `impl LwExprRec`），`lw_export_c_name` + 4 条 `lw_conds_*` 进 `ct_LwExprNs`；`pure` tag 随方法化删除 |
+| `lir/LowerStmt.type.ct` | 29 → 0；29 条全部归 `LowerSession`，其中 19 条语句走查递归进 `impl LwStmtRec` |
 | `lir/Lower.h.ct` | 24 → 0；5 条 session-first 归 `LowerSession`，16 条编排/入口 statics 分进 `ct_LwHostNs1`（12）/`ct_LwHostNs2`（4），3 条 `LowerHooks` 目标保留自由函数并标 `callback` |
 | `lir/LirExpect.type.ct` | 22 → 0；分进 `ct_LverNs1`（12）/`ct_LverNs2`（10），`ct_lir_verify` / `lw_*` 的判定逻辑与诊断逐字不动 |
 | `lir/CleanupPlanner.type.ct` | 21 → 0；21 条 session-first 归 `LowerSession`，`lw_lir_mentions` / `lw_lir_returns` 及其 5 个调用者进 `impl LwCleanupRec` |

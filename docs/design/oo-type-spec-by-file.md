@@ -79,7 +79,7 @@
 - `BuiltinLayer` → `BuiltinLayer` / `merge-into-instance` / naming=`ok` / pattern=`-`
 - `ct_BuiltinLayerNs` → `BuiltinLayer` / `merge-into-instance` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/build/Cache.h.ct`
+## `selfhost/ct-ast/build/Cache.type.ct`
 
 - `Cache` → `Cache` / `keep-factory` / naming=`ok` / pattern=`-`
 
@@ -129,7 +129,7 @@
 - `ct_CstdScanNs` → `CstdScanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 - `ct_ModuleBoundaryNs` → `ModuleBoundaryNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/build/UnitGraph.h.ct`
+## `selfhost/ct-ast/build/UnitGraph.type.ct`
 
 - `UnitGraph` → `UnitGraph` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_UnitGraphNs` → `UnitGraphNs` / `pure-namespace` / naming=`rename` / pattern=`-`
@@ -580,7 +580,7 @@
 - `CleanupPlanner` → `CleanupPlanner` / `keep-row` / naming=`ok` / pattern=`-`
 - `LowerSession` → `LowerSession` / `keep-instance` / naming=`ok` / pattern=`-`
 
-## `selfhost/ct-ast/lir/LModule.h.ct`
+## `selfhost/ct-ast/lir/LModule.type.ct`
 
 - `LModule` → `LModule` / `host-instance` / naming=`ok` / pattern=`-`
 - `LModulePlan` → `LModulePlan` / `keep-instance` / naming=`ok` / pattern=`-`
@@ -630,7 +630,7 @@
 - `ct_LwEntryNs1` → `LwEntryNs1` / `pure-namespace` / naming=`rename` / pattern=`-`
 - `ct_LwEntryNs2` → `LwEntryNs2` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/lir/LowerExpr.h.ct`
+## `selfhost/ct-ast/lir/LowerExpr.type.ct`
 
 - `LowerExpr` → `LowerExpr` / `keep-row` / naming=`ok` / pattern=`-`
 - `LowerSession` → `LowerSession` / `keep-instance` / naming=`ok` / pattern=`-`
@@ -659,12 +659,12 @@
 - `ct_param_own` → `ParamOwn` / `keep-row` / naming=`rename` / pattern=`-`
 - `ct_param_table` → `ParamTable` / `keep-row` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/lir/LowerStmt.h.ct`
+## `selfhost/ct-ast/lir/LowerStmt.type.ct`
 
 - `LowerSession` → `LowerSession` / `keep-instance` / naming=`ok` / pattern=`-`
 - `LowerStmt` → `LowerStmt` / `keep-row` / naming=`ok` / pattern=`-`
 
-## `selfhost/ct-ast/lir/LowerTypes.h.ct`
+## `selfhost/ct-ast/lir/LowerTypes.type.ct`
 
 - `LowerSession` → `LowerSession` / `keep-instance` / naming=`ok` / pattern=`-`
 - `LowerTypes` → `LowerTypes` / `keep-row` / naming=`ok` / pattern=`-`
@@ -691,7 +691,7 @@
 - `PkgIndex` → `PkgIndex` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_IndexModelNs` → `IndexModelNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/pkg/PkgInstall.h.ct`
+## `selfhost/ct-ast/pkg/PkgInstall.type.ct`
 
 - `PkgInstall` → `PkgInstall` / `keep-instance` / naming=`ok` / pattern=`-`
 - `ct_Cache` → `Cache` / `keep-row` / naming=`rename` / pattern=`-`
@@ -714,7 +714,7 @@
 - `ct_PkgMetaIndexNs` → `PkgMetaIndexNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 - `ct_PkgMetaNs` → `PkgMetaNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/pkg/PkgStore.h.ct`
+## `selfhost/ct-ast/pkg/PkgStore.type.ct`
 
 - `PkgStore` → `PkgStore` / `keep-row` / naming=`ok` / pattern=`-`
 - `Sha256` → `Sha256` / `keep-row` / naming=`ok` / pattern=`-`
@@ -953,7 +953,7 @@
 - `ct_TypeInstNs` → `TypeInstNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 - `ct_TypeTextNs` → `TypeTextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/tir/TBuilder.h.ct`
+## `selfhost/ct-ast/tir/TBuilder.type.ct`
 
 - `BuildContext` → `BuildContext` / `keep-row` / naming=`ok` / pattern=`-`
 - `TBuilder` → `TBuilder` / `keep-instance` / naming=`ok` / pattern=`-`

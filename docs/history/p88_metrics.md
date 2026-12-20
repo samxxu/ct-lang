@@ -913,7 +913,7 @@
   以实测 191171 重 pin（同本条 D-23 口径：以双编译器实测为准）。
 
 - **SH-194 棘轮对账复测（2026-12-16）**：发射 C = **191151**（baseline 与 patched
-  双编译器实测一致，证明与 SH-177/`pkg/PkgStore.h.ct` 改动无关；初始行
+  双编译器实测一致，证明与 SH-177/`pkg/PkgStore.type.ct` 改动无关；初始行
   `emitted_after=191152` 与 HEAD 差 1 字节，属早期记录口径，此后链尾未随
   v1.7.17/18 各 fix 同步）。按 D-8「基线以官方口径实测重 pin」条款，**以本次
   双编译器实测 191151 为准重 pin**；链尾注记为权威口径，初始行仅存历史。
@@ -948,7 +948,7 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   每个 `git` 行无条件校验 store 树摘要、对 `dir` 行按 `--locked` 校验实际
   本地树（默认构建需 `--allow-dev-override`）；`pkg/PkgLock.type.ct` 的
   `pkg_verify_lock` 增加 `actual` 模式（`ct verify` 跟随 build 的 `-I`）；
-  `pkg/PkgInstall.h.ct` 的 build 提示在锁含 `dir` 行时带 opt-in；发射 C
+  `pkg/PkgInstall.type.ct` 的 build 提示在锁含 `dir` 行时带 opt-in；发射 C
   189934 → **190050**（+116）；`Emitter.h.ct` 行数与 76 切片不变，
   `test/cases` 语料不变。
 - **SH-164（v1.7.4）后的 live 校准**：`source/Sh.h.ct` 新增
@@ -1450,7 +1450,7 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   25 goldens、自举两轮与 seed 两轮（90 .c + 92 .h）不变。
 
 - **SH-126 B4 LowerTypes 拆分后的 live 校准**：类型 / 拼写 / 结构查询
-  （43 个 `pub` + 5 个私有）搬入 `backend/lir/LowerTypes.h.ct`，宿主
+  （43 个 `pub` + 5 个私有）搬入 `backend/lir/LowerTypes.type.ct`，宿主
   `Lower.h.ct` 6,809 → 5,749 行，跨单元调用改为命名空间限定。发射 C
   114625 → 114960（+335：新单元的函数体与前向声明；只改编译器自身源码）。
   用户语料 1,254 文件逐字节、25 goldens、自举两轮与 seed 两轮
@@ -1477,7 +1477,7 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
 
 - **SH-126 B4 LowerExpr 拆分后的 live 校准**：表达式半边（kind 分派、
   actual/closure 参数、语句头 hoist 扫描、条件行写入）搬入
-  `backend/lir/LowerExpr.h.ct`。发射 C 115572 → 115981（+409：新单元函数体；
+  `backend/lir/LowerExpr.type.ct`。发射 C 115572 → 115981（+409：新单元函数体；
   只改编译器自身源码）。用户语料 1,254 文件逐字节、25 goldens、自举两轮与
   seed 两轮（93 .c + 95 .h）不变；`Emitter.h.ct` 仍 1610，切片清单仍 76。
 
@@ -1488,7 +1488,7 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   （93 .c + 95 .h）不变；`Emitter.h.ct` 仍 1610，切片清单仍 76。
 
 - **SH-126 B4 LowerStmt 拆分后的 live 校准**：语句分派、17 个语句片、块
-  helper、语句头 hoist 与 match arm 块搬入 `backend/lir/LowerStmt.h.ct`；
+  helper、语句头 hoist 与 match arm 块搬入 `backend/lir/LowerStmt.type.ct`；
   Lower 五单元（Session / Types / CleanupPlanner / Expr / Stmt）到齐，
   宿主 `Lower.h.ct` 2,848 行。发射 C 116085 → 116484（+399：新单元函数体；
   只改编译器自身源码）。用户语料 1,254 文件逐字节、25 goldens、自举两轮与

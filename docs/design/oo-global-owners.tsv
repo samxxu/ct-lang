@@ -13,7 +13,7 @@ g_body	selfhost/ct-ast/grammar/Parser.h.ct	242	1	ParseBody	type-spec host
 g_body_hook	selfhost/ct-ast/emit/EmitWriters.h.ct	968	1	EmitWriterNs	wide-set (SH-208 DG-05, fn-pointer)
 g_brace	selfhost/ct-ast/grammar/Stmt.h.ct	252	1	StmtBrace	type-spec host
 g_build	selfhost/ct-ast/build/Module.h.ct	347	1	Module	type-spec host
-g_cache	selfhost/ct-ast/build/Cache.h.ct	268	1	Cache	type-spec value
+g_cache	selfhost/ct-ast/build/Cache.type.ct	268	1	Cache	type-spec value
 g_call	selfhost/ct-ast/emit/EmitWriters.h.ct	528	1	Emitter	type-spec host
 g_calltail	selfhost/ct-ast/emit/EmitWriters.h.ct	529	1	Emitter	type-spec host
 g_cc	selfhost/ct-ast/build/Module.h.ct	345	1	Module	type-spec host
@@ -26,10 +26,10 @@ g_closure	selfhost/ct-ast/emit/EmitWriters.h.ct	537	1	Emitter	type-spec host
 g_cond	selfhost/ct-ast/emit/EmitWriters.h.ct	522	1	Emitter	type-spec host
 g_control	selfhost/ct-ast/emit/EmitWriters.h.ct	533	1	Emitter	type-spec host
 g_conv	selfhost/ct-ast/grammar/Expr.h.ct	353	1	ExprConvert	type-spec host
-g_ct_PkgShaNsRec	selfhost/ct-ast/pkg/PkgStore.h.ct	447	1	PkgShaNsRec	manual (S5.5 REV R3)
-g_ct_PkgStoreNsRec	selfhost/ct-ast/pkg/PkgStore.h.ct	571	1	PkgStoreNsRec	manual (S5.5 REV R3)
+g_ct_PkgShaNsRec	selfhost/ct-ast/pkg/PkgStore.type.ct	447	1	PkgShaNsRec	manual (S5.5 REV R3)
+g_ct_PkgStoreNsRec	selfhost/ct-ast/pkg/PkgStore.type.ct	571	1	PkgStoreNsRec	manual (S5.5 REV R3)
 g_ct_TypeInitRewriteNs	selfhost/ct-ast/semantics/TypeInitRewrite.h.ct	46	1	TypeInitRewriteNs	manual (S5.5 REV R3)
-g_ct_UnitGraphNsRec	selfhost/ct-ast/build/UnitGraph.h.ct	88	1	UnitGraphNsRec	manual (S5.5 REV R3)
+g_ct_UnitGraphNsRec	selfhost/ct-ast/build/UnitGraph.type.ct	88	1	UnitGraphNsRec	manual (S5.5 REV R3)
 g_ct_cname_buf	selfhost/ct-ast/grammar/ParseUnit.h.ct	95	1	PuCfg	manual (S5.5 REV R3)
 g_ct_cname_len	selfhost/ct-ast/grammar/ParseUnit.h.ct	96	1	PuCfg	manual (S5.5 REV R3)
 g_ct_cnames	selfhost/ct-ast/grammar/ParseUnit.h.ct	93	1	PuCfg	manual (S5.5 REV R3)
@@ -59,7 +59,7 @@ g_extra	selfhost/ct-ast/semantics/ParseEntry.h.ct	346	1	PeEntry	type-spec type_w
 g_finish	selfhost/ct-ast/build/Module.h.ct	349	1	Module	type-spec host
 g_func	selfhost/ct-ast/emit/EmitWriters.h.ct	532	1	Emitter	type-spec host
 g_gen	selfhost/ct-ast/grammar/Parser.h.ct	239	1	ParseGeneric	type-spec host
-g_hexd	selfhost/ct-ast/pkg/PkgStore.h.ct	55	1	PkgShaNs	type-spec type_with_static
+g_hexd	selfhost/ct-ast/pkg/PkgStore.type.ct	55	1	PkgShaNs	type-spec type_with_static
 g_hoist	selfhost/ct-ast/emit/EmitWriters.h.ct	521	1	Emitter	type-spec host
 g_icap	selfhost/ct-ast/source/Intern.h.ct	93	1	Intern	type-spec type_with_static
 g_icount	selfhost/ct-ast/source/Intern.h.ct	94	1	Intern	type-spec type_with_static
@@ -73,15 +73,15 @@ g_iset	selfhost/ct-ast/source/Intern.h.ct	91	1	Intern	type-spec type_with_static
 g_layout	selfhost/ct-ast/build/Module.h.ct	343	1	Module	type-spec host
 g_leak	selfhost/ct-ast/semantics/ParseEntry.h.ct	343	1	PeEntry	type-spec type_with_static
 g_lexer	selfhost/ct-ast/lex/Lexer.h.ct	257	1	Lexer	type-spec type_with_static
-g_lir	selfhost/ct-ast/lir/LModule.h.ct	343	1	LModule	type-spec host
+g_lir	selfhost/ct-ast/lir/LModule.type.ct	343	1	LModule	type-spec host
 g_load	selfhost/ct-ast/build/Module.h.ct	348	1	Module	type-spec host
 g_lver1_state	selfhost/ct-ast/lir/LirExpect.type.ct	41	1	LverNs1	manual (S5.5 REV R3)
 g_lver2_view	selfhost/ct-ast/lir/LirExpect.type.ct	47	1	LverNs2	manual (S5.5 REV R3)
 g_lw_cleanup_ops	selfhost/ct-ast/lir/CleanupPlanner.type.ct	74	1	LwcleanupopsNs	wide-set (SH-208 DG-05)
 g_lw_proto	selfhost/ct-ast/lir/Lower.h.ct	339	1	LowerSession	type-spec session
-g_lw_step	selfhost/ct-ast/lir/LowerExpr.h.ct	642	1	LwstepNs	wide-set (SH-208 DG-05)
-g_lw_stmt_step	selfhost/ct-ast/lir/LowerStmt.h.ct	437	1	LwstmtstepNs	wide-set (SH-208 DG-05)
-g_lw_types_step	selfhost/ct-ast/lir/LowerTypes.h.ct	967	1	LwtypesstepNs	wide-set (SH-208 DG-05)
+g_lw_step	selfhost/ct-ast/lir/LowerExpr.type.ct	642	1	LwstepNs	wide-set (SH-208 DG-05)
+g_lw_stmt_step	selfhost/ct-ast/lir/LowerStmt.type.ct	437	1	LwstmtstepNs	wide-set (SH-208 DG-05)
+g_lw_types_step	selfhost/ct-ast/lir/LowerTypes.type.ct	967	1	LwtypesstepNs	wide-set (SH-208 DG-05)
 g_lwhost1_state	selfhost/ct-ast/lir/Lower.h.ct	311	1	LwHostNs1	manual (S5.5 REV R3)
 g_lwhost2_view	selfhost/ct-ast/lir/Lower.h.ct	317	1	LwHostNs2	manual (S5.5 REV R3)
 g_mapbuild	selfhost/ct-ast/grammar/MapBuild.h.ct	1201	1	MapBuild	type-spec session
@@ -132,10 +132,10 @@ g_structdef_template	selfhost/ct-ast/symbols/Symbols.h.ct	1008	1	AdtTable	type-s
 g_structtmpl_template	selfhost/ct-ast/symbols/Symbols.h.ct	1009	1	TmplReg	type-spec session
 g_support	selfhost/ct-ast/grammar/ParseSupport.h.ct	235	2	Emitter	type-spec host
 g_symbols_template	selfhost/ct-ast/symbols/Symbols.h.ct	1492	1	Symbols	type-spec host
-g_tb	selfhost/ct-ast/tir/TBuilder.h.ct	3033	1	TBuilder	type-spec host
+g_tb	selfhost/ct-ast/tir/TBuilder.type.ct	3033	1	TBuilder	type-spec host
 g_ti	selfhost/ct-ast/semantics/TypeInfer.h.ct	106	1	TypeInferHost	type-spec host
 g_tir	selfhost/ct-ast/tir/TModule.type.ct	252	1	TModule	type-spec host
-g_tirentry	selfhost/ct-ast/tir/TBuilder.h.ct	3039	1	TBuilder	type-spec host
+g_tirentry	selfhost/ct-ast/tir/TBuilder.type.ct	3039	1	TBuilder	type-spec host
 g_tmpl	selfhost/ct-ast/grammar/Expr.h.ct	352	1	ExprTemplate	type-spec host
 g_tmpl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1493	1	Symbols	type-spec host
 g_tr	selfhost/ct-ast/grammar/Parser.h.ct	238	1	ParseTrait	type-spec host

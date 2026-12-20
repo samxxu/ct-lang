@@ -1,12 +1,12 @@
 # DDR — lir LwStmtStep 批 4
 
 > SH-179 / S7-02 拆分执行批 4（沿用批 2/3 的 `lwstep-trait-host` 形态）；
-> selfhost/ct-ast/lir/LowerStmt.h.ct，1 项。
+> selfhost/ct-ast/lir/LowerStmt.type.ct，1 项。
 
 ## LwStmtStep
 
 类型：LwStmtStep
-文件：selfhost/ct-ast/lir/LowerStmt.h.ct
+文件：selfhost/ct-ast/lir/LowerStmt.type.ct
 分类：host
 责任：承载原 `impl LwStmtRec for LowerSession`（410-1538，**19 个方法**）的全部
 语句派发：`lw_block_finish` / `lw_block_stmt` / `lw_emit_hoists` / `lw_fill_block` /

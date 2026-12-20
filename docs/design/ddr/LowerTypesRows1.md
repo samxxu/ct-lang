@@ -1,13 +1,13 @@
 # DDR — LowerTypes 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/lir/LowerTypes.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/lir/LowerTypes.type.ct，17 项。
 
 ## LowerTypes
 
 类型：LowerTypes
-文件：selfhost/ct-ast/lir/LowerTypes.h.ct
+文件：selfhost/ct-ast/lir/LowerTypes.type.ct
 分类：row
-责任：LowerTypes 是 selfhost/ct-ast/lir/LowerTypes.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：LowerTypes 是 selfhost/ct-ast/lir/LowerTypes.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 LowerSession 提供。
 生命周期：无运行时状态，随进程/编译期。
@@ -25,9 +25,9 @@ C 名映射：LowerTypes -> LowerTypes。
 ## LwTypesNs1
 
 类型：LwTypesNs1
-文件：selfhost/ct-ast/lir/LowerTypes.h.ct
+文件：selfhost/ct-ast/lir/LowerTypes.type.ct
 分类：namespace
-责任：LwTypesNs1 是 selfhost/ct-ast/lir/LowerTypes.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：LwTypesNs1 是 selfhost/ct-ast/lir/LowerTypes.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -45,9 +45,9 @@ C 名映射：LwTypesNs1 -> LwTypesNs1。
 ## LwTypesNs2
 
 类型：LwTypesNs2
-文件：selfhost/ct-ast/lir/LowerTypes.h.ct
+文件：selfhost/ct-ast/lir/LowerTypes.type.ct
 分类：namespace
-责任：LwTypesNs2 是 selfhost/ct-ast/lir/LowerTypes.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：LwTypesNs2 是 selfhost/ct-ast/lir/LowerTypes.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -65,9 +65,9 @@ C 名映射：LwTypesNs2 -> LwTypesNs2。
 ## ct_lw_container_prefix
 
 类型：ct_lw_container_prefix
-文件：selfhost/ct-ast/lir/LowerTypes.h.ct
+文件：selfhost/ct-ast/lir/LowerTypes.type.ct
 分类：row
-责任：LwContainerPrefix 位于 selfhost/ct-ast/lir/LowerTypes.h.ct；字段：const char *prefix。
+责任：LwContainerPrefix 位于 selfhost/ct-ast/lir/LowerTypes.type.ct；字段：const char *prefix。
 不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话/行按入口或池管理。
@@ -85,9 +85,9 @@ C 名映射：ct_lw_container_prefix -> ct_lw_container_prefix。
 ## ct_lw_own_type
 
 类型：ct_lw_own_type
-文件：selfhost/ct-ast/lir/LowerTypes.h.ct
+文件：selfhost/ct-ast/lir/LowerTypes.type.ct
 分类：row
-责任：LwOwnType 位于 selfhost/ct-ast/lir/LowerTypes.h.ct；字段：const char *type, const char *prefix。
+责任：LwOwnType 位于 selfhost/ct-ast/lir/LowerTypes.type.ct；字段：const char *type, const char *prefix。
 不变量：2 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话/行按入口或池管理。

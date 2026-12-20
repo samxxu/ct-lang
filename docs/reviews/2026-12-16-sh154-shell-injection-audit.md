@@ -15,7 +15,7 @@
 | 3 | `build/Module.h.ct:3725` | `ar rcsD <archive>` | `archive` 经 `ct_cmd_token` | 同上 |
 | 4 | `build/Module.h.ct:3754` | 同上 + `2>/dev/null` | 同上（只在已转义的整行后追加**固定**后缀） | 同上 |
 | 5 | `build/Module.h.ct:4661` | `CcCommand::cc_compose` 组装的完整 cc 行 | `--cflags`/`--ldflags` 等 | `ModuleBoundaryNs::ct_cmd_flags`：按空白分词、逐 token 单引号；**含元字符的 token 直接拒绝（-2）** |
-| 6 | `pkg/PkgInstall.h.ct:257` | `rm -rf <cache>` | 包缓存目录路径 | `PkgGitNs::pkgo_sh_quote` |
+| 6 | `pkg/PkgInstall.type.ct:257` | `rm -rf <cache>` | 包缓存目录路径 | `PkgGitNs::pkgo_sh_quote` |
 | 7 | `pkg/PkgGit.type.ct:353` | `git ... <rest>` | `rest` 来自各调用方已转义的 `git ...` 行 | 调用方逐一核对（见 §2） |
 | 8 | `pkg/PkgGit.type.ct:234/310` | `git --version`、`command -v timeout` | **无插值**（字面量） | n/a |
 

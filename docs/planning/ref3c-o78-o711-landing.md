@@ -61,7 +61,7 @@
 | unit | 旧 | 新 | 宿主（方法数） |
 | --- | ---: | ---: | --- |
 | `pkg/PkgMeta.type.ct` | 23 | 0 | `ct_PkgMetaNs` 12 + `ct_PkgMetaIndexNs` 11 |
-| `pkg/PkgStore.h.ct` | 22 | 0 | `ct_PkgShaNs` 11 + `ct_PkgStoreNs` 11（+2 个递归对象） |
+| `pkg/PkgStore.type.ct` | 22 | 0 | `ct_PkgShaNs` 11 + `ct_PkgStoreNs` 11（+2 个递归对象） |
 | `pkg/Pkg.h.ct` | 17 | 0 | `ct_PkgCommandNs` 10 + 7 free（5 `ffi` + 2 `entry`） |
 | `pkg/PkgText.h.ct` | 15 | 0 | `ct_PkgTextNs` 5 + `ct_PkgTextBufNs` 7 + 3 变参 `ffi` |
 | `pkg/PkgLock.type.ct` | 12 | 0 | `ct_PkgLockNs` 12 |
@@ -90,7 +90,7 @@
 | `ast/NodeRef.type.ct` | 3 | 0 | `ct_NodeRefNs` 3 |
 | `cli/Driver.h.ct` | 3 | 0 | 2 `ffi` + 1 `callback`（无方法） |
 | `main.ct` | 3 | 0 | `MainNs` 2（私有）+ `main` `entry` |
-| `build/UnitGraph.h.ct` | 2 | 0 | `ct_UnitGraphNs` 2；`unitgraph_cache_order` 递归走 trait |
+| `build/UnitGraph.type.ct` | 2 | 0 | `ct_UnitGraphNs` 2；`unitgraph_cache_order` 递归走 trait |
 | `build/CcCommand.type.ct` | 1 | 0 | `ct_CcCommandNs` 1 |
 | `lex/Lexer.type.ct` | 1 | 0 | `ct_LexerNs` 1 |
 

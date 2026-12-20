@@ -105,13 +105,13 @@ EXPECT = {
                                   "LockBuffer", "RecBuffer"], []),
     "PkgMeta.type.ct": (META_FUNCS, ["PkgMeta", "DepList", "IndexRow"],
                      ["PkgText", "PkgIndex"]),
-    "PkgStore.h.ct": (STORE_FUNCS, ["PkgStore", "Sha256", "ShaPaths"],
+    "PkgStore.type.ct": (STORE_FUNCS, ["PkgStore", "Sha256", "ShaPaths"],
                       ["PkgText", "PkgMeta"]),
     "PkgLock.type.ct": (LOCK_FUNCS, ["PkgLock", "LockRow", "LockParsedRow"],
                      ["PkgText", "PkgMeta", "PkgStore"]),
     "PkgGit.type.ct": (GIT_FUNCS, ["PkgGit"],
                     ["PkgText", "PkgMeta", "PkgStore"]),
-    "PkgInstall.h.ct": (INSTALL_FUNCS,
+    "PkgInstall.type.ct": (INSTALL_FUNCS,
                         ["PkgInstall", "PkgCache", "Fetched",
                          "GitFetcher", "InstallPlanner"],
                         ["PkgText", "PkgMeta", "PkgStore", "PkgLock", "PkgMigrateOps",
@@ -231,8 +231,8 @@ def check(root):
             errs.append("installer method %s: a free pkgo_%s definition came back" % (name, name))
         if re.search(r"\bg_pkg\.%s\s*\(" % re.escape(name), joined):
             errs.append("a body calls the installer method %s through g_pkg" % name)
-    if not re.search(r"(?m)^impl\s+PkgInstallOps\s+for\s+PkgInstall\s*\{", texts.get("PkgInstall.h.ct", "")):
-        errs.append("PkgInstall.h.ct has no `impl PkgInstallOps for PkgInstall`")
+    if not re.search(r"(?m)^impl\s+PkgInstallOps\s+for\s+PkgInstall\s*\{", texts.get("PkgInstall.type.ct", "")):
+        errs.append("PkgInstall.type.ct has no `impl PkgInstallOps for PkgInstall`")
 
     # --- component placement ---
     for unit, (funcs, types, allowed) in EXPECT.items():
@@ -277,7 +277,7 @@ def check(root):
 
     # --- S10 (first slice): `seen` is a Vec, not a pointer/capacity triple;
     # REF-3 O1 M3 moved it from PkgText to InstallPlanner. ---
-    itext = texts.get("PkgInstall.h.ct", "")
+    itext = texts.get("PkgInstall.type.ct", "")
     if not re.search(r"struct\s+InstallPlanner\s*\{(?:[^}]*\n)*?\s*Vec<(?:const )?char\s*\*>\s+seen\s*;", itext, re.S):
         errs.append("S10: InstallPlanner must declare `Vec<char *> seen;`")
     ptext = texts.get("PkgText.h.ct", "")
@@ -287,7 +287,7 @@ def check(root):
     for bad in (r"char\s*\*\*\s*seen\s*;", r"\bseencap\b", r"\bnseen\b"):
         if re.search(r"(?m)^\s*%s" % bad, pcode) or re.search(bad, pcode):
             errs.append("S10: PkgText still has a hand-written `seen` field (%s)" % bad)
-    for unit in ("PkgLock.type.ct", "PkgInstall.h.ct", "PkgText.h.ct"):
+    for unit in ("PkgLock.type.ct", "PkgInstall.type.ct", "PkgText.h.ct"):
         code = inv_blank(texts.get(unit, ""))
         for bad in (r"\bnseen\b", r"\bseencap\b"):
             if re.search(bad, code):
@@ -319,7 +319,7 @@ def make_tree(root):
     open(os.path.join(base, HOST_UNIT), "w", encoding="utf-8").write("\n".join(host) + "\n")
 
     for unit, (funcs, types, allowed) in EXPECT.items():
-        if unit == "PkgInstall.h.ct":
+        if unit == "PkgInstall.type.ct":
             out = ["namespace pkg;"]
             out += ["import pkg::%s;" % d for d in allowed]
             out += ["import pkg::PkgIndex;"]
@@ -377,7 +377,7 @@ def selftest():
              lambda: write(HOST_UNIT, files[HOST_UNIT] +
                            "static int probe(struct Pkg *self) { return self->lock_reserve(); }\n")),
             ("a dropped method",
-             lambda: write("PkgInstall.h.ct", files["PkgInstall.h.ct"].replace(
+             lambda: write("PkgInstall.type.ct", files["PkgInstall.type.ct"].replace(
                  "    int get_git(void) { return 0; }\n", ""))),
             ("a missing component unit",
              lambda: os.unlink(os.path.join(base, "PkgMeta.type.ct"))),
@@ -388,15 +388,15 @@ def selftest():
              lambda: write("PkgText.h.ct", "import pkg::PkgMeta;\n" +
                            files["PkgText.h.ct"])),
             ("a hand-written seen triple",
-             lambda: write("PkgInstall.h.ct",
-                           files["PkgInstall.h.ct"].replace(
+             lambda: write("PkgInstall.type.ct",
+                           files["PkgInstall.type.ct"].replace(
                                "Vec<char *> seen;",
                                "char **seen; int seencap; int nseen;"))),
             ("a static g_pkg shadow",
              lambda: write(HOST_UNIT, files[HOST_UNIT] +
                            "static struct Pkg g_pkg;\n")),
             ("a reinstated installer free function",
-             lambda: write("PkgInstall.h.ct", files["PkgInstall.h.ct"] +
+             lambda: write("PkgInstall.type.ct", files["PkgInstall.type.ct"] +
                            "int pkgo_get_git(struct Pkg *self) { return 0; }\n")),
         ]
         for label, mutate in cases:

@@ -58,7 +58,7 @@ import source::Pos;
 #define N_MCALL             30
 #define N_VAR               10
 
-/* LIR mirrors of backend/lir/LModule.h.ct; test/ir/run.sh compares them. */
+/* LIR mirrors of backend/lir/LModule.type.ct; test/ir/run.sh compares them. */
 #define LE_NAME              4
 #define LS_DECL              1
 #define LS_DEFER_RUN         5

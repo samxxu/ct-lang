@@ -36,7 +36,7 @@ UNIT_PATH = {
     "PkgLock": "pkg/PkgLock.type.ct",
     "PkgText": "pkg/PkgText.h.ct",
     "Pkg": "pkg/Pkg.h.ct",
-    "PkgStore": "pkg/PkgStore.h.ct",
+    "PkgStore": "pkg/PkgStore.type.ct",
     "PkgMeta": "pkg/PkgMeta.type.ct",
 }
 

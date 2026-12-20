@@ -18,7 +18,7 @@
 | --- | --- | --- | --- |
 | F-01 | P1 | 尺寸门禁是“点名式”棘轮，只锁 5 个函数与 5 组前缀；101 个 >120 行函数不在门禁内，树内最大函数 909 行反而无约束 | [fn_size.py](../../tools/fn_size.py#L43-L61)、§2.2 |
 | F-02 | P1 | `Driver::run` 835 行，把子命令分派、运行期初始化、单文件编译、输出收尾串成一个函数；`Module::build_main` 的 32 行阶段法是现成正例 | [Driver.h.ct](../../selfhost/ct-ast/cli/Driver.h.ct#L420-L1254)、[Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct#L1159-L1165) |
-| F-03 | P1 | `lw_expr_body` 909 行、305 个决策点，是 `TExprKind` 的巨型 `match`；可按 kind 切片，模式与发射器的 `em_*` 完全一致 | [LowerExpr.h.ct](../../selfhost/ct-ast/lir/LowerExpr.h.ct#L528-L1436) |
+| F-03 | P1 | `lw_expr_body` 909 行、305 个决策点，是 `TExprKind` 的巨型 `match`；可按 kind 切片，模式与发射器的 `em_*` 完全一致 | [LowerExpr.h.ct](../../selfhost/ct-ast/lir/LowerExpr.type.ct#L528-L1436) |
 | F-04 | P1 | `Lower.h.ct` 仍留 `lw_pw_expr`（647）/`lw_pw_stmt`（541），与已拆出的 `LowerExpr`/`LowerStmt` 单元职责重叠 | [Lower.h.ct](../../selfhost/ct-ast/lir/Lower.h.ct) |
 | F-05 | P1 | `SymbolOps` 70、`SupportOps` 66、`ModuleOps` 57 个方法，均混合 4–6 类职责；`MAX_METHODS=64` 现在只是初始容量，不再构成硬顶 | §4.1、§4.3 |
 | F-06 | P1 | `parse_decl_node` 563 + `parse_expr_stmt_node` 405 行，声明文法仍压在语句单元；拆分时必须保留 LANG-45 的结构化聚合通道 | [Stmt.h.ct](../../selfhost/ct-ast/grammar/Stmt.h.ct#L2729-L3291) |
@@ -93,17 +93,17 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 5 | [Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.type.ct) | 4,841 | 变量/作用域、函数、类型、struct/trait、ADT、布局 owner、入口门面 | **拆（P1）** | `SymbolVars`（var/scope/closure）、`SymbolFuncs`、`SymbolTypes`、`SymbolStructs`（struct/trait/ADT）、`SymbolLayout`（LANG-51） |
 | 6 | [Stmt.h.ct](../../selfhost/ct-ast/grammar/Stmt.h.ct) | 3,788 | 块/控制流、声明、表达式语句、聚合初始化、delete/own 扫描 | **拆（P1）** | `StmtDecl`（`parse_decl_node`/聚合）、`StmtFlow`（`ps_return`/`parse_block`/`parse_expr_stmt_node`）、`StmtCore` 保留宿主与 `parse_stmt` |
 | 7 | [Lower.h.ct](../../selfhost/ct-ast/lir/Lower.h.ct) | 3,096 | 降低会话、函数入口、`lw_pw_expr`/`lw_pw_stmt`、cleanup | **拆（P1）** | 把 `lw_pw_expr` 迁入 `LowerExpr`、`lw_pw_stmt` 迁入 `LowerStmt`；`Lower` 只留 session/函数/cleanup |
-| 8 | [TBuilder.h.ct](../../selfhost/ct-ast/tir/TBuilder.h.ct) | 2,827 | AST→TIR、表达式/语句/类型/子节点 | **拆（P2）** | `TBuildExpr`、`TBuildStmt`、`TBuildType`、`TBuildChildren` |
+| 8 | [TBuilder.h.ct](../../selfhost/ct-ast/tir/TBuilder.type.ct) | 2,827 | AST→TIR、表达式/语句/类型/子节点 | **拆（P2）** | `TBuildExpr`、`TBuildStmt`、`TBuildType`、`TBuildChildren` |
 | 9 | [StmtMatch.h.ct](../../selfhost/ct-ast/grammar/StmtMatch.h.ct) | 2,269 | match 语句/表达式、模式原子、绑定提交 | **拆（P2）** | `MatchPattern`（`pat_parse_*`）、`MatchParse`（`parse_match*`）、`MatchBind` |
 | 10 | [RuntimeAmalgam.h.ct](../../selfhost/ct-ast/build/AmalgamWriter.h.ct) | 2,268 | 把逐单元 C 拼成 `--emit-c` 产物 | **不拆（P3）** | 单一职责；只可抽“文件清单/片段拼接”纯函数 |
 | 11 | [EmitShell.h.ct](../../selfhost/ct-ast/emit/ShellWriter.h.ct) | 2,221 | unit 体/头、实例与 ADT glue、布局校验 | **拆（P2）** | `ShellUnitBody`、`ShellHeader`、`ShellGlue`、`ShellLayoutCheck`；LANG-51 区段单独成单元 |
 | 12 | [DeclWriter.h.ct](../../selfhost/ct-ast/emit/DeclWriter.h.ct) | 2,162 | 全局/trait/vtable/impl/Drop/实例壳/声明切片 | **拆（P2）** | `DeclTraits`（vtable）、`DeclImpls`（`emit_impls`）、`DeclGlobals`、`DeclMaps`、`DeclInstanceShell` |
 | 13 | [OwnershipPlanner.h.ct](../../selfhost/ct-ast/semantics/OwnershipPlanner.h.ct) | 1,900 | 所有权状态、赋值/声明/返回判定 | **拆（P2）** | `OwnState`、`OwnAssign`、`OwnDecl`、`OwnRelease` |
-| 14 | [LowerStmt.h.ct](../../selfhost/ct-ast/lir/LowerStmt.h.ct) | 1,668 | 语句派发、块、per-kind 切片、hoist | **缓拆（P3）** | 已按 SH-126 拆过；只把 `lw_stmt_decl`/`lw_stmt_ret` 再切片 |
-| 15 | [PkgInstall.h.ct](../../selfhost/ct-ast/pkg/PkgInstall.h.ct) | 1,627 | 安装主流程、拉取、记录、迁移 | **拆（P2）** | `PkgInstallMain`、`PkgFetch`、`PkgRecord`、`PkgMigrate` |
+| 14 | [LowerStmt.h.ct](../../selfhost/ct-ast/lir/LowerStmt.type.ct) | 1,668 | 语句派发、块、per-kind 切片、hoist | **缓拆（P3）** | 已按 SH-126 拆过；只把 `lw_stmt_decl`/`lw_stmt_ret` 再切片 |
+| 15 | [PkgInstall.h.ct](../../selfhost/ct-ast/pkg/PkgInstall.type.ct) | 1,627 | 安装主流程、拉取、记录、迁移 | **拆（P2）** | `PkgInstallMain`、`PkgFetch`、`PkgRecord`、`PkgMigrate` |
 | 16 | [Emitter.h.ct](../../selfhost/ct-ast/emit/Emitter.h.ct) | 1,622 | 发射器入口与绑定、共享状态 | **不拆（P3）** | 共享基座；拆散会增加跨单元状态传递 |
 | 17 | [ParseSupport.h.ct](../../selfhost/ct-ast/grammar/ParseSupport.h.ct) | 1,584 | 游标原语、符号/类型/内存门面、错误恢复 | **拆（P1/P2）** | `CursorOps`、`SymbolFacade`、`TypeFacade`、`MemFacade`；优先做“自由函数入口”而非继续加 vptr |
-| 18 | [LowerExpr.h.ct](../../selfhost/ct-ast/lir/LowerExpr.h.ct) | 1,482 | 表达式降低、实参/闭包、hoist 扫描 | **拆（P1）** | 把 909 行 `lw_expr_body` 按 `TK_*` 切片，文件本身可保留为派发 + 切片集合 |
+| 18 | [LowerExpr.h.ct](../../selfhost/ct-ast/lir/LowerExpr.type.ct) | 1,482 | 表达式降低、实参/闭包、hoist 扫描 | **拆（P1）** | 把 909 行 `lw_expr_body` 按 `TK_*` 切片，文件本身可保留为派发 + 切片集合 |
 | 19 | [ExprTypeParse.h.ct](../../selfhost/ct-ast/grammar/ExprTypeParse.h.ct) | 1,294 | 类型拼写读取、泛型、函数指针 | **拆（P2）** | `TypeAtom`、`TypeGeneric`、`TypeFunctor`；`parse_type` 612 行先按阶段早退 |
 | 20 | [Driver.h.ct](../../selfhost/ct-ast/cli/Driver.h.ct) | 1,279 | 编译模式 CLI 与单文件流水线 | **拆（P1）** | `DriverCompile`、`DriverCheck`、`DriverOutput`；`run` 按阶段拆，参照 `build_main` |
 
@@ -154,7 +154,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 | 行数 | 决策 | 文件:行 | 函数 | 可提取的子步骤 |
 | ---: | ---: | --- | --- | --- |
-| 909 | 305 | [LowerExpr.h.ct:528-1436](../../selfhost/ct-ast/lir/LowerExpr.h.ct#L528-L1436) | `lw_expr_body` | 入口的 into/hoist 早退已分离；主体是 `match (TExprKind)`，按 `TK_*` 抽 `lw_expr_*` 切片，派发只保留 kind 读取 |
+| 909 | 305 | [LowerExpr.h.ct:528-1436](../../selfhost/ct-ast/lir/LowerExpr.type.ct#L528-L1436) | `lw_expr_body` | 入口的 into/hoist 早退已分离；主体是 `match (TExprKind)`，按 `TK_*` 抽 `lw_expr_*` 切片，派发只保留 kind 读取 |
 | 835 | 200 | [Driver.h.ct:420-1254](../../selfhost/ct-ast/cli/Driver.h.ct#L420-L1254) | `run` | ① 选项预扫描 3 轮；② `build` 分派；③ `compile`/`check` 分派；④ 运行期初始化（层加载、输入读取、别名扫描）；⑤ 发射与收尾。按 ①–⑤ 抽 `drv_*`，与 `build_main` 同构 |
 | 660 | 238 | [EmitExpr.h.ct:1946-2605](../../selfhost/ct-ast/emit/EmitWriters.h.ct) | `em_expr_mcall` | `aux == 5` 静态 map、`aux == 12` 绑定点转换、`aux == 6` 内置层、`aux == 7/8` 类型参数、`aux == 9/10` 实例固有方法、`aux == 11` 静态固有方法、其余 trait 派发；每类抽 `em_mcall_*` |
 | 647 | 240 | [Lower.h.ct:1488-2134](../../selfhost/ct-ast/lir/Lower.h.ct) | `lw_pw_expr` | 已是 `switch (e->kind)` 的 30+ 个 `LE_*` 分支；按 kind 抽切片并整体迁入 `LowerExpr` |
@@ -177,9 +177,9 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 361 | 134 | [MapBuild.h.ct:765-1125](../../selfhost/ct-ast/grammar/MapBuild.h.ct#L765-L1125) | `parse` | ① `binding`/`trait` 头；② host 形态（instance/namespace/type）；③ 配方循环；④ 槽完整性校验 |
 | 310 | 53 | [Diag.h.ct:656-965](../../selfhost/ct-ast/diag/Diag.h.ct#L656-L965) | `emit` | 文本通道、JSON 通道、leak/cycle 升级三分；抽 `diag_emit_text` / `diag_emit_json` |
 | 302 | 89 | [StmtMatch.h.ct:1541-1842](../../selfhost/ct-ast/grammar/StmtMatch.h.ct#L1541-L1842) | `parse_match` | 语句 match 头、臂循环、绑定提交；与 `parse_match_expr` 共享臂解析后可合并 |
-| 296 | 113 | [LowerStmt.h.ct:491-786](../../selfhost/ct-ast/lir/LowerStmt.h.ct#L491-L786) | `lw_stmt_decl` | 声明 kind、初始化器、cleanup 登记三分 |
+| 296 | 113 | [LowerStmt.h.ct:491-786](../../selfhost/ct-ast/lir/LowerStmt.type.ct#L491-L786) | `lw_stmt_decl` | 声明 kind、初始化器、cleanup 登记三分 |
 | 295 | 121 | [Parser.h.ct:1041-1335](../../selfhost/ct-ast/grammar/Parser.h.ct#L1041-L1335) | `top_decl` | 按顶层声明种类分派，已有 `struct_def_ahead`/`type_alias_ahead` 可复用 |
-| 293 | 101 | [TBuilder.h.ct:1825-2117](../../selfhost/ct-ast/tir/TBuilder.h.ct#L1825-L2117) | `tb_stmt` | 按语句 kind 切片，与 `tb_expr` 同构 |
+| 293 | 101 | [TBuilder.h.ct:1825-2117](../../selfhost/ct-ast/tir/TBuilder.type.ct#L1825-L2117) | `tb_stmt` | 按语句 kind 切片，与 `tb_expr` 同构 |
 | 286 | 86 | [Expr.h.ct:4408-4693](../../selfhost/ct-ast/grammar/Expr.h.ct#L4408-L4693) | `pp_qual` | `A::B::method` 的限定名分段；抽 `pp_qual_seg` |
 | 271 | 79 | [StmtLoop.h.ct:412-682](../../selfhost/ct-ast/grammar/StmtLoop.h.ct#L412-L682) | `parse_foreach` | 头/源/绑定/体四段 |
 | 263 | 89 | [Expr.h.ct:2069-2331](../../selfhost/ct-ast/grammar/Expr.h.ct#L2069-L2331) | `template_expand` | 模板段扫描、替换、拼接三段 |
@@ -205,7 +205,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 155 | 90 | 0.58 | [ExprTypes.h.ct:320-474](../../selfhost/ct-ast/grammar/ExprTypes.h.ct#L320-L474) | `chk_brace_init` | 聚合初始化类型检查，按字段形态拆 |
 | 257 | 140 | 0.54 | [Lexer.h.ct:216-472](../../selfhost/ct-ast/lex/Lexer.type.ct#L216-L472) | `next` | 字符分支密，但内聚；只抽字面量扫描 |
 | 195 | 101 | 0.52 | [Parser.h.ct:1625-1819](../../selfhost/ct-ast/grammar/Parser.h.ct#L1625-L1819) | `tmpl_raw_scan` | 模板原文扫描，抽“跳过嵌套” |
-| 197 | 99 | 0.50 | [PkgInstall.h.ct:1201-1397](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L1201-L1397) | `pkgo_install_main` | 安装主流程，阶段化 |
+| 197 | 99 | 0.50 | [PkgInstall.h.ct:1201-1397](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L1201-L1397) | `pkgo_install_main` | 安装主流程，阶段化 |
 
 **判断**：`MapBuild::check_call` / `check_static_call` 是最值得先处理的高复杂度函数——它们短到不会触发任何尺寸门禁，但每行分支密度最高。
 
@@ -396,7 +396,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 | # | 行数 | 决策点 | 文件:行 | 函数 |
 |---:|---:|---:|---|---|
-| 1 | 909 | 305 | `backend/lir/LowerExpr.h.ct:528-1436` | `lw_expr_body` |
+| 1 | 909 | 305 | `backend/lir/LowerExpr.type.ct:528-1436` | `lw_expr_body` |
 | 2 | 835 | 200 | `tool/driver/Driver.h.ct:420-1254` | `run` |
 | 3 | 660 | 238 | `backend/emit/EmitWriters.h.ct:1946-2605` | `em_expr_mcall` |
 | 4 | 647 | 240 | `backend/lir/Lower.h.ct:1488-2134` | `lw_pw_expr` |
@@ -419,38 +419,38 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 21 | 361 | 134 | `frontend/parse/MapBuild.h.ct:765-1125` | `parse` |
 | 22 | 310 | 53 | `tool/diag/Diag.h.ct:656-965` | `emit` |
 | 23 | 302 | 89 | `frontend/parse/StmtMatch.h.ct:1541-1842` | `parse_match` |
-| 24 | 296 | 113 | `backend/lir/LowerStmt.h.ct:491-786` | `lw_stmt_decl` |
+| 24 | 296 | 113 | `backend/lir/LowerStmt.type.ct:491-786` | `lw_stmt_decl` |
 | 25 | 295 | 121 | `frontend/parse/Parser.h.ct:1041-1335` | `top_decl` |
-| 26 | 293 | 101 | `backend/tir/TBuilder.h.ct:1825-2117` | `tb_stmt` |
+| 26 | 293 | 101 | `backend/tir/TBuilder.type.ct:1825-2117` | `tb_stmt` |
 | 27 | 286 | 86 | `frontend/parse/Expr.h.ct:4408-4693` | `pp_qual` |
 | 28 | 271 | 79 | `frontend/parse/StmtLoop.h.ct:412-682` | `parse_foreach` |
 | 29 | 263 | 89 | `frontend/parse/Expr.h.ct:2069-2331` | `template_expand` |
 | 30 | 257 | 140 | `frontend/lex/Lexer.type.ct:216-472` | `next` |
 | 31 | 252 | 79 | `frontend/parse/Expr.h.ct:4858-5109` | `pp_call` |
 | 32 | 249 | 112 | `frontend/parse/Stmt.h.ct:1868-2116` | `ps_return` |
-| 33 | 244 | 72 | `backend/tir/TBuilder.h.ct:1334-1577` | `tb_expr` |
+| 33 | 244 | 72 | `backend/tir/TBuilder.type.ct:1334-1577` | `tb_expr` |
 | 34 | 240 | 73 | `frontend/parse/Parser.h.ct:3479-3718` | `parse_record_def` |
-| 35 | 230 | 65 | `tool/pkg/PkgInstall.h.ct:1398-1627` | `pkg_migrate` |
+| 35 | 230 | 65 | `tool/pkg/PkgInstall.type.ct:1398-1627` | `pkg_migrate` |
 | 36 | 229 | 58 | `tool/driver/Driver.h.ct:190-418` | `load_builtin` |
 | 37 | 225 | 74 | `frontend/parse/Expr.h.ct:3003-3227` | `parse_unary` |
-| 38 | 224 | 88 | `tool/pkg/PkgInstall.h.ct:915-1138` | `pkgo_install` |
+| 38 | 224 | 88 | `tool/pkg/PkgInstall.type.ct:915-1138` | `pkgo_install` |
 | 39 | 223 | 139 | `frontend/parse/Expr.h.ct:5111-5333` | `pp_name_value` |
 | 40 | 218 | 58 | `frontend/parse/Expr.h.ct:6404-6621` | `pf_call_inherent` |
 | 41 | 216 | 63 | `backend/emit/EmitShell.h.ct:951-1166` | `emit_unit_body` |
 | 42 | 216 | 62 | `build/Module.h.ct:5032-5247` | `br_lib` |
-| 43 | 214 | 105 | `backend/tir/TBuilder.h.ct:623-836` | `tb_type_of` |
+| 43 | 214 | 105 | `backend/tir/TBuilder.type.ct:623-836` | `tb_type_of` |
 | 44 | 208 | 43 | `tool/pkg/Pkg.h.ct:208-415` | `pkg_index_verify` |
 | 45 | 206 | 16 | `backend/emit/EmitWriters.h.ct:450-655` | `emit_expr` |
 | 46 | 204 | 70 | `frontend/parse/Parser.h.ct:4167-4370` | `parse_typedef` |
 | 47 | 203 | 56 | `backend/emit/EmitHeader.h.ct:387-589` | `write_map` |
-| 48 | 197 | 99 | `tool/pkg/PkgInstall.h.ct:1201-1397` | `pkgo_install_main` |
+| 48 | 197 | 99 | `tool/pkg/PkgInstall.type.ct:1201-1397` | `pkgo_install_main` |
 | 49 | 197 | 60 | `backend/emit/EmitWriters.h.ct:4584-4780` | `em_node_ret` |
 | 50 | 197 | 43 | `frontend/parse/Stmt.h.ct:1442-1638` | `parse_block` |
 | 51 | 196 | 59 | `backend/emit/Emitter.h.ct:950-1145` | `emit_program` |
 | 52 | 195 | 101 | `frontend/parse/Parser.h.ct:1625-1819` | `tmpl_raw_scan` |
 | 53 | 194 | 61 | `frontend/parse/ExprTypeParse.h.ct:1077-1270` | `parse_inst_type` |
 | 54 | 192 | 74 | `frontend/parse/Expr.h.ct:2471-2662` | `parse_expr_inner` |
-| 55 | 188 | 71 | `backend/lir/LowerStmt.h.ct:926-1113` | `lw_stmt_ret` |
+| 55 | 188 | 71 | `backend/lir/LowerStmt.type.ct:926-1113` | `lw_stmt_ret` |
 | 56 | 185 | 57 | `frontend/parse/Expr.h.ct:6698-6882` | `pf_call_static` |
 | 57 | 182 | 112 | `frontend/parse/MapBuild.h.ct:185-366` | `check_static_call` |
 | 58 | 181 | 94 | `backend/emit/EmitInit.h.ct:151-331` | `sb_rewrite_init` |
@@ -475,7 +475,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 77 | 152 | 47 | `build/Module.h.ct:1997-2148` | `ct_map_plan_build` |
 | 78 | 150 | 66 | `frontend/parse/Expr.h.ct:5563-5712` | `pf_subscript` |
 | 79 | 150 | 39 | `frontend/parse/ExprAdtCtor.h.ct:96-245` | `parse_adt_ctor` |
-| 80 | 150 | 33 | `tool/pkg/PkgInstall.h.ct:765-914` | `pkgo_get` |
+| 80 | 150 | 33 | `tool/pkg/PkgInstall.type.ct:765-914` | `pkgo_get` |
 | 81 | 147 | 71 | `semantics/OwnershipPlanner.h.ct:676-822` | `sb_assign` |
 | 82 | 142 | 37 | `frontend/parse/Stmt.h.ct:257-398` | `parse_struct_agg_init` |
 | 83 | 141 | 54 | `frontend/parse/Parser.h.ct:3297-3437` | `parse_field_def` |
@@ -486,19 +486,19 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 88 | 135 | 55 | `frontend/parse/ExprStaticType.h.ct:627-761` | `tok_is_type_name` |
 | 89 | 134 | 36 | `build/Module.h.ct:5524-5657` | `br_amalgam` |
 | 90 | 133 | 59 | `backend/emit/EmitWriters.h.ct:1697-1829` | `em_expr_call` |
-| 91 | 132 | 72 | `backend/lir/LowerExpr.h.ct:180-311` | `lw_hoist_scan_body` |
+| 91 | 132 | 72 | `backend/lir/LowerExpr.type.ct:180-311` | `lw_hoist_scan_body` |
 | 92 | 131 | 24 | `backend/emit/EmitWriters.h.ct:2923-3053` | `em_expr_try` |
 | 93 | 131 | 12 | `frontend/type/TypeInfer.h.ct:244-374` | `tc_expr_ctype` |
 | 94 | 130 | 51 | `backend/emit/EmitHeader.h.ct:591-720` | `write_abi_header` |
 | 95 | 129 | 45 | `build/Module.h.ct:4052-4180` | `lib_scan` |
 | 96 | 128 | 64 | `frontend/parse/Stmt.h.ct:1640-1767` | `parse_stmt` |
 | 97 | 126 | 50 | `frontend/parse/ExprTraitInst.h.ct:153-278` | `parse_trait_inst_type` |
-| 98 | 125 | 43 | `backend/tir/TBuilder.h.ct:1208-1332` | `tb_expr_children` |
+| 98 | 125 | 43 | `backend/tir/TBuilder.type.ct:1208-1332` | `tb_expr_children` |
 | 99 | 125 | 34 | `frontend/parse/ExprNewObject.h.ct:165-289` | `parse_new_expr` |
 | 100 | 125 | 32 | `backend/emit/EmitWriters.h.ct:4233-4357` | `em_node_func` |
 | 101 | 125 | 30 | `backend/emit/EmitWriters.h.ct:5568-5692` | `match_bind_text` |
 | 102 | 124 | 36 | `tool/pkg/PkgLock.type.ct:150-273` | `pkg_verify_lock` |
-| 103 | 124 | 29 | `tool/pkg/PkgInstall.h.ct:537-660` | `pkgo_get_one` |
+| 103 | 124 | 29 | `tool/pkg/PkgInstall.type.ct:537-660` | `pkgo_get_one` |
 | 104 | 122 | 45 | `backend/emit/EmitShell.h.ct:1997-2118` | `header_layout_check` |
 | 105 | 122 | 31 | `tool/pkg/PkgLock.type.ct:337-458` | `pkg_update_v2` |
 | 106 | 121 | 33 | `build/Module.h.ct:3108-3228` | `find_builtin` |

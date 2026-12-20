@@ -20,10 +20,10 @@ Emitter D4–D6 拆分（D1–D3 是 S1a-1 的搬移，S1b 只在其后读 Emitt
 | 单元 | 主类型 | 职责 | 对应阶段 |
 | --- | --- | --- | --- |
 | `backend/tir/TModule.type.ct` | `struct TModule` | 模块级表：unit / decl / type / instance / graph | S1b S1 |
-| `backend/tir/TBuilder.h.ct` | `struct TBuilder` | AST → TIR：类型判定、解析目标、实例闭包、所有权动作 | S1b S1 |
+| `backend/tir/TBuilder.type.ct` | `struct TBuilder` | AST → TIR：类型判定、解析目标、实例闭包、所有权动作 | S1b S1 |
 | `backend/tir/TGraph.h.ct` | `struct TGraph` | 语义依赖图、判活、环检测 | S1b S3（S8 已落） |
 | `backend/lir/Lower.h.ct` | `struct Lower` | TIR → LIR：基本块、临时、清理语句、布局 | S1b S2 |
-| `backend/lir/LModule.h.ct` | `struct LModule` | 发射所需元数据：拼写、布局、头文件、ABI、map | S1b S2 |
+| `backend/lir/LModule.type.ct` | `struct LModule` | 发射所需元数据：拼写、布局、头文件、ABI、map | S1b S2 |
 | `backend/verify/Verifier.h.ct` | `struct Verifier` | V1–V10 检查点，**打开输出文件之前**运行 | S1b S1（V1–V4）/ S2（V5–V8）/ S3（V9–V10） |
 
 `Emitter` 在 S4 之后只剩打印；S1–S3 期间新旧两条路径并存（§7）。

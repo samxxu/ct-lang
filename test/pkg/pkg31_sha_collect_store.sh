@@ -27,7 +27,7 @@ bad() { fail=$((fail + 1)); echo "FAIL pkg31: $1" >&2; }
 # the walker following symlinks (stat) while the digest pass used lstat, plus
 # silently skipping a dangling link. Both halves are pinned here, and the
 # exclusion's SCOPE is pinned so it cannot drift.
-src="$root/selfhost/ct-ast/pkg/PkgStore.h.ct"
+src="$root/selfhost/ct-ast/pkg/PkgStore.type.ct"
 walk=$(awk '/int sha_collect_rec\(/,/^}$/' "$src")
 
 if printf '%s\n' "$walk" | grep -qE '(^|[^l])stat\(full, &st\)'; then

@@ -25,9 +25,9 @@ C 名映射：AmalgamWriterTextNs -> AmalgamWriterTextNs。
 ## BlockBuilder
 
 类型：BlockBuilder
-文件：selfhost/ct-ast/tir/TBuilder.h.ct
+文件：selfhost/ct-ast/tir/TBuilder.type.ct
 分类：session
-责任：BlockBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TbState *st, struct StmtBuilder *stmts。
+责任：BlockBuilder 位于 selfhost/ct-ast/tir/TBuilder.type.ct；字段：struct TbState *st, struct StmtBuilder *stmts。
 不变量：2 个字段由 TBuilder 方法写；外部只读。
 状态归属：TBuilder。
 生命周期：随 TBuilder；会话/行按入口或池管理。
@@ -125,9 +125,9 @@ C 名映射：DiagWarn -> DiagWarn。
 ## ExprBuilder
 
 类型：ExprBuilder
-文件：selfhost/ct-ast/tir/TBuilder.h.ct
+文件：selfhost/ct-ast/tir/TBuilder.type.ct
 分类：value
-责任：ExprBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TbState * st, struct TypeBuilder * types, struct StmtBuilder * stmts。
+责任：ExprBuilder 位于 selfhost/ct-ast/tir/TBuilder.type.ct；字段：struct TbState * st, struct TypeBuilder * types, struct StmtBuilder * stmts。
 不变量：3 个字段由 ExprBuilder 方法写；外部只读。
 状态归属：ExprBuilder。
 生命周期：随 ExprBuilder；会话/行按入口或池管理。

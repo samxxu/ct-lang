@@ -45,7 +45,7 @@ SCOPES = {
     "tbuilder": {
         "dir": TIR_DIR,
         "units": {
-            "TBuilder.h.ct": ("TBuilder", []),
+            "TBuilder.type.ct": ("TBuilder", []),
         },
         "owner": {},
         "s10": None,
@@ -54,11 +54,11 @@ SCOPES = {
         "dir": MODULE_DIR,
         "units": {
             "Module.h.ct": ("Module", ["UnitGraph"]),
-            "UnitGraph.h.ct": ("UnitGraph", []),
+            "UnitGraph.type.ct": ("UnitGraph", []),
         },
         "owner": {
-            "unitgraph_reaches": "UnitGraph.h.ct",
-            "unitgraph_cache_order": "UnitGraph.h.ct",
+            "unitgraph_reaches": "UnitGraph.type.ct",
+            "unitgraph_cache_order": "UnitGraph.type.ct",
         },
         "s10": None,
     },
@@ -188,7 +188,7 @@ def function_defs(root, scope):
 def tbuilder_s10(texts):
     """TBuilder's collaborator bundle is a field, injected in tb_build."""
     errs = []
-    tb = texts.get("TBuilder.h.ct", "")
+    tb = texts.get("TBuilder.type.ct", "")
     code = blank(tb)
     if not re.search(r"(?m)^pub struct\s+BuildContext\s*\{", code):
         errs.append("TBuilder must declare `pub struct BuildContext`")
@@ -362,11 +362,11 @@ def check(root):
 def selftest():
     fails = []
     real = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    tb_path = os.path.join(real, TIR_DIR, "TBuilder.h.ct")
+    tb_path = os.path.join(real, TIR_DIR, "TBuilder.type.ct")
     if not os.path.isfile(tb_path):
         print("b3_layout: selftest skipped until TBuilder exists", file=sys.stderr)
         return 0
-    if tbuilder_s10({"TBuilder.h.ct": read(tb_path)}):
+    if tbuilder_s10({"TBuilder.type.ct": read(tb_path)}):
         print("b3_layout: selftest skipped until the BuildContext slice lands",
               file=sys.stderr)
         return 0
@@ -392,7 +392,7 @@ def selftest():
 
     def mutate(root, kind):
         if kind == "missing_unit":
-            os.unlink(os.path.join(root, MODULE_DIR, "UnitGraph.h.ct"))
+            os.unlink(os.path.join(root, MODULE_DIR, "UnitGraph.type.ct"))
             return
         if kind == "host_readd":
             with open(os.path.join(root, MODULE_DIR, "Module.h.ct"), "a",
@@ -401,7 +401,7 @@ def selftest():
                          "{\n    (void)g; (void)a; (void)b;\n    return 0;\n}\n")
             return
         if kind == "reverse_import":
-            with open(os.path.join(root, MODULE_DIR, "UnitGraph.h.ct"), "a",
+            with open(os.path.join(root, MODULE_DIR, "UnitGraph.type.ct"), "a",
                       encoding="utf-8") as fh:
                 fh.write("\nimport program::Module;\n")
             return
@@ -440,7 +440,7 @@ def selftest():
                 fh.write('\nstatic int probe_cc(char **cmd, int *cmdcap)\n'
                          '{\n    return ct_cmd_token(&cmd, &cmdcap, "cc");\n}\n')
             return
-        path = os.path.join(root, TIR_DIR, "TBuilder.h.ct")
+        path = os.path.join(root, TIR_DIR, "TBuilder.type.ct")
         code = read(path)
         if kind == "no_context":
             code = code.replace("pub struct BuildContext {", "/* removed */\nstruct Removed {")

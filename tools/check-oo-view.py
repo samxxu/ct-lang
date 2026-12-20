@@ -457,7 +457,7 @@ def write_tree(root, tmodule, builder):
     tir = root / "selfhost" / "ct-ast" / "tir"
     tir.mkdir(parents=True, exist_ok=True)
     (tir / "TModule.type.ct").write_text(tmodule)
-    (tir / "TBuilder.h.ct").write_text(builder)
+    (tir / "TBuilder.type.ct").write_text(builder)
 
 
 def selftest():

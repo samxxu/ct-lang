@@ -1,7 +1,7 @@
 // esp32_blinky.ct — CT→ESP32 闪灯（单文件，compile 模式 --c-boundary=allow）
 //
 // 入口契约完全遵照 C 标准：入口函数名就是 main，CT 发射器对 main 逐字保留、
-// 不加前缀、不改签名（LowerExpr.h.ct lw_export_c_name：main 与 ct_ 前缀名透传）。
+// 不加前缀、不改签名（LowerExpr.type.ct lw_export_c_name：main 与 ct_ 前缀名透传）。
 // C freestanding 的启动层（装栈 stub + 链接脚本）由标准 C 工具链提供，CT 不参与。
 //
 // 分层：

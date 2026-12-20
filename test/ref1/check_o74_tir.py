@@ -164,8 +164,8 @@ UNITS_PATH = {
     "TModule": "tir/TModule.type.ct",
     "TGraph": "tir/TGraph.h.ct",
     "Verifier": "tir/Verifier.type.ct",
-    "TBuilder": "tir/TBuilder.h.ct",
-    "LModule": "lir/LModule.h.ct",
+    "TBuilder": "tir/TBuilder.type.ct",
+    "LModule": "lir/LModule.type.ct",
 }
 ALL = ["TModule", "LModule", "TGraph", "Verifier", "TBuilder"]
 # Owners that predate this batch and are allowed to keep methods in the unit.
@@ -250,7 +250,7 @@ def main():
                 errors.append("%s: companion %s carries no method"
                               % (rel, owner))
     if "TBuilder" in LANDED:
-        u = scanned.get("selfhost/ct-ast/tir/TBuilder.h.ct")
+        u = scanned.get("selfhost/ct-ast/tir/TBuilder.type.ct")
         n = sum(1 for f in u["functions"]
                 if f["kind"] == "method" and f.get("owner") == "TBuilder")
         if n != 14:

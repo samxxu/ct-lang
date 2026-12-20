@@ -1,13 +1,13 @@
 # DDR — LModule 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/lir/LModule.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/lir/LModule.type.ct，17 项。
 
 ## LmodBase
 
 类型：LmodBase
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：namespace
-责任：LmodBase 是 selfhost/ct-ast/lir/LModule.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：LmodBase 是 selfhost/ct-ast/lir/LModule.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -25,9 +25,9 @@ C 名映射：LmodBase -> LmodBase。
 ## ct_lshellrow
 
 类型：ct_lshellrow
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：row
-责任：LShellRow 位于 selfhost/ct-ast/lir/LModule.h.ct；字段：int kind, int unit, int node 等 6 字段。
+责任：LShellRow 位于 selfhost/ct-ast/lir/LModule.type.ct；字段：int kind, int unit, int node 等 6 字段。
 不变量：6 个字段由 LModule 方法写；外部只读。
 状态归属：LModule。
 生命周期：随 LModule；会话/行按入口或池管理。

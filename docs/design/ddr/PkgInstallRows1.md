@@ -1,13 +1,13 @@
 # DDR — PkgInstall 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/pkg/PkgInstall.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/pkg/PkgInstall.type.ct，17 项。
 
 ## PkgInstall
 
 类型：PkgInstall
-文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
+文件：selfhost/ct-ast/pkg/PkgInstall.type.ct
 分类：session
-责任：PkgInstall 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：struct Pkg *arena, struct LockBuffer lock, struct RecBuffer report 等 10 字段。
+责任：PkgInstall 位于 selfhost/ct-ast/pkg/PkgInstall.type.ct；字段：struct Pkg *arena, struct LockBuffer lock, struct RecBuffer report 等 10 字段。
 不变量：10 个字段由 PkgStore 方法写；外部只读。
 状态归属：PkgStore。
 生命周期：随 PkgStore；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：PkgInstall -> PkgInstall。
 ## PkgCache
 
 类型：PkgCache
-文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
+文件：selfhost/ct-ast/pkg/PkgInstall.type.ct
 分类：row
-责任：Cache 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：char *root, int root_cap, char *cache 等 13 字段。
+责任：Cache 位于 selfhost/ct-ast/pkg/PkgInstall.type.ct；字段：char *root, int root_cap, char *cache 等 13 字段。
 不变量：13 个字段由 GitFetcher 方法写；外部只读，计数与容量成对。
 状态归属：GitFetcher。
 生命周期：随 GitFetcher；会话/行按入口或池管理。
@@ -45,9 +45,9 @@ C 名映射：PkgCache -> PkgCache。
 ## Fetched
 
 类型：Fetched
-文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
+文件：selfhost/ct-ast/pkg/PkgInstall.type.ct
 分类：row
-责任：Fetched 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：char *cache, char *commit, const char *tag 等 8 字段。
+责任：Fetched 位于 selfhost/ct-ast/pkg/PkgInstall.type.ct；字段：char *cache, char *commit, const char *tag 等 8 字段。
 不变量：8 个字段由 PkgStore 方法写；外部只读。
 状态归属：PkgStore。
 生命周期：随 PkgStore；会话/行按入口或池管理。
@@ -65,9 +65,9 @@ C 名映射：Fetched -> Fetched。
 ## GitFetcher
 
 类型：GitFetcher
-文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
+文件：selfhost/ct-ast/pkg/PkgInstall.type.ct
 分类：session
-责任：GitFetcher 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：struct Pkg *arena, char *err_path, int err_cap 等 5 字段。
+责任：GitFetcher 位于 selfhost/ct-ast/pkg/PkgInstall.type.ct；字段：struct Pkg *arena, char *err_path, int err_cap 等 5 字段。
 不变量：5 个字段由 GitFetcher 方法写；外部只读，计数与容量成对。
 状态归属：GitFetcher。
 生命周期：随 GitFetcher；会话/行按入口或池管理。
@@ -85,9 +85,9 @@ C 名映射：GitFetcher -> GitFetcher。
 ## InstallPlanner
 
 类型：InstallPlanner
-文件：selfhost/ct-ast/pkg/PkgInstall.h.ct
+文件：selfhost/ct-ast/pkg/PkgInstall.type.ct
 分类：session
-责任：InstallPlanner 位于 selfhost/ct-ast/pkg/PkgInstall.h.ct；字段：struct Pkg * arena, Vec<char *> seen, char * index 等 5 字段。
+责任：InstallPlanner 位于 selfhost/ct-ast/pkg/PkgInstall.type.ct；字段：struct Pkg * arena, Vec<char *> seen, char * index 等 5 字段。
 不变量：5 个字段由 InstallPlanner 方法写；外部只读。
 状态归属：InstallPlanner。
 生命周期：随 InstallPlanner；会话/行按入口或池管理。

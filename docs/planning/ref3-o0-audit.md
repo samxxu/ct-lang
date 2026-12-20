@@ -82,7 +82,7 @@ PY
 | 4 | `selfhost/ct-ast/symbols/Symbols.type.ct` | 4996 | ● |
 | 5 | `selfhost/ct-ast/build/Module.h.ct` | 4050 | ● |
 | 6 | `selfhost/ct-ast/grammar/Stmt.h.ct` | 3964 | ● |
-| 7 | `selfhost/ct-ast/tir/TBuilder.h.ct` | 2883 | ● |
+| 7 | `selfhost/ct-ast/tir/TBuilder.type.ct` | 2883 | ● |
 | 8 | `selfhost/ct-ast/build/RuntimeAmalgam.h.ct` | 2536 | ● |
 | 9 | `selfhost/ct-ast/emit/LirPrint.h.ct` | 2477 | ● |
 | 10 | `selfhost/ct-ast/grammar/StmtMatch.h.ct` | 2392 | ● |
@@ -91,21 +91,21 @@ PY
 | 13 | `selfhost/ct-ast/grammar/ParseSupport.h.ct` | 2235 | ● |
 | 14 | `selfhost/ct-ast/emit/EmitDecl.h.ct` | 2231 | ● |
 | 15 | `selfhost/ct-ast/semantics/OwnershipPlanner.h.ct` | 2014 | ● |
-| 16 | `selfhost/ct-ast/lir/LowerStmt.h.ct` | 1681 |  |
+| 16 | `selfhost/ct-ast/lir/LowerStmt.type.ct` | 1681 |  |
 | 17 | `selfhost/ct-ast/emit/Emitter.h.ct` | 1654 |  |
-| 18 | `selfhost/ct-ast/lir/LowerExpr.h.ct` | 1641 |  |
-| 19 | `selfhost/ct-ast/pkg/PkgInstall.h.ct` | 1620 |  |
+| 18 | `selfhost/ct-ast/lir/LowerExpr.type.ct` | 1641 |  |
+| 19 | `selfhost/ct-ast/pkg/PkgInstall.type.ct` | 1620 |  |
 | 20 | `selfhost/ct-ast/cli/Driver.h.ct` | 1469 |  |
 | 21 | `selfhost/ct-ast/grammar/ExprTypeParse.h.ct` | 1387 |  |
 | 22 | `selfhost/ct-ast/pkg/Pkg.h.ct` | 1297 |  |
 | 23 | `selfhost/ct-ast/grammar/ExprStaticType.h.ct` | 1278 |  |
 | 24 | `selfhost/ct-ast/diag/Diag.h.ct` | 1263 |  |
-| 25 | `selfhost/ct-ast/lir/LowerTypes.h.ct` | 1259 |  |
+| 25 | `selfhost/ct-ast/lir/LowerTypes.type.ct` | 1259 |  |
 | 26 | `selfhost/ct-ast/semantics/TypeInfer.h.ct` | 1258 |  |
 | 27 | `selfhost/ct-ast/lir/Lower.h.ct` | 1243 |  |
 | 28 | `selfhost/ct-ast/grammar/ExprTypes.h.ct` | 1202 |  |
 | 29 | `selfhost/ct-ast/grammar/MapBuild.h.ct` | 1189 |  |
-| 30 | `selfhost/ct-ast/lir/LModule.h.ct` | 1106 |  |
+| 30 | `selfhost/ct-ast/lir/LModule.type.ct` | 1106 |  |
 | 31 | `selfhost/ct-ast/tir/TModule.type.ct` | 1056 |  |
 
 > 计数口径：`R2` 数的是**单个 `impl` 块的跨度**（块内方法数另列）；`R4` 的 `g_*` 是文件级变量（含 `g_*_template` 与常量表），不是函数名。`R3` 的“自由函数”= 顶层 `brace` 且不在 `impl` 内的函数，与 `tools/p85_inventory.py:find_functions` 的 `kind=="free"` 同口径。
@@ -142,8 +142,8 @@ PY
 | `sb_` | 100 | 5 | `selfhost/ct-ast/emit/EmitDecl.h.ct:2077` |
 | `parse_` | 89 | 6 | `selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:122` |
 | `em_` | 87 | 2 | `selfhost/ct-ast/emit/EmitDecl.h.ct:1249` |
-| `tb_` | 58 | 1 | `selfhost/ct-ast/tir/TBuilder.h.ct:373` |
-| `lmod_` | 56 | 1 | `selfhost/ct-ast/lir/LModule.h.ct:395` |
+| `tb_` | 58 | 1 | `selfhost/ct-ast/tir/TBuilder.type.ct:373` |
+| `lmod_` | 56 | 1 | `selfhost/ct-ast/lir/LModule.type.ct:395` |
 | `ts_` | 52 | 1 | `selfhost/ct-ast/lex/TokenStream.type.ct:173` |
 | `sem_` | 47 | 1 | `selfhost/ct-ast/semantics/ParseEntry.h.ct:36` |
 | `pkgo_` | 44 | 6 | `selfhost/ct-ast/pkg/PkgGit.type.ct:38` |
@@ -175,14 +175,14 @@ PY
 | --- | ---: | --- | --- |
 | 单例对象 | 72 | `static struct X g_x;`，对象状态放在文件级 | `ast/Arena.type.ct:294` `g_arena` |
 | 标志/计数 | 17 | `static int g_*`，跨调用记忆 | `emit/EmitWriters.h.ct:1580` `g_oc_bypass_node` |
-| 句柄/指针 | 9 | 外部对象回指 | `emit/EmitShell.h.ct:117` `g_plan`；`lir/LModule.h.ct:352` `g_plan` |
+| 句柄/指针 | 9 | 外部对象回指 | `emit/EmitShell.h.ct:117` `g_plan`；`lir/LModule.type.ct:352` `g_plan` |
 | 常量表 | 14 | `static const ...` 查表，不是可变状态 | `grammar/StdTable.h.ct:40` `g_std_rows` |
 
 按目录：`grammar` 38、`emit` 17、`semantics` 15、`build` 8、`symbols` 8、`lir` 7，其余 7 个目录共 19。
 
 112 处声明对应 109 个名字：`g_own`、`g_plan`、`g_sem` 各出现两次（不同单元，或一处声明一处定义）。
 
-`g_plan` 同时出现在 `emit/EmitShell.h.ct:117`（`pub` 句柄声明）与 `lir/LModule.h.ct:352`（`static` 定义），SH-137 里“`g_plan` 在 `lir/LModule.h.ct`、不在 `EmitShell`”的说法只对定义成立，对声明不成立；B5 的复发面比该条描述的大。
+`g_plan` 同时出现在 `emit/EmitShell.h.ct:117`（`pub` 句柄声明）与 `lir/LModule.type.ct:352`（`static` 定义），SH-137 里“`g_plan` 在 `lir/LModule.type.ct`、不在 `EmitShell`”的说法只对定义成立，对声明不成立；B5 的复发面比该条描述的大。
 
 [112 处 `g_*` 全表](ref3-o0-audit-globals.tsv)：`path`、`line`、`name`、`kind`、`declaration` 五列，按路径排序。
 
@@ -200,7 +200,7 @@ PY
 
 | 函数 | 行数 | 位置 |
 | --- | ---: | --- |
-| `pkgo_fetch_git` | 396 | `selfhost/ct-ast/pkg/PkgInstall.h.ct:47` |
+| `pkgo_fetch_git` | 396 | `selfhost/ct-ast/pkg/PkgInstall.type.ct:47` |
 | `pf_member_call` | 317 | `selfhost/ct-ast/grammar/Expr.h.ct:6033` |
 | `tr_trim_core` | 275 | `selfhost/ct-ast/build/RuntimeAmalgam.h.ct:2006` |
 | `stmt_ps_return` | 249 | `selfhost/ct-ast/grammar/Stmt.h.ct:3428` |

@@ -7,7 +7,7 @@
 # "wired into tools/check.sh" -- but it only grepped for the *string*
 # `libc_ratchet_check` inside check.sh, so the gate could sit outside every
 # chain and nothing noticed. The same shape bit SH-194 when SH-177's fix pushed
-# `PkgStore.h.ct` over its pin: the gate was red for days and no chain ran it.
+# `PkgStore.type.ct` over its pin: the gate was red for days and no chain ran it.
 #
 # The negative here is REAL: it copies `selfhost/check-all.sh`, deletes the
 # wiring line from the copy, and runs the detector against that copy, requiring

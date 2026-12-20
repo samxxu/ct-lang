@@ -23,7 +23,7 @@
 
 ## 2 map / model：行表与 API
 
-`backend/lir/LModule.h.ct` 新增一张与 shell 行分开的表（`LModulePlan.mrows`）：
+`backend/lir/LModule.type.ct` 新增一张与 shell 行分开的表（`LModulePlan.mrows`）：
 
 ```console
 struct LMapRow { int kind; int unit; int parent; int line; int a; int b;

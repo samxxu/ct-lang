@@ -136,12 +136,12 @@ selfhost/ct-ast/grammar/ExprCore.h.ct      <-- 声明在这里，不在本单元
 | `grammar/Parser.h.ct` | 3 | 18 | 20 | 7212 |
 | **`symbols/Symbols.type.ct`** | **1** | **17** | **52** | **4729** |
 | `build/Module.h.ct` | 2 | 10 | 22 | 4728 |
-| `tir/TBuilder.h.ct` | 2 | 10 | 12 | 3098 |
+| `tir/TBuilder.type.ct` | 2 | 10 | 12 | 3098 |
 | `grammar/Stmt.h.ct` | 3 | 10 | 11 | 4396 |
 | `build/AmalgamWriter.h.ct` | 2 | 9 | 26 | 3057 |
 | `emit/DeclWriter.h.ct` | 3 | 6 | 1 | — |
 | `emit/EntryWriter.h.ct` | 3 | 6 | 3 | — |
-| `pkg/PkgInstall.h.ct` | 2 | 5 | 5 | 2061 |
+| `pkg/PkgInstall.type.ct` | 2 | 5 | 5 | 2061 |
 | `emit/LirPrint.h.ct` | 3 | 5 | 8 | 2797 |
 | …另 8 个 | — | 2–4 | — | — |
 
@@ -149,7 +149,7 @@ selfhost/ct-ast/grammar/ExprCore.h.ct      <-- 声明在这里，不在本单元
 
 ## 2.7 真拆一次的结果：同基名并存被拒是**正确行为**（我的判断错了）
 
-按裁定二把 `pkg/PkgStore.h.ct` 的两个 trait 声明拆到 `PkgStore.trait.ct`（同基名）：
+按裁定二把 `pkg/PkgStore.type.ct` 的两个 trait 声明拆到 `PkgStore.trait.ct`（同基名）：
 
 ```console
 $ ct build --emit-c ...

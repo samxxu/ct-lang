@@ -1,12 +1,12 @@
 # DDR — lir LwStep 批 2
 
 > SH-179 / S7-02 拆分执行批 2（battle `lwstep-resolve` 裁定
-> `lwstep-trait-host`）；selfhost/ct-ast/lir/LowerExpr.h.ct，1 项。
+> `lwstep-trait-host`）；selfhost/ct-ast/lir/LowerExpr.type.ct，1 项。
 
 ## LwStep
 
 类型：LwStep
-文件：selfhost/ct-ast/lir/LowerExpr.h.ct
+文件：selfhost/ct-ast/lir/LowerExpr.type.ct
 分类：host
 责任：承载原 `impl LwExprRec for LowerSession` 的 24 个派发方法（含
 `lw_expr` / `lw_expr_body` / `lw_expr_actual` / `lw_expr_kid` 与全部 `lw_eb_*`），

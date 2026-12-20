@@ -835,7 +835,7 @@ def scan_stage3():
     """REF-3 O6 S3: the plan is an object injected into every writer."""
     print("== stage 3: LModulePlan injection ==")
     plan_types = os.path.join(UNIT, "lir", "LModuleTypes.type.ct")
-    plan_host = os.path.join(UNIT, "lir", "LModule.h.ct")
+    plan_host = os.path.join(UNIT, "lir", "LModule.type.ct")
     types = blank(read(plan_types))
     host = blank(read(plan_host))
     if not re.search(r"pub trait LModulePlanOps\s*\{", types):
@@ -848,9 +848,9 @@ def scan_stage3():
     else:
         ok("LModulePlan `use`s LModulePlanOps")
     if not re.search(r"impl LModulePlanOps for LModulePlan\s*\{", host):
-        bad("LModule.h.ct implements LModulePlanOps for LModulePlan")
+        bad("LModule.type.ct implements LModulePlanOps for LModulePlan")
     else:
-        ok("LModule.h.ct implements LModulePlanOps for LModulePlan")
+        ok("LModule.type.ct implements LModulePlanOps for LModulePlan")
 
     # 21 accessors became methods; only the injection getter stays a function.
     getters = re.findall(r"(?m)^pub\s+[^;{}]*?\blmod_plan_(\w+)\s*\(", host)

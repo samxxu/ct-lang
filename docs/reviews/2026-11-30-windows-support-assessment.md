@@ -35,7 +35,7 @@ Windows 不是“改几个路径分隔符”就能支持的项目。当前有三
 
 - [`selfhost/ct-ast/build/Module.h.ct`](../../selfhost/ct-ast/build/Module.h.ct#L22-L23)：`<sys/stat.h>`、`<unistd.h>`；
 - [`ModuleBoundary.h.ct`](../../selfhost/ct-ast/build/ModuleBoundary.type.ct#L12-L13)：同上；
-- [`tool/cache/Cache.h.ct`](../../selfhost/ct-ast/build/Cache.h.ct#L19)：`<sys/stat.h>`；
+- [`tool/cache/Cache.h.ct`](../../selfhost/ct-ast/build/Cache.type.ct#L19)：`<sys/stat.h>`；
 - [`tool/pkg/Pkg.h.ct`](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L40-L40)：`<sys/stat.h>`、`<dirent.h>`、`<unistd.h>`；
 - [`tool/pkg/PkgIndex.type.ct`](../../selfhost/ct-ast/pkg/PkgIndex.type.ct#L12-L13)：`<sys/stat.h>`、`<dirent.h>`。
 

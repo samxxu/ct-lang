@@ -10,7 +10,7 @@ gate would notice; this tool re-derives the placement claim from the tree.
 Enforced (`--check`):
   * every model type has exactly one top-level `struct` definition in
     `selfhost/ct-ast`, and it lives in the types unit;
-  * neither behaviour unit (`TModule.type.ct` / `LModule.h.ct`) defines a model
+  * neither behaviour unit (`TModule.type.ct` / `LModule.type.ct`) defines a model
     type or imports one from itself;
   * no consumer imports a model type from the behaviour unit -- the types unit
     is the only source.
@@ -36,7 +36,7 @@ TIR = "tir"
 LIR = "lir"
 TIR_HOST = TIR + "/TModule.type.ct"
 TIR_TYPES = TIR + "/TModuleTypes.type.ct"
-LIR_HOST = LIR + "/LModule.h.ct"
+LIR_HOST = LIR + "/LModule.type.ct"
 LIR_TYPES = LIR + "/LModuleTypes.type.ct"
 
 TIR_MODEL = [

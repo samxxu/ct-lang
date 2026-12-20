@@ -8,7 +8,7 @@
 | 基线 | 工作树 HEAD `29419e5c0`（v1.3.7 `baa17657c` + O0 排期提交） |
 | 性质 | 设计 + 规格；不改源码、不改版本、不打 tag |
 | 依据 | [O0-a 审计](ref3-o0-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [OO 单元评审](../reviews/2026-12-07-oo-unit-decomposition-review.md) |
-| 范围 | `selfhost/ct-ast/pkg/PkgInstall.h.ct` 的 10 个自由函数；`free_fn_check` 规格 |
+| 范围 | `selfhost/ct-ast/pkg/PkgInstall.type.ct` 的 10 个自由函数；`free_fn_check` 规格 |
 | 非目标 | 不冻结 600 行例外、不评审代码、不启动 O1 |
 
 ## 0 结论
@@ -255,7 +255,7 @@ pub int ct_pkg_get(int argc, char **argv, const char *prog, const char *version)
 
 ```console
 $ python3 tools/gates/free_fn_check.py
-selfhost/ct-ast/pkg/PkgInstall.h.ct:47: free function 'pkgo_fetch_git'; add `ct-free: <category> -- <reason>` or make it a method
+selfhost/ct-ast/pkg/PkgInstall.type.ct:47: free function 'pkgo_fetch_git'; add `ct-free: <category> -- <reason>` or make it a method
 free_fn_check: FAIL (1 violation, 2530 legacy free functions)
 $ echo $?
 1

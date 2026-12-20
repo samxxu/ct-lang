@@ -86,7 +86,7 @@
 | 类型 | 入口 | 位置 |
 | --- | --- | --- |
 | `ast/Arena` | `arena_get` | `Arena.h.ct:294`（v1.4.1 基线行号） |
-| `build/Cache` | `cache_get` | [Cache.h.ct:273](../../selfhost/ct-ast/build/Cache.h.ct#L273) |
+| `build/Cache` | `cache_get` | [Cache.h.ct:273](../../selfhost/ct-ast/build/Cache.type.ct#L273) |
 | `diag/Diag` | `diag_session_new` | [Diag.h.ct:1225](../../selfhost/ct-ast/diag/Diag.h.ct#L1187) |
 | `grammar/Expr` | `expr_get` | [Expr.h.ct:7613](../../selfhost/ct-ast/grammar/Expr.h.ct#L7613) |
 | `emit/Init` | `init_get` | [Init.h.ct:430](../../selfhost/ct-ast/emit/Init.h.ct#L430) |

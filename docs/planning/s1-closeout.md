@@ -85,7 +85,7 @@ B6 一个 facade，不是 6 个。
 
 | 提交（main） | 单提交 rc | 冲突 / 结果 |
 | --- | ---: | --- |
-| `d26402cb7` B6 | 1 | `docs/history/p88_metrics.md`、`selfhost/ct-ast/tir/TBuilder.h.ct` |
+| `d26402cb7` B6 | 1 | `docs/history/p88_metrics.md`、`selfhost/ct-ast/tir/TBuilder.type.ct` |
 | `8a97926ae` S1-03 | 0 | clean；单独回退后 `view_writes=136 legacy=0` |
 | `fe2907f00` S1-03 seed | 1 | `bootstrap/MANIFEST.sha256`、`bootstrap/ct-ast/TModule.c` |
 | `dae1b31cc` S1-04 | 1 | 仅 `docs/planning/oo-task-board.md`（代码/seed 干净） |

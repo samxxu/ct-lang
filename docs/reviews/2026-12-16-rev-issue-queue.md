@@ -58,7 +58,7 @@ $ python3 tools/check-naming.py            # 无参数时只打印帮助
 | SH-179 | 批 1 `78142bfbe`（DEV 记） | `7c1ae4859`、`57c157362`、`39618cbd4`、`d5a88d2ca` | 四批均触 `lir/Lower*.h.ct` + `selfhost/types.tsv` + `lir/module.toml` | 四份 batch 夹具均随批入库 |
 | SH-180 | `7aa8d5932`（只加夹具 30 行） | `0bf40b323`（父=`7aa8d5932`） | `selfhost/types.tsv`、`tools/gates/type-cap-baseline.tsv`、issue 本身 | 是 |
 | SH-213 | `090ae0663`（只加夹具 36 行） | `cd1791753` | `selfhost/ct-ast/grammar/ExprTypes.h.ct` 在列 | 是 |
-| SH-214 | —（随批 4 夹具 `s702_lower_session_batch4.sh` 42 行入库） | `d5a88d2ca` | `lir/LowerStmt.h.ct` 699 行、`lir/LowerSession.type.ct`、`issues/selfhost/sh214-*.md` | 夹具与实现同提交（见 §4.2） |
+| SH-214 | —（随批 4 夹具 `s702_lower_session_batch4.sh` 42 行入库） | `d5a88d2ca` | `lir/LowerStmt.type.ct` 699 行、`lir/LowerSession.type.ct`、`issues/selfhost/sh214-*.md` | 夹具与实现同提交（见 §4.2） |
 
 ## 3 与 DEV 自述的具体对照
 

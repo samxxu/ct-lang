@@ -166,7 +166,7 @@ import grammar::Parser;
 #define TD_IMPL              8
 #define TD_ADT               9
 
-/* LIR mirrors of backend/lir/LModule.h.ct (a macro does not cross a unit;
+/* LIR mirrors of backend/lir/LModule.type.ct (a macro does not cross a unit;
    test/ir/run.sh compares the mirrored values). */
 #define LE_NUM              1
 #define LE_FNUM             2

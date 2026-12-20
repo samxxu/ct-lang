@@ -91,7 +91,7 @@ import emit::Init;
 #define LINC_C_POST     2
 #define LINC_H_PRE      3
 #define LINC_H_POST     4
-/* D-033 / Q-7: spelling row kinds (mirror of backend/lir/LModule.h.ct). */
+/* D-033 / Q-7: spelling row kinds (mirror of backend/lir/LModule.type.ct). */
 #define LSP_ADTDEF   3
 #define LSP_ADTVAR   4
 #define LSP_ADTFIELD 5

@@ -7,7 +7,7 @@ S5 moves the last non-orchestration rows out of `build/Module`:
     `program/BuildCtx.h.ct`; they are held opaquely because `program` is a
     low layer on the module map (it may import only `source`), so nobody
     there may dereference them.  The cache and the built-in layer stay
-    build concerns (`build/Cache.h.ct`, `build/BuiltinLayer.type.ct`);
+    build concerns (`build/Cache.type.ct`, `build/BuiltinLayer.type.ct`);
   * the scratch / path / text adapters become `program/BuildApi.h.ct`;
   * the cycle / layout / `--lib` ABI / drop-visibility bodies and the
     diagnostic constructors need `symbols`/`ast`/`diag`, which `program`
@@ -138,7 +138,7 @@ def main():
     if os.path.isfile(os.path.join(CT, "build", "RunOptions.h.ct")):
         fails.append("build/RunOptions.h.ct still exists (owner moved to "
                      "program)")
-    for name in ("Cache.h.ct", "BuiltinLayer.type.ct"):
+    for name in ("Cache.type.ct", "BuiltinLayer.type.ct"):
         if not os.path.isfile(os.path.join(CT, "build", name)):
             fails.append("build/%s is missing (it is a build concern, not a "
                          "program type)" % name)
@@ -150,7 +150,7 @@ def main():
         toml = read(BUILD_TOML)
         if re.search(r'"RunOptions\.h\.ct"', toml):
             fails.append("build/module.toml still owns RunOptions.h.ct")
-        for name in ("Cache.h.ct", "BuiltinLayer.type.ct"):
+        for name in ("Cache.type.ct", "BuiltinLayer.type.ct"):
             if not re.search(r'"%s"' % re.escape(name), toml):
                 fails.append("build/module.toml does not own %s" % name)
     else:

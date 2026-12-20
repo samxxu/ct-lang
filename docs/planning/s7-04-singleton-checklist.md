@@ -10,7 +10,7 @@
 | # | 单元 | 存储 | 宿主/形态 | 备注 |
 | --- | --- | --- | --- | --- |
 | 1 | ast/Arena.type.ct | `g_arena` | Arena | 节点池，条款点名类 |
-| 2 | build/Cache.h.ct | `g_cache` | Cache | 增量缓存 |
+| 2 | build/Cache.type.ct | `g_cache` | Cache | 增量缓存 |
 | 3 | build/Module.h.ct | `g_module` | Module | S4 转实例批的宿主 |
 | 4 | emit/Init.h.ct | `g_init` | Init | |
 | 5 | grammar/Expr.h.ct | `g_expr` | Expr | |
@@ -25,14 +25,14 @@
 | 14 | grammar/Parser.h.ct | `g_parse` | Parser | S7 子批2 转实例；38 方法容量见 SH-178 |
 | 15 | grammar/Stmt.h.ct | `g_stmt` | Stmt | |
 | 16 | lex/Lexer.type.ct | `g_lexer` | Lexer | |
-| 17 | lir/LModule.h.ct | `g_lir` | LModule | |
+| 17 | lir/LModule.type.ct | `g_lir` | LModule | |
 | 18 | lir/LirExpect.type.ct | `g_lver1_state` | LverNs1 | 条款点名项 |
 | 19 | lir/LirExpect.type.ct | `g_lver2_view` | LverNs2 | 条款点名项 |
 | 20 | lir/Lower.h.ct | `g_lwhost1_state` | LwHostNs1 | 条款点名项 |
 | 21 | lir/Lower.h.ct | `g_lwhost2_view` | LwHostNs2 | 条款点名项 |
 | 22 | semantics/Memory.h.ct | `g_memory` | Memory | |
 | 23 | semantics/OwnershipPlanner.h.ct | `g_own` | OwnHost | S6-03② 合并宿主 |
-| 24 | tir/TBuilder.h.ct | `g_tirentry` | TirEntry | |
+| 24 | tir/TBuilder.type.ct | `g_tirentry` | TirEntry | |
 | 25 | tir/TModule.type.ct | `g_tir` | TModule | S1 收口宿主 |
 
 ## 口径

@@ -5,9 +5,9 @@
 ## PkgStore
 
 类型：PkgStore
-文件：selfhost/ct-ast/pkg/PkgStore.h.ct
+文件：selfhost/ct-ast/pkg/PkgStore.type.ct
 分类：row
-责任：PkgStore 是 selfhost/ct-ast/pkg/PkgStore.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：PkgStore 是 selfhost/ct-ast/pkg/PkgStore.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 PkgStore 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 PkgStore 提供。
 生命周期：无运行时状态，随进程/编译期。
@@ -45,9 +45,9 @@ C 名映射：PkgText -> PkgText。
 ## Sha256
 
 类型：Sha256
-文件：selfhost/ct-ast/pkg/PkgStore.h.ct
+文件：selfhost/ct-ast/pkg/PkgStore.type.ct
 分类：row
-责任：Sha256 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：unsigned int h[8], unsigned int nbuf, unsigned long total 等 4 字段。
+责任：Sha256 位于 selfhost/ct-ast/pkg/PkgStore.type.ct；字段：unsigned int h[8], unsigned int nbuf, unsigned long total 等 4 字段。
 不变量：4 个字段由 caller 方法写；外部只读。
 状态归属：caller。
 生命周期：随 Sha256；会话/行按入口或池管理。
@@ -79,9 +79,9 @@ C 名映射：Sha256 -> Sha256。
 ## ShaPaths
 
 类型：ShaPaths
-文件：selfhost/ct-ast/pkg/PkgStore.h.ct
+文件：selfhost/ct-ast/pkg/PkgStore.type.ct
 分类：row
-责任：ShaPaths 位于 selfhost/ct-ast/pkg/PkgStore.h.ct；字段：char **row, int n, int cap。
+责任：ShaPaths 位于 selfhost/ct-ast/pkg/PkgStore.type.ct；字段：char **row, int n, int cap。
 不变量：3 个字段由 caller 方法写；外部只读，计数与容量成对。
 状态归属：caller。
 生命周期：随 ShaPaths；会话/行按入口或池管理。

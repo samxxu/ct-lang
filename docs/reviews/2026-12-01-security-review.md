@@ -80,7 +80,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 位置 | [`PkgInstall.h.ct:1048-1054`](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L1048-L1054) 只把整串做一个 shell token 引用；[`Module.h.ct:4635`](../../selfhost/ct-ast/build/Module.h.ct) 用 `ct_cmd_raw` 原样拼进 `cc` 行 |
+| 位置 | [`PkgInstall.h.ct:1048-1054`](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L1048-L1054) 只把整串做一个 shell token 引用；[`Module.h.ct:4635`](../../selfhost/ct-ast/build/Module.h.ct) 用 `ct_cmd_raw` 原样拼进 `cc` 行 |
 | 触发 | 恶意包 `ct.pkg` 写 `cflags = -O1 ; touch /tmp/ctsec/w3/pwn_pkg; #`，`ct install` 输出 `ct build --cflags '-O1 ; touch …; #'`，用户照做 |
 | 证据 | `/tmp/ctsec/w3/pwn_pkg` 被创建（0 字节） |
 | 影响 | 恶意包作者控制 `ct.pkg` 即可在消费者机器执行命令；`ct install` 把不可信元数据渲染成可执行命令 |
@@ -113,7 +113,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 严重度 | **S2**（原 S1；前提是能写项目或缓存目录，典型为 CI 缓存投毒、共享工作区） |
-| 位置 | [`Cache.h.ct:156-195`](../../selfhost/ct-ast/build/Cache.h.ct#L156-L195) `hit()` 只比对 key 文本 + 文件存在；[`Module.h.ct:4364`](../../selfhost/ct-ast/build/Module.h.ct#L2595) 命中即跳过重生成 |
+| 位置 | [`Cache.h.ct:156-195`](../../selfhost/ct-ast/build/Cache.type.ct#L156-L195) `hit()` 只比对 key 文本 + 文件存在；[`Module.h.ct:4364`](../../selfhost/ct-ast/build/Module.h.ct#L2595) 命中即跳过重生成 |
 | 触发 | 保留 `.ctcache/hello.c.key`，把 `.ctbuild/hello.c` 改写为 `system("touch …")` |
 | 证据 | `ct build` 未重生成，产物执行后 `/tmp/ctsec/w3/pwn_cache` 被创建 |
 | 影响 | 编译攻击者的 C，源码与产物一致性被破坏；若攻击者已能写源码，本项不增加能力，故不按 S1 计 |
@@ -162,7 +162,7 @@
 
 | ID | 位置 | 推理 | 影响 |
 | --- | --- | --- | --- |
-| SEC-11 | [`PkgStore.h.ct:463-578`](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L463-L578)（`git_url` 原样透传含 `://` 的 spec）、[`PkgInstall.h.ct:159`](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L159)（`git clone`） | 依赖/索引路径不拦前导 `-`；假 git 已证实 argv 出现 `--upload-pack=…`，但未证明 git 实际执行 | 条件性 RCE（端到端未复现） |
+| SEC-11 | [`PkgStore.h.ct:463-578`](../../selfhost/ct-ast/pkg/PkgStore.type.ct#L463-L578)（`git_url` 原样透传含 `://` 的 spec）、[`PkgInstall.h.ct:159`](../../selfhost/ct-ast/pkg/PkgInstall.type.ct#L159)（`git clone`） | 依赖/索引路径不拦前导 `-`；假 git 已证实 argv 出现 `--upload-pack=…`，但未证明 git 实际执行 | 条件性 RCE（端到端未复现） |
 | SEC-S1 | [`Vec.c:260,294,466,500`（SH-130 前的 seed；现并入 `ct_runtime.c`）](../../bootstrap/ct-ast/ct_runtime.c) | `(size_t)(nc * (int)sizeof(v))` 先按 `int` 相乘；容量倍增可整型溢出 | 超大元素/索引时欠分配 |
 | SEC-S2 | [`Module.h.ct:1966`](../../selfhost/ct-ast/build/Module.h.ct#L1966) | `srclen = (int)sz`，>2GB 文件在 32 位 `int` 下转负；仅使 `lex_view_ok` 的断言被跳过 | 调试断言失效（S3，非实质绕过） |
 | SEC-S3 | [`Vec.h.ct:101`](../../lib/core/Vec.h.ct#L101)、[`Vec.h.ct:175-207`](../../lib/core/Vec.h.ct#L175-L207) | `n*sizeof`、`cap*2` 均为 int 运算，无溢出检查 | 欠分配后大块 `memcpy`/`memset` |

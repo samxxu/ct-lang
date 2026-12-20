@@ -38,7 +38,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-UNIT = os.path.join(ROOT, "selfhost", "ct-ast", "pkg", "PkgInstall.h.ct")
+UNIT = os.path.join(ROOT, "selfhost", "ct-ast", "pkg", "PkgInstall.type.ct")
 TEXT = os.path.join(ROOT, "selfhost", "ct-ast", "pkg", "PkgText.h.ct")
 META = os.path.join(ROOT, "selfhost", "ct-ast", "pkg", "PkgMeta.type.ct")
 PKG = os.path.join(ROOT, "selfhost", "ct-ast", "pkg", "Pkg.h.ct")
@@ -256,9 +256,9 @@ def structure(stage):
         else:
             bad("M4 PkgInstall methods are an impl")
         if free:
-            bad("M4 no free functions in PkgInstall.h.ct (10 -> 0)", ", ".join(f[3] for f in free))
+            bad("M4 no free functions in PkgInstall.type.ct (10 -> 0)", ", ".join(f[3] for f in free))
         else:
-            ok("M4 no free functions in PkgInstall.h.ct (10 -> 0)")
+            ok("M4 no free functions in PkgInstall.type.ct (10 -> 0)")
         names = {f[3] for f in installers}
         for needed in ("get", "install", "migrate", "get_spec", "get_git", "get_one",
                        "remember_dep", "get_main", "install_main"):

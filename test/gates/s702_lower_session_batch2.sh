@@ -2,7 +2,7 @@
 # s702_lower_session_batch2.sh - SH-179 / S7-02 batch 2: the LowerExpr trait surface.
 #
 # `impl LwExprRec for LowerSession` carried 26 methods (1063 lines) in
-# `lir/LowerExpr.h.ct`. The trait is implemented exactly once, so the host and the
+# `lir/LowerExpr.type.ct`. The trait is implemented exactly once, so the host and the
 # impl are one unit: they move together to `LwStep`, which binds the session in a
 # local (no file-scope slot, so nested sessions cannot be shadowed).
 #
@@ -11,7 +11,7 @@
 set -u
 root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 cd "$root" || exit 2
-EXPR=selfhost/ct-ast/lir/LowerExpr.h.ct
+EXPR=selfhost/ct-ast/lir/LowerExpr.type.ct
 SESS=selfhost/ct-ast/lir/LowerSession.type.ct
 fail=0
 bad() { fail=$((fail + 1)); echo "FAIL s702b2: $1" >&2; }
@@ -19,7 +19,7 @@ ok() { echo "ok   $1"; }
 
 # 1) the trait impl and its declaration are gone from LowerSession.
 if grep -q 'impl LwExprRec for LowerSession' "$EXPR"; then
-    bad "impl LwExprRec for LowerSession is still in LowerExpr.h.ct"
+    bad "impl LwExprRec for LowerSession is still in LowerExpr.type.ct"
 else
     ok "LwExprRec impl left LowerSession"
 fi
@@ -32,10 +32,10 @@ fi
 # 2) the host exists and hosts the 26 dispatch-cycle methods under a trait
 #    (an inherent impl cannot forward-reference, so the trait is the proto).
 STEP=$EXPR
-if grep -q 'pub trait LwStepOps' "$STEP" 2>/dev/null; then ok "LwStepOps trait declared"; else bad "LwStepOps trait missing in LowerExpr.h.ct"; fi
+if grep -q 'pub trait LwStepOps' "$STEP" 2>/dev/null; then ok "LwStepOps trait declared"; else bad "LwStepOps trait missing in LowerExpr.type.ct"; fi
 n=$(grep -cE '^    int lw_' "$STEP" 2>/dev/null || true)
-if [ "${n:-0}" -ge 26 ]; then ok "host carries $n methods"; else bad "LowerExpr.h.ct carries ${n:-0} < 26 host methods"; fi
-if grep -q 'impl LwExprRec for LowerSession' "$EXPR"; then bad "impl LwExprRec still in LowerExpr.h.ct"; else ok "LwExprRec impl gone from LowerExpr.h.ct"; fi
+if [ "${n:-0}" -ge 26 ]; then ok "host carries $n methods"; else bad "LowerExpr.type.ct carries ${n:-0} < 26 host methods"; fi
+if grep -q 'impl LwExprRec for LowerSession' "$EXPR"; then bad "impl LwExprRec still in LowerExpr.type.ct"; else ok "LwExprRec impl gone from LowerExpr.type.ct"; fi
 
 # 3) LowerSession drops below the batch-1 figure.
 line=$(python3 tools/type_cap_report.py --type LowerSession 2>&1)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # s702_lower_session_batch3.sh - SH-179 / S7-02 batch 3: the LowerTypes trait surface.
 #
-# `impl LwTypesRec for LowerSession` carries 8 methods in `lir/LowerTypes.h.ct`.
+# `impl LwTypesRec for LowerSession` carries 8 methods in `lir/LowerTypes.type.ct`.
 # They go to `LwTypesStep` the same way batch 2 moved `LwExprRec` to `LwStep`:
 # a `use`-hosted trait is the forward declaration the language lacks.
 #
@@ -10,14 +10,14 @@
 set -u
 root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 cd "$root" || exit 2
-TYPES=selfhost/ct-ast/lir/LowerTypes.h.ct
+TYPES=selfhost/ct-ast/lir/LowerTypes.type.ct
 SESS=selfhost/ct-ast/lir/LowerSession.type.ct
 fail=0
 bad() { fail=$((fail + 1)); echo "FAIL s702b3: $1" >&2; }
 ok() { echo "ok   $1"; }
 
 if grep -q 'impl LwTypesRec for LowerSession' "$TYPES"; then
-    bad "impl LwTypesRec for LowerSession still in LowerTypes.h.ct"
+    bad "impl LwTypesRec for LowerSession still in LowerTypes.type.ct"
 else
     ok "LwTypesRec impl left LowerSession"
 fi
@@ -28,7 +28,7 @@ else
 fi
 # the host re-declares the trait in its own unit so the protos act as the
 # forward declaration (an inherent impl has none).
-if grep -q 'pub trait LwTypesRec' "$TYPES"; then ok "LwTypesRec redeclared in LowerTypes.h.ct"; else bad "LwTypesRec declaration missing in LowerTypes.h.ct"; fi
+if grep -q 'pub trait LwTypesRec' "$TYPES"; then ok "LwTypesRec redeclared in LowerTypes.type.ct"; else bad "LwTypesRec declaration missing in LowerTypes.type.ct"; fi
 if grep -q 'struct LwTypesStep \*lwtypes' "$TYPES" || grep -q 'pub struct LwTypesStep' "$TYPES"; then
     ok "LwTypesStep host declared"
 else

@@ -33,7 +33,7 @@ LANDED = ["Lexer", "CcCommand", "UnitGraph", "NodeRef", "StrPool", "CallTemps", 
 UNIT_PATH = {
     "Lexer": "lex/Lexer.type.ct",
     "CcCommand": "build/CcCommand.type.ct",
-    "UnitGraph": "build/UnitGraph.h.ct",
+    "UnitGraph": "build/UnitGraph.type.ct",
     "NodeRef": "ast/NodeRef.type.ct",
     "StrPool": "ast/StrPool.type.ct",
     "CallTemps": "ast/CallTemps.type.ct",

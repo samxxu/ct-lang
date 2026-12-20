@@ -214,7 +214,7 @@ python3 tools/fn_size.py --prefix em_,pf_,pp_ --max 200   # 新增函数
 | 项 | 值 |
 | --- | ---: |
 | 被测量函数总数 | 1,803 |
-| 最大函数 | 909 `lw_expr_body`（`backend/lir/LowerExpr.h.ct:528`） |
+| 最大函数 | 909 `lw_expr_body`（`backend/lir/LowerExpr.type.ct:528`） |
 | 第 2/3 大 | 866 `run`（`tool/driver/Driver.h.ct:421`）、660 `em_expr_mcall`（`backend/emit/EmitExpr.h.ct:1946`） |
 | >800 / >500 / >400 / >300 / >250 / >200 | 2 / 8 / 17 / 23 / 31 / 48 |
 

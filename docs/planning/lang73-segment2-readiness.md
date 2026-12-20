@@ -80,3 +80,13 @@
 验证：`check-seed` 两轮逐字节、`check-docs`、`g1`、`pkg_layout_check` 自测与 `selfhost/check-all.sh` 16 硬门禁全绿；census 降至 93；seed 已按新路径重签；测试/工具/基线/文档的旧路径同步更新（`pkg_layout_check` 适配 `.type.ct` stem）。
 
 剩余段 2 单元 17 个：11 个 `mixed` 与 8 个含顶层函数单元（其中 2 个同时为 mixed），待拆分/保留判定。
+
+## 段 2c 施工记录（2026-12-20）
+
+9 个 `mixed` 单元（其 trait 均为全仓单实现，按 D-36 随宿主内联）且无顶层函数的单元已迁为 `.type.ct`：`build/Cache`、`build/UnitGraph`、`lir/LModule`、`lir/LowerExpr`、`lir/LowerStmt`、`lir/LowerTypes`、`pkg/PkgInstall`、`pkg/PkgStore`、`tir/TBuilder`。
+
+验证：`check-docs`、`g1`、`pkg_layout_check --check/--selftest`、`check-seed` 两轮逐字节与 `selfhost/check-all.sh` 16 硬门禁全绿；census 降至 84；seed 已重签；测试/工具/基线/文档路径同步更新。
+
+## 段 2 收口状态（2026-12-20）
+
+段 2 共 41 个单元，已迁移 **33** 个（2a 24 + 2c 9）。剩余 **8** 个含顶层函数单元按 Q1 与 battle `lang73-segment1-free-functions` 的 B 口径保留 `.h.ct`：`build/AmalgamWriter`、`build/Module`、`lir/Lower`、`pkg/Pkg`、`pkg/PkgText`、`source/Intern`、`source/Sh`、`tir/TGraph`。它们的 callback/ffi 顶层函数不纳入 `.type.ct`，待 M1/B6 或后续明确决策。

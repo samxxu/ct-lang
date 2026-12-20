@@ -540,7 +540,7 @@ a->node(i);                              // 原 ast::arena_node(a, i)
 1161  emit/EmitWriters.h.ct
  780  grammar/Expr.h.ct
  424  grammar/Parser.h.ct
- 404  tir/TBuilder.h.ct
+ 404  tir/TBuilder.type.ct
  325  grammar/Stmt.h.ct
  233  emit/DeclWriter.h.ct
  161  semantics/OwnershipPlanner.h.ct
@@ -575,7 +575,7 @@ semantics/BuildChecks.h.ct       truncate=1
 semantics/TraitSlot.h.ct         get=2 nnode=4
 semantics/TypeCheck.h.ct         alloc=1
 semantics/TypeInfer.h.ct         nnode=1
-tir/TBuilder.h.ct                get=1 nnode=1
+tir/TBuilder.type.ct                get=1 nnode=1
 tir/TGraph.h.ct                  nnode=2
 ```
 

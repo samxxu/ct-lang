@@ -56,7 +56,7 @@ import emit::ShellWriter;
 import lir::LModule;
 import lir::LModuleTypes::LModulePlan as LModulePlan;
 
-/* S8 shell plan row kinds (mirror of backend/lir/LModule.h.ct; a macro does
+/* S8 shell plan row kinds (mirror of backend/lir/LModule.type.ct; a macro does
    not cross a unit, tools/limits_sync.py does not check these). */
 #define LPS_PP          1
 #define LPS_TYPE        3

@@ -2,7 +2,7 @@
 # s702_lower_session_batch4.sh - SH-179 / S7-02 batch 4: the statement trait surface.
 #
 # `impl LwStmtRec for LowerSession` carried the 19 statement-dispatch methods in
-# `lir/LowerStmt.h.ct` (410-1538). They move to `LwStmtStep` the same way batches
+# `lir/LowerStmt.type.ct` (410-1538). They move to `LwStmtStep` the same way batches
 # 2 and 3 moved theirs: `use Trait` on the host makes the protos the forward
 # declaration an inherent impl does not have.
 #
@@ -11,14 +11,14 @@
 set -u
 root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 cd "$root" || exit 2
-STMT=selfhost/ct-ast/lir/LowerStmt.h.ct
+STMT=selfhost/ct-ast/lir/LowerStmt.type.ct
 SESS=selfhost/ct-ast/lir/LowerSession.type.ct
 fail=0
 bad() { fail=$((fail + 1)); echo "FAIL s702b4: $1" >&2; }
 ok() { echo "ok   $1"; }
 
 if grep -q 'impl LwStmtRec for LowerSession' "$STMT"; then
-    bad "impl LwStmtRec for LowerSession still in LowerStmt.h.ct"
+    bad "impl LwStmtRec for LowerSession still in LowerStmt.type.ct"
 else
     ok "LwStmtRec impl left LowerSession"
 fi

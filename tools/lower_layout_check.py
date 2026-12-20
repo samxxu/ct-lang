@@ -83,7 +83,7 @@ CAP_RX = re.compile(r">=\s*(?:64|256)\b")
 # units layered `Session <- Types <- CleanupPlanner <- Expr <- Stmt <- Lower`,
 # so every cross-unit call points one way and the import graph stays acyclic.
 LOWER_TYPES = os.path.join("selfhost", "ct-ast", "lir",
-                           "LowerTypes.h.ct")
+                           "LowerTypes.type.ct")
 
 # Functions whose owning unit is `LowerTypes`, split by the export the call
 # graph requires: the `pub` ones have a caller outside the unit (the host or a
@@ -129,7 +129,7 @@ CLEANUP_PRIVATE = [
 CLEANUP_ALL = CLEANUP_PUB + CLEANUP_PRIVATE
 
 LOWER_EXPR = os.path.join("selfhost", "ct-ast", "lir",
-                       "LowerExpr.h.ct")
+                       "LowerExpr.type.ct")
 LOWER_EXPR_PUB = [
     "lw_expr", "lw_hoist_scan", "lw_conds_init", "lw_conds_append",
     "lw_conds_take", "lw_conds_free",
@@ -141,7 +141,7 @@ LOWER_EXPR_PRIVATE = [
 LOWER_EXPR_ALL = LOWER_EXPR_PUB + LOWER_EXPR_PRIVATE
 
 LOWER_STMT = os.path.join("selfhost", "ct-ast", "lir",
-                       "LowerStmt.h.ct")
+                       "LowerStmt.type.ct")
 LOWER_STMT_PUB = [
     "lw_match_arm_block", "lw_block_new", "lw_block_finish", "lw_block_stmt",
 ]

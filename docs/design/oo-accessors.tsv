@@ -13,8 +13,8 @@ expr_prec	Expr	PrecedenceChain	behavior	selfhost/ct-ast/grammar/ExprCore.h.ct	66
 expr_type_spelling	ExprCoreNs	TypeSpelling	behavior	selfhost/ct-ast/grammar/ExprCore.h.ct	679
 expr_call_site	ExprCoreNs	CallSite	behavior	selfhost/ct-ast/grammar/ExprCore.h.ct	684
 new	Diag	Diag	behavior	selfhost/ct-ast/diag/Diag.h.ct	1231
-lw_adt_row	LowerSession	Tadt	behavior	selfhost/ct-ast/lir/LowerTypes.h.ct	115
-lw_struct_row	LowerSession	Tstruct	behavior	selfhost/ct-ast/lir/LowerTypes.h.ct	547
+lw_adt_row	LowerSession	Tadt	behavior	selfhost/ct-ast/lir/LowerTypes.type.ct	115
+lw_struct_row	LowerSession	Tstruct	behavior	selfhost/ct-ast/lir/LowerTypes.type.ct	547
 lw_session_new	LwSessionFactory	LowerSession	behavior	selfhost/ct-ast/lir/Lower.h.ct	352
 lw_session_take	LwHostNs2	LowerSession	behavior	selfhost/ct-ast/lir/Lower.h.ct	800
 closure_table_new	LowerSession	ClosureTable	behavior	selfhost/ct-ast/lir/LowerSession.type.ct	264
@@ -26,10 +26,10 @@ lw_param_at	LowerSession	ParamOwn	behavior	selfhost/ct-ast/lir/LowerSession.type
 own_table_new	LowerSession	OwnLocalTable	behavior	selfhost/ct-ast/lir/LowerSession.type.ct	564
 param_table_new	LowerSession	ParamTable	behavior	selfhost/ct-ast/lir/LowerSession.type.ct	571
 slot_table_new	LowerSession	HoistSlotTable	behavior	selfhost/ct-ast/lir/LowerSession.type.ct	578
-plan	LModule	LModulePlan	behavior	selfhost/ct-ast/lir/LModule.h.ct	362
-lmod_map_plan_row	LModule	LMapRow	behavior	selfhost/ct-ast/lir/LModule.h.ct	823
-lmod_spell_row	LModule	LSpellRow	behavior	selfhost/ct-ast/lir/LModule.h.ct	862
-lmod_row	LModule	ct_lshellrow	behavior	selfhost/ct-ast/lir/LModule.h.ct	867
+plan	LModule	LModulePlan	behavior	selfhost/ct-ast/lir/LModule.type.ct	362
+lmod_map_plan_row	LModule	LMapRow	behavior	selfhost/ct-ast/lir/LModule.type.ct	823
+lmod_spell_row	LModule	LSpellRow	behavior	selfhost/ct-ast/lir/LModule.type.ct	862
+lmod_row	LModule	ct_lshellrow	behavior	selfhost/ct-ast/lir/LModule.type.ct	867
 view	Lexer	LexView	view	selfhost/ct-ast/lex/Lexer.h.ct	621
 new	SourceFileNs	SourceFile	behavior	selfhost/ct-ast/source/SourceFile.type.ct	30
 own_obj	OwnRows	OwnPlanner	behavior	selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	314

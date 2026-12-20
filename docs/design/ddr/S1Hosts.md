@@ -3,9 +3,9 @@
 ## TBuilder
 
 类型：TBuilder
-文件：selfhost/ct-ast/tir/TBuilder.h.ct
+文件：selfhost/ct-ast/tir/TBuilder.type.ct
 分类：object
-责任：TBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct BuildContext ctx, struct TbState st, struct TypeBuilder types 等 6 字段。
+责任：TBuilder 位于 selfhost/ct-ast/tir/TBuilder.type.ct；字段：struct BuildContext ctx, struct TbState st, struct TypeBuilder types 等 6 字段。
 不变量：6 个字段由 TBuilder 方法写；外部只读。
 状态归属：TBuilder。
 生命周期：进程内 get() 初始化一次；随 TIR 构建结束复用，不单独 release。
@@ -45,7 +45,7 @@ C 名映射：Parser -> Parser。
 类型：LowerSession
 文件：selfhost/ct-ast/lir/LowerSession.type.ct
 分类：session
-责任：LowerSession 位于 selfhost/ct-ast/lir/CleanupPlanner.type.ct,selfhost/ct-ast/lir/Lower.h.ct,selfhost/ct-ast/lir/LowerExpr.h.ct,selfhost/ct-ast/lir/LowerSession.type.ct,selfhost/ct-ast/lir/LowerStmt.h.ct,selfhost/ct-ast/lir/LowerTypes.h.ct；字段：struct LowerCursor cursor, struct LowerLoops loops, struct LowerFlags flags 等 7 字段。
+责任：LowerSession 位于 selfhost/ct-ast/lir/CleanupPlanner.type.ct,selfhost/ct-ast/lir/Lower.h.ct,selfhost/ct-ast/lir/LowerExpr.type.ct,selfhost/ct-ast/lir/LowerSession.type.ct,selfhost/ct-ast/lir/LowerStmt.type.ct,selfhost/ct-ast/lir/LowerTypes.type.ct；字段：struct LowerCursor cursor, struct LowerLoops loops, struct LowerFlags flags 等 7 字段。
 不变量：7 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：每次 lower 入口创建/复用；lw_session_free 释放表。
@@ -63,9 +63,9 @@ C 名映射：LowerSession -> LowerSession。
 ## LModule
 
 类型：LModule
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：object
-责任：LModule 位于 selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：struct Lfunc *funcs, int nfuncs, int fcap 等 49 字段。
+责任：LModule 位于 selfhost/ct-ast/lir/LModule.type.ct,selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：struct Lfunc *funcs, int nfuncs, int fcap 等 49 字段。
 不变量：49 个字段由 LModule 方法写；外部只读，计数与容量成对。
 状态归属：LModule。
 生命周期：get() 返回 &g_lir；进程内复用，reset 清理。
@@ -83,9 +83,9 @@ C 名映射：LModule -> LModule。
 ## ct_LmodPlanRows
 
 类型：ct_LmodPlanRows
-文件：selfhost/ct-ast/lir/LModule.h.ct
+文件：selfhost/ct-ast/lir/LModule.type.ct
 分类：namespace
-责任：ct_LmodPlanRows 是 selfhost/ct-ast/lir/LModule.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：ct_LmodPlanRows 是 selfhost/ct-ast/lir/LModule.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

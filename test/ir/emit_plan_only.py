@@ -3,7 +3,7 @@
 
 The three paths that used to spell their C text from the symbol table (the ABI
 header, the ADT lifecycle definitions, the mapping prologues) must read the
-`LSpellRow` table the module layer fills (`lir/LModule.h.ct`).  This
+`LSpellRow` table the module layer fills (`lir/LModule.type.ct`).  This
 probe extracts each named function body from the real source and asserts that
 none of its frozen forbidden tokens occurs.  A new helper on one of these paths
 has to be added to `FUNCS` below, so growing the scope is a visible change.

@@ -32,7 +32,7 @@ sha256 与夹具表一致——红的是对象边界，不是产品差异。
 
 - `LModulePlan` 声明前移，`LModule` 增加 `struct LModulePlan plan;` 字段；
   `lmod_reset` 先保存、memset 后写回，plan 仍按 S8 契约跨 per-unit reset 存活。
-- `lir/LModule.h.ct` 的 `static struct LModulePlan g_plan` 删除，全部读写改
+- `lir/LModule.type.ct` 的 `static struct LModulePlan g_plan` 删除，全部读写改
   `g_lir.plan`；`lmod_plan_get()` 返回 `&g_lir.plan`（writer 注入点）。
 - `emit/EmitShell.h.ct` 的 `pub struct LModulePlan *g_plan` 删除。发射侧只有
   `ct_emit_bind_plan` 一处赋值、没有读者；同一条死管道

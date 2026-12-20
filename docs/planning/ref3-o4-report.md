@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 范围 | `tir/TBuilder.h.ct`：58 个 `tb_*` 自由函数 → 对象/子 builder 方法；状态归 `ct_TbState` |
+| 范围 | `tir/TBuilder.type.ct`：58 个 `tb_*` 自由函数 → 对象/子 builder 方法；状态归 `ct_TbState` |
 | 基线 | `62c7df836`（v1.4.0，O3 收口） |
 | 分支 | `issue/ref3o4`（不 push） |
 | 性质 | 纯结构重构；不改用户语法、诊断、生成 C 字节、C ABI |

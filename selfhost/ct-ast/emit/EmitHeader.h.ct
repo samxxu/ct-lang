@@ -71,7 +71,7 @@ import lir::LModuleTypes::LSpellRow as LSpellRow;
 #define N_SWITCH  42
 #define N_GOTO    50
 #define N_MATCH   78
-/* S8 closeout: map / model plan row kinds (mirror of backend/lir/LModule.h.ct). */
+/* S8 closeout: map / model plan row kinds (mirror of backend/lir/LModule.type.ct). */
 #define LMP_TRAIT          1
 #define LMP_TRAIT_M        2
 #define LMP_STRUCT         3
@@ -99,7 +99,7 @@ import lir::LModuleTypes::LSpellRow as LSpellRow;
 #define LPS_DROPPROTO  23
 #define LPS_HANDBAK    24
 #define LPS_LINKEXTERN 25
-/* D-033 / Q-7: spelling row kinds (mirror of backend/lir/LModule.h.ct). */
+/* D-033 / Q-7: spelling row kinds (mirror of backend/lir/LModule.type.ct). */
 #define LSP_FUNC     1
 #define LSP_PARAM    2
 

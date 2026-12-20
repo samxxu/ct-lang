@@ -85,7 +85,7 @@ python3 tools/gates/lang73_census.py --class-of mixed # 只看某类
 | `grammar/Parser.h.ct` | 3 | **18** | 20 | 同上 |
 | `symbols/Symbols.type.ct` | 1 | **17** | 52 | **段 1 唯一的大块**：它是叶子段里最先动的，建议单独评估 |
 | `build/Module.h.ct` | 2 | 10 | 22 | 按 build 阶段切 |
-| `tir/TBuilder.h.ct` | 2 | 10 | 12 | 同上 |
+| `tir/TBuilder.type.ct` | 2 | 10 | 12 | 同上 |
 | `grammar/Stmt.h.ct` | 3 | 10 | 11 | 同上 |
 | `build/AmalgamWriter.h.ct` | 2 | 9 | 26 | 同上 |
 

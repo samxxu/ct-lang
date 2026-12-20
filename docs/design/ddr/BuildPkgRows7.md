@@ -5,7 +5,7 @@
 ## TirEntry
 
 类型：TirEntry
-文件：selfhost/ct-ast/tir/TBuilder.h.ct
+文件：selfhost/ct-ast/tir/TBuilder.type.ct
 分类：object
 责任：持有唯一 `struct TBuilder *tb`（指向顶层 `g_tb`，仍是唯一 TBuilder）；提供 `get()`、`ct_tir_shadow_on`（static pure）与 4 个 build/shadow 实例方法。
 不变量：`g_tirentry` 是唯一实例；`tb` 由 get() 指向 `g_tb`（唯一 TBuilder）；4 个入口只通过 `self->tb->build` 委托。
@@ -25,9 +25,9 @@ C 名映射：TirEntry -> TirEntry。
 ## TypeBuilder
 
 类型：TypeBuilder
-文件：selfhost/ct-ast/tir/TBuilder.h.ct
+文件：selfhost/ct-ast/tir/TBuilder.type.ct
 分类：value
-责任：TypeBuilder 位于 selfhost/ct-ast/tir/TBuilder.h.ct；字段：struct TbState *st。
+责任：TypeBuilder 位于 selfhost/ct-ast/tir/TBuilder.type.ct；字段：struct TbState *st。
 不变量：1 个字段由 TypeBuilder 方法写；外部只读。
 状态归属：TypeBuilder。
 生命周期：随 TypeBuilder；会话/行按入口或池管理。
