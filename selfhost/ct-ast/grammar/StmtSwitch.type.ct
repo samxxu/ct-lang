@@ -531,4 +531,3 @@ impl StmtSwitch for StmtSwitchHost {
         return s;
     }
 }
-

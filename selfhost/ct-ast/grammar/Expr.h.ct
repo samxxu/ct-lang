@@ -1825,7 +1825,7 @@ impl ExprConvertOps for ExprConvert {
                 fk = ExprPureNs::bind_conv_key_text(ft);
                 if (!ak || !fk) return h_expr->wire.sup->ps_fail( "out of memory");
                 struct AliasTable *w11_aliases_74 = h_expr->wire.sym->aliases()->table;
-            
+
                 if (strcmp(ak, fk) != 0
                     && !(h_expr->wire.sup->ps_iface_ref_type_text( ft, &itr, &ip)
                          && w11_aliases_74->find_trait(itr) >= 0)
@@ -2461,7 +2461,7 @@ impl ExprScanOps for ExprScan {
         if (self_recv) return 0;
         if (h_expr->wire.sup->ps_expr_type_text( recv, &frty) != 0) return 0;
         struct AliasTable *w11_aliases_69 = h_expr->wire.sym->aliases()->table;
-    
+
         /* `struct Vec_Show__iface` also ends in `_iface` (a container of an
            interface element), so the suffix alone is not an interface value; and
            an interface value keeps one real field, `.self`. */
@@ -2848,7 +2848,7 @@ impl ExprAtomOps for ExprAtom {
             struct AdtTable *w11_adt_89 = h_expr->wire.sym->adt();
             if (w11_adt_89->find_struct(sres2) < 0) {
             struct AliasTable *w11_aliases_91 = h_expr->wire.sym->aliases()->table;
-        
+
             struct AliasExport *w11_alias_export_9 = h_expr->wire.sym->aliases();
             struct BareTable *w11_bares_26 = h_expr->wire.sym->bares();
             struct TypeTable *w11_types_27 = h_expr->wire.sym->types();
@@ -3089,7 +3089,7 @@ impl ExprAtomNameOps for ExprAtom {
         {
             int ti3, mi3;
             struct AliasTable *w11_aliases_94 = h_expr->wire.sym->aliases()->table;
-        
+
             ti3 = w11_aliases_94->find_trait((*h_expr->wire.arena->node(n)).text2);
             if (ti3 >= 0) {
                 for (mi3 = 0; mi3 < h_expr->wire.sym->adt()->traits[ti3].nm; mi3++)
@@ -3144,7 +3144,7 @@ impl ExprAtomNameOps for ExprAtom {
         {
             int ti3, mi3;
             struct AliasTable *w11_aliases_95 = h_expr->wire.sym->aliases()->table;
-        
+
             ti3 = w11_aliases_95->find_trait((*h_expr->wire.arena->node(n)).text2);
             if (ti3 >= 0) {
                 for (mi3 = 0; mi3 < h_expr->wire.sym->adt()->traits[ti3].nm; mi3++)
@@ -3215,7 +3215,7 @@ impl ExprAtomNameOps for ExprAtom {
         {
             int ti3, mi3;
             struct AliasTable *w11_aliases_96 = h_expr->wire.sym->aliases()->table;
-        
+
             ti3 = w11_aliases_96->find_trait((*h_expr->wire.arena->node(n)).text2);
             if (ti3 >= 0) {
                 for (mi3 = 0; mi3 < h_expr->wire.sym->adt()->traits[ti3].nm; mi3++)
@@ -3957,9 +3957,9 @@ impl ExprAtomPathOps for ExprAtom {
                                         struct AliasExport *w11_alias_export_10 = h_expr->wire.sym->aliases();
                                         struct AdtTable *w11_adt_97 = h_expr->wire.sym->adt();
                                         struct AliasTable *w11_aliases_98 = h_expr->wire.sym->aliases()->table;
-                                    
-                                    
-                                    
+
+
+
                                         if ((gtp1 > gtp0
                                              && gtp1 - gtp0 == (int)strlen(gtp)
                                              && strncmp(gsrc + gtp0, gtp,
@@ -4990,7 +4990,7 @@ impl ExprCallOps for ExprPostfix {
         if ((*h_expr->wire.arena->node(m)).kind == N_MCALL
             && (*h_expr->wire.arena->node(m)).text[0]) {
             struct AliasTable *w11_aliases_102 = h_expr->wire.sym->aliases()->table;
-        
+
             int t = w11_aliases_102->find_trait((*h_expr->wire.arena->node(m)).text);
             if (t >= 0) {
                 int mi;
@@ -5119,7 +5119,7 @@ impl ExprCallOps for ExprPostfix {
         int args = *args_in;
         int bt, bmi = -1, bi2, bgot;
         struct AliasTable *w11_aliases_103 = h_expr->wire.sym->aliases()->table;
-    
+
         bt = w11_aliases_103->find_trait(ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound);
         for (bi2 = 0; bt >= 0 && bi2 < h_expr->wire.sym->adt()->traits[bt].nm; bi2++)
             if (strcmp(h_expr->wire.sym->adt()->traits[bt].m[bi2].name, fname) == 0) {
@@ -5447,7 +5447,7 @@ impl ExprMemberOps for ExprPostfix {
         const char *trtext;
         if (h_expr->wire.sup->ps_is_iface_type_text( ibase, &trname)) {
         struct AliasTable *w11_aliases_105 = h_expr->wire.sym->aliases()->table;
-    
+
             int t = w11_aliases_105->find_trait(trname);
             int mi, ok = 0;
             if (t >= 0) {
@@ -5631,7 +5631,7 @@ impl ExprMemberOps for ExprPostfix {
                         if (!seen) want = want2;
                         seen = 1;
                         struct AliasTable *w11_aliases_107 = h_expr->wire.sym->aliases()->table;
-                    
+
                         /* 25.1: the signature is needed
                            for the closure check even when
                            the closure itself makes the
@@ -7424,7 +7424,7 @@ impl ExprQualArgsOps for Expr {
             int tqcap = 0, st = -1;
             if (source::ct_text_fmt(&tq, 64, "%s_%s", qpath, seg[nseg - 1]) == 0) {
             struct AliasTable *w11_aliases_79 = self->wire.sym->aliases()->table;
-            
+
                 st = w11_aliases_79->find_trait(tq);
                 source::TextNs::release(&tq, &tqcap);
             }
@@ -7543,14 +7543,14 @@ impl ExprQualArgsOps for Expr {
                 struct BareTable *w11_bares_24 = self->wire.sym->bares();
                     const char *tn = w11_bares_24->resolve_type_text(seg[0]);
                     struct AliasTable *w11_aliases_80 = self->wire.sym->aliases()->table;
-                    
+
                     if (tn) st = w11_aliases_80->find_trait(tn);
                     struct AliasTable *w11_aliases_81 = self->wire.sym->aliases()->table;
-                    
+
                     if (st < 0) st = w11_aliases_81->find_trait(seg[0]);
                 } else if (source::ct_text_fmt(&tq, 64, "%s", qpath) == 0) {
                 struct AliasTable *w11_aliases_82 = self->wire.sym->aliases()->table;
-                
+
                     st = w11_aliases_82->find_trait(tq);
                     source::TextNs::release(&tq, &tqcap);
                 }
@@ -7695,10 +7695,10 @@ impl ExprQualArgsOps for Expr {
         struct BareTable *w11_bares_25 = self->wire.sym->bares();
             const char *tn = w11_bares_25->resolve_type_text(seg[0]);
             struct AliasTable *w11_aliases_83 = self->wire.sym->aliases()->table;
-            
+
             if (nseg >= 2 && tn && w11_aliases_83->find_trait(tn) >= 0) {
             struct AliasTable *w11_aliases_84 = self->wire.sym->aliases()->table;
-            
+
                 /* A static trait has no iface to box, so `Trait::host` is always the
                    wrong shape; name the form that works at the site. */
                 int st = w11_aliases_84->find_trait(tn);
@@ -8047,5 +8047,3 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
 /* Phase 31 S23a: the borrowed-view provenance of an expression root. A chain
    of fields / derefs is followed to the value underneath, because a view of a
    view is still borrowed. */
-
-

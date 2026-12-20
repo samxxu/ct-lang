@@ -250,7 +250,7 @@ impl LowerSession {
         }
         tn[tl < (int)sizeof(tn) ? tl : (int)sizeof(tn) - 1] = 0;
         struct AliasTable *w11_aliases_311 = sym->aliases()->table;
-        
+
         ti = w11_aliases_311->find_trait(tn);
         if (ti >= 0) {
             for (mi = 0; mi < sym->adt()->traits[ti].nm; mi++) {
@@ -1414,4 +1414,3 @@ impl LowerSession {
     return lwtypes->lw_struct_needs_init( buf, 0);
 }
 }
-

@@ -301,4 +301,3 @@ impl EmitBoundaryCfg {
     g_entry.set_lir_body_hook();
 }
 }
-

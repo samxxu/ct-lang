@@ -5311,7 +5311,7 @@ impl EmitCallTailOps for EmitCallTail {
     if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
     {
         struct AliasTable *w11_aliases_427 = ct_host->env.sym->aliases()->table;
-        
+
         int bt2 = w11_aliases_427->find_trait((*ct_host->env.arena->node(n)).text);
         int bm2 = -1, ai = 0, j;
         if (bt2 >= 0)
@@ -5329,7 +5329,7 @@ impl EmitCallTailOps for EmitCallTail {
                     || ct_host->env.sym->adt()->traits[bt2].m[bm2].ann_at(ai) == 3)) {
                 if (g_slices.expr->emit_ref_arg( c2) != 0) return -1;
             } else if (bm2 >= 0 && ai < ct_host->env.sym->adt()->traits[bt2].m[bm2].nparams) {
-                if (g_slices.expr->emit_value_for( 
+                if (g_slices.expr->emit_value_for(
                         ct_host->env.sym->adt()->traits[bt2].m[bm2].type_at(ai), c2) != 0)
                     return -1;
             } else if (g_slices.expr->emit_expr( c2) != 0) {
@@ -5555,7 +5555,7 @@ impl EmitCallTailOps for EmitCallTail {
             if (!slot) return ct_host->fail("out of memory");
         } else if ((*ct_host->env.arena->node(n)).aux == 3 || (*ct_host->env.arena->node(n)).aux == 4) {
         struct AliasTable *w11_aliases_436 = ct_host->env.sym->aliases()->table;
-        
+
             ti_e = w11_aliases_436->find_trait(tname);
             for (i_e = 0; ti_e >= 0 && i_e < ct_host->env.sym->adt()->traits[ti_e].nm; i_e++)
                 if (ct_host->env.sym->adt()->traits[ti_e].m[i_e].name
@@ -5679,7 +5679,7 @@ impl EmitCallTailOps for EmitCallTail {
                            || ct_host->env.sym->adt()->traits[tm2].m[mm2].ann_at(ai2) == 3)) {
                 if (g_slices.expr->emit_ref_arg( c2) != 0) return -1;
             } else if (mm2 >= 0 && ai2 < ct_host->env.sym->adt()->traits[tm2].m[mm2].nparams) {
-                if (g_slices.expr->emit_value_for( 
+                if (g_slices.expr->emit_value_for(
                         ct_host->env.sym->adt()->traits[tm2].m[mm2].type_at(ai2), c2) != 0)
                     return -1;
             } else if (g_slices.expr->emit_expr( c2) != 0) {
@@ -8941,17 +8941,3 @@ impl EmitBufOps for EmitBuf {
         return self->eb_put( s, (int)strlen(s));
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

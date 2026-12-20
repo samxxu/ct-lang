@@ -516,4 +516,3 @@ impl LowerSession {
     return (struct HoistSlotTable *)calloc(1, sizeof(struct HoistSlotTable));
 }
 }
-

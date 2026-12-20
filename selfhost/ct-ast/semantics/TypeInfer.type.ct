@@ -355,7 +355,7 @@ impl TypeInferNode {
             }
             if ((*h->arena->node(n)).aux == 5) {
             struct AliasTable *w11_aliases_360 = h->sym->aliases()->table;
-            
+
                 int ti = w11_aliases_360->find_trait((*h->arena->node(n)).text);
                 int mi;
                 if (ti < 0) return -1;
@@ -419,7 +419,7 @@ impl TypeInferNode {
                even though both sides name the same interface. */
             if ((*h->arena->node(n)).aux == 3 || (*h->arena->node(n)).aux == 4) {
             struct AliasTable *w11_aliases_361 = h->sym->aliases()->table;
-            
+
                 int ti = w11_aliases_361->find_trait((*h->arena->node(n)).text);
                 int mi;
                 if (ti < 0) return -1;
@@ -437,7 +437,7 @@ impl TypeInferNode {
                arguments so an interface element read types correctly. */
             if ((*h->arena->node(n)).aux == 9 || (*h->arena->node(n)).aux == 10) {
                 {
-                    const char *mret = TypeInferIface::tc_inst_method_ret_text(h, 
+                    const char *mret = TypeInferIface::tc_inst_method_ret_text(h,
                         (*h->arena->node(n)).text, (*h->arena->node(n)).text2);
                     if (!mret) return -1;
                     if (snprintf(out, (size_t)cap, "%s", mret) >= cap) return -1;
@@ -622,7 +622,7 @@ impl TypeInferRec for TypeInferHost {
                              w11_scope_415->var_at(vi)->is_array ? "[]" : "");
                 if (w < 0 || w >= cap) return -1;
                 return 0;
-            
+
             }
             NodeKind.NK_BIN() => { return self->tc_expr_type(n, out, cap); }
             NodeKind.NK_DECL() => { return self->tc_expr_type(n, out, cap); }
@@ -654,7 +654,7 @@ impl TypeInferRec for TypeInferHost {
                 if (!br) return -1;
                 memmove(br, br + 1, strlen(br + 1) + 1);
                 return 0;
-            
+
             }
             NodeKind.NK_ADDR() => {
                 int n2;
@@ -665,7 +665,7 @@ impl TypeInferRec for TypeInferHost {
                 out[n2 + 1] = '*';
                 out[n2 + 2] = 0;
                 return 0;
-            
+
             }
             NodeKind.NK_DEREF() => { return self->tc_expr_type(n, out, cap); }
             NodeKind.NK_METHOD() => { return self->tc_expr_type(n, out, cap); }
@@ -1133,7 +1133,7 @@ impl TypeInferBox {
 
         {
         struct AliasTable *w11_aliases_355 = h->sym->aliases()->table;
-        
+
             int st = w11_aliases_355->find_trait(trait);
             if (st >= 0 && h->sym->adt()->traits[st].is_static)
                 return TypeCheck::tc_fail(h, "a static trait has no interface value");
@@ -1157,7 +1157,7 @@ impl TypeInferBox {
                 if (bnode < 0) return -1;
                 (*h->arena->node(bnode)).a = n;
                 return bnode;
-            
+
             }
             NodeKind.NK_VAR() => {
                 iname = (*h->arena->node(n)).text2;
@@ -1321,7 +1321,3 @@ impl TypeInferBox {
         return bnode;
     }
 }
-
-
-
-

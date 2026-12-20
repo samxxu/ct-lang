@@ -573,7 +573,7 @@ impl MapBuildParseOps for MapBuild {
             if (!rtrait_t) return -1;
             rtrait = rtrait_t;
         }
-        
+
         ti = self->sym->aliases()->table->find_trait(rtrait);
         if (ti < 0) return self->sup->ps_fail( "map of an unknown trait");
         is_static = *self->unit_is_map;
@@ -1224,4 +1224,3 @@ impl MapBuild {
     return &g_mapbuild;
 }
 }
-

@@ -438,5 +438,3 @@ pub void emit_raw_c_text( const char *t, int len){
    by token and prefix a function identifier the same way its definition and a
    call site do. Strings, character constants, comments and member names pass
    through. */
-
-

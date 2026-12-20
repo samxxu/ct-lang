@@ -710,7 +710,7 @@ impl ExprSubscript for ExprSubscriptHost {
         char *buf = 0;
         int cap = 0, ncand = 0;
         struct AliasTable *w11_aliases_171 = self->e->wire.sym->aliases()->table;
-        
+
 
         ti = w11_aliases_171->find_trait(trname);
         label = trname ? trname : "";
@@ -984,4 +984,3 @@ fail:
     }
 
 }
-

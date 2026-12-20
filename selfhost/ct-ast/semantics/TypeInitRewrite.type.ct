@@ -537,6 +537,3 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
         return 0;
     }
 }
-
-
-

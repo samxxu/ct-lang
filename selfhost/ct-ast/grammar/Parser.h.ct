@@ -863,7 +863,7 @@ impl ParseDeclAheadOps for ParseDecl {
             w11_alias_export_16->abort_type_alias();
             return -1;
         }
-        
+
         if (w11_alias_export_11->finish_type_alias(target) != 0)
             return self->p->wire.sup->ps_fail( w11_cnames_328->last_error());
         return NO_NODE;
@@ -1932,7 +1932,7 @@ impl ParseTraitOps for ParseTrait {
         mname_line = h_p->wire.stream.line();
         mname_col = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
         struct AliasTable *w11_aliases_177 = h_p->wire.sym->aliases()->table;
-    
+
         /* S1a-0 C1: the method block grows on demand; only the OOM valve
            (CAP_LIMIT) can stop it now. */
         if (w11_aliases_177->ensure_trait_capacity(ti, h_p->wire.sym->adt()->traits[ti].nm + 1) != 0)
@@ -2086,7 +2086,7 @@ impl ParseTraitOps for ParseTrait {
                     ptail = sp;
                 }
                 struct AliasTable *w11_aliases_178 = h_p->wire.sym->aliases()->table;
-            
+
                 if (w11_aliases_178->ensure_meth_param_capacity(ti, mi, np + 1) != 0)
                     return -1;
                 {
@@ -2185,7 +2185,7 @@ impl ParseGenericOps for ParseGeneric {
                 continue;
             }
             ok = self->impl_declares(si, w11_fns_90->fn_at(f)->bound);
-        
+
             for (k = 0; !ok && k < w11_adt_181->struct_at(si)->nuse; k++)
                 if (strcmp(w11_adt_181->struct_at(si)->use[k], w11_fns_90->fn_at(f)->bound) == 0)
                     ok = 1;
@@ -2223,7 +2223,7 @@ impl ParseGenericOps for ParseGeneric {
                 if (!tp[ti].bound[k][0]) continue;
                 arg = ins[i].carg[k];
                 struct AliasTable *w11_aliases_184 = h_p->wire.sym->aliases()->table;
-            
+
                 if (w11_aliases_184->find_trait(tp[ti].bound[k]) < 0) {
                     snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
                              tp[ti].bound[k]);
@@ -2279,7 +2279,7 @@ impl ParseGenericOps for ParseGeneric {
                 if (!h_p->wire.sym->adt()->traits[ti].bound[k][0]) continue;
                 arg = h_p->wire.sym->adt()->traits[i].carg[k];
                 struct AliasTable *w11_aliases_188 = h_p->wire.sym->aliases()->table;
-            
+
                 if (w11_aliases_188->find_trait(h_p->wire.sym->adt()->traits[ti].bound[k]) < 0) {
                     snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
                              h_p->wire.sym->adt()->traits[ti].bound[k]);
@@ -2567,7 +2567,7 @@ impl ParseGenericOps for ParseGeneric {
         }
         if (h_p->wire.sup->ps_expect( ">") != 0) return -1;
         struct AliasTable *w11_aliases_191 = h_p->wire.sym->aliases()->table;
-    
+
         ti = w11_aliases_191->trait_inst(tname, nargs, arg, ctype, h_p->scratch.cur_unit);
         struct CNameTable *w11_cnames_331 = h_p->wire.sym->cnames();
         if (ti < 0) return h_p->wire.sup->ps_fail( w11_cnames_331->last_error());
@@ -2734,7 +2734,7 @@ impl ParseEnumOps for ParseEnum {
                 if (!raw) return h_p->wire.sup->ps_fail( "out of memory");
                 h_p->wire.sup->ps_lex_next();
                 struct AliasTable *w11_aliases_192 = h_p->wire.sym->aliases()->table;
-            
+
                 bi = w11_aliases_192->find_trait(raw);
                 if ((bi >= 0 && h_p->wire.sym->adt()->traits[bi].is_static)
                     || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
@@ -3315,7 +3315,7 @@ impl ParseImplOps for ParseImpl {
                 bound = w11_bares_40->resolve_type_text(raw);
                 if (!bound) return h_p->wire.sup->ps_fail( "out of memory");
                 struct AliasTable *w11_aliases_194 = h_p->wire.sym->aliases()->table;
-            
+
                 bi = w11_aliases_194->find_trait(bound);
                 if (bi < 0 && strcmp(bound, "Drop") != 0 && strcmp(bound, "Handback") != 0)
                     return diag::DiagBanner::sem_error(source::PosNs::new(bline, bcol),
@@ -3666,7 +3666,7 @@ impl ParseFuncOps for ParseImpl {
                 if (!ruse) return -1;
                 *use = ruse;
                 struct AliasTable *w11_aliases_195 = h_p->wire.sym->aliases()->table;
-            
+
                 *ti = w11_aliases_195->find_trait((*use));
                 if (*ti < 0 && strcmp((*use), "Drop") != 0 && strcmp((*use), "Handback") != 0)
                     return h_p->wire.sup->ps_fail( "impl of an unknown trait");
@@ -3794,7 +3794,7 @@ impl ParseFuncOps for ParseImpl {
                 ti = -1;
             } else {
             struct AliasTable *w11_aliases_196 = h_p->wire.sym->aliases()->table;
-        
+
                 ti = w11_aliases_196->find_trait(tname);
                 if (ti < 0) return h_p->wire.sup->ps_fail( "impl of an unknown trait");
             }
@@ -3881,7 +3881,7 @@ impl ParseFuncOps for ParseImpl {
     if ((*h_p->wire.arena->node(node)).num < 0) return h_p->wire.sup->ps_fail( "out of memory");
     if (use[0] && (*h_p->wire.arena->node(node)).num >= 0) {
                          struct AliasTable *w11_aliases_197 = h_p->wire.sym->aliases()->table;
-                     
+
         /* Instances that already exist adopt the trait now; the ones that
            appear later adopt it in `parse_inst_type`. Both fill the use
            list the vptr field, the initialiser and the dispatch read.
@@ -4508,7 +4508,7 @@ impl ParseFieldOps for ParseBody {
             tname = w11_bares_51->resolve_type_text(source::InternNs::intern_len(h_p->wire.stream.text_ptr(), h_p->wire.stream.text_len()));
             if (!tname) return h_p->wire.sup->ps_fail( "out of memory");
             struct AliasTable *w11_aliases_285 = h_p->wire.sym->aliases()->table;
-        
+
             uti = w11_aliases_285->find_trait(tname);
             if (uti >= 0 && h_p->wire.sym->adt()->traits[uti].is_static)
                 return diag::DiagBanner::sem_error(source::PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
@@ -5550,7 +5550,7 @@ impl ParseRecordDeclOps for Parser {
                     if (!raw) return self->wire.sup->ps_fail( "out of memory");
                     self->wire.sup->ps_lex_next();
                     struct AliasTable *w11_aliases_200 = self->wire.sym->aliases()->table;
-                    
+
                     /* L28-3 (unchanged text): the two built-in traits carry no
                        vtable at all and a `.m.ct` static trait has no slot, so
                        a bound would name a symbol nobody defines. The check is
@@ -6217,7 +6217,7 @@ impl ParseTypedefOps for Parser {
             if (self->slices.imp->ptr_tparams(&tparam, &tbound, &tcap, &bcap, &ntp) != 0) return -1;
         }
         struct AliasTable *w11_aliases_258 = self->wire.sym->aliases()->table;
-        
+
         /* A second body for the same trait is a hard error. L2 reports it at the
            opening '{', which is where the cursor sits now. */
         if (w11_aliases_258->find_trait(qname) >= 0)
@@ -6263,7 +6263,7 @@ impl ParseTypedefOps for Parser {
         if (self->wire.sup->ps_expect( "{") != 0) return -1;
         while (self->wire.stream.peek() != T_EOF && !(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
         struct AliasTable *w11_aliases_259 = self->wire.sym->aliases()->table;
-        
+
             if (w11_aliases_259->ensure_trait_capacity(ti, self->wire.sym->adt()->traits[ti].nm + 1) != 0)
                 return -1;
             if (self->slices.tr->ptr_method(ti, ntp) != 0) return -1;
@@ -6362,7 +6362,7 @@ impl ParseImplDeclOps for Parser {
             rtrait = w11_bares_46->resolve_type_text(tname);
             if (!rtrait) return -1;
             struct AliasTable *w11_aliases_260 = self->wire.sym->aliases()->table;
-            
+
             ti = w11_aliases_260->find_trait(rtrait);
             if (ti < 0 || self->wire.sym->adt()->traits[ti].ntparams == 0)
                 return self->parse_impl_inst(tname, 0);
@@ -6380,7 +6380,7 @@ impl ParseImplDeclOps for Parser {
             rtrait = w11_bares_47->resolve_type_text(tname);
             if (!rtrait) return -1;
             struct AliasTable *w11_aliases_261 = self->wire.sym->aliases()->table;
-            
+
             ti = w11_aliases_261->find_trait(rtrait);
         }
         {
@@ -7221,23 +7221,3 @@ int ct_parse_io_call_line(int i)
 /* R6-types (D-050): the out-parameter walk and the declaration-table
    helpers are called from the parser methods; they do not dispatch through
    the vtable and become parser_* free functions. ParseOps keeps 12. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

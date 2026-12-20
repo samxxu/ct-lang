@@ -153,4 +153,3 @@ impl EmitMapTextNs {
         return ok;
     }
 }
-

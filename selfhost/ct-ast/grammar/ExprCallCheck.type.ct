@@ -259,7 +259,7 @@ impl ExprBinding for ExprCallCheck {
     {
         int ti, mi, want;
         struct AliasTable *w11_aliases_19 = self->e->wire.sym->aliases()->table;
-    
+
         ti = w11_aliases_19->find_trait(trait);
         if (ti < 0) return 0;
         for (mi = 0; mi < self->e->wire.sym->adt()->traits[ti].nm; mi++)
@@ -367,4 +367,3 @@ impl ExprBinding for ExprCallCheck {
         return 0;
     }
 }
-

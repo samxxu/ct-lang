@@ -1603,7 +1603,7 @@ impl StmtAssignOps for StmtAssign {
                     const char *tr;
                     int ip = 0;
                     struct AliasTable *w11_aliases_56 = h_e->wire.sym->aliases()->table;
-                
+
                     /* A container instance whose type argument is an interface
                        value is spelled `struct Vec_Show__iface`: the `_iface` tail
                        alone must not turn the declaration into an interface slot,
@@ -1991,7 +1991,7 @@ impl StmtAssignBodyOps for StmtAssign {
         ExprCoreNs::expr_call_site(h_e->wire.ex->slices.call_check)->fnval_ok = 0;
         if (rhs < 0) return -1;
         struct AliasTable *w11_aliases_57 = h_e->wire.sym->aliases()->table;
-    
+
         /* LANG-46: an interface target boxes the source object by address.
            When the source is an automatic-storage local and the slot
            outlives the frame, the interface value borrows a dead object. */
@@ -2038,7 +2038,7 @@ impl StmtAssignBodyOps for StmtAssign {
             }
         }
         struct AliasTable *w11_aliases_58 = h_e->wire.sym->aliases()->table;
-    
+
         if (h_e->wire.sup->ps_iface_ref_type_text( tt, &tr, &ip)
             && w11_aliases_58->find_trait(tr) >= 0) {
             if (h_e->wire.sup->ps_expr_is_slice( rhs))

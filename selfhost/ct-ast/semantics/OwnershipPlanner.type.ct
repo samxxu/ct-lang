@@ -145,14 +145,14 @@ pub enum OwnDecision {
 
 
 pub enum OwnPlaceKind {
-    OWN_PK_OTHER(),           
-    OWN_PK_CAST(),            
-    OWN_PK_TERN(),            
-    OWN_PK_COMMA(),           
-    OWN_PK_NAME_MOVE(),       
-    OWN_PK_NAME_UNTRACKED(),  
-    OWN_PK_NAME_UNSAFE(),     
-    OWN_PK_PLACE(),           
+    OWN_PK_OTHER(),
+    OWN_PK_CAST(),
+    OWN_PK_TERN(),
+    OWN_PK_COMMA(),
+    OWN_PK_NAME_MOVE(),
+    OWN_PK_NAME_UNTRACKED(),
+    OWN_PK_NAME_UNSAFE(),
+    OWN_PK_PLACE(),
 }
 
 #define B_COMMA   19
@@ -2550,5 +2550,3 @@ impl OwnHost {
         " (for example dst.s = src.s.copy())");
 }
 }
-
-

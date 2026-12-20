@@ -398,7 +398,7 @@ impl Lexer {
             if (self->token.tokfloat)
                 self->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
             return;
-        
+
 }
     pub void next_impl()
 {
@@ -586,7 +586,7 @@ impl Lexer {
         self->token.tok = T_PUNCT;
         self->cursor.pos++;
         self->tok_view(self->cursor.tokstart, self->cursor.pos - self->cursor.tokstart);
-    
+
 }
     pub void next()
 {

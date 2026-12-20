@@ -1116,7 +1116,7 @@ impl Stmt {
         *subject = source::InternNs::intern(subjbuf);
         free(subjbuf);
         if (!*subject) return self->wire.sup->ps_fail( "out of memory");
-    
+
     return 0;
 }
     pub int pm_alloc_cover(int adt, struct Adt **adts, int *nadts, int **covered, int **mention)
@@ -2446,4 +2446,3 @@ impl StmtMatchExprOps for StmtMatchHost {
         return s;
     }
 }
-

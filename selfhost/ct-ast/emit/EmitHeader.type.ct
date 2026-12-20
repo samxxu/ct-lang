@@ -380,7 +380,7 @@ impl Emitter {
 pub int adoption_default_only( int si, const char *tname){
     int ti, mi;
     struct AliasTable *w11_aliases_512 = self->env.sym->aliases()->table;
-    
+
     ti = w11_aliases_512->find_trait(tname);
     if (ti < 0) return 0;
     if (EmitQueryNs::exists_anywhere(self->env.arena, si, tname)) return 0;
@@ -1665,5 +1665,3 @@ pub int write_header( const char *outc){
    only when the plan has a wrapper or a B dispatch; `ABI pub` methods alone
    need no source file. Returns 0 when written, 1 when not needed, -1 on a
    hard failure. */
-
-

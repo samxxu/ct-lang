@@ -1595,4 +1595,3 @@ int ct_driver_run(int argc, char **argv)
 {
     return g_driver.run(argc, argv);
 }
-

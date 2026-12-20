@@ -914,7 +914,7 @@ pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *op
                         break;
                     }
                     struct AliasTable *w11_aliases_401 = sym->aliases()->table;
-                    
+
                     if (strstr(tp, "_iface") || w11_aliases_401->find_trait(base) >= 0) {
                         msg = program::prog_fmt("%strait value", msg);
                         bad = 1;

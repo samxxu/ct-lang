@@ -147,15 +147,3 @@ impl TypeChkNs {
         return g_chk->brace_init(g_chk->ctx, type, raw, srcpos);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-

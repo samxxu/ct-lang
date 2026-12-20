@@ -1418,7 +1418,7 @@ impl EntryShellOps for EntryWriter {
 
         if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) return 0;
         struct AliasTable *w11_aliases_604 = self->sym->aliases()->table;
-    
+
         t = w11_aliases_604->find_trait(tname);
         if (t < 0 || !self->sym->adt()->traits[t].is_pub) return 0;
         struct AdtTable *w11_adt_605 = self->sym->adt();
@@ -1429,7 +1429,7 @@ impl EntryShellOps for EntryWriter {
     {
         int t;
         struct AliasTable *w11_aliases_606 = self->sym->aliases()->table;
-    
+
 
         t = w11_aliases_606->find_trait((*EntryMap::map_at(i)).trait);
         if (t < 0 || !self->sym->adt()->traits[t].is_pub) return 0;
@@ -1445,7 +1445,7 @@ impl EntryShellOps for EntryWriter {
     {
         int ti, mi;
         struct AliasTable *w11_aliases_607 = self->sym->aliases()->table;
-    
+
 
         ti = w11_aliases_607->find_trait(tname);
         if (ti < 0) return 0;

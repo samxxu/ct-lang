@@ -228,4 +228,3 @@ impl EmitQueryNs {
     return 1;
 }
 }
-

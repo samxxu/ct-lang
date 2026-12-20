@@ -4699,16 +4699,3 @@ impl AdtOps for AdtReg {
 
 
 /* SH-126 B3: sym_adt_* entry bodies; each forwards to the owning method. */
-
-
-
-
-
-
-
-
-
-
-
-
-

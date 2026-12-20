@@ -279,4 +279,3 @@ impl EmitTextNs {
     return source::InternNs::intern(cur);
 }
 }
-

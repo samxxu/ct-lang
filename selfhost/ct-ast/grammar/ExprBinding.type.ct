@@ -356,7 +356,7 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
     if (!sk || !tk) return expr;
     if (strcmp(sk, tk) == 0) return expr;
     struct AliasTable *w11_aliases_168 = self->wire.sym->aliases()->table;
-    
+
     /* an interface target is filled by the boxing pass, not by a conversion */
     if (self->wire.sup->ps_iface_ref_type_text( target, &tr, &ip)
         && w11_aliases_168->find_trait(tr) >= 0)
@@ -443,9 +443,3 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
 
 
 /* Does any conversion (inherent or mapped) exist for this source spelling? */
-
-
-
-
-
-

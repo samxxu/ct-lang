@@ -1844,4 +1844,3 @@ impl EmitCfg {
     return g_emit.modes.no_write;
 }
 }
-

@@ -1107,9 +1107,3 @@ int parse_entry_visible_aliases(struct Program *prog, int u,
 
 
 /* -- I/O call registry --------------------------------------------------- */
-
-
-
-
-
-

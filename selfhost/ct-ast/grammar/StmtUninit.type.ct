@@ -288,4 +288,3 @@ impl StmtUninit for StmtUninitHost {
         return 0;
     }
 }
-

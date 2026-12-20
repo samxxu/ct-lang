@@ -1025,7 +1025,7 @@ impl DeclSurfaceOps for DeclWriter {
 
             if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) return 0;
             struct AliasTable *w11_aliases_521 = self->ctx->host->env.sym->aliases()->table;
-        
+
             t = w11_aliases_521->find_trait(tname);
             if (t < 0 || !self->ctx->host->env.sym->adt()->traits[t].is_pub) return 0;
             struct AdtTable *w11_adt_522 = self->ctx->host->env.sym->adt();
@@ -1037,7 +1037,7 @@ impl DeclSurfaceOps for DeclWriter {
             int t;
             (void)self;
             struct AliasTable *w11_aliases_523 = self->ctx->host->env.sym->aliases()->table;
-        
+
 
             t = w11_aliases_523->find_trait((*self->ctx->host->maps.maps)[i].trait);
             if (t < 0 || !self->ctx->host->env.sym->adt()->traits[t].is_pub) return 0;
@@ -1523,7 +1523,7 @@ impl DeclImplOps for DeclWriter {
                 struct AdtTable *w11_adt_533 = self->ctx->host->env.sym->adt();
                     tname = w11_adt_533->struct_at(si)->use[ui];
                     struct AliasTable *w11_aliases_534 = self->ctx->host->env.sym->aliases()->table;
-                
+
                     ti = w11_aliases_534->find_trait(tname);
                     if (ti < 0) continue;
                     if (EmitQueryNs::exists_anywhere(self->ctx->host->env.arena, si, tname)) continue;

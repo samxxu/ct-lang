@@ -397,7 +397,7 @@ impl ExprTraitInst for ExprOptionalHost {
         }
         if (!tname) return self->e->wire.sup->ps_fail( "out of memory");
         struct AliasTable *w11_aliases_39 = self->e->wire.sym->aliases()->table;
-        
+
         sti = w11_aliases_39->find_trait(tname);
         if (sti < 0 || self->e->wire.sym->adt()->traits[sti].ntparams == 0)
             return self->e->wire.sup->ps_fail( "internal: generic trait row vanished");
@@ -491,7 +491,7 @@ impl ExprTraitInst for ExprOptionalHost {
             return self->e->wire.sup->ps_fail( "expected '>' after the type arguments");
         self->e->wire.sup->ps_lex_next();
         struct AliasTable *w11_aliases_40 = self->e->wire.sym->aliases()->table;
-        
+
         ni = w11_aliases_40->trait_inst(tname, nargs, carg, ctype, self->e->modes.cur_unit);
         struct CNameTable *w11_cnames_90 = self->e->wire.sym->cnames();
         if (ni < 0) return self->e->wire.sup->ps_fail( w11_cnames_90->last_error());
@@ -508,4 +508,3 @@ impl ExprTraitInst for ExprOptionalHost {
         return 0;
     }
 }
-

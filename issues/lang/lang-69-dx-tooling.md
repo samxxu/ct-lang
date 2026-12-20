@@ -45,3 +45,9 @@
 - 命令形态：`python3 tools/ct_fmt.py FILE...` 输出到 stdout；`--write` 原地写；`--check` 有需要格式化时退出 1。
 - `test/ast/lang69_fmt.sh`：红证（tool 缺失）→ 转绿 5/5；幂等、--check 拒绝/接受。
 - 明确限制：本 MVP 不重排/重缩进源布局；首次全量锁形及后续 `ct fmt` CLI 集成仍需单独窗口/任务，不在本次工具产品范围内。
+
+### 首次全量锁形（2026-12-20）
+
+- 使用 `tools/ct_fmt.py` 对 `selfhost` 全部 `.ct` 源做第一次锁形：64 个文件、仅行尾/EOF 规范化（无缩进/注释/token 改动）。
+- 重生成 seed，`check-seed` 两轮逐字节；刷新 `lang73-census.tsv` 行数；将 p88 历史指标中的当前 `Emitter.h.ct` 行数 re-pin 为 1846。
+- `selfhost/check-all.sh` 16 硬门禁全绿（日志 `.temp/m2/check-all-fmtlockb.log`）。

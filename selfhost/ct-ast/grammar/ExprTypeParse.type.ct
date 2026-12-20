@@ -155,7 +155,7 @@ impl ExprTypeParseNs {
         char *buf = 0;
         int cap = 0, i;
         const char *pooled;
-    
+
         if (source::TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
         if (source::TextNs::cat(&buf, &cap, tname) != 0
             || source::TextNs::cat(&buf, &cap, "<") != 0) goto fail;
@@ -177,7 +177,7 @@ impl ExprTypeParseNs {
     {
         const char *p;
         int n;
-    
+
         p = spell;
         while (*p == ' ' || *p == '\t') p++;
         while (*p) {
@@ -977,7 +977,7 @@ pub int tp_ident_bare( char *out, int cap, int *np){
         }
         3 => {
         struct AliasTable *w11_aliases_20 = self->wire.sym->aliases()->table;
-        
+
             int sti = w11_aliases_20->find_trait(rname);
             ExprCoreNs::expr_type_spelling(self->slices.type_parse)->saw_trait = 1;
             if (sti >= 0 && self->wire.sym->adt()->traits[sti].is_static)
@@ -1458,4 +1458,3 @@ impl ExprTypeParse for ExprTypeParseHost {
         return 0;
     }
 }
-

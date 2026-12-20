@@ -38,4 +38,3 @@ namespace grammar;
 pub struct ExprNewObject {
     int unused;
 }
-

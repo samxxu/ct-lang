@@ -1612,7 +1612,7 @@ pub int ps_add_trait( const char *name){
     if (!strncmp(name, "__ct_", 5))
         return self->ps_fail( "identifier '__ct_' is reserved for the compiler");
         struct AliasTable *w11_aliases_143 = self->wire.sym->aliases()->table;
-        
+
     i = w11_aliases_143->add_trait(name);
     struct CNameTable *w11_cnames_302 = self->wire.sym->cnames();
     if (i < 0) return self->ps_fail( w11_cnames_302->last_error());
@@ -2455,70 +2455,3 @@ static void put_json_parse(FILE *f, const char *s)
 /* R6-types (D-050): the support entries are free ps_* functions now; the
    ParseSupport host keeps no methods. These prototypes are the unit-local
    surface the bodies below call. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

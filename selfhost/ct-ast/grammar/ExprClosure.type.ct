@@ -676,4 +676,3 @@ impl ExprClosure for ExprClosureHost {
         return n;
     }
 }
-

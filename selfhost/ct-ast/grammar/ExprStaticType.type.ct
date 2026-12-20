@@ -350,7 +350,7 @@ pub const char *ctype_mcall( int n, int *array_depth, int depth){
         return self->slices.static_type->ctype_expand_text((*self->wire.arena->node(i)).text, 0);
     }
     struct AliasTable *w11_aliases_28 = self->wire.sym->aliases()->table;
-    
+
     si = w11_aliases_28->find_trait((*self->wire.arena->node(n)).text);
     if (si < 0) return (const char *)0;
     for (i = 0; i < self->wire.sym->adt()->traits[si].nm; i++) {
@@ -1304,4 +1304,3 @@ impl ExprStaticTypeFnptrOps for ExprStaticTypeHost {
         return 0;
     }
 }
-

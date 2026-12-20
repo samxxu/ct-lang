@@ -399,7 +399,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
         if (!tps || container_tmpl < 0) return 0;
         if (self->e->wire.sup->ps_iface_ref_type_text( ctype, &tr, &ip)) {
         struct AliasTable *w11_aliases_115 = self->e->wire.sym->aliases()->table;
-        
+
             ti = w11_aliases_115->find_trait(tr);
             if (ti >= 0 && self->e->wire.sym->adt()->traits[ti].path[0]
                 && strcmp(self->e->wire.sym->adt()->traits[ti].path, tps[container_tmpl].path) != 0)
@@ -606,7 +606,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
             for (ii3 = 0; im3 && ii3 < nimpls3; ii3++)
                 if (im3[ii3].use[0] && self->e->wire.sym->adt()->regs->impl.ct_impl_matches(ii3, k)) {
                 struct AliasTable *w11_aliases_135 = self->e->wire.sym->aliases()->table;
-                
+
                     int is_builtin = (strcmp(im3[ii3].use, "Drop") == 0
                                       || strcmp(im3[ii3].use, "Handback") == 0)
                                      && w11_aliases_135->find_trait(im3[ii3].use) < 0;
@@ -902,4 +902,3 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
         return r;
     }
 }
-

@@ -480,7 +480,3 @@ impl ExprTypeTextSubstNs {
 
 /* One word of the numeric class: a C scalar keyword or a qualifier (the
    tokeniser sees the raw spelling, where qualifiers still appear). */
-
-
-
-
