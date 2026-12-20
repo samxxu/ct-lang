@@ -103,13 +103,13 @@ FACADE_FUNCS = [
 EXPECT = {
     "PkgText.h.ct": (TEXT_FUNCS, ["PkgText", "Pkg", "PkgRec",
                                   "LockBuffer", "RecBuffer"], []),
-    "PkgMeta.h.ct": (META_FUNCS, ["PkgMeta", "DepList", "IndexRow"],
+    "PkgMeta.type.ct": (META_FUNCS, ["PkgMeta", "DepList", "IndexRow"],
                      ["PkgText", "PkgIndex"]),
     "PkgStore.h.ct": (STORE_FUNCS, ["PkgStore", "Sha256", "ShaPaths"],
                       ["PkgText", "PkgMeta"]),
-    "PkgLock.h.ct": (LOCK_FUNCS, ["PkgLock", "LockRow", "LockParsedRow"],
+    "PkgLock.type.ct": (LOCK_FUNCS, ["PkgLock", "LockRow", "LockParsedRow"],
                      ["PkgText", "PkgMeta", "PkgStore"]),
-    "PkgGit.h.ct": (GIT_FUNCS, ["PkgGit"],
+    "PkgGit.type.ct": (GIT_FUNCS, ["PkgGit"],
                     ["PkgText", "PkgMeta", "PkgStore"]),
     "PkgInstall.h.ct": (INSTALL_FUNCS,
                         ["PkgInstall", "PkgCache", "Fetched",
@@ -122,6 +122,13 @@ TRAIT_DECL = re.compile(r"(?m)^\s*trait\s+PkgOps\b")
 IMPL_DECL = re.compile(r"(?m)^\s*impl\s+PkgOps\b")
 USE_DECL = re.compile(r"\buse\s+PkgOps\s*;")
 IMPORT_RX = re.compile(r"^\s*import\s+pkg::([A-Za-z0-9_]+)\s*;", re.M)
+
+
+def unit_stem(name):
+    for suffix in (".type.ct", ".trait.ct", ".h.ct", ".m.ct"):
+        if name.endswith(suffix):
+            return name[:-len(suffix)]
+    return name
 
 
 def unit_texts(root):
@@ -233,8 +240,8 @@ def check(root):
             errs.append("%s is missing: the component split needs this unit" % unit)
             continue
         text = texts[unit]
-        if not re.search(r"(?m)^pub\s+struct\s+%s\s*\{" % re.escape(unit[:-5]), text):
-            errs.append("%s declares no `pub struct %s`" % (unit, unit[:-5]))
+        if not re.search(r"(?m)^pub\s+struct\s+%s\s*\{" % re.escape(unit_stem(unit)), text):
+            errs.append("%s declares no `pub struct %s`" % (unit, unit_stem(unit)))
         for t in types:
             if not re.search(r"(?m)^pub\s+struct\s+%s\s*\{" % re.escape(t), text):
                 errs.append("%s: `pub struct %s` is missing" % (unit, t))
@@ -265,8 +272,8 @@ def check(root):
         errs.append("%s is missing" % HOST_UNIT)
     else:
         for unit in EXPECT:
-            if unit in texts and unit[:-5] not in edges.get(HOST_UNIT, []):
-                errs.append("%s does not import pkg::%s" % (HOST_UNIT, unit[:-5]))
+            if unit in texts and unit_stem(unit) not in edges.get(HOST_UNIT, []):
+                errs.append("%s does not import pkg::%s" % (HOST_UNIT, unit_stem(unit)))
 
     # --- S10 (first slice): `seen` is a Vec, not a pointer/capacity triple;
     # REF-3 O1 M3 moved it from PkgText to InstallPlanner. ---
@@ -280,7 +287,7 @@ def check(root):
     for bad in (r"char\s*\*\*\s*seen\s*;", r"\bseencap\b", r"\bnseen\b"):
         if re.search(r"(?m)^\s*%s" % bad, pcode) or re.search(bad, pcode):
             errs.append("S10: PkgText still has a hand-written `seen` field (%s)" % bad)
-    for unit in ("PkgLock.h.ct", "PkgInstall.h.ct", "PkgText.h.ct"):
+    for unit in ("PkgLock.type.ct", "PkgInstall.h.ct", "PkgText.h.ct"):
         code = inv_blank(texts.get(unit, ""))
         for bad in (r"\bnseen\b", r"\bseencap\b"):
             if re.search(bad, code):
@@ -305,7 +312,7 @@ def make_tree(root):
     rest = ["pkgo_" + m for m in METHODS if "pkgo_" + m not in owned]
     host = ["namespace pkg;"]
     for unit in EXPECT:
-        host.append("import pkg::%s;" % unit[:-5])
+        host.append("import pkg::%s;" % unit_stem(unit))
     host.append("import pkg::PkgIndex;")
     host += ["static int %s(struct Pkg *self);" % f for f in rest]
     host += ["static int %s(struct Pkg *self) { return 0; }" % f for f in rest]
@@ -331,9 +338,9 @@ def make_tree(root):
             continue
         out = ["namespace pkg;"]
         out += ["import pkg::%s;" % d for d in allowed]
-        out.append("pub struct %s { int unused; }" % unit[:-5])
+        out.append("pub struct %s { int unused; }" % unit_stem(unit))
         for t in types:
-            if t != unit[:-5]:
+            if t != unit_stem(unit):
                 out.append("pub struct %s { int x; }" % t)
         if unit == "PkgText.h.ct":
             out.append("pub struct Pkg g_pkg;")
@@ -373,7 +380,7 @@ def selftest():
              lambda: write("PkgInstall.h.ct", files["PkgInstall.h.ct"].replace(
                  "    int get_git(void) { return 0; }\n", ""))),
             ("a missing component unit",
-             lambda: os.unlink(os.path.join(base, "PkgMeta.h.ct"))),
+             lambda: os.unlink(os.path.join(base, "PkgMeta.type.ct"))),
             ("a duplicated text body",
              lambda: write(HOST_UNIT, files[HOST_UNIT] +
                            "int pkg_pathf(struct Pkg *self) { return 0; }\n")),

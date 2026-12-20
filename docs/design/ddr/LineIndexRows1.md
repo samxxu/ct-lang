@@ -1,13 +1,13 @@
 # DDR — LineIndex 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/source/LineIndex.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/source/LineIndex.type.ct，17 项。
 
 ## LineIndex
 
 类型：LineIndex
-文件：selfhost/ct-ast/source/LineIndex.h.ct
+文件：selfhost/ct-ast/source/LineIndex.type.ct
 分类：object
-责任：LineIndex 位于 selfhost/ct-ast/source/LineIndex.h.ct；字段：int *starts, int count, int cap 等 4 字段。
+责任：LineIndex 位于 selfhost/ct-ast/source/LineIndex.type.ct；字段：int *starts, int count, int cap 等 4 字段。
 不变量：4 个字段由 LineIndex 方法写；外部只读，计数与容量成对。
 状态归属：LineIndex。
 生命周期：随 LineIndex；会话/行按入口或池管理。

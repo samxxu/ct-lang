@@ -7,7 +7,7 @@ S2 moves the build's semantics-session edge out of `build/Module`:
     pure-data queries Module used to make (`tc_*`, `mem_*`, `type_key_text`).
     Its public surface takes and returns only `Program`, the opts/checkpoint
     records, strings and ints -- no session pointer may leak back to build;
-  * `build/CheckBoundary.h.ct` is the narrow face Module calls, so
+  * `build/CheckBoundary.type.ct` is the narrow face Module calls, so
     `build/Module.h.ct` names no `semantics::` type any more and keeps neither
     a `TypeCheck` nor a `Memory` pointer (the two fields S1 left behind);
   * the per-run ledger reset (nowner / leak flags + Diag reset) runs inside
@@ -30,10 +30,10 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "semantics", "CheckEntry.h.ct")
-BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build", "CheckBoundary.h.ct")
+BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build", "CheckBoundary.type.ct")
 MODULE = os.path.join(ROOT, "selfhost", "ct-ast", "build", "Module.h.ct")
 MODULE_BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build",
-                               "ModuleBoundary.h.ct")
+                               "ModuleBoundary.type.ct")
 
 # The S2 target.  `--semantics-ceiling N` lets a staged slice pin above zero,
 # but the fixture must never accept more references than the tree has today.
@@ -112,7 +112,7 @@ def main(argv):
 
     fails = []
     for path, label in ((ENTRY, "semantics/CheckEntry.h.ct"),
-                        (BOUNDARY, "build/CheckBoundary.h.ct"),
+                        (BOUNDARY, "build/CheckBoundary.type.ct"),
                         (MODULE, "build/Module.h.ct")):
         if not os.path.isfile(path):
             fails.append("%s is missing" % label)
@@ -203,7 +203,7 @@ def main(argv):
     if os.path.isfile(MODULE_BOUNDARY):
         mb = read(MODULE_BOUNDARY)
         if re.search(r"\bsemantics::", mb):
-            fails.append("build/ModuleBoundary.h.ct still names semantics::")
+            fails.append("build/ModuleBoundary.type.ct still names semantics::")
 
     if fails:
         for f in fails:

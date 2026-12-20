@@ -187,7 +187,7 @@ PY
 | 类型 | 现状 | 目标 kind 的契约 | 冲突 |
 | --- | --- | --- | --- |
 | `LModule` | `lir LModule row`（`types.tsv:237`），**49 字段** | `session` ≤10 字段 ≤12 方法（`types.tsv:5-7`） | 49 ≫ 10；本轮拆不动 |
-| `TModule` | `tir TModule row`（`types.tsv:198`），6 字段 / 0 方法 | `tir/TModule.h.ct` 有 47 条自由函数，计划 §3.1 #6 要把 42 条 `TModule *` 转实例方法 | 42 ≫ 12（`session`），`host` 也过不了 12/12 |
+| `TModule` | `tir TModule row`（`types.tsv:198`），6 字段 / 0 方法 | `tir/TModule.type.ct` 有 47 条自由函数，计划 §3.1 #6 要把 42 条 `TModule *` 转实例方法 | 42 ≫ 12（`session`），`host` 也过不了 12/12 |
 | `ParseEntry` | `semantics ParseEntry row`（`types.tsv:180`） | 计划原文“提升为 session 对象” | 48 条自由函数；且 `row` 当前是类型级检查的豁免口 |
 | `LowerSession` | `lir LowerSession row`（`types.tsv:248`） | 计划 O7.3 收 100+ 首参方法 | 一旦升 kind 立即 100+ 方法 |
 
@@ -229,7 +229,7 @@ PY
 
 ### 4.3 `EmitBoundary`：28 条，三宿主，fixture 同 commit
 
-事实修正：`build/EmitBoundary.h.ct` 有 **28** 条自由函数（`p85` 列表 `:44-212`），而 `check_emit_entry.py:82-110` 的 `BOUNDARY_POINTS` 只钉 **27** 个名字，漏掉 `emit_boundary_abi_source`（`:66`）。`EmitBoundary` 自身是 `row` 的 unit anchor（`:25-27`，`types.tsv:359`），`g_entry` 是模块私有静态（`:31`）。
+事实修正：`build/EmitBoundary.type.ct` 有 **28** 条自由函数（`p85` 列表 `:44-212`），而 `check_emit_entry.py:82-110` 的 `BOUNDARY_POINTS` 只钉 **27** 个名字，漏掉 `emit_boundary_abi_source`（`:66`）。`EmitBoundary` 自身是 `row` 的 unit anchor（`:25-27`，`types.tsv:359`），`g_entry` 是模块私有静态（`:31`）。
 
 裁定：**`EmitBoundary` 保持 `row` anchor 不动**（B3 不改 kind），28 条落三个 static-only companion（同单元、读 `g_entry`）：
 

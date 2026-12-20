@@ -151,7 +151,7 @@
       141150 -> 142826（+1676 行）；grammar 的 31 条反向 import 归零，
       79 用户语料、25 goldens、自举与 seed 两轮不变，切片清单仍为 76)
      (W6 R6-cycle TIR/LIR checkpoint 拆分后复测：`Verifier.h.ct` 1004 -> 299 行，
-      LIR 段移入 `backend/lir/LirExpect.h.ct`（780 行）；发射 C
+      LIR 段移入 `backend/lir/LirExpect.type.ct`（780 行）；发射 C
       138542 -> 138894（+352：新单元头/尾与跨单元入口）；79 用户语料、
       25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
      (R6-DOD `->sup->` 入口化后复测：51 个方法 + 7 个字段访问改走
@@ -694,7 +694,7 @@
       丢弃无同 TU 定义的 static 函数原型，`const_key_fold` 的不透明导出类型
       检查 +8 行；发射 C 127515 -> 127603（+88，仅编译器自身源码；用户语料、
       25 goldens 与 seed 两轮不变，切片清单仍为 76)
-     (PKG-26 A1/A2 后复测：`build/ModuleBoundary.h.ct` 增加 C11 构造扫描器
+     (PKG-26 A1/A2 后复测：`build/ModuleBoundary.type.ct` 增加 C11 构造扫描器
       （+113 行），`build/Module.h.ct` 增加默认标准判定与调用（+90 行）；
       发射 C 142826 -> 143108（+282，仅编译器自身源码）；79 用户语料、
       25 goldens、自举与 seed 两轮不变，切片清单仍为 76)
@@ -715,20 +715,20 @@
       每个 .h/.c 各加 3 行）；79 用户语料、25 goldens、seed 两轮与 J-7 不变，
       切片清单仍为 76)
      (R6-2c S2 把 `build` 的语义会话边移入 `semantics/CheckEntry.h.ct` 并加
-      `build/CheckBoundary.h.ct` 适配层后复测：`Module.h.ct` 6,396 -> 6,398 行，
+      `build/CheckBoundary.type.ct` 适配层后复测：`Module.h.ct` 6,396 -> 6,398 行，
       新增两个单元（231 行 .ct，发射 .c 783 行）使编译器自身发射 C
       145316 -> 146533（+1,217：新单元定义/入口调用行，另有全局 fwd 列表
       对 `ct_CheckOpts`/`ct_CheckPoint`/`CheckBoundary` 每个 .h/.c 各加 3 行）；
       79 用户语料、25 goldens、seed 两轮与 J-7 不变，切片清单仍为 76)
      (R6-2c S3 把 `build` 的 shell/map/model 规划与发射边移入
-      `emit/EmitEntry.h.ct` 并加 `build/EmitBoundary.h.ct` 适配层后复测：
+      `emit/EmitEntry.h.ct` 并加 `build/EmitBoundary.type.ct` 适配层后复测：
       `Module.h.ct` 6,398 -> 4,580 行，规划约 1,814 行 .ct 随入口搬到 emit，
       两个新单元使编译器自身发射 C 146533 -> 148097（+1,564：新单元定义/
       入口调用行，另有全局 fwd 列表对 `EmitEntry`/`EmitBoundary` 每个 .h/.c
       各加 3 行）；79 用户语料、25 goldens、seed 两轮与 J-7 不变，
       切片清单仍为 76)
-     (R6-2c S4 把 `build` 的 lower 会话边移入 `lir/LowerEntry.h.ct` 并加
-      `build/LowerBoundary.h.ct` 适配层后复测：`Module.h.ct` 4,580 -> 4,578 行
+     (R6-2c S4 把 `build` 的 lower 会话边移入 `lir/LowerEntry.type.ct` 并加
+      `build/LowerBoundary.type.ct` 适配层后复测：`Module.h.ct` 4,580 -> 4,578 行
       （19 行 `lir::` 直连改为 16 次边界调用），两个新单元使编译器自身发射 C
       148097 -> 149097（+1,000 行）；79 用户语料、25 goldens、seed 两轮与
       J-7 不变，切片清单仍为 76)
@@ -902,7 +902,7 @@
   前言 ~680 行；`Parser.c` 减方法体，调用点改 `ParseUtilOps::` 前缀）。
 
 - **S7-02 PkgInstall 拆分（SH-180，D-099 裁定二）**：`migrate_v2_legacy` 131 行
-  整块迁往新单元 `pkg/PkgMigrateOps.h.ct`；发射 C 188510 → **189178**（+668：
+  整块迁往新单元 `pkg/PkgMigrateOps.type.ct`；发射 C 188510 → **189178**（+668：
   新增 `PkgMigrateOps.c` 680 行——生成物逐单元自包含，新单元携带自己的
   前言/结构定义段；`PkgInstall.c` 相应减行，其余单元各 ±1 行 import 面）。
 
@@ -946,7 +946,7 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   `test/cases` 仅 `38_error_try` 多一行 release。
 - **SH-176（v1.7.10）后的 live 校准**：`pkg/Pkg.h.ct` 的 lock-root 扫描对
   每个 `git` 行无条件校验 store 树摘要、对 `dir` 行按 `--locked` 校验实际
-  本地树（默认构建需 `--allow-dev-override`）；`pkg/PkgLock.h.ct` 的
+  本地树（默认构建需 `--allow-dev-override`）；`pkg/PkgLock.type.ct` 的
   `pkg_verify_lock` 增加 `actual` 模式（`ct verify` 跟随 build 的 `-I`）；
   `pkg/PkgInstall.h.ct` 的 build 提示在锁含 `dir` 行时带 opt-in；发射 C
   189934 → **190050**（+116）；`Emitter.h.ct` 行数与 76 切片不变，
@@ -985,8 +985,8 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   编译器闭包内的这两个单元在发射 C 里直接展开系统 include，发射 C 97858 → 97860
   （+2；82 语料与自举 C 树的语义不变）。
 - **SH-126 B0（TModule/LModule 纯声明搬移）后的 live 校准**：TIR/LIR 的
-  `pub struct` 声明搬入 `backend/tir/TModuleTypes.h.ct` 与
-  `backend/lir/LModuleTypes.h.ct`（两个新单元各带命名标记行），行为单元只留
+  `pub struct` 声明搬入 `backend/tir/TModuleTypes.type.ct` 与
+  `backend/lir/LModuleTypes.type.ct`（两个新单元各带命名标记行），行为单元只留
   kind 宏、私有行与函数；函数体多重集 1,884 个逐哈希不变。发射 C
   105648 → 106151（+503 = `TModuleTypes.c` 173 + `LModuleTypes.c` 172 + 各单元
   多一条 Types include），用户语料 25/25 与自举不动点不变；切片清单仍为 76。
@@ -1430,7 +1430,7 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
 
 - **SH-126 B4 Lower 会话化（g_lower -> LowerSession）后的 live 校准**：
   `struct Lower` 更名 `struct LowerSession` 并移入新单元
-  `backend/lir/LowerSession.h.ct`；行表退到私有表指针后，LModule 持有
+  `backend/lir/LowerSession.type.ct`；行表退到私有表指针后，LModule 持有
   `void *lower`，build 与发射缝从同一模块取回会话。发射 C 113672 → 114613
   （+941：新单元的会话/行表访问函数与 LModule 字段；只改编译器自身源码）。
   用户语料 1,254 文件逐字节、25 goldens、自举两轮与 seed 两轮
@@ -1464,7 +1464,7 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
 
 - **SH-126 B4 CleanupPlanner 拆分后的 live 校准**：清理集合规划（scope 链、
   active 过滤、defer/delete 实体化、loop/break 目标栈）搬入
-  `backend/lir/CleanupPlanner.h.ct`，会话增加三个递归缝回调。发射 C
+  `backend/lir/CleanupPlanner.type.ct`，会话增加三个递归缝回调。发射 C
   115177 → 115528（+351：新单元函数体 + 两个包装；只改编译器自身源码）。
   用户语料 1,254 文件逐字节、25 goldens、自举两轮与 seed 两轮
   （92 .c + 94 .h）不变；`Emitter.h.ct` 仍 1610，切片清单仍 76。

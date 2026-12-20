@@ -66,27 +66,27 @@ SCOPES = {
         "dir": MODULE_DIR,
         "units": {
             "Module.h.ct": ("Module", ["CcCommand"]),
-            "CcCommand.h.ct": ("CcCommand", []),
+            "CcCommand.type.ct": ("CcCommand", []),
         },
-        "owner": {"cc_compose": "CcCommand.h.ct"},
+        "owner": {"cc_compose": "CcCommand.type.ct"},
         "s10": None,
     },
     "builtin": {
         "dir": MODULE_DIR,
         "units": {
             "Module.h.ct": ("Module", ["BuiltinLayer"]),
-            "BuiltinLayer.h.ct": ("BuiltinLayer", []),
+            "BuiltinLayer.type.ct": ("BuiltinLayer", []),
         },
         "owner": {
-            "builtin_layer_init": "BuiltinLayer.h.ct",
-            "builtin_layer_add": "BuiltinLayer.h.ct",
-            "builtin_layer_count": "BuiltinLayer.h.ct",
-            "builtin_layer_unit": "BuiltinLayer.h.ct",
-            "builtin_layer_slot": "BuiltinLayer.h.ct",
-            "builtin_layer_live": "BuiltinLayer.h.ct",
-            "builtin_layer_set_live": "BuiltinLayer.h.ct",
-            "builtin_layer_units": "BuiltinLayer.h.ct",
-            "builtin_layer_lives": "BuiltinLayer.h.ct",
+            "builtin_layer_init": "BuiltinLayer.type.ct",
+            "builtin_layer_add": "BuiltinLayer.type.ct",
+            "builtin_layer_count": "BuiltinLayer.type.ct",
+            "builtin_layer_unit": "BuiltinLayer.type.ct",
+            "builtin_layer_slot": "BuiltinLayer.type.ct",
+            "builtin_layer_live": "BuiltinLayer.type.ct",
+            "builtin_layer_set_live": "BuiltinLayer.type.ct",
+            "builtin_layer_units": "BuiltinLayer.type.ct",
+            "builtin_layer_lives": "BuiltinLayer.type.ct",
         },
         "s10": None,
     },
@@ -245,7 +245,7 @@ def builtin_s10(texts):
     """Module owns no layer rows; BuiltinLayer answers the slot questions."""
     errs = []
     mod = blank(texts.get("Module.h.ct", ""))
-    layer_raw = texts.get("BuiltinLayer.h.ct", "")
+    layer_raw = texts.get("BuiltinLayer.type.ct", "")
     layer = blank(layer_raw)
     if not re.search(r"struct\s+BuiltinLayer\s+\w+\s*;", mod):
         errs.append("Module must hold the layer as a `struct BuiltinLayer` field")
@@ -296,7 +296,7 @@ def cc_s10(texts):
     errs = []
     mod_raw = texts.get("Module.h.ct", "")
     mod = blank(mod_raw)
-    cmd = blank(texts.get("CcCommand.h.ct", ""))
+    cmd = blank(texts.get("CcCommand.type.ct", ""))
     if not re.search(r"struct\s+CcOptions\s+\w+\s*;", mod):
         errs.append("Module must hold `struct CcOptions` for one invocation")
     if not re.search(r"\bcc_compose\s*\(", mod):
@@ -414,7 +414,7 @@ def selftest():
                          "{\n    return self->unit_reaches(0, 1);\n}\n")
             return
         if kind == "builtin_missing":
-            os.unlink(os.path.join(root, MODULE_DIR, "BuiltinLayer.h.ct"))
+            os.unlink(os.path.join(root, MODULE_DIR, "BuiltinLayer.type.ct"))
             return
         if kind == "builtin_readd":
             with open(os.path.join(root, MODULE_DIR, "Module.h.ct"), "a",

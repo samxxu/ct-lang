@@ -12,7 +12,7 @@ set -u
 root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 cd "$root" || exit 2
 STMT=selfhost/ct-ast/lir/LowerStmt.h.ct
-SESS=selfhost/ct-ast/lir/LowerSession.h.ct
+SESS=selfhost/ct-ast/lir/LowerSession.type.ct
 fail=0
 bad() { fail=$((fail + 1)); echo "FAIL s702b4: $1" >&2; }
 ok() { echo "ok   $1"; }
@@ -24,9 +24,9 @@ else
 fi
 if grep -q 'impl LwStmtRec for LwStmtStep' "$STMT"; then ok "impl LwStmtRec for LwStmtStep present"; else bad "impl for LwStmtStep missing"; fi
 if grep -q 'pub trait LwStmtRec' "$SESS"; then
-    bad "pub trait LwStmtRec still declared in LowerSession.h.ct"
+    bad "pub trait LwStmtRec still declared in LowerSession.type.ct"
 else
-    ok "LwStmtRec declaration left LowerSession.h.ct"
+    ok "LwStmtRec declaration left LowerSession.type.ct"
 fi
 if grep -q 'pub struct LwStmtStep' "$STMT"; then ok "LwStmtStep host declared"; else bad "LwStmtStep host missing"; fi
 

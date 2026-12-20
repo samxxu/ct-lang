@@ -230,8 +230,8 @@ $ grep -rhoE "sym_(scope|ctx|types|bares|aliases|imports|adt|fns|cnames)\([^;]*\
 | O7.3 | `lir/LowerTypes.h.ct` | `lw_adt_owns`、`lw_ret_is_fresh`、`lw_ret_unsafe_place`、`lw_spelling_glue`、`lw_struct_needs_init`、`lw_tir_rhs_place`、`lw_vptr_items`、`lw_vptr_stmts` 自递归 |
 | O7.3 | `lir/LowerExpr.h.ct` | `lw_expr` ⇄ `lw_expr_body` ⇄ 20+ 个 `lw_eb_*`（`lw_eb_box`/`lw_eb_newobj`/`lw_eb_unary`/`lw_eb_match_arm`…）；`lw_expr_actual` ⇄ `lw_eb_call*`；`lw_hoist_scan` ⇄ `lw_hoist_scan_body` |
 | O7.3 | `lir/LowerStmt.h.ct` | `lw_one_stmt` ⇄ 17 个 `lw_stmt_*`；`lw_one_stmt` → `lw_block_stmt` → `lw_block_finish` → `lw_fill_block` → `lw_one_stmt`；`lw_emit_hoists`/`lw_hoist_for` 同环 |
-| O7.3 | `lir/CleanupPlanner.h.ct` | `lw_lir_mentions`、`lw_lir_returns` 自递归 |
-| O7.4 | `tir/TModule.h.ct` | `tmod_type` 自递归 |
+| O7.3 | `lir/CleanupPlanner.type.ct` | `lw_lir_mentions`、`lw_lir_returns` 自递归 |
+| O7.4 | `tir/TModule.type.ct` | `tmod_type` 自递归 |
 | O7.4 | `tir/TGraph.h.ct` | `tg_dfs` 自递归 |
 | O7.5 | `emit/LirPrint.h.ct` | `lw_pw_*` 与 `lw_pws_*` 大面积互递归（`lw_pw_expr` ⇄ `lw_pw_kid` ⇄ `lw_pws_expr_*`，`lw_pw_stmt` ⇄ `lw_pws_stmt_*` …） |
 | O7.5 | `emit/EmitterQuery.h.ct`、`emit/EmitterMapText.h.ct` | `default_missing_field_text`、`map_repeatable` 自递归 |
@@ -269,9 +269,9 @@ $ grep -rhoE "sym_(scope|ctx|types|bares|aliases|imports|adt|fns|cnames)\([^;]*\
 | fixture | 钉住的内容 | 受影响批次 |
 | --- | --- | --- |
 | `test/ref1/check_parse_entry.py:37-59` | `grammar/ParseUnit.h.ct` 必须拥有 `Lexer/Parser/ParseSupport/Symbols/Arena` 五个 session、公开 `parse_unit()`；`ParseBoundary` 不得再含 4 个已迁走函数 | O7.1 |
-| `test/ref1/check_emit_entry.py:82-112` | `build/EmitBoundary.h.ct` 必须保留 27 个 `emit_boundary_*` 自由函数名 | O7.5 |
+| `test/ref1/check_emit_entry.py:82-112` | `build/EmitBoundary.type.ct` 必须保留 27 个 `emit_boundary_*` 自由函数名 | O7.5 |
 | `test/ref1/check_emit_entry.py:238-241` | `EntryWriter` 公开面不得出现 `struct Module`/`struct Emitter` | O7.5 |
-| `test/ref1/check_emit_entry.py:268-278` | `build/LowerBoundary.h.ct` 必须保留 11 个 `lower_boundary_*` 自由函数名 | O7.10 |
+| `test/ref1/check_emit_entry.py:268-278` | `build/LowerBoundary.type.ct` 必须保留 11 个 `lower_boundary_*` 自由函数名 | O7.10 |
 | `test/ref1/check_check_entry.py:123-160` | `CheckEntry`/`CheckBoundary` 的公开记录与 `*()` 入口 | O7.8 |
 | `test/ref1/check_symbols_methods.py:172-200` | `Symbols ≤10 methods`、九记录各一 trait、87 个基线方法各活一次 | O7.6 |
 

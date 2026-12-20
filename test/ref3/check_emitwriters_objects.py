@@ -834,7 +834,7 @@ def behaviour(work, env):
 def scan_stage3():
     """REF-3 O6 S3: the plan is an object injected into every writer."""
     print("== stage 3: LModulePlan injection ==")
-    plan_types = os.path.join(UNIT, "lir", "LModuleTypes.h.ct")
+    plan_types = os.path.join(UNIT, "lir", "LModuleTypes.type.ct")
     plan_host = os.path.join(UNIT, "lir", "LModule.h.ct")
     types = blank(read(plan_types))
     host = blank(read(plan_host))
@@ -901,7 +901,7 @@ def scan_stage3():
     units = ["emit/ShellWriter.h.ct", "emit/DeclWriter.h.ct",
              "emit/EntryWriter.h.ct", "emit/Emitter.h.ct",
              "emit/EmitHeader.h.ct", "emit/EmitWriters.h.ct",
-             "lir/LowerEntry.h.ct"]
+             "lir/LowerEntry.type.ct"]
     calls = 0
     allcode = []
     for rel in units:

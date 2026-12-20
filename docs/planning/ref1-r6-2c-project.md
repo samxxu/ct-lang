@@ -6,10 +6,10 @@
 > R6-2c 是 REF-1 W6 的剩余项之一；本文件给出可独立开工/验收/回滚的方案。
 > S1 已把 parse 会话移入 `grammar/ParseUnit.h.ct`，`build/Module.h.ct` 不再
 > 命名 `lex::`/`grammar::`；S2 把语义会话边移入 `semantics/CheckEntry.h.ct`
-> 并经 `build/CheckBoundary.h.ct` 适配；S3 把 shell/map/model 规划与发射边
-> 移入 `emit/EmitEntry.h.ct`（经 `build/EmitBoundary.h.ct`），`Module`
-> 不再 import/命名 `emit::`；S4 把 lower 会话移入 `lir/LowerEntry.h.ct`
-> （经 `build/LowerBoundary.h.ct`），`Module` 不再命名 `lir::`。
+> 并经 `build/CheckBoundary.type.ct` 适配；S3 把 shell/map/model 规划与发射边
+> 移入 `emit/EmitEntry.h.ct`（经 `build/EmitBoundary.type.ct`），`Module`
+> 不再 import/命名 `emit::`；S4 把 lower 会话移入 `lir/LowerEntry.type.ct`
+> （经 `build/LowerBoundary.type.ct`），`Module` 不再命名 `lir::`。
 > S5 已把 Module 的 arena/symbol 协作者收进 `program`、把
 > cycle/layout/`--lib` ABI/诊断体收进 `semantics`，`Module.h.ct` 不再
 > 出现 ast/source/diag/symbols/tir 引用。
@@ -49,7 +49,7 @@
 | S1 | `grammar/ParseEntry.h.ct`：一个 `parse_unit(path, opts, out_program)` 入口，内部持有 Lexer/Parser/ParseSupport；`Module` 只拿 `program` 记录与诊断 | `Module.h.ct` 无 `lex::`/`grammar::`/`symbols::` 引用；check-ast 1845 |
 | S2 | `semantics/CheckEntry.h.ct`：把一个 `program` 记录跑完 TypeCheck/Memory，返回检查点与诊断；`Module` 不持 `TypeCheck`/`Memory` | 无 `semantics::` 直接 import；check-semantics / J-7 |
 | S3 | `emit/EmitEntry.h.ct`：输入 program/检查点，输出 C 树；`Module` 不持 Emitter | 无 `emit::` 直接 import；goldens 25/25+4/4 |
-| S4 | `lir/LowerEntry.h.ct` 归位；`Module` 只调 lower 入口 | 无 `lir::` 直接 import；LIR 87/0 |
+| S4 | `lir/LowerEntry.type.ct` 归位；`Module` 只调 lower 入口 | 无 `lir::` 直接 import；LIR 87/0 |
 | S5 | `program` 类型吸收 `Module` 剩余编排字段（UnitTable/ImportTable/RunOptions）；删 `Module.h.ct` 中 ast/source/diag 引用 | `module_check --check --recursive` deps 4；无环；`--types` 棘轮 |
 | S6 | 重新生成 seed + 全量门禁 + 滚动演练 | check-all 10 道、check-seed 两轮、`git revert` 单批回滚 |
 
@@ -123,7 +123,7 @@ J-7 3/3、docs 全绿（2026-12-06 复跑）。
   **已于 §6 交付**；本清单保留 S1 时点的按片停状态；
 - S3 `emit/EmitEntry.h.ct`（`Module` 不持 `Emitter`，剩余 `symbols::` 随
   shell/map/model 规划外移）；
-- S4 `lir/LowerEntry.h.ct`；S5 `program` 吸收 UnitTable/ImportTable/RunOptions
+- S4 `lir/LowerEntry.type.ct`；S5 `program` 吸收 UnitTable/ImportTable/RunOptions
   并删 ast/source/diag 引用；S6 deps 4 + 全量门禁/回滚演练。
 
 ## 6 S2 交付记录（2026-12-06）
@@ -134,7 +134,7 @@ J-7 3/3、docs 全绿（2026-12-06 复跑）。
 | 红证提交 | `c9cf3fbd6` `test(ref1): R6-2c S2 check entry 红`（只加夹具；父提交 = 基线） |
 | 实现提交 | `b10d3df0b` `feat(build): R6-2c S2 语义检查入口外移` |
 | 入口 | `semantics/CheckEntry.h.ct`：持有 TypeCheck/Memory 会话（bind 一次），纯数据入口 `ct_check_entry_reset(opts, out)` / `set_path` / `in_builtin_layer` / `set_in_builtin_layer` / `iface_type_text` / `type_has_array_init` / `type_key_text`；reset 内跑 own/leak 台账 + Diag 复位并返回 `ct_CheckPoint`（units/级别/path/诊断计数） |
-| 适配层 | `build/CheckBoundary.h.ct`：Module 唯一可见的语义边；checkpoint 留在边界内，只回 reset 的干净态 |
+| 适配层 | `build/CheckBoundary.type.ct`：Module 唯一可见的语义边；checkpoint 留在边界内，只回 reset 的干净态 |
 | 结构夹具 | `test/ref1/check_check_entry.py`（`sh test/ref1/run.sh R6-2c` 同时跑 S1+S2） |
 | 版本 | 1.3.2 不动；未 push、未 tag、未手改 bootstrap（seed 用 `gen-seed.sh` 重新生成） |
 
@@ -145,7 +145,7 @@ J-7 3/3、docs 全绿（2026-12-06 复跑）。
   （Module 经 `parse_boundary_mem2_finish` 调它，S3/S5 再收）。`CheckEntry`
   内确实 import 并调用 TypeCheck/Memory/TypeInfer/TypeInitRewrite/Diag，
   公开面只有 `Program`/opts/checkpoint/字符串/int，无会话指针外漏。
-- `build/ModuleBoundary.h.ct` 另有两条从未使用的 `semantics::Memory` /
+- `build/ModuleBoundary.type.ct` 另有两条从未使用的 `semantics::Memory` /
   `semantics::TypeCheck` import，同属 build→semantics 边，本片一并删除。
 - `check_split.py` 的字段 pin 从 55 降到 53：Module 还余的 `ty`/`mem` 两个
   指针随本片移除（S1 已移走 lex/p）。
@@ -169,7 +169,7 @@ check_split: ok (Module/Program/UnitTable/ImportTable/RunOptions <= 40 fields ea
 
 - `Module.h.ct` 6,396 → 6,398 行（删 3 个 import、2 个字段；复位改走入口，
   注释/形状净 +2）；`semantics::` 19 → 0，`TypeCheck` 3 → 0，`Memory` 3 → 0。
-- 新增 `semantics/CheckEntry.h.ct` 140 行、`build/CheckBoundary.h.ct` 91 行；
+- 新增 `semantics/CheckEntry.h.ct` 140 行、`build/CheckBoundary.type.ct` 91 行；
   发射 C 145316 → 146533（+1,217：两个新单元 .c 783 行 + 全局 fwd 列表），
   seed 重新生成 112 `.c` + 114 `.h`（S1 的 110 + 112）。
 - `types.tsv` 311 → 315 行（CheckEntry / ct_CheckOpts / ct_CheckPoint /
@@ -198,7 +198,7 @@ pkg 166、security 10、sanitizer 711、J-7 3/3、check-semantics 24、docs
 
 - S3 `emit/EmitEntry.h.ct`（`Module` 不持 `Emitter`，剩余 `symbols::` 随
   shell/map/model 规划外移）；
-- S4 `lir/LowerEntry.h.ct`；S5 `program` 吸收 UnitTable/ImportTable/RunOptions
+- S4 `lir/LowerEntry.type.ct`；S5 `program` 吸收 UnitTable/ImportTable/RunOptions
   并删 ast/source/diag 引用；S6 deps 4 + 全量门禁/回滚演练。
 
 ## 7 S3 交付记录（2026-12-06）
@@ -209,7 +209,7 @@ pkg 166、security 10、sanitizer 711、J-7 3/3、check-semantics 24、docs
 | 红证提交 | `b8316cb42` `test(ref1): R6-2c S3 emit entry 红`（只加夹具；父提交 = 基线） |
 | 实现提交 | `679bc23e7` `feat(build): R6-2c S3 发射规划移入 EmitEntry` |
 | 入口 | `emit/EmitEntry.h.ct`（2,333 行）：计划上下文 `ct_EmitCtx`（program/sym/arena/层 unit/live/emit_layout/abi）+ 约 1,814 行 shell/map/model 规划体 + `ct_emit_entry_*` 发射面 |
-| 适配层 | `build/EmitBoundary.h.ct`（209 行）：Module 唯一可见的 emit 边，绑定一次后只传纯数据 |
+| 适配层 | `build/EmitBoundary.type.ct`（209 行）：Module 唯一可见的 emit 边，绑定一次后只传纯数据 |
 | 结构夹具 | `test/ref1/check_emit_entry.py`：默认 `emit:: <= 0`、`lir:: <= 20`（S4 再降 0）、`symbols:: <= 84` |
 | 版本 | 1.3.2 不动；未 push、未 tag；seed 用 `gen-seed.sh` 重新生成 |
 
@@ -260,8 +260,8 @@ J-7 3/3、IR 87、check-semantics 24、docs 全绿（2026-12-06 复跑）。
 | 基线 | `679bc23e7`（S3 交付，v1.3.2） |
 | 红证提交 | `da2f6f60b` `test(ref1): R6-2c S4 lower entry 红`（只改夹具；父提交 = 基线；`lir::` 上限 20→0） |
 | 实现提交 | `562449f17` `feat(build): R6-2c S4 lower 会话移入 LowerEntry` |
-| 入口 | `lir/LowerEntry.h.ct`（102 行）：lower 开关、单单元 build+verify、report，以及 LModule plan 元数据（reset/live/builtin_headers/abi） |
-| 适配层 | `build/LowerBoundary.h.ct`（90 行）：Module 唯一可见的 lower 边 |
+| 入口 | `lir/LowerEntry.type.ct`（102 行）：lower 开关、单单元 build+verify、report，以及 LModule plan 元数据（reset/live/builtin_headers/abi） |
+| 适配层 | `build/LowerBoundary.type.ct`（90 行）：Module 唯一可见的 lower 边 |
 | 结构夹具 | `test/ref1/check_emit_entry.py`：`lir:: <= 0`，并断言 LowerEntry/LowerBoundary 的存在与纯数据面 |
 | 版本 | 1.3.2 不动；未 push、未 tag；seed 用 `gen-seed.sh` 重新生成 |
 

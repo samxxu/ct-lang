@@ -1,13 +1,13 @@
 # DDR — Pos 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/source/Pos.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/source/Pos.type.ct，17 项。
 
 ## Pos
 
 类型：Pos
-文件：selfhost/ct-ast/source/Pos.h.ct
+文件：selfhost/ct-ast/source/Pos.type.ct
 分类：row
-责任：Pos 位于 selfhost/ct-ast/source/Pos.h.ct；字段：int line, int col。
+责任：Pos 位于 selfhost/ct-ast/source/Pos.type.ct；字段：int line, int col。
 不变量：2 个字段由 PosNs 方法写；外部只读。
 状态归属：PosNs。
 生命周期：随 PosNs；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：Pos -> Pos。
 ## PosNs
 
 类型：PosNs
-文件：selfhost/ct-ast/source/Pos.h.ct
+文件：selfhost/ct-ast/source/Pos.type.ct
 分类：namespace
-责任：PosNs 是 selfhost/ct-ast/source/Pos.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PosNs 是 selfhost/ct-ast/source/Pos.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

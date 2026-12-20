@@ -81,7 +81,7 @@ W2 的实现与证据已完成，**DEV 不宣称「P1 交付」已签**：
 
 ```console
 == R2-2 ==
-  FAIL  source/Pos.h.ct exists: missing   (Span/LineIndex/SourceFile 同)
+  FAIL  source/Pos.type.ct exists: missing   (Span/LineIndex/SourceFile 同)
   FAIL  0 bare (int line, int col) parameter pairs: 198 remain
   FAIL  types.tsv 222 rows ...: types.tsv has 218 rows, expected 222
   FAIL  source fixture ...: w2_source: fixture did not build: cannot resolve import 'runtime/text/Pos'

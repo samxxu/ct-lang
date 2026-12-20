@@ -11,7 +11,7 @@ set -u
 root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 cd "$root" || exit 2
 TYPES=selfhost/ct-ast/lir/LowerTypes.h.ct
-SESS=selfhost/ct-ast/lir/LowerSession.h.ct
+SESS=selfhost/ct-ast/lir/LowerSession.type.ct
 fail=0
 bad() { fail=$((fail + 1)); echo "FAIL s702b3: $1" >&2; }
 ok() { echo "ok   $1"; }
@@ -22,9 +22,9 @@ else
     ok "LwTypesRec impl left LowerSession"
 fi
 if grep -q 'pub trait LwTypesRec' "$SESS"; then
-    bad "pub trait LwTypesRec still declared in LowerSession.h.ct"
+    bad "pub trait LwTypesRec still declared in LowerSession.type.ct"
 else
-    ok "LwTypesRec declaration left LowerSession.h.ct"
+    ok "LwTypesRec declaration left LowerSession.type.ct"
 fi
 # the host re-declares the trait in its own unit so the protos act as the
 # forward declaration (an inherent impl has none).

@@ -1,7 +1,7 @@
 /*
  * LowerBoundary.h.ct - R6-2c S4: the build-side face of the lower entry.
  *
- * `lir/LowerEntry.h.ct` owns the lower switch, the per-unit build and the
+ * `lir/LowerEntry.type.ct` owns the lower switch, the per-unit build and the
  * LModule plan metadata; `build/Module` may not import or name a lir unit any
  * more.  These adapters are that narrow edge: every function takes or returns
  * an int, a `void *` unit row or string rows.

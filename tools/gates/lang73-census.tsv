@@ -12,36 +12,12 @@ lir/LowerTypes.h.ct	mixed	2	1	6	1418	LwTypesRec for LwTypesStep
 pkg/PkgInstall.h.ct	mixed	2	5	5	2061	GitFetcherOps for GitFetcher;PlannerOps for InstallPlanner;PkgInstallOps for PkgInstall;PkgInstallFetchOps for PkgInstall;PkgInstallMainOps for PkgInstall
 pkg/PkgStore.h.ct	mixed	2	2	33	889	ct_PkgShaNsRecOps for PkgShaNsRec;ct_PkgStoreNsRecOps for PkgStoreNsRec
 tir/TBuilder.h.ct	mixed	2	10	12	3098	TbStateOps for TbState;TypeBuilderOps for TypeBuilder;TypeAuxOps for TypeBuilder;ExprTargetOps for ExprBuilder;ExprBuilderOps for ExprBuilder;StmtDeclOps for StmtBuilder;StmtBuilderOps for StmtBuilder;BlockBuilderOps for BlockBuilder;TBuilderOps for TBuilder;TBuilderDeclOps for TBuilder
-build/BuiltinLayer.h.ct	pure-type	2	0	14	172	
-build/CcCommand.h.ct	pure-type	2	0	2	96	
-build/CheckBoundary.h.ct	pure-type	2	0	10	113	
-build/EmitBoundary.h.ct	pure-type	2	0	4	305	
-build/LowerBoundary.h.ct	pure-type	2	0	18	160	
-build/ModuleBoundary.h.ct	pure-type	2	0	18	554	
-lir/CleanupPlanner.h.ct	pure-type	2	0	2	467	
-lir/LModuleTypes.h.ct	pure-type	2	0	16	350	
-lir/LirExpect.h.ct	pure-type	2	0	3	849	
 lir/Lower.h.ct	pure-type	2	0	5	1078	
-lir/LowerEntry.h.ct	pure-type	2	0	3	171	
-lir/LowerSession.h.ct	pure-type	2	0	20	520	
-lir/LwCleanupWalk.h.ct	pure-type	2	0	1	101	
 pkg/Pkg.h.ct	pure-type	2	0	11	1382	
-pkg/PkgGit.h.ct	pure-type	2	0	9	465	
-pkg/PkgIndex.h.ct	pure-type	2	0	8	179	
-pkg/PkgLock.h.ct	pure-type	2	0	16	653	
-pkg/PkgMeta.h.ct	pure-type	2	0	28	957	
-pkg/PkgMigrateOps.h.ct	pure-type	2	0	1	157	
 pkg/PkgText.h.ct	pure-type	2	0	20	417	
 source/Intern.h.ct	pure-type	2	0	3	287	
-source/LineIndex.h.ct	pure-type	2	0	2	122	
-source/Pos.h.ct	pure-type	2	0	2	44	
 source/Sh.h.ct	pure-type	2	0	3	460	
-source/SourceFile.h.ct	pure-type	2	0	2	100	
-source/Span.h.ct	pure-type	2	0	2	49	
 tir/TGraph.h.ct	pure-type	2	0	5	590	
-tir/TModule.h.ct	pure-type	2	0	0	1267	
-tir/TModuleTypes.h.ct	pure-type	2	0	27	431	
-tir/Verifier.h.ct	pure-type	2	0	1	280	
 grammar/ExprInstantiate.h.ct	has-multi-impl-trait	3	2	0	906	ExprInstantiate for ExprInstantiateHost;ExprInstantiateCallOps for ExprInstantiateHost
 grammar/ExprOptional.h.ct	has-multi-impl-trait	3	2	0	512	ExprOptional for ExprOptionalHost;ExprTraitInst for ExprOptionalHost
 grammar/ExprTypes.h.ct	has-multi-impl-trait	3	2	0	1260	ExprTypes for ExprTypesHost;ExprTry for ExprTypesHost

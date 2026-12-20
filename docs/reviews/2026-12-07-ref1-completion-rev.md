@@ -72,7 +72,7 @@ import semantics::
 
 `Module.h.ct` 的限定引用只剩 `program::`（131 次）与 `semantics::`（129 次）；
 `ast/source/diag/symbols/lex/grammar/tir/emit/lir` 九个 namespace 均为 0。emit/lir 的
-入口经 `build/EmitBoundary.h.ct` 与 `build/LowerBoundary.h.ct` 收口，属 build 内部单元，
+入口经 `build/EmitBoundary.type.ct` 与 `build/LowerBoundary.type.ct` 收口，属 build 内部单元，
 不是对 emit/lir 的直接边。
 
 `build/` 全部单元的 import 集合（含同模块）：

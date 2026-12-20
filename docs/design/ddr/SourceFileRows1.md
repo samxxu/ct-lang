@@ -1,13 +1,13 @@
 # DDR — SourceFile 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/source/SourceFile.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/source/SourceFile.type.ct，17 项。
 
 ## SourceFile
 
 类型：SourceFile
-文件：selfhost/ct-ast/source/SourceFile.h.ct
+文件：selfhost/ct-ast/source/SourceFile.type.ct
 分类：object
-责任：SourceFile 位于 selfhost/ct-ast/source/SourceFile.h.ct；字段：const char *path, const char *text, int len 等 4 字段。
+责任：SourceFile 位于 selfhost/ct-ast/source/SourceFile.type.ct；字段：const char *path, const char *text, int len 等 4 字段。
 不变量：4 个字段由 SourceFile 方法写；外部只读。
 状态归属：SourceFile。
 生命周期：随 SourceFile；会话/行按入口或池管理。

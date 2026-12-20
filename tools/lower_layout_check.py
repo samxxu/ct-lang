@@ -33,9 +33,9 @@ REPO = os.path.dirname(HERE)
 
 LOWER = os.path.join("selfhost", "ct-ast", "lir", "Lower.h.ct")
 SESSION = os.path.join("selfhost", "ct-ast", "lir",
-                       "LowerSession.h.ct")
+                       "LowerSession.type.ct")
 LMODULE_TYPES = os.path.join("selfhost", "ct-ast", "lir",
-                             "LModuleTypes.h.ct")
+                             "LModuleTypes.type.ct")
 
 # One record per former parallel array. `ct_`-prefixed auxiliary records are
 # what `unit-name-lint` allows next to the unit's main type.
@@ -114,7 +114,7 @@ LOWER_TYPES_PRIVATE = [
 LOWER_TYPES_ALL = LOWER_TYPES_PUB + LOWER_TYPES_PRIVATE
 
 CLEANUP = os.path.join("selfhost", "ct-ast", "lir",
-                       "CleanupPlanner.h.ct")
+                       "CleanupPlanner.type.ct")
 CLEANUP_PUB = [
     "lw_active_for_return", "lw_add_cleanups_to_stmt",
     "lw_add_cleanups_to_block", "lw_tail_cleanups", "lw_jump_cleanups",
@@ -466,7 +466,7 @@ def session_errors(root):
         errs.append("session: `g_lower` is still the shared lowering"
                     " singleton; one `LowerSession` per run")
     if re.search(r"(?m)^(?:static\s+)?struct\s+Lower\s*\{", ltext):
-        errs.append("session: `struct Lower` must move to LowerSession.h.ct")
+        errs.append("session: `struct Lower` must move to LowerSession.type.ct")
     if not re.search(r"import\s+lir::LowerSession\s*;", ltext):
         errs.append("session: Lower.h.ct must import `lir::LowerSession`")
 
@@ -501,7 +501,7 @@ def session_errors(root):
     for name in ROW_TYPES:
         if not re.search(r"(?m)^pub struct %s\s*\{" % name, stext):
             errs.append("session: the row record `%s` must be a pub record in"
-                        " LowerSession.h.ct" % name)
+                        " LowerSession.type.ct" % name)
 
     for fn, want in (("lw_session_new", "calloc"), ("lw_session_free", "free")):
         body = find_function(stext, fn)
@@ -510,7 +510,7 @@ def session_errors(root):
             # vptr prototype (a unit that imports every trait implementer).
             body = find_function(read(os.path.join(root, LOWER)), fn)
         if body is None:
-            errs.append("session: `%s` is missing from LowerSession.h.ct" % fn)
+            errs.append("session: `%s` is missing from LowerSession.type.ct" % fn)
         elif want not in body:
             errs.append("session: `%s` must %s the session" % (fn, want))
 

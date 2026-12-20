@@ -43,9 +43,9 @@ C 名映射：Parser -> Parser。
 ## LowerSession
 
 类型：LowerSession
-文件：selfhost/ct-ast/lir/LowerSession.h.ct
+文件：selfhost/ct-ast/lir/LowerSession.type.ct
 分类：session
-责任：LowerSession 位于 selfhost/ct-ast/lir/CleanupPlanner.h.ct,selfhost/ct-ast/lir/Lower.h.ct,selfhost/ct-ast/lir/LowerExpr.h.ct,selfhost/ct-ast/lir/LowerSession.h.ct,selfhost/ct-ast/lir/LowerStmt.h.ct,selfhost/ct-ast/lir/LowerTypes.h.ct；字段：struct LowerCursor cursor, struct LowerLoops loops, struct LowerFlags flags 等 7 字段。
+责任：LowerSession 位于 selfhost/ct-ast/lir/CleanupPlanner.type.ct,selfhost/ct-ast/lir/Lower.h.ct,selfhost/ct-ast/lir/LowerExpr.h.ct,selfhost/ct-ast/lir/LowerSession.type.ct,selfhost/ct-ast/lir/LowerStmt.h.ct,selfhost/ct-ast/lir/LowerTypes.h.ct；字段：struct LowerCursor cursor, struct LowerLoops loops, struct LowerFlags flags 等 7 字段。
 不变量：7 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：每次 lower 入口创建/复用；lw_session_free 释放表。
@@ -65,7 +65,7 @@ C 名映射：LowerSession -> LowerSession。
 类型：LModule
 文件：selfhost/ct-ast/lir/LModule.h.ct
 分类：object
-责任：LModule 位于 selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：struct Lfunc *funcs, int nfuncs, int fcap 等 49 字段。
+责任：LModule 位于 selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：struct Lfunc *funcs, int nfuncs, int fcap 等 49 字段。
 不变量：49 个字段由 LModule 方法写；外部只读，计数与容量成对。
 状态归属：LModule。
 生命周期：get() 返回 &g_lir；进程内复用，reset 清理。

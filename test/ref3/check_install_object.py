@@ -40,7 +40,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UNIT = os.path.join(ROOT, "selfhost", "ct-ast", "pkg", "PkgInstall.h.ct")
 TEXT = os.path.join(ROOT, "selfhost", "ct-ast", "pkg", "PkgText.h.ct")
-META = os.path.join(ROOT, "selfhost", "ct-ast", "pkg", "PkgMeta.h.ct")
+META = os.path.join(ROOT, "selfhost", "ct-ast", "pkg", "PkgMeta.type.ct")
 PKG = os.path.join(ROOT, "selfhost", "ct-ast", "pkg", "Pkg.h.ct")
 
 FAILS = []

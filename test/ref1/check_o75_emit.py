@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check_o75_emit.py - REF-3c O7.5 emit/build free-function closeout (shapes).
 
-O7.5 converts the ten `emit/` + `build/EmitBoundary.h.ct` units' free
+O7.5 converts the ten `emit/` + `build/EmitBoundary.type.ct` units' free
 functions: the big objects follow D-067 B4 (`ct_EmitBind`/`ct_EmitCfg`/
 `ct_EmitRun`, `ct_EntryText`/`ct_EntryMap`, the three EmitBoundary
 companions), the small stateless helpers land on a static-only namespace, and
@@ -227,7 +227,7 @@ UNIT_PATH = {
     "EmitterText": "emit/EmitterText.h.ct",
     "EmitterQuery": "emit/EmitterQuery.h.ct",
     "EntryWriter": "emit/EntryWriter.h.ct",
-    "EmitBoundary": "build/EmitBoundary.h.ct",
+    "EmitBoundary": "build/EmitBoundary.type.ct",
     "Emitter": "emit/Emitter.h.ct",
     "LirPrint": "emit/LirPrint.h.ct",
 }

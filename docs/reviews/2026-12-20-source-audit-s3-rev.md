@@ -112,7 +112,7 @@ design window: ok (73/12)
 
 - **P2-1（W1 实际树误报）** 当前全树 3 条 W1 全是非 ADT tag：
   `selfhost/ct-ast/pkg/Pkg.h.ct:645`（`snprintf(r->tag, ...)`）、
-  `selfhost/ct-ast/pkg/PkgGit.h.ct:408`（字符串字面量 `"%s/.ct-pkg.tags"`）、
+  `selfhost/ct-ast/pkg/PkgGit.type.ct:408`（字符串字面量 `"%s/.ct-pkg.tags"`）、
   `selfhost/ct-ast/pkg/PkgInstall.h.ct:1294`（`strcmp(r->tag, "-")`）。
   `PkgRec.tag` 是 `const char*` 包标签，不是 ADT 变体 tag。报告已披露 W1 依赖
   tag 字段名（`:25`），且 warn-only/未接 G1，故不阻断；建议后续先按接收者类型/

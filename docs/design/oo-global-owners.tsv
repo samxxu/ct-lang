@@ -42,7 +42,7 @@ g_diag	selfhost/ct-ast/diag/Diag.h.ct	1009	1	Diag	type-spec host
 g_driver	selfhost/ct-ast/cli/Driver.h.ct	1540	1	Driver	type-spec session
 g_emit	selfhost/ct-ast/emit/Emitter.h.ct	1468	1	Emitter	type-spec host
 g_en	selfhost/ct-ast/grammar/Parser.h.ct	240	1	ParseEnum	type-spec host
-g_entry	selfhost/ct-ast/build/EmitBoundary.h.ct	40	1	EmitBoundaryCfg	type-spec type_with_static
+g_entry	selfhost/ct-ast/build/EmitBoundary.type.ct	40	1	EmitBoundaryCfg	type-spec type_with_static
 g_expr	selfhost/ct-ast/grammar/Expr.h.ct	487	2	Emitter	type-spec host
 g_expr_adt_ctor	selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	48	1	ExprAdtCtor	type-spec host
 g_expr_call_check	selfhost/ct-ast/grammar/ExprCallCheck.h.ct	219	1	ExprCallCheck	type-spec host
@@ -75,9 +75,9 @@ g_leak	selfhost/ct-ast/semantics/ParseEntry.h.ct	343	1	PeEntry	type-spec type_wi
 g_lexer	selfhost/ct-ast/lex/Lexer.h.ct	257	1	Lexer	type-spec type_with_static
 g_lir	selfhost/ct-ast/lir/LModule.h.ct	343	1	LModule	type-spec host
 g_load	selfhost/ct-ast/build/Module.h.ct	348	1	Module	type-spec host
-g_lver1_state	selfhost/ct-ast/lir/LirExpect.h.ct	41	1	LverNs1	manual (S5.5 REV R3)
-g_lver2_view	selfhost/ct-ast/lir/LirExpect.h.ct	47	1	LverNs2	manual (S5.5 REV R3)
-g_lw_cleanup_ops	selfhost/ct-ast/lir/CleanupPlanner.h.ct	74	1	LwcleanupopsNs	wide-set (SH-208 DG-05)
+g_lver1_state	selfhost/ct-ast/lir/LirExpect.type.ct	41	1	LverNs1	manual (S5.5 REV R3)
+g_lver2_view	selfhost/ct-ast/lir/LirExpect.type.ct	47	1	LverNs2	manual (S5.5 REV R3)
+g_lw_cleanup_ops	selfhost/ct-ast/lir/CleanupPlanner.type.ct	74	1	LwcleanupopsNs	wide-set (SH-208 DG-05)
 g_lw_proto	selfhost/ct-ast/lir/Lower.h.ct	339	1	LowerSession	type-spec session
 g_lw_step	selfhost/ct-ast/lir/LowerExpr.h.ct	642	1	LwstepNs	wide-set (SH-208 DG-05)
 g_lw_stmt_step	selfhost/ct-ast/lir/LowerStmt.h.ct	437	1	LwstmtstepNs	wide-set (SH-208 DG-05)
@@ -134,7 +134,7 @@ g_support	selfhost/ct-ast/grammar/ParseSupport.h.ct	235	2	Emitter	type-spec host
 g_symbols_template	selfhost/ct-ast/symbols/Symbols.h.ct	1492	1	Symbols	type-spec host
 g_tb	selfhost/ct-ast/tir/TBuilder.h.ct	3033	1	TBuilder	type-spec host
 g_ti	selfhost/ct-ast/semantics/TypeInfer.h.ct	106	1	TypeInferHost	type-spec host
-g_tir	selfhost/ct-ast/tir/TModule.h.ct	252	1	TModule	type-spec host
+g_tir	selfhost/ct-ast/tir/TModule.type.ct	252	1	TModule	type-spec host
 g_tirentry	selfhost/ct-ast/tir/TBuilder.h.ct	3039	1	TBuilder	type-spec host
 g_tmpl	selfhost/ct-ast/grammar/Expr.h.ct	352	1	ExprTemplate	type-spec host
 g_tmpl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1493	1	Symbols	type-spec host
@@ -144,7 +144,7 @@ g_try	selfhost/ct-ast/emit/EmitWriters.h.ct	530	1	Emitter	type-spec host
 g_ty	selfhost/ct-ast/semantics/ParseEntry.h.ct	345	1	PeEntry	type-spec type_with_static
 g_type	selfhost/ct-ast/semantics/TypeCheck.h.ct	95	1	TypeCheck	type-spec host
 g_unit_path	selfhost/ct-ast/grammar/ParseSupport.h.ct	237	1	ParseSupport	type-spec host
-g_verifier	selfhost/ct-ast/tir/Verifier.h.ct	100	1	Verifier	type-spec type_with_static
+g_verifier	selfhost/ct-ast/tir/Verifier.type.ct	100	1	Verifier	type-spec type_with_static
 mem2_acap	selfhost/ct-ast/grammar/Mem2Writes.h.ct	70	1	Mem2WritesNs	wide-set (SH-208 DG-05)
 mem2_args	selfhost/ct-ast/grammar/Mem2Writes.h.ct	68	1	Mem2WritesNs	wide-set (SH-208 DG-05)
 mem2_calls	selfhost/ct-ast/grammar/Mem2Writes.h.ct	71	1	Mem2WritesNs	wide-set (SH-208 DG-05)

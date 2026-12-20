@@ -5,9 +5,9 @@
 ## Tunit
 
 类型：Tunit
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tunit 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：const char *name, const char *ns, int *imports 等 11 字段。
+责任：Tunit 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：const char *name, const char *ns, int *imports 等 11 字段。
 不变量：11 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -25,9 +25,9 @@ C 名映射：Tunit -> Tunit。
 ## Tdecl
 
 类型：Tdecl
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tdecl 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int kind, const char * name 等 21 字段。
+责任：Tdecl 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int id, int kind, const char * name 等 21 字段。
 不变量：21 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -45,9 +45,9 @@ C 名映射：Tdecl -> Tdecl。
 ## Ttype
 
 类型：Ttype
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Ttype 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int kind, const char *key 等 10 字段。
+责任：Ttype 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int id, int kind, const char *key 等 10 字段。
 不变量：10 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -65,9 +65,9 @@ C 名映射：Ttype -> Ttype。
 ## Texpr
 
 类型：Texpr
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Texpr 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int kind, int type 等 18 字段。
+责任：Texpr 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int id, int kind, int type 等 18 字段。
 不变量：18 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -85,9 +85,9 @@ C 名映射：Texpr -> Texpr。
 ## Tstmt
 
 类型：Tstmt
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tstmt 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int kind, long num 等 15 字段。
+责任：Tstmt 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int id, int kind, long num 等 15 字段。
 不变量：15 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -105,9 +105,9 @@ C 名映射：Tstmt -> Tstmt。
 ## Tscope
 
 类型：Tscope
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tscope 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int parent, int kind 等 9 字段。
+责任：Tscope 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int id, int parent, int kind 等 9 字段。
 不变量：9 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -125,9 +125,9 @@ C 名映射：Tscope -> Tscope。
 ## Tvar
 
 类型：Tvar
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tvar 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, const char *name, int type 等 16 字段。
+责任：Tvar 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int id, const char *name, int type 等 16 字段。
 不变量：16 个字段由 TModule 方法写；外部只读。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -145,9 +145,9 @@ C 名映射：Tvar -> Tvar。
 ## Tcleanup
 
 类型：Tcleanup
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tcleanup 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int kind, int body 等 6 字段。
+责任：Tcleanup 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int id, int kind, int body 等 6 字段。
 不变量：6 个字段由 TModule 方法写；外部只读。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -165,9 +165,9 @@ C 名映射：Tcleanup -> Tcleanup。
 ## Tinst
 
 类型：Tinst
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tinst 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, int tmpl, int * args 等 9 字段。
+责任：Tinst 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int id, int tmpl, int * args 等 9 字段。
 不变量：9 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -185,9 +185,9 @@ C 名映射：Tinst -> Tinst。
 ## Tmember
 
 类型：Tmember
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tmember 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int owner, const char * name, int type 等 5 字段。
+责任：Tmember 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int owner, const char * name, int type 等 5 字段。
 不变量：5 个字段由 TModule 方法写；外部只读。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -205,9 +205,9 @@ C 名映射：Tmember -> Tmember。
 ## Tspan
 
 类型：Tspan
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tspan 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int file, int line, int col。
+责任：Tspan 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int file, int line, int col。
 不变量：3 个字段由 TModule 方法写；外部只读。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -225,9 +225,9 @@ C 名映射：Tspan -> Tspan。
 ## Tstruct
 
 类型：Tstruct
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tstruct 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, const char *name, const char **uses 等 13 字段。
+责任：Tstruct 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int id, const char *name, const char **uses 等 13 字段。
 不变量：13 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -245,9 +245,9 @@ C 名映射：Tstruct -> Tstruct。
 ## Tadt
 
 类型：Tadt
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tadt 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int id, const char * name, const char * full 等 6 字段。
+责任：Tadt 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int id, const char * name, const char * full 等 6 字段。
 不变量：6 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -265,9 +265,9 @@ C 名映射：Tadt -> Tadt。
 ## Tadvariant
 
 类型：Tadvariant
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tadvariant 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：const char * name, const char * cname, struct Tadtfield * fields 等 5 字段。
+责任：Tadvariant 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：const char * name, const char * cname, struct Tadtfield * fields 等 5 字段。
 不变量：5 个字段由 TModule 方法写；外部只读，计数与容量成对。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -285,9 +285,9 @@ C 名映射：Tadvariant -> Tadvariant。
 ## Tadtfield
 
 类型：Tadtfield
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tadtfield 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：const char * name, const char * type。
+责任：Tadtfield 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：const char * name, const char * type。
 不变量：2 个字段由 TModule 方法写；外部只读。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -305,9 +305,9 @@ C 名映射：Tadtfield -> Tadtfield。
 ## Tfieldinfo
 
 类型：Tfieldinfo
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tfieldinfo 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：const char * name, const char * type, const char * dims。
+责任：Tfieldinfo 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：const char * name, const char * type, const char * dims。
 不变量：3 个字段由 TModule 方法写；外部只读。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -325,9 +325,9 @@ C 名映射：Tfieldinfo -> Tfieldinfo。
 ## Tmark
 
 类型：Tmark
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Tmark 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int ndecls, int nexprs, int nstmts 等 11 字段。
+责任：Tmark 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int ndecls, int nexprs, int nstmts 等 11 字段。
 不变量：11 个字段由 TModule 方法写；外部只读。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。
@@ -345,9 +345,9 @@ C 名映射：Tmark -> Tmark。
 ## Troot
 
 类型：Troot
-文件：selfhost/ct-ast/tir/TModuleTypes.h.ct
+文件：selfhost/ct-ast/tir/TModuleTypes.type.ct
 分类：row
-责任：Troot 位于 selfhost/ct-ast/tir/TModuleTypes.h.ct；字段：int kind, int unit, const char * name。
+责任：Troot 位于 selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：int kind, int unit, const char * name。
 不变量：3 个字段由 TModule 方法写；外部只读。
 状态归属：TModule。
 生命周期：随 TModule；不单独释放，TModule reset/迁移统一清理。

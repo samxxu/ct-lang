@@ -569,7 +569,7 @@ grammar/ParseSupport.h.ct        alloc=1
 grammar/ParseUnit.h.ct           get=1 nnode=3
 grammar/Parser.h.ct              nnode=6 truncate=1
 grammar/StmtLoop.h.ct            nnode=1
-lir/LirExpect.h.ct               get=1 nnode=4
+lir/LirExpect.type.ct               get=1 nnode=4
 main.ct                          get=1
 semantics/BuildChecks.h.ct       truncate=1
 semantics/TraitSlot.h.ct         get=2 nnode=4

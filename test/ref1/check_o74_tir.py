@@ -161,9 +161,9 @@ UNITS = {
     },
 }
 UNITS_PATH = {
-    "TModule": "tir/TModule.h.ct",
+    "TModule": "tir/TModule.type.ct",
     "TGraph": "tir/TGraph.h.ct",
-    "Verifier": "tir/Verifier.h.ct",
+    "Verifier": "tir/Verifier.type.ct",
     "TBuilder": "tir/TBuilder.h.ct",
     "LModule": "lir/LModule.h.ct",
 }

@@ -18,7 +18,7 @@
  *     narrow traits so each `impl` block stays under the 600-line rule. The
  *     stateless grammar / spelling adapters stay file-scope functions with a
  *     `EntryText`/`EntryMap` statics now (they hold no entry state).
- *   - `build/EmitBoundary.h.ct` owns one `EntryWriter` and calls its methods;
+ *   - `build/EmitBoundary.type.ct` owns one `EntryWriter` and calls its methods;
  *     the exported C-product signatures it exposes are unchanged, and the
  *     planning rows still come back as pure data.
  *

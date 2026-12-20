@@ -1,13 +1,13 @@
 # DDR — LirExpect 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/lir/LirExpect.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/lir/LirExpect.type.ct，17 项。
 
 ## LirExpect
 
 类型：LirExpect
-文件：selfhost/ct-ast/lir/LirExpect.h.ct
+文件：selfhost/ct-ast/lir/LirExpect.type.ct
 分类：row
-责任：LirExpect 位于 selfhost/ct-ast/lir/LirExpect.h.ct；字段：int kind, int origin。
+责任：LirExpect 位于 selfhost/ct-ast/lir/LirExpect.type.ct；字段：int kind, int origin。
 不变量：2 个字段由 LverNs1 方法写；外部只读。
 状态归属：LverNs1。
 生命周期：随 LverNs1；会话/行按入口或池管理。
@@ -25,7 +25,7 @@ C 名映射：LirExpect -> LirExpect。
 ## LverNs1
 
 类型：LverNs1
-文件：selfhost/ct-ast/lir/LirExpect.h.ct
+文件：selfhost/ct-ast/lir/LirExpect.type.ct
 分类：object
 责任：LIR 校验器的错误/静默计数器 owner（`errors`、`quiet`），12 个静态入口转为实例方法；`struct LModule *l` 参数保留。
 不变量：`errors`/`quiet` 只由 LverNs1 方法写；LverNs2 是只读 view，不得复制这两个字段。
@@ -45,7 +45,7 @@ C 名映射：LverNs1 -> LverNs1。
 ## LverNs2
 
 类型：LverNs2
-文件：selfhost/ct-ast/lir/LirExpect.h.ct
+文件：selfhost/ct-ast/lir/LirExpect.type.ct
 分类：object
 责任：LverNs1 的只读 view；10 个静态入口转 view 方法，只经 `owner` 读取，不写 `errors`/`quiet`。
 不变量：`struct LverNs1 *owner` 非空且唯一；不复制 owner 字段。

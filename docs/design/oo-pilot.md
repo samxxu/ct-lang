@@ -87,7 +87,7 @@ get() = 1
 
 ```text
 类型：LowerSession
-文件：selfhost/ct-ast/lir/CleanupPlanner.h.ct 等 6 个文件
+文件：selfhost/ct-ast/lir/CleanupPlanner.type.ct 等 6 个文件
 分类：session
 责任：承载 lowering 的 cursor/tables/hooks/cleanup 状态
 不变量：一个 session 的表互不共享；lw_session_free 释放

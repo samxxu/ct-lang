@@ -16,7 +16,7 @@ bad() { fail=$((fail + 1)); echo "FAIL s702b1: $1" >&2; }
 ok() { echo "ok   $1"; }
 
 # 1) the companion unit exists and owns the cleanup methods.
-COMP=selfhost/ct-ast/lir/CleanupPlanner.h.ct
+COMP=selfhost/ct-ast/lir/CleanupPlanner.type.ct
 if [ ! -f "$COMP" ]; then
     bad "the CleanupPlanner companion unit is missing ($COMP)"
 else

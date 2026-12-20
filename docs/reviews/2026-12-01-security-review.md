@@ -90,7 +90,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 位置 | [`PkgMeta.h.ct:217-224`](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L217-L224) `pkg_store_dir` 直接按 `%s/pkg/%s/%s/%s` 拼接；`version` 无字符集校验 |
+| 位置 | [`PkgMeta.h.ct:217-224`](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L217-L224) `pkg_store_dir` 直接按 `%s/pkg/%s/%s/%s` 拼接；`version` 无字符集校验 |
 | 触发 | 本地包 `version = ../../../../../escaped`，执行 `ct get` |
 | 证据 | 包文件落到 `$CT_HOME` 之外（含重建 `../../../../.ssh` 目录）；已存在目录因 digest 不等被拒 |
 | 影响 | store 之外的任意新目录/文件写入 |
@@ -137,8 +137,8 @@
 | SEC-07 | [`Expr.h.ct:2909`](../../selfhost/ct-ast/grammar/Expr.h.ct#L2909)、[`Expr.h.ct:3184`](../../selfhost/ct-ast/grammar/Expr.h.ct#L3184) | 约 5000 层括号/一元/调用嵌套 → SIGSEGV（rc=139）；ASAN `stack-overflow in parse_unary/parse_postfix` | 不可信源文件使编译器崩溃（DoS） | 解析递归加统一深度上限并返回错误 |
 | SEC-08 | [`Symbols.h.ct:2021-2038`](../../selfhost/ct-ast/symbols/Symbols.type.ct#L2021-L2038) | 5 万链式 struct：54s / 164MB；规模翻倍约 4× | 单文件 CPU/时间 DoS | struct 名查找改哈希；`add_struct` 复用索引 |
 | SEC-09 | [`EmitShell.h.ct:1056-1057`](../../selfhost/ct-ast/emit/ShellWriter.h.ct) | 目录名含 `*/` → 生成 C 首行注释被闭合，注入的函数编译后运行输出 `7` | 绕过 strict 向产物注入 C；CI 执行产物时可升 S1 | 路径转义（注释禁 `*/`）或只写 basename |
-| SEC-10 | [`PkgMeta.h.ct:773-773`](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L773-L773) | `copy_tree` 用 `stat` 跟随链接；包内 `leak -> ~/.ssh/id_rsa` 被复制进 0644 的 store | 包外任意可读文件被复制进 store | 改用 `lstat`，拒绝绝对/`..` 链接目标 |
-| SEC-12 | [`PkgMeta.h.ct:369-369`](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L369-L369) | `ct index verify` 对含 `--upload-pack` 的行返回 `OK (1 rows)` | 索引可携带注入载荷并通过校验 | `index_row_check` 同样校验 git-url |
+| SEC-10 | [`PkgMeta.h.ct:773-773`](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L773-L773) | `copy_tree` 用 `stat` 跟随链接；包内 `leak -> ~/.ssh/id_rsa` 被复制进 0644 的 store | 包外任意可读文件被复制进 store | 改用 `lstat`，拒绝绝对/`..` 链接目标 |
+| SEC-12 | [`PkgMeta.h.ct:369-369`](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L369-L369) | `ct index verify` 对含 `--upload-pack` 的行返回 `OK (1 rows)` | 索引可携带注入载荷并通过校验 | `index_row_check` 同样校验 git-url |
 | SEC-13 | [`Module.h.ct:4576-4623`](../../selfhost/ct-ast/build/Module.h.ct) | `--emit-c` 打印 `cc … out/a b.c`（路径未引用） | 复制建议命令时参数/命令注入 | 打印行统一走 `ct_text_quote` |
 | SEC-14 | [`install.sh:143-169`](../../install.sh#L143-L169) | prefix 中预置 `ct -> victim`，安装后 victim 被启动器内容覆盖（`exit=0`） | 本地任意文件写（内容为启动器）；root + 攻击者可控 prefix 时升 S1 | 写前 `test ! -L`，或写临时名后原子替换 |
 | SEC-17 | [`String.h.ct:43-46`](../../lib/core/String.h.ct#L43-L46)、[`Vec.h.ct:52-61`](../../lib/core/Vec.h.ct#L52-L61) | `String s = { .ptr = buf, .len = 4 }; s.release();` 被接受；REV 独立重跑 `/tmp/ctsec/w2/agg.ct`：ASAN `stack-buffer-underflow ... String_release`，读 `buf` 起始前 8 字节 | 无 `unsafe` 即可伪造句柄头，造成越界读写/错误释放 | 聚合初始化套用成员访问的句柄字段守护；句柄类型禁止命名字段聚合，保留 `Vec` 元素列表字面量 |

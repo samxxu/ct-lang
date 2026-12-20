@@ -115,7 +115,7 @@ W1 baseline 的 8 条 SCC 边里，`semantics -> lir`（9 行）与 `semantics -
 | 单元 | 内容 | 归属 |
 | --- | --- | --- |
 | `backend/verify/Verifier.h.ct` | TIR V1–V4、`ct_verifier_*`（1004→299 行） | `tir` |
-| `backend/lir/LirExpect.h.ct`（新） | LIR V5–V10、`ct_lir_verify*`、`LirExpect`（780 行） | `lir` |
+| `backend/lir/LirExpect.type.ct`（新） | LIR V5–V10、`ct_lir_verify*`、`LirExpect`（780 行） | `lir` |
 | `backend/lir/Lower.h.ct` | 4 处调用改指 `backend::lir::ct_lir_verify*` | `lir` |
 | `types.tsv` | `Verifier`→tir、`LirExpect`→lir（行数仍 284） | — |
 | `tools/ref1-module-baseline.tsv` | 8 条环 pin 全部撤除 | — |

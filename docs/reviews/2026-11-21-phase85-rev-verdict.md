@@ -199,7 +199,7 @@ rc=1
 ```console
 $ git revert --no-edit e88561af
 Auto-merging selfhost/ct-ast/build/Module.h.ct
-CONFLICT (modify/delete): selfhost/ct-ast/build/ModuleBoundary.h.ct deleted in parent of e88561af (...) and modified in HEAD.  Version HEAD of ... left in tree.
+CONFLICT (modify/delete): selfhost/ct-ast/build/ModuleBoundary.type.ct deleted in parent of e88561af (...) and modified in HEAD.  Version HEAD of ... left in tree.
 Auto-merging selfhost/ct-ast/frontend/parse/Expr.h.ct
 error: could not revert e88561af...
 ```

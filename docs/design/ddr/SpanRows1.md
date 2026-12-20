@@ -1,13 +1,13 @@
 # DDR — Span 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/source/Span.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/source/Span.type.ct，17 项。
 
 ## Span
 
 类型：Span
-文件：selfhost/ct-ast/source/Span.h.ct
+文件：selfhost/ct-ast/source/Span.type.ct
 分类：row
-责任：Span 位于 selfhost/ct-ast/source/Span.h.ct；字段：struct Pos start, struct Pos end。
+责任：Span 位于 selfhost/ct-ast/source/Span.type.ct；字段：struct Pos start, struct Pos end。
 不变量：2 个字段由 SpanNs 方法写；外部只读。
 状态归属：SpanNs。
 生命周期：随 SpanNs；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：Span -> Span。
 ## SpanNs
 
 类型：SpanNs
-文件：selfhost/ct-ast/source/Span.h.ct
+文件：selfhost/ct-ast/source/Span.type.ct
 分类：namespace
-责任：SpanNs 是 selfhost/ct-ast/source/Span.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：SpanNs 是 selfhost/ct-ast/source/Span.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

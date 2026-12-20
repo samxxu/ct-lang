@@ -88,7 +88,7 @@
 - `ct.pkg` 的 `publisher` / `ns-root` 校验与 `local` 拒绝见
   [PkgInstall.h.ct:104-126](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L104-L126)；
 - lock v1 拒绝与 v2 header 见 [PkgStore.h.ct:434-442](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L434-L442)、
-  [PkgMeta.h.ct:794](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L794)；
+  [PkgMeta.h.ct:794](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L794)；
 - 契约：I5、§4.1 发布端硬接口 3/4（[契约 §4.1](ct-pkg-get-contract.md#41-ct-get消费端ct-lang-负责)）。
 
 ## 5. 合入门禁（每条 bugfix 一行一合入）

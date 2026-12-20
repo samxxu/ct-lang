@@ -374,7 +374,7 @@ impl LwSessionFactory {
 
 /* The mode switch is process-wide (`--ir=` / `CT_LIR`), not session state:
    two lowering runs share the CLI switch but own independent
-   `struct LowerSession` row tables (backend/lir/LowerSession.h.ct). */
+   `struct LowerSession` row tables (backend/lir/LowerSession.type.ct). */
 
 
 /* S8 glue predicates (definitions near the owning-local model below; the

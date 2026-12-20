@@ -73,8 +73,8 @@ selfhost/ct-ast/grammar/TypeChk.h.ct	85	g_chk	singleton	static struct ct_ChkHost
 selfhost/ct-ast/lex/Lexer.h.ct	567	g_lexer	singleton	static struct Lexer g_lexer;
 selfhost/ct-ast/lir/LModule.h.ct	351	g_lir	singleton	static struct LModule g_lir;
 selfhost/ct-ast/lir/LModule.h.ct	352	g_plan	singleton	static struct LModulePlan g_plan;
-selfhost/ct-ast/lir/LirExpect.h.ct	108	g_lir_errors	flag	static int g_lir_errors;
-selfhost/ct-ast/lir/LirExpect.h.ct	109	g_lir_quiet	flag	static int g_lir_quiet;
+selfhost/ct-ast/lir/LirExpect.type.ct	108	g_lir_errors	flag	static int g_lir_errors;
+selfhost/ct-ast/lir/LirExpect.type.ct	109	g_lir_quiet	flag	static int g_lir_quiet;
 selfhost/ct-ast/lir/Lower.h.ct	305	g_lir_config	singleton	static struct LowerConfig g_lir_config;
 selfhost/ct-ast/lir/LowerTypes.h.ct	78	g_lw_container_prefixes	table	static const struct ct_lw_container_prefix g_lw_container_prefixes[] = { { "Vec_" }, { "Map_" }, { "Box_" }, { "Option_" }, { "Result_" }, { 0 } };
 selfhost/ct-ast/lir/LowerTypes.h.ct	92	g_lw_own_types	table	static const struct ct_lw_own_type g_lw_own_types[] = { { "String", "String" }, { "U16String", "U16String" }, { 0, 0 } };
@@ -108,6 +108,6 @@ selfhost/ct-ast/symbols/Symbols.h.ct	3858	g_inst_reg_template	singleton	static s
 selfhost/ct-ast/symbols/Symbols.h.ct	3859	g_impl_reg_template	singleton	static struct ImplReg g_impl_reg_template;
 selfhost/ct-ast/symbols/Symbols.h.ct	3860	g_adt_reg_template	singleton	static struct AdtReg g_adt_reg_template;
 selfhost/ct-ast/tir/TBuilder.h.ct	358	g_tb	singleton	static struct TBuilder g_tb;
-selfhost/ct-ast/tir/TModule.h.ct	251	g_tir	singleton	static struct TModule g_tir;
-selfhost/ct-ast/tir/Verifier.h.ct	108	g_verifier	singleton	static struct Verifier g_verifier;
-selfhost/ct-ast/tir/Verifier.h.ct	109	g_verifier_quiet	flag	static int g_verifier_quiet;
+selfhost/ct-ast/tir/TModule.type.ct	251	g_tir	singleton	static struct TModule g_tir;
+selfhost/ct-ast/tir/Verifier.type.ct	108	g_verifier	singleton	static struct Verifier g_verifier;
+selfhost/ct-ast/tir/Verifier.type.ct	109	g_verifier_quiet	flag	static int g_verifier_quiet;

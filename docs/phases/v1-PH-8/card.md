@@ -192,7 +192,7 @@ ci23_seed_manifest: OK                                 rc=0
 
 ### 6.5 遇阻与处置
 
-收口时工作树存在**另一会话的在途改动**（`selfhost/ct-ast/build/CheckBoundary.h.ct`
+收口时工作树存在**另一会话的在途改动**（`selfhost/ct-ast/build/CheckBoundary.type.ct`
 的块体缩进，8 个同类块仅 1 个被缩进）。按 battle
 [`s3-closeout-blocked-1`](../../../battle/s3-closeout-blocked-1/verdict.md) 裁定：
 `git stash` → 干净树收口 → 收口后 `stash pop` 恢复。

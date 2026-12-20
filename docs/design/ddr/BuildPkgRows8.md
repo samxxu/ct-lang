@@ -1,11 +1,11 @@
 # DDR — Build/Pkg 行批 8
 
-> S7-02（SH-180，D-099 裁定二授权先行）；selfhost/ct-ast/pkg/PkgMigrateOps.h.ct，1 项。DDR 由 DEV 照写，ARCH 复核位留在任务板 §14。
+> S7-02（SH-180，D-099 裁定二授权先行）；selfhost/ct-ast/pkg/PkgMigrateOps.type.ct，1 项。DDR 由 DEV 照写，ARCH 复核位留在任务板 §14。
 
 ## PkgMigrateOps
 
 类型：PkgMigrateOps
-文件：selfhost/ct-ast/pkg/PkgMigrateOps.h.ct
+文件：selfhost/ct-ast/pkg/PkgMigrateOps.type.ct
 分类：session
 责任：持有 `struct Pkg *arena`，承载 SH-175 的 v2 lock 遗留 `sha256:` 行重钉（`ct migrate` 的 v2 分支）；唯一调用者是 `PkgInstall::migrate` 的 fmt==2 分支。
 不变量：唯一字段 `arena` 由调用点注入；方法不写任何全局状态；失败返回非 0 且不重写 `ct.lock`。

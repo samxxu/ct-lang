@@ -9,7 +9,7 @@
 
 | # | 指令 | 验收 / 产出 |
 | --- | --- | --- |
-| **D-1** | **收口在途改动**：工作区现存 7 文件未提交（`selfhost/ct-ast/emit/EmitHeader.h.ct`、`EntryWriter.h.ct`、`ShellWriter.h.ct`、`lir/LModule.h.ct`、`lir/LowerEntry.h.ct`、`selfhost/types.tsv`、`tools/gates/type-cap-baseline.tsv`），判定归属批次（S3 后段 / S4 前置）→ 完成 → `check-all` 绿 → 提交 → **当次推送** | 0 dirty / 0 ahead；在此之前不开任何新源码窗 |
+| **D-1** | **收口在途改动**：工作区现存 7 文件未提交（`selfhost/ct-ast/emit/EmitHeader.h.ct`、`EntryWriter.h.ct`、`ShellWriter.h.ct`、`lir/LModule.h.ct`、`lir/LowerEntry.type.ct`、`selfhost/types.tsv`、`tools/gates/type-cap-baseline.tsv`），判定归属批次（S3 后段 / S4 前置）→ 完成 → `check-all` 绿 → 提交 → **当次推送** | 0 dirty / 0 ahead；在此之前不开任何新源码窗 |
 | **D-2** | **SH-190 复现定性**：受控容器（≤1 GiB RAM，GCC 12，Linux）跑自举构建取峰值 RSS；红/绿证回卡 | 复现 → P1 插队源码线；不复现 → P2 并入 M2 OOM 语义（[SH-190](../../issues/selfhost/sh190-scratch-unbounded-growth.md)，[D-094](../decisions/D-094.md)） |
 | **D-3** | **SH-191 复核**：CI 加 GCC 12 job 或容器跑 `check-seed.sh`；确认 `-Wformat-truncation` → 修 StmtMatch 缓冲（快赢包节奏）；顺带评估 check-seed 门钉工具链 | 红/绿证回 [SH-191](../../issues/selfhost/sh191-stmtmatch-format-truncation-gcc12.md)；门禁工具链结论落文档 |
 | **D-4** | **SH-182 修复小窗**：S3 收口后、S4 开工前（2–3 天）——trait impl 自递归 + static-call 接收者两条解析限制 + 正/负例 + seed 重钉 | 两片段可编译；`check-ast` 0 failed；seed 两轮逐字节（[SH-182](../../issues/selfhost/sh182-method-resolution-limits.md)） |

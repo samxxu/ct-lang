@@ -1,13 +1,13 @@
 # DDR — Verifier 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/tir/Verifier.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/tir/Verifier.type.ct，17 项。
 
 ## Verifier
 
 类型：Verifier
-文件：selfhost/ct-ast/tir/Verifier.h.ct
+文件：selfhost/ct-ast/tir/Verifier.type.ct
 分类：namespace
-责任：Verifier 位于 selfhost/ct-ast/tir/Verifier.h.ct；字段：int errors, int quiet。
+责任：Verifier 位于 selfhost/ct-ast/tir/Verifier.type.ct；字段：int errors, int quiet。
 不变量：2 个字段由 Verifier 方法写；外部只读。
 状态归属：Verifier。
 生命周期：随 Verifier；会话/行按入口或池管理。

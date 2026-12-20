@@ -1,12 +1,12 @@
 # DDR — lir LwCleanupOps + LwCleanupWalk 批 1
 
 > SH-179 / S7-02 拆分执行批 1（battle `s702-lowersession` 裁定 B）；
-> selfhost/ct-ast/lir/CleanupPlanner.h.ct + lir/LwCleanupWalk.h.ct，2 项。
+> selfhost/ct-ast/lir/CleanupPlanner.type.ct + lir/LwCleanupWalk.type.ct，2 项。
 
 ## LwCleanupOps
 
 类型：LwCleanupOps
-文件：selfhost/ct-ast/lir/CleanupPlanner.h.ct
+文件：selfhost/ct-ast/lir/CleanupPlanner.type.ct
 分类：host
 责任：承载 `CleanupPlanner.h.ct` 原属 `impl LowerSession` 的 11 个**有状态**
 清理规划方法（`lw_materialise` / `lw_jump_cleanups` / `lw_return_cleanups` /
@@ -33,7 +33,7 @@
 ## LwCleanupWalk
 
 类型：LwCleanupWalk
-文件：selfhost/ct-ast/lir/LwCleanupWalk.h.ct
+文件：selfhost/ct-ast/lir/LwCleanupWalk.type.ct
 分类：namespace
 责任：承载两个 LIR 表达式遍历查询 `lw_cleanup_names` / `lw_cleanup_hands`
 （原 `LwCleanupRec` trait 方法 `lw_lir_mentions` / `lw_lir_returns`），以**显式栈**

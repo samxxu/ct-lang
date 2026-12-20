@@ -74,7 +74,7 @@
 - `ct_tr_item` → `TrItem` / `keep-row` / naming=`rename` / pattern=`-`
 - `ct_tr_names` → `TrNames` / `keep-instance` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/build/BuiltinLayer.h.ct`
+## `selfhost/ct-ast/build/BuiltinLayer.type.ct`
 
 - `BuiltinLayer` → `BuiltinLayer` / `merge-into-instance` / naming=`ok` / pattern=`-`
 - `ct_BuiltinLayerNs` → `BuiltinLayer` / `merge-into-instance` / naming=`rename` / pattern=`-`
@@ -83,25 +83,25 @@
 
 - `Cache` → `Cache` / `keep-factory` / naming=`ok` / pattern=`-`
 
-## `selfhost/ct-ast/build/CcCommand.h.ct`
+## `selfhost/ct-ast/build/CcCommand.type.ct`
 
 - `CcCommand` → `CcCommand` / `keep-row` / naming=`ok` / pattern=`-`
 - `CcOptions` → `CcOptions` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_CcCommandNs` → `CcCommandNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/build/CheckBoundary.h.ct`
+## `selfhost/ct-ast/build/CheckBoundary.type.ct`
 
 - `CheckBoundary` → `CheckBoundary` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_CheckBoundaryNs` → `CheckBoundaryNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/build/EmitBoundary.h.ct`
+## `selfhost/ct-ast/build/EmitBoundary.type.ct`
 
 - `EmitBoundary` → `EmitBoundary` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_EmitBoundaryCfg` → `EmitBoundaryCfg` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_EmitBoundaryPlan` → `EmitBoundaryPlan` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_EmitBoundaryRun` → `EmitBoundaryRun` / `singleton-instance` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/build/LowerBoundary.h.ct`
+## `selfhost/ct-ast/build/LowerBoundary.type.ct`
 
 - `LowerBoundary` → `LowerBoundary` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_LowerBoundaryNs` → `LowerBoundaryNs` / `pure-namespace` / naming=`rename` / pattern=`-`
@@ -123,7 +123,7 @@
 - `ct_ModuleSlices` → `ModuleSlices` / `keep-row` / naming=`rename` / pattern=`-`
 - `ct_ModuleUnits` → `ModuleUnits` / `keep-instance` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/build/ModuleBoundary.h.ct`
+## `selfhost/ct-ast/build/ModuleBoundary.type.ct`
 
 - `ModuleBoundary` → `ModuleBoundary` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_CstdScanNs` → `CstdScanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
@@ -575,7 +575,7 @@
 - `TokenStream` → `TokenStream` / `host-instance` / naming=`ok` / pattern=`-`
 - `ct_TsSnap` → `TsSnap` / `keep-row` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/lir/CleanupPlanner.h.ct`
+## `selfhost/ct-ast/lir/CleanupPlanner.type.ct`
 
 - `CleanupPlanner` → `CleanupPlanner` / `keep-row` / naming=`ok` / pattern=`-`
 - `LowerSession` → `LowerSession` / `keep-instance` / naming=`ok` / pattern=`-`
@@ -591,7 +591,7 @@
 - `ct_LmodTypes` → `LModule` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 - `ct_lshellrow` → `LShellRow` / `keep-row` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/lir/LModuleTypes.h.ct`
+## `selfhost/ct-ast/lir/LModuleTypes.type.ct`
 
 - `LMapRow` → `LMapRow` / `keep-row` / naming=`ok` / pattern=`-`
 - `LModule` → `LModule` / `host-instance` / naming=`ok` / pattern=`-`
@@ -610,7 +610,7 @@
 - `ct_ltemp` → `LTemp` / `keep-row` / naming=`rename` / pattern=`-`
 - `ct_ltype` → `LType` / `keep-row` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/lir/LirExpect.h.ct`
+## `selfhost/ct-ast/lir/LirExpect.type.ct`
 
 - `LirExpect` → `LirExpect` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_LverNs1` → `LverNs1` / `singleton-instance` / naming=`rename` / pattern=`-`
@@ -624,7 +624,7 @@
 - `ct_LwHostNs2` → `LwHostNs1` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_LwSessionFactory` → `LwSessionFactory` / `singleton-instance` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/lir/LowerEntry.h.ct`
+## `selfhost/ct-ast/lir/LowerEntry.type.ct`
 
 - `LowerEntry` → `LowerEntry` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_LwEntryNs1` → `LwEntryNs1` / `pure-namespace` / naming=`rename` / pattern=`-`
@@ -637,7 +637,7 @@
 - `ct_LwExprNs` → `LwExprNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 - `ct_cond_text` → `CondText` / `keep-row` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/lir/LowerSession.h.ct`
+## `selfhost/ct-ast/lir/LowerSession.type.ct`
 
 - `LowerCursor` → `LowerCursor` / `keep-row` / naming=`ok` / pattern=`-`
 - `LowerFlags` → `LowerFlags` / `keep-row` / naming=`ok` / pattern=`-`
@@ -681,12 +681,12 @@
 
 - `ct_PkgCommandNs` → `PkgCommandNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/pkg/PkgGit.h.ct`
+## `selfhost/ct-ast/pkg/PkgGit.type.ct`
 
 - `PkgGit` → `PkgGit` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_PkgGitNs` → `PkgGitNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/pkg/PkgIndex.h.ct`
+## `selfhost/ct-ast/pkg/PkgIndex.type.ct`
 
 - `PkgIndex` → `PkgIndex` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_IndexModelNs` → `IndexModelNs` / `pure-namespace` / naming=`rename` / pattern=`-`
@@ -699,14 +699,14 @@
 - `ct_GitFetcher` → `GitFetcher` / `keep-instance` / naming=`rename` / pattern=`-`
 - `ct_InstallPlanner` → `InstallPlanner` / `keep-instance` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/pkg/PkgLock.h.ct`
+## `selfhost/ct-ast/pkg/PkgLock.type.ct`
 
 - `LockParsedRow` → `LockParsedRow` / `keep-row` / naming=`ok` / pattern=`-`
 - `LockRow` → `LockRow` / `keep-row` / naming=`ok` / pattern=`-`
 - `PkgLock` → `PkgLock` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_PkgLockNs` → `PkgLockNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/pkg/PkgMeta.h.ct`
+## `selfhost/ct-ast/pkg/PkgMeta.type.ct`
 
 - `DepList` → `DepList` / `keep-row` / naming=`ok` / pattern=`-`
 - `IndexRow` → `IndexRow` / `keep-row` / naming=`ok` / pattern=`-`
@@ -868,12 +868,12 @@
 - `Intern` → `Intern` / `singleton-instance` / naming=`ok` / pattern=`-`
 - `ct_InternNs` → `Intern` / `singleton-instance` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/source/LineIndex.h.ct`
+## `selfhost/ct-ast/source/LineIndex.type.ct`
 
 - `LineIndex` → `LineIndex` / `host-instance` / naming=`ok` / pattern=`-`
 - `ct_LineIndexNs` → `LineIndex` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
-## `selfhost/ct-ast/source/Pos.h.ct`
+## `selfhost/ct-ast/source/Pos.type.ct`
 
 - `Pos` → `Pos` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_PosNs` → `PosNs` / `pure-namespace` / naming=`rename` / pattern=`-`
@@ -884,12 +884,12 @@
 - `ct_ScratchNs` → `Scratch` / `singleton-instance` / naming=`rename` / pattern=`-`
 - `ct_TextNs` → `TextNs` / `pure-namespace` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/source/SourceFile.h.ct`
+## `selfhost/ct-ast/source/SourceFile.type.ct`
 
 - `SourceFile` → `SourceFile` / `host-instance` / naming=`ok` / pattern=`-`
 - `ct_SourceFileNs` → `SourceFile` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
-## `selfhost/ct-ast/source/Span.h.ct`
+## `selfhost/ct-ast/source/Span.type.ct`
 
 - `Span` → `Span` / `keep-row` / naming=`ok` / pattern=`-`
 - `ct_SpanNs` → `SpanNs` / `pure-namespace` / naming=`rename` / pattern=`-`
@@ -973,7 +973,7 @@
 - `ct_tedge` → `Tedge` / `keep-row` / naming=`rename` / pattern=`-`
 - `ct_tnode` → `Tnode` / `keep-row` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/tir/TModule.h.ct`
+## `selfhost/ct-ast/tir/TModule.type.ct`
 
 - `TModule` → `TModule` / `host-instance` / naming=`ok` / pattern=`view`
 - `ct_TmodAdt` → `TModule` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
@@ -983,7 +983,7 @@
 - `ct_TmodStore` → `TModule` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 - `ct_TmodTypes` → `TModule` / `merge-host-facade` / naming=`rename` / pattern=`host-facade`
 
-## `selfhost/ct-ast/tir/TModuleTypes.h.ct`
+## `selfhost/ct-ast/tir/TModuleTypes.type.ct`
 
 - `TModule` → `TModule` / `host-instance` / naming=`ok` / pattern=`view`
 - `TModuleTypes` → `TModuleTypes` / `keep-row` / naming=`ok` / pattern=`-`
@@ -1011,7 +1011,7 @@
 - `ct_tunit` → `Tunit` / `keep-row` / naming=`rename` / pattern=`-`
 - `ct_tvar` → `Tvar` / `keep-row` / naming=`rename` / pattern=`-`
 
-## `selfhost/ct-ast/tir/Verifier.h.ct`
+## `selfhost/ct-ast/tir/Verifier.type.ct`
 
 - `Verifier` → `Verifier` / `move-state-static` / naming=`ok` / pattern=`-`
 

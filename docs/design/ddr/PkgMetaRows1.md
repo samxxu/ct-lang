@@ -1,13 +1,13 @@
 # DDR — PkgMeta 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/pkg/PkgMeta.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/pkg/PkgMeta.type.ct，17 项。
 
 ## DepList
 
 类型：DepList
-文件：selfhost/ct-ast/pkg/PkgMeta.h.ct
+文件：selfhost/ct-ast/pkg/PkgMeta.type.ct
 分类：row
-责任：DepList 位于 selfhost/ct-ast/pkg/PkgMeta.h.ct；字段：char ** spec, int n, int cap。
+责任：DepList 位于 selfhost/ct-ast/pkg/PkgMeta.type.ct；字段：char ** spec, int n, int cap。
 不变量：3 个字段由 PkgStoreNs 方法写；外部只读，计数与容量成对。
 状态归属：PkgStoreNs。
 生命周期：随 PkgStoreNs；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：DepList -> DepList。
 ## IndexRow
 
 类型：IndexRow
-文件：selfhost/ct-ast/pkg/PkgMeta.h.ct
+文件：selfhost/ct-ast/pkg/PkgMeta.type.ct
 分类：row
-责任：IndexRow 位于 selfhost/ct-ast/pkg/PkgMeta.h.ct；字段：int line, char *dir, const char *name 等 8 字段。
+责任：IndexRow 位于 selfhost/ct-ast/pkg/PkgMeta.type.ct；字段：int line, char *dir, const char *name 等 8 字段。
 不变量：8 个字段由 PkgStoreNs 方法写；外部只读。
 状态归属：PkgStoreNs。
 生命周期：随 PkgStoreNs；会话/行按入口或池管理。
@@ -45,9 +45,9 @@ C 名映射：IndexRow -> IndexRow。
 ## PkgMeta
 
 类型：PkgMeta
-文件：selfhost/ct-ast/pkg/PkgMeta.h.ct
+文件：selfhost/ct-ast/pkg/PkgMeta.type.ct
 分类：row
-责任：PkgMeta 位于 selfhost/ct-ast/pkg/PkgMeta.h.ct；字段：int unused。
+责任：PkgMeta 位于 selfhost/ct-ast/pkg/PkgMeta.type.ct；字段：int unused。
 不变量：1 个字段由 PkgStore 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 PkgStore 提供。
 生命周期：无运行时状态，随进程/编译期。
@@ -65,9 +65,9 @@ C 名映射：PkgMeta -> PkgMeta。
 ## PkgMetaIndexNs
 
 类型：PkgMetaIndexNs
-文件：selfhost/ct-ast/pkg/PkgMeta.h.ct
+文件：selfhost/ct-ast/pkg/PkgMeta.type.ct
 分类：namespace
-责任：PkgMetaIndexNs 是 selfhost/ct-ast/pkg/PkgMeta.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgMetaIndexNs 是 selfhost/ct-ast/pkg/PkgMeta.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。
@@ -85,9 +85,9 @@ C 名映射：PkgMetaIndexNs -> PkgMetaIndexNs。
 ## PkgMetaNs
 
 类型：PkgMetaNs
-文件：selfhost/ct-ast/pkg/PkgMeta.h.ct
+文件：selfhost/ct-ast/pkg/PkgMeta.type.ct
 分类：namespace
-责任：PkgMetaNs 是 selfhost/ct-ast/pkg/PkgMeta.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgMetaNs 是 selfhost/ct-ast/pkg/PkgMeta.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

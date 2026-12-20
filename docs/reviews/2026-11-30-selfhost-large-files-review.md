@@ -42,7 +42,7 @@
 | 14 | [`backend/emit/Emitter.h.ct`](../../selfhost/ct-ast/emit/Emitter.h.ct) | 1,610 | 发射器共享状态、类型/名字/生命周期工具 | **不建议为行数拆**；只可抽纯工具函数 | **低收益** |
 | 15 | [`tool/driver/Driver.h.ct`](../../selfhost/ct-ast/cli/Driver.h.ct) | 1,585 | CLI：compile/build/check/show、参数、输出 | `DriverCompile` / `DriverBuild` / `DriverCheck`；共享 `Driver` 状态 | **中**，1–2 周 |
 | 16 | [`frontend/parse/ExprTypeParse.h.ct`](../../selfhost/ct-ast/grammar/ExprTypeParse.h.ct) | 1,293 | 类型读取、泛型、functor 箭头、`My::Type` | `TypeAtom` / `TypeGeneric` / `TypeFunctor` | **中**，3–5 天 |
-| 17 | [`backend/tir/TModule.h.ct`](../../selfhost/ct-ast/tir/TModule.h.ct) | 1,291 | TIR 类型定义/kind 枚举 | `TModuleTypes` / `TModuleKinds`；纯声明，低风险 | **易**，2–4 天 |
+| 17 | [`backend/tir/TModule.type.ct`](../../selfhost/ct-ast/tir/TModule.type.ct) | 1,291 | TIR 类型定义/kind 枚举 | `TModuleTypes` / `TModuleKinds`；纯声明，低风险 | **易**，2–4 天 |
 | 18 | [`backend/lir/LModule.h.ct`](../../selfhost/ct-ast/lir/LModule.h.ct) | 1,278 | LIR 类型定义/kind 枚举 | `LModuleTypes` / `LModuleKinds`；纯声明 | **易**，2–4 天 |
 | 19 | [`frontend/parse/ExprStaticType.h.ct`](../../selfhost/ct-ast/grammar/ExprStaticType.h.ct) | 1,233 | 按 node kind 的静态类型分片 | 按 `ADTCTOR`/`VAR`/`TRY`/`INDEX`/`DEREF` 继续切片 | **中**，3–5 天 |
 | 20 | [`frontend/parse/ParseSupport.h.ct`](../../selfhost/ct-ast/grammar/ParseSupport.h.ct) | 1,223 | parser 支持 trait + std 表 | `ParseSupportTables`（map std names/headers）+ 支持逻辑 | **易**，1–2 天 |

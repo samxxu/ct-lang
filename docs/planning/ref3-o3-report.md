@@ -108,7 +108,7 @@ sha256 与夹具表一致——红的是对象边界，不是产品差异。
 - 16 个无状态 grammar / spelling 适配器保留文件级自由函数并打
   `ct-free: pure`（不持入口状态）；`ee_lir_body` 作为
   `set_lir_body_hook` 的函数指针同理。入口对象只剩绑定上下文与 scratch。
-- `build/EmitBoundary.h.ct` 持有唯一的 `static struct EntryWriter g_entry`，
+- `build/EmitBoundary.type.ct` 持有唯一的 `static struct EntryWriter g_entry`，
   逐入口调用对象方法；对 `build/Module` 的 `emit_boundary_*` 纯数据签名不变。
 - 更名同步 `module.toml`、`types.tsv`（`EmitEntry` row → `EntryWriter` value，
   删 `ct_EmitCtx` session 行）、`test/ref1/check_emit_entry.py`、two_instance
@@ -122,7 +122,7 @@ sha256 与夹具表一致——红的是对象边界，不是产品差异。
 | `ShellWriter` | `emit/ShellWriter.h.ct` + 5 个窄 trait | `ctx`、`decl`、46 个方法 |
 | `DeclWriter` | `emit/DeclWriter.h.ct` + 6 个窄 trait | `ctx` + 去重/layout 状态，46 个方法 |
 | `EntryWriter` | `emit/EntryWriter.h.ct` + 6 个窄 trait | 绑定上下文 + header scratch，69 个方法 |
-| `LModule` | `lir/LModuleTypes.h.ct` | 新增 `plan` 字段；`lmod_reset` 保存/恢复 |
+| `LModule` | `lir/LModuleTypes.type.ct` | 新增 `plan` 字段；`lmod_reset` 保存/恢复 |
 
 不变量：plan 跨 reset 存活且由 LModule 拥有；writer 只读 `ctx->plan`；一次
 产品写入内 `ctx->out` 与 `host->env.out` 一致；`ctx->header` 与产品类别一致；

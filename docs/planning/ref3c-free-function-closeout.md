@@ -196,19 +196,19 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 | 3 | `grammar/ParseSupport.h.ct` | 49 | 48 条无首参，1 条 `FILE *`；已有 84 个方法 | `ps_*` 全局访问器并入 `ParseSupport` 字段/方法；与 semantics 侧重复的 `ps_mem_*` 入口收敛到 `ct_PsSem`/`ParseEntry`；`FILE *` hook 标 `callback` |
 | 4 | `semantics/ParseEntry.h.ct` | 48 | 48 条无首参；`parse_entry_*` 全局单例 | 提升为 `ParseEntry` session 对象（状态 + 方法）；若只做转发，收进 `ParseEntryNs` 静态 namespace；禁止用 `pure` 继续全局化 |
 | 5 | `emit/LirPrint.h.ct` | 47 | 37 条 `LowerSession *`，9 条无首参，1 条 `FILE *` | 新建 `ct_LirPrinter` 对象持 `LowerSession *`，打印 helper 归其方法；`FILE *` sink hook 标 `callback`；不要跨模块给 `LowerSession` 加方法（emit 与 lir 不同模块） |
-| 6 | `tir/TModule.h.ct` | 47 | 42 条 `TModule *`，5 条无首参 | 默认不升 kind（§2.4 B3）：读写/查询归 companion 对象/静态 namespace；构造/单例入口作 `TModule::new` / `TModule::get`；若裁定升 `session`，先拆方法到 ≤12 |
+| 6 | `tir/TModule.type.ct` | 47 | 42 条 `TModule *`，5 条无首参 | 默认不升 kind（§2.4 B3）：读写/查询归 companion 对象/静态 namespace；构造/单例入口作 `TModule::new` / `TModule::get`；若裁定升 `session`，先拆方法到 ≤12 |
 | 7 | `lir/LowerExpr.h.ct` | 45 | 40 条 `LowerSession *`，4 条 `ct_cond_text *`，1 条无首参 | 40 条在本单元 `impl LowerSession`（同模块卫星 impl）；条件文本 helper 归 `ct_cond_text` 方法或静态 namespace；1 条静态入口归 `LowerExpr` |
 | 8 | `grammar/ParseUnit.h.ct` | 41 | 36 条无首参，4 条 `Program *`，1 条 `Pos` | 同 `ParseEntry`：提升 `ParseUnit` 状态对象；`Program *` helper 进静态 namespace（`Program` 在 program 模块，跨模块不加方法） |
 | 9 | `semantics/ParseBoundary.h.ct` | 40 | 35 条无首参，4 条 `Program *`，1 条 `Pos` | 边界报告/错误状态归 `ParseBoundary` session 对象；`Program *` helper 进静态 namespace |
 | 10 | `lir/LModule.h.ct` | 39 | 24 条 `LModule *`，14 条无首参，1 条 `LModulePlan *` | 默认不升 kind（§2.4 B3）：24 条归 companion 对象（`LModulePlan` 已有 21 方法）；14 条构造/reset/单例入口作 `LModule::new` / `LModule::get`；若裁定升 `session`，49 字段必须先拆 |
 | 11 | `diag/Diag.h.ct` | 36 | 18 条 `Pos`，17 条无首参，1 条 `FILE *`；已有 31 个方法 | 不再往 `Diag` 堆方法（12 方法上限）；`Pos` 告警入口放进子对象 `ct_DiagBanner`；计数器/注册表入口归 `Diag` 现有方法或 `DiagRegistry`；`FILE *` hook 标 `callback` |
 | 12 | `semantics/TypeInfer.h.ct` | 33 | 33 条 `TypeCheck *` | `TypeCheck` 是 `row`；新建 `ct_TypeInfer` 子对象持 `TypeCheck *`（或先按字段数评估升为 `session`）；不要为归零硬造 33 个 `TypeCheck` 方法撞上限 |
-| 13 | `lir/LowerSession.h.ct` | 30 | 23 条 `LowerSession *`，7 条无首参 | 23 条归 `LowerSession` 实例方法；7 条 `*_table_new` 作静态工厂或表类型 `new`；`lw_session_new/free` 作静态/实例入口 |
+| 13 | `lir/LowerSession.type.ct` | 30 | 23 条 `LowerSession *`，7 条无首参 | 23 条归 `LowerSession` 实例方法；7 条 `*_table_new` 作静态工厂或表类型 `new`；`lw_session_new/free` 作静态/实例入口 |
 | 14 | `symbols/Symbols.type.ct` | 30 | 9 条 `Symbols *`，17 条表指针，4 条无首参；已有 142 个方法 | 9 条归 `Symbols` 实例方法但先处理 method-on-temporary；17 条表访问器按 D-045 facade 保留 `ffi` 或归表对象方法（需所有者裁定）；4 条作静态入口 |
 | 15 | `emit/Emitter.h.ct` | 29 | 28 条无首参，1 条 `WriterContext *`；已有 6 个方法 | `ct_emit_bind_*`/`set_*` 归 `Emitter` 实例方法；构造/绑定入口作 `Emitter::new`；`WriterContext *` 归 `WriterContext` 方法；接近 12 上限时拆 `ct_EmitBind` 子对象 |
 | 16 | `grammar/Parser.h.ct` | 29 | 以 `parse_*`/trait helper 为主；已有 71 个方法 | `parse_*`/trait helper 归 `Parser` 方法或已有 `ct_ParseTrait` 子对象；Arena/Pos helper 进静态 namespace |
 | 17 | `lir/LowerStmt.h.ct` | 29 | 29 条 `LowerSession *` | 全部归同模块 `impl LowerSession`；按语句种类分批；递归 `lw_stmt_*` 用显式栈或 trait |
-| 18 | `build/EmitBoundary.h.ct` | 28 | 27 条无首参，1 条 `Program *` | `EmitBoundary` 由 `row` 提升为边界 session 对象（`bind`/`reset`/`plan_*` 方法）；`Program *` helper 进静态 namespace |
+| 18 | `build/EmitBoundary.type.ct` | 28 | 27 条无首参，1 条 `Program *` | `EmitBoundary` 由 `row` 提升为边界 session 对象（`bind`/`reset`/`plan_*` 方法）；`Program *` helper 进静态 namespace |
 | 19 | `lir/Lower.h.ct` | 24 | 15 条无首参，8 条 `LowerSession *`，1 条 `LModule *` | 8 条归 `LowerSession` 实例方法；15 条编排/入口作静态或实例方法；`LModule` 参数归 `LModule` |
 | 20 | `semantics/BuildChecks.h.ct` | 24 | 11 条 `Program *`，4 条 `Symbols *`，8 条无首参，1 条 `Arena *` | 建 `ct_BuildChecks` 对象持 `Program *`/`Symbols *`，按检查项方法化；跨模块 `Program` 不加方法 |
 
@@ -272,12 +272,12 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 | `lir/LowerTypes.h.ct` | 50 | O7.3 |
 | `lir/LowerExpr.h.ct` | 45 | O7.3 |
 | `lir/LModule.h.ct` | 39 | O7.4 |
-| `lir/LowerSession.h.ct` | 30 | O7.3 |
+| `lir/LowerSession.type.ct` | 30 | O7.3 |
 | `lir/LowerStmt.h.ct` | 29 | O7.3 |
 | `lir/Lower.h.ct` | 24 | O7.3 |
-| `lir/LirExpect.h.ct` | 22 | O7.3 |
-| `lir/CleanupPlanner.h.ct` | 21 | O7.3 |
-| `lir/LowerEntry.h.ct` | 15 | O7.3 |
+| `lir/LirExpect.type.ct` | 22 | O7.3 |
+| `lir/CleanupPlanner.type.ct` | 21 | O7.3 |
+| `lir/LowerEntry.type.ct` | 15 | O7.3 |
 
 #### emit（122）
 
@@ -297,33 +297,33 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 
 | 单元 | 未标数 | 批次 |
 | --- | ---: | --- |
-| `pkg/PkgMeta.h.ct` | 23 | O7.9 |
+| `pkg/PkgMeta.type.ct` | 23 | O7.9 |
 | `pkg/PkgStore.h.ct` | 22 | O7.9 |
 | `pkg/Pkg.h.ct` | 17 | O7.9 |
 | `pkg/PkgText.h.ct` | 15 | O7.9 |
-| `pkg/PkgLock.h.ct` | 12 | O7.9 |
-| `pkg/PkgGit.h.ct` | 8 | O7.9 |
-| `pkg/PkgIndex.h.ct` | 6 | O7.9 |
+| `pkg/PkgLock.type.ct` | 12 | O7.9 |
+| `pkg/PkgGit.type.ct` | 8 | O7.9 |
+| `pkg/PkgIndex.type.ct` | 6 | O7.9 |
 
 #### build（81）
 
 | 单元 | 未标数 | 批次 |
 | --- | ---: | --- |
-| `build/EmitBoundary.h.ct` | 28 | O7.5 |
-| `build/LowerBoundary.h.ct` | 15 | O7.10 |
-| `build/ModuleBoundary.h.ct` | 15 | O7.10 |
-| `build/BuiltinLayer.h.ct` | 12 | O7.10 |
-| `build/CheckBoundary.h.ct` | 8 | O7.10 |
+| `build/EmitBoundary.type.ct` | 28 | O7.5 |
+| `build/LowerBoundary.type.ct` | 15 | O7.10 |
+| `build/ModuleBoundary.type.ct` | 15 | O7.10 |
+| `build/BuiltinLayer.type.ct` | 12 | O7.10 |
+| `build/CheckBoundary.type.ct` | 8 | O7.10 |
 | `build/UnitGraph.h.ct` | 2 | O7.10 |
-| `build/CcCommand.h.ct` | 1 | O7.10 |
+| `build/CcCommand.type.ct` | 1 | O7.10 |
 
 #### tir（77）
 
 | 单元 | 未标数 | 批次 |
 | --- | ---: | --- |
-| `tir/TModule.h.ct` | 47 | O7.4 |
+| `tir/TModule.type.ct` | 47 | O7.4 |
 | `tir/TGraph.h.ct` | 16 | O7.4 |
-| `tir/Verifier.h.ct` | 9 | O7.4 |
+| `tir/Verifier.type.ct` | 9 | O7.4 |
 | `tir/TBuilder.h.ct` | 5 | O7.4 |
 
 #### symbols（53）
@@ -339,10 +339,10 @@ O7.0 的出口（二值）：上表 9 项全部有结论；未裁定的项必须
 | --- | ---: | --- |
 | `source/Sh.h.ct` | 20 | O7.6 |
 | `source/Intern.h.ct` | 6 | O7.6 |
-| `source/LineIndex.h.ct` | 6 | O7.6 |
-| `source/SourceFile.h.ct` | 6 | O7.6 |
-| `source/Span.h.ct` | 3 | O7.6 |
-| `source/Pos.h.ct` | 2 | O7.6 |
+| `source/LineIndex.type.ct` | 6 | O7.6 |
+| `source/SourceFile.type.ct` | 6 | O7.6 |
+| `source/Span.type.ct` | 3 | O7.6 |
+| `source/Pos.type.ct` | 2 | O7.6 |
 
 #### diag（38）
 

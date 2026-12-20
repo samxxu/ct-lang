@@ -20,7 +20,7 @@
 | --- | ---: | ---: | --- |
 | `emit/LirPrint.h.ct` | 50 | 0 | `ct_LirPrinter` 2 静态入口 + `ct_LirPrinter` 持有的 5 个子对象：`ct_LirCond` 8 / `ct_LirExpr` 11 / `ct_LirExprLeaf` 9 / `ct_LirStmt` 9 / `ct_LirStmtArm` 11 |
 | `emit/Emitter.h.ct` | 29 | 0 | `ct_EmitBind` 7 / `ct_EmitCfg` 12 / `ct_EmitRun` 10 |
-| `build/EmitBoundary.h.ct` | 28 | 0 | `ct_EmitBoundaryCfg` 10 / `ct_EmitBoundaryPlan` 9 / `ct_EmitBoundaryRun` 9 |
+| `build/EmitBoundary.type.ct` | 28 | 0 | `ct_EmitBoundaryCfg` 10 / `ct_EmitBoundaryPlan` 9 / `ct_EmitBoundaryRun` 9 |
 | `emit/EmitterQuery.h.ct` | 11 | 0 | `ct_EmitQueryNs` 11 |
 | `emit/EmitterText.h.ct` | 9 | 0 | `ct_EmitTextNs` 9 |
 | `emit/EmitHeader.h.ct` | 7 | 0 | `ct_EmitHeaderNs` 7 |

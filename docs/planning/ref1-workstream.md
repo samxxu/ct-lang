@@ -222,7 +222,7 @@
 - 2026-12-05：W5 整改轮：**W5「P4 交付」（记录式）**——[D-047](../decisions/D-047.md) 把 R5-4 后移 W6 的 R6-4a（R6-4 前结清），W5 的 R5-4 豁免；T-7 映射由 J-12 接受（父子 3/3、红树 3/3 rc=1）；E5-6 口径按「本波触及对象」，`--all` 字面余 25 个存量归 W6（基线 29 − W5 结清 4）；单批回滚 3/3（[回滚演练](ref1-w5-rollback.md)）；VERIFY/EDITOR/REQ 按证据记录。不写「W5 收口」，用户/自然人补签待。
 - 2026-12-04：W0 五项治理物落盘；本工作流只记录 W0 已收口（2026-12-04），W0 签收（EDITOR/REQ/VERIFY；REVIEW 已于 2026-12-04 签）与
   V-1 deviation 签字仍待补。
-- 2026-12-06：W6 继续（worktree `wt-ref1w6c`，基线 `f95d90c32`）：R6-types 类型口径审计——`kind=row` 按 `types.tsv` 豁免、`--limits` 只约束 value/session/host，超限 49→13；**108 与 284 的口径冲突落 [D-048](../decisions/D-048.md)（proposed，REQ/EDITOR 待裁定）**。R6-cycle 断环：`Verifier` 按 TIR/LIR checkpoint 拆为 `backend/verify/Verifier.h.ct`（tir）与 `backend/lir/LirExpect.h.ct`（lir），8 条环 pin 撤除，`--check --recursive` **1→0 cycle**（109 单元）；D-049 proposed。**G1 交付仍未达成**（`--tree` 红：19 个 module.toml / 旧目录仍在；284 类型；13 项类型超限；21 个函数 >250；R6-2c 与 14 目录迁移未做）。版本仍 1.3.1，不写「收口」，见 [W6c 报告](ref1-w6c-report.md)。
+- 2026-12-06：W6 继续（worktree `wt-ref1w6c`，基线 `f95d90c32`）：R6-types 类型口径审计——`kind=row` 按 `types.tsv` 豁免、`--limits` 只约束 value/session/host，超限 49→13；**108 与 284 的口径冲突落 [D-048](../decisions/D-048.md)（proposed，REQ/EDITOR 待裁定）**。R6-cycle 断环：`Verifier` 按 TIR/LIR checkpoint 拆为 `backend/verify/Verifier.h.ct`（tir）与 `backend/lir/LirExpect.type.ct`（lir），8 条环 pin 撤除，`--check --recursive` **1→0 cycle**（109 单元）；D-049 proposed。**G1 交付仍未达成**（`--tree` 红：19 个 module.toml / 旧目录仍在；284 类型；13 项类型超限；21 个函数 >250；R6-2c 与 14 目录迁移未做）。版本仍 1.3.1，不写「收口」，见 [W6c 报告](ref1-w6c-report.md)。
 - 2026-12-06：W6d（worktree `wt-ref1w6d`，基线 `cc48bdff5`）：[D-048](../decisions/D-048.md) 与
   [D-049](../decisions/D-049.md) 记录式签收。D-048 REQ 裁定选 **B**：①`.ct` 单元数 108–109；
   ②`types.tsv` 284 行如实钉（只降不升棘轮），108 不再当作声明行数；EDITOR 确认 `kind=row`
@@ -306,7 +306,7 @@
 - 2026-12-06：R6-2c **S2 交付**（worktree `wt-r6s2`，基线 `aa85098b5`，版本 `1.3.2`）：
   语义会话边移入 `semantics/CheckEntry.h.ct`（内部持 TypeCheck/Memory，纯数据
   入口 + `ct_check_entry_reset(opts) -> ct_CheckPoint` 检查点），
-  `build/CheckBoundary.h.ct` 是唯一适配层；`Module.h.ct` 6,396 → 6,398 行，
+  `build/CheckBoundary.type.ct` 是唯一适配层；`Module.h.ct` 6,396 → 6,398 行，
   `semantics::` 19→0、`TypeCheck`/`Memory` 各 3→0、`ty`/`mem` 两字段删除，
   `ModuleBoundary` 两条死 semantics import 清零。红 `c9cf3fbd6` → 实现
   `b10d3df0b`。check-all 10 道、check-ast 1845、seed 两轮（112 `.c` + 114 `.h`）、
@@ -315,7 +315,7 @@
   deps 仍 11，无假依赖。见 [S2 记录](ref1-r6-2c-project.md#6-s2-交付记录2026-12-06)。
 - 2026-12-06：R6-2c **S3 交付**（worktree `wt-r6s3`，基线 `489b336b8`，版本 `1.3.2`）：
   shell/map/model 规划与发射边移入 `emit/EmitEntry.h.ct`（计划上下文 +
-  约 1,814 行规划体 + `ct_emit_entry_*` 发射面），`build/EmitBoundary.h.ct`
+  约 1,814 行规划体 + `ct_emit_entry_*` 发射面），`build/EmitBoundary.type.ct`
   是唯一适配层；`Module.h.ct` 6,398 → 4,580 行，`emit::` 47→0、`Emitter` 0、
   `symbols::` 233→81 次（226→77 行），`lir::` 80→19 行（S4 再归零）。
   红 `b8316cb42` → 实现 `679bc23e7`。check-all 10 道、check-ast 1845、
@@ -324,8 +324,8 @@
   S4–S6 未开工，**R6-2c 未收口**；deps 仍 11，无假依赖。
   见 [S3 记录](ref1-r6-2c-project.md#7-s3-交付记录2026-12-06)。
 - 2026-12-06：R6-2c **S4 交付**（worktree `wt-r6s3`，基线 `679bc23e7`，版本 `1.3.2`）：
-  lower 会话边移入 `lir/LowerEntry.h.ct`（lower 开关 / 单单元 build+verify /
-  LModule plan 元数据），`build/LowerBoundary.h.ct` 是唯一适配层；
+  lower 会话边移入 `lir/LowerEntry.type.ct`（lower 开关 / 单单元 build+verify /
+  LModule plan 元数据），`build/LowerBoundary.type.ct` 是唯一适配层；
   `Module.h.ct` 4,580 → 4,578 行，`lir::` 20→0（19 行直连 → 16 次边界调用）。
   红 `da2f6f60b` → 实现 `562449f17`。check-all 10 道、check-ast 1845、
   seed 两轮（116 `.c` + 118 `.h`）、goldens 25/25·4/4、pkg 166、security 10、

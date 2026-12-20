@@ -1,13 +1,13 @@
 # DDR — PkgIndex 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/pkg/PkgIndex.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/pkg/PkgIndex.type.ct，17 项。
 
 ## PkgIndex
 
 类型：PkgIndex
-文件：selfhost/ct-ast/pkg/PkgIndex.h.ct
+文件：selfhost/ct-ast/pkg/PkgIndex.type.ct
 分类：row
-责任：PkgIndex 是 selfhost/ct-ast/pkg/PkgIndex.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：PkgIndex 是 selfhost/ct-ast/pkg/PkgIndex.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 IndexModelNs 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 IndexModelNs 提供。
 生命周期：无运行时状态，随进程/编译期。
@@ -25,9 +25,9 @@ C 名映射：PkgIndex -> PkgIndex。
 ## IndexModelNs
 
 类型：IndexModelNs
-文件：selfhost/ct-ast/pkg/PkgIndex.h.ct
+文件：selfhost/ct-ast/pkg/PkgIndex.type.ct
 分类：namespace
-责任：IndexModelNs 是 selfhost/ct-ast/pkg/PkgIndex.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：IndexModelNs 是 selfhost/ct-ast/pkg/PkgIndex.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

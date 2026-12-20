@@ -486,7 +486,7 @@ rebase 前同树提交，映射见 §10.3。
 | types.tsv 红证 | `git archive 5321d9ac3` + `00d26b9b6:test/ref1/run.sh`，`sh test/ref1/run.sh R1-5` | 10 passed, 1 failed（仅 `types.tsv present`），rc=1 |
 | 其余红证（§3） | 按 §3 的 baseline + 夹具复跑（先 `mkdir -p .temp`） | R1-5 **2/7**、R1-1 **1/3**、R1-2 **0/6**、R1-3 **2/1**、R1-4 **0/2**，均与 §3 一致，rc=1 |
 | REF-1 全量 | `sh test/ref1/run.sh` | `32 passed, 0 failed` rc=0 |
-| D-041 import 面 | `grep -n '^import' selfhost/ct-ast/build/ModuleBoundary.h.ct` | 12 条，含 `program::Unit`，含 emit/grammar/semantics/build 依赖 |
+| D-041 import 面 | `grep -n '^import' selfhost/ct-ast/build/ModuleBoundary.type.ct` | 12 条，含 `program::Unit`，含 emit/grammar/semantics/build 依赖 |
 | D-041 零反边 | `python3 tools/layering_check.py --reverse-deps` | `1020 lower-layer import line(s) checked`；`OK (no lower layer imports build/)` rc=0 |
 | D-041 模块归属 | `python3 tools/module_check.py --check --recursive --baseline tools/ref1-module-baseline.tsv` | `99 unit(s), 19 declaration(s), 64 edge(s), 1 cycle(s)` rc=0；`program/module.toml` `deps = []`、不含 `ModuleBoundary` |
 | D-042 逐文件 | 按 TSV 391 行逐行复算 `sha256_before/after` 与 `git diff --numstat` | 190（`ebb96ad7c`）+ 198（`7c9d2405b`）+ 3（`efba962f3`）= 391/391，0 失败 |

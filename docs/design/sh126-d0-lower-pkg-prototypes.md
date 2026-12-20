@@ -134,8 +134,8 @@ $ ./strat.bin
 
 | 单元 | 内容 | 不搬什么 |
 | --- | --- | --- |
-| `backend/tir/TModuleTypes.h.ct` | `ct_tspan` … `ct_tmark`、`TModule`（19 个 `pub struct`） | `TK_*`/`VC_*`/`OA_*`/`RT_*`/`TD_*`/`TU_*`/`TY_*`/`SC_*`/`CL_*`/`TS_*`/`TR_*` 宏；`g_tir`；全部 `tmod_*` 函数 |
-| `backend/lir/LModuleTypes.h.ct` | `ct_lspan` … `LModule`、`LMapRow`、`LSpellRow`、`LModulePlan`（15 个 `pub struct`） | 全部 kind 宏；私有 `ct_lshellrow`；`g_lir`/`g_plan`；全部 `lmod_*` 函数 |
+| `backend/tir/TModuleTypes.type.ct` | `ct_tspan` … `ct_tmark`、`TModule`（19 个 `pub struct`） | `TK_*`/`VC_*`/`OA_*`/`RT_*`/`TD_*`/`TU_*`/`TY_*`/`SC_*`/`CL_*`/`TS_*`/`TR_*` 宏；`g_tir`；全部 `tmod_*` 函数 |
+| `backend/lir/LModuleTypes.type.ct` | `ct_lspan` … `LModule`、`LMapRow`、`LSpellRow`、`LModulePlan`（15 个 `pub struct`） | 全部 kind 宏；私有 `ct_lshellrow`；`g_lir`/`g_plan`；全部 `lmod_*` 函数 |
 
 **为什么 kind 枚举不搬**：`#define` 不跨单元，生成头只带类型不带宏。证据：
 `bootstrap/ct-ast/TModule.h` 中没有 `TK_LITERAL`（宏只出现在 `TModule.c`）。

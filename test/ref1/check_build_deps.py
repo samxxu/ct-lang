@@ -34,8 +34,8 @@ ALLOWED = {"build"} | set(TARGET_DEPS)
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_]+)::", re.M)
 
 # The four units whose source use moved to program/BuildApi.
-API_UNITS = ["Cache.h.ct", "CcCommand.h.ct", "AmalgamWriter.h.ct",
-             "ModuleBoundary.h.ct"]
+API_UNITS = ["Cache.h.ct", "CcCommand.type.ct", "AmalgamWriter.h.ct",
+             "ModuleBoundary.type.ct"]
 # The unit that changes owner.
 MOVED = "ParseBoundary.h.ct"
 

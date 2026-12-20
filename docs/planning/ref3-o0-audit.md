@@ -106,7 +106,7 @@ PY
 | 28 | `selfhost/ct-ast/grammar/ExprTypes.h.ct` | 1202 |  |
 | 29 | `selfhost/ct-ast/grammar/MapBuild.h.ct` | 1189 |  |
 | 30 | `selfhost/ct-ast/lir/LModule.h.ct` | 1106 |  |
-| 31 | `selfhost/ct-ast/tir/TModule.h.ct` | 1056 |  |
+| 31 | `selfhost/ct-ast/tir/TModule.type.ct` | 1056 |  |
 
 > 计数口径：`R2` 数的是**单个 `impl` 块的跨度**（块内方法数另列）；`R4` 的 `g_*` 是文件级变量（含 `g_*_template` 与常量表），不是函数名。`R3` 的“自由函数”= 顶层 `brace` 且不在 `impl` 内的函数，与 `tools/p85_inventory.py:find_functions` 的 `kind=="free"` 同口径。
 
@@ -138,7 +138,7 @@ PY
 | `ct_` | 293 | 27 | `selfhost/ct-ast/build/Module.h.ct:311` |
 | `lw_` | 224 | 7 | `selfhost/ct-ast/emit/LirPrint.h.ct:267` |
 | `ps_` | 127 | 1 | `selfhost/ct-ast/grammar/ParseSupport.h.ct:214` |
-| `emit_` | 107 | 9 | `selfhost/ct-ast/build/EmitBoundary.h.ct:40` |
+| `emit_` | 107 | 9 | `selfhost/ct-ast/build/EmitBoundary.type.ct:40` |
 | `sb_` | 100 | 5 | `selfhost/ct-ast/emit/EmitDecl.h.ct:2077` |
 | `parse_` | 89 | 6 | `selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:122` |
 | `em_` | 87 | 2 | `selfhost/ct-ast/emit/EmitDecl.h.ct:1249` |
@@ -146,8 +146,8 @@ PY
 | `lmod_` | 56 | 1 | `selfhost/ct-ast/lir/LModule.h.ct:395` |
 | `ts_` | 52 | 1 | `selfhost/ct-ast/lex/TokenStream.type.ct:173` |
 | `sem_` | 47 | 1 | `selfhost/ct-ast/semantics/ParseEntry.h.ct:36` |
-| `pkgo_` | 44 | 6 | `selfhost/ct-ast/pkg/PkgGit.h.ct:38` |
-| `tmod_` | 44 | 1 | `selfhost/ct-ast/tir/TModule.h.ct:390` |
+| `pkgo_` | 44 | 6 | `selfhost/ct-ast/pkg/PkgGit.type.ct:38` |
+| `tmod_` | 44 | 1 | `selfhost/ct-ast/tir/TModule.type.ct:390` |
 | `module_` | 42 | 1 | `selfhost/ct-ast/build/Module.h.ct:252` |
 | `sym_` | 42 | 1 | `selfhost/ct-ast/symbols/Symbols.type.ct:1554` |
 | `tc_` | 40 | 3 | `selfhost/ct-ast/semantics/TypeCheck.h.ct:83` |

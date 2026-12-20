@@ -1,13 +1,13 @@
 # DDR — PkgLock 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/pkg/PkgLock.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/pkg/PkgLock.type.ct，17 项。
 
 ## LockParsedRow
 
 类型：LockParsedRow
-文件：selfhost/ct-ast/pkg/PkgLock.h.ct
+文件：selfhost/ct-ast/pkg/PkgLock.type.ct
 分类：row
-责任：LockParsedRow 位于 selfhost/ct-ast/pkg/PkgLock.h.ct；字段：char *full, const char *bare, char ver[32] 等 7 字段。
+责任：LockParsedRow 位于 selfhost/ct-ast/pkg/PkgLock.type.ct；字段：char *full, const char *bare, char ver[32] 等 7 字段。
 不变量：7 个字段由 PkgLockNs 方法写；外部只读。
 状态归属：PkgLockNs。
 生命周期：随 PkgLockNs；会话/行按入口或池管理。
@@ -25,9 +25,9 @@ C 名映射：LockParsedRow -> LockParsedRow。
 ## LockRow
 
 类型：LockRow
-文件：selfhost/ct-ast/pkg/PkgLock.h.ct
+文件：selfhost/ct-ast/pkg/PkgLock.type.ct
 分类：row
-责任：LockRow 位于 selfhost/ct-ast/pkg/PkgLock.h.ct；字段：const char *name, char ver[32], const char *typ 等 7 字段。
+责任：LockRow 位于 selfhost/ct-ast/pkg/PkgLock.type.ct；字段：const char *name, char ver[32], const char *typ 等 7 字段。
 不变量：7 个字段由 PkgLockNs 方法写；外部只读。
 状态归属：PkgLockNs。
 生命周期：随 PkgLockNs；会话/行按入口或池管理。
@@ -45,9 +45,9 @@ C 名映射：LockRow -> LockRow。
 ## PkgLock
 
 类型：PkgLock
-文件：selfhost/ct-ast/pkg/PkgLock.h.ct
+文件：selfhost/ct-ast/pkg/PkgLock.type.ct
 分类：row
-责任：PkgLock 是 selfhost/ct-ast/pkg/PkgLock.h.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
+责任：PkgLock 是 selfhost/ct-ast/pkg/PkgLock.type.ct 的 unit marker，仅 `int unused` 占位字段，无行为。
 不变量：1 个字段由 PkgStore 方法写；外部只读。
 状态归属：无自有状态（占位）；上下文由 PkgStore 提供。
 生命周期：无运行时状态，随进程/编译期。
@@ -65,9 +65,9 @@ C 名映射：PkgLock -> PkgLock。
 ## PkgLockNs
 
 类型：PkgLockNs
-文件：selfhost/ct-ast/pkg/PkgLock.h.ct
+文件：selfhost/ct-ast/pkg/PkgLock.type.ct
 分类：namespace
-责任：PkgLockNs 是 selfhost/ct-ast/pkg/PkgLock.h.ct 的 0 字段静态命名空间/占位行，无自有字段。
+责任：PkgLockNs 是 selfhost/ct-ast/pkg/PkgLock.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
 生命周期：无运行时状态。

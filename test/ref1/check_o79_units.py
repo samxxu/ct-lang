@@ -31,13 +31,13 @@ from free_fn_check import labels_for  # noqa: E402
 LANDED = ["PkgIndex", "PkgGit", "PkgLock", "PkgText", "Pkg", "PkgStore", "PkgMeta"]
 
 UNIT_PATH = {
-    "PkgIndex": "pkg/PkgIndex.h.ct",
-    "PkgGit": "pkg/PkgGit.h.ct",
-    "PkgLock": "pkg/PkgLock.h.ct",
+    "PkgIndex": "pkg/PkgIndex.type.ct",
+    "PkgGit": "pkg/PkgGit.type.ct",
+    "PkgLock": "pkg/PkgLock.type.ct",
     "PkgText": "pkg/PkgText.h.ct",
     "Pkg": "pkg/Pkg.h.ct",
     "PkgStore": "pkg/PkgStore.h.ct",
-    "PkgMeta": "pkg/PkgMeta.h.ct",
+    "PkgMeta": "pkg/PkgMeta.type.ct",
 }
 
 UNITS = {

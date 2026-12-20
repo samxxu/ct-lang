@@ -54,9 +54,9 @@ EXPECTED = {
     "ct_EmitRun": ("host", 10, "O7.5", "emit/Emitter.h.ct"),
     "ct_EntryText": ("host", 6, "O7.5", "emit/EntryWriter.h.ct"),
     "ct_EntryMap": ("host", 10, "O7.5", "emit/EntryWriter.h.ct"),
-    "ct_EmitBoundaryCfg": ("host", 10, "O7.5", "build/EmitBoundary.h.ct"),
-    "ct_EmitBoundaryPlan": ("host", 9, "O7.5", "build/EmitBoundary.h.ct"),
-    "ct_EmitBoundaryRun": ("host", 9, "O7.5", "build/EmitBoundary.h.ct"),
+    "ct_EmitBoundaryCfg": ("host", 10, "O7.5", "build/EmitBoundary.type.ct"),
+    "ct_EmitBoundaryPlan": ("host", 9, "O7.5", "build/EmitBoundary.type.ct"),
+    "ct_EmitBoundaryRun": ("host", 9, "O7.5", "build/EmitBoundary.type.ct"),
 }
 REQUIRED_COLUMNS = ("batch", "host", "kind", "method", "free", "unit", "status")
 

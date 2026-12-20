@@ -63,7 +63,7 @@ done
 | `grammar/ExprTypeText.h.ct` | 487 | 19 | 43 | **8.83** | 6 | 10 | 1 |
 | `symbols/SymbolsTypeText.type.ct` | 781 | 23 | 43 | 5.51 | 2 | 12 | 0 |
 | `grammar/ParseSupport.h.ct` | 2,508 | 141 | 43 | 1.71 | 6 | 2 | 6 |
-| `pkg/PkgMeta.h.ct` | 957 | 23 | 41 | 4.28 | 3 | 0 | 7 |
+| `pkg/PkgMeta.type.ct` | 957 | 23 | 41 | 4.28 | 3 | 0 | 7 |
 | `emit/DeclWriter.h.ct` | 2,384 | 49 | 39 | 1.64 | 59 | 0 | 9 |
 | `grammar/ExprTypes.h.ct` | 1,249 | 25 | 37 | 2.96 | 3 | **103** | 5 |
 | `emit/ShellWriter.h.ct` | 2,399 | 50 | 37 | 1.54 | 56 | 7 | 12 |
@@ -119,7 +119,7 @@ Across `249` functions touching heap APIs (`256` alloc call lines):
 | **#1 Self-Host OOM (`+2,200 MiB VmSize` in 24s)** (`SH-190`) | [AmalgamWriter.h.ct:192-202](file:///root/ws/ct-lang/selfhost/ct-ast/build/AmalgamWriter.h.ct#L192-L202) (`item_name`), [:782](file:///root/ws/ct-lang/selfhost/ct-ast/build/AmalgamWriter.h.ct#L782), [:1077](file:///root/ws/ct-lang/selfhost/ct-ast/build/AmalgamWriter.h.ct#L1077) (`uses_by_value`), [:1121-1430](file:///root/ws/ct-lang/selfhost/ct-ast/build/AmalgamWriter.h.ct#L1121-L1430), [:2179](file:///root/ws/ct-lang/selfhost/ct-ast/build/AmalgamWriter.h.ct#L2179) | Calls `BuildApiNs::prog_alloc(4096/1024/256)` → permanent `ScratchNs::scratch_alloc` (never freed) for every top-level C item and pair check (`8.5 KiB`/item). | Scoped `String` / `Vec<char>` (auto-released on scope exit) or `ScratchMark` arena rewind frame per file/item. |
 | **#2 Live-Footprint (`11.69 MiB`/ex)** (`SH-190`) | [EmitWriters.h.ct:2397](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct#L2397) (`emit_value_for`), [:1561,:1583,:3010,:5713-5906](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct#L5713-L5743) | Permanent `scratch_alloc(65536)` per emitted expression / `try` / hoist check. | `String` (owning, released on return) or reusable scratch buffer on `Emitter` session. |
 | **#3 Live-Footprint (`5.00 MiB`/ex)** (`SH-190`) | [ShellWriter.h.ct:1943](file:///root/ws/ct-lang/selfhost/ct-ast/emit/ShellWriter.h.ct#L1943), [:2128](file:///root/ws/ct-lang/selfhost/ct-ast/emit/ShellWriter.h.ct#L2128) (`impl_emit_method_inner`) | Permanent `scratch_alloc(65536)` for every emitted impl method. | Single reusable `String` / `Vec<char>` owned by `ShellWriter`, cleared per method. |
-| **Ratchet-Gaming Heap Alloc (NEW `DG-08`)** | [ModuleBoundary.h.ct:451,458-462](file:///root/ws/ct-lang/selfhost/ct-ast/build/ModuleBoundary.h.ct#L451-L462) | Comment explicitly admits replacing `char tok[64]` with `malloc(64)` solely to evade `dogfood_metrics.py`'s `fixed_buf` ratchet! | Replace with `String` / `Str` view (or fix `dogfood_metrics.py` + `SH-194` so heap gaming cannot pass). |
+| **Ratchet-Gaming Heap Alloc (NEW `DG-08`)** | [ModuleBoundary.h.ct:451,458-462](file:///root/ws/ct-lang/selfhost/ct-ast/build/ModuleBoundary.type.ct#L451-L462) | Comment explicitly admits replacing `char tok[64]` with `malloc(64)` solely to evade `dogfood_metrics.py`'s `fixed_buf` ratchet! | Replace with `String` / `Str` view (or fix `dogfood_metrics.py` + `SH-194` so heap gaming cannot pass). |
 | **Error-Path Leaks & Pre-Check Deref** (`SH-199`, `SH-202`, `SH-205`) | [Lower.h.ct:356-358](file:///root/ws/ct-lang/selfhost/ct-ast/lir/Lower.h.ct#L356-L358), [Pkg.h.ct:915](file:///root/ws/ct-lang/selfhost/ct-ast/pkg/Pkg.h.ct#L915), [EmitWriters.h.ct:5387-5455](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct#L5387-L5455) | Manual `calloc`/`fopen` cleanup fails on early return or short-circuit `||`. | `errdefer` / `defer` cleanup blocks + `Vec<int>` for `pann`. |
 
 ---
@@ -233,9 +233,9 @@ python3 tools/check-naming.py --check
 
 #### 2. Module Import Discipline (14 `module.toml` Files)
 - **Module-level import cycles**: **`0`** (clean DAG).
-- **Undeclared cross-layer import (`DG-10`)**: `lir` imports `grammar::Parser` at [LirExpect.h.ct:32](file:///root/ws/ct-lang/selfhost/ct-ast/lir/LirExpect.h.ct#L32) and [Lower.h.ct:81](file:///root/ws/ct-lang/selfhost/ct-ast/lir/Lower.h.ct#L81) (to access S2 `ct_parser_calltemps()`), but [lir/module.toml:6](file:///root/ws/ct-lang/selfhost/ct-ast/lir/module.toml#L6) declares `deps = ["ast", "program", "semantics", "source", "symbols", "tir"]` (omitting `"grammar"`).
+- **Undeclared cross-layer import (`DG-10`)**: `lir` imports `grammar::Parser` at [LirExpect.h.ct:32](file:///root/ws/ct-lang/selfhost/ct-ast/lir/LirExpect.type.ct#L32) and [Lower.h.ct:81](file:///root/ws/ct-lang/selfhost/ct-ast/lir/Lower.h.ct#L81) (to access S2 `ct_parser_calltemps()`), but [lir/module.toml:6](file:///root/ws/ct-lang/selfhost/ct-ast/lir/module.toml#L6) declares `deps = ["ast", "program", "semantics", "source", "symbols", "tir"]` (omitting `"grammar"`).
 - **Unused declared `deps` (`DG-15`)**: `cli -> program` and `grammar -> semantics` have `0` direct `import` statements.
-- **6 stale post-S6 type names in `lir/module.toml` & `selfhost/types.tsv` (`DG-03`)**: `ct_closure_table`, `ct_hoist_ref_table`, `ct_hoist_slot_table`, `ct_into_table`, `ct_own_table`, `ct_param_table` were renamed in [LowerSession.h.ct:86-106](file:///root/ws/ct-lang/selfhost/ct-ast/lir/LowerSession.h.ct#L86-L106) without updating `lir/module.toml:4`, `selfhost/types.tsv:320-349`, or `docs/design/oo-accessors.tsv:20-28`.
+- **6 stale post-S6 type names in `lir/module.toml` & `selfhost/types.tsv` (`DG-03`)**: `ct_closure_table`, `ct_hoist_ref_table`, `ct_hoist_slot_table`, `ct_into_table`, `ct_own_table`, `ct_param_table` were renamed in [LowerSession.h.ct:86-106](file:///root/ws/ct-lang/selfhost/ct-ast/lir/LowerSession.type.ct#L86-L106) without updating `lir/module.toml:4`, `selfhost/types.tsv:320-349`, or `docs/design/oo-accessors.tsv:20-28`.
 
 #### 3. Manual 30-Type Kind-Ledger Reconciliation Trial (`LANG-73 Q3` Human Pre-Run)
 Applying the exact classification rule documented in [selfhost/types.tsv:5-7](file:///root/ws/ct-lang/selfhost/types.tsv#L5-L7) (`row` = 0 methods; `value` = `<=5` fields & `<=5` methods, no `g_*`; `session` = `<=10` fields & `<=12` methods, no `g_*`; `host` = remaining stateful/facade objects):
@@ -366,11 +366,11 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 | `ast/Arena.type.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | **1** | 0 |
 | `build/AmalgamWriter.h.ct` | 13 | 18 | 5 | 4 | 0 | 4 | 4 | 81 | **129** | 0 |
 | `build/Cache.h.ct` | 0 | 3 | 0 | 1 | 3 | 2 | 1 | 11 | **21** | 0 |
-| `build/CheckBoundary.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 2 |
-| `build/EmitBoundary.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 3 |
-| `build/LowerBoundary.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 8 |
+| `build/CheckBoundary.type.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 2 |
+| `build/EmitBoundary.type.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 3 |
+| `build/LowerBoundary.type.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 8 |
 | `build/Module.h.ct` | 82 | 12 | 0 | 0 | 7 | 2 | 4 | 63 | **170** | 40 |
-| `build/ModuleBoundary.h.ct` | 12 | 6 | 1 | 0 | 0 | 2 | 0 | 2 | **23** | 0 |
+| `build/ModuleBoundary.type.ct` | 12 | 6 | 1 | 0 | 0 | 2 | 0 | 2 | **23** | 0 |
 | `build/UnitGraph.h.ct` | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | **2** | 0 |
 | `cli/Driver.h.ct` | 73 | 14 | 2 | 0 | 1 | 3 | 0 | 8 | **101** | 16 |
 | `cli/SourceScan.type.ct` | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | **2** | 0 |
@@ -421,23 +421,23 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 | `grammar/TypeSpelling.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 1 |
 | `lex/Lexer.type.ct` | 0 | 2 | 2 | 2 | 0 | 0 | 1 | 0 | **7** | 0 |
 | `lex/TokenStream.type.ct` | 0 | 2 | 2 | 2 | 0 | 0 | 1 | 0 | **7** | 0 |
-| `lir/CleanupPlanner.h.ct` | 4 | 1 | 0 | 0 | 0 | 0 | 2 | 0 | **7** | 0 |
+| `lir/CleanupPlanner.type.ct` | 4 | 1 | 0 | 0 | 0 | 0 | 2 | 0 | **7** | 0 |
 | `lir/LModule.h.ct` | 2 | 1 | 0 | 0 | 1 | 0 | 1 | 11 | **16** | 21 |
-| `lir/LModuleTypes.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 5 |
-| `lir/LirExpect.h.ct` | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **12** | 0 |
+| `lir/LModuleTypes.type.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 5 |
+| `lir/LirExpect.type.ct` | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **12** | 0 |
 | `lir/Lower.h.ct` | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | **13** | 9 |
-| `lir/LowerEntry.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 8 |
+| `lir/LowerEntry.type.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 8 |
 | `lir/LowerExpr.h.ct` | 18 | 6 | 2 | 0 | 0 | 1 | 1 | 7 | **35** | 1 |
-| `lir/LowerSession.h.ct` | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | **12** | 0 |
+| `lir/LowerSession.type.ct` | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | **12** | 0 |
 | `lir/LowerStmt.h.ct` | 5 | 5 | 2 | 0 | 2 | 0 | 0 | 3 | **17** | 1 |
 | `lir/LowerTypes.h.ct` | 12 | 20 | 18 | 0 | 9 | 1 | 0 | 6 | **66** | 0 |
 | `main.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 1 |
 | `pkg/Pkg.h.ct` | 39 | 7 | 5 | 1 | 5 | 2 | 2 | 31 | **92** | 0 |
-| `pkg/PkgGit.h.ct` | 2 | 4 | 3 | 0 | 0 | 0 | 0 | 0 | **9** | 0 |
-| `pkg/PkgIndex.h.ct` | 0 | 0 | 2 | 0 | 2 | 0 | 1 | 0 | **5** | 0 |
+| `pkg/PkgGit.type.ct` | 2 | 4 | 3 | 0 | 0 | 0 | 0 | 0 | **9** | 0 |
+| `pkg/PkgIndex.type.ct` | 0 | 0 | 2 | 0 | 2 | 0 | 1 | 0 | **5** | 0 |
 | `pkg/PkgInstall.h.ct` | 57 | 8 | 3 | 0 | 11 | 3 | 1 | 26 | **109** | 0 |
-| `pkg/PkgLock.h.ct` | 12 | 4 | 1 | 1 | 2 | 1 | 5 | 6 | **32** | 0 |
-| `pkg/PkgMeta.h.ct` | 13 | 14 | 2 | 0 | 7 | 1 | 1 | 6 | **44** | 0 |
+| `pkg/PkgLock.type.ct` | 12 | 4 | 1 | 1 | 2 | 1 | 5 | 6 | **32** | 0 |
+| `pkg/PkgMeta.type.ct` | 13 | 14 | 2 | 0 | 7 | 1 | 1 | 6 | **44** | 0 |
 | `pkg/PkgStore.h.ct` | 14 | 9 | 3 | 0 | 3 | 2 | 1 | 31 | **63** | 0 |
 | `pkg/PkgText.h.ct` | 0 | 7 | 1 | 0 | 5 | 1 | 1 | 3 | **18** | 6 |
 | `program/AbiPlan.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | **10** | 0 |
@@ -453,14 +453,14 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 | `semantics/TypeInfer.h.ct` | 28 | 11 | 0 | 0 | 22 | 2 | 0 | 4 | **67** | 1 |
 | `semantics/TypeInitRewrite.h.ct` | 9 | 9 | 2 | 0 | 8 | 3 | 1 | 39 | **71** | 1 |
 | `source/Intern.h.ct` *(Δ +3)* | 3 | 3 | 3 | 1 | 2 | 3 | 0 | 9 | **24** | 0 |
-| `source/LineIndex.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | **2** | 0 |
+| `source/LineIndex.type.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | **2** | 0 |
 | `source/Sh.h.ct` | 0 | 12 | 3 | 0 | 3 | 6 | 3 | 8 | **35** | 0 |
-| `source/SourceFile.h.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | **2** | 0 |
+| `source/SourceFile.type.ct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | **2** | 0 |
 | `symbols/Symbols.type.ct` | 75 | 4 | 1 | 0 | 24 | 0 | 15 | 16 | **135** | 15 |
 | `symbols/SymbolsTypeText.type.ct` | 17 | 16 | 5 | 0 | 1 | 1 | 2 | 1 | **43** | 1 |
 | `tir/TBuilder.h.ct` | 53 | 18 | 6 | 0 | 0 | 0 | 1 | 7 | **85** | 12 |
 | `tir/TGraph.h.ct` | 15 | 1 | 0 | 0 | 0 | 0 | 1 | 12 | **29** | 4 |
-| `tir/TModule.h.ct` | 7 | 1 | 0 | 0 | 0 | 0 | 1 | 1 | **10** | 31 |
+| `tir/TModule.type.ct` | 7 | 1 | 0 | 0 | 0 | 0 | 1 | 1 | **10** | 31 |
 | **TOTAL (`126` files)** | **`1,443`** | **`391`** | **`89`** | **`21`** | **`285`** | **`75`** | **`94`** | **`633`** | **`3,031`** | **`606`** |
 
 ---
@@ -475,7 +475,7 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 | --- | --- | --- | --- | --- |
 | **DG-01** | **[BACKFILL/UPGRADE `SH-193`] P1** | [ParseUnit.h.ct:99,105,115](file:///root/ws/ct-lang/selfhost/ct-ast/grammar/ParseUnit.h.ct#L99-L115), [Intern.h.ct:66,71,86](file:///root/ws/ct-lang/selfhost/ct-ast/source/Intern.h.ct#L66-L86) | `free_fn_check` grew from **5** (`17deab1cd`) to **11** violations (`+6` new S5.5 free functions + `8` new libc calls) because `selfhost/check-all.sh` still does not run `tools/check.sh g1`. | Move the 6 `ct_*cname*` functions onto `PuCfg`/`InternNs` and wire `tools/check.sh g1` into `selfhost/check-all.sh`. |
 | **DG-02** | **[NEW] P1** | [selfhost/types.tsv:117-203](file:///root/ws/ct-lang/selfhost/types.tsv#L117-L203) (`37` `row` + `14` `value`/`session` entries) | Sample-30 kind-ledger trial agreed on only **`12/30 (40.0%)`** (`347/515 = 67.4%` full pop). **`37` types marked `row` actually have 1–22 methods** (`ExprStaticTypeHost` 22, `BareTable` 14, `StmtDefer` 13, `AdtTable` 13, `Scope` 10), silently exempting them from `--limits`, `type_level_check`, and future `.trait.ct` import rules; `14` `value`/`session` types exceed 5×5 / 10×12 (`EntryWriter` 14f/68m, `TokenStream` 5f/53m). | Reclassify the 37 `row`-with-methods + 14 oversized entries in `selfhost/types.tsv` and formalize `*Ns` kind inference rules for `LANG-73 Q3`. |
-| **DG-03** | **[NEW] P1** | [lir/module.toml:4](file:///root/ws/ct-lang/selfhost/ct-ast/lir/module.toml#L4), [selfhost/types.tsv:320-349](file:///root/ws/ct-lang/selfhost/types.tsv#L320-L349), [oo-accessors.tsv:20-28](file:///root/ws/ct-lang/docs/design/oo-accessors.tsv#L20-L28) | S6 renamed `ct_{closure,hoist_ref,hoist_slot,into,own,param}_table` in [LowerSession.h.ct:86-106](file:///root/ws/ct-lang/selfhost/ct-ast/lir/LowerSession.h.ct#L86-L106) to `{Closure,HoistRef,HoistSlot,Into,OwnLocal,Param}Table`, leaving 6 dangling names in all 3 ledgers while `test/check-accessors.sh` still reports `OK`. | Sync the 6 renamed table symbols across `lir/module.toml`, `selfhost/types.tsv`, and `docs/design/oo-accessors.tsv`; strengthen `test/check-accessors.sh` to verify return-type existence. |
+| **DG-03** | **[NEW] P1** | [lir/module.toml:4](file:///root/ws/ct-lang/selfhost/ct-ast/lir/module.toml#L4), [selfhost/types.tsv:320-349](file:///root/ws/ct-lang/selfhost/types.tsv#L320-L349), [oo-accessors.tsv:20-28](file:///root/ws/ct-lang/docs/design/oo-accessors.tsv#L20-L28) | S6 renamed `ct_{closure,hoist_ref,hoist_slot,into,own,param}_table` in [LowerSession.h.ct:86-106](file:///root/ws/ct-lang/selfhost/ct-ast/lir/LowerSession.type.ct#L86-L106) to `{Closure,HoistRef,HoistSlot,Into,OwnLocal,Param}Table`, leaving 6 dangling names in all 3 ledgers while `test/check-accessors.sh` still reports `OK`. | Sync the 6 renamed table symbols across `lir/module.toml`, `selfhost/types.tsv`, and `docs/design/oo-accessors.tsv`; strengthen `test/check-accessors.sh` to verify return-type existence. |
 | **DG-04** | **[BACKFILL `SH-190`] P1** | [AmalgamWriter.h.ct:192-202,782,1077](file:///root/ws/ct-lang/selfhost/ct-ast/build/AmalgamWriter.h.ct#L192-L202), [ShellWriter.h.ct:1943,2128](file:///root/ws/ct-lang/selfhost/ct-ast/emit/ShellWriter.h.ct#L1943), [EmitWriters.h.ct:2397](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct#L2397) | Source-layer bridge for Pass-3 self-host OOM (`+2,200 MiB VmSize` in 24s): permanent `prog_alloc`/`scratch_alloc` arena chunks are allocated for per-item/per-method temporaries and never released. | Replace with scoped `String`/`Vec<char>` or add a `ScratchMark` rewind frame in `source/Sh.h.ct`. |
 
 ### P2 — Medium Severity (Gate Blind Spots, Inflated Metrics, Architectural Drift, Ownership)
@@ -485,9 +485,9 @@ Exact commands for Mode 1 (`dogfooding.md` §3.8.1) and Mode 2 (`SH-194` verbati
 | **DG-05** | **[NEW] P2** | [test/check-global-owners.sh:7](file:///root/ws/ct-lang/test/check-global-owners.sh#L7); [PkgText.h.ct:105](file:///root/ws/ct-lang/selfhost/ct-ast/pkg/PkgText.h.ct#L105), [EmitWriters.h.ct:968](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct#L968), [Mem2Writes.h.ct:68-73](file:///root/ws/ct-lang/selfhost/ct-ast/grammar/Mem2Writes.h.ct#L68-L73), [Sh.h.ct:342-343](file:///root/ws/ct-lang/selfhost/ct-ast/source/Sh.h.ct#L342-L343), [LowerTypes.h.ct:334](file:///root/ws/ct-lang/selfhost/ct-ast/lir/LowerTypes.h.ct#L334), [LModule.h.ct:738](file:///root/ws/ct-lang/selfhost/ct-ast/lir/LModule.h.ct#L738), [DeclWriter.h.ct:796](file:///root/ws/ct-lang/selfhost/ct-ast/emit/DeclWriter.h.ct#L796), [EmitWriters.h.ct:7325](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct#L7325) | `check-global-owners.sh` regex `^static [^;]*\bg_` misses **15 real mutable globals** (`pub g_pkg`, `pub g_body_hook`, 6 `mem2_*` tables, and 6 function-local `static` buffers/counters). Only 2/126 files document single-threaded assumptions. | Broaden `test/check-global-owners.sh` to AST/regex scan `pub` + non-`g_` file-scope + fn-local mutable statics; fold `mem2_*` into a session struct and reset `sassert_n` on `Emitter`. |
 | **DG-06** | **[NEW] P2** | [tools/dogfood_metrics.py:64-68](file:///root/ws/ct-lang/tools/dogfood_metrics.py#L64-L68) | Runs raw regexes without stripping comments/strings: reports `errdefer = 43` (real: **`1`**, **43×** inflation), `Vec< = 118` excl. `lib` (real: **`35`**, **3.4×**), `match( = 43` (real: **`29`**, **1.5×**). | Strip C comments and string/char literals in `count_text()` before matching and refresh `tools/dogfood_baseline.json`. |
 | **DG-07** | **[NEW] P2** | [SH-194](file:///root/ws/ct-lang/issues/selfhost/sh194-libc-ratchet-gate.md#L14-L16) | Verbatim `grep -F`口径 counts 206 false positives (including `90` `*_free(` helper methods under `free(`, `16` `vsnprintf(` under `snprintf`, and `68` comments under `malloc`/`realloc`). | Implement `tools/gates/libc_ratchet_check.py` using comment/string stripping + `\b<sym>\s*\(` (Mode 3 baseline above). |
-| **DG-08** | **[NEW] P2** | [ModuleBoundary.h.ct:451,458-462](file:///root/ws/ct-lang/selfhost/ct-ast/build/ModuleBoundary.h.ct#L451-L462) | Goodhart's Law ratchet gaming: comment explicitly explains replacing stack `char tok[64]` with `malloc(64)` + `free()` solely to bypass `dogfood_metrics.py`'s `fixed_buf` check. | Replace with `String`/`Str` view or fix `dogfood_metrics.py` + land `SH-194` so heap allocation cannot evade stack-array ratchets. |
+| **DG-08** | **[NEW] P2** | [ModuleBoundary.h.ct:451,458-462](file:///root/ws/ct-lang/selfhost/ct-ast/build/ModuleBoundary.type.ct#L451-L462) | Goodhart's Law ratchet gaming: comment explicitly explains replacing stack `char tok[64]` with `malloc(64)` + `free()` solely to bypass `dogfood_metrics.py`'s `fixed_buf` check. | Replace with `String`/`Str` view or fix `dogfood_metrics.py` + land `SH-194` so heap allocation cannot evade stack-array ratchets. |
 | **DG-09** | **[NEW] P2** | `55` zero-field structs (e.g., [ParseUnit.h.ct:210-222](file:///root/ws/ct-lang/selfhost/ct-ast/grammar/ParseUnit.h.ct#L210-L222), [Intern.h.ct:44](file:///root/ws/ct-lang/selfhost/ct-ast/source/Intern.h.ct#L44), [Sh.h.ct:173](file:///root/ws/ct-lang/selfhost/ct-ast/source/Sh.h.ct#L173), [Pkg.h.ct:50](file:///root/ws/ct-lang/selfhost/ct-ast/pkg/Pkg.h.ct#L50), [Emitter.h.ct:211-217](file:///root/ws/ct-lang/selfhost/ct-ast/emit/Emitter.h.ct#L211-L217)) & `170+` single-impl traits | `55/186` zero-field structs mutate file-scope `g_*` globals (hidden singletons, missed by `check-naming.py`'s `ns_behavior=0`), and **`99.4%`** of traits have only 1 impl (only `FieldRowOps` at `Symbols.h.ct:531` has 2). | Migrate stateful `*Ns` buckets into real structs owning their `g_*` fields during OO S7/post-S7; allow recursive inherent methods in `ctc` so pseudo-traits can be collapsed. |
-| **DG-10** | **[NEW] P2** | [LirExpect.h.ct:32](file:///root/ws/ct-lang/selfhost/ct-ast/lir/LirExpect.h.ct#L32), [Lower.h.ct:81](file:///root/ws/ct-lang/selfhost/ct-ast/lir/Lower.h.ct#L81), [lir/module.toml:6](file:///root/ws/ct-lang/selfhost/ct-ast/lir/module.toml#L6) | Undeclared cross-layer import `lir -> grammar` (`import grammar::Parser;` to fetch `CallTemps`), omitted from `lir/module.toml` `deps`. | Pass `struct CallTemps *` via `LowerConfig`/`LowerEntry` instead of importing `grammar::Parser` from `lir`. |
+| **DG-10** | **[NEW] P2** | [LirExpect.h.ct:32](file:///root/ws/ct-lang/selfhost/ct-ast/lir/LirExpect.type.ct#L32), [Lower.h.ct:81](file:///root/ws/ct-lang/selfhost/ct-ast/lir/Lower.h.ct#L81), [lir/module.toml:6](file:///root/ws/ct-lang/selfhost/ct-ast/lir/module.toml#L6) | Undeclared cross-layer import `lir -> grammar` (`import grammar::Parser;` to fetch `CallTemps`), omitted from `lir/module.toml` `deps`. | Pass `struct CallTemps *` via `LowerConfig`/`LowerEntry` instead of importing `grammar::Parser` from `lir`. |
 | **DG-11** | **[NEW] P2** | `307` internal `void *` sites ([EmitWriters.h.ct](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct), [ParseSupport.h.ct](file:///root/ws/ct-lang/selfhost/ct-ast/grammar/ParseSupport.h.ct), [Module.h.ct](file:///root/ws/ct-lang/selfhost/ct-ast/build/Module.h.ct), [Emitter.h.ct](file:///root/ws/ct-lang/selfhost/ct-ast/emit/Emitter.h.ct)); `56` free-only fns | `63.2%` of clean `void *` uses are internal compiler plumbing (`bind()`, `struct { void *m; }`, `void *out` for `FILE *`), and `56` functions perform cross-boundary `free()` (up to `22`×/fn in `StmtMatch.h.ct:1925`) with zero local allocs. | Replace internal `void *` with typed pointers / `FILE *` and convert cross-boundary `char *` ownership to `String` + `errdefer`. |
 | **DG-12** | **[NEW] P2** | [docs/design/oo-type-spec.tsv:247](file:///root/ws/ct-lang/docs/design/oo-type-spec.tsv#L247) | `ct_DiagCfg` maps to target `ct_DiagCfg`, tripping `tools/check-naming.py --check` (`target_non_pascal=1`, `target_ct=1`). | Update target column on line 247 to `DiagCfg`. |
 | **DG-13** | **[BACKFILL `SH-155`] P2** | [Driver.h.ct:246,338](file:///root/ws/ct-lang/selfhost/ct-ast/cli/Driver.h.ct#L246), [DeclWriter.h.ct:1945](file:///root/ws/ct-lang/selfhost/ct-ast/emit/DeclWriter.h.ct#L1945), [EmitWriters.h.ct:2963](file:///root/ws/ct-lang/selfhost/ct-ast/emit/EmitWriters.h.ct#L2963), [TypeInfer.h.ct:726,913](file:///root/ws/ct-lang/selfhost/ct-ast/semantics/TypeInfer.h.ct#L726), [Symbols.h.ct:3840](file:///root/ws/ct-lang/selfhost/ct-ast/symbols/Symbols.type.ct#L3840) | Only `2/3,074` fns (`0.1%`) use `Result<T,E>`; `886` use `-1/0` vs `318` inverted `1/0` vs `135` ambiguous `NULL`. Traced Pass-3 silent-`rc=0` OOM clusters to these 5 `.ct` sources. | Adopt uniform M2 OOM policy (`SH-155`) and `Result<T, E>` / `errdefer` at `selfhost/` boundaries. |

@@ -54,7 +54,7 @@
 | `selfhost/ct-ast/frontend/lex/Lexer.type.ct` | frontend::lex | 391 | LexOps, Lexer, Lexer | 2 | 1 | g_lexer | 0 |
 | `selfhost/ct-ast/program/MapTable.h.ct` | frontend::module | 56 | Call, MapBind, MapTable | 0 | 0 | - | 0 |
 | `selfhost/ct-ast/build/Module.h.ct` | frontend::module | 2934 | ModuleOps, Module, Module | 10 | 37 | g_cycle_adj, g_cycle_nout, g_module, g_units | 13 |
-| `selfhost/ct-ast/build/ModuleBoundary.h.ct` | frontend::module | 379 | ModuleBoundary | 14 | 0 | - | 12 |
+| `selfhost/ct-ast/build/ModuleBoundary.type.ct` | frontend::module | 379 | ModuleBoundary | 14 | 0 | - | 12 |
 | `selfhost/ct-ast/program/Unit.h.ct` | frontend::module | 34 | Unit | 0 | 0 | - | 0 |
 | `selfhost/ct-ast/frontend/parse/Expr.h.ct` | frontend::parse | 8703 | ExprOps, ExprTraitInst, ExprSubscript, ExprOptional, ExprNew, ExprAdt, ExprTypes, ExprTry, Expr, Expr | 28 | 85 | g_expr | 17 |
 | `selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct` | frontend::parse | 325 | ExprTypeText | 14 | 0 | - | 15 |
@@ -71,7 +71,7 @@
 | `selfhost/ct-ast/tool/diag/Diag.h.ct` | tool::diag | 758 | DiagStore, Warn, Diag | 21 | 19 | g_diag | 0 |
 | `selfhost/ct-ast/tool/driver/Driver.h.ct` | tool::driver | 1043 | DriverOps, Driver | 8 | 4 | g_driver | 12 |
 | `selfhost/ct-ast/tool/pkg/Pkg.h.ct` | tool::pkg | 3686 | PkgOps, PkgRec, Pkg, Sha256 | 39 | 27 | g_hexd, g_sha_k, g_pkg | 2 |
-| `selfhost/ct-ast/tool/pkg/PkgIndex.h.ct` | tool::pkg | 161 | PkgIndex | 6 | 0 | - | 1 |
+| `selfhost/ct-ast/tool/pkg/PkgIndex.type.ct` | tool::pkg | 161 | PkgIndex | 6 | 0 | - | 1 |
 | `selfhost/ct-ast/tool/sh/Sh.h.ct` | tool::sh | 48 | Sh | 1 | 0 | - | 0 |
 
 `main.ct` 是入口而非单元（不声明同名类型）；`MapTable`/`Unit` 是纯数据单元。M0 新增
@@ -131,7 +131,7 @@
 | `backend/emit/Init.h.ct` | `Symbols.h.ct` |
 | `backend/mem/Memory.h.ct` | `Symbols.h.ct`, `Arena.h.ct`, `Diag.h.ct` |
 | `build/Module.h.ct` | `Emitter.h.ct`, `Memory.h.ct`, `Lexer.h.ct`, `ModuleBoundary.h.ct`, `Unit.h.ct`, `Parser.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Cache.h.ct`, `Diag.h.ct`, `Sh.h.ct` |
-| `build/ModuleBoundary.h.ct` | `Emitter.h.ct`, `Memory.h.ct`, `Lexer.h.ct`, `Unit.h.ct`, `Parser.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Cache.h.ct`, `Diag.h.ct`, `Sh.h.ct` |
+| `build/ModuleBoundary.type.ct` | `Emitter.h.ct`, `Memory.h.ct`, `Lexer.h.ct`, `Unit.h.ct`, `Parser.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Cache.h.ct`, `Diag.h.ct`, `Sh.h.ct` |
 | `frontend/parse/Expr.h.ct` | `Memory.h.ct`, `Lexer.h.ct`, `MapTable.h.ct`, `ExprTypeText.h.ct`, `ParseSupport.h.ct`, `Symbols.h.ct`, `SymbolsTypeText.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Diag.h.ct` |
 | `frontend/parse/ExprTypeText.h.ct` | `Memory.h.ct`, `Lexer.h.ct`, `MapTable.h.ct`, `ParseSupport.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Diag.h.ct` |
 | `frontend/parse/MapBuild.h.ct` | `Memory.h.ct`, `Lexer.h.ct`, `MapTable.h.ct`, `Expr.h.ct`, `ParseSupport.h.ct`, `Symbols.h.ct`, `Diag.h.ct` |
@@ -144,7 +144,7 @@
 | `main.ct` | `Emitter.h.ct`, `Memory.h.ct`, `Lexer.h.ct`, `MapTable.h.ct`, `Module.h.ct`, `Unit.h.ct`, `Parser.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Cache.h.ct`, `Diag.h.ct`, `Driver.h.ct`, `Pkg.h.ct` |
 | `tool/driver/Driver.h.ct` | `Emitter.h.ct`, `Memory.h.ct`, `Lexer.h.ct`, `Module.h.ct`, `ModuleBoundary.h.ct`, `Parser.h.ct`, `Symbols.h.ct`, `Arena.h.ct`, `Diag.h.ct`, `Pkg.h.ct` |
 | `tool/pkg/Pkg.h.ct` | `PkgIndex.h.ct`, `Sh.h.ct` |
-| `tool/pkg/PkgIndex.h.ct` | `Sh.h.ct` |
+| `tool/pkg/PkgIndex.type.ct` | `Sh.h.ct` |
 ### 3.2 环清单
 
 - **cycles: 0**。基线（`10c23c77`）就没有导入环；M0 的 6 个新单元都**不**导入宿主，

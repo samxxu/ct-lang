@@ -65,9 +65,9 @@ C 名映射：OwnType -> OwnType。
 ## ClosureBinding
 
 类型：ClosureBinding
-文件：selfhost/ct-ast/lir/LowerSession.h.ct
+文件：selfhost/ct-ast/lir/LowerSession.type.ct
 分类：row
-责任：ClosureBinding 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int ci, const char *name。
+责任：ClosureBinding 位于 selfhost/ct-ast/lir/LowerSession.type.ct；字段：int ci, const char *name。
 不变量：2 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -85,9 +85,9 @@ C 名映射：ClosureBinding -> ClosureBinding。
 ## ct_closure_table
 
 类型：ct_closure_table
-文件：selfhost/ct-ast/lir/LowerSession.h.ct
+文件：selfhost/ct-ast/lir/LowerSession.type.ct
 分类：row
-责任：ClosureTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct ClosureBinding> rows。
+责任：ClosureTable 位于 selfhost/ct-ast/lir/LowerSession.type.ct；字段：Vec<struct ClosureBinding> rows。
 不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -105,9 +105,9 @@ C 名映射：ct_closure_table -> ct_closure_table。
 ## HoistRef
 
 类型：HoistRef
-文件：selfhost/ct-ast/lir/LowerSession.h.ct
+文件：selfhost/ct-ast/lir/LowerSession.type.ct
 分类：row
-责任：HoistRef 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int te, int tmp。
+责任：HoistRef 位于 selfhost/ct-ast/lir/LowerSession.type.ct；字段：int te, int tmp。
 不变量：2 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -125,9 +125,9 @@ C 名映射：HoistRef -> HoistRef。
 ## ct_hoist_ref_table
 
 类型：ct_hoist_ref_table
-文件：selfhost/ct-ast/lir/LowerSession.h.ct
+文件：selfhost/ct-ast/lir/LowerSession.type.ct
 分类：row
-责任：HoistRefTable 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：Vec<struct HoistRef> rows。
+责任：HoistRefTable 位于 selfhost/ct-ast/lir/LowerSession.type.ct；字段：Vec<struct HoistRef> rows。
 不变量：1 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。
@@ -145,9 +145,9 @@ C 名映射：ct_hoist_ref_table -> ct_hoist_ref_table。
 ## HoistSlot
 
 类型：HoistSlot
-文件：selfhost/ct-ast/lir/LowerSession.h.ct
+文件：selfhost/ct-ast/lir/LowerSession.type.ct
 分类：row
-责任：HoistSlot 位于 selfhost/ct-ast/lir/LowerSession.h.ct；字段：int temp, int init, int kind 等 6 字段。
+责任：HoistSlot 位于 selfhost/ct-ast/lir/LowerSession.type.ct；字段：int temp, int init, int kind 等 6 字段。
 不变量：6 个字段由 LowerSession 方法写；外部只读。
 状态归属：LowerSession。
 生命周期：随 LowerSession；会话型由 lower/own 入口创建，行型随池。

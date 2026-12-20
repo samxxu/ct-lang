@@ -2,7 +2,7 @@
 """unit_layout_check.py - the SH-126 B0 declaration-placement ratchet.
 
 B0 moves the TIR / LIR object-model type declarations out of their behaviour
-units into `TModuleTypes.h.ct` / `LModuleTypes.h.ct` without touching a single
+units into `TModuleTypes.type.ct` / `LModuleTypes.type.ct` without touching a single
 function body. A later "cleanup" that re-inlines a struct or points a consumer
 back at the host unit would compile and change no output, so no behavioural
 gate would notice; this tool re-derives the placement claim from the tree.
@@ -10,7 +10,7 @@ gate would notice; this tool re-derives the placement claim from the tree.
 Enforced (`--check`):
   * every model type has exactly one top-level `struct` definition in
     `selfhost/ct-ast`, and it lives in the types unit;
-  * neither behaviour unit (`TModule.h.ct` / `LModule.h.ct`) defines a model
+  * neither behaviour unit (`TModule.type.ct` / `LModule.h.ct`) defines a model
     type or imports one from itself;
   * no consumer imports a model type from the behaviour unit -- the types unit
     is the only source.
@@ -34,10 +34,10 @@ import tempfile
 
 TIR = "tir"
 LIR = "lir"
-TIR_HOST = TIR + "/TModule.h.ct"
-TIR_TYPES = TIR + "/TModuleTypes.h.ct"
+TIR_HOST = TIR + "/TModule.type.ct"
+TIR_TYPES = TIR + "/TModuleTypes.type.ct"
 LIR_HOST = LIR + "/LModule.h.ct"
-LIR_TYPES = LIR + "/LModuleTypes.h.ct"
+LIR_TYPES = LIR + "/LModuleTypes.type.ct"
 
 TIR_MODEL = [
     "Tspan", "Tunit", "Tdecl", "Ttype", "Texpr", "Tstmt",

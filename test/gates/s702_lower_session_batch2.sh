@@ -12,7 +12,7 @@ set -u
 root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 cd "$root" || exit 2
 EXPR=selfhost/ct-ast/lir/LowerExpr.h.ct
-SESS=selfhost/ct-ast/lir/LowerSession.h.ct
+SESS=selfhost/ct-ast/lir/LowerSession.type.ct
 fail=0
 bad() { fail=$((fail + 1)); echo "FAIL s702b2: $1" >&2; }
 ok() { echo "ok   $1"; }
@@ -24,9 +24,9 @@ else
     ok "LwExprRec impl left LowerSession"
 fi
 if grep -q 'pub trait LwExprRec' "$SESS"; then
-    bad "pub trait LwExprRec is still declared in LowerSession.h.ct"
+    bad "pub trait LwExprRec is still declared in LowerSession.type.ct"
 else
-    ok "LwExprRec declaration left LowerSession.h.ct"
+    ok "LwExprRec declaration left LowerSession.type.ct"
 fi
 
 # 2) the host exists and hosts the 26 dispatch-cycle methods under a trait

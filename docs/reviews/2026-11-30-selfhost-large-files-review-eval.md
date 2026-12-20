@@ -21,7 +21,7 @@
 | 22 个文件 >1000 行 | 第 22 名 `MapBuild` 1,151；第 23 名 `ExprTypes` 972 | ✓ |
 | 22 个合计 66,263 行、占 77% | 逐项相加 = 66,263；66,263/85,585 = 77.4% | ✓ |
 | 22 个文件的行数（§1 表） | 逐个 `wc -l` 与表一致（`Lower` 6,666、`Expr` 6,425、`EmitExpr` 6,303 … `MapBuild` 1,151） | ✓ |
-| `PkgIndex` 已独立 | `tool/pkg/PkgIndex.h.ct:2` 自述 “moved out of Pkg.h.ct (PH-85 S85c M0)” | ✓ |
+| `PkgIndex` 已独立 | `tool/pkg/PkgIndex.type.ct:2` 自述 “moved out of Pkg.h.ct (PH-85 S85c M0)” | ✓ |
 | 基线 `97c8ce70` 存在 | `git cat-file -t` = commit | ✓ |
 | seed 重生成脚本名 | `selfhost/gen-seed.sh` 存在且职责正确（生成 `bootstrap/ct-ast` + `MANIFEST.sha256`） | ✓ |
 

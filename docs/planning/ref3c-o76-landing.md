@@ -21,10 +21,10 @@
 
 | unit | 旧 | 新 | 宿主（方法数） |
 | --- | ---: | ---: | --- |
-| `source/Pos.h.ct` | 2 | 0 | `ct_PosNs` 2 |
-| `source/Span.h.ct` | 3 | 0 | `ct_SpanNs` 3 |
-| `source/LineIndex.h.ct` | 6 | 0 | `ct_LineIndexNs` 6（`push` 私有） |
-| `source/SourceFile.h.ct` | 6 | 0 | `ct_SourceFileNs` 6 |
+| `source/Pos.type.ct` | 2 | 0 | `ct_PosNs` 2 |
+| `source/Span.type.ct` | 3 | 0 | `ct_SpanNs` 3 |
+| `source/LineIndex.type.ct` | 6 | 0 | `ct_LineIndexNs` 6（`push` 私有） |
+| `source/SourceFile.type.ct` | 6 | 0 | `ct_SourceFileNs` 6 |
 | `source/Intern.h.ct` | 6 | 0 | `ct_InternNs` 5（`hash` 私有）+ `ct_internf` 1 `ffi` |
 | `source/Sh.h.ct` | 20 | 0 | `ct_TextNs` 8 + `ct_ScratchNs` 9 + 3 `ffi` 变参 |
 | `diag/DiagRegistry.type.ct` | 2 | 0 | `ct_DiagCodeNs` 2 |

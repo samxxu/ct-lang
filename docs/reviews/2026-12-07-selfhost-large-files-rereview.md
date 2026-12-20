@@ -70,7 +70,7 @@
 | 13 | [ExprTypes.h.ct](../../selfhost/ct-ast/grammar/ExprTypes.h.ct) | 1,202 | 17 | 157 | 91 |
 | 14 | [MapBuild.h.ct](../../selfhost/ct-ast/grammar/MapBuild.h.ct) | 1,189 | 15 | 247 | 131 |
 | 15 | [LModule.h.ct](../../selfhost/ct-ast/lir/LModule.h.ct) | 1,106 | 51 | 25 | 11 |
-| 16 | [TModule.h.ct](../../selfhost/ct-ast/tir/TModule.h.ct) | 1,056 | 39 | 57 | 31 |
+| 16 | [TModule.h.ct](../../selfhost/ct-ast/tir/TModule.type.ct) | 1,056 | 39 | 57 | 31 |
 
 ## 3. 1,000–2,000 行文件
 

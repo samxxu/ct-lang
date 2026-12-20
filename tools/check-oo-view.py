@@ -249,7 +249,7 @@ def measure(root):
         "view_method_calls": [],
         "legacy_impls": 0,
     }
-    tmod = root / "selfhost" / "ct-ast" / "tir" / "TModule.h.ct"
+    tmod = root / "selfhost" / "ct-ast" / "tir" / "TModule.type.ct"
     if not tmod.is_file():
         raise FileNotFoundError(str(tmod))
     text = tmod.read_text(errors="replace")
@@ -456,7 +456,7 @@ pub int read_one(struct TModule *m)
 def write_tree(root, tmodule, builder):
     tir = root / "selfhost" / "ct-ast" / "tir"
     tir.mkdir(parents=True, exist_ok=True)
-    (tir / "TModule.h.ct").write_text(tmodule)
+    (tir / "TModule.type.ct").write_text(tmodule)
     (tir / "TBuilder.h.ct").write_text(builder)
 
 

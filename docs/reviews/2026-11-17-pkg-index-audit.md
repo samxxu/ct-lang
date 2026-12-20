@@ -64,7 +64,7 @@ ctc: 'hello' is ambiguous; write acme/hello or zed/hello
 
 ### 1.3 谁生成、谁维护
 
-**本仓不生成索引。** `ct` 只读索引，不写索引；`ct get` 是唯一读取点（[PkgMeta.h.ct:807-807](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L807-L807)）。本仓也没有 `ct pkg digest` 子命令，`grep` 全仓无实现。
+**本仓不生成索引。** `ct` 只读索引，不写索引；`ct get` 是唯一读取点（[PkgMeta.h.ct:807-807](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L807-L807)）。本仓也没有 `ct pkg digest` 子命令，`grep` 全仓无实现。
 
 **外部 `ct-pkg/index` 仓负责生产。** 2026-11-17 抓取到的 `main` 分支内容：
 
@@ -108,9 +108,9 @@ ctc: '<cache>/ct.pkg' is missing 'publisher'
 
 ### 2.1 `ct get` 从包名到来源
 
-入口 `get_main` 只解析 `--index` / `--force` / spec，然后调用 `get(spec, ".")`（[PkgMeta.h.ct:807-807](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L807-L807)）。`get` 先拒绝 v1 lock，再交给 `get_spec`（[PkgMeta.h.ct:712-738](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L712-L738)）。
+入口 `get_main` 只解析 `--index` / `--force` / spec，然后调用 `get(spec, ".")`（[PkgMeta.h.ct:807-807](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L807-L807)）。`get` 先拒绝 v1 lock，再交给 `get_spec`（[PkgMeta.h.ct:712-738](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L712-L738)）。
 
-`get_spec` 的路由（[PkgGit.h.ct:54-124](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L54-L124)）：
+`get_spec` 的路由（[PkgGit.h.ct:54-124](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L54-L124)）：
 
 | spec 形态 | 分支 | 结果 |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ ctc: '<cache>/ct.pkg' is missing 'publisher'
 | 限定名（含 `/`、无 `://`）且未配置索引 | 无 | `no index resolver` 指引（SH-81，v0.61.1） |
 | 限定名且配置了索引 | `pkg_index_lookup` | 命中 → `fetch_git`；`-1` → 失败；**`2` 不报错，落到 `get_git`** |
 
-最后一行的 `2` 分支是现存缺陷：限定名在索引里查不到时，`get_spec` 没有像裸名那样打印 `is not in the index`，而是继续走 `get_git(path)`，由 `git_url` 拼成 `https://<publisher>/<name>`（[PkgGit.h.ct:103-114](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L103-L114)、[PkgMeta.h.ct:613-616](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L613-L616)）。实测 `acme/hello` 得到：
+最后一行的 `2` 分支是现存缺陷：限定名在索引里查不到时，`get_spec` 没有像裸名那样打印 `is not in the index`，而是继续走 `get_git(path)`，由 `git_url` 拼成 `https://<publisher>/<name>`（[PkgGit.h.ct:103-114](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L103-L114)、[PkgMeta.h.ct:613-616](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L613-L616)）。实测 `acme/hello` 得到：
 
 ```text
 ctc: git clone of 'https://acme/hello' failed
@@ -138,7 +138,7 @@ ctc: git clone of 'https://acme/hello' failed
 | `--index <file>` | 本次 `ct get`，包括本次递归解析的 `dep` | 最高（`have_index`） | 只接受本地文件路径；只有 `get_main` 解析 |
 | `CT_INDEX` | 所有没带 `--index` 的 `ct get` | 次之 | 只接受本地文件路径；空字符串会被当作“已设置”但返回“无索引”，限定名会退化成 URL |
 | 默认索引 | 无 | 无 | 代码注释明确 `Nothing is built in`（[PkgText.h.ct:35-35](../../selfhost/ct-ast/pkg/PkgText.h.ct#L35-L35)） |
-| `CT_REGISTRY` | 裸名、无索引时的 git 基址 | 兜底 | 默认 `https://github.com/ct-pkg`；**只对无 `/` 的裸名生效**（[PkgLock.h.ct:119-119](../../selfhost/ct-ast/pkg/PkgLock.h.ct#L119-L119)） |
+| `CT_REGISTRY` | 裸名、无索引时的 git 基址 | 兜底 | 默认 `https://github.com/ct-pkg`；**只对无 `/` 的裸名生效**（[PkgLock.h.ct:119-119](../../selfhost/ct-ast/pkg/PkgLock.type.ct#L119-L119)） |
 
 `ct install` / `ct update` / `ct verify` / `ct migrate` 都不读索引；索引只影响 `ct get`。索引也不支持 HTTP URL、目录、多个文件或自动下载，必须由调用方准备一个本地纯文本文件。
 
@@ -180,7 +180,7 @@ ctc: '<home>/.cache/ct-pkg/std/ct.pkg' is missing 'publisher'
 
 ### 3.1 包根与缓存
 
-- store 根：`CT_HOME` 原样使用；未设置时用 `$HOME/.ct`。包目录是 `<root>/pkg/<publisher>/<name>/<version>`（[PkgGit.h.ct:432-432](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L432-L432)）。默认即 `~/.ct/pkg`。
+- store 根：`CT_HOME` 原样使用；未设置时用 `$HOME/.ct`。包目录是 `<root>/pkg/<publisher>/<name>/<version>`（[PkgGit.h.ct:432-432](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L432-L432)）。默认即 `~/.ct/pkg`。
 - git 缓存根：固定 `$HOME/.cache/ct-pkg`，**不受 `CT_HOME` 影响**（[PkgText.h.ct:201-201](../../selfhost/ct-ast/pkg/PkgText.h.ct#L201-L201)）。缓存键带 publisher，PKG-5 已修（v0.58.1）。
 - store 落盘前强制要求 `publisher` 非空、非 `local`、不含 `/`/`..`，且 `ns-root` 非空、相对、无 `..`、目录存在（[PkgInstall.h.ct:105-130](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L105-L130)）。
 
@@ -192,13 +192,13 @@ ctc: '<home>/.cache/ct-pkg/std/ct.pkg' is missing 'publisher'
 <publisher>/<name> <version> <git|dir> <url|path> <commit|-> <ns-root> <sha256:...>
 ```
 
-（`get_one`：[PkgGit.h.ct:183-194](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L183-L194)；`fetch_git`：[PkgGit.h.ct:208-217](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L208-L217)）
+（`get_one`：[PkgGit.h.ct:183-194](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L183-L194)；`fetch_git`：[PkgGit.h.ct:208-217](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L208-L217)）
 
 行为：
 
-- `ct get` 只解析一个 spec，但会保留本次没有重解的旧行，避免第二次 get 把第一次的 pin 弄丢（[PkgMeta.h.ct:739-748](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L739-L748)）。
-- 成功后把 spec 写入工程 `ct.pkg` 的 `dep` 行（[PkgMeta.h.ct:755](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L755)）。
-- 已有 v1 lock 时，`ct get` / build / install / verify / update 都硬错并提示 `ct migrate`（[PkgMeta.h.ct:724-730](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L724-L730)）。
+- `ct get` 只解析一个 spec，但会保留本次没有重解的旧行，避免第二次 get 把第一次的 pin 弄丢（[PkgMeta.h.ct:739-748](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L739-L748)）。
+- 成功后把 spec 写入工程 `ct.pkg` 的 `dep` 行（[PkgMeta.h.ct:755](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L755)）。
+- 已有 v1 lock 时，`ct get` / build / install / verify / update 都硬错并提示 `ct migrate`（[PkgMeta.h.ct:724-730](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L724-L730)）。
 - `ct build` 读 lock，自动补 store 的 `-I`；`dir` 行显示 dev override 提示；`--locked` 逐包校验摘要（[PkgInstall.h.ct:904-947](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L904-L947)）。
 - `ct install` 校验 store 摘要与 `dep` 覆盖、试解析 import，然后打印 `ct build` 命令；**v2 下不再打印 `-I`**，因为 `ct build` 会自己补，重复打印会与 dev override 冲突（SH-83，[PkgStore.h.ct:465-578](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L465-L578)）。
 
@@ -324,8 +324,8 @@ lock 三行：`acme/liba`、`acme/libb`、`acme/app`。
 
 代码锚点：
 
-- `ct get`：拒绝 v1 lock → `get_spec` → `pkg_lock_keep` 合并 → 写 `# ct-lock 2` → `remember_dep`（[PkgMeta.h.ct:712-757](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L712-L757)）。
-- `ct install`：读 `ct.pkg` / `ct.lock`、校验摘要与直接依赖、试解析 import、拼 `cflags`/`ldflags` 并打印一条 `ct build`（[PkgMeta.h.ct:763-803](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L763-L803)）。
+- `ct get`：拒绝 v1 lock → `get_spec` → `pkg_lock_keep` 合并 → 写 `# ct-lock 2` → `remember_dep`（[PkgMeta.h.ct:712-757](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L712-L757)）。
+- `ct install`：读 `ct.pkg` / `ct.lock`、校验摘要与直接依赖、试解析 import、拼 `cflags`/`ldflags` 并打印一条 `ct build`（[PkgMeta.h.ct:763-803](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L763-L803)）。
 - `ct build`：从 lock 得到 store root 后追加 `-I` 给内部 build（[Driver.h.ct:251-258](../../selfhost/ct-ast/cli/Driver.h.ct#L251-L258)）。
 
 “装进当前项目”不是 vendor 语义：工程里真正变化的是 **`ct.pkg` 多一行 `dep`** 和 **`ct.lock` 多一行 pin**；包文件在 `$CT_HOME/pkg/...`。实测：
@@ -397,7 +397,7 @@ acme/demo 0.1.0 git file:///tmp/pkgi/ref/demo-git 9cb04d44... src sha256:0f3287.
 | `ns-root` | 包内单元树根 | 清单 `ns-root` |
 | `sha256:...` | 包树摘要 | 与索引/落盘摘要一致 |
 
-写入位置：[PkgGit.h.ct:208-217](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L208-L217)（git）、[PkgGit.h.ct:190-194](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L190-L194)（dir）。
+写入位置：[PkgGit.h.ct:208-217](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L208-L217)（git）、[PkgGit.h.ct:190-194](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L190-L194)（dir）。
 
 **为什么必须进版本库**：
 
@@ -934,12 +934,12 @@ std/std 0.3.2 git https://github.com/ct-pkg/std a3f12172... . sha256:95fc010f...
 | 版本比较与 `^`/`~` | [PkgStore.h.ct:165-218](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L165-L218) |
 | 裸名 registry 拼 URL | [PkgStore.h.ct:340-340](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L340-L340) |
 | git fetch / tag pin / 摘要 / store / lock | [PkgText.h.ct:232-232](../../selfhost/ct-ast/pkg/PkgText.h.ct#L232-L232) |
-| `get_spec` 路由与 `no index resolver` | [PkgGit.h.ct:54-124](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L54-L124) |
-| 本地目录 get | [PkgGit.h.ct:126-135](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L126-L135) |
-| lock v2 写入/合并 | [PkgMeta.h.ct:712-758](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L712-L758) |
-| install / build 命令 | [PkgMeta.h.ct:763-803](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L763-L803) |
-| `--index` 参数解析 | [PkgMeta.h.ct:807-807](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L807-L807) |
-| store 根与目录 | [PkgGit.h.ct:432-432](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L432-L432) |
+| `get_spec` 路由与 `no index resolver` | [PkgGit.h.ct:54-124](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L54-L124) |
+| 本地目录 get | [PkgGit.h.ct:126-135](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L126-L135) |
+| lock v2 写入/合并 | [PkgMeta.h.ct:712-758](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L712-L758) |
+| install / build 命令 | [PkgMeta.h.ct:763-803](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L763-L803) |
+| `--index` 参数解析 | [PkgMeta.h.ct:807-807](../../selfhost/ct-ast/pkg/PkgMeta.type.ct#L807-L807) |
+| store 根与目录 | [PkgGit.h.ct:432-432](../../selfhost/ct-ast/pkg/PkgGit.type.ct#L432-L432) |
 | store 提交与身份校验 | [PkgInstall.h.ct:95-158](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L95-L158) |
 | 索引解析/匹配/MVS | [PkgInstall.h.ct:226-352](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L226-L352) |
 | `ct build` 从 lock 补根 | [PkgInstall.h.ct:904-947](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L904-L947) |

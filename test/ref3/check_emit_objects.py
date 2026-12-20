@@ -221,8 +221,8 @@ GS = {  # unit file -> short name used in messages
     "emit/EntryWriter.h.ct": "EntryWriter",
     "emit/Emitter.h.ct": "Emitter",
     "lir/LModule.h.ct": "LModule",
-    "lir/LModuleTypes.h.ct": "LModuleTypes",
-    "build/EmitBoundary.h.ct": "EmitBoundary",
+    "lir/LModuleTypes.type.ct": "LModuleTypes",
+    "build/EmitBoundary.type.ct": "EmitBoundary",
 }
 
 
@@ -241,7 +241,7 @@ def scan_stage1():
     else:
         ok("no `g_plan` global anywhere in selfhost/ct-ast")
 
-    types = code_of("lir/LModuleTypes.h.ct") or ""
+    types = code_of("lir/LModuleTypes.type.ct") or ""
     m = re.search(r"pub\s+struct\s+LModule\s*\{(.*?)\n\}", types, re.S)
     if m and re.search(r"struct\s+LModulePlan\s+plan\s*;", m.group(1)):
         ok("LModule owns the plan as a field")
@@ -264,7 +264,7 @@ def scan_stage1():
         bad("lmod_reset preserves the plan across the per-unit reset")
 
     for name in ("emit/Emitter.h.ct", "emit/EntryWriter.h.ct",
-                 "build/EmitBoundary.h.ct"):
+                 "build/EmitBoundary.type.ct"):
         src = code_of(name) or ""
         if "bind_plan" in src:
             bad("%s: dead bind_plan plumbing removed" % name)

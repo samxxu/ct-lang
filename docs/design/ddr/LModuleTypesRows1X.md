@@ -1,13 +1,13 @@
 # DDR — LModuleTypes 行批 1
 
-> S0.5-02 W1；selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.h.ct，17 项。
+> S0.5-02 W1；selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.type.ct，17 项。
 
 ## LModulePlan
 
 类型：LModulePlan
-文件：selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.h.ct
+文件：selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.type.ct
 分类：other
-责任：LModulePlan 位于 selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.h.ct；字段：int nbuiltin, int live[8], int ready 等 21 字段。
+责任：LModulePlan 位于 selfhost/ct-ast/lir/LModule.h.ct,selfhost/ct-ast/lir/LModuleTypes.type.ct；字段：int nbuiltin, int live[8], int ready 等 21 字段。
 不变量：21 个字段由 LModule 方法写；外部只读，计数与容量成对。
 状态归属：LModule。
 生命周期：随 LModule；会话/行按入口或池管理。

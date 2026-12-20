@@ -188,7 +188,7 @@ TModule
 完整 `check-ast` **未通过**：
 
 ```text
-selfhost/ct-ast/tir/Verifier.h.ct:120:35:
+selfhost/ct-ast/tir/Verifier.type.ct:120:35:
 error: no variable of that name in that namespace
 ```
 

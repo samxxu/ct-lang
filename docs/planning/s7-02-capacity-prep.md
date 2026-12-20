@@ -35,9 +35,9 @@
 | --- | ---: |
 | `lir/LowerExpr.h.ct` | 41 |
 | `lir/LowerTypes.h.ct` | 35 |
-| `lir/LowerSession.h.ct` | 29 |
+| `lir/LowerSession.type.ct` | 29 |
 | `lir/LowerStmt.h.ct` | 29 |
-| `lir/CleanupPlanner.h.ct` | 21 |
+| `lir/CleanupPlanner.type.ct` | 21 |
 | `lir/Lower.h.ct` | 5 |
 
 `LowerSession.h.ct` 本尊只有 29 个（583 行，最大方法 34 行，无巨型）——**160

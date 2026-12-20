@@ -46,7 +46,7 @@
 
 ## 2 R4-2 交付（`TModule` 53 → 6 字段）
 
-**R4-2a**（[TModuleTypes.h.ct](../../selfhost/ct-ast/tir/TModuleTypes.h.ct)）：
+**R4-2a**（[TModuleTypes.h.ct](../../selfhost/ct-ast/tir/TModuleTypes.type.ct)）：
 `TirStats`（10：四个覆盖计数、五个累计量、`stat_ms`）与 `TirFiles`
 （3：`files`/`nfiles`/`fcap`）按值组合；`TModule` 53 → 42 字段。
 

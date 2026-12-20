@@ -8,15 +8,15 @@ edge out of `build/Module`:
     model rows from `Program` + the symbol table; the `ct_emit_*` primitives
     stay in the emitter units. Its public surface is pure data (int / const
     char * / Program) -- no emit session pointer may leak back to build;
-  * `build/EmitBoundary.h.ct` is the narrow face Module calls, so
+  * `build/EmitBoundary.type.ct` is the narrow face Module calls, so
     `build/Module.h.ct` names no `emit::` type or function any more, keeps no
     `Emitter` name and imports no emit unit;
   * the planning bodies (`ct_shell_plan_add_program`, `ct_map_plan_build`,
     `ct_model_plan_build`, `ct_spell_plan_add_abi`, the layer predicates and
     `ct_inst_layout_owner_rec`) live in the entry now.
 
-S4 completes the same inversion for the lowerer: `lir/LowerEntry.h.ct` owns
-the `Lower`/LModule plan session and `build/LowerBoundary.h.ct` is Module's
+S4 completes the same inversion for the lowerer: `lir/LowerEntry.type.ct` owns
+the `Lower`/LModule plan session and `build/LowerBoundary.type.ct` is Module's
 only face, so `Module` names no `lir::` unit either.
 
 Ratchet: the default ceilings are the S5 delivery (emit 0, lir 0, symbols
@@ -37,11 +37,11 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "emit", "EntryWriter.h.ct")
-BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build", "EmitBoundary.h.ct")
+BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build", "EmitBoundary.type.ct")
 MODULE = os.path.join(ROOT, "selfhost", "ct-ast", "build", "Module.h.ct")
-LOWER_ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "lir", "LowerEntry.h.ct")
+LOWER_ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "lir", "LowerEntry.type.ct")
 LOWER_BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build",
-                              "LowerBoundary.h.ct")
+                              "LowerBoundary.type.ct")
 
 # The S4 delivery targets.  S3 pinned lir at 20; S4 lowers it to 0.
 EMIT_CEILING = 0
@@ -216,9 +216,9 @@ def main(argv):
 
     fails = []
     for path, label in ((ENTRY, "emit/EntryWriter.h.ct"),
-                        (BOUNDARY, "build/EmitBoundary.h.ct"),
-                        (LOWER_ENTRY, "lir/LowerEntry.h.ct"),
-                        (LOWER_BOUNDARY, "build/LowerBoundary.h.ct"),
+                        (BOUNDARY, "build/EmitBoundary.type.ct"),
+                        (LOWER_ENTRY, "lir/LowerEntry.type.ct"),
+                        (LOWER_BOUNDARY, "build/LowerBoundary.type.ct"),
                         (MODULE, "build/Module.h.ct")):
         if not os.path.isfile(path):
             fails.append("%s is missing" % label)

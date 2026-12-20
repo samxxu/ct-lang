@@ -39,10 +39,10 @@ from free_fn_check import labels_for  # noqa: E402
 LANDED = ["Pos", "Span", "LineIndex", "SourceFile", "Intern", "Sh", "DiagRegistry", "Diag", "SymbolsTypeText", "Symbols"]
 
 UNIT_PATH = {
-    "Pos": "source/Pos.h.ct",
-    "Span": "source/Span.h.ct",
-    "LineIndex": "source/LineIndex.h.ct",
-    "SourceFile": "source/SourceFile.h.ct",
+    "Pos": "source/Pos.type.ct",
+    "Span": "source/Span.type.ct",
+    "LineIndex": "source/LineIndex.type.ct",
+    "SourceFile": "source/SourceFile.type.ct",
     "Intern": "source/Intern.h.ct",
     "Sh": "source/Sh.h.ct",
     "DiagRegistry": "diag/DiagRegistry.type.ct",

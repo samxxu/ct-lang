@@ -72,3 +72,11 @@
 5. 更新 `tools/gates/lang73-census.tsv` 与 `--progress` 目标。
 
 - 核对：DEV（2026-12-20）
+
+## 段 2a 施工记录（2026-12-20）
+
+24 个 `pure-type` 且无顶层函数的段 2 单元已迁为 `.type.ct`：`build/BuiltinLayer`、`build/CcCommand`、`build/CheckBoundary`、`build/EmitBoundary`、`build/LowerBoundary`、`build/ModuleBoundary`、`lir/CleanupPlanner`、`lir/LModuleTypes`、`lir/LirExpect`、`lir/LowerEntry`、`lir/LowerSession`、`lir/LwCleanupWalk`、`pkg/PkgGit`、`pkg/PkgIndex`、`pkg/PkgLock`、`pkg/PkgMeta`、`pkg/PkgMigrateOps`、`source/LineIndex`、`source/Pos`、`source/SourceFile`、`source/Span`、`tir/TModule`、`tir/TModuleTypes`、`tir/Verifier`。
+
+验证：`check-seed` 两轮逐字节、`check-docs`、`g1`、`pkg_layout_check` 自测与 `selfhost/check-all.sh` 16 硬门禁全绿；census 降至 93；seed 已按新路径重签；测试/工具/基线/文档的旧路径同步更新（`pkg_layout_check` 适配 `.type.ct` stem）。
+
+剩余段 2 单元 17 个：11 个 `mixed` 与 8 个含顶层函数单元（其中 2 个同时为 mixed），待拆分/保留判定。

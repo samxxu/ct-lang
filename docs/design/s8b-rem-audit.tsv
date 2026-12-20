@@ -131,7 +131,7 @@ selfhost/ct-ast/grammar/Stmt.h.ct:2577-2629	切片初始化来源	3	self->arena-
 selfhost/ct-ast/emit/EmitExpr.h.ct:2816-2835	声明初始化器分派	4/7	self->arena->nodes[n].a >= 0 && nodes[a].kind（INIT_*）	转 NodeKind match；a<0 的 3 个非 kind 臂留在外层 else if
 selfhost/ct-ast/emit/EmitExpr.h.ct:2869-2875	多声明符初始化器分派	4	self->arena->nodes[nodes[c].a].kind（INIT_*）	转 NodeKind match；旧 else（` = expr`）→ `_`
 selfhost/ct-ast/lir/Lower.h.ct:1432-1438	一元/转换节点构造	4	t->kind（TK_INDEX 5 / TK_DEREF 6 / TK_ADDR 7 / TK_UNARY 9）	不改：模式文法只收整数字面量/绑定，TK_* 宏名会被当绑定（实测 K_A 被当通配臂）；用裸数字丢符号名
-selfhost/ct-ast/tir/Verifier.h.ct:222-245	call target 检查	4	e->target_kind（RT_VIRTUAL 3 / RT_DIRECT 1 / RT_RECIPE 5 / RT_INDIRECT 2）	不改：同上（RT_* 宏常量，且值非连续）
+selfhost/ct-ast/tir/Verifier.type.ct:222-245	call target 检查	4	e->target_kind（RT_VIRTUAL 3 / RT_DIRECT 1 / RT_RECIPE 5 / RT_INDIRECT 2）	不改：同上（RT_* 宏常量，且值非连续）
 selfhost/ct-ast/emit/EmitHeader.h.ct:151-171	模块计划行输出	3	kind（LPS_VTBLFWD 22 / LPS_DROPPROTO 23 / LPS_HANDBAK 24）	不改：同上（LPS_* 宏常量，转写只能写裸 22/23/24）
 # R8 判定：≥3 臂同主语链 12 条 / 63 臂；转 9 条 / 52 臂（Diag 2、ExprTypeParse 2、Stmt 2、
 # EmitExpr 2、Expr 1），不改 3 条 / 11 臂（Lower / Verifier / EmitHeader，宏常量不能做模式）。

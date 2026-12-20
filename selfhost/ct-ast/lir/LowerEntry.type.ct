@@ -6,7 +6,7 @@
  * LIR slice, set the plan metadata (ABI exports, liveness, built-in headers)
  * and reset the plan.  This unit owns that session now.  Every public function
  * takes or returns plain data (int / `void *` unit row / string rows), so
- * `build` can call it through `build/LowerBoundary.h.ct` without naming a lir
+ * `build` can call it through `build/LowerBoundary.type.ct` without naming a lir
  * unit.
  *
  * The lowerer's own units stay where they were; this entry only narrows the

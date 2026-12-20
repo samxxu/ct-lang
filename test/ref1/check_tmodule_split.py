@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check_tmodule_split.py - R4-2 fixture: `TModule` is split into records.
 
-The W4 baseline `pub struct TModule` (tir/TModuleTypes.h.ct) carries
+The W4 baseline `pub struct TModule` (tir/TModuleTypes.type.ct) carries
 53 fields: 13 table pools (pointer/count/capacity triples), a file table, ten
 coverage counters and the TGraph.  R4-2 (roadmap §2.3 / §3) turns the storage
 into records and leaves `TModule` a thin composition, so that:
@@ -114,7 +114,7 @@ def is_link(unit, link, record):
 
 def tmodule_impl_unit(units):
     for u in units:
-        if u.rel.endswith(os.path.join("tir", "TModule.h.ct")):
+        if u.rel.endswith(os.path.join("tir", "TModule.type.ct")):
             return u
     return None
 
@@ -160,7 +160,7 @@ def direct_reads(units, fields):
             hits.append("%s: m->%s" % (u.rel, m.group(1)))
         for m in chain.finditer(u.code):
             hits.append("%s: ...->m->%s" % (u.rel, m.group(1)))
-        if u.rel.endswith(os.path.join("tir", "TModule.h.ct")):
+        if u.rel.endswith(os.path.join("tir", "TModule.type.ct")):
             for m in selfread.finditer(u.code):
                 # The accessors themselves own the link: `&self->files` /
                 # `&self->graph` is an address, not a field read.
@@ -202,9 +202,9 @@ def judge_slice_a(units, fails):
         fails.append("TModule has no `struct TirFiles files` link")
 
     if stats_unit is not None and not has_entry(units, "tmod_stats"):
-        fails.append("tmod_stats entry is missing from TModule.h.ct")
+        fails.append("tmod_stats entry is missing from TModule.type.ct")
     if files_unit is not None and not has_entry(units, "tmod_files"):
-        fails.append("tmod_files entry is missing from TModule.h.ct")
+        fails.append("tmod_files entry is missing from TModule.type.ct")
 
     hits = direct_reads(units, STATS + FILES)
     if hits:
@@ -236,7 +236,7 @@ def judge_slice_b(units, fails):
             fails.append("%s fields %s != baseline %s"
                          % (name, " ".join(fields), " ".join(want)))
         if unit is not None and not has_entry(units, "tmod_" + name[3:].lower()):
-            fails.append("tmod_%s entry is missing from TModule.h.ct"
+            fails.append("tmod_%s entry is missing from TModule.type.ct"
                          % name[3:].lower())
 
     # Every baseline leaf survives exactly once across the records, none

@@ -26,14 +26,14 @@
 | 15 | grammar/Stmt.h.ct | `g_stmt` | Stmt | |
 | 16 | lex/Lexer.type.ct | `g_lexer` | Lexer | |
 | 17 | lir/LModule.h.ct | `g_lir` | LModule | |
-| 18 | lir/LirExpect.h.ct | `g_lver1_state` | LverNs1 | 条款点名项 |
-| 19 | lir/LirExpect.h.ct | `g_lver2_view` | LverNs2 | 条款点名项 |
+| 18 | lir/LirExpect.type.ct | `g_lver1_state` | LverNs1 | 条款点名项 |
+| 19 | lir/LirExpect.type.ct | `g_lver2_view` | LverNs2 | 条款点名项 |
 | 20 | lir/Lower.h.ct | `g_lwhost1_state` | LwHostNs1 | 条款点名项 |
 | 21 | lir/Lower.h.ct | `g_lwhost2_view` | LwHostNs2 | 条款点名项 |
 | 22 | semantics/Memory.h.ct | `g_memory` | Memory | |
 | 23 | semantics/OwnershipPlanner.h.ct | `g_own` | OwnHost | S6-03② 合并宿主 |
 | 24 | tir/TBuilder.h.ct | `g_tirentry` | TirEntry | |
-| 25 | tir/TModule.h.ct | `g_tir` | TModule | S1 收口宿主 |
+| 25 | tir/TModule.type.ct | `g_tir` | TModule | S1 收口宿主 |
 
 ## 口径
 

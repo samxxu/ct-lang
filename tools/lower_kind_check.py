@@ -12,7 +12,7 @@ variant list from the `TS_*` / `TK_*` `#define` blocks and requires the
 numeric order, with `TS_UNUSED<n>` / `TK_UNUSED<n>` standing in for an unused
 number (the same rule p88_emit.sh applies to `NodeKind` against `N_*`).
 
-  * `TStmtKind` / `TExprKind` live in `TModuleTypes.h.ct` (the TIR row unit);
+  * `TStmtKind` / `TExprKind` live in `TModuleTypes.type.ct` (the TIR row unit);
   * the variant list equals the macro numbering, one per value;
   * `lw_one_stmt` matches `(TStmtKind){ .tag = s->kind }` and `lw_expr_body`
     matches `(TExprKind){ .tag = t->kind }`, with no `switch` / `case` left;
@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import p85_inventory as inv
 
 CT = os.path.join("selfhost", "ct-ast")
-TYPES = os.path.join(CT, "tir", "TModuleTypes.h.ct")
+TYPES = os.path.join(CT, "tir", "TModuleTypes.type.ct")
 STMT = os.path.join(CT, "lir", "LowerStmt.h.ct")
 EXPR = os.path.join(CT, "lir", "LowerExpr.h.ct")
 
