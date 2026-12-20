@@ -53,3 +53,8 @@ error: type mismatch: 'f' argument 1: expected 'struct Str', got 'char *'
   1. 一个 C 侧单一 helper（或 map trait recipe 表达式扩展），让 `to_string(char *)` 单调用返回 owning `String`；
   2. 不改变现有 `to_str(s) -> ct_Str_from_char_str(s)` 语义。
 - 结论：C5/C6 不能在“仅加 trait 声明 + 嵌套 recipe”层面完成；先记录为 SH-225 R1 的发射/recipe 约束，后续与 C1–C4/C8 一并实施。
+
+
+## C2 修订（2026-12-20）
+
+- battle `s225-c2-tostring` 已裁定：`String::to_string()` 是 `ct_str_alloc` 深拷贝，不是恒等；p81 夹具依赖深拷贝，`copy()` 不兼容；保留深拷贝，C2 的恒等删除前提撤销。

@@ -20,7 +20,7 @@
 | # | 动作 | 项 | 说明 |
 | --- | --- | --- | --- |
 | C1 | 删 | `Str::as_str()`（恒等，[Str.h.ct L150](../../lib/core/Str.h.ct#L150)） | 自己等于自己无意义；`as_str` 专名化给跨类型出视图 |
-| C2 | 删 | `String::to_string()`（恒等，[String.h.ct L221](../../lib/core/String.h.ct#L221)） | 同上；**`String::as_str()`（L164 借用视图）保留** |
+| C2 | 修订（保留） | `String::to_string()`（[String.h.ct L221](../../lib/core/String.h.ct#L221)） | **battle `s225-c2-tostring` 裁定**：实际实现是深拷贝（`ct_str_alloc`），不是恒等；p81 等夹具依赖深拷贝，`copy()` 会破坏语义。保留当前深拷贝；C2 的“恒等删除”前提撤销，待后续另立命名/迁移卡 |
 | C3 | 改 | `Str::cstr()` → **`to_char_str(char *buf, int cap)`**（栈缓冲形态） | caller 传缓冲（C 无法返回栈帧指针），返回写入长度、cap 不足 -1；`free(s.cstr())` 调用方负担消失 |
 | C4 | 改 | `String::cstr()` → **`to_char_str(char *buf, int cap)`** | 与 C3 统一形态 |
 | C5 | 增 | **`CharStr::as_str()`** | 视图：一次 strlen 构造 `{ptr, len}`；补齐三类型对称缺口；SH-224 的 `char *` 占位降层改走此成员 |
@@ -38,7 +38,7 @@
 
 | # | 判据 |
 | --- | --- |
-| A1 | 转换矩阵对称：三类型两两可达且 `as_`/`to_` 命名约定成立；恒等方法 0 残留（grep 门禁） |
+| A1 | 转换矩阵对称：三类型两两可达且 `as_`/`to_` 命名约定成立；恒等方法 0 残留（C1 已删 `Str::as_str`；C2 经 battle `s225-c2-tostring` 修订为保留深拷贝，不再作为恒等删除项） |
 | A2 | `to_char_str` 栈缓冲形态：调用点 0 处 `cstr()`-型 malloc 堆分配（探针 + 源码审查记录）；cap 不足路径有测试 |
 | A3 | R1 探针绿证 + C5/C6 编译运行通过；SH-224 联动改写（`char *` 占位走 `CharStr::as_str`） |
 | A4 | seed 两轮逐字节 + check-all 绿；golden 重 pin 按 D-48①；spec 最佳实践段（C7）随批落 |
