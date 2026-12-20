@@ -40,7 +40,7 @@ int main(void)
     bytes = v.byte_slice(1, 2);
     printf("u8 byte_slice len=%d cp=%d\n", bytes.len(), bytes.codepoint_at(0));
     printf("u8 byte_index=%d from3=%d\n", v.byte_index_of(ll), v.byte_index_of_from(l, 4));
-    view = v.as_str();
+    view = v;
     printf("u8 as_str len=%d data0=%d\n", view.len(), s.data[0]);
     cp_own = s.to_string();
     {
