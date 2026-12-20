@@ -26,3 +26,10 @@
 
 - `PATH_MAX` 论证或超长路径负例（容器内 `PATH_MAX` 受控环境可测）；
 - 上游 `.ct` 修改 + seed 再生成；`check-all` 绿；seed 两轮逐字节。
+
+## 处置（DEV，2026-12-20）
+
+- 修复：`ct_norm_path` 改用 POSIX.1-2008 `realpath(in, NULL)`，不再使用固定 `char buf[4096]`；realpath 返回的分配块通过既有 `program::BuildTextNs::prog_text_free` 释放，避免新增直接 libc `free` 触发 SH-194 棘轮。
+- shim 去重：`Module.shim.h` 删除重复的 `realpath` 声明，单一出处留在 `ModuleBoundary.shim.h`。
+- 红证：`test/ast/sh184_realpath.sh`（`baseline: 008b8561e`，修复前失败：固定 4096 缓冲仍在）。
+- 绿灯：该探针通过；`check-seed` 两轮逐字节；p88 `emitted_after` 重 pin 为 193242；`check-all` 16 硬门禁通过。

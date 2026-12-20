@@ -16,7 +16,7 @@ c="$work/gen/ModuleBoundary.c"
 if grep -q 'char buf\[4096\]' "$c"; then
     echo "FAIL sh184: fixed 4096 realpath buffer remains" >&2; exit 1
 fi
-if ! grep -q 'realpath(in, (char \*)0)' "$c"; then
+if ! grep -qF 'realpath(in, (char *)(0))' "$c"; then
     echo "FAIL sh184: realpath(in, NULL) not found" >&2; exit 1
 fi
 if grep -q '^extern char \*realpath' selfhost/ct-ast/build/Module.shim.h; then

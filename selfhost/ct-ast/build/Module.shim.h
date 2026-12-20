@@ -7,6 +7,3 @@
  * emitted `.c`/`.h`.
  */
 
-/* POSIX/XSI `realpath`: glibc and musl hide its declaration under
-   `-std=c99`, so the explicit prototype keeps every host warning-free. */
-extern char *realpath(const char *path, char *resolved);

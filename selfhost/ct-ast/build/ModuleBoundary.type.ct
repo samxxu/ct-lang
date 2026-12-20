@@ -195,10 +195,17 @@ struct ModuleBoundaryNs;
 impl ModuleBoundaryNs {
 pub static int ct_norm_path(const char *in, char **out)
 {
-    char buf[4096];
+    char *rp;
+    int rcap;
 
-    if (realpath(in, buf)) *out = program::BuildApiNs::prog_dup(buf);
-    else *out = program::BuildApiNs::prog_dup(in);
+    rp = realpath(in, (char *)0);
+    if (rp) {
+        *out = program::BuildApiNs::prog_dup(rp);
+        rcap = 0;
+        program::BuildTextNs::prog_text_free(&rp, &rcap);
+    } else {
+        *out = program::BuildApiNs::prog_dup(in);
+    }
     return 0;
 }
 }
