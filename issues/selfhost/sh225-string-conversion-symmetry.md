@@ -57,6 +57,6 @@
 - **C5/C6/C8**：`CharStr::as_str()`/`to_string()` 完成；`String`/`CharStr`/`Str` → `Str` 参数位转换落地（`sh225_c8`）。
 - **C2**：按 `battle/s225-c2-tostring` 保留 `String::to_string()` 深拷贝，卡面已修订。
 - **C7**：language-spec 中英文三类型约定段已落。
-- 验证：`selfhost/check-all.sh` → 16 hard gates green；`check-ast` 1907 passed / 0 failed / 6 skipped；goldens/lib-contract 已重 pin（`94ff2c5c1`）。
+- 验证：`selfhost/check-all.sh` → 16 hard gates green；`check-ast` 1908 passed / 0 failed / 6 skipped；goldens/lib-contract 已重 pin（`94ff2c5c1`）。
 - 主要提交：`4c7f344ff`（C8）、`838768f5a`（C1）、`7dbfd7c46`（C3/C4）、`0de2cf677`（C7）、`94ff2c5c1`（goldens）、`2a7e3d200`（C2 battle）。
 - **待**：A6 MINOR 发版三件套，按已批准窗口执行；C2 保留决定已由 battle 记录。

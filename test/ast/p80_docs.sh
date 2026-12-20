@@ -5,7 +5,7 @@
 #   - README / docs/README carry the release;
 #   - docs/roadmap.md lists Phase 80 with its version;
 #   - the language reference has the §4.70 contract (layout, literal, `.data`,
-#     `cstr()`, UTF-16 factories, the explicit copy protocol);
+#     `to_char_str`, UTF-16 factories, the explicit copy protocol);
 #   - lib/core/README.md names the layer units and the compatibility window;
 #   - the phase card carries the §7 closeout table with every E80 row, the
 #     S5b deletion (E80-7 ✅) and the C-7 / external dry-run sections.

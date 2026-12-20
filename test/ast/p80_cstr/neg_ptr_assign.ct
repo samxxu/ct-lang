@@ -1,6 +1,6 @@
 /* P-3.5 (SH-117) negative: a by-value `String` / `Str` handle is a 16-byte
  * struct, never a `char *`. `char *p = s` used to be accepted and emitted the
- * invalid C `char *p = s;`. The C boundary's only exit is `cstr()` /
+ * invalid C `char *p = s;`. The C boundary's only exit is `to_char_str(buf, cap)` /
  * `.data[i]`, so the implicit conversion must be a hard error. */
 
 

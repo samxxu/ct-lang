@@ -2,7 +2,7 @@
 # PH-80 S5a-4: the C boundary (E80-5, D-013 §2).
 #
 #   - `.data` is the read-only raw view, indexable only, with no NUL guarantee;
-#   - `cstr()` is the only C-boundary exit and appends the terminator;
+#   - `to_char_str(buf, cap)` is the only C-boundary exit and appends the terminator;
 #   - `printf("%s", s.data)` is a hard error, as is letting `.data` escape as a
 #     value, and writing through it;
 #   - a sub-view's `.data` never gains a terminator of its own.
@@ -38,7 +38,7 @@ elif ! "$work/c" >"$work/c.out" 2>"$work/c.err"; then
 elif ! cmp -s "$work/c.out" test/ast/p80_cstr/prog.expected.out; then
     bad "cstr behaviour" "$(diff -u test/ast/p80_cstr/prog.expected.out "$work/c.out" | head -8)"
 else
-    ok "cstr (.data byte view, cstr() terminator, sub-view has no NUL)"
+    ok "cstr (.data byte view, to_char_str(buf, cap) terminator, sub-view has no NUL)"
 fi
 
 neg() {

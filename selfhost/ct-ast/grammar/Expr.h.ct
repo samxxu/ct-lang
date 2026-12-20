@@ -470,7 +470,7 @@ static struct ExprChain g_chain;
 
 /* P-3.5 (SH-117): a by-value `String` / `Str` / `U16String` / `U16Str` handle
    is a 16-byte struct, never a C pointer. The C boundary's only exit is
-   `cstr()` (or a byte-wise `.data[i]`), so a pointer target must not receive
+   `to_char_str(buf, cap)` (or a byte-wise `.data[i]`), so a pointer target must not receive
    the handle: `char *p = s` used to be accepted and emit `char *p = s;`.
    Answers 1 and fills `base` with the handle's spelling when `e` is a
    by-value handle; a cast is the explicit escape hatch and is left alone. */
@@ -5731,7 +5731,7 @@ impl ExprPostfixTailOps for ExprPostfix {
             return -1;
         /* PH-80 (D-013 §2): the handle's `ptr` is the raw
            implementation field. Reading it would bypass the
-           read-only `.data` view and `cstr()`, so only the built-in
+           read-only `.data` view and `to_char_str(buf, cap)`, so only the built-in
            layer may name it; every other unit gets a positioned
            diagnostic instead of a silent escape hatch. SH-125 F2:
            the string units are named by leaf, not by a path
@@ -5769,7 +5769,7 @@ impl ExprPostfixTailOps for ExprPostfix {
            `const uint16_t *` (UTF-16); the emitter spells it as
            the handle's `ptr`, so `String` / `Str` keep their
            16-byte layout. It has no NUL guarantee and no implicit
-           `char *` conversion, so `cstr()` is the only C-boundary
+           `char *` conversion, so `to_char_str(buf, cap)` is the only C-boundary
            exit: the value may only be indexed (`s.data[i]`), never
            handed to a callee (`printf("%s", s.data)` is a hard
            error). */
