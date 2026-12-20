@@ -695,7 +695,7 @@ const struct pkg_ct_PkgShaNsRecOps_vtbl ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps
     .sha_collect_rec = ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_sha_collect_rec
 };
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:625 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:626 */
 static int ct_pkg_PkgStoreNsRec_pkg_ct_PkgStoreNsRecOps_pkgo_copy_tree_rec(void *self, struct pkg_Pkg * self_, const char * src, const char * dst) {
     struct pkg_PkgStoreNsRec *_self = self;
     (void)_self;
@@ -1215,8 +1215,15 @@ int ct_pkg_PkgStoreNs_pkgo_copy_file(struct pkg_Pkg * self_, const char * src, c
         if (fwrite(buf, 1, n, out) != n)         {
             fclose(in);
             fclose(out);
+            remove(dst);
             return (-1);
         }
+    }
+    if (ferror(in))     {
+        fclose(in);
+        fclose(out);
+        remove(dst);
+        return (-1);
     }
     fclose(in);
     if (fclose(out) != 0)     {
@@ -1225,18 +1232,18 @@ int ct_pkg_PkgStoreNs_pkgo_copy_file(struct pkg_Pkg * self_, const char * src, c
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:611 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:612 */
 struct pkg_PkgStoreNsRec * ct_pkg_PkgStoreNsRec_get() {
     return (&pkg_g_ct_PkgStoreNsRec);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:618 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:619 */
 int ct_pkg_PkgStoreNs_pkgo_copy_tree(struct pkg_Pkg * self_, const char * src, const char * dst) {
     struct pkg_PkgStoreNsRec * ns = ct_pkg_PkgStoreNsRec_get();
     return ns->__pkg_ct_pkgstorensrecops_vptr->pkgo_copy_tree_rec(ns, self_, src, dst);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:678 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:679 */
 int ct_pkg_PkgStoreNs_pkgo_dir_digest_mode(struct pkg_Pkg * self_, const char * dir, char * out, size_t cap, int v1) {
     struct pkg_Sha256 sha;
     struct stat st;
@@ -1294,12 +1301,12 @@ int ct_pkg_PkgStoreNs_pkgo_dir_digest_mode(struct pkg_Pkg * self_, const char * 
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:731 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:732 */
 int ct_pkg_PkgStoreNs_pkgo_dir_digest(struct pkg_Pkg * self_, const char * dir, char * out, size_t cap) {
     return ct_pkg_PkgStoreNs_pkgo_dir_digest_mode(self_, dir, out, cap, 0);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:738 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:739 */
 int ct_pkg_PkgStoreNs_pkgo_ensure_dir(struct pkg_Pkg * self_, const char * path) {
     struct stat st;
     (void)(self_);
@@ -1312,7 +1319,7 @@ int ct_pkg_PkgStoreNs_pkgo_ensure_dir(struct pkg_Pkg * self_, const char * path)
     return (-1);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:749 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:750 */
 char * ct_pkg_PkgStoreNs_pkg_store_root() {
     const char * ct;
     const char * home;
@@ -1328,7 +1335,7 @@ char * ct_pkg_PkgStoreNs_pkg_store_root() {
     return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/.ct", home);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:765 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:766 */
 char * ct_pkg_PkgStoreNs_pkg_store_dir(const char * publisher, const char * name, const char * ver) {
     char * root;
     if ((!ct_pkg_PkgMetaNs_pkg_version_component_ok(ver)))     {
@@ -1342,7 +1349,7 @@ char * ct_pkg_PkgStoreNs_pkg_store_dir(const char * publisher, const char * name
     return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s/%s", root, publisher, name, ver);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:781 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:782 */
 char * ct_pkg_PkgStoreNs_pkg_store_pkgdir(const char * full, const char * ver) {
     char * root;
     if ((!ct_pkg_PkgMetaNs_pkg_version_component_ok(ver)))     {
@@ -1356,7 +1363,7 @@ char * ct_pkg_PkgStoreNs_pkg_store_pkgdir(const char * full, const char * ver) {
     return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s", root, full, ver);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:797 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:798 */
 int ct_pkg_PkgStoreNs_pkg_mkdirs(const char * path) {
     char * tmp;
     size_t i;
@@ -1384,7 +1391,7 @@ int ct_pkg_PkgStoreNs_pkg_mkdirs(const char * path) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:819 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:820 */
 int ct_pkg_PkgStoreNs_pkg_identity_check(const char * src, const char * publisher, const char * name, const char * nsroot) {
     char * msg;
     int msgcap;
@@ -1397,7 +1404,7 @@ int ct_pkg_PkgStoreNs_pkg_identity_check(const char * src, const char * publishe
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:836 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:837 */
 char * ct_pkg_PkgStoreNs_pkg_store_commit(const char * src, const char * publisher, const char * name, const char * ver, const char * nsroot, const char * dig) {
     char * store;
     char * parent;

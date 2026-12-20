@@ -582,8 +582,9 @@ impl PkgStoreNs {
         for (;;) {
             n = fread(buf, 1, sizeof buf, in);
             if (n == 0) break;
-            if (fwrite(buf, 1, n, out) != n) { fclose(in); fclose(out); return -1; }
+            if (fwrite(buf, 1, n, out) != n) { fclose(in); fclose(out); remove(dst); return -1; }
         }
+        if (ferror(in)) { fclose(in); fclose(out); remove(dst); return -1; }
         fclose(in);
         if (fclose(out) != 0) return -1;
         return 0;

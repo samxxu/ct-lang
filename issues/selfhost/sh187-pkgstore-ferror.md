@@ -25,3 +25,9 @@
 - 读错误注入负例（不可读源文件）→ 拷贝返回非 0 且不产出截断文件；
 - 正常拷贝行为逐字节不变；
 - 上游 `.ct` 修改 + seed 再生成；`check-all` 绿。
+
+## 处置（DEV，2026-12-20）
+
+- 修复：`pkgo_copy_file` 在 fread 循环退出后检查 `ferror(in)`；读错误关闭两端、删除未完成目标并返回 -1；fwrite 失败同样删除目标。
+- 红证：`test/ast/sh187_pkgstore_ferror.sh`（`baseline: 991e947dd`，以目录作源注入读错误，旧实现返回 0）。
+- 绿灯：探针通过；`check-seed` 两轮逐字节；p88 `emitted_after` 重 pin 为 193249；`check-all` 16 硬门禁通过。
