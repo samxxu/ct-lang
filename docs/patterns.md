@@ -264,4 +264,4 @@ int eval(Node *n)
 | --- | --- | --- | --- |
 | 读用户 struct 的字面量字段 | `p["x"]`（I1 编译期折成 `p.x`） | 非指针 struct 值 + 单个字面量键；字段与 `get` 并存是歧义硬错；写形态不折叠 | [language-spec §4.79](language-spec.md) |
 | 接口值按键访问 | `s[k]` / `s[k] = v`（I2） | trait 的 `get` / `set` 标 `index`；具体类型仍只认固有 `impl`，不新增 vtable 槽 | [language-spec §4.80](language-spec.md) |
-| 字符串输出 | `Str.println()` / `String.println()` | **C 格式透传**：receiver 即格式串，`%` 被解释、`%n` 可写内存；只用于常量格式串，不可信文本用 `write()` / `puts()`；零分配、不经过 `cstr()` | [language-spec §4.78](language-spec.md) |
+| 字符串输出 | `Str.println()` / `String.println()` | **C 格式透传**：receiver 即格式串，`%` 被解释、`%n` 可写内存；只用于常量格式串，不可信文本用 `write()` / `puts()`；零分配、不经过 C 边界堆拷贝 | [language-spec §4.78](language-spec.md) |

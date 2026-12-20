@@ -2518,7 +2518,7 @@ ct build greet.ct -o greet && ./greet
 ### 22.1 把字符串写到 stdout：`print()` / `println()`（LANG-35，v1.2 起可用）
 
 `Str` / `String` / `char *` 三个类型都有同一套**变参**出口：receiver 就是 C 格式串，额外实参
-原样交给 C 的 `printf` 规则。所以 C 风格的写法可以直接用，不需要先 `cstr()`、也不用手工拼
+原样交给 C 的 `printf` 规则。所以 C 风格的写法可以直接用，不需要先 `to_char_str(buf, cap)` 写入栈缓冲、也不用手工拼
 `String`。
 
 ```ct

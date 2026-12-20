@@ -39,7 +39,7 @@ Check in this order; do not jump to the next step while the previous one still a
 | Requirement | Check first | Do not |
 | --- | --- | --- |
 | Dynamic array / map | built-in `Vec<T>` / `Map<K,V>` | write your own `struct` + `realloc` container |
-| String search / slice / concatenation / split / number parsing | built-in `String` / `Str` (`byte_index_of` / `slice` / `byte_slice` / `cstr`; `String` owns, `Str` borrows) | hand-write `split` or copy the package's `String` |
+| String search / slice / concatenation / split / number parsing | built-in `String` / `Str` (`byte_index_of` / `slice` / `byte_slice` / `to_char_str`; `String` owns, `Str` borrows) | hand-write `split` or copy the package's `String` |
 | File / directory / metadata | `std::fs`, `std::io` | hand-write `opendir` / `stat` wrappers |
 | UTF-8 codec / code-point counting | `std::utf8` | hand-write a UTF-8 state machine |
 | Numbers / floats / math | `std::num`, `std::math` | rewrite `to_str` / `sqrt` wrappers |

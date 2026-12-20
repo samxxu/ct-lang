@@ -297,4 +297,4 @@ handle:
 | --- | --- | --- | --- |
 | Reading a literal field of a user struct | `p["x"]` (I1 folds it to `p.x` at compile time) | A non-pointer struct value + a single literal key; having both the field and a `get` is an ambiguity hard error; the write form does not fold | [language-spec §4.79](language-spec.en.md) |
 | Keyed access on an interface value | `s[k]` / `s[k] = v` (I2) | The trait's `get` / `set` are marked `index`; concrete types still only accept inherent `impl`, and no vtable slot is added | [language-spec §4.80](language-spec.en.md) |
-| String output | `Str.println()` / `String.println()` | Byte semantics, zero allocation, does not go through `cstr()`; use `cstr()` only when handing the string to C's `%s` | [language-spec §4.78](language-spec.en.md) |
+| String output | `Str.println()` / `String.println()` | Byte semantics, zero allocation, does not go through C-boundary heap copies; use `to_char_str(buf, cap)` only when handing the string to C's `%s` | [language-spec §4.78](language-spec.en.md) |

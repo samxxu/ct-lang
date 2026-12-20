@@ -2803,7 +2803,7 @@ ct build greet.ct -o greet && ./greet
 
 `Str` / `String` / `char *` all share the same **variadic** exit: the receiver is the C format
 string, and extra arguments go to C's `printf` rules unchanged. C-style code therefore works
-directly—no `cstr()` first and no manual `String` concatenation.
+directly—no `to_char_str(buf, cap)` first and no manual `String` concatenation.
 
 ```ct
 int main(void)

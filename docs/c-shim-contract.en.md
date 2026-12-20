@@ -37,7 +37,7 @@
 | N-4 | Shim export names must not occupy Ct's reserved surface: `ct_*`, `_ct_*`, `core_*`, `std_*`, `String_*`, `Str_*`, `Vec_*`, `Map_*`, `Result_*`, `*_iface`, `*_vtbl`, `*_Drop_drop`, `main` | Generated artefacts and Ct runtime symbols must not be shadowed |
 | N-5 | The header must have an include guard (`<BASE>_SHIM_H`) and be includable by C99 on its own; include only C headers, never `.h.ct` or generated output | `cc -std=c99 -fsyntax-only` passes for it alone |
 | N-6 | A shim header must not contain Ct-internal types: `Str` / `String` / slices / `box<T>` / `Vec` / `Map` / `Option` / `Result` / interface values / vtable / `own` | Any out-of-bounds type is changed to a C scalar, `const char *` + length, or an opaque `struct` |
-| N-7 | Strings across the boundary: the C side uses `const char *` + `size_t len` and does not assume NUL termination; on the Ct side only `cstr()` is an explicit exit, and passing `.data` directly is a hard error | [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only), `test/ast/p80_cstr` |
+| N-7 | Strings across the boundary: the C side uses `const char *` + `size_t len` and does not assume NUL termination; on the Ct side only `to_char_str(buf, cap)` is an explicit exit, and passing `.data` directly is a hard error | [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only), `test/ast/p80_cstr` |
 | N-8 | Under strict, `.ct` / `.h.ct` may only `#include "<this unit>.shim.h"`; `extern` prototypes, raw C declarations, function-like macros and `#ct-raw` are all hard errors, and the exit is `.m.ct` or `.shim.c` | [§4.66](language-spec.en.md#466-c-boundary-c-boundary-and-shims-phase-65-ct-ast-only); `test/ast/p65_include.sh`, `p65_raw_extern.sh` |
 
 **strict is a guardrail, not a sandbox.** The contents of a shim, and a `.c` linked in through
@@ -78,7 +78,7 @@ one of the three kinds below; a missing annotation is treated as undefined:
 | --- | --- | --- |
 | O-1 | `const` only means the shim **does not write**; any write requires `T *`, and the comment must state the written length | The header signature matches the comment |
 | O-2 | Lengths are always passed explicitly, never derived from NUL or a sentinel value; a returned length uses an out parameter, and `-1` is not reused as "error" | See §3 |
-| O-3 | Borrowed views (`Str`, slices, `box.at()`, `Map.get()` results) must not be kept across a shim call; crossing the boundary requires `cstr()` first or a copy into an owning handle | [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only) |
+| O-3 | Borrowed views (`Str`, slices, `box.at()`, `Map.get()` results) must not be kept across a shim call; crossing the boundary requires `to_char_str(buf, cap)` first or a copy into an owning handle | [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only) |
 | O-4 | A `transfer-out` return value must have a paired free function; `pkt_open` ↔ `pkt_free`, `board_alloc` ↔ `board_free`, the names paired and declared in the same header | `examples/tour/15_memory/manual_shim` |
 | O-5 | A borrowed-view return (`pkt_peek`) does not bump the reference count; the caller must not free it, and the original handle dangles after it is freed | `examples/tour/15_memory/manual_shim_wrong` is the negative case |
 | O-6 | A hidden buffer that the shim itself `malloc`s may be dismantled only by the shim's free function; `free(p)` on the Ct side is a contract violation | The same negative case |

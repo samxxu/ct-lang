@@ -257,7 +257,7 @@ back into the original buffer. From a `char *`, the consumer entries into `Str` 
 `Str.from_char_str` / `Str.from_bytes` / `char *.to_str()` (borrow only, no copy); the caller
 guarantees the lifetime. `str.ptr[i] = ...` was already a hard error in Ct, and the C side has no
 writable alias to bypass it. To write bytes at the C boundary, use an explicit owner or output
-parameter: a `String` append, the independent copy returned by `cstr()`, or a shim entry that
+parameter: a `String` append, the stack buffer written by `to_char_str(buf, cap)`, or a shim entry that
 explicitly takes `char *out` plus a capacity. Do not try to turn a `Str` into a `char *`. The
 layout and calling convention are unchanged (16 bytes on LP64), but the `const` in function
 prototypes is a **source/header-level incompatibility**: translation units built against an old
@@ -545,7 +545,7 @@ consumers:
 | --- | --- | --- | --- |
 | Direct | Ct-internal implementation, C-boundary parameters and syntactic sugar | `pub int f(ref int x, out int n)` emits `int f(int *x, int *n)`; method-level `pub` decides whether it enters `.h` | [§4.68](language-spec.en.md#468-ref--out-parameters-phase-78-ct-ast-only), [§4.57](language-spec.en.md#457-c-abi-static-libraries-ct-build---lib-phase-39-ct-ast-only) |
 | Internal only | `String` / `Vec` / `Map` / `Option` / `Result` / `Box<T>` / ADT live only inside `ct-ast` units | Internal fields, container elements and locals are all fine; do not put them in a public `.h.ct` `pub` signature or a C-visible struct field | [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only), [§4.71](language-spec.en.md#471-box--new-single-object-handles-phase-81-ct-ast-only), [§4.73](language-spec.en.md#473-minimal-adt-and-match-phase-84-ct-ast-only) |
-| Must convert to C form at the boundary | Hand-off points of exported functions / structs | `String` → `cstr()`; slice → `(const T *, size_t)`; handle → `T *` or an opaque `struct`; ADT → an explicit `tag` + union / accessor functions | [§4.57](language-spec.en.md#457-c-abi-static-libraries-ct-build---lib-phase-39-ct-ast-only), [§4.69](language-spec.en.md#469-slices-t-phase-79-ct-ast-only), [§4.73](language-spec.en.md#473-minimal-adt-and-match-phase-84-ct-ast-only) |
+| Must convert to C form at the boundary | Hand-off points of exported functions / structs | `String` → `to_char_str(buf, cap)`; slice → `(const T *, size_t)`; handle → `T *` or an opaque `struct`; ADT → an explicit `tag` + union / accessor functions | [§4.57](language-spec.en.md#457-c-abi-static-libraries-ct-build---lib-phase-39-ct-ast-only), [§4.69](language-spec.en.md#469-slices-t-phase-79-ct-ast-only), [§4.73](language-spec.en.md#473-minimal-adt-and-match-phase-84-ct-ast-only) |
 
 **"Not C ABI" means precisely**: these types **cannot enter an export surface promised to C
 consumers** (a `ct build --lib` `.abi.h`, `pub` signatures, public struct fields); it does not mean
@@ -574,7 +574,7 @@ treat compile all green as build all green.
 | `Box<T>` | Hard error (`Box<Str>`) | Hard error | §4.71 / §4.69 |
 | `Option` / `Result` / generic argument | Compiles but stores a view; warns for non-immortal sources (v1.2) | Hard error | §7.1, LANG-22 / §4.69 |
 | ADT payload | Hard error (a bare `Str`; store a `String` and call `as_str()` when needed) | Hard error | §4.73 / §4.69 |
-| `?` and the C boundary | Only an explicit exit through `cstr()`; passing `.data` directly is a hard error | Only `(const T *, size_t)` or a shim | §4.70 / §4.69 |
+| `?` and the C boundary | Only an explicit exit through `to_char_str(buf, cap)`; passing `.data` directly is a hard error | Only `(const T *, size_t)` or a shim | §4.70 / §4.69 |
 
 For the per-category pass-through paths (returning a local, a direct `String` temporary, a field
 temporary, a hand-off through a function, handing to the C boundary) see
@@ -616,7 +616,7 @@ The probes and the contract share one source; a new shape must add a row here.
 | ADT payload | hard error (a bare `Str`; store a `String` and call `as_str()` when needed) | `test/ast/lang22_str_store.sh` |
 | `Map` key | hard error (keys must be immortal) | `test/ast/241_map_str_key` |
 | Hand-off through a function (parameter in, returned from another function) | not analysed; contract + ASan | this section, §7, `SH-106` |
-| Handing to the C boundary | only an explicit exit through `cstr()`; passing `.data` directly is a hard error | `test/ast/p80_cstr` |
+| Handing to the C boundary | only an explicit exit through `to_char_str(buf, cap)`; passing `.data` directly is a hard error | `test/ast/p80_cstr` |
 
 **Remember that this list is not a defect disclosure but a price tag** — it is the final
 instalment on the complexity saved by "no GC, no borrow checker". Every item has one more line of
