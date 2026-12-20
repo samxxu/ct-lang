@@ -4343,6 +4343,8 @@ trait CharStr {                /* map trait CharStr for type char * */
 `--freestanding` 下没有 stdout 概念，本 API 不适用。Windows 文本模式可能把 `'\n'`
 写成 `"\r\n"`；`println` 的规范字节契约只覆盖 `'\n'` 本身。
 
+**三类型分工与命名（SH-225）。** `Str` 是借用视图（接口/传递）、`String` 是拥有/存储句柄、`CharStr`（`char *` 的 map trait）是 C 互操作出口。命名约定：`as_` 产出借用视图（零拷贝），`to_` 产出新的拥有副本（one copy）；`to_char_str(buf, cap)` 是栈缓冲 C 出口（容量不足 -1）。Ct 代码优先把 `Str` 用作形参；拥有方向（`Str`→`String`/`CharStr`）必须显式。参数位的借用方向（`String`/`CharStr`→`Str`）由类型层自动插入视图转换；返回值、赋值和存储位不隐式转换。
+
 **与模板字面量的关系（LANG-37）。** 模板只有一个入口：字面量接收者的 `.format()`
 （§4.82），它返回 owning `String`；要写流时用数据通道或 `print_to` / `println_to`。
 模板不解析花括号之外的 C 格式；`ct_str_emit_raw` 适配器保留，但数据通道不引用它。

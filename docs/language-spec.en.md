@@ -5326,6 +5326,15 @@ owning `String`; to write a stream, use the data channel or `print_to` /
 copy owned by the caller, for C interop only); `printf` and `%s` are unchanged;
 `printf("%s", s.data)` is still a hard error (section 4.70).
 
+**Type-family conventions (SH-225).** `Str` is a borrowed view (interface/passing),
+`String` is the owning/storage handle, and `CharStr` (the `char *` map trait) is the C
+interop exit. Naming: `as_` yields a borrowed view (zero-copy); `to_` yields a fresh
+owning copy (one copy); `to_char_str(buf, cap)` is the stack-buffer C exit (-1 when
+capacity is insufficient). Prefer `Str` parameters; the owning direction
+(`Str` -> `String`/`CharStr`) is always explicit. At argument position the borrowing
+direction (`String`/`CharStr` -> `Str`) is inserted by the type layer; returns,
+assignments and storage positions do not convert implicitly.
+
 **IDE.** `print` / `println` / `printf` are ordinary method names, not keywords; editors
 need no new scope and keep highlighting "identifier + `.` + method"
 ([editors/README.md（中文）](../editors/README.md)).
