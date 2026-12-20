@@ -1047,8 +1047,10 @@ impl PuTables {
 
 /* Register every `pub` alias of a reachable unit into this unit's visible
    table (`module_register_visible_type_aliases`). */
+/* ct-free: entry -- visible-alias registration facade kept for historical surface */
 pub int parse_entry_visible_aliases(struct Program *prog, int u,
         int (*reaches)(void *env, int from, int to), void *env);
+/* ct-free: entry -- visible-alias registration facade kept for historical surface */
 int parse_entry_visible_aliases(struct Program *prog, int u,
         int (*reaches)(void *env, int from, int to), void *env)
 {

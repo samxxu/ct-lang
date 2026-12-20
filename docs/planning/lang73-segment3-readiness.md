@@ -31,7 +31,7 @@
 
 ## 3 已知工具缺口
 
-`tools/p85_inventory.py` 的 `find_functions` 对“参数里含函数指针括号”或函数指针类型 `=>` 签名的顶层函数会漏计：`grammar/ParseUnit.h.ct` 的 `parse_entry_visible_aliases`、`semantics/ParseBoundary.h.ct` 的 `parse_boundary_visible_aliases`、`emit/Emitter.h.ct` 的 `ct_emit_set_body_hook` 均未进入 p85 free 集合。本次迁移据此排除了这 3 个单元，避免 `.type.ct` 硬错；工具本身的准确化待后续单独修复。
+`tools/p85_inventory.py` 的 `find_functions` 曾对“参数里含函数指针括号”或函数指针类型 `=>` 签名的顶层函数漏计：`grammar/ParseUnit.h.ct` 的 `parse_entry_visible_aliases`、`semantics/ParseBoundary.h.ct` 的 `parse_boundary_visible_aliases`、`emit/Emitter.h.ct` 的 `ct_emit_set_body_hook` 均未进入 p85 free 集合。现已修复 `find_functions`（按最终 `)` 反向配平函数参数括号，并识别 `=>` 函数指针类型），`type_level_check` 同步；这 3 个函数已按 `entry`/`callback` 标签纳入 free_fn_check。
 
 ## 4 验证
 

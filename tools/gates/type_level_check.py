@@ -211,14 +211,26 @@ def scan_functions(root):
         found = 0
         for brace in sorted(pairs):
             header = inv.split_header(code, brace)
-            if not header or "=" in header:
+            if not header or ("=" in header and "=>" not in header):
                 continue
             if not header.rstrip().endswith(")"):
                 continue
             if re.match(r"^(if|for|while|switch|match|else|do|return|case)\b",
                         header):
                 continue
-            lp = header.rfind("(")
+            lp = None
+            d = 0
+            for i in range(len(header) - 1, -1, -1):
+                c = header[i]
+                if c == ")":
+                    d += 1
+                elif c == "(":
+                    d -= 1
+                    if d == 0:
+                        lp = i
+                        break
+            if lp is None:
+                continue
             m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", header[:lp])
             if not m:
                 continue

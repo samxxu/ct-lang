@@ -213,8 +213,10 @@ impl BndUnit {
 }
 }
 
+/* ct-free: entry -- parse boundary visible-alias facade kept for historical surface */
 pub int parse_boundary_visible_aliases(struct Program *prog, int u,
         int (*reaches)(void *env, int from, int to), void *env);
+/* ct-free: entry -- parse boundary visible-alias facade kept for historical surface */
 int parse_boundary_visible_aliases(struct Program *prog, int u,
         int (*reaches)(void *env, int from, int to), void *env)
 {

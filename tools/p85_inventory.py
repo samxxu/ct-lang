@@ -131,7 +131,9 @@ def find_functions(src, code, pairs):
     for brace in sorted(pairs):
         close = pairs[brace]
         header = split_header(code, brace)
-        if not header or "=" in header:
+        # `=>` is a function-pointer type arrow inside a parameter list, not
+        # an initializer assignment; only skip real `=` initializers.
+        if not header or ("=" in header and "=>" not in header):
             continue
         if not header.rstrip().endswith(")"):
             continue
@@ -139,8 +141,22 @@ def find_functions(src, code, pairs):
         # (`if (!foo(x)) {`); nested calls put the callee before the last `(`.
         if re.match(r"^(if|for|while|switch|match|else|do|return|case)\b", header):
             continue
-        # the name is the identifier just before the last '('
-        lp = header.rfind("(")
+        # The name is the identifier just before the function's outer '('.
+        # Parameter types may themselves contain parentheses (function
+        # pointers), so find the '(' matching the final ')' by depth.
+        lp = None
+        d = 0
+        for i in range(len(header) - 1, -1, -1):
+            c = header[i]
+            if c == ")":
+                d += 1
+            elif c == "(":
+                d -= 1
+                if d == 0:
+                    lp = i
+                    break
+        if lp is None:
+            continue
         m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", header[:lp])
         if not m:
             continue

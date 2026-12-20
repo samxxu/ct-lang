@@ -1507,7 +1507,7 @@ static __attribute__((unused)) int ct_cname_scan(const char * src, int len) {
     grammar_g_ct_cname_len = len;
     return 0;
 }
-/* selfhost/ct-ast/grammar/ParseUnit.h.ct:1052 */
+/* selfhost/ct-ast/grammar/ParseUnit.h.ct:1054 */
 int ct_grammar_parse_entry_visible_aliases(struct program_Program * prog, int u, int (*reaches)(void *, int, int), void * env) {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
     (void)(prog);

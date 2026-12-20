@@ -175,4 +175,4 @@ LANG-73 各段（M1/M2/M3）验收清单**并入 g1 双门禁**（与 [D-095](..
 - 段 3：迁移 60 个单元；剩余 14 个含顶层函数单元留 `.h.ct`（详见 `docs/planning/lang73-segment3-readiness.md`）。提交 `94e648ba7`。
 - 当前 census：**104 migrated / 24 remaining**。battle `lang73-remaining-hct` 采 A：迁移阶段不宣称全部收口，24 个 callback/ffi 单元交接 M1/B6 或后续决策；不得伪造“128 归零”。
 - 每段均完成 `check-seed` 两轮逐字节、`check-docs`、`g1` 与 `selfhost/check-all.sh` 16 硬门禁。
-- 剩余收口事项：`p85_inventory` 对函数指针签名漏计（`ParseUnit`/`ParseBoundary`/`Emitter`）；LANG-73 卡面旧“128 归零”验收需按 battle A 重写。
+- 剩余收口事项：LANG-73 卡面旧“128 归零”验收需按 battle A 重写；`p85_inventory` 函数指针签名漏计已修复（`ParseUnit`/`ParseBoundary`/`Emitter` 三个函数已纳入 free_fn_check 的 tagged 例外）。

@@ -1627,7 +1627,7 @@ impl EmitCfg {
    `fn` returns 1 when it printed the body, 0 to let this writer print it, -1
    on an I/O error. `void *` keeps the pointer type out of the unit boundary. */
 pub void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int fn);
-void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int fn)
+void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int fn) /* ct-free: callback -- emitter body-hook setter kept for LIR body seam */
 {
     g_body_hook = fn;
 }
