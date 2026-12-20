@@ -314,9 +314,9 @@ C 边界默认 `strict`：`.ct` / `.h.ct` 禁直接 `#include`、`#ct-raw`、`ex
 int main(void)
 {
     String greet = "hello, ct";
-    char *view = greet.cstr();   // 跨 C 边界才需要以 \0 结尾的拷贝
+    char view[16];               // 跨 C 边界才需要以 \0 结尾的缓冲区
+    greet.to_char_str(view, 16);
     printf("%d %s\n", (int)strlen(view), view);
-    free(view);
     greet.release();
     return 0;
 }

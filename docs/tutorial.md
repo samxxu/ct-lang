@@ -2294,7 +2294,9 @@ struct Record { int id; String tag; }
 int main(void) {
     Box<Record> r = new Record { 7, "x" };
     r.id = 8;                            // b.f / b.f = 自动解引用
-    printf("%d %s\n", r.id, r.tag.cstr());
+    char tagbuf[8];
+    r.tag.to_char_str(tagbuf, 8);
+    printf("%d %s\n", r.id, tagbuf);
     r.release();                         // 显式释放（同 Vec 的协议）
     return 0;
 }

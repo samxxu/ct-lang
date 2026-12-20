@@ -341,9 +341,9 @@ Write the following **only when handing data to an API that knows nothing but C*
 int main(void)
 {
     String greet = "hello, ct";
-    char *view = greet.cstr();   // a \0-terminated copy is only needed across the C boundary
+    char view[16];               // a \0-terminated buffer is only needed across the C boundary
+    greet.to_char_str(view, 16);
     printf("%d %s\n", (int)strlen(view), view);
-    free(view);
     greet.release();
     return 0;
 }

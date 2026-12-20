@@ -147,16 +147,6 @@ impl Str {
         return ct_str_view(self->ptr + off, n);
     }
 
-    pub char *cstr() {
-        char *p;
-        int i;
-        p = (char *)malloc((size_t)self->len + 1);
-        if (p == 0) abort();
-        for (i = 0; i < self->len; i++) p[i] = self->ptr[i];
-        p[self->len] = 0;
-        return p;
-    }
-
     /* SH-225 C3: C-boundary NUL-terminated copy into caller storage. Returns
        the written byte length, or -1 when the buffer is null/to small. */
     pub int to_char_str(char *buf, int cap) {
