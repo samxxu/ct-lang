@@ -712,7 +712,7 @@ int ct_semantics_sb_emit_value_drop(struct semantics_OwnHost *, const char *, co
 int ct_semantics_sb_value_drop_from(struct semantics_OwnHost *, int, int);
 int ct_semantics_sb_has_value_drop(struct semantics_OwnHost *);
 int ct_semantics_sb_value_drop_mentions(struct semantics_OwnHost *, int);
-int ct_semantics_sb_value_drop_suppress_place(struct semantics_OwnHost *, int);
+int ct_semantics_sb_value_drop_place(struct semantics_OwnHost *, int);
 void ct_semantics_sb_autodrop_clear_name(struct semantics_OwnHost *, const char *);
 void ct_semantics_sb_autodrop_mark_expr(struct semantics_OwnHost *, int);
 void ct_semantics_sb_lpush(struct semantics_OwnHost *, const char *, const char *);
@@ -816,7 +816,7 @@ int ct_semantics_OwnHost_sb_emit_value_drop(struct semantics_OwnHost *, const ch
 int ct_semantics_OwnHost_sb_value_drop_from(struct semantics_OwnHost *, int base, int ind);
 int ct_semantics_OwnHost_sb_has_value_drop(struct semantics_OwnHost *);
 int ct_semantics_OwnHost_sb_value_drop_mentions(struct semantics_OwnHost *, int expr);
-int ct_semantics_OwnHost_sb_value_drop_suppress_place(struct semantics_OwnHost *, int expr);
+int ct_semantics_OwnHost_sb_value_drop_place(struct semantics_OwnHost *, int expr);
 int ct_semantics_OwnHost_sb_assign(struct semantics_OwnHost *, int n, int ind);
 int ct_semantics_OwnHost_sb_raw_zero_init(struct semantics_OwnHost *, int init);
 void ct_semantics_OwnHost_sb_lpush(struct semantics_OwnHost *, const char * name, const char * type);

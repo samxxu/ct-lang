@@ -61,10 +61,10 @@ int main(void)
 }
 CT
 cat > "$work/try_field.ct" <<'CT'
-struct Holder { Result<long, String> slot; } use Drop
+struct Holder { String s; Result<long, String> slot; } use Drop
 Result<long, String> g(void)
 {
-    Holder h = { Result<long, String>::err("boom".to_string()) };
+    Holder h = { "held".to_string(), Result<long, String>::err("boom".to_string()) };
     long v = h.slot?;
     return Result<long, String>::ok(v);
 }

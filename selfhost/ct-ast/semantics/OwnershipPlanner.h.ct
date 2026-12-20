@@ -213,7 +213,7 @@ pub int sb_emit_value_drop(struct OwnHost *self, const char *name, const char *t
 pub int sb_value_drop_from(struct OwnHost *self, int base, int ind);
 pub int sb_has_value_drop(struct OwnHost *self);
 pub int sb_value_drop_mentions(struct OwnHost *self, int expr);
-pub int sb_value_drop_suppress_place(struct OwnHost *self, int expr);
+pub int sb_value_drop_place(struct OwnHost *self, int expr);
 pub void sb_autodrop_clear_name(struct OwnHost *self, const char *name);
 pub void sb_autodrop_mark_expr(struct OwnHost *self, int expr);
 pub void sb_lpush(struct OwnHost *self, const char *name, const char *type);
@@ -1604,12 +1604,10 @@ impl OwnHost {
     return 0;
 }
 
-/* SH-156: the `?` operand is a place rooted at a live value-drop host
-   (`b.slot?`). The operand is copied shallowly, so dropping the host on the
-   error edge would free the payload the copy still names. Keep the owner alive
-   for the rest of the scope instead (leak, never UAF / double free): the
-   language's conservative rule for an ambiguous transfer. */
-    pub int sb_value_drop_suppress_place(int expr)
+/* SH-156/LANG-72 A2: the `?` operand is a place rooted at a live value-drop
+   host (`b.slot?`). Callers move-copy it into the temporary and zero the
+   field before dropping the host; return 1 when that shape is present. */
+    pub int sb_value_drop_place(int expr)
 {
     int root, k, i;
     if (expr < 0) return 0;
@@ -1628,7 +1626,7 @@ impl OwnHost {
         if (!OwnRows::sb_live_at(i)->own) continue;
         if (!OwnType::sb_value_drop_base(self, OwnRows::sb_live_at(i)->type)) continue;
         if (strcmp(OwnRows::sb_live_at(i)->name, (*self->arena->node(root)).text2) == 0)
-            OwnRows::sb_live_at(i)->own = 0;
+            return 1;
     }
     return 0;
 }
