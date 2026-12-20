@@ -1,7 +1,7 @@
 # SOURCE-AUDIT S6 · F-44 字段可见性夹具报告
 
 - 日期：2026-12-20
-- 状态：**已有夹具复核通过，DEV 交付待 REV**
+- 状态：**REV 复核通过（2026-12-20，见[复核报告](../reviews/2026-12-20-source-audit-s6-rev.md)）**
 - 依据：D-075 S6；`test/planning/feature-audit-coverage.tsv` F-44 行
 
 ## 夹具与执行

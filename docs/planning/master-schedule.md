@@ -32,7 +32,7 @@
 | 项 | 日期 | 状态 |
 | --- | --- | --- |
 | 数据补齐 | 12-10 ～ 12-12 | ✅ F-01～F-57 映射完成 |
-| F-44 | 12-12 ～ 12-14 | ✅ 映射到 `p73_export.sh` |
+| F-44 | 12-12 ～ 12-14 | ✅ 映射到 `p73_export.sh`；DEV 交付 + REV 复核通过（2026-12-20，[S6 报告](s6-f44-report.md) / [复核报告](../reviews/2026-12-20-source-audit-s6-rev.md)） |
 | S0 spike | 12-22 ～ 12-23 | ✅ 已提前完成（2026-12-17，[S0 报告](s0-audit-spike-report.md) + `tools/ct_audit.py`；D-42） |
 | S1 facts | 12-29 ～ 12-31 | **DEV 提前交付**（S1a/S1b，待 REV 复核；[S1 报告](s1-facts-report.md)；冷路径性能缺口已记录） |
 | S2 H 规则 | 2027-01-05 ～ 01-09 | ✅ DEV 提前交付 + REV 复核通过（2026-12-20，[S2 报告](s2-source-audit-report.md) / [追加复核报告](../reviews/2026-12-20-source-audit-s2-rev2.md)） |
