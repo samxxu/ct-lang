@@ -89,4 +89,38 @@ for tag in host field; do
     [ "${refs:-x}" = "1" ] && ok "$tag: error payload held once (refs=1)" || bad "$tag retained ${refs:-?} times (want 1)"
     [ "${after:-x}" = "0" ] && ok "$tag: no leak after release" || bad "$tag leaked ${after:-?} String(s)"
 done
+# A4: a three-level propagation chain keeps exactly one reference per layer.
+cat > "$work/try_deep.ct" <<'CT'
+Result<long, String> l1(void) { return Result<long, String>::err("boom".to_string()); }
+Result<long, String> l2(void) { long v = l1()?; return Result<long, String>::ok(v); }
+Result<long, String> l3(void) { long v = l2()?; return Result<long, String>::ok(v); }
+int main(void)
+{
+    Result<long, String> r = l3();
+    printf("deep ok=%d refs=%d live=%d\n", r.ok, r.err.refs(), ct_str_live_count());
+    r.release();
+    printf("deep after=%d\n", ct_str_live_count());
+    return 0;
+}
+CT
+if ! "$CT" build "$work/try_deep.ct" -o "$work/try_deep" >"$work/try_deep.build" 2>&1; then
+    bad "deep build failed: $(tail -3 "$work/try_deep.build" | tr '\n' ' ')"
+else
+    out=$("$work/try_deep" 2>&1)
+    printf '%s\n' "$out"
+    refs=$(printf '%s\n' "$out" | sed -n 's/.*refs=\([0-9]*\).*/\1/p' | head -1)
+    after=$(printf '%s\n' "$out" | sed -n 's/deep after=\([0-9]*\).*/\1/p' | head -1)
+    [ "${refs:-x}" = "1" ] && ok "deep: error payload held once (refs=1)" || bad "deep retained ${refs:-?} times (want 1)"
+    [ "${after:-x}" = "0" ] && ok "deep: no leak after release" || bad "deep leaked ${after:-?} String(s)"
+fi
+# A5: the owning-payload error edge is clean under ASan/UBSan.
+mkdir -p "$work/san"
+if "$CT" build --emit-c "$work/try_leak.ct" -o "$work/san" >"$work/san.emit" 2>&1 \
+   && cc -std=c99 -fsanitize=address,undefined -I "$work/san" "$work/san"/*.c -o "$work/try_san" >"$work/san.cc" 2>&1 \
+   && ASAN_OPTIONS=detect_leaks=0 "$work/try_san" >"$work/san.out" 2>"$work/san.err" \
+   && [ ! -s "$work/san.err" ]; then
+    ok "A5: ASan/UBSan clean"
+else
+    bad "A5 sanitizer: $(head -2 "$work/san.err" "$work/san.cc" 2>/dev/null | tr '\n' ' ')"
+fi
 exit "$fail"
