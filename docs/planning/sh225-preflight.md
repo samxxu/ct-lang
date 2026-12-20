@@ -45,3 +45,11 @@ error: type mismatch: 'f' argument 1: expected 'struct Str', got 'char *'
 
 1. 在正式改动前完成 R2 清单与 C8 类型层挂点定位；
 2. 按卡顺序实施 C1–C8；不 bump 版本/不发版；完成后按 A1–A6 验收。
+
+## C5/C6 预探（2026-12-20）
+
+- 试加 `CharStr::as_str()` / `to_string()` 后，`to_string(s) -> ct_str_alloc(s, ct_str_len(s))` 的 map recipe 被编译器拒绝：`map recipe names 'ct_str_len' but it is not a binding parameter`（嵌套 C 调用不受 recipe 表达式支持）。
+- 该试改已回退（lib/core 未留下半成品）；C5/C6 需要：
+  1. 一个 C 侧单一 helper（或 map trait recipe 表达式扩展），让 `to_string(char *)` 单调用返回 owning `String`；
+  2. 不改变现有 `to_str(s) -> ct_Str_from_char_str(s)` 语义。
+- 结论：C5/C6 不能在“仅加 trait 声明 + 嵌套 recipe”层面完成；先记录为 SH-225 R1 的发射/recipe 约束，后续与 C1–C4/C8 一并实施。
