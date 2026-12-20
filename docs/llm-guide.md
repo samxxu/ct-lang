@@ -32,7 +32,7 @@
 | 需求 | 先查 | 不要做 |
 | --- | --- | --- |
 | 动态数组 / 映射 | 内置 `Vec<T>` / `Map<K,V>` | 自己写 `struct` + `realloc` 容器 |
-| 字符串查找 / 切片 / 拼接 / 切分 / 数字解析 | 内置 `String` / `Str`（`byte_index_of` / `slice` / `byte_slice` / `cstr`；`String` 为 owning，`Str` 为借用视图） | 手写 `split` 或复制包里的 `String` |
+| 字符串查找 / 切片 / 拼接 / 切分 / 数字解析 | 内置 `String` / `Str`（`byte_index_of` / `slice` / `byte_slice` / `to_char_str`；`String` 为 owning，`Str` 为借用视图） | 手写 `split` 或复制包里的 `String` |
 | 文件 / 目录 / 元数据 | `std::fs`、`std::io` | 手写 `opendir` / `stat` 包装 |
 | UTF-8 编解码 / 码点计数 | `std::utf8` | 手写 UTF-8 状态机 |
 | 数字 / 浮点 / 数学 | `std::num`、`std::math` | 重写 `to_str` / `sqrt` 包装 |

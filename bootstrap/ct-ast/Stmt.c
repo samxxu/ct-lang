@@ -4695,7 +4695,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_string_raw_write_check(void *
         return 0;
     }
     if (((strchr(base, '*') == 0) && ((strcmp(base, "String") == 0) || (strcmp(base, "Str") == 0))))     {
-        return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->wire.arena, e)).line, (*ct_ast_Arena_node(_self->wire.arena, e)).num), "String/Str is immutable: '.ptr' is a raw implementation field; use s[i] (read-only Str) or cstr()", ct_grammar_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->wire.arena, e)).line, (*ct_ast_Arena_node(_self->wire.arena, e)).num), "String/Str is immutable: '.ptr' is a raw implementation field; use s[i] (read-only Str) or to_char_str(buf, cap)", ct_grammar_PsUtilNs_path());
     }
     return 0;
 }

@@ -858,7 +858,7 @@ impl ExprTypes for ExprTypesHost {
             hb = self->e->str_handle_value_text( e);
             if (hb) {
                 msg = source::ct_scratch_fmt(
-                    "cannot convert '%s' to '%s': use cstr() at the C boundary",
+                    "cannot convert '%s' to '%s': use to_char_str(buf, cap) at the C boundary",
                     hb, type);
                 return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(e)).line, (*self->e->wire.arena->node(e)).num), msg,
                                                 PsUtilNs::path());

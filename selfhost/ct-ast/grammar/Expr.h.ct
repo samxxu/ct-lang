@@ -3646,7 +3646,7 @@ impl ExprAtomPathOps for ExprAtom {
                 if (hb)
                     return diag::DiagBanner::sem_error(source::PosNs::new(id_line, id_col),
                         source::ct_scratch_fmt(
-                            "cannot pass a '%s' handle to C function '%s': use cstr() at the C boundary",
+                            "cannot pass a '%s' handle to C function '%s': use to_char_str(buf, cap) at the C boundary",
                             hb, (*h_expr->wire.arena->node(n)).text2),
                         PsUtilNs::path());
                 hidx++;
@@ -5759,7 +5759,7 @@ impl ExprPostfixTailOps for ExprPostfix {
                         || strcmp(rb, "U16String") == 0
                         || strcmp(rb, "U16Str") == 0)
                         return diag::DiagBanner::sem_error(source::PosNs::new(mline, mcol),
-                            "'.ptr' is a raw implementation field; use s[i] / .data[i] or cstr()",
+                            "'.ptr' is a raw implementation field; use s[i] / .data[i] or to_char_str(buf, cap)",
                             PsUtilNs::path());
                 }
             }
@@ -5800,7 +5800,7 @@ impl ExprPostfixTailOps for ExprPostfix {
                         if (!(h_expr->wire.stream.peek() == T_PUNCT
                               && h_expr->wire.stream.tok_is("[")))
                             return diag::DiagBanner::sem_error(source::PosNs::new(mline, mcol),
-                                "'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use cstr() at the C boundary",
+                                "'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use to_char_str(buf, cap) at the C boundary",
                                 PsUtilNs::path());
                         m = h_expr->wire.sup->ps_new_node( arrow ? N_ARROW : N_MEMBER);
                         if (m < 0) return -1;

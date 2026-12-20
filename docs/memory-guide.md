@@ -7,7 +7,7 @@
 > 指针层模型，主要面向逃生层、旧代码与自定义分配器。
 >
 > **v1.3 新特性入口（不改变本文定位）**：新代码的输出用 `Str` / `String` 的
-> `print()` / `println()`（[§4.78](language-spec.md)，零 shim、零分配、不经过 `cstr()`；
+> `print()` / `println()`（[§4.78](language-spec.md)，零 shim、零分配、不经过 C 边界堆拷贝；
 > `%` 与内嵌 `\0` 都是数据，不可信文本安全），需要 C 格式化时显式用 `printf(...)`；
 > 读用户 struct 用常量键折叠 `p["x"]` → `p.x`（I1，[§4.79](language-spec.md)）；
 > 接口值下标用 `s[k]` / `s[k] = v`（I2，[§4.80](language-spec.md)）。这些属句柄层与

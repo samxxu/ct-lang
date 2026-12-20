@@ -237,7 +237,7 @@ std 0.21.0 删除包内单元。本构建不解析外部 std；即使显式安�
 的消费端入口是 `Str.from_char_str` / `Str.from_bytes` / `char *.to_str()`（只借用，不复制），
 生命周期由调用方保证。
 `str.ptr[i] = ...` 在 Ct 里本来就是硬错，C 侧也没有可写别名可绕。需要在 C 边界写字节时，
-走显式的所有者/输出参数：`String` 的 append、`cstr()` 得到的独立副本，或 shim 里明确标注
+走显式的所有者/输出参数：`String` 的 append、`to_char_str(buf, cap)` 写入的栈缓冲副本，或 shim 里明确标注
 `char *out` + 容量的入口；不要试图把 `Str` 转成 `char *`。布局和调用约定不变
 （LP64 16 字节），但函数原型里的 `const` 是**源码/头文件级不兼容**：旧头文件编译的
 TU 必须全量重编，旧 `.o` 不得直接复用。
@@ -489,7 +489,7 @@ String joined = a.as_str().concat(b.as_str());   /* 新 owning String */
 | --- | --- | --- | --- |
 | 直接用 | Ct 内部实现、C 边界参数与写法糖 | `pub int f(ref int x, out int n)` 发射 `int f(int *x, int *n)`；方法级 `pub` 决定是否进 `.h` | [§4.68](language-spec.md#468-ref--out-参数phase-78仅-ct-ast)、[§4.57](language-spec.md#457-c-abi-静态库ct-build---libphase-39仅-ct-ast) |
 | 仅内部用 | `String` / `Vec` / `Map` / `Option` / `Result` / `Box<T>` / ADT 只活在 `ct-ast` 单元内 | 内部字段、容器元素、局部变量都可以；不要写进公开 `.h.ct` 的 `pub` 签名或 C 可见 struct 字段 | [§4.70](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast)、[§4.71](language-spec.md#471-box--new单对象句柄phase-81仅-ct-ast)、[§4.73](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast) |
-| 边界必须转 C 形态 | 对外函数 / 结构体的交接处 | `String` → `cstr()`；切片 → `(const T *, size_t)`；句柄 → `T *` 或 opaque `struct`；ADT → 显式 `tag` + union / 访问函数 | [§4.57](language-spec.md#457-c-abi-静态库ct-build---libphase-39仅-ct-ast)、[§4.69](language-spec.md#469-切片-tphase-79仅-ct-ast)、[§4.73](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast) |
+| 边界必须转 C 形态 | 对外函数 / 结构体的交接处 | `String` → `to_char_str(buf, cap)`；切片 → `(const T *, size_t)`；句柄 → `T *` 或 opaque `struct`；ADT → 显式 `tag` + union / 访问函数 | [§4.57](language-spec.md#457-c-abi-静态库ct-build---libphase-39仅-ct-ast)、[§4.69](language-spec.md#469-切片-tphase-79仅-ct-ast)、[§4.73](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast) |
 
 **「非 C ABI」的准确含义**：这些类型**不能进入对 C 消费者承诺的导出面**（`ct build --lib`
 的 `.abi.h`、`pub` 签名、公开 struct 字段），不是“在 Ct 里不能用”。`ct-ast` 自身就用
@@ -514,7 +514,7 @@ build 段实际构建/运行。引用“全绿”时注明模式，不要把 com
 | `Box<T>` | 硬错（`Box<Str>`） | 硬错 | §4.71 / §4.69 |
 | `Option` / `Result` / 泛型实参 | 可编译但存视图；非 immortal 来源 warning（v1.2） | 硬错 | §7.1、LANG-22 / §4.69 |
 | ADT 负载 | 硬错（裸 `Str`；负载存 `String`，用时 `as_str()`） | 硬错 | §4.73 / §4.69 |
-| `?` 与 C 边界 | 只能 `cstr()` 显式退出；`.data` 直传硬错 | 只能 `(const T *, size_t)` 或 shim | §4.70 / §4.69 |
+| `?` 与 C 边界 | 只能 `to_char_str(buf, cap)` 显式退出；`.data` 直传硬错 | 只能 `(const T *, size_t)` 或 shim | §4.70 / §4.69 |
 
 逐类透传路径（返回局部、直接 `String` 临时量、字段临时量、跨函数转手、交给 C 边界）见 [§7.1](#71-借用视图透传矩阵)，
 本表不重复其矩阵。
@@ -554,7 +554,7 @@ Ct 的护栏水位是「比 C 严格得多，比 Rust 松」。以下残余**存
 | ADT 负载 | 硬错（裸 `Str`；负载存 `String`，用时 `as_str()`） | `test/ast/lang22_str_store.sh` |
 | `Map` 键 | 硬错（键需 immortal） | `test/ast/241_map_str_key` |
 | 跨函数转手（参数进、另一个函数返回） | 不分析；契约 + ASan | 本节 §7、`SH-106` |
-| 交给 C 边界 | 只有 `cstr()` 显式退出；`.data` 直传是硬错 | `test/ast/p80_cstr` |
+| 交给 C 边界 | 只有 `to_char_str(buf, cap)` 显式退出；`.data` 直传是硬错 | `test/ast/p80_cstr` |
 
 **记住这份清单不是缺陷披露，是价格标签**——这些就是「不做 GC、不做借用检查器」省下来的
 复杂度所付的尾款。每一项都比 C 里的对应风险多一层防线，但没有一项是零成本。

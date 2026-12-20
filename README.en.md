@@ -323,7 +323,7 @@ set `c-boundary` in `ct.pkg`, and the command-line switch is
 
 | Position | Ordinary Ct (default) | C boundary (pointers required) |
 | --- | --- | --- |
-| Strings | `String` owns / `Str` borrows; `len` preserves embedded `\0`, printing truncates at the first `\0` | `char *` + `.cstr()` + `free` |
+| Strings | `String` owns / `Str` borrows; `len` preserves embedded `\0`, printing truncates at the first `\0` | `char *` + `.to_char_str(buf, cap)`（栈缓冲） |
 | Literals / `char *` (host mapping) | `"Hi".println()`, `s.len()` (`core::CharStr`, no import; `\0`-terminated) | `printf` + `strlen` (C boundary, up to the first `\0`) |
 | Heap object | `Box<T>` + `new T { … }` + `.release()` | `malloc` / `free`, `own T *` |
 | Struct fields | `b.f` (`Box` dereferences automatically) | `p->f` (C struct pointer) |

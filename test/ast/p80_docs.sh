@@ -49,7 +49,7 @@ if grep -q '^## 4\.70 .*`String` / `Str`' "$spec"; then
 else
     bad "spec section 4.70 missing"
 fi
-for needle in 'const char \*' 'cstr()' 'immortal' 'U16String' '旧类型已删除' '不保证 NUL'; do
+for needle in 'const char \*' 'to_char_str' 'immortal' 'U16String' '旧类型已删除' '不保证 NUL'; do
     if grep -q "$needle" "$spec"; then ok "spec mentions $needle"; else bad "spec does not mention $needle"; fi
 done
 

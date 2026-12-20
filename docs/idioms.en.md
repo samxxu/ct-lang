@@ -50,7 +50,7 @@ often:
    text is safe. Use `printf(...)` explicitly when C formatting is needed (the receiver is the
    format string, no automatic newline, `%n` can write memory, so use it only with a constant
    format string); `write()` / `puts()` are aliases of the data channel
-   ([§4.78](language-spec.en.md)). Use `cstr()` only when handing a string to C's `%s` or a C
+   ([§4.78](language-spec.en.md)). Use `to_char_str(buf, cap)` only when handing a string to C's `%s` or a C
    parameter — it allocates and the caller owns the `free`, and `.data` has no NUL-termination
    guarantee ([§4.70](language-spec.en.md)).
 
@@ -204,7 +204,7 @@ side only illustrates the interop boundary and should not be copied as Ct sample
 ```text
 You are a coding assistant for Ct (a source-to-source compiler to C). Ct conventions:
 
-1. Ct is a language built on top of C; C's expressions, statements and type core work as written. Since v1.0 it no longer calls itself a C superset. Four deviations: new is a context keyword (int new; is still legal); T a[] is deprecated only in parameters/fields/uninitialised declarations; the bare type of a string literal is still char *; String/Str need cstr() when passed to printf. §1.2
+1. Ct is a language built on top of C; C's expressions, statements and type core work as written. Since v1.0 it no longer calls itself a C superset. Four deviations: new is a context keyword (int new; is still legal); T a[] is deprecated only in parameters/fields/uninitialised declarations; the bare type of a string literal is still char *; String/Str need to_char_str(buf, cap) when passed to printf. §1.2
 2. Ownership layers: locals/parameters retain/release automatically (String); String/Box/Vec/Map fields get automatic glue when the host has use Drop and no explicit impl (containers cascade to elements); container fields with an explicit impl, and globals, are the author's responsibility; an ADT owning payload is shallow-shared via retain/release — construction, copy, by-value arguments, return and match binding each retain, and scope exit plus the last value release; reference cycles still leak. §4.56 §4.70 §4.72 §4.73
 3. Str is a borrow view: it cannot be a struct field, a Map key or an ADT payload; Vec<Str>/Option<Str>/globals compile but store a view; an ADT payload accepts only owning types (a bare Str is a hard error at declaration); literal constant tables are safe, non-immortal sources are risky. §4.70 §4.73
 4. Initialise String directly from a literal; char * methods come from the built-in layer core::CharStr and need no import (LANG-33 / D-036). §4.81

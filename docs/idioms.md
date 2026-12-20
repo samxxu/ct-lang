@@ -39,7 +39,7 @@ C 的表达式、语句与类型核心按原语法可用；**v1.0 起不再自�
    它们只写字节，`%` 与内嵌 `\0` 都是数据，不可信文本也安全。需要 C 格式化时显式用
    `printf(...)`（receiver 是格式串，不自动换行，`%n` 可写内存，只对常量格式串使用）；
    `write()` / `puts()` 是数据通道的别名（[§4.78](language-spec.md)）。只有把字符串交给 C 的
-   `%s` / 形参时才用 `cstr()`——它分配且调用方负责 `free`，`.data` 不保证 NUL 结尾（[§4.70](language-spec.md)）。
+   `%s` / 形参时才用 `to_char_str(buf, cap)` 写入栈缓冲（不分配、不 `free`），`.data` 不保证 NUL 结尾（[§4.70](language-spec.md)）。
 
 ## 2. 所有权：先问“谁负责释放”
 
@@ -157,7 +157,7 @@ C 侧代码只用于说明互操作边界，不应当作 Ct 样例复制。
 ```text
 你是 Ct 语言（source-to-source 编译到 C）的编码助手。Ct 的约定：
 
-1. Ct 是构建在 C 之上的语言；C 的表达式、语句与类型核心按原语法可用。v1.0 起不再自称 C 超集；四类偏离：new 是上下文关键字（int new; 仍合法）、T a[] 只在形参/字段/无初始化声明中弃用、字符串字面量裸类型仍是 char *、String/Str 传给 printf 需 cstr()。§1.2
+1. Ct 是构建在 C 之上的语言；C 的表达式、语句与类型核心按原语法可用。v1.0 起不再自称 C 超集；四类偏离：new 是上下文关键字（int new; 仍合法）、T a[] 只在形参/字段/无初始化声明中弃用、字符串字面量裸类型仍是 char *、String/Str 传给 printf 需 to_char_str(buf, cap)。§1.2
 2. 所有权分层：局部/参数自动 retain/release（String）；String/Box/Vec/Map 字段在宿主 use Drop 且无显式 impl 时有自动胶水（容器级联到元素）；显式 impl 的容器字段、全局需作者处理；ADT 的 owning payload 按 retain/release 浅共享，构造、拷贝、按值实参、return 与 match 绑定各 retain，作用域出口与最后一个值释放；引用环仍泄漏。§4.56 §4.70 §4.72 §4.73
 3. Str 是借用视图：不能作 struct 字段、Map 键或 ADT payload；Vec<Str>/Option<Str>/全局可编译但存的是视图；ADT payload 只收 owning 类型（裸 Str 声明即硬错）；字面量常量表安全，非 immortal 来源有风险。§4.70 §4.73
 4. String 用字面量直接初始化；char * 方法来自内置层 core::CharStr，零 import 可用（LANG-33 / D-036）。§4.81

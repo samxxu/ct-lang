@@ -318,7 +318,7 @@ The full Typed/Lowered IR and unified cleanup CFG belong to the v1.2 architectur
 | `new` is a context keyword | `new T { … }`; `int new;` and `r.new` remain identifiers | D-016, §4.71 |
 | One-dimensional `T a[]` as a parameter / field / declaration without an initializer | `T[]` (slice) or `T a[N]`; a warning in v0.x, a hard error since v1.0 | §4.69 |
 | The bare type of a string literal | Still `char *`; for owning use `String s = "x";` or `Str v = "x";` | §4.70 |
-| Passing `String` / `Str` to `printf` | Call `cstr()` first; `%s` consumes `.data` directly and does not guarantee NUL termination | §4.70 |
+| Passing `String` / `Str` to `printf` | First write a stack buffer with `to_char_str(buf, cap)`; `%s` consumes `.data` directly and does not guarantee NUL termination | §4.70 |
 | `#include`, `#ct-raw`, `extern`, and function-like macros in `.ct` / `.h.ct` | Globally strict (since v1.2): move them to `.m.ct`, `<base>.shim.h`, or pass explicit `--c-boundary=allow` / `c-boundary = allow` | §4.66 |
 
 **Deprecation window** (a hard error when the window ends; it does not renew automatically):
@@ -4376,7 +4376,7 @@ parse("ab", n);  /* 调用点不写 out */
 - **Methods**: UTF-8 uses code-point subscripts + byte APIs: `len` (byte count), `char_len`
   (code-point count), `byte_at(i)` (O(1)), `codepoint_at(i)` (O(n)), `get(i)`, `s[i]`,
   `char_at(i)`, `byte_slice(start,n)`, `byte_index_of(_from)`, `slice`, `as_str`, `to_string`,
-  `cstr`, and, since v1-PH-2 S8c, the zero-allocation stdout data exits `print` / `println` and the
+  `to_char_str`, and, since v1-PH-2 S8c, the zero-allocation stdout data exits `print` / `println` and the
   format exit `printf` (§4.78;
   `String` forwards under the same names). UTF-16 uses only a JS core subset, uniformly
   snake_case: `len` (code-unit count), `char_code_at`, `char_at`, `get` / `at` / `u[i]`,
@@ -4402,10 +4402,10 @@ parse("ab", n);  /* 调用点不写 out */
   `const uint16_t *` (U16) and which **does not guarantee NUL termination**; it can only be
   subscripted (`s.data[i]`) and cannot be passed out as a value or to any callee
   (`printf("%s", s.data)` is a hard error:
-  `'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use cstr() at the C boundary`).
-  `cstr()` is the only C-boundary exit, returning an independent NUL-terminated copy that the
-  caller must `free`. `.ptr` is an implementation field; user reads and writes are always hard
-  errors.
+  `'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use to_char_str(buf, cap) at the C boundary`).
+  `to_char_str(buf, cap)` is the only C-boundary exit; it writes a NUL-terminated copy into a caller
+  buffer and returns -1 when capacity is insufficient; no allocation and no `free`. `.ptr` is an
+  implementation field; user reads and writes are always hard errors.
 - **Copy / retain**: the explicit protocol `copy()` / `retain()` (sharing the buffer, `refs + 1`)
   and `release()` (`refs - 1`, freeing at zero); `Vec` / `Map` insertion automatically `retain`s
   via container element glue. A by-value aggregate with owning fields can be an element (LANG-36,
@@ -5322,13 +5322,21 @@ template entry is `.format()` on a literal receiver (section 4.82), which return
 owning `String`; to write a stream, use the data channel or `print_to` /
 `println_to`. `ct_str_emit_raw` remains, but the data channel does not use it.
 
-**Relation to existing APIs.** `cstr()` keeps its meaning (an allocated NUL-terminated
-copy owned by the caller, for C interop only); `printf` and `%s` are unchanged;
+**Relation to existing APIs.** `to_char_str(buf, cap)` replaces the old `cstr()`: it writes a
+NUL-terminated copy into a caller buffer, returns -1 when capacity is insufficient, allocates
+nothing and needs no `free`; `printf` and `%s` are unchanged;
 `printf("%s", s.data)` is still a hard error (section 4.70).
 
-**Type-family conventions (SH-225).** `Str` is a borrowed view (interface/passing),
-`String` is the owning/storage handle, and `CharStr` (the `char *` map trait) is the C
-interop exit. Naming: `as_` yields a borrowed view (zero-copy); `to_` yields a fresh
+**Type-family conventions (SH-225).**
+
+| Type | Role | View entry | Owning/copy entry | C boundary |
+| --- | --- | --- | --- | --- |
+| `Str` | borrowed view (interface/passing) | `slice` / `as_` view | `to_string` (new `String`) | `to_char_str(buf, cap)` |
+| `String` | owning/storage handle | `as_str()` | `to_string()` (deep copy; `copy()` shares) | `to_char_str(buf, cap)` |
+| `CharStr` (`char *` map trait) | C interop exit | `as_str()` | `to_string()` | `to_char_str(buf, cap)` / `printf` |
+
+`Str` is a borrowed view (interface/passing), `String` is the owning/storage handle, and
+`CharStr` (the `char *` map trait) is the C interop exit. Naming: `as_` yields a borrowed view (zero-copy); `to_` yields a fresh
 owning copy (one copy); `to_char_str(buf, cap)` is the stack-buffer C exit (-1 when
 capacity is insufficient). Prefer `Str` parameters; the owning direction
 (`Str` -> `String`/`CharStr`) is always explicit. At argument position the borrowing

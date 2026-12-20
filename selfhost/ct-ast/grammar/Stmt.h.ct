@@ -4105,7 +4105,7 @@ impl StmtDeclNodeOps for Stmt {
         if (strchr(base, '*') == 0
             && (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0))
             return diag::DiagBanner::sem_error(source::PosNs::new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num),
-                "String/Str is immutable: '.ptr' is a raw implementation field; use s[i] (read-only Str) or cstr()",
+                "String/Str is immutable: '.ptr' is a raw implementation field; use s[i] (read-only Str) or to_char_str(buf, cap)",
                 PsUtilNs::path());
         return 0;
     }

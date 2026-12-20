@@ -296,7 +296,7 @@ C 边界默认 `strict`：`.ct` / `.h.ct` 禁直接 `#include`、`#ct-raw`、`ex
 
 | 位置 | 普通 Ct（默认） | C 边界（必须指针） |
 | --- | --- | --- |
-| 字符串 | `String` 拥有 / `Str` 借用；`len` 保留内嵌 `\0`，打印在首个 `\0` 截断 | `char *` + `.cstr()` + `free` |
+| 字符串 | `String` 拥有 / `Str` 借用；`len` 保留内嵌 `\0`，打印在首个 `\0` 截断 | `char *` + `.to_char_str(buf, cap)`（栈缓冲） |
 | 字面量 / `char *`（宿主映射） | `"Hi".println()`、`s.len()`（`core::CharStr`，零 import；以 `\0` 结尾） | `printf` + `strlen`（C 边界，到首个 `\0`） |
 | 堆单对象 | `Box<T>` + `new T { … }` + `.release()` | `malloc` / `free`，`own T *` |
 | 结构体字段 | `b.f`（`Box` 自动解引用） | `p->f`（C 结构体指针） |

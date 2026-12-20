@@ -297,7 +297,7 @@ v1.1 先固化轻量 lowering 不变量——临时值物化、求值顺序、`D
 | `new` 是上下文关键字 | `new T { … }`；`int new;`、`r.new` 仍是标识符 | D-016、§4.71 |
 | 单维 `T a[]` 作形参 / 字段 / 无初值声明 | `T[]`（切片）或 `T a[N]`；v0.x 警告，v1 起硬错 | §4.69 |
 | 字符串字面量的裸类型 | 仍是 `char *`；要 owning 写 `String s = "x";` 或 `Str v = "x";` | §4.70 |
-| `String` / `Str` 传给 `printf` | 先 `cstr()`；`%s` 直接吃 `.data` 不保证 NUL | §4.70 |
+| `String` / `Str` 传给 `printf` | 先用 `to_char_str(buf, cap)` 写入栈缓冲；`%s` 直接吃 `.data` 不保证 NUL | §4.70 |
 | `.ct` / `.h.ct` 里的 `#include`、`#ct-raw`、`extern`、函数式宏 | 全局 strict（v1.2 起）：改放 `.m.ct`、`<base>.shim.h`，或显式 `--c-boundary=allow` / `c-boundary = allow` | §4.66 |
 
 **弃用窗口**（窗口结束即硬错，不自动续期）：
@@ -3581,7 +3581,7 @@ parse("ab", n);  /* 调用点不写 out */
   UTF-16 没有隐式字面量（`U16String x = "abc"` 硬错：`a UTF-16 string literal is not implicit`）。
 - **方法**：UTF-8 用码点下标 + 字节 API：`len`（字节数）、`char_len`（码点数）、`byte_at(i)`（O(1)）、
   `codepoint_at(i)`（O(n)）、`get(i)`、`s[i]`、`char_at(i)`、`byte_slice(start,n)`、
-  `byte_index_of(_from)`、`slice`、`as_str`、`to_string`、`cstr`，以及 v1-PH-2 S8c 起的
+  `byte_index_of(_from)`、`slice`、`as_str`、`to_string`、`to_char_str`，以及 v1-PH-2 S8c 起的
   零分配 stdout 数据出口 `print` / `println` 与格式出口 `printf`（§4.78；`String` 同名转发）。
   UTF-16 只用 JS 核心子集并统一
   snake_case：`len`（code unit 数）、`char_code_at`、`char_at`、`get` / `at` / `u[i]`、
@@ -3601,8 +3601,8 @@ parse("ab", n);  /* 调用点不写 out */
 - **C 边界**：`.data` 是只读原始视图，静态类型 `const char *`（UTF-8）/ `const uint16_t *`（U16），
   **不保证 NUL 结尾**；它只能下标（`s.data[i]`），不能作为值传出、不能传给任何被调方
   （`printf("%s", s.data)` 硬错：`'.data' is a read-only raw view without a NUL guarantee; index it
-  byte by byte or use cstr() at the C boundary`）。`cstr()` 是唯一 C 边界出口，返回独立的
-  NUL 结尾副本，调用方负责 `free`。`.ptr` 是实现字段，用户读写一律硬错。
+  byte by byte or use to_char_str(buf, cap) at the C boundary`）。`to_char_str(buf, cap)` 是唯一 C 边界出口：
+  写入调用方缓冲的 NUL 结尾副本，cap 不足返回 -1；不分配、无需 `free`。`.ptr` 是实现字段，用户读写一律硬错。
 - **复制 / retain**：显式协议 `copy()` / `retain()`（共享缓冲、`refs + 1`）与 `release()`
   （`refs - 1`，归零时释放）；`Vec` / `Map` 插入按容器元素 glue 自动 `retain`。含 owning 字段
   的按值聚合体可作元素（LANG-36，§4.52.1）：元素类型没有自己的 `retain` / `release` 对时，
@@ -4343,14 +4343,23 @@ trait CharStr {                /* map trait CharStr for type char * */
 `--freestanding` 下没有 stdout 概念，本 API 不适用。Windows 文本模式可能把 `'\n'`
 写成 `"\r\n"`；`println` 的规范字节契约只覆盖 `'\n'` 本身。
 
-**三类型分工与命名（SH-225）。** `Str` 是借用视图（接口/传递）、`String` 是拥有/存储句柄、`CharStr`（`char *` 的 map trait）是 C 互操作出口。命名约定：`as_` 产出借用视图（零拷贝），`to_` 产出新的拥有副本（one copy）；`to_char_str(buf, cap)` 是栈缓冲 C 出口（容量不足 -1）。Ct 代码优先把 `Str` 用作形参；拥有方向（`Str`→`String`/`CharStr`）必须显式。参数位的借用方向（`String`/`CharStr`→`Str`）由类型层自动插入视图转换；返回值、赋值和存储位不隐式转换。
+**三类型分工与命名（SH-225）。**
+
+| 类型 | 角色 | 视图入口 | 拥有/复制入口 | C 边界 |
+| --- | --- | --- | --- | --- |
+| `Str` | 借用视图（接口/传递） | `slice` / `as_` 视图 | `to_string`（新 `String`） | `to_char_str(buf, cap)` |
+| `String` | 拥有/存储句柄 | `as_str()` | `to_string()`（深拷贝；`copy()` 共享） | `to_char_str(buf, cap)` |
+| `CharStr`（`char *` 的 map trait） | C 互操作出口 | `as_str()` | `to_string()` | `to_char_str(buf, cap)` / `printf` |
+
+`Str` 是借用视图（接口/传递）、`String` 是拥有/存储句柄、`CharStr`（`char *` 的 map trait）是 C 互操作出口。命名约定：`as_` 产出借用视图（零拷贝），`to_` 产出新的拥有副本（one copy）；`to_char_str(buf, cap)` 是栈缓冲 C 出口（容量不足 -1）。Ct 代码优先把 `Str` 用作形参；拥有方向（`Str`→`String`/`CharStr`）必须显式。参数位的借用方向（`String`/`CharStr`→`Str`）由类型层自动插入视图转换；返回值、赋值和存储位不隐式转换。
 
 **与模板字面量的关系（LANG-37）。** 模板只有一个入口：字面量接收者的 `.format()`
 （§4.82），它返回 owning `String`；要写流时用数据通道或 `print_to` / `println_to`。
 模板不解析花括号之外的 C 格式；`ct_str_emit_raw` 适配器保留，但数据通道不引用它。
 
-**与既有 API 的关系。** `cstr()` 保留原语义（分配一份 NUL 结尾的副本、调用方 `free`，
-只用于 C 互操作）；`printf` 与 `%s` 的行为不变；`printf("%s", s.data)` 仍是硬错（§4.70）。
+**与既有 API 的关系。** `to_char_str(buf, cap)` 取代旧 `cstr()`：写入调用方缓冲的 NUL 结尾副本，
+cap 不足返回 -1，不分配、调用方无需 `free`，只用于 C 互操作；`printf` 与 `%s` 的行为不变；
+`printf("%s", s.data)` 仍是硬错（§4.70）。
 `"x=%d".println(x)` 必须迁移为模板或显式 C 互操作；`Str` / `String` 的 `.printf` 不再是
 可用迁移目标。
 

@@ -711,7 +711,7 @@ static __attribute__((unused)) int ct_grammar_ExprTypesHost_grammar_ExprTypes_li
     if ((((type != 0) && (type[0] != 0)) && (strchr(type, '*') != 0)))     {
         hb = ct_grammar_Expr_str_handle_value_text(_self->e, e);
         if (hb)         {
-            msg = ct_source_ct_scratch_fmt("cannot convert '%s' to '%s': use cstr() at the C boundary", hb, type);
+            msg = ct_source_ct_scratch_fmt("cannot convert '%s' to '%s': use to_char_str(buf, cap) at the C boundary", hb, type);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, e)).line, (*ct_ast_Arena_node(_self->e->wire.arena, e)).num), msg, ct_grammar_PsUtilNs_path());
         }
     }

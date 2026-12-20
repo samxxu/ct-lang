@@ -27,7 +27,7 @@
 | N-4 | shim 导出名不得占用 Ct 保留面：`ct_*`、`_ct_*`、`core_*`、`std_*`、`String_*`、`Str_*`、`Vec_*`、`Map_*`、`Result_*`、`*_iface`、`*_vtbl`、`*_Drop_drop`、`main` | 生成物与 Ct 运行时符号不得被遮蔽 |
 | N-5 | 头文件必须有 include guard（`<BASE>_SHIM_H`）、可被 C99 单独包含；只 include C 头，不 include `.h.ct` 或生成物 | `cc -std=c99 -fsyntax-only` 能单独通过 |
 | N-6 | shim 头不得出现 Ct 内部类型：`Str` / `String` / 切片 / `box<T>` / `Vec` / `Map` / `Option` / `Result` / 接口值 / vtable / `own` | 越界类型一律改成 C 标量、`const char *` + 长度、或 opaque `struct` |
-| N-7 | 字符串跨边界：C 侧用 `const char *` + `size_t len`，不假设 NUL 结尾；Ct 侧只有 `cstr()` 是显式出口，`.data` 直传是硬错 | [§4.70](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast)、`test/ast/p80_cstr` |
+| N-7 | 字符串跨边界：C 侧用 `const char *` + `size_t len`，不假设 NUL 结尾；Ct 侧只有 `to_char_str(buf, cap)` 是显式出口，`.data` 直传是硬错 | [§4.70](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast)、`test/ast/p80_cstr` |
 | N-8 | strict 下 `.ct` / `.h.ct` 只允许 `#include "<本单元>.shim.h"`；`extern` 原型、裸 C 声明、函数式宏、`#ct-raw` 均硬错，出口是 `.m.ct` 或 `.shim.c` | [§4.66](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast)；`test/ast/p65_include.sh`、`p65_raw_extern.sh` |
 
 **strict 是护栏，不是沙箱。** shim 的内容、`--ldflags` 外链的 `.c` 仍可绕过文件边界
@@ -62,7 +62,7 @@
 | --- | --- | --- |
 | O-1 | `const` 只表示 shim **不写**；带写操作必须写 `T *`，并在注释里写明写入长度 | 头文件签名与注释一致 |
 | O-2 | 长度一律显式传参，不以 NUL 或哨兵值推导；返回长度用 out 参数，不用 `-1` 兼作“出错” | 见 §3 |
-| O-3 | 借用视图（`Str`、切片、`box.at()`、`Map.get()` 结果）不得跨过 shim 调用保存；需要跨界先 `cstr()` 或复制成 owning 句柄 | [§4.70](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) |
+| O-3 | 借用视图（`Str`、切片、`box.at()`、`Map.get()` 结果）不得跨过 shim 调用保存；需要跨界先 `to_char_str(buf, cap)` 或复制成 owning 句柄 | [§4.70](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) |
 | O-4 | `transfer-out` 的返回值必须配一个释放函数；`pkt_open` ↔ `pkt_free`、`board_alloc` ↔ `board_free`，名称成对且在同一头文件声明 | `examples/tour/15_memory/manual_shim` |
 | O-5 | 借用视图返回（`pkt_peek`）不增加引用计数，调用方不得释放；释放后原句柄悬垂 | `examples/tour/15_memory/manual_shim_wrong` 为负例 |
 | O-6 | shim 自己 `malloc` 的隐藏缓冲，只能由 shim 的释放函数拆解；Ct 侧 `free(p)` 是违约 | 同上负例 |

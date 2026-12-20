@@ -161,7 +161,7 @@ int main(void) {
 CT
 if ( cd "$work" && CT_CORE_DIR="$work/empty" "$CT" compile s2a_neg.ct -o s2a_neg.c ) >"$work/s2a_neg.log" 2>&1; then
     bad "S2 anchor negative" "printf(\"%s\", s) was accepted"
-elif grep -qF "cannot pass a 'Str' handle to C function 'printf': use cstr() at the C boundary" "$work/s2a_neg.log"; then
+elif grep -qF "cannot pass a 'Str' handle to C function 'printf': use to_char_str(buf, cap) at the C boundary" "$work/s2a_neg.log"; then
     ok "S2 anchor: SH-117 still rejects a non-anchor handle actual"
 else
     bad "S2 anchor negative text" "$(head -2 "$work/s2a_neg.log")"

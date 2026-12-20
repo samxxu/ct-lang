@@ -4003,7 +4003,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomPathOps_pp_call(void *self, int n
             self_anchor = ((((hidx == 1) && (strcmp((*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, "va_start") == 0)) && ((*ct_ast_Arena_node(h_expr->wire.arena, hcur)).kind == N_VAR)) && (strcmp((*ct_ast_Arena_node(h_expr->wire.arena, hcur)).text2, "self") == 0));
             hb = (self_anchor ? (const char *)(0) : ct_grammar_Expr_str_handle_value_text(h_expr, hcur));
             if (hb)             {
-                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(id_line, id_col), ct_source_ct_scratch_fmt("cannot pass a '%s' handle to C function '%s': use cstr() at the C boundary", hb, (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2), ct_grammar_PsUtilNs_path());
+                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(id_line, id_col), ct_source_ct_scratch_fmt("cannot pass a '%s' handle to C function '%s': use to_char_str(buf, cap) at the C boundary", hb, (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2), ct_grammar_PsUtilNs_path());
             }
             hidx++;
             hcur = (*ct_ast_Arena_node(h_expr->wire.arena, hcur)).next;
@@ -5911,7 +5911,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprPostfixTailOps_pf_member_field(voi
                 memcpy(rb, rp, rn);
                 rb[rn] = 0;
                 if (((((strcmp(rb, "String") == 0) || (strcmp(rb, "Str") == 0)) || (strcmp(rb, "U16String") == 0)) || (strcmp(rb, "U16Str") == 0)))                 {
-                    return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(mline, mcol), "'.ptr' is a raw implementation field; use s[i] / .data[i] or cstr()", ct_grammar_PsUtilNs_path());
+                    return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(mline, mcol), "'.ptr' is a raw implementation field; use s[i] / .data[i] or to_char_str(buf, cap)", ct_grammar_PsUtilNs_path());
                 }
             }
         }
@@ -5951,7 +5951,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprPostfixTailOps_pf_member_field(voi
                 }
                 if (aux != 0)                 {
                     if ((!((ct_lex_TokenStream_peek(&h_expr->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_expr->wire.stream, "["))))                     {
-                        return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(mline, mcol), "'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use cstr() at the C boundary", ct_grammar_PsUtilNs_path());
+                        return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(mline, mcol), "'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use to_char_str(buf, cap) at the C boundary", ct_grammar_PsUtilNs_path());
                     }
                     m = ct_grammar_ParseSupport_ps_new_node(h_expr->wire.sup, (arrow ? N_ARROW : N_MEMBER));
                     if (m < 0)                     {
