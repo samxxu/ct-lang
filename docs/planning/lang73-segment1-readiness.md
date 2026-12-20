@@ -4,12 +4,12 @@
 
 ## 0 结论
 
-**段 1 的 13 个单元全部可以机械改名**，无命名冲突、无拆分工作
-（`Symbols.h.ct` 的拆分已在段 0 完成并示范）。段 0 三项已落地，前置齐备。
+**段 1 的可机械改名集合为 11 个单元**；`cli/Driver` 与 `diag/Diag` 含 Q1 签收的 callback/ffi 顶层函数，按 battle `lang73-segment1-free-functions` 保留 `.h.ct`，不纳入本段（留待 M1/B6）。
+（`Symbols` 的拆分已在段 0 完成并示范。）段 0 三项已落地，前置齐备。
 
 ## 1 段 1 清单
 
-`lex` / `diag` / `ast` / `symbols` / `cli`，共 13 个 `.h.ct`：
+`lex` / `diag` / `ast` / `symbols` / `cli` 中 **11 个**可迁 `.h.ct`；`cli/Driver` 与 `diag/Diag` 保留 `.h.ct`（见下）。
 
 | 单元 | 基名 = 主类型 | 备注 |
 | --- | --- | --- |
@@ -20,7 +20,7 @@
 | `symbols/Limits` `symbols/SymbolsTypeText` | ✅ | `Limits` 是 0 字段占位结构 |
 | `symbols/Symbols` | ✅（同名 2 处） | **唯一需拆分的曾在这里，已在段 0 拆出 `FieldRow.trait.ct` / `Field.type.ct`** |
 
-**13/13 基名与主类型同名**，按规范 §1 改名 `.type.ct` 后不违反命名锚定，全部可机械改名。
+**11/11 待迁基名与主类型同名**，按规范 §1 改名 `.type.ct` 后不违反命名锚定；`Driver`/`Diag` 不迁。
 
 ## 2 迁移工具
 
@@ -53,7 +53,7 @@ exit=1
 
 ## 4 段 1 的预计改动
 
-- **13 个 `git mv`**（一个提交内完成，D-36「原子改名」）；
+- **11 个 `git mv`**（一个提交内完成，D-36「原子改名」）；`Driver`/`Diag` 保留 `.h.ct`；
 - 每个改名的单元，**引用它的 import 不需要改**——import 写的是逻辑名
   （`import symbols::Lexer;`），与扩展名无关（P1/P2 夹具已证）；
 - `Field` 移出带来的 5 处补 import **已在段 0 做完**，段 1 不重复。
@@ -85,6 +85,6 @@ exit=1
 段 1 的实际施工预检发现两个前置缺口，原“13 个可机械改名”结论需要修订：
 
 1. **门禁扫描**：`tools/p85_inventory.py` 原先只收 `.h.ct`/`.m.ct`；段 1 改名后 `g1` 的 `type_level_check` 报 24 条“behaviour type has no methods”。本修订已让 inventory 识别 `.type.ct`/`.trait.ct`（含 import 解析与产物基名）。
-2. **顶层函数**：段 1 的 `cli/Driver.h.ct` 有 3 个顶层函数（`drv_lir_body`、`ct_driver_bind`、`ct_driver_run`），`diag/Diag.h.ct` 有 1 个顶层函数（`diag_loc`）；`.type.ct` 硬拒绝任何顶层函数定义，`check-seed` 因此失败。需先决定并执行这些函数的方法化/拆分，才能做 13 个改名。
+2. **顶层函数**：`cli/Driver.h.ct` 的 3 个顶层函数（`drv_lir_body`、`ct_driver_bind`、`ct_driver_run`）与 `diag/Diag.h.ct` 的 `diag_loc` 按 Q1/battle `lang73-segment1-free-functions` 保留 `.h.ct`，不纳入本段。
 
-因此段 1 尚未开工；须在窗口前补齐上述前置（并同步文档中的旧路径链接）。
+因此段 1 开工集合为 11 个；Driver/Diag 的 callback/ffi 方法化留待 M1/B6 或后续明确决策。

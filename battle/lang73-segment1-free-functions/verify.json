@@ -1,0 +1,22 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "lang73-segment1-free-functions",
+  "environment": {"os": "macOS arm64", "date": "2026-12-20", "scope": "source inspection + failing preview"},
+  "evidence": [
+    {"id": "E-01", "command": "grep -n 'drv_lir_body\\|ct_driver_bind\\|ct_driver_run' selfhost/ct-ast/cli/Driver.h.ct", "output": "3 top-level functions", "exit": 0, "reproduced": true},
+    {"id": "E-02", "command": "grep -n 'diag_loc' selfhost/ct-ast/diag/Diag.h.ct", "output": "1 top-level function", "exit": 0, "reproduced": true},
+    {"id": "E-03", "command": "preview 13 renames + check-seed", "output": "FAIL Diag.type.ct:147 a .type.ct unit cannot define a function", "exit": 1, "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "selfhost/ct-ast/cli/Driver.h.ct", "line": 130},
+    {"file": "selfhost/ct-ast/diag/Diag.h.ct", "line": 147},
+    {"file": "docs/planning/lang73-segment1-readiness.md", "line": 5}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "Q1 signed callback/ffi stay .h.ct", "evidence": ["E-01", "E-02"]},
+    {"id": "J-2", "result": "A", "note": "preview 13 renames fails .type.ct hard error", "evidence": ["E-03"]},
+    {"id": "J-3", "result": "A", "note": "13 plan conflicts with Q1; needs revision", "evidence": ["E-01", "E-02"]},
+    {"id": "J-4", "result": "A", "note": "methodizing expands scope", "evidence": ["E-01", "E-02"]},
+    {"id": "J-5", "result": "B", "note": "readiness doc needs correction", "evidence": ["E-03"]}
+  ]
+}
