@@ -101,7 +101,7 @@
 | API / 分配路径 | 分配失败时 |
 | --- | --- |
 | `ct_str_alloc` / `Str.to_string` / `Str.concat` / `String` append | `abort()`；不返回空 `String` 或半增长前缀 |
-| `String.cstr` / `Str.cstr` | `abort()`；不返回 NULL |
+| `String.to_char_str` / `Str.to_char_str` | 栈缓冲，不分配；cap 不足返回 -1，不是 OOM 路径 |
 | `Vec<T>::from` / `Vec.set` / `Vec.push` 的头与增长 | `abort()`；不留下零句柄或半写入 |
 | `Map<char *, V>` / `Map<K, V>` / `Map<String, V>` 的头、增长与键复制 | `abort()`；不返回部分 map 或零键 |
 | `U16String::from_utf8` / `from_utf16` 及其组合操作 | `abort()`；不返回空 `U16String` |
@@ -111,7 +111,7 @@
 
 **实现证据**：`test/memory/sh155_oom/run.sh` 用 `-Dmalloc=ct_oom_malloc`
 `-Drealloc=ct_oom_realloc` 注入 OOM，依次覆盖 String / Vec / Map / Box /
-U16String / `String.cstr` / `Map<String, V>` 七条路径；要求每条路径
+U16String / `String.from_char_str` / `Map<String, V>` 七条路径；要求每条路径
 SIGABRT（rc=134）且 `ct_str_live_count()==0`，并复核不注入时正常路径仍通过。
 
 **当前状态（2026-12-19）**：core 的分配失败分支已统一为 `abort()`（上述
@@ -134,7 +134,7 @@ SIGABRT（rc=134）且 `ct_str_live_count()==0`，并复核不注入时正常路
 
 ### 7.1 `Str`
 
-布局 `{const char *ptr; int len;}`（16 字节 LP64）；`ptr` 为 `const`；`len` 是契约，保留内嵌 `\0`，不依赖结尾 NUL。**不拥有、不分配、不释放**；无 `Drop`。字面量为 immortal（`refs = -1`）；`as_str()`/`byte_slice()`/`slice()`/`get()`/`Str::from_char_str`/`Str::from_bytes` 返回借用视图；`cstr()` 是唯一 C 边界复制出口，`.data` 只可下标、不得作为值传出。`Str` **不得**作 struct 字段、`Map` 键（声明层硬错）；`Vec<Str>`、`Option<Str>`、ADT 载荷、全局 `Str` 允许，但存的是借用视图，owner 必须先于容器/值/全局存活；非 immortal 来源存容器/ADT/全局/`static` 报 warning `storing a non-immortal 'Str' view; the owner must outlive the container`（`ct check` 升 error）。视图不得跨线程保存；需要跨线程先复制成 `String`（§9）。
+布局 `{const char *ptr; int len;}`（16 字节 LP64）；`ptr` 为 `const`；`len` 是契约，保留内嵌 `\0`，不依赖结尾 NUL。**不拥有、不分配、不释放**；无 `Drop`。字面量为 immortal（`refs = -1`）；`as_str()`/`byte_slice()`/`slice()`/`get()`/`Str::from_char_str`/`Str::from_bytes` 返回借用视图；`to_char_str(buf, cap)` 是唯一 C 边界复制出口，`.data` 只可下标、不得作为值传出。`Str` **不得**作 struct 字段、`Map` 键（声明层硬错）；`Vec<Str>`、`Option<Str>`、ADT 载荷、全局 `Str` 允许，但存的是借用视图，owner 必须先于容器/值/全局存活；非 immortal 来源存容器/ADT/全局/`static` 报 warning `storing a non-immortal 'Str' view; the owner must outlive the container`（`ct check` 升 error）。视图不得跨线程保存；需要跨线程先复制成 `String`（§9）。
 
 ### 7.2 `T[]` 切片
 
@@ -188,7 +188,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 | C 边界与 shim 作者义务 | [c-shim-contract](c-shim-contract.md)、spec §4.66 | 本文件 §8 引用其 N/O/E/D/C/A 条款 |
 | 句柄布局与生成符号 | [language-spec](language-spec.md) §4.51/§4.70/§4.71、[D-013](decisions/D-013.md)、[D-016](decisions/D-016.md) | 本文件不重新定义布局；只定义所有权/释放 |
 
-`.m.ct` 的接口约束：映射单元不得定义函数、不得分配、不得创建 `own`；映射调用是 C 调用，按 §8.3 的 M3 目标应视为 unsafe。每个映射的 C 声明来源必须是可审计的 shim 头（姊妹或显式 `#include`），写明 `/* borrow */`/`/* transfer-in */`/`/* transfer-out */` 与 `/* ctx: isr|task */`；C 侧所有权以 shim 头为准。`Str`/切片跨 `.m.ct` 只走 `const char * + len`；`.data` 只可下标，`cstr()` 是唯一复制出口。
+`.m.ct` 的接口约束：映射单元不得定义函数、不得分配、不得创建 `own`；映射调用是 C 调用，按 §8.3 的 M3 目标应视为 unsafe。每个映射的 C 声明来源必须是可审计的 shim 头（姊妹或显式 `#include`），写明 `/* borrow */`/`/* transfer-in */`/`/* transfer-out */` 与 `/* ctx: isr|task */`；C 侧所有权以 shim 头为准。`Str`/切片跨 `.m.ct` 只走 `const char * + len`；`.data` 只可下标，`to_char_str(buf, cap)` 是唯一复制出口。
 
 已知文档漂移（T2/T3 已修，T4 待补）：`docs/glossary.md` 需补 `Rc`/`Arc`/`Weak`/OOM/`unsafe` 词条；`docs/memory-guide.md` 需增加指向本文件的入口。
 
