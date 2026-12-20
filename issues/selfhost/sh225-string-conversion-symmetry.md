@@ -50,3 +50,13 @@
 - API break 走 MINOR 发版（CHANGELOG + tag + Release 三件套纪律 D-49②）
 - 与 SH-224 同批时注意单写者串行：先 SH-225（API 面）后 SH-224（格式化发射），或按 REV 裁定合并实施
 - 隐式转换范围锁定：**仅参数位**（实参→形参）；返回值/赋值/存储位不做隐式，完整悬垂诊断归 LANG-62——先斩后奏的宽松匹配禁止（R3 核实为硬前置）
+
+## 处置（DEV，2026-12-20）
+
+- **C1/C3/C4**：已删 `Str::as_str()`、`Str::cstr()`、`String::cstr()`；`to_char_str(buf, cap)` 为唯一 C 边界出口。
+- **C5/C6/C8**：`CharStr::as_str()`/`to_string()` 完成；`String`/`CharStr`/`Str` → `Str` 参数位转换落地（`sh225_c8`）。
+- **C2**：按 `battle/s225-c2-tostring` 保留 `String::to_string()` 深拷贝，卡面已修订。
+- **C7**：language-spec 中英文三类型约定段已落。
+- 验证：`selfhost/check-all.sh` → 16 hard gates green；`check-ast` 1907 passed / 0 failed / 6 skipped；goldens/lib-contract 已重 pin（`94ff2c5c1`）。
+- 主要提交：`4c7f344ff`（C8）、`838768f5a`（C1）、`7dbfd7c46`（C3/C4）、`0de2cf677`（C7）、`94ff2c5c1`（goldens）、`2a7e3d200`（C2 battle）。
+- **待**：A6 MINOR 发版三件套，按已批准窗口执行；C2 保留决定已由 battle 记录。
