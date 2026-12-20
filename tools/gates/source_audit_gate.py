@@ -20,6 +20,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 
 
+def default_diff_base():
+    """D-071 §2: new/modified lines are judged even when the total is flat."""
+    env = os.environ.get("CT_AUDIT_DIFF")
+    if env:
+        return env
+    try:
+        p = subprocess.run(["git", "-C", ROOT, "merge-base", "HEAD", "origin/main"],
+                           capture_output=True, text=True)
+        if p.returncode == 0 and p.stdout.strip():
+            return p.stdout.strip()
+    except OSError:
+        pass
+    return ""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ct", default=os.environ.get("CT_AST") or os.environ.get("CT") or "ct")
@@ -46,13 +61,19 @@ def main():
                 sys.stderr.write(p.stderr[-2000:])
                 print("source_audit_gate: facts generation failed", file=sys.stderr)
                 return 2
+        base = args.diff or default_diff_base()
+        # Full-tree ratchet.
         cmd = [sys.executable, os.path.join(HERE, "source_audit.py"), "--facts", facts,
                "--baseline", args.baseline]
-        if args.diff:
-            cmd += ["--diff", args.diff]
         p = subprocess.run(cmd, cwd=ROOT)
         if p.returncode != 0:
             return p.returncode
+        # Diff ratchet: new/modified lines are red even when the total is flat.
+        if base:
+            p = subprocess.run([sys.executable, os.path.join(HERE, "source_audit.py"),
+                                "--facts", facts, "--diff", base], cwd=ROOT)
+            if p.returncode != 0:
+                return p.returncode
         # W is report-only; do not make it a gate failure.
         subprocess.run([sys.executable, os.path.join(HERE, "source_audit.py"),
                         "--facts", facts, "--warn"], cwd=ROOT)

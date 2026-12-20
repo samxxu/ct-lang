@@ -465,6 +465,25 @@ def main():
         return 0
     rows = findings(data)
     if args.write_baseline:
+        # D-071 §5: raising the baseline needs a decision + user sign; lowering
+        # is automatic.  Refuse any increase mechanically (no --force escape).
+        old = {}
+        if os.path.exists(args.baseline):
+            try:
+                old = load_baseline(args.baseline)
+            except (OSError, ValueError) as exc:
+                print("source_audit: %s" % exc, file=sys.stderr)
+                return 2
+        new = _counts(rows)
+        rises = sorted((k[0], k[1], old.get(k, 0), n)
+                       for k, n in new.items() if n > old.get(k, 0))
+        if rises:
+            for path, rule, pin, n in rises:
+                print("source_audit: refusing baseline raise %s/%s %d -> %d" %
+                      (path, rule, pin, n), file=sys.stderr)
+            print("source_audit: raising baseline requires D-071 decision + user sign",
+                  file=sys.stderr)
+            return 1
         write_baseline(args.baseline, rows)
         print("source_audit: wrote %s (%d finding(s))" %
               (args.baseline, len(rows)))
@@ -476,7 +495,8 @@ def main():
             print("source_audit: cannot read git diff", file=sys.stderr)
             return 2
         rows = [f for f in rows if in_diff(f, changed)]
-        failures = rows
+        # Diff mode judges every surviving finding (old lines are not traced).
+        failures = [(f["path"], f["rule"], 0, 1) for f in rows]
     else:
         try:
             base = load_baseline(args.baseline)

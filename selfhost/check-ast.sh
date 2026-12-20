@@ -10270,8 +10270,13 @@ fi
 
 echo
 echo "== SOURCE-AUDIT S5: g1-source-audit (H ratchet + W report) =="
+if bash test/audit/source_audit_gate.sh >"$work/sourceauditneg.out" 2>"$work/sourceauditneg.err"; then
+    ok "SOURCE-AUDIT S5 wrapper negatives"
+else
+    bad "SOURCE-AUDIT S5 wrapper negatives" "$(tail -n 8 "$work/sourceauditneg.out" "$work/sourceauditneg.err" | tr '\n' ' ')"
+fi
 if python3 tools/gates/source_audit_gate.py --ct "$work/ct-ast" >"$work/sourceaudit.out" 2>"$work/sourceaudit.err"; then
-    ok "SOURCE-AUDIT S5: H over baseline 0"
+    ok "SOURCE-AUDIT S5: H over baseline 0 ($(tail -n 1 "$work/sourceaudit.out"))"
 else
     bad "SOURCE-AUDIT S5 H ratchet" "$(tail -n 8 "$work/sourceaudit.out" "$work/sourceaudit.err" | tr '\n' ' ')"
 fi
