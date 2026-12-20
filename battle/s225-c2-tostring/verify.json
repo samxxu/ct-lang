@@ -1,0 +1,20 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "s225-c2-tostring",
+  "environment": {"os": "macOS arm64", "date": "2026-12-20", "scope": "read-only source/test inspection"},
+  "evidence": [
+    {"id": "E-01", "command": "sed -n '233,240p' lib/core/String.h.ct", "output": "pub String to_string() { return ct_str_alloc(self->ptr, self->len); }", "exit": 0, "reproduced": true},
+    {"id": "E-02", "command": "sed 's/lit\\.to_string()/lit.copy()/' test/ast/p81_box/record.ct > .temp/m2/record-copy.ct && ./.temp/m2/ct-c8 build .temp/m2/record-copy.ct -o .temp/m2/record-copy.bin && ./.temp/m2/record-copy.bin | head -2", "output": "id=7 tag=5 refs=1 tag_refs=-1; after source release tag_refs=-1 live=0 (expected tag_refs=2 / tag_refs=1 / live=1)", "exit": 0, "reproduced": true},
+    {"id": "E-03", "command": "grep -n 'String::to_string' issues/selfhost/sh225-string-conversion-symmetry.md", "output": "C2 row: 删 String::to_string()（恒等）", "exit": 0, "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "lib/core/String.h.ct", "line": 235},
+    {"file": "test/ast/p81_box/record.ct", "line": 14}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "source is deep copy; card calls it identity", "evidence": ["E-01", "E-03"]},
+    {"id": "J-2", "result": "A", "note": "copy() breaks p81 expected ownership/refcount semantics", "evidence": ["E-02"]},
+    {"id": "J-3", "result": "A", "note": "as_str().to_string migration hits LANG-45 in aggregate initializers", "evidence": ["E-02"]},
+    {"id": "J-4", "result": "A", "note": "needs REQ decision: revise C2 or migrate with explicit binding", "evidence": ["E-01", "E-02"]}
+  ]
+}
