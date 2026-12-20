@@ -2146,6 +2146,14 @@ else
     bad "LANG-67-M2 Rc<T> alias" "$(sed -n '1,14p' "$work/lang67rc.out")"
 fi
 
+# LANG-72: `?` error edge owns one reference; value-context host Drop and
+# field-host move/zero are covered, plus ASan/UBSan (M2 REV addendum).
+if bash test/ast/lang72_try_owning.sh "$work/ct-ast" >"$work/lang72try.out" 2>&1; then
+    ok "LANG-72 try owning payload (A1/A2/A4/A5)"
+else
+    bad "LANG-72 try owning payload" "$(sed -n '1,16p' "$work/lang72try.out")"
+fi
+
 # LANG-27: `Vec` / `Map` fields join the automatic Drop glue (container
 # cascade). The probe pins the generated release shape, the explicit-impl and
 # no-`use Drop` negatives, the build-mode instance-visibility guard, the
