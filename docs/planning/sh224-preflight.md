@@ -1,7 +1,7 @@
 # SH-224 预检（模板 `.format()` 单分配）
 
 - 日期：2026-12-20
-- 任务卡：[SH-224](../issues/selfhost/sh224-template-format-single-alloc.md)
+- 任务卡：[SH-224](../../issues/selfhost/sh224-template-format-single-alloc.md)
 - 状态：DEV 预检，红证已录；实现待做
 
 ## 红证
