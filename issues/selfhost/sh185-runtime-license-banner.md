@@ -25,3 +25,9 @@
 
 - 再生成后所有 123 个 `.c` 与全部 `.h` 第 2 行（或头两行内）均含 `LICENSE.EXCEPTION`；
 - `check-all` 绿；seed 两轮逐字节。
+
+## 处置（DEV，2026-12-20）
+
+- 修复：`Module` 的 `ct_runtime.c` / `ct_runtime.h` 生成 banner 加入 `LICENSE.EXCEPTION` 第二行；两个 runtime 产物均由 `ct_amalgam_source`/`ct_amalgam_header` 写入。
+- 红证：`test/ast/sh185_runtime_banner.sh`（`baseline: 280bebb86`，修复前 ct_runtime.c 缺 banner；需用新构建编译器运行）。
+- 绿灯：新编译器 c20 运行探针通过；`check-seed` 两轮逐字节；`check-emit-goldens` 的 sh130 multi runtime goldens 已更新；p39 r8 baseline 重签；`check-all` 16 硬门禁通过。
