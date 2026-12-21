@@ -60,4 +60,7 @@
 - ✅ **端到端实测通过**：`curl -fsSL .../v1.7.18/install.sh | CT_PREFIX=/tmp sh`
   下载 → SHA256SUMS 验签（Ed25519）→ 源码构建 → 安装成功，
   `ct --version` = `ct v1.7.18`（exit 0）。
-- ⏳ 防再犯红噪（验收第 4 条）归 DEV 随批清；卡保持 open 待该项。
+- ✅ 防再犯红噪（验收第 4 条）已交付（DEV，2026-12-22）：`.github/workflows/release.yml` 的 `build` job 新增
+  `Announce a skipped publish` 步骤——tag 不在 `PUBLISH_TAGS` 时在 `$GITHUB_STEP_SUMMARY` 打
+  `publish: skipped (tag not in PUBLISH_TAGS): <tag>`，不再留下无资产的绿灯 run。
+  红证 `test/gates/ci24_publish_skip_notice.sh`（`baseline: e5f356c2d`，3 项全红）→ 转绿 3/3；提交 `3bf5982f3`。
