@@ -1,0 +1,21 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "sh171-chain-fix",
+  "environment": {"os": "macOS arm64", "date": "2026-12-21", "scope": "timing + bootstrap"},
+  "evidence": [
+    {"id": "E-01", "command": "sh171_chain_type_cost.sh <head>", "output": "600=3469ms 1200=19724ms", "exit": 1, "reproduced": true},
+    {"id": "E-02", "command": "sh171_chain_type_cost.sh <memo>", "output": "35ms, pass", "exit": 0, "reproduced": true},
+    {"id": "E-03", "command": "gen-seed.sh with memo compiler", "output": "cannot infer the receiver type for a type-host map", "exit": 1, "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "selfhost/ct-ast/semantics/TypeInfer.type.ct", "line": 729},
+    {"file": "selfhost/ct-ast/semantics/TypeInfer.type.ct", "line": 795}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "open", "note": "B may solve; A solved but broke bootstrap", "evidence": ["E-01", "E-02"]},
+    {"id": "J-2", "result": "A", "note": "memo broke bootstrap", "evidence": ["E-03"]},
+    {"id": "J-3", "result": "open", "note": "needs check-all both ways", "evidence": ["E-02"]},
+    {"id": "J-4", "result": "A", "note": "memo introduced timing dependence", "evidence": ["E-03"]},
+    {"id": "J-5", "result": "open", "note": "B larger, D smaller", "evidence": ["E-01"]}
+  ]
+}
