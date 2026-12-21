@@ -102,3 +102,17 @@ D-24/D-32 的判据是「受控容器复现 → P1 插队；不复现 → P2 并
 **本文给出的是「复现」**：GCC 12 + Linux 容器 + OOM-kill + 789 MiB 峰值。
 按该判据，SH-190 应向 **P1** 处置（而非降级为 P2）。**最终定级归 REQ/REV**；
 DEV 只提供测量与原始输出，不自行改 `status` 与严重度。
+
+## 处置（DEV，2026-12-22）
+
+**定位**：给 `scratch_alloc` 加尺寸探针后，一轮自举 emit 共 1,729,375 次分配，其中 4 KiB 桶 1,338,000 次、256 B 桶 335,336 次；用 `-g` + `__builtin_return_address` + 锚点换算 + `lldb image lookup` 归因到 `AmalgamWriterMergeOps::merge_source_to`（`AmalgamWriter.h.ct:1254/1255` 的 `prog_alloc(4096)` 与 `prog_alloc(1024)`）。
+
+**决策**：battle `sh190-scratch-scope` 裁决 A→B：先逐点栈化/精确分配并逐点测量，达标即收口，未达标才引入 mark/reset。
+
+**修复**：`build/AmalgamWriter.h.ct` 的 13 处 `prog_alloc(4096/1024/256)` 全部改为函数内栈数组（均为临时缓冲，不跨调用返回），并删除对应的空指针检查。
+
+**效果**：自举 emit 峰值 RSS **1725 MB → 325 MB**（红证门槛 512 MB）。
+
+**验证**：`sh190_emit_rss.sh` 通过；`check-seed` 两轮逐字节；`g1`、`source_audit`（0 over baseline）、`libc-ratchet`、`dogfood_metrics`（栈数组使 C 风格 `fixed_buf`/`array_field` 上升，按 battle A 的"按设计变更域"重写基线）、p88（`emitted_after` 193619）、`check-all` 16 硬门禁通过。
+
+**遗留**：B 路线（scratch mark/reset）未启用；若后续再出现峰值回涨，按 battle 后半段独立开卡。

@@ -12,9 +12,9 @@
     "vec_op": 0
   },
   "build": {
-    "array_field": 12,
+    "array_field": 25,
     "errdefer": 0,
-    "fixed_buf": 10,
+    "fixed_buf": 23,
     "global_state": 0,
     "intern": 0,
     "match": 0,
@@ -60,11 +60,11 @@
     "vec_op": 0
   },
   "grammar": {
-    "array_field": 65,
+    "array_field": 64,
     "errdefer": 0,
-    "fixed_buf": 36,
+    "fixed_buf": 35,
     "global_state": 0,
-    "intern": 571,
+    "intern": 575,
     "match": 7,
     "snprintf": 135,
     "switch": 1,
@@ -149,7 +149,7 @@
     "fixed_buf": 2,
     "global_state": 0,
     "intern": 45,
-    "match": 9,
+    "match": 10,
     "snprintf": 30,
     "switch": 1,
     "vec": 4,

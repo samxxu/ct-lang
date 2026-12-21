@@ -189,8 +189,8 @@ struct AmalgamWriterTextNs;
 impl AmalgamWriterTextNs {
 pub static int item_name(const char *text, char *out, int cap)
 {
-    char *line = program::BuildApiNs::prog_alloc(4096);
-    char *clean = program::BuildApiNs::prog_alloc(4096);
+    char line[4096];   /* SH-190: scratch temporaries, not results */
+    char clean[4096];
     const char *p;
     const char *lp;
     const char *paren;
@@ -199,12 +199,11 @@ pub static int item_name(const char *text, char *out, int cap)
     const char *last;
     const char *b;
     int n, i, o;
-    char *tok = program::BuildApiNs::prog_alloc(256);
+    char tok[256];     /* SH-190 */
     int tokcap;
 
     out[0] = 0;
-    if (!line || !clean || !tok) return 0;
-    p = text;
+        p = text;
     while (*p && AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
     /* An anonymous aggregate definition: the name follows the last '}'. */
     if (strncmp(p, "static struct {", 15) == 0
@@ -305,11 +304,10 @@ struct AmalgamWriterTextNs;
 impl AmalgamWriterTextNs {
 pub static int text_is_forward(const char *text)
 {
-    char *clean = program::BuildApiNs::prog_alloc(4096);
+    char clean[4096];  /* SH-190 */
     const char *p;
     int n;
 
-    if (!clean) return 0;
     AmalgamWriterTextNs::strip_attr(text, clean, 4096);
     p = clean;
     while (*p && AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
@@ -329,11 +327,10 @@ struct AmalgamWriterTextNs;
 impl AmalgamWriterTextNs {
 pub static int text_is_type(const char *text)
 {
-    char *clean = program::BuildApiNs::prog_alloc(4096);
+    char clean[4096];  /* SH-190 */
     const char *p;
     int n;
 
-    if (!clean) return 0;
     AmalgamWriterTextNs::strip_attr(text, clean, 4096);
     p = clean;
     while (*p && AmalgamWriterTextNs::amal_space((unsigned char)*p)) p++;
@@ -779,9 +776,8 @@ impl AmalgamListOps for Amal_list {
     int decl_seen(const char *text)
     {
         int i;
-        char *name = program::BuildApiNs::prog_alloc(4096);
+        char name[4096];   /* SH-190 */
 
-        if (!name) return 0;
         name[0] = 0;
         AmalgamWriterTextNs::item_name(text, name, 4096);
         for (i = 0; i < self->n; i++) {
@@ -1074,9 +1070,8 @@ impl AmalgamWriterOps for AmalgamWriter {
     int uses_by_value(const char *text, const char *tag)
     {
         int i, n, o;
-        char *tok = program::BuildApiNs::prog_alloc(256);
+        char tok[256];     /* SH-190 */
 
-        if (!tok) return 0;
         n = (int)strlen(text);
         for (i = 0; i + 7 < n; i++) {
             const char *p = text + i;
@@ -1118,8 +1113,8 @@ impl AmalgamWriterMergeOps for AmalgamWriter {
         char *text;
         struct Amal_buf src;
         int k;
-        char *name = program::BuildApiNs::prog_alloc(4096);
-        char *inc = program::BuildApiNs::prog_alloc(1024);
+        char name[4096];   /* SH-190 */
+        char inc[1024];    /* SH-190 */
 
         pp.init();
         fwd.init();
@@ -1128,7 +1123,6 @@ impl AmalgamWriterMergeOps for AmalgamWriter {
         decls.init();
         src.init();
         rc = -1;
-        if (!name || !inc) goto done;
         if (banner && banner[0]) {
             if (out->line(banner) != 0) goto done;
         }
@@ -1251,13 +1245,12 @@ done:
         int fi, pos, start, nlen, kind;
         struct Amal_buf src;
         char *text;
-        char *name = program::BuildApiNs::prog_alloc(4096);
-        char *inc = program::BuildApiNs::prog_alloc(1024);
+        char name[4096];   /* SH-190 */
+        char inc[1024];    /* SH-190 */
         int rc;
 
         src.init();
         rc = -1;
-        if (!name || !inc) goto done;
         for (fi = 0; fi < nfiles; fi++) {
             if (!files[fi]) continue;
             if (src.load(files[fi]) != 0) continue;
@@ -1426,8 +1419,8 @@ impl AmalgamWriterSingleOps for AmalgamWriter {
         int fi, pos, start, nlen, kind, rc, i;
         struct Amal_buf src;
         char *text;
-        char *name = program::BuildApiNs::prog_alloc(4096);
-        char *inc = program::BuildApiNs::prog_alloc(1024);
+        char name[4096];   /* SH-190 */
+        char inc[1024];    /* SH-190 */
 
         pp.init();
         fwd.init();
@@ -1439,7 +1432,6 @@ impl AmalgamWriterSingleOps for AmalgamWriter {
         tail.init();
         src.init();
         rc = -1;
-        if (!name || !inc) goto done;
         for (fi = 0; fi < nrheaders + nheaders; fi++) {
             int isrt = fi < nrheaders;
             const char *path = isrt ? runtime_headers[fi] : headers[fi - nrheaders];
@@ -1919,7 +1911,7 @@ impl TrNamesOps for Tr_names {
         char **grown;
         int cap, i;
 
-        if (!name || len <= 0) return 0;
+        if (len <= 0) return 0;
         for (i = 0; i < self->n; i++)
             if ((int)strlen(self->v[i]) == len && strncmp(self->v[i], name, (size_t)len) == 0)
                 return 0;
@@ -1942,7 +1934,7 @@ impl TrNamesOps for Tr_names {
     {
         int i;
 
-        if (!name || !name[0]) return 0;
+        if (!name[0]) return 0;
         for (i = 0; i < self->n; i++)
             if (strcmp(self->v[i], name) == 0) return 1;
         return 0;
@@ -1952,7 +1944,7 @@ impl TrNamesOps for Tr_names {
     {
         int i;
 
-        if (!name || len <= 0) return 0;
+        if (len <= 0) return 0;
         for (i = 0; i < self->n; i++)
             if ((int)strlen(self->v[i]) == len && strncmp(self->v[i], name, (size_t)len) == 0)
                 return 1;
@@ -2023,7 +2015,7 @@ impl TrNamesOps for Tr_names {
     {
         int nl, i;
 
-        if (!name || !name[0]) return 0;
+        if (!name[0]) return 0;
         nl = (int)strlen(name);
         for (i = 0; i + nl <= n; i++) {
             if (strncmp(t + i, name, (size_t)nl) != 0) continue;
@@ -2170,10 +2162,9 @@ impl AmalgamTrimOps for AmalgamTrim {
     {
         struct Tr_item *v = 0;
         int cap = 0, cnt = 0, pos = 0, start = 0, nlen = 0, kind = 0;
-        char *name = program::BuildApiNs::prog_alloc(4096);
+        char name[4096];   /* SH-190 */
         char *text = 0;
 
-        if (!name) return -1;
         while ((kind = AmalgamWriterScanNs::next_item(src, n, &pos, &start, &nlen)) != 0) {
             if (cnt >= cap) {
                 int ncap = cap > 0 ? cap * 2 : 64;
@@ -2519,7 +2510,7 @@ impl AmalgamTrimVtableOps for AmalgamTrim {
     {
         int i = 0, end, paren = 0, brace = 0;
 
-        if (!text || len <= 0 || !name || !name[0]) return 0;
+        if (!text || len <= 0 || !name[0]) return 0;
         while (i < len && AmalgamWriterTextNs::amal_space((unsigned char)text[i])) i++;
         if (i + 7 > len || strncmp(text + i, "static ", 7) != 0) return 0;
         end = len;
@@ -2571,7 +2562,7 @@ impl AmalgamTrimVtableOps for AmalgamTrim {
     {
         int i;
 
-        if (!name || !name[0]) return 0;
+        if (!name[0]) return 0;
         for (i = 0; i < self->cnt; i++)
             if (self->items[i].kind == 2 && self->items[i].is_def
                 && strcmp(self->items[i].name, name) == 0)
