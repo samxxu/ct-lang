@@ -26,3 +26,10 @@
 - 不改变合法程序输出；
 - `--ir=off` 仍干净；
 - 回滚/负例。
+
+## 处置（DEV，2026-12-21）
+
+- 复现：`!`×6000、`-`×6000、`(int)`×6000、`1+1+…`6000 项均 SIGSEGV（信号 11）。
+- 修复：`ExprBuilder` 增走查游标 `depth`（不改 `TbState`，其字段预算已固定），`expr()` 入口检查 `depth >= 512` 即报 `expression nesting is too deep (limit 512)` 并置 `failed`，各返回路径成对递减；语句入口重置。
+- 红证：`test/ast/sh170_recursion_depth.sh`（`baseline: 08b48c734`；4 项全部段错误）。
+- 绿灯：夹具 4/4（均带深度诊断、无信号崩溃）；`check-seed` 两轮逐字节；`g1`、`type_cap_report --check`、p88（`emitted_after` 重 pin 193422）、`check-all` 16 硬门禁通过。

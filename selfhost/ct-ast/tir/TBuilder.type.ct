@@ -463,6 +463,11 @@ pub struct ExprBuilder {
     struct TbState *st;
     struct TypeBuilder *types;
     struct StmtBuilder *stmts;
+    /* SH-170: the expression walk is recursive, so an adversarial nesting depth
+       would overflow the C stack before any diagnostic. The cursor lives on this
+       walker (not on `TbState`, whose field budget is pinned); the statement
+       entry resets it. */
+    int depth;
 } use ExprTargetOps, ExprBuilderOps;
 
 pub struct StmtBuilder {
@@ -1545,6 +1550,15 @@ impl ExprBuilderOps for ExprBuilder {
         if (n < 0) return 0;
         ar = st->ctx->arena;
         m = st->m;
+        if (self->depth >= 512) {
+            diag::DiagBanner::sem_error(
+                source::PosNs::new(st->line(n), st->col(n)),
+                "expression nesting is too deep (limit 512); simplify the expression",
+                "");
+            st->failed = 1;
+            return 0;
+        }
+        self->depth++;
         k = (*ar->node(n)).kind;
         if (getenv("CT_TIR_DEBUG") && k == 36)
             fprintf(stderr, "tir: raw sizeof node=%d a=%d aux=%d text='%s' text2='%s'\n",
@@ -1572,6 +1586,7 @@ impl ExprBuilderOps for ExprBuilder {
         }
         eid = m->tmod_new_expr(tk, st->file, source::PosNs::new(st->line(n), st->col(n)));
         if (eid < 0) {
+            self->depth--;
             st->failed = 1;
             return -1;
         }
@@ -1770,7 +1785,7 @@ impl ExprBuilderOps for ExprBuilder {
             default:
                 break;
         }
-        if (self->target(eid, n) != 0) return -1;
+        if (self->target(eid, n) != 0) { self->depth--; return -1; }
         if (tk == TK_NAME_GLOBAL && m->pools_view()->exprs[eid - 1].target_kind == RT_DIRECT
             && m->pools_view()->exprs[eid - 1].target_a > 0
             && m->pools_view()->exprs[eid - 1].target_a <= m->pools_view()->ndecls) {
@@ -1779,7 +1794,8 @@ impl ExprBuilderOps for ExprBuilder {
             struct Tdecl *gd = &m->pools_view()->decls[m->pools_view()->exprs[eid - 1].target_a - 1];
             if (gd->cname && gd->cname[0]) m->tmod_expr_set_text(eid, gd->cname);
         }
-        if (self->expr_children(eid, n) != 0) return -1;
+        if (self->expr_children(eid, n) != 0) { self->depth--; return -1; }
+        self->depth--;
         return eid;
     }
 
@@ -2449,6 +2465,7 @@ impl TBuilderOps for TBuilder {
         st->ret_type = 0;
         st->nstack = 0;
         st->failed = 0;
+        exprs->depth = 0;
         types->st = st;
         exprs->st = st;
         exprs->types = types;

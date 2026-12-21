@@ -732,6 +732,7 @@ struct tir_ExprBuilder {
     struct tir_TbState * st;
     struct tir_TypeBuilder * types;
     struct tir_StmtBuilder * stmts;
+    int depth;
     const struct tir_ExprTargetOps_vtbl *__tir_exprtargetops_vptr;
     const struct tir_ExprBuilderOps_vtbl *__tir_exprbuilderops_vptr;
 };
