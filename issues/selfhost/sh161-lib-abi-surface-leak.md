@@ -62,3 +62,17 @@
 实测证据：`test/ast/sh161_lib_abi_surface.sh` 在 `baseline: 1713903ce` 上 3/6 通过（普通构建、`.abi.h` 独立编译、nonroot 非零退出）；nm 超集与私有类型拒绝两项失败。加入「私有类型必拒」后 p39 r3/r4/r5 变红，故已回退。
 
 建议：本卡拆为 (a) nonroot 非零退出（已满足，补夹具即可）与 (b) 其余条款交由 REQ/ARCH 与 D-038 一并重裁；不擅自改 ABI 语义。
+
+## 裁决与收口（2026-12-22）
+
+**battle `sh161-abi-surface`（EDITOR 采 C）**：现行 ABI 定义不变——`.abi.h` 的声明是唯一 ABI，`nm -g` 面为超集（`docs/package-guide.md:254`、D-038 §2.5/`:37`/`:46`）。本卡的「`nm` 面 == 导出面」「拒绝私有类型导出」两项与已签收契约相反，作为**契约变更提案**登记，须 REQ/ARCH 出具 decision 并由用户签字后才能实施。
+
+**本轮交付（C 的可执行部分）**：`test/ast/sh161_abi_header_selfcontained.sh`（`9d093237c`）断言：
+
+1. `.abi.h` 在 `-std=c99 -pedantic-errors` 下**独立编译**通过；
+2. 头内引用到的每个 `struct tag` 都**已在头内声明**（前向声明）；
+3. 头内**不携带任何布局**（无字段声明）。
+
+实测当前实现三项全部满足（`4/4` 通过），故该夹具作为**回归保护**而非红证。
+
+**待裁决**：契约变更提案（`nm` 面收敛 / 私有类型导出规则）需 REQ/ARCH 的 decision；在此之前不改变 ABI 语义。
