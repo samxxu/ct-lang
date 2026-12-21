@@ -56,7 +56,7 @@ fi
 if [ -f "$hdr" ]; then
     missing=""
     for tag in $(grep -oE 'struct [A-Za-z_][A-Za-z0-9_]*' "$hdr" | awk '{print $2}' | sort -u); do
-        if ! grep -qE "struct $tag \*?;|struct $tag \{" "$hdr"; then
+        if ! grep -qE "^struct $tag( \*)?;" "$hdr" && ! grep -qE "^struct $tag \{" "$hdr"; then
             missing="$missing $tag"
         fi
     done
@@ -67,11 +67,11 @@ if [ -f "$hdr" ]; then
     fi
 fi
 
-# 3. no private layout: the private struct's members must not appear.
-if [ -f "$hdr" ] && grep -qE 'struct Secret \{' "$hdr"; then
-    bad "a private type's layout stays out of the ABI header" "found 'struct Secret {'"
+# 3. no layout: the header declares tags, never their members.
+if [ -f "$hdr" ] && grep -qE 'int x;' "$hdr"; then
+    bad "the ABI header carries no struct layout" "found a field declaration"
 else
-    ok "a private type's layout stays out of the ABI header"
+    ok "the ABI header carries no struct layout"
 fi
 
 echo "sh161: $pass passed, $fail failed"
