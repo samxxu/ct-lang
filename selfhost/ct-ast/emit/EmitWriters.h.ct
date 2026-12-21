@@ -6275,6 +6275,19 @@ impl EmitFuncOps for EmitFunc {
            to the symbol row, so a prototype carrying it and a definition that
            repeats only the signature must both stay external; read the row, not
            the definition node. `main` stays external. */
+        /* LANG-64 (battle lang64-line-default, verdict A): re-anchor the
+           debugger and any cc diagnostic on the `.ct` line of this definition,
+           but only under an explicit `--line` (line_force == 1). The default
+           product stays byte-identical to the pinned corpus goldens, and
+           `--no-line` (0) suppresses it too. One anchor per function entry is
+           what takes the body's |drift| to 0; it must sit before the
+           storage/attribute prefix, never inside it. */
+        if (ct_host->modes.line_force != 0 && *ct_host->modes.line_force == 1
+            && (*ct_host->env.arena->node(n)).line > 0)
+            fprintf(ct_host->env.out, "#line %d \"%s\"\n",
+                    (*ct_host->env.arena->node(n)).line,
+                    source::ScratchNs::c_string(
+                        source::ScratchNs::stable_path(ct_host->env.path)));
         {
         struct FnRegistry *w11_fns_144 = ct_host->env.sym->fns();
             int dfi = w11_fns_144->find_func((*ct_host->env.arena->node(n)).text2);

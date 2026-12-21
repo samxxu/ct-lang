@@ -587,7 +587,7 @@ struct emit_EmitBind {
 void ct_emit_ct_emit_set_body_hook(int (*)(const char *, void *, int, int, int *, int));
 void ct_emit_EmitCfg_shell_ctx_init(struct emit_WriterContext * ctx, struct emit_Emitter * e, int unit, int header);
 void ct_emit_EmitBind_bind(void * arena, void * sym, void * ty, void * lex, const char * version, char * * outdir, const char * prog);
-void ct_emit_EmitBind_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n);
+void ct_emit_EmitBind_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * line_force, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n);
 int ct_emit_EmitRun_abi_source(const char * path);
 void ct_emit_EmitBind_bind_units(void * units);
 void ct_emit_EmitBind_bind_flags(int * freestanding, char * alloc_map, int * slice_used);

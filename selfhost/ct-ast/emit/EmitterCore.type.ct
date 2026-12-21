@@ -202,6 +202,7 @@ pub struct EmitModes {
     int no_write;
     int *build_mode;
     int *line_mode;
+    int *line_force;    /* LANG-64: explicit --line (1) / --no-line (0) / default (-1) */
     int *emit_layout;
     int *runtime_checks;
     int *freestanding;

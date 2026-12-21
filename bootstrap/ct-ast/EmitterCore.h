@@ -617,6 +617,7 @@ struct emit_EmitModes {
     int no_write;
     int * build_mode;
     int * line_mode;
+    int * line_force;
     int * emit_layout;
     int * runtime_checks;
     int * freestanding;

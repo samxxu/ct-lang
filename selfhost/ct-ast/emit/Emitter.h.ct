@@ -1520,8 +1520,8 @@ impl EmitBind {
 impl EmitBind {
     pub static void bind_tables(void *units, int *nunits, void *maps, int *nmaps,
                          void *calls, int *ncalls, int *build_mode, int *line_mode,
-                         int *runtime_checks, int *abi_mode, int *abi_root,
-                         int *abi_exports, int *abi_n)
+                         int *line_force, int *runtime_checks, int *abi_mode,
+                         int *abi_root, int *abi_exports, int *abi_n)
     {
     g_emit.view.units = (struct Unit *)units;
     g_emit.view.nunits = nunits;
@@ -1531,6 +1531,7 @@ impl EmitBind {
     g_emit.maps.ncalls = ncalls;
     g_emit.modes.build_mode = build_mode;
     g_emit.modes.line_mode = line_mode;
+    g_emit.modes.line_force = line_force;
     g_emit.modes.runtime_checks = runtime_checks;
     g_emit.modes.io_mask = 0;
     g_emit.abi.abi_mode = abi_mode;

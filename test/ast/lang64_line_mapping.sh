@@ -69,13 +69,13 @@ else
     bad "every function entry is anchored on its .ct line" "$drift_bad"
 fi
 
-# The default run (no flag) also anchors, because `line_mode` starts at 1; the
-# per-function anchors follow exactly the same switch as the LIR block anchors.
+# battle lang64-line-default, verdict A: the default product is unchanged, so
+# the per-function anchors appear only under an explicit --line.
 if "$CT" "$work/p.ct" -o "$work/def.c" >"$work/log2" 2>&1; then
     if grep -q '#line 11 "' "$work/def.c"; then
-        ok "the default run anchors function entries too"
+        bad "without --line no per-function anchor" "found the main anchor"
     else
-        bad "the default run anchors function entries too" "no main anchor"
+        ok "without --line no per-function anchor"
     fi
 else
     bad "the default product builds" "$(head -n 2 "$work/log2" | tr '\n' ' ')"

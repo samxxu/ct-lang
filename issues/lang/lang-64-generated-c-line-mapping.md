@@ -38,3 +38,11 @@
 - 不保留所有源码注释；
 - 不改变生成 C 行为；
 - 不把 `#line` 塞进首版 CQ-1。
+
+## 处置（DEV，2026-12-21）
+
+- 按 battle `lang64-line-default` 裁决 A：`#line` 函数锚点**只在显式 `--line`（`line_force == 1`）时发射**，默认产物与 corpus/golden/lang53 体积基线逐字节不变。
+- 实现：`EmitModes` 增 `line_force` 指针，`EmitBind::bind_tables` 透传 `m->opts.line_force`；`EmitWriters` 在函数定义前（属性前缀之前）写一条 `#line <源行>`。
+- 红证：`test/ast/lang64_line_mapping.sh`（`baseline: afcb2ff86`；旧实现 `--line` 下 main 漂移到 1）。
+- 绿灯：夹具 3/3（`--line` 零漂移、默认无锚点）；`check-seed` 两轮逐字节；`g1`、p88（Emitter 1847 / emitted 193411）、`check-all` 16 硬门禁通过。
+- 未做：默认输出启用 `#line`（会推翻全语料与 lang53 体积基线）另立卡，待与 D-098 口径一并裁。

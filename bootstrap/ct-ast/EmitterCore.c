@@ -604,7 +604,7 @@ const char * ct_emit_EmitName_export_join3(const char * a, const char * b, const
     return ct_emit_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.type.ct:342 */
+/* selfhost/ct-ast/emit/EmitterCore.type.ct:343 */
 int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     struct emit_Emitter *_self = self;
     int bi;
@@ -633,7 +633,7 @@ int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.type.ct:360 */
+/* selfhost/ct-ast/emit/EmitterCore.type.ct:361 */
 void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, int len) {
     struct emit_Emitter *_self = self;
     int i = 0;
