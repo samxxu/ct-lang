@@ -96,7 +96,9 @@ ok   the transcript exercises the machine (L3:4 present)
 p1log: OK
 ```
 
-非 ASCII 用例是本机的临时探针（未入库）——它可以做成 `p1-logic` 的常驻断言，
-但那会让夹具承担「协议正确性」而不只是「A9 等价性」，本条不做。
+非 ASCII 用例原为临时探针；2026-12-22 已入库为常驻断言
+`test/hardware/p1-logic/sh221_highbyte.ct` + `sh221_highbyte.sh`（独立夹具，不动
+`run.sh` 的 A9 等价性判定）：喂 `0xFF 0xFF '\n'`，期望 `R L2:0`。把修法回退后该夹具
+报 `R L2:.`，与卡面记录一致，证明它能捕获回归。
 
 A10 审查记录 §2.1 已同步为「已修」。

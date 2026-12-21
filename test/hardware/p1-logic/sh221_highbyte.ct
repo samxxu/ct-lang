@@ -1,0 +1,33 @@
+/* SH-221: the line reader widens each byte through `unsigned char`, so a
+   non-ASCII byte must not turn the checksum negative. With `(int)char` on a
+   signed-char target, 0xFF 0xFF summed to -2 and `sum % 10` landed below '0'.
+
+   License: MIT; see LICENSE.EXCEPTION */
+
+import p1_logic::proto;
+
+int main(void)
+{
+    struct LineReader lr;
+    struct Step st;
+    char in[3];
+    int i;
+    int got;
+
+    lr.init();
+    in[0] = (char)0xFF;
+    in[1] = (char)0xFF;
+    in[2] = '\n';
+    got = 0;
+    for (i = 0; i < 3; i++) {
+        if (lr.feed(in[i], &st) == 1) {
+            printf("R %s\n", st.line);
+            got = 1;
+        }
+    }
+    if (!got) {
+        printf("FAIL no line\n");
+        return 1;
+    }
+    return 0;
+}
