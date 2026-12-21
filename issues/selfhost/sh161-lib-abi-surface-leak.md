@@ -51,3 +51,14 @@
 - `enum E;` 在 `-Wpedantic` 下非法；
 - archive 的 131 个内部/vtable/bridge 符号仍可从 `.a` 链接；
 - 多 archive `--whole-archive`/`.so` 会重复定义 core 符号。
+
+## 与 D-038 契约冲突（2026-12-21，DEV 记录）
+
+本卡两条要求在实测中与已签收契约相冲突，实施前须 REQ/ARCH 重裁：
+
+1. **archive 只导出 `.abi.h` 声明的符号** —— `docs/package-guide.md:254` 与 D-038 §2.5 已签收相反结论：「`nm -g` 面 ⊋ 导出面，只有 `.abi.h` 的声明是 ABI」；`test/modules/p39_lib/expected.internal`（120 行）与 p39 r5 按此固定。按本卡改会让 p39 r5/r6 与 lib_contract 基线整体失效。
+2. **拒绝私有类型出现在导出签名** —— 既有 p39 夹具 `test/modules/p39_lib/lib.h.ct` 的 `struct Point` 为私有类型且经 `point_x(struct Point *)` 导出，r3/r4/r5 依赖它；实现后三探针即红。opaque 指针导出是现行合法形态。
+
+实测证据：`test/ast/sh161_lib_abi_surface.sh` 在 `baseline: 1713903ce` 上 3/6 通过（普通构建、`.abi.h` 独立编译、nonroot 非零退出）；nm 超集与私有类型拒绝两项失败。加入「私有类型必拒」后 p39 r3/r4/r5 变红，故已回退。
+
+建议：本卡拆为 (a) nonroot 非零退出（已满足，补夹具即可）与 (b) 其余条款交由 REQ/ARCH 与 D-038 一并重裁；不擅自改 ABI 语义。
