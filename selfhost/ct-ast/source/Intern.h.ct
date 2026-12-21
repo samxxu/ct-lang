@@ -123,8 +123,8 @@ impl InternNs {
    allocation leaves the old table intact and reports OOM. S8b D5: the partial
    `nset` / `nlen` blocks are released by one `errdefer`, and the ok payload is
    the new mask size so the caller can use `?` without a discarded-value cast. */
-/* ct-free: pure -- internal intern-table growth helper */
-static Result<int, int> ct_intern_grow(void)
+impl InternNs {
+    static Result<int, int> grow(void)
 {
     int ncap, i;
     char **nset = 0;
@@ -163,12 +163,12 @@ static Result<int, int> ct_intern_grow(void)
    error `Result` without inserting, so a refused text is never visible to a
    later lookup. S8b D5: `grow()?` propagates the grow failure; the public
    entries keep the NULL contract below. */
-/* ct-free: pure -- internal intern-table insert helper */
-static Result<char *, int> ct_intern_put(const char *s, int len)
+    static Result<char *, int> put(const char *s, int len)
 {
     unsigned long h;
     int idx, cap;
     char *buf;
+    Result<int, int> gr;
 
     if (!s || len < 0 || len > TEXT_LIMIT) return err: (Result<char *, int>){ 0, 0, -1 };
     h = InternNs::hash(s, len);
@@ -188,7 +188,9 @@ static Result<char *, int> ct_intern_put(const char *s, int len)
     if (g_icap == 0 || (g_icount + 1) * 10 > g_icap * 7) {
         /* S8b D5: `?` carries the grow failure out; the ok payload is the new
            mask size, so no `(void)` cast is needed. */
-        cap = ct_intern_grow()?;
+        gr = InternNs::grow();
+        if (!gr.ok) return err: (Result<char *, int>){ 0, 0, -1 };
+        cap = gr.value;
     } else {
         cap = g_icap;
     }
@@ -202,6 +204,7 @@ static Result<char *, int> ct_intern_put(const char *s, int len)
     g_ilen[idx] = len;
     g_icount++;
     return (Result<char *, int>){ 1, buf, 0 };
+    }
 }
 
 impl InternNs {
@@ -209,7 +212,7 @@ impl InternNs {
     {
         Result<char *, int> r;
         if (!s) return (const char *)0;
-        r = ct_intern_put(s, (int)strlen(s));
+        r = InternNs::put(s, (int)strlen(s));
         if (!r.ok) return (const char *)0;
         return r.value;
     }
@@ -217,7 +220,7 @@ impl InternNs {
     pub static const char *intern_len(const char *s, int len)
     {
         Result<char *, int> r;
-        r = ct_intern_put(s, len);
+        r = InternNs::put(s, len);
         if (!r.ok) return (const char *)0;
         return r.value;
     }

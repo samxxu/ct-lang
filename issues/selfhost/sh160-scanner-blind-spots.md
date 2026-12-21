@@ -43,3 +43,7 @@
 - 新增 `.ct` 扫描后补标 `Intern.h.ct` 的 `ct_intern_grow`/`ct_intern_put`（`ct-free: pure`）。
 - 红证：`test/ast/sh160_scanner_blind_spots.sh`（`baseline: 4c400bb0f`；泛型/Vec/额外 .ct/.shim 漏检）。
 - 绿灯：该探针通过；`free_fn_check --selftest` 9 负例/2 正例、`type_level_check --selftest` 16 夹具通过；`g1` 通过。
+
+### 卡死修复（2026-12-20）
+
+把 `ct_intern_grow`/`ct_intern_put` 方法化后，`put` 内 `grow` 的 `Result` 载荷误读成 `gr.ok`（0/1），`cap` 退化为 0/1，线性探测死循环；采样定位在 `InternNs_put`。改为读 `gr.value`（mask size）后 seed 两轮逐字节通过。

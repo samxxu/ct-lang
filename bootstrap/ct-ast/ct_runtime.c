@@ -549,9 +549,9 @@ static void Vec_char_p__elem_release(char * *e);
 static void Vec_int__elem_retain(int *e);
 static void Vec_int__elem_release(int *e);
 static void Result_int_int__elem_retain(int *e);
-
+static void Result_int_int__elem_release(int *e);
 static void Result_int_int__elem2_retain(int *e);
-
+static void Result_int_int__elem2_release(int *e);
 static void Result_char_p_int__elem_retain(char * *e);
 static void Result_char_p_int__elem_release(char * *e);
 static void Result_char_p_int__elem2_retain(int *e);
@@ -795,6 +795,18 @@ static void __attribute__((unused)) Vec_int__elem_release(int *e) {
     (void)e;
 }
 
+void ct_Result_int_int_release(void *self) {
+    struct Result_int_int *_self = self;
+    if (_self->ok)     {
+        Result_int_int__elem_release((&_self->value));
+    }
+    else     {
+        Result_int_int__elem2_release((&_self->err));
+    }
+    memset((&_self->value), 0, sizeof(_self->value));
+    memset((&_self->err), 0, sizeof(_self->err));
+    _self->ok = 0;
+}
 struct Result_int_int ct_Result_int_int_retain(void *self) {
     struct Result_int_int *_self = self;
     struct Result_int_int r = { 0 };
@@ -809,15 +821,6 @@ struct Result_int_int ct_Result_int_int_retain(void *self) {
     }
     struct Result_int_int _ct_retval2 = r;
     return _ct_retval2;
-}
-
-struct Result_char_p_int ct_Result_char_p_int_err(int e) {
-    struct Result_char_p_int r = { 0 };
-    r.ok = 0;
-    Result_char_p_int__elem2_retain((&e));
-    r.err = e;
-    struct Result_char_p_int _ct_retval4 = r;
-    return _ct_retval4;
 }
 
 void ct_Result_char_p_int_release(void *self) {
@@ -850,11 +853,15 @@ struct Result_char_p_int ct_Result_char_p_int_retain(void *self) {
 static void __attribute__((unused)) Result_int_int__elem_retain(int *e) {
     (void)e;
 }
-
+static void __attribute__((unused)) Result_int_int__elem_release(int *e) {
+    (void)e;
+}
 static void __attribute__((unused)) Result_int_int__elem2_retain(int *e) {
     (void)e;
 }
-
+static void __attribute__((unused)) Result_int_int__elem2_release(int *e) {
+    (void)e;
+}
 static void __attribute__((unused)) Result_char_p_int__elem_retain(char * *e) {
     (void)e;
 }

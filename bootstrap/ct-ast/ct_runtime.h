@@ -585,9 +585,8 @@ int ct_Vec_int_pop(void *self);
 
 int ct_Vec_int_release(void *self);
 
+void ct_Result_int_int_release(void *self);
 struct Result_int_int ct_Result_int_int_retain(void *self);
-
-struct Result_char_p_int ct_Result_char_p_int_err(int e);
 
 void ct_Result_char_p_int_release(void *self);
 struct Result_char_p_int ct_Result_char_p_int_retain(void *self);

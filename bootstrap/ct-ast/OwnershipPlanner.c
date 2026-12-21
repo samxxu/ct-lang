@@ -1819,20 +1819,20 @@ static const char * ct_semantics_OwnPlanner_semantics_OwnRec_sb_expr_type_text(v
                 if (w11_adt_318->__symbols_structops_vptr->struct_at(w11_adt_318, si)->is_inst)                 {
                     int i2;
                     int nt;
-                    struct symbols_AdtTable * _ct_tmp116 = ct_symbols_Symbols_adt(h->sym);
-                    struct symbols_StructInst * ins2 = _ct_tmp116->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp116->regs->inst, (&nt));
+                    struct symbols_AdtTable * _ct_tmp115 = ct_symbols_Symbols_adt(h->sym);
+                    struct symbols_StructInst * ins2 = _ct_tmp115->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp115->regs->inst, (&nt));
                     int k2 = (-1);
                     struct symbols_AdtTable * w11_adt_320 = ct_symbols_Symbols_adt(h->sym);
                     if (ins2)                     {
-                        struct symbols_AdtTable * _ct_tmp117 = ct_symbols_Symbols_adt(h->sym);
-                        k2 = _ct_tmp117->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp117->regs->inst, w11_adt_320->__symbols_structops_vptr->struct_at(w11_adt_320, si)->name);
+                        struct symbols_AdtTable * _ct_tmp116 = ct_symbols_Symbols_adt(h->sym);
+                        k2 = _ct_tmp116->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp116->regs->inst, w11_adt_320->__symbols_structops_vptr->struct_at(w11_adt_320, si)->name);
                     }
                     if (k2 >= 0)                     {
                         int tm = ins2[k2].tmpl_row;
                         int ntm;
                         int tf;
-                        struct symbols_AdtTable * _ct_tmp118 = ct_symbols_Symbols_adt(h->sym);
-                        struct symbols_StructTmpl * tps2 = _ct_tmp118->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp118->regs->tmpl, (&ntm));
+                        struct symbols_AdtTable * _ct_tmp117 = ct_symbols_Symbols_adt(h->sym);
+                        struct symbols_StructTmpl * tps2 = _ct_tmp117->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp117->regs->tmpl, (&ntm));
                         if (((tm >= 0) && tps2))                         {
                             for (tf = 0; tf < tps2[tm].nfields; tf++)                             {
                                 if (strcmp(tps2[tm].__symbols_fieldrowops_vptr->field_at(&tps2[tm], tf)->name, (*ct_ast_Arena_node(h->arena, n)).text2) == 0)                                 {
@@ -1988,8 +1988,8 @@ static int ct_semantics_OwnPlanner_semantics_OwnRec_adt_owns(void *self, struct 
     int f;
     int n;
     struct symbols_Adt * adts;
-    struct symbols_AdtTable * _ct_tmp119 = ct_symbols_Symbols_adt(h->sym);
-    adts = _ct_tmp119->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp119->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp118 = ct_symbols_Symbols_adt(h->sym);
+    adts = _ct_tmp118->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp118->regs->adt, (&n));
     if (((((!adts) || (adi < 0)) || (adi >= n)) || (depth > 16)))     {
         return 0;
     }
@@ -2208,26 +2208,26 @@ void ct_semantics_OwnRowsPush_sb_local_push(const char * name, const char * type
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:516 */
 int ct_semantics_OwnClass_own_ret_place_decide(struct semantics_OwnPlaceKind k, int a, int b) {
-    struct semantics_OwnPlaceKind _ct_match120 __attribute__((unused)) = (k);
-    if (_ct_match120.tag == 1)     {
+    struct semantics_OwnPlaceKind _ct_match119 __attribute__((unused)) = (k);
+    if (_ct_match119.tag == 1)     {
         return a;
     }
-    else if (_ct_match120.tag == 2)     {
+    else if (_ct_match119.tag == 2)     {
         return (a || b);
     }
-    else if (_ct_match120.tag == 3)     {
+    else if (_ct_match119.tag == 3)     {
         return a;
     }
-    else if (_ct_match120.tag == 4)     {
+    else if (_ct_match119.tag == 4)     {
         return 0;
     }
-    else if (_ct_match120.tag == 5)     {
+    else if (_ct_match119.tag == 5)     {
         return 0;
     }
-    else if (_ct_match120.tag == 6)     {
+    else if (_ct_match119.tag == 6)     {
         return 1;
     }
-    else if (_ct_match120.tag == 7)     {
+    else if (_ct_match119.tag == 7)     {
         return 1;
     }
     else     {
@@ -2518,8 +2518,8 @@ const char * ct_semantics_OwnText_sb_life_prefix_text(struct semantics_OwnHost *
     if (((ai < 0) || (!ct_semantics_OwnRecHost_adt_owns(h, ai, 0))))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp121 = ct_symbols_Symbols_adt(h->sym);
-    adts = _ct_tmp121->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp121->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp120 = ct_symbols_Symbols_adt(h->sym);
+    adts = _ct_tmp120->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp120->regs->adt, (&n));
     if (((!adts) || (ai >= n)))     {
         return 0;
     }
@@ -2960,8 +2960,8 @@ const char * ct_semantics_OwnText_sb_norm_own_type_text(struct semantics_OwnHost
     if (ai < 0)     {
         return t;
     }
-    struct symbols_AdtTable * _ct_tmp122 = ct_symbols_Symbols_adt(h->sym);
-    adts = _ct_tmp122->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp122->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp121 = ct_symbols_Symbols_adt(h->sym);
+    adts = _ct_tmp121->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp121->regs->adt, (&n));
     if (((!adts) || (ai >= n)))     {
         return t;
     }
