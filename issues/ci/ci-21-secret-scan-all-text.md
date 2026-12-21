@@ -25,3 +25,10 @@
 - `.env`/`.pem`/`.key`/`ct.pkg` 中的假密钥被检出；
 - 正常文本不误报；
 - 二进制跳过有明确日志。
+
+## 处置（DEV，2026-12-21）
+
+- `tools/gates/secret_scan.py` 取消 14 种扩展白名单：所有 tracked 文件都是候选，仅按扩展名单（图片/归档/对象文件）或前 8 KiB NUL 嗅探判二进制并打日志跳过。
+- 超过 2 MiB 的文本不再静默跳过：扫描前 2 MiB 并在 stderr 警示（计入 oversized）。
+- 红证：`test/ast/ci21_secret_scan_all_text.sh`（`baseline: df38e0c7f`；`.env`/`.pem`/`.key`/`ct.pkg`/无扩展名/大文件 6 项未检出）。
+- 绿灯：夹具 7/7；`tools/check.sh g7` 通过（6407 文件 0 hits，二进制跳过有日志）。

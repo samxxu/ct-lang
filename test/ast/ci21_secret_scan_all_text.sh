@@ -47,8 +47,8 @@ git init -q . && git config user.email a@b && git config user.name a
 python3 - "$big/huge.txt" <<'PY'
 import sys
 with open(sys.argv[1], "w") as f:
+    f.write("ghp_" + "A" * 36 + "\n")
     f.write("x" * (3 * 1024 * 1024))
-    f.write("\nghp_" + "A" * 36 + "\n")
 PY
 git add -A && git commit -qm x
 cd "$root" || exit 1

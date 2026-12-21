@@ -17,7 +17,12 @@ PATTERNS = [
     ("openai-key", re.compile(r"sk-[A-Za-z0-9]{20,}")),
     ("google-api-key", re.compile(r"AIza[0-9A-Za-z_-]{35}")),
 ]
-TEXT = (".md", ".txt", ".sh", ".py", ".c", ".h", ".ct", ".yml", ".yaml", ".json", ".toml", ".tpl", ".cfg", ".ini")
+# CI-21: every tracked file is a candidate; the extension list is gone, so
+# `.env`, `.pem`, `.key`, `ct.pkg` and extension-less files are scanned too.
+BINARY = (".png", ".jpg", ".jpeg", ".gif", ".pdf", ".gz", ".tgz", ".zip",
+          ".o", ".a", ".so", ".dylib", ".bin", ".woff", ".woff2", ".ico")
+MAX_TEXT = 2 * 1024 * 1024
+SNIFF = 8 * 1024
 
 
 def tracked(root):
@@ -58,18 +63,38 @@ def main():
     else:
         files = tracked(root)
     hits = 0
+    skipped_binary = 0
+    oversized = 0
     for path in files:
-        if directory is None and path.endswith((".png", ".jpg", ".gif", ".pdf", ".gz", ".zip", ".o", ".a")):
-            continue
-        if directory is None and not path.endswith(TEXT):
+        low = path.lower()
+        if low.endswith(BINARY):
+            skipped_binary += 1
+            if not quiet:
+                print(f"g7: skip binary: {os.path.relpath(path, root)}", file=sys.stderr)
             continue
         try:
-            if os.path.getsize(path) > 2 * 1024 * 1024:
-                continue
-            text = open(path, encoding="utf-8", errors="ignore").read()
+            size = os.path.getsize(path)
         except OSError:
             continue
         rel = os.path.relpath(path, root)
+        big = size > MAX_TEXT
+        try:
+            with open(path, "rb") as f:
+                chunk = f.read(MAX_TEXT if big else size)
+        except OSError:
+            continue
+        if b"\0" in chunk[:SNIFF]:
+            skipped_binary += 1
+            if not quiet:
+                print(f"g7: skip binary (NUL): {rel}", file=sys.stderr)
+            continue
+        text = chunk.decode("utf-8", "ignore")
+        if big:
+            # CI-21: a large text file is never silently dropped; it is scanned
+            # over its first MAX_TEXT bytes and reported.
+            oversized += 1
+            print(f"g7: warn: {rel} is larger than {MAX_TEXT} bytes; "
+                  f"scanned the first {MAX_TEXT}", file=sys.stderr)
         for name, pat in PATTERNS:
             for m in pat.finditer(text):
                 line = text.count("\n", 0, m.start()) + 1
