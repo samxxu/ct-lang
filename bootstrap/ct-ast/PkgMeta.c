@@ -340,6 +340,7 @@ struct emit_EmitBind;
 struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
+struct semantics_MemoryScanNs;
 struct build_UnitGraph;
 struct build_UnitGraphNsRec;
 struct build_BuiltinLayerNs;

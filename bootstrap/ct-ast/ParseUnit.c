@@ -355,6 +355,7 @@ struct emit_EmitBind;
 struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
+struct semantics_MemoryScanNs;
 struct build_UnitGraph;
 struct build_UnitGraphNsRec;
 struct build_BuiltinLayerNs;
@@ -994,8 +995,8 @@ int ct_grammar_PuUnit_dep_exports(struct program_Program * prog, int u) {
                 struct symbols_Adt * adts;
                 int nadts;
                 int adi;
-                struct symbols_AdtTable * _ct_tmp308 = ct_symbols_Symbols_adt(grammar_g_pe_sym);
-                adts = _ct_tmp308->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp308->regs->adt, (&nadts));
+                struct symbols_AdtTable * _ct_tmp309 = ct_symbols_Symbols_adt(grammar_g_pe_sym);
+                adts = _ct_tmp309->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp309->regs->adt, (&nadts));
                 adi = ((int)((*ct_ast_Arena_node(grammar_g_pe_arena, gn)).num) - 1);
                 struct symbols_BareTable * w11_bares_19 = ct_symbols_Symbols_bares(grammar_g_pe_sym);
                 struct symbols_CNameTable * w11_cnames_196 = ct_symbols_Symbols_cnames(grammar_g_pe_sym);
@@ -1154,10 +1155,10 @@ int ct_grammar_PuUnit_parse_unit(const char * path, const struct grammar_ParseUn
     un = (&out_program->unit_table.units[opts->unit]);
     un->atomic_used = 0;
     un->node_start = ct_ast_Arena_nnode(grammar_g_pe_arena);
-    struct ast_CallTemps * _ct_tmp309 = ct_grammar_ct_parser_calltemps();
-    oc0 = ct_ast_CallTemps_noutconv(_ct_tmp309);
     struct ast_CallTemps * _ct_tmp310 = ct_grammar_ct_parser_calltemps();
-    at0 = ct_ast_CallTemps_nargtemp(_ct_tmp310);
+    oc0 = ct_ast_CallTemps_noutconv(_ct_tmp310);
+    struct ast_CallTemps * _ct_tmp311 = ct_grammar_ct_parser_calltemps();
+    at0 = ct_ast_CallTemps_nargtemp(_ct_tmp311);
     ct_grammar_ParseSupport_ps_set_builtin_map_used(grammar_g_pe_sup, 0);
     ct_grammar_ParseSupport_ps_set_has_stmt_expr(grammar_g_pe_sup, 0);
     ct_grammar_ParseSupport_ps_set_has_agginit(grammar_g_pe_sup, 0);
@@ -1172,10 +1173,10 @@ int ct_grammar_PuUnit_parse_unit(const char * path, const struct grammar_ParseUn
     un->builtin_map_used = ct_grammar_ParseSupport_ps_builtin_map_used(grammar_g_pe_sup);
     un->has_stmt_expr = ct_grammar_ParseSupport_ps_has_stmt_expr(grammar_g_pe_sup);
     un->has_agginit = ct_grammar_ParseSupport_ps_has_agginit(grammar_g_pe_sup);
-    struct ast_CallTemps * _ct_tmp311 = ct_grammar_ct_parser_calltemps();
-    un->has_outconv = ((ct_ast_CallTemps_noutconv(_ct_tmp311) > oc0) ? 1 : 0);
     struct ast_CallTemps * _ct_tmp312 = ct_grammar_ct_parser_calltemps();
-    un->has_argtemp = ((ct_ast_CallTemps_nargtemp(_ct_tmp312) > at0) ? 1 : 0);
+    un->has_outconv = ((ct_ast_CallTemps_noutconv(_ct_tmp312) > oc0) ? 1 : 0);
+    struct ast_CallTemps * _ct_tmp313 = ct_grammar_ct_parser_calltemps();
+    un->has_argtemp = ((ct_ast_CallTemps_nargtemp(_ct_tmp313) > at0) ? 1 : 0);
     for (nn = un->node_start; nn < ct_ast_Arena_nnode(grammar_g_pe_arena); nn++)     {
         if (((((*ct_ast_Arena_node(grammar_g_pe_arena, nn)).kind == N_STRUCT) && ((*ct_ast_Arena_node(grammar_g_pe_arena, nn)).aux != 0)) && ((!(*ct_ast_Arena_node(grammar_g_pe_arena, nn)).text) || (!(*ct_ast_Arena_node(grammar_g_pe_arena, nn)).text[0]))))         {
             un->has_anon_typedef = 1;
@@ -1245,8 +1246,8 @@ void ct_grammar_PuUnit_set_builtin_tmpl_hi(int hi) {
 int ct_grammar_PuUnit_builtin_tmpl_hi() {
     int n;
     ct_grammar_PuCfg_init();
-    struct symbols_AdtTable * _ct_tmp313 = ct_symbols_Symbols_adt(grammar_g_pe_sym);
-    _ct_tmp313->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp313->regs->tmpl, (&n));
+    struct symbols_AdtTable * _ct_tmp314 = ct_symbols_Symbols_adt(grammar_g_pe_sym);
+    _ct_tmp314->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp314->regs->tmpl, (&n));
     return n;
 }
 

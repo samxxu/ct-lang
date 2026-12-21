@@ -357,6 +357,7 @@ struct emit_EmitBind;
 struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
+struct semantics_MemoryScanNs;
 struct build_UnitGraph;
 struct build_UnitGraphNsRec;
 struct build_BuiltinLayerNs;
@@ -941,8 +942,8 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp314 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp314->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp314->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp315 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp315->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp315->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;

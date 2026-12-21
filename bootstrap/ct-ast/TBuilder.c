@@ -583,6 +583,7 @@ struct emit_EmitBind;
 struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
+struct semantics_MemoryScanNs;
 struct build_UnitGraph;
 struct build_UnitGraphNsRec;
 struct build_BuiltinLayerNs;
@@ -3431,8 +3432,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_instances(voi
             return (-1);
         }
     }
-    struct symbols_AdtTable * _ct_tmp315 = ct_symbols_Symbols_adt(st->ctx->sym);
-    sins = _ct_tmp315->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp315->regs->inst, (&nins));
+    struct symbols_AdtTable * _ct_tmp316 = ct_symbols_Symbols_adt(st->ctx->sym);
+    sins = _ct_tmp316->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp316->regs->inst, (&nins));
     for (i = 0; i < nins; i++)     {
         tmpl = st->__tir_tbstateops_vptr->find_decl(st, TD_STRUCT, sins[i].tmpl);
         if (tmpl <= 0)         {
@@ -3558,8 +3559,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_adts(v
     int j;
     int arow;
     int vrow;
-    struct symbols_AdtTable * _ct_tmp316 = ct_symbols_Symbols_adt(st->ctx->sym);
-    adts = _ct_tmp316->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp316->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp317 = ct_symbols_Symbols_adt(st->ctx->sym);
+    adts = _ct_tmp317->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp317->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (((!adts[i].name) || (!adts[i].name[0])))         {
             continue;
@@ -3788,10 +3789,10 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_enum_decl
         int nad;
         int v;
         struct symbols_Adt * adts;
-        struct symbols_AdtTable * _ct_tmp317 = ct_symbols_Symbols_adt(st->ctx->sym);
-        adts = _ct_tmp317->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp317->regs->adt, (&nad));
         struct symbols_AdtTable * _ct_tmp318 = ct_symbols_Symbols_adt(st->ctx->sym);
-        adi = _ct_tmp318->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp318->regs->adt, name);
+        adts = _ct_tmp318->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp318->regs->adt, (&nad));
+        struct symbols_AdtTable * _ct_tmp319 = ct_symbols_Symbols_adt(st->ctx->sym);
+        adi = _ct_tmp319->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp319->regs->adt, name);
         for (v = 0; ((adts && (adi >= 0)) && (v < adts[adi].nvariants)); v++)         {
             if (ct_tir_TModule_tmod_new_member(m, decl, adts[adi].variants[v].name, tyid, v, (*ct_ast_Arena_node(ar, n)).line) < 0)             {
                 return (-1);
