@@ -123,7 +123,7 @@ if "$ctast" build --emit-c "$fix/opaque.ct" -o "$work/opq" \
         >"$work/opq.log" 2>"$work/opq.err" \
    && [ -f "$work/opq/Counter.h" ] \
    && grep -qF 'struct priv_Counter;' "$work/opq/Counter.h" \
-   && grep -qF 'struct priv_Counter * ct_priv_Counter_get();' "$work/opq/Counter.h" \
+   && grep -qF 'struct priv_Counter * ct_priv_Counter_get(void);' "$work/opq/Counter.h" \
    && grep -qF 'int ct_priv_Counter_value(struct priv_Counter *);' "$work/opq/Counter.h" \
    && ! grep -qF 'struct priv_Counter {' "$work/opq/Counter.h"; then
     ok "opaque_proto (tag + pointer prototypes, no layout)"
