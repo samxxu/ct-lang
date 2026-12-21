@@ -1,0 +1,21 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "sh190-scratch-scope",
+  "environment": {"os": "macOS arm64", "date": "2026-12-22", "scope": "profile + trial"},
+  "evidence": [
+    {"id": "E-01", "command": "CT_SCRATCH_STATS=1 self-host emit", "output": "4096 bucket 1338000 of 1729375", "exit": 0, "reproduced": true},
+    {"id": "E-02", "command": "lldb image lookup on ra2", "output": "merge_source_to at AmalgamWriter.h.ct:1323", "exit": 0, "reproduced": true},
+    {"id": "E-03", "command": "stack-allocated merge_source_to, sh190_emit_rss.sh", "output": "1753 MB (baseline 1881 MB)", "exit": 1, "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "selfhost/ct-ast/source/Sh.h.ct", "line": 204},
+    {"file": "selfhost/ct-ast/build/AmalgamWriter.h.ct", "line": 1254}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "open", "note": "neither A single-point nor A-wide proven", "evidence": ["E-03"]},
+    {"id": "J-2", "result": "open", "note": "both must keep seed green", "evidence": ["E-01"]},
+    {"id": "J-3", "result": "open", "note": "emit must stay byte-identical", "evidence": ["E-02"]},
+    {"id": "J-4", "result": "A", "note": "mark/reset risks dangling pointers", "evidence": ["E-01"]},
+    {"id": "J-5", "result": "B", "note": "A is ~40 sites, B is 3 points", "evidence": ["E-03"]}
+  ]
+}
