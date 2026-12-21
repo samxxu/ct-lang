@@ -1,0 +1,21 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "sh161-abi-surface",
+  "environment": {"os": "macOS arm64", "date": "2026-12-22", "scope": "contract comparison + fixture"},
+  "evidence": [
+    {"id": "E-01", "command": "grep package-guide.md", "output": "nm -g surface superset of exports; only .abi.h is ABI", "exit": 0, "reproduced": true},
+    {"id": "E-02", "command": "sh161_lib_abi_surface.sh", "output": "5 passed, 0 failed (private-type clause skipped)", "exit": 0, "reproduced": true},
+    {"id": "E-03", "command": "grep D-038 2.5", "output": "lib build is full: all pub, all instances, no delete", "exit": 0, "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "docs/package-guide.md", "line": 254},
+    {"file": "docs/decisions/D-038.md", "line": 37}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "B", "note": "card's nm-equality contradicts signed contract", "evidence": ["E-01", "E-03"]},
+    {"id": "J-2", "result": "B", "note": "A would break p39 baselines", "evidence": ["E-02"]},
+    {"id": "J-3", "result": "open", "note": "self-containment gap remains under B", "evidence": ["E-02"]},
+    {"id": "J-4", "result": "A", "note": "C is small, A is contract-level", "evidence": ["E-02"]},
+    {"id": "J-5", "result": "A", "note": "A gives a mechanical definition but needs sign-off", "evidence": ["E-01"]}
+  ]
+}
