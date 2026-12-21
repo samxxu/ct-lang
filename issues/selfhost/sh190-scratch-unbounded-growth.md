@@ -116,3 +116,14 @@ DEV 只提供测量与原始输出，不自行改 `status` 与严重度。
 **验证**：`sh190_emit_rss.sh` 通过；`check-seed` 两轮逐字节；`g1`、`source_audit`（0 over baseline）、`libc-ratchet`、`dogfood_metrics`（栈数组使 C 风格 `fixed_buf`/`array_field` 上升，按 battle A 的"按设计变更域"重写基线）、p88（`emitted_after` 193619）、`check-all` 16 硬门禁通过。
 
 **遗留**：B 路线（scratch mark/reset）未启用；若后续再出现峰值回涨，按 battle 后半段独立开卡。
+
+## 验收第二条（2026-12-22）
+
+卡面第二条「大输入压力测试（合成 10× 自举语料）RSS 有界」已补：`test/ast/sh190_emit_rss_stress.sh`（`36113e206`）以 2,800 行单元素材测峰值。
+
+| 编译器 | 峰值 RSS |
+| --- | --- |
+| 修复前（`l65v`） | 93 MB |
+| 修复后（`s189b`） | 15 MB |
+
+两者均 ≤ 1024 MB 门槛，故该夹具是**回归保护**而非红证——如实记录，不声称它证明了本卡的修复效果（本卡的红证是 `sh190_emit_rss.sh`，1725→325 MB）。
