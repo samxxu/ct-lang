@@ -553,13 +553,24 @@ impl ModuleOps for Module {
         FILE *f;
         long sz;
         char *buf;
-
+        struct stat st;
+        /* SH-174: a directory, FIFO or device is not a source file. Opening a
+           FIFO would block before any diagnostic, and a directory makes
+           fseek/ftell fail in a way that used to surface as "short read". */
+        if (stat(path, &st) != 0)
+            return self->fail("cannot open the input file");
+        if (!S_ISREG(st.st_mode))
+            return self->fail("the input is not a regular file");
+        if (st.st_size < 0 || st.st_size > 2147483646L)
+            return self->fail("the input file is too large");
         f = fopen(path, "rb");
         if (!f) return self->fail("cannot open the input file");
-        fseek(f, 0, SEEK_END);
+        if (fseek(f, 0, SEEK_END) != 0) {
+            fclose(f);
+            return self->fail("cannot read the input file");
+        }
         sz = ftell(f);
-        fseek(f, 0, SEEK_SET);
-        if (sz < 0) {
+        if (sz < 0 || fseek(f, 0, SEEK_SET) != 0) {
             fclose(f);
             return self->fail("cannot read the input file");
         }

@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 import build::ModuleBoundary;
 
@@ -243,6 +244,13 @@ impl DriverOps for Driver {
            two modes disagreed. */
         if (self->m->opts.freestanding) return -1;
         head = -1;
+        /* SH-174: the layer pre-scan opens the input before `read_file`; a
+           FIFO would block here with no diagnostic, so a non-regular input is
+           refused at this first touch. */
+        {
+            struct stat ist;
+            if (stat(in, &ist) != 0 || !S_ISREG(ist.st_mode)) return -1;
+        }
         {
             FILE *fi = fopen(in, "r");
             if (fi) {
