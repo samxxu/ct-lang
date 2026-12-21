@@ -35,3 +35,11 @@
 - `.shim.h`/`Shadow.ct` 负例红；
 - 正常代码不误报；
 - `free_fn_check`/`type_level_check` selftest 更新。
+
+## 处置（DEV，2026-12-20）
+
+- `p85_inventory.scan` 纳入 `selfhost/ct-ast` 下全部 `.ct`（含非 main 的 Shadow 类文件；main 不重复）；函数头解析支持泛型 `<T>` 与 `Vec<int>`/`Result<...>` 返回类型；函数指针参数识别已在 SH-224 前置修复保留。
+- `.shim.h`/`.shim.c` 内的函数定义由 `p85_inventory.shim_function_defs` 显式扫描，`free_fn_check` 与 `type_level_check` 均报告为越界；`free_fn_check --write-baseline` 遇到 shim 定义拒绝写 baseline。
+- 新增 `.ct` 扫描后补标 `Intern.h.ct` 的 `ct_intern_grow`/`ct_intern_put`（`ct-free: pure`）。
+- 红证：`test/ast/sh160_scanner_blind_spots.sh`（`baseline: 4c400bb0f`；泛型/Vec/额外 .ct/.shim 漏检）。
+- 绿灯：该探针通过；`free_fn_check --selftest` 9 负例/2 正例、`type_level_check --selftest` 16 夹具通过；`g1` 通过。

@@ -157,7 +157,23 @@ def find_functions(src, code, pairs):
                     break
         if lp is None:
             continue
-        m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", header[:lp])
+        head = header[:lp].rstrip()
+        # GH: generic functions carry `<T>` between the name and the outer
+        # parameter list (`pub int generic<T>(T x)`).
+        if head.endswith(">"):
+            d = 0
+            j = len(head) - 1
+            while j >= 0:
+                if head[j] == ">":
+                    d += 1
+                elif head[j] == "<":
+                    d -= 1
+                    if d == 0:
+                        break
+                j -= 1
+            if d == 0 and j > 0:
+                head = head[:j].rstrip()
+        m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", head)
         if not m:
             continue
         name = m.group(1)
@@ -166,8 +182,8 @@ def find_functions(src, code, pairs):
         # a declaration puts a type word before the name (`int f(`, `char *f(`);
         # a call used as a condition (`if (strcmp(a, b) > 0) {`) or one that
         # follows a `for` head has `(`, `::` or an operator before it instead.
-        pre = header[:m.start()].rstrip().rstrip("*").rstrip()
-        if not pre or not re.search(r"[A-Za-z0-9_]$", pre):
+        pre = head[:m.start()].rstrip().rstrip("*").rstrip()
+        if not pre or not re.search(r"[A-Za-z0-9_>]$", pre):
             continue
         owner = None
         trait = None
@@ -238,6 +254,28 @@ def sha(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def shim_function_defs(root):
+    """Function definitions hidden in `.shim.h` / `.shim.c` under the tree."""
+    base = os.path.join(root, CT_AST)
+    out = []
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames.sort()
+        for name in sorted(filenames):
+            if not name.endswith((".shim.h", ".shim.c")):
+                continue
+            path = os.path.join(dirpath, name)
+            src = open(path, "r", encoding="utf-8").read()
+            code = blank(src)
+            pairs = match_braces(code)
+            for fn in find_functions(src, code, pairs):
+                out.append({
+                    "path": os.path.relpath(path, root),
+                    "line": fn["line"],
+                    "name": fn["name"],
+                })
+    return out
+
+
 def parse_unit(root, path):
     full = os.path.join(root, path)
     with open(full, encoding="utf-8") as fh:
@@ -285,7 +323,7 @@ def scan(root):
     for dirpath, dirnames, filenames in os.walk(base):
         dirnames.sort()
         for name in sorted(filenames):
-            if not name.endswith((".h.ct", ".type.ct", ".trait.ct", ".m.ct")):
+            if not name.endswith((".h.ct", ".type.ct", ".trait.ct", ".m.ct", ".ct")):
                 continue
             rel = os.path.relpath(os.path.join(dirpath, name),
                                   os.path.join(root, CT_AST))
@@ -294,7 +332,8 @@ def scan(root):
     # the entry is not a `.h.ct` unit (it declares no type of its own), but it
     # is part of the program and its imports close the product set
     out = [parse_unit(root, os.path.join(CT_AST, "main.ct"))]
-    out.extend(parse_unit(root, os.path.join(CT_AST, rel)) for rel in units)
+    out.extend(parse_unit(root, os.path.join(CT_AST, rel)) for rel in units
+               if rel != "main.ct")
     return out
 
 

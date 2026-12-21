@@ -123,6 +123,7 @@ impl InternNs {
    allocation leaves the old table intact and reports OOM. S8b D5: the partial
    `nset` / `nlen` blocks are released by one `errdefer`, and the ok payload is
    the new mask size so the caller can use `?` without a discarded-value cast. */
+/* ct-free: pure -- internal intern-table growth helper */
 static Result<int, int> ct_intern_grow(void)
 {
     int ncap, i;
@@ -162,6 +163,7 @@ static Result<int, int> ct_intern_grow(void)
    error `Result` without inserting, so a refused text is never visible to a
    later lookup. S8b D5: `grow()?` propagates the grow failure; the public
    entries keep the NULL contract below. */
+/* ct-free: pure -- internal intern-table insert helper */
 static Result<char *, int> ct_intern_put(const char *s, int len)
 {
     unsigned long h;

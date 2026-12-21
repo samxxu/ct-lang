@@ -579,7 +579,7 @@ static __attribute__((unused)) unsigned long ct_source_InternNs_hash(const char 
     return h;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:206 */
+/* selfhost/ct-ast/source/Intern.h.ct:208 */
 const char * ct_source_InternNs_intern(const char * s) {
     struct Result_char_p_int r = { 0 };
     if ((!s))     {
@@ -596,7 +596,7 @@ const char * ct_source_InternNs_intern(const char * s) {
     return _ct_retval8;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:215 */
+/* selfhost/ct-ast/source/Intern.h.ct:217 */
 const char * ct_source_InternNs_intern_len(const char * s, int len) {
     struct Result_char_p_int r = { 0 };
     r = ct_intern_put(s, len);
@@ -608,7 +608,7 @@ const char * ct_source_InternNs_intern_len(const char * s, int len) {
     return _ct_retval10;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:223 */
+/* selfhost/ct-ast/source/Intern.h.ct:225 */
 const char * ct_source_InternNs_join(const char * a, const char * b) {
     size_t la;
     size_t lb;
@@ -641,7 +641,7 @@ const char * ct_source_InternNs_join(const char * a, const char * b) {
     return v;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:272 */
+/* selfhost/ct-ast/source/Intern.h.ct:274 */
 void ct_source_InternNs_reset() {
     int i;
     if (source_g_iset)     {
@@ -694,7 +694,7 @@ const char * ct_source_ct_dir_cname_for(const char * type) {
     }
     return (const char *)(0);
 }
-/* selfhost/ct-ast/source/Intern.h.ct:126 */
+/* selfhost/ct-ast/source/Intern.h.ct:127 */
 static __attribute__((unused)) struct Result_int_int ct_intern_grow(void) {
     int ncap;
     int i;
@@ -735,7 +735,7 @@ static __attribute__((unused)) struct Result_int_int ct_intern_grow(void) {
     _ct_retval14 = ct_Result_int_int_retain(&_ct_retval14);
     return _ct_retval14;
 }
-/* selfhost/ct-ast/source/Intern.h.ct:165 */
+/* selfhost/ct-ast/source/Intern.h.ct:167 */
 static __attribute__((unused)) struct Result_char_p_int ct_intern_put(const char * s, int len) {
     unsigned long h;
     int idx;
@@ -797,7 +797,7 @@ if (!_ct_q17.ok) {
     _ct_retval20 = ct_Result_char_p_int_retain(&_ct_retval20);
     return _ct_retval20;
 }
-/* selfhost/ct-ast/source/Intern.h.ct:249 */
+/* selfhost/ct-ast/source/Intern.h.ct:251 */
 const char * ct_source_ct_internf(const char * fmt, ...) {
     va_list ap;
     int n;

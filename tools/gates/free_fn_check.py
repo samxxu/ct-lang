@@ -141,6 +141,9 @@ def check(root, baseline_path, ratchet):
     counts, sha = load_baseline(baseline_path)
     free, method_labels = scan_tree(root)
     violations = []
+    for fn in inv.shim_function_defs(root):
+        violations.append("%s:%d: shim function '%s' is outside the unit scan"
+                          % (fn["path"], fn["line"], fn["name"]))
     for path, line, name in method_labels:
         violations.append("%s:%d: ct-free tag on method '%s'; methods need no exception"
                           % (path, line, name))
@@ -192,6 +195,12 @@ def check(root, baseline_path, ratchet):
 
 
 def write_baseline(root, path):
+    shims = inv.shim_function_defs(root)
+    if shims:
+        print("free_fn_check: refusing baseline: shim function %s:%d:%s"
+              % (shims[0]["path"], shims[0]["line"], shims[0]["name"]),
+              file=sys.stderr)
+        return 1
     free, _ = scan_tree(root)
     old, _ = ({}, None)
     if os.path.exists(path):
@@ -302,6 +311,14 @@ def selftest():
         write_unit("Demo.h.ct", "int legacy(int x)\n{\n    return x;\n}\n")
         base(2)
         cases.append(("write-baseline shrink", run_write(), None))
+        # SH-160: generic functions and shim definitions are scanned too.
+        write_unit("Demo.h.ct", "pub int generic<T>(T x)\n{\n    return 0;\n}\n")
+        base(None)
+        cases.append(("generic free function", run(), "generic"))
+        with open(os.path.join(unitdir, "Shim.shim.h"), "w", encoding="utf-8") as f:
+            f.write("static int shim_fn(void) { return 0; }\n")
+        cases.append(("shim function definition", run(), "shim function"))
+        os.unlink(os.path.join(unitdir, "Shim.shim.h"))
         bad = 0
         for name, proc, needle in cases:
             text = (proc.stdout + proc.stderr)
@@ -317,7 +334,7 @@ def selftest():
                 bad += 1
         if bad:
             return 1
-        print("free_fn_check selftest: ok (7 negative(s) red, 2 positive green)")
+        print("free_fn_check selftest: ok (9 negative(s) red, 2 positive green)")
         return 0
     finally:
         import shutil

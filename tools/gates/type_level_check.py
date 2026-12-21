@@ -168,6 +168,19 @@ def parse_signature(header):
     if lp <= 0:
         return None
     pre = header[:lp].strip()
+    if pre.endswith(">"):
+        d = 0
+        j = len(pre) - 1
+        while j >= 0:
+            if pre[j] == ">":
+                d += 1
+            elif pre[j] == "<":
+                d -= 1
+                if d == 0:
+                    break
+            j -= 1
+        if d == 0 and j > 0:
+            pre = pre[:j].rstrip()
     m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", pre)
     if not m:
         return None
@@ -231,14 +244,28 @@ def scan_functions(root):
                         break
             if lp is None:
                 continue
-            m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", header[:lp])
+            head = header[:lp].rstrip()
+            if head.endswith(">"):
+                d2 = 0
+                j = len(head) - 1
+                while j >= 0:
+                    if head[j] == ">":
+                        d2 += 1
+                    elif head[j] == "<":
+                        d2 -= 1
+                        if d2 == 0:
+                            break
+                    j -= 1
+                if d2 == 0 and j > 0:
+                    head = head[:j].rstrip()
+            m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", head)
             if not m:
                 continue
             name = m.group(1)
             if name in inv.CTRL:
                 continue
-            pre = header[:m.start()].rstrip().rstrip("*").rstrip()
-            if not pre or not re.search(r"[A-Za-z0-9_]$", pre):
+            pre = head[:m.start()].rstrip().rstrip("*").rstrip()
+            if not pre or not re.search(r"[A-Za-z0-9_>]$", pre):
                 continue
             found += 1
             sig = parse_signature(header)
@@ -384,6 +411,9 @@ def check(root, baseline_path, exceptions_path):
     types, facts = stats(root, load_exceptions(exceptions_path))
     baseline, _ = load_baseline(baseline_path)
     violations = []
+    for fn in inv.shim_function_defs(root):
+        violations.append("%s:%d: shim function '%s' is outside the unit scan"
+                          % (fn["path"], fn["line"], fn["name"]))
     for key in sorted(baseline):
         if key not in types:
             violations.append("baseline row for unknown type %s/%s" % key)
@@ -566,6 +596,11 @@ def selftest():
         unit("Fake.h.ct", class_ok
              + "\npub struct Fake *fake_new(void) { return 0; }\n")
         cases.append(("free factory", run(), 1, "free factory"))
+
+        # 2b. SH-160: a generic free instance is still an instance.
+        unit("Fake.h.ct", class_ok
+             + "\npub int fake_touch<T>(struct Fake *self, T x) { return self->n; }\n")
+        cases.append(("generic free instance", run(), 1, "free instance"))
 
         # 3. pure disguise: the same free instance with a `ct-free: pure` tag.
         unit("Fake.h.ct", class_ok
