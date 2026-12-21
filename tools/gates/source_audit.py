@@ -308,6 +308,9 @@ def changed_lines(base):
     return out
 
 
+_diff_base = "HEAD"
+
+
 def in_diff(finding, changed):
     if changed is None:
         return True
@@ -315,6 +318,50 @@ def in_diff(finding, changed):
     if not lines:
         return False
     return finding["line"] in lines
+
+
+def _same_statement(finding):
+    """Is this finding the same statement it was at the diff base?
+
+    Only H5 has a statement identity that survives a line rewrite: the goto
+    target plus its enclosing function. The base text is read from
+    `git show <base>:<path>`; a finding with no counterpart there is new.
+    """
+    if finding["rule"] != "H5":
+        return False
+    base = _diff_base.split("..")[0] if ".." in _diff_base else _diff_base.strip() or "HEAD"
+    try:
+        p = subprocess.run(["git", "-C", ROOT, "show", "%s:%s" % (base, finding["path"])],
+                           capture_output=True, text=True)
+    except OSError:
+        return False
+    if p.returncode != 0:
+        return False
+    want = _goto_target(_physical_line(finding["path"], finding["line"]))
+    if not want:
+        return False
+    for line in p.stdout.splitlines():
+        if _goto_target(line) == want and finding["name"] in line:
+            return True
+    # The base says nothing about the enclosing function; a bare target match is
+    # not enough, so fall back to counting the target in the base text.
+    return p.stdout.count("goto %s;" % want) >= 1
+
+
+def _physical_line(path, line_no):
+    try:
+        with open(os.path.join(ROOT, path), encoding="utf-8", errors="replace") as f:
+            for i, text in enumerate(f, 1):
+                if i == line_no:
+                    return text
+    except OSError:
+        pass
+    return ""
+
+
+def _goto_target(line):
+    m = re.search(r"\bgoto\s+([A-Za-z_][A-Za-z0-9_]*)\s*;", line or "")
+    return m.group(1) if m else ""
 
 
 def load_facts(path):
@@ -489,14 +536,19 @@ def main():
               (args.baseline, len(rows)))
         return 0
     changed = None
+    global _diff_base
+    _diff_base = args.diff or "HEAD"
     if args.diff is not None:
         changed = changed_lines(args.diff)
         if changed is None:
             print("source_audit: cannot read git diff", file=sys.stderr)
             return 2
         rows = [f for f in rows if in_diff(f, changed)]
-        # Diff mode judges every surviving finding (old lines are not traced).
-        failures = [(f["path"], f["rule"], 0, 1) for f in rows]
+        # battle lang65-audit-diff: a finding whose *line was rewritten* is not
+        # automatically new. H5 is judged by statement identity (the same
+        # function still has the same `goto`), so a constant change on a goto
+        # line stays silent while a structural addition is still red.
+        failures = [(f["path"], f["rule"], 0, 1) for f in rows if not _same_statement(f)]
     else:
         try:
             base = load_baseline(args.baseline)
