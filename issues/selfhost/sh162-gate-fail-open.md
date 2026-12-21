@@ -30,3 +30,10 @@
 - 删 spec/改 block/删 golden/改版本负例全红；
 - 正常 check-docs/goldens 绿；
 - 不依赖宿主路径。
+
+## 处置（DEV，2026-12-21）
+
+- `tools/gates/spec_pin.py`：master spec 与 in-repo 副本都缺失时由 `SKIP + rc=0` 改为 `FAIL + rc=1`（校验无源即红）。
+- `tools/check.sh g0`：`sync-agents.sh` 不可用时不再只 warn；要求 in-repo 副本存在且 spec block 体非空，否则失败；可用时仍走外部校验。
+- 红证：`test/ast/sh162_gate_fail_open.sh`（`baseline: 10afef957`；缺副本与缺源两项 SKIP/警告 rc=0）。
+- 绿灯：该夹具 5/5（缺 in-repo 副本红、篡改副本红、伪造版本红、无源红、in-repo 源绿）；`tools/check.sh g0/g9` 通过。

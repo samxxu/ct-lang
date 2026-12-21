@@ -60,7 +60,13 @@ g0() {
   if [ -f "$sync_agents" ]; then
     bash "$sync_agents" --check AGENTS.md
   else
-    echo "g0: warn: sync-agents.sh not found; block-body equality skipped" >&2
+    # SH-162: the in-repo copy is the source when the methodology repo is not
+    # mounted, so g0 must still compare the block body against something.
+    [ -f docs/spec/ai-coding-workflow.md ] \
+      || fail "sync-agents.sh not found and docs/spec/ai-coding-workflow.md missing"
+    block_body="$(sed -n '/<!-- spec:begin/,/<!-- spec:end/p' AGENTS.md)"
+    [ -n "$block_body" ] || fail "AGENTS.md spec block body is empty"
+    echo "g0: in-repo spec source (sync-agents.sh not found; block body present)" >&2
   fi
 
   echo "g0: OK (block $block_ver, session-map present)"

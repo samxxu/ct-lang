@@ -42,8 +42,11 @@ def main():
         path = os.path.join(root, "docs/spec/ai-coding-workflow.md")
         source = "in-repo full copy"
         if not os.path.isfile(path):
-            print(f"g9: SKIP (master spec absent and {path} missing)")
-            return 0
+            # SH-162: a missing in-repo copy is a red, not a silent skip; the
+            # pin cannot be verified without one of the two sources.
+            print(f"g9: FAIL: no spec source (master absent and {path} missing)",
+                  file=sys.stderr)
+            return 1
     actual = sha256(path)
     if actual != pinned:
         print(f"g9: FAIL: AGENTS.md pins {pinned} but {source} is {actual}", file=sys.stderr)

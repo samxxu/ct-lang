@@ -47,12 +47,21 @@ else
     ok "g9 fails on a mismatched pinned version"
 fi
 
-# 4. g0 must not pass silently when sync-agents is unavailable
+# 4. g0 must not pass silently when no spec source is available at all
 mk "$work/nosync"
+rm -f "$work/nosync/docs/spec/ai-coding-workflow.md"
 if ( cd "$work/nosync" && SYNC_AGENTS=/nonexistent bash tools/check.sh g0 ) >"$work/nosync.log" 2>&1; then
-    bad "g0 fails when the spec source is unavailable"
+    bad "g0 fails when no spec source is available"
 else
-    ok "g0 fails when the spec source is unavailable"
+    ok "g0 fails when no spec source is available"
+fi
+
+# 5. g0 still passes from the in-repo copy when sync-agents is unavailable
+mk "$work/repocopy"
+if ( cd "$work/repocopy" && SYNC_AGENTS=/nonexistent bash tools/check.sh g0 ) >"$work/repocopy.log" 2>&1; then
+    ok "g0 passes from the in-repo spec copy"
+else
+    bad "g0 passes from the in-repo spec copy" "$(tail -n 2 "$work/repocopy.log" | tr '\n' ' ')"
 fi
 
 echo "sh162: $pass passed, $fail failed"
