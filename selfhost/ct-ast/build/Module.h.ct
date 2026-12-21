@@ -1660,18 +1660,21 @@ impl ModulePathOps for ModulePaths {
         char *root;
 
         if (mm->opts.c_boundary >= 0) return mm->opts.c_boundary;
+        /* SH-163: the package manifest is the most specific statement about a
+           unit inside that package, so an explicit `c-boundary = strict` wins
+           over CT_C_BOUNDARY. A manifest without the key keeps the old
+           behavior (S9 flipped the old allow window; `ct migrate` writes the
+           key for an old package). */
+        if (g_mslices.paths->pkgroot_for(mm->program.imports.incdirs, mm->program.imports.ninc, path, &root)) {
+            r = ModuleBoundaryNs::c_manifest_boundary(root);
+            if (r >= 0) return r;
+        }
+        /* No manifest opinion (or no package root): the environment is the
+           operator's explicit statement and is honored. */
         {
             const char *e = getenv("CT_C_BOUNDARY");
             if (e != 0 && strcmp(e, "allow") == 0) return 0;
             if (e != 0 && strcmp(e, "strict") == 0) return 1;
-        }
-        /* A package manifest is the most specific statement about a unit that
-           lives inside that package: its `c-boundary` key wins over the
-           default. A manifest without the key is strict (S9 flipped the old
-           allow window; `ct migrate` writes the key for an old package). */
-        if (g_mslices.paths->pkgroot_for(mm->program.imports.incdirs, mm->program.imports.ninc, path, &root)) {
-            r = ModuleBoundaryNs::c_manifest_boundary(root);
-            return r >= 0 ? r : 1;
         }
         return 1;
     }

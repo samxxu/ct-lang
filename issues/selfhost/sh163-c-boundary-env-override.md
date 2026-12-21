@@ -31,3 +31,10 @@
 
 - `CT_CORE_DIR` 可替换 core shim 并注入 constructor；
 - `test/c-boundary-wrap.sh` 可把单文件 allow 扩大为进程级。
+
+## 处置（DEV，2026-12-21）
+
+- 优先级改为「显式 `--c-boundary` → 包 manifest `c-boundary` 显式值 → `CT_C_BOUNDARY` → 默认 strict」：`Module::c_boundary_for` 先查 manifest，只有在包无显式键时才读环境变量。
+- `pkgroot_for` 已按项目边界（`-I` 根 / core / cwd）停止，父包 `allow` 不会外溢到独立子目录（夹具覆盖）。
+- 红证：`test/ast/sh163_c_boundary_env.sh`（`baseline: 6bbc55480`；首项 manifest strict 被 env 削弱为失败）。
+- 绿灯：夹具 3/3；`check-seed` 两轮逐字节；`g1`、`p88`（`emitted_after` 重 pin 193355）、`check-all` 16 硬门禁通过。
