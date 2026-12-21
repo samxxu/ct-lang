@@ -11,7 +11,7 @@ fi
 out=$(podman run --rm -v "$root:/src:ro" -w /src gcc:12 sh -c '
 n=0
 for f in $(ls bootstrap/ct-ast/*.c); do
-  c=$(gcc -std=c99 -O2 -Wall -Wextra -I bootstrap/ct-ast -I lib/core -c "$f" -o /tmp/o.o 2>&1 | grep -c "warning:")
+  c=$(gcc -std=c99 -D_DEFAULT_SOURCE -O2 -Wall -Wextra -I bootstrap/ct-ast -I lib/core -c "$f" -o /tmp/o.o 2>&1 | grep -c "warning:")
   if [ "$c" -gt 0 ]; then
     n=$((n+c))
     echo "WARN $f $c"
