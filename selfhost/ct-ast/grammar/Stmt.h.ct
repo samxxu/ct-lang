@@ -3882,8 +3882,32 @@ impl StmtDeclNodeOps for Stmt {
                 if (!is_slice) stars = base_stars;
                 first_decl = 0;
             }
-            for (si = 0; si < stars; si++) {
-                typebuf = source::ct_internf("%s *", typebuf);
+            /* SH-172: build the star suffix once. Interning `"%s *"` per star
+               copied the whole spelling again at every level, so
+               `int ****...*p` cost O(N^2) memory. One builder pass appends
+               `" *"` per star; the trailing star keeps the old spelling (no
+               space after the last one). */
+            if (stars > 0) {
+                char *suff;
+                int sc;
+                int k;
+                suff = 0;
+                sc = 0;
+                (void)si;
+                if (source::TextNs::init(&suff, &sc, tl + stars * 2 + 2) != 0)
+                    return self->wire.sup->ps_fail( "out of memory");
+                if (source::TextNs::cat(&suff, &sc, typebuf) != 0) {
+                    source::TextNs::release(&suff, &sc);
+                    return self->wire.sup->ps_fail( "out of memory");
+                }
+                for (k = 0; k < stars; k++) {
+                    if (source::TextNs::cat(&suff, &sc, " *") != 0) {
+                        source::TextNs::release(&suff, &sc);
+                        return self->wire.sup->ps_fail( "out of memory");
+                    }
+                }
+                typebuf = source::InternNs::intern(suff);
+                source::TextNs::release(&suff, &sc);
                 if (!typebuf) return self->wire.sup->ps_fail( "out of memory");
             }
             if (self->wire.stream.peek() != T_ID) return self->wire.sup->ps_fail( "expected a variable name");
