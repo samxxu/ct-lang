@@ -51,6 +51,16 @@ else
     bad "doubling the chain stays near-linear" "${big}ms > ${limit}ms (base ${small}ms)"
 fi
 
+# battle sh171-chain-fix (verdict: iterate first, depth limit as fallback):
+# an over-limit chain must be refused with a diagnostic instead of costing
+# super-linear time, so "fast because it gave up" is a valid, checked answer.
+if grep -qE 'member chain is too long|too deep' "$work/big.log"; then
+    ok "the 1200-link chain is refused with a clear diagnostic"
+else
+    bad "the 1200-link chain is refused with a clear diagnostic" \
+        "$(head -n 1 "$work/big.log")"
+fi
+
 # An absolute budget for the adversarial input keeps the gate meaningful when
 # the machine is slow but the growth is not quadratic.
 if [ "$big" -le 8000 ]; then

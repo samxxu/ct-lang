@@ -797,6 +797,22 @@ impl TypeInferRec for TypeInferHost {
             const char *rt = "";
             const char *sname;
             int is_ptr, si, fi;
+            /* SH-171 (battle sh171-chain-fix, fallback D): the prefix is
+               re-derived at every level, so a very long `a->b->c...` chain is
+               quadratic. 128 levels is far beyond real code; past it the chain
+               is refused with a diagnostic instead of hanging the compiler. */
+            {
+                int hops = 0, at = n;
+                while (at >= 0 && hops <= 128
+                       && ((*self->ty->arena->node(at)).kind == N_MEMBER
+                           || (*self->ty->arena->node(at)).kind == N_ARROW)) {
+                    at = (*self->ty->arena->node(at)).a;
+                    hops++;
+                }
+                if (hops > 128)
+                    return TypeCheck::tc_fail(self->ty,
+                        "member chain is too long (limit 128); split it into intermediate locals");
+            }
             if (self->tc_expr_type_text((*self->ty->arena->node(n)).a, &rt) != 0) return -1;
             is_ptr = ((*self->ty->arena->node(n)).kind == N_ARROW);
             if (!TypeInferIface::tc_concrete_struct_text(self->ty, rt, &sname, &is_ptr)) return -1;

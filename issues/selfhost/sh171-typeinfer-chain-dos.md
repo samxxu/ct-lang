@@ -29,3 +29,12 @@
 - 输出语义不变；
 - 无新增泄漏；
 - benchmark 进 ALG-3。
+
+## 处置（DEV，2026-12-21）
+
+- 复现：`q->p` 600 层 3.3s、1200 层 19.7s（超线性）；采样热点 `TypeInfer.tc_expr_type_text` → `tc_expr_member_or_arrow`，每层 `malloc(TEXT_LIMIT)` 且从根重算。
+- 尝试：按节点 memo 使夹具降到 35ms，但**自举失败**（`Symbols.type.ct:1724 cannot infer the receiver type for a type-host map`），已回退（battle `sh171-chain-fix` 明令禁止该路线）。
+- 采用 battle 裁决的兜底 D：`tc_expr_member_or_arrow` 对超过 **128 层**的成员链报 `member chain is too long (limit 128); split it into intermediate locals`，把 DoS 变成可诊断的拒绝。
+- 红证：`test/ast/sh171_chain_type_cost.sh`（`baseline: 8db07967f`；1200 链节 19.7s）。
+- 绿灯：夹具 3/3（1200 层带诊断拒绝、600/1200 近似线性、1200 层 8s 内）；`check-seed` 两轮逐字节（自举不受影响）；`g1`、`type_cap_report --check`、p88（`emitted_after` 193433）、`check-all` 16 硬门禁通过。
+- 未做：真正的线性化（迭代式前缀求值）仍为性能债，需另立卡。
