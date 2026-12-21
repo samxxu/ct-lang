@@ -1955,7 +1955,7 @@ const char * ct_grammar_Expr_ctype_slice_range(struct grammar_Expr *self, int n,
 }
 
 /* selfhost/ct-ast/grammar/ExprStaticType.type.ct:450 */
-struct grammar_ExprStaticTypeHost * ct_grammar_ExprStaticTypeNs_host() {
+struct grammar_ExprStaticTypeHost * ct_grammar_ExprStaticTypeNs_host(void) {
     return (&grammar_g_expr_static_type);
 }
 

@@ -789,7 +789,7 @@ const struct build_CacheOps_vtbl ct_build_Cache_build_CacheOps_vtable = {
 };
 
 /* selfhost/ct-ast/build/Cache.type.ct:274 */
-struct build_Cache * ct_build_Cache_get() {
+struct build_Cache * ct_build_Cache_get(void) {
     return (&build_g_cache);
 }
 

@@ -4783,7 +4783,7 @@ int ct_symbols_SymRows_rows_ensure(void * * rows, int * cap, int need, int size,
 }
 
 /* selfhost/ct-ast/symbols/Symbols.type.ct:1493 */
-struct symbols_Symbols * ct_symbols_Symbols_new() {
+struct symbols_Symbols * ct_symbols_Symbols_new(void) {
     struct symbols_Symbols * p = (struct symbols_Symbols *)(calloc(1, sizeof((*p))));
     if ((!p))     {
         return 0;

@@ -616,7 +616,7 @@ const struct semantics_ct_TypeInitRewriteOps_vtbl ct_semantics_TypeInitRewriteNs
 };
 
 /* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:49 */
-struct semantics_TypeInitRewriteNs * ct_semantics_TypeInitRewriteNs_get() {
+struct semantics_TypeInitRewriteNs * ct_semantics_TypeInitRewriteNs_get(void) {
     return (&semantics_g_ct_TypeInitRewriteNs);
 }
 

@@ -567,7 +567,7 @@ static const char * const build_g_layer_files[9] = {
     "CharStr.m.ct"
 };
 /* selfhost/ct-ast/build/BuiltinLayer.type.ct:54 */
-int ct_build_BuiltinLayerNs_builtin_layer_slot_count() {
+int ct_build_BuiltinLayerNs_builtin_layer_slot_count(void) {
     return 9;
 }
 

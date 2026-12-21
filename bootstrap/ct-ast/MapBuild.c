@@ -1989,7 +1989,7 @@ int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const cha
 }
 
 /* selfhost/ct-ast/grammar/MapBuild.h.ct:1222 */
-struct grammar_MapBuild * ct_grammar_MapBuild_get() {
+struct grammar_MapBuild * ct_grammar_MapBuild_get(void) {
     return (&grammar_g_mapbuild);
 }
 

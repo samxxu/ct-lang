@@ -638,12 +638,12 @@ int ct_lir_LverNs2_ct_lir_verify(struct lir_LverNs2 *, struct lir_LModule * l);
 static struct lir_LverNs1 lir_g_lver1_state;
 static struct lir_LverNs2 lir_g_lver2_view;
 /* selfhost/ct-ast/lir/LirExpect.type.ct:50 */
-struct lir_LverNs1 * ct_lir_LverNs1_get() {
+struct lir_LverNs1 * ct_lir_LverNs1_get(void) {
     return (&lir_g_lver1_state);
 }
 
 /* selfhost/ct-ast/lir/LirExpect.type.ct:57 */
-struct lir_LverNs2 * ct_lir_LverNs2_get() {
+struct lir_LverNs2 * ct_lir_LverNs2_get(void) {
     lir_g_lver2_view.owner = ct_lir_LverNs1_get();
     return (&lir_g_lver2_view);
 }

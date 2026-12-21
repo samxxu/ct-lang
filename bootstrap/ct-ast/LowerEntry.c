@@ -575,31 +575,31 @@ int ct_lir_LwEntryNs1_ct_lower_entry_build_unit(void * up, int mod_unit, int tmp
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.type.ct:56 */
-void ct_lir_LwEntryNs1_ct_lower_entry_default_build() {
+void ct_lir_LwEntryNs1_ct_lower_entry_default_build(void) {
     struct lir_LwHostNs1 * lw1 = ct_lir_LwHostNs1_get();
     ct_lir_LwHostNs1_ct_lir_default_build(lw1);
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.type.ct:64 */
-void ct_lir_LwEntryNs1_ct_lower_entry_disable_bodies() {
+void ct_lir_LwEntryNs1_ct_lower_entry_disable_bodies(void) {
     struct lir_LwHostNs1 * lw1 = ct_lir_LwHostNs1_get();
     ct_lir_LwHostNs1_ct_lir_disable_bodies(lw1);
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.type.ct:72 */
-int ct_lir_LwEntryNs1_ct_lower_entry_emit_on() {
+int ct_lir_LwEntryNs1_ct_lower_entry_emit_on(void) {
     struct lir_LwHostNs2 * lw2 = ct_lir_LwHostNs2_get();
     return ct_lir_LwHostNs2_ct_lir_emit_on(lw2);
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.type.ct:80 */
-int ct_lir_LwEntryNs1_ct_lower_entry_on() {
+int ct_lir_LwEntryNs1_ct_lower_entry_on(void) {
     struct lir_LwHostNs1 * lw1 = ct_lir_LwHostNs1_get();
     return ct_lir_LwHostNs1_ct_lir_on(lw1);
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.type.ct:88 */
-void ct_lir_LwEntryNs1_ct_lower_entry_plan_reset() {
+void ct_lir_LwEntryNs1_ct_lower_entry_plan_reset(void) {
     struct lir_LModulePlan * plan = ct_lir_LModule_plan();
     plan->__lir_lmoduleplanops_vptr->shell_reset(plan);
     ct_lir_LModule_lmod_spell_reset();
@@ -624,7 +624,7 @@ void ct_lir_LwEntryNs1_ct_lower_entry_plan_set_live(int * live, int n) {
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.type.ct:125 */
-void ct_lir_LwEntryNs1_ct_lower_entry_report_printed() {
+void ct_lir_LwEntryNs1_ct_lower_entry_report_printed(void) {
     struct lir_LwHostNs1 * lw1 = ct_lir_LwHostNs1_get();
     ct_lir_LwHostNs1_ct_lir_report_printed(lw1);
 }
@@ -641,7 +641,7 @@ int ct_lir_LwEntryNs1_ct_lower_entry_tgraph_builtin_live(void * units, int nunit
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.type.ct:150 */
-int ct_lir_LwEntryNs2_ct_lower_entry_tir_shadow_on() {
+int ct_lir_LwEntryNs2_ct_lower_entry_tir_shadow_on(void) {
     return ct_tir_TirEntry_ct_tir_shadow_on();
 }
 
@@ -652,7 +652,7 @@ int ct_lir_LwEntryNs2_ct_lower_entry_tir_shadow_unit(void * up, int mod_unit, vo
 }
 
 /* selfhost/ct-ast/lir/LowerEntry.type.ct:165 */
-int ct_lir_LwEntryNs2_ct_lower_entry_verifier_errors() {
+int ct_lir_LwEntryNs2_ct_lower_entry_verifier_errors(void) {
     return ct_tir_Verifier_error_count();
 }
 

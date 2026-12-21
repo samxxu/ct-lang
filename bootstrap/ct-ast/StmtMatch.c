@@ -2542,7 +2542,7 @@ int ct_grammar_MatchArmNs_pat_cond_bind_ok(struct symbols_Symbols * sym, const c
 }
 
 /* selfhost/ct-ast/grammar/StmtMatch.type.ct:583 */
-struct grammar_StmtMatchHost * ct_grammar_StmtMatchNs_host() {
+struct grammar_StmtMatchHost * ct_grammar_StmtMatchNs_host(void) {
     return (&grammar_g_stmt_match);
 }
 

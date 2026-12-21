@@ -1367,7 +1367,7 @@ int ct_semantics_MemoryScanNs_mentions_live(struct semantics_Memory * self, int 
 }
 
 /* selfhost/ct-ast/semantics/Memory.type.ct:741 */
-struct semantics_Memory * ct_semantics_Memory_get() {
+struct semantics_Memory * ct_semantics_Memory_get(void) {
     return (&semantics_g_memory);
 }
 

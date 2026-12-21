@@ -586,7 +586,7 @@ void ct_build_EmitBoundaryCfg_bind(struct program_Program * prog, void * sym, vo
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.type.ct:62 */
-void ct_build_EmitBoundaryPlan_plan_reset() {
+void ct_build_EmitBoundaryPlan_plan_reset(void) {
     build_g_entry.__emit_entrywriterops_vptr->plan_reset(&build_g_entry);
 }
 
@@ -601,7 +601,7 @@ int ct_build_EmitBoundaryPlan_abi_source(const char * path) {
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.type.ct:90 */
-int ct_build_EmitBoundaryPlan_plan_abi() {
+int ct_build_EmitBoundaryPlan_plan_abi(void) {
     return build_g_entry.__emit_entrywriterops_vptr->plan_abi(&build_g_entry);
 }
 
@@ -661,17 +661,17 @@ int ct_build_EmitBoundaryRun_unit_header(int u) {
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.type.ct:200 */
-const char * ct_build_EmitBoundaryRun_last_error() {
+const char * ct_build_EmitBoundaryRun_last_error(void) {
     return build_g_entry.__emit_entrywriterops_vptr->last_error(&build_g_entry);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.type.ct:209 */
-int ct_build_EmitBoundaryRun_error_line() {
+int ct_build_EmitBoundaryRun_error_line(void) {
     return build_g_entry.__emit_entrywriterops_vptr->error_line(&build_g_entry);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.type.ct:218 */
-int ct_build_EmitBoundaryRun_error_col() {
+int ct_build_EmitBoundaryRun_error_col(void) {
     return build_g_entry.__emit_entrywriterops_vptr->error_col(&build_g_entry);
 }
 
@@ -691,7 +691,7 @@ void ct_build_EmitBoundaryCfg_bind_io_mask(int mask) {
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.type.ct:254 */
-void ct_build_EmitBoundaryCfg_clear_builtins() {
+void ct_build_EmitBoundaryCfg_clear_builtins(void) {
     build_g_entry.__emit_entrywriterops_vptr->clear_builtins(&build_g_entry);
 }
 
@@ -701,12 +701,12 @@ void ct_build_EmitBoundaryCfg_add_builtin(int u) {
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.type.ct:272 */
-int ct_build_EmitBoundaryCfg_no_write() {
+int ct_build_EmitBoundaryCfg_no_write(void) {
     return build_g_entry.__emit_entrywriterops_vptr->no_write(&build_g_entry);
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.type.ct:281 */
-int ct_build_EmitBoundaryCfg_ntmp() {
+int ct_build_EmitBoundaryCfg_ntmp(void) {
     return build_g_entry.__emit_entrywriterops_vptr->ntmp(&build_g_entry);
 }
 
@@ -716,7 +716,7 @@ void ct_build_EmitBoundaryCfg_set_user_trim(int on) {
 }
 
 /* selfhost/ct-ast/build/EmitBoundary.type.ct:299 */
-void ct_build_EmitBoundaryCfg_set_lir_body_hook() {
+void ct_build_EmitBoundaryCfg_set_lir_body_hook(void) {
     build_g_entry.__emit_entrywriterops_vptr->set_lir_body_hook(&build_g_entry);
 }
 

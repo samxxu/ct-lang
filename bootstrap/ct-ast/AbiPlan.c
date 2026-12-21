@@ -556,7 +556,7 @@ void ct_program_AbiPlanNs_abi_plan_free(void);
 static struct program_AbiMethod * program_g_abi_rows;
 static int program_g_abi_n;
 /* selfhost/ct-ast/program/AbiPlan.type.ct:66 */
-void ct_program_AbiPlanNs_abi_plan_reset() {
+void ct_program_AbiPlanNs_abi_plan_reset(void) {
     if ((!program_g_abi_rows))     {
         program_g_abi_rows = (struct program_AbiMethod *)(calloc(ABI_MAX_METHODS, sizeof(struct program_AbiMethod)));
         if ((!program_g_abi_rows))         {
@@ -621,7 +621,7 @@ int ct_program_AbiPlanNs_abi_plan_param(int row, int k, const char * type, const
 }
 
 /* selfhost/ct-ast/program/AbiPlan.type.ct:132 */
-int ct_program_AbiPlanNs_abi_plan_count() {
+int ct_program_AbiPlanNs_abi_plan_count(void) {
     return program_g_abi_n;
 }
 
@@ -634,7 +634,7 @@ struct program_AbiMethod * ct_program_AbiPlanNs_abi_plan_at(int i) {
 }
 
 /* selfhost/ct-ast/program/AbiPlan.type.ct:148 */
-void ct_program_AbiPlanNs_abi_plan_free() {
+void ct_program_AbiPlanNs_abi_plan_free(void) {
     int i;
     if (program_g_abi_rows)     {
         for (i = 0; i < program_g_abi_n; i++)         {

@@ -8299,7 +8299,7 @@ int ct_grammar_Expr_expr_dot_call_ahead(struct grammar_Expr *self) {
 }
 
 /* selfhost/ct-ast/grammar/Expr.h.ct:601 */
-struct grammar_Expr * ct_grammar_Expr_get() {
+struct grammar_Expr * ct_grammar_Expr_get(void) {
     return (&grammar_g_expr);
 }
 

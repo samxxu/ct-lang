@@ -627,7 +627,7 @@ int ct_build_UnitGraph_unitgraph_reaches(struct build_UnitGraph * g, int from, i
 }
 
 /* selfhost/ct-ast/build/UnitGraph.type.ct:91 */
-struct build_UnitGraphNsRec * ct_build_UnitGraphNsRec_get() {
+struct build_UnitGraphNsRec * ct_build_UnitGraphNsRec_get(void) {
     return (&build_g_ct_UnitGraphNsRec);
 }
 

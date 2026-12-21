@@ -1425,6 +1425,12 @@ impl DeclImplOps for DeclWriter {
                 if (!is_static) {
                     const char *rt = source::ct_dir_cname_for(tag);
                     fprintf(self->ctx->host->env.out, "struct %s *self", rt ? rt : tag);
+                } else if ((*self->ctx->host->env.arena->node(m)).a <= 0) {
+                    /* SH-189: a zero-parameter `static` method *defines* with an
+                       empty list, which ISO C99 reads as "unspecified arguments"
+                       (`-Wstrict-prototypes`). The prototype already says
+                       `(void)`; the definition must agree. */
+                    fputs("void", self->ctx->host->env.out);
                 }
                 k = (*self->ctx->host->env.arena->node(m)).a;
                 while (k > 0) {

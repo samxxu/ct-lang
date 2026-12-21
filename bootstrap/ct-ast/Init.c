@@ -1032,7 +1032,7 @@ void ct_emit_InitNs_bind(void * sym, void * * out) {
 }
 
 /* selfhost/ct-ast/emit/Init.type.ct:445 */
-struct emit_Init * ct_emit_Init_get() {
+struct emit_Init * ct_emit_Init_get(void) {
     return (&emit_g_init);
 }
 

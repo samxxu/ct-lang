@@ -3245,7 +3245,7 @@ const struct emit_EntryGlueOps_vtbl ct_emit_EntryWriter_emit_EntryGlueOps_vtable
 };
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:154 */
-int ct_emit_EntryMap_map_count() {
+int ct_emit_EntryMap_map_count(void) {
     return ct_grammar_PuTables_map_count();
 }
 
@@ -3255,7 +3255,7 @@ struct program_MapTable * ct_emit_EntryMap_map_at(int i) {
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:166 */
-int ct_emit_EntryMap_call_count() {
+int ct_emit_EntryMap_call_count(void) {
     return ct_grammar_PuTables_call_count();
 }
 

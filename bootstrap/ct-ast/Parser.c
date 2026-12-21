@@ -7849,7 +7849,7 @@ const struct grammar_ParseImplInstOps_vtbl ct_grammar_Parser_grammar_ParseImplIn
 };
 
 /* selfhost/ct-ast/grammar/Parser.h.ct:520 */
-struct grammar_Parser * ct_grammar_Parser_get() {
+struct grammar_Parser * ct_grammar_Parser_get(void) {
     return (&grammar_g_parse);
 }
 

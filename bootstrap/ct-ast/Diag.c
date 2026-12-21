@@ -1687,7 +1687,7 @@ void ct_diag_DiagCfg_deny_deprecated(int on) {
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1173 */
-int ct_diag_DiagCfg_leaks_failed() {
+int ct_diag_DiagCfg_leaks_failed(void) {
     int i;
     if ((!diag_g_diag.leaks_error))     {
         return 0;
@@ -1702,37 +1702,37 @@ int ct_diag_DiagCfg_leaks_failed() {
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1185 */
-int ct_diag_DiagCfg_class_assign() {
+int ct_diag_DiagCfg_class_assign(void) {
     return ((diag_g_diag.types_class_level > 0) && ((diag_g_diag.types_class_mask & 1) != 0));
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1190 */
-int ct_diag_DiagCfg_class_return() {
+int ct_diag_DiagCfg_class_return(void) {
     return ((diag_g_diag.types_class_level > 0) && ((diag_g_diag.types_class_mask & 2) != 0));
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1195 */
-int ct_diag_DiagCfg_class_container() {
+int ct_diag_DiagCfg_class_container(void) {
     return ((diag_g_diag.types_class_level > 0) && ((diag_g_diag.types_class_mask & 4) != 0));
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1200 */
-void ct_diag_DiagCfg_reset_all() {
+void ct_diag_DiagCfg_reset_all(void) {
     ct_diag_Diag_reset(&diag_g_diag);
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1207 */
-int ct_diag_DiagStats_nsem() {
+int ct_diag_DiagStats_nsem(void) {
     return ct_diag_Diag_sem_count(&diag_g_diag);
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1212 */
-int ct_diag_DiagStats_nwarn() {
+int ct_diag_DiagStats_nwarn(void) {
     return ct_diag_Diag_warn_count(&diag_g_diag);
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1231 */
-struct diag_Diag * ct_diag_Diag_new() {
+struct diag_Diag * ct_diag_Diag_new(void) {
     struct diag_Diag * d = (struct diag_Diag *)(calloc(1, sizeof((*d))));
     return d;
 }

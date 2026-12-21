@@ -48,3 +48,13 @@
 - 效果：严格警告 **6610 → 160**（残余为 `-Wconversion` 等独立面，归 [SH-192](sh192-codegen-hygiene-backlog.md)）。
 - 红证：`test/ast/sh189_strict_c99.sh`（旧发射器 123 个空 struct）。
 - 绿灯：`check-seed` 两轮逐字节（自举通过）；`g1`、`p85_m0`（corpus 重签）、p88（`emitted_after` 193646）、`static_colon`（断言更新为 `(void)`）、`check-all` 16 硬门禁通过。
+
+## 补完（DEV，2026-12-22）—— 验收达标
+
+首轮交付后实测仍有 **160 条** `-Wstrict-prototypes`，未达卡片「< 100」：遗漏点是零参 `static` 方法的**定义**写作 `foo() {`（`DeclWriter` 的方法定义发射），此前只修了原型。
+
+修复：`DeclWriter` 在零参 static 方法定义处补 `void`。
+
+效果：严格开关（`-Wpedantic -Wstrict-prototypes`）下 **160 → 0**。
+
+验证：`check-seed` 两轮逐字节；`g1`、`libc-ratchet`、`source_audit`（0 over baseline）、p88（`emitted_after` 193624）、`check-all` 16 硬门禁通过。

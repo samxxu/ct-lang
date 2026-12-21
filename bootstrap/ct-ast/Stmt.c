@@ -4985,7 +4985,7 @@ const char * ct_grammar_StmtAggNs_agg_span_end(const char * p) {
 }
 
 /* selfhost/ct-ast/grammar/Stmt.h.ct:4421 */
-struct grammar_Stmt * ct_grammar_Stmt_get() {
+struct grammar_Stmt * ct_grammar_Stmt_get(void) {
     return (&grammar_g_stmt);
 }
 

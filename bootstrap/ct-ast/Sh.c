@@ -769,7 +769,7 @@ char * ct_source_ScratchNs_scratch_alloc(int size) {
 }
 
 /* selfhost/ct-ast/source/Sh.h.ct:217 */
-void ct_source_ScratchNs_scratch_free_all() {
+void ct_source_ScratchNs_scratch_free_all(void) {
     int i;
     int n;
     n = ct_Vec_char_p_len(&source_g_scratch);

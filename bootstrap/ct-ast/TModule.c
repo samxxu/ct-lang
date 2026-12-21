@@ -794,7 +794,7 @@ int ct_tir_TModule_tmod_find_adt(struct tir_TModule *, const char * name);
 int ct_tir_TModule_tmod_add_root(struct tir_TModule *, int kind, int unit, const char * name);
 static struct tir_TModule tir_g_tir;
 /* selfhost/ct-ast/tir/TModule.type.ct:258 */
-struct tir_TModule * ct_tir_TModule_get() {
+struct tir_TModule * ct_tir_TModule_get(void) {
     return (&tir_g_tir);
 }
 

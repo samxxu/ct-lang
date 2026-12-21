@@ -859,7 +859,7 @@ const struct grammar_StmtUninit_vtbl ct_grammar_StmtUninitHost_grammar_StmtUnini
 };
 
 /* selfhost/ct-ast/grammar/StmtUninit.type.ct:130 */
-struct grammar_StmtUninitHost * ct_grammar_StmtUninitNs_host() {
+struct grammar_StmtUninitHost * ct_grammar_StmtUninitNs_host(void) {
     return (&grammar_g_stmt_uninit);
 }
 

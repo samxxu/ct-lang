@@ -1077,7 +1077,7 @@ const char * ct_grammar_Expr_chk_type_static_text(struct grammar_Expr *self, int
 }
 
 /* selfhost/ct-ast/grammar/ExprTypes.h.ct:281 */
-struct grammar_ExprTypesHost * ct_grammar_ExprTypesHost_get() {
+struct grammar_ExprTypesHost * ct_grammar_ExprTypesHost_get(void) {
     grammar_g_chk_host.ctx = (&grammar_g_expr_types);
     grammar_g_chk_host.type = ct_chk_h_type;
     grammar_g_chk_host.type_text = ct_chk_h_type_text;

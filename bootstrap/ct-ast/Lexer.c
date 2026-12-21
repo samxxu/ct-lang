@@ -1030,7 +1030,7 @@ void ct_lex_Lexer_patch(struct lex_Lexer *self, const struct lex_LexView * in) {
 }
 
 /* selfhost/ct-ast/lex/Lexer.type.ct:646 */
-struct lex_Lexer * ct_lex_Lexer_get() {
+struct lex_Lexer * ct_lex_Lexer_get(void) {
     return (&lex_g_lexer);
 }
 

@@ -574,7 +574,7 @@ void ct_semantics_CheckOpts_ct_check_entry_set_path(const char * path) {
 }
 
 /* selfhost/ct-ast/semantics/CheckEntry.type.ct:77 */
-int ct_semantics_CheckOpts_ct_check_entry_in_builtin_layer() {
+int ct_semantics_CheckOpts_ct_check_entry_in_builtin_layer(void) {
     return ((semantics_g_ce_mem != 0) ? ct_semantics_Memory_in_builtin_layer(semantics_g_ce_mem) : 0);
 }
 

@@ -551,12 +551,12 @@ void ct_ast_StrPoolNs_strpool_end(void);
 const char * ct_ast_StrPoolNs_strpool_at(int off);
 static struct ast_StrPool ast_g_strpool;
 /* selfhost/ct-ast/ast/StrPool.type.ct:31 */
-struct ast_StrPool * ct_ast_StrPoolNs_strpool_get() {
+struct ast_StrPool * ct_ast_StrPoolNs_strpool_get(void) {
     return (&ast_g_strpool);
 }
 
 /* selfhost/ct-ast/ast/StrPool.type.ct:40 */
-int ct_ast_StrPoolNs_strpool_begin() {
+int ct_ast_StrPoolNs_strpool_begin(void) {
     return ast_g_strpool.len;
 }
 
@@ -578,7 +578,7 @@ int ct_ast_StrPoolNs_strpool_put(int c) {
 }
 
 /* selfhost/ct-ast/ast/StrPool.type.ct:64 */
-void ct_ast_StrPoolNs_strpool_end() {
+void ct_ast_StrPoolNs_strpool_end(void) {
     if ((!ast_g_strpool.pool))     {
         return;
     }

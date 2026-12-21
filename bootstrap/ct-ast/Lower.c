@@ -802,18 +802,18 @@ static struct lir_LwHostNs1 lir_g_lwhost1_state;
 static struct lir_LwHostNs2 lir_g_lwhost2_view;
 static struct lir_LowerSession lir_g_lw_proto;
 /* selfhost/ct-ast/lir/Lower.h.ct:320 */
-struct lir_LwHostNs1 * ct_lir_LwHostNs1_get() {
+struct lir_LwHostNs1 * ct_lir_LwHostNs1_get(void) {
     return (&lir_g_lwhost1_state);
 }
 
 /* selfhost/ct-ast/lir/Lower.h.ct:327 */
-struct lir_LwHostNs2 * ct_lir_LwHostNs2_get() {
+struct lir_LwHostNs2 * ct_lir_LwHostNs2_get(void) {
     lir_g_lwhost2_view.owner = ct_lir_LwHostNs1_get();
     return (&lir_g_lwhost2_view);
 }
 
 /* selfhost/ct-ast/lir/Lower.h.ct:352 */
-struct lir_LowerSession * ct_lir_LwSessionFactory_lw_session_new() {
+struct lir_LowerSession * ct_lir_LwSessionFactory_lw_session_new(void) {
     struct lir_LowerSession * w;
     w = (struct lir_LowerSession *)(calloc(1, sizeof(struct lir_LowerSession)));
     (*w) = lir_g_lw_proto;

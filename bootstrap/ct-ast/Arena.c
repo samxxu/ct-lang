@@ -595,7 +595,7 @@ static __attribute__((unused)) int ct_ast_Arena_grow_nodes(struct ast_Arena *sel
 }
 
 /* selfhost/ct-ast/ast/Arena.type.ct:227 */
-struct ast_Arena * ct_ast_Arena_get() {
+struct ast_Arena * ct_ast_Arena_get(void) {
     return (&ast_g_arena);
 }
 

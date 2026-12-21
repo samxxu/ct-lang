@@ -1302,7 +1302,7 @@ int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *self, int ci, int n
 }
 
 /* selfhost/ct-ast/grammar/ExprClosure.type.ct:355 */
-struct grammar_ExprClosureHost * ct_grammar_ExprClosureHost_get() {
+struct grammar_ExprClosureHost * ct_grammar_ExprClosureHost_get(void) {
     return (&grammar_g_expr_closure);
 }
 

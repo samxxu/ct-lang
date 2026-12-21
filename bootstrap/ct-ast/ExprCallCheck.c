@@ -923,7 +923,7 @@ int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *self, int args, i
 }
 
 /* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:230 */
-struct grammar_ExprCallCheck * ct_grammar_ExprCallCheck_get() {
+struct grammar_ExprCallCheck * ct_grammar_ExprCallCheck_get(void) {
     return (&grammar_g_expr_call_check);
 }
 

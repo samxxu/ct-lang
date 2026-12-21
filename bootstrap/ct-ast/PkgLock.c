@@ -1137,7 +1137,7 @@ int ct_pkg_PkgLockNs_pkg_update(const char * prog) {
 }
 
 /* selfhost/ct-ast/pkg/PkgLock.type.ct:540 */
-int ct_pkg_PkgLockNs_pkg_verify_strict() {
+int ct_pkg_PkgLockNs_pkg_verify_strict(void) {
     FILE * f;
     char * line;
     int linecap;
@@ -1227,7 +1227,7 @@ int ct_pkg_PkgLockNs_pkg_verify(const char * prog, int strict) {
 }
 
 /* selfhost/ct-ast/pkg/PkgLock.type.ct:617 */
-int ct_pkg_PkgLockNs_manifest_strict_default() {
+int ct_pkg_PkgLockNs_manifest_strict_default(void) {
     FILE * f;
     char * line;
     int linecap;

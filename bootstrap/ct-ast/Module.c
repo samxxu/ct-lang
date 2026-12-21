@@ -5230,7 +5230,7 @@ int ct_build_Module_br_status_code(int st) {
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:1313 */
-struct build_Module * ct_build_Module_get() {
+struct build_Module * ct_build_Module_get(void) {
     return (&build_g_module);
 }
 

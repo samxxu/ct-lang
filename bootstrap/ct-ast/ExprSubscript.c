@@ -1065,7 +1065,7 @@ const struct grammar_ExprSubscript_vtbl ct_grammar_ExprSubscriptHost_grammar_Exp
 };
 
 /* selfhost/ct-ast/grammar/ExprSubscript.type.ct:142 */
-struct grammar_ExprSubscriptHost * ct_grammar_ExprSubscriptNs_host() {
+struct grammar_ExprSubscriptHost * ct_grammar_ExprSubscriptNs_host(void) {
     return (&grammar_g_expr_subscript);
 }
 

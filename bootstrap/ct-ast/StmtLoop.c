@@ -1393,7 +1393,7 @@ int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *self, int aux
 }
 
 /* selfhost/ct-ast/grammar/StmtLoop.type.ct:297 */
-struct grammar_StmtLoopHost * ct_grammar_StmtLoopNs_host() {
+struct grammar_StmtLoopHost * ct_grammar_StmtLoopNs_host(void) {
     return (&grammar_g_stmt_loop);
 }
 

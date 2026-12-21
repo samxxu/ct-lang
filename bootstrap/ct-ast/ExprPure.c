@@ -693,7 +693,7 @@ void ct_grammar_ExprPureNs_bind_conv_key(const char * in, char * out, int cap) {
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.type.ct:133 */
-int ct_grammar_ExprPureNs_bind_conv_on() {
+int ct_grammar_ExprPureNs_bind_conv_on(void) {
     const char * v = getenv("CT_BINDING_CONVERSION");
     return (!(v && (strcmp(v, "0") == 0)));
 }

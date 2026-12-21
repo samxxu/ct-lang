@@ -1033,7 +1033,7 @@ const struct grammar_ExprTypeParse_vtbl ct_grammar_ExprTypeParseHost_grammar_Exp
 };
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:148 */
-struct grammar_ExprTypeParseHost * ct_grammar_ExprTypeParseNs_host() {
+struct grammar_ExprTypeParseHost * ct_grammar_ExprTypeParseNs_host(void) {
     return (&grammar_g_expr_type_parse);
 }
 

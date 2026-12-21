@@ -619,7 +619,7 @@ void ct_tir_Verifier_set_quiet(int quiet) {
 }
 
 /* selfhost/ct-ast/tir/Verifier.type.ct:110 */
-int ct_tir_Verifier_error_count() {
+int ct_tir_Verifier_error_count(void) {
     return tir_g_verifier.errors;
 }
 

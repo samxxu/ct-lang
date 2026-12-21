@@ -4056,13 +4056,13 @@ const struct tir_TBuilderDeclOps_vtbl ct_tir_TBuilder_tir_TBuilderDeclOps_vtable
 };
 
 /* selfhost/ct-ast/tir/TBuilder.type.ct:3059 */
-struct tir_TirEntry * ct_tir_TirEntry_get() {
+struct tir_TirEntry * ct_tir_TirEntry_get(void) {
     tir_g_tirentry.tb = (&tir_g_tb);
     return (&tir_g_tirentry);
 }
 
 /* selfhost/ct-ast/tir/TBuilder.type.ct:3067 */
-int ct_tir_TirEntry_ct_tir_shadow_on() {
+int ct_tir_TirEntry_ct_tir_shadow_on(void) {
     const char * e;
     e = getenv("CT_TIR");
     if ((((e && e[0]) && (strcmp(e, "0") != 0)) && (strcmp(e, "off") != 0)))     {

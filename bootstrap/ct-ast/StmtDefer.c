@@ -1072,7 +1072,7 @@ int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *self, int blk, int base
 }
 
 /* selfhost/ct-ast/grammar/StmtDefer.type.ct:120 */
-struct grammar_StmtDefer * ct_grammar_StmtDeferNs_host() {
+struct grammar_StmtDefer * ct_grammar_StmtDeferNs_host(void) {
     return (&grammar_g_stmt_defer);
 }
 

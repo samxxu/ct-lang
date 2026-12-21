@@ -586,7 +586,7 @@ const char * ct_semantics_TypeCheck_tc_last_error(struct semantics_TypeCheck * s
 }
 
 /* selfhost/ct-ast/semantics/TypeCheck.type.ct:98 */
-struct semantics_TypeCheck * ct_semantics_TypeCheck_type_get() {
+struct semantics_TypeCheck * ct_semantics_TypeCheck_type_get(void) {
     return (&semantics_g_type);
 }
 

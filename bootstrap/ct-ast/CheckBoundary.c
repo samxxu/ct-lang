@@ -581,7 +581,7 @@ void ct_build_CheckBoundaryNs_check_boundary_set_path(const char * path) {
 }
 
 /* selfhost/ct-ast/build/CheckBoundary.type.ct:74 */
-int ct_build_CheckBoundaryNs_check_boundary_in_builtin_layer() {
+int ct_build_CheckBoundaryNs_check_boundary_in_builtin_layer(void) {
     return ct_semantics_CheckOpts_ct_check_entry_in_builtin_layer();
 }
 

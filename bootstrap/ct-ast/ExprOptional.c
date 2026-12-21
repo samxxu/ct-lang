@@ -1067,7 +1067,7 @@ const struct grammar_ExprTraitInst_vtbl ct_grammar_ExprOptionalHost_grammar_Expr
 };
 
 /* selfhost/ct-ast/grammar/ExprOptional.type.ct:129 */
-struct grammar_ExprOptionalHost * ct_grammar_ExprOptionalHost_get() {
+struct grammar_ExprOptionalHost * ct_grammar_ExprOptionalHost_get(void) {
     return (&grammar_g_expr_optional);
 }
 

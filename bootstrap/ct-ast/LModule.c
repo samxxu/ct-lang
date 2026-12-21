@@ -999,12 +999,12 @@ const struct lir_LModulePlanOps_vtbl ct_lir_LModulePlan_lir_LModulePlanOps_vtabl
 };
 
 /* selfhost/ct-ast/lir/LModule.type.ct:358 */
-struct lir_LModule * ct_lir_LModule_get() {
+struct lir_LModule * ct_lir_LModule_get(void) {
     return (&lir_g_lir);
 }
 
 /* selfhost/ct-ast/lir/LModule.type.ct:362 */
-struct lir_LModulePlan * ct_lir_LModule_plan() {
+struct lir_LModulePlan * ct_lir_LModule_plan(void) {
     return (&lir_g_lir.plan);
 }
 
@@ -1514,7 +1514,7 @@ int ct_lir_LmodFunc_lmod_add_header(struct lir_LModule * l, const char * text) {
 }
 
 /* selfhost/ct-ast/lir/LModule.type.ct:790 */
-void ct_lir_LModule_lmod_map_plan_reset() {
+void ct_lir_LModule_lmod_map_plan_reset(void) {
     lir_g_lir.plan.nmrows = 0;
 }
 
@@ -1541,7 +1541,7 @@ int ct_lir_LModule_lmod_map_plan_add(int kind, int unit, int parent, int line, i
 }
 
 /* selfhost/ct-ast/lir/LModule.type.ct:819 */
-int ct_lir_LModule_lmod_map_plan_count() {
+int ct_lir_LModule_lmod_map_plan_count(void) {
     return lir_g_lir.plan.nmrows;
 }
 
@@ -1554,7 +1554,7 @@ struct lir_LMapRow * ct_lir_LModule_lmod_map_plan_row(int i) {
 }
 
 /* selfhost/ct-ast/lir/LModule.type.ct:829 */
-void ct_lir_LModule_lmod_spell_reset() {
+void ct_lir_LModule_lmod_spell_reset(void) {
     lir_g_lir.plan.nsprows = 0;
 }
 
@@ -1581,7 +1581,7 @@ int ct_lir_LModule_lmod_spell_add(int kind, int unit, int node, int parent, int 
 }
 
 /* selfhost/ct-ast/lir/LModule.type.ct:858 */
-int ct_lir_LModule_lmod_spell_count() {
+int ct_lir_LModule_lmod_spell_count(void) {
     return lir_g_lir.plan.nsprows;
 }
 

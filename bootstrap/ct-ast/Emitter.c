@@ -1153,7 +1153,7 @@ void ct_emit_EmitBind_bind_parse(int * nparams, void * pend_fields, int * npend)
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1609 */
-int ct_emit_EmitCfg_ntmp() {
+int ct_emit_EmitCfg_ntmp(void) {
     return emit_g_emit.into.ntmp;
 }
 
@@ -1174,7 +1174,7 @@ int ct_emit_EmitCfg_body_hook(const char * name, void * out, int ind, int ntmp, 
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1654 */
-void ct_emit_EmitCfg_clear_builtins() {
+void ct_emit_EmitCfg_clear_builtins(void) {
     emit_g_emit.view.nbuiltin = 0;
 }
 
@@ -1254,17 +1254,17 @@ int ct_emit_EmitRun_model(const char * dest, int prog) {
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1797 */
-const char * ct_emit_EmitRun_last_error() {
+const char * ct_emit_EmitRun_last_error(void) {
     return emit_g_emit.fails.errmsg;
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1807 */
-int ct_emit_EmitRun_error_line() {
+int ct_emit_EmitRun_error_line(void) {
     return emit_g_emit.fails.failline;
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1817 */
-int ct_emit_EmitRun_error_col() {
+int ct_emit_EmitRun_error_col(void) {
     return emit_g_emit.fails.failcol;
 }
 
@@ -1279,7 +1279,7 @@ void ct_emit_EmitCfg_set_no_write(int on) {
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1843 */
-int ct_emit_EmitCfg_no_write() {
+int ct_emit_EmitCfg_no_write(void) {
     return emit_g_emit.modes.no_write;
 }
 

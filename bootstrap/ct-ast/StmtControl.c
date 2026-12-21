@@ -787,7 +787,7 @@ const struct grammar_StmtControl_vtbl ct_grammar_StmtControlHost_grammar_StmtCon
 };
 
 /* selfhost/ct-ast/grammar/StmtControl.type.ct:129 */
-struct grammar_StmtControlHost * ct_grammar_StmtControlNs_host() {
+struct grammar_StmtControlHost * ct_grammar_StmtControlNs_host(void) {
     return (&grammar_g_stmt_control);
 }
 

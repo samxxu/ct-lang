@@ -579,7 +579,7 @@ static __attribute__((unused)) unsigned long ct_source_InternNs_hash(const char 
 }
 
 /* selfhost/ct-ast/source/Intern.h.ct:127 */
-static __attribute__((unused)) struct Result_int_int ct_source_InternNs_grow() {
+static __attribute__((unused)) struct Result_int_int ct_source_InternNs_grow(void) {
     int ncap;
     int i;
     char * * nset = 0;
@@ -744,7 +744,7 @@ const char * ct_source_InternNs_join(const char * a, const char * b) {
 }
 
 /* selfhost/ct-ast/source/Intern.h.ct:277 */
-void ct_source_InternNs_reset() {
+void ct_source_InternNs_reset(void) {
     int i;
     if (source_g_iset)     {
         for (i = 0; i < source_g_icap; i++)         {

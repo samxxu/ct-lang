@@ -597,17 +597,17 @@ int ct_semantics_DiagApiNs_diagapi_emit(int json, int to_stderr) {
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.type.ct:92 */
-int ct_semantics_DiagApiNs_diagapi_nsem() {
+int ct_semantics_DiagApiNs_diagapi_nsem(void) {
     return ct_diag_DiagStats_nsem();
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.type.ct:99 */
-int ct_semantics_DiagApiNs_diagapi_nwarn() {
+int ct_semantics_DiagApiNs_diagapi_nwarn(void) {
     return ct_diag_DiagStats_nwarn();
 }
 
 /* selfhost/ct-ast/semantics/DiagApi.type.ct:106 */
-int ct_semantics_DiagApiNs_diagapi_leaks_failed() {
+int ct_semantics_DiagApiNs_diagapi_leaks_failed(void) {
     return ct_diag_DiagCfg_leaks_failed();
 }
 

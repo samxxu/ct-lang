@@ -1159,7 +1159,7 @@ int ct_pkg_PkgShaNs_sha_paths_check(struct pkg_ShaPaths * sp) {
 }
 
 /* selfhost/ct-ast/pkg/PkgStore.type.ct:450 */
-struct pkg_PkgShaNsRec * ct_pkg_PkgShaNsRec_get() {
+struct pkg_PkgShaNsRec * ct_pkg_PkgShaNsRec_get(void) {
     return (&pkg_g_ct_PkgShaNsRec);
 }
 
@@ -1234,7 +1234,7 @@ int ct_pkg_PkgStoreNs_pkgo_copy_file(struct pkg_Pkg * self_, const char * src, c
 }
 
 /* selfhost/ct-ast/pkg/PkgStore.type.ct:612 */
-struct pkg_PkgStoreNsRec * ct_pkg_PkgStoreNsRec_get() {
+struct pkg_PkgStoreNsRec * ct_pkg_PkgStoreNsRec_get(void) {
     return (&pkg_g_ct_PkgStoreNsRec);
 }
 
@@ -1321,7 +1321,7 @@ int ct_pkg_PkgStoreNs_pkgo_ensure_dir(struct pkg_Pkg * self_, const char * path)
 }
 
 /* selfhost/ct-ast/pkg/PkgStore.type.ct:750 */
-char * ct_pkg_PkgStoreNs_pkg_store_root() {
+char * ct_pkg_PkgStoreNs_pkg_store_root(void) {
     const char * ct;
     const char * home;
     ct = getenv("CT_HOME");

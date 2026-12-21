@@ -1189,7 +1189,7 @@ int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *self, int need) {
 }
 
 /* selfhost/ct-ast/grammar/StmtSwitch.type.ct:174 */
-struct grammar_StmtSwitchHost * ct_grammar_StmtSwitchNs_host() {
+struct grammar_StmtSwitchHost * ct_grammar_StmtSwitchNs_host(void) {
     return (&grammar_g_stmt_switch);
 }
 

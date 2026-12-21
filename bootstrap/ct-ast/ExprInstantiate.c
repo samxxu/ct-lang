@@ -1578,7 +1578,7 @@ int ct_grammar_Expr_expr_generic_param(struct grammar_Expr *self, const char * n
 }
 
 /* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:157 */
-struct grammar_ExprInstantiateHost * ct_grammar_ExprInstantiateHost_get() {
+struct grammar_ExprInstantiateHost * ct_grammar_ExprInstantiateHost_get(void) {
     return (&grammar_g_expr_instantiate);
 }
 

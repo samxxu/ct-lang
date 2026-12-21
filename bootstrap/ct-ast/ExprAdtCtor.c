@@ -1120,7 +1120,7 @@ const struct grammar_ExprNew_vtbl ct_grammar_ExprAdtCtor_grammar_ExprNew_vtable 
 };
 
 /* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:64 */
-struct grammar_ExprAdtCtor * ct_grammar_ExprAdtCtor_get() {
+struct grammar_ExprAdtCtor * ct_grammar_ExprAdtCtor_get(void) {
     return (&grammar_g_expr_adt_ctor);
 }
 
