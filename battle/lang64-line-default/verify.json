@@ -1,0 +1,21 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "lang64-line-default",
+  "environment": {"os": "macOS arm64", "date": "2026-12-21", "scope": "fixture + baseline inspection"},
+  "evidence": [
+    {"id": "E-01", "command": "bash test/ast/lang64_line_mapping.sh <old>", "output": "FAIL main: want 11 got 1", "exit": 1, "reproduced": true},
+    {"id": "E-02", "command": "bash test/ast/lang64_line_mapping.sh <new>", "output": "3 passed, 0 failed", "exit": 0, "reproduced": true},
+    {"id": "E-03", "command": "check-all with anchors", "output": "corpus/i2/range/lang53 red", "exit": 1, "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "selfhost/ct-ast/build/Module.h.ct", "line": 3112},
+    {"file": "test/ast/lang53_compile.sh", "line": 37}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "anchors achievable only when enabled", "evidence": ["E-02"]},
+    {"id": "J-2", "result": "A", "note": "default output would break baselines", "evidence": ["E-03"]},
+    {"id": "J-3", "result": "A", "note": "stability preserved under A", "evidence": ["E-03"]},
+    {"id": "J-4", "result": "A", "note": "A is one-site change", "evidence": ["E-01"]},
+    {"id": "J-5", "result": "open", "note": "needs D-098 alignment", "evidence": ["E-02"]}
+  ]
+}
