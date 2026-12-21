@@ -156,6 +156,15 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      # CI-24: `publish` is skipped by its own `if:` for a tag outside
+      # PUBLISH_TAGS, which used to leave a green run with no release behind it
+      # (v1.7.17/v1.7.18). Announce the skip from this job, which always runs.
+      - name: Announce a skipped publish
+        if: ${{ !contains(format(',{0},', vars.PUBLISH_TAGS || 'v1.2.1,v1.2.2,v1.2.3,v1.2.4'), format(',{0},', inputs.tag || github.ref_name)) }}
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          echo "publish: skipped (tag not in PUBLISH_TAGS): $TAG" | tee -a "$GITHUB_STEP_SUMMARY"
+
   publish:
     name: ct-linux-x64 (publish)
     needs: build
