@@ -12,6 +12,8 @@
 | Owner | 编译器检查实现 → DEV；M1/M2/M3 → DEV；四问裁决 → ARCH/USER |
 
 > **迁移执行状态（2026-12-20，battle `lang73-remaining-hct` 采 A）**：段 1～3 共迁移 **104/128** 个类型单元为 `.type.ct`；剩余 **24** 个含 callback/ffi 顶层函数的单元按 Q1 保留 `.h.ct`，LANG-73 迁移阶段不宣称“128 归零”收口，剩余归零交接 M1/B6 或后续明确决策。各段验证与清单见 `docs/planning/lang73-segment{1,2,3}-readiness.md`。
+>
+> **迁出函数的归宿纪律（D-61，2026-12-21 USER 指令）**：trait impl 块中迁出的 `static` 辅助函数**不得降级为自由函数**——一律落为宿主类型固有 impl（`impl X { }`）的 `static` 静态方法（`Type::name` 调用，spec §4.3 口径）。Checker 复核逐条核对此项。
 
 ## 提案摘要（原文见外部提案，此处仅存要点）
 
