@@ -245,6 +245,13 @@ def selftest():
                  "--baseline", os.path.join(work, "base.tsv")],
                 capture_output=True, text=True)
 
+        def run_write():
+            return subprocess.run(
+                [sys.executable, os.path.abspath(__file__), "--root", work,
+                 "--baseline", os.path.join(work, "base.tsv"),
+                 "--write-baseline"],
+                capture_output=True, text=True)
+
         def base(count):
             with open(os.path.join(work, "base.tsv"), "w", encoding="utf-8") as f:
                 f.write("# baseline: 0000000\n")
@@ -281,6 +288,19 @@ def selftest():
                    "int legacy(int x)\n{\n    return x;\n}\n")
         base(1)
         cases.append(("tagged exception + pinned legacy", run(), None))
+        # SH-159: an empty baseline and a renamed/new unit may not grow debt.
+        write_unit("Demo.h.ct", "int legacy(int x)\n{\n    return x;\n}\n")
+        base(None)
+        cases.append(("write-baseline empty baseline", run_write(), "refusing to raise"))
+        os.unlink(os.path.join(unitdir, "Demo.h.ct"))
+        write_unit("Renamed.h.ct", "int legacy(int x)\n{\n    return x;\n}\n")
+        base(1)
+        cases.append(("write-baseline renamed unit", run_write(), "refusing to raise"))
+        # a real shrink still writes
+        os.unlink(os.path.join(unitdir, "Renamed.h.ct"))
+        write_unit("Demo.h.ct", "int legacy(int x)\n{\n    return x;\n}\n")
+        base(2)
+        cases.append(("write-baseline shrink", run_write(), None))
         bad = 0
         for name, proc, needle in cases:
             text = (proc.stdout + proc.stderr)
@@ -296,7 +316,7 @@ def selftest():
                 bad += 1
         if bad:
             return 1
-        print("free_fn_check selftest: ok (5 negative(s) red, 1 positive green)")
+        print("free_fn_check selftest: ok (7 negative(s) red, 2 positive green)")
         return 0
     finally:
         import shutil

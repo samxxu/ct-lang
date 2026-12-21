@@ -614,6 +614,17 @@ def selftest():
             capture_output=True, text=True)
         cases.append(("refuse to raise baseline", write, 1, "refusing to raise"))
 
+        # SH-159: an existing but empty baseline must not act as a first pin.
+        unit("Fake.h.ct", class_ok
+             + "\npub int fake_touch(struct Fake *self) { return self->n; }\n")
+        baseline([])
+        write = subprocess.run(
+            [sys.executable, os.path.abspath(__file__), "--root", work,
+             "--baseline", base, "--exceptions", exc, "--write-baseline"],
+            capture_output=True, text=True)
+        cases.append(("refuse new debt on empty baseline", write, 1,
+                      "refusing to pin new debt"))
+
         # 8. a clean type with the debt gone may be dropped from the baseline.
         unit("Fake.h.ct", class_ok)
         baseline([("demo", "Fake", "host", 1, 0, 1)])
