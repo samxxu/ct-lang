@@ -38,3 +38,23 @@
 - 红证：`test/ast/sh171_chain_type_cost.sh`（`baseline: 8db07967f`；1200 链节 19.7s）。
 - 绿灯：夹具 3/3（1200 层带诊断拒绝、600/1200 近似线性、1200 层 8s 内）；`check-seed` 两轮逐字节（自举不受影响）；`g1`、`type_cap_report --check`、p88（`emitted_after` 193433）、`check-all` 16 硬门禁通过。
 - 未做：真正的线性化（迭代式前缀求值）仍为性能债，需另立卡。
+
+## ALG-3 规模基准（2026-12-22）
+
+卡面「加规模基准」由统一入口提供：`bash test/bench/alg3_lookup_scale.sh <ct-ast>`（`test/bench/` 目录首个基准）。它按 D-083 §2 的 ALG 模板覆盖本卡涉及的调用规模。
+
+实测（`f2575911d` 树上的编译器）：
+
+```
+ALG-3 symbol/type lookup scale
+case              input      wall      result
+member-200         708B     356 ms  rc=0
+member-400        1308B     931 ms  rc=0
+member-1200       3708B    1842 ms  rc=0
+stars-2000        2048B      13 ms  rc=0
+stars-10000      10048B      20 ms  rc=0
+decls-5000      107813B      43 ms  rc=0
+decls-20000     457813B     133 ms  rc=0
+```
+
+**观察（如实记录）**：`member-*` 行仍呈超线性（200→400 链节 ≈ 2.6×），这是 SH-171 兜底（128 层上限）之后的**残余性能债**，已在 SH-171 卡「遗留」段登记；`stars-*` 与 `decls-*` 已近似线性（SH-172/SH-173 的修复目标达成）。
