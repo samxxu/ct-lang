@@ -549,7 +549,7 @@ struct MainNs;
 void ct_build_CheckBoundaryNs_check_boundary_bind(void * ty, void * mem);
 int ct_build_CheckBoundaryNs_check_boundary_reset(struct program_Program * prog, int check_mode, int types_level);
 void ct_build_CheckBoundaryNs_check_boundary_set_path(const char * path);
-int ct_build_CheckBoundaryNs_check_boundary_in_builtin_layer();
+int ct_build_CheckBoundaryNs_check_boundary_in_builtin_layer(void);
 void ct_build_CheckBoundaryNs_check_boundary_set_in_builtin_layer(int on);
 int ct_build_CheckBoundaryNs_check_boundary_iface_type_text(const char * type, const char * * tout);
 int ct_build_CheckBoundaryNs_check_boundary_type_has_array_init(const char * type);

@@ -552,8 +552,10 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct semantics_DiagApiNs {
+    char _ct_pad;
 };
 struct semantics_DiagWarnNs {
+    char _ct_pad;
 };
 struct semantics_DiagApi {
     int unused;
@@ -565,9 +567,9 @@ int ct_semantics_DiagWarnNs_diagapi_cycle_warn(struct source_Pos pos, const char
 int ct_semantics_DiagWarnNs_diagapi_cycle_limit_warn(struct source_Pos pos, const char * msg, const char * path);
 int ct_semantics_DiagWarnNs_diagapi_std_shadow_warn(struct source_Pos pos, const char * msg, const char * path);
 int ct_semantics_DiagApiNs_diagapi_emit(int json, int to_stderr);
-int ct_semantics_DiagApiNs_diagapi_nsem();
-int ct_semantics_DiagApiNs_diagapi_nwarn();
-int ct_semantics_DiagApiNs_diagapi_leaks_failed();
+int ct_semantics_DiagApiNs_diagapi_nsem(void);
+int ct_semantics_DiagApiNs_diagapi_nwarn(void);
+int ct_semantics_DiagApiNs_diagapi_leaks_failed(void);
 void ct_semantics_DiagApiNs_diagapi_set_codes(int on);
 void ct_semantics_DiagApiNs_diagapi_set_leaks_error(int on);
 void ct_semantics_DiagApiNs_diagapi_set_strict(int on);

@@ -611,8 +611,8 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-struct lir_LverNs1 * ct_lir_LverNs1_get();
-struct lir_LverNs2 * ct_lir_LverNs2_get();
+struct lir_LverNs1 * ct_lir_LverNs1_get(void);
+struct lir_LverNs2 * ct_lir_LverNs2_get(void);
 void ct_lir_LverNs1_ct_lir_verify_set_quiet(struct lir_LverNs1 *, int quiet);
 void ct_lir_LverNs1_lfail(struct lir_LverNs1 *, struct lir_LModule * l, int file, struct source_Pos srcpos, const char * code, const char * msg);
 int ct_lir_LverNs1_lver_active(struct lir_LverNs1 *, struct lir_Lcleanup * c, struct source_Pos srcpos, int all);

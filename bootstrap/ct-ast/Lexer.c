@@ -594,7 +594,7 @@ void ct_lex_Lexer_init(struct lex_Lexer *, const char * src, int len);
 int ct_lex_Lexer_peek(struct lex_Lexer *);
 const struct lex_LexView * ct_lex_Lexer_view(struct lex_Lexer *);
 void ct_lex_Lexer_patch(struct lex_Lexer *, const struct lex_LexView * in);
-struct lex_Lexer * ct_lex_Lexer_get();
+struct lex_Lexer * ct_lex_Lexer_get(void);
 static __attribute__((unused)) struct lex_Lexer lex_g_lexer = { .__lex_lexops_vptr = &ct_lex_Lexer_lex_LexOps_vtable };
 /* selfhost/ct-ast/lex/Lexer.type.ct:195 */
 

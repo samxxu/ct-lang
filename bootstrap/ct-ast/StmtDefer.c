@@ -563,7 +563,7 @@ struct MainNs;
 const struct grammar_StmtDeferOps_vtbl ct_grammar_StmtDefer_grammar_StmtDeferOps_vtable;
 
 int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *, int blk, int base, int * tail);
-struct grammar_StmtDefer * ct_grammar_StmtDeferNs_host();
+struct grammar_StmtDefer * ct_grammar_StmtDeferNs_host(void);
 static struct grammar_StmtDefer grammar_g_stmt_defer = { .__grammar_stmtdeferops_vptr = &ct_grammar_StmtDefer_grammar_StmtDeferOps_vtable };
 /* selfhost/ct-ast/grammar/StmtDefer.type.ct:129 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_ahead(void *self) {

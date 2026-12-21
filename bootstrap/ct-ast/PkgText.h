@@ -551,8 +551,10 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct pkg_PkgTextBufNs {
+    char _ct_pad;
 };
 struct pkg_PkgTextNs {
+    char _ct_pad;
 };
 struct pkg_PkgText {
     int unused;

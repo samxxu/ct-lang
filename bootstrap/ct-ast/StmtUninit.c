@@ -634,7 +634,7 @@ struct cli_Driver;
 struct MainNs;
 const struct grammar_StmtUninit_vtbl ct_grammar_StmtUninitHost_grammar_StmtUninit_vtable;
 
-struct grammar_StmtUninitHost * ct_grammar_StmtUninitNs_host();
+struct grammar_StmtUninitHost * ct_grammar_StmtUninitNs_host(void);
 static struct grammar_StmtUninitHost grammar_g_stmt_uninit = { .__grammar_stmtuninit_vptr = &ct_grammar_StmtUninitHost_grammar_StmtUninit_vtable };
 /* selfhost/ct-ast/grammar/StmtUninit.type.ct:138 */
 static int ct_grammar_StmtUninitHost_grammar_StmtUninit_del_base(void *self, int n, char * out, int cap) {

@@ -557,8 +557,10 @@ struct symbols_SymbolsTypeText {
     int unused;
 };
 struct symbols_TypeTextNs {
+    char _ct_pad;
 };
 struct symbols_TypeInstNs {
+    char _ct_pad;
 };
 const char * ct_symbols_TypeTextNs_adt_strip_text(const char * in);
 const char * ct_symbols_TypeTextNs_generic_subst_text(const char * in, const char * word, const char * repl);

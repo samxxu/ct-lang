@@ -774,9 +774,9 @@ struct lir_LowerConfig {
 static __attribute__((unused)) int ct_lw_cb_block_stmt(struct lir_LowerSession *, int, int, int);
 static __attribute__((unused)) int ct_lw_cb_expr(struct lir_LowerSession *, int);
 static __attribute__((unused)) int ct_lw_cb_match_arm(struct lir_LowerSession *, int, int, int, int, int, int);
-struct lir_LwHostNs1 * ct_lir_LwHostNs1_get();
-struct lir_LwHostNs2 * ct_lir_LwHostNs2_get();
-struct lir_LowerSession * ct_lir_LwSessionFactory_lw_session_new();
+struct lir_LwHostNs1 * ct_lir_LwHostNs1_get(void);
+struct lir_LwHostNs2 * ct_lir_LwHostNs2_get(void);
+struct lir_LowerSession * ct_lir_LwSessionFactory_lw_session_new(void);
 void ct_lir_LwHostNs1_ct_lir_default_build(struct lir_LwHostNs1 *);
 void ct_lir_LwHostNs1_ct_lir_default_compile(struct lir_LwHostNs1 *);
 void ct_lir_LwHostNs1_ct_lir_disable_bodies(struct lir_LwHostNs1 *);

@@ -575,6 +575,6 @@ struct MainNs;
 extern const struct grammar_ExprBinding_vtbl ct_grammar_ExprCallCheck_grammar_ExprBinding_vtable;
 
 int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *, int args, int fi, int ti, int mi, const char * * out);
-struct grammar_ExprCallCheck * ct_grammar_ExprCallCheck_get();
+struct grammar_ExprCallCheck * ct_grammar_ExprCallCheck_get(void);
 
 #endif

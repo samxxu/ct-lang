@@ -549,6 +549,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct program_AbiPlanNs {
+    char _ct_pad;
 };
 struct program_AbiPlan {
     int unused;
@@ -571,11 +572,11 @@ struct program_AbiMethod {
     int is_static;
     int is_pub;
 };
-void ct_program_AbiPlanNs_abi_plan_reset();
+void ct_program_AbiPlanNs_abi_plan_reset(void);
 int ct_program_AbiPlanNs_abi_plan_add(const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub);
 int ct_program_AbiPlanNs_abi_plan_param(int row, int k, const char * type, const char * name, const char * dim, int ann);
-int ct_program_AbiPlanNs_abi_plan_count();
+int ct_program_AbiPlanNs_abi_plan_count(void);
 struct program_AbiMethod * ct_program_AbiPlanNs_abi_plan_at(int i);
-void ct_program_AbiPlanNs_abi_plan_free();
+void ct_program_AbiPlanNs_abi_plan_free(void);
 
 #endif

@@ -633,7 +633,7 @@ struct cli_Driver;
 struct MainNs;
 const struct grammar_StmtControl_vtbl ct_grammar_StmtControlHost_grammar_StmtControl_vtable;
 
-struct grammar_StmtControlHost * ct_grammar_StmtControlNs_host();
+struct grammar_StmtControlHost * ct_grammar_StmtControlNs_host(void);
 static struct grammar_StmtControlHost grammar_g_stmt_control = { .__grammar_stmtcontrol_vptr = &ct_grammar_StmtControlHost_grammar_StmtControl_vtable };
 /* selfhost/ct-ast/grammar/StmtControl.type.ct:136 */
 static int ct_grammar_StmtControlHost_grammar_StmtControl_stmt_terminates(void *self, int n) {

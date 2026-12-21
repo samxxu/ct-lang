@@ -915,6 +915,7 @@ struct grammar_Expr {
     const struct grammar_ExprQualArgsOps_vtbl *__grammar_exprqualargsops_vptr;
 };
 struct grammar_ExprCoreNs {
+    char _ct_pad;
 };
 struct grammar_PrecedenceChain * ct_grammar_Expr_expr_prec(struct grammar_Expr *);
 struct grammar_TypeSpelling * ct_grammar_ExprCoreNs_expr_type_spelling(struct grammar_ExprTypeParseHost * host);

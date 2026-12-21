@@ -844,6 +844,7 @@ struct grammar_ExprChain {
     const struct grammar_ExprChainOps_vtbl *__grammar_exprchainops_vptr;
 };
 struct grammar_ExprNs {
+    char _ct_pad;
 };
 void ct_grammar_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 void ct_grammar_Expr_expr_view_bind(struct grammar_Expr *, const char * name, int init);
@@ -851,7 +852,7 @@ void ct_grammar_Expr_expr_iter_push(struct grammar_Expr *, const char * name);
 void ct_grammar_Expr_expr_iter_pop(struct grammar_Expr *);
 int ct_grammar_Expr_expr_static_method_target(struct grammar_Expr *, const char * * seg, int nseg, const char * * ibase);
 int ct_grammar_Expr_expr_dot_call_ahead(struct grammar_Expr *);
-struct grammar_Expr * ct_grammar_Expr_get();
+struct grammar_Expr * ct_grammar_Expr_get(void);
 int ct_grammar_Expr_expr_borrow_root(struct grammar_Expr *, int n);
 int ct_grammar_ExprNs_tmpl_path_dot(char * * path, int * pathcap);
 const char * ct_grammar_ExprNs_tmpl_type_key(const char * t);

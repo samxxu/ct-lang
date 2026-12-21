@@ -553,7 +553,7 @@ void ct_emit_InitNs_indent(FILE * f, int n);
 const char * ct_emit_InitNs_unqualify(const char * type);
 const char * ct_emit_InitNs_type_key(const char * type, int strip_stars);
 void ct_emit_InitNs_bind(void * sym, void * * out);
-struct emit_Init * ct_emit_Init_get();
+struct emit_Init * ct_emit_Init_get(void);
 static struct emit_Init emit_g_init = { .__emit_initops_vptr = &ct_emit_Init_emit_InitOps_vtable };
 /* selfhost/ct-ast/emit/Init.type.ct:87 */
 static const char * ct_emit_Init_emit_InitOps_strip_quals(void *self, const char * type) {

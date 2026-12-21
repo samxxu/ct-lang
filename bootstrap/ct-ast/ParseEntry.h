@@ -558,6 +558,7 @@ struct semantics_ParseEntry {
     int unused;
 };
 struct semantics_PeEntry {
+    char _ct_pad;
 };
 void ct_semantics_PeEntry_bind(void * mem, void * ty);
 

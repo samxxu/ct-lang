@@ -552,6 +552,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct grammar_ParseUtilOps {
+    char _ct_pad;
 };
 const char * ct_grammar_ParseUtilOps_struct_name_text(const char * spell);
 int ct_grammar_ParseUtilOps_pp_is(const char * text, const char * name);

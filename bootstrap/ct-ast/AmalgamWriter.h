@@ -687,8 +687,10 @@ extern const struct build_AmalgamTrimVtableOps_vtbl ct_build_AmalgamTrim_build_A
 extern const struct build_AmalgamTrimFileOps_vtbl ct_build_AmalgamTrim_build_AmalgamTrimFileOps_vtable;
 
 struct build_AmalgamWriterScanNs {
+    char _ct_pad;
 };
 struct build_AmalgamWriterTextNs {
+    char _ct_pad;
 };
 struct build_Amal_buf {
     char * p;

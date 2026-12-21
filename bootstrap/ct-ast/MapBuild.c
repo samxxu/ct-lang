@@ -571,7 +571,7 @@ int ct_grammar_MapBuildNs_mapb_ident(int c);
 int ct_grammar_MapBuildNs_mapb_type_word(const char * s);
 int ct_grammar_MapBuildNs_mapb_all_caps(const char * s);
 int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const char * name);
-struct grammar_MapBuild * ct_grammar_MapBuild_get();
+struct grammar_MapBuild * ct_grammar_MapBuild_get(void);
 static struct grammar_MapBuild grammar_g_mapbuild = { .__grammar_mapbuildops_vptr = &ct_grammar_MapBuild_grammar_MapBuildOps_vtable,
         .__grammar_mapbuildparseops_vptr = &ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable };
 /* selfhost/ct-ast/grammar/MapBuild.h.ct:169 */

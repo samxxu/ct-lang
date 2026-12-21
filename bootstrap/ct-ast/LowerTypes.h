@@ -577,8 +577,10 @@ struct lir_LwTypesRec_iface {
 extern const struct lir_LwTypesRec_vtbl ct_lir_LwTypesStep_lir_LwTypesRec_vtable;
 
 struct lir_LwTypesNs1 {
+    char _ct_pad;
 };
 struct lir_LwTypesNs2 {
+    char _ct_pad;
 };
 struct lir_LowerTypes {
     int unused;

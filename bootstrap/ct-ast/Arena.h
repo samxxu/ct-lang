@@ -574,7 +574,7 @@ struct ast_Node {
     const char * suffix;
     int sflags;
 };
-struct ast_Arena * ct_ast_Arena_get();
+struct ast_Arena * ct_ast_Arena_get(void);
 int ct_ast_Arena_make_node(struct ast_Arena *, int kind, int line);
 int ct_ast_Arena_nnode(struct ast_Arena *);
 void ct_ast_Arena_truncate(struct ast_Arena *, int nnode);

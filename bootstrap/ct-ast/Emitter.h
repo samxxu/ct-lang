@@ -580,10 +580,13 @@ struct MainNs;
 extern const struct emit_EmitOps_vtbl ct_emit_Emitter_emit_EmitOps_vtable;
 
 struct emit_EmitRun {
+    char _ct_pad;
 };
 struct emit_EmitCfg {
+    char _ct_pad;
 };
 struct emit_EmitBind {
+    char _ct_pad;
 };
 void ct_emit_ct_emit_set_body_hook(int (*)(const char *, void *, int, int, int *, int));
 void ct_emit_EmitCfg_shell_ctx_init(struct emit_WriterContext * ctx, struct emit_Emitter * e, int unit, int header);
@@ -594,10 +597,10 @@ void ct_emit_EmitBind_bind_units(void * units);
 void ct_emit_EmitBind_bind_flags(int * freestanding, char * alloc_map, int * slice_used);
 void ct_emit_EmitBind_bind_layout(int * emit_layout);
 void ct_emit_EmitBind_bind_parse(int * nparams, void * pend_fields, int * npend);
-int ct_emit_EmitCfg_ntmp();
+int ct_emit_EmitCfg_ntmp(void);
 void ct_emit_EmitCfg_set_out(void * out);
 int ct_emit_EmitCfg_body_hook(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts);
-void ct_emit_EmitCfg_clear_builtins();
+void ct_emit_EmitCfg_clear_builtins(void);
 void ct_emit_EmitCfg_add_builtin(int u);
 void ct_emit_EmitCfg_set_path(const char * path);
 void ct_emit_EmitCfg_set_user_node_start(int n);
@@ -609,11 +612,11 @@ int ct_emit_EmitRun_unit_header(int u);
 int ct_emit_EmitRun_header(const char * outc);
 int ct_emit_EmitRun_map(const char * dest, int prog, int u);
 int ct_emit_EmitRun_model(const char * dest, int prog);
-const char * ct_emit_EmitRun_last_error();
-int ct_emit_EmitRun_error_line();
-int ct_emit_EmitRun_error_col();
+const char * ct_emit_EmitRun_last_error(void);
+int ct_emit_EmitRun_error_line(void);
+int ct_emit_EmitRun_error_col(void);
 void ct_emit_EmitBind_bind_io_mask(int mask);
 void ct_emit_EmitCfg_set_no_write(int on);
-int ct_emit_EmitCfg_no_write();
+int ct_emit_EmitCfg_no_write(void);
 
 #endif

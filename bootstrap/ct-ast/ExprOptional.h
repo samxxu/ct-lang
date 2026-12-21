@@ -569,7 +569,7 @@ struct MainNs;
 extern const struct grammar_ExprOptional_vtbl ct_grammar_ExprOptionalHost_grammar_ExprOptional_vtable;
 extern const struct grammar_ExprTraitInst_vtbl ct_grammar_ExprOptionalHost_grammar_ExprTraitInst_vtable;
 
-struct grammar_ExprOptionalHost * ct_grammar_ExprOptionalHost_get();
+struct grammar_ExprOptionalHost * ct_grammar_ExprOptionalHost_get(void);
 const char * ct_grammar_ExprOptionalHost_trait_inst_spell(const char * tname, int nargs, char * * args);
 
 #endif

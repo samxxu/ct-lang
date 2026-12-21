@@ -704,7 +704,7 @@ int ct_grammar_MatchArmNs_pat_group_mention(int gi);
 int ct_grammar_MatchArmNs_pat_group_catch(int gi);
 int ct_grammar_MatchArmNs_pat_arm_finish(int * arm_num);
 int ct_grammar_MatchArmNs_pat_cond_bind_ok(struct symbols_Symbols * sym, const char * type);
-struct grammar_StmtMatchHost * ct_grammar_StmtMatchNs_host();
+struct grammar_StmtMatchHost * ct_grammar_StmtMatchNs_host(void);
 const char * ct_grammar_StmtMatchNs_match_expr_type_key_text(const char * in);
 int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int adt, const char * bname, struct source_Pos srcpos);
 int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int si, const char * bname, struct source_Pos srcpos);

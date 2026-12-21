@@ -559,7 +559,7 @@ struct tir_Verifier {
     int quiet;
 };
 void ct_tir_Verifier_set_quiet(int quiet);
-int ct_tir_Verifier_error_count();
+int ct_tir_Verifier_error_count(void);
 void ct_tir_Verifier_fail(struct tir_Verifier *, struct tir_TModule * m, int file, struct source_Pos srcpos, const char * code, const char * msg);
 int ct_tir_Verifier_decl_kind(struct tir_Verifier *, struct tir_TModule * m, int decl);
 int ct_tir_Verifier_check_types(struct tir_Verifier *, struct tir_TModule * m, struct tir_Tmark * mark);

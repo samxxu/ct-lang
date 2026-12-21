@@ -571,7 +571,8 @@ struct MainNs;
 extern const struct grammar_StmtUninit_vtbl ct_grammar_StmtUninitHost_grammar_StmtUninit_vtable;
 
 struct grammar_StmtUninitNs {
+    char _ct_pad;
 };
-struct grammar_StmtUninitHost * ct_grammar_StmtUninitNs_host();
+struct grammar_StmtUninitHost * ct_grammar_StmtUninitNs_host(void);
 
 #endif

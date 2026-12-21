@@ -554,20 +554,20 @@ struct cli_Driver;
 struct MainNs;
 
 int ct_lir_LwEntryNs1_ct_lower_entry_build_unit(void * up, int mod_unit, int tmp_base, void * symp);
-void ct_lir_LwEntryNs1_ct_lower_entry_default_build();
-void ct_lir_LwEntryNs1_ct_lower_entry_disable_bodies();
-int ct_lir_LwEntryNs1_ct_lower_entry_emit_on();
-int ct_lir_LwEntryNs1_ct_lower_entry_on();
-void ct_lir_LwEntryNs1_ct_lower_entry_plan_reset();
+void ct_lir_LwEntryNs1_ct_lower_entry_default_build(void);
+void ct_lir_LwEntryNs1_ct_lower_entry_disable_bodies(void);
+int ct_lir_LwEntryNs1_ct_lower_entry_emit_on(void);
+int ct_lir_LwEntryNs1_ct_lower_entry_on(void);
+void ct_lir_LwEntryNs1_ct_lower_entry_plan_reset(void);
 void ct_lir_LwEntryNs1_ct_lower_entry_plan_set_abi(int root, int * exports, int n);
 void ct_lir_LwEntryNs1_ct_lower_entry_plan_set_builtin_headers(int * bunit, const char * * bhead, int n);
 void ct_lir_LwEntryNs1_ct_lower_entry_plan_set_live(int * live, int n);
-void ct_lir_LwEntryNs1_ct_lower_entry_report_printed();
+void ct_lir_LwEntryNs1_ct_lower_entry_report_printed(void);
 void ct_lir_LwEntryNs1_ct_lower_entry_set_switch(int mode);
 int ct_lir_LwEntryNs1_ct_lower_entry_tgraph_builtin_live(void * units, int nunits, int * bunit, int nbuiltin, void * arena, void * sym, int * live);
-int ct_lir_LwEntryNs2_ct_lower_entry_tir_shadow_on();
+int ct_lir_LwEntryNs2_ct_lower_entry_tir_shadow_on(void);
 int ct_lir_LwEntryNs2_ct_lower_entry_tir_shadow_unit(void * up, int mod_unit, void * symp);
-int ct_lir_LwEntryNs2_ct_lower_entry_verifier_errors();
+int ct_lir_LwEntryNs2_ct_lower_entry_verifier_errors(void);
 /* selfhost/ct-ast/lir/LowerEntry.type.ct:48 */
 int ct_lir_LwEntryNs1_ct_lower_entry_build_unit(void * up, int mod_unit, int tmp_base, void * symp) {
     struct lir_LwHostNs2 * lw2 = ct_lir_LwHostNs2_get();

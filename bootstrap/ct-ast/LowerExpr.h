@@ -595,6 +595,7 @@ struct lir_LwStepOps_iface {
 extern const struct lir_LwStepOps_vtbl ct_lir_LwStep_lir_LwStepOps_vtable;
 
 struct lir_LwExprNs {
+    char _ct_pad;
 };
 struct lir_CondText {
     char * buf;

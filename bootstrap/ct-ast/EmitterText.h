@@ -562,6 +562,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct emit_EmitTextNs {
+    char _ct_pad;
 };
 struct emit_EmitterText {
     int unused;

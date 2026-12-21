@@ -543,7 +543,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-int ct_build_BuiltinLayerNs_builtin_layer_slot_count();
+int ct_build_BuiltinLayerNs_builtin_layer_slot_count(void);
 const char * ct_build_BuiltinLayerNs_builtin_layer_file(int slot);
 int ct_build_BuiltinLayerNs_builtin_layer_is_box(int slot);
 void ct_build_BuiltinLayerNs_builtin_layer_init(struct build_BuiltinLayer * self_);

@@ -548,6 +548,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct program_BuildCtxNs {
+    char _ct_pad;
 };
 struct program_BuildCtx {
     void * arena;

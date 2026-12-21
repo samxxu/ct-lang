@@ -574,29 +574,34 @@ struct grammar_ParseUnitOpts {
     const char * path;
 };
 struct grammar_PuCfg {
+    char _ct_pad;
 };
 struct grammar_PuImports {
+    char _ct_pad;
 };
 struct grammar_PuUnit {
+    char _ct_pad;
 };
 struct grammar_PuFail {
+    char _ct_pad;
 };
 struct grammar_PuTables {
+    char _ct_pad;
 };
 int ct_grammar_parse_entry_visible_aliases(struct program_Program *, int, int (*)(void *, int, int), void *);
 void ct_grammar_PuCfg_set_sym(void * symp);
-void ct_grammar_PuCfg_init();
+void ct_grammar_PuCfg_init(void);
 void ct_grammar_PuCfg_set_path(const char * path);
 int ct_grammar_PuCfg_set_source(const char * src, int len);
 const char * ct_grammar_PuCfg_cname_for(const char * type);
-int ct_grammar_PuCfg_cname_count();
-const char * ct_grammar_PuCfg_source();
-int ct_grammar_PuCfg_source_len();
-void ct_grammar_PuCfg_reset_run();
+int ct_grammar_PuCfg_cname_count(void);
+const char * ct_grammar_PuCfg_source(void);
+int ct_grammar_PuCfg_source_len(void);
+void ct_grammar_PuCfg_reset_run(void);
 void ct_grammar_PuCfg_set_types_mode(int v);
 void ct_grammar_PuCfg_set_unit_mode(int is_map, int is_hdr, int c_strict, const char * base);
 int ct_grammar_PuImports_scan_imports(const char * from);
-int ct_grammar_PuImports_imports_base();
+int ct_grammar_PuImports_imports_base(void);
 int ct_grammar_PuImports_import_count(int base);
 const char * ct_grammar_PuImports_import_rel(int base, int i);
 int ct_grammar_PuImports_import_line(int base, int i);
@@ -609,21 +614,21 @@ int ct_grammar_PuUnit_parse_unit(const char * path, const struct grammar_ParseUn
 int ct_grammar_PuUnit_finish_unit(struct program_Program * out_program, int u);
 int ct_grammar_PuUnit_mem2_finish(struct program_Program * out_program, int u, int strict, int level);
 int ct_grammar_PuUnit_elem_foreign(const char * type, int tmpl);
-int ct_grammar_PuUnit_atomic_used();
+int ct_grammar_PuUnit_atomic_used(void);
 void ct_grammar_PuUnit_set_builtin_tmpl_hi(int hi);
-int ct_grammar_PuUnit_builtin_tmpl_hi();
-void ct_grammar_PuUnit_mark_func_base();
-int ct_grammar_PuFail_report();
-int ct_grammar_PuFail_has_error();
+int ct_grammar_PuUnit_builtin_tmpl_hi(void);
+void ct_grammar_PuUnit_mark_func_base(void);
+int ct_grammar_PuFail_report(void);
+int ct_grammar_PuFail_has_error(void);
 int ct_grammar_PuFail_fail_driver(const char * msg);
 int ct_grammar_PuFail_fail_at_col(struct source_Pos srcpos, const char * msg);
 void ct_grammar_PuFail_set_json(int on, int to_stderr, int codes);
-void ct_grammar_PuFail_clear_error();
-int ct_grammar_PuTables_map_count();
+void ct_grammar_PuFail_clear_error(void);
+int ct_grammar_PuTables_map_count(void);
 struct program_MapTable * ct_grammar_PuTables_map_at(int i);
-int ct_grammar_PuTables_call_count();
+int ct_grammar_PuTables_call_count(void);
 struct program_Call * ct_grammar_PuTables_call_at(int i);
-int ct_grammar_PuTables_io_call_count();
+int ct_grammar_PuTables_io_call_count(void);
 const char * ct_grammar_PuTables_io_call_name(int i);
 int ct_grammar_PuTables_io_call_unit(int i);
 int ct_grammar_PuTables_io_call_known(int i);

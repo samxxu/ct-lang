@@ -557,8 +557,10 @@ struct source_Sh {
     int unused;
 };
 struct source_TextNs {
+    char _ct_pad;
 };
 struct source_ScratchNs {
+    char _ct_pad;
 };
 int ct_source_ct_text_printf(char * *, int *, const char *, ...);
 int ct_source_ct_text_fmt(char * *, int, const char *, ...);
@@ -572,7 +574,7 @@ void ct_source_TextNs_release(char * * buf, int * cap);
 int ct_source_TextNs_sh_quote(const char * s, char * * out, int * cap);
 char * ct_source_ScratchNs_scratch_dup(const char * s);
 char * ct_source_ScratchNs_scratch_alloc(int size);
-void ct_source_ScratchNs_scratch_free_all();
+void ct_source_ScratchNs_scratch_free_all(void);
 FILE * ct_source_ScratchNs_product_open(const char * path, const char * mode);
 void ct_source_ScratchNs_comment_text(const char * s, char * out, size_t cap);
 const char * ct_source_ScratchNs_c_string(const char * s);

@@ -554,7 +554,7 @@ const char * ct_semantics_TypeCheck_type_key_text(const char * in);
 int ct_semantics_TypeCheck_tc_fail(struct semantics_TypeCheck * self_, const char * msg);
 int ct_semantics_TypeCheck_tc_new_node(struct semantics_TypeCheck * self_, int kind);
 const char * ct_semantics_TypeCheck_tc_last_error(struct semantics_TypeCheck * self_);
-struct semantics_TypeCheck * ct_semantics_TypeCheck_type_get();
+struct semantics_TypeCheck * ct_semantics_TypeCheck_type_get(void);
 static struct semantics_TypeCheck semantics_g_type;
 /* selfhost/ct-ast/semantics/TypeCheck.type.ct:58 */
 const char * ct_semantics_TypeCheck_type_key_text(const char * in) {

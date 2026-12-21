@@ -570,9 +570,10 @@ struct MainNs;
 extern const struct grammar_StmtSwitch_vtbl ct_grammar_StmtSwitchHost_grammar_StmtSwitch_vtable;
 
 struct grammar_StmtSwitchNs {
+    char _ct_pad;
 };
 int ct_grammar_Stmt_ensure_label_capacity(struct grammar_Stmt *, int need);
 int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *, int need);
-struct grammar_StmtSwitchHost * ct_grammar_StmtSwitchNs_host();
+struct grammar_StmtSwitchHost * ct_grammar_StmtSwitchNs_host(void);
 
 #endif

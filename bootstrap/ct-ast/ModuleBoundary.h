@@ -555,8 +555,10 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct build_CstdScanNs {
+    char _ct_pad;
 };
 struct build_ModuleBoundaryNs {
+    char _ct_pad;
 };
 struct build_ModuleBoundary {
     int unused;

@@ -659,7 +659,7 @@ const char * ct_grammar_Expr_ctype_mcall(struct grammar_Expr *, int n, int * arr
 const char * ct_grammar_Expr_ctype_slice_index(struct grammar_Expr *, int n, int * array_depth, int depth);
 const char * ct_grammar_Expr_ctype_slice_get(struct grammar_Expr *, int n, int * array_depth, int depth);
 const char * ct_grammar_Expr_ctype_slice_range(struct grammar_Expr *, int n, int * array_depth, int depth);
-struct grammar_ExprStaticTypeHost * ct_grammar_ExprStaticTypeNs_host();
+struct grammar_ExprStaticTypeHost * ct_grammar_ExprStaticTypeNs_host(void);
 int ct_grammar_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * ret, const char * * params);
 int ct_grammar_ExprStaticTypeNs_fnptr_param_count(const char * ps);
 static __attribute__((unused)) struct grammar_ExprStaticTypeHost grammar_g_expr_static_type = { .__grammar_exprstatictype_vptr = &ct_grammar_ExprStaticTypeHost_grammar_ExprStaticType_vtable,

@@ -568,12 +568,13 @@ struct semantics_ct_TypeInitRewriteOps_iface {
 extern const struct semantics_ct_TypeInitRewriteOps_vtbl ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable;
 
 struct semantics_TypeInitRewriteNs {
+    char _ct_pad;
     const struct semantics_ct_TypeInitRewriteOps_vtbl *__semantics_ct_typeinitrewriteops_vptr;
 };
 struct semantics_TypeInitRewrite {
     int unused;
 };
-struct semantics_TypeInitRewriteNs * ct_semantics_TypeInitRewriteNs_get();
+struct semantics_TypeInitRewriteNs * ct_semantics_TypeInitRewriteNs_get(void);
 int ct_semantics_TypeInitRewriteNs_tc_needs_init(struct semantics_TypeCheck * self_, const char * type);
 int ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeCheck * self_, const char * type);
 int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap);

@@ -630,6 +630,6 @@ void ct_semantics_Memory_set_leak_impl(struct semantics_Memory *, int v);
 int ct_semantics_Memory_ret_owned(struct semantics_Memory *);
 void ct_semantics_Memory_set_ret_owned(struct semantics_Memory *, int v);
 int ct_semantics_MemoryScanNs_mentions_live(struct semantics_Memory * self, int e);
-struct semantics_Memory * ct_semantics_Memory_get();
+struct semantics_Memory * ct_semantics_Memory_get(void);
 
 #endif

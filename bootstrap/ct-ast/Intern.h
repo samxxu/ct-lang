@@ -554,6 +554,7 @@ struct source_Intern {
     int unused;
 };
 struct source_InternNs {
+    char _ct_pad;
 };
 const char * ct_source_ct_internf(const char *, ...);
 void ct_source_ct_dir_cname_reset(void);
@@ -562,6 +563,6 @@ const char * ct_source_ct_dir_cname_for(const char *);
 const char * ct_source_InternNs_intern(const char * s);
 const char * ct_source_InternNs_intern_len(const char * s, int len);
 const char * ct_source_InternNs_join(const char * a, const char * b);
-void ct_source_InternNs_reset();
+void ct_source_InternNs_reset(void);
 
 #endif

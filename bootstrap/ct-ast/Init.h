@@ -571,6 +571,7 @@ struct emit_InitOps_iface {
 extern const struct emit_InitOps_vtbl ct_emit_Init_emit_InitOps_vtable;
 
 struct emit_InitNs {
+    char _ct_pad;
 };
 struct emit_Init {
     struct symbols_Symbols * sym;
@@ -581,6 +582,6 @@ void ct_emit_InitNs_indent(FILE * f, int n);
 const char * ct_emit_InitNs_unqualify(const char * type);
 const char * ct_emit_InitNs_type_key(const char * type, int strip_stars);
 void ct_emit_InitNs_bind(void * sym, void * * out);
-struct emit_Init * ct_emit_Init_get();
+struct emit_Init * ct_emit_Init_get(void);
 
 #endif

@@ -830,7 +830,7 @@ void ct_build_ct_module_free_flags(void);
 void ct_build_ct_module_bind(void *, void *, void *, void *, void *, void *, void *);
 int ct_build_ct_module_io_mask(int);
 int ct_build_Module_br_status_code(int st);
-struct build_Module * ct_build_Module_get();
+struct build_Module * ct_build_Module_get(void);
 int ct_build_Module_import_file_exists_cs(const char * path);
 
 #endif

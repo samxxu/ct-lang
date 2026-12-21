@@ -544,10 +544,10 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-struct ast_StrPool * ct_ast_StrPoolNs_strpool_get();
-int ct_ast_StrPoolNs_strpool_begin();
+struct ast_StrPool * ct_ast_StrPoolNs_strpool_get(void);
+int ct_ast_StrPoolNs_strpool_begin(void);
 int ct_ast_StrPoolNs_strpool_put(int c);
-void ct_ast_StrPoolNs_strpool_end();
+void ct_ast_StrPoolNs_strpool_end(void);
 const char * ct_ast_StrPoolNs_strpool_at(int off);
 static struct ast_StrPool ast_g_strpool;
 /* selfhost/ct-ast/ast/StrPool.type.ct:31 */

@@ -581,6 +581,6 @@ int ct_grammar_Expr_closure_capture_add(struct grammar_Expr *, int ci, int vi, i
 int ct_grammar_Expr_closure_walk(struct grammar_Expr *, int ci, int n, int pstart);
 int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *, int ci, int n);
 int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *, int ci, int n);
-struct grammar_ExprClosureHost * ct_grammar_ExprClosureHost_get();
+struct grammar_ExprClosureHost * ct_grammar_ExprClosureHost_get(void);
 
 #endif

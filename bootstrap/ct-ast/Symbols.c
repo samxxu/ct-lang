@@ -649,7 +649,7 @@ struct symbols_Symbols {
 };
 unsigned ct_symbols_SymRows_type_index_hash(const char * s);
 int ct_symbols_SymRows_rows_ensure(void * * rows, int * cap, int need, int size, int initial);
-struct symbols_Symbols * ct_symbols_Symbols_new();
+struct symbols_Symbols * ct_symbols_Symbols_new(void);
 struct symbols_Scope * ct_symbols_Symbols_scope(struct symbols_Symbols *);
 struct symbols_ParseCtx * ct_symbols_Symbols_ctx(struct symbols_Symbols *);
 struct symbols_TypeTable * ct_symbols_Symbols_types(struct symbols_Symbols *);

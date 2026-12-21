@@ -656,7 +656,7 @@ const struct grammar_StmtDeclNodeOps_vtbl ct_grammar_Stmt_grammar_StmtDeclNodeOp
 
 void ct_grammar_ct_stmt_bind(void *, void *, void *, void *, void *);
 const char * ct_grammar_StmtAggNs_agg_span_end(const char * p);
-struct grammar_Stmt * ct_grammar_Stmt_get();
+struct grammar_Stmt * ct_grammar_Stmt_get(void);
 static struct grammar_StmtAgg grammar_g_agg = { .__grammar_stmtaggops_vptr = &ct_grammar_StmtAgg_grammar_StmtAggOps_vtable };
 static struct grammar_StmtOwn grammar_g_own = { .__grammar_stmtownops_vptr = &ct_grammar_StmtOwn_grammar_StmtOwnOps_vtable };
 static struct grammar_StmtBrace grammar_g_brace = { .__grammar_stmtbraceops_vptr = &ct_grammar_StmtBrace_grammar_StmtBraceOps_vtable };

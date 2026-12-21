@@ -628,24 +628,34 @@ struct semantics_OwnPlanner {
     const struct semantics_OwnRec_vtbl *__semantics_ownrec_vptr;
 };
 struct semantics_OwnRecHost {
+    char _ct_pad;
 };
 struct semantics_OwnRows {
+    char _ct_pad;
 };
 struct semantics_OwnRowsPush {
+    char _ct_pad;
 };
 struct semantics_OwnSession {
+    char _ct_pad;
 };
 struct semantics_OwnBlock {
+    char _ct_pad;
 };
 struct semantics_OwnText {
+    char _ct_pad;
 };
 struct semantics_OwnType {
+    char _ct_pad;
 };
 struct semantics_OwnRet {
+    char _ct_pad;
 };
 struct semantics_OwnFind {
+    char _ct_pad;
 };
 struct semantics_OwnClass {
+    char _ct_pad;
 };
 struct Vec_semantics__sb__live__row ct_Vec_semantics__sb__live__row_from(struct semantics_sb_live_row * items, int n);
 int ct_Vec_semantics__sb__live__row_len(void *self);
@@ -732,23 +742,23 @@ int ct_semantics_sb_value_type_owns(struct semantics_OwnHost *, const char *);
 int ct_semantics_adt_owns(struct semantics_OwnHost *, int, int);
 const char * ct_semantics_base_type_text(const char *);
 const char * ct_semantics_emit_gsub_type_text(struct semantics_OwnHost *, const char *);
-struct semantics_OwnPlanner * ct_semantics_OwnPlanner_get();
-struct semantics_OwnPlanner * ct_semantics_OwnRows_own_obj();
-struct semantics_StrRetain * ct_semantics_OwnRows_own_state();
+struct semantics_OwnPlanner * ct_semantics_OwnPlanner_get(void);
+struct semantics_OwnPlanner * ct_semantics_OwnRows_own_obj(void);
+struct semantics_StrRetain * ct_semantics_OwnRows_own_state(void);
 struct semantics_sb_live_row * ct_semantics_OwnRows_sb_live_at(int i);
 struct semantics_sb_block_row * ct_semantics_OwnRows_sb_block_at(int i);
 struct semantics_sb_field_row * ct_semantics_OwnRows_sb_field_at(int i);
 struct semantics_sb_local_row * ct_semantics_OwnRows_sb_local_at(int i);
-int ct_semantics_OwnRows_sb_live_len();
-int ct_semantics_OwnRows_sb_block_len();
-int ct_semantics_OwnRows_sb_field_len();
-int ct_semantics_OwnRows_sb_local_len();
-void ct_semantics_OwnRows_sb_rows_clear();
-void ct_semantics_OwnRows_sb_fields_clear();
+int ct_semantics_OwnRows_sb_live_len(void);
+int ct_semantics_OwnRows_sb_block_len(void);
+int ct_semantics_OwnRows_sb_field_len(void);
+int ct_semantics_OwnRows_sb_local_len(void);
+void ct_semantics_OwnRows_sb_rows_clear(void);
+void ct_semantics_OwnRows_sb_fields_clear(void);
 void ct_semantics_OwnRowsPush_sb_block_push_row(int blk, int lblk, int kind);
 void ct_semantics_OwnRowsPush_sb_live_truncate(int n);
 void ct_semantics_OwnRowsPush_sb_local_truncate(int n);
-void ct_semantics_OwnRowsPush_sb_block_pop();
+void ct_semantics_OwnRowsPush_sb_block_pop(void);
 void ct_semantics_OwnRowsPush_sb_field_truncate(int n);
 void ct_semantics_OwnRowsPush_sb_field_push(const char * path, int owner, int depth, int maybe);
 void ct_semantics_OwnRowsPush_sb_live_push(const char * name, const char * type, int own, int adrop);

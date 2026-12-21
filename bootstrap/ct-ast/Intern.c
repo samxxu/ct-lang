@@ -560,7 +560,7 @@ const char * ct_source_ct_dir_cname_for(const char *);
 const char * ct_source_InternNs_intern(const char * s);
 const char * ct_source_InternNs_intern_len(const char * s, int len);
 const char * ct_source_InternNs_join(const char * a, const char * b);
-void ct_source_InternNs_reset();
+void ct_source_InternNs_reset(void);
 static struct source_CtDirCName source_g_ct_dir_cnames[CT_DIR_CNAME_MAX];
 static int source_g_ct_dir_ncname;
 static char * * source_g_iset;

@@ -548,16 +548,17 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct ast_StrPoolNs {
+    char _ct_pad;
 };
 struct ast_StrPool {
     char * pool;
     int len;
     int cap;
 };
-struct ast_StrPool * ct_ast_StrPoolNs_strpool_get();
-int ct_ast_StrPoolNs_strpool_begin();
+struct ast_StrPool * ct_ast_StrPoolNs_strpool_get(void);
+int ct_ast_StrPoolNs_strpool_begin(void);
 int ct_ast_StrPoolNs_strpool_put(int c);
-void ct_ast_StrPoolNs_strpool_end();
+void ct_ast_StrPoolNs_strpool_end(void);
 const char * ct_ast_StrPoolNs_strpool_at(int off);
 
 #endif

@@ -817,6 +817,7 @@ extern const struct symbols_ImplOps_vtbl ct_symbols_ImplReg_symbols_ImplOps_vtab
 extern const struct symbols_AdtOps_vtbl ct_symbols_AdtReg_symbols_AdtOps_vtable;
 
 struct symbols_SymRows {
+    char _ct_pad;
 };
 struct symbols_TypeAlias {
     const char * name;
@@ -1216,7 +1217,7 @@ struct symbols_Registries {
 };
 unsigned ct_symbols_SymRows_type_index_hash(const char * s);
 int ct_symbols_SymRows_rows_ensure(void * * rows, int * cap, int need, int size, int initial);
-struct symbols_Symbols * ct_symbols_Symbols_new();
+struct symbols_Symbols * ct_symbols_Symbols_new(void);
 struct symbols_Scope * ct_symbols_Symbols_scope(struct symbols_Symbols *);
 struct symbols_ParseCtx * ct_symbols_Symbols_ctx(struct symbols_Symbols *);
 struct symbols_TypeTable * ct_symbols_Symbols_types(struct symbols_Symbols *);

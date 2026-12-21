@@ -564,6 +564,6 @@ struct cli_Driver;
 struct MainNs;
 extern const struct grammar_ExprNew_vtbl ct_grammar_ExprAdtCtor_grammar_ExprNew_vtable;
 
-struct grammar_ExprAdtCtor * ct_grammar_ExprAdtCtor_get();
+struct grammar_ExprAdtCtor * ct_grammar_ExprAdtCtor_get(void);
 
 #endif

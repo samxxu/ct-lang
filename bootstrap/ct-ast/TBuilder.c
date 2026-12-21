@@ -808,8 +808,8 @@ const struct tir_BlockBuilderOps_vtbl ct_tir_BlockBuilder_tir_BlockBuilderOps_vt
 const struct tir_TBuilderOps_vtbl ct_tir_TBuilder_tir_TBuilderOps_vtable;
 const struct tir_TBuilderDeclOps_vtbl ct_tir_TBuilder_tir_TBuilderDeclOps_vtable;
 
-struct tir_TirEntry * ct_tir_TirEntry_get();
-int ct_tir_TirEntry_ct_tir_shadow_on();
+struct tir_TirEntry * ct_tir_TirEntry_get(void);
+int ct_tir_TirEntry_ct_tir_shadow_on(void);
 int ct_tir_TirEntry_ct_tir_build_program(struct tir_TirEntry *, int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp);
 int ct_tir_TirEntry_ct_tir_shadow_program(struct tir_TirEntry *, int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp);
 int ct_tir_TirEntry_ct_tir_build_unit(struct tir_TirEntry *, void * up, int mod_unit, void * symp);

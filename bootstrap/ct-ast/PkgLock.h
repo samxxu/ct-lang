@@ -558,6 +558,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct pkg_PkgLockNs {
+    char _ct_pad;
 };
 struct pkg_PkgLock {
     int unused;
@@ -589,8 +590,8 @@ int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_L
 int ct_pkg_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap);
 int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog);
 int ct_pkg_PkgLockNs_pkg_update(const char * prog);
-int ct_pkg_PkgLockNs_pkg_verify_strict();
+int ct_pkg_PkgLockNs_pkg_verify_strict(void);
 int ct_pkg_PkgLockNs_pkg_verify(const char * prog, int strict);
-int ct_pkg_PkgLockNs_manifest_strict_default();
+int ct_pkg_PkgLockNs_manifest_strict_default(void);
 
 #endif

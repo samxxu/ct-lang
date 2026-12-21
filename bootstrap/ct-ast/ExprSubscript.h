@@ -569,10 +569,12 @@ struct MainNs;
 extern const struct grammar_ExprSubscript_vtbl ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_vtable;
 
 struct grammar_ExprSubscriptNs {
+    char _ct_pad;
 };
 struct grammar_ExprSubscriptLookupNs {
+    char _ct_pad;
 };
-struct grammar_ExprSubscriptHost * ct_grammar_ExprSubscriptNs_host();
+struct grammar_ExprSubscriptHost * ct_grammar_ExprSubscriptNs_host(void);
 int ct_grammar_ExprSubscriptNs_ci_param_count(struct grammar_Expr * host, int m);
 const char * ct_grammar_ExprSubscriptNs_ci_subst_type(struct grammar_Expr * host, const char * bty, int row, const char * type);
 const char * ct_grammar_ExprSubscriptNs_ci_param_type(struct grammar_Expr * host, const char * bty, int m, int row, int pi);

@@ -554,6 +554,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct pkg_IndexModelNs {
+    char _ct_pad;
 };
 struct pkg_PkgIndex {
     int unused;

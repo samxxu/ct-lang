@@ -721,9 +721,10 @@ struct grammar_StmtSpecial {
     const struct grammar_StmtSpecialAttrOps_vtbl *__grammar_stmtspecialattrops_vptr;
 };
 struct grammar_StmtAggNs {
+    char _ct_pad;
 };
 void ct_grammar_ct_stmt_bind(void *, void *, void *, void *, void *);
 const char * ct_grammar_StmtAggNs_agg_span_end(const char * p);
-struct grammar_Stmt * ct_grammar_Stmt_get();
+struct grammar_Stmt * ct_grammar_Stmt_get(void);
 
 #endif

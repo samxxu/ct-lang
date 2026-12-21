@@ -1975,9 +1975,9 @@ static void __attribute__((unused)) Vec_lir__ClosureBinding__elem_release(struct
     (void)e;
 }
 
-struct lir_ClosureTable * ct_lir_LowerSession_closure_table_new();
-struct lir_HoistRefTable * ct_lir_LowerSession_href_table_new();
-struct lir_IntoTable * ct_lir_LowerSession_into_table_new();
+struct lir_ClosureTable * ct_lir_LowerSession_closure_table_new(void);
+struct lir_HoistRefTable * ct_lir_LowerSession_href_table_new(void);
+struct lir_IntoTable * ct_lir_LowerSession_into_table_new(void);
 int ct_lir_LowerSession_lw_closure_register(struct lir_LowerSession *, const char * name, int ci);
 int ct_lir_LowerSession_lw_closure_var(struct lir_LowerSession *, const char * name);
 int ct_lir_LowerSession_lw_hoist_add(struct lir_LowerSession *, int teid, int temp);
@@ -2001,9 +2001,9 @@ int ct_lir_LowerSession_lw_sb_add2(struct lir_LowerSession *, const char * name,
 int ct_lir_LowerSession_lw_sb_add(struct lir_LowerSession *, const char * name, int block, int kind, const char * prefix, int own);
 int ct_lir_LowerSession_lw_sb_find(struct lir_LowerSession *, const char * name);
 void ct_lir_LowerSession_lw_session_free(struct lir_LowerSession *);
-struct lir_OwnLocalTable * ct_lir_LowerSession_own_table_new();
-struct lir_ParamTable * ct_lir_LowerSession_param_table_new();
-struct lir_HoistSlotTable * ct_lir_LowerSession_slot_table_new();
+struct lir_OwnLocalTable * ct_lir_LowerSession_own_table_new(void);
+struct lir_ParamTable * ct_lir_LowerSession_param_table_new(void);
+struct lir_HoistSlotTable * ct_lir_LowerSession_slot_table_new(void);
 /* selfhost/ct-ast/lir/LowerSession.type.ct:200 */
 struct lir_ClosureTable * ct_lir_LowerSession_closure_table_new() {
     return (struct lir_ClosureTable *)(calloc(1, sizeof(struct lir_ClosureTable)));

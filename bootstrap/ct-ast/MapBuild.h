@@ -601,12 +601,13 @@ struct grammar_MapBuild {
     const struct grammar_MapBuildParseOps_vtbl *__grammar_mapbuildparseops_vptr;
 };
 struct grammar_MapBuildNs {
+    char _ct_pad;
 };
 void ct_grammar_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
 int ct_grammar_MapBuildNs_mapb_ident(int c);
 int ct_grammar_MapBuildNs_mapb_type_word(const char * s);
 int ct_grammar_MapBuildNs_mapb_all_caps(const char * s);
 int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const char * name);
-struct grammar_MapBuild * ct_grammar_MapBuild_get();
+struct grammar_MapBuild * ct_grammar_MapBuild_get(void);
 
 #endif

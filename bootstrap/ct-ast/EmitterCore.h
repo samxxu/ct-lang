@@ -592,6 +592,7 @@ struct emit_EmitterTryOps_iface {
 };
 
 struct emit_EmitName {
+    char _ct_pad;
 };
 struct emit_EmitEnv {
     struct ast_Arena * arena;

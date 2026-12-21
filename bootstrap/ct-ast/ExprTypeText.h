@@ -561,8 +561,10 @@ struct grammar_ExprTypeText {
     int unused;
 };
 struct grammar_ExprTypeTextNs {
+    char _ct_pad;
 };
 struct grammar_ExprTypeTextSubstNs {
+    char _ct_pad;
 };
 int ct_grammar_ExprTypeTextNs_id_char(int c);
 int ct_grammar_ExprTypeTextNs_qual_at(const char * p, int prev_id);

@@ -458,6 +458,11 @@ impl DeclTypeOps for DeclWriter {
             if (!is_static) {
                 const char *rt = source::ct_dir_cname_for(tagp);
                 fprintf(self->ctx->host->env.out, "struct %s *", rt ? rt : tagp);
+            } else if ((*self->ctx->host->env.arena->node(m)).a <= 0) {
+                /* SH-189: a zero-parameter `static` method is a prototype with
+                   an empty parameter list, which ISO C99 read as "unspecified
+                   arguments" (`-Wstrict-prototypes`); `(void)` says it. */
+                fputs("void", self->ctx->host->env.out);
             }
             for (k = (*self->ctx->host->env.arena->node(m)).a; k > 0; k = (*self->ctx->host->env.arena->node(k)).next) {
                 if (!is_static || k != (*self->ctx->host->env.arena->node(m)).a) fputs(", ", self->ctx->host->env.out);
@@ -615,10 +620,21 @@ impl DeclTypeOps for DeclWriter {
            tag (the parent writer skips this body there) and the definition unit's
            `.c` carries the full field list, the single layout every consumer uses
            through pointers. */
+        {
+            int ct_nfields = 0;
         for (m = (*self->ctx->host->env.arena->node(n)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next) {
             self->ctx->host->emit_indent( ind + 1);
             if (self->ctx->host->emit_field( m, ind + 1) != 0) return -1;
             fputs(";\n", self->ctx->host->env.out);
+            ct_nfields++;
+        }
+        /* SH-189: ISO C99 forbids an empty struct (it is a GNU extension). A
+           zero-field namespace / marker type gets one padding byte; nothing
+           reads or sizes those types, so no other layout moves. */
+        if (ct_nfields == 0) {
+            self->ctx->host->emit_indent( ind + 1);
+            fputs("char _ct_pad;\n", self->ctx->host->env.out);
+        }
         }
         struct AdtTable *w11_adt_563 = self->ctx->host->env.sym->adt();
         si = w11_adt_563->find_struct((*self->ctx->host->env.arena->node(n)).text2);

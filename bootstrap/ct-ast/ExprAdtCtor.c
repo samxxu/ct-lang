@@ -566,7 +566,7 @@ struct cli_Driver;
 struct MainNs;
 const struct grammar_ExprNew_vtbl ct_grammar_ExprAdtCtor_grammar_ExprNew_vtable;
 
-struct grammar_ExprAdtCtor * ct_grammar_ExprAdtCtor_get();
+struct grammar_ExprAdtCtor * ct_grammar_ExprAdtCtor_get(void);
 static struct grammar_ExprAdtCtor grammar_g_expr_adt_ctor = { .__grammar_exprnew_vptr = &ct_grammar_ExprAdtCtor_grammar_ExprNew_vtable };
 /* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:77 */
 static int ct_grammar_ExprAdtCtor_grammar_ExprNew_Box_member_deref(void *self, int recv, int arrow, const char * fname, struct source_Pos srcpos, int * out) {

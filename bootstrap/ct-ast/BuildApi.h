@@ -555,8 +555,10 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct program_BuildTextNs {
+    char _ct_pad;
 };
 struct program_BuildApiNs {
+    char _ct_pad;
 };
 struct program_BuildApi {
     int unused;

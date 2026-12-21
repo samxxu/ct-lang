@@ -579,8 +579,9 @@ struct MainNs;
 extern const struct grammar_ExprTypeParse_vtbl ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_vtable;
 
 struct grammar_ExprTypeParseNs {
+    char _ct_pad;
 };
-struct grammar_ExprTypeParseHost * ct_grammar_ExprTypeParseNs_host();
+struct grammar_ExprTypeParseHost * ct_grammar_ExprTypeParseNs_host(void);
 const char * ct_grammar_ExprTypeParseNs_inst_spell(const char * tname, int nargs, char * * args);
 int ct_grammar_ExprTypeParseNs_type_only_qualifiers(const char * spell);
 const char * ct_grammar_Expr_type_resolve_name(struct grammar_Expr *, const char * name);

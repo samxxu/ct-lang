@@ -551,7 +551,7 @@ struct cli_Driver;
 struct MainNs;
 const struct build_CacheOps_vtbl ct_build_Cache_build_CacheOps_vtable;
 
-struct build_Cache * ct_build_Cache_get();
+struct build_Cache * ct_build_Cache_get(void);
 static struct build_Cache build_g_cache = { .__build_cacheops_vptr = &ct_build_Cache_build_CacheOps_vtable };
 /* selfhost/ct-ast/build/Cache.type.ct:50 */
 static unsigned long ct_build_Cache_build_CacheOps_digest(void *self, const char * s) {

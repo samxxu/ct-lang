@@ -923,6 +923,6 @@ struct grammar_ParseDecl {
 struct ast_CallTemps * ct_grammar_ct_parser_calltemps(void);
 void ct_grammar_ct_parse_bind(void *, void *, void *, void *, void *);
 int ct_grammar_ct_parse_io_call_line(int);
-struct grammar_Parser * ct_grammar_Parser_get();
+struct grammar_Parser * ct_grammar_Parser_get(void);
 
 #endif

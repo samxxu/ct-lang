@@ -573,7 +573,7 @@ struct semantics_CheckPoint {
 };
 void ct_semantics_CheckOpts_ct_check_entry_bind(void * ty, void * mem);
 void ct_semantics_CheckOpts_ct_check_entry_set_path(const char * path);
-int ct_semantics_CheckOpts_ct_check_entry_in_builtin_layer();
+int ct_semantics_CheckOpts_ct_check_entry_in_builtin_layer(void);
 void ct_semantics_CheckOpts_ct_check_entry_set_in_builtin_layer(int on);
 int ct_semantics_CheckOpts_ct_check_entry_iface_type_text(const char * type, const char * * tout);
 int ct_semantics_CheckOpts_ct_check_entry_type_has_array_init(const char * type);

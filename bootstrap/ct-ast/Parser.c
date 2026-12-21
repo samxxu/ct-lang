@@ -651,7 +651,7 @@ static __attribute__((unused)) int ct_pat_arg_room(int, int, int);
 static __attribute__((unused)) int ct_parser_st_hook(int, int);
 void ct_grammar_ct_parse_bind(void *, void *, void *, void *, void *);
 int ct_grammar_ct_parse_io_call_line(int);
-struct grammar_Parser * ct_grammar_Parser_get();
+struct grammar_Parser * ct_grammar_Parser_get(void);
 static struct grammar_ParseTrait grammar_g_tr = { .__grammar_parsetraitops_vptr = &ct_grammar_ParseTrait_grammar_ParseTraitOps_vtable };
 static struct grammar_ParseGeneric grammar_g_gen = { .__grammar_parsegenericops_vptr = &ct_grammar_ParseGeneric_grammar_ParseGenericOps_vtable };
 static struct grammar_ParseEnum grammar_g_en = { .__grammar_parseenumops_vptr = &ct_grammar_ParseEnum_grammar_ParseEnumOps_vtable };

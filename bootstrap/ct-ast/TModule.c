@@ -701,7 +701,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-struct tir_TModule * ct_tir_TModule_get();
+struct tir_TModule * ct_tir_TModule_get(void);
 const struct tir_TirStats * ct_tir_TModule_stats_view(struct tir_TModule *);
 const struct tir_TirFiles * ct_tir_TModule_files_view(struct tir_TModule *);
 const struct tir_TirPools * ct_tir_TModule_pools_view(struct tir_TModule *);

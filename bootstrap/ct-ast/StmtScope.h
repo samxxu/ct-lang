@@ -554,6 +554,7 @@ struct grammar_StmtScope {
     int unused;
 };
 struct grammar_StmtScopeNs {
+    char _ct_pad;
 };
 int ct_grammar_StmtScopeNs_var_scope(struct symbols_Symbols * sym, int vi);
 int ct_grammar_StmtScopeNs_outlives(struct symbols_Symbols * sym, int target, int source);

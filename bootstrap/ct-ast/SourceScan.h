@@ -549,6 +549,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct cli_SourceScanNs {
+    char _ct_pad;
 };
 struct cli_SourceScan {
     int unused;

@@ -38,3 +38,13 @@
 - 严格开关下警告数从 6,874 降至 < 100（残余为 `-Wconversion` 等独立面）；
 - 生成 C 语义不变：seed 两轮逐字节（pad 改变 sizeof 的情形需逐一确认无二进制面依赖）；
 - `check-all` 绿。
+
+## 处置（DEV，2026-12-21）
+
+- 基线实测（自举 emit）：严格开关下 6610 条警告（`strict-prototypes` 3617 + 空 struct 2993）。
+- 修复两处发射器根因：
+  - `DeclWriter` 的 `static` trait-method 原型在零参时漏写 `(void)`（`void ct_source_InternNs_reset();`）；
+  - `DeclWriter` 的 `emit_struct` 对零字段 namespace/marker 类型补 `char _ct_pad;`。
+- 效果：严格警告 **6610 → 160**（残余为 `-Wconversion` 等独立面，归 [SH-192](sh192-codegen-hygiene-backlog.md)）。
+- 红证：`test/ast/sh189_strict_c99.sh`（旧发射器 123 个空 struct）。
+- 绿灯：`check-seed` 两轮逐字节（自举通过）；`g1`、`p85_m0`（corpus 重签）、p88（`emitted_after` 193646）、`static_colon`（断言更新为 `(void)`）、`check-all` 16 硬门禁通过。

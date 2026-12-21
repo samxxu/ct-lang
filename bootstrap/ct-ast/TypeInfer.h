@@ -583,14 +583,19 @@ struct semantics_TypeInferHost {
     const struct semantics_TypeInferRec_vtbl *__semantics_typeinferrec_vptr;
 };
 struct semantics_TypeInferIface {
+    char _ct_pad;
 };
 struct semantics_TypeInferBox {
+    char _ct_pad;
 };
 struct semantics_TypeInferNode {
+    char _ct_pad;
 };
 struct semantics_TypeInferNodeExtra {
+    char _ct_pad;
 };
 struct semantics_TypeInferQuery {
+    char _ct_pad;
 };
 int ct_semantics_TypeInferIface_tc_is_iface_type_text(struct semantics_TypeCheck * h, const char * type, const char * * tout);
 int ct_semantics_TypeInferIface_tc_is_iface_type(struct semantics_TypeCheck * h, const char * type, char * tout, int tcap);

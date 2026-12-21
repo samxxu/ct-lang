@@ -551,6 +551,7 @@ struct diag_DiagRegistry {
     int unused;
 };
 struct diag_DiagCodeNs {
+    char _ct_pad;
 };
 const char * ct_diag_DiagCodeNs_code_for_error(const char * msg);
 const char * ct_diag_DiagCodeNs_warn_code(int kind);

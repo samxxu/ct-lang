@@ -645,9 +645,9 @@ const struct emit_EntryPlanOps_vtbl ct_emit_EntryWriter_emit_EntryPlanOps_vtable
 const struct emit_EntryGlueOps_vtbl ct_emit_EntryWriter_emit_EntryGlueOps_vtable;
 
 int ct_emit_ee_lir_body(const char *, void *, int, int, int *, int);
-int ct_emit_EntryMap_map_count();
+int ct_emit_EntryMap_map_count(void);
 struct program_MapTable * ct_emit_EntryMap_map_at(int i);
-int ct_emit_EntryMap_call_count();
+int ct_emit_EntryMap_call_count(void);
 struct program_Call * ct_emit_EntryMap_call_at(int i);
 int ct_emit_EntryMap_elem_foreign(const char * type, int tmpl);
 int ct_emit_EntryText_iface_type_text(const char * type, const char * * tout);

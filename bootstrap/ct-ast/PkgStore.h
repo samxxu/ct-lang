@@ -577,8 +577,10 @@ extern const struct pkg_ct_PkgShaNsRecOps_vtbl ct_pkg_PkgShaNsRec_pkg_ct_PkgShaN
 extern const struct pkg_ct_PkgStoreNsRecOps_vtbl ct_pkg_PkgStoreNsRec_pkg_ct_PkgStoreNsRecOps_vtable;
 
 struct pkg_PkgStoreNs {
+    char _ct_pad;
 };
 struct pkg_PkgShaNs {
+    char _ct_pad;
 };
 struct pkg_PkgStore {
     int unused;
@@ -595,9 +597,11 @@ struct pkg_ShaPaths {
     int cap;
 };
 struct pkg_PkgShaNsRec {
+    char _ct_pad;
     const struct pkg_ct_PkgShaNsRecOps_vtbl *__pkg_ct_pkgshansrecops_vptr;
 };
 struct pkg_PkgStoreNsRec {
+    char _ct_pad;
     const struct pkg_ct_PkgStoreNsRecOps_vtbl *__pkg_ct_pkgstorensrecops_vptr;
 };
 void ct_pkg_PkgShaNs_sha256_init(struct pkg_Sha256 * s);
@@ -611,16 +615,16 @@ char * ct_pkg_PkgShaNs_sha_copy(const char * s);
 int ct_pkg_PkgShaNs_sha_paths_add(struct pkg_ShaPaths * sp, const char * rel);
 void ct_pkg_PkgShaNs_sha_paths_free(struct pkg_ShaPaths * sp);
 int ct_pkg_PkgShaNs_sha_paths_check(struct pkg_ShaPaths * sp);
-struct pkg_PkgShaNsRec * ct_pkg_PkgShaNsRec_get();
+struct pkg_PkgShaNsRec * ct_pkg_PkgShaNsRec_get(void);
 int ct_pkg_PkgShaNs_sha_collect(const char * dir, const char * rel, struct pkg_ShaPaths * sp);
 void ct_pkg_PkgStoreNs_sha_sort(struct pkg_ShaPaths * sp);
 int ct_pkg_PkgStoreNs_pkgo_copy_file(struct pkg_Pkg * self_, const char * src, const char * dst);
-struct pkg_PkgStoreNsRec * ct_pkg_PkgStoreNsRec_get();
+struct pkg_PkgStoreNsRec * ct_pkg_PkgStoreNsRec_get(void);
 int ct_pkg_PkgStoreNs_pkgo_copy_tree(struct pkg_Pkg * self_, const char * src, const char * dst);
 int ct_pkg_PkgStoreNs_pkgo_dir_digest_mode(struct pkg_Pkg * self_, const char * dir, char * out, size_t cap, int v1);
 int ct_pkg_PkgStoreNs_pkgo_dir_digest(struct pkg_Pkg * self_, const char * dir, char * out, size_t cap);
 int ct_pkg_PkgStoreNs_pkgo_ensure_dir(struct pkg_Pkg * self_, const char * path);
-char * ct_pkg_PkgStoreNs_pkg_store_root();
+char * ct_pkg_PkgStoreNs_pkg_store_root(void);
 char * ct_pkg_PkgStoreNs_pkg_store_dir(const char * publisher, const char * name, const char * ver);
 char * ct_pkg_PkgStoreNs_pkg_store_pkgdir(const char * full, const char * ver);
 int ct_pkg_PkgStoreNs_pkg_mkdirs(const char * path);

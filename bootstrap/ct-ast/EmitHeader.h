@@ -571,6 +571,7 @@ struct emit_EmitHeader {
     int unused;
 };
 struct emit_EmitHeaderNs {
+    char _ct_pad;
 };
 int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, struct program_Unit * un, const char * upath);
 struct lir_LSpellRow * ct_emit_EmitHeaderNs_param_row(int funrow, int k);

@@ -641,7 +641,7 @@ struct MainNs;
 const struct grammar_ExprBinding_vtbl ct_grammar_ExprCallCheck_grammar_ExprBinding_vtable;
 
 int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *, int args, int fi, int ti, int mi, const char * * out);
-struct grammar_ExprCallCheck * ct_grammar_ExprCallCheck_get();
+struct grammar_ExprCallCheck * ct_grammar_ExprCallCheck_get(void);
 static __attribute__((unused)) struct grammar_ExprCallCheck grammar_g_expr_call_check = { .__grammar_exprbinding_vptr = &ct_grammar_ExprCallCheck_grammar_ExprBinding_vtable };
 /* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:246 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_binding_convert(void *self, int expr, const char * target, struct source_Pos srcpos) {

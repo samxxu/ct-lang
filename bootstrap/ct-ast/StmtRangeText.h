@@ -561,6 +561,7 @@ struct grammar_StmtRangeText {
     int unused;
 };
 struct grammar_StmtRangeTextNs {
+    char _ct_pad;
 };
 int ct_grammar_StmtRangeTextNs_range_word_is(const char * w, int n, const char * kw);
 int ct_grammar_StmtRangeTextNs_loop_count_class(const char * t);

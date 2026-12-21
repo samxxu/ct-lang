@@ -645,7 +645,7 @@ const struct grammar_ExprInstantiate_vtbl ct_grammar_ExprInstantiateHost_grammar
 const struct grammar_ExprInstantiateCallOps_vtbl ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_vtable;
 
 int ct_grammar_Expr_expr_generic_param(struct grammar_Expr *, const char * name);
-struct grammar_ExprInstantiateHost * ct_grammar_ExprInstantiateHost_get();
+struct grammar_ExprInstantiateHost * ct_grammar_ExprInstantiateHost_get(void);
 static __attribute__((unused)) struct grammar_ExprInstantiateHost grammar_g_expr_instantiate = { .__grammar_exprinstantiate_vptr = &ct_grammar_ExprInstantiateHost_grammar_ExprInstantiate_vtable,
         .__grammar_exprinstantiatecallops_vptr = &ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_vtable };
 /* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:164 */

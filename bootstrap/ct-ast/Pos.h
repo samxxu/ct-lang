@@ -550,6 +550,7 @@ struct source_Pos {
     int col;
 };
 struct source_PosNs {
+    char _ct_pad;
 };
 struct source_Pos ct_source_PosNs_new(int ln, int cl);
 int ct_source_PosNs_eq(struct source_Pos a, struct source_Pos b);

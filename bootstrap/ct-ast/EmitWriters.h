@@ -906,6 +906,7 @@ extern const struct emit_EmitSupportOps_vtbl ct_emit_EmitSupport_emit_EmitSuppor
 extern const struct emit_EmitBufOps_vtbl ct_emit_EmitBuf_emit_EmitBufOps_vtable;
 
 struct emit_EmitWritersNs {
+    char _ct_pad;
 };
 struct emit_EmitWriters {
     int unused;

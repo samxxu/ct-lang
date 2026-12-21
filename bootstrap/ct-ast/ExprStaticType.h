@@ -582,6 +582,7 @@ extern const struct grammar_ExprStaticTypeCtypeOps_vtbl ct_grammar_ExprStaticTyp
 extern const struct grammar_ExprStaticTypeFnptrOps_vtbl ct_grammar_ExprStaticTypeHost_grammar_ExprStaticTypeFnptrOps_vtable;
 
 struct grammar_ExprStaticTypeNs {
+    char _ct_pad;
 };
 int ct_grammar_Expr_expr_generic_token(struct grammar_Expr *);
 const char * ct_grammar_Expr_ctype_adtctor(struct grammar_Expr *, int n, int * array_depth, int depth);
@@ -597,7 +598,7 @@ const char * ct_grammar_Expr_ctype_mcall(struct grammar_Expr *, int n, int * arr
 const char * ct_grammar_Expr_ctype_slice_index(struct grammar_Expr *, int n, int * array_depth, int depth);
 const char * ct_grammar_Expr_ctype_slice_get(struct grammar_Expr *, int n, int * array_depth, int depth);
 const char * ct_grammar_Expr_ctype_slice_range(struct grammar_Expr *, int n, int * array_depth, int depth);
-struct grammar_ExprStaticTypeHost * ct_grammar_ExprStaticTypeNs_host();
+struct grammar_ExprStaticTypeHost * ct_grammar_ExprStaticTypeNs_host(void);
 int ct_grammar_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * ret, const char * * params);
 int ct_grammar_ExprStaticTypeNs_fnptr_param_count(const char * ps);
 

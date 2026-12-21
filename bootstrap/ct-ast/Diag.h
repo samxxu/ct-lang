@@ -554,12 +554,16 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct diag_DiagStats {
+    char _ct_pad;
 };
 struct diag_DiagBanner {
+    char _ct_pad;
 };
 struct diag_DiagWarn {
+    char _ct_pad;
 };
 struct diag_DiagCfg {
+    char _ct_pad;
 };
 int ct_diag_Diag_sem_error(struct diag_Diag *, struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_Diag_sem_count(struct diag_Diag *);
@@ -592,14 +596,14 @@ void ct_diag_DiagCfg_types_class(int mask, int level);
 void ct_diag_DiagCfg_codes(int on);
 void ct_diag_DiagCfg_leaks_error(int on);
 void ct_diag_DiagCfg_deny_deprecated(int on);
-int ct_diag_DiagCfg_leaks_failed();
-int ct_diag_DiagCfg_class_assign();
-int ct_diag_DiagCfg_class_return();
-int ct_diag_DiagCfg_class_container();
-void ct_diag_DiagCfg_reset_all();
-int ct_diag_DiagStats_nsem();
-int ct_diag_DiagStats_nwarn();
-struct diag_Diag * ct_diag_Diag_new();
+int ct_diag_DiagCfg_leaks_failed(void);
+int ct_diag_DiagCfg_class_assign(void);
+int ct_diag_DiagCfg_class_return(void);
+int ct_diag_DiagCfg_class_container(void);
+void ct_diag_DiagCfg_reset_all(void);
+int ct_diag_DiagStats_nsem(void);
+int ct_diag_DiagStats_nwarn(void);
+struct diag_Diag * ct_diag_Diag_new(void);
 void ct_diag_Diag_release(struct diag_Diag *);
 
 #endif

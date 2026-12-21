@@ -555,6 +555,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct emit_EmitQueryNs {
+    char _ct_pad;
 };
 struct emit_EmitterQuery {
     int unused;

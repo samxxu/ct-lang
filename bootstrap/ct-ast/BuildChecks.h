@@ -565,8 +565,10 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct semantics_BuildChecksAbiNs {
+    char _ct_pad;
 };
 struct semantics_BuildChecksNs {
+    char _ct_pad;
 };
 struct semantics_BuildChecks {
     int unused;

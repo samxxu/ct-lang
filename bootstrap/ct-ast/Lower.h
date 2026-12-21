@@ -578,10 +578,11 @@ struct lir_LwHostNs2 {
     struct lir_LwHostNs1 * owner;
 };
 struct lir_LwSessionFactory {
+    char _ct_pad;
 };
-struct lir_LwHostNs1 * ct_lir_LwHostNs1_get();
-struct lir_LwHostNs2 * ct_lir_LwHostNs2_get();
-struct lir_LowerSession * ct_lir_LwSessionFactory_lw_session_new();
+struct lir_LwHostNs1 * ct_lir_LwHostNs1_get(void);
+struct lir_LwHostNs2 * ct_lir_LwHostNs2_get(void);
+struct lir_LowerSession * ct_lir_LwSessionFactory_lw_session_new(void);
 void ct_lir_LwHostNs1_ct_lir_default_build(struct lir_LwHostNs1 *);
 void ct_lir_LwHostNs1_ct_lir_default_compile(struct lir_LwHostNs1 *);
 void ct_lir_LwHostNs1_ct_lir_disable_bodies(struct lir_LwHostNs1 *);

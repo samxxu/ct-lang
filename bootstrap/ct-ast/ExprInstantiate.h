@@ -579,6 +579,6 @@ extern const struct grammar_ExprInstantiate_vtbl ct_grammar_ExprInstantiateHost_
 extern const struct grammar_ExprInstantiateCallOps_vtbl ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_vtable;
 
 int ct_grammar_Expr_expr_generic_param(struct grammar_Expr *, const char * name);
-struct grammar_ExprInstantiateHost * ct_grammar_ExprInstantiateHost_get();
+struct grammar_ExprInstantiateHost * ct_grammar_ExprInstantiateHost_get(void);
 
 #endif

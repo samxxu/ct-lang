@@ -649,7 +649,7 @@ int ct_grammar_Expr_closure_match(struct grammar_Expr *, int ci, const char * ho
 const char * ct_grammar_Expr_str_handle_value_text(struct grammar_Expr *, int e);
 int ct_grammar_Expr_str_handle_value(struct grammar_Expr *, int e, char * base, int cap);
 const char * ct_grammar_Expr_chk_type_static_text(struct grammar_Expr *, int n);
-struct grammar_ExprTypesHost * ct_grammar_ExprTypesHost_get();
+struct grammar_ExprTypesHost * ct_grammar_ExprTypesHost_get(void);
 const char * ct_grammar_ExprTypesHost_ck_type_text_checked(struct grammar_ExprTypesHost *, int n, int * is_zero);
 int ct_grammar_ExprTypesHost_ck_assignable(struct grammar_ExprTypesHost *, const char * formal, const char * actual, int is_zero, int diag);
 int ct_grammar_ExprTypesHost_ck_callptr_args(struct grammar_ExprTypesHost *, const char * ftype, const char * callee, int args, struct source_Pos srcpos);

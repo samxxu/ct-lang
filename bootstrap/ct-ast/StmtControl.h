@@ -570,7 +570,8 @@ struct MainNs;
 extern const struct grammar_StmtControl_vtbl ct_grammar_StmtControlHost_grammar_StmtControl_vtable;
 
 struct grammar_StmtControlNs {
+    char _ct_pad;
 };
-struct grammar_StmtControlHost * ct_grammar_StmtControlNs_host();
+struct grammar_StmtControlHost * ct_grammar_StmtControlNs_host(void);
 
 #endif

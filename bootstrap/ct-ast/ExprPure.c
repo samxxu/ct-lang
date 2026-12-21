@@ -559,7 +559,7 @@ int ct_grammar_ExprPureNs_is_range_index(struct ast_Arena * a, int n);
 int ct_grammar_ExprPureNs_closure_capture_index(struct symbols_Closure * c, const char * name);
 const char * ct_grammar_ExprPureNs_bind_conv_key_text(const char * in);
 void ct_grammar_ExprPureNs_bind_conv_key(const char * in, char * out, int cap);
-int ct_grammar_ExprPureNs_bind_conv_on();
+int ct_grammar_ExprPureNs_bind_conv_on(void);
 int ct_grammar_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char * type);
 int ct_grammar_ExprPureNs_bplus_space(int c);
 int ct_grammar_ExprPureNs_bplus_id(int c);

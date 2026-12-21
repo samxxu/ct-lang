@@ -640,7 +640,7 @@ int ct_grammar_Stmt_range_element_bad_text(struct grammar_Stmt *, const char * t
 int ct_grammar_Stmt_range_element_bad(struct grammar_Stmt *, const char * type, const char * dims, char * why, int cap);
 int ct_grammar_Stmt_kw_paren_ahead(struct grammar_Stmt *, const char * kw);
 int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *, int aux, int inst, struct source_Pos srcpos, const char * * elem_out);
-struct grammar_StmtLoopHost * ct_grammar_StmtLoopNs_host();
+struct grammar_StmtLoopHost * ct_grammar_StmtLoopNs_host(void);
 static struct grammar_StmtLoopHost grammar_g_stmt_loop = { .__grammar_stmtloop_vptr = &ct_grammar_StmtLoopHost_grammar_StmtLoop_vtable };
 /* selfhost/ct-ast/grammar/StmtLoop.type.ct:312 */
 static int ct_grammar_StmtLoopHost_grammar_StmtLoop_loop_ahead(void *self) {

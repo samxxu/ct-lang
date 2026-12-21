@@ -547,10 +547,10 @@ struct cli_Driver;
 struct MainNs;
 
 void ct_build_EmitBoundaryCfg_bind(struct program_Program * prog, void * sym, void * arena, int * lay_units, int * lay_lives, int nlay, int emit_layout, int lib_root, int abi_n, const int * abi_exports);
-void ct_build_EmitBoundaryPlan_plan_reset();
+void ct_build_EmitBoundaryPlan_plan_reset(void);
 int ct_build_EmitBoundaryPlan_plan_program(int prog, int unit, int is_header);
 int ct_build_EmitBoundaryPlan_abi_source(const char * path);
-int ct_build_EmitBoundaryPlan_plan_abi();
+int ct_build_EmitBoundaryPlan_plan_abi(void);
 int ct_build_EmitBoundaryPlan_plan_map(int prog, int u);
 int ct_build_EmitBoundaryPlan_plan_model(int prog);
 int ct_build_EmitBoundaryPlan_unit_needs_layer(int unit, int lu);
@@ -562,18 +562,18 @@ int ct_build_EmitBoundaryRun_map(const char * dest, int prog, int u);
 int ct_build_EmitBoundaryRun_model(const char * dest, int prog);
 int ct_build_EmitBoundaryRun_unit(int u);
 int ct_build_EmitBoundaryRun_unit_header(int u);
-const char * ct_build_EmitBoundaryRun_last_error();
-int ct_build_EmitBoundaryRun_error_line();
-int ct_build_EmitBoundaryRun_error_col();
+const char * ct_build_EmitBoundaryRun_last_error(void);
+int ct_build_EmitBoundaryRun_error_line(void);
+int ct_build_EmitBoundaryRun_error_col(void);
 void ct_build_EmitBoundaryCfg_set_path(const char * path);
 void ct_build_EmitBoundaryCfg_bind_units(void * units);
 void ct_build_EmitBoundaryCfg_bind_io_mask(int mask);
-void ct_build_EmitBoundaryCfg_clear_builtins();
+void ct_build_EmitBoundaryCfg_clear_builtins(void);
 void ct_build_EmitBoundaryCfg_add_builtin(int u);
-int ct_build_EmitBoundaryCfg_no_write();
-int ct_build_EmitBoundaryCfg_ntmp();
+int ct_build_EmitBoundaryCfg_no_write(void);
+int ct_build_EmitBoundaryCfg_ntmp(void);
 void ct_build_EmitBoundaryCfg_set_user_trim(int on);
-void ct_build_EmitBoundaryCfg_set_lir_body_hook();
+void ct_build_EmitBoundaryCfg_set_lir_body_hook(void);
 static struct emit_EntryWriter build_g_entry = { .__emit_entrywriterops_vptr = &ct_emit_EntryWriter_emit_EntryWriterOps_vtable,
         .__emit_entrylayerops_vptr = &ct_emit_EntryWriter_emit_EntryLayerOps_vtable,
         .__emit_entryshellops_vptr = &ct_emit_EntryWriter_emit_EntryShellOps_vtable,

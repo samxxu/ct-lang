@@ -763,8 +763,8 @@ struct tir_TBuilder {
 struct tir_TirEntry {
     struct tir_TBuilder * tb;
 };
-struct tir_TirEntry * ct_tir_TirEntry_get();
-int ct_tir_TirEntry_ct_tir_shadow_on();
+struct tir_TirEntry * ct_tir_TirEntry_get(void);
+int ct_tir_TirEntry_ct_tir_shadow_on(void);
 int ct_tir_TirEntry_ct_tir_build_program(struct tir_TirEntry *, int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp);
 int ct_tir_TirEntry_ct_tir_shadow_program(struct tir_TirEntry *, int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp);
 int ct_tir_TirEntry_ct_tir_build_unit(struct tir_TirEntry *, void * up, int mod_unit, void * symp);

@@ -644,7 +644,7 @@ int ct_grammar_Expr_closure_capture_add(struct grammar_Expr *, int ci, int vi, i
 int ct_grammar_Expr_closure_walk(struct grammar_Expr *, int ci, int n, int pstart);
 int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *, int ci, int n);
 int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *, int ci, int n);
-struct grammar_ExprClosureHost * ct_grammar_ExprClosureHost_get();
+struct grammar_ExprClosureHost * ct_grammar_ExprClosureHost_get(void);
 static struct grammar_ExprClosureHost grammar_g_expr_closure = { .__grammar_exprclosure_vptr = &ct_grammar_ExprClosureHost_grammar_ExprClosure_vtable };
 /* selfhost/ct-ast/grammar/ExprClosure.type.ct:362 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_type_is_fnptr(void *self, const char * t) {

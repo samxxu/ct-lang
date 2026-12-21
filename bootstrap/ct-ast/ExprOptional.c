@@ -632,7 +632,7 @@ struct MainNs;
 const struct grammar_ExprOptional_vtbl ct_grammar_ExprOptionalHost_grammar_ExprOptional_vtable;
 const struct grammar_ExprTraitInst_vtbl ct_grammar_ExprOptionalHost_grammar_ExprTraitInst_vtable;
 
-struct grammar_ExprOptionalHost * ct_grammar_ExprOptionalHost_get();
+struct grammar_ExprOptionalHost * ct_grammar_ExprOptionalHost_get(void);
 const char * ct_grammar_ExprOptionalHost_trait_inst_spell(const char * tname, int nargs, char * * args);
 static struct grammar_ExprOptionalHost grammar_g_expr_optional = { .__grammar_exproptional_vptr = &ct_grammar_ExprOptionalHost_grammar_ExprOptional_vtable,
         .__grammar_exprtraitinst_vptr = &ct_grammar_ExprOptionalHost_grammar_ExprTraitInst_vtable };

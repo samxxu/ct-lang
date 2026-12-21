@@ -558,6 +558,7 @@ struct grammar_Mem2Writes {
     int unused;
 };
 struct grammar_Mem2WritesNs {
+    char _ct_pad;
 };
 int ct_grammar_Mem2WritesNs_mem2_add_arg(int caller, int cparam, int callee, int argpos, int line);
 int ct_grammar_Mem2WritesNs_mem2_add_call(int caller, int callee, int line);

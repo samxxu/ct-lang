@@ -548,7 +548,7 @@ struct MainNs;
 const struct build_ct_UnitGraphNsRecOps_vtbl ct_build_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable;
 
 int ct_build_UnitGraph_unitgraph_reaches(struct build_UnitGraph * g, int from, int to);
-struct build_UnitGraphNsRec * ct_build_UnitGraphNsRec_get();
+struct build_UnitGraphNsRec * ct_build_UnitGraphNsRec_get(void);
 int ct_build_UnitGraph_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n);
 static struct build_UnitGraphNsRec build_g_ct_UnitGraphNsRec = { .__build_ct_unitgraphnsrecops_vptr = &ct_build_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable };
 /* selfhost/ct-ast/build/UnitGraph.type.ct:106 */

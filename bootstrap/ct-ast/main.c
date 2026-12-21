@@ -562,6 +562,7 @@ struct cli_Driver;
 struct MainNs;
 
 struct MainNs {
+    char _ct_pad;
 };
 int main(int, char * *);
 /* selfhost/ct-ast/main.ct:47 */

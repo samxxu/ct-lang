@@ -587,7 +587,7 @@ void ct_semantics_Memory_set_leak_impl(struct semantics_Memory *, int v);
 int ct_semantics_Memory_ret_owned(struct semantics_Memory *);
 void ct_semantics_Memory_set_ret_owned(struct semantics_Memory *, int v);
 int ct_semantics_MemoryScanNs_mentions_live(struct semantics_Memory * self, int e);
-struct semantics_Memory * ct_semantics_Memory_get();
+struct semantics_Memory * ct_semantics_Memory_get(void);
 static struct semantics_Memory semantics_g_memory = { .__semantics_memoryops_vptr = &ct_semantics_Memory_semantics_MemoryOps_vtable };
 /* selfhost/ct-ast/semantics/Memory.type.ct:390 */
 static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, int e, int si) {
