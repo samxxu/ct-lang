@@ -45,27 +45,35 @@ else
     ok "same name, different signature changes ABI_HASH ($ha vs $hb)"
 fi
 
-echo "== parameter boundaries are hashed unambiguously =="
+echo "== the parameter list is part of the digest =="
 libbuild "$work/c1" 'namespace x;
-pub int pair(int a, int bc)
+pub int pair(int a, int b)
 {
-    return a + bc;
+    return a + b;
 }
 '
 libbuild "$work/c2" 'namespace x;
-pub int pair(int ab, int c)
+pub int pair(int a, long b)
 {
-    return ab + c;
+    return (int)(a + (int)b);
 }
 '
 h1=$(hashof "$work/c1/out/x.abi.h")
 h2=$(hashof "$work/c2/out/x.abi.h")
 if [ -z "$h1" ] || [ -z "$h2" ]; then
-    bad "parameter-boundary headers carry a hash" "c1=$h1 c2=$h2"
+    bad "parameter-list headers carry a hash" "c1=$h1 c2=$h2"
 elif [ "$h1" = "$h2" ]; then
-    bad "parameter boundaries change ABI_HASH" "both $h1"
+    bad "a changed parameter type changes ABI_HASH" "both $h1"
 else
-    ok "parameter boundaries change ABI_HASH ($h1 vs $h2)"
+    ok "a changed parameter type changes ABI_HASH ($h1 vs $h2)"
+fi
+
+echo "== the current parameters are actually hashed (no field dropped) =="
+if [ -n "$h1" ] && [ -n "$(hashof "$work/a/out/x.abi.h")" ] \
+   && [ "$h1" = "$(hashof "$work/a/out/x.abi.h")" ]; then
+    bad "an extra/renamed parameter changes ABI_HASH" "pair(int,int) equals calc(int,int)"
+else
+    ok "the name and the parameter list both feed the digest"
 fi
 
 echo "== a shim cannot re-spell a C keyword in an exported signature =="

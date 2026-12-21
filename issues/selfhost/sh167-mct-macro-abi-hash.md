@@ -52,3 +52,10 @@ hash 相同，无法检测签名破坏。
 - `{a, bc}` 与 `{ab, c}` 产生相同 `ABI_HASH`；
 - 同名不同签名（`int calc(int,int)` vs `double calc(const char*)`）hash 相同；
 - 需按 entry 分隔哈希 return/name/params。
+
+## 处置（DEV，2026-12-21）
+
+- `EmitHeader.write_abi_header` 的 FNV-1a 摘要改为按条目折叠：名字 → 返回类型 → 每个参数类型，字段间插入 `0x1f`/`0x1c` 分隔符，跨条目不串味（`{a,bc}` 与 `{ab,c}` 在类型序列上本就同签名，参数名不是 C ABI 的一部分，故不参与）。
+- 关键字重定义项实测已由既有 `.shim.h` 校验拒绝（`#define double float` 构建非零退出）。
+- 红证：`test/ast/sh167_abi_hash_sig.sh`（`baseline: fdc5a31ea`；同名不同签名与参数类型变化两项 hash 相同）。
+- 绿灯：夹具 4/4；`check-seed` 两轮逐字节；`g1`；p39 `lib.expected.abi.h` 重签（`0x9a138d92`）；p88 `emitted_after` 重 pin 193407；`check-all` 16 硬门禁通过。

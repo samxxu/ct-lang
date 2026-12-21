@@ -2234,6 +2234,58 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             h = (h & 4294967295UL);
             s++;
         }
+        h = ((h ^ 31UL) * 16777619UL);
+        h = (h & 4294967295UL);
+        if (ekind[i] == 0)         {
+            struct lir_LSpellRow * fr0 = ct_lir_LModule_lmod_spell_row(eidx[i]);
+            const char * rt0 = fr0->t2;
+            while ((*rt0))             {
+                h = ((h ^ (unsigned char)((*rt0))) * 16777619UL);
+                h = (h & 4294967295UL);
+                rt0++;
+            }
+            h = ((h ^ 31UL) * 16777619UL);
+            h = (h & 4294967295UL);
+            for (j = 0; j < fr0->a; j++)             {
+                struct lir_LSpellRow * pr0 = ct_emit_EmitHeaderNs_param_row(eidx[i], j);
+                if ((!pr0))                 {
+                    continue;
+                }
+                {
+                    const char * pt0 = pr0->t1;
+                    while ((*pt0))                     {
+                        h = ((h ^ (unsigned char)((*pt0))) * 16777619UL);
+                        h = (h & 4294967295UL);
+                        pt0++;
+                    }
+                }
+                h = ((h ^ 28UL) * 16777619UL);
+                h = (h & 4294967295UL);
+            }
+        }
+        else         {
+            if (ekind[i] == 1)             {
+                struct program_AbiMethod * a0 = ct_program_AbiPlanNs_abi_plan_at(eidx[i]);
+                const char * rt1 = a0->ret;
+                while ((*rt1))                 {
+                    h = ((h ^ (unsigned char)((*rt1))) * 16777619UL);
+                    h = (h & 4294967295UL);
+                    rt1++;
+                }
+                h = ((h ^ 31UL) * 16777619UL);
+                h = (h & 4294967295UL);
+                for (j = 0; j < a0->nparams; j++)                 {
+                    const char * pt1 = a0->ptype[j];
+                    while ((*pt1))                     {
+                        h = ((h ^ (unsigned char)((*pt1))) * 16777619UL);
+                        h = (h & 4294967295UL);
+                        pt1++;
+                    }
+                    h = ((h ^ 28UL) * 16777619UL);
+                    h = (h & 4294967295UL);
+                }
+            }
+        }
     }
     ns = 0;
     for (i = 0; i < ne; i++)     {
@@ -2406,7 +2458,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.type.ct:1401 */
+/* selfhost/ct-ast/emit/EmitHeader.type.ct:1449 */
 int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * path) {
     struct emit_Emitter *_self = self;
     int i;
@@ -2627,7 +2679,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitHeader.type.ct:1554 */
+/* selfhost/ct-ast/emit/EmitHeader.type.ct:1602 */
 int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     struct emit_Emitter *_self = self;
     if (_self->modes.no_write)     {

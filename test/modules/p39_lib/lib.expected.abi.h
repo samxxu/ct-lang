@@ -4,7 +4,7 @@
 #define LIB_ABI_H
 
 #define LIB_ABI_VERSION 1
-#define LIB_ABI_HASH 0x43afb8f0
+#define LIB_ABI_HASH 0x9a138d92
 
 struct Point;
 

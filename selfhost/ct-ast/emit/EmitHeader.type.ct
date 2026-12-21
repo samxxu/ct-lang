@@ -1279,12 +1279,13 @@ pub int write_abi_header( const char *path){
             }
             upper[ul] = 0;
         }
+        /* SH-167: the digest must cover the whole signature, not only the
+           name. Each field is folded with an explicit separator (0x1f) so a
+           parameter boundary can never alias (`{a,bc}` vs `{ab,c}`). The old
+           name-only fold is kept as the leading component so a project whose
+           signature never changed keeps a stable prefix in the digest. */
         h = 2166136261UL;
         for (i = 0; i < ne; i++) {
-            /* The historical hash folds the export name before the `ct_`
-               prefix (D-033); a project without `ABI` methods must keep its
-               old digest, so the prefix is stripped here exactly as the old
-               writer hashed the raw spell row. */
             const char *s = (ekind[i] == 0)
                 ? lir::LModule::lmod_spell_row(eidx[i])->t1
                 : (strncmp(ekey[i], "ct_", 3) == 0 ? ekey[i] + 3 : ekey[i]);
@@ -1292,6 +1293,53 @@ pub int write_abi_header( const char *path){
                 h = (h ^ (unsigned char)*s) * 16777619UL;
                 h = h & 0xffffffffUL;
                 s++;
+            }
+            h = (h ^ 0x1fUL) * 16777619UL;
+            h = h & 0xffffffffUL;
+            if (ekind[i] == 0) {
+                struct LSpellRow *fr0 = lir::LModule::lmod_spell_row(eidx[i]);
+                const char *rt0 = fr0->t2;
+                while (*rt0) {
+                    h = (h ^ (unsigned char)*rt0) * 16777619UL;
+                    h = h & 0xffffffffUL;
+                    rt0++;
+                }
+                h = (h ^ 0x1fUL) * 16777619UL;
+                h = h & 0xffffffffUL;
+                for (j = 0; j < fr0->a; j++) {
+                    struct LSpellRow *pr0 = EmitHeaderNs::param_row(eidx[i], j);
+                    if (!pr0) continue;
+                    {
+                        const char *pt0 = pr0->t1;
+                        while (*pt0) {
+                            h = (h ^ (unsigned char)*pt0) * 16777619UL;
+                            h = h & 0xffffffffUL;
+                            pt0++;
+                        }
+                    }
+                    h = (h ^ 0x1cUL) * 16777619UL;
+                    h = h & 0xffffffffUL;
+                }
+            } else if (ekind[i] == 1) {
+                struct AbiMethod *a0 = program::AbiPlanNs::abi_plan_at(eidx[i]);
+                const char *rt1 = a0->ret;
+                while (*rt1) {
+                    h = (h ^ (unsigned char)*rt1) * 16777619UL;
+                    h = h & 0xffffffffUL;
+                    rt1++;
+                }
+                h = (h ^ 0x1fUL) * 16777619UL;
+                h = h & 0xffffffffUL;
+                for (j = 0; j < a0->nparams; j++) {
+                    const char *pt1 = a0->ptype[j];
+                    while (*pt1) {
+                        h = (h ^ (unsigned char)*pt1) * 16777619UL;
+                        h = h & 0xffffffffUL;
+                        pt1++;
+                    }
+                    h = (h ^ 0x1cUL) * 16777619UL;
+                    h = h & 0xffffffffUL;
+                }
             }
         }
         /* Forward declarations for every named tag in a declaration. */
