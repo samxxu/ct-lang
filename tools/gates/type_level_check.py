@@ -436,7 +436,7 @@ def write_baseline(root, path, exceptions_path):
             "kind": fact["kind"], "instance": inst, "factory": fac,
             "methods": meth,
         }
-    first_pin = not old
+    first_pin = not os.path.exists(path)
     for key, row in sorted(rows.items()):
         prev = old.get(key)
         if prev is None and not first_pin:

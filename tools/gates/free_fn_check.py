@@ -202,9 +202,10 @@ def write_baseline(root, path):
             continue
         counts[fn["path"]] = counts.get(fn["path"], 0) + 1
     for p, n in sorted(counts.items()):
-        if p in old and n > old[p]:
+        prev = old.get(p, 0)
+        if n > prev:
             print("free_fn_check: refusing to raise %s from %d to %d; tag the new "
-                  "function or make it a method" % (p, old[p], n), file=sys.stderr)
+                  "function or make it a method" % (p, prev, n), file=sys.stderr)
             return 1
     head = ("# SH-137 free-function ratchet (REF-3 O0-b section 6).\n"
             "# One row per unit with untagged free functions: path<TAB>count.\n"

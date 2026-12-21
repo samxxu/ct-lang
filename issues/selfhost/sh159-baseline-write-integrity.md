@@ -40,3 +40,10 @@ baseline 为空时 `first_pin=True`，`--write-baseline` 可把新债写进去�
 - 空 baseline 加债 → 拒绝；
 - 正常降债 → 成功；
 - selftest 覆盖。
+
+## 处置（DEV，2026-12-20）
+
+- `free_fn_check --write-baseline`：新 unit/重命名 unit 的计数按 `old.get(p, 0)` 比较，任何上涨（含从无记录直接写入）都拒绝。
+- `type_level_check --write-baseline`：首次 pin 改用 baseline 文件是否存在判断；存在但为空/缺行的 baseline 不再是 first pin，新债务拒绝。
+- 红证：两处 selftest 新增空 baseline、重命名 unit 负例（`baseline: af6acec75`，修复前写债成功）。
+- 绿灯：`free_fn_check --selftest` 7 负例/2 正例、`type_level_check --selftest` 15 夹具通过；`g1` 通过。
