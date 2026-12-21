@@ -26,3 +26,9 @@
 
 - 大容量负例（≈2^26 entry）不触发有符号溢出（UBSan 下 0 UB）；
 - `Map::from` 失败路径语义一致化并有夹具；runtime 回归全绿；独立 PATCH。
+
+## 处置（DEV，2026-12-20）
+
+- 修复：`lib/core/Vec.h.ct` 与 `lib/core/String.h.ct` 的全部 Map 增长路径改为 `(size_t)nc * sizeof(entry)`，不再先做 32 位 `nc * (int)sizeof`；并在倍增前加 `cap > 1073741823` 与 `(size_t)nc > (size_t)-1 / sizeof(entry)` guard。`put`/`at` 超限返回 0；`Map::from` 超限沿 SH-155 统一 abort，不静默截断。
+- 红证：`test/ast/sh201_map_cap.sh`（`baseline: 9f0972ea0`；修复前窄化乘法与 guard 均缺）。
+- 绿灯：结构探针通过；`check-seed` 两轮逐字节；p88 `emitted_after` 193348；更新受影响的 sh130/codegen goldens 与 P85 corpus manifest，并调整 p31 E31-29 的 from abort 计数为 4；`check-all` 16 硬门禁通过。

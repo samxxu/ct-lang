@@ -328,9 +328,10 @@ impl<V> Map<char *, V> {
             int nc;
             struct MapEntry<char *, V> *ne;
             void *raw;
+            if (self->h->cap > 1073741823) return 0;
             nc = self->h->cap == 0 ? 4 : self->h->cap * 2;
-            raw = realloc(self->h->data,
-                    (size_t)(nc * (int)sizeof(ne[0])));
+            if ((size_t)nc > (size_t)-1 / sizeof(ne[0])) return 0;
+            raw = realloc(self->h->data, (size_t)nc * sizeof(ne[0]));
             if (raw == 0) abort();
             ne = raw;
             self->h->data = ne;
@@ -371,9 +372,10 @@ impl<V> Map<char *, V> {
             int nc;
             struct MapEntry<char *, V> *ne;
             void *raw;
+            if (self->h->cap > 1073741823) return 0;
             nc = self->h->cap == 0 ? 4 : self->h->cap * 2;
-            raw = realloc(self->h->data,
-                    (size_t)(nc * (int)sizeof(ne[0])));
+            if ((size_t)nc > (size_t)-1 / sizeof(ne[0])) return 0;
+            raw = realloc(self->h->data, (size_t)nc * sizeof(ne[0]));
             if (raw == 0) abort();
             ne = raw;
             self->h->data = ne;
@@ -471,8 +473,10 @@ impl<V> Map<char *, V> {
             if (m.h->len == m.h->cap) {
                 int nc;
                 void *raw;
+                if (m.h->cap > 1073741823) abort();
                 nc = m.h->cap == 0 ? 4 : m.h->cap * 2;
-                raw = realloc(m.h->data, (size_t)(nc * (int)sizeof(e[0])));
+                if ((size_t)nc > (size_t)-1 / sizeof(e[0])) abort();
+                raw = realloc(m.h->data, (size_t)nc * sizeof(e[0]));
                 if (raw == 0) abort();
                 m.h->data = raw;
                 m.h->cap = nc;
@@ -521,9 +525,10 @@ impl<K, V> Map<K, V> {
             int nc;
             struct MapEntry<K, V> *ne;
             void *raw;
+            if (self->h->cap > 1073741823) return 0;
             nc = self->h->cap == 0 ? 4 : self->h->cap * 2;
-            raw = realloc(self->h->data,
-                    (size_t)(nc * (int)sizeof(ne[0])));
+            if ((size_t)nc > (size_t)-1 / sizeof(ne[0])) return 0;
+            raw = realloc(self->h->data, (size_t)nc * sizeof(ne[0]));
             if (raw == 0) abort();
             ne = raw;
             self->h->data = ne;
@@ -576,9 +581,10 @@ impl<K, V> Map<K, V> {
             int nc;
             struct MapEntry<K, V> *ne;
             void *raw;
+            if (self->h->cap > 1073741823) return 0;
             nc = self->h->cap == 0 ? 4 : self->h->cap * 2;
-            raw = realloc(self->h->data,
-                    (size_t)(nc * (int)sizeof(ne[0])));
+            if ((size_t)nc > (size_t)-1 / sizeof(ne[0])) return 0;
+            raw = realloc(self->h->data, (size_t)nc * sizeof(ne[0]));
             if (raw == 0) abort();
             ne = raw;
             self->h->data = ne;
@@ -669,8 +675,10 @@ impl<K, V> Map<K, V> {
             if (m.h->len == m.h->cap) {
                 int nc;
                 void *raw;
+                if (m.h->cap > 1073741823) abort();
                 nc = m.h->cap == 0 ? 4 : m.h->cap * 2;
-                raw = realloc(m.h->data, (size_t)(nc * (int)sizeof(e[0])));
+                if ((size_t)nc > (size_t)-1 / sizeof(e[0])) abort();
+                raw = realloc(m.h->data, (size_t)nc * sizeof(e[0]));
                 if (raw == 0) abort();
                 m.h->data = raw;
                 m.h->cap = nc;

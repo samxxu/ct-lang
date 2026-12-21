@@ -10023,7 +10023,7 @@ p31_oom() {
     fi
 }
 p31_hdr() {
-    fn=$1; body="$work/p31oom.c"
+    fn=$1; want=${2:-2}; body="$work/p31oom.c"
     sed -n "/^[^[:space:]].*${fn}(/,/^}/p" "$body" >"$work/p31fn.c"
     l=$(grep -n 'malloc(sizeof(struct Buf))' "$work/p31fn.c" | head -1 | cut -d: -f1)
     a=$(grep -c 'abort();' "$work/p31fn.c")
@@ -10031,8 +10031,8 @@ p31_hdr() {
         bad "p31 E31-29 ($fn)" "no header allocation in the body"
     elif ! sed -n "${l},$((l + 2))p" "$work/p31fn.c" | grep -q 'abort();'; then
         bad "p31 E31-29 ($fn)" "the header allocation does not abort"
-    elif [ "$a" -ne 2 ]; then
-        bad "p31 E31-29 ($fn)" "the body holds $a aborts, expected 2"
+    elif [ "$a" -ne "$want" ]; then
+        bad "p31 E31-29 ($fn)" "the body holds $a aborts, expected $want"
     else
         ok "p31 E31-29 ($fn: header and growth allocation abort)"
     fi
@@ -10044,11 +10044,11 @@ else
     for f in $(grep -oE 'Vec_[A-Za-z0-9_]*_from\(' "$work/p31oom.c" | sed 's/($//' | sort -u); do
         p31_oom "$f"
     done
-    p31_hdr Vec_int_push
-    p31_hdr Map_char_p_int_put
-    p31_hdr Map_int_int_put
-    p31_hdr Map_char_p_int_from
-    p31_hdr Map_int_int_from
+    p31_hdr Vec_int_push 2
+    p31_hdr Map_char_p_int_put 2
+    p31_hdr Map_int_int_put 2
+    p31_hdr Map_char_p_int_from 4
+    p31_hdr Map_int_int_from 4
 fi
 
 # Phase 31 S28 (E31-30): the H-A layout. Every `Vec_*` / `Map_*` instance is a
