@@ -872,7 +872,7 @@ oom:
             const char *pt = ExprSubscriptNs::ci_param_type(self->e,  bty, m, row, pi);
             const char *ek = PsSem::overload_key_text(pt);
             if (!ek) goto fail;
-            if (source::TextNs::cat(&buf, &cap, "$") != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap, "__") != 0) goto fail;
             if (source::TextNs::cat(&buf, &cap, ek) != 0) goto fail;
         }
         out = source::InternNs::intern(buf);

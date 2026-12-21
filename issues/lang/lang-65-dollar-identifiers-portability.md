@@ -31,3 +31,12 @@
 - `$` 用例的正/负例；
 - `-pedantic-errors` 结果记录；
 - 不改变 ABI/行为。
+
+## 处置（DEV，2026-12-22）
+
+- 复现：重载方法生成 `ct_Grid_get$char_2a`，严格 C99 下 `-pedantic-errors` 直接报错（`'$' in identifier`）。
+- 修复：4 处重载后缀拼装（`emit/EmitWriters.h.ct`、`semantics/TraitSlot.type.ct`、`tir/TBuilder.type.ct`、`grammar/ExprSubscript.type.ct`）由 `"$"` 改为 `"__"`，生成标识符全部落在标准 C 标识符字符集内。
+- 方言口径：生成 C 的**标识符**现在符合 ISO C99；`__attribute__` 仍是 GCC/Clang 扩展（README 已声明编译器支持范围），不在本次范围。
+- 红证：`test/ast/lang65_dollar_identifiers.sh`（`baseline: ef31139f2`；`$` 标识符 + `-pedantic-errors` 失败）。
+- 绿灯：夹具 3/3；`p52_index`/`i2_index` 断言同步为 `__` 拼写并全绿；corpus 重签；`check-seed` 两轮逐字节；`g1`、p88；`check-all` 16 硬门禁通过。
+- 前置：门禁修正 battle `lang65-audit-diff`（H5 diff 按语句标识判定，`39996525f`）——否则同位置常量替换会被误判为新增 goto。

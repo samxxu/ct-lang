@@ -911,7 +911,7 @@ static __attribute__((unused)) const char * ct_grammar_ExprSubscriptHost_grammar
         if ((!ek))         {
             goto fail;
         }
-        if (ct_source_TextNs_cat((&buf), (&cap), "$") != 0)         {
+        if (ct_source_TextNs_cat((&buf), (&cap), "__") != 0)         {
             goto fail;
         }
         if (ct_source_TextNs_cat((&buf), (&cap), ek) != 0)         {

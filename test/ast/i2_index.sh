@@ -78,8 +78,8 @@ fi
 
 # --- A2: two key types, two slots ----------------------------------------
 if compile a2 test/ast/i2_index_read_keys/prog.ct; then
-    if grep -Fq 'vt->get$char_2a(' "$tmp/a2.c" \
-       && grep -Fq 'vt->get$int(' "$tmp/a2.c"; then
+    if grep -Fq 'vt->get__char_2a(' "$tmp/a2.c" \
+       && grep -Fq 'vt->get__int(' "$tmp/a2.c"; then
         ok_msg "A2  s[k] / s[0] name two distinct slots by key type"
     else
         fail_msg "A2: the two key types did not select two slots"

@@ -60,8 +60,8 @@ run_bin() {
 # --- positive shape: key-type dispatch, not declaration order -------------
 if compile jsaccess_overload_both test/ast/jsaccess_overload_both/prog.ct; then
     if grep -Fq 'ct_J_get(&j, "a")' "$tmp/jsaccess_overload_both.c" \
-       && grep -Fq 'ct_J_get$int(&j, 0)' "$tmp/jsaccess_overload_both.c"; then
-        ok_msg "INDEX_shape  jsaccess: j[\"a\"] -> ct_J_get, j[0] -> ct_J_get\$int"
+       && grep -Fq 'ct_J_get__int(&j, 0)' "$tmp/jsaccess_overload_both.c"; then
+        ok_msg "INDEX_shape  jsaccess: j[\"a\"] -> ct_J_get, j[0] -> ct_J_get__int"
     else
         fail_msg "INDEX_shape: the two key types did not select two versions"
     fi
@@ -69,9 +69,9 @@ if compile jsaccess_overload_both test/ast/jsaccess_overload_both/prog.ct; then
 fi
 if compile index_overload_both test/ast/index_overload_both/prog.ct; then
     if grep -Fq 'ct_Vault_get(&b, 2)' "$tmp/index_overload_both.c" \
-       && grep -Fq 'ct_Vault_get$char_2a(&b, "new")' "$tmp/index_overload_both.c" \
+       && grep -Fq 'ct_Vault_get__char_2a(&b, "new")' "$tmp/index_overload_both.c" \
        && grep -Fq 'ct_Vault_set(&b, 0, 5)' "$tmp/index_overload_both.c" \
-       && grep -Fq 'ct_Vault_set$char_2a$int(&b, "x", 9)' "$tmp/index_overload_both.c"; then
+       && grep -Fq 'ct_Vault_set__char_2a__int(&b, "x", 9)' "$tmp/index_overload_both.c"; then
         ok_msg "INDEX_shape  overload: read and write both dispatch by key type"
     else
         fail_msg "INDEX_shape: read/write overload naming is wrong"
@@ -127,8 +127,8 @@ lir_case() {
     fi
     ok_msg "INDEX_LIR  $name: overload body printed from LIR ($marker)"
 }
-lir_case jsaccess_overload_both "body 'J_get\$int' printed"
-lir_case index_overload_both "body 'Vault_set\$char_2a\$int' printed"
+lir_case jsaccess_overload_both "body 'J_get__int' printed"
+lir_case index_overload_both "body 'Vault_set__char_2a__int' printed"
 lir_case index_borrow_assign "body 'Buf_get' printed"
 
 # --- negative diagnostics -------------------------------------------------

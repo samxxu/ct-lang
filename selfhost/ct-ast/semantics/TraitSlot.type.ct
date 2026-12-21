@@ -187,7 +187,7 @@ pub static const char *ct_trait_slot_suffix(int ti, int mi)
     for (k = 0; k < m->nparams; k++) {
         const char *ek = TraitSlot::ct_overload_key_text(m->type_at(k));
         if (!ek) goto fail;
-        if (source::TextNs::cat(&buf, &cap, "$") != 0) goto fail;
+        if (source::TextNs::cat(&buf, &cap, "__") != 0) goto fail;  /* LANG-65: not `$` */
         if (source::TextNs::cat(&buf, &cap, ek) != 0) goto fail;
     }
     out = source::InternNs::intern(buf);

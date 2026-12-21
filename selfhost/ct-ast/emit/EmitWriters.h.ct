@@ -8701,7 +8701,8 @@ impl EmitSupportOps for EmitSupport {
             if (!ty) ty = (*ct_host->env.arena->node(p)).text;
             ek = semantics::TraitSlot::ct_overload_key_text(ty);
             if (!ek) goto fail;
-            if (source::TextNs::cat(&buf, &cap, "$") != 0) goto fail;
+            /* LANG-65: `$` is not a standard C identifier character. */
+            if (source::TextNs::cat(&buf, &cap, "__") != 0) goto fail;
             if (source::TextNs::cat(&buf, &cap, ek) != 0) goto fail;
         }
         out = source::InternNs::intern(buf);

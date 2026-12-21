@@ -3007,7 +3007,7 @@ impl TBuilderDeclOps for TBuilder {
         for (p = (*ar->node(m)).a; p > 0; p = (*ar->node(p)).next) {
             const char *ek = semantics::TraitSlot::ct_overload_key_text((*ar->node(p)).text);
             if (!ek) goto fail;
-            if (source::TextNs::cat(&buf, &cap, "$") != 0) goto fail;
+            if (source::TextNs::cat(&buf, &cap, "__") != 0) goto fail;  /* LANG-65: not `$` */
             if (source::TextNs::cat(&buf, &cap, ek) != 0) goto fail;
         }
         out = source::InternNs::intern(buf);
