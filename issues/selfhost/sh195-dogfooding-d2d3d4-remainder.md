@@ -51,3 +51,14 @@
 - `bash tools/linux-verify.sh` → OK（dash wrapper + GCC 12 check-warnings 774 ok / 0 failed）
 - `bash selfhost/check-all.sh` → 仅 `lang32/r2` 一项红，即 SH-226 既有缺陷（基线同样复现）
 - 剩余 D4：44 处（emit 29 / tir 9 / lir 5 / grammar 1），后续切片
+
+### D4 切片②·tir 域 3 处（红证）
+
+- 红证（T-7）：`baseline: 0b983c535`，夹具 `test/gates/d4_tir_switch.sh`
+  - 命令：`sh test/gates/d4_tir_switch.sh`
+  - 原始输出：`FAIL d4_tir_switch: tir switch=9 (expected <= 6)`
+  - 退出码：1
+- 范围：`selfhost/ct-ast/tir/TBuilder.type.ct` 的三处 kind 判别
+  （`top_decl` 的 `switch ((*ar->node(n)).kind)`、`vclass(k)`、`expr_kind(k)`）改
+  `match ((NodeKind){ .tag = ... })`；判据为 tir 域 `switch <= 6`（切片里程碑，不是
+  D4 全部完成）。
