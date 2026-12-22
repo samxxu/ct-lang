@@ -2343,16 +2343,15 @@ impl OwnType {
        A value-combining shape can still carry the handle through -- unless the
        value is provably scalar (TEST-35), in which case it only reads. */
     if (OwnType::sb_expr_scalar_value(h, expr)) return;
-    switch (k) {
-    case N_TERN:
-    case N_CAST:
-    case N_COMPOUND:
-    case N_BIN:
-    case N_CLOSURE:
-        OwnType::sb_autodrop_mark_expr(h, expr);
-        break;
-    default:
-        break;
+    /* D4 (SH-195): the five kinds that need the mark share one arm; the
+       discriminant goes through `match` so the node kind is read once. */
+    match ((NodeKind){ .tag = k }) {
+        NodeKind.NK_TERN()
+        | NodeKind.NK_CAST()
+        | NodeKind.NK_COMPOUND()
+        | NodeKind.NK_BIN()
+        | NodeKind.NK_CLOSURE() => { OwnType::sb_autodrop_mark_expr(h, expr); }
+        _ => { }
     }
 }
 }

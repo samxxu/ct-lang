@@ -1494,8 +1494,8 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
                 int nad;
                 int ai;
                 int vi;
-                struct symbols_AdtTable * _ct_tmp127 = ct_symbols_Symbols_adt(_self->env.sym);
-                adts = _ct_tmp127->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp127->regs->adt, (&nad));
+                struct symbols_AdtTable * _ct_tmp128 = ct_symbols_Symbols_adt(_self->env.sym);
+                adts = _ct_tmp128->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp128->regs->adt, (&nad));
                 for (ai = 0; (adts && (ai < nad)); ai++)                 {
                     if (adts[ai].owner != u)                     {
                         continue;

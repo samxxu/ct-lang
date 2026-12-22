@@ -180,6 +180,27 @@ $ grep -E '^#define CTC_VERSION' selfhost/ct-ast/main.ct
    'symbols::'` = 1），不是本批引入；本批未改该注释。
 5. **未 push / 未 bump / 无 tag**：版本仍 1.7.0；未改 `CTC_VERSION`、
    roadmap 版本行或 tag。
+6. **形状遗留：`ast/NodeRef.type.ct`（2026-12-22 登记）**。O7.10 把它的
+   3 条归到 `ct_NodeRefNs`，计数上已绿（`legacy = 0`），但**形状没收口**，
+   与 §4 表里"宿主（方法数）"那行给人的印象不同：
+   - selfhost 编译单元内 **0 调用**；`bootstrap/ct-ast` 中 **0 符号**
+     （`grep noderef_ bootstrap` = 0）。唯一真实使用方是
+     [test/ref1/w2_ast.ct](../../test/ref1/w2_ast.ct#L25-L29) 的 3 行夹具，
+     且仍用老语法 `ast::noderef_new(...)`。
+   - 形态反模式：空 `NodeRefNs`（0 字段）挂全部方法；3 个方法拆成 3 个碎
+     `struct NodeRefNs; impl NodeRefNs {...}` 块；`noderef_kind` 反向拿
+     `r.arena->node(r.index)` 查池（语义上是 `Arena::node(i)->kind`，越权）；
+     [types.tsv](../../selfhost/types.tsv#L47-L50) 把 `NodeRefNs` 误标
+     `host`（实为 namespace）；[module.toml](../../selfhost/ct-ast/ast/module.toml#L4-L5)
+     仍把 `NodeRefNs` 列进 types、`NodeRef` 列进 exports；文件名
+     `NodeRef.type.ct` 与 module.toml owns 的 `NodeRef.h.ct` 不一致。
+   - **这是 REF-3c 计数口径下绿、形状口径下红的标本**，与 `CallTemps` 同类。
+   - 未来小任务（不在 REF-3c 出口内，需所有者另开裁定）：二选一——
+     **(A) 当死测试桩删**：删 `NodeRefNs` + 3 函数 + module.toml 条目 +
+     `check_o710_units.py` 的 3 行断言，w2 夹具改用 `a->node(i)->kind`；
+     或 **(B) 当值类型方法化**：`NodeRef::new(a,i)` 静态工厂 +
+     `r->index()`/`r->kind()` 实例方法，合并单一 `impl NodeRef` 块，删
+     `NodeRefNs`。倾向 (A)：生产路径无引用。
 
 ## 8. 提交形状（T-7）
 

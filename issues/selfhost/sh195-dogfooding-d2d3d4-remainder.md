@@ -39,3 +39,15 @@
   `NodeKind` 已含这五个成员，判别式单读。
 - 度量口径：`tools/dogfood_metrics.py --print` 的 `switch` 列（不是卡面旧口径的
   `else if` 计数）；本切片只动 semantics 域 1 处，其余 44 处属后续切片。
+
+### 绿证（D4 切片①·semantics）
+
+- 改动：`OwnershipPlanner.type.ct` 的 5-kind `switch` 改 `match`（`NodeKind.NK_TERN | NK_CAST | NK_COMPOUND | NK_BIN | NK_CLOSURE` + `_`），判别式单读
+- `sh test/gates/d4_semantics_switch.sh` → `d4_semantics_switch: OK (semantics switch=0)`
+- `tools/dogfood_metrics.py --print`：semantics 行 `switch` 1 → 0、`match` 10 → 11；基线已随批更新
+- seed 重签：`bootstrap/ct-ast/OwnershipPlanner.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193710 → 193695）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- `bash tools/linux-verify.sh` → OK（dash wrapper + GCC 12 check-warnings 774 ok / 0 failed）
+- `bash selfhost/check-all.sh` → 仅 `lang32/r2` 一项红，即 SH-226 既有缺陷（基线同样复现）
+- 剩余 D4：44 处（emit 29 / tir 9 / lir 5 / grammar 1），后续切片
