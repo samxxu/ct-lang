@@ -59,7 +59,7 @@
 需要三样东西：一个 C 编译器（`cc`，macOS 的 clang 或 GCC ≥ 8）、`curl` 或 `wget`、`tar`。
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/v1.8.1/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/v1.9.0/install.sh | sh
 ```
 
 它会：下载源码归档 → 本地四级自举（L0 → L1 → L2 → **ct-ast**）→ 把 `ct` 装到 `~/.local/bin`

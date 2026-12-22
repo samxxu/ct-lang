@@ -2,6 +2,41 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.9.0（2026-12-22）
+
+> minor：**SH-225 字符串转换 API 对称化**（USER 2026-12-19 裁定）。API break + 语言行为
+> 新增（参数位隐式转换），按 D-49② 走 MINOR 发版，不占 PATCH（V-2）。
+
+### 变更（API break）
+
+- **C1**：删除 `Str::as_str()`（恒等，无意义）；`as_str` 专名化给跨类型出视图。
+- **C3 / C4**：`Str::cstr()`、`String::cstr()` 改为 **`to_char_str(char *buf, int cap)`**
+  栈缓冲形态——调用方传缓冲，返回写入长度，`cap` 不足返回 -1；**调用方不再 `free`**
+  `cstr()` 的堆分配。
+- **C5**：新增 **`CharStr::as_str()`**——视图，一次 `strlen` 构造 `{ptr, len}`，补齐三类型
+  对称缺口。
+- **C6**：新增 **`CharStr::to_string()`**——一跳 owning 拷贝，替代
+  `Str::from_char_str(p).to_string()` 两跳。
+- **C2**（battle `s225-c2-tostring` 裁定）：`String::to_string()` 保留当前**深拷贝**
+  语义（`ct_str_alloc`）；“恒等删除”前提撤销，命名/迁移待另立卡。
+
+### 语言行为新增
+
+- **C8**：**参数位隐式转换**——形参为 `Str` 时，`String` / `CharStr` 实参在编译期自动插入
+  视图转换，`do_some(Str s)` 直收三类型。**仅限参数位**；返回值/赋值/存储位不隐式。
+  **拥有方向（`Str` → `String`/`CharStr`）永久显式**——隐式分配会架空 SH-150 所有权契约。
+  完整生命周期/悬垂诊断仍归 LANG-62。
+- **C7**：`docs/language-spec.md` 字符串章节新增最佳实践段（三类型分工表 + `as_`/`to_`
+  约定 + 隐式转换规则 + 「优先 `Str` 形参 / `CharStr` 出口」口径）。
+
+### 证据
+
+- `bash selfhost/check-all.sh` → `check-all: OK (16 hard gates green)`
+- `bash selfhost/check-ast.sh` → 1908 passed / 0 failed / 6 skipped
+- `bash test/ast/sh225_c56.sh ./.temp/p1/ct` → `sh225_c56: OK`
+- `bash test/ast/sh225_c8.sh ./.temp/p1/ct` → `sh225_c8: OK`
+- goldens / lib-contract 已重 pin。
+
 ## v1.8.1（2026-12-19）
 
 > patch：**v1.8.0 之后首个实际 tag/Release**。按 D-50 将原 CHANGELOG-only 的 v1.8.1（SH-202）
