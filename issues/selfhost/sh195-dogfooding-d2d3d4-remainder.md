@@ -97,3 +97,12 @@
 - `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193667 → 193666）
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
 - 剩余 D4：tir 5 处、lir 5 处、grammar 1 处、emit 29 处
+
+### D4 切片④·tir `expr_children()` 判别（红证）
+
+- 红证（T-7）：`baseline: 44549057f`，夹具 `test/gates/d4_tir_switch3.sh`
+  - 命令：`sh test/gates/d4_tir_switch3.sh`
+  - 原始输出：`FAIL d4_tir_switch3: tir switch=5 (expected <= 4)`
+  - 退出码：1
+- 范围：`selfhost/ct-ast/tir/TBuilder.type.ct` 的 `expr_children()` 内 `switch (k)`
+  改 `match`（default 的通用四槽回落在 `_` 臂）；判据 tir 域 `switch <= 4`。
