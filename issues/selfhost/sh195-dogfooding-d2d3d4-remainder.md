@@ -220,3 +220,12 @@
 - `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193603 → 193592）
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
 - 剩余 D4：tir 3 处、emit 29 处
+
+### D4 切片⑩·tir `stmt()` 判别（红证）
+
+- 红证（T-7）：`baseline: 7e44513b9`，夹具 `test/gates/d4_tir_switch5.sh`
+  - 命令：`sh test/gates/d4_tir_switch5.sh`
+  - 原始输出：`FAIL d4_tir_switch5: tir switch=3 (expected <= 2)`
+  - 退出码：1
+- 范围：`selfhost/ct-ast/tir/TBuilder.type.ct` 的 `stmt()` 内 `switch (k)`（28 个
+  N_* 分支，全 `return`）改 `match`（`NodeKind`）；判据 tir 域 `switch <= 2`。
