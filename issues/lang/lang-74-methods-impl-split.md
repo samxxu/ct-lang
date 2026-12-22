@@ -1,0 +1,67 @@
+---
+id: LANG-74
+title: "methods/impl 语法分层：自有方法集与 trait 实现的关键字区隔"
+status: open
+area: lang
+severity: P2
+opened: 2026-12-22
+confirmed-by: USER（2026-12-22 设计讨论亲裁）
+---
+
+# LANG-74 · `methods`/`impl` 语法分层
+
+## 背景
+
+`impl` 当前承载两种语义：固有方法集（`impl X { }`）与 trait 实现表（`impl T for X`）。
+C 降层事实是：**vtable 只随 trait 实现存在**（每 trait 一张表），自有方法从来都是
+具名 C 函数直调——但源码上两者共用一个关键字，读者无法预判「直调还是派发」，
+语法在暗示一个不存在的对称性（USER 2026-12-22 指出）。
+
+## 终裁形态（USER 亲裁，2026-12-22）
+
+| 形态 | 语义 | C 降层 | 成本 |
+| --- | --- | --- | --- |
+| `struct Vec { ... }` | 纯数据，完全 C 风格 | 原样 struct | 0 |
+| `methods Vec { ... }` | 自有方法集：成员方法（隐式 self，源码参数表不写）+ 静态方法 | 具名 C 函数直调（`ct_Vec_push(&v, 42)`） | 零抽象税 |
+| `impl T for X { ... }` | 专职 trait 实现 | vtable + `__vptr` 派发 | 运行时多态的代价 |
+
+**`impl` 从此只有一个含义：实现 trait。** 源码形态 = 生成物形态 = 成本模型。
+
+## 解析规则（新增，验收项）
+
+- **自有方法永远优先**：宿主 `use` 的 trait 方法与 methods 块自有方法同名时，
+  直调自有方法；trait 方法被遮蔽给**可移除提示**（非错误）。归 SH-182 方法解析同族。
+
+## 边界
+
+- `methods` 仅服务 struct；`char *` 等 C 类型视角走 map trait（`map CharStr for char *`），
+  两机制正交，本卡不触碰
+- **C 生成物不变**：纯语法重定向，vtable 路径零改动，发射器改动集中在解析入口
+
+## 迁移策略
+
+1. **1.x 双形态兼容**：解析器同时接受 `impl X { }`（过渡别名）与 `methods X { }`；
+   新代码一律 methods
+2. **2.0 硬切**：删除 `impl X { }` 形态（与 LANG-67 `Box→Rc` 同班车，MAJOR）
+3. **全库迁移**：selfhost 所有固有 impl → methods（机械重命名，量级与 LANG-73
+   迁移相当）；spec §4.3 重写；golden/seed 重 pin；g1 census 口径不变
+
+## 排期约束
+
+**锁形（02-03）之前不动语法面**——fmt 锁形会被语法迁移冲掉。本卡 = 设计先行，
+实施挂 2.0 班车视野；设计文档不占源码线单写者。
+
+## 验收
+
+- A1：解析器双形态通过（`impl X { }` 与 `methods X { }` 同义，golden 各 pin 一份）
+- A2：methods 直调产物无 vtable 引用（`nm` 断言：无 `__vptr`/`_vtbl` 符号）
+- A3：自有方法优先规则 + 遮蔽提示负例（红→绿）
+- A4：seed 两轮逐字节
+- A5：spec §4.3 重写（三形态分工表 + 隐式 self 口径 + 解析规则）
+- A6：2.0 硬切随 2.0 收口验收（删 `impl X { }` 形态后全库编译绿）
+
+## 关联
+
+[LANG-67](lang-67-rc-naming-arc-weak.md)（2.0 班车）· [SH-225](../selfhost/sh225-string-conversion-symmetry.md)
+（静态方法归宿，D-61 同方向终点）· [SH-182](../selfhost/sh182-method-resolution-limits.md)（解析同族）·
+[LANG-73](lang-73-file-type-family.md)（`.type.ct` 文件家族——type + methods 同单元天然契合）
