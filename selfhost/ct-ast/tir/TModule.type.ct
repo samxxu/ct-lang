@@ -775,16 +775,18 @@ impl TModule {
     tvar = 0;
     tun = 0;
     for (i = 0; i < self->pools.nexprs; i++) {
-        switch (self->pools.exprs[i].target_kind) {
-            case RT_DIRECT: td++; break;
-            case RT_INDIRECT: ti++; break;
-            case RT_VIRTUAL: tv++; break;
-            case RT_INTRINSIC: tx++; break;
-            case RT_RECIPE: tr++; break;
-            case RT_CLOSURE: tc++; break;
-            case RT_BUILTIN: tb++; break;
-            case RT_VAR: tvar++; break;
-            case RT_NONE: tun++; break;
+        /* D4 (SH-195): integer-literal arms keep the counting one subject read. */
+        match (self->pools.exprs[i].target_kind) {
+            0 => { tun++; }
+            1 => { td++; }
+            2 => { ti++; }
+            3 => { tv++; }
+            4 => { tx++; }
+            5 => { tr++; }
+            6 => { tc++; }
+            7 => { tb++; }
+            8 => { tvar++; }
+            _ => { }
         }
     }
     self->stats.stat_ms += ms;
