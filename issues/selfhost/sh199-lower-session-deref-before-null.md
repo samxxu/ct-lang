@@ -30,3 +30,16 @@ OOM 时 `w == NULL` 解引用 SIGSEGV；且 `-O2` 的 `-fdelete-null-pointer-che
 
 - OOM 注入命中该 calloc → 干净失败 rc≠0，无 SIGSEGV；
 - seed 两轮逐字节；`check-all` 绿；独立 PATCH。
+
+## 处置（DEV，2026-12-22）
+
+### 红证（T-7）
+
+- `baseline: 3a3c1735a`
+- 夹具：`test/ast/sh199_null_check_order.sh`
+- 命令：`sh test/ast/sh199_null_check_order.sh x`
+- 原始输出：
+  ```
+  FAIL sh199: 'if (!w) return 0;' is at body line 7, but '*w = g_lw_proto;' is at 6 -- the check must come first
+  ```
+- 退出码：1
