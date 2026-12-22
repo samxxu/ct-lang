@@ -137,3 +137,12 @@
 - `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193643 → 193635）
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
 - 剩余 D4：tir 3 处（type_of / expr / stmt）、lir 5 处、grammar 1 处、emit 29 处
+
+### D4 切片⑥·lir `lir_tmp_prefix()` 判别（红证）
+
+- 红证（T-7）：`baseline: 051cefd89`，夹具 `test/gates/d4_lir_switch.sh`
+  - 命令：`sh test/gates/d4_lir_switch.sh`
+  - 原始输出：`FAIL d4_lir_switch: lir switch=5 (expected <= 4)`
+  - 退出码：1
+- 范围：`selfhost/ct-ast/lir/LModule.type.ct` 的 `lir_tmp_prefix` 内 `switch (kind)`
+  （LTK_*）改 `match`（整数字面量模式）；判据 lir 域 `switch <= 4`。
