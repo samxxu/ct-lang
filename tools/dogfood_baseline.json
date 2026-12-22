@@ -185,9 +185,9 @@
     "fixed_buf": 2,
     "global_state": 0,
     "intern": 84,
-    "match": 4,
+    "match": 5,
     "snprintf": 0,
-    "switch": 5,
+    "switch": 4,
     "vec": 0,
     "vec_op": 0
   }

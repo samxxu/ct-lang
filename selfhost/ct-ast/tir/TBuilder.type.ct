@@ -1419,17 +1419,16 @@ impl ExprBuilderOps for ExprBuilder {
 
         ar = st->ctx->arena;
         k = (*ar->node(n)).kind;
-        switch (k) {
-            case N_RAW:
-            case N_RAW_TEXT:
-            case N_NUM:
-            case N_STR:
-            case N_FNUM:
-            case N_VAARG:
-            case N_SIZEOF:
-            case N_OFFSETOF:
-                return 0;
-            case N_INTO:
+        match ((NodeKind){ .tag = k }) {
+            NodeKind.NK_RAW()
+            | NodeKind.NK_RAW_TEXT()
+            | NodeKind.NK_NUM()
+            | NodeKind.NK_STR()
+            | NodeKind.NK_FNUM()
+            | NodeKind.NK_VAARG()
+            | NodeKind.NK_SIZEOF()
+            | NodeKind.NK_OFFSETOF() => { return 0; }
+            NodeKind.NK_INTO() => {
                 /* receiver, then every spliced statement (the parser keeps them
                    as a sibling chain, not as one block) */
                 self->expr_kid(eid, self->expr((*ar->node(n)).a, 0));
@@ -1438,37 +1437,41 @@ impl ExprBuilderOps for ExprBuilder {
                     if (t > 0) st->m->tmod_expr_add_kid(eid, t);
                 }
                 return 0;
-            case N_INTO_SELF:
-                return 0;
-            case N_CLOSURE:
+            }
+            NodeKind.NK_INTO_SELF() => { return 0; }
+            NodeKind.NK_CLOSURE() => {
                 t = stmts->stmt((*ar->node(n)).a);
                 if (t > 0) st->m->tmod_expr_add_kid(eid, t);
                 return 0;
-            case N_MATCH: {
+            }
+            NodeKind.NK_MATCH() => {
                 /* subject, then one TS_ARM per arm */
                 self->expr_kid(eid, self->expr((*ar->node(n)).a, 0));
                 for (c = (*ar->node(n)).b; c >= 0; c = (*ar->node(c)).next)
                     st->m->tmod_expr_add_kid(eid, stmts->stmt(c));
                 return 0;
             }
-            case N_OPT:
+            NodeKind.NK_OPT() => {
                 self->expr_kid(eid, self->expr((*ar->node(n)).a, 0));
                 self->expr_kid(eid, self->expr((*ar->node(n)).b, 0));
                 return 0;
-            case N_MATSEQ:
+            }
+            NodeKind.NK_MATSEQ() => {
                 for (c = (*ar->node(n)).a; c >= 0; c = (*ar->node(c)).next) {
                     self->expr_kid(eid, self->expr((*ar->node(c)).b, 0));
                     self->expr_kid(eid, self->expr((*ar->node(c)).a, 0));
                 }
                 self->expr_kid(eid, self->expr((*ar->node(n)).b, 0));
                 return 0;
-            case N_INIT_RANGE:
-            case N_INIT_BRACE:
-            case N_INIT_MBRACE:
+            }
+            NodeKind.NK_INIT_RANGE()
+            | NodeKind.NK_INIT_BRACE()
+            | NodeKind.NK_INIT_MBRACE() => {
                 for (c = (*ar->node(n)).a; c >= 0; c = (*ar->node(c)).next)
                     self->expr_kid(eid, self->expr(c, 0));
                 return 0;
-            case N_CALL:
+            }
+            NodeKind.NK_CALL() => {
                 /* S1b-S2: the arguments are the `a` chain, in source order. Before
                    this, only the first argument reached TIR, which is not enough
                    for a lowering that prints the call. The callee is `text`. */
@@ -1477,19 +1480,21 @@ impl ExprBuilderOps for ExprBuilder {
                 for (c = (*ar->node(n)).a; c >= 0; c = (*ar->node(c)).next)
                     self->expr_kid(eid, self->expr(c, 0));
                 return 0;
-            case N_INIT_ITEM:
+            }
+            NodeKind.NK_INIT_ITEM() => {
                 self->expr_kid(eid, self->expr((*ar->node(n)).a, 0));
                 self->expr_kid(eid, self->expr((*ar->node(n)).b, 0));
                 return 0;
-            default:
-                break;
+            }
+            _ => {
+                /* Generic expression: the four child slots, in source order. */
+                self->expr_kid(eid, self->expr((*ar->node(n)).a, 0));
+                self->expr_kid(eid, self->expr((*ar->node(n)).b, 0));
+                self->expr_kid(eid, self->expr((*ar->node(n)).c, 0));
+                self->expr_kid(eid, self->expr((*ar->node(n)).d, 0));
+                return 0;
+            }
         }
-        /* Generic expression: the four child slots, in source order. */
-        self->expr_kid(eid, self->expr((*ar->node(n)).a, 0));
-        self->expr_kid(eid, self->expr((*ar->node(n)).b, 0));
-        self->expr_kid(eid, self->expr((*ar->node(n)).c, 0));
-        self->expr_kid(eid, self->expr((*ar->node(n)).d, 0));
-        return 0;
     }
 
     int expr(int n, int hint)
