@@ -25,3 +25,17 @@
 - D2：大表全部走 core 容器，`realloc` 直调归零（SH-194 口径）；
 - D3：`snprintf` 归零（SH-194 口径），命名输出逐字节不变；
 - D4：判定核心改 `match`，行为不变；seed 两轮逐字节；`check-all` 绿。
+
+## 处置（DEV，2026-12-22）
+
+### D4 切片①·semantics 域（开工授权：D-62「SH-195 提前开工授权」）
+
+- 红证（T-7）：`baseline: b4be0e099`，夹具 `test/gates/d4_semantics_switch.sh`
+  - 命令：`sh test/gates/d4_semantics_switch.sh`
+  - 原始输出：`FAIL d4_semantics_switch: semantics switch=1 (expected 0)`
+  - 退出码：1
+- 范围：`selfhost/ct-ast/semantics/OwnershipPlanner.type.ct` 的 `sb_autodrop` 处
+  最后一个 `switch (k)`（`N_TERN | N_CAST | N_COMPOUND | N_BIN | N_CLOSURE`）改 `match`；
+  `NodeKind` 已含这五个成员，判别式单读。
+- 度量口径：`tools/dogfood_metrics.py --print` 的 `switch` 列（不是卡面旧口径的
+  `else if` 计数）；本切片只动 semantics 域 1 处，其余 44 处属后续切片。
