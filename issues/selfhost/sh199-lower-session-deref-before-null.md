@@ -43,3 +43,11 @@ OOM 时 `w == NULL` 解引用 SIGSEGV；且 `-O2` 的 `-fdelete-null-pointer-che
   FAIL sh199: 'if (!w) return 0;' is at body line 7, but '*w = g_lw_proto;' is at 6 -- the check must come first
   ```
 - 退出码：1
+
+### 绿证
+
+- 修复：`if (!w) return 0;` 前移到 `*w = g_lw_proto;` 之前（`Lower.h.ct:355-360`）
+- `sh test/ast/sh199_null_check_order.sh x` → `sh199: OK (calloc result checked before the first dereference)`
+- seed 重签：`gen-seed.sh` 用修好的编译器重出，`bootstrap/ct-ast/Lower.c` 顺序同步
+- `selfhost/check-seed.sh` → OK（两轮 byte-identical）
+- `selfhost/check-all.sh` → AST 段仅 `lang32/r2` 一项红，即 SH-226 的既有缺陷（基线同样复现），本修复无新增失败

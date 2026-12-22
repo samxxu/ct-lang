@@ -354,8 +354,11 @@ impl LwSessionFactory {
     struct LowerSession *w;
 
     w = (struct LowerSession *)calloc(1, sizeof(struct LowerSession));
-    *w = g_lw_proto;
+    /* The result must be checked before the first dereference: on OOM this
+       would SIGSEGV, and -O2's -fdelete-null-pointer-checks may legally delete
+       a check that only guards a dead dereference (SH-199). */
     if (!w) return 0;
+    *w = g_lw_proto;
     w->tables.hrefs = LowerSession::href_table_new();
     w->tables.hoist = LowerSession::slot_table_new();
     w->tables.into = LowerSession::into_table_new();
