@@ -42,7 +42,7 @@ def main():
     ap.add_argument("--diff", default="")
     ap.add_argument("--baseline", default=os.path.join(HERE, "source-audit-baseline.tsv"))
     args = ap.parse_args()
-    work = tempfile.mkdtemp(prefix="sourceauditgate.", dir=os.environ.get("TMPDIR") or ROOT)
+    work = tempfile.mkdtemp(prefix="sourceauditgate.")
     try:
         facts = args.facts
         if not facts:
