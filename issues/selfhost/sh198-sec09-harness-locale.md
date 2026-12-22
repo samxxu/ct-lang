@@ -4,7 +4,8 @@
 | --- | --- |
 | 模块 | `test/security/run.sh` |
 | 严重度 | **P2**（测试 harness 缺陷：SEC-09 实测的是 `ct_runtime.c` 2 行 banner，而非生成的用户样本——断言长期空转） |
-| 状态 | open |
+| 状态 | **verified** |
+> **状态更新（2026-12-22 planning 线径行，账实核查）**：验收项逐条对应提交 7c1f9ebf1（红证）、9f0972ea0（修复）；REV 复核窗签收挂账。
 | 窗口 | **01-13～15**（审计快赢包扩容，pass-2 审计 2026-12-13 USER 批准） |
 | 锚点 | `b44096aff`（v1.7.11 线 HEAD），2026-12-13 |
 | 来源 | bootstrap 审计第二轮报告（外部，bonus finding） |

@@ -4,7 +4,8 @@
 | --- | --- |
 | 模块 | `selfhost/ct-ast/semantics/TypeInitRewrite.h.ct`（bootstrap `TypeInitRewrite.c`） |
 | 严重度 | **P1**（内存安全：截断后 `w > cap` → 下轮 `(size_t)(cap - w)` 下溢至 ~2^64 → 越界写） |
-| 状态 | open |
+| 状态 | **verified** |
+> **状态更新（2026-12-22 planning 线径行，账实核查）**：验收项逐条对应提交 503aabd48（红证）、ebbeeef56（修复）；REV 复核窗签收挂账。
 | 窗口 | **01-13～15**（审计快赢包扩容，pass-2 审计 2026-12-13 USER 批准） |
 | 锚点 | `b44096aff`（v1.7.11 线 HEAD），2026-12-13 |
 | 来源 | bootstrap 审计第二轮报告（外部，抽验属实） |

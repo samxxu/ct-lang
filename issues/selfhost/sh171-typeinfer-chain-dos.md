@@ -4,7 +4,8 @@
 | --- | --- |
 | 模块 | semantics / TypeInfer |
 | 严重度 | **P1（DoS）** |
-| 状态 | **open** |
+| 状态 | **verified** |
+> **状态更新（2026-12-22 planning 线径行，账实核查）**：验收项逐条对应提交 8db07967f、87e5aa780、3beb54b8e、d8404c441（ALG-3 基准入库；1200 层链 19.7s→1.8s 且超 128 层明确拒绝，DoS 消除）；REV 复核窗签收挂账。线性化残余性能债已按卡内「遗留」段另立卡处置。
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | SEC 批 01-27～02-02（master-schedule §5.2） |
 | 来源 | [稳健性审计](../../docs/reviews/2026-12-11-antigravity-robustness-audit-evaluation.md) R-4 |

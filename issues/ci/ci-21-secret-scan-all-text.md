@@ -4,7 +4,8 @@
 | --- | --- |
 | 模块 | CI / security |
 | 严重度 | **Medium** |
-| 状态 | **open** |
+| 状态 | **verified** |
+> **状态更新（2026-12-22 planning 线径行，账实核查）**：验收项逐条对应提交 ee4638aab（红证 6 项）、fdc5a31ea（修复全文本覆盖 + 二进制跳过日志）；REV 复核窗签收挂账。
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | **GATE-SEC 01-17～21**（[master-schedule](../../docs/planning/master-schedule.md) §5.2 2026-12-16 D-19 撞车修正；原卡片「12-15～17（§5.1）」已过时——§5.1 是 D-19 之前的快照，12-15～17 那一行实际归 CI-22/23，见 `de60e32cf` 已交付；2026-12-16 battle `slot-pick-20261216` 裁定 A） |
 | 来源 | [门禁审计](../../docs/reviews/2026-12-11-antigravity-gate-audit-evaluation.md) S-9 |

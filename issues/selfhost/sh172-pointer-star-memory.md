@@ -4,7 +4,8 @@
 | --- | --- |
 | 模块 | semantics / types |
 | 严重度 | **P2（DoS）** |
-| 状态 | **open** |
+| 状态 | **verified** |
+> **状态更新（2026-12-22 planning 线径行，账实核查）**：验收项逐条对应提交 54c9340b9、0f8241352、d19c2f2c0、d8404c441（ALG-3 基准：10000 层 114.6MB→4.4MB 线性）；REV 复核窗签收挂账。
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | SEC 批 01-27～02-02（master-schedule §5.2） |
 | 来源 | [稳健性审计](../../docs/reviews/2026-12-11-antigravity-robustness-audit-evaluation.md) R-5 |

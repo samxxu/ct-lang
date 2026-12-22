@@ -1,7 +1,7 @@
 ---
 id: SH-221
 title: "A10 审查发现：LineReader 累加用 (int)char，非 ASCII 输入静默出错"
-status: open
+status: verified
 area: lang
 severity: P3
 opened: 2026-12-17
@@ -14,7 +14,8 @@ confirmed-by: DEV（A10 生成 C 行级审查 + 本机构造复现）
 | --- | --- |
 | 模块 | `test/hardware/p1-logic/p1_logic/proto.h.ct`（A9/A10 的共享逻辑单元） |
 | 严重度 | **P3**（当前输入全 ASCII 不触发；但非 ASCII 会静默出错） |
-| 状态 | **open** |
+| 状态 | **verified** |
+> **状态更新（2026-12-22 planning 线径行，账实核查）**：验收项逐条对应提交 d8b49cf7a（修复 unsigned char）、7904c1bd3（非 ASCII 常驻断言 sh221_highbyte）；A10 记录 §2.1 已同步为「已修」；REV 复核窗签收挂账。
 | 窗口 | P1 窗口内顺手修（一处改动） |
 | 锚点 | `be9e44b9e` |
 | 来源 | [A10 审查记录](../reviews/2026-12-17-a10-generated-c-audit.md) §2.1 |
