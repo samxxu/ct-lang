@@ -62,3 +62,17 @@
   （`top_decl` 的 `switch ((*ar->node(n)).kind)`、`vclass(k)`、`expr_kind(k)`）改
   `match ((NodeKind){ .tag = ... })`；判据为 tir 域 `switch <= 6`（切片里程碑，不是
   D4 全部完成）。
+
+### D4 切片②·tir 域 3 处（绿证）
+
+- 改动：`tir/TBuilder.type.ct` 的 `top_decl` / `vclass` / `expr_kind` 三处 kind 判别改
+  `match ((NodeKind){ .tag = k })`；`top_decl` 的判别式先落 `k = (*ar->node(n)).kind`
+  （`match` 的判别式不能内嵌方法调用，见骨架限制）
+- `sh test/gates/d4_tir_switch.sh` → `d4_tir_switch: OK (tir switch=6)`
+- `tools/dogfood_metrics.py --print`：tir 行 `switch` 9 → 6、`match` 0 → 3；基线随批更新
+- seed 重签：`bootstrap/ct-ast/TBuilder.c` 等同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193695 → 193667）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- `bash tools/linux-verify.sh` → OK（dash wrapper + GCC 12 check-warnings）
+- `bash selfhost/check-all.sh` → 仅 `lang32/r2` 一项红，即 SH-226 既有缺陷
+- 剩余 D4：tir 6 处、lir 5 处、grammar 1 处、emit 29 处

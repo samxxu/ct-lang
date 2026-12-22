@@ -832,102 +832,57 @@ impl TypeBuilderOps for TypeBuilder {
 
     int vclass(int k)
     {
-        switch (k) {
-            case N_VAR:
-            case N_MEMBER:
-            case N_ARROW:
-            case N_INDEX:
-            case N_DEREF:
-            case N_SLICE_INDEX:
-            case N_INTO:
-            case N_INTO_SELF:
-                return VC_PLACE;
-            case N_OPT:
-                return VC_OPTIONAL;
-            default:
-                return VC_RVALUE;
+        match ((NodeKind){ .tag = k }) {
+            NodeKind.NK_VAR()
+            | NodeKind.NK_MEMBER()
+            | NodeKind.NK_ARROW()
+            | NodeKind.NK_INDEX()
+            | NodeKind.NK_DEREF()
+            | NodeKind.NK_SLICE_INDEX()
+            | NodeKind.NK_INTO()
+            | NodeKind.NK_INTO_SELF() => { return VC_PLACE; }
+            NodeKind.NK_OPT() => { return VC_OPTIONAL; }
+            _ => { return VC_RVALUE; }
         }
     }
 
     int expr_kind(int k)
     {
-        switch (k) {
-            case N_NUM:
-            case N_FNUM:
-                return TK_LITERAL;
-            case N_STR:
-                return TK_STRING_LIT;
-            case N_VAR:
-                return TK_NAME_LOCAL;      /* fixed up to NAME_GLOBAL by the builder */
-            case N_MEMBER:
-            case N_ARROW:
-                return TK_FIELD;
-            case N_INDEX:
-                return TK_INDEX;
-            case N_DEREF:
-                return TK_DEREF;
-            case N_ADDR:
-                return TK_ADDR;
-            case N_CAST:
-                return TK_CAST;
-            case N_UNARY:
-                return TK_UNARY;
-            case N_BIN:
-                return TK_BINARY;
-            case N_CALL:
-                return TK_CALL;
-            case N_MCALL:
-                return TK_CALL;
-            case N_CLOSURE:
-                return TK_CLOSURE;
-            case N_OPT:
-                return TK_OPTIONAL_CHAIN;
-            case N_INTO:
-                return TK_INTO_TARGET;
-            case N_INTO_SELF:
-                return TK_INTO_SELF;
-            case N_TRY:
-                return TK_TRY_EXPR;
-            case N_MATCH:
-                return TK_MATCH_ARM;
-            case N_ADTCTOR:
-                return TK_ADT_CTOR;
-            case N_RAW:
-            case N_RAW_TEXT:
-                return TK_RAW;
-            case N_BOX:
-                return TK_BOX;
-            case N_NEWOBJ:
-                return TK_NEWOBJ;
-            case N_COMPOUND:
-                return TK_COMPOUND;
-            case N_SIZEOF:
-            case N_OFFSETOF:
-                return TK_SIZEOF;
-            case N_TERN:
-                return TK_TERNARY;
-            case N_ASSIGN:
-                return TK_ASSIGN;
-            case N_POST:
-                return TK_POSTFIX;
-            case N_PRE:
-                return TK_PREFIX;
-            case N_VAARG:
-                return TK_VAARG;
-            case N_SLICE_INDEX:
-            case N_SLICE_RANGE:
-            case N_SLICE_GET:
-                return TK_SLICE;
-            case N_MATSEQ:
-                return TK_MATSEQ;
-            case N_INIT_RANGE:
-                return TK_INIT_RANGE;
-            case N_INIT_BRACE:
-                return TK_INIT_BRACE;
-            case N_INIT_MBRACE:
-                return TK_INIT_MBRACE;
-            default:
-                return TK_OTHER;
+        match ((NodeKind){ .tag = k }) {
+            NodeKind.NK_NUM() | NodeKind.NK_FNUM() => { return TK_LITERAL; }
+            NodeKind.NK_STR() => { return TK_STRING_LIT; }
+            NodeKind.NK_VAR() => { return TK_NAME_LOCAL; }   /* fixed up to NAME_GLOBAL by the builder */
+            NodeKind.NK_MEMBER() | NodeKind.NK_ARROW() => { return TK_FIELD; }
+            NodeKind.NK_INDEX() => { return TK_INDEX; }
+            NodeKind.NK_DEREF() => { return TK_DEREF; }
+            NodeKind.NK_ADDR() => { return TK_ADDR; }
+            NodeKind.NK_CAST() => { return TK_CAST; }
+            NodeKind.NK_UNARY() => { return TK_UNARY; }
+            NodeKind.NK_BIN() => { return TK_BINARY; }
+            NodeKind.NK_CALL() | NodeKind.NK_MCALL() => { return TK_CALL; }
+            NodeKind.NK_CLOSURE() => { return TK_CLOSURE; }
+            NodeKind.NK_OPT() => { return TK_OPTIONAL_CHAIN; }
+            NodeKind.NK_INTO() => { return TK_INTO_TARGET; }
+            NodeKind.NK_INTO_SELF() => { return TK_INTO_SELF; }
+            NodeKind.NK_TRY() => { return TK_TRY_EXPR; }
+            NodeKind.NK_MATCH() => { return TK_MATCH_ARM; }
+            NodeKind.NK_ADTCTOR() => { return TK_ADT_CTOR; }
+            NodeKind.NK_RAW() | NodeKind.NK_RAW_TEXT() => { return TK_RAW; }
+            NodeKind.NK_BOX() => { return TK_BOX; }
+            NodeKind.NK_NEWOBJ() => { return TK_NEWOBJ; }
+            NodeKind.NK_COMPOUND() => { return TK_COMPOUND; }
+            NodeKind.NK_SIZEOF() | NodeKind.NK_OFFSETOF() => { return TK_SIZEOF; }
+            NodeKind.NK_TERN() => { return TK_TERNARY; }
+            NodeKind.NK_ASSIGN() => { return TK_ASSIGN; }
+            NodeKind.NK_POST() => { return TK_POSTFIX; }
+            NodeKind.NK_PRE() => { return TK_PREFIX; }
+            NodeKind.NK_VAARG() => { return TK_VAARG; }
+            NodeKind.NK_SLICE_INDEX() | NodeKind.NK_SLICE_RANGE() | NodeKind.NK_SLICE_GET() => { return TK_SLICE; }
+            NodeKind.NK_MATSEQ() => { return TK_MATSEQ; }
+            NodeKind.NK_INIT_RANGE() => { return TK_INIT_RANGE; }
+            NodeKind.NK_INIT_BRACE() => { return TK_INIT_BRACE; }
+            NodeKind.NK_INIT_MBRACE() => { return TK_INIT_MBRACE; }
+            _ => { return TK_OTHER; }
         }
     }
 
@@ -2522,25 +2477,21 @@ impl TBuilderOps for TBuilder {
     {
         struct TbState *st = &self->st;
         struct Arena *ar;
+        int k;
 
         ar = st->ctx->arena;
-        switch ((*ar->node(n)).kind) {
-            case N_FUNC:
-                return self->func_decl(n, (*ar->node(n)).text2, 0, 0);
-            case N_GLOBAL:
-                return self->global_decl(n);
-            case N_STRUCT:
-                return self->struct_decl(n, TD_STRUCT);
-            case N_UNION:
-                return self->struct_decl(n, TD_UNION);
-            case N_ENUM:
-                return self->enum_decl(n);
-            case N_TYPEDEF:
-                return self->typedef_decl(n);
-            case N_IMPL:
-                return self->impl_decl(n);
-            default:
-                return 0;
+        k = (*ar->node(n)).kind;
+        /* D4 (SH-195): the top-level declaration dispatch goes through `match`
+           so the node kind is read once. */
+        match ((NodeKind){ .tag = k }) {
+            NodeKind.NK_FUNC() => { return self->func_decl(n, (*ar->node(n)).text2, 0, 0); }
+            NodeKind.NK_GLOBAL() => { return self->global_decl(n); }
+            NodeKind.NK_STRUCT() => { return self->struct_decl(n, TD_STRUCT); }
+            NodeKind.NK_UNION() => { return self->struct_decl(n, TD_UNION); }
+            NodeKind.NK_ENUM() => { return self->enum_decl(n); }
+            NodeKind.NK_TYPEDEF() => { return self->typedef_decl(n); }
+            NodeKind.NK_IMPL() => { return self->impl_decl(n); }
+            _ => { return 0; }
         }
     }
 

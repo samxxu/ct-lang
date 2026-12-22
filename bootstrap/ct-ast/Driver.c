@@ -1589,8 +1589,8 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     ct_diag_DiagCfg_reset_all();
     ct_diag_DiagCfg_leaks_error(_self->m->__build_moduleops_vptr->leaks_for(_self->m, in));
     ct_ast_Arena_truncate(_self->arena, 0);
-    struct ast_CallTemps * _ct_tmp389 = ct_grammar_ct_parser_calltemps();
-    ct_ast_CallTemps_reset(_ct_tmp389);
+    struct ast_CallTemps * _ct_tmp392 = ct_grammar_ct_parser_calltemps();
+    ct_ast_CallTemps_reset(_ct_tmp392);
     struct symbols_CNameTable * w11_cnames_420 = ct_symbols_Symbols_cnames(_self->sym);
     w11_cnames_420->__symbols_cnameops_vptr->cname_reset(w11_cnames_420);
     ct_symbols_Symbols_scope(_self->sym)->cur_unit = 0;
@@ -1629,8 +1629,8 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     }
     {
         int btn;
-        struct symbols_AdtTable * _ct_tmp390 = ct_symbols_Symbols_adt(_self->sym);
-        _ct_tmp390->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp390->regs->tmpl, (&btn));
+        struct symbols_AdtTable * _ct_tmp393 = ct_symbols_Symbols_adt(_self->sym);
+        _ct_tmp393->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp393->regs->tmpl, (&btn));
         ct_symbols_Symbols_adt(_self->sym)->builtin_tmpl_hi = btn;
     }
     ct_symbols_Symbols_fns(_self->sym)->nfunc_base = ct_symbols_Symbols_fns(_self->sym)->nfunc;
@@ -1844,8 +1844,8 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
         if ((mask & 2))         {
             fputs("#include <wchar.h>\n", _self->out);
         }
-        struct symbols_AdtTable * _ct_tmp391 = ct_symbols_Symbols_adt(_self->sym);
-        _ct_tmp391->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp391->regs->adt, (&adn));
+        struct symbols_AdtTable * _ct_tmp394 = ct_symbols_Symbols_adt(_self->sym);
+        _ct_tmp394->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp394->regs->adt, (&adn));
         if (adn > 0)         {
             fputs("#include <stddef.h>\n", _self->out);
         }
