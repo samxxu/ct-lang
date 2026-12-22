@@ -83,3 +83,40 @@ struct String s = ct_str_format(parts);
   ct_str_append_int(&_ct_fmt5, (long)(n));
   ct_str_append(&_ct_fmt5, ".", 1);
   ```
+
+## 处置（DEV，2026-12-22，实现收口）
+
+### 首段字面量取法（原来卡住的三轮试错的根因）
+
+`Expr.tmpl_expand_fmt_finish`（`selfhost/ct-ast/grammar/Expr.h.ct:1454-1471`）把段链的
+**第一个元素**（`aux == TMPL_FMT_LIT`）从 `a` 链弹出，存进 `N_BLOCK.b` 的退休种子调用
+`ct_str_alloc(lit0, len)`；`tmpl_alloc_call`（`:1376-1400`）定义其槽位：
+
+- `call.a` = 首段 `N_STR` 节点（字面量本身）
+- `call.b` = `-1`
+- 字节数**不可从 `node(lit).next` 解引用**：该槽在此复用了兄弟链指针的语义位存字节数，
+  当索引读会取到错误节点（实测得 16 而非 3）。发射侧用 `sizeof(lit) - 1`。
+
+结论：首段在 `b` 槽，`a` 链只承载其后的段——两者都取，既不重复也不丢失。
+
+### 标量段
+
+`TMPL_FMT_INT` / `LONG` / `BOOL` = **4 / 5 / 6**（`Expr.h.ct:720-722`）。三者都走栈缓冲：
+先在数组之前 `snprintf` 进 `char X_bN[32]`，再以 `{buf, strlen(buf)}` 视图进 parts 数组。
+不能在聚合初始化里放语句表达式（C99 不允许）。
+
+### 运行时
+
+`ct_str_format`（`lib/core/String.h.ct`）：一次 sizing、一次 `malloc`、一趟 `memcpy`，
+0 realloc；结果与 `ct_str_alloc` 同布局，是可继续 append 的普通拥有句柄。
+
+### 验证
+
+| 判据 | 结果 |
+| --- | --- |
+| A1 | `test/ast/sh224_format_parts.sh` → `OK (ct_str_format over Str views; 3/8/32 segments build)` |
+| A2 | goldens 按 D-48① 重 pin：`sh130/{multi,single}`、`codegen/{greeter,match_adt}`、`38_error_try.c`；`check-emit-goldens.sh` → 4/4 |
+| A3 | `check-seed.sh` → OK（两轮 byte-identical）；`check-all.sh` AST 段 1906 passed / 3 failed，三个失败均归 SH-226（`ct_str_stdout` 既有缺陷，基线同样复现） |
+| A4 | 3 / 8 / 32 段模板均在夹具内构建通过；`ct_str_format` 手写于 `lib/core`，非 Ct 生成 |
+
+主要提交：`45464154c`（红证）、`1f9187d98`（实现）。
