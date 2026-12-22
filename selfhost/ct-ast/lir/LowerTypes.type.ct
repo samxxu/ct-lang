@@ -1013,19 +1013,18 @@ impl LwTypesRec for LwTypesStep {
 
     if (teid <= 0 || teid > self->s->cursor.m->pools_view()->nexprs) return 0;
     t = &self->s->cursor.m->pools_view()->exprs[teid - 1];
-    switch (t->kind) {
-        case TK_CALL:
-        case TK_INTRINSIC:
-        case TK_STRING_LIT:
-        case TK_LITERAL:
-        case TK_ADT_CTOR:
-        case TK_MATCH_ARM:
-            return 1;
-        case TK_TRY_EXPR:
-            return 1;
-        case TK_CAST:
+    match ((TExprKind){ .tag = t->kind }) {
+        TExprKind.TK_CALL()
+        | TExprKind.TK_INTRINSIC()
+        | TExprKind.TK_STRING_LIT()
+        | TExprKind.TK_LITERAL()
+        | TExprKind.TK_ADT_CTOR()
+        | TExprKind.TK_MATCH_ARM() => { return 1; }
+        TExprKind.TK_TRY_EXPR() => { return 1; }
+        TExprKind.TK_CAST() => {
             return t->nkids > 0 ? lwtypes->lw_ret_is_fresh( t->kids[0]) : 0;
-        case TK_DEREF:
+        }
+        TExprKind.TK_DEREF() => {
             if (t->nkids > 0) {
                 struct Texpr *k = &self->s->cursor.m->pools_view()->exprs[t->kids[0] - 1];
                 if (k->kind == TK_CALL && k->text
@@ -1035,8 +1034,8 @@ impl LwTypesRec for LwTypesStep {
                     return 1;
             }
             return 0;
-        default:
-            return 0;
+        }
+        _ => { return 0; }
     }
 }
 /* R6-4a / D-047 §3.1: the LIR adapter. Every arm only classifies `Texpr`
@@ -1070,8 +1069,8 @@ impl LwTypesRec for LwTypesStep {
             OwnPlaceKind.OWN_PK_COMMA(),
             lwtypes->lw_tir_rhs_place( &self->s->cursor.m->pools_view()->exprs[t->kids[t->nkids - 1] - 1]),
             0);
-    switch (t->kind) {
-        case TK_NAME_LOCAL:
+    match ((TExprKind){ .tag = t->kind }) {
+        TExprKind.TK_NAME_LOCAL() => {
             if (LwTypesNs1::lw_internal_name(t->text))
                 return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
             if (t->target_a > 0 && t->target_a <= self->s->cursor.m->body_view()->nvars) {
@@ -1080,13 +1079,14 @@ impl LwTypesRec for LwTypesStep {
                     return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
             }
             return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
-        case TK_NAME_GLOBAL:
-        case TK_FIELD:
-        case TK_INDEX:
-        case TK_DEREF:
+        }
+        TExprKind.TK_NAME_GLOBAL()
+        | TExprKind.TK_FIELD()
+        | TExprKind.TK_INDEX()
+        | TExprKind.TK_DEREF() => {
             return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_PLACE(), 0, 0);
-        default:
-            return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
+        }
+        _ => { return semantics::OwnClass::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0); }
     }
 }
 /* A struct value whose C shape needs emitter glue: vptr items (a trait use),

@@ -188,3 +188,14 @@
   - 退出码：1
 - 范围：`lir/LowerTypes.type.ct` 的 `lw_ret_is_fresh` / `lw_ret_unsafe_place`
   两处 `t->kind` 判别改 `match`（`TExprKind`）；判据 lir 域 `switch == 0`（domain complete）。
+
+### D4 切片⑧·lir `LowerTypes` 最后两处（绿证）
+
+- 改动：`lir/LowerTypes.type.ct` 的 `lw_ret_is_fresh` / `lw_ret_unsafe_place`
+  两处 `switch (t->kind)` 改 `match ((TExprKind){ .tag = t->kind })`；行为不变
+- `sh test/gates/d4_lir_switch3.sh` → `d4_lir_switch3: OK (lir switch=0)`
+- **lir 域 D4 完成**（`switch` 2 → 0）；基线随批更新
+- seed 重签：`bootstrap/ct-ast/LowerTypes.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193621 → 193603）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- 剩余 D4：tir 3 处、grammar 1 处、emit 29 处
