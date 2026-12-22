@@ -1,7 +1,7 @@
 ---
 id: SH-222
 title: "emit-model 的三处缺陷：stdout 混流、字段可见性恒 unknown、跨单元类型归属错文件"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-12-17

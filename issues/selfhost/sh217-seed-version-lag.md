@@ -1,7 +1,7 @@
 ---
 id: SH-217
 title: "v1.8.1 的种子版本元数据滞后：bootstrap/ct-ast/main.c 仍是 1.8.0"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-12-17
