@@ -97,7 +97,9 @@ def main():
 
     unit = os.path.abspath(args.unit)
     srcdir = os.path.abspath(args.root)
-    work = tempfile.mkdtemp(prefix="ctaudit.", dir=os.environ.get("TMPDIR") or ROOT)
+    # Same TMPDIR-unset fallback as ct_audit_all.py: the system temp dir is
+    # always outside the repo, which the c-boundary wrapper requires.
+    work = tempfile.mkdtemp(prefix="ctaudit.")
     try:
         model = run_model(args.ct, unit, srcdir, work)
         if model is None:

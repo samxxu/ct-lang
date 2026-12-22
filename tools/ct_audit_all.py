@@ -142,7 +142,10 @@ def main():
         except (OSError, ValueError):
             raw = None
 
-    work = tempfile.mkdtemp(prefix="ctauditall.", dir=os.environ.get("TMPDIR") or ROOT)
+    # 770dc0f68 fixed this fallback in source_audit_gate.py but not here: with
+    # TMPDIR unset (ubuntu runner) it created the work dir inside the repo, and
+    # the c-boundary wrapper refuses a temp root inside the repository.
+    work = tempfile.mkdtemp(prefix="ctauditall.")
     try:
         outdir = os.path.join(work, "out")
         os.makedirs(outdir, exist_ok=True)
