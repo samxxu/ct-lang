@@ -200,29 +200,31 @@ impl StmtSwitch for StmtSwitchHost {
     if (!self->map_fold_num( nd->a, &a) || !self->map_fold_num( nd->b, &b)) return 0;
     if (a < -1099511627776L || a > 1099511627776L) return 0;   /* 2^40 */
     if (b < -1099511627776L || b > 1099511627776L) return 0;
-    switch (nd->aux) {
-    case B_ADD: *out = a + b; break;
-    case B_SUB: *out = a - b; break;
-    case B_MUL:
-        if (a < -2147483647L || a > 2147483647L) return 0;
-        if (b < -2147483647L || b > 2147483647L) return 0;
-        *out = a * b;
-        break;
-    case B_DIV: if (b == 0) return 0; *out = a / b; break;
-    case B_MOD: if (b == 0) return 0; *out = a % b; break;
-    case B_SHL:
-        if (b < 0 || b > 20) return 0;
-        if (a < -524288L || a > 524288L) return 0;
-        *out = a << b;
-        break;
-    case B_SHR:
-        if (b < 0 || b > 40) return 0;
-        *out = a >> b;
-        break;
-    case B_BAND: *out = a & b; break;
-    case B_BOR: *out = a | b; break;
-    case B_XOR: *out = a ^ b; break;
-    default: return 0;
+    /* D4 (SH-195): the B_* op codes are macros, so the arms are integer
+       literals (S4 literal patterns). */
+    match (nd->aux) {
+        1 => { *out = a + b; }
+        2 => { *out = a - b; }
+        3 => {
+            if (a < -2147483647L || a > 2147483647L) return 0;
+            if (b < -2147483647L || b > 2147483647L) return 0;
+            *out = a * b;
+        }
+        4 => { if (b == 0) return 0; *out = a / b; }
+        11 => { if (b == 0) return 0; *out = a % b; }
+        17 => {
+            if (b < 0 || b > 20) return 0;
+            if (a < -524288L || a > 524288L) return 0;
+            *out = a << b;
+        }
+        18 => {
+            if (b < 0 || b > 40) return 0;
+            *out = a >> b;
+        }
+        15 => { *out = a & b; }
+        16 => { *out = a | b; }
+        14 => { *out = a ^ b; }
+        _ => { return 0; }
     }
     return 1;
 }

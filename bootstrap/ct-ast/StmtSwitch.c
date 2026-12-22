@@ -683,76 +683,65 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self,
     if (((b < (-1099511627776L)) || (b > 1099511627776L)))     {
         return 0;
     }
-    switch (nd->aux)     {
-        case B_ADD:
-            ;
-            (*out) = (a + b);
-            break;
-        case B_SUB:
-            ;
-            (*out) = (a - b);
-            break;
-        case B_MUL:
-            ;
-            if (((a < (-2147483647L)) || (a > 2147483647L)))             {
-                return 0;
-            }
-            if (((b < (-2147483647L)) || (b > 2147483647L)))             {
-                return 0;
-            }
-            (*out) = (a * b);
-            break;
-        case B_DIV:
-            ;
-            if (b == 0)             {
-                return 0;
-            }
-            (*out) = (a / b);
-            break;
-        case B_MOD:
-            ;
-            if (b == 0)             {
-                return 0;
-            }
-            (*out) = (a % b);
-            break;
-        case B_SHL:
-            ;
-            if (((b < 0) || (b > 20)))             {
-                return 0;
-            }
-            if (((a < (-524288L)) || (a > 524288L)))             {
-                return 0;
-            }
-            (*out) = (a << b);
-            break;
-        case B_SHR:
-            ;
-            if (((b < 0) || (b > 40)))             {
-                return 0;
-            }
-            (*out) = (a >> b);
-            break;
-        case B_BAND:
-            ;
-            (*out) = (a & b);
-            break;
-        case B_BOR:
-            ;
-            (*out) = (a | b);
-            break;
-        case B_XOR:
-            ;
-            (*out) = (a ^ b);
-            break;
-        default:
-            ;
+    int _ct_match150 __attribute__((unused)) = (nd->aux);
+    if (1 && (_ct_match150 == 1))     {
+        (*out) = (a + b);
+    }
+    else if (1 && (_ct_match150 == 2))     {
+        (*out) = (a - b);
+    }
+    else if (1 && (_ct_match150 == 3))     {
+        if (((a < (-2147483647L)) || (a > 2147483647L)))         {
             return 0;
+        }
+        if (((b < (-2147483647L)) || (b > 2147483647L)))         {
+            return 0;
+        }
+        (*out) = (a * b);
+    }
+    else if (1 && (_ct_match150 == 4))     {
+        if (b == 0)         {
+            return 0;
+        }
+        (*out) = (a / b);
+    }
+    else if (1 && (_ct_match150 == 11))     {
+        if (b == 0)         {
+            return 0;
+        }
+        (*out) = (a % b);
+    }
+    else if (1 && (_ct_match150 == 17))     {
+        if (((b < 0) || (b > 20)))         {
+            return 0;
+        }
+        if (((a < (-524288L)) || (a > 524288L)))         {
+            return 0;
+        }
+        (*out) = (a << b);
+    }
+    else if (1 && (_ct_match150 == 18))     {
+        if (((b < 0) || (b > 40)))         {
+            return 0;
+        }
+        (*out) = (a >> b);
+    }
+    else if (1 && (_ct_match150 == 15))     {
+        (*out) = (a & b);
+    }
+    else if (1 && (_ct_match150 == 16))     {
+        (*out) = (a | b);
+    }
+    else if (1 && (_ct_match150 == 14))     {
+        (*out) = (a ^ b);
+    }
+    else     {
+        return 0;
     }
     return 1;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:230 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:232 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int blk;
@@ -857,7 +846,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
     return blk;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:334 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:336 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_label(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int s;
@@ -913,7 +902,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_label(void *self) 
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:377 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:379 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_case_value(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int e;
@@ -942,7 +931,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_case_value(void *s
     return e;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:401 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:403 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_ahead(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int sp;
@@ -988,7 +977,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_ahead(void *self) 
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:433 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:435 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_find(void *self, const char * name) {
     struct grammar_StmtSwitchHost *_self = self;
     int i;
@@ -1001,7 +990,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_find(void *self, c
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:443 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:445 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_named_label(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int s;
@@ -1071,7 +1060,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_named_label(void *
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:498 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:500 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_goto(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int s;

@@ -704,8 +704,8 @@ int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *self) {
         }
     }
     for (i = 0; i < ct_ast_CallTemps_nargtemp(ct_grammar_ct_parser_calltemps()); i++)     {
-        struct ast_CallTemps * _ct_tmp370 = ct_grammar_ct_parser_calltemps();
-        struct ast_ArgTemp * a = ct_ast_CallTemps_argtemp_at(_ct_tmp370, i);
+        struct ast_CallTemps * _ct_tmp371 = ct_grammar_ct_parser_calltemps();
+        struct ast_ArgTemp * a = ct_ast_CallTemps_argtemp_at(_ct_tmp371, i);
         const char * nm;
         if ((((a->call <= 0) || (a->call >= ct_ast_Arena_nnode(ar))) || (((*ct_ast_Arena_node(ar, a->call)).kind != N_CALL) && ((*ct_ast_Arena_node(ar, a->call)).kind != N_MCALL))))         {
             ct_lir_LverNs1_lfail(_self, 0, 0, ct_source_PosNs_new(0, 0), "E-IR-105", "an argument temporary does not name a call node");
