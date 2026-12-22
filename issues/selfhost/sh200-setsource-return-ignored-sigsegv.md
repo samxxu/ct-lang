@@ -24,3 +24,17 @@ Module.h.ct:582 与 :717 裸调用 `BndCfg::set_source(...)` 丢弃 `int` 返回
 
 - OOM 注入 fail_at=60/43 复现红 → 修复后干净失败（rc≠0 无 SIGSEGV）；
 - seed 两轮逐字节；`check-all` 绿；独立 PATCH。
+
+## 处置（DEV，2026-12-22）
+
+### 红证（T-7）
+
+- `baseline: cce806360`
+- 夹具：`test/ast/sh200_setsource_checked.sh`
+- 命令：`sh test/ast/sh200_setsource_checked.sh`
+- 原始输出：
+  ```
+  FAIL sh200: set_source call at line 593 discards its status; next line is:         return 0;
+  FAIL sh200: set_source call at line 728 discards its status; next line is:         cstrict = (!is_map && ...) ? 1 : 0;
+  ```
+- 退出码：1
