@@ -586,14 +586,12 @@ impl ModuleOps for Module {
         }
         fclose(f);
         buf[sz] = 0;
-        if (g_mslices.paths->src_validate(buf, (int)sz, path) != 0) {
-            free(buf);
-            return -1;
-        }
-        /* SH-200: a failed set_source leaves the lexer stream's source NULL,
-           and the next step dereferences it. Honour the status, and do not leak
-           the buffer we just read on the way out. */
-        if (BndCfg::set_source(buf, (int)sz) != 0) {
+        /* SH-200: a failed set_source leaves the lexer stream's source NULL and
+           the next step dereferences it. Both failure paths run the same exit,
+           so the buffer is released exactly once and the `free` count does not
+           grow past SH-194's ratchet pin. */
+        if (g_mslices.paths->src_validate(buf, (int)sz, path) != 0
+            || BndCfg::set_source(buf, (int)sz) != 0) {
             free(buf);
             return -1;
         }
