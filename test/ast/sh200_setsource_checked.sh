@@ -21,6 +21,12 @@ n=0
 # Walk every call site; the following non-blank line must consume the status.
 while IFS= read -r lineno; do
     n=$((n + 1))
+    # The status may be consumed on the same line (`if (set_source(...) != 0)`)
+    # or on the following non-blank one.
+    same=$(sed -n "${lineno}p" "$src")
+    case "$same" in
+        *"!= 0"*|*"!=0"*) continue ;;
+    esac
     next=$(awk -v L="$lineno" 'NR > L && $0 !~ /^[[:space:]]*$/ { print; exit }' "$src")
     case "$next" in
         *"!= 0"*|*"!=0"*)

@@ -38,3 +38,16 @@ Module.h.ct:582 与 :717 裸调用 `BndCfg::set_source(...)` 丢弃 `int` 返回
   FAIL sh200: set_source call at line 728 discards its status; next line is:         cstrict = (!is_map && ...) ? 1 : 0;
   ```
 - 退出码：1
+
+### 绿证
+
+- 修复两处（`Module.h.ct:596`、`:736`）：
+  - 读文件那处：`if (BndCfg::set_source(buf, (int)sz) != 0) { free(buf); return -1; }`
+  - 依赖恢复那处：`if (BndCfg::set_source(mysrc, mysrclen) != 0) return -1;`
+- 夹具的判定同时接受「同一行消费状态」与「下一非空行消费状态」两种写法
+  （第一处实现用块形式、第二处用单行形式，两者都合法）；红证阶段两处都是丢弃状态。
+- `sh test/ast/sh200_setsource_checked.sh` → `sh200: OK (2 set_source call site(s) checked, buffer freed on failure)`
+- seed 重签：`bootstrap/ct-ast/Module.c` 同步
+- `selfhost/check-seed.sh` → OK（两轮 byte-identical）
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193705→193710 随 `#line` 增行）
+- `selfhost/check-all.sh` → 仅 `lang32/r2` 一项红（SH-226 既有缺陷，基线同样复现）

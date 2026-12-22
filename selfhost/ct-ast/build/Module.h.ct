@@ -590,7 +590,13 @@ impl ModuleOps for Module {
             free(buf);
             return -1;
         }
-        BndCfg::set_source(buf, (int)sz);
+        /* SH-200: a failed set_source leaves the lexer stream's source NULL,
+           and the next step dereferences it. Honour the status, and do not leak
+           the buffer we just read on the way out. */
+        if (BndCfg::set_source(buf, (int)sz) != 0) {
+            free(buf);
+            return -1;
+        }
         return 0;
     }
 
@@ -724,8 +730,10 @@ impl ModuleOps for Module {
             self->program.unit_table.units[u].depu[self->program.unit_table.units[u].ndep] = d;
             self->program.unit_table.units[u].ndep++;
         }
-        /* The dependency loads above left the cursor at their own EOF. */
-        BndCfg::set_source(mysrc, mysrclen);
+        /* The dependency loads above left the cursor at their own EOF. SH-200:
+           a failed set_source would leave the stream source NULL and the parse
+           pass would dereference it, so the status must be honoured here too. */
+        if (BndCfg::set_source(mysrc, mysrclen) != 0) return -1;
         cstrict = (!is_map && g_mslices.paths->c_boundary_for( path)) ? 1 : 0;
         if (BndUnit::begin_unit(&self->program, u, path, cstrict) != 0) return -1;
         if (BndUnit::dep_exports(&self->program, u) != 0) return -1;
