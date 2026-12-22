@@ -62,3 +62,24 @@ struct String s = ct_str_format(parts);
 - 依赖：SH-165 的 `Str.printf`/`String.printf` 删除收口后动工（同一发射区域，避免冲突）
 - 发射器改动带 golden 变更——T-7 红证/重 pin 纪律不变（[D-47](../../docs/decisions/D-47.md) 质量墙）
 - 不做倍增扩容等运行时改造（那是 `ct_str_append` 通用语义，非本卡范围；若需另行立卡）
+
+## 处置（DEV，2026-12-22）
+
+### 红证（T-7）
+
+- `baseline: faefc6934`
+- 夹具：`test/ast/sh224_format_parts.sh`
+- 命令：`CT_HARNESS_TEMP_ALLOW=1 sh test/ast/sh224_format_parts.sh ./.temp/m2/v190/ct`
+- 原始输出：
+  ```
+  FAIL sh224_format_parts: the .format() expansion does not call ct_str_format
+  ```
+- 退出码：1
+- 说明：夹具的三类型一致性检查、3/8/32 段构建检查均已通过，唯一失败在 A1 的核心判据——当前发射器仍生成 `ct_str_alloc` + `ct_str_append*` 链，不生成 `ct_str_format(parts)`。基线产物形态（`probe.ct` 实测）：
+  ```c
+  struct String _ct_fmt5 = ct_str_alloc("hi ", 4);
+  ct_str_append(&_ct_fmt5, (who), ct_str_len((who)));
+  ct_str_append(&_ct_fmt5, ", n=", 4);
+  ct_str_append_int(&_ct_fmt5, (long)(n));
+  ct_str_append(&_ct_fmt5, ".", 1);
+  ```
