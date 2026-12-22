@@ -1331,23 +1331,21 @@ impl ExprTargetOps for ExprBuilder {
 
         ar = st->ctx->arena;
         k = (*ar->node(n)).kind;
-        switch (k) {
-            case N_CALL:
-                return self->target_call(eid, n);
-            case N_MCALL:
-                return self->target_mcall(eid, n);
-            case N_VAR:
-                return self->target_var(eid, n);
-            case N_ADTCTOR:
+        match ((NodeKind){ .tag = k }) {
+            NodeKind.NK_CALL() => { return self->target_call(eid, n); }
+            NodeKind.NK_MCALL() => { return self->target_mcall(eid, n); }
+            NodeKind.NK_VAR() => { return self->target_var(eid, n); }
+            NodeKind.NK_ADTCTOR() => {
                 sp = (*ar->node(n)).text;
                 return self->set_target(eid, RT_BUILTIN, 0, BI_ADT_CTOR, sp);
-            case N_NEWOBJ:
+            }
+            NodeKind.NK_NEWOBJ() => {
                 decl = st->find_decl(TD_STRUCT, (*ar->node(n)).text2);
                 if (decl > 0) return self->set_target(eid, RT_DIRECT, decl, BI_NONE, "");
                 return self->set_target(eid, RT_BUILTIN, 0, BI_EXTERNAL,
                                      (*ar->node(n)).text2);
-            default:
-                return 0;
+            }
+            _ => { return 0; }
         }
     }
 

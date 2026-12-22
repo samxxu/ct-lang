@@ -86,3 +86,14 @@
 - 范围：`selfhost/ct-ast/tir/TBuilder.type.ct` 的 `target()` 内的 `switch (k)`
   （N_CALL/N_MCALL/N_VAR/N_ADTCTOR/N_NEWOBJ）改 `match`；判据为 tir 域
   `switch <= 5`（切片里程碑）。
+
+### D4 切片③·tir `target()`（绿证）
+
+- 改动：`tir/TBuilder.type.ct` 的 `target()` 内 `switch (k)` 改
+  `match ((NodeKind){ .tag = k })`（CALL/MCALL/VAR/ADTCTOR/NEWOBJ + `_`）
+- `sh test/gates/d4_tir_switch2.sh` → `d4_tir_switch2: OK (tir switch=5)`
+- `tools/dogfood_metrics.py --print`：tir 行 `switch` 6 → 5；基线随批更新
+- seed 重签：`bootstrap/ct-ast/TBuilder.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193667 → 193666）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- 剩余 D4：tir 5 处、lir 5 处、grammar 1 处、emit 29 处
