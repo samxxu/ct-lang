@@ -199,3 +199,12 @@
 - `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193621 → 193603）
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
 - 剩余 D4：tir 3 处、grammar 1 处、emit 29 处
+
+### D4 切片⑨·grammar `B_*` 运算码判别（红证）
+
+- 红证（T-7）：`baseline: b6abd7fbd`，夹具 `test/gates/d4_grammar_switch.sh`
+  - 命令：`sh test/gates/d4_grammar_switch.sh`
+  - 原始输出：`FAIL d4_grammar_switch: grammar switch=1 (expected 0)`
+  - 退出码：1
+- 范围：`selfhost/ct-ast/grammar/StmtSwitch.type.ct` 的 `switch (nd->aux)`（B_* 运算码）
+  改 `match`（整数字面量模式）；判据 grammar 域 `switch == 0`（domain complete）。
