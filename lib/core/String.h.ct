@@ -650,3 +650,33 @@ impl String {
         return self->byte_index_of_from(needle, 0);
     }
 }
+
+/* SH-224: join a `{ptr, len}` parts array (terminated by `len == -1`) into one
+   owning `String`. Sizing walks the array, the allocation happens once, and one
+   copy pass writes every segment -- the template path no longer reallocs per
+   segment, which was O(total length^2) for wide templates. */
+pub String ct_str_format(const struct Str *parts)
+{
+    String s;
+    struct StrHdr *h;
+    int i, total, off;
+    if (parts == 0) return ct_str_alloc(0, 0);
+    total = 0;
+    for (i = 0; parts[i].len >= 0; i++) total += parts[i].len;
+    h = (struct StrHdr *)malloc(sizeof(struct StrHdr) + (size_t)total + 1);
+    if (h == 0) abort();
+    h->refs = 1;
+    h->aux = 0;
+    ct_str_live_add(1);
+    s.ptr = (char *)(h + 1);
+    s.len = total;
+    off = 0;
+    for (i = 0; parts[i].len >= 0 && off < total; i++) {
+        if (parts[i].len > 0 && parts[i].ptr != 0) {
+            memcpy(s.ptr + off, parts[i].ptr, (size_t)parts[i].len);
+            off += parts[i].len;
+        }
+    }
+    s.ptr[total] = 0;
+    return s;
+}

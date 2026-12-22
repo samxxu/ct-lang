@@ -122,13 +122,12 @@ if [ -f "$work/prog.c" ]; then
         bad "format shape" "no _ct_fmt statement-expression rows in the product"
     elif grep -Eq 'malloc|str_concat' "$shape"; then
         bad "format allocation" "$(tr '\n' ' ' <"$shape")"
-    elif grep -qF 'ct_str_alloc("Hello, ", (int)((sizeof("Hello, ") - 1)))' "$shape" \
-         && grep -qF 'ct_str_append(&' "$shape" \
-         && grep -qF 'ct_str_append_int(&' "$shape" \
-         && grep -qF 'ct_str_append(&' "$shape" \
-         && grep -qF 'ct_str_append_bool(&' "$shape" \
+    elif grep -qF 'const struct Str _ct_fmt' "$shape" \
+         && grep -qF 'ct_str_format(' "$shape" \
+         && grep -qF 'snprintf(' "$shape" \
+         && ! grep -qF 'ct_str_append_int(&' "$shape" \
          && grep -qF 'String_println_to(&s, ct_str_stdout())' "$work/prog.c"; then
-        ok "format shape: ct_str_alloc first segment + append/append_int/append_bool rows"
+        ok "format shape: Str view array + one ct_str_format call"
     else
         bad "format rows" "$(head -4 "$shape" | tr '\n' ' ')"
     fi

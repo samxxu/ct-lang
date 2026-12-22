@@ -297,8 +297,8 @@ CT
 if modes_agree paren_t "$work/paren_t.ct" "x 1"; then
     if grep -q "not available in a freestanding build" "$work/paren_t.c.log"; then
         bad "F1 paren format" "a non-freestanding program reported the freestanding miss"
-    elif grep -q 'ct_str_alloc("x "' "$work/paren_t.c" \
-         && grep -q 'ct_str_append_int(' "$work/paren_t.c" \
+    elif grep -q 'ct_str_format(' "$work/paren_t.c" \
+         && ! grep -q 'ct_str_append_int(' "$work/paren_t.c" \
          && cc_run "$work/paren_t.c" "$work/paren_t.bin" "$work/paren_t.out" \
          && printf 'x 1\n' | cmp -s - "$work/paren_t.out"; then
         ok "F1 paren format: expands and runs (no false freestanding diagnostic)"

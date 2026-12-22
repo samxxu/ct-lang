@@ -345,13 +345,13 @@ elif "$work/f1.bin" >"$work/f1.out" 2>"$work/f1.err"; then
     else
         bad "F1 compile bytes" "$(diff <(od -An -c "$work/f1.expected") <(od -An -c "$work/f1.out") | head -10 | tr '\n' ' ')"
     fi
-    if grep -qF 'ct_str_alloc("100% ", ' "$work/f1.c" \
-       && grep -qF 'ct_str_append_int(&' "$work/f1.c" \
+    if grep -qF 'ct_str_format(' "$work/f1.c" \
+       && ! grep -qF 'ct_str_append_int(&' "$work/f1.c" \
        && grep -qF 'String_println_to(&s, ct_str_stdout())' "$work/f1.c" \
        && ! grep -Eq 'ct_str_emit_raw\([01],' "$work/f1.c"; then
-        ok "F1 emitted: alloc + append_int sink, println_to writes raw bytes"
+        ok "F1 emitted: single ct_str_format sink, println_to writes raw bytes"
     else
-        bad "F1 emitted shape" "$(grep -E 'ct_str_alloc|ct_str_append|String_println_to' "$work/f1.c" | head -6 | tr '\n' ' ')"
+        bad "F1 emitted shape" "$(grep -E 'ct_str_format|ct_str_append|String_println_to' "$work/f1.c" | head -6 | tr '\n' ' ')"
     fi
 else
     bad "F1 compile run" "exit $? $(head -2 "$work/f1.err" | tr '\n' ' ')"

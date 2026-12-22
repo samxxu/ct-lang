@@ -3617,42 +3617,92 @@ impl EmitArgTempOps for EmitArgTemp {
             tname = (*ct_host->env.arena->node(n)).text3;
             if (!tname[0])
                 return ct_host->fail_from(n, "a format statement has no temporary");
-            g_slices.expr->emit_indent( ind);
-            fprintf(ct_host->env.out, "struct String %s = ", tname);
-            if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
-            fputs(";\n", ct_host->env.out);
-            for (it = (*ct_host->env.arena->node(n)).a; it >= 0;
-                 it = (*ct_host->env.arena->node(it)).next) {
-                int tag = (*ct_host->env.arena->node(it)).aux;
-                int a = (*ct_host->env.arena->node(it)).a;
-                g_slices.expr->emit_indent( ind);
-                if (tag == 0) {
-                    fprintf(ct_host->env.out, "ct_str_append(&%s, ", tname);
+            /* SH-224: the template becomes a `Str` view array plus one
+               `ct_str_format` call. The old shape allocated once and then
+               reallocated per segment, so an N-segment template moved O(L^2)
+               bytes; the runtime now sizes once and copies once.
+               `Expr.tmpl_expand_fmt_finish` parks the leading literal in the
+               node's `b` slot as the retired seed call `ct_str_alloc(lit,
+               len)` (`call.a` is the literal, `call.b` is -1, and the byte
+               count rides on the literal node's `next`); the `a` chain holds
+               only the segments that follow it. */
+            {
+                int seed = (*ct_host->env.arena->node(n)).b;
+                int si = 0;
+
+                /* One stack buffer per scalar segment, filled before the array
+                   so the initialiser stays a plain list (C99 has no statement
+                   expression inside an aggregate initialiser). */
+                for (it = (*ct_host->env.arena->node(n)).a; it >= 0;
+                     it = (*ct_host->env.arena->node(it)).next) {
+                    int tag = (*ct_host->env.arena->node(it)).aux;
+                    int a = (*ct_host->env.arena->node(it)).a;
+                    if (tag != 4 && tag != 5 && tag != 6) continue;
+                    g_slices.expr->emit_indent( ind);
+                    fprintf(ct_host->env.out, "char %s_b%d[32];\n", tname, si);
+                    g_slices.expr->emit_indent( ind);
+                    if (tag == 4 || tag == 5) {
+                        fprintf(ct_host->env.out, "snprintf(%s_b%d, 32, \"%%ld\", (long)(",
+                                tname, si);
+                    } else {
+                        fprintf(ct_host->env.out, "snprintf(%s_b%d, 32, \"%%s\", (int)(",
+                                tname, si);
+                    }
                     if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(", ", ct_host->env.out);
-                    if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(it)).b) != 0) return -1;
-                    fputs(");\n", ct_host->env.out);
-                } else if (tag == 1 || tag == 2) {
-                    fprintf(ct_host->env.out, "ct_str_append(&%s, ", tname);
-                    if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(".ptr, ", ct_host->env.out);
-                    if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(".len);\n", ct_host->env.out);
-                } else if (tag == 3) {
-                    fprintf(ct_host->env.out, "ct_str_append(&%s, (", tname);
-                    if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs("), ct_str_len((", ct_host->env.out);
-                    if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(")));\n", ct_host->env.out);
-                } else if (tag == 4 || tag == 5) {
-                    fprintf(ct_host->env.out, "ct_str_append_int(&%s, (long)(", tname);
-                    if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs("));\n", ct_host->env.out);
-                } else {
-                    fprintf(ct_host->env.out, "ct_str_append_bool(&%s, (int)(", tname);
-                    if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs("));\n", ct_host->env.out);
+                    if (tag == 4 || tag == 5) fputs("));\n", ct_host->env.out);
+                    else fputs(") ? \"true\" : \"false\");\n", ct_host->env.out);
+                    si++;
                 }
+
+                g_slices.expr->emit_indent( ind);
+                fprintf(ct_host->env.out, "const struct Str %s_parts[] = {\n", tname);
+                if (seed >= 0) {
+                    int lit = (*ct_host->env.arena->node(seed)).a;
+                    g_slices.expr->emit_indent( ind + 1);
+                    fputs("(struct Str){ (char *)", ct_host->env.out);
+                    if (g_slices.expr->emit_expr( lit) != 0) return -1;
+                    fputs(", (int)(sizeof(", ct_host->env.out);
+                    if (g_slices.expr->emit_expr( lit) != 0) return -1;
+                    fputs(") - 1) },\n", ct_host->env.out);
+                }
+                si = 0;
+                for (it = (*ct_host->env.arena->node(n)).a; it >= 0;
+                     it = (*ct_host->env.arena->node(it)).next) {
+                    int tag = (*ct_host->env.arena->node(it)).aux;
+                    int a = (*ct_host->env.arena->node(it)).a;
+                    g_slices.expr->emit_indent( ind + 1);
+                    if (tag == 0) {
+                        fputs("(struct Str){ (char *)", ct_host->env.out);
+                        if (g_slices.expr->emit_expr( a) != 0) return -1;
+                        fputs(", (int)(", ct_host->env.out);
+                        if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(it)).b) != 0) return -1;
+                        fputs(") },\n", ct_host->env.out);
+                    } else if (tag == 1 || tag == 2) {
+                        fputs("(struct Str){ (", ct_host->env.out);
+                        if (g_slices.expr->emit_expr( a) != 0) return -1;
+                        fputs(").ptr, (", ct_host->env.out);
+                        if (g_slices.expr->emit_expr( a) != 0) return -1;
+                        fputs(").len },\n", ct_host->env.out);
+                    } else if (tag == 3) {
+                        fputs("ct_str_view((", ct_host->env.out);
+                        if (g_slices.expr->emit_expr( a) != 0) return -1;
+                        fputs("), ct_str_len((", ct_host->env.out);
+                        if (g_slices.expr->emit_expr( a) != 0) return -1;
+                        fputs("))),\n", ct_host->env.out);
+                    } else if (tag == 4 || tag == 5 || tag == 6) {
+                        fprintf(ct_host->env.out,
+                                "(struct Str){ %s_b%d, (int)strlen(%s_b%d) },\n",
+                                tname, si, tname, si);
+                        si++;
+                    }
+                }
+                g_slices.expr->emit_indent( ind);
+                fputs("{0, -1}\n", ct_host->env.out);
+                g_slices.expr->emit_indent( ind);
+                fputs("};\n", ct_host->env.out);
+                g_slices.expr->emit_indent( ind);
+                fprintf(ct_host->env.out, "struct String %s = ct_str_format(%s_parts);\n",
+                        tname, tname);
             }
             return 0;
         }
@@ -3660,49 +3710,92 @@ impl EmitArgTempOps for EmitArgTemp {
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
-            int k, it;
+            int k, it, si = 0;
             char tname[32];
 
             k = ct_host->into.ntmp;
             ct_host->into.ntmp++;
             snprintf(tname, sizeof tname, "_ct_fmt%d", k);
-            fputs("({ struct String ", ct_host->env.out);
+            /* SH-224 expression form: the same `Str` view array, wrapped in a
+               GNU statement expression because a template literal is an
+               expression. Scalar segments are formatted into stack buffers
+               first so the array initialiser stays a plain list. */
+            fputs("({ ", ct_host->env.out);
+            if (getenv("CT_SH224_DEBUG")) {
+                int c1 = 0, c2 = 0, t;
+                for (t = (*ct_host->env.arena->node(n)).a; t >= 0; t = (*ct_host->env.arena->node(t)).next) {
+                    c1++;
+                    if ((*ct_host->env.arena->node(t)).aux >= 4) c2++;
+                }
+                fprintf(stderr, "sh224expr: segs=%d scalars=%d\n", c1, c2);
+            }
+            for (it = (*ct_host->env.arena->node(n)).a; it >= 0;
+                 it = (*ct_host->env.arena->node(it)).next) {
+                int tag = (*ct_host->env.arena->node(it)).aux;
+                int a = (*ct_host->env.arena->node(it)).a;
+                if (tag != 4 && tag != 5 && tag != 6) continue;
+                fprintf(ct_host->env.out, "char %s_b%d[32]; ", tname, si);
+                if (tag == 4 || tag == 5) {
+                    fprintf(ct_host->env.out, "snprintf(%s_b%d, 32, \"%%ld\", (long)(",
+                            tname, si);
+                } else {
+                    fprintf(ct_host->env.out, "snprintf(%s_b%d, 32, \"%%s\", (int)(",
+                            tname, si);
+                }
+                if (g_slices.expr->emit_expr( a) != 0) return -1;
+                if (tag == 4 || tag == 5) fputs(")); ", ct_host->env.out);
+                else fputs(") ? \"true\" : \"false\"); ", ct_host->env.out);
+                si++;
+            }
+            fputs("const struct Str ", ct_host->env.out);
             fputs(tname, ct_host->env.out);
-            fputs(" = ", ct_host->env.out);
-            if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
-            fputs("; ", ct_host->env.out);
+            fputs("_parts[] = { ", ct_host->env.out);
+            {
+                int seed = (*ct_host->env.arena->node(n)).b;
+                if (seed >= 0) {
+                    int lit = (*ct_host->env.arena->node(seed)).a;
+                    fputs("(struct Str){ (char *)", ct_host->env.out);
+                    if (g_slices.expr->emit_expr( lit) != 0) return -1;
+                    fputs(", (int)(sizeof(", ct_host->env.out);
+                    if (g_slices.expr->emit_expr( lit) != 0) return -1;
+                    fputs(") - 1) }, ", ct_host->env.out);
+                }
+            }
+            si = 0;
             for (it = (*ct_host->env.arena->node(n)).a; it >= 0;
                  it = (*ct_host->env.arena->node(it)).next) {
                 int tag = (*ct_host->env.arena->node(it)).aux;
                 int a = (*ct_host->env.arena->node(it)).a;
                 if (tag == 0) {
-                    fprintf(ct_host->env.out, "ct_str_append(&%s, ", tname);
+                    fputs("(struct Str){ (char *)", ct_host->env.out);
                     if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(", ", ct_host->env.out);
+                    fputs(", (int)(", ct_host->env.out);
                     if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(it)).b) != 0) return -1;
-                    fputs("); ", ct_host->env.out);
+                    fputs(") }, ", ct_host->env.out);
                 } else if (tag == 1 || tag == 2) {
-                    fprintf(ct_host->env.out, "ct_str_append(&%s, ", tname);
+                    fputs("(struct Str){ (", ct_host->env.out);
                     if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(".ptr, ", ct_host->env.out);
+                    fputs(").ptr, (", ct_host->env.out);
                     if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(".len); ", ct_host->env.out);
+                    fputs(").len }, ", ct_host->env.out);
                 } else if (tag == 3) {
-                    fprintf(ct_host->env.out, "ct_str_append(&%s, (", tname);
+                    fputs("ct_str_view((", ct_host->env.out);
                     if (g_slices.expr->emit_expr( a) != 0) return -1;
                     fputs("), ct_str_len((", ct_host->env.out);
                     if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs("))); ", ct_host->env.out);
-                } else if (tag == 4 || tag == 5) {
-                    fprintf(ct_host->env.out, "ct_str_append_int(&%s, (long)(", tname);
-                    if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(")); ", ct_host->env.out);
-                } else {
-                    fprintf(ct_host->env.out, "ct_str_append_bool(&%s, (int)(", tname);
-                    if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(")); ", ct_host->env.out);
+                    fputs("))), ", ct_host->env.out);
+                } else if (tag == 4 || tag == 5 || tag == 6) {
+                    fprintf(ct_host->env.out,
+                            "(struct Str){ %s_b%d, (int)strlen(%s_b%d) }, ",
+                            tname, si, tname, si);
+                    si++;
                 }
             }
+            fputs("{0, -1} }; struct String ", ct_host->env.out);
+            fputs(tname, ct_host->env.out);
+            fputs(" = ct_str_format(", ct_host->env.out);
+            fputs(tname, ct_host->env.out);
+            fputs("_parts); ", ct_host->env.out);
             fprintf(ct_host->env.out, "%s; })", tname);
             return 0;
         }
