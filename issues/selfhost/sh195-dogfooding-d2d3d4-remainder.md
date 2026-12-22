@@ -158,3 +158,13 @@
 - `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193635 → 193631）
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
 - 剩余 D4：tir 3 处、lir 4 处、grammar 1 处、emit 29 处
+
+### D4 切片⑦·lir `LowerTypes` 的两处 `t->kind`（红证）
+
+- 红证（T-7）：`baseline: fd9b83e5e`，夹具 `test/gates/d4_lir_switch2.sh`
+  - 命令：`sh test/gates/d4_lir_switch2.sh`
+  - 原始输出：`FAIL d4_lir_switch2: lir switch=4 (expected <= 2)`
+  - 退出码：1
+- 范围：`selfhost/ct-ast/lir/LowerTypes.type.ct` 的 `lw_tir_is_place` 与
+  `lw_tir_rhs_place` 两处 `switch (t->kind)` 改 `match`（`TExprKind` 枚举）；
+  判据 lir 域 `switch <= 2`。
