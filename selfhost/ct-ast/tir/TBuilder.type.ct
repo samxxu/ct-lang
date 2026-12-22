@@ -1945,19 +1945,24 @@ impl StmtBuilderOps for StmtBuilder {
         ar = st->ctx->arena;
         m = st->m;
         k = (*ar->node(n)).kind;
-        switch (k) {
-            case N_DEFER:
+        match ((NodeKind){ .tag = k }) {
+            NodeKind.NK_DEFER() => {
                 return self->stmt_defer(n);
-            case N_DEFER_RUN:
+            }
+            NodeKind.NK_DEFER_RUN() => {
                 /* an exit copy: the owning block registers the cleanup entry */
                 return 0;
-            case N_DECL:
+            }
+            NodeKind.NK_DECL() => {
                 return self->stmt_decl(n);
-            case N_DECLS:
+            }
+            NodeKind.NK_DECLS() => {
                 return self->stmt_decls(n);
-            case N_BLOCK:
+            }
+            NodeKind.NK_BLOCK() => {
                 return blocks->block(n, TS_BLOCK);
-            case N_EXPR:
+            }
+            NodeKind.NK_EXPR() => {
                 sid = m->tmod_new_stmt(TS_EXPR, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 if ((*ar->node(n)).a >= 0)
@@ -1965,9 +1970,8 @@ impl StmtBuilderOps for StmtBuilder {
                 return sid;
             /* S1b-S2: an assignment / ++ / -- statement is its own node kind; the
                emitter routes all three through the expression-statement writer. */
-            case N_ASSIGN:
-            case N_POST:
-            case N_PRE:
+            }
+            NodeKind.NK_ASSIGN() | NodeKind.NK_POST() | NodeKind.NK_PRE() => {
                 sid = m->tmod_new_stmt(TS_EXPR, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 /* D-013: a borrowed right-hand side leaves the destination owning
@@ -1975,7 +1979,8 @@ impl StmtBuilderOps for StmtBuilder {
                 m->tmod_stmt_set_borrow(sid, ((*ar->node(n)).sflags & 2) ? 1 : 0);
                 m->tmod_stmt_add_kid(sid, exprs->expr(n, 0));
                 return sid;
-            case N_RET:
+            }
+            NodeKind.NK_RET() => {
                 sid = m->tmod_new_stmt(TS_RET, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 m->tmod_stmt_set_aux(sid, (*ar->node(n)).aux);
@@ -1990,9 +1995,11 @@ impl StmtBuilderOps for StmtBuilder {
                 if ((*ar->node(n)).a >= 0)
                     m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, st->ret_type));
                 return sid;
-                    case N_IF:
+            }
+            NodeKind.NK_IF() => {
                 return self->stmt_if(n);
-            case N_WHILE:
+            }
+            NodeKind.NK_WHILE() => {
                 sid = m->tmod_new_stmt(TS_WHILE, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
@@ -2001,16 +2008,20 @@ impl StmtBuilderOps for StmtBuilder {
                     m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).b));
                 }
                 return sid;
-            case N_DOWHILE:
+            }
+            NodeKind.NK_DOWHILE() => {
                 sid = m->tmod_new_stmt(TS_DO, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 if ((*ar->node(n)).b >= 0)
                     m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).b));
                 m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 return sid;
-                    case N_FOR:
+            }
+            NodeKind.NK_FOR() => {
                 return self->stmt_for(n);
-            case N_FOREACH: {
+            }
+            NodeKind.NK_FOREACH() => {
+                {
                 int item_type;
                 sid = m->tmod_new_stmt(TS_FOREACH, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
@@ -2033,14 +2044,16 @@ impl StmtBuilderOps for StmtBuilder {
                 st->scope = saved;
                 return sid;
             }
-            case N_SWITCH:
+            }
+            NodeKind.NK_SWITCH() => {
                 sid = m->tmod_new_stmt(TS_SWITCH, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 if ((*ar->node(n)).b >= 0)
                     m->tmod_stmt_add_kid(sid, self->stmt((*ar->node(n)).b));
                 return sid;
-            case N_CASE:
+            }
+            NodeKind.NK_CASE() => {
                 sid = m->tmod_new_stmt(TS_CASE, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 m->tmod_stmt_set_aux(sid, (*ar->node(n)).aux);
@@ -2055,8 +2068,8 @@ impl StmtBuilderOps for StmtBuilder {
                     if (t > 0) m->tmod_stmt_add_kid(sid, t);
                 }
                 return sid;
-            case N_BREAK:
-            case N_CONT:
+            }
+            NodeKind.NK_BREAK() | NodeKind.NK_CONT() => {
                 sid = m->tmod_new_stmt(k == N_BREAK ? TS_BREAK : TS_CONT,
                                     st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
@@ -2067,13 +2080,15 @@ impl StmtBuilderOps for StmtBuilder {
                     if (t > 0) m->tmod_stmt_add_kid(sid, t);
                 }
                 return sid;
-            case N_GOTO:
+            }
+            NodeKind.NK_GOTO() => {
                 sid = m->tmod_new_stmt(TS_GOTO, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 m->tmod_stmt_set_aux(sid, 1);
                 m->tmod_stmt_set_text(sid, source::InternNs::intern((*ar->node(n)).text2));
                 return sid;
-            case N_LABEL:
+            }
+            NodeKind.NK_LABEL() => {
                 sid = m->tmod_new_stmt(TS_LABEL, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 m->tmod_stmt_set_text(sid, source::InternNs::intern((*ar->node(n)).text2));
@@ -2082,7 +2097,8 @@ impl StmtBuilderOps for StmtBuilder {
                     if (t > 0) m->tmod_stmt_add_kid(sid, t);
                 }
                 return sid;
-            case N_MATCH:
+            }
+            NodeKind.NK_MATCH() => {
                 /* a match statement has the same guts as the expression form */
                 sid = m->tmod_new_stmt(TS_MATCH, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
@@ -2099,9 +2115,12 @@ impl StmtBuilderOps for StmtBuilder {
                     if (t > 0) m->tmod_stmt_add_kid(sid, t);
                 }
                 return sid;
-            case N_ARM:
+            }
+            NodeKind.NK_ARM() => {
                 return self->stmt_match_arm(n);
-            case N_DELETE: {
+            }
+            NodeKind.NK_DELETE() => {
+                {
                 int attr, dvid;
                 attr = self->attr_delete(n, &dvid);
                 if (attr > 0) {
@@ -2147,22 +2166,25 @@ impl StmtBuilderOps for StmtBuilder {
                 }
                 return sid;
             }
-            case N_SASSERT:
+            }
+            NodeKind.NK_SASSERT() => {
                 sid = m->tmod_new_stmt(TS_SASSERT, st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 return sid;
-            case N_EMPTY:
+            }
+            NodeKind.NK_EMPTY() => {
                 return m->tmod_new_stmt(TS_EMPTY, st->file, source::PosNs::new(st->line(n), st->col(n)),
                                      st->scope);
-            case N_INTO:
-            case N_MATSEQ:
+            }
+            NodeKind.NK_INTO() | NodeKind.NK_MATSEQ() => {
                 sid = m->tmod_new_stmt(k == N_INTO ? TS_INTO : TS_MATSEQ,
                                     st->file, source::PosNs::new(st->line(n), st->col(n)), st->scope);
                 if (sid < 0) return -1;
                 m->tmod_stmt_add_kid(sid, exprs->expr(n, 0));
                 return sid;
-            default:
+            }
+            _ => {
                 /* A statement-shaped node the walker does not know still keeps
                    its position and children, so the coverage report can name it. */
                 sid = m->tmod_new_stmt(TS_OTHER, st->file, source::PosNs::new(st->line(n), st->col(n)),
@@ -2173,6 +2195,7 @@ impl StmtBuilderOps for StmtBuilder {
                 if ((*ar->node(n)).a >= 0)
                     m->tmod_stmt_add_kid(sid, exprs->expr((*ar->node(n)).a, 0));
                 return sid;
+            }
         }
     }
 

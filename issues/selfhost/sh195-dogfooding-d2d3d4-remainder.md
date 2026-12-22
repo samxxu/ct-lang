@@ -229,3 +229,15 @@
   - 退出码：1
 - 范围：`selfhost/ct-ast/tir/TBuilder.type.ct` 的 `stmt()` 内 `switch (k)`（28 个
   N_* 分支，全 `return`）改 `match`（`NodeKind`）；判据 tir 域 `switch <= 2`。
+
+### D4 切片⑩·tir `stmt()`（绿证）
+
+- 改动：`tir/TBuilder.type.ct` 的 `stmt()` 内 `switch (k)` 改
+  `match ((NodeKind){ .tag = k })`（28 个 case + default → 25 个臂；NK_INTO|NK_MATSEQ
+  共用、default 落 `_`）；行为不变
+- `sh test/gates/d4_tir_switch5.sh` → `d4_tir_switch5: OK (tir switch=2)`
+- `tools/dogfood_metrics.py --print`：tir 行 `switch` 3 → 2；基线随批更新
+- seed 重签：`bootstrap/ct-ast/TBuilder.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193592 → 193581）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- 剩余 D4：tir 2 处（type_of / expr）、emit 29 处

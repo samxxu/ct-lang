@@ -2662,300 +2662,289 @@ static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt(vo
     ar = st->ctx->arena;
     m = st->m;
     k = (*ct_ast_Arena_node(ar, n)).kind;
-    switch (k)     {
-        case N_DEFER:
-            ;
-            return _self->__tir_stmtdeclops_vptr->stmt_defer(_self, n);
-        case N_DEFER_RUN:
-            ;
-            return 0;
-        case N_DECL:
-            ;
-            return _self->__tir_stmtdeclops_vptr->stmt_decl(_self, n);
-        case N_DECLS:
-            ;
-            return _self->__tir_stmtdeclops_vptr->stmt_decls(_self, n);
-        case N_BLOCK:
-            ;
-            return blocks->__tir_blockbuilderops_vptr->block(blocks, n, TS_BLOCK);
-        case N_EXPR:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_EXPR, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
-            if ((*ct_ast_Arena_node(ar, n)).a >= 0)             {
-                ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
-            }
-            return sid;
-        case N_ASSIGN:
-            ;
-        case N_POST:
-            ;
-        case N_PRE:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_EXPR, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
-            ct_tir_TModule_tmod_stmt_set_borrow(m, sid, (((*ct_ast_Arena_node(ar, n)).sflags & 2) ? 1 : 0));
-            ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, n, 0));
-            return sid;
-        case N_RET:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_RET, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
-            ct_tir_TModule_tmod_stmt_set_aux(m, sid, (*ct_ast_Arena_node(ar, n)).aux);
-            ct_tir_TModule_tmod_stmt_set_err_edge(m, sid, ((*ct_ast_Arena_node(ar, n)).text2[0] ? 1 : 0));
-            ct_tir_TModule_tmod_stmt_set_borrow(m, sid, (((*ct_ast_Arena_node(ar, n)).sflags & 2) ? 1 : 0));
-            if ((*ct_ast_Arena_node(ar, n)).b >= 0)             {
-                for (c = (*ct_ast_Arena_node(ar, n)).b; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)                 {
-                    t = _self->__tir_stmtbuilderops_vptr->stmt(_self, c);
-                    if (t > 0)                     {
-                        ct_tir_TModule_tmod_stmt_add_kid(m, sid, t);
-                    }
-                }
-            }
-            if ((*ct_ast_Arena_node(ar, n)).a >= 0)             {
-                ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, st->ret_type));
-            }
-            return sid;
-        case N_IF:
-            ;
-            return _self->__tir_stmtbuilderops_vptr->stmt_if(_self, n);
-        case N_WHILE:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_WHILE, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
+    struct ast_NodeKind _ct_match324 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    if (_ct_match324.tag == 69)     {
+        return _self->__tir_stmtdeclops_vptr->stmt_defer(_self, n);
+    }
+    else if (_ct_match324.tag == 70)     {
+        return 0;
+    }
+    else if (_ct_match324.tag == 12)     {
+        return _self->__tir_stmtdeclops_vptr->stmt_decl(_self, n);
+    }
+    else if (_ct_match324.tag == 40)     {
+        return _self->__tir_stmtdeclops_vptr->stmt_decls(_self, n);
+    }
+    else if (_ct_match324.tag == 4)     {
+        return blocks->__tir_blockbuilderops_vptr->block(blocks, n, TS_BLOCK);
+    }
+    else if (_ct_match324.tag == 6)     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_EXPR, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        if ((*ct_ast_Arena_node(ar, n)).a >= 0)         {
             ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
-            if ((*ct_ast_Arena_node(ar, n)).b >= 0)             {
-                ct_tir_TModule_tmod_stmt_or_flags(m, sid, 1);
-                ct_tir_TModule_tmod_stmt_add_kid(m, sid, _self->__tir_stmtbuilderops_vptr->stmt(_self, (*ct_ast_Arena_node(ar, n)).b));
-            }
-            return sid;
-        case N_DOWHILE:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_DO, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
-            if ((*ct_ast_Arena_node(ar, n)).b >= 0)             {
-                ct_tir_TModule_tmod_stmt_add_kid(m, sid, _self->__tir_stmtbuilderops_vptr->stmt(_self, (*ct_ast_Arena_node(ar, n)).b));
-            }
-            ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
-            return sid;
-        case N_FOR:
-            ;
-            return _self->__tir_stmtbuilderops_vptr->stmt_for(_self, n);
-        case N_FOREACH:
-            ;
-            {
-                int item_type;
-                sid = ct_tir_TModule_tmod_new_stmt(m, TS_FOREACH, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-                if (sid < 0)                 {
-                    return (-1);
-                }
-                ct_tir_TModule_tmod_stmt_set_aux(m, sid, (*ct_ast_Arena_node(ar, n)).aux);
-                ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
-                ct_tir_TModule_tmod_stmt_set_text2(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
-                ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
-                saved = st->scope;
-                if (st->__tir_tbstateops_vptr->push_scope(st, SC_BLOCK) < 0)                 {
-                    return (-1);
-                }
-                item_type = ct_tir_TModule_tmod_type(m, (*ct_ast_Arena_node(ar, n)).text, st->in_template);
-                if (ct_tir_TModule_tmod_scope_add_var(m, st->scope, "item", item_type, OA_NONE, 0, 0) < 0)                 {
-                    return (-1);
-                }
-                if ((((*ct_ast_Arena_node(ar, n)).aux != 2) && (ct_tir_TModule_tmod_scope_add_var(m, st->scope, "i", ct_tir_TModule_tmod_type(m, "int", 0), OA_NONE, 0, 0) < 0)))                 {
-                    return (-1);
-                }
-                if ((*ct_ast_Arena_node(ar, n)).d >= 0)                 {
-                    ct_tir_TModule_tmod_stmt_add_kid(m, sid, _self->__tir_stmtbuilderops_vptr->stmt(_self, (*ct_ast_Arena_node(ar, n)).d));
-                }
-                st->__tir_tbstateops_vptr->pop_scope(st);
-                st->scope = saved;
-                return sid;
-            }
-            /* fallthrough */
-        case N_SWITCH:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_SWITCH, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
-            ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
-            if ((*ct_ast_Arena_node(ar, n)).b >= 0)             {
-                ct_tir_TModule_tmod_stmt_add_kid(m, sid, _self->__tir_stmtbuilderops_vptr->stmt(_self, (*ct_ast_Arena_node(ar, n)).b));
-            }
-            return sid;
-        case N_CASE:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_CASE, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
-            ct_tir_TModule_tmod_stmt_set_aux(m, sid, (*ct_ast_Arena_node(ar, n)).aux);
-            if ((*ct_ast_Arena_node(ar, n)).b >= 0)             {
-                ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).b, 0));
-            }
-            if ((*ct_ast_Arena_node(ar, n)).c >= 0)             {
-                ct_tir_TModule_tmod_stmt_or_flags(m, sid, 1);
-                ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).c, 0));
-            }
-            for (c = (*ct_ast_Arena_node(ar, n)).a; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)             {
-                t = _self->__tir_stmtbuilderops_vptr->stmt(_self, c);
-                if (t > 0)                 {
-                    ct_tir_TModule_tmod_stmt_add_kid(m, sid, t);
-                }
-            }
-            return sid;
-        case N_BREAK:
-            ;
-        case N_CONT:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, ((k == N_BREAK) ? TS_BREAK : TS_CONT), st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
-            ct_tir_TModule_tmod_stmt_set_aux(m, sid, ((*ct_ast_Arena_node(ar, n)).text2[0] ? 1 : 0));
-            ct_tir_TModule_tmod_stmt_set_err_edge(m, sid, ((*ct_ast_Arena_node(ar, n)).text2[0] ? 1 : 0));
+        }
+        return sid;
+    }
+    else if (1 && (((_ct_match324.tag == 13)) || ((_ct_match324.tag == 18)) || ((_ct_match324.tag == 57))))     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_EXPR, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        ct_tir_TModule_tmod_stmt_set_borrow(m, sid, (((*ct_ast_Arena_node(ar, n)).sflags & 2) ? 1 : 0));
+        ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, n, 0));
+        return sid;
+    }
+    else if (_ct_match324.tag == 5)     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_RET, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        ct_tir_TModule_tmod_stmt_set_aux(m, sid, (*ct_ast_Arena_node(ar, n)).aux);
+        ct_tir_TModule_tmod_stmt_set_err_edge(m, sid, ((*ct_ast_Arena_node(ar, n)).text2[0] ? 1 : 0));
+        ct_tir_TModule_tmod_stmt_set_borrow(m, sid, (((*ct_ast_Arena_node(ar, n)).sflags & 2) ? 1 : 0));
+        if ((*ct_ast_Arena_node(ar, n)).b >= 0)         {
             for (c = (*ct_ast_Arena_node(ar, n)).b; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)             {
                 t = _self->__tir_stmtbuilderops_vptr->stmt(_self, c);
                 if (t > 0)                 {
                     ct_tir_TModule_tmod_stmt_add_kid(m, sid, t);
                 }
             }
-            return sid;
-        case N_GOTO:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_GOTO, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
-            ct_tir_TModule_tmod_stmt_set_aux(m, sid, 1);
-            ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
-            return sid;
-        case N_LABEL:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_LABEL, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
-            ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
-            for (c = (*ct_ast_Arena_node(ar, n)).a; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)             {
-                t = _self->__tir_stmtbuilderops_vptr->stmt(_self, c);
-                if (t > 0)                 {
-                    ct_tir_TModule_tmod_stmt_add_kid(m, sid, t);
-                }
-            }
-            return sid;
-        case N_MATCH:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_MATCH, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        }
+        if ((*ct_ast_Arena_node(ar, n)).a >= 0)         {
+            ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, st->ret_type));
+        }
+        return sid;
+    }
+    else if (_ct_match324.tag == 14)     {
+        return _self->__tir_stmtbuilderops_vptr->stmt_if(_self, n);
+    }
+    else if (_ct_match324.tag == 15)     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_WHILE, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
+        if ((*ct_ast_Arena_node(ar, n)).b >= 0)         {
+            ct_tir_TModule_tmod_stmt_or_flags(m, sid, 1);
+            ct_tir_TModule_tmod_stmt_add_kid(m, sid, _self->__tir_stmtbuilderops_vptr->stmt(_self, (*ct_ast_Arena_node(ar, n)).b));
+        }
+        return sid;
+    }
+    else if (_ct_match324.tag == 44)     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_DO, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        if ((*ct_ast_Arena_node(ar, n)).b >= 0)         {
+            ct_tir_TModule_tmod_stmt_add_kid(m, sid, _self->__tir_stmtbuilderops_vptr->stmt(_self, (*ct_ast_Arena_node(ar, n)).b));
+        }
+        ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
+        return sid;
+    }
+    else if (_ct_match324.tag == 16)     {
+        return _self->__tir_stmtbuilderops_vptr->stmt_for(_self, n);
+    }
+    else if (_ct_match324.tag == 62)     {
+        {
+            int item_type;
+            sid = ct_tir_TModule_tmod_new_stmt(m, TS_FOREACH, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
             if (sid < 0)             {
                 return (-1);
             }
             ct_tir_TModule_tmod_stmt_set_aux(m, sid, (*ct_ast_Arena_node(ar, n)).aux);
             ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
-            ct_tir_TModule_tmod_stmt_set_text2(m, sid, ct_source_InternNs_intern(((*ct_ast_Arena_node(ar, n)).text2 ? (*ct_ast_Arena_node(ar, n)).text2 : "")));
+            ct_tir_TModule_tmod_stmt_set_text2(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
             ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
-            for (c = (*ct_ast_Arena_node(ar, n)).b; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)             {
-                t = _self->__tir_stmtbuilderops_vptr->stmt_match_arm(_self, c);
-                if (t > 0)                 {
-                    ct_tir_TModule_tmod_stmt_add_kid(m, sid, t);
-                }
+            saved = st->scope;
+            if (st->__tir_tbstateops_vptr->push_scope(st, SC_BLOCK) < 0)             {
+                return (-1);
             }
+            item_type = ct_tir_TModule_tmod_type(m, (*ct_ast_Arena_node(ar, n)).text, st->in_template);
+            if (ct_tir_TModule_tmod_scope_add_var(m, st->scope, "item", item_type, OA_NONE, 0, 0) < 0)             {
+                return (-1);
+            }
+            if ((((*ct_ast_Arena_node(ar, n)).aux != 2) && (ct_tir_TModule_tmod_scope_add_var(m, st->scope, "i", ct_tir_TModule_tmod_type(m, "int", 0), OA_NONE, 0, 0) < 0)))             {
+                return (-1);
+            }
+            if ((*ct_ast_Arena_node(ar, n)).d >= 0)             {
+                ct_tir_TModule_tmod_stmt_add_kid(m, sid, _self->__tir_stmtbuilderops_vptr->stmt(_self, (*ct_ast_Arena_node(ar, n)).d));
+            }
+            st->__tir_tbstateops_vptr->pop_scope(st);
+            st->scope = saved;
             return sid;
-        case N_ARM:
-            ;
-            return _self->__tir_stmtbuilderops_vptr->stmt_match_arm(_self, n);
-        case N_DELETE:
-            ;
-            {
-                int attr;
-                int dvid;
-                attr = _self->__tir_stmtdeclops_vptr->attr_delete(_self, n, (&dvid));
-                if (attr > 0)                 {
-                    if (((((dvid > 0) && (dvid <= ct_tir_TModule_body_view(m)->nvars)) && (ct_tir_TModule_body_view(m)->vars[(dvid - 1)].scope == st->scope)) && (ct_tir_TModule_body_view(m)->vars[(dvid - 1)].own_kind == OA_NONE)))                     {
-                        int cid;
-                        int init;
-                        init = (((*ct_ast_Arena_node(ar, n)).a >= 0) ? exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, ct_tir_TModule_body_view(m)->vars[(dvid - 1)].type) : 0);
-                        cid = ct_tir_TModule_tmod_scope_add_cleanup(m, st->scope, attr, init, 0, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)));
-                        if (cid < 0)                         {
-                            return (-1);
-                        }
-                        ct_tir_TModule_tmod_var_set_own_kind(m, dvid, ((attr == CL_HANDBACK) ? OA_HANDBACK_AT_EXIT : OA_DROP_AT_EXIT));
-                        if (((init > 0) && (ct_tir_TModule_pools_view(m)->exprs[(init - 1)].own == OA_NONE)))                         {
-                            ct_tir_TModule_tmod_expr_set_own(m, init, ct_tir_TModule_body_view(m)->vars[(dvid - 1)].own_kind);
-                        }
-                        if (attr == CL_HANDBACK)                         {
-                            int ds2;
-                            ds2 = ct_tir_TModule_body_view(m)->vars[(dvid - 1)].decl_stmt;
-                            if ((((ds2 > 0) && (ds2 <= ct_tir_TModule_pools_view(m)->nstmts)) && (ct_tir_TModule_pools_view(m)->stmts[(ds2 - 1)].nkids > 0)))                             {
-                                int ik = ct_tir_TModule_pools_view(m)->stmts[(ds2 - 1)].kids[0];
-                                if (((ik > 0) && (ik <= ct_tir_TModule_pools_view(m)->nexprs)))                                 {
-                                    ct_tir_TModule_tmod_expr_set_own(m, ik, OA_HANDBACK_AT_EXIT);
-                                }
+        }
+    }
+    else if (_ct_match324.tag == 42)     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_SWITCH, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
+        if ((*ct_ast_Arena_node(ar, n)).b >= 0)         {
+            ct_tir_TModule_tmod_stmt_add_kid(m, sid, _self->__tir_stmtbuilderops_vptr->stmt(_self, (*ct_ast_Arena_node(ar, n)).b));
+        }
+        return sid;
+    }
+    else if (_ct_match324.tag == 43)     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_CASE, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        ct_tir_TModule_tmod_stmt_set_aux(m, sid, (*ct_ast_Arena_node(ar, n)).aux);
+        if ((*ct_ast_Arena_node(ar, n)).b >= 0)         {
+            ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).b, 0));
+        }
+        if ((*ct_ast_Arena_node(ar, n)).c >= 0)         {
+            ct_tir_TModule_tmod_stmt_or_flags(m, sid, 1);
+            ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).c, 0));
+        }
+        for (c = (*ct_ast_Arena_node(ar, n)).a; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)         {
+            t = _self->__tir_stmtbuilderops_vptr->stmt(_self, c);
+            if (t > 0)             {
+                ct_tir_TModule_tmod_stmt_add_kid(m, sid, t);
+            }
+        }
+        return sid;
+    }
+    else if (1 && (((_ct_match324.tag == 38)) || ((_ct_match324.tag == 39))))     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, ((k == N_BREAK) ? TS_BREAK : TS_CONT), st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        ct_tir_TModule_tmod_stmt_set_aux(m, sid, ((*ct_ast_Arena_node(ar, n)).text2[0] ? 1 : 0));
+        ct_tir_TModule_tmod_stmt_set_err_edge(m, sid, ((*ct_ast_Arena_node(ar, n)).text2[0] ? 1 : 0));
+        for (c = (*ct_ast_Arena_node(ar, n)).b; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)         {
+            t = _self->__tir_stmtbuilderops_vptr->stmt(_self, c);
+            if (t > 0)             {
+                ct_tir_TModule_tmod_stmt_add_kid(m, sid, t);
+            }
+        }
+        return sid;
+    }
+    else if (_ct_match324.tag == 50)     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_GOTO, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        ct_tir_TModule_tmod_stmt_set_aux(m, sid, 1);
+        ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+        return sid;
+    }
+    else if (_ct_match324.tag == 49)     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_LABEL, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text2));
+        for (c = (*ct_ast_Arena_node(ar, n)).a; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)         {
+            t = _self->__tir_stmtbuilderops_vptr->stmt(_self, c);
+            if (t > 0)             {
+                ct_tir_TModule_tmod_stmt_add_kid(m, sid, t);
+            }
+        }
+        return sid;
+    }
+    else if (_ct_match324.tag == 78)     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_MATCH, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        ct_tir_TModule_tmod_stmt_set_aux(m, sid, (*ct_ast_Arena_node(ar, n)).aux);
+        ct_tir_TModule_tmod_stmt_set_text(m, sid, ct_source_InternNs_intern((*ct_ast_Arena_node(ar, n)).text));
+        ct_tir_TModule_tmod_stmt_set_text2(m, sid, ct_source_InternNs_intern(((*ct_ast_Arena_node(ar, n)).text2 ? (*ct_ast_Arena_node(ar, n)).text2 : "")));
+        ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
+        for (c = (*ct_ast_Arena_node(ar, n)).b; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)         {
+            t = _self->__tir_stmtbuilderops_vptr->stmt_match_arm(_self, c);
+            if (t > 0)             {
+                ct_tir_TModule_tmod_stmt_add_kid(m, sid, t);
+            }
+        }
+        return sid;
+    }
+    else if (_ct_match324.tag == 79)     {
+        return _self->__tir_stmtbuilderops_vptr->stmt_match_arm(_self, n);
+    }
+    else if (_ct_match324.tag == 41)     {
+        {
+            int attr;
+            int dvid;
+            attr = _self->__tir_stmtdeclops_vptr->attr_delete(_self, n, (&dvid));
+            if (attr > 0)             {
+                if (((((dvid > 0) && (dvid <= ct_tir_TModule_body_view(m)->nvars)) && (ct_tir_TModule_body_view(m)->vars[(dvid - 1)].scope == st->scope)) && (ct_tir_TModule_body_view(m)->vars[(dvid - 1)].own_kind == OA_NONE)))                 {
+                    int cid;
+                    int init;
+                    init = (((*ct_ast_Arena_node(ar, n)).a >= 0) ? exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, ct_tir_TModule_body_view(m)->vars[(dvid - 1)].type) : 0);
+                    cid = ct_tir_TModule_tmod_scope_add_cleanup(m, st->scope, attr, init, 0, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)));
+                    if (cid < 0)                     {
+                        return (-1);
+                    }
+                    ct_tir_TModule_tmod_var_set_own_kind(m, dvid, ((attr == CL_HANDBACK) ? OA_HANDBACK_AT_EXIT : OA_DROP_AT_EXIT));
+                    if (((init > 0) && (ct_tir_TModule_pools_view(m)->exprs[(init - 1)].own == OA_NONE)))                     {
+                        ct_tir_TModule_tmod_expr_set_own(m, init, ct_tir_TModule_body_view(m)->vars[(dvid - 1)].own_kind);
+                    }
+                    if (attr == CL_HANDBACK)                     {
+                        int ds2;
+                        ds2 = ct_tir_TModule_body_view(m)->vars[(dvid - 1)].decl_stmt;
+                        if ((((ds2 > 0) && (ds2 <= ct_tir_TModule_pools_view(m)->nstmts)) && (ct_tir_TModule_pools_view(m)->stmts[(ds2 - 1)].nkids > 0)))                         {
+                            int ik = ct_tir_TModule_pools_view(m)->stmts[(ds2 - 1)].kids[0];
+                            if (((ik > 0) && (ik <= ct_tir_TModule_pools_view(m)->nexprs)))                             {
+                                ct_tir_TModule_tmod_expr_set_own(m, ik, OA_HANDBACK_AT_EXIT);
                             }
                         }
                     }
-                    return 0;
                 }
-                sid = ct_tir_TModule_tmod_new_stmt(m, TS_DELETE, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-                if (sid < 0)                 {
-                    return (-1);
-                }
-                ct_tir_TModule_tmod_stmt_set_aux(m, sid, (*ct_ast_Arena_node(ar, n)).aux);
-                if ((*ct_ast_Arena_node(ar, n)).a >= 0)                 {
-                    int vt;
-                    vt = types->__tir_typebuilderops_vptr->type_of(types, (*ct_ast_Arena_node(ar, n)).a, 0);
-                    ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, vt));
-                }
-                return sid;
+                return 0;
             }
-            /* fallthrough */
-        case N_SASSERT:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_SASSERT, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+            sid = ct_tir_TModule_tmod_new_stmt(m, TS_DELETE, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
             if (sid < 0)             {
                 return (-1);
             }
-            ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
-            return sid;
-        case N_EMPTY:
-            ;
-            return ct_tir_TModule_tmod_new_stmt(m, TS_EMPTY, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-        case N_INTO:
-            ;
-        case N_MATSEQ:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, ((k == N_INTO) ? TS_INTO : TS_MATSEQ), st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
-            ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, n, 0));
-            return sid;
-        default:
-            ;
-            sid = ct_tir_TModule_tmod_new_stmt(m, TS_OTHER, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
-            if (sid < 0)             {
-                return (-1);
-            }
-            kind = k;
-            (void)(kind);
+            ct_tir_TModule_tmod_stmt_set_aux(m, sid, (*ct_ast_Arena_node(ar, n)).aux);
             if ((*ct_ast_Arena_node(ar, n)).a >= 0)             {
-                ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
+                int vt;
+                vt = types->__tir_typebuilderops_vptr->type_of(types, (*ct_ast_Arena_node(ar, n)).a, 0);
+                ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, vt));
             }
             return sid;
+        }
+    }
+    else if (_ct_match324.tag == 55)     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_SASSERT, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
+        return sid;
+    }
+    else if (_ct_match324.tag == 52)     {
+        return ct_tir_TModule_tmod_new_stmt(m, TS_EMPTY, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+    }
+    else if (1 && (((_ct_match324.tag == 63)) || ((_ct_match324.tag == 73))))     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, ((k == N_INTO) ? TS_INTO : TS_MATSEQ), st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, n, 0));
+        return sid;
+    }
+    else     {
+        sid = ct_tir_TModule_tmod_new_stmt(m, TS_OTHER, st->file, ct_source_PosNs_new(st->__tir_tbstateops_vptr->line(st, n), st->__tir_tbstateops_vptr->col(st, n)), st->scope);
+        if (sid < 0)         {
+            return (-1);
+        }
+        kind = k;
+        (void)(kind);
+        if ((*ct_ast_Arena_node(ar, n)).a >= 0)         {
+            ct_tir_TModule_tmod_stmt_add_kid(m, sid, exprs->__tir_exprbuilderops_vptr->expr(exprs, (*ct_ast_Arena_node(ar, n)).a, 0));
+        }
+        return sid;
     }
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2179 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2202 */
 static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt_if(void *self, int n) {
     struct tir_StmtBuilder *_self = self;
     struct tir_TbState * st = _self->st;
@@ -2979,7 +2968,7 @@ static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt_if
     return sid;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2201 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2224 */
 static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt_for(void *self, int n) {
     struct tir_StmtBuilder *_self = self;
     struct tir_TbState * st = _self->st;
@@ -3029,9 +3018,9 @@ static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt_fo
     return sid;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2243 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2266 */
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2261 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2284 */
 static __attribute__((unused)) int ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt_match_arm(void *self, int n) {
     struct tir_StmtBuilder *_self = self;
     struct tir_TbState * st = _self->st;
@@ -3134,7 +3123,7 @@ const struct tir_StmtBuilderOps_vtbl ct_tir_StmtBuilder_tir_StmtBuilderOps_vtabl
     .stmt_match_arm = ct_tir_StmtBuilder_tir_StmtBuilderOps_stmt_match_arm
 };
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2354 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2377 */
 static __attribute__((unused)) int ct_tir_BlockBuilder_tir_BlockBuilderOps_block(void *self, int n, int kind) {
     struct tir_BlockBuilder *_self = self;
     struct tir_TbState * st = _self->st;
@@ -3188,7 +3177,7 @@ const struct tir_BlockBuilderOps_vtbl ct_tir_BlockBuilder_tir_BlockBuilderOps_vt
     .block = ct_tir_BlockBuilder_tir_BlockBuilderOps_block
 };
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2396 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2419 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_build(void *self, int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, int mod_unit, int ndep, const char * dep, void * symp) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3308,7 +3297,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_build(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2479 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2502 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_top_decl(void *self, int n) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3316,26 +3305,26 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_top_decl(void
     int k;
     ar = st->ctx->arena;
     k = (*ct_ast_Arena_node(ar, n)).kind;
-    struct ast_NodeKind _ct_match324 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (_ct_match324.tag == 3)     {
+    struct ast_NodeKind _ct_match325 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    if (_ct_match325.tag == 3)     {
         return _self->__tir_tbuilderdeclops_vptr->func_decl(_self, n, (*ct_ast_Arena_node(ar, n)).text2, 0, 0);
     }
-    else if (_ct_match324.tag == 22)     {
+    else if (_ct_match325.tag == 22)     {
         return _self->__tir_tbuilderdeclops_vptr->global_decl(_self, n);
     }
-    else if (_ct_match324.tag == 20)     {
+    else if (_ct_match325.tag == 20)     {
         return _self->__tir_tbuilderdeclops_vptr->struct_decl(_self, n, TD_STRUCT);
     }
-    else if (_ct_match324.tag == 48)     {
+    else if (_ct_match325.tag == 48)     {
         return _self->__tir_tbuilderdeclops_vptr->struct_decl(_self, n, TD_UNION);
     }
-    else if (_ct_match324.tag == 45)     {
+    else if (_ct_match325.tag == 45)     {
         return _self->__tir_tbuilderdeclops_vptr->enum_decl(_self, n);
     }
-    else if (_ct_match324.tag == 21)     {
+    else if (_ct_match325.tag == 21)     {
         return _self->__tir_tbuilderdeclops_vptr->typedef_decl(_self, n);
     }
-    else if (_ct_match324.tag == 33)     {
+    else if (_ct_match325.tag == 33)     {
         return _self->__tir_tbuilderdeclops_vptr->impl_decl(_self, n);
     }
     else     {
@@ -3343,7 +3332,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_top_decl(void
     }
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2501 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2524 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_instances(void *self) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3380,8 +3369,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_instances(voi
             return (-1);
         }
     }
-    struct symbols_AdtTable * _ct_tmp325 = ct_symbols_Symbols_adt(st->ctx->sym);
-    sins = _ct_tmp325->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp325->regs->inst, (&nins));
+    struct symbols_AdtTable * _ct_tmp326 = ct_symbols_Symbols_adt(st->ctx->sym);
+    sins = _ct_tmp326->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp326->regs->inst, (&nins));
     for (i = 0; i < nins; i++)     {
         tmpl = st->__tir_tbstateops_vptr->find_decl(st, TD_STRUCT, sins[i].tmpl);
         if (tmpl <= 0)         {
@@ -3401,7 +3390,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_instances(voi
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2538 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2561 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_fault(void *self) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3459,7 +3448,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_fault(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2588 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2611 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_structs(void *self) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3497,7 +3486,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_struct
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2617 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2640 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_adts(void *self) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3507,8 +3496,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_adts(v
     int j;
     int arow;
     int vrow;
-    struct symbols_AdtTable * _ct_tmp326 = ct_symbols_Symbols_adt(st->ctx->sym);
-    adts = _ct_tmp326->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp326->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp327 = ct_symbols_Symbols_adt(st->ctx->sym);
+    adts = _ct_tmp327->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp327->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (((!adts[i].name) || (!adts[i].name[0])))         {
             continue;
@@ -3543,7 +3532,7 @@ const struct tir_TBuilderOps_vtbl ct_tir_TBuilder_tir_TBuilderOps_vtable = {
     .record_adts = ct_tir_TBuilder_tir_TBuilderOps_record_adts
 };
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2649 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2672 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_func_decl(void *self, int n, const char * name, int recv_type, int impl_decl) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3638,7 +3627,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_func_decl
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2721 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2744 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_struct_decl(void *self, int n, int kind) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3702,7 +3691,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_struct_de
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2769 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2792 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_enum_decl(void *self, int n) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3737,10 +3726,10 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_enum_decl
         int nad;
         int v;
         struct symbols_Adt * adts;
-        struct symbols_AdtTable * _ct_tmp327 = ct_symbols_Symbols_adt(st->ctx->sym);
-        adts = _ct_tmp327->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp327->regs->adt, (&nad));
         struct symbols_AdtTable * _ct_tmp328 = ct_symbols_Symbols_adt(st->ctx->sym);
-        adi = _ct_tmp328->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp328->regs->adt, name);
+        adts = _ct_tmp328->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp328->regs->adt, (&nad));
+        struct symbols_AdtTable * _ct_tmp329 = ct_symbols_Symbols_adt(st->ctx->sym);
+        adi = _ct_tmp329->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp329->regs->adt, name);
         for (v = 0; ((adts && (adi >= 0)) && (v < adts[adi].nvariants)); v++)         {
             if (ct_tir_TModule_tmod_new_member(m, decl, adts[adi].variants[v].name, tyid, v, (*ct_ast_Arena_node(ar, n)).line) < 0)             {
                 return (-1);
@@ -3765,7 +3754,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_enum_decl
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2815 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2838 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_typedef_decl(void *self, int n) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3782,7 +3771,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_typedef_d
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2831 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2854 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_global_decl(void *self, int n) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3805,7 +3794,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_global_de
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2851 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2874 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_impl_decl(void *self, int n) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3909,7 +3898,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_impl_decl
     return decl;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2946 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2969 */
 static __attribute__((unused)) const char * ct_tir_TBuilder_tir_TBuilderDeclOps_overload_suffix(void *self, int impl_node, int m) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -3956,7 +3945,7 @@ static __attribute__((unused)) const char * ct_tir_TBuilder_tir_TBuilderDeclOps_
         return (const char *)(0);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:2975 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:2998 */
 static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_add_inst(void *self, int tmpl, int * args, int nargs) {
     struct tir_TBuilder *_self = self;
     struct tir_TbState * st = (&_self->st);
@@ -4003,13 +3992,13 @@ const struct tir_TBuilderDeclOps_vtbl ct_tir_TBuilder_tir_TBuilderDeclOps_vtable
     .add_inst = ct_tir_TBuilder_tir_TBuilderDeclOps_add_inst
 };
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:3013 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:3036 */
 struct tir_TirEntry * ct_tir_TirEntry_get(void) {
     tir_g_tirentry.tb = (&tir_g_tb);
     return (&tir_g_tirentry);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:3021 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:3044 */
 int ct_tir_TirEntry_ct_tir_shadow_on(void) {
     const char * e;
     e = getenv("CT_TIR");
@@ -4023,14 +4012,14 @@ int ct_tir_TirEntry_ct_tir_shadow_on(void) {
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:3032 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:3055 */
 int ct_tir_TirEntry_ct_tir_build_program(struct tir_TirEntry *self, int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp) {
     struct tir_TirEntry *_self = self;
     struct tir_TBuilder * root = _self->tb;
     return root->__tir_tbuilderops_vptr->build(root, prog, path, base, ns, is_hdr, is_map, (-1), 0, (const char *)(0), symp);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:3040 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:3063 */
 int ct_tir_TirEntry_ct_tir_shadow_program(struct tir_TirEntry *self, int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp) {
     struct tir_TirEntry *_self = self;
     if ((!ct_tir_TirEntry_ct_tir_shadow_on()))     {
@@ -4039,7 +4028,7 @@ int ct_tir_TirEntry_ct_tir_shadow_program(struct tir_TirEntry *self, int prog, c
     return ct_tir_TirEntry_ct_tir_build_program(_self, prog, path, base, ns, is_hdr, is_map, symp);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:3047 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:3070 */
 int ct_tir_TirEntry_ct_tir_build_unit(struct tir_TirEntry *self, void * up, int mod_unit, void * symp) {
     struct tir_TirEntry *_self = self;
     struct program_Unit * u;
@@ -4051,7 +4040,7 @@ int ct_tir_TirEntry_ct_tir_build_unit(struct tir_TirEntry *self, void * up, int 
     return root->__tir_tbuilderops_vptr->build(root, u->prog, u->path, u->base, u->ns, u->is_hdr, u->is_map, mod_unit, u->ndep, u->dep, symp);
 }
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:3057 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:3080 */
 int ct_tir_TirEntry_ct_tir_shadow_unit(struct tir_TirEntry *self, void * up, int mod_unit, void * symp) {
     struct tir_TirEntry *_self = self;
     struct program_Unit * u;
