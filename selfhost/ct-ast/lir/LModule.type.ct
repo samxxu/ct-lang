@@ -434,16 +434,17 @@ impl LmodBase {
 }
     static const char *lir_tmp_prefix(int kind)
 {
-    switch (kind) {
-        case LTK_RECV: return "_ct_recv";
-        case LTK_OPT: return "_ct_opt";
-        case LTK_RET: return "_ct_retval";
-        case LTK_SRET: return "_ct_retval";
-        case LTK_NEW: return "_ct_new";
-        case LTK_Q: return "_ct_q";
-        case LTK_MATCH: return "_ct_match";
-        case LTK_SOLD: return "_ct_sold";
-        default: return "_ct_tmp";
+    /* D4 (SH-195): LTK_* is a macro vocabulary, so the arms are integer
+       literals (S4 literal patterns) instead of a new enum. */
+    match (kind) {
+        2 => { return "_ct_recv"; }
+        3 => { return "_ct_opt"; }
+        4 | 5 => { return "_ct_retval"; }
+        6 => { return "_ct_new"; }
+        7 => { return "_ct_q"; }
+        8 => { return "_ct_match"; }
+        9 => { return "_ct_sold"; }
+        _ => { return "_ct_tmp"; }
     }
 }
 /* The coverage line. Opt-in like the TIR report: `CT_LIR_REPORT=1`. */

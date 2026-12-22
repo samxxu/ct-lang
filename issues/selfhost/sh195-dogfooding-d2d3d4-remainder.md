@@ -146,3 +146,15 @@
   - 退出码：1
 - 范围：`selfhost/ct-ast/lir/LModule.type.ct` 的 `lir_tmp_prefix` 内 `switch (kind)`
   （LTK_*）改 `match`（整数字面量模式）；判据 lir 域 `switch <= 4`。
+
+### D4 切片⑥·lir `lir_tmp_prefix()`（绿证）
+
+- 改动：`lir/LModule.type.ct` 的 `lir_tmp_prefix` 内 `switch (kind)` 改 `match`
+  （整数字面量模式：2=>recv / 3=>opt / 4|5=>retval / 6=>new / 7=>q / 8=>match /
+  9=>sold / `_`=>tmp）；行为不变
+- `sh test/gates/d4_lir_switch.sh` → `d4_lir_switch: OK (lir switch=4)`
+- `tools/dogfood_metrics.py --print`：lir 行 `switch` 5 → 4；基线随批更新
+- seed 重签：`bootstrap/ct-ast/LModule.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193635 → 193631）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- 剩余 D4：tir 3 处、lir 4 处、grammar 1 处、emit 29 处

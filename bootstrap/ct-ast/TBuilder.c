@@ -1332,11 +1332,11 @@ static __attribute__((unused)) int ct_tir_TypeBuilder_tir_TypeBuilderOps_vclass(
     struct tir_TypeBuilder *_self = self;
     (void)k;
     (void)_self;
-    struct ast_NodeKind _ct_match318 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (1 && (((_ct_match318.tag == 10)) || ((_ct_match318.tag == 24)) || ((_ct_match318.tag == 25)) || ((_ct_match318.tag == 26)) || ((_ct_match318.tag == 28)) || ((_ct_match318.tag == 74)) || ((_ct_match318.tag == 63)) || ((_ct_match318.tag == 64))))     {
+    struct ast_NodeKind _ct_match319 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    if (1 && (((_ct_match319.tag == 10)) || ((_ct_match319.tag == 24)) || ((_ct_match319.tag == 25)) || ((_ct_match319.tag == 26)) || ((_ct_match319.tag == 28)) || ((_ct_match319.tag == 74)) || ((_ct_match319.tag == 63)) || ((_ct_match319.tag == 64))))     {
         return VC_PLACE;
     }
-    else if (_ct_match318.tag == 72)     {
+    else if (_ct_match319.tag == 72)     {
         return VC_OPTIONAL;
     }
     else     {
@@ -1349,104 +1349,104 @@ static __attribute__((unused)) int ct_tir_TypeBuilder_tir_TypeBuilderOps_expr_ki
     struct tir_TypeBuilder *_self = self;
     (void)k;
     (void)_self;
-    struct ast_NodeKind _ct_match319 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (1 && (((_ct_match319.tag == 8)) || ((_ct_match319.tag == 54))))     {
+    struct ast_NodeKind _ct_match320 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    if (1 && (((_ct_match320.tag == 8)) || ((_ct_match320.tag == 54))))     {
         return TK_LITERAL;
     }
-    else if (_ct_match319.tag == 9)     {
+    else if (_ct_match320.tag == 9)     {
         return TK_STRING_LIT;
     }
-    else if (_ct_match319.tag == 10)     {
+    else if (_ct_match320.tag == 10)     {
         return TK_NAME_LOCAL;
     }
-    else if (1 && (((_ct_match319.tag == 24)) || ((_ct_match319.tag == 25))))     {
+    else if (1 && (((_ct_match320.tag == 24)) || ((_ct_match320.tag == 25))))     {
         return TK_FIELD;
     }
-    else if (_ct_match319.tag == 26)     {
+    else if (_ct_match320.tag == 26)     {
         return TK_INDEX;
     }
-    else if (_ct_match319.tag == 28)     {
+    else if (_ct_match320.tag == 28)     {
         return TK_DEREF;
     }
-    else if (_ct_match319.tag == 27)     {
+    else if (_ct_match320.tag == 27)     {
         return TK_ADDR;
     }
-    else if (_ct_match319.tag == 35)     {
+    else if (_ct_match320.tag == 35)     {
         return TK_CAST;
     }
-    else if (_ct_match319.tag == 17)     {
+    else if (_ct_match320.tag == 17)     {
         return TK_UNARY;
     }
-    else if (_ct_match319.tag == 11)     {
+    else if (_ct_match320.tag == 11)     {
         return TK_BINARY;
     }
-    else if (1 && (((_ct_match319.tag == 7)) || ((_ct_match319.tag == 30))))     {
+    else if (1 && (((_ct_match320.tag == 7)) || ((_ct_match320.tag == 30))))     {
         return TK_CALL;
     }
-    else if (_ct_match319.tag == 59)     {
+    else if (_ct_match320.tag == 59)     {
         return TK_CLOSURE;
     }
-    else if (_ct_match319.tag == 72)     {
+    else if (_ct_match320.tag == 72)     {
         return TK_OPTIONAL_CHAIN;
     }
-    else if (_ct_match319.tag == 63)     {
+    else if (_ct_match320.tag == 63)     {
         return TK_INTO_TARGET;
     }
-    else if (_ct_match319.tag == 64)     {
+    else if (_ct_match320.tag == 64)     {
         return TK_INTO_SELF;
     }
-    else if (_ct_match319.tag == 71)     {
+    else if (_ct_match320.tag == 71)     {
         return TK_TRY_EXPR;
     }
-    else if (_ct_match319.tag == 78)     {
+    else if (_ct_match320.tag == 78)     {
         return TK_MATCH_ARM;
     }
-    else if (_ct_match319.tag == 81)     {
+    else if (_ct_match320.tag == 81)     {
         return TK_ADT_CTOR;
     }
-    else if (1 && (((_ct_match319.tag == 31)) || ((_ct_match319.tag == 58))))     {
+    else if (1 && (((_ct_match320.tag == 31)) || ((_ct_match320.tag == 58))))     {
         return TK_RAW;
     }
-    else if (_ct_match319.tag == 34)     {
+    else if (_ct_match320.tag == 34)     {
         return TK_BOX;
     }
-    else if (_ct_match319.tag == 77)     {
+    else if (_ct_match320.tag == 77)     {
         return TK_NEWOBJ;
     }
-    else if (_ct_match319.tag == 51)     {
+    else if (_ct_match320.tag == 51)     {
         return TK_COMPOUND;
     }
-    else if (1 && (((_ct_match319.tag == 36)) || ((_ct_match319.tag == 47))))     {
+    else if (1 && (((_ct_match320.tag == 36)) || ((_ct_match320.tag == 47))))     {
         return TK_SIZEOF;
     }
-    else if (_ct_match319.tag == 37)     {
+    else if (_ct_match320.tag == 37)     {
         return TK_TERNARY;
     }
-    else if (_ct_match319.tag == 13)     {
+    else if (_ct_match320.tag == 13)     {
         return TK_ASSIGN;
     }
-    else if (_ct_match319.tag == 18)     {
+    else if (_ct_match320.tag == 18)     {
         return TK_POSTFIX;
     }
-    else if (_ct_match319.tag == 57)     {
+    else if (_ct_match320.tag == 57)     {
         return TK_PREFIX;
     }
-    else if (_ct_match319.tag == 53)     {
+    else if (_ct_match320.tag == 53)     {
         return TK_VAARG;
     }
-    else if (1 && (((_ct_match319.tag == 74)) || ((_ct_match319.tag == 75)) || ((_ct_match319.tag == 76))))     {
+    else if (1 && (((_ct_match320.tag == 74)) || ((_ct_match320.tag == 75)) || ((_ct_match320.tag == 76))))     {
         return TK_SLICE;
     }
-    else if (_ct_match319.tag == 73)     {
+    else if (_ct_match320.tag == 73)     {
         return TK_MATSEQ;
     }
-    else if (_ct_match319.tag == 61)     {
+    else if (_ct_match320.tag == 61)     {
         return TK_INIT_RANGE;
     }
-    else if (_ct_match319.tag == 65)     {
+    else if (_ct_match320.tag == 65)     {
         return TK_INIT_BRACE;
     }
-    else if (_ct_match319.tag == 67)     {
+    else if (_ct_match320.tag == 67)     {
         return TK_INIT_MBRACE;
     }
     else     {
@@ -1972,21 +1972,21 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprTargetOps_target(v
     const char * sp;
     ar = st->ctx->arena;
     k = (*ct_ast_Arena_node(ar, n)).kind;
-    struct ast_NodeKind _ct_match320 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (_ct_match320.tag == 7)     {
+    struct ast_NodeKind _ct_match321 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    if (_ct_match321.tag == 7)     {
         return _self->__tir_exprtargetops_vptr->target_call(_self, eid, n);
     }
-    else if (_ct_match320.tag == 30)     {
+    else if (_ct_match321.tag == 30)     {
         return _self->__tir_exprtargetops_vptr->target_mcall(_self, eid, n);
     }
-    else if (_ct_match320.tag == 10)     {
+    else if (_ct_match321.tag == 10)     {
         return _self->__tir_exprtargetops_vptr->target_var(_self, eid, n);
     }
-    else if (_ct_match320.tag == 81)     {
+    else if (_ct_match321.tag == 81)     {
         sp = (*ct_ast_Arena_node(ar, n)).text;
         return _self->__tir_exprtargetops_vptr->set_target(_self, eid, RT_BUILTIN, 0, BI_ADT_CTOR, sp);
     }
-    else if (_ct_match320.tag == 77)     {
+    else if (_ct_match321.tag == 77)     {
         decl = st->__tir_tbstateops_vptr->find_decl(st, TD_STRUCT, (*ct_ast_Arena_node(ar, n)).text2);
         if (decl > 0)         {
             return _self->__tir_exprtargetops_vptr->set_target(_self, eid, RT_DIRECT, decl, BI_NONE, "");
@@ -2072,11 +2072,11 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_ch
     int t;
     ar = st->ctx->arena;
     k = (*ct_ast_Arena_node(ar, n)).kind;
-    struct ast_NodeKind _ct_match321 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (1 && (((_ct_match321.tag == 31)) || ((_ct_match321.tag == 58)) || ((_ct_match321.tag == 8)) || ((_ct_match321.tag == 9)) || ((_ct_match321.tag == 54)) || ((_ct_match321.tag == 53)) || ((_ct_match321.tag == 36)) || ((_ct_match321.tag == 47))))     {
+    struct ast_NodeKind _ct_match322 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    if (1 && (((_ct_match322.tag == 31)) || ((_ct_match322.tag == 58)) || ((_ct_match322.tag == 8)) || ((_ct_match322.tag == 9)) || ((_ct_match322.tag == 54)) || ((_ct_match322.tag == 53)) || ((_ct_match322.tag == 36)) || ((_ct_match322.tag == 47))))     {
         return 0;
     }
-    else if (_ct_match321.tag == 63)     {
+    else if (_ct_match322.tag == 63)     {
         _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).a, 0));
         for (c = (*ct_ast_Arena_node(ar, n)).b; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)         {
             t = stmts->__tir_stmtbuilderops_vptr->stmt(stmts, c);
@@ -2086,29 +2086,29 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_ch
         }
         return 0;
     }
-    else if (_ct_match321.tag == 64)     {
+    else if (_ct_match322.tag == 64)     {
         return 0;
     }
-    else if (_ct_match321.tag == 59)     {
+    else if (_ct_match322.tag == 59)     {
         t = stmts->__tir_stmtbuilderops_vptr->stmt(stmts, (*ct_ast_Arena_node(ar, n)).a);
         if (t > 0)         {
             ct_tir_TModule_tmod_expr_add_kid(st->m, eid, t);
         }
         return 0;
     }
-    else if (_ct_match321.tag == 78)     {
+    else if (_ct_match322.tag == 78)     {
         _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).a, 0));
         for (c = (*ct_ast_Arena_node(ar, n)).b; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)         {
             ct_tir_TModule_tmod_expr_add_kid(st->m, eid, stmts->__tir_stmtbuilderops_vptr->stmt(stmts, c));
         }
         return 0;
     }
-    else if (_ct_match321.tag == 72)     {
+    else if (_ct_match322.tag == 72)     {
         _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).a, 0));
         _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).b, 0));
         return 0;
     }
-    else if (_ct_match321.tag == 73)     {
+    else if (_ct_match322.tag == 73)     {
         for (c = (*ct_ast_Arena_node(ar, n)).a; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)         {
             _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, c)).b, 0));
             _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, c)).a, 0));
@@ -2116,13 +2116,13 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_ch
         _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).b, 0));
         return 0;
     }
-    else if (1 && (((_ct_match321.tag == 61)) || ((_ct_match321.tag == 65)) || ((_ct_match321.tag == 67))))     {
+    else if (1 && (((_ct_match322.tag == 61)) || ((_ct_match322.tag == 65)) || ((_ct_match322.tag == 67))))     {
         for (c = (*ct_ast_Arena_node(ar, n)).a; c >= 0; c = (*ct_ast_Arena_node(ar, c)).next)         {
             _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, c, 0));
         }
         return 0;
     }
-    else if (_ct_match321.tag == 7)     {
+    else if (_ct_match322.tag == 7)     {
         if ((((*ct_ast_Arena_node(ar, n)).aux == 2) && ((*ct_ast_Arena_node(ar, n)).b >= 0)))         {
             _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).b, 0));
         }
@@ -2131,7 +2131,7 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr_ch
         }
         return 0;
     }
-    else if (_ct_match321.tag == 66)     {
+    else if (_ct_match322.tag == 66)     {
         _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).a, 0));
         _self->__tir_exprbuilderops_vptr->expr_kid(_self, eid, _self->__tir_exprbuilderops_vptr->expr(_self, (*ct_ast_Arena_node(ar, n)).b, 0));
         return 0;
@@ -3316,26 +3316,26 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_top_decl(void
     int k;
     ar = st->ctx->arena;
     k = (*ct_ast_Arena_node(ar, n)).kind;
-    struct ast_NodeKind _ct_match322 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (_ct_match322.tag == 3)     {
+    struct ast_NodeKind _ct_match323 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    if (_ct_match323.tag == 3)     {
         return _self->__tir_tbuilderdeclops_vptr->func_decl(_self, n, (*ct_ast_Arena_node(ar, n)).text2, 0, 0);
     }
-    else if (_ct_match322.tag == 22)     {
+    else if (_ct_match323.tag == 22)     {
         return _self->__tir_tbuilderdeclops_vptr->global_decl(_self, n);
     }
-    else if (_ct_match322.tag == 20)     {
+    else if (_ct_match323.tag == 20)     {
         return _self->__tir_tbuilderdeclops_vptr->struct_decl(_self, n, TD_STRUCT);
     }
-    else if (_ct_match322.tag == 48)     {
+    else if (_ct_match323.tag == 48)     {
         return _self->__tir_tbuilderdeclops_vptr->struct_decl(_self, n, TD_UNION);
     }
-    else if (_ct_match322.tag == 45)     {
+    else if (_ct_match323.tag == 45)     {
         return _self->__tir_tbuilderdeclops_vptr->enum_decl(_self, n);
     }
-    else if (_ct_match322.tag == 21)     {
+    else if (_ct_match323.tag == 21)     {
         return _self->__tir_tbuilderdeclops_vptr->typedef_decl(_self, n);
     }
-    else if (_ct_match322.tag == 33)     {
+    else if (_ct_match323.tag == 33)     {
         return _self->__tir_tbuilderdeclops_vptr->impl_decl(_self, n);
     }
     else     {
@@ -3380,8 +3380,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_instances(voi
             return (-1);
         }
     }
-    struct symbols_AdtTable * _ct_tmp323 = ct_symbols_Symbols_adt(st->ctx->sym);
-    sins = _ct_tmp323->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp323->regs->inst, (&nins));
+    struct symbols_AdtTable * _ct_tmp324 = ct_symbols_Symbols_adt(st->ctx->sym);
+    sins = _ct_tmp324->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp324->regs->inst, (&nins));
     for (i = 0; i < nins; i++)     {
         tmpl = st->__tir_tbstateops_vptr->find_decl(st, TD_STRUCT, sins[i].tmpl);
         if (tmpl <= 0)         {
@@ -3507,8 +3507,8 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_record_adts(v
     int j;
     int arow;
     int vrow;
-    struct symbols_AdtTable * _ct_tmp324 = ct_symbols_Symbols_adt(st->ctx->sym);
-    adts = _ct_tmp324->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp324->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp325 = ct_symbols_Symbols_adt(st->ctx->sym);
+    adts = _ct_tmp325->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp325->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (((!adts[i].name) || (!adts[i].name[0])))         {
             continue;
@@ -3737,10 +3737,10 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderDeclOps_enum_decl
         int nad;
         int v;
         struct symbols_Adt * adts;
-        struct symbols_AdtTable * _ct_tmp325 = ct_symbols_Symbols_adt(st->ctx->sym);
-        adts = _ct_tmp325->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp325->regs->adt, (&nad));
         struct symbols_AdtTable * _ct_tmp326 = ct_symbols_Symbols_adt(st->ctx->sym);
-        adi = _ct_tmp326->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp326->regs->adt, name);
+        adts = _ct_tmp326->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp326->regs->adt, (&nad));
+        struct symbols_AdtTable * _ct_tmp327 = ct_symbols_Symbols_adt(st->ctx->sym);
+        adi = _ct_tmp327->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp327->regs->adt, name);
         for (v = 0; ((adts && (adi >= 0)) && (v < adts[adi].nvariants)); v++)         {
             if (ct_tir_TModule_tmod_new_member(m, decl, adts[adi].variants[v].name, tyid, v, (*ct_ast_Arena_node(ar, n)).line) < 0)             {
                 return (-1);
