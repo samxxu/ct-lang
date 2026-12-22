@@ -4,7 +4,8 @@
 | --- | --- |
 | 模块 | pkg / PkgStore |
 | 严重度 | P2（健壮性：I/O 错误被静默当成功） |
-| 状态 | **open** |
+| 状态 | **verified** |
+> **状态更新（2026-12-22 planning 线径行，账实核查 R2）**：验收项逐条对应提交 73072adc0（红证）、5def2ee77（修复：ferror 检查 + 删未完成目标）；REV 复核窗签收挂账。
 | 窗口 | **审计快赢包**（GATE-SEC 窗前置段，见 §5.2；[D-094](../../docs/decisions/D-094.md)） |
 | 锚点 | `v1.7.11` worktree，2026-12-13 |
 | 来源 | [bootstrap C 审计处置](../../docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md) R-8（外部报告 P2-7，本地复核确认） |

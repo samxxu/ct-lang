@@ -4,7 +4,8 @@
 | --- | --- |
 | 模块 | emit / EmitWriters |
 | 严重度 | P2（代码卫生；逻辑上受 `cur_ret` 不变性保护，属"也许未初始化"） |
-| 状态 | **open** |
+| 状态 | **verified** |
+> **状态更新（2026-12-22 planning 线径行，账实核查 R2）**：验收项逐条对应提交 e1edcb047（红证）、991e947dd（修复：rtag = 0）；REV 复核窗签收挂账。
 | 窗口 | **审计快赢包**（GATE-SEC 窗前置段，见 §5.2；[D-094](../../docs/decisions/D-094.md)） |
 | 锚点 | `v1.7.11` worktree，2026-12-13 |
 | 来源 | [bootstrap C 审计处置](../../docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md) R-7（外部报告 P2-5，本地复核确认） |

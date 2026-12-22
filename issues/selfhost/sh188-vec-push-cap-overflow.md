@@ -4,7 +4,8 @@
 | --- | --- |
 | 模块 | `lib/core` / Vec |
 | 严重度 | **P1**（UB：`cap == 2^30` 时有符号溢出） |
-| 状态 | **open** |
+| 状态 | **verified** |
+> **状态更新（2026-12-22 planning 线径行，账实核查 R2）**：验收项逐条对应提交 79f3750fd（红证）、48a2ead7f（修复：push 2^30 guard + goldens/p85 重钉）；REV 复核窗签收挂账。
 | 窗口 | **01-13～01-15（正式）**（审计快赢包扩容 [D-10](../../docs/planning/task-dispatch-2026-12-13.md)；2026-12-16 USER 前移预案执行：SH-201 01-22～23、SH-195 D2 03 起，**本卡为硬前置**） |
 | 锚点 | `v1.7.11` worktree，2026-12-13 |
 | 来源 | [bootstrap C 审计处置](../../docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md) R-9（外部报告 P1-3，本地复核确认） |

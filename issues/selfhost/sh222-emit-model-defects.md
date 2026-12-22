@@ -14,7 +14,8 @@ confirmed-by: DEV（S0 spike，battle s0-audit-json-schema）
 | --- | --- |
 | 模块 | selfhost / `program` + `emit` 的 model 导出 |
 | 严重度 | **P2**（S0/S1 的 SOURCE-AUDIT 依赖模型；缺陷会让 facts 错误或不可解析） |
-| 状态 | **open** |
+| 状态 | **verified** |
+> **状态更新（2026-12-22 planning 线径行，账实核查 R2）**：验收项逐条对应提交 fcd3ec454（②字段可见性）、4fc51c7a8（①stdout 混流、③跨单元归属）；REV 复核窗签收挂账。
 | 窗口 | S0（12-22～23）开工前或其中处理 |
 | 锚点 | `e79adf840` |
 | 来源 | battle `s0-audit-json-schema` §12/§13/§15 |

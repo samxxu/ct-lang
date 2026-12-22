@@ -4,7 +4,8 @@
 | --- | --- |
 | 模块 | build / Cache |
 | 严重度 | **P1**（正确性：陈旧缓存命中） |
-| 状态 | **open** |
+| 状态 | **verified** |
+> **状态更新（2026-12-22 planning 线径行，账实核查 R2）**：验收项逐条对应提交 c036c2439（红证）、008b8561e（修复 + seed 再生成）；REV 复核窗签收挂账。
 | 窗口 | **审计快赢包**（GATE-SEC 窗前置段，见 §5.2；USER 批 2026-12-13，[D-094](../../docs/decisions/D-094.md)） |
 | 锚点 | `v1.7.11` worktree，2026-12-13 |
 | 来源 | [bootstrap C 审计处置](../../docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md) R-4（外部报告 P1-4，本地复核确认） |
