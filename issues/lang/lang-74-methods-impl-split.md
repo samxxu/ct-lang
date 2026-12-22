@@ -27,6 +27,17 @@ C 降层事实是：**vtable 只随 trait 实现存在**（每 trait 一张表�
 
 **`impl` 从此只有一个含义：实现 trait。** 源码形态 = 生成物形态 = 成本模型。
 
+## 唯一性与弃用（USER 补充裁定，2026-12-22）
+
+1. **唯一性约束（硬错）**：
+   - 一个 type **至多一个** `methods X { }` 块——重复声明编译错误；
+   - 一个 (type, trait) 对 **至多一个** `impl T for X { }` 块——重复实现编译错误。
+   （方法集与实现表都是「声明一次」的实体，不是可叠加的区域——重复 = 语义冲突，
+   不做合并/覆盖。）
+2. **`impl X { }` 自 1.x 引入 methods 起即为 deprecated**：编译器对固有 impl 形态发
+   deprecation 警告（非静默别名），明确引导迁移 `methods X { }`（鼓励形态）；
+   2.0 硬切删除。
+
 ## 解析规则（新增，验收项）
 
 - **自有方法永远优先**：宿主 `use` 的 trait 方法与 methods 块自有方法同名时，
@@ -40,8 +51,8 @@ C 降层事实是：**vtable 只随 trait 实现存在**（每 trait 一张表�
 
 ## 迁移策略
 
-1. **1.x 双形态兼容**：解析器同时接受 `impl X { }`（过渡别名）与 `methods X { }`；
-   新代码一律 methods
+1. **1.x 双形态兼容 + 弃用告警**：解析器同时接受 `impl X { }`（**deprecated 警告**）
+   与 `methods X { }`（鼓励形态）；新代码一律 methods，存量代码随批迁移
 2. **2.0 硬切**：删除 `impl X { }` 形态（与 LANG-67 `Box→Rc` 同班车，MAJOR）
 3. **全库迁移**：selfhost 所有固有 impl → methods（机械重命名，量级与 LANG-73
    迁移相当）；spec §4.3 重写；golden/seed 重 pin；g1 census 口径不变
@@ -59,6 +70,7 @@ C 降层事实是：**vtable 只随 trait 实现存在**（每 trait 一张表�
 - A4：seed 两轮逐字节
 - A5：spec §4.3 重写（三形态分工表 + 隐式 self 口径 + 解析规则）
 - A6：2.0 硬切随 2.0 收口验收（删 `impl X { }` 形态后全库编译绿）
+- A7：唯一性负例——同 type 双 `methods` 块、同 (type, trait) 双 `impl` 块均硬错（红→绿）
 
 ## 关联
 
