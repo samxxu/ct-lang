@@ -59,4 +59,6 @@
 - **C7**：language-spec 中英文三类型约定段已落。
 - 验证：`selfhost/check-all.sh` → 16 hard gates green；`check-ast` 1908 passed / 0 failed / 6 skipped；goldens/lib-contract 已重 pin（`94ff2c5c1`）。
 - 主要提交：`4c7f344ff`（C8）、`838768f5a`（C1）、`7dbfd7c46`（C3/C4）、`0de2cf677`（C7）、`94ff2c5c1`（goldens）、`2a7e3d200`（C2 battle）。
-- **待**：A6 MINOR 发版三件套，按已批准窗口执行；C2 保留决定已由 battle 记录。
+- **A6 已收口（2026-12-22，USER 批准）**：MINOR 发版 `v1.9.0`，收口提交 `32883685e`，tag `v1.9.0`；`PUBLISH_TAGS` 已追加该 tag。三件套：①提交并推送 ✅；②版本级——`CTC_VERSION` 1.8.1→1.9.0，版本落点（README/README.en/docs.README/docs.tutorial(.en)/install.sh/AGENTS.md 当前版本）同步，CHANGELOG 写入 v1.9.0 条目 ✅；③发布级——release.yml 触发，五资产见 run `50975045022`。
+- 发版附带的两处必要重签：seed 按新版本用 v1.9.0 编译器重签（旧种子生成物头带 v1.8.1，`p88fixpoint` 两轮不收敛）；p39 ABI golden 按 D-48① 重 pin（仅首行版本号）。
+- 发版验证：`check-all` 16 hard gates green；`check-seed` 两轮逐字节；`check-docs` OK（v1.9.0）；`p39_r3` OK；`dogfood_metrics --check` OK；`g6`/`g8` OK。
