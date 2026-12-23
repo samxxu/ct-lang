@@ -1298,47 +1298,56 @@ impl LirExprLeafOps for LirExprLeaf {
     int i;
     (void)i;
     (void)i;
-    switch (e->kind) {
-        case LE_FIELD:
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_FIELD() => {
             if (self->postfix_base(e, 0) != 0) return -1;
             fprintf(w->cursor.out, ".%s", e->text ? e->text : "");
             return 0;
-        case LE_ARROW:
+        }
+        LExprKind.LE_ARROW() => {
             if (self->postfix_base(e, 0) != 0) return -1;
             fprintf(w->cursor.out, "->%s", e->text ? e->text : "");
             return 0;
-        case LE_INDEX:
+        }
+        LExprKind.LE_INDEX() => {
             if (self->postfix_base(e, 0) != 0) return -1;
             fputs("[", w->cursor.out);
             if (self->p->ex.kid(e, 1, PW_EXPR) != 0) return -1;
             fputs("]", w->cursor.out);
             return 0;
-        case LE_DEREF:
+        }
+        LExprKind.LE_DEREF() => {
             fputs("(*", w->cursor.out);
             if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
-        case LE_ADDR:
+        }
+        LExprKind.LE_ADDR() => {
             fputs("(&", w->cursor.out);
             if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
-        case LE_CAST:
+        }
+        LExprKind.LE_CAST() => {
             return self->cast(e, 0);
-        case LE_UNARY:
+        }
+        LExprKind.LE_UNARY() => {
             fputs(e->op == LU_NEG ? "(-" : (e->op == LU_BNOT ? "(~" : "(!"),
                   w->cursor.out);
             if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
-        case LE_POST:
+        }
+        LExprKind.LE_POST() => {
             if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(e->op == LP_INC ? "++" : "--", w->cursor.out);
             return 0;
-        case LE_PRE:
+        }
+        LExprKind.LE_PRE() => {
             fputs(e->op == LP_INC ? "++" : "--", w->cursor.out);
             return self->p->ex.kid(e, 0, PW_EXPR);
-        case LE_BINARY:
+        }
+        LExprKind.LE_BINARY() => {
             if (e->op == LB_COMMA) {
                 /* The AST comma writer uses the surrounding context for its
                    operands: a normal expression parenthesises an assignment
@@ -1363,14 +1372,16 @@ impl LirExprLeafOps for LirExprLeaf {
             if (self->p->ex.kid(e, 1, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
-        case LE_ASSIGN:
+        }
+        LExprKind.LE_ASSIGN() => {
             if (ctx != PW_INLINE) fputs("(", w->cursor.out);
             if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(self->p->cond.assign_op(e->op), w->cursor.out);
             if (self->p->ex.kid(e, 1, PW_EXPR) != 0) return -1;
             if (ctx != PW_INLINE) fputs(")", w->cursor.out);
             return 0;
-        case LE_TERN:
+        }
+        LExprKind.LE_TERN() => {
             fputs("(", w->cursor.out);
             if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(" ? ", w->cursor.out);
@@ -1379,6 +1390,8 @@ impl LirExprLeafOps for LirExprLeaf {
             if (self->p->ex.kid(e, 2, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -1387,8 +1400,9 @@ impl LirExprLeafOps for LirExprLeaf {
     struct LowerSession *w = self->w;
 
     (void)ctx;
-    switch (e->kind) {
-        case LE_MCALL: {
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_MCALL() => {
+            {
             int j;
             fputs(e->text ? e->text : "", w->cursor.out);
             fputs("(", w->cursor.out);
@@ -1417,9 +1431,12 @@ impl LirExprLeafOps for LirExprLeaf {
             fputs(")", w->cursor.out);
             return 0;
         }
-        case LE_RANGEK:
+        }
+        LExprKind.LE_RANGEK() => {
             fprintf(w->cursor.out, "((int)%d)", g_lir_range_k);
             return 0;
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -1428,8 +1445,9 @@ impl LirExprLeafOps for LirExprLeaf {
     struct LowerSession *w = self->w;
 
     (void)ctx;
-    switch (e->kind) {
-        case LE_INIT_RANGE: {
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_INIT_RANGE() => {
+            {
             int k, start = (int)e->num, cnt = e->op;
             int has_name = e->member && e->member[0];
             if (cnt <= 0) { return -1; }
@@ -1447,7 +1465,9 @@ impl LirExprLeafOps for LirExprLeaf {
             else fputs(" }", w->cursor.out);
             return 0;
         }
-        case LE_INIT_BRACE: {
+        }
+        LExprKind.LE_INIT_BRACE() => {
+            {
             int cnt = e->op, j;
             if (cnt <= 0) {
                 fprintf(w->cursor.out, " = %s_from(0, 0)", e->member ? e->member : "");
@@ -1462,7 +1482,9 @@ impl LirExprLeafOps for LirExprLeaf {
             fprintf(w->cursor.out, " }, %d)", cnt);
             return 0;
         }
-        case LE_INIT_MBRACE: {
+        }
+        LExprKind.LE_INIT_MBRACE() => {
+            {
             int cnt = e->op, j;
             if (cnt <= 0) {
                 fprintf(w->cursor.out, " = %s_from(0, 0)", e->member ? e->member : "");
@@ -1481,6 +1503,8 @@ impl LirExprLeafOps for LirExprLeaf {
             fprintf(w->cursor.out, " }, %d)", cnt);
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -1489,8 +1513,9 @@ impl LirExprLeafOps for LirExprLeaf {
     struct LowerSession *w = self->w;
 
     (void)ctx;
-    switch (e->kind) {
-        case LE_BOX: {
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_BOX() => {
+            {
             if (e->op & 2) fputs("&", w->cursor.out);
             if (e->op & 4) {
                 fprintf(w->cursor.out, "(struct %s_iface){ (void *)0, &ct_%s_vtable }",
@@ -1516,13 +1541,17 @@ impl LirExprLeafOps for LirExprLeaf {
                     e->member ? e->member : "", e->text ? e->text : "");
             return 0;
         }
-        case LE_NEWOBJ: {
+        }
+        LExprKind.LE_NEWOBJ() => {
+            {
             fprintf(w->cursor.out, "%s__new(&(%s)",
                     e->text ? e->text : "", e->member ? e->member : "");
             if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             fputs(")", w->cursor.out);
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -1534,8 +1563,9 @@ impl LirExprLeafOps for LirExprLeaf {
     int i;
     (void)i;
     (void)i;
-    switch (e->kind) {
-        case LE_VMCALL: {
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_VMCALL() => {
+            {
             char low[256];
             lir::LwTypesNs1::lw_low_text(e->member, low, (int)sizeof(low));
             if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
@@ -1565,7 +1595,8 @@ impl LirExprLeafOps for LirExprLeaf {
             fputs(")", w->cursor.out);
             return 0;
         }
-        case LE_FNCALL:
+        }
+        LExprKind.LE_FNCALL() => {
             fprintf(w->cursor.out, "(*%s)(", e->text ? e->text : "");
             for (i = 0; i < e->nkids; i++) {
                 if (i > 0) fputs(", ", w->cursor.out);
@@ -1573,7 +1604,8 @@ impl LirExprLeafOps for LirExprLeaf {
             }
             fputs(")", w->cursor.out);
             return 0;
-        case LE_CALLEXPR:
+        }
+        LExprKind.LE_CALLEXPR() => {
             if (e->nkids < 1) return -1;
             if (self->postfix_base(e, 0) != 0) return -1;
             fputs("(", w->cursor.out);
@@ -1583,10 +1615,13 @@ impl LirExprLeafOps for LirExprLeaf {
             }
             fputs(")", w->cursor.out);
             return 0;
-        case LE_RAW:
+        }
+        LExprKind.LE_RAW() => {
             fputs(w->lw_rewrite_raw( e->text ? e->text : ""), w->cursor.out);
             return 0;
-        case LE_SIZEOF: {
+        }
+        LExprKind.LE_SIZEOF() => {
+            {
             static const char *const kw[5] = {"sizeof", "sizeof", "_Alignof",
                                               "alignof", "alignof"};
             if (e->nkids == 0) {
@@ -1599,6 +1634,8 @@ impl LirExprLeafOps for LirExprLeaf {
             }
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
