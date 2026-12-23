@@ -437,3 +437,12 @@
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
 - **D4 判别式（switch 列）全仓归零，domain 5/5 完成**（semantics / tir / lir /
   grammar / emit）
+
+### D3 切片①·diag 域 `snprintf`（红证）
+
+- 红证（T-7）：`baseline: fbd642f21`，夹具 `test/gates/d3_diag_snprintf.sh`
+  - 命令：`sh test/gates/d3_diag_snprintf.sh`
+  - 原始输出：`FAIL d3_diag_snprintf: diag snprintf=1 (expected 0)`
+  - 退出码：1
+- 范围：`selfhost/ct-ast/diag/Diag.h.ct` 的 `csuf[64]` 固定缓冲 + `snprintf(" [%s]")`
+  改 `source::ct_scratch_fmt` 文本；判据 diag 域 `snprintf == 0`。
