@@ -331,3 +331,12 @@
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK；
   `type_cap_report --check` → OK
 - 剩余 D4：emit 24 处
+
+### D4 切片⑮·emit `LirPrint` 三处 `e->kind`（红证）
+
+- 红证（T-7）：`baseline: 96eee1477`，夹具 `test/gates/d4_emit_switch3.sh`
+  - 命令：`sh test/gates/d4_emit_switch3.sh`
+  - 原始输出：`FAIL d4_emit_switch3: emit switch=24 (expected <= 21)`
+  - 退出码：1
+- 范围：`emit/LirPrint.type.ct` 的 `expr_5` / `expr_6` / `expr_7` 三处
+  `switch (e->kind)`（各臂全 return）改 `match`（`LExprKind`）；判据 emit 域 `switch <= 21`。
