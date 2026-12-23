@@ -845,7 +845,7 @@ impl Diag {
                 /* `ct check` follows the source location contract
                    (`file:line:col:`); compile and build stay `file:line:` so
                    their bytes do not move (D19-4). */
-                char csuf[64];
+                const char *csuf;
                 /* LANG-63: only the deny policy reclassifies a deprecation;
                    the default path keeps the existing kind-9 warning text. */
                 int wk = w->kind;
@@ -853,8 +853,9 @@ impl Diag {
                     && strstr(w->msg, "deprecated"))
                     wk = 17;
                 const char *wcode = DiagCodeNs::warn_code(wk);
-                if (self->codes && wcode[0]) snprintf(csuf, sizeof csuf, " [%s]", wcode);
-                else csuf[0] = 0;
+                csuf = "";
+                if (self->codes && wcode[0])
+                    csuf = source::ct_internf(" [%s]", wcode);
                 /* S1a-0 C2l: the location prints from the owned path; the old
                    fixed `loc` copy cut it at the 1024-byte cap. */
                 diag_loc(tf, w, self->strict);

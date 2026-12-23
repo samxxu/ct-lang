@@ -446,3 +446,15 @@
   - 退出码：1
 - 范围：`selfhost/ct-ast/diag/Diag.h.ct` 的 `csuf[64]` 固定缓冲 + `snprintf(" [%s]")`
   改 `source::ct_scratch_fmt` 文本；判据 diag 域 `snprintf == 0`。
+
+### D3 切片①·diag `snprintf`（绿证）
+
+- 改动：`diag/Diag.h.ct` 的 `char csuf[64]` + `snprintf(" [%s]")` 改
+  `const char *csuf` + `source::ct_internf(" [%s]", wcode)`；行为不变
+- `sh test/gates/d3_diag_snprintf.sh` → `d3_diag_snprintf: OK (diag snprintf=0)`
+- `tools/dogfood_metrics.py --print`：diag 行 `snprintf` 1 → 0；基线随批更新
+- `tools/gates/libc-ratchet-baseline.tsv` 收紧：diag `snprintf` 1 → 0
+- seed 重签：`bootstrap/ct-ast/Diag.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193409 → 193408）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- 剩余 D3：`snprintf` 268 处（grammar 135 / semantics 30 / pkg 30 / emit 25 / symbols 25 / lir 12 / build 10 / cli 1）

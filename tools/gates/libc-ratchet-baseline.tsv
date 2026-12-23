@@ -19,7 +19,7 @@ selfhost/ct-ast/build/ModuleBoundary.type.ct	5	6	1	7	0	2	1	3	0
 selfhost/ct-ast/build/UnitGraph.type.ct	0	0	0	0	0	1	0	1	0
 selfhost/ct-ast/cli/Driver.h.ct	79	14	2	0	1	3	0	8	15
 selfhost/ct-ast/cli/SourceScan.type.ct	0	2	0	0	0	0	0	0	0
-selfhost/ct-ast/diag/Diag.h.ct	0	1	1	0	1	1	1	3	0
+selfhost/ct-ast/diag/Diag.h.ct	0	1	1	0	0	1	1	3	0
 selfhost/ct-ast/diag/DiagRegistry.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/emit/DeclWriter.type.ct	28	6	0	0	0	1	3	1	2
 selfhost/ct-ast/emit/EmitHeader.type.ct	29	6	0	0	0	0	0	0	0
@@ -86,7 +86,7 @@ selfhost/ct-ast/lir/LowerEntry.type.ct	0	0	0	0	0	0	0	0	7
 selfhost/ct-ast/lir/LowerExpr.type.ct	18	6	2	0	0	1	1	2	1
 selfhost/ct-ast/lir/LowerSession.type.ct	2	0	0	0	0	0	0	9	0
 selfhost/ct-ast/lir/LowerStmt.type.ct	5	5	2	0	2	0	0	0	0
-selfhost/ct-ast/lir/LowerTypes.type.ct	12	20	18	0	9	1	0	6	0
+selfhost/ct-ast/lir/LowerTypes.type.ct	12	20	18	0	9	1	0	2	0
 selfhost/ct-ast/lir/LwCleanupWalk.type.ct	4	0	0	0	0	0	0	0	0
 selfhost/ct-ast/main.ct	0	0	0	0	0	0	0	0	1
 selfhost/ct-ast/pkg/Pkg.h.ct	39	7	5	1	5	2	2	22	0
@@ -124,6 +124,8 @@ selfhost/ct-ast/source/Pos.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/source/Sh.h.ct	0	12	3	0	0	6	3	8	0
 selfhost/ct-ast/source/SourceFile.type.ct	0	0	0	0	0	0	0	2	0
 selfhost/ct-ast/source/Span.type.ct	0	0	0	0	0	0	0	0	0
+selfhost/ct-ast/symbols/Field.type.ct	0	0	0	0	0	0	0	0	0
+selfhost/ct-ast/symbols/FieldRow.trait.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/symbols/Limits.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/symbols/Symbols.type.ct	75	4	1	0	24	0	15	16	15
 selfhost/ct-ast/symbols/SymbolsTypeText.type.ct	17	16	5	0	1	1	2	1	1

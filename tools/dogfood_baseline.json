@@ -36,13 +36,13 @@
     "vec_op": 0
   },
   "diag": {
-    "array_field": 1,
+    "array_field": 0,
     "errdefer": 0,
-    "fixed_buf": 1,
+    "fixed_buf": 0,
     "global_state": 0,
-    "intern": 4,
+    "intern": 5,
     "match": 2,
-    "snprintf": 1,
+    "snprintf": 0,
     "switch": 0,
     "vec": 0,
     "vec_op": 0
