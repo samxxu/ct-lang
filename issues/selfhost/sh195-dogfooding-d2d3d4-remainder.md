@@ -372,3 +372,12 @@
 - `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193499 → 193501）
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
 - 剩余 D4：emit 16 处
+
+### D4 切片⑰·emit `LirPrint` 五处 `e->kind`（红证）
+
+- 红证（T-7）：`baseline: 6437f6649`，夹具 `test/gates/d4_emit_switch5.sh`
+  - 命令：`sh test/gates/d4_emit_switch5.sh`
+  - 原始输出：`FAIL d4_emit_switch5: emit switch=16 (expected <= 11)`
+  - 退出码：1
+- 范围：`emit/LirPrint.type.ct` 的 `expr_1` / `expr_2` / `expr_3` / `expr_4` /
+  `expr_13` 五处 `switch (e->kind)` 改 `match`（`LExprKind`）；判据 emit 域 `switch <= 11`。
