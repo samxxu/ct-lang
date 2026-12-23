@@ -68,7 +68,6 @@ import source::Pos;
 #define B_SUB 2
 #define B_XOR 14
 #define CAP_LIMIT 65536
-#define MAX_TEXT 160
 #define TEXT_LIMIT 65536
 #define N_ADDR 27
 #define N_ARROW 25
@@ -461,8 +460,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
         if (!tp || ti2 < 0) return self->e->wire.sup->ps_fail( "internal: template row vanished");
         nt2 = tp[ti2].ntparams;
         if (nargs != nt2) {
-            char msg[MAX_TEXT * 2];
-            snprintf(msg, sizeof msg,
+            const char *msg = source::ct_scratch_fmt(
                      tp[ti2].is_adt
                          ? "generic ADT '%s' takes %d type arguments, %d given"
                          : "generic struct '%s' takes %d type arguments, %d given",

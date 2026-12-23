@@ -91,7 +91,6 @@ import grammar::TypeChk;
    array is a stack: a nested call appends after its parent's frame.
    S1a-0 C1: MAX_ARG_POS is the starting capacity, CAP_LIMIT the valve. */
 #define MAX_ARG_POS 32
-#define MAX_TEXT 160
 /* S1a-0 C2o: one formal text bound (mirror of frontend/sym/Limits.h.ct). */
 #define TEXT_LIMIT 65536
 #define N_ADDR 27
@@ -2375,9 +2374,8 @@ impl ExprScanOps for ExprScan {
         for (i = 0; i < ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio; i++)
             if (strcmp(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_names[i], callee) == 0) return 0;
         if (ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio >= 4096) {
-            char msg[256];
             struct CNameTable *w11_cnames_211 = h_expr->wire.sym->cnames();
-            snprintf(msg, sizeof msg,
+            const char *msg = source::ct_scratch_fmt(
                      "too many distinct calls in unit '%s' (limit %d)",
                      w11_cnames_211->unit_name(), 4096);
             return h_expr->wire.sup->ps_fail( msg);
@@ -4346,8 +4344,7 @@ impl ExprPostfixOps for ExprPostfix {
                                  : ((*h_expr->wire.arena->node(hi)).kind == N_NUM
                                     ? (int)(*h_expr->wire.arena->node(hi)).num : -1);
                         if (hv >= 0 && (lo < 0 || hv < lo || hv > an)) {
-                            char semsg[MAX_TEXT + 96];
-                            snprintf(semsg, sizeof semsg,
+                            const char *semsg = source::ct_scratch_fmt(
                                      "slice construction out of bounds: [%d,%d) for length %d",
                                      lo, hv, an);
                             return diag::DiagBanner::sem_error(source::PosNs::new(bl, bc), semsg,

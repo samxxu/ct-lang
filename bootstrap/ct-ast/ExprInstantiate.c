@@ -52,7 +52,6 @@
 #define B_SUB 2
 #define B_XOR 14
 #define CAP_LIMIT 65536
-#define MAX_TEXT 160
 #define TEXT_LIMIT 65536
 #define N_ADDR 27
 #define N_ARROW 25
@@ -648,7 +647,7 @@ int ct_grammar_Expr_expr_generic_param(struct grammar_Expr *, const char * name)
 struct grammar_ExprInstantiateHost * ct_grammar_ExprInstantiateHost_get(void);
 static __attribute__((unused)) struct grammar_ExprInstantiateHost grammar_g_expr_instantiate = { .__grammar_exprinstantiate_vptr = &ct_grammar_ExprInstantiateHost_grammar_ExprInstantiate_vtable,
         .__grammar_exprinstantiatecallops_vptr = &ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_vtable };
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:164 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:163 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiate_generic_instance(void *self, int gfi, const char * targ, struct source_Pos srcpos) {
     struct grammar_ExprInstantiateHost *_self = self;
     const char * cname;
@@ -757,7 +756,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     return i;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:253 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:252 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiate_container_vptr_type(void *self, const char * ctype, int depth) {
     struct grammar_ExprInstantiateHost *_self = self;
     const char * base;
@@ -797,7 +796,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:277 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:276 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiate_container_iface_ptr(void *self, const char * ctype) {
     struct grammar_ExprInstantiateHost *_self = self;
     const char * base;
@@ -830,7 +829,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:299 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:298 */
 static __attribute__((unused)) const char * ct_grammar_ExprInstantiateHost_grammar_ExprInstantiate_inst_subst_type_text(void *self, const char * ibase, const char * spell) {
     struct grammar_ExprInstantiateHost *_self = self;
     const char * base;
@@ -874,9 +873,9 @@ static __attribute__((unused)) const char * ct_grammar_ExprInstantiateHost_gramm
     return cur;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:332 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:331 */
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:341 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:340 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiate_inst_arg_foreign(void *self, int owner, const char * ctype, int depth) {
     struct grammar_ExprInstantiateHost *_self = self;
     const char * base;
@@ -957,7 +956,7 @@ const struct grammar_ExprInstantiate_vtbl ct_grammar_ExprInstantiateHost_grammar
     .inst_arg_foreign = ct_grammar_ExprInstantiateHost_grammar_ExprInstantiate_inst_arg_foreign
 };
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:389 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:388 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_container_elem_foreign(void *self, const char * ctype, int container_tmpl) {
     struct grammar_ExprInstantiateHost *_self = self;
     const char * base;
@@ -1031,7 +1030,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     return life;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:452 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:451 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_inst_make(void *self, const char * tname, int nargs, char * * args, char * * cargs, const char * * enc_out, int depth, struct source_Pos srcpos) {
     struct grammar_ExprInstantiateHost *_self = self;
     struct symbols_StructTmpl * tp;
@@ -1053,8 +1052,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     }
     nt2 = tp[ti2].ntparams;
     if (nargs != nt2)     {
-        char msg[MAX_TEXT * 2];
-        snprintf(msg, sizeof(msg), (tp[ti2].is_adt ? "generic ADT '%s' takes %d type arguments, %d given" : "generic struct '%s' takes %d type arguments, %d given"), tname, nt2, nargs);
+        const char * msg = ct_source_ct_scratch_fmt((tp[ti2].is_adt ? "generic ADT '%s' takes %d type arguments, %d given" : "generic struct '%s' takes %d type arguments, %d given"), tname, nt2, nargs);
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, msg);
     }
     if (((strcmp(tname, "Box") == 0) && (nargs > 0)))     {
@@ -1220,7 +1218,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:648 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:646 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_inst_register_nested(void *self, const char * spell, int depth) {
     struct grammar_ExprInstantiateHost *_self = self;
     const char * name;
@@ -1296,7 +1294,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     return _self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, name, nargs, cargs, cargs, (&enc), depth, ct_source_PosNs_new(0, 0));
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:697 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:695 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_inst_inherent_method(void *self, const char * ibase, const char * fname) {
     struct grammar_ExprInstantiateHost *_self = self;
     int ii;
@@ -1368,7 +1366,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:754 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:752 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_inst_static_method(void *self, const char * ibase, const char * fname) {
     struct grammar_ExprInstantiateHost *_self = self;
     int ii;
@@ -1440,7 +1438,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:812 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:810 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_static_call_ahead(void *self) {
     struct grammar_ExprInstantiateHost *_self = self;
     int sp;
@@ -1562,7 +1560,7 @@ const struct grammar_ExprInstantiateCallOps_vtbl ct_grammar_ExprInstantiateHost_
     .static_call_ahead = ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_static_call_ahead
 };
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:132 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:131 */
 int ct_grammar_Expr_expr_generic_param(struct grammar_Expr *self, const char * name) {
     struct grammar_Expr *_self = self;
     int i;
@@ -1577,7 +1575,7 @@ int ct_grammar_Expr_expr_generic_param(struct grammar_Expr *self, const char * n
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:157 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:156 */
 struct grammar_ExprInstantiateHost * ct_grammar_ExprInstantiateHost_get(void) {
     return (&grammar_g_expr_instantiate);
 }

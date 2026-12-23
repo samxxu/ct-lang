@@ -1235,14 +1235,12 @@ impl StmtBraceOps for StmtBrace {
                 if (el < 0) return -1;
             }
             if (h_e->wire.sup->ps_expr_ctype_text( el, &ety) != 0) {
-                char msg[256];
-                snprintf(msg, sizeof msg,
+                const char *msg = source::ct_scratch_fmt(
                          "cannot determine the type of initializer element %d", count + 1);
                 return diag::DiagBanner::sem_error(source::PosNs::new(eline, ecol), msg, PsUtilNs::path());
             }
             if (!StmtRangeTextNs::vbrace_type_same(ety, elem)) {
-                char msg[512];
-                snprintf(msg, sizeof msg,
+                const char *msg = source::ct_scratch_fmt(
                          "initializer element %d has type '%s', expected '%s'",
                          count + 1, ety, elem);
                 return diag::DiagBanner::sem_error(source::PosNs::new(eline, ecol), msg, PsUtilNs::path());
@@ -1430,8 +1428,7 @@ impl StmtBraceOps for StmtBrace {
                 const char *kty = "";
                 if (h_e->wire.sup->ps_expr_ctype_text( k, &kty) == 0
                     && h_e->wire.ex->slices.static_type->brace_arg_ok(ktype, kty) == 1) {
-                    char msg[512];
-                    snprintf(msg, sizeof msg,
+                    const char *msg = source::ct_scratch_fmt(
                              "initializer item %d has key type '%s', expected '%s'",
                              count + 1, kty, ktype);
                     return diag::DiagBanner::sem_error(source::PosNs::new(kline, kcol), msg, PsUtilNs::path());
@@ -1468,8 +1465,7 @@ impl StmtBraceOps for StmtBrace {
                 }
                 if (h_e->wire.sup->ps_expr_ctype_text( v, &vty) == 0
                     && h_e->wire.ex->slices.static_type->brace_arg_ok(vtype, vty) == 1) {
-                    char msg[512];
-                    snprintf(msg, sizeof msg,
+                    const char *msg = source::ct_scratch_fmt(
                              "initializer item %d has value type '%s', expected '%s'",
                              count + 1, vty, vtype);
                     return diag::DiagBanner::sem_error(source::PosNs::new(vline, vcol), msg, PsUtilNs::path());
@@ -2656,7 +2652,7 @@ impl StmtSpecialAttrOps for StmtSpecial {
     {
         struct Stmt *h_e = self->e;
         int r, np, depth;
-        char nbuf[64];
+        const char *nbuf = "";
         char *dpx;
         if (ExprCoreNs::expr_type_spelling(h_e->wire.ex->slices.type_parse)->decl_prefix[0])
             return h_e->wire.sup->ps_fail( "duplicate _Alignas on one declaration");
@@ -2682,7 +2678,7 @@ impl StmtSpecialAttrOps for StmtSpecial {
                 return h_e->wire.sup->ps_fail( "unterminated _Alignas");
             }
             if (h_e->wire.stream.peek() == T_NUM && !h_e->wire.stream.tokfloat()) {
-                snprintf(nbuf, sizeof nbuf, "%ld", h_e->wire.stream.toknum());
+                nbuf = source::ct_scratch_fmt("%ld", h_e->wire.stream.toknum());
                 if (h_e->wire.ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np, nbuf) != 0) {
                     free(dpx);
                     return -1;

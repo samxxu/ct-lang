@@ -533,8 +533,7 @@ impl MatchArmNs {
                 return -1;
             }
             if (!all_same && grp[i].root_form == PAT_VARIANT) {
-                char row[64];
-                snprintf(row, sizeof row, "%stag=%d;",
+                const char *row = source::ct_scratch_fmt("%stag=%d;",
                          g_pat.is_ptr ? "->" : ".", grp[i].root_variant);
                 if (MatchGroupNs::pat_buf_put(&out, &len, &cap, row)) { free(out); return -1; }
             }
@@ -1052,14 +1051,13 @@ impl Stmt {
             elen = 0;
             ecap = 0;
             for (k = 0; k < g_pat.ngrp; k++) {
-                char head[32];
                 int found = -1, q;
                 for (q = 0; q < g_pat.grp[k].nbinds; q++)
                     if (strcmp(g_pat.grp[k].binds[q].name, nm) == 0) {
                         found = q;
                         break;
                     }
-                snprintf(head, sizeof head, "%s%d:", k == 0 ? "?" : ",", k);
+                const char *head = source::ct_scratch_fmt("%s%d:", k == 0 ? "?" : ",", k);
                 if (MatchGroupNs::pat_buf_put(&enc, &elen, &ecap, head)
                     || MatchGroupNs::pat_buf_put(&enc, &elen, &ecap,
                                    found >= 0 ? g_pat.grp[k].binds[found].path : "")) {
@@ -1613,7 +1611,7 @@ impl StmtMatchPatternOps for StmtMatchHost {
         const char *bname;
         const char *gtb;
         const char *msgbuf = "";
-        char lit[MAX_TEXT + 8];
+        const char *lit = "";
 
         line = self->e->wire.stream.line();
         col = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
@@ -1657,13 +1655,13 @@ impl StmtMatchPatternOps for StmtMatchHost {
                     return self->e->wire.sup->ps_fail( "expected a one-character pattern literal");
                 if (self->e->wire.stream.tok_copy(cview, (int)sizeof cview) != 0)
                     return self->e->wire.sup->ps_fail( "a character pattern literal is too long");
-                snprintf(lit, sizeof lit, "'%s'", cview);
+                lit = source::ct_scratch_fmt("'%s'", cview);
             } else {
                 if (self->e->wire.stream.tokfloat())
                     return self->e->wire.sup->ps_fail( "a floating literal cannot be a pattern");
                 val = self->e->wire.stream.toknum();
                 if (neg) val = -val;
-                snprintf(lit, sizeof lit, "%ld", val);
+                lit = source::ct_scratch_fmt("%ld", val);
             }
             if (kind != PAT_K_INT) {
                 msgbuf = source::ct_scratch_fmt(

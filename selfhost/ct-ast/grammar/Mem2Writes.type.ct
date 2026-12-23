@@ -296,7 +296,7 @@ impl Mem2WritesNs {
         const char *ptype;
         const char *pname;
         long wline;
-        char msg[512];
+        const char *msg = "";
 
         if (!ar || !sym) return 0;
         if (fn_start < 0 || fn_end < fn_start) return 0;
@@ -352,7 +352,7 @@ impl Mem2WritesNs {
                 pname = (*ar->node(p)).text2;
                 wline = (*ar->node(p)).num;
                 if (wline == 0) wline = (*ar->node(p)).sflags;
-                snprintf(msg, sizeof msg,
+                msg = source::ct_scratch_fmt(
                          "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'",
                          w11_fns_36->fn_at(callee)->name, pname ? pname : "?", wline);
                 if (check_mode) {

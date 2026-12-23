@@ -127,11 +127,9 @@ pub int closure_capture_error( int line, const char *msg){
 }
 
 pub int closure_copy( const char **dst, const char *src, const char *what){
-    char msg[512];
-
     *dst = source::InternNs::intern(src);
     if (!*dst) {
-        snprintf(msg, sizeof msg, "out of memory while recording a %s", what);
+        const char *msg = source::ct_scratch_fmt("out of memory while recording a %s", what);
         return self->wire.sup->ps_fail( msg);
     }
     return 0;
@@ -141,14 +139,14 @@ pub int closure_capture_add( int ci, int vi, int line){
     struct Closure *c = &self->wire.sym->scope()->closures[ci];
     struct Scope *w11_scope_26 = self->wire.sym->scope();
     const char *name = w11_scope_26->var_at(vi)->name;
-    char msg[512];
+    const char *msg = "";
     int k;
 
     /* E4: an `own` handle would get a second owner and a `borrow` a second
        handback, so neither can be copied into the environment. The check runs
        while the capture is collected, before AutoDrop / borrow is registered. */
     if (w11_scope_26->var_at(vi)->autodrop || w11_scope_26->var_at(vi)->borrowed) {
-        snprintf(msg, sizeof msg,
+        msg = source::ct_scratch_fmt(
                  "a closure cannot capture '%s' (it is 'own' or 'borrow')", name);
         return self->closure_capture_error( line, msg);
     }
@@ -160,7 +158,7 @@ pub int closure_capture_add( int ci, int vi, int line){
        inline `(fn, env)` path. Refuse it instead of emitting an env field whose
        type lost its dimensions. */
     if (w11_scope_26->var_at(vi)->is_array) {
-        snprintf(msg, sizeof msg,
+        msg = source::ct_scratch_fmt(
                  "a closure cannot capture the array '%s' (capture a pointer to it instead)", name);
         return self->closure_capture_error( line, msg);
     }
@@ -168,7 +166,7 @@ pub int closure_capture_add( int ci, int vi, int line){
        is a view whose storage the closure would outlive, so it is refused at
        the capture (the array/parameter is the thing to pass instead). */
     if (w11_scope_26->var_at(vi)->is_slice) {
-        snprintf(msg, sizeof msg,
+        msg = source::ct_scratch_fmt(
                  "a closure cannot capture the slice '%s' (a view cannot outlive its array)", name);
         return self->closure_capture_error( line, msg);
     }
@@ -257,7 +255,7 @@ pub int closure_walk( int ci, int n, int pstart){
 pub int closure_walk_shadow( int ci, int n){
     struct Node *nd;
     struct Closure *c = &self->wire.sym->scope()->closures[ci];
-    char msg[512];
+    const char *msg = "";
     int k;
     Vec<int> todo;
 
@@ -269,7 +267,7 @@ pub int closure_walk_shadow( int ci, int n){
         if (nd->kind == N_DECL) {
             for (k = 0; k < c->ncap; k++) {
                 if (strcmp(c->cap_name[k], nd->text2) == 0) {
-                    snprintf(msg, sizeof msg,
+                    msg = source::ct_scratch_fmt(
                              "a local cannot shadow the captured '%s'", nd->text2);
                     todo.release();
                     return self->closure_capture_error( nd->line, msg);

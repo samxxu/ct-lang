@@ -116,7 +116,6 @@ import source::Pos;
 #define U_BNOT 3
 #define CT_EXPR_CLOSURE_HINT "tier 1: trait Op { int call(int x); } struct A { int n; } use Op; impl Op for A { int call(int x) { return x + self->n; } }"
 
-#define MAX_TEXT 160
 namespace grammar;
 /* REF-3 O5b: no `int unused` placeholder. The unit's object is
    `ExprCallCheck` (layout in ExprCore.h.ct so sibling units see it; the
@@ -342,7 +341,7 @@ impl ExprBinding for ExprCallCheck {
     int recv_mut_check(int recv, const char *rtype, int is_mut, struct Pos srcpos,
                        const char *method)
     {
-        char msg[MAX_TEXT * 2];
+        const char *msg = "";
         const char *t;
         int k, why, vi;
 
@@ -360,7 +359,7 @@ impl ExprBinding for ExprCallCheck {
             if (vi >= 0 && strncmp(w11_scope_8->var_at(vi)->type, "const ", 6) == 0) why = 2;
         }
         if (!why) return 0;
-        snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",
+        msg = source::ct_scratch_fmt("'%s' writes its receiver, but the receiver is %s",
                  method, why == 1 ? "a literal" : "a top-level const value");
         if (diag::DiagBanner::recv_warn(srcpos, method, msg, PsUtilNs::path()) != 0)
             return self->e->wire.sup->ps_fail( "too many warnings");

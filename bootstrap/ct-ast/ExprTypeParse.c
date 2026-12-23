@@ -1639,7 +1639,7 @@ int ct_grammar_Expr_tp_align(struct grammar_Expr *self, char * out, int cap, int
     }
     depth = 0;
     for (; ; )     {
-        char nbuf[64];
+        const char * nbuf = "";
         if (ct_lex_TokenStream_peek(&_self->wire.stream) == T_EOF)         {
             if (need_paren)             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "unterminated _Alignas");
@@ -1647,7 +1647,7 @@ int ct_grammar_Expr_tp_align(struct grammar_Expr *self, char * out, int cap, int
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "unterminated _Atomic");
         }
         if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_NUM) && (!ct_lex_TokenStream_tokfloat(&_self->wire.stream))))         {
-            snprintf(nbuf, sizeof(nbuf), "%ld", ct_lex_TokenStream_toknum(&_self->wire.stream));
+            nbuf = ct_source_ct_scratch_fmt("%ld", ct_lex_TokenStream_toknum(&_self->wire.stream));
             if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, n, nbuf) != 0)             {
                 return (-1);
             }

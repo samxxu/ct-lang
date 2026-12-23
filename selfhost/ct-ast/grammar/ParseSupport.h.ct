@@ -31,7 +31,6 @@ import source::Pos;
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_RAW_INIT 4096
 #define CAP_LIMIT 65536
-#define MAX_TEXT 160
 #define T_EOF 0
 #define T_ID 1
 #define N_CALL 7
@@ -1104,12 +1103,11 @@ pub int ps_str_handle_kind( const char *t){
 }
 
 pub int ps_str_store_warn( int e, const char *type, struct Pos srcpos){
-    char msg[MAX_TEXT * 2];
     int hk = self->ps_str_handle_kind( type);
 
     if (hk != 3 && hk != 4) return 0;
     if (self->ps_str_escape_class( e) == 0) return 0;
-    snprintf(msg, sizeof msg,
+    const char *msg = source::ct_scratch_fmt(
              "storing a non-immortal '%s' view; the owner must outlive the container",
              hk == 4 ? "U16Str" : "Str");
     return diag::DiagWarn::str_warn(srcpos, msg, PsUtilNs::path());
@@ -1748,14 +1746,14 @@ pub int ps_expr_ctype_text( int n, const char **out){
 pub int ps_maybe_box( int n, const char *trait, int addr){
     const char *why;
     int bnode;
-    char msg[MAX_TEXT * 2];
+    const char *msg = "";
     /* P-7.2 (P-4.1): an interface slot owns the concrete value it boxes;
        a slice is a non-owning view and cannot be stored there. The
        declaration / assignment sites also check with their own accurate
        positions; this central guard covers the remaining boxing paths
        (arguments, returns, container elements). */
     if (self->ps_expr_is_slice( n)) {
-        snprintf(msg, sizeof msg,
+        msg = source::ct_scratch_fmt(
                  "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                  trait);
         return diag::DiagBanner::sem_error(source::PosNs::new((*self->wire.arena->node(n)).line, (*self->wire.arena->node(n)).num > 0

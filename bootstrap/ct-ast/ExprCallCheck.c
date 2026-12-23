@@ -99,7 +99,6 @@
 #define U_NOT 2
 #define U_BNOT 3
 #define CT_EXPR_CLOSURE_HINT "tier 1: trait Op { int call(int x); } struct A { int n; } use Op; impl Op for A { int call(int x) { return x + self->n; } }"
-#define MAX_TEXT 160
 struct Buf;
 struct Str;
 struct StrHdr;
@@ -643,13 +642,13 @@ const struct grammar_ExprBinding_vtbl ct_grammar_ExprCallCheck_grammar_ExprBindi
 int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *, int args, int fi, int ti, int mi, const char * * out);
 struct grammar_ExprCallCheck * ct_grammar_ExprCallCheck_get(void);
 static __attribute__((unused)) struct grammar_ExprCallCheck grammar_g_expr_call_check = { .__grammar_exprbinding_vptr = &ct_grammar_ExprCallCheck_grammar_ExprBinding_vtable };
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:246 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:245 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_binding_convert(void *self, int expr, const char * target, struct source_Pos srcpos) {
     struct grammar_ExprCallCheck *_self = self;
     return ct_grammar_Expr_bind_conv_site(_self->e, expr, target, srcpos);
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:250 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:249 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_arity_check(void *self, struct source_Pos srcpos, const char * callee, int got, int want) {
     struct grammar_ExprCallCheck *_self = self;
     if (got == want)     {
@@ -661,7 +660,7 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:258 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:257 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_map_arity(void *self, struct source_Pos srcpos, const char * trait, const char * method, int got) {
     struct grammar_ExprCallCheck *_self = self;
     int ti;
@@ -687,9 +686,9 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     return _self->__grammar_exprbinding_vptr->arity_check(_self, srcpos, method, got, want);
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:272 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:271 */
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:279 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:278 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_argtype_check(void *self, struct source_Pos srcpos, const char * callee, int args, int fi, int ti, int mi) {
     struct grammar_ExprCallCheck *_self = self;
     const char * msg = "";
@@ -706,7 +705,7 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:301 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:300 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_argtype_check_static(void *self, struct source_Pos srcpos, const char * callee, int args, int ti, int mi) {
     struct grammar_ExprCallCheck *_self = self;
     const char * msg = "";
@@ -716,7 +715,7 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_grammar_PsUtilNs_path());
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:313 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:312 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_record_call(void *self, const char * callee, int line) {
     struct grammar_ExprCallCheck *_self = self;
     (void)(_self->e);
@@ -757,10 +756,10 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:342 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:341 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, struct source_Pos srcpos, const char * method) {
     struct grammar_ExprCallCheck *_self = self;
-    char msg[MAX_TEXT * 2];
+    const char * msg = "";
     const char * t;
     int k;
     int why;
@@ -791,7 +790,7 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     if ((!why))     {
         return 0;
     }
-    snprintf(msg, sizeof(msg), "'%s' writes its receiver, but the receiver is %s", method, ((why == 1) ? "a literal" : "a top-level const value"));
+    msg = ct_source_ct_scratch_fmt("'%s' writes its receiver, but the receiver is %s", method, ((why == 1) ? "a literal" : "a top-level const value"));
     if (ct_diag_DiagBanner_recv_warn(srcpos, method, msg, ct_grammar_PsUtilNs_path()) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "too many warnings");
     }
@@ -808,7 +807,7 @@ const struct grammar_ExprBinding_vtbl ct_grammar_ExprCallCheck_grammar_ExprBindi
     .recv_mut_check = ct_grammar_ExprCallCheck_grammar_ExprBinding_recv_mut_check
 };
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:134 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:133 */
 int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *self, int args, int fi, int ti, int mi, const char * * out) {
     struct grammar_Expr *_self = self;
     const char * at = "";
@@ -922,7 +921,7 @@ int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *self, int args, i
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:230 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:229 */
 struct grammar_ExprCallCheck * ct_grammar_ExprCallCheck_get(void) {
     return (&grammar_g_expr_call_check);
 }

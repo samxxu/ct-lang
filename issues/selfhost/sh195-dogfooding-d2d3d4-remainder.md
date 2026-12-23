@@ -610,3 +610,21 @@
   `Mem2Writes`、`ParseSupport`（`msg` ×2）、`Stmt.h`（`msg` ×4 + `nbuf`）、
   `StmtMatch`（`row`/`head`/`lit` ×2）共 22 处本地消息缓冲改 `ct_scratch_fmt`；
   判据 grammar 域 `snprintf <= 63`。
+
+### D3 切片⑦·grammar 余下本地消息缓冲 22 处（绿证）
+
+- 改动：`grammar/Expr.h.ct`（`msg`/`semsg`）、`ExprCallCheck`（`msg`）、
+  `ExprClosure`（`msg` ×5）、`ExprInstantiate`、`ExprTypeParse`（`nbuf`）、
+  `Mem2Writes`、`ParseSupport`（`msg` ×2）、`Stmt.h`（`msg` ×4 + `nbuf`）、
+  `StmtMatch`（`row`/`head`/`lit` ×2）共 22 处本地消息缓冲改 `ct_scratch_fmt`；
+  输出不变
+- 连带：四处 `MAX_TEXT` 镜像随本地缓冲删除变成 dead mirror，已删
+  （`limits_sync`：52 caps / 115 mirrors / 0 drift）
+- `sh test/gates/d3_grammar_snprintf3.sh` → `d3_grammar_snprintf3: OK (grammar snprintf=63)`
+- `tools/dogfood_metrics.py --print`：grammar 行 `snprintf` 85 → 63；基线随批更新
+- `libc-ratchet-baseline.tsv` 收紧（snprintf 196 → 174）
+- seed 重签：`bootstrap/ct-ast/*.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193372 → 193357）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- 剩余 D3：`snprintf` 174 处（grammar 63 / semantics 30 / pkg 30 / symbols 25 /
+  build 10 / emit 8 / lir 7 / cli 1）

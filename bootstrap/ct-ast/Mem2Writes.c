@@ -852,7 +852,7 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
     const char * ptype;
     const char * pname;
     long wline;
-    char msg[512];
+    const char * msg = "";
     if (((!ar) || (!sym)))     {
         return 0;
     }
@@ -941,7 +941,7 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
             if (wline == 0)             {
                 wline = (*ct_ast_Arena_node(ar, p)).sflags;
             }
-            snprintf(msg, sizeof(msg), "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", w11_fns_36->__symbols_fnops_vptr->fn_at(w11_fns_36, callee)->name, (pname ? pname : "?"), wline);
+            msg = ct_source_ct_scratch_fmt("call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", w11_fns_36->__symbols_fnops_vptr->fn_at(w11_fns_36, callee)->name, (pname ? pname : "?"), wline);
             if (check_mode)             {
                 ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path);
                 errors++;
