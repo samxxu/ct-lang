@@ -652,90 +652,104 @@ impl TypeBuilderOps for TypeBuilder {
         if (semantics::TypeInferQuery::tc_expr_type_text(ty, n, &s) == 0 && s && s[0])
             return st->m->tmod_type(s, st->in_template);
 
-        switch (k) {
-            case N_NUM:
+        match ((NodeKind){ .tag = k }) {
+            NodeKind.NK_NUM() => {
                 if (strchr((*ar->node(n)).text, 'L') || strchr((*ar->node(n)).text, 'l'))
                     return st->m->tmod_type(strchr((*ar->node(n)).text, 'U')
                                            ? "unsigned long" : "long", 0);
                 if (strchr((*ar->node(n)).text, 'U'))
                     return st->m->tmod_type("unsigned int", 0);
                 return st->m->tmod_type("int", 0);
-            case N_FNUM:
+            }
+            NodeKind.NK_FNUM() => {
                 sp = (*ar->node(n)).text;
                 if (sp[0] && (sp[strlen(sp) - 1] == 'f' || sp[strlen(sp) - 1] == 'F'))
                     return st->m->tmod_type("float", 0);
                 if (sp[0] && (sp[strlen(sp) - 1] == 'l' || sp[strlen(sp) - 1] == 'L'))
                     return st->m->tmod_type("long double", 0);
                 return st->m->tmod_type("double", 0);
-            case N_STR:
+            }
+            NodeKind.NK_STR() => {
                 if (aux == 1) return st->m->tmod_type("String", 0);
                 if (aux == 2) return st->m->tmod_type("Str", 0);
                 return st->m->tmod_type("char *", 0);
-            case N_BIN:
+            }
+            NodeKind.NK_BIN() => {
                 if (aux >= B_LT && aux <= B_NE) return st->m->tmod_type("int", 0);
                 if (aux == B_AND || aux == B_OR) return st->m->tmod_type("int", 0);
                 if (aux == B_COMMA) return self->type_of((*ar->node(n)).b, hint);
                 t = self->type_of((*ar->node(n)).a, 0);
                 if (t > 0) return t;
                 return self->type_of((*ar->node(n)).b, hint);
-            case N_ASSIGN:
-            case N_POST:
-            case N_PRE:
+            }
+            NodeKind.NK_ASSIGN() | NodeKind.NK_POST() | NodeKind.NK_PRE() => {
                 return self->type_of((*ar->node(n)).a, hint);
-            case N_UNARY:
+            }
+            NodeKind.NK_UNARY() => {
                 if (aux == U_NOT) return st->m->tmod_type("int", 0);
                 return self->type_of((*ar->node(n)).a, hint);
-            case N_TERN:
+            }
+            NodeKind.NK_TERN() => {
                 return self->type_of((*ar->node(n)).b, hint);
-            case N_ADDR: {
+            }
+            NodeKind.NK_ADDR() => {
+                {
                 const char *bt;
                 t = self->type_of((*ar->node(n)).a, 0);
-                if (t <= 0) break;
+                if (t <= 0) goto fall;
                 bt = st->m->tmod_cspell(t);
                 return st->m->tmod_type(source::ct_internf("%s%s*", bt,
                              (bt[0] && bt[strlen(bt) - 1] == '*') ? "" : " "),
                              st->in_template);
             }
-            case N_INDEX: {
+            }
+            NodeKind.NK_INDEX() => {
+                {
                 const char *bt;
                 t = self->type_of((*ar->node(n)).a, 0);
-                if (t <= 0) break;
+                if (t <= 0) goto fall;
                 bt = st->m->tmod_cspell(t);
                 if (st->m->pools_view()->types[t - 1].kind == TY_PTR || strchr(bt, '*'))
                     return st->m->tmod_type(self->peel_star(bt), st->in_template);
                 return t;
             }
-            case N_DEREF: {
+            }
+            NodeKind.NK_DEREF() => {
+                {
                 const char *bt;
                 if ((*ar->node(n)).text[0])
                     return st->m->tmod_type((*ar->node(n)).text, st->in_template);
                 t = self->type_of((*ar->node(n)).a, 0);
-                if (t <= 0) break;
+                if (t <= 0) goto fall;
                 bt = st->m->tmod_cspell(t);
                 if (st->m->pools_view()->types[t - 1].free_param) return t;
                 return st->m->tmod_type(self->peel_star(bt), st->in_template);
             }
-            case N_MEMBER:
-            case N_ARROW: {
+            }
+            NodeKind.NK_MEMBER() | NodeKind.NK_ARROW() => {
+                {
                 const char *bt;
                 t = self->type_of((*ar->node(n)).a, 0);
-                if (t <= 0) break;
+                if (t <= 0) goto fall;
                 if (st->m->pools_view()->types[t - 1].free_param) return t;
                 bt = st->m->tmod_cspell(t);
                 sp = self->member_type(bt, (*ar->node(n)).text2, k == N_ARROW);
                 if (sp && sp[0]) return st->m->tmod_type(sp, st->in_template);
                 /* a field of a struct that is only forward-declared here: keep
                    the member's spelling unknown rather than inventing one */
-                break;
+                goto fall;
             }
-            case N_CALL:
+            }
+            NodeKind.NK_CALL() => {
                 sp = self->call_ret((*ar->node(n)).text2);
                 if (sp && sp[0]) return st->m->tmod_type(sp, st->in_template);
                 if (aux == 2) return self->type_of((*ar->node(n)).b, hint);
                 sp = (*ar->node(n)).text;
                 if (sp && sp[0]) return st->m->tmod_type(sp, st->in_template);
                 return hint > 0 ? hint : st->m->tmod_type("void", 0);
-            case N_MCALL: {
+            }
+            NodeKind.NK_MCALL() => {
+                {
                 const char *tr;
                 int slot;
                 sp = (*ar->node(n)).text;
@@ -751,30 +765,27 @@ impl TypeBuilderOps for TypeBuilder {
                 }
                 return hint > 0 ? hint : st->m->tmod_type("void", 0);
             }
-            case N_OPT:
+            }
+            NodeKind.NK_OPT() => {
                 sp = (*ar->node(n)).text2;
                 if (sp && sp[0]) return st->m->tmod_type(sp, st->in_template);
-                break;
-            case N_CAST:
-            case N_COMPOUND:
-            case N_VAARG:
-            case N_SLICE_INDEX:
-            case N_SLICE_RANGE:
-            case N_SLICE_GET:
-            case N_INTO:
-            case N_INTO_SELF:
+                goto fall;
+            }
+            NodeKind.NK_CAST() | NodeKind.NK_COMPOUND() | NodeKind.NK_VAARG() | NodeKind.NK_SLICE_INDEX() | NodeKind.NK_SLICE_RANGE() | NodeKind.NK_SLICE_GET() | NodeKind.NK_INTO() | NodeKind.NK_INTO_SELF() => {
                 sp = (*ar->node(n)).text;
                 if (sp && sp[0]) return st->m->tmod_type(sp, st->in_template);
-                break;
-            case N_SIZEOF:
-            case N_OFFSETOF:
+                goto fall;
+            }
+            NodeKind.NK_SIZEOF() | NodeKind.NK_OFFSETOF() => {
                 return st->m->tmod_type("unsigned long", 0);
-            case N_CLOSURE: {
+            }
+            NodeKind.NK_CLOSURE() => {
+                {
                 struct Closure *c;
                 int ci;
                 const char *params;
                 ci = (int)(*ar->node(n)).num;
-                if (ci < 0 || ci >= sym->scope()->nclosure) break;
+                if (ci < 0 || ci >= sym->scope()->nclosure) goto fall;
                 c = &sym->scope()->closures[ci];
                 params = "";
                 {
@@ -793,27 +804,28 @@ impl TypeBuilderOps for TypeBuilder {
                         buf[used] = 0;
                     }
                     params = source::InternNs::intern(buf);
-                    if (!params) break;
+                    if (!params) goto fall;
                 }
                 return st->m->tmod_type(source::ct_internf("%s (*)(%s)",
                                  c->ret[0] ? c->ret : "void", params), st->in_template);
             }
-            case N_NEWOBJ:
+            }
+            NodeKind.NK_NEWOBJ() => {
                 return st->m->tmod_type(source::ct_internf("struct %s *",
                                  (*ar->node(n)).text2), st->in_template);
-            case N_MATSEQ:
+            }
+            NodeKind.NK_MATSEQ() => {
                 return self->type_of((*ar->node(n)).b, hint);
-            case N_RAW:
-            case N_RAW_TEXT:
-            case N_INIT_RANGE:
-            case N_INIT_BRACE:
-            case N_INIT_ITEM:
-            case N_INIT_MBRACE:
+            }
+            NodeKind.NK_RAW() | NodeKind.NK_RAW_TEXT() | NodeKind.NK_INIT_RANGE() | NodeKind.NK_INIT_BRACE() | NodeKind.NK_INIT_ITEM() | NodeKind.NK_INIT_MBRACE() => {
                 if (hint > 0) return hint;
-                break;
-            default:
-                break;
+                goto fall;
+            }
+            _ => {
+                goto fall;
+            }
         }
+    fall:
         if (k == N_RAW || k == N_RAW_TEXT) {
             /* a raw code fragment: its type comes from the declaration/member
                context when there is one, otherwise it is explicitly opaque */

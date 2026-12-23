@@ -251,3 +251,15 @@
 - 范围：`selfhost/ct-ast/tir/TBuilder.type.ct` 的 `type_of()` 内 `switch (k)` 改
   `match`（switch 退出的 `break` 改 `goto fall`，函数内 for 循环的 `break` 保留，
   `fall:` 标签放在 match 之后的尾码前）；判据 tir 域 `switch <= 1`。
+
+### D4 切片⑪·tir `type_of()`（绿证）
+
+- 改动：`tir/TBuilder.type.ct` 的 `type_of()` 内 `switch (k)` 改
+  `match ((NodeKind){ .tag = k })`（21 个臂）；switch 退出的 `break` 改
+  `goto fall`，for 循环内 `break` 保留，`fall:` 标签置于 match 后的尾码前；行为不变
+- `sh test/gates/d4_tir_switch6.sh` → `d4_tir_switch6: OK (tir switch=1)`
+- `tools/dogfood_metrics.py --print`：tir 行 `switch` 2 → 1；基线随批更新
+- seed 重签：`bootstrap/ct-ast/TBuilder.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193581 → 193544）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- 剩余 D4：tir 1 处（expr）、emit 29 处
