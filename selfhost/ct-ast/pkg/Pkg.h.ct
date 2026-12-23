@@ -642,7 +642,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
                 goto refresh_oom;
             continue;
         }
-        if (snprintf(r->tag, sizeof r->tag, "%s", tok[2]) >= (int)sizeof r->tag) {
+        if (source::TextNs::copy_into(r->tag, (int)sizeof r->tag, tok[2]) >= (int)sizeof r->tag) {
             if (IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "list",
                               "tag is too long") != 0)
                 goto refresh_oom;
@@ -1091,16 +1091,16 @@ pub static int ct_pkg_lock_roots(const char *prog, int locked, int allow_dev,
                 return 1;
             }
         }
-        snprintf(row->ver, 32, "%s", tok[1]);
+        source::TextNs::copy_into(row->ver, 32, tok[1]);
         row->typ[0] = 0;
         row->loc = PkgTextBufNs::pkgo_text_dup(&g_pkg, "");
         row->nsr = PkgTextBufNs::pkgo_text_dup(&g_pkg, "");
         row->dig[0] = 0;
         if (ntok >= 7) {
-            snprintf(row->typ, 16, "%s", tok[2]);
+            source::TextNs::copy_into(row->typ, 16, tok[2]);
             row->loc = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[3]);
             row->nsr = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[5]);
-            snprintf(row->dig, 80, "%s", tok[6]);
+            source::TextNs::copy_into(row->dig, 80, tok[6]);
         }
         if (!row->full || !row->loc || !row->nsr) {
             fprintf(stderr, "ctc: out of memory\n");

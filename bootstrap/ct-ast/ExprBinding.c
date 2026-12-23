@@ -704,7 +704,7 @@ int ct_grammar_Expr_bind_conv_ibase(struct grammar_Expr *self, const char * styp
     if ((!t))     {
         return 0;
     }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, t) >= cap)     {
         return 0;
     }
     return 1;
@@ -763,7 +763,7 @@ int ct_grammar_Expr_bind_conv_inherent(struct grammar_Expr *self, const char * s
     if (m < 0)     {
         return m;
     }
-    if (snprintf(ret, (size_t)(cap), "%s", t) >= cap)     {
+    if (ct_source_TextNs_copy_into(ret, cap, t) >= cap)     {
         return (-1);
     }
     return m;
@@ -835,7 +835,7 @@ int ct_grammar_Expr_bind_conv_maps(struct grammar_Expr *self, const char * stype
     if (seen < 0)     {
         return seen;
     }
-    if (((seen > 0) && (snprintf(ret, (size_t)(cap), "%s", t) >= cap)))     {
+    if (((seen > 0) && (ct_source_TextNs_copy_into(ret, cap, t) >= cap)))     {
         return (-1);
     }
     return seen;

@@ -703,3 +703,17 @@
   返回 snprintf 口径的 would-be 长度）；把 104 处 `snprintf(D, C, "%s", S)`
   纯拷贝换成它（`out`/`cap` API 签名与输出不变）；判据 grammar <= 7、
   semantics <= 6、pkg <= 6、symbols <= 3、emit <= 4、build <= 8、lir <= 7、cli <= 0。
+
+### D3 切片⑩·`snprintf("%s")` 纯拷贝改 `TextNs::copy_into`（绿证）
+
+- 改动：`source/Sh.h.ct` 新增 `TextNs::copy_into(out, cap, s)`：有界拷贝，
+  返回 snprintf `%s` 口径的 would-be 长度（`>= cap` 仍表示截断），写入截断前缀与结尾 0；
+  104 处 `snprintf(D, C, "%s", S)` 纯拷贝（21 个文件）改为它，`out`/`cap` API
+  签名与输出不变；7 个文件补 `import source::Sh`
+- `sh test/gates/d3_plain_copy.sh` → `d3_plain_copy: OK`
+- 指标：grammar 37→7、semantics 30→6、pkg 30→6、symbols 24→3、emit 6→4、
+  build 10→8、lir 7、cli 1→0；全仓 `snprintf` 145 → **41**
+- `libc-ratchet-baseline.tsv` 收紧（snprintf 145 → 41）
+- seed 重签；`check-seed` 两轮逐字节；`p88_metrics` 9/0（`emitted_after` 193135 → 193162）
+- `dogfood_metrics --check` OK、`limits_sync` 52 caps / 115 mirrors / 0 drift
+- 剩余 D3：`snprintf` 41 处（lir 7 / grammar 7 / semantics 6 / pkg 6 / emit 4 / build 8 / 其余 3）

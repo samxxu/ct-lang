@@ -560,6 +560,7 @@ int ct_source_TextNs_cat(char * * buf, int * cap, const char * s);
 int ct_source_TextNs_copy(const char * s, char * * out);
 int ct_source_TextNs_quote(char * * buf, int * cap, const char * s);
 void ct_source_TextNs_release(char * * buf, int * cap);
+int ct_source_TextNs_copy_into(char * out, int cap, const char * s);
 int ct_source_TextNs_sh_quote(const char * s, char * * out, int * cap);
 char * ct_source_ScratchNs_scratch_dup(const char * s);
 char * ct_source_ScratchNs_scratch_alloc(int size);
@@ -706,7 +707,26 @@ void ct_source_TextNs_release(char * * buf, int * cap) {
     (*cap) = 0;
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:162 */
+/* selfhost/ct-ast/source/Sh.h.ct:166 */
+int ct_source_TextNs_copy_into(char * out, int cap, const char * s) {
+    int n = 0;
+    int i;
+    if ((!s))     {
+        s = "";
+    }
+    while (s[n])     {
+        n++;
+    }
+    for (i = 0; ((i < n) && ((i + 1) < cap)); i++)     {
+        out[i] = s[i];
+    }
+    if (cap > 0)     {
+        out[i] = 0;
+    }
+    return n;
+}
+
+/* selfhost/ct-ast/source/Sh.h.ct:177 */
 int ct_source_TextNs_sh_quote(const char * s, char * * out, int * cap) {
     if ((*out) == 0)     {
         if (ct_source_TextNs_need(out, cap, 1, 1) != 0)         {
@@ -717,20 +737,20 @@ int ct_source_TextNs_sh_quote(const char * s, char * * out, int * cap) {
     return ct_source_TextNs_quote(out, cap, s);
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:178 */
+/* selfhost/ct-ast/source/Sh.h.ct:193 */
 static __attribute__((unused)) void ct_source_ScratchNs_die(const char * what) {
     fprintf(stderr, "ctc: %s\n", what);
     exit(1);
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:184 */
+/* selfhost/ct-ast/source/Sh.h.ct:199 */
 static __attribute__((unused)) void ct_source_ScratchNs_keep(char * p) {
     if (ct_Vec_char_p_push(&source_g_scratch, p) == 0)     {
         ct_source_ScratchNs_die("out of memory");
     }
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:189 */
+/* selfhost/ct-ast/source/Sh.h.ct:204 */
 char * ct_source_ScratchNs_scratch_dup(const char * s) {
     size_t n;
     char * p;
@@ -750,7 +770,7 @@ char * ct_source_ScratchNs_scratch_dup(const char * s) {
     return p;
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:204 */
+/* selfhost/ct-ast/source/Sh.h.ct:219 */
 char * ct_source_ScratchNs_scratch_alloc(int size) {
     char * p;
     if (size < 1)     {
@@ -768,7 +788,7 @@ char * ct_source_ScratchNs_scratch_alloc(int size) {
     return p;
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:217 */
+/* selfhost/ct-ast/source/Sh.h.ct:232 */
 void ct_source_ScratchNs_scratch_free_all(void) {
     int i;
     int n;
@@ -781,7 +801,7 @@ void ct_source_ScratchNs_scratch_free_all(void) {
     }
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:230 */
+/* selfhost/ct-ast/source/Sh.h.ct:245 */
 FILE * ct_source_ScratchNs_product_open(const char * path, const char * mode) {
     int flags;
     int fd;
@@ -813,7 +833,7 @@ FILE * ct_source_ScratchNs_product_open(const char * path, const char * mode) {
     return f;
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:251 */
+/* selfhost/ct-ast/source/Sh.h.ct:266 */
 void ct_source_ScratchNs_comment_text(const char * s, char * out, size_t cap) {
     size_t o;
     o = 0;
@@ -849,7 +869,7 @@ void ct_source_ScratchNs_comment_text(const char * s, char * out, size_t cap) {
     out[o] = 0;
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:284 */
+/* selfhost/ct-ast/source/Sh.h.ct:299 */
 const char * ct_source_ScratchNs_c_string(const char * s) {
     size_t n;
     size_t i;
@@ -904,7 +924,7 @@ const char * ct_source_ScratchNs_c_string(const char * s) {
     return out;
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:327 */
+/* selfhost/ct-ast/source/Sh.h.ct:342 */
 const char * ct_source_ScratchNs_comment_string(const char * s) {
     size_t n;
     char * out;
@@ -920,7 +940,7 @@ const char * ct_source_ScratchNs_comment_string(const char * s) {
     return out;
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:342 */
+/* selfhost/ct-ast/source/Sh.h.ct:357 */
 static __attribute__((unused)) const char * ct_source_ScratchNs_find_sub(const char * hay, const char * needle) {
     size_t hn;
     size_t nn;
@@ -938,7 +958,7 @@ static __attribute__((unused)) const char * ct_source_ScratchNs_find_sub(const c
     return 0;
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:354 */
+/* selfhost/ct-ast/source/Sh.h.ct:369 */
 const char * ct_source_ScratchNs_stable_path(const char * path) {
     static char * g_cwd = 0;
     static int cwd_state = (-1);
@@ -974,7 +994,7 @@ const char * ct_source_ScratchNs_stable_path(const char * path) {
     return (p ? (p + 1) : path);
 }
 
-/* selfhost/ct-ast/source/Sh.h.ct:384 */
+/* selfhost/ct-ast/source/Sh.h.ct:399 */
 int ct_source_ct_text_printf(char * * buf, int * cap, const char * fmt, ...) {
     va_list ap;
     size_t l;
@@ -1002,7 +1022,7 @@ int ct_source_ct_text_printf(char * * buf, int * cap, const char * fmt, ...) {
         }
     }
 }
-/* selfhost/ct-ast/source/Sh.h.ct:409 */
+/* selfhost/ct-ast/source/Sh.h.ct:424 */
 int ct_source_ct_text_fmt(char * * out, int init, const char * fmt, ...) {
     va_list ap;
     char * buf;
@@ -1049,7 +1069,7 @@ int ct_source_ct_text_fmt(char * * out, int init, const char * fmt, ...) {
     (*out) = buf;
     return 0;
 }
-/* selfhost/ct-ast/source/Sh.h.ct:439 */
+/* selfhost/ct-ast/source/Sh.h.ct:454 */
 char * ct_source_ct_scratch_fmt(const char * fmt, ...) {
     va_list ap;
     char * buf;

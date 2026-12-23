@@ -20,6 +20,7 @@
 #include "CheckBoundary.h"
 #include "EmitBoundary.h"
 #include "LowerBoundary.h"
+#include "Sh.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/build/Module.h.ct"
@@ -680,14 +681,14 @@ static __attribute__((unused)) struct build_ModuleBuild build_g_build = { .__bui
 static __attribute__((unused)) struct build_ModuleLoad build_g_load = { .__build_moduleloadops_vptr = &ct_build_ModuleLoad_build_ModuleLoadOps_vtable };
 static __attribute__((unused)) struct build_ModuleFinish build_g_finish = { .__build_modulefinishops_vptr = &ct_build_ModuleFinish_build_ModuleFinishOps_vtable };
 static __attribute__((unused)) struct build_Module build_g_module = { .__build_moduleops_vptr = &ct_build_Module_build_ModuleOps_vtable };
-/* selfhost/ct-ast/build/Module.h.ct:533 */
+/* selfhost/ct-ast/build/Module.h.ct:534 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_fail(void *self, const char * msg) {
     struct build_Module *_self = self;
     (void)(_self);
     return ct_semantics_BndCfg_fail_driver(msg);
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:541 */
+/* selfhost/ct-ast/build/Module.h.ct:542 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_fail_emit(void *self, const char * msg) {
     struct build_Module *_self = self;
     int line;
@@ -701,7 +702,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_fail_emit(voi
     return ct_semantics_BndCfg_fail_driver(msg);
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:551 */
+/* selfhost/ct-ast/build/Module.h.ct:552 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_read_file(void *self, const char * path) {
     struct build_Module *_self = self;
     FILE * f;
@@ -749,7 +750,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_read_file(voi
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:647 */
+/* selfhost/ct-ast/build/Module.h.ct:648 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(void *self, const char * path) {
     struct build_Module *_self = self;
     char * dep;
@@ -826,7 +827,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
         if (build_g_mslices.units->__build_moduleunitsops_vptr->ensure_unit_dep_capacity(build_g_mslices.units, u, (_self->program.unit_table.units[u].ndep + 1)) != 0)         {
             return (-1);
         }
-        snprintf((_self->program.unit_table.units[u].dep + ((size_t)(_self->program.unit_table.units[u].ndep) * MAX_TEXT)), MAX_TEXT, "%s", _self->program.unit_table.units[d].base);
+        ct_source_TextNs_copy_into((_self->program.unit_table.units[u].dep + ((size_t)(_self->program.unit_table.units[u].ndep) * MAX_TEXT)), MAX_TEXT, _self->program.unit_table.units[d].base);
         _self->program.unit_table.units[u].depu[_self->program.unit_table.units[u].ndep] = d;
         _self->program.unit_table.units[u].ndep++;
     }
@@ -3632,7 +3633,7 @@ static __attribute__((unused)) int ct_build_ModuleOptions_build_ModuleOptionsOps
             }
         }
         r->i++;
-        if (snprintf(mm->opts.alloc_map, sizeof(mm->opts.alloc_map), "%s", argv[r->i]) >= (int)(sizeof(mm->opts.alloc_map)))         {
+        if (ct_source_TextNs_copy_into(mm->opts.alloc_map, (int)(sizeof(mm->opts.alloc_map)), argv[r->i]) >= (int)(sizeof(mm->opts.alloc_map)))         {
             fprintf(stderr, "ctc: --alloc value is too long\n");
             {
                 r->rc = 1;
@@ -5222,7 +5223,7 @@ const struct build_ModuleFinishOps_vtbl ct_build_ModuleFinish_build_ModuleFinish
     .br_finish = ct_build_ModuleFinish_build_ModuleFinishOps_br_finish
 };
 
-/* selfhost/ct-ast/build/Module.h.ct:511 */
+/* selfhost/ct-ast/build/Module.h.ct:512 */
 int ct_build_Module_br_status_code(int st) {
     if ((st & 127))     {
         return (128 + (st & 127));
@@ -5269,7 +5270,7 @@ int ct_build_Module_import_file_exists_cs(const char * path) {
     return found;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:523 */
+/* selfhost/ct-ast/build/Module.h.ct:524 */
 static __attribute__((unused)) __attribute__((unused)) int ct_mod_visible_alias_reaches(void * env, int from, int to) {
     return ct_build_UnitGraph_unitgraph_reaches((struct build_UnitGraph *)(env), from, to);
 }

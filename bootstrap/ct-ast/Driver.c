@@ -1313,7 +1313,7 @@ static int ct_cli_Driver_cli_DriverOps_parse_head(void *self, int argc, char * *
                 return 1;
             }
             i++;
-            if (snprintf(_self->m->opts.alloc_map, sizeof(_self->m->opts.alloc_map), "%s", argv[i]) >= (int)(sizeof(_self->m->opts.alloc_map)))             {
+            if (ct_source_TextNs_copy_into(_self->m->opts.alloc_map, (int)(sizeof(_self->m->opts.alloc_map)), argv[i]) >= (int)(sizeof(_self->m->opts.alloc_map)))             {
                 fprintf(stderr, "ctc: --alloc value is too long\n");
                 return 1;
             }

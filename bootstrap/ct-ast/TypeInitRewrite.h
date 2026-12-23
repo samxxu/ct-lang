@@ -16,6 +16,7 @@
 #include "Arena.h"
 #include "TypeCheck.h"
 #include "TypeInfer.h"
+#include "Sh.h"
 
 #include "ct_runtime.h"
 

@@ -1466,7 +1466,7 @@ impl ParseDeclDropOps for ParseDecl {
                                 field),
                             PsUtilNs::path());
                 if (*nseen < 32) {
-                    snprintf(seen + (*nseen) * MAX_TEXT, MAX_TEXT, "%s", field);
+                    source::TextNs::copy_into(seen + (*nseen) * MAX_TEXT, MAX_TEXT, field);
                     (*nseen)++;
                 }
             }
@@ -2549,7 +2549,7 @@ impl ParseGenericOps for ParseGeneric {
                                                  ? ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon : abuf,
                                              arg[nargs], MAX_TEXT) != 0)
                 return h_p->wire.sup->ps_fail( "type is too long");
-            snprintf(ctype[nargs], MAX_TEXT, "%s", abuf);
+            source::TextNs::copy_into(ctype[nargs], MAX_TEXT, abuf);
             nargs++;
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                 h_p->wire.sup->ps_lex_next();
@@ -2571,7 +2571,7 @@ impl ParseGenericOps for ParseGeneric {
         ti = w11_aliases_191->trait_inst(tname, nargs, arg, ctype, h_p->scratch.cur_unit);
         struct CNameTable *w11_cnames_331 = h_p->wire.sym->cnames();
         if (ti < 0) return h_p->wire.sup->ps_fail( w11_cnames_331->last_error());
-        if (snprintf(tname, (size_t)cap, "%s", h_p->wire.sym->adt()->traits[ti].name) >= cap)
+        if (source::TextNs::copy_into(tname, cap, h_p->wire.sym->adt()->traits[ti].name) >= cap)
             return h_p->wire.sup->ps_fail( "type name is too long");
         return ti;
     }
@@ -2742,7 +2742,7 @@ impl ParseEnumOps for ParseEnum {
                         source::ct_scratch_fmt(
                             "trait '%s' cannot bound a type parameter", raw),
                         PsUtilNs::path());
-                snprintf(bound[nt - 1], MAX_TEXT, "%s", raw);
+                source::TextNs::copy_into(bound[nt - 1], MAX_TEXT, raw);
             }
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                 h_p->wire.sup->ps_lex_next();
@@ -3343,7 +3343,7 @@ impl ParseImplOps for ParseImpl {
                         return h_p->wire.sup->ps_fail( "unknown trait in a generic bound");
                     bbuf = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
                     if (!bbuf) return h_p->wire.sup->ps_fail( "out of memory");
-                    snprintf(bbuf, TEXT_LIMIT, "%s", bound);
+                    source::TextNs::copy_into(bbuf, TEXT_LIMIT, bound);
                     if (self->gen->parse_trait_inst_args(bbuf, TEXT_LIMIT) < 0) return -1;
                     bound = source::InternNs::intern(bbuf);
                     if (!bound) return h_p->wire.sup->ps_fail( "out of memory");
@@ -4517,7 +4517,7 @@ impl ParseFieldOps for ParseBody {
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("<")) {
                 char *tnbuf = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
                 if (!tnbuf) return h_p->wire.sup->ps_fail( "out of memory");
-                snprintf(tnbuf, TEXT_LIMIT, "%s", tname);
+                source::TextNs::copy_into(tnbuf, TEXT_LIMIT, tname);
                 if (self->gen->parse_trait_inst_args(tnbuf, TEXT_LIMIT) < 0) return -1;
                 tname = source::InternNs::intern(tnbuf);
                 if (!tname) return h_p->wire.sup->ps_fail( "out of memory");
@@ -5567,7 +5567,7 @@ impl ParseRecordDeclOps for Parser {
                         return diag::DiagBanner::sem_error(source::PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                             "a struct type parameter cannot carry more than one bound",
                             PsUtilNs::path());
-                    snprintf(bound[nt - 1], MAX_TEXT, "%s", raw);
+                    source::TextNs::copy_into(bound[nt - 1], MAX_TEXT, raw);
                 }
                 if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",")) {
                     self->wire.sup->ps_lex_next();
@@ -5686,8 +5686,7 @@ impl ParseRecordDeclOps for Parser {
                                || w11_adt_217->struct_at(di)->tcap < nt))
                     return self->wire.sup->ps_fail( "out of memory");
                 for (fi4 = 0; fi4 < nt; fi4++)
-                    snprintf(w11_adt_217->struct_at(di)->tparam[fi4], MAX_TEXT, "%s",
-                             tparam[fi4]);
+                    source::TextNs::copy_into(w11_adt_217->struct_at(di)->tparam[fi4], MAX_TEXT, tparam[fi4]);
                 w11_adt_217->struct_at(di)->is_pub = self->state.decl_pub;
                 /* P36 S2a2: the built-in Drop/Handback flags travel with the
                    template so consumer units can copy them onto instances. */
@@ -6254,8 +6253,8 @@ impl ParseTypedefOps for Parser {
                         || self->wire.sym->adt()->traits[ti].bcap < ntp))
             return self->wire.sup->ps_fail( "out of memory");
         for (pi = 0; pi < ntp; pi++) {
-            snprintf(self->wire.sym->adt()->traits[ti].tparam[pi], MAX_TEXT, "%s", tparam[pi]);
-            snprintf(self->wire.sym->adt()->traits[ti].bound[pi], MAX_TEXT, "%s", tbound[pi]);
+            source::TextNs::copy_into(self->wire.sym->adt()->traits[ti].tparam[pi], MAX_TEXT, tparam[pi]);
+            source::TextNs::copy_into(self->wire.sym->adt()->traits[ti].bound[pi], MAX_TEXT, tbound[pi]);
         }
         self->wire.sym->adt()->traits[ti].tmpl = -1;
         self->wire.sym->adt()->traits[ti].owner = self->scratch.cur_unit;
@@ -6369,7 +6368,7 @@ impl ParseImplDeclOps for Parser {
             {
                 char *rb = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
                 if (!rb) return self->wire.sup->ps_fail( "out of memory");
-                snprintf(rb, TEXT_LIMIT, "%s", rtrait);
+                source::TextNs::copy_into(rb, TEXT_LIMIT, rtrait);
                 ti = self->slices.gen->parse_trait_inst_args(rb, TEXT_LIMIT);
                 if (ti < 0) return -1;
                 rtrait = source::InternNs::intern(rb);

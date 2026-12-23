@@ -159,7 +159,7 @@ pub const char *bind_conv_ibase_text( const char *stype, int *is_ptr){
 pub int bind_conv_ibase( const char *stype, char *out, int cap, int *is_ptr){
     const char *t = self->bind_conv_ibase_text( stype, is_ptr);
     if (!t) return 0;
-    if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
+    if (source::TextNs::copy_into(out, cap, t) >= cap) return 0;
     return 1;
 }
 
@@ -192,7 +192,7 @@ pub int bind_conv_inherent( const char *stype, const char *method, char *ret, in
     int m = self->bind_conv_inherent_text( stype, method, &t, is_ptr);
     ret[0] = 0;
     if (m < 0) return m;
-    if (snprintf(ret, (size_t)cap, "%s", t) >= cap) return -1;
+    if (source::TextNs::copy_into(ret, cap, t) >= cap) return -1;
     return m;
 }
 
@@ -233,7 +233,7 @@ pub int bind_conv_maps( const char *stype, const char *method, char *ret, int ca
     int seen = self->bind_conv_maps_text( stype, method, &t);
     ret[0] = 0;
     if (seen < 0) return seen;
-    if (seen > 0 && snprintf(ret, (size_t)cap, "%s", t) >= cap) return -1;
+    if (seen > 0 && source::TextNs::copy_into(ret, cap, t) >= cap) return -1;
     return seen;
 }
 

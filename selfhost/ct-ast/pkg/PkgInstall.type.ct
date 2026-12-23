@@ -22,6 +22,7 @@ import pkg::PkgStore;
 import pkg::PkgLock;
 import pkg::PkgGit;
 import pkg::PkgMigrateOps;
+import source::Sh;
 
 #define CAP_LIMIT      65536
 #define MAX_LOCK       4096
@@ -1697,10 +1698,10 @@ impl PkgInstallMainOps for PkgInstall {
                        && *cp != ' ' && *cp != '\t' && *cp != '#') *cv++ = *cp++;
                 *cv = 0;
                 if (cval[0] == 0) continue;
-                if (strcmp(ckey, "name") == 0) snprintf(cname, TEXT_LIMIT, "%s", cval);
-                else if (strcmp(ckey, "publisher") == 0) snprintf(cpub, TEXT_LIMIT, "%s", cval);
-                else if (strcmp(ckey, "version") == 0) snprintf(cver, TEXT_LIMIT, "%s", cval);
-                else if (strcmp(ckey, "ns-root") == 0) snprintf(cns, TEXT_LIMIT, "%s", cval);
+                if (strcmp(ckey, "name") == 0) source::TextNs::copy_into(cname, TEXT_LIMIT, cval);
+                else if (strcmp(ckey, "publisher") == 0) source::TextNs::copy_into(cpub, TEXT_LIMIT, cval);
+                else if (strcmp(ckey, "version") == 0) source::TextNs::copy_into(cver, TEXT_LIMIT, cval);
+                else if (strcmp(ckey, "ns-root") == 0) source::TextNs::copy_into(cns, TEXT_LIMIT, cval);
             }
             fclose(cf);
             cbads = 0;
@@ -1896,12 +1897,12 @@ int migrate(const char *prog)
             if (*p) { *p = 0; p++; }
         }
         if (ntok == 0 || tok[0][0] == '#' || ntok < 5) continue;
-        snprintf(name, TEXT_LIMIT, "%s", tok[0]);
-        snprintf(ver, sizeof ver, "%s", tok[1]);
-        snprintf(typ, sizeof typ, "%s", tok[2]);
+        source::TextNs::copy_into(name, TEXT_LIMIT, tok[0]);
+        source::TextNs::copy_into(ver, (int)sizeof ver, tok[1]);
+        source::TextNs::copy_into(typ, (int)sizeof typ, tok[2]);
         commit[0] = 0;
-        if (strcmp(typ, "git") == 0) snprintf(commit, sizeof commit, "%s", tok[3]);
-        snprintf(dig, sizeof dig, "%s", tok[ntok - 1]);
+        if (strcmp(typ, "git") == 0) source::TextNs::copy_into(commit, (int)sizeof commit, tok[3]);
+        source::TextNs::copy_into(dig, (int)sizeof dig, tok[ntok - 1]);
         src = pkg_pathf(arena, "./vendor/%s", name);
         if (!src) {
             rc = 1;

@@ -31,6 +31,7 @@
 #include "CheckBoundary.h"
 #include "EmitBoundary.h"
 #include "LowerBoundary.h"
+#include "Sh.h"
 
 #include "ct_runtime.h"
 

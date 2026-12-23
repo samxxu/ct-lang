@@ -1058,7 +1058,7 @@ int ct_grammar_Expr_str_handle_value(struct grammar_Expr *self, int e, char * ba
     if ((!t))     {
         return 0;
     }
-    if (snprintf(base, (size_t)(cap), "%s", t) >= cap)     {
+    if (ct_source_TextNs_copy_into(base, cap, t) >= cap)     {
         base[0] = 0;
         return 0;
     }
@@ -1488,7 +1488,7 @@ int ct_grammar_ExprTypesHost_ck_type(struct grammar_ExprTypesHost *self, int n, 
     if ((!t))     {
         return (-1);
     }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, t) >= cap)     {
         return (-1);
     }
     return 0;

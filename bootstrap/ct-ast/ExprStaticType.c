@@ -1349,7 +1349,7 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
     if ((!t))     {
         return 0;
     }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, t) >= cap)     {
         return 0;
     }
     return 1;

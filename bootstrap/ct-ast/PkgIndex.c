@@ -573,8 +573,8 @@ int ct_pkg_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, int
     }
     p = ((*errs) + ((size_t)((*nerr)) * (size_t)(INDEX_ERR_STRIDE)));
     memcpy(p, (&line), sizeof(line));
-    snprintf((p + INDEX_ERR_KIND_OFF), 32, "%s", kind);
-    snprintf((p + INDEX_ERR_MSG_OFF), 512, "%s", msg);
+    ct_source_TextNs_copy_into((p + INDEX_ERR_KIND_OFF), 32, kind);
+    ct_source_TextNs_copy_into((p + INDEX_ERR_MSG_OFF), 512, msg);
     (*nerr) = ((*nerr) + 1);
     return 0;
 }

@@ -967,7 +967,7 @@ impl ExprStaticTypeCtypeOps for ExprStaticTypeHost {
         const char *t = self->e->slices.static_type->ctype_expand_text(in, depth);
 
         if (!t) return 0;
-        if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
+        if (source::TextNs::copy_into(out, cap, t) >= cap) return 0;
         return 1;
     }
 
@@ -1002,7 +1002,7 @@ impl ExprStaticTypeCtypeOps for ExprStaticTypeHost {
         const char *t = self->e->slices.static_type->fnptr_ret_text(ftype);
 
         if (!t) return 0;
-        if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
+        if (source::TextNs::copy_into(out, cap, t) >= cap) return 0;
         return 1;
     }
 
@@ -1025,7 +1025,7 @@ impl ExprStaticTypeCtypeOps for ExprStaticTypeHost {
         const char *t = self->e->slices.static_type->peel_ptr_text(ty);
 
         if (!t) return 0;
-        if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
+        if (source::TextNs::copy_into(out, cap, t) >= cap) return 0;
         return 1;
     }
 
@@ -1062,7 +1062,7 @@ impl ExprStaticTypeCtypeOps for ExprStaticTypeHost {
         const char *t = self->e->slices.static_type->static_ctype_text(n, array_depth, depth);
 
         if (!t) return 0;
-        if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
+        if (source::TextNs::copy_into(out, cap, t) >= cap) return 0;
         return 1;
     }
 

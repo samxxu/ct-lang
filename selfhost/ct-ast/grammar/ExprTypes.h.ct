@@ -223,7 +223,7 @@ pub int str_handle_value( int e, char *base, int cap){
     if (e < 0 || base == 0 || cap < 2) return 0;
     t = self->str_handle_value_text( e);
     if (!t) return 0;
-    if (snprintf(base, (size_t)cap, "%s", t) >= cap) {
+    if (source::TextNs::copy_into(base, cap, t) >= cap) {
         base[0] = 0;
         return 0;
     }
@@ -587,7 +587,7 @@ impl ExprTypesHost {
         out[0] = 0;
         t = ck_type_text(self,  n, is_zero);
         if (!t) return -1;
-        if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
+        if (source::TextNs::copy_into(out, cap, t) >= cap) return -1;
         return 0;
     }
 
@@ -989,7 +989,7 @@ impl ExprTry for ExprTypesHost {
         const char *t = self->e->slices.types->result_tag_text(ctype);
 
         if (!t) return 0;
-        if (snprintf(tag, (size_t)cap, "%s", t) >= cap) return 0;
+        if (source::TextNs::copy_into(tag, cap, t) >= cap) return 0;
         return 1;
     }
 
@@ -1017,8 +1017,8 @@ impl ExprTry for ExprTypesHost {
 
         v = self->e->slices.types->result_cols_text(inst, &e);
         if (!v) return 0;
-        if (snprintf(val, (size_t)vcap, "%s", v) >= vcap) return 0;
-        if (snprintf(err, (size_t)ecap, "%s", e) >= ecap) return 0;
+        if (source::TextNs::copy_into(val, vcap, v) >= vcap) return 0;
+        if (source::TextNs::copy_into(err, ecap, e) >= ecap) return 0;
         return 1;
     }
 }

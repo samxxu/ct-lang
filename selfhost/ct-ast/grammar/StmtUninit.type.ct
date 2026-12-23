@@ -34,6 +34,7 @@ import grammar::StmtMatch;
 import grammar::StmtLoop;
 import grammar::StmtSwitch;
 import grammar::StmtControl;
+import source::Sh;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define B_COMMA 19
@@ -142,7 +143,7 @@ impl StmtUninit for StmtUninitHost {
         if (n < 0) return -1;
         k = (*self->e->wire.arena->node(n)).kind;
         if (k == N_VAR) {
-            snprintf(out, (size_t)cap, "%s", (*self->e->wire.arena->node(n)).text2);
+            source::TextNs::copy_into(out, cap, (*self->e->wire.arena->node(n)).text2);
             return 0;
         }
         if (k == N_MEMBER || k == N_ARROW || k == N_INDEX || k == N_DEREF)

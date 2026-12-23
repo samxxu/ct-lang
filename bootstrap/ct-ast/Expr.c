@@ -2421,7 +2421,7 @@ static int ct_grammar_ExprScan_grammar_ExprScanOps_record_io_call(void *self, co
         const char * msg = ct_source_ct_scratch_fmt("too many distinct calls in unit '%s' (limit %d)", w11_cnames_211->__symbols_cnameops_vptr->unit_name(w11_cnames_211), 4096);
         return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, msg);
     }
-    snprintf(ct_grammar_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->io_names[ct_grammar_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->nio], 64, "%s", callee);
+    ct_source_TextNs_copy_into(ct_grammar_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->io_names[ct_grammar_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->nio], 64, callee);
     ct_grammar_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->io_owner[ct_grammar_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->nio] = h_expr->modes.cur_unit;
     ct_grammar_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->io_known[ct_grammar_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->nio] = known;
     ct_grammar_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->io_line[ct_grammar_ExprCoreNs_expr_call_site(h_expr->slices.call_check)->nio] = line;

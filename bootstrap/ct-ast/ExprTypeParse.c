@@ -691,7 +691,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_type_append(void *
         out[(*n)] = ' ';
         (*n)++;
     }
-    w = snprintf((out + (*n)), (size_t)((cap - (*n))), "%s", tok);
+    w = ct_source_TextNs_copy_into((out + (*n)), (cap - (*n)), tok);
     if (((w < 0) || (w >= (cap - (*n)))))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "type is too long");
     }
@@ -707,7 +707,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type(void *s
     n = 0;
     out[0] = 0;
     if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->decl_prefix[0])     {
-        int pn = snprintf(out, (size_t)(cap), "%s", ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->decl_prefix);
+        int pn = ct_source_TextNs_copy_into(out, cap, ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->decl_prefix);
         if (((pn < 0) || (pn >= cap)))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "type is too long");
         }

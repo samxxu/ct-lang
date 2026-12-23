@@ -1103,7 +1103,7 @@ impl ExprTypeParse for ExprTypeParseHost {
             out[*n] = ' ';
             (*n)++;
         }
-        w = snprintf(out + *n, (size_t)(cap - *n), "%s", tok);
+        w = source::TextNs::copy_into(out + *n, (cap - *n), tok);
         if (w < 0 || w >= cap - *n) return self->e->wire.sup->ps_fail( "type is too long");
         *n += w;
         return 0;
@@ -1117,7 +1117,7 @@ impl ExprTypeParse for ExprTypeParseHost {
         n = 0;
         out[0] = 0;
         if (ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->decl_prefix[0]) {
-            int pn = snprintf(out, (size_t)cap, "%s", ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->decl_prefix);
+            int pn = source::TextNs::copy_into(out, cap, ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->decl_prefix);
             if (pn < 0 || pn >= cap) return self->e->wire.sup->ps_fail( "type is too long");
             n = pn;
             ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->decl_prefix = "";

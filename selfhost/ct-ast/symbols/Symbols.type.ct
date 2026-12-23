@@ -1924,7 +1924,7 @@ impl DeclOps for ParseCtx {
         struct Var *v;
         v = self->map_var_row(name);
         if (!v) return -1;
-        return (snprintf(out, (size_t)cap, "%s", v->cname) >= cap) ? -1 : 0;
+        return (source::TextNs::copy_into(out, cap, v->cname) >= cap) ? -1 : 0;
     }
     /* S1a-0 C2p-9: the pool-text form. A global's C spelling is already an
        interned text; a caller joining it into a wrapper body no longer needs a
@@ -1956,7 +1956,7 @@ impl DeclOps for ParseCtx {
         int w;
         v = self->map_var_row(name);
         if (!v) return -1;
-        w = snprintf(out, (size_t)cap, "%s", v->type);
+        w = source::TextNs::copy_into(out, cap, v->type);
         if (w < 0 || w >= cap) return -1;
         return 0;
     }
@@ -2096,7 +2096,7 @@ impl TypeOps for TypeTable {
         int i;
         i = self->find_type(name);
         if (i < 0 || !self->owner->types.types[i].target || !self->owner->types.types[i].target[0]) return 0;
-        snprintf(out, (size_t)cap, "%s", self->owner->types.types[i].target);
+        source::TextNs::copy_into(out, cap, self->owner->types.types[i].target);
         return 1;
     }
     const char *type_target_text(const char *name)
@@ -2182,7 +2182,7 @@ impl NameOps for BareTable {
 
         for (i = 0; i < self->owner->imports.nalias; i++) {
             if (strcmp(self->owner->imports.aliases[i].name, name) != 0) continue;
-            w = snprintf(out, (size_t)cap, "%s", self->owner->imports.aliases[i].full);
+            w = source::TextNs::copy_into(out, cap, self->owner->imports.aliases[i].full);
             if (w < 0 || w >= cap) return self->owner->cnames.fail("name is too long");
             return 0;
         }
@@ -2197,7 +2197,7 @@ impl NameOps for BareTable {
             if (!qn) return self->owner->cnames.fail("out of memory");
             if (self->owner->types.find_type(qn) >= 0 || self->owner->aliases.find_trait(qn) >= 0
                 || self->owner->adt.find_struct(qn) >= 0) {
-                w = snprintf(out, (size_t)cap, "%s", qn);
+                w = source::TextNs::copy_into(out, cap, qn);
                 if (w < 0 || w >= cap) return self->owner->cnames.fail("name is too long");
                 return 0;
             }
@@ -2207,11 +2207,11 @@ impl NameOps for BareTable {
             if (strcmp(self->owner->bares.bares[i].name, name) != 0) continue;
             if (self->owner->bares.bares[i].ambiguous)
                 return self->owner->cnames.fail("that type is exported by more than one namespace; import it as an alias");
-            w = snprintf(out, (size_t)cap, "%s", self->owner->bares.bares[i].full);
+            w = source::TextNs::copy_into(out, cap, self->owner->bares.bares[i].full);
             if (w < 0 || w >= cap) return self->owner->cnames.fail("name is too long");
             return 0;
         }
-        w = snprintf(out, (size_t)cap, "%s", name);
+        w = source::TextNs::copy_into(out, cap, name);
         if (w < 0 || w >= cap) return self->owner->cnames.fail("name is too long");
         return 0;
     }
@@ -2637,7 +2637,7 @@ impl TraitOps for AliasTable {
 
         lt = strchr(use, '<');
         if (!lt) {
-            if (snprintf(out, (size_t)cap, "%s", use) >= cap) return -1;
+            if (source::TextNs::copy_into(out, cap, use) >= cap) return -1;
             return 0;
         }
         nl = (size_t)(lt - use);
@@ -2655,7 +2655,7 @@ impl TraitOps for AliasTable {
         if (ni < 0 && owner >= 0)
             ni = self->trait_inst(tname, nargs, args, cargs, owner);
         if (ni < 0) return -1;
-        if (snprintf(out, (size_t)cap, "%s", self->owner->adt.traits[ni].name) >= cap) return -1;
+        if (source::TextNs::copy_into(out, cap, self->owner->adt.traits[ni].name) >= cap) return -1;
         return 0;
     }
 }
@@ -2801,7 +2801,7 @@ impl MethOps for ImportAliasTable {
             if (t < 0) continue;
             for (mi = 0; mi < self->owner->adt.traits[t].nm; mi++) {
                 if (strcmp(self->owner->adt.traits[t].m[mi].name, method) == 0) {
-                    w = snprintf(tout, (size_t)tcap, "%s", self->owner->adt.traits[t].name);
+                    w = source::TextNs::copy_into(tout, tcap, self->owner->adt.traits[t].name);
                     if (w < 0 || w >= tcap) return -1;
                     return 0;
                 }
@@ -2835,7 +2835,7 @@ impl MethOps for ImportAliasTable {
         int w;
         o = self->method_trait_amb_text(stype, method, first);
         if (!o) return -1;
-        w = snprintf(other, (size_t)ocap, "%s", o);
+        w = source::TextNs::copy_into(other, ocap, o);
         if (w < 0 || w >= ocap) return -1;
         return 0;
     }
@@ -3604,7 +3604,7 @@ impl TypeAliasOps for AliasExport {
             /* a private alias of another unit is not a name this unit could
                ever import, so it stays an opaque C spelling */
             if (!self->owner->aliases.gtaliases[i].is_pub) continue;
-            snprintf(path, (size_t)cap, "%s", self->owner->aliases.gtaliases[i].path);
+            source::TextNs::copy_into(path, cap, self->owner->aliases.gtaliases[i].path);
             *line = self->owner->aliases.gtaliases[i].line;
             return 0;
         }
@@ -3928,8 +3928,8 @@ impl TmplOps for TmplReg {
         t[n].bound = TypeInstNs::rows_reserve(t[n].bound, t[n].bcap, ntprm, &t[n].bcap);
         if (ntprm > 0 && (!t[n].bound || t[n].bcap < ntprm)) return -1;
         for (k = 0; k < ntprm; k++) {
-            snprintf(t[n].tparam[k], MAX_TEXT, "%s", tparams && tparams[k] ? tparams[k] : "");
-            snprintf(t[n].bound[k], MAX_TEXT, "%s", bounds && bounds[k] ? bounds[k] : "");
+            source::TextNs::copy_into(t[n].tparam[k], MAX_TEXT, tparams && tparams[k] ? tparams[k] : "");
+            source::TextNs::copy_into(t[n].bound[k], MAX_TEXT, bounds && bounds[k] ? bounds[k] : "");
         }
         t[n].nfields = 0;
         t[n].nuse = 0;
@@ -3952,7 +3952,7 @@ impl TmplOps for TmplReg {
                                                    full && full[0] ? full : name);
             if (!t[n].cbase) return -1;
         }
-        snprintf(t[n].path, 1024, "%s", path);
+        source::TextNs::copy_into(t[n].path, 1024, path);
         t[n].line = line;
         self->nrows++;
         return n;
@@ -4146,7 +4146,7 @@ impl ImplOps for ImplReg {
     if (pi >= 0) {
         if (set[pi]) return strcmp(vals[pi], cspell) == 0;
         set[pi] = 1;
-        snprintf(vals[pi], MAX_TEXT, "%s", cspell);
+        source::TextNs::copy_into(vals[pi], MAX_TEXT, cspell);
         return 1;
     }
     need = TypeInstNs::inst_arg_count(pat);
@@ -4257,10 +4257,9 @@ impl ImplOps for ImplReg {
         t[n].pat = TypeInstNs::rows_reserve(t[n].pat, t[n].pcap, nargs, &t[n].pcap);
         if (nargs > 0 && (!t[n].pat || t[n].pcap < nargs)) return -1;
         for (k = 0; k < ntprm; k++)
-            snprintf(t[n].tparam[k], MAX_TEXT, "%s",
-                     tparams && tparams[k] ? tparams[k] : "");
+            source::TextNs::copy_into(t[n].tparam[k], MAX_TEXT, tparams && tparams[k] ? tparams[k] : "");
         for (k = 0; k < nargs; k++)
-            snprintf(t[n].pat[k], MAX_TEXT, "%s", pats && pats[k] ? pats[k] : "");
+            source::TextNs::copy_into(t[n].pat[k], MAX_TEXT, pats && pats[k] ? pats[k] : "");
         t[n].use = source::InternNs::intern(use);
         if (!t[n].use) return -1;
         t[n].node = node;
@@ -4343,8 +4342,8 @@ impl ImplOps for ImplReg {
         for (k = 0; k < nt; k++) {
             if (!set[k]) continue;
             if (!names || !names[k] || !values || !values[k]) continue;
-            snprintf(names[k], MAX_TEXT, "%s", t[ii].tparam[k]);
-            snprintf(values[k], MAX_TEXT, "%s", vals[k]);
+            source::TextNs::copy_into(names[k], MAX_TEXT, t[ii].tparam[k]);
+            source::TextNs::copy_into(values[k], MAX_TEXT, vals[k]);
             bound++;
         }
         rc = bound;
@@ -4481,7 +4480,7 @@ impl AdtOps for AdtReg {
         a[i].variants = 0;
         a[i].is_pub = is_pub;
         a[i].owner = owner;
-        snprintf(a[i].path, 1024, "%s", path ? path : "");
+        source::TextNs::copy_into(a[i].path, 1024, path ? path : "");
         a[i].line = line;
         a[i].is_template = 0;
         a[i].ntparams = 0;

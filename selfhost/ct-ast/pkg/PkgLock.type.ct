@@ -16,6 +16,7 @@
 import pkg::PkgText;
 import pkg::PkgMeta;
 import pkg::PkgStore;
+import source::Sh;
 
 #define CAP_LIMIT      65536
 #define MAX_LOCK       4096
@@ -233,7 +234,7 @@ pub static int pkg_verify_lock(const char *prog, int actual, struct LockRow **ro
             fclose(f);
             return 1;
         }
-        snprintf((*rows)[*nlock].ver, 32, "%s", tok[1]);
+        source::TextNs::copy_into((*rows)[*nlock].ver, 32, tok[1]);
         (*rows)[*nlock].typ = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[2]);
         (*rows)[*nlock].loc = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[3]);
         (*rows)[*nlock].ns = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[5]);
@@ -242,7 +243,7 @@ pub static int pkg_verify_lock(const char *prog, int actual, struct LockRow **ro
             fclose(f);
             return 1;
         }
-        snprintf((*rows)[*nlock].dig, 80, "%s", tok[6]);
+        source::TextNs::copy_into((*rows)[*nlock].dig, 80, tok[6]);
         /* The legacy identity is a warning, not a failure -- the old store
            still satisfies the row; this build has no automatic migration. */
         if (strcmp(tok[0], "std/std") == 0)

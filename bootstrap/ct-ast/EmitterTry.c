@@ -720,10 +720,10 @@ int ct_emit_Emitter_emit_try_result_cols(struct emit_Emitter *self, int inst, ch
     if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_Symbols_adt(_self->env.sym)->builtin_tmpl_hi)))     {
         return 0;
     }
-    if (snprintf(val, (size_t)(vcap), "%s", ins[inst].ctype[0]) >= vcap)     {
+    if (ct_source_TextNs_copy_into(val, vcap, ins[inst].ctype[0]) >= vcap)     {
         return 0;
     }
-    if (snprintf(err, (size_t)(ecap), "%s", ins[inst].carg[1]) >= ecap)     {
+    if (ct_source_TextNs_copy_into(err, ecap, ins[inst].carg[1]) >= ecap)     {
         return 0;
     }
     return 1;

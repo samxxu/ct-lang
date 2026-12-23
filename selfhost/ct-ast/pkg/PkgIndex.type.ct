@@ -48,8 +48,8 @@ pub static int index_err_add(char **errs, int *nerr, int *cerr,
     }
     p = *errs + (size_t)(*nerr) * (size_t)INDEX_ERR_STRIDE;
     memcpy(p, &line, sizeof line);
-    snprintf(p + INDEX_ERR_KIND_OFF, 32, "%s", kind);
-    snprintf(p + INDEX_ERR_MSG_OFF, 512, "%s", msg);
+    source::TextNs::copy_into(p + INDEX_ERR_KIND_OFF, 32, kind);
+    source::TextNs::copy_into(p + INDEX_ERR_MSG_OFF, 512, msg);
     *nerr = *nerr + 1;
     return 0;
 }

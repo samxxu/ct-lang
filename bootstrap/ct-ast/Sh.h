@@ -571,6 +571,7 @@ int ct_source_TextNs_cat(char * * buf, int * cap, const char * s);
 int ct_source_TextNs_copy(const char * s, char * * out);
 int ct_source_TextNs_quote(char * * buf, int * cap, const char * s);
 void ct_source_TextNs_release(char * * buf, int * cap);
+int ct_source_TextNs_copy_into(char * out, int cap, const char * s);
 int ct_source_TextNs_sh_quote(const char * s, char * * out, int * cap);
 char * ct_source_ScratchNs_scratch_dup(const char * s);
 char * ct_source_ScratchNs_scratch_alloc(int size);

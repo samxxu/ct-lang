@@ -333,7 +333,7 @@ impl ExprInstantiate for ExprInstantiateHost {
         const char *t = self->e->slices.instantiate->inst_subst_type_text(ibase, spell);
 
         if (!t) return 0;
-        if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
+        if (source::TextNs::copy_into(out, cap, t) >= cap) return 0;
         return 1;
     }
 

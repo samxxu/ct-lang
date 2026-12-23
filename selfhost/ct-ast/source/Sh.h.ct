@@ -159,6 +159,21 @@ impl TextNs {
         *cap = 0;
     }
 
+    /* D3 SH-195: the bounded copy the `out`/`cap` APIs still ask for, with
+       the snprintf `%s` result convention: the would-be length (`>= cap`
+       means the text was cut), writing the truncated prefix plus its
+       terminator. No formatting, so no `snprintf` in the callers. */
+    pub static int copy_into(char *out, int cap, const char *s)
+    {
+        int n = 0, i;
+
+        if (!s) s = "";
+        while (s[n]) n++;
+        for (i = 0; i < n && i + 1 < cap; i++) out[i] = s[i];
+        if (cap > 0) out[i] = 0;
+        return n;
+    }
+
     pub static int sh_quote(const char *s, char **out, int *cap)
     {
         if (*out == 0) {

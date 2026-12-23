@@ -27,6 +27,7 @@
 #include "StmtLoop.h"
 #include "StmtSwitch.h"
 #include "StmtControl.h"
+#include "Sh.h"
 
 #include "ct_runtime.h"
 

@@ -10,6 +10,7 @@
 #include "Arena.h"
 #include "StrPool.h"
 #include "TypeCheck.h"
+#include "Sh.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/semantics/TypeInfer.type.ct"
@@ -615,13 +616,13 @@ int ct_semantics_TypeInferBox_tc_mb_addr_ok(struct semantics_TypeCheck * h, int 
 int ct_semantics_TypeInferBox_tc_mb_iface_array_ok(struct semantics_TypeCheck * h, int n);
 int ct_semantics_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, int n, const char * trait, int addr);
 static struct semantics_TypeInferHost semantics_g_ti = { .__semantics_typeinferrec_vptr = &ct_semantics_TypeInferHost_semantics_TypeInferRec_vtable };
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:541 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:537 */
 static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_type(void *self, int n, char * out, int cap) {
     struct semantics_TypeInferHost *_self = self;
     int k;
     k = (*ct_ast_Arena_node(_self->ty->arena, n)).kind;
     if (ct_semantics_TypeInferNodeExtra_tc_format_value(_self->ty, n))     {
-        if (snprintf(out, (size_t)(cap), "%s", "struct String") >= cap)         {
+        if (ct_source_TextNs_copy_into(out, cap, "struct String") >= cap)         {
             return (-1);
         }
         return 0;
@@ -690,7 +691,7 @@ static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_type(void *
     }
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:595 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:591 */
 static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_ctype(void *self, int n, char * out, int cap) {
     struct semantics_TypeInferHost *_self = self;
     int k;
@@ -993,7 +994,7 @@ static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_ctype(void 
     }
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:729 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:725 */
 static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_type_text(void *self, int n, const char * * out) {
     struct semantics_TypeInferHost *_self = self;
     char * buf;
@@ -1021,7 +1022,7 @@ static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_type_text(v
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:750 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:746 */
 static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_index(void *self, int n, char * out, int cap) {
     struct semantics_TypeInferHost *_self = self;
     size_t ln;
@@ -1050,7 +1051,7 @@ static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_index(void 
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:773 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:769 */
 static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_addr(void *self, int n, char * out, int cap) {
     struct semantics_TypeInferHost *_self = self;
     if (_self->__semantics_typeinferrec_vptr->tc_expr_type(_self, (*ct_ast_Arena_node(_self->ty->arena, n)).a, out, cap) != 0)     {
@@ -1063,7 +1064,7 @@ static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_addr(void *
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:781 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:777 */
 static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_deref(void *self, int n, char * out, int cap) {
     struct semantics_TypeInferHost *_self = self;
     size_t ln;
@@ -1085,7 +1086,7 @@ static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_deref(void 
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:795 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:791 */
 static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_member_or_arrow(void *self, int n, char * out, int cap) {
     struct semantics_TypeInferHost *_self = self;
     const char * rt = "";
@@ -1139,7 +1140,7 @@ static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_member_or_a
     return (-1);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:846 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:842 */
 static int ct_semantics_TypeInferHost_semantics_TypeInferRec_ctype_member(void *self, int n, char * out, int cap, int is_ptr) {
     struct semantics_TypeInferHost *_self = self;
     const char * rt = "";
@@ -1182,7 +1183,7 @@ const struct semantics_TypeInferRec_vtbl ct_semantics_TypeInferHost_semantics_Ty
     .ctype_member = ct_semantics_TypeInferHost_semantics_TypeInferRec_ctype_member
 };
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:108 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:109 */
 int ct_semantics_TypeInferIface_tc_is_iface_type_text(struct semantics_TypeCheck * h, const char * type, const char * * tout) {
     const char * base;
     size_t n;
@@ -1204,19 +1205,19 @@ int ct_semantics_TypeInferIface_tc_is_iface_type_text(struct semantics_TypeCheck
     return ((*tout) ? 1 : 0);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:129 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:130 */
 int ct_semantics_TypeInferIface_tc_is_iface_type(struct semantics_TypeCheck * h, const char * type, char * tout, int tcap) {
     const char * t;
     if ((!ct_semantics_TypeInferIface_tc_is_iface_type_text(h, type, (&t))))     {
         return 0;
     }
-    if (snprintf(tout, (size_t)(tcap), "%s", t) >= tcap)     {
+    if (ct_source_TextNs_copy_into(tout, tcap, t) >= tcap)     {
         return 0;
     }
     return 1;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:139 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:140 */
 int ct_semantics_TypeInferIface_tc_iface_ref_type_text(struct semantics_TypeCheck * h, const char * type, const char * * tout, int * is_ptr) {
     const char * b;
     size_t n;
@@ -1244,19 +1245,19 @@ int ct_semantics_TypeInferIface_tc_iface_ref_type_text(struct semantics_TypeChec
     return ct_semantics_TypeInferIface_tc_is_iface_type_text(h, b, tout);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:162 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:163 */
 int ct_semantics_TypeInferIface_tc_iface_ref_type(struct semantics_TypeCheck * h, const char * type, char * tout, int tcap, int * is_ptr) {
     const char * t;
     if ((!ct_semantics_TypeInferIface_tc_iface_ref_type_text(h, type, (&t), is_ptr)))     {
         return 0;
     }
-    if (snprintf(tout, (size_t)(tcap), "%s", t) >= tcap)     {
+    if (ct_source_TextNs_copy_into(tout, tcap, t) >= tcap)     {
         return 0;
     }
     return 1;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:172 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:173 */
 int ct_semantics_TypeInferIface_tc_concrete_struct_text(struct semantics_TypeCheck * h, const char * type, const char * * sout, int * is_ptr) {
     const char * base;
     const char * b;
@@ -1296,7 +1297,7 @@ int ct_semantics_TypeInferIface_tc_concrete_struct_text(struct semantics_TypeChe
     return 1;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:201 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:202 */
 int ct_semantics_TypeInferNode_tc_expr_adtctor(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     if (snprintf(out, (size_t)(cap), "struct %s", (*ct_ast_Arena_node(h->arena, n)).text) >= cap)     {
         return (-1);
@@ -1304,7 +1305,7 @@ int ct_semantics_TypeInferNode_tc_expr_adtctor(struct semantics_TypeCheck * h, i
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:210 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:211 */
 int ct_semantics_TypeInferNode_tc_expr_box(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     if (snprintf(out, (size_t)(cap), "struct %s_iface%s", (*ct_ast_Arena_node(h->arena, n)).text, (((*ct_ast_Arena_node(h->arena, n)).aux & 2) ? " *" : "")) >= cap)     {
         return (-1);
@@ -1312,7 +1313,7 @@ int ct_semantics_TypeInferNode_tc_expr_box(struct semantics_TypeCheck * h, int n
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:219 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:220 */
 int ct_semantics_TypeInferNode_tc_expr_call(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     int i;
     struct symbols_FnRegistry * w11_fns_118 = ct_symbols_Symbols_fns(h->sym);
@@ -1320,21 +1321,21 @@ int ct_semantics_TypeInferNode_tc_expr_call(struct semantics_TypeCheck * h, int 
     if (i < 0)     {
         return (-1);
     }
-    if (snprintf(out, (size_t)(cap), "%s", w11_fns_118->__symbols_fnops_vptr->fn_at(w11_fns_118, i)->ret) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, w11_fns_118->__symbols_fnops_vptr->fn_at(w11_fns_118, i)->ret) >= cap)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:231 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:232 */
 int ct_semantics_TypeInferNode_tc_expr_cast(struct semantics_TypeCheck * h, int n, char * out, int cap) {
-    if (snprintf(out, (size_t)(cap), "%s", (*ct_ast_Arena_node(h->arena, n)).text) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, (*ct_ast_Arena_node(h->arena, n)).text) >= cap)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:241 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:242 */
 int ct_semantics_TypeInferNode_tc_expr_fnum(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     size_t ln = strlen((*ct_ast_Arena_node(h->arena, n)).text);
     const char * t = "double";
@@ -1346,24 +1347,24 @@ int ct_semantics_TypeInferNode_tc_expr_fnum(struct semantics_TypeCheck * h, int 
             t = "long double";
         }
     }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, t) >= cap)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:255 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:256 */
 int ct_semantics_TypeInferNodeExtra_tc_expr_into(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     if ((*ct_ast_Arena_node(h->arena, n)).text[0] == 0)     {
         return (-1);
     }
-    if (snprintf(out, (size_t)(cap), "%s", (*ct_ast_Arena_node(h->arena, n)).text) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, (*ct_ast_Arena_node(h->arena, n)).text) >= cap)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:265 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:266 */
 int ct_semantics_TypeInferNodeExtra_tc_expr_match(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     if (((*ct_ast_Arena_node(h->arena, n)).sflags & 8) == 0)     {
         return (-1);
@@ -1371,13 +1372,13 @@ int ct_semantics_TypeInferNodeExtra_tc_expr_match(struct semantics_TypeCheck * h
     if ((!(*ct_ast_Arena_node(h->arena, n)).text2[0]))     {
         return (-1);
     }
-    if (snprintf(out, (size_t)(cap), "%s", (*ct_ast_Arena_node(h->arena, n)).text2) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, (*ct_ast_Arena_node(h->arena, n)).text2) >= cap)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:275 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:276 */
 const char * ct_semantics_TypeInferIface_tc_inst_method_ret_text(struct semantics_TypeCheck * h, const char * ibase, const char * fname) {
     const char * base;
     const char * ret;
@@ -1484,7 +1485,7 @@ const char * ct_semantics_TypeInferIface_tc_inst_method_ret_text(struct semantic
     return ret;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:341 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:342 */
 int ct_semantics_TypeInferNode_tc_expr_mcall(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     if (((((*ct_ast_Arena_node(h->arena, n)).kind == N_MCALL) && (*ct_ast_Arena_node(h->arena, n)).text4[0]) && (!strchr((*ct_ast_Arena_node(h->arena, n)).text4, '<'))))     {
         size_t sh182l = strlen((*ct_ast_Arena_node(h->arena, n)).text4);
@@ -1503,7 +1504,7 @@ int ct_semantics_TypeInferNode_tc_expr_mcall(struct semantics_TypeCheck * h, int
         }
         for (mi = 0; mi < ct_symbols_Symbols_adt(h->sym)->traits[ti].nm; mi++)         {
             if (strcmp(ct_symbols_Symbols_adt(h->sym)->traits[ti].m[mi].name, (*ct_ast_Arena_node(h->arena, n)).text2) == 0)             {
-                if (snprintf(out, (size_t)(cap), "%s", ct_symbols_Symbols_adt(h->sym)->traits[ti].m[mi].ret) >= cap)                 {
+                if (ct_source_TextNs_copy_into(out, cap, ct_symbols_Symbols_adt(h->sym)->traits[ti].m[mi].ret) >= cap)                 {
                     return (-1);
                 }
                 return 0;
@@ -1515,7 +1516,7 @@ int ct_semantics_TypeInferNode_tc_expr_mcall(struct semantics_TypeCheck * h, int
         if ((!(*ct_ast_Arena_node(h->arena, n)).text4[0]))         {
             return (-1);
         }
-        if (snprintf(out, (size_t)(cap), "%s", (*ct_ast_Arena_node(h->arena, n)).text4) >= cap)         {
+        if (ct_source_TextNs_copy_into(out, cap, (*ct_ast_Arena_node(h->arena, n)).text4) >= cap)         {
             return (-1);
         }
         return 0;
@@ -1556,7 +1557,7 @@ int ct_semantics_TypeInferNode_tc_expr_mcall(struct semantics_TypeCheck * h, int
                     if (((!(*ct_ast_Arena_node(h->arena, n)).text3[0]) && (*h->maps)[i].b[j].shadowed))                     {
                         break;
                     }
-                    if (snprintf(out, (size_t)(cap), "%s", ct_symbols_Symbols_adt(h->sym)->traits[(*h->maps)[i].b[j].ti].m[(*h->maps)[i].b[j].mi].ret) >= cap)                     {
+                    if (ct_source_TextNs_copy_into(out, cap, ct_symbols_Symbols_adt(h->sym)->traits[(*h->maps)[i].b[j].ti].m[(*h->maps)[i].b[j].mi].ret) >= cap)                     {
                         return (-1);
                     }
                     return 0;
@@ -1574,7 +1575,7 @@ int ct_semantics_TypeInferNode_tc_expr_mcall(struct semantics_TypeCheck * h, int
         }
         for (mi = 0; mi < ct_symbols_Symbols_adt(h->sym)->traits[ti].nm; mi++)         {
             if (strcmp(ct_symbols_Symbols_adt(h->sym)->traits[ti].m[mi].name, (*ct_ast_Arena_node(h->arena, n)).text2) == 0)             {
-                if (snprintf(out, (size_t)(cap), "%s", ct_symbols_Symbols_adt(h->sym)->traits[ti].m[mi].ret) >= cap)                 {
+                if (ct_source_TextNs_copy_into(out, cap, ct_symbols_Symbols_adt(h->sym)->traits[ti].m[mi].ret) >= cap)                 {
                     return (-1);
                 }
                 return 0;
@@ -1588,7 +1589,7 @@ int ct_semantics_TypeInferNode_tc_expr_mcall(struct semantics_TypeCheck * h, int
             if ((!mret))             {
                 return (-1);
             }
-            if (snprintf(out, (size_t)(cap), "%s", mret) >= cap)             {
+            if (ct_source_TextNs_copy_into(out, cap, mret) >= cap)             {
                 return (-1);
             }
             return 0;
@@ -1597,15 +1598,15 @@ int ct_semantics_TypeInferNode_tc_expr_mcall(struct semantics_TypeCheck * h, int
     return (-1);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:452 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:448 */
 int ct_semantics_TypeInferNode_tc_expr_newobj(struct semantics_TypeCheck * h, int n, char * out, int cap) {
-    if (snprintf(out, (size_t)(cap), "%s", (*ct_ast_Arena_node(h->arena, n)).text3) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, (*ct_ast_Arena_node(h->arena, n)).text3) >= cap)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:460 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:456 */
 int ct_semantics_TypeInferNode_tc_expr_num(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     const char * sfx = (*ct_ast_Arena_node(h->arena, n)).text;
     const char * t = "int";
@@ -1632,23 +1633,23 @@ int ct_semantics_TypeInferNode_tc_expr_num(struct semantics_TypeCheck * h, int n
             }
         }
     }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, t) >= cap)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:477 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:473 */
 int ct_semantics_TypeInferNode_tc_expr_sizeof(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     (void)(h);
     (void)(n);
-    if (snprintf(out, (size_t)(cap), "%s", "int") >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, "int") >= cap)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:489 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:485 */
 int ct_semantics_TypeInferNode_tc_expr_str(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     const char * t;
     if ((*ct_ast_Arena_node(h->arena, n)).aux == 1)     {
@@ -1662,13 +1663,13 @@ int ct_semantics_TypeInferNode_tc_expr_str(struct semantics_TypeCheck * h, int n
             t = ((ct_ast_StrPoolNs_strpool_at((int)((*ct_ast_Arena_node(h->arena, n)).num))[0] == '\'') ? "int" : "char *");
         }
     }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, t) >= cap)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:505 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:501 */
 int ct_semantics_TypeInferNode_tc_expr_var(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     int i;
     const char * why;
@@ -1686,7 +1687,7 @@ int ct_semantics_TypeInferNode_tc_expr_var(struct semantics_TypeCheck * h, int n
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:523 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:519 */
 int ct_semantics_TypeInferNodeExtra_tc_format_value(struct semantics_TypeCheck * h, int n) {
     if (((n < 0) || ((*ct_ast_Arena_node(h->arena, n)).kind != N_BLOCK)))     {
         return 0;
@@ -1697,7 +1698,7 @@ int ct_semantics_TypeInferNodeExtra_tc_format_value(struct semantics_TypeCheck *
     return (strcmp((*ct_ast_Arena_node(h->arena, n)).text4, "_ct_template_format") == 0);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:532 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:528 */
 int ct_semantics_TypeInferNode_tc_template_carrier(struct semantics_TypeCheck * h, int n) {
     if (((n < 0) || ((*ct_ast_Arena_node(h->arena, n)).kind != N_BLOCK)))     {
         return 0;
@@ -1708,61 +1709,61 @@ int ct_semantics_TypeInferNode_tc_template_carrier(struct semantics_TypeCheck * 
     return (strcmp((*ct_ast_Arena_node(h->arena, n)).text4, "_ct_template_print") == 0);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:873 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:869 */
 struct semantics_TypeInferHost * ct_semantics_TypeInferHost_of(struct semantics_TypeCheck * tc) {
     semantics_g_ti.ty = tc;
     return (&semantics_g_ti);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:881 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:877 */
 int ct_semantics_TypeInferQuery_tc_expr_type(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     struct semantics_TypeInferHost * ti = ct_semantics_TypeInferHost_of(h);
     return ti->__semantics_typeinferrec_vptr->tc_expr_type(ti, n, out, cap);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:887 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:883 */
 int ct_semantics_TypeInferQuery_tc_expr_ctype(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     struct semantics_TypeInferHost * ti = ct_semantics_TypeInferHost_of(h);
     return ti->__semantics_typeinferrec_vptr->tc_expr_ctype(ti, n, out, cap);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:893 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:889 */
 int ct_semantics_TypeInferQuery_tc_expr_type_text(struct semantics_TypeCheck * h, int n, const char * * out) {
     struct semantics_TypeInferHost * ti = ct_semantics_TypeInferHost_of(h);
     return ti->__semantics_typeinferrec_vptr->tc_expr_type_text(ti, n, out);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:899 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:895 */
 int ct_semantics_TypeInferQuery_tc_expr_index(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     struct semantics_TypeInferHost * ti = ct_semantics_TypeInferHost_of(h);
     return ti->__semantics_typeinferrec_vptr->tc_expr_index(ti, n, out, cap);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:905 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:901 */
 int ct_semantics_TypeInferQuery_tc_expr_addr(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     struct semantics_TypeInferHost * ti = ct_semantics_TypeInferHost_of(h);
     return ti->__semantics_typeinferrec_vptr->tc_expr_addr(ti, n, out, cap);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:911 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:907 */
 int ct_semantics_TypeInferQuery_tc_expr_deref(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     struct semantics_TypeInferHost * ti = ct_semantics_TypeInferHost_of(h);
     return ti->__semantics_typeinferrec_vptr->tc_expr_deref(ti, n, out, cap);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:917 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:913 */
 int ct_semantics_TypeInferQuery_tc_expr_member_or_arrow(struct semantics_TypeCheck * h, int n, char * out, int cap) {
     struct semantics_TypeInferHost * ti = ct_semantics_TypeInferHost_of(h);
     return ti->__semantics_typeinferrec_vptr->tc_expr_member_or_arrow(ti, n, out, cap);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:923 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:919 */
 int ct_semantics_TypeInferQuery_ctype_member(struct semantics_TypeCheck * h, int n, char * out, int cap, int is_ptr) {
     struct semantics_TypeInferHost * ti = ct_semantics_TypeInferHost_of(h);
     return ti->__semantics_typeinferrec_vptr->ctype_member(ti, n, out, cap, is_ptr);
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:932 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:928 */
 int ct_semantics_TypeInferNodeExtra_tc_expr_ctype_text(struct semantics_TypeCheck * h, int n, const char * * out) {
     char * buf;
     const char * pooled;
@@ -1789,7 +1790,7 @@ int ct_semantics_TypeInferNodeExtra_tc_expr_ctype_text(struct semantics_TypeChec
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:955 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:951 */
 int ct_semantics_TypeInferBox_tc_mb_addr_ok(struct semantics_TypeCheck * h, int n) {
     int nk = (*ct_ast_Arena_node(h->arena, n)).kind;
     struct ast_NodeKind _ct_match112 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
@@ -2047,7 +2048,7 @@ int ct_semantics_TypeInferBox_tc_mb_addr_ok(struct semantics_TypeCheck * h, int 
     }
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:1048 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:1044 */
 int ct_semantics_TypeInferBox_tc_mb_iface_array_ok(struct semantics_TypeCheck * h, int n) {
     int nk = (*ct_ast_Arena_node(h->arena, n)).kind;
     struct ast_NodeKind _ct_match113 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
@@ -2305,7 +2306,7 @@ int ct_semantics_TypeInferBox_tc_mb_iface_array_ok(struct semantics_TypeCheck * 
     }
 }
 
-/* selfhost/ct-ast/semantics/TypeInfer.type.ct:1141 */
+/* selfhost/ct-ast/semantics/TypeInfer.type.ct:1137 */
 int ct_semantics_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, int n, const char * trait, int addr) {
     const char * t;
     const char * tname;

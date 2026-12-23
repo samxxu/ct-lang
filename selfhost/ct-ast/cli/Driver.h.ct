@@ -902,7 +902,7 @@ impl DriverOps for Driver {
                     return 1;
                 }
                 i++;
-                if (snprintf(self->m->opts.alloc_map, sizeof self->m->opts.alloc_map, "%s", argv[i])
+                if (source::TextNs::copy_into(self->m->opts.alloc_map, (int)sizeof self->m->opts.alloc_map, argv[i])
                         >= (int)sizeof self->m->opts.alloc_map) {
                     fprintf(stderr, "ctc: --alloc value is too long\n");
                     return 1;

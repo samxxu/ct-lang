@@ -2380,7 +2380,7 @@ impl ExprScanOps for ExprScan {
                      w11_cnames_211->unit_name(), 4096);
             return h_expr->wire.sup->ps_fail( msg);
         }
-        snprintf(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_names[ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio], 64, "%s", callee);
+        source::TextNs::copy_into(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_names[ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio], 64, callee);
         ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_owner[ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio] = h_expr->modes.cur_unit;
         ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_known[ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio] = known;
         ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_line[ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio] = line;

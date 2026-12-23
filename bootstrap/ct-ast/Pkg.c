@@ -1027,7 +1027,7 @@ static __attribute__((unused)) int ct_pkg_PkgCommandNs_pir_load_rows(const char 
             }
             continue;
         }
-        if (snprintf(r->tag, sizeof(r->tag), "%s", tok[2]) >= (int)(sizeof(r->tag)))         {
+        if (ct_source_TextNs_copy_into(r->tag, (int)(sizeof(r->tag)), tok[2]) >= (int)(sizeof(r->tag)))         {
             if (ct_pkg_IndexModelNs_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "tag is too long") != 0)             {
                 goto refresh_oom;
             }
@@ -1457,16 +1457,16 @@ int ct_pkg_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, int all
                 return 1;
             }
         }
-        snprintf(row->ver, 32, "%s", tok[1]);
+        ct_source_TextNs_copy_into(row->ver, 32, tok[1]);
         row->typ[0] = 0;
         row->loc = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), "");
         row->nsr = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), "");
         row->dig[0] = 0;
         if (ntok >= 7)         {
-            snprintf(row->typ, 16, "%s", tok[2]);
+            ct_source_TextNs_copy_into(row->typ, 16, tok[2]);
             row->loc = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[3]);
             row->nsr = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[5]);
-            snprintf(row->dig, 80, "%s", tok[6]);
+            ct_source_TextNs_copy_into(row->dig, 80, tok[6]);
         }
         if ((((!row->full) || (!row->loc)) || (!row->nsr)))         {
             fprintf(stderr, "ctc: out of memory\n");

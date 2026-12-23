@@ -9,6 +9,7 @@
 #include "Arena.h"
 #include "TypeCheck.h"
 #include "TypeInfer.h"
+#include "Sh.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/semantics/TypeInitRewrite.type.ct"
@@ -563,7 +564,7 @@ int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck 
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap);
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap);
 static struct semantics_TypeInitRewriteNs semantics_g_ct_TypeInitRewriteNs = { .__semantics_ct_typeinitrewriteops_vptr = &ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable };
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:73 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:74 */
 static int ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_tc_needs_init_rec(void *self, struct semantics_TypeCheck * self_, const char * type) {
     struct semantics_TypeInitRewriteNs *_self = self;
     const char * base;
@@ -615,18 +616,18 @@ const struct semantics_ct_TypeInitRewriteOps_vtbl ct_semantics_TypeInitRewriteNs
     .tc_needs_init_rec = ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_tc_needs_init_rec
 };
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:49 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:50 */
 struct semantics_TypeInitRewriteNs * ct_semantics_TypeInitRewriteNs_get(void) {
     return (&semantics_g_ct_TypeInitRewriteNs);
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:55 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:56 */
 int ct_semantics_TypeInitRewriteNs_tc_needs_init(struct semantics_TypeCheck * self_, const char * type) {
     struct semantics_TypeInitRewriteNs * ns = ct_semantics_TypeInitRewriteNs_get();
     return ns->__semantics_ct_typeinitrewriteops_vptr->tc_needs_init_rec(ns, self_, type);
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:103 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:104 */
 int ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeCheck * self_, const char * type) {
     const char * base;
     int si;
@@ -657,7 +658,7 @@ int ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeC
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:127 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:128 */
 int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap) {
     const char * p;
     const char * rhs;
@@ -802,7 +803,7 @@ int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck 
         ok = 0;
     }
     if ((!ok))     {
-        if (snprintf(out, (size_t)(cap), "%s", item) >= cap)         {
+        if (ct_source_TextNs_copy_into(out, cap, item) >= cap)         {
             return (-1);
         }
         return 0;
@@ -813,7 +814,7 @@ int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck 
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:233 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:234 */
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap) {
     const char * id;
     const char * last;
@@ -899,7 +900,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
             if ((w + n) >= cap)             {
                 return (-1);
             }
-            snprintf((out + w), (size_t)((cap - w)), "%s", id);
+            ct_source_TextNs_copy_into((out + w), (cap - w), id);
             w += n;
             last = id;
             continue;
@@ -917,7 +918,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
             if ((w + clen) >= cap)             {
                 return (-1);
             }
-            snprintf((out + w), (size_t)((cap - w)), "%s", w11_scope_412->__symbols_scopecoreops_vptr->var_at(w11_scope_412, vi)->cname);
+            ct_source_TextNs_copy_into((out + w), (cap - w), w11_scope_412->__symbols_scopecoreops_vptr->var_at(w11_scope_412, vi)->cname);
             w += clen;
             last = id;
             continue;
@@ -949,14 +950,14 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
             if ((w + clen) >= cap)             {
                 return (-1);
             }
-            snprintf((out + w), (size_t)((cap - w)), "%s", fn_cn);
+            ct_source_TextNs_copy_into((out + w), (cap - w), fn_cn);
             w += clen;
         }
         else         {
             if ((w + n) >= cap)             {
                 return (-1);
             }
-            snprintf((out + w), (size_t)((cap - w)), "%s", id);
+            ct_source_TextNs_copy_into((out + w), (cap - w), id);
             w += n;
         }
         last = id;
@@ -968,7 +969,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:366 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:367 */
 static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_reserve(char * * buf, int * cap, int need) {
     int ncap;
     char * grown;
@@ -994,7 +995,7 @@ static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_rese
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:384 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:385 */
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap) {
     int len;
     int i;
@@ -1025,7 +1026,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeChe
         if (ct_semantics_TypeInitRewriteNs_init_text_reserve((&buf), (&cap), need) != 0)         {
             return ct_semantics_TypeCheck_tc_fail(self_, "out of memory");
         }
-        snprintf(buf, (size_t)(cap), "%s", raw);
+        ct_source_TextNs_copy_into(buf, cap, raw);
         (*out) = buf;
         (*ocap) = cap;
         return 0;
@@ -1167,7 +1168,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeChe
         free(buf);
         return ct_semantics_TypeCheck_tc_fail(self_, "out of memory");
     }
-    snprintf(buf, (size_t)(cap), "%s", named);
+    ct_source_TextNs_copy_into(buf, cap, named);
     free(item);
     free(fixed);
     free(named);

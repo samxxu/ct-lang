@@ -19,6 +19,7 @@
 #include "PkgLock.h"
 #include "PkgGit.h"
 #include "PkgMigrateOps.h"
+#include "Sh.h"
 
 #include "ct_runtime.h"
 

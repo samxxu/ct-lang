@@ -653,7 +653,7 @@ impl ExprSubscript for ExprSubscriptHost {
     {
         const char *t = self->e->slices.subscript->custom_index_label_text(bty);
 
-        if (t) snprintf(out, (size_t)cap, "%s", t);
+        if (t) source::TextNs::copy_into(out, cap, t);
         else if (cap > 0) out[0] = 0;
         return 0;
     }

@@ -17,6 +17,7 @@
 #include "Arena.h"
 #include "StrPool.h"
 #include "TypeCheck.h"
+#include "Sh.h"
 
 #include "ct_runtime.h"
 

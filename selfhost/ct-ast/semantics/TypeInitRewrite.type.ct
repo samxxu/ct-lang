@@ -23,6 +23,7 @@ import ast::Arena;
 import ast::Arena::NodeKind as NodeKind;
 import semantics::TypeCheck;
 import semantics::TypeInfer;
+import source::Sh;
 
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py
@@ -215,7 +216,7 @@ pub static int tc_init_item_text(struct TypeCheck *self_, const char *stype, con
         if (ok && !found) ok = 0;
 
         if (!ok) {
-            if (snprintf(out, (size_t)cap, "%s", item) >= cap) return -1;
+            if (source::TextNs::copy_into(out, cap, item) >= cap) return -1;
             return 0;
         }
         /* the self pointer is the operand itself when it already is a pointer */
@@ -295,7 +296,7 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
             if (last[0] == '.' || last[0] == '>' || strcmp(last, "struct") == 0
                 || strcmp(last, "enum") == 0 || strcmp(last, "union") == 0) {
                 if (w + n >= cap) return -1;
-                snprintf(out + w, (size_t)(cap - w), "%s", id);
+                source::TextNs::copy_into(out + w, (cap - w), id);
                 w += n;
                 last = id;
                 continue;
@@ -316,7 +317,7 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
             struct Scope *w11_scope_412 = self_->sym->scope();
                 clen = (int)strlen(w11_scope_412->var_at(vi)->cname);
                 if (w + clen >= cap) return -1;
-                snprintf(out + w, (size_t)(cap - w), "%s", w11_scope_412->var_at(vi)->cname);
+                source::TextNs::copy_into(out + w, (cap - w), w11_scope_412->var_at(vi)->cname);
                 w += clen;
                 last = id;
                 continue;
@@ -345,11 +346,11 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
             if (fn_hits > 0 && strcmp(fn_cn, id) != 0) {
                 clen = (int)strlen(fn_cn);
                 if (w + clen >= cap) return -1;
-                snprintf(out + w, (size_t)(cap - w), "%s", fn_cn);
+                source::TextNs::copy_into(out + w, (cap - w), fn_cn);
                 w += clen;
             } else {
                 if (w + n >= cap) return -1;
-                snprintf(out + w, (size_t)(cap - w), "%s", id);
+                source::TextNs::copy_into(out + w, (cap - w), id);
                 w += n;
             }
             last = id;
@@ -398,7 +399,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
                 return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
             if (TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0)
                 return TypeCheck::tc_fail(self_, "out of memory");
-            snprintf(buf, (size_t)cap, "%s", raw);
+            source::TextNs::copy_into(buf, cap, raw);
             *out = buf;
             *ocap = cap;
             return 0;
@@ -532,7 +533,7 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
             free(buf);
             return TypeCheck::tc_fail(self_, "out of memory");
         }
-        snprintf(buf, (size_t)cap, "%s", named);
+        source::TextNs::copy_into(buf, cap, named);
         free(item);
         free(fixed);
         free(named);

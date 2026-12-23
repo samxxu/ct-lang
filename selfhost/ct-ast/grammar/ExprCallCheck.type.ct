@@ -272,7 +272,7 @@ impl ExprBinding for ExprCallCheck {
     {
         const char *m = "";
         int r = self->e->argtype_mismatch_text( args, fi, ti, mi, &m);
-        if (msg) snprintf(msg, (size_t)cap, "%s", m);
+        if (msg) source::TextNs::copy_into(msg, cap, m);
         return r;
     }
     int argtype_check(struct Pos srcpos, const char *callee, int args, int fi, int ti, int mi)

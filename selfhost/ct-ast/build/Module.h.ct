@@ -43,6 +43,7 @@ import semantics::ParseBoundary;
 import build::CheckBoundary;
 import build::EmitBoundary;
 import build::LowerBoundary;
+import source::Sh;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_TEXT   160
@@ -723,8 +724,7 @@ impl ModuleOps for Module {
             if (dup) continue;
             if (g_mslices.units->ensure_unit_dep_capacity( u, self->program.unit_table.units[u].ndep + 1) != 0)
                 return -1;
-            snprintf(self->program.unit_table.units[u].dep + (size_t)self->program.unit_table.units[u].ndep * MAX_TEXT,
-                     MAX_TEXT, "%s", self->program.unit_table.units[d].base);
+            source::TextNs::copy_into(self->program.unit_table.units[u].dep + (size_t)self->program.unit_table.units[u].ndep * MAX_TEXT, MAX_TEXT, self->program.unit_table.units[d].base);
             self->program.unit_table.units[u].depu[self->program.unit_table.units[u].ndep] = d;
             self->program.unit_table.units[u].ndep++;
         }
@@ -3347,7 +3347,7 @@ impl ModuleOptionsOps for ModuleOptions {
                 { r->rc = 1; return -1; }
             }
             r->i++;
-            if (snprintf(mm->opts.alloc_map, sizeof mm->opts.alloc_map, "%s", argv[r->i])
+            if (source::TextNs::copy_into(mm->opts.alloc_map, (int)sizeof mm->opts.alloc_map, argv[r->i])
                     >= (int)sizeof mm->opts.alloc_map) {
                 fprintf(stderr, "ctc: --alloc value is too long\n");
                 { r->rc = 1; return -1; }
