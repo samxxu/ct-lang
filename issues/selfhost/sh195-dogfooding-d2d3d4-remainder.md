@@ -340,3 +340,14 @@
   - 退出码：1
 - 范围：`emit/LirPrint.type.ct` 的 `expr_5` / `expr_6` / `expr_7` 三处
   `switch (e->kind)`（各臂全 return）改 `match`（`LExprKind`）；判据 emit 域 `switch <= 21`。
+
+### D4 切片⑮·emit `LirPrint` 三处 `e->kind`（绿证）
+
+- 改动：`emit/LirPrint.type.ct` 的 `expr_5` / `expr_6` / `expr_7` 三处
+  `switch (e->kind)` 改 `match ((LExprKind){ .tag = e->kind })`；行为不变
+- `sh test/gates/d4_emit_switch3.sh` → `d4_emit_switch3: OK (emit switch=21)`
+- `tools/dogfood_metrics.py --print`：emit 行 `switch` 24 → 21；基线随批更新
+- seed 重签：`bootstrap/ct-ast/LirPrint.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193497 → 193499）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- 剩余 D4：emit 21 处

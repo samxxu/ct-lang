@@ -1108,8 +1108,9 @@ impl LirExprOps for LirExpr {
     struct LowerSession *w = self->w;
 
     (void)ctx;
-    switch (e->kind) {
-        case LE_MATCHEXPR: {
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_MATCHEXPR() => {
+            {
             if (self->match_ternary(e) > 0) return 0;
             int kn = (int)e->num;
             int k = lir::LmodFunc::lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
@@ -1183,17 +1184,19 @@ impl LirExprOps for LirExpr {
             }
             fprintf(w->cursor.out, "_ct_mres%d; })", k);
             return 0;
+            }
         }
+        _ => { return -1; }
     }
-    return -1;
     }
     int expr_6(struct Lexpr *e, int ctx)
     {
     struct LowerSession *w = self->w;
 
     (void)ctx;
-    switch (e->kind) {
-        case LE_TRY: {
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_TRY() => {
+            {
             char qbuf[64];
             const char *q = qbuf;
             snprintf(qbuf, sizeof(qbuf), "%s",
@@ -1232,6 +1235,8 @@ impl LirExprOps for LirExpr {
             fprintf(w->cursor.out, "_ct_v%d;\n})", qn);
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -1240,8 +1245,9 @@ impl LirExprOps for LirExpr {
     struct LowerSession *w = self->w;
 
     (void)ctx;
-    switch (e->kind) {
-        case LE_OPT: {
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_OPT() => {
+            {
             int temp = (int)e->num;
             char obuf[64];
             snprintf(obuf, sizeof(obuf), "%s",
@@ -1276,6 +1282,8 @@ impl LirExprOps for LirExpr {
             fputs(" : 0)", w->cursor.out);
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
