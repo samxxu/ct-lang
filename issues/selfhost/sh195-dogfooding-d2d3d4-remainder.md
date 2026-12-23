@@ -423,3 +423,17 @@
   - 退出码：1
 - 范围：`emit/LirPrint.type.ct` 的 `expr` / `expr_0` / `stmt` 三个主 `switch` 改
   `match`（`LExprKind` / `LStmtKind`）；判据 emit 域 `switch == 0`（domain complete）。
+
+### D4 切片⑲·emit `LirPrint` 三个主调度器（绿证）
+
+- 改动：`emit/LirPrint.type.ct` 的 `expr` / `expr_0` / `stmt` 三个主 `switch` 改
+  `match`（`LExprKind` / `LStmtKind`），原有 `default:` 保留为 `_` 臂（尾部的
+  `return -1;` 不再重复加臂）；行为不变
+- `sh test/gates/d4_emit_switch7.sh` → `d4_emit_switch7: OK (emit switch=0)`
+- `tools/dogfood_metrics.py --print`：**全部 16 个域的 `switch` 列均为 0**；
+  emit 行 3 → 0；基线随批更新
+- seed 重签：`bootstrap/ct-ast/LirPrint.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193507 → 193409）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- **D4 判别式（switch 列）全仓归零，domain 5/5 完成**（semantics / tir / lir /
+  grammar / emit）

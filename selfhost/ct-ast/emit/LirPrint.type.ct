@@ -796,68 +796,54 @@ impl LirExprOps for LirExpr {
 
     if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
     e = &w->cursor.l->exprs[eid - 1];
-    switch (e->kind) {
-        case LE_NUM:
-        case LE_FNUM:
-        case LE_STR:
-        case LE_NAME:
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_NUM() | LExprKind.LE_FNUM() | LExprKind.LE_STR() | LExprKind.LE_NAME() => {
             return self->expr_0(e, ctx);
-        case LE_SLICE:
+        }
+        LExprKind.LE_SLICE() => {
             return self->expr_1(e, ctx);
-        case LE_COMPOUND:
-        case LE_STRLIT:
+        }
+        LExprKind.LE_COMPOUND() | LExprKind.LE_STRLIT() => {
             return self->expr_2(e, ctx);
-        case LE_TEMP:
-        case LE_CLOSURE_ARG:
-        case LE_CLOSURE_PAIR:
-        case LE_CLOSURE_CALL:
+        }
+        LExprKind.LE_TEMP() | LExprKind.LE_CLOSURE_ARG() | LExprKind.LE_CLOSURE_PAIR() | LExprKind.LE_CLOSURE_CALL() => {
             return self->expr_3(e, ctx);
-        case LE_ADTCTOR:
+        }
+        LExprKind.LE_ADTCTOR() => {
             return self->expr_4(e, ctx);
-        case LE_MATCHEXPR:
+        }
+        LExprKind.LE_MATCHEXPR() => {
             return self->expr_5(e, ctx);
-        case LE_TRY:
+        }
+        LExprKind.LE_TRY() => {
             return self->expr_6(e, ctx);
-        case LE_OPT:
+        }
+        LExprKind.LE_OPT() => {
             return self->expr_7(e, ctx);
-        case LE_FIELD:
-        case LE_ARROW:
-        case LE_INDEX:
-        case LE_DEREF:
-        case LE_ADDR:
-        case LE_CAST:
-        case LE_UNARY:
-        case LE_POST:
-        case LE_PRE:
-        case LE_BINARY:
-        case LE_ASSIGN:
-        case LE_TERN:
+        }
+        LExprKind.LE_FIELD() | LExprKind.LE_ARROW() | LExprKind.LE_INDEX() | LExprKind.LE_DEREF() | LExprKind.LE_ADDR() | LExprKind.LE_CAST() | LExprKind.LE_UNARY() | LExprKind.LE_POST() | LExprKind.LE_PRE() | LExprKind.LE_BINARY() | LExprKind.LE_ASSIGN() | LExprKind.LE_TERN() => {
             return self->p->leaf.expr_8(e, ctx);
-        case LE_MCALL:
-        case LE_RANGEK:
+        }
+        LExprKind.LE_MCALL() | LExprKind.LE_RANGEK() => {
             return self->p->leaf.expr_9(e, ctx);
-        case LE_INIT_RANGE:
-        case LE_INIT_BRACE:
-        case LE_INIT_MBRACE:
+        }
+        LExprKind.LE_INIT_RANGE() | LExprKind.LE_INIT_BRACE() | LExprKind.LE_INIT_MBRACE() => {
             return self->p->leaf.expr_10(e, ctx);
-        case LE_BOX:
-        case LE_NEWOBJ:
+        }
+        LExprKind.LE_BOX() | LExprKind.LE_NEWOBJ() => {
             return self->p->leaf.expr_11(e, ctx);
-        case LE_VMCALL:
-        case LE_FNCALL:
-        case LE_CALLEXPR:
-        case LE_RAW:
-        case LE_SIZEOF:
+        }
+        LExprKind.LE_VMCALL() | LExprKind.LE_FNCALL() | LExprKind.LE_CALLEXPR() | LExprKind.LE_RAW() | LExprKind.LE_SIZEOF() => {
             return self->p->leaf.expr_12(e, ctx);
-        case LE_REF:
-        case LE_OFFSETOF:
-        case LE_CALL:
-        case LE_INTRINSIC:
+        }
+        LExprKind.LE_REF() | LExprKind.LE_OFFSETOF() | LExprKind.LE_CALL() | LExprKind.LE_INTRINSIC() => {
             return self->p->leaf.expr_13(e, ctx);
-        default:
+        }
+        _ => {
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: cannot print LE kind=%d\n", e->kind);
             return -1;
+        }
     }
     return -1;
     }
@@ -866,15 +852,16 @@ impl LirExprOps for LirExpr {
     struct LowerSession *w = self->w;
 
     (void)ctx;
-    switch (e->kind) {
-        case LE_NUM:
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_NUM() => {
             fprintf(w->cursor.out, "%ld%s", e->num, e->text ? e->text : "");
             return 0;
-        case LE_FNUM:
-        case LE_STR:
-        case LE_NAME:
+        }
+        LExprKind.LE_FNUM() | LExprKind.LE_STR() | LExprKind.LE_NAME() => {
             fputs(e->text ? e->text : "", w->cursor.out);
             return 0;
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -1861,51 +1848,45 @@ impl LirStmtOps for LirStmt {
 
     if (sid <= 0 || sid > w->cursor.l->nstmts) return -1;
     s = &w->cursor.l->stmts[sid - 1];
-    switch (s->kind) {
-        case LS_EMPTY:
-        case LS_DECL:
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_EMPTY() | LStmtKind.LS_DECL() => {
             return self->p->arm.stmt_0(s, ind);
-        case LS_DECLS:
+        }
+        LStmtKind.LS_DECLS() => {
             return self->p->arm.stmt_1(s, ind);
-        case LS_ASSIGN:
-        case LS_EXPR:
-        case LS_CLOSURE_DECL:
+        }
+        LStmtKind.LS_ASSIGN() | LStmtKind.LS_EXPR() | LStmtKind.LS_CLOSURE_DECL() => {
             return self->p->arm.stmt_2(s, ind);
-        case LS_SWITCH:
-        case LS_CASE:
-        case LS_DO:
+        }
+        LStmtKind.LS_SWITCH() | LStmtKind.LS_CASE() | LStmtKind.LS_DO() => {
             return self->p->arm.stmt_3(s, ind);
-        case LS_MATCH:
+        }
+        LStmtKind.LS_MATCH() => {
             return self->p->arm.stmt_4(s, ind);
-        case LS_MATCHBIND:
-        case LS_MATCHWRAP:
+        }
+        LStmtKind.LS_MATCHBIND() | LStmtKind.LS_MATCHWRAP() => {
             return self->p->arm.stmt_5(s, ind);
-        case LS_MATCHYIELD:
-        case LS_RETBLOCK:
-        case LS_RELEASE:
-        case LS_RETAINPARAM:
-        case LS_TEMPDECL:
+        }
+        LStmtKind.LS_MATCHYIELD() | LStmtKind.LS_RETBLOCK() | LStmtKind.LS_RELEASE() | LStmtKind.LS_RETAINPARAM() | LStmtKind.LS_TEMPDECL() => {
             return self->p->arm.stmt_6(s, ind);
-        case LS_DROP:
-        case LS_DEFER_RUN:
-        case LS_ERRDEFER_RUN:
+        }
+        LStmtKind.LS_DROP() | LStmtKind.LS_DEFER_RUN() | LStmtKind.LS_ERRDEFER_RUN() => {
             return self->p->arm.stmt_7(s, ind);
-        case LS_BLOCK:
-        case LS_IF:
-        case LS_WHILE:
-        case LS_FOR:
+        }
+        LStmtKind.LS_BLOCK() | LStmtKind.LS_IF() | LStmtKind.LS_WHILE() | LStmtKind.LS_FOR() => {
             return self->p->arm.stmt_8(s, ind);
-        case LS_FOREACH:
+        }
+        LStmtKind.LS_FOREACH() => {
             return self->p->arm.stmt_9(s, ind);
-        case LS_LOOP:
-        case LS_JUMP:
-        case LS_GOTO:
-        case LS_LABEL:
+        }
+        LStmtKind.LS_LOOP() | LStmtKind.LS_JUMP() | LStmtKind.LS_GOTO() | LStmtKind.LS_LABEL() => {
             return self->p->arm.stmt_10(s, ind);
-        default:
+        }
+        _ => {
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: cannot print LS kind=%d\n", s->kind);
             return -1;
+        }
     }
     return -1;
     }
