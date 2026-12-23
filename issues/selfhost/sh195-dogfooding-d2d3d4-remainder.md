@@ -521,3 +521,13 @@
   dead mirror，已删（52 caps / 119 mirrors / 0 drift）
 - 剩余 D3：`snprintf` 251 处（grammar 135 / semantics 30 / pkg 30 / symbols 25 /
   emit 8 / lir 12 / build 10 / cli 1）
+
+### D3 切片④·lir `LowerTypes` 五处名构造 `snprintf`（红证）
+
+- 红证（T-7）：`baseline: 1dd9848fa`，夹具 `test/gates/d3_lir_snprintf.sh`
+  - 命令：`sh test/gates/d3_lir_snprintf.sh`
+  - 原始输出：`FAIL d3_lir_snprintf: lir snprintf=12 (expected <= 7)`
+  - 退出码：1
+- 范围：`lir/LowerTypes.type.ct` 的 `lw_spelling_is_trait` / `lw_result_tag`
+  （去定长拷贝，改长度比较 / `intern_len`）、`lw_vptr_items` 的 `lead` 折叠进
+  格式串、`p2` / `r2` 前缀改 `ct_scratch_fmt`；判据 lir 域 `snprintf <= 7`。
