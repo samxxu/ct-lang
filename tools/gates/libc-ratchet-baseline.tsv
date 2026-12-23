@@ -86,7 +86,7 @@ selfhost/ct-ast/lir/LowerEntry.type.ct	0	0	0	0	0	0	0	0	7
 selfhost/ct-ast/lir/LowerExpr.type.ct	18	6	2	0	0	1	1	2	1
 selfhost/ct-ast/lir/LowerSession.type.ct	2	0	0	0	0	0	0	9	0
 selfhost/ct-ast/lir/LowerStmt.type.ct	5	5	2	0	2	0	0	0	0
-selfhost/ct-ast/lir/LowerTypes.type.ct	12	20	18	0	9	1	0	2	0
+selfhost/ct-ast/lir/LowerTypes.type.ct	11	19	18	0	4	1	0	2	0
 selfhost/ct-ast/lir/LwCleanupWalk.type.ct	4	0	0	0	0	0	0	0	0
 selfhost/ct-ast/main.ct	0	0	0	0	0	0	0	0	1
 selfhost/ct-ast/pkg/Pkg.h.ct	39	7	5	1	5	2	2	22	0

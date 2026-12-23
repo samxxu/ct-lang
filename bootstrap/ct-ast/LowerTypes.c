@@ -642,7 +642,7 @@ static const struct lir_ct_lw_own_type lir_g_lw_own_types[] = {
     { 0, 0 }
 };
 static struct lir_LwTypesStep lir_g_lw_types_step = { .__lir_lwtypesrec_vptr = &ct_lir_LwTypesStep_lir_LwTypesRec_vtable };
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:993 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:989 */
 static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_adt_owns(void *self, const char * tag, int depth) {
     struct lir_LwTypesStep *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self->s);
@@ -669,7 +669,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_adt_owns(void *self, const char 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1009 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1005 */
 static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_is_fresh(void *self, int teid) {
     struct lir_LwTypesStep *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self->s);
@@ -702,7 +702,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_is_fresh(void *self, int tei
     }
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1044 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1040 */
 static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_unsafe_place(void *self, int te) {
     struct lir_LwTypesStep *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self->s);
@@ -747,7 +747,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_unsafe_place(void *self, int
     }
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1094 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1090 */
 static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_spelling_glue(void *self, const char * sp, int depth) {
     struct lir_LwTypesStep *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self->s);
@@ -770,7 +770,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_spelling_glue(void *self, const 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1107 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1103 */
 static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_struct_needs_init(void *self, const char * tag, int depth) {
     struct lir_LwTypesStep *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self->s);
@@ -821,7 +821,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_struct_needs_init(void *self, co
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1135 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1131 */
 static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_tir_rhs_place(void *self, struct tir_Texpr * t) {
     struct lir_LwTypesStep *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self->s);
@@ -852,7 +852,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_tir_rhs_place(void *self, struct
     }
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1158 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1154 */
 static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_vptr_items(void *self, const char * tag, const char * prefix, char * buf, int cap, int * used, int depth) {
     struct lir_LwTypesStep *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self->s);
@@ -870,11 +870,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_vptr_items(void *self, const cha
         char low[256];
         int n;
         ct_lir_LwTypesNs1_lw_low_text(d->uses[i], low, (int)(sizeof(low)));
-        {
-            char lead[512];
-            snprintf(lead, sizeof(lead), ".%s", prefix);
-            n = snprintf((buf + u), (size_t)((cap - u)), "%s%s__%s_vptr = &ct_%s_%s_vtable", ((u > 0) ? ",\n        " : ""), lead, low, tag, d->uses[i]);
-        }
+        n = snprintf((buf + u), (size_t)((cap - u)), "%s.%s__%s_vptr = &ct_%s_%s_vtable", ((u > 0) ? ",\n        " : ""), prefix, low, tag, d->uses[i]);
         if (((n < 0) || ((u + n) >= cap)))         {
             return (-1);
         }
@@ -915,8 +911,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_vptr_items(void *self, const cha
             continue;
         }
         {
-            char p2[512];
-            snprintf(p2, sizeof(p2), "%s%s.", prefix, (d->fields[i].name ? d->fields[i].name : ""));
+            const char * p2 = ct_source_ct_scratch_fmt("%s%s.", prefix, (d->fields[i].name ? d->fields[i].name : ""));
             if (lwtypes->__lir_lwtypesrec_vptr->lw_vptr_items(lwtypes, fbuf, p2, buf, cap, (&u), (depth + 1)) != 0)             {
                 return (-1);
             }
@@ -926,7 +921,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_vptr_items(void *self, const cha
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1208 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1199 */
 static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_vptr_stmts(void *self, const char * tag, const char * recv, char * buf, int cap, int * used, int depth) {
     struct lir_LwTypesStep *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self->s);
@@ -954,7 +949,6 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_vptr_stmts(void *self, const cha
         const char * fs = d->fields[i].type;
         const char * ftag;
         char fbuf[512];
-        char r2[1024];
         int fl;
         if (((!fs) || strchr(fs, '*')))         {
             continue;
@@ -985,10 +979,13 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_vptr_stmts(void *self, const cha
         if ((!ct_lir_LowerSession_lw_struct_row(_self->s, fbuf)))         {
             continue;
         }
-        snprintf(r2, sizeof(r2), "%s.%s", recv, (d->fields[i].name ? d->fields[i].name : ""));
-        if (lwtypes->__lir_lwtypesrec_vptr->lw_vptr_stmts(lwtypes, fbuf, r2, buf, cap, (&u), (depth + 1)) != 0)         {
-            return (-1);
+        {
+            const char * r2 = ct_source_ct_scratch_fmt("%s.%s", recv, (d->fields[i].name ? d->fields[i].name : ""));
+            if (lwtypes->__lir_lwtypesrec_vptr->lw_vptr_stmts(lwtypes, fbuf, r2, buf, cap, (&u), (depth + 1)) != 0)             {
+                return (-1);
+            }
         }
+        return (-1);
     }
     (*used) = u;
     return 0;
@@ -1406,8 +1403,8 @@ int ct_lir_LwTypesNs1_lw_spelling_container(const char * sp) {
 /* selfhost/ct-ast/lir/LowerTypes.type.ct:454 */
 int ct_lir_LowerSession_lw_spelling_is_trait(struct lir_LowerSession *self, const char * sp) {
     struct lir_LowerSession *_self = self;
-    char tag[512];
     const char * b = sp;
+    int n;
     if (((!sp) || (!sp[0])))     {
         return 0;
     }
@@ -1419,18 +1416,14 @@ int ct_lir_LowerSession_lw_spelling_is_trait(struct lir_LowerSession *self, cons
             b += 6;
         }
     }
-    snprintf(tag, sizeof(tag), "%s", b);
-    {
-        int n = (int)(strlen(tag));
-        while (((n > 0) && ((tag[(n - 1)] == ' ') || (tag[(n - 1)] == '*'))))         {
-            n--;
-        }
-        tag[n] = 0;
+    n = (int)(strlen(b));
+    while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '*'))))     {
+        n--;
     }
     {
         int i;
         for (i = 0; i < ct_tir_TModule_pools_view(_self->cursor.m)->ndecls; i++)         {
-            if ((((ct_tir_TModule_pools_view(_self->cursor.m)->decls[i].kind == 7) && ct_tir_TModule_pools_view(_self->cursor.m)->decls[i].name) && (strcmp(ct_tir_TModule_pools_view(_self->cursor.m)->decls[i].name, tag) == 0)))             {
+            if (((((ct_tir_TModule_pools_view(_self->cursor.m)->decls[i].kind == 7) && ct_tir_TModule_pools_view(_self->cursor.m)->decls[i].name) && (strncmp(ct_tir_TModule_pools_view(_self->cursor.m)->decls[i].name, b, (size_t)(n)) == 0)) && (ct_tir_TModule_pools_view(_self->cursor.m)->decls[i].name[n] == 0)))             {
                 return 1;
             }
         }
@@ -1438,7 +1431,7 @@ int ct_lir_LowerSession_lw_spelling_is_trait(struct lir_LowerSession *self, cons
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:481 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:478 */
 int ct_lir_LwTypesNs1_lw_spelling_tag(const char * sp, char * out, int cap) {
     const char * b;
     int n;
@@ -1478,7 +1471,7 @@ int ct_lir_LwTypesNs1_lw_spelling_tag(const char * sp, char * out, int cap) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:507 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:504 */
 int ct_lir_LowerSession_lw_spelling_struct_row(struct lir_LowerSession *self, const char * sp, struct tir_Tstruct * * out) {
     struct lir_LowerSession *_self = self;
     char tag[512];
@@ -1495,7 +1488,7 @@ int ct_lir_LowerSession_lw_spelling_struct_row(struct lir_LowerSession *self, co
     return 1;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:523 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:520 */
 int ct_lir_LwTypesNs1_lw_spelling_view(const char * sp) {
     const char * b = sp;
     if ((!sp))     {
@@ -1507,7 +1500,7 @@ int ct_lir_LwTypesNs1_lw_spelling_view(const char * sp) {
     return ((strcmp(b, "Str") == 0) || (strcmp(b, "U16Str") == 0));
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:534 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:531 */
 int ct_lir_LowerSession_lw_struct_has_owning_field(struct lir_LowerSession *self, const char * sp) {
     struct lir_LowerSession *_self = self;
     struct tir_Tstruct * s;
@@ -1523,7 +1516,7 @@ int ct_lir_LowerSession_lw_struct_has_owning_field(struct lir_LowerSession *self
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:547 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:544 */
 struct tir_Tstruct * ct_lir_LowerSession_lw_struct_row(struct lir_LowerSession *self, const char * tag) {
     struct lir_LowerSession *_self = self;
     int id;
@@ -1537,26 +1530,25 @@ struct tir_Tstruct * ct_lir_LowerSession_lw_struct_row(struct lir_LowerSession *
     return (&ct_tir_TModule_adt_view(_self->cursor.m)->structs[(id - 1)]);
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:561 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:558 */
 const char * ct_lir_LowerSession_lw_result_tag(struct lir_LowerSession *self, const char * sp) {
     struct lir_LowerSession *_self = self;
-    char buf[512];
+    const char * buf;
     int n;
     struct tir_Tstruct * row;
     if (((!sp) || (!sp[0])))     {
         return "";
     }
-    snprintf(buf, sizeof(buf), "%s", sp);
-    n = (int)(strlen(buf));
-    while (((n > 0) && (buf[(n - 1)] == ' ')))     {
+    n = (int)(strlen(sp));
+    while (((n > 0) && (sp[(n - 1)] == ' ')))     {
         n--;
     }
-    if (((n > 0) && (buf[(n - 1)] == '*')))     {
+    if (((n > 0) && (sp[(n - 1)] == '*')))     {
         return "";
     }
-    buf[n] = 0;
+    buf = ct_source_InternNs_intern_len(sp, n);
     if (strncmp(buf, "struct ", 7) == 0)     {
-        memmove(buf, (buf + 7), (strlen((buf + 7)) + 1));
+        buf += 7;
     }
     else     {
         if (((strncmp(buf, "union ", 6) == 0) || (strncmp(buf, "enum ", 5) == 0)))         {
@@ -1570,10 +1562,10 @@ const char * ct_lir_LowerSession_lw_result_tag(struct lir_LowerSession *self, co
     if ((!row))     {
         return "";
     }
-    return ct_source_InternNs_intern(buf);
+    return buf;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:588 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:584 */
 const char * ct_lir_LowerSession_lw_struct_field_type(struct lir_LowerSession *self, const char * tag, const char * field) {
     struct lir_LowerSession *_self = self;
     struct tir_Tstruct * row = ct_lir_LowerSession_lw_struct_row(_self, tag);
@@ -1589,12 +1581,12 @@ const char * ct_lir_LowerSession_lw_struct_field_type(struct lir_LowerSession *s
     return "";
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:602 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:598 */
 int ct_lir_LwTypesNs1_lw_text_long(const char * t) {
     return (t && (strlen(t) > (size_t)(LW_NAME_MAX)));
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:611 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:607 */
 int ct_lir_LwTypesNs2_lw_text_place(const char * e) {
     const char * p = e;
     int n;
@@ -1667,7 +1659,7 @@ int ct_lir_LwTypesNs2_lw_text_place(const char * e) {
     return ((*p) == 0);
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:665 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:661 */
 int ct_lir_LwTypesNs2_lw_raw_has_place_item(const char * t) {
     int p = 1;
     int len;
@@ -1730,7 +1722,7 @@ int ct_lir_LwTypesNs2_lw_raw_has_place_item(const char * t) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:709 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:705 */
 const char * ct_lir_LowerSession_lw_rewrite_struct_init(struct lir_LowerSession *self, const char * type, const char * t, int len) {
     struct lir_LowerSession *_self = self;
     struct tir_Tstruct * s;
@@ -2040,7 +2032,7 @@ const char * ct_lir_LowerSession_lw_rewrite_struct_init(struct lir_LowerSession 
     }
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:926 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:922 */
 int ct_lir_LwTypesNs2_lw_tir_is_place(struct tir_Texpr * t) {
     if ((!t))     {
         return 0;
@@ -2054,19 +2046,19 @@ int ct_lir_LwTypesNs2_lw_tir_is_place(struct tir_Texpr * t) {
     }
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:941 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:937 */
 int ct_lir_LowerSession_lw_type(struct lir_LowerSession *self, int tir_type) {
     struct lir_LowerSession *_self = self;
     return ct_lir_LmodTypes_lmod_type(_self->cursor.l, ct_tir_TModule_tmod_cspell(_self->cursor.m, tir_type));
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:948 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:944 */
 int ct_lir_LowerSession_lw_type_text(struct lir_LowerSession *self, const char * spelling) {
     struct lir_LowerSession *_self = self;
     return ct_lir_LmodTypes_lmod_type(_self->cursor.l, (spelling ? spelling : "void"));
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:955 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:951 */
 int ct_lir_LwTypesNs2_lw_value_autodrop_local(const char * sp) {
     if (((!sp) || strchr(sp, '*')))     {
         return 0;
@@ -2074,13 +2066,13 @@ int ct_lir_LwTypesNs2_lw_value_autodrop_local(const char * sp) {
     return (ct_lir_LwTypesNs1_lw_spelling_container(sp) != 0);
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:983 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:979 */
 struct lir_LwTypesStep * ct_lir_LwTypesStep_lwtypes_step(struct lir_LowerSession * w) {
     lir_g_lw_types_step.s = w;
     return (&lir_g_lw_types_step);
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1256 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1250 */
 int ct_lir_LowerSession_lw_own_kind(struct lir_LowerSession *self, const char * sp) {
     struct lir_LowerSession *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self);
@@ -2119,7 +2111,7 @@ int ct_lir_LowerSession_lw_own_kind(struct lir_LowerSession *self, const char * 
     return (lwtypes->__lir_lwtypesrec_vptr->lw_adt_owns(lwtypes, buf, 0) ? 3 : 0);
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1290 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1284 */
 int ct_lir_LowerSession_lw_value_drop_local(struct lir_LowerSession *self, const char * sp) {
     struct lir_LowerSession *_self = self;
     const char * b;
@@ -2159,7 +2151,7 @@ int ct_lir_LowerSession_lw_value_drop_local(struct lir_LowerSession *self, const
     return (row && row->uses_drop);
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1314 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1308 */
 int ct_lir_LowerSession_lw_assign_brace(struct lir_LowerSession *self, int lhs_te) {
     struct lir_LowerSession *_self = self;
     struct tir_Texpr * lt;
@@ -2222,7 +2214,7 @@ int ct_lir_LowerSession_lw_assign_brace(struct lir_LowerSession *self, int lhs_t
     return 1;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1347 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1341 */
 int ct_lir_LowerSession_lw_owning_struct_place(struct lir_LowerSession *self, const char * sp, int te) {
     struct lir_LowerSession *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self);
@@ -2238,7 +2230,7 @@ int ct_lir_LowerSession_lw_owning_struct_place(struct lir_LowerSession *self, co
     return lwtypes->__lir_lwtypesrec_vptr->lw_tir_rhs_place(lwtypes, (&ct_tir_TModule_pools_view(_self->cursor.m)->exprs[(te - 1)]));
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1360 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1354 */
 int ct_lir_LowerSession_lw_struct_has_any_owning_field(struct lir_LowerSession *self, const char * sp) {
     struct lir_LowerSession *_self = self;
     struct tir_Tstruct * s;
@@ -2255,7 +2247,7 @@ int ct_lir_LowerSession_lw_struct_has_any_owning_field(struct lir_LowerSession *
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1379 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1373 */
 int ct_lir_LowerSession_lw_struct_has_vptr_array_field(struct lir_LowerSession *self, const char * sp) {
     struct lir_LowerSession *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self);
@@ -2272,7 +2264,7 @@ int ct_lir_LowerSession_lw_struct_has_vptr_array_field(struct lir_LowerSession *
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LowerTypes.type.ct:1395 */
+/* selfhost/ct-ast/lir/LowerTypes.type.ct:1389 */
 int ct_lir_LowerSession_lw_type_needs_init(struct lir_LowerSession *self, int tir_type) {
     struct lir_LowerSession *_self = self;
     struct lir_LwTypesStep * lwtypes = ct_lir_LwTypesStep_lwtypes_step(_self);

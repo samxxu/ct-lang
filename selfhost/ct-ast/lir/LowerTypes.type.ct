@@ -453,24 +453,21 @@ impl LowerSession {
 /* `sp` names a trait, i.e. the value is a trait interface. */
     pub int lw_spelling_is_trait(const char *sp)
 {
-    char tag[512];
     const char *b = sp;
+    int n;
 
     if (!sp || !sp[0]) return 0;
     if (strncmp(b, "struct ", 7) == 0) b += 7;
     else if (strncmp(b, "union ", 6) == 0) b += 6;
-    snprintf(tag, sizeof(tag), "%s", b);
-    {
-        int n = (int)strlen(tag);
-        while (n > 0 && (tag[n - 1] == ' ' || tag[n - 1] == '*')) n--;
-        tag[n] = 0;
-    }
+    n = (int)strlen(b);
+    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '*')) n--;
     {
         int i;
         for (i = 0; i < self->cursor.m->pools_view()->ndecls; i++)
             if (self->cursor.m->pools_view()->decls[i].kind == 7 /* TD_TRAIT */
                 && self->cursor.m->pools_view()->decls[i].name
-                && strcmp(self->cursor.m->pools_view()->decls[i].name, tag) == 0)
+                && strncmp(self->cursor.m->pools_view()->decls[i].name, b, (size_t)n) == 0
+                && self->cursor.m->pools_view()->decls[i].name[n] == 0)
                 return 1;
     }
     return 0;
@@ -560,18 +557,17 @@ impl LowerSession {
    is not a by-value Result (a pointer / another template). */
     pub const char * lw_result_tag(const char *sp)
 {
-    char buf[512];
+    const char *buf;
     int n;
     struct Tstruct *row;
 
     if (!sp || !sp[0]) return "";
-    snprintf(buf, sizeof(buf), "%s", sp);
-    n = (int)strlen(buf);
-    while (n > 0 && buf[n - 1] == ' ') n--;
-    if (n > 0 && buf[n - 1] == '*') return "";
-    buf[n] = 0;
+    n = (int)strlen(sp);
+    while (n > 0 && sp[n - 1] == ' ') n--;
+    if (n > 0 && sp[n - 1] == '*') return "";
+    buf = source::InternNs::intern_len(sp, n);
     if (strncmp(buf, "struct ", 7) == 0) {
-        memmove(buf, buf + 7, strlen(buf + 7) + 1);
+        buf += 7;
     } else if (strncmp(buf, "union ", 6) == 0
                || strncmp(buf, "enum ", 5) == 0) {
         return "";
@@ -579,7 +575,7 @@ impl LowerSession {
     if (strncmp(buf, "Result_", 7) != 0) return "";
     row = self->lw_struct_row( buf);
     if (!row) return "";
-    return source::InternNs::intern(buf);
+    return buf;
 }
 }
 
@@ -1168,13 +1164,9 @@ impl LwTypesRec for LwTypesStep {
         char low[256];
         int n;
         LwTypesNs1::lw_low_text(d->uses[i], low, (int)sizeof(low));
-        {
-            char lead[512];
-            snprintf(lead, sizeof(lead), ".%s", prefix);
-            n = snprintf(buf + u, (size_t)(cap - u),
-                         "%s%s__%s_vptr = &ct_%s_%s_vtable",
-                         u > 0 ? ",\n        " : "", lead, low, tag, d->uses[i]);
-        }
+        n = snprintf(buf + u, (size_t)(cap - u),
+                     "%s.%s__%s_vptr = &ct_%s_%s_vtable",
+                     u > 0 ? ",\n        " : "", prefix, low, tag, d->uses[i]);
         if (n < 0 || u + n >= cap) return -1;
         u += n;
     }
@@ -1195,8 +1187,7 @@ impl LwTypesRec for LwTypesStep {
         fbuf[fl] = 0;
         if (!self->s->lw_struct_row( fbuf)) continue;
         {
-            char p2[512];
-            snprintf(p2, sizeof(p2), "%s%s.", prefix,
+            const char *p2 = source::ct_scratch_fmt("%s%s.", prefix,
                      d->fields[i].name ? d->fields[i].name : "");
             if (lwtypes->lw_vptr_items( fbuf, p2, buf, cap, &u, depth + 1) != 0)
                 return -1;
@@ -1227,7 +1218,7 @@ impl LwTypesRec for LwTypesStep {
     for (i = 0; i < d->nfields; i++) {
         const char *fs = d->fields[i].type;
         const char *ftag;
-        char fbuf[512], r2[1024];
+        char fbuf[512];
         int fl;
         if (!fs || strchr(fs, '*')) continue;
         if (d->fields[i].dims && d->fields[i].dims[0]) continue;
@@ -1240,9 +1231,12 @@ impl LwTypesRec for LwTypesStep {
         memcpy(fbuf, ftag, (size_t)fl);
         fbuf[fl] = 0;
         if (!self->s->lw_struct_row( fbuf)) continue;
-        snprintf(r2, sizeof(r2), "%s.%s", recv,
-                 d->fields[i].name ? d->fields[i].name : "");
-        if (lwtypes->lw_vptr_stmts( fbuf, r2, buf, cap, &u, depth + 1) != 0)
+        {
+            const char *r2 = source::ct_scratch_fmt("%s.%s", recv,
+                     d->fields[i].name ? d->fields[i].name : "");
+            if (lwtypes->lw_vptr_stmts( fbuf, r2, buf, cap, &u, depth + 1) != 0)
+                return -1;
+        }
             return -1;
     }
     *used = u;

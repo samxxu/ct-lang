@@ -96,13 +96,13 @@
     "vec_op": 4
   },
   "lir": {
-    "array_field": 28,
+    "array_field": 25,
     "errdefer": 0,
-    "fixed_buf": 29,
+    "fixed_buf": 25,
     "global_state": 0,
     "intern": 47,
     "match": 7,
-    "snprintf": 12,
+    "snprintf": 7,
     "switch": 0,
     "vec": 22,
     "vec_op": 68

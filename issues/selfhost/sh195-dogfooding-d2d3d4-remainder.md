@@ -531,3 +531,22 @@
 - 范围：`lir/LowerTypes.type.ct` 的 `lw_spelling_is_trait` / `lw_result_tag`
   （去定长拷贝，改长度比较 / `intern_len`）、`lw_vptr_items` 的 `lead` 折叠进
   格式串、`p2` / `r2` 前缀改 `ct_scratch_fmt`；判据 lir 域 `snprintf <= 7`。
+
+### D3 切片④·lir `LowerTypes` 五处名构造（绿证）
+
+- 改动：`lir/LowerTypes.type.ct`：
+  - `lw_spelling_is_trait`：去掉 `char tag[512]` + `snprintf("%s")`，改
+    `strlen` + `strncmp`/`name[n]` 长度比较
+  - `lw_result_tag`：去掉 `char buf[512]` + `snprintf("%s")`，改
+    `source::InternNs::intern_len(sp, n)` + 前缀指针
+  - `lw_vptr_items`：`lead` 固定缓冲折叠进格式串；`p2` 改 `ct_scratch_fmt`
+  - `lw_vptr_stmts`：`r2` 固定缓冲改 `ct_scratch_fmt`
+- `sh test/gates/d3_lir_snprintf.sh` → `d3_lir_snprintf: OK (lir snprintf=7)`
+- `tools/dogfood_metrics.py --print`：lir 行 `snprintf` 12 → 7；基线随批更新
+- `libc-ratchet-baseline.tsv` 收紧（snprintf 251 → 246、strcmp 1447 → 1446、strlen 394 → 393）
+- seed 重签：`bootstrap/ct-ast/LowerTypes.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193380 → 193372）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK；
+  `limits_sync` → 52 caps / 119 mirrors / 0 drift
+- 剩余 D3：`snprintf` 246 处（grammar 135 / semantics 30 / pkg 30 / symbols 25 /
+  lir 7 / build 10 / emit 8 / cli 1）
