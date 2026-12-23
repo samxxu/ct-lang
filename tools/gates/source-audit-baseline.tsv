@@ -166,7 +166,7 @@ selfhost/ct-ast/symbols/Symbols.type.ct	H5	9
 selfhost/ct-ast/symbols/SymbolsTypeText.type.ct	H2	1
 selfhost/ct-ast/symbols/SymbolsTypeText.type.ct	H5	16
 selfhost/ct-ast/tir/TBuilder.type.ct	H3	2
-selfhost/ct-ast/tir/TBuilder.type.ct	H5	3
+selfhost/ct-ast/tir/TBuilder.type.ct	H5	14
 selfhost/ct-ast/tir/TGraph.h.ct	H4	4
 selfhost/ct-ast/tir/TGraph.h.ct	H7	2
 selfhost/ct-ast/tir/TModule.type.ct	H3	1
