@@ -307,3 +307,12 @@
 - `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193495 → 193493）
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
 - 剩余 D4：emit 27 处（25 个 `e->kind` + 2 个后续）
+
+### D4 切片⑭·emit `LirPrint` 的首语句 `e->kind` 判别（红证）
+
+- 红证（T-7）：`baseline: 33bd0e318`，夹具 `test/gates/d4_emit_switch2.sh`
+  - 命令：`sh test/gates/d4_emit_switch2.sh`
+  - 原始输出：`FAIL d4_emit_switch2: emit switch=27 (expected <= 25)`
+  - 退出码：1
+- 范围：`selfhost/ct-ast/emit/LirPrint.type.ct` 中「函数首句即 `switch (e->kind)`」
+  的两处叶子 helper 改 `match`；判据 emit 域 `switch <= 25`（本屏里程碑）。
