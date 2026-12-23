@@ -574,3 +574,12 @@
   `limits_sync` → 52 caps / 119 mirrors / 0 drift
 - 剩余 D3：`snprintf` 235 处（grammar 124 / semantics 30 / pkg 30 / symbols 25 /
   build 10 / emit 8 / lir 7 / cli 1）
+
+### D3 切片⑥·grammar `StmtMatch` 39 处 `msg`/`msgbuf` 本地缓冲（红证）
+
+- 红证（T-7）：`baseline: 7fcd5745a`，夹具 `test/gates/d3_grammar_snprintf2.sh`
+  - 命令：`sh test/gates/d3_grammar_snprintf2.sh`
+  - 原始输出：`FAIL d3_grammar_snprintf2: grammar snprintf=124 (expected <= 85)`
+  - 退出码：1
+- 范围：`grammar/StmtMatch.type.ct` 的 `msgbuf`（25 处）+ `msg`（14 处）本地消息
+  缓冲改 `ct_scratch_fmt`；判据 grammar 域 `snprintf <= 85`。
