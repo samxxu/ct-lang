@@ -241,3 +241,13 @@
 - `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193592 → 193581）
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
 - 剩余 D4：tir 2 处（type_of / expr）、emit 29 处
+
+### D4 切片⑪·tir `type_of()` 判别（红证）
+
+- 红证（T-7）：`baseline: 34d00bab9`，夹具 `test/gates/d4_tir_switch6.sh`
+  - 命令：`sh test/gates/d4_tir_switch6.sh`
+  - 原始输出：`FAIL d4_tir_switch6: tir switch=2 (expected <= 1)`
+  - 退出码：1
+- 范围：`selfhost/ct-ast/tir/TBuilder.type.ct` 的 `type_of()` 内 `switch (k)` 改
+  `match`（switch 退出的 `break` 改 `goto fall`，函数内 for 循环的 `break` 保留，
+  `fall:` 标签放在 match 之后的尾码前）；判据 tir 域 `switch <= 1`。
