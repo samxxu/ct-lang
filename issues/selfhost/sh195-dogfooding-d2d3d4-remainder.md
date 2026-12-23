@@ -692,3 +692,14 @@
 - `dogfood_metrics --check` OK、`limits_sync` 52 caps / 115 mirrors / 0 drift
 - 剩余 D3：`snprintf` 145 处（grammar 37 / semantics 30 / pkg 30 / symbols 24 /
   build 10 / emit 6 / lir 7 / cli 1）
+
+### D3 切片⑩·`snprintf("%s")` 纯拷贝改 `TextNs::copy_into`（红证）
+
+- 红证（T-7）：`baseline: 8793ec1dd`，夹具 `test/gates/d3_plain_copy.sh`
+  - 命令：`sh test/gates/d3_plain_copy.sh`
+  - 原始输出：`FAIL d3_plain_copy: grammar snprintf=37 (expected <= 7)`
+  - 退出码：1
+- 范围：`source/Sh.h.ct` 新增 `TextNs::copy_into(out, cap, s)`（有界拷贝，
+  返回 snprintf 口径的 would-be 长度）；把 104 处 `snprintf(D, C, "%s", S)`
+  纯拷贝换成它（`out`/`cap` API 签名与输出不变）；判据 grammar <= 7、
+  semantics <= 6、pkg <= 6、symbols <= 3、emit <= 4、build <= 8、lir <= 7、cli <= 0。
