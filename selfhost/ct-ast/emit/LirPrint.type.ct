@@ -883,8 +883,9 @@ impl LirExprOps for LirExpr {
     struct LowerSession *w = self->w;
 
     (void)ctx;
-    switch (e->kind) {
-        case LE_SLICE: {
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_SLICE() => {
+            {
             const char *et = e->text ? e->text : "";
             int sub = e->op, aux = (int)e->num;
             if (sub == 0) {
@@ -955,6 +956,8 @@ impl LirExprOps for LirExpr {
                     w->cursor.l->path ? w->cursor.l->path : "", e->span.line);
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -967,8 +970,8 @@ impl LirExprOps for LirExpr {
     int i;
     (void)i;
     (void)i;
-    switch (e->kind) {
-        case LE_COMPOUND: {
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_COMPOUND() => {
             const char *sp = e->text ? e->text : "";
             const char *tag = sp;
             char base[512], items[8192];
@@ -1018,7 +1021,7 @@ impl LirExprOps for LirExpr {
                 if (self->kid(e, i, PW_EXPR) != 0) return -1;
             return 0;
         }
-        case LE_STRLIT:
+        LExprKind.LE_STRLIT() => {
             if (e->op == 1) {
                 fprintf(w->cursor.out,
                         "((struct String){ (char *)ct_str_lit_%ld.d,"
@@ -1035,8 +1038,9 @@ impl LirExprOps for LirExpr {
                 fputs(e->text ? e->text : "", w->cursor.out);
             }
             return 0;
+        }
+        _ => { return -1; }
     }
-    return -1;
     }
     int expr_3(struct Lexpr *e, int ctx)
     {
@@ -1046,23 +1050,27 @@ impl LirExprOps for LirExpr {
     int i;
     (void)i;
     (void)i;
-    switch (e->kind) {
-        case LE_TEMP: {
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_TEMP() => {
+            {
             const char *nm = lir::LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta);
             if (e->op == 1) fputs("(*", w->cursor.out);
             fputs(nm, w->cursor.out);
             if (e->op == 1) fputs(")", w->cursor.out);
             return 0;
         }
-        case LE_CLOSURE_ARG:
+        }
+        LExprKind.LE_CLOSURE_ARG() => {
             fprintf(w->cursor.out, "_ct_cl_tramp_%ld, &(struct _ct_cl_env_%ld){ %s }",
                     e->num, e->num, e->text ? e->text : "0");
             return 0;
-        case LE_CLOSURE_PAIR:
+        }
+        LExprKind.LE_CLOSURE_PAIR() => {
             fprintf(w->cursor.out, "_ct_cl_tramp_%ld, &_ct_cl_env_v_%ld",
                     e->num, e->num);
             return 0;
-        case LE_CLOSURE_CALL:
+        }
+        LExprKind.LE_CLOSURE_CALL() => {
             fprintf(w->cursor.out, "_ct_cl_tramp_%ld(&_ct_cl_env_v_%ld",
                     e->num, e->num);
             for (i = 0; i < e->nkids; i++) {
@@ -1071,6 +1079,8 @@ impl LirExprOps for LirExpr {
             }
             fputs(")", w->cursor.out);
             return 0;
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -1079,8 +1089,9 @@ impl LirExprOps for LirExpr {
     struct LowerSession *w = self->w;
 
     (void)ctx;
-    switch (e->kind) {
-        case LE_ADTCTOR: {
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_ADTCTOR() => {
+            {
             struct Tadt *a = w->lw_adt_row( e->text);
             struct Tadvariant *v;
             int j;
@@ -1100,6 +1111,8 @@ impl LirExprOps for LirExpr {
             fputs(" })", w->cursor.out);
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -1647,16 +1660,18 @@ impl LirExprLeafOps for LirExprLeaf {
     int i;
     (void)i;
     (void)i;
-    switch (e->kind) {
-        case LE_REF:
+    match ((LExprKind){ .tag = e->kind }) {
+        LExprKind.LE_REF() => {
             fputs("&", w->cursor.out);
             return self->p->ex.kid(e, 0, PW_EXPR);
-        case LE_OFFSETOF:
+        }
+        LExprKind.LE_OFFSETOF() => {
             fprintf(w->cursor.out, "offsetof(%s, %s)", e->text ? e->text : "",
                     e->member ? e->member : "");
             return 0;
-        case LE_CALL:
-        case LE_INTRINSIC: {
+        }
+        LExprKind.LE_CALL() | LExprKind.LE_INTRINSIC() => {
+            {
             const char *cn = e->text ? e->text : "";
             if (e->kind == LE_CALL) {
                 /* SH-131: a direct program call spells the prefixed C symbol.
@@ -1678,6 +1693,8 @@ impl LirExprLeafOps for LirExprLeaf {
             fputs(")", w->cursor.out);
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
