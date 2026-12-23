@@ -1114,11 +1114,8 @@ impl LirExprOps for LirExpr {
             if (self->match_ternary(e) > 0) return 0;
             int kn = (int)e->num;
             int k = lir::LmodFunc::lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
-            char mbuf[64];
-            const char *m = mbuf;
+            const char *m = lir::LmodFunc::lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta);
             int narm = (e->nkids - 1) / 2, j;
-            snprintf(mbuf, sizeof(mbuf), "%s",
-                     lir::LmodFunc::lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta));
             int ext = (e->op & 2) != 0;
             const char *cs = e->extra ? e->extra : "";
             fprintf(w->cursor.out, "({ struct %s %s = (", e->text ? e->text : "", m);
@@ -1197,22 +1194,13 @@ impl LirExprOps for LirExpr {
     match ((LExprKind){ .tag = e->kind }) {
         LExprKind.LE_TRY() => {
             {
-            char qbuf[64];
-            const char *q = qbuf;
-            snprintf(qbuf, sizeof(qbuf), "%s",
-                     lir::LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta));
+            const char *q = lir::LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta);
             int qn = lir::LmodFunc::lmod_temp_num(w->cursor.l, (int)e->num, w->flags.tmp_delta);
-            char vty[512], ety[512];
-            const char *sep;
-            int k;
-            snprintf(vty, sizeof(vty), "%s", e->extra ? e->extra : "");
-            sep = strchr(vty, '\n');
+            const char *vty = e->extra ? e->extra : "";
+            const char *sep = strchr(vty, '\n');
+            const char *ety = "";
             if (sep) {
-                k = (int)(sep - vty);
-                snprintf(ety, sizeof(ety), "%s", sep + 1);
-                vty[k] = 0;
-            } else {
-                ety[0] = 0;
+                ety = sep + 1;
             }
             fprintf(w->cursor.out, "({ %s %s = ", e->text ? e->text : "", q);
             if (self->kid(e, 0, PW_EXPR) != 0) return -1;
@@ -1227,7 +1215,9 @@ impl LirExprOps for LirExpr {
                     e->member ? e->member : "", qn);
             fputs("}\n", w->cursor.out);
             self->p->cond.ind(1, w->cursor.out);
-            fprintf(w->cursor.out, "%s _ct_v%d = %s.value;\n", vty, qn, q);
+            if (sep) fwrite(vty, 1, (size_t)(sep - vty), w->cursor.out);
+            else fputs(vty, w->cursor.out);
+            fprintf(w->cursor.out, " _ct_v%d = %s.value;\n", qn, q);
             self->p->cond.ind(1, w->cursor.out);
             fprintf(w->cursor.out, "%s = (%s){0};\n", q,
                     e->text ? e->text : "");
@@ -1249,9 +1239,8 @@ impl LirExprOps for LirExpr {
         LExprKind.LE_OPT() => {
             {
             int temp = (int)e->num;
-            char obuf[64];
-            snprintf(obuf, sizeof(obuf), "%s",
-                     temp > 0 ? lir::LmodFunc::lmod_temp_name(w->cursor.l, temp, w->flags.tmp_delta) : "");
+            const char *obuf = temp > 0
+                ? lir::LmodFunc::lmod_temp_name(w->cursor.l, temp, w->flags.tmp_delta) : "";
             fputs("(", w->cursor.out);
             if (temp > 0) {
                 fprintf(w->cursor.out, "(%s = ", obuf);
@@ -2052,26 +2041,21 @@ impl LirStmtOps for LirStmt {
     struct LowerSession *w = self->w;
 
     struct Lexpr *e;
-    char qbuf[64];
-    const char *q = qbuf;
+    const char *q;
     int qn;
-    char vty[512], ety[512];
-    const char *sep;
-    int k;
+    const char *vty;
+    const char *ety;
+    const char *vsep;
 
     if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
     e = &w->cursor.l->exprs[eid - 1];
-    snprintf(qbuf, sizeof(qbuf), "%s",
-             lir::LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta));
+    q = lir::LmodFunc::lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta);
     qn = lir::LmodFunc::lmod_temp_num(w->cursor.l, (int)e->num, w->flags.tmp_delta);
-    snprintf(vty, sizeof(vty), "%s", e->extra ? e->extra : "");
-    sep = strchr(vty, '\n');
-    if (sep) {
-        k = (int)(sep - vty);
-        snprintf(ety, sizeof(ety), "%s", sep + 1);
-        vty[k] = 0;
-    } else {
-        ety[0] = 0;
+    vty = e->extra ? e->extra : "";
+    vsep = strchr(vty, '\n');
+    ety = "";
+    if (vsep) {
+        ety = vsep + 1;
     }
     self->p->cond.ind(ind, w->cursor.out);
     fprintf(w->cursor.out, "%s %s = ", e->text ? e->text : "", q);
@@ -2089,7 +2073,9 @@ impl LirStmtOps for LirStmt {
     self->p->cond.ind(ind, w->cursor.out);
     fputs("}\n", w->cursor.out);
     self->p->cond.ind(ind, w->cursor.out);
-    fprintf(w->cursor.out, "%s _ct_v%d = %s.value;\n", vty, qn, q);
+    if (vsep) fwrite(vty, 1, (size_t)(vsep - vty), w->cursor.out);
+    else fputs(vty, w->cursor.out);
+    fprintf(w->cursor.out, " _ct_v%d = %s.value;\n", qn, q);
     self->p->cond.ind(ind, w->cursor.out);
     fprintf(w->cursor.out, "%s = (%s){0};\n", q, e->text ? e->text : "");
     snprintf(out, (size_t)cap, "_ct_v%d", qn);
@@ -2204,12 +2190,9 @@ impl LirStmtArmOps for LirStmtArm {
             if (s->sold_temp > 0 || s->retain_rhs) {
                 /* D-013 §3 rebind: hold the old value, retain/move the new
                    one, then release the old -- one statement expression. */
-                char soldbuf[64];
-                const char *sold = soldbuf;
-                soldbuf[0] = 0;
+                const char *sold = "";
                 if (s->sold_temp > 0)
-                    snprintf(soldbuf, sizeof(soldbuf), "%s",
-                             lir::LmodFunc::lmod_temp_name(w->cursor.l, s->sold_temp, w->flags.tmp_delta));
+                    sold = lir::LmodFunc::lmod_temp_name(w->cursor.l, s->sold_temp, w->flags.tmp_delta);
                 self->p->cond.ind(ind, w->cursor.out);
                 fputs("{ ", w->cursor.out);
                 if (s->sold_temp > 0)
@@ -2327,11 +2310,8 @@ impl LirStmtArmOps for LirStmtArm {
     match ((LStmtKind){ .tag = s->kind }) {
         LStmtKind.LS_MATCH() => {
             {
-            char mbuf[64];
-            const char *m = mbuf;
+            const char *m = lir::LmodFunc::lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta);
             int kn = lir::LmodFunc::lmod_temp_num(w->cursor.l, s->origin, w->flags.tmp_delta);
-            snprintf(mbuf, sizeof(mbuf), "%s",
-                     lir::LmodFunc::lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta));
             int narm = s->nkids / 2, j;
             int nonadt = s->aux & 4;
             int ptr = s->aux & 1;

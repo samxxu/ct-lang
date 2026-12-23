@@ -48,13 +48,13 @@
     "vec_op": 0
   },
   "emit": {
-    "array_field": 31,
+    "array_field": 25,
     "errdefer": 0,
-    "fixed_buf": 31,
+    "fixed_buf": 23,
     "global_state": 0,
     "intern": 108,
     "match": 37,
-    "snprintf": 25,
+    "snprintf": 15,
     "switch": 0,
     "vec": 0,
     "vec_op": 0

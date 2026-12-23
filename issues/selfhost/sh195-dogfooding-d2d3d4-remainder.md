@@ -468,3 +468,31 @@
 - 范围：`emit/LirPrint.type.ct` 的十处本地缓冲格式化（`mbuf`/`qbuf`/`vty`/`ety`/`obuf`/
   `soldbuf`）改直接复用 `lmod_temp_name` 文本 + 长度切分（`%.*s`）；两处
   `out`/`cap` API 与 EmitWriters 留到后续切片；判据 emit 域 `snprintf <= 15`。
+
+### D3 切片②·emit `LirPrint` 十处本地缓冲（绿证）
+
+- 改动：`emit/LirPrint.type.ct` 的 `mbuf` / `qbuf` / `obuf` / `soldbuf` / `vty` / `ety`
+  十个本地缓冲的 `snprintf` 去掉，直接复用 `lmod_temp_name` 返回文本；`extra`
+  的 `\n` 切分改用 `strchr` 指针 + `fwrite`/`fputs` 前缀打印（不引入 `strlen`）；
+  行为不变
+- `sh test/gates/d3_emit_snprintf.sh` → `d3_emit_snprintf: OK (emit snprintf=15)`
+- `tools/dogfood_metrics.py --print`：emit 行 `snprintf` 25 → 15；基线随批更新
+- `libc-ratchet-baseline.tsv` 收紧（snprintf 268 → 258）；`lang73-census.tsv` 刷新
+- seed 重签：`bootstrap/ct-ast/LirPrint.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193407 → 193396）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- 剩余 D3：`snprintf` 258 处（grammar 135 / semantics 30 / pkg 30 / symbols 25 /
+  emit 15 / lir 12 / build 10 / cli 1）
+
+### D4 收口（CI 三 job 全绿）
+
+- run `51335375405`（切片⑲ `fbd642f21` 的推送）attempt 3：
+  `ubuntu-gcc` / `ubuntu-clang-smoke` / `macos-clang` 三 job **全绿**，
+  run 结论 **success**。
+- attempt 1/2 的 `ubuntu-gcc` 失败都是同一处 `SOURCE-AUDIT S5 H ratchet`
+  的 `ct audit` 偶发堆损坏（`rc=-6 free(): invalid pointer` / `rc=-11` SIGSEGV）；
+  本地 macOS、`gcc:12` 容器、`ubuntu:24.04 + gcc 13` 容器重复跑该审计均未复现，
+  重跑即过。
+- D4 五域完成：semantics / tir / lir / grammar / emit 的 `switch (kind)`
+  判别全部改为 `match`，`tools/dogfood_metrics.py --print` 的 16 个域
+  `switch` 列均为 0。
