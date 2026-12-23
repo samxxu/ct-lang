@@ -273,3 +273,16 @@
 - 范围：`selfhost/ct-ast/tir/TBuilder.type.ct` 的 `expr()` 内 `switch (k)` 改
   `match`（35 个 case，break 全为 switch 退出且是臂的最后一句）；判据 tir 域
   `switch == 0`（domain complete）。
+
+### D4 切片⑫·tir `expr()`（绿证）
+
+- 改动：`tir/TBuilder.type.ct` 的 `expr()` 内 `switch (k)` 改
+  `match ((NodeKind){ .tag = k })`（35 个 case + default → 25 个臂）；原 `break`
+  全是 switch 退出、且都是臂的末句，改为臂结束自然落到 match 之后（与 switch 退出等价）；
+  行为不变
+- `sh test/gates/d4_tir_switch7.sh` → `d4_tir_switch7: OK (tir switch=0)`
+- **tir 域 D4 完成**（`switch` 1 → 0）；基线随批更新
+- seed 重签：`bootstrap/ct-ast/TBuilder.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193544 → 193495）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- 剩余 D4：emit 29 处（`LirPrint.type.ct` 的 `LE_*`）

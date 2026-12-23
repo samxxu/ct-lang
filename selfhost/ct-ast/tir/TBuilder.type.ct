@@ -1569,68 +1569,65 @@ impl ExprBuilderOps for ExprBuilder {
         /* S1b-S2: the C-shaped facts. An operand code or a spelling that the
            typed row cannot derive from a target is recorded here, so a lowering
            never has to re-read the node pool for it. */
-        switch (k) {
-            case N_NUM:
+        match ((NodeKind){ .tag = k }) {
+            NodeKind.NK_NUM() => {
                 m->tmod_expr_set_num(eid, (*ar->node(n)).num);
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_op(eid, 1);   /* integer literal */
-                break;
-            case N_FNUM:
+            }
+            NodeKind.NK_FNUM() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_op(eid, 2);   /* floating literal */
-                break;
-            case N_STR:
+            }
+            NodeKind.NK_STR() => {
                 m->tmod_expr_set_text(eid, ast::StrPoolNs::strpool_at( (*ar->node(n)).num));
                 /* 0 plain, 1 bound to `String`, 2 bound to `Str` (PH-80); the
                    node index names the static block a `String` literal uses. */
                 m->tmod_expr_set_op(eid, (*ar->node(n)).aux);
                 m->tmod_expr_set_num(eid, n);
-                break;
-            case N_VAR:
+            }
+            NodeKind.NK_VAR() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text2));
                 /* a namespaced global's emitted symbol lives in `text3` */
                 m->tmod_expr_set_member(eid,
                     source::InternNs::intern((*ar->node(n)).text3
                                                  ? (*ar->node(n)).text3 : ""));
-                break;
-            case N_MEMBER:
+            }
+            NodeKind.NK_MEMBER() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text2));
                 m->tmod_expr_set_op(eid, 1);   /* `.` */
-                break;
-            case N_ARROW:
+            }
+            NodeKind.NK_ARROW() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text2));
                 m->tmod_expr_set_op(eid, 2);   /* `->` */
-                break;
-            case N_CAST:
+            }
+            NodeKind.NK_CAST() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
-                break;
-            case N_SIZEOF:
-            case N_VAARG:
-            case N_COMPOUND:
+            }
+            NodeKind.NK_SIZEOF() | NodeKind.NK_VAARG() | NodeKind.NK_COMPOUND() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_op(eid, (*ar->node(n)).aux);
-                break;
-            case N_RAW:
-            case N_RAW_TEXT:
+            }
+            NodeKind.NK_RAW() | NodeKind.NK_RAW_TEXT() => {
                 /* a raw spelling is either inline (`text`) or pooled (`aux` names
                    `num`); the lowering copies the C the emitter would print */
                 m->tmod_expr_set_text(eid, (*ar->node(n)).aux
                     ? source::InternNs::intern(ast::StrPoolNs::strpool_at( (int)(*ar->node(n)).num))
                     : source::InternNs::intern((*ar->node(n)).text));
-                break;
-            case N_OFFSETOF:
+            }
+            NodeKind.NK_OFFSETOF() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_target_key(eid, source::InternNs::intern((*ar->node(n)).text2));
                 m->tmod_expr_set_op(eid, 5);
-                break;
-            case N_CALL:
+            }
+            NodeKind.NK_CALL() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text2));
                 /* 1 plain, 2 function pointer, 3 callee expression, 4 other */
                 m->tmod_expr_set_op(eid, (*ar->node(n)).aux == 0 ? 1
                                      : ((*ar->node(n)).aux == 1 ? 2
                                         : ((*ar->node(n)).aux == 2 ? 3 : 4)));
-                break;
-            case N_MCALL:
+            }
+            NodeKind.NK_MCALL() => {
                 /* D-034 (I2): an interface subscript resolved a slot; a unique
                    trait name (the normal case) is still just `text2`. */
                 if ((*ar->node(n)).suffix && (*ar->node(n)).suffix[0])
@@ -1643,54 +1640,51 @@ impl ExprBuilderOps for ExprBuilder {
                 /* the dispatch form: 0 struct value, 2 pointer, 3 iface value,
                    4 iface pointer; recipes use 5/6/12 and are not this path */
                 m->tmod_expr_set_aux(eid, (*ar->node(n)).aux);
-                break;
-            case N_ADTCTOR:
+            }
+            NodeKind.NK_ADTCTOR() => {
                 /* `text` is the ADT tag, `num` the variant index; the variant's
                    union member and field names come from the TIR ADT table. */
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_num(eid, (*ar->node(n)).num);
-                break;
-            case N_SLICE_INDEX:
-            case N_SLICE_RANGE:
-            case N_SLICE_GET:
+            }
+            NodeKind.NK_SLICE_INDEX() | NodeKind.NK_SLICE_RANGE() | NodeKind.NK_SLICE_GET() => {
                 /* 0 index, 1 range, 2 get; `aux` carries the range's view form
                    (1 array, 2 slice, 3 whole array). */
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_op(eid, k == N_SLICE_INDEX ? 0
                                      : (k == N_SLICE_RANGE ? 1 : 2));
                 m->tmod_expr_set_aux(eid, (*ar->node(n)).aux);
-                break;
-            case N_INIT_RANGE:
-            case N_INIT_BRACE:
-            case N_INIT_MBRACE:
+            }
+            NodeKind.NK_INIT_RANGE() | NodeKind.NK_INIT_BRACE() | NodeKind.NK_INIT_MBRACE() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_target_key(eid,
                     source::InternNs::intern((*ar->node(n)).text2));
                 m->tmod_expr_set_num(eid, (*ar->node(n)).num);
                 m->tmod_expr_set_aux(eid, (*ar->node(n)).aux);
-                break;
-            case N_BOX:
+            }
+            NodeKind.NK_BOX() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_member(eid,
                     source::InternNs::intern((*ar->node(n)).text2));
                 m->tmod_expr_set_aux(eid, (*ar->node(n)).aux);
-                break;
-            case N_NEWOBJ:
+            }
+            NodeKind.NK_NEWOBJ() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text2));
                 m->tmod_expr_set_member(eid,
                     source::InternNs::intern((*ar->node(n)).text));
-                break;
-            case N_INTO:
+            }
+            NodeKind.NK_INTO() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_aux(eid, (*ar->node(n)).aux);
                 /* the AST node index: an INTO_SELF records its owner that way */
                 m->tmod_expr_set_num(eid, n);
-                break;
-            case N_INTO_SELF:
+            }
+            NodeKind.NK_INTO_SELF() => {
                 m->tmod_expr_set_num(eid, (*ar->node(n)).num);
                 m->tmod_expr_set_aux(eid, (*ar->node(n)).aux);
-                break;
-            case N_CLOSURE: {
+            }
+            NodeKind.NK_CLOSURE() => {
+                {
                 /* The environment initialiser: the capture names in order, or `0`
                    for a capturing-free literal. A nested literal (inside another
                    trampoline) reads the outer environment, but those bodies are
@@ -1727,33 +1721,29 @@ impl ExprBuilderOps for ExprBuilder {
                 m->tmod_expr_set_num(eid, ci);
                 m->tmod_expr_set_aux(eid, (*ar->node(n)).aux);
                 m->tmod_expr_set_text(eid, source::InternNs::intern(buf));
-                break;
             }
-            case N_MATCH:
+            }
+            NodeKind.NK_MATCH() => {
                 /* `text` is the ADT tag, `text2` the result type (expression
                    form), `aux` the pointer-subject flag. */
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_member(eid, source::InternNs::intern((*ar->node(n)).text2));
                 m->tmod_expr_set_aux(eid, (*ar->node(n)).aux);
-                break;
-            case N_TRY:
+            }
+            NodeKind.NK_TRY() => {
                 /* the parser stamped the operand's Result spelling */
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_num(eid, n);
-                break;
-            case N_OPT:
+            }
+            NodeKind.NK_OPT() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 m->tmod_expr_set_aux(eid, (*ar->node(n)).aux);
-                break;
-            case N_BIN:
-            case N_UNARY:
-            case N_ASSIGN:
-            case N_POST:
-            case N_PRE:
+            }
+            NodeKind.NK_BIN() | NodeKind.NK_UNARY() | NodeKind.NK_ASSIGN() | NodeKind.NK_POST() | NodeKind.NK_PRE() => {
                 m->tmod_expr_set_op(eid, (*ar->node(n)).aux);
-                break;
-            default:
-                break;
+            }
+            _ => {
+            }
         }
         if (self->target(eid, n) != 0) { self->depth--; return -1; }
         if (tk == TK_NAME_GLOBAL && m->pools_view()->exprs[eid - 1].target_kind == RT_DIRECT
