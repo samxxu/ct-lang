@@ -598,3 +598,15 @@
   `limits_sync` → 52 caps / 119 mirrors / 0 drift
 - 剩余 D3：`snprintf` 196 处（grammar 85 / semantics 30 / pkg 30 / symbols 25 /
   build 10 / emit 8 / lir 7 / cli 1）
+
+### D3 切片⑦·grammar 余下本地消息缓冲 22 处（红证）
+
+- 红证（T-7）：`baseline: 41a4f521e`，夹具 `test/gates/d3_grammar_snprintf3.sh`
+  - 命令：`sh test/gates/d3_grammar_snprintf3.sh`
+  - 原始输出：`FAIL d3_grammar_snprintf3: grammar snprintf=85 (expected <= 63)`
+  - 退出码：1
+- 范围：`grammar/Expr.h.ct`（`msg`/`semsg`）、`ExprCallCheck`（`msg`）、
+  `ExprClosure`（`msg` ×5）、`ExprInstantiate`、`ExprTypeParse`（`nbuf`）、
+  `Mem2Writes`、`ParseSupport`（`msg` ×2）、`Stmt.h`（`msg` ×4 + `nbuf`）、
+  `StmtMatch`（`row`/`head`/`lit` ×2）共 22 处本地消息缓冲改 `ct_scratch_fmt`；
+  判据 grammar 域 `snprintf <= 63`。
