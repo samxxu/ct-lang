@@ -680,43 +680,45 @@ impl LirCondOps for LirCond {
     const char * bin_op(int op)
     {
 
-    switch (op) {
-        case LB_SUB: return "-";
-        case LB_MUL: return "*";
-        case LB_DIV: return "/";
-        case LB_MOD: return "%";
-        case LB_LT: return "<";
-        case LB_GT: return ">";
-        case LB_LE: return "<=";
-        case LB_GE: return ">=";
-        case LB_EQ: return "==";
-        case LB_NE: return "!=";
-        case LB_AND: return "&&";
-        case LB_OR: return "||";
-        case LB_XOR: return "^";
-        case LB_BAND: return "&";
-        case LB_BOR: return "|";
-        case LB_SHL: return "<<";
-        case LB_SHR: return ">>";
-        case LB_COMMA: return ",";
-        default: return "+";
+    /* D4 (SH-195): the LB_* op codes are macros, so the arms are integer
+       literals (S4 literal patterns). */
+    match (op) {
+        2 => { return "-"; }
+        3 => { return "*"; }
+        4 => { return "/"; }
+        11 => { return "%"; }
+        5 => { return "<"; }
+        6 => { return ">"; }
+        7 => { return "<="; }
+        8 => { return ">="; }
+        9 => { return "=="; }
+        10 => { return "!="; }
+        12 => { return "&&"; }
+        13 => { return "||"; }
+        14 => { return "^"; }
+        15 => { return "&"; }
+        16 => { return "|"; }
+        17 => { return "<<"; }
+        18 => { return ">>"; }
+        19 => { return ","; }
+        _ => { return "+"; }
     }
     }
     const char * assign_op(int op)
     {
 
-    switch (op) {
-        case 1: return " += ";
-        case 2: return " -= ";
-        case 3: return " *= ";
-        case 4: return " /= ";
-        case 5: return " %= ";
-        case 6: return " &= ";
-        case 7: return " |= ";
-        case 8: return " ^= ";
-        case 9: return " <<= ";
-        case 10: return " >>= ";
-        default: return " = ";
+    match (op) {
+        1 => { return " += "; }
+        2 => { return " -= "; }
+        3 => { return " *= "; }
+        4 => { return " /= "; }
+        5 => { return " %= "; }
+        6 => { return " &= "; }
+        7 => { return " |= "; }
+        8 => { return " ^= "; }
+        9 => { return " <<= "; }
+        10 => { return " >>= "; }
+        _ => { return " = "; }
     }
     }
 }

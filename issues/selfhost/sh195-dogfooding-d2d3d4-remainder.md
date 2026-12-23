@@ -296,3 +296,14 @@
 - 范围：`selfhost/ct-ast/emit/LirPrint.type.ct` 的 `bin_op`（LB_*）与
   `assign_op`（1..10 赋值码）两处 `switch` 改 `match`（整数字面量模式）；
   判据 emit 域 `switch <= 27`。
+
+### D4 切片⑬·emit `bin_op` / `assign_op`（绿证）
+
+- 改动：`emit/LirPrint.type.ct` 的 `bin_op`（LB_*）与 `assign_op`（1..10 赋值码）
+  两处 `switch` 改 `match`（整数字面量模式）；行为不变
+- `sh test/gates/d4_emit_switch.sh` → `d4_emit_switch: OK (emit switch=27)`
+- `tools/dogfood_metrics.py --print`：emit 行 `switch` 29 → 27；基线随批更新
+- seed 重签：`bootstrap/ct-ast/LirPrint.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193495 → 193493）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- 剩余 D4：emit 27 处（25 个 `e->kind` + 2 个后续）
