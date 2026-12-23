@@ -559,3 +559,18 @@
   - 退出码：1
 - 范围：`grammar/Parser.h.ct` 的 `msg`（十处）、`amsg`（一处）本地消息缓冲改
   `ct_scratch_fmt`；判据 grammar 域 `snprintf <= 124`。
+
+### D3 切片⑤·grammar `Parser` 十一处本地消息缓冲（绿证）
+
+- 改动：`grammar/Parser.h.ct` 的 `msg`（十处）与 `amsg`（一处）本地定长缓冲
+  `snprintf` 改 `ct_scratch_fmt`；声明改 `const char *msg = ""` / `const char *amsg = ""`；
+  输出不变
+- `sh test/gates/d3_grammar_snprintf.sh` → `d3_grammar_snprintf: OK (grammar snprintf=124)`
+- `tools/dogfood_metrics.py --print`：grammar 行 `snprintf` 135 → 124；基线随批更新
+- `libc-ratchet-baseline.tsv` 收紧（snprintf 246 → 235）
+- seed 重签：`bootstrap/ct-ast/Parser.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193372 不变）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK；
+  `limits_sync` → 52 caps / 119 mirrors / 0 drift
+- 剩余 D3：`snprintf` 235 处（grammar 124 / semantics 30 / pkg 30 / symbols 25 /
+  build 10 / emit 8 / lir 7 / cli 1）

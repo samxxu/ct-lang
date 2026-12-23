@@ -59,7 +59,7 @@ selfhost/ct-ast/grammar/Mem2Writes.type.ct	10	0	0	0	1	0	2	0	0
 selfhost/ct-ast/grammar/ParseSupport.h.ct	15	7	1	7	12	0	1	0	54
 selfhost/ct-ast/grammar/ParseUnit.h.ct	2	4	2	0	0	1	0	1	5
 selfhost/ct-ast/grammar/ParseUtilOps.type.ct	2	2	0	0	0	0	0	0	0
-selfhost/ct-ast/grammar/Parser.h.ct	80	13	0	1	29	2	2	30	10
+selfhost/ct-ast/grammar/Parser.h.ct	80	13	0	1	18	2	2	30	10
 selfhost/ct-ast/grammar/PrecedenceChain.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/grammar/StdTable.type.ct	2	0	0	0	0	0	0	0	0
 selfhost/ct-ast/grammar/Stmt.h.ct	33	7	0	0	5	1	0	21	10

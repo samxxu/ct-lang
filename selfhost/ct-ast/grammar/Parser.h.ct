@@ -848,8 +848,8 @@ impl ParseDeclAheadOps for ParseDecl {
         struct AliasExport *w11_alias_export_14 = self->p->wire.sym->aliases();
             w11_alias_export_14->abort_type_alias();
             {
-                char msg[512];
-                snprintf(msg, sizeof msg, "type alias '%s' cannot name a trait", name);
+                const char *msg = "";
+                msg = source::ct_scratch_fmt( "type alias '%s' cannot name a trait", name);
                 return self->p->wire.sup->ps_fail( msg);
             }
         }
@@ -2152,7 +2152,7 @@ impl ParseGenericOps for ParseGeneric {
     {
         struct Parser *h_p = self->p;
         int i, k, si, base;
-        char msg[512];
+        const char *msg = "";
 
         base = diag::DiagStats::nsem();
         for (i = 0; i < h_p->wire.sym->fns()->nginsts; i++) {
@@ -2177,7 +2177,7 @@ impl ParseGenericOps for ParseGeneric {
             si = w11_adt_181->find_struct(tbase);
             if (si < 0) {
             struct FnRegistry *w11_fns_91 = h_p->wire.sym->fns();
-                snprintf(msg, sizeof msg,
+                msg = source::ct_scratch_fmt(
                          "type argument '%s' cannot satisfy trait '%s' (not a struct)",
                          h_p->wire.sym->fns()->ginsts[i].targ, w11_fns_91->fn_at(f)->bound);
                 diag::DiagBanner::sem_error(source::PosNs::new(h_p->wire.sym->fns()->ginsts[i].line, h_p->wire.sym->fns()->ginsts[i].col),
@@ -2192,7 +2192,7 @@ impl ParseGenericOps for ParseGeneric {
             if (!ok) {
             struct FnRegistry *w11_fns_94 = h_p->wire.sym->fns();
             struct AdtTable *w11_adt_183 = h_p->wire.sym->adt();
-                snprintf(msg, sizeof msg,
+                msg = source::ct_scratch_fmt(
                          "type argument '%s' does not implement trait '%s'",
                          w11_adt_183->struct_at(si)->name, w11_fns_94->fn_at(f)->bound);
                 diag::DiagBanner::sem_error(source::PosNs::new(h_p->wire.sym->fns()->ginsts[i].line, h_p->wire.sym->fns()->ginsts[i].col),
@@ -2207,7 +2207,7 @@ impl ParseGenericOps for ParseGeneric {
         int i, k, k2, base, n, ntm;
         struct StructInst *ins = h_p->wire.sym->adt()->regs->inst.ct_insts(&n);
         struct StructTmpl *tp = h_p->wire.sym->adt()->regs->tmpl.ct_tmpls(&ntm);
-        char msg[512];
+        const char *msg = "";
 
         base = diag::DiagStats::nsem();
         (void)ntm;
@@ -2225,7 +2225,7 @@ impl ParseGenericOps for ParseGeneric {
                 struct AliasTable *w11_aliases_184 = h_p->wire.sym->aliases()->table;
 
                 if (w11_aliases_184->find_trait(tp[ti].bound[k]) < 0) {
-                    snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
+                    msg = source::ct_scratch_fmt( "unknown trait '%s' in a generic bound",
                              tp[ti].bound[k]);
                     diag::DiagBanner::sem_error(source::PosNs::new(ins[i].line, ins[i].col), msg, PsUtilNs::path());
                     continue;
@@ -2253,7 +2253,7 @@ impl ParseGenericOps for ParseGeneric {
                     }
                 }
                 if (!ok) {
-                    snprintf(msg, sizeof msg,
+                    msg = source::ct_scratch_fmt(
                              "instance argument '%s' does not satisfy the bound '%s'",
                              arg, tp[ti].bound[k]);
                     diag::DiagBanner::sem_error(source::PosNs::new(ins[i].line, ins[i].col), msg, PsUtilNs::path());
@@ -2266,7 +2266,7 @@ impl ParseGenericOps for ParseGeneric {
     {
         struct Parser *h_p = self->p;
         int i, k, k2, base, si, ti, ok;
-        char msg[512];
+        const char *msg = "";
         const char *tbase;
 
         base = diag::DiagStats::nsem();
@@ -2281,7 +2281,7 @@ impl ParseGenericOps for ParseGeneric {
                 struct AliasTable *w11_aliases_188 = h_p->wire.sym->aliases()->table;
 
                 if (w11_aliases_188->find_trait(h_p->wire.sym->adt()->traits[ti].bound[k]) < 0) {
-                    snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
+                    msg = source::ct_scratch_fmt( "unknown trait '%s' in a generic bound",
                              h_p->wire.sym->adt()->traits[ti].bound[k]);
                     diag::DiagBanner::sem_error(source::PosNs::new(h_p->wire.sym->adt()->traits[i].line, 1), msg, PsUtilNs::path());
                     continue;
@@ -2300,7 +2300,7 @@ impl ParseGenericOps for ParseGeneric {
                             ok = 1;
                 }
                 if (!ok) {
-                    snprintf(msg, sizeof msg,
+                    msg = source::ct_scratch_fmt(
                              "'%s' does not satisfy the bound '%s' of '%s'",
                              tbase, h_p->wire.sym->adt()->traits[ti].bound[k],
                              h_p->wire.sym->adt()->traits[ti].name);
@@ -2850,8 +2850,8 @@ impl ParseEnumOps for ParseEnum {
                    `String` instead and take a view with `as_str()`. */
                 if (h_p->wire.sup->ps_str_handle_kind( (*h_p->wire.arena->node(fld)).text) == 3
                     || h_p->wire.sup->ps_str_handle_kind( (*h_p->wire.arena->node(fld)).text) == 4) {
-                    char msg[MAX_TEXT * 2];
-                    snprintf(msg, sizeof msg,
+                    const char *msg = "";
+                    msg = source::ct_scratch_fmt(
                              "an ADT payload cannot be a bare '%s' view; store a 'String' and take a view with as_str()",
                              h_p->wire.sup->ps_str_handle_kind( (*h_p->wire.arena->node(fld)).text) == 4
                                  ? "U16Str" : "Str");
@@ -3042,8 +3042,8 @@ impl ParseImplOps for ParseImpl {
                     int impl_ann = (*h_p->wire.arena->node(k2)).aux;
                     int trait_ann = h_p->wire.sym->adt()->traits[ti].m[tm_i].ann_at(pk2);
                     if (impl_ann != trait_ann) {
-                        char amsg[MAX_TEXT + 96];
-                        snprintf(amsg, sizeof amsg,
+                        const char *amsg = "";
+                        amsg = source::ct_scratch_fmt(
                                  "parameter %d ref/out annotation does not match the trait's",
                                  pk2 + 1);
                         return diag::DiagBanner::sem_error(source::PosNs::new(mline, mcol), amsg,
@@ -4043,8 +4043,8 @@ impl ParseBodyOps for ParseBody {
         int i;
         for (i = 0; i < h_p->scratch.nout; i++)
             if ((mask & (1 << i)) == 0) {
-                char msg[320];
-                snprintf(msg, sizeof msg,
+                const char *msg = "";
+                msg = source::ct_scratch_fmt(
                          "out parameter '%s' is not assigned on every path",
                          h_p->state.out_names[i]);
                 return diag::DiagBanner::sem_error(source::PosNs::new(line, 1), msg, PsUtilNs::path());
@@ -5511,8 +5511,8 @@ impl ParseRecordDeclOps for Parser {
             if (!PsProbeNs::in_builtin_layer()
                 && (strcmp(name, "Vec") == 0 || strcmp(name, "Map") == 0
                     || strcmp(name, "MapEntry") == 0)) {
-                char msg[MAX_TEXT * 2];
-                snprintf(msg, sizeof msg,
+                const char *msg = "";
+                msg = source::ct_scratch_fmt(
                          "'%s' is a built-in type and cannot be redeclared", name);
                 return diag::DiagBanner::sem_error(source::PosNs::new(struct_line, 1), msg, PsUtilNs::path());
             }

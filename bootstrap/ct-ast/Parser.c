@@ -932,8 +932,8 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclAheadOps_parse_type_alias(void 
         struct symbols_AliasExport * w11_alias_export_14 = ct_symbols_Symbols_aliases(_self->p->wire.sym);
         w11_alias_export_14->__symbols_typealiasops_vptr->abort_type_alias(w11_alias_export_14);
         {
-            char msg[512];
-            snprintf(msg, sizeof(msg), "type alias '%s' cannot name a trait", name);
+            const char * msg = "";
+            msg = ct_source_ct_scratch_fmt("type alias '%s' cannot name a trait", name);
             return ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, msg);
         }
     }
@@ -2269,7 +2269,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_generic_bounds(
     int k;
     int si;
     int base;
-    char msg[512];
+    const char * msg = "";
     base = ct_diag_DiagStats_nsem();
     for (i = 0; i < ct_symbols_Symbols_fns(h_p->wire.sym)->nginsts; i++)     {
         int f = ct_symbols_Symbols_fns(h_p->wire.sym)->ginsts[i].func;
@@ -2309,7 +2309,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_generic_bounds(
         si = w11_adt_181->__symbols_structops_vptr->find_struct(w11_adt_181, tbase);
         if (si < 0)         {
             struct symbols_FnRegistry * w11_fns_91 = ct_symbols_Symbols_fns(h_p->wire.sym);
-            snprintf(msg, sizeof(msg), "type argument '%s' cannot satisfy trait '%s' (not a struct)", ct_symbols_Symbols_fns(h_p->wire.sym)->ginsts[i].targ, w11_fns_91->__symbols_fnops_vptr->fn_at(w11_fns_91, f)->bound);
+            msg = ct_source_ct_scratch_fmt("type argument '%s' cannot satisfy trait '%s' (not a struct)", ct_symbols_Symbols_fns(h_p->wire.sym)->ginsts[i].targ, w11_fns_91->__symbols_fnops_vptr->fn_at(w11_fns_91, f)->bound);
             ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_symbols_Symbols_fns(h_p->wire.sym)->ginsts[i].line, ct_symbols_Symbols_fns(h_p->wire.sym)->ginsts[i].col), msg, ct_grammar_PsUtilNs_path());
             continue;
         }
@@ -2322,7 +2322,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_generic_bounds(
         if ((!ok))         {
             struct symbols_FnRegistry * w11_fns_94 = ct_symbols_Symbols_fns(h_p->wire.sym);
             struct symbols_AdtTable * w11_adt_183 = ct_symbols_Symbols_adt(h_p->wire.sym);
-            snprintf(msg, sizeof(msg), "type argument '%s' does not implement trait '%s'", w11_adt_183->__symbols_structops_vptr->struct_at(w11_adt_183, si)->name, w11_fns_94->__symbols_fnops_vptr->fn_at(w11_fns_94, f)->bound);
+            msg = ct_source_ct_scratch_fmt("type argument '%s' does not implement trait '%s'", w11_adt_183->__symbols_structops_vptr->struct_at(w11_adt_183, si)->name, w11_fns_94->__symbols_fnops_vptr->fn_at(w11_fns_94, f)->bound);
             ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_symbols_Symbols_fns(h_p->wire.sym)->ginsts[i].line, ct_symbols_Symbols_fns(h_p->wire.sym)->ginsts[i].col), msg, ct_grammar_PsUtilNs_path());
         }
     }
@@ -2343,7 +2343,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_struct_bounds(v
     struct symbols_StructInst * ins = _ct_tmp154->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp154->regs->inst, (&n));
     struct symbols_AdtTable * _ct_tmp155 = ct_symbols_Symbols_adt(h_p->wire.sym);
     struct symbols_StructTmpl * tp = _ct_tmp155->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp155->regs->tmpl, (&ntm));
-    char msg[512];
+    const char * msg = "";
     base = ct_diag_DiagStats_nsem();
     (void)(ntm);
     if (((!ins) || (!tp)))     {
@@ -2369,7 +2369,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_struct_bounds(v
             arg = ins[i].carg[k];
             struct symbols_AliasTable * w11_aliases_184 = ct_symbols_Symbols_aliases(h_p->wire.sym)->table;
             if (w11_aliases_184->__symbols_traitops_vptr->find_trait(w11_aliases_184, tp[ti].bound[k]) < 0)             {
-                snprintf(msg, sizeof(msg), "unknown trait '%s' in a generic bound", tp[ti].bound[k]);
+                msg = ct_source_ct_scratch_fmt("unknown trait '%s' in a generic bound", tp[ti].bound[k]);
                 ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ins[i].line, ins[i].col), msg, ct_grammar_PsUtilNs_path());
                 continue;
             }
@@ -2399,7 +2399,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_struct_bounds(v
                 }
             }
             if ((!ok))             {
-                snprintf(msg, sizeof(msg), "instance argument '%s' does not satisfy the bound '%s'", arg, tp[ti].bound[k]);
+                msg = ct_source_ct_scratch_fmt("instance argument '%s' does not satisfy the bound '%s'", arg, tp[ti].bound[k]);
                 ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ins[i].line, ins[i].col), msg, ct_grammar_PsUtilNs_path());
             }
         }
@@ -2418,7 +2418,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_trait_bounds(vo
     int si;
     int ti;
     int ok;
-    char msg[512];
+    const char * msg = "";
     const char * tbase;
     base = ct_diag_DiagStats_nsem();
     for (i = 0; i < ct_symbols_Symbols_adt(h_p->wire.sym)->ntraits; i++)     {
@@ -2437,7 +2437,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_trait_bounds(vo
             arg = ct_symbols_Symbols_adt(h_p->wire.sym)->traits[i].carg[k];
             struct symbols_AliasTable * w11_aliases_188 = ct_symbols_Symbols_aliases(h_p->wire.sym)->table;
             if (w11_aliases_188->__symbols_traitops_vptr->find_trait(w11_aliases_188, ct_symbols_Symbols_adt(h_p->wire.sym)->traits[ti].bound[k]) < 0)             {
-                snprintf(msg, sizeof(msg), "unknown trait '%s' in a generic bound", ct_symbols_Symbols_adt(h_p->wire.sym)->traits[ti].bound[k]);
+                msg = ct_source_ct_scratch_fmt("unknown trait '%s' in a generic bound", ct_symbols_Symbols_adt(h_p->wire.sym)->traits[ti].bound[k]);
                 ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_symbols_Symbols_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_grammar_PsUtilNs_path());
                 continue;
             }
@@ -2458,7 +2458,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_trait_bounds(vo
                 }
             }
             if ((!ok))             {
-                snprintf(msg, sizeof(msg), "'%s' does not satisfy the bound '%s' of '%s'", tbase, ct_symbols_Symbols_adt(h_p->wire.sym)->traits[ti].bound[k], ct_symbols_Symbols_adt(h_p->wire.sym)->traits[ti].name);
+                msg = ct_source_ct_scratch_fmt("'%s' does not satisfy the bound '%s' of '%s'", tbase, ct_symbols_Symbols_adt(h_p->wire.sym)->traits[ti].bound[k], ct_symbols_Symbols_adt(h_p->wire.sym)->traits[ti].name);
                 ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_symbols_Symbols_adt(h_p->wire.sym)->traits[i].line, 1), msg, ct_grammar_PsUtilNs_path());
             }
         }
@@ -3152,8 +3152,8 @@ static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_adt_variants(void *self
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(h_p->wire.arena, fld)).line, (*ct_ast_Arena_node(h_p->wire.arena, fld)).num), ct_source_ct_scratch_fmt("too many payload fields for '%s.%s' (limit 65536)", name, (*ct_ast_Arena_node(h_p->wire.arena, tn)).text), ct_grammar_PsUtilNs_path());
             }
             if (((ct_grammar_ParseSupport_ps_str_handle_kind(h_p->wire.sup, (*ct_ast_Arena_node(h_p->wire.arena, fld)).text) == 3) || (ct_grammar_ParseSupport_ps_str_handle_kind(h_p->wire.sup, (*ct_ast_Arena_node(h_p->wire.arena, fld)).text) == 4)))             {
-                char msg[MAX_TEXT * 2];
-                snprintf(msg, sizeof(msg), "an ADT payload cannot be a bare '%s' view; store a 'String' and take a view with as_str()", ((ct_grammar_ParseSupport_ps_str_handle_kind(h_p->wire.sup, (*ct_ast_Arena_node(h_p->wire.arena, fld)).text) == 4) ? "U16Str" : "Str"));
+                const char * msg = "";
+                msg = ct_source_ct_scratch_fmt("an ADT payload cannot be a bare '%s' view; store a 'String' and take a view with as_str()", ((ct_grammar_ParseSupport_ps_str_handle_kind(h_p->wire.sup, (*ct_ast_Arena_node(h_p->wire.arena, fld)).text) == 4) ? "U16Str" : "Str"));
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(h_p->wire.arena, fld)).line, (*ct_ast_Arena_node(h_p->wire.arena, fld)).num), msg, ct_grammar_PsUtilNs_path());
             }
         }
@@ -3359,8 +3359,8 @@ static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_sig_check(void *self, i
                 int impl_ann = (*ct_ast_Arena_node(h_p->wire.arena, k2)).aux;
                 int trait_ann = ct_symbols_Symbols_adt(h_p->wire.sym)->traits[ti].m[tm_i].__symbols_methodsigops_vptr->ann_at(&ct_symbols_Symbols_adt(h_p->wire.sym)->traits[ti].m[tm_i], pk2);
                 if (impl_ann != trait_ann)                 {
-                    char amsg[MAX_TEXT + 96];
-                    snprintf(amsg, sizeof(amsg), "parameter %d ref/out annotation does not match the trait's", (pk2 + 1));
+                    const char * amsg = "";
+                    amsg = ct_source_ct_scratch_fmt("parameter %d ref/out annotation does not match the trait's", (pk2 + 1));
                     return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(mline, mcol), amsg, ct_grammar_PsUtilNs_path());
                 }
             }
@@ -4485,8 +4485,8 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_out_report(void *sel
     int i;
     for (i = 0; i < h_p->scratch.nout; i++)     {
         if ((mask & (1 << i)) == 0)         {
-            char msg[320];
-            snprintf(msg, sizeof(msg), "out parameter '%s' is not assigned on every path", h_p->state.out_names[i]);
+            const char * msg = "";
+            msg = ct_source_ct_scratch_fmt("out parameter '%s' is not assigned on every path", h_p->state.out_names[i]);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, 1), msg, ct_grammar_PsUtilNs_path());
         }
     }
@@ -6148,8 +6148,8 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_record_def(void *s
             return (-1);
         }
         if (((!ct_grammar_PsProbeNs_in_builtin_layer()) && (((strcmp(name, "Vec") == 0) || (strcmp(name, "Map") == 0)) || (strcmp(name, "MapEntry") == 0))))         {
-            char msg[MAX_TEXT * 2];
-            snprintf(msg, sizeof(msg), "'%s' is a built-in type and cannot be redeclared", name);
+            const char * msg = "";
+            msg = ct_source_ct_scratch_fmt("'%s' is a built-in type and cannot be redeclared", name);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(struct_line, 1), msg, ct_grammar_PsUtilNs_path());
         }
         if (ct_grammar_ParseSupport_ps_add_type(_self->wire.sup, qname, (is_union ? 6 : 1)) != 0)         {
