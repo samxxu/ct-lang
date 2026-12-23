@@ -2130,8 +2130,10 @@ impl LirStmtArmOps for LirStmtArm {
 
     int i;
     (void)i;
-    switch (s->kind) {
-        case LS_DECLS: {
+    /* D4 (SH-195): the single-arm kind test reads as a match. */
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_DECLS() => {
+            {
             int i;
             for (i = 0; i < s->nkids; i++) {
                 struct Lstmt *sub;
@@ -2141,7 +2143,9 @@ impl LirStmtArmOps for LirStmtArm {
                 if (self->p->st.decl(sub, ind, 0) != 0) return -1;
             }
             return 0;
+            }
         }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -2149,8 +2153,8 @@ impl LirStmtArmOps for LirStmtArm {
     {
     struct LowerSession *w = self->w;
 
-    switch (s->kind) {
-        case LS_ASSIGN:
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_ASSIGN() => {
             if (s->sold_temp > 0 || s->retain_rhs) {
                 /* D-013 §3 rebind: hold the old value, retain/move the new
                    one, then release the old -- one statement expression. */
@@ -2189,33 +2193,37 @@ impl LirStmtArmOps for LirStmtArm {
             if (s->brace) fputs("; }\n", w->cursor.out);
             else fputs(";\n", w->cursor.out);
             return 0;
-        case LS_EXPR:
+        }
+        LStmtKind.LS_EXPR() => {
             self->p->cond.ind(ind, w->cursor.out);
             if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
             fputs(";\n", w->cursor.out);
             return 0;
-        case LS_CLOSURE_DECL:
+        }
+        LStmtKind.LS_CLOSURE_DECL() => {
             self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out,
                     "struct _ct_cl_env_%d __attribute__((unused)) "
                     "_ct_cl_env_v_%d = { %s };\n", s->origin, s->origin,
                     s->name ? s->name : "0");
             return 0;
+        }
+        _ => { return -1; }
     }
-    return -1;
     }
     int stmt_3(struct Lstmt *s, int ind)
     {
     struct LowerSession *w = self->w;
 
-    switch (s->kind) {
-        case LS_SWITCH:
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_SWITCH() => {
             self->p->cond.ind(ind, w->cursor.out);
             fputs("switch (", w->cursor.out);
             if (self->p->ex.expr(s->cond, PW_COND) != 0) return -1;
             fputs(") ", w->cursor.out);
             return self->p->st.block(s->body_blk, ind);
-        case LS_CASE:
+        }
+        LStmtKind.LS_CASE() => {
             self->p->cond.ind(ind, w->cursor.out);
             if (s->aux) {
                 fputs("default:", w->cursor.out);
@@ -2252,7 +2260,8 @@ impl LirStmtArmOps for LirStmtArm {
                 }
             }
             return 0;
-        case LS_DO:
+        }
+        LStmtKind.LS_DO() => {
             self->p->cond.ind(ind, w->cursor.out);
             fputs("do {\n", w->cursor.out);
             if (self->p->st.stmts_only(s->body_blk, ind + 1) != 0) return -1;
@@ -2261,8 +2270,9 @@ impl LirStmtArmOps for LirStmtArm {
             if (self->p->ex.expr(s->cond, PW_COND) != 0) return -1;
             fputs(");\n", w->cursor.out);
             return 0;
+        }
+        _ => { return -1; }
     }
-    return -1;
     }
     int stmt_4(struct Lstmt *s, int ind)
     {

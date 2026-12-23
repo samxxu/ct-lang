@@ -316,3 +316,18 @@
   - 退出码：1
 - 范围：`selfhost/ct-ast/emit/LirPrint.type.ct` 中「函数首句即 `switch (e->kind)`」
   的两处叶子 helper 改 `match`；判据 emit 域 `switch <= 25`（本屏里程碑）。
+
+### D4 切片⑭·emit `LirPrint` 三处 `s->kind`（绿证）
+
+- 改动：`lir/LModule.type.ct` 新增 `pub enum LExprKind` / `pub enum LStmtKind`
+  （按 `LE_*` / `LS_*` 数值顺序、空缺用 `LEK_UNUSED0` / `LSK_UNUSED0` 占位，
+  与 AST 的 `N_*` / `NK_*` 同一手法）；`emit/LirPrint.type.ct` 的
+  `stmt_0`（单臂 `LS_DECLS`）、`stmt_2`、`stmt_3` 三处 `switch (s->kind)` 改
+  `match ((LStmtKind){ .tag = s->kind })`；行为不变
+- `sh test/gates/d4_emit_switch2.sh` → `d4_emit_switch2: OK (emit switch=24)`
+- `tools/dogfood_metrics.py --print`：emit 行 `switch` 27 → 24；基线随批更新
+- seed 重签：`bootstrap/ct-ast/LModule.c` / `LirPrint.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193493 → 193497）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK；
+  `type_cap_report --check` → OK
+- 剩余 D4：emit 24 处

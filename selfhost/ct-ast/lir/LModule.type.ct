@@ -207,6 +207,92 @@ namespace lir;
 #define LR_RECIPE           2
 #define LR_INTRINSIC        3
 
+/* D4 (SH-195): the matchable views of `Lexpr.kind` / `Lstmt.kind`. The tree
+   keeps its int tag; these variants are declared in numeric order so
+   `(LExprKind){ .tag = e->kind }` is a faithful view of the flat int. One
+   variant per `LE_*` / `LS_*` value, with unused numbers spelled out so the
+   tag == value invariant holds, the same way the AST NodeKind list does. */
+pub enum LExprKind {
+    LEK_UNUSED0(),
+    LE_NUM(),
+    LE_FNUM(),
+    LE_STR(),
+    LE_NAME(),
+    LE_FIELD(),
+    LE_ARROW(),
+    LE_INDEX(),
+    LE_DEREF(),
+    LE_ADDR(),
+    LE_CAST(),
+    LE_UNARY(),
+    LE_BINARY(),
+    LE_ASSIGN(),
+    LE_CALL(),
+    LE_INTRINSIC(),
+    LE_POST(),
+    LE_PRE(),
+    LE_TERN(),
+    LE_TEMP(),
+    LE_RAW(),
+    LE_SIZEOF(),
+    LE_OFFSETOF(),
+    LE_REF(),
+    LE_FNCALL(),
+    LE_CALLEXPR(),
+    LE_VMCALL(),
+    LE_BOX(),
+    LE_NEWOBJ(),
+    LE_INIT_RANGE(),
+    LE_INIT_BRACE(),
+    LE_INIT_MBRACE(),
+    LE_RANGEK(),
+    LE_MCALL(),
+    LE_STRLIT(),
+    LE_COMPOUND(),
+    LE_SLICE(),
+    LE_OPT(),
+    LE_TRY(),
+    LE_CLOSURE_ARG(),
+    LE_CLOSURE_PAIR(),
+    LE_CLOSURE_CALL(),
+    LE_ADTCTOR(),
+    LE_MATCHEXPR(),
+}
+
+pub enum LStmtKind {
+    LSK_UNUSED0(),
+    LS_DECL(),
+    LS_ASSIGN(),
+    LS_EXPR(),
+    LS_DROP(),
+    LS_DEFER_RUN(),
+    LS_ERRDEFER_RUN(),
+    LS_RAWC(),
+    LS_BLOCK(),
+    LS_IF(),
+    LS_WHILE(),
+    LS_FOR(),
+    LS_JUMP(),
+    LS_GOTO(),
+    LS_LABEL(),
+    LS_SWITCH(),
+    LS_CASE(),
+    LS_EMPTY(),
+    LS_DECLS(),
+    LS_LOOP(),
+    LS_FOREACH(),
+    LS_TEMPDECL(),
+    LS_CLOSURE_DECL(),
+    LS_RELEASE(),
+    LS_MATCH(),
+    LS_MATCHBIND(),
+    LS_MATCHYIELD(),
+    LS_RETBLOCK(),
+    LS_DO(),
+    LS_RETAINPARAM(),
+    LS_MATCHWRAP(),
+}
+
 /* Type kinds for the spelling table. */
 #define LTY_OTHER           0
 #define LTY_VOID            1

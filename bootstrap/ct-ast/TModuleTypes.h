@@ -627,7 +627,7 @@ struct tir_Texpr {
 struct tir_TExprKind {
     int tag;
 };
-typedef char _ct_sassert3[
+typedef char _ct_sassert5[
     (offsetof(struct tir_TExprKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* tir_TExprKind: the tag must come first */
 struct tir_Tstmt {
     int id;
@@ -649,7 +649,7 @@ struct tir_Tstmt {
 struct tir_TStmtKind {
     int tag;
 };
-typedef char _ct_sassert4[
+typedef char _ct_sassert6[
     (offsetof(struct tir_TStmtKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* tir_TStmtKind: the tag must come first */
 struct tir_Tscope {
     int id;
