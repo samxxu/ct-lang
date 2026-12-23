@@ -658,3 +658,17 @@
   `limits_sync` → 52 caps / 115 mirrors / 0 drift
 - 剩余 D3：`snprintf` 164 处（grammar 53 / semantics 30 / pkg 30 / symbols 25 /
   build 10 / emit 8 / lir 7 / cli 1）
+
+### D3 切片⑨·删除十二个无调用者的 `out`/`cap` 包装函数（红证）
+
+- 红证（T-7）：`baseline: 2fdbea6c8`，夹具 `test/gates/d3_dead_wrappers.sh`
+  - 命令：`sh test/gates/d3_dead_wrappers.sh`
+  - 原始输出：`FAIL d3_dead_wrappers: grammar snprintf=53 (expected <= 37)`
+  - 退出码：1
+- 范围：删除 12 个已无调用者的 `out`/`cap` 包装（其 `_text` 版本才是现行 API）——
+  `ExprTypeText::arg_class` / `subst_tparam`、`ExprPure::bind_conv_key`、
+  `StmtRangeText::map_brace_target` / `range_element_spelling` / `range_vec_target`、
+  `StmtRangeScan::range_spelling` / `range_bound_value`、
+  `StmtLoop::range_element_bad`、`SymbolsTypeText::generic_subst`、
+  `EmitterMapText::path_base`、`EmitterQuery::qual_name`；判据 grammar <= 37、
+  emit <= 6、symbols <= 24。
