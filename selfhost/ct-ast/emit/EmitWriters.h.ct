@@ -124,7 +124,6 @@
 #define U_NOT 2
 #define U_BNOT 3
 #define P_INC 1
-#define MAX_TEXT   160
 #define OWN_CTX_RETURN 1
 /* SH-131 A3: a `?:` / `&&` / `||` node whose value a lowered statement
    sequence already produced. `text3` names the result temporary, so the
@@ -2598,7 +2597,6 @@ impl EmitInitOps for EmitInit {
         (void)ct_host;
         int starts[64], ends[64], epos[64], fields[64], litmode[64], nitem, i, depth, p, q;
         int changed, count;
-        char expr[MAX_TEXT];
         const char *et;
 
         if (len < 2 || t[0] != '{' || t[len - 1] != '}') return 0;
@@ -2705,12 +2703,7 @@ impl EmitInitOps for EmitInit {
                as a bare pointer in an owning `String` field and made `release`
                free static storage. Inspect the whole item: a short one still uses
                the local row, a long one the run-scoped pool. */
-            if (e0 - fs < MAX_TEXT) {
-                snprintf(expr, sizeof expr, "%.*s", e0 - fs, t + fs);
-                et = expr;
-            } else {
-                et = source::ct_scratch_fmt("%.*s", e0 - fs, t + fs);
-            }
+            et = source::ct_scratch_fmt("%.*s", e0 - fs, t + fs);
             if (!EmitTextNs::is_place(et)) {
                 /* PH-81: a bare string literal in a `String` field is an owning
                    value, not a `char *`; rewrite it to a heap copy so the box /
@@ -2760,12 +2753,7 @@ impl EmitInitOps for EmitInit {
                 continue;
             }
             if (kind) {
-                if (e0 - fs < MAX_TEXT) {
-                    snprintf(expr, sizeof expr, "%.*s", e0 - fs, t + fs);
-                    et = expr;
-                } else {
-                    et = source::ct_scratch_fmt("%.*s", e0 - fs, t + fs);
-                }
+                et = source::ct_scratch_fmt("%.*s", e0 - fs, t + fs);
                 if (EmitTextNs::is_place(et))
                     fprintf(ct_host->env.out, "%s_retain(&", EmitName::export_name(EmitTextNs::prefix(kind)));
                 else
@@ -3711,11 +3699,11 @@ impl EmitArgTempOps for EmitArgTemp {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
             int k, it, si = 0;
-            char tname[32];
+            const char *tname;
 
             k = ct_host->into.ntmp;
             ct_host->into.ntmp++;
-            snprintf(tname, sizeof tname, "_ct_fmt%d", k);
+            tname = source::ct_scratch_fmt("_ct_fmt%d", k);
             /* SH-224 expression form: the same `Str` view array, wrapped in a
                GNU statement expression because a template literal is an
                expression. Scalar segments are formatted into stack buffers
@@ -4563,7 +4551,7 @@ impl EmitExprKindOps for EmitExprKind {
         }
         if (a & 4) {
             int i, found, bar;
-            char dmsg[512];
+            const char *dmsg;
             if (!(a & 8))
                 return ct_host->fail_from(n, "a namespace host value is only usable as an interface value");
             found = 0;
@@ -4579,11 +4567,11 @@ impl EmitExprKindOps for EmitExprKind {
                 for (i = 0; (*ct_host->env.arena->node(n)).text3[i]; i++)
                     if ((*ct_host->env.arena->node(n)).text3[i] == '|') { bar = i; break; }
                 if (bar >= 0)
-                    snprintf(dmsg, sizeof dmsg, "no map binds trait '%.*s' to namespace '%s'",
+                    dmsg = source::ct_scratch_fmt("no map binds trait '%.*s' to namespace '%s'",
                              bar, (*ct_host->env.arena->node(n)).text3,
                              (*ct_host->env.arena->node(n)).text3 + bar + 1);
                 else
-                    snprintf(dmsg, sizeof dmsg, "no map binds trait '%s' to namespace ''",
+                    dmsg = source::ct_scratch_fmt("no map binds trait '%s' to namespace ''",
                              (*ct_host->env.arena->node(n)).text3);
                 return ct_host->fail_from(n, dmsg);
             }
@@ -8148,7 +8136,6 @@ impl EmitRecipeOps for EmitRecipe {
         struct Emitter *e = (struct Emitter *)self->e;
         (void)e;
         const char *arg;
-        char msg[512];
         int i, hk, unused, first, depth, n, q;
         const char *p;
 
@@ -8166,9 +8153,9 @@ impl EmitRecipeOps for EmitRecipe {
             if (half[i] != 0 && b->uses[i] >= 2)
                 return e->fail_from(at, "a map recipe must use a closure argument exactly once");
             if (b->uses[i] >= 2 && !EmitMapTextNs::repeatable(e->env.arena, actual[i])) {
-                snprintf(msg, sizeof msg,
-                         "map recipe uses '%s' more than once; bind the argument to a local first",
-                         b->params[i]);
+                const char *msg = source::ct_scratch_fmt(
+                    "map recipe uses '%s' more than once; bind the argument to a local first",
+                    b->params[i]);
                 return e->fail_from(at, msg);
             }
         }
@@ -8766,9 +8753,8 @@ impl EmitNodeOps for EmitNode {
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
-        /* Short fixed diagnostic: the only variable is a kind number. */
-        char msg[MAX_TEXT];
-        snprintf(msg, sizeof msg, "unknown statement node (kind %d)", nk);
+        /* Short diagnostic: the only variable is a kind number. */
+        const char *msg = source::ct_scratch_fmt("unknown statement node (kind %d)", nk);
         return ct_host->fail(msg);
     }
 }

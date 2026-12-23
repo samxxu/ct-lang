@@ -24,7 +24,7 @@ selfhost/ct-ast/diag/DiagRegistry.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/emit/DeclWriter.type.ct	28	6	0	0	0	1	3	1	2
 selfhost/ct-ast/emit/EmitHeader.type.ct	29	6	0	0	0	0	0	0	0
 selfhost/ct-ast/emit/EmitInvariant.type.ct	12	0	0	0	0	0	0	0	0
-selfhost/ct-ast/emit/EmitWriters.h.ct	108	15	1	0	9	4	7	44	55
+selfhost/ct-ast/emit/EmitWriters.h.ct	108	15	1	0	2	4	7	44	55
 selfhost/ct-ast/emit/Emitter.h.ct	2	1	0	0	0	0	0	0	15
 selfhost/ct-ast/emit/EmitterCore.type.ct	2	0	0	0	0	0	0	0	0
 selfhost/ct-ast/emit/EmitterMapText.type.ct	0	0	0	0	1	0	0	1	0

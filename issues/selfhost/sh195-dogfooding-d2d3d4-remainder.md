@@ -505,3 +505,19 @@
   - 退出码：1
 - 范围：`emit/EmitWriters.h.ct` 的 `expr`（两处）、`tname`、`dmsg`（两处）、
   `msg`（两处）本地缓冲 `snprintf` 改 `ct_scratch_fmt`；判据 emit 域 `snprintf <= 8`。
+
+### D3 切片③·emit `EmitWriters` 七处本地缓冲（绿证）
+
+- 改动：`emit/EmitWriters.h.ct` 的 `expr`（两处 `%.*s` 短/长分支）、`tname`
+  （`_ct_fmt%d`）、`dmsg`（两处）、`msg`（两处）本地缓冲 `snprintf` 改
+  `source::ct_scratch_fmt`；`expr` 短分支删除后统一走 run-scoped 池，输出不变
+- `sh test/gates/d3_emit_snprintf2.sh` → `d3_emit_snprintf2: OK (emit snprintf=8)`
+- `tools/dogfood_metrics.py --print`：emit 行 `snprintf` 15 → 8；基线随批更新
+- `libc-ratchet-baseline.tsv` 收紧（snprintf 258 → 251）
+- seed 重签：`bootstrap/ct-ast/EmitWriters.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193396 → 193380）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
+- `limits_sync`：`EmitWriters.h.ct` 的 `MAX_TEXT` 镜像在删掉两处定长缓冲后变成
+  dead mirror，已删（52 caps / 119 mirrors / 0 drift）
+- 剩余 D3：`snprintf` 251 处（grammar 135 / semantics 30 / pkg 30 / symbols 25 /
+  emit 8 / lir 12 / build 10 / cli 1）
