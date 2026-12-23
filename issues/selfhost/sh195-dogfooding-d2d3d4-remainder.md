@@ -550,3 +550,12 @@
   `limits_sync` → 52 caps / 119 mirrors / 0 drift
 - 剩余 D3：`snprintf` 246 处（grammar 135 / semantics 30 / pkg 30 / symbols 25 /
   lir 7 / build 10 / emit 8 / cli 1）
+
+### D3 切片⑤·grammar `Parser` 十一处本地消息缓冲 `snprintf`（红证）
+
+- 红证（T-7）：`baseline: 2fa39c1cf`，夹具 `test/gates/d3_grammar_snprintf.sh`
+  - 命令：`sh test/gates/d3_grammar_snprintf.sh`
+  - 原始输出：`FAIL d3_grammar_snprintf: grammar snprintf=135 (expected <= 124)`
+  - 退出码：1
+- 范围：`grammar/Parser.h.ct` 的 `msg`（十处）、`amsg`（一处）本地消息缓冲改
+  `ct_scratch_fmt`；判据 grammar 域 `snprintf <= 124`。
