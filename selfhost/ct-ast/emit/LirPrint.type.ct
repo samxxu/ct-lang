@@ -2144,10 +2144,11 @@ impl LirStmtArmOps for LirStmtArm {
     {
     struct LowerSession *w = self->w;
 
-    switch (s->kind) {
-        case LS_EMPTY:
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_EMPTY() => {
             return 0;
-        case LS_DECL:
+        }
+        LStmtKind.LS_DECL() => {
             if (self->p->st.decl(s, ind, 0) != 0) return -1;
             if (s->vptr && s->vptr_loop) {
                 const char *p = s->vptr;
@@ -2183,6 +2184,8 @@ impl LirStmtArmOps for LirStmtArm {
                 fputs("\n", w->cursor.out);
             }
             return 0;
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -2340,8 +2343,9 @@ impl LirStmtArmOps for LirStmtArm {
     {
     struct LowerSession *w = self->w;
 
-    switch (s->kind) {
-        case LS_MATCH: {
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_MATCH() => {
+            {
             char mbuf[64];
             const char *m = mbuf;
             int kn = lir::LmodFunc::lmod_temp_num(w->cursor.l, s->origin, w->flags.tmp_delta);
@@ -2428,6 +2432,8 @@ impl LirStmtArmOps for LirStmtArm {
             }
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -2435,8 +2441,9 @@ impl LirStmtArmOps for LirStmtArm {
     {
     struct LowerSession *w = self->w;
 
-    switch (s->kind) {
-        case LS_MATCHBIND: {
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_MATCHBIND() => {
+            {
             const char *m = lir::LmodFunc::lmod_temp_name(w->cursor.l, s->target, w->flags.tmp_delta);
             const char *path = s->member ? s->member : "";
             self->p->cond.ind(ind, w->cursor.out);
@@ -2458,7 +2465,9 @@ impl LirStmtArmOps for LirStmtArm {
             fputs(";\n", w->cursor.out);
             return 0;
         }
-        case LS_MATCHWRAP: {
+        }
+        LStmtKind.LS_MATCHWRAP() => {
+            {
             int kn = lir::LmodFunc::lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
             int level = ind;
             if (s->expr > 0) {
@@ -2480,6 +2489,8 @@ impl LirStmtArmOps for LirStmtArm {
             }
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -2487,8 +2498,9 @@ impl LirStmtArmOps for LirStmtArm {
     {
     struct LowerSession *w = self->w;
 
-    switch (s->kind) {
-        case LS_MATCHYIELD: {
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_MATCHYIELD() => {
+            {
             int k = lir::LmodFunc::lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
             self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "_ct_mres%d = ", k);
@@ -2496,23 +2508,28 @@ impl LirStmtArmOps for LirStmtArm {
             fputs(";\n", w->cursor.out);
             return 0;
         }
-        case LS_RETBLOCK:
+        }
+        LStmtKind.LS_RETBLOCK() => {
             if (s->body_blk <= 0 || s->body_blk > w->cursor.l->nblocks) return -1;
             return self->p->st.ret(&w->cursor.l->blocks[s->body_blk - 1], ind);
-        case LS_RELEASE:
+        }
+        LStmtKind.LS_RELEASE() => {
             self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "ct_%s_release(&", s->name ? s->name : "String");
             if (self->p->ex.expr(s->expr, PW_EXPR) != 0) return -1;
             fputs(");\n", w->cursor.out);
             return 0;
-        case LS_RETAINPARAM:
+        }
+        LStmtKind.LS_RETAINPARAM() => {
             self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "%s = ct_%s_retain(&%s);\n",
                     s->name ? s->name : "",
                     s->retain_pfx ? s->retain_pfx : "String",
                     s->name ? s->name : "");
             return 0;
-        case LS_TEMPDECL: {
+        }
+        LStmtKind.LS_TEMPDECL() => {
+            {
             const char *nm = lir::LmodFunc::lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta);
             self->p->cond.ind(ind, w->cursor.out);
             if (s->aux == 2) {
@@ -2533,6 +2550,8 @@ impl LirStmtArmOps for LirStmtArm {
             }
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -2540,8 +2559,9 @@ impl LirStmtArmOps for LirStmtArm {
     {
     struct LowerSession *w = self->w;
 
-    switch (s->kind) {
-        case LS_DROP: {
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_DROP() => {
+            {
             /* `if (x) { <T>_Drop_drop(x); free(x); x = 0; }` -- a user delete
                and an AutoDrop cleanup share this shape; the struct row decides
                whether a Drop body runs first. */
@@ -2574,9 +2594,11 @@ impl LirStmtArmOps for LirStmtArm {
             fputs("}\n", w->cursor.out);
             return 0;
         }
-        case LS_DEFER_RUN:
-        case LS_ERRDEFER_RUN:
+        }
+        LStmtKind.LS_DEFER_RUN() | LStmtKind.LS_ERRDEFER_RUN() => {
             return self->p->st.block(s->body_blk, ind);
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -2586,10 +2608,11 @@ impl LirStmtArmOps for LirStmtArm {
 
     int i;
     (void)i;
-    switch (s->kind) {
-        case LS_BLOCK:
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_BLOCK() => {
             return self->p->st.block(s->body_blk, ind);
-        case LS_IF:
+        }
+        LStmtKind.LS_IF() => {
             self->p->cond.ind(ind, w->cursor.out);
             fputs("if (", w->cursor.out);
             if (self->p->ex.expr(s->cond, PW_COND) != 0) return -1;
@@ -2601,13 +2624,15 @@ impl LirStmtArmOps for LirStmtArm {
                 if (self->p->st.block(s->else_blk, ind) != 0) return -1;
             }
             return 0;
-        case LS_WHILE:
+        }
+        LStmtKind.LS_WHILE() => {
             self->p->cond.ind(ind, w->cursor.out);
             fputs("while (", w->cursor.out);
             if (self->p->ex.expr(s->cond, PW_COND) != 0) return -1;
             fputs(") ", w->cursor.out);
             return self->p->st.block(s->body_blk, ind);
-        case LS_FOR:
+        }
+        LStmtKind.LS_FOR() => {
             if (s->aux == 1) {
                 /* `for (static int i = …; …)`: C99 forbids the storage class
                    in a for-init, so the declaration is printed in its own
@@ -2654,6 +2679,8 @@ impl LirStmtArmOps for LirStmtArm {
             if (s->step > 0 && self->p->ex.expr(s->step, PW_INLINE) != 0) return -1;
             fputs(") ", w->cursor.out);
             return self->p->st.block(s->body_blk, ind);
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -2663,8 +2690,9 @@ impl LirStmtArmOps for LirStmtArm {
 
     int i;
     (void)i;
-    switch (s->kind) {
-        case LS_FOREACH: {
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_FOREACH() => {
+            {
             int k = s->loop_k + w->flags.tmp_delta;
             const char *it = s->item_type ? s->item_type : "int";
             const char *fn = s->fname ? s->fname : "";
@@ -2742,6 +2770,8 @@ impl LirStmtArmOps for LirStmtArm {
             fputs("}\n", w->cursor.out);
             return 0;
         }
+        }
+        _ => { return -1; }
     }
     return -1;
     }
@@ -2751,8 +2781,9 @@ impl LirStmtArmOps for LirStmtArm {
 
     int i;
     (void)i;
-    switch (s->kind) {
-        case LS_LOOP: {
+    match ((LStmtKind){ .tag = s->kind }) {
+        LStmtKind.LS_LOOP() => {
+            {
             int k = s->loop_k + w->flags.tmp_delta;
             self->p->cond.ind(ind, w->cursor.out);
             if (!s->aux) {
@@ -2771,16 +2802,19 @@ impl LirStmtArmOps for LirStmtArm {
             }
             return self->p->st.block(s->body_blk, ind);
         }
-        case LS_JUMP:
+        }
+        LStmtKind.LS_JUMP() => {
             if (self->p->st.cleanups(s->cleanups, s->ncleanups, ind) != 0) return -1;
             self->p->cond.ind(ind, w->cursor.out);
             fputs(s->aux == LJ_BREAK ? "break;\n" : "continue;\n", w->cursor.out);
             return 0;
-        case LS_GOTO:
+        }
+        LStmtKind.LS_GOTO() => {
             self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "goto %s;\n", s->name ? s->name : "");
             return 0;
-        case LS_LABEL:
+        }
+        LStmtKind.LS_LABEL() => {
             self->p->cond.ind(ind, w->cursor.out);
             fprintf(w->cursor.out, "%s:\n", s->name ? s->name : "");
             self->p->cond.ind(ind + 1, w->cursor.out);
@@ -2788,6 +2822,8 @@ impl LirStmtArmOps for LirStmtArm {
             if (s->body_blk > 0)
                 return self->p->st.stmts_only(s->body_blk, ind + 1);
             return 0;
+        }
+        _ => { return -1; }
     }
     return -1;
     }
