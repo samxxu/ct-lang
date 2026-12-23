@@ -60,13 +60,13 @@
     "vec_op": 0
   },
   "grammar": {
-    "array_field": 46,
+    "array_field": 44,
     "errdefer": 0,
-    "fixed_buf": 17,
+    "fixed_buf": 15,
     "global_state": 0,
-    "intern": 575,
+    "intern": 578,
     "match": 8,
-    "snprintf": 63,
+    "snprintf": 53,
     "switch": 0,
     "vec": 5,
     "vec_op": 48

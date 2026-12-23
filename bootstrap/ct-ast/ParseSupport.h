@@ -651,12 +651,12 @@ struct grammar_PsWire {
 };
 struct grammar_PsDiag {
     const char * errmsg;
-    char errfile[1024];
+    const char * errfile;
     int errline;
     int errcol;
     int diag_json;
     int diag_json_stderr;
-    char errcode[32];
+    const char * errcode;
     int diag_codes;
 };
 struct grammar_PsFlags {

@@ -638,3 +638,23 @@
 - 范围：`grammar/ParseSupport.h.ct` 的 `PsDiag.errfile[1024]` / `errcode[32]` 改为
   `const char *`（记 path 与 code 文本，不再拷贝），同步 `ParseUnit.h.ct` /
   `cli/Driver.h.ct` 的两处清零；判据 grammar 域 `snprintf <= 53`。
+
+### D3 切片⑧·grammar `PsDiag` 的 `errfile`/`errcode`（绿证）
+
+- 改动：`grammar/ParseSupport.h.ct` 的 `PsDiag.errfile[1024]` / `errcode[32]` 改成
+  `const char *`：
+  - 记录处 `snprintf("%s", path)` → `source::InternNs::intern(PsUtilNs::path())`
+  - 记录处 `snprintf("%s", code_for_error(errmsg))` → 直接取
+    `DiagCodeNs::code_for_error` 的静态文本；`"E-PARSE-999"` 兜底保留
+  - 清零处 `errfile[0] = 0`（4 处 + `ParseUnit.h.ct` / `cli/Driver.h.ct` 各 1 处）
+    改 `errfile = ""`
+  - 读取处 `errcode[0]` 加空指针保护
+- `sh test/gates/d3_grammar_snprintf4.sh` → `d3_grammar_snprintf4: OK (grammar snprintf=53)`
+- `tools/dogfood_metrics.py --print`：grammar 行 `snprintf` 63 → 53；基线随批更新
+- `libc-ratchet-baseline.tsv` 收紧（snprintf 174 → 164）
+- seed 重签：`bootstrap/ct-ast/*.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193357 → 193348）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK；
+  `limits_sync` → 52 caps / 115 mirrors / 0 drift
+- 剩余 D3：`snprintf` 164 处（grammar 53 / semantics 30 / pkg 30 / symbols 25 /
+  build 10 / emit 8 / lir 7 / cli 1）

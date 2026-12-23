@@ -1688,7 +1688,7 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
         }
     }
     pparser->wire.sup->diag.errmsg = "";
-    pparser->wire.sup->diag.errfile[0] = 0;
+    pparser->wire.sup->diag.errfile = "";
     ct_lex_TokenStream_set_pos(&_self->stream, 0);
     ct_lex_TokenStream_set_bol(&_self->stream, 1);
     ct_lex_TokenStream_set_line(&_self->stream, 1);

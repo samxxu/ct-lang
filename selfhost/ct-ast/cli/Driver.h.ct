@@ -1286,7 +1286,7 @@ impl DriverOps for Driver {
             }
         }
         pparser->wire.sup->diag.errmsg = "";
-        pparser->wire.sup->diag.errfile[0] = 0;
+        pparser->wire.sup->diag.errfile = "";
         /* The built-in layer left the cursor at its own EOF; the input starts
            from byte zero again. */
         self->stream.set_pos(0);

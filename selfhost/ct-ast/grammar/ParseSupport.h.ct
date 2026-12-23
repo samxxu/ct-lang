@@ -164,7 +164,7 @@ pub struct PsDiag {
     /* S1a-0 C2p: the recorded message is a pool text, not a 160-byte row.
        A long name/type in a diagnostic is no longer cut at 159 bytes. */
     const char *errmsg;
-    char errfile[1024];         /* the input the message was recorded against */
+    const char *errfile;        /* the input the message was recorded against */
     int  errline;               /* 0 = a driver-level message, no source position */
     int  errcol;
     /* LANG-10 7b: `--diagnostics=json` also covers a recorded parse failure.
@@ -174,7 +174,7 @@ pub struct PsDiag {
     int  diag_json_stderr;
     /* LANG-25: the stable code recorded with the first failure, and the
        `--diag-codes` text switch (default text stays byte-identical). */
-    char errcode[32];
+    const char *errcode;
     int  diag_codes;
 }
 
@@ -995,15 +995,13 @@ pub int ps_fail( const char *msg){
         const char *recorded = source::ct_internf("%s", msg);
         if (!recorded) return -1;
         self->diag.errmsg = recorded;
-        self->diag.errfile[0] = 0;
-        if (PsUtilNs::path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", PsUtilNs::path());
+        self->diag.errfile = source::InternNs::intern(PsUtilNs::path());
         self->diag.errline = self->wire.stream.line();
         self->diag.errcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         /* at EOF the cursor's start is not on the line it reports */
         if (self->diag.errcol < 1) self->diag.errcol = 1;
-        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::DiagCodeNs::code_for_error(self->diag.errmsg));
-        if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
+        self->diag.errcode = diag::DiagCodeNs::code_for_error(self->diag.errmsg);
+        if (!self->diag.errcode || !self->diag.errcode[0]) self->diag.errcode = "E-PARSE-999";
     }
     return -1;
 }
@@ -1266,13 +1264,11 @@ pub int ps_fail_at( int line, const char *msg){
         const char *recorded = source::ct_internf("%s", msg);
         if (!recorded) return -1;
         self->diag.errmsg = recorded;
-        self->diag.errfile[0] = 0;
-        if (PsUtilNs::path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", PsUtilNs::path());
+        self->diag.errfile = source::InternNs::intern(PsUtilNs::path());
         self->diag.errline = line;
         self->diag.errcol = 1;
-        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::DiagCodeNs::code_for_error(self->diag.errmsg));
-        if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
+        self->diag.errcode = diag::DiagCodeNs::code_for_error(self->diag.errmsg);
+        if (!self->diag.errcode || !self->diag.errcode[0]) self->diag.errcode = "E-PARSE-999";
     }
     return -1;
 }
@@ -1284,13 +1280,11 @@ pub int ps_fail_at_col( struct Pos srcpos, const char *msg){
         const char *recorded = source::ct_internf("%s", msg);
         if (!recorded) return -1;
         self->diag.errmsg = recorded;
-        self->diag.errfile[0] = 0;
-        if (PsUtilNs::path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", PsUtilNs::path());
+        self->diag.errfile = source::InternNs::intern(PsUtilNs::path());
         self->diag.errline = srcpos.line;
         self->diag.errcol = srcpos.col;
-        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::DiagCodeNs::code_for_error(self->diag.errmsg));
-        if (!self->diag.errcode[0]) snprintf(self->diag.errcode, sizeof self->diag.errcode, "E-PARSE-999");
+        self->diag.errcode = diag::DiagCodeNs::code_for_error(self->diag.errmsg);
+        if (!self->diag.errcode || !self->diag.errcode[0]) self->diag.errcode = "E-PARSE-999";
     }
     return -1;
 }
@@ -1301,11 +1295,10 @@ pub int ps_fail_driver( const char *msg){
         const char *recorded = source::ct_internf("%s", msg);
         if (!recorded) return -1;
         self->diag.errmsg = recorded;
-        self->diag.errfile[0] = 0;
+        self->diag.errfile = "";
         self->diag.errline = 0;
         self->diag.errcol = 0;
-        snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
-                 diag::DiagCodeNs::code_for_error(self->diag.errmsg));
+        self->diag.errcode = diag::DiagCodeNs::code_for_error(self->diag.errmsg);
     }
     return -1;
 }
@@ -1316,7 +1309,7 @@ pub int ps_report(){
     if (self->diag.diag_json) {
         FILE *f = self->diag.diag_json_stderr ? stderr : stdout;
         fputs("{\"errors\":[{\"severity\":\"error\",", f);
-        if (self->diag.errcode[0]) {
+        if (self->diag.errcode && self->diag.errcode[0]) {
             fputs("\"code\":\"", f);
             put_json_parse(f, self->diag.errcode);
             fputs("\",", f);
@@ -1331,12 +1324,12 @@ pub int ps_report(){
         fputs("\"}]}\n", f);
         return 1;
     }
-    if (self->diag.errline > 0 && self->diag.diag_codes && self->diag.errcode[0])
+    if (self->diag.errline > 0 && self->diag.diag_codes && self->diag.errcode && self->diag.errcode[0])
         fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", self->diag.errfile, self->diag.errline,
                 self->diag.errcol, self->diag.errmsg, self->diag.errcode);
     else if (self->diag.errline > 0)
         fprintf(stderr, "%s:%d:%d: error: %s\n", self->diag.errfile, self->diag.errline, self->diag.errcol, self->diag.errmsg);
-    else if (self->diag.diag_codes && self->diag.errcode[0])
+    else if (self->diag.diag_codes && self->diag.errcode && self->diag.errcode[0])
         fprintf(stderr, "ctc: %s [%s]\n", self->diag.errmsg, self->diag.errcode);
     else
         fprintf(stderr, "ctc: %s\n", self->diag.errmsg);

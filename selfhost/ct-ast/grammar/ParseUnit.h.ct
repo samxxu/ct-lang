@@ -928,7 +928,7 @@ impl PuFail {
     struct Parser *pparser = Parser::get();
     PuCfg::init();
     pparser->wire.sup->diag.errmsg = "";
-    pparser->wire.sup->diag.errfile[0] = 0;
+    pparser->wire.sup->diag.errfile = "";
 }
 }
 

@@ -1295,7 +1295,7 @@ void ct_grammar_PuFail_clear_error(void) {
     struct grammar_Parser * pparser = ct_grammar_Parser_get();
     ct_grammar_PuCfg_init();
     pparser->wire.sup->diag.errmsg = "";
-    pparser->wire.sup->diag.errfile[0] = 0;
+    pparser->wire.sup->diag.errfile = "";
 }
 
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:936 */
