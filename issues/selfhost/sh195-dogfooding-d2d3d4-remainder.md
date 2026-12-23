@@ -458,3 +458,13 @@
 - `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193409 → 193408）
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
 - 剩余 D3：`snprintf` 268 处（grammar 135 / semantics 30 / pkg 30 / emit 25 / symbols 25 / lir 12 / build 10 / cli 1）
+
+### D3 切片②·emit `LirPrint` 十处本地缓冲 `snprintf`（红证）
+
+- 红证（T-7）：`baseline: 119e8701c`，夹具 `test/gates/d3_emit_snprintf.sh`
+  - 命令：`sh test/gates/d3_emit_snprintf.sh`
+  - 原始输出：`FAIL d3_emit_snprintf: emit snprintf=25 (expected <= 15)`
+  - 退出码：1
+- 范围：`emit/LirPrint.type.ct` 的十处本地缓冲格式化（`mbuf`/`qbuf`/`vty`/`ety`/`obuf`/
+  `soldbuf`）改直接复用 `lmod_temp_name` 文本 + 长度切分（`%.*s`）；两处
+  `out`/`cap` API 与 EmitWriters 留到后续切片；判据 emit 域 `snprintf <= 15`。
