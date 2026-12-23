@@ -672,3 +672,23 @@
   `StmtLoop::range_element_bad`、`SymbolsTypeText::generic_subst`、
   `EmitterMapText::path_base`、`EmitterQuery::qual_name`；判据 grammar <= 37、
   emit <= 6、symbols <= 24。
+
+### D3 切片⑨·删除十二个无调用者的 `out`/`cap` 包装（绿证）
+
+- 删除 12 个已无调用者的包装（`_text` 版本才是现行 API）：
+  - `grammar/ExprTypeText.type.ct`：`arg_class`、`subst_tparam`
+  - `grammar/ExprPure.type.ct`：`bind_conv_key`
+  - `grammar/StmtRangeText.type.ct`：`map_brace_target`、`range_element_spelling`、`range_vec_target`
+  - `grammar/StmtRangeScan.type.ct`：`range_spelling`、`range_bound_value`
+  - `grammar/StmtLoop.type.ct`：`range_element_bad`
+  - `symbols/SymbolsTypeText.type.ct`：`generic_subst`
+  - `emit/EmitterMapText.type.ct`：`path_base`
+  - `emit/EmitterQuery.type.ct`：`qual_name`
+- `sh test/gates/d3_dead_wrappers.sh` → `d3_dead_wrappers: OK`
+- 指标：grammar 53 → **37**、emit 8 → **6**、symbols 25 → **24**；全仓 `snprintf` 164 → **145**
+- `libc-ratchet-baseline.tsv` 收紧（snprintf 164 → 145；strcmp 1446 → 1443、strlen 393 → 390、
+  memcpy 90 → 89 随删函数一并下调）
+- seed 重签；`check-seed` 两轮逐字节；`p88_metrics` 9/0（`emitted_after` 193348 → 193135）
+- `dogfood_metrics --check` OK、`limits_sync` 52 caps / 115 mirrors / 0 drift
+- 剩余 D3：`snprintf` 145 处（grammar 37 / semantics 30 / pkg 30 / symbols 24 /
+  build 10 / emit 6 / lir 7 / cli 1）

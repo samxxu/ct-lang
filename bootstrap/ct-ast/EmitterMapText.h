@@ -559,7 +559,6 @@ struct emit_EmitMapTextNs {
 struct emit_EmitterMapText {
     int unused;
 };
-void ct_emit_EmitMapTextNs_path_base(const char * p, char * out, int cap);
 const char * ct_emit_EmitMapTextNs_bind_key_text(const char * in);
 const char * ct_emit_EmitMapTextNs_clean_type_text(const char * in);
 const char * ct_emit_EmitMapTextNs_recipe_callee_text(const char * call);

@@ -558,7 +558,6 @@ int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts);
 int ct_grammar_ExprPureNs_is_range_index(struct ast_Arena * a, int n);
 int ct_grammar_ExprPureNs_closure_capture_index(struct symbols_Closure * c, const char * name);
 const char * ct_grammar_ExprPureNs_bind_conv_key_text(const char * in);
-void ct_grammar_ExprPureNs_bind_conv_key(const char * in, char * out, int cap);
 int ct_grammar_ExprPureNs_bind_conv_on(void);
 int ct_grammar_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char * type);
 int ct_grammar_ExprPureNs_bplus_space(int c);
@@ -680,25 +679,13 @@ const char * ct_grammar_ExprPureNs_bind_conv_key_text(const char * in) {
     return k;
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:122 */
-void ct_grammar_ExprPureNs_bind_conv_key(const char * in, char * out, int cap) {
-    const char * k = ct_grammar_ExprPureNs_bind_conv_key_text(in);
-    if ((!k))     {
-        if (cap > 0)         {
-            out[0] = 0;
-        }
-        return;
-    }
-    snprintf(out, (size_t)(cap), "%s", k);
-}
-
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:133 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:123 */
 int ct_grammar_ExprPureNs_bind_conv_on(void) {
     const char * v = getenv("CT_BINDING_CONVERSION");
     return (!(v && (strcmp(v, "0") == 0)));
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:139 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:129 */
 int ct_grammar_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char * type) {
     const char * base;
     int inst;
@@ -732,17 +719,17 @@ int ct_grammar_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym,
     return (((ti < ct_symbols_Symbols_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:165 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:155 */
 int ct_grammar_ExprPureNs_bplus_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\n')) || (c == '\r'));
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:170 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:160 */
 int ct_grammar_ExprPureNs_bplus_id(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:176 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:166 */
 const char * ct_grammar_ExprPureNs_bplus_lit_type_text(const char * s, int n, int * is_zero) {
     int i;
     int j;

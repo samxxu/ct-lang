@@ -637,24 +637,23 @@ int ct_grammar_Stmt_jump_push(struct grammar_Stmt *, int brk, int cont);
 void ct_grammar_Stmt_jump_pop(struct grammar_Stmt *, int with_cont);
 int ct_grammar_Stmt_range_bound(struct grammar_Stmt *, long * out);
 int ct_grammar_Stmt_range_element_bad_text(struct grammar_Stmt *, const char * type, const char * dims, const char * * why);
-int ct_grammar_Stmt_range_element_bad(struct grammar_Stmt *, const char * type, const char * dims, char * why, int cap);
 int ct_grammar_Stmt_kw_paren_ahead(struct grammar_Stmt *, const char * kw);
 int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *, int aux, int inst, struct source_Pos srcpos, const char * * elem_out);
 struct grammar_StmtLoopHost * ct_grammar_StmtLoopNs_host(void);
 static struct grammar_StmtLoopHost grammar_g_stmt_loop = { .__grammar_stmtloop_vptr = &ct_grammar_StmtLoopHost_grammar_StmtLoop_vtable };
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:312 */
+/* selfhost/ct-ast/grammar/StmtLoop.type.ct:305 */
 static int ct_grammar_StmtLoopHost_grammar_StmtLoop_loop_ahead(void *self) {
     struct grammar_StmtLoopHost *_self = self;
     return ct_grammar_Stmt_kw_paren_ahead(_self->e, "loop");
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:318 */
+/* selfhost/ct-ast/grammar/StmtLoop.type.ct:311 */
 static int ct_grammar_StmtLoopHost_grammar_StmtLoop_foreach_ahead(void *self) {
     struct grammar_StmtLoopHost *_self = self;
     return ct_grammar_Stmt_kw_paren_ahead(_self->e, "foreach");
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:323 */
+/* selfhost/ct-ast/grammar/StmtLoop.type.ct:316 */
 static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_loop(void *self) {
     struct grammar_StmtLoopHost *_self = self;
     int s;
@@ -797,7 +796,7 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_loop(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:483 */
+/* selfhost/ct-ast/grammar/StmtLoop.type.ct:476 */
 static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach(void *self) {
     struct grammar_StmtLoopHost *_self = self;
     int s;
@@ -866,11 +865,11 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach(void *self) {
         struct symbols_Scope * w11_scope_73 = ct_symbols_Symbols_scope(_self->e->wire.sym);
         elem = w11_scope_73->__symbols_scopecoreops_vptr->var_at(w11_scope_73, vi)->slice_elem;
     }
-    struct symbols_AdtTable * _ct_tmp146 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    inst = _ct_tmp146->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp146->regs->inst, iname);
+    struct symbols_AdtTable * _ct_tmp144 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    inst = _ct_tmp144->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp144->regs->inst, iname);
     if (inst >= 0)     {
-        struct symbols_AdtTable * _ct_tmp147 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        struct symbols_StructInst * ins = _ct_tmp147->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp147->regs->inst, (&nargs));
+        struct symbols_AdtTable * _ct_tmp145 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        struct symbols_StructInst * ins = _ct_tmp145->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp145->regs->inst, (&nargs));
         if (strcmp(ins[inst].tmpl, "Vec") == 0)         {
             aux = 1;
             elem = ins[inst].ctype[0];
@@ -1016,7 +1015,7 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:728 */
+/* selfhost/ct-ast/grammar/StmtLoop.type.ct:721 */
 static int ct_grammar_StmtLoopHost_grammar_StmtLoop_range_init_ahead(void *self) {
     struct grammar_StmtLoopHost *_self = self;
     int sp;
@@ -1095,7 +1094,7 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_range_init_ahead(void *self)
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:782 */
+/* selfhost/ct-ast/grammar/StmtLoop.type.ct:775 */
 static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_range_init(void *self, int n, const char * type) {
     struct grammar_StmtLoopHost *_self = self;
     long start;
@@ -1303,15 +1302,6 @@ int ct_grammar_Stmt_range_element_bad_text(struct grammar_Stmt *self, const char
 }
 
 /* selfhost/ct-ast/grammar/StmtLoop.type.ct:193 */
-int ct_grammar_Stmt_range_element_bad(struct grammar_Stmt *self, const char * type, const char * dims, char * why, int cap) {
-    struct grammar_Stmt *_self = self;
-    const char * w = "";
-    int r = ct_grammar_Stmt_range_element_bad_text(_self, type, dims, (&w));
-    snprintf(why, (size_t)(cap), "%s", w);
-    return r;
-}
-
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:200 */
 int ct_grammar_Stmt_kw_paren_ahead(struct grammar_Stmt *self, const char * kw) {
     struct grammar_Stmt *_self = self;
     int sp;
@@ -1359,22 +1349,22 @@ int ct_grammar_Stmt_kw_paren_ahead(struct grammar_Stmt *self, const char * kw) {
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:231 */
+/* selfhost/ct-ast/grammar/StmtLoop.type.ct:224 */
 int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *self, int aux, int inst, struct source_Pos srcpos, const char * * elem_out) {
     struct grammar_Stmt *_self = self;
     int nargs;
     int nd;
     int kk;
     const char * enc;
-    struct symbols_AdtTable * _ct_tmp148 = ct_symbols_Symbols_adt(_self->wire.sym);
-    struct symbols_StructInst * ins = _ct_tmp148->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp148->regs->inst, (&nargs));
+    struct symbols_AdtTable * _ct_tmp146 = ct_symbols_Symbols_adt(_self->wire.sym);
+    struct symbols_StructInst * ins = _ct_tmp146->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp146->regs->inst, (&nargs));
     for (kk = 0; kk < ((aux == 1) ? 1 : 2); kk++)     {
         const char * tag = ins[inst].ctype[kk];
         int mt = (-1);
         if (((strncmp(tag, "struct ", 7) == 0) && (strchr(tag, '*') == 0)))         {
             tag += 7;
-            struct symbols_AdtTable * _ct_tmp149 = ct_symbols_Symbols_adt(_self->wire.sym);
-            mt = _ct_tmp149->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp149->regs->inst, tag);
+            struct symbols_AdtTable * _ct_tmp147 = ct_symbols_Symbols_adt(_self->wire.sym);
+            mt = _ct_tmp147->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp147->regs->inst, tag);
         }
         if (((mt >= 0) && (strcmp(ct_symbols_Symbols_adt(_self->wire.sym)->regs->inst.__symbols_instops_vptr->ct_insts(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->inst, (&nd))[mt].tmpl, "MapEntry") == 0)))         {
             return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)", ins[inst].ctype[kk]), ct_grammar_PsUtilNs_path());
@@ -1392,7 +1382,7 @@ int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *self, int aux
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:297 */
+/* selfhost/ct-ast/grammar/StmtLoop.type.ct:290 */
 struct grammar_StmtLoopHost * ct_grammar_StmtLoopNs_host(void) {
     return (&grammar_g_stmt_loop);
 }

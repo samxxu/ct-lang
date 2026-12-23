@@ -132,10 +132,6 @@ impl EmitQueryNs {
 
 
 impl EmitQueryNs {
-    pub static void qual_name(struct Symbols *sym, int ti, char *out, int cap)
-    {
-    snprintf(out, (size_t)cap, "%s", sym->adt()->traits[ti].name);
-}
 }
 
 

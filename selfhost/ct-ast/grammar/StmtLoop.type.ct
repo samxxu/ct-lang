@@ -190,13 +190,6 @@ impl Stmt {
     }
     return 0;
 }
-    pub int range_element_bad(const char *type, const char *dims, char *why, int cap)
-{
-    const char *w = "";
-    int r = self->range_element_bad_text(type, dims, &w);
-    snprintf(why, (size_t)cap, "%s", w);
-    return r;
-}
     pub int kw_paren_ahead(const char *kw)
 {
     int sp, sbol, stok, sline, stokline, sstart, slstart, r;

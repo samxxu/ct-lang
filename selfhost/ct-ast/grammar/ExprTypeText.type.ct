@@ -220,18 +220,6 @@ impl ExprTypeTextNs {
         return 2;
     }
 
-    pub static int arg_class(const char *formal, const char *actual,
-                         char *fb, int fcap, char *ab, int acap)
-    {
-        const char *f, *a;
-        int r = ExprTypeTextNs::arg_class_text(formal, actual, &f, &a);
-        if (fb) fb[0] = 0;
-        if (ab) ab[0] = 0;
-        if (r < 0) return r;
-        if (snprintf(fb, (size_t)fcap, "%s", f) >= fcap) return -1;
-        if (snprintf(ab, (size_t)acap, "%s", a) >= acap) return -1;
-        return r;
-    }
 
     void tnorm(const char *in, char *out, int cap)
     {
@@ -315,46 +303,6 @@ impl ExprTypeTextSubstNs {
         return source::InternNs::intern_len(p + start, n - start);
     }
 
-    pub static int subst_tparam(const char *spell, char **names, char **vals, int n,
-                     char *out, int cap)
-    {
-        const char *k;
-        char *kbuf = 0;
-        int kcap = 0, i;
-        char one[2];
-
-        /* only blanks are removed here (the original rule); qualifiers stay, so
-           `const T` is still an "undecidable" spelling rather than a match */
-        if (source::TextNs::init(&kbuf, &kcap, 64) != 0) return -1;
-        for (i = 0; spell[i]; i++) {
-            if (spell[i] == ' ' || spell[i] == '\t') continue;
-            one[0] = spell[i];
-            one[1] = 0;
-            if (source::TextNs::cat(&kbuf, &kcap, one) != 0) {
-                source::TextNs::release(&kbuf, &kcap);
-                return -1;
-            }
-        }
-        k = source::InternNs::intern(kbuf);
-        source::TextNs::release(&kbuf, &kcap);
-        if (!k) return -1;
-        for (i = 0; i < n; i++) {
-            const char *nv = names && names[i] ? names[i] : "";
-            const char *vv = vals && vals[i] ? vals[i] : "";
-            const char *p;
-            if (!nv[0]) continue;
-            if (strcmp(k, nv) == 0) { snprintf(out, (size_t)cap, "%s", vv); return 0; }
-            p = source::ct_internf("%s*", nv);
-            if (!p) return -1;
-            if (strcmp(k, p) == 0) { snprintf(out, (size_t)cap, "%s *", vv); return 0; }
-        }
-        for (i = 0; i < n; i++) {
-            const char *nv = names && names[i] ? names[i] : "";
-            if (nv[0] && strstr(k, nv)) return -1;
-        }
-        snprintf(out, (size_t)cap, "%s", spell);
-        return 0;
-    }
 
     pub static const char * subst_tparam_text(const char *spell, char **names, char **vals, int n)
     {

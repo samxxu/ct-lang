@@ -114,26 +114,6 @@ impl StmtRangeTextNs {
         return 1;
     }
 
-    pub static int map_brace_target(struct Symbols *sym, const char *type, char *entry, int ecap, char *iname, int icap, char *ktype, int kcap, char *vtype, int vcap)
-    {
-        const char *base;
-        int ii;
-        struct StructInst *ins;
-
-        if (strncmp(type, "struct ", 7) != 0) return 0;
-        base = type + 7;
-        if (strpbrk(base, " *[(")) return 0;
-        ins = sym->adt()->regs->inst.ct_insts(0);
-        ii = sym->adt()->regs->inst.ct_inst_find(base);
-        if (!ins || ii < 0) return 0;
-        if (strcmp(ins[ii].tmpl, "Map") != 0 || ins[ii].nargs != 2) return 0;
-        if (strncmp(ins[ii].name, "Map_", 4) != 0) return 0;
-        snprintf(entry, (size_t)ecap, "struct MapEntry_%s", ins[ii].name + 4);
-        snprintf(iname, (size_t)icap, "%s", ins[ii].name);
-        snprintf(ktype, (size_t)kcap, "%s", ins[ii].ctype[0]);
-        snprintf(vtype, (size_t)vcap, "%s", ins[ii].ctype[1]);
-        return 1;
-    }
 
     pub static int range_digit(int c, int base)
     {
@@ -176,10 +156,6 @@ impl StmtRangeTextNs {
         return source::InternNs::intern(p);
     }
 
-    pub static void range_element_spelling(const char *type, char *out, int cap)
-    {
-        snprintf(out, (size_t)cap, "%s", StmtRangeTextNs::range_element_spelling_text(type));
-    }
 
     pub static int range_vec_target_text(struct Symbols *sym, const char *type, const char **elem, const char **iname)
     {
@@ -201,15 +177,6 @@ impl StmtRangeTextNs {
         return 1;
     }
 
-    pub static int range_vec_target(struct Symbols *sym, const char *type, char *elem, int ecap,
-                                char *iname, int icap)
-    {
-        const char *e, *n;
-        if (!StmtRangeTextNs::range_vec_target_text(sym, type, &e, &n)) return 0;
-        if (snprintf(elem, (size_t)ecap, "%s", e) >= ecap) return 0;
-        if (snprintf(iname, (size_t)icap, "%s", n) >= icap) return 0;
-        return 1;
-    }
 
     pub static int vbrace_type_same(const char *a, const char *b)
     {

@@ -566,13 +566,10 @@ struct grammar_StmtRangeTextNs {
 int ct_grammar_StmtRangeTextNs_range_word_is(const char * w, int n, const char * kw);
 int ct_grammar_StmtRangeTextNs_loop_count_class(const char * t);
 int ct_grammar_StmtRangeTextNs_map_brace_target_text(struct symbols_Symbols * sym, const char * type, const char * * entry, const char * * iname, const char * * ktype, const char * * vtype);
-int ct_grammar_StmtRangeTextNs_map_brace_target(struct symbols_Symbols * sym, const char * type, char * entry, int ecap, char * iname, int icap, char * ktype, int kcap, char * vtype, int vcap);
 int ct_grammar_StmtRangeTextNs_range_digit(int c, int base);
 int ct_grammar_StmtRangeTextNs_range_dim_value(const char * dims, long * out);
 const char * ct_grammar_StmtRangeTextNs_range_element_spelling_text(const char * type);
-void ct_grammar_StmtRangeTextNs_range_element_spelling(const char * type, char * out, int cap);
 int ct_grammar_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sym, const char * type, const char * * elem, const char * * iname);
-int ct_grammar_StmtRangeTextNs_range_vec_target(struct symbols_Symbols * sym, const char * type, char * elem, int ecap, char * iname, int icap);
 int ct_grammar_StmtRangeTextNs_vbrace_type_same(const char * a, const char * b);
 
 #endif

@@ -560,9 +560,7 @@ struct grammar_StmtRangeScan {
 struct grammar_StmtRangeScanNs {
     char _ct_pad;
 };
-void ct_grammar_StmtRangeScanNs_range_spelling(struct lex_TokenStream * ts, char * out, int cap);
 const char * ct_grammar_StmtRangeScanNs_range_spelling_text(struct lex_TokenStream * ts);
 int ct_grammar_StmtRangeScanNs_range_bound_value_text(struct lex_TokenStream * ts, long * out, const char * * spell);
-int ct_grammar_StmtRangeScanNs_range_bound_value(struct lex_TokenStream * ts, long * out, char * spell, int cap);
 
 #endif

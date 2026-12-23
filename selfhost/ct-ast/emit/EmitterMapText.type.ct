@@ -47,14 +47,6 @@ pub struct EmitterMapText {
 
 
 impl EmitMapTextNs {
-    pub static void path_base(const char *p, char *out, int cap)
-    {
-    const char *b = p;
-    const char *q;
-    for (q = p; *q; q++)
-        if (*q == '/' || *q == '\\') b = q + 1;
-    snprintf(out, (size_t)cap, "%s", b);
-}
 }
 
 

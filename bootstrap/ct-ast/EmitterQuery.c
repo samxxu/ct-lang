@@ -558,7 +558,6 @@ int ct_emit_EmitQueryNs_writes(struct ast_Arena * arena, int node, const char * 
 int ct_emit_EmitQueryNs_exists_anywhere(struct ast_Arena * arena, int si, const char * tname);
 const char * ct_emit_EmitQueryNs_missing_field_text(struct ast_Arena * arena, int n, struct symbols_Symbols * sym, int si);
 int ct_emit_EmitQueryNs_param_index(struct program_MapBind * b, const char * name);
-void ct_emit_EmitQueryNs_qual_name(struct symbols_Symbols * sym, int ti, char * out, int cap);
 int ct_emit_EmitQueryNs_is_builtin_Box(struct symbols_Symbols * sym, const char * name);
 int ct_emit_EmitQueryNs_impl_score(struct symbols_StructImpl * im, int ki);
 int ct_emit_EmitQueryNs_needs_layout(const char * type, const char * name);
@@ -670,12 +669,7 @@ int ct_emit_EmitQueryNs_param_index(struct program_MapBind * b, const char * nam
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/EmitterQuery.type.ct:135 */
-void ct_emit_EmitQueryNs_qual_name(struct symbols_Symbols * sym, int ti, char * out, int cap) {
-    snprintf(out, (size_t)(cap), "%s", ct_symbols_Symbols_adt(sym)->traits[ti].name);
-}
-
-/* selfhost/ct-ast/emit/EmitterQuery.type.ct:143 */
+/* selfhost/ct-ast/emit/EmitterQuery.type.ct:139 */
 int ct_emit_EmitQueryNs_is_builtin_Box(struct symbols_Symbols * sym, const char * name) {
     int inst;
     int ti;
@@ -708,7 +702,7 @@ int ct_emit_EmitQueryNs_is_builtin_Box(struct symbols_Symbols * sym, const char 
     return (((ti < ct_symbols_Symbols_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
 
-/* selfhost/ct-ast/emit/EmitterQuery.type.ct:169 */
+/* selfhost/ct-ast/emit/EmitterQuery.type.ct:165 */
 int ct_emit_EmitQueryNs_impl_score(struct symbols_StructImpl * im, int ki) {
     int i;
     int j;
@@ -729,7 +723,7 @@ int ct_emit_EmitQueryNs_impl_score(struct symbols_StructImpl * im, int ki) {
     return s;
 }
 
-/* selfhost/ct-ast/emit/EmitterQuery.type.ct:185 */
+/* selfhost/ct-ast/emit/EmitterQuery.type.ct:181 */
 int ct_emit_EmitQueryNs_needs_layout(const char * type, const char * name) {
     const char * pat;
     const char * p;
@@ -756,7 +750,7 @@ int ct_emit_EmitQueryNs_needs_layout(const char * type, const char * name) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterQuery.type.ct:209 */
+/* selfhost/ct-ast/emit/EmitterQuery.type.ct:205 */
 int ct_emit_EmitQueryNs_inst_index(struct symbols_Symbols * sym, const char * type) {
     int i;
     int n;
@@ -774,7 +768,7 @@ int ct_emit_EmitQueryNs_inst_index(struct symbols_Symbols * sym, const char * ty
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/EmitterQuery.type.ct:224 */
+/* selfhost/ct-ast/emit/EmitterQuery.type.ct:220 */
 int ct_emit_EmitQueryNs_materializable(const char * t) {
     if (((!t) || (!t[0])))     {
         return 0;

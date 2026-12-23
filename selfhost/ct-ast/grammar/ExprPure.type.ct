@@ -119,16 +119,6 @@ impl ExprPureNs {
         return k;
     }
 
-    pub static void bind_conv_key(const char *in, char *out, int cap)
-    {
-        const char *k = ExprPureNs::bind_conv_key_text(in);
-
-        if (!k) {
-            if (cap > 0) out[0] = 0;
-            return;
-        }
-        snprintf(out, (size_t)cap, "%s", k);
-    }
 
     pub static int bind_conv_on(void)
     {

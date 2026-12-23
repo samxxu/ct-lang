@@ -129,39 +129,6 @@ impl TypeTextNs {
         }
         return source::InternNs::intern_len(b, (int)n);
     }
-    static int generic_subst(const char *in, const char *word, const char *repl, char *out, int cap)
-    {
-        int n, wl, rl;
-        const char *p;
-
-        wl = (int)strlen(word);
-        rl = (int)strlen(repl);
-        n = 0;
-        p = in;
-        if (wl == 0) {
-            if ((int)strlen(in) + 1 > cap) return -1;
-            snprintf(out, (size_t)cap, "%s", in);
-            return 0;
-        }
-        while (*p) {
-            if ((p == in || !TypeTextNs::word_char((unsigned char)p[-1]))
-                && strncmp(p, word, (size_t)wl) == 0
-                && !TypeTextNs::word_char((unsigned char)p[wl])
-                && !TypeTextNs::tag_prefix(in, p)) {
-                if (n + rl + 1 > cap) return -1;
-                memcpy(out + n, repl, (size_t)rl);
-                n += rl;
-                p += wl;
-            } else {
-                if (n + 2 > cap) return -1;
-                out[n] = *p;
-                n++;
-                p++;
-            }
-        }
-        out[n] = 0;
-        return 0;
-    }
 
     /* Grow a row block to `need` rows. `have` is the current capacity (the
        caller stores the returned `got`); `rows` may be NULL. New rows are

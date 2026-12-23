@@ -565,7 +565,6 @@ int ct_emit_EmitQueryNs_writes(struct ast_Arena * arena, int node, const char * 
 int ct_emit_EmitQueryNs_exists_anywhere(struct ast_Arena * arena, int si, const char * tname);
 const char * ct_emit_EmitQueryNs_missing_field_text(struct ast_Arena * arena, int n, struct symbols_Symbols * sym, int si);
 int ct_emit_EmitQueryNs_param_index(struct program_MapBind * b, const char * name);
-void ct_emit_EmitQueryNs_qual_name(struct symbols_Symbols * sym, int ti, char * out, int cap);
 int ct_emit_EmitQueryNs_is_builtin_Box(struct symbols_Symbols * sym, const char * name);
 int ct_emit_EmitQueryNs_impl_score(struct symbols_StructImpl * im, int ki);
 int ct_emit_EmitQueryNs_needs_layout(const char * type, const char * name);
