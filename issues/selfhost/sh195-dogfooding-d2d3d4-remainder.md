@@ -628,3 +628,13 @@
 - `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK
 - 剩余 D3：`snprintf` 174 处（grammar 63 / semantics 30 / pkg 30 / symbols 25 /
   build 10 / emit 8 / lir 7 / cli 1）
+
+### D3 切片⑧·grammar `PsDiag` 的 `errfile`/`errcode` 定长字段（红证）
+
+- 红证（T-7）：`baseline: 55ce02dd9`，夹具 `test/gates/d3_grammar_snprintf4.sh`
+  - 命令：`sh test/gates/d3_grammar_snprintf4.sh`
+  - 原始输出：`FAIL d3_grammar_snprintf4: grammar snprintf=63 (expected <= 53)`
+  - 退出码：1
+- 范围：`grammar/ParseSupport.h.ct` 的 `PsDiag.errfile[1024]` / `errcode[32]` 改为
+  `const char *`（记 path 与 code 文本，不再拷贝），同步 `ParseUnit.h.ct` /
+  `cli/Driver.h.ct` 的两处清零；判据 grammar 域 `snprintf <= 53`。
