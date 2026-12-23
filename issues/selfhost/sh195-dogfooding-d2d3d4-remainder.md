@@ -496,3 +496,12 @@
 - D4 五域完成：semantics / tir / lir / grammar / emit 的 `switch (kind)`
   判别全部改为 `match`，`tools/dogfood_metrics.py --print` 的 16 个域
   `switch` 列均为 0。
+
+### D3 切片③·emit `EmitWriters` 七处本地缓冲 `snprintf`（红证）
+
+- 红证（T-7）：`baseline: 923a52bc9`，夹具 `test/gates/d3_emit_snprintf2.sh`
+  - 命令：`sh test/gates/d3_emit_snprintf2.sh`
+  - 原始输出：`FAIL d3_emit_snprintf2: emit snprintf=15 (expected <= 8)`
+  - 退出码：1
+- 范围：`emit/EmitWriters.h.ct` 的 `expr`（两处）、`tname`、`dmsg`（两处）、
+  `msg`（两处）本地缓冲 `snprintf` 改 `ct_scratch_fmt`；判据 emit 域 `snprintf <= 8`。
