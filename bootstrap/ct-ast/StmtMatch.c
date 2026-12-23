@@ -986,7 +986,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
     int adt_override;
     const char * bname;
     const char * gtb;
-    char msgbuf[3 * MAX_TEXT];
+    const char * msgbuf = "";
     char lit[MAX_TEXT + 8];
     line = ct_lex_TokenStream_line(&_self->e->wire.stream);
     col = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
@@ -1046,7 +1046,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
             snprintf(lit, sizeof(lit), "%ld", val);
         }
         if (kind != PAT_K_INT)         {
-            snprintf(msgbuf, sizeof(msgbuf), "literal pattern '%s' does not match type '%s'", lit, type);
+            msgbuf = ct_source_ct_scratch_fmt("literal pattern '%s' does not match type '%s'", lit, type);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
         }
         ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
@@ -1055,7 +1055,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
             return (-1);
         }
         (*ct_ast_Arena_node(_self->e->wire.arena, id)).b = 0;
-        snprintf(msgbuf, sizeof(msgbuf), "#%ld", val);
+        msgbuf = ct_source_ct_scratch_fmt("#%ld", val);
         if (ct_grammar_MatchGroupNs_pat_sig_add(msgbuf))         {
             return (-1);
         }
@@ -1066,7 +1066,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
             }
         }
         else         {
-            snprintf(msgbuf, sizeof(msgbuf), "=%ld;", val);
+            msgbuf = ct_source_ct_scratch_fmt("=%ld;", val);
             if ((grammar_g_pat.non_adt && ct_grammar_MatchGroupNs_pat_cond_add(msgbuf)))             {
                 return (-1);
             }
@@ -1178,7 +1178,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
         rc = ct_grammar_MatchGroupNs_pat_group_bind_add(bname, type, bp);
     }
     if (rc == (-2))     {
-        snprintf(msgbuf, sizeof(msgbuf), "duplicate binding '%s' in a match arm", bname);
+        msgbuf = ct_source_ct_scratch_fmt("duplicate binding '%s' in a match arm", bname);
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
     }
     if (rc < 0)     {
@@ -1424,7 +1424,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match(void *self) {
     int b;
     const char * tybuf = "";
     const char * subject = "";
-    char msg[3 * MAX_TEXT];
+    const char * msg = "";
     struct symbols_Adt * adts;
     int nadts;
     line = ct_lex_TokenStream_line(&_self->e->wire.stream);
@@ -1457,7 +1457,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match(void *self) {
         kind = PAT_K_PTR;
     }
     if (((kind == PAT_K_OTHER) || (kind == PAT_K_PTR)))     {
-        snprintf(msg, sizeof(msg), "match needs an ADT, struct, or integer-like value, but '%s' is not supported", tybuf);
+        msg = ct_source_ct_scratch_fmt("match needs an ADT, struct, or integer-like value, but '%s' is not supported", tybuf);
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msg, ct_grammar_PsUtilNs_path());
     }
     if (ct_grammar_Stmt_pm_alloc_cover(_self->e, adt, (&adts), (&nadts), (&covered), (&mention)) != 0)     {
@@ -1627,7 +1627,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match(void *self) {
                 continue;
             }
             if ((((*ct_ast_Arena_node(_self->e->wire.arena, a)).text2 && (*ct_ast_Arena_node(_self->e->wire.arena, b)).text2) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, a)).text2, (*ct_ast_Arena_node(_self->e->wire.arena, b)).text2) == 0)))             {
-                snprintf(msg, sizeof(msg), "duplicate match arm pattern '%s'", (*ct_ast_Arena_node(_self->e->wire.arena, b)).text2);
+                msg = ct_source_ct_scratch_fmt("duplicate match arm pattern '%s'", (*ct_ast_Arena_node(_self->e->wire.arena, b)).text2);
                 free(covered);
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, b)).line, (*ct_ast_Arena_node(_self->e->wire.arena, b)).attr), msg, ct_grammar_PsUtilNs_path());
             }
@@ -1640,10 +1640,10 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match(void *self) {
                     continue;
                 }
                 if (mention[i])                 {
-                    snprintf(msg, sizeof(msg), "match does not cover variant '%s.%s'"" (a guarded arm does not count as coverage;"" add an unguarded arm or write '_ => { … }')", adts[adt].name, adts[adt].variants[i].name);
+                    msg = ct_source_ct_scratch_fmt("match does not cover variant '%s.%s'"" (a guarded arm does not count as coverage;"" add an unguarded arm or write '_ => { … }')", adts[adt].name, adts[adt].variants[i].name);
                 }
                 else                 {
-                    snprintf(msg, sizeof(msg), "match does not cover variant '%s.%s'"" (add the arm or write '_ => { … }')", adts[adt].name, adts[adt].variants[i].name);
+                    msg = ct_source_ct_scratch_fmt("match does not cover variant '%s.%s'"" (add the arm or write '_ => { … }')", adts[adt].name, adts[adt].variants[i].name);
                 }
                 free(covered);
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msg, ct_grammar_PsUtilNs_path());
@@ -1651,7 +1651,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match(void *self) {
         }
         else         {
             if (((_self->e->wire.ex->modes.types_mode && (*_self->e->wire.ex->modes.types_mode)) && (ncov == adts[adt].nvariants)))             {
-                snprintf(msg, sizeof(msg), "match covers every variant of '%s'; the wildcard arm is unnecessary", adts[adt].name);
+                msg = ct_source_ct_scratch_fmt("match covers every variant of '%s'; the wildcard arm is unnecessary", adts[adt].name);
                 if (ct_diag_DiagBanner_type_warn(ct_source_PosNs_new(line, col), "", msg, ct_grammar_PsUtilNs_path()) != 0)                 {
                     free(covered);
                     return (-1);
@@ -1662,10 +1662,10 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match(void *self) {
     else     {
         if ((!seen_catch))         {
             if (guarded_catch)             {
-                snprintf(msg, sizeof(msg), "match on '%s' needs a final unguarded '_ => { … }' arm"" (a guarded arm does not count as coverage)", subject);
+                msg = ct_source_ct_scratch_fmt("match on '%s' needs a final unguarded '_ => { … }' arm"" (a guarded arm does not count as coverage)", subject);
             }
             else             {
-                snprintf(msg, sizeof(msg), "match on '%s' needs a final '_ => { … }' arm", subject);
+                msg = ct_source_ct_scratch_fmt("match on '%s' needs a final '_ => { … }' arm", subject);
             }
             free(covered);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msg, ct_grammar_PsUtilNs_path());
@@ -1795,7 +1795,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_parse_match_expr(vo
     const char * arm_conds;
     const char * tybuf = "";
     const char * tname = "";
-    char msg[3 * MAX_TEXT];
+    const char * msg = "";
     const char * rtype = "";
     const char * rkey = "";
     const char * ytype = "";
@@ -1827,7 +1827,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_parse_match_expr(vo
     struct symbols_AdtTable * w11_adt_310 = ct_symbols_Symbols_adt(_self->e->wire.sym);
     adt = w11_adt_310->__symbols_structops_vptr->adt_from_type(w11_adt_310, tname);
     if (adt < 0)     {
-        snprintf(msg, sizeof(msg), "match needs an ADT value, but '%s' is not an ADT", tybuf);
+        msg = ct_source_ct_scratch_fmt("match needs an ADT value, but '%s' is not an ADT", tybuf);
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msg, ct_grammar_PsUtilNs_path());
     }
     if (ct_grammar_Stmt_pm_alloc_cover(_self->e, adt, (&adts), (&nadts), (&covered), (&mention)) != 0)     {
@@ -1908,7 +1908,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_parse_match_expr(vo
                     continue;
                 }
                 if (covered[v])                 {
-                    snprintf(msg, sizeof(msg), "duplicate match arm for variant '%s.%s'", adts[adt].name, adts[adt].variants[v].name);
+                    msg = ct_source_ct_scratch_fmt("duplicate match arm for variant '%s.%s'", adts[adt].name, adts[adt].variants[v].name);
                     ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
                     return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(arm_line, arm_col), msg, ct_grammar_PsUtilNs_path());
                 }
@@ -2031,17 +2031,17 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_parse_match_expr(vo
                 continue;
             }
             if (mention[i])             {
-                snprintf(msg, sizeof(msg), "match does not cover variant '%s.%s'"" (a guarded arm does not count as coverage;"" add an unguarded arm or write '_ => { … }')", adts[adt].name, adts[adt].variants[i].name);
+                msg = ct_source_ct_scratch_fmt("match does not cover variant '%s.%s'"" (a guarded arm does not count as coverage;"" add an unguarded arm or write '_ => { … }')", adts[adt].name, adts[adt].variants[i].name);
             }
             else             {
-                snprintf(msg, sizeof(msg), "match does not cover variant '%s.%s'"" (add the arm or write '_ => { … }')", adts[adt].name, adts[adt].variants[i].name);
+                msg = ct_source_ct_scratch_fmt("match does not cover variant '%s.%s'"" (add the arm or write '_ => { … }')", adts[adt].name, adts[adt].variants[i].name);
             }
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msg, ct_grammar_PsUtilNs_path());
         }
     }
     else     {
         if (((_self->e->wire.ex->modes.types_mode && (*_self->e->wire.ex->modes.types_mode)) && (ncov == adts[adt].nvariants)))         {
-            snprintf(msg, sizeof(msg), "match covers every variant of '%s'; the wildcard arm is unnecessary", adts[adt].name);
+            msg = ct_source_ct_scratch_fmt("match covers every variant of '%s'; the wildcard arm is unnecessary", adts[adt].name);
             if (ct_diag_DiagBanner_type_warn(ct_source_PosNs_new(line, col), "", msg, ct_grammar_PsUtilNs_path()) != 0)             {
                 return (-1);
             }
@@ -2578,7 +2578,7 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
     int id;
     int line = srcpos.line;
     int col = srcpos.col;
-    char msgbuf[3 * MAX_TEXT];
+    const char * msgbuf = "";
     if (((ct_lex_TokenStream_peek(&host->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&host->e->wire.stream, ".")))     {
         const char * vname;
         int v;
@@ -2589,10 +2589,10 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
             struct symbols_AdtTable * w11_adt_298 = ct_symbols_Symbols_adt(host->e->wire.sym);
             other = w11_adt_298->__symbols_structops_vptr->adt_from_type(w11_adt_298, bname);
             if (other < 0)             {
-                snprintf(msgbuf, sizeof(msgbuf), "match arm names '%s', which is not an ADT", bname);
+                msgbuf = ct_source_ct_scratch_fmt("match arm names '%s', which is not an ADT", bname);
             }
             else             {
-                snprintf(msgbuf, sizeof(msgbuf), "match arm names ADT '%s', but the subject is '%s'", bname, type);
+                msgbuf = ct_source_ct_scratch_fmt("match arm names ADT '%s', but the subject is '%s'", bname, type);
             }
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
         }
@@ -2607,7 +2607,7 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
             struct symbols_AdtTable * w11_adt_299 = ct_symbols_Symbols_adt(host->e->wire.sym);
             other = w11_adt_299->__symbols_structops_vptr->adt_from_type(w11_adt_299, rn);
             if (other < 0)             {
-                snprintf(msgbuf, sizeof(msgbuf), "match arm names '%s', which is not an ADT", bname);
+                msgbuf = ct_source_ct_scratch_fmt("match arm names '%s', which is not an ADT", bname);
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
             }
             if (other != adt)             {
@@ -2625,7 +2625,7 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
             if (other != adt)             {
                 struct symbols_AdtTable * _ct_tmp141 = ct_symbols_Symbols_adt(host->e->wire.sym);
                 adts = _ct_tmp141->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp141->regs->adt, (&nadts));
-                snprintf(msgbuf, sizeof(msgbuf), "match arm names ADT '%s', but the subject is '%s'", adts[other].name, adts[adt].name);
+                msgbuf = ct_source_ct_scratch_fmt("match arm names ADT '%s', but the subject is '%s'", adts[other].name, adts[adt].name);
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
             }
         }
@@ -2642,7 +2642,7 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
         if (v < 0)         {
             struct symbols_AdtTable * _ct_tmp143 = ct_symbols_Symbols_adt(host->e->wire.sym);
             adts = _ct_tmp143->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp143->regs->adt, (&nadts));
-            snprintf(msgbuf, sizeof(msgbuf), "unknown variant '%s' of ADT '%s'", vname, adts[adt].name);
+            msgbuf = ct_source_ct_scratch_fmt("unknown variant '%s' of ADT '%s'", vname, adts[adt].name);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&host->e->wire.stream), ((ct_lex_TokenStream_tokstart(&host->e->wire.stream) - ct_lex_TokenStream_lstart(&host->e->wire.stream)) + 1)), msgbuf, ct_grammar_PsUtilNs_path());
         }
         struct symbols_AdtTable * _ct_tmp144 = ct_symbols_Symbols_adt(host->e->wire.sym);
@@ -2658,7 +2658,7 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
         }
         first = (-1);
         last = (-1);
-        snprintf(msgbuf, sizeof(msgbuf), "V%d(", v);
+        msgbuf = ct_source_ct_scratch_fmt("V%d(", v);
         if (ct_grammar_MatchGroupNs_pat_sig_add(msgbuf))         {
             return (-1);
         }
@@ -2674,7 +2674,7 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
             int child;
             if (i > 0)             {
                 if ((!ct_grammar_ParseSupport_ps_accept(host->e->wire.sup, ",")))                 {
-                    snprintf(msgbuf, sizeof(msgbuf), "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s", adts[adt].name, vname, i, ((i == 1) ? "" : "s"), adts[adt].variants[v].nfields, ((adts[adt].variants[v].nfields == 1) ? "" : "s"));
+                    msgbuf = ct_source_ct_scratch_fmt("match arm for '%s.%s' binds %d name%s, but the variant has %d field%s", adts[adt].name, vname, i, ((i == 1) ? "" : "s"), adts[adt].variants[v].nfields, ((adts[adt].variants[v].nfields == 1) ? "" : "s"));
                     return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
                 }
             }
@@ -2702,7 +2702,7 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
         if (ct_grammar_ParseSupport_ps_accept(host->e->wire.sup, ","))         {
         }
         if ((!((ct_lex_TokenStream_peek(&host->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&host->e->wire.stream, ")"))))         {
-            snprintf(msgbuf, sizeof(msgbuf), "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s", adts[adt].name, vname, (adts[adt].variants[v].nfields + 1), (((adts[adt].variants[v].nfields + 1) == 1) ? "" : "s"), adts[adt].variants[v].nfields, ((adts[adt].variants[v].nfields == 1) ? "" : "s"));
+            msgbuf = ct_source_ct_scratch_fmt("match arm for '%s.%s' binds %d name%s, but the variant has %d field%s", adts[adt].name, vname, (adts[adt].variants[v].nfields + 1), (((adts[adt].variants[v].nfields + 1) == 1) ? "" : "s"), adts[adt].variants[v].nfields, ((adts[adt].variants[v].nfields == 1) ? "" : "s"));
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
         }
         if (ct_grammar_ParseSupport_ps_expect(host->e->wire.sup, ")") != 0)         {
@@ -2738,7 +2738,7 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
 
 /* selfhost/ct-ast/grammar/StmtMatch.type.ct:766 */
 int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int si, const char * bname, struct source_Pos srcpos) {
-    char msgbuf[3 * MAX_TEXT];
+    const char * msgbuf = "";
     int id;
     int first;
     int last;
@@ -2754,10 +2754,10 @@ int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * hos
         struct symbols_AdtTable * w11_adt_300 = ct_symbols_Symbols_adt(host->e->wire.sym);
         other = w11_adt_300->__symbols_structops_vptr->find_struct(w11_adt_300, bname);
         if (other < 0)         {
-            snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', which is not a declared struct", bname);
+            msgbuf = ct_source_ct_scratch_fmt("struct pattern names '%s', which is not a declared struct", bname);
         }
         else         {
-            snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', but the subject is '%s'", bname, type);
+            msgbuf = ct_source_ct_scratch_fmt("struct pattern names '%s', but the subject is '%s'", bname, type);
         }
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
     }
@@ -2774,7 +2774,7 @@ int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * hos
             rr += 7;
         }
         if (strcmp(rr, sd->name) != 0)         {
-            snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', but the subject is '%s'", bname, type);
+            msgbuf = ct_source_ct_scratch_fmt("struct pattern names '%s', but the subject is '%s'", bname, type);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
         }
     }
@@ -2783,7 +2783,7 @@ int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * hos
     if (id < 0)     {
         return (-1);
     }
-    snprintf(msgbuf, sizeof(msgbuf), "S%d{", si);
+    msgbuf = ct_source_ct_scratch_fmt("S%d{", si);
     if (ct_grammar_MatchGroupNs_pat_sig_add(msgbuf))     {
         return (-1);
     }
@@ -2829,12 +2829,12 @@ int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * hos
             }
         }
         if (fi < 0)         {
-            snprintf(msgbuf, sizeof(msgbuf), "unknown field '%s' in a struct pattern for '%s'", fname, sd->name);
+            msgbuf = ct_source_ct_scratch_fmt("unknown field '%s' in a struct pattern for '%s'", fname, sd->name);
             free(seen);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&host->e->wire.stream), ((ct_lex_TokenStream_tokstart(&host->e->wire.stream) - ct_lex_TokenStream_lstart(&host->e->wire.stream)) + 1)), msgbuf, ct_grammar_PsUtilNs_path());
         }
         if (seen[fi])         {
-            snprintf(msgbuf, sizeof(msgbuf), "duplicate field '%s' in a struct pattern", fname);
+            msgbuf = ct_source_ct_scratch_fmt("duplicate field '%s' in a struct pattern", fname);
             free(seen);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&host->e->wire.stream), ((ct_lex_TokenStream_tokstart(&host->e->wire.stream) - ct_lex_TokenStream_lstart(&host->e->wire.stream)) + 1)), msgbuf, ct_grammar_PsUtilNs_path());
         }
@@ -2857,7 +2857,7 @@ int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * hos
             child = host->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_desc(host->e->slices.match, PAT_BINDER, fname, sd->__symbols_fieldrowops_vptr->field_at(sd, fi)->type, 0);
             if (((child >= 0) && (ct_grammar_MatchGroupNs_pat_group_bind_add(fname, sd->__symbols_fieldrowops_vptr->field_at(sd, fi)->type, ct_source_InternNs_intern(fp)) == (-2))))             {
                 free(seen);
-                snprintf(msgbuf, sizeof(msgbuf), "duplicate binding '%s' in a match arm", fname);
+                msgbuf = ct_source_ct_scratch_fmt("duplicate binding '%s' in a match arm", fname);
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
             }
             if (child >= 0)             {
@@ -2882,7 +2882,7 @@ int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * hos
         if ((!(*ct_ast_Arena_node(host->e->wire.arena, child)).b))         {
             any_refutable = 1;
         }
-        snprintf(msgbuf, sizeof(msgbuf), "%d:", fi);
+        msgbuf = ct_source_ct_scratch_fmt("%d:", fi);
         if (ct_grammar_MatchGroupNs_pat_sig_add(msgbuf))         {
             free(seen);
             return (-1);
@@ -2910,7 +2910,7 @@ int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * hos
                 break;
             }
         }
-        snprintf(msgbuf, sizeof(msgbuf), "struct pattern for '%s' is missing field '%s' (name it or write '..')", sd->name, sd->__symbols_fieldrowops_vptr->field_at(sd, q)->name);
+        msgbuf = ct_source_ct_scratch_fmt("struct pattern for '%s' is missing field '%s' (name it or write '..')", sd->name, sd->__symbols_fieldrowops_vptr->field_at(sd, q)->name);
         free(seen);
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
     }
@@ -2929,7 +2929,7 @@ int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * hos
 /* selfhost/ct-ast/grammar/StmtMatch.type.ct:987 */
 int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *self, struct source_Pos srcpos) {
     struct grammar_Stmt *_self = self;
-    char msgbuf[3 * MAX_TEXT];
+    const char * msgbuf = "";
     struct grammar_PatGroup * ref;
     int i;
     int k;
@@ -2957,11 +2957,11 @@ int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *self, struct source_Pos
                 }
             }
             if (found < 0)             {
-                snprintf(msgbuf, sizeof(msgbuf), "or-pattern alternatives bind different names ('%s' is missing)", nm);
+                msgbuf = ct_source_ct_scratch_fmt("or-pattern alternatives bind different names ('%s' is missing)", nm);
                 return ct_diag_DiagBanner_sem_error(srcpos, msgbuf, ct_grammar_PsUtilNs_path());
             }
             if (strcmp(g->binds[found].type, ty) != 0)             {
-                snprintf(msgbuf, sizeof(msgbuf), "or-pattern alternatives bind '%s' as different types ('%s' and '%s')", nm, ty, g->binds[found].type);
+                msgbuf = ct_source_ct_scratch_fmt("or-pattern alternatives bind '%s' as different types ('%s' and '%s')", nm, ty, g->binds[found].type);
                 return ct_diag_DiagBanner_sem_error(srcpos, msgbuf, ct_grammar_PsUtilNs_path());
             }
             if (strcmp(g->binds[found].path, path) != 0)             {
@@ -2980,7 +2980,7 @@ int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *self, struct source_Pos
                     }
                 }
                 if ((!inref))                 {
-                    snprintf(msgbuf, sizeof(msgbuf), "or-pattern alternatives bind different names ('%s' is missing)", g->binds[j].name);
+                    msgbuf = ct_source_ct_scratch_fmt("or-pattern alternatives bind different names ('%s' is missing)", g->binds[j].name);
                     return ct_diag_DiagBanner_sem_error(srcpos, msgbuf, ct_grammar_PsUtilNs_path());
                 }
             }
@@ -2990,7 +2990,7 @@ int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *self, struct source_Pos
             int elen;
             int ecap;
             if ((!ct_grammar_MatchArmNs_pat_cond_bind_ok(_self->wire.sym, ty)))             {
-                snprintf(msgbuf, sizeof(msgbuf), "an or-pattern cannot bind '%s' of type '%s' at different offsets"" (S5: integer payloads only)", nm, ty);
+                msgbuf = ct_source_ct_scratch_fmt("an or-pattern cannot bind '%s' of type '%s' at different offsets"" (S5: integer payloads only)", nm, ty);
                 return ct_diag_DiagBanner_sem_error(srcpos, msgbuf, ct_grammar_PsUtilNs_path());
             }
             enc = (char *)(0);
@@ -3118,7 +3118,7 @@ int ct_grammar_Stmt_pm_alloc_cover(struct grammar_Stmt *self, int adt, struct sy
 int ct_grammar_Stmt_pm_arm_cover(struct grammar_Stmt *self, int adt, int guarded, int arm_catch, struct symbols_Adt * adts, int * covered, int * mention, int * ncov, int * seen_catch, int * guarded_catch, int arm_line, int arm_col) {
     struct grammar_Stmt *_self = self;
     int ngi;
-    char msg[3 * MAX_TEXT];
+    const char * msg = "";
     if ((!guarded))     {
         if (adt >= 0)         {
             for (ngi = 0; ngi < grammar_g_pat.ngrp; ngi++)             {
@@ -3127,7 +3127,7 @@ int ct_grammar_Stmt_pm_arm_cover(struct grammar_Stmt *self, int adt, int guarded
                     continue;
                 }
                 if (covered[v])                 {
-                    snprintf(msg, sizeof(msg), "duplicate match arm for variant '%s.%s'", adts[adt].name, adts[adt].variants[v].name);
+                    msg = ct_source_ct_scratch_fmt("duplicate match arm for variant '%s.%s'", adts[adt].name, adts[adt].variants[v].name);
                     ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
                     return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(arm_line, arm_col), msg, ct_grammar_PsUtilNs_path());
                 }
@@ -3294,7 +3294,7 @@ int ct_grammar_Stmt_pme_arm_asg(struct grammar_Stmt *self, int pushed, int body,
     const char * rtype = (*rtype_out);
     const char * rkey = (*rkey_out);
     const char * ykey = "";
-    char msg[3 * MAX_TEXT];
+    const char * msg = "";
     int i;
     int asg = (-1);
     if (yexpr >= 0)     {
@@ -3321,7 +3321,7 @@ int ct_grammar_Stmt_pme_arm_asg(struct grammar_Stmt *self, int pushed, int body,
                 if (pushed)                 {
                     ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
                 }
-                snprintf(msg, sizeof(msg), "match arm yields '%s', but an earlier arm yields '%s'", ytype, rtype);
+                msg = ct_source_ct_scratch_fmt("match arm yields '%s', but an earlier arm yields '%s'", ytype, rtype);
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(arm_line, arm_col), msg, ct_grammar_PsUtilNs_path());
             }
         }

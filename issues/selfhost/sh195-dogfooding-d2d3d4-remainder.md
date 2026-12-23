@@ -583,3 +583,18 @@
   - 退出码：1
 - 范围：`grammar/StmtMatch.type.ct` 的 `msgbuf`（25 处）+ `msg`（14 处）本地消息
   缓冲改 `ct_scratch_fmt`；判据 grammar 域 `snprintf <= 85`。
+
+### D3 切片⑥·grammar `StmtMatch` 39 处消息缓冲（绿证）
+
+- 改动：`grammar/StmtMatch.type.ct` 的 `msgbuf`（25 处）与 `msg`（14 处）本地消息
+  缓冲 `snprintf` 改 `ct_scratch_fmt`，声明改 `const char *msgbuf = "";` /
+  `const char *msg = "";`；输出不变
+- `sh test/gates/d3_grammar_snprintf2.sh` → `d3_grammar_snprintf2: OK (grammar snprintf=85)`
+- `tools/dogfood_metrics.py --print`：grammar 行 `snprintf` 124 → 85；基线随批更新
+- `libc-ratchet-baseline.tsv` 收紧（snprintf 235 → 196）
+- seed 重签：`bootstrap/ct-ast/StmtMatch.c` 同步；`check-seed` 两轮逐字节一致
+- `sh test/ast/p88_metrics.sh <ct>` → `p88metrics: 9 passed, 0 failed`（`emitted_after` 193372 不变）
+- `bash tools/check.sh libc-ratchet` → OK；`dogfood_metrics --check` → OK；
+  `limits_sync` → 52 caps / 119 mirrors / 0 drift
+- 剩余 D3：`snprintf` 196 处（grammar 85 / semantics 30 / pkg 30 / symbols 25 /
+  build 10 / emit 8 / lir 7 / cli 1）
