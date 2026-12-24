@@ -19,6 +19,7 @@
 #include <sys/stat.h>
 
 import program::BuildApi;
+import source::Sh;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_KEY  768
@@ -72,7 +73,7 @@ impl CacheOps for Cache {
             int line_force, int diag_json, int runtime_checks,
             const char *nsroot, unsigned long keep, char **out, int *ocap)
     {
-        char stamp[64];
+        const char *stamp;
         struct stat st;
         int w, cap, ncap;
         char *buf, *grown;
@@ -86,7 +87,7 @@ impl CacheOps for Cache {
         *out = (char *)0;
         *ocap = 0;
         if (stat(path, &st) != 0) return -1;
-        snprintf(stamp, sizeof stamp, "%lu.%lu",
+        stamp = source::ct_scratch_fmt("%lu.%lu",
                  (unsigned long)st.st_mtime, (unsigned long)st.st_size);
         cap = MAX_KEY;
         buf = (char *)malloc((size_t)cap);

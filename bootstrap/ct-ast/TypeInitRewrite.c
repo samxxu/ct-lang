@@ -808,7 +808,7 @@ int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck 
         }
         return 0;
     }
-    if (snprintf(out, (size_t)(cap), ".%s = %s(struct %s_iface){ (void *)%s%s, &ct_%s_%s_vtable }", fname, (is_ptr ? "&" : ""), tname, ((srcptr || (!vptr)) ? "&" : ""), vname, sname, tname) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, ct_source_ct_scratch_fmt(".%s = %s(struct %s_iface){ (void *)%s%s, &ct_%s_%s_vtable }", fname, (is_ptr ? "&" : ""), tname, ((srcptr || (!vptr)) ? "&" : ""), vname, sname, tname)) >= cap)     {
         return (-1);
     }
     return 0;

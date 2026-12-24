@@ -53,6 +53,7 @@ import lir::LModuleTypes::LMapRow as LMapRow;
 import lir::LModuleTypes::LSpellRow as LSpellRow;
 import lir::LModuleTypes::LModulePlan as LModulePlan;
 import source::Pos;
+import source::Sh;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define CAP_LIMIT 65536
@@ -822,14 +823,12 @@ impl LmodFunc {
 }
     pub static const char *lmod_temp_name(struct LModule *l, int temp, int delta)
 {
-    static char buf[64];
     struct Ltemp *t;
 
     if (temp <= 0 || temp > l->ntemps) return "";
     t = &l->temps[temp - 1];
-    snprintf(buf, sizeof(buf), "%s%d", LmodBase::lir_tmp_prefix(t->kind),
+    return source::ct_scratch_fmt("%s%d", LmodBase::lir_tmp_prefix(t->kind),
              t->num + delta);
-    return buf;
 }
     pub static int lmod_temp_num(struct LModule *l, int temp, int delta)
 {

@@ -1995,7 +1995,7 @@ impl ModuleScanOps for ModuleScan {
                     return mm->fail("a source file name cannot be used in a C include");
             }
         }
-        snprintf(out, (size_t)cap, "%.*s", (int)n, name);
+        source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("%.*s", (int)n, name));
         return 0;
     }
     int path_dir(const char *path, char **out)
@@ -2481,14 +2481,13 @@ impl ModuleLayoutOps for ModuleLayout {
             * (unsigned long)16777619;
         for (u = 0; u < mm->program.unit_table.nunits; u++) {
             struct stat st;
-            char stamp[64];
 
             if (mm->program.unit_table.units[u].is_map) continue;
             for (p = mm->program.unit_table.units[u].path; p && *p; p++)
                 h = (h ^ (unsigned long)(unsigned char)*p) * (unsigned long)16777619;
             h = (h ^ (unsigned long)'|') * (unsigned long)16777619;
             if (mm->program.unit_table.units[u].path && stat(mm->program.unit_table.units[u].path, &st) == 0) {
-                snprintf(stamp, sizeof stamp, "%lu.%lu",
+                const char *stamp = source::ct_scratch_fmt("%lu.%lu",
                          (unsigned long)st.st_mtime, (unsigned long)st.st_size);
                 for (p = stamp; *p; p++)
                     h = (h ^ (unsigned long)(unsigned char)*p) * (unsigned long)16777619;

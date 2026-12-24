@@ -14,6 +14,7 @@
 #include "Intern.h"
 #include "LModuleTypes.h"
 #include "Pos.h"
+#include "Sh.h"
 
 #include "ct_runtime.h"
 

@@ -220,9 +220,9 @@ pub static int tc_init_item_text(struct TypeCheck *self_, const char *stype, con
             return 0;
         }
         /* the self pointer is the operand itself when it already is a pointer */
-        if (snprintf(out, (size_t)cap, ".%s = %s(struct %s_iface){ (void *)%s%s, &ct_%s_%s_vtable }",
+        if (source::TextNs::copy_into(out, cap, source::ct_scratch_fmt(".%s = %s(struct %s_iface){ (void *)%s%s, &ct_%s_%s_vtable }",
                      fname, is_ptr ? "&" : "", tname,
-                     (srcptr || !vptr) ? "&" : "", vname, sname, tname) >= cap) return -1;
+                     (srcptr || !vptr) ? "&" : "", vname, sname, tname)) >= cap) return -1;
         return 0;
     }
 }

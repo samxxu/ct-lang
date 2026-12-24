@@ -2246,7 +2246,7 @@ impl NameOps for BareTable {
     {
         int w;
         (void)self;
-        w = snprintf(out, (size_t)cap, "%s%s", self->owner->scope.ns, name);
+        w = source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("%s%s", self->owner->scope.ns, name));
         if (w < 0 || w >= cap) return self->owner->cnames.fail("name is too long");
         return 0;
     }
@@ -4118,13 +4118,13 @@ impl InstOps for InstReg {
                 break;
             }
             if (found >= 0) {
-                k = snprintf(out, (size_t)cap, "struct %s%s", ins[found].name, tail);
+                k = source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("struct %s%s", ins[found].name, tail));
                 if (k < 0 || k >= cap) return -1;
                 return 0;
             }
         }
         if (found < 0) return -1;
-        k = snprintf(out, (size_t)cap, "struct %s%s", enc, tail);
+        k = source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("struct %s%s", enc, tail));
         if (k < 0 || k >= cap) return -1;
         return 0;
     }

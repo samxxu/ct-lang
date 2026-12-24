@@ -23,6 +23,7 @@
 #include "LowerTypes.h"
 #include "LModuleTypes.h"
 #include "Lower.h"
+#include "Sh.h"
 
 #include "ct_runtime.h"
 

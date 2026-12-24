@@ -730,3 +730,19 @@
   改返回 `ct_scratch_fmt`）、`LowerStmt`（2）、`LowerTypes`（2）共 24 处格式化站点改
   `ct_scratch_fmt` + `TextNs::copy_into`；判据 grammar <= 7、semantics/symbols/emit/cli
   == 0、pkg <= 3、build <= 5、lir <= 2。
+
+### D3 切片⑪·格式化 `snprintf` 站点的第一批（绿证）
+
+- 改动：24 处格式化站点改 `ct_scratch_fmt` + `TextNs::copy_into`：
+  `semantics/TypeInfer`（5）、`TypeInitRewrite`（1）、`symbols/Symbols`（3）、
+  `emit/LirPrint`（2）、`EmitWriters`（2）、`build/Module`（2，含 `stamp`）、
+  `Cache`（1，含 `stamp`）、`pkg/PkgStore`（3）、`lir/LModule`（`lmod_temp_name`
+  改直接返回 `ct_scratch_fmt`）、`LowerStmt`（2）、`LowerTypes`（2）；6 个文件补
+  `import source::Sh`
+- `sh test/gates/d3_formatted_copy.sh` → `d3_formatted_copy: OK`
+- 指标：semantics 6→0、symbols 3→0、emit 4→0、pkg 6→3、build 8→5、lir 7→2；
+  全仓 `snprintf` **41 → 17**
+- `libc-ratchet-baseline.tsv` 收紧（snprintf 41 → 17）
+- seed 重签；`check-seed` 两轮逐字节；`p88_metrics` 9/0（`emitted_after` 193162 → 193165）
+- `dogfood_metrics --check` OK、`limits_sync` 52 caps / 115 mirrors / 0 drift
+- 剩余 D3：`snprintf` 17 处（grammar 7 / build 5 / pkg 3 / lir 2）

@@ -19,6 +19,7 @@
 #include "CleanupPlanner.h"
 #include "LowerExpr.h"
 #include "LModuleTypes.h"
+#include "Sh.h"
 
 #include "ct_runtime.h"
 

@@ -36,6 +36,7 @@ import lir::LowerSession::LwTypesRec;
 import lir::LModuleTypes::Lexpr as Lexpr;
 import lir::LModuleTypes::Lfunc as Lfunc;
 import semantics::OwnershipPlanner;
+import source::Sh;
 
 namespace lir;
 
@@ -880,8 +881,8 @@ impl LowerSession {
             memcpy(buf + used, t + fs, (size_t)(e0 - fs));
             used += (size_t)(e0 - fs);
             rem = cap - used;
-            sn = snprintf(buf + used, rem,
-                          ", (int)(sizeof(%.*s) - 1))", e0 - fs, t + fs);
+            sn = source::TextNs::copy_into(buf + used, (int)rem,
+                          source::ct_scratch_fmt(", (int)(sizeof(%.*s) - 1))", e0 - fs, t + fs));
             if (sn < 0 || (size_t)sn >= rem) { bail = 1; break; }
             used += (size_t)sn;
         } else if (retmode[i] && kind) {
@@ -890,8 +891,8 @@ impl LowerSession {
             int sn;
             if (used + pl + (size_t)(e0 - fs) + 2 >= cap) { bail = 1; break; }
             rem = cap - used;
-            sn = snprintf(buf + used, rem, "ct_%s_retain(&",
-                          self->lw_own_prefix( s->fields[fi].type, kind));
+            sn = source::TextNs::copy_into(buf + used, (int)rem, source::ct_scratch_fmt("ct_%s_retain(&",
+                          self->lw_own_prefix( s->fields[fi].type, kind)));
             if (sn < 0 || (size_t)sn >= rem) { bail = 1; break; }
             used += (size_t)sn;
             memcpy(buf + used, t + fs, (size_t)(e0 - fs));

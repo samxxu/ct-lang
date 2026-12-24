@@ -6625,7 +6625,7 @@ static int ct_emit_EmitTry_emit_EmitTryOps_em_try_stmts(void *self, int n, int i
     fprintf(ct_host->env.out, "%s _ct_v%d = %s.value;\n", vty, q, qt);
     emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, ind);
     fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
-    snprintf(out, (size_t)(cap), "_ct_v%d", q);
+    ct_source_TextNs_copy_into(out, cap, ct_source_ct_scratch_fmt("_ct_v%d", q));
     return 0;
 }
 
@@ -8758,7 +8758,7 @@ static int ct_emit_EmitMatch_emit_EmitMatchOps_match_expr_emit_at(void *self, in
     }
     if (ind >= 0)     {
         if ((out && (cap > 0)))         {
-            snprintf(out, (size_t)(cap), "_ct_mres%d", k);
+            ct_source_TextNs_copy_into(out, cap, ct_source_ct_scratch_fmt("_ct_mres%d", k));
         }
         return 0;
     }

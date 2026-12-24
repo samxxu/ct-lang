@@ -735,7 +735,7 @@ static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_ctype(void 
             return (-1);
         }
         struct symbols_Scope * w11_scope_415 = ct_symbols_Symbols_scope(_self->ty->sym);
-        w = snprintf(out, (size_t)(cap), "%s%s%s", w11_scope_415->__symbols_scopecoreops_vptr->var_at(w11_scope_415, vi)->type, ((((strcmp((*ct_ast_Arena_node(_self->ty->arena, n)).text2, "self") == 0) && (strncmp(w11_scope_415->__symbols_scopecoreops_vptr->var_at(w11_scope_415, vi)->type, "struct ", 7) == 0)) && (!strchr(w11_scope_415->__symbols_scopecoreops_vptr->var_at(w11_scope_415, vi)->type, '*'))) ? " *" : ""), (w11_scope_415->__symbols_scopecoreops_vptr->var_at(w11_scope_415, vi)->is_array ? "[]" : ""));
+        w = ct_source_TextNs_copy_into(out, cap, ct_source_ct_scratch_fmt("%s%s%s", w11_scope_415->__symbols_scopecoreops_vptr->var_at(w11_scope_415, vi)->type, ((((strcmp((*ct_ast_Arena_node(_self->ty->arena, n)).text2, "self") == 0) && (strncmp(w11_scope_415->__symbols_scopecoreops_vptr->var_at(w11_scope_415, vi)->type, "struct ", 7) == 0)) && (!strchr(w11_scope_415->__symbols_scopecoreops_vptr->var_at(w11_scope_415, vi)->type, '*'))) ? " *" : ""), (w11_scope_415->__symbols_scopecoreops_vptr->var_at(w11_scope_415, vi)->is_array ? "[]" : "")));
         if (((w < 0) || (w >= cap)))         {
             return (-1);
         }
@@ -1131,7 +1131,7 @@ static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_member_or_a
             if (nb > 1)             {
                 return (-1);
             }
-            if (snprintf(out, (size_t)(cap), "%s%s", w11_adt_364->__symbols_structops_vptr->struct_field_at(w11_adt_364, si, fi)->type, ((nb == 1) ? " *" : "")) >= cap)             {
+            if (ct_source_TextNs_copy_into(out, cap, ct_source_ct_scratch_fmt("%s%s", w11_adt_364->__symbols_structops_vptr->struct_field_at(w11_adt_364, si, fi)->type, ((nb == 1) ? " *" : ""))) >= cap)             {
                 return (-1);
             }
             return 0;
@@ -1162,7 +1162,7 @@ static int ct_semantics_TypeInferHost_semantics_TypeInferRec_ctype_member(void *
     for (fi = 0; fi < w11_adt_366->__symbols_structops_vptr->struct_at(w11_adt_366, si)->nfields; fi++)     {
         if (strcmp(w11_adt_366->__symbols_structops_vptr->struct_field_at(w11_adt_366, si, fi)->name, (*ct_ast_Arena_node(_self->ty->arena, n)).text2) == 0)         {
             struct symbols_AdtTable * w11_adt_368 = ct_symbols_Symbols_adt(_self->ty->sym);
-            w = snprintf(out, (size_t)(cap), "%s%s", w11_adt_368->__symbols_structops_vptr->struct_field_at(w11_adt_368, si, fi)->type, w11_adt_368->__symbols_structops_vptr->struct_field_at(w11_adt_368, si, fi)->dims);
+            w = ct_source_TextNs_copy_into(out, cap, ct_source_ct_scratch_fmt("%s%s", w11_adt_368->__symbols_structops_vptr->struct_field_at(w11_adt_368, si, fi)->type, w11_adt_368->__symbols_structops_vptr->struct_field_at(w11_adt_368, si, fi)->dims));
             if (((w < 0) || (w >= cap)))             {
                 return (-1);
             }
@@ -1299,7 +1299,7 @@ int ct_semantics_TypeInferIface_tc_concrete_struct_text(struct semantics_TypeChe
 
 /* selfhost/ct-ast/semantics/TypeInfer.type.ct:202 */
 int ct_semantics_TypeInferNode_tc_expr_adtctor(struct semantics_TypeCheck * h, int n, char * out, int cap) {
-    if (snprintf(out, (size_t)(cap), "struct %s", (*ct_ast_Arena_node(h->arena, n)).text) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, ct_source_ct_scratch_fmt("struct %s", (*ct_ast_Arena_node(h->arena, n)).text)) >= cap)     {
         return (-1);
     }
     return 0;
@@ -1307,7 +1307,7 @@ int ct_semantics_TypeInferNode_tc_expr_adtctor(struct semantics_TypeCheck * h, i
 
 /* selfhost/ct-ast/semantics/TypeInfer.type.ct:211 */
 int ct_semantics_TypeInferNode_tc_expr_box(struct semantics_TypeCheck * h, int n, char * out, int cap) {
-    if (snprintf(out, (size_t)(cap), "struct %s_iface%s", (*ct_ast_Arena_node(h->arena, n)).text, (((*ct_ast_Arena_node(h->arena, n)).aux & 2) ? " *" : "")) >= cap)     {
+    if (ct_source_TextNs_copy_into(out, cap, ct_source_ct_scratch_fmt("struct %s_iface%s", (*ct_ast_Arena_node(h->arena, n)).text, (((*ct_ast_Arena_node(h->arena, n)).aux & 2) ? " *" : ""))) >= cap)     {
         return (-1);
     }
     return 0;

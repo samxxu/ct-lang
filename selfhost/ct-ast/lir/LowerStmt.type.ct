@@ -39,6 +39,7 @@ import lir::LModuleTypes::Lexpr as Lexpr;
 import lir::LModuleTypes::Lstmt as Lstmt;
 import lir::LModuleTypes::Lscope as Lscope;
 import lir::LModuleTypes::Lfunc as Lfunc;
+import source::Sh;
 
 namespace lir;
 
@@ -862,7 +863,7 @@ impl LwStmtRec for LwStmtStep {
                 char buf[8192];
                 int m = 0;
                 if (s->nkids == 0) {
-                    m = snprintf(buf, sizeof(buf), "{ %s }", items);
+                    m = source::TextNs::copy_into(buf, (int)sizeof(buf), source::ct_scratch_fmt("{ %s }", items));
                 } else {
                     struct Texpr *it = &self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1];
                     const char *rt = init_text ? init_text : it->text;
@@ -885,7 +886,7 @@ impl LwStmtRec for LwStmtStep {
                             only_space = 0;
                     if (only_space) {
                         /* `{ }` gets the items directly, no comma */
-                        m = snprintf(buf, sizeof(buf), "{ %s }", items);
+                        m = source::TextNs::copy_into(buf, (int)sizeof(buf), source::ct_scratch_fmt("{ %s }", items));
                     } else {
                         memcpy(buf, rt, (size_t)n);
                         m = n;

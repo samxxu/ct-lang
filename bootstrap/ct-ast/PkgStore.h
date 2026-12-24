@@ -16,6 +16,7 @@
 
 #include "PkgText.h"
 #include "PkgMeta.h"
+#include "Sh.h"
 
 #include "ct_runtime.h"
 

@@ -12,13 +12,13 @@
     "vec_op": 0
   },
   "build": {
-    "array_field": 25,
+    "array_field": 23,
     "errdefer": 0,
-    "fixed_buf": 23,
+    "fixed_buf": 21,
     "global_state": 0,
     "intern": 0,
     "match": 0,
-    "snprintf": 8,
+    "snprintf": 5,
     "switch": 0,
     "vec": 0,
     "vec_op": 0
@@ -54,7 +54,7 @@
     "global_state": 0,
     "intern": 108,
     "match": 37,
-    "snprintf": 4,
+    "snprintf": 0,
     "switch": 0,
     "vec": 0,
     "vec_op": 0
@@ -98,11 +98,11 @@
   "lir": {
     "array_field": 25,
     "errdefer": 0,
-    "fixed_buf": 25,
+    "fixed_buf": 24,
     "global_state": 0,
     "intern": 47,
     "match": 7,
-    "snprintf": 7,
+    "snprintf": 2,
     "switch": 0,
     "vec": 22,
     "vec_op": 68
@@ -114,7 +114,7 @@
     "global_state": 1,
     "intern": 0,
     "match": 0,
-    "snprintf": 6,
+    "snprintf": 3,
     "switch": 0,
     "vec": 3,
     "vec_op": 11
@@ -150,7 +150,7 @@
     "global_state": 0,
     "intern": 45,
     "match": 11,
-    "snprintf": 6,
+    "snprintf": 0,
     "switch": 0,
     "vec": 4,
     "vec_op": 16
@@ -174,7 +174,7 @@
     "global_state": 0,
     "intern": 113,
     "match": 0,
-    "snprintf": 3,
+    "snprintf": 0,
     "switch": 0,
     "vec": 0,
     "vec_op": 0

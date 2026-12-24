@@ -45,6 +45,7 @@ import lir::LModuleTypes::Lscope as Lscope;
 import lir::LModuleTypes::Lcleanup as Lcleanup;
 import lir::LModuleTypes::Ltype as Ltype;
 import lir::Lower;
+import source::Sh;
 
 namespace emit;
 
@@ -2032,7 +2033,7 @@ impl LirStmtOps for LirStmt {
         if (self->block(blk, ind) != 0) return -1;
         cs = line_end ? line_end + 1 : cs + strlen(cs);
     }
-    snprintf(out, (size_t)cap, "_ct_mres%d", k);
+    source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("_ct_mres%d", k));
     return 0;
     }
     int try_stmts(int eid, int ind,
@@ -2078,7 +2079,7 @@ impl LirStmtOps for LirStmt {
     fprintf(w->cursor.out, " _ct_v%d = %s.value;\n", qn, q);
     self->p->cond.ind(ind, w->cursor.out);
     fprintf(w->cursor.out, "%s = (%s){0};\n", q, e->text ? e->text : "");
-    snprintf(out, (size_t)cap, "_ct_v%d", qn);
+    source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("_ct_v%d", qn));
     return 0;
     }
     int params(struct Lfunc *f, int names)
