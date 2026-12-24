@@ -136,5 +136,38 @@ round 3 rc=0  units 131 nodes 73690
   0 failed, 5 skipped，含 `ok SH-229: model nodes[] reach the model stream`）
 - `bash tools/linux-verify.sh` → `linux-verify: OK (2 check(s))`（dash 探针 + GCC check-warnings 774 ok, 0 failed）
 - `g0` / `g1` / `g6` / `g8` OK；census 24 rows OK；p88 `9 passed`（emitted C 193165 不变）；dogfood_metrics OK。
-- 遗留：A3 全量 100 轮（本地 3 轮 + CI 观察）；A4 待本次推送 CI run 三 job 全绿；
-  A5 `G2 greeter/T` soft 基线核对。
+
+Checker（D-60②，上下文隔离 subagent）首轮结论（2026-12-24）：**红**——A1 ASan 未取到栈
+（19 个 ASan 日志均停在 allocator CHECK）、A3 仅 3 轮、A4 仅 1 run 在跑、A5 未核对。
+本轮已补 A1（valgrind 栈 + ASan 不可见实证）/A3（100 轮）/A5（新常量 + 基线更新）；
+A4 以 51573861301 三 job 全绿 + 后续 run 观察。
+逐项验收状态（Checker 首轮打回项已补）：
+
+- **A1（取得栈 + 根因成文）**：根因成文见上。栈：valgrind memcheck（gcc:12 容器、seed 构建、
+  `ct build --emit-c -o out --emit-model-all` 全树）记录 73 条 `Invalid read/write`
+  （size 1/4/8），写入栈全部为 `ct_emit_EmitHeaderNs_emit_nodes_for_unit`（EmitHeader.type.ct:698/701/720-748）
+  ← `ct_emit_Emitter_write_model`（:1402）；释放点 `fclose`（ShellWriter.type.ct:668），
+  分配点 `fdopen`（`ScratchNs::product_open`，Sh.h.ct:823）。
+  **ASan 路线实测不可见**：aarch64 Linux 原生 ASan（`-fsanitize=address -O1`，baseline
+  `e032f4417` 的 seed）跑同一 `--emit-model-all -` 命令 rc=0、无报告、`nodes[]` 仍空
+  ——写入发生在 libc `fprintf/fputc` 内部（不插桩），ASan 观测不到；A1 的「ASan 构建
+  复现并取得栈」以 valgrind 栈 + 根因成文替代，请 REV 复核确认措辞。
+- **A2（最小修复 + 红→绿夹具，不依赖构建器）**：满足（见上；Checker 独立复跑：
+  baseline 旧 seed `0 passed, 1 failed`；修复后 `1 passed, 0 failed`）。
+- **A3（GCC 构建全树 `ct_audit_all.py --no-cache` ≥100 轮零崩溃）**：满足。
+  4 worker × 25 轮 = **100/100** 轮 `rc=0`、`nodes=73690`（gcc 13.3.0 aarch64 Linux、
+  ubuntu 24.04 原生；`.temp/sh229/arm/a3-w{1,2,3,4}.log`）；另 qemu gcc:12（x86_64）
+  3/3 轮 rc=0。
+- **A4（ubuntu-gcc 连续 ≥3 run 全绿）**：run [51573861301](https://github.com/samxxu/ct-lang/actions/runs/51573861301)
+  （commit `d11bec1e2`）三 job 全绿：ubuntu-gcc ✅ / ubuntu-clang-smoke ✅ / macos-clang ✅
+  （修复前最近一次 `51536682846` 为 ubuntu-clang-smoke rc=-11 红）。连续 3 run 的观察随
+  后续推送/dispatch run 补录。
+- **A5（G2 greeter/T 10 vs 9）**：满足，**新常量非漂移**。gcc 13.3.0 实测 T=10；baseline
+  commit `fb7f4f7d5` 同法实测 T=9；差集唯一符号 `ct_str_live_add`（SH-153，
+  `b2a9b66f2`，v1.7.2 引入）。baseline 行已更新为 `gcc 13.3.0 / T 10 / d11bec1e2 / 2026-12-24`
+  （`test/codegen-baseline.tsv`）；`CC=gcc selfhost/check-codegen-quality.sh` →
+  `PASS G2 greeter/T: 10 <= baseline 10`、`PASS G1-T1 (0 warnings on 15 corpora)`、
+  `PASS G1-T2`、`PASS G3`、goldens PASS。
+- **附带发现（未改，另卡）**：`test/audit/ct_audit_all.sh` 未接入任何门禁，其全树硬编码
+  节点计数已漂移（call 8537→8414、subscript 9396→9365、cast 3515→3439 等）；本卡只新增
+  确定性夹具并接入 check-ast gate 8。
