@@ -68,3 +68,23 @@ $ CT_CORE_DIR=$PWD/lib/core ./.temp/m2/v190/ct build /tmp/pt.ct -o /tmp/pt2.bin
 ## 备注
 
 SH-224 在 2026-12-22 改造 `.format()` 发射形态时，把 `lang32_t` / `lang35` 里断言旧 `ct_str_alloc` + `ct_str_append` 形态的那几条更新为断言 `ct_str_format`；本卡只跟踪 `ct_str_stdout` 这一条独立缺陷，与发射形态变更无因果关系。
+
+## 红证（DEV，2026-12-24）
+
+契约依据：`docs/language-spec.md` §4.82 明文「标准流句柄 `ct_str_stdout()` /
+`ct_str_stderr()`（返回 `void *`），strict 下无需 include」——因此「待查方向（未定）」
+由规范直接裁决：实现未把这两个句柄列进 strict 调用的内置 IO 例外，是缺陷不是设计分歧。
+
+新增 `test/ast/sh226_stdout_handles.sh`（strict 默认下 `println_to(ct_str_stdout())` /
+`print_to(ct_str_stderr())` 须编译运行；未声明 C 函数仍须被拒的负例）。
+
+`baseline: ef977d3a6`：
+
+```console
+$ sh test/ast/sh226_stdout_handles.sh .temp/sh229/ct-new
+FAIL sh226: the strict boundary refused the standard-stream handles: probe.ct:4:1:
+  error: a strict C boundary forbids a call to undeclared function 'ct_str_stdout'; ...
+ok   an undeclared C function is still refused
+sh226_stdout_handles: 1 passed, 1 failed
+exit=1
+```
