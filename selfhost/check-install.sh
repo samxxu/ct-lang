@@ -368,6 +368,142 @@ else
         "$(tail -n 2 "$sec/top-link/log" | tr '\n' ' ')"
 fi
 
+
+# --- H. SH-228: the installer keeps the source tree it installed from -------
+# The verified source archive doubles as the provenance of the installed
+# binary: by default the tree is kept under share/ct/src/<ref>/ with a manifest
+# (ref, verified tarball sha256, UTC date). --no-src / CT_NO_SRC=1 opts out;
+# CT_SRC_DIR redirects the share/ct/src root; two refs coexist; a reinstall of
+# the same ref replaces the tree instead of nesting a second copy.
+tag="v$version"
+sha256_of() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | awk '{print $1}'
+    else
+        shasum -a 256 "$1" | awk '{print $1}'
+    fi
+}
+
+# H-a: default install from an offline archive. The archive goes through the
+# same verification path as a release download; the kept tree + manifest must
+# carry the digest the install log printed.
+harc="$work/h-src.tar.gz"
+if git archive --format=tar.gz --prefix="ct-src-$tag/" HEAD >"$harc" 2>/dev/null; then
+    hsha=$(sha256_of "$harc")
+    if ( cd "$work" && CT_ARCHIVE_URL="file://$harc" CT_ARCHIVE_SHA256="$hsha" \
+            sh "$wt/install.sh" --prefix "$work/h-a/prefix" ) >"$work/h-a.log" 2>&1; then
+        hsrc="$work/h-a/share/ct/src/$tag"
+        hman="$hsrc/.ct-install-manifest"
+        if [ ! -f "$hsrc/examples/01_greeter/greeter.ct" ]; then
+            bad "an archive install kept no source tree under share/ct/src/$tag"
+        elif [ ! -f "$hman" ]; then
+            bad "an archive install wrote no .ct-install-manifest"
+        elif ! grep -qx "ref=$tag" "$hman"; then
+            bad "the install manifest has no ref=$tag line" "$(tr '\n' ' ' <"$hman")"
+        elif ! grep -qx "tarball=sha256:$hsha" "$hman"; then
+            bad "the install manifest digest is not the verified archive sha256" "$(tr '\n' ' ' <"$hman")"
+        elif ! grep -q "archive sha256 verified: $hsha" "$work/h-a.log"; then
+            bad "the install log does not show the verified archive sha256"
+        elif ! grep -Eq '^installed=[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' "$hman"; then
+            bad "the install manifest has no UTC installed= date" "$(tr '\n' ' ' <"$hman")"
+        else
+            ok "a default install keeps share/ct/src/$tag with a manifest matching the verified archive"
+        fi
+    else
+        bad "the SH-228 archive install failed" "$(tail -n 3 "$work/h-a.log" | tr '\n' ' ')"
+    fi
+else
+    bad "cannot build the SH-228 test archive with git archive"
+fi
+
+# H-b: --no-src and CT_NO_SRC=1 both skip the tree and say so.
+if ( cd "$wt" && CT_SOURCE_DIR="$wt" sh ./install.sh --no-src --prefix "$work/h-b/prefix" ) \
+        >"$work/h-b.log" 2>&1; then
+    if [ -e "$work/h-b/share/ct/src" ]; then
+        bad "--no-src still kept a source tree"
+    elif ! grep -q "source tree not kept" "$work/h-b.log"; then
+        bad "--no-src skipped the tree without saying so"
+    else
+        ok "--no-src keeps no source tree and says so"
+    fi
+else
+    bad "a --no-src install failed" "$(tail -n 3 "$work/h-b.log" | tr '\n' ' ')"
+fi
+if ( cd "$wt" && CT_SOURCE_DIR="$wt" CT_NO_SRC=1 sh ./install.sh --prefix "$work/h-b1/prefix" ) \
+        >"$work/h-b1.log" 2>&1; then
+    if [ -e "$work/h-b1/share/ct/src" ]; then
+        bad "CT_NO_SRC=1 still kept a source tree"
+    else
+        ok "CT_NO_SRC=1 keeps no source tree"
+    fi
+else
+    bad "a CT_NO_SRC=1 install failed" "$(tail -n 3 "$work/h-b1.log" | tr '\n' ' ')"
+fi
+
+# H-c: two refs coexist and a same-version reinstall replaces the tree.
+sha40=$(git rev-parse HEAD)
+if ( cd "$wt" && CT_SOURCE_DIR="$wt" sh ./install.sh --prefix "$work/h-c/prefix" -V "$tag" ) \
+        >"$work/h-c-1.log" 2>&1; then
+    printf 'stale\n' >"$work/h-c/share/ct/src/$tag/.reinstall-marker"
+    if ( cd "$wt" && CT_SOURCE_DIR="$wt" sh ./install.sh --prefix "$work/h-c/prefix" -V "$tag" ) \
+            >"$work/h-c-2.log" 2>&1; then
+        ok "a same-version reinstall succeeds"
+    else
+        bad "a same-version reinstall failed" "$(tail -n 3 "$work/h-c-2.log" | tr '\n' ' ')"
+    fi
+    if [ -e "$work/h-c/share/ct/src/$tag/.reinstall-marker" ]; then
+        bad "a same-version reinstall kept stale files (the tree was not replaced)"
+    else
+        ok "a same-version reinstall replaces the tree (no stale file)"
+    fi
+    if ( cd "$wt" && CT_SOURCE_DIR="$wt" sh ./install.sh --prefix "$work/h-c/prefix" -V "$sha40" ) \
+            >"$work/h-c-3.log" 2>&1; then
+        if [ -f "$work/h-c/share/ct/src/$tag/examples/01_greeter/greeter.ct" ] &&
+           [ -f "$work/h-c/share/ct/src/$sha40/examples/01_greeter/greeter.ct" ]; then
+            ok "two refs coexist under share/ct/src (v tag and 40-char commit)"
+        else
+            bad "two refs did not both keep their tree" "$(ls "$work/h-c/share/ct/src" 2>/dev/null | tr '\n' ' ')"
+        fi
+    else
+        bad "the second-ref install failed" "$(tail -n 3 "$work/h-c-3.log" | tr '\n' ' ')"
+    fi
+    if grep -qx "tarball=local" "$work/h-c/share/ct/src/$tag/.ct-install-manifest" 2>/dev/null; then
+        ok "a CT_SOURCE_DIR install records tarball=local in the manifest"
+    else
+        bad "a CT_SOURCE_DIR install has no tarball=local manifest line"
+    fi
+else
+    bad "the SH-228 H-c install failed" "$(tail -n 3 "$work/h-c-1.log" | tr '\n' ' ')"
+fi
+
+# H-e: a pre-set share/ct/src symlink is refused before any destructive step
+# (SEC-14 family: the source tree is a new write root in the install tree).
+newcase src-dir
+mkdir -p "$sec/src-dir/p/share/ct"
+ln -s "$sec/src-dir/victim" "$sec/src-dir/p/share/ct/src"
+try_install src-dir "$sec/src-dir/p/bin"
+if [ "$rc" -eq 0 ]; then
+    bad "a share/ct/src symlink was accepted"
+elif ! intact src-dir; then
+    bad "a share/ct/src symlink install wrote through to its target"
+else
+    ok "a share/ct/src symlink is refused (rc=$rc), the target is untouched"
+fi
+
+# H-d: CT_SRC_DIR redirects the share/ct/src root.
+if ( cd "$wt" && CT_SOURCE_DIR="$wt" CT_SRC_DIR="$work/h-d/custom-src" \
+        sh ./install.sh --prefix "$work/h-d/prefix" ) >"$work/h-d.log" 2>&1; then
+    if [ -f "$work/h-d/custom-src/$tag/examples/01_greeter/greeter.ct" ] &&
+       [ ! -e "$work/h-d/share/ct/src" ]; then
+        ok "CT_SRC_DIR redirects the kept source tree"
+    else
+        bad "CT_SRC_DIR did not redirect the kept source tree" \
+            "$(ls "$work/h-d/custom-src" "$work/h-d/share/ct" 2>/dev/null | tr '\n' ' ')"
+    fi
+else
+    bad "a CT_SRC_DIR install failed" "$(tail -n 3 "$work/h-d.log" | tr '\n' ' ')"
+fi
+
 echo
 if [ "$fail" -eq 0 ]; then
     printf 'check-install: OK (seed-built ct, clean copy, version %s)\n' "$version"

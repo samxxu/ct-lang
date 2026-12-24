@@ -66,3 +66,22 @@ selfhost 5.9M + issues 4.2M + battle 3.9M + examples 2.3M + 其余零头）。
 SEC-24/F02a（tarball 验签链——manifest 摘要的来源）·
 `~/.ct` 包存储（[PkgStore.type.ct](../../selfhost/ct-ast/pkg/PkgStore.type.ct)，
 `CT_HOME` 语义，本卡不触碰）
+
+## 红证（DEV，2026-12-24）
+
+新增 `selfhost/check-install.sh` H 段（H-a 归档安装留存 + manifest 摘要对齐；
+H-b `--no-src` / `CT_NO_SRC=1`；H-c 双 ref 并存 + 同版本重装替换 + `tarball=local`；
+H-d `CT_SRC_DIR` 重定向；H-e 预置 `share/ct/src` 符号链接被拒且目标不被写）。
+
+`baseline: 11c378acc`（旧安装器 + 新测试，`bash selfhost/check-install.sh`）：
+
+```console
+FAIL an archive install kept no source tree under share/ct/src/v1.9.0
+FAIL a --no-src install failed: ... unknown argument '--no-src' ...
+FAIL two refs did not both keep their tree
+FAIL a CT_SOURCE_DIR install has no tarball=local manifest line
+FAIL a share/ct/src symlink was accepted
+FAIL CT_SRC_DIR did not redirect the kept source tree
+check-install: FAIL (6 failure(s))
+exit=1
+```
