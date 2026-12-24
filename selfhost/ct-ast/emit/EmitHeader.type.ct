@@ -138,7 +138,7 @@ impl EmitHeaderNs {
    needs if/switch/match/loop/call/field/index/cast/return/goto/assignment.
    Columns and end positions are not recorded per node, so this is a line-only
    span; `coverage.note` says so. */
-    pub static int emit_nodes_for_unit( struct Emitter *em, struct Unit *un, const char *upath)
+    pub static int emit_nodes_for_unit( struct Emitter *em, FILE *f, struct Unit *un, const char *upath)
     {
         int li;
         int first = 1;
@@ -165,22 +165,22 @@ impl EmitHeaderNs {
             else if (k == N_GOTO) kind = "goto";
             else if (k == N_ASSIGN) kind = "assignment";
             else continue;
-            if (!first) fputc(',', em->env.out);
+            if (!first) fputc(',', f);
             first = 0;
-            fprintf(em->env.out, "{\"id\":\"%d\",\"kind\":\"%s\",\"file\":\"", li, kind);
+            fprintf(f, "{\"id\":\"%d\",\"kind\":\"%s\",\"file\":\"", li, kind);
             for (ps = upath; ps && *ps; ps++) {
-                if (*ps == '"' || *ps == '\\') { fputc('\\', em->env.out); fputc(*ps, em->env.out); }
-                else if (*ps == '\n') fputs("\\n", em->env.out);
-                else if (*ps == '\t') fputs("\\t", em->env.out);
-                else if ((unsigned char)*ps < 0x20) fputc('?', em->env.out);
-                else fputc(*ps, em->env.out);
+                if (*ps == '"' || *ps == '\\') { fputc('\\', f); fputc(*ps, f); }
+                else if (*ps == '\n') fputs("\\n", f);
+                else if (*ps == '\t') fputs("\\t", f);
+                else if ((unsigned char)*ps < 0x20) fputc('?', f);
+                else fputc(*ps, f);
             }
-            fprintf(em->env.out, "\",\"line\":%d,\"children\":[", n->line);
-            if (n->a > 0) fprintf(em->env.out, "\"%d\"", n->a);
-            if (n->b > 0) { if (n->a > 0) fputc(',', em->env.out); fprintf(em->env.out, "\"%d\"", n->b); }
-            if (n->c > 0) { if (n->a > 0 || n->b > 0) fputc(',', em->env.out); fprintf(em->env.out, "\"%d\"", n->c); }
-            if (n->d > 0) { if (n->a > 0 || n->b > 0 || n->c > 0) fputc(',', em->env.out); fprintf(em->env.out, "\"%d\"", n->d); }
-            fputs("]}", em->env.out);
+            fprintf(f, "\",\"line\":%d,\"children\":[", n->line);
+            if (n->a > 0) fprintf(f, "\"%d\"", n->a);
+            if (n->b > 0) { if (n->a > 0) fputc(',', f); fprintf(f, "\"%d\"", n->b); }
+            if (n->c > 0) { if (n->a > 0 || n->b > 0) fputc(',', f); fprintf(f, "\"%d\"", n->c); }
+            if (n->d > 0) { if (n->a > 0 || n->b > 0 || n->c > 0) fputc(',', f); fprintf(f, "\"%d\"", n->d); }
+            fputs("]}", f);
         }
         return 0;
     }
@@ -666,7 +666,7 @@ pub int write_model( const char *dest, int prog){
                     }
                 }
                 fputs("],\n    \"nodes\": [", f);
-                EmitHeaderNs::emit_nodes_for_unit( (struct Emitter *)self, un, upath);
+                EmitHeaderNs::emit_nodes_for_unit( (struct Emitter *)self, f, un, upath);
                 fputs("],\n    \"types\": [", f);
                 first = 1;
                 for (i = 0; i < nrows; i++) {

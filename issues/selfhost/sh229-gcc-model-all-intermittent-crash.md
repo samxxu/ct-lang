@@ -95,3 +95,46 @@ exit=1
 
 （Linux/qemu gcc:12 容器同一命令 `--emit-model-all -`：`rc=139`
 `qemu: uncaught target signal 11 (Segmentation fault)`，与 CI 的 `rc=-11` 同签名。）
+
+## 处置（DEV，2026-12-24）
+
+`fixed` 主张：根因 = `EmitHeaderNs::emit_nodes_for_unit` 写 model 时走 `em->env.out`
+（已 `fclose()` 的最后 header/unit 流）→ UAF 写已释放 FILE*。CI 间歇性 rc=-6（堆损坏）/
+rc=-11（SIGSEGV）、GCC 与 Clang 均触发、以及正常情况下 `nodes[]` 依赖 malloc 复用碰巧
+命中，是同一根因的不同表现。
+
+改动（实现提交：本提交）：
+
+- `selfhost/ct-ast/emit/EmitHeader.type.ct`：`emit_nodes_for_unit` 显式接收 model 流
+  `FILE *f`（去掉 17 处 `em->env.out`）；`write_model` 调用点传局部 `f`。
+- `selfhost/check-ast.sh`：gate 8 S5 段硬链 `test/audit/sh229_model_nodes.sh`（负例即本次红证）。
+- `bootstrap/ct-ast/EmitHeader.c|h` + `bootstrap/MANIFEST.sha256`：`bash selfhost/gen-seed.sh` 重签。
+
+红→绿：
+
+```console
+$ sh test/audit/sh229_model_nodes.sh .temp/sh229/ct-old      # baseline e032f4417
+AssertionError: nodes[] is empty
+sh229_model_nodes: 0 passed, 1 failed   # exit 1
+$ sh test/audit/sh229_model_nodes.sh .temp/sh229/ct-new
+ok   nodes[] written to the model stream
+sh229_model_nodes: 1 passed, 0 failed   # exit 0
+```
+
+全树回归（gcc 12 容器，`-O0` seed 构建 = CI 同口径 compiler；`tools/ct_audit_all.py --no-cache`）：
+
+```console
+round 1 rc=0  units 131 nodes 73690
+round 2 rc=0  units 131 nodes 73690
+round 3 rc=0  units 131 nodes 73690
+```
+
+验证：
+
+- `bash selfhost/check-seed.sh` → `check-seed: OK (128 .c + 130 .h, two rebuild rounds byte-identical, hand-edit negative red)`
+- `bash selfhost/check-all.sh` → `check-all: OK (16 hard gates green)`（gate 8：1911 passed,
+  0 failed, 5 skipped，含 `ok SH-229: model nodes[] reach the model stream`）
+- `bash tools/linux-verify.sh` → `linux-verify: OK (2 check(s))`（dash 探针 + GCC check-warnings 774 ok, 0 failed）
+- `g0` / `g1` / `g6` / `g8` OK；census 24 rows OK；p88 `9 passed`（emitted C 193165 不变）；dogfood_metrics OK。
+- 遗留：A3 全量 100 轮（本地 3 轮 + CI 观察）；A4 待本次推送 CI run 三 job 全绿；
+  A5 `G2 greeter/T` soft 基线核对。

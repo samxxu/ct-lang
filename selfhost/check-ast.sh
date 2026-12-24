@@ -10288,6 +10288,11 @@ if python3 tools/gates/source_audit_gate.py --ct "$work/ct-ast" >"$work/sourceau
 else
     bad "SOURCE-AUDIT S5 H ratchet" "$(tail -n 8 "$work/sourceaudit.out" "$work/sourceaudit.err" | tr '\n' ' ')"
 fi
+if sh test/audit/sh229_model_nodes.sh "$work/ct-ast" >"$work/sh229nodes.out" 2>"$work/sh229nodes.err"; then
+    ok "SH-229: model nodes[] reach the model stream (not a closed emitter stream)"
+else
+    bad "SH-229 model nodes" "$(tail -n 3 "$work/sh229nodes.out" "$work/sh229nodes.err" | tr '\n' ' ')"
+fi
 
 echo
 echo "== summary: $pass passed, $fail failed, $skipped skipped =="

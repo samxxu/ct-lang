@@ -620,7 +620,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, struct program_Unit * un, const char * upath);
+int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f, struct program_Unit * un, const char * upath);
 struct lir_LSpellRow * ct_emit_EmitHeaderNs_param_row(int funrow, int k);
 void ct_emit_EmitHeaderNs_write_param(FILE * f, const char * tp, const char * name, const char * dim, int ann);
 void ct_emit_EmitHeaderNs_write_sig(FILE * f, struct program_AbiMethod * m);
@@ -640,7 +640,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *, const char * path);
 int ct_emit_Emitter_write_abi_source(struct emit_Emitter *, const char * path);
 int ct_emit_Emitter_write_header(struct emit_Emitter *, const char * outc);
 /* selfhost/ct-ast/emit/EmitHeader.type.ct:141 */
-int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, struct program_Unit * un, const char * upath) {
+int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f, struct program_Unit * un, const char * upath) {
     int li;
     int first = 1;
     if (un->node_start < 0)     {
@@ -717,57 +717,57 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, struct pr
             }
         }
         if ((!first))         {
-            fputc(',', em->env.out);
+            fputc(',', f);
         }
         first = 0;
-        fprintf(em->env.out, "{\"id\":\"%d\",\"kind\":\"%s\",\"file\":\"", li, kind);
+        fprintf(f, "{\"id\":\"%d\",\"kind\":\"%s\",\"file\":\"", li, kind);
         for (ps = upath; (ps && (*ps)); ps++)         {
             if ((((*ps) == '"') || ((*ps) == '\\')))             {
-                fputc('\\', em->env.out);
-                fputc((*ps), em->env.out);
+                fputc('\\', f);
+                fputc((*ps), f);
             }
             else             {
                 if ((*ps) == '\n')                 {
-                    fputs("\\n", em->env.out);
+                    fputs("\\n", f);
                 }
                 else                 {
                     if ((*ps) == '\t')                     {
-                        fputs("\\t", em->env.out);
+                        fputs("\\t", f);
                     }
                     else                     {
                         if ((unsigned char)((*ps)) < 32)                         {
-                            fputc('?', em->env.out);
+                            fputc('?', f);
                         }
                         else                         {
-                            fputc((*ps), em->env.out);
+                            fputc((*ps), f);
                         }
                     }
                 }
             }
         }
-        fprintf(em->env.out, "\",\"line\":%d,\"children\":[", n->line);
+        fprintf(f, "\",\"line\":%d,\"children\":[", n->line);
         if (n->a > 0)         {
-            fprintf(em->env.out, "\"%d\"", n->a);
+            fprintf(f, "\"%d\"", n->a);
         }
         if (n->b > 0)         {
             if (n->a > 0)             {
-                fputc(',', em->env.out);
+                fputc(',', f);
             }
-            fprintf(em->env.out, "\"%d\"", n->b);
+            fprintf(f, "\"%d\"", n->b);
         }
         if (n->c > 0)         {
             if (((n->a > 0) || (n->b > 0)))             {
-                fputc(',', em->env.out);
+                fputc(',', f);
             }
-            fprintf(em->env.out, "\"%d\"", n->c);
+            fprintf(f, "\"%d\"", n->c);
         }
         if (n->d > 0)         {
             if ((((n->a > 0) || (n->b > 0)) || (n->c > 0)))             {
-                fputc(',', em->env.out);
+                fputc(',', f);
             }
-            fprintf(em->env.out, "\"%d\"", n->d);
+            fprintf(f, "\"%d\"", n->d);
         }
-        fputs("]}", em->env.out);
+        fputs("]}", f);
     }
     return 0;
 }
@@ -1421,7 +1421,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
                 }
             }
             fputs("],\n    \"nodes\": [", f);
-            ct_emit_EmitHeaderNs_emit_nodes_for_unit((struct emit_Emitter *)(_self), un, upath);
+            ct_emit_EmitHeaderNs_emit_nodes_for_unit((struct emit_Emitter *)(_self), f, un, upath);
             fputs("],\n    \"types\": [", f);
             first = 1;
             for (i = 0; i < nrows; i++)             {
