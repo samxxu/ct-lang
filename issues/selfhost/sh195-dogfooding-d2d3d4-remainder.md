@@ -717,3 +717,16 @@
 - seed 重签；`check-seed` 两轮逐字节；`p88_metrics` 9/0（`emitted_after` 193135 → 193162）
 - `dogfood_metrics --check` OK、`limits_sync` 52 caps / 115 mirrors / 0 drift
 - 剩余 D3：`snprintf` 41 处（lir 7 / grammar 7 / semantics 6 / pkg 6 / emit 4 / build 8 / 其余 3）
+
+### D3 切片⑪·格式化 `snprintf` 站点的第一批（红证）
+
+- 红证（T-7）：`baseline: 2e0bd9331`，夹具 `test/gates/d3_formatted_copy.sh`
+  - 命令：`sh test/gates/d3_formatted_copy.sh`
+  - 原始输出：`FAIL d3_formatted_copy: semantics snprintf=6 (expected <= 0)`
+  - 退出码：1
+- 范围：`semantics/TypeInfer`（5）、`TypeInitRewrite`（1）、`symbols/Symbols`（3）、
+  `emit/LirPrint`（2）与 `EmitWriters`（2）、`build/Module`（2，含 `stamp`）、`Cache`
+  （1，含 `stamp`）、`pkg/PkgStore`（3，mode 与 sha256）、`lir/LModule`（1，`lmod_temp_name`
+  改返回 `ct_scratch_fmt`）、`LowerStmt`（2）、`LowerTypes`（2）共 24 处格式化站点改
+  `ct_scratch_fmt` + `TextNs::copy_into`；判据 grammar <= 7、semantics/symbols/emit/cli
+  == 0、pkg <= 3、build <= 5、lir <= 2。
