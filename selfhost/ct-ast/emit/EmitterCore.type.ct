@@ -244,8 +244,8 @@ pub struct EmitHoistScratch {
     int nstmt_hoists;
     char *reach;
     int reachcap;
-    int *shell_emit_state;
-    int shell_emit_cap;
+    /* S8b D2 (SH-195): core `Vec<int>`; the `int *` + cap pair is gone. */
+    Vec<int> shell_emit_state;
 }
 
 /* R5-2/into: one field group of the emitter state. */

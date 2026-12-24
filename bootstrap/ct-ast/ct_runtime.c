@@ -775,6 +775,51 @@ int ct_Vec_int_get(void *self, int i) {
     return d[i];
 }
 
+void ct_Vec_int_set(void *self, int i, int v) {
+    struct Vec_int *_self = self;
+    int * d;
+    void * raw;
+    int nc;
+    if (i < 0)     {
+        abort();
+    }
+    if (i > 1073741823)     {
+        abort();
+    }
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap)     {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i)         {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len)     {
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
+        _self->h->len = (i + 1);
+    }
+    Vec_int__elem_retain((&v));
+    Vec_int__elem_release((&d[i]));
+    d[i] = v;
+}
 int ct_Vec_int_push(void *self, int v) {
     struct Vec_int *_self = self;
     int * d;

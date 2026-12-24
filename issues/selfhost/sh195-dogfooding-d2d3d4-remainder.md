@@ -846,3 +846,23 @@
 - 范围：`emit/DeclWriter.type.ct` 的 `adt_layout_state` / `inst_layout_state` 与
   `emit/EmitterCore.type.ct` 的 `EmitHoistScratch.shell_emit_state` → `Vec<int>`；判据：emit 域
   clean `realloc(` ≤ 10（EmitWriters 7 + EntryWriter 3 留待后续切片）。
+
+### D2 切片③·emit 三张 layout 状态表（绿证）
+
+- 改动：`emit/DeclWriter.type.ct`：`int *adt_layout_state; int adt_layout_cap; int *inst_layout_state;
+  int inst_layout_cap;` → `Vec<int> adt_layout_state; Vec<int> inst_layout_state;`；`init` 只设
+  `ctx`/`nlife_proto`（**不再 memset 整条记录**——那会连 `use` trait 的 vptr 一起清掉，首版即
+  因此段错误）；两条 `ensure_*` 从 realloc 增长改 `while (len < need) push(0)`；读 `get(i)`、
+  写 `set(i, v)`。`emit/EmitterCore.type.ct`：`EmitHoistScratch.shell_emit_state` 同款 `Vec<int>`，
+  `ensure_shell_emit_state` 同款。
+- 死镜像：`emit/DeclWriter.type.ct` 的 `MAX_LAYOUT_ADTS`（唯一使用者是旧 `ensure_adt_layout_state`）
+  与权威 `symbols/Limits.type.ct` 的 `MAX_LAYOUT_ADTS` 一并删除 → `limits_sync` **51 caps /
+  113 mirrors / 0 drift**。
+- `sh test/gates/d2_emit_realloc.sh` → `d2_emit_realloc: OK (emit realloc=10)`
+- `tools/gates/libc-ratchet-baseline.tsv` 收紧：realloc 91 → **88**（free 533、void `*` 482 不变）
+- seed 重签（`selfhost/gen-seed.sh`：128 .c + 130 .h，273724 行，11312 KB）；`check-seed` 两轮逐字节（EXIT=0）
+- `sh test/ast/p88_metrics.sh <ct>` → **9 passed, 0 failed**（`emitted_after` 194034 → **194038**，+4；
+  `docs/history/p88_metrics.md` 已校准）
+- `dogfood_metrics --check` OK；`type_cap_report --check` OK；`lang73-census`（`--write-expected`）24 rows OK
+- `bash selfhost/check-all.sh` → **OK（17 hard gates green）**
+- 剩余 D2：**88 处**（38 文件）

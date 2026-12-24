@@ -656,8 +656,7 @@ struct emit_EmitHoistScratch {
     int nstmt_hoists;
     char * reach;
     int reachcap;
-    int * shell_emit_state;
-    int shell_emit_cap;
+    struct Vec_int shell_emit_state;
 };
 struct emit_EmitIntoScratch {
     int opt_nodes[8];

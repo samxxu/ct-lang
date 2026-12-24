@@ -86,11 +86,12 @@ import lir::LModuleTypes::LModulePlan as LModulePlan;
 
 
 /* S1a-0 C1: the three layout-state arrays grow with the actual table counts.
-   `MAX_LAYOUT_*` is only the starting capacity; a layout walk never silently
-   skips an ADT or instance because its index is past a fixed bound. */
+   S8b D2 (SH-195): they are core `Vec<int>` now; the old starting-capacity
+   mirror `MAX_LAYOUT_ADTS` went with its `ensure_adt_layout_state` growth.
+   A layout walk never silently skips an ADT or instance because its index is
+   past a fixed bound. */
 
 #define MAX_LAYOUT_DEPTH 32
-#define MAX_LAYOUT_ADTS 64
 #define MAX_LAYOUT_INSTS 128
 
 import emit::EmitWriters;
@@ -171,10 +172,10 @@ pub struct DeclWriter {
     struct WriterContext *ctx;
     const char *life_proto_seen[256];
     int nlife_proto;
-    int *adt_layout_state;
-    int adt_layout_cap;
-    int *inst_layout_state;
-    int inst_layout_cap;
+    /* S8b D2 (SH-195): the two layout memo tables are core `Vec<int>`; the
+       old `int *` + cap pairs and their `realloc` growth are gone. */
+    Vec<int> adt_layout_state;
+    Vec<int> inst_layout_state;
 } use DeclWriterOps, DeclTypeOps, DeclSurfaceOps, DeclImplOps, DeclInstOps, DeclEmitOps;
 
 impl DeclWriterOps for DeclWriter {
@@ -182,10 +183,12 @@ impl DeclWriterOps for DeclWriter {
     {
         self->ctx = ctx;
         self->nlife_proto = 0;
-        self->adt_layout_state = 0;
-        self->adt_layout_cap = 0;
-        self->inst_layout_state = 0;
-        self->inst_layout_cap = 0;
+        /* A declared record carries the vtable initializer and zero fields, so
+           the two `Vec<int>` memo handles start empty. A second init drops
+           whatever a previous run held (the old code zeroed the raw pointers
+           and leaked the blocks). */
+        if (self->adt_layout_state.len() > 0) self->adt_layout_state.release();
+        if (self->inst_layout_state.len() > 0) self->inst_layout_state.release();
         return 0;
     }
 
@@ -223,53 +226,25 @@ impl DeclWriterOps for DeclWriter {
 
     int ensure_adt_layout_state(int need)
     {
-        int cap;
-        int *grown;
-        if (need <= self->adt_layout_cap) return 0;
-        cap = self->adt_layout_cap > 0 ? self->adt_layout_cap : MAX_LAYOUT_ADTS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return -1;
-        grown = (int *)realloc(self->adt_layout_state, (size_t)cap * sizeof(*grown));
-        if (!grown) return -1;
-        memset(grown + self->adt_layout_cap, 0, (size_t)(cap - self->adt_layout_cap) * sizeof(*grown));
-        self->adt_layout_state = grown;
-        self->adt_layout_cap = cap;
+        if (need < 0 || need > CAP_LIMIT) return -1;
+        while (self->adt_layout_state.len() < need)
+            if (self->adt_layout_state.push(0) == 0) return -1;
         return 0;
     }
 
     int ensure_inst_layout_state(int need)
     {
-        int cap;
-        int *grown;
-        if (need <= self->inst_layout_cap) return 0;
-        cap = self->inst_layout_cap > 0 ? self->inst_layout_cap : MAX_LAYOUT_INSTS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return -1;
-        grown = (int *)realloc(self->inst_layout_state, (size_t)cap * sizeof(*grown));
-        if (!grown) return -1;
-        memset(grown + self->inst_layout_cap, 0, (size_t)(cap - self->inst_layout_cap) * sizeof(*grown));
-        self->inst_layout_state = grown;
-        self->inst_layout_cap = cap;
+        if (need < 0 || need > CAP_LIMIT) return -1;
+        while (self->inst_layout_state.len() < need)
+            if (self->inst_layout_state.push(0) == 0) return -1;
         return 0;
     }
 
     int ensure_shell_emit_state(int need)
     {
-        int cap;
-        int *grown;
-        if (need <= self->ctx->host->hoist.shell_emit_cap) return 0;
-        cap = self->ctx->host->hoist.shell_emit_cap > 0 ? self->ctx->host->hoist.shell_emit_cap : MAX_LAYOUT_INSTS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return -1;
-        grown = (int *)realloc(self->ctx->host->hoist.shell_emit_state, (size_t)cap * sizeof(*grown));
-        if (!grown) return -1;
-        memset(grown + self->ctx->host->hoist.shell_emit_cap, 0,
-               (size_t)(cap - self->ctx->host->hoist.shell_emit_cap) * sizeof(*grown));
-        self->ctx->host->hoist.shell_emit_state = grown;
-        self->ctx->host->hoist.shell_emit_cap = cap;
+        if (need < 0 || need > CAP_LIMIT) return -1;
+        while (self->ctx->host->hoist.shell_emit_state.len() < need)
+            if (self->ctx->host->hoist.shell_emit_state.push(0) == 0) return -1;
         return 0;
     }
 
@@ -747,8 +722,8 @@ impl DeclTypeOps for DeclWriter {
         if (self->ensure_adt_layout_state(nadts) != 0
             || self->ensure_inst_layout_state(n_inst) != 0)
             return self->dfail("out of memory");
-        for (i = 0; i < nadts; i++) self->adt_layout_state[i] = 0;
-        for (i = 0; i < n_inst; i++) self->inst_layout_state[i] = 0;
+        for (i = 0; i < nadts; i++) self->adt_layout_state.set(i, 0);
+        for (i = 0; i < n_inst; i++) self->inst_layout_state.set(i, 0);
         if (self->adt_layout_closure(adi, 0) != 0) return -1;
         if (self->preemit_adt_payload(adi) != 0) return -1;
         is_typedef = ((*self->ctx->host->env.arena->node(n)).aux & 1) ? 1 : 0;
@@ -1814,8 +1789,8 @@ impl DeclInstOps for DeclWriter {
         self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n_inst);
         if (self->ensure_adt_layout_state(n) != 0 || self->ensure_inst_layout_state(n_inst) != 0)
             return self->dfail("out of memory");
-        for (i = 0; i < n; i++) self->adt_layout_state[i] = 0;
-        for (i = 0; i < n_inst; i++) self->inst_layout_state[i] = 0;
+        for (i = 0; i < n; i++) self->adt_layout_state.set(i, 0);
+        for (i = 0; i < n_inst; i++) self->inst_layout_state.set(i, 0);
         if (self->adt_layout_closure(adi, 0) != 0) return -1;
         if (self->preemit_adt_payload(adi) != 0) return -1;
         adts = self->ctx->host->env.sym->adt()->regs->adt.ct_adts(&n);
@@ -1837,18 +1812,18 @@ impl DeclInstOps for DeclWriter {
             return self->dfail(source::ct_scratch_fmt(
                 "a by-value ADT payload nests deeper than %d; use a pointer or a container",
                 MAX_LAYOUT_DEPTH));
-        if (self->adt_layout_state[adi] == 2) return 0;
-        if (self->adt_layout_state[adi] == 1)
+        if (self->adt_layout_state.get(adi) == 2) return 0;
+        if (self->adt_layout_state.get(adi) == 1)
             return self->dfail(source::ct_scratch_fmt(
                 "ADT '%s' is recursive by value; store a pointer or a container instead",
                 adts[adi].name));
-        self->adt_layout_state[adi] = 1;
+        self->adt_layout_state.set(adi, 1);
         for (v = 0; v < adts[adi].nvariants; v++)
             for (f = 0; f < adts[adi].variants[v].nfields; f++)
                 if (self->type_layout_closure(adts[adi].variants[v].fields[f].type,
                                         depth + 1) != 0)
                     return -1;
-        self->adt_layout_state[adi] = 2;
+        self->adt_layout_state.set(adi, 2);
         return 0;
     }
 
@@ -2011,12 +1986,12 @@ impl DeclInstOps for DeclWriter {
             return self->dfail(source::ct_scratch_fmt(
                 "a by-value ADT payload nests deeper than %d; use a pointer or a container",
                 MAX_LAYOUT_DEPTH));
-        if (self->inst_layout_state[ii] == 2) return 0;
-        if (self->inst_layout_state[ii] == 1)
+        if (self->inst_layout_state.get(ii) == 2) return 0;
+        if (self->inst_layout_state.get(ii) == 1)
             return self->dfail(source::ct_scratch_fmt(
                 "generic instance '%s' is recursive by value; store a pointer instead",
                 ins[ii].name));
-        self->inst_layout_state[ii] = 1;
+        self->inst_layout_state.set(ii, 1);
         struct AdtTable *w11_adt_575 = self->ctx->host->env.sym->adt();
         ti = w11_adt_575->find_struct(ins[ii].name);
         if (ti >= 0) {
@@ -2026,7 +2001,7 @@ impl DeclInstOps for DeclWriter {
                                         depth + 1) != 0)
                     return -1;
         }
-        self->inst_layout_state[ii] = 2;
+        self->inst_layout_state.set(ii, 2);
         return 0;
     }
 
@@ -2090,7 +2065,7 @@ impl DeclInstOps for DeclWriter {
         ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n);
         if (!adts || !ins || adi < 0 || adi >= nadts) return 0;
         if (self->ensure_shell_emit_state(n) != 0) return self->dfail("out of memory");
-        for (i = 0; i < n; i++) self->ctx->host->hoist.shell_emit_state[i] = 0;
+        for (i = 0; i < n; i++) self->ctx->host->hoist.shell_emit_state.set(i, 0);
         for (v = 0; v < adts[adi].nvariants; v++)
             for (f = 0; f < adts[adi].variants[v].nfields; f++) {
                 /* v1-PH-2 S6: a payload that names another generic ADT instance
@@ -2172,12 +2147,12 @@ impl DeclInstOps for DeclWriter {
             return self->dfail(source::ct_scratch_fmt(
                 "a by-value ADT payload nests deeper than %d; use a pointer or a container",
                 MAX_LAYOUT_DEPTH));
-        if (self->ctx->host->hoist.shell_emit_state[ii] == 2) return 0;
-        if (self->ctx->host->hoist.shell_emit_state[ii] == 1)
+        if (self->ctx->host->hoist.shell_emit_state.get(ii) == 2) return 0;
+        if (self->ctx->host->hoist.shell_emit_state.get(ii) == 1)
             return self->dfail(source::ct_scratch_fmt(
                 "generic instance '%s' is recursive by value; store a pointer instead",
                 ins[ii].name));
-        self->ctx->host->hoist.shell_emit_state[ii] = 1;
+        self->ctx->host->hoist.shell_emit_state.set(ii, 1);
         struct AdtTable *w11_adt_578 = self->ctx->host->env.sym->adt();
         ti = w11_adt_578->find_struct(ins[ii].name);
         if (ti >= 0) {
@@ -2190,7 +2165,7 @@ impl DeclInstOps for DeclWriter {
         }
         if (!ins[ii].emitted && self->shell_owned_here(ii))
             if (self->inst_emit_one(ii) != 0) return -1;
-        self->ctx->host->hoist.shell_emit_state[ii] = 2;
+        self->ctx->host->hoist.shell_emit_state.set(ii, 2);
         return 0;
     }
 

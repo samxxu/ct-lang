@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1847 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49119 emitted_after=194034 io_cap=4096
+     emitted_before=49119 emitted_after=194038 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1689,3 +1689,9 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `Lexer.cbuf` / `TokenStream.cbuf` → `Vec<char>`（`Vec_char` 一套 12 个方法新实例化，
   `Vec_int` 已存在）。发射 C **193848 → 194034**（+186）；`Emitter.h.ct` 1847 不变。
   用户语料/seed 两轮不变，切片清单仍为 76。
+
+- **SH-195 D2 切片③（emit 三张 layout 状态表 → `Vec<int>`）后的 live 校准**：
+  `DeclWriter.adt_layout_state` / `inst_layout_state` 与 `EmitHoistScratch.shell_emit_state`
+  改 `Vec<int>`（`Vec_int` 已实例化，无新泛型代码）；`ensure_*` 从 realloc 变 `push(0)` 循环。
+  发射 C **194034 → 194038**（+4：`init` 收成一字段赋值，`MAX_LAYOUT_ADTS` 死镜像从 authority
+  删除）；`Emitter.h.ct` 1847 不变。用户语料/seed 两轮不变，切片清单 76。

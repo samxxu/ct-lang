@@ -593,6 +593,7 @@ void ct_Vec_char_clear(void *self);
 int ct_Vec_int_len(void *self);
 int ct_Vec_int_get(void *self, int i);
 
+void ct_Vec_int_set(void *self, int i, int v);
 int ct_Vec_int_push(void *self, int v);
 int ct_Vec_int_pop(void *self);
 

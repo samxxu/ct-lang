@@ -678,10 +678,8 @@ struct emit_DeclWriter {
     struct emit_WriterContext * ctx;
     const char * life_proto_seen[256];
     int nlife_proto;
-    int * adt_layout_state;
-    int adt_layout_cap;
-    int * inst_layout_state;
-    int inst_layout_cap;
+    struct Vec_int adt_layout_state;
+    struct Vec_int inst_layout_state;
     const struct emit_DeclWriterOps_vtbl *__emit_declwriterops_vptr;
     const struct emit_DeclTypeOps_vtbl *__emit_decltypeops_vptr;
     const struct emit_DeclSurfaceOps_vtbl *__emit_declsurfaceops_vptr;
