@@ -866,3 +866,14 @@
 - `dogfood_metrics --check` OK；`type_cap_report --check` OK；`lang73-census`（`--write-expected`）24 rows OK
 - `bash selfhost/check-all.sh` → **OK（17 hard gates green）**
 - 剩余 D2：**88 处**（38 文件）
+
+### D2 切片④·grammar `Mem2Writes` 两张边表 → `Vec<T>`（红证）
+
+- 红证（T-7）：`baseline: adb9d4b5f`，夹具 `test/gates/d2_grammar_realloc.sh`
+  - 命令：`sh test/gates/d2_grammar_realloc.sh`
+  - 原始输出：`FAIL d2_grammar_realloc: grammar realloc=25 (expected <= 23)`
+  - 退出码：1
+- 范围：`grammar/Mem2Writes.type.ct` 的 `mem2_args` / `mem2_calls` 两张进程级边表（各自的
+  `*_n*` / `*_cap` 计数一起去掉）→ `Vec<struct ct_mem2_arg>` / `Vec<struct ct_mem2_call>`；判据：
+  grammar 域 clean `realloc(` ≤ 23（其余 StmtMatch 6 / Expr 6 / MapBuild 5 / Parser 2 / StmtSwitch 2
+  等候后续切片）。
