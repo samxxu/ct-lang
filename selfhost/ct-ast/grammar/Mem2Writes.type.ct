@@ -64,13 +64,12 @@ typedef struct ct_mem2_call {
 } ct_mem2_call;
 
 /* The run's edge tables. The compiler parses one program per process, so the
-   tables are process scoped and never freed (the arena has the same rule). */
-static struct ct_mem2_arg *mem2_args;
-static int mem2_nargs;
-static int mem2_acap;
-static struct ct_mem2_call *mem2_calls;
-static int mem2_ncalls;
-static int mem2_ccap;
+   tables are process scoped and never freed (the arena has the same rule).
+   S8b D2 (SH-195): both are core `Vec<T>`; the old pointer + count + cap
+   triples and their `realloc` growth are gone.
+   ct-audit: allow H3 -- process-scoped run tables (one program per process). */
+static Vec<struct ct_mem2_arg> mem2_args;
+static Vec<struct ct_mem2_call> mem2_calls;
 
 pub struct Mem2Writes {
     int unused;
@@ -86,45 +85,27 @@ pub struct Mem2WritesNs {
 impl Mem2WritesNs {
     pub static int mem2_add_arg(int caller, int cparam, int callee, int argpos, int line)
     {
-        struct ct_mem2_arg *grown;
-        int cap;
-        if (mem2_nargs >= mem2_acap) {
-            cap = mem2_acap > 0 ? mem2_acap * 2 : 64;
-            if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-            if (mem2_nargs >= cap) return -1;
-            grown = (struct ct_mem2_arg *)realloc(mem2_args,
-                                                  (size_t)cap * sizeof(*grown));
-            if (!grown) return -1;
-            mem2_args = grown;
-            mem2_acap = cap;
-        }
-        mem2_args[mem2_nargs].caller = caller;
-        mem2_args[mem2_nargs].cparam = cparam;
-        mem2_args[mem2_nargs].callee = callee;
-        mem2_args[mem2_nargs].argpos = argpos;
-        mem2_args[mem2_nargs].line = line;
-        mem2_nargs++;
+        struct ct_mem2_arg a;
+
+        if (mem2_args.len() >= CAP_LIMIT) return -1;
+        a.caller = caller;
+        a.cparam = cparam;
+        a.callee = callee;
+        a.argpos = argpos;
+        a.line = line;
+        if (mem2_args.push(a) == 0) return -1;
         return 0;
     }
 
     pub static int mem2_add_call(int caller, int callee, int line)
     {
-        struct ct_mem2_call *grown;
-        int cap;
-        if (mem2_ncalls >= mem2_ccap) {
-            cap = mem2_ccap > 0 ? mem2_ccap * 2 : 64;
-            if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-            if (mem2_ncalls >= cap) return -1;
-            grown = (struct ct_mem2_call *)realloc(mem2_calls,
-                                                   (size_t)cap * sizeof(*grown));
-            if (!grown) return -1;
-            mem2_calls = grown;
-            mem2_ccap = cap;
-        }
-        mem2_calls[mem2_ncalls].caller = caller;
-        mem2_calls[mem2_ncalls].callee = callee;
-        mem2_calls[mem2_ncalls].line = line;
-        mem2_ncalls++;
+        struct ct_mem2_call c;
+
+        if (mem2_calls.len() >= CAP_LIMIT) return -1;
+        c.caller = caller;
+        c.callee = callee;
+        c.line = line;
+        if (mem2_calls.push(c) == 0) return -1;
         return 0;
     }
 
@@ -302,26 +283,30 @@ impl Mem2WritesNs {
         if (fn_start < 0 || fn_end < fn_start) return 0;
 
         /* one level: caller parameter <- callee's direct write line */
-        for (e = 0; e < mem2_nargs; e++) {
-            if (mem2_args[e].callee < fn_start || mem2_args[e].callee >= fn_end) continue;
-            if (mem2_args[e].caller < fn_start || mem2_args[e].caller >= fn_end) continue;
-            if (mem2_args[e].caller == mem2_args[e].callee) continue;
-            cparams = grammar::Mem2WritesNs::mem2_fn_params(ar, sym, mem2_args[e].callee);
-            p = grammar::Mem2WritesNs::mem2_param_node(ar, cparams, mem2_args[e].argpos);
+        for (e = 0; e < mem2_args.len(); e++) {
+            struct ct_mem2_arg *ae = mem2_args.at(e);
+
+            if (ae->callee < fn_start || ae->callee >= fn_end) continue;
+            if (ae->caller < fn_start || ae->caller >= fn_end) continue;
+            if (ae->caller == ae->callee) continue;
+            cparams = grammar::Mem2WritesNs::mem2_fn_params(ar, sym, ae->callee);
+            p = grammar::Mem2WritesNs::mem2_param_node(ar, cparams, ae->argpos);
             if (p < 0) continue;
             wline = (*ar->node(p)).num;
             if (wline == 0) continue;
-            cparams = grammar::Mem2WritesNs::mem2_fn_params(ar, sym, mem2_args[e].caller);
-            p = grammar::Mem2WritesNs::mem2_param_node(ar, cparams, mem2_args[e].cparam);
+            cparams = grammar::Mem2WritesNs::mem2_fn_params(ar, sym, ae->caller);
+            p = grammar::Mem2WritesNs::mem2_param_node(ar, cparams, ae->cparam);
             if (p < 0) continue;
             if ((*ar->node(p)).sflags == 0)
                 (*ar->node(p)).sflags = (int)wline;
         }
 
         errors = 0;
-        for (c = 0; c < mem2_ncalls; c++) {
-            callee = mem2_calls[c].callee;
-            caller = mem2_calls[c].caller;
+        for (c = 0; c < mem2_calls.len(); c++) {
+            struct ct_mem2_call *cc = mem2_calls.at(c);
+
+            callee = cc->callee;
+            caller = cc->caller;
             if (callee < fn_start || callee >= fn_end) continue;   /* cross-unit: pass */
             if (caller < fn_start || caller >= fn_end) continue;
             if (caller == callee) continue;
@@ -356,10 +341,10 @@ impl Mem2WritesNs {
                          "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'",
                          w11_fns_36->fn_at(callee)->name, pname ? pname : "?", wline);
                 if (check_mode) {
-                    diag::DiagBanner::sem_error(source::PosNs::new(mem2_calls[c].line, 1), msg, path);
+                    diag::DiagBanner::sem_error(source::PosNs::new(cc->line, 1), msg, path);
                     errors++;
                 } else if (types_level > 0) {
-                    if (diag::DiagBanner::type_fail(source::PosNs::new(mem2_calls[c].line, 1), msg, path) != 0)
+                    if (diag::DiagBanner::type_fail(source::PosNs::new(cc->line, 1), msg, path) != 0)
                         errors++;
                 }
             }

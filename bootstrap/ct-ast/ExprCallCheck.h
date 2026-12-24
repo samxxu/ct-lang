@@ -276,6 +276,8 @@ struct grammar_MapBuild;
 struct grammar_MapBuildNs;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
+struct Vec_grammar__ct__mem2__arg;
+struct Vec_grammar__ct__mem2__call;
 struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
 struct grammar_ParseUtilOps;

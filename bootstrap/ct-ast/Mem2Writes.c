@@ -263,6 +263,8 @@ struct grammar_MapBuild;
 struct grammar_MapBuildNs;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
+struct Vec_grammar__ct__mem2__arg;
+struct Vec_grammar__ct__mem2__call;
 struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
 struct grammar_ParseUtilOps;
@@ -575,6 +577,466 @@ typedef struct grammar_ct_mem2_call {
     int callee;
     int line;
 } grammar_ct_mem2_call;
+static void Vec_grammar__ct__mem2__arg__elem_retain(struct grammar_ct_mem2_arg *e);
+static void Vec_grammar__ct__mem2__arg__elem_release(struct grammar_ct_mem2_arg *e);
+static void Vec_grammar__ct__mem2__call__elem_retain(struct grammar_ct_mem2_call *e);
+static void Vec_grammar__ct__mem2__call__elem_release(struct grammar_ct_mem2_call *e);
+struct Vec_grammar__ct__mem2__arg ct_Vec_grammar__ct__mem2__arg_from(struct grammar_ct_mem2_arg * items, int n) {
+    struct Vec_grammar__ct__mem2__arg v;
+    void * raw;
+    struct grammar_ct_mem2_arg * nd;
+    size_t bytes;
+    int i;
+    v.h = (struct Buf *)(malloc(sizeof(struct Buf)));
+    if (v.h == 0)     {
+        abort();
+    }
+    v.h->refs = 1;
+    v.h->len = 0;
+    v.h->cap = 0;
+    v.h->data = 0;
+    if (((items == 0) || (n <= 0)))     {
+        return v;
+    }
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
+    if (raw == 0)     {
+        abort();
+    }
+    nd = raw;
+    v.h->data = nd;
+    memcpy(v.h->data, items, bytes);
+    for (i = 0; i < n; i++)     {
+        Vec_grammar__ct__mem2__arg__elem_retain((&nd[i]));
+    }
+    v.h->len = n;
+    v.h->cap = n;
+    return v;
+}
+
+int ct_Vec_grammar__ct__mem2__arg_len(void *self) {
+    struct Vec_grammar__ct__mem2__arg *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return _self->h->len;
+}
+
+struct grammar_ct_mem2_arg ct_Vec_grammar__ct__mem2__arg_get(void *self, int i) {
+    struct Vec_grammar__ct__mem2__arg *_self = self;
+    struct grammar_ct_mem2_arg z;
+    struct grammar_ct_mem2_arg * d;
+    memset((&z), 0, sizeof(z));
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return z;
+    }
+    d = _self->h->data;
+    return d[i];
+}
+
+int ct_Vec_grammar__ct__mem2__arg_has(void *self, int i) {
+    struct Vec_grammar__ct__mem2__arg *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return ((i >= 0) && (i < _self->h->len));
+}
+
+struct grammar_ct_mem2_arg * ct_Vec_grammar__ct__mem2__arg_at(void *self, int i) {
+    struct Vec_grammar__ct__mem2__arg *_self = self;
+    struct grammar_ct_mem2_arg * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
+
+void ct_Vec_grammar__ct__mem2__arg_set(void *self, int i, struct grammar_ct_mem2_arg v) {
+    struct Vec_grammar__ct__mem2__arg *_self = self;
+    struct grammar_ct_mem2_arg * d;
+    void * raw;
+    int nc;
+    if (i < 0)     {
+        abort();
+    }
+    if (i > 1073741823)     {
+        abort();
+    }
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap)     {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i)         {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len)     {
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
+        _self->h->len = (i + 1);
+    }
+    Vec_grammar__ct__mem2__arg__elem_retain((&v));
+    Vec_grammar__ct__mem2__arg__elem_release((&d[i]));
+    d[i] = v;
+}
+
+int ct_Vec_grammar__ct__mem2__arg_push(void *self, struct grammar_ct_mem2_arg v) {
+    struct Vec_grammar__ct__mem2__arg *_self = self;
+    struct grammar_ct_mem2_arg * d;
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (_self->h->len == _self->h->cap)     {
+        int nc;
+        void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
+        nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    Vec_grammar__ct__mem2__arg__elem_retain((&v));
+    d[_self->h->len] = v;
+    _self->h->len = (_self->h->len + 1);
+    return 1;
+}
+
+struct grammar_ct_mem2_arg ct_Vec_grammar__ct__mem2__arg_pop(void *self) {
+    struct Vec_grammar__ct__mem2__arg *_self = self;
+    struct grammar_ct_mem2_arg z;
+    struct grammar_ct_mem2_arg * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_grammar__ct__mem2__arg__elem_retain((&z));
+    Vec_grammar__ct__mem2__arg__elem_release((&d[_self->h->len]));
+    return z;
+}
+
+void ct_Vec_grammar__ct__mem2__arg_clear(void *self) {
+    struct Vec_grammar__ct__mem2__arg *_self = self;
+    int i;
+    struct grammar_ct_mem2_arg * d;
+    if (_self->h == 0)     {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++)     {
+        Vec_grammar__ct__mem2__arg__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
+}
+
+struct Vec_grammar__ct__mem2__arg ct_Vec_grammar__ct__mem2__arg_retain(void *self) {
+    struct Vec_grammar__ct__mem2__arg *_self = self;
+    struct Vec_grammar__ct__mem2__arg r;
+    r.h = _self->h;
+    if (r.h != 0)     {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
+
+int ct_Vec_grammar__ct__mem2__arg_release(void *self) {
+    struct Vec_grammar__ct__mem2__arg *_self = self;
+    int left;
+    int i;
+    struct grammar_ct_mem2_arg * d;
+    if (_self->h == 0)     {
+        fprintf(stderr, "Vec: release on a released handle\n");
+        abort();
+    }
+    _self->h->refs = (_self->h->refs - 1);
+    left = _self->h->refs;
+    if (left <= 0)     {
+        d = _self->h->data;
+        for (i = 0; i < _self->h->len; i++)         {
+            Vec_grammar__ct__mem2__arg__elem_release((&d[i]));
+        }
+        free(_self->h->data);
+        free(_self->h);
+    }
+    _self->h = 0;
+    return ((left < 0) ? 0 : left);
+}
+
+struct Vec_grammar__ct__mem2__call ct_Vec_grammar__ct__mem2__call_from(struct grammar_ct_mem2_call * items, int n) {
+    struct Vec_grammar__ct__mem2__call v;
+    void * raw;
+    struct grammar_ct_mem2_call * nd;
+    size_t bytes;
+    int i;
+    v.h = (struct Buf *)(malloc(sizeof(struct Buf)));
+    if (v.h == 0)     {
+        abort();
+    }
+    v.h->refs = 1;
+    v.h->len = 0;
+    v.h->cap = 0;
+    v.h->data = 0;
+    if (((items == 0) || (n <= 0)))     {
+        return v;
+    }
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
+    if (raw == 0)     {
+        abort();
+    }
+    nd = raw;
+    v.h->data = nd;
+    memcpy(v.h->data, items, bytes);
+    for (i = 0; i < n; i++)     {
+        Vec_grammar__ct__mem2__call__elem_retain((&nd[i]));
+    }
+    v.h->len = n;
+    v.h->cap = n;
+    return v;
+}
+
+int ct_Vec_grammar__ct__mem2__call_len(void *self) {
+    struct Vec_grammar__ct__mem2__call *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return _self->h->len;
+}
+
+struct grammar_ct_mem2_call ct_Vec_grammar__ct__mem2__call_get(void *self, int i) {
+    struct Vec_grammar__ct__mem2__call *_self = self;
+    struct grammar_ct_mem2_call z;
+    struct grammar_ct_mem2_call * d;
+    memset((&z), 0, sizeof(z));
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return z;
+    }
+    d = _self->h->data;
+    return d[i];
+}
+
+int ct_Vec_grammar__ct__mem2__call_has(void *self, int i) {
+    struct Vec_grammar__ct__mem2__call *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return ((i >= 0) && (i < _self->h->len));
+}
+
+struct grammar_ct_mem2_call * ct_Vec_grammar__ct__mem2__call_at(void *self, int i) {
+    struct Vec_grammar__ct__mem2__call *_self = self;
+    struct grammar_ct_mem2_call * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
+
+void ct_Vec_grammar__ct__mem2__call_set(void *self, int i, struct grammar_ct_mem2_call v) {
+    struct Vec_grammar__ct__mem2__call *_self = self;
+    struct grammar_ct_mem2_call * d;
+    void * raw;
+    int nc;
+    if (i < 0)     {
+        abort();
+    }
+    if (i > 1073741823)     {
+        abort();
+    }
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap)     {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i)         {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len)     {
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
+        _self->h->len = (i + 1);
+    }
+    Vec_grammar__ct__mem2__call__elem_retain((&v));
+    Vec_grammar__ct__mem2__call__elem_release((&d[i]));
+    d[i] = v;
+}
+
+int ct_Vec_grammar__ct__mem2__call_push(void *self, struct grammar_ct_mem2_call v) {
+    struct Vec_grammar__ct__mem2__call *_self = self;
+    struct grammar_ct_mem2_call * d;
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (_self->h->len == _self->h->cap)     {
+        int nc;
+        void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
+        nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    Vec_grammar__ct__mem2__call__elem_retain((&v));
+    d[_self->h->len] = v;
+    _self->h->len = (_self->h->len + 1);
+    return 1;
+}
+
+struct grammar_ct_mem2_call ct_Vec_grammar__ct__mem2__call_pop(void *self) {
+    struct Vec_grammar__ct__mem2__call *_self = self;
+    struct grammar_ct_mem2_call z;
+    struct grammar_ct_mem2_call * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_grammar__ct__mem2__call__elem_retain((&z));
+    Vec_grammar__ct__mem2__call__elem_release((&d[_self->h->len]));
+    return z;
+}
+
+void ct_Vec_grammar__ct__mem2__call_clear(void *self) {
+    struct Vec_grammar__ct__mem2__call *_self = self;
+    int i;
+    struct grammar_ct_mem2_call * d;
+    if (_self->h == 0)     {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++)     {
+        Vec_grammar__ct__mem2__call__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
+}
+
+struct Vec_grammar__ct__mem2__call ct_Vec_grammar__ct__mem2__call_retain(void *self) {
+    struct Vec_grammar__ct__mem2__call *_self = self;
+    struct Vec_grammar__ct__mem2__call r;
+    r.h = _self->h;
+    if (r.h != 0)     {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
+
+int ct_Vec_grammar__ct__mem2__call_release(void *self) {
+    struct Vec_grammar__ct__mem2__call *_self = self;
+    int left;
+    int i;
+    struct grammar_ct_mem2_call * d;
+    if (_self->h == 0)     {
+        fprintf(stderr, "Vec: release on a released handle\n");
+        abort();
+    }
+    _self->h->refs = (_self->h->refs - 1);
+    left = _self->h->refs;
+    if (left <= 0)     {
+        d = _self->h->data;
+        for (i = 0; i < _self->h->len; i++)         {
+            Vec_grammar__ct__mem2__call__elem_release((&d[i]));
+        }
+        free(_self->h->data);
+        free(_self->h);
+    }
+    _self->h = 0;
+    return ((left < 0) ? 0 : left);
+}
+
+static void __attribute__((unused)) Vec_grammar__ct__mem2__arg__elem_retain(struct grammar_ct_mem2_arg *e) {
+    (void)e;
+}
+
+static void __attribute__((unused)) Vec_grammar__ct__mem2__arg__elem_release(struct grammar_ct_mem2_arg *e) {
+    (void)e;
+}
+
+static void __attribute__((unused)) Vec_grammar__ct__mem2__call__elem_retain(struct grammar_ct_mem2_call *e) {
+    (void)e;
+}
+
+static void __attribute__((unused)) Vec_grammar__ct__mem2__call__elem_release(struct grammar_ct_mem2_call *e) {
+    (void)e;
+}
+
 int ct_grammar_Mem2WritesNs_mem2_add_arg(int caller, int cparam, int callee, int argpos, int line);
 int ct_grammar_Mem2WritesNs_mem2_add_call(int caller, int callee, int line);
 int ct_grammar_Mem2WritesNs_mem2_param_node(struct ast_Arena * ar, int params, int idx);
@@ -586,67 +1048,41 @@ int ct_grammar_Mem2WritesNs_mem2_receiver_is_container(struct ast_Arena * ar, st
 void ct_grammar_Mem2WritesNs_mem2_mark_direct(struct ast_Arena * ar, int pnode, int line);
 int ct_grammar_Mem2WritesNs_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi, int params, int nstart, int nend);
 int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path);
-static struct grammar_ct_mem2_arg * grammar_mem2_args;
-static int grammar_mem2_nargs;
-static int grammar_mem2_acap;
-static struct grammar_ct_mem2_call * grammar_mem2_calls;
-static int grammar_mem2_ncalls;
-static int grammar_mem2_ccap;
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:87 */
+static struct Vec_grammar__ct__mem2__arg grammar_mem2_args;
+static struct Vec_grammar__ct__mem2__call grammar_mem2_calls;
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:86 */
 int ct_grammar_Mem2WritesNs_mem2_add_arg(int caller, int cparam, int callee, int argpos, int line) {
-    struct grammar_ct_mem2_arg * grown;
-    int cap;
-    if (grammar_mem2_nargs >= grammar_mem2_acap)     {
-        cap = ((grammar_mem2_acap > 0) ? (grammar_mem2_acap * 2) : 64);
-        if (cap > CAP_LIMIT)         {
-            cap = CAP_LIMIT;
-        }
-        if (grammar_mem2_nargs >= cap)         {
-            return (-1);
-        }
-        grown = (struct grammar_ct_mem2_arg *)(realloc(grammar_mem2_args, ((size_t)(cap) * sizeof((*grown)))));
-        if ((!grown))         {
-            return (-1);
-        }
-        grammar_mem2_args = grown;
-        grammar_mem2_acap = cap;
+    struct grammar_ct_mem2_arg a;
+    if (ct_Vec_grammar__ct__mem2__arg_len(&grammar_mem2_args) >= CAP_LIMIT)     {
+        return (-1);
     }
-    grammar_mem2_args[grammar_mem2_nargs].caller = caller;
-    grammar_mem2_args[grammar_mem2_nargs].cparam = cparam;
-    grammar_mem2_args[grammar_mem2_nargs].callee = callee;
-    grammar_mem2_args[grammar_mem2_nargs].argpos = argpos;
-    grammar_mem2_args[grammar_mem2_nargs].line = line;
-    grammar_mem2_nargs++;
+    a.caller = caller;
+    a.cparam = cparam;
+    a.callee = callee;
+    a.argpos = argpos;
+    a.line = line;
+    if (ct_Vec_grammar__ct__mem2__arg_push(&grammar_mem2_args, a) == 0)     {
+        return (-1);
+    }
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:110 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:100 */
 int ct_grammar_Mem2WritesNs_mem2_add_call(int caller, int callee, int line) {
-    struct grammar_ct_mem2_call * grown;
-    int cap;
-    if (grammar_mem2_ncalls >= grammar_mem2_ccap)     {
-        cap = ((grammar_mem2_ccap > 0) ? (grammar_mem2_ccap * 2) : 64);
-        if (cap > CAP_LIMIT)         {
-            cap = CAP_LIMIT;
-        }
-        if (grammar_mem2_ncalls >= cap)         {
-            return (-1);
-        }
-        grown = (struct grammar_ct_mem2_call *)(realloc(grammar_mem2_calls, ((size_t)(cap) * sizeof((*grown)))));
-        if ((!grown))         {
-            return (-1);
-        }
-        grammar_mem2_calls = grown;
-        grammar_mem2_ccap = cap;
+    struct grammar_ct_mem2_call c;
+    if (ct_Vec_grammar__ct__mem2__call_len(&grammar_mem2_calls) >= CAP_LIMIT)     {
+        return (-1);
     }
-    grammar_mem2_calls[grammar_mem2_ncalls].caller = caller;
-    grammar_mem2_calls[grammar_mem2_ncalls].callee = callee;
-    grammar_mem2_calls[grammar_mem2_ncalls].line = line;
-    grammar_mem2_ncalls++;
+    c.caller = caller;
+    c.callee = callee;
+    c.line = line;
+    if (ct_Vec_grammar__ct__mem2__call_push(&grammar_mem2_calls, c) == 0)     {
+        return (-1);
+    }
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:131 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:112 */
 int ct_grammar_Mem2WritesNs_mem2_param_node(struct ast_Arena * ar, int params, int idx) {
     int p;
     int i;
@@ -659,7 +1095,7 @@ int ct_grammar_Mem2WritesNs_mem2_param_node(struct ast_Arena * ar, int params, i
     return ((p > 0) ? p : (-1));
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:144 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:125 */
 int ct_grammar_Mem2WritesNs_mem2_fn_params(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi) {
     int body;
     if (((fi < 0) || (fi >= ct_symbols_Symbols_fns(sym)->nfunc)))     {
@@ -676,7 +1112,7 @@ int ct_grammar_Mem2WritesNs_mem2_fn_params(struct ast_Arena * ar, struct symbols
     return (*ct_ast_Arena_node(ar, body)).a;
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:155 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:136 */
 int ct_grammar_Mem2WritesNs_mem2_param_index(struct ast_Arena * ar, int params, const char * name) {
     int p;
     int i;
@@ -692,7 +1128,7 @@ int ct_grammar_Mem2WritesNs_mem2_param_index(struct ast_Arena * ar, int params, 
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:169 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:150 */
 int ct_grammar_Mem2WritesNs_mem2_lhs_escapes(struct ast_Arena * ar, struct symbols_Symbols * sym, int lhs) {
     int k;
     int vi;
@@ -712,12 +1148,12 @@ int ct_grammar_Mem2WritesNs_mem2_lhs_escapes(struct ast_Arena * ar, struct symbo
     return ((((k == N_ARROW) || (k == N_MEMBER)) || (k == N_INDEX)) || (k == N_DEREF));
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:185 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:166 */
 int ct_grammar_Mem2WritesNs_mem2_container_method(const char * name) {
     return ((((((strcmp(name, "push") == 0) || (strcmp(name, "set") == 0)) || (strcmp(name, "put") == 0)) || (strcmp(name, "insert") == 0)) || (strcmp(name, "append") == 0)) || (strcmp(name, "add") == 0));
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:192 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:173 */
 int ct_grammar_Mem2WritesNs_mem2_receiver_is_container(struct ast_Arena * ar, struct symbols_Symbols * sym, int recv) {
     int vi;
     if (((recv < 0) || (recv >= ct_ast_Arena_nnode(ar))))     {
@@ -735,7 +1171,7 @@ int ct_grammar_Mem2WritesNs_mem2_receiver_is_container(struct ast_Arena * ar, st
     return ct_symbols_TypeTextNs_is_container(w11_scope_94->__symbols_scopecoreops_vptr->var_at(w11_scope_94, vi)->type);
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:204 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:185 */
 void ct_grammar_Mem2WritesNs_mem2_mark_direct(struct ast_Arena * ar, int pnode, int line) {
     if (pnode < 0)     {
         return;
@@ -745,7 +1181,7 @@ void ct_grammar_Mem2WritesNs_mem2_mark_direct(struct ast_Arena * ar, int pnode, 
     }
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:210 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:191 */
 int ct_grammar_Mem2WritesNs_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi, int params, int nstart, int nend) {
     int n;
     int p;
@@ -842,7 +1278,7 @@ int ct_grammar_Mem2WritesNs_mem2_scan_function(struct ast_Arena * ar, struct sym
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:284 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:265 */
 int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path) {
     int e;
     int c;
@@ -862,18 +1298,19 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
     if (((fn_start < 0) || (fn_end < fn_start)))     {
         return 0;
     }
-    for (e = 0; e < grammar_mem2_nargs; e++)     {
-        if (((grammar_mem2_args[e].callee < fn_start) || (grammar_mem2_args[e].callee >= fn_end)))         {
+    for (e = 0; e < ct_Vec_grammar__ct__mem2__arg_len(&grammar_mem2_args); e++)     {
+        struct grammar_ct_mem2_arg * ae = ct_Vec_grammar__ct__mem2__arg_at(&grammar_mem2_args, e);
+        if (((ae->callee < fn_start) || (ae->callee >= fn_end)))         {
             continue;
         }
-        if (((grammar_mem2_args[e].caller < fn_start) || (grammar_mem2_args[e].caller >= fn_end)))         {
+        if (((ae->caller < fn_start) || (ae->caller >= fn_end)))         {
             continue;
         }
-        if (grammar_mem2_args[e].caller == grammar_mem2_args[e].callee)         {
+        if (ae->caller == ae->callee)         {
             continue;
         }
-        cparams = ct_grammar_Mem2WritesNs_mem2_fn_params(ar, sym, grammar_mem2_args[e].callee);
-        p = ct_grammar_Mem2WritesNs_mem2_param_node(ar, cparams, grammar_mem2_args[e].argpos);
+        cparams = ct_grammar_Mem2WritesNs_mem2_fn_params(ar, sym, ae->callee);
+        p = ct_grammar_Mem2WritesNs_mem2_param_node(ar, cparams, ae->argpos);
         if (p < 0)         {
             continue;
         }
@@ -881,8 +1318,8 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
         if (wline == 0)         {
             continue;
         }
-        cparams = ct_grammar_Mem2WritesNs_mem2_fn_params(ar, sym, grammar_mem2_args[e].caller);
-        p = ct_grammar_Mem2WritesNs_mem2_param_node(ar, cparams, grammar_mem2_args[e].cparam);
+        cparams = ct_grammar_Mem2WritesNs_mem2_fn_params(ar, sym, ae->caller);
+        p = ct_grammar_Mem2WritesNs_mem2_param_node(ar, cparams, ae->cparam);
         if (p < 0)         {
             continue;
         }
@@ -891,9 +1328,10 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
         }
     }
     errors = 0;
-    for (c = 0; c < grammar_mem2_ncalls; c++)     {
-        callee = grammar_mem2_calls[c].callee;
-        caller = grammar_mem2_calls[c].caller;
+    for (c = 0; c < ct_Vec_grammar__ct__mem2__call_len(&grammar_mem2_calls); c++)     {
+        struct grammar_ct_mem2_call * cc = ct_Vec_grammar__ct__mem2__call_at(&grammar_mem2_calls, c);
+        callee = cc->callee;
+        caller = cc->caller;
         if (((callee < fn_start) || (callee >= fn_end)))         {
             continue;
         }
@@ -946,12 +1384,12 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
             }
             msg = ct_source_ct_scratch_fmt("call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", w11_fns_36->__symbols_fnops_vptr->fn_at(w11_fns_36, callee)->name, (pname ? pname : "?"), wline);
             if (check_mode)             {
-                ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path);
+                ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(cc->line, 1), msg, path);
                 errors++;
             }
             else             {
                 if (types_level > 0)                 {
-                    if (ct_diag_DiagBanner_type_fail(ct_source_PosNs_new(grammar_mem2_calls[c].line, 1), msg, path) != 0)                     {
+                    if (ct_diag_DiagBanner_type_fail(ct_source_PosNs_new(cc->line, 1), msg, path) != 0)                     {
                         errors++;
                     }
                 }

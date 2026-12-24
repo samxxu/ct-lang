@@ -877,3 +877,28 @@
   `*_n*` / `*_cap` 计数一起去掉）→ `Vec<struct ct_mem2_arg>` / `Vec<struct ct_mem2_call>`；判据：
   grammar 域 clean `realloc(` ≤ 23（其余 StmtMatch 6 / Expr 6 / MapBuild 5 / Parser 2 / StmtSwitch 2
   等候后续切片）。
+
+### D2 切片④·grammar `Mem2Writes` 两张边表（绿证）
+
+- 改动：`grammar/Mem2Writes.type.ct`：`static struct ct_mem2_arg *mem2_args; int mem2_nargs;
+  int mem2_acap; struct ct_mem2_call *mem2_calls; int mem2_ncalls; int mem2_ccap;` →
+  `Vec<struct ct_mem2_arg> mem2_args; Vec<struct ct_mem2_call> mem2_calls;`；`mem2_add_arg`
+  / `mem2_add_call` 改局部结构体 + `len() >= CAP_LIMIT` 守卫 + `push`；读侧循环改
+  `len()` 与 `at(e)->`。
+- `sh test/gates/d2_grammar_realloc.sh` → `d2_grammar_realloc: OK (grammar realloc=23)`
+- `tools/gates/libc-ratchet-baseline.tsv` 收紧：realloc 88 → **86**
+- seed 重签（`selfhost/gen-seed.sh`：128 .c + 130 .h，274700 行，11344 KB）；
+  `check-seed` 两轮逐字节（EXIT=0）
+- `sh test/ast/p88_metrics.sh <ct>` → **9 passed, 0 failed**（`emitted_after` 194038 → **194730**，+692：
+  两套 `Vec<struct ct_mem2_*>` 新实例化；`docs/history/p88_metrics.md` 已校准）
+- `dogfood_metrics --check` OK；`type_cap_report --check` OK；`limits_sync` 51 caps / 113 mirrors / 0 drift；
+  `lang73-census` 24 行一致
+- **source-audit H3**：`static Vec<…> mem2_args/mem2_calls` 被 H3 判为「mutable file-scope global」
+  （旧 `struct … *` 指针形态已在基线里）→ 按工具支持的显式例外加 `ct-audit: allow H3 -- …` 注释
+  （注释须落在声明行前 3 行内）；`source_audit_gate --ct <ct>` 现 **572 H findings, 0 over baseline**。
+  顺带发现 `tools/ct_audit_all.py` 的缓存键只哈希根单元（main.ct）+ ct 二进制、不含被 import 单元
+  → 改了被 import 的 .ct 而 ct 二进制未变时会命中过期 facts（表现为 `node … (return) has no span`）；
+  本次以清 `.temp/ctaudit-cache` 规避（建议另立小卡修缓存键）。
+- `bash selfhost/check-all.sh` → **OK（17 hard gates green）**（静默环境重跑；此前一次因并行压测下
+  `c2p/limits` 偶发红，探针单独 3 次 + `check-ast.sh` 单独重跑均绿，判定为负载偶发）
+- 剩余 D2：**86 处**（34 文件）
