@@ -773,3 +773,14 @@
 - seed 重签；`check-seed` 两轮逐字节；`p88_metrics` 9/0（`emitted_after` 193165 不变）
 - `dogfood_metrics --check` OK、`limits_sync` 52 caps / 115 mirrors / 0 drift
 - **D3 收口**：`snprintf` 归零（D3 验收条件之一达成）；D4 已完成；D2（realloc）仍待做
+
+### D2 切片①·tir `TGraph` nodes/edges → `Vec<T>`（红证）
+
+- 红证（T-7）：`baseline: afc3834dd`，夹具 `test/gates/d2_tir_realloc.sh`
+  - 命令：`sh test/gates/d2_tir_realloc.sh`
+  - 原始输出：`FAIL d2_tir_realloc: tir realloc=3 (expected <= 2)`
+  - 退出码：1
+- 范围：`tir/TGraph.h.ct` 的两行表（`nodes` / `edges`，唯一增长点 `tg_reserve`）改 core
+  `Vec<Tnode>` / `Vec<Tedge>`；`TModule` 的 `nnodes`/`nedges` 读改 `node_count()`/`edge_count()`，
+  `Verifier` 经 `graph_node_count()` 宿主入口；判据：tir 域 clean `realloc(` ≤ 2（切片里程碑，
+  非 D2 全部完成）。
