@@ -95,16 +95,19 @@
 
 > **2026-12-22 D-64 重锚（USER 批准"同意，日期再调整"）**：DEV 实际速度穿越原排期约 6 周（M2/迁移/快赢包/GATE-SEC/审计批全部 12-20～22 完成，`v1.9.0` 已发）。1 月源码线大面积腾空，重锚：**SH-195 提前至 12-23 开工（01-16 目标收口）**、**SH-209 提前至 01-19～23**、审计面小卡（SH-223 实施 / 226 / 216 / 218 / 219 / 220）随批穿插、SH-167/154/191 改随批清不占独立窗；**fmt MVP（01-22～28）与首次全量锁形（01-28～02-03）维持**（LANG-73 全闭环 = 02-03）；LANG-62 设计、P4 链（M3 05-11 起）维持；2.0 待 USER 亲启。原窗完成项逐行标注 ✅。
 >
+> **2026-12-24 D-72 修订（USER 批"确认"）**：LANG-74 `methods` 实施与全库迁移定窗——**02-09～02-11 = LANG-74 实施（解析器双形态 + deprecation 警告）+ 全库 966 块固有 `impl X {` → methods 机械迁移**（同窗完成，deprecation 警告零滞留：check-warnings 0 警告口径约束迁移不得拖至 2.0；185 个 `impl T for X` trait 实现不迁移）。连锁顺延：LANG-76 → 02-12～02-14；M3/LANG-77 → 02-17～03-13；fmt 最终复核锁形 → 03-16～03-27；M4/LANG-62 → 03-30～05-06；M5/LANG-78 → 05-11～05-22。主排期清空 05-15 → **05-22**（+1 周）。红利：3 月最终锁形直接锁纯 methods 形态，golden 只重 pin 一次。memory-model-roadmap / post-oo-queue-ordering / 各卡窗口字段已同步。
+>
 > **2026-12-24 D-68 补排（USER 批“其他的是不是可以先安排”）**：02-03 锁形后至 05-11 源码线空窗，把未开卡/未定窗项整体前移补卡：**LANG-75 实施 02-04～02-06**（CharStr 常态化，锁形后随批清）→ **LANG-76 泛型类型应用语法缺口 02-09～02-11**（新卡）→ **M3/LANG-77 02-12～03-06**（LANG-71 实施新卡）→ **fmt 最终复核锁形 03-09～03-20** → **M4/LANG-62 03-23～04-30**（前移）→ **M5/LANG-78 05-04～05-15**（新卡）。**SH-161 余项契约提案** → REQ/ARCH 01-19～01-24 清账窗裁决。**不排**：2.0 班车（待 USER 亲启）、硬件项（板未到，暂不排）、REQ 触发式项（等触发）、REQ-CAP-CONV-1 维持 07-06～24。
 
 | 窗口 | 项 | 线 | Owner | 产出 / 验收 |
 | --- | --- | --- | --- | --- |
 | **02-04～02-06** | **LANG-75 实施**：CharStr 常态化（const 宿主 + MutableCharStr 拆分 + 字段位物化；D-68 锁形后） | selfhost 源码 | DEV | [LANG-75 卡](../../issues/lang/lang-75-charstr-mutable-split.md) A1～A7 |
-| **02-09～02-11** | **LANG-76**：泛型类型应用语法缺口（`Node<T>*`、`Vec<Tree<T>>` 解析；D-68 新卡） | selfhost 源码 | DEV | [LANG-76 卡](../../issues/lang/lang-76-generic-type-application.md) A1～A6 |
-| **02-12～03-06** | **M3 / LANG-77**：显式 `unsafe` 边界实施（LANG-71 设计落地；D-68 前移新卡） | selfhost 源码 | DEV | [LANG-77 卡](../../issues/lang/lang-77-m3-unsafe-boundary-impl.md) A1～A6 |
-| **03-09～03-20** | **`ct fmt` 最终复核锁形**（D-68 前移，原 06-01～06-19；M3 新语法面之后） | selfhost 源码 | DEV | 全量 fmt 后 check-all 绿 + seed 两轮逐字节 + 棘轮重 pin |
-| **03-23～04-30** | **M4 / LANG-62**：逃逸/生命周期局部诊断实施（D-68 前移，原 06-22～07-31） | selfhost 源码 | DEV | [LANG-62 卡](../../issues/lang/lang-62-lifetime-diagnostics.md) 验收 |
-| **05-04～05-15** | **M5 / LANG-78**：线程文档 + TSan 夹具（D-68 前移，原 08-03～08-14；新卡） | selfhost 源码 | DEV | [LANG-78 卡](../../issues/lang/lang-78-m5-thread-docs-tsan.md) A1～A4 |
+| **02-09～02-11** | **LANG-74 实施 + 全库迁移**：解析器双形态（`methods X { }` 鼓励形态 + `impl X { }` deprecation 警告）+ selfhost 966 块固有 impl → methods 机械迁移同窗完成（D-72；`impl T for X` 不迁移） | selfhost 源码 | DEV | [LANG-74 卡](../../issues/lang/lang-74-methods-impl-split.md) A1～A5 + 迁移后 g6/g1/check-warnings 绿 |
+| **02-12～02-14** | **LANG-76**：泛型类型应用语法缺口（`Node<T>*`、`Vec<Tree<T>>` 解析；D-72 顺延） | selfhost 源码 | DEV | [LANG-76 卡](../../issues/lang/lang-76-generic-type-application.md) A1～A6 |
+| **02-17～03-13** | **M3 / LANG-77**：显式 `unsafe` 边界实施（LANG-71 设计落地；D-72 顺延） | selfhost 源码 | DEV | [LANG-77 卡](../../issues/lang/lang-77-m3-unsafe-boundary-impl.md) A1～A6 |
+| **03-16～03-27** | **`ct fmt` 最终复核锁形**（D-72 顺延；M3 + methods 新语法面之后，锁纯 methods 形态） | selfhost 源码 | DEV | 全量 fmt 后 check-all 绿 + seed 两轮逐字节 + 棘轮重 pin |
+| **03-30～05-06** | **M4 / LANG-62**：逃逸/生命周期局部诊断实施（D-72 顺延） | selfhost 源码 | DEV | [LANG-62 卡](../../issues/lang/lang-62-lifetime-diagnostics.md) 验收 |
+| **05-11～05-22** | **M5 / LANG-78**：线程文档 + TSan 夹具（D-72 顺延；新卡） | selfhost 源码 | DEV | [LANG-78 卡](../../issues/lang/lang-78-m5-thread-docs-tsan.md) A1～A4 |
 | **01-19～01-24** | **SH-161 余项契约提案裁决**（REQ/ARCH 清账窗；D-68） | 设计 | REQ/ARCH | decision 落档 → SH-161 翻账 |
 | **12-25～01-12** | **MEM-OWN M2**（✅ REV PASS 2026-12-20（第四轮；[M2 收口报告](m2-closeout-report.md)、[最终复核报告](../reviews/2026-12-20-m2-rev4.md)）：LANG-72、Rc 别名、RC 分类口径、SH-155 OOM 均已复跑；`Arc`/`Weak` 留 2.0；默认生效前移；首项 LANG-72，其后 Rc 布局别名 / OOM 语义；SH-155 未清部分并入本窗，已清则取消）**（D-57 提前启动：M1 已提前收口 `ca58e4a90` 腾出 12-25 段；RC 分类 01-12 收口 = LANG-73 迁移硬前置不变）** | selfhost 源码 | DEV | LANG-72 红转绿；Rc 语义定稿 |
 | 01-12～01-16 | **DOC-86** README 0.8.8 重写（文档线并行） | docs | DOC/REQ | 文档门禁绿 |

@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | 已定方向（2026-12-11）；M0/M1 已排期；M2 已收口（2026-12-20）；**M3–M5 前移（D-68 2026-12-24：02-12～05-15，填 02-03 锁形后空窗）**；M6 挂 2.0 |
+| 状态 | 已定方向（2026-12-11）；M0/M1 已排期；M2 已收口（2026-12-20）；**M3–M5 前移（D-68）+ D-72 顺延（02-17～05-22，为 LANG-74 实施+迁移让位 02-09～02-11）**；M6 挂 2.0 |
 | 性质 | 维护工作流；不占 phase、不 bump |
 | 目标 | 从“有 own/Drop”到“自洽、可诊断、可审计的所有权模型” |
 | 原则 | 不做完整 borrow checker；不牺牲 C ABI/零 runtime |
@@ -17,9 +17,9 @@
 
 > **M2 已收口（DEV 2026-12-20 提前交付；REV 2026-12-20 第四轮复核 PASS）**：LANG-72（含字段宿主 `h.slot?`）/ `Rc<T>` 别名（含 `core::Rc<T>` 与 `sizeof(Rc<T>)` 首次使用）/ RC 分类口径 / SH-155 OOM 契约均已复跑通过；见 [M2 收口报告](m2-closeout-report.md) 与 [最终复核报告](../reviews/2026-12-20-m2-rev4.md)。`Arc`/`Weak` 按用户裁定留 2.0。
 
-| M3 | 显式 `unsafe` 边界 | C/FFI 裸指针、C 调用、`#ct-raw` 的调用边界标记；Ct 自有 `T *` 仍 safe | **02-12～03-06**（D-68 前移，原 provisional 05-11～05-29；实施卡 [LANG-77](../../issues/lang/lang-77-m3-unsafe-boundary-impl.md)；新语法面先于 `ct` fmt 最终复核锁形） |
-| M4 | 逃逸/生命周期诊断 | LANG-62：Str/slice/interface 逃逸 | **03-23～04-30**（D-68 前移，原 provisional 06-22～07-31；= [LANG-62](../../issues/lang/lang-62-lifetime-diagnostics.md) 实施载体；设计输入 01-27～02-06 已备） |
-| M5 | 线程文档 + TSan | ThreadAffine/ThreadSafe 文档标签；TSan 夹具；不做类型标记 | **05-04～05-15**（D-68 前移，原 provisional 08-03～08-14；实施卡 [LANG-78](../../issues/lang/lang-78-m5-thread-docs-tsan.md)） |
+| M3 | 显式 `unsafe` 边界 | C/FFI 裸指针、C 调用、`#ct-raw` 的调用边界标记；Ct 自有 `T *` 仍 safe | **02-17～03-13**（D-72 顺延，原 D-68 窗 02-12～03-06；实施卡 [LANG-77](../../issues/lang/lang-77-m3-unsafe-boundary-impl.md)；新语法面先于 `ct` fmt 最终复核锁形） |
+| M4 | 逃逸/生命周期诊断 | LANG-62：Str/slice/interface 逃逸 | **03-30～05-06**（D-72 顺延，原 D-68 窗 03-23～04-30；= [LANG-62](../../issues/lang/lang-62-lifetime-diagnostics.md) 实施载体；设计输入 01-27～02-06 已备） |
+| M5 | 线程文档 + TSan | ThreadAffine/ThreadSafe 文档标签；TSan 夹具；不做类型标记 | **05-11～05-22**（D-72 顺延，原 D-68 窗 05-04～05-15；实施卡 [LANG-78](../../issues/lang/lang-78-m5-thread-docs-tsan.md)） |
 | M6 | Dogfooding | 关键 selfhost 模块用安全类型 | **挂 2.0**（Arc/Weak 实现落地后；不排 1.x 日期；原 03-15～03-26 撤销） |
 
 ## 2 依赖
