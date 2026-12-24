@@ -220,3 +220,32 @@ USER 已购 RP2040 Pico（H0 冻结为 REQ-HW-020 pilot 主板，[D-103](../../d
 Discovery（约 ¥100～150）后按原夹具原样验收（触发条件 1 即满足）。REQ-HW-020 的
 DMA 通道验收（P1）与 T22-H 相互独立：前者在 RP2040 HAL 上走 A1–A10，后者保持
 STM32F4 原样口径。
+
+## T22-H 执行进展（DEV，2026-12-25）
+
+夹具 `test/hardware/t22h/`（`board/` F401CCU6 板级 + `prog.ct` + `run.sh` + `README.md`）落地；
+真板经 SWD 在机：ST-Link V2（V2J48S35，chipid 0x423，3.32 V）+ fx2lafw LA。
+
+已取证（原始产物 `.temp/t22h/`）：
+
+- **A1（SWD 全程）**：旧固件 256 KiB dump `flash-dump.bin`（向量表 SP 0x20001ad0 / reset
+  0x080001ad，与 D-71 记录一致）；`openocd program fw.bin 0x08000000 verify`
+  → **Verified OK**；`reset run` 后测到 PC=0x080001d2（Reset_Handler 收尾），主流程跑到末尾。
+  本机 st-flash 在此 clone 上 `write` 校验失败/`read` 有 16 字节偏移，改用 **openocd SWD**
+  完成 dump/program/verify/reset（已写进 `run.sh`）。
+- **时钟（真板修正 Renode 没有的两步）**：RCC 实测 HSE 25 MHz ready、PLL 锁（PLLCFGR M=25/N=336/P=4/Q=7/PLLSRC=HSE）、
+  CFGR SWS=PLL、APB1/2 → **SYSCLK 84 MHz / APB1 42 MHz**。首次上板 84 MHz 取指即 HardFault：
+  补 **FLASH_ACR=2 wait states**（先升 latency 再切 PLL）；DMA 不搬：补 **USART_CR3.DMAT**（bit7）。
+- **A4（CHSEL）**：运行后寄存器回读 `S6CR=0x08000450` → **CHSEL=4**、DIR=1、MINC=1；
+  `S6PAR=0x40004404`、`S6M0AR=0x60000000`（错误路径缓冲）、USART2 `BRR=0x16D`、`CR1=0x200C`、`CR3=0x80`。
+  注：RM0368 中 USART2_TX 在 DMA1 **Stream6** 上是 **Channel 4（CHSEL=4）**；D-71 文案里的
+  「CHSEL=6」应读作「Stream6 的 CHSEL」——夹具按 RM 用 4，寄存器回读确认。
+- **A3**：正常传输 NDTR 归零（固件等待退出）；错误路径（M0AR 指未映射 FMC 址）
+  实测 `DMA1_HISR=0x190000` → **TEIF6（bit19）=1**（并带 FEIF6/HTIF6）；TCIF6 由固件读后打印
+  `TCIF=1`（字节待 A2 观测）。
+- **A2（LA）**：4 s @2 MHz 捕获 LA 8 通道恒定高（无跳变）→ **PA2 尚未接到 LA 通道**；
+  UART 字节比对待接线后执行：
+  `T22H_LA_CHANNEL=Dx sh test/hardware/t22h/run.sh <ct-ast>`，
+  期望 `expected.out` = `pre\nDMA\npost\nTCIF=1\nTEIF=1\ndone\n`。
+
+状态维持 **open**：A2 待 PA2→LA 接线取证，A5 翻账待 A2 完成后一次性做。

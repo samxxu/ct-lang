@@ -1,0 +1,6 @@
+pre
+DMA
+post
+TCIF=1
+TEIF=1
+done
