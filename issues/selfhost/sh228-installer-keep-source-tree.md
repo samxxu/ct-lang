@@ -124,5 +124,7 @@ check-install: OK (seed-built ct, clean copy, version 1.9.0)
 ```
 
 - A1～A5 逐项见上；A4 现有 G1～G10 无回归（`ok` 全部保留）；A5 文案已同步。
-- 门禁：check-docs OK；g1/g6/g8 OK；`bash selfhost/check-all.sh` → `check-all: OK (16 hard gates green)`（gate 8 `check-install.sh` 37 ok / 0 failed）；CI 待推送 run。
+- 门禁：check-docs OK；g1/g6/g8 OK；`bash selfhost/check-all.sh` → `check-all: OK (16 hard gates green)`（gate 8 `check-install.sh` 37 ok / 0 failed）。
+- CI：run `51593178696`（657a93c87）三 job 全绿——ubuntu-gcc ✅（含 SH-125 installer
+  acceptance，新 H-a..H-e 在 ubuntu 24.04 / dash 下全绿）/ ubuntu-clang-smoke ✅ / macos-clang ✅。
 - Checker（`checker-sh228`，D-60②）：**绿**（A1～A5 逐项满足；独立重跑 check-install 37 ok、g0/g1/g6/g7/g8/check-docs 全绿）。

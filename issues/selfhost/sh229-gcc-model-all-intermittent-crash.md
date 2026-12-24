@@ -141,6 +141,11 @@ Checker（D-60②，上下文隔离 subagent）首轮结论（2026-12-24）：**
 （19 个 ASan 日志均停在 allocator CHECK）、A3 仅 3 轮、A4 仅 1 run 在跑、A5 未核对。
 本轮已补 A1（valgrind 栈 + ASan 不可见实证）/A3（100 轮）/A5（新常量 + 基线更新）；
 A4 以 51573861301 三 job 全绿 + 后续 run 观察。
+
+Checker 第 2 轮（`checker-sh229-2`，2026-12-24）：**绿**——A2～A5 满足（A4 独立核对
+ubuntu-gcc 连续 3 run 绿：`51573861301` → `51583032581` → `51593178696`；本地热缓存命中
+S5 通过、CI 冷缓存 + `--no-cache` 100 轮覆盖未命中路径）；A1 实质满足（栈 + 根因成文），
+仅「ASan 取栈」字面待 REV 修订措辞。复核台账已记（[check-ledger](../../docs/planning/check-ledger.md)）。
 逐项验收状态（Checker 首轮打回项已补）：
 
 - **A1（取得栈 + 根因成文）**：根因成文见上。栈：valgrind memcheck（gcc:12 容器、seed 构建、
@@ -158,10 +163,12 @@ A4 以 51573861301 三 job 全绿 + 后续 run 观察。
   4 worker × 25 轮 = **100/100** 轮 `rc=0`、`nodes=73690`（gcc 13.3.0 aarch64 Linux、
   ubuntu 24.04 原生；`.temp/sh229/arm/a3-w{1,2,3,4}.log`）；另 qemu gcc:12（x86_64）
   3/3 轮 rc=0。
-- **A4（ubuntu-gcc 连续 ≥3 run 全绿）**：run [51573861301](https://github.com/samxxu/ct-lang/actions/runs/51573861301)
-  （commit `d11bec1e2`）三 job 全绿：ubuntu-gcc ✅ / ubuntu-clang-smoke ✅ / macos-clang ✅
-  （修复前最近一次 `51536682846` 为 ubuntu-clang-smoke rc=-11 红）。连续 3 run 的观察随
-  后续推送/dispatch run 补录。
+- **A4（ubuntu-gcc 连续 ≥3 run 全绿）**：满足。ubuntu-gcc job 连续三次全绿：
+  `51573861301`（d11bec1e2，三 job 全绿）→ `51583032581`（11c378acc，ubuntu-gcc ✅ /
+  ubuntu-clang-smoke ✅；macos-clang 排队 15 分钟无 runner 被 GitHub 取消，属 runner 供给、
+  非代码失败）→ `51593178696`（657a93c87，三 job 全绿）。修复前最近一次 `51536682846`
+  为 ubuntu-clang-smoke `rc=-11` 红。缓存路径：CI 为冷缓存（每次新编译编译器字节 → cache
+  miss）；本地热缓存（`.temp/ctaudit-cache` 命中）S5 通过；`--no-cache` 100 轮见 A3。
 - **A5（G2 greeter/T 10 vs 9）**：满足，**新常量非漂移**。gcc 13.3.0 实测 T=10；baseline
   commit `fb7f4f7d5` 同法实测 T=9；差集唯一符号 `ct_str_live_add`（SH-153，
   `b2a9b66f2`，v1.7.2 引入）。baseline 行已更新为 `gcc 13.3.0 / T 10 / d11bec1e2 / 2026-12-24`

@@ -10,6 +10,7 @@
 | 卡 | Checker 结论 | 收口 commit | 备注 |
 | --- | --- | --- | --- |
 | [SH-228](../../issues/selfhost/sh228-installer-keep-source-tree.md) | 通过（A1～A5 满足，`checker-sh228`） | 本行所在 `fix(sh228)` 提交 | 复核对象 `3cc6fd636`（仅卡面 H-a..H-e 名称与链接订正后 amend，sha 见 git log）；红证 `.temp/sh229/sh228-red3.out`、绿证 `sh228-green2.out`，独立重跑 check-install 37 ok、g0/g1/g6/g7/g8/check-docs 全绿 |
+| [SH-229](../../issues/selfhost/sh229-gcc-model-all-intermittent-crash.md) | 通过（首轮红 → 补证后第 2 轮绿：A2～A5 满足，A1 实质满足、措辞待 REV 修订；`checker-sh229-2`） | `d11bec1e2` | A1 以 valgrind 栈替代 ASan（ASan 对 libc 内写已释放 FILE 不可见）；A3 100/100 轮；A4 ubuntu-gcc 连续 3 run 绿（51573861301、51583032581、51593178696）；A5 G2 新常量 `ct_str_live_add`（SH-153）；证据 `.temp/sh229/` |
 
 > 制度前遗留待复核项（原 REV 签收指派，随机制简化并入常规复核流）：
 > [SH-194](../../issues/selfhost/sh194-libc-ratchet-gate.md)、TEST-34（D-23③）。
