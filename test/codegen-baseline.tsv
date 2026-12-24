@@ -102,7 +102,7 @@ G5	hello_str	any	any	c99	emit-size	multi-user-lines	26	dc1df961a	2026-12-04
 G5	hello_str	any	any	c99	emit-size	multi-runtime-lines	86	dc1df961a	2026-12-04
 G5	hello_lit	any	any	c99	emit-size	single-lines	19	dc1df961a	2026-12-04
 G5	hello_lit	any	any	c99	emit-size	multi-runtime-lines	3	2826ed3b9	2026-12-04
-G2	greeter	gcc	15	c11	nm-g	T	9	fb7f4f7d5	2026-12-07
+G2	greeter	gcc	13.3.0	c11	nm-g	T	10	d11bec1e2	2026-12-24
 G4	greeter	gcc	15	c11	struct	duplicate-include	0	fb7f4f7d5	2026-12-07
 G4	greeter	gcc	15	c11	struct	duplicate-prototype	0	fb7f4f7d5	2026-12-07
 G4	greeter	gcc	15	c11	struct	ct-sret	0	fb7f4f7d5	2026-12-07
