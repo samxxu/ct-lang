@@ -20,8 +20,8 @@
  * the step is a data change, not a rewrite.
  *
  * Node ids are `int`; `0` means "none" and an id is never reused. Nodes are
- * deduplicated by (kind, id), edges by (from, to, kind). Arrays append in
- * discovery order and grow to `CAP_LIMIT` / `NODE_LIMIT` (S1a-0).
+ * deduplicated by (kind, id), edges by (from, to, kind). The tables are
+ * core `Vec<T>` (SH-195 D2) and append in discovery order.
  *
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
@@ -35,9 +35,6 @@ import ast::Arena;
 import program::Unit;
 import symbols::Symbols;
 import symbols::Symbols::StructInst as StructInst;
-
-/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define NODE_LIMIT 16777216
 
 namespace tir;
 
@@ -88,12 +85,10 @@ pub struct Tedge {
 }
 
 pub struct TGraph {
-    struct Tnode *nodes;
-    int nnodes;
-    int ncap;
-    struct Tedge *edges;
-    int nedges;
-    int ecap;
+    /* S8b D2 (SH-195): the node / edge tables are core `Vec<T>`; the
+       hand-written `*cap` growth helper (`tg_reserve`) is gone. */
+    Vec<Tnode> nodes;
+    Vec<Tedge> edges;
 }
 
 
@@ -112,29 +107,7 @@ pub struct Layers {
     int s_u16string;
 }
 
-/* The graph's internal machinery. Emitted before the method
-   face because Ct resolves a static companion call lexically (no
-   method forward declaration). */
 /* The graph's internal machinery: file-level helpers (no host state). */
-/* ct-free: factory -- grow-or-alloc helper for caller-owned slot arrays */
-static int tg_reserve(void **slot, int *cap, int need, int row)
-{
-    int ncap;
-    void *grown;
-
-    if (need <= *cap) return 0;
-    ncap = *cap > 0 ? *cap * 2 : 32;
-    while (ncap < need && ncap < NODE_LIMIT) ncap *= 2;
-    if (ncap > NODE_LIMIT) ncap = NODE_LIMIT;
-    if (need > ncap) return -1;
-    grown = realloc(*slot, (size_t)ncap * (size_t)row);
-    if (!grown) return -1;
-    memset((char *)grown + (size_t)(*cap) * (size_t)row, 0,
-           (size_t)(ncap - *cap) * (size_t)row);
-    *slot = grown;
-    *cap = ncap;
-    return 0;
-}
 /* Explicit-stack DFS over one edge kind; 1 = cycle found, 0 = acyclic,
    -1 = OOM.  The colouring is the recursive walk's: grey (1) on entry,
    black (2) after every outgoing edge was visited; a grey target is a back
@@ -148,9 +121,9 @@ static int tg_dfs(struct TGraph *g, int start, int kind, int *mark)
     int *sedge;
     int sp, rc;
 
-    if (start < 0 || start >= g->nnodes) return 0;
-    snode = (int *)calloc((size_t)g->nnodes, sizeof(int));
-    sedge = (int *)calloc((size_t)g->nnodes, sizeof(int));
+    if (start < 0 || start >= g->nodes.len()) return 0;
+    snode = (int *)calloc((size_t)g->nodes.len(), sizeof(int));
+    sedge = (int *)calloc((size_t)g->nodes.len(), sizeof(int));
     if (!snode || !sedge) {
         free(snode);
         free(sedge);
@@ -165,23 +138,23 @@ static int tg_dfs(struct TGraph *g, int start, int kind, int *mark)
         int node = snode[sp];
         int e = sedge[sp];
 
-        while (e < g->nedges) {
+        while (e < g->edges.len()) {
             int to;
 
-            if (g->edges[e].from != node) { e++; continue; }
-            if (g->edges[e].kind != kind) { e++; continue; }
-            to = g->edges[e].to;
-            if (to < 0 || to >= g->nnodes) { e++; continue; }
+            if (g->edges.at(e)->from != node) { e++; continue; }
+            if (g->edges.at(e)->kind != kind) { e++; continue; }
+            to = g->edges.at(e)->to;
+            if (to < 0 || to >= g->nodes.len()) { e++; continue; }
             if (mark[to] == 1) { rc = 1; break; }
             if (mark[to] == 0) break;
             e++;
         }
         if (rc != 0) break;
-        if (e >= g->nedges) {
+        if (e >= g->edges.len()) {
             mark[node] = 2;
             sp--;
         } else {
-            int to = g->edges[e].to;
+            int to = g->edges.at(e)->to;
 
             sedge[sp] = e + 1;
             sp++;
@@ -200,64 +173,48 @@ static int tg_dfs(struct TGraph *g, int start, int kind, int *mark)
 impl TGraph {
     pub void reset(void)
 {
-    int i;
-
-    for (i = 0; i < self->nedges; i++) {
-        /* edges carry only interned text, which the pool owns */
-    }
-    self->nnodes = 0;
-    self->nedges = 0;
+    /* edges carry only interned text, which the pool owns */
+    if (self->nodes.len() > 0) self->nodes.release();
+    if (self->edges.len() > 0) self->edges.release();
 }
     pub void dispose(void)
 {
-    free(self->nodes);
-    free(self->edges);
-    self->nodes = (struct Tnode *)0;
-    self->edges = (struct Tedge *)0;
-    self->nnodes = 0;
-    self->nedges = 0;
-    self->ncap = 0;
-    self->ecap = 0;
+    if (self->nodes.len() > 0) self->nodes.release();
+    if (self->edges.len() > 0) self->edges.release();
 }
     pub int node(int kind, int id)
 {
-    int i, slot;
+    int i;
+    struct Tnode tn;
 
-    for (i = 0; i < self->nnodes; i++)
-        if (self->nodes[i].kind == kind && self->nodes[i].id == id) return i;
-    if (tg_reserve((void **)&self->nodes, &self->ncap, self->nnodes + 1,
-                   (int)sizeof(struct Tnode)) != 0)
-        return -1;
-    slot = self->nnodes;
-    self->nodes[slot].kind = kind;
-    self->nodes[slot].id = id;
-    self->nnodes++;
-    return slot;
+    for (i = 0; i < self->nodes.len(); i++)
+        if (self->nodes.at(i)->kind == kind && self->nodes.at(i)->id == id) return i;
+    tn.kind = kind;
+    tn.id = id;
+    if (self->nodes.push(tn) == 0) return -1;
+    return self->nodes.len() - 1;
 }
     pub int edge(int from, int to, int kind, const char *key, int approximate)
 {
     int slot;
     const char *pooled;
+    struct Tedge te;
 
     if (from < 0 || to < 0) return 0;
-    for (slot = 0; slot < self->nedges; slot++) {
-        if (self->edges[slot].from != from) continue;
-        if (self->edges[slot].to != to) continue;
-        if (self->edges[slot].kind != kind) continue;
+    for (slot = 0; slot < self->edges.len(); slot++) {
+        if (self->edges.at(slot)->from != from) continue;
+        if (self->edges.at(slot)->to != to) continue;
+        if (self->edges.at(slot)->kind != kind) continue;
         return 0;
     }
-    if (tg_reserve((void **)&self->edges, &self->ecap, self->nedges + 1,
-                   (int)sizeof(struct Tedge)) != 0)
-        return -1;
     pooled = source::InternNs::intern(key ? key : "");
     if (!pooled) return -1;
-    slot = self->nedges;
-    self->edges[slot].from = from;
-    self->edges[slot].to = to;
-    self->edges[slot].kind = kind;
-    self->edges[slot].key = pooled;
-    self->edges[slot].approximate = approximate;
-    self->nedges++;
+    te.from = from;
+    te.to = to;
+    te.kind = kind;
+    te.key = pooled;
+    te.approximate = approximate;
+    if (self->edges.push(te) == 0) return -1;
     return 0;
 }
     pub int has_cycle(int kind)
@@ -265,11 +222,11 @@ impl TGraph {
     int *mark;
     int i, rc;
 
-    if (self->nnodes <= 0) return 0;
-    mark = (int *)calloc((size_t)self->nnodes, sizeof(int));
+    if (self->nodes.len() <= 0) return 0;
+    mark = (int *)calloc((size_t)self->nodes.len(), sizeof(int));
     if (!mark) return -1;
     rc = 0;
-    for (i = 0; i < self->nnodes && rc == 0; i++)
+    for (i = 0; i < self->nodes.len() && rc == 0; i++)
         if (mark[i] == 0) rc = tg_dfs(self, i, kind, mark);
     free(mark);
     return rc;
@@ -491,9 +448,9 @@ impl Layers {
     int head, tail, i, rc;
 
     for (i = 0; i < self->n; i++) live[i] = 0;
-    if (g->nnodes <= 0) return 0;
-    seen = (int *)calloc((size_t)g->nnodes, sizeof(int));
-    queue = (int *)calloc((size_t)g->nnodes, sizeof(int));
+    if (g->nodes.len() <= 0) return 0;
+    seen = (int *)calloc((size_t)g->nodes.len(), sizeof(int));
+    queue = (int *)calloc((size_t)g->nodes.len(), sizeof(int));
     if (!seen || !queue) {
         free(seen);
         free(queue);
@@ -501,8 +458,8 @@ impl Layers {
     }
     head = 0;
     tail = 0;
-    for (i = 0; i < g->nnodes; i++) {
-        if (g->nodes[i].kind != GN_UNIT) continue;
+    for (i = 0; i < g->nodes.len(); i++) {
+        if (g->nodes.at(i)->kind != GN_UNIT) continue;
         seen[i] = 1;
         queue[tail++] = i;
     }
@@ -511,22 +468,22 @@ impl Layers {
         int n = queue[head++];
         int e;
 
-        if (g->nodes[n].kind == GN_LAYER
-            && g->nodes[n].id >= 0 && g->nodes[n].id < self->n)
-            live[g->nodes[n].id] = 1;
-        for (e = 0; e < g->nedges; e++) {
+        if (g->nodes.at(n)->kind == GN_LAYER
+            && g->nodes.at(n)->id >= 0 && g->nodes.at(n)->id < self->n)
+            live[g->nodes.at(n)->id] = 1;
+        for (e = 0; e < g->edges.len(); e++) {
             int to;
 
-            if (g->edges[e].from != n) continue;
-            if (g->edges[e].kind != TE_TYPE_REF
-                && g->edges[e].kind != TE_CALL
-                && g->edges[e].kind != TE_INSTANTIATE
-                && g->edges[e].kind != TE_LAYER_NEEDS) continue;
-            to = g->edges[e].to;
-            if (to < 0 || to >= g->nnodes) continue;
+            if (g->edges.at(e)->from != n) continue;
+            if (g->edges.at(e)->kind != TE_TYPE_REF
+                && g->edges.at(e)->kind != TE_CALL
+                && g->edges.at(e)->kind != TE_INSTANTIATE
+                && g->edges.at(e)->kind != TE_LAYER_NEEDS) continue;
+            to = g->edges.at(e)->to;
+            if (to < 0 || to >= g->nodes.len()) continue;
             if (seen[to]) continue;
             seen[to] = 1;
-            if (tail >= g->nnodes) { rc = -1; break; }
+            if (tail >= g->nodes.len()) { rc = -1; break; }
             queue[tail++] = to;
         }
     }

@@ -784,3 +784,24 @@
   `Vec<Tnode>` / `Vec<Tedge>`；`TModule` 的 `nnodes`/`nedges` 读改 `node_count()`/`edge_count()`，
   `Verifier` 经 `graph_node_count()` 宿主入口；判据：tir 域 clean `realloc(` ≤ 2（切片里程碑，
   非 D2 全部完成）。
+
+### D2 切片①·tir `TGraph`（绿证）
+
+- 改动：`tir/TGraph.h.ct`：`struct TGraph` 的 `struct Tnode *nodes; int nnodes; int ncap;
+  struct Tedge *edges; int nedges; int ecap;` → `Vec<Tnode> nodes; Vec<Tedge> edges;`；
+  `tg_reserve` 删除；`reset`/`dispose` 改 `release()`（len>0 守卫）；`node`/`edge` 改
+  `len()`/`at(i)->`/`push(值)`；`has_cycle`/`tg_dfs`/`tg_reach` 读 `len()`/`at()`；
+  新增 `node_count()`/`edge_count()`；`TModule.type.ct` 的 `graph.nnodes/nedges` → `node_count()/edge_count()`
+  ；`Verifier.type.ct` 去掉 `graph_view()->nnodes > 0` 守卫（`has_cycle` 自己判空图；type-cap pin
+  只降不升，故不新增任何方法——TGraph 6、TModule 94 保持）。
+- `sh test/gates/d2_tir_realloc.sh` → `d2_tir_realloc: OK (tir realloc=2)`
+- `tools/gates/libc-ratchet-baseline.tsv` 收紧：realloc 95 → **94**、free 536 → 534、void `*` 486 → 482
+- seed 重签（`selfhost/gen-seed.sh`：128 .c + 130 .h，273401 行，11304 KB）；
+  `selfhost/check-seed.sh` 两轮逐字节（EXIT=0）
+- `sh test/ast/p88_metrics.sh <ct>` → **9 passed, 0 failed**（`emitted_after` 193166 → **193848**，+682：
+  `Vec_tir__Tnode` / `Vec_tir__Tedge` 两套 12 个方法实例化；`docs/history/p88_metrics.md` 已校准）
+- `python3 tools/dogfood_metrics.py --check` → OK
+- `tools/gates/lang73-census.tsv`：`tir/TGraph.h.ct` LOC 590 → 547（`--write-expected` 重写）；
+  `limits_sync` 52 caps / 114 mirrors / 0 drift（删掉 TGraph 的死 `NODE_LIMIT` 镜像——`tg_reserve` 是它唯一使用者）
+- `bash selfhost/check-all.sh` → **OK（17 hard gates green）**（本片改动重签 seed 后全量）
+- 剩余 D2：**94 处**（38 文件）；下一刀可切 `emit/EmitWriters`（7）或 `grammar/StmtMatch`（6）

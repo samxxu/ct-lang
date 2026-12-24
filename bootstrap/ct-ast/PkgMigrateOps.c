@@ -391,6 +391,8 @@ struct tir_Tnode;
 struct tir_Lneed;
 struct tir_Tedge;
 struct tir_TGraph;
+struct Vec_tir__Tnode;
+struct Vec_tir__Tedge;
 struct tir_Layers;
 struct tir_TModuleTypes;
 struct tir_Tspan;

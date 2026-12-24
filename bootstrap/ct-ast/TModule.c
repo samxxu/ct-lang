@@ -545,6 +545,8 @@ struct tir_Tnode;
 struct tir_Lneed;
 struct tir_Tedge;
 struct tir_TGraph;
+struct Vec_tir__Tnode;
+struct Vec_tir__Tedge;
 struct tir_Layers;
 struct tir_TModuleTypes;
 struct tir_Tspan;
@@ -1509,7 +1511,7 @@ void ct_tir_TModule_tmod_mark(struct tir_TModule *self, struct tir_Tmark * out) 
     out->ninsts = _self->body.ninsts;
     out->nmembers = _self->body.nmembers;
     out->nroots = _self->adt.nroots;
-    out->ngraph = _self->graph.nnodes;
+    out->ngraph = ct_Vec_tir__Tnode_len(&_self->graph.nodes);
 }
 
 /* selfhost/ct-ast/tir/TModule.type.ct:750 */
@@ -1586,7 +1588,7 @@ void ct_tir_TModule_tmod_report(struct tir_TModule *self, const char * unit, dou
     _self->stats.stat_ms += ms;
     _self->stats.stat_units_seen += 1;
     _self->stats.stat_exprs_seen += _self->pools.nexprs;
-    fprintf(stderr, "tir: unit=%s units=%d decls=%d types=%d exprs=%d stmts=%d scopes=%d"" vars=%d cleanups=%d insts=%d members=%d roots=%d graph=%d/%d"" targets=d%d/i%d/v%d/x%d/r%d/c%d/b%d/var%d none=%d"" fallback_types=%d raw_opaque=%d unresolved=%d time_ms=%.3f\n", (unit ? unit : ""), _self->pools.nunits, _self->pools.ndecls, _self->pools.ntypes, _self->pools.nexprs, _self->pools.nstmts, _self->body.nscopes, _self->body.nvars, _self->body.ncleanups, _self->body.ninsts, _self->body.nmembers, _self->adt.nroots, _self->graph.nnodes, _self->graph.nedges, td, ti, tv, tx, tr, tc, tb, tvar, tun, _self->stats.stat_fallback_type, _self->stats.stat_raw_expr, _self->stats.stat_unknown_target, ms);
+    fprintf(stderr, "tir: unit=%s units=%d decls=%d types=%d exprs=%d stmts=%d scopes=%d"" vars=%d cleanups=%d insts=%d members=%d roots=%d graph=%d/%d"" targets=d%d/i%d/v%d/x%d/r%d/c%d/b%d/var%d none=%d"" fallback_types=%d raw_opaque=%d unresolved=%d time_ms=%.3f\n", (unit ? unit : ""), _self->pools.nunits, _self->pools.ndecls, _self->pools.ntypes, _self->pools.nexprs, _self->pools.nstmts, _self->body.nscopes, _self->body.nvars, _self->body.ncleanups, _self->body.ninsts, _self->body.nmembers, _self->adt.nroots, ct_Vec_tir__Tnode_len(&_self->graph.nodes), ct_Vec_tir__Tedge_len(&_self->graph.edges), td, ti, tv, tx, tr, tc, tb, tvar, tun, _self->stats.stat_fallback_type, _self->stats.stat_raw_expr, _self->stats.stat_unknown_target, ms);
 }
 
 /* selfhost/ct-ast/tir/TModule.type.ct:814 */

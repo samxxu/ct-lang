@@ -8,7 +8,7 @@ pkg/Pkg.h.ct	pure-type	2	0	11	1382
 pkg/PkgText.h.ct	pure-type	2	0	20	417	
 source/Intern.h.ct	pure-type	2	0	3	292	
 source/Sh.h.ct	pure-type	2	0	3	489	
-tir/TGraph.h.ct	pure-type	2	0	5	590	
+tir/TGraph.h.ct	pure-type	2	0	5	547	
 grammar/ExprTypes.h.ct	has-multi-impl-trait	3	2	0	1260	ExprTypes for ExprTypesHost;ExprTry for ExprTypesHost
 grammar/ExprAdtCtor.h.ct	has-single-impl-trait	3	1	0	527	ExprNew for ExprAdtCtor
 emit/EmitWriters.h.ct	mixed	3	20	52	9037	EmitHoistOps for EmitHoist;EmitCondOps for EmitCond;EmitInitOps for EmitInit;EmitExprOps for EmitExpr;EmitArgTempOps for EmitArgTemp;EmitInlineOps for EmitInline;EmitExprKindOps for EmitExprKind;EmitCallOps for EmitCall;EmitCallTailOps for EmitCallTail;EmitTryOps for EmitTry;EmitStmtDeclOps for EmitStmtDecl;EmitFuncOps for EmitFunc;EmitControlOps for EmitControl;EmitStmtMiscOps for EmitStmtMisc;EmitMatchOps for EmitMatch;EmitRecipeOps for EmitRecipe;EmitClosureOps for EmitClosureHost;EmitNodeOps for EmitNode;EmitSupportOps for EmitSupport;EmitBufOps for EmitBuf

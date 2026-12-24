@@ -745,7 +745,7 @@ impl TModule {
     out->ninsts = self->body.ninsts;
     out->nmembers = self->body.nmembers;
     out->nroots = self->adt.nroots;
-    out->ngraph = self->graph.nnodes;
+    out->ngraph = self->graph.nodes.len();
 }
     pub int graph_view_node(int kind, int id)
 {
@@ -800,7 +800,7 @@ impl TModule {
             unit ? unit : "", self->pools.nunits, self->pools.ndecls, self->pools.ntypes,
             self->pools.nexprs, self->pools.nstmts, self->body.nscopes, self->body.nvars,
             self->body.ncleanups, self->body.ninsts, self->body.nmembers, self->adt.nroots,
-            self->graph.nnodes, self->graph.nedges, td, ti, tv, tx, tr, tc, tb,
+            self->graph.nodes.len(), self->graph.edges.len(), td, ti, tv, tx, tr, tc, tb,
             tvar, tun, self->stats.stat_fallback_type, self->stats.stat_raw_expr,
             self->stats.stat_unknown_target, ms);
 }

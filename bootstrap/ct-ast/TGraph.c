@@ -12,7 +12,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#define NODE_LIMIT 16777216
 #define GN_UNIT             1
 #define GN_DECL             2
 #define GN_TMPL             3
@@ -416,6 +415,8 @@ struct tir_Tnode;
 struct tir_Lneed;
 struct tir_Tedge;
 struct tir_TGraph;
+struct Vec_tir__Tnode;
+struct Vec_tir__Tedge;
 struct tir_Layers;
 struct tir_TModuleTypes;
 struct tir_Tspan;
@@ -572,7 +573,466 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
-static __attribute__((unused)) int ct_tg_reserve(void * *, int *, int, int);
+static void Vec_tir__Tnode__elem_retain(struct tir_Tnode *e);
+static void Vec_tir__Tnode__elem_release(struct tir_Tnode *e);
+static void Vec_tir__Tedge__elem_retain(struct tir_Tedge *e);
+static void Vec_tir__Tedge__elem_release(struct tir_Tedge *e);
+struct Vec_tir__Tnode ct_Vec_tir__Tnode_from(struct tir_Tnode * items, int n) {
+    struct Vec_tir__Tnode v;
+    void * raw;
+    struct tir_Tnode * nd;
+    size_t bytes;
+    int i;
+    v.h = (struct Buf *)(malloc(sizeof(struct Buf)));
+    if (v.h == 0)     {
+        abort();
+    }
+    v.h->refs = 1;
+    v.h->len = 0;
+    v.h->cap = 0;
+    v.h->data = 0;
+    if (((items == 0) || (n <= 0)))     {
+        return v;
+    }
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
+    if (raw == 0)     {
+        abort();
+    }
+    nd = raw;
+    v.h->data = nd;
+    memcpy(v.h->data, items, bytes);
+    for (i = 0; i < n; i++)     {
+        Vec_tir__Tnode__elem_retain((&nd[i]));
+    }
+    v.h->len = n;
+    v.h->cap = n;
+    return v;
+}
+
+int ct_Vec_tir__Tnode_len(void *self) {
+    struct Vec_tir__Tnode *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return _self->h->len;
+}
+
+struct tir_Tnode ct_Vec_tir__Tnode_get(void *self, int i) {
+    struct Vec_tir__Tnode *_self = self;
+    struct tir_Tnode z;
+    struct tir_Tnode * d;
+    memset((&z), 0, sizeof(z));
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return z;
+    }
+    d = _self->h->data;
+    return d[i];
+}
+
+int ct_Vec_tir__Tnode_has(void *self, int i) {
+    struct Vec_tir__Tnode *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return ((i >= 0) && (i < _self->h->len));
+}
+
+struct tir_Tnode * ct_Vec_tir__Tnode_at(void *self, int i) {
+    struct Vec_tir__Tnode *_self = self;
+    struct tir_Tnode * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
+
+void ct_Vec_tir__Tnode_set(void *self, int i, struct tir_Tnode v) {
+    struct Vec_tir__Tnode *_self = self;
+    struct tir_Tnode * d;
+    void * raw;
+    int nc;
+    if (i < 0)     {
+        abort();
+    }
+    if (i > 1073741823)     {
+        abort();
+    }
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap)     {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i)         {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len)     {
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
+        _self->h->len = (i + 1);
+    }
+    Vec_tir__Tnode__elem_retain((&v));
+    Vec_tir__Tnode__elem_release((&d[i]));
+    d[i] = v;
+}
+
+int ct_Vec_tir__Tnode_push(void *self, struct tir_Tnode v) {
+    struct Vec_tir__Tnode *_self = self;
+    struct tir_Tnode * d;
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (_self->h->len == _self->h->cap)     {
+        int nc;
+        void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
+        nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    Vec_tir__Tnode__elem_retain((&v));
+    d[_self->h->len] = v;
+    _self->h->len = (_self->h->len + 1);
+    return 1;
+}
+
+struct tir_Tnode ct_Vec_tir__Tnode_pop(void *self) {
+    struct Vec_tir__Tnode *_self = self;
+    struct tir_Tnode z;
+    struct tir_Tnode * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_tir__Tnode__elem_retain((&z));
+    Vec_tir__Tnode__elem_release((&d[_self->h->len]));
+    return z;
+}
+
+void ct_Vec_tir__Tnode_clear(void *self) {
+    struct Vec_tir__Tnode *_self = self;
+    int i;
+    struct tir_Tnode * d;
+    if (_self->h == 0)     {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++)     {
+        Vec_tir__Tnode__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
+}
+
+struct Vec_tir__Tnode ct_Vec_tir__Tnode_retain(void *self) {
+    struct Vec_tir__Tnode *_self = self;
+    struct Vec_tir__Tnode r;
+    r.h = _self->h;
+    if (r.h != 0)     {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
+
+int ct_Vec_tir__Tnode_release(void *self) {
+    struct Vec_tir__Tnode *_self = self;
+    int left;
+    int i;
+    struct tir_Tnode * d;
+    if (_self->h == 0)     {
+        fprintf(stderr, "Vec: release on a released handle\n");
+        abort();
+    }
+    _self->h->refs = (_self->h->refs - 1);
+    left = _self->h->refs;
+    if (left <= 0)     {
+        d = _self->h->data;
+        for (i = 0; i < _self->h->len; i++)         {
+            Vec_tir__Tnode__elem_release((&d[i]));
+        }
+        free(_self->h->data);
+        free(_self->h);
+    }
+    _self->h = 0;
+    return ((left < 0) ? 0 : left);
+}
+
+struct Vec_tir__Tedge ct_Vec_tir__Tedge_from(struct tir_Tedge * items, int n) {
+    struct Vec_tir__Tedge v;
+    void * raw;
+    struct tir_Tedge * nd;
+    size_t bytes;
+    int i;
+    v.h = (struct Buf *)(malloc(sizeof(struct Buf)));
+    if (v.h == 0)     {
+        abort();
+    }
+    v.h->refs = 1;
+    v.h->len = 0;
+    v.h->cap = 0;
+    v.h->data = 0;
+    if (((items == 0) || (n <= 0)))     {
+        return v;
+    }
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
+    if (raw == 0)     {
+        abort();
+    }
+    nd = raw;
+    v.h->data = nd;
+    memcpy(v.h->data, items, bytes);
+    for (i = 0; i < n; i++)     {
+        Vec_tir__Tedge__elem_retain((&nd[i]));
+    }
+    v.h->len = n;
+    v.h->cap = n;
+    return v;
+}
+
+int ct_Vec_tir__Tedge_len(void *self) {
+    struct Vec_tir__Tedge *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return _self->h->len;
+}
+
+struct tir_Tedge ct_Vec_tir__Tedge_get(void *self, int i) {
+    struct Vec_tir__Tedge *_self = self;
+    struct tir_Tedge z;
+    struct tir_Tedge * d;
+    memset((&z), 0, sizeof(z));
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return z;
+    }
+    d = _self->h->data;
+    return d[i];
+}
+
+int ct_Vec_tir__Tedge_has(void *self, int i) {
+    struct Vec_tir__Tedge *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return ((i >= 0) && (i < _self->h->len));
+}
+
+struct tir_Tedge * ct_Vec_tir__Tedge_at(void *self, int i) {
+    struct Vec_tir__Tedge *_self = self;
+    struct tir_Tedge * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
+
+void ct_Vec_tir__Tedge_set(void *self, int i, struct tir_Tedge v) {
+    struct Vec_tir__Tedge *_self = self;
+    struct tir_Tedge * d;
+    void * raw;
+    int nc;
+    if (i < 0)     {
+        abort();
+    }
+    if (i > 1073741823)     {
+        abort();
+    }
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap)     {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i)         {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len)     {
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
+        _self->h->len = (i + 1);
+    }
+    Vec_tir__Tedge__elem_retain((&v));
+    Vec_tir__Tedge__elem_release((&d[i]));
+    d[i] = v;
+}
+
+int ct_Vec_tir__Tedge_push(void *self, struct tir_Tedge v) {
+    struct Vec_tir__Tedge *_self = self;
+    struct tir_Tedge * d;
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (_self->h->len == _self->h->cap)     {
+        int nc;
+        void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
+        nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    Vec_tir__Tedge__elem_retain((&v));
+    d[_self->h->len] = v;
+    _self->h->len = (_self->h->len + 1);
+    return 1;
+}
+
+struct tir_Tedge ct_Vec_tir__Tedge_pop(void *self) {
+    struct Vec_tir__Tedge *_self = self;
+    struct tir_Tedge z;
+    struct tir_Tedge * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_tir__Tedge__elem_retain((&z));
+    Vec_tir__Tedge__elem_release((&d[_self->h->len]));
+    return z;
+}
+
+void ct_Vec_tir__Tedge_clear(void *self) {
+    struct Vec_tir__Tedge *_self = self;
+    int i;
+    struct tir_Tedge * d;
+    if (_self->h == 0)     {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++)     {
+        Vec_tir__Tedge__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
+}
+
+struct Vec_tir__Tedge ct_Vec_tir__Tedge_retain(void *self) {
+    struct Vec_tir__Tedge *_self = self;
+    struct Vec_tir__Tedge r;
+    r.h = _self->h;
+    if (r.h != 0)     {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
+
+int ct_Vec_tir__Tedge_release(void *self) {
+    struct Vec_tir__Tedge *_self = self;
+    int left;
+    int i;
+    struct tir_Tedge * d;
+    if (_self->h == 0)     {
+        fprintf(stderr, "Vec: release on a released handle\n");
+        abort();
+    }
+    _self->h->refs = (_self->h->refs - 1);
+    left = _self->h->refs;
+    if (left <= 0)     {
+        d = _self->h->data;
+        for (i = 0; i < _self->h->len; i++)         {
+            Vec_tir__Tedge__elem_release((&d[i]));
+        }
+        free(_self->h->data);
+        free(_self->h);
+    }
+    _self->h = 0;
+    return ((left < 0) ? 0 : left);
+}
+
+static void __attribute__((unused)) Vec_tir__Tnode__elem_retain(struct tir_Tnode *e) {
+    (void)e;
+}
+
+static void __attribute__((unused)) Vec_tir__Tnode__elem_release(struct tir_Tnode *e) {
+    (void)e;
+}
+
+static void __attribute__((unused)) Vec_tir__Tedge__elem_retain(struct tir_Tedge *e) {
+    (void)e;
+}
+
+static void __attribute__((unused)) Vec_tir__Tedge__elem_release(struct tir_Tedge *e) {
+    (void)e;
+}
+
 static __attribute__((unused)) int ct_tg_dfs(struct tir_TGraph *, int, int, int *);
 void ct_tir_TGraph_reset(struct tir_TGraph *);
 void ct_tir_TGraph_dispose(struct tir_TGraph *);
@@ -588,101 +1048,97 @@ int ct_tir_Layers_tg_layer_needs(struct tir_Layers *, struct tir_TGraph * g);
 int ct_tir_Layers_tg_instances(struct tir_Layers *, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits);
 int ct_tir_Layers_tg_reach(struct tir_Layers *, struct tir_TGraph * g, int * live);
 int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live);
-/* selfhost/ct-ast/tir/TGraph.h.ct:201 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:174 */
 void ct_tir_TGraph_reset(struct tir_TGraph *self) {
     struct tir_TGraph *_self = self;
-    int i;
-    for (i = 0; i < _self->nedges; i++)     {
+    if (ct_Vec_tir__Tnode_len(&_self->nodes) > 0)     {
+        ct_Vec_tir__Tnode_release(&_self->nodes);
     }
-    _self->nnodes = 0;
-    _self->nedges = 0;
+    if (ct_Vec_tir__Tedge_len(&_self->edges) > 0)     {
+        ct_Vec_tir__Tedge_release(&_self->edges);
+    }
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:211 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:180 */
 void ct_tir_TGraph_dispose(struct tir_TGraph *self) {
     struct tir_TGraph *_self = self;
-    free(_self->nodes);
-    free(_self->edges);
-    _self->nodes = (struct tir_Tnode *)(0);
-    _self->edges = (struct tir_Tedge *)(0);
-    _self->nnodes = 0;
-    _self->nedges = 0;
-    _self->ncap = 0;
-    _self->ecap = 0;
+    if (ct_Vec_tir__Tnode_len(&_self->nodes) > 0)     {
+        ct_Vec_tir__Tnode_release(&_self->nodes);
+    }
+    if (ct_Vec_tir__Tedge_len(&_self->edges) > 0)     {
+        ct_Vec_tir__Tedge_release(&_self->edges);
+    }
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:222 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:185 */
 int ct_tir_TGraph_node(struct tir_TGraph *self, int kind, int id) {
     struct tir_TGraph *_self = self;
     int i;
-    int slot;
-    for (i = 0; i < _self->nnodes; i++)     {
-        if (((_self->nodes[i].kind == kind) && (_self->nodes[i].id == id)))         {
+    struct tir_Tnode tn;
+    for (i = 0; i < ct_Vec_tir__Tnode_len(&_self->nodes); i++)     {
+        if (((ct_Vec_tir__Tnode_at(&_self->nodes, i)->kind == kind) && (ct_Vec_tir__Tnode_at(&_self->nodes, i)->id == id)))         {
             return i;
         }
     }
-    if (ct_tg_reserve((void * *)((&_self->nodes)), (&_self->ncap), (_self->nnodes + 1), (int)(sizeof(struct tir_Tnode))) != 0)     {
+    tn.kind = kind;
+    tn.id = id;
+    if (ct_Vec_tir__Tnode_push(&_self->nodes, tn) == 0)     {
         return (-1);
     }
-    slot = _self->nnodes;
-    _self->nodes[slot].kind = kind;
-    _self->nodes[slot].id = id;
-    _self->nnodes++;
-    return slot;
+    return (ct_Vec_tir__Tnode_len(&_self->nodes) - 1);
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:237 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:197 */
 int ct_tir_TGraph_edge(struct tir_TGraph *self, int from, int to, int kind, const char * key, int approximate) {
     struct tir_TGraph *_self = self;
     int slot;
     const char * pooled;
+    struct tir_Tedge te;
     if (((from < 0) || (to < 0)))     {
         return 0;
     }
-    for (slot = 0; slot < _self->nedges; slot++)     {
-        if (_self->edges[slot].from != from)         {
+    for (slot = 0; slot < ct_Vec_tir__Tedge_len(&_self->edges); slot++)     {
+        if (ct_Vec_tir__Tedge_at(&_self->edges, slot)->from != from)         {
             continue;
         }
-        if (_self->edges[slot].to != to)         {
+        if (ct_Vec_tir__Tedge_at(&_self->edges, slot)->to != to)         {
             continue;
         }
-        if (_self->edges[slot].kind != kind)         {
+        if (ct_Vec_tir__Tedge_at(&_self->edges, slot)->kind != kind)         {
             continue;
         }
         return 0;
-    }
-    if (ct_tg_reserve((void * *)((&_self->edges)), (&_self->ecap), (_self->nedges + 1), (int)(sizeof(struct tir_Tedge))) != 0)     {
-        return (-1);
     }
     pooled = ct_source_InternNs_intern((key ? key : ""));
     if ((!pooled))     {
         return (-1);
     }
-    slot = _self->nedges;
-    _self->edges[slot].from = from;
-    _self->edges[slot].to = to;
-    _self->edges[slot].kind = kind;
-    _self->edges[slot].key = pooled;
-    _self->edges[slot].approximate = approximate;
-    _self->nedges++;
+    te.from = from;
+    te.to = to;
+    te.kind = kind;
+    te.key = pooled;
+    te.approximate = approximate;
+    if (ct_Vec_tir__Tedge_push(&_self->edges, te) == 0)     {
+        return (-1);
+    }
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:263 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:220 */
 int ct_tir_TGraph_has_cycle(struct tir_TGraph *self, int kind) {
     struct tir_TGraph *_self = self;
     int * mark;
     int i;
     int rc;
-    if (_self->nnodes <= 0)     {
+    if (ct_Vec_tir__Tnode_len(&_self->nodes) <= 0)     {
         return 0;
     }
-    mark = (int *)(calloc((size_t)(_self->nnodes), sizeof(int)));
+    mark = (int *)(calloc((size_t)(ct_Vec_tir__Tnode_len(&_self->nodes)), sizeof(int)));
     if ((!mark))     {
         return (-1);
     }
     rc = 0;
-    for (i = 0; ((i < _self->nnodes) && (rc == 0)); i++)     {
+    for (i = 0; ((i < ct_Vec_tir__Tnode_len(&_self->nodes)) && (rc == 0)); i++)     {
         if (mark[i] == 0)         {
             rc = ct_tg_dfs(_self, i, kind, mark);
         }
@@ -691,7 +1147,7 @@ int ct_tir_TGraph_has_cycle(struct tir_TGraph *self, int kind) {
     return rc;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:284 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:241 */
 int ct_tir_Layers_tg_word(struct tir_Layers *self, const char * text, const char * name) {
     struct tir_Layers *_self = self;
     (void)_self;
@@ -720,7 +1176,7 @@ int ct_tir_Layers_tg_word(struct tir_Layers *self, const char * text, const char
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:309 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:266 */
 void ct_tir_Layers_tg_layers_init(struct tir_Layers *self, struct program_Unit * units, int * bunit, int nbuiltin) {
     struct tir_Layers *_self = self;
     int i;
@@ -779,7 +1235,7 @@ void ct_tir_Layers_tg_layers_init(struct tir_Layers *self, struct program_Unit *
     }
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:339 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:296 */
 int ct_tir_Layers_tg_slot_type(struct tir_Layers *self, int slot, const char * word) {
     struct tir_Layers *_self = self;
     if (slot == _self->s_vec)     {
@@ -788,7 +1244,7 @@ int ct_tir_Layers_tg_slot_type(struct tir_Layers *self, int slot, const char * w
     return ct_tir_Layers_tg_word(_self, word, _self->base[slot]);
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:346 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:303 */
 int ct_tir_Layers_tg_slot_fn(struct tir_Layers *self, struct symbols_Symbols * sym, struct program_Unit * units, int unit, const char * word) {
     struct tir_Layers *_self = self;
     (void)_self;
@@ -810,7 +1266,7 @@ int ct_tir_Layers_tg_slot_fn(struct tir_Layers *self, struct symbols_Symbols * s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:362 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:319 */
 int ct_tir_Layers_tg_scan_node(struct tir_Layers *self, struct tir_TGraph * g, struct ast_Arena * ar, struct symbols_Symbols * sym, struct program_Unit * units, int u, int n) {
     struct tir_Layers *_self = self;
     int k;
@@ -866,7 +1322,7 @@ int ct_tir_Layers_tg_scan_node(struct tir_Layers *self, struct tir_TGraph * g, s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:412 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:369 */
 int ct_tir_Layers_tg_layer_needs(struct tir_Layers *self, struct tir_TGraph * g) {
     struct tir_Layers *_self = self;
     struct tir_Lneed e[16];
@@ -936,7 +1392,7 @@ int ct_tir_Layers_tg_layer_needs(struct tir_Layers *self, struct tir_TGraph * g)
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:442 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:399 */
 int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits) {
     struct tir_Layers *_self = self;
     struct symbols_StructInst * ins;
@@ -1006,7 +1462,7 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:487 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:444 */
 int ct_tir_Layers_tg_reach(struct tir_Layers *self, struct tir_TGraph * g, int * live) {
     struct tir_Layers *_self = self;
     int * seen;
@@ -1018,11 +1474,11 @@ int ct_tir_Layers_tg_reach(struct tir_Layers *self, struct tir_TGraph * g, int *
     for (i = 0; i < _self->n; i++)     {
         live[i] = 0;
     }
-    if (g->nnodes <= 0)     {
+    if (ct_Vec_tir__Tnode_len(&g->nodes) <= 0)     {
         return 0;
     }
-    seen = (int *)(calloc((size_t)(g->nnodes), sizeof(int)));
-    queue = (int *)(calloc((size_t)(g->nnodes), sizeof(int)));
+    seen = (int *)(calloc((size_t)(ct_Vec_tir__Tnode_len(&g->nodes)), sizeof(int)));
+    queue = (int *)(calloc((size_t)(ct_Vec_tir__Tnode_len(&g->nodes)), sizeof(int)));
     if (((!seen) || (!queue)))     {
         free(seen);
         free(queue);
@@ -1030,8 +1486,8 @@ int ct_tir_Layers_tg_reach(struct tir_Layers *self, struct tir_TGraph * g, int *
     }
     head = 0;
     tail = 0;
-    for (i = 0; i < g->nnodes; i++)     {
-        if (g->nodes[i].kind != GN_UNIT)         {
+    for (i = 0; i < ct_Vec_tir__Tnode_len(&g->nodes); i++)     {
+        if (ct_Vec_tir__Tnode_at(&g->nodes, i)->kind != GN_UNIT)         {
             continue;
         }
         seen[i] = 1;
@@ -1041,26 +1497,26 @@ int ct_tir_Layers_tg_reach(struct tir_Layers *self, struct tir_TGraph * g, int *
     while (((head < tail) && (rc == 0)))     {
         int n = queue[head++];
         int e;
-        if ((((g->nodes[n].kind == GN_LAYER) && (g->nodes[n].id >= 0)) && (g->nodes[n].id < _self->n)))         {
-            live[g->nodes[n].id] = 1;
+        if ((((ct_Vec_tir__Tnode_at(&g->nodes, n)->kind == GN_LAYER) && (ct_Vec_tir__Tnode_at(&g->nodes, n)->id >= 0)) && (ct_Vec_tir__Tnode_at(&g->nodes, n)->id < _self->n)))         {
+            live[ct_Vec_tir__Tnode_at(&g->nodes, n)->id] = 1;
         }
-        for (e = 0; e < g->nedges; e++)         {
+        for (e = 0; e < ct_Vec_tir__Tedge_len(&g->edges); e++)         {
             int to;
-            if (g->edges[e].from != n)             {
+            if (ct_Vec_tir__Tedge_at(&g->edges, e)->from != n)             {
                 continue;
             }
-            if (((((g->edges[e].kind != TE_TYPE_REF) && (g->edges[e].kind != TE_CALL)) && (g->edges[e].kind != TE_INSTANTIATE)) && (g->edges[e].kind != TE_LAYER_NEEDS)))             {
+            if (((((ct_Vec_tir__Tedge_at(&g->edges, e)->kind != TE_TYPE_REF) && (ct_Vec_tir__Tedge_at(&g->edges, e)->kind != TE_CALL)) && (ct_Vec_tir__Tedge_at(&g->edges, e)->kind != TE_INSTANTIATE)) && (ct_Vec_tir__Tedge_at(&g->edges, e)->kind != TE_LAYER_NEEDS)))             {
                 continue;
             }
-            to = g->edges[e].to;
-            if (((to < 0) || (to >= g->nnodes)))             {
+            to = ct_Vec_tir__Tedge_at(&g->edges, e)->to;
+            if (((to < 0) || (to >= ct_Vec_tir__Tnode_len(&g->nodes))))             {
                 continue;
             }
             if (seen[to])             {
                 continue;
             }
             seen[to] = 1;
-            if (tail >= g->nnodes)             {
+            if (tail >= ct_Vec_tir__Tnode_len(&g->nodes))             {
                 rc = (-1);
                 break;
             }
@@ -1072,7 +1528,7 @@ int ct_tir_Layers_tg_reach(struct tir_Layers *self, struct tir_TGraph * g, int *
     return rc;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:543 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:500 */
 int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live) {
     struct tir_TGraph g;
     struct tir_Layers l;
@@ -1136,43 +1592,17 @@ int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bu
     return rc;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:120 */
-static __attribute__((unused)) int ct_tg_reserve(void * * slot, int * cap, int need, int row) {
-    int ncap;
-    void * grown;
-    if (need <= (*cap))     {
-        return 0;
-    }
-    ncap = (((*cap) > 0) ? ((*cap) * 2) : 32);
-    while (((ncap < need) && (ncap < NODE_LIMIT)))     {
-        ncap *= 2;
-    }
-    if (ncap > NODE_LIMIT)     {
-        ncap = NODE_LIMIT;
-    }
-    if (need > ncap)     {
-        return (-1);
-    }
-    grown = realloc((*slot), ((size_t)(ncap) * (size_t)(row)));
-    if ((!grown))     {
-        return (-1);
-    }
-    memset(((char *)(grown) + ((size_t)((*cap)) * (size_t)(row))), 0, ((size_t)((ncap - (*cap))) * (size_t)(row)));
-    (*slot) = grown;
-    (*cap) = ncap;
-    return 0;
-}
-/* selfhost/ct-ast/tir/TGraph.h.ct:145 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:118 */
 static __attribute__((unused)) int ct_tg_dfs(struct tir_TGraph * g, int start, int kind, int * mark) {
     int * snode;
     int * sedge;
     int sp;
     int rc;
-    if (((start < 0) || (start >= g->nnodes)))     {
+    if (((start < 0) || (start >= ct_Vec_tir__Tnode_len(&g->nodes))))     {
         return 0;
     }
-    snode = (int *)(calloc((size_t)(g->nnodes), sizeof(int)));
-    sedge = (int *)(calloc((size_t)(g->nnodes), sizeof(int)));
+    snode = (int *)(calloc((size_t)(ct_Vec_tir__Tnode_len(&g->nodes)), sizeof(int)));
+    sedge = (int *)(calloc((size_t)(ct_Vec_tir__Tnode_len(&g->nodes)), sizeof(int)));
     if (((!snode) || (!sedge)))     {
         free(snode);
         free(sedge);
@@ -1186,18 +1616,18 @@ static __attribute__((unused)) int ct_tg_dfs(struct tir_TGraph * g, int start, i
     while (((sp >= 0) && (rc == 0)))     {
         int node = snode[sp];
         int e = sedge[sp];
-        while (e < g->nedges)         {
+        while (e < ct_Vec_tir__Tedge_len(&g->edges))         {
             int to;
-            if (g->edges[e].from != node)             {
+            if (ct_Vec_tir__Tedge_at(&g->edges, e)->from != node)             {
                 e++;
                 continue;
             }
-            if (g->edges[e].kind != kind)             {
+            if (ct_Vec_tir__Tedge_at(&g->edges, e)->kind != kind)             {
                 e++;
                 continue;
             }
-            to = g->edges[e].to;
-            if (((to < 0) || (to >= g->nnodes)))             {
+            to = ct_Vec_tir__Tedge_at(&g->edges, e)->to;
+            if (((to < 0) || (to >= ct_Vec_tir__Tnode_len(&g->nodes))))             {
                 e++;
                 continue;
             }
@@ -1213,12 +1643,12 @@ static __attribute__((unused)) int ct_tg_dfs(struct tir_TGraph * g, int start, i
         if (rc != 0)         {
             break;
         }
-        if (e >= g->nedges)         {
+        if (e >= ct_Vec_tir__Tedge_len(&g->edges))         {
             mark[node] = 2;
             sp--;
         }
         else         {
-            int to = g->edges[e].to;
+            int to = ct_Vec_tir__Tedge_at(&g->edges, e)->to;
             sedge[sp] = (e + 1);
             sp++;
             snode[sp] = to;

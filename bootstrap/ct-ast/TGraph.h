@@ -400,6 +400,8 @@ struct tir_Tnode;
 struct tir_Lneed;
 struct tir_Tedge;
 struct tir_TGraph;
+struct Vec_tir__Tnode;
+struct Vec_tir__Tedge;
 struct tir_Layers;
 struct tir_TModuleTypes;
 struct tir_Tspan;
@@ -570,13 +572,17 @@ struct tir_Tedge {
     const char * key;
     int approximate;
 };
+struct Vec_tir__Tnode {
+    struct Buf * h;
+};
+
+struct Vec_tir__Tedge {
+    struct Buf * h;
+};
+
 struct tir_TGraph {
-    struct tir_Tnode * nodes;
-    int nnodes;
-    int ncap;
-    struct tir_Tedge * edges;
-    int nedges;
-    int ecap;
+    struct Vec_tir__Tnode nodes;
+    struct Vec_tir__Tedge edges;
 };
 struct tir_Layers {
     int n;
@@ -591,6 +597,28 @@ struct tir_Layers {
     int s_u16str;
     int s_u16string;
 };
+struct Vec_tir__Tnode ct_Vec_tir__Tnode_from(struct tir_Tnode * items, int n);
+int ct_Vec_tir__Tnode_len(void *self);
+struct tir_Tnode ct_Vec_tir__Tnode_get(void *self, int i);
+int ct_Vec_tir__Tnode_has(void *self, int i);
+struct tir_Tnode * ct_Vec_tir__Tnode_at(void *self, int i);
+void ct_Vec_tir__Tnode_set(void *self, int i, struct tir_Tnode v);
+int ct_Vec_tir__Tnode_push(void *self, struct tir_Tnode v);
+struct tir_Tnode ct_Vec_tir__Tnode_pop(void *self);
+void ct_Vec_tir__Tnode_clear(void *self);
+struct Vec_tir__Tnode ct_Vec_tir__Tnode_retain(void *self);
+int ct_Vec_tir__Tnode_release(void *self);
+struct Vec_tir__Tedge ct_Vec_tir__Tedge_from(struct tir_Tedge * items, int n);
+int ct_Vec_tir__Tedge_len(void *self);
+struct tir_Tedge ct_Vec_tir__Tedge_get(void *self, int i);
+int ct_Vec_tir__Tedge_has(void *self, int i);
+struct tir_Tedge * ct_Vec_tir__Tedge_at(void *self, int i);
+void ct_Vec_tir__Tedge_set(void *self, int i, struct tir_Tedge v);
+int ct_Vec_tir__Tedge_push(void *self, struct tir_Tedge v);
+struct tir_Tedge ct_Vec_tir__Tedge_pop(void *self);
+void ct_Vec_tir__Tedge_clear(void *self);
+struct Vec_tir__Tedge ct_Vec_tir__Tedge_retain(void *self);
+int ct_Vec_tir__Tedge_release(void *self);
 void ct_tir_TGraph_reset(struct tir_TGraph *);
 void ct_tir_TGraph_dispose(struct tir_TGraph *);
 int ct_tir_TGraph_node(struct tir_TGraph *, int kind, int id);

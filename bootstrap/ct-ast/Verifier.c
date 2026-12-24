@@ -447,6 +447,8 @@ struct tir_Tnode;
 struct tir_Lneed;
 struct tir_Tedge;
 struct tir_TGraph;
+struct Vec_tir__Tnode;
+struct Vec_tir__Tedge;
 struct tir_Layers;
 struct tir_TModuleTypes;
 struct tir_Tspan;
@@ -768,20 +770,18 @@ int ct_tir_Verifier_check_instances(struct tir_Verifier *self, struct tir_TModul
             ct_tir_Verifier_fail(_self, m, 0, ct_source_PosNs_new(0, 0), "E-IR-104", "instance has no concrete argument");
         }
     }
-    if (ct_tir_TModule_graph_view(m)->nnodes > 0)     {
-        rc = ct_tir_TModule_graph_has_cycle(m, TE_INSTANTIATE);
-        if (rc < 0)         {
-            ct_tir_Verifier_fail(_self, m, 0, ct_source_PosNs_new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
-            return 0;
-        }
-        if (rc != 0)         {
-            ct_tir_Verifier_fail(_self, m, 0, ct_source_PosNs_new(0, 0), "E-IR-104", "instance closure contains a cycle");
-        }
+    rc = ct_tir_TModule_graph_has_cycle(m, TE_INSTANTIATE);
+    if (rc < 0)     {
+        ct_tir_Verifier_fail(_self, m, 0, ct_source_PosNs_new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
+        return 0;
+    }
+    if (rc != 0)     {
+        ct_tir_Verifier_fail(_self, m, 0, ct_source_PosNs_new(0, 0), "E-IR-104", "instance closure contains a cycle");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/tir/Verifier.type.ct:256 */
+/* selfhost/ct-ast/tir/Verifier.type.ct:257 */
 int ct_tir_Verifier_run(struct tir_TModule * m, int unit, struct tir_Tmark * mark) {
     struct tir_Verifier * v = (&tir_g_verifier);
     v->errors = 0;

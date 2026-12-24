@@ -242,15 +242,16 @@ impl Verifier {
                   "instance has no concrete argument");
         }
     }
-    if (m->graph_view()->nnodes > 0) {
-        rc = m->graph_has_cycle(TE_INSTANTIATE);
-        if (rc < 0) {
-            self->fail(m, 0, source::PosNs::new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
-            return 0;
-        }
-        if (rc != 0)
-            self->fail(m, 0, source::PosNs::new(0, 0), "E-IR-104", "instance closure contains a cycle");
+    /* SH-195 D2: `has_cycle` answers 0 on an empty graph, so the old
+       `graph_view()->nnodes > 0` guard is inside it now (a method cannot be
+       called on the const record `graph_view` returns). */
+    rc = m->graph_has_cycle(TE_INSTANTIATE);
+    if (rc < 0) {
+        self->fail(m, 0, source::PosNs::new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
+        return 0;
     }
+    if (rc != 0)
+        self->fail(m, 0, source::PosNs::new(0, 0), "E-IR-104", "instance closure contains a cycle");
     return 0;
 }
     pub static int run(struct TModule *m, int unit, struct Tmark *mark)
