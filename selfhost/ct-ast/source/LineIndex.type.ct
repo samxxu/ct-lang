@@ -19,10 +19,10 @@ import source::Pos;
 namespace source;
 
 pub struct LineIndex {
-    int *starts;   /* offset of every line start; owned */
-    int  count;    /* live entries; 0 until the first line is recorded */
-    int  cap;      /* allocated entries */
-    int  len;      /* text length the index was built from */
+    /* S8b D2 (SH-195): the line-start table is core `Vec<int>`; the old
+       `starts/count/cap` triple and its `realloc` growth are gone. */
+    Vec<int> starts;   /* offset of every line start; owned */
+    int  len;          /* text length the index was built from */
 }
 
 /* REF-3c O7.6: the record stays a `row` (REF-3b §6); the six offset/map
@@ -34,19 +34,14 @@ pub struct LineIndexNs {
 impl LineIndexNs {
     pub static void init(struct LineIndex *ix)
     {
-        ix->starts = 0;
-        ix->count = 0;
-        ix->cap = 0;
+        if (ix->starts.len() > 0) ix->starts.release();
         ix->len = 0;
     }
 
     pub static void dispose(struct LineIndex *ix)
     {
         if (!ix) return;
-        free(ix->starts);
-        ix->starts = 0;
-        ix->count = 0;
-        ix->cap = 0;
+        if (ix->starts.len() > 0) ix->starts.release();
         ix->len = 0;
     }
 
@@ -54,18 +49,7 @@ impl LineIndexNs {
        doubling policy. 0 ok, -1 out of memory. */
     static int push(struct LineIndex *ix, int offset)
     {
-        int *grown;
-        int ncap;
-
-        if (ix->count >= ix->cap) {
-            ncap = ix->cap > 0 ? ix->cap * 2 : 64;
-            grown = (int *)realloc(ix->starts, (size_t)ncap * sizeof(*grown));
-            if (!grown) return -1;
-            ix->starts = grown;
-            ix->cap = ncap;
-        }
-        ix->starts[ix->count] = offset;
-        ix->count++;
+        if (ix->starts.push(offset) == 0) return -1;
         return 0;
     }
 
@@ -88,7 +72,7 @@ impl LineIndexNs {
         int lo, hi, mid, line;
 
         if (!out) return;
-        if (!ix || ix->count <= 0) {
+        if (!ix || ix->starts.len() <= 0) {
             *out = source::PosNs::new(1, 1);
             return;
         }
@@ -96,25 +80,25 @@ impl LineIndexNs {
         /* One-past is a real position for spans: len is not clamped to len-1. */
         if (offset > ix->len) offset = ix->len;
         lo = 0;
-        hi = ix->count - 1;
+        hi = ix->starts.len() - 1;
         while (lo < hi) {
             mid = lo + (hi - lo + 1) / 2;
-            if (ix->starts[mid] <= offset) lo = mid;
+            if (ix->starts.get(mid) <= offset) lo = mid;
             else hi = mid - 1;
         }
         line = lo + 1;
-        *out = source::PosNs::new(line, offset - ix->starts[lo] + 1);
+        *out = source::PosNs::new(line, offset - ix->starts.get(lo) + 1);
     }
 
     pub static int offset(struct LineIndex *ix, int ln, int cl)
     {
         int start;
 
-        if (!ix || ix->count <= 0) return 0;
+        if (!ix || ix->starts.len() <= 0) return 0;
         if (ln < 1) ln = 1;
-        if (ln > ix->count) ln = ix->count;
+        if (ln > ix->starts.len()) ln = ix->starts.len();
         if (cl < 1) cl = 1;
-        start = ix->starts[ln - 1];
+        start = ix->starts.get(ln - 1);
         if (start + cl - 1 > ix->len) return ix->len;
         return start + cl - 1;
     }

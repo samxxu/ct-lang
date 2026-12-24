@@ -75,8 +75,8 @@ selfhost/ct-ast/grammar/StmtSwitch.type.ct	1	0	0	0	0	0	2	0	0
 selfhost/ct-ast/grammar/StmtUninit.type.ct	5	0	0	0	0	0	0	0	0
 selfhost/ct-ast/grammar/TypeChk.type.ct	0	0	0	0	0	0	0	0	7
 selfhost/ct-ast/grammar/TypeSpelling.type.ct	0	0	0	0	0	0	0	0	0
-selfhost/ct-ast/lex/Lexer.type.ct	0	2	2	2	0	0	1	0	0
-selfhost/ct-ast/lex/TokenStream.type.ct	0	2	2	2	0	0	1	0	0
+selfhost/ct-ast/lex/Lexer.type.ct	0	2	1	2	0	0	0	0	0
+selfhost/ct-ast/lex/TokenStream.type.ct	0	2	1	2	0	0	0	0	0
 selfhost/ct-ast/lir/CleanupPlanner.type.ct	0	1	0	0	0	0	2	0	0
 selfhost/ct-ast/lir/LModule.type.ct	2	1	0	0	0	0	1	11	21
 selfhost/ct-ast/lir/LModuleTypes.type.ct	0	0	0	0	0	0	0	0	4
@@ -119,7 +119,7 @@ selfhost/ct-ast/semantics/TypeCheck.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/semantics/TypeInfer.type.ct	28	12	1	0	0	2	0	4	0
 selfhost/ct-ast/semantics/TypeInitRewrite.type.ct	9	9	2	0	0	3	1	39	0
 selfhost/ct-ast/source/Intern.h.ct	3	3	3	1	0	3	0	9	0
-selfhost/ct-ast/source/LineIndex.type.ct	0	0	0	0	0	0	1	1	0
+selfhost/ct-ast/source/LineIndex.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/source/Pos.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/source/Sh.h.ct	0	12	3	0	0	6	3	8	0
 selfhost/ct-ast/source/SourceFile.type.ct	0	0	0	0	0	0	0	2	0

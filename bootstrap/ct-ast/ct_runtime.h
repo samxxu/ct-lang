@@ -82,6 +82,7 @@ struct lex_LexView;
 struct lex_LexCursor;
 struct lex_LexToken;
 struct lex_Lexer;
+struct Vec_char;
 struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
@@ -556,6 +557,9 @@ struct Buf {
 struct Vec_char_p {
     struct Buf * h;
 };
+struct Vec_char {
+    struct Buf * h;
+};
 struct Vec_int {
     struct Buf * h;
 };
@@ -579,6 +583,12 @@ int ct_Vec_char_p_push(void *self, char * v);
 void ct_Vec_char_p_clear(void *self);
 
 int ct_Vec_char_p_release(void *self);
+
+char * ct_Vec_char_at(void *self, int i);
+
+int ct_Vec_char_push(void *self, char v);
+
+void ct_Vec_char_clear(void *self);
 
 int ct_Vec_int_len(void *self);
 int ct_Vec_int_get(void *self, int i);

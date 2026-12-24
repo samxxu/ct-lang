@@ -86,6 +86,7 @@ struct lex_LexView;
 struct lex_LexCursor;
 struct lex_LexToken;
 struct lex_Lexer;
+struct Vec_char;
 struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
@@ -572,8 +573,7 @@ struct lex_TokenStream {
     struct lex_Lexer * lex;
     int marked;
     struct lex_TsSnap snap;
-    char * cbuf;
-    int cbufcap;
+    struct Vec_char cbuf;
 };
 struct lex_TokenStream ct_lex_TokenStream_new(struct lex_Lexer * l);
 void ct_lex_TokenStream_next(struct lex_TokenStream *);

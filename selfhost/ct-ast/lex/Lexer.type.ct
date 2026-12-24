@@ -143,9 +143,9 @@ struct Lexer {
     struct LexView view;
     /* The C-boundary scratch buffer: `tok_cstr` copies into it and grows it to
        the token's length. It is not the token representation, only the
-       conversion a C API argument needs. */
-    char *cbuf;
-    int  cbufcap;
+       conversion a C API argument needs. S8b D2 (SH-195): core `Vec<char>`,
+       the old `char *` + cap pair and its `realloc` are gone. */
+    Vec<char> cbuf;
 } use LexOps;
 
 /* The view has to stay inside the source buffer. `srclen` is set by
@@ -221,24 +221,16 @@ impl LexOps for Lexer {
     const char *tok_cstr(void)
     {
         int n = self->token.tokstr.len;
-        char *grown;
+        int i;
 
         if (n < 0) n = 0;
-        if (n + 1 > self->cbufcap) {
-            grown = (char *)realloc(self->cbuf, (size_t)n + 1);
-            if (!grown) {
-                /* OOM: keep the API total (an empty string) instead of
-                   returning a dangling pointer; the caller's own allocation
-                   will report the failure. */
-                if (self->cbuf && self->cbufcap > 0) self->cbuf[0] = 0;
-                return self->cbuf ? self->cbuf : "";
-            }
-            self->cbuf = grown;
-            self->cbufcap = n + 1;
-        }
-        if (n > 0) memcpy(self->cbuf, self->token.tokstr.ptr, (size_t)n);
-        self->cbuf[n] = 0;
-        return self->cbuf;
+        self->cbuf.clear();
+        for (i = 0; i < n; i++)
+            if (self->cbuf.push(self->token.tokstr.ptr[i]) == 0) return "";
+        /* Trailing NUL: `at(0)` is the borrow the C boundary reads. OOM keeps
+           the API total (an empty string), as the old path did. */
+        if (self->cbuf.push(0) == 0) return "";
+        return self->cbuf.at(0);
     }
 
     int tok_first(void)

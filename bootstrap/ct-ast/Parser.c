@@ -163,6 +163,7 @@ struct lex_LexView;
 struct lex_LexCursor;
 struct lex_LexToken;
 struct lex_Lexer;
+struct Vec_char;
 struct program_Call;
 struct program_MapBind;
 struct program_MapTable;

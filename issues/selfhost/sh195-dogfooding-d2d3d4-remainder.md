@@ -815,3 +815,24 @@
 - 范围：`source/LineIndex.type.ct` 的 `starts` → `Vec<int>`；`lex/Lexer.type.ct` 与
   `lex/TokenStream.type.ct` 的 `tok_cstr` 暂存缓冲 `cbuf` → `Vec<char>`；判据：source ≤ 3
   （`Sh.h.ct` 三个可变参格式化器留下）、lex = 0。
+
+### D2 切片②·source `LineIndex` + lex `tok_cstr` 缓冲（绿证）
+
+- 改动：`source/LineIndex.type.ct`：`int *starts; int count; int cap` → `Vec<int> starts`；
+  `init`/`dispose` 改 `release()`（len>0 守卫）；`push` 改 `starts.push(offset)`；`pos`/`offset`
+  读 `starts.len()`/`get(i)`（`SourceFile` 只经 `LineIndexNs` 访问，无需改）。
+  `lex/Lexer.type.ct`：`char *cbuf; int cbufcap` → `Vec<char> cbuf`，`tok_cstr` 改 `clear()` +
+  逐字节 `push` + `push(0)` + `at(0)`（返回 C 串；OOM 仍回 ""）。
+  `lex/TokenStream.type.ct`：同款 `Vec<char>`，`new()` 先 `memset(&ts, 0, sizeof(struct TokenStream))`
+  再逐字段赋值（Vec 不能 `= 0`）。
+- `sh test/gates/d2_sourcelex_realloc.sh` → `d2_sourcelex_realloc: OK (source realloc=3, lex realloc=0)`
+- `tools/gates/libc-ratchet-baseline.tsv` 收紧：realloc 94 → **91**、memcpy 89 → 87、free 534 → 533
+- seed 重签（`selfhost/gen-seed.sh`：128 .c + 130 .h，273722 行，11312 KB）；`check-seed` 两轮逐字节（EXIT=0）
+- `sh test/ast/p88_metrics.sh <ct>` → **9 passed, 0 failed**（`emitted_after` 193848 → **194034**，+186：
+  `Vec_char` 一套 12 个方法新实例化；`docs/history/p88_metrics.md` 已校准）
+- `dogfood_metrics --check` OK；`type_cap_report --check` OK；`limits_sync` 52 caps / 114 mirrors / 0 drift；
+  `lang73-census` 24 rows 无漂移
+- `docs/design/p86_metrics.md`：`lex/Lexer.type.ct` 行 650 → **642**（`+259` → `+251`；p86_docs 探针
+  钉死该行）；`sh test/ast/p86_docs.sh <ct>` → 23 passed, 0 failed
+- `bash selfhost/check-all.sh` → **OK（17 hard gates green）**
+- 剩余 D2：**91 处**（38 文件）

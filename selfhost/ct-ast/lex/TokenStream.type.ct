@@ -78,15 +78,15 @@ pub struct TokenStream {
     struct TsSnap snap;
     /* The C-boundary scratch buffer, moved here from the lexer in D-045: the
        token view is bytes, so a C string is the session's conversion, not the
-       leaf's state. */
-    char *cbuf;
-    int cbufcap;
+       leaf's state. S8b D2 (SH-195): core `Vec<char>`. */
+    Vec<char> cbuf;
 }
 
 impl TokenStream {
     pub static struct TokenStream new(struct Lexer *l)
     {
         struct TokenStream ts;
+        memset(&ts, 0, sizeof(struct TokenStream));
         ts.lex = l;
         ts.marked = 0;
         ts.snap.pos = 0;
@@ -104,8 +104,6 @@ impl TokenStream {
         ts.snap.text_len = 0;
         ts.snap.suffix_ptr = 0;
         ts.snap.suffix_len = 0;
-        ts.cbuf = 0;
-        ts.cbufcap = 0;
         return ts;
     }
 
@@ -435,24 +433,17 @@ impl TokenStream {
     {
         const struct LexView *v;
         int n;
-        char *grown;
+        int i;
 
         if (!self || !self->lex) return "";
         v = self->lex->view();
         n = v->text_len;
         if (n < 0) n = 0;
-        if (n + 1 > self->cbufcap) {
-            grown = (char *)realloc(self->cbuf, (size_t)n + 1);
-            if (!grown) {
-                if (self->cbuf && self->cbufcap > 0) self->cbuf[0] = 0;
-                return self->cbuf ? self->cbuf : "";
-            }
-            self->cbuf = grown;
-            self->cbufcap = n + 1;
-        }
-        if (n > 0) memcpy(self->cbuf, v->text_ptr, (size_t)n);
-        self->cbuf[n] = 0;
-        return self->cbuf;
+        self->cbuf.clear();
+        for (i = 0; i < n; i++)
+            if (self->cbuf.push(v->text_ptr[i]) == 0) return "";
+        if (self->cbuf.push(0) == 0) return "";
+        return self->cbuf.at(0);
     }
 
 

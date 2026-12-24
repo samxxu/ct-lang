@@ -81,6 +81,7 @@ struct lex_LexView;
 struct lex_LexCursor;
 struct lex_LexToken;
 struct lex_Lexer;
+struct Vec_char;
 struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
@@ -549,6 +550,8 @@ struct MainNs;
 
 static void Vec_char_p__elem_retain(char * *e);
 static void Vec_char_p__elem_release(char * *e);
+static void Vec_char__elem_retain(char *e);
+static void Vec_char__elem_release(char *e);
 static void Vec_int__elem_retain(int *e);
 static void Vec_int__elem_release(int *e);
 static void Result_int_int__elem_retain(int *e);
@@ -695,6 +698,64 @@ int ct_Vec_char_p_release(void *self) {
     return ((left < 0) ? 0 : left);
 }
 
+char * ct_Vec_char_at(void *self, int i) {
+    struct Vec_char *_self = self;
+    char * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
+
+int ct_Vec_char_push(void *self, char v) {
+    struct Vec_char *_self = self;
+    char * d;
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (_self->h->len == _self->h->cap)     {
+        int nc;
+        void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
+        nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    Vec_char__elem_retain((&v));
+    d[_self->h->len] = v;
+    _self->h->len = (_self->h->len + 1);
+    return 1;
+}
+
+void ct_Vec_char_clear(void *self) {
+    struct Vec_char *_self = self;
+    int i;
+    char * d;
+    if (_self->h == 0)     {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++)     {
+        Vec_char__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
+}
+
 int ct_Vec_int_len(void *self) {
     struct Vec_int *_self = self;
     if (_self->h == 0)     {
@@ -789,6 +850,12 @@ static void __attribute__((unused)) Vec_char_p__elem_retain(char * *e) {
     (void)e;
 }
 static void __attribute__((unused)) Vec_char_p__elem_release(char * *e) {
+    (void)e;
+}
+static void __attribute__((unused)) Vec_char__elem_retain(char *e) {
+    (void)e;
+}
+static void __attribute__((unused)) Vec_char__elem_release(char *e) {
     (void)e;
 }
 static void __attribute__((unused)) Vec_int__elem_retain(int *e) {
