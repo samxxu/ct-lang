@@ -52,3 +52,4 @@ test/probes/fixtures/p32_ret_void.ct	baseline: p32 前 B 基线夹具（含故�
 test/probes/fixtures/p32_return.ct	baseline: p32 前 B 基线夹具（含故意未检查的 C 转换，B 判红正确）
 test/probes/fixtures/p32_struct.ct	baseline: p32 前 B 基线夹具（struct A/B 互赋为 C 非法，B 判红正确）
 test/probes/fixtures/p35_iface_mismatch.ct	negative: p35 接口不匹配负例
+test/errors/ptr_assign_int.ct	negative: SH-216 内存矩阵负例（§8.1 裸指针赋整数字面量，期望 assignment: 诊断）

@@ -83,3 +83,9 @@ test/errors: OK
 ```
 
 - `python3 test/docs/check-docs.py` OK；`bash tools/check.sh g6` OK；完整 `check-all` 由 CI 全量验证。
+
+- 补（2026-12-24 晚，因 CI 红）：`ptr_assign_int.ct` 的期望诊断含 `assignment:`，命中
+  SH-118 `p118/fp-all` 的 B 词表（负例不是 legal 语料）→ `test/ast/p118_skip.tsv` 增一行
+  （with reason）。补后 `sh test/ast/p118_fp_all.sh <ct>` →
+  `OK p118/fp (0 B diagnostics; checked 1757 legal .ct, skipped 48, corpus 1805)`。
+  教训：test-only 变更当时未跑完整 `check-all`，51348c886 的 CI ubuntu-clang-smoke 即因此红。
