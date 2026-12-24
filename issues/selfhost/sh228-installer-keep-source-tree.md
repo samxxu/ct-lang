@@ -44,11 +44,14 @@ selfhost 5.9M + issues 4.2M + battle 3.9M + examples 2.3M + 其余零头）。
   `ct build ~/.local/share/ct/src/v1.9.0/examples/01_greeter/greeter.ct -o /tmp/greeter`，
   删「get the sources first: git clone」段（该提示为 [SH-212](sh212-install-next-steps-stale-path.md)
   的绕行方案，本卡落地后不再需要）
-- [check-install.sh](../../selfhost/check-install.sh) 加三例：
-  - G-a：默认安装后 `share/ct/src/<ref>/examples/01_greeter` 存在，manifest 摘要与
+- [check-install.sh](../../selfhost/check-install.sh) 加例（落地名 H-a..H-e）：
+  - H-a：默认安装后 `share/ct/src/<ref>/examples/01_greeter` 存在，manifest 摘要与
     安装日志的 archive sha256 一致
-  - G-b：`--no-src` 安装后 src 目录不存在
-  - G-c：连装两个不同 ref 后两个版本目录并存
+  - H-b：`--no-src` 与 `CT_NO_SRC=1` 安装后 src 目录不存在
+  - H-c：连装两个不同 ref 后两个版本目录并存；同版本重装替换（无陈旧文件）；
+    `CT_SOURCE_DIR` 安装记 `tarball=local`
+  - H-d：`CT_SRC_DIR` 重定向根目录
+  - H-e：预置 `share/ct/src` 符号链接在破坏性写前被拒且目标不被写
 
 ## 验收
 
@@ -85,3 +88,41 @@ FAIL CT_SRC_DIR did not redirect the kept source tree
 check-install: FAIL (6 failure(s))
 exit=1
 ```
+
+## 处置（DEV，2026-12-24）
+
+`fixed` 主张：默认安装把验签/取用的整棵源码树保留到 `$(dirname prefix)/share/ct/src/<ref>/`，
+并写 `.ct-install-manifest`（三行：`ref=` / `tarball=` / `installed=` UTC ISO）；`--no-src`
+与 `CT_NO_SRC=1` 跳过并 say 提示；`CT_SRC_DIR` 重定向根目录；Next steps 指向本地源码树；
+README 中英安装节同步。
+
+实现（实现提交：本提交）：
+
+- `install.sh` §5.5：整树拷到 `share/ct/src/<ref>/`（`tar` 排除 `.git`/`.temp`/`.ctbuild`
+  ——发布 tarball 本无这些目录，全树 66M 不裁剪；本地 `CT_SOURCE_DIR` 检出也不留构建垃圾）；
+  manifest 的 `tarball=` 在归档安装写 `sha256:<验签值>`、在本地源码安装写 `local`；
+  同 ref 重装先删该 ref 目录再拷（替换不嵌套），不同 ref 并存。
+- 新增 `--no-src`（usage + 解析）、`CT_NO_SRC=1`、`CT_SRC_DIR`（相对路径按启动目录解析）；
+  `--version` 的 ref 增目录名字符校验（`[A-Za-z0-9._-]`）防路径注入；预置
+  `share/ct/src` 符号链接在第一次破坏性写之前即拒绝（SEC-14 家族）。
+- `selfhost/check-install.sh` H 段（H-a..H-e）。
+- `README.md` / `README.en.md` §2 安装节补源码树位置与退出阀。
+
+验收证据（`bash selfhost/check-install.sh`，新例 + 原 G1～G10 全绿）：
+
+```console
+ok   a default install keeps share/ct/src/v1.9.0 with a manifest matching the verified archive
+ok   --no-src keeps no source tree and says so
+ok   CT_NO_SRC=1 keeps no source tree
+ok   a same-version reinstall succeeds
+ok   a same-version reinstall replaces the tree (no stale file)
+ok   two refs coexist under share/ct/src (v tag and 40-char commit)
+ok   a CT_SOURCE_DIR install records tarball=local in the manifest
+ok   a share/ct/src symlink is refused (rc=1), the target is untouched
+ok   CT_SRC_DIR redirects the kept source tree
+check-install: OK (seed-built ct, clean copy, version 1.9.0)
+```
+
+- A1～A5 逐项见上；A4 现有 G1～G10 无回归（`ok` 全部保留）；A5 文案已同步。
+- 门禁：check-docs OK；g1/g6/g8 OK；`bash selfhost/check-all.sh` → `check-all: OK (16 hard gates green)`（gate 8 `check-install.sh` 37 ok / 0 failed）；CI 待推送 run。
+- Checker（`checker-sh228`，D-60②）：**绿**（A1～A5 逐项满足；独立重跑 check-install 37 ok、g0/g1/g6/g7/g8/check-docs 全绿）。

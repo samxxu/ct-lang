@@ -39,6 +39,7 @@ usage: install.sh [-p DIR] [-V REF] [-h]
   -p, --prefix DIR    install directory for the ct binary (default: $prefix)
   -V, --version REF   release tag (vX.Y.Z) or 40-char commit SHA (default: $ref)
       --ref REF       same as --version (alias)
+      --no-src        do not keep the installed source tree (also CT_NO_SRC=1)
   -h, --help          show this message
 
 environment:
@@ -47,6 +48,8 @@ environment:
   CT_REF            same as --version; branches (e.g. main) are refused
   CT_PREFIX         same as --prefix
   CT_SOURCE_DIR     build from this local checkout instead of downloading
+  CT_NO_SRC         same as --no-src
+  CT_SRC_DIR        directory that holds the kept source trees (default: <prefix>/../share/ct/src)
   CT_ARCHIVE_URL    archive URL override (a file:// URL works offline)
   CT_ARCHIVE_SHA256 expected archive sha256 (instead of the release checksums)
   CT_SHA256SUMS_URL checksums file override (default: the release SHA256SUMS)
@@ -56,8 +59,10 @@ environment:
 EOF
 }
 
+no_src=0
 while [ $# -gt 0 ]; do
     case $1 in
+        --no-src)     no_src=1; shift ;;
         -p|--prefix)  [ $# -ge 2 ] || { echo "install.sh: error: '$1' needs an argument" >&2; exit 1; }
                       prefix=$2; shift 2 ;;
         -V|--version|--ref)
@@ -67,6 +72,9 @@ while [ $# -gt 0 ]; do
         *)            echo "install.sh: error: unknown argument '$1'" >&2; usage >&2; exit 1 ;;
     esac
 done
+if [ "${CT_NO_SRC:-}" = 1 ]; then
+    no_src=1
+fi
 
 say()  { printf '==> %s\n' "$*"; }
 warn() { printf 'install.sh: warning: %s\n' "$*" >&2; }
@@ -86,6 +94,9 @@ case $ref in
         esac
         ;;
 esac
+case $ref in
+    *[!A-Za-z0-9._-]*) die "--version contains characters that cannot name a directory: $ref" ;;
+esac
 
 # A relative --prefix must be resolved against where the user ran the script,
 # not against the source tree we cd into later.
@@ -98,6 +109,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 # --- 1. locate the source tree -------------------------------------------------
 
+archive_sha=local
 if [ -n "${CT_SOURCE_DIR:-}" ]; then
     src=$(cd "$CT_SOURCE_DIR" && pwd) || die "cannot enter '$CT_SOURCE_DIR'"
     say "using local source tree $src"
@@ -165,6 +177,7 @@ else
     lower=$(printf '%s' "$want" | tr 'A-F' 'a-f')
     [ "$got" = "$lower" ] || die "archive checksum mismatch: got $got, want $lower"
     say "archive sha256 verified: $got"
+    archive_sha="sha256:$got"
 
     mkdir -p "$work/src"
     # SEC-24/F19b: `ls | head -1` silently picked one of several top-level
@@ -364,6 +377,11 @@ own_ctc_alias() {
     target=$(readlink "$1") || return 1
     [ "$target" = ct ] || [ "$target" = ./ct ]
 }
+# SH-228: the kept source tree adds a write root at share/ct/src; a pre-set
+# link there would redirect the copy, so refuse it before any destructive step.
+if [ "$no_src" = 0 ] && [ -z "${CT_SRC_DIR:-}" ] && [ -L "$top_phys/share/ct/src" ]; then
+    die "refusing to install over the symbolic link '$top_phys/share/ct/src'"
+fi
 for p in "$prefix/ct" "$prefix/ctc" \
          "$top_phys/share" "$top_phys/share/ct" "$top_phys/share/ct/lib" \
          "$top_phys/libexec" "$payload" "$payload/ct" "$payload/ctc"; do
@@ -448,6 +466,46 @@ EOF
     ln -sf ct ctc
 ) || die "cannot install the launcher into '$prefix'"
 
+# --- 5.5 keep the source tree (SH-228) --------------------------------------
+# The verified source archive is the provenance of the installed binary: keep
+# the whole tree next to the built-in layer as share/ct/src/<ref>/ with a
+# manifest (ref, verified tarball sha256, UTC date). --no-src / CT_NO_SRC=1
+# opts out; CT_SRC_DIR redirects the share/ct/src root. A same-ref reinstall
+# replaces that ref's tree; two refs coexist.
+srcdest=""
+if [ "$no_src" = 1 ]; then
+    say "source tree not kept (--no-src / CT_NO_SRC=1)"
+else
+    if [ -n "${CT_SRC_DIR:-}" ]; then
+        srcroot=$CT_SRC_DIR
+        case "$srcroot" in
+            /*) ;;
+            *) srcroot="$start_dir/$srcroot" ;;
+        esac
+        mkdir -p "$srcroot" || die "cannot create the source-tree root '$srcroot'"
+    else
+        srcroot="$top_phys/share/ct/src"
+        [ -L "$srcroot" ] && die "refusing to install the source tree over the symbolic link '$srcroot'"
+        mkdir -p "$srcroot" || die "cannot create the source-tree root '$srcroot'"
+    fi
+    srcroot_phys=$(cd -P "$srcroot" 2>/dev/null && pwd -P) \
+        || die "cannot resolve the source-tree root '$srcroot'"
+    srcdest="$srcroot_phys/$ref"
+    (
+        cd -P "$srcroot_phys" || exit 1
+        rm -rf "$srcdest" || exit 1
+        mkdir "$srcdest" || exit 1
+        cd "$srcdest" || exit 1
+        ( cd "$src" && tar -cf - --exclude ./.git --exclude ./.temp --exclude ./.ctbuild . ) | tar -xf - -C . || exit 1
+    ) || die "cannot install the source tree into '$srcdest'"
+    {
+        printf 'ref=%s\n' "$ref"
+        printf 'tarball=%s\n' "$archive_sha"
+        printf 'installed=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    } > "$srcdest/.ct-install-manifest" || die "cannot write the source-tree manifest"
+    say "source tree kept at $srcdest"
+fi
+
 version=$("$prefix/ct" -v 2>&1) || die "the installed binary does not run"
 say "installed $prefix/ct ($version), $prefix/ctc and the built-in layer in $share"
 
@@ -466,6 +524,14 @@ case ":$PATH:" in
     *) warn "'$prefix' is not on your PATH; add it with: export PATH=\"$prefix:\$PATH\"" ;;
 esac
 
+if [ "$no_src" = 1 ]; then
+    examples_hint="# the source tree was not kept (--no-src); to run the examples get the sources:
+  #   git clone https://github.com/$repo"
+else
+    examples_hint="# the examples live in the source tree kept by this installer:
+  #   ct build $srcdest/examples/01_greeter/greeter.ct -o /tmp/greeter && /tmp/greeter"
+fi
+
 cat <<EOF
 
 Next steps:
@@ -474,10 +540,7 @@ Next steps:
   printf 'int main(void){ return 0; }' > /tmp/hello.ct   # smallest file, any dir
   ct /tmp/hello.ct -o /tmp/hello.c       # compile mode, no project needed
 
-  # the examples below live in the source tree (this installer removes its
-  # temporary checkout), so get the sources first:
-  #   git clone https://github.com/$repo && cd ${repo#*/}
-  #   ct build examples/01_greeter/greeter.ct -o /tmp/greeter && /tmp/greeter
+  $examples_hint
 
 Standard library (a ct-pkg package, per project; no built-in pin table):
   ct get https://github.com/ct-pkg/std   # or a local checkout / an index row

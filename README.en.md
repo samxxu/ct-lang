@@ -77,7 +77,9 @@ ct -v
 
 By default this installs `ct` to `~/.local/bin` and the built-in layer to
 `~/.local/share/ct/lib/core`. The command above installs the latest `main`; to pin a version, use
-`sh -s -- --version <tag>`.
+`sh -s -- --version <tag>`. The source tree (including `examples/` and `tutorial`) is kept at
+`~/.local/share/ct/src/<ref>/` with a `.ct-install-manifest` (ref / verified tarball sha256 / UTC
+install date); `--no-src` or `CT_NO_SRC=1` skips it and `CT_SRC_DIR` redirects the target root.
 
 The first program, `hello.ct`:
 

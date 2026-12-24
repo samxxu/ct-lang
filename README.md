@@ -70,7 +70,9 @@ ct -v
 ```
 
 默认装到 `~/.local/bin/ct`，内置层在 `~/.local/share/ct/lib/core`；上面的命令装 `main` 最新代码，
-要固定版本时改用 `sh -s -- --version <tag>`。
+要固定版本时改用 `sh -s -- --version <tag>`。源码树（含 `examples/` 与 `tutorial`）保留在
+`~/.local/share/ct/src/<ref>/` 并附 `.ct-install-manifest`（ref / 验签 tarball sha256 / 安装日期 UTC）；
+`--no-src` 或 `CT_NO_SRC=1` 跳过，`CT_SRC_DIR` 重定向目标根。
 
 第一个程序 `hello.ct`：
 
