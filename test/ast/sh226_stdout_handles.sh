@@ -10,6 +10,10 @@ root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/sh226stdout.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 export CT_CORE_DIR="$root/lib/core"
+# The harness wrapper allows temp fixtures by default (CT_HARNESS_TEMP_ALLOW);
+# pin strict here so the probe always exercises the strict C boundary, in the
+# gate and outside it alike.
+export CT_C_BOUNDARY=strict
 pass=0; fail=0
 ok()  { pass=$((pass+1)); echo "ok   $1"; }
 bad() { fail=$((fail+1)); echo "FAIL sh226: $1" >&2; }

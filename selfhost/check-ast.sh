@@ -1480,6 +1480,14 @@ else
     bad "SH-225 C8 conversion" "$(cat "$work/sh225c8.out" "$work/sh225c8.err" | tail -n 12)"
 fi
 
+# SH-226: the standard-stream handles are callable under the strict C boundary
+# (language-spec §4.82), and an undeclared C function is still refused.
+if bash test/ast/sh226_stdout_handles.sh "$work/ct-ast" >"$work/sh226.out" 2>"$work/sh226.err"; then
+    ok "SH-226 standard-stream handles under the strict C boundary"
+else
+    bad "SH-226 strict stream handles" "$(cat "$work/sh226.out" "$work/sh226.err" | tail -n 12)"
+fi
+
 # LANG-35 / C16: the three core string types share one variadic print path.
 # S1 pins the `ct_str_emit` kernel (single vfprintf, format view, newline);
 # S2/S3 pin the three variadic methods, their byte-identical matrix, `%`

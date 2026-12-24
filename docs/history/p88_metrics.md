@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1847 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49119 emitted_after=193165 io_cap=4096
+     emitted_before=49119 emitted_after=193166 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1674,3 +1674,7 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `ct_Ps*Hooks` 的 C 函数指针，保持 `callback`）。发射 C **166913 → 169011**
   （+2098：companion 的静态方法原型/定义与 `#line` 单元尾部）；`Emitter.h.ct`
   1741 不变。用户语料与诊断逐字不变，自举两轮/seed 两轮不变，切片清单仍为 76。
+
+- **SH-226（strict C 边界放行 ct_str_stdout/ct_str_stderr）后的 live 校准**：`pp_builtin_io`
+  直调例外名单 19→21。发射 C **193165 → 193166**（+1：名单新行）；`Emitter.h.ct`
+  1847 不变。用户语料/seed 两轮不变，切片清单仍为 76。

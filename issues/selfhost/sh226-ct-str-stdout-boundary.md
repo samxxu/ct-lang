@@ -88,3 +88,43 @@ ok   an undeclared C function is still refused
 sh226_stdout_handles: 1 passed, 1 failed
 exit=1
 ```
+
+## 处置（DEV，2026-12-24）
+
+`fixed` 主张：规范 §4.82 已定契约（`ct_str_stdout()` / `ct_str_stderr()` strict 下可用、
+无需 include），缺陷在实现：`PsUtilNs::pp_builtin_io` 的 strict 直调例外名单缺这两个句柄。
+修复 = 把 `"ct_str_stdout"`、`"ct_str_stderr"` 加入该名单（19→21 项），不放宽任何其他边界：
+未声明 C 函数（负例 `ct_fake_stream()`）仍被拒，`#include`/`#ct-raw`/裸原型等 strict 规则不动。
+
+改动（实现提交：本提交）：
+
+- `selfhost/ct-ast/grammar/ParseSupport.h.ct`：`pp_builtin_io` 名单 19→21 + 注释引 §4.82/SH-226。
+- `bootstrap/ct-ast/ParseSupport.c` + `bootstrap/MANIFEST.sha256`：`gen-seed.sh` 重签。
+- `selfhost/check-ast.sh`：gate 8 硬链 `test/ast/sh226_stdout_handles.sh`（正例 + 负例）。
+
+验收：
+
+```console
+$ sh test/ast/sh226_stdout_handles.sh .temp/sh229/ct-new2
+ok   ct_str_stdout()/ct_str_stderr() compile and run under the strict boundary
+ok   an undeclared C function is still refused
+sh226_stdout_handles: 2 passed, 0 failed
+```
+
+- A1（最小复现 `ct build` rc=0、输出 `x 1`）：满足（正例夹具即最小复现的扩展，strict 默认下编译运行）。
+- A2（lang32_r2 / lang32_t 严格默认下红→绿）：满足（Checker 独立起严格默认环境复跑：
+  lang32_r2 `OK (20 checks)`、lang32_t `OK (23 checks)`，基线编译器同两夹具红）。
+  `lang35_print` 脚本第 22 行自带 `export CT_C_BOUNDARY=allow`，基线本来即绿——不由它
+  证明收敛；strict 默认下 `ct_str_stdout()/ct_str_stderr()` 的红→绿由
+  `sh226_stdout_handles.sh` 夹具证明。修复区间未改任何既有夹具/allow 表。
+- A3（负例）：未声明函数仍拒（见上）；另 `check-ast` 既有 strict 负例不回归。
+- 种子：`bash selfhost/check-seed.sh` → `check-seed: OK (128 .c + 130 .h, two rebuild rounds byte-identical, hand-edit negative red)`。
+- 指标随批：`p88` 9 passed（emitted C 193165 → 193166，`docs/history/p88_metrics.md` 已校准）；
+  `lang73_census` 刷新（ParseSupport.h.ct 2449 → 2452 行）；`g0/g1/g6/g8`、check-docs、
+  dogfood_metrics 全 OK；`bash selfhost/check-all.sh` 结果见下条。
+- Checker（`checker-sh226`，D-60②）：**绿**（A1/A3 满足、A2 实质满足；独立重跑
+  check-seed / g0/g1/g6/g8 / check-docs / p88 / census 全绿；负例 `ct_fake_stream()` 仍拒）。
+- `bash selfhost/check-all.sh` 首跑：gate 8 报 `FAIL SH-226 strict stream handles`——负例在
+  harness 的 temp-allow 包装下没有走 strict（正例 ok）；夹具已 `export CT_C_BOUNDARY=strict`
+  钉死（属夹具环境问题，非实现问题）。
+- 重跑：`check-all: OK (16 hard gates green)`；gate 8 `ok SH-226 standard-stream handles under the strict C boundary`。

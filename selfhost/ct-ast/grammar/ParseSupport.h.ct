@@ -497,15 +497,18 @@ impl PsUtilNs {
        here because the parser cannot import the build or emit layer. */
     pub static int pp_builtin_io(const char *name)
     {
-        static const char *const names[19] = {
+        /* SH-226 / §4.82: the standard-stream handles ct_str_stdout() and
+           ct_str_stderr() are callable from a strict unit without an include. */
+        static const char *const names[21] = {
             "printf", "fprintf", "sprintf", "snprintf",
             "scanf", "fscanf", "sscanf",
             "puts", "putchar", "fputs", "fputc", "fflush", "perror",
-            "wprintf", "fwprintf", "swprintf", "wscanf", "fwscanf", "swscanf"
+            "wprintf", "fwprintf", "swprintf", "wscanf", "fwscanf", "swscanf",
+            "ct_str_stdout", "ct_str_stderr"
         };
         int i;
 
-        for (i = 0; i < 19; i++)
+        for (i = 0; i < 21; i++)
             if (strcmp(names[i], name) == 0) return 1;
         return 0;
     }
