@@ -61,3 +61,21 @@ SH-225（`v1.9.0` 已发版）转换成员全通：`CharStr::as_str` / `to_strin
 [SH-225](sh225-string-conversion-symmetry.md)（转换通道，已发版）·
 [SH-194](sh194-libc-ratchet-gate.md)（棘轮体系先例）· [LANG-74](../lang/lang-74-methods-impl-split.md)
 （`methods` 分层——CharStr 成员归宿配套）
+
+## 红证（DEV，2026-12-24）
+
+门禁未落地时新增接线负例 `test/gates/sh227_charstr_ratchet_wiring.sh`（与 SH-194 同形：
+check.sh 入口存在、check-all 有 13h 编号 banner、不 `|| true`、run_gate 保持 11、删掉接线
+后的副本必须判红、脚本自测通过）。
+
+`baseline: 51348c886`：
+
+```console
+$ bash test/gates/sh227_charstr_ratchet_wiring.sh
+FAIL sh227w: check-all.sh does not invoke 'tools/check.sh charstr-ratchet' (the gate runs nowhere)
+FAIL sh227w: the ratchet has no numbered 13h banner in check-all.sh
+FAIL sh227w: tools/check.sh has no charstr_ratchet function
+FAIL sh227w: tools/gates/charstr_ratchet_check.py is missing or its self-test fails
+sh227_charstr_ratchet_wiring: 5 failure(s)
+exit=1
+```
