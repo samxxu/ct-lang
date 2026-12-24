@@ -79,3 +79,54 @@ FAIL sh227w: tools/gates/charstr_ratchet_check.py is missing or its self-test fa
 sh227_charstr_ratchet_wiring: 5 failure(s)
 exit=1
 ```
+
+## 处置（DEV，2026-12-24）
+
+本次落地 **A1（棘轮门禁）+ A4（check.sh 与 CI 口径）+ A5（文档面）**；A2（白名单唯一性）与
+A3（各 D 域归零）属迁移终态，由棘轮基线只降不升逐域推进（不宣称完成）。
+
+**门禁（A1/A4）**
+
+- 新脚本 `tools/gates/charstr_ratchet_check.py`：Mode 3——先剥注释/字符串/字符字面量，再数
+  `\bchar\s*\*`；扫描 `selfhost/ct-ast/**/*.ct` + `lib/core/**/*.ct`。
+- 白名单唯一：`lib/core/CharStr.m.ct`（承载 `map trait CharStr for type char *` 绑定声明；
+  报告单列、不计入棘轮）；其余全部入基线。
+- 基线 `tools/gates/charstr-ratchet-baseline.tsv`：139 个非白名单单元、char `*`=**6862**；
+  加白名单 `lib/core/CharStr.m.ct`（24）共 140 units / 6886（`--write-baseline` 生成）。
+  只降不升：任一文件高于 pin、或新单元带 `char *` 即红（拦在 `check()`）；
+  `--write-baseline` 沿用 SH-194 语义——拒绝抬高既有 pin 行，允许新单元 onboarding 建行
+  （新债仍由 `check()` 拦）；`--selftest` 注入负例（注释/字面量不计数；抬高红；新单元红；
+  白名单豁免；写基线拒抬高）。
+- 接线：`tools/check.sh charstr-ratchet`（与 `libc-ratchet` 同族，不新增门禁号）；
+  `selfhost/check-all.sh` 新增 13h 块（不入 `run_gate` 计数，保持 11）；
+  `test/gates/sh227_charstr_ratchet_wiring.sh`（删接线必红）加入 wiring negatives 循环。
+- A4：`check.sh` 入口唯一；CI 的 ubuntu-gcc / macos-clang 都跑 `check-all`，口径一致。
+
+**文档（A5）**
+
+- `docs/language-spec.md` §4.78：三类型分工表（SH-225 C7 已落）之后新增
+  「`char *` 禁用口径（SH-227，D-66）」段（禁用口径 + 唯一合法落点 + 棘轮）；`docs/language-spec.en.md` 镜像同步。
+- `README.md` / `README.en.md`：新增「字符串写法（最佳实践，SH-225 / SH-227）」段——
+  三类型分工、`as_`/`to_` 约定、参数位隐式转换、`char *` 禁用与 C 边界直传 `CharStr`。
+
+验证：
+
+```console
+$ bash tools/check.sh charstr-ratchet
+charstr-ratchet: OK (140 units, Mode 3; char *=6886, whitelist lib/core/CharStr.m.ct=24)
+$ bash test/gates/sh227_charstr_ratchet_wiring.sh
+sh227_charstr_ratchet_wiring: OK
+$ python3 test/docs/check-docs.py
+check-docs: OK (...)
+```
+
+- 红→绿：`test/gates/sh227_charstr_ratchet_wiring.sh`（baseline `51348c886` 5 failure →
+  当前 OK）。
+- 未宣称完成：A2（`char *` 拼写仅剩白名单）与 A3（SH-195 各 D 域归零）待迁移把基线收到 0。
+
+**Checker（`checker-sh227`）结论**：A1/A4/A5 **满足**；**A2 不满足**（现状非白名单 122 单元 /
+6862 处；A2 的 grep 断言是迁移终态，且当前白名单是整文件 `CharStr.m.ct` 豁免而非仅声明行）；
+**A3 无法判定**（SH-195 仍 open，D 域未收口）。因此本卡**保持 open**——本次放行范围仅
+A1/A4/A5 门禁与文档交付，A2/A3 由棘轮基线只降不升追踪，待 SH-195 各域收口后由 REV 复核。
+（该轮同时已订正：基线计数口径 139/6862/24 vs 140/6886；`--write-baseline` 的 onboarding 语义；
+check-all 13f 注释与 banner 文案补 SH-227。）

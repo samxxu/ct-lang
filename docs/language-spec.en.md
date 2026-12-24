@@ -5343,6 +5343,15 @@ capacity is insufficient). Prefer `Str` parameters; the owning direction
 direction (`String`/`CharStr` -> `Str`) is inserted by the type layer; returns,
 assignments and storage positions do not convert implicitly.
 
+**`char *` ban (SH-227, D-66).** The Ct source face (the `.ct` files under
+`selfhost/ct-ast` and `lib/core`) keeps no bare `char *` spelling: signatures, fields and
+locals prefer `Str` (borrowed view, interface/passing), then `CharStr` (C interop exit),
+then `String` (owned storage); C API call sites pass `CharStr` directly (same representation
+as `char *`, zero cost at lowering; the C ABI obligation sits only in the generated C).
+The one legal `char *` spelling in the tree is the `map trait CharStr for type char *`
+binding declaration in `lib/core/CharStr.m.ct`; the existing stock is pinned by the
+only-down ratchet `tools/check.sh charstr-ratchet`.
+
 **IDE.** `print` / `println` / `printf` are ordinary method names, not keywords; editors
 need no new scope and keep highlighting "identifier + `.` + method"
 ([editors/README.md（中文）](../editors/README.md)).

@@ -165,6 +165,14 @@ libc_ratchet() {
     python3 "$root/tools/gates/libc_ratchet_check.py" "$root"
 }
 
+# SH-227: Ct-source `char *` spelling ratchet (Mode 3). Same family as
+# libc-ratchet: it rides under g1's "no new free-function debt" family.
+charstr_ratchet() {
+    python3 "$root/tools/gates/charstr_ratchet_check.py" --selftest >/dev/null || {
+        fail "charstr ratchet selftest"; return 1; }
+    python3 "$root/tools/gates/charstr_ratchet_check.py" "$root"
+}
+
 battle_selftest() { bash "$root/test/battle/run.sh"; }
 
 case "${1:-}" in
@@ -178,7 +186,8 @@ case "${1:-}" in
   g8) g8 ;;
   g9) g9 ;;
   libc-ratchet) libc_ratchet ;;
+  charstr-ratchet) charstr_ratchet ;;
   lint) python3 "$root/tools/migrate_lint.py" --selftest && python3 "$root/tools/migrate_lint.py" ;;
   battle-selftest) battle_selftest ;;
-  *) echo "usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | lint | battle-selftest" >&2; exit 2 ;;
+  *) echo "usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | libc-ratchet | charstr-ratchet | lint | battle-selftest" >&2; exit 2 ;;
 esac

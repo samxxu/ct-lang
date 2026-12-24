@@ -139,6 +139,15 @@ ADTs) [67_adt_patterns](examples/67_adt_patterns)–[69_generic_adt](examples/69
 signature sugar [66_functor](examples/66_functor), UTF-16 [72_u16_strings](examples/72_u16_strings),
 and `print` / `println` [48_string_steps](examples/48_string_steps).
 
+**String conventions (best practice, SH-225 / SH-227).** `Str` is the borrowed view (prefer
+it for interfaces and parameters), `String` owns storage, `CharStr` is the C interop exit;
+`as_` names a borrowed view, `to_` a new copy, and the C exit is `to_char_str(buf, cap)`.
+At argument position `String`/`CharStr` -> `Str` inserts a view conversion; the owning
+direction is always explicit. The Ct source face keeps no bare `char *`: C API call sites
+pass `CharStr` directly (same representation); the one legal spelling is the
+`map trait CharStr for type char *` binding declaration in `lib/core/CharStr.m.ct`; see
+[language spec §4.78](docs/language-spec.en.md#478-string-exits-print--println-data-channel-printf-format-channel-v13).
+
 ## 4. Showcase
 
 §4.1–§4.3 are single-file programs that `ct build` directly and that have expected output; §4.4 is

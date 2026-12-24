@@ -130,6 +130,13 @@ v1.2 的新增特性都能在 [examples/README](examples/README.md) 找到完整
 函子签名糖 [66_functor](examples/66_functor)、UTF-16 [72_u16_strings](examples/72_u16_strings)、
 `print` / `println` [48_string_steps](examples/48_string_steps)。
 
+**字符串写法（最佳实践，SH-225 / SH-227）。** `Str` 是借用视图（接口/传递首选）、`String`
+是拥有存储、`CharStr` 是 C 互操作出口；命名 `as_` 借视图、`to_` 新拷贝，C 出口用
+`to_char_str(buf, cap)`。参数位 `String`/`CharStr` → `Str` 自动插视图转换，拥有方向必须显式。
+Ct 源码面不写裸 `char *`：C API 调用点直接传 `CharStr`（同一表示），唯一合法落点是
+`lib/core/CharStr.m.ct` 的 `map trait CharStr for type char *` 绑定声明；详见
+[语言规范 §4.78](docs/language-spec.md#478-字符串出口print--println-数据通道charstrprintf-c-互操作)。
+
 ## 4. 样例展示
 
 4.1–4.3 是单文件程序，可直接 `ct build` 并有期望输出；4.4 是多单元工程，同样可直接构建。
