@@ -805,3 +805,13 @@
   `limits_sync` 52 caps / 114 mirrors / 0 drift（删掉 TGraph 的死 `NODE_LIMIT` 镜像——`tg_reserve` 是它唯一使用者）
 - `bash selfhost/check-all.sh` → **OK（17 hard gates green）**（本片改动重签 seed 后全量）
 - 剩余 D2：**94 处**（38 文件）；下一刀可切 `emit/EmitWriters`（7）或 `grammar/StmtMatch`（6）
+
+### D2 切片②·source `LineIndex` + lex `tok_cstr` 缓冲 → `Vec<T>`（红证）
+
+- 红证（T-7）：`baseline: a33737a27`，夹具 `test/gates/d2_sourcelex_realloc.sh`
+  - 命令：`sh test/gates/d2_sourcelex_realloc.sh`
+  - 原始输出：`FAIL d2_sourcelex_realloc: source realloc=4 (expected <= 3), lex realloc=2 (expected 0)`
+  - 退出码：1
+- 范围：`source/LineIndex.type.ct` 的 `starts` → `Vec<int>`；`lex/Lexer.type.ct` 与
+  `lex/TokenStream.type.ct` 的 `tok_cstr` 暂存缓冲 `cbuf` → `Vec<char>`；判据：source ≤ 3
+  （`Sh.h.ct` 三个可变参格式化器留下）、lex = 0。
