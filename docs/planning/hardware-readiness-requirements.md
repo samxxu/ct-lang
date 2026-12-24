@@ -114,7 +114,7 @@
 | --- | --- | --- |
 | RP2040 Pico | Cortex-M0+ | **H0 pilot 主板**（Pico SDK + UF2）——✅ 连通性已验证（2026-12-16：BOOTSEL v3.0，`RPI-RP2` 卷挂载，数据线确认；本机 `arm-none-eabi-gcc 16.2.0` + `cmake` 就绪，缺 pico-sdk clone，P0 带起前补）；P0 窗 **12-26～12-31**（master-schedule §5.1），届时 USER 配合按 BOOTSEL 烧录 |
 | ESP32 | Xtensa LX6 | ✅ **连通性 + Ct 可行性双通过**（连通性 2026-12-19 D-53：CH340 `/dev/cu.usbserial-2140`，esptool v5.7 全通，ESP32-D0WD-V3 rev v3.1 双核，MAC `f4:65:0b:d6:3b:9c`；可行性 2026-12-19 D-54：Ct→emit-c→xtensa-esp-elf-gcc→全 IRAM→esptool 全链路板上运行，USER 确认节奏，[实测记录](../reviews/2026-12-19-ct-esp32-feasibility.md)）。**修正旧结论**：`--emit-c` 产物是平台无关 C，原「目标为 ARM Thumb、Xtensa 未覆盖」不再成立；Xtensa 工具链无 brew 包，来源 = crosstool-NG releases。pilot 支持面立卡 **REQ-HW-027**（窗 12-26～12-31）；LA 验证伙伴用途可用（USER 提出即做） |
-| （缺）STM32F4 | Cortex-M4F | 未购——TEST-22 T22-H 触发板；可选补购 Discovery（¥100～150） |
+| STM32F401CCU6（WeAct） | Cortex-M4F | **在库**（2026-12-19 前购入；板载 USB 缺陷实锤 12-19 D-53 对照实验）——TEST-22 T22-H 触发板；**ST-Link V2 克隆到货（2026-12-24）：固件 V2J48S35、SWD 全链路验证通过（chipid 0x423 / 256K flash + 64K SRAM / flash 读出有效向量表），T22-H 解冻（D-71，真板窗 12-25～12-31）**；NRST 线建议补接 |
 
 > **QEMU 冒烟（2026-11-17，[TEST-20](../../issues/testing/test20-baremetal-qemu-smoke.md)）**：
 > `test/baremetal-qemu/` 已能在 QEMU 的 `lm3s6965evb`（Cortex-M3）上启动 `--freestanding` 产物，
