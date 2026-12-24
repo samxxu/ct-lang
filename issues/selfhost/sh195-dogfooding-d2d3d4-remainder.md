@@ -746,3 +746,14 @@
 - seed 重签；`check-seed` 两轮逐字节；`p88_metrics` 9/0（`emitted_after` 193162 → 193165）
 - `dogfood_metrics --check` OK、`limits_sync` 52 caps / 115 mirrors / 0 drift
 - 剩余 D3：`snprintf` 17 处（grammar 7 / build 5 / pkg 3 / lir 2）
+
+### D3 切片⑫·收口：余下 17 处追加式格式化（红证）
+
+- 红证（T-7）：`baseline: 7f4cdce29`，夹具 `test/gates/d3_snprintf_zero.sh`
+  - 命令：`sh test/gates/d3_snprintf_zero.sh`
+  - 原始输出：`FAIL d3_snprintf_zero: snprintf not zero: build=5 grammar=7 lir=2 pkg=3`
+  - 退出码：1
+- 范围：`grammar/Parser` 的 `parse_pat_arg` 追加（7）、`build/Module` 的 `ih` 累积
+  （3）、`build/Cache` 键（2）、`pkg/Pkg.h` 行（1）、`PkgInstall` 锁行/out 行（2）、
+  `lir/LowerTypes` 的 vptr 项（2）共 17 处改 `ct_scratch_fmt` + `TextNs::copy_into`；
+  判据：16 域 `snprintf` 全 0（D3 验收）。
