@@ -60,3 +60,38 @@ confirmed-by: 红证核实（2026-12-24，两次独立 CI 复现，D-63④ 红�
 但 ubuntu-gcc 红按 D-63① 不计收口）·
 [source_audit_gate](../../tools/gates/source_audit_gate.py)（S5 消费方）·
 [ct_audit_all.py](../../tools/ct_audit_all.py)（崩溃路径包装器）
+
+## 根因与红证（2026-12-24，确定性复现）
+
+**根因**：`EmitHeaderNs::emit_nodes_for_unit`（`selfhost/ct-ast/emit/EmitHeader.type.ct:141`）
+写 model 时走 `em->env.out`，而该指针仍是刚被 `fclose()` 的最后一个 header/unit 流
+（`ShellWriter.type.ct:288` / `Emitter.h.ct:1386`）；`write_model` 自己的 model 流只放在
+局部 `f`。UAF 是否崩、是否损坏堆、还是静默丢掉整个 `nodes[]`，取决于 model 的 `fopen()`
+是否恰好复用了刚释放的 FILE 块——这正是 CI 间歇性（rc=-6/rc=-11）、跨编译器、缓存
+命中/未命中差异的来源。`--emit-model-all -`（model 流为静态 stdout，不经 malloc）下
+必然失败：`nodes[]` 为空（macOS）或 SIGSEGV（Linux/qemu）。
+
+**独立证据**：
+
+- valgrind memcheck（gcc:12 容器、seed 构建、`ct build --emit-c -o out --emit-model-all`
+  全树）：`Invalid read/write of size ... Address ... inside a block ... free'd at
+  fclose (ShellWriter.type.ct:668) ... alloc'd at fdopen (ScratchNs::product_open)`；
+  写入栈 `emit_nodes_for_unit`（EmitHeader.type.ct:701/720）← `write_model`。
+- 审计缓存对比：正常路径下 `nodes[]` ~73,690 条（malloc 复用碰巧命中），
+  UBSan 构建 / `-` 输出下 0 条。
+- run 51536682846 的 ubuntu-clang-smoke 同样 `rc=-11`：**不是 GCC-only**。
+
+**红证**：`baseline: e032f4417`（旧 seed 构建 `ct`: `sh selfhost/seed-ct.sh build .temp/sh229/ct-old`）
+
+```console
+$ sh test/audit/sh229_model_nodes.sh .temp/sh229/ct-old
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+AssertionError: nodes[] is empty
+FAIL sh229_model_nodes: the model's nodes[] are missing (SH-229)
+sh229_model_nodes: 0 passed, 1 failed
+exit=1
+```
+
+（Linux/qemu gcc:12 容器同一命令 `--emit-model-all -`：`rc=139`
+`qemu: uncaught target signal 11 (Segmentation fault)`，与 CI 的 `rc=-11` 同签名。）
