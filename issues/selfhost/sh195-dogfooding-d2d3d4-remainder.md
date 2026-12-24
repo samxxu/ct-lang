@@ -836,3 +836,13 @@
   钉死该行）；`sh test/ast/p86_docs.sh <ct>` → 23 passed, 0 failed
 - `bash selfhost/check-all.sh` → **OK（17 hard gates green）**
 - 剩余 D2：**91 处**（38 文件）
+
+### D2 切片③·emit 三张 layout 状态表 → `Vec<int>`（红证）
+
+- 红证（T-7）：`baseline: 5c1ba9c16`，夹具 `test/gates/d2_emit_realloc.sh`
+  - 命令：`sh test/gates/d2_emit_realloc.sh`
+  - 原始输出：`FAIL d2_emit_realloc: emit realloc=13 (expected <= 10)`
+  - 退出码：1
+- 范围：`emit/DeclWriter.type.ct` 的 `adt_layout_state` / `inst_layout_state` 与
+  `emit/EmitterCore.type.ct` 的 `EmitHoistScratch.shell_emit_state` → `Vec<int>`；判据：emit 域
+  clean `realloc(` ≤ 10（EmitWriters 7 + EntryWriter 3 留待后续切片）。
