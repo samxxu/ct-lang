@@ -151,7 +151,7 @@
 - SH-195 狗粮化 D2/D3/D4 剩余：S7 后队列（2027-07-06 起与 LANG-62 并列定序）；SH-194 棘轮先行冻结存量（[D-095](../decisions/D-095.md)）；
 - SH-207（types.tsv 重分类，P1，LANG-73 Q3 硬前置）与 SH-209（架构卫生 backlog）：S7 后队列（[2026-12-14 评审](../reviews/2026-12-14-selfhost-dogfooding-review.md) §4，USER 批）；
 - TEST-35 `?` owning payload：待 REQ 立项（立项后并入 MEM-OWN M2）；
-- TEST-22 真板 T22-H：~~解冻~~ ~~回冻结~~（2026-12-19 D-52 冻结）**→ 解冻（2026-12-24 D-71，USER 提出）**：ST-Link V2 到货且 SWD 全链路验证通过（chipid `0x423` / 256K flash + 64K SRAM / flash 读出有效向量表），T22-H 转 **open**，真板窗 **12-25～12-31**，**DEV 队列首位（SH-195 收口后立即执行，先于审计小卡批与 SH-209）**；执行方案与验收 A1～A5 见 [test22 卡](../../issues/testing/test22-dma-real-transfer-hardware-gated.md)；D-51 原则继续适用（一次性，不接 CI）；ESP32 **Ct 可行性已闭环并立卡 pilot**（12-19 D-53 连通性 + D-54 可行性实测 + REQ-HW-027，窗 12-26～12-31，[esp32-pilot 卡](../../issues/testing/esp32-pilot.md)；LA 验证伙伴用途可用，USER 提出即做）；STM32F401 USB 硬件缺陷实锤（12-19 对照实验），SWD 通道已补齐；
+- TEST-22 真板 T22-H：~~解冻~~ ~~回冻结~~（2026-12-19 D-52 冻结）~~解冻（2026-12-24 D-71）~~ **→ 收口 verified（2026-12-25 D-74）**：接线取证三次上板红→绿，发现并修复轮询→DMA 交接丢字节竞态（uart_puts 补 TC 等待；Renode 不暴露——真板价值兑现），终态 **32/32 逐字节 MATCH**；A1～A5 全绿，D-51 封存不再烧板，硬件线余量清零；执行记录与证据见 [test22 卡](../../issues/testing/test22-dma-real-transfer-hardware-gated.md) 收口节；ESP32 **Ct 可行性已闭环并立卡 pilot**（12-19 D-53 连通性 + D-54 可行性实测 + REQ-HW-027，窗 12-26～12-31，[esp32-pilot 卡](../../issues/testing/esp32-pilot.md)；LA 验证伙伴用途可用，USER 提出即做）；STM32F401 USB 硬件缺陷实锤（12-19 对照实验），SWD 通道已补齐；
 - REQ-CAP-CONV-1：provisional 2027-07-06（S7 收口 ~06-26 后；C0 去重复核 02-20 前；原 04-20 与 S2–S7 撞车已撤销）；
 - MEM-OWN M2：**01-01～12（默认生效，前移）**；M3–M6：M0 签收时定 / 2.0；
 - CQ-1：并入 BOOT-C B3；

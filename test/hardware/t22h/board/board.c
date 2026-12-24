@@ -46,6 +46,10 @@ void uart_puts(const char *s)
 {
     usart2_init();
     while (*s) uart_putc(*s++);
+    /* Wait for TC (bit 6), not just TXE: returning while the last byte still
+       sits in DR lets the caller switch the DR writer (DMA) and overwrite it.
+       The 12-25 real-board run lost exactly this byte ("pre\n" -> "pre"). */
+    while ((USART_SR & (1u << 6)) == 0) { }
 }
 
 void systick_start(u32 reload)

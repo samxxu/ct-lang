@@ -114,8 +114,10 @@ fi
 wait "$cap" || { echo "FAIL t22h: the LA capture failed" >&2; tail -3 "$work/la.log" >&2; exit 1; }
 
 # 3. Decode the UART frame on the wired LA channel and compare byte for byte.
-sigrok-cli -i "$work/la.sr" -P "uart:rx=$la_channel:baudrate=115200" \
-    -A uart=rx-data >"$work/uart.txt" 2>"$work/decode.log" || {
+#    Channel binding uses '=' (sigrok pd channel option); the wire carries the
+#    MCU's TX, so bind the decoder's tx channel.
+sigrok-cli -i "$work/la.sr" -P "uart:tx=$la_channel:baudrate=115200" \
+    -A uart=tx-data >"$work/uart.txt" 2>"$work/decode.log" || {
     echo "FAIL t22h: UART decode failed" >&2; tail -3 "$work/decode.log" >&2; exit 1; }
 python3 - "$work/uart.txt" "$work/uart.bin" <<'PY'
 import re, sys
@@ -123,9 +125,9 @@ src, dst = sys.argv[1], sys.argv[2]
 out = bytearray()
 for line in open(src, encoding="utf-8", errors="replace"):
     line = line.rstrip("\n")
-    if "rx-data" not in line:
-        continue
-    m = re.search(r"rx-data:\s*([0-9a-fA-F]{2})\b", line)
+    # sigrok 0.5.2 annotates as "uart-1: XX" (class name omitted with -A);
+    # match the trailing hex byte instead of a class prefix.
+    m = re.search(r":\s*([0-9a-fA-F]{2})\s*$", line)
     if m:
         out.append(int(m.group(1), 16))
 open(dst, "wb").write(bytes(out))

@@ -5,9 +5,9 @@
 | 模块 | test（v0-PH-67-R4） |
 | 类型 | 测试缺口：只验了寄存器面 |
 | 严重度 | Medium |
-| 状态 | open |
-| 窗口 | **真板窗 12-25～12-31（2026-12-24 D-71 解冻，DEV 队列首位）**；T22-S 已于 v1.3.5（2026-12-07）收口（Renode 软件模拟） |
-| 处置证据 | **T22-S 通过（Renode 软件模拟，2026-12-07，见文末）；T22-H 回冻结（2026-12-19，USER 指令，D-52）→ 解冻（2026-12-24，D-71：ST-Link V2 到货 + SWD 全链路验证，见下）** |
+| 状态 | verified |
+| 窗口 | **真板窗 12-25～12-31，2026-12-25 收口（D-74）**；T22-S 已于 v1.3.5（2026-12-07）收口（Renode 软件模拟） |
+| 处置证据 | **T22-S 通过（Renode 软件模拟，2026-12-07，见文末）；T22-H 回冻结（2026-12-19，USER 指令，D-52）→ 解冻（2026-12-24，D-71）→ **收口 verified（2026-12-25，D-74：32/32 逐字节 MATCH，见文末收口节）**** |
 
 ## T22-H 解冻与回冻（2026-12-19）
 
@@ -31,7 +31,8 @@
 1. 现场取证：erase 前 dump 全 256 KiB 旧固件存档（`.temp/t22h/flash-dump.bin`）
 2. 新夹具 `test/hardware/t22h/`：**F401CCU6 时钟初始化**（WeAct 板载 HSE 25 MHz，
    与 Renode F4Discovery 8 MHz 假设不同——RCC/PLL/USART 波特率须按 25 MHz 显式配，
-   这是 12-19 真板失败的嫌疑面之一）；DMA1 Stream6 **CHSEL=6**（Renode 缺口，本卡补上）
+   这是 12-19 真板失败的嫌疑面之一）；DMA1 Stream6 **CHSEL=4**（Renode 缺口，本卡补上；
+   勘误：D-71 文案"CHSEL=6"系笔误，RM0368 实为 Stream6→Channel 4，寄存器回读确认）
    → USART2_TX（PA2）；`dma_start_tx()` 置 EN 发 `pre\nDMA\npost\n`（对齐 T22-S 口径）
 3. 对端观测：PA2 → LA（fx2lafw + sigrok-cli，D-53② 验证伙伴仪器）捕获线上 UART 字节，
    `cmp` 逐字节比对 expected
@@ -44,7 +45,7 @@
 - A1：erase→烧录→运行全程经 SWD（日志）
 - A2：LA 捕获 USART2 线上字节 == expected（逐字节 cmp）
 - A3：TCIF 置位计数 + 错误路径触发记录
-- A4：CHSEL=6 通道复用证据（Renode 无法证明的那层）
+- A4：CHSEL=4 通道复用证据（Renode 无法证明的那层）
 - A5：证据入本卡 → 状态 open→verified 一次性完成
 
 | 承诺出处 | [v0-PH-67 卡](../../docs/phases/v0-PH-67/card.md) R4 / E67-4 |
@@ -249,3 +250,22 @@ STM32F4 原样口径。
   期望 `expected.out` = `pre\nDMA\npost\nTCIF=1\nTEIF=1\ndone\n`。
 
 状态维持 **open**：A2 待 PA2→LA 接线取证，A5 翻账待 A2 完成后一次性做。
+
+## 收口（2026-12-25，D-74，USER 裁定"修完再收"）
+
+**A2 完成（接线后三次上板，红→绿）**：
+
+- R1/R2（修复前）：LA D0→A2 接线后解码 **31/32**——两轮**确定性**丢失 `pre\n` 的
+  第 4 字节 `\n`，线上流水 `preDMA\npost\nTCIF=1\nTEIF=1\ndone\n`
+- 定性：固件竞态——`uart_putc` 只等 TXE 即返回，`dma_start_tx` 置 EN 时 `\n` 仍在
+  USART_DR，被 DMA 首字节 `D` 覆盖。Renode 时序模型不暴露此竞态（T22-S 绿、真板红
+  两轮复现）——正是 D-51 保留真板一次性证据的兑现
+- 修复（USER 指令"修完再收"）：`board.c` `uart_puts` 尾部补 TC（bit6）等待；
+  同批修 run.sh 证据链两处：sigrok 通道绑定 `uart:rx=`→`uart:tx=`（绑定落空解不出字节），
+  注释行过滤按 sigrok 0.5.2 实际格式 `uart-1: XX` 改为行尾 hex 匹配（原 `tx-data` 前缀过滤全丢）
+- R3（修复后）：**32/32 逐字节 MATCH**——`pre\nDMA\npost\nTCIF=1\nTEIF=1\ndone\n`
+  与 `expected.out` 完全一致；产物 `.temp/t22h/{la.sr,uart.txt,uart.bin,flash-dump.bin,fw.bin}`
+
+**结论**：DMA→USART2 真板实传**可行**（CHSEL=4 寄存器回读实证）；A1～A5 全绿；
+run.sh 端到端解码与手动验证同路径。**D-51 封存：真板证据会话结束，不再烧板**；
+夹具与产物留存，不接 CI（一次性）。硬件线余量清零（仅 A7 ISR 延迟项挂 USER 触发）。
