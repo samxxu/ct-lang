@@ -2589,7 +2589,7 @@ static __attribute__((unused)) int ct_build_ModuleLayout_build_ModuleLayoutOps_c
     }
     ih[0] = 0;
     for (k = 0; k < (size_t)(mm->program.unit_table.units[u].ndep); k++)     {
-        w = snprintf((ih + n), (ihcap - n), "%s%s;", (mm->program.unit_table.units[u].dep + (k * MAX_TEXT)), (mm->program.unit_table.units[mm->program.unit_table.units[u].depu[k]].is_map ? ".m" : ".h"));
+        w = ct_source_TextNs_copy_into((ih + n), (int)((ihcap - n)), ct_source_ct_scratch_fmt("%s%s;", (mm->program.unit_table.units[u].dep + (k * MAX_TEXT)), (mm->program.unit_table.units[mm->program.unit_table.units[u].depu[k]].is_map ? ".m" : ".h")));
         if (((w < 0) || ((size_t)(w) >= (ihcap - n))))         {
             free(ih);
             return (-1);
@@ -2599,7 +2599,7 @@ static __attribute__((unused)) int ct_build_ModuleLayout_build_ModuleLayoutOps_c
     if ((mm->program.unit_table.units[u].is_map && mm->program.unit_table.units[u].has_shim))     {
         struct stat st;
         if (stat(mm->program.unit_table.units[u].shim_h, (&st)) == 0)         {
-            w = snprintf((ih + n), (ihcap - n), "sh@%lu.%lu;", (unsigned long)(st.st_mtime), (unsigned long)(st.st_size));
+            w = ct_source_TextNs_copy_into((ih + n), (int)((ihcap - n)), ct_source_ct_scratch_fmt("sh@%lu.%lu;", (unsigned long)(st.st_mtime), (unsigned long)(st.st_size)));
             if (((w < 0) || ((size_t)(w) >= (ihcap - n))))             {
                 free(ih);
                 return (-1);
@@ -2607,7 +2607,7 @@ static __attribute__((unused)) int ct_build_ModuleLayout_build_ModuleLayoutOps_c
             n += (size_t)(w);
         }
         if ((mm->program.unit_table.units[u].shim_c && (stat(mm->program.unit_table.units[u].shim_c, (&st)) == 0)))         {
-            w = snprintf((ih + n), (ihcap - n), "sc@%lu.%lu;", (unsigned long)(st.st_mtime), (unsigned long)(st.st_size));
+            w = ct_source_TextNs_copy_into((ih + n), (int)((ihcap - n)), ct_source_ct_scratch_fmt("sc@%lu.%lu;", (unsigned long)(st.st_mtime), (unsigned long)(st.st_size)));
             if (((w < 0) || ((size_t)(w) >= (ihcap - n))))             {
                 free(ih);
                 return (-1);

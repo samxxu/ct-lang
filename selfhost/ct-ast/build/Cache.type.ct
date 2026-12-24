@@ -102,15 +102,15 @@ impl CacheOps for Cache {
                unit (and vice versa): the product bytes now depend on the run's
                shape and on the whole user source closure. */
             if (runtime_checks)
-                w = snprintf(buf, (size_t)cap,
-                             "ctc %s L%d D%d R%d N%s P%s S%s I%lu K%lu A%lu",
+                w = source::TextNs::copy_into(buf, cap,
+                             source::ct_scratch_fmt("ctc %s L%d D%d R%d N%s P%s S%s I%lu K%lu A%lu",
                              self->version, line_force, diag_json, runtime_checks, nsroot,
-                             path, stamp, self->digest(imports), dep, keep);
+                             path, stamp, self->digest(imports), dep, keep));
             else
-                w = snprintf(buf, (size_t)cap,
-                             "ctc %s L%d D%d N%s P%s S%s I%lu K%lu A%lu",
+                w = source::TextNs::copy_into(buf, cap,
+                             source::ct_scratch_fmt("ctc %s L%d D%d N%s P%s S%s I%lu K%lu A%lu",
                              self->version, line_force, diag_json, nsroot,
-                             path, stamp, self->digest(imports), dep, keep);
+                             path, stamp, self->digest(imports), dep, keep));
             /* keep == 0 must reproduce the legacy spelling exactly. The
                format always ends in " A0" when keep is zero: drop that fixed
                suffix by length, never search the path (SH-183: a path containing

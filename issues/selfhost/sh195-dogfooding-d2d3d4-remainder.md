@@ -757,3 +757,19 @@
   （3）、`build/Cache` 键（2）、`pkg/Pkg.h` 行（1）、`PkgInstall` 锁行/out 行（2）、
   `lir/LowerTypes` 的 vptr 项（2）共 17 处改 `ct_scratch_fmt` + `TextNs::copy_into`；
   判据：16 域 `snprintf` 全 0（D3 验收）。
+
+### D3 切片⑫·收口：余下 17 处追加式格式化（绿证）
+
+- 改动：17 处改 `ct_scratch_fmt` + `TextNs::copy_into`：
+  - `grammar/Parser.h.ct`：`pfun_tparams` 的 `tparam`（`%.*s`）、`parse_pat_arg` 的 6 处追加（`<`/`>>`/`>`×2/`*`/`%ld%.*s`）
+  - `build/Module.h.ct`：`ih` 累积 3 处（dep 行、`sh@`、`sc@`）
+  - `build/Cache.type.ct`：键 2 处（runtime_checks 两个分支）
+  - `pkg/Pkg.h.ct`：索引行 1 处
+  - `pkg/PkgInstall.type.ct`：锁行与 out 行 2 处
+  - `lir/LowerTypes.type.ct`：`lw_vptr_items` / `lw_vptr_stmts` 各 1 处
+- `sh test/gates/d3_snprintf_zero.sh` → `d3_snprintf_zero: OK (all 16 domains snprintf=0)`
+- `tools/dogfood_metrics.py --print`：16 域 `snprintf` **全 0**（D3 验收）
+- `libc-ratchet`：snprintf 17 → **0**（131 units；其余计数不变）
+- seed 重签；`check-seed` 两轮逐字节；`p88_metrics` 9/0（`emitted_after` 193165 不变）
+- `dogfood_metrics --check` OK、`limits_sync` 52 caps / 115 mirrors / 0 drift
+- **D3 收口**：`snprintf` 归零（D3 验收条件之一达成）；D4 已完成；D2（realloc）仍待做

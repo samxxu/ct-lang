@@ -1165,9 +1165,8 @@ impl LwTypesRec for LwTypesStep {
         char low[256];
         int n;
         LwTypesNs1::lw_low_text(d->uses[i], low, (int)sizeof(low));
-        n = snprintf(buf + u, (size_t)(cap - u),
-                     "%s.%s__%s_vptr = &ct_%s_%s_vtable",
-                     u > 0 ? ",\n        " : "", prefix, low, tag, d->uses[i]);
+        n = source::TextNs::copy_into(buf + u, cap - u, source::ct_scratch_fmt("%s.%s__%s_vptr = &ct_%s_%s_vtable",
+                     u > 0 ? ",\n        " : "", prefix, low, tag, d->uses[i]));
         if (n < 0 || u + n >= cap) return -1;
         u += n;
     }
@@ -1210,9 +1209,8 @@ impl LwTypesRec for LwTypesStep {
         char low[256];
         int n;
         LwTypesNs1::lw_low_text(d->uses[i], low, (int)sizeof(low));
-        n = snprintf(buf + u, (size_t)(cap - u),
-                     "%s%s.__%s_vptr = &ct_%s_%s_vtable;\n", u > 0 ? "" : "",
-                     recv, low, tag, d->uses[i]);
+        n = source::TextNs::copy_into(buf + u, cap - u, source::ct_scratch_fmt("%s%s.__%s_vptr = &ct_%s_%s_vtable;\n", u > 0 ? "" : "",
+                     recv, low, tag, d->uses[i]));
         if (n < 0 || u + n >= cap) return -1;
         u += n;
     }

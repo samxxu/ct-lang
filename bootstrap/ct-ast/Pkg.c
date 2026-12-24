@@ -1194,7 +1194,7 @@ static __attribute__((unused)) int ct_pkg_PkgCommandNs_pir_format_rows(struct pk
     }
     off = 0;
     for (i = 0; i < nrows; i++)     {
-        w = snprintf((buf + off), (total - off), "%s %s %s %s %s %s\n", rows[i].name, rows[i].ver, rows[i].pub, rows[i].url, rows[i].tag, rows[i].dig);
+        w = ct_source_TextNs_copy_into((buf + off), (int)((total - off)), ct_source_ct_scratch_fmt("%s %s %s %s %s %s\n", rows[i].name, rows[i].ver, rows[i].pub, rows[i].url, rows[i].tag, rows[i].dig));
         if (((w < 0) || ((size_t)(w) >= (total - off))))         {
             free(buf);
             fprintf(stderr, "%s: cannot format the generated index\n", prog);

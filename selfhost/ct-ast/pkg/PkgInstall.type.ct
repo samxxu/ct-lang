@@ -791,11 +791,11 @@ impl PkgInstallOps for PkgInstall {
             return -1;
         }
         for (;;) {
-            w = snprintf(self->lock.buf + self->lock.len,
-                         (size_t)(self->lock.cap - self->lock.len),
-                         "%s/%s %s %s %s %s %s %s\n",
+            w = source::TextNs::copy_into(self->lock.buf + self->lock.len,
+                         (int)(self->lock.cap - self->lock.len),
+                         source::ct_scratch_fmt("%s/%s %s %s %s %s %s %s\n",
                          publisher, name, version, kind, source, commit_col,
-                         nsroot, dig);
+                         nsroot, dig));
             if (w < 0) return -1;
             if (w < self->lock.cap - self->lock.len) break;
             if (PkgLockNs::pkgo_lock_reserve(&self->lock, self->lock.len + w + 1) != 0) {
@@ -1959,9 +1959,9 @@ int migrate(const char *prog)
             continue;
         }
         for (;;) {
-            w = snprintf(out + outlen, (size_t)(outcap - outlen),
-                         "%s/%s %s git - %s %s %s\n", publisher, name, ver,
-                         commit[0] ? commit : "-", nsroot, vdig);
+            w = source::TextNs::copy_into(out + outlen, (int)(outcap - outlen),
+                         source::ct_scratch_fmt("%s/%s %s git - %s %s %s\n", publisher, name, ver,
+                         commit[0] ? commit : "-", nsroot, vdig));
             if (w < 0) {
                 free(out);
                 fclose(f);

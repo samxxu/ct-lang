@@ -3292,8 +3292,8 @@ impl ParseImplOps for ParseImpl {
                 return h_p->wire.sup->ps_fail( "expected a type parameter name");
             tparam = source::ScratchNs::scratch_alloc(TEXT_LIMIT);
             if (!tparam) return h_p->wire.sup->ps_fail( "out of memory");
-            snprintf(tparam, TEXT_LIMIT, "%.*s", h_p->wire.stream.text_len(),
-                     h_p->wire.stream.text_ptr());
+            source::TextNs::copy_into(tparam, TEXT_LIMIT, source::ct_scratch_fmt("%.*s", h_p->wire.stream.text_len(),
+                     h_p->wire.stream.text_ptr()));
             h_p->wire.sup->ps_lex_next();
             /* Phase 28 (D28-1): one optional trait bound, written C++-style
                between the parameter and `>`: `T max2<T: Compare>(T a, T b)`.
@@ -4599,7 +4599,7 @@ impl ParseOps for Parser {
                 }
                 if (!pat_arg_room(n, cap, 2))
                     return self->wire.sup->ps_fail( "an impl pattern is too long");
-                n += snprintf(out + n, (size_t)(cap - n), "<");
+                n += source::TextNs::copy_into(out + n, cap - n, "<");
                 self->wire.sup->ps_lex_next();
             } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(">>")) {
                 /* D29-2: the lexer keeps `>>` as one token. Two open layers
@@ -4609,14 +4609,14 @@ impl ParseOps for Parser {
                     depth -= 2;
                     if (!pat_arg_room(n, cap, 3))
                         return self->wire.sup->ps_fail( "an impl pattern is too long");
-                    n += snprintf(out + n, (size_t)(cap - n), ">>");
+                    n += source::TextNs::copy_into(out + n, cap - n, ">>");
                     self->wire.sup->ps_lex_next();
                     if (depth == 0) break;
                 } else if (depth == 1) {
                     depth = 0;
                     if (!pat_arg_room(n, cap, 2))
                         return self->wire.sup->ps_fail( "an impl pattern is too long");
-                    n += snprintf(out + n, (size_t)(cap - n), ">");
+                    n += source::TextNs::copy_into(out + n, cap - n, ">");
                     self->wire.stream.set_tokstr_ptr(self->wire.stream.src() + self->wire.stream.tokstart() + 1);
                     self->wire.stream.set_tokstr_len(1);
                     self->wire.stream.set_tokstart(self->wire.stream.tokstart() + 1);
@@ -4629,7 +4629,7 @@ impl ParseOps for Parser {
                 depth--;
                 if (!pat_arg_room(n, cap, 2))
                     return self->wire.sup->ps_fail( "an impl pattern is too long");
-                n += snprintf(out + n, (size_t)(cap - n), ">");
+                n += source::TextNs::copy_into(out + n, cap - n, ">");
                 self->wire.sup->ps_lex_next();
                 if (depth == 0) break;
             } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",") && depth == 0) {
@@ -4640,7 +4640,7 @@ impl ParseOps for Parser {
                    the caller once the whole spelling is known (L33-5). */
                 if (!pat_arg_room(n, cap, 2))
                     return self->wire.sup->ps_fail( "an impl pattern is too long");
-                n += snprintf(out + n, (size_t)(cap - n), "*");
+                n += source::TextNs::copy_into(out + n, cap - n, "*");
                 self->wire.sup->ps_lex_next();
             } else if (self->wire.stream.peek() == T_PUNCT
                        && (self->wire.stream.tok_is("[") || self->wire.stream.tok_is("]")
@@ -4658,9 +4658,9 @@ impl ParseOps for Parser {
                 *bad = 1;
                 if (!pat_arg_room(n, cap, 32))
                     return self->wire.sup->ps_fail( "an impl pattern is too long");
-                n += snprintf(out + n, (size_t)(cap - n), "%ld%.*s",
+                n += source::TextNs::copy_into(out + n, cap - n, source::ct_scratch_fmt("%ld%.*s",
                               self->wire.stream.toknum(), self->wire.stream.suffix_len(),
-                              self->wire.stream.suffix_ptr());
+                              self->wire.stream.suffix_ptr()));
                 self->wire.sup->ps_lex_next();
             } else {
                 return self->wire.sup->ps_fail( "expected a type in the impl pattern");

@@ -594,10 +594,10 @@ static int ct_build_Cache_build_CacheOps_key(void *self, const char * path, cons
     }
     for (; ; )     {
         if (runtime_checks)         {
-            w = snprintf(buf, (size_t)(cap), "ctc %s L%d D%d R%d N%s P%s S%s I%lu K%lu A%lu", _self->version, line_force, diag_json, runtime_checks, nsroot, path, stamp, _self->__build_cacheops_vptr->digest(_self, imports), dep, keep);
+            w = ct_source_TextNs_copy_into(buf, cap, ct_source_ct_scratch_fmt("ctc %s L%d D%d R%d N%s P%s S%s I%lu K%lu A%lu", _self->version, line_force, diag_json, runtime_checks, nsroot, path, stamp, _self->__build_cacheops_vptr->digest(_self, imports), dep, keep));
         }
         else         {
-            w = snprintf(buf, (size_t)(cap), "ctc %s L%d D%d N%s P%s S%s I%lu K%lu A%lu", _self->version, line_force, diag_json, nsroot, path, stamp, _self->__build_cacheops_vptr->digest(_self, imports), dep, keep);
+            w = ct_source_TextNs_copy_into(buf, cap, ct_source_ct_scratch_fmt("ctc %s L%d D%d N%s P%s S%s I%lu K%lu A%lu", _self->version, line_force, diag_json, nsroot, path, stamp, _self->__build_cacheops_vptr->digest(_self, imports), dep, keep));
         }
         if ((((keep == 0) && (w >= 3)) && (w < cap)))         {
             w -= 3;

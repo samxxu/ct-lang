@@ -1247,7 +1247,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallOps_lock_append(void *self, const cha
         return (-1);
     }
     for (; ; )     {
-        w = snprintf((_self->lock.buf + _self->lock.len), (size_t)((_self->lock.cap - _self->lock.len)), "%s/%s %s %s %s %s %s %s\n", publisher, name, version, kind, source, commit_col, nsroot, dig);
+        w = ct_source_TextNs_copy_into((_self->lock.buf + _self->lock.len), (int)((_self->lock.cap - _self->lock.len)), ct_source_ct_scratch_fmt("%s/%s %s %s %s %s %s %s\n", publisher, name, version, kind, source, commit_col, nsroot, dig));
         if (w < 0)         {
             return (-1);
         }
@@ -2595,7 +2595,7 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_migrate(void *self, const cha
             continue;
         }
         for (; ; )         {
-            w = snprintf((out + outlen), (size_t)((outcap - outlen)), "%s/%s %s git - %s %s %s\n", publisher, name, ver, (commit[0] ? commit : "-"), nsroot, vdig);
+            w = ct_source_TextNs_copy_into((out + outlen), (int)((outcap - outlen)), ct_source_ct_scratch_fmt("%s/%s %s git - %s %s %s\n", publisher, name, ver, (commit[0] ? commit : "-"), nsroot, vdig));
             if (w < 0)             {
                 free(out);
                 fclose(f);
