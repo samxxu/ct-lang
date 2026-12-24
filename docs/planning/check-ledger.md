@@ -13,6 +13,7 @@
 | [SH-229](../../issues/selfhost/sh229-gcc-model-all-intermittent-crash.md) | 通过（首轮红 → 补证后第 2 轮绿：A2～A5 满足，A1 实质满足、措辞待 REV 修订；`checker-sh229-2`） | `d11bec1e2` | A1 以 valgrind 栈替代 ASan（ASan 对 libc 内写已释放 FILE 不可见）；A3 100/100 轮；A4 ubuntu-gcc 连续 3 run 绿（51573861301、51583032581、51593178696）；A5 G2 新常量 `ct_str_live_add`（SH-153）；证据 `.temp/sh229/` |
 | [SH-226](../../issues/selfhost/sh226-ct-str-stdout-boundary.md) | 通过（A1/A3 满足、A2 实质满足；`checker-sh226`） | 本行所在 `fix(sh226)` 提交 | §4.82 契约「strict 下无需 include」；`pp_builtin_io` 19→21；复核对象 `fd9a877b1`（夹具 `CT_C_BOUNDARY=strict` 钉死与卡面订正后 amend）；`check-all` 16 硬门禁绿（首跑 gate 8 夹具环境红已修） |
 | [SH-216](../../issues/selfhost/sh216-memory-test-matrix-gaps.md) | 通过（七要素矩阵 ≥2 正 / ≥2 负；`checker-sh216`） | `972f642a1` | 新增 5 组 `test/errors` 负例（§2 三处整结构拷贝 / §7.1 Str 字段 / §8.1 裸指针赋整数字面量）+ `borrow` 正例索引 62/64；`test/errors/run.sh` 41 active/26 retired OK；仅测试与文档，无源码改动 |
+| [SH-227](../../issues/selfhost/sh227-charstr-ratchet.md) | **部分通过**（A1/A4/A5 满足；A2 不满足、A3 待 SH-195；`checker-sh227`；卡保持 open） | `1798c7792` | `charstr-ratchet` 门禁 + wiring 负例 + 文档 A5；基线 139 非白名单单元 / 6862 处（+ 白名单 `CharStr.m.ct` 24 = 140 / 6886）；A2/A3 为迁移终态，由棘轮只降不升追踪 |
 
 > 制度前遗留待复核项（原 REV 签收指派，随机制简化并入常规复核流）：
 > [SH-194](../../issues/selfhost/sh194-libc-ratchet-gate.md)、TEST-34（D-23③）。
