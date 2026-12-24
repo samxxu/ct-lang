@@ -61,3 +61,25 @@ PY
 ```
 
 每要素（`Rc`/`Arc`/`Weak` 除外）正 ≥2、负 ≥2。
+
+## 处置（DEV，2026-12-24）
+
+- 负例（`test/errors/`，走既有负例驱动 `run.sh`）新增 5 组（`.ct` + `.expected-err`）：
+  - `value_shallow_assign.ct` / `value_shallow_decl.ct` / `value_shallow_return.ct`
+    —— §2 含 owning `String` 字段的按值 struct 不得整结构拷贝（E-LANG-001 三个位点：赋值 / 声明初始化 / 返回）
+  - `str_field_decl.ct` —— §7.1 `Str` 不得作 struct 字段
+  - `ptr_assign_int.ct` —— §8.1 裸指针不接受整数字面量赋值
+- 正例索引：`borrow` 行补 `62_borrow_handback`、`64_borrow_return_field`
+  （均为实存、由 check-ast 语料执行的 borrow 夹具）；`own` 行原「负例差 1」与实列 2 条不符，改为满。
+- `test/memory/README.md`：5 行「缺口」列改为满；缺口处置段重写（`Rc`/`Arc`/`Weak` 仍待 M2/2.0 落地补齐）。
+- 矩阵计数（卡面验收脚本）：值 2/3、`own` 4/2、`Str` 3/2、裸指针 2/2、`borrow` 3/2（`Rc`/`Arc`/`Weak` 豁免）。
+
+验证：
+
+```console
+$ sh test/errors/run.sh <ct>
+test/errors: 41 active, 26 retired (of 67 pairs)
+test/errors: OK
+```
+
+- `python3 test/docs/check-docs.py` OK；`bash tools/check.sh g6` OK；完整 `check-all` 由 CI 全量验证。

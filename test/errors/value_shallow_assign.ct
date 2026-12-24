@@ -1,0 +1,15 @@
+/* SH-216 / memory-model §2: a struct with an owning String field must not be
+   copied whole by assignment -- the copy would alias the same String. */
+struct Holder {
+    String name;
+}
+
+int main(void)
+{
+    struct Holder a = { "alpha" };
+    struct Holder b = { "beta" };
+    b = a;
+    b.name.release();
+    a.name.release();
+    return 0;
+}

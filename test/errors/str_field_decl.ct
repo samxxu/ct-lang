@@ -1,0 +1,10 @@
+/* SH-216 / memory-model §7.1: a borrowed Str view cannot be a struct field
+   (the field needs an owning String and as_str() at the use site). */
+struct Holder {
+    Str name;
+}
+
+int main(void)
+{
+    return 0;
+}

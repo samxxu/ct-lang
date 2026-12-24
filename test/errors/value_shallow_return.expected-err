@@ -1,0 +1,1 @@
+error: whole-struct return would shallow-copy its owning String field

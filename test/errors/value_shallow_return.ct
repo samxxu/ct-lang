@@ -1,0 +1,19 @@
+/* SH-216 / memory-model §2: returning a stored place by value must not
+   shallow-copy its owning String field. */
+struct Holder {
+    String name;
+}
+
+struct Holder pick(struct Holder *p)
+{
+    return *p;
+}
+
+int main(void)
+{
+    struct Holder a = { "alpha" };
+    struct Holder b = pick(&a);
+    b.name.release();
+    a.name.release();
+    return 0;
+}

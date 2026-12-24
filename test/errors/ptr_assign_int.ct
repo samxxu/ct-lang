@@ -1,0 +1,8 @@
+/* SH-216 / memory-model §8.1: a raw pointer is not an integer -- assigning an
+   integer to 'int *' is refused instead of silently becoming an address. */
+int main(void)
+{
+    int *p = 0;
+    p = 7;
+    return p != 0;
+}

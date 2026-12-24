@@ -1,0 +1,1 @@
+error: a borrowed 'Str' view cannot be a struct field
