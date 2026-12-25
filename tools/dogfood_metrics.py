@@ -308,7 +308,8 @@ def adt_totals(rows):
 ADT_NOTES = [
     "synthetic_match_cast: `match ((Enum){ .tag = ... })`, down-only.",
     "tag_elseif_chains: `if/else if` chains with >=3 branches whose conditions",
-    "  test tag/kind/op/aux, down-only (D-78 unified caliber).",
+    "  mention tag/kind/op/aux (substring; target_kind/ekind/opc count), down-only",
+    "  (D-78 unified caliber).",
     "tag_define_copies: per-file `#define N_*/LE_*/LS_*/TK_*/TS_*/B_*` copies",
     "  beyond the first definition of the name, down-only.",
     "payload_adt_enums: enum declarations with >=1 payload variant field, up-only.",

@@ -11,8 +11,8 @@ stories never share a baseline:
 
 Calibers (see the remark lines of --print):
   * synthetic_match_cast: `match ((Enum){ .tag = ... })`;
-  * tag_elseif_chains: `if/else if` chains with >= 3 branches testing
-    tag/kind/op/aux (the D-78 unified caliber);
+  * tag_elseif_chains: `if/else if` chains with >= 3 branches whose
+    conditions mention tag/kind/op/aux as a substring (the D-78 caliber);
   * tag_define_copies: per-file `#define N_*/LE_*/LS_*/TK_*/TS_*/B_*` copies
     beyond the first definition of the name (comments/literals stripped);
   * payload_adt_enums: enum declarations with >= 1 payload variant field;

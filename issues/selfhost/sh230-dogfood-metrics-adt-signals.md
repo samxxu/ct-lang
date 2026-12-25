@@ -38,3 +38,47 @@ cast 达成 `switch = 0`。USER 采纳 Wave 3 度量增强（D-78）。
 
 随批清（tools 线，不占 DEV 源码窗）。度量口径若与 LANG-79 实施冲突，
 以实施时实测为准重 pin，卡片记录差额。
+
+## 实施记录（DEV，2026-12-25）
+
+落点：`tools/dogfood_metrics.py`（`--print` 五信号表 + 口径注释；`--check` 的
+SH-126 S11 行不变）、`tools/gates/dogfood_adt_check.py`（棘轮判定 + 自测）、
+`tools/gates/dogfood-adt-baseline.json`（独立 pin）、
+`tools/check.sh adt-signals`、`selfhost/check-all.sh` 13i（`run_gate` 保持 11）、
+`selfhost/check-ast.sh` gate 8。红证 `test/gates/sh230_adt_signals.sh`（红提交
+`ef5078849`，8 项失败）→ 实现后转绿；接线负例
+`test/gates/sh230_adt_wiring.sh`。
+
+实测 pin（`dogfood-adt-baseline.json`，树 `94849f2fb`，注释/字符串已剥离）：
+
+| 信号 | 卡面基线 | 实测 pin | 方向 |
+|---|---|---|---|
+| `synthetic_match_cast` | 63 | **63** | 只降 |
+| `tag_elseif_chains` | 34 | **32** | 只降 |
+| `tag_define_copies` | 2,784（外部口径）/ 611（本地 grep 下限） | **2,156** | 只降 |
+| `payload_adt_enums` | 0 | **0**（7 个 enum 声明全 0 元变体） | 只升 |
+| `payload_match_arms` | 0 | **0** | 只升 |
+
+口径差额说明：
+
+- `tag_elseif_chains`：卡面 34 是外部报告口径。本实现按「真实语句体」走
+  `if/else if` 链（`{}` 平衡块或 `;` 语句），≥3 分支且条件含
+  `tag|kind|op|aux`；当前树实测 32（子串匹配，`target_kind`/`ekind`/`opc`
+  等派生词计入）。同法在快照 `e3d240ade` 上实测亦为 32，
+  说明差 2 是口径差而非代码漂移。`match` 总数 75，其中 63 为合成 cast
+  （84%，与外部报告一致）。
+- `tag_define_copies`：定义为 `#define N_*/LE_*/LS_*/TK_*/TS_*/B_*` 中，
+  同名宏「首个定义之外」的副本数（跨文件，按稳定扫描序；含同文件重复）。
+  快照 `e3d240ade` 同法实测 2,156（2,391 定义 / 235 宏名），与当前树相同；
+  外部 2,784 与本口径不可逐项对应，611 是局部 grep 护栏的截断下限，均只作
+  参照，pin 以本口径为准。
+- `payload_adt_enums`：`enum` 声明体含 ≥1 个带括号 payload 字段的变体
+  （`Name(Type field)`；`Name()` 0 元不算）。当前 7 个 enum 全 0 元变体，
+  故 0，与 D-78「7 个 enum 全无 payload」一致；Wave 1 的 6 试点落地后重 pin。
+- `tag_define_copies` / `payload_*` 均由 `--print` 表首列 per-domain 归域，
+  汇总行为 `TOTAL`；pin 是汇总值。
+
+门禁行为：三降两升方向见上表；`--write-baseline` 拒绝把 down 信号抬高或把
+up 信号压低（只接受改进与首次 onboard）。`--selftest` 覆盖五个方向负例
+（新合成 cast / 新 ≥3 分支链 / 新重复 `#define` / 删 payload enum / 删
+payload arm）与一个正例夹具，并证明注释/字符串不计数。
