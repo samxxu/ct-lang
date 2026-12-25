@@ -15,7 +15,7 @@ confirmed-by: battle trait-naming-oo（USER 2026-12-17 提出）
 | 模块 | selfhost / 全部单元 |
 | 严重度 | **P3**（风格债：不影响功能，但 trait 名进产物符号） |
 | 状态 | **open** |
-| 窗口 | **LANG-73 收口（03-06）之后独立开批**；或仅在段 0（02-09～13） |
+| 窗口 | **触发式（2026-12-25 改写）**：本审计窗（12-23～01-16）只交付 13j Ops 冻结 + 卡/排期改写；D-37 设计窗（01-27～02-06）定名，D-37 折叠批同批改名；设计窗后无确定折叠窗时按 backstop 单独改 `FieldRowOps`（见下） |
 | 锚点 | `93144c3b9` |
 | 来源 | battle `trait-naming-oo` 裁定一/二 |
 
@@ -29,8 +29,9 @@ USER 2026-12-17：
 实测：
 
 ```console
-$ # selfhost/ct-ast
-trait 总数 182, 带 Ops 后缀 160 (88%), 不带 22
+$ # selfhost/ct-ast（2026-12-25 重测；2026-12-17 的 182/160/22 旧口径已过期）
+trait 声明 181（180 pub + 1 私有 DriverOps），带 Ops 后缀 160（159 单实现 +
+1 多实现 FieldRowOps），不带 21
 
 $ # lib/ —— 用户可见面
 pub trait CharStr
@@ -39,6 +40,11 @@ pub trait Handback        <-- 零个 Ops
 ```
 
 **两套风格并存**：库层对外是 OO 的能力命名，编译器内部 88% 是操作打包。
+
+**2026-12-25 口径**：这 160 个 `Ops` trait 里，**159 个是单实现**，属于 D-37 单实现
+接缝 trait 折叠的删除对象；**唯一多实现 Ops 是 `FieldRowOps`**（`StructDef`/`StructTmpl`
+2 个 impl），才是当前真正的改名对象。`FieldRowOps` 的改名义务归本卡（D-106:72），
+角色名由 ARCH 在 D-37 设计窗定。
 
 `ScopeCoreOps` 的全部成员：
 
@@ -79,16 +85,44 @@ $ grep -n "MethodSigOps" bootstrap/ct-ast/Symbols.c | head -1
    例外放行；门禁白名单恰为这 4 对并校验单实现/内联/无 `.trait.ct`，陈旧白名单判红。
    这 4 个名字都不带 `Ops`，不属于本卡改名对象。门禁已落（2026-12-25）：
    `tools/gates/trait_name_check.py`（`tools/check.sh trait-names` / check-all 13j），
-   当前 `trait-name: OK`；159 个 `Ops` trait 的改名与 ARCH 最终名单仍待做。
+   并已补 **Ops 逐名冻结**（`tools/gates/ops-trait-baseline.tsv`，160 名，只减不增）；
+   当前 `trait-name: OK`。159 个单实现 Ops 随 D-37 折叠删除；`FieldRowOps` 的改名与
+   ARCH 最终名单仍待做。
 
 样例（已验证不撞名）：`ScopeCoreOps` → `ScopeStore`；`TypeAliasOps` → `TypeAliasTable`；
 `MethodSigOps` → `MethodSignature`。**仅示范，最终名单由 ARCH 出表。**
 
-## 验收
+## 验收（两阶段；2026-12-25 battle `sh220-ops-naming` 判 B / D-107）
 
-- `grep -rc "^\s*\(pub \)\?trait .*Ops\s*{" selfhost/ct-ast/` 为 0（或达成 ARCH 批准的白名单）；
-- `trait 名 ∩ 类型名 = ∅`（与 SH-219 共用门禁）；
-- 种子重签后 `check-seed` 两轮逐字节；`p88_metrics` 按实测重 pin。
+- **过渡期（本审计窗 12-23～01-16）**：13j 绿；`Ops` 后缀 trait 名集合等于冻结的
+  160 名基线（`tools/gates/ops-trait-baseline.tsv`），无新增、无陈旧项（折叠批未到
+  时基线行必须保留）；`trait 名 ∩ 类型名 = ∅` 绿且 D-105 4 对白名单不变。
+- **折叠后（终态）**：`grep` 的 `Ops` 后缀 trait 声明为 0；`ops-trait-baseline.tsv`
+  清空（仅注释行）；`FieldRowOps` 已按 ARCH 角色名改名；D-105 白名单随 4 对被折叠
+  同批清理；seed 重签两轮逐字节；`p88_metrics` 按实测重 pin；13j 绿。
+- 卡保持 open，直到改名/折叠实际完成；旧「现在改 160 个」与段 0 窗口不再作为验收。
+
+## 窗口、触发与 owner（2026-12-25）
+
+- 窗口：**触发式**。本审计窗只交付 13j Ops 冻结 + 卡/排期改写；D-37 设计窗
+  （01-27～02-06）由 ARCH 定角色名；D-37 折叠批（D-41 晋升先行）与改名同一次 seed
+  重签。若设计窗结束仍无排在设计窗之后的确定折叠实施窗，或折叠越过 LANG-73 收口
+  仍未落地，则下一可用审计/源码窗按 backstop 单独改 `FieldRowOps`（源 7 处/3 文件
+  量级，一次重签）。
+- 触发 1：D-37 设计窗产出 `FieldRowOps`/任一存活 `Ops` trait 角色名；
+- 触发 2：任一 `*Ops` trait 折叠前因第二实现晋升（D-39）→ 它逃出折叠，进入改名集；
+- 触发 3：D-41 的 `DiagnosticSink`/`PkgFetcher` 晋升（非 Ops，不属本卡改名对象，
+  但会改变折叠时存活集合/排期，需复核）；
+- 触发 4：D-37 折叠实施删除任一 `Ops` 声明或 D-105 四对之一 → 同批更新 Ops 基线/
+  D-105 白名单，否则 13j 陈旧项变红。
+- owner：定名 ARCH；门禁/卡面 DEV；折叠执行 SH-209；排期对齐 ARCH/REQ；
+  `FieldRowOps` 改名的义务 owner 为 SH-220（D-106:72）。
+
+## D-105 白名单注记
+
+D-105 的 4 个名字都不是 `Ops` 后缀，不属于本卡改名对象；但未来为存活 trait 定角色名时
+不得占用这 4 个名字。D-37 折叠若删除 4 对中的任一 trait，D-105 例外与 13j 白名单必须
+同批清理，否则 `trait_name_check.py` 因陈旧白名单变红。
 
 ## 与 SH-219 的关系
 

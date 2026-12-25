@@ -22,9 +22,10 @@ The whitelist is deliberately embedded here (frozen by D-105).  Adding a
 fifth pair requires a new decision, not an edit to this file.
 
 Usage:
-  trait_name_check.py <repo-root>             check the tree
-  trait_name_check.py <repo-root> --report    show every intersection
-  trait_name_check.py --selftest              the negative fixtures
+  trait_name_check.py <repo-root>                 check the tree
+  trait_name_check.py <repo-root> --report        show every intersection
+  trait_name_check.py <repo-root> --write-baseline  shrink the Ops pin only
+  trait_name_check.py --selftest                  the negative fixtures
 
 Exit: 0 pass, 1 violation, 2 usage / environment error.
 """
@@ -45,6 +46,10 @@ from dogfood_metrics import strip_comments_and_literals  # noqa: E402
 ROOTS = ("selfhost/ct-ast", "lib/core")
 # D-105 freezes these four pairs.  Do not add a fifth without a new battle.
 WHITELIST = ("EmitInvariant", "ExprBinding", "ExprTraitInst", "ExprTry")
+# D-107 (battle sh220-ops-naming, B): the 160 Ops-suffixed trait names at HEAD
+# 4f165b931 are frozen per name.  New names are red; a baseline name that
+# disappears stays red until --write-baseline shrinks the pin in the same batch.
+OPS_BASELINE = os.path.join("tools", "gates", "ops-trait-baseline.tsv")
 
 RE_TRAIT = re.compile(
     r"(?m)^[ \t]*(?:pub[ \t]+)?trait[ \t]+([A-Za-z_]\w*)")
@@ -93,11 +98,54 @@ def scan(root):
     return traits, types, impls
 
 
+def ops_names(traits):
+    return sorted(n for n in traits if n.endswith("Ops"))
+
+
+def load_ops_baseline(root):
+    path = os.path.join(root, OPS_BASELINE)
+    names = set()
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            line = line.strip()
+            if line and not line.startswith("#"):
+                names.add(line)
+    return names
+
+
+def write_ops_baseline(root, names):
+    path = os.path.join(root, OPS_BASELINE)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("# SH-220 Ops-trait baseline (D-107, battle sh220-ops-naming, B).\n")
+        fh.write("# One trait name per line, sorted; shrink-only ratchet.\n")
+        fh.write("# New Ops names are red; stale rows are red until --write-baseline.\n")
+        for name in sorted(names):
+            fh.write(name + "\n")
+    return path
+
+
 def check(root, report=False):
     traits, types, impls = scan(root)
     files = [os.path.basename(p) for p in source_files(root)]
     intersection = sorted(set(traits) & set(types))
     errs = []
+
+    cur_ops = set(ops_names(traits))
+    pin_ops = load_ops_baseline(root)
+    if pin_ops is None:
+        errs.append("missing Ops-trait baseline %s (fail-closed; create it with"
+                    " --write-baseline)" % OPS_BASELINE)
+    else:
+        for name in sorted(cur_ops - pin_ops):
+            errs.append("new Ops suffix trait `%s` is not in %s (SH-220 freezes"
+                        " Ops names; rename after D-37 fold instead)"
+                        % (name, OPS_BASELINE))
+        for name in sorted(pin_ops - cur_ops):
+            errs.append("stale Ops baseline entry `%s` is no longer in the tree;"
+                        " drop it with --write-baseline" % name)
 
     for name in intersection:
         if name not in WHITELIST:
@@ -127,6 +175,9 @@ def check(root, report=False):
                         "(D-105 condition)" % (name, name))
 
     if report:
+        print("Ops-suffix traits: %d (baseline %s)"
+              % (len(cur_ops),
+                 "missing" if pin_ops is None else str(len(pin_ops))))
         print("trait/type intersections: %s"
               % (", ".join("%s%s" % (n, " (D-105 whitelist)"
                                      if n in WHITELIST else "")
@@ -143,8 +194,9 @@ def check(root, report=False):
         print("trait-name: FAIL (%d finding(s))" % len(errs), file=sys.stderr)
         return 1
     print("trait-name: OK (trait/type intersection = %s; %d whitelisted "
-          "D-105 pair(s))" % (", ".join(intersection) or "empty",
-                              len(WHITELIST)))
+          "D-105 pair(s); Ops traits = %d, baseline = %s)"
+          % (", ".join(intersection) or "empty", len(WHITELIST),
+             len(cur_ops), "missing" if pin_ops is None else len(pin_ops)))
     return 0
 
 
@@ -164,6 +216,10 @@ def write_fixture(root, extra=None):
                      "pub struct %s {\n    int n;\n}\n"
                      "impl %s for %s {\n    int go(void) { return 0; }\n}\n"
                      % (name, name, name, host))
+    base = os.path.join(root, OPS_BASELINE)
+    os.makedirs(os.path.dirname(base), exist_ok=True)
+    with open(base, "w", encoding="utf-8") as fh:
+        fh.write("# fixture baseline\n")
     for rel, text in (extra or {}).items():
         path = os.path.join(root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -217,12 +273,35 @@ def selftest():
         {"selfhost/ct-ast/grammar/ExprTry.trait.ct":
          "pub trait ExprTry {\n    int go(void);\n}\n"},
         1, "has a `ExprTry.trait.ct` file")
+    run("a new Ops suffix trait is red",
+        {"selfhost/ct-ast/x.h.ct":
+         "pub trait NewThingOps {\n    int go(void);\n}\n"},
+        1, "new Ops suffix trait `NewThingOps`")
+    run("a stale Ops baseline entry is red",
+        {OPS_BASELINE: "OldThingOps\n"},
+        1, "stale Ops baseline entry `OldThingOps`")
 
     if bad:
         print("trait_name_check: FAIL (%d selftest case(s))" % bad,
               file=sys.stderr)
         return 1
-    print("trait_name_check: selftest OK (6 negative/positive fixtures)")
+    print("trait_name_check: selftest OK (8 negative/positive fixtures)")
+    return 0
+
+
+def write_baseline(root):
+    traits, _, _ = scan(root)
+    current = set(ops_names(traits))
+    old = load_ops_baseline(root)
+    if old is not None:
+        added = current - old
+        if added:
+            print("trait-name: refusing to pin new Ops names: %s"
+                  % ", ".join(sorted(added)), file=sys.stderr)
+            return 1
+    path = write_ops_baseline(root, current)
+    print("trait-name: wrote %s (%d Ops names; shrink-only)"
+          % (OPS_BASELINE, len(current)))
     return 0
 
 
@@ -230,10 +309,13 @@ def main():
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("root", nargs="?", default=".")
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--write-baseline", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
+    if args.write_baseline:
+        return write_baseline(args.root)
     return check(args.root, args.report)
 
 

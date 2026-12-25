@@ -1,0 +1,853 @@
+{
+  "battle": "battle/sh220-ops-naming",
+  "seat": "evidence",
+  "question": "battle/sh220-ops-naming/question.md",
+  "head": "4f165b93145ab35375402c87927b77446c20b6e0",
+  "generated_at": "2026-12-25T16:30:46Z",
+  "environment": {
+    "os": "Darwin 192.168.1.32 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:45:26 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8152 arm64",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1), target arm64-apple-darwin27.2.0",
+    "binary": "ct=/Users/samxx/.local/bin/ct（存在；本席未调用编译器，只做静态核对与门禁脚本实跑）",
+    "python": "python3（运行 tools/gates/trait_name_check.py 及 tools/check.sh trait-names）",
+    "date": "2026-12-25T16:30:46Z",
+    "head": "4f165b93145ab35375402c87927b77446c20b6e0",
+    "worktree": "git status --porcelain 仅见未跟踪 battle/sh220-ops-naming/；已跟踪文件无改动"
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "claim": "HEAD 与工作树状态",
+      "command": "git rev-parse HEAD && git status --porcelain",
+      "exit": 0,
+      "output": "4f165b93145ab35375402c87927b77446c20b6e0\n?? battle/sh220-ops-naming/",
+      "reproduced": true,
+      "claim_matches": true
+    },
+    {
+      "id": "E2",
+      "claim": "J-1：trait 总数、Ops 数、impl 分布；同一命令复算全部作用域（pub+私有）trait",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && names=$(grep -rhoE '^[[:space:]]*(pub[[:space:]]+)?trait [A-Za-z0-9_]+' selfhost/ct-ast --include='*.ct' | awk '{print $NF}' | sort -u); echo \"unique_all_traits=$(echo \"$names\" | wc -l | tr -d ' ')\"; echo \"pub_trait_decls=$(grep -rE '^pub trait ' selfhost/ct-ast --include='*.ct' | wc -l | tr -d ' ')\"; echo \"ops_all=$(echo \"$names\" | grep -c 'Ops$')\"; echo \"ops_pub_decls=$(grep -rE '^pub trait [A-Za-z0-9_]+Ops' selfhost/ct-ast --include='*.ct' | wc -l | tr -d ' ')\"; echo \"impl_dist_all:\"; for t in $names; do c=$(grep -rhE \"^[[:space:]]*impl $t for \" selfhost/ct-ast --include='*.ct' | wc -l | tr -d ' '); echo \"$c\"; done | sort -n | uniq -c; echo \"impl_dist_ops:\"; for t in $(echo \"$names\" | grep 'Ops$'); do c=$(grep -rhE \"^[[:space:]]*impl $t for \" selfhost/ct-ast --include='*.ct' | wc -l | tr -d ' '); echo \"$c\"; done | sort -n | uniq -c; echo \"multi:\"; for t in $names; do c=$(grep -rhE \"^[[:space:]]*impl $t for \" selfhost/ct-ast --include='*.ct' | wc -l | tr -d ' '); if [ \"$c\" -gt 1 ]; then echo \"$c $t\"; fi; done; echo \"rc=0\"",
+      "exit": 0,
+      "output": "unique_all_traits=189\npub_trait_decls=180\nops_all=160\nops_pub_decls=159\nimpl_dist_all:\n   8 0\n 180 1\n   1 2\nimpl_dist_ops:\n 159 1\n   1 2\nmulti:\n2 FieldRowOps\nrc=0",
+      "reproduced": true,
+      "claim_matches": false,
+      "note": "题面『pub trait 181』未复现（实测 180）；『160 个 Ops / 159 个单实现 / 仅 FieldRowOps 多实现』在计入私有 DriverOps 后成立。"
+    },
+    {
+      "id": "E3",
+      "claim": "FieldRowOps 唯一多实现：2 个 impl，声明在 .trait.ct，impl 宿主 StructDef/StructTmpl",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -n 'pub trait FieldRowOps\\|impl FieldRowOps for' selfhost/ct-ast/symbols/FieldRow.trait.ct selfhost/ct-ast/symbols/Symbols.type.ct",
+      "exit": 0,
+      "output": "selfhost/ct-ast/symbols/FieldRow.trait.ct:12:pub trait FieldRowOps {\nselfhost/ct-ast/symbols/Symbols.type.ct:573:impl FieldRowOps for StructDef {\nselfhost/ct-ast/symbols/Symbols.type.ct:979:impl FieldRowOps for StructTmpl {",
+      "reproduced": true,
+      "claim_matches": true
+    },
+    {
+      "id": "E4",
+      "claim": "Ops trait 声明的文件扩展分布（159 个 pub Ops；另有 1 个私有 Ops 在 .h.ct）",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -rE '^pub trait [A-Za-z0-9_]+Ops' selfhost/ct-ast --include='*.ct' | sed 's/:.*//' | sed 's/.*\\.\\([a-z]*\\.ct\\)$/\\1/' | sort | uniq -c",
+      "exit": 0,
+      "output": "  86 h.ct\n   1 trait.ct\n  72 type.ct",
+      "reproduced": true,
+      "claim_matches": false,
+      "note": "题面『FieldRowOps 是 .trait.ct，其余 Ops trait 内联在 .type.ct』未复现：HEAD 有 86 个 pub Ops 声明在 .h.ct；再加私有 DriverOps（.h.ct）后 Ops 总数为 160。"
+    },
+    {
+      "id": "E5",
+      "claim": "D-37/D-39/D-41/D-64（以及 D-59）行文位于 task-dispatch，而非 docs/decisions 的同号文件",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -nE '^\\| \\*\\*(D-37|D-39|D-41|D-59|D-64)\\*\\*' docs/planning/task-dispatch-2026-12-13.md | cut -c1-260",
+      "exit": 0,
+      "output": "57:| **D-64** | **排期整体重锚（2026-12-22 USER 批\"同意，日期再调整\"）**：DEV 实际速度穿越原排期约 6 周——M2/迁移（104+24 豁免）/快赢包/GATE-SEC/审计批（SH-170～174、189/190、LANG-65）/SH-225（**`v1.9.0` 已发版**）全部 12-20～22 完成；SH-224 feat + SH-199/200 修复 12-22 已落。重锚：①**SH-195 提前至 12-23 开工，01-16 目标收口**（原 03-09\n62:| **D-59** | **SH-225 立卡：字符串转换 API 对称化（2026-12-19，planning 线径行，USER 指令\"都落库吧\"，六条意见 + 隐式转换分阶段一并采纳）**。**核心原则（USER 定稿）**：①`as_` = view 借用、`to_` = 新 copy；②**Str 一等公民**——API 形参统一 `Str`（接口/传递），`String` 拥有/存储，`CharStr` C 互操作出口，Ct 代码优先 CharStr 而非裸 `char *`；③隐式转换（**U\n80:| **D-41** | **DiagnosticSink 晋升提前随 LANG-69（USER 2026-12-17 批准，接 D-40）**：①DiagnosticSink 晋升（文本/JSON 双实现真 trait）**改挂 LANG-69 起步窗 01-22～28**（tools 线——LSP 起步本就动诊断 JSON 路径，顺风车零新增窗），真 trait 最早 1 月底落地（原 SH-209 窗 04-27）；②PkgFetcher 晋升维持 SH-209 窗；③折叠（D-37）维持其后；④D-4\n82:| **D-39** | **真 trait 生成机制 + ADT/match 维度（USER 2026-12-17 批准，接 [普查报告](../reviews/2026-12-17-trait-usage-survey.md)）**：①**\"trait 随第二实现诞生\"原则入规范 §5**（禁投机单实现 trait——175 个伪 trait 的制度性绝根；单实现=固有 impl，第二实现真实出现才晋升 trait）；②**变盘点登记表进 ARCH 设计窗 01-27～02-06（第四项）**：四个候选按\n84:| **D-37** | **伪 trait 纠正方向（USER 2026-12-17 设计裁定，接 [普查报告](../reviews/2026-12-17-trait-usage-survey.md)）**：①**单实现接缝 trait 折叠为固有 impl**——USER 判定 `XxxOps` 打包式命名非 OO 特征表达，174 个单实现 trait 应折叠（trait 声明删除、方法并入宿主固有 `impl S { }`；语言能力已具备，规范 §3）；②**ARCH 设计先行**：折叠方案（tra",
+      "reproduced": true,
+      "claim_matches": true
+    },
+    {
+      "id": "E6",
+      "claim": "docs/decisions/D-0xx 同号文件内容与题面所指 D-37/D-39/D-41/D-59/D-64 无关（标签命名空间碰撞）",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && for f in 037 039 041 059 064; do printf 'D-%s: ' \"$f\"; head -1 docs/decisions/D-$f.md; done",
+      "exit": 0,
+      "output": "D-037: # D-037 · 导出头 ABI：完整布局或只有 tag，不存在“字段不全”的第三种状态\nD-039: # D-039 · `print` / `println` 走数据通道，`printf` 走格式通道（零 shim 优先）\nD-041: # D-041 · REF-1 W1：`Boundary` 留在 `build/`（`program/` 不含 Boundary）\nD-059: # D-059 · import alias 存目标全名 + 种类；import 两条路径探测\nD-064: # D-064 · 指针型临时接收者的方法调用",
+      "reproduced": true,
+      "claim_matches": true,
+      "note": "题面 D-37/D-39/D-41/D-64 对应 docs/planning/task-dispatch-2026-12-13.md 的行；D-59 对应同文件 62 行（字符串转换 API），不是 trait 命名条款。docs/decisions/D-105 则是独立的 D-105 决策。"
+    },
+    {
+      "id": "E7",
+      "claim": "13j trait 命名门禁实跑（trait 名 ∩ 类型名，D-105 白名单 4 对）",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && bash tools/check.sh trait-names; echo rc=$?",
+      "exit": 0,
+      "output": "trait-name: OK (trait/type intersection = EmitInvariant, ExprBinding, ExprTraitInst, ExprTry; 4 whitelisted D-105 pair(s))\nrc=0",
+      "reproduced": true,
+      "claim_matches": true
+    },
+    {
+      "id": "E8",
+      "claim": "trait_name_check 自带 6 个正/负夹具 selftest",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && python3 tools/gates/trait_name_check.py --selftest; echo rc=$?",
+      "exit": 0,
+      "output": "trait_name_check selftest: ok   clean whitelisted pairs\ntrait_name_check selftest: ok   fifth intersection is red\ntrait_name_check selftest: ok   stale whitelist entry is red\ntrait_name_check selftest: ok   whitelisted trait outside .type.ct is red\ntrait_name_check selftest: ok   second impl is red\ntrait_name_check selftest: ok   a .trait.ct for a whitelisted name is red\ntrait_name_check: selftest OK (6 negative/positive fixtures)\nrc=0",
+      "reproduced": true,
+      "claim_matches": true
+    },
+    {
+      "id": "E9",
+      "claim": "13j 接线：check-all 13j 块调用 tools/check.sh trait-names；test/gates/sh219_trait_names_wiring.sh 存在",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -n '13j\\|trait_name\\|trait-names' selfhost/check-all.sh; echo '---'; grep -n 'trait-names\\|trait_name' tools/check.sh; echo '---'; ls -l test/gates/sh219_trait_names_wiring.sh",
+      "exit": 0,
+      "output": "207:banner \"13j) trait naming gate (SH-219/SH-220, D-105)\"\n208:bash tools/check.sh trait-names\n212:    printf 'FAIL: %s (exit %d)\\n' \"13j) trait naming gate\" \"$st\"\n255:for w in s701_oo_negative_wiring sh194_libc_ratchet_wiring sh227_charstr_ratchet_wiring sh230_adt_wiring sh219_trait_names_wiring test34_tsan_wiring; do\n---\n187:trait_names() {\n188:    python3 \"$root/tools/gates/trait_name_check.py\" --selftest >/dev/null || {\n190:    python3 \"$root/tools/gates/trait_name_check.py\" \"$root\"\n208:  trait-names) trait_names ;;\n211:  *) echo \"usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | libc-ratchet | charstr-ratchet | adt-signals | trait-names | lint | battle-selftest\" >&2; exit 2 ;;\n---\n-rw-r--r--@ 1 samxx  staff  3099 Dec 25 22:55 test/gates/sh219_trait_names_wiring.sh",
+      "reproduced": true,
+      "claim_matches": true
+    },
+    {
+      "id": "E10",
+      "claim": "Ops 后缀本身没有门禁：trait_name_check、check-all、tools/check.sh 均无 Ops 匹配；其它含 Ops 的文件不是后缀检查",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -n 'Ops' tools/gates/trait_name_check.py; echo \"trait_name_check=$?\"; grep -n 'Ops' selfhost/check-all.sh; echo \"check_all=$?\"; grep -n 'Ops' tools/check.sh; echo \"check_sh=$?\"; echo '---'; grep -rln 'Ops' tools/gates --include='*.py'; grep -rln 'Ops' selfhost/*.sh",
+      "exit": 0,
+      "output": "trait_name_check=1\ncheck_all=1\ncheck_sh=1\n---\ntools/gates/free_fn_check.py\nselfhost/check-ast.sh",
+      "reproduced": true,
+      "claim_matches": true,
+      "note": "free_fn_check.py 的 Ops 仅为 DemoOps 测试夹具（288-289 行）；selfhost/check-ast.sh 的 Ops 仅为 8453 行注释；tools/sh94_slice_audit.py 与 tools/pkg_layout_check.py 是特定旧 trait/PkgOps 的定点检查，不是通用 Ops 后缀门禁。"
+    },
+    {
+      "id": "E11",
+      "claim": "SH-220 卡面 window / 历史计数 / 待做状态 / 验收原文",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && awk 'NR==18||NR==33||NR==82||NR==85||NR==89||NR==90' issues/selfhost/sh220-trait-ops-naming.md",
+      "exit": 0,
+      "output": "| 窗口 | **LANG-73 收口（03-06）之后独立开批**；或仅在段 0（02-09～13） |\ntrait 总数 182, 带 Ops 后缀 160 (88%), 不带 22\n   当前 `trait-name: OK`；159 个 `Ops` trait 的改名与 ARCH 最终名单仍待做。\n`MethodSigOps` → `MethodSignature`。**仅示范，最终名单由 ARCH 出表。**\n- `grep -rc \"^\\s*\\(pub \\)\\?trait .*Ops\\s*{\" selfhost/ct-ast/` 为 0（或达成 ARCH 批准的白名单）；\n- `trait 名 ∩ 类型名 = ∅`（与 SH-219 共用门禁）；",
+      "reproduced": true,
+      "claim_matches": true
+    },
+    {
+      "id": "E12",
+      "claim": "master-schedule 审计窗 12-23～01-16 把 SH-220 列入 trait 三连；SH-209 提前至 01-19～01-23",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && awk 'NR==96||NR==133||NR==134||NR==135' docs/planning/master-schedule.md | cut -c1-360",
+      "exit": 0,
+      "output": "> **2026-12-22 D-64 重锚（USER 批准\"同意，日期再调整\"）**：DEV 实际速度穿越原排期约 6 周（M2/迁移/快赢包/GATE-SEC/审计批全部 12-20～22 完成，`v1.9.0` 已发）。1 月源码线大面积腾空，重锚：**SH-195 提前至 12-23 开工（01-16 目标收口）**、**SH-209 提前至 01-19～23**、审计面小卡（SH-223 实施 / 226 / 216 / 218 / 219 / 220）随批穿插、SH-167/154/191 改随批清不占独立窗；**fmt MVP（01-22～28）与首次全量锁形（01-28～02-03）维持**（LANG-73 全闭环 = 02-03）；LANG-62 设计、P4 链（M3 05-11 起）维持；2\n| **12-23～01-16** | **SH-195** 狗粮化 D4→D3→D2（build_pkg 域优先；**D-64 提前开工（USER 批 12-22），原窗 03-09～04-24 腾空**；前置 SH-188/201 ✅ 已清） | selfhost 源码 | DEV | D2 realloc 直调归零；D3 snprintf 归零；D4 判定核心 match 化；seed 两轮逐字节 |\n| 12-23～01-16 批间 | **审计面小卡随批穿插**：SH-223 实施（features F-ID，路线 C 已裁 REV D-46 + USER 核可 12-22）、SH-226（ct-str stdout 边界）、SH-216（memory 测试矩阵）、SH-218/219/220（trait 三连）、SH-223-sh165 回归补全；**SH-167 / SH-154 / SH-191 / SH-207 改随批清不占独立窗**（原 02-13～16 / 03-03～04 腾空）；SH-224/225/199/200 账面收口随批 | selfhost 源码 | DEV | 各卡红/绿证 + 验收 |\n| **01-19～01-23** | **SH-209** 架构卫生 backlog（**D-64 提前，原 04-27～05-08 腾空**；DG-14 随迁移段 ✅）+ **SH-192** 生成 C hygiene backlog 随批清（D-24） | selfhost 源码 | DEV | 各 DG 红/绿证 |",
+      "reproduced": true,
+      "claim_matches": true
+    },
+    {
+      "id": "E13",
+      "claim": "battle/trait-naming-oo 判词：Q1/Q2、seed 成本、角色名/禁 Ops 规则、名单未定",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && awk 'NR==17||NR==18||NR==34||NR==73||NR==75||NR==76||NR==83||NR==84||NR==85||NR==96||NR==103' battle/trait-naming-oo/verdict.md | cut -c1-260",
+      "exit": 0,
+      "output": "| **Q1** `XxxOps` 是否违背 OO | **成立** |\n| **Q2** 现在是否值得改 | **应改，但不在 LANG-73 迁移批内**——排在收口之后，或仅在段 0 |\n**一个 trait 名在单个生成文件里出现 11 次。** 160 个 trait 全改 = 种子全量重签。\n- 迁移每段收口都要 `check-all + seed` 绿；同时改 160 个 trait 名会**全量重签种子**，\n- 排序：**LANG-73 收口（03-06）之后独立开批**；\n- **唯一例外**：若 ARCH 认为必须内建，只能在**段 0**（02-09～13）做——\n> 1. **禁用无信息后缀**：`Ops` / `Core` / `Aux` / `Mgr`；\n> 2. **用角色名词**，与 `lib/` 的 `Drop` / `Handback` 同风格；\n> 3. **必须避开既有类型名**（SH-219 的同一个坑，方向相反）——改名后\n**注意**：这三条只是示范，**不是最终名单**。160 个 trait 的逐个命名是设计判断，\n- **160 个 trait 的新名未逐一定**（本席只给规则与 3 个样例）；",
+      "reproduced": true,
+      "claim_matches": true
+    },
+    {
+      "id": "E14",
+      "claim": "语言规范：Ops 禁用 + D-37/D-39 trait 命名与晋升原则",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && awk 'NR==229||NR==230||NR==231||NR==232||NR==233||NR==2276||NR==2277||NR==2278||NR==2279||NR==2280' docs/language-spec.md | cut -c1-260",
+      "exit": 0,
+      "output": "与文件**主类型**完全一致（`Foo.type.ct` 以 `Foo` 为主类型）。**trait 名禁用 `Ops` 后缀**\n（USER 2026-12-17：「Ops 就不能用，这根本不是 OO 的方式」；与 §5 的 trait 命名原则同源）——\n迁移期若原 trait 名仍带 `Ops`，文件名取其**去后缀形式**（`FieldRow.trait.ct` 内为\n`trait FieldRowOps`），由 D-37 的改名批次统一清掉后缀，文件名不再变动。\n\n**trait 命名原则**（USER 2026-12-17，D-37）：trait 必须描述**特征**（如 `Comparable`、\n`Iterable` 式的能力契约），**禁用 `XxxOps` 操作打包式命名**——一串操作的集合不是特征；\n单实现接缝应使用固有 `impl S { }`（成员方法与 `static` 静态方法均可直接挂载，无需\n经过 trait）。**trait 随第二实现诞生**（USER 2026-12-17，D-39）：禁止为单实现立\ntrait——单实现 = 固有 impl；**第二个实现真实出现的那一刻，才把接缝提升为 trait**。",
+      "reproduced": true,
+      "claim_matches": true
+    },
+    {
+      "id": "E15",
+      "claim": "SH-220 验收 grep 当前计数（要求 0）",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -rhE '^[[:space:]]*(pub )?trait .*Ops[[:space:]]*\\{' selfhost/ct-ast --include='*.ct' | wc -l",
+      "exit": 0,
+      "output": "160",
+      "reproduced": true,
+      "claim_matches": true,
+      "note": "该验收口径计数含私有 DriverOps；当前 160，未达到卡面要求的 0。"
+    },
+    {
+      "id": "E16",
+      "claim": "trait 名进入生成 C 符号：MethodSigOps 在 bootstrap/ct-ast/Symbols.c 出现 11 次",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -c MethodSigOps bootstrap/ct-ast/Symbols.c; grep -n MethodSigOps bootstrap/ct-ast/Symbols.c | head -1",
+      "exit": 0,
+      "output": "11\n572: const struct symbols_MethodSigOps_vtbl ct_symbols_MethodSig_symbols_MethodSigOps_vtable;",
+      "reproduced": true,
+      "claim_matches": true
+    },
+    {
+      "id": "E17",
+      "claim": "SH-209 卡面窗口仍为 04-27～05-08（未随 D-64 更新为 01-19～23）",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -n '窗口' issues/selfhost/sh209-arch-hygiene-backlog.md",
+      "exit": 0,
+      "output": "8:| 窗口 | **04-27～05-08（正式）**（2026-12-16 撞车修正顺延：原 04-13～04-24 与 SH-195 修正后窗口 03-09～04-24 重叠，顺延至 P2+P3 收尾；[定序](../../docs/planning/post-oo-queue-ordering.md) P2+P3 尾段——DG-14 随 LANG-73 迁移段） |",
+      "reproduced": true,
+      "claim_matches": true
+    }
+  ],
+  "anchors": [
+    {
+      "id": "A1",
+      "file": "selfhost/ct-ast/cli/Driver.h.ct",
+      "line": 64,
+      "note": "唯一的私有 Ops trait：trait DriverOps（160 Ops 中的第 160 个）"
+    },
+    {
+      "id": "A2",
+      "file": "selfhost/ct-ast/symbols/FieldRow.trait.ct",
+      "line": 12,
+      "note": "pub trait FieldRowOps 声明"
+    },
+    {
+      "id": "A3",
+      "file": "selfhost/ct-ast/symbols/Symbols.type.ct",
+      "line": 573,
+      "note": "FieldRowOps 的两个 impl：StructDef / StructTmpl"
+    },
+    {
+      "id": "A3-2",
+      "file": "selfhost/ct-ast/symbols/Symbols.type.ct",
+      "line": 979,
+      "note": "FieldRowOps 的两个 impl：StructDef / StructTmpl"
+    },
+    {
+      "id": "A4",
+      "file": "issues/selfhost/sh220-trait-ops-naming.md",
+      "line": 18,
+      "note": "卡面窗口：LANG-73 收口（03-06）之后独立开批；或仅在段 0（02-09～13）"
+    },
+    {
+      "id": "A5",
+      "file": "issues/selfhost/sh220-trait-ops-naming.md",
+      "line": 33,
+      "note": "卡面实测：trait 总数 182，Ops 160，不带 22（与 HEAD 不一致）"
+    },
+    {
+      "id": "A6",
+      "file": "issues/selfhost/sh220-trait-ops-naming.md",
+      "line": 82,
+      "note": "159 个 Ops trait 改名与 ARCH 最终名单仍待做；示例不是最终名单"
+    },
+    {
+      "id": "A6-2",
+      "file": "issues/selfhost/sh220-trait-ops-naming.md",
+      "line": 85,
+      "note": "159 个 Ops trait 改名与 ARCH 最终名单仍待做；示例不是最终名单"
+    },
+    {
+      "id": "A7",
+      "file": "issues/selfhost/sh220-trait-ops-naming.md",
+      "line": 89,
+      "note": "验收：Ops 计数为 0（或白名单）+ trait 名 ∩ 类型名 = ∅"
+    },
+    {
+      "id": "A7-2",
+      "file": "issues/selfhost/sh220-trait-ops-naming.md",
+      "line": 90,
+      "note": "验收：Ops 计数为 0（或白名单）+ trait 名 ∩ 类型名 = ∅"
+    },
+    {
+      "id": "A8",
+      "file": "docs/planning/task-dispatch-2026-12-13.md",
+      "line": 57,
+      "note": "D-64：SH-209 提前至 01-19～23；审计小卡（含 SH-220）12-23～01-16 随批穿插"
+    },
+    {
+      "id": "A9",
+      "file": "docs/planning/task-dispatch-2026-12-13.md",
+      "line": 80,
+      "note": "D-41：DiagnosticSink 晋升提前到 LANG-69 起步窗 01-22～28；PkgFetcher 维持 SH-209 窗；折叠在其后"
+    },
+    {
+      "id": "A10",
+      "file": "docs/planning/task-dispatch-2026-12-13.md",
+      "line": 82,
+      "note": "D-39：trait 随第二实现诞生（175 个伪 trait）；变盘点登记表 01-27～02-06；晋升触发器 SH-209 窗 04-27～05-08"
+    },
+    {
+      "id": "A11",
+      "file": "docs/planning/task-dispatch-2026-12-13.md",
+      "line": 84,
+      "note": "D-37：174 个单实现 trait 折叠；设计 01-27～02-06；实施 SH-209 窗 04-27～05-08；规范禁 XxxOps"
+    },
+    {
+      "id": "A12",
+      "file": "docs/planning/task-dispatch-2026-12-13.md",
+      "line": 62,
+      "note": "D-59 实为 SH-225 字符串转换 API 对称化（as_/to_），非 trait 命名条款"
+    },
+    {
+      "id": "A13",
+      "file": "docs/planning/master-schedule.md",
+      "line": 96,
+      "note": "D-64 重锚：SH-209 01-19～23；审计面小卡含 218/219/220 随批穿插"
+    },
+    {
+      "id": "A14",
+      "file": "docs/planning/master-schedule.md",
+      "line": 134,
+      "note": "12-23～01-16 批间：SH-218/219/220（trait 三连）"
+    },
+    {
+      "id": "A15",
+      "file": "docs/planning/master-schedule.md",
+      "line": 135,
+      "note": "SH-209 01-19～01-23（D-64 提前）"
+    },
+    {
+      "id": "A16",
+      "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+      "line": 8,
+      "note": "SH-209 卡面窗口仍是 04-27～05-08"
+    },
+    {
+      "id": "A17",
+      "file": "docs/language-spec.md",
+      "line": 2276,
+      "note": "§5 trait 命名原则：角色/特征名、禁 XxxOps；trait 随第二实现诞生"
+    },
+    {
+      "id": "A17-2",
+      "file": "docs/language-spec.md",
+      "line": 2277,
+      "note": "§5 trait 命名原则：角色/特征名、禁 XxxOps；trait 随第二实现诞生"
+    },
+    {
+      "id": "A17-3",
+      "file": "docs/language-spec.md",
+      "line": 2278,
+      "note": "§5 trait 命名原则：角色/特征名、禁 XxxOps；trait 随第二实现诞生"
+    },
+    {
+      "id": "A17-4",
+      "file": "docs/language-spec.md",
+      "line": 2279,
+      "note": "§5 trait 命名原则：角色/特征名、禁 XxxOps；trait 随第二实现诞生"
+    },
+    {
+      "id": "A17-5",
+      "file": "docs/language-spec.md",
+      "line": 2280,
+      "note": "§5 trait 命名原则：角色/特征名、禁 XxxOps；trait 随第二实现诞生"
+    },
+    {
+      "id": "A18",
+      "file": "docs/language-spec.md",
+      "line": 229,
+      "note": "trait 名禁用 Ops 后缀；迁移期文件名去后缀；由 D-37 改名批清除"
+    },
+    {
+      "id": "A18-2",
+      "file": "docs/language-spec.md",
+      "line": 230,
+      "note": "trait 名禁用 Ops 后缀；迁移期文件名去后缀；由 D-37 改名批清除"
+    },
+    {
+      "id": "A18-3",
+      "file": "docs/language-spec.md",
+      "line": 231,
+      "note": "trait 名禁用 Ops 后缀；迁移期文件名去后缀；由 D-37 改名批清除"
+    },
+    {
+      "id": "A18-4",
+      "file": "docs/language-spec.md",
+      "line": 232,
+      "note": "trait 名禁用 Ops 后缀；迁移期文件名去后缀；由 D-37 改名批清除"
+    },
+    {
+      "id": "A18-5",
+      "file": "docs/language-spec.md",
+      "line": 233,
+      "note": "trait 名禁用 Ops 后缀；迁移期文件名去后缀；由 D-37 改名批清除"
+    },
+    {
+      "id": "A19",
+      "file": "docs/decisions/D-105.md",
+      "line": 15,
+      "note": "4 对限时命名例外；D-37 折叠即失效；13j 门禁与白名单注记"
+    },
+    {
+      "id": "A19-2",
+      "file": "docs/decisions/D-105.md",
+      "line": 16,
+      "note": "4 对限时命名例外；D-37 折叠即失效；13j 门禁与白名单注记"
+    },
+    {
+      "id": "A19-3",
+      "file": "docs/decisions/D-105.md",
+      "line": 38,
+      "note": "4 对限时命名例外；D-37 折叠即失效；13j 门禁与白名单注记"
+    },
+    {
+      "id": "A19-4",
+      "file": "docs/decisions/D-105.md",
+      "line": 62,
+      "note": "4 对限时命名例外；D-37 折叠即失效；13j 门禁与白名单注记"
+    },
+    {
+      "id": "A19-5",
+      "file": "docs/decisions/D-105.md",
+      "line": 63,
+      "note": "4 对限时命名例外；D-37 折叠即失效；13j 门禁与白名单注记"
+    },
+    {
+      "id": "A19-6",
+      "file": "docs/decisions/D-105.md",
+      "line": 64,
+      "note": "4 对限时命名例外；D-37 折叠即失效；13j 门禁与白名单注记"
+    },
+    {
+      "id": "A19-7",
+      "file": "docs/decisions/D-105.md",
+      "line": 65,
+      "note": "4 对限时命名例外；D-37 折叠即失效；13j 门禁与白名单注记"
+    },
+    {
+      "id": "A19-8",
+      "file": "docs/decisions/D-105.md",
+      "line": 66,
+      "note": "4 对限时命名例外；D-37 折叠即失效；13j 门禁与白名单注记"
+    },
+    {
+      "id": "A19-9",
+      "file": "docs/decisions/D-105.md",
+      "line": 67,
+      "note": "4 对限时命名例外；D-37 折叠即失效；13j 门禁与白名单注记"
+    },
+    {
+      "id": "A19-10",
+      "file": "docs/decisions/D-105.md",
+      "line": 68,
+      "note": "4 对限时命名例外；D-37 折叠即失效；13j 门禁与白名单注记"
+    },
+    {
+      "id": "A20",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 47,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-2",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 49,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-3",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 50,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-4",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 51,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-5",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 52,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-6",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 53,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-7",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 54,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-8",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 55,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-9",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 56,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-10",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 109,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-11",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 110,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-12",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 111,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-13",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 112,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-14",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 113,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-15",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 114,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-16",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 115,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-17",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 116,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-18",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 117,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-19",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 118,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-20",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 119,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-21",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 120,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-22",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 121,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-23",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 122,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-24",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 123,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-25",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 124,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-26",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 125,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-27",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 126,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A20-28",
+      "file": "tools/gates/trait_name_check.py",
+      "line": 127,
+      "note": "白名单 4 对；正则只查 trait/type/import 交叉与 impl 数，无 Ops 后缀规则"
+    },
+    {
+      "id": "A21",
+      "file": "selfhost/check-all.sh",
+      "line": 207,
+      "note": "13j 块：bash tools/check.sh trait-names"
+    },
+    {
+      "id": "A21-2",
+      "file": "selfhost/check-all.sh",
+      "line": 208,
+      "note": "13j 块：bash tools/check.sh trait-names"
+    },
+    {
+      "id": "A22",
+      "file": "tools/check.sh",
+      "line": 187,
+      "note": "trait-names 命令：先 selftest 再 check"
+    },
+    {
+      "id": "A22-2",
+      "file": "tools/check.sh",
+      "line": 188,
+      "note": "trait-names 命令：先 selftest 再 check"
+    },
+    {
+      "id": "A22-3",
+      "file": "tools/check.sh",
+      "line": 189,
+      "note": "trait-names 命令：先 selftest 再 check"
+    },
+    {
+      "id": "A22-4",
+      "file": "tools/check.sh",
+      "line": 190,
+      "note": "trait-names 命令：先 selftest 再 check"
+    },
+    {
+      "id": "A22-5",
+      "file": "tools/check.sh",
+      "line": 208,
+      "note": "trait-names 命令：先 selftest 再 check"
+    },
+    {
+      "id": "A23",
+      "file": "test/gates/sh219_trait_names_wiring.sh",
+      "line": 1,
+      "note": "13f 接线负例存在（未运行，避免触碰 test/**）"
+    },
+    {
+      "id": "A24",
+      "file": "battle/trait-naming-oo/verdict.md",
+      "line": 17,
+      "note": "Q1 成立；Q2 应改但不在迁移批；角色名/禁 Ops；名单未定"
+    },
+    {
+      "id": "A24-2",
+      "file": "battle/trait-naming-oo/verdict.md",
+      "line": 18,
+      "note": "Q1 成立；Q2 应改但不在迁移批；角色名/禁 Ops；名单未定"
+    },
+    {
+      "id": "A24-3",
+      "file": "battle/trait-naming-oo/verdict.md",
+      "line": 34,
+      "note": "Q1 成立；Q2 应改但不在迁移批；角色名/禁 Ops；名单未定"
+    },
+    {
+      "id": "A24-4",
+      "file": "battle/trait-naming-oo/verdict.md",
+      "line": 83,
+      "note": "Q1 成立；Q2 应改但不在迁移批；角色名/禁 Ops；名单未定"
+    },
+    {
+      "id": "A24-5",
+      "file": "battle/trait-naming-oo/verdict.md",
+      "line": 84,
+      "note": "Q1 成立；Q2 应改但不在迁移批；角色名/禁 Ops；名单未定"
+    },
+    {
+      "id": "A24-6",
+      "file": "battle/trait-naming-oo/verdict.md",
+      "line": 85,
+      "note": "Q1 成立；Q2 应改但不在迁移批；角色名/禁 Ops；名单未定"
+    },
+    {
+      "id": "A24-7",
+      "file": "battle/trait-naming-oo/verdict.md",
+      "line": 96,
+      "note": "Q1 成立；Q2 应改但不在迁移批；角色名/禁 Ops；名单未定"
+    },
+    {
+      "id": "A24-8",
+      "file": "battle/trait-naming-oo/verdict.md",
+      "line": 103,
+      "note": "Q1 成立；Q2 应改但不在迁移批；角色名/禁 Ops；名单未定"
+    },
+    {
+      "id": "A25",
+      "file": "bootstrap/ct-ast/Symbols.c",
+      "line": 572,
+      "note": "trait 名进入生成 C 符号；MethodSigOps 在本文件 11 次"
+    },
+    {
+      "id": "A26",
+      "file": "docs/decisions/D-037.md",
+      "line": 1,
+      "note": "同号 D-037 是导出头 ABI，不是 trait 折叠"
+    },
+    {
+      "id": "A27",
+      "file": "docs/decisions/D-039.md",
+      "line": 1,
+      "note": "同号 D-039 是 print/println 数据通道，不是 trait 晋升"
+    },
+    {
+      "id": "A28",
+      "file": "docs/decisions/D-041.md",
+      "line": 1,
+      "note": "同号 D-041 是 Boundary 留 build/，不是 DiagnosticSink 晋升"
+    },
+    {
+      "id": "A29",
+      "file": "docs/decisions/D-064.md",
+      "line": 1,
+      "note": "同号 D-064 是指针型临时接收者，不是日期重锚"
+    },
+    {
+      "id": "A30",
+      "file": "docs/decisions/D-059.md",
+      "line": 1,
+      "note": "同号 D-059 是 import alias，不是字符串 as_/to_ 或 trait 命名"
+    }
+  ],
+  "checks": {
+    "J-1": {
+      "criterion": "当前 Ops trait 数量/实现分布与 D-37 折叠范围核实",
+      "finding": "复算：trait 声明唯一名 189（pub 180，其余私有）；Ops 160（pub 159 + 私有 DriverOps 1）。全部 160 个 Ops 中 159 个恰 1 impl，FieldRowOps 2 impl；全部 trait 中 180 个恰 1 impl、8 个 0 impl、1 个 2 impl。题面『pub trait 181』未复现（实测 180）；『160 Ops / 159 single-impl / 仅 FieldRowOps 多实现』在计入私有 DriverOps 后成立。180 个单实现 trait 与 D-38/D-40 的『180 个单实现折叠批』数值一致；D-37 行文自身写 174（普查时点）。Ops 声明分布：pub Ops 中 86 个在 .h.ct、72 个在 .type.ct、1 个在 .trait.ct；题面『其余 Ops trait 内联在 .type.ct』未复现。",
+      "evidence": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E11",
+        "E12"
+      ],
+      "claim_reproduced": "partial",
+      "anchors": [
+        "A1",
+        "A2",
+        "A3",
+        "A8",
+        "A10",
+        "A11",
+        "A14",
+        "A15"
+      ]
+    },
+    "J-2": {
+      "criterion": "若 A：成本（文件/行/seed/测试）与是否与 D-37/D-39 冲突",
+      "finding": "trait 名进入生成 C 符号：MethodSigOps 在 bootstrap/ct-ast/Symbols.c 出现 11 次（E16）；trait-naming-oo 判词据此认定 160 个 trait 全改=种子全量重签（E13），SH-220 卡亦同（A7 所在卡 58-67 行）。当前 159 个单实现 Ops（含私有 DriverOps）位于 D-37『180 个单实现』折叠范围，折叠将删除这些 trait 声明并把方法并入宿主固有 impl；存活多实现 Ops 仅 FieldRowOps。A 先在 159+1 个 Ops 上统一改名，随后 D-37 又删除其中 159 个单实现 trait，与 D-39『单实现=固有 impl、第二实现才晋升 trait』的时序相冲突。A 还缺执行前提：SH-220 卡面与 battle 判词均写明最终名单由 ARCH 出表、尚未确定（A6、A24）。",
+      "evidence": [
+        "E16",
+        "E13",
+        "E2",
+        "E5",
+        "E11"
+      ],
+      "claim_reproduced": "true",
+      "anchors": [
+        "A4",
+        "A5",
+        "A6",
+        "A11",
+        "A13",
+        "A24",
+        "A25"
+      ]
+    },
+    "J-3": {
+      "criterion": "若 B/C：现存保护（13j trait∩type 门禁、D-105 白名单）是否保留、还缺什么（Ops 后缀检查/存活多实现 trait 的命名）",
+      "finding": "13j 已落地并实跑绿：trait 名 ∩ 类型名=∅，D-105 白名单恰 4 对（EmitInvariant / ExprBinding / ExprTraitInst / ExprTry），selftest 6 夹具通过（E7、E8），check-all 13j 接线与 test/gates/sh219_trait_names_wiring.sh 存在（E9）。Ops 后缀检查不存在：trait_name_check.py 无 Ops 规则，check-all 与 tools/check.sh 无 Ops 匹配（E10）。SH-220 卡验收要求 Ops 计数为 0（或白名单），当前 grep 实测 160（+私有 DriverOps），验收未达成（E15）。B/C 可保留 13j 与 D-105 白名单；缺的是 Ops 后缀门禁（或把 Ops 改名并入 D-37 并设触发），以及 SH-220 验收/触发改写。",
+      "evidence": [
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "E11",
+        "E15"
+      ],
+      "claim_reproduced": "true",
+      "anchors": [
+        "A7",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23"
+      ]
+    },
+    "J-4": {
+      "criterion": "若 B/C：D-37 折叠后存活多实现 trait 的命名路径与 owner；是否需要新增/保留夹具或门禁",
+      "finding": "当前唯一多实现 trait 是 FieldRowOps（2 impl：StructDef/StructTmpl），声明在 symbols/FieldRow.trait.ct；它不是 D-105 的 trait/type 同名例外，13j 只查 trait∩type，不检查其 Ops 后缀（E3、E10）。D-37 只折叠单实现 trait（当前 180 个）；8 个零实现与 1 个多实现不在折叠范围。FieldRowOps 存活，需在 D-37 清除 Ops 命名时或之后改为角色名。owner：D-37 设计归 ARCH（01-27～02-06），实施归 SH-209（D-37 行文 04-27～05-08；D-64/master 已提前到 01-19～23，SH-209 卡面未同步）；SH-220 最终名单由 ARCH 出表。现成夹具可保留：FieldRowOps 的双实现即多实现样本；门禁需新增 Ops 后缀检查或『折叠后存活多实现』触发器，目前无自动机制。",
+      "evidence": [
+        "E3",
+        "E5",
+        "E14",
+        "E10",
+        "E15",
+        "E17"
+      ],
+      "claim_reproduced": "true",
+      "anchors": [
+        "A2",
+        "A3",
+        "A10",
+        "A11",
+        "A16",
+        "A17",
+        "A18"
+      ]
+    },
+    "J-5": {
+      "criterion": "SH-220 的状态与窗口冲突如何处理（卡窗/审计窗/SH-209/D-37 窗）",
+      "finding": "卡面 window=『LANG-73 收口（03-06）之后独立开批；或仅在段 0（02-09～13）』（E11），但 master-schedule/D-64 的当前审计窗 12-23～01-16 已把 SH-220 列入 trait 三连（E12）。D-64 把 SH-209 提前至 01-19～23、审计小卡 12-23～01-16；D-37 设计窗 01-27～02-06、实施原写 SH-209 窗 04-27～05-08；D-41 把 DiagnosticSink 晋升提前到 01-22～28，D-40 又要求在 SH-209 窗内先晋升后折叠；SH-209 卡面窗口仍为 04-27～05-08（E17）。时序上：SH-220 审计窗（12-23～01-16）早于 D-37 设计（01-27～02-06），D-41 晋升窗（01-22～28）与 D-64 的 SH-209 窗（01-19～23）、D-37 设计窗交叠，D-37 实施窗又被 D-64 提前到 01-19～23；卡窗与排期互相冲突。B 需改写 SH-220 验收/窗口/触发；C 需处理关闭与保留触发器；冲突本身需 ARCH 对齐。",
+      "evidence": [
+        "E5",
+        "E6",
+        "E11",
+        "E12",
+        "E17"
+      ],
+      "claim_reproduced": "true",
+      "anchors": [
+        "A4",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A13",
+        "A14",
+        "A15",
+        "A16"
+      ]
+    },
+    "J-6": {
+      "criterion": "三个方案与 USER 2026-12-17 命名原则（Ops 禁用、角色名）一致",
+      "finding": "USER 2026-12-17 原则：trait 名描述角色/特征，禁用 Ops/Core/Aux/Mgr，避开同期类型名；单实现不立 trait，第二实现真实出现才晋升（E13、E14、A17/A18/A24）。A 直接改名符合『禁用 Ops』，但先把 159 个单实现 Ops 改名、再由 D-37 删除，违反『单实现=固有 impl / 第二实现才晋升』的时序，且名单未出（A6、A24）。B 保留 13j、等 D-37 折叠后只对存活多实现 trait 命名，与 D-39 时序一致；但等待期内 SH-220 现验收『Ops=0』不可能达成，需改写验收/窗口/触发（E15）。C 把单实现 Ops 交给 D-37 删除、只保留多实现触发器，与 D-39 一致；若不补 Ops 后缀门禁，未来新 trait 仍可带 Ops（E10）。D-59 在仓内实为字符串转换 API 对称化（as_=view、to_=copy），docs/decisions/D-059 是 import alias；两者都不是 trait 命名条款，不能直接作为 J-6 的 trait 命名依据（E5、E6）。",
+      "evidence": [
+        "E13",
+        "E14",
+        "E6",
+        "E11",
+        "E5"
+      ],
+      "claim_reproduced": "true",
+      "anchors": [
+        "A12",
+        "A17",
+        "A18",
+        "A24",
+        "A30"
+      ]
+    }
+  },
+  "discrepancies": [
+    "题面『pub trait 共 181 个』与 HEAD 实测不符：pub trait 声明 180 个；trait 唯一名 189 个（含私有重复/未用）。",
+    "题面『160 个以 Ops 结尾』成立的前提是计入私有 trait DriverOps（cli/Driver.h.ct:64）；pub Ops 只有 159 个。",
+    "题面『159 个恰有 1 个 impl / 唯一多实现 FieldRowOps』在全部作用域（含 DriverOps）成立；若只看 pub Ops，则是 158 个单实现 + FieldRowOps 2 实现。",
+    "题面『其余 Ops trait 内联在 .type.ct』与 HEAD 不符：pub Ops 中 86 个声明在 .h.ct、72 个在 .type.ct、1 个在 .trait.ct；私有 DriverOps 也在 .h.ct。",
+    "题面 D-37/D-39/D-41/D-64 对应 docs/planning/task-dispatch-2026-12-13.md 中的同名条目；docs/decisions/D-037、D-039、D-041、D-064 是四个内容无关的独立决策（ABI、print、Boundary、指针型临时接收者）。",
+    "题面 J-6 引用『D-59 原则』；仓内 task-dispatch D-59 是 SH-225 字符串转换 API 对称化（as_/to_），docs/decisions/D-059 是 import alias；两者均非 trait 命名规范。",
+    "SH-220 卡面计数 182/160 与 HEAD 的 189 唯一 trait / 160 全部 Ops 不一致；卡面标题『160 个 trait』与 Ops 总数 160 一致。",
+    "SH-209 卡面窗口 04-27～05-08 与 master-schedule/D-64 的 SH-209 01-19～01-23 不一致（卡面未同步）。"
+  ]
+}
