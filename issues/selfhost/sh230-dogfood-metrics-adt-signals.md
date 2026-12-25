@@ -1,7 +1,7 @@
 ---
 id: SH-230
 title: "dogfood_metrics 五信号升级：真实 ADT/match 质量度量（含注释剥离）"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-12-25
@@ -46,8 +46,8 @@ SH-126 S11 行不变）、`tools/gates/dogfood_adt_check.py`（棘轮判定 + �
 `tools/gates/dogfood-adt-baseline.json`（独立 pin）、
 `tools/check.sh adt-signals`、`selfhost/check-all.sh` 13i（`run_gate` 保持 11）、
 `selfhost/check-ast.sh` gate 8。红证 `test/gates/sh230_adt_signals.sh`（红提交
-`ef5078849`，8 项失败）→ 实现后转绿；接线负例
-`test/gates/sh230_adt_wiring.sh`。
+`a27d1ca9b`，原 `ef5078849`；rebase 到 `bd71eca9e` 后 sha 重写，8 项失败）→
+实现后转绿；接线负例 `test/gates/sh230_adt_wiring.sh`（13f）。
 
 实测 pin（`dogfood-adt-baseline.json`，树 `94849f2fb`，注释/字符串已剥离）：
 
@@ -82,3 +82,17 @@ SH-126 S11 行不变）、`tools/gates/dogfood_adt_check.py`（棘轮判定 + �
 up 信号压低（只接受改进与首次 onboard）。`--selftest` 覆盖五个方向负例
 （新合成 cast / 新 ≥3 分支链 / 新重复 `#define` / 删 payload enum / 删
 payload arm）与一个正例夹具，并证明注释/字符串不计数。
+
+## 复核（2026-12-25）
+
+Checker（`checker-sh230`，D-60②，上下文隔离 subagent）：**绿**——A1/A2/A3 逐项
+满足。独立重跑：`sh230_adt_signals` OK、`sh230_adt_wiring` OK、
+`dogfood_metrics --print` 五信号表与 ≥3 分支口径注释、`dogfood_adt_check.py --report`
+pin 全匹配、`tools/check.sh adt-signals` OK、`tools/check.sh libc-ratchet` OK、
+两侧 `--selftest` OK；自建临时树注入新合成 cast / 新 ≥3 分支链 / 新重复 `#define` /
+删 payload enum / 删 payload arm 均转红，`--write-baseline` 两种回归均拒绝。确认
+`tools/dogfood_baseline.json` 未动、`run_gate` 计数=11、check-all 13i 与 check-ast
+gate 8 接线在位。全量 `check-all: OK (18 hard gates green)`（`.temp/sh230/checkall.out`）。
+
+本地证据：`test/gates/sh230_adt_signals.sh`（红 `.temp/sh230/red.out`，8 失败 →
+绿）、`test/gates/sh230_adt_wiring.sh`、`.temp/sh230/checkall.out`。
