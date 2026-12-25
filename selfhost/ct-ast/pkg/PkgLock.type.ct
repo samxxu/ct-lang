@@ -141,25 +141,6 @@ pub static int pkg_ptrrows_ensure(char ***rows, int *cap, int need)
 }
 struct PkgLockNs;
 impl PkgLockNs {
-    pub static int pkgo_recs_ensure(struct RecBuffer *recs, int need)
-    {
-        int c;
-        struct PkgRec *grown;
-        if (need <= recs->cap) return 0;
-        c = recs->cap > 0 ? recs->cap : MAX_PKG_DEPS;
-        while (c < need && c < CAP_LIMIT) c *= 2;
-        if (c > CAP_LIMIT) c = CAP_LIMIT;
-        if (need > c) return -1;
-        grown = (struct PkgRec *)realloc(recs->buf, (size_t)c * sizeof(*grown));
-        if (!grown) return -1;
-        memset(grown + recs->cap, 0, (size_t)(c - recs->cap) * sizeof(*grown));
-        recs->buf = grown;
-        recs->cap = c;
-        return 0;
-    }
-}
-struct PkgLockNs;
-impl PkgLockNs {
 pub static int pkg_verify_lock(const char *prog, int actual, struct LockRow **rows, int *nlock, int *cap)
 {
     FILE *f;

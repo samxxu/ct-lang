@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pkg_layout_check.py - SH-126 B1 Pkg layout ratchet.
 
-The package manager used to keep all 45 helpers in one namespace trait
+The package manager used to keep all 44 helpers in one namespace trait
 (`trait PkgOps` + `impl PkgOps for Pkg`) because the emitter cannot spread one
 struct's impl over several units. B1 removes the trait, moves the shared text
 pool/state into the zero-dependency `PkgText` base, then peels the components
@@ -44,7 +44,7 @@ METHODS = [
     "append_words", "lock_reserve", "owned_alloc", "owned_grow", "owned_free",
     "text_grow", "text_begin", "text_cat", "text_quote", "text_dupn",
     "text_dup", "row", "text_fgets", "scrub", "git_diag",
-    "recs_ensure", "read_manifest", "version_parse", "version_cmp",
+    "read_manifest", "version_parse", "version_cmp",
     "range_match", "copy_file", "copy_tree", "dir_digest", "ensure_dir",
     "split_spec", "is_git_ref", "git_url", "git_name", "git_avail",
     "sh_quote", "sh_quote_flags", "git_run", "read_line_of", "git_pick_tag",
@@ -77,7 +77,7 @@ STORE_FUNCS = [
 ]
 LOCK_FUNCS = [
     "pkgo_lock_reserve", "pkg_lockrows_ensure", "pkg_lockparsed_ensure",
-    "pkg_ptrrows_ensure", "pkgo_recs_ensure",
+    "pkg_ptrrows_ensure",
     "pkg_verify_lock", "pkg_lock_keep", "pkg_update", "pkg_update_v2",
     "pkg_verify", "pkg_verify_strict", "manifest_strict_default",
 ]

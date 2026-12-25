@@ -610,6 +610,7 @@ struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
 struct pkg_RecBuffer;
+struct Vec_pkg__PkgRec;
 struct pkg_Pkg;
 struct pkg_IndexModelNs;
 struct pkg_PkgIndex;

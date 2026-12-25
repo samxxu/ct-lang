@@ -1251,3 +1251,21 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   128 `.c` + 130 `.h` / 275195 行，`check-seed` 两轮逐字节通过。
 - 未关闭 D2：余 **46**（4 簇 12 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片⑲·PkgLock report `RecBuffer` → `Vec<PkgRec>`（2026-12-26，battle A 第六切片）
+
+- 红证（T-7）：`baseline: 4c0681037`，`test/gates/d2_pkg_realloc.sh`：
+  `FAIL d2_pkg_realloc: pkg realloc=12 (expected <= 11)`。
+- 改动：`RecBuffer.buf` 的 raw 数组 + `cap` + `n` 改核心 `Vec<PkgRec>`；
+  `PkgLockNs::pkgo_recs_ensure` 删除（方法数 12→11）；`PkgInstall` 的
+  `report_append` 零填 PkgRec 后 `push`、`report.buf[i]` 改 `at(i)`、`report.n`
+  改 `len()`，init/dispose/reset 用空 Vec/释放。`PkgRec` 的 Vec 元素释放为空操作
+  （指针仍归 arena/命令作用域，与原 free 数组一致）。SH-126
+  `pkg_layout_check` 的 `METHODS`/`LOCK_FUNCS` 同步去掉 `recs_ensure`/
+  `pkgo_recs_ensure`（45→44 helpers），`--check`/selftest 绿。
+- 绿：`pkg` realloc 12→11，全树 46→45；`libc-ratchet` OK（`realloc=45`；
+  `PkgLock.type.ct` realloc pin 5→4，pin 合计=45）；`d2_pkg_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 48/48；p88 `emitted_after` 195088→195416
+  （Vec<PkgRec> 实例化随单元发射）；`lang73-census` 重 pin；seed 重签
+  128 `.c` + 130 `.h` / 275662 行，`check-seed` 两轮逐字节通过。
+- 未关闭 D2：余 **45**（4 簇 11 + 零散 34）；验收仍为 `realloc` 直调归零。
+

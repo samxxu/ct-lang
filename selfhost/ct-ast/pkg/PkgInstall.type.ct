@@ -689,9 +689,6 @@ impl PkgInstallOps for PkgInstall {
         self->lock.cap = 0;
         self->lock.len = 0;
         self->lock.rows = 0;
-        self->report.buf = 0;
-        self->report.cap = 0;
-        self->report.n = 0;
         self->force = 0;
         self->check_requires = 0;
         self->quiet = 0;
@@ -714,10 +711,7 @@ impl PkgInstallOps for PkgInstall {
         self->lock.cap = 0;
         self->lock.len = 0;
         self->lock.rows = 0;
-        if (self->report.buf) free(self->report.buf);
-        self->report.buf = 0;
-        self->report.cap = 0;
-        self->report.n = 0;
+        if (self->report.buf.len() > 0) self->report.buf.release();
         if (self->plan.seen.len() > 0) self->plan.seen.release();
         self->inited = 0;
         return 0;
@@ -814,12 +808,14 @@ impl PkgInstallOps for PkgInstall {
                       const char *commit_col, const char *dig, int existed)
     {
         struct PkgRec *rec;
+        struct PkgRec recv;
 
-        if (PkgLockNs::pkgo_recs_ensure(&self->report, self->report.n + 1) != 0) {
+        memset(&recv, 0, sizeof(recv));
+        if (self->report.buf.push(recv) == 0) {
             fprintf(stderr, "ctc: out of memory\n");
             return -1;
         }
-        rec = &self->report.buf[self->report.n++];
+        rec = self->report.buf.at(self->report.buf.len() - 1);
         rec->name = pkg_pathf(self->arena, "%s/%s",
                               publisher[0] ? publisher : "?", name);
         if (!rec->name) return -1;
@@ -1175,7 +1171,7 @@ impl PkgInstallFetchOps for PkgInstall {
 
         self->lock.len = 0;
         self->plan.init(arena, self->plan.index, self->plan.have_index);
-        self->report.n = 0;
+        if (self->report.buf.len() > 0) self->report.buf.release();
         self->lock.rows = 0;
         self->check_requires = 1;
         if (PkgLockNs::pkgo_lock_reserve(&self->lock, 1) != 0) {
@@ -1211,8 +1207,8 @@ impl PkgInstallFetchOps for PkgInstall {
            migration. Refuse and ask for the stale row to be removed. */
         {
             int legacy = 0, official = 0;
-            for (i = 0; i < self->report.n; i++)
-                if (strcmp(self->report.buf[i].name, "ct/std") == 0) official = 1;
+            for (i = 0; i < self->report.buf.len(); i++)
+                if (strcmp(self->report.buf.at(i)->name, "ct/std") == 0) official = 1;
             f = fopen("./ct.lock", "r");
             if (f != NULL) {
                 char *line;
@@ -1273,14 +1269,14 @@ impl PkgInstallFetchOps for PkgInstall {
         if (self->remember_dep( spec) != 0) return 1;
         ninst = 0;
         nreuse = 0;
-        for (i = 0; i < self->report.n; i++) {
-            if (strcmp(self->report.buf[i].action, "reused") == 0) nreuse++;
+        for (i = 0; i < self->report.buf.len(); i++) {
+            if (strcmp(self->report.buf.at(i)->action, "reused") == 0) nreuse++;
             else ninst++;
         }
         if (self->json) {
             printf("{\"requested\":\"%s\",\"packages\":[", spec);
-            for (i = 0; i < self->report.n; i++) {
-                struct PkgRec *r = &self->report.buf[i];
+            for (i = 0; i < self->report.buf.len(); i++) {
+                struct PkgRec *r = self->report.buf.at(i);
                 printf("%s{\"name\":\"%s\",\"version\":\"%s\",\"publisher\":\"%s\","
                        "\"source\":\"%s\",\"url\":\"%s\",\"spec\":\"%s@%s\","
                        "\"tag\":\"%s\","
@@ -1291,15 +1287,15 @@ impl PkgInstallFetchOps for PkgInstall {
                        r->commit, r->store, r->digest, r->action);
             }
             printf("],\"summary\":{\"packages\":%d,\"installed\":%d,\"reused\":%d}}\n",
-                   self->report.n, ninst, nreuse);
+                   self->report.buf.len(), ninst, nreuse);
         } else if (self->quiet) {
-            for (i = 0; i < self->report.n; i++)
-                printf("%s %s %s@%s\n", self->report.buf[i].name, self->report.buf[i].version,
-                       self->report.buf[i].url, self->report.buf[i].version);
+            for (i = 0; i < self->report.buf.len(); i++)
+                printf("%s %s %s@%s\n", self->report.buf.at(i)->name, self->report.buf.at(i)->version,
+                       self->report.buf.at(i)->url, self->report.buf.at(i)->version);
         } else {
             printf("requested  %s\n", spec);
-            for (i = 0; i < self->report.n; i++) {
-                struct PkgRec *r = &self->report.buf[i];
+            for (i = 0; i < self->report.buf.len(); i++) {
+                struct PkgRec *r = self->report.buf.at(i);
                 printf("resolved   %s %s\n", r->name, r->version);
                 printf("  source   %s@%s\n", r->url, r->version);
                 if (strcmp(r->tag, "-") != 0) printf("  tag      %s\n", r->tag);
@@ -1309,7 +1305,7 @@ impl PkgInstallFetchOps for PkgInstall {
                 printf("  action   %s\n", r->action);
             }
             printf("%d package(s): %d installed, %d reused\n",
-                   self->report.n, ninst, nreuse);
+                   self->report.buf.len(), ninst, nreuse);
         }
         return 0;
     }

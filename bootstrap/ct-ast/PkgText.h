@@ -525,6 +525,7 @@ struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
 struct pkg_RecBuffer;
+struct Vec_pkg__PkgRec;
 struct pkg_Pkg;
 struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
@@ -583,10 +584,12 @@ struct pkg_LockBuffer {
     int len;
     int rows;
 };
+struct Vec_pkg__PkgRec {
+    struct Buf * h;
+};
+
 struct pkg_RecBuffer {
-    struct pkg_PkgRec * buf;
-    int cap;
-    int n;
+    struct Vec_pkg__PkgRec buf;
 };
 struct pkg_Pkg {
     struct Vec_char_p owned;
@@ -594,6 +597,17 @@ struct pkg_Pkg {
     const char * version;
 };
 extern struct pkg_Pkg pkg_g_pkg;
+struct Vec_pkg__PkgRec ct_Vec_pkg__PkgRec_from(struct pkg_PkgRec * items, int n);
+int ct_Vec_pkg__PkgRec_len(void *self);
+struct pkg_PkgRec ct_Vec_pkg__PkgRec_get(void *self, int i);
+int ct_Vec_pkg__PkgRec_has(void *self, int i);
+struct pkg_PkgRec * ct_Vec_pkg__PkgRec_at(void *self, int i);
+void ct_Vec_pkg__PkgRec_set(void *self, int i, struct pkg_PkgRec v);
+int ct_Vec_pkg__PkgRec_push(void *self, struct pkg_PkgRec v);
+struct pkg_PkgRec ct_Vec_pkg__PkgRec_pop(void *self);
+void ct_Vec_pkg__PkgRec_clear(void *self);
+struct Vec_pkg__PkgRec ct_Vec_pkg__PkgRec_retain(void *self);
+int ct_Vec_pkg__PkgRec_release(void *self);
 char * ct_pkg_pkg_pathf(struct pkg_Pkg *, const char *, ...);
 int ct_pkg_pkg_text_printf(struct pkg_Pkg *, char * *, int *, const char *, ...);
 int ct_pkg_pkg_text_setf(struct pkg_Pkg *, char * *, int *, const char *, ...);

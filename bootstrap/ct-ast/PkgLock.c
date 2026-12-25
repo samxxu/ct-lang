@@ -532,6 +532,7 @@ struct pkg_PkgText;
 struct pkg_PkgRec;
 struct pkg_LockBuffer;
 struct pkg_RecBuffer;
+struct Vec_pkg__PkgRec;
 struct pkg_Pkg;
 struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
@@ -568,7 +569,6 @@ int ct_pkg_PkgLockNs_pkgo_lock_reserve(struct pkg_LockBuffer * lock, int need);
 int ct_pkg_PkgLockNs_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * cap, int need);
 int ct_pkg_PkgLockNs_pkg_lockparsed_ensure(struct pkg_LockParsedRow * * rows, int * cap, int need);
 int ct_pkg_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need);
-int ct_pkg_PkgLockNs_pkgo_recs_ensure(struct pkg_RecBuffer * recs, int need);
 int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_LockRow * * rows, int * nlock, int * cap);
 int ct_pkg_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap);
 int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog);
@@ -684,33 +684,6 @@ int ct_pkg_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
 }
 
 /* selfhost/ct-ast/pkg/PkgLock.type.ct:144 */
-int ct_pkg_PkgLockNs_pkgo_recs_ensure(struct pkg_RecBuffer * recs, int need) {
-    int c;
-    struct pkg_PkgRec * grown;
-    if (need <= recs->cap)     {
-        return 0;
-    }
-    c = ((recs->cap > 0) ? recs->cap : MAX_PKG_DEPS);
-    while (((c < need) && (c < CAP_LIMIT)))     {
-        c *= 2;
-    }
-    if (c > CAP_LIMIT)     {
-        c = CAP_LIMIT;
-    }
-    if (need > c)     {
-        return (-1);
-    }
-    grown = (struct pkg_PkgRec *)(realloc(recs->buf, ((size_t)(c) * sizeof((*grown)))));
-    if ((!grown))     {
-        return (-1);
-    }
-    memset((grown + recs->cap), 0, ((size_t)((c - recs->cap)) * sizeof((*grown))));
-    recs->buf = grown;
-    recs->cap = c;
-    return 0;
-}
-
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:163 */
 int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_LockRow * * rows, int * nlock, int * cap) {
     FILE * f;
     char * line;
@@ -928,7 +901,7 @@ int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_L
     return rc;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:347 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:328 */
 int ct_pkg_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap) {
     FILE * f;
     char * line;
@@ -997,7 +970,7 @@ int ct_pkg_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * s
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:408 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:389 */
 int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     FILE * f;
     char * buf;
@@ -1137,13 +1110,13 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     return 1;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:533 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:514 */
 int ct_pkg_PkgLockNs_pkg_update(const char * prog) {
     (void)(prog);
     return ct_pkg_PkgLockNs_pkg_update_v2(prog);
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:541 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:522 */
 int ct_pkg_PkgLockNs_pkg_verify_strict(void) {
     FILE * f;
     char * line;
@@ -1215,7 +1188,7 @@ int ct_pkg_PkgLockNs_pkg_verify_strict(void) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:602 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:583 */
 int ct_pkg_PkgLockNs_pkg_verify(const char * prog, int strict) {
     struct pkg_LockRow * lrows;
     int nlock;
@@ -1233,7 +1206,7 @@ int ct_pkg_PkgLockNs_pkg_verify(const char * prog, int strict) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:618 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:599 */
 int ct_pkg_PkgLockNs_manifest_strict_default(void) {
     FILE * f;
     char * line;

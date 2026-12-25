@@ -68,9 +68,8 @@ pub struct PkgRec {
 
 /* REF-3 O1 M1: the accumulated ct.lock text and the report row block are
    records, not bare fields, so the Installer can own them once the free
-   functions become methods. `Pkg` embeds both until M5 removes them. The
-   byte layout and growth rules are unchanged: `buf` is the accumulated lock
-   text, `len` the bytes in use, `rows` the lock rows and report rows. */
+   functions become methods. `Pkg` embeds both until M5 removes them.
+   SH-195 D2: the report rows are a core `Vec<PkgRec>` (no raw growth). */
 pub struct LockBuffer {
     char *buf;
     int   cap;
@@ -79,9 +78,7 @@ pub struct LockBuffer {
 };
 
 pub struct RecBuffer {
-    struct PkgRec *buf;
-    int cap;
-    int n;
+    Vec<PkgRec> buf;
 };
 
 /* REF-3 O1 M5: `Pkg` is the command-scope text arena plus the two start-up
