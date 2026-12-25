@@ -188,6 +188,18 @@ if [ "$st" -ne 0 ]; then
     fail=1
 fi
 
+# SH-230: the five ADT/match quality signals (D-78 Wave 3). Same block shape
+# as 13d/13h so the run_gate count stays 11; the pin is its own file, decoupled
+# from the SH-194 libc baseline.
+banner "13i) ADT/match signals (SH-230)"
+bash tools/check.sh adt-signals
+st=$?
+nrun=$((nrun + 1))
+if [ "$st" -ne 0 ]; then
+    printf 'FAIL: %s (exit %d)\n' "13i) ADT/match signals" "$st"
+    fail=1
+fi
+
 # TEST-34: the thread-contract negative must be caught by ThreadSanitizer, not
 # merely documented. `test/thread/05_contract_shared_handle.ct` is the forbidden
 # pattern (one non-atomic counter shared by two workers) and the runner used to

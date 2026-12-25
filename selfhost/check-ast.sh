@@ -8554,6 +8554,19 @@ else
 fi
 
 echo
+echo "== SH-230 ADT/match quality signals =="
+# D-78 Wave 3: the five ADT/match signals (`dogfood_metrics --print`) carry
+# their own pin (tools/gates/dogfood-adt-baseline.json) and judge, decoupled
+# from the SH-194 libc ratchet: three C-style signals only go down, the two
+# payload signals only go up. The selftest proves both directions turn red.
+if python3 tools/gates/dogfood_adt_check.py . >"$work/adt.out" 2>"$work/adt.err" \
+   && python3 tools/gates/dogfood_adt_check.py --selftest >"$work/adt.st" 2>&1; then
+    ok "SH-230 ADT/match signals ($(cat "$work/adt.out"))"
+else
+    bad "SH-230 ADT/match signals" "$(cat "$work/adt.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== SH-126 B3 Symbols narrow entries =="
 # Symbols keeps one state object and narrows its cross-unit surface to four
 # `pub` entry families (`sym_type_*` / `sym_fn_*` / `sym_scope_*` / `sym_adt_*`).

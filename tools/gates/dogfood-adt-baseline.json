@@ -1,0 +1,7 @@
+{
+  "payload_adt_enums": 0,
+  "payload_match_arms": 0,
+  "synthetic_match_cast": 63,
+  "tag_define_copies": 2156,
+  "tag_elseif_chains": 32
+}

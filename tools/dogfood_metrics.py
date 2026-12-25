@@ -20,6 +20,17 @@ Usage: python3 tools/dogfood_metrics.py --check [--root R]
        python3 tools/dogfood_metrics.py --write-baseline [--root R]
        python3 tools/dogfood_metrics.py --selftest
 Exit: 0 ok, 1 a check failed, 2 usage / environment error.
+
+SH-230 (D-78 Wave 3) adds a second, independent family to `--print`: the five
+ADT/match signals
+
+  down-only: synthetic_match_cast, tag_elseif_chains, tag_define_copies
+  up-only:   payload_adt_enums, payload_match_arms
+
+They are decoupled from the SH-194 libc ratchet: their pin lives in
+`tools/gates/dogfood-adt-baseline.json` and their judge is
+`tools/gates/dogfood_adt_check.py`. See the remark lines printed after the
+tables for the caliber of each signal.
 """
 
 import argparse
@@ -51,6 +62,33 @@ UP = [
     ("intern", re.compile(r"\b(?:ct_intern(?:f|_len)?|(?:ct_)?InternNs::intern(?:_len)?)\s*\(")),
     ("errdefer", re.compile(r"\berrdefer\b")),
 ]
+
+# SH-230 (D-78 Wave 3): ADT/match quality signals. The direction is the same
+# kind of ratchet as DOWN/UP above but the pin is a separate file, so a batch
+# that changes the ADT story never touches the SH-194 libc baseline.
+ADT_SIGNALS = [
+    ("synthetic_match_cast", "down"),
+    ("tag_elseif_chains", "down"),
+    ("tag_define_copies", "down"),
+    ("payload_adt_enums", "up"),
+    ("payload_match_arms", "up"),
+]
+ADT_NAMES = [n for n, _ in ADT_SIGNALS]
+
+# `match ((Enum){ .tag = ... })` synthetic cast.
+RE_SYNTHETIC_CAST = re.compile(
+    r"\bmatch\s*\(\s*\(\s*[A-Za-z_]\w*\s*\)\s*\{\s*\.tag\s*=")
+# A tag/kind/op/aux `#define` (the C enum vocabulary).
+RE_TAG_DEFINE = re.compile(
+    r"(?m)^[ \t]*#[ \t]*define[ \t]+((?:N|LE|LS|TK|TS|B)_\w+)")
+# A variant with at least one payload field: `Name(type field, ...)`.
+RE_PAYLOAD_VARIANT = re.compile(
+    r"[A-Za-z_]\w*\s*\(\s*[^()]*[A-Za-z_]\w*[^()]*\)")
+# A match arm binding at least one payload: `Shape.Circle(r) =>` or `.Circle(r) =>`.
+RE_ARM_BINDING = re.compile(
+    r"(?:\.\s*|\b[A-Za-z_]\w*\s*\.\s*)\w+\s*\(\s*(?:(?:ref|mut)\s+)*"
+    r"[A-Za-z_]\w*[^()]*\)")
+RE_ENUM_DECL = re.compile(r"\benum\s+[A-Za-z_]\w*\s*\{")
 
 
 def domain_of(rel):
@@ -113,6 +151,169 @@ def count_text(text):
     for name, rx in DOWN + UP:
         out[name] = len(rx.findall(body))
     return out
+
+
+def _skip_ws(text, i):
+    while i < len(text) and text[i] in " \t\r\n":
+        i += 1
+    return i
+
+
+def _else_if_chain(text, i):
+    """Return the conditions of one `if (...) ... else if (...) ...` chain.
+
+    `i` points at the `if` token. The chain walks real statement bodies (a
+    balanced `{...}` block, or a single statement up to `;`), so an unrelated
+    `else if` later in the file is never pulled into the chain.
+    """
+    conds = []
+    while i < len(text):
+        m = re.match(r"(?:else\s+)?if\s*\(", text[i:])
+        if not m:
+            break
+        j = i + m.end() - 1
+        depth = 0
+        while j < len(text):
+            if text[j] == "(":
+                depth += 1
+            elif text[j] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        if j >= len(text):
+            break
+        conds.append(text[i:j + 1])
+        k = _skip_ws(text, j + 1)
+        if k >= len(text):
+            break
+        if text[k] == "{":
+            depth = 0
+            while k < len(text):
+                if text[k] == "{":
+                    depth += 1
+                elif text[k] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        k += 1
+                        break
+                k += 1
+        else:
+            semi = text.find(";", k)
+            k = semi + 1 if semi >= 0 else k + 1
+        k = _skip_ws(text, k)
+        nxt = re.match(r"else\s+if\s*\(", text[k:])
+        if not nxt:
+            break
+        i = k + nxt.start()
+    return conds
+
+
+def count_tag_elseif_chains(body):
+    """Chains with >= 3 branches that test tag/kind/op/aux (D-78 caliber)."""
+    n = 0
+    for m in re.finditer(r"\bif\s*\(", body):
+        s = m.start()
+        if re.search(r"else\s*$", body[:s]):
+            continue
+        conds = _else_if_chain(body, s)
+        if len(conds) >= 3 and re.search(r"tag|kind|op|aux", " ".join(conds)):
+            n += 1
+    return n
+
+
+def count_payload_adt_enums(body):
+    """Enum declarations carrying at least one payload variant field."""
+    n = 0
+    for m in RE_ENUM_DECL.finditer(body):
+        i = m.end()  # just past the opening `{`
+        depth = 1
+        while i < len(body) and depth:
+            if body[i] == "{":
+                depth += 1
+            elif body[i] == "}":
+                depth -= 1
+            i += 1
+        decl = body[m.end():i - 1]
+        if RE_PAYLOAD_VARIANT.search(decl):
+            n += 1
+    return n
+
+
+def count_payload_match_arms(body):
+    """Match arms whose pattern binds at least one payload field."""
+    n = 0
+    for m in re.finditer(r"=>", body):
+        start = body.rfind("\n", 0, m.start()) + 1
+        if RE_ARM_BINDING.search(body[start:m.start()]):
+            n += 1
+    return n
+
+
+def adt_counts(body):
+    """SH-230 per-file ADT/match signals; `body` is comment/literal-stripped."""
+    return {
+        "synthetic_match_cast": len(RE_SYNTHETIC_CAST.findall(body)),
+        "tag_elseif_chains": count_tag_elseif_chains(body),
+        "payload_adt_enums": count_payload_adt_enums(body),
+        "payload_match_arms": count_payload_match_arms(body),
+    }
+
+
+def ct_files(root):
+    """Every `.ct` file under selfhost/ct-ast and lib, in a stable order."""
+    out = []
+    for base in (CT, "lib"):
+        start = os.path.join(root, base)
+        if not os.path.isdir(start):
+            continue
+        for dirpath, dirs, files in os.walk(start):
+            dirs.sort()
+            for fname in sorted(files):
+                if fname.endswith(".ct"):
+                    out.append(os.path.join(dirpath, fname))
+    return out
+
+
+def scan_adt(root):
+    """Per-domain ADT/match signals. `tag_define_copies` is cross-file: the
+    first definition of a macro name is the canonical one, every later
+    definition in scan order counts as a copy in its own domain."""
+    rows = {}
+    seen = set()
+    for path in ct_files(root):
+        rel = os.path.relpath(path, root)
+        dom = domain_of(rel)
+        with open(path, encoding="utf-8") as fh:
+            body = strip_comments_and_literals(fh.read())
+        row = rows.setdefault(dom, {n: 0 for n in ADT_NAMES})
+        for name, v in adt_counts(body).items():
+            row[name] += v
+        for m in RE_TAG_DEFINE.finditer(body):
+            if m.group(1) in seen:
+                row["tag_define_copies"] += 1
+            else:
+                seen.add(m.group(1))
+    return {d: rows[d] for d in sorted(rows)}
+
+
+def adt_totals(rows):
+    out = {n: 0 for n in ADT_NAMES}
+    for row in rows.values():
+        for n in ADT_NAMES:
+            out[n] += row[n]
+    return out
+
+
+ADT_NOTES = [
+    "synthetic_match_cast: `match ((Enum){ .tag = ... })`, down-only.",
+    "tag_elseif_chains: `if/else if` chains with >=3 branches whose conditions",
+    "  test tag/kind/op/aux, down-only (D-78 unified caliber).",
+    "tag_define_copies: per-file `#define N_*/LE_*/LS_*/TK_*/TS_*/B_*` copies",
+    "  beyond the first definition of the name, down-only.",
+    "payload_adt_enums: enum declarations with >=1 payload variant field, up-only.",
+    "payload_match_arms: match arms binding >=1 payload field, up-only.",
+]
 
 
 def scan(root):
@@ -191,6 +392,17 @@ def print_table(data):
     for dom in sorted(data):
         print("%-22s %s" % (dom, " ".join("%9d" % data[dom][n]
                                           for n in names)))
+
+
+def print_adt_table(data):
+    print("%-22s %s" % ("adt/scope", " ".join("%20s" % n for n in ADT_NAMES)))
+    for dom in sorted(data):
+        print("%-22s %s" % (dom, " ".join("%20d" % data[dom][n]
+                                           for n in ADT_NAMES)))
+    total = adt_totals(data)
+    print("%-22s %s" % ("TOTAL", " ".join("%20d" % total[n] for n in ADT_NAMES)))
+    for note in ADT_NOTES:
+        print("# " + note)
 
 
 def fixture_tree():
@@ -277,6 +489,20 @@ def selftest():
                 "pub struct B {", "pub struct B g_b;\n\npub struct B {"),
            True)
 
+    # SH-230: the five ADT/match signals are counted on the same fixture.
+    with tempfile.TemporaryDirectory() as root:
+        for rel, text in fixture_tree().items():
+            path = os.path.join(root, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+        adt = adt_totals(scan_adt(root))
+        want = {"synthetic_match_cast": 1, "tag_elseif_chains": 0,
+                "tag_define_copies": 0, "payload_adt_enums": 0,
+                "payload_match_arms": 0}
+        if adt != want:
+            fails.append("ADT signals miscount: %s != %s" % (adt, want))
+
     if fails:
         for f in fails:
             print("FAIL: %s" % f, file=sys.stderr)
@@ -304,6 +530,8 @@ def main():
         print("dogfood_metrics: wrote %s (%d domains)" % (path, len(data)))
         return 0
     if args.print:
+        print_adt_table(scan_adt(args.root))
+        print()
         print_table(scan(args.root))
         return 0
     if args.check:
