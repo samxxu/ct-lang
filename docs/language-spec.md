@@ -231,6 +231,17 @@ v1-pre 的 CI/发布门禁在 FP=0 前以 `--check-level=warn` 运行、FP=0 后
 迁移期若原 trait 名仍带 `Ops`，文件名取其**去后缀形式**（`FieldRow.trait.ct` 内为
 `trait FieldRowOps`），由 D-37 的改名批次统一清掉后缀，文件名不再变动。
 
+**SH-219 限时命名例外（D-105 / battle `sh219-trait-names`，2026-12-25）**：下列 4 对
+trait 名与同名 struct 类型名当前允许共用标识符——`EmitInvariant`、`ExprBinding`、
+`ExprTraitInst`、`ExprTry`。仅当同时满足：该 trait 恰有 1 个 impl；声明内联在宿主
+`.type.ct` 中（不是独立 `.trait.ct`）；仓库不存在同名 `<Name>.trait.ct` 且无同基名文件
+冲突；仍在 SH-219 卡登记且 SH-220 的命名名单未占用这些名字。本例外只豁免
+「`trait 名 ∩ 类型名`」的标识符交集，**不**豁免 `X.trait.ct` 与 `X.type.ct` 的同基名互斥、
+**不**改 loader、**不**据此创建 `.trait.ct`；这 4 对之外仍按 `trait 名 ∩ 类型名 = ∅`
+检查。任一失效条件命中即自动失效：D-37 单实现接缝 trait 折叠落地（trait 被删除）、
+任一 trait 出现第二实现、上述生效条件破坏、或 SH-220 命名名单占用这些名字。折叠仍是
+终态（D-37/D-39）；本例外只是折叠前对尚未落地命名门禁的过渡，不以「方法帽」为理由。
+
 **顶层构造**（ct-ast 接受，详见 §3）：
 
 ```

@@ -74,6 +74,10 @@ $ grep -n "MethodSigOps" bootstrap/ct-ast/Symbols.c | head -1
 1. **禁用无信息后缀**：`Ops` / `Core` / `Aux` / `Mgr`；
 2. **用角色名词**，与 `lib/` 的 `Drop` / `Handback` 同风格；
 3. **避开既有类型名**——`trait 名 ∩ 类型名 = ∅`，可机械检查（与 SH-219 同一条门禁）。
+   **例外（D-105，2026-12-25）**：`EmitInvariant` / `ExprBinding` / `ExprTraitInst` /
+   `ExprTry` 4 对单实现、内联 `.type.ct`、无 `.trait.ct` 的名字按 SH-219 的限时命名
+   例外放行；门禁白名单恰为这 4 对并校验单实现/内联/无 `.trait.ct`，陈旧白名单判红。
+   这 4 个名字都不带 `Ops`，不属于本卡改名对象。
 
 样例（已验证不撞名）：`ScopeCoreOps` → `ScopeStore`；`TypeAliasOps` → `TypeAliasTable`；
 `MethodSigOps` → `MethodSignature`。**仅示范，最终名单由 ARCH 出表。**

@@ -1,0 +1,240 @@
+{
+  "battle": "sh219-trait-names",
+  "seat": "evidence",
+  "environment": {
+    "repo": "/Users/samxx/dsh-ws/ct-lang",
+    "os": "Darwin",
+    "cc": "/usr/bin/cc",
+    "head": "8ce39c4a0",
+    "date": "2026-12-25T14:52:22Z",
+    "binary": "skip (no ct binary executed; bootstrap/ct-ast is the generated-C seed)"
+  },
+  "evidence": [
+    {
+      "id": "E01",
+      "command": "git rev-parse --short HEAD; git status --porcelain; uname -s; which cc; date -u +%Y-%m-%dT%H:%M:%SZ",
+      "exit": 0,
+      "output": "head=8ce39c4a0\nstatus=?? battle/sh219-trait-names/\nos=Darwin\ncc=/usr/bin/cc\ndate=2026-12-25T14:52:22Z",
+      "reproduced": true,
+      "note": "Working tree has no source changes; only the untracked battle directory."
+    },
+    {
+      "id": "E02",
+      "command": "for t in EmitInvariant ExprBinding ExprTraitInst ExprTry; do printf '%s ' \"$t\"; git grep -h -E \"^impl $t for \" -- selfhost/ct-ast | wc -l | tr -d ' '; done",
+      "exit": 0,
+      "output": "EmitInvariant 1\nExprBinding 1\nExprTraitInst 1\nExprTry 1",
+      "reproduced": true
+    },
+    {
+      "id": "E03",
+      "command": "git grep -n -E \"^(pub trait|pub struct) (EmitInvariant|ExprBinding|ExprTraitInst|ExprTry)\" -- selfhost/ct-ast",
+      "exit": 0,
+      "output": "selfhost/ct-ast/emit/EmitInvariant.type.ct:144:pub struct EmitInvariant {\nselfhost/ct-ast/emit/EmitterCore.type.ct:135:pub trait EmitInvariant {\nselfhost/ct-ast/grammar/ExprBinding.type.ct:118:pub struct ExprBinding {\nselfhost/ct-ast/grammar/ExprCore.type.ct:290:pub trait ExprTraitInst {\nselfhost/ct-ast/grammar/ExprCore.type.ct:378:pub trait ExprTry {\nselfhost/ct-ast/grammar/ExprCore.type.ct:393:pub trait ExprBinding {\nselfhost/ct-ast/grammar/ExprTraitInst.type.ct:114:pub struct ExprTraitInst {\nselfhost/ct-ast/grammar/ExprTry.type.ct:114:pub struct ExprTry {",
+      "reproduced": true
+    },
+    {
+      "id": "E04",
+      "command": "python3 tools/type_cap_report.py --json | python3 -c \"import json,sys; d=json.load(sys.stdin); [print(t['type'],t['kind'],t['methods']) for t in d['types'] if t['type'] in {'Emitter','Expr','EmitOps','ExprOps','EmitInvariant','ExprBinding','ExprTraitInst','ExprTry'}]; print('report_types',len(d['types']),'EmitOps_present',any(t['type']=='EmitOps' for t in d['types']),'ExprOps_present',any(t['type']=='ExprOps' for t in d['types']))\"",
+      "exit": 0,
+      "output": "EmitInvariant row 0\nEmitter host 44\nExpr host 71\nExprBinding row 0\nExprTraitInst row 0\nExprTry row 0\nreport_types 531 EmitOps_present False ExprOps_present False",
+      "reproduced": true,
+      "note": "type_cap_report has no trait rows at all; host method counts are Emitter=44 and Expr=71. Baseline rows tools/gates/type-cap-baseline.tsv:25 (emit Emitter host 12 44) and :31 (grammar Expr host 5 71)."
+    },
+    {
+      "id": "E05",
+      "command": "python3 - <<'EOF'\nimport re,json,subprocess,os\nd=json.loads(subprocess.check_output(['python3','tools/type_cap_report.py','--json']))\ntypes={t['type'] for t in d['types']}\ntraits=set()\nfor root,_,fs in os.walk('selfhost/ct-ast'):\n    for f in fs:\n        if f.endswith('.ct'):\n            s=open(os.path.join(root,f),errors='ignore').read()\n            traits|={m.group(1) for m in re.finditer(r'^pub trait (\\w+)',s,re.M)}\nprint('trait_names',len(traits),'report_type_names',len(types),'intersection',sorted(traits&types))\nEOF",
+      "exit": 0,
+      "output": "trait_names 180 report_type_names 531 intersection ['EmitInvariant', 'ExprBinding', 'ExprTraitInst', 'ExprTry']",
+      "reproduced": true
+    },
+    {
+      "id": "E06",
+      "command": "python3 - <<'EOF'\nimport re,os\nfrom collections import Counter\nimpls=Counter(); traits=set()\nfor root,_,fs in os.walk('selfhost/ct-ast'):\n    for f in fs:\n        if f.endswith('.ct'):\n            s=open(os.path.join(root,f),errors='ignore').read()\n            traits|={m.group(1) for m in re.finditer(r'^pub trait (\\w+)',s,re.M)}\n            for m in re.finditer(r'^impl\\s+([A-Za-z_]\\w*)(?:<[^>]*>)?\\s+for\\s+',s,re.M): impls[m.group(1)]+=1\nprint('trait_decls',len(traits),'single_impl',sum(1 for t in traits if impls[t]==1),'zero_impl',sum(1 for t in traits if impls[t]==0),'multi_impl',[(t,impls[t]) for t in traits if impls[t]>1])\nfor t in ['EmitInvariant','ExprBinding','ExprTraitInst','ExprTry']: print(t,'impls=',impls[t])\nEOF",
+      "exit": 0,
+      "output": "trait_decls 180 single_impl 179 zero_impl 0 multi_impl [('FieldRowOps', 2)]\nEmitInvariant impls= 1\nExprBinding impls= 1\nExprTraitInst impls= 1\nExprTry impls= 1",
+      "reproduced": true
+    },
+    {
+      "id": "E07",
+      "command": "for n in EmitInvariant ExprBinding ExprTraitInst ExprTry; do printf '%s all=%s selfhost=%s\\n' \"$n\" \"$(git grep -l -E \"^import .*::$n;\" -- '*.ct' | wc -l | tr -d ' ')\" \"$(git grep -l -E \"^import .*::$n;\" -- selfhost/ct-ast | wc -l | tr -d ' ')\"; done",
+      "exit": 0,
+      "output": "EmitInvariant all=3 selfhost=3\nExprBinding all=7 selfhost=6\nExprTraitInst all=11 selfhost=10\nExprTry all=9 selfhost=8",
+      "reproduced": true,
+      "note": "Import statements directly name the same identifiers (e.g. selfhost/ct-ast/emit/Emitter.h.ct:52 'import emit::EmitInvariant;', selfhost/ct-ast/grammar/Expr.h.ct:50/52/54). They import the same-named .type.ct units; counts include docs/design/oo-pilot-artifacts/ExprCallCheck.h.ct:40,42,44."
+    },
+    {
+      "id": "E08",
+      "command": "for n in EmitInvariant ExprBinding ExprTraitInst ExprTry; do printf '%s all=%s src=%s\\n' \"$n\" \"$(git grep -l \"$n\" | wc -l | tr -d ' ')\" \"$(git grep -l \"$n\" -- selfhost/ct-ast | wc -l | tr -d ' ')\"; done",
+      "exit": 0,
+      "output": "EmitInvariant all=46 src=6\nExprBinding all=60 src=9\nExprTraitInst all=73 src=14\nExprTry all=65 src=11",
+      "reproduced": true,
+      "note": "Reference counts, not import counts; same identifier names both trait and struct, so grep cannot split them. Word-boundary counts are 45/59/70/64 because generated C symbols embed the name with prefixes."
+    },
+    {
+      "id": "E09",
+      "command": "git ls-files '*.trait.ct'; git ls-files | grep -E '(EmitInvariant|ExprBinding|ExprTraitInst|ExprTry)\\.trait\\.ct'; echo name_trait_exit=$?",
+      "exit": 0,
+      "output": "selfhost/ct-ast/symbols/FieldRow.trait.ct\ntest/modules/lang73_trait_unit/lib/Named.trait.ct\ntest/modules/lang73_trait_unit/lib/ReadsBase.trait.ct\nname_trait_exit=1",
+      "reproduced": true
+    },
+    {
+      "id": "E10",
+      "command": "git grep -n -E '(emit_EmitInvariant|grammar_ExprBinding|grammar_ExprTraitInst|grammar_ExprTry)_vtbl' -- 'bootstrap/ct-ast/*.h' | head -12; git grep -n -E 'EmitInvariant|ExprBinding|ExprTraitInst|ExprTry' bootstrap/MANIFEST.sha256 | wc -l",
+      "exit": 0,
+      "output": "bootstrap/ct-ast/EmitInvariant.h:574:extern const struct emit_EmitInvariant_vtbl ct_emit_Emitter_emit_EmitInvariant_vtable;\nbootstrap/ct-ast/EmitterCore.h:579:struct emit_EmitInvariant_vtbl {\nbootstrap/ct-ast/ExprCore.h:715:struct grammar_ExprTraitInst_vtbl {\nbootstrap/ct-ast/ExprCore.h:770:struct grammar_ExprTry_vtbl {\nbootstrap/ct-ast/ExprCore.h:782:struct grammar_ExprBinding_vtbl {\n8",
+      "reproduced": true,
+      "note": "Trait names are baked into the generated C seed; bootstrap/MANIFEST.sha256 lists 8 files for these names (lines 43-44,65-66,87-90)."
+    },
+    {
+      "id": "E11",
+      "command": "git grep -n -o \"SH-209 提前至 01-19～23\" docs/planning/task-dispatch-2026-12-13.md docs/planning/master-schedule.md; git grep -n -o \"实施归 SH-209 窗 04-27～05-08\" docs/planning/task-dispatch-2026-12-13.md; git grep -n -o \"SH-209 窗 04-27～05-08\" issues/selfhost/sh219-trait-type-name-collision.md; git grep -n -o \"04-27～05-08\" issues/selfhost/sh209-arch-hygiene-backlog.md | head -1; git grep -n -o \"D-37 裁定「单实现接缝 trait 折叠为固有 impl」\" issues/selfhost/sh219-trait-type-name-collision.md; git grep -n -o \"trait 随第二实现诞生\" docs/language-spec.md; git grep -n -o \"折叠（D-37）维持其后\" docs/planning/task-dispatch-2026-12-13.md; git grep -n -o \"先晋升后折叠\" docs/planning/task-dispatch-2026-12-13.md; git grep -n -o \"审计面小卡\" docs/planning/task-dispatch-2026-12-13.md",
+      "exit": 0,
+      "output": "docs/planning/task-dispatch-2026-12-13.md:57:SH-209 提前至 01-19～23\ndocs/planning/master-schedule.md:96:SH-209 提前至 01-19～23\ndocs/planning/task-dispatch-2026-12-13.md:84:实施归 SH-209 窗 04-27～05-08\nissues/selfhost/sh219-trait-type-name-collision.md:110:SH-209 窗 04-27～05-08\nissues/selfhost/sh209-arch-hygiene-backlog.md:8:04-27～05-08\nissues/selfhost/sh219-trait-type-name-collision.md:99:D-37 裁定「单实现接缝 trait 折叠为固有 impl」\ndocs/language-spec.md:2268:trait 随第二实现诞生\ndocs/planning/task-dispatch-2026-12-13.md:80:折叠（D-37）维持其后\ndocs/planning/task-dispatch-2026-12-13.md:81:先晋升后折叠\ndocs/planning/task-dispatch-2026-12-13.md:57:审计面小卡",
+      "reproduced": true
+    },
+    {
+      "id": "E12",
+      "command": "git grep -n -E \"EmitInvariant|ExprBinding|ExprTraitInst|ExprTry\" docs/language-spec.md; echo names_exit=$?; git grep -n \"双栖\" docs/language-spec.md; echo shuangqi_exit=$?",
+      "exit": 0,
+      "output": "names_exit=1\nshuangqi_exit=1",
+      "reproduced": true
+    },
+    {
+      "id": "E13",
+      "command": "git grep -n -E \"^(pub trait|pub (struct|union|enum)) (EmitInvariantOps|ExprBindingOps|ExprTraitInstOps|ExprTryOps)\" -- '*.ct'; echo candidate_collision_exit=$?; git grep -n \"ExprTryOps\" -- '*.md' | head -5",
+      "exit": 0,
+      "output": "candidate_collision_exit=1\nissues/selfhost/sh219-trait-type-name-collision.md:72:| 1 | **重命名其中一个**（如 trait `ExprTry` → `ExprTryOps`） | 改代码，但只 4 处；与仓库既有 `*Ops` 命名习惯一致 |",
+      "reproduced": true,
+      "note": "No current candidate names exist in question.md. The only *Ops proposal on record is the old SH-219 option 1 example, which violates the newer SH-220 ban."
+    },
+    {
+      "id": "E14",
+      "command": "git grep -n '#define MAX_METHODS' -- selfhost/ct-ast",
+      "exit": 0,
+      "output": "selfhost/ct-ast/grammar/MapBuild.h.ct:38:#define MAX_METHODS 64\nselfhost/ct-ast/symbols/Limits.type.ct:67:#define MAX_METHODS 64\nselfhost/ct-ast/symbols/Symbols.type.ct:44:#define MAX_METHODS 64",
+      "reproduced": true
+    },
+    {
+      "id": "E15",
+      "command": "git grep -n 'pub trait ExprOps' -- '*.ct'; echo expr_ops_exit=$?; git grep -n 'ExprOps' -- selfhost/ct-ast/grammar/ExprCore.type.ct | head -8",
+      "exit": 0,
+      "output": "expr_ops_exit=1\nselfhost/ct-ast/grammar/ExprCore.type.ct:288:/* Phase 35: `ExprOps` is at MAX_METHODS; trait-instance type reading gets the\nselfhost/ct-ast/grammar/ExprCore.type.ct:295:   `ExprOps` is at MAX_METHODS. `custom_index_label` renders `Box<int>` for an\nselfhost/ct-ast/grammar/ExprCore.type.ct:329:   (at MAX_METHODS) like the other small traits. The lookahead never consumes;\nselfhost/ct-ast/grammar/ExprCore.type.ct:340:   sits at MAX_METHODS, and both grammars that need the gate -- the expression\nselfhost/ct-ast/grammar/ExprCore.type.ct:343:   MAX_METHODS, so the construction parser and the auto-deref helper live in\nselfhost/ct-ast/grammar/ExprCore.type.ct:359:   own small trait because `ExprOps` is at MAX_METHODS. */\nselfhost/ct-ast/grammar/ExprCore.type.ct:375:   already sits at MAX_METHODS (the same reason `ExprTraitInst` and `ExprTypes`",
+      "reproduced": true
+    }
+  ],
+  "anchors": [
+    {"file": "selfhost/ct-ast/emit/EmitterCore.type.ct", "line": 101},
+    {"file": "selfhost/ct-ast/emit/EmitterCore.type.ct", "line": 135},
+    {"file": "selfhost/ct-ast/emit/EmitInvariant.type.ct", "line": 144},
+    {"file": "selfhost/ct-ast/emit/EmitInvariant.type.ct", "line": 149},
+    {"file": "selfhost/ct-ast/emit/Emitter.h.ct", "line": 52},
+    {"file": "selfhost/ct-ast/emit/ShellWriter.type.ct", "line": 60},
+    {"file": "selfhost/ct-ast/emit/EmitWriters.h.ct", "line": 162},
+    {"file": "selfhost/ct-ast/grammar/ExprCore.type.ct", "line": 288},
+    {"file": "selfhost/ct-ast/grammar/ExprCore.type.ct", "line": 290},
+    {"file": "selfhost/ct-ast/grammar/ExprCore.type.ct", "line": 378},
+    {"file": "selfhost/ct-ast/grammar/ExprCore.type.ct", "line": 393},
+    {"file": "selfhost/ct-ast/grammar/ExprBinding.type.ct", "line": 118},
+    {"file": "selfhost/ct-ast/grammar/ExprTraitInst.type.ct", "line": 114},
+    {"file": "selfhost/ct-ast/grammar/ExprTry.type.ct", "line": 114},
+    {"file": "selfhost/ct-ast/grammar/ExprCallCheck.type.ct", "line": 244},
+    {"file": "selfhost/ct-ast/grammar/ExprOptional.type.ct", "line": 374},
+    {"file": "selfhost/ct-ast/grammar/ExprTypes.h.ct", "line": 897},
+    {"file": "selfhost/ct-ast/grammar/Expr.h.ct", "line": 50},
+    {"file": "selfhost/ct-ast/grammar/Expr.h.ct", "line": 52},
+    {"file": "selfhost/ct-ast/grammar/Expr.h.ct", "line": 54},
+    {"file": "selfhost/ct-ast/grammar/ExprBinding.type.ct", "line": 39},
+    {"file": "selfhost/ct-ast/grammar/ExprBinding.type.ct", "line": 41},
+    {"file": "docs/design/oo-pilot-artifacts/ExprCallCheck.h.ct", "line": 40},
+    {"file": "docs/language-spec.md", "line": 221},
+    {"file": "docs/language-spec.md", "line": 223},
+    {"file": "docs/language-spec.md", "line": 226},
+    {"file": "docs/language-spec.md", "line": 227},
+    {"file": "docs/language-spec.md", "line": 228},
+    {"file": "docs/language-spec.md", "line": 2265},
+    {"file": "docs/language-spec.md", "line": 2268},
+    {"file": "issues/selfhost/sh219-trait-type-name-collision.md", "line": 72},
+    {"file": "issues/selfhost/sh219-trait-type-name-collision.md", "line": 97},
+    {"file": "issues/selfhost/sh219-trait-type-name-collision.md", "line": 99},
+    {"file": "issues/selfhost/sh219-trait-type-name-collision.md", "line": 110},
+    {"file": "issues/selfhost/sh219-trait-type-name-collision.md", "line": 118},
+    {"file": "issues/selfhost/sh220-trait-ops-naming.md", "line": 74},
+    {"file": "issues/selfhost/sh220-trait-ops-naming.md", "line": 75},
+    {"file": "issues/selfhost/sh220-trait-ops-naming.md", "line": 76},
+    {"file": "issues/selfhost/sh220-trait-ops-naming.md", "line": 78},
+    {"file": "issues/selfhost/sh220-trait-ops-naming.md", "line": 79},
+    {"file": "issues/selfhost/sh209-arch-hygiene-backlog.md", "line": 8},
+    {"file": "docs/planning/task-dispatch-2026-12-13.md", "line": 57},
+    {"file": "docs/planning/task-dispatch-2026-12-13.md", "line": 80},
+    {"file": "docs/planning/task-dispatch-2026-12-13.md", "line": 81},
+    {"file": "docs/planning/task-dispatch-2026-12-13.md", "line": 82},
+    {"file": "docs/planning/task-dispatch-2026-12-13.md", "line": 84},
+    {"file": "docs/planning/master-schedule.md", "line": 96},
+    {"file": "docs/planning/master-schedule.md", "line": 135},
+    {"file": "docs/planning/master-schedule.md", "line": 181},
+    {"file": "docs/reviews/2026-12-17-trait-usage-survey.md", "line": 16},
+    {"file": "docs/reviews/2026-12-17-trait-usage-survey.md", "line": 18},
+    {"file": "docs/reviews/2026-12-17-trait-usage-survey.md", "line": 55},
+    {"file": "tools/gates/type-cap-baseline.tsv", "line": 25},
+    {"file": "tools/gates/type-cap-baseline.tsv", "line": 31},
+    {"file": "bootstrap/MANIFEST.sha256", "line": 43},
+    {"file": "bootstrap/ct-ast/EmitterCore.h", "line": 579},
+    {"file": "bootstrap/ct-ast/ExprCore.h", "line": 715},
+    {"file": "bootstrap/ct-ast/ExprCore.h", "line": 770},
+    {"file": "bootstrap/ct-ast/ExprCore.h", "line": 782},
+    {"file": "tools/check.sh", "line": 138},
+    {"file": "selfhost/ct-ast/symbols/Symbols.type.ct", "line": 44},
+    {"file": "selfhost/ct-ast/symbols/Limits.type.ct", "line": 67},
+    {"file": "selfhost/ct-ast/grammar/MapBuild.h.ct", "line": 38}
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "criterion": "4 个 trait 的“单实现/方法帽而存在”事实成立且被复核",
+      "command": "for t in EmitInvariant ExprBinding ExprTraitInst ExprTry; do printf '%s ' \"$t\"; git grep -h -E \"^impl $t for \" -- selfhost/ct-ast | wc -l; done; python3 tools/type_cap_report.py --json (filter Emitter/Expr/EmitOps/ExprOps/4 names)",
+      "result": "单实现成立：4/4 各恰 1 个 impl（EmitInvariant for Emitter、ExprBinding for ExprCallCheck、ExprTraitInst for ExprOptionalHost、ExprTry for ExprTypesHost）。方法帽数值：type_cap_report --json 共 531 个 type 行，完全没有 trait 行，EmitOps/ExprOps 均不在其中；宿主行 Emitter(host, fields=12, methods=44) 与 Expr(host, fields=5, methods=71)，与 tools/gates/type-cap-baseline.tsv:25,31 一致。EmitOps 确为 trait（EmitterCore.type.ct:101，5 个声明方法）；HEAD 无 pub trait ExprOps，只有 ExprCore.type.ct:288 等注释仍称 “ExprOps is at MAX_METHODS”。MAX_METHODS=64（Symbols.type.ct:44）。结论：单实现事实成立；“因宿主方法帽而保留”只能从部分注释读到，type_cap 报告无法复核 trait 级帽，且 ExprOps 在当前 HEAD 已不存在。",
+      "evidence_ids": ["E02", "E04", "E14", "E15"]
+    },
+    {
+      "id": "J-2",
+      "criterion": "选定的处置不改公共类型/单元名（若改须量化 churn）",
+      "command": "git grep -l -E \"^import .*::<Name>;\" -- '*.ct' (4 names); git grep -l <Name> (4 names)",
+      "result": "按 import 语句数的导入文件：EmitInvariant 3（selfhost 3）、ExprBinding 7（6）、ExprTraitInst 11（10）、ExprTry 9（8）；导入目标就是同名 .type.ct 单元，且与被改的 trait 名共用同一标识符。全仓引用文件数（git grep -l 普通）46/60/73/65，selfhost/ct-ast 内 6/9/14/11。A 明确“类型/单元名/导入不动”，因此这 4 组单元导入无需改；但若做不区分类别的全局标识符改名，会误改这些 import 行，机械核对必须先区分 trait 与类型/单元。HEAD 无任何 A/B 代码改动（git status 仅未跟踪的 battle 目录），A 的 trait 名改动点实际 diff 计数为 0/未实施。",
+      "evidence_ids": ["E07", "E08", "E01"]
+    },
+    {
+      "id": "J-3",
+      "criterion": "若 A：新名不得与既有 trait/type 冲突，且不用 Ops/Core/Aux/Mgr 后缀",
+      "command": "git grep -n -E \"^(pub trait|pub (struct|union|enum)) (candidate names)\" -- '*.ct'; existing trait∩type scan",
+      "result": "SKIP（不可判绿）：HEAD 的 question.md 未给出 A 的 4 个候选新名，无法执行候选名声明冲突检查。既有名冲突检查：trait 名 ∩ type 名恰为这 4 个（180 个 trait 名 vs type_cap 报告 531 个 type 名）。规则面：SH-220 禁用 Ops/Core/Aux/Mgr 后缀、要求角色名词、trait∩type=∅（sh220...md:74-76）；其 ScopeStore/TypeAliasTable/MethodSignature 只是示例、不是本单候选。全仓唯一与这些名字相关的改名提案是 SH-219 旧表里的 ExprTry→ExprTryOps（sh219...md:72），它违反 Ops 后缀禁令；对 4 个 *Ops 假想名做声明冲突检查无命中（exit 1），但即使无冲突也不满足后缀判据。",
+      "evidence_ids": ["E05", "E13", "E12"]
+    },
+    {
+      "id": "J-4",
+      "criterion": "若 A：行为不变、seed 可重签并过 check-seed；改动清单可机械核对",
+      "command": "git status --porcelain; git grep -n '(emit_EmitInvariant|grammar_ExprBinding|grammar_ExprTraitInst|grammar_ExprTry)_vtbl' -- 'bootstrap/ct-ast/*.h'; git grep -c <4 names> bootstrap/MANIFEST.sha256",
+      "result": "SKIP（不得默绿）：HEAD 无 A 实施（工作树无源码改动，证据席亦被禁止改 selfhost/**），故 seed 重签两轮逐字节、check-seed、check-all、以及 4 个 trait 的声明/impl/use diff 清单均未执行，不能记为通过。可复核实操面：trait 名已进入生成 C 种子符号（emit_EmitInvariant_vtbl @ EmitterCore.h:579、grammar_ExprTraitInst_vtbl @ ExprCore.h:715、grammar_ExprTry_vtbl @ ExprCore.h:770、grammar_ExprBinding_vtbl @ ExprCore.h:782），bootstrap/MANIFEST.sha256 有 8 行相关文件，tools/check.sh:138 调用 seed_verify。故 A 一旦实施必须重签 seed 并跑 check-seed/check-all。",
+      "evidence_ids": ["E01", "E10", "E09"]
+    },
+    {
+      "id": "J-5",
+      "criterion": "若 B：例外写得可机械核对（规范有明确定义、卡面记录、不会与 LANG-73 规则冲突）",
+      "command": "git grep -n -E \"EmitInvariant|ExprBinding|ExprTraitInst|ExprTry\" docs/language-spec.md; git grep -n \"双栖\" docs/language-spec.md; git ls-files '*.trait.ct'",
+      "result": "未落地，B 不能核对为通过：language-spec.md 中检索不到这 4 个名字（exit 1）也检索不到“双栖”（exit 1）；§1 仍只有命名锚定+同基名互斥条文（221-228），没有针对这 4 个双栖名的显式例外。SH-219 卡仍把“命名锚定加例外”列为未实施，并在“后续”段改走 D-37（97/99/110/118）。B 的前提事实成立：4 个 trait 均无独立 .trait.ct（git ls-files 只列出 FieldRow.trait.ct 与 2 个测试 fixture；4 名 .trait.ct 检索 exit 1），且规范本身允许单实现 trait 留在 .type.ct（226）。但“例外写得可机械核对”当前为空。",
+      "evidence_ids": ["E12", "E09", "E11"]
+    },
+    {
+      "id": "J-6",
+      "criterion": "若 C：D-37 折叠确实覆盖这 4 个单实现 trait，且本窗口不误触其名字/文件，冲突可在折叠后消失",
+      "command": "impl census; git ls-files '*.trait.ct'; decision/window greps (D-37/D-39/D-40/D-41/D-64/SH-209/SH-219)",
+      "result": "可折叠性事实成立：这 4 个都是单实现且无 .trait.ct；D-37 明定“单实现接缝 trait 折叠为固有 impl”（task-dispatch:84；SH-219 卡:99,110），D-39“trait 随第二实现诞生”（task-dispatch:82；spec:2268）。4 个 impl 的目标是宿主 Emitter / ExprCallCheck / ExprOptionalHost / ExprTypesHost，不是同名 struct，因此折叠删除 trait 声明与 vtable、保留 struct 名，双栖冲突可随之消失（实际折叠属 SH-209 批，本窗未做）。时间/口径冲突：D-64 重锚 SH-209 至 01-19～23（task-dispatch:57；master-schedule:96,135），但 SH-219 卡:110、SH-209 卡:8、D-37:84 仍写 04-27～05-08；D-64 同时把 SH-219/220 列入审计小卡 12-23～01-16（task-dispatch:57），与 C 案“等 SH-209（01-19～23）”的窗口口径不一致。顺序：D-40 要求先晋升后折叠（task-dispatch:81），D-41 只把 DiagnosticSink 晋升提前到 LANG-69 01-22～28、PkgFetcher 仍留 SH-209（task-dispatch:80）；ARCH 设计窗仍为 01-27～02-06（master-schedule:181），晚于 D-64 的 SH-209 窗。数量口径也不一：当前实测 180 trait / 179 单实现（唯一多实现 FieldRowOps=2），而 survey 写 175/174（survey:16,18），D-37 写 174、D-39 写 175、D-38 写 180 个单实现。",
+      "evidence_ids": ["E02", "E06", "E09", "E11"]
+    }
+  ],
+  "limitations": [
+    "A 的 4 个候选新名未在 question.md/被跟踪文件中给出，J-3 的候选名冲突检查为 SKIP。",
+    "A 与 B 在 HEAD 都未实施；seed 重签、check-seed/check-all 未运行（SKIP），不表示通过。",
+    "type_cap_report 不报告 trait 行；题面所述 EmitOps/ExprOps 方法帽数值无法从该工具直接复核，且 pub trait ExprOps 在 HEAD 不存在。",
+    "同一标识符同时命名 trait 与 struct/单元，grep 计数无法区分二者；引用数仅作 churn 量级参考。"
+  ]
+}
