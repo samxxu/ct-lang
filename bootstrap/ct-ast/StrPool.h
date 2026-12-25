@@ -282,6 +282,7 @@ struct grammar_StmtDecl;
 struct grammar_StmtDeferNs;
 struct grammar_PatBind;
 struct grammar_PatGroup;
+struct Vec_grammar__PatBind;
 struct grammar_PatCtx;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
