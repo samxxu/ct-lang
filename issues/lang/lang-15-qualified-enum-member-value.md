@@ -11,6 +11,11 @@
 | 锚点 | `v0.53.1`（`55d89e2b`）；实测 `ct-ast v0.53.1`（HEAD 重建） |
 | 关联 | SH-18（**类型位置**的 `ns::Type`）；本条是**值位置**的 `Type::Member`，解析入口不同 |
 
+> **2026-12-25 D-78 扩展采纳**：外部 ADT/match proposal 的 **E6(a)** 裁定走本卡路线的延伸——
+> C 风格 `pub enum` 常量跨 import + 对 C 风格 enum 的 `match` **穷尽性检查**，一次消灭
+> selfhost 2,784 份 `#define` 标签副本 + 63 处合成 cast（零运行时代价）。实施归
+> [LANG-79](lang-79-adt-match-ergonomics-wave0.md) 定窗后联动，本卡保持 verified 不重开。
+
 ## 现象
 
 枚举成员用 `Type::Member` 取值时，被当成「命名空间里的变量」去查，报

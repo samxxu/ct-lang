@@ -1,0 +1,74 @@
+---
+id: LANG-79
+title: "ADT/match 工效 Wave 0：Option/Result×match×?、tag-match 发射 C switch、主语/简写工效"
+status: open
+area: lang
+severity: P1
+opened: 2026-12-25
+confirmed-by: USER（2026-12-25 "按你的推荐来落库吧"——采纳外部 proposal 四项裁定）
+window: 02-03 锁形复核时定窗（候选：LANG-76 后 / M3 后）
+---
+
+# LANG-79 · ADT/match 工效 Wave 0（E1+E2+E3）
+
+## 背景
+
+外部报告 + proposal（快照 `e3d240ade`）实测：selfhost 7 个 enum 全无 payload、
+75 处 match 中 84% 为合成 cast `match ((Enum){ .tag = k })`、2,784 份 `#define`
+标签副本、90 条 strcmp 链。根因 = ADT/match 当前**比 C switch/else if 更啰嗦**。
+中文译稿：[2026-12-25-external-adt-match-analysis-zh.md](../docs/reviews/2026-12-25-external-adt-match-analysis-zh.md)；
+proposal 存档：[2026-12-25-external-adt-match-proposal-en.md](../docs/reviews/2026-12-25-external-adt-match-proposal-en.md)。
+
+USER 裁定（D-78，2026-12-25）：E1=Option A；E3a=`.Variant`；E6=(a)（归 LANG-15）；
+先 Wave 0（E1+E2+E3），E4/E5/Wave1/Wave2 缓行；排期走选项三（度量随批 SH-230 +
+本卡立卡 + **02-03 锁形复核时定窗**）。
+
+## 范围（Wave 0 三项）
+
+- **E1（Option A 零 ABI 桥）**：`pat_classify`/`pat_parse_atom` 识别内建
+  `Option<T>`/`Result<T,E>` 为双变体虚拟 ADT（`Option.Some(v)` 条件 `.has != 0`
+  payload `.value`；`Result.Ok(v)`/`Result.Err(e)` 同理），语句 + 表达式 match
+  均支持；穷尽性要求两臂或 `_`；`?` 降级零改动；**不迁移** lib/core 结构体布局；
+  S6b 遮蔽优先级不变。
+- **E2（tag-match 发射 C switch）**：谓词 `match_is_switchable`（无 guard 且各臂
+  仅测顶层 `.tag` 或标量字面量，含 `|`）→ 发射干净 `switch (_ct_matchN.tag)`；
+  穷尽 ADT match 尾臂并 `default:`（**用 `abort();` 路线，不用
+  `__builtin_unreachable()`**——SH-189 严格 C99 兼容）；非 switchable 发射器
+  去掉 `if (1 && (...))` 冗余。注意：改变 emitted C → seed 重 pin + SH-194
+  棘轮基线重算。
+- **E3（主语与简写工效）**：E3a 前导点 `.Variant` 简写（0 歧义，`.` 不开头的
+  标识符）+ 0 元变体省 `()`；E3b match 主语静态类型推断修复（方法调用/解引用
+  链 `match (ar->node(n)->kind)`）+ 复合字面量内 `self`→`_self` 改写
+  （dogfooding §3.6）；E3c 臂内早退 = **决策挂起项**（labeled break vs
+  match-表达式化，不得重载裸 `break`——与外层循环 break 冲突）。
+
+## 缓行项（本卡不实施，试点后另卡）
+
+- **E4 字符串字面量模式**（P2）：`const char *` NULL 安全 strcmp 降级 + `Str`
+  先比 len 再 memcmp；与 SH-194 libc 棘轮协同（Wave 1 试点后）；
+- **E5 借用绑定 + 严格 C99 表达式 match**（P2）：**并入 [LANG-56](lang-56-match-binding-ownership.md)**
+  （`ref x`/`&x` 命名归 LANG-56 统一裁定），不另立设计；
+- **Wave 1 试点**：6 个小结构体转真 payload ADT（Warn/Lrawc/Lcleanup/Tcleanup/
+  LowerConfig/Tedge）+ Option/Result 狗粮 + 34 条 tag else-if 链清理（E1–E3
+  落地 + seed 重引导后执行）；
+- **Wave 2 结构清理**：Lstmt 42 字段拆分（净行数 +20~40，收益在 RSS −50~65%
+  与跨变体字段误用编译期拦截）——Wave 1 验证后评估。
+
+## 验收
+
+- A1：E1——内建 Option/Result 语句 + 表达式 match 可用，`?` 不破坏；owning
+  payload ASan 0 错；存量 golden 逐字节不变（新夹具 `test/ast/adt_builtin_opt_res/`）。
+- A2：E2——switchable match 发射 C switch（`if (1 &&` 在 switchable 上归零）；
+  穷尽 ADT match 在 `-Wall -Wextra -Werror=return-type` 下无死尾 return；
+  seed 两轮逐字节重 pin 后 check-all 绿。
+- A3：E3——`.Variant`/0 元省略/方法调用主语/复合字面量 self 正负例
+  （`test/ast/adt_shorthand_subj/`）。
+- A4：度量——SH-230 五信号挂上后本卡落地时 `synthetic_match_cast` 与
+  `if (1 &&` 计数只降不升。
+
+## 窗口
+
+**02-03 锁形复核时定窗**（D-78 选项三）。候选：LANG-76 后（02-20 前插 5–8 天，
+M3 顺延）或 M3 后（03 月下旬，主排期 +1~2 周）。定窗权重：若在 LANG-74 迁移
+（02-12）之前落地 E6a/E2/E3，迁移批直接产出干净形态——但 E6a 归 LANG-15 需
+先行。SH-195 收口进度为决策输入。

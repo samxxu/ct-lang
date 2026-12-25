@@ -10,6 +10,11 @@
 | 窗口 | **1.3.6（patch，已排期，2026-12-07）**：按 B3 统一 retain；若 owner 改借用语义，另开 ADR 并顺延 |
 | 负责人 | DEV（lowering）；VERIFY（ASan 正负例）；REV（规范与 goldens） |
 | 依据 | [LANG-29](lang-29-adt-match-complete.md) §B3、§R29-2；生成 C 对 String/Vec 的不对称处理 |
+
+> **2026-12-25 D-78 归并**：外部 ADT/match proposal 的 **E5a 借用绑定**（`T.Variant(ref x)`
+> 零 retain/release 只读绑定）与 **E5b 严格 C99 表达式 match**（去 GNU `({ ... })`）
+> 归入本卡后续范围统一设计（`ref x` vs `&x` 命名在本卡裁定），不另立卡；
+> 触发时机随 [LANG-79](lang-79-adt-match-ergonomics-wave0.md) Wave 0 落地后评估。
 | 关联 | [LANG-29](lang-29-adt-match-complete.md)、[LANG-36](lang-36-owning-aggregate-container-elements.md)、[LANG-55](lang-55-exported-adt-glue-linkage.md) |
 
 ## 1 现象
