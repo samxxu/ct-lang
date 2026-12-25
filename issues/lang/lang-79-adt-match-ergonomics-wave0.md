@@ -23,6 +23,13 @@ USER 裁定（D-78，2026-12-25）：E1=Option A；E3a=`.Variant`；E6=(a)（归
 先 Wave 0（E1+E2+E3），E4/E5/Wave1/Wave2 缓行；排期走选项三（度量随批 SH-230 +
 本卡立卡 + **02-03 锁形复核时定窗**）。
 
+**D-79 追加（同日，USER 批"同意你的建议，落库吧"）**：Claude 版 proposal
+（[zh](../docs/reviews/2026-12-25-claude-adt-adoption-proposal-zh.md) /
+[en](../docs/reviews/2026-12-25-claude-adt-adoption-proposal-en.md)）与 antigravity 版
+大面积重叠，裁定**合并采纳**：A1/A3/A5/A6 追加进 Wave 0（见下节），W1 与 Wave 1 试点
+合并同批，NodeView/W3 挂备选窗（Wave 1 数据后启动），W4 维持缓行，
+Decision D 取选项 A 的"allow"半版（正式 D-xxx 决策文本随本卡定窗批一并落）。
+
 ## 范围（Wave 0 三项）
 
 - **E1（Option A 零 ABI 桥）**：`pat_classify`/`pat_parse_atom` 识别内建
@@ -41,6 +48,27 @@ USER 裁定（D-78，2026-12-25）：E1=Option A；E3a=`.Variant`；E6=(a)（归
   链 `match (ar->node(n)->kind)`）+ 复合字面量内 `self`→`_self` 改写
   （dogfooding §3.6）；E3c 臂内早退 = **决策挂起项**（labeled break vs
   match-表达式化，不得重载裸 `break`——与外层循环 break 冲突）。
+
+## D-79 追加范围（Wave 0 并入四项）
+
+- **A1 `T.from_tag` 受检视图转换**：越界 tag **trap**（诊断点名类型与值，不走强制 `_` 臂——
+  静默错臂问题不消失只换位置）；`--types` lint 报手写 `(T){ .tag = k }`。闭环运行时红证：
+  越界 tag 静默落末臂（Claude 实测 raw=99 返回末变体值，无诊断无陷阱）。夹具
+  `test/ast/<lang>_from_tag/`：越界非零退出 + 固定消息。
+- **A3 表达式 match 臂类型统一**：整数字面量臂沿用已确立类型、ternary 臂可推断
+  （现红：`match arm yields 'int', but an earlier arm yields 'long'` /
+  `cannot determine the type yielded by this match arm`）。
+- **A5 通配 lint `match-wildcard-over-kind`**：≥8 变体 ADT 上的 `_` 告警，
+  `/* ct: wildcard-ok <reason> */` 豁免；用户 opt-in，**selfhost 先 report mode**
+  （check-all 报告不失败），计数以 `wildcard_kind`（降）入棘轮（可并入 SH-230 口径）。
+- **A6 switch 发射实验并入 E2 验收**：以 selfhost 自编译时长为准（5 次取中位），
+  **≥3% 更快且 C 可读才采纳**，否则记"not adopted"+数据归档。
+
+**备选窗（不定本卡范围）**：NodeView/Arena.view typed-view（W3a–d，覆盖 semantics/emit/
+grammar/lir 四域，约 7–8 个 M 切片）——以 Wave 1 六试点的 LOC/编译时数据为启动条件，
+不与 Wave 1 并行全开；W1（Texpr 调用目标）与 Wave 1 试点合并同批；W4 维持缓行
+（与 D-78 Wave 2 同口径）。G-1…G-8 终态目标（G-3 视图 match 63→0 等）作为方向值，
+Wave 1 数据落地后再锁死阈值。
 
 ## 缓行项（本卡不实施，试点后另卡）
 
@@ -65,6 +93,8 @@ USER 裁定（D-78，2026-12-25）：E1=Option A；E3a=`.Variant`；E6=(a)（归
   （`test/ast/adt_shorthand_subj/`）。
 - A4：度量——SH-230 五信号挂上后本卡落地时 `synthetic_match_cast` 与
   `if (1 &&` 计数只降不升。
+- A5：D-79 追加——A1 `from_tag` 越界陷阱夹具红→绿（固定消息）；A5 lint report-mode
+  报告出现在 check-all 输出；A6 实验出结论（采纳或 not adopted）并附数据归档。
 
 ## 窗口
 
