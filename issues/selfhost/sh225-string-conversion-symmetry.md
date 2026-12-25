@@ -62,3 +62,25 @@
 - **A6 已收口（2026-12-22，USER 批准）**：MINOR 发版 `v1.9.0`，收口提交 `32883685e`，tag `v1.9.0`；`PUBLISH_TAGS` 已追加该 tag。三件套：①提交并推送 ✅；②版本级——`CTC_VERSION` 1.8.1→1.9.0，版本落点（README/README.en/docs.README/docs.tutorial(.en)/install.sh/AGENTS.md 当前版本）同步，CHANGELOG 写入 v1.9.0 条目 ✅；③发布级——release.yml 触发，五资产见 run `50975045022`。
 - 发版附带的两处必要重签：seed 按新版本用 v1.9.0 编译器重签（旧种子生成物头带 v1.8.1，`p88fixpoint` 两轮不收敛）；p39 ABI golden 按 D-48① 重 pin（仅首行版本号）。
 - 发版验证：`check-all` 16 hard gates green；`check-seed` 两轮逐字节；`check-docs` OK（v1.9.0）；`p39_r3` OK；`dogfood_metrics --check` OK；`g6`/`g8` OK。
+
+## 复核（2026-12-25，checker-sh225）：红
+
+Checker（`checker-sh225`，D-60②）在当前树 `0bb7e52e4` 独立重建 ct-ast 重跑：
+`sh225_c56`/`sh225_c8`/`core_str_factories`/`p81_box` 均绿；**A2/A4/A6 满足**，
+**A1/A3/A5 按卡面字面判据不满足**（与 2026-12-20 REV 记录的 P2 残留一致）：
+
+- A1：`CharStr.to_str()`（`lib/core/CharStr.m.ct:69,118`）返回借用 `Str`，与卡面
+  写入的 `as_`=view / `to_`=new copy 约定冲突；`docs/language-spec.md:3576` /
+  `.en.md:4370` 仍把 `char *.to_str()` 当现行 API。`to_str` 是已 verified 的
+  SH-150 API，删除属 API break，需决策（另发版/弃用期）。
+- A3：SH-224 的 `char *` 占位当前发射 `ct_str_view((p), ct_str_len((p)))`
+  （`EmitWriters.h.ct:3685-3690`、`:3780-3785`），未走 `CharStr::as_str` 的
+  映射 `ct_Str_from_char_str`；功能等价但机制字面不成立。
+- A5：spec 三类型段缺 A5 要求的 SH-150 架空风险理由；`language-spec.md:4165`、
+  `:4188`（`.en.md:5087`、`:5115`）仍写普通形参实参不转换，与 C8 参数位
+  借用转换冲突。
+- 附带（不改变 A1～A6 代码判据）：`lib/core/README.md:78,204`、
+  `README.en.md:93,256` 仍把 `cstr()` 写成现行 API；spec 三类型表
+  （`:4352`）把 `to_char_str` 列在 `CharStr` 的 C 边界，但 `char *` 实无该方法。
+
+现状：卡保持 open；A2/A4/A6 已满足，A1 待决策，A3/A5 待修。未登台账（未放行）。
