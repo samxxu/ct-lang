@@ -88,3 +88,18 @@ Checker（`checker-sh167`，D-60②）对 `ec77a99e6..afcb2ff86` 的复核：**�
   p88 全绿。
 - 残余：卡片「修复」段的导出符号重定义与 `--lib` 验证 TU / `nm` 交叉校验
   仍未做；验收四条不含这些项。
+
+## 复核（2026-12-25）
+
+- 首轮 Checker（`checker-sh167`，D-60②）：**红**——A1 未满足（`#define float
+  double` 构建成功；原夹具靠反向宏的偶然失败通过）。
+- 补 red→green 后第 2 轮 Checker（`checker-sh167-2`）：**绿**——A1～A4 与补充
+  三项逐项满足；独立从 seed 构建 ct-ast，`sh167: 6 passed, 0 failed`；
+  `#define float double` / `double float` / `int long` / `switch 1` /
+  `_Atomic(T) T` 均真实拒绝并含 `redefines a C keyword`，合法 `#define CT_X 1`
+  通过；`{a,bc}` vs `{ab,c}` 不再碰撞；p39 consumer 与 p65 合法映射正例通过；
+  夹具已接 gate 8；`check-seed` 两轮逐字节、charstr/libc/dogfood/type-cap/p88/
+  g1 与 `check-all: OK (18 hard gates green)` 全绿。D-61 不适用。
+- 证据（worktree 同 HEAD `1d51921eb`）：`.temp/wt-sh167/.temp/checkall.out`、
+  `.temp/wt-sh167/.temp/sh167-red.out`、`test/ast/sh167_abi_hash_sig.sh`、
+  `selfhost/check-ast.sh` gate 8 接线、`bootstrap/MANIFEST.sha256`。
