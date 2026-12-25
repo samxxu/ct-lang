@@ -231,15 +231,15 @@ if [ "$st" -ne 0 ]; then
     fail=1
 fi
 
-# The wiring negatives (E8-5 / SH-194 / SH-227 / TEST-34) prove that a fixture is
-# actually reachable from this chain, by deleting the call from a copy and
-# requiring the detector to red. They are the anti-SH-193 device -- and until
-# now they were themselves unwired: `s701_oo_negative_wiring.sh` ran nowhere,
-# locally or in CI, so the proof that 13c is reachable was itself unproven.
-# One block runs all four; a missing file is a failure, not a skip.
-banner "13f) wiring negatives (E8-5 / SH-194 / SH-227 / TEST-34)"
+# The wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / TEST-34) prove that a
+# fixture is actually reachable from this chain, by deleting the call from a
+# copy and requiring the detector to red. They are the anti-SH-193 device -- and
+# until now they were themselves unwired: `s701_oo_negative_wiring.sh` ran
+# nowhere, locally or in CI, so the proof that 13c is reachable was itself
+# unproven. One block runs all five; a missing file is a failure, not a skip.
+banner "13f) wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / TEST-34)"
 st=0
-for w in s701_oo_negative_wiring sh194_libc_ratchet_wiring sh227_charstr_ratchet_wiring test34_tsan_wiring; do
+for w in s701_oo_negative_wiring sh194_libc_ratchet_wiring sh227_charstr_ratchet_wiring sh230_adt_wiring test34_tsan_wiring; do
     if [ -f "test/gates/$w.sh" ]; then
         # No argument: each fixture resolves the tree from its own location
         # ($1 means the repo root for s701 but the check-all.sh *path* for the
