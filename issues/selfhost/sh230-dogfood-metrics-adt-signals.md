@@ -1,7 +1,7 @@
 ---
 id: SH-230
 title: "dogfood_metrics 五信号升级：真实 ADT/match 质量度量（含注释剥离）"
-status: verified
+status: open
 area: selfhost
 severity: P2
 opened: 2026-12-25
