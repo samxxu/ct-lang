@@ -902,3 +902,14 @@
 - `bash selfhost/check-all.sh` → **OK（17 hard gates green）**（静默环境重跑；此前一次因并行压测下
   `c2p/limits` 偶发红，探针单独 3 次 + `check-ast.sh` 单独重跑均绿，判定为负载偶发）
 - 剩余 D2：**86 处**（34 文件）
+
+### D2 切片⑤·lir `LowerLoops` 两张栈表 → `Vec<int>`（红证）
+
+- 红证（T-7）：`baseline: d0ea6b75b`，夹具 `test/gates/d2_lir_realloc.sh`
+  - 命令：`sh test/gates/d2_lir_realloc.sh`
+  - 原始输出：`FAIL d2_lir_realloc: lir realloc=4 (expected <= 2)`
+  - 退出码：1
+- 范围：`lir/LowerSession.type.ct` 的 `LowerLoops.loops` / `LowerLoops.breaks` → `Vec<int>`
+  （`loopcap`/`breakcap` 去掉，`nloops`/`nbreaks` 计数保留）；`Lower.h.ct` 的 init/free 三处、
+  `CleanupPlanner.type.ct` 的 push/peek 四处同步；判据：lir 域 clean `realloc(` ≤ 2
+  （`LModule` 的通用 reserve + `LowerExpr` 的 `CondText` 留待后续）。
