@@ -1049,3 +1049,13 @@
   导致 `ct_adt_find` 对空行 `strcmp(NULL)` 段错误 → 已修回原语义并重签。
 - `bash selfhost/check-all.sh` → **OK（17 hard gates green）**
 - 剩余 D2：**60 处**（30 文件）。
+
+### D2 切片⑩·grammar `StmtSwitch` label/goto 行收敛（红→绿）
+
+- 红证（T-7）：`baseline: 8af47125f`，夹具 `test/gates/d2_grammar3_realloc.sh`
+  - 原始输出：`FAIL d2_grammar3_realloc: grammar realloc=23 (expected <= 22)`，退出码 1
+- 改动：`grammar/StmtSwitch.type.ct` 的 `ensure_label_capacity` / `ensure_goto_capacity` 是同样八行
+  写两遍，收敛为 `Stmt::ensure_label_rows`（`static` 类内助手，同文件内调用无前向声明问题）。
+- 绿：`d2_grammar3_realloc: OK (grammar realloc=22)`（grammar 23 → 22）。
+- 参照记录（切片⑨ 的教训）：`StmtMatch` 那类 `.type.ct` 单元**不能定义文件作用域函数**，
+  且 companion `MatchGroupNs` 有 12 方法上限 —— 共用 grower 无合法落点，该单元 D2 到此为止。
