@@ -55,6 +55,11 @@ trait 的签名天然引用宿主单元的类型（`ShaPaths`、`Pkg`、`Stmt`�
 
 对 15 个拆分件的含义：**不能「把 trait 搬走」了事**，必须先处理类型依赖。
 
+> **2026-12-25 已撤回**：「15 个拆分件」的旧计数前提不成立（把每文件内 impl 数当作
+> 每个 trait 的实现数）；普查结论是**唯一应拆的 trait = `FieldRowOps`**（正解 1），
+> 见 `docs/planning/lang73-symbols-split.md` §2.7.1 与
+> `docs/reviews/2026-12-17-trait-usage-survey.md`。本文其余部分保留为历史证据。
+
 ## 可选方向（未验证，交 ARCH 裁定）
 
 | # | 做法 | 代价 |
@@ -66,11 +71,25 @@ trait 的签名天然引用宿主单元的类型（`ShaPaths`、`Pkg`、`Stmt`�
 
 **本席倾向 3**（成链不成环），但要 ARCH 判断是否值得为 LANG-73 引入第三个文件。
 
-## 验收（任一方向落地后）
+## 验收（B：已落事实 + 未来触发，2026-12-25；battle `sh218-trait-split` / D-106）
 
-- 15 个拆分件中至少一例（`PkgStore`）能完整拆开并通过两轮自举 + `check-seed`；
-- 现有 128 个单元行为不变；
-- `ct build` 对循环 import 仍报错（不放松这条检查）。
+- **[已落] Field/FieldRow 破环**：`symbols/Field.type.ct` + `symbols/FieldRow.trait.ct`
+  完成全仓唯一真多实现 trait `FieldRowOps`（2 个 impl）的拆分；HEAD `7cac64fe8` 上
+  `check-seed` 两轮逐字节通过（128 `.c` + 130 `.h`）；现有单元行为由两轮固定点固定。
+- **[已裁定] D-39**：单实现 trait 留在宿主 `.type.ct`；`PkgStore` 的两个 trait 各只有
+  1 个 impl，**不拆**。旧验收「15 个拆分件中至少一例（`PkgStore`）完整拆开」的前提
+  已被普查撤回（唯一应拆 trait = `FieldRowOps`，正解 1）；**不得再按旧字面宣称已满足**。
+- **[门禁保留]** 一文件一 trait：`test/gates/lang73_file_types.sh` N6；
+  循环 import 硬错：`selfhost/check-ast.sh` 的 `circular_import_2/_3/_m_h/_self` +
+  `diamond_import` 对照。二者均保留，不放宽 loader 检查。
+- **[未来触发]** 任一 trait 出现第二实现（D-39），或任何 trait 签名引用宿主定义类型时：
+  先按 Field 模式把被引用类型外提到独立 `.type.ct`（如 `XTypes.type.ct`），再拆
+  `.trait.ct`；若外提后仍成环，保持硬错、停止拆分并重新立项。owner=DEV；
+  ARCH 负责变盘点登记与类型外提裁定；复核挂在 SH-209/D-37 折叠窗与 LANG-73 收口；
+  D-41 晋升窗（`DiagnosticSink` / `PkgFetcher`）复核。
+- **[专用夹具] 已落（2026-12-25）**：`test/gates/lang73_file_types.sh` N7（`.trait.ct`
+  签名引用宿主 `.type.ct` 类型 → `circular import` 具名错误）与 P6（Field 式类型外提
+  后同形程序构建成功）；由 `check-ast` gate 8 运行，接入 `check-all` / CI。
 
 ## 与其它条目的关系
 
@@ -194,3 +213,17 @@ $ ct build --emit-c main.ct -o out      # main.ct: import lib::Two;
 **本轮未解决**，改动已全部还原（工作树干净）。段 0 开工时应从这里继续：
 用 `--trace-expand` 式的路径追踪（或在 `parse_trait` 入口打点）确认
 `pub trait` 的真实调用链，再决定计数器放在哪一层。
+
+## 收口（2026-12-25；battle `sh218-trait-split` 判 B / [D-106](../../docs/decisions/D-106.md)）
+
+battle `sh218-trait-split` 裁判（EDITOR）对 J-1～J-6 逐条判定后判 **B**：SH-218 已由
+LANG-73 形态 + D-39 解决；不拆 `PkgStore`（A 违背 D-39/D-37），也不无限期等待（C）。
+battle 归档 `battle/sh218-trait-split/`（claim/counter/verify/verdict/closed）。
+
+- 已落：验收改写（上节）、旧「15 个拆分件」前提撤回注记、N7/P6 专用夹具、本 ADR。
+- 状态词：battle 判 B 即闭合决议；按 AGENTS §5.4，`verified` 只能由 REV 写，`closed`
+  不是合法状态枚举，故本卡保持 `status: open`、由 REV/REQ 落状态词；本段与 ADR 为
+  DEV 侧收口记录。
+- 不关闭/不修改：SH-219（D-105 限时例外）、SH-220（`Ops` 改名）、SH-209/D-37 折叠、
+  `FieldRowOps` 改名（归 SH-220）。
+- 触发与失效条件见 [D-106](../../docs/decisions/D-106.md) 与 battle verdict §4.3/§6。

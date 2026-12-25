@@ -108,6 +108,70 @@ else
     ok "N6 .trait.ct declares exactly one trait (second refused, both paths)"
 fi
 
+# N7 / P6 (SH-218, D-106): a trait whose signature names a host type, while the
+# host uses the trait, is the circular-import shape recorded by SH-218. The
+# build must report the named cycle; extracting the referenced type (Field
+# style) breaks the cycle and builds.
+rm -rf "$work/n7"
+mkdir -p "$work/n7/lib" "$work/n7/out"
+cat >"$work/n7/lib/Host.type.ct" <<'CT'
+import T;
+namespace lib;
+pub struct H {
+    int n;
+} use T;
+CT
+cat >"$work/n7/lib/T.trait.ct" <<'CT'
+import Host;
+namespace lib;
+pub trait T {
+    int f(struct H *h);
+}
+CT
+printf 'import lib::Host;\nint main(void) { return 0; }\n' >"$work/n7/main.ct"
+if "$CT" build --emit-c "$work/n7/main.ct" -o "$work/n7/out" \
+        >"$work/n7/out.txt" 2>"$work/n7/err.txt"; then
+    bad "N7 trait-host cycle: build expected a non-zero exit"
+elif ! grep -Eq "circular import: '.*T.trait.ct' imports '.*Host.type.ct'" "$work/n7/err.txt"; then
+    bad "N7 trait-host cycle: $(head -2 "$work/n7/err.txt" | tr '\n' ' ')"
+else
+    ok "N7 trait signature -> host type cycle is the named circular-import error"
+fi
+
+rm -rf "$work/p6"
+mkdir -p "$work/p6/lib" "$work/p6/out"
+cat >"$work/p6/lib/H.type.ct" <<'CT'
+namespace lib;
+pub struct H {
+    int n;
+}
+CT
+cat >"$work/p6/lib/T.trait.ct" <<'CT'
+import H;
+namespace lib;
+pub trait T {
+    int f(struct H *h);
+}
+CT
+cat >"$work/p6/lib/Host.type.ct" <<'CT'
+import H;
+import T;
+namespace lib;
+pub struct Host {
+    int n;
+} use T;
+impl T for Host {
+    int f(struct H *h) { return h->n; }
+}
+CT
+printf 'import lib::Host;\nint main(void) { return 0; }\n' >"$work/p6/main.ct"
+if "$CT" build --emit-c "$work/p6/main.ct" -o "$work/p6/out" \
+        >"$work/p6/out.txt" 2>"$work/p6/err.txt"; then
+    ok "P6 Field-style type extraction breaks the trait-host cycle"
+else
+    bad "P6 Field-style extraction: $(head -2 "$work/p6/err.txt" | tr '\n' ' ')"
+fi
+
 # P5: the rule does not over-fire -- a one-trait unit is still accepted.
 rm -rf "$work/p5"
 mkdir -p "$work/p5/lib" "$work/p5/out"

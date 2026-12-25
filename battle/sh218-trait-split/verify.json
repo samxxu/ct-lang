@@ -1,0 +1,201 @@
+{
+  "battle": "sh218-trait-split",
+  "seat": "evidence",
+  "head": "7cac64fe82b8d7ae8e1ff17a0e051b161b27a4a7",
+  "environment": {
+    "os": "Darwin arm64 (macOS)",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "binary": "/tmp/ct-sh218 (ct-ast v1.9.0, Mach-O arm64), built from the frozen seed with: sh selfhost/seed-ct.sh build /tmp/ct-sh218",
+    "seed": "bootstrap/ct-ast (128 .c + 130 .h), v1.9.0",
+    "repo": "/Users/samxx/dsh-ws/ct-lang",
+    "date": "2026-12-25T16:00Z (Asia/Saigon 2026-12-25 23:00)",
+    "skipped_tools": []
+  },
+  "notes": [
+    "本席不站边，只复现双方共同依赖的事实。",
+    "check-seed 首跑在 round 1 输出编译（cc）阶段被并发 check-seed 进程干扰而收到 SIGTERM（日志出现 'Terminated: 15'），该次结果不记绿；随后重跑通过，J-1 以重跑为准。",
+    "已有成功日志 /tmp/sh225_checkseed.log（20:52）早于当前 HEAD 的 reflog 晋升时间（7cac64fe8 @ 2026-12-25 22:55:39 +0700），故未作为当前 HEAD 的 J-1 证据引用。",
+    "未修改源码/卡/规范，未 commit/push；仅新增 battle/sh218-trait-split/verify.json。"
+  ],
+  "evidence": [
+    {
+      "id": "E-01",
+      "purpose": "J-1: Field 拆分文件存在、FieldRowOps impl 计数",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && ls selfhost/ct-ast/symbols/Field*.ct && grep -c \"impl FieldRowOps for\" selfhost/ct-ast/symbols/Symbols.type.ct && grep -n \"^impl FieldRowOps for\" selfhost/ct-ast/symbols/Symbols.type.ct",
+      "exit": 0,
+      "output": "selfhost/ct-ast/symbols/Field.type.ct\nselfhost/ct-ast/symbols/FieldRow.trait.ct\n2\n573:impl FieldRowOps for StructDef {\n979:impl FieldRowOps for StructTmpl {",
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "purpose": "J-1: check-seed 两轮逐字节（本席在 HEAD 7cac64fe8 重跑）",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && bash selfhost/check-seed.sh",
+      "exit": 0,
+      "output": "ok   no harness builds ct-ast from the L2 chain (seed-ct.sh is the only path)\nok   seed: only regular .c/.h files, no hidden/extra entry, 128 .c + 130 .h pinned by the manifest\nok   cc builds the seed warning-free (128 .c + 130 .h)\nok   the seed binary runs (ct v1.9.0)\nok   the seed CTC_VERSION (1.9.0) matches the source\nok   the seed binary reports v1.9.0\nok   negative: a seed version mismatch is rejected\nok   round 1: the seed rebuilds ct-ast byte-identically\nok   round 2: the rebuild is a fixpoint (both rounds byte-identical)\nok   negative: a hand-edited seed copy is rejected\nok   negative control: the clean fixture is accepted\n...\ncheck-seed: OK (128 .c + 130 .h, two rebuild rounds byte-identical, hand-edit negative red)",
+      "reproduced": true,
+      "note": "首跑（/tmp/sh218-checkseed.log）在 round 1 输出 cc 时出现 'Terminated: 15' + 'FAIL round 1 output does not build with cc'，系并发 check-seed 进程争用，重跑（/tmp/sh218-checkseed2.log）完整通过。"
+    },
+    {
+      "id": "E-03",
+      "purpose": "J-2: PkgStore 的 trait 声明与 impl 计数",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -n \"pub trait\" selfhost/ct-ast/pkg/PkgStore.type.ct && grep -n \"^impl ct_PkgShaNsRecOps for\\|^impl ct_PkgStoreNsRecOps for\" selfhost/ct-ast/pkg/PkgStore.type.ct",
+      "exit": 0,
+      "output": "441:pub trait ct_PkgShaNsRecOps {\n603:pub trait ct_PkgStoreNsRecOps {\n464:impl ct_PkgShaNsRecOps for PkgShaNsRec {\n626:impl ct_PkgStoreNsRecOps for PkgStoreNsRec {",
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "purpose": "J-2/J-4: 全仓 .trait.ct 清单与数量",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && git ls-files '*.trait.ct' | sort && git ls-files '*.trait.ct' | wc -l",
+      "exit": 0,
+      "output": "selfhost/ct-ast/symbols/FieldRow.trait.ct\ntest/modules/lang73_trait_unit/lib/Named.trait.ct\ntest/modules/lang73_trait_unit/lib/ReadsBase.trait.ct\n       3",
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "purpose": "自举产物中多实现 trait 的计数（排除注释行）",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -rho '^pub trait [A-Za-z0-9_]*' selfhost --include='*.ct' | awk '{print $3}' | sort -u | while read t; do n=$(grep -rh \"^impl $t for\" selfhost --include='*.ct' 2>/dev/null | wc -l | tr -d ' '); if [ \"$n\" -gt 1 ]; then echo \"$t $n\"; fi; done",
+      "exit": 0,
+      "output": "FieldRowOps 2",
+      "reproduced": true
+    },
+    {
+      "id": "E-06",
+      "purpose": "J-3: 两 trait 的 .trait.ct 被 build/check 拒绝",
+      "command": "set -u; CT=/tmp/ct-sh218; W=$(mktemp -d /tmp/sh218probe.XXXXXX); mkdir -p \"$W/two/lib\" \"$W/two/out\"; printf 'pub trait A {\\n    int f(void);\\n}\\npub trait B {\\n    int g(void);\\n}\\n' > \"$W/two/lib/Two.trait.ct\"; printf 'import lib::Two;\\nint main(void) { return 0; }\\n' > \"$W/two/main.ct\"; \"$CT\" build --emit-c \"$W/two/main.ct\" -o \"$W/two/out\" >\"$W/two/out.txt\" 2>\"$W/two/err.txt\"; echo \"build_exit=$?\"; cat \"$W/two/err.txt\"; \"$CT\" check \"$W/two/lib/Two.trait.ct\" >\"$W/two/chk.out\" 2>\"$W/two/chk.err\"; echo \"check_exit=$?\"; cat \"$W/two/chk.err\"",
+      "exit": "build_exit=1; check_exit=1",
+      "output": "build_exit=1\n/tmp/sh218probe.6d0dLG/two/lib/Two.trait.ct:4:5: error: a .trait.ct unit may declare exactly one trait\nctc: 1 error(s) generated\ncheck_exit=1\n/tmp/sh218probe.6d0dLG/two/lib/Two.trait.ct:4:5: error: a .trait.ct unit may declare exactly one trait\nctc: 1 error(s) generated",
+      "reproduced": true
+    },
+    {
+      "id": "E-07",
+      "purpose": "J-3: 最小互 import 夹具报 circular import（附无环对照）",
+      "command": "set -u; CT=/tmp/ct-sh218; W=$(mktemp -d /tmp/sh218circ.XXXXXX); mkdir -p \"$W/lib\" \"$W/out\"; printf 'import B;\\nnamespace lib;\\npub struct A { int x; }\\n' > \"$W/lib/A.h.ct\"; printf 'import A;\\nnamespace lib;\\npub struct B { struct A *a; }\\n' > \"$W/lib/B.h.ct\"; printf 'import lib::A;\\nint main(void) { return 0; }\\n' > \"$W/main.ct\"; \"$CT\" build --emit-c \"$W/main.ct\" -o \"$W/out\" >\"$W/out.txt\" 2>\"$W/err.txt\"; echo \"build_exit=$?\"; cat \"$W/err.txt\"; mkdir -p \"$W/ok/lib\" \"$W/ok/out\"; printf 'namespace lib;\\npub struct A { int x; }\\n' > \"$W/ok/lib/A.h.ct\"; printf 'import A;\\nnamespace lib;\\npub struct B { struct A *a; }\\n' > \"$W/ok/lib/B.h.ct\"; printf 'import lib::B;\\nint main(void) { return 0; }\\n' > \"$W/ok/main.ct\"; \"$CT\" build --emit-c \"$W/ok/main.ct\" -o \"$W/ok/out\" >\"$W/ok/out.txt\" 2>\"$W/ok/err.txt\"; echo \"control_exit=$?\"; cat \"$W/ok/err.txt\"",
+      "exit": "build_exit=1; control_exit=0",
+      "output": "build_exit=1\n/tmp/sh218circ.xEEOmS/lib/B.h.ct:1:1: error: circular import: '/tmp/sh218circ.xEEOmS/lib/B.h.ct' imports '/tmp/sh218circ.xEEOmS/lib/A.h.ct', which is still being loaded\nctc: 1 error(s) generated\ncontrol_exit=0",
+      "reproduced": true
+    },
+    {
+      "id": "E-08",
+      "purpose": "J-2/J-5/J-6: D-37/D-39 行文与 D-105 不关闭 SH-218",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -n \"trait 命名原则\\|trait 随第二实现诞生\" docs/language-spec.md && grep -n \"本决策不关闭 SH-218\" docs/decisions/D-105.md && sed -n '220,228p' docs/language-spec.md",
+      "exit": 0,
+      "output": "2276:**trait 命名原则**（USER 2026-12-17，D-37）：trait 必须描述**特征**（如 `Comparable`、\n2280:经过 trait）。**trait 随第二实现诞生**（USER 2026-12-17，D-39）：禁止为单实现立\ntrait——单实现 = 固有 impl；**第二个实现真实出现的那一刻，才把接缝提升为 trait**。\n71:- 本决策不关闭 SH-218、SH-220；折叠也不会自动关闭它们。\n**类型文件家族**（LANG-73 / v1-PH-8 起；迁移执行 [D-36](planning/task-dispatch-2026-12-13.md)）：\n类型声明四后缀——`.trait.ct`（trait 声明）、`.type.ct`（类型声明：struct/union/enum/typedef）、\n`.h.ct`（历史接口文件，兼容保留）、`.m.ct`（实现单元）。导入解析顺序\n`.trait.ct` → `.type.ct` → `.h.ct` → `.m.ct`；**同基名互斥**：同一包内 `X.h.ct` / `X.type.ct` /\n`X.trait.ct` / `X.m.ct` 四者不得并存（语义歧义禁则）。内容规则：`.type.ct` 禁自由函数；\n`.trait.ct` 白名单只放 trait 声明，且**一个 `.trait.ct` 文件只允许一个 trait**（USER\n2026-12-17 裁定，OO 风格）；单一实现的 trait 可随宿主类型留在 `.type.ct`，多实现 trait\n必须独立 `.trait.ct`。**命名锚定**（USER 2026-12-17，2026-12-17 追加禁令）：`.trait.ct`",
+      "reproduced": true
+    },
+    {
+      "id": "E-09",
+      "purpose": "J-5: SH-218 卡状态与旧验收字面",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -n -E \"^status:|15 个拆分件中至少一例|现有 128 个单元行为不变|ct build.*循环 import 仍报错\" issues/selfhost/sh218-trait-split-circular-import.md",
+      "exit": 0,
+      "output": "4:status: open\n71:- 15 个拆分件中至少一例（`PkgStore`）能完整拆开并通过两轮自举 + `check-seed`；\n72:- 现有 128 个单元行为不变；\n73:- `ct build` 对循环 import 仍报错（不放松这条检查）。",
+      "reproduced": true
+    },
+    {
+      "id": "E-10",
+      "purpose": "J-3 源码门禁位置",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -n \"exactly one trait\" selfhost/ct-ast/grammar/Parser.h.ct && grep -n \"circular import\" selfhost/ct-ast/build/Module.h.ct",
+      "exit": 0,
+      "output": "6160:                        \"a .trait.ct unit may declare exactly one trait\", PsUtilNs::path());\n707:               (`prog == -1`), so reaching it again is a circular import:\n715:                    \"circular import: '%s' imports '%s', which is still being loaded\",",
+      "reproduced": true
+    },
+    {
+      "id": "E-11",
+      "purpose": "J-4: 测试脚本中是否存在循环 import 回归断言",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -rn \"circular import\" test --include='*.sh' | wc -l",
+      "exit": 0,
+      "output": "       0",
+      "reproduced": true,
+      "note": "仅扫描 .sh；未在测试脚本中检出 circular import 断言。"
+    },
+    {
+      "id": "E-12",
+      "purpose": "J-6: A 方案可量化成本（PkgStore 行数、import 点、trait 总数）",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && wc -l selfhost/ct-ast/pkg/PkgStore.type.ct && grep -rl \"import pkg::PkgStore;\" selfhost/ct-ast --include='*.ct' | wc -l && grep -rh '^pub trait ' selfhost --include='*.ct' | wc -l",
+      "exit": 0,
+      "output": "     890 selfhost/ct-ast/pkg/PkgStore.type.ct\n       4\n     180",
+      "reproduced": true,
+      "note": "890 行；4 个 selfhost 文件 import pkg::PkgStore；selfhost 共 180 个 trait 声明，其中唯一多实现为 FieldRowOps(2)。"
+    },
+    {
+      "id": "E-13",
+      "purpose": "J-4: Field 破环模式及其文档",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && sed -n '1,8p' selfhost/ct-ast/symbols/Field.type.ct && grep -n \"循环 import\\|破环\" docs/planning/lang73-symbols-split.md | head -6",
+      "exit": 0,
+      "output": "/*\n * Field.type.ct - one struct field, split out of Symbols (LANG-73).\n *\n * Split so that FieldRow.trait.ct can name it without importing Symbols,\n * which would be a circular import (Symbols uses FieldRowOps).\n */\n\nnamespace symbols;\n183:### 2.7.1 按正确形态真拆一次：**循环 import**\n193:| 在 `PkgStoreTraits` 加 `import pkg::PkgStore;`（取 `ShaPaths`） | ❌ **`circular import`** |\n197:error: circular import: '.../PkgStoreTraits.trait.ct' imports '.../PkgStore.h.ct',\n222:4. **允许 loader 处理循环 import**——但那是改 loader，且风险高。",
+      "reproduced": true
+    }
+  ],
+  "anchors": [
+    {"file": "selfhost/ct-ast/symbols/Field.type.ct", "line": 3, "note": "明确记录 Field 拆出是为打破 FieldRow.trait.ct 与 Symbols 的循环 import"},
+    {"file": "selfhost/ct-ast/symbols/FieldRow.trait.ct", "line": 5, "note": "注释：全仓唯一真多态 trait（两个真实实现）"},
+    {"file": "selfhost/ct-ast/symbols/FieldRow.trait.ct", "line": 11, "note": "pub trait FieldRowOps 声明"},
+    {"file": "selfhost/ct-ast/symbols/Symbols.type.ct", "line": 573, "note": "impl FieldRowOps for StructDef"},
+    {"file": "selfhost/ct-ast/symbols/Symbols.type.ct", "line": 979, "note": "impl FieldRowOps for StructTmpl"},
+    {"file": "selfhost/ct-ast/pkg/PkgStore.type.ct", "line": 441, "note": "pub trait ct_PkgShaNsRecOps（内联）"},
+    {"file": "selfhost/ct-ast/pkg/PkgStore.type.ct", "line": 464, "note": "唯一 impl ct_PkgShaNsRecOps for PkgShaNsRec"},
+    {"file": "selfhost/ct-ast/pkg/PkgStore.type.ct", "line": 603, "note": "pub trait ct_PkgStoreNsRecOps（内联）"},
+    {"file": "selfhost/ct-ast/pkg/PkgStore.type.ct", "line": 626, "note": "唯一 impl ct_PkgStoreNsRecOps for PkgStoreNsRec"},
+    {"file": "selfhost/ct-ast/grammar/Parser.h.ct", "line": 6146, "note": "D-38 段 0 1a：.trait.ct 恰一个 trait 的计数门禁"},
+    {"file": "selfhost/ct-ast/grammar/Parser.h.ct", "line": 6160, "note": "拒绝信息 a .trait.ct unit may declare exactly one trait"},
+    {"file": "selfhost/ct-ast/build/Module.h.ct", "line": 707, "note": "循环 import 检测说明（prog == -1 表示仍在加载）"},
+    {"file": "selfhost/ct-ast/build/Module.h.ct", "line": 715, "note": "报错文本 circular import: '%s' imports '%s', which is still being loaded"},
+    {"file": "issues/selfhost/sh218-trait-split-circular-import.md", "line": 4, "note": "status: open"},
+    {"file": "issues/selfhost/sh218-trait-split-circular-import.md", "line": 71, "note": "旧验收字面：15 个拆分件至少 PkgStore 完整拆开 + 两轮自举 + check-seed"},
+    {"file": "issues/selfhost/sh218-trait-split-circular-import.md", "line": 72, "note": "旧验收字面：现有 128 个单元行为不变"},
+    {"file": "issues/selfhost/sh218-trait-split-circular-import.md", "line": 73, "note": "旧验收字面：ct build 对循环 import 仍报错"},
+    {"file": "issues/selfhost/sh218-trait-split-circular-import.md", "line": 149, "note": "D-39 一致性核对：FieldRowOps 是双实现正例"},
+    {"file": "docs/language-spec.md", "line": 227, "note": "单一实现 trait 可随宿主留在 .type.ct，多实现必须独立 .trait.ct"},
+    {"file": "docs/language-spec.md", "line": 2276, "note": "D-37 trait 命名原则（禁 Ops、单实现用固有 impl）"},
+    {"file": "docs/language-spec.md", "line": 2280, "note": "D-39 trait 随第二实现诞生；第二实现真实出现才晋升"},
+    {"file": "docs/decisions/D-105.md", "line": 71, "note": "本决策不关闭 SH-218、SH-220；折叠也不会自动关闭它们"},
+    {"file": "docs/planning/lang73-symbols-split.md", "line": 183, "note": "§2.7.1 真拆一次：循环 import 的记录"},
+    {"file": "test/gates/lang73_file_types.sh", "line": 90, "note": "N6 负例：两 trait .trait.ct 在 build/check 两路径被拒"},
+    {"file": "test/modules/lang73_trait_unit/lib/Named.trait.ct", "line": 5, "note": "测试夹具：单 trait，非生产"},
+    {"file": "test/modules/lang73_trait_unit/lib/ReadsBase.trait.ct", "line": 5, "note": "测试夹具：单 trait，非生产"}
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "criterion": "FieldRowOps/Field 破环方案确已落并自举",
+      "result": "pass",
+      "detail": "Field.type.ct 与 FieldRow.trait.ct 均存在；FieldRowOps 恰有 2 个 impl（Symbols.type.ct:573/979）；check-seed 在本席当前 HEAD 重跑，round1/round2 逐字节一致。首跑曾被并发进程 SIGTERM 干扰，不作为绿，以 E-02 重跑为准。",
+      "evidence": ["E-01", "E-02"]
+    },
+    {
+      "id": "J-2",
+      "criterion": "PkgStore 及其他单实现 trait 按 D-39 内联，不再需要拆分",
+      "result": "pass（附口径注记）",
+      "detail": "PkgStore.type.ct 中仅 2 个 trait：ct_PkgShaNsRecOps(:441) 与 ct_PkgStoreNsRecOps(:603)，各恰 1 个内联 impl(:464/:626)，无独立 .trait.ct。全仓 .trait.ct 共 3 个：生产仅 FieldRow.trait.ct，另两个 Named.trait.ct/ReadsBase.trait.ct 为 test 夹具；故“全仓唯一 .trait.ct 用例 FieldRow”只在生产口径成立。selfhost 180 个 trait 声明中仅 FieldRowOps 有 2 个 impl；D-39 行文为单实现=固有 impl、第二实现才晋升。",
+      "evidence": ["E-03", "E-04", "E-05", "E-08"]
+    },
+    {
+      "id": "J-3",
+      "criterion": "「一文件一 trait」与循环 import 硬错都仍在",
+      "result": "pass",
+      "detail": "两 trait 的 .trait.ct 在 build 与 check 两条路径均 exit 1，报错 'a .trait.ct unit may declare exactly one trait' 并指向第二个 trait(:4:5)。最小互 import A↔B 的 build exit 1 且报 'circular import'；无环对照 build exit 0。门禁源码位于 Parser.h.ct:6146-6160 与 Module.h.ct:707-716。",
+      "evidence": ["E-06", "E-07", "E-10"]
+    },
+    {
+      "id": "J-4",
+      "criterion": "选 B/C 后不丢失未来多实现 trait 的破环保护",
+      "result": "partial（文档/模式在，专用循环 import 夹具不在）",
+      "detail": "Field 破环模式已落并写入 Field.type.ct 头部与 lang73-symbols-split.md §2.7.1；test/modules/lang73_trait_unit 下有 Named.trait.ct/ReadsBase.trait.ct 两个一文件一 trait 夹具（各单 trait、非循环 import/破环夹具）。测试 .sh 中未检出 'circular import' 断言。即：文档可复用；若要回归钉，需新增专用夹具，现状没有。",
+      "evidence": ["E-04", "E-11", "E-13"]
+    },
+    {
+      "id": "J-5",
+      "criterion": "旧验收口径（PkgStore 完整拆分 / 15 拆分件）如何处理，卡状态走哪条",
+      "result": "未落（旧验收字面未改、卡仍 open）",
+      "detail": "SH-218 卡 status: open；验收段 :71-73 仍保留旧字面（15 个拆分件至少 PkgStore 完整拆开并两轮自举+check-seed；现有 128 单元行为不变；ct build 对循环 import 仍报错）。D-105:71 明确不关闭 SH-218。卡面未见“关闭/等待”的新 owner、触发条件或复核路径段。",
+      "evidence": ["E-08", "E-09"]
+    },
+    {
+      "id": "J-6",
+      "criterion": "若 A：剩余成本与是否违背 D-39/D-37",
+      "result": "可量化成本已列；按当前 HEAD 行文，A 与 D-39/D-37 冲突",
+      "detail": "PkgStore.type.ct 共 890 行，其中 2 个 trait 均单实现且内联；4 个 selfhost 文件 import pkg::PkgStore。A 若按旧验收为这两个单实现 trait 建 .trait.ct，与 D-39『单实现=固有 impl，第二实现真实出现才晋升』及 D-37『单实现接缝折叠/禁 Ops』方向相反，并需重跑 seed/check-seed。完整拆分的精确文件/行数未逐一施工测算（本席不改源码）。",
+      "evidence": ["E-03", "E-05", "E-08", "E-12"]
+    }
+  ]
+}
