@@ -88,3 +88,23 @@
 
 边界（如实）：44 条 manual 是既有 facts 不足的显式登记（规则表 `note` 逐条写明
 为什么）；D-46 允许的 B 回退（注解原文导出）未启用。待 REV 复核（status 保持 open）。
+
+## 复核（2026-12-25）
+
+Checker（`checker-sh223`，D-60②）：**绿**——D-46 三验收门逐项满足，卡保持 open
+（状态词归 REV）。复核对象 `fcc48c509`（后续调整 3819e3084 / 7bd30d2d9 /
+07580a20b），在当前树 `63c1285c2` 重跑：
+
+- (a) `python3 tools/audit_feature_rules.py --check` →
+  `OK (57 F-IDs, 13 inferred facts, 44 manual)`；13=8 syntax+5 semantic；
+  F-ID 集合与 register / coverage 表相等，capability map 无错配。
+- (b) 13 条 inferred 的 anchor 与 `feature-audit-coverage.tsv` 首个夹具锚点
+  13/13 对上，且锚点源内均有对应信号（`test/audit/ct_audit_all.sh` 断言）。
+- (c) wrapper 输出 `coverage.missing == []`、features 57 项、manual 44 项
+  `inferred:false` 且 count/units=0；检查器独立用 facts 重算 13 条 inferred
+  全部相等（F-35=0 是 SH-195 D4 switch 归零，非漏计，断言 count==facts 成立）。
+- 门禁：`sh test/audit/ct_audit_all.sh <ct>` → **11 passed, 0 failed**；
+  libc/charstr/dogfood/g1/g6/g0/g8/docs/oo-gates 绿。
+- 计数漂移（非阻断）：卡面交付示例 F-35 46/8→0/0、F-18 2872→2867、
+  F-36 279→287、F-38 units 14→13、F-02 3130→3127，均为后续 SH-195 等代码
+  变化；门禁只断言 count 与 facts 相等。
