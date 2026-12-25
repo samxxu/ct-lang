@@ -32,11 +32,10 @@ pub struct CallSite {
     /* Phase 32 S7: each argument's own start position, captured while the
        argument list is parsed. A nested call grows the frame past the
        parent's slots; the frame is popped when the list closes.
-       S1a-0 C1: the two parallel position blocks grow on demand; `argcap`
-       is their common capacity (MAX_ARG_POS is only the starting size). */
-    int *arg_line;
-    int *arg_col;
-    int  argcap;
+       S1a-0 C1 / SH-195 D2: the two parallel position blocks are `Vec<int>`;
+       their length is the ensured argument window. */
+    Vec<int> arg_line;
+    Vec<int> arg_col;
     int  narg_pos;
     int  arg_base;
     /* Set while the expression being parsed may name a C library function

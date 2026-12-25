@@ -88,9 +88,7 @@ import grammar::TypeChk;
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define CAP_LIMIT 65536
 /* Phase 32 S7: the argument start positions of the call being parsed. The
-   array is a stack: a nested call appends after its parent's frame.
-   S1a-0 C1: MAX_ARG_POS is the starting capacity, CAP_LIMIT the valve. */
-#define MAX_ARG_POS 32
+   rows are a Vec<int> stack: a nested call appends after its parent's frame. */
 /* S1a-0 C2o: one formal text bound (mirror of frontend/sym/Limits.h.ct). */
 #define TEXT_LIMIT 65536
 #define N_ADDR 27
@@ -2082,23 +2080,13 @@ impl ExprConvertArgOps for ExprConvert {
     int ensure_arg_capacity(int need)
     {
         struct Expr *h_expr = self->e;
-        int cap;
-        int *lines, *cols;
+        Vec<int> *arg_lines = &ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line;
+        Vec<int> *arg_cols = &ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col;
 
-        if (need <= ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap) return 0;
-        cap = ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap > 0 ? ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap : MAX_ARG_POS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return h_expr->wire.sup->ps_fail( "out of memory");
-        lines = (int *)realloc(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line, (size_t)cap * sizeof(*lines));
-        if (!lines) return h_expr->wire.sup->ps_fail( "out of memory");
-        memset(lines + ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap, 0, (size_t)(cap - ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap) * sizeof(*lines));
-        ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line = lines;
-        cols = (int *)realloc(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col, (size_t)cap * sizeof(*cols));
-        if (!cols) return h_expr->wire.sup->ps_fail( "out of memory");
-        memset(cols + ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap, 0, (size_t)(cap - ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap) * sizeof(*cols));
-        ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col = cols;
-        ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap = cap;
+        if (need <= arg_lines->len()) return 0;
+        if (need > CAP_LIMIT) return h_expr->wire.sup->ps_fail( "out of memory");
+        arg_lines->set(need - 1, 0);
+        arg_cols->set(need - 1, 0);
         return 0;
     }
 }
@@ -3525,6 +3513,8 @@ impl ExprAtomPathOps for ExprAtom {
     int pp_call(int n, const char *qc, int id_line, int id_col)
     {
         struct Expr *h_expr = self->e;
+        Vec<int> *arg_lines = &ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line;
+        Vec<int> *arg_cols = &ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col;
             struct ParseCtx *w11_ctx_236 = h_expr->wire.sym->ctx();
         struct FnRegistry *w11_fns_55 = h_expr->wire.sym->fns();
         int args;
@@ -3676,8 +3666,8 @@ impl ExprAtomPathOps for ExprAtom {
             int pc2 = args, pk3 = 0;
             while (pc2 > 0 && pk3 < w11_fns_55->fn_at(fi)->nparams) {
                 int apos = ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + pk3;
-                int aline2 = apos < ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap ? ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line[apos] : id_line;
-                int acol2 = apos < ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap ? ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col[apos] : id_col;
+                int aline2 = apos < arg_lines->len() ? arg_lines->get(apos) : id_line;
+                int acol2 = apos < arg_lines->len() ? arg_cols->get(apos) : id_col;
                 if (w11_fns_55->fn_pann(fi, pk3) != 3) {
                     const char *at = "";
                     const char *fk;
@@ -5185,6 +5175,8 @@ impl ExprMemberOps for ExprPostfix {
     int pf_call_inherent(int n, int m, const char *fname, int *args_in, const char *ibase, int inm, int piface, int mline, int mcol, int arrow)
     {
         struct Expr *h_expr = self->e;
+        Vec<int> *arg_lines = &ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line;
+        Vec<int> *arg_cols = &ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col;
         int args = *args_in;
                         /* PH-51 D51-1 (selection A / L51-1): a pointer
                            receiver spelled with `.` would hand `S **` to
@@ -5388,9 +5380,9 @@ impl ExprMemberOps for ExprPostfix {
                                          || strcmp(fname, "set") == 0
                                          || strcmp(fname, "put") == 0)
                                         && h_expr->wire.sup->ps_str_store_warn( ai, fty,
-                                               source::PosNs::new((ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx < ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap)
-                                                   ? ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line[ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx] : mline, (ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx < ExprCoreNs::expr_call_site(h_expr->slices.call_check)->argcap)
-                                                   ? ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx] : mcol)) != 0)
+                                               source::PosNs::new((ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx < arg_lines->len())
+                                                   ? arg_lines->get(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx) : mline, (ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx < arg_lines->len())
+                                                   ? arg_cols->get(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx) : mcol)) != 0)
                                         return -1;
                                     if (h_expr->wire.sup->ps_iface_ref_type_text( fty, &ftr, &fip)) {
                                         int boxed = h_expr->wire.sup->ps_maybe_box( ai, ftr, fip);
@@ -7846,6 +7838,8 @@ impl ExprQualArgsOps for Expr {
     int parse_args(void)
     {
         int first, tail, e, base, k;
+        Vec<int> *arg_lines = &ExprCoreNs::expr_call_site(self->slices.call_check)->arg_line;
+        Vec<int> *arg_cols = &ExprCoreNs::expr_call_site(self->slices.call_check)->arg_col;
         (void)self;
 
         if (self->wire.sup->ps_expect( "(") != 0) return -1;
@@ -7867,9 +7861,9 @@ impl ExprQualArgsOps for Expr {
             ExprCoreNs::expr_call_site(self->slices.call_check)->narg_pos = base + k;
             e = self->parse_expr();
             if (e < 0) return -1;
-            if (base + k < ExprCoreNs::expr_call_site(self->slices.call_check)->argcap) {
-                ExprCoreNs::expr_call_site(self->slices.call_check)->arg_line[base + k] = aline;
-                ExprCoreNs::expr_call_site(self->slices.call_check)->arg_col[base + k] = acol;
+            if (base + k < arg_lines->len()) {
+                arg_lines->set(base + k, aline);
+                arg_cols->set(base + k, acol);
             }
             k++;
             if (tail < 0) first = e;

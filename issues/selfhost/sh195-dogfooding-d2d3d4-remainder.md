@@ -1233,3 +1233,21 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   128 `.c` + 130 `.h` / 275204 行，`check-seed` 两轮逐字节通过。
 - 未关闭 D2：余 **48**（4 簇 14 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片⑱·CallSite `arg_line`/`arg_col` → `Vec<int>`（2026-12-26，battle A 第五切片）
+
+- 红证（T-7）：`baseline: 67e5d9615`，`test/gates/d2_grammar8_realloc.sh`：
+  `FAIL d2_grammar8_realloc: grammar realloc=14 (expected <= 12)`。
+- 改动：`CallSite.arg_line/arg_col` 的 raw 数组 + `argcap` 改 `Vec<int>`；
+  `ensure_arg_capacity` 用 `set(need-1, 0)` 增长并保持原先零填语义；读取改
+  `get(i)`；写入改 `set(i, v)`；`argcap` 判界改 `arg_line.len()`。因编译器对
+  「临时量上的方法调用」报错，各函数内先绑定 `Vec<int> *arg_lines/arg_cols`
+  局部指针，再调用 `len/get/set`（`Expr.h.ct` 4 处、`ExprTypes.h.ct` 2 处、
+  `ExprAdtCtor.h.ct` 1 处函数）。
+- 绿：`grammar` realloc 14→12，全树 48→46；`libc-ratchet` OK（`realloc=46`；
+  `Expr.h.ct` pin 2→0，pin 合计=46）；`d2_grammar8_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 47/47；p88 `emitted_after` 195096→195089；
+  `lang73-census` 重 pin；`MAX_ARG_POS` 随 Vec 化退休（Expr.h.ct 镜像与
+  Limits 权威定义同删，limits_sync 48 caps/110 mirrors）；seed 重签
+  128 `.c` + 130 `.h` / 275195 行，`check-seed` 两轮逐字节通过。
+- 未关闭 D2：余 **46**（4 簇 12 + 零散 34）；验收仍为 `realloc` 直调归零。
+

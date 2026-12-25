@@ -359,6 +359,8 @@ impl ExprTypesHost {
         const char *last;
         const char *lp;
         int off, ai, k, variadic;
+        Vec<int> *arg_lines = &ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line;
+        Vec<int> *arg_cols = &ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col;
 
         if (!self->e->modes.types_mode || !*self->e->modes.types_mode) return 0;
         if (!ftype || strstr(ftype, "(*)") == 0) return 0;
@@ -397,9 +399,9 @@ impl ExprTypesHost {
                 const char *out = ck_type_text(self,  ai, &z);
                 if (out) {
                     int pline, pcol;
-                    if (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) {
-                        pline = ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
-                        pcol = ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
+                    if (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < arg_lines->len()) {
+                        pline = arg_lines->get(ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k);
+                        pcol = arg_cols->get(ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k);
                     } else {
                         pline = srcpos.line;
                         pcol = srcpos.col;
@@ -599,6 +601,8 @@ impl ExprTypesHost {
         int bcap = 0, bvcap = 0, bnt;
         int ii, nimpls, inst, m, found, foundm, ai, k;
         struct StructImpl *im;
+        Vec<int> *arg_lines = &ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line;
+        Vec<int> *arg_cols = &ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col;
 
         if (strncmp(ibase, "struct ", 7) != 0) return 0;
         base = ibase + 7;
@@ -692,9 +696,9 @@ impl ExprTypesHost {
                 if (out) {
                     int pline = grammar::TypeChkNs::chk_pos_line(&self->e->slices.static_type->pos);
                     int pcol = grammar::TypeChkNs::chk_pos_col(&self->e->slices.static_type->pos);
-                    if (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) {
-                        pline = ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
-                        pcol = ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k];
+                    if (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < arg_lines->len()) {
+                        pline = arg_lines->get(ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k);
+                        pcol = arg_cols->get(ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k);
                     }
                     grammar::TypeChkNs::chk_pos_set(&self->e->slices.static_type->pos, source::PosNs::new(pline, pcol), k + 1);
                     if (self->ck_assignable( fty, out, is_zero, 6) != 0) return -1;

@@ -380,6 +380,8 @@ impl ExprNew for ExprAdtCtor {
         const char *vname;
         struct Adt *adts;
         int nadts;
+        Vec<int> *arg_lines = &ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line;
+        Vec<int> *arg_cols = &ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col;
 
         tline = self->e->wire.stream.line();
         tcol = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
@@ -454,10 +456,10 @@ impl ExprNew for ExprAdtCtor {
             while (cur > 0 && k < nfields) {
                 int nx = (*self->e->wire.arena->node(cur)).next;
                 const char *ft = adts[adt].variants[v].fields[k].type;
-                int aline = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap)
-                            ? ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
-                int acol = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap)
-                           ? ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
+                int aline = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < arg_lines->len())
+                            ? arg_lines->get(ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k) : tline;
+                int acol = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < arg_lines->len())
+                           ? arg_cols->get(ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k) : tcol;
                 if (!self->e->slices.closure->arg_is_closure(cur)) {
                     int na;
                     if (self->e->slices.types->lit_coerce(ft, cur) != 0) return -1;
@@ -484,8 +486,8 @@ impl ExprNew for ExprAdtCtor {
             if (k >= nfields) break;
             /* LANG-22: an ADT payload copies the value into the variant, so a
                non-immortal borrowed `Str` view would outlive its owner. */
-            aline = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) ? ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
-            acol = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) ? ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
+            aline = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < arg_lines->len()) ? arg_lines->get(ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k) : tline;
+            acol = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < arg_lines->len()) ? arg_cols->get(ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k) : tcol;
             if (self->e->wire.sup->ps_str_store_warn( a, adts[adt].variants[v].fields[k].type,
                                           source::PosNs::new(aline, acol)) != 0)
                 return -1;
@@ -502,8 +504,8 @@ impl ExprNew for ExprAdtCtor {
                 if (fs < 0 || as < 0 || fs == as) rc = 0;
             }
             if (rc != 1) continue;
-            aline = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) ? ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
-            acol = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < ExprCoreNs::expr_call_site(self->e->slices.call_check)->argcap) ? ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_col[ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
+            aline = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < arg_lines->len()) ? arg_lines->get(ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k) : tline;
+            acol = (ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k < arg_lines->len()) ? arg_cols->get(ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_base + k) : tcol;
             return diag::DiagBanner::sem_error(source::PosNs::new(aline, acol), source::ct_scratch_fmt(
                 "argument %d of '%s.%s': expected '%s', got '%s'",
                 k + 1, adts[adt].name, vname,

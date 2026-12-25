@@ -111,7 +111,8 @@ run_case params "$w/params.ct" 0 || fail=1
 } >"$w/method_params.ct"
 run_case method_params "$w/method_params.ct" 0 || fail=1
 
-# MAX_ARG_POS: a variadic call with 40 arguments (old position-table cap 32).
+# Arg positions are a Vec now; a variadic call with 40 arguments still records
+# every position (the old MAX_ARG_POS 32 mirror is retired).
 # The old code silently stopped recording positions past 32; now every
 # argument keeps its own position.
 {

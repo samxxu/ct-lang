@@ -44,7 +44,6 @@ pub struct Limits {
 #define MAX_ADTS                     64
 #define MAX_ADT_FIELDS               8
 #define MAX_ADT_VARIANTS             96
-#define MAX_ARG_POS                  32
 #define MAX_CALLS                    8192
 #define MAX_CLOSURES                 64
 #define MAX_CMD                      8192
