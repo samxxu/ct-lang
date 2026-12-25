@@ -1064,3 +1064,17 @@
 - `bash selfhost/check-all.sh` → **OK（17 hard gates green）**；剩余 D2：**59 处**（30 文件）。
 - 参照记录（切片⑨ 的教训）：`StmtMatch` 那类 `.type.ct` 单元**不能定义文件作用域函数**，
   且 companion `MatchGroupNs` 有 12 方法上限 —— 共用 grower 无合法落点，该单元 D2 到此为止。
+
+### D2 切片⑫·`build/AmalgamWriter` 三个 grow 收敛（绿证，按 battle `d2-charstr-ratchet`）
+
+- 红证（T-7）：`baseline: 9c05ea5f7`，夹具 `test/gates/d2_build_realloc.sh`
+  - 原始输出：`FAIL d2_build_realloc: build realloc=10 (expected <= 9)`，退出码 1
+- 裁决约束：共用 grower 取 **`int` 槽位基址**（`AmalgamWriterTextNs::amal_rows_grow(int *rows, …)`），
+  调用点保留各自原有的类型转换 —— **不新增任何 `char *` 拼写**（本单元 285 不变，全树 6886 → 6869）。
+- 改动：`Amal_buf::reserve`（4096 起）、`Amal_list::add`、指针列表 add、`Tr_item` 解析行 全部改调它。
+- 绿：`d2_build_realloc: OK (build realloc=7)`（build 10 → 7；全树 59 → 56）。
+  `libc-ratchet` 登记例外：本单元 `void *` 0 → 1（grower 的基址形参），`realloc` 4 → 1。
+  seed 重签 274624 行 + `check-seed` 两轮逐字节；p88 9/0（emitted 194647 → 194653）；
+  `charstr` 棘轮 OK（6869）；type_cap / dogfood / limits / census / source_audit 全绿。
+- `bash selfhost/check-all.sh` → **OK（17 hard gates green）**
+- 缺口 D2：**56 处**（30 文件）。

@@ -75,6 +75,21 @@ pub struct AmalgamWriterTextNs {
 
 struct AmalgamWriterTextNs;
 impl AmalgamWriterTextNs {
+/* S8b D2 (SH-195; battle `d2-charstr-ratchet` verdict: the shared grower takes
+   a `void *` base so the unit's `char *` baseline never grows for D2). */
+pub static int *amal_rows_grow(int *rows, int *cap, int need, int size, int initial)
+{
+    int next;
+    int *grown;
+
+    if (need <= *cap) return rows;
+    next = *cap > 0 ? *cap * 2 : initial;
+    while (next < need) next *= 2;
+    grown = (int *)realloc(rows, (size_t)next * (size_t)size);
+    if (!grown) return (int *)0;
+    *cap = next;
+    return grown;
+}
 pub static int amal_space(int c)
 {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n';
@@ -587,20 +602,16 @@ impl AmalgamBufOps for Amal_buf {
 
     int reserve(int need)
     {
-        int cap;
         char *np;
 
         if (need < 0) return -1;
         if (need <= self->cap) return 0;
-        cap = self->cap > 0 ? self->cap : 4096;
-        while (cap < need) cap = cap * 2;
-        np = (char *)realloc(self->p, (size_t)cap);
+        np = (char *)AmalgamWriterTextNs::amal_rows_grow((int *)self->p, &self->cap, need, 1, 4096);
         if (!np) {
             fprintf(stderr, "ctc: out of memory\n");
             return -1;
         }
         self->p = np;
-        self->cap = cap;
         return 0;
     }
 
@@ -739,18 +750,15 @@ impl AmalgamListOps for Amal_list {
     int add(const char *text, const char *name, int kind)
     {
         struct Amal_item *nv;
-        int cap;
 
         if (self->n >= self->cap) {
-            cap = self->cap > 0 ? self->cap * 2 : 64;
-            nv = (struct Amal_item *)realloc(self->v,
-                                                (size_t)cap * sizeof(*nv));
+            nv = (struct Amal_item *)AmalgamWriterTextNs::amal_rows_grow(
+                (int *)self->v, &self->cap, self->n + 1, (int)sizeof(struct Amal_item), 64);
             if (!nv) {
                 fprintf(stderr, "ctc: out of memory\\n");
                 return -1;
             }
             self->v = nv;
-            self->cap = cap;
         }
         self->v[self->n].text = AmalgamWriterTextNs::amal_dup(text);
         self->v[self->n].name = AmalgamWriterTextNs::amal_dup(name ? name : "");
@@ -1909,18 +1917,17 @@ impl TrNamesOps for Tr_names {
     {
         char *copy;
         char **grown;
-        int cap, i;
+        int i;
 
         if (len <= 0) return 0;
         for (i = 0; i < self->n; i++)
             if ((int)strlen(self->v[i]) == len && strncmp(self->v[i], name, (size_t)len) == 0)
                 return 0;
         if (self->n >= self->cap) {
-            cap = self->cap > 0 ? self->cap * 2 : 64;
-            grown = (char **)realloc(self->v, (size_t)cap * sizeof(*grown));
+            grown = (char **)AmalgamWriterTextNs::amal_rows_grow(
+                (int *)self->v, &self->cap, self->n + 1, (int)sizeof(void *), 64);
             if (!grown) return -1;
             self->v = grown;
-            self->cap = cap;
         }
         copy = (char *)malloc((size_t)len + 1);
         if (!copy) return -1;
@@ -2167,12 +2174,10 @@ impl AmalgamTrimOps for AmalgamTrim {
 
         while ((kind = AmalgamWriterScanNs::next_item(src, n, &pos, &start, &nlen)) != 0) {
             if (cnt >= cap) {
-                int ncap = cap > 0 ? cap * 2 : 64;
-                struct Tr_item *grown = (struct Tr_item *)realloc(
-                    v, (size_t)ncap * sizeof(*grown));
+                struct Tr_item *grown = (struct Tr_item *)AmalgamWriterTextNs::amal_rows_grow(
+                    (int *)v, &cap, cnt + 1, (int)sizeof(struct Tr_item), 64);
                 if (!grown) { self->items = v; self->cnt = cnt; self->items_free(); return -1; }
                 v = grown;
-                cap = ncap;
             }
             memset(&v[cnt], 0, sizeof(v[cnt]));
             v[cnt].start = start;

@@ -7,7 +7,7 @@ selfhost/ct-ast/ast/Arena.type.ct	0	0	0	0	0	0	1	0	0
 selfhost/ct-ast/ast/CallTemps.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/ast/NodeRef.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/ast/StrPool.type.ct	0	0	0	0	0	0	0	0	0
-selfhost/ct-ast/build/AmalgamWriter.h.ct	13	18	5	4	0	4	4	71	0
+selfhost/ct-ast/build/AmalgamWriter.h.ct	13	18	5	4	0	4	1	71	1
 selfhost/ct-ast/build/BuiltinLayer.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/build/Cache.type.ct	0	3	0	1	0	2	1	11	0
 selfhost/ct-ast/build/CcCommand.type.ct	0	0	0	0	0	0	0	0	0

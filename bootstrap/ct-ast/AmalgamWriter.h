@@ -792,6 +792,7 @@ int ct_build_ct_amalgam_trim_single(const char *);
 int ct_build_ct_amalgam_trim_compile(const char *);
 int ct_build_ct_amalgam_trim_user(const char *);
 int ct_build_ct_amalgam_strip_tags(const char *);
+int * ct_build_AmalgamWriterTextNs_amal_rows_grow(int * rows, int * cap, int need, int size, int initial);
 int ct_build_AmalgamWriterTextNs_amal_space(int c);
 int ct_build_AmalgamWriterTextNs_amal_ident_start(int c);
 int ct_build_AmalgamWriterTextNs_amal_ident(int c);
