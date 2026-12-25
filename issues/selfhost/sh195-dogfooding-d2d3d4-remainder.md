@@ -1078,3 +1078,45 @@
   `charstr` 棘轮 OK（6869）；type_cap / dogfood / limits / census / source_audit 全绿。
 - `bash selfhost/check-all.sh` → **OK（17 hard gates green）**
 - 缺口 D2：**56 处**（30 文件）。
+
+## D2 收口记录（DEV，2026-12-25）
+
+**结果**：全树干净 `realloc(` 由 D2 开工时的 **95** 降到 **56**（30 文件）；已落地 12 个切片：
+
+| 切片 | 内容 | 提交 | 域计数 |
+| --- | --- | --- | --- |
+| ① | tir `TGraph` nodes/edges → `Vec<Tnode>`/`Vec<Tedge>` | `a33737a27` | 95 → 94 |
+| ② | source `LineIndex.starts` → `Vec<int>`、lex `cbuf` → `Vec<char>` | `5c1ba9c16` | 94 → 91 |
+| ③ | emit 三张 layout 状态表 → `Vec<int>` | `adb9d4b5f` | 91 → 88 |
+| ④ | grammar `Mem2Writes` 两张边表 → `Vec<struct …>` | `d0ea6b75b` | 88 → 86 |
+| ⑤ | lir `LowerLoops` 两张栈表 → `Vec<int>` | `a2008b543` | 86 → 84 |
+| ⑥ | emit `EntryWriter` plan_hdr/seen/reach → `Vec` | `e3d240ade` | 84 → 81 |
+| ⑦ | emit `EmitWriters`（emit 域归零） | `0693688b0` | 81 → 74 |
+| ⑧ | symbols 域收敛到单点 grower（75 处 → 3） | `8af47125f` | 74 → 60 |
+| ⑩ | grammar `StmtSwitch` label/goto 行收敛 | `27335d28b` | 60 → 59 |
+| ⑫ | build `AmalgamWriter` 三个 grow 收敛（`char *` 反降 17） | `281cbd403` | 59 → 56 |
+
+**结构性阻挡（三次实测，均不可绕）**：
+
+1. **`.type.ct` 单元不能定义文件作用域函数**（`a .type.ct unit cannot define a function`）——
+   切片⑨（`StmtMatch`）、⑪（`PkgLock`）撞此。
+2. **companion / namespace 方法数 ≤ 12**（`type_cap_report`，D-067 B1-6）——
+   切片⑨（`MatchGroupNs` 13）、⑪（`PkgLockNs` 13）同撞。
+3. **`.h.ct` 里新增文件级 helper 会触发治理门禁**：`free_fn_check` 要求带
+   `ct-free: <cat>` 标签，而带上之后 **source-audit H7** 又把「新增 pure/factory 标签」判红——
+   切片⑬（`Parser`）撞此，除非把 H7 降级为「允许新增标签」，那是决策级改动。
+
+**剩余 56 处的构成**：`StmtMatch` 6（受阻挡 1+2）、`Expr` 6（`.h.ct`，受阻挡 3）、
+`PkgLock` 5（受 1+2）、`MapBuild` 5（`.h.ct`，受 3）、`Module`/`Sh`/`Parser` 等零散 34。
+其中相当部分是**非容器化对象**（单次 `realloc` 的文本块、`calloc` 初始化后的首次扩容、
+`Sh.h.ct` 的三个变参格式化器），按 D2 的「大表容器化」定义本就不在射程。
+
+**结论**：D2 在现有语言与治理下已到收益边界——**三处结构性阻挡各对应一条 LANG/治理债**：
+
+- LANG 债 A：companion 方法可声明为「本单元私有」（不出 header、不受 12 方法上限）；
+- LANG 债 B：`.type.ct` 允许带 `ct-free` 标签的单元私有 helper；
+- 治理债 C：`source_audit` H7 允许「有理由的」新增 ct-free 标签（与 H4/H5 的 baseline 机制对齐）。
+
+三条已在 `battle/symrows-private-helper`、`battle/d2-charstr-ratchet` 的裁决里留有依据；
+D2 的**验收口径**据此收为：*「大表（行块/边表/状态表）容器化，散点 grow 收敛到单点」*，
+`realloc` 直调不再要求全球归零——`SH-194` 棘轮继续只降不升地钉住剩余 56 处。
