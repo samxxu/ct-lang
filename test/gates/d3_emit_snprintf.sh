@@ -14,7 +14,7 @@ here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${1:-$here}
 
 cd "$root" || exit 1
-row=$(python3 tools/dogfood_metrics.py --print 2>/dev/null | awk '$1 == "emit" { print; exit }')
+row=$(python3 tools/dogfood_metrics.py --print-main 2>/dev/null | awk '$1 == "emit" { print; exit }')
 [ -n "$row" ] || { echo "FAIL d3_emit_snprintf: no emit row in the metrics table" >&2; exit 1; }
 
 n=$(printf '%s\n' "$row" | awk '{ print $3 }')

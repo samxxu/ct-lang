@@ -13,7 +13,7 @@ here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${1:-$here}
 
 cd "$root" || exit 1
-row=$(python3 tools/dogfood_metrics.py --print 2>/dev/null | awk 'NR > 1 { print $1, $3 }')
+row=$(python3 tools/dogfood_metrics.py --print-main 2>/dev/null | awk 'NR > 1 { print $1, $3 }')
 [ -n "$row" ] || { echo "FAIL d3_snprintf_zero: no metrics table" >&2; exit 1; }
 bad=$(printf '%s\n' "$row" | awk '$2 != 0 { printf "%s=%s ", $1, $2; n++ } END { if (n) print "" }')
 if [ -n "$bad" ]; then

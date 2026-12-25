@@ -15,7 +15,7 @@ here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${1:-$here}
 
 cd "$root" || exit 1
-row=$(python3 tools/dogfood_metrics.py --print 2>/dev/null)
+row=$(python3 tools/dogfood_metrics.py --print-main 2>/dev/null)
 for spec in grammar:7 semantics:0 pkg:3 symbols:0 emit:0 build:5 lir:2 cli:0; do
     dom=${spec%%:*}; want=${spec##*:}
     n=$(printf '%s\n' "$row" | awk -v d="$dom" '$1 == d { print $3; exit }')

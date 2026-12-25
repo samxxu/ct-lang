@@ -13,7 +13,7 @@ here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${1:-$here}
 
 cd "$root" || exit 1
-row=$(python3 tools/dogfood_metrics.py --print 2>/dev/null | awk '$1 == "semantics" { print; exit }')
+row=$(python3 tools/dogfood_metrics.py --print-main 2>/dev/null | awk '$1 == "semantics" { print; exit }')
 [ -n "$row" ] || { echo "FAIL d4_semantics_switch: no semantics row in the metrics table" >&2; exit 1; }
 
 # columns: domain switch snprintf fixed_buf array_field ...
