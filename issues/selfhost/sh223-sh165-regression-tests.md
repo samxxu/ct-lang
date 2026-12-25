@@ -75,3 +75,22 @@ error: '.printf' needs a compile-time string literal receiver ...
 - libc 棘轮（`strcmp` → 字符判定，strcmp 回到 1447）；
 - static / emit / codegen goldens 重钉；p88 计数 192370；
 - p86 harness 走 c-boundary wrapper（16 条基线恢复）、p85 语料清单重钉（27 行）。
+
+## 复核（2026-12-25）
+
+Checker（`checker-sh223s165`，D-60②）：**绿**——验收 1～3 逐项满足，卡保持 open
+（状态词归 REV）。复核对象：修复 `bf04f2901` 与夹具/计数 `bc51a06e8` 等，当前树
+`6fd47b183` 独立重建 ct-ast 复验：
+
+- 验收 1：`ct compile` + `"literal=%d\n".printf(7)` / `"100%%\n".printf()` rc=0，
+  生成 C 为 `printf(...)`（无 `ct_Str_printf`），cc 零警告，运行输出 `literal=7` /
+  `100%`；`Expr.h.ct:4859-4876` 规则与 seed 一致。
+- 验收 2：`lang30_print` / `lang33_charstr` / `lang35_print` / `p88_metrics` 全绿
+  （p88 9/0；lang35 含 J8 32767/32768 两条）；旧 32768「数据」断言已删。
+- 验收 3：本地 `check-all: OK (18 hard gates green)`（gate 8 1913 passed / 0 failed /
+  6 skipped；goldens 33/33、4/4；check-seed 两轮逐字节；security 13 PASS）。
+- 复核观察（非验收）：卡面「现象」的 `'.printf' needs a compile-time string literal
+  receiver` 诊断已随 `879db0761` 删除 `Str/String.printf` 成员而变为
+  `no method 'printf'`；`lang35_print.sh` 头注释仍写旧语义（断言已新）；
+  `ct_str_emit` 阈值待办仍是设计项（`CT_STR_EMIT_STACK_CAP 32768` 仍在）；J8 语义变更
+  的 REV 复核未代签。均不影响验收 1～3。
