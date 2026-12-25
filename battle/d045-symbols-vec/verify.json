@@ -1,0 +1,43 @@
+{
+  "environment": {
+    "os": "macOS (darwin arm64)",
+    "cc": "clang",
+    "binary": "ct v1.9.0 (bootstrap/ct-ast)",
+    "date": "2026-12-25",
+    "head": "0693688b011888893ac5c5feab132485c600914b"
+  },
+  "evidence": [
+    {
+      "id": "E1-1",
+      "command": "python3 tools/module_check.py --externals --leaves Lexer,Arena,Symbols",
+      "exit": 1,
+      "output": "module_check: Lexer    externals  12 (cap 6) baseline 6\nmodule_check: Arena    externals   5 (cap 5) baseline 5\nmodule_check: Symbols  externals  19 (cap 10) baseline 10",
+      "reproduced": true
+    },
+    {
+      "id": "E1-2",
+      "command": "grep -c \"ct_Vec_symbols__\" bootstrap/ct-ast/Symbols.h",
+      "exit": 1,
+      "output": "0",
+      "reproduced": true
+    },
+    {
+      "id": "E1-3",
+      "command": "git log -1 --format=%H",
+      "exit": 0,
+      "output": "0693688b011888893ac5c5feab132485c600914b",
+      "reproduced": true
+    }
+  ],
+  "anchors": [
+    {"file": "selfhost/ct-ast/symbols/Symbols.type.ct", "line": 104},
+    {"file": "docs/decisions/D-045.md", "line": 5},
+    {"file": "docs/decisions/D-052.md", "line": 5},
+    {"file": "docs/planning/ref1-workstream.md", "line": 3}
+  ],
+  "checks": [
+    {"criterion": "J-1", "command": "python3 tools/module_check.py --externals --leaves Symbols", "result": "19 externals, 0 ct_Vec_symbols__"},
+    {"criterion": "J-2", "command": "sed -n '5p' docs/decisions/D-045.md", "result": "accepted"},
+    {"criterion": "J-3", "command": "python3 tools/module_check.py --externals --leaves Lexer,Arena,Symbols", "result": "rc=1, Symbols 19 > baseline 10"}
+  ]
+}
