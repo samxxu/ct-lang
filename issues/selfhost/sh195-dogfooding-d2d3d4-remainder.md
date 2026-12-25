@@ -1056,6 +1056,11 @@
   - 原始输出：`FAIL d2_grammar3_realloc: grammar realloc=23 (expected <= 22)`，退出码 1
 - 改动：`grammar/StmtSwitch.type.ct` 的 `ensure_label_capacity` / `ensure_goto_capacity` 是同样八行
   写两遍，收敛为 `Stmt::ensure_label_rows`（`static` 类内助手，同文件内调用无前向声明问题）。
-- 绿：`d2_grammar3_realloc: OK (grammar realloc=22)`（grammar 23 → 22）。
+- 绿：`d2_grammar3_realloc: OK (grammar realloc=22)`（grammar 23 → 22；全树 60 → 59）。
+  seed 重签 274617 行 + `check-seed` 两轮逐字节；p88 9/0（emitted 194658 → **194647**）；
+  `libc-ratchet` OK（`StmtSwitch` 行 `realloc` 2 → 1）；dogfood/type_cap/limits/census/source_audit 全绿。
+- 参照：切片⑧ 的 CI run `51741589244`（tip `8af47125f`）**三 job 全绿**（ubuntu-gcc / ubuntu-clang-smoke /
+  macos-clang 均 success）。
+- `bash selfhost/check-all.sh` → **OK（17 hard gates green）**；剩余 D2：**59 处**（30 文件）。
 - 参照记录（切片⑨ 的教训）：`StmtMatch` 那类 `.type.ct` 单元**不能定义文件作用域函数**，
   且 companion `MatchGroupNs` 有 12 方法上限 —— 共用 grower 无合法落点，该单元 D2 到此为止。

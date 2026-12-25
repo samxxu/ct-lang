@@ -118,38 +118,37 @@ namespace grammar;
 
 /* REF-3b: `Stmt` behaviour on its own type. */
 impl Stmt {
+    /* S8b D2 (SH-195): the label and goto rows are one record type and the
+       same grow, so both entries route through this single site. */
+    static int ensure_label_rows(struct LabelRow **rows, int *cap, int need)
+    {
+        int next;
+        struct LabelRow *grown;
+
+        if (need <= *cap) return 0;
+        next = *cap > 0 ? *cap : MAX_LABELS;
+        while (next < need && next < CAP_LIMIT) next *= 2;
+        if (next > CAP_LIMIT) next = CAP_LIMIT;
+        if (need > next) return -1;
+        grown = (struct LabelRow *)realloc(*rows, (size_t)next * sizeof(*grown));
+        if (!grown) return -1;
+        memset(grown + *cap, 0, (size_t)(next - *cap) * sizeof(*grown));
+        *rows = grown;
+        *cap = next;
+        return 0;
+    }
     pub int ensure_label_capacity(int need)
 {
-    int cap;
-    struct LabelRow *grown;
-
-    if (need <= self->slices.control->labelcap) return 0;
-    cap = self->slices.control->labelcap > 0 ? self->slices.control->labelcap : MAX_LABELS;
-    while (cap < need && cap < CAP_LIMIT) cap *= 2;
-    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return self->wire.sup->ps_fail( "out of memory");
-    grown = (struct LabelRow *)realloc(self->slices.control->labels, (size_t)cap * sizeof(*grown));
-    if (!grown) return self->wire.sup->ps_fail( "out of memory");
-    memset(grown + self->slices.control->labelcap, 0, (size_t)(cap - self->slices.control->labelcap) * sizeof(*grown));
-    self->slices.control->labels = grown;
-    self->slices.control->labelcap = cap;
+    if (Stmt::ensure_label_rows(&self->slices.control->labels,
+                               &self->slices.control->labelcap, need) != 0)
+        return self->wire.sup->ps_fail( "out of memory");
     return 0;
 }
     pub int ensure_goto_capacity(int need)
 {
-    int cap;
-    struct LabelRow *grown;
-
-    if (need <= self->slices.control->gotocap) return 0;
-    cap = self->slices.control->gotocap > 0 ? self->slices.control->gotocap : MAX_LABELS;
-    while (cap < need && cap < CAP_LIMIT) cap *= 2;
-    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return self->wire.sup->ps_fail( "out of memory");
-    grown = (struct LabelRow *)realloc(self->slices.control->gotos, (size_t)cap * sizeof(*grown));
-    if (!grown) return self->wire.sup->ps_fail( "out of memory");
-    memset(grown + self->slices.control->gotocap, 0, (size_t)(cap - self->slices.control->gotocap) * sizeof(*grown));
-    self->slices.control->gotos = grown;
-    self->slices.control->gotocap = cap;
+    if (Stmt::ensure_label_rows(&self->slices.control->gotos,
+                               &self->slices.control->gotocap, need) != 0)
+        return self->wire.sup->ps_fail( "out of memory");
     return 0;
 }
 }

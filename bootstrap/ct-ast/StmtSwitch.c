@@ -644,7 +644,7 @@ int ct_grammar_Stmt_ensure_label_capacity(struct grammar_Stmt *, int need);
 int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *, int need);
 struct grammar_StmtSwitchHost * ct_grammar_StmtSwitchNs_host(void);
 static struct grammar_StmtSwitchHost grammar_g_stmt_switch = { .__grammar_stmtswitch_vptr = &ct_grammar_StmtSwitchHost_grammar_StmtSwitch_vtable };
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:181 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:180 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self, int n, long * out) {
     struct grammar_StmtSwitchHost *_self = self;
     struct ast_Node * nd;
@@ -746,7 +746,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self,
     return 1;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:232 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:231 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int blk;
@@ -851,7 +851,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
     return blk;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:336 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:335 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_label(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int s;
@@ -907,7 +907,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_label(void *self) 
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:379 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:378 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_case_value(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int e;
@@ -936,7 +936,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_case_value(void *s
     return e;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:403 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:402 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_ahead(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int sp;
@@ -982,7 +982,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_ahead(void *self) 
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:435 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:434 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_find(void *self, const char * name) {
     struct grammar_StmtSwitchHost *_self = self;
     int i;
@@ -995,7 +995,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_find(void *self, c
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:445 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:444 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_named_label(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int s;
@@ -1065,7 +1065,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_named_label(void *
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:500 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:499 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_goto(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int s;
@@ -1126,63 +1126,52 @@ const struct grammar_StmtSwitch_vtbl ct_grammar_StmtSwitchHost_grammar_StmtSwitc
     .parse_goto = ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_goto
 };
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:121 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:123 */
+static __attribute__((unused)) int ct_grammar_Stmt_ensure_label_rows(struct grammar_LabelRow * * rows, int * cap, int need) {
+    int next;
+    struct grammar_LabelRow * grown;
+    if (need <= (*cap))     {
+        return 0;
+    }
+    next = (((*cap) > 0) ? (*cap) : MAX_LABELS);
+    while (((next < need) && (next < CAP_LIMIT)))     {
+        next *= 2;
+    }
+    if (next > CAP_LIMIT)     {
+        next = CAP_LIMIT;
+    }
+    if (need > next)     {
+        return (-1);
+    }
+    grown = (struct grammar_LabelRow *)(realloc((*rows), ((size_t)(next) * sizeof((*grown)))));
+    if ((!grown))     {
+        return (-1);
+    }
+    memset((grown + (*cap)), 0, ((size_t)((next - (*cap))) * sizeof((*grown))));
+    (*rows) = grown;
+    (*cap) = next;
+    return 0;
+}
+
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:140 */
 int ct_grammar_Stmt_ensure_label_capacity(struct grammar_Stmt *self, int need) {
     struct grammar_Stmt *_self = self;
-    int cap;
-    struct grammar_LabelRow * grown;
-    if (need <= _self->slices.control->labelcap)     {
-        return 0;
-    }
-    cap = ((_self->slices.control->labelcap > 0) ? _self->slices.control->labelcap : MAX_LABELS);
-    while (((cap < need) && (cap < CAP_LIMIT)))     {
-        cap *= 2;
-    }
-    if (cap > CAP_LIMIT)     {
-        cap = CAP_LIMIT;
-    }
-    if (need > cap)     {
+    if (ct_grammar_Stmt_ensure_label_rows((&_self->slices.control->labels), (&_self->slices.control->labelcap), need) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
-    grown = (struct grammar_LabelRow *)(realloc(_self->slices.control->labels, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
-    }
-    memset((grown + _self->slices.control->labelcap), 0, ((size_t)((cap - _self->slices.control->labelcap)) * sizeof((*grown))));
-    _self->slices.control->labels = grown;
-    _self->slices.control->labelcap = cap;
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:138 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:147 */
 int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *self, int need) {
     struct grammar_Stmt *_self = self;
-    int cap;
-    struct grammar_LabelRow * grown;
-    if (need <= _self->slices.control->gotocap)     {
-        return 0;
-    }
-    cap = ((_self->slices.control->gotocap > 0) ? _self->slices.control->gotocap : MAX_LABELS);
-    while (((cap < need) && (cap < CAP_LIMIT)))     {
-        cap *= 2;
-    }
-    if (cap > CAP_LIMIT)     {
-        cap = CAP_LIMIT;
-    }
-    if (need > cap)     {
+    if (ct_grammar_Stmt_ensure_label_rows((&_self->slices.control->gotos), (&_self->slices.control->gotocap), need) != 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
-    grown = (struct grammar_LabelRow *)(realloc(_self->slices.control->gotos, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
-    }
-    memset((grown + _self->slices.control->gotocap), 0, ((size_t)((cap - _self->slices.control->gotocap)) * sizeof((*grown))));
-    _self->slices.control->gotos = grown;
-    _self->slices.control->gotocap = cap;
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:174 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:173 */
 struct grammar_StmtSwitchHost * ct_grammar_StmtSwitchNs_host(void) {
     return (&grammar_g_stmt_switch);
 }
