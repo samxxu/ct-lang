@@ -5086,7 +5086,7 @@ declaration-initializer rule: a string literal materialises as the compiler-emit
 also applies at this position. A bare `Str` / `U16Str` view is still refused at the ADT declaration
 (LANG-22 / LANG-29 S2) and is not relaxed by this binding site; non-owning arithmetic, conditions,
 subscripts, and ordinary formal arguments of free functions/methods still do not convert (the
-expression prohibition below), except the section 4.82 argument-position borrowing conversion
+expression prohibition below), except the section 4.78 argument-position borrowing conversion
 `String`/`CharStr` -> `Str`. `CT_BINDING_CONVERSION=0` also disables this position, restoring
 v1.0 `expected/got`.
 
@@ -5114,7 +5114,7 @@ expression prohibition no longer triggers. Explicit `.as<T>()` / `.to<T>()` are 
 switch (they were never implicit conversions). The default (unset or non-`0`) is on.
 
 Inside expressions (arithmetic, conditions, subscripts, and ordinary formal arguments of free
-functions/methods other than the section 4.82 argument-position borrowing conversion) values
+functions/methods other than the section 4.78 argument-position borrowing conversion) values
 are **not converted**: arithmetic and the remaining ordinary arguments give a positioned
 "conversion is only allowed at a binding site …" error; the ADT constructor payload is
 a binding site in the table above and is not an "ordinary argument"; other positions keep C's

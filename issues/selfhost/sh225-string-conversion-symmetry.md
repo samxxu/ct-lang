@@ -95,13 +95,35 @@ Checker（`checker-sh225`，D-60②）在当前树 `0bb7e52e4` 独立重建 ct-a
   `.as_str()`。
 - **A3（SH-224 联动）**：`emit/EmitWriters.h.ct` 的语句/表达式两条 `char *` 占位路径改发
   `ct_Str_from_char_str((p))`（即 `CharStr::as_str` 映射），不再手拼
-  `ct_str_view((p), ct_str_len((p)))`。红证 `550da14bf`（`test/ast/sh224_format_parts.sh`
+  `ct_str_view((p), ct_str_len((p)))`。红证 `59b061b77`（原 `550da14bf`，rebase 后重写；`test/ast/sh224_format_parts.sh`
   新增 A3 断言在旧编译器下 FAIL）；修复后该夹具 OK。
 - **A5（spec）**：三类型段补 SH-150 理由（拥有方向隐式会架空借用视图契约，D-59）；
-  修正 §4.76/§4.82 中「普通形参实参不转换」两处与 C8 冲突的表述（zh/en 同步）。
+  修正 §4.76/§4.78 中「普通形参实参不转换」两处与 C8 冲突的表述（zh/en 同步）。
 - **A2 文档残余**：`lib/core/README(.en).md` 中 `cstr()` 现行 API 说明改为
   `to_char_str(buf, cap)`；三类型表 CharStr 的 C 边界改为 `printf`（自身即 C 串）。
 - **指标随批**：lang73-census（行数）、`docs/history/p88_metrics.md`（emitted_after
   194825 → 194817）；seed 重签 274789 行，`check-seed` 两轮逐字节 OK；charstr/libc/
   dogfood/type-cap/g0/g1/g6/g8/check-docs 绿；目标夹具 sh225_c56/c8、
   core_str_factories、p81_box、lang32_t、lang37、lang30/33/35 全绿。
+
+## 复核（2026-12-25，checker-sh225-2）：绿
+
+Checker（`checker-sh225-2`，D-60②）对 `1c978b489..3d720209c`（红 `59b061b77` →
+修复 `3d720209c`）在当前树 `3d720209c` 独立重建 ct-ast 复核：**A1～A6 全部满足，
+放行**。要点：
+
+- A1：`CharStr.to_str()` 保留为 `as_str()` 兼容别名并在源码/spec/README/指南明文
+  标注（REV 12-20 P2-1 的备选方案）；`Str::as_str` 仍删、`String::to_string` 仍
+  深拷贝（C2 battle）；当前规范/README/tutorial/guide 无把它当现行 API 的写法；
+  D035-2 提示与 `lang32_t` 已改 `.as_str()`。
+- A2：`lib/core/README(.en).md` 的 `cstr()` 现行说明已改 `to_char_str(buf, cap)`；
+  三类型表 CharStr 的 C 边界改为 `printf`；`to_char_str` cap 断言通过。
+- A3：两条 `char *` 占位路径发 `ct_Str_from_char_str((p))`；红证可独立复现
+  （`59b061b77` 的 seed 构建旧编译器跑夹具 FAIL，HEAD seed 跑 11/0）。
+- A4：`check-seed` 两轮逐字节；完整 `check-all` 由 DEV 在 `3d720209c` 上跑绿
+  （`.temp/wt-sh225/.temp/checkall.out`；checker 核对日志并独立跑目标夹具/棘轮/g1/g6/g8/docs）。
+- A5：spec 三类型段有 SH-150 理由与参数位转换例外（章节引用已在本次 docs 修成
+  §4.78）；`sh225_c8` 三类型直收通过。
+- A6：沿用第 1 轮（v1.9.0 tag/版本/CHANGELOG）。
+- 非阻断事实：`sh224_format_parts.sh` 未接 check-all；`v1.9.0` tag 早于本轮修正；
+  完整 check-all 未由 checker 独立重跑（仅核对日志）。均不影响 A1～A6。
