@@ -1,0 +1,22 @@
+{
+  "environment": {"os": "macOS (darwin arm64)", "cc": "clang", "binary": "ct v1.9.0 (.temp/wt-sh229/.temp/sh229/ct-d2g)", "date": "2026-12-25", "head": "95ca9140a"},
+  "evidence": [
+    {"id": "E1-static-cross-impl", "command": "cd /tmp/br4 && CT_C_BOUNDARY=allow /Users/samxx/dsh-ws/ct-lang/.temp/wt-sh229/.temp/sh229/ct-d2g d.ct -o out.c && grep -c 'ct_Helper_grow' out.c", "exit": 0, "output": "2", "reproduced": true},
+    {"id": "E1-private-row-type", "command": "cd /tmp/br4 && CT_C_BOUNDARY=allow /Users/samxx/dsh-ws/ct-lang/.temp/wt-sh229/.temp/sh229/ct-d2g e.ct -o oute.c && grep -c 'ct_Helper_grow' oute.c", "exit": 0, "output": "2", "reproduced": true},
+    {"id": "E1-file-scope-static", "command": "cd /tmp/br5 && CT_C_BOUNDARY=allow /Users/samxx/dsh-ws/ct-lang/.temp/wt-sh229/.temp/sh229/ct-d2g f.ct -o f.c && grep -c 'ct_grow' f.c", "exit": 0, "output": "3", "reproduced": true},
+    {"id": "E1-self-not-passable", "command": "cd /tmp/br5 && CT_C_BOUNDARY=allow /Users/samxx/dsh-ws/ct-lang/.temp/wt-sh229/.temp/sh229/ct-d2g g.ct -o g.c; echo rc=$?", "exit": 0, "output": "g.ct:17:25: error: use of an undeclared variable\nrc=1", "reproduced": true},
+    {"id": "E1-symbols-surface", "command": "cd /Users/samxx/dsh-ws/ct-lang && python3 tools/module_check.py --externals --leaves Symbols; echo rc=$?", "exit": 0, "output": "module_check: Symbols  externals  19 (cap 10) baseline 10\nrc=0", "reproduced": true},
+    {"id": "E1-symbols-vec-leak", "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -c 'ct_Vec_symbols__' bootstrap/ct-ast/Symbols.h; echo rc=$?", "exit": 0, "output": "0\nrc=1", "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "selfhost/ct-ast/symbols/Symbols.type.ct", "line": 85},
+    {"file": "docs/decisions/D-045.md", "line": 5},
+    {"file": "battle/d045-symbols-vec/verdict.md", "line": 10}
+  ],
+  "checks": [
+    {"criterion": "J-1", "command": "cd /tmp/br4 && ct d.ct -o out.c", "result": "static cross-impl OK"},
+    {"criterion": "J-2", "command": "sh test/gates/d2_symbols_realloc.sh", "result": "symbols realloc 17 -> 3 achievable"},
+    {"criterion": "J-4", "command": "python3 tools/module_check.py --externals --leaves Symbols", "result": "19 / cap 10 unchanged"},
+    {"criterion": "J-5", "command": "cd /tmp/br5 && ct g.ct", "result": "file-scope helper cannot take self"}
+  ]
+}
