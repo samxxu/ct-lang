@@ -961,3 +961,13 @@
   `lang73-census` 24 行一致；`source_audit_gate` **571 H / 0 over baseline**
 - `bash selfhost/check-all.sh` → **OK（17 hard gates green）**
 - 剩余 D2：**81 处**（32 文件；emit 域只剩 `EmitWriters` 7 处）
+
+### D2 切片⑦·emit `EmitWriters` 收尾（红证）
+
+- 红证（T-7）：`baseline: e3d240ade`，夹具 `test/gates/d2_emitw_realloc.sh`
+  - 命令：`sh test/gates/d2_emitw_realloc.sh`
+  - 原始输出：`FAIL d2_emitw_realloc: emit realloc=7 (expected 0)`
+  - 退出码：1
+- 范围：`emit/EmitWriters.h.ct` 的 `EmitHoistScratch.hoist_calls` / `stmt_hoists`、`EmitIntoScratch.into_nodes`
+  → `Vec<int>`；`hoist.reach` 文本缓冲 → `Vec<char>`；`hoist_receiver_now` / `hoist_scan_seen` 的局部
+  `chain` → 局部 `Vec<int>`；最后一处 `self->p` → `Vec<char>`；判据：**emit 域 clean `realloc(` = 0**。
