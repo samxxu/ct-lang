@@ -637,10 +637,8 @@ pub struct ExprModes {
        fully read. The candidate block grows on demand and holds interned
        names, so a long identifier needs no fixed row. */
     int  c_strict;
-    const char **ucalls;
-    int *ucall_lines;
-    int  nucalls;
-    int  ucallcap;
+    Vec<char *> ucalls;
+    Vec<int> ucall_lines;
 }
 
 pub struct Expr {

@@ -36,7 +36,7 @@ selfhost/ct-ast/emit/Init.type.ct	0	4	0	1	0	0	0	0	3
 selfhost/ct-ast/emit/LirPrint.type.ct	5	19	1	0	0	0	0	0	1
 selfhost/ct-ast/emit/ShellWriter.type.ct	34	0	0	0	0	1	0	2	0
 selfhost/ct-ast/grammar/CallSite.type.ct	0	0	0	0	0	0	0	0	0
-selfhost/ct-ast/grammar/Expr.h.ct	146	22	1	0	0	3	4	10	22
+selfhost/ct-ast/grammar/Expr.h.ct	146	22	1	0	0	3	2	10	22
 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	4	1	0	0	0	0	0	6	0
 selfhost/ct-ast/grammar/ExprBinding.type.ct	7	2	0	0	0	0	0	0	0
 selfhost/ct-ast/grammar/ExprCallCheck.type.ct	1	0	0	0	0	0	1	0	0

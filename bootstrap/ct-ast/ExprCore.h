@@ -170,12 +170,12 @@ struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
 struct grammar_ExprModes;
+struct Vec_int;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ExprSubscriptNs;
 struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
-struct Vec_int;
 struct grammar_ExprTypeParseNs;
 struct grammar_ExprStaticTypeNs;
 struct grammar_ExprNs;
@@ -903,10 +903,8 @@ struct grammar_ExprModes {
     int * check_mode;
     int cur_unit;
     int c_strict;
-    const char * * ucalls;
-    int * ucall_lines;
-    int nucalls;
-    int ucallcap;
+    struct Vec_char_p ucalls;
+    struct Vec_int ucall_lines;
 };
 struct grammar_Expr {
     struct grammar_ExprWire wire;

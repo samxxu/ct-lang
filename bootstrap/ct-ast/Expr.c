@@ -268,12 +268,12 @@ struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
 struct grammar_ExprModes;
+struct Vec_int;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ExprSubscriptNs;
 struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
-struct Vec_int;
 struct grammar_ExprTypeParseNs;
 struct grammar_ExprStaticTypeNs;
 struct grammar_ExprNs;
@@ -3957,43 +3957,19 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomPathOps_pp_call(void *self, int n
         const char * un = (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2;
         int ui;
         int seen = 0;
-        for (ui = 0; ui < h_expr->modes.nucalls; ui++)         {
-            if (strcmp(h_expr->modes.ucalls[ui], un) == 0)             {
+        for (ui = 0; ui < ct_Vec_char_p_len(&h_expr->modes.ucalls); ui++)         {
+            if (strcmp(ct_Vec_char_p_get(&h_expr->modes.ucalls, ui), un) == 0)             {
                 seen = 1;
                 break;
             }
         }
         if ((!seen))         {
-            if (h_expr->modes.nucalls >= h_expr->modes.ucallcap)             {
-                int ncap = ((h_expr->modes.ucallcap > 0) ? (h_expr->modes.ucallcap * 2) : 64);
-                int k;
-                const char * * ng;
-                int * nl;
-                if (ncap <= h_expr->modes.nucalls)                 {
-                    ncap = (h_expr->modes.nucalls + 1);
-                }
-                if (ncap > CAP_LIMIT)                 {
-                    ncap = CAP_LIMIT;
-                }
-                ng = (const char * *)(realloc((void *)(h_expr->modes.ucalls), ((size_t)(ncap) * sizeof((*ng)))));
-                if ((!ng))                 {
-                    return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
-                }
-                h_expr->modes.ucalls = ng;
-                nl = (int *)(realloc((void *)(h_expr->modes.ucall_lines), ((size_t)(ncap) * sizeof((*nl)))));
-                if ((!nl))                 {
-                    return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
-                }
-                h_expr->modes.ucall_lines = nl;
-                for (k = h_expr->modes.ucallcap; k < ncap; k++)                 {
-                    ng[k] = 0;
-                    nl[k] = 0;
-                }
-                h_expr->modes.ucallcap = ncap;
+            if (ct_Vec_char_p_push(&h_expr->modes.ucalls, (char *)(un)) == 0)             {
+                return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
             }
-            h_expr->modes.ucalls[h_expr->modes.nucalls] = un;
-            h_expr->modes.ucall_lines[h_expr->modes.nucalls] = id_line;
-            h_expr->modes.nucalls = (h_expr->modes.nucalls + 1);
+            if (ct_Vec_int_push(&h_expr->modes.ucall_lines, id_line) == 0)             {
+                return ct_grammar_ParseSupport_ps_fail(h_expr->wire.sup, "out of memory");
+            }
         }
     }
     if (_self->scan->__grammar_exprscanops_vptr->record_io_call(_self->scan, (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2, (fi >= 0), id_line) != 0)     {
@@ -4163,7 +4139,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomPathOps_pp_call(void *self, int n
     return n;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:3815 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:3795 */
 static int ct_grammar_ExprAtom_grammar_ExprAtomPathOps_pp_name_value(void *self, int n, int id_line, int id_col) {
     struct grammar_ExprAtom *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -4374,7 +4350,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomPathOps_pp_name_value(void *self,
     return n;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4051 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4031 */
 static int ct_grammar_ExprAtom_grammar_ExprAtomPathOps_pp_paren(void *self) {
     struct grammar_ExprAtom *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -4411,7 +4387,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomPathOps_pp_paren(void *self) {
     return n;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4081 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4061 */
 static int ct_grammar_ExprAtom_grammar_ExprAtomPathOps_pp_into_self(void *self) {
     struct grammar_ExprAtom *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -4438,7 +4414,7 @@ const struct grammar_ExprAtomPathOps_vtbl ct_grammar_ExprAtom_grammar_ExprAtomPa
     .pp_into_self = ct_grammar_ExprAtom_grammar_ExprAtomPathOps_pp_into_self
 };
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4096 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4076 */
 static int ct_grammar_ExprAtom_grammar_ExprAtomQualOps_pp_ident(void *self) {
     struct grammar_ExprAtom *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -4542,7 +4518,7 @@ const struct grammar_ExprAtomQualOps_vtbl ct_grammar_ExprAtom_grammar_ExprAtomQu
     .pp_ident = ct_grammar_ExprAtom_grammar_ExprAtomQualOps_pp_ident
 };
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4198 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4178 */
 static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_dollar(void *self, int n) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -4633,7 +4609,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_dollar(void *self, i
     return mv;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4291 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4271 */
 static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_subscript(void *self, int n) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -4789,7 +4765,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_subscript(void *self
     return m;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4447 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4427 */
 static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_subscript_sugar(void *self, int n, const char * bty) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -4842,7 +4818,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_subscript_sugar(void
     return m;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4489 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4469 */
 static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_subscript_nested(void *self, int n, const char * bty) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -4918,7 +4894,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_subscript_nested(voi
     return n;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4548 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4528 */
 static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_subscript_iface(void *self, int n, const char * trname) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -4975,7 +4951,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_subscript_iface(void
     return m;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4616 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4596 */
 static int ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_subscript_struct(void *self, int n, const char * bty) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -5055,7 +5031,7 @@ const struct grammar_ExprPostfixOps_vtbl ct_grammar_ExprPostfix_grammar_ExprPost
     .pf_subscript_struct = ct_grammar_ExprPostfix_grammar_ExprPostfixOps_pf_subscript_struct
 };
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4700 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4680 */
 static int ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_member(void *self, int n) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -5122,7 +5098,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_member(void *self, int 
     return _self->__grammar_exprpostfixtailops_vptr->pf_member_field(_self, n, fname, arrow, mline, mcol);
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4758 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4738 */
 static int ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_member_call(void *self, int n, const char * fname, int mline, int mcol, int arrow) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -5415,7 +5391,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_member_call(void *self,
     return m;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5113 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5093 */
 static int ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_call_generic(void *self, int m, const char * fname, int * args_in, int mline, int mcol, int arrow) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -5497,7 +5473,7 @@ const struct grammar_ExprCallOps_vtbl ct_grammar_ExprPostfix_grammar_ExprCallOps
     .pf_call_generic = ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_call_generic
 };
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5205 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5185 */
 static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_inherent(void *self, int n, int m, const char * fname, int * args_in, const char * ibase, int inm, int piface, int mline, int mcol, int arrow) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -5635,7 +5611,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_inherent(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5439 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5419 */
 static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_trait(void *self, int m, const char * fname, const char * rtype, const char * ibase, int piface, int mline, int mcol, int arrow) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -5680,7 +5656,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_trait(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5491 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5471 */
 static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_fnptr(void *self, int n, int m, const char * fname, int args, int mline, int mcol, int arrow) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -5707,7 +5683,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_fnptr(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5517 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5497 */
 static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_static(void *self, int n, int m, const char * fname, int args, const char * rtype, int mline, int mcol) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -5884,7 +5860,7 @@ const struct grammar_ExprMemberOps_vtbl ct_grammar_ExprPostfix_grammar_ExprMembe
     .pf_call_static = ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_static
 };
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5708 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5688 */
 static int ct_grammar_ExprPostfix_grammar_ExprPostfixTailOps_pf_member_field(void *self, int n, const char * fname, int arrow, int mline, int mcol) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -5995,7 +5971,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprPostfixTailOps_pf_member_field(voi
     return m;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5829 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5809 */
 static int ct_grammar_ExprPostfix_grammar_ExprPostfixTailOps_pf_callptr(void *self, int n) {
     struct grammar_ExprPostfix *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -6060,7 +6036,7 @@ const struct grammar_ExprPostfixTailOps_vtbl ct_grammar_ExprPostfix_grammar_Expr
     .pf_callptr = ct_grammar_ExprPostfix_grammar_ExprPostfixTailOps_pf_callptr
 };
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5888 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5868 */
 static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_bxor(void *self) {
     struct grammar_ExprChain *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -6090,7 +6066,7 @@ static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_bxor(void *self)
     return left;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5909 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5889 */
 static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_bitand(void *self) {
     struct grammar_ExprChain *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -6120,7 +6096,7 @@ static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_bitand(void *sel
     return left;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5930 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5910 */
 static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_shift(void *self) {
     struct grammar_ExprChain *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -6152,7 +6128,7 @@ static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_shift(void *self
     return left;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5953 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5933 */
 static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_cmp(void *self) {
     struct grammar_ExprChain *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -6215,7 +6191,7 @@ static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_cmp(void *self) 
     return left;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:5982 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5962 */
 static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_add(void *self) {
     struct grammar_ExprChain *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -6250,7 +6226,7 @@ static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_add(void *self) 
     return left;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:6007 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:5987 */
 static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_mul(void *self) {
     struct grammar_ExprChain *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -6293,7 +6269,7 @@ static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_mul(void *self) 
     return left;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:6035 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:6015 */
 static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_bitor(void *self) {
     struct grammar_ExprChain *_self = self;
     struct grammar_Expr * h_expr = _self->e;
@@ -6333,7 +6309,7 @@ const struct grammar_ExprChainOps_vtbl ct_grammar_ExprChain_grammar_ExprChainOps
     .expr_parse_bitor = ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_bitor
 };
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:6064 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:6044 */
 static int ct_grammar_Expr_grammar_ExprTemplateExpandOps_template_expand(void *self, int tn) {
     struct grammar_Expr *_self = self;
     int lit;
@@ -6628,7 +6604,7 @@ const struct grammar_ExprTemplateExpandOps_vtbl ct_grammar_Expr_grammar_ExprTemp
     .template_expand = ct_grammar_Expr_grammar_ExprTemplateExpandOps_template_expand
 };
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:6439 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:6419 */
 static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr(void *self) {
     struct grammar_Expr *_self = self;
     int e;
@@ -6641,7 +6617,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr(void *self) {
     return e;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:6455 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:6435 */
 static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
     struct grammar_Expr *_self = self;
     int left;
@@ -6862,7 +6838,7 @@ const struct grammar_ExprParseOps_vtbl ct_grammar_Expr_grammar_ExprParseOps_vtab
     .parse_expr_inner = ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner
 };
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:6655 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:6635 */
 static int ct_grammar_Expr_grammar_ExprIntoOps_into_tail(void *self, int left, int allow) {
     struct grammar_Expr *_self = self;
     int n;
@@ -6936,7 +6912,7 @@ static int ct_grammar_Expr_grammar_ExprIntoOps_into_tail(void *self, int left, i
     }
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:6745 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:6725 */
 static int ct_grammar_Expr_grammar_ExprIntoOps_into_block(void *self, int recv, const char * type, struct source_Pos srcpos) {
     struct grammar_Expr *_self = self;
     int n;
@@ -6997,7 +6973,7 @@ static int ct_grammar_Expr_grammar_ExprIntoOps_into_block(void *self, int recv, 
     return n;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:6790 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:6770 */
 static int ct_grammar_Expr_grammar_ExprIntoOps_into_member_check(void *self, int base, const char * fname, struct source_Pos srcpos) {
     struct grammar_Expr *_self = self;
     int owner;
@@ -7048,7 +7024,7 @@ const struct grammar_ExprIntoOps_vtbl ct_grammar_Expr_grammar_ExprIntoOps_vtable
     .into_member_check = ct_grammar_Expr_grammar_ExprIntoOps_into_member_check
 };
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:6832 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:6812 */
 static int ct_grammar_Expr_grammar_ExprPostfixParseOps_parse_unary(void *self) {
     struct grammar_Expr *_self = self;
     int n;
@@ -7301,7 +7277,7 @@ static int ct_grammar_Expr_grammar_ExprPostfixParseOps_parse_unary(void *self) {
     return _self->__grammar_exprpostfixparseops_vptr->parse_postfix(_self);
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:7083 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:7063 */
 static int ct_grammar_Expr_grammar_ExprPostfixParseOps_container_index_check(void *self, int base) {
     struct grammar_Expr *_self = self;
     const char * ty;
@@ -7325,7 +7301,7 @@ static int ct_grammar_Expr_grammar_ExprPostfixParseOps_container_index_check(voi
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:7116 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:7096 */
 static int ct_grammar_Expr_grammar_ExprPostfixParseOps_parse_postfix(void *self) {
     struct grammar_Expr *_self = self;
     int n;
@@ -7482,7 +7458,7 @@ static int ct_grammar_Expr_grammar_ExprPostfixParseOps_parse_postfix(void *self)
     return n;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:7258 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:7238 */
 static int ct_grammar_Expr_grammar_ExprPostfixParseOps_parse_primary(void *self) {
     struct grammar_Expr *_self = self;
     (void)(_self);
@@ -7526,7 +7502,7 @@ const struct grammar_ExprPostfixParseOps_vtbl ct_grammar_Expr_grammar_ExprPostfi
     .parse_primary = ct_grammar_Expr_grammar_ExprPostfixParseOps_parse_primary
 };
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:7327 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:7307 */
 static int ct_grammar_Expr_grammar_ExprQualArgsOps_parse_qual_path(void *self, const char * first, const char * * name_out, const char * * cname_out, const char * * qpath_out, int * form) {
     struct grammar_Expr *_self = self;
     char * qpath = 0;
@@ -7940,7 +7916,7 @@ static int ct_grammar_Expr_grammar_ExprQualArgsOps_parse_qual_path(void *self, c
         return rc;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:7768 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:7748 */
 static int ct_grammar_Expr_grammar_ExprQualArgsOps_pp_static_call(void *self, const char * ibase, const char * disp, const char * sm, int inst, int id_line, int id_col) {
     struct grammar_Expr *_self = self;
     int args;
@@ -8033,7 +8009,7 @@ static int ct_grammar_Expr_grammar_ExprQualArgsOps_pp_static_call(void *self, co
     return mn;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:7866 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:7846 */
 static int ct_grammar_Expr_grammar_ExprQualArgsOps_parse_args(void *self) {
     struct grammar_Expr *_self = self;
     int first;
@@ -8468,11 +8444,11 @@ int ct_grammar_ExprNs_cast_std_opaque(const char * name) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Expr.h.ct:4693 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:4673 */
 static __attribute__((unused)) int ct_ex_is_printf(const char * s) {
     return (((((((s && (s[0] == 'p')) && (s[1] == 'r')) && (s[2] == 'i')) && (s[3] == 'n')) && (s[4] == 't')) && (s[5] == 'f')) && (s[6] == 0));
 }
-/* selfhost/ct-ast/grammar/Expr.h.ct:7942 */
+/* selfhost/ct-ast/grammar/Expr.h.ct:7922 */
 void ct_grammar_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, void * cur_func, void * calls, void * ncalls, void * callcap, void * maps, void * nmaps) {
     grammar_g_expr.wire.arena = (struct ast_Arena *)(arena);
     grammar_g_expr.wire.lex = (struct lex_Lexer *)(lex);

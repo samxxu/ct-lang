@@ -4774,13 +4774,13 @@ impl ParseOps for Parser {
         int i;
 
         if (!self->state.c_strict) return 0;
-        for (i = 0; i < self->wire.ex->modes.nucalls; i++) {
-            const char *nm = self->wire.ex->modes.ucalls[i];
+        for (i = 0; i < self->wire.ex->modes.ucalls.len(); i++) {
+            const char *nm = self->wire.ex->modes.ucalls.get(i);
             if (PsUtilNs::pp_builtin_io(nm)) continue;
             if (fns->resolve_func(nm) >= 0) continue;
             if (fns->find_func(nm) >= 0) continue;
             return diag::DiagBanner::sem_error(
-                source::PosNs::new(self->wire.ex->modes.ucall_lines[i], 1),
+                source::PosNs::new(self->wire.ex->modes.ucall_lines.get(i), 1),
                 source::ct_internf(
                     "a strict C boundary forbids a call to undeclared function '%s';"
                     " declare it in <base>.shim.h or map it in .m.ct", nm),
@@ -4833,7 +4833,8 @@ impl ParseOps for Parser {
         ExprCoreNs::expr_call_site(self->wire.ex->slices.call_check)->narg_pos = 0;
         ExprCoreNs::expr_call_site(self->wire.ex->slices.call_check)->arg_base = 0;
         /* SH-158: the unresolved-call candidates belong to this unit. */
-        self->wire.ex->modes.nucalls = 0;
+        self->wire.ex->modes.ucalls.clear();
+        self->wire.ex->modes.ucall_lines.clear();
         /* SH-60 / D-60-2: the per-unit signature evidence starts empty; the
            prologue loop below records the unit's `#include` headers. */
         self->wire.sup->ps_map_sig_begin( self->scratch.unit_is_map);

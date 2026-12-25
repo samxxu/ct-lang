@@ -156,12 +156,12 @@ struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
 struct grammar_ExprModes;
+struct Vec_int;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
 struct grammar_ExprSubscriptNs;
 struct grammar_ExprSubscriptLookupNs;
 struct grammar_ExprRecvMut;
-struct Vec_int;
 struct grammar_ExprTypeParseNs;
 struct grammar_ExprStaticTypeNs;
 struct grammar_ExprNs;
@@ -965,6 +965,19 @@ int ct_Vec_int_pop(void *self) {
     Vec_int__elem_retain((&z));
     Vec_int__elem_release((&d[_self->h->len]));
     return z;
+}
+void ct_Vec_int_clear(void *self) {
+    struct Vec_int *_self = self;
+    int i;
+    int * d;
+    if (_self->h == 0)     {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++)     {
+        Vec_int__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
 }
 
 int ct_Vec_int_release(void *self) {

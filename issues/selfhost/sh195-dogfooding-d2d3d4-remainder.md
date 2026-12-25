@@ -1218,3 +1218,18 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   275215 行，`check-seed` 两轮逐字节通过。
 - 未关闭 D2：余 **50**（4 簇 16 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片⑰·ExprModes `ucalls`/`ucall_lines` → `Vec`（2026-12-26，battle A 第四切片）
+
+- 红证（T-7）：`baseline: 4a94e2b01`，`test/gates/d2_grammar7_realloc.sh`：
+  `FAIL d2_grammar7_realloc: grammar realloc=16 (expected <= 14)`。
+- 改动：`ExprModes` 的 `ucalls`/`ucall_lines` 从 raw 数组 + `nucalls/ucallcap`
+  改 `Vec<char *>` / `Vec<int>`；`Expr.h.ct` 候选列表改 `clear` 由 `Parser.h.ct`
+  负责，detect 循环用 `len/get`，追加用 `push`；`Parser.h.ct` 的消费与 reset
+  改 `ucalls.get(i)` / `ucall_lines.get(i)` / 两个 `clear`。
+- 绿：`grammar` realloc 16→14，全树 50→48；`libc-ratchet` OK（`realloc=48`；
+  `Expr.h.ct` pin 4→2，pin 合计=48）；`d2_grammar7_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 46/46；p88 `emitted_after` 195106→195096；
+  `lang73-census` 按 `ExprCore`/`Expr.h.ct` 新行数重 pin；seed 重签
+  128 `.c` + 130 `.h` / 275204 行，`check-seed` 两轮逐字节通过。
+- 未关闭 D2：余 **48**（4 簇 14 + 零散 34）；验收仍为 `realloc` 直调归零。
+
