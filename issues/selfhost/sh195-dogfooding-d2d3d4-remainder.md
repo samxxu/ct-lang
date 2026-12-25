@@ -913,3 +913,24 @@
   （`loopcap`/`breakcap` 去掉，`nloops`/`nbreaks` 计数保留）；`Lower.h.ct` 的 init/free 三处、
   `CleanupPlanner.type.ct` 的 push/peek 四处同步；判据：lir 域 clean `realloc(` ≤ 2
   （`LModule` 的通用 reserve + `LowerExpr` 的 `CondText` 留待后续）。
+
+### D2 切片⑤·lir `LowerLoops`（绿证）
+
+- 改动：`lir/LowerSession.type.ct`：`LowerLoops.loops`/`breaks`（`int *` + `loopcap`/`breakcap`）→
+  `Vec<int> loops; int nloops; Vec<int> breaks; int nbreaks;`；`dispose` 改 `release()`（len>0 守卫）；
+  `lir/Lower.h.ct` 两处 init 块 + 两处 free 块改 `if (len>0) release(); n*=0;`；
+  `lir/CleanupPlanner.type.ct` 的 `lw_push_break`/`lw_push_loop` 改 `push(block)`（失败置 hard）；
+  `lw_peek_break`/`lw_peek_loop` 读 `get(n-1)`。
+- `sh test/gates/d2_lir_realloc.sh` → `d2_lir_realloc: OK (lir realloc=2)`
+- `tools/gates/libc-ratchet-baseline.tsv` 收紧：realloc 86 → **84**、free 533 → 527
+- seed 重签（`selfhost/gen-seed.sh`：128 .c + 130 .h，274698 行，11344 KB）；`check-seed` 两轮逐字节（EXIT=0）
+- `sh test/ast/p88_metrics.sh <ct>` → **9 passed, 0 failed**（`emitted_after` 194730 → **194733**，+3：
+  `LowerStmt.c`；`docs/history/p88_metrics.md` 已校准）
+- 回归发现（check-all 抓出）：首版把 `LowerStmt` 的两处计数递减（`nbreaks--` / `nloops--; nbreaks--`）
+  只减计数不弹栈 → Vec 的 `push` 追加到旧行之后，`p40_break_continue` 输出错
+  （`p40_break_continue: program output differs`）。修：递减处同时 `pop()`；复跑该夹具 MATCH。
+- `dogfood_metrics --check` OK；`type_cap_report --check` OK；`limits_sync` 51 caps / 113 mirrors / 0 drift；
+  `lang73-census` 24 行一致；`source_audit_gate` 572 H / 0 over baseline（清过 cache）
+- `bash selfhost/check-all.sh` → **OK（17 hard gates green）**（修完 `LowerStmt` pop 后的重跑）
+- 附带：切片④推送的 CI run **51690879217**（tip `d0ea6b75b`）**三 job 全绿**（ubuntu-gcc / ubuntu-clang-smoke / macos-clang 均 success）
+- 剩余 D2：**84 处**（33 文件）

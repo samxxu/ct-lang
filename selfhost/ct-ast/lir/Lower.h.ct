@@ -925,9 +925,10 @@ impl LwHostNs2 {
     w->flags.aborted = 0;
     w->flags.no_bodies = self->owner->cfg_global_no_bodies;
     w->cursor.func = 0;
-    w->loops.loops = 0;
+    if (w->loops.loops.len() > 0) w->loops.loops.release();
     w->loops.nloops = 0;
-    w->loops.loopcap = 0;
+    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
+    w->loops.nbreaks = 0;
     m->tmod_mark(&mark);
     start = mark.ndecls;
     {
@@ -985,14 +986,10 @@ impl LwHostNs2 {
         if (vrc != 0) return quiet ? 2 : 1;
     }
     LmodBase::lmod_report(l, base ? base : path);
-    free(w->loops.loops);
-    w->loops.loops = 0;
+    if (w->loops.loops.len() > 0) w->loops.loops.release();
     w->loops.nloops = 0;
-    w->loops.loopcap = 0;
-    free(w->loops.breaks);
-    w->loops.breaks = 0;
+    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
     w->loops.nbreaks = 0;
-    w->loops.breakcap = 0;
     return 0;
 }
 }
@@ -1029,9 +1026,10 @@ impl LwHostNs2 {
     w->flags.aborted = 0;
     w->flags.no_bodies = self->owner->cfg_global_no_bodies;
     w->cursor.func = 0;
-    w->loops.loops = 0;
+    if (w->loops.loops.len() > 0) w->loops.loops.release();
     w->loops.nloops = 0;
-    w->loops.loopcap = 0;
+    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
+    w->loops.nbreaks = 0;
     m->tmod_mark(&mark);
     start = mark.ndecls;
     struct TirEntry *te = tir::TirEntry::get();
@@ -1066,14 +1064,10 @@ impl LwHostNs2 {
         if (lver2->ct_lir_verify(l) != 0) return 1;
     }
     LmodBase::lmod_report(l, "build-unit");
-    free(w->loops.loops);
-    w->loops.loops = 0;
+    if (w->loops.loops.len() > 0) w->loops.loops.release();
     w->loops.nloops = 0;
-    w->loops.loopcap = 0;
-    free(w->loops.breaks);
-    w->loops.breaks = 0;
+    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
     w->loops.nbreaks = 0;
-    w->loops.breakcap = 0;
     return 0;
 }
 }

@@ -2295,8 +2295,12 @@ void ct_lir_LowerSession_lw_session_free(struct lir_LowerSession *self) {
         }
         free(_self->tables.closure);
     }
-    free(_self->loops.loops);
-    free(_self->loops.breaks);
+    if (ct_Vec_int_len(&_self->loops.loops) > 0)     {
+        ct_Vec_int_release(&_self->loops.loops);
+    }
+    if (ct_Vec_int_len(&_self->loops.breaks) > 0)     {
+        ct_Vec_int_release(&_self->loops.breaks);
+    }
     free(_self);
 }
 

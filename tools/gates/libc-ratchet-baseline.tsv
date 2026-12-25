@@ -77,14 +77,14 @@ selfhost/ct-ast/grammar/TypeChk.type.ct	0	0	0	0	0	0	0	0	7
 selfhost/ct-ast/grammar/TypeSpelling.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/lex/Lexer.type.ct	0	2	1	2	0	0	0	0	0
 selfhost/ct-ast/lex/TokenStream.type.ct	0	2	1	2	0	0	0	0	0
-selfhost/ct-ast/lir/CleanupPlanner.type.ct	0	1	0	0	0	0	2	0	0
+selfhost/ct-ast/lir/CleanupPlanner.type.ct	0	1	0	0	0	0	0	0	0
 selfhost/ct-ast/lir/LModule.type.ct	2	1	0	0	0	0	1	11	21
 selfhost/ct-ast/lir/LModuleTypes.type.ct	0	0	0	0	0	0	0	0	4
 selfhost/ct-ast/lir/LirExpect.type.ct	12	0	0	0	0	0	0	0	0
-selfhost/ct-ast/lir/Lower.h.ct	4	0	0	0	0	0	0	4	9
+selfhost/ct-ast/lir/Lower.h.ct	4	0	0	0	0	0	0	0	9
 selfhost/ct-ast/lir/LowerEntry.type.ct	0	0	0	0	0	0	0	0	7
 selfhost/ct-ast/lir/LowerExpr.type.ct	18	6	2	0	0	1	1	2	1
-selfhost/ct-ast/lir/LowerSession.type.ct	2	0	0	0	0	0	0	9	0
+selfhost/ct-ast/lir/LowerSession.type.ct	2	0	0	0	0	0	0	7	0
 selfhost/ct-ast/lir/LowerStmt.type.ct	5	5	2	0	0	0	0	0	0
 selfhost/ct-ast/lir/LowerTypes.type.ct	11	19	18	0	0	1	0	2	0
 selfhost/ct-ast/lir/LwCleanupWalk.type.ct	4	0	0	0	0	0	0	0	0

@@ -1339,9 +1339,14 @@ int ct_lir_LwHostNs2_ct_lir_build_program(struct lir_LwHostNs2 *self, int prog, 
     w->flags.aborted = 0;
     w->flags.no_bodies = _self->owner->cfg_global_no_bodies;
     w->cursor.func = 0;
-    w->loops.loops = 0;
+    if (ct_Vec_int_len(&w->loops.loops) > 0)     {
+        ct_Vec_int_release(&w->loops.loops);
+    }
     w->loops.nloops = 0;
-    w->loops.loopcap = 0;
+    if (ct_Vec_int_len(&w->loops.breaks) > 0)     {
+        ct_Vec_int_release(&w->loops.breaks);
+    }
+    w->loops.nbreaks = 0;
     ct_tir_TModule_tmod_mark(m, (&mark));
     start = mark.ndecls;
     {
@@ -1398,18 +1403,18 @@ int ct_lir_LwHostNs2_ct_lir_build_program(struct lir_LwHostNs2 *self, int prog, 
         }
     }
     ct_lir_LmodBase_lmod_report(l, (base ? base : path));
-    free(w->loops.loops);
-    w->loops.loops = 0;
+    if (ct_Vec_int_len(&w->loops.loops) > 0)     {
+        ct_Vec_int_release(&w->loops.loops);
+    }
     w->loops.nloops = 0;
-    w->loops.loopcap = 0;
-    free(w->loops.breaks);
-    w->loops.breaks = 0;
+    if (ct_Vec_int_len(&w->loops.breaks) > 0)     {
+        ct_Vec_int_release(&w->loops.breaks);
+    }
     w->loops.nbreaks = 0;
-    w->loops.breakcap = 0;
     return 0;
 }
 
-/* selfhost/ct-ast/lir/Lower.h.ct:1006 */
+/* selfhost/ct-ast/lir/Lower.h.ct:1003 */
 int ct_lir_LwHostNs2_ct_lir_build_unit(struct lir_LwHostNs2 *self, void * up, int mod_unit, int tmp_base, void * symp) {
     struct lir_LwHostNs2 *_self = self;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
@@ -1440,9 +1445,14 @@ int ct_lir_LwHostNs2_ct_lir_build_unit(struct lir_LwHostNs2 *self, void * up, in
     w->flags.aborted = 0;
     w->flags.no_bodies = _self->owner->cfg_global_no_bodies;
     w->cursor.func = 0;
-    w->loops.loops = 0;
+    if (ct_Vec_int_len(&w->loops.loops) > 0)     {
+        ct_Vec_int_release(&w->loops.loops);
+    }
     w->loops.nloops = 0;
-    w->loops.loopcap = 0;
+    if (ct_Vec_int_len(&w->loops.breaks) > 0)     {
+        ct_Vec_int_release(&w->loops.breaks);
+    }
+    w->loops.nbreaks = 0;
     ct_tir_TModule_tmod_mark(m, (&mark));
     start = mark.ndecls;
     struct tir_TirEntry * te = ct_tir_TirEntry_get();
@@ -1486,14 +1496,14 @@ int ct_lir_LwHostNs2_ct_lir_build_unit(struct lir_LwHostNs2 *self, void * up, in
         }
     }
     ct_lir_LmodBase_lmod_report(l, "build-unit");
-    free(w->loops.loops);
-    w->loops.loops = 0;
+    if (ct_Vec_int_len(&w->loops.loops) > 0)     {
+        ct_Vec_int_release(&w->loops.loops);
+    }
     w->loops.nloops = 0;
-    w->loops.loopcap = 0;
-    free(w->loops.breaks);
-    w->loops.breaks = 0;
+    if (ct_Vec_int_len(&w->loops.breaks) > 0)     {
+        ct_Vec_int_release(&w->loops.breaks);
+    }
     w->loops.nbreaks = 0;
-    w->loops.breakcap = 0;
     return 0;
 }
 

@@ -152,7 +152,7 @@ impl CleanupPlanner {
     pub static int lw_break_id(struct LowerSession *s)
 {
     if (s->loops.nbreaks <= 0) return 0;
-    return s->loops.breaks[s->loops.nbreaks - 1];
+    return s->loops.breaks.get(s->loops.nbreaks - 1);
 }
 }
 
@@ -219,7 +219,7 @@ impl CleanupPlanner {
     pub static int lw_loop_id(struct LowerSession *s)
 {
     if (s->loops.nloops <= 0) return 0;
-    return s->loops.loops[s->loops.nloops - 1];
+    return s->loops.loops.get(s->loops.nloops - 1);
 }
 }
 
@@ -305,14 +305,7 @@ impl LwCleanupOps {
 impl CleanupPlanner {
     pub static int lw_push_break(struct LowerSession *s, int block)
 {
-    if (s->loops.nbreaks >= s->loops.breakcap) {
-        int cap = s->loops.breakcap > 0 ? s->loops.breakcap * 2 : 16;
-        int *grown = (int *)realloc(s->loops.breaks, (size_t)cap * sizeof(*grown));
-        if (!grown) { s->flags.hard = 1; return -1; }
-        s->loops.breaks = grown;
-        s->loops.breakcap = cap;
-    }
-    s->loops.breaks[s->loops.nbreaks] = block;
+    if (s->loops.breaks.push(block) == 0) { s->flags.hard = 1; return -1; }
     s->loops.nbreaks++;
     return 0;
 }
@@ -321,14 +314,7 @@ impl CleanupPlanner {
 impl CleanupPlanner {
     pub static int lw_push_loop(struct LowerSession *s, int block)
 {
-    if (s->loops.nloops >= s->loops.loopcap) {
-        int cap = s->loops.loopcap > 0 ? s->loops.loopcap * 2 : 16;
-        int *grown = (int *)realloc(s->loops.loops, (size_t)cap * sizeof(*grown));
-        if (!grown) { s->flags.hard = 1; return -1; }
-        s->loops.loops = grown;
-        s->loops.loopcap = cap;
-    }
-    s->loops.loops[s->loops.nloops] = block;
+    if (s->loops.loops.push(block) == 0) { s->flags.hard = 1; return -1; }
     s->loops.nloops++;
     return 0;
 }

@@ -608,12 +608,10 @@ struct lir_LowerCursor {
     int root;
 };
 struct lir_LowerLoops {
-    int * loops;
+    struct Vec_int loops;
     int nloops;
-    int loopcap;
-    int * breaks;
+    struct Vec_int breaks;
     int nbreaks;
-    int breakcap;
 };
 struct lir_LowerFlags {
     int aborted;

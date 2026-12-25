@@ -125,12 +125,12 @@ pub struct LowerCursor {
 
 /* R5-2: the loops state of one lowering run. */
 pub struct LowerLoops {
-    int *loops;
+    /* S8b D2 (SH-195): the two stacks are core `Vec<int>`; the `*cap` pairs
+       and their `realloc` growth are gone. */
+    Vec<int> loops;
     int nloops;
-    int loopcap;
-    int *breaks;
+    Vec<int> breaks;
     int nbreaks;
-    int breakcap;
 }
 
 /* R5-2: the flags state of one lowering run. */
@@ -490,8 +490,8 @@ impl LowerSession {
         if (self->tables.closure->rows.len() > 0) self->tables.closure->rows.release();
         free(self->tables.closure);
     }
-    free(self->loops.loops);
-    free(self->loops.breaks);
+    if (self->loops.loops.len() > 0) self->loops.loops.release();
+    if (self->loops.breaks.len() > 0) self->loops.breaks.release();
     free(self);
 }
 }

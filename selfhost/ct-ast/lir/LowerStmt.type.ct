@@ -479,8 +479,18 @@ impl LwStmtRec for LwStmtStep {
             self->s->cursor.l->blocks[blk - 1].term = LT_CONDJUMP;
         }
     }
-    if (kind == LB_SWITCH) self->s->loops.nbreaks--;
-    if (loop) { self->s->loops.nloops--; self->s->loops.nbreaks--; }
+    /* S8b D2 (SH-195): the stacks are `Vec<int>`, so the counter decrement
+       also pops the row the old index-write would have reused. */
+    if (kind == LB_SWITCH) {
+        self->s->loops.breaks.pop();
+        self->s->loops.nbreaks--;
+    }
+    if (loop) {
+        self->s->loops.loops.pop();
+        self->s->loops.nloops--;
+        self->s->loops.breaks.pop();
+        self->s->loops.nbreaks--;
+    }
     return blk;
 }
     int lw_block_stmt(int tsid, int kind, int parent)
