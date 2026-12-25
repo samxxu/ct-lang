@@ -73,6 +73,13 @@ grep -q 'ct_str_format' "$work/shape_probe.c" \
 if grep -qE 'ct_str_append(_int|_bool)?\(&_ct_fmt' "$work/shape_probe.c"; then
     die "the .format() expansion still carries the ct_str_append* chain"
 fi
+# SH-225 A3: the char * placeholder goes through the CharStr::as_str mapping
+# (ct_Str_from_char_str), not a hand-spelled ct_str_view/ct_str_len pair.
+grep -qF 'ct_Str_from_char_str((p))' "$work/shape_probe.c" \
+    || die "the .format() char * placeholder does not use the CharStr::as_str mapping"
+if grep -qF 'ct_str_view((p), ct_str_len((p)))' "$work/shape_probe.c"; then
+    die "the .format() char * placeholder still hand-spells ct_str_view/ct_str_len"
+fi
 
 # --- 2. segment stress: 3 / 8 / 32 segments ---------------------------------
 seg3='int main(void) { Str v = Str::from_char_str("V"); String s = "<{v}>".format(); int n = s.len(); return n; }'
