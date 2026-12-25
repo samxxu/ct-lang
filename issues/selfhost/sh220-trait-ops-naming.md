@@ -77,7 +77,9 @@ $ grep -n "MethodSigOps" bootstrap/ct-ast/Symbols.c | head -1
    **例外（D-105，2026-12-25）**：`EmitInvariant` / `ExprBinding` / `ExprTraitInst` /
    `ExprTry` 4 对单实现、内联 `.type.ct`、无 `.trait.ct` 的名字按 SH-219 的限时命名
    例外放行；门禁白名单恰为这 4 对并校验单实现/内联/无 `.trait.ct`，陈旧白名单判红。
-   这 4 个名字都不带 `Ops`，不属于本卡改名对象。
+   这 4 个名字都不带 `Ops`，不属于本卡改名对象。门禁已落（2026-12-25）：
+   `tools/gates/trait_name_check.py`（`tools/check.sh trait-names` / check-all 13j），
+   当前 `trait-name: OK`；159 个 `Ops` trait 的改名与 ARCH 最终名单仍待做。
 
 样例（已验证不撞名）：`ScopeCoreOps` → `ScopeStore`；`TypeAliasOps` → `TypeAliasTable`；
 `MethodSigOps` → `MethodSignature`。**仅示范，最终名单由 ARCH 出表。**

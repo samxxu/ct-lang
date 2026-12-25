@@ -200,6 +200,19 @@ if [ "$st" -ne 0 ]; then
     fail=1
 fi
 
+# SH-219 / SH-220: the trait-name / type-name intersection gate (D-105). It
+# rides its own numbered block (no run_gate line, see 13c) so the hard-gate
+# count stays 11. The four D-105 whitelist pairs are the only permitted
+# intersection; any other or a stale whitelist entry is red.
+banner "13j) trait naming gate (SH-219/SH-220, D-105)"
+bash tools/check.sh trait-names
+st=$?
+nrun=$((nrun + 1))
+if [ "$st" -ne 0 ]; then
+    printf 'FAIL: %s (exit %d)\n' "13j) trait naming gate" "$st"
+    fail=1
+fi
+
 # TEST-34: the thread-contract negative must be caught by ThreadSanitizer, not
 # merely documented. `test/thread/05_contract_shared_handle.ct` is the forbidden
 # pattern (one non-atomic counter shared by two workers) and the runner used to
@@ -231,15 +244,15 @@ if [ "$st" -ne 0 ]; then
     fail=1
 fi
 
-# The wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / TEST-34) prove that a
+# The wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / SH-219 / TEST-34) prove that a
 # fixture is actually reachable from this chain, by deleting the call from a
 # copy and requiring the detector to red. They are the anti-SH-193 device -- and
 # until now they were themselves unwired: `s701_oo_negative_wiring.sh` ran
 # nowhere, locally or in CI, so the proof that 13c is reachable was itself
-# unproven. One block runs all five; a missing file is a failure, not a skip.
-banner "13f) wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / TEST-34)"
+# unproven. One block runs all six; a missing file is a failure, not a skip.
+banner "13f) wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / SH-219 / TEST-34)"
 st=0
-for w in s701_oo_negative_wiring sh194_libc_ratchet_wiring sh227_charstr_ratchet_wiring sh230_adt_wiring test34_tsan_wiring; do
+for w in s701_oo_negative_wiring sh194_libc_ratchet_wiring sh227_charstr_ratchet_wiring sh230_adt_wiring sh219_trait_names_wiring test34_tsan_wiring; do
     if [ -f "test/gates/$w.sh" ]; then
         # No argument: each fixture resolves the tree from its own location
         # ($1 means the repo root for s701 but the check-all.sh *path* for the

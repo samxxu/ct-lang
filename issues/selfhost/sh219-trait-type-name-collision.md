@@ -134,8 +134,12 @@ seed / loader，不建 `.trait.ct`。依据与边界见 [D-105](../../docs/decis
 - 失效：D-37 折叠落地、任一 trait 第二实现、条件破坏、或 SH-220 名单占用。
 - 「方法帽」不作为理由（HEAD 上 `EmitOps` 仅 5 方法、`pub trait ExprOps` 不存在，
   `type_cap_report --json` 不报 trait 行）。
-- 命名门禁（`trait 名 ∩ 类型名 = ∅`）落地时白名单恰为 4 对并校验单实现/内联/无
-  `.trait.ct`，陈旧白名单判红；归属 SH-220 实施窗，不阻塞本文本落盘。
+- 命名门禁（`trait 名 ∩ 类型名 = ∅`）**已落（2026-12-25）**：
+  `tools/gates/trait_name_check.py`（selftest 6 夹具：第五交集/陈旧白名单/非
+  `.type.ct`/第二实现/`.trait.ct` 均红）；`tools/check.sh trait-names` 入口；
+  `selfhost/check-all.sh` 13j 块 + 13f 接线负例 `test/gates/sh219_trait_names_wiring.sh`。
+  白名单恰为 4 对并校验单实现/内联/无 `.trait.ct`，陈旧白名单判红；现在实跑
+  `trait-name: OK (… 4 whitelisted D-105 pair(s))`。
 - 窗口冲突（SH-209 01-19～23 / D-37 设计 01-27～02-06 / D-41 先晋升后折叠 / 旧文
   04-27～05-08）由 ARCH 对齐；折叠终态不变，B 不依赖窗口。
 - SH-218、SH-220 仍是独立后续；B 不关闭它们。

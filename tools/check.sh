@@ -181,6 +181,15 @@ adt_signals() {
     python3 "$root/tools/gates/dogfood_adt_check.py" "$root"
 }
 
+# SH-219 / SH-220: trait-name / type-name intersection gate (D-105). The
+# four D-105 pairs are a frozen, time-limited whitelist; any other intersection
+# or a stale whitelist entry is red.
+trait_names() {
+    python3 "$root/tools/gates/trait_name_check.py" --selftest >/dev/null || {
+        fail "trait-name gate selftest"; return 1; }
+    python3 "$root/tools/gates/trait_name_check.py" "$root"
+}
+
 battle_selftest() { bash "$root/test/battle/run.sh"; }
 
 case "${1:-}" in
@@ -196,7 +205,8 @@ case "${1:-}" in
   libc-ratchet) libc_ratchet ;;
   charstr-ratchet) charstr_ratchet ;;
   adt-signals) adt_signals ;;
+  trait-names) trait_names ;;
   lint) python3 "$root/tools/migrate_lint.py" --selftest && python3 "$root/tools/migrate_lint.py" ;;
   battle-selftest) battle_selftest ;;
-  *) echo "usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | libc-ratchet | charstr-ratchet | adt-signals | lint | battle-selftest" >&2; exit 2 ;;
+  *) echo "usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | libc-ratchet | charstr-ratchet | adt-signals | trait-names | lint | battle-selftest" >&2; exit 2 ;;
 esac
