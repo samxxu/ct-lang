@@ -120,3 +120,29 @@ struct String s = ct_str_format(parts);
 | A4 | 3 / 8 / 32 段模板均在夹具内构建通过；`ct_str_format` 手写于 `lib/core`，非 Ct 生成 |
 
 主要提交：`45464154c`（红证）、`1f9187d98`（实现）。
+
+## 复核（2026-12-25）
+
+Checker（`checker-sh224`，D-60②）：**绿**——A1～A4 逐项满足，卡保持 open
+（状态词归 REV）。复核对象 `45464154c`（红）+ `1f9187d98`（实现），在当前树
+`0bb7e52e4` 独立重建 ct-ast 后复验：
+
+- A1：format 产物为 `const struct Str _ct_fmtN_parts[]` + 一次
+  `ct_str_format(parts)`（语句/表达式两发射点）；三类型统一 Str 视图（运行时无
+  类型分支）；format 路径 `ct_str_alloc`/`ct_str_append*`/`realloc`/`.cstr()`/
+  逐调用点 helper 均 0；与 `faefc6934` 基线同探针逐字节对拍一致（char*/String/Str、
+  int/long/bool、3/32 段、空模板、转义等）。
+- A2：D-48① 授权下 goldens 重 pin（sh130/multi,single、codegen/greeter,match_adt、
+  38_error_try.c）；当前 `check-emit-goldens.sh` 4/4、`check-goldens-ast.sh`
+  33/33；红证 `45464154c` 可复现。
+- A3：`check-seed` 两轮逐字节 OK；`check-all` → **18 hard gates green**（AST
+  1913 passed / 0 failed；SH-226 原有 3 项红已消）；`ct_str_append`/
+  `ct_str_append_int` 仍保留；发射器已不再引用。
+- A4：3/8/32 段模板实测 `malloc=1 realloc=0`（另测精确 8/16/32 段同）；运行时
+  `ct_str_format` 在手写 `lib/core/String.h.ct`，非逐调用点生成。
+- 非阻断事实：专用夹具 `test/ast/sh224_format_parts.sh` 未接 check-all（手工
+  运行通过）；卡面红证段「3/8/32 段构建已通过」措辞与夹具执行顺序不符（核心
+  A1 断言先 die）；实现提交当时 seed 的 `EmitWriters.c` 不含 `ct_str_format`，
+  该 seed 在后续 `cce806360` 进入 HEAD（HEAD 上 check-seed 绿）；红提交
+  `45464154c` 非实现提交的父提交（中间有 45aad65fb/770dc0f68）；发射器仍留
+  `CT_SH224_DEBUG` 调试钩子（仅 stderr）。均不影响 A1～A4。
