@@ -1120,3 +1120,33 @@
 三条已在 `battle/symrows-private-helper`、`battle/d2-charstr-ratchet` 的裁决里留有依据；
 D2 的**验收口径**据此收为：*「大表（行块/边表/状态表）容器化，散点 grow 收敛到单点」*，
 `realloc` 直调不再要求全球归零——`SH-194` 棘轮继续只降不升地钉住剩余 56 处。
+
+## 复核（checker-sh195，2026-12-26）—— 未通过；卡保持 open
+
+Checker（独立 subagent，HEAD `cb8911478`）结论：**D3 部分通过、D4 部分通过、D2 未通过**；
+不建议关闭或标记为 verified。本席未改源码；本次只修复了 SH-230 引入的夹具接口回归。
+
+- **D3**：`python3 tools/dogfood_metrics.py --print` 的 16 域 `snprintf=0`；
+  `libc-ratchet`、`type_cap`、`charstr-ratchet`、`adt-signals` 与 `check-seed` 两轮
+  逐字节均通过。但 D3 的 6 个夹具因 SH-230 把 ADT 表前置而失败（`d3_snprintf_zero`
+  用 `NR>1`，其余按 `$1==domain` 取首行）；且无“命名输出逐字节”对比夹具。
+- **D4**：`switch=0`，16 域满足；但 19 个 D4 夹具同因表序失败。`match` 共 75 处，
+  63 处是 `match ((Enum){ ... })` 合成类型转换，payload ADT 仍 0 enum/0 arm；
+  “判定核心 match 化”的验收口径未澄清。
+- **D2**：`realloc(`=56/30 文件与收口记录一致；但收口记录称 12 切片、表内只列 10 个
+  已落地提交（⑨/⑪/⑬ 受阻未落）；`SH-194` 基线 pin 合计 57、实测 56（`StmtSwitch`
+  pin 2 对 1，切片⑩未收紧）；4 个受阻簇（StmtMatch 6、Expr 6、MapBuild 5、PkgLock 5，
+  共 22 处）仍是可增长的行/文本表；三处阻挡中 `.type.ct` 禁自由函数与 12 方法帽是
+  真实规则/门禁，但方法帽的 companion 仍有方法余量，“不可绕”未证明；H7 是政策限制；
+  引用的两场 battle（`symrows-private-helper`、`d2-charstr-ratchet`）未裁决这三项；
+  三条 LANG/治理债未见对应卡。卡顶验收与 master-schedule:133 仍写 realloc 归零；
+  D2 收口记录单方面改写口径无 REQ/REV/battle 裁定。
+- **check-all**：checker 启动后因耗时中止，未得完整绿；卡面引用的 D4 CI run
+  `51335375405` 针对 `fbd642f21`，早于 D3 最终提交 `d88a7c500` 和 SH-230 `a297aab0e`。
+- **本次修复（2026-12-26）**：SH-230 表序回归已修——新增 `--print-main`，31 个
+  D3/D4 夹具改读，聚合 `sh195_metrics_consumers.sh` 32/32 并接入 `check-ast` gate 8
+  （红 `5288e71c4` → 修 `0b585f9ff`）。该修复不改变 D2 未通过、D4 口径未澄清的结论。
+- **后续**：D2 验收口径先由 REQ/REV 裁定；若以“三处阻挡不可绕”放宽，需新开 battle
+  （现有两场不覆盖）；D4 需明确 `switch=0` 与真正 ADT `match` 化的边界；最终验收提交
+  上重跑 `check-all`/目标夹具；卡保持 open。
+

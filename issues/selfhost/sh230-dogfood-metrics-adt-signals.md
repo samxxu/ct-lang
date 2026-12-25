@@ -96,3 +96,15 @@ gate 8 接线在位。全量 `check-all: OK (18 hard gates green)`（`.temp/sh23
 
 本地证据：`test/gates/sh230_adt_signals.sh`（红 `.temp/sh230/red.out`，8 失败 →
 绿）、`test/gates/sh230_adt_wiring.sh`、`.temp/sh230/checkall.out`。
+
+## 回归修复（2026-12-26）
+
+`checker-sh195` 发现：SH-230 把五信号 ADT 表前置到 `--print` 输出，SH-195 的 31 个
+D3/D4 切片夹具仍按「`--print` 只输出原 per-domain 主表」读取，因表序全部失效。
+
+修复：`tools/dogfood_metrics.py` 新增 `--print-main`（只输出原主表）；`--print` 保持
+SH-230 A1 的五信号 ADT 表在前不变的契约。31 个 `test/gates/d3_*.sh`/`d4_*.sh` 改读
+`--print-main`；新增 `test/gates/sh195_metrics_consumers.sh`（逐个跑 D3/D4 + SH-230 A1，
+32/32）并接入 `check-ast` gate 8。红提交 `5288e71c4`，修复提交 `0b585f9ff`；A1 口径
+与 `--print` 五信号不变。
+
