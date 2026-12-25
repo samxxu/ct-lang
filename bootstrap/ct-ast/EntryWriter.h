@@ -708,8 +708,7 @@ struct emit_EntryWriter {
     int lib_root;
     int abi_n;
     const int * abi_exports;
-    int * plan_hdr_state;
-    int plan_hdr_cap;
+    struct Vec_int plan_hdr_state;
     int plan_hdr_unit;
     const struct emit_EntryWriterOps_vtbl *__emit_entrywriterops_vptr;
     const struct emit_EntryLayerOps_vtbl *__emit_entrylayerops_vptr;

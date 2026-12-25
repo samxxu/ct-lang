@@ -944,3 +944,20 @@
 - 范围：`emit/EntryWriter.h.ct` 的 `plan_hdr_state`（`int *` + `plan_hdr_cap` 备忘）→ `Vec<int>`；
   `ct_spell_plan_add_mappro` 的局部去重行 `seen`（`const char **` + `seencap`/`nseen`）→
   `Vec<char *>`；判据：emit 域 clean `realloc(` ≤ 7（EmitWriters 7 留待最后一刀）。
+
+### D2 切片⑥·emit `EntryWriter` 备忘 + dedupe/reach 行（绿证）
+
+- 改动：`emit/EntryWriter.h.ct`：`int *plan_hdr_state; int plan_hdr_cap;` → `Vec<int> plan_hdr_state;`，
+  `ct_plan_hdr_state` 改 `while (len < ninst) push(0)` + `set(i, 0)` 清零，读侧 `get(ii)`/写侧 `set(ii, v)`
+  （`ct_plan_hdr_insts` 两处）；`ct_spell_plan_add_mappro` 的局部 `seen` → `Vec<char *>`、
+  `reach` → `Vec<int>`（`push`/`get`/`set`/`len`，错误路径 `len>0 release()`）；该函数的
+  `calloc`/`free` 全去 → source-audit H4 清零（574→571 的后半：H4 一条）。
+- `sh test/gates/d2_emit2_realloc.sh` → `d2_emit2_realloc: OK (emit realloc=7)`
+- `tools/gates/libc-ratchet-baseline.tsv` 收紧：realloc 84 → **81**、free 527 → 516、void `*` 482 → 475
+- seed 重签（128 .c + 130 .h，274696 行，11344 KB）；`check-seed` 两轮逐字节（EXIT=0）
+- `sh test/ast/p88_metrics.sh <ct>` → **9 passed, 0 failed**（`emitted_after` 194733 → **194729**，−4；
+  `docs/history/p88_metrics.md` 已校准）
+- `dogfood_metrics --check` OK；`type_cap_report --check` OK；`limits_sync` 51 caps / 113 mirrors / 0 drift；
+  `lang73-census` 24 行一致；`source_audit_gate` **571 H / 0 over baseline**
+- `bash selfhost/check-all.sh` → **OK（17 hard gates green）**
+- 剩余 D2：**81 处**（32 文件；emit 域只剩 `EmitWriters` 7 处）

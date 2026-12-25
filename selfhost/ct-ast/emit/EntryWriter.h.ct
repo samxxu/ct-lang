@@ -437,8 +437,8 @@ pub struct EntryWriter {
     int lib_root;
     int abi_n;
     const int *abi_exports;
-    int *plan_hdr_state;
-    int plan_hdr_cap;
+    /* S8b D2 (SH-195): the per-unit header-plan memo is core `Vec<int>`. */
+    Vec<int> plan_hdr_state;
     int plan_hdr_unit;
 } use EntryWriterOps, EntryLayerOps, EntryShellOps, EntrySurfaceOps, EntryPlanOps, EntryGlueOps;
 
@@ -1218,31 +1218,17 @@ impl EntryShellOps for EntryWriter {
 
     int ct_plan_hdr_state(int unit, int ninst)
     {
-        int cap;
-        int *grown;
+        int i;
 
         (void)self;
-
         if (unit != self->plan_hdr_unit) {
             self->plan_hdr_unit = unit;
-            if (ninst > self->plan_hdr_cap) {
-                cap = self->plan_hdr_cap > 0 ? self->plan_hdr_cap : 64;
-                while (cap < ninst && cap < CAP_LIMIT) cap *= 2;
-                if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-                if (ninst > cap) return -1;
-                grown = (int *)realloc(self->plan_hdr_state, (size_t)cap * sizeof(*grown));
-                if (!grown) return -1;
-                memset(grown + self->plan_hdr_cap, 0,
-                       (size_t)(cap - self->plan_hdr_cap) * sizeof(*grown));
-                self->plan_hdr_state = grown;
-                self->plan_hdr_cap = cap;
-            }
+            if (ninst > CAP_LIMIT) return -1;
+            while (self->plan_hdr_state.len() < ninst)
+                if (self->plan_hdr_state.push(0) == 0) return -1;
         }
-        if (ninst > self->plan_hdr_cap) return -1;
-        {
-            int i;
-            for (i = 0; i < ninst; i++) self->plan_hdr_state[i] = 0;
-        }
+        if (ninst > self->plan_hdr_state.len()) return -1;
+        for (i = 0; i < ninst; i++) self->plan_hdr_state.set(i, 0);
         return 0;
     }
 
@@ -1258,9 +1244,9 @@ impl EntryShellOps for EntryWriter {
         ins = self->sym->adt()->regs->inst.ct_insts(&n);
         if (!ins || ii < 0 || ii >= n) return 0;
         if (depth > 32) return 1;
-        if (self->plan_hdr_state[ii] == 2) return 0;
-        if (self->plan_hdr_state[ii] == 1) return 0;
-        self->plan_hdr_state[ii] = 1;
+        if (self->plan_hdr_state.get(ii) == 2) return 0;
+        if (self->plan_hdr_state.get(ii) == 1) return 0;
+        self->plan_hdr_state.set(ii, 1);
         struct AdtTable *w11_adt_593 = self->sym->adt();
         ti = w11_adt_593->find_struct(ins[ii].name);
         if (ti >= 0) {
@@ -1306,7 +1292,7 @@ impl EntryShellOps for EntryWriter {
         if (ins[ii].layout_owner == unit
             && self->plan->shell_add_stage(LPS_INST, unit, ii, 0, 1, 0) != 0)
             return 1;
-        self->plan_hdr_state[ii] = 2;
+        self->plan_hdr_state.set(ii, 2);
         return 0;
     }
 
@@ -2228,31 +2214,28 @@ impl EntryPlanOps for EntryWriter {
        when at least one line was printed). */
     int ct_spell_plan_add_mappro(int unit)
     {
-        const char **seen;
-        int *reach;
-        int nseen = 0, seencap = 8, d, k, n, i, dup, changed, io_mask;
+        Vec<char *> seen;
+        Vec<int> reach;
+        int d, k, n, i, dup, changed, io_mask;
 
         if (unit < 0 || unit >= self->program->unit_table.nunits) return 0;
         /* SH-136: the unit table grows on demand (S1a-0 C1); the reachability
-           row must follow `nunits`. A fixed `[MAX_UNITS]` row wrote past its end
-           on every >64-unit build (self-host is 95) and corrupted the frame. */
-        reach = (int *)calloc((size_t)self->program->unit_table.nunits, sizeof(*reach));
-        if (!reach) return -1;
-        /* SH-136: the dedupe rows grow with the lines actually seen. The old
-           `char seen[64][256]` stopped deduping after 64 distinct lines and
-           remembered a long line truncated, so a repeat was printed again. */
-        seen = (const char **)calloc((size_t)seencap, sizeof(*seen));
-        if (!seen) { free(reach); return -1; }
-        reach[unit] = 1;
+           row must follow `nunits`. S8b D2 (SH-195): it is a core `Vec<int>`
+           now (the old `calloc`/`free` pair goes with the raw row). */
+        while (reach.len() < self->program->unit_table.nunits) {
+            if (reach.push(0) == 0) return -1;
+        }
+        reach.set(unit, 1);
         changed = 1;
         while (changed) {
             changed = 0;
             for (d = 0; d < self->program->unit_table.nunits; d++) {
-                if (!reach[d]) continue;
+                if (reach.get(d) == 0) continue;
                 for (k = 0; k < self->program->unit_table.units[d].ndep; k++) {
                     int dep = self->program->unit_table.units[d].depu[k];
-                    if (dep >= 0 && dep < self->program->unit_table.nunits && !reach[dep]) {
-                        reach[dep] = 1;
+                    if (dep >= 0 && dep < self->program->unit_table.nunits
+                        && reach.get(dep) == 0) {
+                        reach.set(dep, 1);
                         changed = 1;
                     }
                 }
@@ -2268,33 +2251,25 @@ impl EntryPlanOps for EntryWriter {
                 for (k = 0; k < self->ee_layer_count(); k++)
                     if (self->ee_layer_unit(k) == d) bmap_used = 1;
             }
-            if (!reach[d] && !bmap_used) continue;
+            if (reach.get(d) == 0 && !bmap_used) continue;
             /* D-036 D4.6: a fully shadowed package mapping emits no prologue. */
             if (self->ee_unit_shadow_skip(d)) continue;
             if (self->program->unit_table.units[d].has_shim) {
                 const char *shim = source::ct_scratch_fmt(
                     "#include \"%s.shim.h\"", self->program->unit_table.units[d].base);
                 dup = 0;
-                for (i = 0; i < nseen; i++)
-                    if (strcmp(seen[i], shim) == 0) dup = 1;
+                for (i = 0; i < seen.len(); i++)
+                    if (strcmp(seen.get(i), shim) == 0) dup = 1;
                 if (!dup) {
-                    if (nseen == seencap) {
-                        int ncap = seencap * 2;
-                        const char **grown = (const char **)realloc(
-                            (void *)seen, (size_t)ncap * sizeof(*seen));
-                        if (!grown) {
-                            free((void *)seen);
-                            free(reach);
-                            return -1;
-                        }
-                        seen = grown;
-                        seencap = ncap;
+                    if (seen.push((char *)shim) == 0) {
+                        if (seen.len() > 0) seen.release();
+                        if (reach.len() > 0) reach.release();
+                        return -1;
                     }
-                    seen[nseen++] = shim;
                     if (lir::LModule::lmod_spell_add(LSP_MAPPL, unit, 0, -1, 0, 0,
                                                      shim, 0, 0) < 0) {
-                        free((void *)seen);
-                        free(reach);
+                        if (seen.len() > 0) seen.release();
+                        if (reach.len() > 0) reach.release();
                         return 1;
                     }
                 }
@@ -2309,32 +2284,24 @@ impl EntryPlanOps for EntryWriter {
                 if ((io_mask & 2)
                     && strcmp(t, "#include <wchar.h>") == 0) continue;
                 dup = 0;
-                for (i = 0; i < nseen; i++)
-                    if (strcmp(seen[i], t) == 0) dup = 1;
+                for (i = 0; i < seen.len(); i++)
+                    if (strcmp(seen.get(i), t) == 0) dup = 1;
                 if (dup) continue;
-                if (nseen == seencap) {
-                    int ncap = seencap * 2;
-                    const char **grown = (const char **)realloc(
-                        (void *)seen, (size_t)ncap * sizeof(*seen));
-                    if (!grown) {
-                        free((void *)seen);
-                        free(reach);
-                        return -1;
-                    }
-                    seen = grown;
-                    seencap = ncap;
+                if (seen.push((char *)t) == 0) {
+                    if (seen.len() > 0) seen.release();
+                    if (reach.len() > 0) reach.release();
+                    return -1;
                 }
-                seen[nseen++] = t;
                 if (lir::LModule::lmod_spell_add(LSP_MAPPL, unit, n, -1, 0, 0,
                                                  t, 0, 0) < 0) {
-                    free((void *)seen);
-                    free(reach);
+                    if (seen.len() > 0) seen.release();
+                    if (reach.len() > 0) reach.release();
                     return 1;
                 }
             }
         }
-        free((void *)seen);
-        free(reach);
+        if (seen.len() > 0) seen.release();
+        if (reach.len() > 0) reach.release();
         return 0;
     }
 }

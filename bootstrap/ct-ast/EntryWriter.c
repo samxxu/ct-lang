@@ -1740,44 +1740,29 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:1219 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_state(void *self, int unit, int ninst) {
     struct emit_EntryWriter *_self = self;
-    int cap;
-    int * grown;
+    int i;
     (void)(_self);
     if (unit != _self->plan_hdr_unit)     {
         _self->plan_hdr_unit = unit;
-        if (ninst > _self->plan_hdr_cap)         {
-            cap = ((_self->plan_hdr_cap > 0) ? _self->plan_hdr_cap : 64);
-            while (((cap < ninst) && (cap < CAP_LIMIT)))             {
-                cap *= 2;
-            }
-            if (cap > CAP_LIMIT)             {
-                cap = CAP_LIMIT;
-            }
-            if (ninst > cap)             {
+        if (ninst > CAP_LIMIT)         {
+            return (-1);
+        }
+        while (ct_Vec_int_len(&_self->plan_hdr_state) < ninst)         {
+            if (ct_Vec_int_push(&_self->plan_hdr_state, 0) == 0)             {
                 return (-1);
             }
-            grown = (int *)(realloc(_self->plan_hdr_state, ((size_t)(cap) * sizeof((*grown)))));
-            if ((!grown))             {
-                return (-1);
-            }
-            memset((grown + _self->plan_hdr_cap), 0, ((size_t)((cap - _self->plan_hdr_cap)) * sizeof((*grown))));
-            _self->plan_hdr_state = grown;
-            _self->plan_hdr_cap = cap;
         }
     }
-    if (ninst > _self->plan_hdr_cap)     {
+    if (ninst > ct_Vec_int_len(&_self->plan_hdr_state))     {
         return (-1);
     }
-    {
-        int i;
-        for (i = 0; i < ninst; i++)         {
-            _self->plan_hdr_state[i] = 0;
-        }
+    for (i = 0; i < ninst; i++)     {
+        ct_Vec_int_set(&_self->plan_hdr_state, i, 0);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1253 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1239 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, int unit, int ii, int depth) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1792,13 +1777,13 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, 
     if (depth > 32)     {
         return 1;
     }
-    if (_self->plan_hdr_state[ii] == 2)     {
+    if (ct_Vec_int_get(&_self->plan_hdr_state, ii) == 2)     {
         return 0;
     }
-    if (_self->plan_hdr_state[ii] == 1)     {
+    if (ct_Vec_int_get(&_self->plan_hdr_state, ii) == 1)     {
         return 0;
     }
-    _self->plan_hdr_state[ii] = 1;
+    ct_Vec_int_set(&_self->plan_hdr_state, ii, 1);
     struct symbols_AdtTable * w11_adt_593 = ct_symbols_Symbols_adt(_self->sym);
     ti = w11_adt_593->__symbols_structops_vptr->find_struct(w11_adt_593, ins[ii].name);
     if (ti >= 0)     {
@@ -1845,11 +1830,11 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, 
     if (((ins[ii].layout_owner == unit) && (_self->plan->__lir_lmoduleplanops_vptr->shell_add_stage(_self->plan, LPS_INST, unit, ii, 0, 1, 0) != 0)))     {
         return 1;
     }
-    _self->plan_hdr_state[ii] = 2;
+    ct_Vec_int_set(&_self->plan_hdr_state, ii, 2);
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1315 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1301 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_header_insts(void *self, int unit, int n) {
     struct emit_EntryWriter *_self = self;
     int si;
@@ -1885,7 +1870,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_header_insts
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1336 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1322 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_decl_is_pub(void *self, int kind, const char * name) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1897,7 +1882,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_decl_is_pub(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1348 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1334 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_inprots(void *self, int prog, int unit) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -1949,7 +1934,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_inprots(void
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1388 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1374 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_protos(void *self, int unit) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -1977,7 +1962,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_protos(void 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1415 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1401 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_vtable_exported(void *self, int si, const char * tname) {
     struct emit_EntryWriter *_self = self;
     int t;
@@ -1993,7 +1978,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_vtable_exported(void *self,
     return _self->__emit_entryshellops_vptr->ct_decl_is_pub(_self, N_STRUCT, w11_adt_605->__symbols_structops_vptr->struct_at(w11_adt_605, si)->name);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1428 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1414 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_map_vtable_exported(void *self, int i) {
     struct emit_EntryWriter *_self = self;
     int t;
@@ -2008,7 +1993,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_map_vtable_exported(void *s
     return _self->__emit_entryshellops_vptr->ct_decl_is_pub(_self, N_GLOBAL, (*ct_emit_EntryMap_map_at(i)).inst);
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1444 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1430 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_adoption_default_only(void *self, int si, const char * tname) {
     struct emit_EntryWriter *_self = self;
     int ti;
@@ -2032,7 +2017,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_adoption_default_only(void 
     return 1;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1459 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1445 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_has_drop_impl(void *self, int u, int si) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -2047,7 +2032,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_has_drop_impl(void *se
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1475 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1461 */
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_init_needed(void *self, int n) {
     struct emit_EntryWriter *_self = self;
     struct ast_Arena * a = _self->arena;
@@ -2089,7 +2074,7 @@ const struct emit_EntryShellOps_vtbl ct_emit_EntryWriter_emit_EntryShellOps_vtab
     .ct_unit_init_needed = ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_init_needed
 };
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1499 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1485 */
 static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_surface(void *self, int prog, int unit, int is_header) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -2358,7 +2343,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_surface(vo
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1730 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1716 */
 static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(void *self, int prog, int unit, int is_header) {
     struct emit_EntryWriter *_self = self;
     struct ast_Arena * ar = _self->arena;
@@ -2518,7 +2503,7 @@ const struct emit_EntrySurfaceOps_vtbl ct_emit_EntryWriter_emit_EntrySurfaceOps_
     .ct_shell_plan_add_program = ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program
 };
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:1869 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:1855 */
 static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, int prog, int u) {
     struct emit_EntryWriter *_self = self;
     struct program_MapTable * maps = ct_emit_EntryMap_map_at(0);
@@ -2685,7 +2670,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:2029 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:2015 */
 static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self, int prog) {
     struct emit_EntryWriter *_self = self;
     int n;
@@ -2867,7 +2852,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:2199 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:2185 */
 static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_abi(void *self) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -2892,13 +2877,11 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_abi(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:2229 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:2215 */
 static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *self, int unit) {
     struct emit_EntryWriter *_self = self;
-    const char * * seen;
-    int * reach;
-    int nseen = 0;
-    int seencap = 8;
+    struct Vec_char_p seen = { 0 };
+    struct Vec_int reach = { 0 };
     int d;
     int k;
     int n;
@@ -2907,29 +2890,31 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
     int changed;
     int io_mask;
     if (((unit < 0) || (unit >= _self->program->unit_table.nunits)))     {
-        return 0;
+        int _ct_retval426 = 0;
+        if (reach.h != 0) (void)ct_Vec_int_release(&reach);
+        if (seen.h != 0) (void)ct_Vec_char_p_release(&seen);
+        return _ct_retval426;
     }
-    reach = (int *)(calloc((size_t)(_self->program->unit_table.nunits), sizeof((*reach))));
-    if ((!reach))     {
-        return (-1);
+    while (ct_Vec_int_len(&reach) < _self->program->unit_table.nunits)     {
+        if (ct_Vec_int_push(&reach, 0) == 0)         {
+            int _ct_retval427 = (-1);
+            if (reach.h != 0) (void)ct_Vec_int_release(&reach);
+            if (seen.h != 0) (void)ct_Vec_char_p_release(&seen);
+            return _ct_retval427;
+        }
     }
-    seen = (const char * *)(calloc((size_t)(seencap), sizeof((*seen))));
-    if ((!seen))     {
-        free(reach);
-        return (-1);
-    }
-    reach[unit] = 1;
+    ct_Vec_int_set(&reach, unit, 1);
     changed = 1;
     while (changed)     {
         changed = 0;
         for (d = 0; d < _self->program->unit_table.nunits; d++)         {
-            if ((!reach[d]))             {
+            if (ct_Vec_int_get(&reach, d) == 0)             {
                 continue;
             }
             for (k = 0; k < _self->program->unit_table.units[d].ndep; k++)             {
                 int dep = _self->program->unit_table.units[d].depu[k];
-                if ((((dep >= 0) && (dep < _self->program->unit_table.nunits)) && (!reach[dep])))                 {
-                    reach[dep] = 1;
+                if ((((dep >= 0) && (dep < _self->program->unit_table.nunits)) && (ct_Vec_int_get(&reach, dep) == 0)))                 {
+                    ct_Vec_int_set(&reach, dep, 1);
                     changed = 1;
                 }
             }
@@ -2948,7 +2933,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                 }
             }
         }
-        if (((!reach[d]) && (!bmap_used)))         {
+        if (((ct_Vec_int_get(&reach, d) == 0) && (!bmap_used)))         {
             continue;
         }
         if (_self->__emit_entrylayerops_vptr->ee_unit_shadow_skip(_self, d))         {
@@ -2957,28 +2942,31 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
         if (_self->program->unit_table.units[d].has_shim)         {
             const char * shim = ct_source_ct_scratch_fmt("#include \"%s.shim.h\"", _self->program->unit_table.units[d].base);
             dup = 0;
-            for (i = 0; i < nseen; i++)             {
-                if (strcmp(seen[i], shim) == 0)                 {
+            for (i = 0; i < ct_Vec_char_p_len(&seen); i++)             {
+                if (strcmp(ct_Vec_char_p_get(&seen, i), shim) == 0)                 {
                     dup = 1;
                 }
             }
             if ((!dup))             {
-                if (nseen == seencap)                 {
-                    int ncap = (seencap * 2);
-                    const char * * grown = (const char * *)(realloc((void *)(seen), ((size_t)(ncap) * sizeof((*seen)))));
-                    if ((!grown))                     {
-                        free((void *)(seen));
-                        free(reach);
-                        return (-1);
+                if (ct_Vec_char_p_push(&seen, (char *)(shim)) == 0)                 {
+                    if (ct_Vec_char_p_len(&seen) > 0)                     {
+                        ct_Vec_char_p_release(&seen);
                     }
-                    seen = grown;
-                    seencap = ncap;
+                    if (ct_Vec_int_len(&reach) > 0)                     {
+                        ct_Vec_int_release(&reach);
+                    }
+                    int _ct_retval428 = (-1);
+                    return _ct_retval428;
                 }
-                seen[nseen++] = shim;
                 if (ct_lir_LModule_lmod_spell_add(LSP_MAPPL, unit, 0, (-1), 0, 0, shim, 0, 0) < 0)                 {
-                    free((void *)(seen));
-                    free(reach);
-                    return 1;
+                    if (ct_Vec_char_p_len(&seen) > 0)                     {
+                        ct_Vec_char_p_release(&seen);
+                    }
+                    if (ct_Vec_int_len(&reach) > 0)                     {
+                        ct_Vec_int_release(&reach);
+                    }
+                    int _ct_retval429 = 1;
+                    return _ct_retval429;
                 }
             }
         }
@@ -2995,36 +2983,44 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                 continue;
             }
             dup = 0;
-            for (i = 0; i < nseen; i++)             {
-                if (strcmp(seen[i], t) == 0)                 {
+            for (i = 0; i < ct_Vec_char_p_len(&seen); i++)             {
+                if (strcmp(ct_Vec_char_p_get(&seen, i), t) == 0)                 {
                     dup = 1;
                 }
             }
             if (dup)             {
                 continue;
             }
-            if (nseen == seencap)             {
-                int ncap = (seencap * 2);
-                const char * * grown = (const char * *)(realloc((void *)(seen), ((size_t)(ncap) * sizeof((*seen)))));
-                if ((!grown))                 {
-                    free((void *)(seen));
-                    free(reach);
-                    return (-1);
+            if (ct_Vec_char_p_push(&seen, (char *)(t)) == 0)             {
+                if (ct_Vec_char_p_len(&seen) > 0)                 {
+                    ct_Vec_char_p_release(&seen);
                 }
-                seen = grown;
-                seencap = ncap;
+                if (ct_Vec_int_len(&reach) > 0)                 {
+                    ct_Vec_int_release(&reach);
+                }
+                int _ct_retval430 = (-1);
+                return _ct_retval430;
             }
-            seen[nseen++] = t;
             if (ct_lir_LModule_lmod_spell_add(LSP_MAPPL, unit, n, (-1), 0, 0, t, 0, 0) < 0)             {
-                free((void *)(seen));
-                free(reach);
-                return 1;
+                if (ct_Vec_char_p_len(&seen) > 0)                 {
+                    ct_Vec_char_p_release(&seen);
+                }
+                if (ct_Vec_int_len(&reach) > 0)                 {
+                    ct_Vec_int_release(&reach);
+                }
+                int _ct_retval431 = 1;
+                return _ct_retval431;
             }
         }
     }
-    free((void *)(seen));
-    free(reach);
-    return 0;
+    if (ct_Vec_char_p_len(&seen) > 0)     {
+        ct_Vec_char_p_release(&seen);
+    }
+    if (ct_Vec_int_len(&reach) > 0)     {
+        ct_Vec_int_release(&reach);
+    }
+    int _ct_retval432 = 0;
+    return _ct_retval432;
 }
 
 const struct emit_EntryPlanOps_vtbl ct_emit_EntryWriter_emit_EntryPlanOps_vtable = {
@@ -3034,7 +3030,7 @@ const struct emit_EntryPlanOps_vtbl ct_emit_EntryWriter_emit_EntryPlanOps_vtable
     .ct_spell_plan_add_mappro = ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro
 };
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:2345 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:2312 */
 static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *self, int unit, int is_header) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -3049,12 +3045,12 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
     struct symbols_StructImpl * im;
-    struct symbols_AdtTable * _ct_tmp426 = ct_symbols_Symbols_adt(_self->sym);
-    im = _ct_tmp426->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp426->regs->impl, (&n));
-    struct symbols_AdtTable * _ct_tmp427 = ct_symbols_Symbols_adt(_self->sym);
-    ins = _ct_tmp427->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp427->regs->inst, (&ninst));
-    struct symbols_AdtTable * _ct_tmp428 = ct_symbols_Symbols_adt(_self->sym);
-    tps = _ct_tmp428->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp428->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp433 = ct_symbols_Symbols_adt(_self->sym);
+    im = _ct_tmp433->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp433->regs->impl, (&n));
+    struct symbols_AdtTable * _ct_tmp434 = ct_symbols_Symbols_adt(_self->sym);
+    ins = _ct_tmp434->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp434->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp435 = ct_symbols_Symbols_adt(_self->sym);
+    tps = _ct_tmp435->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp435->regs->tmpl, (&tn));
     (void)(ninst2);
     if (((!ins) || (!tps)))     {
         return 0;
@@ -3195,8 +3191,8 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
     {
         int adi;
         int nadts;
-        struct symbols_AdtTable * _ct_tmp429 = ct_symbols_Symbols_adt(_self->sym);
-        struct symbols_Adt * adts = _ct_tmp429->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp429->regs->adt, (&nadts));
+        struct symbols_AdtTable * _ct_tmp436 = ct_symbols_Symbols_adt(_self->sym);
+        struct symbols_Adt * adts = _ct_tmp436->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp436->regs->adt, (&nadts));
         for (adi = 0; (adts && (adi < nadts)); adi++)         {
             int defrow;
             int v;

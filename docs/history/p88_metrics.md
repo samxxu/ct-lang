@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1847 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49119 emitted_after=194733 io_cap=4096
+     emitted_before=49119 emitted_after=194729 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1706,3 +1706,9 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `int *` + `*cap` 变 `Vec<int>`；`CleanupPlanner` 的 push/peek 改 `push`/`get`，`LowerStmt` 的两处
   计数递减同时 `pop()`。发射 C **194730 → 194733**（+3，`LowerStmt.c`）；`Emitter.h.ct` 1847 不变。
   用户语料/seed 两轮不变，切片清单 76。
+
+- **SH-195 D2 切片⑥（emit `EntryWriter` 的 header-plan 备忘 + dedupe/reach 行 → `Vec`）后的 live 校准**：
+  `EntryWriter.plan_hdr_state` → `Vec<int>`；`ct_spell_plan_add_mappro` 的局部 `seen` → `Vec<char *>`、
+  `reach` → `Vec<int>`（该函数的 `calloc`/`free` 全去，source-audit H4 随之清零）。发射 C
+  **194733 → 194729**（−4：两条局部数组的 realloc/calloc/free 行去掉，Vec 访问多出几行）；
+  `Emitter.h.ct` 1847 不变。用户语料/seed 两轮不变，切片清单 76。
