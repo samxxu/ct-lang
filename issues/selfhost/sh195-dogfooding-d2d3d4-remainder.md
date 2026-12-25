@@ -1171,3 +1171,20 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `battle/sh195-d2-residual` 并排窗。D2 口径若要改，须 REQ/REV 或新 battle。
 - D3 命名逐字节专测、D4 ADT/match 口径仍待补；D3/D4 夹具已由 `--print-main` 修复
   （聚合 32/32）。
+
+## D2 切片⑭·StmtMatch `PatGroup.binds` → `Vec<PatBind>`（2026-12-26，battle A 后首簇实测）
+
+- 红证（T-7）：`baseline: 5a6bae56c`，`test/gates/d2_grammar4_realloc.sh`：
+  `FAIL d2_grammar4_realloc: grammar realloc=22 (expected <= 21)`。
+- 改动：`StmtMatch.type.ct` 的 `PatGroup.binds` 由裸数组 + 逐次 `realloc` 改为
+  `Vec<PatBind>`；`pat_group_bind_add` 用 `push`，`pat_group_copy` 循环 `push`，
+  `pat_group_clear` 用 `Vec.release`；`pat_group_copy` / `pat_groups_copy` /
+  `pat_groups_append` 的 `src` 去 `const`（当前编译器对 `const struct` 指针上的
+  Vec 方法报 `E-IR-103`；只改接收者限定，不改语义）。
+- 绿：`grammar` realloc 22→21，全树 56→55；`libc-ratchet` OK（`realloc=55`；
+  `StmtMatch` realloc pin 6→5，pin 合计=55）；`d2_grammar4_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 43/43；p88 `emitted_after` 194817→195156；
+  seed 重签 128 `.c` + 130 `.h` / 275266 行，`check-seed` 两轮逐字节通过。
+- 未关闭 D2：余 **55**（4 簇 21 + 零散 34）；本切片只清掉 `PatGroup.binds` 1 处，
+  验收仍为 `realloc` 直调归零，继续按 battle A 的每簇实测推进。
+
