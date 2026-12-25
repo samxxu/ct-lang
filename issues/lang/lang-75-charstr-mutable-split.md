@@ -6,7 +6,7 @@ area: lang
 severity: P2
 opened: 2026-12-23
 confirmed-by: USER（2026-12-22～23 设计讨论亲裁）
-window: 02-04～02-06
+window: 02-09～02-11
 ---
 
 # LANG-75 · CharStr 常态化：const 宿主 + MutableCharStr 拆分 + 字段位物化

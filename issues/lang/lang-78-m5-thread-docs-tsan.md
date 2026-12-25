@@ -6,7 +6,7 @@ area: lang
 severity: P2
 opened: 2026-12-24
 confirmed-by: USER（2026-12-24 排期批“其他的是不是可以先安排”）
-window: 05-11～05-22
+window: 05-14～05-25
 ---
 
 # LANG-78 · M5 线程文档 + TSan 夹具
@@ -27,7 +27,7 @@ memory-model-roadmap M5 阶段：线程文档 + TSan，最轻的一步。原 pro
 
 ## 窗口
 
-**05-11～05-22**（D-72 顺延，原 D-68 窗 05-04～05-15；原 provisional 08-03～08-14；
+**05-14～05-25**（D-77 顺延，原 D-72 窗 05-11～05-22；原 provisional 08-03～08-14；
 依赖 M4/LANG-62 收口）。
 
 ## 验收

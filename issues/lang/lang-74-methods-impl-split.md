@@ -60,11 +60,13 @@ C 降层事实是：**vtable 只随 trait 实现存在**（每 trait 一张表�
 ## 排期约束
 
 **锁形（02-03）之前不动语法面**——fmt 锁形会被语法迁移冲掉。本卡 = 设计先行，
-实施定窗 **02-09～02-11**（D-72，USER 2026-12-24 确认）：解析器双形态（methods 鼓励
-形态 + `impl X { }` deprecation 警告）+ **全库 966 块固有 impl → methods 机械迁移同窗
-完成**（185 个 `impl T for X` trait 实现永久保留，不迁移）。迁移不得拖至 2.0 前一波：
-deprecation 警告 × 966 处会打红 check-warnings 0 警告口径，必须实施与迁移同窗紧挨；
-红利 = 3 月 fmt 最终复核锁形（03-16～03-27）直接锁纯 methods 形态，golden 一次重 pin。
+实施定窗 **02-12～02-14**（D-77 顺延，原 D-72 窗 02-09～02-11，Ct 版 `ct fmt` 插队
+02-04～02-08）：解析器双形态（methods 鼓励形态 + `impl X { }` deprecation 警告）+
+**全库 966 块固有 impl → methods 机械迁移同窗完成**（185 个 `impl T for X` trait 实现
+永久保留，不迁移；**迁移重命名后跑 `ct fmt` 自归一化**——D-77 红利，Ct 版 formatter
+已就位）。迁移不得拖至 2.0 前一波：deprecation 警告 × 966 处会打红 check-warnings
+0 警告口径，必须实施与迁移同窗紧挨；红利 = fmt 最终复核锁形（03-19～03-30）直接锁
+纯 methods 形态，golden 一次重 pin。
 
 ## 验收
 
