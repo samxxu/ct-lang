@@ -105,7 +105,7 @@
 | **02-09～02-11** | **LANG-74 实施 + 全库迁移**：解析器双形态（`methods X { }` 鼓励形态 + `impl X { }` deprecation 警告）+ selfhost 966 块固有 impl → methods 机械迁移同窗完成（D-72；`impl T for X` 不迁移） | selfhost 源码 | DEV | [LANG-74 卡](../../issues/lang/lang-74-methods-impl-split.md) A1～A5 + 迁移后 g6/g1/check-warnings 绿 |
 | **02-12～02-14** | **LANG-76**：泛型类型应用语法缺口（`Node<T>*`、`Vec<Tree<T>>` 解析；D-72 顺延） | selfhost 源码 | DEV | [LANG-76 卡](../../issues/lang/lang-76-generic-type-application.md) A1～A6 |
 | **02-17～03-13** | **M3 / LANG-77**：显式 `unsafe` 边界实施（LANG-71 设计落地；D-72 顺延） | selfhost 源码 | DEV | [LANG-77 卡](../../issues/lang/lang-77-m3-unsafe-boundary-impl.md) A1～A6 |
-| **03-16～03-27** | **`ct fmt` 最终复核锁形**（D-72 顺延；M3 + methods 新语法面之后，锁纯 methods 形态） | selfhost 源码 | DEV | 全量 fmt 后 check-all 绿 + seed 两轮逐字节 + 棘轮重 pin |
+| **03-16～03-27** | **`ct fmt` 最终复核锁形**（D-72 顺延；M3 + methods 新语法面之后，锁纯 methods 形态；**D-76：Ct 版语法感知 formatter（复用 selfhost parser，`ct fmt` 子命令形态）同窗交付**，Python ct_fmt.py 降级为门禁薄封装/退役） | selfhost 源码 | DEV | 全量 fmt 后 check-all 绿 + seed 两轮逐字节 + 棘轮重 pin |
 | **03-30～05-06** | **M4 / LANG-62**：逃逸/生命周期局部诊断实施（D-72 顺延） | selfhost 源码 | DEV | [LANG-62 卡](../../issues/lang/lang-62-lifetime-diagnostics.md) 验收 |
 | **05-11～05-22** | **M5 / LANG-78**：线程文档 + TSan 夹具（D-72 顺延；新卡） | selfhost 源码 | DEV | [LANG-78 卡](../../issues/lang/lang-78-m5-thread-docs-tsan.md) A1～A4 |
 | **01-19～01-24** | **SH-161 余项契约提案裁决**（REQ/ARCH 清账窗；D-68） | 设计 | REQ/ARCH | decision 落档 → SH-161 翻账 |
