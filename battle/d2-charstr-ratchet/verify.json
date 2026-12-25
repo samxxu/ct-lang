@@ -1,0 +1,19 @@
+{
+  "environment": {"os": "macOS (darwin arm64)", "cc": "clang", "binary": "ct v1.9.0 (.temp/wt-sh229/.temp/sh229/ct-d2o)", "date": "2026-12-25", "head": "27335d28b"},
+  "evidence": [
+    {"id": "E1-charstr-pin", "command": "grep 'AmalgamWriter' tools/gates/charstr-ratchet-baseline.tsv", "exit": 0, "output": "selfhost/ct-ast/build/AmalgamWriter.h.ct\t285", "reproduced": true},
+    {"id": "E1-charstr-green", "command": "python3 tools/gates/charstr_ratchet_check.py . | tail -1", "exit": 0, "output": "charstr-ratchet: OK (140 units, Mode 3; char *=6886, whitelist lib/core/CharStr.m.ct=24)", "reproduced": true},
+    {"id": "E1-libc-pin", "command": "grep 'AmalgamWriter' tools/gates/libc-ratchet-baseline.tsv", "exit": 0, "output": "selfhost/ct-ast/build/AmalgamWriter.h.ct\t13\t18\t5\t4\t0\t4\t4\t71\t0", "reproduced": true},
+    {"id": "E1-symbols-voidstar-precedent", "command": "grep 'symbols/Symbols.type.ct' tools/gates/libc-ratchet-baseline.tsv", "exit": 0, "output": "selfhost/ct-ast/symbols/Symbols.type.ct\t75\t4\t1\t0\t0\t0\t1\t16\t29", "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "tools/gates/charstr-ratchet-baseline.tsv", "line": 1},
+    {"file": "tools/gates/libc-ratchet-baseline.tsv", "line": 1},
+    {"file": "tools/gates/charstr_ratchet_check.py", "line": 1}
+  ],
+  "checks": [
+    {"criterion": "J-1", "command": "python3 tools/gates/charstr_ratchet_check.py . --report | grep AmalgamWriter", "result": "285（slice ⑫ 分支实测 286）"},
+    {"criterion": "J-2", "command": "sh test/gates/d2_build_realloc.sh", "result": "build realloc 10 -> 7（两种形参同收益）"},
+    {"criterion": "J-3", "command": "grep Symbols tools/gates/libc-ratchet-baseline.tsv", "result": "void * 手工 pin 先例存在"}
+  ]
+}
