@@ -71,7 +71,7 @@ selfhost/ct-ast/grammar/StmtMatch.type.ct	25	5	4	0	0	3	6	53	7
 selfhost/ct-ast/grammar/StmtRangeScan.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/grammar/StmtRangeText.type.ct	2	0	0	0	0	0	0	0	0
 selfhost/ct-ast/grammar/StmtScope.type.ct	0	0	0	0	0	0	0	0	0
-selfhost/ct-ast/grammar/StmtSwitch.type.ct	1	0	0	0	0	0	2	0	0
+selfhost/ct-ast/grammar/StmtSwitch.type.ct	1	0	0	0	0	0	1	0	0
 selfhost/ct-ast/grammar/StmtUninit.type.ct	5	0	0	0	0	0	0	0	0
 selfhost/ct-ast/grammar/TypeChk.type.ct	0	0	0	0	0	0	0	0	7
 selfhost/ct-ast/grammar/TypeSpelling.type.ct	0	0	0	0	0	0	0	0	0

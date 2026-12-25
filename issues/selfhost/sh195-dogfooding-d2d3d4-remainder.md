@@ -1081,7 +1081,7 @@
 
 ## D2 收口记录（DEV，2026-12-25）
 
-**结果**：全树干净 `realloc(` 由 D2 开工时的 **95** 降到 **56**（30 文件）；已落地 12 个切片：
+**结果**：全树干净 `realloc(` 由 D2 开工时的 **95** 降到 **56**（30 文件）；已落地 **10** 个切片（⑨/⑪/⑬ 受阻未落地）：
 
 | 切片 | 内容 | 提交 | 域计数 |
 | --- | --- | --- | --- |
@@ -1096,7 +1096,8 @@
 | ⑩ | grammar `StmtSwitch` label/goto 行收敛 | `27335d28b` | 60 → 59 |
 | ⑫ | build `AmalgamWriter` 三个 grow 收敛（`char *` 反降 17） | `281cbd403` | 59 → 56 |
 
-**结构性阻挡（三次实测，均不可绕）**：
+**结构性阻挡（三次实测受阻；2026-12-26 battle `sh195-d2-acceptance` 判 A：仅证明
+三个特定设计会撞墙，未证明不存在落点，故不得据此豁免 D2）**：
 
 1. **`.type.ct` 单元不能定义文件作用域函数**（`a .type.ct unit cannot define a function`）——
    切片⑨（`StmtMatch`）、⑪（`PkgLock`）撞此。
@@ -1108,18 +1109,24 @@
 
 **剩余 56 处的构成**：`StmtMatch` 6（受阻挡 1+2）、`Expr` 6（`.h.ct`，受阻挡 3）、
 `PkgLock` 5（受 1+2）、`MapBuild` 5（`.h.ct`，受 3）、`Module`/`Sh`/`Parser` 等零散 34。
-其中相当部分是**非容器化对象**（单次 `realloc` 的文本块、`calloc` 初始化后的首次扩容、
-`Sh.h.ct` 的三个变参格式化器），按 D2 的「大表容器化」定义本就不在射程。
+4 个受阻簇 **22 处仍是可增长的行/文本表，不是非容器化对象**；余 34 处中确有单次
+`realloc` 文本块/`calloc` 首次扩容/`Sh.h.ct` 三个变参格式化器等候选非射程对象，但
+是否属「大表」射程必须由 REQ/REV 逐条枚举裁定；在此之前 56 处全部计为未达标
+（battle `sh195-d2-acceptance` A，2026-12-26）。
 
-**结论**：D2 在现有语言与治理下已到收益边界——**三处结构性阻挡各对应一条 LANG/治理债**：
+**结论（DEV 提案，已被 battle `sh195-d2-acceptance` 判 A 否决；仅留作历史）**：
+D2 在现有语言与治理下已到收益边界——**三处结构性阻挡各对应一条 LANG/治理债**：
 
 - LANG 债 A：companion 方法可声明为「本单元私有」（不出 header、不受 12 方法上限）；
 - LANG 债 B：`.type.ct` 允许带 `ct-free` 标签的单元私有 helper；
 - 治理债 C：`source_audit` H7 允许「有理由的」新增 ct-free 标签（与 H4/H5 的 baseline 机制对齐）。
 
-三条已在 `battle/symrows-private-helper`、`battle/d2-charstr-ratchet` 的裁决里留有依据；
-D2 的**验收口径**据此收为：*「大表（行块/边表/状态表）容器化，散点 grow 收敛到单点」*，
-`realloc` 直调不再要求全球归零——`SH-194` 棘轮继续只降不升地钉住剩余 56 处。
+两场既有 battle（`symrows-private-helper`、`d2-charstr-ratchet`）只裁 Symbols 单点 grower
+与 `char *`/`void *` 形参，**未裁**三处阻挡；三条 LANG/治理债尚未立卡；
+D2 验收口径**不得**据此改为「边界」——battle `sh195-d2-acceptance`（2026-12-26）判 A：
+验收仍为 `realloc` 直调归零，56 处不达标，SH-195 当前窗不关闭；改口径须 REQ/REV 或
+新 battle 逐条枚举（[D-108](../../docs/decisions/D-108.md)）。`SH-194` pin 已由 57 收紧到
+56（`StmtSwitch` realloc 2→1），只降不升，但仍只是「冻结存量」，不是 D2 达标。
 
 ## 复核（checker-sh195，2026-12-26）—— 未通过；卡保持 open
 
@@ -1150,3 +1157,17 @@ Checker（独立 subagent，HEAD `cb8911478`）结论：**D3 部分通过、D4 �
   （现有两场不覆盖）；D4 需明确 `switch=0` 与真正 ADT `match` 化的边界；最终验收提交
   上重跑 `check-all`/目标夹具；卡保持 open。
 
+## battle `sh195-d2-acceptance`（2026-12-26，判 A / ADR D-108）
+
+battle 判 **A（严格归零）**：D2 验收维持 `realloc` 直调归零；当前 56 处不达标；
+SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采（事实已足以判 B 不成立）。
+
+- 已修账：`tools/gates/libc-ratchet-baseline.tsv` 的 `StmtSwitch` realloc pin 2→1，
+  pin 合计=56；本卡「12 个切片」改「10 已落地（⑨/⑪/⑬ 受阻）」；4 簇 22 处单列为
+  可增长行/文本表；两场旧 battle 不再被引用为授权。
+- 下一步：本窗下一批按每簇 1 切片实测 22 处可绕性（优先落 `StmtMatchNs`/`MatchArmNs`/
+  `ExprNs`/`MapBuildNs` 方法余量与既有私有静态方法；`PkgLock` 在现有 12 方法内改
+  grower）。实测绿则继续按 A 清零；实测红才立 LANG/治理债卡、开
+  `battle/sh195-d2-residual` 并排窗。D2 口径若要改，须 REQ/REV 或新 battle。
+- D3 命名逐字节专测、D4 ADT/match 口径仍待补；D3/D4 夹具已由 `--print-main` 修复
+  （聚合 32/32）。

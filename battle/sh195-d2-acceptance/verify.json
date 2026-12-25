@@ -1,0 +1,365 @@
+{
+ "battle": "sh195-d2-acceptance",
+ "role": "evidence",
+ "head": "eb9239f567bd53b62a65862ca318346dcc2159e9",
+ "generated_at": "2026-12-26T00:31:31+07:00",
+ "environment": {
+  "os": "Darwin 27.2.0 arm64; macOS 27.2.1 (build 26B131)",
+  "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "binary": "python3 3.15.3; bash; /bin/sh; git",
+  "date_utc": "2026-12-25T17:31:31Z",
+  "repo": "/Users/samxx/dsh-ws/ct-lang",
+  "worktree": "clean (no repo file modified by this seat except this verify.json)"
+ },
+ "evidence": [
+  {
+   "id": "E-1",
+   "command": "bash tools/check.sh libc-ratchet",
+   "exit": 0,
+   "output": "libc-ratchet: OK (131 units, Mode 3; strcmp=1443 strlen=390 memcpy=86 memcmp=28 snprintf=0 malloc=66 realloc=56 free=491 void *=487)",
+   "reproduced": true
+  },
+  {
+   "id": "E-2",
+   "command": "grep -rIn \"realloc(\" selfhost/ct-ast --include=*.ct | grep -v '^\\s*//' | wc -l",
+   "exit": 0,
+   "output": "56",
+   "reproduced": true
+  },
+  {
+   "id": "E-3",
+   "command": "grep -rIn \"realloc(\" selfhost/ct-ast --include=*.ct | grep -v '^\\s*//' | cut -d: -f1 | sort | uniq -c | sort -rn | head -12",
+   "exit": 0,
+   "output": "6 grammar/StmtMatch.type.ct; 6 grammar/Expr.h.ct; 5 pkg/PkgLock.type.ct; 5 grammar/MapBuild.h.ct; 4 build/Module.h.ct; 3 source/Sh.h.ct; 2 symbols/SymbolsTypeText.type.ct; 2 pkg/Pkg.h.ct; 2 grammar/Parser.h.ct; 1 each tir/TModule.type.ct, tir/TBuilder.type.ct, symbols/Symbols.type.ct (30 files total)",
+   "reproduced": true
+  },
+  {
+   "id": "E-4",
+   "command": "awk -F'\\t' '!/^#/{s+=$8} END{print \"realloc_pin_sum=\"s}' tools/gates/libc-ratchet-baseline.tsv; grep -n \"StmtSwitch\" tools/gates/libc-ratchet-baseline.tsv",
+   "exit": 0,
+   "output": "realloc_pin_sum=57\n74:selfhost/ct-ast/grammar/StmtSwitch.type.ct\t1\t0\t0\t0\t0\t0\t2\t0\t0",
+   "reproduced": true
+  },
+  {
+   "id": "E-5",
+   "command": "python3 tools/type_cap_report.py --check; python3 tools/type_cap_report.py --type MatchGroupNs --type PkgLockNs --type StmtMatchNs --type MatchArmNs --type PkgLock --type ExprNs --type MapBuildNs",
+   "exit": 0,
+   "output": "type_cap_report: OK (84 pinned type(s), 41 over-cap behaviour type(s), 35 row-with-methods type(s), 0 removed)\nMatchGroupNs fields=0 methods=12 baseline=- delta=new\nPkgLockNs fields=0 methods=12 baseline=- delta=new\nStmtMatchNs fields=0 methods=4 baseline=- delta=new\nMatchArmNs fields=0 methods=7 baseline=- delta=new\nPkgLock fields=1 methods=0 baseline=- delta=new\nExprNs fields=0 methods=10 baseline=- delta=new\nMapBuildNs fields=0 methods=4 baseline=- delta=new",
+   "reproduced": true
+  },
+  {
+   "id": "E-6",
+   "command": "grep -n \"a .type.ct unit cannot define a function\" selfhost/ct-ast/grammar/Parser.h.ct",
+   "exit": 0,
+   "output": "5057:                    \"a .type.ct unit cannot define a function\", PsUtilNs::path());",
+   "reproduced": true
+  },
+  {
+   "id": "E-7",
+   "command": "sed -n '262,264p' tools/gates/source_audit.py; sed -n '51p' tools/gates/source-audit-baseline.tsv",
+   "exit": 0,
+   "output": "                    out.append({\"rule\": \"H7\", \"path\": fn.get(\"file\") or path,\n                                \"line\": _line(fn), \"name\": fn.get(\"name\", \"\"),\n                                \"message\": H_DESC[\"H7\"]})\nselfhost/ct-ast/grammar/Expr.h.ct\tH7\t1",
+   "reproduced": true
+  },
+  {
+   "id": "E-8",
+   "command": "grep -inE \"companion|方法上限|12 方法|H7|source.audit|ct-free|结构性阻挡\" battle/symrows-private-helper/verdict.md battle/d2-charstr-ratchet/verdict.md; sed -n '21,34p' battle/d2-charstr-ratchet/verdict.md",
+   "exit": 0,
+   "output": "battle/symrows-private-helper/verdict.md:30:2. **记账口径**：D2 卡同时登记一条 **LANG 债**——「companion 方法可单元私有 / 文件作用域 helper 可\n(no match in d2-charstr-ratchet verdict)\n## 2 裁定\n**P2 胜出，但附加一条让路规则：**\n1. D2 的收敛 grower 一律用 `void *` 基址形参 ... `char *` 基线不得为 D2 涨价 ...\n2. 若某单元的 `void *` 已接近其上限，允许该单元改用类型化形参 ...\n3. `char *` 棘轮本身不改口径",
+   "reproduced": true
+  },
+  {
+   "id": "E-9",
+   "command": "grep -rIln \"companion 方法可单元私有\\|文件作用域 helper\\|单元私有 helper\\|type.ct.*helper.*ct-free\" issues/lang issues | head",
+   "exit": 0,
+   "output": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "reproduced": true
+  },
+  {
+   "id": "E-10",
+   "command": "for c in a33737a27 5c1ba9c16 adb9d4b5f d0ea6b75b a2008b543 e3d240ade 0693688b0 8af47125f 27335d28b 281cbd403; do git cat-file -t $c; done; sed -n '1086,1098p' issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md | grep -c '^| [①-⑬]'",
+   "exit": 0,
+   "output": "all 10 commits: commit; table rows=10",
+   "reproduced": true
+  },
+  {
+   "id": "E-11",
+   "command": "grep -n \"realloc.*直调归零\\|验收口径.*收为\" issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md docs/planning/master-schedule.md",
+   "exit": 0,
+   "output": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md:25:- D2：大表全部走 core 容器，`realloc` 直调归零（SH-194 口径）；\nissues/selfhost/sh195-dogfooding-d2d3d4-remainder.md:1121:D2 的**验收口径**据此收为：*「大表（行块/边表/状态表）容器化，散点 grow 收敛到单点」*，\ndocs/planning/master-schedule.md:133: ... D2 realloc 直调归零；D3 snprintf 归零；D4 判定核心 match 化；seed 两轮逐字节 |",
+   "reproduced": true
+  },
+  {
+   "id": "E-12",
+   "command": "bash test/gates/sh195_metrics_consumers.sh",
+   "exit": 0,
+   "output": "sh195_metrics_consumers: OK (32 fixtures)",
+   "reproduced": true
+  },
+  {
+   "id": "E-13",
+   "command": "python3 tools/dogfood_metrics.py --print-main | awk 'NR>1 && ($2!=0||$3!=0){print \"NONZERO\",$1,$2,$3} END{print \"checked_domains=\"NR-1}'; python3 tools/dogfood_metrics.py --print-main | awk 'NR>1 && NF>=11{s+=$7} END{print \"match_total=\"s}'; bash tools/check.sh adt-signals",
+   "exit": 0,
+   "output": "checked_domains=16 (no NONZERO rows; switch=0 and snprintf=0 in all 16)\nmatch_total=75\ndogfood-adt: OK (synthetic_match_cast=63 tag_elseif_chains=32 tag_define_copies=2156 payload_adt_enums=0 payload_match_arms=0)",
+   "reproduced": true
+  },
+  {
+   "id": "E-14",
+   "command": "for f in grammar/StmtMatch.type.ct grammar/Expr.h.ct grammar/MapBuild.h.ct pkg/PkgLock.type.ct; do grep -n \"realloc(\" selfhost/ct-ast/$f; done",
+   "exit": 0,
+   "output": "StmtMatch: cap-based char*/PatGroup/PatBind/const char** growth (lines 196,322,374,1075,1079,1083); Expr.h.ct: cap-based int*/char** growth (2093,2097,3601,3605,7354,7381); MapBuild.h.ct: cap-based MapTable/MapBind/params/uses/sizes growth (795,812,830,833,836); PkgLock.type.ct: cap-based lock buf/LockRow/LockParsedRow/char**/PkgRec growth (78,96,115,134,153)",
+   "reproduced": true
+  },
+  {
+   "id": "E-15",
+   "command": "grep -rIn \"SH-195.*D2\\|D2.*SH-195\\|大表容器化\" docs/decisions docs/reviews battle | head",
+   "exit": 0,
+   "output": "docs/decisions/D-089.md:29 (SH-195 惯用法收敛完成（D2/D3/D4 清账）...) ; docs/decisions/D-095.md (scheduling only); docs/reviews/2026-12-14-selfhost-dogfooding-review.md:22,324 (scope refresh); 大表容器化 only in battle/sh195-d2-acceptance/question.md:18,33. No decision/battle authorizes the D2 acceptance caliber rewrite.",
+   "reproduced": true
+  },
+  {
+   "id": "E-16",
+   "command": "bash selfhost/check-all.sh",
+   "exit": 1,
+   "output": "SKIP: not run by this seat (seat tool/time budget; checker also cancelled it mid-check-ast). No green check-all verdict is claimed.",
+   "reproduced": false,
+   "skip": true,
+   "reason": "full check-all is long-running; not required for the D2/D3/D4 facts reproduced here",
+   "note": "skipped: check-all was not run to completion in this evidence pass"
+  }
+ ],
+ "anchors": [
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 25,
+   "note": "card-top acceptance still requires D2 realloc direct-call zero"
+  },
+  {
+   "file": "docs/planning/master-schedule.md",
+   "line": 133,
+   "note": "SH-195 window acceptance still requires D2 realloc direct-call zero"
+  },
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 1084,
+   "note": "D2 close record claims 12 landed slices, 56/30 files"
+  },
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 1086,
+   "note": "D2 slice table header; only 10 landed rows follow"
+  },
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 1099,
+   "note": "close record claim: three structural blockers, all cannot be bypassed"
+  },
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 1120,
+   "note": "close record claim: three items have basis in the two battle verdicts"
+  },
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 1121,
+   "note": "close record rewrites D2 acceptance caliber"
+  },
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 1124,
+   "note": "checker-sh195 review section; card kept open"
+  },
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 1146,
+   "note": "SH-230 table-order regression fix via --print-main; 32/32 consumers"
+  },
+  {
+   "file": "selfhost/ct-ast/grammar/Parser.h.ct",
+   "line": 5057,
+   "note": "hard error: a .type.ct unit cannot define a function (zero exemptions)"
+  },
+  {
+   "file": "selfhost/ct-ast/source/LineIndex.type.ct",
+   "line": 50,
+   "note": "existing private/static method precedent (LineIndexNs::push)"
+  },
+  {
+   "file": "tools/type_cap_report.py",
+   "line": 57,
+   "note": "CAP = 12 for fields/methods"
+  },
+  {
+   "file": "tools/gates/source_audit.py",
+   "line": 262,
+   "note": "H7 fires on new ct-free: pure/factory labels"
+  },
+  {
+   "file": "tools/gates/source-audit-baseline.tsv",
+   "line": 51,
+   "note": "Expr.h.ct H7 baseline = 1"
+  },
+  {
+   "file": "tools/gates/libc-ratchet-baseline.tsv",
+   "line": 74,
+   "note": "StmtSwitch realloc pin = 2 vs live 1 (pin sum 57 vs live 56)"
+  },
+  {
+   "file": "battle/symrows-private-helper/verdict.md",
+   "line": 27,
+   "note": "ruled Symbols single grower only"
+  },
+  {
+   "file": "battle/symrows-private-helper/verdict.md",
+   "line": 30,
+   "note": "registers a LANG debt direction (companion unit-private / file-scope helper receive self); asks DEV to file LANG card separately"
+  },
+  {
+   "file": "battle/d2-charstr-ratchet/verdict.md",
+   "line": 23,
+   "note": "ruled only char*/void* parameter form for D2 grower"
+  },
+  {
+   "file": "test/gates/sh195_metrics_consumers.sh",
+   "line": 3,
+   "note": "D3/D4 fixtures read dogfood_metrics --print-main"
+  },
+  {
+   "file": "test/gates/sh195_metrics_consumers.sh",
+   "line": 32,
+   "note": "aggregation asserts 32 fixtures"
+  }
+ ],
+ "checks": {
+  "J-1": {
+   "scope": [
+    "realloc=56",
+    "12/10 slices",
+    "pin 57 vs 56",
+    "4 blocked clusters"
+   ],
+   "result": "facts reproduced; slice count in text (12) differs from table (10)",
+   "facts": [
+    "Mode-3 live realloc=56 in 30 files; libc-ratchet green with realloc=56; D2 start was 95 (card :1084).",
+    "Close record text :1084 says 12 landed slices; the table (:1086-1097) has only 10 rows. All 10 listed commits exist in git. Table omits ⑨/⑪/⑬, which the text itself describes as blocked/not landed.",
+    "SH-194 per-file pin sum for realloc is 57; live is 56. The sole mismatch is selfhost/ct-ast/grammar/StmtSwitch.type.ct pinned 2 vs live 1 (baseline line 74).",
+    "Blocked clusters: StmtMatch 6, Expr.h.ct 6, PkgLock.type.ct 5, MapBuild.h.ct 5 = 22; remaining 34 across other files; all cluster realloc sites inspected are cap-based growth operations on row/text buffers."
+   ],
+   "evidence": [
+    "E-1",
+    "E-2",
+    "E-3",
+    "E-4",
+    "E-10",
+    "E-14"
+   ]
+  },
+  "J-2": {
+   "scope": [
+    "three blockers' reality",
+    "method headroom",
+    "H7",
+    "bypassability"
+   ],
+   "result": "rule and gates are real; 'all three cannot be bypassed' is not established by the cited evidence",
+   "facts": [
+    "Rule 1 is real: .type.ct units cannot define file-scope functions; compiler diagnostic at Parser.h.ct:5057 with zero exemptions.",
+    "Rule 2 is real as a gate: type_cap_report CAP=12 (type_cap_report.py:57), --check OK. MatchGroupNs=12 and PkgLockNs=12 are at the cap, but companions in the same units have headroom: StmtMatchNs=4, MatchArmNs=7, PkgLock=0, ExprNs=10, MapBuildNs=4 (E-5). A private/static method precedent already exists (LineIndexNs::push, source/LineIndex.type.ct:50).",
+    "Rule 3 is a governance/policy gate, not a language impossibility: source_audit H7 flags new ct-free pure/factory labels (source_audit.py:262); baseline Expr.h.ct H7=1. The close record itself calls changing H7 decision-level.",
+    "The symrows verdict treats file-scope helper lacking self as a language gap and notes private/helper experiments, rather than proving no legal landing place. H7 is not mentioned in either verdict.",
+    "Conclusion: three blockers each have a real rule/gate, but the claim that none can be routed around (method headroom, private static methods, H7 policy change) is not demonstrated."
+   ],
+   "evidence": [
+    "E-5",
+    "E-6",
+    "E-7",
+    "E-8",
+    "E-14"
+   ]
+  },
+  "J-3": {
+   "scope": [
+    "two battles' coverage",
+    "LANG/governance debt cards",
+    "D2 close-record authorization",
+    "card/schedule text"
+   ],
+   "result": "no REQ/REV/battle authorization for the D2 caliber rewrite; debt cards not filed; battle citations only partially supported",
+   "facts": [
+    "symrows-private-helper verdict ruled Symbols single grower (§2.1) and, in §2.2, registered a LANG debt direction: 'companion methods may be unit-private / file-scope helper may receive self' is a language gap; §3 says the language debt is filed separately by DEV (not in that battle). It does not adjudicate the 12-method cap, H7, or 'cannot bypass'.",
+    "d2-charstr-ratchet verdict ruled only the char*/void* parameter form and ratchet accounting; it does not mention the three blockers.",
+    "No LANG/governance debt card found (searches of issues/lang and issues match only the SH-195 card itself). The three A/B/C debts named in the close record have no card.",
+    "Card top (:25) and master-schedule (:133) still require 'realloc direct-call zero'. Only close record (:1121-1122) rewrites the caliber. No decision in docs/decisions and no battle verdict authorizes the rewrite; D-089/D-095/D-098/D-104 mentioning SH-195 concern ordering/invariants, not caliber.",
+    "Therefore '三条已在两场 battle 裁决里留有依据' (:1120) is only partially supported: one debt direction was noted and DEV was asked to file a LANG card, but no card exists and the blockers/caliber were not adjudicated."
+   ],
+   "evidence": [
+    "E-8",
+    "E-9",
+    "E-11",
+    "E-15"
+   ]
+  },
+  "J-4": {
+   "scope": [
+    "A cost/feasibility vs B acceptance-floor risk"
+   ],
+   "result": "facts for both options recorded; evidence seat does not choose",
+   "facts": [
+    "A (strict) requires either landing the blockers under current language/governance or a new LANG/governance change window; current card/schedule acceptance and SH-194 pin still demand zero.",
+    "B (accept boundary) would lower the written acceptance and would need card :25 and schedule :133 rewritten; the close record's '某些剩余本就不在射程' has no enumerated list, so the revised boundary is not a precise measurable criterion.",
+    "The method cap has headroom in same-unit companions and private/static methods exist; H7 is policy-level. This makes 'no legal landing place' unproven and makes the cost of A partly a policy decision (H7) rather than a language impossibility.",
+    "D2 is at 56/30 files with one pin unit of slack (StmtSwitch 2 vs 1); 56 is frozen by SH-194."
+   ],
+   "evidence": [
+    "E-4",
+    "E-5",
+    "E-6",
+    "E-7",
+    "E-11"
+   ]
+  },
+  "J-5": {
+   "scope": [
+    "D3/D4 --print-main 32/32",
+    "D4 semantics/caliber",
+    "effect on D2 ruling"
+   ],
+   "result": "--print-main fix is effective (32/32); metric-level switch=0 holds; real-ADT match caliber remains open; D2 facts unchanged",
+   "facts": [
+    "Aggregation test passes: sh195_metrics_consumers: OK (32 fixtures).",
+    "With --print-main, all 16 domains show switch=0 and snprintf=0; match total=75.",
+    "ADT signals: synthetic_match_cast=63, tag_elseif_chains=32, payload_adt_enums=0, payload_match_arms=0; adt-signals OK. Thus the metric 'switch=0' is met, but '判定核心改 match' under a real ADT reading is not met (0 payload enums/arms, 63/75 synthetic casts).",
+    "D3 '命名输出逐字节不变' has no dedicated byte-for-byte fixture found; not re-verified by this seat (matches checker observation).",
+    "These D3/D4 results do not change the D2 facts (56, 12/10, pin 57/56, four clusters, unproven non-bypassability, no authorization)."
+   ],
+   "evidence": [
+    "E-12",
+    "E-13"
+   ]
+  },
+  "J-6": {
+   "scope": [
+    "owner / trigger / debt cards / schedule and card updates executability"
+   ],
+   "result": "updates are text-level executable but prerequisites (debt cards, REQ/REV or new battle) do not exist yet",
+   "facts": [
+    "Owner per card/schedule: DEV (selfhost source line); trigger B-5; current window 12-23~01-16 per schedule :133.",
+    "B/C would require: REQ/REV (or new battle) decision on D2 caliber; if B, edit card :25 and schedule :133 to 'big-table containerization + boundary' and enumerate the out-of-scope residual; if C, file the three LANG/governance debt cards (companion unit-private, .type.ct private helper, H7) and then re-adjudicate.",
+    "A would require solving the three blockers or opening a LANG/governance window; currently 56 is pinned by SH-194 and card/schedule still require zero.",
+    "No LANG/governance debt card exists today; no REQ/REV or battle adjudication of the caliber exists. Full check-all not run by this seat (skip)."
+   ],
+   "evidence": [
+    "E-9",
+    "E-11",
+    "E-15",
+    "E-16"
+   ]
+  }
+ },
+ "limitations": [
+  "bash selfhost/check-all.sh was not run (explicit skip E-16); no full-gate green verdict is claimed.",
+  "D3/D4 individual fixtures were not re-run one by one; only the 32-fixture aggregation and --print-main metrics were reproduced.",
+  "The four blocked clusters were inspected as realloc growth sites; no per-site containerization change was attempted (out of seat scope).",
+  "Evidence seat takes no side among options A/B/C; it records reproducible facts and inconsistencies only."
+ ]
+}
