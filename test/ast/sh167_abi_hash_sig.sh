@@ -77,21 +77,53 @@ else
 fi
 
 echo "== a shim cannot re-spell a C keyword in an exported signature =="
-d="$work/kw"
-mkdir -p "$d/lib" "$d/out"
-cat >"$d/lib/x.h.ct" <<'CT'
+# SH-167 acceptance: `#define float double` in the shim is the card's own
+# negative. The refusal must be a real diagnostic, not the incidental
+# `long float` failure of the reverse spelling (`#define double float`
+# rewrote a system header); that is why both directions assert the message.
+keyword_case() {
+    d="$work/kw-$1"
+    mkdir -p "$d/lib" "$d/out"
+    cat >"$d/lib/x.h.ct" <<CT
 namespace x;
-pub double x_scale(double v)
+pub $2 x_scale($2 v)
 {
     return v;
 }
 CT
-printf '#define double float\n' >"$d/lib/x.shim.h"
+    printf '#define %s\n' "$3" >"$d/lib/x.shim.h"
+    if ( cd "$d" && CT_CORE_DIR="$root/lib/core" CT_C_BOUNDARY=allow \
+            "$CT" build --lib -I lib lib/x.h.ct --outdir out ) >"$d/log" 2>&1; then
+        bad "shim '$3' is refused" "build succeeded"
+    elif ! grep -q "redefines a C keyword" "$d/log"; then
+        bad "shim '$3' refusal names the keyword" \
+            "incidental failure: $(tail -2 "$d/log" | tr '\n' ' ')"
+    elif grep -q "compiler bug" "$d/log"; then
+        bad "shim '$3' refusal is a real diagnostic" \
+            "compiler bug: $(tail -2 "$d/log" | tr '\n' ' ')"
+    else
+        ok "shim '$3' is refused with a keyword diagnostic"
+    fi
+}
+keyword_case fwd float "float double"
+keyword_case rev double "double float"
+
+# A legal shim (and a keyword word inside a comment) must still build.
+d="$work/kw-ok"
+mkdir -p "$d/lib" "$d/out"
+cat >"$d/lib/x.h.ct" <<'CT'
+namespace x;
+pub int x_one(int v)
+{
+    return v;
+}
+CT
+printf '/* #define float double is only a comment */\n#define X_HDR_SHIM 1\n' >"$d/lib/x.shim.h"
 if ( cd "$d" && CT_CORE_DIR="$root/lib/core" CT_C_BOUNDARY=allow \
         "$CT" build --lib -I lib lib/x.h.ct --outdir out ) >"$d/log" 2>&1; then
-    bad "a keyword respelling macro is refused" "build succeeded"
+    ok "a legal shim still builds"
 else
-    ok "a keyword respelling macro is refused"
+    bad "a legal shim still builds" "$(tail -2 "$d/log" | tr '\n' ' ')"
 fi
 
 echo "sh167: $pass passed, $fail failed"
