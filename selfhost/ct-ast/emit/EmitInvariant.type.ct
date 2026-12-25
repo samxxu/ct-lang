@@ -362,26 +362,26 @@ impl EmitInvariant for Emitter {
 
         fault = getenv("CT_EMIT_INVARIANT_FAULT");
         if (fault && strcmp(fault, "temp-missing") == 0 && self->hoist.nhoist > 0) {
-            (*self->env.arena->node(self->hoist.hoist_calls[0])).text3 = source::InternNs::intern("");
-            if (!(*self->env.arena->node(self->hoist.hoist_calls[0])).text3) return self->fail("out of memory");
+            (*self->env.arena->node(self->hoist.hoist_calls.get(0))).text3 = source::InternNs::intern("");
+            if (!(*self->env.arena->node(self->hoist.hoist_calls.get(0))).text3) return self->fail("out of memory");
         }
         if (fault && strcmp(fault, "temp-dup") == 0 && self->hoist.nhoist > 1) {
-            (*self->env.arena->node(self->hoist.hoist_calls[1])).text3 = source::InternNs::intern((*self->env.arena->node(self->hoist.hoist_calls[0])).text3);
-            if (!(*self->env.arena->node(self->hoist.hoist_calls[1])).text3) return self->fail("out of memory");
+            (*self->env.arena->node(self->hoist.hoist_calls.get(1))).text3 = source::InternNs::intern((*self->env.arena->node(self->hoist.hoist_calls.get(0))).text3);
+            if (!(*self->env.arena->node(self->hoist.hoist_calls.get(1))).text3) return self->fail("out of memory");
         }
         for (i = 0; i < self->hoist.nhoist; i++) {
-            c = self->hoist.hoist_calls[i];
+            c = self->hoist.hoist_calls.get(i);
             if (!(*self->env.arena->node(c)).text3[0])
                 return self->fail_from(c,
                     "lowering invariant I4: a hoisted receiver has no temporary name");
             for (j = 0; j < i; j++)
                 if (strcmp((*self->env.arena->node(c)).text3,
-                           (*self->env.arena->node(self->hoist.hoist_calls[j])).text3) == 0)
+                           (*self->env.arena->node(self->hoist.hoist_calls.get(j))).text3) == 0)
                     return self->fail_from(c,
                         "lowering invariant I4: two hoisted receivers share a temporary name");
         }
         for (i = 0; i < self->into.ninto; i++) {
-            c = self->into.into_nodes[i];
+            c = self->into.into_nodes.get(i);
             if (!(*self->env.arena->node(c)).text3[0])
                 return self->fail_from(c,
                     "lowering invariant I4: an 'into' receiver has no temporary name");
@@ -394,9 +394,9 @@ impl EmitInvariant for Emitter {
         }
         for (i = 0; i < self->hoist.nhoist; i++)
             for (j = 0; j < self->into.ninto; j++)
-                if (strcmp((*self->env.arena->node(self->hoist.hoist_calls[i])).text3,
-                           (*self->env.arena->node(self->into.into_nodes[j])).text3) == 0)
-                    return self->fail_from(self->hoist.hoist_calls[i],
+                if (strcmp((*self->env.arena->node(self->hoist.hoist_calls.get(i))).text3,
+                           (*self->env.arena->node(self->into.into_nodes.get(j))).text3) == 0)
+                    return self->fail_from(self->hoist.hoist_calls.get(i),
                         "lowering invariant I4: two receivers share a temporary name");
         return 0;
     }

@@ -650,22 +650,18 @@ struct emit_EmitParseScratch {
     int * npend;
 };
 struct emit_EmitHoistScratch {
-    int * hoist_calls;
-    int hoistcap;
+    struct Vec_int hoist_calls;
     int nhoist;
-    int * stmt_hoists;
-    int stmt_hoist_cap;
+    struct Vec_int stmt_hoists;
     int nstmt_hoists;
-    char * reach;
-    int reachcap;
+    struct Vec_int reach;
     struct Vec_int shell_emit_state;
 };
 struct emit_EmitIntoScratch {
     int opt_nodes[8];
     int nopt;
     int opt_scan;
-    int * into_nodes;
-    int intocap;
+    struct Vec_int into_nodes;
     int ninto;
     int ntmp;
 };

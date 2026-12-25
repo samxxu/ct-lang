@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1847 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49119 emitted_after=194729 io_cap=4096
+     emitted_before=49119 emitted_after=194881 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1712,3 +1712,10 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `reach` → `Vec<int>`（该函数的 `calloc`/`free` 全去，source-audit H4 随之清零）。发射 C
   **194733 → 194729**（−4：两条局部数组的 realloc/calloc/free 行去掉，Vec 访问多出几行）；
   `Emitter.h.ct` 1847 不变。用户语料/seed 两轮不变，切片清单 76。
+
+- **SH-195 D2 切片⑦（emit `EmitWriters` 收尾）后的 live 校准**：`EmitHoistScratch` 的 `hoist_calls` /
+  `stmt_hoists` / `reach`、`EmitIntoScratch.into_nodes` 改 `Vec<int>`，两个局部 `chain` 改局部
+  `Vec<int>`；`EmitBuf` 整条记录改用两个文件级自由函数 `or_buf_add` / `or_buf_int` + 局部
+  `Vec<char>` 行装配（记录内的 per-record 缓冲无法在不毁 vtable 的前提下清零）；`MAX_HOISTS` /
+  `MAX_INTOS` 死镜像连同权威一起退休。发射 C **194729 → 194881**（+152）；`Emitter.h.ct`
+  **1847 → 1848**（注释 +1 行）。用户语料/seed 两轮不变，切片清单 76。

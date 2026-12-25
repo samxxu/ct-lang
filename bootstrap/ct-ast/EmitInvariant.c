@@ -921,30 +921,30 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_temp_check(void *self) {
     (void)(_self);
     fault = getenv("CT_EMIT_INVARIANT_FAULT");
     if (((fault && (strcmp(fault, "temp-missing") == 0)) && (_self->hoist.nhoist > 0)))     {
-        (*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])).text3 = ct_source_InternNs_intern("");
-        if ((!(*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])).text3))         {
+        (*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, 0))).text3 = ct_source_InternNs_intern("");
+        if ((!(*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, 0))).text3))         {
             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
         }
     }
     if (((fault && (strcmp(fault, "temp-dup") == 0)) && (_self->hoist.nhoist > 1)))     {
-        (*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[1])).text3 = ct_source_InternNs_intern((*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[0])).text3);
-        if ((!(*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[1])).text3))         {
+        (*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, 1))).text3 = ct_source_InternNs_intern((*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, 0))).text3);
+        if ((!(*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, 1))).text3))         {
             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
         }
     }
     for (i = 0; i < _self->hoist.nhoist; i++)     {
-        c = _self->hoist.hoist_calls[i];
+        c = ct_Vec_int_get(&_self->hoist.hoist_calls, i);
         if ((!(*ct_ast_Arena_node(_self->env.arena, c)).text3[0]))         {
             return _self->__emit_emitops_vptr->fail_from(_self, c, "lowering invariant I4: a hoisted receiver has no temporary name");
         }
         for (j = 0; j < i; j++)         {
-            if (strcmp((*ct_ast_Arena_node(_self->env.arena, c)).text3, (*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[j])).text3) == 0)             {
+            if (strcmp((*ct_ast_Arena_node(_self->env.arena, c)).text3, (*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, j))).text3) == 0)             {
                 return _self->__emit_emitops_vptr->fail_from(_self, c, "lowering invariant I4: two hoisted receivers share a temporary name");
             }
         }
     }
     for (i = 0; i < _self->into.ninto; i++)     {
-        c = _self->into.into_nodes[i];
+        c = ct_Vec_int_get(&_self->into.into_nodes, i);
         if ((!(*ct_ast_Arena_node(_self->env.arena, c)).text3[0]))         {
             return _self->__emit_emitops_vptr->fail_from(_self, c, "lowering invariant I4: an 'into' receiver has no temporary name");
         }
@@ -957,8 +957,8 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_temp_check(void *self) {
     }
     for (i = 0; i < _self->hoist.nhoist; i++)     {
         for (j = 0; j < _self->into.ninto; j++)         {
-            if (strcmp((*ct_ast_Arena_node(_self->env.arena, _self->hoist.hoist_calls[i])).text3, (*ct_ast_Arena_node(_self->env.arena, _self->into.into_nodes[j])).text3) == 0)             {
-                return _self->__emit_emitops_vptr->fail_from(_self, _self->hoist.hoist_calls[i], "lowering invariant I4: two receivers share a temporary name");
+            if (strcmp((*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, i))).text3, (*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->into.into_nodes, j))).text3) == 0)             {
+                return _self->__emit_emitops_vptr->fail_from(_self, ct_Vec_int_get(&_self->hoist.hoist_calls, i), "lowering invariant I4: two receivers share a temporary name");
             }
         }
     }

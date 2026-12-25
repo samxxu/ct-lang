@@ -24,12 +24,10 @@
 
 /* R5-2: the caps and kind tags the four writer units defined. */
 #define TEXT_LIMIT 65536
-#define MAX_HOISTS 4
 #define CAP_LIMIT 65536
 #define N_MATSEQ 73
 #define N_INTO 63
 #define N_INTO_SELF 64
-#define MAX_INTOS 4
 #define N_PP      2
 #define N_FUNC    3
 #define N_BLOCK   4
@@ -970,9 +968,10 @@ pub int (*g_body_hook)(const char *name, void *out, int ind, int ntmp,
 /* A growable text buffer for one generated initialiser (the conditional
    accessor of an or-pattern binding). */
 pub struct EmitBuf {
-    char *p;
+    /* S8b D2 (SH-195): core `Vec<char>`; `len` is the live byte count (the
+       terminator is the Vec's last row). */
+    Vec<char> p;
     int len;
-    int cap;
 } use EmitBufOps;
 
 
@@ -1311,6 +1310,52 @@ pub static int emit_find_group(const char *enc, int gi, const char **start,
         p = bar + 1;
     }
 }
+
+/* S8b D2 (SH-195): the or-pattern text row is a local `Vec<int>`; these two
+   free entries append bytes and a signed decimal spelling. They are file-scope
+   on purpose: a record-method form made an inline call inside a `match` bind
+   the wrong vtable slot. */
+pub static int or_buf_add(Vec<char> *b, const char *s, int n)
+{
+    int i;
+
+    if (n <= 0) return 0;
+    for (i = 0; i < n; i++)
+        if (b->push(s[i]) == 0) return -1;
+    return 0;
+}
+pub static int or_buf_signed(Vec<char> *b, int v)
+{
+    int start, n, lo, hi, neg;
+    char c;
+
+    start = b->len();
+    neg = v < 0;
+    if (neg && EmitWritersNs::or_buf_add(b, "-", 1) != 0) return -1;
+    if (v == 0 && EmitWritersNs::or_buf_add(b, "0", 1) != 0) return -1;
+    while (v != 0) {
+        const char *dig = "0123456789";
+        int d = v % 10;
+
+        if (d < 0) d = -d;
+        c = dig[d];
+        if (EmitWritersNs::or_buf_add(b, &c, 1) != 0) return -1;
+        v = v / 10;
+    }
+    /* the digits arrived least-significant first: reverse them in place,
+       keeping the leading '-' where it is */
+    n = b->len();
+    lo = start + (neg ? 1 : 0);
+    hi = n - 1;
+    while (lo < hi) {
+        c = b->get(lo);
+        b->set(lo, b->get(hi));
+        b->set(hi, c);
+        lo++;
+        hi--;
+    }
+    return 0;
+}
 }
 
 
@@ -1462,55 +1507,27 @@ impl EmitHoistOps for EmitHoist {
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
-        int cap;
-        int *grown;
-        if (need <= ct_host->hoist.hoistcap) return 0;
-        cap = ct_host->hoist.hoistcap > 0 ? ct_host->hoist.hoistcap : MAX_HOISTS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return ct_host->fail("out of memory");
-        grown = (int *)realloc(ct_host->hoist.hoist_calls, (size_t)cap * sizeof(*grown));
-        if (!grown) return ct_host->fail("out of memory");
-        memset(grown + ct_host->hoist.hoistcap, 0, (size_t)(cap - ct_host->hoist.hoistcap) * sizeof(*grown));
-        ct_host->hoist.hoist_calls = grown;
-        ct_host->hoist.hoistcap = cap;
+        if (need < 0 || need > CAP_LIMIT) return ct_host->fail("out of memory");
+        while (ct_host->hoist.hoist_calls.len() < need)
+            if (ct_host->hoist.hoist_calls.push(0) == 0) return ct_host->fail("out of memory");
         return 0;
     }
     int ensure_into_capacity(int need)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
-        int cap;
-        int *grown;
-        if (need <= ct_host->into.intocap) return 0;
-        cap = ct_host->into.intocap > 0 ? ct_host->into.intocap : MAX_INTOS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return ct_host->fail("out of memory");
-        grown = (int *)realloc(ct_host->into.into_nodes, (size_t)cap * sizeof(*grown));
-        if (!grown) return ct_host->fail("out of memory");
-        memset(grown + ct_host->into.intocap, 0, (size_t)(cap - ct_host->into.intocap) * sizeof(*grown));
-        ct_host->into.into_nodes = grown;
-        ct_host->into.intocap = cap;
+        if (need < 0 || need > CAP_LIMIT) return ct_host->fail("out of memory");
+        while (ct_host->into.into_nodes.len() < need)
+            if (ct_host->into.into_nodes.push(0) == 0) return ct_host->fail("out of memory");
         return 0;
     }
     int ensure_stmt_hoist_capacity(int need)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
-        int cap;
-        int *grown;
-        if (need <= ct_host->hoist.stmt_hoist_cap) return 0;
-        cap = ct_host->hoist.stmt_hoist_cap > 0 ? ct_host->hoist.stmt_hoist_cap : MAX_HOISTS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return ct_host->fail("out of memory");
-        grown = (int *)realloc(ct_host->hoist.stmt_hoists, (size_t)cap * sizeof(*grown));
-        if (!grown) return ct_host->fail("out of memory");
-        memset(grown + ct_host->hoist.stmt_hoist_cap, 0,
-               (size_t)(cap - ct_host->hoist.stmt_hoist_cap) * sizeof(*grown));
-        ct_host->hoist.stmt_hoists = grown;
-        ct_host->hoist.stmt_hoist_cap = cap;
+        if (need < 0 || need > CAP_LIMIT) return ct_host->fail("out of memory");
+        while (ct_host->hoist.stmt_hoists.len() < need)
+            if (ct_host->hoist.stmt_hoists.push(0) == 0) return ct_host->fail("out of memory");
         return 0;
     }
     int stmt_hoist_add(int n)
@@ -1519,7 +1536,7 @@ impl EmitHoistOps for EmitHoist {
         (void)ct_host;
         if (g_slices.hoist->ensure_stmt_hoist_capacity( ct_host->hoist.nstmt_hoists + 1) != 0)
             return -1;
-        ct_host->hoist.stmt_hoists[ct_host->hoist.nstmt_hoists] = n;
+        ct_host->hoist.stmt_hoists.set(ct_host->hoist.nstmt_hoists, n);
         ct_host->hoist.nstmt_hoists++;
         return 0;
     }
@@ -1717,7 +1734,12 @@ impl EmitHoistOps for EmitHoist {
     int hoist_receiver_now(int n, int ind)
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
-        int lvl, root, i, nc = 0, chaincap = 0, *chain = 0;
+        int lvl, root, i, hn, rc;
+        const char *hty;
+        Vec<int> chain;
+        Vec<int> nrow;
+        Vec<int> hrow;
+        rc = 0;
         if (n < 0) return 0;
         if ((*ct_host->env.arena->node(n)).kind != N_MCALL
             || (*ct_host->env.arena->node(n)).aux == 6) return 0;
@@ -1728,39 +1750,37 @@ impl EmitHoistOps for EmitHoist {
                                  || (*ct_host->env.arena->node(root)).kind == N_ARROW))
                 root = (*ct_host->env.arena->node(root)).a;
             if (!g_slices.hoist->hoist_receiver_root_ok( lvl, root)) break;
-            if (nc >= chaincap) {
-                int ncap = chaincap > 0 ? chaincap * 2 : MAX_HOISTS;
-                int *grown;
-                if (ncap > CAP_LIMIT) ncap = CAP_LIMIT;
-                if (nc >= ncap) {
-                    free(chain);
-                    return ct_host->fail_from(n, "out of memory");
-                }
-                grown = (int *)realloc(chain, (size_t)ncap * sizeof(*grown));
-                if (!grown) {
-                    free(chain);
-                    return ct_host->fail_from(n, "out of memory");
-                }
-                chain = grown;
-                chaincap = ncap;
+            if (chain.len() >= CAP_LIMIT) {
+                if (chain.len() > 0) chain.release();
+                return ct_host->fail_from(n, "out of memory");
             }
-            chain[nc] = root;
-            nc++;
+            if (chain.push(root) == 0) {
+                if (chain.len() > 0) chain.release();
+                return ct_host->fail_from(n, "out of memory");
+            }
             if ((*ct_host->env.arena->node(root)).kind != N_MCALL) break;
             lvl = root;
         }
-        for (i = nc - 1; i >= 0; i--) {
-            int hn = chain[i];
-            const char *hty = g_slices.hoist->hoist_receiver_ctype( hn);
+        /* S8b D2 (SH-195): the row ids are snapshotted out of the Vec first,
+           so the nested `emit_expr` call (which may mutate the host) reads a
+           private copy. Ct hoists a `for`-init declaration out of the loop, so
+           `hn` / `hty` are declared at function scope, not in the loop body. */
+        for (i = 0; i < chain.len(); i++) nrow.push(chain.get(i));
+        if (rc < 0) { if (chain.len() > 0) chain.release(); return rc; }
+        hrow = nrow;
+        rc = 0;
+        for (i = hrow.len() - 1; i >= 0; i--) {
+            hn = hrow.get(i);
+            hty = g_slices.hoist->hoist_receiver_ctype( hn);
             if (!hty) {
-                free(chain);
-                return ct_host->fail_from(hn, "cannot infer the type of a hoisted receiver");
+                rc = ct_host->fail_from(hn, "cannot infer the type of a hoisted receiver");
+                break;
             }
             (*ct_host->env.arena->node(hn)).text3 =
                 source::ct_internf("_ct_tmp%d", ct_host->into.ntmp);
             if (!(*ct_host->env.arena->node(hn)).text3) {
-                free(chain);
-                return ct_host->fail("out of memory");
+                rc = ct_host->fail("out of memory");
+                break;
             }
             ct_host->into.ntmp++;
             g_slices.expr->emit_indent( ind);
@@ -1769,14 +1789,15 @@ impl EmitHoistOps for EmitHoist {
             ct_host->fails.raw_call = hn;
             if (g_slices.expr->emit_expr( hn) != 0) {
                 ct_host->fails.raw_call = -1;
-                free(chain);
-                return -1;
+                rc = -1;
+                break;
             }
             ct_host->fails.raw_call = -1;
             fputs(";\n", ct_host->env.out);
         }
-        free(chain);
-        return 0;
+        if (hrow.len() > 0) hrow.release();
+        if (chain.len() > 0) chain.release();
+        return rc;
     }
     int hoist_stmt_scan(int n)
     {
@@ -1900,7 +1921,8 @@ impl EmitHoistOps for EmitHoist {
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
-            int root, lvl, i, nc, *chain = 0, chaincap = 0;
+            int root, lvl, i;
+            Vec<int> chain;
             (void)ct_host;
 
             if (n < 0) return 0;
@@ -1945,7 +1967,7 @@ impl EmitHoistOps for EmitHoist {
                 (*ct_host->env.arena->node(n)).text3 = source::ct_internf("_ct_recv%d", ct_host->into.ntmp);
                 if (!(*ct_host->env.arena->node(n)).text3) return ct_host->fail("out of memory");
                 ct_host->into.ntmp++;
-                ct_host->into.into_nodes[ct_host->into.ninto] = n;
+                ct_host->into.into_nodes.set(ct_host->into.ninto, n);
                 ct_host->into.ninto++;
                 return 0;
             }
@@ -1978,7 +2000,6 @@ impl EmitHoistOps for EmitHoist {
                    optional / `into` bookkeeping a recursive `hoist_scan` would
                    repeat is not redone; the recursion below sees `text3` set on
                    each named node and skips it. */
-                nc = 0;
                 lvl = n;
                 for (;;) {
                     root = (*ct_host->env.arena->node(lvl)).a;
@@ -1997,28 +2018,18 @@ impl EmitHoistOps for EmitHoist {
                              && strcmp((*ct_host->env.arena->node(root)).text4,
                                        "_ct_template_format") == 0))
                         break;
-                    if (nc >= chaincap) {
-                        int ncap = chaincap > 0 ? chaincap * 2 : MAX_HOISTS;
-                        int *grown;
-                        if (ncap > CAP_LIMIT) ncap = CAP_LIMIT;
-                        if (nc >= ncap) {
-                            free(chain);
-                            return ct_host->fail_from(n, "out of memory");
-                        }
-                        grown = (int *)realloc(chain, (size_t)ncap * sizeof(*grown));
-                        if (!grown) {
-                            free(chain);
-                            return ct_host->fail_from(n, "out of memory");
-                        }
-                        chain = grown;
-                        chaincap = ncap;
+                    if (chain.len() >= CAP_LIMIT) {
+                        if (chain.len() > 0) chain.release();
+                        return ct_host->fail_from(n, "out of memory");
                     }
-                    chain[nc] = root;
-                    nc++;
+                    if (chain.push(root) == 0) {
+                        if (chain.len() > 0) chain.release();
+                        return ct_host->fail_from(n, "out of memory");
+                    }
                     if ((*ct_host->env.arena->node(root)).kind != N_MCALL) break;
                     lvl = root;
                 }
-                if (nc > 0) {
+                if (chain.len() > 0) {
                     /* LANG-61: a nested receiver may be materialised only when
                        the call passes it by pointer (aux 8 / 10: the C writes
                        the receiver, never `&receiver`), the chain's pointer
@@ -2028,26 +2039,26 @@ impl EmitHoistOps for EmitHoist {
                        the existing refusal stays. */
                     if (top == 0
                         && (!seen || *seen != 0
-                            || !g_slices.hoist->hoist_chain_pointer_receiver( n, chain, nc))) {
-                        free(chain);
+                            || !g_slices.hoist->hoist_chain_pointer_receiver( n, chain.at(0), chain.len()))) {
+                        if (chain.len() > 0) chain.release();
                         return ct_host->fail_from(n, "a method call on a temporary is only allowed at the start of a statement or of an assignment");
                     }
-                    for (i = nc - 1; i >= 0; i--) {
+                    for (i = chain.len() - 1; i >= 0; i--) {
                         if (g_slices.hoist->ensure_hoist_capacity( ct_host->hoist.nhoist + 1) != 0) {
-                            free(chain);
+                            if (chain.len() > 0) chain.release();
                             return -1;
                         }
-                        (*ct_host->env.arena->node(chain[i])).text3 = source::ct_internf("_ct_tmp%d", ct_host->into.ntmp);
-                        if (!(*ct_host->env.arena->node(chain[i])).text3) {
+                        (*ct_host->env.arena->node(chain.get(i))).text3 = source::ct_internf("_ct_tmp%d", ct_host->into.ntmp);
+                        if (!(*ct_host->env.arena->node(chain.get(i))).text3) {
                             /* SH-141: this exit owns `chain` as well. */
-                            free(chain);
+                            if (chain.len() > 0) chain.release();
                             return ct_host->fail("out of memory");
                         }
                         ct_host->into.ntmp++;
-                        ct_host->hoist.hoist_calls[ct_host->hoist.nhoist] = chain[i];
+                        ct_host->hoist.hoist_calls.set(ct_host->hoist.nhoist, chain.get(i));
                         ct_host->hoist.nhoist++;
                     }
-                    free(chain);
+                    if (chain.len() > 0) chain.release();
                 }
             }
             {
@@ -2103,7 +2114,7 @@ impl EmitHoistOps for EmitHoist {
                post-order the scan recorded, so an inner temporary is declared
                before the action that reads it. */
             for (i = 0; i < ct_host->hoist.nstmt_hoists; i++) {
-                int sn = ct_host->hoist.stmt_hoists[i];
+                int sn = ct_host->hoist.stmt_hoists.get(i);
                 if ((*ct_host->env.arena->node(sn)).kind == N_BLOCK)
                     k = g_slices.argtemp->emit_format_stmts( sn, ind);
                 else
@@ -2111,7 +2122,7 @@ impl EmitHoistOps for EmitHoist {
                 if (k != 0) return -1;
             }
             for (i = 0; i < ct_host->hoist.nhoist; i++) {
-                int hn = ct_host->hoist.hoist_calls[i];
+                int hn = ct_host->hoist.hoist_calls.get(i);
                 /* SH-131 O2: a `.format()` receiver is emitted as ordinary
                    statements, not as `String tmp = ({ ... });`. */
                 if ((*ct_host->env.arena->node(hn)).kind == N_BLOCK) {
@@ -2120,13 +2131,13 @@ impl EmitHoistOps for EmitHoist {
                 }
                 /* an owning argument temporary already ran in the statement list */
                 if (((*ct_host->env.arena->node(hn)).sflags & 32) != 0) continue;
-                hty = g_slices.hoist->hoist_receiver_ctype( ct_host->hoist.hoist_calls[i]);
+                hty = g_slices.hoist->hoist_receiver_ctype( ct_host->hoist.hoist_calls.get(i));
                 if (!hty)
-                    return ct_host->fail_from(ct_host->hoist.hoist_calls[i], "cannot infer the type of a hoisted receiver");
+                    return ct_host->fail_from(ct_host->hoist.hoist_calls.get(i), "cannot infer the type of a hoisted receiver");
                 g_slices.expr->emit_indent( ind);
-                fprintf(ct_host->env.out, "%s %s = ", hty, (*ct_host->env.arena->node(ct_host->hoist.hoist_calls[i])).text3);
-                ct_host->fails.raw_call = ct_host->hoist.hoist_calls[i];
-                if (g_slices.expr->emit_expr( ct_host->hoist.hoist_calls[i]) != 0) {
+                fprintf(ct_host->env.out, "%s %s = ", hty, (*ct_host->env.arena->node(ct_host->hoist.hoist_calls.get(i))).text3);
+                ct_host->fails.raw_call = ct_host->hoist.hoist_calls.get(i);
+                if (g_slices.expr->emit_expr( ct_host->hoist.hoist_calls.get(i)) != 0) {
                     ct_host->fails.raw_call = -1;
                     return -1;
                 }
@@ -2139,7 +2150,7 @@ impl EmitHoistOps for EmitHoist {
                statements then splice in at the same indentation. */
             for (i = 0; i < ct_host->into.ninto; i++) {
                 int save;
-                k = ct_host->into.into_nodes[i];
+                k = ct_host->into.into_nodes.get(i);
                 cat = (*ct_host->env.arena->node(k)).aux;
                 g_slices.expr->emit_indent( ind);
                 if (cat == 2) {
@@ -7825,7 +7836,6 @@ impl EmitMatchOps for EmitMatch {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
         const char *path;
-        const char *enc;
         int raw;
 
         raw = (*ct_host->env.arena->node(bind)).b;
@@ -7844,11 +7854,16 @@ impl EmitMatchOps for EmitMatch {
             if (!(*ct_host->env.arena->node(raw)).text) return -1;
             return 0;
         }
-        enc = (*ct_host->env.arena->node(arm)).text4;
         {
-            struct EmitBuf b;
-            int nentry, i;
+            /* S8b D2 (SH-195): the conditional accessor is assembled in a local
+               `Vec<int>` row and decoded by copying each byte back to `char`
+               (`int` holds the 0..255 value, so the row is the same bytes).
+               The previous per-record `EmitBuf` could not be zeroed without
+               clearing its vtable pointer, which is why this is not a struct
+               field any more. */
+            int nentry, i, rc;
             const char *p;
+            Vec<char> row;
             int *gis;
             const char **paths;
             int *plens;
@@ -7876,8 +7891,8 @@ impl EmitMatchOps for EmitMatch {
             for (i = 0; i < nentry; i++) {
                 const char *colon;
                 const char *semi;
-                int gi;
                 const char *q;
+                int gi;
 
                 colon = strchr(p, ':');
                 if (!colon) {
@@ -7903,47 +7918,69 @@ impl EmitMatchOps for EmitMatch {
                                  - (colon + 1));
                 p = semi ? semi + 1 : colon + 1 + strlen(colon + 1);
             }
-            b.p = (char *)0;
-            b.len = 0;
-            b.cap = 0;
-            for (i = 0; i < nentry; i++) {
+            rc = 0;
+            for (i = 0; i < nentry && rc == 0; i++) {
                 const char *gs;
                 const char *ge;
-                if (b.eb_str( "(")
-                    || EmitWritersNs::emit_find_group(enc, gis[i], &gs, &ge) != 0
-                    || b.eb_rows( arm, gs, ge, k)
-                    || b.eb_str( " ? _ct_match") || b.eb_int( k)
-                    || b.eb_put( paths[i], plens[i])
-                    || b.eb_str( " : ")) {
-                    free(b.p);
-                    free(gis);
-                    free((void *)paths);
-                    free(plens);
-                    return ct_host->fail_from(bind, "malformed or-pattern binding");
+                const char *q;
+                int first;
+
+                rc = EmitWritersNs::or_buf_add(&row, "(", 1);
+                if (rc == 0
+                    && EmitWritersNs::emit_find_group(
+                           (*ct_host->env.arena->node(arm)).text4, gis[i], &gs, &ge) != 0)
+                    rc = -1;
+                if (rc == 0) {
+                    first = 1;
+                    q = gs;
+                    while (q < ge && rc == 0) {
+                        const char *eq2;
+                        const char *semi2;
+                        const char *t;
+
+                        eq2 = (const char *)0;
+                        semi2 = (const char *)0;
+                        for (t = q; t < ge; t++) {
+                            if (*t == '=' && !eq2) eq2 = t;
+                            if (*t == ';') { semi2 = t; break; }
+                        }
+                        if (!eq2 || !semi2 || eq2 > semi2) {
+                            rc = -1;
+                            break;
+                        }
+                        if (!first) rc = EmitWritersNs::or_buf_add(&row, " && ", 4);
+                        first = 0;
+                        if (rc == 0) rc = EmitWritersNs::or_buf_add(&row, "(_ct_match", 10);
+                        if (rc == 0) rc = EmitWritersNs::or_buf_signed(&row, k);
+                        if (rc == 0) rc = EmitWritersNs::or_buf_add(&row, q, (int)(eq2 - q));
+                        if (rc == 0) rc = EmitWritersNs::or_buf_add(&row, " == ", 4);
+                        if (rc == 0) rc = EmitWritersNs::or_buf_add(&row, eq2 + 1, (int)(semi2 - (eq2 + 1)));
+                        if (rc == 0) rc = EmitWritersNs::or_buf_add(&row, ")", 1);
+                        q = semi2 + 1;
+                    }
                 }
+                if (rc == 0) rc = EmitWritersNs::or_buf_add(&row, " ? _ct_match", 12);
+                if (rc == 0) rc = EmitWritersNs::or_buf_signed(&row, k);
+                if (rc == 0) rc = EmitWritersNs::or_buf_add(&row, paths[i], plens[i]);
+                if (rc == 0) rc = EmitWritersNs::or_buf_add(&row, " : ", 3);
             }
-            if (b.eb_str( "_ct_match") || b.eb_int( k)
-                || b.eb_put( paths[nentry - 1], plens[nentry - 1])) {
-                free(b.p);
-                free(gis);
-                free((void *)paths);
-                free(plens);
-                return -1;
+            if (rc == 0) rc = EmitWritersNs::or_buf_add(&row, "_ct_match", 9);
+            if (rc == 0) rc = EmitWritersNs::or_buf_signed(&row, k);
+            if (rc == 0) rc = EmitWritersNs::or_buf_add(&row, paths[nentry - 1], plens[nentry - 1]);
+            for (i = 0; i < nentry && rc == 0; i++)
+                rc = EmitWritersNs::or_buf_add(&row, ")", 1);
+            if (rc == 0) {
+                /* `intern_len` copies the bytes, so the row is handed over
+                   without a second allocation. */
+                (*ct_host->env.arena->node(raw)).text =
+                    source::InternNs::intern_len(row.len() > 0 ? row.at(0) : "", row.len());
+                if (!(*ct_host->env.arena->node(raw)).text) rc = -1;
             }
-            for (i = 0; i < nentry; i++)
-                if (b.eb_str( ")")) {
-                    free(b.p);
-                    free(gis);
-                    free((void *)paths);
-                    free(plens);
-                    return -1;
-                }
             free(gis);
             free((void *)paths);
             free(plens);
-            (*ct_host->env.arena->node(raw)).text = source::InternNs::intern(b.p ? b.p : "");
-            free(b.p);
-            if (!(*ct_host->env.arena->node(raw)).text) return -1;
+            if (row.len() > 0) row.release();
+            if (rc != 0) return ct_host->fail_from(bind, "malformed or-pattern binding");
         }
         return 0;
     }
@@ -8460,7 +8497,6 @@ impl EmitRecipeOps for EmitRecipe {
     {
         struct Emitter *e = (struct Emitter *)self->e;
         (void)e;
-        char *reach;
         int u, d, k, changed;
         if (e->view.cur_unit < 0) return 1;
         if ((*e->maps.maps)[i].unit == e->view.cur_unit) return 1;
@@ -8469,25 +8505,24 @@ impl EmitRecipeOps for EmitRecipe {
            visibility is provenance, not reachability. */
         if ((*e->maps.maps)[i].is_builtin) return 1;
         if (g_slices.node->ensure_reach( *e->view.nunits) != 0) return e->fail("out of memory");
-        reach = e->hoist.reach;
-        for (u = 0; u < *e->view.nunits; u++) reach[u] = 0;
-        reach[e->view.cur_unit] = 1;
+        for (u = 0; u < *e->view.nunits; u++) e->hoist.reach.set(u, 0);
+        e->hoist.reach.set(e->view.cur_unit, 1);
         changed = 1;
         while (changed) {
             changed = 0;
             for (d = 0; d < (*e->view.nunits); d++) {
-                if (!reach[d]) continue;
+                if (e->hoist.reach.get(d) == 0) continue;
                 for (k = 0; k < e->view.units[d].ndep; k++) {
                     int dep = e->view.units[d].depu[k];
-                    if (dep >= 0 && dep < *e->view.nunits && !reach[dep]) {
-                        reach[dep] = 1;
+                    if (dep >= 0 && dep < *e->view.nunits && e->hoist.reach.get(dep) == 0) {
+                        e->hoist.reach.set(dep, 1);
                         changed = 1;
                     }
                 }
             }
         }
         return (*e->maps.maps)[i].unit >= 0 && (*e->maps.maps)[i].unit < *e->view.nunits
-               && reach[(*e->maps.maps)[i].unit];
+               && e->hoist.reach.get((*e->maps.maps)[i].unit) != 0;
     }
 }
 
@@ -8735,18 +8770,9 @@ impl EmitNodeOps for EmitNode {
     {
         struct Emitter *ct_host = (struct Emitter *)self->e;
         (void)ct_host;
-        int cap;
-        char *grown;
-        if (need <= ct_host->hoist.reachcap) return 0;
-        cap = ct_host->hoist.reachcap > 0 ? ct_host->hoist.reachcap : 64;
-        while (cap < need && cap < 65536) cap *= 2;
-        if (cap > 65536) cap = 65536;
-        if (need > cap) return -1;
-        grown = (char *)realloc(ct_host->hoist.reach, (size_t)cap);
-        if (!grown) return -1;
-        memset(grown + ct_host->hoist.reachcap, 0, (size_t)(cap - ct_host->hoist.reachcap));
-        ct_host->hoist.reach = grown;
-        ct_host->hoist.reachcap = cap;
+        if (need < 0 || need > 65536) return -1;
+        while (ct_host->hoist.reach.len() < need)
+            if (ct_host->hoist.reach.push(0) == 0) return -1;
         return 0;
     }
     int fail_unknown_statement(int nk)
@@ -8974,22 +9000,16 @@ impl EmitBufOps for EmitBuf {
     }
     int eb_put(const char *s, int n)
     {
-        int need, ncap;
-        char *grown;
+        int i;
 
         if (n <= 0) return 0;
-        need = self->len + n + 1;
-        if (need > self->cap) {
-            ncap = self->cap > 0 ? self->cap : 128;
-            while (ncap < need) ncap *= 2;
-            grown = (char *)realloc(self->p, (size_t)ncap);
-            if (!grown) return -1;
-            self->p = grown;
-            self->cap = ncap;
-        }
-        memcpy(self->p + self->len, s, (size_t)n);
+        /* S8b D2 (SH-195): the buffer is core `Vec<char>`; the row copy is a
+           `push` loop, so the old `realloc` growth and `cap` bookkeeping are
+           gone. `len` stays the count every reader measures. */
+        for (i = 0; i < n; i++)
+            if (self->p.push(s[i]) == 0) return -1;
+        if (self->p.push(0) == 0) return -1;
         self->len += n;
-        self->p[self->len] = 0;
         return 0;
     }
     int eb_row(int arm, const char *p, const char *end, int k)

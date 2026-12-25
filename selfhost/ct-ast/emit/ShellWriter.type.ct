@@ -653,7 +653,6 @@ impl ShellWriterOps for ShellWriter {
 
 impl ShellHeaderOps for ShellWriter {
     int header_inst_available( int u, int ii)     {
-        char *reach;
         int n, tn, tmpl, owner, bi, d, k, changed;
         struct StructInst *ins;
         struct StructTmpl *tps;
@@ -672,30 +671,29 @@ impl ShellHeaderOps for ShellWriter {
         for (bi = 0; bi < self->ctx->host->view.nbuiltin; bi++)
             if (self->ctx->host->view.builtins[bi] == owner) return 1;
         if (self->ctx->host->ensure_reach( *self->ctx->host->view.nunits) != 0) return -1;
-        reach = self->ctx->host->hoist.reach;
-        for (d = 0; d < *self->ctx->host->view.nunits; d++) reach[d] = 0;
-        reach[u] = 1;
+        for (d = 0; d < *self->ctx->host->view.nunits; d++) self->ctx->host->hoist.reach.set(d, 0);
+        self->ctx->host->hoist.reach.set(u, 1);
         changed = 1;
         while (changed) {
             changed = 0;
             for (d = 0; d < (*self->ctx->host->view.nunits); d++) {
-                if (!reach[d]) continue;
+                if (self->ctx->host->hoist.reach.get(d) == 0) continue;
                 for (k = 0; k < self->ctx->host->view.units[d].ndep; k++) {
                     int dep = self->ctx->host->view.units[d].depu[k];
-                    if (dep >= 0 && dep < *self->ctx->host->view.nunits && !reach[dep]) {
-                        reach[dep] = 1;
+                    if (dep >= 0 && dep < *self->ctx->host->view.nunits
+                        && self->ctx->host->hoist.reach.get(dep) == 0) {
+                        self->ctx->host->hoist.reach.set(dep, 1);
                         changed = 1;
                     }
                 }
             }
         }
-        return reach[owner];
+        return self->ctx->host->hoist.reach.get(owner);
     }
 
     /* 1 when `o` is this unit or reachable through its header include closure. */
 
     int header_unit_reachable( int u, int o)     {
-        char *reach;
         int d, k, changed, bi;
 
         if (u < 0 || o < 0) return 0;
@@ -703,24 +701,24 @@ impl ShellHeaderOps for ShellWriter {
         for (bi = 0; bi < self->ctx->host->view.nbuiltin; bi++)
             if (self->ctx->host->view.builtins[bi] == o) return 1;
         if (self->ctx->host->ensure_reach( *self->ctx->host->view.nunits) != 0) return 0;
-        reach = self->ctx->host->hoist.reach;
-        for (d = 0; d < *self->ctx->host->view.nunits; d++) reach[d] = 0;
-        reach[u] = 1;
+        for (d = 0; d < *self->ctx->host->view.nunits; d++) self->ctx->host->hoist.reach.set(d, 0);
+        self->ctx->host->hoist.reach.set(u, 1);
         changed = 1;
         while (changed) {
             changed = 0;
             for (d = 0; d < (*self->ctx->host->view.nunits); d++) {
-                if (!reach[d]) continue;
+                if (self->ctx->host->hoist.reach.get(d) == 0) continue;
                 for (k = 0; k < self->ctx->host->view.units[d].ndep; k++) {
                     int dep = self->ctx->host->view.units[d].depu[k];
-                    if (dep >= 0 && dep < *self->ctx->host->view.nunits && !reach[dep]) {
-                        reach[dep] = 1;
+                    if (dep >= 0 && dep < *self->ctx->host->view.nunits
+                        && self->ctx->host->hoist.reach.get(dep) == 0) {
+                        self->ctx->host->hoist.reach.set(dep, 1);
                         changed = 1;
                     }
                 }
             }
         }
-        return reach[o];
+        return self->ctx->host->hoist.reach.get(o);
     }
 
     /* LANG-51 / D-037: 1 when `type` names an opaque exported type by value.

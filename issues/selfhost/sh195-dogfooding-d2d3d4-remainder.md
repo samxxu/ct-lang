@@ -971,3 +971,51 @@
 - 范围：`emit/EmitWriters.h.ct` 的 `EmitHoistScratch.hoist_calls` / `stmt_hoists`、`EmitIntoScratch.into_nodes`
   → `Vec<int>`；`hoist.reach` 文本缓冲 → `Vec<char>`；`hoist_receiver_now` / `hoist_scan_seen` 的局部
   `chain` → 局部 `Vec<int>`；最后一处 `self->p` → `Vec<char>`；判据：**emit 域 clean `realloc(` = 0**。
+
+### D2 切片⑦·emit `EmitWriters` 收尾（绿证）
+
+- 改动：`emit/EmitterCore.type.ct`：`EmitHoistScratch.hoist_calls` / `stmt_hoists` / `reach`、
+  `EmitIntoScratch.into_nodes` → `Vec<int>`（`*cap` 全去，`n*` 计数保留）；`emit/EmitWriters.h.ct`：
+  三条 `ensure_*_capacity` 改 `push(0)` 循环，`hoist_receiver_now` / `hoist_scan_seen` 的局部
+  `chain` 改局部 `Vec<int>`（`push`/`get`/`len`/`release`），`EmitBuf.p` 改 `Vec<char>`
+  （`eb_put` 改 `push` 循环），`reach` 三处读改 `get`/`set`；
+  `emit/DeclWriter.type.ct` / `ShellWriter.type.ct` 三处 reach 环改 `get`/`set`；
+  `emit/EmitInvariant.type.ct` 的 `hoist_calls[i]` / `into_nodes[j]` 读数改 `get(i)`。
+- 死镜像：`MAX_HOISTS` / `MAX_INTOS`（唯一使用者是旧 init 容量）从 `EmitWriters` 与权威
+  `symbols/Limits.type.ct` 删除 → `limits_sync` **49 caps / 111 mirrors / 0 drift**。
+- 语言面踩坑（记入卡）：Ct 的 `for` 初始化声明**出循环作用域仍可见**（`int hn = …` 写在循环体内
+  却被判为函数作用域，循环外再用同类型 `hn` 报「borrowed view invalidated」）——本片把读取变量
+  提到函数作用域规避；另 `Vec` 的 `get` 在嵌套调用之后再被借用读取会触发同一诊断，故先快照到
+  第二个 `Vec` 再读。
+- `sh test/gates/d2_emitw_realloc.sh` → `d2_emitw_realloc: OK (emit realloc=0)`
+- `tools/gates/libc-ratchet-baseline.tsv` 收紧：realloc 81 → **74**、free 516 → 500、memcpy 87 → 86
+- seed 重签（128 .c + 130 .h，274725 行，11356 KB）；`check-seed` 两轮逐字节（EXIT=0）
+- `sh test/ast/p88_metrics.sh <ct>` → **9 passed, 0 failed**（`emitted_after` 194729 → **194758**，+29；
+  `Emitter.h.ct` 1847 → 1848；`docs/history/p88_metrics.md` 已校准）
+- `dogfood_metrics --check` OK；`type_cap_report --check` OK；`lang73-census` 重写；`source_audit_gate`
+  571 H / 0 over baseline
+- `bash selfhost/check-all.sh` → 首轮红（`306_adt_or_pattern` 生成 C 不警告自由；`p85/spike`、
+  `p85/m0`、`p88/emit` 的语料哈希随动），根因见下条；修后见「切片⑦ 复核修正」。
+- 剩余 D2：**74 处**（31 文件）；**emit 域已归零**（`realloc` 0）
+
+### 切片⑦ 复核修正（check-all 抓出的真实回归）
+
+首版把 `EmitBuf`（or-pattern 条件访问器的缓冲）改 `Vec<char>` 后，`306_adt_or_pattern` 生成的
+`int r = (;` 是坏 C。定位过程（记录在案，避免重犯）：
+
+1. 局部记录 `struct EmitBuf b;` 的 `Vec` 字段**不由声明清零**，而 record-drop（`use` trait 的
+   vtable）会被编译器**隐式释放**，释放的是未初始化句柄 → 段错误；
+2. 用 `memset` 清零会**连 vtable 指针一起清掉** → 通过 `b` 的 vtable 调用变成空指针；
+3. 把装配改用自由函数 `or_buf_*` 后首版仍坏，因为 Ct 的 `for` 初始化声明**逃出循环作用域**
+   （循环体里 `int hn = …` 在循环外仍可见/冲突），以及同类型变量重名触发「borrowed view
+   invalidated」误报；
+4. 最终形态：**文件级自由函数** `or_buf_add(Vec<char>*, …)` + `or_buf_signed(Vec<char>*, int)`
+   （十进制由 `Vec` 逐位追加后就地反转，不用 `snprintf`、不用定长 `char[]`）装配到一个**局部
+   `Vec<char>` 行**，最后 `InternNs::intern_len` 落文本；`EmitBuf` 结构体与 `EmitBufOps`
+   trait 整体退役。
+5. 结果：`306_adt_or_pattern` 生成的 C 恢复为
+   `((_ct_match0.tag == 0) ? … : (_ct_match0.tag == 1) ? … : …)`；`check-seed` 两轮逐字节；
+   `d2_emitw_realloc` emit=0；`libc-ratchet` realloc 74 / free 491 / void\* 472；
+   `dogfood_metrics` OK（`fixed_buf`/`array_field` 回落到基线）；
+   `source_audit_gate` 0 over baseline；`p88` 9/0（emitted 194881）。
+6. **`bash selfhost/check-all.sh` → OK（17 hard gates green）**（修正后全量复跑）。

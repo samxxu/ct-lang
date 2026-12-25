@@ -236,14 +236,14 @@ pub struct EmitParseScratch {
 
 /* R5-2/hoist: one field group of the emitter state. */
 pub struct EmitHoistScratch {
-    int *hoist_calls;
-    int hoistcap;
+    /* S8b D2 (SH-195): the hoisted-call / per-statement / reach rows are core
+       `Vec<int>` (the reach row is 0/1 per unit, so `int` carries it); the old
+       pointer + cap pairs and their `realloc` growth are gone. */
+    Vec<int> hoist_calls;
     int nhoist;
-    int *stmt_hoists;
-    int stmt_hoist_cap;
+    Vec<int> stmt_hoists;
     int nstmt_hoists;
-    char *reach;
-    int reachcap;
+    Vec<int> reach;
     /* S8b D2 (SH-195): core `Vec<int>`; the `int *` + cap pair is gone. */
     Vec<int> shell_emit_state;
 }
@@ -253,8 +253,8 @@ pub struct EmitIntoScratch {
     int opt_nodes[8];
     int nopt;
     int opt_scan;
-    int *into_nodes;
-    int intocap;
+    /* S8b D2 (SH-195): core `Vec<int>`. */
+    Vec<int> into_nodes;
     int ninto;
     int ntmp;
 }

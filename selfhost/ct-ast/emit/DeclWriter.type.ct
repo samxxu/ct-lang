@@ -2007,7 +2007,6 @@ impl DeclInstOps for DeclWriter {
 
     int inst_visible_in_unit(int ii)
     {
-        char *reach;
         int n, tn, tmpl, d, k, changed, owner, bi;
         struct StructInst *ins;
         struct StructTmpl *tps;
@@ -2034,24 +2033,24 @@ impl DeclInstOps for DeclWriter {
         for (bi = 0; bi < self->ctx->host->view.nbuiltin; bi++)
             if (self->ctx->host->view.builtins[bi] == owner) return 1;
         if (self->ctx->host->ensure_reach( *self->ctx->host->view.nunits) != 0) return self->dfail("out of memory");
-        reach = self->ctx->host->hoist.reach;
-        for (d = 0; d < *self->ctx->host->view.nunits; d++) reach[d] = 0;
-        reach[self->ctx->host->view.cur_unit] = 1;
+        for (d = 0; d < *self->ctx->host->view.nunits; d++) self->ctx->host->hoist.reach.set(d, 0);
+        self->ctx->host->hoist.reach.set(self->ctx->host->view.cur_unit, 1);
         changed = 1;
         while (changed) {
             changed = 0;
             for (d = 0; d < (*self->ctx->host->view.nunits); d++) {
-                if (!reach[d]) continue;
+                if (self->ctx->host->hoist.reach.get(d) == 0) continue;
                 for (k = 0; k < self->ctx->host->view.units[d].ndep; k++) {
                     int dep = self->ctx->host->view.units[d].depu[k];
-                    if (dep >= 0 && dep < *self->ctx->host->view.nunits && !reach[dep]) {
-                        reach[dep] = 1;
+                    if (dep >= 0 && dep < *self->ctx->host->view.nunits
+                        && self->ctx->host->hoist.reach.get(dep) == 0) {
+                        self->ctx->host->hoist.reach.set(dep, 1);
                         changed = 1;
                     }
                 }
             }
         }
-        return reach[owner];
+        return self->ctx->host->hoist.reach.get(owner);
     }
 
     /* Pre-emit every instance shell the ADT's payload names by value. */

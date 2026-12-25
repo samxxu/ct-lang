@@ -935,7 +935,8 @@ static int *g_slice_used;
    a function-pointer declarator (`... (*)(...)`) cannot be spliced that way;
    those hop shapes stay refused instead of emitting bad C. */
 /* S1a-0 C1: the per-statement hoist and `into` lists are heap blocks that
-   double from MAX_HOISTS/MAX_INTOS; the new slots are zeroed. */
+   are core `Vec<int>` (SH-195 D2); the retired `MAX_HOISTS` / `MAX_INTOS`
+   starting caps are gone with the `realloc` growth. */
 
 impl Emitter {
 void emit_sync_alloc(){

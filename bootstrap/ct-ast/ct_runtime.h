@@ -586,15 +586,21 @@ void ct_Vec_char_p_clear(void *self);
 
 int ct_Vec_char_p_release(void *self);
 
-char * ct_Vec_char_at(void *self, int i);
+int ct_Vec_char_len(void *self);
+char ct_Vec_char_get(void *self, int i);
 
+char * ct_Vec_char_at(void *self, int i);
+void ct_Vec_char_set(void *self, int i, char v);
 int ct_Vec_char_push(void *self, char v);
 
 void ct_Vec_char_clear(void *self);
 
+int ct_Vec_char_release(void *self);
+
 int ct_Vec_int_len(void *self);
 int ct_Vec_int_get(void *self, int i);
 
+int * ct_Vec_int_at(void *self, int i);
 void ct_Vec_int_set(void *self, int i, int v);
 int ct_Vec_int_push(void *self, int v);
 int ct_Vec_int_pop(void *self);
