@@ -1019,3 +1019,13 @@
    `dogfood_metrics` OK（`fixed_buf`/`array_field` 回落到基线）；
    `source_audit_gate` 0 over baseline；`p88` 9/0（emitted 194881）。
 6. **`bash selfhost/check-all.sh` → OK（17 hard gates green）**（修正后全量复跑）。
+
+### D2 切片⑧·`symbols/Symbols` 单点 grower（红证，按 `symrows-private-helper` 裁决）
+
+- 裁决（`battle/symrows-private-helper`，2026-12-25）：D2 在 `Symbols` 采**单点 grower**（`symbols` 域
+  `realloc` 17 → 3），**不做**类型化 push；同时登记 LANG 债「companion 方法可单元私有 / helper 可收
+  `self`」——**不得**把 17→3 写成「已容器化」。
+- 红证（T-7）：`baseline: 5510c98f9`，夹具 `test/gates/d2_symbols_realloc.sh`
+  - 命令：`sh test/gates/d2_symbols_realloc.sh`
+  - 原始输出：`FAIL d2_symbols_realloc: symbols realloc=17 (expected <= 3)`
+  - 退出码：1
