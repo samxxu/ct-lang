@@ -131,6 +131,7 @@ struct lex_Lexer;
 struct Vec_char;
 struct program_Call;
 struct program_MapBind;
+struct Vec_int;
 struct program_MapTable;
 struct program_Unit;
 struct source_Span;
@@ -182,7 +183,6 @@ struct grammar_ChkHost;
 struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
-struct Vec_int;
 struct grammar_PrecedenceChain;
 struct grammar_Expr;
 struct grammar_ExprStaticTypeHost;
@@ -1605,12 +1605,12 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_m
                 if (((ann == 2) || (ann == 3)))                 {
                     const char * pbuf;
                     pbuf = ct_source_ct_scratch_fmt("%s *", pt);
-                    if (ct_emit_Emitter_emit_type_name(_self->ctx->host, pbuf, b->params[k]) != 0)                     {
+                    if (ct_emit_Emitter_emit_type_name(_self->ctx->host, pbuf, ct_Vec_char_p_get(&b->params, k)) != 0)                     {
                         return (-1);
                     }
                 }
                 else                 {
-                    if (ct_emit_Emitter_emit_type_name(_self->ctx->host, pt, b->params[k]) != 0)                     {
+                    if (ct_emit_Emitter_emit_type_name(_self->ctx->host, pt, ct_Vec_char_p_get(&b->params, k)) != 0)                     {
                         return (-1);
                     }
                 }

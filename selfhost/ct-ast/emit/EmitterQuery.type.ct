@@ -125,7 +125,7 @@ impl EmitQueryNs {
     {
     int i;
     for (i = 0; i < b->nparams; i++)
-        if (strcmp(b->params[i], name) == 0) return i;
+        if (strcmp(b->params.get(i), name) == 0) return i;
     return -1;
 }
 }

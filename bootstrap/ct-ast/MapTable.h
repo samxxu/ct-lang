@@ -85,6 +85,7 @@ struct lex_Lexer;
 struct Vec_char;
 struct program_Call;
 struct program_MapBind;
+struct Vec_int;
 struct program_MapTable;
 struct program_Unit;
 struct source_Span;
@@ -136,7 +137,6 @@ struct grammar_ChkHost;
 struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
-struct Vec_int;
 struct grammar_PrecedenceChain;
 struct grammar_Expr;
 struct grammar_ExprStaticTypeHost;
@@ -559,8 +559,7 @@ struct program_Call {
 };
 struct program_MapBind {
     const char * method;
-    const char * * params;
-    int pcap;
+    struct Vec_char_p params;
     int nparams;
     int ti;
     int mi;
@@ -568,8 +567,8 @@ struct program_MapBind {
     const char * wrapper;
     int direct;
     int recv;
-    int * uses;
-    int * sizeofs;
+    struct Vec_int uses;
+    struct Vec_int sizeofs;
     int variadic;
     int shadowed;
     int line;

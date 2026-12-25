@@ -92,6 +92,7 @@ struct lex_Lexer;
 struct Vec_char;
 struct program_Call;
 struct program_MapBind;
+struct Vec_int;
 struct program_MapTable;
 struct program_Unit;
 struct source_Span;
@@ -143,7 +144,6 @@ struct grammar_ChkHost;
 struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
-struct Vec_int;
 struct grammar_PrecedenceChain;
 struct grammar_Expr;
 struct grammar_ExprStaticTypeHost;
@@ -669,7 +669,7 @@ const char * ct_emit_EmitQueryNs_missing_field_text(struct ast_Arena * arena, in
 int ct_emit_EmitQueryNs_param_index(struct program_MapBind * b, const char * name) {
     int i;
     for (i = 0; i < b->nparams; i++)     {
-        if (strcmp(b->params[i], name) == 0)         {
+        if (strcmp(ct_Vec_char_p_get(&b->params, i), name) == 0)         {
             return i;
         }
     }

@@ -9,7 +9,7 @@
  * the parser hands it the unit index and reaches it through `mapbuild_get`.
  *
  * Macros do not cross a unit boundary, so the caps, token kinds and node kind
- * used here are declared here; MAX_TEXT 160, MAX_PARAMS 16 and MAX_METHODS 64
+ * used here are declared here; MAX_TEXT 160 and MAX_METHODS 64
  * are the values `frontend/sym/Symbols.h.ct` lists. S1a-0 C1: the map table,
  * each map's binding block and each binding's parameter arrays are heap blocks
  * that grow by doubling, so the 16/64 above are initial capacities only.
@@ -33,7 +33,6 @@ import source::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define TEXT_LIMIT 65536
-#define MAX_PARAMS 16
 #define CAP_LIMIT 65536
 #define MAX_METHODS 64
 #define MAX_MAPS   64
@@ -160,7 +159,7 @@ impl MapBuildNs {
     {
         int i;
         for (i = 0; i < b->nparams; i++)
-            if (strcmp(b->params[i], name) == 0) return i;
+            if (strcmp(b->params.get(i), name) == 0) return i;
         return -1;
     }
 }
@@ -298,7 +297,7 @@ impl MapBuildOps for MapBuild {
                 ok = 0;
                 if (strcmp(root, inst) == 0) ok = 1;
                 for (k = 0; !ok && k < bb->nparams; k++)
-                    if (strcmp(root, bb->params[k]) == 0) ok = 1;
+                    if (strcmp(root, bb->params.get(k)) == 0) ok = 1;
                     struct ParseCtx *w11_ctx_309 = self->sym->ctx();
                 if (!ok && w11_ctx_309->find_var(root) >= 0) ok = 1;
                 /* CT has no preprocessor: an ALL_CAPS name is a macro constant
@@ -428,7 +427,6 @@ impl MapBuildParseOps for MapBuild {
         const char *src;
         const char *dst;
         const char *param;
-        char *callbuf;
         struct MapTable *m;
         struct MapBind *b;
         int i, k;
@@ -495,7 +493,7 @@ impl MapBuildParseOps for MapBuild {
         if (self->ensure_params(b, 1) != 0) return -1;
         b->method = source::InternNs::intern("from");
         if (!b->method) return self->sup->ps_fail( "out of memory");
-        b->params[0] = param;
+        b->params.set(0, (char *)param);
         b->nparams = 1;
         b->ti = -1;
         b->mi = -1;
@@ -508,15 +506,14 @@ impl MapBuildParseOps for MapBuild {
         b->line = srcpos.line;
         /* capture the recipe verbatim, exactly like the static `map trait`
            path: it is validated as one call, then expanded at the use site */
-        callbuf = self->capture(&i);
-        if (!callbuf) return self->sup->ps_fail( "unterminated map binding recipe");
+        b->call = self->capture(&i);
+        if (!b->call) return self->sup->ps_fail( "unterminated map binding recipe");
         self->stream.set_pos(i);
         self->sup->ps_lex_next();
         if (self->sup->ps_expect( ";") != 0) return -1;
         if (self->sup->ps_expect( "}") != 0) return -1;
-        b->call = callbuf;
         if (self->check_static_call(m, b) != 0) return -1;
-        b->call = source::InternNs::intern(callbuf);
+        b->call = source::InternNs::intern(b->call);
         if (!b->call) return self->sup->ps_fail( "out of memory");
         for (k = 0; k < *self->nmaps; k++) {
             if (!(*self->maps)[k].is_binding) continue;
@@ -683,9 +680,9 @@ impl MapBuildParseOps for MapBuild {
                     }
                     if (self->stream.peek() != T_ID) return self->sup->ps_fail( "expected a parameter name");
                     if (self->ensure_params(b, np + 1) != 0) return -1;
-                    b->params[np] = source::InternNs::intern_len(
-                        self->stream.text_ptr(), self->stream.text_len());
-                    if (!b->params[np]) return self->sup->ps_fail( "out of memory");
+                    b->params.set(np, (char *)source::InternNs::intern_len(
+                        self->stream.text_ptr(), self->stream.text_len()));
+                    if (!b->params.get(np)) return self->sup->ps_fail( "out of memory");
                     np++;
                     self->sup->ps_lex_next();
                     if (self->stream.peek() == T_PUNCT && self->stream.tok_is(",")) {
@@ -818,28 +815,12 @@ impl MapBuildParseOps for MapBuild {
 }
     int ensure_params(struct MapBind *b, int need)
 {
-    int cap, i;
-    const char **params;
-    int *uses;
-    int *sizes;
-    if (need <= b->pcap) return 0;
-    cap = b->pcap > 0 ? b->pcap : MAX_PARAMS;
-    while (cap < need && cap < CAP_LIMIT) cap *= 2;
-    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return self->sup->ps_fail( "out of memory");
-    params = (const char **)realloc((void *)b->params, (size_t)cap * sizeof(*params));
-    if (!params) return self->sup->ps_fail( "out of memory");
-    for (i = b->pcap; i < cap; i++) params[i] = "";
-    uses = (int *)realloc(b->uses, (size_t)cap * sizeof(*uses));
-    if (!uses) return self->sup->ps_fail( "out of memory");
-    memset(uses + b->pcap, 0, (size_t)(cap - b->pcap) * sizeof(*uses));
-    sizes = (int *)realloc(b->sizeofs, (size_t)cap * sizeof(*sizes));
-    if (!sizes) return self->sup->ps_fail( "out of memory");
-    memset(sizes + b->pcap, 0, (size_t)(cap - b->pcap) * sizeof(*sizes));
-    b->params = params;
-    b->uses = uses;
-    b->sizeofs = sizes;
-    b->pcap = cap;
+    if (need > CAP_LIMIT) return self->sup->ps_fail( "out of memory");
+    while (b->params.len() < need) {
+        if (b->params.push((char *)"") == 0) return self->sup->ps_fail( "out of memory");
+        if (b->uses.push(0) == 0) return self->sup->ps_fail( "out of memory");
+        if (b->sizeofs.push(0) == 0) return self->sup->ps_fail( "out of memory");
+    }
     return 0;
 }
     int check_static_call(struct MapTable *m, struct MapBind *b)
@@ -889,8 +870,8 @@ impl MapBuildParseOps for MapBuild {
     if (*p) return self->sup->ps_fail( "a map recipe must be a single call");
 
     for (i = 0; i < b->nparams; i++) {
-        b->uses[i] = 0;
-        b->sizeofs[i] = 0;
+        b->uses.set(i, 0);
+        b->sizeofs.set(i, 0);
     }
     prevbuf[0] = 0;
     prevbuf[1] = 0;
@@ -954,7 +935,7 @@ impl MapBuildParseOps for MapBuild {
                         return self->sup->ps_fail( source::ct_scratch_fmt(
                             "map recipe modifies binding parameter '%s'", tok));
                     }
-                    b->sizeofs[i]++;
+                    b->sizeofs.set(i, b->sizeofs.get(i) + 1);
                 } else {
                     const char *q = p;
                     while (*q == ' ' || *q == '\t') q++;
@@ -969,7 +950,7 @@ impl MapBuildParseOps for MapBuild {
                         return self->sup->ps_fail( source::ct_scratch_fmt(
                             "map recipe modifies binding parameter '%s'", tok));
                     }
-                    b->uses[i]++;
+                    b->uses.set(i, b->uses.get(i) + 1);
                 }
             } else if (strcmp(tok, "sizeof") == 0 || MapBuildNs::mapb_type_word(tok)) {
                 /* context words: the next token decides how it reads. A

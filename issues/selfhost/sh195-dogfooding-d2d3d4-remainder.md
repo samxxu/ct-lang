@@ -1269,3 +1269,21 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   128 `.c` + 130 `.h` / 275662 行，`check-seed` 两轮逐字节通过。
 - 未关闭 D2：余 **45**（4 簇 11 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片⑳·MapBind `params`/`uses`/`sizeofs` → `Vec`（2026-12-26，battle A 第七切片）
+
+- 红证（T-7）：`baseline: 98cdf2481`，`test/gates/d2_grammar9_realloc.sh`：
+  `FAIL d2_grammar9_realloc: grammar realloc=12 (expected <= 9)`。
+- 改动：`MapBind.params`/`uses`/`sizeofs` 三列改 `Vec<char *>` / `Vec<int>` /
+  `Vec<int>`；删 `pcap`；`ensure_params` 只 append 新槽（空串/0）；写入改 `set`，
+  读取改 `get`；`MapBuild.h.ct` 的 `MAX_PARAMS` 镜像随最后使用消失删除
+  （limits_sync 48 caps / 109 mirrors）；`EmitWriters`/`DeclWriter`/`EmitterQuery`
+  的读取同步。
+- 绿：`grammar` realloc 12→9，全树 45→42；`libc-ratchet` OK（`realloc=42`；
+  `MapBuild.h.ct` realloc pin 5→2，pin 合计=42）；`d2_grammar9_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 49/49；p88 `emitted_after` 195416→195388；
+  `MapBuild.h.ct` char* 68→66（用 `b->call` 承接 capture、去掉 `pv` 与首处
+  `callbuf` 的 char* 声明；charstr-ratchet 6862 绿）；`lang73-census` 重 pin；
+  seed 重签 128 `.c` + 130 `.h` / 275633 行，
+  `check-seed` 两轮逐字节通过。
+- 未关闭 D2：余 **42**（4 簇 8 + 零散 34）；验收仍为 `realloc` 直调归零。
+

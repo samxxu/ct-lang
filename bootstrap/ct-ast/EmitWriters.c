@@ -214,6 +214,7 @@ struct lex_Lexer;
 struct Vec_char;
 struct program_Call;
 struct program_MapBind;
+struct Vec_int;
 struct program_MapTable;
 struct program_Unit;
 struct source_Span;
@@ -265,7 +266,6 @@ struct grammar_ChkHost;
 struct grammar_TypeChkNs;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
-struct Vec_int;
 struct grammar_PrecedenceChain;
 struct grammar_Expr;
 struct grammar_ExprStaticTypeHost;
@@ -8921,20 +8921,20 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_em
         if (actual[i] < 0)         {
             return e->__emit_emitops_vptr->fail_from(e, at, "a map call has fewer arguments than its binding");
         }
-        if (((half[i] != 0) && (b->uses[i] == 0)))         {
+        if (((half[i] != 0) && (ct_Vec_int_get(&b->uses, i) == 0)))         {
             return e->__emit_emitops_vptr->fail_from(e, at, "a map recipe must use both halves of a closure argument");
         }
-        if (((half[i] != 0) && (b->uses[i] >= 2)))         {
+        if (((half[i] != 0) && (ct_Vec_int_get(&b->uses, i) >= 2)))         {
             return e->__emit_emitops_vptr->fail_from(e, at, "a map recipe must use a closure argument exactly once");
         }
-        if (((b->uses[i] >= 2) && (!ct_emit_EmitMapTextNs_repeatable(e->env.arena, actual[i]))))         {
-            const char * msg = ct_source_ct_scratch_fmt("map recipe uses '%s' more than once; bind the argument to a local first", b->params[i]);
+        if (((ct_Vec_int_get(&b->uses, i) >= 2) && (!ct_emit_EmitMapTextNs_repeatable(e->env.arena, actual[i]))))         {
+            const char * msg = ct_source_ct_scratch_fmt("map recipe uses '%s' more than once; bind the argument to a local first", ct_Vec_char_p_get(&b->params, i));
             return e->__emit_emitops_vptr->fail_from(e, at, msg);
         }
     }
     unused = 0;
     for (i = 0; i < b->nparams; i++)     {
-        if (b->uses[i] == 0)         {
+        if (ct_Vec_int_get(&b->uses, i) == 0)         {
             unused = 1;
         }
     }
@@ -8942,7 +8942,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_em
         fputc('(', e->env.out);
     }
     for (i = 0; i < b->nparams; i++)     {
-        if (b->uses[i] == 0)         {
+        if (ct_Vec_int_get(&b->uses, i) == 0)         {
             fputs("(void)(", e->env.out);
             if (emit_g_slices.recipe->__emit_emitrecipeops_vptr->map_emit_actual(emit_g_slices.recipe, actual[i], half[i]) != 0)             {
                 return (-1);

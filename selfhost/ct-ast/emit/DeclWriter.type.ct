@@ -934,8 +934,8 @@ impl DeclSurfaceOps for DeclWriter {
                         if (ann == 2 || ann == 3) {
                             const char *pbuf;
                             pbuf = source::ct_scratch_fmt("%s *", pt);
-                            if (self->ctx->host->emit_type_name( pbuf, b->params[k]) != 0) return -1;
-                        } else if (self->ctx->host->emit_type_name( pt, b->params[k]) != 0) {
+                            if (self->ctx->host->emit_type_name( pbuf, b->params.get(k)) != 0) return -1;
+                        } else if (self->ctx->host->emit_type_name( pt, b->params.get(k)) != 0) {
                             return -1;
                         }
                     }
