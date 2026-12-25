@@ -10316,6 +10316,17 @@ else
 fi
 
 echo
+echo "== SH-167: ABI_HASH covers the signature; a shim cannot re-spell a C keyword =="
+# SH-167 (checker-sh167 打回后补): the fixture existed but ran from no gate, so
+# the regression that made `#define float double` accepted would have gone
+# unnoticed again. It rides gate 8 with the binary the gate already built.
+if bash test/ast/sh167_abi_hash_sig.sh "$work/ct-ast" >"$work/sh167.out" 2>"$work/sh167.err"; then
+    ok "SH-167: $(tail -n 1 "$work/sh167.out")"
+else
+    bad "SH-167 ABI shim guard" "$(grep -m3 'FAIL' "$work/sh167.err" | tr '\n' ' ')"
+fi
+
+echo
 echo "== summary: $pass passed, $fail failed, $skipped skipped =="
 # Gate 12 (ct-ast static goldens) reuses this binary; opt-in so a standalone
 # check-ast run keeps its old behaviour.

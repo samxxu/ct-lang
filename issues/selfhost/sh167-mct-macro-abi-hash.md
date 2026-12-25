@@ -59,3 +59,32 @@ hash 相同，无法检测签名破坏。
 - 关键字重定义项实测已由既有 `.shim.h` 校验拒绝（`#define double float` 构建非零退出）。
 - 红证：`test/ast/sh167_abi_hash_sig.sh`（`baseline: fdc5a31ea`；同名不同签名与参数类型变化两项 hash 相同）。
 - 绿灯：夹具 4/4；`check-seed` 两轮逐字节；`g1`；p39 `lib.expected.abi.h` 重签（`0x9a138d92`）；p88 `emitted_after` 重 pin 193407；`check-all` 16 硬门禁通过。
+
+## 处置补记（DEV，2026-12-25）——checker 打回后补 A1
+
+Checker（`checker-sh167`，D-60②）对 `ec77a99e6..afcb2ff86` 的复核：**红**。
+唯一硬性未满足 = 验收第一条「`#define float double` 负例被拒绝」：
+
+- 事实：shim 头从不被编译器读取，`--lib` 构建 rc=0；`.abi.h` 声明
+  `float ct_x_x_scale(float)`，而 `out/x.c`（含 shim 的 `#define float double`）
+  预处理后是 `double ct_x_x_scale(double)`。原处置「既有 `.shim.h` 校验拒绝」
+  不成立。
+- 原夹具只跑反向写法 `#define double float` 且只断言非零退出；它失败的真实
+  原因是系统头里的 `long double` 被换成 `long float`（偶然红），不是关键字
+  校验。红证 `test/ast/sh167_abi_hash_sig.sh`（`baseline: d8f476538`，红提交
+  `c7dcfbf68`）→ 4 passed, 2 failed。
+- 修复：`CstdScanNs::shim_keyword_macro(FILE *)`
+  （`build/ModuleBoundary.type.ct`）逐行读 shim 的 `#define` 名字（跳过注释与
+  字面量）并匹配 C 关键字完整集合；`lu_register`（`build/Module.h.ct`）在
+  发现 shim 时调用，报 `the shim header '…' redefines a C keyword as a macro`。
+  行缓冲用 `Vec<char>`，未新增 `char *` 拼写或固定 `char` 缓冲。
+- 绿证：夹具 **6 passed, 0 failed**（两个方向都要求诊断含
+  `redefines a C keyword`，合法 shim 正例仍通过）；另测 `#define int long` /
+  `#define switch 1` / `#define _Atomic(T) T` 均拒绝、`#define CT_X 1` 通过。
+  夹具已接入 `check-ast` gate 8（此前未接任何门禁，checker 也指出这点）。
+- 指标随批：`tools/gates/lang73-census.tsv`（行数）、
+  `docs/history/p88_metrics.md`（emitted_after 194653 → 194825）；bootstrap seed
+  重签（274797 行，`check-seed: OK` 两轮逐字节）；charstr/libc/dogfood/type-cap/
+  p88 全绿。
+- 残余：卡片「修复」段的导出符号重定义与 `--lib` 验证 TU / `nm` 交叉校验
+  仍未做；验收四条不含这些项。
