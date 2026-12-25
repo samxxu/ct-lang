@@ -577,6 +577,7 @@ const char * ct_build_CstdScanNs_io_header_for(const char * name);
 int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w);
 int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask);
 const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask);
+int ct_build_CstdScanNs_shim_keyword_macro(FILE * f);
 /* selfhost/ct-ast/build/ModuleBoundary.type.ct:59 */
 int ct_build_ModuleBoundaryNs_c_manifest_boundary(const char * dir) {
     char * p;
@@ -1174,5 +1175,163 @@ const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask) {
         return "_Thread_local";
     }
     return 0;
+}
+
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:570 */
+int ct_build_CstdScanNs_shim_keyword_macro(FILE * f) {
+    static char kw[] = "auto\0break\0case\0char\0const\0continue\0default\0do\0double\0""else\0enum\0extern\0float\0for\0goto\0if\0inline\0int\0long\0""register\0restrict\0return\0short\0signed\0sizeof\0static\0""struct\0switch\0typedef\0union\0unsigned\0void\0volatile\0while\0""_Alignas\0_Alignof\0_Atomic\0_Bool\0_Complex\0_Generic\0""_Imaginary\0_Noreturn\0_Static_assert\0_Thread_local\0";
+    int c;
+    int c2;
+    int state;
+    int i;
+    int j;
+    int k;
+    int m;
+    int n;
+    int start;
+    int found;
+    struct Vec_char line = { 0 };
+    if ((!f))     {
+        int _ct_retval331 = 0;
+        if (line.h != 0) (void)ct_Vec_char_release(&line);
+        return _ct_retval331;
+    }
+    state = 0;
+    found = 0;
+    c = fgetc(f);
+    while (((c != (-1)) && (!found)))     {
+        if (c == '\n')         {
+            c = fgetc(f);
+            continue;
+        }
+        while (((c != (-1)) && (c != '\n')))         {
+            if (state == 1)             {
+                c = fgetc(f);
+                continue;
+            }
+            if (state == 2)             {
+                if (c == '*')                 {
+                    c = fgetc(f);
+                    if (c == '/')                     {
+                        state = 0;
+                        c = fgetc(f);
+                    }
+                    continue;
+                }
+                c = fgetc(f);
+                continue;
+            }
+            if (state == 3)             {
+                if (c == '\\')                 {
+                    c = fgetc(f);
+                    if (c != (-1))                     {
+                        c = fgetc(f);
+                    }
+                    continue;
+                }
+                if (c == '"')                 {
+                    state = 0;
+                }
+                c = fgetc(f);
+                continue;
+            }
+            if (state == 4)             {
+                if (c == '\\')                 {
+                    c = fgetc(f);
+                    if (c != (-1))                     {
+                        c = fgetc(f);
+                    }
+                    continue;
+                }
+                if (c == '\'')                 {
+                    state = 0;
+                }
+                c = fgetc(f);
+                continue;
+            }
+            if (c == '/')             {
+                c2 = fgetc(f);
+                if (c2 == '/')                 {
+                    state = 1;
+                    c = fgetc(f);
+                    continue;
+                }
+                if (c2 == '*')                 {
+                    state = 2;
+                    c = fgetc(f);
+                    continue;
+                }
+                ct_Vec_char_push(&line, (char)(c));
+                c = c2;
+                continue;
+            }
+            if (c == '"')             {
+                state = 3;
+                c = fgetc(f);
+                continue;
+            }
+            if (c == '\'')             {
+                state = 4;
+                c = fgetc(f);
+                continue;
+            }
+            ct_Vec_char_push(&line, (char)(c));
+            c = fgetc(f);
+        }
+        if (state == 1)         {
+            state = 0;
+        }
+        n = ct_Vec_char_len(&line);
+        i = 0;
+        while (((i < n) && (((ct_Vec_char_get(&line, i) == ' ') || (ct_Vec_char_get(&line, i) == '\t')) || (ct_Vec_char_get(&line, i) == '\r'))))         {
+            i++;
+        }
+        if (((i < n) && (ct_Vec_char_get(&line, i) == '#')))         {
+            i++;
+            while (((i < n) && ((ct_Vec_char_get(&line, i) == ' ') || (ct_Vec_char_get(&line, i) == '\t'))))             {
+                i++;
+            }
+            start = i;
+            while (((i < n) && (((((ct_Vec_char_get(&line, i) >= 'a') && (ct_Vec_char_get(&line, i) <= 'z')) || ((ct_Vec_char_get(&line, i) >= 'A') && (ct_Vec_char_get(&line, i) <= 'Z'))) || ((ct_Vec_char_get(&line, i) >= '0') && (ct_Vec_char_get(&line, i) <= '9'))) || (ct_Vec_char_get(&line, i) == '_'))))             {
+                i++;
+            }
+            j = (i - start);
+            if ((((((((j == 6) && (ct_Vec_char_get(&line, start) == 'd')) && (ct_Vec_char_get(&line, (start + 1)) == 'e')) && (ct_Vec_char_get(&line, (start + 2)) == 'f')) && (ct_Vec_char_get(&line, (start + 3)) == 'i')) && (ct_Vec_char_get(&line, (start + 4)) == 'n')) && (ct_Vec_char_get(&line, (start + 5)) == 'e')))             {
+                while (((i < n) && ((ct_Vec_char_get(&line, i) == ' ') || (ct_Vec_char_get(&line, i) == '\t'))))                 {
+                    i++;
+                }
+                start = i;
+                while (((i < n) && (((((ct_Vec_char_get(&line, i) >= 'a') && (ct_Vec_char_get(&line, i) <= 'z')) || ((ct_Vec_char_get(&line, i) >= 'A') && (ct_Vec_char_get(&line, i) <= 'Z'))) || ((ct_Vec_char_get(&line, i) >= '0') && (ct_Vec_char_get(&line, i) <= '9'))) || (ct_Vec_char_get(&line, i) == '_'))))                 {
+                    i++;
+                }
+                j = (i - start);
+                if (j > 0)                 {
+                    i = 0;
+                    while (kw[i] != 0)                     {
+                        m = 0;
+                        while (kw[(i + m)] != 0)                         {
+                            m++;
+                        }
+                        if (m == j)                         {
+                            k = 0;
+                            while (((k < m) && (ct_Vec_char_get(&line, (start + k)) == kw[(i + k)])))                             {
+                                k++;
+                            }
+                            if (k == m)                             {
+                                found = 1;
+                                break;
+                            }
+                        }
+                        i = ((i + m) + 1);
+                    }
+                }
+            }
+        }
+        ct_Vec_char_clear(&line);
+    }
+    ct_Vec_char_push(&line, (char)(0));
+    (void)(ct_Vec_char_release(&line));
+    int _ct_retval332 = found;
+    return _ct_retval332;
 }
 

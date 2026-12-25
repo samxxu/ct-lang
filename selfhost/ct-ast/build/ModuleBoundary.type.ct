@@ -558,3 +558,119 @@ pub static const char *ct_cstd_construct_name(int mask)
     return 0;
 }
 }
+
+/* SH-167: a shim header is raw C that the compiler copies next to the emitted
+   unit, so a macro there can re-spell a C keyword -- `#define float double`
+   changes the ABI the .abi.h advertises without a diagnostic. Read the shim's
+   `#define` names (comments and literals skipped) and answer 1 when one is a
+   C keyword. The scanner is line-oriented and the line buffer is a Vec, so no
+   fixed buffer or `char *` spelling is added. */
+struct CstdScanNs;
+impl CstdScanNs {
+pub static int shim_keyword_macro(FILE *f)
+{
+    static char kw[] =
+        "auto\0break\0case\0char\0const\0continue\0default\0do\0double\0"
+        "else\0enum\0extern\0float\0for\0goto\0if\0inline\0int\0long\0"
+        "register\0restrict\0return\0short\0signed\0sizeof\0static\0"
+        "struct\0switch\0typedef\0union\0unsigned\0void\0volatile\0while\0"
+        "_Alignas\0_Alignof\0_Atomic\0_Bool\0_Complex\0_Generic\0"
+        "_Imaginary\0_Noreturn\0_Static_assert\0_Thread_local\0";
+    int c, c2, state, i, j, k, m, n, start, found;
+    Vec<char> line;
+
+    if (!f) return 0;
+    state = 0;          /* 0 code, 1 //, 2 block comment, 3 string, 4 char */
+    found = 0;
+    c = fgetc(f);
+    while (c != -1 && !found) {
+        if (c == '\n') {
+            c = fgetc(f);
+            continue;
+        }
+        /* collect the code part of one line, dropping comments and literals */
+        while (c != -1 && c != '\n') {
+            if (state == 1) {
+                c = fgetc(f);
+                continue;
+            }
+            if (state == 2) {
+                if (c == '*') {
+                    c = fgetc(f);
+                    if (c == '/') { state = 0; c = fgetc(f); }
+                    continue;
+                }
+                c = fgetc(f);
+                continue;
+            }
+            if (state == 3) {
+                if (c == '\\') { c = fgetc(f); if (c != -1) c = fgetc(f); continue; }
+                if (c == '"') state = 0;
+                c = fgetc(f);
+                continue;
+            }
+            if (state == 4) {
+                if (c == '\\') { c = fgetc(f); if (c != -1) c = fgetc(f); continue; }
+                if (c == '\'') state = 0;
+                c = fgetc(f);
+                continue;
+            }
+            if (c == '/') {
+                c2 = fgetc(f);
+                if (c2 == '/') { state = 1; c = fgetc(f); continue; }
+                if (c2 == '*') { state = 2; c = fgetc(f); continue; }
+                line.push((char)c);
+                c = c2;
+                continue;
+            }
+            if (c == '"') { state = 3; c = fgetc(f); continue; }
+            if (c == '\'') { state = 4; c = fgetc(f); continue; }
+            line.push((char)c);
+            c = fgetc(f);
+        }
+        /* state 1 ends at the newline; the other states may span lines */
+        if (state == 1) state = 0;
+        n = line.len();
+        i = 0;
+        while (i < n && (line.get(i) == ' ' || line.get(i) == '\t' || line.get(i) == '\r')) i++;
+        if (i < n && line.get(i) == '#') {
+            i++;
+            while (i < n && (line.get(i) == ' ' || line.get(i) == '\t')) i++;
+            start = i;
+            while (i < n && ((line.get(i) >= 'a' && line.get(i) <= 'z')
+                             || (line.get(i) >= 'A' && line.get(i) <= 'Z')
+                             || (line.get(i) >= '0' && line.get(i) <= '9')
+                             || line.get(i) == '_')) i++;
+            j = i - start;
+            if (j == 6 && line.get(start) == 'd' && line.get(start + 1) == 'e'
+                && line.get(start + 2) == 'f' && line.get(start + 3) == 'i'
+                && line.get(start + 4) == 'n' && line.get(start + 5) == 'e') {
+                while (i < n && (line.get(i) == ' ' || line.get(i) == '\t')) i++;
+                start = i;
+                while (i < n && ((line.get(i) >= 'a' && line.get(i) <= 'z')
+                                 || (line.get(i) >= 'A' && line.get(i) <= 'Z')
+                                 || (line.get(i) >= '0' && line.get(i) <= '9')
+                                 || line.get(i) == '_')) i++;
+                j = i - start;
+                if (j > 0) {
+                    i = 0;
+                    while (kw[i] != 0) {
+                        m = 0;
+                        while (kw[i + m] != 0) m++;
+                        if (m == j) {
+                            k = 0;
+                            while (k < m && line.get(start + k) == kw[i + k]) k++;
+                            if (k == m) { found = 1; break; }
+                        }
+                        i = i + m + 1;
+                    }
+                }
+            }
+        }
+        line.clear();
+    }
+    line.push((char)0);
+    (void)line.release();
+    return found;
+}
+}

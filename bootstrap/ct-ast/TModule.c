@@ -1557,32 +1557,32 @@ void ct_tir_TModule_tmod_report(struct tir_TModule *self, const char * unit, dou
     tvar = 0;
     tun = 0;
     for (i = 0; i < _self->pools.nexprs; i++)     {
-        int _ct_match349 __attribute__((unused)) = (_self->pools.exprs[i].target_kind);
-        if (1 && (_ct_match349 == 0))         {
+        int _ct_match351 __attribute__((unused)) = (_self->pools.exprs[i].target_kind);
+        if (1 && (_ct_match351 == 0))         {
             tun++;
         }
-        else if (1 && (_ct_match349 == 1))         {
+        else if (1 && (_ct_match351 == 1))         {
             td++;
         }
-        else if (1 && (_ct_match349 == 2))         {
+        else if (1 && (_ct_match351 == 2))         {
             ti++;
         }
-        else if (1 && (_ct_match349 == 3))         {
+        else if (1 && (_ct_match351 == 3))         {
             tv++;
         }
-        else if (1 && (_ct_match349 == 4))         {
+        else if (1 && (_ct_match351 == 4))         {
             tx++;
         }
-        else if (1 && (_ct_match349 == 5))         {
+        else if (1 && (_ct_match351 == 5))         {
             tr++;
         }
-        else if (1 && (_ct_match349 == 6))         {
+        else if (1 && (_ct_match351 == 6))         {
             tc++;
         }
-        else if (1 && (_ct_match349 == 7))         {
+        else if (1 && (_ct_match351 == 7))         {
             tb++;
         }
-        else if (1 && (_ct_match349 == 8))         {
+        else if (1 && (_ct_match351 == 8))         {
             tvar++;
         }
         else         {

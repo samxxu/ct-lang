@@ -583,5 +583,6 @@ const char * ct_build_CstdScanNs_io_header_for(const char * name);
 int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w);
 int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask);
 const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask);
+int ct_build_CstdScanNs_shim_keyword_macro(FILE * f);
 
 #endif

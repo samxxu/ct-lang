@@ -2663,6 +2663,24 @@ impl ModuleUnitsOps for ModuleUnits {
                 }
                 mm->program.unit_table.units[u].shim_h = h;
             }
+            /* SH-167: a shim header may not re-spell a C keyword as a macro
+               (the `.abi.h` would keep advertising the Ct spelling while the
+               object was compiled with the re-spelled one). */
+            if (mm->program.unit_table.units[u].shim_h) {
+                FILE *sfile;
+                int kwbad;
+                sfile = fopen(mm->program.unit_table.units[u].shim_h, "rb");
+                if (sfile) {
+                    kwbad = CstdScanNs::shim_keyword_macro(sfile);
+                    fclose(sfile);
+                    if (kwbad) {
+                        msg = program::prog_fmt(
+                            "the shim header '%s' redefines a C keyword as a macro; a shim may declare C, not re-spell C keywords",
+                            mm->program.unit_table.units[u].shim_h);
+                        return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), msg, path);
+                    }
+                }
+            }
             if (stat(c, &st) == 0) {
                 if (!S_ISREG(st.st_mode)) {
                     msg = program::prog_fmt(
