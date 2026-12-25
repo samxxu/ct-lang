@@ -1702,20 +1702,10 @@ impl ScopeCoreOps for Scope {
     }
     int ensure_closure_capacity(int need)
     {
-        int cap;
-        struct Closure *grown;
-        (void)self;
-        if (need <= self->owner->scope.closurecap) return 0;
-        cap = self->owner->scope.closurecap > 0 ? self->owner->scope.closurecap : MAX_CLOSURES;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->owner->cnames.fail("out of memory");
-        grown = (struct Closure *)realloc(self->owner->scope.closures, (size_t)cap * sizeof(*grown));
-        if (!grown) return self->owner->cnames.fail("out of memory");
-        memset(grown + self->owner->scope.closurecap, 0,
-               (size_t)(cap - self->owner->scope.closurecap) * sizeof(*grown));
-        self->owner->scope.closures = grown;
-        self->owner->scope.closurecap = cap;
+        if (need <= 0) return 0;
+        if (SymRows::rows_ensure((void **)&self->owner->scope.closures, &self->owner->scope.closurecap, need,
+                                 (int)sizeof(struct Closure), MAX_CLOSURES) != 0)
+            return self->owner->cnames.fail("out of memory");
         return 0;
     }
     int push_scope(void)
@@ -2122,20 +2112,10 @@ impl TypeOps for TypeTable {
        indices through `self`). */
     int ensure_ginst_capacity(int need)
     {
-        int cap;
-        struct GenericInst *grown;
-        (void)self;
-        if (need <= self->owner->fns.ginstcap) return 0;
-        cap = self->owner->fns.ginstcap > 0 ? self->owner->fns.ginstcap : MAX_GENERIC_INSTS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->owner->cnames.fail("out of memory");
-        grown = (struct GenericInst *)realloc(self->owner->fns.ginsts, (size_t)cap * sizeof(*grown));
-        if (!grown) return self->owner->cnames.fail("out of memory");
-        memset(grown + self->owner->fns.ginstcap, 0,
-               (size_t)(cap - self->owner->fns.ginstcap) * sizeof(*grown));
-        self->owner->fns.ginsts = grown;
-        self->owner->fns.ginstcap = cap;
+        if (need <= 0) return 0;
+        if (SymRows::rows_ensure((void **)&self->owner->fns.ginsts, &self->owner->fns.ginstcap, need,
+                                 (int)sizeof(struct GenericInst), MAX_GENERIC_INSTS) != 0)
+            return self->owner->cnames.fail("out of memory");
         return 0;
     }
 }
@@ -2381,20 +2361,10 @@ impl TraitOps for AliasTable {
        pointer. New rows start zeroed (m = NULL, mcap = 0). */
     int ensure_trait_table_capacity(int need)
     {
-        int cap;
-        struct Trait *grown;
-        (void)self;
-        if (need <= self->owner->adt.traitscap) return 0;
-        cap = self->owner->adt.traitscap > 0 ? self->owner->adt.traitscap : MAX_TRAITS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->owner->cnames.fail("out of memory");
-        grown = (struct Trait *)realloc(self->owner->adt.traits, (size_t)cap * sizeof(*grown));
-        if (!grown) return self->owner->cnames.fail("out of memory");
-        memset(grown + self->owner->adt.traitscap, 0,
-               (size_t)(cap - self->owner->adt.traitscap) * sizeof(*grown));
-        self->owner->adt.traits = grown;
-        self->owner->adt.traitscap = cap;
+        if (need <= 0) return 0;
+        if (SymRows::rows_ensure((void **)&self->owner->adt.traits, &self->owner->adt.traitscap, need,
+                                 (int)sizeof(struct Trait), MAX_TRAITS) != 0)
+            return self->owner->cnames.fail("out of memory");
         return 0;
     }
     /* S1a-0 C1: the method rows are a per-trait heap block, so the cap is a
@@ -2403,25 +2373,15 @@ impl TraitOps for AliasTable {
        `traits` block moving underneath does not matter. */
     int ensure_trait_capacity(int ti, int need)
     {
-        int cap;
-        struct MethodSig *grown;
-        (void)self;
+        int before, ri;
         if (ti < 0 || ti >= self->owner->adt.ntraits) return self->owner->cnames.fail("trait table out of range");
-        if (need <= self->owner->adt.traits[ti].mcap) return 0;
-        cap = self->owner->adt.traits[ti].mcap > 0 ? self->owner->adt.traits[ti].mcap : MAX_METHODS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->owner->cnames.fail("out of memory");
-        grown = (struct MethodSig *)realloc(self->owner->adt.traits[ti].m,
-                                           (size_t)cap * sizeof(*grown));
-        if (!grown) return self->owner->cnames.fail("out of memory");
-        {
-            int ri;
-            for (ri = self->owner->adt.traits[ti].mcap; ri < cap; ri++)
-                grown[ri] = g_msig_template;
-        }
-        self->owner->adt.traits[ti].m = grown;
-        self->owner->adt.traits[ti].mcap = cap;
+        if (need <= 0) return 0;
+        before = self->owner->adt.traits[ti].mcap;
+        if (SymRows::rows_ensure((void **)&self->owner->adt.traits[ti].m, &self->owner->adt.traits[ti].mcap, need,
+                                 (int)sizeof(struct MethodSig), MAX_METHODS) != 0)
+            return self->owner->cnames.fail("out of memory");
+        for (ri = before; ri < self->owner->adt.traits[ti].mcap; ri++)
+            self->owner->adt.traits[ti].m[ri] = g_msig_template;
         return 0;
     }
     /* SH-123 S1c2: a trait method's parameter rows are one `Vec` behind the
@@ -2747,37 +2707,20 @@ impl MethOps for ImportAliasTable {
     /* S1a-0 C1: the annotation rows themselves grow on demand. */
     int ensure_meth_ann_capacity(int need)
     {
-        int cap;
-        struct MethAnn *grown;
-        if (need <= self->owner->adt.methcap) return 0;
-        cap = self->owner->adt.methcap > 0 ? self->owner->adt.methcap : MAX_METH_ANN;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->owner->cnames.fail("out of memory");
-        grown = (struct MethAnn *)realloc(self->owner->adt.meth, (size_t)cap * sizeof(*grown));
-        if (!grown) return self->owner->cnames.fail("out of memory");
-        memset(grown + self->owner->adt.methcap, 0,
-               (size_t)(cap - self->owner->adt.methcap) * sizeof(*grown));
-        self->owner->adt.meth = grown;
-        self->owner->adt.methcap = cap;
+        if (need <= 0) return 0;
+        if (SymRows::rows_ensure((void **)&self->owner->adt.meth, &self->owner->adt.methcap, need,
+                                 (int)sizeof(struct MethAnn), MAX_METH_ANN) != 0)
+            return self->owner->cnames.fail("out of memory");
         return 0;
     }
     /* S1a-0 C1: an inherent method's ref/out flags grow the same way. */
     int ensure_meth_ann_param_capacity(int mi, int need)
     {
-        int cap;
-        char *anns;
         if (mi < 0 || mi >= self->owner->adt.nmeth) return self->owner->cnames.fail("annotation table out of range");
-        if (need <= self->owner->adt.meth[mi].pcap) return 0;
-        cap = self->owner->adt.meth[mi].pcap > 0 ? self->owner->adt.meth[mi].pcap : MAX_PARAMS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->owner->cnames.fail("out of memory");
-        anns = (char *)realloc(self->owner->adt.meth[mi].pann, (size_t)cap);
-        if (!anns) return self->owner->cnames.fail("out of memory");
-        memset(anns + self->owner->adt.meth[mi].pcap, 0, (size_t)(cap - self->owner->adt.meth[mi].pcap));
-        self->owner->adt.meth[mi].pann = anns;
-        self->owner->adt.meth[mi].pcap = cap;
+        if (need <= 0) return 0;
+        if (SymRows::rows_ensure((void **)&self->owner->adt.meth[mi].pann, &self->owner->adt.meth[mi].pcap, need,
+                                 (int)sizeof(char), MAX_PARAMS) != 0)
+            return self->owner->cnames.fail("out of memory");
         return 0;
     }
     /* Which trait of `stype` declares `method`: the vtable field name and the
@@ -3299,19 +3242,10 @@ impl CNameOps for CNameTable {
     }
     int ensure_cname_capacity(int need)
     {
-        int cap;
-        struct CNameRow *grown;
-        if (need <= self->owner->cnames.cnamecap) return 0;
-        cap = self->owner->cnames.cnamecap > 0 ? self->owner->cnames.cnamecap : 16;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->fail("out of memory");
-        grown = (struct CNameRow *)realloc(self->owner->cnames.cnames, (size_t)cap * sizeof(*grown));
-        if (!grown) return self->fail("out of memory");
-        memset(grown + self->owner->cnames.cnamecap, 0,
-               (size_t)(cap - self->owner->cnames.cnamecap) * sizeof(*grown));
-        self->owner->cnames.cnames = grown;
-        self->owner->cnames.cnamecap = cap;
+        if (need <= 0) return 0;
+        if (SymRows::rows_ensure((void **)&self->owner->cnames.cnames, &self->owner->cnames.cnamecap, need,
+                                 (int)sizeof(struct CNameRow), 16) != 0)
+            return self->fail("out of memory");
         return 0;
     }
     /* Insert one row index into the open-addressed multimap. Duplicate C names
@@ -3803,19 +3737,13 @@ impl SymRows {
 impl TmplOps for TmplReg {
     int grow(int need)
     {
-        int cap, i;
-        struct StructTmpl *grown;
-
+        int before, i;
         if (need <= self->cap) return 0;
-        cap = self->cap > 0 ? self->cap : MAX_STRUCT_TPLS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return -1;
-        grown = (struct StructTmpl *)realloc(self->rows, (size_t)cap * sizeof(*grown));
-        if (!grown) return -1;
-        for (i = self->cap; i < cap; i++) grown[i] = g_structtmpl_template;
-        self->rows = grown;
-        self->cap = cap;
+        before = self->cap;
+        if (SymRows::rows_ensure((void **)&self->rows, &self->cap, need,
+                                 (int)sizeof(struct StructTmpl), MAX_STRUCT_TPLS) != 0)
+            return -1;
+        for (i = before; i < self->cap; i++) self->rows[i] = g_structtmpl_template;
         return 0;
     }
 
@@ -3962,19 +3890,10 @@ impl TmplOps for TmplReg {
 impl InstOps for InstReg {
     int grow(int need)
     {
-        int cap;
-        struct StructInst *grown;
-
-        if (need <= self->cap) return 0;
-        cap = self->cap > 0 ? self->cap : MAX_STRUCT_INSTS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return -1;
-        grown = (struct StructInst *)realloc(self->rows, (size_t)cap * sizeof(*grown));
-        if (!grown) return -1;
-        memset(grown + self->cap, 0, (size_t)(cap - self->cap) * sizeof(*grown));
-        self->rows = grown;
-        self->cap = cap;
+        if (need <= 0) return 0;
+        if (SymRows::rows_ensure((void **)&self->rows, &self->cap, need,
+                                 (int)sizeof(struct StructInst), MAX_STRUCT_INSTS) != 0)
+            return -1;
         return 0;
     }
 
@@ -4177,19 +4096,10 @@ impl ImplOps for ImplReg {
 
     int grow(int need)
     {
-        int cap;
-        struct StructImpl *grown;
-
-        if (need <= self->cap) return 0;
-        cap = self->cap > 0 ? self->cap : MAX_STRUCT_IMPLS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return -1;
-        grown = (struct StructImpl *)realloc(self->rows, (size_t)cap * sizeof(*grown));
-        if (!grown) return -1;
-        memset(grown + self->cap, 0, (size_t)(cap - self->cap) * sizeof(*grown));
-        self->rows = grown;
-        self->cap = cap;
+        if (need <= 0) return 0;
+        if (SymRows::rows_ensure((void **)&self->rows, &self->cap, need,
+                                 (int)sizeof(struct StructImpl), MAX_STRUCT_IMPLS) != 0)
+            return -1;
         return 0;
     }
 
@@ -4367,72 +4277,34 @@ impl ImplOps for ImplReg {
 impl AdtOps for AdtReg {
     int ensure(int need)
     {
-        int cap;
-        struct Adt *p;
-
-        if (need <= self->cap) return 0;
-        if (need > CAP_LIMIT) return -1;
-        cap = self->cap > 0 ? self->cap : MAX_ADTS;
-        while (cap < need) {
-            if (cap > CAP_LIMIT / 2) {
-                cap = CAP_LIMIT;
-                break;
-            }
-            cap *= 2;
-        }
-        p = realloc(self->rows, (size_t)cap * sizeof(*p));
-        if (!p) return -1;
-        memset(p + self->cap, 0, (size_t)(cap - self->cap) * sizeof(*p));
-        self->rows = p;
-        self->cap = cap;
+        /* `nrows` is the live row count (the original preallocated MAX_ADTS
+           rows and kept `nrows` at 0); growth only has to cover `need`. */
+        if (need <= 0) return 0;
+        if (SymRows::rows_ensure((void **)&self->rows, &self->cap, need,
+                                 (int)sizeof(struct Adt), MAX_ADTS) != 0)
+            return -1;
         return 0;
     }
 
     int ensure_variants(int adt, int need)
     {
-        int cap;
-        struct AdtVariant *p;
-
         if (!self->rows || adt < 0 || adt >= self->nrows) return -1;
-        if (need <= self->rows[adt].vcap) return 0;
-        if (need > CAP_LIMIT) return -1;
-        cap = self->rows[adt].vcap > 0 ? self->rows[adt].vcap : MAX_ADT_VARIANTS;
-        while (cap < need) {
-            if (cap > CAP_LIMIT / 2) {
-                cap = CAP_LIMIT;
-                break;
-            }
-            cap *= 2;
-        }
-        p = realloc(self->rows[adt].variants, (size_t)cap * sizeof(*p));
-        if (!p) return -1;
-        self->rows[adt].variants = p;
-        self->rows[adt].vcap = cap;
+        if (need <= 0) return 0;
+        if (SymRows::rows_ensure((void **)&self->rows[adt].variants, &self->rows[adt].vcap, need,
+                                 (int)sizeof(struct AdtVariant), MAX_ADT_VARIANTS) != 0)
+            return -1;
         return 0;
     }
 
     int ensure_fields(int adt, int v, int need)
     {
-        int cap;
-        struct AdtField *p;
-
         if (!self->rows || adt < 0 || adt >= self->nrows) return -1;
         if (v < 0 || v >= self->rows[adt].nvariants) return -1;
-        if (need <= self->rows[adt].variants[v].fcap) return 0;
-        if (need > CAP_LIMIT) return -1;
-        cap = self->rows[adt].variants[v].fcap > 0 ? self->rows[adt].variants[v].fcap
-                                                   : MAX_ADT_FIELDS;
-        while (cap < need) {
-            if (cap > CAP_LIMIT / 2) {
-                cap = CAP_LIMIT;
-                break;
-            }
-            cap *= 2;
-        }
-        p = realloc(self->rows[adt].variants[v].fields, (size_t)cap * sizeof(*p));
-        if (!p) return -1;
-        self->rows[adt].variants[v].fields = p;
-        self->rows[adt].variants[v].fcap = cap;
+        if (need <= 0) return 0;
+        if (SymRows::rows_ensure((void **)&self->rows[adt].variants[v].fields,
+                                 &self->rows[adt].variants[v].fcap, need,
+                                 (int)sizeof(struct AdtField), MAX_ADT_FIELDS) != 0)
+            return -1;
         return 0;
     }
 
@@ -4570,20 +4442,13 @@ impl AdtOps for AdtReg {
     {
         int n, k;
         struct Adt *a = self->ct_adts(&n);
-        const char **grown;
 
         if (!a || adt < 0 || adt >= n) return -1;
         if (a[adt].ntparams < 0 || a[adt].ntparams >= CAP_LIMIT) return -1;
         if (a[adt].ntparams + 1 > a[adt].tcap) {
-            int cap = a[adt].tcap > 0 ? a[adt].tcap : 2;
-            while (cap < a[adt].ntparams + 1 && cap < CAP_LIMIT) cap *= 2;
-            if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-            if (a[adt].ntparams + 1 > cap) return -1;
-            grown = (const char **)realloc(a[adt].tparams, (size_t)cap * sizeof(*grown));
-            if (!grown) return -1;
+            if (SymRows::rows_ensure((void **)&a[adt].tparams, &a[adt].tcap, a[adt].ntparams + 1,
+                                     (int)sizeof(char *), 2) != 0) return -1;
             a = self->rows;
-            a[adt].tparams = grown;
-            a[adt].tcap = cap;
         }
         a = self->rows;
         k = a[adt].ntparams;

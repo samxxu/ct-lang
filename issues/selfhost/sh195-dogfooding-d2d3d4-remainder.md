@@ -1029,3 +1029,23 @@
   - 命令：`sh test/gates/d2_symbols_realloc.sh`
   - 原始输出：`FAIL d2_symbols_realloc: symbols realloc=17 (expected <= 3)`
   - 退出码：1
+
+### D2 切片⑧·`symbols` 单点 grower（绿证）
+
+- 改动：`symbols/Symbols.type.ct` 14 处各自「倍增 + `realloc` + `memset`」块改调唯一
+  `SymRows::rows_ensure`（语义：同倍增、同零填充、同 CAP_LIMIT/OOM 口径）；需要模板填充的两处
+  （`MethodSig` 的 `g_msig_template`、`StructTmpl` 的 `g_structtmpl_template`）改为 grow 后按下标填。
+- **`Symbols.h` 不动**：`module_check --externals --leaves Symbols` 仍 19 / cap 10，
+  `ct_Vec_symbols__` 仍 0；**不做**类型化 push（`battle/symrows-private-helper` 裁决 + LANG 债）。
+- `sh test/gates/d2_symbols_realloc.sh` → `symbols realloc=3`（本单元 1 + `SymbolsTypeText` 2）。
+- `libc-ratchet`：`realloc` 全树 **74 → 60**；**登记例外**（`tools/gates/libc-ratchet-baseline.tsv`）：
+  `Symbols.type.ct` 的 `void *` **15 → 29**——签名统一的 `rows_ensure(void **…)` 让 14 处转型收敛到
+  1 处，代价是此单元多 14 个 `void *`；`realloc` 减少 14、`void *` 增加 14，属同一笔交易的记账。
+- seed 重签（128 .c + 130 .h，274628 行，11360 KB）；`check-seed` 两轮逐字节（EXIT=0）。
+- `sh test/ast/p88_metrics.sh <ct>` → **9 passed, 0 failed**（`emitted_after` 194881 → **194658**，−223）。
+- `dogfood_metrics --check` OK；`limits_sync` 49/111/0；`type_cap_report` OK；`lang73-census` 重写；
+  `source_audit_gate` 0 over baseline。
+- **回归修正**：首版 `AdtReg::ensure` 误把 `nrows` 设成容量（原语义是「预分配 MAX_ADTS，`nrows` 仍计数」），
+  导致 `ct_adt_find` 对空行 `strcmp(NULL)` 段错误 → 已修回原语义并重签。
+- `bash selfhost/check-all.sh` → **OK（17 hard gates green）**
+- 剩余 D2：**60 处**（30 文件）。

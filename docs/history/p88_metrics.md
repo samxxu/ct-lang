@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49119 emitted_after=194881 io_cap=4096
+     emitted_before=49119 emitted_after=194658 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1719,3 +1719,8 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `Vec<char>` 行装配（记录内的 per-record 缓冲无法在不毁 vtable 的前提下清零）；`MAX_HOISTS` /
   `MAX_INTOS` 死镜像连同权威一起退休。发射 C **194729 → 194881**（+152）；`Emitter.h.ct`
   **1847 → 1848**（注释 +1 行）。用户语料/seed 两轮不变，切片清单 76。
+
+- **SH-195 D2 切片⑧（`symbols` 域收敛到单点 grower）后的 live 校准**：`Symbols` 的 14 处各自
+  倍增块（含注册表 / ADT / 模板）改调 `SymRows::rows_ensure`，`symbols` 域 `realloc`
+  **17 → 3**（`Symbols` 1 + `SymbolsTypeText` 2）；`Symbols.h` 不动（19/0）。发射 C
+  **194881 → 194658**（−223：14 段手写倍增/填充块收敛为一行调用）。用户语料/seed 两轮不变，切片清单 76。
