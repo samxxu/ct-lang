@@ -10298,6 +10298,14 @@ else
 fi
 
 echo
+echo "== SH-195: D3/D4 metric fixtures read the main table (--print-main) =="
+if bash test/gates/sh195_metrics_consumers.sh "$root" >"$work/sh195m.out" 2>"$work/sh195m.err"; then
+    ok "SH-195 metrics consumers: $(tail -n 1 "$work/sh195m.out")"
+else
+    bad "SH-195 metrics consumers" "$(tail -n 6 "$work/sh195m.out" "$work/sh195m.err" | tr '\n' ' ')"
+fi
+
+echo
 echo "== SOURCE-AUDIT S5: g1-source-audit (H ratchet + W report) =="
 if bash test/audit/source_audit_gate.sh >"$work/sourceauditneg.out" 2>"$work/sourceauditneg.err"; then
     ok "SOURCE-AUDIT S5 wrapper negatives"

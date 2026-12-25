@@ -18,6 +18,7 @@ runs it also records why).
 
 Usage: python3 tools/dogfood_metrics.py --check [--root R]
        python3 tools/dogfood_metrics.py --write-baseline [--root R]
+       python3 tools/dogfood_metrics.py --print-main [--root R]
        python3 tools/dogfood_metrics.py --selftest
 Exit: 0 ok, 1 a check failed, 2 usage / environment error.
 
@@ -31,6 +32,11 @@ They are decoupled from the SH-194 libc ratchet: their pin lives in
 `tools/gates/dogfood-adt-baseline.json` and their judge is
 `tools/gates/dogfood_adt_check.py`. See the remark lines printed after the
 tables for the caliber of each signal.
+
+`--print` keeps the SH-230 contract (the five ADT signals appear first); the
+SH-195 D3/D4 per-slice fixtures that consume only the original per-domain
+table use `--print-main`.  That flag prints just the main table, so adding a
+table to `--print` cannot silently change those readers' row selection.
 """
 
 import argparse
@@ -520,6 +526,8 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write-baseline", action="store_true")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--print-main", action="store_true",
+                    help="print only the original per-domain table")
     ap.add_argument("--print", action="store_true")
     ap.add_argument("--root", default=".")
     args = ap.parse_args()
@@ -529,6 +537,9 @@ def main():
         data = scan(args.root)
         path = write_baseline(args.root, data)
         print("dogfood_metrics: wrote %s (%d domains)" % (path, len(data)))
+        return 0
+    if args.print_main:
+        print_table(scan(args.root))
         return 0
     if args.print:
         print_adt_table(scan_adt(args.root))

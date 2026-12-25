@@ -15,6 +15,7 @@ cd "$root" || exit 1
 work=$(mktemp -d "${TMPDIR:-/tmp}/sh195m.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 fail=0
+nfail=0
 n=0
 for f in test/gates/d3_*.sh test/gates/d4_*.sh test/gates/sh230_adt_signals.sh; do
     [ -f "$f" ] || continue
@@ -24,6 +25,7 @@ for f in test/gates/d3_*.sh test/gates/d4_*.sh test/gates/sh230_adt_signals.sh; 
     else
         echo "FAIL sh195_metrics_consumers: $f" >&2
         tail -4 "$work/out" >&2
+        nfail=$((nfail + 1))
         fail=1
     fi
 done
@@ -35,5 +37,5 @@ if [ "$fail" -eq 0 ]; then
     echo "sh195_metrics_consumers: OK ($n fixtures)"
     exit 0
 fi
-echo "sh195_metrics_consumers: $fail failure(s) in $n fixtures" >&2
+echo "sh195_metrics_consumers: $nfail failure(s) in $n fixtures" >&2
 exit 1
