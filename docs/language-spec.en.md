@@ -4367,7 +4367,8 @@ parse("ab", n);  /* 调用点不写 out */
 - **C-string views (CORE-STR)**: `Str::from_char_str(const char *p)` (NUL-terminated; a NULL `p`
   normalises to the empty `{ptr=0,len=0}` view), `Str::from_bytes(const char *p, int len)` (explicit
   length, an embedded `\0` is data; a NULL `p` or `len < 0` normalises to the empty view), and
-  `char *.to_str()` (the same factory as `from_char_str`). All three borrow only: no allocation,
+  `char *.as_str()` (the same factory as `from_char_str`; `char *.to_str()` is the SH-150
+  compatibility spelling, new code uses `as_str()`). All three borrow only: no allocation,
   no copy, no retain, and the returned `Str` must not outlive the source; use `to_string()` for
   an owning copy. Cross-encoding goes only through explicit factories:
   `U16String::from_utf8(Str)`, `U16String::from_utf16(U16Str)`, `String::from_utf16(U16Str)`,
@@ -5085,7 +5086,8 @@ declaration-initializer rule: a string literal materialises as the compiler-emit
 also applies at this position. A bare `Str` / `U16Str` view is still refused at the ADT declaration
 (LANG-22 / LANG-29 S2) and is not relaxed by this binding site; non-owning arithmetic, conditions,
 subscripts, and ordinary formal arguments of free functions/methods still do not convert (the
-expression prohibition below). `CT_BINDING_CONVERSION=0` also disables this position, restoring
+expression prohibition below), except the section 4.82 argument-position borrowing conversion
+`String`/`CharStr` -> `Str`. `CT_BINDING_CONVERSION=0` also disables this position, restoring
 v1.0 `expected/got`.
 
 **`out` argument write-back (D-020 §6.1).** `out` parameters of free functions, inherent methods,
@@ -5112,8 +5114,9 @@ expression prohibition no longer triggers. Explicit `.as<T>()` / `.to<T>()` are 
 switch (they were never implicit conversions). The default (unset or non-`0`) is on.
 
 Inside expressions (arithmetic, conditions, subscripts, and ordinary formal arguments of free
-functions/methods) values are **not converted**: arithmetic and ordinary arguments give a
-positioned "conversion is only allowed at a binding site …" error; the ADT constructor payload is
+functions/methods other than the section 4.82 argument-position borrowing conversion) values
+are **not converted**: arithmetic and the remaining ordinary arguments give a positioned
+"conversion is only allowed at a binding site …" error; the ADT constructor payload is
 a binding site in the table above and is not an "ordinary argument"; other positions keep C's
 existing behavior.
 
@@ -5333,15 +5336,18 @@ nothing and needs no `free`; `printf` and `%s` are unchanged;
 | --- | --- | --- | --- | --- |
 | `Str` | borrowed view (interface/passing) | `slice` / `as_` view | `to_string` (new `String`) | `to_char_str(buf, cap)` |
 | `String` | owning/storage handle | `as_str()` | `to_string()` (deep copy; `copy()` shares) | `to_char_str(buf, cap)` |
-| `CharStr` (`char *` map trait) | C interop exit | `as_str()` | `to_string()` | `to_char_str(buf, cap)` / `printf` |
+| `CharStr` (`char *` map trait) | C interop exit | `as_str()` | `to_string()` | `printf` (already a C string) |
 
 `Str` is a borrowed view (interface/passing), `String` is the owning/storage handle, and
 `CharStr` (the `char *` map trait) is the C interop exit. Naming: `as_` yields a borrowed view (zero-copy); `to_` yields a fresh
 owning copy (one copy); `to_char_str(buf, cap)` is the stack-buffer C exit (-1 when
-capacity is insufficient). Prefer `Str` parameters; the owning direction
-(`Str` -> `String`/`CharStr`) is always explicit. At argument position the borrowing
-direction (`String`/`CharStr` -> `Str`) is inserted by the type layer; returns,
-assignments and storage positions do not convert implicitly.
+capacity is insufficient). Legacy exception: `CharStr.to_str()` (the SH-150 spelling)
+remains as a compatibility alias for `as_str()` (it also returns a borrowed view); new code
+uses `as_str()`, and the old spelling is slated for removal in a later MINOR. Prefer `Str`
+parameters; the owning direction (`Str` -> `String`/`CharStr`) is always explicit -- an
+implicit owning conversion would undercut SH-150's borrowed-view contract (D-59). At
+argument position the borrowing direction (`String`/`CharStr` -> `Str`) is inserted by the
+type layer; returns, assignments and storage positions do not convert implicitly.
 
 **`char *` ban (SH-227, D-66).** The Ct source face (the `.ct` files under
 `selfhost/ct-ast` and `lib/core`) keeps no bare `char *` spelling: signatures, fields and
@@ -5722,7 +5728,7 @@ MVP narrowing; the extension triggers are in D-035 §2 D2.2 and §11 errata.
 
 **Type whitelist and rendering.** A placeholder's static type is normalised through `type_key`
 and must be one of the rows below; anything else reports D035-2 with a "convert first" hint
-(e.g. `.to_str()`). There is no implicit numeric promotion and no `char * <-> Str` conversion:
+(e.g. `.as_str()`). There is no implicit numeric promotion and no `char * <-> Str` conversion:
 
 | Type | Rendering | Append kernel |
 | --- | --- | --- |

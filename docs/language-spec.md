@@ -3573,8 +3573,9 @@ parse("ab", n);  /* 调用点不写 out */
   `Str.slice(start,n) -> Str`（视图）。
 - **C 字符串视图（CORE-STR）**：`Str::from_char_str(const char *p)`（NUL 结尾；`p` 为 NULL 时
   归一为 `{ptr=0,len=0}` 空视图）、`Str::from_bytes(const char *p, int len)`（显式长度，可含
-  内嵌 `\0`；`p` 为 NULL 或 `len < 0` 归一为空视图）、`char *.to_str()`（等价于
-  `from_char_str`）。三者只借用、不复制、不分配，返回的 `Str` 不得越过源；需要长期持有时用
+  内嵌 `\0`；`p` 为 NULL 或 `len < 0` 归一为空视图）、`char *.as_str()`（等价于
+  `from_char_str`；`char *.to_str()` 是 SH-150 兼容旧拼写，新代码用 `as_str()`）。
+  三者只借用、不复制、不分配，返回的 `Str` 不得越过源；需要长期持有时用
   `to_string()` 取 owning 副本。
   跨编码只走显式工厂：`U16String::from_utf8(Str)`、
   `U16String::from_utf16(U16Str)`、`String::from_utf16(U16Str)`、`to_utf8()`、`to_utf16()`；
@@ -4162,7 +4163,8 @@ trait 的 `as` 结果一致，编译器就把它改写成同一次显式调用�
 字符串字面量物化为编译器发射的 immortal `String`（`refs = -1`，Drop 不释放），已声明的
 `as` / `map binding` 转换也在这一位生效。`Str` / `U16Str` 裸视图仍按 LANG-22 / LANG-29 S2
 在 ADT 声明处直接硬错，不因该绑定点放宽；非 owning 的算术、条件、下标与自由函数/方法的普通
-形参实参仍不转换（§4.76 表达式禁令）。`CT_BINDING_CONVERSION=0` 同时关闭该位，恢复 v1.0 的
+形参实参仍不转换（§4.76 表达式禁令；§4.82 参数位借用方向的 `String`/`CharStr`→`Str`
+转换除外）。`CT_BINDING_CONVERSION=0` 同时关闭该位，恢复 v1.0 的
 `expected/got`。
 
 **`out` 实参写回（D-020 §6.1）。** 自由函数、固有方法与 trait 方法的
@@ -4185,8 +4187,8 @@ GNU 语句表达式（编译器的 `?` 已使用同一扩展）：
 显式 `.as<T>()` / `.to<T>()` 不受开关影响（它们从来不是隐式转换）。默认值（未设置
 或非 `0`）为开。
 
-表达式内（算术、条件、下标、自由函数/方法的普通形参实参）**不转换**：算术与普通实参
-会给出 “conversion is only allowed at a binding site …” 的定位错误；ADT 构造 payload
+表达式内（算术、条件、下标，以及除 §4.82 参数位借用方向转换外的自由函数/方法普通
+形参实参）**不转换**：算术与其余普通实参会给出 “conversion is only allowed at a binding site …” 的定位错误；ADT 构造 payload
 是上表的绑定点，不属于“普通实参”；其余位置保持 C 原有行为。
 
 **查找缺失与歧义。**
@@ -4349,9 +4351,9 @@ trait CharStr {                /* map trait CharStr for type char * */
 | --- | --- | --- | --- | --- |
 | `Str` | 借用视图（接口/传递） | `slice` / `as_` 视图 | `to_string`（新 `String`） | `to_char_str(buf, cap)` |
 | `String` | 拥有/存储句柄 | `as_str()` | `to_string()`（深拷贝；`copy()` 共享） | `to_char_str(buf, cap)` |
-| `CharStr`（`char *` 的 map trait） | C 互操作出口 | `as_str()` | `to_string()` | `to_char_str(buf, cap)` / `printf` |
+| `CharStr`（`char *` 的 map trait） | C 互操作出口 | `as_str()` | `to_string()` | `printf`（自身即 C 串） |
 
-`Str` 是借用视图（接口/传递）、`String` 是拥有/存储句柄、`CharStr`（`char *` 的 map trait）是 C 互操作出口。命名约定：`as_` 产出借用视图（零拷贝），`to_` 产出新的拥有副本（one copy）；`to_char_str(buf, cap)` 是栈缓冲 C 出口（容量不足 -1）。Ct 代码优先把 `Str` 用作形参；拥有方向（`Str`→`String`/`CharStr`）必须显式。参数位的借用方向（`String`/`CharStr`→`Str`）由类型层自动插入视图转换；返回值、赋值和存储位不隐式转换。
+`Str` 是借用视图（接口/传递）、`String` 是拥有/存储句柄、`CharStr`（`char *` 的 map trait）是 C 互操作出口。命名约定：`as_` 产出借用视图（零拷贝），`to_` 产出新的拥有副本（one copy）；`to_char_str(buf, cap)` 是栈缓冲 C 出口（容量不足 -1）。旧拼写例外：`CharStr.to_str()`（SH-150）保留为 `as_str()` 的兼容别名（同样返回借用视图）；新代码用 `as_str()`，该旧拼写计划在后续 MINOR 删除。Ct 代码优先把 `Str` 用作形参；拥有方向（`Str`→`String`/`CharStr`）必须显式——隐式分配会架空 SH-150 的借用视图契约（D-59）。参数位的借用方向（`String`/`CharStr`→`Str`）由类型层自动插入视图转换；返回值、赋值和存储位不隐式转换。
 
 **`char *` 禁用口径（SH-227，D-66）。** Ct 源码面（`selfhost/ct-ast` 与 `lib/core` 的
 `.ct`）不写裸 `char *` 拼写：签名、字段、局部变量按 `Str`（借用视图、接口传递）→
@@ -4673,7 +4675,7 @@ int main(void)
 与 §11 errata。
 
 **类型白名单与渲染。** 占位的静态类型按 `type_key` 归一后只接受下表；其它类型报 D035-2 并提示
-先转换（如 `.to_str()`），不做隐式数值提升、不做 `char * ↔ Str` 互转：
+先转换（如 `.as_str()`），不做隐式数值提升、不做 `char * ↔ Str` 互转：
 
 | 类型 | 渲染 | 追加内核 |
 | --- | --- | --- |

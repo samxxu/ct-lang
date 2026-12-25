@@ -74,8 +74,8 @@ receiver 是 C 格式串，实参走 `vfprintf`，零实参输出自身，`%` �
 `String`（LANG-37；spec §4.82），`print` / `println` 不再解析模板。纯写出用
 `print_to(void *out)` / `println_to(void *out)`（不解析 `%`，`Str` / `String` / `CharStr` 三者都有），
 以及只写 stdout 的 `write()` / `puts()` 便捷方法（F20/SEC-26：纯字节、`%n` 不当格式、内嵌 `\0` 是数据）。
-`print` / `println` 的 receiver 是格式串，**不要**把不可信文本交给它们。要 `char *` 视图用 `Str` 的
-`cstr()` / `as_str()`，要独立 owning 副本用 `to_string()` / `concat()`。
+`print` / `println` 的 receiver 是格式串，**不要**把不可信文本交给它们。要 `Str` 视图用 `as_str()`，要 NUL 结尾的 C 缓冲用
+`to_char_str(buf, cap)`（`char *.to_str()` 是 SH-150 兼容旧拼写），要独立 owning 副本用 `to_string()` / `concat()`。
 
 ### SH-120：U16 公开名迁移（破坏性命名，带兼容窗）
 
@@ -201,7 +201,7 @@ pub trait Handback { void handback(); }
   `as_str()` / `get()` / `byte_slice()` 收窄为只读视图。8 字节
   `struct ct_str_hdr { int refs; int aux; }` 位于 `ptr - 8`，`refs = -1` 为 immortal（字面量 / 空串，
   `release` 是 no-op）。`String` 不可变：`s[i]` 是只读单码点 `Str`，写是硬错；`.data` 是只读原始视图
-  （`const char *`，不保证 NUL，只能下标），`cstr()` 是唯一 C 边界出口。显式协议 `copy` / `retain` /
+  （`const char *`，不保证 NUL，只能下标），`to_char_str(buf, cap)` 是唯一 C 边界出口。显式协议 `copy` / `retain` /
   `release`；`Vec` / `Map` 插入由元素 glue 自动 retain；D-013 §3 的自动半部（SH-102，v0.80.1）：
   按值传参入口 retain、被调方出口 release，字段赋值 / 非局部 owning return retain，局部句柄 return
   按 move，重新赋值先 retain 后 release 旧值，作用域释放 owning 局部；借用视图（`Vec.get` /
@@ -210,7 +210,7 @@ pub trait Handback { void handback(); }
   被类型检查拒绝。
 - **`Str` 工厂（CORE-STR / SH-150）**：`Str::from_char_str(const char *p)`（NUL 结尾；`p` 为
   NULL 时归一为空视图）、`Str::from_bytes(const char *p, int len)`（显式长度，可含内嵌 `\0`；
-  `p` 为 NULL 或 `len < 0` 归一为空视图）、`char *.to_str()`（等价于 `from_char_str`）。
+  `p` 为 NULL 或 `len < 0` 归一为空视图）、`char *.as_str()`（等价于 `from_char_str`；`char *.to_str()` 是 SH-150 兼容旧拼写）。
   三者只借用、不复制、不分配；返回的视图不得越过源，需要持有时用 `.to_string()` 取 owning
   副本。消费端不要自己拼长度视图。
 - **旧 owning `Str` 已删除（Phase 80 S5b）**：`lib/core/StrLegacy.h.ct` 与 `namespace std::str`

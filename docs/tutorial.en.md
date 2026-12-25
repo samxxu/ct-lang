@@ -2873,7 +2873,7 @@ int main(void)
 ```
 
 - Placeholder whitelist: `Str` / `String` / `char *` / `int` / `long` / `bool`; anything else
-  needs `.to_str()` first, otherwise the compile-time error is D035-2. A field path writes `.`
+  needs `.as_str()` first, otherwise the compile-time error is D035-2. A field path writes `.`
   only (bind a pointer receiver to a local first).
 - **`.format()` does no printf parsing**: literal segments and `Str` / `String` placeholders are
   appended by bytes, so `%` / `%s` / `%n` in template text or values are data (`%n` writes no

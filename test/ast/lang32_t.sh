@@ -213,7 +213,7 @@ int main(void) {
     return 0;
 }
 CT
-expect_error "D035-2" "$work/e2.ct" "cannot format 'struct Point' in a template placeholder; supported types are 'Str', 'String', 'char *', 'int', 'long', 'bool' -- convert the value first (for example '.to_str()')"
+expect_error "D035-2" "$work/e2.ct" "cannot format 'struct Point' in a template placeholder; supported types are 'Str', 'String', 'char *', 'int', 'long', 'bool' -- convert the value first (for example '.as_str()')"
 
 cat >"$work/e3.ct" <<'CT'
 int main(void) {

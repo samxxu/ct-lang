@@ -66,6 +66,7 @@ pub trait CharStr {
     void printf(...);
     Str as_str();
     String to_string();
+    /* SH-225: legacy view alias from SH-150; new code uses as_str(). */
     Str to_str();
 }
 
@@ -115,5 +116,6 @@ map trait CharStr for type char * {
        copy. */
     as_str(s) -> ct_Str_from_char_str(s);
     to_string(s) -> ct_String_from_char_str(s);
+    /* SH-225: compatibility alias for as_str(); the spec documents the exception. */
     to_str(s) -> ct_Str_from_char_str(s);
 }

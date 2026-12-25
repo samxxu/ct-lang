@@ -84,3 +84,24 @@ Checker（`checker-sh225`，D-60②）在当前树 `0bb7e52e4` 独立重建 ct-a
   （`:4352`）把 `to_char_str` 列在 `CharStr` 的 C 边界，但 `char *` 实无该方法。
 
 现状：卡保持 open；A2/A4/A6 已满足，A1 待决策，A3/A5 待修。未登台账（未放行）。
+
+## 第 2 轮修复（DEV，2026-12-25）——对 checker-sh225 三项
+
+- **A1（命名约定）**：按 2026-12-20 REV P2-1 的备选方案「在规范中明确标注为兼容别名例外」
+  处理（不删 SH-150 已 verified API）：`CharStr.to_str()` 保留为 `as_str()` 的兼容别名，
+  `lib/core/CharStr.m.ct` 与 spec 三类型段/§4.70 明文标注「SH-150 旧拼写，新代码用
+  `as_str()`，后续 MINOR 删除」；`char *.to_str()` 的现行写法改为 `char *.as_str()`，
+  并同步 tutorial / guide / `lib/core/README`；模板 D035-2 提示与 `lang32_t` 期望改为
+  `.as_str()`。
+- **A3（SH-224 联动）**：`emit/EmitWriters.h.ct` 的语句/表达式两条 `char *` 占位路径改发
+  `ct_Str_from_char_str((p))`（即 `CharStr::as_str` 映射），不再手拼
+  `ct_str_view((p), ct_str_len((p)))`。红证 `550da14bf`（`test/ast/sh224_format_parts.sh`
+  新增 A3 断言在旧编译器下 FAIL）；修复后该夹具 OK。
+- **A5（spec）**：三类型段补 SH-150 理由（拥有方向隐式会架空借用视图契约，D-59）；
+  修正 §4.76/§4.82 中「普通形参实参不转换」两处与 C8 冲突的表述（zh/en 同步）。
+- **A2 文档残余**：`lib/core/README(.en).md` 中 `cstr()` 现行 API 说明改为
+  `to_char_str(buf, cap)`；三类型表 CharStr 的 C 边界改为 `printf`（自身即 C 串）。
+- **指标随批**：lang73-census（行数）、`docs/history/p88_metrics.md`（emitted_after
+  194825 → 194817）；seed 重签 274789 行，`check-seed` 两轮逐字节 OK；charstr/libc/
+  dogfood/type-cap/g0/g1/g6/g8/check-docs 绿；目标夹具 sh225_c56/c8、
+  core_str_factories、p81_box、lang32_t、lang37、lang30/33/35 全绿。

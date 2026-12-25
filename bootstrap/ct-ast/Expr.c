@@ -1163,7 +1163,7 @@ static int ct_grammar_ExprTemplate_grammar_ExprTemplateOps_tmpl_emit_placeholder
                             r = _self->__grammar_exprtemplateops_vptr->tmpl_printf(_self, e, "%d", "int", srcpos);
                         }
                         else                         {
-                            ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("cannot format '%s' in a template placeholder; supported types are 'Str', 'String', 'char *', 'int', 'long', 'bool' -- convert the value first (for example '.to_str()')", tp), ct_grammar_PsUtilNs_path());
+                            ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("cannot format '%s' in a template placeholder; supported types are 'Str', 'String', 'char *', 'int', 'long', 'bool' -- convert the value first (for example '.as_str()')", tp), ct_grammar_PsUtilNs_path());
                             return (-1);
                         }
                     }

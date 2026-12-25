@@ -3683,11 +3683,11 @@ impl EmitArgTempOps for EmitArgTemp {
                         if (g_slices.expr->emit_expr( a) != 0) return -1;
                         fputs(").len },\n", ct_host->env.out);
                     } else if (tag == 3) {
-                        fputs("ct_str_view((", ct_host->env.out);
+                        /* SH-225 A3: the char * placeholder goes through the
+                           CharStr::as_str mapping (ct_Str_from_char_str). */
+                        fputs("ct_Str_from_char_str((", ct_host->env.out);
                         if (g_slices.expr->emit_expr( a) != 0) return -1;
-                        fputs("), ct_str_len((", ct_host->env.out);
-                        if (g_slices.expr->emit_expr( a) != 0) return -1;
-                        fputs("))),\n", ct_host->env.out);
+                        fputs(")),\n", ct_host->env.out);
                     } else if (tag == 4 || tag == 5 || tag == 6) {
                         fprintf(ct_host->env.out,
                                 "(struct Str){ %s_b%d, (int)strlen(%s_b%d) },\n",
@@ -3778,11 +3778,10 @@ impl EmitArgTempOps for EmitArgTemp {
                     if (g_slices.expr->emit_expr( a) != 0) return -1;
                     fputs(").len }, ", ct_host->env.out);
                 } else if (tag == 3) {
-                    fputs("ct_str_view((", ct_host->env.out);
+                    /* SH-225 A3: CharStr::as_str mapping, not a hand view. */
+                    fputs("ct_Str_from_char_str((", ct_host->env.out);
                     if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs("), ct_str_len((", ct_host->env.out);
-                    if (g_slices.expr->emit_expr( a) != 0) return -1;
-                    fputs("))), ", ct_host->env.out);
+                    fputs(")), ", ct_host->env.out);
                 } else if (tag == 4 || tag == 5 || tag == 6) {
                     fprintf(ct_host->env.out,
                             "(struct Str){ %s_b%d, (int)strlen(%s_b%d) }, ",

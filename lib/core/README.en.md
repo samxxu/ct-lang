@@ -89,8 +89,9 @@ different path: only `.format()` on a literal receiver parses braces and returns
 `print_to(void *out)` / `println_to(void *out)` (no `%` parsing; all three of `Str` / `String` /
 `CharStr` have them), plus the stdout-only `write()` / `puts()` convenience methods (F20/SEC-26:
 raw bytes, `%n` is never a format directive, an embedded `\0` is data). The receiver of
-`print` / `println` is a format string, so **do not** hand them untrusted text. For a `char *`
-view use `Str`'s `cstr()` / `as_str()`; for an independent owning copy use `to_string()` /
+`print` / `println` is a format string, so **do not** hand them untrusted text. For a `Str` view use `as_str()`; for a
+NUL-terminated C buffer use `to_char_str(buf, cap)` (`char *.to_str()` is the SH-150
+compatibility spelling); for an independent owning copy use `to_string()` /
 `concat()`.
 
 ### SH-120: the U16 public-name migration (a breaking rename with a compatibility window)
@@ -253,7 +254,8 @@ mapping method and differs from a field.
   `struct ct_str_hdr { int refs; int aux; }` sits at `ptr - 8`, and `refs = -1` means immortal
   (literals / empty string, `release` is a no-op). `String` is immutable: `s[i]` is a read-only
   single-codepoint `Str`, writing is a hard error; `.data` is a read-only raw view (`const char *`,
-  not guaranteed NUL-terminated, subscript only), and `cstr()` is the only C boundary exit.
+  not guaranteed NUL-terminated, subscript only), and `to_char_str(buf, cap)` is the only C
+  boundary exit.
   Explicit protocol `copy` / `retain` / `release`; `Vec` / `Map` insertion retains automatically
   through element glue; the automatic half of D-013 §3 (SH-102, v0.80.1): retain at by-value
   parameter entry, release at the callee's exits, retain on field assignment / non-local owning
@@ -266,7 +268,8 @@ mapping method and differs from a field.
 - **`Str` factories (CORE-STR / SH-150)**: `Str::from_char_str(const char *p)` (NUL-terminated; a
   NULL `p` normalises to the empty view), `Str::from_bytes(const char *p, int len)` (explicit
   length, an embedded `\0` is data; a NULL `p` or `len < 0` normalises to the empty view), and
-  `char *.to_str()` (the same factory as `from_char_str`). All three borrow only -- no copy, no
+  `char *.as_str()` (the same factory as `from_char_str`; `char *.to_str()` is the SH-150
+  compatibility spelling). All three borrow only -- no copy, no
   allocation; the view must not outlive the source, so use `.to_string()` for an owning copy.
   Consumers must not spell the length view by hand.
 - **The old owning `Str` is deleted (Phase 80 S5b)**: the `lib/core/StrLegacy.h.ct` and
