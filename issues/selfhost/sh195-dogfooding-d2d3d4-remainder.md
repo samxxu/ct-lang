@@ -1203,3 +1203,18 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   seed 重签 128 `.c` + 130 `.h` / 275242 行，`check-seed` 两轮逐字节通过。
 - 未关闭 D2：余 **52**（4 簇 18 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片⑯·Expr `TypeSpelling.qseg` → `Vec<char *>`（2026-12-26，battle A 第三切片）
+
+- 红证（T-7）：`baseline: f54eebc10`，`test/gates/d2_grammar6_realloc.sh`：
+  `FAIL d2_grammar6_realloc: grammar realloc=18 (expected <= 16)`。
+- 改动：`TypeSpelling.qseg` 的裸数组 + `qsegcap` 改 `Vec<char *>`；
+  `parse_qual_path` 的 `seg` 改 `Vec<char *> *`，用 `clear`/`push`/`get`；
+  `expr_static_method_target` 同步接收 `Vec<char *> *seg`；`push` 处加
+  `(char *)` 转型以消除 `-Wincompatible-pointer-types`（首版 2 条告警，已修）。
+- 绿：`grammar` realloc 18→16，全树 52→50；`libc-ratchet` OK（`realloc=50`；
+  `Expr.h.ct` pin 6→4，pin 合计=50）；`d2_grammar6_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 45/45；p88 `emitted_after` 195132→195106；
+  `lang73-census` 按 `Expr.h.ct` 新行数重 pin；seed 重签 128 `.c` + 130 `.h` /
+  275215 行，`check-seed` 两轮逐字节通过。
+- 未关闭 D2：余 **50**（4 簇 16 + 零散 34）；验收仍为 `realloc` 直调归零。
+

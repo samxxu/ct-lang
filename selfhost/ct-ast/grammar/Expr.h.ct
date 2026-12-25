@@ -522,7 +522,7 @@ pub void expr_iter_pop(){
     if (self->slices.subscript->niter > 0) self->slices.subscript->niter = self->slices.subscript->niter - 1;
 }
 
-pub int expr_static_method_target( const char **seg, int nseg,
+pub int expr_static_method_target( Vec<char *> *seg, int nseg,
                                      const char **ibase){
     const char *tb = "";
     char *join = 0;
@@ -531,7 +531,7 @@ pub int expr_static_method_target( const char **seg, int nseg,
     if (nseg < 2) return -1;
     if (nseg == 2) {
     struct BareTable *w11_bares_s1 = self->wire.sym->bares();
-        tb = w11_bares_s1->resolve_type_text(seg[0]);
+        tb = w11_bares_s1->resolve_type_text(seg->get(0));
         if (!tb || !tb[0]) return -1;
     } else {
         if (source::TextNs::init(&join, &jcap, 160) != 0) return -3;
@@ -540,7 +540,7 @@ pub int expr_static_method_target( const char **seg, int nseg,
                 source::TextNs::release(&join, &jcap);
                 return -3;
             }
-            if (source::TextNs::cat(&join, &jcap, seg[i]) != 0) {
+            if (source::TextNs::cat(&join, &jcap, seg->get(i)) != 0) {
                 source::TextNs::release(&join, &jcap);
                 return -3;
             }
@@ -554,7 +554,7 @@ pub int expr_static_method_target( const char **seg, int nseg,
             }
         } else {
         struct BareTable *w11_bares_s2 = self->wire.sym->bares();
-            tb = w11_bares_s2->resolve_type_text(seg[nseg - 2]);
+            tb = w11_bares_s2->resolve_type_text(seg->get(nseg - 2));
         }
         source::TextNs::release(&join, &jcap);
         if (!tb || !tb[0]) return -1;
@@ -562,7 +562,7 @@ pub int expr_static_method_target( const char **seg, int nseg,
     {
         const char *base = source::ct_internf("struct %s", tb);
         if (!base) return -3;
-        smi = self->slices.instantiate->inst_static_method(base, seg[nseg - 1]);
+        smi = self->slices.instantiate->inst_static_method(base, seg->get(nseg - 1));
         if (smi == -1) return -1;
         *ibase = base;
         return smi;
@@ -7330,7 +7330,7 @@ impl ExprQualArgsOps for Expr {
         char *qpath = 0;
         char *cand = 0;
         int qcap = 0, ccap = 0;
-        const char **seg;
+        Vec<char *> *seg;
         const char *name = "";
         const char *cname = "";
         int nseg, fi, i, is_call, rc = -1;
@@ -7349,16 +7349,12 @@ impl ExprQualArgsOps for Expr {
         /* S1a-0 C2o: the segments live in a growing row block. The old
            `seg[8][160]` cut a qualified path at eight segments; only the
            formal text bound applies now. */
-        seg = ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qseg;
-        if (ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qsegcap < 8) {
-            const char **grown = (const char **)realloc(seg, 8 * sizeof(*grown));
-            if (!grown) { rc = self->wire.sup->ps_fail( "out of memory"); goto done; }
-            seg = grown;
-            ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qseg = seg;
-            ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qsegcap = 8;
+        seg = &ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qseg;
+        seg->clear();
+        if (seg->push((char *)source::InternNs::intern(first)) == 0) {
+            rc = self->wire.sup->ps_fail( "out of memory");
+            goto done;
         }
-        seg[0] = source::InternNs::intern(first);
-        if (!seg[0]) { rc = self->wire.sup->ps_fail( "out of memory"); goto done; }
         nseg = 1;
         for (;;) {
             if (self->wire.stream.peek() != T_PUNCT || !self->wire.stream.tok_is("::")) {
@@ -7370,23 +7366,15 @@ impl ExprQualArgsOps for Expr {
                 rc = self->wire.sup->ps_fail( "expected a name after '::'");
                 goto done;
             }
-            if (nseg >= ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qsegcap) {
-                int ncap = ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qsegcap * 2;
-                const char **grown;
-                if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
-                if (nseg >= ncap) {
-                    rc = self->wire.sup->ps_fail( "qualified name is too long");
-                    goto done;
-                }
-                grown = (const char **)realloc(ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qseg, (size_t)ncap * sizeof(*grown));
-                if (!grown) { rc = self->wire.sup->ps_fail( "out of memory"); goto done; }
-                ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qseg = grown;
-                ExprCoreNs::expr_type_spelling(self->slices.type_parse)->qsegcap = ncap;
-                seg = grown;
+            if (nseg >= TEXT_LIMIT) {
+                rc = self->wire.sup->ps_fail( "qualified name is too long");
+                goto done;
             }
-            seg[nseg] = source::InternNs::intern_len(self->wire.stream.text_ptr(),
-                                                     self->wire.stream.text_len());
-            if (!seg[nseg]) { rc = self->wire.sup->ps_fail( "out of memory"); goto done; }
+            if (seg->push((char *)source::InternNs::intern_len(self->wire.stream.text_ptr(),
+                                                       self->wire.stream.text_len())) == 0) {
+                rc = self->wire.sup->ps_fail( "out of memory");
+                goto done;
+            }
             nseg++;
             self->wire.sup->ps_lex_next();
             if (self->wire.stream.peek() != T_PUNCT || !self->wire.stream.tok_is("::")) break;
@@ -7397,12 +7385,12 @@ impl ExprQualArgsOps for Expr {
                 rc = self->wire.sup->ps_fail( "out of memory");
                 goto done;
             }
-            if (source::TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
+            if (source::TextNs::cat(&qpath, &qcap, seg->get(i)) != 0) {
                 rc = self->wire.sup->ps_fail( "out of memory");
                 goto done;
             }
         }
-        name = seg[nseg - 1];
+        name = seg->get(nseg - 1);
         /* SH-120: `core::utf16::U16String::from_utf8` / `U16Str` name the
            built-in layer's nested namespace; its C symbols stay in the root
            namespace, so the qualifier maps to the bare spelling exactly like
@@ -7419,7 +7407,7 @@ impl ExprQualArgsOps for Expr {
             && self->wire.stream.tok_is(".")) {
             char *tq = 0;
             int tqcap = 0, st = -1;
-            if (source::ct_text_fmt(&tq, 64, "%s_%s", qpath, seg[nseg - 1]) == 0) {
+            if (source::ct_text_fmt(&tq, 64, "%s_%s", qpath, seg->get(nseg - 1)) == 0) {
             struct AliasTable *w11_aliases_79 = self->wire.sym->aliases()->table;
 
                 st = w11_aliases_79->find_trait(tq);
@@ -7432,7 +7420,7 @@ impl ExprQualArgsOps for Expr {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
+                    if (source::TextNs::cat(&qpath, &qcap, seg->get(i)) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7455,7 +7443,7 @@ impl ExprQualArgsOps for Expr {
             if (source::TextNs::init(&dtag, &dtagcap, 160) == 0) {
                 for (di = 0; di < nseg; di++) {
                     if (di > 0 && source::TextNs::cat(&dtag, &dtagcap, "_") != 0) break;
-                    if (source::TextNs::cat(&dtag, &dtagcap, seg[di]) != 0) break;
+                    if (source::TextNs::cat(&dtag, &dtagcap, seg->get(di)) != 0) break;
                 }
                 struct AdtTable *adt_7300 = self->wire.sym->adt();
                 if (di == nseg && adt_7300->find_struct(dtag) >= 0)
@@ -7481,13 +7469,13 @@ impl ExprQualArgsOps for Expr {
                 }
                 if (smt6 == -2 || smt6 >= 0) {
                     *form = 6;
-                    name = seg[nseg - 1];
+                    name = seg->get(nseg - 1);
                     cname = sibase6;
                     rc = 0;
                     goto done;
                 }
             }
-            if (source::ct_text_printf(&cand, &ccap, "%s_%s", qpath, seg[nseg - 1]) != 0) {
+            if (source::ct_text_printf(&cand, &ccap, "%s_%s", qpath, seg->get(nseg - 1)) != 0) {
                 rc = self->wire.sup->ps_fail( "out of memory");
                 goto done;
             }
@@ -7500,12 +7488,12 @@ impl ExprQualArgsOps for Expr {
                    When the spelling carries no '_' the prefix is empty and the
                    bare function name is retried -- that is how an imported
                    namespace-less unit (`plain::twice`) resolves. */
-                const char *tn = w11_bares_23->resolve_type_text(seg[0]);
+                const char *tn = w11_bares_23->resolve_type_text(seg->get(0));
                 const char *us = tn ? strrchr(tn, '_') : (const char *)0;
                 int plen = us ? (int)(us - tn + 1) : 0;
                 if (source::TextNs::reset(&cand, &ccap, 160) != 0
                     || source::ct_text_printf(&cand, &ccap, "%.*s%s",
-                                                plen, tn ? tn : "", seg[1]) != 0) {
+                                                plen, tn ? tn : "", seg->get(1)) != 0) {
                     rc = self->wire.sup->ps_fail( "out of memory");
                     goto done;
                 }
@@ -7521,7 +7509,7 @@ impl ExprQualArgsOps for Expr {
                 }
                 if (smt6 == -2 || smt6 >= 0) {
                     *form = 6;
-                    name = seg[nseg - 1];
+                    name = seg->get(nseg - 1);
                     cname = sibase6;
                     rc = 0;
                     goto done;
@@ -7538,13 +7526,13 @@ impl ExprQualArgsOps for Expr {
                 int tqcap = 0, st = -1;
                 if (nseg == 2) {
                 struct BareTable *w11_bares_24 = self->wire.sym->bares();
-                    const char *tn = w11_bares_24->resolve_type_text(seg[0]);
+                    const char *tn = w11_bares_24->resolve_type_text(seg->get(0));
                     struct AliasTable *w11_aliases_80 = self->wire.sym->aliases()->table;
 
                     if (tn) st = w11_aliases_80->find_trait(tn);
                     struct AliasTable *w11_aliases_81 = self->wire.sym->aliases()->table;
 
-                    if (st < 0) st = w11_aliases_81->find_trait(seg[0]);
+                    if (st < 0) st = w11_aliases_81->find_trait(seg->get(0));
                 } else if (source::ct_text_fmt(&tq, 64, "%s", qpath) == 0) {
                 struct AliasTable *w11_aliases_82 = self->wire.sym->aliases()->table;
 
@@ -7554,7 +7542,7 @@ impl ExprQualArgsOps for Expr {
                 if (st >= 0 && self->wire.sym->adt()->traits[st].is_static) {
                     int mi2, okm = 0;
                     for (mi2 = 0; mi2 < self->wire.sym->adt()->traits[st].nm; mi2++)
-                        if (strcmp(self->wire.sym->adt()->traits[st].m[mi2].name, seg[nseg - 1]) == 0)
+                        if (strcmp(self->wire.sym->adt()->traits[st].m[mi2].name, seg->get(nseg - 1)) == 0)
                             okm = 1;
                     if (okm) {
                         int nsh = 0, mp2, bi2;
@@ -7564,7 +7552,7 @@ impl ExprQualArgsOps for Expr {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
-                            if (source::TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
+                            if (source::TextNs::cat(&qpath, &qcap, seg->get(i)) != 0) {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
@@ -7587,7 +7575,7 @@ impl ExprQualArgsOps for Expr {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
-                            if (source::TextNs::cat(&cand, &ccap, seg[i]) != 0) {
+                            if (source::TextNs::cat(&cand, &ccap, seg->get(i)) != 0) {
                                 rc = self->wire.sup->ps_fail( "out of memory");
                                 goto done;
                             }
@@ -7600,7 +7588,7 @@ impl ExprQualArgsOps for Expr {
                             if (strcmp((*self->tables.maps)[mp2].inst, cand) != 0) continue;
                             for (bi2 = 0; bi2 < (*self->tables.maps)[mp2].nb; bi2++)
                                 if (strcmp((*self->tables.maps)[mp2].b[bi2].method,
-                                           seg[nseg - 1]) == 0) nsh = 1;
+                                           seg->get(nseg - 1)) == 0) nsh = 1;
                             if (nsh) break;
                         }
                         /* form 3's `text3` is the namespace path, so the host
@@ -7613,14 +7601,14 @@ impl ExprQualArgsOps for Expr {
                                     rc = self->wire.sup->ps_fail( "out of memory");
                                     goto done;
                                 }
-                                if (source::TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
+                                if (source::TextNs::cat(&qpath, &qcap, seg->get(i)) != 0) {
                                     rc = self->wire.sup->ps_fail( "out of memory");
                                     goto done;
                                 }
                             }
                         }
                         name = self->wire.sym->adt()->traits[st].name;
-                        cname = seg[nseg - 1];
+                        cname = seg->get(nseg - 1);
                         *form = nsh ? 3 : 5;
                         rc = 0;
                         goto done;
@@ -7644,7 +7632,7 @@ impl ExprQualArgsOps for Expr {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::TextNs::cat(&cand, &ccap, seg[i]) != 0) {
+                    if (source::TextNs::cat(&cand, &ccap, seg->get(i)) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7654,7 +7642,7 @@ impl ExprQualArgsOps for Expr {
                         continue;
                     if (strcmp((*self->tables.maps)[mp].inst, cand) != 0) continue;
                     for (bi = 0; bi < (*self->tables.maps)[mp].nb; bi++) {
-                        if (strcmp((*self->tables.maps)[mp].b[bi].method, seg[nseg - 1]) != 0) continue;
+                        if (strcmp((*self->tables.maps)[mp].b[bi].method, seg->get(nseg - 1)) != 0) continue;
                         if (hits < 2) only[hits] = (*self->tables.maps)[mp].trait;
                         hits++;
                     }
@@ -7662,12 +7650,12 @@ impl ExprQualArgsOps for Expr {
                 if (hits > 1) {
                     rc = self->wire.sup->ps_fail( source::ct_scratch_fmt(
                              "'%s' is ambiguous on '%s': bound by %s and %s",
-                             seg[nseg - 1], cand, only[0], only[1]));
+                             seg->get(nseg - 1), cand, only[0], only[1]));
                     goto done;
                 }
                 if (hits == 1) {
                     name = only[0];
-                    cname = seg[nseg - 1];
+                    cname = seg->get(nseg - 1);
                     if (source::TextNs::reset(&qpath, &qcap, 160) != 0
                         || source::TextNs::cat(&qpath, &qcap, cand) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
@@ -7690,7 +7678,7 @@ impl ExprQualArgsOps for Expr {
            (rejected) qualified variable. */
         {
         struct BareTable *w11_bares_25 = self->wire.sym->bares();
-            const char *tn = w11_bares_25->resolve_type_text(seg[0]);
+            const char *tn = w11_bares_25->resolve_type_text(seg->get(0));
             struct AliasTable *w11_aliases_83 = self->wire.sym->aliases()->table;
 
             if (nseg >= 2 && tn && w11_aliases_83->find_trait(tn) >= 0) {
@@ -7709,14 +7697,14 @@ impl ExprQualArgsOps for Expr {
                             rc = self->wire.sup->ps_fail( "out of memory");
                             goto done;
                         }
-                        if (source::TextNs::cat(&cand, &ccap, seg[i]) != 0) {
+                        if (source::TextNs::cat(&cand, &ccap, seg->get(i)) != 0) {
                             rc = self->wire.sup->ps_fail( "out of memory");
                             goto done;
                         }
                     }
                     rc = self->wire.sup->ps_fail( source::ct_scratch_fmt(
                              "a static trait has no interface value; call '%s::%s.<method>()'",
-                             cand, seg[0]));
+                             cand, seg->get(0)));
                     goto done;
                 }
                 /* the host in underscore form, then the symbol prefix spelled the
@@ -7731,7 +7719,7 @@ impl ExprQualArgsOps for Expr {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::TextNs::cat(&cand, &ccap, seg[i]) != 0) {
+                    if (source::TextNs::cat(&cand, &ccap, seg->get(i)) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
@@ -7749,7 +7737,7 @@ impl ExprQualArgsOps for Expr {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }
-                    if (source::TextNs::cat(&qpath, &qcap, seg[i]) != 0) {
+                    if (source::TextNs::cat(&qpath, &qcap, seg->get(i)) != 0) {
                         rc = self->wire.sup->ps_fail( "out of memory");
                         goto done;
                     }

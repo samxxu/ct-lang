@@ -51,11 +51,9 @@ pub struct TypeSpelling {
        instance. Empty when the last type was not an instance.
        S1a-0 C2p-3: a pool text, so a long template name is not cut here. */
     const char *inst_canon;
-    /* S1a-0 C2o: the segment scratch for `parse_qual_path`, a persistent row
-       block grown on demand (the old local `seg[8][160]` capped a path at
-       eight segments). */
-    const char **qseg;
-    int qsegcap;
+    /* S1a-0 C2o / SH-195 D2: the segment scratch for `parse_qual_path`; a
+       core `Vec<char *>` (the intern pool owns each segment text). */
+    Vec<char *> qseg;
     /* Phase 29: nesting depth of `parse_type` while it reads type arguments;
        deeper than four is refused (L29-4). */
     int  type_depth;

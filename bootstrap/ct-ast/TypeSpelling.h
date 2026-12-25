@@ -560,8 +560,7 @@ struct grammar_TypeSpelling {
     int saw_trait;
     const char * decl_prefix;
     const char * inst_canon;
-    const char * * qseg;
-    int qsegcap;
+    struct Vec_char_p qseg;
     int type_depth;
     const char * in_generic_bound;
     const char * last_bare_tag;
