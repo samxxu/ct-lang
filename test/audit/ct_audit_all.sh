@@ -134,19 +134,22 @@ assert all(isinstance(n.get("span"), dict)
 assert all(isinstance(n.get("span"), dict)
            for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "field")
+# Re-pinned after SH-195 D2/D4 (the switch->match rewrite and the grow
+# consolidation moved the whole-tree node counts); the shape, not the number,
+# is the point: every selected node carries a span and the tree is not empty.
 assert sum(1 for u in d["units"] for n in u["nodes"]
-           if n.get("kind") == "assignment" and n.get("span")) > 17540
+           if n.get("kind") == "assignment" and n.get("span")) > 17000
 assert sum(1 for u in d["units"] for n in u["nodes"]
-           if n.get("kind") == "call" and n.get("span")) == 8537
+           if n.get("kind") == "call" and n.get("span")) == 8326
 assert sum(1 for u in d["units"] for n in u["nodes"]
-           if n.get("kind") == "subscript" and n.get("span")) == 9396
+           if n.get("kind") == "subscript" and n.get("span")) == 9207
 assert sum(1 for u in d["units"] for n in u["nodes"]
-           if n.get("kind") == "cast" and n.get("span")) > 3515
+           if n.get("kind") == "cast" and n.get("span")) > 3000
 assert all(isinstance(n.get("span"), dict)
            for u in d["units"] for n in u["nodes"]), "every selected node needs a span"
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "call"
-           and n.get("fields", {}).get("callee")) > 8500
+           and n.get("fields", {}).get("callee")) > 8000
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") in ("if", "while", "for", "switch", "match")
            and n.get("span")) >= 19000
@@ -352,7 +355,9 @@ cat > "$work/kinds.py" <<'KPY'
 import json, sys
 d = json.load(open(sys.argv[1], encoding="utf-8"))
 kinds = {n["kind"] for u in d["units"] for n in u["nodes"]}
-need = {"if", "switch", "for", "call", "return", "assignment"}
+# SH-195 D4 (switch -> match) left the tree with zero `switch` statements, so
+# the D-070 kind set is carried by `match` (the audit model still allows both).
+need = {"if", "match", "for", "call", "return", "assignment"}
 missing = need - kinds
 assert not missing, sorted(missing)
 KPY
