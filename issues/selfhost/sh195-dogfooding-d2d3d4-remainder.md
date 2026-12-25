@@ -1188,3 +1188,18 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
 - 未关闭 D2：余 **55**（4 簇 21 + 零散 34）；本切片只清掉 `PatGroup.binds` 1 处，
   验收仍为 `realloc` 直调归零，继续按 battle A 的每簇实测推进。
 
+## D2 切片⑮·StmtMatch `PatCtx` 绑定列 → `Vec<char *>`（2026-12-26，battle A 第二切片）
+
+- 红证（T-7）：`baseline: 7b44d97e1`，`test/gates/d2_grammar5_realloc.sh`：
+  `FAIL d2_grammar5_realloc: grammar realloc=21 (expected <= 18)`。
+- 改动：`StmtMatch.type.ct` 的 `PatCtx.bname/btype/bpath` 三个裸数组 + 逐次 `realloc`
+  改 `Vec<char *>`；`pat_bind_finish` 用 `clear` 后 `push`，读取用 `get(i)`；reset
+  用 `clear`；`g_pat.nbind/bcap` 删除。`Vec<const char *>` 当前不能实例化泛型
+  （`type argument 'const char *' cannot instantiate a generic struct`），故用
+  `Vec<char *>` + `(char *)` 转型；池仍拥有文本，`Vec` 元素释放为空操作。
+- 绿：`grammar` realloc 21→18，全树 55→52；`libc-ratchet` OK（`realloc=52`；
+  `StmtMatch` pin 5→2，pin 合计=52）；`d2_grammar5_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 44/44；p88 `emitted_after` 195156→195132；
+  seed 重签 128 `.c` + 130 `.h` / 275242 行，`check-seed` 两轮逐字节通过。
+- 未关闭 D2：余 **52**（4 簇 18 + 零散 34）；验收仍为 `realloc` 直调归零。
+

@@ -160,11 +160,9 @@ struct PatCtx {
     struct PatGroup *grp;       /* the current alternative set */
     int ngrp;
     int grpcap;
-    const char **bname;         /* prepared binding rows for pat_commit */
-    const char **btype;
-    const char **bpath;
-    int nbind;
-    int bcap;
+    Vec<char *> bname;          /* prepared binding rows for pat_commit */
+    Vec<char *> btype;
+    Vec<char *> bpath;
     const char *arm_conds;      /* interned arm condition text (groups, `|`) */
     const char *arm_sig;        /* interned duplicate-detection signature */
     const char *cbase;          /* pat_classify's stripped base, pooled */
@@ -960,10 +958,11 @@ impl Stmt {
 {
     const char *msgbuf = "";
     struct PatGroup *ref;
-    int i, k, j, ncap;
-    const char **grown;
+    int i, k, j;
 
-    g_pat.nbind = 0;
+    g_pat.bname.clear();
+    g_pat.btype.clear();
+    g_pat.bpath.clear();
     g_pat.bind_head = -1;
     if (g_pat.ngrp <= 0) return 0;
     ref = &g_pat.grp[0];
@@ -1042,27 +1041,9 @@ impl Stmt {
             free(enc);
             if (!path) return self->wire.sup->ps_fail( "out of memory");
         }
-        if (g_pat.nbind >= g_pat.bcap) {
-            ncap = g_pat.bcap > 0 ? g_pat.bcap * 2 : 8;
-            if (ncap > CAP_LIMIT) return -1;
-            grown = (const char **)realloc((void *)g_pat.bname,
-                                           (size_t)ncap * sizeof(*grown));
-            if (!grown) return -1;
-            g_pat.bname = grown;
-            grown = (const char **)realloc((void *)g_pat.btype,
-                                           (size_t)ncap * sizeof(*grown));
-            if (!grown) return -1;
-            g_pat.btype = grown;
-            grown = (const char **)realloc((void *)g_pat.bpath,
-                                           (size_t)ncap * sizeof(*grown));
-            if (!grown) return -1;
-            g_pat.bpath = grown;
-            g_pat.bcap = ncap;
-        }
-        g_pat.bname[g_pat.nbind] = nm;
-        g_pat.btype[g_pat.nbind] = ty;
-        g_pat.bpath[g_pat.nbind] = path;
-        g_pat.nbind++;
+        if (g_pat.bname.push((char *)nm) == 0) return -1;
+        if (g_pat.btype.push((char *)ty) == 0) return -1;
+        if (g_pat.bpath.push((char *)path) == 0) return -1;
     }
     return 0;
 }
@@ -1389,9 +1370,9 @@ impl StmtMatchPatternOps for StmtMatchHost {
     int pat_begin(int adt, const char *subject_type, int is_ptr)
     {
         MatchGroupNs::pat_groups_clear(g_pat.grp, g_pat.ngrp);
-        free((void *)g_pat.bname);
-        free((void *)g_pat.btype);
-        free((void *)g_pat.bpath);
+        g_pat.bname.clear();
+        g_pat.btype.clear();
+        g_pat.bpath.clear();
         g_pat.adt = adt;
         g_pat.subject_type = source::InternNs::intern(subject_type ? subject_type : "");
         g_pat.is_ptr = is_ptr;
@@ -1400,11 +1381,6 @@ impl StmtMatchPatternOps for StmtMatchHost {
         g_pat.grp = (struct PatGroup *)0;
         g_pat.ngrp = 0;
         g_pat.grpcap = 0;
-        g_pat.bname = (const char **)0;
-        g_pat.btype = (const char **)0;
-        g_pat.bpath = (const char **)0;
-        g_pat.nbind = 0;
-        g_pat.bcap = 0;
         g_pat.arm_conds = "";
         g_pat.arm_sig = "";
         g_pat.cbase = "";
@@ -1798,7 +1774,7 @@ impl StmtMatch for StmtMatchHost {
         if (self->e->wire.sup->ps_push_scope() != 0) return -1;
         first = -1;
         last = -1;
-        for (i = 0; i < g_pat.nbind; i++) {
+        for (i = 0; i < g_pat.bname.len(); i++) {
             int bind, decl, raw, vi;
             bind = self->e->wire.sup->ps_new_node( N_BIND);
             decl = self->e->wire.sup->ps_new_node( N_DECL);
@@ -1807,10 +1783,10 @@ impl StmtMatch for StmtMatchHost {
                 self->e->wire.sup->ps_pop_scope();
                 return -1;
             }
-            (*self->e->wire.arena->node(bind)).text = source::InternNs::intern(g_pat.bname[i]);
-            (*self->e->wire.arena->node(bind)).text2 = source::InternNs::intern(g_pat.btype[i]);
-            (*self->e->wire.arena->node(bind)).text3 = source::InternNs::intern(g_pat.bname[i]);
-            (*self->e->wire.arena->node(bind)).text4 = source::InternNs::intern(g_pat.bpath[i]);
+            (*self->e->wire.arena->node(bind)).text = source::InternNs::intern(g_pat.bname.get(i));
+            (*self->e->wire.arena->node(bind)).text2 = source::InternNs::intern(g_pat.btype.get(i));
+            (*self->e->wire.arena->node(bind)).text3 = source::InternNs::intern(g_pat.bname.get(i));
+            (*self->e->wire.arena->node(bind)).text4 = source::InternNs::intern(g_pat.bpath.get(i));
             if (!(*self->e->wire.arena->node(bind)).text || !(*self->e->wire.arena->node(bind)).text2
                 || !(*self->e->wire.arena->node(bind)).text3 || !(*self->e->wire.arena->node(bind)).text4) {
                 self->e->wire.sup->ps_pop_scope();
@@ -1827,8 +1803,8 @@ impl StmtMatch for StmtMatchHost {
             struct ParseCtx *w11_ctx_361 = self->e->wire.sym->ctx();
             vi = w11_ctx_361->find_var((*self->e->wire.arena->node(bind)).text);
             if (vi >= 0) w11_scope_359->var_at(vi)->initialized = 1;
-            (*self->e->wire.arena->node(decl)).text = source::InternNs::intern(g_pat.btype[i]);
-            (*self->e->wire.arena->node(decl)).text2 = source::InternNs::intern(g_pat.bname[i]);
+            (*self->e->wire.arena->node(decl)).text = source::InternNs::intern(g_pat.btype.get(i));
+            (*self->e->wire.arena->node(decl)).text2 = source::InternNs::intern(g_pat.bname.get(i));
             (*self->e->wire.arena->node(decl)).aux = 3;
             (*self->e->wire.arena->node(decl)).a = raw;
             (*self->e->wire.arena->node(raw)).aux = 0;
