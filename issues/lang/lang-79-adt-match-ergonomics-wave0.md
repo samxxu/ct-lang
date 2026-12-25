@@ -70,6 +70,24 @@ grammar/lir 四域，约 7–8 个 M 切片）——以 Wave 1 六试点的 LOC/
 （与 D-78 Wave 2 同口径）。G-1…G-8 终态目标（G-3 视图 match 63→0 等）作为方向值，
 Wave 1 数据落地后再锁死阈值。
 
+## D-80 修订（2026-12-25，antigravity 深挖分析后 USER 三项裁定 2/3 + 3/3）
+
+依据 [D-104](../decisions/D-104.md)（Path 2 正式化）与 antigravity 深挖分析
+（[zh](../docs/reviews/2026-12-25-antigravity-data-model-adt-deep-dive-zh.md) /
+[en](../docs/reviews/2026-12-25-antigravity-data-model-adt-deep-dive-en.md)，快照 `d844ae0b0`）：
+
+- **单体 84 变体按值 `NodeView`（上文 D-79 备选窗）撤销**：实测每读 ~64 B 拷贝 +
+  双 84 路分派、写侧 0 保护，ROI 弱。替换为三件套——①M6 类型化 `NodeKind` tag
+  （E6a/LANG-15 联动，零布局改动灭 1,357 份 `#define N_*` + 29 合成 cast）；
+  ②类型化 `Arena` builder（top ~15 kind，保护写侧）；③窄视图（4–12 变体，按需）。
+- **M2–M5（TIR/LIR 内嵌载荷 ADT，原 W4/Wave 2 缓行）提前**：Lblock.term → Lstmt.body
+  （旗舰：248 B → 136/96 B，−45~61%）→ Lexpr.body → TIR 三行（兑现 spec §4.75）。
+  依据 = 0 下游写（写一次 IR）+ 零拷贝指针 match 已支持 + `adt_owns==0` 零 extern。
+  每行一切片、可独立回退；与 Wave 1 衔接窗随 02-03 复核统一定，本卡不锁。
+- **M7 闸门**：AST 全量 ADT 化（子 arena）严格闸在退役 legacy `EmitWriters` 上，挂 v2.0 班车。
+- **E2 验收追加**：`match_is_switchable` 处理指针 ADT 主语
+  （`match (&s->body)` → `switch (_ct_match0->tag)`）。
+
 ## 缓行项（本卡不实施，试点后另卡）
 
 - **E4 字符串字面量模式**（P2）：`const char *` NULL 安全 strcmp 降级 + `Str`

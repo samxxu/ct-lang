@@ -11,7 +11,7 @@
 | --- | --- |
 | D2：`Symbols` 的 `funcs` / `vars` / `structs` 三张大表及其并行数组改行内 `Vec` | `traits` / `meth` / 全局 `g_tmpls` / `g_insts` / `g_impls` / `g_adts`（登记，不在本卡） |
 | D3：`Pkg` 53 处、`Symbols` 41 处 `snprintf` 的剩余形态 | `StmtMatch`（43）、`TypeCheck`（29）、`Parser`（29）、`Lower`（21）等其它域的 `snprintf` |
-| D4：只转**同一主语、≥3 臂**的 `else if (kind == …)` 链 | 单点 guard（`if (kind == N_VAR)`）、节点池 `kind` 改 ADT（D32 布局契约不动） |
+| D4：只转**同一主语、≥3 臂**的 `else if (kind == …)` 链 | 单点 guard（`if (kind == N_VAR)`）、节点池 `kind` 改 ADT（[D-104](../decisions/D-104.md) (a)：AST Node 扁平冻结；TIR/LIR 见 (b)） |
 | 每片独立提交、独立回滚、片末一次 seed 重生成 | 改版本号、打 tag、发 release、改用户可见语义 |
 
 **不 bump `CTC_VERSION`**：`1.2.0` 已在 `9b980aa3` 提交；本卡是 1.2.0 收口后的补强，tag 由所有者指向最终提交。
