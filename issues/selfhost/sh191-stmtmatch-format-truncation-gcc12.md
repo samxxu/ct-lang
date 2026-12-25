@@ -55,3 +55,22 @@
 
 **红证**：`test/ast/sh191_gcc12_warnings.sh`（`baseline: 3a34a4001` 之前为 false 的 flag 假设；首版夹具漏 `-D_DEFAULT_SOURCE`，已修正）。
 **绿灯**：该夹具在本轮 seed 上通过；`check-seed` 两轮逐字节。
+
+## 复核（checker-sh191，2026-12-25）
+
+`checker-sh191` 独立重跑（GCC 12.5.0 容器，HEAD `0d166b5de`）：
+
+- 当前 HEAD 与 DEV 复核提交 `f56f95ee6` 上，严格开关
+  `-std=c99 -D_DEFAULT_SOURCE -O2 -Wall -Wextra` 全量 128 `.c` 为 0 告警；
+  夹具 `test/ast/sh191_gcc12_warnings.sh` 实跑 OK；当前 HEAD 在
+  `-Wformat-truncation=2` 下也为 0 告警。
+- **归因更正**：外部报告在基线 `cdaad5296` 上属实；实际修复是
+  CI-25 `fe9a38717`（2026-12-18）把 `lit[64]` 扩到 `lit[MAX_TEXT+8]`。DEV 复核时
+  `cview`/`snprintf` 仍在但缓冲已够；当前 HEAD 又由 SH-195 D3（`41a4f521e`）移除
+  `snprintf`。因此「现场不存在」只对修复后的树成立，不能仅记为环境差异。
+- **结论**：无阻断，无需改码/无需工具链 pin；建议 REQ/REV 关闭（状态词归
+  REQ/REV）。残余：`sh191_gcc12_warnings.sh` 未接线且 skip 退出 0 / 不查编译错误 /
+  用 glob 非 manifest / 未含等级 2；`check-seed` 的 GCC 包装屏蔽
+  `-Wformat-truncation` 与 `-Wimplicit-fallthrough`，其 warning-free 不能单独证明
+  严格零告警；CI `ubuntu-gcc` 未 pin 12。以上作为后续，不阻断关闭。
+

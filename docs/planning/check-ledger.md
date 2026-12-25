@@ -21,5 +21,7 @@
 | [SH-216](../../issues/selfhost/sh216-memory-test-matrix-gaps.md) | 通过（七要素矩阵 ≥2 正 / ≥2 负；`checker-sh216`） | `51348c886`（复核对象 `972f642a1`，加本台账行后 amend） | 新增 5 组 `test/errors` 负例（§2 三处整结构拷贝 / §7.1 Str 字段 / §8.1 裸指针赋整数字面量）+ `borrow` 正例索引 62/64；`test/errors/run.sh` 41 active/26 retired OK；仅测试与文档，无源码改动 |
 | [SH-227](../../issues/selfhost/sh227-charstr-ratchet.md) | **部分通过**（A1/A4/A5 满足；A2 不满足、A3 待 SH-195；`checker-sh227`；卡保持 open） | `1798c7792` | `charstr-ratchet` 门禁 + wiring 负例 + 文档 A5；基线 139 非白名单单元 / 6862 处（+ 白名单 `CharStr.m.ct` 24 = 140 / 6886）；A2/A3 为迁移终态，由棘轮只降不升追踪 |
 
+| [SH-191](../../issues/selfhost/sh191-stmtmatch-format-truncation-gcc12.md) | 通过（`checker-sh191` 独立复核：当前 HEAD 严格 GCC 12.5.0 0 告警；归因更正为 CI-25 `fe9a38717`；建议 REQ/REV 关闭，卡保持 open，状态词归 REQ/REV；无阻断、无需改码/工具链 pin） | 本行所在 `docs(sh191)` 提交 | 复核对象 HEAD `0d166b5de`；`test/ast/sh191_gcc12_warnings.sh` 实跑 OK + 独立全量严格扫描 0 告警；原始报告基线 `cdaad5296` 的 `lit[64]` 由 CI-25 `fe9a38717` 扩容修复；当前 HEAD 经 SH-195 D3 `41a4f521e` 移除 `snprintf`；残余：夹具未接线/skip 默绿/不查编译错误/glob 非 manifest/无等级 2；check-seed GCC 包装屏蔽相关告警；CI 未 pin 12 |
+
 > 制度前遗留待复核项（原 REV 签收指派，随机制简化并入常规复核流）：
 > [SH-194](../../issues/selfhost/sh194-libc-ratchet-gate.md)、TEST-34（D-23③）。
