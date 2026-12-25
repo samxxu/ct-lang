@@ -934,3 +934,13 @@
 - `bash selfhost/check-all.sh` → **OK（17 hard gates green）**（修完 `LowerStmt` pop 后的重跑）
 - 附带：切片④推送的 CI run **51690879217**（tip `d0ea6b75b`）**三 job 全绿**（ubuntu-gcc / ubuntu-clang-smoke / macos-clang 均 success）
 - 剩余 D2：**84 处**（33 文件）
+
+### D2 切片⑥·emit `EntryWriter` 的 header-plan 备忘 + dedupe 行 → `Vec`（红证）
+
+- 红证（T-7）：`baseline: a2008b543`，夹具 `test/gates/d2_emit2_realloc.sh`
+  - 命令：`sh test/gates/d2_emit2_realloc.sh`
+  - 原始输出：`FAIL d2_emit2_realloc: emit realloc=10 (expected <= 7)`
+  - 退出码：1
+- 范围：`emit/EntryWriter.h.ct` 的 `plan_hdr_state`（`int *` + `plan_hdr_cap` 备忘）→ `Vec<int>`；
+  `ct_spell_plan_add_mappro` 的局部去重行 `seen`（`const char **` + `seencap`/`nseen`）→
+  `Vec<char *>`；判据：emit 域 clean `realloc(` ≤ 7（EmitWriters 7 留待最后一刀）。
