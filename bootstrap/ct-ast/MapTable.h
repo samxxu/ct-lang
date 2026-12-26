@@ -88,6 +88,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -601,6 +603,13 @@ struct program_MapTable {
     int used;
     const char * path;
 };
+struct program_MapTableNs {
+    char _ct_pad;
+};
+struct Vec_program__MapTable {
+    struct Buf * h;
+};
+
 struct Vec_program__MapBind ct_Vec_program__MapBind_from(struct program_MapBind * items, int n);
 int ct_Vec_program__MapBind_len(void *self);
 struct program_MapBind ct_Vec_program__MapBind_get(void *self, int i);
@@ -612,5 +621,17 @@ struct program_MapBind ct_Vec_program__MapBind_pop(void *self);
 void ct_Vec_program__MapBind_clear(void *self);
 struct Vec_program__MapBind ct_Vec_program__MapBind_retain(void *self);
 int ct_Vec_program__MapBind_release(void *self);
+struct Vec_program__MapTable ct_Vec_program__MapTable_from(struct program_MapTable * items, int n);
+int ct_Vec_program__MapTable_len(void *self);
+struct program_MapTable ct_Vec_program__MapTable_get(void *self, int i);
+int ct_Vec_program__MapTable_has(void *self, int i);
+struct program_MapTable * ct_Vec_program__MapTable_at(void *self, int i);
+void ct_Vec_program__MapTable_set(void *self, int i, struct program_MapTable v);
+int ct_Vec_program__MapTable_push(void *self, struct program_MapTable v);
+struct program_MapTable ct_Vec_program__MapTable_pop(void *self);
+void ct_Vec_program__MapTable_clear(void *self);
+struct Vec_program__MapTable ct_Vec_program__MapTable_retain(void *self);
+int ct_Vec_program__MapTable_release(void *self);
+struct program_MapBind * ct_program_MapTableNs_bind_at(struct Vec_program__MapTable * maps, int i, int j);
 
 #endif

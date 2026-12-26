@@ -612,7 +612,7 @@ pub struct ExprTables {
        namespace/recipe pair is only known from this table. */
     /* S1a-0 C1: the map table is a heap block that grows while parsing, so the
        object holds the parser's slot and dereferences it at every read. */
-    struct MapTable **maps;
+    Vec<MapTable> *maps;
     int *nmaps;
 }
 

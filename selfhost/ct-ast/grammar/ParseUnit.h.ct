@@ -944,7 +944,7 @@ impl PuTables {
     pub static struct MapTable * map_at(int i)
 {
     PuCfg::init();
-    return &g_pe_parse->tables.maps[i];
+    return g_pe_parse->tables.maps.at(i);
 }
 }
 

@@ -385,24 +385,26 @@ impl TypeInferNode {
                 rk = TypeCheck::type_key_text(rt);
                 if (!rk) return -1;
                 for (i = 0; i < (*h->nmaps); i++) {
-                    if ((*h->maps)[i].is_binding) continue;
-                    if (!(*h->maps)[i].is_static || !(*h->maps)[i].type_host) continue;
+                    struct MapTable *row = h->maps->at(i);
+                    if (row->is_binding) continue;
+                    if (!row->is_static || !row->type_host) continue;
                     if ((*h->arena->node(n)).text3[0]
-                        && strcmp((*h->maps)[i].trait, (*h->arena->node(n)).text3) != 0)
+                        && strcmp(row->trait, (*h->arena->node(n)).text3) != 0)
                         continue;
-                    tk = TypeCheck::type_key_text((*h->maps)[i].host_type);
+                    tk = TypeCheck::type_key_text(row->host_type);
                     if (!tk) return -1;
                     if (strcmp(tk, rk) != 0) continue;
-                    for (j = 0; j < (*h->maps)[i].nb; j++)
-                        if (strcmp((*h->maps)[i].b.at(j)->method, (*h->arena->node(n)).text2) == 0) {
+                    for (j = 0; j < row->nb; j++)
+                        if (strcmp(row->b.at(j)->method, (*h->arena->node(n)).text2) == 0) {
                             /* D-036 D4.6: an unqualified call takes its return
                                type from the authoritative binding, never from
                                one the built-in layer shadows; a qualified call
                                names its trait in `text3` and still reads it
                                (D4.4). */
+                            struct MapBind *bind = row->b.at(j);
                             if (!(*h->arena->node(n)).text3[0]
-                                && (*h->maps)[i].b.at(j)->shadowed) break;
-                            if (source::TextNs::copy_into(out, cap, h->sym->adt()->traits[(*h->maps)[i].b.at(j)->ti] .m[(*h->maps)[i].b.at(j)->mi].ret) >= cap) return -1;
+                                && bind->shadowed) break;
+                            if (source::TextNs::copy_into(out, cap, h->sym->adt()->traits[bind->ti] .m[bind->mi].ret) >= cap) return -1;
                             return 0;
                         }
                 }
@@ -1264,9 +1266,9 @@ impl TypeInferBox {
         }
         if (iname[0]) {
             for (i = 0; i < (*h->nmaps); i++)
-                if (!(*h->maps)[i].is_binding
-                    && strcmp((*h->maps)[i].inst, iname) == 0
-                    && strcmp((*h->maps)[i].trait, trait) == 0) {
+                if (!h->maps->at(i)->is_binding
+                    && strcmp(h->maps->at(i)->inst, iname) == 0
+                    && strcmp(h->maps->at(i)->trait, trait) == 0) {
                     bnode = TypeCheck::tc_new_node(h, N_BOX);
                     if (bnode < 0) return -1;
                     (*h->arena->node(bnode)).a = n;
@@ -1275,7 +1277,7 @@ impl TypeInferBox {
                     if (!(*h->arena->node(bnode)).text) return TypeCheck::tc_fail(h, "out of memory");
                     /* the map's instance-level vtable is named from the
                        instance's C spelling, which carries its namespace */
-                    (*h->arena->node(bnode)).text2 = source::InternNs::intern((*h->maps)[i].cname);
+                    (*h->arena->node(bnode)).text2 = source::InternNs::intern(h->maps->at(i)->cname);
                     if (!(*h->arena->node(bnode)).text2) return TypeCheck::tc_fail(h, "out of memory");
                     return bnode;
                 }

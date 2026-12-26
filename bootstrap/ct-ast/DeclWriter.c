@@ -134,6 +134,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -1592,10 +1594,10 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_m
         if (((i < 0) || (i >= (*_self->ctx->host->maps.nmaps))))         {
             continue;
         }
-        for (j = 0; j < (*_self->ctx->host->maps.maps)[i].nb; j++)         {
+        for (j = 0; j < ct_Vec_program__MapTable_at(_self->ctx->host->maps.maps, i)->nb; j++)         {
             struct program_MapBind * b;
             struct symbols_MethodSig * sig;
-            b = ct_Vec_program__MapBind_at(&(*_self->ctx->host->maps.maps)[i].b, j);
+            b = ct_program_MapTableNs_bind_at(_self->ctx->host->maps.maps, i, j);
             sig = (&ct_symbols_Symbols_adt(_self->ctx->host->env.sym)->traits[b->ti].m[b->mi]);
             if (b->direct)             {
                 continue;
@@ -1630,24 +1632,24 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_m
             fputs(";\n", _self->ctx->host->env.out);
             fputs("}\n", _self->ctx->host->env.out);
         }
-        if ((*_self->ctx->host->maps.maps)[i].nb > 0)         {
+        if (ct_Vec_program__MapTable_at(_self->ctx->host->maps.maps, i)->nb > 0)         {
             if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r))             {
-                fprintf(_self->ctx->host->env.out, "const struct %s_vtbl %s = {\n", (*_self->ctx->host->maps.maps)[i].trait, (*_self->ctx->host->maps.maps)[i].vtable);
+                fprintf(_self->ctx->host->env.out, "const struct %s_vtbl %s = {\n", ct_Vec_program__MapTable_at(_self->ctx->host->maps.maps, i)->trait, ct_Vec_program__MapTable_at(_self->ctx->host->maps.maps, i)->vtable);
             }
             else             {
-                fprintf(_self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n", (*_self->ctx->host->maps.maps)[i].trait, (*_self->ctx->host->maps.maps)[i].vtable);
+                fprintf(_self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n", ct_Vec_program__MapTable_at(_self->ctx->host->maps.maps, i)->trait, ct_Vec_program__MapTable_at(_self->ctx->host->maps.maps, i)->vtable);
             }
-            for (j = 0; j < (*_self->ctx->host->maps.maps)[i].nb; j++)             {
+            for (j = 0; j < ct_Vec_program__MapTable_at(_self->ctx->host->maps.maps, i)->nb; j++)             {
                 if (j > 0)                 {
                     fputs(",\n", _self->ctx->host->env.out);
                 }
-                fprintf(_self->ctx->host->env.out, "    .%s = ", ct_Vec_program__MapBind_at(&(*_self->ctx->host->maps.maps)[i].b, j)->method);
-                if (ct_Vec_program__MapBind_at(&(*_self->ctx->host->maps.maps)[i].b, j)->direct)                 {
-                    const char * rc = ct_Vec_program__MapBind_at(&(*_self->ctx->host->maps.maps)[i].b, j)->call;
+                fprintf(_self->ctx->host->env.out, "    .%s = ", ct_program_MapTableNs_bind_at(_self->ctx->host->maps.maps, i, j)->method);
+                if (ct_program_MapTableNs_bind_at(_self->ctx->host->maps.maps, i, j)->direct)                 {
+                    const char * rc = ct_program_MapTableNs_bind_at(_self->ctx->host->maps.maps, i, j)->call;
                     ct_emit_Emitter_emit_raw_c_text(_self->ctx->host, (rc ? rc : ""), (int)(strlen((rc ? rc : ""))));
                 }
                 else                 {
-                    fputs(ct_Vec_program__MapBind_at(&(*_self->ctx->host->maps.maps)[i].b, j)->wrapper, _self->ctx->host->env.out);
+                    fputs(ct_program_MapTableNs_bind_at(_self->ctx->host->maps.maps, i, j)->wrapper, _self->ctx->host->env.out);
                 }
             }
             fputs("\n};\n\n", _self->ctx->host->env.out);
@@ -1678,7 +1680,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_l
             if (((node < 0) || (node >= (*_self->ctx->host->maps.nmaps))))             {
                 continue;
             }
-            fprintf(_self->ctx->host->env.out, "extern const struct %s_vtbl %s;\n", (*_self->ctx->host->maps.maps)[node].trait, (*_self->ctx->host->maps.maps)[node].vtable);
+            fprintf(_self->ctx->host->env.out, "extern const struct %s_vtbl %s;\n", ct_Vec_program__MapTable_at(_self->ctx->host->maps.maps, node)->trait, ct_Vec_program__MapTable_at(_self->ctx->host->maps.maps, node)->vtable);
         }
         else         {
             const char * tname = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_text(_self->ctx->plan, r);

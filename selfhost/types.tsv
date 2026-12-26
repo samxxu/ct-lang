@@ -480,6 +480,7 @@ semantics	BuildChecksAbiNs	host
 semantics	BuildChecksNs	host
 program	RunOptions	row
 program	BuildCtxNs	host
+program	MapTableNs	host
 program	BuildApiNs	host
 program	BuildTextNs	host
 program	AbiPlanNs	host

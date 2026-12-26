@@ -176,6 +176,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -796,29 +798,31 @@ int ct_grammar_Expr_bind_conv_maps_text(struct grammar_Expr *self, const char * 
         return (-1);
     }
     for (i = 0; i < (*_self->tables.nmaps); i++)     {
-        if ((*_self->tables.maps)[i].is_binding)         {
+        struct program_MapTable * row = ct_Vec_program__MapTable_at(_self->tables.maps, i);
+        if (row->is_binding)         {
             continue;
         }
-        if (((!(*_self->tables.maps)[i].is_static) || (!(*_self->tables.maps)[i].type_host)))         {
+        if (((!row->is_static) || (!row->type_host)))         {
             continue;
         }
-        hk = ct_grammar_ExprPureNs_bind_conv_key_text((*_self->tables.maps)[i].host_type);
+        hk = ct_grammar_ExprPureNs_bind_conv_key_text(row->host_type);
         if ((!hk))         {
             return (-1);
         }
         if (strcmp(hk, sk) != 0)         {
             continue;
         }
-        for (j = 0; j < (*_self->tables.maps)[i].nb; j++)         {
-            int ti = ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->ti;
-            int mi = ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->mi;
-            if (strcmp(ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->method, method) != 0)             {
+        for (j = 0; j < row->nb; j++)         {
+            struct program_MapBind * bind = ct_Vec_program__MapBind_at(&row->b, j);
+            int ti = bind->ti;
+            int mi = bind->mi;
+            if (strcmp(bind->method, method) != 0)             {
                 continue;
             }
-            if (ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->shadowed)             {
+            if (bind->shadowed)             {
                 continue;
             }
-            if ((ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->nparams - ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->recv) != 0)             {
+            if ((bind->nparams - bind->recv) != 0)             {
                 continue;
             }
             if ((((ti < 0) || (mi < 0)) || (mi >= ct_symbols_Symbols_adt(_self->wire.sym)->traits[ti].nm)))             {
@@ -836,7 +840,7 @@ int ct_grammar_Expr_bind_conv_maps_text(struct grammar_Expr *self, const char * 
     return seen;
 }
 
-/* selfhost/ct-ast/grammar/ExprBinding.type.ct:231 */
+/* selfhost/ct-ast/grammar/ExprBinding.type.ct:233 */
 int ct_grammar_Expr_bind_conv_maps(struct grammar_Expr *self, const char * stype, const char * method, char * ret, int cap) {
     struct grammar_Expr *_self = self;
     const char * t;
@@ -851,7 +855,7 @@ int ct_grammar_Expr_bind_conv_maps(struct grammar_Expr *self, const char * stype
     return seen;
 }
 
-/* selfhost/ct-ast/grammar/ExprBinding.type.ct:240 */
+/* selfhost/ct-ast/grammar/ExprBinding.type.ct:242 */
 int ct_grammar_Expr_bind_conv_binding(struct grammar_Expr *self, const char * stype, const char * target) {
     struct grammar_Expr *_self = self;
     const char * sk;
@@ -866,17 +870,18 @@ int ct_grammar_Expr_bind_conv_binding(struct grammar_Expr *self, const char * st
         return (-1);
     }
     for (i = 0; i < (*_self->tables.nmaps); i++)     {
-        if ((!(*_self->tables.maps)[i].is_binding))         {
+        struct program_MapTable * row = ct_Vec_program__MapTable_at(_self->tables.maps, i);
+        if ((!row->is_binding))         {
             continue;
         }
-        hk = ct_grammar_ExprPureNs_bind_conv_key_text((*_self->tables.maps)[i].host_type);
+        hk = ct_grammar_ExprPureNs_bind_conv_key_text(row->host_type);
         if ((!hk))         {
             return (-1);
         }
         if (strcmp(hk, sk) != 0)         {
             continue;
         }
-        dk = ct_grammar_ExprPureNs_bind_conv_key_text((*_self->tables.maps)[i].bind_dst);
+        dk = ct_grammar_ExprPureNs_bind_conv_key_text(row->bind_dst);
         if ((!dk))         {
             return (-1);
         }
@@ -888,7 +893,7 @@ int ct_grammar_Expr_bind_conv_binding(struct grammar_Expr *self, const char * st
     return seen;
 }
 
-/* selfhost/ct-ast/grammar/ExprBinding.type.ct:263 */
+/* selfhost/ct-ast/grammar/ExprBinding.type.ct:266 */
 int ct_grammar_Expr_bind_conv_call_binding(struct grammar_Expr *self, int recv, const char * stype, const char * target, struct source_Pos srcpos) {
     struct grammar_Expr *_self = self;
     int n = ct_grammar_ParseSupport_ps_new_node(_self->wire.sup, N_MCALL);
@@ -912,7 +917,7 @@ int ct_grammar_Expr_bind_conv_call_binding(struct grammar_Expr *self, int recv, 
     return n;
 }
 
-/* selfhost/ct-ast/grammar/ExprBinding.type.ct:280 */
+/* selfhost/ct-ast/grammar/ExprBinding.type.ct:283 */
 int ct_grammar_Expr_bind_conv_any(struct grammar_Expr *self, const char * stype, const char * method) {
     struct grammar_Expr *_self = self;
     const char * ret;
@@ -926,7 +931,7 @@ int ct_grammar_Expr_bind_conv_any(struct grammar_Expr *self, const char * stype,
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprBinding.type.ct:289 */
+/* selfhost/ct-ast/grammar/ExprBinding.type.ct:292 */
 int ct_grammar_Expr_bind_conv_call(struct grammar_Expr *self, int recv, const char * stype, const char * method, const char * target, struct source_Pos srcpos) {
     struct grammar_Expr *_self = self;
     int n;
@@ -994,7 +999,7 @@ int ct_grammar_Expr_bind_conv_call(struct grammar_Expr *self, int recv, const ch
     return n;
 }
 
-/* selfhost/ct-ast/grammar/ExprBinding.type.ct:337 */
+/* selfhost/ct-ast/grammar/ExprBinding.type.ct:340 */
 int ct_grammar_Expr_bind_conv_site(struct grammar_Expr *self, int expr, const char * target, struct source_Pos srcpos) {
     struct grammar_Expr *_self = self;
     const char * st;

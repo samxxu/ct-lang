@@ -1373,3 +1373,23 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   selftest 探针改用 `append_words`（原 `lock_reserve` 已删）。
 - 未关闭 D2：余 **37**（4 簇 3 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片㉖·shared map table → `Vec<MapTable>`（2026-12-26，battle A 第十三切片）
+
+- 红证（T-7）：`baseline: d1f8525f3`，`test/gates/d2_grammar11_realloc.sh`：
+  `FAIL d2_grammar11_realloc: grammar realloc=8 (expected <= 7)`。
+- 改动：`ParseTables.maps` 改 `Vec<MapTable>`，删除 `g_maps` 静态堆块；
+  `ExprCore`/`MapBuild`/`EmitterCore`/`TypeCheck` 的绑定槽改 `Vec<MapTable> *`，
+  三个 bind cast 同步；`MapBuild.ensure_maps` 只 push 零填行，MapBuild 的
+  `MAX_MAPS` 镜像删除（limits_sync 48 caps / 105 mirrors）；所有
+  `(*...maps)[i]` 读改 `->at(i)`；`MapTableNs::bind_at` 新增为宿主 helper
+  （`MapTable` 是 row，直接加方法会被 type_cap 拒绝；types.tsv 登记为 host），
+  避免在临时行上链式 `.b.at`；`ParseUnit`/`Expr`/`Stmt` 的基址读取改 `at(0)`，
+  `EntryMap::map_at` 同步。
+- 绿：`grammar` realloc 8→7，全树 37→36；`libc-ratchet` OK（`realloc=36`；
+  `MapBuild.h.ct` realloc pin 1→0，pin 合计=36）；`d2_grammar11_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 55/55；p88 `emitted_after` 196461→196939；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 277879 行，
+  `check-seed` 两轮逐字节通过；charstr 6857；type_cap 84 pinned 类型；新 host
+  `program/MapTableNs` 已入 types.tsv。
+- 未关闭 D2：余 **36**（4 簇 2 + 零散 34）；验收仍为 `realloc` 直调归零。
+

@@ -74,3 +74,16 @@ pub struct MapTable {
     int  used;
     const char *path;               /* that unit's source path, for duplicates */
 }
+
+/* SH-195 D2: one borrowed binding row, so a reader in another unit does not
+   call the Vec methods through a temporary map row. */
+pub struct MapTableNs {
+}
+
+impl MapTableNs {
+    pub static struct MapBind *bind_at(Vec<MapTable> *maps, int i, int j)
+    {
+        struct MapTable *row = maps->at(i);
+        return row->b.at(j);
+    }
+}

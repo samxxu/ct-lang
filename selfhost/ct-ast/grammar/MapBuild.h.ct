@@ -34,7 +34,6 @@ import source::Pos;
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define TEXT_LIMIT 65536
 #define CAP_LIMIT 65536
-#define MAX_MAPS   64
 
 /* token kinds (the scanner only needs these three) */
 #define T_EOF    0
@@ -78,7 +77,7 @@ pub struct MapBuild {
     /* S1a-0 C1: the table is the parser's heap block. `maps`/`mapcap` point at
        the parser's slot and capacity, so a realloc is seen by every reader that
        dereferences the slot (parse / type / emit) without re-binding them. */
-    struct MapTable **maps;
+    Vec<MapTable> *maps;
     int *nmaps;
     int *mapcap;
     int *unit_is_map;           /* points at the parser's per-unit flag */
@@ -462,7 +461,7 @@ impl MapBuildParseOps for MapBuild {
         if (!(self->stream.peek() == T_PUNCT && self->stream.tok_is("->")))
             return self->sup->ps_fail( "expected '->' in a map binding");
         if (self->ensure_maps(*self->nmaps + 1) != 0) return -1;
-        m = &(*self->maps)[*self->nmaps];
+        m = self->maps->at(*self->nmaps);
         m->trait = source::InternNs::intern("");
         if (!m->trait) return self->sup->ps_fail( "out of memory");
         m->inst = source::InternNs::intern("");
@@ -515,14 +514,14 @@ impl MapBuildParseOps for MapBuild {
         b->call = source::InternNs::intern(b->call);
         if (!b->call) return self->sup->ps_fail( "out of memory");
         for (k = 0; k < *self->nmaps; k++) {
-            if (!(*self->maps)[k].is_binding) continue;
-            if ((*self->maps)[k].unit != unit) continue;
-            if (strcmp((*self->maps)[k].host_type, src) != 0) continue;
-            if (strcmp((*self->maps)[k].bind_dst, dst) != 0) continue;
+            if (!self->maps->at(k)->is_binding) continue;
+            if (self->maps->at(k)->unit != unit) continue;
+            if (strcmp(self->maps->at(k)->host_type, src) != 0) continue;
+            if (strcmp(self->maps->at(k)->bind_dst, dst) != 0) continue;
             return diag::DiagBanner::sem_error(srcpos,
                 source::ct_scratch_fmt(
                      "duplicate map binding for '%s' -> '%s' (first at %s:%d)",
-                     src, dst, (*self->maps)[k].path, (*self->maps)[k].line),
+                     src, dst, self->maps->at(k)->path, self->maps->at(k)->line),
                 PsUtilNs::path());
         }
         (*self->nmaps)++;
@@ -609,18 +608,18 @@ impl MapBuildParseOps for MapBuild {
            wrappers and the same vtable twice. (A static map has no prefix; the
            type-host ambiguity check at the call site covers its duplicates.) */
         for (k2 = 0; !is_static && k2 < *self->nmaps; k2++)
-            if (strcmp((*self->maps)[k2].prefix, prefix) == 0) {
+            if (strcmp(self->maps->at(k2)->prefix, prefix) == 0) {
                 diag::DiagBanner::sem_error(source::PosNs::new(line, col),
                     source::ct_scratch_fmt(
                          "duplicate map of trait '%s' for instance '%s' (first at %s:%d)",
-                         tname, inst, (*self->maps)[k2].path, (*self->maps)[k2].line),
+                         tname, inst, self->maps->at(k2)->path, self->maps->at(k2)->line),
                     PsUtilNs::path());
                 if (self->sup->ps_skip_body() != 0) return -1;
                 return NO_NODE;
             }
         if (self->sup->ps_expect( "{") != 0) return -1;
         if (self->ensure_maps(*self->nmaps + 1) != 0) return -1;
-        m = &(*self->maps)[*self->nmaps];
+        m = self->maps->at(*self->nmaps);
         m->trait = source::InternNs::intern(rtrait);
         if (!m->trait) return self->sup->ps_fail( "out of memory");
         m->inst = source::InternNs::intern(inst);
@@ -781,19 +780,12 @@ impl MapBuildParseOps for MapBuild {
 
     int ensure_maps(int need)
 {
-    int cap;
-    struct MapTable *grown;
-    if (need <= *self->mapcap) return 0;
-    cap = *self->mapcap > 0 ? *self->mapcap : MAX_MAPS;
-    while (cap < need && cap < CAP_LIMIT) cap *= 2;
-    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return self->sup->ps_fail( "out of memory");
-    grown = (struct MapTable *)realloc(*self->maps, (size_t)cap * sizeof(*grown));
-    if (!grown) return self->sup->ps_fail( "out of memory");
-    memset(grown + *self->mapcap, 0,
-           (size_t)(cap - *self->mapcap) * sizeof(*grown));
-    *self->maps = grown;
-    *self->mapcap = cap;
+    if (need > CAP_LIMIT) return self->sup->ps_fail( "out of memory");
+    while (self->maps->len() < need) {
+        struct MapTable row;
+        memset(&row, 0, sizeof(row));
+        if (self->maps->push(row) == 0) return self->sup->ps_fail( "out of memory");
+    }
     return 0;
 }
     int ensure_binds(struct MapTable *m, int need)
@@ -1185,7 +1177,7 @@ void ct_mapbuild_bind(void *lex, void *sup, void *sym, void *maps, int *nmaps, i
     g_mapbuild.sup = (struct ParseSupport *)sup;
     g_mapbuild.ex = grammar::Expr::get();
     g_mapbuild.sym = (struct Symbols *)sym;
-    g_mapbuild.maps = (struct MapTable **)maps;
+    g_mapbuild.maps = (Vec<MapTable> *)maps;
     g_mapbuild.nmaps = nmaps;
     g_mapbuild.mapcap = mapcap;
     g_mapbuild.unit_is_map = unit_is_map;

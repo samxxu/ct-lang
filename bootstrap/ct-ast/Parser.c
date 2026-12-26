@@ -169,6 +169,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -680,7 +682,6 @@ static struct grammar_ParseDecl grammar_g_parse_decl = { .__grammar_parsedeclops
         .__grammar_parsedecldropops_vptr = &ct_grammar_ParseDecl_grammar_ParseDeclDropOps_vtable,
         .__grammar_parsetopops_vptr = &ct_grammar_ParseDecl_grammar_ParseTopOps_vtable,
         .__grammar_parsetopownops_vptr = &ct_grammar_ParseDecl_grammar_ParseTopOwnOps_vtable };
-static struct program_MapTable * grammar_g_maps;
 /* selfhost/ct-ast/grammar/Parser.h.ct:597 */
 static int ct_grammar_ParseDecl_grammar_ParseTopOps_top_decl_map_guard(void *self) {
     struct grammar_ParseDecl *_self = self;
@@ -7877,7 +7878,7 @@ struct ast_CallTemps * ct_grammar_ct_parser_calltemps(void) {
 static __attribute__((unused)) int ct_pat_arg_room(int n, int cap, int need) {
     return (((n >= 0) && (n < cap)) && (need < (cap - n)));
 }
-/* selfhost/ct-ast/grammar/Parser.h.ct:7088 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:7086 */
 static __attribute__((unused)) int ct_parser_st_hook(int op, int arg) {
     if (op == 1)     {
         return grammar_g_parse.wire.st->slices.defer->__grammar_stmtdeferops_vptr->try_attach(grammar_g_parse.wire.st->slices.defer, arg);
@@ -7890,7 +7891,7 @@ static __attribute__((unused)) int ct_parser_st_hook(int op, int arg) {
     }
     return grammar_g_parse.wire.st->__grammar_stmtops_vptr->parse_block(grammar_g_parse.wire.st);
 }
-/* selfhost/ct-ast/grammar/Parser.h.ct:7101 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:7099 */
 void ct_grammar_ct_parse_bind(void * arena, void * lex, void * sym, void * build_mode, void * check_mode) {
     grammar_g_parse.wire.arena = (struct ast_Arena *)(arena);
     grammar_g_parse.wire.lex = (struct lex_Lexer *)(lex);
@@ -7941,15 +7942,7 @@ void ct_grammar_ct_parse_bind(void * arena, void * lex, void * sym, void * build
         exit(1);
     }
     grammar_g_parse.tables.callcap = MAX_CALLS;
-    if ((!grammar_g_maps))     {
-        grammar_g_maps = calloc(MAX_MAPS, sizeof((*grammar_g_maps)));
-        if ((!grammar_g_maps))         {
-            fprintf(stderr, "ctc: out of memory\n");
-            exit(1);
-        }
-        grammar_g_parse.tables.mapcap = MAX_MAPS;
-    }
-    grammar_g_parse.tables.maps = grammar_g_maps;
+    grammar_g_parse.tables.mapcap = MAX_MAPS;
     grammar_g_parse.scratch.pend_fields = 0;
     grammar_g_parse.state.pendcap = 0;
     ct_grammar_ct_mapbuild_bind(lex, grammar_g_parse.wire.sup, sym, (&grammar_g_parse.tables.maps), (&grammar_g_parse.tables.nmaps), (&grammar_g_parse.tables.mapcap), (&grammar_g_parse.scratch.unit_is_map));
@@ -7964,7 +7957,7 @@ void ct_grammar_ct_parse_bind(void * arena, void * lex, void * sym, void * build
     grammar_g_parse.wire.ex->slices.closure->st_hook = ct_parser_st_hook;
     grammar_g_parse.wire.sup->flags.slice_used = (&grammar_g_parse.state.slice_used);
 }
-/* selfhost/ct-ast/grammar/Parser.h.ct:7211 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:7201 */
 int ct_grammar_ct_parse_io_call_line(int i) {
     if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(grammar_g_parse.wire.ex->slices.call_check)->nio)))     {
         return 0;

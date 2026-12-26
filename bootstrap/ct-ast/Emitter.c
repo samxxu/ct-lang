@@ -230,6 +230,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -1118,7 +1120,7 @@ void ct_emit_EmitBind_bind(void * arena, void * sym, void * ty, void * lex, cons
 void ct_emit_EmitBind_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * line_force, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n) {
     emit_g_emit.view.units = (struct program_Unit *)(units);
     emit_g_emit.view.nunits = nunits;
-    emit_g_emit.maps.maps = (struct program_MapTable * *)(maps);
+    emit_g_emit.maps.maps = (struct Vec_program__MapTable *)(maps);
     emit_g_emit.maps.nmaps = nmaps;
     emit_g_emit.maps.calls = (struct program_Call * *)(calls);
     emit_g_emit.maps.ncalls = ncalls;

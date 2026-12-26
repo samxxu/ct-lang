@@ -1526,7 +1526,7 @@ impl EmitBind {
     {
     g_emit.view.units = (struct Unit *)units;
     g_emit.view.nunits = nunits;
-    g_emit.maps.maps = (struct MapTable **)maps;
+    g_emit.maps.maps = (Vec<MapTable> *)maps;
     g_emit.maps.nmaps = nmaps;
     g_emit.maps.calls = (struct Call **)calls;
     g_emit.maps.ncalls = ncalls;

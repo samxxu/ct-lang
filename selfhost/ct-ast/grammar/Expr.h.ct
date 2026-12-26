@@ -2390,7 +2390,7 @@ impl ExprScanOps for ExprScan {
         int hn, mi, bj;
         const char *tk;
 
-        hm = *h_expr->tables.maps;
+        hm = h_expr->tables.maps->at(0);
         hn = *h_expr->tables.nmaps;
         if (!hm) return 0;
         for (mi = 0; mi < hn; mi++) {
@@ -2988,7 +2988,7 @@ impl ExprAtomNameOps for ExprAtom {
         hits = 0;
         has_host = 0;
         for (mp = 0; mp < *h_expr->tables.nmaps; mp++) {
-            struct MapTable *row = &(*h_expr->tables.maps)[mp];
+            struct MapTable *row = h_expr->tables.maps->at(mp);
             if (!row->is_static || !row->ns_host) continue;
             if (strcmp(row->trait, trait_c) != 0) continue;
             has_host = 1;
@@ -3249,7 +3249,7 @@ impl ExprAtomNameOps for ExprAtom {
             int mi, bi;
             const char *rk3 = symbols::TypeInstNs::type_key_low(rtype);
             for (mi = 0; rk3 && mi < *h_expr->tables.nmaps; mi++) {
-                struct MapTable *hm3 = &(*h_expr->tables.maps)[mi];
+                struct MapTable *hm3 = h_expr->tables.maps->at(mi);
                 const char *hk3;
                 if (!hm3->is_static || !hm3->type_host) continue;
                 if (!hm3->is_builtin && !hm3->shadowed) continue;
@@ -5531,7 +5531,7 @@ impl ExprMemberOps for ExprPostfix {
                 const char *tk;
                 const char *tmsg = "";
                 int hb = 0;
-                hm = *h_expr->tables.maps;
+                hm = h_expr->tables.maps->at(0);
                 hn = *h_expr->tables.nmaps;
                 /* the same host key the emitter and the
                    type pass compare with: `tnorm` only
@@ -7553,13 +7553,13 @@ impl ExprQualArgsOps for Expr {
                             }
                         }
                         for (mp2 = 0; mp2 < *self->tables.nmaps; mp2++) {
-                            if (!(*self->tables.maps)[mp2].is_static
-                                || !(*self->tables.maps)[mp2].ns_host) continue;
-                            if (strcmp((*self->tables.maps)[mp2].trait,
+                            struct MapTable *row = self->tables.maps->at(mp2);
+                            if (!row->is_static || !row->ns_host) continue;
+                            if (strcmp(row->trait,
                                        self->wire.sym->adt()->traits[st].name) != 0) continue;
-                            if (strcmp((*self->tables.maps)[mp2].inst, cand) != 0) continue;
-                            for (bi2 = 0; bi2 < (*self->tables.maps)[mp2].nb; bi2++)
-                                if (strcmp((*self->tables.maps)[mp2].b.at(bi2)->method,
+                            if (strcmp(row->inst, cand) != 0) continue;
+                            for (bi2 = 0; bi2 < row->nb; bi2++)
+                                if (strcmp(row->b.at(bi2)->method,
                                            seg->get(nseg - 1)) == 0) nsh = 1;
                             if (nsh) break;
                         }
@@ -7610,12 +7610,12 @@ impl ExprQualArgsOps for Expr {
                     }
                 }
                 for (mp = 0; mp < *self->tables.nmaps; mp++) {
-                    if (!(*self->tables.maps)[mp].is_static || !(*self->tables.maps)[mp].ns_host)
-                        continue;
-                    if (strcmp((*self->tables.maps)[mp].inst, cand) != 0) continue;
-                    for (bi = 0; bi < (*self->tables.maps)[mp].nb; bi++) {
-                        if (strcmp((*self->tables.maps)[mp].b.at(bi)->method, seg->get(nseg - 1)) != 0) continue;
-                        if (hits < 2) only[hits] = (*self->tables.maps)[mp].trait;
+                    struct MapTable *row = self->tables.maps->at(mp);
+                    if (!row->is_static || !row->ns_host) continue;
+                    if (strcmp(row->inst, cand) != 0) continue;
+                    for (bi = 0; bi < row->nb; bi++) {
+                        if (strcmp(row->b.at(bi)->method, seg->get(nseg - 1)) != 0) continue;
+                        if (hits < 2) only[hits] = row->trait;
                         hits++;
                     }
                 }
@@ -7924,7 +7924,7 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     g_expr.tables.calls = (struct Call **)calls;
     g_expr.tables.ncalls = (int *)ncalls;
     g_expr.tables.callcap = (int *)callcap;
-    g_expr.tables.maps = (struct MapTable **)maps;
+    g_expr.tables.maps = (Vec<MapTable> *)maps;
     g_expr.tables.nmaps = (int *)nmaps;
     /* R3-1: the nine field hosts are file-scope statics of their own units.
        Bind each one's back-pointer to this object once, before any family

@@ -217,6 +217,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -4852,7 +4854,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
         }
         found = 0;
         for (i = 0; i < (*ct_host->maps.nmaps); i++)         {
-            if ((((*ct_host->maps.maps)[i].ns_host && (strcmp((*ct_host->maps.maps)[i].trait, (*ct_ast_Arena_node(ct_host->env.arena, n)).text) == 0)) && (strcmp((*ct_host->maps.maps)[i].prefix, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2) == 0)))             {
+            if (((ct_Vec_program__MapTable_at(ct_host->maps.maps, i)->ns_host && (strcmp(ct_Vec_program__MapTable_at(ct_host->maps.maps, i)->trait, (*ct_ast_Arena_node(ct_host->env.arena, n)).text) == 0)) && (strcmp(ct_Vec_program__MapTable_at(ct_host->maps.maps, i)->prefix, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2) == 0)))             {
                 found = 1;
                 break;
             }
@@ -5534,20 +5536,20 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
     int found = (-1);
     int bind = (-1);
     for (mi = 0; mi < (*ct_host->maps.nmaps); mi++)     {
-        if (((!(*ct_host->maps.maps)[mi].is_static) || (*ct_host->maps.maps)[mi].type_host))         {
+        if (((!ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->is_static) || ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->type_host))         {
             continue;
         }
         if ((!emit_g_slices.recipe->__emit_emitrecipeops_vptr->map_visible(emit_g_slices.recipe, mi)))         {
             continue;
         }
-        if (strcmp((*ct_host->maps.maps)[mi].trait, (*ct_ast_Arena_node(ct_host->env.arena, n)).text) != 0)         {
+        if (strcmp(ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->trait, (*ct_ast_Arena_node(ct_host->env.arena, n)).text) != 0)         {
             continue;
         }
-        if (strcmp((*ct_host->maps.maps)[mi].inst, (*ct_ast_Arena_node(ct_host->env.arena, n)).text3) != 0)         {
+        if (strcmp(ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->inst, (*ct_ast_Arena_node(ct_host->env.arena, n)).text3) != 0)         {
             continue;
         }
-        for (bj = 0; bj < (*ct_host->maps.maps)[mi].nb; bj++)         {
-            if (strcmp(ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[mi].b, bj)->method, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2) == 0)             {
+        for (bj = 0; bj < ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->nb; bj++)         {
+            if (strcmp(ct_program_MapTableNs_bind_at(ct_host->maps.maps, mi, bj)->method, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2) == 0)             {
                 found = mi;
                 bind = bj;
                 break;
@@ -5560,7 +5562,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
     if (found < 0)     {
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("no map binds trait '%s' to namespace '%s'", (*ct_ast_Arena_node(ct_host->env.arena, n)).text, (*ct_ast_Arena_node(ct_host->env.arena, n)).text3));
     }
-    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, (&(*ct_host->maps.maps)[found]), ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[found].b, bind), (-1), (*ct_ast_Arena_node(ct_host->env.arena, n)).b, n);
+    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, ct_Vec_program__MapTable_at(ct_host->maps.maps, found), ct_program_MapTableNs_bind_at(ct_host->maps.maps, found, bind), (-1), (*ct_ast_Arena_node(ct_host->env.arena, n)).b, n);
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5190 */
@@ -5586,20 +5588,20 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "out of memory");
     }
     for (mi = 0; mi < (*ct_host->maps.nmaps); mi++)     {
-        if ((!(*ct_host->maps.maps)[mi].is_binding))         {
+        if ((!ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->is_binding))         {
             continue;
         }
         if ((!emit_g_slices.recipe->__emit_emitrecipeops_vptr->map_visible(emit_g_slices.recipe, mi)))         {
             continue;
         }
-        hk = ct_emit_EmitMapTextNs_bind_key_text((*ct_host->maps.maps)[mi].host_type);
+        hk = ct_emit_EmitMapTextNs_bind_key_text(ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->host_type);
         if ((!hk))         {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "out of memory");
         }
         if (strcmp(hk, rk) != 0)         {
             continue;
         }
-        dk = ct_emit_EmitMapTextNs_bind_key_text((*ct_host->maps.maps)[mi].bind_dst);
+        dk = ct_emit_EmitMapTextNs_bind_key_text(ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->bind_dst);
         if ((!dk))         {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "out of memory");
         }
@@ -5619,11 +5621,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s'; import a mapping unit with ""a 'map binding' for this pair, import a mapping trait that ""declares 'as', or add an inherent 'as' method", rt, tg));
     }
     if (cand2 >= 0)     {
-        const char * p1 = ct_emit_EmitWritersNs_path_base_ptr((*ct_host->maps.maps)[cand].path);
-        const char * p2 = ct_emit_EmitWritersNs_path_base_ptr((*ct_host->maps.maps)[cand2].path);
+        const char * p1 = ct_emit_EmitWritersNs_path_base_ptr(ct_Vec_program__MapTable_at(ct_host->maps.maps, cand)->path);
+        const char * p2 = ct_emit_EmitWritersNs_path_base_ptr(ct_Vec_program__MapTable_at(ct_host->maps.maps, cand2)->path);
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("ambiguous map binding for '%s' -> '%s': %s and %s; exactly one imported binding may serve a pair", rt, tg, p1, p2));
     }
-    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, (&(*ct_host->maps.maps)[cand]), ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[cand].b, 0), (*ct_ast_Arena_node(ct_host->env.arena, n)).a, (-1), n);
+    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, ct_Vec_program__MapTable_at(ct_host->maps.maps, cand), ct_program_MapTableNs_bind_at(ct_host->maps.maps, cand, 0), (*ct_ast_Arena_node(ct_host->env.arena, n)).a, (-1), n);
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5238 */
@@ -5651,28 +5653,28 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "out of memory");
     }
     for (mi = 0; mi < (*ct_host->maps.nmaps); mi++)     {
-        if ((*ct_host->maps.maps)[mi].is_binding)         {
+        if (ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->is_binding)         {
             continue;
         }
-        if (((!(*ct_host->maps.maps)[mi].is_static) || (!(*ct_host->maps.maps)[mi].type_host)))         {
+        if (((!ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->is_static) || (!ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->type_host)))         {
             continue;
         }
         if ((!emit_g_slices.recipe->__emit_emitrecipeops_vptr->map_visible(emit_g_slices.recipe, mi)))         {
             continue;
         }
-        if (((*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0] && (strcmp((*ct_host->maps.maps)[mi].trait, (*ct_ast_Arena_node(ct_host->env.arena, n)).text3) != 0)))         {
+        if (((*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0] && (strcmp(ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->trait, (*ct_ast_Arena_node(ct_host->env.arena, n)).text3) != 0)))         {
             continue;
         }
-        tk = ct_semantics_TypeCheck_type_key_text((*ct_host->maps.maps)[mi].host_type);
+        tk = ct_semantics_TypeCheck_type_key_text(ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->host_type);
         if ((!tk))         {
             return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "out of memory");
         }
         if (strcmp(tk, rk) != 0)         {
             continue;
         }
-        for (bj = 0; bj < (*ct_host->maps.maps)[mi].nb; bj++)         {
-            if (strcmp(ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[mi].b, bj)->method, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2) == 0)             {
-                if (((!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0]) && ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[mi].b, bj)->shadowed))                 {
+        for (bj = 0; bj < ct_Vec_program__MapTable_at(ct_host->maps.maps, mi)->nb; bj++)         {
+            if (strcmp(ct_program_MapTableNs_bind_at(ct_host->maps.maps, mi, bj)->method, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2) == 0)             {
+                if (((!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0]) && ct_program_MapTableNs_bind_at(ct_host->maps.maps, mi, bj)->shadowed))                 {
                     break;
                 }
                 if (cand < 0)                 {
@@ -5702,11 +5704,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("no method '%s' for type '%s'", (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, rt));
     }
     if (cand2 >= 0)     {
-        if ((*ct_host->maps.maps)[cand].is_builtin)         {
+        if (ct_Vec_program__MapTable_at(ct_host->maps.maps, cand)->is_builtin)         {
             cand2 = (-1);
         }
         else         {
-            if ((*ct_host->maps.maps)[cand2].is_builtin)             {
+            if (ct_Vec_program__MapTable_at(ct_host->maps.maps, cand2)->is_builtin)             {
                 cand = cand2;
                 bind = bind2;
                 cand2 = (-1);
@@ -5718,15 +5720,15 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
         const char * q2;
         const char * m1;
         const char * m2;
-        int t1 = ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[cand].b, bind)->ti;
-        int t2 = ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[cand2].b, bind2)->ti;
+        int t1 = ct_program_MapTableNs_bind_at(ct_host->maps.maps, cand, bind)->ti;
+        int t2 = ct_program_MapTableNs_bind_at(ct_host->maps.maps, cand2, bind2)->ti;
         q1 = ct_symbols_Symbols_adt(ct_host->env.sym)->traits[t1].name;
         q2 = ct_symbols_Symbols_adt(ct_host->env.sym)->traits[t2].name;
         m1 = ct_source_ct_scratch_fmt("%s::%s", q1, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2);
         m2 = ct_source_ct_scratch_fmt("%s::%s", q2, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2);
-        return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("use '%s' or '%s'; ambiguous type-host map for method '%s' on type '%s':"" '%s' and '%s'", m1, m2, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, rt, (*ct_host->maps.maps)[cand].path, (*ct_host->maps.maps)[cand2].path));
+        return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("use '%s' or '%s'; ambiguous type-host map for method '%s' on type '%s':"" '%s' and '%s'", m1, m2, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, rt, ct_Vec_program__MapTable_at(ct_host->maps.maps, cand)->path, ct_Vec_program__MapTable_at(ct_host->maps.maps, cand2)->path));
     }
-    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, (&(*ct_host->maps.maps)[cand]), ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[cand].b, bind), r, (*ct_ast_Arena_node(ct_host->env.arena, n)).b, n);
+    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, ct_Vec_program__MapTable_at(ct_host->maps.maps, cand), ct_program_MapTableNs_bind_at(ct_host->maps.maps, cand, bind), r, (*ct_ast_Arena_node(ct_host->env.arena, n)).b, n);
 }
 
 const struct emit_EmitCallOps_vtbl ct_emit_EmitCall_emit_EmitCallOps_vtable = {
@@ -9357,10 +9359,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_em
     if (e->view.cur_unit < 0)     {
         return 1;
     }
-    if ((*e->maps.maps)[i].unit == e->view.cur_unit)     {
+    if (ct_Vec_program__MapTable_at(e->maps.maps, i)->unit == e->view.cur_unit)     {
         return 1;
     }
-    if ((*e->maps.maps)[i].is_builtin)     {
+    if (ct_Vec_program__MapTable_at(e->maps.maps, i)->is_builtin)     {
         return 1;
     }
     if (emit_g_slices.node->__emit_emitnodeops_vptr->ensure_reach(emit_g_slices.node, (*e->view.nunits)) != 0)     {
@@ -9386,7 +9388,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_em
             }
         }
     }
-    return ((((*e->maps.maps)[i].unit >= 0) && ((*e->maps.maps)[i].unit < (*e->view.nunits))) && (ct_Vec_int_get(&e->hoist.reach, (*e->maps.maps)[i].unit) != 0));
+    return (((ct_Vec_program__MapTable_at(e->maps.maps, i)->unit >= 0) && (ct_Vec_program__MapTable_at(e->maps.maps, i)->unit < (*e->view.nunits))) && (ct_Vec_int_get(&e->hoist.reach, ct_Vec_program__MapTable_at(e->maps.maps, i)->unit) != 0));
 }
 
 const struct emit_EmitRecipeOps_vtbl ct_emit_EmitRecipe_emit_EmitRecipeOps_vtable = {

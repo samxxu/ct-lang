@@ -96,6 +96,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -568,7 +570,7 @@ struct semantics_TypeCheck {
     struct symbols_Symbols * sym;
     struct lex_Lexer * lex;
     struct lex_TokenStream stream;
-    struct program_MapTable * * maps;
+    struct Vec_program__MapTable * maps;
     int * nmaps;
     const char * errmsg;
 };

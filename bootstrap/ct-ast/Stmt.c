@@ -186,6 +186,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -4215,7 +4217,7 @@ static const char * ct_grammar_Stmt_grammar_StmtDeclNodeOps_stmt_type_class_host
     if (((!_self->wire.ex->tables.maps) || (!_self->wire.ex->tables.nmaps)))     {
         return "";
     }
-    rows = (*_self->wire.ex->tables.maps);
+    rows = ct_Vec_program__MapTable_at(_self->wire.ex->tables.maps, 0);
     for (mp = 0; mp < (*_self->wire.ex->tables.nmaps); mp++)     {
         struct program_MapTable * row = (&rows[mp]);
         if (((!row->is_static) || (!row->type_host)))         {

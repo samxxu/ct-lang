@@ -295,7 +295,7 @@ pub struct EmitClosure {
 
 /* R5-2/maps: one field group of the emitter state. */
 pub struct EmitMapScratch {
-    struct MapTable **maps;
+    Vec<MapTable> *maps;
     int *nmaps;
     struct Call **calls;
     int *ncalls;

@@ -114,6 +114,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -853,7 +855,7 @@ struct grammar_ParseTables {
     struct program_Call * calls;
     int ncalls;
     int callcap;
-    struct program_MapTable * maps;
+    struct Vec_program__MapTable maps;
     int nmaps;
     int mapcap;
     const char * ns_decl;

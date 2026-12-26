@@ -3675,7 +3675,7 @@ impl StmtDeclNodeOps for Stmt {
 
         *nhosts = 0;
         if (!self->wire.ex->tables.maps || !self->wire.ex->tables.nmaps) return "";
-        rows = *self->wire.ex->tables.maps;
+        rows = self->wire.ex->tables.maps->at(0);
         for (mp = 0; mp < *self->wire.ex->tables.nmaps; mp++) {
             struct MapTable *row = &rows[mp];
             if (!row->is_static || !row->type_host) continue;

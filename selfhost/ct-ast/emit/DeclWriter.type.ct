@@ -919,10 +919,10 @@ impl DeclSurfaceOps for DeclWriter {
                 if (self->ctx->plan->row_unit(r) != u) continue;
                 i = self->ctx->plan->row_node(r);
                 if (i < 0 || i >= (*self->ctx->host->maps.nmaps)) continue;
-                for (j = 0; j < (*self->ctx->host->maps.maps)[i].nb; j++) {
+                for (j = 0; j < self->ctx->host->maps.maps->at(i)->nb; j++) {
                     struct MapBind *b;
                     struct MethodSig *sig;
-                    b = (*self->ctx->host->maps.maps)[i].b.at(j);
+                    b = MapTableNs::bind_at(self->ctx->host->maps.maps, i, j);
                     sig = &self->ctx->host->env.sym->adt()->traits[b->ti].m[b->mi];
                     /* a direct binding fills the slot with the C function itself */
                     if (b->direct) continue;
@@ -950,24 +950,24 @@ impl DeclSurfaceOps for DeclWriter {
                     fputs(";\n", self->ctx->host->env.out);
                     fputs("}\n", self->ctx->host->env.out);
                 }
-                if ((*self->ctx->host->maps.maps)[i].nb > 0) {
+                if (self->ctx->host->maps.maps->at(i)->nb > 0) {
                     /* an instance nothing boxes leaves its table unreferenced; a
                        mapped `pub` global is reachable from every importing unit */
                     if (self->ctx->plan->row_aux(r))
                         fprintf(self->ctx->host->env.out, "const struct %s_vtbl %s = {\n",
-                                (*self->ctx->host->maps.maps)[i].trait, (*self->ctx->host->maps.maps)[i].vtable);
+                                self->ctx->host->maps.maps->at(i)->trait, self->ctx->host->maps.maps->at(i)->vtable);
                     else
                         fprintf(self->ctx->host->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
-                                (*self->ctx->host->maps.maps)[i].trait, (*self->ctx->host->maps.maps)[i].vtable);
-                    for (j = 0; j < (*self->ctx->host->maps.maps)[i].nb; j++) {
+                                self->ctx->host->maps.maps->at(i)->trait, self->ctx->host->maps.maps->at(i)->vtable);
+                    for (j = 0; j < self->ctx->host->maps.maps->at(i)->nb; j++) {
                         if (j > 0) fputs(",\n", self->ctx->host->env.out);
-                        fprintf(self->ctx->host->env.out, "    .%s = ", (*self->ctx->host->maps.maps)[i].b.at(j)->method);
-                        if ((*self->ctx->host->maps.maps)[i].b.at(j)->direct) {
-                            const char *rc = (*self->ctx->host->maps.maps)[i].b.at(j)->call;
+                        fprintf(self->ctx->host->env.out, "    .%s = ", MapTableNs::bind_at(self->ctx->host->maps.maps, i, j)->method);
+                        if (MapTableNs::bind_at(self->ctx->host->maps.maps, i, j)->direct) {
+                            const char *rc = MapTableNs::bind_at(self->ctx->host->maps.maps, i, j)->call;
                             self->ctx->host->emit_raw_c_text( rc ? rc : "",
                                             (int)strlen(rc ? rc : ""));
                         } else {
-                            fputs((*self->ctx->host->maps.maps)[i].b.at(j)->wrapper, self->ctx->host->env.out);
+                            fputs(MapTableNs::bind_at(self->ctx->host->maps.maps, i, j)->wrapper, self->ctx->host->env.out);
                         }
                     }
                     fputs("\n};\n\n", self->ctx->host->env.out);
@@ -993,7 +993,7 @@ impl DeclSurfaceOps for DeclWriter {
                     /* a mapped instance's vtable (`text` is the trait) */
                     if (node < 0 || node >= (*self->ctx->host->maps.nmaps)) continue;
                     fprintf(self->ctx->host->env.out, "extern const struct %s_vtbl %s;\n",
-                            (*self->ctx->host->maps.maps)[node].trait, (*self->ctx->host->maps.maps)[node].vtable);
+                            self->ctx->host->maps.maps->at(node)->trait, self->ctx->host->maps.maps->at(node)->vtable);
                 } else {
                     const char *tname = self->ctx->plan->row_text(r);
                     if (node < 0 || node >= self->ctx->host->env.sym->adt()->nstructs) continue;
@@ -1030,12 +1030,12 @@ impl DeclSurfaceOps for DeclWriter {
             struct AliasTable *w11_aliases_523 = self->ctx->host->env.sym->aliases()->table;
 
 
-            t = w11_aliases_523->find_trait((*self->ctx->host->maps.maps)[i].trait);
+            t = w11_aliases_523->find_trait(self->ctx->host->maps.maps->at(i)->trait);
             if (t < 0 || !self->ctx->host->env.sym->adt()->traits[t].is_pub) return 0;
             /* a namespace host has no object to be private: `pub trait` is the
                whole contract (SH-20) */
-            if ((*self->ctx->host->maps.maps)[i].ns_host) return 1;
-            return self->decl_is_pub(N_GLOBAL, (*self->ctx->host->maps.maps)[i].inst);
+            if (self->ctx->host->maps.maps->at(i)->ns_host) return 1;
+            return self->decl_is_pub(N_GLOBAL, self->ctx->host->maps.maps->at(i)->inst);
         }
 
     int emit_inherent_protos(int u)

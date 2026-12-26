@@ -37,7 +37,7 @@ pub struct TypeCheck {
     struct TokenStream stream; /* D-045: the leaf's session face */
     /* S1a-0 C1: the map table grows while parsing, so the type pass holds the
        parser's slot and dereferences it at every read. */
-    struct MapTable  **maps; /* the map table slot */
+    Vec<MapTable>  *maps; /* the map table slot */
     int  *nmaps;                        /* points at the driver's count: the table grows while parsing */
     const char *errmsg;         /* S1a-0 C2p: pool text, no 160-byte cut */
 };

@@ -112,6 +112,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -1317,7 +1319,7 @@ int ct_grammar_PuTables_map_count(void) {
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:944 */
 struct program_MapTable * ct_grammar_PuTables_map_at(int i) {
     ct_grammar_PuCfg_init();
-    return (&grammar_g_pe_parse->tables.maps[i]);
+    return ct_Vec_program__MapTable_at(&grammar_g_pe_parse->tables.maps, i);
 }
 
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:952 */

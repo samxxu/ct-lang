@@ -18,7 +18,6 @@
 #include <string.h>
 #define TEXT_LIMIT 65536
 #define CAP_LIMIT 65536
-#define MAX_MAPS   64
 #define T_EOF    0
 #define T_ID     1
 #define T_PUNCT  4
@@ -104,6 +103,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -582,7 +583,7 @@ int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const cha
 struct grammar_MapBuild * ct_grammar_MapBuild_get(void);
 static struct grammar_MapBuild grammar_g_mapbuild = { .__grammar_mapbuildops_vptr = &ct_grammar_MapBuild_grammar_MapBuildOps_vtable,
         .__grammar_mapbuildparseops_vptr = &ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable };
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:167 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:166 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char * b, const char * inst) {
     struct grammar_MapBuild *_self = self;
     char * arg;
@@ -811,7 +812,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:335 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:334 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct grammar_MapBuild *_self = self;
     char * o = ct_source_ScratchNs_scratch_alloc(TEXT_LIMIT);
@@ -915,7 +916,7 @@ const struct grammar_MapBuildOps_vtbl ct_grammar_MapBuild_grammar_MapBuildOps_vt
     .rewrite_globals = ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals
 };
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:422 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:421 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self, struct source_Pos srcpos, int unit) {
     struct grammar_MapBuild *_self = self;
     const char * src;
@@ -977,7 +978,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
     if (_self->__grammar_mapbuildparseops_vptr->ensure_maps(_self, ((*_self->nmaps) + 1)) != 0)     {
         return (-1);
     }
-    m = (&(*_self->maps)[(*_self->nmaps)]);
+    m = ct_Vec_program__MapTable_at(_self->maps, (*_self->nmaps));
     m->trait = ct_source_InternNs_intern("");
     if ((!m->trait))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
@@ -1058,25 +1059,25 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
     for (k = 0; k < (*_self->nmaps); k++)     {
-        if ((!(*_self->maps)[k].is_binding))         {
+        if ((!ct_Vec_program__MapTable_at(_self->maps, k)->is_binding))         {
             continue;
         }
-        if ((*_self->maps)[k].unit != unit)         {
+        if (ct_Vec_program__MapTable_at(_self->maps, k)->unit != unit)         {
             continue;
         }
-        if (strcmp((*_self->maps)[k].host_type, src) != 0)         {
+        if (strcmp(ct_Vec_program__MapTable_at(_self->maps, k)->host_type, src) != 0)         {
             continue;
         }
-        if (strcmp((*_self->maps)[k].bind_dst, dst) != 0)         {
+        if (strcmp(ct_Vec_program__MapTable_at(_self->maps, k)->bind_dst, dst) != 0)         {
             continue;
         }
-        return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), ct_grammar_PsUtilNs_path());
+        return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, ct_Vec_program__MapTable_at(_self->maps, k)->path, ct_Vec_program__MapTable_at(_self->maps, k)->line), ct_grammar_PsUtilNs_path());
     }
     (*_self->nmaps)++;
     return NO_NODE;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:532 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:531 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int unit) {
     struct grammar_MapBuild *_self = self;
     const char * tname;
@@ -1177,8 +1178,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         }
     }
     for (k2 = 0; ((!is_static) && (k2 < (*_self->nmaps))); k2++)     {
-        if (strcmp((*_self->maps)[k2].prefix, prefix) == 0)         {
-            ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), ct_grammar_PsUtilNs_path());
+        if (strcmp(ct_Vec_program__MapTable_at(_self->maps, k2)->prefix, prefix) == 0)         {
+            ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, ct_Vec_program__MapTable_at(_self->maps, k2)->path, ct_Vec_program__MapTable_at(_self->maps, k2)->line), ct_grammar_PsUtilNs_path());
             if (ct_grammar_ParseSupport_ps_skip_body(_self->sup) != 0)             {
                 return (-1);
             }
@@ -1191,7 +1192,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     if (_self->__grammar_mapbuildparseops_vptr->ensure_maps(_self, ((*_self->nmaps) + 1)) != 0)     {
         return (-1);
     }
-    m = (&(*_self->maps)[(*_self->nmaps)]);
+    m = ct_Vec_program__MapTable_at(_self->maps, (*_self->nmaps));
     m->trait = ct_source_InternNs_intern(rtrait);
     if ((!m->trait))     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
@@ -1384,35 +1385,23 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     return NO_NODE;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:782 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:781 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_maps(void *self, int need) {
     struct grammar_MapBuild *_self = self;
-    int cap;
-    struct program_MapTable * grown;
-    if (need <= (*_self->mapcap))     {
-        return 0;
-    }
-    cap = (((*_self->mapcap) > 0) ? (*_self->mapcap) : MAX_MAPS);
-    while (((cap < need) && (cap < CAP_LIMIT)))     {
-        cap *= 2;
-    }
-    if (cap > CAP_LIMIT)     {
-        cap = CAP_LIMIT;
-    }
-    if (need > cap)     {
+    if (need > CAP_LIMIT)     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
     }
-    grown = (struct program_MapTable *)(realloc((*_self->maps), ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
+    while (ct_Vec_program__MapTable_len(_self->maps) < need)     {
+        struct program_MapTable row;
+        memset((&row), 0, sizeof(row));
+        if (ct_Vec_program__MapTable_push(_self->maps, row) == 0)         {
+            return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
+        }
     }
-    memset((grown + (*_self->mapcap)), 0, ((size_t)((cap - (*_self->mapcap))) * sizeof((*grown))));
-    (*_self->maps) = grown;
-    (*_self->mapcap) = cap;
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:799 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:791 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_binds(void *self, struct program_MapTable * m, int need) {
     struct grammar_MapBuild *_self = self;
     if (need > CAP_LIMIT)     {
@@ -1428,7 +1417,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_binds(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:809 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:801 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_params(void *self, struct program_MapBind * b, int need) {
     struct grammar_MapBuild *_self = self;
     if (need > CAP_LIMIT)     {
@@ -1448,7 +1437,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_params(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:819 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:811 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *self, struct program_MapTable * m, struct program_MapBind * b) {
     struct grammar_MapBuild *_self = self;
     char * tok;
@@ -1679,7 +1668,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1001 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:993 */
 static char * ct_grammar_MapBuild_grammar_MapBuildParseOps_capture(void *self, int * endpos) {
     struct grammar_MapBuild *_self = self;
     const char * src = ct_lex_TokenStream_src(&_self->stream);
@@ -1740,7 +1729,7 @@ static char * ct_grammar_MapBuild_grammar_MapBuildParseOps_capture(void *self, i
     return buf;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1029 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1021 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti, int * is_static_p, int * ns_host_p, const char * * inst_p, const char * * icn_p, const char * * hostpath_p, const char * * hostcn_p, const char * * host_type_p, struct source_Pos srcpos, int * type_host_out) {
     struct grammar_MapBuild *_self = self;
     int is_static = (*is_static_p);
@@ -1870,7 +1859,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1146 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1138 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_cover(void *self, struct program_MapTable * m, int ti) {
     struct grammar_MapBuild *_self = self;
     int i;
@@ -1911,12 +1900,12 @@ const struct grammar_MapBuildParseOps_vtbl ct_grammar_MapBuild_grammar_MapBuildP
     .cover = ct_grammar_MapBuild_grammar_MapBuildParseOps_cover
 };
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:128 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:127 */
 int ct_grammar_MapBuildNs_mapb_ident(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:134 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:133 */
 int ct_grammar_MapBuildNs_mapb_type_word(const char * s) {
     static const char * words[] = {
             "int", "char", "short", "long", "unsigned", "signed", "float", "double",
@@ -1931,7 +1920,7 @@ int ct_grammar_MapBuildNs_mapb_type_word(const char * s) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:146 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:145 */
 int ct_grammar_MapBuildNs_mapb_all_caps(const char * s) {
     int i;
     if ((!s[0]))     {
@@ -1946,7 +1935,7 @@ int ct_grammar_MapBuildNs_mapb_all_caps(const char * s) {
     return 1;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:157 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:156 */
 int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const char * name) {
     int i;
     for (i = 0; i < b->nparams; i++)     {
@@ -1957,19 +1946,19 @@ int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const cha
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1196 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1188 */
 struct grammar_MapBuild * ct_grammar_MapBuild_get(void) {
     return (&grammar_g_mapbuild);
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1181 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1173 */
 void ct_grammar_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps, int * nmaps, int * mapcap, int * unit_is_map) {
     grammar_g_mapbuild.lex = (struct lex_Lexer *)(lex);
     grammar_g_mapbuild.stream = ct_lex_TokenStream_new((struct lex_Lexer *)(lex));
     grammar_g_mapbuild.sup = (struct grammar_ParseSupport *)(sup);
     grammar_g_mapbuild.ex = ct_grammar_Expr_get();
     grammar_g_mapbuild.sym = (struct symbols_Symbols *)(sym);
-    grammar_g_mapbuild.maps = (struct program_MapTable * *)(maps);
+    grammar_g_mapbuild.maps = (struct Vec_program__MapTable *)(maps);
     grammar_g_mapbuild.nmaps = nmaps;
     grammar_g_mapbuild.mapcap = mapcap;
     grammar_g_mapbuild.unit_is_map = unit_is_map;

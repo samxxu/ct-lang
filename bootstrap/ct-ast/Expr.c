@@ -198,6 +198,8 @@ struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapBind;
+struct program_MapTableNs;
+struct Vec_program__MapTable;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -2444,7 +2446,7 @@ static int ct_grammar_ExprScan_grammar_ExprScanOps_r2_charptr_candidate(void *se
     int mi;
     int bj;
     const char * tk;
-    hm = (*h_expr->tables.maps);
+    hm = ct_Vec_program__MapTable_at(h_expr->tables.maps, 0);
     hn = (*h_expr->tables.nmaps);
     if ((!hm))     {
         return 0;
@@ -3255,7 +3257,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomNameOps_pp_alias_static_call(void
     hits = 0;
     has_host = 0;
     for (mp = 0; mp < (*h_expr->tables.nmaps); mp++)     {
-        struct program_MapTable * row = (&(*h_expr->tables.maps)[mp]);
+        struct program_MapTable * row = ct_Vec_program__MapTable_at(h_expr->tables.maps, mp);
         if (((!row->is_static) || (!row->ns_host)))         {
             continue;
         }
@@ -3541,7 +3543,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomNameOps_pp_qual_recv(void *self, 
         int bi;
         const char * rk3 = ct_symbols_TypeInstNs_type_key_low(rtype);
         for (mi = 0; (rk3 && (mi < (*h_expr->tables.nmaps))); mi++)         {
-            struct program_MapTable * hm3 = (&(*h_expr->tables.maps)[mi]);
+            struct program_MapTable * hm3 = ct_Vec_program__MapTable_at(h_expr->tables.maps, mi);
             const char * hk3;
             if (((!hm3->is_static) || (!hm3->type_host)))             {
                 continue;
@@ -5712,7 +5714,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_static(void *sel
             const char * tk;
             const char * tmsg = "";
             int hb = 0;
-            hm = (*h_expr->tables.maps);
+            hm = ct_Vec_program__MapTable_at(h_expr->tables.maps, 0);
             hn = (*h_expr->tables.nmaps);
             rk = ct_symbols_TypeInstNs_type_key_low(rt2);
             if ((!rk))             {
@@ -7724,17 +7726,18 @@ static int ct_grammar_Expr_grammar_ExprQualArgsOps_parse_qual_path(void *self, c
                         }
                     }
                     for (mp2 = 0; mp2 < (*_self->tables.nmaps); mp2++)                     {
-                        if (((!(*_self->tables.maps)[mp2].is_static) || (!(*_self->tables.maps)[mp2].ns_host)))                         {
+                        struct program_MapTable * row = ct_Vec_program__MapTable_at(_self->tables.maps, mp2);
+                        if (((!row->is_static) || (!row->ns_host)))                         {
                             continue;
                         }
-                        if (strcmp((*_self->tables.maps)[mp2].trait, ct_symbols_Symbols_adt(_self->wire.sym)->traits[st].name) != 0)                         {
+                        if (strcmp(row->trait, ct_symbols_Symbols_adt(_self->wire.sym)->traits[st].name) != 0)                         {
                             continue;
                         }
-                        if (strcmp((*_self->tables.maps)[mp2].inst, cand) != 0)                         {
+                        if (strcmp(row->inst, cand) != 0)                         {
                             continue;
                         }
-                        for (bi2 = 0; bi2 < (*_self->tables.maps)[mp2].nb; bi2++)                         {
-                            if (strcmp(ct_Vec_program__MapBind_at(&(*_self->tables.maps)[mp2].b, bi2)->method, ct_Vec_char_p_get(seg, (nseg - 1))) == 0)                             {
+                        for (bi2 = 0; bi2 < row->nb; bi2++)                         {
+                            if (strcmp(ct_Vec_program__MapBind_at(&row->b, bi2)->method, ct_Vec_char_p_get(seg, (nseg - 1))) == 0)                             {
                                 nsh = 1;
                             }
                         }
@@ -7783,18 +7786,19 @@ static int ct_grammar_Expr_grammar_ExprQualArgsOps_parse_qual_path(void *self, c
                 }
             }
             for (mp = 0; mp < (*_self->tables.nmaps); mp++)             {
-                if (((!(*_self->tables.maps)[mp].is_static) || (!(*_self->tables.maps)[mp].ns_host)))                 {
+                struct program_MapTable * row = ct_Vec_program__MapTable_at(_self->tables.maps, mp);
+                if (((!row->is_static) || (!row->ns_host)))                 {
                     continue;
                 }
-                if (strcmp((*_self->tables.maps)[mp].inst, cand) != 0)                 {
+                if (strcmp(row->inst, cand) != 0)                 {
                     continue;
                 }
-                for (bi = 0; bi < (*_self->tables.maps)[mp].nb; bi++)                 {
-                    if (strcmp(ct_Vec_program__MapBind_at(&(*_self->tables.maps)[mp].b, bi)->method, ct_Vec_char_p_get(seg, (nseg - 1))) != 0)                     {
+                for (bi = 0; bi < row->nb; bi++)                 {
+                    if (strcmp(ct_Vec_program__MapBind_at(&row->b, bi)->method, ct_Vec_char_p_get(seg, (nseg - 1))) != 0)                     {
                         continue;
                     }
                     if (hits < 2)                     {
-                        only[hits] = (*_self->tables.maps)[mp].trait;
+                        only[hits] = row->trait;
                     }
                     hits++;
                 }
@@ -8449,7 +8453,7 @@ void ct_grammar_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, v
     grammar_g_expr.tables.calls = (struct program_Call * *)(calls);
     grammar_g_expr.tables.ncalls = (int *)(ncalls);
     grammar_g_expr.tables.callcap = (int *)(callcap);
-    grammar_g_expr.tables.maps = (struct program_MapTable * *)(maps);
+    grammar_g_expr.tables.maps = (struct Vec_program__MapTable *)(maps);
     grammar_g_expr.tables.nmaps = (int *)(nmaps);
     grammar_g_expr.prec.max = 1024;
     grammar_g_expr.slices.static_type = ct_grammar_ExprStaticTypeNs_host();

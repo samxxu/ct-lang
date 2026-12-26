@@ -343,7 +343,7 @@ pub struct ParseTables {
     struct Call *calls;
     int  ncalls;
     int  callcap;
-    struct MapTable *maps;
+    Vec<MapTable> maps;
     int  nmaps;
     int  mapcap;
     /* S1a-0 C2o: the namespace spelling is a pool text, so a long namespace
@@ -7075,10 +7075,8 @@ static struct ParseDecl g_parse_decl;
 
 /* Storage for the tables whose element types belong to other units (see the
    comment on the fields): a generated header carries no `#include`, so the
-   arrays stay here and `g_parse` points at them. `g_maps` is a heap block
-   (SH-42): one `struct MapTable` carries 64 `MapBind` rows, so 64 of them inline
-   put ~14 MB of zeroes into __DATA and shipped a 21 MB compiler. */
-static struct MapTable  *g_maps;
+   arrays stay here and `g_parse` points at them. SH-195 D2: the map table is
+   a core `Vec<MapTable>`, so there is no 14 MB inline __DATA block. */
 
 /* Phase 21 S5: a block-bodied closure needs `parse_block`, which lives in the
    statement layer; the expression object cannot import that layer (the edge
@@ -7153,15 +7151,7 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
         exit(1);
     }
     g_parse.tables.callcap = MAX_CALLS;
-    if (!g_maps) {
-        g_maps = calloc(MAX_MAPS, sizeof(*g_maps));
-        if (!g_maps) {
-            fprintf(stderr, "ctc: out of memory\n");
-            exit(1);
-        }
-        g_parse.tables.mapcap = MAX_MAPS;
-    }
-    g_parse.tables.maps = g_maps;
+    g_parse.tables.mapcap = MAX_MAPS;
     g_parse.scratch.pend_fields = 0;
     g_parse.state.pendcap = 0;
     /* the `map` construct (mapbuild.h.ct) reads the same cursor, primitives and
