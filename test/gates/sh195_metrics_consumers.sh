@@ -29,8 +29,8 @@ for f in test/gates/d2_*.sh test/gates/d3_*.sh test/gates/d4_*.sh test/gates/sh2
         fail=1
     fi
 done
-if [ "$n" -lt 72 ]; then
-    echo "FAIL sh195_metrics_consumers: only $n fixtures found (expected 72)" >&2
+if [ "$n" -lt 73 ]; then
+    echo "FAIL sh195_metrics_consumers: only $n fixtures found (expected 73)" >&2
     exit 1
 fi
 if [ "$fail" -eq 0 ]; then
