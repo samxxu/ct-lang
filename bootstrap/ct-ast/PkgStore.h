@@ -607,9 +607,8 @@ struct pkg_Sha256 {
     unsigned char buf[64];
 };
 struct pkg_ShaPaths {
-    char * * row;
+    struct Vec_char_p row;
     int n;
-    int cap;
 };
 struct pkg_PkgShaNsRec {
     char _ct_pad;

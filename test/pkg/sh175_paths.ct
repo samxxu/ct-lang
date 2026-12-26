@@ -4,46 +4,52 @@
  * stream starts. A filesystem cannot hand the walk an empty or duplicate
  * relative path, so those guards are pinned here with synthetic lists; the
  * over-TEXT_LIMIT case is a path no single tree entry can spell.
+ *
+ * SH-195 D2: `ShaPaths.row` is a `Vec<char *>` now.  The synthetic lists are
+ * pushed directly into a zero-initialized static struct (not through
+ * `sha_paths_add`, whose `sha_copy` refuses the over-limit spelling); `clear`
+ * drops the row count between cases while reusing the vector storage.
  */
 
 import pkg::PkgStore;
 
 int main(void)
 {
-    struct ShaPaths sp;
-    char *rows[4];
+    static struct ShaPaths sp;
     char big[65537];
     int i;
     int bad;
 
     bad = 0;
 
-    rows[0] = "a.txt";
-    rows[1] = "b.txt";
-    sp.row = rows;
+    sp.row.clear();
+    sp.row.push((char *)"a.txt");
+    sp.row.push((char *)"b.txt");
     sp.n = 2;
-    sp.cap = 4;
     if (PkgShaNs::sha_paths_check(&sp) != 0) {
         printf("valid list rejected\n");
         bad = 1;
     }
 
-    rows[0] = "";
+    sp.row.clear();
+    sp.row.push((char *)"");
     sp.n = 1;
     if (PkgShaNs::sha_paths_check(&sp) == 0) {
         printf("empty path accepted\n");
         bad = 1;
     }
 
-    rows[0] = "b.txt";
-    rows[1] = "b.txt";
+    sp.row.clear();
+    sp.row.push((char *)"b.txt");
+    sp.row.push((char *)"b.txt");
     sp.n = 2;
     if (PkgShaNs::sha_paths_check(&sp) == 0) {
         printf("duplicate path accepted\n");
         bad = 1;
     }
 
-    rows[0] = "/abs.txt";
+    sp.row.clear();
+    sp.row.push((char *)"/abs.txt");
     sp.n = 1;
     if (PkgShaNs::sha_paths_check(&sp) == 0) {
         printf("absolute path accepted\n");
@@ -52,7 +58,8 @@ int main(void)
 
     for (i = 0; i < 65536; i++) big[i] = 'a';
     big[65536] = 0;
-    rows[0] = big;
+    sp.row.clear();
+    sp.row.push(big);
     sp.n = 1;
     if (PkgShaNs::sha_paths_check(&sp) == 0) {
         printf("over-limit path accepted\n");
