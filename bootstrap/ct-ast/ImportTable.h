@@ -565,9 +565,8 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct program_ImportTable {
-    const char * * incdirs;
+    struct Vec_char_p incdirs;
     int ninc;
-    int inccap;
     const char * nsroot;
 };
 

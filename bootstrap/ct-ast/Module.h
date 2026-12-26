@@ -600,7 +600,7 @@ struct build_ModulePathOps_vtbl {
     const char * (*pkgroot_cwd)(void *);
     const char * (*pkgroot_core)(void *);
     const char * (*builtin_provenance_root)(void *);
-    int (*pkgroot_for)(void *, const char * *, int, const char *, char * *);
+    int (*pkgroot_for)(void *, struct Vec_char_p *, int, const char *, char * *);
     int (*src_validate)(void *, const char *, int, const char *);
     int (*ct_shim_ambiguity)(void *, const struct program_Unit *, int);
     int (*ct_map_row_live)(void *, struct program_MapTable *);

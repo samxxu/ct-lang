@@ -16,8 +16,7 @@ namespace program;
 /* The import search roots of one build: the `-I` directories and the
    namespace root `--ns-root` validates unit directories against. */
 pub struct ImportTable {
-    const char **incdirs;
+    Vec<char *> incdirs;
     int  ninc;
-    int  inccap;
     const char *nsroot;
 }
