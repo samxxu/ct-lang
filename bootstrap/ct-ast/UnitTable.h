@@ -351,6 +351,7 @@ struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
+struct Vec_program__Unit;
 struct program_ImportTable;
 struct program_Program;
 struct program_BuildTextNs;
@@ -565,9 +566,8 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct program_UnitTable {
-    struct program_Unit * units;
+    struct Vec_program__Unit * units;
     int nunits;
-    int unitcap;
 };
 
 #endif

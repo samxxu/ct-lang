@@ -74,7 +74,6 @@ pub struct Limits {
 #define MAX_TRAITS                   64
 #define MAX_TYPES                    256
 #define MAX_TYPE_ALIASES             64
-#define MAX_UNITS                    64
 #define MAX_VARS                     4096
 
 /* ------------------------------------------------------------------------- */

@@ -85,8 +85,8 @@ static const char *bc_cycle_file(struct Program *prog, struct Symbols *sym, cons
     struct AdtTable *w11_adt_369 = sym->adt();
     int o = w11_adt_369->struct_at(si)->owner;
 
-    if (o >= 0 && o < prog->unit_table.nunits && prog->unit_table.units[o].path && prog->unit_table.units[o].path[0])
-        return prog->unit_table.units[o].path;
+    if (o >= 0 && o < prog->unit_table.nunits && prog->unit_table.units->at(o)->path && prog->unit_table.units->at(o)->path[0])
+        return prog->unit_table.units->at(o)->path;
     return path;
 }
 }
@@ -227,7 +227,7 @@ static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, cons
     si = w11_adt_384->find_struct(base);
     if (si >= 0) return si;
     for (u = 0; u < prog->unit_table.nunits; u++) {
-        const char *pfx = prog->unit_table.units[u].nsprefix;
+        const char *pfx = prog->unit_table.units->at(u)->nsprefix;
         if (!pfx || !pfx[0]) continue;
         qn = program::BuildApiNs::prog_intern_join(pfx, base);
         if (!qn) continue;
@@ -388,7 +388,7 @@ pub static int build_checks_struct_header_form(struct Program *prog, void *symp,
     sd = w11_adt_391->struct_at(si);
     if (!sd || sd->is_template) return 2;
     u = sd->owner;
-    if (!sd->is_pub || u < 0 || u >= prog->unit_table.nunits || !prog->unit_table.units[u].is_hdr)
+    if (!sd->is_pub || u < 0 || u >= prog->unit_table.nunits || !prog->unit_table.units->at(u)->is_hdr)
         return 2;
     if (w11_adt_391->struct_mixed_vis(si)) return 0;
     return 1;
@@ -409,7 +409,7 @@ pub static int build_checks_inst_header_form(struct Program *prog, void *symp, i
     tmpl = ins[ii].tmpl_row;
     if (tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 2;
     if (tps[tmpl].owner < 0 || tps[tmpl].owner >= prog->unit_table.nunits
-        || !prog->unit_table.units[tps[tmpl].owner].is_hdr) return 2;
+        || !prog->unit_table.units->at(tps[tmpl].owner)->is_hdr) return 2;
         struct AdtTable *w11_adt_393 = sym->adt();
     si = w11_adt_393->find_struct(ins[ii].name);
     if (si < 0) return 2;
@@ -435,10 +435,10 @@ pub static int build_checks_check_drop_visibility(struct Program *prog, void *sy
         if (!w11_adt_395->struct_at(si)->is_pub) continue;
         u = w11_adt_395->struct_at(si)->owner;
         if (u < 0 || u >= prog->unit_table.nunits) continue;
-        if (!prog->unit_table.units[u].is_hdr) continue;
+        if (!prog->unit_table.units->at(u)->is_hdr) continue;
         if (!w11_adt_395->struct_at(si)->has_drop_impl) continue;
         found = 0;
-        for (n = (*arena->node(prog->unit_table.units[u].prog)).a; n >= 0;
+        for (n = (*arena->node(prog->unit_table.units->at(u)->prog)).a; n >= 0;
              n = (*arena->node(n)).next)
             if ((*arena->node(n)).kind == N_IMPL
                 && (*arena->node(n)).aux == si
@@ -449,7 +449,7 @@ pub static int build_checks_check_drop_visibility(struct Program *prog, void *sy
         if (found) continue;
         name = w11_adt_395->struct_at(si)->name;
         line = 1;
-        for (n = (*arena->node(prog->unit_table.units[u].prog)).a; n >= 0;
+        for (n = (*arena->node(prog->unit_table.units->at(u)->prog)).a; n >= 0;
              n = (*arena->node(n)).next)
             if ((*arena->node(n)).kind == N_STRUCT
                 && strcmp((*arena->node(n)).text2, name) == 0) {
@@ -458,13 +458,13 @@ pub static int build_checks_check_drop_visibility(struct Program *prog, void *sy
             }
         {
             const char *shown = name;
-            size_t pl = strlen(prog->unit_table.units[u].nsprefix);
-            if (pl > 0 && strncmp(name, prog->unit_table.units[u].nsprefix, pl) == 0)
+            size_t pl = strlen(prog->unit_table.units->at(u)->nsprefix);
+            if (pl > 0 && strncmp(name, prog->unit_table.units->at(u)->nsprefix, pl) == 0)
                 shown = name + pl;
             return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), program::prog_fmt(
                          "Drop body for 'struct %s' is not visible through its header;"
                          " move 'impl Drop for %s' into the unit that declares the struct",
-                         shown, shown), prog->unit_table.units[u].path);
+                         shown, shown), prog->unit_table.units->at(u)->path);
         }
     }
     return 0;
@@ -576,7 +576,7 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
     int k, p, nparams, row, dline, dcol;
     int is_index = 0, overloaded = 0;
     const char *mname, *mret, *symbol, *cname, *bridge, *reason;
-    const char *path = prog->unit_table.units[u].path;
+    const char *path = prog->unit_table.units->at(u)->path;
     struct AdtTable *adt_tab = sym->adt();
 
     (void)si;
@@ -715,7 +715,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
     adts = adt_tab->regs->adt.ct_adts(&nadts);
     for (u = 0; u < prog->unit_table.nunits; u++) {
         if (BuildChecksNs::bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
-        for (n = (*arena->node(prog->unit_table.units[u].prog)).a; n >= 0;
+        for (n = (*arena->node(prog->unit_table.units->at(u)->prog)).a; n >= 0;
              n = (*arena->node(n)).next) {
             if ((*arena->node(n)).kind != N_IMPL) continue;
             si = (*arena->node(n)).aux;
@@ -732,7 +732,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
                         program::BuildApiNs::prog_pos((*arena->node(m)).line, 1),
                         program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
                                           tag),
-                        prog->unit_table.units[u].path);
+                        prog->unit_table.units->at(u)->path);
                 }
                 continue;
             }
@@ -748,7 +748,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
                     program::BuildApiNs::prog_pos((*arena->node(n)).line, 1),
                     program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
                                       adt_tab->struct_at(si)->name),
-                    prog->unit_table.units[u].path);
+                    prog->unit_table.units->at(u)->path);
             }
             tag = adt_tab->struct_at(si)->name;
             ti = -1;
@@ -762,7 +762,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
                             return DiagWarnNs::diagapi_sem_error(
                                 program::BuildApiNs::prog_pos((*arena->node(m)).line, 1),
                                 "a static trait is mapping-only and cannot be ABI-exported",
-                                prog->unit_table.units[u].path);
+                                prog->unit_table.units->at(u)->path);
                 }
             }
             for (m = (*arena->node(n)).a; m >= 0;
@@ -781,7 +781,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
        function or with each other's bridge. */
     for (i = 0; i < program::AbiPlanNs::abi_plan_count(); i++) {
         struct AbiMethod *a = program::AbiPlanNs::abi_plan_at(i);
-        const char *apath = prog->unit_table.units[a->unit].path;
+        const char *apath = prog->unit_table.units->at(a->unit)->path;
         for (j = 0; j < program::AbiPlanNs::abi_plan_count(); j++) {
             struct AbiMethod *b = program::AbiPlanNs::abi_plan_at(j);
             if (i == j) continue;
@@ -837,44 +837,44 @@ pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *op
         fprintf(stderr, "%s: no exported functions in '<input>'\n", opts->prog);
         return 1;
     }
-    root_path = prog->unit_table.units[root_u].path;
+    root_path = prog->unit_table.units->at(root_u)->path;
     opts->lib_root = root_u;
     opts->abi_n = 0;
-    if (!prog->unit_table.units[root_u].is_hdr) {
+    if (!prog->unit_table.units->at(root_u)->is_hdr) {
         fprintf(stderr, "%s: no exported functions in '%s'\n", opts->prog, root_path);
         return 1;
     }
     /* L39-3 / L39-5 / L39-4: things that make the archive uncontrollable. */
     for (u = 0; u < prog->unit_table.nunits; u++) {
-        if (prog->unit_table.units[u].is_map && prog->unit_table.units[u].has_shim) {
+        if (prog->unit_table.units->at(u)->is_map && prog->unit_table.units->at(u)->has_shim) {
             msg = program::prog_fmt(
                 "a --lib build cannot include the C shim of '%s'",
-                prog->unit_table.units[u].path);
+                prog->unit_table.units->at(u)->path);
             return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), msg, root_path);
         }
-        for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++) {
+        for (fi = prog->unit_table.units->at(u)->fn_start; fi < prog->unit_table.units->at(u)->fn_end; fi++) {
         struct FnRegistry *w11_fns_120 = sym->fns();
             if (strcmp(w11_fns_120->fn_at(fi)->name, "main") == 0
                 && w11_fns_120->fn_at(fi)->body >= 0) {
                 struct FnRegistry *w11_fns_121 = sym->fns();
-                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(w11_fns_121->fn_at(fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
+                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(w11_fns_121->fn_at(fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units->at(u)->path);
             }
         }
-        for (gi = (*arena->node(prog->unit_table.units[u].prog)).a; gi >= 0;
+        for (gi = (*arena->node(prog->unit_table.units->at(u)->prog)).a; gi >= 0;
              gi = (*arena->node(gi)).next) {
             if ((*arena->node(gi)).kind != N_GLOBAL
                 || (*arena->node(gi)).d != 1) continue;
             msg = program::prog_fmt(
                 "'%s' cannot be exported: pub globals are not supported",
                 (*arena->node(gi)).text2);
-            return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos((*arena->node(gi)).line, 1), msg, prog->unit_table.units[u].path);
+            return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos((*arena->node(gi)).line, 1), msg, prog->unit_table.units->at(u)->path);
         }
     }
     count = 0;
     nonroot = 0;
     for (u = 0; u < prog->unit_table.nunits; u++) {
         if (BuildChecksNs::bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
-        for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++) {
+        for (fi = prog->unit_table.units->at(u)->fn_start; fi < prog->unit_table.units->at(u)->fn_end; fi++) {
             int k, is_root_candidate;
             struct FnRegistry *w11_fns_122 = sym->fns();
             if (!w11_fns_122->fn_at(fi)->is_pub) continue;

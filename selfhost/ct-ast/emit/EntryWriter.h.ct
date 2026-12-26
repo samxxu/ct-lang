@@ -651,7 +651,7 @@ impl EntryLayerOps for EntryWriter {
         if (!sd || sd->is_template) return 2;
         u = sd->owner;
         if (!sd->is_pub || u < 0 || u >= self->program->unit_table.nunits
-            || !self->program->unit_table.units[u].is_hdr)
+            || !self->program->unit_table.units->at(u)->is_hdr)
             return 2;
         if (w11_adt_583->struct_mixed_vis(si)) return 0;
         return 1;
@@ -833,7 +833,7 @@ impl EntryLayerOps for EntryWriter {
            emission (the template and its consumers live in that unit). */
         if (!self->ct_unit_is_builtin(tps[tmpl].owner)
             && (tps[tmpl].owner >= self->program->unit_table.nunits
-                || !self->program->unit_table.units[tps[tmpl].owner].is_hdr))
+                || !self->program->unit_table.units->at(tps[tmpl].owner)->is_hdr))
             return -1;
         /* Box is documented as not an ABI type (§4.71): its per-instance helpers
            stay with the unit that named it. */
@@ -878,7 +878,7 @@ impl EntryLayerOps for EntryWriter {
                 if (adts && ai >= 0 && ai < na && adts[ai].tmpl < 0
                     && !adts[ai].is_template && adts[ai].owner >= 0) {
                     o = adts[ai].owner;
-                    if (o >= 0 && o < self->program->unit_table.nunits && self->program->unit_table.units[o].is_hdr) {
+                    if (o >= 0 && o < self->program->unit_table.nunits && self->program->unit_table.units->at(o)->is_hdr) {
                         if (owner == -2) owner = o;
                         else if (owner != o) return -1;
                     } else {
@@ -897,7 +897,7 @@ impl EntryLayerOps for EntryWriter {
                    value has no owner. */
                 if (sd && sd->is_pub && w11_adt_587->struct_mixed_vis(si)
                     && sd->owner >= 0 && sd->owner < self->program->unit_table.nunits
-                    && self->program->unit_table.units[sd->owner].is_hdr)
+                    && self->program->unit_table.units->at(sd->owner)->is_hdr)
                     return -1;
                 o = sd ? sd->owner : -1;
             }
@@ -911,20 +911,20 @@ impl EntryLayerOps for EntryWriter {
         }
         if (blocked) return -1;
         if (owner >= 0)
-            return (owner < self->program->unit_table.nunits && self->program->unit_table.units[owner].is_hdr) ? owner : -1;
+            return (owner < self->program->unit_table.nunits && self->program->unit_table.units->at(owner)->is_hdr) ? owner : -1;
         if (stre != 0) {
         struct AdtTable *w11_adt_591 = self->sym->adt();
             int si_s = w11_adt_591->find_struct(stre == 2 ? "U16String" : "String");
             if (si_s >= 0) {
             struct AdtTable *w11_adt_592 = self->sym->adt();
                 int so = w11_adt_592->struct_at(si_s)->owner;
-                if (so >= 0 && so < self->program->unit_table.nunits && self->program->unit_table.units[so].is_hdr) return so;
+                if (so >= 0 && so < self->program->unit_table.nunits && self->program->unit_table.units->at(so)->is_hdr) return so;
             }
         }
         if (bowner >= 0)
-            return (bowner < self->program->unit_table.nunits && self->program->unit_table.units[bowner].is_hdr) ? bowner : -1;
+            return (bowner < self->program->unit_table.nunits && self->program->unit_table.units->at(bowner)->is_hdr) ? bowner : -1;
         if (tps[tmpl].is_pub && tps[tmpl].owner < self->program->unit_table.nunits
-            && self->program->unit_table.units[tps[tmpl].owner].is_hdr)
+            && self->program->unit_table.units->at(tps[tmpl].owner)->is_hdr)
             return tps[tmpl].owner;
         return -1;
     }
@@ -1097,8 +1097,8 @@ impl EntryShellOps for EntryWriter {
                 if (self->ee_layer_unit(i) == unit) continue;
                 /* D-036 C3: a `.m.ct` layer unit publishes no `.h`, so it never
                    contributes a layer header (it is a mapping, not a type unit). */
-                if (self->program->unit_table.units[self->ee_layer_unit(i)].is_map) continue;
-                base = self->program->unit_table.units[self->ee_layer_unit(i)].base;
+                if (self->program->unit_table.units->at(self->ee_layer_unit(i))->is_map) continue;
+                base = self->program->unit_table.units->at(self->ee_layer_unit(i))->base;
                 if (EntryMap::shell_inc(unit, pos, source::ct_scratch_fmt(
                                      "#include \"%s.h\"",
                                      strcmp(base, "String") == 0 ? "String_" : base)) != 0)
@@ -1114,9 +1114,9 @@ impl EntryShellOps for EntryWriter {
                 if (self->ee_layer_live(i)) continue;
                 bu = self->ee_layer_unit(i);
                 if (bu < 0 || bu >= self->program->unit_table.nunits || bu == unit) continue;
-                if (self->program->unit_table.units[bu].is_map) continue;
+                if (self->program->unit_table.units->at(bu)->is_map) continue;
                 if (!self->ct_unit_needs_layer(unit, bu)) continue;
-                base = self->program->unit_table.units[bu].base;
+                base = self->program->unit_table.units->at(bu)->base;
                 if (EntryMap::shell_inc(unit, pos, source::ct_scratch_fmt(
                                      "#include \"%s.h\"",
                                      strcmp(base, "String") == 0 ? "String_" : base)) != 0)
@@ -1127,8 +1127,8 @@ impl EntryShellOps for EntryWriter {
                 const char *base;
                 int bu = self->ee_layer_unit(i);
                 if (bu < 0 || bu >= self->program->unit_table.nunits || bu == unit) continue;
-                if (self->program->unit_table.units[bu].is_map) continue;
-                base = self->program->unit_table.units[bu].base;
+                if (self->program->unit_table.units->at(bu)->is_map) continue;
+                base = self->program->unit_table.units->at(bu)->base;
                 if (EntryMap::shell_inc(unit, pos, source::ct_scratch_fmt(
                                      "#include \"%s.h\"",
                                      strcmp(base, "String") == 0 ? "String_" : base)) != 0)
@@ -1147,7 +1147,7 @@ impl EntryShellOps for EntryWriter {
         int i, pp;
         int n;
         struct Arena *ar = self->arena;
-        struct Unit *uu = &self->program->unit_table.units[unit];
+        struct Unit *uu = self->program->unit_table.units->at(unit);
 
         if (!is_header) {
             int mask = self->ee_io_header_mask(unit);
@@ -1166,11 +1166,11 @@ impl EntryShellOps for EntryWriter {
                     return 1;
             }
             for (i = 0; i < uu->ndep; i++) {
-                if (self->program->unit_table.units[uu->depu.get(i)].is_map) continue;
+                if (self->program->unit_table.units->at(uu->depu.get(i))->is_map) continue;
                 if (EntryMap::shell_inc(unit, LINC_C_POST, source::ct_scratch_fmt(
                                      "#include \"%s.h\"",
-                                     strcmp(self->program->unit_table.units[uu->depu.get(i)].base, "String") == 0
-                                         ? "String_" : self->program->unit_table.units[uu->depu.get(i)].base)) != 0)
+                                     strcmp(self->program->unit_table.units->at(uu->depu.get(i))->base, "String") == 0
+                                         ? "String_" : self->program->unit_table.units->at(uu->depu.get(i))->base)) != 0)
                     return 1;
             }
             if (self->ct_shell_add_layer_headers(unit, LINC_C_POST) != 0) return 1;
@@ -1203,11 +1203,11 @@ impl EntryShellOps for EntryWriter {
         }
         if (pp > 0 && EntryMap::shell_inc(unit, LINC_H_POST, "") != 0) return 1;
         for (i = 0; i < uu->ndep; i++) {
-            if (self->program->unit_table.units[uu->depu.get(i)].is_map) continue;
+            if (self->program->unit_table.units->at(uu->depu.get(i))->is_map) continue;
             if (EntryMap::shell_inc(unit, LINC_H_POST, source::ct_scratch_fmt(
                                  "#include \"%s.h\"",
-                                 strcmp(self->program->unit_table.units[uu->depu.get(i)].base, "String") == 0
-                                     ? "String_" : self->program->unit_table.units[uu->depu.get(i)].base)) != 0)
+                                 strcmp(self->program->unit_table.units->at(uu->depu.get(i))->base, "String") == 0
+                                     ? "String_" : self->program->unit_table.units->at(uu->depu.get(i))->base)) != 0)
                 return 1;
         }
         if (uu->ndep > 0 && EntryMap::shell_inc(unit, LINC_H_POST, "") != 0) return 1;
@@ -1379,8 +1379,8 @@ impl EntryShellOps for EntryWriter {
             lo = 0;
             hi = self->sym->fns()->nfunc;
         } else {
-            lo = self->program->unit_table.units[unit].fn_start;
-            hi = self->program->unit_table.units[unit].fn_end;
+            lo = self->program->unit_table.units->at(unit)->fn_start;
+            hi = self->program->unit_table.units->at(unit)->fn_end;
         }
         for (i = lo; i < hi; i++) {
             if (self->plan->shell_add_stage(LPS_PROTO, unit, i, 0, 0,
@@ -1447,7 +1447,7 @@ impl EntryShellOps for EntryWriter {
         int n;
 
         if (u < 0 || u >= self->program->unit_table.nunits || si < 0) return 0;
-        for (n = (*self->arena->node(self->program->unit_table.units[u].prog)).a; n >= 0;
+        for (n = (*self->arena->node(self->program->unit_table.units->at(u)->prog)).a; n >= 0;
              n = (*self->arena->node(n)).next)
             if ((*self->arena->node(n)).kind == N_IMPL
                 && (*self->arena->node(n)).aux == si
@@ -1515,8 +1515,8 @@ impl EntrySurfaceOps for EntryWriter {
                     return 1;
             }
         } else {
-            trs = self->program->unit_table.units[unit].tr_start;
-            tre = self->program->unit_table.units[unit].tr_end;
+            trs = self->program->unit_table.units->at(unit)->tr_start;
+            tre = self->program->unit_table.units->at(unit)->tr_end;
             for (i = trs; i < tre; i++) {
                 if (self->sym->adt()->traits[i].is_static
                     || self->sym->adt()->traits[i].ntparams > 0) continue;
@@ -1719,7 +1719,7 @@ impl EntrySurfaceOps for EntryWriter {
         struct Arena *ar = self->arena;
         int n, npseen = 0, pi;
         const char *pseen[256];
-        struct Unit *uu = unit >= 0 ? &self->program->unit_table.units[unit] : 0;
+        struct Unit *uu = unit >= 0 ? self->program->unit_table.units->at(unit) : 0;
 
         /* node ids are 0-based: 0 is a valid root. A unit without a program still
            gets its include block and prototypes (both are empty by construction). */
@@ -1831,7 +1831,7 @@ impl EntrySurfaceOps for EntryWriter {
                 if (!w11_adt_623->struct_at(si)->is_pub) continue;
                 if (w11_adt_623->struct_at(si)->owner != unit) continue;
                 if (w11_adt_623->struct_at(si)->has_drop_impl) {
-                    for (n = (*ar->node(self->program->unit_table.units[unit].prog)).a; n >= 0;
+                    for (n = (*ar->node(self->program->unit_table.units->at(unit)->prog)).a; n >= 0;
                          n = (*ar->node(n)).next)
                         if ((*ar->node(n)).kind == N_IMPL && (*ar->node(n)).aux == si
                             && strcmp((*ar->node(n)).text2, "Drop") == 0) {
@@ -1862,12 +1862,12 @@ impl EntryPlanOps for EntryWriter {
 
         lir::LModule::lmod_map_plan_reset();
         if (u >= 0) {
-            trs = self->program->unit_table.units[u].tr_start;
-            tre = self->program->unit_table.units[u].tr_end;
-            fns = self->program->unit_table.units[u].fn_start;
-            fne = self->program->unit_table.units[u].fn_end;
-            cls = self->program->unit_table.units[u].call_start;
-            cle = self->program->unit_table.units[u].call_end;
+            trs = self->program->unit_table.units->at(u)->tr_start;
+            tre = self->program->unit_table.units->at(u)->tr_end;
+            fns = self->program->unit_table.units->at(u)->fn_start;
+            fne = self->program->unit_table.units->at(u)->fn_end;
+            cls = self->program->unit_table.units->at(u)->call_start;
+            cle = self->program->unit_table.units->at(u)->call_end;
         } else {
             trs = 0;
             tre = self->sym->adt()->ntraits;
@@ -1967,16 +1967,16 @@ impl EntryPlanOps for EntryWriter {
             if (maps[i].is_builtin) {
                 int mu = maps[i].unit;
                 if (mu < 0 || mu >= self->program->unit_table.nunits
-                    || !self->program->unit_table.units[mu].builtin_map_used) continue;
+                    || !self->program->unit_table.units->at(mu)->builtin_map_used) continue;
             }
             if (maps[i].is_static) flags |= LMP_MAP_STATIC;
             if (maps[i].type_host) flags |= LMP_MAP_TYPE_HOST;
             else if (maps[i].ns_host) flags |= LMP_MAP_NS_HOST;
             if (maps[i].is_static) {
                 int su = maps[i].unit;
-                if (su >= 0 && su < self->program->unit_table.nunits && self->program->unit_table.units[su].has_shim) {
+                if (su >= 0 && su < self->program->unit_table.nunits && self->program->unit_table.units->at(su)->has_shim) {
                     flags |= LMP_MAP_SHIM;
-                    if (self->program->unit_table.units[su].shim_c) flags |= LMP_MAP_SHIM_SRC;
+                    if (self->program->unit_table.units->at(su)->shim_c) flags |= LMP_MAP_SHIM_SRC;
                 }
             }
             parent = lir::LModule::lmod_map_plan_count();
@@ -1984,9 +1984,9 @@ impl EntryPlanOps for EntryWriter {
                                 maps[i].trait, maps[i].inst,
                                 maps[i].type_host ? maps[i].host_type : 0,
                                 (flags & LMP_MAP_SHIM)
-                                    ? self->program->unit_table.units[maps[i].unit].shim_h : 0,
+                                    ? self->program->unit_table.units->at(maps[i].unit)->shim_h : 0,
                                 (flags & LMP_MAP_SHIM_SRC)
-                                    ? self->program->unit_table.units[maps[i].unit].shim_c : 0) != 0)
+                                    ? self->program->unit_table.units->at(maps[i].unit)->shim_c : 0) != 0)
                 return 1;
             for (j = 0; j < maps[i].nb; j++) {
                 const char *sym;
@@ -2023,9 +2023,9 @@ impl EntryPlanOps for EntryWriter {
             int u, nu, p, fi;
             nu = self->program->unit_table.nunits;
             for (u = 0; u < nu; u++) {
-                if (self->program->unit_table.units[u].is_map) continue;
-                if (strncmp(self->program->unit_table.units[u].path, "selfhost/ct-ast/", 16) != 0) continue;
-                p = self->program->unit_table.units[u].prog;
+                if (self->program->unit_table.units->at(u)->is_map) continue;
+                if (strncmp(self->program->unit_table.units->at(u)->path, "selfhost/ct-ast/", 16) != 0) continue;
+                p = self->program->unit_table.units->at(u)->prog;
                 for (n = (p >= 0) ? (*self->arena->node(p)).a : -1; n >= 0;
                      n = (*self->arena->node(n)).next) {
                     int k = (*self->arena->node(n)).kind;
@@ -2069,8 +2069,8 @@ impl EntryPlanOps for EntryWriter {
                             return 1;
                     }
                 }
-                for (fi = self->program->unit_table.units[u].fn_start;
-                     fi < self->program->unit_table.units[u].fn_end; fi++) {
+                for (fi = self->program->unit_table.units->at(u)->fn_start;
+                     fi < self->program->unit_table.units->at(u)->fn_end; fi++) {
                     struct FnRegistry *w11_fns_171 = self->sym->fns();
                     if (fi < 0 || fi >= w11_fns_171->nfunc) continue;
                     parent = lir::LModule::lmod_map_plan_count();
@@ -2097,7 +2097,7 @@ impl EntryPlanOps for EntryWriter {
             for (bi = 0; bi < self->ee_layer_count() && !skip; bi++) {
                 int bu = self->ee_layer_unit(bi);
                 if (bu < 0 || bu >= self->program->unit_table.nunits) continue;
-                for (bn = (*self->arena->node(self->program->unit_table.units[bu].prog)).a; bn >= 0;
+                for (bn = (*self->arena->node(self->program->unit_table.units->at(bu)->prog)).a; bn >= 0;
                      bn = (*self->arena->node(bn)).next)
                     if (bn == n) { skip = 1; break; }
             }
@@ -2137,7 +2137,7 @@ impl EntryPlanOps for EntryWriter {
             for (bi = 0; bi < self->ee_layer_count() && !skip; bi++) {
                 int bu = self->ee_layer_unit(bi);
                 if (bu < 0 || bu >= self->program->unit_table.nunits) continue;
-                for (bn = (*self->arena->node(self->program->unit_table.units[bu].prog)).a; bn >= 0;
+                for (bn = (*self->arena->node(self->program->unit_table.units->at(bu)->prog)).a; bn >= 0;
                      bn = (*self->arena->node(bn)).next)
                     if (bn == n) { skip = 1; break; }
             }
@@ -2230,9 +2230,10 @@ impl EntryPlanOps for EntryWriter {
         while (changed) {
             changed = 0;
             for (d = 0; d < self->program->unit_table.nunits; d++) {
+                struct Unit *drow = self->program->unit_table.units->at(d);
                 if (reach.get(d) == 0) continue;
-                for (k = 0; k < self->program->unit_table.units[d].ndep; k++) {
-                    int dep = self->program->unit_table.units[d].depu.get(k);
+                for (k = 0; k < drow->ndep; k++) {
+                    int dep = drow->depu.get(k);
                     if (dep >= 0 && dep < self->program->unit_table.nunits
                         && reach.get(dep) == 0) {
                         reach.set(dep, 1);
@@ -2244,19 +2245,19 @@ impl EntryPlanOps for EntryWriter {
         io_mask = self->ee_io_header_mask(unit);
         for (d = 0; d < self->program->unit_table.nunits; d++) {
             int bmap_used = 0;
-            if (!self->program->unit_table.units[d].is_map || self->program->unit_table.units[d].prog < 0) continue;
+            if (!self->program->unit_table.units->at(d)->is_map || self->program->unit_table.units->at(d)->prog < 0) continue;
             /* D-036 D3.2: the layer's mapping unit has no import edge, so it is
                reached by the activation flag, not by `reach`. */
-            if (self->program->unit_table.units[unit].builtin_map_used) {
+            if (self->program->unit_table.units->at(unit)->builtin_map_used) {
                 for (k = 0; k < self->ee_layer_count(); k++)
                     if (self->ee_layer_unit(k) == d) bmap_used = 1;
             }
             if (reach.get(d) == 0 && !bmap_used) continue;
             /* D-036 D4.6: a fully shadowed package mapping emits no prologue. */
             if (self->ee_unit_shadow_skip(d)) continue;
-            if (self->program->unit_table.units[d].has_shim) {
+            if (self->program->unit_table.units->at(d)->has_shim) {
                 const char *shim = source::ct_scratch_fmt(
-                    "#include \"%s.shim.h\"", self->program->unit_table.units[d].base);
+                    "#include \"%s.shim.h\"", self->program->unit_table.units->at(d)->base);
                 dup = 0;
                 for (i = 0; i < seen.len(); i++)
                     if (strcmp(seen.get(i), shim) == 0) dup = 1;
@@ -2274,7 +2275,7 @@ impl EntryPlanOps for EntryWriter {
                     }
                 }
             }
-            for (n = (*self->arena->node(self->program->unit_table.units[d].prog)).a; n >= 0;
+            for (n = (*self->arena->node(self->program->unit_table.units->at(d)->prog)).a; n >= 0;
                  n = (*self->arena->node(n)).next) {
                 const char *t;
                 if ((*self->arena->node(n)).kind != N_PP) continue;
@@ -2325,7 +2326,8 @@ impl EntryGlueOps for EntryWriter {
             if (ins[i].tmpl_row < 0 || ins[i].tmpl_row >= tn) continue;
             tmpl = ins[i].tmpl_row;
             via_hdr = tps[tmpl].is_pub && tps[tmpl].owner >= 0
-                      && self->program->unit_table.units[tps[tmpl].owner].is_hdr;
+                      && tps[tmpl].owner < self->program->unit_table.nunits
+                      && self->program->unit_table.units->at(tps[tmpl].owner)->is_hdr;
             foreign = self->ct_inst_elem_foreign(i);
             if (is_header) {
                 /* LANG-51: the owner header publishes the complete layout. The
@@ -2368,7 +2370,7 @@ impl EntryGlueOps for EntryWriter {
                             if (ins[i].layout_owner != unit) continue;
                         } else {
                             via_hdr = tps[tmpl].is_pub && tps[tmpl].owner >= 0
-                                      && self->program->unit_table.units[tps[tmpl].owner].is_hdr;
+                                      && self->program->unit_table.units->at(tps[tmpl].owner)->is_hdr;
                             if (!via_hdr || tps[tmpl].owner != unit) continue;
                             if (self->ct_inst_elem_foreign(i)) continue;
                         }

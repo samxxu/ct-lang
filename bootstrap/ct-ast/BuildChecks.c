@@ -371,6 +371,7 @@ struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
+struct Vec_program__Unit;
 struct program_ImportTable;
 struct program_Program;
 struct program_BuildTextNs;
@@ -599,8 +600,8 @@ void ct_semantics_BuildChecksNs_build_checks_arena_reset(void * arenap);
 static __attribute__((unused)) const char * ct_semantics_BuildChecksNs_bc_cycle_file(struct program_Program * prog, struct symbols_Symbols * sym, const char * path, int si) {
     struct symbols_AdtTable * w11_adt_369 = ct_symbols_Symbols_adt(sym);
     int o = w11_adt_369->__symbols_structops_vptr->struct_at(w11_adt_369, si)->owner;
-    if (((((o >= 0) && (o < prog->unit_table.nunits)) && prog->unit_table.units[o].path) && prog->unit_table.units[o].path[0]))     {
-        return prog->unit_table.units[o].path;
+    if (((((o >= 0) && (o < prog->unit_table.nunits)) && ct_Vec_program__Unit_at(prog->unit_table.units, o)->path) && ct_Vec_program__Unit_at(prog->unit_table.units, o)->path[0]))     {
+        return ct_Vec_program__Unit_at(prog->unit_table.units, o)->path;
     }
     return path;
 }
@@ -770,7 +771,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bc_forward_stru
         return si;
     }
     for (u = 0; u < prog->unit_table.nunits; u++)     {
-        const char * pfx = prog->unit_table.units[u].nsprefix;
+        const char * pfx = ct_Vec_program__Unit_at(prog->unit_table.units, u)->nsprefix;
         if (((!pfx) || (!pfx[0])))         {
             continue;
         }
@@ -966,7 +967,7 @@ int ct_semantics_BuildChecksNs_build_checks_struct_header_form(struct program_Pr
         return 2;
     }
     u = sd->owner;
-    if (((((!sd->is_pub) || (u < 0)) || (u >= prog->unit_table.nunits)) || (!prog->unit_table.units[u].is_hdr)))     {
+    if (((((!sd->is_pub) || (u < 0)) || (u >= prog->unit_table.nunits)) || (!ct_Vec_program__Unit_at(prog->unit_table.units, u)->is_hdr)))     {
         return 2;
     }
     if (w11_adt_391->__symbols_structops_vptr->struct_mixed_vis(w11_adt_391, si))     {
@@ -995,7 +996,7 @@ int ct_semantics_BuildChecksNs_build_checks_inst_header_form(struct program_Prog
     if ((((tmpl < 0) || (tmpl >= tn)) || (!tps[tmpl].is_pub)))     {
         return 2;
     }
-    if ((((tps[tmpl].owner < 0) || (tps[tmpl].owner >= prog->unit_table.nunits)) || (!prog->unit_table.units[tps[tmpl].owner].is_hdr)))     {
+    if ((((tps[tmpl].owner < 0) || (tps[tmpl].owner >= prog->unit_table.nunits)) || (!ct_Vec_program__Unit_at(prog->unit_table.units, tps[tmpl].owner)->is_hdr)))     {
         return 2;
     }
     struct symbols_AdtTable * w11_adt_393 = ct_symbols_Symbols_adt(sym);
@@ -1034,14 +1035,14 @@ int ct_semantics_BuildChecksNs_build_checks_check_drop_visibility(struct program
         if (((u < 0) || (u >= prog->unit_table.nunits)))         {
             continue;
         }
-        if ((!prog->unit_table.units[u].is_hdr))         {
+        if ((!ct_Vec_program__Unit_at(prog->unit_table.units, u)->is_hdr))         {
             continue;
         }
         if ((!w11_adt_395->__symbols_structops_vptr->struct_at(w11_adt_395, si)->has_drop_impl))         {
             continue;
         }
         found = 0;
-        for (n = (*ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)).a; n >= 0; n = (*ct_ast_Arena_node(arena, n)).next)         {
+        for (n = (*ct_ast_Arena_node(arena, ct_Vec_program__Unit_at(prog->unit_table.units, u)->prog)).a; n >= 0; n = (*ct_ast_Arena_node(arena, n)).next)         {
             if (((((*ct_ast_Arena_node(arena, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(arena, n)).aux == si)) && (strcmp((*ct_ast_Arena_node(arena, n)).text2, "Drop") == 0)))             {
                 found = 1;
                 break;
@@ -1052,7 +1053,7 @@ int ct_semantics_BuildChecksNs_build_checks_check_drop_visibility(struct program
         }
         name = w11_adt_395->__symbols_structops_vptr->struct_at(w11_adt_395, si)->name;
         line = 1;
-        for (n = (*ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)).a; n >= 0; n = (*ct_ast_Arena_node(arena, n)).next)         {
+        for (n = (*ct_ast_Arena_node(arena, ct_Vec_program__Unit_at(prog->unit_table.units, u)->prog)).a; n >= 0; n = (*ct_ast_Arena_node(arena, n)).next)         {
             if ((((*ct_ast_Arena_node(arena, n)).kind == N_STRUCT) && (strcmp((*ct_ast_Arena_node(arena, n)).text2, name) == 0)))             {
                 line = (*ct_ast_Arena_node(arena, n)).line;
                 break;
@@ -1060,11 +1061,11 @@ int ct_semantics_BuildChecksNs_build_checks_check_drop_visibility(struct program
         }
         {
             const char * shown = name;
-            size_t pl = strlen(prog->unit_table.units[u].nsprefix);
-            if (((pl > 0) && (strncmp(name, prog->unit_table.units[u].nsprefix, pl) == 0)))             {
+            size_t pl = strlen(ct_Vec_program__Unit_at(prog->unit_table.units, u)->nsprefix);
+            if (((pl > 0) && (strncmp(name, ct_Vec_program__Unit_at(prog->unit_table.units, u)->nsprefix, pl) == 0)))             {
                 shown = (name + pl);
             }
-            return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(line, 1), ct_program_prog_fmt("Drop body for 'struct %s' is not visible through its header;"" move 'impl Drop for %s' into the unit that declares the struct", shown, shown), prog->unit_table.units[u].path);
+            return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(line, 1), ct_program_prog_fmt("Drop body for 'struct %s' is not visible through its header;"" move 'impl Drop for %s' into the unit that declares the struct", shown, shown), ct_Vec_program__Unit_at(prog->unit_table.units, u)->path);
         }
     }
     return 0;
@@ -1174,7 +1175,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_one_method(
     const char * cname;
     const char * bridge;
     const char * reason;
-    const char * path = prog->unit_table.units[u].path;
+    const char * path = ct_Vec_program__Unit_at(prog->unit_table.units, u)->path;
     struct symbols_AdtTable * adt_tab = ct_symbols_Symbols_adt(sym);
     (void)(si);
     mname = (*ct_ast_Arena_node(arena, m)).text2;
@@ -1305,7 +1306,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_scan_abi(st
         if (ct_semantics_BuildChecksNs_bc_is_builtin_unit(bunit, nbuiltin, u))         {
             continue;
         }
-        for (n = (*ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)).a; n >= 0; n = (*ct_ast_Arena_node(arena, n)).next)         {
+        for (n = (*ct_ast_Arena_node(arena, ct_Vec_program__Unit_at(prog->unit_table.units, u)->prog)).a; n >= 0; n = (*ct_ast_Arena_node(arena, n)).next)         {
             if ((*ct_ast_Arena_node(arena, n)).kind != N_IMPL)             {
                 continue;
             }
@@ -1324,7 +1325,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_scan_abi(st
                     if (((*ct_ast_Arena_node(arena, m)).sflags & 2) == 0)                     {
                         continue;
                     }
-                    return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, m)).line, 1), ct_program_prog_fmt("ABI receiver '%s' must be a non-generic struct", tag), prog->unit_table.units[u].path);
+                    return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, m)).line, 1), ct_program_prog_fmt("ABI receiver '%s' must be a non-generic struct", tag), ct_Vec_program__Unit_at(prog->unit_table.units, u)->path);
                 }
                 continue;
             }
@@ -1341,7 +1342,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_scan_abi(st
                 if ((!any))                 {
                     continue;
                 }
-                return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, n)).line, 1), ct_program_prog_fmt("ABI receiver '%s' must be a non-generic struct", adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->name), prog->unit_table.units[u].path);
+                return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, n)).line, 1), ct_program_prog_fmt("ABI receiver '%s' must be a non-generic struct", adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->name), ct_Vec_program__Unit_at(prog->unit_table.units, u)->path);
             }
             tag = adt_tab->__symbols_structops_vptr->struct_at(adt_tab, si)->name;
             ti = (-1);
@@ -1351,7 +1352,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_scan_abi(st
                 if (((ti >= 0) && adt_tab->traits[ti].is_static))                 {
                     for (m = (*ct_ast_Arena_node(arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(arena, m)).next)                     {
                         if (((*ct_ast_Arena_node(arena, m)).sflags & 2) != 0)                         {
-                            return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, m)).line, 1), "a static trait is mapping-only and cannot be ABI-exported", prog->unit_table.units[u].path);
+                            return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, m)).line, 1), "a static trait is mapping-only and cannot be ABI-exported", ct_Vec_program__Unit_at(prog->unit_table.units, u)->path);
                         }
                     }
                 }
@@ -1374,7 +1375,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_scan_abi(st
     }
     for (i = 0; i < ct_program_AbiPlanNs_abi_plan_count(); i++)     {
         struct program_AbiMethod * a = ct_program_AbiPlanNs_abi_plan_at(i);
-        const char * apath = prog->unit_table.units[a->unit].path;
+        const char * apath = ct_Vec_program__Unit_at(prog->unit_table.units, a->unit)->path;
         for (j = 0; j < ct_program_AbiPlanNs_abi_plan_count(); j++)         {
             struct program_AbiMethod * b = ct_program_AbiPlanNs_abi_plan_at(j);
             if (i == j)             {
@@ -1424,31 +1425,31 @@ int ct_semantics_BuildChecksNs_build_checks_lib_scan(struct program_Program * pr
         fprintf(stderr, "%s: no exported functions in '<input>'\n", opts->prog);
         return 1;
     }
-    root_path = prog->unit_table.units[root_u].path;
+    root_path = ct_Vec_program__Unit_at(prog->unit_table.units, root_u)->path;
     opts->lib_root = root_u;
     opts->abi_n = 0;
-    if ((!prog->unit_table.units[root_u].is_hdr))     {
+    if ((!ct_Vec_program__Unit_at(prog->unit_table.units, root_u)->is_hdr))     {
         fprintf(stderr, "%s: no exported functions in '%s'\n", opts->prog, root_path);
         return 1;
     }
     for (u = 0; u < prog->unit_table.nunits; u++)     {
-        if ((prog->unit_table.units[u].is_map && prog->unit_table.units[u].has_shim))         {
-            msg = ct_program_prog_fmt("a --lib build cannot include the C shim of '%s'", prog->unit_table.units[u].path);
+        if ((ct_Vec_program__Unit_at(prog->unit_table.units, u)->is_map && ct_Vec_program__Unit_at(prog->unit_table.units, u)->has_shim))         {
+            msg = ct_program_prog_fmt("a --lib build cannot include the C shim of '%s'", ct_Vec_program__Unit_at(prog->unit_table.units, u)->path);
             return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(1, 1), msg, root_path);
         }
-        for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++)         {
+        for (fi = ct_Vec_program__Unit_at(prog->unit_table.units, u)->fn_start; fi < ct_Vec_program__Unit_at(prog->unit_table.units, u)->fn_end; fi++)         {
             struct symbols_FnRegistry * w11_fns_120 = ct_symbols_Symbols_fns(sym);
             if (((strcmp(w11_fns_120->__symbols_fnops_vptr->fn_at(w11_fns_120, fi)->name, "main") == 0) && (w11_fns_120->__symbols_fnops_vptr->fn_at(w11_fns_120, fi)->body >= 0)))             {
                 struct symbols_FnRegistry * w11_fns_121 = ct_symbols_Symbols_fns(sym);
-                return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(w11_fns_121->__symbols_fnops_vptr->fn_at(w11_fns_121, fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
+                return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(w11_fns_121->__symbols_fnops_vptr->fn_at(w11_fns_121, fi)->line, 1), "a --lib build cannot contain 'main'", ct_Vec_program__Unit_at(prog->unit_table.units, u)->path);
             }
         }
-        for (gi = (*ct_ast_Arena_node(arena, prog->unit_table.units[u].prog)).a; gi >= 0; gi = (*ct_ast_Arena_node(arena, gi)).next)         {
+        for (gi = (*ct_ast_Arena_node(arena, ct_Vec_program__Unit_at(prog->unit_table.units, u)->prog)).a; gi >= 0; gi = (*ct_ast_Arena_node(arena, gi)).next)         {
             if ((((*ct_ast_Arena_node(arena, gi)).kind != N_GLOBAL) || ((*ct_ast_Arena_node(arena, gi)).d != 1)))             {
                 continue;
             }
             msg = ct_program_prog_fmt("'%s' cannot be exported: pub globals are not supported", (*ct_ast_Arena_node(arena, gi)).text2);
-            return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, gi)).line, 1), msg, prog->unit_table.units[u].path);
+            return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos((*ct_ast_Arena_node(arena, gi)).line, 1), msg, ct_Vec_program__Unit_at(prog->unit_table.units, u)->path);
         }
     }
     count = 0;
@@ -1457,7 +1458,7 @@ int ct_semantics_BuildChecksNs_build_checks_lib_scan(struct program_Program * pr
         if (ct_semantics_BuildChecksNs_bc_is_builtin_unit(bunit, nbuiltin, u))         {
             continue;
         }
-        for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++)         {
+        for (fi = ct_Vec_program__Unit_at(prog->unit_table.units, u)->fn_start; fi < ct_Vec_program__Unit_at(prog->unit_table.units, u)->fn_end; fi++)         {
             int k;
             int is_root_candidate;
             struct symbols_FnRegistry * w11_fns_122 = ct_symbols_Symbols_fns(sym);

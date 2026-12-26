@@ -379,6 +379,7 @@ struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
+struct Vec_program__Unit;
 struct program_ImportTable;
 struct program_Program;
 struct program_BuildTextNs;
@@ -814,7 +815,6 @@ struct build_ModuleLayout {
 };
 struct build_ModuleUnits {
     void * m;
-    struct program_Unit * units;
     const struct build_ModuleUnitsOps_vtbl *__build_moduleunitsops_vptr;
 };
 struct build_ModuleCc {

@@ -30,7 +30,7 @@
 
 - D2 射程改为**元素数组**（`Vec<T>` 语义等价的增长点）；字节缓冲增长归 D3/Str 线；Arena 池本体按 [D-104](../../docs/decisions/D-104.md) 永久射程外；TIR/LIR/Symbols stride 池行挂 M2–M5。裁定全文见 [task-dispatch D-83](../../docs/planning/task-dispatch-2026-12-13.md) 与 [dogfooding §2 D2 行](../../docs/planning/dogfooding.md)。
 - A 档 14 处（D-83 列举）：StmtSwitch:133、Diag:165、Module:2759/2780/2806、PkgStore:371、Pkg:353/614、PkgMeta:249、SymbolsTypeText:350/390、ExprCallCheck:323、Parser:969/4329 → DEV 逐文件红→绿。
-- 进度：A 已清 13（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳、ExprCallCheck 切片㊴、Module incdirs 切片㊵、Module depu 切片㊶、SymbolsTypeText text rows 切片㊷、SymbolsTypeText rows_pool 切片㊸）→ **A 余 1**；全树 `realloc` 19。
+- 进度：A 已清 14（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳、ExprCallCheck 切片㊴、Module incdirs 切片㊵、Module depu 切片㊶、SymbolsTypeText text rows 切片㊷、SymbolsTypeText rows_pool 切片㊸、Module units 表切片㊹）→ **A 余 0**；全树 `realloc` 18。
 - B/C 挂账与 tagged-exception 注释、SH-230 度量同步待落；D-83 列举的 B/C 名单与实测 32 的核账差 1（`Module.h.ct:2802`、`PkgIndex.type.ct:44` 未在名单中），待 REQ/REV 核定后按标签清点。
 
 ## 处置（DEV，2026-12-22）
@@ -1681,4 +1681,38 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   40 caps/95 mirrors；type_cap 84 pinned。
 - D-83 A 档进度：A 已清 **13**，A 余 **1**（`Module.h.ct` 的
   `UnitTable.units`）；D2 当前 19，D2 未关闭。
+
+## D2 切片㊹·UnitTable.units → Vec（D-83 A 档全清，2026-12-26）
+
+- 红证（T-7）：`baseline: b01bd7b9e`，`test/gates/d2_build4_realloc.sh`：
+  `FAIL d2_build4_realloc: build realloc=5 (expected <= 4)`；聚合夹具 72→73。
+- 改动：`UnitTable.units` 改为 `Vec<Unit> *`（D-037：导出结构体不能值嵌
+  `Vec<Unit>`，需指针字段）；`ct_module_bind` 用 `calloc` 分配 Vec 句柄，
+  `ensure_unit_capacity` 只向 Vec 追加零填 `Unit`，增长后
+  `EmitBoundaryCfg::bind_units(units->at(0))`；删除 `ModuleUnits.units`
+  缓存、`unitcap` 与 `MAX_UNITS`；所有 `unit_table.units[...]` 读取改
+  `units->at(...)`，写点用局部 `struct Unit *`，`Unit.depu` 的嵌套
+  `.get` 改局部行；基址传参改传 `units->at(0)`。编译模式不登记单元行，
+  旧固定零数组让 `owner=0` 的探测读到零行；现保留一个零填 sentinel 行
+  （`nunits` 仍 0）以保持该语义，并在 owner 相等性/头文件判断处补
+  `owner < nunits` 边界。
+- 绿：build realloc 5→4，全树 `realloc` 19→**18**（剩 4 处均非本切片）；
+  D-83 A **14/14 已清，A 余 0**；`d2_build4_realloc.sh` OK；
+  `libc-ratchet` `realloc=18`（Module pin 2→1，pin 合计=18）；
+  `MAX_UNITS` 退休，limits **39 caps / 94 mirrors**；聚合 **73/73**；
+  p88 `emitted_after` 199563→**199938**；`lang73-census` 重 pin；
+  seed 重签 128 `.c` + 130 `.h` / **281995** 行，`check-seed` 两轮逐字节；
+  charstr **6830**；type_cap 84 pinned。
+- 主机环境限制（2026-12-27）：本机 `leaks --atExit` 在 developer mode
+  disabled 下挂起（`leaks --atExit -- /usr/bin/true` 复现）；ASan/TSan 栈
+  符号化也会挂起，临时 atos 超时包装可退出且保留错误类。受控
+  `check-all`（隐藏 leaks + ASan/TSan atos 包装）中 l29b3 的 macOS leaks
+  探针跳过，SH-151/TEST-35 的 leak 回退因 macOS ASan 不支持
+  LeakSanitizer 而报 `LeakSanitizer found a leak`；用切片㊸旧编译器同环境
+  复现同样失败（`/tmp/sh151-old-noleak.log`、`/tmp/test35-old-noleak.log`），
+  非本切片回归。其余硬门禁通过；TSan 探针单独以 TSAN 包装
+  `test34_tsan_negative.sh` 通过。**本机 `check-all` 未全绿；leak 探针
+  未验证，交由 CI/主机修复后复核。**
+- D-83 A 档全清；B/C 挂账、tagged-exception 与 SH-230 度量同步仍待落，
+  D2 当前 18、未关闭。
 

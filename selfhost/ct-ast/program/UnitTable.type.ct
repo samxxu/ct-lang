@@ -17,7 +17,6 @@ namespace program;
    they grow into. `Program` owns it; the cache folds each unit's dependency
    rows and the emitter reads the ranges, but neither resizes the table. */
 pub struct UnitTable {
-    struct Unit *units;
+    Vec<Unit> *units;
     int  nunits;
-    int  unitcap;               /* S1a-0 C1: grows from MAX_UNITS on demand */
 }

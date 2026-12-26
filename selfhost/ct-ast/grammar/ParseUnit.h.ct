@@ -477,7 +477,7 @@ impl PuUnit {
     g_pe_parse->state.scan_only = 0;
     PsUtilNs::set_path(path);
     g_pe_sym->scope()->path = path;
-    un = &prog->unit_table.units[u];
+    un = prog->unit_table.units->at(u);
     un->atomic_used = 0;
     un->fn_start = g_pe_sym->fns()->nfunc;
     un->tr_start = g_pe_sym->adt()->ntraits;
@@ -500,27 +500,29 @@ impl PuUnit {
 {
     struct Parser *pparser = Parser::get();
     int i, dn, gn;
+    struct Unit *urow;
 
     PuCfg::init();
-    for (i = 0; i < prog->unit_table.units[u].ndep; i++) {
+    urow = prog->unit_table.units->at(u);
+    for (i = 0; i < urow->ndep; i++) {
         const char *gcn;
         const char *gns;
         const char *gname;
         size_t gl;
-        dn = prog->unit_table.units[u].depu.get(i);
-        for (gn = (*g_pe_arena->node(prog->unit_table.units[dn].prog)).a; gn >= 0;
+        dn = urow->depu.get(i);
+        for (gn = (*g_pe_arena->node(prog->unit_table.units->at(dn)->prog)).a; gn >= 0;
              gn = (*g_pe_arena->node(gn)).next) {
             if ((*g_pe_arena->node(gn)).kind != N_GLOBAL || (*g_pe_arena->node(gn)).d != 1) continue;
             gname = (*g_pe_arena->node(gn)).text2;
-            if ((*g_pe_arena->node(gn)).aux == 2 || !prog->unit_table.units[dn].nsprefix[0]) {
+            if ((*g_pe_arena->node(gn)).aux == 2 || !prog->unit_table.units->at(dn)->nsprefix[0]) {
                 gcn = source::InternNs::intern(gname);
                 if (!gcn) return pparser->wire.sup->ps_fail_driver("out of memory");
                 gns = "";
             } else {
-                gcn = source::InternNs::join(prog->unit_table.units[dn].nsprefix, gname);
+                gcn = source::InternNs::join(prog->unit_table.units->at(dn)->nsprefix, gname);
                 if (!gcn) return pparser->wire.sup->ps_fail_driver("out of memory");
-                gl = strlen(prog->unit_table.units[dn].nsprefix);
-                gns = source::InternNs::intern_len(prog->unit_table.units[dn].nsprefix,
+                gl = strlen(prog->unit_table.units->at(dn)->nsprefix);
+                gns = source::InternNs::intern_len(prog->unit_table.units->at(dn)->nsprefix,
                                                    (int)(gl > 0 ? gl - 1 : 0));
                 if (!gns) return pparser->wire.sup->ps_fail_driver("out of memory");
             }
@@ -548,7 +550,7 @@ impl PuUnit {
         /* An exported enum's members are file-scope constants (D-3). The
            var table was reset for this unit, so they are registered here
            under the owner's C spelling, exactly as the owner declared them. */
-        for (gn = (*g_pe_arena->node(prog->unit_table.units[dn].prog)).a; gn >= 0;
+        for (gn = (*g_pe_arena->node(prog->unit_table.units->at(dn)->prog)).a; gn >= 0;
              gn = (*g_pe_arena->node(gn)).next) {
             const char *ccn;
             const char *cns;
@@ -562,13 +564,13 @@ impl PuUnit {
             if ((*g_pe_arena->node(gn)).aux & 2) continue;
             for (mv = (*g_pe_arena->node(gn)).a; mv >= 0; mv = (*g_pe_arena->node(mv)).next) {
                 cmn = (*g_pe_arena->node(mv)).text2;
-                if (!prog->unit_table.units[dn].nsprefix[0]) {
+                if (!prog->unit_table.units->at(dn)->nsprefix[0]) {
                     ccn = source::InternNs::intern(cmn);
                     cns = "";
                 } else {
-                    ccn = source::InternNs::join(prog->unit_table.units[dn].nsprefix, cmn);
-                    cl = strlen(prog->unit_table.units[dn].nsprefix);
-                    cns = source::InternNs::intern_len(prog->unit_table.units[dn].nsprefix,
+                    ccn = source::InternNs::join(prog->unit_table.units->at(dn)->nsprefix, cmn);
+                    cl = strlen(prog->unit_table.units->at(dn)->nsprefix);
+                    cns = source::InternNs::intern_len(prog->unit_table.units->at(dn)->nsprefix,
                                                        (int)(cl > 0 ? cl - 1 : 0));
                     if (!cns) return pparser->wire.sup->ps_fail_driver("out of memory");
                 }
@@ -585,7 +587,7 @@ impl PuUnit {
         /* Exported types of the dependency, reachable by their bare name
            here (SH-18). The table is per importing unit, so an unrelated
            namespace elsewhere in the program cannot make a name ambiguous. */
-        for (gn = (*g_pe_arena->node(prog->unit_table.units[dn].prog)).a; gn >= 0;
+        for (gn = (*g_pe_arena->node(prog->unit_table.units->at(dn)->prog)).a; gn >= 0;
              gn = (*g_pe_arena->node(gn)).next) {
             const char *full;
             const char *bare;
@@ -597,8 +599,8 @@ impl PuUnit {
                 && (*g_pe_arena->node(gn)).kind != N_UNION) continue;
             full = (*g_pe_arena->node(gn)).text2;
             bare = full;
-            pl = strlen(prog->unit_table.units[dn].nsprefix);
-            if (pl > 0 && strncmp(full, prog->unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
+            pl = strlen(prog->unit_table.units->at(dn)->nsprefix);
+            if (pl > 0 && strncmp(full, prog->unit_table.units->at(dn)->nsprefix, pl) == 0) bare = full + pl;
             struct BareTable *w11_bares_18 = g_pe_sym->bares();
             struct CNameTable *w11_cnames_195 = g_pe_sym->cnames();
             if (w11_bares_18->add_bare_type(bare, full) != 0)
@@ -621,15 +623,15 @@ impl PuUnit {
                     return pparser->wire.sup->ps_fail_driver(w11_cnames_196->last_error());
             }
         }
-        for (gn = prog->unit_table.units[dn].tr_start; gn < prog->unit_table.units[dn].tr_end; gn++) {
+        for (gn = prog->unit_table.units->at(dn)->tr_start; gn < prog->unit_table.units->at(dn)->tr_end; gn++) {
             const char *full;
             const char *bare;
             size_t pl;
             if (!g_pe_sym->adt()->traits[gn].is_pub) continue;
             full = g_pe_sym->adt()->traits[gn].name;
             bare = full;
-            pl = strlen(prog->unit_table.units[dn].nsprefix);
-            if (pl > 0 && strncmp(full, prog->unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
+            pl = strlen(prog->unit_table.units->at(dn)->nsprefix);
+            if (pl > 0 && strncmp(full, prog->unit_table.units->at(dn)->nsprefix, pl) == 0) bare = full + pl;
             struct BareTable *w11_bares_20 = g_pe_sym->bares();
             struct CNameTable *w11_cnames_197 = g_pe_sym->cnames();
             if (w11_bares_20->add_bare_type(bare, full) != 0)
@@ -754,7 +756,7 @@ impl PuUnit {
 
     PuCfg::init();
     (void)path;
-    un = &out_program->unit_table.units[opts->unit];
+    un = out_program->unit_table.units->at(opts->unit);
     un->atomic_used = 0;
     un->node_start = g_pe_arena->nnode();
     oc0 = grammar::ct_parser_calltemps()->noutconv();
@@ -795,7 +797,7 @@ impl PuUnit {
     struct Unit *un;
 
     PuCfg::init();
-    un = &out_program->unit_table.units[u];
+    un = out_program->unit_table.units->at(u);
     un->node_end = g_pe_arena->nnode();
     if (un->prog < 0) return -1;
     struct CNameTable *w11_cnames_200 = g_pe_sym->cnames();
@@ -823,7 +825,7 @@ impl PuUnit {
     struct Unit *un;
 
     PuCfg::init();
-    un = &out_program->unit_table.units[u];
+    un = out_program->unit_table.units->at(u);
     return grammar::Mem2WritesNs::mem2_finish_unit(g_pe_arena, g_pe_sym, un->fn_start, un->fn_end,
                             strict, level, un->path);
 }

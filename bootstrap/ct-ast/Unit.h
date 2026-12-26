@@ -351,6 +351,7 @@ struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
+struct Vec_program__Unit;
 struct program_ImportTable;
 struct program_Program;
 struct program_BuildTextNs;
@@ -597,5 +598,20 @@ struct program_Unit {
     int builtin_map_used;
     int atomic_used;
 };
+struct Vec_program__Unit {
+    struct Buf * h;
+};
+
+struct Vec_program__Unit ct_Vec_program__Unit_from(struct program_Unit * items, int n);
+int ct_Vec_program__Unit_len(void *self);
+struct program_Unit ct_Vec_program__Unit_get(void *self, int i);
+int ct_Vec_program__Unit_has(void *self, int i);
+struct program_Unit * ct_Vec_program__Unit_at(void *self, int i);
+void ct_Vec_program__Unit_set(void *self, int i, struct program_Unit v);
+int ct_Vec_program__Unit_push(void *self, struct program_Unit v);
+struct program_Unit ct_Vec_program__Unit_pop(void *self);
+void ct_Vec_program__Unit_clear(void *self);
+struct Vec_program__Unit ct_Vec_program__Unit_retain(void *self);
+int ct_Vec_program__Unit_release(void *self);
 
 #endif

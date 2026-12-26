@@ -110,7 +110,6 @@ import source::Sh;
 #define LINC_C_POST     2
 #define LINC_H_PRE      3
 #define LINC_H_POST     4
-#define MAX_UNITS  64
 #define CAP_LIMIT 65536
 #define MAX_IMPORTS 32
 #define MAX_FLAGS  1024                 /* accumulated --cflags / --ldflags */
@@ -318,8 +317,6 @@ pub struct ModuleLayout {
 } use ModuleLayoutOps;
 pub struct ModuleUnits {
     void *m;
-    /* the old g_units cache block */
-    struct Unit *units;
 } use ModuleUnitsOps;
 pub struct ModuleCc {
     void *m;
@@ -655,7 +652,7 @@ impl ModuleOps for Module {
         (void)self;
 
         for (u = 0; u < self->program.unit_table.nunits; u++)
-            if (strcmp(self->program.unit_table.units[u].path, path) == 0) return u;
+            if (strcmp(self->program.unit_table.units->at(u)->path, path) == 0) return u;
         if (g_mslices.units->lu_register( path, &u, &is_hdr, &is_map) != 0) return -1;
         if (self->read_file(path) != 0) return -1;
         mysrc = (char *)BndCfg::source();
@@ -665,16 +662,16 @@ impl ModuleOps for Module {
            it. The shim auto-detection above treats a missing file as "no
            shim", which is right for a user unit but wrong for a layer member:
            the generated C would fail later, in cc, with no source position. */
-        if (CheckBoundaryNs::check_boundary_in_builtin_layer() && self->program.unit_table.units[u].is_hdr
-            && !self->program.unit_table.units[u].has_shim) {
+        if (CheckBoundaryNs::check_boundary_in_builtin_layer() && self->program.unit_table.units->at(u)->is_hdr
+            && !self->program.unit_table.units->at(u)->has_shim) {
             char *needle = program::prog_fmt(
-                "#include \"%s.shim.h\"", self->program.unit_table.units[u].base);
+                "#include \"%s.shim.h\"", self->program.unit_table.units->at(u)->base);
             if (strstr(mysrc, needle) != 0) {
                 char *dir;
                 if (g_mslices.scan->path_dir( path, &dir) != 0) return -1;
                 return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), program::prog_fmt(
                         "the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)",
-                        path, self->program.unit_table.units[u].base, dir, self->program.unit_table.units[u].base), path);
+                        path, self->program.unit_table.units->at(u)->base, dir, self->program.unit_table.units->at(u)->base), path);
             }
         }
         /* S1a-0 C1: this unit's rows start at the current counter; a recursive
@@ -708,24 +705,30 @@ impl ModuleOps for Module {
                being loaded. The dependency walk below reads `prog` as an arena
                index, and `-1` is an out-of-bounds read; name the two units
                instead of walking into the crash. */
-            if (self->program.unit_table.units[d].prog < 0) {
+            if (self->program.unit_table.units->at(d)->prog < 0) {
                 char *cmsg;
                 cmsg = program::prog_fmt(
                     "circular import: '%s' imports '%s', which is still being loaded",
-                    self->program.unit_table.units[u].path, self->program.unit_table.units[d].path);
+                    self->program.unit_table.units->at(u)->path, self->program.unit_table.units->at(d)->path);
                 return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(BndImports::import_line(rb, i), 1), cmsg, path);
             }
             /* Two `import` lines may name the same unit; a dependency is listed
                once, so the generated `#include` is emitted once. */
             dup = 0;
-            for (k = 0; k < self->program.unit_table.units[u].ndep; k++)
-                if (self->program.unit_table.units[u].depu.get(k) == d) dup = 1;
+            {
+                struct Unit *udep = self->program.unit_table.units->at(u);
+                for (k = 0; k < udep->ndep; k++)
+                    if (udep->depu.get(k) == d) dup = 1;
+            }
             if (dup) continue;
-            if (g_mslices.units->ensure_unit_dep_capacity( u, self->program.unit_table.units[u].ndep + 1) != 0)
+            if (g_mslices.units->ensure_unit_dep_capacity( u, self->program.unit_table.units->at(u)->ndep + 1) != 0)
                 return -1;
-            source::TextNs::copy_into(self->program.unit_table.units[u].dep + (size_t)self->program.unit_table.units[u].ndep * MAX_TEXT, MAX_TEXT, self->program.unit_table.units[d].base);
-            self->program.unit_table.units[u].depu.set(self->program.unit_table.units[u].ndep, d);
-            self->program.unit_table.units[u].ndep++;
+            {
+                struct Unit *urow = self->program.unit_table.units->at(u);
+                source::TextNs::copy_into(urow->dep + (size_t)urow->ndep * MAX_TEXT, MAX_TEXT, self->program.unit_table.units->at(d)->base);
+                urow->depu.set(urow->ndep, d);
+                urow->ndep++;
+            }
         }
         /* The dependency loads above left the cursor at their own EOF. SH-200:
            a failed set_source would leave the stream source NULL and the parse
@@ -749,7 +752,7 @@ impl ModuleOps for Module {
            are pre-scanned so a use before the declaration names the alias. */
         {
             struct UnitGraph g;
-            g.units = self->program.unit_table.units;
+            g.units = self->program.unit_table.units->at(0);
             g.n = self->program.unit_table.nunits;
             if (semantics::parse_boundary_visible_aliases(&self->program, u,
                     mod_visible_alias_reaches, &g) != 0) return -1;
@@ -1058,8 +1061,8 @@ impl ModuleOps for Module {
            not whichever unit was emitted last. Find the unit by its prog and
            point the emitter's path at it before writing. */
         for (wu = 0; wu < self->program.unit_table.nunits; wu++)
-            if (self->program.unit_table.units[wu].prog == prog) {
-                EmitBoundaryCfg::set_path(self->program.unit_table.units[wu].path);
+            if (self->program.unit_table.units->at(wu)->prog == prog) {
+                EmitBoundaryCfg::set_path(self->program.unit_table.units->at(wu)->path);
                 break;
             }
         /* S8 closeout: same contract for the model's three sections. */
@@ -1364,15 +1367,23 @@ void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void
     /* S2: the type/memory session is owned by the check entry, not by
        the module facade; the historical void* pair is forwarded once. */
     CheckBoundaryNs::check_boundary_bind(ty, mem);
-    if (!g_mslices.units->units) {
-        g_mslices.units->units = calloc(MAX_UNITS, sizeof(*g_mslices.units->units));
-        if (!g_mslices.units->units) {
+    if (!g_module.program.unit_table.units) {
+        struct Unit empty;
+        g_module.program.unit_table.units = (Vec<Unit> *)calloc(1, sizeof(Vec<Unit>));
+        if (!g_module.program.unit_table.units) {
             fprintf(stderr, "ctc: out of memory\n");
             exit(1);
         }
-        g_module.program.unit_table.unitcap = MAX_UNITS;
+        /* Compile mode emits without registering a unit row; the old fixed
+           zero array made that row readable. Keep one zero row as the view's
+           sentinel (nunits still 0), so an owner-0 probe is a false row, not a
+           null dereference. */
+        memset(&empty, 0, sizeof(empty));
+        if (g_module.program.unit_table.units->push(empty) == 0) {
+            fprintf(stderr, "ctc: out of memory\n");
+            exit(1);
+        }
     }
-    g_module.program.unit_table.units = g_mslices.units->units;
     /* PH-65 R1: both modes start from "resolve per path"; build_main and the
        driver may override it from the command line. */
     g_module.opts.c_boundary = -1;
@@ -2185,11 +2196,11 @@ impl ModuleScanOps for ModuleScan {
                 ModuleBoundaryNs::ct_norm_path(bcand, &nb);
                 for (bi = 0; bi < mm->program.unit_table.nunits; bi++) {
                     char *nu;
-                    ModuleBoundaryNs::ct_norm_path(mm->program.unit_table.units[bi].path, &nu);
+                    ModuleBoundaryNs::ct_norm_path(mm->program.unit_table.units->at(bi)->path, &nu);
                     if (strcmp(nb, nu) == 0) {
-                        *out = mm->program.unit_table.units[bi].path;
-                        *is_hdr = mm->program.unit_table.units[bi].is_hdr;
-                        *is_map = mm->program.unit_table.units[bi].is_map;
+                        *out = mm->program.unit_table.units->at(bi)->path;
+                        *is_hdr = mm->program.unit_table.units->at(bi)->is_hdr;
+                        *is_map = mm->program.unit_table.units->at(bi)->is_map;
                         return 1;
                     }
                 }
@@ -2421,11 +2432,11 @@ impl ModuleLayoutOps for ModuleLayout {
         size_t rn, k, ni, wi;
 
         (void)mm;
-        if (!mm->program.unit_table.units[u].ns[0]) return 0;
+        if (!mm->program.unit_table.units->at(u)->ns[0]) return 0;
         if (!mm->program.imports.nsroot || !mm->program.imports.nsroot[0]) return 0;
         rn = strlen(mm->program.imports.nsroot);
-        if (strncmp(mm->program.unit_table.units[u].path, mm->program.imports.nsroot, rn) != 0) return 0;
-        p = mm->program.unit_table.units[u].path + rn;
+        if (strncmp(mm->program.unit_table.units->at(u)->path, mm->program.imports.nsroot, rn) != 0) return 0;
+        p = mm->program.unit_table.units->at(u)->path + rn;
         if (*p == '/') p++;
         rest = p;
         if (strncmp(rest, "./", 2) == 0 || strncmp(rest, "../", 3) == 0
@@ -2440,20 +2451,20 @@ impl ModuleLayoutOps for ModuleLayout {
            (`::` counts as `/`), so a long namespace needs no fixed row. */
         ni = 0;
         wi = 0;
-        while (mm->program.unit_table.units[u].ns[ni]) {
-            if (mm->program.unit_table.units[u].ns[ni] == ':' && mm->program.unit_table.units[u].ns[ni + 1] == ':') {
+        while (mm->program.unit_table.units->at(u)->ns[ni]) {
+            if (mm->program.unit_table.units->at(u)->ns[ni] == ':' && mm->program.unit_table.units->at(u)->ns[ni + 1] == ':') {
                 if (dir[wi] != '/') break;
                 ni += 2;
             } else {
-                if (dir[wi] != mm->program.unit_table.units[u].ns[ni]) break;
+                if (dir[wi] != mm->program.unit_table.units->at(u)->ns[ni]) break;
                 ni++;
             }
             wi++;
         }
-        if (mm->program.unit_table.units[u].ns[ni] || dir[wi] != 0) {
+        if (mm->program.unit_table.units->at(u)->ns[ni] || dir[wi] != 0) {
             msg = program::prog_fmt(
                 "namespace '%s' does not match the directory '%s'",
-                mm->program.unit_table.units[u].ns, dir);
+                mm->program.unit_table.units->at(u)->ns, dir);
             return mm->fail(msg);
         }
         return 0;
@@ -2473,11 +2484,11 @@ impl ModuleLayoutOps for ModuleLayout {
         for (u = 0; u < mm->program.unit_table.nunits; u++) {
             struct stat st;
 
-            if (mm->program.unit_table.units[u].is_map) continue;
-            for (p = mm->program.unit_table.units[u].path; p && *p; p++)
+            if (mm->program.unit_table.units->at(u)->is_map) continue;
+            for (p = mm->program.unit_table.units->at(u)->path; p && *p; p++)
                 h = (h ^ (unsigned long)(unsigned char)*p) * (unsigned long)16777619;
             h = (h ^ (unsigned long)'|') * (unsigned long)16777619;
-            if (mm->program.unit_table.units[u].path && stat(mm->program.unit_table.units[u].path, &st) == 0) {
+            if (mm->program.unit_table.units->at(u)->path && stat(mm->program.unit_table.units->at(u)->path, &st) == 0) {
                 const char *stamp = source::ct_scratch_fmt("%lu.%lu",
                          (unsigned long)st.st_mtime, (unsigned long)st.st_size);
                 for (p = stamp; *p; p++)
@@ -2490,6 +2501,7 @@ impl ModuleLayoutOps for ModuleLayout {
     int cache_key_of(int u, char **out)
     {
         struct Module *mm = (struct Module *)self->m;
+        struct Unit *urow = mm->program.unit_table.units->at(u);
         (void)mm;
         /* S1a-0 C1: the key material is one row per import, so a fixed
            MAX_IH block cannot outlive the old 32-import cap. Sized from the
@@ -2506,28 +2518,28 @@ impl ModuleLayoutOps for ModuleLayout {
 
         *out = (char *)0;
         n = 0;
-        ihcap = (size_t)mm->program.unit_table.units[u].ndep * (MAX_TEXT + 4) + 256;
+        ihcap = (size_t)urow->ndep * (MAX_TEXT + 4) + 256;
         ih = (char *)malloc(ihcap);
         if (!ih) return -1;
         ih[0] = 0;
-        for (k = 0; k < (size_t)mm->program.unit_table.units[u].ndep; k++) {
+        for (k = 0; k < (size_t)urow->ndep; k++) {
             w = source::TextNs::copy_into(ih + n, (int)(ihcap - n), source::ct_scratch_fmt("%s%s;",
-                         mm->program.unit_table.units[u].dep + k * MAX_TEXT,
-                         mm->program.unit_table.units[mm->program.unit_table.units[u].depu.get(k)].is_map ? ".m" : ".h"));
+                         urow->dep + k * MAX_TEXT,
+                         mm->program.unit_table.units->at(urow->depu.get(k))->is_map ? ".m" : ".h"));
             if (w < 0 || (size_t)w >= ihcap - n) { free(ih); return -1; }
             n += (size_t)w;
         }
         /* A shim is part of the mapping's definition: touching either file must
            rebuild the consumers, so its stamp joins the key material. */
-        if (mm->program.unit_table.units[u].is_map && mm->program.unit_table.units[u].has_shim) {
+        if (urow->is_map && urow->has_shim) {
             struct stat st;
-            if (stat(mm->program.unit_table.units[u].shim_h, &st) == 0) {
+            if (stat(urow->shim_h, &st) == 0) {
                 w = source::TextNs::copy_into(ih + n, (int)(ihcap - n), source::ct_scratch_fmt("sh@%lu.%lu;",
                              (unsigned long)st.st_mtime, (unsigned long)st.st_size));
                 if (w < 0 || (size_t)w >= ihcap - n) { free(ih); return -1; }
                 n += (size_t)w;
             }
-            if (mm->program.unit_table.units[u].shim_c && stat(mm->program.unit_table.units[u].shim_c, &st) == 0) {
+            if (urow->shim_c && stat(urow->shim_c, &st) == 0) {
                 w = source::TextNs::copy_into(ih + n, (int)(ihcap - n), source::ct_scratch_fmt("sc@%lu.%lu;",
                              (unsigned long)st.st_mtime, (unsigned long)st.st_size));
                 if (w < 0 || (size_t)w >= ihcap - n) { free(ih); return -1; }
@@ -2535,12 +2547,12 @@ impl ModuleLayoutOps for ModuleLayout {
             }
         }
         dep = 0;
-        for (k = 0; k < (size_t)mm->program.unit_table.units[u].ndep; k++)
+        for (k = 0; k < (size_t)urow->ndep; k++)
             dep = dep * (unsigned long)1099511628211
-                + mm->program.unit_table.units[mm->program.unit_table.units[u].depu.get(k)].digest;
+                + mm->program.unit_table.units->at(urow->depu.get(k))->digest;
         key = (char *)0;
         kcap = 0;
-        rc = mm->cache->key(mm->program.unit_table.units[u].path, ih, dep, mm->opts.line_force,
+        rc = mm->cache->key(urow->path, ih, dep, mm->opts.line_force,
                               mm->opts.diag_json, mm->opts.runtime_checks,
                               mm->program.imports.nsroot, g_mslices.layout->keep_digest(), &key, &kcap);
         if (rc != 0) {
@@ -2551,7 +2563,10 @@ impl ModuleLayoutOps for ModuleLayout {
             return -1;               /* no key (the path could not be stamped) */
         }
         /* the unit's own digest is what its dependants fold next */
-        mm->program.unit_table.units[u].digest = mm->cache->digest(key);
+        {
+            struct Unit *drow = mm->program.unit_table.units->at(u);
+            drow->digest = mm->cache->digest(key);
+        }
         *out = key;
         free(ih);
         return 0;
@@ -2579,62 +2594,64 @@ impl ModuleUnitsOps for ModuleUnits {
         if (g_mslices.units->ensure_unit_capacity( mm->program.unit_table.nunits + 1) != 0) return -1;
         u = mm->program.unit_table.nunits;
         mm->program.unit_table.nunits++;
-        mm->program.unit_table.units[u].path = program::BuildApiNs::prog_dup(path);
-        mm->program.unit_table.units[u].ndep = 0;
-        mm->program.unit_table.units[u].prog = -1;
-        mm->program.unit_table.units[u].node_start = 0;
-        mm->program.unit_table.units[u].node_end = 0;
-        mm->program.unit_table.units[u].has_outconv = 0;
-        mm->program.unit_table.units[u].has_argtemp = 0;
-        mm->program.unit_table.units[u].has_stmt_expr = 0;
-        mm->program.unit_table.units[u].has_anon_typedef = 0;
-        mm->program.unit_table.units[u].digest = 0;
-        mm->program.unit_table.units[u].ns = program::BuildApiNs::prog_intern("");
-        if (!mm->program.unit_table.units[u].ns) return mm->fail("out of memory");
-        mm->program.unit_table.units[u].nsprefix = program::BuildApiNs::prog_intern("");
-        if (!mm->program.unit_table.units[u].nsprefix) return mm->fail("out of memory");
+        {
+        struct Unit *row = mm->program.unit_table.units->at(u);
+        row->path = program::BuildApiNs::prog_dup(path);
+        row->ndep = 0;
+        row->prog = -1;
+        row->node_start = 0;
+        row->node_end = 0;
+        row->has_outconv = 0;
+        row->has_argtemp = 0;
+        row->has_stmt_expr = 0;
+        row->has_anon_typedef = 0;
+        row->digest = 0;
+        row->ns = program::BuildApiNs::prog_intern("");
+        if (!row->ns) return mm->fail("out of memory");
+        row->nsprefix = program::BuildApiNs::prog_intern("");
+        if (!row->nsprefix) return mm->fail("out of memory");
         {
             /* S1a-0 C2p-11: the base is a file-name component, but a deep path
                still reaches this row; give the extractor the formal bound. */
             char *basebuf = program::BuildApiNs::prog_alloc(1024);
             if (g_mslices.scan->base_name( path, basebuf, 1024, &is_hdr, &is_map) != 0)
                 return -1;
-            mm->program.unit_table.units[u].base = program::BuildApiNs::prog_intern(basebuf);
-            if (!mm->program.unit_table.units[u].base) return mm->fail("out of memory");
+            row->base = program::BuildApiNs::prog_intern(basebuf);
+            if (!row->base) return mm->fail("out of memory");
         }
-        mm->program.unit_table.units[u].is_hdr = is_hdr;
-        mm->program.unit_table.units[u].is_map = is_map;
+        row->is_hdr = is_hdr;
+        row->is_map = is_map;
         /* LANG-11: `<base>.h.ct` and `<base>.ct` would both emit `<base>.c`
            (the second silently overwrote the first). Refuse with both paths. */
         if (!is_map) {
             for (k = 0; k < u; k++) {
-                if (mm->program.unit_table.units[k].is_map) continue;
+                if (mm->program.unit_table.units->at(k)->is_map) continue;
                 /* Two shim headers with one base keep the PH-65 ambiguity
                    diagnostic (they publish a header, not a `.c` collision). */
-                if (mm->program.unit_table.units[k].is_hdr && is_hdr) continue;
-                if (strcmp(mm->program.unit_table.units[k].base, mm->program.unit_table.units[u].base) == 0) {
-                    const char *p1 = strrchr(mm->program.unit_table.units[k].path, '/');
+                if (mm->program.unit_table.units->at(k)->is_hdr && is_hdr) continue;
+                if (strcmp(mm->program.unit_table.units->at(k)->base, row->base) == 0) {
+                    const char *p1 = strrchr(mm->program.unit_table.units->at(k)->path, '/');
                     const char *p2 = strrchr(path, '/');
-                    if (p1) p1++; else p1 = mm->program.unit_table.units[k].path;
+                    if (p1) p1++; else p1 = mm->program.unit_table.units->at(k)->path;
                     if (p2) p2++; else p2 = path;
                     mm->fail(program::prog_fmt(
                         "units '%s' and '%s' both emit '%s.c'; rename one",
-                        p1, p2, mm->program.unit_table.units[u].base));
+                        p1, p2, row->base));
                     return -1;
                 }
             }
         }
         BndUnit::set_unit_mode(is_map, is_hdr,
                                      (!is_map && g_mslices.paths->c_boundary_for( path)) ? 1 : 0,
-                                     mm->program.unit_table.units[u].base);
+                                     row->base);
         /* A shim belongs to a mapping/header unit (batch 39, PH-65 R5): `<base>.shim.h` is
            an include root for the consumer, `<base>.shim.c` joins the program.
            Header-only shims are the normal case; a source without its header
            cannot declare anything for a recipe, so it is rejected by name. */
-        mm->program.unit_table.units[u].has_shim = 0;
-        mm->program.unit_table.units[u].shim_dir = (char *)0;
-        mm->program.unit_table.units[u].shim_h = (char *)0;
-        mm->program.unit_table.units[u].shim_c = (char *)0;
+        row->has_shim = 0;
+        row->shim_dir = (char *)0;
+        row->shim_h = (char *)0;
+        row->shim_c = (char *)0;
         if (is_map || is_hdr) {
             char *dir;
             char *h;
@@ -2644,30 +2661,30 @@ impl ModuleUnitsOps for ModuleUnits {
             /* The diagnostic names the file the user has to add, so it holds a
                path; `sem_error` prints the message directly (no 160-byte cap). */
             if (g_mslices.scan->path_dir( path, &dir) != 0) return -1;
-            h = program::prog_fmt("%s/%s.shim.h", dir, mm->program.unit_table.units[u].base);
-            c = program::prog_fmt("%s/%s.shim.c", dir, mm->program.unit_table.units[u].base);
+            h = program::prog_fmt("%s/%s.shim.h", dir, row->base);
+            c = program::prog_fmt("%s/%s.shim.c", dir, row->base);
             if (stat(h, &st) == 0) {
                 if (!S_ISREG(st.st_mode) || access(h, R_OK) != 0) {
                     msg = program::prog_fmt(
                         "a shim header is not a readable file: %s", h);
                     return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), msg, path);
                 }
-                mm->program.unit_table.units[u].shim_h = h;
+                row->shim_h = h;
             }
             /* SH-167: a shim header may not re-spell a C keyword as a macro
                (the `.abi.h` would keep advertising the Ct spelling while the
                object was compiled with the re-spelled one). */
-            if (mm->program.unit_table.units[u].shim_h) {
+            if (row->shim_h) {
                 FILE *sfile;
                 int kwbad;
-                sfile = fopen(mm->program.unit_table.units[u].shim_h, "rb");
+                sfile = fopen(row->shim_h, "rb");
                 if (sfile) {
                     kwbad = CstdScanNs::shim_keyword_macro(sfile);
                     fclose(sfile);
                     if (kwbad) {
                         msg = program::prog_fmt(
                             "the shim header '%s' redefines a C keyword as a macro; a shim may declare C, not re-spell C keywords",
-                            mm->program.unit_table.units[u].shim_h);
+                            row->shim_h);
                         return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), msg, path);
                     }
                 }
@@ -2678,17 +2695,18 @@ impl ModuleUnitsOps for ModuleUnits {
                         "a shim source is not a regular file: %s", c);
                     return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), msg, path);
                 }
-                mm->program.unit_table.units[u].shim_c = c;
+                row->shim_c = c;
             }
-            if (is_map && mm->program.unit_table.units[u].shim_c && !mm->program.unit_table.units[u].shim_h) {
+            if (is_map && row->shim_c && !row->shim_h) {
                 msg = program::prog_fmt(
                     "a shim source needs a matching .shim.h: %s", h);
                 return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), msg, path);
             }
-            if (mm->program.unit_table.units[u].shim_h) {
-                mm->program.unit_table.units[u].has_shim = 1;
-                mm->program.unit_table.units[u].shim_dir = dir;
+            if (row->shim_h) {
+                row->has_shim = 1;
+                row->shim_dir = dir;
             }
+        }
         }
 
         *pu = u;
@@ -2700,7 +2718,7 @@ impl ModuleUnitsOps for ModuleUnits {
     {
         struct Module *mm = (struct Module *)self->m;
         (void)mm;
-        if (mm->program.unit_table.units[u].is_map && !g_mslices.scan->is_builtin_unit( u)) {
+        if (mm->program.unit_table.units->at(u)->is_map && !g_mslices.scan->is_builtin_unit( u)) {
             int mi, bi, mj, bj, moved = 0;
             for (mi = 0; mi < BndTables::map_count(); mi++) {
                 struct MapTable *pm;
@@ -2738,22 +2756,15 @@ impl ModuleUnitsOps for ModuleUnits {
     int ensure_unit_capacity(int need)
     {
         struct Module *m = (struct Module *)self->m;
-        (void)m;
-        int cap;
-        struct Unit *grown;
-        (void)m;
-        if (need <= m->program.unit_table.unitcap) return 0;
-        cap = m->program.unit_table.unitcap > 0 ? m->program.unit_table.unitcap : MAX_UNITS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return m->fail("out of memory");
-        grown = (struct Unit *)realloc(m->program.unit_table.units, (size_t)cap * sizeof(*grown));
-        if (!grown) return m->fail("out of memory");
-        memset(grown + m->program.unit_table.unitcap, 0,
-               (size_t)(cap - m->program.unit_table.unitcap) * sizeof(*grown));
-        m->program.unit_table.units = grown;
-        m->program.unit_table.unitcap = cap;
-        EmitBoundaryCfg::bind_units(grown);
+        struct Unit empty;
+        if (need > CAP_LIMIT) return m->fail("out of memory");
+        if (need <= m->program.unit_table.units->len()) return 0;
+        while (m->program.unit_table.units->len() < need) {
+            memset(&empty, 0, sizeof(empty));
+            if (m->program.unit_table.units->push(empty) == 0)
+                return m->fail("out of memory");
+        }
+        EmitBoundaryCfg::bind_units(m->program.unit_table.units->at(0));
         return 0;
     }
     int ensure_incdir_capacity(int need)
@@ -2773,17 +2784,20 @@ impl ModuleUnitsOps for ModuleUnits {
         int cap;
         char *deps;
         (void)m;
-        if (need <= m->program.unit_table.units[u].depcap) return 0;
-        cap = m->program.unit_table.units[u].depcap > 0 ? m->program.unit_table.units[u].depcap : MAX_IMPORTS;
+        if (need <= m->program.unit_table.units->at(u)->depcap) return 0;
+        cap = m->program.unit_table.units->at(u)->depcap > 0 ? m->program.unit_table.units->at(u)->depcap : MAX_IMPORTS;
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return m->fail("out of memory");
-        deps = (char *)realloc(m->program.unit_table.units[u].dep, (size_t)cap * MAX_TEXT);
+        deps = (char *)realloc(m->program.unit_table.units->at(u)->dep, (size_t)cap * MAX_TEXT);
         if (!deps) return m->fail("out of memory");
-        memset(deps + (size_t)m->program.unit_table.units[u].depcap * MAX_TEXT, 0,
-               (size_t)(cap - m->program.unit_table.units[u].depcap) * MAX_TEXT);
-        m->program.unit_table.units[u].dep = deps;
-        m->program.unit_table.units[u].depcap = cap;
+        memset(deps + (size_t)m->program.unit_table.units->at(u)->depcap * MAX_TEXT, 0,
+               (size_t)(cap - m->program.unit_table.units->at(u)->depcap) * MAX_TEXT);
+        {
+            struct Unit *urow = m->program.unit_table.units->at(u);
+            urow->dep = deps;
+            urow->depcap = cap;
+        }
         return 0;
     }
     int io_header_mask(int unit)
@@ -2823,9 +2837,9 @@ impl ModuleUnitsOps for ModuleUnits {
         /* D-036 D3.4: the layer's mapping unit has no import edge, so the
            semantic graph cannot see it; its liveness is exactly "a consumer
            resolved one of its bindings". */
-        if (m->program.unit_table.units[u].is_map) return m->program.unit_table.units[u].builtin_map_used;
+        if (m->program.unit_table.units->at(u)->is_map) return m->program.unit_table.units->at(u)->builtin_map_used;
         if (!m->program.tgraph_done) {
-            rc = LowerBoundaryNs::lower_boundary_tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits,
+            rc = LowerBoundaryNs::lower_boundary_tgraph_builtin_live(m->program.unit_table.units->at(0), m->program.unit_table.nunits,
                                                    BuiltinLayerNs::builtin_layer_units(&m->builtins),
                                                    BuiltinLayerNs::builtin_layer_count(&m->builtins),
                                                    m->ctx.arena,
@@ -2866,7 +2880,7 @@ impl ModuleUnitsOps for ModuleUnits {
         const char *why;
         /* a diagnostic raised while emitting this unit must name this unit: the
            error store reads `mem->path`, the capacity messages the symbol table scope path */
-        m->path = m->program.unit_table.units[u].path;
+        m->path = m->program.unit_table.units->at(u)->path;
         CheckBoundaryNs::check_boundary_set_path(m->path);
         BndCfg::set_path(m->path);
         EmitBoundaryCfg::bind_io_mask(g_mslices.units->io_header_mask( u));
@@ -2952,23 +2966,23 @@ impl ModuleCcOps for ModuleCc {
             int dupd = 0;
             int bs;
             char *mdir;
-            if (!mm->program.unit_table.units[u].is_map) continue;
+            if (!mm->program.unit_table.units->at(u)->is_map) continue;
             bs = g_mslices.units->builtin_slot( u);
             if (bs >= 0) {
                 /* D-036 D3.2: the layer's mapping root enters the line only
                    when a consumer resolved one of its bindings. */
-                if (!mm->program.unit_table.units[u].builtin_map_used) continue;
-                if (g_mslices.scan->path_dir( mm->program.unit_table.units[u].path, &mdir) != 0) return 1;
+                if (!mm->program.unit_table.units->at(u)->builtin_map_used) continue;
+                if (g_mslices.scan->path_dir( mm->program.unit_table.units->at(u)->path, &mdir) != 0) return 1;
             } else {
                 /* D-036 D4.6: a fully shadowed mapping unit keeps its root
                    only when a qualified call used it (D4.4). */
                 if (g_mslices.paths->ct_unit_shadow_skip( u)) continue;
-                if (!mm->program.unit_table.units[u].has_shim) continue;
-                mdir = mm->program.unit_table.units[u].shim_dir;
+                if (!mm->program.unit_table.units->at(u)->has_shim) continue;
+                mdir = mm->program.unit_table.units->at(u)->shim_dir;
             }
             for (i = 0; i < u; i++)
-                if (mm->program.unit_table.units[i].is_map && mm->program.unit_table.units[i].has_shim
-                    && strcmp(mm->program.unit_table.units[i].shim_dir, mdir) == 0)
+                if (mm->program.unit_table.units->at(i)->is_map && mm->program.unit_table.units->at(i)->has_shim
+                    && strcmp(mm->program.unit_table.units->at(i)->shim_dir, mdir) == 0)
                     dupd = 1;
             if (!dupd) o->incdirs[o->nincdirs++] = mdir;
         }
@@ -2980,19 +2994,19 @@ impl ModuleCcOps for ModuleCc {
             char *one;
             if (mm->opts.model_unit < 0 || mm->opts.model_unit >= mm->program.unit_table.nunits) return 1;
             one = program::prog_fmt("%s/%s.c", mm->program.outdir,
-                                           mm->program.unit_table.units[mm->opts.model_unit].base);
+                                           mm->program.unit_table.units->at(mm->opts.model_unit)->base);
             if (!one) return 1;
             o->srcs[o->nsrcs++] = one;
         } else {
             for (u = 0; u < mm->program.unit_table.nunits; u++) {
                 int bs;
                 char *src;
-                if (mm->program.unit_table.units[u].is_map) continue;
+                if (mm->program.unit_table.units->at(u)->is_map) continue;
                 bs = g_mslices.units->builtin_slot( u);
                 if (mm->opts.emit_c && bs >= 0) continue;
                 if (bs >= 0 && !BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs)) continue;
                 src = program::prog_fmt("%s/%s.c", mm->program.outdir,
-                                               mm->program.unit_table.units[u].base);
+                                               mm->program.unit_table.units->at(u)->base);
                 if (!src) return 1;
                 o->srcs[o->nsrcs++] = src;
             }
@@ -3008,8 +3022,8 @@ impl ModuleCcOps for ModuleCc {
            the printed suggestion and the executed link line carry it (batch 39
            pins the printed one). */
         for (u = 0; u < mm->program.unit_table.nunits; u++) {
-            if (!mm->program.unit_table.units[u].is_map || !mm->program.unit_table.units[u].shim_c) continue;
-            o->shims[o->nshims++] = mm->program.unit_table.units[u].shim_c;
+            if (!mm->program.unit_table.units->at(u)->is_map || !mm->program.unit_table.units->at(u)->shim_c) continue;
+            o->shims[o->nshims++] = mm->program.unit_table.units->at(u)->shim_c;
         }
         return 0;
     }
@@ -3050,25 +3064,25 @@ impl ModuleCcOps for ModuleCc {
         }
         for (u = 0; u < mm->program.unit_table.nunits && !any; u++) {
             int m = 0;
-            if (!mm->program.unit_table.units[u].has_shim
-                || !mm->program.unit_table.units[u].shim_h) continue;
+            if (!mm->program.unit_table.units->at(u)->has_shim
+                || !mm->program.unit_table.units->at(u)->shim_h) continue;
             /* A fully shadowed mapping publishes no shim, so its source never
                reaches the product. */
             if (g_mslices.paths->ct_unit_shadow_skip( u)) continue;
-            CstdScanNs::ct_cstd_scan_file(mm->program.unit_table.units[u].shim_h, &m);
-            if (m) { mask = m; where = mm->program.unit_table.units[u].shim_h; any = 1; }
+            CstdScanNs::ct_cstd_scan_file(mm->program.unit_table.units->at(u)->shim_h, &m);
+            if (m) { mask = m; where = mm->program.unit_table.units->at(u)->shim_h; any = 1; }
         }
         for (u = 0; u < mm->program.unit_table.nunits && !any; u++) {
             int m = 0;
             int bs;
             const char *hb;
             char *hp;
-            if (!mm->program.unit_table.units[u].is_hdr) continue;
+            if (!mm->program.unit_table.units->at(u)->is_hdr) continue;
             /* A dead built-in layer has no header in the product. */
             bs = g_mslices.units->builtin_slot( u);
             if (bs >= 0 && !BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs)) continue;
-            hb = strcmp(mm->program.unit_table.units[u].base, "String") == 0
-                 ? "String_" : mm->program.unit_table.units[u].base;
+            hb = strcmp(mm->program.unit_table.units->at(u)->base, "String") == 0
+                 ? "String_" : mm->program.unit_table.units->at(u)->base;
             hp = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
             CstdScanNs::ct_cstd_scan_file(hp, &m);
             if (m) { mask = m; where = hp; any = 1; }
@@ -3548,9 +3562,9 @@ impl ModuleBuildOps for ModuleBuild {
                    instances do not leak methods into the archive. */
                 LowerBoundaryPlanNs::lower_boundary_plan_reset();
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
-                    if (mm->program.unit_table.units[r->u].is_map) continue;
-                    if (EmitBoundaryPlan::plan_program(mm->program.unit_table.units[r->u].prog, r->u,
-                                                   mm->program.unit_table.units[r->u].is_hdr) != 0)
+                    if (mm->program.unit_table.units->at(r->u)->is_map) continue;
+                    if (EmitBoundaryPlan::plan_program(mm->program.unit_table.units->at(r->u)->prog, r->u,
+                                                   mm->program.unit_table.units->at(r->u)->is_hdr) != 0)
                         { r->rc = 1; return 1; }
                 }
                 if (g_mslices.scan->lib_scan( r->root_u) != 0) { r->rc = 1; return 1; }
@@ -3564,7 +3578,7 @@ impl ModuleBuildOps for ModuleBuild {
                     { r->rc = 1; return 1; }
                 }
                 hp = program::prog_fmt("%s/%s.abi.h", mm->program.outdir,
-                                              mm->program.unit_table.units[r->root_u].base);
+                                              mm->program.unit_table.units->at(r->root_u)->base);
                 mm->opts.abi_mode = 1;
                 if (EmitBoundaryRun::header(hp) != 0) { r->rc = 1; return 1; }
                 /* v1-PH-4 S2: one project-level `.abi.c` for the wrapper / B
@@ -3572,7 +3586,7 @@ impl ModuleBuildOps for ModuleBuild {
                    ABI method) skips it, keeping the old product set. */
                 {
                     char *cp = program::prog_fmt("%s/%s.abi.c", mm->program.outdir,
-                                                 mm->program.unit_table.units[r->root_u].base);
+                                                 mm->program.unit_table.units->at(r->root_u)->base);
                     int cs = EmitBoundaryPlan::abi_source(cp);
                     if (cs < 0) { r->rc = 1; return 1; }
                     mm->opts.abi_src_written = (cs == 0);
@@ -3580,19 +3594,19 @@ impl ModuleBuildOps for ModuleBuild {
                 /* SH-79 facet 1: --lib used to return without writing the map
                    or the model (the flags were accepted silently). */
                 if (mm->program.have_map
-                    && mm->write_map(mm->program.map_path, mm->program.unit_table.units[r->root_u].prog, r->root_u) != 0)
+                    && mm->write_map(mm->program.map_path, mm->program.unit_table.units->at(r->root_u)->prog, r->root_u) != 0)
                     { r->rc = 1; return 1; }
                 if (mm->program.have_model
-                    && mm->write_model(mm->program.model_path, mm->program.unit_table.units[r->root_u].prog) != 0)
+                    && mm->write_model(mm->program.model_path, mm->program.unit_table.units->at(r->root_u)->prog) != 0)
                     { r->rc = 1; return 1; }
                 /* R4 intermediate: emit every unit first (headers may
                    reference each other), then compile each object with hidden
                    visibility; R5 folds these objects into the archive. */
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
-                    if (mm->program.unit_table.units[r->u].is_map) continue;
+                    if (mm->program.unit_table.units->at(r->u)->is_map) continue;
                     if (EmitBoundaryPlan::unit_dead_builtin(r->u)) continue;
                     if (g_mslices.units->emit_unit( r->u) != 0) { r->rc = 1; return 1; }
-                    if (mm->program.unit_table.units[r->u].is_hdr && g_mslices.units->write_unit_header( r->u) != 0) { r->rc = 1; return 1; }
+                    if (mm->program.unit_table.units->at(r->u)->is_hdr && g_mslices.units->write_unit_header( r->u) != 0) { r->rc = 1; return 1; }
                 }
                 /* v1-PH-2 S9: `--lib` publishes headers, so it publishes the
                    shims those headers include: copy every `<base>.shim.h` next
@@ -3611,7 +3625,7 @@ impl ModuleBuildOps for ModuleBuild {
                     const char *cstd;
                     cmd = 0;
                     cmdcap = 0;
-                    if (mm->program.unit_table.units[r->u].is_map) continue;
+                    if (mm->program.unit_table.units->at(r->u)->is_map) continue;
                     if (EmitBoundaryPlan::unit_dead_builtin(r->u)) continue;
                     /* SH-153: the emitted atomic block carries the
                        `#define _Atomic(T) T` C99 compatibility line and is
@@ -3620,8 +3634,8 @@ impl ModuleBuildOps for ModuleBuild {
                        `ct_cstd_scan_file` still lifts real C11 constructs
                        (a user shim's own `_Atomic`, ...) when it sees them. */
                     cstd = mm->opts.std_flag ? mm->opts.std_flag : "-std=c99";
-                    src = program::prog_fmt("%s/%s.c", mm->program.outdir, mm->program.unit_table.units[r->u].base);
-                    obj = program::prog_fmt("%s/%s.o", mm->program.outdir, mm->program.unit_table.units[r->u].base);
+                    src = program::prog_fmt("%s/%s.c", mm->program.outdir, mm->program.unit_table.units->at(r->u)->base);
+                    obj = program::prog_fmt("%s/%s.o", mm->program.outdir, mm->program.unit_table.units->at(r->u)->base);
                     if (!ccp || !ccp[0]) ccp = "cc";
                     if (program::BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
                     if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, ccp) != 0
@@ -3637,13 +3651,13 @@ impl ModuleBuildOps for ModuleBuild {
                     {
                         int kk;
                         for (kk = 0; kk < mm->program.unit_table.nunits; kk++) {
-                            if (!mm->program.unit_table.units[kk].has_shim) continue;
+                            if (!mm->program.unit_table.units->at(kk)->has_shim) continue;
                             /* D-036 D4.6: a fully shadowed mapping unit adds
                                no root unless a qualified call used it. */
                             if (g_mslices.paths->ct_unit_shadow_skip( kk)) continue;
                             if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
                                 || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
-                                                mm->program.unit_table.units[kk].shim_dir) != 0) {
+                                                mm->program.unit_table.units->at(kk)->shim_dir) != 0) {
                                 fprintf(stderr, "ctc: the cc command line is too long\n");
                                 program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                                 { r->rc = 1; return 1; }
@@ -3683,9 +3697,9 @@ impl ModuleBuildOps for ModuleBuild {
                     const char *cstd = mm->opts.std_flag ? mm->opts.std_flag : "-std=c99";
                     if (!ccp || !ccp[0]) ccp = "cc";
                     src = program::prog_fmt("%s/%s.abi.c", mm->program.outdir,
-                                            mm->program.unit_table.units[r->root_u].base);
+                                            mm->program.unit_table.units->at(r->root_u)->base);
                     obj = program::prog_fmt("%s/%s.abi.o", mm->program.outdir,
-                                            mm->program.unit_table.units[r->root_u].base);
+                                            mm->program.unit_table.units->at(r->root_u)->base);
                     cmd = 0;
                     cmdcap = 0;
                     if (program::BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
@@ -3701,11 +3715,11 @@ impl ModuleBuildOps for ModuleBuild {
                     {
                         int kk;
                         for (kk = 0; kk < mm->program.unit_table.nunits; kk++) {
-                            if (!mm->program.unit_table.units[kk].has_shim) continue;
+                            if (!mm->program.unit_table.units->at(kk)->has_shim) continue;
                             if (g_mslices.paths->ct_unit_shadow_skip( kk)) continue;
                             if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
                                 || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
-                                                mm->program.unit_table.units[kk].shim_dir) != 0) {
+                                                mm->program.unit_table.units->at(kk)->shim_dir) != 0) {
                                 fprintf(stderr, "ctc: the cc command line is too long\n");
                                 program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                                 { r->rc = 1; return 1; }
@@ -3749,7 +3763,7 @@ impl ModuleBuildOps for ModuleBuild {
                     if (r->oarg) archive = program::BuildApiNs::prog_dup(r->oarg);
                     else archive = program::prog_fmt("%s/lib%s.a",
                                                             mm->program.outdir,
-                                                            mm->program.unit_table.units[r->root_u].base);
+                                                            mm->program.unit_table.units->at(r->root_u)->base);
                     remove(archive);
                     if (program::BuildTextNs::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
                     if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, arp) != 0
@@ -3863,9 +3877,9 @@ impl ModuleBuildOps for ModuleBuild {
             const char *base, *hb;
             char *cpath, *hpath;
 
-            if (mm->program.unit_table.units[u].is_map) continue;
+            if (mm->program.unit_table.units->at(u)->is_map) continue;
             bs = g_mslices.units->builtin_slot( u);
-            base = mm->program.unit_table.units[u].base;
+            base = mm->program.unit_table.units->at(u)->base;
             hb = strcmp(base, "String") == 0 ? "String_" : base;
             cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
             hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
@@ -3880,12 +3894,12 @@ impl ModuleBuildOps for ModuleBuild {
                     udirty[nusrc] = r->dirty[u];
                     usrc[nusrc++] = cpath;
                 }
-                if (mm->program.unit_table.units[u].is_hdr && g_mslices.options->br_file_ok( hpath))
+                if (mm->program.unit_table.units->at(u)->is_hdr && g_mslices.options->br_file_ok( hpath))
                     uhdr[nuhdr++] = hpath;
             }
         }
-        entry = mm->program.unit_table.units[mm->opts.model_unit].base;
-        entrypath = program::BuildApiNs::prog_stable_path(mm->program.unit_table.units[mm->opts.model_unit].path);
+        entry = mm->program.unit_table.units->at(mm->opts.model_unit)->base;
+        entrypath = program::BuildApiNs::prog_stable_path(mm->program.unit_table.units->at(mm->opts.model_unit)->path);
         rc = 0;
         if (single) {
             outc = program::prog_fmt("%s/%s.c", mm->program.outdir, entry);
@@ -3901,8 +3915,8 @@ impl ModuleBuildOps for ModuleBuild {
                 for (u = 0; u < mm->program.unit_table.nunits; u++) {
                     const char *base, *hb;
                     char *cpath, *hpath;
-                    if (mm->program.unit_table.units[u].is_map) continue;
-                    base = mm->program.unit_table.units[u].base;
+                    if (mm->program.unit_table.units->at(u)->is_map) continue;
+                    base = mm->program.unit_table.units->at(u)->base;
                     hb = strcmp(base, "String") == 0 ? "String_" : base;
                     cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
                     hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
@@ -3928,9 +3942,9 @@ impl ModuleBuildOps for ModuleBuild {
                 for (u = 0; u < mm->program.unit_table.nunits; u++) {
                     const char *base, *hb;
                     char *cpath, *hpath;
-                    if (mm->program.unit_table.units[u].is_map) continue;
+                    if (mm->program.unit_table.units->at(u)->is_map) continue;
                     if (g_mslices.units->builtin_slot( u) < 0) continue;
-                    base = mm->program.unit_table.units[u].base;
+                    base = mm->program.unit_table.units->at(u)->base;
                     hb = strcmp(base, "String") == 0 ? "String_" : base;
                     cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
                     hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
@@ -3986,10 +4000,10 @@ impl ModuleBuildOps for ModuleBuild {
                 char *cpath;
                 char *key;
 
-                if (mm->program.unit_table.units[u].is_map) continue;
+                if (mm->program.unit_table.units->at(u)->is_map) continue;
                 if (g_mslices.units->builtin_slot( u) >= 0) continue;
                 if (!r->dirty[u]) continue;
-                base = mm->program.unit_table.units[u].base;
+                base = mm->program.unit_table.units->at(u)->base;
                 cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
                 if (!g_mslices.options->br_file_ok( cpath)) continue;
                 key = (char *)0;
@@ -4120,7 +4134,7 @@ impl ModuleLoadOps for ModuleLoad {
                     /* D-036 D3/D4: the mapping rows of the layer's own
                        `.m.ct` are marked so visibility, priority and the
                        activation gate can tell them apart from a package's. */
-                    if (mm->program.unit_table.units[bu].is_map) {
+                    if (mm->program.unit_table.units->at(bu)->is_map) {
                         int mi;
                         for (mi = 0; mi < BndTables::map_count(); mi++)
                             if ((*BndTables::map_at(mi)).unit == bu)
@@ -4232,9 +4246,9 @@ impl ModuleLoadOps for ModuleLoad {
                        `.c` is opened; a second shadow build would duplicate
                        every row. Map units have no LIR body, so they keep
                        the shadow. */
-                    if (LowerBoundaryNs::lower_boundary_on() && !mm->program.unit_table.units[r->u].is_map)
+                    if (LowerBoundaryNs::lower_boundary_on() && !mm->program.unit_table.units->at(r->u)->is_map)
                         continue;
-                    if (LowerBoundaryNs::lower_boundary_tir_shadow_unit((void *)&mm->program.unit_table.units[r->u], r->u, (void *)mm->ctx.sym) != 0)
+                    if (LowerBoundaryNs::lower_boundary_tir_shadow_unit((void *)mm->program.unit_table.units->at(r->u), r->u, (void *)mm->ctx.sym) != 0)
                         { r->rc = 1; return 1; }
                 }
             }
@@ -4260,9 +4274,9 @@ impl ModuleLoadOps for ModuleLoad {
             for (bi = 0; bi < BuiltinLayerNs::builtin_layer_count(&mm->builtins) && nb < 9; bi++) {
                 const char *bb;
                 if (!BuiltinLayerNs::builtin_layer_live(&mm->builtins, bi)) continue;
-                if (mm->program.unit_table.units[BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bi)].is_map) continue;
+                if (mm->program.unit_table.units->at(BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bi))->is_map) continue;
                 bu[nb] = BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bi);
-                bb = mm->program.unit_table.units[bu[nb]].base;
+                bb = mm->program.unit_table.units->at(bu[nb])->base;
                 bh[nb] = strcmp(bb, "String") == 0 ? "String_" : bb;
                 nb++;
             }
@@ -4276,24 +4290,24 @@ impl ModuleLoadOps for ModuleLoad {
            and the symbol table are final. The shell writers only render it. */
         LowerBoundaryPlanNs::lower_boundary_plan_reset();
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
-            if (mm->program.unit_table.units[r->u].is_map) continue;
-            if (EmitBoundaryPlan::plan_program(mm->program.unit_table.units[r->u].prog, r->u,
-                                           mm->program.unit_table.units[r->u].is_hdr) != 0)
+            if (mm->program.unit_table.units->at(r->u)->is_map) continue;
+            if (EmitBoundaryPlan::plan_program(mm->program.unit_table.units->at(r->u)->prog, r->u,
+                                           mm->program.unit_table.units->at(r->u)->is_hdr) != 0)
                 { r->rc = BndCfg::report(); return 1; }
         }
-        if (g_mslices.paths->ct_shim_ambiguity( mm->program.unit_table.units, mm->program.unit_table.nunits)) { r->rc = 1; return 1; }
+        if (g_mslices.paths->ct_shim_ambiguity( mm->program.unit_table.units->at(0), mm->program.unit_table.nunits)) { r->rc = 1; return 1; }
         for (r->o = 0; r->o < r->cn; r->o++) {
             char *outc;
             char *key;
             r->u = r->corder[r->o];
-            if (mm->program.unit_table.units[r->u].is_map) continue;
+            if (mm->program.unit_table.units->at(r->u)->is_map) continue;
             if (!r->dirty[r->u]) continue;
             /* S1b-S2b: build and verify this unit's LIR before its `.c` is
                opened, then let the body seam print what the lowerer covered.
                A verifier failure removes the (still absent) product. */
             if (LowerBoundaryNs::lower_boundary_on() && LowerBoundaryNs::lower_boundary_emit_on()) {
                 int verr = LowerBoundaryNs::lower_boundary_verifier_errors();
-                if (LowerBoundaryNs::lower_boundary_build_unit((void *)&mm->program.unit_table.units[r->u], r->u,
+                if (LowerBoundaryNs::lower_boundary_build_unit((void *)mm->program.unit_table.units->at(r->u), r->u,
                         EmitBoundaryCfg::ntmp(), (void *)mm->ctx.sym) != 0) {
                     /* S8: the TIR/LIR verifier and the emitter still own
                        different diagnostics. A program the AST path rejects
@@ -4308,7 +4322,7 @@ impl ModuleLoadOps for ModuleLoad {
                         LowerBoundaryNs::lower_boundary_set_switch(0);
                     } else {
                         outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
-                                                        mm->program.unit_table.units[r->u].base);
+                                                        mm->program.unit_table.units->at(r->u)->base);
                         remove(outc);
                         { r->rc = BndCfg::report(); return 1; }
                     }
@@ -4320,16 +4334,16 @@ impl ModuleLoadOps for ModuleLoad {
                 /* the `.c` was already opened, so a failure leaves half a file;
                    a failed unit must not leave an artefact behind */
                 outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
-                                                mm->program.unit_table.units[r->u].base);
+                                                mm->program.unit_table.units->at(r->u)->base);
                 remove(outc);
                 { r->rc = BndCfg::report(); return 1; }
             }
             LowerBoundaryNs::lower_boundary_report_printed();
-            if (mm->program.unit_table.units[r->u].is_hdr && g_mslices.units->write_unit_header( r->u) != 0) {
+            if (mm->program.unit_table.units->at(r->u)->is_hdr && g_mslices.units->write_unit_header( r->u) != 0) {
                 /* symmetric with the `.c` above: a half-written `.h` looks like
                    a real artefact, so drop it too */
                 outc = program::prog_fmt("%s/%s.h", mm->program.outdir,
-                                                mm->program.unit_table.units[r->u].base);
+                                                mm->program.unit_table.units->at(r->u)->base);
                 remove(outc);
                 { r->rc = BndCfg::report(); return 1; }
             }
@@ -4339,13 +4353,13 @@ impl ModuleLoadOps for ModuleLoad {
                with the rest of the emission, so the cached `.c` is already the
                final, trimmed bytes and its digest matches the key file. */
             outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
-                                            mm->program.unit_table.units[r->u].base);
+                                            mm->program.unit_table.units->at(r->u)->base);
             if (!mm->opts.emit_c && g_mslices.units->builtin_slot( r->u) < 0
                 && g_mslices.options->br_file_ok( outc)
                 && (ct_amalgam_trim_user(outc) != 0
                     || ct_amalgam_strip_tags(outc) != 0)) {
                 fprintf(stderr, "ctc: cannot prune the user unit '%s'\n",
-                        mm->program.unit_table.units[r->u].base);
+                        mm->program.unit_table.units->at(r->u)->base);
                 { r->rc = 1; return 1; }
             }
             /* stamped only after a successful emit: a failed unit must never be
@@ -4381,7 +4395,7 @@ impl ModuleLoadOps for ModuleLoad {
             int bui, bmap_active = 0;
             for (bui = 0; bui < BuiltinLayerNs::builtin_layer_count(&mm->builtins); bui++) {
                 int bu = BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bui);
-                if (mm->program.unit_table.units[bu].is_map && mm->program.unit_table.units[bu].builtin_map_used)
+                if (mm->program.unit_table.units->at(bu)->is_map && mm->program.unit_table.units->at(bu)->builtin_map_used)
                     bmap_active = 1;
             }
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)
@@ -4398,9 +4412,9 @@ impl ModuleLoadOps for ModuleLoad {
                 const char *want = r->inputs[r->ninput - 1];
                 size_t wl = strlen(want);
                 for (ui = 0; ui < mm->program.unit_table.nunits; ui++) {
-                    size_t ul = strlen(mm->program.unit_table.units[ui].path);
-                    if (strcmp(mm->program.unit_table.units[ui].path, want) == 0
-                        || (ul >= wl && strcmp(mm->program.unit_table.units[ui].path + ul - wl, want) == 0)) {
+                    size_t ul = strlen(mm->program.unit_table.units->at(ui)->path);
+                    if (strcmp(mm->program.unit_table.units->at(ui)->path, want) == 0
+                        || (ul >= wl && strcmp(mm->program.unit_table.units->at(ui)->path + ul - wl, want) == 0)) {
                         entry = ui;
                         break;
                     }
@@ -4410,13 +4424,13 @@ impl ModuleLoadOps for ModuleLoad {
             if (entry < 0 || entry >= mm->program.unit_table.nunits) entry = 0;
             mm->opts.model_unit = entry;
         }
-        if (mm->program.have_map && mm->write_map(mm->program.map_path, mm->program.unit_table.units[mm->opts.model_unit].prog, mm->opts.model_unit) != 0) {
+        if (mm->program.have_map && mm->write_map(mm->program.map_path, mm->program.unit_table.units->at(mm->opts.model_unit)->prog, mm->opts.model_unit) != 0) {
             { r->rc = BndCfg::report(); return 1; }
         }
         if (mm->program.have_model
             && mm->write_model(mm->program.model_path,
                                mm->opts.model_all ? -2
-                               : mm->program.unit_table.units[mm->opts.model_unit].prog) != 0) {
+                               : mm->program.unit_table.units->at(mm->opts.model_unit)->prog) != 0) {
             { r->rc = BndCfg::report(); return 1; }
         }
         return 0;
@@ -4442,14 +4456,14 @@ impl ModuleLoadOps for ModuleLoad {
            root. A clash is a build error, not a coin toss. */
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
             int k;
-            if (!mm->program.unit_table.units[r->u].is_map || !mm->program.unit_table.units[r->u].has_shim) continue;
+            if (!mm->program.unit_table.units->at(r->u)->is_map || !mm->program.unit_table.units->at(r->u)->has_shim) continue;
             for (k = 0; k < r->u; k++) {
-                if (!mm->program.unit_table.units[k].is_map || !mm->program.unit_table.units[k].has_shim) continue;
-                if (strcmp(mm->program.unit_table.units[k].base, mm->program.unit_table.units[r->u].base) != 0) continue;
-                if (strcmp(mm->program.unit_table.units[k].shim_dir, mm->program.unit_table.units[r->u].shim_dir) == 0) continue;
+                if (!mm->program.unit_table.units->at(k)->is_map || !mm->program.unit_table.units->at(k)->has_shim) continue;
+                if (strcmp(mm->program.unit_table.units->at(k)->base, mm->program.unit_table.units->at(r->u)->base) != 0) continue;
+                if (strcmp(mm->program.unit_table.units->at(k)->shim_dir, mm->program.unit_table.units->at(r->u)->shim_dir) == 0) continue;
                 fprintf(stderr, "ctc: shim base name '%s' is ambiguous: %s and %s\n",
-                        mm->program.unit_table.units[r->u].base,
-                        mm->program.unit_table.units[k].shim_dir, mm->program.unit_table.units[r->u].shim_dir);
+                        mm->program.unit_table.units->at(r->u)->base,
+                        mm->program.unit_table.units->at(k)->shim_dir, mm->program.unit_table.units->at(r->u)->shim_dir);
                 { r->rc = 1; return 1; }
             }
         }
@@ -4469,7 +4483,7 @@ impl ModuleLoadOps for ModuleLoad {
         r->cn = 0;
         {
             struct UnitGraph g;
-            g.units = mm->program.unit_table.units;
+            g.units = mm->program.unit_table.units->at(0);
             g.n = mm->program.unit_table.nunits;
             for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)
                 if (UnitGraph::unitgraph_cache_order(&g, r->u, r->cstate, r->corder, &r->cn) != 0) {
@@ -4484,7 +4498,7 @@ impl ModuleLoadOps for ModuleLoad {
             r->dirty[r->u] = 1;
             /* A map unit writes nothing, but its digest is folded by every
                consumer, so the key is computed and it is never a cache hit. */
-            if (mm->program.unit_table.units[r->u].is_map) {
+            if (mm->program.unit_table.units->at(r->u)->is_map) {
                 if (g_mslices.layout->cache_key_of( r->u, &key) != 0)
                     { r->rc = BndCfg::report(); return 1; }
                 r->dirty[r->u] = 0;
@@ -4492,14 +4506,17 @@ impl ModuleLoadOps for ModuleLoad {
                 continue;
             }
             outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
-                                            mm->program.unit_table.units[r->u].base);
+                                            mm->program.unit_table.units->at(r->u)->base);
             key = (char *)0;
             if (!mm->program.have_map && g_mslices.layout->cache_key_of( r->u, &key) == 0
-                && mm->cache->hit(outc, key, mm->program.unit_table.units[r->u].is_hdr))
+                && mm->cache->hit(outc, key, mm->program.unit_table.units->at(r->u)->is_hdr))
                 r->dirty[r->u] = 0;
             free(key);
-            for (k = 0; k < mm->program.unit_table.units[r->u].ndep; k++)
-                if (r->dirty[mm->program.unit_table.units[r->u].depu.get(k)]) r->dirty[r->u] = 1;
+            {
+                struct Unit *rrow = mm->program.unit_table.units->at(r->u);
+                for (k = 0; k < rrow->ndep; k++)
+                    if (r->dirty[rrow->depu.get(k)]) r->dirty[r->u] = 1;
+            }
             /* Phase 29: the built-in layer's `.h` carries one definition per
                instance the whole build asks for, so its content depends on the
                consumers, not only on its own source. Its key cannot see that
@@ -4514,11 +4531,14 @@ impl ModuleLoadOps for ModuleLoad {
             int bo, bu, cu, any_used;
             for (bo = 0; bo < BuiltinLayerNs::builtin_layer_count(&mm->builtins); bo++) {
                 bu = BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bo);
-                if (!mm->program.unit_table.units[bu].is_map) continue;
+                if (!mm->program.unit_table.units->at(bu)->is_map) continue;
                 any_used = 0;
                 for (cu = 0; cu < mm->program.unit_table.nunits; cu++)
-                    if (mm->program.unit_table.units[cu].builtin_map_used) any_used = 1;
-                mm->program.unit_table.units[bu].builtin_map_used = any_used;
+                    if (mm->program.unit_table.units->at(cu)->builtin_map_used) any_used = 1;
+                {
+                    struct Unit *urow = mm->program.unit_table.units->at(bu);
+                    urow->builtin_map_used = any_used;
+                }
             }
         }
         return 0;
@@ -4551,8 +4571,8 @@ impl ModuleFinishOps for ModuleFinish {
             char *cpath, *hpath;
             int bs;
 
-            if (mm->program.unit_table.units[u].is_map) continue;
-            base = mm->program.unit_table.units[u].base;
+            if (mm->program.unit_table.units->at(u)->is_map) continue;
+            base = mm->program.unit_table.units->at(u)->base;
             hb = strcmp(base, "String") == 0 ? "String_" : base;
             cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
             hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
@@ -4564,14 +4584,14 @@ impl ModuleFinishOps for ModuleFinish {
                     groups[nfiles] = u;
                     files[nfiles++] = cpath;
                 }
-                if (mm->program.unit_table.units[u].is_hdr && g_mslices.options->br_file_ok( hpath)) {
+                if (mm->program.unit_table.units->at(u)->is_hdr && g_mslices.options->br_file_ok( hpath)) {
                     groups[nfiles] = u;
                     files[nfiles++] = hpath;
                 }
             } else {
                 /* User units are roots only: they are read, never rewritten. */
                 if (g_mslices.options->br_file_ok( cpath)) roots[nroots++] = cpath;
-                if (mm->program.unit_table.units[u].is_hdr && g_mslices.options->br_file_ok( hpath))
+                if (mm->program.unit_table.units->at(u)->is_hdr && g_mslices.options->br_file_ok( hpath))
                     roots[nroots++] = hpath;
             }
         }
@@ -4595,7 +4615,7 @@ impl ModuleFinishOps for ModuleFinish {
         char sbuf[4096];
         size_t got;
 
-        if (!mm->program.unit_table.units[u].has_shim || !mm->program.unit_table.units[u].shim_h) return 0;
+        if (!mm->program.unit_table.units->at(u)->has_shim || !mm->program.unit_table.units->at(u)->shim_h) return 0;
         /* D-036 D4.6: a fully shadowed mapping unit publishes no shim unless a
            qualified call used it. */
         if (g_mslices.paths->ct_unit_shadow_skip( u)) return 0;
@@ -4608,10 +4628,10 @@ impl ModuleFinishOps for ModuleFinish {
                                            : g_mslices.units->builtin_live_for( u);
             if (!live) return 0;
         }
-        sf = fopen(mm->program.unit_table.units[u].shim_h, "rb");
+        sf = fopen(mm->program.unit_table.units->at(u)->shim_h, "rb");
         if (!sf) return 0;              /* discovery already stat()ed it */
         dst = program::prog_fmt("%s/%s.shim.h", mm->program.outdir,
-                                       mm->program.unit_table.units[u].base);
+                                       mm->program.unit_table.units->at(u)->base);
         df = fopen(dst, "wb");
         if (!df) {
             fclose(sf);
@@ -4637,10 +4657,10 @@ impl ModuleFinishOps for ModuleFinish {
         g_mslices.units->emit_bind();
         for (u = 0; u < mm->program.unit_table.nunits; u++) {
             char *obj;
-            if (mm->program.unit_table.units[u].is_map) continue;
+            if (mm->program.unit_table.units->at(u)->is_map) continue;
             if (EmitBoundaryPlan::unit_dead_builtin(u)) continue;
             obj = program::prog_fmt("%s/%s.o", mm->program.outdir,
-                                           mm->program.unit_table.units[u].base);
+                                           mm->program.unit_table.units->at(u)->base);
             if (ModuleBoundaryNs::ct_cmd_token(cmd, cap, obj) != 0) {
                 fprintf(stderr, "ctc: the ar command line is too long\n");
                 return 1;
@@ -4648,7 +4668,7 @@ impl ModuleFinishOps for ModuleFinish {
         }
         if (mm->opts.abi_src_written) {
             char *obj = program::prog_fmt("%s/%s.abi.o", mm->program.outdir,
-                                          mm->program.unit_table.units[mm->opts.lib_root].base);
+                                          mm->program.unit_table.units->at(mm->opts.lib_root)->base);
             if (ModuleBoundaryNs::ct_cmd_token(cmd, cap, obj) != 0) {
                 fprintf(stderr, "ctc: the ar command line is too long\n");
                 return 1;

@@ -443,6 +443,7 @@ struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
 struct program_RunOptions;
 struct program_UnitTable;
+struct Vec_program__Unit;
 struct program_ImportTable;
 struct program_Program;
 struct program_BuildTextNs;
@@ -1017,7 +1018,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_struct_header_form(void *se
         return 2;
     }
     u = sd->owner;
-    if (((((!sd->is_pub) || (u < 0)) || (u >= _self->program->unit_table.nunits)) || (!_self->program->unit_table.units[u].is_hdr)))     {
+    if (((((!sd->is_pub) || (u < 0)) || (u >= _self->program->unit_table.nunits)) || (!ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->is_hdr)))     {
         return 2;
     }
     if (w11_adt_583->__symbols_structops_vptr->struct_mixed_vis(w11_adt_583, si))     {
@@ -1251,7 +1252,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
     if ((((tmpl < 0) || (tmpl >= tn)) || (tps[tmpl].owner < 0)))     {
         return (-1);
     }
-    if (((!_self->__emit_entrylayerops_vptr->ct_unit_is_builtin(_self, tps[tmpl].owner)) && ((tps[tmpl].owner >= _self->program->unit_table.nunits) || (!_self->program->unit_table.units[tps[tmpl].owner].is_hdr))))     {
+    if (((!_self->__emit_entrylayerops_vptr->ct_unit_is_builtin(_self, tps[tmpl].owner)) && ((tps[tmpl].owner >= _self->program->unit_table.nunits) || (!ct_Vec_program__Unit_at(_self->program->unit_table.units, tps[tmpl].owner)->is_hdr))))     {
         return (-1);
     }
     if (ct_emit_EmitQueryNs_is_builtin_Box(_self->sym, ins[ii].name))     {
@@ -1300,7 +1301,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
             adts = _ct_tmp704->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp704->regs->adt, (&na));
             if ((((((adts && (ai >= 0)) && (ai < na)) && (adts[ai].tmpl < 0)) && (!adts[ai].is_template)) && (adts[ai].owner >= 0)))             {
                 o = adts[ai].owner;
-                if ((((o >= 0) && (o < _self->program->unit_table.nunits)) && _self->program->unit_table.units[o].is_hdr))                 {
+                if ((((o >= 0) && (o < _self->program->unit_table.nunits)) && ct_Vec_program__Unit_at(_self->program->unit_table.units, o)->is_hdr))                 {
                     if (owner == (-2))                     {
                         owner = o;
                     }
@@ -1320,7 +1321,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
                 continue;
             }
             sd = w11_adt_587->__symbols_structops_vptr->struct_at(w11_adt_587, si);
-            if ((((((sd && sd->is_pub) && w11_adt_587->__symbols_structops_vptr->struct_mixed_vis(w11_adt_587, si)) && (sd->owner >= 0)) && (sd->owner < _self->program->unit_table.nunits)) && _self->program->unit_table.units[sd->owner].is_hdr))             {
+            if ((((((sd && sd->is_pub) && w11_adt_587->__symbols_structops_vptr->struct_mixed_vis(w11_adt_587, si)) && (sd->owner >= 0)) && (sd->owner < _self->program->unit_table.nunits)) && ct_Vec_program__Unit_at(_self->program->unit_table.units, sd->owner)->is_hdr))             {
                 return (-1);
             }
             o = (sd ? sd->owner : (-1));
@@ -1347,7 +1348,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
         return (-1);
     }
     if (owner >= 0)     {
-        return (((owner < _self->program->unit_table.nunits) && _self->program->unit_table.units[owner].is_hdr) ? owner : (-1));
+        return (((owner < _self->program->unit_table.nunits) && ct_Vec_program__Unit_at(_self->program->unit_table.units, owner)->is_hdr) ? owner : (-1));
     }
     if (stre != 0)     {
         struct symbols_AdtTable * w11_adt_591 = ct_symbols_Symbols_adt(_self->sym);
@@ -1355,15 +1356,15 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
         if (si_s >= 0)         {
             struct symbols_AdtTable * w11_adt_592 = ct_symbols_Symbols_adt(_self->sym);
             int so = w11_adt_592->__symbols_structops_vptr->struct_at(w11_adt_592, si_s)->owner;
-            if ((((so >= 0) && (so < _self->program->unit_table.nunits)) && _self->program->unit_table.units[so].is_hdr))             {
+            if ((((so >= 0) && (so < _self->program->unit_table.nunits)) && ct_Vec_program__Unit_at(_self->program->unit_table.units, so)->is_hdr))             {
                 return so;
             }
         }
     }
     if (bowner >= 0)     {
-        return (((bowner < _self->program->unit_table.nunits) && _self->program->unit_table.units[bowner].is_hdr) ? bowner : (-1));
+        return (((bowner < _self->program->unit_table.nunits) && ct_Vec_program__Unit_at(_self->program->unit_table.units, bowner)->is_hdr) ? bowner : (-1));
     }
-    if (((tps[tmpl].is_pub && (tps[tmpl].owner < _self->program->unit_table.nunits)) && _self->program->unit_table.units[tps[tmpl].owner].is_hdr))     {
+    if (((tps[tmpl].is_pub && (tps[tmpl].owner < _self->program->unit_table.nunits)) && ct_Vec_program__Unit_at(_self->program->unit_table.units, tps[tmpl].owner)->is_hdr))     {
         return tps[tmpl].owner;
     }
     return (-1);
@@ -1607,10 +1608,10 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_add_layer_headers(voi
             if (_self->__emit_entrylayerops_vptr->ee_layer_unit(_self, i) == unit)             {
                 continue;
             }
-            if (_self->program->unit_table.units[_self->__emit_entrylayerops_vptr->ee_layer_unit(_self, i)].is_map)             {
+            if (ct_Vec_program__Unit_at(_self->program->unit_table.units, _self->__emit_entrylayerops_vptr->ee_layer_unit(_self, i))->is_map)             {
                 continue;
             }
-            base = _self->program->unit_table.units[_self->__emit_entrylayerops_vptr->ee_layer_unit(_self, i)].base;
+            base = ct_Vec_program__Unit_at(_self->program->unit_table.units, _self->__emit_entrylayerops_vptr->ee_layer_unit(_self, i))->base;
             if (ct_emit_EntryMap_shell_inc(unit, pos, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(base, "String") == 0) ? "String_" : base))) != 0)             {
                 return 1;
             }
@@ -1625,13 +1626,13 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_add_layer_headers(voi
             if ((((bu < 0) || (bu >= _self->program->unit_table.nunits)) || (bu == unit)))             {
                 continue;
             }
-            if (_self->program->unit_table.units[bu].is_map)             {
+            if (ct_Vec_program__Unit_at(_self->program->unit_table.units, bu)->is_map)             {
                 continue;
             }
             if ((!_self->__emit_entrylayerops_vptr->ct_unit_needs_layer(_self, unit, bu)))             {
                 continue;
             }
-            base = _self->program->unit_table.units[bu].base;
+            base = ct_Vec_program__Unit_at(_self->program->unit_table.units, bu)->base;
             if (ct_emit_EntryMap_shell_inc(unit, pos, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(base, "String") == 0) ? "String_" : base))) != 0)             {
                 return 1;
             }
@@ -1644,10 +1645,10 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_add_layer_headers(voi
             if ((((bu < 0) || (bu >= _self->program->unit_table.nunits)) || (bu == unit)))             {
                 continue;
             }
-            if (_self->program->unit_table.units[bu].is_map)             {
+            if (ct_Vec_program__Unit_at(_self->program->unit_table.units, bu)->is_map)             {
                 continue;
             }
-            base = _self->program->unit_table.units[bu].base;
+            base = ct_Vec_program__Unit_at(_self->program->unit_table.units, bu)->base;
             if (ct_emit_EntryMap_shell_inc(unit, pos, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(base, "String") == 0) ? "String_" : base))) != 0)             {
                 return 1;
             }
@@ -1663,7 +1664,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
     int pp;
     int n;
     struct ast_Arena * ar = _self->arena;
-    struct program_Unit * uu = (&_self->program->unit_table.units[unit]);
+    struct program_Unit * uu = ct_Vec_program__Unit_at(_self->program->unit_table.units, unit);
     if ((!is_header))     {
         int mask = _self->__emit_entrylayerops_vptr->ee_io_header_mask(_self, unit);
         if (((mask & 1) && (ct_emit_EntryMap_shell_inc(unit, LINC_C_IO, "#include <stdio.h>") != 0)))         {
@@ -1681,10 +1682,10 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
             }
         }
         for (i = 0; i < uu->ndep; i++)         {
-            if (_self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].is_map)             {
+            if (ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->is_map)             {
                 continue;
             }
-            if (ct_emit_EntryMap_shell_inc(unit, LINC_C_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(_self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].base, "String") == 0) ? "String_" : _self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].base))) != 0)             {
+            if (ct_emit_EntryMap_shell_inc(unit, LINC_C_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base, "String") == 0) ? "String_" : ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base))) != 0)             {
                 return 1;
             }
         }
@@ -1732,10 +1733,10 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
         return 1;
     }
     for (i = 0; i < uu->ndep; i++)     {
-        if (_self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].is_map)         {
+        if (ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->is_map)         {
             continue;
         }
-        if (ct_emit_EntryMap_shell_inc(unit, LINC_H_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(_self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].base, "String") == 0) ? "String_" : _self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].base))) != 0)         {
+        if (ct_emit_EntryMap_shell_inc(unit, LINC_H_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base, "String") == 0) ? "String_" : ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base))) != 0)         {
             return 1;
         }
     }
@@ -1959,8 +1960,8 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_protos(void 
         hi = ct_symbols_Symbols_fns(_self->sym)->nfunc;
     }
     else     {
-        lo = _self->program->unit_table.units[unit].fn_start;
-        hi = _self->program->unit_table.units[unit].fn_end;
+        lo = ct_Vec_program__Unit_at(_self->program->unit_table.units, unit)->fn_start;
+        hi = ct_Vec_program__Unit_at(_self->program->unit_table.units, unit)->fn_end;
     }
     for (i = lo; i < hi; i++)     {
         if (_self->plan->__lir_lmoduleplanops_vptr->shell_add_stage(_self->plan, LPS_PROTO, unit, i, 0, 0, 0) != 0)         {
@@ -2038,7 +2039,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_has_drop_impl(void *se
     if ((((u < 0) || (u >= _self->program->unit_table.nunits)) || (si < 0)))     {
         return 0;
     }
-    for (n = (*ct_ast_Arena_node(_self->arena, _self->program->unit_table.units[u].prog)).a; n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)     {
+    for (n = (*ct_ast_Arena_node(_self->arena, ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->prog)).a; n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)     {
         if (((((*ct_ast_Arena_node(_self->arena, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(_self->arena, n)).aux == si)) && (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Drop") == 0)))         {
             return 1;
         }
@@ -2126,8 +2127,8 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_surface(vo
         }
     }
     else     {
-        trs = _self->program->unit_table.units[unit].tr_start;
-        tre = _self->program->unit_table.units[unit].tr_end;
+        trs = ct_Vec_program__Unit_at(_self->program->unit_table.units, unit)->tr_start;
+        tre = ct_Vec_program__Unit_at(_self->program->unit_table.units, unit)->tr_end;
         for (i = trs; i < tre; i++)         {
             if ((ct_symbols_Symbols_adt(_self->sym)->traits[i].is_static || (ct_symbols_Symbols_adt(_self->sym)->traits[i].ntparams > 0)))             {
                 continue;
@@ -2365,7 +2366,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(vo
     int npseen = 0;
     int pi;
     const char * pseen[256];
-    struct program_Unit * uu = ((unit >= 0) ? (&_self->program->unit_table.units[unit]) : 0);
+    struct program_Unit * uu = ((unit >= 0) ? ct_Vec_program__Unit_at(_self->program->unit_table.units, unit) : 0);
     for (n = ((prog >= 0) ? (*ct_ast_Arena_node(ar, prog)).a : (-1)); n >= 0; n = (*ct_ast_Arena_node(ar, n)).next)     {
         int k = (*ct_ast_Arena_node(ar, n)).kind;
         if (k == N_PP)         {
@@ -2494,7 +2495,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(vo
                 continue;
             }
             if (w11_adt_623->__symbols_structops_vptr->struct_at(w11_adt_623, si)->has_drop_impl)             {
-                for (n = (*ct_ast_Arena_node(ar, _self->program->unit_table.units[unit].prog)).a; n >= 0; n = (*ct_ast_Arena_node(ar, n)).next)                 {
+                for (n = (*ct_ast_Arena_node(ar, ct_Vec_program__Unit_at(_self->program->unit_table.units, unit)->prog)).a; n >= 0; n = (*ct_ast_Arena_node(ar, n)).next)                 {
                     if (((((*ct_ast_Arena_node(ar, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(ar, n)).aux == si)) && (strcmp((*ct_ast_Arena_node(ar, n)).text2, "Drop") == 0)))                     {
                         has_body = 1;
                         break;
@@ -2537,12 +2538,12 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
     int parent;
     ct_lir_LModule_lmod_map_plan_reset();
     if (u >= 0)     {
-        trs = _self->program->unit_table.units[u].tr_start;
-        tre = _self->program->unit_table.units[u].tr_end;
-        fns = _self->program->unit_table.units[u].fn_start;
-        fne = _self->program->unit_table.units[u].fn_end;
-        cls = _self->program->unit_table.units[u].call_start;
-        cle = _self->program->unit_table.units[u].call_end;
+        trs = ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->tr_start;
+        tre = ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->tr_end;
+        fns = ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->fn_start;
+        fne = ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->fn_end;
+        cls = ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->call_start;
+        cle = ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->call_end;
     }
     else     {
         trs = 0;
@@ -2634,7 +2635,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
         }
         if (maps[i].is_builtin)         {
             int mu = maps[i].unit;
-            if ((((mu < 0) || (mu >= _self->program->unit_table.nunits)) || (!_self->program->unit_table.units[mu].builtin_map_used)))             {
+            if ((((mu < 0) || (mu >= _self->program->unit_table.nunits)) || (!ct_Vec_program__Unit_at(_self->program->unit_table.units, mu)->builtin_map_used)))             {
                 continue;
             }
         }
@@ -2651,15 +2652,15 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
         }
         if (maps[i].is_static)         {
             int su = maps[i].unit;
-            if ((((su >= 0) && (su < _self->program->unit_table.nunits)) && _self->program->unit_table.units[su].has_shim))             {
+            if ((((su >= 0) && (su < _self->program->unit_table.nunits)) && ct_Vec_program__Unit_at(_self->program->unit_table.units, su)->has_shim))             {
                 flags |= LMP_MAP_SHIM;
-                if (_self->program->unit_table.units[su].shim_c)                 {
+                if (ct_Vec_program__Unit_at(_self->program->unit_table.units, su)->shim_c)                 {
                     flags |= LMP_MAP_SHIM_SRC;
                 }
             }
         }
         parent = ct_lir_LModule_lmod_map_plan_count();
-        if (ct_emit_EntryMap_map_plan_add(LMP_MAP, u, (-1), maps[i].line, 0, flags, maps[i].trait, maps[i].inst, (maps[i].type_host ? maps[i].host_type : 0), ((flags & LMP_MAP_SHIM) ? _self->program->unit_table.units[maps[i].unit].shim_h : 0), ((flags & LMP_MAP_SHIM_SRC) ? _self->program->unit_table.units[maps[i].unit].shim_c : 0)) != 0)         {
+        if (ct_emit_EntryMap_map_plan_add(LMP_MAP, u, (-1), maps[i].line, 0, flags, maps[i].trait, maps[i].inst, (maps[i].type_host ? maps[i].host_type : 0), ((flags & LMP_MAP_SHIM) ? ct_Vec_program__Unit_at(_self->program->unit_table.units, maps[i].unit)->shim_h : 0), ((flags & LMP_MAP_SHIM_SRC) ? ct_Vec_program__Unit_at(_self->program->unit_table.units, maps[i].unit)->shim_c : 0)) != 0)         {
             return 1;
         }
         for (j = 0; j < maps[i].nb; j++)         {
@@ -2703,13 +2704,13 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
         int fi;
         nu = _self->program->unit_table.nunits;
         for (u = 0; u < nu; u++)         {
-            if (_self->program->unit_table.units[u].is_map)             {
+            if (ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->is_map)             {
                 continue;
             }
-            if (strncmp(_self->program->unit_table.units[u].path, "selfhost/ct-ast/", 16) != 0)             {
+            if (strncmp(ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->path, "selfhost/ct-ast/", 16) != 0)             {
                 continue;
             }
-            p = _self->program->unit_table.units[u].prog;
+            p = ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->prog;
             for (n = ((p >= 0) ? (*ct_ast_Arena_node(_self->arena, p)).a : (-1)); n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)             {
                 int k = (*ct_ast_Arena_node(_self->arena, n)).kind;
                 if (((k != N_STRUCT) && (k != N_UNION)))                 {
@@ -2753,7 +2754,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
                     }
                 }
             }
-            for (fi = _self->program->unit_table.units[u].fn_start; fi < _self->program->unit_table.units[u].fn_end; fi++)             {
+            for (fi = ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->fn_start; fi < ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->fn_end; fi++)             {
                 struct symbols_FnRegistry * w11_fns_171 = ct_symbols_Symbols_fns(_self->sym);
                 if (((fi < 0) || (fi >= w11_fns_171->nfunc)))                 {
                     continue;
@@ -2783,7 +2784,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
             if (((bu < 0) || (bu >= _self->program->unit_table.nunits)))             {
                 continue;
             }
-            for (bn = (*ct_ast_Arena_node(_self->arena, _self->program->unit_table.units[bu].prog)).a; bn >= 0; bn = (*ct_ast_Arena_node(_self->arena, bn)).next)             {
+            for (bn = (*ct_ast_Arena_node(_self->arena, ct_Vec_program__Unit_at(_self->program->unit_table.units, bu)->prog)).a; bn >= 0; bn = (*ct_ast_Arena_node(_self->arena, bn)).next)             {
                 if (bn == n)                 {
                     skip = 1;
                     break;
@@ -2824,7 +2825,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
             if (((bu < 0) || (bu >= _self->program->unit_table.nunits)))             {
                 continue;
             }
-            for (bn = (*ct_ast_Arena_node(_self->arena, _self->program->unit_table.units[bu].prog)).a; bn >= 0; bn = (*ct_ast_Arena_node(_self->arena, bn)).next)             {
+            for (bn = (*ct_ast_Arena_node(_self->arena, ct_Vec_program__Unit_at(_self->program->unit_table.units, bu)->prog)).a; bn >= 0; bn = (*ct_ast_Arena_node(_self->arena, bn)).next)             {
                 if (bn == n)                 {
                     skip = 1;
                     break;
@@ -2922,11 +2923,12 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
     while (changed)     {
         changed = 0;
         for (d = 0; d < _self->program->unit_table.nunits; d++)         {
+            struct program_Unit * drow = ct_Vec_program__Unit_at(_self->program->unit_table.units, d);
             if (ct_Vec_int_get(&reach, d) == 0)             {
                 continue;
             }
-            for (k = 0; k < _self->program->unit_table.units[d].ndep; k++)             {
-                int dep = ct_Vec_int_get(&_self->program->unit_table.units[d].depu, k);
+            for (k = 0; k < drow->ndep; k++)             {
+                int dep = ct_Vec_int_get(&drow->depu, k);
                 if ((((dep >= 0) && (dep < _self->program->unit_table.nunits)) && (ct_Vec_int_get(&reach, dep) == 0)))                 {
                     ct_Vec_int_set(&reach, dep, 1);
                     changed = 1;
@@ -2937,10 +2939,10 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
     io_mask = _self->__emit_entrylayerops_vptr->ee_io_header_mask(_self, unit);
     for (d = 0; d < _self->program->unit_table.nunits; d++)     {
         int bmap_used = 0;
-        if (((!_self->program->unit_table.units[d].is_map) || (_self->program->unit_table.units[d].prog < 0)))         {
+        if (((!ct_Vec_program__Unit_at(_self->program->unit_table.units, d)->is_map) || (ct_Vec_program__Unit_at(_self->program->unit_table.units, d)->prog < 0)))         {
             continue;
         }
-        if (_self->program->unit_table.units[unit].builtin_map_used)         {
+        if (ct_Vec_program__Unit_at(_self->program->unit_table.units, unit)->builtin_map_used)         {
             for (k = 0; k < _self->__emit_entrylayerops_vptr->ee_layer_count(_self); k++)             {
                 if (_self->__emit_entrylayerops_vptr->ee_layer_unit(_self, k) == d)                 {
                     bmap_used = 1;
@@ -2953,8 +2955,8 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
         if (_self->__emit_entrylayerops_vptr->ee_unit_shadow_skip(_self, d))         {
             continue;
         }
-        if (_self->program->unit_table.units[d].has_shim)         {
-            const char * shim = ct_source_ct_scratch_fmt("#include \"%s.shim.h\"", _self->program->unit_table.units[d].base);
+        if (ct_Vec_program__Unit_at(_self->program->unit_table.units, d)->has_shim)         {
+            const char * shim = ct_source_ct_scratch_fmt("#include \"%s.shim.h\"", ct_Vec_program__Unit_at(_self->program->unit_table.units, d)->base);
             dup = 0;
             for (i = 0; i < ct_Vec_char_p_len(&seen); i++)             {
                 if (strcmp(ct_Vec_char_p_get(&seen, i), shim) == 0)                 {
@@ -2984,7 +2986,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                 }
             }
         }
-        for (n = (*ct_ast_Arena_node(_self->arena, _self->program->unit_table.units[d].prog)).a; n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)         {
+        for (n = (*ct_ast_Arena_node(_self->arena, ct_Vec_program__Unit_at(_self->program->unit_table.units, d)->prog)).a; n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)         {
             const char * t;
             if ((*ct_ast_Arena_node(_self->arena, n)).kind != N_PP)             {
                 continue;
@@ -3044,7 +3046,7 @@ const struct emit_EntryPlanOps_vtbl ct_emit_EntryWriter_emit_EntryPlanOps_vtable
     .ct_spell_plan_add_mappro = ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro
 };
 
-/* selfhost/ct-ast/emit/EntryWriter.h.ct:2312 */
+/* selfhost/ct-ast/emit/EntryWriter.h.ct:2313 */
 static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *self, int unit, int is_header) {
     struct emit_EntryWriter *_self = self;
     int i;
@@ -3074,7 +3076,7 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
             continue;
         }
         tmpl = ins[i].tmpl_row;
-        via_hdr = ((tps[tmpl].is_pub && (tps[tmpl].owner >= 0)) && _self->program->unit_table.units[tps[tmpl].owner].is_hdr);
+        via_hdr = (((tps[tmpl].is_pub && (tps[tmpl].owner >= 0)) && (tps[tmpl].owner < _self->program->unit_table.nunits)) && ct_Vec_program__Unit_at(_self->program->unit_table.units, tps[tmpl].owner)->is_hdr);
         foreign = _self->__emit_entrylayerops_vptr->ct_inst_elem_foreign(_self, i);
         if (is_header)         {
             if (_self->__emit_entrylayerops_vptr->ct_inst_dead_layer(_self, i))             {
@@ -3127,7 +3129,7 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
                         }
                     }
                     else                     {
-                        via_hdr = ((tps[tmpl].is_pub && (tps[tmpl].owner >= 0)) && _self->program->unit_table.units[tps[tmpl].owner].is_hdr);
+                        via_hdr = ((tps[tmpl].is_pub && (tps[tmpl].owner >= 0)) && ct_Vec_program__Unit_at(_self->program->unit_table.units, tps[tmpl].owner)->is_hdr);
                         if (((!via_hdr) || (tps[tmpl].owner != unit)))                         {
                             continue;
                         }
