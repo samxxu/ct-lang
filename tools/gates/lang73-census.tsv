@@ -2,7 +2,7 @@ path	class	segment	trait_impls	own_types	lines	impl_detail
 cli/Driver.h.ct	mixed	1	1	2	1606	DriverOps for Driver
 diag/Diag.h.ct	pure-type	1	0	6	1246	
 build/AmalgamWriter.h.ct	mixed	2	9	26	3053	AmalgamBufOps for Amal_buf;AmalgamListOps for Amal_list;AmalgamWriterOps for AmalgamWriter;AmalgamWriterMergeOps for AmalgamWriter;AmalgamWriterSingleOps for AmalgamWriter;TrNamesOps for Tr_names;AmalgamTrimOps for AmalgamTrim;AmalgamTrimVtableOps for AmalgamTrim;AmalgamTrimFileOps for AmalgamTrim
-build/Module.h.ct	mixed	2	10	22	4807	ModuleOps for Module;ModulePathOps for ModulePaths;ModuleScanOps for ModuleScan;ModuleLayoutOps for ModuleLayout;ModuleUnitsOps for ModuleUnits;ModuleCcOps for ModuleCc;ModuleOptionsOps for ModuleOptions;ModuleBuildOps for ModuleBuild;ModuleLoadOps for ModuleLoad;ModuleFinishOps for ModuleFinish
+build/Module.h.ct	mixed	2	10	22	4808	ModuleOps for Module;ModulePathOps for ModulePaths;ModuleScanOps for ModuleScan;ModuleLayoutOps for ModuleLayout;ModuleUnitsOps for ModuleUnits;ModuleCcOps for ModuleCc;ModuleOptionsOps for ModuleOptions;ModuleBuildOps for ModuleBuild;ModuleLoadOps for ModuleLoad;ModuleFinishOps for ModuleFinish
 lir/Lower.h.ct	pure-type	2	0	5	1074	
 pkg/Pkg.h.ct	pure-type	2	0	11	1382	
 pkg/PkgText.h.ct	pure-type	2	0	20	414	
@@ -15,7 +15,7 @@ emit/EmitWriters.h.ct	mixed	3	20	52	9056	EmitHoistOps for EmitHoist;EmitCondOps 
 emit/Emitter.h.ct	mixed	3	1	3	1849	EmitOps for Emitter
 emit/EntryWriter.h.ct	mixed	3	6	3	2466	EntryWriterOps for EntryWriter;EntryLayerOps for EntryWriter;EntryShellOps for EntryWriter;EntrySurfaceOps for EntryWriter;EntryPlanOps for EntryWriter;EntryGlueOps for EntryWriter
 grammar/Expr.h.ct	mixed	3	18	13	8009	ExprTemplateOps for ExprTemplate;ExprConvertOps for ExprConvert;ExprConvertArgOps for ExprConvert;ExprScanOps for ExprScan;ExprAtomOps for ExprAtom;ExprAtomNameOps for ExprAtom;ExprAtomPathOps for ExprAtom;ExprAtomQualOps for ExprAtom;ExprPostfixOps for ExprPostfix;ExprCallOps for ExprPostfix;ExprMemberOps for ExprPostfix;ExprPostfixTailOps for ExprPostfix;ExprChainOps for ExprChain;ExprTemplateExpandOps for Expr;ExprParseOps for Expr;ExprIntoOps for Expr;ExprPostfixParseOps for Expr;ExprQualArgsOps for Expr
-grammar/MapBuild.h.ct	mixed	3	2	2	1208	MapBuildOps for MapBuild;MapBuildParseOps for MapBuild
+grammar/MapBuild.h.ct	mixed	3	2	2	1201	MapBuildOps for MapBuild;MapBuildParseOps for MapBuild
 grammar/ParseSupport.h.ct	mixed	3	1	16	2452	SupportOps for ParseSupport
 grammar/Parser.h.ct	mixed	3	18	20	7224	ParseTopOps for ParseDecl;ParseTopOwnOps for ParseDecl;ParseDeclAheadOps for ParseDecl;ParseDeclOps for ParseDecl;ParseDeclDropOps for ParseDecl;ParseTraitOps for ParseTrait;ParseGenericOps for ParseGeneric;ParseEnumOps for ParseEnum;ParseImplOps for ParseImpl;ParseFuncOps for ParseImpl;ParseBodyOps for ParseBody;ParseFieldOps for ParseBody;ParseOps for Parser;ParseParamsOps for Parser;ParseRecordDeclOps for Parser;ParseTypedefOps for Parser;ParseImplDeclOps for Parser;ParseImplInstOps for Parser
 grammar/Stmt.h.ct	mixed	3	10	11	4422	StmtAggOps for StmtAgg;StmtOwnOps for StmtOwn;StmtBraceOps for StmtBrace;StmtAssignOps for StmtAssign;StmtAssignBodyOps for StmtAssign;StmtSpecialOps for StmtSpecial;StmtSpecialAttrOps for StmtSpecial;StmtOps for Stmt;StmtFormOps for Stmt;StmtDeclNodeOps for Stmt

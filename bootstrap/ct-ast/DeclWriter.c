@@ -133,6 +133,7 @@ struct program_Call;
 struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
+struct Vec_program__MapBind;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -1592,7 +1593,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_m
         for (j = 0; j < (*_self->ctx->host->maps.maps)[i].nb; j++)         {
             struct program_MapBind * b;
             struct symbols_MethodSig * sig;
-            b = (&(*_self->ctx->host->maps.maps)[i].b[j]);
+            b = ct_Vec_program__MapBind_at(&(*_self->ctx->host->maps.maps)[i].b, j);
             sig = (&ct_symbols_Symbols_adt(_self->ctx->host->env.sym)->traits[b->ti].m[b->mi]);
             if (b->direct)             {
                 continue;
@@ -1638,13 +1639,13 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclSurfaceOps_emit_m
                 if (j > 0)                 {
                     fputs(",\n", _self->ctx->host->env.out);
                 }
-                fprintf(_self->ctx->host->env.out, "    .%s = ", (*_self->ctx->host->maps.maps)[i].b[j].method);
-                if ((*_self->ctx->host->maps.maps)[i].b[j].direct)                 {
-                    const char * rc = (*_self->ctx->host->maps.maps)[i].b[j].call;
+                fprintf(_self->ctx->host->env.out, "    .%s = ", ct_Vec_program__MapBind_at(&(*_self->ctx->host->maps.maps)[i].b, j)->method);
+                if (ct_Vec_program__MapBind_at(&(*_self->ctx->host->maps.maps)[i].b, j)->direct)                 {
+                    const char * rc = ct_Vec_program__MapBind_at(&(*_self->ctx->host->maps.maps)[i].b, j)->call;
                     ct_emit_Emitter_emit_raw_c_text(_self->ctx->host, (rc ? rc : ""), (int)(strlen((rc ? rc : ""))));
                 }
                 else                 {
-                    fputs((*_self->ctx->host->maps.maps)[i].b[j].wrapper, _self->ctx->host->env.out);
+                    fputs(ct_Vec_program__MapBind_at(&(*_self->ctx->host->maps.maps)[i].b, j)->wrapper, _self->ctx->host->env.out);
                 }
             }
             fputs("\n};\n\n", _self->ctx->host->env.out);

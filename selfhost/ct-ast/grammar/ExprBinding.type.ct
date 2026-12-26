@@ -212,13 +212,13 @@ pub int bind_conv_maps_text( const char *stype, const char *method, const char *
         if (!hk) return -1;
         if (strcmp(hk, sk) != 0) continue;
         for (j = 0; j < (*self->tables.maps)[i].nb; j++) {
-            int ti = (*self->tables.maps)[i].b[j].ti;
-            int mi = (*self->tables.maps)[i].b[j].mi;
-            if (strcmp((*self->tables.maps)[i].b[j].method, method) != 0) continue;
+            int ti = (*self->tables.maps)[i].b.at(j)->ti;
+            int mi = (*self->tables.maps)[i].b.at(j)->mi;
+            if (strcmp((*self->tables.maps)[i].b.at(j)->method, method) != 0) continue;
             /* D-036 D4.6: a conversion site has no qualified spelling, so it
                skips only the binding the built-in layer shadows. */
-            if ((*self->tables.maps)[i].b[j].shadowed) continue;
-            if ((*self->tables.maps)[i].b[j].nparams - (*self->tables.maps)[i].b[j].recv != 0) continue;
+            if ((*self->tables.maps)[i].b.at(j)->shadowed) continue;
+            if ((*self->tables.maps)[i].b.at(j)->nparams - (*self->tables.maps)[i].b.at(j)->recv != 0) continue;
             if (ti < 0 || mi < 0 || mi >= self->wire.sym->adt()->traits[ti].nm) continue;
             if (!hit) hit = self->wire.sym->adt()->traits[ti].m[mi].ret;
             seen++;

@@ -121,6 +121,7 @@ struct program_Call;
 struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
+struct Vec_program__MapBind;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -1560,11 +1561,11 @@ int ct_semantics_TypeInferNode_tc_expr_mcall(struct semantics_TypeCheck * h, int
                 continue;
             }
             for (j = 0; j < (*h->maps)[i].nb; j++)             {
-                if (strcmp((*h->maps)[i].b[j].method, (*ct_ast_Arena_node(h->arena, n)).text2) == 0)                 {
-                    if (((!(*ct_ast_Arena_node(h->arena, n)).text3[0]) && (*h->maps)[i].b[j].shadowed))                     {
+                if (strcmp(ct_Vec_program__MapBind_at(&(*h->maps)[i].b, j)->method, (*ct_ast_Arena_node(h->arena, n)).text2) == 0)                 {
+                    if (((!(*ct_ast_Arena_node(h->arena, n)).text3[0]) && ct_Vec_program__MapBind_at(&(*h->maps)[i].b, j)->shadowed))                     {
                         break;
                     }
-                    if (ct_source_TextNs_copy_into(out, cap, ct_symbols_Symbols_adt(h->sym)->traits[(*h->maps)[i].b[j].ti].m[(*h->maps)[i].b[j].mi].ret) >= cap)                     {
+                    if (ct_source_TextNs_copy_into(out, cap, ct_symbols_Symbols_adt(h->sym)->traits[ct_Vec_program__MapBind_at(&(*h->maps)[i].b, j)->ti].m[ct_Vec_program__MapBind_at(&(*h->maps)[i].b, j)->mi].ret) >= cap)                     {
                         return (-1);
                     }
                     return 0;

@@ -218,13 +218,13 @@ impl EntryMap {
 }
 /* D-036 D4.6: 1 when the map row still carries an unshadowed binding. */
 impl EntryMap {
-    pub static int map_row_live(const struct MapTable *m)
+    pub static int map_row_live(struct MapTable *m)
     {
     int b;
 
     if (!m->shadowed) return 1;
     for (b = 0; b < m->nb; b++)
-        if (!m->b[b].shadowed) return 1;
+        if (!m->b.at(b)->shadowed) return 1;
     return 0;
 }
 }
@@ -1959,7 +1959,7 @@ impl EntryPlanOps for EntryWriter {
                package-only methods stay visible). */
             if (maps[i].shadowed) {
                 for (j = 0; j < maps[i].nb; j++)
-                    if (!maps[i].b[j].shadowed) live = 1;
+                    if (!maps[i].b.at(j)->shadowed) live = 1;
                 if (!live) continue;
             }
             /* D-036 D3.3: an unactivated built-in mapping is not part of the
@@ -1991,17 +1991,17 @@ impl EntryPlanOps for EntryWriter {
             for (j = 0; j < maps[i].nb; j++) {
                 const char *sym;
                 /* a shadowed binding is not on the authoritative surface */
-                if (maps[i].b[j].shadowed) continue;
+                if (maps[i].b.at(j)->shadowed) continue;
                 if (maps[i].is_static) {
-                    sym = EmitMapTextNs::recipe_callee_text(maps[i].b[j].call);
+                    sym = EmitMapTextNs::recipe_callee_text(maps[i].b.at(j)->call);
                     if (!sym) return 1;
                 } else {
-                    sym = maps[i].b[j].direct ? maps[i].b[j].call
-                                              : maps[i].b[j].wrapper;
+                    sym = maps[i].b.at(j)->direct ? maps[i].b.at(j)->call
+                                              : maps[i].b.at(j)->wrapper;
                 }
                 if (EntryMap::map_plan_add(LMP_MAP_BIND, u, parent, 0, 0,
-                                    maps[i].b[j].direct,
-                                    maps[i].b[j].method, sym, 0, 0, 0) != 0)
+                                    maps[i].b.at(j)->direct,
+                                    maps[i].b.at(j)->method, sym, 0, 0, 0) != 0)
                     return 1;
             }
         }

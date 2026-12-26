@@ -394,15 +394,15 @@ impl TypeInferNode {
                     if (!tk) return -1;
                     if (strcmp(tk, rk) != 0) continue;
                     for (j = 0; j < (*h->maps)[i].nb; j++)
-                        if (strcmp((*h->maps)[i].b[j].method, (*h->arena->node(n)).text2) == 0) {
+                        if (strcmp((*h->maps)[i].b.at(j)->method, (*h->arena->node(n)).text2) == 0) {
                             /* D-036 D4.6: an unqualified call takes its return
                                type from the authoritative binding, never from
                                one the built-in layer shadows; a qualified call
                                names its trait in `text3` and still reads it
                                (D4.4). */
                             if (!(*h->arena->node(n)).text3[0]
-                                && (*h->maps)[i].b[j].shadowed) break;
-                            if (source::TextNs::copy_into(out, cap, h->sym->adt()->traits[(*h->maps)[i].b[j].ti] .m[(*h->maps)[i].b[j].mi].ret) >= cap) return -1;
+                                && (*h->maps)[i].b.at(j)->shadowed) break;
+                            if (source::TextNs::copy_into(out, cap, h->sym->adt()->traits[(*h->maps)[i].b.at(j)->ti] .m[(*h->maps)[i].b.at(j)->mi].ret) >= cap) return -1;
                             return 0;
                         }
                 }

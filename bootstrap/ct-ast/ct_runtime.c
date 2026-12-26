@@ -86,6 +86,7 @@ struct program_Call;
 struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
+struct Vec_program__MapBind;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -678,7 +679,15 @@ void ct_Vec_char_p_clear(void *self) {
     }
     _self->h->len = 0;
 }
-
+struct Vec_char_p ct_Vec_char_p_retain(void *self) {
+    struct Vec_char_p *_self = self;
+    struct Vec_char_p r;
+    r.h = _self->h;
+    if (r.h != 0)     {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
 int ct_Vec_char_p_release(void *self) {
     struct Vec_char_p *_self = self;
     int left;
@@ -980,7 +989,15 @@ void ct_Vec_int_clear(void *self) {
     }
     _self->h->len = 0;
 }
-
+struct Vec_int ct_Vec_int_retain(void *self) {
+    struct Vec_int *_self = self;
+    struct Vec_int r;
+    r.h = _self->h;
+    if (r.h != 0)     {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
 int ct_Vec_int_release(void *self) {
     struct Vec_int *_self = self;
     int left;

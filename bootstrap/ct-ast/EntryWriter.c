@@ -179,6 +179,7 @@ struct program_Call;
 struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
+struct Vec_program__MapBind;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -660,7 +661,7 @@ int ct_emit_EntryMap_elem_foreign(const char * type, int tmpl);
 int ct_emit_EntryText_iface_type_text(const char * type, const char * * tout);
 int ct_emit_EntryText_type_has_array_init(const char * type);
 const char * ct_emit_EntryMap_io_header_for(const char * name);
-int ct_emit_EntryMap_map_row_live(const struct program_MapTable * m);
+int ct_emit_EntryMap_map_row_live(struct program_MapTable * m);
 int ct_emit_EntryMap_shell_inc(int unit, int pos, const char * line);
 const char * ct_emit_EntryText_layout_base(const char * ctype);
 const char * ct_emit_EntryText_norm_type_text(struct symbols_Symbols * sym, const char * type);
@@ -2612,7 +2613,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
         }
         if (maps[i].shadowed)         {
             for (j = 0; j < maps[i].nb; j++)             {
-                if ((!maps[i].b[j].shadowed))                 {
+                if ((!ct_Vec_program__MapBind_at(&maps[i].b, j)->shadowed))                 {
                     live = 1;
                 }
             }
@@ -2652,19 +2653,19 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_map_plan_build(void *self, i
         }
         for (j = 0; j < maps[i].nb; j++)         {
             const char * sym;
-            if (maps[i].b[j].shadowed)             {
+            if (ct_Vec_program__MapBind_at(&maps[i].b, j)->shadowed)             {
                 continue;
             }
             if (maps[i].is_static)             {
-                sym = ct_emit_EmitMapTextNs_recipe_callee_text(maps[i].b[j].call);
+                sym = ct_emit_EmitMapTextNs_recipe_callee_text(ct_Vec_program__MapBind_at(&maps[i].b, j)->call);
                 if ((!sym))                 {
                     return 1;
                 }
             }
             else             {
-                sym = (maps[i].b[j].direct ? maps[i].b[j].call : maps[i].b[j].wrapper);
+                sym = (ct_Vec_program__MapBind_at(&maps[i].b, j)->direct ? ct_Vec_program__MapBind_at(&maps[i].b, j)->call : ct_Vec_program__MapBind_at(&maps[i].b, j)->wrapper);
             }
-            if (ct_emit_EntryMap_map_plan_add(LMP_MAP_BIND, u, parent, 0, 0, maps[i].b[j].direct, maps[i].b[j].method, sym, 0, 0, 0) != 0)             {
+            if (ct_emit_EntryMap_map_plan_add(LMP_MAP_BIND, u, parent, 0, 0, ct_Vec_program__MapBind_at(&maps[i].b, j)->direct, ct_Vec_program__MapBind_at(&maps[i].b, j)->method, sym, 0, 0, 0) != 0)             {
                 return 1;
             }
         }
@@ -3307,13 +3308,13 @@ const char * ct_emit_EntryMap_io_header_for(const char * name) {
 }
 
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:221 */
-int ct_emit_EntryMap_map_row_live(const struct program_MapTable * m) {
+int ct_emit_EntryMap_map_row_live(struct program_MapTable * m) {
     int b;
     if ((!m->shadowed))     {
         return 1;
     }
     for (b = 0; b < m->nb; b++)     {
-        if ((!m->b[b].shadowed))         {
+        if ((!ct_Vec_program__MapBind_at(&m->b, b)->shadowed))         {
             return 1;
         }
     }

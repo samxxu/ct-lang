@@ -115,6 +115,7 @@ struct program_Call;
 struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
+struct Vec_program__MapBind;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -591,7 +592,7 @@ struct build_ModulePathOps_vtbl {
     int (*pkgroot_for)(void *, const char * *, int, const char *, char * *);
     int (*src_validate)(void *, const char *, int, const char *);
     int (*ct_shim_ambiguity)(void *, const struct program_Unit *, int);
-    int (*ct_map_row_live)(void *, const struct program_MapTable *);
+    int (*ct_map_row_live)(void *, struct program_MapTable *);
     int (*ct_unit_shadow_skip)(void *, int);
     int (*c_boundary_for)(void *, const char *);
     int (*leaks_for)(void *, const char *);

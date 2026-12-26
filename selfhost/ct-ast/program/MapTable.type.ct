@@ -6,10 +6,10 @@
  * wrappers and the JSON map. Keeping them beside Unit means each consumer names
  * them through the module namespace instead of through the driver object.
  *
- * S1a-0 C1 / SH-195 D2: the per-map binding block is a heap block and each
- * binding's parameter arrays are `Vec` rows; the map's `MAX_*` values are
- * only starting sizes for the still-raw blocks, so this header carries no
- * fixed-length rows: a `pub struct` lands in a header with no macros.
+ * S1a-0 C1 / SH-195 D2: the per-map binding block and each binding's
+ * parameter arrays are `Vec` rows; the map's `MAX_*` values are only starting
+ * sizes for the still-raw blocks, so this header carries no fixed-length rows:
+ * a `pub struct` lands in a header with no macros.
  */
 namespace program;
 /* One `callee(...)` in a function body, for the map's call graph. */
@@ -59,8 +59,7 @@ pub struct MapTable {
        it has no trait, no wrapper and no vtable. `bind_dst` is the target type. */
     int  is_binding;
     const char *bind_dst;
-    struct MapBind *b;              /* the binding block (initial MAX_METHODS rows) */
-    int  bcap;                      /* rows allocated for b */
+    Vec<MapBind> b;                 /* the binding block */
     int  nb;
     int  line;
     int  unit;                      /* the unit that declared this map */

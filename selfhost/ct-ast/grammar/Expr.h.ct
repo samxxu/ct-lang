@@ -2400,7 +2400,7 @@ impl ExprScanOps for ExprScan {
             if (!tk) continue;
             if (strcmp(tk, "char*") != 0) continue;
             for (bj = 0; bj < hm[mi].nb; bj++)
-                if (strcmp(hm[mi].b[bj].method, method) == 0) return 1;
+                if (strcmp(hm[mi].b.at(bj)->method, method) == 0) return 1;
         }
         return 0;
     }
@@ -2993,7 +2993,7 @@ impl ExprAtomNameOps for ExprAtom {
             if (strcmp(row->trait, trait_c) != 0) continue;
             has_host = 1;
             for (bi = 0; bi < row->nb; bi++) {
-                if (strcmp(row->b[bi].method, method) != 0) continue;
+                if (strcmp(row->b.at(bi)->method, method) != 0) continue;
                 if (hits == 0) qv = row->inst;
                 hits++;
                 break;
@@ -3257,7 +3257,7 @@ impl ExprAtomNameOps for ExprAtom {
                 hk3 = symbols::TypeInstNs::type_key_low(hm3->host_type);
                 if (!hk3 || strcmp(hk3, rk3) != 0) continue;
                 for (bi = 0; bi < hm3->nb; bi++)
-                    if (strcmp(hm3->b[bi].method, qc) == 0) {
+                    if (strcmp(hm3->b.at(bi)->method, qc) == 0) {
                         if (hm3->is_builtin)
                             h_expr->wire.sup->ps_set_builtin_map_used( 1);
                         if (hm3->shadowed) hm3->used = 1;
@@ -5558,7 +5558,7 @@ impl ExprMemberOps for ExprPostfix {
                     if (!tk) return h_expr->wire.sup->ps_fail( "out of memory");
                     if (strcmp(tk, rk) != 0) continue;
                     for (bi2 = 0; bi2 < hm[mi2].nb; bi2++)
-                        if (strcmp(hm[mi2].b[bi2].method,
+                        if (strcmp(hm[mi2].b.at(bi2)->method,
                                    fname) == 0) {
                             hb = 1;
                             break;
@@ -5575,27 +5575,27 @@ impl ExprMemberOps for ExprPostfix {
                     if (hb && !hm[mi2].is_builtin) continue;
                     for (bi2 = 0; bi2 < hm[mi2].nb; bi2++) {
                         int want2, tail2, tt, tm, arity_ok;
-                        if (strcmp(hm[mi2].b[bi2].method,
+                        if (strcmp(hm[mi2].b.at(bi2)->method,
                                    fname) != 0) continue;
                         /* D-036 D4.6: an unqualified call
                            skips only the binding the
                            built-in layer shadows; a
                            package-only method on the same
                            row stays selectable (D4.5). */
-                        if (hm[mi2].b[bi2].shadowed) continue;
+                        if (hm[mi2].b.at(bi2)->shadowed) continue;
                         if (hm[mi2].is_builtin)
                             h_expr->wire.sup->ps_set_builtin_map_used( 1);
                         /* a type-host binding names the
                            receiver first */
-                        want2 = hm[mi2].b[bi2].nparams
-                                - hm[mi2].b[bi2].recv;
+                        want2 = hm[mi2].b.at(bi2)->nparams
+                                - hm[mi2].b.at(bi2)->recv;
                         /* a recipe that forwards a tail
                            (`printf(fmt, ...)`) makes the
                            count a lower bound; the map
                            builder only accepts `...` when
                            the binding declares it, so the
                            recipe text is the marker */
-                        tail2 = strstr(hm[mi2].b[bi2].call,
+                        tail2 = strstr(hm[mi2].b.at(bi2)->call,
                                        "...") != 0;
                         if (!seen) want = want2;
                         seen = 1;
@@ -7559,7 +7559,7 @@ impl ExprQualArgsOps for Expr {
                                        self->wire.sym->adt()->traits[st].name) != 0) continue;
                             if (strcmp((*self->tables.maps)[mp2].inst, cand) != 0) continue;
                             for (bi2 = 0; bi2 < (*self->tables.maps)[mp2].nb; bi2++)
-                                if (strcmp((*self->tables.maps)[mp2].b[bi2].method,
+                                if (strcmp((*self->tables.maps)[mp2].b.at(bi2)->method,
                                            seg->get(nseg - 1)) == 0) nsh = 1;
                             if (nsh) break;
                         }
@@ -7614,7 +7614,7 @@ impl ExprQualArgsOps for Expr {
                         continue;
                     if (strcmp((*self->tables.maps)[mp].inst, cand) != 0) continue;
                     for (bi = 0; bi < (*self->tables.maps)[mp].nb; bi++) {
-                        if (strcmp((*self->tables.maps)[mp].b[bi].method, seg->get(nseg - 1)) != 0) continue;
+                        if (strcmp((*self->tables.maps)[mp].b.at(bi)->method, seg->get(nseg - 1)) != 0) continue;
                         if (hits < 2) only[hits] = (*self->tables.maps)[mp].trait;
                         hits++;
                     }

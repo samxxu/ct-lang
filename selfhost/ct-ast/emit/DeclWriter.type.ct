@@ -922,7 +922,7 @@ impl DeclSurfaceOps for DeclWriter {
                 for (j = 0; j < (*self->ctx->host->maps.maps)[i].nb; j++) {
                     struct MapBind *b;
                     struct MethodSig *sig;
-                    b = &(*self->ctx->host->maps.maps)[i].b[j];
+                    b = (*self->ctx->host->maps.maps)[i].b.at(j);
                     sig = &self->ctx->host->env.sym->adt()->traits[b->ti].m[b->mi];
                     /* a direct binding fills the slot with the C function itself */
                     if (b->direct) continue;
@@ -961,13 +961,13 @@ impl DeclSurfaceOps for DeclWriter {
                                 (*self->ctx->host->maps.maps)[i].trait, (*self->ctx->host->maps.maps)[i].vtable);
                     for (j = 0; j < (*self->ctx->host->maps.maps)[i].nb; j++) {
                         if (j > 0) fputs(",\n", self->ctx->host->env.out);
-                        fprintf(self->ctx->host->env.out, "    .%s = ", (*self->ctx->host->maps.maps)[i].b[j].method);
-                        if ((*self->ctx->host->maps.maps)[i].b[j].direct) {
-                            const char *rc = (*self->ctx->host->maps.maps)[i].b[j].call;
+                        fprintf(self->ctx->host->env.out, "    .%s = ", (*self->ctx->host->maps.maps)[i].b.at(j)->method);
+                        if ((*self->ctx->host->maps.maps)[i].b.at(j)->direct) {
+                            const char *rc = (*self->ctx->host->maps.maps)[i].b.at(j)->call;
                             self->ctx->host->emit_raw_c_text( rc ? rc : "",
                                             (int)strlen(rc ? rc : ""));
                         } else {
-                            fputs((*self->ctx->host->maps.maps)[i].b[j].wrapper, self->ctx->host->env.out);
+                            fputs((*self->ctx->host->maps.maps)[i].b.at(j)->wrapper, self->ctx->host->env.out);
                         }
                     }
                     fputs("\n};\n\n", self->ctx->host->env.out);

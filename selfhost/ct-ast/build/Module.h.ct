@@ -199,7 +199,7 @@ pub trait ModulePathOps {
     int pkgroot_for(const char **incdirs, int ninc, const char *path, char **out);
     int src_validate(const char *b, int n, const char *path);
     int ct_shim_ambiguity(const struct Unit *units, int n);
-    int ct_map_row_live(const struct MapTable *m);
+    int ct_map_row_live(struct MapTable *m);
     int ct_unit_shadow_skip(int u);
     int c_boundary_for(const char *path);
     int leaks_for(const char *path);
@@ -1643,13 +1643,13 @@ impl ModulePathOps for ModulePaths {
         (void)m;
         return 0;
     }
-    int ct_map_row_live(const struct MapTable *m)
+    int ct_map_row_live(struct MapTable *m)
     {
         int b;
 
         if (!m->shadowed) return 1;
         for (b = 0; b < m->nb; b++)
-            if (!m->b[b].shadowed) return 1;
+            if (!m->b.at(b)->shadowed) return 1;
         return 0;
     }
     int ct_unit_shadow_skip(int u)
@@ -2731,9 +2731,10 @@ impl ModuleUnitsOps for ModuleUnits {
                     if (!bk || strcmp(bk, pk) != 0) continue;
                     for (bi = 0; bi < pm->nb; bi++)
                         for (bj = 0; bj < bm->nb; bj++)
-                            if (strcmp(pm->b[bi].method, bm->b[bj].method) == 0) {
+                            if (strcmp(pm->b.at(bi)->method, bm->b.at(bj)->method) == 0) {
+                                struct MapBind *row = pm->b.at(bi);
                                 pm->shadowed = 1;
-                                pm->b[bi].shadowed = 1;
+                                row->shadowed = 1;
                                 moved = 1;
                             }
                 }

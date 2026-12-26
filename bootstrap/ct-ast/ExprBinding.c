@@ -175,6 +175,7 @@ struct program_Call;
 struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
+struct Vec_program__MapBind;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -807,15 +808,15 @@ int ct_grammar_Expr_bind_conv_maps_text(struct grammar_Expr *self, const char * 
             continue;
         }
         for (j = 0; j < (*_self->tables.maps)[i].nb; j++)         {
-            int ti = (*_self->tables.maps)[i].b[j].ti;
-            int mi = (*_self->tables.maps)[i].b[j].mi;
-            if (strcmp((*_self->tables.maps)[i].b[j].method, method) != 0)             {
+            int ti = ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->ti;
+            int mi = ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->mi;
+            if (strcmp(ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->method, method) != 0)             {
                 continue;
             }
-            if ((*_self->tables.maps)[i].b[j].shadowed)             {
+            if (ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->shadowed)             {
                 continue;
             }
-            if (((*_self->tables.maps)[i].b[j].nparams - (*_self->tables.maps)[i].b[j].recv) != 0)             {
+            if ((ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->nparams - ct_Vec_program__MapBind_at(&(*_self->tables.maps)[i].b, j)->recv) != 0)             {
                 continue;
             }
             if ((((ti < 0) || (mi < 0)) || (mi >= ct_symbols_Symbols_adt(_self->wire.sym)->traits[ti].nm)))             {

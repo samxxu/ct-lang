@@ -87,6 +87,7 @@ struct program_Call;
 struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
+struct Vec_program__MapBind;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -573,6 +574,10 @@ struct program_MapBind {
     int shadowed;
     int line;
 };
+struct Vec_program__MapBind {
+    struct Buf * h;
+};
+
 struct program_MapTable {
     const char * trait;
     const char * inst;
@@ -585,8 +590,7 @@ struct program_MapTable {
     const char * host_type;
     int is_binding;
     const char * bind_dst;
-    struct program_MapBind * b;
-    int bcap;
+    struct Vec_program__MapBind b;
     int nb;
     int line;
     int unit;
@@ -595,5 +599,16 @@ struct program_MapTable {
     int used;
     const char * path;
 };
+struct Vec_program__MapBind ct_Vec_program__MapBind_from(struct program_MapBind * items, int n);
+int ct_Vec_program__MapBind_len(void *self);
+struct program_MapBind ct_Vec_program__MapBind_get(void *self, int i);
+int ct_Vec_program__MapBind_has(void *self, int i);
+struct program_MapBind * ct_Vec_program__MapBind_at(void *self, int i);
+void ct_Vec_program__MapBind_set(void *self, int i, struct program_MapBind v);
+int ct_Vec_program__MapBind_push(void *self, struct program_MapBind v);
+struct program_MapBind ct_Vec_program__MapBind_pop(void *self);
+void ct_Vec_program__MapBind_clear(void *self);
+struct Vec_program__MapBind ct_Vec_program__MapBind_retain(void *self);
+int ct_Vec_program__MapBind_release(void *self);
 
 #endif

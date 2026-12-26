@@ -1287,3 +1287,20 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `check-seed` 两轮逐字节通过。
 - 未关闭 D2：余 **42**（4 簇 8 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片㉑·MapTable `b` → `Vec<MapBind>`（2026-12-26，battle A 第八切片）
+
+- 红证（T-7）：`baseline: 0e96e3d13`，`test/gates/d2_grammar10_realloc.sh`：
+  `FAIL d2_grammar10_realloc: grammar realloc=9 (expected <= 8)`。
+- 改动：`MapTable.b` 的 raw 数组 + `bcap` 改 `Vec<MapBind>`；`ensure_binds`
+  只 push 零填行；MapBuild 的 `MAX_METHODS` 镜像删除（limits_sync 48 caps /
+  108 mirrors）；`EmitWriters`/`DeclWriter`/`EntryWriter`/`Module`/`ExprBinding`/
+  `Expr`/`TypeInfer` 的 `m->b[i]` 改 `m->b.at(i)`。因 Vec 方法不能在 `const`
+  MapTable 上调，`map_row_live`/`ct_map_row_live` 接收者去 const；直接写
+  `pm->b.at(bi)->shadowed` 用局部 `struct MapBind *row` 中转。
+- 绿：`grammar` realloc 9→8，全树 42→41；`libc-ratchet` OK（`realloc=41`；
+  `MapBuild.h.ct` realloc pin 2→1，pin 合计=41）；`d2_grammar10_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 50/50；p88 `emitted_after` 195388→195754；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 276140 行，
+  `check-seed` 两轮逐字节通过；charstr 仍 6862。
+- 未关闭 D2：余 **41**（4 簇 7 + 零散 34）；验收仍为 `realloc` 直调归零。
+

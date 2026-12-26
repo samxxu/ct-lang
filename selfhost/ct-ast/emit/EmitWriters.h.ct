@@ -5172,7 +5172,7 @@ impl EmitCallOps for EmitCall {
         if (strcmp((*ct_host->maps.maps)[mi].trait, (*ct_host->env.arena->node(n)).text) != 0) continue;
         if (strcmp((*ct_host->maps.maps)[mi].inst, (*ct_host->env.arena->node(n)).text3) != 0) continue;
         for (bj = 0; bj < (*ct_host->maps.maps)[mi].nb; bj++)
-            if (strcmp((*ct_host->maps.maps)[mi].b[bj].method, (*ct_host->env.arena->node(n)).text2) == 0) {
+            if (strcmp((*ct_host->maps.maps)[mi].b.at(bj)->method, (*ct_host->env.arena->node(n)).text2) == 0) {
                 found = mi;
                 bind = bj;
                 break;
@@ -5184,7 +5184,7 @@ impl EmitCallOps for EmitCall {
             "no map binds trait '%s' to namespace '%s'",
             (*ct_host->env.arena->node(n)).text, (*ct_host->env.arena->node(n)).text3));
     }
-    return g_slices.recipe->emit_recipe( &(*ct_host->maps.maps)[found], &(*ct_host->maps.maps)[found].b[bind],
+    return g_slices.recipe->emit_recipe( &(*ct_host->maps.maps)[found], (*ct_host->maps.maps)[found].b.at(bind),
                        -1, (*ct_host->env.arena->node(n)).b, n);
     }
     int em_mc_aux12(int n)
@@ -5232,7 +5232,7 @@ impl EmitCallOps for EmitCall {
             "ambiguous map binding for '%s' -> '%s': %s and %s; exactly one imported binding may serve a pair",
             rt, tg, p1, p2));
     }
-    return g_slices.recipe->emit_recipe( &(*ct_host->maps.maps)[cand], &(*ct_host->maps.maps)[cand].b[0],
+    return g_slices.recipe->emit_recipe( &(*ct_host->maps.maps)[cand], (*ct_host->maps.maps)[cand].b.at(0),
                        (*ct_host->env.arena->node(n)).a, -1, n);
     }
     int em_mc_aux6(int n)
@@ -5265,14 +5265,14 @@ impl EmitCallOps for EmitCall {
         if (!tk) return ct_host->fail_from(n, "out of memory");
         if (strcmp(tk, rk) != 0) continue;
         for (bj = 0; bj < (*ct_host->maps.maps)[mi].nb; bj++)
-            if (strcmp((*ct_host->maps.maps)[mi].b[bj].method, (*ct_host->env.arena->node(n)).text2) == 0) {
+            if (strcmp((*ct_host->maps.maps)[mi].b.at(bj)->method, (*ct_host->env.arena->node(n)).text2) == 0) {
                 /* D-036 D4.6: an unqualified call never selects a binding
                    the built-in layer shadows; the qualified spelling
                    (`text3` names the trait) still selects it (D4.4). A
                    package-only method on the same row stays selectable
                    (D4.5). */
                 if (!(*ct_host->env.arena->node(n)).text3[0]
-                    && (*ct_host->maps.maps)[mi].b[bj].shadowed)
+                    && (*ct_host->maps.maps)[mi].b.at(bj)->shadowed)
                     break;
                 if (cand < 0) {
                     cand = mi;
@@ -5337,8 +5337,8 @@ impl EmitCallOps for EmitCall {
     }
     if (cand2 >= 0) {
         const char *q1, *q2, *m1, *m2;
-        int t1 = (*ct_host->maps.maps)[cand].b[bind].ti;
-        int t2 = (*ct_host->maps.maps)[cand2].b[bind2].ti;
+        int t1 = (*ct_host->maps.maps)[cand].b.at(bind)->ti;
+        int t2 = (*ct_host->maps.maps)[cand2].b.at(bind2)->ti;
         q1 = ct_host->env.sym->adt()->traits[t1].name;
         q2 = ct_host->env.sym->adt()->traits[t2].name;
         m1 = source::ct_scratch_fmt("%s::%s", q1, (*ct_host->env.arena->node(n)).text2);
@@ -5351,7 +5351,7 @@ impl EmitCallOps for EmitCall {
             m1, m2, (*ct_host->env.arena->node(n)).text2, rt,
             (*ct_host->maps.maps)[cand].path, (*ct_host->maps.maps)[cand2].path));
     }
-    return g_slices.recipe->emit_recipe( &(*ct_host->maps.maps)[cand], &(*ct_host->maps.maps)[cand].b[bind],
+    return g_slices.recipe->emit_recipe( &(*ct_host->maps.maps)[cand], (*ct_host->maps.maps)[cand].b.at(bind),
                        r, (*ct_host->env.arena->node(n)).b, n);
     }
 }

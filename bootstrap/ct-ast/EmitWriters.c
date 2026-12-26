@@ -216,6 +216,7 @@ struct program_Call;
 struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
+struct Vec_program__MapBind;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -5544,7 +5545,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
             continue;
         }
         for (bj = 0; bj < (*ct_host->maps.maps)[mi].nb; bj++)         {
-            if (strcmp((*ct_host->maps.maps)[mi].b[bj].method, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2) == 0)             {
+            if (strcmp(ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[mi].b, bj)->method, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2) == 0)             {
                 found = mi;
                 bind = bj;
                 break;
@@ -5557,7 +5558,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
     if (found < 0)     {
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("no map binds trait '%s' to namespace '%s'", (*ct_ast_Arena_node(ct_host->env.arena, n)).text, (*ct_ast_Arena_node(ct_host->env.arena, n)).text3));
     }
-    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, (&(*ct_host->maps.maps)[found]), (&(*ct_host->maps.maps)[found].b[bind]), (-1), (*ct_ast_Arena_node(ct_host->env.arena, n)).b, n);
+    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, (&(*ct_host->maps.maps)[found]), ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[found].b, bind), (-1), (*ct_ast_Arena_node(ct_host->env.arena, n)).b, n);
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5190 */
@@ -5620,7 +5621,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
         const char * p2 = ct_emit_EmitWritersNs_path_base_ptr((*ct_host->maps.maps)[cand2].path);
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("ambiguous map binding for '%s' -> '%s': %s and %s; exactly one imported binding may serve a pair", rt, tg, p1, p2));
     }
-    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, (&(*ct_host->maps.maps)[cand]), (&(*ct_host->maps.maps)[cand].b[0]), (*ct_ast_Arena_node(ct_host->env.arena, n)).a, (-1), n);
+    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, (&(*ct_host->maps.maps)[cand]), ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[cand].b, 0), (*ct_ast_Arena_node(ct_host->env.arena, n)).a, (-1), n);
 }
 
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5238 */
@@ -5668,8 +5669,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
             continue;
         }
         for (bj = 0; bj < (*ct_host->maps.maps)[mi].nb; bj++)         {
-            if (strcmp((*ct_host->maps.maps)[mi].b[bj].method, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2) == 0)             {
-                if (((!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0]) && (*ct_host->maps.maps)[mi].b[bj].shadowed))                 {
+            if (strcmp(ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[mi].b, bj)->method, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2) == 0)             {
+                if (((!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0]) && ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[mi].b, bj)->shadowed))                 {
                     break;
                 }
                 if (cand < 0)                 {
@@ -5715,15 +5716,15 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
         const char * q2;
         const char * m1;
         const char * m2;
-        int t1 = (*ct_host->maps.maps)[cand].b[bind].ti;
-        int t2 = (*ct_host->maps.maps)[cand2].b[bind2].ti;
+        int t1 = ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[cand].b, bind)->ti;
+        int t2 = ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[cand2].b, bind2)->ti;
         q1 = ct_symbols_Symbols_adt(ct_host->env.sym)->traits[t1].name;
         q2 = ct_symbols_Symbols_adt(ct_host->env.sym)->traits[t2].name;
         m1 = ct_source_ct_scratch_fmt("%s::%s", q1, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2);
         m2 = ct_source_ct_scratch_fmt("%s::%s", q2, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2);
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("use '%s' or '%s'; ambiguous type-host map for method '%s' on type '%s':"" '%s' and '%s'", m1, m2, (*ct_ast_Arena_node(ct_host->env.arena, n)).text2, rt, (*ct_host->maps.maps)[cand].path, (*ct_host->maps.maps)[cand2].path));
     }
-    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, (&(*ct_host->maps.maps)[cand]), (&(*ct_host->maps.maps)[cand].b[bind]), r, (*ct_ast_Arena_node(ct_host->env.arena, n)).b, n);
+    return emit_g_slices.recipe->__emit_emitrecipeops_vptr->emit_recipe(emit_g_slices.recipe, (&(*ct_host->maps.maps)[cand]), ct_Vec_program__MapBind_at(&(*ct_host->maps.maps)[cand].b, bind), r, (*ct_ast_Arena_node(ct_host->env.arena, n)).b, n);
 }
 
 const struct emit_EmitCallOps_vtbl ct_emit_EmitCall_emit_EmitCallOps_vtable = {

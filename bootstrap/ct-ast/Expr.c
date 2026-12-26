@@ -197,6 +197,7 @@ struct program_Call;
 struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
+struct Vec_program__MapBind;
 struct program_Unit;
 struct source_Span;
 struct source_SpanNs;
@@ -2461,7 +2462,7 @@ static int ct_grammar_ExprScan_grammar_ExprScanOps_r2_charptr_candidate(void *se
             continue;
         }
         for (bj = 0; bj < hm[mi].nb; bj++)         {
-            if (strcmp(hm[mi].b[bj].method, method) == 0)             {
+            if (strcmp(ct_Vec_program__MapBind_at(&hm[mi].b, bj)->method, method) == 0)             {
                 return 1;
             }
         }
@@ -3261,7 +3262,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomNameOps_pp_alias_static_call(void
         }
         has_host = 1;
         for (bi = 0; bi < row->nb; bi++)         {
-            if (strcmp(row->b[bi].method, method) != 0)             {
+            if (strcmp(ct_Vec_program__MapBind_at(&row->b, bi)->method, method) != 0)             {
                 continue;
             }
             if (hits == 0)             {
@@ -3554,7 +3555,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomNameOps_pp_qual_recv(void *self, 
                 continue;
             }
             for (bi = 0; bi < hm3->nb; bi++)             {
-                if (strcmp(hm3->b[bi].method, qc) == 0)                 {
+                if (strcmp(ct_Vec_program__MapBind_at(&hm3->b, bi)->method, qc) == 0)                 {
                     if (hm3->is_builtin)                     {
                         ct_grammar_ParseSupport_ps_set_builtin_map_used(h_expr->wire.sup, 1);
                     }
@@ -5730,7 +5731,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_static(void *sel
                     continue;
                 }
                 for (bi2 = 0; bi2 < hm[mi2].nb; bi2++)                 {
-                    if (strcmp(hm[mi2].b[bi2].method, fname) == 0)                     {
+                    if (strcmp(ct_Vec_program__MapBind_at(&hm[mi2].b, bi2)->method, fname) == 0)                     {
                         hb = 1;
                         break;
                     }
@@ -5762,17 +5763,17 @@ static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_static(void *sel
                     int tt;
                     int tm;
                     int arity_ok;
-                    if (strcmp(hm[mi2].b[bi2].method, fname) != 0)                     {
+                    if (strcmp(ct_Vec_program__MapBind_at(&hm[mi2].b, bi2)->method, fname) != 0)                     {
                         continue;
                     }
-                    if (hm[mi2].b[bi2].shadowed)                     {
+                    if (ct_Vec_program__MapBind_at(&hm[mi2].b, bi2)->shadowed)                     {
                         continue;
                     }
                     if (hm[mi2].is_builtin)                     {
                         ct_grammar_ParseSupport_ps_set_builtin_map_used(h_expr->wire.sup, 1);
                     }
-                    want2 = (hm[mi2].b[bi2].nparams - hm[mi2].b[bi2].recv);
-                    tail2 = (strstr(hm[mi2].b[bi2].call, "...") != 0);
+                    want2 = (ct_Vec_program__MapBind_at(&hm[mi2].b, bi2)->nparams - ct_Vec_program__MapBind_at(&hm[mi2].b, bi2)->recv);
+                    tail2 = (strstr(ct_Vec_program__MapBind_at(&hm[mi2].b, bi2)->call, "...") != 0);
                     if ((!seen))                     {
                         want = want2;
                     }
@@ -7731,7 +7732,7 @@ static int ct_grammar_Expr_grammar_ExprQualArgsOps_parse_qual_path(void *self, c
                             continue;
                         }
                         for (bi2 = 0; bi2 < (*_self->tables.maps)[mp2].nb; bi2++)                         {
-                            if (strcmp((*_self->tables.maps)[mp2].b[bi2].method, ct_Vec_char_p_get(seg, (nseg - 1))) == 0)                             {
+                            if (strcmp(ct_Vec_program__MapBind_at(&(*_self->tables.maps)[mp2].b, bi2)->method, ct_Vec_char_p_get(seg, (nseg - 1))) == 0)                             {
                                 nsh = 1;
                             }
                         }
@@ -7787,7 +7788,7 @@ static int ct_grammar_Expr_grammar_ExprQualArgsOps_parse_qual_path(void *self, c
                     continue;
                 }
                 for (bi = 0; bi < (*_self->tables.maps)[mp].nb; bi++)                 {
-                    if (strcmp((*_self->tables.maps)[mp].b[bi].method, ct_Vec_char_p_get(seg, (nseg - 1))) != 0)                     {
+                    if (strcmp(ct_Vec_program__MapBind_at(&(*_self->tables.maps)[mp].b, bi)->method, ct_Vec_char_p_get(seg, (nseg - 1))) != 0)                     {
                         continue;
                     }
                     if (hits < 2)                     {
