@@ -599,7 +599,7 @@ int ct_pkg_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, int
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgIndex.type.ct:60 */
+/* selfhost/ct-ast/pkg/PkgIndex.type.ct:61 */
 void ct_pkg_IndexModelNs_index_json_str(const char * s) {
     const unsigned char * p = (const unsigned char *)(s);
     putchar('"');
@@ -636,7 +636,7 @@ void ct_pkg_IndexModelNs_index_json_str(const char * s) {
     putchar('"');
 }
 
-/* selfhost/ct-ast/pkg/PkgIndex.type.ct:89 */
+/* selfhost/ct-ast/pkg/PkgIndex.type.ct:90 */
 void ct_pkg_IndexModelNs_index_json_err_list(const char * errs, int nerr) {
     int i;
     for (i = 0; i < nerr; i++)     {
@@ -654,7 +654,7 @@ void ct_pkg_IndexModelNs_index_json_err_list(const char * errs, int nerr) {
     }
 }
 
-/* selfhost/ct-ast/pkg/PkgIndex.type.ct:112 */
+/* selfhost/ct-ast/pkg/PkgIndex.type.ct:113 */
 int ct_pkg_IndexModelNs_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg) {
     if (json)     {
         printf("{\"index\":");
@@ -671,7 +671,7 @@ int ct_pkg_IndexModelNs_index_io_fail(const char * prog, const char * path, int 
     return 2;
 }
 
-/* selfhost/ct-ast/pkg/PkgIndex.type.ct:133 */
+/* selfhost/ct-ast/pkg/PkgIndex.type.ct:134 */
 int ct_pkg_IndexModelNs_index_name_ok(const char * s) {
     const char * p;
     if ((!s[0]))     {
@@ -689,7 +689,7 @@ int ct_pkg_IndexModelNs_index_name_ok(const char * s) {
     return 1;
 }
 
-/* selfhost/ct-ast/pkg/PkgIndex.type.ct:152 */
+/* selfhost/ct-ast/pkg/PkgIndex.type.ct:153 */
 int ct_pkg_IndexModelNs_index_version_ok(const char * s) {
     const char * p;
     int parts;

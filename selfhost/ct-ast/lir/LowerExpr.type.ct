@@ -211,6 +211,7 @@ impl LwExprNs {
     if (need > c->cap) {
         ncap = c->cap > 0 ? c->cap : 128;
         while (ncap < need) ncap *= 2;
+        /* ct-d2: C -- D3/Str LIR expression byte buffer */
         grown = (char *)realloc(c->buf, (size_t)ncap);
         if (!grown) return -1;
         c->buf = grown;

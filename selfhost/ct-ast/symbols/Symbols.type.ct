@@ -92,6 +92,7 @@ impl SymRows {
         while (next < need && next < CAP_LIMIT) next *= 2;
         if (next > CAP_LIMIT) next = CAP_LIMIT;
         if (need > next) return -1;
+        /* ct-d2: B -- M2-M5 Symbols stride row reservoir */
         grown = realloc(*rows, (size_t)next * (size_t)size);
         if (!grown) return -1;
         memset((char *)grown + (size_t)(*cap) * (size_t)size, 0,

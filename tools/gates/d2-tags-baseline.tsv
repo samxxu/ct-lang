@@ -1,0 +1,21 @@
+# SH-195 D2 site-exception pin (battle sh195-d2-tags A'; hybrid libc-ratchet).
+# One row per unit with ct-d2-tagged clean realloc sites: path<TAB>B<TAB>C
+# Invariant: B+C == libc-ratchet realloc pin per unit; the totals are checked.
+# Only shrinks: raising any B/C cell is refused.
+# Regenerate both pins atomically: python3 tools/gates/libc_ratchet_check.py <root> --write-baseline
+selfhost/ct-ast/ast/Arena.type.ct	1	0
+selfhost/ct-ast/build/AmalgamWriter.h.ct	1	0
+selfhost/ct-ast/build/Cache.type.ct	0	1
+selfhost/ct-ast/build/Module.h.ct	1	0
+selfhost/ct-ast/build/ModuleBoundary.type.ct	0	1
+selfhost/ct-ast/grammar/ParseSupport.h.ct	0	1
+selfhost/ct-ast/lir/LModule.type.ct	1	0
+selfhost/ct-ast/lir/LowerExpr.type.ct	0	1
+selfhost/ct-ast/pkg/PkgIndex.type.ct	0	1
+selfhost/ct-ast/pkg/PkgInstall.type.ct	0	1
+selfhost/ct-ast/pkg/PkgText.h.ct	0	1
+selfhost/ct-ast/semantics/TypeInitRewrite.type.ct	0	1
+selfhost/ct-ast/source/Sh.h.ct	0	3
+selfhost/ct-ast/symbols/Symbols.type.ct	1	0
+selfhost/ct-ast/tir/TBuilder.type.ct	1	0
+selfhost/ct-ast/tir/TModule.type.ct	1	0

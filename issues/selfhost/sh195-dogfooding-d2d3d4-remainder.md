@@ -48,6 +48,8 @@
 > 行号锚点为 A 档全清后实测；②③ 随 M2–M5 / 行池战役推进会偏移，**以 `ct-d2` 站点标签为准**（标签在位点，门禁可查）。
 > SH-230 同步：realloc 度量口径 = **元素数组 0 + 挂账 18（豁免 4 / 随行 14）**，只降不升棘轮以 `ct-d2` 标签计数为准。
 
+- **切片㊺ A′ 落地（2026-12-27）**：18 个站点已加 `ct-d2` 标签（机器分类 B7/C11；D-84 账目分组为豁免 4 / 随行 14）；hybrid `libc-ratchet` 与 `tools/gates/d2-tags-baseline.tsv`（B7/C11，合计 18）已落；5 个 `.h.ct` census 行已更新；SH-230 五信号重跑 `63/32/2156/0/0`、未重钉。D-84（USER 批，2026-12-27）已以正式挂账台账吸收 D-83 名单勘误，battle `sh195-d2-tags` 判词要求的 D-109 不再另立；D2 按 A 档 14 已清 + 18 挂账收口，SH-195 仍因 D3/D4 保持 open。
+
 ## 处置（DEV，2026-12-22）
 
 ### D4 切片①·semantics 域（开工授权：D-62「SH-195 提前开工授权」）
@@ -1733,6 +1735,53 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   / `ubuntu-gcc` / `ubuntu-clang-smoke` 三作业全部 success；随后合并并
   push 到 main。本机仍受 `leaks`/developer mode 限制，故保留上述本地
   限制记录，leak/LSan 以 CI 为准。
-- D-83 A 档全清；B/C 挂账、tagged-exception 与 SH-230 度量同步仍待落，
-  D2 当前 18、未关闭。
+- D-83 A 档全清；B/C 站点标签与 hybrid 门禁见下方切片㊺；D-84 已核定 18 处
+  六组台账（豁免 4/随行 14），D2 按 A14 清 + 18 挂账收口，SH-195 整卡仍 open
+  （D3/D4 未完成）。
+
+## D2 切片㊺·B/C 站点标签 + hybrid libc-ratchet（A′，2026-12-27）
+
+- 红证（T-7）：`baseline: fe2d2d487`，`4850b2cc8`；新增
+  `test/gates/sh195_d2_tags.sh`，断言 `--selftest` 含 ct-d2 用例、默认门禁输出
+  `d2-tags: OK (B=7 C=11)`、`--help` 声明 hybrid、pin 文件存在；接入真实 gate 8
+  `selfhost/check-ast.sh`（仓库无任务文字所指的 `test/ast/check-ast.sh`）。红时
+  selftest/help 无 ct-d2、默认输出无 d2-tags、pin 缺失，夹具失败。
+- 实现：`tools/gates/libc_ratchet_check.py` 扩为 hybrid（原 libc Mode 3 棘轮 +
+  D2 站点例外账）。新增独立站点扫描器（不复用 `free_fn_check.labels_for`）：
+  调用行紧邻上方连续注释块唯一标签、无空行、类别精确 B/C、reason ≥8 Unicode
+  字符、拒绝 TBD/TODO/`<`/`>`/第二个 `ct-d2:`/`realloc(`；字符串与行尾注释不算；
+  多行块注释与 `/*`/`*`/`//` 规范化；0/2 标签、非法/短理由/占位、重复、游离、
+  一行多 realloc 均红，错误带 `file:line`。新增
+  `tools/gates/d2-tags-baseline.tsv`（16 单元，B=7/C=11），默认检查强制
+  实际 B+C == 实际 clean realloc == libc realloc pin，两 pin 逐单元与合计一致；
+  `--write-baseline` / 别名 `--write-d2-baseline` 是唯一同步写路径，原子同写两个
+  pin，任一回涨拒绝；`--report` 追加每单元 B/C 与总数；`--selftest` 增加全部
+  ct-d2 负例/正例（含 pin 回涨、同步收缩、两 pin 不一致、缺 pin、一行多 realloc），
+  原 libc 6 用例不回归。
+- 18 个站点标签（B7/C11，均只改注释）：B7 = Arena:217、LModule:493、
+  TModule:559、TBuilder:506、Symbols:95、AmalgamWriter.h.ct:88、Module.h.ct:2792；
+  C11 = PkgText.h.ct:169、Cache:127、LowerExpr:214、PkgInstall:1934、
+  ModuleBoundary:493、TypeInitRewrite:377、Sh.h.ct:72/444/478、
+  ParseSupport.h.ct:1810、PkgIndex:44。D-83 A 档不重引入；libc `realloc` 仍 18。
+- census：实际 5 个 `.h.ct` 增行（判决 §3.1 的 4 文件表漏计 `build/Module.h.ct`；
+  D-84 台账不单列 census 行）：AmalgamWriter 3053→3054、Module 4802→4803、
+  PkgText 413→414、Sh 489→492、ParseSupport 2452→2453；其余不变，
+  `lang73_census --check-expected` 通过。
+- 绿：`python3 tools/gates/libc_ratchet_check.py .` → libc 行 + `d2-tags: OK
+  (B=7 C=11)`；`--selftest` OK；`bash tools/check.sh libc-ratchet` OK；
+  `sh test/gates/sh195_d2_tags.sh .` OK；`sh test/gates/sh194_libc_ratchet.sh` OK；
+  `sh test/gates/sh194_libc_ratchet_wiring.sh .` OK（含 selftest/ct-d2 断言，
+  run_gate 仍 11）；`bash tools/check.sh g1` OK（census 24 行）；charstr 6830；
+  limits 39/94；type_cap 84；`sh195_metrics_consumers` 73/73；SH-230
+  `dogfood-adt: OK (synthetic_match_cast=63 tag_elseif_chains=32
+  tag_define_copies=2156 payload_adt_enums=0 payload_match_arms=0)`，pin 未重钉；
+  p88 `emitted_after` **199938**（9/9）。seed 因生成 C 的源码行号注释变化重签：
+  128 `.c` + 130 `.h` / 281995 行，`check-seed` 两轮逐字节通过；bootstrap 16 文件
+  更新（内容仅行号注释与 MANIFEST；行数不变）。
+- 主机限制：本机 `leaks --atExit` / ASan 符号化仍挂起（developer mode disabled），
+  故未跑完整 `check-all`，不伪造绿；上述为受控/非 leak 定向结果。已由分支 CI
+  run **52010003795** 补验：`macos-clang` / `ubuntu-gcc` / `ubuntu-clang-smoke`
+  三作业 success，随后合并到 main。D-84（USER 批，2026-12-27）已吸收 D-109
+  所需的 D-83 名单勘误与 18 处台账；D2 按 A14 清 + 18 挂账收口，SH-195 整卡仍
+  open（D3/D4 未完成）。未修改 D-83 原文或 battle/ 文件。
 

@@ -1015,7 +1015,7 @@ static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_rese
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:385 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:386 */
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap) {
     int len;
     int i;

@@ -2789,6 +2789,7 @@ impl ModuleUnitsOps for ModuleUnits {
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return m->fail("out of memory");
+        /* ct-d2: B -- M2-M5 unit dependency stride row reservoir */
         deps = (char *)realloc(m->program.unit_table.units->at(u)->dep, (size_t)cap * MAX_TEXT);
         if (!deps) return m->fail("out of memory");
         memset(deps + (size_t)m->program.unit_table.units->at(u)->depcap * MAX_TEXT, 0,

@@ -15,7 +15,13 @@
 # proves nothing; `s701_oo_negative_wiring.sh` assertion 5 had exactly that
 # vacuous shape and is fixed in the same batch.)
 #
-# Usage: bash test/gates/sh194_libc_ratchet_wiring.sh [check-all.sh path]
+# SH-195 (battle sh195-d2-tags A') made the same hard gate a hybrid: its
+# --selftest now also carries the ct-d2 site-exception matrix, and its default
+# output prints `d2-tags: OK (B=7 C=11)`.  This fixture keeps that wiring
+# explicit as well: tools/check.sh must still call --selftest, and that
+# selftest must contain ct-d2 cases.
+#
+# Usage: bash test/gates/sh194_libc_ratchet_wiring.sh [repo-root | check-all.sh]
 # Exit: 0 pass, 1 fail.
 set -u
 root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
@@ -24,7 +30,18 @@ fail=0
 ok()  { echo "ok   $1"; }
 bad() { fail=$((fail + 1)); echo "FAIL sh194w: $1" >&2; }
 
-checkall="${1:-selfhost/check-all.sh}"
+# Most test/gates fixtures take a repo-root argument; this one grew up taking
+# the check-all.sh path itself.  Accept either, so `... .` works like the other
+# fixtures while the check-all loop's no-argument call keeps its old default.
+if [ "$#" -gt 0 ]; then
+    if [ -d "$1" ]; then
+        checkall="$(cd -- "$1" && pwd)/selfhost/check-all.sh"
+    else
+        checkall="$1"
+    fi
+else
+    checkall="selfhost/check-all.sh"
+fi
 needed='tools/check.sh libc-ratchet'
 
 # The detector, factored out so the negative can run it against a copy.
@@ -83,6 +100,25 @@ if [ "$(wc -l <"$tmp/check-all.sh")" -ge 50 ] && wired "$checkall"; then
     ok "the negative copy keeps the file's body (assertion 1 is meaningful)"
 else
     bad "the negative copy is degenerate; assertion 1 would not be meaningful"
+fi
+
+# 6) the entry still calls --selftest, and the hybrid's ct-d2 cases are in it.
+if grep -qF 'libc_ratchet_check.py" --selftest' tools/check.sh; then
+    ok "tools/check.sh still calls the libc-ratchet --selftest"
+else
+    bad "tools/check.sh no longer calls libc_ratchet_check.py --selftest"
+fi
+if python3 tools/gates/libc_ratchet_check.py --selftest >"$tmp/selftest.out" 2>&1 \
+        && grep -q 'ct-d2' "$tmp/selftest.out"; then
+    ok "the selftest includes ct-d2 cases"
+else
+    bad "the selftest does not contain the ct-d2 matrix"
+fi
+if grep -q 'd2-tags' tools/gates/libc_ratchet_check.py \
+        && grep -q 'ct-d2' tools/gates/libc_ratchet_check.py; then
+    ok "the gate source declares its ct-d2/hybrid policy"
+else
+    bad "the gate source does not declare the ct-d2/hybrid policy"
 fi
 
 if [ "$fail" -eq 0 ]; then echo "sh194_libc_ratchet_wiring: OK"; exit 0; fi

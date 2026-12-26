@@ -614,12 +614,12 @@ static __attribute__((unused)) int ct_ast_Arena_grow_nodes(struct ast_Arena *sel
     return 0;
 }
 
-/* selfhost/ct-ast/ast/Arena.type.ct:227 */
+/* selfhost/ct-ast/ast/Arena.type.ct:228 */
 struct ast_Arena * ct_ast_Arena_get(void) {
     return (&ast_g_arena);
 }
 
-/* selfhost/ct-ast/ast/Arena.type.ct:232 */
+/* selfhost/ct-ast/ast/Arena.type.ct:233 */
 int ct_ast_Arena_make_node(struct ast_Arena *self, int kind, int line) {
     struct ast_Arena *_self = self;
     int n;
@@ -654,19 +654,19 @@ int ct_ast_Arena_make_node(struct ast_Arena *self, int kind, int line) {
     return n;
 }
 
-/* selfhost/ct-ast/ast/Arena.type.ct:261 */
+/* selfhost/ct-ast/ast/Arena.type.ct:262 */
 int ct_ast_Arena_nnode(struct ast_Arena *self) {
     struct ast_Arena *_self = self;
     return _self->nnode;
 }
 
-/* selfhost/ct-ast/ast/Arena.type.ct:266 */
+/* selfhost/ct-ast/ast/Arena.type.ct:267 */
 void ct_ast_Arena_truncate(struct ast_Arena *self, int nnode) {
     struct ast_Arena *_self = self;
     _self->nnode = nnode;
 }
 
-/* selfhost/ct-ast/ast/Arena.type.ct:274 */
+/* selfhost/ct-ast/ast/Arena.type.ct:275 */
 struct ast_Node * ct_ast_Arena_node(struct ast_Arena *self, int i) {
     struct ast_Arena *_self = self;
     if ((((!_self) || (i < 0)) || (i >= _self->nnode)))     {

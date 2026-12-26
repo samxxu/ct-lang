@@ -374,6 +374,7 @@ static int init_text_reserve(char **buf, int *cap, int need)
     while (ncap < need && ncap < CAP_LIMIT) ncap *= 2;
     if (ncap > CAP_LIMIT) ncap = CAP_LIMIT;
     if (need > ncap) return -1;
+    /* ct-d2: C -- D3/Str type-init rewrite byte buffer */
     grown = (char *)realloc(*buf, (size_t)ncap);
     if (!grown) return -1;
     *buf = grown;

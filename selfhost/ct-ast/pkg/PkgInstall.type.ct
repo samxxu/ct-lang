@@ -1931,6 +1931,7 @@ int migrate(const char *prog)
             outcap *= 2;
             if (outcap > CAP_LIMIT) outcap = CAP_LIMIT;
             {
+                /* ct-d2: C -- D3/Str package install byte buffer */
                 char *grown = (char *)realloc(out, (size_t)outcap);
                 if (!grown) {
                     free(out);

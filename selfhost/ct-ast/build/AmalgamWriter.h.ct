@@ -85,6 +85,7 @@ pub static int *amal_rows_grow(int *rows, int *cap, int need, int size, int init
     if (need <= *cap) return rows;
     next = *cap > 0 ? *cap * 2 : initial;
     while (next < need) next *= 2;
+    /* ct-d2: B -- M2-M5 amalgam int row reservoir */
     grown = (int *)realloc(rows, (size_t)next * (size_t)size);
     if (!grown) return (int *)0;
     *cap = next;
