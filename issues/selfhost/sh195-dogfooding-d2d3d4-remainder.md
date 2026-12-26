@@ -1353,3 +1353,23 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `check-seed` 两轮逐字节通过；charstr 6859；pkg_layout 绿。
 - 未关闭 D2：余 **38**（4 簇 4 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片㉕·`LockBuffer` 文本 → `Vec<char>`（2026-12-26，battle A 第十二切片）
+
+- 红证（T-7）：`baseline: d9eca9bc4`，`test/gates/d2_pkg5_realloc.sh`：
+  `FAIL d2_pkg5_realloc: pkg realloc=8 (expected <= 7)`。
+- 改动：`LockBuffer.buf` 的 `char *` + `cap` + `len` 改 `Vec<char>`（保留
+  `rows`）；删除 `PkgLockNs::pkgo_lock_reserve` 与 PkgLock 的 `MAX_LOCK` 镜像
+  （limits_sync 48/106）；新增 `PkgLockNs::pkgo_lock_append` 逐字符 append，
+  PkgInstall 的 `lock_append`/最终 kept 文本都走它；写文件前才补 NUL，
+  `fputs` 用 `buf.at(0)`。
+- 中途试过在 PkgInstall 用 `Str` 视图避免 char*，但生成的 seed 因此依赖
+  `Str.shim.h`，`check-seed` 失败；改为 PkgLock 侧 helper（PkgLock charstr 仍在
+  42 pin 内），seed 恢复自包含。
+- 绿：`pkg` realloc 8→7，全树 38→37；`libc-ratchet` OK（`realloc=37`；
+  `PkgLock.type.ct` realloc pin 1→0，pin 合计=37）；`d2_pkg5_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 54/54；p88 `emitted_after` 196500→196461；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 277128 行，
+  `check-seed` 两轮逐字节通过；charstr 6857；pkg_layout 33 个 pkgo_*；
+  selftest 探针改用 `append_words`（原 `lock_reserve` 已删）。
+- 未关闭 D2：余 **37**（4 簇 3 + 零散 34）；验收仍为 `realloc` 直调归零。
+

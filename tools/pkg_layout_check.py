@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pkg_layout_check.py - SH-126 B1 Pkg layout ratchet.
 
-The package manager used to keep all 44 helpers in one namespace trait
+The package manager used to keep all 43 helpers in one namespace trait
 (`trait PkgOps` + `impl PkgOps for Pkg`) because the emitter cannot spread one
 struct's impl over several units. B1 removes the trait, moves the shared text
 pool/state into the zero-dependency `PkgText` base, then peels the components
@@ -41,7 +41,7 @@ PKG_DIR = os.path.join("selfhost", "ct-ast", "pkg")
 HOST_UNIT = "Pkg.h.ct"
 
 METHODS = [
-    "append_words", "lock_reserve", "owned_alloc", "owned_grow", "owned_free",
+    "append_words", "owned_alloc", "owned_grow", "owned_free",
     "text_grow", "text_begin", "text_cat", "text_quote", "text_dupn",
     "text_dup", "row", "text_fgets", "scrub", "git_diag",
     "read_manifest", "version_parse", "version_cmp",
@@ -76,7 +76,7 @@ STORE_FUNCS = [
     "pkg_store_commit",
 ]
 LOCK_FUNCS = [
-    "pkgo_lock_reserve", "pkg_lockrows_ensure", "pkg_lockparsed_ensure",
+    "pkgo_lock_append", "pkg_lockrows_ensure", "pkg_lockparsed_ensure",
     "pkg_verify_lock", "pkg_lock_keep", "pkg_update", "pkg_update_v2",
     "pkg_verify", "pkg_verify_strict", "manifest_strict_default",
 ]
@@ -374,7 +374,7 @@ def selftest():
                            "trait PkgOps { int f(); }\n")),
             ("a leftover self->method call",
              lambda: write(HOST_UNIT, files[HOST_UNIT] +
-                           "static int probe(struct Pkg *self) { return self->lock_reserve(); }\n")),
+                           "static int probe(struct Pkg *self) { return self->append_words(); }\n")),
             ("a dropped method",
              lambda: write("PkgInstall.type.ct", files["PkgInstall.type.ct"].replace(
                  "    int get_git(void) { return 0; }\n", ""))),

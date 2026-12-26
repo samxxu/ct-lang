@@ -622,7 +622,7 @@ struct pkg_LockParsedRow ct_Vec_pkg__LockParsedRow_pop(void *self);
 void ct_Vec_pkg__LockParsedRow_clear(void *self);
 struct Vec_pkg__LockParsedRow ct_Vec_pkg__LockParsedRow_retain(void *self);
 int ct_Vec_pkg__LockParsedRow_release(void *self);
-int ct_pkg_PkgLockNs_pkgo_lock_reserve(struct pkg_LockBuffer * lock, int need);
+int ct_pkg_PkgLockNs_pkgo_lock_append(struct pkg_LockBuffer * lock, const char * s);
 int ct_pkg_PkgLockNs_pkg_lockrows_ensure(struct Vec_pkg__LockRow * rows, int need);
 int ct_pkg_PkgLockNs_pkg_lockparsed_ensure(struct Vec_pkg__LockParsedRow * rows, int need);
 int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct Vec_pkg__LockRow * rows, int * nlock);

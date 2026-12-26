@@ -582,9 +582,7 @@ struct pkg_PkgRec {
     const char * action;
 };
 struct pkg_LockBuffer {
-    char * buf;
-    int cap;
-    int len;
+    struct Vec_char buf;
     int rows;
 };
 struct Vec_pkg__PkgRec {

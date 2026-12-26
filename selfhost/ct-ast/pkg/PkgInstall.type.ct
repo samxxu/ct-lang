@@ -685,9 +685,6 @@ impl PkgInstallOps for PkgInstall {
     int init(struct Pkg *arena, const char *prog, const char *version)
     {
         self->arena = arena;
-        self->lock.buf = 0;
-        self->lock.cap = 0;
-        self->lock.len = 0;
         self->lock.rows = 0;
         self->force = 0;
         self->check_requires = 0;
@@ -706,10 +703,7 @@ impl PkgInstallOps for PkgInstall {
        this call. */
     int dispose(void)
     {
-        if (self->lock.buf) free(self->lock.buf);
-        self->lock.buf = 0;
-        self->lock.cap = 0;
-        self->lock.len = 0;
+        if (self->lock.buf.len() > 0) self->lock.buf.release();
         self->lock.rows = 0;
         if (self->report.buf.len() > 0) self->report.buf.release();
         if (self->plan.seen.len() > 0) self->plan.seen.release();
@@ -778,26 +772,13 @@ impl PkgInstallOps for PkgInstall {
                     const char *version, const char *kind, const char *source,
                     const char *commit_col, const char *nsroot, const char *dig)
     {
-        int w;
-
-        if (PkgLockNs::pkgo_lock_reserve(&self->lock, self->lock.len + 1) != 0) {
+        if (PkgLockNs::pkgo_lock_append(&self->lock,
+                source::ct_scratch_fmt("%s/%s %s %s %s %s %s %s\n",
+                         publisher, name, version, kind, source, commit_col,
+                         nsroot, dig)) != 0) {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return -1;
         }
-        for (;;) {
-            w = source::TextNs::copy_into(self->lock.buf + self->lock.len,
-                         (int)(self->lock.cap - self->lock.len),
-                         source::ct_scratch_fmt("%s/%s %s %s %s %s %s %s\n",
-                         publisher, name, version, kind, source, commit_col,
-                         nsroot, dig));
-            if (w < 0) return -1;
-            if (w < self->lock.cap - self->lock.len) break;
-            if (PkgLockNs::pkgo_lock_reserve(&self->lock, self->lock.len + w + 1) != 0) {
-                fprintf(stderr, "ctc: ct.lock is too large to merge\n");
-                return -1;
-            }
-        }
-        self->lock.len += w;
         self->lock.rows++;
         return 0;
     }
@@ -1165,20 +1146,14 @@ impl PkgInstallFetchOps for PkgInstall {
         char *kept;
         size_t keptcap;
         char head[64];
-        size_t klen;
         int i, ninst, nreuse;
         (void)arena;
 
-        self->lock.len = 0;
+        if (self->lock.buf.len() > 0) self->lock.buf.release();
         self->plan.init(arena, self->plan.index, self->plan.have_index);
         if (self->report.buf.len() > 0) self->report.buf.release();
         self->lock.rows = 0;
         self->check_requires = 1;
-        if (PkgLockNs::pkgo_lock_reserve(&self->lock, 1) != 0) {
-            fprintf(stderr, "ctc: out of memory\n");
-            return 1;
-        }
-        self->lock.buf[0] = 0;
         kept = (char *)0;
         keptcap = 0;
         /* S7: a pre-existing v1 lock cannot be merged into a store-backed run.
@@ -1251,20 +1226,22 @@ impl PkgInstallFetchOps for PkgInstall {
             free(kept);
             return 1;
         }
-        klen = strlen(kept);
-        if (PkgLockNs::pkgo_lock_reserve(&self->lock, self->lock.len + (int)klen + 1) != 0) {
+        if (PkgLockNs::pkgo_lock_append(&self->lock, kept) != 0) {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             free(kept);
             return 1;
         }
-        memcpy(self->lock.buf + self->lock.len, kept, klen + 1);
-        self->lock.len += (int)klen;
         free(kept);
 
         f = fopen("./ct.lock", "w");
         if (!f) { fprintf(stderr, "ctc: cannot write 'ct.lock'\n"); return 1; }
         fputs("# ct-lock 2\n", f);
-        fputs(self->lock.buf, f);
+        if (self->lock.buf.push(0) == 0) {
+            fprintf(stderr, "ctc: out of memory\n");
+            fclose(f);
+            return 1;
+        }
+        fputs(self->lock.buf.at(0), f);
         if (fclose(f) != 0) { fprintf(stderr, "ctc: cannot write 'ct.lock'\n"); return 1; }
         if (self->remember_dep( spec) != 0) return 1;
         ninst = 0;
