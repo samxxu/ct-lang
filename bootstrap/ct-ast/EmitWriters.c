@@ -5757,10 +5757,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCallTail_
     const char * tg;
     size_t tl;
     int si;
-    if (((ct_host->gen.gtntparam <= 0) || (!ct_host->gen.gtarg[0])))     {
+    if (((ct_host->gen.gtntparam <= 0) || (!ct_Vec_char_p_get(&ct_host->gen.gtarg, 0))))     {
         return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, "a constrained call needs an instance");
     }
-    tg = ct_host->gen.gtarg[0];
+    tg = ct_Vec_char_p_get(&ct_host->gen.gtarg, 0);
     tl = strlen(tg);
     while (((tl > 0) && ((tg[(tl - 1)] == ' ') || (tg[(tl - 1)] == '*'))))     {
         tl--;
@@ -5782,7 +5782,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCallTail_
     struct symbols_AdtTable * w11_adt_425 = ct_symbols_Symbols_adt(ct_host->env.sym);
     si = w11_adt_425->__symbols_structops_vptr->find_struct(w11_adt_425, base);
     if (si < 0)     {
-        return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("type argument '%s' cannot satisfy trait '%s' (not a struct)", ct_host->gen.gtarg[0], (*ct_ast_Arena_node(ct_host->env.arena, n)).text));
+        return ct_host->__emit_emitops_vptr->fail_from(ct_host, n, ct_source_ct_scratch_fmt("type argument '%s' cannot satisfy trait '%s' (not a struct)", ct_Vec_char_p_get(&ct_host->gen.gtarg, 0), (*ct_ast_Arena_node(ct_host->env.arena, n)).text));
     }
     fprintf(ct_host->env.out, "%s.%s(", ct_emit_EmitName_export_join(w11_adt_425->__symbols_structops_vptr->struct_at(w11_adt_425, si)->name, (*ct_ast_Arena_node(ct_host->env.arena, n)).text, "_vtable"), (*ct_ast_Arena_node(ct_host->env.arena, n)).text2);
     if ((((*ct_ast_Arena_node(ct_host->env.arena, n)).aux == 7) && (!((ct_symbols_Symbols_ctx(ct_host->env.sym)->self_mode && ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_VAR)) && (strcmp((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).text2, "self") == 0)))))     {

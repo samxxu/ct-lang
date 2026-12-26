@@ -690,11 +690,9 @@ struct emit_EmitFail {
 struct emit_EmitGeneric {
     const char * gprefix;
     struct emit_Init * init;
-    const char * * gtparam;
-    const char * * gtarg;
+    struct Vec_char_p gtparam;
+    struct Vec_char_p gtarg;
     int gtntparam;
-    int gtcap;
-    int gtacap;
     const char * gtname;
     const char * ginst;
     int cbody;

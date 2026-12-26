@@ -590,7 +590,6 @@ int ct_symbols_TypeTextNs_is_string_value(const char * type);
 const char * ct_symbols_TypeTextNs_impl_arg_canon(const char * arg);
 void ct_symbols_TypeTextNs_meth_host_key(const char * host, char * out, int cap);
 char * * ct_symbols_TypeInstNs_rows_reserve(char * * rows, int have, int need, int * got);
-const char * * ct_symbols_TypeInstNs_text_rows_reserve(const char * * rows, int have, int need, int * got);
 int ct_symbols_TypeInstNs_inst_arg_count(const char * in);
 const char * ct_symbols_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args);
 int ct_symbols_TypeInstNs_row_set(char * * rows, int i, const char * s);

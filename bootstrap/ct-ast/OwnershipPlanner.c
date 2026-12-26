@@ -2343,13 +2343,13 @@ const char * ct_semantics_OwnText_emit_gsub_type_text(struct semantics_OwnHost *
     }
     cur = (type ? type : "");
     for (i = 0; i < (*h->gtntparam); i++)     {
-        if (((!(*h->gtparam)[i]) || (!(*h->gtparam)[i][0])))         {
+        if (((!ct_Vec_char_p_get(h->gtparam, i)) || (!ct_Vec_char_p_get(h->gtparam, i)[0])))         {
             continue;
         }
-        if ((!(*h->gtarg)[i]))         {
+        if ((!ct_Vec_char_p_get(h->gtarg, i)))         {
             continue;
         }
-        cur = ct_symbols_TypeTextNs_generic_subst_text(cur, (*h->gtparam)[i], (*h->gtarg)[i]);
+        cur = ct_symbols_TypeTextNs_generic_subst_text(cur, ct_Vec_char_p_get(h->gtparam, i), ct_Vec_char_p_get(h->gtarg, i));
         if ((!cur))         {
             return (const char *)(0);
         }
@@ -2418,7 +2418,7 @@ int ct_semantics_OwnText_sb_is_tparam(struct semantics_OwnHost * h, const char *
         return 0;
     }
     for (i = 0; i < (*h->gtntparam); i++)     {
-        if (((((*h->gtparam)[i] && (*h->gtparam)[i][0]) && (strlen((*h->gtparam)[i]) == n)) && (strncmp(raw, (*h->gtparam)[i], n) == 0)))         {
+        if ((((ct_Vec_char_p_get(h->gtparam, i) && ct_Vec_char_p_get(h->gtparam, i)[0]) && (strlen(ct_Vec_char_p_get(h->gtparam, i)) == n)) && (strncmp(raw, ct_Vec_char_p_get(h->gtparam, i), n) == 0)))         {
             return 1;
         }
     }

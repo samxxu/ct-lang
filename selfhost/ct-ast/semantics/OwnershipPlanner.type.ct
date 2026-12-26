@@ -53,8 +53,8 @@ pub struct OwnHost {
     const char **cur_ret;
     const char **ginst;
     int *cbody;
-    const char ***gtparam;
-    const char ***gtarg;
+    Vec<char *> *gtparam;
+    Vec<char *> *gtarg;
     int *gtntparam;
     int (*emit_expr)(void *ctx, int n);
     int (*emit_indent)(void *ctx, int n);
@@ -610,10 +610,10 @@ impl OwnText {
     if ((*h->gtntparam) <= 0) return (const char *)0;
     cur = type ? type : "";
     for (i = 0; i < (*h->gtntparam); i++) {
-        if (!(*h->gtparam)[i] || !(*h->gtparam)[i][0]) continue;
-        if (!(*h->gtarg)[i]) continue;
-        cur = symbols::TypeTextNs::generic_subst_text(cur, (*h->gtparam)[i],
-                                                    (*h->gtarg)[i]);
+        if (!h->gtparam->get(i) || !h->gtparam->get(i)[0]) continue;
+        if (!h->gtarg->get(i)) continue;
+        cur = symbols::TypeTextNs::generic_subst_text(cur, h->gtparam->get(i),
+                                                    h->gtarg->get(i));
         if (!cur) return (const char *)0;
     }
     /* A substituted spelling may still name an instance. The char* reader is
@@ -676,9 +676,9 @@ impl OwnText {
     while (n > 0 && (raw[n - 1] == ' ' || raw[n - 1] == '\t' || raw[n - 1] == '*')) n--;
     if (n == 0) return 0;
     for (i = 0; i < (*h->gtntparam); i++)
-        if ((*h->gtparam)[i] && (*h->gtparam)[i][0]
-            && strlen((*h->gtparam)[i]) == n
-            && strncmp(raw, (*h->gtparam)[i], n) == 0) return 1;
+        if (h->gtparam->get(i) && h->gtparam->get(i)[0]
+            && strlen(h->gtparam->get(i)) == n
+            && strncmp(raw, h->gtparam->get(i), n) == 0) return 1;
     return 0;
 }
 }

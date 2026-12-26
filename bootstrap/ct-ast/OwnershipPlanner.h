@@ -605,8 +605,8 @@ struct semantics_OwnHost {
     const char * * cur_ret;
     const char * * ginst;
     int * cbody;
-    const char * * * gtparam;
-    const char * * * gtarg;
+    struct Vec_char_p * gtparam;
+    struct Vec_char_p * gtarg;
     int * gtntparam;
     int (*emit_expr)(void *, int);
     int (*emit_indent)(void *, int);

@@ -273,11 +273,9 @@ pub struct EmitFail {
 pub struct EmitGeneric {
     const char *gprefix;
     struct Init *init;
-    const char **gtparam;
-    const char **gtarg;
+    Vec<char *> gtparam;
+    Vec<char *> gtarg;
     int gtntparam;
-    int gtcap;
-    int gtacap;
     const char *gtname;
     const char *ginst;
     int cbody;

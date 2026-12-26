@@ -30,7 +30,7 @@
 
 - D2 射程改为**元素数组**（`Vec<T>` 语义等价的增长点）；字节缓冲增长归 D3/Str 线；Arena 池本体按 [D-104](../../docs/decisions/D-104.md) 永久射程外；TIR/LIR/Symbols stride 池行挂 M2–M5。裁定全文见 [task-dispatch D-83](../../docs/planning/task-dispatch-2026-12-13.md) 与 [dogfooding §2 D2 行](../../docs/planning/dogfooding.md)。
 - A 档 14 处（D-83 列举）：StmtSwitch:133、Diag:165、Module:2759/2780/2806、PkgStore:371、Pkg:353/614、PkgMeta:249、SymbolsTypeText:350/390、ExprCallCheck:323、Parser:969/4329 → DEV 逐文件红→绿。
-- 进度：A 已清 11（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳、ExprCallCheck 切片㊴、Module incdirs 切片㊵、Module depu 切片㊶）→ **A 余 3**；全树 `realloc` 21。
+- 进度：A 已清 12（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳、ExprCallCheck 切片㊴、Module incdirs 切片㊵、Module depu 切片㊶、SymbolsTypeText text rows 切片㊷）→ **A 余 2**；全树 `realloc` 20。
 - B/C 挂账与 tagged-exception 注释、SH-230 度量同步待落；D-83 列举的 B/C 名单与实测 32 的核账差 1（`Module.h.ct:2802`、`PkgIndex.type.ct:44` 未在名单中），待 REQ/REV 核定后按标签清点。
 
 ## 处置（DEV，2026-12-22）
@@ -1640,4 +1640,21 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   p88 `emitted_after` 199370→199363；`lang73-census` 重 pin；seed 重签 128 `.c` +
   130 `.h` / 281281 行，`check-seed` 两轮逐字节通过；charstr 6836；type_cap 84 pinned。
 - D-83 A 档进度：A 已清 11，A 余 3；D2 未关闭。
+
+## D2 切片㊷·generic 替换行 → `Vec<char *>`（D-83 A 档，2026-12-26）
+
+- 红证（T-7）：`baseline: 762a0aec7`，`test/gates/d2_symbols2_realloc.sh`：
+  `FAIL d2_symbols2_realloc: symbols realloc=3 (expected <= 2)`。
+- 改动：删除 `TypeInstNs::text_rows_reserve`（仅 ShellWriter 调用；`rows_reserve`
+  保留）；`EmitGeneric.gtparam`/`gtarg` 的 `const char **` + `gtcap`/`gtacap` 改
+  `Vec<char *>`；ShellWriter 直接 `set`；`OwnHost.gtparam`/`gtarg` 改
+  `Vec<char *> *`，OwnershipPlanner/EmitWriters 读取改 `get`。
+- 绿：`symbols` realloc 3→2，全树 20；首轮 charstr-ratchet 报 ShellWriter
+  char* 166 > 164（新增两处可省 cast），去掉对 `char *` 源字段的多余 cast 后
+  charstr 6833 通过；`libc-ratchet` OK（`realloc=20`；`SymbolsTypeText.type.ct`
+  realloc pin 2→1，pin 合计=20）；`d2_symbols2_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 71/71；p88 `emitted_after` 199363→199303；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 281218 行，
+  `check-seed` 两轮逐字节通过；limits 40/95；type_cap 84 pinned。
+- D-83 A 档进度：A 已清 12，A 余 2；D2 未关闭。
 

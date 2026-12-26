@@ -623,16 +623,10 @@ impl ShellWriterOps for ShellWriter {
             struct FnRegistry *w11_fns_147 = self->ctx->host->env.sym->fns();
             t = w11_fns_147->fn_at(self->ctx->host->env.sym->fns()->ginsts[i].func)->body;
             if (t < 0) continue;
-            self->ctx->host->gen.gtparam = symbols::TypeInstNs::text_rows_reserve(self->ctx->host->gen.gtparam, self->ctx->host->gen.gtcap,
-                                                                1, &self->ctx->host->gen.gtcap);
-            self->ctx->host->gen.gtarg = symbols::TypeInstNs::text_rows_reserve(self->ctx->host->gen.gtarg, self->ctx->host->gen.gtacap,
-                                                              1, &self->ctx->host->gen.gtacap);
-            if (!self->ctx->host->gen.gtparam || self->ctx->host->gen.gtcap < 1 || !self->ctx->host->gen.gtarg || self->ctx->host->gen.gtacap < 1)
-                return self->wfail("out of memory");
-            /* S1a-0 C2p-6: `Func.tparam` / `GenericInst.targ` are pool texts, so
-               the row is a reference and the whole 2000-byte argument survives. */
-            self->ctx->host->gen.gtparam[0] = w11_fns_147->fn_at(self->ctx->host->env.sym->fns()->ginsts[i].func)->tparam;
-            self->ctx->host->gen.gtarg[0] = self->ctx->host->env.sym->fns()->ginsts[i].targ;
+            /* S1a-0 C2p-6 / SH-195 D2: `Func.tparam` / `GenericInst.targ` are
+               pool texts; the rows are a core Vec. */
+            self->ctx->host->gen.gtparam.set(0, (char *)w11_fns_147->fn_at(self->ctx->host->env.sym->fns()->ginsts[i].func)->tparam);
+            self->ctx->host->gen.gtarg.set(0, (char *)self->ctx->host->env.sym->fns()->ginsts[i].targ);
             self->ctx->host->gen.gtntparam = 1;
             self->ctx->host->gen.gtname = source::InternNs::intern(self->ctx->host->env.sym->fns()->ginsts[i].cname);
             if (!self->ctx->host->gen.gtname) return self->wfail("out of memory");
@@ -2174,12 +2168,6 @@ impl ShellGlueOps for ShellWriter {
         self->ctx->host->gen.ginst = "";
         if (!im || !ins || ki < 0 || ki >= n || ii < 0 || ii >= nins) return;
         nt = im[ki].ntparams;
-        self->ctx->host->gen.gtparam = symbols::TypeInstNs::text_rows_reserve(self->ctx->host->gen.gtparam, self->ctx->host->gen.gtcap,
-                                                            nt, &self->ctx->host->gen.gtcap);
-        self->ctx->host->gen.gtarg = symbols::TypeInstNs::text_rows_reserve(self->ctx->host->gen.gtarg, self->ctx->host->gen.gtacap,
-                                                          nt, &self->ctx->host->gen.gtacap);
-        if (nt > 0 && (!self->ctx->host->gen.gtparam || self->ctx->host->gen.gtcap < nt
-                       || !self->ctx->host->gen.gtarg || self->ctx->host->gen.gtacap < nt)) return;
         {
             /* keep the previous spelling on OOM: every reader indexes `ginst[0]` */
             const char *g = source::InternNs::intern(ins[ii].name);
@@ -2196,11 +2184,11 @@ impl ShellGlueOps for ShellWriter {
                     break;
                 }
             if (at >= 0 && ins[ii].ctype[at]) {
-                self->ctx->host->gen.gtparam[pi] = im[ki].tparam[pi];
-                self->ctx->host->gen.gtarg[pi] = ins[ii].ctype[at];
+                self->ctx->host->gen.gtparam.set(pi, im[ki].tparam[pi]);
+                self->ctx->host->gen.gtarg.set(pi, ins[ii].ctype[at]);
             } else {
-                self->ctx->host->gen.gtparam[pi] = (const char *)0;
-                self->ctx->host->gen.gtarg[pi] = (const char *)0;
+                self->ctx->host->gen.gtparam.set(pi, (char *)0);
+                self->ctx->host->gen.gtarg.set(pi, (char *)0);
             }
         }
     }

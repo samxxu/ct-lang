@@ -363,40 +363,6 @@ impl TypeInstNs {
         return grown;
     }
 
-    /* S1a-0 C2p-6: the pool-text variant. The block is the same geometric grow;
-       the rows are references, so nothing past `have` is allocated and a new slot
-       is NULL until it is bound. */
-    pub static const char **text_rows_reserve(const char **rows, int have, int need, int *got)
-    {
-        const char **grown;
-        int cap, i;
-
-        if (have < 0) have = 0;
-        if (need <= have) {
-            if (got) *got = have;
-            return rows;
-        }
-        if (need > CAP_LIMIT) {
-            if (got) *got = have;
-            return rows;
-        }
-        cap = have > 0 ? have : MAX_STRUCT_TPARAMS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) {
-            if (got) *got = have;
-            return rows;
-        }
-        grown = (const char **)realloc((void *)rows, (size_t)cap * sizeof(*grown));
-        if (!grown) {
-            if (got) *got = have;
-            return rows;
-        }
-        for (i = have; i < cap; i++) grown[i] = (const char *)0;
-        if (got) *got = cap;
-        return grown;
-    }
-
     /* S1a-0 C3: count the top-level arguments of the first `<…>` group. The parser
        reserves exactly this many rows before `ct_inst_split`, so no spelling that
        fits the formal limit can be truncated by a two-slot buffer. */

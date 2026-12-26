@@ -5366,11 +5366,11 @@ impl EmitCallTailOps for EmitCallTail {
     const char *tg;
     size_t tl;
     int si;
-    if (ct_host->gen.gtntparam <= 0 || !ct_host->gen.gtarg[0])
+    if (ct_host->gen.gtntparam <= 0 || !ct_host->gen.gtarg.get(0))
         return ct_host->fail_from(n, "a constrained call needs an instance");
     /* S1a-0 C2p-6: `gtarg` is a pool text, so the base name is a slice of
        it rather than a copy through a 160-byte row. */
-    tg = ct_host->gen.gtarg[0];
+    tg = ct_host->gen.gtarg.get(0);
     tl = strlen(tg);
     while (tl > 0 && (tg[tl - 1] == ' ' || tg[tl - 1] == '*')) tl--;
     if (tl > 7 && strncmp(tg, "struct ", 7) == 0)
@@ -5385,7 +5385,7 @@ impl EmitCallTailOps for EmitCallTail {
     if (si < 0) {
         return ct_host->fail_from(n, source::ct_scratch_fmt(
             "type argument '%s' cannot satisfy trait '%s' (not a struct)",
-            ct_host->gen.gtarg[0], (*ct_host->env.arena->node(n)).text));
+            ct_host->gen.gtarg.get(0), (*ct_host->env.arena->node(n)).text));
     }
     fprintf(ct_host->env.out, "%s.%s(", EmitName::export_join(
                 w11_adt_425->struct_at(si)->name,

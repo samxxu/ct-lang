@@ -580,7 +580,6 @@ int ct_symbols_TypeTextNs_is_string_value(const char * type);
 const char * ct_symbols_TypeTextNs_impl_arg_canon(const char * arg);
 void ct_symbols_TypeTextNs_meth_host_key(const char * host, char * out, int cap);
 char * * ct_symbols_TypeInstNs_rows_reserve(char * * rows, int have, int need, int * got);
-const char * * ct_symbols_TypeInstNs_text_rows_reserve(const char * * rows, int have, int need, int * got);
 int ct_symbols_TypeInstNs_inst_arg_count(const char * in);
 const char * ct_symbols_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args);
 int ct_symbols_TypeInstNs_row_set(char * * rows, int i, const char * s);
@@ -942,55 +941,6 @@ char * * ct_symbols_TypeInstNs_rows_reserve(char * * rows, int have, int need, i
 }
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:369 */
-const char * * ct_symbols_TypeInstNs_text_rows_reserve(const char * * rows, int have, int need, int * got) {
-    const char * * grown;
-    int cap;
-    int i;
-    if (have < 0)     {
-        have = 0;
-    }
-    if (need <= have)     {
-        if (got)         {
-            (*got) = have;
-        }
-        return rows;
-    }
-    if (need > CAP_LIMIT)     {
-        if (got)         {
-            (*got) = have;
-        }
-        return rows;
-    }
-    cap = ((have > 0) ? have : MAX_STRUCT_TPARAMS);
-    while (((cap < need) && (cap < CAP_LIMIT)))     {
-        cap *= 2;
-    }
-    if (cap > CAP_LIMIT)     {
-        cap = CAP_LIMIT;
-    }
-    if (need > cap)     {
-        if (got)         {
-            (*got) = have;
-        }
-        return rows;
-    }
-    grown = (const char * *)(realloc((void *)(rows), ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown))     {
-        if (got)         {
-            (*got) = have;
-        }
-        return rows;
-    }
-    for (i = have; i < cap; i++)     {
-        grown[i] = (const char *)(0);
-    }
-    if (got)     {
-        (*got) = cap;
-    }
-    return grown;
-}
-
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:403 */
 int ct_symbols_TypeInstNs_inst_arg_count(const char * in) {
     const char * p;
     const char * lt;
@@ -1033,7 +983,7 @@ int ct_symbols_TypeInstNs_inst_arg_count(const char * in) {
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:427 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:393 */
 static __attribute__((unused)) const char * ct_symbols_TypeInstNs_enc_one_text(const char * arg) {
     char * buf = 0;
     int cap = 0;
@@ -1115,7 +1065,7 @@ static __attribute__((unused)) const char * ct_symbols_TypeInstNs_enc_one_text(c
         return (const char *)(0);
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:469 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:435 */
 const char * ct_symbols_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args) {
     char * buf = 0;
     int cap = 0;
@@ -1162,9 +1112,9 @@ const char * ct_symbols_TypeInstNs_inst_encode_text(const char * tmpl, int nargs
         return (const char *)(0);
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:502 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:468 */
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:520 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:486 */
 int ct_symbols_TypeInstNs_row_set(char * * rows, int i, const char * s) {
     char * p;
     size_t n;
@@ -1185,7 +1135,7 @@ int ct_symbols_TypeInstNs_row_set(char * * rows, int i, const char * s) {
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:538 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:504 */
 int ct_symbols_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, char * * args, int argcap, const char * * tail) {
     const char * p;
     const char * lt;
@@ -1289,7 +1239,7 @@ int ct_symbols_TypeInstNs_inst_split(const char * in, const char * * name, int *
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:603 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:569 */
 int ct_symbols_TypeInstNs_impl_pat_split(const char * pat, const char * * name, char * * args, int argcap, int * na) {
     const char * lt = strchr(pat, '<');
     const char * end;
@@ -1352,9 +1302,9 @@ int ct_symbols_TypeInstNs_impl_pat_split(const char * pat, const char * * name, 
     return (n > 0);
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:644 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:610 */
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:692 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:658 */
 const char * ct_symbols_TypeInstNs_type_key_low(const char * in) {
     char * raw = 0;
     char * w = 0;
