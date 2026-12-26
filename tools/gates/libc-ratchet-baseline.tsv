@@ -110,7 +110,7 @@ selfhost/ct-ast/program/UnitTable.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/semantics/BuildChecks.type.ct	13	3	1	0	0	0	0	5	12
 selfhost/ct-ast/semantics/CheckEntry.type.ct	0	0	0	0	0	0	0	0	2
 selfhost/ct-ast/semantics/DiagApi.type.ct	0	0	0	0	0	0	0	0	0
-selfhost/ct-ast/semantics/Memory.type.ct	12	4	0	0	0	0	1	0	2
+selfhost/ct-ast/semantics/Memory.type.ct	12	4	0	0	0	0	0	0	2
 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct	16	12	0	0	0	2	0	4	9
 selfhost/ct-ast/semantics/ParseBoundary.h.ct	0	0	0	0	0	0	0	0	4
 selfhost/ct-ast/semantics/ParseEntry.h.ct	0	0	0	0	0	0	0	0	49

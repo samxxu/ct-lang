@@ -602,7 +602,7 @@ void ct_semantics_Memory_set_ret_owned(struct semantics_Memory *, int v);
 int ct_semantics_MemoryScanNs_mentions_live(struct semantics_Memory * self, int e);
 struct semantics_Memory * ct_semantics_Memory_get(void);
 static struct semantics_Memory semantics_g_memory = { .__semantics_memoryops_vptr = &ct_semantics_Memory_semantics_MemoryOps_vtable };
-/* selfhost/ct-ast/semantics/Memory.type.ct:390 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:384 */
 static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, int e, int si) {
     struct semantics_Memory *_self = self;
     int fi;
@@ -658,7 +658,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, in
     return (strcmp((rt + 7), w11_adt_333->__symbols_structops_vptr->struct_at(w11_adt_333, si)->name) == 0);
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:425 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:419 */
 static int ct_semantics_Memory_semantics_MemoryOps_expr_mentions(void *self, int e, const char * name) {
     struct semantics_Memory *_self = self;
     int p;
@@ -706,7 +706,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_mentions(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:462 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:456 */
 static int ct_semantics_Memory_semantics_MemoryOps_expr_returns(void *self, int e, const char * name) {
     struct semantics_Memory *_self = self;
     int p;
@@ -751,7 +751,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_returns(void *self, int 
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:497 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:491 */
 static int ct_semantics_Memory_semantics_MemoryOps_leak_decl(void *self, int n) {
     struct semantics_Memory *_self = self;
     int e;
@@ -833,7 +833,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_decl(void *self, int n) 
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:559 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:553 */
 static int ct_semantics_Memory_semantics_MemoryOps_leak_scope(void *self, int from, int to) {
     struct semantics_Memory *_self = self;
     int i;
@@ -849,7 +849,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_scope(void *self, int fr
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:572 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:566 */
 static int ct_semantics_Memory_semantics_MemoryOps_leak_assign(void *self, int n) {
     struct semantics_Memory *_self = self;
     int lhs;
@@ -904,7 +904,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_assign(void *self, int n
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:620 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:614 */
 static int ct_semantics_Memory_semantics_MemoryOps_leak_return(void *self, int ret, int conditional, int line) {
     struct semantics_Memory *_self = self;
     int i;
@@ -948,7 +948,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_return(void *self, int r
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:659 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:653 */
 static int ct_semantics_Memory_semantics_MemoryOps_leak_delete(void *self, int e) {
     struct semantics_Memory *_self = self;
     int vi;
@@ -967,7 +967,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_delete(void *self, int e
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:676 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:670 */
 static int ct_semantics_Memory_semantics_MemoryOps_warn_leak(void *self, int vi, int path_line) {
     struct semantics_Memory *_self = self;
     int kind;
@@ -988,7 +988,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_warn_leak(void *self, int vi,
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:695 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:689 */
 static int ct_semantics_Memory_semantics_MemoryOps_fail(void *self, const char * msg) {
     struct semantics_Memory *_self = self;
     (void)(_self);
@@ -998,13 +998,13 @@ static int ct_semantics_Memory_semantics_MemoryOps_fail(void *self, const char *
     return (-1);
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:703 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:697 */
 static const char * ct_semantics_Memory_semantics_MemoryOps_last_error(void *self) {
     struct semantics_Memory *_self = self;
     return (_self->errmsg ? _self->errmsg : "");
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:712 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:706 */
 static int ct_semantics_Memory_semantics_MemoryOps_in_layer_file(void *self, const char * base) {
     struct semantics_Memory *_self = self;
     const char * slash;
@@ -1032,7 +1032,7 @@ const struct semantics_MemoryOps_vtbl ct_semantics_Memory_semantics_MemoryOps_vt
     .in_layer_file = ct_semantics_Memory_semantics_MemoryOps_in_layer_file
 };
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:107 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:106 */
 int ct_semantics_Memory_expr_alloc(struct semantics_Memory *self, int e) {
     struct semantics_Memory *_self = self;
     (void)(_self);
@@ -1051,7 +1051,7 @@ int ct_semantics_Memory_expr_alloc(struct semantics_Memory *self, int e) {
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:116 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:115 */
 int ct_semantics_Memory_ret_same_struct(struct semantics_Memory *self, const char * ret, int si) {
     struct semantics_Memory *_self = self;
     const char * rt;
@@ -1075,31 +1075,24 @@ int ct_semantics_Memory_ret_same_struct(struct semantics_Memory *self, const cha
     return (strcmp(rt, w11_adt_338->__symbols_structops_vptr->struct_at(w11_adt_338, si)->name) == 0);
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:131 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:130 */
 int ct_semantics_Memory_own_reserve(struct semantics_Memory *self, int n) {
     struct semantics_Memory *_self = self;
-    int cap;
-    int * grown;
-    if (n <= _self->own.own_cap)     {
+    if (n <= ct_Vec_int_len(&_self->own.own_base))     {
         return 0;
     }
     if (n > 65536)     {
         return (-1);
     }
-    cap = ((_self->own.own_cap > 0) ? _self->own.own_cap : 256);
-    while (cap < n)     {
-        cap *= 2;
+    while (ct_Vec_int_len(&_self->own.own_base) < n)     {
+        if (ct_Vec_int_push(&_self->own.own_base, 0) == 0)         {
+            return (-1);
+        }
     }
-    grown = (int *)(realloc(_self->own.own_base, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown))     {
-        return (-1);
-    }
-    _self->own.own_base = grown;
-    _self->own.own_cap = cap;
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:145 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:139 */
 int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int line) {
     struct semantics_Memory *_self = self;
     int d;
@@ -1194,163 +1187,163 @@ int ct_semantics_Memory_mark_owned(struct semantics_Memory *self, int n, int lin
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:238 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:232 */
 const char * ct_semantics_Memory_path(struct semantics_Memory *self) {
     struct semantics_Memory *_self = self;
     return _self->path;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:242 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:236 */
 void ct_semantics_Memory_set_path(struct semantics_Memory *self, const char * path) {
     struct semantics_Memory *_self = self;
     _self->path = path;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:246 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:240 */
 void * ct_semantics_Memory_arena(struct semantics_Memory *self) {
     struct semantics_Memory *_self = self;
     return _self->arena;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:250 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:244 */
 void ct_semantics_Memory_set_arena(struct semantics_Memory *self, struct ast_Arena * arena) {
     struct semantics_Memory *_self = self;
     _self->arena = arena;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:254 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:248 */
 void * ct_semantics_Memory_sym(struct semantics_Memory *self) {
     struct semantics_Memory *_self = self;
     return _self->sym;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:258 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:252 */
 void ct_semantics_Memory_set_sym(struct semantics_Memory *self, struct symbols_Symbols * sym) {
     struct semantics_Memory *_self = self;
     _self->sym = sym;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:262 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:256 */
 int ct_semantics_Memory_in_builtin_layer(struct semantics_Memory *self) {
     struct semantics_Memory *_self = self;
     return _self->in_builtin_layer;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:266 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:260 */
 void ct_semantics_Memory_set_in_builtin_layer(struct semantics_Memory *self, int v) {
     struct semantics_Memory *_self = self;
     _self->in_builtin_layer = v;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:270 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:264 */
 int ct_semantics_Memory_own_decl(struct semantics_Memory *self, int i) {
     struct semantics_Memory *_self = self;
     return _self->own.own_decl[i];
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:274 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:268 */
 void ct_semantics_Memory_set_own_decl(struct semantics_Memory *self, int i, int v) {
     struct semantics_Memory *_self = self;
     _self->own.own_decl[i] = v;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:278 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:272 */
 int ct_semantics_Memory_nowner(struct semantics_Memory *self) {
     struct semantics_Memory *_self = self;
     return _self->own.nowner;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:282 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:276 */
 void ct_semantics_Memory_set_nowner(struct semantics_Memory *self, int v) {
     struct semantics_Memory *_self = self;
     _self->own.nowner = v;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:286 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:280 */
 int ct_semantics_Memory_own_kind(struct semantics_Memory *self, int i) {
     struct semantics_Memory *_self = self;
     return _self->own.own_kind[i];
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:290 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:284 */
 void ct_semantics_Memory_set_own_kind(struct semantics_Memory *self, int i, int v) {
     struct semantics_Memory *_self = self;
     _self->own.own_kind[i] = v;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:294 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:288 */
 int ct_semantics_Memory_own_var(struct semantics_Memory *self, int i) {
     struct semantics_Memory *_self = self;
     return _self->own.own_var[i];
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:298 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:292 */
 void ct_semantics_Memory_set_own_var(struct semantics_Memory *self, int i, int v) {
     struct semantics_Memory *_self = self;
     _self->own.own_var[i] = v;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:302 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:296 */
 int ct_semantics_Memory_own_base(struct semantics_Memory *self, int i) {
     struct semantics_Memory *_self = self;
-    return _self->own.own_base[i];
+    return ct_Vec_int_get(&_self->own.own_base, i);
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:306 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:300 */
 void ct_semantics_Memory_set_own_base(struct semantics_Memory *self, int i, int v) {
     struct semantics_Memory *_self = self;
-    _self->own.own_base[i] = v;
+    ct_Vec_int_set(&_self->own.own_base, i, v);
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:310 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:304 */
 int ct_semantics_Memory_leak_active(struct semantics_Memory *self) {
     struct semantics_Memory *_self = self;
     return _self->leak.active;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:314 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:308 */
 void ct_semantics_Memory_set_leak_active(struct semantics_Memory *self, int v) {
     struct semantics_Memory *_self = self;
     _self->leak.active = v;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:318 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:312 */
 int ct_semantics_Memory_leak_frame(struct semantics_Memory *self) {
     struct semantics_Memory *_self = self;
     return _self->leak.frame;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:322 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:316 */
 void ct_semantics_Memory_set_leak_frame(struct semantics_Memory *self, int v) {
     struct semantics_Memory *_self = self;
     _self->leak.frame = v;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:326 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:320 */
 int ct_semantics_Memory_leak_impl(struct semantics_Memory *self) {
     struct semantics_Memory *_self = self;
     return _self->leak.impl;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:330 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:324 */
 void ct_semantics_Memory_set_leak_impl(struct semantics_Memory *self, int v) {
     struct semantics_Memory *_self = self;
     _self->leak.impl = v;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:334 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:328 */
 int ct_semantics_Memory_ret_owned(struct semantics_Memory *self) {
     struct semantics_Memory *_self = self;
     return _self->leak.ret_owned;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:338 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:332 */
 void ct_semantics_Memory_set_ret_owned(struct semantics_Memory *self, int v) {
     struct semantics_Memory *_self = self;
     _self->leak.ret_owned = v;
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:349 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:343 */
 int ct_semantics_MemoryScanNs_mentions_live(struct semantics_Memory * self, int e) {
     int p;
     int k;
@@ -1379,7 +1372,7 @@ int ct_semantics_MemoryScanNs_mentions_live(struct semantics_Memory * self, int 
     return (ct_semantics_MemoryScanNs_mentions_live(self, (*ct_ast_Arena_node(self->arena, e)).a) || ct_semantics_MemoryScanNs_mentions_live(self, (*ct_ast_Arena_node(self->arena, e)).b));
 }
 
-/* selfhost/ct-ast/semantics/Memory.type.ct:741 */
+/* selfhost/ct-ast/semantics/Memory.type.ct:735 */
 struct semantics_Memory * ct_semantics_Memory_get(void) {
     return (&semantics_g_memory);
 }

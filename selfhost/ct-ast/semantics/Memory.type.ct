@@ -68,8 +68,7 @@ pub struct OwnTable {
        `sym->scope()->nscope - 1`. It grows with the scope stack
        (`own_reserve`) instead of overflowing a fixed 256-slot array at ~150
        nested blocks. */
-    int *own_base;
-    int  own_cap;
+    Vec<int> own_base;
 }
 
 pub struct LeakState {
@@ -130,16 +129,11 @@ impl Memory {
 }
     pub int own_reserve(int n)
 {
-    int cap;
-    int *grown;
-    if (n <= self->own.own_cap) return 0;
+    if (n <= self->own.own_base.len()) return 0;
     if (n > 65536) return -1;
-    cap = self->own.own_cap > 0 ? self->own.own_cap : 256;
-    while (cap < n) cap *= 2;
-    grown = (int *)realloc(self->own.own_base, (size_t)cap * sizeof(*grown));
-    if (!grown) return -1;
-    self->own.own_base = grown;
-    self->own.own_cap = cap;
+    while (self->own.own_base.len() < n) {
+        if (self->own.own_base.push(0) == 0) return -1;
+    }
     return 0;
 }
     pub int mark_owned(int n, int line)
@@ -301,11 +295,11 @@ impl Memory {
 }
     pub int own_base(int i)
 {
-    return self->own.own_base[i];
+    return self->own.own_base.get(i);
 }
     pub void set_own_base(int i, int v)
 {
-    self->own.own_base[i] = v;
+    self->own.own_base.set(i, v);
 }
     pub int leak_active()
 {

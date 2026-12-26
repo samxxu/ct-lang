@@ -1444,3 +1444,17 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `check-seed` 两轮逐字节通过；charstr 6841；type_cap 84 pinned。
 - 未关闭 D2：余 **33**（全部零散）；验收仍为 `realloc` 直调归零。
 
+## D2 切片㉚·`OwnTable.own_base` → `Vec<int>`（2026-12-26，零散切片）
+
+- 红证（T-7）：`baseline: 305dcea2d`，`test/gates/d2_semantics2_realloc.sh`：
+  `FAIL d2_semantics2_realloc: semantics realloc=2 (expected <= 1)`。
+- 改动：`OwnTable.own_base` 的 raw 数组 + `own_cap` 改 `Vec<int>`；
+  `own_reserve` 只 append 零槽，`own_base`/`set_own_base` 改 `get`/`set`；
+  删除 Memory 一处 realloc（无新增 helper；对象为进程单例，旧数组也无 dispose）。
+- 绿：`semantics` realloc 2→1，全树 33→32；`libc-ratchet` OK（`realloc=32`；
+  `Memory.type.ct` realloc pin 1→0，pin 合计=32）；`d2_semantics2_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 59/59；p88 `emitted_after` 197328→197321；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 278399 行，
+  `check-seed` 两轮逐字节通过；charstr 6841；type_cap 84 pinned。
+- 未关闭 D2：余 **32**（全部零散）；验收仍为 `realloc` 直调归零。
+

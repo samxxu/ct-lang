@@ -593,8 +593,7 @@ struct semantics_OwnTable {
     int nowner;
     int own_kind[4096];
     int own_var[4096];
-    int * own_base;
-    int own_cap;
+    struct Vec_int own_base;
 };
 struct semantics_LeakState {
     int active;
