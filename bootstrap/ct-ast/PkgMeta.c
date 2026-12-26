@@ -567,9 +567,240 @@ struct pkg_GitFetcher;
 struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
 struct pkg_PkgCommandNs;
+struct Vec_pkg__IndexRow;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
+
+static void Vec_pkg__IndexRow__elem_retain(struct pkg_IndexRow *e);
+static void Vec_pkg__IndexRow__elem_release(struct pkg_IndexRow *e);
+struct Vec_pkg__IndexRow ct_Vec_pkg__IndexRow_from(struct pkg_IndexRow * items, int n) {
+    struct Vec_pkg__IndexRow v;
+    void * raw;
+    struct pkg_IndexRow * nd;
+    size_t bytes;
+    int i;
+    v.h = (struct Buf *)(malloc(sizeof(struct Buf)));
+    if (v.h == 0)     {
+        abort();
+    }
+    v.h->refs = 1;
+    v.h->len = 0;
+    v.h->cap = 0;
+    v.h->data = 0;
+    if (((items == 0) || (n <= 0)))     {
+        return v;
+    }
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
+    if (raw == 0)     {
+        abort();
+    }
+    nd = raw;
+    v.h->data = nd;
+    memcpy(v.h->data, items, bytes);
+    for (i = 0; i < n; i++)     {
+        Vec_pkg__IndexRow__elem_retain((&nd[i]));
+    }
+    v.h->len = n;
+    v.h->cap = n;
+    return v;
+}
+
+int ct_Vec_pkg__IndexRow_len(void *self) {
+    struct Vec_pkg__IndexRow *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return _self->h->len;
+}
+
+struct pkg_IndexRow ct_Vec_pkg__IndexRow_get(void *self, int i) {
+    struct Vec_pkg__IndexRow *_self = self;
+    struct pkg_IndexRow z;
+    struct pkg_IndexRow * d;
+    memset((&z), 0, sizeof(z));
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return z;
+    }
+    d = _self->h->data;
+    return d[i];
+}
+
+int ct_Vec_pkg__IndexRow_has(void *self, int i) {
+    struct Vec_pkg__IndexRow *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return ((i >= 0) && (i < _self->h->len));
+}
+
+struct pkg_IndexRow * ct_Vec_pkg__IndexRow_at(void *self, int i) {
+    struct Vec_pkg__IndexRow *_self = self;
+    struct pkg_IndexRow * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
+
+void ct_Vec_pkg__IndexRow_set(void *self, int i, struct pkg_IndexRow v) {
+    struct Vec_pkg__IndexRow *_self = self;
+    struct pkg_IndexRow * d;
+    void * raw;
+    int nc;
+    if (i < 0)     {
+        abort();
+    }
+    if (i > 1073741823)     {
+        abort();
+    }
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap)     {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i)         {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len)     {
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
+        _self->h->len = (i + 1);
+    }
+    Vec_pkg__IndexRow__elem_retain((&v));
+    Vec_pkg__IndexRow__elem_release((&d[i]));
+    d[i] = v;
+}
+
+int ct_Vec_pkg__IndexRow_push(void *self, struct pkg_IndexRow v) {
+    struct Vec_pkg__IndexRow *_self = self;
+    struct pkg_IndexRow * d;
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (_self->h->len == _self->h->cap)     {
+        int nc;
+        void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
+        nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    Vec_pkg__IndexRow__elem_retain((&v));
+    d[_self->h->len] = v;
+    _self->h->len = (_self->h->len + 1);
+    return 1;
+}
+
+struct pkg_IndexRow ct_Vec_pkg__IndexRow_pop(void *self) {
+    struct Vec_pkg__IndexRow *_self = self;
+    struct pkg_IndexRow z;
+    struct pkg_IndexRow * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_pkg__IndexRow__elem_retain((&z));
+    Vec_pkg__IndexRow__elem_release((&d[_self->h->len]));
+    return z;
+}
+
+void ct_Vec_pkg__IndexRow_clear(void *self) {
+    struct Vec_pkg__IndexRow *_self = self;
+    int i;
+    struct pkg_IndexRow * d;
+    if (_self->h == 0)     {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++)     {
+        Vec_pkg__IndexRow__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
+}
+
+struct Vec_pkg__IndexRow ct_Vec_pkg__IndexRow_retain(void *self) {
+    struct Vec_pkg__IndexRow *_self = self;
+    struct Vec_pkg__IndexRow r;
+    r.h = _self->h;
+    if (r.h != 0)     {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
+
+int ct_Vec_pkg__IndexRow_release(void *self) {
+    struct Vec_pkg__IndexRow *_self = self;
+    int left;
+    int i;
+    struct pkg_IndexRow * d;
+    if (_self->h == 0)     {
+        fprintf(stderr, "Vec: release on a released handle\n");
+        abort();
+    }
+    _self->h->refs = (_self->h->refs - 1);
+    left = _self->h->refs;
+    if (left <= 0)     {
+        d = _self->h->data;
+        for (i = 0; i < _self->h->len; i++)         {
+            Vec_pkg__IndexRow__elem_release((&d[i]));
+        }
+        free(_self->h->data);
+        free(_self->h);
+    }
+    _self->h = 0;
+    return ((left < 0) ? 0 : left);
+}
+
+static void __attribute__((unused)) Vec_pkg__IndexRow__elem_retain(struct pkg_IndexRow *e) {
+    (void)e;
+}
+
+static void __attribute__((unused)) Vec_pkg__IndexRow__elem_release(struct pkg_IndexRow *e) {
+    (void)e;
+}
 
 int ct_pkg_PkgMetaNs_pkg_read_meta(const char * dir, const char * * cflags, const char * * ldflags, const char * * req);
 int ct_pkg_PkgMetaNs_pkg_read_identity(const char * dir, const char * * publisher, char * * nsroot);

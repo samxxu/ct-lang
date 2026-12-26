@@ -570,6 +570,7 @@ struct pkg_GitFetcher;
 struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
 struct pkg_PkgCommandNs;
+struct Vec_pkg__IndexRow;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
@@ -596,6 +597,21 @@ struct pkg_IndexRow {
     char tag[64];
     char dig[80];
 };
+struct Vec_pkg__IndexRow {
+    struct Buf * h;
+};
+
+struct Vec_pkg__IndexRow ct_Vec_pkg__IndexRow_from(struct pkg_IndexRow * items, int n);
+int ct_Vec_pkg__IndexRow_len(void *self);
+struct pkg_IndexRow ct_Vec_pkg__IndexRow_get(void *self, int i);
+int ct_Vec_pkg__IndexRow_has(void *self, int i);
+struct pkg_IndexRow * ct_Vec_pkg__IndexRow_at(void *self, int i);
+void ct_Vec_pkg__IndexRow_set(void *self, int i, struct pkg_IndexRow v);
+int ct_Vec_pkg__IndexRow_push(void *self, struct pkg_IndexRow v);
+struct pkg_IndexRow ct_Vec_pkg__IndexRow_pop(void *self);
+void ct_Vec_pkg__IndexRow_clear(void *self);
+struct Vec_pkg__IndexRow ct_Vec_pkg__IndexRow_retain(void *self);
+int ct_Vec_pkg__IndexRow_release(void *self);
 int ct_pkg_PkgMetaNs_pkg_read_meta(const char * dir, const char * * cflags, const char * * ldflags, const char * * req);
 int ct_pkg_PkgMetaNs_pkg_read_identity(const char * dir, const char * * publisher, char * * nsroot);
 int ct_pkg_PkgMetaNs_pkg_identity_msg(const char * src, const char * publisher, const char * name, const char * nsroot, char * * msg, int * msgcap);

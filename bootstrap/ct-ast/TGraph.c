@@ -583,6 +583,7 @@ struct pkg_GitFetcher;
 struct pkg_InstallPlanner;
 struct pkg_PkgInstall;
 struct pkg_PkgCommandNs;
+struct Vec_pkg__IndexRow;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
