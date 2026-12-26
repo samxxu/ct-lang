@@ -326,12 +326,16 @@ impl StmtDeferOps for StmtDefer {
         b = self->e->slices.defer->ndefer_blocks - 1;
         if (b < 0 || self->e->slices.defer->defer_head[b] < 0) return 0;
         id = self->e->slices.defer->defer_ids[b];
-        for (i = 0; i < self->e->slices.control->nlabels; i++)
-            for (j = 0; j < self->e->slices.control->labels[i].depth; j++)
-                if (self->e->slices.control->labels[i].path[j] == id) self->e->slices.control->labels[i].has[j] = 1;
-        for (i = 0; i < self->e->slices.control->ngotos; i++)
-            for (j = 0; j < self->e->slices.control->gotos[i].depth; j++)
-                if (self->e->slices.control->gotos[i].path[j] == id) self->e->slices.control->gotos[i].has[j] = 1;
+        for (i = 0; i < self->e->slices.control->nlabels; i++) {
+            struct LabelRow *row = self->e->slices.control->labels.at(i);
+            for (j = 0; j < row->depth; j++)
+                if (row->path[j] == id) row->has[j] = 1;
+        }
+        for (i = 0; i < self->e->slices.control->ngotos; i++) {
+            struct LabelRow *row = self->e->slices.control->gotos.at(i);
+            for (j = 0; j < row->depth; j++)
+                if (row->path[j] == id) row->has[j] = 1;
+        }
         return 0;
     }
 

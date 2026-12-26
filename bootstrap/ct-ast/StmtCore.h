@@ -275,6 +275,7 @@ struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_StmtUninitHost;
 struct grammar_StmtControlHost;
+struct Vec_grammar__LabelRow;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
@@ -731,15 +732,17 @@ struct grammar_StmtUninitHost {
     int ndel;
     const struct grammar_StmtUninit_vtbl *__grammar_stmtuninit_vptr;
 };
+struct Vec_grammar__LabelRow {
+    struct Buf * h;
+};
+
 struct grammar_StmtControlHost {
     struct grammar_Stmt * e;
     int nlabels;
-    struct grammar_LabelRow * labels;
-    int labelcap;
+    struct Vec_grammar__LabelRow labels;
     int f_string_local;
     int ngotos;
-    struct grammar_LabelRow * gotos;
-    int gotocap;
+    struct Vec_grammar__LabelRow gotos;
     const struct grammar_StmtControl_vtbl *__grammar_stmtcontrol_vptr;
 };
 struct grammar_StmtSwitchHost {
@@ -829,5 +832,16 @@ struct grammar_Stmt {
     const struct grammar_StmtFormOps_vtbl *__grammar_stmtformops_vptr;
     const struct grammar_StmtDeclNodeOps_vtbl *__grammar_stmtdeclnodeops_vptr;
 };
+struct Vec_grammar__LabelRow ct_Vec_grammar__LabelRow_from(struct grammar_LabelRow * items, int n);
+int ct_Vec_grammar__LabelRow_len(void *self);
+struct grammar_LabelRow ct_Vec_grammar__LabelRow_get(void *self, int i);
+int ct_Vec_grammar__LabelRow_has(void *self, int i);
+struct grammar_LabelRow * ct_Vec_grammar__LabelRow_at(void *self, int i);
+void ct_Vec_grammar__LabelRow_set(void *self, int i, struct grammar_LabelRow v);
+int ct_Vec_grammar__LabelRow_push(void *self, struct grammar_LabelRow v);
+struct grammar_LabelRow ct_Vec_grammar__LabelRow_pop(void *self);
+void ct_Vec_grammar__LabelRow_clear(void *self);
+struct Vec_grammar__LabelRow ct_Vec_grammar__LabelRow_retain(void *self);
+int ct_Vec_grammar__LabelRow_release(void *self);
 
 #endif

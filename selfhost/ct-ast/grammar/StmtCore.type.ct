@@ -242,20 +242,18 @@ pub struct StmtControlHost {
        (or method) body: a duplicate is caught at the second spelling, and a
        `goto` whose label never shows up is reported when the body ends. The
        lengths are literals because a `pub struct` lands in the generated
-       header, which carries no macros (`MAX_LABELS` is the value used here). */
+       header, which carries no macros. */
     int  nlabels;
-    /* S1a-0 C1: the two tables grow on demand (MAX_LABELS is the starting
-       capacity). The block survives `func_begin`, which only resets the count:
-       labels are function-scoped, so a long build reuses the rows. */
-    struct LabelRow *labels;
-    int  labelcap;
+    /* S1a-0 C1 / SH-195 D2: the label table is a core `Vec<LabelRow>`; the
+       block survives `func_begin`, which only resets the count: labels are
+       function-scoped, so a long build reuses the rows. */
+    Vec<LabelRow> labels;
     /* SH-102: a local owning `String` / `U16String` binding makes any `goto`
        in the same function unsafe (a jump can skip a scope's release or enter
        it past the declaration), so the body is refused at `func_end`. */
     int  f_string_local;
     int  ngotos;
-    struct LabelRow *gotos;
-    int  gotocap;
+    Vec<LabelRow> gotos;
 } use StmtControl;
 
 

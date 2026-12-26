@@ -1458,3 +1458,20 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `check-seed` 两轮逐字节通过；charstr 6841；type_cap 84 pinned。
 - 未关闭 D2：余 **32**（全部零散）；验收仍为 `realloc` 直调归零。
 
+## D2 切片㉛·`StmtControl.labels`/`gotos` → `Vec<LabelRow>`（2026-12-26，零散切片）
+
+- 红证（T-7）：`baseline: d6670789f`，`test/gates/d2_grammar14_realloc.sh`：
+  `FAIL d2_grammar14_realloc: grammar realloc=5 (expected <= 4)`。
+- 改动：`StmtControlHost` 的 `struct LabelRow *labels/gotos` + `labelcap`/
+  `gotocap` 改 `Vec<LabelRow>`；`ensure_label_rows` 只 push 零填行；
+  `label_find`/`StmtControl` 读改 `at`，`label_define`/`goto_define` 与
+  `StmtDefer.defer_mark_block` 的写用局部 `LabelRow *row`；删除 `MAX_LABELS`
+  的 Limits 权威与 StmtSwitch 镜像（limits_sync 47 caps / 103 mirrors）。
+- 绿：`grammar` realloc 5→4，全树 32→31；`libc-ratchet` OK（`realloc=31`；
+  `StmtSwitch.type.ct` realloc pin 1→0，pin 合计=31）；`d2_grammar14_realloc.sh`
+  OK；`sh195_metrics_consumers.sh` 60/60；p88 `emitted_after` 197321→197674；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 278892 行，
+  `check-seed` 两轮逐字节通过；charstr 6841；type_cap 84 pinned；
+  `capacity-limits.md` 去掉 `MAX_LABELS`。
+- 未关闭 D2：余 **31**（全部零散）；验收仍为 `realloc` 直调归零。
+

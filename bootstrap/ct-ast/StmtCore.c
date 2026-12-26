@@ -271,6 +271,7 @@ struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_StmtUninitHost;
 struct grammar_StmtControlHost;
+struct Vec_grammar__LabelRow;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
@@ -562,4 +563,234 @@ struct pkg_PkgCommandNs;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
+
+static void Vec_grammar__LabelRow__elem_retain(struct grammar_LabelRow *e);
+static void Vec_grammar__LabelRow__elem_release(struct grammar_LabelRow *e);
+struct Vec_grammar__LabelRow ct_Vec_grammar__LabelRow_from(struct grammar_LabelRow * items, int n) {
+    struct Vec_grammar__LabelRow v;
+    void * raw;
+    struct grammar_LabelRow * nd;
+    size_t bytes;
+    int i;
+    v.h = (struct Buf *)(malloc(sizeof(struct Buf)));
+    if (v.h == 0)     {
+        abort();
+    }
+    v.h->refs = 1;
+    v.h->len = 0;
+    v.h->cap = 0;
+    v.h->data = 0;
+    if (((items == 0) || (n <= 0)))     {
+        return v;
+    }
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
+    if (raw == 0)     {
+        abort();
+    }
+    nd = raw;
+    v.h->data = nd;
+    memcpy(v.h->data, items, bytes);
+    for (i = 0; i < n; i++)     {
+        Vec_grammar__LabelRow__elem_retain((&nd[i]));
+    }
+    v.h->len = n;
+    v.h->cap = n;
+    return v;
+}
+
+int ct_Vec_grammar__LabelRow_len(void *self) {
+    struct Vec_grammar__LabelRow *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return _self->h->len;
+}
+
+struct grammar_LabelRow ct_Vec_grammar__LabelRow_get(void *self, int i) {
+    struct Vec_grammar__LabelRow *_self = self;
+    struct grammar_LabelRow z;
+    struct grammar_LabelRow * d;
+    memset((&z), 0, sizeof(z));
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return z;
+    }
+    d = _self->h->data;
+    return d[i];
+}
+
+int ct_Vec_grammar__LabelRow_has(void *self, int i) {
+    struct Vec_grammar__LabelRow *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return ((i >= 0) && (i < _self->h->len));
+}
+
+struct grammar_LabelRow * ct_Vec_grammar__LabelRow_at(void *self, int i) {
+    struct Vec_grammar__LabelRow *_self = self;
+    struct grammar_LabelRow * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
+
+void ct_Vec_grammar__LabelRow_set(void *self, int i, struct grammar_LabelRow v) {
+    struct Vec_grammar__LabelRow *_self = self;
+    struct grammar_LabelRow * d;
+    void * raw;
+    int nc;
+    if (i < 0)     {
+        abort();
+    }
+    if (i > 1073741823)     {
+        abort();
+    }
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap)     {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i)         {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len)     {
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
+        _self->h->len = (i + 1);
+    }
+    Vec_grammar__LabelRow__elem_retain((&v));
+    Vec_grammar__LabelRow__elem_release((&d[i]));
+    d[i] = v;
+}
+
+int ct_Vec_grammar__LabelRow_push(void *self, struct grammar_LabelRow v) {
+    struct Vec_grammar__LabelRow *_self = self;
+    struct grammar_LabelRow * d;
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (_self->h->len == _self->h->cap)     {
+        int nc;
+        void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
+        nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    Vec_grammar__LabelRow__elem_retain((&v));
+    d[_self->h->len] = v;
+    _self->h->len = (_self->h->len + 1);
+    return 1;
+}
+
+struct grammar_LabelRow ct_Vec_grammar__LabelRow_pop(void *self) {
+    struct Vec_grammar__LabelRow *_self = self;
+    struct grammar_LabelRow z;
+    struct grammar_LabelRow * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_grammar__LabelRow__elem_retain((&z));
+    Vec_grammar__LabelRow__elem_release((&d[_self->h->len]));
+    return z;
+}
+
+void ct_Vec_grammar__LabelRow_clear(void *self) {
+    struct Vec_grammar__LabelRow *_self = self;
+    int i;
+    struct grammar_LabelRow * d;
+    if (_self->h == 0)     {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++)     {
+        Vec_grammar__LabelRow__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
+}
+
+struct Vec_grammar__LabelRow ct_Vec_grammar__LabelRow_retain(void *self) {
+    struct Vec_grammar__LabelRow *_self = self;
+    struct Vec_grammar__LabelRow r;
+    r.h = _self->h;
+    if (r.h != 0)     {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
+
+int ct_Vec_grammar__LabelRow_release(void *self) {
+    struct Vec_grammar__LabelRow *_self = self;
+    int left;
+    int i;
+    struct grammar_LabelRow * d;
+    if (_self->h == 0)     {
+        fprintf(stderr, "Vec: release on a released handle\n");
+        abort();
+    }
+    _self->h->refs = (_self->h->refs - 1);
+    left = _self->h->refs;
+    if (left <= 0)     {
+        d = _self->h->data;
+        for (i = 0; i < _self->h->len; i++)         {
+            Vec_grammar__LabelRow__elem_release((&d[i]));
+        }
+        free(_self->h->data);
+        free(_self->h);
+    }
+    _self->h = 0;
+    return ((left < 0) ? 0 : left);
+}
+
+static void __attribute__((unused)) Vec_grammar__LabelRow__elem_retain(struct grammar_LabelRow *e) {
+    (void)e;
+}
+
+static void __attribute__((unused)) Vec_grammar__LabelRow__elem_release(struct grammar_LabelRow *e) {
+    (void)e;
+}
 

@@ -269,6 +269,7 @@ struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_StmtUninitHost;
 struct grammar_StmtControlHost;
+struct Vec_grammar__LabelRow;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;

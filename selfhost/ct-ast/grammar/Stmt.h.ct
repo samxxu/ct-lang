@@ -521,7 +521,7 @@ impl StmtAggNs {
    `struct Msg`) and in whitespace, so the tag and spacing are dropped before
    the arms are compared. */
 /* S1a-0 C1: the label and goto rows are two growable blocks. Each grows by
-   doubling from MAX_LABELS until CAP_LIMIT; the new rows are zeroed and
+   the label rows are `Vec` rows; new rows are zeroed and
    the block is owned by the singleton, so `func_begin` only resets the count.
    Allocation failure is the only failure left (`out of memory`). */
 /* R3-2: the binding bookkeeping after a declarator's initializer: move-not-

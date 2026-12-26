@@ -205,39 +205,39 @@ impl StmtControl for StmtControlHost {
            owns a `String` / `U16String` local, so it is a hard error rather
            than a silent leak or a release of an uninitialised handle. */
         if (self->e->slices.control->f_string_local && self->e->slices.control->ngotos > 0)
-            return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos[0].line,
+            return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(0)->line,
                 "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
         for (i = 0; i < self->e->slices.control->ngotos; i++) {
-            int li = self->e->slices.switch_->label_find(self->e->slices.control->gotos[i].name);
+            int li = self->e->slices.switch_->label_find(self->e->slices.control->gotos.at(i)->name);
             if (li < 0)
-                return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos[i].line,
+                return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
                     source::ct_scratch_fmt("label '%s' is not defined",
-                                             self->e->slices.control->gotos[i].name));
+                                             self->e->slices.control->gotos.at(i)->name));
             /* Only a path element below the label/goto LCA is a block boundary
                the jump actually crosses. A defer on an ancestor common to both
                sides is not crossed. */
-            gd = self->e->slices.control->gotos[i].depth;
-            ld = self->e->slices.control->labels[li].depth;
+            gd = self->e->slices.control->gotos.at(i)->depth;
+            ld = self->e->slices.control->labels.at(li)->depth;
             k = 0;
             while (k < gd && k < ld
-                   && self->e->slices.control->gotos[i].path[k] == self->e->slices.control->labels[li].path[k]) k++;
+                   && self->e->slices.control->gotos.at(i)->path[k] == self->e->slices.control->labels.at(li)->path[k]) k++;
             for (j = k; j < gd; j++)
-                if (self->e->slices.control->gotos[i].has[j]) {
+                if (self->e->slices.control->gotos.at(i)->has[j]) {
                     int b, has_err = 0;
                     for (b = 0; b < 256; b++)
-                        if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->gotos[i].path[j])
+                        if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->gotos.at(i)->path[j])
                             has_err = self->e->slices.defer->defer_block_err[b];
-                    return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos[i].line,
+                    return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
                         has_err ? "a goto cannot cross a block with errdefer"
                                 : "a goto cannot cross a block with defer");
                 }
             for (j = k; j < ld; j++)
-                if (self->e->slices.control->labels[li].has[j]) {
+                if (self->e->slices.control->labels.at(li)->has[j]) {
                     int b, has_err = 0;
                     for (b = 0; b < 256; b++)
-                        if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->labels[li].path[j])
+                        if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->labels.at(li)->path[j])
                             has_err = self->e->slices.defer->defer_block_err[b];
-                    return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos[i].line,
+                    return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
                         has_err ? "a goto cannot cross a block with errdefer"
                                 : "a goto cannot cross a block with defer");
                 }

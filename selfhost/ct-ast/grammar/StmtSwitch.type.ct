@@ -36,7 +36,6 @@ import grammar::StmtLoop;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define CAP_LIMIT 65536
-#define MAX_LABELS 64
 #define B_COMMA 19
 #define B_ADD 1
 #define B_SUB 2
@@ -120,34 +119,26 @@ namespace grammar;
 impl Stmt {
     /* S8b D2 (SH-195): the label and goto rows are one record type and the
        same grow, so both entries route through this single site. */
-    static int ensure_label_rows(struct LabelRow **rows, int *cap, int need)
+    static int ensure_label_rows(Vec<LabelRow> *rows, int need)
     {
-        int next;
-        struct LabelRow *grown;
+        struct LabelRow empty;
 
-        if (need <= *cap) return 0;
-        next = *cap > 0 ? *cap : MAX_LABELS;
-        while (next < need && next < CAP_LIMIT) next *= 2;
-        if (next > CAP_LIMIT) next = CAP_LIMIT;
-        if (need > next) return -1;
-        grown = (struct LabelRow *)realloc(*rows, (size_t)next * sizeof(*grown));
-        if (!grown) return -1;
-        memset(grown + *cap, 0, (size_t)(next - *cap) * sizeof(*grown));
-        *rows = grown;
-        *cap = next;
+        if (need > CAP_LIMIT) return -1;
+        while (rows->len() < need) {
+            memset(&empty, 0, sizeof(empty));
+            if (rows->push(empty) == 0) return -1;
+        }
         return 0;
     }
     pub int ensure_label_capacity(int need)
 {
-    if (Stmt::ensure_label_rows(&self->slices.control->labels,
-                               &self->slices.control->labelcap, need) != 0)
+    if (Stmt::ensure_label_rows(&self->slices.control->labels, need) != 0)
         return self->wire.sup->ps_fail( "out of memory");
     return 0;
 }
     pub int ensure_goto_capacity(int need)
 {
-    if (Stmt::ensure_label_rows(&self->slices.control->gotos,
-                               &self->slices.control->gotocap, need) != 0)
+    if (Stmt::ensure_label_rows(&self->slices.control->gotos, need) != 0)
         return self->wire.sup->ps_fail( "out of memory");
     return 0;
 }
@@ -437,7 +428,7 @@ impl StmtSwitch for StmtSwitchHost {
         (void)self->e;
 
         for (i = 0; i < self->e->slices.control->nlabels; i++)
-            if (strcmp(self->e->slices.control->labels[i].name, name) == 0) return i;
+            if (strcmp(self->e->slices.control->labels.at(i)->name, name) == 0) return i;
         return -1;
     }
 
@@ -463,12 +454,15 @@ impl StmtSwitch for StmtSwitchHost {
         }
         s = self->e->wire.sup->ps_new_node( N_LABEL);
         if (s < 0) return -1;
-        self->e->slices.control->labels[self->e->slices.control->nlabels].name = name;
-        self->e->slices.control->labels[self->e->slices.control->nlabels].line = line;
-        self->e->slices.control->labels[self->e->slices.control->nlabels].depth = self->e->slices.defer->ndefer_blocks;
-        for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
-            self->e->slices.control->labels[self->e->slices.control->nlabels].path[i] = self->e->slices.defer->defer_ids[i];
-            self->e->slices.control->labels[self->e->slices.control->nlabels].has[i] = 0;
+        {
+            struct LabelRow *row = self->e->slices.control->labels.at(self->e->slices.control->nlabels);
+            row->name = name;
+            row->line = line;
+            row->depth = self->e->slices.defer->ndefer_blocks;
+            for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
+                row->path[i] = self->e->slices.defer->defer_ids[i];
+                row->has[i] = 0;
+            }
         }
         self->e->slices.control->nlabels = self->e->slices.control->nlabels + 1;
         (*self->e->wire.arena->node(s)).text2 = source::InternNs::intern(name);
@@ -518,13 +512,16 @@ impl StmtSwitch for StmtSwitchHost {
         if (!name) return self->e->wire.sup->ps_fail( "out of memory");
         (*self->e->wire.arena->node(s)).text2 = name;
         if (!(*self->e->wire.arena->node(s)).text2) return self->e->wire.sup->ps_fail( "out of memory");
-        self->e->slices.control->gotos[self->e->slices.control->ngotos].name = name;
-        if (!self->e->slices.control->gotos[self->e->slices.control->ngotos].name) return self->e->wire.sup->ps_fail( "out of memory");
-        self->e->slices.control->gotos[self->e->slices.control->ngotos].line = (*self->e->wire.arena->node(s)).line;
-        self->e->slices.control->gotos[self->e->slices.control->ngotos].depth = self->e->slices.defer->ndefer_blocks;
-        for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
-            self->e->slices.control->gotos[self->e->slices.control->ngotos].path[i] = self->e->slices.defer->defer_ids[i];
-            self->e->slices.control->gotos[self->e->slices.control->ngotos].has[i] = 0;
+        {
+            struct LabelRow *row = self->e->slices.control->gotos.at(self->e->slices.control->ngotos);
+            row->name = name;
+            if (!row->name) return self->e->wire.sup->ps_fail( "out of memory");
+            row->line = (*self->e->wire.arena->node(s)).line;
+            row->depth = self->e->slices.defer->ndefer_blocks;
+            for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
+                row->path[i] = self->e->slices.defer->defer_ids[i];
+                row->has[i] = 0;
+            }
         }
         self->e->slices.control->ngotos = self->e->slices.control->ngotos + 1;
         self->e->wire.sup->ps_lex_next();

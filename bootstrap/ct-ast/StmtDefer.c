@@ -282,6 +282,7 @@ struct grammar_LabelRow;
 struct grammar_Stmt;
 struct grammar_StmtUninitHost;
 struct grammar_StmtControlHost;
+struct Vec_grammar__LabelRow;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtLoopHost;
 struct grammar_StmtMatchHost;
@@ -819,23 +820,25 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_mark_block(void *self
     }
     id = _self->e->slices.defer->defer_ids[b];
     for (i = 0; i < _self->e->slices.control->nlabels; i++)     {
-        for (j = 0; j < _self->e->slices.control->labels[i].depth; j++)         {
-            if (_self->e->slices.control->labels[i].path[j] == id)             {
-                _self->e->slices.control->labels[i].has[j] = 1;
+        struct grammar_LabelRow * row = ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->labels, i);
+        for (j = 0; j < row->depth; j++)         {
+            if (row->path[j] == id)             {
+                row->has[j] = 1;
             }
         }
     }
     for (i = 0; i < _self->e->slices.control->ngotos; i++)     {
-        for (j = 0; j < _self->e->slices.control->gotos[i].depth; j++)         {
-            if (_self->e->slices.control->gotos[i].path[j] == id)             {
-                _self->e->slices.control->gotos[i].has[j] = 1;
+        struct grammar_LabelRow * row = ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i);
+        for (j = 0; j < row->depth; j++)         {
+            if (row->path[j] == id)             {
+                row->has[j] = 1;
             }
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:338 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:342 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_add(void *self, int node) {
     struct grammar_StmtDefer *_self = self;
     int b;
@@ -857,7 +860,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_add(void *self, int n
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:352 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:356 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_run_node(void *self, int body, int line) {
     struct grammar_StmtDefer *_self = self;
     int r;
@@ -871,7 +874,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_run_node(void *self, 
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:363 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:367 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_prepend(void *self, int node, int base, int on_error) {
     struct grammar_StmtDefer *_self = self;
     int i;
@@ -917,7 +920,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_prepend(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:397 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:401 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_try_attach(void *self, int n) {
     struct grammar_StmtDefer *_self = self;
     int blk;
@@ -949,7 +952,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_try_attach(void *self, int 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:425 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:429 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_flush_block(void *self, int blk, int * tail) {
     struct grammar_StmtDefer *_self = self;
     int i;
