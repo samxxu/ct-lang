@@ -1,0 +1,384 @@
+{
+  "battle": "sh195-d2-tags",
+  "role": "evidence",
+  "head": "784bda1ad819a5cbbfe130a4e4b1cbacc0d16678",
+  "generated_at": "2026-12-26T20:40:15Z",
+  "environment": {
+    "os": "Darwin 27.2.0 arm64; macOS 27.2.1 (build 26B131)",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "binary": "python3 3.15.3; bash; /bin/sh; git",
+    "date_utc": "2026-12-26T20:40:15Z",
+    "repo": "/Users/samxx/dsh-ws/ct-lang",
+    "worktree": "clean except untracked battle/sh195-d2-tags/; this seat writes only verify.json"
+  },
+  "evidence": [
+    {
+      "id": "E-1",
+      "command": "bash tools/check.sh libc-ratchet",
+      "exit": 0,
+      "output": "libc-ratchet: OK (131 units, Mode 3; strcmp=1443 strlen=389 memcpy=83 memcmp=28 snprintf=0 malloc=65 realloc=18 free=461 void *=473)",
+      "reproduced": true
+    },
+    {
+      "id": "E-2",
+      "command": "python3 - <<'PY'\nimport os,re,sys\nsys.path.insert(0,'tools')\nfrom dogfood_metrics import strip_comments_and_literals\nrx=re.compile(r'\\brealloc\\s*\\(')\nsites=[]\nfor dp,_,fs in os.walk('selfhost/ct-ast'):\n    for fn in sorted(fs):\n        if not fn.endswith('.ct') or fn.endswith('.m.ct'): continue\n        p=os.path.join(dp,fn); rel=os.path.relpath(p,'.').replace(os.sep,'/')\n        body=strip_comments_and_literals(open(p,encoding='utf-8').read())\n        for i,line in enumerate(body.splitlines(),1):\n            if rx.search(line): sites.append((rel,i,line.strip()))\nprint('clean_realloc_sites=%d' % len(sites))\nfor rel,i,line in sites: print('%s:%d\\t%s' % (rel,i,line))\nPY",
+      "exit": 0,
+      "output": "clean_realloc_sites=18\nselfhost/ct-ast/tir/TBuilder.type.ct:506\tgrown = realloc(*slot, (size_t)ncap * (size_t)row);\nselfhost/ct-ast/tir/TModule.type.ct:559\tgrown = realloc(*slot, (size_t)ncap * (size_t)row);\nselfhost/ct-ast/grammar/ParseSupport.h.ct:1810\tgrown = (char *)realloc(self->flags.raw, (size_t)cap);\nselfhost/ct-ast/lir/LModule.type.ct:493\tgrown = realloc(*slot, (size_t)ncap * (size_t)row);\nselfhost/ct-ast/lir/LowerExpr.type.ct:214\tgrown = (char *)realloc(c->buf, (size_t)ncap);\nselfhost/ct-ast/source/Sh.h.ct:72\tnp = (char *)realloc(*buf, (size_t)ncap);\nselfhost/ct-ast/source/Sh.h.ct:444\tgrown = (char *)realloc(buf, (size_t)ncap);\nselfhost/ct-ast/source/Sh.h.ct:478\tgrown = (char *)realloc(buf, (size_t)ncap);\nselfhost/ct-ast/semantics/TypeInitRewrite.type.ct:377\tgrown = (char *)realloc(*buf, (size_t)ncap);\nselfhost/ct-ast/symbols/Symbols.type.ct:95\tgrown = realloc(*rows, (size_t)next * (size_t)size);\nselfhost/ct-ast/ast/Arena.type.ct:217\tgrown = (struct Node *)realloc(self->nodes, (size_t)cap * sizeof(*self->nodes));\nselfhost/ct-ast/build/AmalgamWriter.h.ct:88\tgrown = (int *)realloc(rows, (size_t)next * (size_t)size);\nselfhost/ct-ast/build/Cache.type.ct:127\tgrown = (char *)realloc(buf, (size_t)ncap);\nselfhost/ct-ast/build/Module.h.ct:2792\tdeps = (char *)realloc(m->program.unit_table.units->at(u)->dep, (size_t)cap * MAX_TEXT);\nselfhost/ct-ast/build/ModuleBoundary.type.ct:493\tgrown = (char *)realloc(line, (size_t)cap);\nselfhost/ct-ast/pkg/PkgIndex.type.ct:44\tp = (char *)realloc(*errs, (size_t)nc * (size_t)INDEX_ERR_STRIDE);\nselfhost/ct-ast/pkg/PkgInstall.type.ct:1934\tchar *grown = (char *)realloc(out, (size_t)outcap);\nselfhost/ct-ast/pkg/PkgText.h.ct:169\tnp = (char *)realloc(p, size);",
+      "reproduced": true
+    },
+    {
+      "id": "E-3",
+      "command": "python3 - <<'PY'\nimport os,re,sys\nsys.path.insert(0,'tools')\nfrom dogfood_metrics import strip_comments_and_literals\nrx=re.compile(r'\\brealloc\\s*\\(')\nsites=[]\nfor dp,_,fs in os.walk('selfhost/ct-ast'):\n    for fn in sorted(fs):\n        if not fn.endswith('.ct') or fn.endswith('.m.ct'): continue\n        p=os.path.join(dp,fn)\n        body=strip_comments_and_literals(open(p,encoding='utf-8').read())\n        for i,line in enumerate(body.splitlines(),1):\n            if rx.search(line): sites.append((fn,i))\nB={('Arena.type.ct',217),('LModule.type.ct',493),('TModule.type.ct',559),('TBuilder.type.ct',506),('Symbols.type.ct',95),('AmalgamWriter.h.ct',88),('Module.h.ct',2792)}\nC={('PkgText.h.ct',169),('Cache.type.ct',127),('LowerExpr.type.ct',214),('PkgInstall.type.ct',1934),('ModuleBoundary.type.ct',493),('TypeInitRewrite.type.ct',377),('Sh.h.ct',72),('Sh.h.ct',444),('Sh.h.ct',478),('ParseSupport.h.ct',1810),('PkgIndex.type.ct',44)}\nA={('StmtSwitch.type.ct',133),('Diag',165),('Module.h.ct',2759),('Module.h.ct',2780),('Module.h.ct',2806),('PkgStore',371),('Pkg',353),('Pkg',614),('PkgMeta',249),('SymbolsTypeText.type.ct',350),('SymbolsTypeText.type.ct',390),('ExprCallCheck',323),('Parser',969),('Parser',4329)}\ns=set(sites)\nprint('total=%d B=%d C=%d other=%d' % (len(sites),len(s&B),len(s&C),len(s-(B|C))))\nprint('B_missing=%s C_missing=%s' % (sorted(B-s),sorted(C-s)))\nprint('A_overlap=%s' % sorted(s&A))\nprint('A_entries_without_exact_path=%d' % len([x for x in A if '.' not in x[0]]))\nPY\nawk -F'\\t' '!/^#/{s+=$8} END{print \"realloc_pin_sum=\"s}' tools/gates/libc-ratchet-baseline.tsv",
+      "exit": 0,
+      "output": "total=18 B=7 C=11 other=0\nB_missing=[] C_missing=[]\nA_overlap=[]\nA_entries_without_exact_path=8\nrealloc_pin_sum=18",
+      "reproduced": true
+    },
+    {
+      "id": "E-4",
+      "command": "git log -1 --format='%H %s' 5df79ffce; echo '--- Module.h at 5df79ffce ---'; git show 5df79ffce:selfhost/ct-ast/build/Module.h.ct | grep -n 'realloc('; echo '--- PkgIndex at 5df79ffce ---'; git show 5df79ffce:selfhost/ct-ast/pkg/PkgIndex.type.ct | grep -n 'realloc('",
+      "exit": 0,
+      "output": "5df79ffcee501dc5bbafd78c787fb735e24c3cb6 docs: D-83 SH-195 D2 收口射程裁定——A 档 14 处直转 / B 档挂 M2-M5 / C 档归 Str 线\n--- Module.h at 5df79ffce ---\n2759:        grown = (struct Unit *)realloc(m->program.unit_table.units, (size_t)cap * sizeof(*grown));\n2780:        grown = (const char **)realloc((void *)m->program.imports.incdirs,\n2802:        deps = (char *)realloc(m->program.unit_table.units[u].dep, (size_t)cap * MAX_TEXT);\n2806:        ids = (int *)realloc(m->program.unit_table.units[u].depu, (size_t)cap * sizeof(*ids));\n--- PkgIndex at 5df79ffce ---\n44:        p = (char *)realloc(*errs, (size_t)nc * (size_t)INDEX_ERR_STRIDE);",
+      "reproduced": true
+    },
+    {
+      "id": "E-5",
+      "command": "grep -n '^| \\*\\*D-83\\*\\*' docs/planning/task-dispatch-2026-12-13.md",
+      "exit": 0,
+      "output": "41:| **D-83** | **SH-195 D2 收口射程裁定（2026-12-26 USER 批\"同意\"）**——DEV 状态\"余 32 处零散\"上交射程裁定权；REQ/REV 逐条枚举 32 处（精确核账一致）并分类：**A 档可直转 14 处**（`Vec<T>` 语义等价的元素数组：StmtSwitch:133、Diag:165、Module:2759/2780/2806、PkgStore:371、Pkg:353/614、PkgMeta:249、SymbolsTypeText:350/390、ExprCallCheck:323、Parser:969/4329）→ DEV 逐文件清零（红→绿照旧）；**B 档需前置 7 处**——`Arena.type.ct:217` 按 [D-104](../decisions/D-104.md) (a) **永久射程外**，LModule:493/TModule:559/TBuilder:506/Symbols:95/AmalgamWriter:88 stride/池行**挂 M2–M5 随行**；**C 档字节缓冲 10 处**（PkgText:169、Cache:127、LowerExpr:214、PkgInstall:1942、ModuleBoundary:493、TypeInitRewrite:377、Sh:72/444/478、ParseSupport:1810）**划出 battle A 射程、归 D3/Str 线**。收口口径：D2 余数 = B+C 挂账数（不再是绝对 0），豁免/挂账位点按 tagged-exception 注释标签显式化（复用 free_fn_check 先例，134 个先例），SH-230 度量同步；射程口径已写入 [dogfooding](dogfooding.md) §2 D2 行 | [dogfooding](dogfooding.md) §2 |",
+      "reproduced": true
+    },
+    {
+      "id": "E-6",
+      "command": "python3 - <<'PY'\nrow=open('docs/planning/task-dispatch-2026-12-13.md',encoding='utf-8').read().splitlines()[40]\nfor s in ['32 处','A 档可直转 14 处','B 档需前置 7 处','C 档字节缓冲 10 处','Module:2802','PkgIndex','Module:2759/2780/2806','PkgInstall:1942']:\n    print('%s=%s' % (s, s in row))\nPY",
+      "exit": 0,
+      "output": "32 处=True\nA 档可直转 14 处=True\nB 档需前置 7 处=True\nC 档字节缓冲 10 处=True\nModule:2802=False\nPkgIndex=False\nModule:2759/2780/2806=True\nPkgInstall:1942=True",
+      "reproduced": true
+    },
+    {
+      "id": "E-7",
+      "command": "date -u +%Y-%m-%dT%H:%M:%SZ; sed -n '1,26p' tools/gates/free_fn_check.py; sed -n '40,42p' tools/gates/free_fn_check.py; sed -n '77,86p' tools/gates/free_fn_check.py; python3 tools/gates/free_fn_check.py --root . --baseline tools/gates/ct-free-baseline.tsv",
+      "exit": 0,
+      "output": "2026-12-26T20:40:15Z\n#!/usr/bin/env python3\n\"\"\"free_fn_check.py - SH-137 free-function threshold (REF-3 O0-b §6).\n\n`selfhost/ct-ast` keeps a small, enumerated set of free functions.  A new one\nmust be either a method on its object or a tagged exception:\n\n    /* ct-free: ffi -- only converts argv and calls Installer.get once */\n    pub int ct_pkg_get(int argc, char **argv, ...);\n\nCategories: pure | factory | ffi | entry | test.  The tag must sit on the\nfunction's line or in the contiguous comment block directly above it, carry a\nreason of at least 8 characters, and must not be used on an impl method.\n\nThe existing tree is pinned by `tools/gates/ct-free-baseline.tsv`\n(`path<TAB>count`): a unit may keep its recorded number of *untagged* free\nfunctions; one more is red.  A tagged exception is always accepted.  The\nbaseline may only shrink (`--write-baseline` refuses to raise a count).\n\nModes:\n  (default)          ratchet check against the baseline\n  --ratchet          same, but only for paths changed since the baseline sha\n  --write-baseline   rewrite the baseline (shrink only)\n  --selftest         the five negative fixtures from the design\n\nExit: 0 pass, 1 violation, 2 usage / environment error.\n\"\"\"\nCATEGORIES = (\"pure\", \"factory\", \"ffi\", \"entry\", \"test\", \"callback\")\nDEFAULT_BASELINE = os.path.join(HERE, \"ct-free-baseline.tsv\")\nLABEL_RE = re.compile(r\"ct-free:\\s*([A-Za-z_]+)\\s*(?:--\\s*(.*))?\")\ndef label_error(label):\n    cat, reason = label\n    if cat not in CATEGORIES:\n        return \"ct-free category %r is not one of %s\" % (cat, \"|\".join(CATEGORIES))\n    if \"TBD\" in reason or \"<\" in reason or \">\" in reason:\n        return \"ct-free reason is a placeholder\"\n    if len(reason) < 8:\n        return \"ct-free reason is missing or shorter than 8 characters\"\n    return None\n\nfree_fn_check: OK (25 unit(s), 0 legacy free function(s), 134 tagged exception(s))",
+      "reproduced": true
+    },
+    {
+      "id": "E-8",
+      "command": "python3 tools/gates/free_fn_check.py --selftest",
+      "exit": 0,
+      "output": "free_fn_check selftest: ok (9 negative(s) red, 2 positive green)",
+      "reproduced": true
+    },
+    {
+      "id": "E-9",
+      "command": "cat tools/gates/dogfood-adt-baseline.json; echo '--- adt-signals ---'; bash tools/check.sh adt-signals",
+      "exit": 0,
+      "output": "{\n  \"payload_adt_enums\": 0,\n  \"payload_match_arms\": 0,\n  \"synthetic_match_cast\": 63,\n  \"tag_define_copies\": 2156,\n  \"tag_elseif_chains\": 32\n}\n--- adt-signals ---\ndogfood-adt: OK (synthetic_match_cast=63 tag_elseif_chains=32 tag_define_copies=2156 payload_adt_enums=0 payload_match_arms=0)",
+      "reproduced": true
+    },
+    {
+      "id": "E-10",
+      "command": "python3 tools/dogfood_metrics.py --print",
+      "exit": 0,
+      "output": "adt/scope              synthetic_match_cast    tag_elseif_chains    tag_define_copies    payload_adt_enums   payload_match_arms\nast                                       0                    0                    0                    0                    0\nbuild                                     0                    0                    0                    0                    0\ncli                                       0                    0                    0                    0                    0\ndiag                                      0                    0                    0                    0                    0\nemit                                     35                   19                  270                    0                    0\ngrammar                                   4                    8                 1210                    0                    0\nlex                                       0                    0                    0                    0                    0\nlib                                       0                    0                    0                    0                    0\nlir                                       6                    1                  386                    0                    0\npkg                                       0                    2                    0                    0                    0\nprogram                                   0                    0                    0                    0                    0\nselfhost                                  0                    0                    0                    0                    0\nsemantics                                10                    1                   61                    0                    0\nsource                                    0                    0                    0                    0                    0\nsymbols                                   0                    0                    0                    0                    0\ntir                                       8                    1                  229                    0                    0\nTOTAL                                    63                   32                 2156                    0                    0\n# synthetic_match_cast: `match ((Enum){ .tag = ... })`, down-only.\n# tag_elseif_chains: `if/else if` chains with >=3 branches whose conditions\n#   mention tag/kind/op/aux (substring; target_kind/ekind/opc count), down-only\n#   (D-78 unified caliber).\n# tag_define_copies: per-file `#define N_*/LE_*/LS_*/TK_*/TS_*/B_*` copies\n#   beyond the first definition of the name, down-only.\n# payload_adt_enums: enum declarations with >=1 payload variant field, up-only.\n# payload_match_arms: match arms binding >=1 payload field, up-only.\n\ndomain                    switch  snprintf fixed_buf array_field global_state       match       vec    vec_op    intern  errdefer\nast                            0         0         0         0         0         0         0         0         1         0\nbuild                          0         0        21        23         0         0         5        55         0         0\ncli                            0         0         2         5         0         1         2         2         2         0\ndiag                           0         0         0         0         0         2         1        26         5         0\nemit                           0         0        20        22         0        37        24       220       108         0\ngrammar                        0         0        14        43         0         8        89       358       576         0\nlex                            0         0         0         0         0         0         2         6         0         0\nlib                            0         0         0         0         0         0         8         4         0         0\nlir                            0         0        24        25         0         7        24        92        47         0\npkg                            0         0        28        26         1         0        20       141         0         0\nprogram                        0         0         1         3         0         0         9         1         2         0\nselfhost                       0         0         0         0         0         0         0         1         0         0\nsemantics                      0         0         2         7         0        11         9        28        45         0\nsource                         0         0         0         0         0         0         2        17         4         1\nsymbols                        0         0        10        10         0         0        19        30       113         0\ntir                            0         0         2         3         0         9         2        57        84         0",
+      "reproduced": true
+    },
+    {
+      "id": "E-11",
+      "command": "python3 - <<'PY'\nimport sys; sys.path.insert(0,'tools'); import dogfood_metrics as d\na='match ((Enum){ .tag = 1 });\\n'\nc='/* ct-d2: B -- stride pool */\\n'+a\nprint('raw=', d.adt_counts(d.strip_comments_and_literals(a)))\nprint('commented=', d.adt_counts(d.strip_comments_and_literals(c)))\nprint('same=', d.adt_counts(d.strip_comments_and_literals(a)) == d.adt_counts(d.strip_comments_and_literals(c)))\nPY",
+      "exit": 0,
+      "output": "raw= {'synthetic_match_cast': 1, 'tag_elseif_chains': 0, 'payload_adt_enums': 0, 'payload_match_arms': 0}\ncommented= {'synthetic_match_cast': 1, 'tag_elseif_chains': 0, 'payload_adt_enums': 0, 'payload_match_arms': 0}\nsame= True",
+      "reproduced": true
+    },
+    {
+      "id": "E-12",
+      "command": "grep -rn \"ct-d2:\" selfhost tools/check.sh tools/gates 2>/dev/null | head -5; echo \"ct_d2_matches=$(grep -rl \"ct-d2:\" selfhost tools/check.sh tools/gates 2>/dev/null | wc -l | tr -d ' ')\"; grep -n \"libc-ratchet)\\|adt-signals)\" tools/check.sh",
+      "exit": 0,
+      "output": "ct_d2_matches=0\n205:  libc-ratchet) libc_ratchet ;;\n207:  adt-signals) adt_signals ;;",
+      "reproduced": true
+    },
+    {
+      "id": "E-13",
+      "command": "grep -n 'a .type.ct unit cannot define a function' selfhost/ct-ast/grammar/Parser.h.ct",
+      "exit": 0,
+      "output": "5030:                    \"a .type.ct unit cannot define a function\", PsUtilNs::path());",
+      "reproduced": true
+    }
+  ],
+  "anchors": [
+    {
+      "file": "docs/planning/task-dispatch-2026-12-13.md",
+      "line": 41,
+      "note": "D-83 text: claims 32 total / A14 / B7 / C10; explicit B list has six sites and C list ten; no Module:2802 or PkgIndex; cites 134 ct-free precedents."
+    },
+    {
+      "file": "docs/planning/dogfooding.md",
+      "line": 40,
+      "note": "D2 scope: element arrays; Arena permanently out; TIR/LIR/Symbols stride rows pending M2-M5."
+    },
+    {
+      "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+      "line": 34,
+      "note": "Card says B/C tags and SH-230 metric sync are pending; calls the named-list gap 1 and names Module.h.ct:2802 and PkgIndex.type.ct:44."
+    },
+    {
+      "file": "docs/planning/master-schedule.md",
+      "line": 133,
+      "note": "SH-195 window: D2 currently 18; tagged-exception and SH-230 sync pending; owner DEV."
+    },
+    {
+      "file": "battle/sh195-d2-tags/question.md",
+      "line": 53,
+      "note": "B candidate list: 7 current sites."
+    },
+    {
+      "file": "battle/sh195-d2-tags/question.md",
+      "line": 56,
+      "note": "C candidate list: 11 current sites, including PkgIndex:44."
+    },
+    {
+      "file": "battle/sh195-d2-tags/question.md",
+      "line": 65,
+      "note": "J-1 criterion."
+    },
+    {
+      "file": "battle/sh195-d2-tags/question.md",
+      "line": 66,
+      "note": "J-2 criterion."
+    },
+    {
+      "file": "battle/sh195-d2-tags/question.md",
+      "line": 67,
+      "note": "J-3 criterion."
+    },
+    {
+      "file": "battle/sh195-d2-tags/question.md",
+      "line": 68,
+      "note": "J-4 criterion."
+    },
+    {
+      "file": "battle/sh195-d2-tags/question.md",
+      "line": 69,
+      "note": "J-5 criterion."
+    },
+    {
+      "file": "tools/gates/free_fn_check.py",
+      "line": 7,
+      "note": "ct-free tag syntax example."
+    },
+    {
+      "file": "tools/gates/free_fn_check.py",
+      "line": 10,
+      "note": "Docstring lists pure|factory|ffi|entry|test."
+    },
+    {
+      "file": "tools/gates/free_fn_check.py",
+      "line": 40,
+      "note": "Actual CATEGORIES also includes callback."
+    },
+    {
+      "file": "tools/gates/free_fn_check.py",
+      "line": 42,
+      "note": "LABEL_RE for ct-free category and optional reason."
+    },
+    {
+      "file": "tools/gates/free_fn_check.py",
+      "line": 77,
+      "note": "label_error rejects unknown category, placeholder and <8-character reason."
+    },
+    {
+      "file": "tools/gates/free_fn_check.py",
+      "line": 88,
+      "note": "scan_tree examines function/method headers only."
+    },
+    {
+      "file": "tools/dogfood_metrics.py",
+      "line": 108,
+      "note": "strip_comments_and_literals blanks comments/literals while preserving newlines."
+    },
+    {
+      "file": "tools/dogfood_metrics.py",
+      "line": 259,
+      "note": "adt_counts computes the five SH-230 signals on stripped bodies (four per-file here)."
+    },
+    {
+      "file": "tools/dogfood_metrics.py",
+      "line": 294,
+      "note": "scan_adt feeds every file through strip_comments_and_literals."
+    },
+    {
+      "file": "tools/gates/dogfood_adt_check.py",
+      "line": 70,
+      "note": "compare enforces down-only for synthetic/tag chains/tag define and up-only for payload signals."
+    },
+    {
+      "file": "tools/gates/dogfood_adt_check.py",
+      "line": 107,
+      "note": "write() refuses to launder a worsening into a new baseline."
+    },
+    {
+      "file": "tools/gates/libc_ratchet_check.py",
+      "line": 40,
+      "note": "libc ratchet imports the same comment/literal stripper."
+    },
+    {
+      "file": "tools/gates/libc_ratchet_check.py",
+      "line": 48,
+      "note": "CALLS includes realloc."
+    },
+    {
+      "file": "tools/gates/libc_ratchet_check.py",
+      "line": 59,
+      "note": "count_text counts after stripping."
+    },
+    {
+      "file": "tools/gates/dogfood-adt-baseline.json",
+      "line": 1,
+      "note": "Current five-signal pin: 63/32/2156/0/0."
+    },
+    {
+      "file": "selfhost/ct-ast/build/Module.h.ct",
+      "line": 2792,
+      "note": "Current clean realloc; at D-83 commit 5df79ffce the dep realloc was line 2802."
+    },
+    {
+      "file": "selfhost/ct-ast/pkg/PkgIndex.type.ct",
+      "line": 44,
+      "note": "Current and D-83-commit clean realloc at line 44; not named in D-83 text."
+    },
+    {
+      "file": "selfhost/ct-ast/grammar/Parser.h.ct",
+      "line": 5030,
+      "note": ".type.ct unit cannot define a function."
+    },
+    {
+      "file": "tools/check.sh",
+      "line": 205,
+      "note": "libc-ratchet dispatcher; no D2 site-level gate."
+    },
+    {
+      "file": "tools/check.sh",
+      "line": 207,
+      "note": "adt-signals dispatcher."
+    }
+  ],
+  "checks": {
+    "J-1": {
+      "scope": [
+        "current 18 clean realloc sites",
+        "B/C split vs D-83 7+10",
+        "unlisted Module/PkgIndex",
+        "A14 non-overlap"
+      ],
+      "result": "Relevant counts reproduced: current 18 = B7/C11 (candidate sets, no other), pin sum 18; D-83 text claims 32 total but A14+B7+C10=31 and its explicit lists omit Module:2802 and PkgIndex:44, so the exact list/count reconciliation remains open. Current sites do not overlap the A list.",
+      "facts": [
+        "E-1/E-2: libc-ratchet is green at realloc=18; a Mode-3 clean scan lists exactly 18 realloc sites.",
+        "E-3: classifying those 18 against question.md's candidate sets gives total=18, B=7, C=11, other=0; both missing sets empty; realloc pin sum is 18.",
+        "E-4: at 5df79ffce Module.h has clean reallocs at 2759, 2780, 2802, 2806; PkgIndex.type.ct has one at 44.",
+        "E-5/E-6: D-83 claims 32 total, A14, B7, C10, cites D-104, and does not contain Module:2802 or PkgIndex; its B list names six sites (Arena + LModule/TModule/TBuilder/Symbols/AmalgamWriter) and its C list names ten sites (PkgText/Cache/LowerExpr/PkgInstall/ModuleBoundary/TypeInitRewrite/Sh 3/ParseSupport). Current B7/C11 requires the omitted Module:2802 (now 2792) and PkgIndex:44.",
+        "Current clean sites contain no StmtSwitch/Diag/PkgStore/Pkg/PkgMeta/SymbolsTypeText/ExprCallCheck/Parser realloc, and Module.h's only current site is 2792, not A lines 2759/2780/2806; current 18 exactly matches the B/C candidate sets."
+      ],
+      "evidence": [
+        "E-1",
+        "E-2",
+        "E-3",
+        "E-4",
+        "E-5",
+        "E-6"
+      ]
+    },
+    "J-2": {
+      "scope": [
+        "tag syntax/categories/reason",
+        "site vs function level",
+        "ct-free/libc/.type.ct/comment-strip compatibility"
+      ],
+      "result": "The existing ct-free syntax can express a category and a >=8-character reason and is green with 134 tagged exceptions, but its scanner is function-level; no site-level ct-d2 syntax exists at HEAD. Comments are stripped before libc/SH-230 counting, so comment-only tags do not alter those metrics.",
+      "facts": [
+        "E-7: tag syntax is /* ct-free: <category> -- <reason> */; label_error requires a known category and a non-placeholder reason of >=8 chars; tags may sit on the function header or contiguous comment block; impl methods may not carry them. Actual CATEGORIES are pure/factory/ffi/entry/test/callback (docstring lists five). Current run: 25 units, 0 legacy, 134 tagged.",
+        "E-8: free_fn_check selftest passes 9 negative and 2 positive fixtures; E-7/E-13 preserve the current tree's existing gates and .type.ct function prohibition.",
+        "E-7/E-12: labels_for and scan_tree inspect function records only; no ct-d2 tags exist and free_fn_check does not scan call sites.",
+        "E-7/E-12: libc-ratchet and adt-signals remain green; comments or comment-only tags are removed by strip_comments_and_literals (E-9/E-11) and do not alter realloc or SH-230 counts."
+      ],
+      "evidence": [
+        "E-7",
+        "E-8",
+        "E-9",
+        "E-11",
+        "E-12",
+        "E-13"
+      ]
+    },
+    "J-3": {
+      "scope": [
+        "red/green for untagged realloc, invalid category/short reason, duplicate tags",
+        "B/C pin",
+        "tools/check.sh/check-all hookup"
+      ],
+      "result": "Not demonstrated at HEAD: no ct-d2 site-level gate or tags exist, so A-option red/green cases and a B/C pin cannot be exercised. free_fn_check's selftests are function-level and green; libc-ratchet pins only per-unit totals (realloc pin sum 18).",
+      "facts": [
+        "E-12: ct_d2_matches=0; tools/check.sh exposes libc-ratchet and adt-signals, with no D2 site-level dispatcher.",
+        "E-7/E-8: free_fn_check selftest is 9 negative/2 positive, but its scanner is function-level and current tagged count is 134; it does not detect unlabelled realloc call sites or duplicate call-site tags.",
+        "E-1/E-3: libc-ratchet is green at 18 and its baseline pin is a per-unit realloc total (sum 18), not a B/C split.",
+        "No A-option gate or source modification exists in this tree; J-3 red/green evidence cannot be produced without implementing it, which this evidence seat is forbidden to do."
+      ],
+      "evidence": [
+        "E-1",
+        "E-3",
+        "E-7",
+        "E-8",
+        "E-12"
+      ]
+    },
+    "J-4": {
+      "scope": [
+        "SH-230 five-signal pins",
+        "comment stripping",
+        "check behavior"
+      ],
+      "result": "Pins reproduced as 63/32/2156/0/0; adt-signals is green; a synthetic ct-d2 comment leaves ADT counts unchanged. Comment-only tags therefore do not require a signal re-pin, but the full gate must be rerun after tags land.",
+      "facts": [
+        "E-9: dogfood-adt-baseline.json pin = synthetic_match_cast 63, tag_elseif_chains 32, tag_define_copies 2156, payload_adt_enums 0, payload_match_arms 0; bash tools/check.sh adt-signals OK with identical totals.",
+        "E-10: dogfood_metrics --print TOTAL row matches those five values.",
+        "E-11: strip_comments_and_literals blanks C comments/literals preserving newlines; a sample match cast with a /* ct-d2: B -- stride pool */ comment has identical adt_counts (synthetic_match_cast=1; other per-file signals 0).",
+        "Anchors: libc ratchet, scan_adt and count_text all call the same stripper; dogfood_adt_check compare enforces down-only for synthetic/tag-chain/tag-define and up-only for payload signals; write refuses worsening; tag_define_copies is cross-file but uses the same stripped body."
+      ],
+      "evidence": [
+        "E-9",
+        "E-10",
+        "E-11"
+      ]
+    },
+    "J-5": {
+      "scope": [
+        "cost/ownership",
+        "mandatory gate",
+        "blocking D2 close",
+        "134 precedent",
+        "D-83 list discrepancy closure"
+      ],
+      "result": "Cost/ownership facts recorded, without selecting A/B/C: D-83 requires tags + SH-230 sync; card/schedule still mark them pending; 134 tagged exceptions matches the cited precedent; current 18 is B7/C11 and no site-level gate or tags exist. A would require a new site-level gate/check-all hookup and B/C pin; B relies on function-level ct-free only; C is manual. The two omitted D-83 sites leave the list discrepancy unresolved.",
+      "facts": [
+        "E-5/E-6: D-83 requires tagged-exception labels plus SH-230 sync and cites 134 precedents; it names 32 total with A14/B7/C10 arithmetic, while listing six B sites and ten C sites and omitting Module:2802 and PkgIndex.",
+        "Anchors: card line 34 says tags/SH-230 are pending and calls the list gap 1 while naming both omitted sites; master-schedule line 133 records D2 at 18, tags/SH-230 pending, owner DEV; E-3 gives the actual B7/C11 split.",
+        "E-7/E-8: current ct-free has 134 tagged exceptions and 0 legacy untagged functions; its selftest is 9 negative/2 positive. Its scanner and gate are function-level, so it is not a site-level D2 gate.",
+        "E-12: no ct-d2 tags or D2 dispatcher exist; E-1/E-3 show libc-ratchet pins only the total (18), not B/C categories. No cost estimate for a not-yet-written gate can be verified beyond these facts."
+      ],
+      "evidence": [
+        "E-1",
+        "E-3",
+        "E-5",
+        "E-6",
+        "E-7",
+        "E-8",
+        "E-12"
+      ]
+    }
+  },
+  "limitations": [
+    "No site-level ct-d2 gate/tag implementation exists at HEAD; J-3 red/green for option A/B cannot be exercised. J-3 is recorded as not demonstrated, not green.",
+    "No full check-all was run by this seat; only the required gates and commands were reproduced.",
+    "The D-83 A list uses abbreviated filenames; A overlap was checked via the current 18 exactly matching the question's B7/C11 candidates plus absence of A line entries, not a full path-by-path diff of all A entries.",
+    "The synthetic comment-strip test exercised the four within-file ADT signals; tag_define_copies is cross-file and uses the same stripped body but was not independently varied.",
+    "No source, card, specification, claim, or counter file was modified by this seat; only battle/sh195-d2-tags/verify.json was created."
+  ]
+}
