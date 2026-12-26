@@ -1321,7 +1321,7 @@ impl PkgInstallFetchOps for PkgInstall {
         struct stat st;
         const char *pname, *pver;
         struct DepList pdeps;
-        struct LockRow *lrows;
+        Vec<LockRow> lrows;
         const char *cf, *lf, *rq;
         char *vdir;
         char *allcf, *alldf, *qcf, *qlf;
@@ -1332,7 +1332,7 @@ impl PkgInstallFetchOps for PkgInstall {
         int ilinecap;
         char *imp = PkgTextBufNs::pkgo_row(arena);
         char *rel, *cand;
-        int nlock, lockcap, i, j, rc, units, seen, hasdir;
+        int nlock, i, j, rc, units, seen, hasdir;
         size_t nl;
         (void)arena;
 
@@ -1343,8 +1343,6 @@ impl PkgInstallFetchOps for PkgInstall {
         pdeps.n = 0;
         pdeps.cap = 0;
         nlock = 0;
-        lockcap = 0;
-        lrows = NULL;
         rc = 0;
         units = 0;
         hasdir = 0;
@@ -1368,7 +1366,7 @@ impl PkgInstallFetchOps for PkgInstall {
             fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
             return 1;
         }
-        if (PkgLockNs::pkg_verify_lock(prog, 0, &lrows, &nlock, &lockcap) != 0) return 1;
+        if (PkgLockNs::pkg_verify_lock(prog, 0, &lrows, &nlock) != 0) return 1;
 
         for (i = 0; i < pdeps.n; i++) {
             char *spec;
@@ -1381,10 +1379,10 @@ impl PkgInstallFetchOps for PkgInstall {
             }
             seen = 0;
             for (j = 0; j < nlock; j++) {
-                const char *ls = strrchr(lrows[j].name, '/');
-                if ((strcmp(lrows[j].name, dname) == 0
+                const char *ls = strrchr(lrows.at(j)->name, '/');
+                if ((strcmp(lrows.at(j)->name, dname) == 0
                      || (ls != NULL && strcmp(ls + 1, dname) == 0))
-                    && PkgMetaIndexNs::pkgo_range_match(arena, drange, lrows[j].ver))
+                    && PkgMetaIndexNs::pkgo_range_match(arena, drange, lrows.at(j)->ver))
                     seen = 1;
             }
             if (!seen) {
@@ -1396,25 +1394,26 @@ impl PkgInstallFetchOps for PkgInstall {
         if (rc != 0) return 1;
 
         for (i = 0; i < nlock; i++) {
+            struct LockRow *lrow = lrows.at(i);
             /* SH-176: a `dir` row is a live local tree, and the default build
                refuses it without the explicit opt-in, so the command printed
                below must carry that opt-in too or it cannot run. */
-            if (strcmp(lrows[i].typ, "dir") == 0) hasdir = 1;
+            if (strcmp(lrows.at(i)->typ, "dir") == 0) hasdir = 1;
             /* S7: every lock row is store-backed; the version directory plus
                the declared ns-root is the include root. */
-            vdir = PkgStoreNs::pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
+            vdir = PkgStoreNs::pkg_store_pkgdir(lrows.at(i)->name, lrows.at(i)->ver);
             if (!vdir) return 1;
-            if (strcmp(lrows[i].ns, ".") == 0)
-                lrows[i].ipath = PkgTextBufNs::pkgo_text_dup(arena, vdir);
+            if (strcmp(lrows.at(i)->ns, ".") == 0)
+                lrow->ipath = PkgTextBufNs::pkgo_text_dup(arena, vdir);
             else
-                lrows[i].ipath = pkg_pathf(arena, "%s/%s", vdir, lrows[i].ns);
-            if (!lrows[i].ipath) return 1;
+                lrow->ipath = pkg_pathf(arena, "%s/%s", vdir, lrows.at(i)->ns);
+            if (!lrows.at(i)->ipath) return 1;
             if (PkgMetaNs::pkg_read_meta(vdir, &cf, &lf, &rq) != 0) {
                 fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n",
-                        lrows[i].name);
+                        lrows.at(i)->name);
                 return 1;
             }
-            if (PkgMetaNs::pkg_check_requires(lrows[i].name, rq) != 0) {
+            if (PkgMetaNs::pkg_check_requires(lrows.at(i)->name, rq) != 0) {
                 if (!self->force) {
                     fprintf(stderr, "ctc: use --force to install anyway\n");
                     return 1;
@@ -1480,10 +1479,10 @@ impl PkgInstallFetchOps for PkgInstall {
                         if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
                     }
                     for (j = 0; !seen && j < nlock; j++) {
-                        cand = pkg_pathf(arena, "%s/%s.h.ct", lrows[j].ipath, rel);
+                        cand = pkg_pathf(arena, "%s/%s.h.ct", lrows.at(j)->ipath, rel);
                         if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
                         if (!seen) {
-                            cand = pkg_pathf(arena, "%s/%s.ct", lrows[j].ipath, rel);
+                            cand = pkg_pathf(arena, "%s/%s.ct", lrows.at(j)->ipath, rel);
                             if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
                         }
                     }

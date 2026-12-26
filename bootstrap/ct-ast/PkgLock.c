@@ -553,6 +553,7 @@ struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
+struct Vec_pkg__LockRow;
 struct Vec_pkg__LockParsedRow;
 struct pkg_PkgGitNs;
 struct pkg_PkgGit;
@@ -567,8 +568,230 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 
+static void Vec_pkg__LockRow__elem_retain(struct pkg_LockRow *e);
+static void Vec_pkg__LockRow__elem_release(struct pkg_LockRow *e);
 static void Vec_pkg__LockParsedRow__elem_retain(struct pkg_LockParsedRow *e);
 static void Vec_pkg__LockParsedRow__elem_release(struct pkg_LockParsedRow *e);
+struct Vec_pkg__LockRow ct_Vec_pkg__LockRow_from(struct pkg_LockRow * items, int n) {
+    struct Vec_pkg__LockRow v;
+    void * raw;
+    struct pkg_LockRow * nd;
+    size_t bytes;
+    int i;
+    v.h = (struct Buf *)(malloc(sizeof(struct Buf)));
+    if (v.h == 0)     {
+        abort();
+    }
+    v.h->refs = 1;
+    v.h->len = 0;
+    v.h->cap = 0;
+    v.h->data = 0;
+    if (((items == 0) || (n <= 0)))     {
+        return v;
+    }
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
+    if (raw == 0)     {
+        abort();
+    }
+    nd = raw;
+    v.h->data = nd;
+    memcpy(v.h->data, items, bytes);
+    for (i = 0; i < n; i++)     {
+        Vec_pkg__LockRow__elem_retain((&nd[i]));
+    }
+    v.h->len = n;
+    v.h->cap = n;
+    return v;
+}
+
+int ct_Vec_pkg__LockRow_len(void *self) {
+    struct Vec_pkg__LockRow *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return _self->h->len;
+}
+
+struct pkg_LockRow ct_Vec_pkg__LockRow_get(void *self, int i) {
+    struct Vec_pkg__LockRow *_self = self;
+    struct pkg_LockRow z;
+    struct pkg_LockRow * d;
+    memset((&z), 0, sizeof(z));
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return z;
+    }
+    d = _self->h->data;
+    return d[i];
+}
+
+int ct_Vec_pkg__LockRow_has(void *self, int i) {
+    struct Vec_pkg__LockRow *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return ((i >= 0) && (i < _self->h->len));
+}
+
+struct pkg_LockRow * ct_Vec_pkg__LockRow_at(void *self, int i) {
+    struct Vec_pkg__LockRow *_self = self;
+    struct pkg_LockRow * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
+
+void ct_Vec_pkg__LockRow_set(void *self, int i, struct pkg_LockRow v) {
+    struct Vec_pkg__LockRow *_self = self;
+    struct pkg_LockRow * d;
+    void * raw;
+    int nc;
+    if (i < 0)     {
+        abort();
+    }
+    if (i > 1073741823)     {
+        abort();
+    }
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap)     {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i)         {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len)     {
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
+        _self->h->len = (i + 1);
+    }
+    Vec_pkg__LockRow__elem_retain((&v));
+    Vec_pkg__LockRow__elem_release((&d[i]));
+    d[i] = v;
+}
+
+int ct_Vec_pkg__LockRow_push(void *self, struct pkg_LockRow v) {
+    struct Vec_pkg__LockRow *_self = self;
+    struct pkg_LockRow * d;
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (_self->h->len == _self->h->cap)     {
+        int nc;
+        void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
+        nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    Vec_pkg__LockRow__elem_retain((&v));
+    d[_self->h->len] = v;
+    _self->h->len = (_self->h->len + 1);
+    return 1;
+}
+
+struct pkg_LockRow ct_Vec_pkg__LockRow_pop(void *self) {
+    struct Vec_pkg__LockRow *_self = self;
+    struct pkg_LockRow z;
+    struct pkg_LockRow * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_pkg__LockRow__elem_retain((&z));
+    Vec_pkg__LockRow__elem_release((&d[_self->h->len]));
+    return z;
+}
+
+void ct_Vec_pkg__LockRow_clear(void *self) {
+    struct Vec_pkg__LockRow *_self = self;
+    int i;
+    struct pkg_LockRow * d;
+    if (_self->h == 0)     {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++)     {
+        Vec_pkg__LockRow__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
+}
+
+struct Vec_pkg__LockRow ct_Vec_pkg__LockRow_retain(void *self) {
+    struct Vec_pkg__LockRow *_self = self;
+    struct Vec_pkg__LockRow r;
+    r.h = _self->h;
+    if (r.h != 0)     {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
+
+int ct_Vec_pkg__LockRow_release(void *self) {
+    struct Vec_pkg__LockRow *_self = self;
+    int left;
+    int i;
+    struct pkg_LockRow * d;
+    if (_self->h == 0)     {
+        fprintf(stderr, "Vec: release on a released handle\n");
+        abort();
+    }
+    _self->h->refs = (_self->h->refs - 1);
+    left = _self->h->refs;
+    if (left <= 0)     {
+        d = _self->h->data;
+        for (i = 0; i < _self->h->len; i++)         {
+            Vec_pkg__LockRow__elem_release((&d[i]));
+        }
+        free(_self->h->data);
+        free(_self->h);
+    }
+    _self->h = 0;
+    return ((left < 0) ? 0 : left);
+}
+
 struct Vec_pkg__LockParsedRow ct_Vec_pkg__LockParsedRow_from(struct pkg_LockParsedRow * items, int n) {
     struct Vec_pkg__LockParsedRow v;
     void * raw;
@@ -789,6 +1012,14 @@ int ct_Vec_pkg__LockParsedRow_release(void *self) {
     return ((left < 0) ? 0 : left);
 }
 
+static void __attribute__((unused)) Vec_pkg__LockRow__elem_retain(struct pkg_LockRow *e) {
+    (void)e;
+}
+
+static void __attribute__((unused)) Vec_pkg__LockRow__elem_release(struct pkg_LockRow *e) {
+    (void)e;
+}
+
 static void __attribute__((unused)) Vec_pkg__LockParsedRow__elem_retain(struct pkg_LockParsedRow *e) {
     (void)e;
 }
@@ -798,10 +1029,10 @@ static void __attribute__((unused)) Vec_pkg__LockParsedRow__elem_release(struct 
 }
 
 int ct_pkg_PkgLockNs_pkgo_lock_reserve(struct pkg_LockBuffer * lock, int need);
-int ct_pkg_PkgLockNs_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * cap, int need);
+int ct_pkg_PkgLockNs_pkg_lockrows_ensure(struct Vec_pkg__LockRow * rows, int need);
 int ct_pkg_PkgLockNs_pkg_lockparsed_ensure(struct Vec_pkg__LockParsedRow * rows, int need);
 int ct_pkg_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need);
-int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_LockRow * * rows, int * nlock, int * cap);
+int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct Vec_pkg__LockRow * rows, int * nlock);
 int ct_pkg_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap);
 int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog);
 int ct_pkg_PkgLockNs_pkg_update(const char * prog);
@@ -835,33 +1066,21 @@ int ct_pkg_PkgLockNs_pkgo_lock_reserve(struct pkg_LockBuffer * lock, int need) {
 }
 
 /* selfhost/ct-ast/pkg/PkgLock.type.ct:87 */
-int ct_pkg_PkgLockNs_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * cap, int need) {
-    int c;
-    struct pkg_LockRow * grown;
-    if (need <= (*cap))     {
-        return 0;
-    }
-    c = (((*cap) > 0) ? (*cap) : MAX_PKG_DEPS);
-    while (((c < need) && (c < CAP_LIMIT)))     {
-        c *= 2;
-    }
-    if (c > CAP_LIMIT)     {
-        c = CAP_LIMIT;
-    }
-    if (need > c)     {
+int ct_pkg_PkgLockNs_pkg_lockrows_ensure(struct Vec_pkg__LockRow * rows, int need) {
+    if (need > CAP_LIMIT)     {
         return (-1);
     }
-    grown = (struct pkg_LockRow *)(realloc((*rows), ((size_t)(c) * sizeof((*grown)))));
-    if ((!grown))     {
-        return (-1);
+    while (ct_Vec_pkg__LockRow_len(rows) < need)     {
+        struct pkg_LockRow row;
+        memset((&row), 0, sizeof(row));
+        if (ct_Vec_pkg__LockRow_push(rows, row) == 0)         {
+            return (-1);
+        }
     }
-    memset((grown + (*cap)), 0, ((size_t)((c - (*cap))) * sizeof((*grown))));
-    (*rows) = grown;
-    (*cap) = c;
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:106 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:100 */
 int ct_pkg_PkgLockNs_pkg_lockparsed_ensure(struct Vec_pkg__LockParsedRow * rows, int need) {
     if (need > CAP_LIMIT)     {
         return (-1);
@@ -876,7 +1095,7 @@ int ct_pkg_PkgLockNs_pkg_lockparsed_ensure(struct Vec_pkg__LockParsedRow * rows,
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:119 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:113 */
 int ct_pkg_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
     int c;
     char * * grown;
@@ -903,11 +1122,12 @@ int ct_pkg_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:138 */
-int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_LockRow * * rows, int * nlock, int * cap) {
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:132 */
+int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct Vec_pkg__LockRow * rows, int * nlock) {
     FILE * f;
     char * line;
     int linecap;
+    struct pkg_LockRow * row;
     char head[64];
     char * vdir;
     char * vroot;
@@ -975,27 +1195,28 @@ int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_L
             rc = 1;
             continue;
         }
-        if (ct_pkg_PkgLockNs_pkg_lockrows_ensure(rows, cap, ((*nlock) + 1)) != 0)         {
+        if (ct_pkg_PkgLockNs_pkg_lockrows_ensure(rows, ((*nlock) + 1)) != 0)         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
-        (*rows)[(*nlock)].name = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[0]);
-        if ((!(*rows)[(*nlock)].name))         {
+        row = ct_Vec_pkg__LockRow_at(rows, (*nlock));
+        row->name = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[0]);
+        if ((!row->name))         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
-        ct_source_TextNs_copy_into((*rows)[(*nlock)].ver, 32, tok[1]);
-        (*rows)[(*nlock)].typ = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[2]);
-        (*rows)[(*nlock)].loc = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[3]);
-        (*rows)[(*nlock)].ns = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[5]);
-        if ((((!(*rows)[(*nlock)].typ) || (!(*rows)[(*nlock)].loc)) || (!(*rows)[(*nlock)].ns)))         {
+        ct_source_TextNs_copy_into(row->ver, 32, tok[1]);
+        row->typ = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[2]);
+        row->loc = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[3]);
+        row->ns = ct_pkg_PkgTextBufNs_pkgo_text_dup((&pkg_g_pkg), tok[5]);
+        if ((((!row->typ) || (!row->loc)) || (!row->ns)))         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
-        ct_source_TextNs_copy_into((*rows)[(*nlock)].dig, 80, tok[6]);
+        ct_source_TextNs_copy_into(row->dig, 80, tok[6]);
         if (strcmp(tok[0], "std/std") == 0)         {
             fprintf(stderr, "ctc: warning: ct.lock uses the legacy publisher 'std' ""('std/std'); remove the row or re-add the dependency ""with an explicit source\n");
         }
@@ -1111,9 +1332,9 @@ int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_L
     }
     for (i = 0; i < (*nlock); i++)     {
         for (j = (i + 1); j < (*nlock); j++)         {
-            if (strcmp((*rows)[i].name, (*rows)[j].name) == 0)             {
-                const char * bi = strrchr((*rows)[i].name, '/');
-                fprintf(stderr, "ctc: package '%s' is required twice: %s and %s\n", (bi ? (bi + 1) : (*rows)[i].name), (*rows)[i].name, (*rows)[j].name);
+            if (strcmp(ct_Vec_pkg__LockRow_at(rows, i)->name, ct_Vec_pkg__LockRow_at(rows, j)->name) == 0)             {
+                const char * bi = strrchr(ct_Vec_pkg__LockRow_at(rows, i)->name, '/');
+                fprintf(stderr, "ctc: package '%s' is required twice: %s and %s\n", (bi ? (bi + 1) : ct_Vec_pkg__LockRow_at(rows, i)->name), ct_Vec_pkg__LockRow_at(rows, i)->name, ct_Vec_pkg__LockRow_at(rows, j)->name);
                 return 1;
             }
         }
@@ -1121,7 +1342,7 @@ int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_L
     return rc;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:322 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:318 */
 int ct_pkg_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap) {
     FILE * f;
     char * line;
@@ -1190,7 +1411,7 @@ int ct_pkg_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * s
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:383 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:379 */
 int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     FILE * f;
     char * buf;
@@ -1199,9 +1420,8 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     const char * pname;
     const char * pver;
     struct pkg_DepList pdeps;
-    struct pkg_LockRow * lrows;
+    struct Vec_pkg__LockRow lrows = { 0 };
     int nlock;
-    int lockcap;
     int i;
     int j;
     int seen;
@@ -1211,22 +1431,25 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     pdeps.spec = 0;
     pdeps.n = 0;
     pdeps.cap = 0;
-    lrows = NULL;
     nlock = 0;
-    lockcap = 0;
     buf = (char *)(0);
     f = fopen("./ct.pkg", "r");
     if ((!f))     {
         fprintf(stderr, "ctc: cannot open './ct.pkg'\n");
-        return 1;
+        int _ct_retval472 = 1;
+        if (lrows.h != 0) (void)ct_Vec_pkg__LockRow_release(&lrows);
+        return _ct_retval472;
     }
     fclose(f);
     if (ct_pkg_PkgMetaIndexNs_pkgo_read_manifest((&pkg_g_pkg), ".", (&pname), (&pver), (&pdeps)) != 0)     {
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
-        return 1;
+        int _ct_retval473 = 1;
+        if (lrows.h != 0) (void)ct_Vec_pkg__LockRow_release(&lrows);
+        return _ct_retval473;
     }
-    if (ct_pkg_PkgLockNs_pkg_verify_lock(prog, 0, (&lrows), (&nlock), (&lockcap)) != 0)     {
-        return 1;
+    if (ct_pkg_PkgLockNs_pkg_verify_lock(prog, 0, (&lrows), (&nlock)) != 0)     {
+        int _ct_retval474 = 1;
+        return _ct_retval474;
     }
     rc = 0;
     for (i = 0; i < pdeps.n; i++)     {
@@ -1235,7 +1458,8 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
         char * dname = ct_pkg_PkgTextBufNs_pkgo_row((&pkg_g_pkg));
         char * spec;
         if ((!dname))         {
-            return 1;
+            int _ct_retval475 = 1;
+            return _ct_retval475;
         }
         spec = pdeps.spec[i];
         if (((ct_pkg_PkgMetaIndexNs_pkgo_split_spec((&pkg_g_pkg), spec, (&path), (&range)) != 0) || (ct_pkg_PkgMetaIndexNs_pkgo_dep_name((&pkg_g_pkg), spec, dname, TEXT_LIMIT) != 0)))         {
@@ -1245,8 +1469,8 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
         }
         seen = 0;
         for (j = 0; j < nlock; j++)         {
-            const char * ls = strrchr(lrows[j].name, '/');
-            if ((((strcmp(lrows[j].name, dname) == 0) || ((ls != NULL) && (strcmp((ls + 1), dname) == 0))) && ct_pkg_PkgMetaIndexNs_pkgo_range_match((&pkg_g_pkg), range, lrows[j].ver)))             {
+            const char * ls = strrchr(ct_Vec_pkg__LockRow_at(&lrows, j)->name, '/');
+            if ((((strcmp(ct_Vec_pkg__LockRow_at(&lrows, j)->name, dname) == 0) || ((ls != NULL) && (strcmp((ls + 1), dname) == 0))) && ct_pkg_PkgMetaIndexNs_pkgo_range_match((&pkg_g_pkg), range, ct_Vec_pkg__LockRow_at(&lrows, j)->ver)))             {
                 seen = 1;
             }
         }
@@ -1257,30 +1481,35 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     }
     ct_pkg_PkgMetaNs_pkg_deps_free((&pdeps));
     if (rc != 0)     {
-        return 1;
+        int _ct_retval476 = 1;
+        return _ct_retval476;
     }
     f = fopen("./ct.lock", "r");
     if ((!f))     {
         fprintf(stderr, "ctc: no './ct.lock'; run `%s get` first\n", prog);
-        return 1;
+        int _ct_retval477 = 1;
+        return _ct_retval477;
     }
     if (((((fseek(f, 0, SEEK_END) != 0) || ((sz = ftell(f)) < 0)) || ((size_t)(sz) >= CAP_LIMIT)) || (fseek(f, 0, SEEK_SET) != 0)))     {
         fprintf(stderr, "ctc: ct.lock is too large to update\n");
         fclose(f);
-        return 1;
+        int _ct_retval478 = 1;
+        return _ct_retval478;
     }
     buf = (char *)(malloc(((size_t)(sz) + 1)));
     if ((!buf))     {
         fprintf(stderr, "ctc: out of memory\n");
         fclose(f);
-        return 1;
+        int _ct_retval479 = 1;
+        return _ct_retval479;
     }
     n = fread(buf, 1, (size_t)(sz), f);
     fclose(f);
     if (n != (size_t)(sz))     {
         free(buf);
         fprintf(stderr, "ctc: cannot read './ct.lock'\n");
-        return 1;
+        int _ct_retval480 = 1;
+        return _ct_retval480;
     }
     buf[n] = 0;
     legacy = 0;
@@ -1309,34 +1538,39 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
         if ((!f))         {
             free(buf);
             fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
-            return 1;
+            int _ct_retval481 = 1;
+            return _ct_retval481;
         }
         fputs(buf, f);
         if (fclose(f) != 0)         {
             free(buf);
             fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
-            return 1;
+            int _ct_retval482 = 1;
+            return _ct_retval482;
         }
         free(buf);
         printf("updated %d package(s)\n", nlock);
-        return 0;
+        int _ct_retval483 = 0;
+        return _ct_retval483;
     }
     free(buf);
     if (official)     {
         fprintf(stderr, "ctc: ct.lock pins both 'std/std' and 'ct/std'; ""remove the legacy row\n");
-        return 1;
+        int _ct_retval484 = 1;
+        return _ct_retval484;
     }
     fprintf(stderr, "ctc: ct.lock has a legacy 'std/std' row\n""  this build has no built-in official pin to migrate it from;\n""  remove the row and re-add the dependency with an explicit source\n""  (a git URL, a local directory, or an index-resolved publisher/name)\n");
-    return 1;
+    int _ct_retval485 = 1;
+    return _ct_retval485;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:508 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:502 */
 int ct_pkg_PkgLockNs_pkg_update(const char * prog) {
     (void)(prog);
     return ct_pkg_PkgLockNs_pkg_update_v2(prog);
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:516 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:510 */
 int ct_pkg_PkgLockNs_pkg_verify_strict(void) {
     FILE * f;
     char * line;
@@ -1408,25 +1642,26 @@ int ct_pkg_PkgLockNs_pkg_verify_strict(void) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:577 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:571 */
 int ct_pkg_PkgLockNs_pkg_verify(const char * prog, int strict) {
-    struct pkg_LockRow * lrows;
+    struct Vec_pkg__LockRow lrows = { 0 };
     int nlock;
-    int lockcap;
-    lrows = NULL;
     nlock = 0;
-    lockcap = 0;
     if ((strict && (ct_pkg_PkgLockNs_pkg_verify_strict() != 0)))     {
-        return 1;
+        int _ct_retval486 = 1;
+        if (lrows.h != 0) (void)ct_Vec_pkg__LockRow_release(&lrows);
+        return _ct_retval486;
     }
-    if (ct_pkg_PkgLockNs_pkg_verify_lock(prog, 1, (&lrows), (&nlock), (&lockcap)) != 0)     {
-        return 1;
+    if (ct_pkg_PkgLockNs_pkg_verify_lock(prog, 1, (&lrows), (&nlock)) != 0)     {
+        int _ct_retval487 = 1;
+        return _ct_retval487;
     }
     printf("verified %d package(s)\n", nlock);
-    return 0;
+    int _ct_retval488 = 0;
+    return _ct_retval488;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:593 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:585 */
 int ct_pkg_PkgLockNs_manifest_strict_default(void) {
     FILE * f;
     char * line;

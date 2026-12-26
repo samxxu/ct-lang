@@ -554,6 +554,7 @@ struct pkg_PkgLockNs;
 struct pkg_PkgLock;
 struct pkg_LockRow;
 struct pkg_LockParsedRow;
+struct Vec_pkg__LockRow;
 struct Vec_pkg__LockParsedRow;
 struct pkg_PkgGitNs;
 struct pkg_PkgGit;
@@ -591,10 +592,25 @@ struct pkg_LockParsedRow {
     char * nsr;
     char dig[80];
 };
+struct Vec_pkg__LockRow {
+    struct Buf * h;
+};
+
 struct Vec_pkg__LockParsedRow {
     struct Buf * h;
 };
 
+struct Vec_pkg__LockRow ct_Vec_pkg__LockRow_from(struct pkg_LockRow * items, int n);
+int ct_Vec_pkg__LockRow_len(void *self);
+struct pkg_LockRow ct_Vec_pkg__LockRow_get(void *self, int i);
+int ct_Vec_pkg__LockRow_has(void *self, int i);
+struct pkg_LockRow * ct_Vec_pkg__LockRow_at(void *self, int i);
+void ct_Vec_pkg__LockRow_set(void *self, int i, struct pkg_LockRow v);
+int ct_Vec_pkg__LockRow_push(void *self, struct pkg_LockRow v);
+struct pkg_LockRow ct_Vec_pkg__LockRow_pop(void *self);
+void ct_Vec_pkg__LockRow_clear(void *self);
+struct Vec_pkg__LockRow ct_Vec_pkg__LockRow_retain(void *self);
+int ct_Vec_pkg__LockRow_release(void *self);
 struct Vec_pkg__LockParsedRow ct_Vec_pkg__LockParsedRow_from(struct pkg_LockParsedRow * items, int n);
 int ct_Vec_pkg__LockParsedRow_len(void *self);
 struct pkg_LockParsedRow ct_Vec_pkg__LockParsedRow_get(void *self, int i);
@@ -607,10 +623,10 @@ void ct_Vec_pkg__LockParsedRow_clear(void *self);
 struct Vec_pkg__LockParsedRow ct_Vec_pkg__LockParsedRow_retain(void *self);
 int ct_Vec_pkg__LockParsedRow_release(void *self);
 int ct_pkg_PkgLockNs_pkgo_lock_reserve(struct pkg_LockBuffer * lock, int need);
-int ct_pkg_PkgLockNs_pkg_lockrows_ensure(struct pkg_LockRow * * rows, int * cap, int need);
+int ct_pkg_PkgLockNs_pkg_lockrows_ensure(struct Vec_pkg__LockRow * rows, int need);
 int ct_pkg_PkgLockNs_pkg_lockparsed_ensure(struct Vec_pkg__LockParsedRow * rows, int need);
 int ct_pkg_PkgLockNs_pkg_ptrrows_ensure(char * * * rows, int * cap, int need);
-int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct pkg_LockRow * * rows, int * nlock, int * cap);
+int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct Vec_pkg__LockRow * rows, int * nlock);
 int ct_pkg_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap);
 int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog);
 int ct_pkg_PkgLockNs_pkg_update(const char * prog);

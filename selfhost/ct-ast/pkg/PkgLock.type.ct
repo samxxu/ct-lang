@@ -84,20 +84,14 @@ impl PkgLockNs {
 }
 struct PkgLockNs;
 impl PkgLockNs {
-pub static int pkg_lockrows_ensure(struct LockRow **rows, int *cap, int need)
+pub static int pkg_lockrows_ensure(Vec<LockRow> *rows, int need)
 {
-    int c;
-    struct LockRow *grown;
-    if (need <= *cap) return 0;
-    c = *cap > 0 ? *cap : MAX_PKG_DEPS;
-    while (c < need && c < CAP_LIMIT) c *= 2;
-    if (c > CAP_LIMIT) c = CAP_LIMIT;
-    if (need > c) return -1;
-    grown = (struct LockRow *)realloc(*rows, (size_t)c * sizeof(*grown));
-    if (!grown) return -1;
-    memset(grown + *cap, 0, (size_t)(c - *cap) * sizeof(*grown));
-    *rows = grown;
-    *cap = c;
+    if (need > CAP_LIMIT) return -1;
+    while (rows->len() < need) {
+        struct LockRow row;
+        memset(&row, 0, sizeof(row));
+        if (rows->push(row) == 0) return -1;
+    }
     return 0;
 }
 }
@@ -135,11 +129,12 @@ pub static int pkg_ptrrows_ensure(char ***rows, int *cap, int need)
 }
 struct PkgLockNs;
 impl PkgLockNs {
-pub static int pkg_verify_lock(const char *prog, int actual, struct LockRow **rows, int *nlock, int *cap)
+pub static int pkg_verify_lock(const char *prog, int actual, Vec<LockRow> *rows, int *nlock)
 {
     FILE *f;
     char *line;
     int linecap;
+    struct LockRow *row;
     char head[64];
     char *vdir, *vroot;
     char vdig[80];
@@ -197,28 +192,29 @@ pub static int pkg_verify_lock(const char *prog, int actual, struct LockRow **ro
             rc = 1;
             continue;
         }
-        if (PkgLockNs::pkg_lockrows_ensure(rows, cap, (*nlock) + 1) != 0) {
+        if (PkgLockNs::pkg_lockrows_ensure(rows, (*nlock) + 1) != 0) {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
         /* v2: <publisher>/<name> <ver> <type> <locator> <commit|-> <ns-root> <digest> */
-        (*rows)[*nlock].name = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[0]);
-        if (!(*rows)[*nlock].name) {
+        row = rows->at(*nlock);
+        row->name = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[0]);
+        if (!row->name) {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
-        source::TextNs::copy_into((*rows)[*nlock].ver, 32, tok[1]);
-        (*rows)[*nlock].typ = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[2]);
-        (*rows)[*nlock].loc = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[3]);
-        (*rows)[*nlock].ns = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[5]);
-        if (!(*rows)[*nlock].typ || !(*rows)[*nlock].loc || !(*rows)[*nlock].ns) {
+        source::TextNs::copy_into(row->ver, 32, tok[1]);
+        row->typ = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[2]);
+        row->loc = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[3]);
+        row->ns = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[5]);
+        if (!row->typ || !row->loc || !row->ns) {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
-        source::TextNs::copy_into((*rows)[*nlock].dig, 80, tok[6]);
+        source::TextNs::copy_into(row->dig, 80, tok[6]);
         /* The legacy identity is a warning, not a failure -- the old store
            still satisfies the row; this build has no automatic migration. */
         if (strcmp(tok[0], "std/std") == 0)
@@ -306,11 +302,11 @@ pub static int pkg_verify_lock(const char *prog, int actual, struct LockRow **ro
        `<publisher>/<name>` row is still required twice. */
     for (i = 0; i < *nlock; i++)
         for (j = i + 1; j < *nlock; j++) {
-            if (strcmp((*rows)[i].name, (*rows)[j].name) == 0) {
-                const char *bi = strrchr((*rows)[i].name, '/');
+            if (strcmp(rows->at(i)->name, rows->at(j)->name) == 0) {
+                const char *bi = strrchr(rows->at(i)->name, '/');
                 fprintf(stderr, "ctc: package '%s' is required twice: %s and %s\n",
-                        bi ? bi + 1 : (*rows)[i].name,
-                        (*rows)[i].name, (*rows)[j].name);
+                        bi ? bi + 1 : rows->at(i)->name,
+                        rows->at(i)->name, rows->at(j)->name);
                 return 1;
             }
         }
@@ -390,15 +386,13 @@ pub static int pkg_update_v2(const char *prog)
     long sz;
     const char *pname, *pver;
     struct DepList pdeps;
-    struct LockRow *lrows;
-    int nlock, lockcap, i, j, seen, rc, legacy, official;
+    Vec<LockRow> lrows;
+    int nlock, i, j, seen, rc, legacy, official;
 
     pdeps.spec = 0;
     pdeps.n = 0;
     pdeps.cap = 0;
-    lrows = NULL;
     nlock = 0;
-    lockcap = 0;
     buf = (char *)0;
     f = fopen("./ct.pkg", "r");
     if (!f) { fprintf(stderr, "ctc: cannot open './ct.pkg'\n"); return 1; }
@@ -407,7 +401,7 @@ pub static int pkg_update_v2(const char *prog)
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         return 1;
     }
-    if (PkgLockNs::pkg_verify_lock(prog, 0, &lrows, &nlock, &lockcap) != 0) return 1;
+    if (PkgLockNs::pkg_verify_lock(prog, 0, &lrows, &nlock) != 0) return 1;
     rc = 0;
     for (i = 0; i < pdeps.n; i++) {
         char *path, *range;
@@ -423,10 +417,10 @@ pub static int pkg_update_v2(const char *prog)
         }
         seen = 0;
         for (j = 0; j < nlock; j++) {
-            const char *ls = strrchr(lrows[j].name, '/');
-            if ((strcmp(lrows[j].name, dname) == 0
+            const char *ls = strrchr(lrows.at(j)->name, '/');
+            if ((strcmp(lrows.at(j)->name, dname) == 0
                  || (ls != NULL && strcmp(ls + 1, dname) == 0))
-                && PkgMetaIndexNs::pkgo_range_match(&g_pkg, range, lrows[j].ver))
+                && PkgMetaIndexNs::pkgo_range_match(&g_pkg, range, lrows.at(j)->ver))
                 seen = 1;
         }
         if (!seen) {
@@ -576,14 +570,12 @@ struct PkgLockNs;
 impl PkgLockNs {
 pub static int pkg_verify(const char *prog, int strict)
 {
-    struct LockRow *lrows;
-    int nlock, lockcap;
+    Vec<LockRow> lrows;
+    int nlock;
 
-    lrows = NULL;
     nlock = 0;
-    lockcap = 0;
     if (strict && PkgLockNs::pkg_verify_strict() != 0) return 1;
-    if (PkgLockNs::pkg_verify_lock(prog, 1, &lrows, &nlock, &lockcap) != 0) return 1;
+    if (PkgLockNs::pkg_verify_lock(prog, 1, &lrows, &nlock) != 0) return 1;
     printf("verified %d package(s)\n", nlock);
     return 0;
 }
