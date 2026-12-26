@@ -12,6 +12,8 @@ window: W2
 
 > `v1-PH-8`（`v1.8.0`）为 LANG-73 编译器支持面（`.type.ct` / `.trait.ct` 形态硬错 + OO 门禁子节灰度）的正式 phase，2026-12-16 USER 批准方案 A 开卡，S0/S1 已交付、目标 12-24 前收口；见 [卡](../phases/v1-PH-8/card.md) 与 [任务派工](task-dispatch-2026-12-13.md) D-21。
 
+> `v1-PH-9`（`v1.9.0`）为 SH-225 字符串转换 API 对称化的**追溯登记卡**：版本 bump 于 2026-12-22 由 SH-225 A6 直接完成（USER 批准，收口提交 `32883685e` + tag `v1.9.0` + Release run `50975045022`），当时未开卡；2026-12-26 审计发现 V-1 登记缺口（MINOR 未挂 `v<M>-PH-<n>` 收口）后 USER 批准补卡。卡为登记性，不重做交付、不改 tag；交付证据单一事实源 = [SH-225 卡](../../issues/selfhost/sh225-string-conversion-symmetry.md) A6；一次性追溯，不开「先 bump 后补卡」先例。
+
 | 旧 ID | 新 ID | 旧路径 | 新路径 | 版本 | 状态 |
 | --- | --- | --- | --- | --- | --- |
 | PH-5 | v0-PH-5 | docs/history/design/phase5.md | docs/phases/v0-PH-5/card.md | v0.5.0 | migrated |
@@ -24,6 +26,7 @@ window: W2
 | v1-PH-6 | v1-PH-6 | — | docs/phases/v1-PH-6/card.md | v1.6.0 | migrated |
 | v1-PH-7 | v1-PH-7 | — | docs/phases/v1-PH-7/card.md | v1.7.0 | migrated |
 | v1-PH-8 | v1-PH-8 | — | docs/phases/v1-PH-8/card.md | v1.8.0 | migrated |
+| v1-PH-9 | v1-PH-9 | — | docs/phases/v1-PH-9/card.md | v1.9.0 | migrated |
 | PH-8 | v0-PH-8 | docs/history/design/phase8.md | docs/phases/v0-PH-8/card.md | v0.8.0 | migrated |
 | PH-9 | v0-PH-9 | docs/history/design/phase9.md | docs/phases/v0-PH-9/card.md | v0.9.0 | migrated |
 | PH-10 | v0-PH-10 | docs/history/design/phase10.md | docs/phases/v0-PH-10/card.md | v0.10.0 | migrated |
