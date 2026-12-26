@@ -599,7 +599,7 @@ char ct_Vec_char_get(void *self, int i);
 char * ct_Vec_char_at(void *self, int i);
 void ct_Vec_char_set(void *self, int i, char v);
 int ct_Vec_char_push(void *self, char v);
-
+char ct_Vec_char_pop(void *self);
 void ct_Vec_char_clear(void *self);
 
 int ct_Vec_char_release(void *self);

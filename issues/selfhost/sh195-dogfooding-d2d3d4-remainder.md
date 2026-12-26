@@ -1393,3 +1393,19 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `program/MapTableNs` 已入 types.tsv。
 - 未关闭 D2：余 **36**（4 簇 2 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片㉗·PatGroup 文本与 arm 文本 → `Vec<char>`（2026-12-26，battle A 第十四切片）
+
+- 红证（T-7）：`baseline: 528896493`，`test/gates/d2_grammar12_realloc.sh`：
+  `FAIL d2_grammar12_realloc: grammar realloc=7 (expected <= 6)`。
+- 改动：`PatGroup.conds` / `sig` 与 `pat_arm_finish` / `pat_bind_merge` 的
+  `out`/`enc` 由 `char *` + len/cap 改 `Vec<char>`（始终留尾 NUL）；
+  `MatchGroupNs.pat_buf_put` 改逐字符 append（先 pop 旧 NUL，再补新 NUL）；删除
+  StmtMatch 的 `CAP_LIMIT` 镜像（limits_sync 48 caps / 104 mirrors）；
+  `pat_group_clear`/`pat_group_copy` 按 Vec 处理，不再 `free(conds/sig)`。
+- 绿：`grammar` realloc 7→6，全树 36→35；`libc-ratchet` OK（`realloc=35`；
+  `StmtMatch.type.ct` realloc pin 2→1，pin 合计=35）；`d2_grammar12_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 56/56；p88 `emitted_after` 196939→196946；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 277886 行，
+  `check-seed` 两轮逐字节通过；charstr 6857→6841。
+- 未关闭 D2：余 **35**（4 簇 1 + 零散 34）；验收仍为 `realloc` 直调归零。
+

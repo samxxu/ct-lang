@@ -821,7 +821,21 @@ int ct_Vec_char_push(void *self, char v) {
     _self->h->len = (_self->h->len + 1);
     return 1;
 }
-
+char ct_Vec_char_pop(void *self) {
+    struct Vec_char *_self = self;
+    char z;
+    char * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_char__elem_retain((&z));
+    Vec_char__elem_release((&d[_self->h->len]));
+    return z;
+}
 void ct_Vec_char_clear(void *self) {
     struct Vec_char *_self = self;
     int i;

@@ -603,7 +603,7 @@ struct grammar_PatBind ct_Vec_grammar__PatBind_pop(void *self);
 void ct_Vec_grammar__PatBind_clear(void *self);
 struct Vec_grammar__PatBind ct_Vec_grammar__PatBind_retain(void *self);
 int ct_Vec_grammar__PatBind_release(void *self);
-int ct_grammar_MatchGroupNs_pat_buf_put(char * * buf, int * len, int * cap, const char * s);
+int ct_grammar_MatchGroupNs_pat_buf_put(struct Vec_char * buf, const char * s);
 void ct_grammar_MatchGroupNs_pat_group_clear(struct grammar_PatGroup * g);
 void ct_grammar_MatchGroupNs_pat_groups_clear(struct grammar_PatGroup * grp, int n);
 int ct_grammar_MatchGroupNs_pat_group_init(struct grammar_PatGroup * g);
