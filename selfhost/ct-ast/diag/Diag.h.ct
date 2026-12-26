@@ -24,7 +24,6 @@ import source::Pos;
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define TEXT_LIMIT   65536              /* S1a-0 C2l: formal text / path bound */
 #define MAX_ERRORS   20                 /* recovery cap: past this the compiler stops */
-#define MAX_WARNINGS 32
 #define WARN_LIMIT   65536
 
 namespace diag;
@@ -67,9 +66,8 @@ struct Warn {
 
 
 struct Diag {
-    struct Warn *warns;
+    Vec<Warn> warns;
     int  nwarns;
-    int  wcap;
     int  nsem;
     /* `ct check` (19.4, D19-4): the same records are the entry's findings, so
        text lines read `error:` and JSON objects carry a severity. Compile keeps
@@ -150,22 +148,17 @@ static void diag_loc(FILE *f, const struct Warn *w, int strict)
     else fprintf(f, "%s:%d:", w->file, w->line);
 }
 
-    /* S1a-0 C1: the warning store grows instead of stopping at MAX_WARNINGS. */
+    /* S1a-0 C1 / SH-195 D2: `warns` is a `Vec<Warn>`; one zeroed row is
+       appended when the next warning is recorded, instead of growing a raw
+       array.  WARN_LIMIT still caps the record count. */
 impl Diag {
     int grow_warns()
     {
-        int cap;
-        struct Warn *grown;
-        if (self->warns && self->nwarns < self->wcap) return 0;
-        cap = self->wcap > 0 ? self->wcap * 2 : MAX_WARNINGS;
-        if (cap > WARN_LIMIT) {
-            if (self->wcap >= WARN_LIMIT) return -1;
-            cap = WARN_LIMIT;
-        }
-        grown = (struct Warn *)realloc(self->warns, (size_t)cap * sizeof(*self->warns));
-        if (!grown) return -1;
-        self->warns = grown;
-        self->wcap = cap;
+        struct Warn empty;
+        if (self->nwarns < self->warns.len()) return 0;
+        if (self->nwarns >= WARN_LIMIT) return -1;
+        memset(&empty, 0, sizeof(empty));
+        if (self->warns.push(empty) == 0) return -1;
         return 0;
     }
 
@@ -210,7 +203,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 1;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -245,7 +238,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 4;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -278,7 +271,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 5;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -302,7 +295,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 6;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -325,7 +318,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 13;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -349,7 +342,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 7;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -372,7 +365,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 9;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -396,7 +389,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 12;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -419,7 +412,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 11;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -441,7 +434,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 14;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -464,7 +457,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 15;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -486,7 +479,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 8;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -505,7 +498,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = kind;
         w->line = line;
         w->col = 0;
@@ -528,7 +521,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 10;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -553,7 +546,7 @@ impl Diag {
         struct Warn *w;
         (void)self;
         if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
+        w = self->warns.at(self->nwarns);
         w->kind = 16;
         w->line = srcpos.line;
         w->col = srcpos.col;
@@ -599,7 +592,7 @@ impl Diag {
 
             fputs("{\"warnings\":[", jf);
             for (i = 0; i < self->nwarns; i++) {
-                struct Warn *w = &self->warns[i];
+                struct Warn *w = self->warns.at(i);
                 int wk = w->kind;
                 if (g_deny_deprecated && w->msg
                     && strstr(w->msg, "deprecated"))
@@ -827,21 +820,21 @@ impl Diag {
         if (self->nwarns == 0) return 0;
         if (self->leaks_error) {
             for (i = 0; i < self->nwarns; i++) {
-                int k = self->warns[i].kind;
+                int k = self->warns.at(i)->kind;
                 if (k == 0 || k == 2 || k == 10 || k == 16) leak_errs++;
             }
         }
         if (g_deny_deprecated) {
             for (i = 0; i < self->nwarns; i++)
-                if (self->warns[i].msg
-                    && strstr(self->warns[i].msg, "deprecated"))
+                if (self->warns.at(i)->msg
+                    && strstr(self->warns.at(i)->msg, "deprecated"))
                     dep_errs++;
         }
         if (json) {
             self->emit_json(jf);
         } else {
             for (i = 0; i < self->nwarns; i++) {
-                struct Warn *w = &self->warns[i];
+                struct Warn *w = self->warns.at(i);
                 /* `ct check` follows the source location contract
                    (`file:line:col:`); compile and build stay `file:line:` so
                    their bytes do not move (D19-4). */
@@ -994,8 +987,9 @@ impl Diag {
         /* S1a-0 C2l: each record owns its file path; a reset (one per unit in
            build mode) releases them before the slots are reused. */
         for (i = 0; i < self->nwarns; i++) {
-            free(self->warns[i].file);
-            self->warns[i].file = (char *)0;
+            struct Warn *w = self->warns.at(i);
+            free(w->file);
+            w->file = (char *)0;
         }
         self->nwarns = 0;
         self->nsem = 0;
@@ -1177,7 +1171,7 @@ impl DiagCfg {
 
         if (!g_diag.leaks_error) return 0;
         for (i = 0; i < g_diag.nwarns; i++) {
-            int k = g_diag.warns[i].kind;
+            int k = g_diag.warns.at(i)->kind;
             if (k == 0 || k == 2 || k == 10 || k == 16) return 1;
         }
         return 0;
@@ -1239,7 +1233,7 @@ impl Diag {
     {
         if (!self) return;
         self->reset();
-        free(self->warns);
+        if (self->warns.len() > 0) self->warns.release();
         free(self);
     }
 }

@@ -113,6 +113,7 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct Vec_diag__Warn;
 struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
@@ -579,6 +580,17 @@ struct diag_DiagWarn {
 struct diag_DiagCfg {
     char _ct_pad;
 };
+struct Vec_diag__Warn ct_Vec_diag__Warn_from(struct diag_Warn * items, int n);
+int ct_Vec_diag__Warn_len(void *self);
+struct diag_Warn ct_Vec_diag__Warn_get(void *self, int i);
+int ct_Vec_diag__Warn_has(void *self, int i);
+struct diag_Warn * ct_Vec_diag__Warn_at(void *self, int i);
+void ct_Vec_diag__Warn_set(void *self, int i, struct diag_Warn v);
+int ct_Vec_diag__Warn_push(void *self, struct diag_Warn v);
+struct diag_Warn ct_Vec_diag__Warn_pop(void *self);
+void ct_Vec_diag__Warn_clear(void *self);
+struct Vec_diag__Warn ct_Vec_diag__Warn_retain(void *self);
+int ct_Vec_diag__Warn_release(void *self);
 int ct_diag_Diag_sem_error(struct diag_Diag *, struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_Diag_sem_count(struct diag_Diag *);
 int ct_diag_Diag_warn_count(struct diag_Diag *);

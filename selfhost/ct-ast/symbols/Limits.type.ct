@@ -81,7 +81,6 @@ pub struct Limits {
 #define MAX_TYPE_ALIASES             64
 #define MAX_UNITS                    64
 #define MAX_VARS                     4096
-#define MAX_WARNINGS                 32
 
 /* ------------------------------------------------------------------------- */
 /* Depth / error-recovery guards (the only fixed values that stay).          */

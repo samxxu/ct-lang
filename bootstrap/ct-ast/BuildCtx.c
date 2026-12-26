@@ -103,6 +103,7 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct Vec_diag__Warn;
 struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
