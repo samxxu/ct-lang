@@ -357,9 +357,7 @@ pub static int pkg_update_v2(const char *prog)
     Vec<LockRow> lrows;
     int nlock, i, j, seen, rc, legacy, official;
 
-    pdeps.spec = 0;
-    pdeps.n = 0;
-    pdeps.cap = 0;
+    memset(&pdeps, 0, sizeof(pdeps));
     nlock = 0;
     buf = (char *)0;
     f = fopen("./ct.pkg", "r");
@@ -376,7 +374,7 @@ pub static int pkg_update_v2(const char *prog)
         char *dname = PkgTextBufNs::pkgo_row(&g_pkg);
         char *spec;
         if (!dname) return 1;
-        spec = pdeps.spec[i];
+        spec = pdeps.spec.get(i);
         if (PkgMetaIndexNs::pkgo_split_spec(&g_pkg, spec, &path, &range) != 0
             || PkgMetaIndexNs::pkgo_dep_name(&g_pkg, spec, dname, TEXT_LIMIT) != 0) {
             fprintf(stderr, "ctc: bad dependency '%s'\n", spec);

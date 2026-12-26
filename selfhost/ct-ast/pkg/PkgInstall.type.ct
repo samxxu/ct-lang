@@ -433,9 +433,7 @@ impl GitFetcherOps for GitFetcher {
         commitcap = 0;
         picked = 0;
         nsroot = 0;
-        deps.spec = 0;
-        deps.n = 0;
-        deps.cap = 0;
+        memset(&deps, 0, sizeof(deps));
         if (self->ensure_cache(&c, url, name, cache_pub, range, pin_tag, depth) != 0)
             return -1;
         if (self->sync(&c, url, name, cache_pub) != 0) return -1;
@@ -856,7 +854,7 @@ impl PkgInstallOps for PkgInstall {
             }
         }
         for (i = 0; i < fetched.deps.n; i++)
-            if (self->get_spec( fetched.deps.spec[i], fetched.cache, depth + 1) != 0)
+            if (self->get_spec( fetched.deps.spec.get(i), fetched.cache, depth + 1) != 0)
                 return -1;
         PkgMetaNs::pkg_deps_free(&fetched.deps);
         return self->commit("git", fetched.cache, fetched.publisher, fetched.name,
@@ -964,9 +962,7 @@ impl PkgInstallOps for PkgInstall {
         char *nsroot;
         int i;
 
-        deps.spec = 0;
-        deps.n = 0;
-        deps.cap = 0;
+        memset(&deps, 0, sizeof(deps));
         if (!self->plan.depth_ok(depth)) {
             fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", dir);
             return -1;
@@ -1018,7 +1014,7 @@ impl PkgInstallOps for PkgInstall {
         }
 
         for (i = 0; i < deps.n; i++)
-            if (self->get_spec( deps.spec[i], dir, depth + 1) != 0)
+            if (self->get_spec( deps.spec.get(i), dir, depth + 1) != 0)
                 return -1;
         PkgMetaNs::pkg_deps_free(&deps);
 
@@ -1316,9 +1312,7 @@ impl PkgInstallFetchOps for PkgInstall {
         iline = 0;
         ilinecap = 0;
         if (!dname || !imp) return 1;
-        pdeps.spec = 0;
-        pdeps.n = 0;
-        pdeps.cap = 0;
+        memset(&pdeps, 0, sizeof(pdeps));
         nlock = 0;
         rc = 0;
         units = 0;
@@ -1347,7 +1341,7 @@ impl PkgInstallFetchOps for PkgInstall {
 
         for (i = 0; i < pdeps.n; i++) {
             char *spec;
-            spec = pdeps.spec[i];
+            spec = pdeps.spec.get(i);
             if (PkgMetaIndexNs::pkgo_split_spec(arena, spec, &dpath, &drange) != 0
                 || PkgMetaIndexNs::pkgo_dep_name(arena, spec, dname, TEXT_LIMIT) != 0) {
                 fprintf(stderr, "ctc: bad dependency '%s'\n", spec);
@@ -1805,9 +1799,7 @@ int migrate(const char *prog)
     linecap = 0;
     fr = 0;
     if (!name) return 1;
-    deps.spec = 0;
-    deps.n = 0;
-    deps.cap = 0;
+    memset(&deps, 0, sizeof(deps));
     outlen = 0;
     outcap = MAX_LOCK;
     out = (char *)malloc((size_t)outcap);

@@ -114,7 +114,7 @@ pub struct Pkg g_pkg;
        S1a-0 C2e: the accumulator is `self`-owned text, so a package's combined
        flags are never cut at the old 2048 bytes. */
     /* Register one heap block with the command scope. The registry grows from
-       MAX_PKG_DEPS, the same initial size the other Pkg tables use. */
+       the same initial size the other Pkg tables use. */
 struct PkgTextNs;
 impl PkgTextNs {
     pub static void *pkgo_owned_alloc(struct Pkg *self_, size_t size)

@@ -1388,9 +1388,7 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     int rc;
     int legacy;
     int official;
-    pdeps.spec = 0;
-    pdeps.n = 0;
-    pdeps.cap = 0;
+    memset((&pdeps), 0, sizeof(pdeps));
     nlock = 0;
     buf = (char *)(0);
     f = fopen("./ct.pkg", "r");
@@ -1421,7 +1419,7 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
             int _ct_retval497 = 1;
             return _ct_retval497;
         }
-        spec = pdeps.spec[i];
+        spec = ct_Vec_char_p_get(&pdeps.spec, i);
         if (((ct_pkg_PkgMetaIndexNs_pkgo_split_spec((&pkg_g_pkg), spec, (&path), (&range)) != 0) || (ct_pkg_PkgMetaIndexNs_pkgo_dep_name((&pkg_g_pkg), spec, dname, TEXT_LIMIT) != 0)))         {
             fprintf(stderr, "ctc: bad dependency '%s'\n", spec);
             rc = 1;
@@ -1524,13 +1522,13 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     return _ct_retval507;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:470 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:468 */
 int ct_pkg_PkgLockNs_pkg_update(const char * prog) {
     (void)(prog);
     return ct_pkg_PkgLockNs_pkg_update_v2(prog);
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:478 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:476 */
 int ct_pkg_PkgLockNs_pkg_verify_strict(void) {
     FILE * f;
     char * line;
@@ -1602,7 +1600,7 @@ int ct_pkg_PkgLockNs_pkg_verify_strict(void) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:539 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:537 */
 int ct_pkg_PkgLockNs_pkg_verify(const char * prog, int strict) {
     struct Vec_pkg__LockRow lrows = { 0 };
     int nlock;
@@ -1621,7 +1619,7 @@ int ct_pkg_PkgLockNs_pkg_verify(const char * prog, int strict) {
     return _ct_retval510;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:553 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:551 */
 int ct_pkg_PkgLockNs_manifest_strict_default(void) {
     FILE * f;
     char * line;

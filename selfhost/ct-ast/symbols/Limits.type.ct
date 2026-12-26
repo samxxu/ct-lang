@@ -66,7 +66,6 @@ pub struct Limits {
 #define MAX_NODES                    262144
 #define MAX_PARAMS                   16
 #define MAX_PKG_CMD                  2048
-#define MAX_PKG_DEPS                 16
 #define MAX_PKG_GITERR               8
 #define MAX_RAW_INIT                 4096
 #define MAX_STRUCT_IMPLS             64

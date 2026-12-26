@@ -582,9 +582,8 @@ struct pkg_PkgMeta {
     int unused;
 };
 struct pkg_DepList {
-    char * * spec;
+    struct Vec_char_p spec;
     int n;
-    int cap;
 };
 struct pkg_IndexRow {
     int line;

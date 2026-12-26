@@ -39,7 +39,7 @@
 | 函数 / 变量 / 类型 | `MAX_FUNCS` 512（整程序累计）、`MAX_VARS` 4096、`MAX_TYPES` 256、`MAX_SCOPE` 256 |
 | struct / trait / 方法 | `MAX_STRUCTS` 128、`MAX_TRAITS` 64、`MAX_METHODS` 64、`MAX_FIELDS` 64 |
 | 形参 / 调用 / 标签 | `MAX_PARAMS` 16、`MAX_CALLS` 8192（调用参数位置与标签行已改 Vec，`MAX_ARG_POS`、`MAX_LABELS` 退休） |
-| 模块 / 包 | `MAX_UNITS` 64、`MAX_IMPORTS` 32、`MAX_INCDIRS` 16、`MAX_PKG_DEPS` 16 |
+| 模块 / 包 | `MAX_UNITS` 64、`MAX_IMPORTS` 32、`MAX_INCDIRS` 16 |
 | ADT / 泛型 | `MAX_ADTS` 64、`MAX_ADT_VARIANTS` 96、`MAX_ADT_FIELDS` 8、`MAX_STRUCT_TPARAMS` 2 |
 | 文本 | `MAX_TEXT` 160（仅 5 处确定短 scratch；用户文本按需到 `TEXT_LIMIT`） |
 | 节点池 | `MAX_NODES / 64` = 4096（`MAX_NODES` 262144 是旧首块；SH-129） |

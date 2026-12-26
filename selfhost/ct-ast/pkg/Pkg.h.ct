@@ -534,9 +534,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
     linecap = 0;
     rowbuf = 0;
     rowbufcap = 0;
-    deps.spec = 0;
-    deps.n = 0;
-    deps.cap = 0;
+    memset(&deps, 0, sizeof(deps));
     kind = "";
     imsg = 0;
     imsgcap = 0;
