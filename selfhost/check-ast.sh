@@ -10304,6 +10304,13 @@ if bash test/gates/sh195_metrics_consumers.sh "$root" >"$work/sh195m.out" 2>"$wo
 else
     bad "SH-195 metrics consumers" "$(tail -n 6 "$work/sh195m.out" "$work/sh195m.err" | tr '\n' ' ')"
 fi
+echo
+echo "== SH-195 D2: ct-d2 site tags / hybrid libc-ratchet =="
+if bash test/gates/sh195_d2_tags.sh "$root" >"$work/sh195d2.out" 2>"$work/sh195d2.err"; then
+    ok "SH-195 D2 tags: $(tail -n 1 "$work/sh195d2.out")"
+else
+    bad "SH-195 D2 tags" "$(tail -n 6 "$work/sh195d2.out" "$work/sh195d2.err" | tr '\n' ' ')"
+fi
 
 echo
 echo "== SOURCE-AUDIT S5: g1-source-audit (H ratchet + W report) =="
