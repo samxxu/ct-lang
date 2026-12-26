@@ -48,7 +48,6 @@
 #define B_SHR 18
 #define B_SUB 2
 #define B_XOR 14
-#define MAX_CALLS 8192
 #define CAP_LIMIT 65536
 #define N_ADDR 27
 #define N_ARROW 25
@@ -253,6 +252,7 @@ struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
+struct Vec_program__Call;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
@@ -660,13 +660,13 @@ const struct grammar_ExprBinding_vtbl ct_grammar_ExprCallCheck_grammar_ExprBindi
 int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *, int args, int fi, int ti, int mi, const char * * out);
 struct grammar_ExprCallCheck * ct_grammar_ExprCallCheck_get(void);
 static __attribute__((unused)) struct grammar_ExprCallCheck grammar_g_expr_call_check = { .__grammar_exprbinding_vptr = &ct_grammar_ExprCallCheck_grammar_ExprBinding_vtable };
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:245 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:244 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_binding_convert(void *self, int expr, const char * target, struct source_Pos srcpos) {
     struct grammar_ExprCallCheck *_self = self;
     return ct_grammar_Expr_bind_conv_site(_self->e, expr, target, srcpos);
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:249 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:248 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_arity_check(void *self, struct source_Pos srcpos, const char * callee, int got, int want) {
     struct grammar_ExprCallCheck *_self = self;
     if (got == want)     {
@@ -678,7 +678,7 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:257 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:256 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_map_arity(void *self, struct source_Pos srcpos, const char * trait, const char * method, int got) {
     struct grammar_ExprCallCheck *_self = self;
     int ti;
@@ -704,9 +704,9 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     return _self->__grammar_exprbinding_vptr->arity_check(_self, srcpos, method, got, want);
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:271 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:270 */
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:278 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:277 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_argtype_check(void *self, struct source_Pos srcpos, const char * callee, int args, int fi, int ti, int mi) {
     struct grammar_ExprCallCheck *_self = self;
     const char * msg = "";
@@ -723,7 +723,7 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:300 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:299 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_argtype_check_static(void *self, struct source_Pos srcpos, const char * callee, int args, int ti, int mi) {
     struct grammar_ExprCallCheck *_self = self;
     const char * msg = "";
@@ -733,48 +733,35 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
     return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_grammar_PsUtilNs_path());
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:312 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:311 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_record_call(void *self, const char * callee, int line) {
     struct grammar_ExprCallCheck *_self = self;
+    struct program_Call empty;
+    struct program_Call * row;
     (void)(_self->e);
     if (((!_self->e->tables.cur_func) || (!(*_self->e->tables.cur_func)[0])))     {
         return 0;
     }
-    if ((*_self->e->tables.ncalls) >= (*_self->e->tables.callcap))     {
-        int cap;
-        struct program_Call * grown;
-        if ((*_self->e->tables.ncalls) >= CAP_LIMIT)         {
-            return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
-        }
-        cap = (((*_self->e->tables.callcap) > 0) ? (*_self->e->tables.callcap) : MAX_CALLS);
-        while (((cap <= (*_self->e->tables.ncalls)) && (cap < CAP_LIMIT)))         {
-            cap *= 2;
-        }
-        if (cap > CAP_LIMIT)         {
-            cap = CAP_LIMIT;
-        }
-        grown = (struct program_Call *)(realloc((*_self->e->tables.calls), ((size_t)(cap) * sizeof((*grown)))));
-        if ((!grown))         {
-            return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
-        }
-        memset((grown + (*_self->e->tables.callcap)), 0, ((size_t)((cap - (*_self->e->tables.callcap))) * sizeof((*grown))));
-        (*_self->e->tables.calls) = grown;
-        (*_self->e->tables.callcap) = cap;
-    }
-    (*_self->e->tables.calls)[(*_self->e->tables.ncalls)].caller = ct_source_InternNs_intern((*_self->e->tables.cur_func));
-    if ((!(*_self->e->tables.calls)[(*_self->e->tables.ncalls)].caller))     {
+    if ((*_self->e->tables.ncalls) >= CAP_LIMIT)     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    (*_self->e->tables.calls)[(*_self->e->tables.ncalls)].callee = ct_source_InternNs_intern(callee);
-    if ((!(*_self->e->tables.calls)[(*_self->e->tables.ncalls)].callee))     {
+    memset((&empty), 0, sizeof(empty));
+    ct_Vec_program__Call_set(_self->e->tables.calls, (*_self->e->tables.ncalls), empty);
+    row = ct_Vec_program__Call_at(_self->e->tables.calls, (*_self->e->tables.ncalls));
+    row->caller = ct_source_InternNs_intern((*_self->e->tables.cur_func));
+    if ((!row->caller))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    (*_self->e->tables.calls)[(*_self->e->tables.ncalls)].line = line;
+    row->callee = ct_source_InternNs_intern(callee);
+    if ((!row->callee))     {
+        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+    }
+    row->line = line;
     (*_self->e->tables.ncalls)++;
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:341 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:329 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, struct source_Pos srcpos, const char * method) {
     struct grammar_ExprCallCheck *_self = self;
     const char * msg = "";
@@ -825,7 +812,7 @@ const struct grammar_ExprBinding_vtbl ct_grammar_ExprCallCheck_grammar_ExprBindi
     .recv_mut_check = ct_grammar_ExprCallCheck_grammar_ExprBinding_recv_mut_check
 };
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:133 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:132 */
 int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *self, int args, int fi, int ti, int mi, const char * * out) {
     struct grammar_Expr *_self = self;
     const char * at = "";
@@ -939,7 +926,7 @@ int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *self, int args, i
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:229 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:228 */
 struct grammar_ExprCallCheck * ct_grammar_ExprCallCheck_get(void) {
     return (&grammar_g_expr_call_check);
 }

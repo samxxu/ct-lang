@@ -39,7 +39,7 @@ selfhost/ct-ast/grammar/CallSite.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/grammar/Expr.h.ct	146	22	1	0	0	3	0	10	22
 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	4	1	0	0	0	0	0	6	0
 selfhost/ct-ast/grammar/ExprBinding.type.ct	7	2	0	0	0	0	0	0	0
-selfhost/ct-ast/grammar/ExprCallCheck.type.ct	1	0	0	0	0	0	1	0	0
+selfhost/ct-ast/grammar/ExprCallCheck.type.ct	1	0	0	0	0	0	0	0	0
 selfhost/ct-ast/grammar/ExprClosure.type.ct	2	1	0	0	0	0	0	0	0
 selfhost/ct-ast/grammar/ExprCore.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/grammar/ExprInstantiate.type.ct	25	1	0	0	0	0	0	0	0

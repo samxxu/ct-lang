@@ -960,7 +960,7 @@ impl PuTables {
     pub static struct Call * call_at(int i)
 {
     PuCfg::init();
-    return &g_pe_parse->tables.calls[i];
+    return g_pe_parse->tables.calls.at(i);
 }
 }
 

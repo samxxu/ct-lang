@@ -174,6 +174,7 @@ struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
+struct Vec_program__Call;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
@@ -903,9 +904,8 @@ struct grammar_ExprWire {
 };
 struct grammar_ExprTables {
     const char * * cur_func;
-    struct program_Call * * calls;
+    struct Vec_program__Call * calls;
     int * ncalls;
-    int * callcap;
     struct Vec_program__MapTable * maps;
     int * nmaps;
 };

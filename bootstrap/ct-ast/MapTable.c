@@ -158,6 +158,7 @@ struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
+struct Vec_program__Call;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
@@ -565,6 +566,8 @@ static void Vec_program__MapBind__elem_retain(struct program_MapBind *e);
 static void Vec_program__MapBind__elem_release(struct program_MapBind *e);
 static void Vec_program__MapTable__elem_retain(struct program_MapTable *e);
 static void Vec_program__MapTable__elem_release(struct program_MapTable *e);
+static void Vec_program__Call__elem_retain(struct program_Call *e);
+static void Vec_program__Call__elem_release(struct program_Call *e);
 struct Vec_program__MapBind ct_Vec_program__MapBind_from(struct program_MapBind * items, int n) {
     struct Vec_program__MapBind v;
     void * raw;
@@ -1005,6 +1008,226 @@ int ct_Vec_program__MapTable_release(void *self) {
     return ((left < 0) ? 0 : left);
 }
 
+struct Vec_program__Call ct_Vec_program__Call_from(struct program_Call * items, int n) {
+    struct Vec_program__Call v;
+    void * raw;
+    struct program_Call * nd;
+    size_t bytes;
+    int i;
+    v.h = (struct Buf *)(malloc(sizeof(struct Buf)));
+    if (v.h == 0)     {
+        abort();
+    }
+    v.h->refs = 1;
+    v.h->len = 0;
+    v.h->cap = 0;
+    v.h->data = 0;
+    if (((items == 0) || (n <= 0)))     {
+        return v;
+    }
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
+    if (raw == 0)     {
+        abort();
+    }
+    nd = raw;
+    v.h->data = nd;
+    memcpy(v.h->data, items, bytes);
+    for (i = 0; i < n; i++)     {
+        Vec_program__Call__elem_retain((&nd[i]));
+    }
+    v.h->len = n;
+    v.h->cap = n;
+    return v;
+}
+
+int ct_Vec_program__Call_len(void *self) {
+    struct Vec_program__Call *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return _self->h->len;
+}
+
+struct program_Call ct_Vec_program__Call_get(void *self, int i) {
+    struct Vec_program__Call *_self = self;
+    struct program_Call z;
+    struct program_Call * d;
+    memset((&z), 0, sizeof(z));
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return z;
+    }
+    d = _self->h->data;
+    return d[i];
+}
+
+int ct_Vec_program__Call_has(void *self, int i) {
+    struct Vec_program__Call *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return ((i >= 0) && (i < _self->h->len));
+}
+
+struct program_Call * ct_Vec_program__Call_at(void *self, int i) {
+    struct Vec_program__Call *_self = self;
+    struct program_Call * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
+
+void ct_Vec_program__Call_set(void *self, int i, struct program_Call v) {
+    struct Vec_program__Call *_self = self;
+    struct program_Call * d;
+    void * raw;
+    int nc;
+    if (i < 0)     {
+        abort();
+    }
+    if (i > 1073741823)     {
+        abort();
+    }
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap)     {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i)         {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len)     {
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
+        _self->h->len = (i + 1);
+    }
+    Vec_program__Call__elem_retain((&v));
+    Vec_program__Call__elem_release((&d[i]));
+    d[i] = v;
+}
+
+int ct_Vec_program__Call_push(void *self, struct program_Call v) {
+    struct Vec_program__Call *_self = self;
+    struct program_Call * d;
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (_self->h->len == _self->h->cap)     {
+        int nc;
+        void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
+        nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    Vec_program__Call__elem_retain((&v));
+    d[_self->h->len] = v;
+    _self->h->len = (_self->h->len + 1);
+    return 1;
+}
+
+struct program_Call ct_Vec_program__Call_pop(void *self) {
+    struct Vec_program__Call *_self = self;
+    struct program_Call z;
+    struct program_Call * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_program__Call__elem_retain((&z));
+    Vec_program__Call__elem_release((&d[_self->h->len]));
+    return z;
+}
+
+void ct_Vec_program__Call_clear(void *self) {
+    struct Vec_program__Call *_self = self;
+    int i;
+    struct program_Call * d;
+    if (_self->h == 0)     {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++)     {
+        Vec_program__Call__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
+}
+
+struct Vec_program__Call ct_Vec_program__Call_retain(void *self) {
+    struct Vec_program__Call *_self = self;
+    struct Vec_program__Call r;
+    r.h = _self->h;
+    if (r.h != 0)     {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
+
+int ct_Vec_program__Call_release(void *self) {
+    struct Vec_program__Call *_self = self;
+    int left;
+    int i;
+    struct program_Call * d;
+    if (_self->h == 0)     {
+        fprintf(stderr, "Vec: release on a released handle\n");
+        abort();
+    }
+    _self->h->refs = (_self->h->refs - 1);
+    left = _self->h->refs;
+    if (left <= 0)     {
+        d = _self->h->data;
+        for (i = 0; i < _self->h->len; i++)         {
+            Vec_program__Call__elem_release((&d[i]));
+        }
+        free(_self->h->data);
+        free(_self->h);
+    }
+    _self->h = 0;
+    return ((left < 0) ? 0 : left);
+}
+
 static void __attribute__((unused)) Vec_program__MapBind__elem_retain(struct program_MapBind *e) {
     (void)ct_Vec_char_p_retain(&((e)->params));
     (void)ct_Vec_int_retain(&((e)->uses));
@@ -1023,6 +1246,14 @@ static void __attribute__((unused)) Vec_program__MapTable__elem_retain(struct pr
 
 static void __attribute__((unused)) Vec_program__MapTable__elem_release(struct program_MapTable *e) {
     if ((&((e)->b))->h != 0) (void)ct_Vec_program__MapBind_release(&((e)->b));
+}
+
+static void __attribute__((unused)) Vec_program__Call__elem_retain(struct program_Call *e) {
+    (void)e;
+}
+
+static void __attribute__((unused)) Vec_program__Call__elem_release(struct program_Call *e) {
+    (void)e;
 }
 
 struct program_MapBind * ct_program_MapTableNs_bind_at(struct Vec_program__MapTable * maps, int i, int j);

@@ -175,6 +175,7 @@ struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
+struct Vec_program__Call;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
@@ -709,7 +710,7 @@ struct emit_EmitClosure {
 struct emit_EmitMapScratch {
     struct Vec_program__MapTable * maps;
     int * nmaps;
-    struct program_Call * * calls;
+    struct Vec_program__Call * calls;
     int * ncalls;
 };
 struct emit_Emitter {

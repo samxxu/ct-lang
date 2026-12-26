@@ -303,6 +303,7 @@ struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
+struct Vec_program__Call;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
@@ -1128,7 +1129,7 @@ void ct_emit_EmitBind_bind_tables(void * units, int * nunits, void * maps, int *
     emit_g_emit.view.nunits = nunits;
     emit_g_emit.maps.maps = (struct Vec_program__MapTable *)(maps);
     emit_g_emit.maps.nmaps = nmaps;
-    emit_g_emit.maps.calls = (struct program_Call * *)(calls);
+    emit_g_emit.maps.calls = (struct Vec_program__Call *)(calls);
     emit_g_emit.maps.ncalls = ncalls;
     emit_g_emit.modes.build_mode = build_mode;
     emit_g_emit.modes.line_mode = line_mode;

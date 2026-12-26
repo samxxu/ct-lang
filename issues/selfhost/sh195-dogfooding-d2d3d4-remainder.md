@@ -30,7 +30,7 @@
 
 - D2 射程改为**元素数组**（`Vec<T>` 语义等价的增长点）；字节缓冲增长归 D3/Str 线；Arena 池本体按 [D-104](../../docs/decisions/D-104.md) 永久射程外；TIR/LIR/Symbols stride 池行挂 M2–M5。裁定全文见 [task-dispatch D-83](../../docs/planning/task-dispatch-2026-12-13.md) 与 [dogfooding §2 D2 行](../../docs/planning/dogfooding.md)。
 - A 档 14 处（D-83 列举）：StmtSwitch:133、Diag:165、Module:2759/2780/2806、PkgStore:371、Pkg:353/614、PkgMeta:249、SymbolsTypeText:350/390、ExprCallCheck:323、Parser:969/4329 → DEV 逐文件红→绿。
-- 进度：A 已清 8（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳）→ **A 余 6**；全树 `realloc` 24。
+- 进度：A 已清 9（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳、ExprCallCheck 切片㊴）→ **A 余 5**；全树 `realloc` 23。
 - B/C 挂账与 tagged-exception 注释、SH-230 度量同步待落；D-83 列举的 B/C 名单与实测 32 的核账差 1（`Module.h.ct:2802`、`PkgIndex.type.ct:44` 未在名单中），待 REQ/REV 核定后按标签清点。
 
 ## 处置（DEV，2026-12-22）
@@ -1590,4 +1590,22 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 280838 行，
   `check-seed` 两轮逐字节通过；charstr 6837；type_cap 84 pinned。
 - D-83 A 档进度：A 已清 8，A 余 6；D2 未关闭。
+
+## D2 切片㊴·调用边表 → `Vec<Call>`（D-83 A 档，2026-12-26）
+
+- 红证（T-7）：`baseline: 5900fd543`，`test/gates/d2_grammar17_realloc.sh`：
+  `FAIL d2_grammar17_realloc: grammar realloc=2 (expected <= 1)`。
+- 改动：`Parser.tables.calls` 的 raw 数组 + `ncalls`/`callcap` 改 `Vec<Call> calls`
+  + `ncalls`；`ExprTables.calls` 与 `EmitMapScratch.calls` 改 `Vec<Call> *`；
+  `record_call` 用 `set(ncalls, zeroed)` + `at` 写行；`PuTables::call_at` 用
+  `at(i)`；`EmitHeader` 用 `maps.calls->at(ci)`；`ct_expr_bind` 去掉 callcap
+  参数（C ABI 内部入口同步）；`Parser` 不再 `calloc` 固定表；删除
+  `MAX_CALLS` 的 Limits 权威与 Parser/ExprCallCheck 镜像
+  （limits_sync 41 caps / 96 mirrors）。
+- 绿：`grammar` realloc 2→1，全树 23；`libc-ratchet` OK（`realloc=23`；
+  `ExprCallCheck.type.ct` realloc pin 1→0，pin 合计=23）；`d2_grammar17_realloc.sh`
+  OK；`sh195_metrics_consumers.sh` 68/68；p88 `emitted_after` 199059→199395；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 281314 行，
+  `check-seed` 两轮逐字节通过；charstr 6837；type_cap 84 pinned。
+- D-83 A 档进度：A 已清 9，A 余 5；D2 未关闭。
 

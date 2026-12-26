@@ -235,6 +235,7 @@ struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
+struct Vec_program__Call;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
@@ -1699,10 +1700,10 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
                     }
                     first = 0;
                     fputs("{\"caller\":\"", f);
-                    ct_emit_Emitter_emit_json_str(_self, f, (*_self->maps.calls)[ci].caller);
+                    ct_emit_Emitter_emit_json_str(_self, f, ct_Vec_program__Call_at(_self->maps.calls, ci)->caller);
                     fputs("\",\"callee\":\"", f);
-                    ct_emit_Emitter_emit_json_str(_self, f, (*_self->maps.calls)[ci].callee);
-                    fprintf(f, "\",\"line\":%d}", (*_self->maps.calls)[ci].line);
+                    ct_emit_Emitter_emit_json_str(_self, f, ct_Vec_program__Call_at(_self->maps.calls, ci)->callee);
+                    fprintf(f, "\",\"line\":%d}", ct_Vec_program__Call_at(_self->maps.calls, ci)->line);
                 }
             }
             fputs("]\n    }", f);

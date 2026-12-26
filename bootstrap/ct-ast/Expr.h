@@ -197,6 +197,7 @@ struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
+struct Vec_program__Call;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
@@ -864,7 +865,7 @@ struct grammar_ExprChain {
 struct grammar_ExprNs {
     char _ct_pad;
 };
-void ct_grammar_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+void ct_grammar_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *);
 void ct_grammar_Expr_expr_view_bind(struct grammar_Expr *, const char * name, int init);
 void ct_grammar_Expr_expr_iter_push(struct grammar_Expr *, const char * name);
 void ct_grammar_Expr_expr_iter_pop(struct grammar_Expr *);

@@ -601,12 +601,11 @@ pub struct ExprTables {
     /* S1a-0 C2o: a pointer to the parser's current-function slot (a pool text),
        so a long function name is not cut at 160 bytes. */
     const char **cur_func;
-    /* S1a-0 C1: the call table is a growable block owned by parse.h.ct;
-       `calls` points at that unit's slot so a realloc there is visible here
-       without a second copy, and `callcap` is its capacity. */
-    struct Call **calls;
+    /* S1a-0 C1 / SH-195 D2: the call table is a core `Vec<Call>` owned by
+       parse.h.ct; this unit holds the parser's handle so growth stays visible
+       without a second copy. */
+    Vec<Call> *calls;
     int *ncalls;
-    int *callcap;
     /* The map table the parser owns. A qualified call may name a namespace
        host's method without the trait segment (`std::io::puts(...)`), and the
        namespace/recipe pair is only known from this table. */

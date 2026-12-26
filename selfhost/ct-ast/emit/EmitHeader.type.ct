@@ -870,10 +870,10 @@ pub int write_model( const char *dest, int prog){
                         if (!first) fputc(',', f);
                         first = 0;
                         fputs("{\"caller\":\"", f);
-                        self->emit_json_str( f, (*self->maps.calls)[ci].caller);
+                        self->emit_json_str( f, self->maps.calls->at(ci)->caller);
                         fputs("\",\"callee\":\"", f);
-                        self->emit_json_str( f, (*self->maps.calls)[ci].callee);
-                        fprintf(f, "\",\"line\":%d}", (*self->maps.calls)[ci].line);
+                        self->emit_json_str( f, self->maps.calls->at(ci)->callee);
+                        fprintf(f, "\",\"line\":%d}", self->maps.calls->at(ci)->line);
                     }
                 }
                 fputs("]\n    }", f);

@@ -51,7 +51,6 @@ import source::Pos;
 import grammar::TypeChk;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_CALLS 8192
 #define CAP_LIMIT 65536
 #define MAX_IMPORTS 32
 #define MAX_MAPS 64
@@ -339,9 +338,8 @@ pub trait ParseDeclDropOps {
 pub struct ParseTables {
     const char **rels;
     int  nrels;
-    struct Call *calls;
+    Vec<Call> calls;
     int  ncalls;
-    int  callcap;
     Vec<MapTable> maps;
     int  nmaps;
     int  mapcap;
@@ -7128,16 +7126,8 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
     g_parse.wire.sup->wire.lex = (struct Lexer *)lex;
     g_parse.wire.sup->wire.stream = lex::TokenStream::new((struct Lexer *)lex);
     g_parse.wire.sup->wire.sym = (struct Symbols *)sym;
-    /* S1a-0 C1: the call table grows on demand (`record_call` in Expr.h.ct
-       reallocs through the slot bound below); MAX_CALLS is the starting
-       capacity. The block is allocated here because `struct Call` belongs to
-       the module layer. */
-    g_parse.tables.calls = (struct Call *)calloc(MAX_CALLS, sizeof(*g_parse.tables.calls));
-    if (!g_parse.tables.calls) {
-        fprintf(stderr, "ctc: out of memory\n");
-        exit(1);
-    }
-    g_parse.tables.callcap = MAX_CALLS;
+    /* SH-195 D2: the call table is a core `Vec<Call>` owned by this unit;
+       no fixed BSS block is allocated here. */
     g_parse.tables.mapcap = MAX_MAPS;
     /* the `map` construct (mapbuild.h.ct) reads the same cursor, primitives and
        tables, and records into the map array this unit owns */
@@ -7149,7 +7139,7 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
     g_parse.tables.ns_decl = "";
     g_parse.state.cur_record = "";
     ct_expr_bind(arena, lex, sym, g_parse.wire.sup, &g_parse.scratch.cur_func, &g_parse.tables.calls, &g_parse.tables.ncalls,
-                 &g_parse.tables.callcap, &g_parse.tables.maps, &g_parse.tables.nmaps);
+                 &g_parse.tables.maps, &g_parse.tables.nmaps);
     g_parse.wire.ex = Expr::get();
     g_parse.wire.ex->wire.ct = &g_parse.scratch.calltemps;
     /* the statement layer reads the same cursor and tables and writes nodes

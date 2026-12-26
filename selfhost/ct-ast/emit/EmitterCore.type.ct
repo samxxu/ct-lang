@@ -297,7 +297,7 @@ pub struct EmitClosure {
 pub struct EmitMapScratch {
     Vec<MapTable> *maps;
     int *nmaps;
-    struct Call **calls;
+    Vec<Call> *calls;
     int *ncalls;
 }
 

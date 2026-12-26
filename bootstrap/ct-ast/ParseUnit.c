@@ -185,6 +185,7 @@ struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
+struct Vec_program__Call;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
@@ -1337,7 +1338,7 @@ int ct_grammar_PuTables_call_count(void) {
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:960 */
 struct program_Call * ct_grammar_PuTables_call_at(int i) {
     ct_grammar_PuCfg_init();
-    return (&grammar_g_pe_parse->tables.calls[i]);
+    return ct_Vec_program__Call_at(&grammar_g_pe_parse->tables.calls, i);
 }
 
 /* selfhost/ct-ast/grammar/ParseUnit.h.ct:968 */

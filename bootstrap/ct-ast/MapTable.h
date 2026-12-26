@@ -161,6 +161,7 @@ struct grammar_ExprChain;
 struct grammar_ExprSlices;
 struct grammar_ExprWire;
 struct grammar_ExprTables;
+struct Vec_program__Call;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
 struct grammar_ExprNewObject;
@@ -616,6 +617,10 @@ struct Vec_program__MapTable {
     struct Buf * h;
 };
 
+struct Vec_program__Call {
+    struct Buf * h;
+};
+
 struct Vec_program__MapBind ct_Vec_program__MapBind_from(struct program_MapBind * items, int n);
 int ct_Vec_program__MapBind_len(void *self);
 struct program_MapBind ct_Vec_program__MapBind_get(void *self, int i);
@@ -638,6 +643,17 @@ struct program_MapTable ct_Vec_program__MapTable_pop(void *self);
 void ct_Vec_program__MapTable_clear(void *self);
 struct Vec_program__MapTable ct_Vec_program__MapTable_retain(void *self);
 int ct_Vec_program__MapTable_release(void *self);
+struct Vec_program__Call ct_Vec_program__Call_from(struct program_Call * items, int n);
+int ct_Vec_program__Call_len(void *self);
+struct program_Call ct_Vec_program__Call_get(void *self, int i);
+int ct_Vec_program__Call_has(void *self, int i);
+struct program_Call * ct_Vec_program__Call_at(void *self, int i);
+void ct_Vec_program__Call_set(void *self, int i, struct program_Call v);
+int ct_Vec_program__Call_push(void *self, struct program_Call v);
+struct program_Call ct_Vec_program__Call_pop(void *self);
+void ct_Vec_program__Call_clear(void *self);
+struct Vec_program__Call ct_Vec_program__Call_retain(void *self);
+int ct_Vec_program__Call_release(void *self);
 struct program_MapBind * ct_program_MapTableNs_bind_at(struct Vec_program__MapTable * maps, int i, int j);
 
 #endif

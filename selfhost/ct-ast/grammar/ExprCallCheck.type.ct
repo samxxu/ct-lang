@@ -64,7 +64,6 @@ import source::Pos;
 #define B_SHR 18
 #define B_SUB 2
 #define B_XOR 14
-#define MAX_CALLS 8192
 #define CAP_LIMIT 65536
 #define N_ADDR 27
 #define N_ARROW 25
@@ -311,30 +310,19 @@ impl ExprBinding for ExprCallCheck {
     }
     int record_call(const char *callee, int line)
     {
+        struct Call empty;
+        struct Call *row;
         (void)self->e;
         if (!self->e->tables.cur_func || !(*self->e->tables.cur_func)[0]) return 0;
-        if (*self->e->tables.ncalls >= *self->e->tables.callcap) {
-            int cap;
-            struct Call *grown;
-            if (*self->e->tables.ncalls >= CAP_LIMIT) return self->e->wire.sup->ps_fail( "out of memory");
-            cap = *self->e->tables.callcap > 0 ? *self->e->tables.callcap : MAX_CALLS;
-            while (cap <= *self->e->tables.ncalls && cap < CAP_LIMIT) cap *= 2;
-            if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-            grown = (struct Call *)realloc(*self->e->tables.calls, (size_t)cap * sizeof(*grown));
-            if (!grown) return self->e->wire.sup->ps_fail( "out of memory");
-            memset(grown + *self->e->tables.callcap, 0,
-                   (size_t)(cap - *self->e->tables.callcap) * sizeof(*grown));
-            *self->e->tables.calls = grown;
-            *self->e->tables.callcap = cap;
-        }
-        (*self->e->tables.calls)[*self->e->tables.ncalls].caller =
-            source::InternNs::intern(*self->e->tables.cur_func);
-        if (!(*self->e->tables.calls)[*self->e->tables.ncalls].caller)
-            return self->e->wire.sup->ps_fail( "out of memory");
-        (*self->e->tables.calls)[*self->e->tables.ncalls].callee = source::InternNs::intern(callee);
-        if (!(*self->e->tables.calls)[*self->e->tables.ncalls].callee)
-            return self->e->wire.sup->ps_fail( "out of memory");
-        (*self->e->tables.calls)[*self->e->tables.ncalls].line = line;
+        if (*self->e->tables.ncalls >= CAP_LIMIT) return self->e->wire.sup->ps_fail( "out of memory");
+        memset(&empty, 0, sizeof(empty));
+        self->e->tables.calls->set(*self->e->tables.ncalls, empty);
+        row = self->e->tables.calls->at(*self->e->tables.ncalls);
+        row->caller = source::InternNs::intern(*self->e->tables.cur_func);
+        if (!row->caller) return self->e->wire.sup->ps_fail( "out of memory");
+        row->callee = source::InternNs::intern(callee);
+        if (!row->callee) return self->e->wire.sup->ps_fail( "out of memory");
+        row->line = line;
         (*self->e->tables.ncalls)++;
         return 0;
     }

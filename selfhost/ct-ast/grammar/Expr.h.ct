@@ -79,12 +79,9 @@ import grammar::TypeChk;
 #define B_SHR 18
 #define B_SUB 2
 #define B_XOR 14
-/* The call graph is one table for the whole build (build mode parses every
-   unit into it). PH-65/PH-66 added detection paths of their own, and the 1024
-   budget started failing on ct-ast's own source; 2048 keeps the growth room.
-   R6-DOD entry-ization adds ~62 distinct `ps_*` callees, so 4096.
-   The table is `MAX_CALLS * sizeof(struct Call)`, so this costs ~320 KiB in
-   BSS, not a product change. */
+/* SH-195 D2: the call graph is a core `Vec<Call>` for the whole build (build
+   mode parses every unit into it); the old fixed `MAX_CALLS` BSS block and its
+   growth cap are gone. */
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define CAP_LIMIT 65536
 /* Phase 32 S7: the argument start positions of the call being parsed. The
@@ -7911,9 +7908,9 @@ impl ExprQualArgsOps for Expr {
 
 /* Only primitives cross the unit boundary (a generated header carries no
    #include, so the collaborators arrive as `void *` and are cast here). */
-pub void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, void *calls, void *ncalls, void *callcap, void *maps, void *nmaps);
+pub void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, void *calls, void *ncalls, void *maps, void *nmaps);
 /* ct-free: ffi -- cross-unit C binder; generated headers carry no #include so the void-pointer entry stays C-shaped */
-void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, void *calls, void *ncalls, void *callcap, void *maps, void *nmaps)
+void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, void *calls, void *ncalls, void *maps, void *nmaps)
 {
     g_expr.wire.arena = (struct Arena *)arena;
     g_expr.wire.lex = (struct Lexer *)lex;
@@ -7921,9 +7918,8 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     g_expr.wire.sym = (struct Symbols *)sym;
     g_expr.wire.sup = (struct ParseSupport *)sup;
     g_expr.tables.cur_func = (const char **)cur_func;
-    g_expr.tables.calls = (struct Call **)calls;
+    g_expr.tables.calls = (Vec<Call> *)calls;
     g_expr.tables.ncalls = (int *)ncalls;
-    g_expr.tables.callcap = (int *)callcap;
     g_expr.tables.maps = (Vec<MapTable> *)maps;
     g_expr.tables.nmaps = (int *)nmaps;
     /* R3-1: the nine field hosts are file-scope statics of their own units.
