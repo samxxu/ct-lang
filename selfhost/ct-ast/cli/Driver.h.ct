@@ -614,19 +614,14 @@ impl DriverOps for Driver {
             /* S2: `build` reads ./ct.lock and the roots become explicit `-I`
                entries after the user's own flags. `--locked` is consumed here
                because `build_main` has no concept of strictness. */
-            /* S1a-0 C1/C2k: the lock reader grows these by doubling (the old
-               `char roots[16][512]` silently overflowed past 16 rows), and
-               each root is its own exact-size string (no 512-byte stride). */
-            char **roots;
-            char **notes;
+            /* S1a-0 C1/C2k / SH-195 D2: the lock-root tables are core Vec rows,
+               and each root is its own exact-size string (no 512-byte stride). */
+            Vec<char *> roots;
+            Vec<char *> notes;
             char *bargv[256];
-            int nroots, nnotes, rootcap, notecap, locked, allow_dev, bi, ai, want_help;
-            roots = NULL;
-            notes = NULL;
+            int nroots, nnotes, locked, allow_dev, bi, ai, want_help;
             nroots = 0;
             nnotes = 0;
-            rootcap = 0;
-            notecap = 0;
             locked = 0;
             allow_dev = 0;
             want_help = 0;
@@ -660,11 +655,11 @@ impl DriverOps for Driver {
                 return 1;
             }
             if (pkg::PkgCommandNs::ct_pkg_lock_roots(self->version, locked, allow_dev,
-                                              &roots, &nroots, &rootcap,
-                                              &notes, &nnotes, &notecap) != 0)
+                                              &roots, &nroots,
+                                              &notes, &nnotes) != 0)
                 return 1;
             for (ai = 0; ai < nnotes; ai++)
-                fprintf(stderr, "ctc: note: %s\n", notes[ai]);
+                fprintf(stderr, "ctc: note: %s\n", notes.get(ai));
             bi = 0;
             bargv[bi++] = "build";
             for (ai = 2; ai < argc; ai++) {
@@ -707,7 +702,7 @@ impl DriverOps for Driver {
                     return 1;
                 }
                 bargv[bi++] = "-I";
-                bargv[bi++] = roots[ai];
+                bargv[bi++] = roots.get(ai);
             }
             return self->m->build_main(bi, bargv);
 }

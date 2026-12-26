@@ -20,7 +20,6 @@ import source::Sh;
 
 #define CAP_LIMIT      65536
 #define MAX_LOCK       4096
-#define MAX_PKG_DEPS   16
 #define TEXT_LIMIT     65536
 
 namespace pkg;
@@ -34,10 +33,8 @@ pub struct PkgLock {
     int unused;
 }
 
-/* S1a-0 C1: the lock's four columns travel together, and `install` adds the
-   row's include root, so one heap row replaces the four parallel
-   `[MAX_PKG_DEPS]` arrays. Readers hold a pointer plus a capacity; growth
-   doubles from MAX_PKG_DEPS to CAP_LIMIT and zeroes the new rows. */
+/* S1a-0 C1 / SH-195 D2: the lock's four columns travel together, and `install`
+   adds the row's include root; the row tables are Vec rows. */
 pub struct LockRow {
     const char *name;
     char ver[32];
@@ -105,25 +102,6 @@ pub static int pkg_lockparsed_ensure(Vec<LockParsedRow> *rows, int need)
         memset(&row, 0, sizeof(row));
         if (rows->push(row) == 0) return -1;
     }
-    return 0;
-}
-}
-struct PkgLockNs;
-impl PkgLockNs {
-pub static int pkg_ptrrows_ensure(char ***rows, int *cap, int need)
-{
-    int c;
-    char **grown;
-    if (need <= *cap) return 0;
-    c = *cap > 0 ? *cap : MAX_PKG_DEPS;
-    while (c < need && c < CAP_LIMIT) c *= 2;
-    if (c > CAP_LIMIT) c = CAP_LIMIT;
-    if (need > c) return -1;
-    grown = (char **)realloc(*rows, (size_t)c * sizeof(*grown));
-    if (!grown) return -1;
-    memset(grown + *cap, 0, (size_t)(c - *cap) * sizeof(*grown));
-    *rows = grown;
-    *cap = c;
     return 0;
 }
 }

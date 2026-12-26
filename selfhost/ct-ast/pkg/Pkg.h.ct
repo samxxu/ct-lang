@@ -1006,8 +1006,8 @@ pub static int pkg_index_refresh(int argc, char **argv, const char *prog, const 
 struct PkgCommandNs;
 impl PkgCommandNs {
 pub static int ct_pkg_lock_roots(const char *prog, int locked, int allow_dev,
-                      char ***roots, int *nroots,
-                      int *rootcap, char ***notes, int *nnotes, int *notecap)
+                      Vec<char *> *roots, int *nroots,
+                      Vec<char *> *notes, int *nnotes)
 {
     FILE *f;
     char *line;
@@ -1167,16 +1167,11 @@ pub static int ct_pkg_lock_roots(const char *prog, int locked, int allow_dev,
                         lrows.at(i)->full, droot ? droot : lrows.at(i)->loc);
                 return 1;
             }
-            if (PkgLockNs::pkg_ptrrows_ensure(roots, rootcap, (*nroots) + 1) != 0
-                || PkgLockNs::pkg_ptrrows_ensure(notes, notecap, (*nnotes) + 1) != 0) {
-                fprintf(stderr, "ctc: out of memory\n");
-                return 1;
-            }
-            (*roots)[*nroots] = droot;
-            (*notes)[*nnotes] = pkg_pathf(&g_pkg,
+            roots->set(*nroots, droot);
+            notes->set(*nnotes, pkg_pathf(&g_pkg,
                      "'%s' resolves to the local directory (dev override): %s",
-                     lrows.at(i)->full, lrows.at(i)->loc);
-            if (!(*notes)[*nnotes]) {
+                     lrows.at(i)->full, lrows.at(i)->loc));
+            if (!notes->get(*nnotes)) {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
@@ -1201,15 +1196,11 @@ pub static int ct_pkg_lock_roots(const char *prog, int locked, int allow_dev,
                 fprintf(stderr, "ctc: '%s' does not match ct.lock\n", lrows.at(i)->full);
                 return 1;
             }
-            if (PkgLockNs::pkg_ptrrows_ensure(roots, rootcap, (*nroots) + 1) != 0) {
-                fprintf(stderr, "ctc: out of memory\n");
-                return 1;
-            }
             if (strcmp(lrows.at(i)->nsr, ".") == 0)
-                (*roots)[*nroots] = PkgTextBufNs::pkgo_text_dup(&g_pkg, sdir);
+                roots->set(*nroots, PkgTextBufNs::pkgo_text_dup(&g_pkg, sdir));
             else
-                (*roots)[*nroots] = pkg_pathf(&g_pkg, "%s/%s", sdir, lrows.at(i)->nsr);
-            if (!(*roots)[*nroots]) {
+                roots->set(*nroots, pkg_pathf(&g_pkg, "%s/%s", sdir, lrows.at(i)->nsr));
+            if (!roots->get(*nroots)) {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }

@@ -77,7 +77,6 @@ STORE_FUNCS = [
 ]
 LOCK_FUNCS = [
     "pkgo_lock_reserve", "pkg_lockrows_ensure", "pkg_lockparsed_ensure",
-    "pkg_ptrrows_ensure",
     "pkg_verify_lock", "pkg_lock_keep", "pkg_update", "pkg_update_v2",
     "pkg_verify", "pkg_verify_strict", "manifest_strict_default",
 ]

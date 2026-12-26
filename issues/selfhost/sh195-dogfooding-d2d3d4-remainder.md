@@ -1336,3 +1336,20 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `check-seed` 两轮逐字节通过；charstr 6862；pkg_layout 仍绿。
 - 未关闭 D2：余 **39**（4 簇 5 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片㉔·roots/notes 与 cqueue → `Vec<char *>`（2026-12-26，battle A 第十一切片）
+
+- 红证（T-7）：`baseline: 092cadec8`，`test/gates/d2_pkg4_realloc.sh`：
+  `FAIL d2_pkg4_realloc: pkg realloc=9 (expected <= 8)`。
+- 改动：`ct_pkg_lock_roots` 签名改 `Vec<char *> *roots/notes`（去 `rootcap`/
+  `notecap`），`pkg_ptrrows_ensure` 删除，roots/notes 用 `set` 增长；Driver 的
+  `char **roots/notes` 改 `Vec<char *>`、读用 `get`；PkgInstall 的 `cqueue` 也改
+  `Vec<char *>`（同为 `pkg_ptrrows_ensure` 调用方）；PkgLock 的
+  `MAX_PKG_DEPS` 镜像与 `pkg_layout_check.LOCK_FUNCS` 中 `pkg_ptrrows_ensure`
+  同步删除（limits_sync 48 caps / 107 mirrors）。
+- 绿：`pkg` realloc 9→8，全树 39→38；`libc-ratchet` OK（`realloc=38`；
+  `PkgLock.type.ct` realloc pin 2→1，pin 合计=38）；`d2_pkg4_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 53/53；p88 `emitted_after` 196504→196500；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 277169 行，
+  `check-seed` 两轮逐字节通过；charstr 6859；pkg_layout 绿。
+- 未关闭 D2：余 **38**（4 簇 4 + 零散 34）；验收仍为 `realloc` 直调归零。
+

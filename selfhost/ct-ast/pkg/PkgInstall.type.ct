@@ -1628,10 +1628,9 @@ impl PkgInstallMainOps for PkgInstall {
         char *ckey = PkgTextBufNs::pkgo_row(arena);
         char *cval = PkgTextBufNs::pkgo_row(arena);
         char *cp, *ck, *cv, *cq;
-        /* S1a-0 C2k: the walk queue holds one exact-size owned path per entry;
-           it still grows from 32 slots, there is no 512-byte field any more. */
-        char **cqueue;
-        int cqcap;
+        /* S1a-0 C2k / SH-195 D2: the walk queue is a Vec of exact-size owned
+           paths; there is no 512-byte field. */
+        Vec<char *> cqueue;
         int cqh, cqt, cbads, cfound;
         DIR *cd;
         struct dirent *ce;
@@ -1641,8 +1640,6 @@ impl PkgInstallMainOps for PkgInstall {
 
         cline = 0;
         clinecap = 0;
-        cqueue = 0;
-        cqcap = 0;
         if (!cname || !cpub || !cver || !cns || !ckey || !cval) return 1;
 
         /* S0: `ct pkg check <dir>` shares this entry point. The AST compiler's
@@ -1727,15 +1724,11 @@ impl PkgInstallMainOps for PkgInstall {
             }
             cfound = 0;
             cqh = 0; cqt = 0;
-            if (PkgLockNs::pkg_ptrrows_ensure(&cqueue, &cqcap, cqt + 1) != 0) {
-                fprintf(stderr, "ctc: out of memory\n");
-                return 1;
-            }
-            cqueue[cqt] = PkgTextBufNs::pkgo_text_dup(arena, argv[1]);
-            if (!cqueue[cqt]) return 1;
+            cqueue.set(cqt, PkgTextBufNs::pkgo_text_dup(arena, argv[1]));
+            if (!cqueue.get(cqt)) return 1;
             cqt++;
             while (cqh < cqt && !cfound) {
-                cd = opendir(cqueue[cqh]);
+                cd = opendir(cqueue.get(cqh));
                 if (cd != NULL) {
                     while ((ce = readdir(cd)) != NULL) {
                         if (strcmp(ce->d_name, ".") == 0 || strcmp(ce->d_name, "..") == 0) continue;
@@ -1744,16 +1737,12 @@ impl PkgInstallMainOps for PkgInstall {
                             || strcmp(ce->d_name, "issues") == 0
                             || strcmp(ce->d_name, "battle") == 0
                             || strcmp(ce->d_name, "test") == 0) continue;
-                        cpath = pkg_pathf(arena, "%s/%s", cqueue[cqh], ce->d_name);
+                        cpath = pkg_pathf(arena, "%s/%s", cqueue.get(cqh), ce->d_name);
                         if (!cpath) continue;
                         if (stat(cpath, &cst) != 0) continue;
                         if (S_ISDIR(cst.st_mode)) {
-                            if (PkgLockNs::pkg_ptrrows_ensure(&cqueue, &cqcap, cqt + 1) != 0) {
-                                fprintf(stderr, "ctc: out of memory\n");
-                                return 1;
-                            }
-                            cqueue[cqt] = PkgTextBufNs::pkgo_text_dup(arena, cpath);
-                            if (!cqueue[cqt]) return 1;
+                            cqueue.set(cqt, PkgTextBufNs::pkgo_text_dup(arena, cpath));
+                            if (!cqueue.get(cqt)) return 1;
                             cqt++;
                             continue;
                         }
