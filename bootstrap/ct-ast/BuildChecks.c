@@ -1551,14 +1551,11 @@ int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program *
     int k;
     int n;
     int dropped;
-    int * adj = 0;
+    struct Vec_int adj = ct_Vec_int_from(0, 0);
     int * start = 0;
     int * len = 0;
-    int adj_cap = 0;
     int adj_n = 0;
-    int next = 0;
     int rc = 0;
-    int * grown;
     nrows = ct_symbols_Symbols_adt(sym)->nstructs;
     if (nrows > 0)     {
         start = (int *)(calloc((size_t)(nrows), sizeof(int)));
@@ -1590,7 +1587,7 @@ int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program *
                 continue;
             }
             for (j = 0; j < len[i]; j++)             {
-                if (adj[(start[i] + j)] == k)                 {
+                if (ct_Vec_int_get(&adj, (start[i] + j)) == k)                 {
                     break;
                 }
             }
@@ -1619,18 +1616,12 @@ int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program *
                 }
                 continue;
             }
-            if (adj_n == adj_cap)             {
-                next = ((adj_cap > 0) ? (adj_cap * 2) : 256);
-                grown = (int *)(realloc(adj, ((size_t)(next) * sizeof(int))));
-                if ((!grown))                 {
-                    ct_semantics_DiagWarnNs_diagapi_cycle_limit_warn(ct_program_BuildApiNs_prog_pos(1, 1), "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported", path);
-                    rc = 1;
-                    break;
-                }
-                adj = grown;
-                adj_cap = next;
+            if (ct_Vec_int_push(&adj, k) == 0)             {
+                ct_semantics_DiagWarnNs_diagapi_cycle_limit_warn(ct_program_BuildApiNs_prog_pos(1, 1), "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported", path);
+                rc = 1;
+                break;
             }
-            adj[adj_n++] = k;
+            adj_n++;
             len[i]++;
         }
     }
@@ -1646,7 +1637,7 @@ int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program *
             continue;
         }
         for (j = 0; j < len[a]; j++)         {
-            b = adj[(start[a] + j)];
+            b = ct_Vec_int_get(&adj, (start[a] + j));
             if (b == a)             {
                 if (ct_semantics_BuildChecksNs_bc_cycle_emit(sym, prog, opts, path, a, (-1), (-1)) != 0)                 {
                     rc = 1;
@@ -1655,7 +1646,7 @@ int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program *
                 continue;
             }
             for (k = 0; k < len[b]; k++)             {
-                c = adj[(start[b] + k)];
+                c = ct_Vec_int_get(&adj, (start[b] + k));
                 if (c == a)                 {
                     if (((a < b) && (ct_semantics_BuildChecksNs_bc_cycle_emit(sym, prog, opts, path, a, b, (-1)) != 0)))                     {
                         rc = 1;
@@ -1667,7 +1658,7 @@ int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program *
                     continue;
                 }
                 for (n = 0; n < len[c]; n++)                 {
-                    if (adj[(start[c] + n)] == a)                     {
+                    if (ct_Vec_int_get(&adj, (start[c] + n)) == a)                     {
                         break;
                     }
                 }
@@ -1681,13 +1672,13 @@ int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program *
             }
         }
     }
-    free(adj);
+    ct_program_BuildApiNs_release_int_vec((&adj));
     free(start);
     free(len);
     return rc;
 }
 
-/* selfhost/ct-ast/semantics/BuildChecks.type.ct:1081 */
+/* selfhost/ct-ast/semantics/BuildChecks.type.ct:1074 */
 void ct_semantics_BuildChecksNs_build_checks_arena_reset(void * arenap) {
     if (arenap)     {
         ct_ast_Arena_truncate((struct ast_Arena *)(arenap), 0);

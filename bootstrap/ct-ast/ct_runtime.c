@@ -881,7 +881,44 @@ int ct_Vec_char_release(void *self) {
     _self->h = 0;
     return ((left < 0) ? 0 : left);
 }
-
+struct Vec_int ct_Vec_int_from(int * items, int n) {
+    struct Vec_int v;
+    void * raw;
+    int * nd;
+    size_t bytes;
+    int i;
+    v.h = (struct Buf *)(malloc(sizeof(struct Buf)));
+    if (v.h == 0)     {
+        abort();
+    }
+    v.h->refs = 1;
+    v.h->len = 0;
+    v.h->cap = 0;
+    v.h->data = 0;
+    if (((items == 0) || (n <= 0)))     {
+        return v;
+    }
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
+    if (raw == 0)     {
+        abort();
+    }
+    nd = raw;
+    v.h->data = nd;
+    memcpy(v.h->data, items, bytes);
+    for (i = 0; i < n; i++)     {
+        Vec_int__elem_retain((&nd[i]));
+    }
+    v.h->len = n;
+    v.h->cap = n;
+    return v;
+}
 int ct_Vec_int_len(void *self) {
     struct Vec_int *_self = self;
     if (_self->h == 0)     {

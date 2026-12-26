@@ -604,7 +604,7 @@ char ct_Vec_char_pop(void *self);
 void ct_Vec_char_clear(void *self);
 struct Vec_char ct_Vec_char_retain(void *self);
 int ct_Vec_char_release(void *self);
-
+struct Vec_int ct_Vec_int_from(int * items, int n);
 int ct_Vec_int_len(void *self);
 int ct_Vec_int_get(void *self, int i);
 

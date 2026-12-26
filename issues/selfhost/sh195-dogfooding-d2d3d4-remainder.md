@@ -1427,3 +1427,20 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   D2 仍余 **34**（全部为零散，待 REQ/REV 逐条枚举裁定是否属大表射程）；验收
   仍为 `realloc` 直调归零。
 
+## D2 切片㉙·direct-cycle 邻接表 → `Vec<int>`（2026-12-26，零散切片）
+
+- 红证（T-7）：`baseline: 0a799f16b`，`test/gates/d2_semantics_realloc.sh`：
+  `FAIL d2_semantics_realloc: semantics realloc=3 (expected <= 2)`。
+- 改动：`build_checks_cycle_check` 的本地 `int *adj` + `adj_cap`/`grown` 改
+  `Vec<int> adj`，`adj.push` 追加、读用下标、末尾释放；新增
+  `BuildApiNs::release_int_vec` 辅助。直接写 `adj.release()` 会触发编译器在
+  `ParseUnit.h.ct:109` 的**误报**（`g_ct_cname_buf` 与 adj 无关；换 `.get`/下标
+  均不能消除，去掉 release 即消失），故以跨单元 helper 释放规避，并记录为
+  待查的 LANG/编译器问题。
+- 绿：`semantics` realloc 3→2，全树 34→33；`libc-ratchet` OK（`realloc=33`；
+  `BuildChecks.type.ct` realloc pin 1→0，pin 合计=33）；`d2_semantics_realloc.sh`
+  OK；`sh195_metrics_consumers.sh` 58/58；p88 `emitted_after` 197292→197328；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 278407 行，
+  `check-seed` 两轮逐字节通过；charstr 6841；type_cap 84 pinned。
+- 未关闭 D2：余 **33**（全部零散）；验收仍为 `realloc` 直调归零。
+

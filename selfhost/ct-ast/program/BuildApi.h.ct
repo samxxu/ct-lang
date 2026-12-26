@@ -68,6 +68,12 @@ char *prog_fmt(const char *fmt, ...)
 
 
 impl BuildApiNs {
+pub static void release_int_vec(Vec<int> *v)
+{
+    if (v->len() > 0) v->release();
+}
+}
+impl BuildApiNs {
 pub static char *prog_dup(const char *s)
 {
     return source::ScratchNs::scratch_dup(s);

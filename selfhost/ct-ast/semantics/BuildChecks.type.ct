@@ -973,11 +973,10 @@ pub static int build_checks_cycle_check(struct Program *prog, void *symp,
 {
     struct Symbols *sym = (struct Symbols *)symp;
     int nrows, i, fi, a, b, c, j, k, n, dropped;
-    int *adj = 0;
+    Vec<int> adj = {};
     int *start = 0;
     int *len = 0;
-    int adj_cap = 0, adj_n = 0, next = 0, rc = 0;
-    int *grown;
+    int adj_n = 0, rc = 0;
 
     nrows = sym->adt()->nstructs;
     /* SH-128 FR-13: the row table follows the program. `nstructs` already
@@ -1026,18 +1025,12 @@ pub static int build_checks_cycle_check(struct Program *prog, void *symp,
                 if (rc != 0) break;
                 continue;
             }
-            if (adj_n == adj_cap) {
-                next = adj_cap > 0 ? adj_cap * 2 : 256;
-                grown = (int *)realloc(adj, (size_t)next * sizeof(int));
-                if (!grown) {
-                    DiagWarnNs::diagapi_cycle_limit_warn(program::BuildApiNs::prog_pos(1, 1), "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported", path);
-                    rc = 1;
-                    break;
-                }
-                adj = grown;
-                adj_cap = next;
+            if (adj.push(k) == 0) {
+                DiagWarnNs::diagapi_cycle_limit_warn(program::BuildApiNs::prog_pos(1, 1), "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported", path);
+                rc = 1;
+                break;
             }
-            adj[adj_n++] = k;
+            adj_n++;
             len[i]++;
         }
     }
@@ -1067,7 +1060,7 @@ pub static int build_checks_cycle_check(struct Program *prog, void *symp,
             if (rc != 0) break;
         }
     }
-    free(adj);
+    BuildApiNs::release_int_vec(&adj);
     free(start);
     free(len);
     return rc;
