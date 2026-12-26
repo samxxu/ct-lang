@@ -1409,3 +1409,21 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `check-seed` 两轮逐字节通过；charstr 6857→6841。
 - 未关闭 D2：余 **35**（4 簇 1 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片㉘·`PatCtx.grp` 与 base/acc → `Vec<PatGroup>`（2026-12-26，battle A 第十五切片）
+
+- 红证（T-7）：`baseline: 68bed5f7e`，`test/gates/d2_grammar13_realloc.sh`：
+  `FAIL d2_grammar13_realloc: grammar realloc=6 (expected <= 5)`。
+- 改动：`PatCtx.grp` 与 `pat_parse_one` 的 `base`/`acc` 由裸数组 + `ngrp`/
+  `grpcap` 改 `Vec<PatGroup>`；`pat_groups_alloc`/`copy`/`append`/`clear`
+  改 Vec 接口（`append` 复用 `copy` 逐行 push 空槽再 `pat_group_copy`），删除
+  最后一处 `pat_groups_append` realloc；`pat_arm_finish`/`pat_bind_finish` 的
+  基址与行指针用 `at` 局部化；`pat_parse_one` 末尾用 clear+copy 代替 Vec 赋值。
+- 绿：`grammar` realloc 6→5，全树 35→34；`libc-ratchet` OK（`realloc=34`；
+  `StmtMatch.type.ct` realloc pin 1→0，pin 合计=34）；`d2_grammar13_realloc.sh`
+  OK；`sh195_metrics_consumers.sh` 57/57；p88 `emitted_after` 196946→197292；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 278370 行，
+  `check-seed` 两轮逐字节通过；charstr 6841；type_cap 84 pinned。
+- **4 簇 22 处全部清零**（StmtMatch 6、Expr 6、PkgLock 5、MapBuild 5）；
+  D2 仍余 **34**（全部为零散，待 REQ/REV 逐条枚举裁定是否属大表射程）；验收
+  仍为 `realloc` 直调归零。
+

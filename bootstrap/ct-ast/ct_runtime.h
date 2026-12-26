@@ -285,6 +285,7 @@ struct grammar_PatBind;
 struct grammar_PatGroup;
 struct Vec_grammar__PatBind;
 struct grammar_PatCtx;
+struct Vec_grammar__PatGroup;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
@@ -601,7 +602,7 @@ void ct_Vec_char_set(void *self, int i, char v);
 int ct_Vec_char_push(void *self, char v);
 char ct_Vec_char_pop(void *self);
 void ct_Vec_char_clear(void *self);
-
+struct Vec_char ct_Vec_char_retain(void *self);
 int ct_Vec_char_release(void *self);
 
 int ct_Vec_int_len(void *self);

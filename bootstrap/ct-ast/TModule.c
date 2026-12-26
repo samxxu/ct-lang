@@ -440,6 +440,7 @@ struct grammar_PatBind;
 struct grammar_PatGroup;
 struct Vec_grammar__PatBind;
 struct grammar_PatCtx;
+struct Vec_grammar__PatGroup;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
@@ -1564,32 +1565,32 @@ void ct_tir_TModule_tmod_report(struct tir_TModule *self, const char * unit, dou
     tvar = 0;
     tun = 0;
     for (i = 0; i < _self->pools.nexprs; i++)     {
-        int _ct_match364 __attribute__((unused)) = (_self->pools.exprs[i].target_kind);
-        if (1 && (_ct_match364 == 0))         {
+        int _ct_match373 __attribute__((unused)) = (_self->pools.exprs[i].target_kind);
+        if (1 && (_ct_match373 == 0))         {
             tun++;
         }
-        else if (1 && (_ct_match364 == 1))         {
+        else if (1 && (_ct_match373 == 1))         {
             td++;
         }
-        else if (1 && (_ct_match364 == 2))         {
+        else if (1 && (_ct_match373 == 2))         {
             ti++;
         }
-        else if (1 && (_ct_match364 == 3))         {
+        else if (1 && (_ct_match373 == 3))         {
             tv++;
         }
-        else if (1 && (_ct_match364 == 4))         {
+        else if (1 && (_ct_match373 == 4))         {
             tx++;
         }
-        else if (1 && (_ct_match364 == 5))         {
+        else if (1 && (_ct_match373 == 5))         {
             tr++;
         }
-        else if (1 && (_ct_match364 == 6))         {
+        else if (1 && (_ct_match373 == 6))         {
             tc++;
         }
-        else if (1 && (_ct_match364 == 7))         {
+        else if (1 && (_ct_match373 == 7))         {
             tb++;
         }
-        else if (1 && (_ct_match364 == 8))         {
+        else if (1 && (_ct_match373 == 8))         {
             tvar++;
         }
         else         {

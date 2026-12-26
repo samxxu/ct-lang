@@ -316,6 +316,7 @@ struct grammar_PatBind;
 struct grammar_PatGroup;
 struct Vec_grammar__PatBind;
 struct grammar_PatCtx;
+struct Vec_grammar__PatGroup;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtMatchNs;
@@ -691,17 +692,17 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_is_fresh(void *self, int tei
         return 0;
     }
     t = (&ct_tir_TModule_pools_view(_self->s->cursor.m)->exprs[(teid - 1)]);
-    struct tir_TExprKind _ct_match377 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    if (1 && (((_ct_match377.tag == 11)) || ((_ct_match377.tag == 12)) || ((_ct_match377.tag == 13)) || ((_ct_match377.tag == 1)) || ((_ct_match377.tag == 19)) || ((_ct_match377.tag == 18))))     {
+    struct tir_TExprKind _ct_match386 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    if (1 && (((_ct_match386.tag == 11)) || ((_ct_match386.tag == 12)) || ((_ct_match386.tag == 13)) || ((_ct_match386.tag == 1)) || ((_ct_match386.tag == 19)) || ((_ct_match386.tag == 18))))     {
         return 1;
     }
-    else if (_ct_match377.tag == 17)     {
+    else if (_ct_match386.tag == 17)     {
         return 1;
     }
-    else if (_ct_match377.tag == 8)     {
+    else if (_ct_match386.tag == 8)     {
         return ((t->nkids > 0) ? lwtypes->__lir_lwtypesrec_vptr->lw_ret_is_fresh(lwtypes, t->kids[0]) : 0);
     }
-    else if (_ct_match377.tag == 6)     {
+    else if (_ct_match386.tag == 6)     {
         if (t->nkids > 0)         {
             struct tir_Texpr * k = (&ct_tir_TModule_pools_view(_self->s->cursor.m)->exprs[(t->kids[0] - 1)]);
             if ((((k->kind == TK_CALL) && k->text) && (((strcmp(k->text, "get") == 0) || (strcmp(k->text, "entry") == 0)) || (strcmp(k->text, "pop") == 0))))             {
@@ -739,8 +740,8 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_unsafe_place(void *self, int
     if ((((t->kind == TK_BINARY) && (t->op == LB_COMMA)) && (t->nkids >= 2)))     {
         return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 3 }), lwtypes->__lir_lwtypesrec_vptr->lw_tir_rhs_place(lwtypes, (&ct_tir_TModule_pools_view(_self->s->cursor.m)->exprs[(t->kids[(t->nkids - 1)] - 1)])), 0);
     }
-    struct tir_TExprKind _ct_match378 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    if (_ct_match378.tag == 2)     {
+    struct tir_TExprKind _ct_match387 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    if (_ct_match387.tag == 2)     {
         if (ct_lir_LwTypesNs1_lw_internal_name(t->text))         {
             return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 5 }), 0, 0);
         }
@@ -752,7 +753,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_unsafe_place(void *self, int
         }
         return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 4 }), 0, 0);
     }
-    else if (1 && (((_ct_match378.tag == 3)) || ((_ct_match378.tag == 4)) || ((_ct_match378.tag == 5)) || ((_ct_match378.tag == 6))))     {
+    else if (1 && (((_ct_match387.tag == 3)) || ((_ct_match387.tag == 4)) || ((_ct_match387.tag == 5)) || ((_ct_match387.tag == 6))))     {
         return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 7 }), 0, 0);
     }
     else     {
@@ -841,20 +842,20 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_tir_rhs_place(void *self, struct
     if ((!t))     {
         return 0;
     }
-    struct tir_TExprKind _ct_match379 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    if (_ct_match379.tag == 8)     {
+    struct tir_TExprKind _ct_match388 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    if (_ct_match388.tag == 8)     {
         if (t->nkids < 1)         {
             return 0;
         }
         return lwtypes->__lir_lwtypesrec_vptr->lw_tir_rhs_place(lwtypes, (&ct_tir_TModule_pools_view(_self->s->cursor.m)->exprs[(t->kids[0] - 1)]));
     }
-    else if (_ct_match379.tag == 25)     {
+    else if (_ct_match388.tag == 25)     {
         if (t->nkids < 3)         {
             return 0;
         }
         return (lwtypes->__lir_lwtypesrec_vptr->lw_tir_rhs_place(lwtypes, (&ct_tir_TModule_pools_view(_self->s->cursor.m)->exprs[(t->kids[1] - 1)])) || lwtypes->__lir_lwtypesrec_vptr->lw_tir_rhs_place(lwtypes, (&ct_tir_TModule_pools_view(_self->s->cursor.m)->exprs[(t->kids[2] - 1)])));
     }
-    else if (_ct_match379.tag == 10)     {
+    else if (_ct_match388.tag == 10)     {
         if (((t->op == LB_COMMA) && (t->nkids >= 2)))         {
             return lwtypes->__lir_lwtypesrec_vptr->lw_tir_rhs_place(lwtypes, (&ct_tir_TModule_pools_view(_self->s->cursor.m)->exprs[(t->kids[(t->nkids - 1)] - 1)]));
         }
@@ -2050,8 +2051,8 @@ int ct_lir_LwTypesNs2_lw_tir_is_place(struct tir_Texpr * t) {
     if ((!t))     {
         return 0;
     }
-    struct tir_TExprKind _ct_match380 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    if (1 && (((_ct_match380.tag == 2)) || ((_ct_match380.tag == 3)) || ((_ct_match380.tag == 4)) || ((_ct_match380.tag == 5)) || ((_ct_match380.tag == 6))))     {
+    struct tir_TExprKind _ct_match389 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    if (1 && (((_ct_match389.tag == 2)) || ((_ct_match389.tag == 3)) || ((_ct_match389.tag == 4)) || ((_ct_match389.tag == 5)) || ((_ct_match389.tag == 6))))     {
         return 1;
     }
     else     {
