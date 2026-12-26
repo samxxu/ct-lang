@@ -310,6 +310,7 @@ struct grammar_ParseState;
 struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
+struct Vec_symbols__Field;
 struct grammar_ParseSlices;
 struct Vec_lex__TokView;
 struct semantics_TypeInitRewriteNs;

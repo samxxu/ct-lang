@@ -322,6 +322,7 @@ struct grammar_ParseState;
 struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
+struct Vec_symbols__Field;
 struct grammar_ParseSlices;
 struct Vec_lex__TokView;
 struct semantics_TypeInitRewriteNs;
@@ -662,7 +663,7 @@ int main(int argc, char * * argv) {
     ct_emit_EmitBind_bind_layout((&m->opts.emit_layout));
     ct_emit_EmitBind_bind_tables(m->program.unit_table.units, (&m->program.unit_table.nunits), (&p->tables.maps), (&p->tables.nmaps), (&p->tables.calls), (&p->tables.ncalls), (&m->program.build_mode), (&m->opts.line_mode), (&m->opts.line_force), (&m->opts.runtime_checks), (&m->opts.abi_mode), (&m->opts.lib_root), m->opts.abi_exports, (&m->opts.abi_n));
     ct_emit_EmitBind_bind_flags((&m->opts.freestanding), m->opts.alloc_map, (&p->state.slice_used));
-    ct_emit_EmitBind_bind_parse((&p->scratch.nparams), p->scratch.pend_fields, (&p->scratch.npend));
+    ct_emit_EmitBind_bind_parse((&p->scratch.nparams), ct_Vec_symbols__Field_at(&p->scratch.pend_fields, 0), (&p->scratch.npend));
     ct_cli_ct_driver_bind(arena, lex, sym, mem, m, p, CTC_VERSION);
     {
         int i;

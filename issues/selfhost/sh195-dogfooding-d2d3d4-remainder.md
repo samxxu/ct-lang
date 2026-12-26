@@ -30,7 +30,7 @@
 
 - D2 射程改为**元素数组**（`Vec<T>` 语义等价的增长点）；字节缓冲增长归 D3/Str 线；Arena 池本体按 [D-104](../../docs/decisions/D-104.md) 永久射程外；TIR/LIR/Symbols stride 池行挂 M2–M5。裁定全文见 [task-dispatch D-83](../../docs/planning/task-dispatch-2026-12-13.md) 与 [dogfooding §2 D2 行](../../docs/planning/dogfooding.md)。
 - A 档 14 处（D-83 列举）：StmtSwitch:133、Diag:165、Module:2759/2780/2806、PkgStore:371、Pkg:353/614、PkgMeta:249、SymbolsTypeText:350/390、ExprCallCheck:323、Parser:969/4329 → DEV 逐文件红→绿。
-- 进度：A 已清 7（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲）→ **A 余 7**；全树 `realloc` 25。
+- 进度：A 已清 8（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳）→ **A 余 6**；全树 `realloc` 24。
 - B/C 挂账与 tagged-exception 注释、SH-230 度量同步待落；D-83 列举的 B/C 名单与实测 32 的核账差 1（`Module.h.ct:2802`、`PkgIndex.type.ct:44` 未在名单中），待 REQ/REV 核定后按标签清点。
 
 ## 处置（DEV，2026-12-22）
@@ -1574,4 +1574,20 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 280353 行，
   `check-seed` 两轮逐字节通过；charstr 6837；type_cap 84 pinned。
 - D-83 A 档进度：A 已清 7，A 余 7；D2 未关闭。
+
+## D2 切片㊳·`Parser.scratch.pend_fields` → `Vec<Field>`（D-83 A 档，2026-12-26）
+
+- 红证（T-7）：`baseline: d2f8bb5d4`，`test/gates/d2_grammar16_realloc.sh`：
+  `FAIL d2_grammar16_realloc: grammar realloc=3 (expected <= 2)`。
+- 改动：`Parser.scratch.pend_fields` 的 raw 数组 + `pendcap` 改 `Vec<Field>`；
+  `parser_ensure_pend_fields` 用 push 零填行（保留 CAP_LIMIT）；登记处用局部
+  `Field *f` 写，读点改 `at`；`main.ct` 的 `bind_parse` 传 `at(0)`（空表返回 0；
+  Emitter 的该字段目前只存不读）；删除 `MAX_FIELDS` 权威/镜像
+  （limits_sync 42 caps / 98 mirrors）。
+- 绿：`grammar` realloc 3→2，全树 24；`libc-ratchet` OK（`realloc=24`；
+  `Parser.h.ct` realloc pin 1→0，pin 合计=24）；`d2_grammar16_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 67/67；p88 `emitted_after` 198715→199059；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 280838 行，
+  `check-seed` 两轮逐字节通过；charstr 6837；type_cap 84 pinned。
+- D-83 A 档进度：A 已清 8，A 余 6；D2 未关闭。
 

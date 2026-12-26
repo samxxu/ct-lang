@@ -307,6 +307,7 @@ struct grammar_ParseState;
 struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
+struct Vec_symbols__Field;
 struct grammar_ParseSlices;
 struct Vec_lex__TokView;
 struct semantics_TypeInitRewriteNs;
@@ -571,5 +572,20 @@ struct symbols_Field {
     int is_pub;
     int is_bitfield;
 };
+struct Vec_symbols__Field {
+    struct Buf * h;
+};
+
+struct Vec_symbols__Field ct_Vec_symbols__Field_from(struct symbols_Field * items, int n);
+int ct_Vec_symbols__Field_len(void *self);
+struct symbols_Field ct_Vec_symbols__Field_get(void *self, int i);
+int ct_Vec_symbols__Field_has(void *self, int i);
+struct symbols_Field * ct_Vec_symbols__Field_at(void *self, int i);
+void ct_Vec_symbols__Field_set(void *self, int i, struct symbols_Field v);
+int ct_Vec_symbols__Field_push(void *self, struct symbols_Field v);
+struct symbols_Field ct_Vec_symbols__Field_pop(void *self);
+void ct_Vec_symbols__Field_clear(void *self);
+struct Vec_symbols__Field ct_Vec_symbols__Field_retain(void *self);
+int ct_Vec_symbols__Field_release(void *self);
 
 #endif

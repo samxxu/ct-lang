@@ -333,6 +333,7 @@ struct grammar_ParseState;
 struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
+struct Vec_symbols__Field;
 struct grammar_ParseSlices;
 struct Vec_lex__TokView;
 struct semantics_TypeInitRewriteNs;
@@ -878,7 +879,6 @@ struct grammar_ParseState {
     int field_pub;
     int field_col;
     const char * out_names[16];
-    int pendcap;
     int scan_only;
     int decl_pub;
     int slice_used;
@@ -904,7 +904,7 @@ struct grammar_ParserScratch {
     int nout;
     int variadic;
     int pending_attr;
-    struct symbols_Field * pend_fields;
+    struct Vec_symbols__Field pend_fields;
     int npend;
     struct ast_CallTemps calltemps;
 };

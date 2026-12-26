@@ -152,7 +152,7 @@ int main(int argc, char **argv)
     emit::EmitBind::bind_layout(&m->opts.emit_layout);
     emit::EmitBind::bind_tables(m->program.unit_table.units, &m->program.unit_table.nunits, &p->tables.maps, &p->tables.nmaps, &p->tables.calls, &p->tables.ncalls, &m->program.build_mode, &m->opts.line_mode, &m->opts.line_force, &m->opts.runtime_checks, &m->opts.abi_mode, &m->opts.lib_root, m->opts.abi_exports, &m->opts.abi_n);
     emit::EmitBind::bind_flags(&m->opts.freestanding, m->opts.alloc_map, &p->state.slice_used);
-    emit::EmitBind::bind_parse(&p->scratch.nparams, p->scratch.pend_fields, &p->scratch.npend);
+    emit::EmitBind::bind_parse(&p->scratch.nparams, p->scratch.pend_fields.at(0), &p->scratch.npend);
     /* the compile-mode driver (cli) holds the output sink and the
        collaborators of one run; bind it once they are all in place. */
     cli::ct_driver_bind(arena, lex, sym, mem, m, p, CTC_VERSION);

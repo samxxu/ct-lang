@@ -53,7 +53,6 @@ import grammar::TypeChk;
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_CALLS 8192
 #define CAP_LIMIT 65536
-#define MAX_FIELDS 64
 #define MAX_IMPORTS 32
 #define MAX_MAPS 64
 #define MAX_TEXT 160
@@ -387,7 +386,6 @@ pub struct ParseState {
     /* Phase 78 S2a: the `out` parameter names of the function being checked,
        for the L1 definite-assignment walk. */
     const char *out_names[16];   /* S1a-0 C2p-6: pool texts, not 160 rows */
-    int  pendcap;
     /* The pre-pass only collects the import list: the dependencies are not
        parsed yet, so nothing can be resolved into an alias. */
     int  scan_only;
@@ -454,7 +452,7 @@ pub struct ParserScratch {
        captured first and consumed by `parse_func` (`0` = none, else the pool
        offset plus one, so the zero-initialised singleton needs no setup). */
     int  pending_attr;
-    struct Field *pend_fields;   /* storage owned by this unit (grown on demand) */
+    Vec<Field> pend_fields;   /* storage owned by this unit (grown on demand) */
     int  npend;
     /* S2-02: the parser-owned call-rewrite tables (`out` conversions and
        by-value owning temporaries). The old ast-unit file static and its
@@ -4286,26 +4284,25 @@ impl ParseBodyOps for ParseBody {
             return 0;
         }
         for (i = 0; i < h_p->scratch.npend; i++)
-            if (strcmp(h_p->scratch.pend_fields[i].name, nm) == 0)
+            if (strcmp(h_p->scratch.pend_fields.at(i)->name, nm) == 0)
                 return h_p->wire.sup->ps_fail_at( (*h_p->wire.arena->node(m)).line,
                     source::ct_scratch_fmt("duplicate member '%s'", nm));
         if (self->parser_ensure_pend_fields(h_p->scratch.npend + 1) != 0) return -1;
         {
-            h_p->scratch.pend_fields[h_p->scratch.npend].name = source::InternNs::intern(nm);
-            if (!h_p->scratch.pend_fields[h_p->scratch.npend].name)
+            struct Field *f = h_p->scratch.pend_fields.at(h_p->scratch.npend);
+            f->name = source::InternNs::intern(nm);
+            if (!f->name)
                 return h_p->wire.sup->ps_fail( "out of memory");
-            h_p->scratch.pend_fields[h_p->scratch.npend].type =
-                source::InternNs::intern((*h_p->wire.arena->node(m)).text);
-            if (!h_p->scratch.pend_fields[h_p->scratch.npend].type)
+            f->type = source::InternNs::intern((*h_p->wire.arena->node(m)).text);
+            if (!f->type)
                 return h_p->wire.sup->ps_fail( "out of memory");
-            h_p->scratch.pend_fields[h_p->scratch.npend].dims =
-                source::InternNs::intern((*h_p->wire.arena->node(m)).text3);
-            if (!h_p->scratch.pend_fields[h_p->scratch.npend].dims)
+            f->dims = source::InternNs::intern((*h_p->wire.arena->node(m)).text3);
+            if (!f->dims)
                 return h_p->wire.sup->ps_fail( "out of memory");
-            h_p->scratch.pend_fields[h_p->scratch.npend].line = (*h_p->wire.arena->node(m)).line;
-            h_p->scratch.pend_fields[h_p->scratch.npend].is_pub = (*h_p->wire.arena->node(m)).d;
-            h_p->scratch.pend_fields[h_p->scratch.npend].col = (int)(*h_p->wire.arena->node(m)).num;
-            h_p->scratch.pend_fields[h_p->scratch.npend].is_bitfield = (*h_p->wire.arena->node(m)).aux == 1;
+            f->line = (*h_p->wire.arena->node(m)).line;
+            f->is_pub = (*h_p->wire.arena->node(m)).d;
+            f->col = (int)(*h_p->wire.arena->node(m)).num;
+            f->is_bitfield = (*h_p->wire.arena->node(m)).aux == 1;
             h_p->scratch.npend++;
         }
         return 0;
@@ -4313,19 +4310,14 @@ impl ParseBodyOps for ParseBody {
     int parser_ensure_pend_fields(int need)
     {
         struct Parser *h_p = self->p;
-        int cap;
-        struct Field *grown;
+        struct Field empty;
         (void)h_p;
-        if (need <= h_p->state.pendcap) return 0;
-        cap = h_p->state.pendcap > 0 ? h_p->state.pendcap : MAX_FIELDS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return h_p->wire.sup->ps_fail( "out of memory");
-        grown = (struct Field *)realloc(h_p->scratch.pend_fields, (size_t)cap * sizeof(*grown));
-        if (!grown) return h_p->wire.sup->ps_fail( "out of memory");
-        memset(grown + h_p->state.pendcap, 0, (size_t)(cap - h_p->state.pendcap) * sizeof(*grown));
-        h_p->scratch.pend_fields = grown;
-        h_p->state.pendcap = cap;
+        if (need > CAP_LIMIT) return h_p->wire.sup->ps_fail( "out of memory");
+        while (h_p->scratch.pend_fields.len() < need) {
+            memset(&empty, 0, sizeof(empty));
+            if (h_p->scratch.pend_fields.push(empty) == 0)
+                return h_p->wire.sup->ps_fail( "out of memory");
+        }
         return 0;
     }
     int parser_parse_anon_member()
@@ -5384,8 +5376,8 @@ impl ParseParamsOps for Parser {
        build `.name.__x_vptr` need no second table. Two levels of nesting are the
        same walk, and a collision is what C would reject too. The row lands in
        the tag's table, or in `pend_fields` while the body has no tag. */
-    /* S1a-0 C1: the pending-field list is a heap block; MAX_FIELDS is only
-       its starting capacity. */
+    /* S1a-0 C1 / SH-195 D2: the pending-field list is a core `Vec<Field>`;
+       it grows by appending zeroed rows. */
 
 
     /* The body of a record, from `{` to `}`; the caller owns the node. `reg`
@@ -6071,16 +6063,16 @@ impl ParseTypedefOps for Parser {
                     for (ui = 0; ui < self->scratch.npend; ui++) {
                     struct AdtTable *w11_adt_251 = self->wire.sym->adt();
                         w11_adt_251->struct_field_at(ai, ui)->name =
-                            self->scratch.pend_fields[ui].name;
+                            self->scratch.pend_fields.at(ui)->name;
                         w11_adt_251->struct_field_at(ai, ui)->type =
-                            self->scratch.pend_fields[ui].type;
+                            self->scratch.pend_fields.at(ui)->type;
                         w11_adt_251->struct_field_at(ai, ui)->dims =
-                            self->scratch.pend_fields[ui].dims;
-                        w11_adt_251->struct_field_at(ai, ui)->line = self->scratch.pend_fields[ui].line;
-                        w11_adt_251->struct_field_at(ai, ui)->col = self->scratch.pend_fields[ui].col;
-                        w11_adt_251->struct_field_at(ai, ui)->is_pub = self->scratch.pend_fields[ui].is_pub;
+                            self->scratch.pend_fields.at(ui)->dims;
+                        w11_adt_251->struct_field_at(ai, ui)->line = self->scratch.pend_fields.at(ui)->line;
+                        w11_adt_251->struct_field_at(ai, ui)->col = self->scratch.pend_fields.at(ui)->col;
+                        w11_adt_251->struct_field_at(ai, ui)->is_pub = self->scratch.pend_fields.at(ui)->is_pub;
                         w11_adt_251->struct_field_at(ai, ui)->is_bitfield =
-                            self->scratch.pend_fields[ui].is_bitfield;
+                            self->scratch.pend_fields.at(ui)->is_bitfield;
                     }
                 }
             }
@@ -7147,8 +7139,6 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
     }
     g_parse.tables.callcap = MAX_CALLS;
     g_parse.tables.mapcap = MAX_MAPS;
-    g_parse.scratch.pend_fields = 0;
-    g_parse.state.pendcap = 0;
     /* the `map` construct (mapbuild.h.ct) reads the same cursor, primitives and
        tables, and records into the map array this unit owns */
     ct_mapbuild_bind(lex, g_parse.wire.sup, sym, &g_parse.tables.maps, &g_parse.tables.nmaps,
