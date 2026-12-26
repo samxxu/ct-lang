@@ -1714,8 +1714,8 @@ const char * ct_grammar_Expr_ctype_try(struct grammar_Expr *self, int n, int * a
         return (const char *)(0);
     }
     {
-        struct symbols_AdtTable * _ct_tmp92 = ct_symbols_Symbols_adt(_self->wire.sym);
-        int qrow = _ct_tmp92->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp92->regs->inst, qtag);
+        struct symbols_AdtTable * _ct_tmp202 = ct_symbols_Symbols_adt(_self->wire.sym);
+        int qrow = _ct_tmp202->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp202->regs->inst, qtag);
         qval = _self->slices.types->__grammar_exprtry_vptr->result_cols_text(_self->slices.types, qrow, (&qerr));
     }
     if ((!qval))     {

@@ -109,8 +109,8 @@ impl StmtRangeTextNs {
         if (entry) *entry = source::ct_internf("struct MapEntry_%s",
                                                       ins[ii].name + 4);
         if (iname) *iname = ins[ii].name;
-        if (ktype) *ktype = ins[ii].ctype[0];
-        if (vtype) *vtype = ins[ii].ctype[1];
+        if (ktype) *ktype = ins[ii].ctype.get(0);
+        if (vtype) *vtype = ins[ii].ctype.get(1);
         return 1;
     }
 
@@ -172,7 +172,7 @@ impl StmtRangeTextNs {
         ii = sym->adt()->regs->inst.ct_inst_find(base);
         if (!ins || ii < 0) return 0;
         if (strcmp(ins[ii].tmpl, "Vec") != 0 || ins[ii].nargs != 1) return 0;
-        if (elem) *elem = ins[ii].ctype[0];
+        if (elem) *elem = ins[ii].ctype.get(0);
         if (iname) *iname = ins[ii].name;
         return 1;
     }

@@ -327,9 +327,9 @@ impl TypeInferIface {
         if (ti >= 0 && tp) {
             for (j = 0; j < tp[ti].ntparams; j++) {
                 if (j >= ins[inst].nargs) break;
-                if (!tp[ti].tparam[j] || !ins[inst].ctype[j]) continue;
-                ret = symbols::TypeTextNs::generic_subst_text(ret, tp[ti].tparam[j],
-                                                           ins[inst].ctype[j]);
+                if (!tp[ti].tparam.get(j) || !ins[inst].ctype.get(j)) continue;
+                ret = symbols::TypeTextNs::generic_subst_text(ret, tp[ti].tparam.get(j),
+                                                           ins[inst].ctype.get(j));
                 if (!ret) return (const char *)0;
             }
         }

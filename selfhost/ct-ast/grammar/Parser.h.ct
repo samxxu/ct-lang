@@ -34,6 +34,7 @@ import grammar::ParseUtilOps;
 import grammar::Stmt;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::Field as Field;
+import symbols::Symbols::StructDef as StructDef;
 import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
@@ -165,7 +166,7 @@ pub trait ParseGenericOps {
 }
 pub trait ParseEnumOps {
     int ped_early_tmpl(const char *name, const char *qname, int nt, char **tparam, char **bound, int is_pub, int tline, int ltline, int ltcol, int *early_out);
-    int ped_tparams(char ***tparam_out, char ***bound_out, int *tcap_out, int *bcap_out, int *nt_out, int *templ_out, int *ltline_out, int *ltcol_out);
+    int ped_tparams(Vec<char *> *tparam_out, Vec<char *> *bound_out, int *nt_out, int *templ_out, int *ltline_out, int *ltcol_out);
     int ped_payload(int tn, int *has_payload);
     int ped_adt_variants(int adt, const char *name, int mem_first);
     int ped_adt_template(int adt, const char *name, const char *qname, int is_pub, int tline, int tcol, int nt, char **tparam, char **bound, int early_ti);
@@ -179,15 +180,15 @@ pub trait ParseImplOps {
     int pim_drop_scan(int node, const char *rtrait);
     int pim_inherent(const char *tname, int impl_line, int *node_out);
     int pim_dup_check(const char *rtrait, const char *tname, const char *sname, int si, int impl_line);
-    int ptr_tparams(char ***tparam, char ***tbound, int *tcap, int *bcap, int *ntp);
+    int ptr_tparams(Vec<char *> *tparam, Vec<char *> *tbound, int *ntp);
     int pfun_tparams(char **tparam_out, const char **bound_out, int *is_generic_out, const char **ret_out);
     int pfun_proto(int is_generic, const char *name, const char *ret, int is_static, int is_extern, int is_pub, int params, int func_line, int attr);
 }
 pub trait ParseFuncOps {
     int pfun_global_var(const char *ret, const char *name, int ret_slice, int is_extern, int is_static, int is_pub, int func_line, int func_col, int lead);
-    int pii_type_args(char ***pat, int *nargs, int *pcap, char **tn, int nt);
+    int pii_type_args(Vec<char *> *pat, int *nargs, char **tn, int nt);
     int pii_use_clause(const char **use, int *ti, char **tn, int nt, int line);
-    int pii_tparams(int have_name, int *nt_p, char ***tn_p, int *tcap_p, const char **tmpl_p, const char **use_p);
+    int pii_tparams(int have_name, int *nt_p, Vec<char *> *tn_p, const char **tmpl_p, const char **use_p);
     int pii_self_type(const char *tmpl, int nargs, char **pat, char **tn, const char **htype_p);
     int pii_new_impl(const char *tmpl, const char *use, int nt, char **tn, int nargs, char **pat, int line, int *node_out);
 }
@@ -2211,13 +2212,13 @@ impl ParseGenericOps for ParseGeneric {
             ti = ins[i].tmpl_row;
             if (ti < 0) continue;
             for (k = 0; k < ins[i].nargs; k++) {
-                if (!tp[ti].bound[k][0]) continue;
-                arg = ins[i].carg[k];
+                if (!tp[ti].bound.get(k)[0]) continue;
+                arg = ins[i].carg.get(k);
                 struct AliasTable *w11_aliases_184 = h_p->wire.sym->aliases()->table;
 
-                if (w11_aliases_184->find_trait(tp[ti].bound[k]) < 0) {
+                if (w11_aliases_184->find_trait(tp[ti].bound.get(k)) < 0) {
                     msg = source::ct_scratch_fmt( "unknown trait '%s' in a generic bound",
-                             tp[ti].bound[k]);
+                             tp[ti].bound.get(k));
                     diag::DiagBanner::sem_error(source::PosNs::new(ins[i].line, ins[i].col), msg, PsUtilNs::path());
                     continue;
                 }
@@ -2227,10 +2228,10 @@ impl ParseGenericOps for ParseGeneric {
                 si = w11_adt_185->find_struct(tbase);
                 ok = 0;
                 if (si >= 0) {
-                    ok = self->impl_declares(si, tp[ti].bound[k]);
+                    ok = self->impl_declares(si, tp[ti].bound.get(k));
                     struct AdtTable *w11_adt_186 = h_p->wire.sym->adt();
                     for (k2 = 0; !ok && k2 < w11_adt_186->struct_at(si)->nuse; k2++)
-                        if (strcmp(w11_adt_186->struct_at(si)->use[k2], tp[ti].bound[k]) == 0)
+                        if (strcmp(w11_adt_186->struct_at(si)->use[k2], tp[ti].bound.get(k)) == 0)
                             ok = 1;
                     /* An `impl Trait for Box` written against the template tag
                        covers every `Box<…>` instance for the type system; the
@@ -2240,13 +2241,13 @@ impl ParseGenericOps for ParseGeneric {
                         int ii = h_p->wire.sym->adt()->regs->inst.ct_inst_find(tbase);
                         struct AdtTable *w11_adt_187 = h_p->wire.sym->adt();
                         int sj = ii >= 0 ? w11_adt_187->find_struct(ins[ii].tmpl) : -1;
-                        if (sj >= 0) ok = self->impl_declares(sj, tp[ti].bound[k]);
+                        if (sj >= 0) ok = self->impl_declares(sj, tp[ti].bound.get(k));
                     }
                 }
                 if (!ok) {
                     msg = source::ct_scratch_fmt(
                              "instance argument '%s' does not satisfy the bound '%s'",
-                             arg, tp[ti].bound[k]);
+                             arg, tp[ti].bound.get(k));
                     diag::DiagBanner::sem_error(source::PosNs::new(ins[i].line, ins[i].col), msg, PsUtilNs::path());
                 }
             }
@@ -2267,13 +2268,13 @@ impl ParseGenericOps for ParseGeneric {
             ti = h_p->wire.sym->adt()->traits[i].tmpl;
             for (k = 0; k < h_p->wire.sym->adt()->traits[i].nargs; k++) {
                 const char *arg;
-                if (!h_p->wire.sym->adt()->traits[ti].bound[k][0]) continue;
-                arg = h_p->wire.sym->adt()->traits[i].carg[k];
+                if (!h_p->wire.sym->adt()->traits[ti].bound.get(k)[0]) continue;
+                arg = h_p->wire.sym->adt()->traits[i].carg.get(k);
                 struct AliasTable *w11_aliases_188 = h_p->wire.sym->aliases()->table;
 
-                if (w11_aliases_188->find_trait(h_p->wire.sym->adt()->traits[ti].bound[k]) < 0) {
+                if (w11_aliases_188->find_trait(h_p->wire.sym->adt()->traits[ti].bound.get(k)) < 0) {
                     msg = source::ct_scratch_fmt( "unknown trait '%s' in a generic bound",
-                             h_p->wire.sym->adt()->traits[ti].bound[k]);
+                             h_p->wire.sym->adt()->traits[ti].bound.get(k));
                     diag::DiagBanner::sem_error(source::PosNs::new(h_p->wire.sym->adt()->traits[i].line, 1), msg, PsUtilNs::path());
                     continue;
                 }
@@ -2283,17 +2284,17 @@ impl ParseGenericOps for ParseGeneric {
                 si = w11_adt_189->find_struct(tbase);
                 ok = 0;
                 if (si >= 0) {
-                    ok = self->impl_declares(si, h_p->wire.sym->adt()->traits[ti].bound[k]);
+                    ok = self->impl_declares(si, h_p->wire.sym->adt()->traits[ti].bound.get(k));
                     struct AdtTable *w11_adt_190 = h_p->wire.sym->adt();
                     for (k2 = 0; !ok && k2 < w11_adt_190->struct_at(si)->nuse; k2++)
                         if (strcmp(w11_adt_190->struct_at(si)->use[k2],
-                                   h_p->wire.sym->adt()->traits[ti].bound[k]) == 0)
+                                   h_p->wire.sym->adt()->traits[ti].bound.get(k)) == 0)
                             ok = 1;
                 }
                 if (!ok) {
                     msg = source::ct_scratch_fmt(
                              "'%s' does not satisfy the bound '%s' of '%s'",
-                             tbase, h_p->wire.sym->adt()->traits[ti].bound[k],
+                             tbase, h_p->wire.sym->adt()->traits[ti].bound.get(k),
                              h_p->wire.sym->adt()->traits[ti].name);
                     diag::DiagBanner::sem_error(source::PosNs::new(h_p->wire.sym->adt()->traits[i].line, 1), msg, PsUtilNs::path());
                 }
@@ -2522,25 +2523,24 @@ impl ParseGenericOps for ParseGeneric {
     int parse_trait_inst_args(char *tname, int cap)
     {
         struct Parser *h_p = self->p;
-        char **arg = 0;
-        char **ctype = 0;
+        Vec<char *> arg;
+        Vec<char *> ctype;
         const char *abuf;
-        int acap = 0, ccap = 0, nargs = 0, ti;
+        int nargs = 0, ti;
 
         if (h_p->wire.sup->ps_expect( "<") != 0) return -1;
         for (;;) {
-            arg = symbols::TypeInstNs::rows_reserve(arg, acap, nargs + 1, &acap);
-            ctype = symbols::TypeInstNs::rows_reserve(ctype, ccap, nargs + 1, &ccap);
-            if (!arg || acap < nargs + 1 || !ctype || ccap < nargs + 1)
+            if (symbols::TypeInstNs::rows_fill(&arg, nargs + 1) != 0
+                || symbols::TypeInstNs::rows_fill(&ctype, nargs + 1) != 0)
                 return h_p->wire.sup->ps_fail( "a generic trait has too many type arguments");
             ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon = "";
             if (h_p->wire.ex->slices.type_parse->parse_type_text(&abuf) != 0) return -1;
             if (symbols::TypeTextNs::type_canon(ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon
                                                  && ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon[0]
                                                  ? ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->inst_canon : abuf,
-                                             arg[nargs], MAX_TEXT) != 0)
+                                             arg.get(nargs), MAX_TEXT) != 0)
                 return h_p->wire.sup->ps_fail( "type is too long");
-            source::TextNs::copy_into(ctype[nargs], MAX_TEXT, abuf);
+            source::TextNs::copy_into(ctype.get(nargs), MAX_TEXT, abuf);
             nargs++;
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                 h_p->wire.sup->ps_lex_next();
@@ -2559,7 +2559,7 @@ impl ParseGenericOps for ParseGeneric {
         if (h_p->wire.sup->ps_expect( ">") != 0) return -1;
         struct AliasTable *w11_aliases_191 = h_p->wire.sym->aliases()->table;
 
-        ti = w11_aliases_191->trait_inst(tname, nargs, arg, ctype, h_p->scratch.cur_unit);
+        ti = w11_aliases_191->trait_inst(tname, nargs, arg.at(0), ctype.at(0), h_p->scratch.cur_unit);
         struct CNameTable *w11_cnames_331 = h_p->wire.sym->cnames();
         if (ti < 0) return h_p->wire.sup->ps_fail( w11_cnames_331->last_error());
         if (source::TextNs::copy_into(tname, cap, h_p->wire.sym->adt()->traits[ti].name) >= cap)
@@ -2688,12 +2688,10 @@ impl ParseEnumOps for ParseEnum {
         *early_out = early_ti;
         return 0;
     }
-    int ped_tparams(char ***tparam_out, char ***bound_out, int *tcap_out, int *bcap_out, int *nt_out, int *templ_out, int *ltline_out, int *ltcol_out)
+    int ped_tparams(Vec<char *> *tparam_out, Vec<char *> *bound_out, int *nt_out, int *templ_out, int *ltline_out, int *ltcol_out)
     {
         struct Parser *h_p = self->p;
-        char **tparam = *tparam_out;
-        char **bound = *bound_out;
-        int tcap = *tcap_out, bcap = *bcap_out, nt = *nt_out, templ = 0;
+        int nt = *nt_out, templ = 0;
         int ltline = 0, ltcol = 0;
 
         *templ_out = 0;
@@ -2705,13 +2703,12 @@ impl ParseEnumOps for ParseEnum {
         ltcol = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
         h_p->wire.sup->ps_lex_next();
         for (;;) {
-            tparam = symbols::TypeInstNs::rows_reserve(tparam, tcap, nt + 1, &tcap);
-            bound = symbols::TypeInstNs::rows_reserve(bound, bcap, nt + 1, &bcap);
-            if (!tparam || tcap < nt + 1 || !bound || bcap < nt + 1)
+            if (symbols::TypeInstNs::rows_fill(tparam_out, nt + 1) != 0
+                || symbols::TypeInstNs::rows_fill(bound_out, nt + 1) != 0)
                 return h_p->wire.sup->ps_fail( "a generic ADT has too many type parameters");
             if (h_p->wire.stream.peek() != T_ID)
                 return h_p->wire.sup->ps_fail( "expected a type parameter name");
-            h_p->wire.stream.tok_copy(tparam[nt], MAX_TEXT);
+            h_p->wire.stream.tok_copy(tparam_out->get(nt), MAX_TEXT);
             nt++;
             h_p->wire.sup->ps_lex_next();
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(":")) {
@@ -2733,7 +2730,7 @@ impl ParseEnumOps for ParseEnum {
                         source::ct_scratch_fmt(
                             "trait '%s' cannot bound a type parameter", raw),
                         PsUtilNs::path());
-                source::TextNs::copy_into(bound[nt - 1], MAX_TEXT, raw);
+                source::TextNs::copy_into(bound_out->get(nt - 1), MAX_TEXT, raw);
             }
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                 h_p->wire.sup->ps_lex_next();
@@ -2745,10 +2742,6 @@ impl ParseEnumOps for ParseEnum {
             return h_p->wire.sup->ps_fail( "expected '>' after the type parameters");
         h_p->wire.sup->ps_lex_next();
         templ = 1;
-        *tparam_out = tparam;
-        *bound_out = bound;
-        *tcap_out = tcap;
-        *bcap_out = bcap;
         *nt_out = nt;
         *templ_out = templ;
         *ltline_out = ltline;
@@ -3211,29 +3204,28 @@ impl ParseImplOps for ParseImpl {
             }
         return 0;
     }
-    int ptr_tparams(char ***tparam, char ***tbound, int *tcap, int *bcap, int *ntp)
+    int ptr_tparams(Vec<char *> *tparam, Vec<char *> *tbound, int *ntp)
     {
         struct Parser *h_p = self->p;
         int pi;
 
         h_p->wire.sup->ps_lex_next();
         for (;;) {
-            *tparam = symbols::TypeInstNs::rows_reserve(*tparam, *tcap, *ntp + 1, tcap);
-            *tbound = symbols::TypeInstNs::rows_reserve(*tbound, *bcap, *ntp + 1, bcap);
-            if (!*tparam || *tcap < *ntp + 1 || !*tbound || *bcap < *ntp + 1)
+            if (symbols::TypeInstNs::rows_fill(tparam, *ntp + 1) != 0
+                || symbols::TypeInstNs::rows_fill(tbound, *ntp + 1) != 0)
                 return h_p->wire.sup->ps_fail( "a trait has too many type parameters");
             if (h_p->wire.stream.peek() != T_ID)
                 return h_p->wire.sup->ps_fail( "expected a type parameter name");
             for (pi = 0; pi < *ntp; pi++) {
-                if (h_p->wire.stream.tok_is((*tparam)[pi]))
+                if (h_p->wire.stream.tok_is(tparam->get(pi)))
                     return diag::DiagBanner::sem_error(source::PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         source::ct_scratch_fmt(
                             "duplicate type parameter '%.*s'",
                             h_p->wire.stream.text_len(), h_p->wire.stream.text_ptr()),
                         PsUtilNs::path());
             }
-            h_p->wire.stream.tok_copy((*tparam)[*ntp], MAX_TEXT);
-            (*tbound)[*ntp][0] = 0;
+            h_p->wire.stream.tok_copy(tparam->get(*ntp), MAX_TEXT);
+            tbound->get(*ntp)[0] = 0;
             h_p->wire.sup->ps_lex_next();
             /* `T: Show` names one trait. Multi-bounds are out of scope (L35-2);
                the trait is resolved when an instance is created (S4), so a later
@@ -3242,13 +3234,13 @@ impl ParseImplOps for ParseImpl {
                 h_p->wire.sup->ps_lex_next();
                 if (h_p->wire.stream.peek() != T_ID)
                     return h_p->wire.sup->ps_fail( "expected a trait name in the bound");
-                h_p->wire.stream.tok_copy((*tbound)[*ntp], MAX_TEXT);
+                h_p->wire.stream.tok_copy(tbound->get(*ntp), MAX_TEXT);
                 h_p->wire.sup->ps_lex_next();
                 if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("+"))
                     return diag::DiagBanner::sem_error(source::PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         "a type parameter supports one trait bound", PsUtilNs::path());
                 if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("<")) {
-                    if (self->gen->parse_trait_inst_args((*tbound)[*ntp], MAX_TEXT) < 0)
+                    if (self->gen->parse_trait_inst_args(tbound->get(*ntp), MAX_TEXT) < 0)
                         return -1;
                 }
             }
@@ -3571,20 +3563,19 @@ impl ParseFuncOps for ParseImpl {
         if (h_p->wire.sup->ps_expect( ";") != 0) return -1;
         return g;
     }
-    int pii_type_args(char ***pat, int *nargs, int *pcap, char **tn, int nt)
+    int pii_type_args(Vec<char *> *pat, int *nargs, char **tn, int nt)
     {
         struct Parser *h_p = self->p;
                 h_p->wire.sup->ps_lex_next();
                 for (;;) {
-                    *pat = symbols::TypeInstNs::rows_reserve(*pat, *pcap, *nargs + 1, pcap);
-                    if (!*pat || *pcap < *nargs + 1)
+                    if (symbols::TypeInstNs::rows_fill(pat, *nargs + 1) != 0)
                         return h_p->wire.sup->ps_fail( "a generic struct has too many type arguments");
                     {
                         int aline = h_p->wire.stream.line();
                         int acol = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
                         int l4line = 0, l4col = 0, deep = 0, badp = 0;
 
-                        if (h_p->parse_pat_arg((*pat)[*nargs], MAX_TEXT, 0,
+                        if (h_p->parse_pat_arg(pat->get(*nargs), MAX_TEXT, 0,
                                                 &l4line, &l4col, &deep, &badp) != 0)
                             return -1;
                         if (deep)
@@ -3595,9 +3586,9 @@ impl ParseFuncOps for ParseImpl {
                                has no concrete spelling to bind; a concrete pointer
                                (`char *`) keeps the old support. */
                             char *cs = source::ScratchNs::scratch_alloc(
-                                           (int)strlen((*pat)[*nargs]) + 1);
+                                           (int)strlen(pat->get(*nargs)) + 1);
                             int cn = 0, bi;
-                            const char *cs0 = (*pat)[*nargs];
+                            const char *cs0 = pat->get(*nargs);
 
                             if (!cs) return h_p->wire.sup->ps_fail( "out of memory");
                             while (*cs0) {
@@ -3622,7 +3613,7 @@ impl ParseFuncOps for ParseImpl {
                         if (badp)
                             return diag::DiagBanner::sem_error(source::PosNs::new(aline, acol),
                                 source::ct_scratch_fmt("unsupported impl pattern '%s'",
-                                                         (*pat)[*nargs]),
+                                                         pat->get(*nargs)),
                                 PsUtilNs::path());
                     }
                     *nargs = *nargs + 1;
@@ -3713,11 +3704,10 @@ impl ParseFuncOps for ParseImpl {
 
         return 0;
     }
-    int pii_tparams(int have_name, int *nt_p, char ***tn_p, int *tcap_p, const char **tmpl_p, const char **use_p)
+    int pii_tparams(int have_name, int *nt_p, Vec<char *> *tn_p, const char **tmpl_p, const char **use_p)
     {
         struct Parser *h_p = self->p;
-        char **tn = *tn_p;
-        int tcap = *tcap_p, nt = *nt_p, ti = -1;
+        int nt = *nt_p, ti = -1;
         const char *tmpl = *tmpl_p;
         const char *use = *use_p;
         (void)ti;
@@ -3726,12 +3716,11 @@ impl ParseFuncOps for ParseImpl {
         /* the cursor sits on `<` */
         h_p->wire.sup->ps_lex_next();
         for (;;) {
-            tn = symbols::TypeInstNs::rows_reserve(tn, tcap, nt + 1, &tcap);
-            if (!tn || tcap < nt + 1)
+            if (symbols::TypeInstNs::rows_fill(tn_p, nt + 1) != 0)
                 return h_p->wire.sup->ps_fail( "a generic struct has too many type parameters");
             if (h_p->wire.stream.peek() != T_ID)
                 return h_p->wire.sup->ps_fail( "expected a type parameter name");
-            h_p->wire.stream.tok_copy(tn[nt], MAX_TEXT);
+            h_p->wire.stream.tok_copy(tn_p->get(nt), MAX_TEXT);
             nt++;
             h_p->wire.sup->ps_lex_next();
             /* Phase 33 O1 (L33-2): the bound belongs to the struct
@@ -3751,7 +3740,7 @@ impl ParseFuncOps for ParseImpl {
                 if (!braw) return h_p->wire.sup->ps_fail( "out of memory");
                 return diag::DiagBanner::sem_error(source::PosNs::new(bl, bc), source::ct_scratch_fmt(
                     "impl type parameter '%s' cannot repeat the bound '%s'",
-                    tn[nt - 1], braw), PsUtilNs::path());
+                    tn_p->get(nt - 1), braw), PsUtilNs::path());
             }
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                 h_p->wire.sup->ps_lex_next();
@@ -3793,8 +3782,6 @@ impl ParseFuncOps for ParseImpl {
         }
     }
         *nt_p = nt;
-        *tn_p = tn;
-        *tcap_p = tcap;
         *tmpl_p = tmpl;
         *use_p = use;
         return 0;
@@ -3814,7 +3801,7 @@ impl ParseFuncOps for ParseImpl {
             for (kb = 0; kb < nargs; kb++)
                 if (strcmp(pat[kb], tn[0]) == 0) {
                     ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound =
-                        source::InternNs::intern(tps[tbi].bound[kb]);
+                        source::InternNs::intern(tps[tbi].bound.get(kb));
                     if (!ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound)
                         return h_p->wire.sup->ps_fail( "out of memory");
                     /* A bounded body types `self` as the template's tag,
@@ -5465,11 +5452,9 @@ impl ParseRecordDeclOps for Parser {
         int nt, templ;
         const char *name = "";
         const char *qname = "";
-        /* S1a-0 C3: the parameter rows grow on demand (initial 2, formal cap
-           65536); `tcap`/`bcap` are their capacities. */
-        char **tparam = 0;
-        char **bound = 0;
-        int tcap = 0, bcap = 0;
+        /* S1a-0 C3 / SH-195 D2: the parameter rows are a core Vec. */
+        Vec<char *> tparam;
+        Vec<char *> bound;
         (void)self;
 
         nt = 0;
@@ -5514,13 +5499,12 @@ impl ParseRecordDeclOps for Parser {
             && self->wire.stream.tok_is("<")) {
             self->wire.sup->ps_lex_next();
             for (;;) {
-                tparam = symbols::TypeInstNs::rows_reserve(tparam, tcap, nt + 1, &tcap);
-                bound = symbols::TypeInstNs::rows_reserve(bound, bcap, nt + 1, &bcap);
-                if (!tparam || tcap < nt + 1 || !bound || bcap < nt + 1)
+                if (symbols::TypeInstNs::rows_fill(&tparam, nt + 1) != 0
+                    || symbols::TypeInstNs::rows_fill(&bound, nt + 1) != 0)
                     return self->wire.sup->ps_fail( "a generic struct has too many type parameters");
                 if (self->wire.stream.peek() != T_ID)
                     return self->wire.sup->ps_fail( "expected a type parameter name");
-                self->wire.stream.tok_copy(tparam[nt], MAX_TEXT);
+                self->wire.stream.tok_copy(tparam.get(nt), MAX_TEXT);
                 nt++;
                 self->wire.sup->ps_lex_next();
                 if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(":")) {
@@ -5553,7 +5537,7 @@ impl ParseRecordDeclOps for Parser {
                         return diag::DiagBanner::sem_error(source::PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                             "a struct type parameter cannot carry more than one bound",
                             PsUtilNs::path());
-                    source::TextNs::copy_into(bound[nt - 1], MAX_TEXT, raw);
+                    source::TextNs::copy_into(bound.get(nt - 1), MAX_TEXT, raw);
                 }
                 if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",")) {
                     self->wire.sup->ps_lex_next();
@@ -5601,7 +5585,7 @@ impl ParseRecordDeclOps for Parser {
         /* Phase 29: inside a template body `T`/`U` are types, the same way a
            generic function's parameter is handled (D26-4). */
         if (templ) {
-            self->wire.ex->slices.instantiate->in_generic_tparam = tparam;
+            self->wire.ex->slices.instantiate->in_generic_tparam = tparam.at(0);
             self->wire.ex->slices.instantiate->in_generic_ntparam = nt;
         }
         if (self->parse_record_body(s, 1) != 0) {
@@ -5641,7 +5625,7 @@ impl ParseRecordDeclOps for Parser {
             struct StructTmpl *tps;
             struct AdtTable *w11_adt_215 = self->wire.sym->adt();
             di = w11_adt_215->find_struct(qname);
-            ti4 = self->wire.sym->adt()->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam, bound,
+            ti4 = self->wire.sym->adt()->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam.at(0), bound.at(0),
                               self->state.decl_pub, self->scratch.cur_unit, PsUtilNs::path(),
                               struct_line);
             if (ti4 < 0) return self->wire.sup->ps_fail( "out of memory");
@@ -5662,17 +5646,15 @@ impl ParseRecordDeclOps for Parser {
                 tps[ti4].nuse = w11_adt_217->struct_at(di)->nuse;
                 for (ui4 = 0; ui4 < tps[ti4].nuse; ui4++)
                     tps[ti4].use[ui4] = w11_adt_217->struct_at(di)->use[ui4];
-                w11_adt_217->struct_at(di)->is_template = 1;
-                w11_adt_217->struct_at(di)->ntparams = nt;
-                w11_adt_217->struct_at(di)->tparam =
-                    symbols::TypeInstNs::rows_reserve(w11_adt_217->struct_at(di)->tparam,
-                        w11_adt_217->struct_at(di)->tcap, nt,
-                        &w11_adt_217->struct_at(di)->tcap);
-                if (nt > 0 && (!w11_adt_217->struct_at(di)->tparam
-                               || w11_adt_217->struct_at(di)->tcap < nt))
-                    return self->wire.sup->ps_fail( "out of memory");
-                for (fi4 = 0; fi4 < nt; fi4++)
-                    source::TextNs::copy_into(w11_adt_217->struct_at(di)->tparam[fi4], MAX_TEXT, tparam[fi4]);
+                {
+                    struct StructDef *sd = w11_adt_217->struct_at(di);
+                    sd->is_template = 1;
+                    sd->ntparams = nt;
+                    if (symbols::TypeInstNs::rows_fill(&sd->tparam, nt) != 0)
+                        return self->wire.sup->ps_fail( "out of memory");
+                    for (fi4 = 0; fi4 < nt; fi4++)
+                        source::TextNs::copy_into(sd->tparam.get(fi4), MAX_TEXT, tparam.get(fi4));
+                }
                 w11_adt_217->struct_at(di)->is_pub = self->state.decl_pub;
                 /* P36 S2a2: the built-in Drop/Handback flags travel with the
                    template so consumer units can copy them onto instances. */
@@ -5706,9 +5688,9 @@ impl ParseRecordDeclOps for Parser {
         int adt, tn, tline, tcol, is_adt, pre_adt;
         /* v1-PH-2 S6: `enum Opt<T>` is a generic ADT template. Its parameters
            are grown rows, mirroring a generic struct's. */
-        char **tparam = 0;
-        char **bound = 0;
-        int tcap = 0, bcap = 0, nt = 0, templ = 0;
+        Vec<char *> tparam;
+        Vec<char *> bound;
+        int nt = 0, templ = 0;
         int ltline = 0, ltcol = 0, early_ti = -1;
         const char *name;
         const char *qname;
@@ -5758,7 +5740,7 @@ impl ParseRecordDeclOps for Parser {
            generic C enum has no monomorphisation axis and keeps the L34-3
            rejection, reported at the `<`. */
         if (name[0]) {
-            if (self->slices.en->ped_tparams(&tparam, &bound, &tcap, &bcap, &nt, &templ,
+            if (self->slices.en->ped_tparams(&tparam, &bound, &nt, &templ,
                             &ltline, &ltcol) != 0) return -1;
         }
         pre_adt = 0;
@@ -5773,13 +5755,13 @@ impl ParseRecordDeclOps for Parser {
            ADT row itself follows the body (its variants are not known yet);
            `adt` is patched below. */
         if (templ && pre_adt && name[0]) {
-            if (self->slices.en->ped_early_tmpl(name, qname, nt, tparam, bound, is_pub,
+            if (self->slices.en->ped_early_tmpl(name, qname, nt, tparam.at(0), bound.at(0), is_pub,
                                tline, ltline, ltcol, &early_ti) != 0) return -1;
         }
         /* inside the member list the declared parameters are types, exactly as
            they are inside a generic struct body (D26-4) */
         if (templ) {
-            self->wire.ex->slices.instantiate->in_generic_tparam = tparam;
+            self->wire.ex->slices.instantiate->in_generic_tparam = tparam.at(0);
             self->wire.ex->slices.instantiate->in_generic_ntparam = nt;
         }
         /* the member rows are temporary: they become N_ENUMVAL constants (C
@@ -5884,7 +5866,7 @@ impl ParseRecordDeclOps for Parser {
                a type position reaches the ordinary instance reader. */
             if (templ
                 && self->slices.en->ped_adt_template(adt, name, qname, is_pub, tline, tcol,
-                                    nt, tparam, bound, early_ti) != 0) return -1;
+                                    nt, tparam.at(0), bound.at(0), early_ti) != 0) return -1;
             ao = -1;
             ar = self->wire.sup->ps_attr_pool( &ao);
             if (ar < 0) return -1;
@@ -6147,9 +6129,8 @@ impl ParseTypedefOps for Parser {
             }
         }
         int ntp, pi, discard, save_ntraits, save_ntype, save_nnode, stride;
-        char **tparam = 0;
-        char **tbound = 0;
-        int tcap = 0, bcap = 0;
+        Vec<char *> tparam;
+        Vec<char *> tbound;
         const char *name;
         const char *qname;
         char *edge;
@@ -6199,7 +6180,7 @@ impl ParseTypedefOps for Parser {
         self->wire.sup->ps_lex_next();
         ntp = 0;
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<")) {
-            if (self->slices.imp->ptr_tparams(&tparam, &tbound, &tcap, &bcap, &ntp) != 0) return -1;
+            if (self->slices.imp->ptr_tparams(&tparam, &tbound, &ntp) != 0) return -1;
         }
         struct AliasTable *w11_aliases_258 = self->wire.sym->aliases()->table;
 
@@ -6227,20 +6208,14 @@ impl ParseTypedefOps for Parser {
             self->wire.sym->adt()->traits[ti].ns = nsbuf;
         }
         self->wire.sym->adt()->traits[ti].ntparams = ntp;
-        self->wire.sym->adt()->traits[ti].tparam =
-            symbols::TypeInstNs::rows_reserve(self->wire.sym->adt()->traits[ti].tparam,
-                self->wire.sym->adt()->traits[ti].tcap, ntp, &self->wire.sym->adt()->traits[ti].tcap);
-        self->wire.sym->adt()->traits[ti].bound =
-            symbols::TypeInstNs::rows_reserve(self->wire.sym->adt()->traits[ti].bound,
-                self->wire.sym->adt()->traits[ti].bcap, ntp, &self->wire.sym->adt()->traits[ti].bcap);
-        if (ntp > 0 && (!self->wire.sym->adt()->traits[ti].tparam
-                        || !self->wire.sym->adt()->traits[ti].bound
-                        || self->wire.sym->adt()->traits[ti].tcap < ntp
-                        || self->wire.sym->adt()->traits[ti].bcap < ntp))
-            return self->wire.sup->ps_fail( "out of memory");
+        if (ntp > 0) {
+            if (symbols::TypeInstNs::rows_fill(&self->wire.sym->adt()->traits[ti].tparam, ntp) != 0
+                || symbols::TypeInstNs::rows_fill(&self->wire.sym->adt()->traits[ti].bound, ntp) != 0)
+                return self->wire.sup->ps_fail( "out of memory");
+        }
         for (pi = 0; pi < ntp; pi++) {
-            source::TextNs::copy_into(self->wire.sym->adt()->traits[ti].tparam[pi], MAX_TEXT, tparam[pi]);
-            source::TextNs::copy_into(self->wire.sym->adt()->traits[ti].bound[pi], MAX_TEXT, tbound[pi]);
+            source::TextNs::copy_into(self->wire.sym->adt()->traits[ti].tparam.get(pi), MAX_TEXT, tparam.get(pi));
+            source::TextNs::copy_into(self->wire.sym->adt()->traits[ti].bound.get(pi), MAX_TEXT, tbound.get(pi));
         }
         self->wire.sym->adt()->traits[ti].tmpl = -1;
         self->wire.sym->adt()->traits[ti].owner = self->scratch.cur_unit;
@@ -6821,9 +6796,8 @@ impl ParseImplInstOps for Parser {
     int parse_impl_inst(const char *tmpl_in, int have_name)
     {
         const char *tmpl;
-        char **tn = 0;
-        char **pat = 0;
-        int tcap = 0, pcap = 0;
+        Vec<char *> tn;
+        Vec<char *> pat;
         const char *use;
         const char *ret;
         const char *mname;
@@ -6837,16 +6811,16 @@ impl ParseImplInstOps for Parser {
         use = "";
         tmpl = tmpl_in;
         line = self->wire.stream.line();
-        if (self->slices.imp->pii_tparams(have_name, &nt, &tn, &tcap, &tmpl, &use) != 0) return -1;
+        if (self->slices.imp->pii_tparams(have_name, &nt, &tn, &tmpl, &use) != 0) return -1;
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<")) {
-            if (self->slices.imp->pii_type_args(&pat, &nargs, &pcap, tn, nt) != 0) return -1;
+            if (self->slices.imp->pii_type_args(&pat, &nargs, tn.at(0), nt) != 0) return -1;
         }
         ti = -1;
-        if (self->slices.imp->pii_use_clause(&use, &ti, tn, nt, line) != 0) return -1;
+        if (self->slices.imp->pii_use_clause(&use, &ti, tn.at(0), nt, line) != 0) return -1;
         if (self->wire.sup->ps_expect( "{") != 0) return -1;
-        if (self->slices.imp->pii_new_impl(tmpl, use, nt, tn, nargs, pat, line, &node) != 0) return -1;
+        if (self->slices.imp->pii_new_impl(tmpl, use, nt, tn.at(0), nargs, pat.at(0), line, &node) != 0) return -1;
         tail = -1;
-        self->wire.ex->slices.instantiate->in_generic_tparam = tn;
+        self->wire.ex->slices.instantiate->in_generic_tparam = tn.at(0);
         self->wire.ex->slices.instantiate->in_generic_ntparam = nt;
         /* Phase 33 O1 (D33-3): the method bodies inherit the struct's bound by
            the parameter's *position* in the pattern (`impl<U> Box<U>` maps
@@ -6854,7 +6828,7 @@ impl ParseImplInstOps for Parser {
            dispatches exactly like inside a bounded generic function. A bound
            that lands on the second parameter is not wired: the dispatch check
            reads one bound, the same limit a generic function has. */
-        if (self->slices.imp->pii_self_type(tmpl, nargs, pat, tn, &htype) != 0) return -1;
+        if (self->slices.imp->pii_self_type(tmpl, nargs, pat.at(0), tn.at(0), &htype) != 0) return -1;
         while (self->wire.stream.peek() != T_EOF
                && !(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
             mline = self->wire.stream.line();

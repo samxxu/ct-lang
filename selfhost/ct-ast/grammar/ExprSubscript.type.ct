@@ -171,13 +171,13 @@ impl ExprSubscriptNs {
     ins = host->wire.sym->adt()->regs->inst.ct_insts(&nins);
     if (!im || !ins || row >= nimpls || inst >= nins) return pt;
     for (j = 0; j < im[row].ntparams; j++) {
-        if (!im[row].tparam[j]) continue;
+        if (!im[row].tparam.get(j)) continue;
         for (k = 0; k < im[row].nargs && k < ins[inst].nargs; k++) {
-            if (!im[row].pat[k] || strcmp(im[row].pat[k], im[row].tparam[j]) != 0)
+            if (!im[row].pat.get(k) || strcmp(im[row].pat.get(k), im[row].tparam.get(j)) != 0)
                 continue;
-            if (ins[inst].ctype[k]) {
+            if (ins[inst].ctype.get(k)) {
                 const char *nx = symbols::TypeTextNs::generic_subst_text(
-                    pt, im[row].tparam[j], ins[inst].ctype[k]);
+                    pt, im[row].tparam.get(j), ins[inst].ctype.get(k));
                 if (nx) pt = nx;
             }
             break;
@@ -641,9 +641,9 @@ impl ExprSubscript for ExprSubscriptHost {
             if (ins && inst < n && ins[inst].nargs > 0) {
                 if (ins[inst].nargs > 1)
                     return source::ct_internf("%s<%s, %s>", ins[inst].tmpl,
-                                                     ins[inst].carg[0], ins[inst].carg[1]);
+                                                     ins[inst].carg.get(0), ins[inst].carg.get(1));
                 return source::ct_internf("%s<%s>", ins[inst].tmpl,
-                                                 ins[inst].carg[0]);
+                                                 ins[inst].carg.get(0));
             }
         }
         return source::InternNs::intern(base);

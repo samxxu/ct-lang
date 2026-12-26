@@ -74,8 +74,8 @@ pub int emit_try_result_cols( int inst, char *val,
     if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2) return 0;
     if (ins[inst].tmpl_row < 0
         || ins[inst].tmpl_row >= self->env.sym->adt()->builtin_tmpl_hi) return 0;
-    if (source::TextNs::copy_into(val, vcap, ins[inst].ctype[0]) >= vcap) return 0;
-    if (source::TextNs::copy_into(err, ecap, ins[inst].carg[1]) >= ecap) return 0;
+    if (source::TextNs::copy_into(val, vcap, ins[inst].ctype.get(0)) >= vcap) return 0;
+    if (source::TextNs::copy_into(err, ecap, ins[inst].carg.get(1)) >= ecap) return 0;
     return 1;
 }
 }

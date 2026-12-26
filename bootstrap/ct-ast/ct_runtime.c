@@ -598,6 +598,15 @@ char * ct_Vec_char_p_get(void *self, int i) {
     return d[i];
 }
 
+char * * ct_Vec_char_p_at(void *self, int i) {
+    struct Vec_char_p *_self = self;
+    char * * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
 void ct_Vec_char_p_set(void *self, int i, char * v) {
     struct Vec_char_p *_self = self;
     char * * d;

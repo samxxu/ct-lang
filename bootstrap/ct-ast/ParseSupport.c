@@ -759,22 +759,22 @@ static int ct_grammar_ParseSupport_grammar_SupportOps_opaque_value_type(void *se
         return 0;
     }
     b = ct_grammar_PsUtilNs_opaque_type_base(type);
-    struct symbols_AdtTable * _ct_tmp22 = ct_symbols_Symbols_adt(_self->wire.sym);
-    jj = _ct_tmp22->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp22->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp55 = ct_symbols_Symbols_adt(_self->wire.sym);
+    jj = _ct_tmp55->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp55->regs->inst, b);
     if (jj >= 0)     {
-        struct symbols_AdtTable * _ct_tmp23 = ct_symbols_Symbols_adt(_self->wire.sym);
-        ins = _ct_tmp23->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp23->regs->inst, (&n));
+        struct symbols_AdtTable * _ct_tmp56 = ct_symbols_Symbols_adt(_self->wire.sym);
+        ins = _ct_tmp56->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp56->regs->inst, (&n));
         if ((!ins))         {
             return 0;
         }
         for (k = 0; k < ins[jj].nargs; k++)         {
-            if (_self->__grammar_supportops_vptr->opaque_value_type(_self, ins[jj].ctype[k], (depth + 1), name))             {
+            if (_self->__grammar_supportops_vptr->opaque_value_type(_self, ct_Vec_char_p_get(&ins[jj].ctype, k), (depth + 1), name))             {
                 return 1;
             }
         }
         tmpl = ins[jj].tmpl_row;
-        struct symbols_AdtTable * _ct_tmp24 = ct_symbols_Symbols_adt(_self->wire.sym);
-        tps = _ct_tmp24->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp24->regs->tmpl, (&tn));
+        struct symbols_AdtTable * _ct_tmp57 = ct_symbols_Symbols_adt(_self->wire.sym);
+        tps = _ct_tmp57->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp57->regs->tmpl, (&tn));
         if (((((!tps) || (tmpl < 0)) || (tmpl >= tn)) || (!tps[tmpl].is_pub)))         {
             return 0;
         }

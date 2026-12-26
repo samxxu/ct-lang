@@ -701,14 +701,14 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self,
     if (((b < (-1099511627776L)) || (b > 1099511627776L)))     {
         return 0;
     }
-    int _ct_match170 __attribute__((unused)) = (nd->aux);
-    if (1 && (_ct_match170 == 1))     {
+    int _ct_match280 __attribute__((unused)) = (nd->aux);
+    if (1 && (_ct_match280 == 1))     {
         (*out) = (a + b);
     }
-    else if (1 && (_ct_match170 == 2))     {
+    else if (1 && (_ct_match280 == 2))     {
         (*out) = (a - b);
     }
-    else if (1 && (_ct_match170 == 3))     {
+    else if (1 && (_ct_match280 == 3))     {
         if (((a < (-2147483647L)) || (a > 2147483647L)))         {
             return 0;
         }
@@ -717,19 +717,19 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self,
         }
         (*out) = (a * b);
     }
-    else if (1 && (_ct_match170 == 4))     {
+    else if (1 && (_ct_match280 == 4))     {
         if (b == 0)         {
             return 0;
         }
         (*out) = (a / b);
     }
-    else if (1 && (_ct_match170 == 11))     {
+    else if (1 && (_ct_match280 == 11))     {
         if (b == 0)         {
             return 0;
         }
         (*out) = (a % b);
     }
-    else if (1 && (_ct_match170 == 17))     {
+    else if (1 && (_ct_match280 == 17))     {
         if (((b < 0) || (b > 20)))         {
             return 0;
         }
@@ -738,19 +738,19 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self,
         }
         (*out) = (a << b);
     }
-    else if (1 && (_ct_match170 == 18))     {
+    else if (1 && (_ct_match280 == 18))     {
         if (((b < 0) || (b > 40)))         {
             return 0;
         }
         (*out) = (a >> b);
     }
-    else if (1 && (_ct_match170 == 15))     {
+    else if (1 && (_ct_match280 == 15))     {
         (*out) = (a & b);
     }
-    else if (1 && (_ct_match170 == 16))     {
+    else if (1 && (_ct_match280 == 16))     {
         (*out) = (a | b);
     }
-    else if (1 && (_ct_match170 == 14))     {
+    else if (1 && (_ct_match280 == 14))     {
         (*out) = (a ^ b);
     }
     else     {

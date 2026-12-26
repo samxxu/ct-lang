@@ -1415,8 +1415,8 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp373 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp373->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp373->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp606 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp606->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp606->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;
@@ -1461,11 +1461,11 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
         for (s = 0; s < _self->n; s++)         {
             int hit = 0;
             if (s == _self->s_str)             {
-                hit = (ct_tir_Layers_tg_word(_self, ins[i].ctype[0], "Str") || ct_tir_Layers_tg_word(_self, ins[i].carg[0], "Str"));
+                hit = (ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].ctype, 0), "Str") || ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].carg, 0), "Str"));
             }
             else             {
                 if (s == _self->s_u16string)                 {
-                    hit = (ct_tir_Layers_tg_word(_self, ins[i].ctype[0], "U16String") || ct_tir_Layers_tg_word(_self, ins[i].carg[0], "U16String"));
+                    hit = (ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].ctype, 0), "U16String") || ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].carg, 0), "U16String"));
                 }
             }
             if ((!hit))             {

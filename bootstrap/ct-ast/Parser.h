@@ -620,7 +620,7 @@ struct grammar_ParseGenericOps_iface {
 
 struct grammar_ParseEnumOps_vtbl {
     int (*ped_early_tmpl)(void *, const char *, const char *, int, char * *, char * *, int, int, int, int, int *);
-    int (*ped_tparams)(void *, char * * *, char * * *, int *, int *, int *, int *, int *, int *);
+    int (*ped_tparams)(void *, struct Vec_char_p *, struct Vec_char_p *, int *, int *, int *, int *);
     int (*ped_payload)(void *, int, int *);
     int (*ped_adt_variants)(void *, int, const char *, int);
     int (*ped_adt_template)(void *, int, const char *, const char *, int, int, int, int, char * *, char * *, int);
@@ -639,7 +639,7 @@ struct grammar_ParseImplOps_vtbl {
     int (*pim_drop_scan)(void *, int, const char *);
     int (*pim_inherent)(void *, const char *, int, int *);
     int (*pim_dup_check)(void *, const char *, const char *, const char *, int, int);
-    int (*ptr_tparams)(void *, char * * *, char * * *, int *, int *, int *);
+    int (*ptr_tparams)(void *, struct Vec_char_p *, struct Vec_char_p *, int *);
     int (*pfun_tparams)(void *, char * *, const char * *, int *, const char * *);
     int (*pfun_proto)(void *, int, const char *, const char *, int, int, int, int, int, int);
 };
@@ -650,9 +650,9 @@ struct grammar_ParseImplOps_iface {
 
 struct grammar_ParseFuncOps_vtbl {
     int (*pfun_global_var)(void *, const char *, const char *, int, int, int, int, int, int, int);
-    int (*pii_type_args)(void *, char * * *, int *, int *, char * *, int);
+    int (*pii_type_args)(void *, struct Vec_char_p *, int *, char * *, int);
     int (*pii_use_clause)(void *, const char * *, int *, char * *, int, int);
-    int (*pii_tparams)(void *, int, int *, char * * *, int *, const char * *, const char * *);
+    int (*pii_tparams)(void *, int, int *, struct Vec_char_p *, const char * *, const char * *);
     int (*pii_self_type)(void *, const char *, int, char * *, char * *, const char * *);
     int (*pii_new_impl)(void *, const char *, const char *, int, char * *, int, char * *, int, int *);
 };

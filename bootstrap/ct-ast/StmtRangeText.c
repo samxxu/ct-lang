@@ -658,10 +658,10 @@ int ct_grammar_StmtRangeTextNs_map_brace_target_text(struct symbols_Symbols * sy
     if (strpbrk(base, " *[("))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp131 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp131->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp131->regs->inst, 0);
-    struct symbols_AdtTable * _ct_tmp132 = ct_symbols_Symbols_adt(sym);
-    ii = _ct_tmp132->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp132->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp241 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp241->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp241->regs->inst, 0);
+    struct symbols_AdtTable * _ct_tmp242 = ct_symbols_Symbols_adt(sym);
+    ii = _ct_tmp242->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp242->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
@@ -678,10 +678,10 @@ int ct_grammar_StmtRangeTextNs_map_brace_target_text(struct symbols_Symbols * sy
         (*iname) = ins[ii].name;
     }
     if (ktype)     {
-        (*ktype) = ins[ii].ctype[0];
+        (*ktype) = ct_Vec_char_p_get(&ins[ii].ctype, 0);
     }
     if (vtype)     {
-        (*vtype) = ins[ii].ctype[1];
+        (*vtype) = ct_Vec_char_p_get(&ins[ii].ctype, 1);
     }
     return 1;
 }
@@ -777,10 +777,10 @@ int ct_grammar_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sy
     if (strpbrk(base, " *[("))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp133 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp133->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp133->regs->inst, 0);
-    struct symbols_AdtTable * _ct_tmp134 = ct_symbols_Symbols_adt(sym);
-    ii = _ct_tmp134->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp134->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp243 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp243->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp243->regs->inst, 0);
+    struct symbols_AdtTable * _ct_tmp244 = ct_symbols_Symbols_adt(sym);
+    ii = _ct_tmp244->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp244->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
@@ -788,7 +788,7 @@ int ct_grammar_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sy
         return 0;
     }
     if (elem)     {
-        (*elem) = ins[ii].ctype[0];
+        (*elem) = ct_Vec_char_p_get(&ins[ii].ctype, 0);
     }
     if (iname)     {
         (*iname) = ins[ii].name;

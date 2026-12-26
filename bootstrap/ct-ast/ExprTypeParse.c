@@ -840,13 +840,11 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
     struct grammar_ExprTypeParseHost *_self = self;
     const char * tname;
     const char * enc;
-    char * * carg = 0;
-    char * * ctype = 0;
+    struct Vec_char_p carg = { 0 };
+    struct Vec_char_p ctype = { 0 };
     const char * canon;
     const char * abuf;
     struct symbols_StructTmpl * tp;
-    int ccap = 0;
-    int tccap = 0;
     int n;
     int ti2;
     int tn;
@@ -862,7 +860,10 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
     else     {
         tname = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->e->wire.stream), ct_lex_TokenStream_text_len(&_self->e->wire.stream));
         if ((!tname))         {
-            return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+            int _ct_retval169 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+            if (ctype.h != 0) (void)ct_Vec_char_p_release(&ctype);
+            if (carg.h != 0) (void)ct_Vec_char_p_release(&carg);
+            return _ct_retval169;
         }
         ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
         if ((((((tname[0] == 'R') && (tname[1] == 'c')) && (tname[2] == 0)) && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Rc", _self->e->modes.cur_unit) < 0)) && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Box", (-1)) >= 0)))         {
@@ -870,31 +871,42 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
         }
     }
     if ((!tname[0]))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected a generic type name");
+        int _ct_retval170 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected a generic type name");
+        if (ctype.h != 0) (void)ct_Vec_char_p_release(&ctype);
+        if (carg.h != 0) (void)ct_Vec_char_p_release(&carg);
+        return _ct_retval170;
     }
     if (strcmp(tname, "box") == 0)     {
-        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
+        int _ct_retval171 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
+        if (ctype.h != 0) (void)ct_Vec_char_p_release(&ctype);
+        if (carg.h != 0) (void)ct_Vec_char_p_release(&carg);
+        return _ct_retval171;
     }
-    struct symbols_AdtTable * _ct_tmp88 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    ti2 = _ct_tmp88->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp88->regs->tmpl, tname, _self->e->modes.cur_unit);
-    struct symbols_AdtTable * _ct_tmp89 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    tp = _ct_tmp89->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp89->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp172 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    ti2 = _ct_tmp172->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp172->regs->tmpl, tname, _self->e->modes.cur_unit);
+    struct symbols_AdtTable * _ct_tmp173 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    tp = _ct_tmp173->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp173->regs->tmpl, (&tn));
     if (((!tp) || (ti2 < 0)))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "internal: template row vanished");
+        int _ct_retval174 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "internal: template row vanished");
+        if (ctype.h != 0) (void)ct_Vec_char_p_release(&ctype);
+        if (carg.h != 0) (void)ct_Vec_char_p_release(&carg);
+        return _ct_retval174;
     }
     nt2 = tp[ti2].ntparams;
     if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_PUNCT) || (!ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "<"))))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf((tp[ti2].is_adt ? "generic ADT '%s' needs type arguments in a type position" : "generic struct '%s' needs type arguments in a type position"), tname));
+        int _ct_retval175 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf((tp[ti2].is_adt ? "generic ADT '%s' needs type arguments in a type position" : "generic struct '%s' needs type arguments in a type position"), tname));
+        if (ctype.h != 0) (void)ct_Vec_char_p_release(&ctype);
+        if (carg.h != 0) (void)ct_Vec_char_p_release(&carg);
+        return _ct_retval175;
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
     nargs = 0;
     pline = 0;
     pcol = 1;
     for (; ; )     {
-        carg = ct_symbols_TypeInstNs_rows_reserve(carg, ccap, (nargs + 1), (&ccap));
-        ctype = ct_symbols_TypeInstNs_rows_reserve(ctype, tccap, (nargs + 1), (&tccap));
-        if (((((!carg) || (ccap < (nargs + 1))) || (!ctype)) || (tccap < (nargs + 1))))         {
-            return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "a generic struct has too many type arguments");
+        if (((ct_symbols_TypeInstNs_rows_fill((&carg), (nargs + 1)) != 0) || (ct_symbols_TypeInstNs_rows_fill((&ctype), (nargs + 1)) != 0)))         {
+            int _ct_retval176 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "a generic struct has too many type arguments");
+            return _ct_retval176;
         }
         if (nargs == 0)         {
             pline = ct_lex_TokenStream_line(&_self->e->wire.stream);
@@ -904,11 +916,13 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
         ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->type_depth++;
         if (ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->type_depth > 4)         {
             ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
-            return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "generic type arguments nest deeper than 4");
+            int _ct_retval177 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "generic type arguments nest deeper than 4");
+            return _ct_retval177;
         }
         if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->e->slices.type_parse, (&abuf)) != 0)         {
             ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
-            return (-1);
+            int _ct_retval178 = (-1);
+            return _ct_retval178;
         }
         ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
         if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "[")))         {
@@ -916,28 +930,35 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
             int gc = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
             ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
             if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "]")))             {
-                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(gl, gc), ((strcmp(tname, "Box") == 0) ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view" : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view"), ct_grammar_PsUtilNs_path());
+                int _ct_retval179 = ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(gl, gc), ((strcmp(tname, "Box") == 0) ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view" : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view"), ct_grammar_PsUtilNs_path());
+                return _ct_retval179;
             }
-            return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
+            int _ct_retval180 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
+            return _ct_retval180;
         }
         if ((((((((!abuf[0]) || (strcmp(abuf, "void") == 0)) || strchr(abuf, '[')) || strchr(abuf, '(')) || strchr(abuf, ')')) || (strncmp(abuf, "const ", 6) == 0)) || (strncmp(abuf, "volatile ", 9) == 0)))         {
-            return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf("type argument '%s' cannot instantiate a generic struct", abuf));
+            int _ct_retval181 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf("type argument '%s' cannot instantiate a generic struct", abuf));
+            return _ct_retval181;
         }
-        if (ct_symbols_TypeInstNs_row_set(ctype, nargs, abuf) != 0)         {
-            return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+        if (ct_symbols_TypeInstNs_row_set((&ctype), nargs, abuf) != 0)         {
+            int _ct_retval182 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+            return _ct_retval182;
         }
         if ((ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->inst_canon && ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->inst_canon[0]))         {
-            if (ct_symbols_TypeInstNs_row_set(carg, nargs, abuf) != 0)             {
-                return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+            if (ct_symbols_TypeInstNs_row_set((&carg), nargs, abuf) != 0)             {
+                int _ct_retval183 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+                return _ct_retval183;
             }
         }
         else         {
             const char * cn = ct_symbols_TypeTextNs_type_canon_text(abuf);
             if ((!cn))             {
-                return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+                int _ct_retval184 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+                return _ct_retval184;
             }
-            if (ct_symbols_TypeInstNs_row_set(carg, nargs, cn) != 0)             {
-                return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+            if (ct_symbols_TypeInstNs_row_set((&carg), nargs, cn) != 0)             {
+                int _ct_retval185 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+                return _ct_retval185;
             }
         }
         nargs++;
@@ -954,65 +975,79 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
         ct_lex_TokenStream_set_tokstart(&_self->e->wire.stream, (ct_lex_TokenStream_tokstart(&_self->e->wire.stream) + 1));
     }
     if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_PUNCT) || (!ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ">"))))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
+        int _ct_retval186 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
+        return _ct_retval186;
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
     if (nargs != nt2)     {
-        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf((tp[ti2].is_adt ? "generic ADT '%s' takes %d type arguments, %d given" : "generic struct '%s' takes %d type arguments, %d given"), tname, nt2, nargs));
+        int _ct_retval187 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf((tp[ti2].is_adt ? "generic ADT '%s' takes %d type arguments, %d given" : "generic struct '%s' takes %d type arguments, %d given"), tname, nt2, nargs));
+        return _ct_retval187;
     }
     {
         int gi;
         int sym = 0;
         for (gi = 0; gi < nargs; gi++)         {
-            if (ct_grammar_Expr_expr_generic_param(_self->e, carg[gi]))             {
+            if (ct_grammar_Expr_expr_generic_param(_self->e, ct_Vec_char_p_get(&carg, gi)))             {
                 sym = 1;
             }
         }
         if (sym)         {
-            const char * raw = ct_grammar_ExprTypeParseNs_inst_spell(tname, nargs, carg);
+            const char * raw = ct_grammar_ExprTypeParseNs_inst_spell(tname, nargs, ct_Vec_char_p_at(&carg, 0));
             if ((!raw))             {
-                return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+                int _ct_retval188 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+                return _ct_retval188;
             }
             ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->inst_canon = raw;
             ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag = raw;
             if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), raw) != 0)             {
-                return (-1);
+                int _ct_retval189 = (-1);
+                return _ct_retval189;
             }
-            return 0;
+            int _ct_retval190 = 0;
+            return _ct_retval190;
         }
     }
-    if ((((strcmp(tname, "Map") == 0) && (nargs >= 1)) && (strcmp(carg[0], "struct Str") == 0)))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "Map key type 'Str' is a borrowed view; use 'String' (owning)");
+    if ((((strcmp(tname, "Map") == 0) && (nargs >= 1)) && (strcmp(ct_Vec_char_p_get(&carg, 0), "struct Str") == 0)))     {
+        int _ct_retval191 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "Map key type 'Str' is a borrowed view; use 'String' (owning)");
+        return _ct_retval191;
     }
-    if (((((((strcmp(tname, "Map") == 0) && (nargs >= 1)) && (strcmp(carg[0], "int") != 0)) && (strcmp(carg[0], "long") != 0)) && (strcmp(carg[0], "char*") != 0)) && (strcmp(carg[0], "struct String") != 0)))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf("Map does not support key type '%s' (key types: int, long, char *, String)", carg[0]));
+    if (((((((strcmp(tname, "Map") == 0) && (nargs >= 1)) && (strcmp(ct_Vec_char_p_get(&carg, 0), "int") != 0)) && (strcmp(ct_Vec_char_p_get(&carg, 0), "long") != 0)) && (strcmp(ct_Vec_char_p_get(&carg, 0), "char*") != 0)) && (strcmp(ct_Vec_char_p_get(&carg, 0), "struct String") != 0)))     {
+        int _ct_retval192 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf("Map does not support key type '%s' (key types: int, long, char *, String)", ct_Vec_char_p_get(&carg, 0)));
+        return _ct_retval192;
     }
-    enc = ct_symbols_TypeInstNs_inst_encode_text(((tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname), nargs, carg);
+    enc = ct_symbols_TypeInstNs_inst_encode_text(((tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname), nargs, ct_Vec_char_p_at(&carg, 0));
     if ((!enc))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+        int _ct_retval193 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+        return _ct_retval193;
     }
-    if (_self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, tname, nargs, carg, ctype, (&enc), 0, ct_source_PosNs_new(pline, pcol)) != 0)     {
-        return (-1);
+    if (_self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, tname, nargs, ct_Vec_char_p_at(&carg, 0), ct_Vec_char_p_at(&ctype, 0), (&enc), 0, ct_source_PosNs_new(pline, pcol)) != 0)     {
+        int _ct_retval194 = (-1);
+        return _ct_retval194;
     }
     ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag = ct_source_ct_internf("struct %s", enc);
     if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+        int _ct_retval195 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+        return _ct_retval195;
     }
-    canon = ct_grammar_ExprTypeParseNs_inst_spell(tname, nargs, carg);
+    canon = ct_grammar_ExprTypeParseNs_inst_spell(tname, nargs, ct_Vec_char_p_at(&carg, 0));
     if ((!canon))     {
-        return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+        int _ct_retval196 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
+        return _ct_retval196;
     }
     ct_grammar_ExprCoreNs_expr_type_spelling(_self->e->slices.type_parse)->inst_canon = canon;
     if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), "struct") != 0)     {
-        return (-1);
+        int _ct_retval197 = (-1);
+        return _ct_retval197;
     }
     if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), enc) != 0)     {
-        return (-1);
+        int _ct_retval198 = (-1);
+        return _ct_retval198;
     }
-    return 0;
+    int _ct_retval199 = 0;
+    return _ct_retval199;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1439 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1437 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type_text(void *self, const char * * out) {
     struct grammar_ExprTypeParseHost *_self = self;
     char * buf;
@@ -1765,23 +1800,23 @@ int ct_grammar_Expr_tp_qualified(struct grammar_Expr *self, char * out, int cap,
             if (qti < 0)             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "unknown qualified type name");
             }
-            int _ct_match90 __attribute__((unused)) = (ct_symbols_Symbols_types(_self->wire.sym)->types[qti].kind);
-            if (1 && (_ct_match90 == 1))             {
+            int _ct_match200 __attribute__((unused)) = (ct_symbols_Symbols_types(_self->wire.sym)->types[qti].kind);
+            if (1 && (_ct_match200 == 1))             {
                 if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                 {
                     return (-1);
                 }
             }
-            else if (1 && (_ct_match90 == 5))             {
+            else if (1 && (_ct_match200 == 5))             {
                 if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "enum") != 0)                 {
                     return (-1);
                 }
             }
-            else if (1 && (_ct_match90 == 6))             {
+            else if (1 && (_ct_match200 == 6))             {
                 if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "union") != 0)                 {
                     return (-1);
                 }
             }
-            else if (1 && (_ct_match90 == 7))             {
+            else if (1 && (_ct_match200 == 7))             {
                 if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                 {
                     return (-1);
                 }
@@ -2022,8 +2057,8 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
         }
         return 0;
     }
-    int _ct_match91 __attribute__((unused)) = (ct_symbols_Symbols_types(_self->wire.sym)->types[ti].kind);
-    if (1 && (_ct_match91 == 1))     {
+    int _ct_match201 __attribute__((unused)) = (ct_symbols_Symbols_types(_self->wire.sym)->types[ti].kind);
+    if (1 && (_ct_match201 == 1))     {
         if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)         {
             return (-1);
         }
@@ -2032,7 +2067,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
     }
-    else if (1 && (_ct_match91 == 5))     {
+    else if (1 && (_ct_match201 == 5))     {
         if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "enum") != 0)         {
             return (-1);
         }
@@ -2041,7 +2076,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
     }
-    else if (1 && (_ct_match91 == 6))     {
+    else if (1 && (_ct_match201 == 6))     {
         if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "union") != 0)         {
             return (-1);
         }
@@ -2050,7 +2085,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
     }
-    else if (1 && (_ct_match91 == 7))     {
+    else if (1 && (_ct_match201 == 7))     {
         if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)         {
             return (-1);
         }
@@ -2059,7 +2094,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
     }
-    else if (1 && (_ct_match91 == 3))     {
+    else if (1 && (_ct_match201 == 3))     {
         struct symbols_AliasTable * w11_aliases_20 = ct_symbols_Symbols_aliases(_self->wire.sym)->table;
         int sti = w11_aliases_20->__symbols_traitops_vptr->find_trait(w11_aliases_20, rname);
         ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->saw_trait = 1;

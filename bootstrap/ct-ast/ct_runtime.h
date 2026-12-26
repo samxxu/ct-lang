@@ -593,6 +593,7 @@ struct Result_char_p_int {
 int ct_Vec_char_p_len(void *self);
 char * ct_Vec_char_p_get(void *self, int i);
 
+char * * ct_Vec_char_p_at(void *self, int i);
 void ct_Vec_char_p_set(void *self, int i, char * v);
 int ct_Vec_char_p_push(void *self, char * v);
 

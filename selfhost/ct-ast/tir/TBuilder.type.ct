@@ -2552,7 +2552,7 @@ impl TBuilderOps for TBuilder {
             n = sins[i].nargs;
             if (n > 16) n = 16;
             for (j = 0; j < n; j++)
-                args[j] = m->tmod_type(sins[i].carg[j], 1);
+                args[j] = m->tmod_type(sins[i].carg.get(j), 1);
             if (self->add_inst(tmpl, args, n) < 0) return -1;
         }
         return 0;

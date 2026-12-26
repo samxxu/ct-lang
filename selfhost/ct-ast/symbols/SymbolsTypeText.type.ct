@@ -326,41 +326,33 @@ pub struct TypeInstNs {
 }
 
 impl TypeInstNs {
-    pub static char **rows_reserve(char **rows, int have, int need, int *got)
+    pub static int rows_fill(Vec<char *> *rows, int need)
     {
-        char **grown;
-        int cap, i;
+        char *row;
+        int cap;
 
-        if (have < 0) have = 0;
-        if (need <= have) {
-            if (got) *got = have;
-            return rows;
+        if (need > CAP_LIMIT) return -1;
+        cap = need;
+        if (cap > 0 && cap < MAX_STRUCT_TPARAMS) cap = MAX_STRUCT_TPARAMS;
+        while (rows->len() < cap) {
+            row = (char *)calloc(MAX_TEXT, 1);
+            if (!row) return -1;
+            if (rows->push(row) == 0) return -1;
         }
-        if (need > CAP_LIMIT) {
-            if (got) *got = have;
-            return rows;
+        return 0;
+    }
+
+    pub static void rows_free(Vec<char *> *rows)
+    {
+        int i, cap;
+        char *row;
+
+        for (i = 0; i < rows->len(); i++) {
+            row = rows->get(i);
+            cap = MAX_TEXT;
+            source::TextNs::release(&row, &cap);
         }
-        cap = have > 0 ? have : MAX_STRUCT_TPARAMS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) {
-            if (got) *got = have;
-            return rows;
-        }
-        grown = (char **)realloc(rows, (size_t)cap * sizeof(*grown));
-        if (!grown) {
-            if (got) *got = have;
-            return rows;
-        }
-        for (i = have; i < cap; i++) {
-            grown[i] = (char *)calloc((size_t)MAX_TEXT, 1);
-            if (!grown[i]) {
-                if (got) *got = i;
-                return grown;
-            }
-        }
-        if (got) *got = cap;
-        return grown;
+        if (rows->len() > 0) rows->release();
     }
 
     /* S1a-0 C3: count the top-level arguments of the first `<…>` group. The parser
@@ -483,7 +475,7 @@ impl TypeInstNs {
        nesting (`Vec<Vec<int> >` has one argument) and either arity of the frozen
        cap. Both the emitter (resolve) and the parser (register a nested instance)
        read the same shape through this one scanner. */
-    pub static int row_set(char **rows, int i, const char *s)
+    pub static int row_set(Vec<char *> *rows, int i, const char *s)
     {
         char *p;
         size_t n;
@@ -494,14 +486,14 @@ impl TypeInstNs {
         p = (char *)malloc(n + 1);
         if (!p) return -1;
         memcpy(p, s, n + 1);
-        free(rows[i]);
-        rows[i] = p;
+        free(rows->get(i));
+        rows->set(i, p);
         return 0;
     }
 
     /* Phase 26 fix (SH-63): `struct T` names a tag, not the type parameter. If the
        word is preceded (ignoring spaces) by struct/union/enum, leave it alone. */
-    pub static int inst_split(const char *in, const char **name, int *nargs, char **args, int argcap,
+    pub static int inst_split(const char *in, const char **name, int *nargs, Vec<char *> *args,
                   const char **tail)
     {
         const char *p, *lt, *gt, *base;
@@ -540,13 +532,13 @@ impl TypeInstNs {
                     int len = (int)(b - a);
                     const char *raw;
                     const char *canon;
-                    if (*nargs >= argcap || *nargs >= CAP_LIMIT
+                    if (*nargs >= args->len() || *nargs >= CAP_LIMIT
                         || len <= 0) return -1;
                     raw = source::InternNs::intern_len(a, len);
                     if (!raw) return -1;
                     canon = TypeTextNs::type_canon_text(raw);
                     if (!canon) return -1;
-                    if (!args || !args[*nargs]) return -1;
+                    if (!args->get(*nargs)) return -1;
                     if (TypeInstNs::row_set(args, *nargs, canon) != 0) return -1;
                     *nargs = *nargs + 1;
                     if (b == gt) break;
@@ -566,7 +558,7 @@ impl TypeInstNs {
 
     /* Phase 29: a by-value built-in container. Trailing blanks are ignored; a
        trailing `*` means the value is a pointer and therefore not a container. */
-    pub static int impl_pat_split(const char *pat, const char **name, char **args, int argcap, int *na)
+    pub static int impl_pat_split(const char *pat, const char **name, Vec<char *> *args, int *na)
     {
         const char *lt = strchr(pat, '<');
         const char *end, *p, *seg;
@@ -584,7 +576,7 @@ impl TypeInstNs {
         for (p = lt + 1; p <= end; p++) {
             if (p == end || (*p == ',' && depth == 0)) {
                 const char *arg;
-                if (n >= argcap || n >= CAP_LIMIT) return 0;
+                if (n >= args->len() || n >= CAP_LIMIT) return 0;
                 sl = (int)(p - seg);
                 while (sl > 0 && (*seg == ' ' || *seg == '\t')) {
                     seg++;

@@ -596,9 +596,9 @@ impl ExprTypesHost {
     pub int ck_mcall_args(const char *ibase, const char *fname, int args)
     {
         const char *base;
-        char **bn = 0;
-        char **bv = 0;
-        int bcap = 0, bvcap = 0, bnt;
+        Vec<char *> bn;
+        Vec<char *> bv;
+        int bnt;
         int ii, nimpls, inst, m, found, foundm, ai, k;
         struct StructImpl *im;
         Vec<int> *arg_lines = &ExprCoreNs::expr_call_site(self->e->slices.call_check)->arg_line;
@@ -677,11 +677,10 @@ impl ExprTypesHost {
         }
         bnt = im[found].ntparams;
         if (bnt > 0) {
-            bn = symbols::TypeInstNs::rows_reserve(bn, bcap, bnt, &bcap);
-            bv = symbols::TypeInstNs::rows_reserve(bv, bvcap, bnt, &bvcap);
-            if (!bn || bcap < bnt || !bv || bvcap < bnt) return 0;
+            if (symbols::TypeInstNs::rows_fill(&bn, bnt) != 0
+                || symbols::TypeInstNs::rows_fill(&bv, bnt) != 0) return 0;
         }
-        if (self->e->wire.sym->adt()->regs->impl.ct_method_bind(found, inst, bn, bv, bnt) < 0)
+        if (self->e->wire.sym->adt()->regs->impl.ct_method_bind(found, inst, bn.at(0), bv.at(0), bnt) < 0)
             return 0;
         ai = args;
         k = 0;
@@ -690,7 +689,7 @@ impl ExprTypesHost {
             while (pi >= 0 && ai > 0) {
                 int is_zero = 0;
                 const char *fty = ExprTypeTextSubstNs::subst_tparam_text((*self->e->wire.arena->node(pi)).text,
-                                                    bn, bv, bnt);
+                                                    bn.at(0), bv.at(0), bnt);
                 const char *out = fty ? ck_type_text(self,  ai, &is_zero)
                                       : (const char *)0;
                 if (out) {
@@ -1011,8 +1010,8 @@ impl ExprTry for ExprTypesHost {
         if (ins[inst].tmpl_row < 0
             || ins[inst].tmpl_row >= self->e->wire.sym->adt()->builtin_tmpl_hi)
             return (const char *)0;
-        if (err) *err = ins[inst].carg[1];
-        return ins[inst].ctype[0];
+        if (err) *err = ins[inst].carg.get(1);
+        return ins[inst].ctype.get(0);
     }
 
     int result_cols(int inst, char *val, int vcap, char *err, int ecap)

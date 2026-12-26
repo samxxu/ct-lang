@@ -1240,12 +1240,11 @@ impl ExprTypeParse for ExprTypeParseHost {
     {
         const char *tname;
         const char *enc;
-        char **carg = 0;
-        char **ctype = 0;
+        Vec<char *> carg;
+        Vec<char *> ctype;
         const char *canon;
         const char *abuf;
         struct StructTmpl *tp;
-        int ccap = 0, tccap = 0;
         int n, ti2, tn, nargs, nt2, pline, pcol;
 
         n = (int)strlen(out);
@@ -1282,9 +1281,8 @@ impl ExprTypeParse for ExprTypeParseHost {
         pline = 0;
         pcol = 1;
         for (;;) {
-            carg = symbols::TypeInstNs::rows_reserve(carg, ccap, nargs + 1, &ccap);
-            ctype = symbols::TypeInstNs::rows_reserve(ctype, tccap, nargs + 1, &tccap);
-            if (!carg || ccap < nargs + 1 || !ctype || tccap < nargs + 1)
+            if (symbols::TypeInstNs::rows_fill(&carg, nargs + 1) != 0
+                || symbols::TypeInstNs::rows_fill(&ctype, nargs + 1) != 0)
                 return self->e->wire.sup->ps_fail( "a generic struct has too many type arguments");
             if (nargs == 0) {
                 pline = self->e->wire.stream.line();
@@ -1327,7 +1325,7 @@ impl ExprTypeParse for ExprTypeParseHost {
             }
             /* S1a-0 C2p-3: exact rows, not 160-byte strides, so a 2000-byte
                type argument instantiates. */
-            if (symbols::TypeInstNs::row_set(ctype, nargs, abuf) != 0)
+            if (symbols::TypeInstNs::row_set(&ctype, nargs, abuf) != 0)
                 return self->e->wire.sup->ps_fail( "out of memory");
             if (ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon && ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon[0]) {
                 /* S20b: the argument is itself an instance (`Vec<int>` inside
@@ -1336,12 +1334,12 @@ impl ExprTypeParse for ExprTypeParseHost {
                    encoder sees one form here and in the nested `MapEntry`
                    registration -- encoding the source spelling would spell the
                    same type two ways (`Vec_lint_r` vs `Vec__int`). */
-                if (symbols::TypeInstNs::row_set(carg, nargs, abuf) != 0)
+                if (symbols::TypeInstNs::row_set(&carg, nargs, abuf) != 0)
                     return self->e->wire.sup->ps_fail( "out of memory");
             } else {
                 const char *cn = symbols::TypeTextNs::type_canon_text(abuf);
                 if (!cn) return self->e->wire.sup->ps_fail( "out of memory");
-                if (symbols::TypeInstNs::row_set(carg, nargs, cn) != 0)
+                if (symbols::TypeInstNs::row_set(&carg, nargs, cn) != 0)
                     return self->e->wire.sup->ps_fail( "out of memory");
             }
             nargs++;
@@ -1381,9 +1379,9 @@ impl ExprTypeParse for ExprTypeParseHost {
         {
             int gi, sym = 0;
             for (gi = 0; gi < nargs; gi++)
-                if (self->e->expr_generic_param( carg[gi])) sym = 1;
+                if (self->e->expr_generic_param( carg.get(gi))) sym = 1;
             if (sym) {
-                const char *raw = ExprTypeParseNs::inst_spell(tname, nargs, carg);
+                const char *raw = ExprTypeParseNs::inst_spell(tname, nargs, carg.at(0));
                 if (!raw) return self->e->wire.sup->ps_fail( "out of memory");
                 ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon = raw;
                 ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = raw;
@@ -1404,30 +1402,30 @@ impl ExprTypeParse for ExprTypeParseHost {
            storage position and is refused before the generic check so the
            message names the migration, not a generic whitelist. */
         if (strcmp(tname, "Map") == 0 && nargs >= 1
-            && strcmp(carg[0], "struct Str") == 0) {
+            && strcmp(carg.get(0), "struct Str") == 0) {
             return self->e->wire.sup->ps_fail(
                 "Map key type 'Str' is a borrowed view; use 'String' (owning)");
         }
         if (strcmp(tname, "Map") == 0 && nargs >= 1
-            && strcmp(carg[0], "int") != 0 && strcmp(carg[0], "long") != 0
-            && strcmp(carg[0], "char*") != 0 && strcmp(carg[0], "struct String") != 0) {
+            && strcmp(carg.get(0), "int") != 0 && strcmp(carg.get(0), "long") != 0
+            && strcmp(carg.get(0), "char*") != 0 && strcmp(carg.get(0), "struct String") != 0) {
             return self->e->wire.sup->ps_fail( source::ct_internf(
                      "Map does not support key type '%s' (key types: int, long, char *, String)",
-                     carg[0]));
+                     carg.get(0)));
         }
         /* v1-PH-2 S6b: a shadowing template encodes its instances with the
            `__adt` base, so the built-in `Option_int` / `Result_int_char_p` and
            the user's layout never share a C tag. */
         enc = symbols::TypeInstNs::inst_encode_text(
                   (tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname,
-                  nargs, carg);
+                  nargs, carg.at(0));
         if (!enc) return self->e->wire.sup->ps_fail( "out of memory");
-        if (self->e->slices.instantiate->inst_make(tname, nargs, carg, ctype,
+        if (self->e->slices.instantiate->inst_make(tname, nargs, carg.at(0), ctype.at(0),
                             &enc, 0, source::PosNs::new(pline, pcol)) != 0)
             return -1;
         ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", enc);
         if (!ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->wire.sup->ps_fail( "out of memory");
-        canon = ExprTypeParseNs::inst_spell(tname, nargs, carg);
+        canon = ExprTypeParseNs::inst_spell(tname, nargs, carg.at(0));
         if (!canon) return self->e->wire.sup->ps_fail( "out of memory");
         ExprCoreNs::expr_type_spelling(self->e->slices.type_parse)->inst_canon = canon;
         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;

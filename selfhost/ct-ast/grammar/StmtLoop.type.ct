@@ -233,7 +233,7 @@ impl Stmt {
            tag (`struct MapEntry_char_p_int`), so a `ct_inst_split` on `carg`
            would never match. D31-4 unfroze interface and container elements,
            not the entry type, so this branch stays. */
-        const char *tag = ins[inst].ctype[kk];
+        const char *tag = ins[inst].ctype.get(kk);
         int mt = -1;
         if (strncmp(tag, "struct ", 7) == 0 && strchr(tag, '*') == 0) {
             tag += 7;
@@ -244,12 +244,12 @@ impl Stmt {
             return diag::DiagBanner::sem_error(srcpos,
                 source::ct_scratch_fmt(
                      "foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)",
-                     ins[inst].ctype[kk]), PsUtilNs::path());
+                     ins[inst].ctype.get(kk)), PsUtilNs::path());
         }
     }
     if (aux == 2) {
         if (self->wire.ex->slices.instantiate->inst_make("MapEntry", 2,
-                                ins[inst].carg, ins[inst].ctype,
+                                ins[inst].carg.at(0), ins[inst].ctype.at(0),
                                 &enc, 0, source::PosNs::new(0, 0)) != 0)
             return -1;
         *elem_out = source::ct_internf("struct %s", enc);
@@ -541,7 +541,7 @@ impl StmtLoop for StmtLoopHost {
             struct StructInst *ins = self->e->wire.sym->adt()->regs->inst.ct_insts(&nargs);
             if (strcmp(ins[inst].tmpl, "Vec") == 0) {
                 aux = 1;
-                elem = ins[inst].ctype[0];
+                elem = ins[inst].ctype.get(0);
             } else if (strcmp(ins[inst].tmpl, "Map") == 0) {
                 aux = 2;
             }

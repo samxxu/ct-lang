@@ -1890,9 +1890,9 @@ impl DeclInstOps for DeclWriter {
             return 0;
         tmpl = ins[ii].tmpl_row;
         if (tmpl < 0 || tps[tmpl].owner < 0) return 0;
-        e1 = ins[ii].ctype[0];
+        e1 = ins[ii].ctype.get(0);
         e2 = ((strcmp(ins[ii].tmpl, "Map") == 0 || strcmp(ins[ii].tmpl, "MapEntry") == 0)
-              && ins[ii].nargs > 1) ? ins[ii].ctype[1] : 0;
+              && ins[ii].nargs > 1) ? ins[ii].ctype.get(1) : 0;
         /* An interface value (its trait's unit) or an owning instance (its
            template's unit) is judged by the Phase 31 reader. */
         ex = grammar::Expr::get();

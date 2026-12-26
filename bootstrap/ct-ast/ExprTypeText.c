@@ -961,8 +961,8 @@ int ct_grammar_ExprTypeTextSubstNs_inst_impl_score(struct symbols_Symbols * sym,
     int tp;
     struct symbols_StructImpl * im;
     int nimpls;
-    struct symbols_AdtTable * _ct_tmp25 = ct_symbols_Symbols_adt(sym);
-    im = _ct_tmp25->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp25->regs->impl, (&nimpls));
+    struct symbols_AdtTable * _ct_tmp58 = ct_symbols_Symbols_adt(sym);
+    im = _ct_tmp58->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp58->regs->impl, (&nimpls));
     if ((((!im) || (ii < 0)) || (ii >= nimpls)))     {
         return 0;
     }
@@ -970,7 +970,7 @@ int ct_grammar_ExprTypeTextSubstNs_inst_impl_score(struct symbols_Symbols * sym,
     for (i = 0; i < im[ii].nargs; i++)     {
         tp = 0;
         for (j = 0; j < im[ii].ntparams; j++)         {
-            if ((im[ii].tparam[j] && (strcmp(im[ii].pat[i], im[ii].tparam[j]) == 0)))             {
+            if ((ct_Vec_char_p_get(&im[ii].tparam, j) && (strcmp(ct_Vec_char_p_get(&im[ii].pat, i), ct_Vec_char_p_get(&im[ii].tparam, j)) == 0)))             {
                 tp = 1;
             }
         }

@@ -316,9 +316,9 @@ impl ExprInstantiate for ExprInstantiateHost {
                 if (ti >= 0 && tp) {
                     for (k = 0; k < tp[ti].ntparams; k++) {
                         if (k >= ins[inst].nargs) break;
-                        if (tp[ti].tparam[k] && ins[inst].ctype[k]) {
-                            cur = symbols::TypeTextNs::generic_subst_text(cur, tp[ti].tparam[k],
-                                                                       ins[inst].ctype[k]);
+                        if (tp[ti].tparam.get(k) && ins[inst].ctype.get(k)) {
+                            cur = symbols::TypeTextNs::generic_subst_text(cur, tp[ti].tparam.get(k),
+                                                                       ins[inst].ctype.get(k));
                             if (!cur) return (const char *)0;
                         }
                     }
@@ -362,8 +362,8 @@ impl ExprInstantiate for ExprInstantiateHost {
             if (ai < 0 || ai >= tn) return 0;
             if (tps[ai].owner >= 0 && tps[ai].owner != owner) return 1;
             for (k = 0; k < ins[inst].nargs; k++)
-                if (ins[inst].ctype[k]
-                    && self->e->slices.instantiate->inst_arg_foreign(tps[ai].owner, ins[inst].ctype[k],
+                if (ins[inst].ctype.get(k)
+                    && self->e->slices.instantiate->inst_arg_foreign(tps[ai].owner, ins[inst].ctype.get(k),
                                               depth + 1))
                     return 1;
             return 0;
@@ -540,7 +540,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                     const char *sub = adtmpl[tp[ti2].adt].variants[av].fields[af].type;
                     for (ak = 0; ak < nt2; ak++) {
                         sub = symbols::TypeTextNs::generic_subst_text(
-                                  sub, tp[ti2].tparam[ak], cargs[ak]);
+                                  sub, tp[ti2].tparam.get(ak), cargs[ak]);
                         if (!sub) return self->e->wire.sup->ps_fail( "out of memory");
                     }
                     if (sub && strchr(sub, '<')) {
@@ -569,7 +569,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                    whose parameter binds a 2000-byte type is kept whole. */
                 for (pi2 = 0; pi2 < nt2; pi2++) {
                     sub2 = symbols::TypeTextNs::generic_subst_text(
-                               sub2, tp[ti2].tparam[pi2], cargs[pi2]);
+                               sub2, tp[ti2].tparam.get(pi2), cargs[pi2]);
                     if (!sub2) return self->e->wire.sup->ps_fail( "out of memory");
                 }
                 struct AdtTable *w11_adt_122 = self->e->wire.sym->adt();
@@ -648,32 +648,31 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
         const char *name;
         const char *tail;
         const char *enc;
-        char **args = 0;
-        char **cargs = 0;
-        int acap = 0, ccap = 0, need, nargs, ti2, k, bad;
+        Vec<char *> args;
+        Vec<char *> cargs;
+        int need, nargs, ti2, k, bad;
 
         if (depth > 4) return 0;
         need = symbols::TypeInstNs::inst_arg_count(spell);
         if (need <= 0) return 0;
-        args = symbols::TypeInstNs::rows_reserve(args, acap, need, &acap);
-        cargs = symbols::TypeInstNs::rows_reserve(cargs, ccap, need, &ccap);
-        if (!args || acap < need || !cargs || ccap < need) return 0;
-        if (symbols::TypeInstNs::inst_split(spell, &name, &nargs, args, acap,
+        if (symbols::TypeInstNs::rows_fill(&args, need) != 0
+            || symbols::TypeInstNs::rows_fill(&cargs, need) != 0) return 0;
+        if (symbols::TypeInstNs::inst_split(spell, &name, &nargs, &args,
                                          &tail) != 0)
             return 0;
-        if (nargs <= 0 || !args[0][0]) return 0;
+        if (nargs <= 0 || !args.get(0) || !args.get(0)[0]) return 0;
         /* A parameter of the surrounding template stays symbolic; the emitter
            resolves it once the outer instance binds. */
         bad = 0;
         for (k = 0; k < nargs; k++)
-            if (self->e->expr_generic_param( args[k])) bad = 1;
+            if (self->e->expr_generic_param( args.get(k))) bad = 1;
         if (bad) return 0;
         for (k = 0; k < nargs; k++)
-            if (self->e->slices.instantiate->inst_register_nested(args[k], depth + 1) != 0) return -1;
+            if (self->e->slices.instantiate->inst_register_nested(args.get(k), depth + 1) != 0) return -1;
         for (k = 0; k < nargs; k++) {
-            const char *canon = symbols::TypeTextNs::type_canon_text(args[k]);
+            const char *canon = symbols::TypeTextNs::type_canon_text(args.get(k));
             if (!canon
-                || symbols::TypeInstNs::row_set(cargs, k, canon) != 0)
+                || symbols::TypeInstNs::row_set(&cargs, k, canon) != 0)
                 return 0;
         }
         ti2 = self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find(name, self->e->modes.cur_unit);
@@ -684,11 +683,11 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
             if (!tp2) return 0;
             enc = symbols::TypeInstNs::inst_encode_text(
                       (tp2[ti2].shadow && tp2[ti2].cbase) ? tp2[ti2].cbase : name,
-                      nargs, cargs);
+                      nargs, cargs.at(0));
         }
         if (!enc) return 0;
         if (self->e->wire.sym->adt()->regs->inst.ct_inst_find(enc) >= 0) return 0;
-        return self->e->slices.instantiate->inst_make(name, nargs, cargs, cargs, &enc, depth,
+        return self->e->slices.instantiate->inst_make(name, nargs, cargs.at(0), cargs.at(0), &enc, depth,
                                source::PosNs::new(0, 0));
     }
 

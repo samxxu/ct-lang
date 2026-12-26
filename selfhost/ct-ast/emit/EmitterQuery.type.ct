@@ -169,7 +169,7 @@ impl EmitQueryNs {
     for (i = 0; i < im[ki].nargs; i++) {
         tp = 0;
         for (j = 0; j < im[ki].ntparams; j++)
-            if (im[ki].tparam[j] && strcmp(im[ki].pat[i], im[ki].tparam[j]) == 0) tp = 1;
+            if (im[ki].tparam.get(j) && strcmp(im[ki].pat.get(i), im[ki].tparam.get(j)) == 0) tp = 1;
         if (!tp) s++;
     }
     return s;

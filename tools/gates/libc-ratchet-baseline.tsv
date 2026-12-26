@@ -128,7 +128,7 @@ selfhost/ct-ast/symbols/Field.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/symbols/FieldRow.trait.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/symbols/Limits.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/symbols/Symbols.type.ct	75	4	1	0	0	0	1	16	29
-selfhost/ct-ast/symbols/SymbolsTypeText.type.ct	17	13	4	0	0	1	1	1	1
+selfhost/ct-ast/symbols/SymbolsTypeText.type.ct	17	13	4	0	0	1	0	1	1
 selfhost/ct-ast/tir/TBuilder.type.ct	53	18	6	0	0	0	1	0	12
 selfhost/ct-ast/tir/TGraph.h.ct	15	1	0	0	0	0	0	10	0
 selfhost/ct-ast/tir/TModule.type.ct	7	1	0	0	0	0	1	0	31

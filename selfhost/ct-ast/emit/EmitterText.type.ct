@@ -257,9 +257,9 @@ impl EmitTextNs {
     if (ti >= 0 && tps) {
         for (j = 0; j < tps[ti].ntparams; j++) {
             if (j >= ins[inst].nargs) break;
-            if (tps[ti].tparam[j] && ins[inst].ctype[j]) {
-                cur = symbols::TypeTextNs::generic_subst_text(cur, tps[ti].tparam[j],
-                                                           ins[inst].ctype[j]);
+            if (tps[ti].tparam.get(j) && ins[inst].ctype.get(j)) {
+                cur = symbols::TypeTextNs::generic_subst_text(cur, tps[ti].tparam.get(j),
+                                                           ins[inst].ctype.get(j));
                 if (!cur) return (const char *)0;
             }
         }

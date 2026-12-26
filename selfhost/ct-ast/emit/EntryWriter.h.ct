@@ -695,7 +695,7 @@ impl EntryLayerOps for EntryWriter {
             tmpl = ins[jj].tmpl_row;
             if (tmpl >= 0 && tmpl < tn && tps[tmpl].owner == lu) return 1;
             for (k = 0; k < ins[jj].nargs; k++)
-                if (self->ct_type_uses_layer(ins[jj].ctype[k], lu, depth + 1)) return 1;
+                if (self->ct_type_uses_layer(ins[jj].ctype.get(k), lu, depth + 1)) return 1;
             return 0;
         }
         struct AdtTable *w11_adt_585 = self->sym->adt();
@@ -730,7 +730,7 @@ impl EntryLayerOps for EntryWriter {
             tmpl = ins[i].tmpl_row;
             if (tmpl >= 0 && tmpl < tn && tps[tmpl].owner == lu) return 1;
             for (k = 0; k < ins[i].nargs; k++)
-                if (self->ct_type_uses_layer(ins[i].ctype[k], lu, 0)) return 1;
+                if (self->ct_type_uses_layer(ins[i].ctype.get(k), lu, 0)) return 1;
         }
         return 0;
     }
@@ -800,7 +800,7 @@ impl EntryLayerOps for EntryWriter {
         if (!ins) return 0;
         rank = 0;
         for (k = 0; k < ins[jj].nargs; k++) {
-            r = self->ct_type_string_value(ins[jj].ctype[k], depth + 1);
+            r = self->ct_type_string_value(ins[jj].ctype.get(k), depth + 1);
             if (r > rank) rank = r;
         }
         return rank;
@@ -839,7 +839,7 @@ impl EntryLayerOps for EntryWriter {
            stay with the unit that named it. */
         if (EmitQueryNs::is_builtin_Box(self->sym, ins[ii].name)) return -1;
         for (k = 0; k < ins[ii].nargs; k++) {
-            const char *ct = ins[ii].ctype[k];
+            const char *ct = ins[ii].ctype.get(k);
             const char *base;
             int jj, si;
             int sr;
@@ -1024,9 +1024,9 @@ impl EntryLayerOps for EntryWriter {
             return 0;
         tmpl = ins[ii].tmpl_row;
         if (tmpl < 0 || tmpl >= tn || tps[tmpl].owner < 0) return 0;
-        e1 = ins[ii].ctype[0];
+        e1 = ins[ii].ctype.get(0);
         e2 = ((strcmp(ins[ii].tmpl, "Map") == 0 || strcmp(ins[ii].tmpl, "MapEntry") == 0)
-              && ins[ii].nargs > 1) ? ins[ii].ctype[1] : 0;
+              && ins[ii].nargs > 1) ? ins[ii].ctype.get(1) : 0;
         if (EntryMap::elem_foreign(e1, tmpl)) return 1;
         if (e2 != 0 && EntryMap::elem_foreign(e2, tmpl)) return 1;
         o1 = self->ct_elem_plain_owner(e1);
@@ -1266,7 +1266,7 @@ impl EntryShellOps for EntryWriter {
         {
             int k;
             for (k = 0; k < ins[ii].nargs; k++) {
-                const char *ct = ins[ii].ctype[k];
+                const char *ct = ins[ii].ctype.get(k);
                 const char *b;
                 int jj;
                 if (!ct || !ct[0]) continue;
@@ -1282,7 +1282,7 @@ impl EntryShellOps for EntryWriter {
            map even though the Map struct itself only holds the buffer handle. */
         if (strcmp(ins[ii].tmpl, "Map") == 0 && ins[ii].nargs > 1) {
             const char *enc = symbols::TypeInstNs::inst_encode_text(
-                                  "MapEntry", ins[ii].nargs, ins[ii].carg);
+                                  "MapEntry", ins[ii].nargs, ins[ii].carg.at(0));
             int mi = -1;
             if (enc)
                 mi = self->sym->adt()->regs->inst.ct_inst_find(enc);

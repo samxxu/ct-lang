@@ -589,12 +589,13 @@ int ct_symbols_TypeTextNs_is_container(const char * type);
 int ct_symbols_TypeTextNs_is_string_value(const char * type);
 const char * ct_symbols_TypeTextNs_impl_arg_canon(const char * arg);
 void ct_symbols_TypeTextNs_meth_host_key(const char * host, char * out, int cap);
-char * * ct_symbols_TypeInstNs_rows_reserve(char * * rows, int have, int need, int * got);
+int ct_symbols_TypeInstNs_rows_fill(struct Vec_char_p * rows, int need);
+void ct_symbols_TypeInstNs_rows_free(struct Vec_char_p * rows);
 int ct_symbols_TypeInstNs_inst_arg_count(const char * in);
 const char * ct_symbols_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args);
-int ct_symbols_TypeInstNs_row_set(char * * rows, int i, const char * s);
-int ct_symbols_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, char * * args, int argcap, const char * * tail);
-int ct_symbols_TypeInstNs_impl_pat_split(const char * pat, const char * * name, char * * args, int argcap, int * na);
+int ct_symbols_TypeInstNs_row_set(struct Vec_char_p * rows, int i, const char * s);
+int ct_symbols_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, struct Vec_char_p * args, const char * * tail);
+int ct_symbols_TypeInstNs_impl_pat_split(const char * pat, const char * * name, struct Vec_char_p * args, int * na);
 const char * ct_symbols_TypeInstNs_type_key_low(const char * in);
 
 #endif

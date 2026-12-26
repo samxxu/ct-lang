@@ -9,7 +9,7 @@ pkg/PkgText.h.ct	pure-type	2	0	20	413
 source/Intern.h.ct	pure-type	2	0	3	292	
 source/Sh.h.ct	pure-type	2	0	3	489	
 tir/TGraph.h.ct	pure-type	2	0	5	547	
-grammar/ExprTypes.h.ct	has-multi-impl-trait	3	2	0	1264	ExprTypes for ExprTypesHost;ExprTry for ExprTypesHost
+grammar/ExprTypes.h.ct	has-multi-impl-trait	3	2	0	1263	ExprTypes for ExprTypesHost;ExprTry for ExprTypesHost
 grammar/ExprAdtCtor.h.ct	has-single-impl-trait	3	1	0	529	ExprNew for ExprAdtCtor
 emit/EmitWriters.h.ct	mixed	3	20	52	9056	EmitHoistOps for EmitHoist;EmitCondOps for EmitCond;EmitInitOps for EmitInit;EmitExprOps for EmitExpr;EmitArgTempOps for EmitArgTemp;EmitInlineOps for EmitInline;EmitExprKindOps for EmitExprKind;EmitCallOps for EmitCall;EmitCallTailOps for EmitCallTail;EmitTryOps for EmitTry;EmitStmtDeclOps for EmitStmtDecl;EmitFuncOps for EmitFunc;EmitControlOps for EmitControl;EmitStmtMiscOps for EmitStmtMisc;EmitMatchOps for EmitMatch;EmitRecipeOps for EmitRecipe;EmitClosureOps for EmitClosureHost;EmitNodeOps for EmitNode;EmitSupportOps for EmitSupport;EmitBufOps for EmitBuf
 emit/Emitter.h.ct	mixed	3	1	3	1849	EmitOps for Emitter
@@ -17,7 +17,7 @@ emit/EntryWriter.h.ct	mixed	3	6	3	2466	EntryWriterOps for EntryWriter;EntryLayer
 grammar/Expr.h.ct	mixed	3	18	13	8005	ExprTemplateOps for ExprTemplate;ExprConvertOps for ExprConvert;ExprConvertArgOps for ExprConvert;ExprScanOps for ExprScan;ExprAtomOps for ExprAtom;ExprAtomNameOps for ExprAtom;ExprAtomPathOps for ExprAtom;ExprAtomQualOps for ExprAtom;ExprPostfixOps for ExprPostfix;ExprCallOps for ExprPostfix;ExprMemberOps for ExprPostfix;ExprPostfixTailOps for ExprPostfix;ExprChainOps for ExprChain;ExprTemplateExpandOps for Expr;ExprParseOps for Expr;ExprIntoOps for Expr;ExprPostfixParseOps for Expr;ExprQualArgsOps for Expr
 grammar/MapBuild.h.ct	mixed	3	2	2	1193	MapBuildOps for MapBuild;MapBuildParseOps for MapBuild
 grammar/ParseSupport.h.ct	mixed	3	1	16	2452	SupportOps for ParseSupport
-grammar/Parser.h.ct	mixed	3	18	20	7189	ParseTopOps for ParseDecl;ParseTopOwnOps for ParseDecl;ParseDeclAheadOps for ParseDecl;ParseDeclOps for ParseDecl;ParseDeclDropOps for ParseDecl;ParseTraitOps for ParseTrait;ParseGenericOps for ParseGeneric;ParseEnumOps for ParseEnum;ParseImplOps for ParseImpl;ParseFuncOps for ParseImpl;ParseBodyOps for ParseBody;ParseFieldOps for ParseBody;ParseOps for Parser;ParseParamsOps for Parser;ParseRecordDeclOps for Parser;ParseTypedefOps for Parser;ParseImplDeclOps for Parser;ParseImplInstOps for Parser
+grammar/Parser.h.ct	mixed	3	18	20	7163	ParseTopOps for ParseDecl;ParseTopOwnOps for ParseDecl;ParseDeclAheadOps for ParseDecl;ParseDeclOps for ParseDecl;ParseDeclDropOps for ParseDecl;ParseTraitOps for ParseTrait;ParseGenericOps for ParseGeneric;ParseEnumOps for ParseEnum;ParseImplOps for ParseImpl;ParseFuncOps for ParseImpl;ParseBodyOps for ParseBody;ParseFieldOps for ParseBody;ParseOps for Parser;ParseParamsOps for Parser;ParseRecordDeclOps for Parser;ParseTypedefOps for Parser;ParseImplDeclOps for Parser;ParseImplInstOps for Parser
 grammar/Stmt.h.ct	mixed	3	10	11	4422	StmtAggOps for StmtAgg;StmtOwnOps for StmtOwn;StmtBraceOps for StmtBrace;StmtAssignOps for StmtAssign;StmtAssignBodyOps for StmtAssign;StmtSpecialOps for StmtSpecial;StmtSpecialAttrOps for StmtSpecial;StmtOps for Stmt;StmtFormOps for Stmt;StmtDeclNodeOps for Stmt
 grammar/ParseUnit.h.ct	pure-type	3	0	8	1110	
 program/BuildApi.h.ct	pure-type	3	0	3	226	

@@ -427,10 +427,10 @@ impl Layers {
             int hit = 0;
 
             if (s == self->s_str)
-                hit = self->tg_word(ins[i].ctype[0], "Str") || self->tg_word(ins[i].carg[0], "Str");
+                hit = self->tg_word(ins[i].ctype.get(0), "Str") || self->tg_word(ins[i].carg.get(0), "Str");
             else if (s == self->s_u16string)
-                hit = self->tg_word(ins[i].ctype[0], "U16String")
-                      || self->tg_word(ins[i].carg[0], "U16String");
+                hit = self->tg_word(ins[i].ctype.get(0), "U16String")
+                      || self->tg_word(ins[i].carg.get(0), "U16String");
             if (!hit) continue;
             if (g->edge( from, g->node( GN_LAYER, s),
                             TE_INSTANTIATE, self->base[s], 0) != 0)

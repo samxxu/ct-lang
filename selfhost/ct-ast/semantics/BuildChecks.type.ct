@@ -305,9 +305,9 @@ pub static int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
     for (i = 0; ins && i < n; i++) {
         int si;
         for (k = 0; k < ins[i].nargs; k++) {
-            const char *t = ins[i].ctype[k];
+            const char *t = ins[i].ctype.get(k);
             const char *r = BuildChecksAbiNs::bc_forward_ptr_tag(prog, sym, t);
-            if (r && r != t) ins[i].ctype[k] = (char *)r;
+            if (r && r != t) ins[i].ctype.set(k, (char *)r);
         }
         struct AdtTable *w11_adt_387 = sym->adt();
         si = w11_adt_387->find_struct(ins[i].name);

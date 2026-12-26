@@ -2295,7 +2295,7 @@ impl SupportOps for ParseSupport {
             ins = self->wire.sym->adt()->regs->inst.ct_insts(&n);
             if (!ins) return 0;
             for (k = 0; k < ins[jj].nargs; k++)
-                if (self->opaque_value_type(ins[jj].ctype[k], depth + 1, name)) return 1;
+                if (self->opaque_value_type(ins[jj].ctype.get(k), depth + 1, name)) return 1;
             tmpl = ins[jj].tmpl_row;
             tps = self->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn);
             if (!tps || tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 0;
