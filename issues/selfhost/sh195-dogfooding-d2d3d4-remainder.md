@@ -1713,6 +1713,11 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   非本切片回归。其余硬门禁通过；TSan 探针单独以 TSAN 包装
   `test34_tsan_negative.sh` 通过。**本机 `check-all` 未全绿；leak 探针
   未验证，交由 CI/主机修复后复核。**
+- 宿主限制已由分支 CI 补验（2026-12-27）：对 `issue/sh195-d2-units`
+  （`29c342818`）执行 `workflow_dispatch` run **51996075772**，`macos-clang`
+  / `ubuntu-gcc` / `ubuntu-clang-smoke` 三作业全部 success；随后合并并
+  push 到 main。本机仍受 `leaks`/developer mode 限制，故保留上述本地
+  限制记录，leak/LSan 以 CI 为准。
 - D-83 A 档全清；B/C 挂账、tagged-exception 与 SH-230 度量同步仍待落，
   D2 当前 18、未关闭。
 
