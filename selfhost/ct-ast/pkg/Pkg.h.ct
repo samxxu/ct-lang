@@ -1014,8 +1014,8 @@ pub static int ct_pkg_lock_roots(const char *prog, int locked, int allow_dev,
     int linecap, fr;
     char head[64];
     char sdig[80];
-    struct LockParsedRow *lrows;
-    int nrow, rowcap, fmt, i, j;
+    Vec<LockParsedRow> lrows;
+    int nrow, fmt, i, j;
     struct stat st;
 
     line = 0;
@@ -1046,8 +1046,6 @@ pub static int ct_pkg_lock_roots(const char *prog, int locked, int allow_dev,
         return 1;
     }
     nrow = 0;
-    rowcap = 0;
-    lrows = NULL;
     while ((fr = PkgTextBufNs::pkgo_text_fgets(&g_pkg, &line, &linecap, f)) == 1) {
         char *tok[12];
         char *p;
@@ -1075,12 +1073,12 @@ pub static int ct_pkg_lock_roots(const char *prog, int locked, int allow_dev,
             }
         }
         if (ntok == 0 || tok[0][0] == '#' || ntok < 4) continue;
-        if (PkgLockNs::pkg_lockparsed_ensure(&lrows, &rowcap, nrow + 1) != 0) {
+        if (PkgLockNs::pkg_lockparsed_ensure(&lrows, nrow + 1) != 0) {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
-        row = &lrows[nrow];
+        row = lrows.at(nrow);
         row->full = PkgTextBufNs::pkgo_text_dup(&g_pkg, tok[0]);
         {
             const char *ls = strrchr(tok[0], '/');
@@ -1124,49 +1122,49 @@ pub static int ct_pkg_lock_roots(const char *prog, int locked, int allow_dev,
        lookup can mask it. */
     for (i = 0; i < nrow; i++)
         for (j = i + 1; j < nrow; j++)
-            if (strcmp(lrows[i].bare, lrows[j].bare) == 0) {
+            if (strcmp(lrows.at(i)->bare, lrows.at(j)->bare) == 0) {
                 fprintf(stderr, "ctc: package '%s' is required twice: %s and %s\n",
-                        lrows[i].bare, lrows[i].full, lrows[j].full);
+                        lrows.at(i)->bare, lrows.at(i)->full, lrows.at(j)->full);
                 return 1;
             }
     for (i = 0; i < nrow; i++) {
-        if (lrows[i].typ[0] == 0) {
+        if (lrows.at(i)->typ[0] == 0) {
             fprintf(stderr, "ctc: ct.lock row '%s' has no source type; run 'ct migrate'\n",
-                    lrows[i].full);
+                    lrows.at(i)->full);
             return 1;
         }
-        if (strcmp(lrows[i].typ, "dir") == 0) {
+        if (strcmp(lrows.at(i)->typ, "dir") == 0) {
             char *droot;
             if (locked) {
-                if (strncmp(lrows[i].dig, "sha256v2:", 9) != 0) {
+                if (strncmp(lrows.at(i)->dig, "sha256v2:", 9) != 0) {
                     fprintf(stderr, "ctc: '%s' has no sha256v2 tree digest in ct.lock; "
                                     "run 'ct get' to re-pin it (--locked cannot verify a dir row)\n",
-                            lrows[i].full);
+                            lrows.at(i)->full);
                     return 1;
                 }
-                if (PkgStoreNs::pkgo_dir_digest(&g_pkg, lrows[i].loc, sdig, sizeof sdig) != 0) {
+                if (PkgStoreNs::pkgo_dir_digest(&g_pkg, lrows.at(i)->loc, sdig, sizeof sdig) != 0) {
                     fprintf(stderr, "ctc: dev override '%s' is not a directory at '%s'\n",
-                            lrows[i].full, lrows[i].loc);
+                            lrows.at(i)->full, lrows.at(i)->loc);
                     return 1;
                 }
-                if (strcmp(sdig, lrows[i].dig) != 0) {
+                if (strcmp(sdig, lrows.at(i)->dig) != 0) {
                     fprintf(stderr, "ctc: '%s' does not match ct.lock (dev override %s, lock %s)\n",
-                            lrows[i].full, sdig, lrows[i].dig);
+                            lrows.at(i)->full, sdig, lrows.at(i)->dig);
                     return 1;
                 }
             } else if (!allow_dev) {
                 fprintf(stderr, "ctc: '%s' is a local directory row (dev override); "
                                 "pass --allow-dev-override to build against it, or run "
-                                "'ct get' to pin a store copy\n", lrows[i].full);
+                                "'ct get' to pin a store copy\n", lrows.at(i)->full);
                 return 1;
             }
-            if (strcmp(lrows[i].nsr, ".") == 0)
-                droot = PkgTextBufNs::pkgo_text_dup(&g_pkg, lrows[i].loc);
+            if (strcmp(lrows.at(i)->nsr, ".") == 0)
+                droot = PkgTextBufNs::pkgo_text_dup(&g_pkg, lrows.at(i)->loc);
             else
-                droot = pkg_pathf(&g_pkg, "%s/%s", lrows[i].loc, lrows[i].nsr);
+                droot = pkg_pathf(&g_pkg, "%s/%s", lrows.at(i)->loc, lrows.at(i)->nsr);
             if (!droot || stat(droot, &st) != 0 || !S_ISDIR(st.st_mode)) {
                 fprintf(stderr, "ctc: '%s' is not a directory at '%s'\n",
-                        lrows[i].full, droot ? droot : lrows[i].loc);
+                        lrows.at(i)->full, droot ? droot : lrows.at(i)->loc);
                 return 1;
             }
             if (PkgLockNs::pkg_ptrrows_ensure(roots, rootcap, (*nroots) + 1) != 0
@@ -1177,40 +1175,40 @@ pub static int ct_pkg_lock_roots(const char *prog, int locked, int allow_dev,
             (*roots)[*nroots] = droot;
             (*notes)[*nnotes] = pkg_pathf(&g_pkg,
                      "'%s' resolves to the local directory (dev override): %s",
-                     lrows[i].full, lrows[i].loc);
+                     lrows.at(i)->full, lrows.at(i)->loc);
             if (!(*notes)[*nnotes]) {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
             (*nnotes)++;
             (*nroots)++;
-        } else if (strcmp(lrows[i].typ, "git") == 0) {
+        } else if (strcmp(lrows.at(i)->typ, "git") == 0) {
             char *sdir;
-            sdir = PkgStoreNs::pkg_store_pkgdir(lrows[i].full, lrows[i].ver);
+            sdir = PkgStoreNs::pkg_store_pkgdir(lrows.at(i)->full, lrows.at(i)->ver);
             if (!sdir) return 1;
             if (stat(sdir, &st) != 0 || !S_ISDIR(st.st_mode)) {
-                fprintf(stderr, "ctc: '%s' is not installed at '%s'\n", lrows[i].full, sdir);
+                fprintf(stderr, "ctc: '%s' is not installed at '%s'\n", lrows.at(i)->full, sdir);
                 return 1;
             }
-            if (strncmp(lrows[i].dig, "sha256:", 7) == 0) {
+            if (strncmp(lrows.at(i)->dig, "sha256:", 7) == 0) {
                 fprintf(stderr, "ctc: '%s' has a legacy v1 tree digest in ct.lock; "
                                 "run 'ct migrate' to re-pin it as sha256v2:\n",
-                        lrows[i].full);
+                        lrows.at(i)->full);
                 return 1;
             }
             if (PkgStoreNs::pkgo_dir_digest(&g_pkg, sdir, sdig, sizeof sdig) != 0
-                || strcmp(sdig, lrows[i].dig) != 0) {
-                fprintf(stderr, "ctc: '%s' does not match ct.lock\n", lrows[i].full);
+                || strcmp(sdig, lrows.at(i)->dig) != 0) {
+                fprintf(stderr, "ctc: '%s' does not match ct.lock\n", lrows.at(i)->full);
                 return 1;
             }
             if (PkgLockNs::pkg_ptrrows_ensure(roots, rootcap, (*nroots) + 1) != 0) {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
-            if (strcmp(lrows[i].nsr, ".") == 0)
+            if (strcmp(lrows.at(i)->nsr, ".") == 0)
                 (*roots)[*nroots] = PkgTextBufNs::pkgo_text_dup(&g_pkg, sdir);
             else
-                (*roots)[*nroots] = pkg_pathf(&g_pkg, "%s/%s", sdir, lrows[i].nsr);
+                (*roots)[*nroots] = pkg_pathf(&g_pkg, "%s/%s", sdir, lrows.at(i)->nsr);
             if (!(*roots)[*nroots]) {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
@@ -1218,7 +1216,7 @@ pub static int ct_pkg_lock_roots(const char *prog, int locked, int allow_dev,
             (*nroots)++;
         } else {
             fprintf(stderr, "ctc: ct.lock row '%s' has an unknown source type '%s'\n",
-                    lrows[i].full, lrows[i].typ);
+                    lrows.at(i)->full, lrows.at(i)->typ);
             return 1;
         }
     }

@@ -1304,3 +1304,18 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `check-seed` 两轮逐字节通过；charstr 仍 6862。
 - 未关闭 D2：余 **41**（4 簇 7 + 零散 34）；验收仍为 `realloc` 直调归零。
 
+## D2 切片㉒·`ct_pkg_lock_roots` 的 lrows → `Vec<LockParsedRow>`（2026-12-26，battle A 第九切片）
+
+- 红证（T-7）：`baseline: 27e2e6655`，`test/gates/d2_pkg2_realloc.sh`：
+  `FAIL d2_pkg2_realloc: pkg realloc=11 (expected <= 10)`。
+- 改动：`ct_pkg_lock_roots` 本地 `struct LockParsedRow *lrows` + `rowcap` 改
+  `Vec<LockParsedRow> lrows`；`pkg_lockparsed_ensure` 改为 `Vec` 指针、只 append
+  零填行；`row = lrows.at(nrow)`、`lrows[i]` 改 `lrows.at(i)`；删除 PkgLock
+  一处 realloc（PkgLock 方法签名变，函数名保留）。
+- 绿：`pkg` realloc 11→10，全树 41→40；`libc-ratchet` OK（`realloc=40`；
+  `PkgLock.type.ct` realloc pin 4→3，pin 合计=40）；`d2_pkg2_realloc.sh` OK；
+  `sh195_metrics_consumers.sh` 51/51；p88 `emitted_after` 195754→196125；
+  `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 276653 行，
+  `check-seed` 两轮逐字节通过；charstr 6862；pkg_layout 仍绿。
+- 未关闭 D2：余 **40**（4 簇 6 + 零散 34）；验收仍为 `realloc` 直调归零。
+
