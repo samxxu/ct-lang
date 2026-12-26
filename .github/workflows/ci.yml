@@ -3,6 +3,13 @@ name: ci
 on:
   push:
     branches: [main]
+    # D-82: planning-line pushes (docs/issues/markdown) are gated locally by
+    # g4/g6 and re-verified by the nightly full run; they do not need the
+    # three-platform build and previously caused most churn cancellations.
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'issues/**'
   pull_request:
   workflow_dispatch:
 
@@ -13,7 +20,11 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # D-82: queue instead of cancel. Frequent main pushes were cancelling in-flight
+  # runs ("higher priority waiting request"), leaving cancelled red Xs on the
+  # Actions page and wiping intermediate evidence. Queued runs cost only runner
+  # minutes (free for public repos) and keep the full red->green history.
+  cancel-in-progress: false
 
 jobs:
   # The one full authority: every hard gate on Linux with GCC, which is also the
