@@ -4,7 +4,7 @@ diag/Diag.h.ct	pure-type	1	0	6	1240
 build/AmalgamWriter.h.ct	mixed	2	9	26	3053	AmalgamBufOps for Amal_buf;AmalgamListOps for Amal_list;AmalgamWriterOps for AmalgamWriter;AmalgamWriterMergeOps for AmalgamWriter;AmalgamWriterSingleOps for AmalgamWriter;TrNamesOps for Tr_names;AmalgamTrimOps for AmalgamTrim;AmalgamTrimVtableOps for AmalgamTrim;AmalgamTrimFileOps for AmalgamTrim
 build/Module.h.ct	mixed	2	10	22	4808	ModuleOps for Module;ModulePathOps for ModulePaths;ModuleScanOps for ModuleScan;ModuleLayoutOps for ModuleLayout;ModuleUnitsOps for ModuleUnits;ModuleCcOps for ModuleCc;ModuleOptionsOps for ModuleOptions;ModuleBuildOps for ModuleBuild;ModuleLoadOps for ModuleLoad;ModuleFinishOps for ModuleFinish
 lir/Lower.h.ct	pure-type	2	0	5	1074	
-pkg/Pkg.h.ct	pure-type	2	0	11	1369	
+pkg/Pkg.h.ct	pure-type	2	0	11	1363	
 pkg/PkgText.h.ct	pure-type	2	0	20	413	
 source/Intern.h.ct	pure-type	2	0	3	292	
 source/Sh.h.ct	pure-type	2	0	3	489	

@@ -223,10 +223,10 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
     char *key;
     int linecap, keycap;
     char *errs;
-    char **seen;
+    Vec<char *> seen;
     const char *positional, *home;
     FILE *f;
-    int ai, json, quiet, nerr, cerr, nseen, cseen, rows, valid, lineno, i, rc, fr;
+    int ai, json, quiet, nerr, cerr, nseen, rows, valid, lineno, i, rc, fr;
 
     line = 0;
     linecap = 0;
@@ -306,11 +306,9 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
         return IndexModelNs::index_io_fail(prog, path, json, "io", msg);
     }
     errs = NULL;
-    seen = NULL;
     nerr = 0;
     cerr = 0;
     nseen = 0;
-    cseen = 0;
     rows = 0;
     valid = 0;
     lineno = 0;
@@ -337,7 +335,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
                           tok[2], tok[0], tok[1]) != 0) goto oom;
         dup = 0;
         for (i = 0; i < nseen; i++) {
-            if (strcmp(seen[i], key) == 0) {
+            if (strcmp(seen.get(i), key) == 0) {
                 dup = 1;
                 break;
             }
@@ -348,22 +346,18 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
             if (IndexModelNs::index_err_add(&errs, &nerr, &cerr, lineno, "duplicate", msg) != 0) goto oom;
             continue;
         }
-        if (nseen >= cseen) {
-            int nc = cseen ? cseen * 2 : 16;
-            char **np = (char **)realloc(seen, (size_t)nc * sizeof(*np));
-            if (np == NULL) goto oom;
-            seen = np;
-            cseen = nc;
+        {
+            char *keydup = PkgTextBufNs::pkgo_text_dup(&g_pkg, key);
+            if (keydup == 0) goto oom;
+            if (seen.push(keydup) == 0) goto oom;
         }
-        seen[nseen] = PkgTextBufNs::pkgo_text_dup(&g_pkg, key);
-        if (seen[nseen] == 0) goto oom;
         nseen++;
         valid++;
     }
     if (fr < 0) {
         fprintf(stderr, "%s: index line is over 65536 bytes\n", prog);
         free(errs);
-        free(seen);
+        if (seen.len() > 0) seen.release();
         return 2;
     }
     if (ferror(f)) {
@@ -381,7 +375,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
             fprintf(stderr, "%s: error reading the package index '%s'\n", prog, path);
         }
         free(errs);
-        free(seen);
+        if (seen.len() > 0) seen.release();
         return 2;
     }
     fclose(f);
@@ -408,14 +402,14 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
         }
     }
     free(errs);
-    free(seen);
+    if (seen.len() > 0) seen.release();
     rc = nerr ? 1 : 0;
     return rc;
 
 oom:
     fclose(f);
     free(errs);
-    free(seen);
+    if (seen.len() > 0) seen.release();
     fprintf(stderr, "%s: out of memory while verifying '%s'\n", prog, path);
     return 2;
 }
