@@ -1147,7 +1147,7 @@ impl EntryShellOps for EntryWriter {
         int i, pp;
         int n;
         struct Arena *ar = self->arena;
-        const struct Unit *uu = &self->program->unit_table.units[unit];
+        struct Unit *uu = &self->program->unit_table.units[unit];
 
         if (!is_header) {
             int mask = self->ee_io_header_mask(unit);
@@ -1166,11 +1166,11 @@ impl EntryShellOps for EntryWriter {
                     return 1;
             }
             for (i = 0; i < uu->ndep; i++) {
-                if (self->program->unit_table.units[uu->depu[i]].is_map) continue;
+                if (self->program->unit_table.units[uu->depu.get(i)].is_map) continue;
                 if (EntryMap::shell_inc(unit, LINC_C_POST, source::ct_scratch_fmt(
                                      "#include \"%s.h\"",
-                                     strcmp(self->program->unit_table.units[uu->depu[i]].base, "String") == 0
-                                         ? "String_" : self->program->unit_table.units[uu->depu[i]].base)) != 0)
+                                     strcmp(self->program->unit_table.units[uu->depu.get(i)].base, "String") == 0
+                                         ? "String_" : self->program->unit_table.units[uu->depu.get(i)].base)) != 0)
                     return 1;
             }
             if (self->ct_shell_add_layer_headers(unit, LINC_C_POST) != 0) return 1;
@@ -1203,11 +1203,11 @@ impl EntryShellOps for EntryWriter {
         }
         if (pp > 0 && EntryMap::shell_inc(unit, LINC_H_POST, "") != 0) return 1;
         for (i = 0; i < uu->ndep; i++) {
-            if (self->program->unit_table.units[uu->depu[i]].is_map) continue;
+            if (self->program->unit_table.units[uu->depu.get(i)].is_map) continue;
             if (EntryMap::shell_inc(unit, LINC_H_POST, source::ct_scratch_fmt(
                                  "#include \"%s.h\"",
-                                 strcmp(self->program->unit_table.units[uu->depu[i]].base, "String") == 0
-                                     ? "String_" : self->program->unit_table.units[uu->depu[i]].base)) != 0)
+                                 strcmp(self->program->unit_table.units[uu->depu.get(i)].base, "String") == 0
+                                     ? "String_" : self->program->unit_table.units[uu->depu.get(i)].base)) != 0)
                 return 1;
         }
         if (uu->ndep > 0 && EntryMap::shell_inc(unit, LINC_H_POST, "") != 0) return 1;
@@ -1719,7 +1719,7 @@ impl EntrySurfaceOps for EntryWriter {
         struct Arena *ar = self->arena;
         int n, npseen = 0, pi;
         const char *pseen[256];
-        const struct Unit *uu = unit >= 0 ? &self->program->unit_table.units[unit] : 0;
+        struct Unit *uu = unit >= 0 ? &self->program->unit_table.units[unit] : 0;
 
         /* node ids are 0-based: 0 is a valid root. A unit without a program still
            gets its include block and prototypes (both are empty by construction). */
@@ -2232,7 +2232,7 @@ impl EntryPlanOps for EntryWriter {
             for (d = 0; d < self->program->unit_table.nunits; d++) {
                 if (reach.get(d) == 0) continue;
                 for (k = 0; k < self->program->unit_table.units[d].ndep; k++) {
-                    int dep = self->program->unit_table.units[d].depu[k];
+                    int dep = self->program->unit_table.units[d].depu.get(k);
                     if (dep >= 0 && dep < self->program->unit_table.nunits
                         && reach.get(dep) == 0) {
                         reach.set(dep, 1);

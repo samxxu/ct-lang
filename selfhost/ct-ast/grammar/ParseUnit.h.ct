@@ -507,7 +507,7 @@ impl PuUnit {
         const char *gns;
         const char *gname;
         size_t gl;
-        dn = prog->unit_table.units[u].depu[i];
+        dn = prog->unit_table.units[u].depu.get(i);
         for (gn = (*g_pe_arena->node(prog->unit_table.units[dn].prog)).a; gn >= 0;
              gn = (*g_pe_arena->node(gn)).next) {
             if ((*g_pe_arena->node(gn)).kind != N_GLOBAL || (*g_pe_arena->node(gn)).d != 1) continue;

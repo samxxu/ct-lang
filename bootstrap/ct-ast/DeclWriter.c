@@ -2854,7 +2854,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_visi
                 continue;
             }
             for (k = 0; k < _self->ctx->host->view.units[d].ndep; k++)             {
-                int dep = _self->ctx->host->view.units[d].depu[k];
+                int dep = ct_Vec_int_get(&_self->ctx->host->view.units[d].depu, k);
                 if ((((dep >= 0) && (dep < (*_self->ctx->host->view.nunits))) && (ct_Vec_int_get(&_self->ctx->host->hoist.reach, dep) == 0)))                 {
                     ct_Vec_int_set(&_self->ctx->host->hoist.reach, dep, 1);
                     changed = 1;

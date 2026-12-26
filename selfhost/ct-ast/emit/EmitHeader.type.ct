@@ -610,7 +610,7 @@ pub int write_model( const char *dest, int prog){
                 fputs("\",\n    \"imports\": [", f);
                 any_imp = 1;
                 for (ip = 0; ip < un->ndep; ip++) {
-                    int d = un->depu[ip];
+                    int d = un->depu.get(ip);
                     if (d < 0 || d >= nu) continue;
                     if (!any_imp) fputc(',', f);
                     any_imp = 0;

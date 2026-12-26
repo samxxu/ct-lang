@@ -905,7 +905,7 @@ int ct_grammar_PuUnit_dep_exports(struct program_Program * prog, int u) {
         const char * gns;
         const char * gname;
         size_t gl;
-        dn = prog->unit_table.units[u].depu[i];
+        dn = ct_Vec_int_get(&prog->unit_table.units[u].depu, i);
         for (gn = (*ct_ast_Arena_node(grammar_g_pe_arena, prog->unit_table.units[dn].prog)).a; gn >= 0; gn = (*ct_ast_Arena_node(grammar_g_pe_arena, gn)).next)         {
             if ((((*ct_ast_Arena_node(grammar_g_pe_arena, gn)).kind != N_GLOBAL) || ((*ct_ast_Arena_node(grammar_g_pe_arena, gn)).d != 1)))             {
                 continue;

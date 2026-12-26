@@ -24,7 +24,7 @@ pub struct Unit {
        header that carries no macros and a pointer-to-array declarator is not
        part of the dialect; `depu` is the parallel index table. */
     char *dep;
-    int  *depu;                 /* the dependency's unit index (cache folding) */
+    Vec<int> depu;              /* the dependency's unit index (cache folding) */
     int  ndep;
     int  depcap;
     int  prog;

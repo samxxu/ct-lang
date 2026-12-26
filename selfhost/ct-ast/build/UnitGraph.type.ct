@@ -51,7 +51,7 @@ pub static int unitgraph_reaches(struct UnitGraph *g, int from, int to)
         for (d = 0; d < g->n; d++) {
             if (!reach[d]) continue;
             for (k = 0; k < g->units[d].ndep; k++) {
-                int dep = g->units[d].depu[k];
+                int dep = g->units[d].depu.get(k);
                 if (dep >= 0 && dep < g->n && !reach[dep]) {
                     reach[dep] = 1;
                     changed = 1;
@@ -112,7 +112,7 @@ int unitgraph_cache_order_rec(struct UnitGraph *g, int u, int *state, int *order
     if (state[u] != 0) return 0;
     state[u] = 1;
     for (k = 0; k < g->units[u].ndep; k++)
-        if (UnitGraph::unitgraph_cache_order(g, g->units[u].depu[k], state, order, n) != 0)
+        if (UnitGraph::unitgraph_cache_order(g, g->units[u].depu.get(k), state, order, n) != 0)
             return -1;
     state[u] = 2;
     order[*n] = u;

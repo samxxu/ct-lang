@@ -1663,7 +1663,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
     int pp;
     int n;
     struct ast_Arena * ar = _self->arena;
-    const struct program_Unit * uu = (&_self->program->unit_table.units[unit]);
+    struct program_Unit * uu = (&_self->program->unit_table.units[unit]);
     if ((!is_header))     {
         int mask = _self->__emit_entrylayerops_vptr->ee_io_header_mask(_self, unit);
         if (((mask & 1) && (ct_emit_EntryMap_shell_inc(unit, LINC_C_IO, "#include <stdio.h>") != 0)))         {
@@ -1681,10 +1681,10 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
             }
         }
         for (i = 0; i < uu->ndep; i++)         {
-            if (_self->program->unit_table.units[uu->depu[i]].is_map)             {
+            if (_self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].is_map)             {
                 continue;
             }
-            if (ct_emit_EntryMap_shell_inc(unit, LINC_C_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(_self->program->unit_table.units[uu->depu[i]].base, "String") == 0) ? "String_" : _self->program->unit_table.units[uu->depu[i]].base))) != 0)             {
+            if (ct_emit_EntryMap_shell_inc(unit, LINC_C_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(_self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].base, "String") == 0) ? "String_" : _self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].base))) != 0)             {
                 return 1;
             }
         }
@@ -1732,10 +1732,10 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
         return 1;
     }
     for (i = 0; i < uu->ndep; i++)     {
-        if (_self->program->unit_table.units[uu->depu[i]].is_map)         {
+        if (_self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].is_map)         {
             continue;
         }
-        if (ct_emit_EntryMap_shell_inc(unit, LINC_H_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(_self->program->unit_table.units[uu->depu[i]].base, "String") == 0) ? "String_" : _self->program->unit_table.units[uu->depu[i]].base))) != 0)         {
+        if (ct_emit_EntryMap_shell_inc(unit, LINC_H_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(_self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].base, "String") == 0) ? "String_" : _self->program->unit_table.units[ct_Vec_int_get(&uu->depu, i)].base))) != 0)         {
             return 1;
         }
     }
@@ -2365,7 +2365,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(vo
     int npseen = 0;
     int pi;
     const char * pseen[256];
-    const struct program_Unit * uu = ((unit >= 0) ? (&_self->program->unit_table.units[unit]) : 0);
+    struct program_Unit * uu = ((unit >= 0) ? (&_self->program->unit_table.units[unit]) : 0);
     for (n = ((prog >= 0) ? (*ct_ast_Arena_node(ar, prog)).a : (-1)); n >= 0; n = (*ct_ast_Arena_node(ar, n)).next)     {
         int k = (*ct_ast_Arena_node(ar, n)).kind;
         if (k == N_PP)         {
@@ -2926,7 +2926,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                 continue;
             }
             for (k = 0; k < _self->program->unit_table.units[d].ndep; k++)             {
-                int dep = _self->program->unit_table.units[d].depu[k];
+                int dep = ct_Vec_int_get(&_self->program->unit_table.units[d].depu, k);
                 if ((((dep >= 0) && (dep < _self->program->unit_table.nunits)) && (ct_Vec_int_get(&reach, dep) == 0)))                 {
                     ct_Vec_int_set(&reach, dep, 1);
                     changed = 1;

@@ -570,7 +570,7 @@ struct program_Unit {
     const char * ns;
     const char * nsprefix;
     char * dep;
-    int * depu;
+    struct Vec_int depu;
     int ndep;
     int depcap;
     int prog;

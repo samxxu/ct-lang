@@ -719,12 +719,12 @@ impl ModuleOps for Module {
                once, so the generated `#include` is emitted once. */
             dup = 0;
             for (k = 0; k < self->program.unit_table.units[u].ndep; k++)
-                if (self->program.unit_table.units[u].depu[k] == d) dup = 1;
+                if (self->program.unit_table.units[u].depu.get(k) == d) dup = 1;
             if (dup) continue;
             if (g_mslices.units->ensure_unit_dep_capacity( u, self->program.unit_table.units[u].ndep + 1) != 0)
                 return -1;
             source::TextNs::copy_into(self->program.unit_table.units[u].dep + (size_t)self->program.unit_table.units[u].ndep * MAX_TEXT, MAX_TEXT, self->program.unit_table.units[d].base);
-            self->program.unit_table.units[u].depu[self->program.unit_table.units[u].ndep] = d;
+            self->program.unit_table.units[u].depu.set(self->program.unit_table.units[u].ndep, d);
             self->program.unit_table.units[u].ndep++;
         }
         /* The dependency loads above left the cursor at their own EOF. SH-200:
@@ -2513,7 +2513,7 @@ impl ModuleLayoutOps for ModuleLayout {
         for (k = 0; k < (size_t)mm->program.unit_table.units[u].ndep; k++) {
             w = source::TextNs::copy_into(ih + n, (int)(ihcap - n), source::ct_scratch_fmt("%s%s;",
                          mm->program.unit_table.units[u].dep + k * MAX_TEXT,
-                         mm->program.unit_table.units[mm->program.unit_table.units[u].depu[k]].is_map ? ".m" : ".h"));
+                         mm->program.unit_table.units[mm->program.unit_table.units[u].depu.get(k)].is_map ? ".m" : ".h"));
             if (w < 0 || (size_t)w >= ihcap - n) { free(ih); return -1; }
             n += (size_t)w;
         }
@@ -2537,7 +2537,7 @@ impl ModuleLayoutOps for ModuleLayout {
         dep = 0;
         for (k = 0; k < (size_t)mm->program.unit_table.units[u].ndep; k++)
             dep = dep * (unsigned long)1099511628211
-                + mm->program.unit_table.units[mm->program.unit_table.units[u].depu[k]].digest;
+                + mm->program.unit_table.units[mm->program.unit_table.units[u].depu.get(k)].digest;
         key = (char *)0;
         kcap = 0;
         rc = mm->cache->key(mm->program.unit_table.units[u].path, ih, dep, mm->opts.line_force,
@@ -2772,7 +2772,6 @@ impl ModuleUnitsOps for ModuleUnits {
         (void)m;
         int cap;
         char *deps;
-        int *ids;
         (void)m;
         if (need <= m->program.unit_table.units[u].depcap) return 0;
         cap = m->program.unit_table.units[u].depcap > 0 ? m->program.unit_table.units[u].depcap : MAX_IMPORTS;
@@ -2783,12 +2782,7 @@ impl ModuleUnitsOps for ModuleUnits {
         if (!deps) return m->fail("out of memory");
         memset(deps + (size_t)m->program.unit_table.units[u].depcap * MAX_TEXT, 0,
                (size_t)(cap - m->program.unit_table.units[u].depcap) * MAX_TEXT);
-        ids = (int *)realloc(m->program.unit_table.units[u].depu, (size_t)cap * sizeof(*ids));
-        if (!ids) return m->fail("out of memory");
-        memset(ids + m->program.unit_table.units[u].depcap, 0,
-               (size_t)(cap - m->program.unit_table.units[u].depcap) * sizeof(*ids));
         m->program.unit_table.units[u].dep = deps;
-        m->program.unit_table.units[u].depu = ids;
         m->program.unit_table.units[u].depcap = cap;
         return 0;
     }
@@ -4505,7 +4499,7 @@ impl ModuleLoadOps for ModuleLoad {
                 r->dirty[r->u] = 0;
             free(key);
             for (k = 0; k < mm->program.unit_table.units[r->u].ndep; k++)
-                if (r->dirty[mm->program.unit_table.units[r->u].depu[k]]) r->dirty[r->u] = 1;
+                if (r->dirty[mm->program.unit_table.units[r->u].depu.get(k)]) r->dirty[r->u] = 1;
             /* Phase 29: the built-in layer's `.h` carries one definition per
                instance the whole build asks for, so its content depends on the
                consumers, not only on its own source. Its key cannot see that

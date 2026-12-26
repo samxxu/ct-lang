@@ -8512,7 +8512,7 @@ impl EmitRecipeOps for EmitRecipe {
             for (d = 0; d < (*e->view.nunits); d++) {
                 if (e->hoist.reach.get(d) == 0) continue;
                 for (k = 0; k < e->view.units[d].ndep; k++) {
-                    int dep = e->view.units[d].depu[k];
+                    int dep = e->view.units[d].depu.get(k);
                     if (dep >= 0 && dep < *e->view.nunits && e->hoist.reach.get(dep) == 0) {
                         e->hoist.reach.set(dep, 1);
                         changed = 1;

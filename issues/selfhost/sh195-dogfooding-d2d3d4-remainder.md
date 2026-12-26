@@ -30,7 +30,7 @@
 
 - D2 射程改为**元素数组**（`Vec<T>` 语义等价的增长点）；字节缓冲增长归 D3/Str 线；Arena 池本体按 [D-104](../../docs/decisions/D-104.md) 永久射程外；TIR/LIR/Symbols stride 池行挂 M2–M5。裁定全文见 [task-dispatch D-83](../../docs/planning/task-dispatch-2026-12-13.md) 与 [dogfooding §2 D2 行](../../docs/planning/dogfooding.md)。
 - A 档 14 处（D-83 列举）：StmtSwitch:133、Diag:165、Module:2759/2780/2806、PkgStore:371、Pkg:353/614、PkgMeta:249、SymbolsTypeText:350/390、ExprCallCheck:323、Parser:969/4329 → DEV 逐文件红→绿。
-- 进度：A 已清 10（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳、ExprCallCheck 切片㊴、Module incdirs 切片㊵）→ **A 余 4**；全树 `realloc` 22。
+- 进度：A 已清 11（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳、ExprCallCheck 切片㊴、Module incdirs 切片㊵、Module depu 切片㊶）→ **A 余 3**；全树 `realloc` 21。
 - B/C 挂账与 tagged-exception 注释、SH-230 度量同步待落；D-83 列举的 B/C 名单与实测 32 的核账差 1（`Module.h.ct:2802`、`PkgIndex.type.ct:44` 未在名单中），待 REQ/REV 核定后按标签清点。
 
 ## 处置（DEV，2026-12-22）
@@ -1619,9 +1619,25 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   产生 7 条生成 C 警告并阻碍 p88 编译新编译器，已修正）；删除
   `MAX_INCDIRS` 的 Limits 权威与 Module 镜像（limits_sync 40 caps / 95 mirrors）。
 - 绿：`build` realloc 7→6，全树 22；`libc-ratchet` OK（`realloc=22`；
-  `Module.h.ct` realloc pin 4→3，pin 合计=22）；`d2_build2_realloc.sh` OK；
+  `Module.h.ct` realloc pin 当时未收紧（仍 4；切片㊶补降到 2，pin 合计=21））；`d2_build2_realloc.sh` OK；
   `sh195_metrics_consumers.sh` 69/69；p88 `emitted_after` 199395→199370；
   `lang73-census` 重 pin；seed 重签 128 `.c` + 130 `.h` / 281288 行，
   `check-seed` 两轮逐字节通过；charstr 6836；type_cap 84 pinned。
 - D-83 A 档进度：A 已清 10，A 余 4；D2 未关闭。
+
+## D2 切片㊶·`Unit.depu` → `Vec<int>`（D-83 A 档，2026-12-26）
+
+- 红证（T-7）：`baseline: c9a1706c3`，`test/gates/d2_build3_realloc.sh`：
+  `FAIL d2_build3_realloc: build realloc=6 (expected <= 5)`。
+- 改动：`Unit.depu` 的 raw `int *` 改 `Vec<int>`，`depcap` 保留给仍为文本块的
+  `dep`；`ensure_unit_dep_capacity` 只增长 `dep`，不再 realloc `depu`；新增 dep 用
+  `depu.set(ndep, d)`；各消费者改 `depu.get(...)`。`EntryWriter` 的
+  `const struct Unit *uu` 改非 const（否则对 Vec 字段调用 `get` 触发
+  E-IR-103）；消费者按 `.get` 取值。
+- 绿：`build` realloc 6→5，全树 21；`libc-ratchet` OK（`realloc=21`，
+  `Module.h.ct` realloc pin 4→2（补收切片㊵漏收的 4→3，再含本切片 3→2），
+  pin 合计=21）；`d2_build3_realloc.sh` OK；`sh195_metrics_consumers.sh` 70/70；
+  p88 `emitted_after` 199370→199363；`lang73-census` 重 pin；seed 重签 128 `.c` +
+  130 `.h` / 281281 行，`check-seed` 两轮逐字节通过；charstr 6836；type_cap 84 pinned。
+- D-83 A 档进度：A 已清 11，A 余 3；D2 未关闭。
 

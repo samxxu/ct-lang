@@ -583,7 +583,7 @@ static int ct_build_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_unitgraph_cache_or
     }
     state[u] = 1;
     for (k = 0; k < g->units[u].ndep; k++)     {
-        if (ct_build_UnitGraph_unitgraph_cache_order(g, g->units[u].depu[k], state, order, n) != 0)         {
+        if (ct_build_UnitGraph_unitgraph_cache_order(g, ct_Vec_int_get(&g->units[u].depu, k), state, order, n) != 0)         {
             return (-1);
         }
     }
@@ -632,7 +632,7 @@ int ct_build_UnitGraph_unitgraph_reaches(struct build_UnitGraph * g, int from, i
                 continue;
             }
             for (k = 0; k < g->units[d].ndep; k++)             {
-                int dep = g->units[d].depu[k];
+                int dep = ct_Vec_int_get(&g->units[d].depu, k);
                 if ((((dep >= 0) && (dep < g->n)) && (!reach[dep])))                 {
                     reach[dep] = 1;
                     changed = 1;

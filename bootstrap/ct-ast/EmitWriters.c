@@ -9387,7 +9387,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_em
                 continue;
             }
             for (k = 0; k < e->view.units[d].ndep; k++)             {
-                int dep = e->view.units[d].depu[k];
+                int dep = ct_Vec_int_get(&e->view.units[d].depu, k);
                 if ((((dep >= 0) && (dep < (*e->view.nunits))) && (ct_Vec_int_get(&e->hoist.reach, dep) == 0)))                 {
                     ct_Vec_int_set(&e->hoist.reach, dep, 1);
                     changed = 1;

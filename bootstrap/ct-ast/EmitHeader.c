@@ -1371,7 +1371,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
             fputs("\",\n    \"imports\": [", f);
             any_imp = 1;
             for (ip = 0; ip < un->ndep; ip++)             {
-                int d = un->depu[ip];
+                int d = ct_Vec_int_get(&un->depu, ip);
                 if (((d < 0) || (d >= nu)))                 {
                     continue;
                 }

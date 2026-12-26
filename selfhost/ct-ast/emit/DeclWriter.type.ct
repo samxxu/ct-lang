@@ -2041,7 +2041,7 @@ impl DeclInstOps for DeclWriter {
             for (d = 0; d < (*self->ctx->host->view.nunits); d++) {
                 if (self->ctx->host->hoist.reach.get(d) == 0) continue;
                 for (k = 0; k < self->ctx->host->view.units[d].ndep; k++) {
-                    int dep = self->ctx->host->view.units[d].depu[k];
+                    int dep = self->ctx->host->view.units[d].depu.get(k);
                     if (dep >= 0 && dep < *self->ctx->host->view.nunits
                         && self->ctx->host->hoist.reach.get(dep) == 0) {
                         self->ctx->host->hoist.reach.set(dep, 1);
