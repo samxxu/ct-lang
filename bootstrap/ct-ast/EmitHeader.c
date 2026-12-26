@@ -382,6 +382,7 @@ struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
+struct Vec_lex__TokView;
 struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWritersNs;

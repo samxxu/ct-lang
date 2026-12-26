@@ -948,8 +948,8 @@ impl ParseDeclAheadOps for ParseDecl {
 impl ParseDeclOps for ParseDecl {
     int skip_import(void)
     {
-        TokView *seg = 0;
-        int nseg = 0, segcap = 0;
+        Vec<TokView> seg;
+        int nseg = 0;
         char *rel = 0, *full = 0;
         int relcap = 0, fullcap = 0;
         const char *alias, *last;
@@ -961,18 +961,13 @@ impl ParseDeclOps for ParseDecl {
         self->p->wire.sup->ps_lex_next();                       /* consume `import` */
         for (;;) {
             if (self->p->wire.stream.peek() != T_ID) { rc = self->p->wire.sup->ps_fail( "expected an import path"); goto done; }
-            if (nseg >= segcap) {
-                int ncap = segcap > 0 ? segcap * 2 : 16;
-                TokView *grown;
-                if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
-                if (nseg >= ncap) { rc = self->p->wire.sup->ps_fail( "import path is too long"); goto done; }
-                grown = (TokView *)realloc(seg, (size_t)ncap * sizeof(*grown));
-                if (!grown) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
-                seg = grown;
-                segcap = ncap;
+            if (nseg >= TEXT_LIMIT) { rc = self->p->wire.sup->ps_fail( "import path is too long"); goto done; }
+            {
+                TokView tv;
+                tv.ptr = self->p->wire.stream.text_ptr();
+                tv.len = self->p->wire.stream.text_len();
+                if (seg.push(tv) == 0) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
             }
-            seg[nseg].ptr = self->p->wire.stream.text_ptr();
-            seg[nseg].len = self->p->wire.stream.text_len();
             nseg++;
             self->p->wire.sup->ps_lex_next();
             if (self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("::")) {
@@ -981,7 +976,7 @@ impl ParseDeclOps for ParseDecl {
             }
             break;
         }
-        last = source::InternNs::intern_len(seg[nseg - 1].ptr, seg[nseg - 1].len);
+        last = source::InternNs::intern_len(seg.at(nseg - 1)->ptr, seg.at(nseg - 1)->len);
         if (!last) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
         alias = last;
         if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("as")) {
@@ -1004,7 +999,7 @@ impl ParseDeclOps for ParseDecl {
            neither the segment count nor a segment's length is capped by the
            old 16 x 160 rows. */
         for (i = 0; i < nseg; i++) {
-            const char *si = source::InternNs::intern_len(seg[i].ptr, seg[i].len);
+            const char *si = source::InternNs::intern_len(seg.at(i)->ptr, seg.at(i)->len);
             if (!si) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
             if (source::TextNs::cat(&rel, &relcap, i > 0 ? "/" : "") != 0
                 || source::TextNs::cat(&rel, &relcap, si) != 0) {
@@ -1035,7 +1030,7 @@ impl ParseDeclOps for ParseDecl {
            v1-PH-6 S2 (D-059): the row also records the target's source full
            name and kind, so `out.puts(...)` can expand to its static trait. */
         if (self->p->state.scan_only) goto done;
-        if (!has_as && !(seg[nseg - 1].ptr[0] >= 'A' && seg[nseg - 1].ptr[0] <= 'Z'))
+        if (!has_as && !(seg.at(nseg - 1)->ptr[0] >= 'A' && seg.at(nseg - 1)->ptr[0] <= 'Z'))
             goto done;
         {
             char *cnp = 0, *tgt = 0;
@@ -1051,7 +1046,7 @@ impl ParseDeclOps for ParseDecl {
                `app_Point`): join everything before the unit's file segment,
                then the symbol. */
             for (k = 0; k < nseg - 2; k++) {
-                const char *sk = source::InternNs::intern_len(seg[k].ptr, seg[k].len);
+                const char *sk = source::InternNs::intern_len(seg.at(k)->ptr, seg.at(k)->len);
                 if (!sk) { free(cnp); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
                 if (k > 0 && source::TextNs::cat(&cnp, &pcap, "_") != 0) {
                     free(cnp); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
@@ -1101,7 +1096,7 @@ impl ParseDeclOps for ParseDecl {
             /* Target source full name: the symbol's namespace (the unit's
                directory segments) plus the last segment. */
             for (k = 0; k < base; k++) {
-                const char *sk = source::InternNs::intern_len(seg[k].ptr, seg[k].len);
+                const char *sk = source::InternNs::intern_len(seg.at(k)->ptr, seg.at(k)->len);
                 if (!sk || (k > 0 && source::TextNs::cat(&tgt, &tcap, "::") != 0)
                     || source::TextNs::cat(&tgt, &tcap, sk) != 0) {
                     free(tgt);
@@ -1127,7 +1122,7 @@ impl ParseDeclOps for ParseDecl {
             free(tgt);
         }
     done:
-        free(seg);
+        if (seg.len() > 0) seg.release();
         free(rel);
         free(full);
         return rc;

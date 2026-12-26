@@ -314,6 +314,7 @@ struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
+struct Vec_lex__TokView;
 struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWritersNs;
@@ -604,6 +605,21 @@ struct lex_LexView {
     const char * suffix_ptr;
     int suffix_len;
 };
+struct Vec_lex__TokView {
+    struct Buf * h;
+};
+
+struct Vec_lex__TokView ct_Vec_lex__TokView_from(struct lex_TokView * items, int n);
+int ct_Vec_lex__TokView_len(void *self);
+struct lex_TokView ct_Vec_lex__TokView_get(void *self, int i);
+int ct_Vec_lex__TokView_has(void *self, int i);
+struct lex_TokView * ct_Vec_lex__TokView_at(void *self, int i);
+void ct_Vec_lex__TokView_set(void *self, int i, struct lex_TokView v);
+int ct_Vec_lex__TokView_push(void *self, struct lex_TokView v);
+struct lex_TokView ct_Vec_lex__TokView_pop(void *self);
+void ct_Vec_lex__TokView_clear(void *self);
+struct Vec_lex__TokView ct_Vec_lex__TokView_retain(void *self);
+int ct_Vec_lex__TokView_release(void *self);
 int ct_lex_Lexer_view_ok(struct lex_Lexer *);
 void ct_lex_Lexer_suffix(struct lex_Lexer *, int start, int len);
 void ct_lex_Lexer_tok_view(struct lex_Lexer *, int start, int len);

@@ -333,6 +333,7 @@ struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
+struct Vec_lex__TokView;
 struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWritersNs;
@@ -1411,8 +1412,8 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp372 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp372->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp372->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp373 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp373->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp373->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;

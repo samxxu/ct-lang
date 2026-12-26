@@ -328,6 +328,7 @@ struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
+struct Vec_lex__TokView;
 struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWritersNs;
@@ -618,19 +619,19 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_is_builti
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    struct symbols_AdtTable * _ct_tmp355 = ct_symbols_Symbols_adt(sym);
-    inst = _ct_tmp355->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp355->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp356 = ct_symbols_Symbols_adt(sym);
+    inst = _ct_tmp356->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp356->regs->inst, b);
     if (inst < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp356 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp356->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp356->regs->inst, (&tn));
+    struct symbols_AdtTable * _ct_tmp357 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp357->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp357->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp357 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp357->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp357->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp358 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp358->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp358->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
@@ -856,10 +857,10 @@ int ct_semantics_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_P
     int i;
     int k;
     int nadt;
-    struct symbols_AdtTable * _ct_tmp358 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp358->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp358->regs->inst, (&n));
     struct symbols_AdtTable * _ct_tmp359 = ct_symbols_Symbols_adt(sym);
-    struct symbols_Adt * adts = _ct_tmp359->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp359->regs->adt, (&nadt));
+    struct symbols_StructInst * ins = _ct_tmp359->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp359->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp360 = ct_symbols_Symbols_adt(sym);
+    struct symbols_Adt * adts = _ct_tmp360->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp360->regs->adt, (&nadt));
     for (i = 0; (ins && (i < n)); i++)     {
         int si;
         for (k = 0; k < ins[i].nargs; k++)         {
@@ -916,8 +917,8 @@ int ct_semantics_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_P
 int ct_semantics_BuildChecksAbiNs_build_checks_inst_count(void * symp) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp360 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp360->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp360->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp361 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp361->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp361->regs->inst, (&n));
     if ((!ins))     {
         return 0;
     }
@@ -928,8 +929,8 @@ int ct_semantics_BuildChecksAbiNs_build_checks_inst_count(void * symp) {
 int ct_semantics_BuildChecksAbiNs_build_checks_layout_owner(void * symp, int ii) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp361 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp361->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp361->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp362 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp362->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp362->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return (-1);
     }
@@ -940,8 +941,8 @@ int ct_semantics_BuildChecksAbiNs_build_checks_layout_owner(void * symp, int ii)
 void ct_semantics_BuildChecksNs_build_checks_layout_owner_set(void * symp, int ii, int owner) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp362 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp362->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp362->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp363 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp363->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp363->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return;
     }
@@ -980,10 +981,10 @@ int ct_semantics_BuildChecksNs_build_checks_inst_header_form(struct program_Prog
     int si;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp363 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp363->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp363->regs->inst, (&n));
     struct symbols_AdtTable * _ct_tmp364 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp364->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp364->regs->tmpl, (&tn));
+    ins = _ct_tmp364->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp364->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp365 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp365->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp365->regs->tmpl, (&tn));
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 2;
     }
@@ -1684,8 +1685,8 @@ int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program *
 void ct_semantics_BuildChecksNs_build_checks_arena_reset(void * arenap) {
     if (arenap)     {
         ct_ast_Arena_truncate((struct ast_Arena *)(arenap), 0);
-        struct ast_CallTemps * _ct_tmp365 = ct_grammar_ct_parser_calltemps();
-        ct_ast_CallTemps_reset(_ct_tmp365);
+        struct ast_CallTemps * _ct_tmp366 = ct_grammar_ct_parser_calltemps();
+        ct_ast_CallTemps_reset(_ct_tmp366);
     }
 }
 

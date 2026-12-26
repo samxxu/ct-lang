@@ -317,6 +317,7 @@ struct grammar_ParseDecl;
 struct grammar_ParserWire;
 struct grammar_ParserScratch;
 struct grammar_ParseSlices;
+struct Vec_lex__TokView;
 struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 struct emit_EmitWritersNs;
@@ -597,6 +598,236 @@ struct lex_Lexer {
     struct Vec_char cbuf;
     const struct lex_LexOps_vtbl *__lex_lexops_vptr;
 };
+static void Vec_lex__TokView__elem_retain(struct lex_TokView *e);
+static void Vec_lex__TokView__elem_release(struct lex_TokView *e);
+struct Vec_lex__TokView ct_Vec_lex__TokView_from(struct lex_TokView * items, int n) {
+    struct Vec_lex__TokView v;
+    void * raw;
+    struct lex_TokView * nd;
+    size_t bytes;
+    int i;
+    v.h = (struct Buf *)(malloc(sizeof(struct Buf)));
+    if (v.h == 0)     {
+        abort();
+    }
+    v.h->refs = 1;
+    v.h->len = 0;
+    v.h->cap = 0;
+    v.h->data = 0;
+    if (((items == 0) || (n <= 0)))     {
+        return v;
+    }
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
+    if (raw == 0)     {
+        abort();
+    }
+    nd = raw;
+    v.h->data = nd;
+    memcpy(v.h->data, items, bytes);
+    for (i = 0; i < n; i++)     {
+        Vec_lex__TokView__elem_retain((&nd[i]));
+    }
+    v.h->len = n;
+    v.h->cap = n;
+    return v;
+}
+
+int ct_Vec_lex__TokView_len(void *self) {
+    struct Vec_lex__TokView *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return _self->h->len;
+}
+
+struct lex_TokView ct_Vec_lex__TokView_get(void *self, int i) {
+    struct Vec_lex__TokView *_self = self;
+    struct lex_TokView z;
+    struct lex_TokView * d;
+    memset((&z), 0, sizeof(z));
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return z;
+    }
+    d = _self->h->data;
+    return d[i];
+}
+
+int ct_Vec_lex__TokView_has(void *self, int i) {
+    struct Vec_lex__TokView *_self = self;
+    if (_self->h == 0)     {
+        return 0;
+    }
+    return ((i >= 0) && (i < _self->h->len));
+}
+
+struct lex_TokView * ct_Vec_lex__TokView_at(void *self, int i) {
+    struct Vec_lex__TokView *_self = self;
+    struct lex_TokView * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
+
+void ct_Vec_lex__TokView_set(void *self, int i, struct lex_TokView v) {
+    struct Vec_lex__TokView *_self = self;
+    struct lex_TokView * d;
+    void * raw;
+    int nc;
+    if (i < 0)     {
+        abort();
+    }
+    if (i > 1073741823)     {
+        abort();
+    }
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap)     {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i)         {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len)     {
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
+        _self->h->len = (i + 1);
+    }
+    Vec_lex__TokView__elem_retain((&v));
+    Vec_lex__TokView__elem_release((&d[i]));
+    d[i] = v;
+}
+
+int ct_Vec_lex__TokView_push(void *self, struct lex_TokView v) {
+    struct Vec_lex__TokView *_self = self;
+    struct lex_TokView * d;
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (_self->h->len == _self->h->cap)     {
+        int nc;
+        void * raw;
+        if (_self->h->cap > 1073741823)         {
+            return 0;
+        }
+        nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    Vec_lex__TokView__elem_retain((&v));
+    d[_self->h->len] = v;
+    _self->h->len = (_self->h->len + 1);
+    return 1;
+}
+
+struct lex_TokView ct_Vec_lex__TokView_pop(void *self) {
+    struct Vec_lex__TokView *_self = self;
+    struct lex_TokView z;
+    struct lex_TokView * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_lex__TokView__elem_retain((&z));
+    Vec_lex__TokView__elem_release((&d[_self->h->len]));
+    return z;
+}
+
+void ct_Vec_lex__TokView_clear(void *self) {
+    struct Vec_lex__TokView *_self = self;
+    int i;
+    struct lex_TokView * d;
+    if (_self->h == 0)     {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++)     {
+        Vec_lex__TokView__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
+}
+
+struct Vec_lex__TokView ct_Vec_lex__TokView_retain(void *self) {
+    struct Vec_lex__TokView *_self = self;
+    struct Vec_lex__TokView r;
+    r.h = _self->h;
+    if (r.h != 0)     {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
+
+int ct_Vec_lex__TokView_release(void *self) {
+    struct Vec_lex__TokView *_self = self;
+    int left;
+    int i;
+    struct lex_TokView * d;
+    if (_self->h == 0)     {
+        fprintf(stderr, "Vec: release on a released handle\n");
+        abort();
+    }
+    _self->h->refs = (_self->h->refs - 1);
+    left = _self->h->refs;
+    if (left <= 0)     {
+        d = _self->h->data;
+        for (i = 0; i < _self->h->len; i++)         {
+            Vec_lex__TokView__elem_release((&d[i]));
+        }
+        free(_self->h->data);
+        free(_self->h);
+    }
+    _self->h = 0;
+    return ((left < 0) ? 0 : left);
+}
+
+static __attribute__((unused)) void __attribute__((unused)) Vec_lex__TokView__elem_retain(struct lex_TokView *e) {
+    (void)e;
+}
+
+static __attribute__((unused)) void __attribute__((unused)) Vec_lex__TokView__elem_release(struct lex_TokView *e) {
+    (void)e;
+}
+
 int ct_lex_Lexer_view_ok(struct lex_Lexer *);
 void ct_lex_Lexer_suffix(struct lex_Lexer *, int start, int len);
 void ct_lex_Lexer_tok_view(struct lex_Lexer *, int start, int len);
