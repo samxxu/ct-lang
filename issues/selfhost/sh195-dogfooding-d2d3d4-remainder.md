@@ -31,7 +31,22 @@
 - D2 射程改为**元素数组**（`Vec<T>` 语义等价的增长点）；字节缓冲增长归 D3/Str 线；Arena 池本体按 [D-104](../../docs/decisions/D-104.md) 永久射程外；TIR/LIR/Symbols stride 池行挂 M2–M5。裁定全文见 [task-dispatch D-83](../../docs/planning/task-dispatch-2026-12-13.md) 与 [dogfooding §2 D2 行](../../docs/planning/dogfooding.md)。
 - A 档 14 处（D-83 列举）：StmtSwitch:133、Diag:165、Module:2759/2780/2806、PkgStore:371、Pkg:353/614、PkgMeta:249、SymbolsTypeText:350/390、ExprCallCheck:323、Parser:969/4329 → DEV 逐文件红→绿。
 - 进度：A 已清 14（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳、ExprCallCheck 切片㊴、Module incdirs 切片㊵、Module depu 切片㊶、SymbolsTypeText text rows 切片㊷、SymbolsTypeText rows_pool 切片㊸、Module units 表切片㊹）→ **A 余 0**；全树 `realloc` 18。
-- B/C 挂账与 tagged-exception 注释、SH-230 度量同步待落；D-83 列举的 B/C 名单与实测 32 的核账差 1（`Module.h.ct:2802`、`PkgIndex.type.ct:44` 未在名单中），待 REQ/REV 核定后按标签清点。
+- **B/C 挂账已核定（2026-12-27 [D-84](../../docs/planning/task-dispatch-2026-12-13.md)）**：A 档 14 处全清（切片㊹，`29c342818`）；实测余 **18 处** = D-83 名单 B7 + C10 + **D-83 漏列 2 处**（`Module.h.ct:2792`〔原 :2802，行号随 A 档切片偏移〕、`PkgIndex.type.ct:44`——均为定宽文本列）；tagged-exception（`ct-d2` 站点标签）+ hybrid libc-ratchet 已随切片㊺ 落地（分支 `issue/sh195-d2-tagging`）。
+
+### D2 挂账台账附表（2026-12-27 D-84 核定，USER 批）
+
+| 组 | 处数 | 位点（2026-12-27 实测锚点） | 解除路径 |
+| --- | ---: | --- | --- |
+| ① 永久豁免 | 1 | `ast/Arena.type.ct:217` | [D-104](../../docs/decisions/D-104.md) (a) 冻结，tag 永久 |
+| ② 池行随行 | 3 | `lir/LModule.type.ct:493` · `tir/TModule.type.ct:559` · `tir/TBuilder.type.ct:506`（`*slot, ncap*row`） | M2–M5 内嵌载荷 ADT 随行消失 |
+| ③ 行池机制 | 2 | `symbols/Symbols.type.ct:95` · `build/AmalgamWriter.h.ct:88`（`next * size` 泛型 stride 行池） | 行池机制定型战役统一处理（M 线 / S8 sym 重构） |
+| ④ 定宽文本列 | 2 | `pkg/PkgIndex.type.ct:44`（`INDEX_ERR_STRIDE`） · `build/Module.h.ct:2792`（`cap * MAX_TEXT`） | **惯用法豁免**（D-84：定宽列是 C 域正当形态，`Vec<char>` 语义不等价） |
+| ⑤ 字节缓冲 | 9 | `pkg/PkgText.h.ct:169` · `pkg/PkgInstall.type.ct:1934` · `build/ModuleBoundary.type.ct:493` · `build/Cache.type.ct:127` · `lir/LowerExpr.type.ct:214` · `semantics/TypeInitRewrite.type.ct:377` · `source/Sh.h.ct:72/444/478` | D3/Str 线承接（Str builder 战役，SH-194 libc 棘轮姊妹项） |
+| ⑥ 位标志 | 1 | `grammar/ParseSupport.h.ct:1810`（`flags.raw`） | **惯用法豁免**（D-84；改 bitset 属新战役，不立项） |
+| **合计** | **18** | | **豁免 4（①④⑥）/ 随行 14（②③⑤）** |
+
+> 行号锚点为 A 档全清后实测；②③ 随 M2–M5 / 行池战役推进会偏移，**以 `ct-d2` 站点标签为准**（标签在位点，门禁可查）。
+> SH-230 同步：realloc 度量口径 = **元素数组 0 + 挂账 18（豁免 4 / 随行 14）**，只降不升棘轮以 `ct-d2` 标签计数为准。
 
 ## 处置（DEV，2026-12-22）
 
