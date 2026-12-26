@@ -37,7 +37,7 @@
 | 片 | 内容 | 基线点 | 风险 |
 | --- | --- | --- | --- |
 | D1 方法化 | 329 个 `struct X *self` 自由函数按域迁成 `Core` trait 方法；调用点去掉显式 `self` 实参 | 329 | 中；跨 trait 调用与 vtable 可见性，沿用 SH-94 形状 |
-| D2 容器化 | 手写 `realloc` / 并行数组改 `Vec<T>` / 结构体数组；先做符号表与包表 | 82 | 中；布局与 seed 变化 |
+| D2 容器化 | 手写 `realloc` / 并行数组改 `Vec<T>` / 结构体数组；先做符号表与包表。**射程（2026-12-26 D-83 裁定）= 元素数组**（`Vec<T>` 语义等价的增长点）；字节缓冲增长（C 串/位标志缓冲，如 `Sh.h.ct`、`ParseSupport.h.ct`）归 D3/Str 线不属本域；arena 池本体（`Arena.type.ct:217`）按 [D-104](../decisions/D-104.md) (a) 永久射程外；TIR/LIR/Symbols stride 池行挂 M2–M5 随行 | 82 | 中；布局与 seed 变化 |
 | D3 命名构建 | `snprintf` 拼名字/类型串的域改 `String`/`ct_text_*`；优先 `Symbols`、`Pkg`、`Emitter` 的名字构造 | 1,377（选域） | 中；注意 NUL 与借用生命周期 |
 | D4 判别式 | 已 ADT 化的域用 `match` 替代 `else if` 链；节点池 `kind` 不改 ADT（[D-104](../decisions/D-104.md) (a)：AST Node 扁平冻结；TIR/LIR 见 (b) 授权内嵌载荷 ADT） | 397 / 300 | 低–中；只做封闭集合 |
 | D5 错误路径 | 手写 `if (rc) return -1` 的域改 `?` / `errdefer`；先做单函数内可证明的路径 | — | 低 |
