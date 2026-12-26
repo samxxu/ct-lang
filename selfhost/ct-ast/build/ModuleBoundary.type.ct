@@ -490,6 +490,7 @@ pub static int ct_cstd_scan_file(const char *path, int *mask)
             if (n + 2 > cap) {
                 char *grown;
                 cap *= 2;
+                /* ct-d2: C -- D3/Str module boundary line byte buffer */
                 grown = (char *)realloc(line, (size_t)cap);
                 if (!grown) { free(line); fclose(f); return 1; }
                 line = grown;

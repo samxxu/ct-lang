@@ -1807,6 +1807,7 @@ pub int ps_ensure_raw( int need){
     while (cap < need && cap < CAP_LIMIT) cap *= 2;
     if (cap > CAP_LIMIT) cap = CAP_LIMIT;
     if (need > cap) return self->ps_fail( "out of memory");
+    /* ct-d2: C -- D3/Str parser flag byte buffer */
     grown = (char *)realloc(self->flags.raw, (size_t)cap);
     if (!grown) return self->ps_fail( "out of memory");
     memset(grown + self->flags.rawcap, 0, (size_t)(cap - self->flags.rawcap));

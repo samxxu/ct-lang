@@ -503,6 +503,7 @@ impl TbStateOps for TbState {
         while (ncap < need && ncap < CAP_LIMIT) ncap *= 2;
         if (ncap > CAP_LIMIT) ncap = CAP_LIMIT;
         if (need > ncap) return -1;
+        /* ct-d2: B -- M2-M5 TIR builder row reservoir */
         grown = realloc(*slot, (size_t)ncap * (size_t)row);
         if (!grown) return -1;
         memset((char *)grown + (size_t)(*cap) * (size_t)row, 0,

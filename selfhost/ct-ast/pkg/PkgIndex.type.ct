@@ -41,6 +41,7 @@ pub static int index_err_add(char **errs, int *nerr, int *cerr,
 
     if (*nerr >= *cerr) {
         nc = *cerr ? *cerr * 2 : 16;
+        /* ct-d2: C -- D3/Str package index error byte buffer */
         p = (char *)realloc(*errs, (size_t)nc * (size_t)INDEX_ERR_STRIDE);
         if (p == NULL) return -1;
         *errs = p;

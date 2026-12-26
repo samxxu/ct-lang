@@ -490,6 +490,7 @@ impl LmodBase {
     while (ncap < need && ncap < NODE_LIMIT) ncap *= 2;
     if (ncap > NODE_LIMIT) ncap = NODE_LIMIT;
     if (need > ncap) return -1;
+    /* ct-d2: B -- M2-M5 stride row reservoir for LIR */
     grown = realloc(*slot, (size_t)ncap * (size_t)row);
     if (!grown) return -1;
     memset((char *)grown + (size_t)(*cap) * (size_t)row, 0,

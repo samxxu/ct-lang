@@ -1282,7 +1282,7 @@ static __attribute__((unused)) int ct_tir_TModule_tir_reserve(void * * slot, int
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:570 */
+/* selfhost/ct-ast/tir/TModule.type.ct:571 */
 static __attribute__((unused)) int ct_tir_TModule_tir_free_param(const char * s) {
     int i;
     int prev_word;
@@ -1334,7 +1334,7 @@ static __attribute__((unused)) int ct_tir_TModule_tir_free_param(const char * s)
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:610 */
+/* selfhost/ct-ast/tir/TModule.type.ct:611 */
 static __attribute__((unused)) int ct_tir_TModule_tir_type_kind(const char * s, int free_param) {
     size_t n;
     if ((((!s) || (!s[0])) || (strcmp(s, "void") == 0)))     {
@@ -1365,7 +1365,7 @@ static __attribute__((unused)) int ct_tir_TModule_tir_type_kind(const char * s, 
     return TY_PRIM;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:628 */
+/* selfhost/ct-ast/tir/TModule.type.ct:629 */
 int ct_tir_TModule_tir_type_intern(struct tir_TModule *self, const char * spelling, int in_template, int * created) {
     struct tir_TModule *_self = self;
     int i;
@@ -1425,7 +1425,7 @@ int ct_tir_TModule_tir_type_intern(struct tir_TModule *self, const char * spelli
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:673 */
+/* selfhost/ct-ast/tir/TModule.type.ct:674 */
 int ct_tir_TModule_tmod_type(struct tir_TModule *self, const char * spelling, int in_template) {
     struct tir_TModule *_self = self;
     int i;
@@ -1484,13 +1484,13 @@ int ct_tir_TModule_tmod_type(struct tir_TModule *self, const char * spelling, in
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:708 */
+/* selfhost/ct-ast/tir/TModule.type.ct:709 */
 int ct_tir_TModule_tmod_type_void(struct tir_TModule *self) {
     struct tir_TModule *_self = self;
     return ct_tir_TModule_tmod_type(_self, "void", 0);
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:712 */
+/* selfhost/ct-ast/tir/TModule.type.ct:713 */
 const char * ct_tir_TModule_tmod_cspell(struct tir_TModule *self, int tid) {
     struct tir_TModule *_self = self;
     if (((tid <= 0) || (tid > _self->pools.ntypes)))     {
@@ -1499,7 +1499,7 @@ const char * ct_tir_TModule_tmod_cspell(struct tir_TModule *self, int tid) {
     return _self->pools.types[(tid - 1)].cspell;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:717 */
+/* selfhost/ct-ast/tir/TModule.type.ct:718 */
 int ct_tir_TModule_tmod_has_free_param(struct tir_TModule *self, int tid) {
     struct tir_TModule *_self = self;
     if (((tid <= 0) || (tid > _self->pools.ntypes)))     {
@@ -1508,12 +1508,12 @@ int ct_tir_TModule_tmod_has_free_param(struct tir_TModule *self, int tid) {
     return _self->pools.types[(tid - 1)].free_param;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:723 */
+/* selfhost/ct-ast/tir/TModule.type.ct:724 */
 int ct_tir_TModule_tmod_spelling_free(const char * s) {
     return ct_tir_TModule_tir_free_param(s);
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:735 */
+/* selfhost/ct-ast/tir/TModule.type.ct:736 */
 void ct_tir_TModule_tmod_mark(struct tir_TModule *self, struct tir_Tmark * out) {
     struct tir_TModule *_self = self;
     if ((!out))     {
@@ -1532,19 +1532,19 @@ void ct_tir_TModule_tmod_mark(struct tir_TModule *self, struct tir_Tmark * out) 
     out->ngraph = ct_Vec_tir__Tnode_len(&_self->graph.nodes);
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:750 */
+/* selfhost/ct-ast/tir/TModule.type.ct:751 */
 int ct_tir_TModule_graph_view_node(struct tir_TModule *self, int kind, int id) {
     struct tir_TModule *_self = self;
     return ct_tir_TGraph_node(&_self->graph, kind, id);
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:754 */
+/* selfhost/ct-ast/tir/TModule.type.ct:755 */
 int ct_tir_TModule_graph_view_edge(struct tir_TModule *self, int from, int to, int kind, const char * key, int approximate) {
     struct tir_TModule *_self = self;
     return ct_tir_TGraph_edge(&_self->graph, from, to, kind, key, approximate);
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:761 */
+/* selfhost/ct-ast/tir/TModule.type.ct:762 */
 void ct_tir_TModule_tmod_report(struct tir_TModule *self, const char * unit, double ms) {
     struct tir_TModule *_self = self;
     const char * e;
@@ -1609,7 +1609,7 @@ void ct_tir_TModule_tmod_report(struct tir_TModule *self, const char * unit, dou
     fprintf(stderr, "tir: unit=%s units=%d decls=%d types=%d exprs=%d stmts=%d scopes=%d"" vars=%d cleanups=%d insts=%d members=%d roots=%d graph=%d/%d"" targets=d%d/i%d/v%d/x%d/r%d/c%d/b%d/var%d none=%d"" fallback_types=%d raw_opaque=%d unresolved=%d time_ms=%.3f\n", (unit ? unit : ""), _self->pools.nunits, _self->pools.ndecls, _self->pools.ntypes, _self->pools.nexprs, _self->pools.nstmts, _self->body.nscopes, _self->body.nvars, _self->body.ncleanups, _self->body.ninsts, _self->body.nmembers, _self->adt.nroots, ct_Vec_tir__Tnode_len(&_self->graph.nodes), ct_Vec_tir__Tedge_len(&_self->graph.edges), td, ti, tv, tx, tr, tc, tb, tvar, tun, _self->stats.stat_fallback_type, _self->stats.stat_raw_expr, _self->stats.stat_unknown_target, ms);
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:814 */
+/* selfhost/ct-ast/tir/TModule.type.ct:815 */
 int ct_tir_TModule_tmod_file(struct tir_TModule *self, const char * path) {
     struct tir_TModule *_self = self;
     int i;
@@ -1634,7 +1634,7 @@ int ct_tir_TModule_tmod_file(struct tir_TModule *self, const char * path) {
     return _self->files.nfiles;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:830 */
+/* selfhost/ct-ast/tir/TModule.type.ct:831 */
 int ct_tir_TModule_tmod_new_unit(struct tir_TModule *self, const char * name, const char * ns, int kind, int prog) {
     struct tir_TModule *_self = self;
     int slot;
@@ -1652,7 +1652,7 @@ int ct_tir_TModule_tmod_new_unit(struct tir_TModule *self, const char * name, co
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:846 */
+/* selfhost/ct-ast/tir/TModule.type.ct:847 */
 int ct_tir_TModule_tmod_unit_add_import(struct tir_TModule *self, int unit, const char * name) {
     struct tir_TModule *_self = self;
     struct tir_Tunit * u;
@@ -1671,7 +1671,7 @@ int ct_tir_TModule_tmod_unit_add_import(struct tir_TModule *self, int unit, cons
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:859 */
+/* selfhost/ct-ast/tir/TModule.type.ct:860 */
 int ct_tir_TModule_tmod_unit_add_decl(struct tir_TModule *self, int unit, int decl) {
     struct tir_TModule *_self = self;
     struct tir_Tunit * u;
@@ -1687,7 +1687,7 @@ int ct_tir_TModule_tmod_unit_add_decl(struct tir_TModule *self, int unit, int de
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:871 */
+/* selfhost/ct-ast/tir/TModule.type.ct:872 */
 int ct_tir_TModule_tmod_new_decl(struct tir_TModule *self, int kind, const char * name, int file, struct source_Pos srcpos, int unit) {
     struct tir_TModule *_self = self;
     int slot;
@@ -1708,7 +1708,7 @@ int ct_tir_TModule_tmod_new_decl(struct tir_TModule *self, int kind, const char 
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:890 */
+/* selfhost/ct-ast/tir/TModule.type.ct:891 */
 int ct_tir_TModule_tmod_decl_add_param(struct tir_TModule *self, int decl, int type) {
     struct tir_TModule *_self = self;
     struct tir_Tdecl * d;
@@ -1724,7 +1724,7 @@ int ct_tir_TModule_tmod_decl_add_param(struct tir_TModule *self, int decl, int t
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:902 */
+/* selfhost/ct-ast/tir/TModule.type.ct:903 */
 int ct_tir_TModule_tmod_decl_add_trait(struct tir_TModule *self, int decl, int trait) {
     struct tir_TModule *_self = self;
     struct tir_Tdecl * d;
@@ -1740,7 +1740,7 @@ int ct_tir_TModule_tmod_decl_add_trait(struct tir_TModule *self, int decl, int t
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:919 */
+/* selfhost/ct-ast/tir/TModule.type.ct:920 */
 int ct_tir_TModule_tmod_new_expr(struct tir_TModule *self, int kind, int file, struct source_Pos srcpos) {
     struct tir_TModule *_self = self;
     int slot;
@@ -1759,7 +1759,7 @@ int ct_tir_TModule_tmod_new_expr(struct tir_TModule *self, int kind, int file, s
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:935 */
+/* selfhost/ct-ast/tir/TModule.type.ct:936 */
 int ct_tir_TModule_tmod_expr_add_kid(struct tir_TModule *self, int expr, int kid) {
     struct tir_TModule *_self = self;
     struct tir_Texpr * e;
@@ -1775,7 +1775,7 @@ int ct_tir_TModule_tmod_expr_add_kid(struct tir_TModule *self, int expr, int kid
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:947 */
+/* selfhost/ct-ast/tir/TModule.type.ct:948 */
 int ct_tir_TModule_tmod_new_stmt(struct tir_TModule *self, int kind, int file, struct source_Pos srcpos, int scope) {
     struct tir_TModule *_self = self;
     int slot;
@@ -1795,7 +1795,7 @@ int ct_tir_TModule_tmod_new_stmt(struct tir_TModule *self, int kind, int file, s
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:965 */
+/* selfhost/ct-ast/tir/TModule.type.ct:966 */
 int ct_tir_TModule_tmod_stmt_add_kid(struct tir_TModule *self, int stmt, int kid) {
     struct tir_TModule *_self = self;
     struct tir_Tstmt * s;
@@ -1811,7 +1811,7 @@ int ct_tir_TModule_tmod_stmt_add_kid(struct tir_TModule *self, int stmt, int kid
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:977 */
+/* selfhost/ct-ast/tir/TModule.type.ct:978 */
 int ct_tir_TModule_tmod_new_scope(struct tir_TModule *self, int parent, int kind) {
     struct tir_TModule *_self = self;
     int slot;
@@ -1828,7 +1828,7 @@ int ct_tir_TModule_tmod_new_scope(struct tir_TModule *self, int parent, int kind
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:991 */
+/* selfhost/ct-ast/tir/TModule.type.ct:992 */
 int ct_tir_TModule_tmod_scope_add_var(struct tir_TModule *self, int scope, const char * name, int type, int ownkind, int decl, int is_param) {
     struct tir_TModule *_self = self;
     struct tir_Tscope * s;
@@ -1867,7 +1867,7 @@ int ct_tir_TModule_tmod_scope_add_var(struct tir_TModule *self, int scope, const
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1021 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1022 */
 int ct_tir_TModule_tmod_scope_add_cleanup(struct tir_TModule *self, int scope, int kind, int body, int on_error, int file, struct source_Pos srcpos) {
     struct tir_TModule *_self = self;
     struct tir_Tscope * s;
@@ -1899,7 +1899,7 @@ int ct_tir_TModule_tmod_scope_add_cleanup(struct tir_TModule *self, int scope, i
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1052 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1053 */
 int ct_tir_TModule_tmod_new_inst(struct tir_TModule *self, int tmpl, int unit) {
     struct tir_TModule *_self = self;
     int slot;
@@ -1919,7 +1919,7 @@ int ct_tir_TModule_tmod_new_inst(struct tir_TModule *self, int tmpl, int unit) {
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1067 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1068 */
 int ct_tir_TModule_tmod_inst_add_arg(struct tir_TModule *self, int inst, int type) {
     struct tir_TModule *_self = self;
     struct tir_Tinst * r;
@@ -1935,7 +1935,7 @@ int ct_tir_TModule_tmod_inst_add_arg(struct tir_TModule *self, int inst, int typ
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1079 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1080 */
 int ct_tir_TModule_tmod_inst_add_member(struct tir_TModule *self, int inst, int member) {
     struct tir_TModule *_self = self;
     struct tir_Tinst * r;
@@ -1951,7 +1951,7 @@ int ct_tir_TModule_tmod_inst_add_member(struct tir_TModule *self, int inst, int 
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1091 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1092 */
 int ct_tir_TModule_tmod_new_member(struct tir_TModule *self, int owner, const char * name, int type, int value, int line) {
     struct tir_TModule *_self = self;
     int slot;
@@ -1973,7 +1973,7 @@ int ct_tir_TModule_tmod_new_member(struct tir_TModule *self, int owner, const ch
     return (slot + 1);
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1110 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1111 */
 int ct_tir_TModule_tmod_member_count(struct tir_TModule *self, int owner) {
     struct tir_TModule *_self = self;
     int i;
@@ -1987,7 +1987,7 @@ int ct_tir_TModule_tmod_member_count(struct tir_TModule *self, int owner) {
     return n;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1123 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1124 */
 int ct_tir_TModule_tmod_new_struct(struct tir_TModule *self, const char * name, int is_inst) {
     struct tir_TModule *_self = self;
     int slot;
@@ -2009,7 +2009,7 @@ int ct_tir_TModule_tmod_new_struct(struct tir_TModule *self, const char * name, 
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1140 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1141 */
 int ct_tir_TModule_tmod_struct_add_use(struct tir_TModule *self, int srow, const char * use) {
     struct tir_TModule *_self = self;
     struct tir_Tstruct * s;
@@ -2030,7 +2030,7 @@ int ct_tir_TModule_tmod_struct_add_use(struct tir_TModule *self, int srow, const
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1155 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1156 */
 int ct_tir_TModule_tmod_struct_add_field(struct tir_TModule *self, int srow, const char * name, const char * type, const char * dims) {
     struct tir_TModule *_self = self;
     struct tir_Tstruct * s;
@@ -2057,7 +2057,7 @@ int ct_tir_TModule_tmod_struct_add_field(struct tir_TModule *self, int srow, con
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1175 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1176 */
 int ct_tir_TModule_tmod_find_struct(struct tir_TModule *self, const char * name) {
     struct tir_TModule *_self = self;
     int i;
@@ -2072,7 +2072,7 @@ int ct_tir_TModule_tmod_find_struct(struct tir_TModule *self, const char * name)
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1184 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1185 */
 int ct_tir_TModule_tmod_new_adt(struct tir_TModule *self, const char * name, const char * full) {
     struct tir_TModule *_self = self;
     int slot;
@@ -2096,7 +2096,7 @@ int ct_tir_TModule_tmod_new_adt(struct tir_TModule *self, const char * name, con
     return id;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1202 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1203 */
 int ct_tir_TModule_adt_view_add_variant(struct tir_TModule *self, int adt, const char * name, const char * cname) {
     struct tir_TModule *_self = self;
     struct tir_Tadt * a;
@@ -2120,7 +2120,7 @@ int ct_tir_TModule_adt_view_add_variant(struct tir_TModule *self, int adt, const
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1220 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1221 */
 int ct_tir_TModule_adt_view_add_field(struct tir_TModule *self, int adt, int variant, const char * name, const char * type) {
     struct tir_TModule *_self = self;
     struct tir_Tadt * a;
@@ -2149,7 +2149,7 @@ int ct_tir_TModule_adt_view_add_field(struct tir_TModule *self, int adt, int var
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1241 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1242 */
 int ct_tir_TModule_tmod_find_adt(struct tir_TModule *self, const char * name) {
     struct tir_TModule *_self = self;
     int i;
@@ -2164,7 +2164,7 @@ int ct_tir_TModule_tmod_find_adt(struct tir_TModule *self, const char * name) {
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TModule.type.ct:1252 */
+/* selfhost/ct-ast/tir/TModule.type.ct:1253 */
 int ct_tir_TModule_tmod_add_root(struct tir_TModule *self, int kind, int unit, const char * name) {
     struct tir_TModule *_self = self;
     int slot;

@@ -166,6 +166,7 @@ impl PkgTextNs {
         int i;
 
         if (p == 0) return PkgTextNs::pkgo_owned_alloc(self_, size);
+        /* ct-d2: C -- D3/Str package text byte buffer */
         np = (char *)realloc(p, size);
         if (!np) {
             fprintf(stderr, "ctc: out of memory\n");

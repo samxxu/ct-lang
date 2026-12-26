@@ -69,6 +69,7 @@ impl TextNs {
         }
         if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
         if (ncap < need) return -1;
+        /* ct-d2: C -- D3/Str source text byte buffer */
         np = (char *)realloc(*buf, (size_t)ncap);
         if (!np) {
             fprintf(stderr, "ctc: out of memory\n");
@@ -441,6 +442,7 @@ int ct_text_fmt(char **out, int init, const char *fmt, ...)
         if (cap >= TEXT_LIMIT) { free(buf); return -3; }
         ncap = cap * 2;
         if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
+        /* ct-d2: C -- D3/Str source text byte buffer */
         grown = (char *)realloc(buf, (size_t)ncap);
         if (!grown) { free(buf); return -1; }
         buf = grown;
@@ -475,6 +477,7 @@ char *ct_scratch_fmt(const char *fmt, ...)
         }
         ncap = cap * 2;
         if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
+        /* ct-d2: C -- D3/Str source text byte buffer */
         grown = (char *)realloc(buf, (size_t)ncap);
         if (!grown) {
             free(buf);

@@ -31,7 +31,7 @@
 - D2 射程改为**元素数组**（`Vec<T>` 语义等价的增长点）；字节缓冲增长归 D3/Str 线；Arena 池本体按 [D-104](../../docs/decisions/D-104.md) 永久射程外；TIR/LIR/Symbols stride 池行挂 M2–M5。裁定全文见 [task-dispatch D-83](../../docs/planning/task-dispatch-2026-12-13.md) 与 [dogfooding §2 D2 行](../../docs/planning/dogfooding.md)。
 - A 档 14 处（D-83 列举）：StmtSwitch:133、Diag:165、Module:2759/2780/2806、PkgStore:371、Pkg:353/614、PkgMeta:249、SymbolsTypeText:350/390、ExprCallCheck:323、Parser:969/4329 → DEV 逐文件红→绿。
 - 进度：A 已清 14（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳、ExprCallCheck 切片㊴、Module incdirs 切片㊵、Module depu 切片㊶、SymbolsTypeText text rows 切片㊷、SymbolsTypeText rows_pool 切片㊸、Module units 表切片㊹）→ **A 余 0**；全树 `realloc` 18。
-- B/C 挂账与 tagged-exception 注释、SH-230 度量同步待落；D-83 列举的 B/C 名单与实测 32 的核账差 1（`Module.h.ct:2802`、`PkgIndex.type.ct:44` 未在名单中），待 REQ/REV 核定后按标签清点。
+- B/C 挂账与 A′（battle sh195-d2-tags，2026-12-27）：18 个站点已加 `ct-d2` 标签（B7/C11）；hybrid libc-ratchet 与 `tools/gates/d2-tags-baseline.tsv` 已落；SH-230 五信号重跑 63/32/2156/0/0、未重钉。D-109 待 REQ+EDITOR 签收（B7/C11、`Module.h.ct:2792`/`PkgIndex.type.ct:44` 补列、历史/当前行号双列、32 总数、SH-230 解释；并补入判决 §3.1 census 表漏计的 `build/Module.h.ct` 4802→4803，实际 5 个 `.h.ct`）。D2 当前 18、未关闭。
 
 ## 处置（DEV，2026-12-22）
 
@@ -1718,6 +1718,51 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   / `ubuntu-gcc` / `ubuntu-clang-smoke` 三作业全部 success；随后合并并
   push 到 main。本机仍受 `leaks`/developer mode 限制，故保留上述本地
   限制记录，leak/LSan 以 CI 为准。
-- D-83 A 档全清；B/C 挂账、tagged-exception 与 SH-230 度量同步仍待落，
+- D-83 A 档全清；B/C 站点标签与 hybrid 门禁见下方切片㊺；D-109 待签，
   D2 当前 18、未关闭。
+
+## D2 切片㊺·B/C 站点标签 + hybrid libc-ratchet（A′，2026-12-27）
+
+- 红证（T-7）：`baseline: fe2d2d487`，`4850b2cc8`；新增
+  `test/gates/sh195_d2_tags.sh`，断言 `--selftest` 含 ct-d2 用例、默认门禁输出
+  `d2-tags: OK (B=7 C=11)`、`--help` 声明 hybrid、pin 文件存在；接入真实 gate 8
+  `selfhost/check-ast.sh`（仓库无任务文字所指的 `test/ast/check-ast.sh`）。红时
+  selftest/help 无 ct-d2、默认输出无 d2-tags、pin 缺失，夹具失败。
+- 实现：`tools/gates/libc_ratchet_check.py` 扩为 hybrid（原 libc Mode 3 棘轮 +
+  D2 站点例外账）。新增独立站点扫描器（不复用 `free_fn_check.labels_for`）：
+  调用行紧邻上方连续注释块唯一标签、无空行、类别精确 B/C、reason ≥8 Unicode
+  字符、拒绝 TBD/TODO/`<`/`>`/第二个 `ct-d2:`/`realloc(`；字符串与行尾注释不算；
+  多行块注释与 `/*`/`*`/`//` 规范化；0/2 标签、非法/短理由/占位、重复、游离、
+  一行多 realloc 均红，错误带 `file:line`。新增
+  `tools/gates/d2-tags-baseline.tsv`（16 单元，B=7/C=11），默认检查强制
+  实际 B+C == 实际 clean realloc == libc realloc pin，两 pin 逐单元与合计一致；
+  `--write-baseline` / 别名 `--write-d2-baseline` 是唯一同步写路径，原子同写两个
+  pin，任一回涨拒绝；`--report` 追加每单元 B/C 与总数；`--selftest` 增加全部
+  ct-d2 负例/正例（含 pin 回涨、同步收缩、两 pin 不一致、缺 pin、一行多 realloc），
+  原 libc 6 用例不回归。
+- 18 个站点标签（B7/C11，均只改注释）：B7 = Arena:217、LModule:493、
+  TModule:559、TBuilder:506、Symbols:95、AmalgamWriter.h.ct:88、Module.h.ct:2792；
+  C11 = PkgText.h.ct:169、Cache:127、LowerExpr:214、PkgInstall:1934、
+  ModuleBoundary:493、TypeInitRewrite:377、Sh.h.ct:72/444/478、
+  ParseSupport.h.ct:1810、PkgIndex:44。D-83 A 档不重引入；libc `realloc` 仍 18。
+- census：实际 5 个 `.h.ct` 增行（判决 §3.1 的 4 文件表漏计 `build/Module.h.ct`，
+  D-109 勘误时须补入）：AmalgamWriter 3053→3054、Module 4802→4803、
+  PkgText 413→414、Sh 489→492、ParseSupport 2452→2453；其余不变，
+  `lang73_census --check-expected` 通过。
+- 绿：`python3 tools/gates/libc_ratchet_check.py .` → libc 行 + `d2-tags: OK
+  (B=7 C=11)`；`--selftest` OK；`bash tools/check.sh libc-ratchet` OK；
+  `sh test/gates/sh195_d2_tags.sh .` OK；`sh test/gates/sh194_libc_ratchet.sh` OK；
+  `sh test/gates/sh194_libc_ratchet_wiring.sh .` OK（含 selftest/ct-d2 断言，
+  run_gate 仍 11）；`bash tools/check.sh g1` OK（census 24 行）；charstr 6830；
+  limits 39/94；type_cap 84；`sh195_metrics_consumers` 73/73；SH-230
+  `dogfood-adt: OK (synthetic_match_cast=63 tag_elseif_chains=32
+  tag_define_copies=2156 payload_adt_enums=0 payload_match_arms=0)`，pin 未重钉；
+  p88 `emitted_after` **199938**（9/9）。seed 因生成 C 的源码行号注释变化重签：
+  128 `.c` + 130 `.h` / 281995 行，`check-seed` 两轮逐字节通过；bootstrap 16 文件
+  更新（内容仅行号注释与 MANIFEST；行数不变）。
+- 主机限制：本机 `leaks --atExit` / ASan 符号化仍挂起（developer mode disabled），
+  故未跑完整 `check-all`，不伪造绿；上述为受控/非 leak 定向结果。分支 CI 待主会话
+  推送补验 leak/LSan 与完整 check-all。D-109 待 REQ+EDITOR 签收；D2 当前 18、
+  **未关闭**；SH-195 整卡仍 open（D3/D4 未完成）。未创建/改写 D-109，未修改
+  D-83 原文或 battle/ 文件。
 

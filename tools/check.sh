@@ -157,7 +157,10 @@ g8() { gate=g8; python3 "$root/tools/gates/version_coherence.py" "$root"; }
 
 g9() { gate=g9; python3 "$root/tools/gates/spec_pin.py" "$root"; }
 
-# SH-194: method-body libc direct-call ratchet (Mode 3, D-095). No new gate
+# SH-194/SH-195 hybrid: method-body libc direct-call ratchet (Mode 3, D-095)
+# plus the D2 ct-d2 site-exception ledger (battle sh195-d2-tags A').  The one
+# entry runs the libc + ct-d2 --selftest matrix and then the real tree; its
+# output carries both `libc-ratchet:` and `d2-tags:` lines.  No new gate
 # number -- it rides under g1's "no new free-function debt" family.
 libc_ratchet() {
     python3 "$root/tools/gates/libc_ratchet_check.py" --selftest >/dev/null || {

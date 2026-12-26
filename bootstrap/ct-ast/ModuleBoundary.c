@@ -1166,7 +1166,7 @@ int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask) {
     }
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:549 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:550 */
 const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask) {
     if ((mask & CT_CSTD_ATOMIC))     {
         return "_Atomic";
@@ -1192,7 +1192,7 @@ const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask) {
     return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:570 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:571 */
 int ct_build_CstdScanNs_shim_keyword_macro(FILE * f) {
     static char kw[] = "auto\0break\0case\0char\0const\0continue\0default\0do\0double\0""else\0enum\0extern\0float\0for\0goto\0if\0inline\0int\0long\0""register\0restrict\0return\0short\0signed\0sizeof\0static\0""struct\0switch\0typedef\0union\0unsigned\0void\0volatile\0while\0""_Alignas\0_Alignof\0_Atomic\0_Bool\0_Complex\0_Generic\0""_Imaginary\0_Noreturn\0_Static_assert\0_Thread_local\0";
     int c;

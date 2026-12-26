@@ -214,6 +214,7 @@ impl Arena {
             if (self->nodecap >= NODE_LIMIT) return -1;
             cap = NODE_LIMIT;
         }
+        /* ct-d2: B -- D-104(a) excludes the Arena node pool from D2 */
         grown = (struct Node *)realloc(self->nodes, (size_t)cap * sizeof(*self->nodes));
         if (!grown) return -1;
         /* calloc used to zero every slot; realloc only preserves the old ones. */

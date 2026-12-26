@@ -124,6 +124,7 @@ impl CacheOps for Cache {
             if (cap >= CAP_LIMIT) { free(buf); return -3; }
             ncap = cap * 2;
             if (ncap > CAP_LIMIT) ncap = CAP_LIMIT;
+            /* ct-d2: C -- D3/Str cache byte buffer */
             grown = (char *)realloc(buf, (size_t)ncap);
             if (!grown) { free(buf); return -2; }
             buf = grown;

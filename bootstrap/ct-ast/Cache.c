@@ -651,7 +651,7 @@ static int ct_build_Cache_build_CacheOps_key(void *self, const char * path, cons
     return 0;
 }
 
-/* selfhost/ct-ast/build/Cache.type.ct:142 */
+/* selfhost/ct-ast/build/Cache.type.ct:143 */
 static int ct_build_Cache_build_CacheOps_paths(void *self, const char * outc, char * * dir, char * * kf) {
     struct build_Cache *_self = self;
     const char * slash;
@@ -680,7 +680,7 @@ static int ct_build_Cache_build_CacheOps_paths(void *self, const char * outc, ch
     return 0;
 }
 
-/* selfhost/ct-ast/build/Cache.type.ct:171 */
+/* selfhost/ct-ast/build/Cache.type.ct:172 */
 static int ct_build_Cache_build_CacheOps_hit(void *self, const char * outc, const char * key, int need_h) {
     struct build_Cache *_self = self;
     char * dir = (char *)(0);
@@ -742,7 +742,7 @@ static int ct_build_Cache_build_CacheOps_hit(void *self, const char * outc, cons
         return ok;
 }
 
-/* selfhost/ct-ast/build/Cache.type.ct:215 */
+/* selfhost/ct-ast/build/Cache.type.ct:216 */
 static void ct_build_Cache_build_CacheOps_store(void *self, const char * outc, const char * key) {
     struct build_Cache *_self = self;
     char * dir = (char *)(0);
@@ -776,7 +776,7 @@ static void ct_build_Cache_build_CacheOps_store(void *self, const char * outc, c
     free(kf);
 }
 
-/* selfhost/ct-ast/build/Cache.type.ct:248 */
+/* selfhost/ct-ast/build/Cache.type.ct:249 */
 static unsigned long ct_build_Cache_build_CacheOps_file_digest(void *self, const char * path) {
     struct build_Cache *_self = self;
     (void)_self;
@@ -809,7 +809,7 @@ const struct build_CacheOps_vtbl ct_build_Cache_build_CacheOps_vtable = {
     .file_digest = ct_build_Cache_build_CacheOps_file_digest
 };
 
-/* selfhost/ct-ast/build/Cache.type.ct:275 */
+/* selfhost/ct-ast/build/Cache.type.ct:276 */
 struct build_Cache * ct_build_Cache_get(void) {
     return (&build_g_cache);
 }
