@@ -2373,6 +2373,16 @@ else
     bad "SH-209 DG-11 parse_new_expr fixed cleanup" "$(sed -n '1,14p' "$work/p209freeladderfixed.out")"
 fi
 
+# SH-209 DG-11: ParseDecl::skip_import's rel/full/cnp/tgt text buffers use the
+# canonical `source::TextNs::release` helper (no direct free(), 15 release
+# sites, no new char * spelling). The probe checks source shape only; the import
+# fixtures cover the diagnostics and generated output.
+if sh test/ast/p209_free_ladder_import.sh >"$work/p209freeladderimport.out" 2>&1; then
+    ok "SH-209 DG-11 skip_import text cleanup (canonical release)"
+else
+    bad "SH-209 DG-11 skip_import text cleanup" "$(sed -n '1,14p' "$work/p209freeladderimport.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
