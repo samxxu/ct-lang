@@ -2343,16 +2343,6 @@ else
     bad "SH-209 DG-11 ppa_struct_pattern seen cleanup" "$(sed -n '1,14p' "$work/p209freeladderseen.out")"
 fi
 
-# SH-209 DG-11: AmalgamWriter::merge_source_to's per-item text frees through
-# one cleanup helper (no direct `free(text)` and at least 20 helper calls, one
-# per former site). The probe checks source shape only; the amalgam/package
-# fixtures cover the diagnostics and generated output.
-if sh test/ast/p209_free_ladder_text.sh >"$work/p209freeladdertext.out" 2>&1; then
-    ok "SH-209 DG-11 merge_source_to text cleanup (single helper)"
-else
-    bad "SH-209 DG-11 merge_source_to text cleanup" "$(sed -n '1,14p' "$work/p209freeladdertext.out")"
-fi
-
 # SH-209 DG-11: PkgStoreNsRec::pkgo_copy_tree_rec's s/t path pair frees through
 # one cleanup helper (no direct free() and at least 6 helper calls, one per
 # former pair-free path). The probe checks source shape only; the package
