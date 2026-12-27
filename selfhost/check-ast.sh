@@ -2343,6 +2343,16 @@ else
     bad "SH-209 DG-11 ppa_struct_pattern seen cleanup" "$(sed -n '1,14p' "$work/p209freeladderseen.out")"
 fi
 
+# SH-209 DG-11: AmalgamWriter::merge_source_to's per-item text frees through
+# one cleanup helper (no direct `free(text)` and at least 20 helper calls, one
+# per former site). The probe checks source shape only; the amalgam/package
+# fixtures cover the diagnostics and generated output.
+if sh test/ast/p209_free_ladder_text.sh >"$work/p209freeladdertext.out" 2>&1; then
+    ok "SH-209 DG-11 merge_source_to text cleanup (single helper)"
+else
+    bad "SH-209 DG-11 merge_source_to text cleanup" "$(sed -n '1,14p' "$work/p209freeladdertext.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
