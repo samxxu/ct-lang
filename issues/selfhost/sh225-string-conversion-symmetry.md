@@ -5,7 +5,7 @@
 | 模块 | lib/core（Str/String/CharStr）+ map trait 发射通道 + 语言规范 |
 | 类型 | API 设计对称化（USER 2026-12-19 裁定，语言层核心原则配套） |
 | 严重度 | Medium（API break，MINOR 发版；非缺陷修复） |
-| 状态 | open |
+| 状态 | verified |
 | 窗口 | 源码线批间空隙随批清（最早 **02-04**，与 SH-224 同批可并；硬依赖 SH-165 `Str.printf`/`String.printf` 删除收口——同一发射/库区域） |
 | 来源 | 2026-12-19 USER 转换矩阵回顾 + 六条意见 + 隐式转换问询（本会话） |
 
@@ -127,3 +127,27 @@ Checker（`checker-sh225-2`，D-60②）对 `1c978b489..3d720209c`（红 `59b061
 - A6：沿用第 1 轮（v1.9.0 tag/版本/CHANGELOG）。
 - 非阻断事实：`sh224_format_parts.sh` 未接 check-all；`v1.9.0` tag 早于本轮修正；
   完整 check-all 未由 checker 独立重跑（仅核对日志）。均不影响 A1～A6。
+
+## 最终复核（checker-sh225-2，2026-12-27）—— 通过，verified
+
+code HEAD `1de36700d`（复核起点 main `d7c27ea13`；此后 main 仅追加其他卡 docs/issues 与
+check-ledger，源码未变）独立复验：A1～A6 仍成立，无硬缺口。
+
+- A1/A2/A3：`CharStr.to_str()` 仍为 `as_str()` 兼容别名并在源码/spec/README/指南标明；
+  `Str::as_str` 仍删、`String::to_string` 仍深拷贝；`EmitWriters` 两条 `char *` 占位仍发
+  `ct_Str_from_char_str`；三类型表 CharStr 的 C 边界仍为 `printf`；目标夹具
+  `sh224_format_parts`、`sh225_c56`、`sh225_c8`、`core_str_factories`、`p81_box`、
+  `lang32_t`、`lang30/33/35/37` 全绿。
+- A4：当前冻结 seed（128 .c + 130 .h；281995 行／`.c` 199938）重建 ct-ast；
+  `check-seed` 两轮逐字节；`p88_metrics` 9 passed（emitted C 49119→199938）；
+  charstr/libc/dogfood/type-cap/g1/g6/g8/check-docs 全绿；code HEAD `1de36700d` 的
+  in-repo `check-all` 记录为 `OK (19 hard gates green)`（gate 8 1916/0/6）。
+- A5：三类型段的 SH-150 理由、拥有方向显式、参数位借用转换仍在；§4.76 两处例外已引
+  §4.78（zh/en）；`sh225_c8` 三类型直收通过。
+- A6：沿用 v1.9.0（tag `32883685e`、CHANGELOG v1.9.0、CTC_VERSION 1.9.0）。
+- 窗口/D-64：卡面窗口为立卡时原排期（最早 02-04）；D-64
+  （`docs/planning/task-dispatch-2026-12-13.md:61` ⑧）已记本卡 12-20～22 完成并明确
+  SH-224/225/199/200 账面收口（翻 verified）随批清；故本次翻 verified。D-61 不适用。
+- 观察（非验收）：本轮独立 full `check-all` 一次在 gate 8 的 LANG-72 try-owning 用例
+  偶发失败（1915 passed/1 failed/6 skipped）；该夹具单跑 3/3 绿，失败点与 SH-225 无关，
+  其余 18 门绿。`sh224_format_parts.sh` 仍未接 check-all（前轮已记）。
