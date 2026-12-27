@@ -30,4 +30,5 @@
   `lang73-census.tsv` 同步；`g1`、`oo-gates`、`check-seed`、`test/ir` 定向通过。未跑完整
   `check-all`；`tools/module_check.py --check --recursive` 的 `.type.ct` 迁移基线红与本项无关。
 - DG-14 已按排期随迁移段完成；本卡余 **DG-09 / DG-11**（DG-11 涉及面较大，仍需按窗口推进）。
+- **DG-11 首切片（2026-12-27）**：`build/Module.h.ct` 的 9 个辅助宿主（ModulePaths/Scan/Layout/Units/Cc/Options/Build/Load/Finish）`void *m` → `struct Module *m`；9 处 bind 去掉 `(void *)self`（保留 `(struct Module *)self` 的类型化接收者 cast），58 处 `(struct Module *)self->m` 读取 cast 去除。新增 `test/ast/p209_module_backptr.sh` + `tools/module_backptr_check.py` 并接 `check-ast`；`libc-ratchet-baseline.tsv` 的 Module.h.ct void* pin 39→20；seed 重签（仅 Module.c/Module.h/MANIFEST 变化）；g1、oo-gates、libc-ratchet、check-seed、test/ir（95 corpus/128 LIR units）定向通过。DG-11 余量与 **DG-09** 继续。
 
