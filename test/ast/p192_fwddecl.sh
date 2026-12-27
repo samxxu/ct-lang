@@ -124,9 +124,11 @@ else
 fi
 
 # ---- 3) self-containment: 128/128 .c and 130/130 .h compile alone --------
+# Mirror seed-ct.sh's `-D_DEFAULT_SOURCE`: Linux glibc hides O_NOFOLLOW and
+# other POSIX names under plain `-std=c99`, while the real seed build has it.
 cfail=0
 for f in "$work/gen"/*.c; do
-    if ! "$CC" -std=c99 -fsyntax-only -I "$work/gen" "$f" >"$work/cc.err" 2>&1; then
+    if ! "$CC" -std=c99 -D_DEFAULT_SOURCE -fsyntax-only -I "$work/gen" "$f" >"$work/cc.err" 2>&1; then
         cfail=$((cfail + 1))
         [ "$cfail" -le 2 ] && printf '         %s: %s\n' "$(basename "$f")" "$(head -n 1 "$work/cc.err")" >&2
     fi
@@ -139,7 +141,7 @@ fi
 hfail=0
 for f in "$work/gen"/*.h; do
     printf '#include "%s"\n' "$(basename "$f")" >"$work/hcheck.c"
-    if ! "$CC" -std=c99 -fsyntax-only -I "$work/gen" "$work/hcheck.c" >"$work/cc.err" 2>&1; then
+    if ! "$CC" -std=c99 -D_DEFAULT_SOURCE -fsyntax-only -I "$work/gen" "$work/hcheck.c" >"$work/cc.err" 2>&1; then
         hfail=$((hfail + 1))
         [ "$hfail" -le 2 ] && printf '         %s: %s\n' "$(basename "$f")" "$(head -n 1 "$work/cc.err")" >&2
     fi
