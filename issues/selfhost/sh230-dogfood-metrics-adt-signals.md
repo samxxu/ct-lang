@@ -107,4 +107,9 @@ SH-230 A1 的五信号 ADT 表在前不变的契约。31 个 `test/gates/d3_*.sh
 `--print-main`；新增 `test/gates/sh195_metrics_consumers.sh`（逐个跑 D3/D4 + SH-230 A1，
 32/32）并接入 `check-ast` gate 8。红提交 `5288e71c4`，修复提交 `0b585f9ff`；A1 口径
 与 `--print` 五信号不变。
+## D4b 语义债引用（2026-12-27）
+
+- SH-195 D4b 的单一 carrier 为 [LANG-80](../../issues/lang/lang-80-d4b-payload-adt-match.md)；
+  本卡五信号 pin 保持 `63/32/2156/0/0`，不因 D4b 登记而重钉。D2 的 18 处 B/C 挂账
+  按 D-84 台账独立，不并入 D4b。
 

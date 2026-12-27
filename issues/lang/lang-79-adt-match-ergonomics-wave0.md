@@ -114,6 +114,13 @@ Wave 1 数据落地后再锁死阈值。
 - A5：D-79 追加——A1 `from_tag` 越界陷阱夹具红→绿（固定消息）；A5 lint report-mode
   报告出现在 check-all 输出；A6 实验出结论（采纳或 not adopted）并附数据归档。
 
+## D4b 语义债 carrier
+
+- SH-195 D4b（`synthetic_match_cast` 63→0、`payload_adt_enums≥6`、
+  `payload_match_arms≥50`）的单一 carrier = [LANG-80](lang-80-d4b-payload-adt-match.md)；
+  与本卡 Wave 1/2/E6a、D-104 M2–M5 对齐；不并入 D2 的 18 处挂账。
+- SH-230 pin 保持 `63/32/2156/0/0`，本卡不重钉。
+
 ## 窗口
 
 **02-03 锁形复核时定窗**（D-78 选项三）。候选：LANG-76 后（02-20 前插 5–8 天，
