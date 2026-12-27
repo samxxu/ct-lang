@@ -953,80 +953,80 @@ struct emit_EmitSlices {
     struct emit_EmitSupport * support;
 };
 struct emit_EmitHoist {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitHoistOps_vtbl *__emit_emithoistops_vptr;
 };
 struct emit_EmitCond {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitCondOps_vtbl *__emit_emitcondops_vptr;
 };
 struct emit_EmitInit {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitInitOps_vtbl *__emit_emitinitops_vptr;
 };
 struct emit_EmitExpr {
-    void * e;
+    struct emit_Emitter * e;
     int bypass_node;
     const struct emit_EmitExprOps_vtbl *__emit_emitexprops_vptr;
 };
 struct emit_EmitArgTemp {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitArgTempOps_vtbl *__emit_emitargtempops_vptr;
 };
 struct emit_EmitInline {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitInlineOps_vtbl *__emit_emitinlineops_vptr;
 };
 struct emit_EmitExprKind {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitExprKindOps_vtbl *__emit_emitexprkindops_vptr;
 };
 struct emit_EmitCall {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitCallOps_vtbl *__emit_emitcallops_vptr;
 };
 struct emit_EmitCallTail {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitCallTailOps_vtbl *__emit_emitcalltailops_vptr;
 };
 struct emit_EmitTry {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitTryOps_vtbl *__emit_emittryops_vptr;
 };
 struct emit_EmitStmtDecl {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitStmtDeclOps_vtbl *__emit_emitstmtdeclops_vptr;
 };
 struct emit_EmitFunc {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitFuncOps_vtbl *__emit_emitfuncops_vptr;
 };
 struct emit_EmitControl {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitControlOps_vtbl *__emit_emitcontrolops_vptr;
 };
 struct emit_EmitStmtMisc {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitStmtMiscOps_vtbl *__emit_emitstmtmiscops_vptr;
 };
 struct emit_EmitMatch {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitMatchOps_vtbl *__emit_emitmatchops_vptr;
 };
 struct emit_EmitRecipe {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitRecipeOps_vtbl *__emit_emitrecipeops_vptr;
 };
 struct emit_EmitClosureHost {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitClosureOps_vtbl *__emit_emitclosureops_vptr;
 };
 struct emit_EmitNode {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitNodeOps_vtbl *__emit_emitnodeops_vptr;
 };
 struct emit_EmitSupport {
-    void * e;
+    struct emit_Emitter * e;
     const struct emit_EmitSupportOps_vtbl *__emit_emitsupportops_vptr;
 };
 extern int (*emit_g_body_hook)(const char *, void *, int, int, int *, int);

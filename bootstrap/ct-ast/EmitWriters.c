@@ -781,7 +781,7 @@ int (*emit_g_body_hook)(const char *, void *, int, int, int *, int);
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1506 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_ensure_hoist_capacity(void *self, int need) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     if (((need < 0) || (need > CAP_LIMIT)))     {
         return ct_host->__emit_emitops_vptr->fail(ct_host, "out of memory");
@@ -797,7 +797,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1515 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_ensure_into_capacity(void *self, int need) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     if (((need < 0) || (need > CAP_LIMIT)))     {
         return ct_host->__emit_emitops_vptr->fail(ct_host, "out of memory");
@@ -813,7 +813,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1524 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_ensure_stmt_hoist_capacity(void *self, int need) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     if (((need < 0) || (need > CAP_LIMIT)))     {
         return ct_host->__emit_emitops_vptr->fail(ct_host, "out of memory");
@@ -829,7 +829,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1533 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_stmt_hoist_add(void *self, int n) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     if (emit_g_slices.hoist->__emit_emithoistops_vptr->ensure_stmt_hoist_capacity(emit_g_slices.hoist, (ct_host->hoist.nstmt_hoists + 1)) != 0)     {
         return (-1);
@@ -842,7 +842,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1547 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_root_ok(void *self, int lvl, int root) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     int ok = 0;
     (void)(ct_host);
     if (root < 0)     {
@@ -877,7 +877,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1590 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_ctype(void *self, int hn) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int f;
     int hd = 0;
@@ -906,7 +906,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_emit_Emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1616 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_is_pointer(void *self, int hn) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     const char * ty;
     size_t n;
     (void)(ct_host);
@@ -927,7 +927,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1634 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_chain_pointer_receiver(void *self, int n, int * chain, int nc) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     int i;
     int aux;
     (void)(ct_host);
@@ -953,7 +953,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1654 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_order_unstable(void *self, int n) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     int k;
     (void)(ct_host);
     if (n < 0)     {
@@ -978,7 +978,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1677 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_cond_receiver_check(void *self, int n) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     int k;
     int root;
     (void)(ct_host);
@@ -1028,7 +1028,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1734 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_receiver_now(void *self, int n, int ind) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     int lvl;
     int root;
     int i;
@@ -1136,7 +1136,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1802 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_stmt_scan(void *self, int n) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int k;
     int i;
@@ -1219,7 +1219,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1869 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_expr_unstable(void *self, int n) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int k;
     (void)(ct_host);
@@ -1245,7 +1245,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1887 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_rvalue(void *self, int n) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int saved;
     int root;
@@ -1271,7 +1271,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1913 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_scan(void *self, int n, int top) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int seen = 0;
     return emit_g_slices.hoist->__emit_emithoistops_vptr->hoist_scan_seen(emit_g_slices.hoist, n, top, (&seen));
@@ -1280,7 +1280,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1920 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_scan_seen(void *self, int n, int top, int * seen) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int root;
     int lvl;
@@ -1471,7 +1471,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2093 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_emit_hoists(void *self, int ind) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int i;
     int k;
@@ -1560,7 +1560,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2184 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_hoist_expr(void *self, int n, int ind) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     if (n < 0)     {
         return 0;
@@ -1580,7 +1580,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2205 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_em_hoist_matches(void *self, int n, int ind) {
     struct emit_EmitHoist *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int a;
     if (n < 0)     {
@@ -1640,7 +1640,7 @@ const struct emit_EmitHoistOps_vtbl ct_emit_EmitHoist_emit_EmitHoistOps_vtable =
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2241 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit_EmitCondOps_cond_has_hoist(void *self, int n) {
     struct emit_EmitCond *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int k;
     int i;
@@ -1688,7 +1688,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2282 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit_EmitCondOps_lower_conditionals(void *self, int n, int ind) {
     struct emit_EmitCond *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int k;
     int i;
@@ -1740,7 +1740,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2342 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_emit_EmitCond_emit_EmitCondOps_cond_result_ctype(void *self, int n) {
     struct emit_EmitCond *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int k;
     const char * suffix;
@@ -1836,7 +1836,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_emit_Emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2420 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit_EmitCondOps_leaf_assign(void *self, int n, const char * dest, int ind, int as_bool) {
     struct emit_EmitCond *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     ct_host->hoist.nhoist = 0;
     ct_host->into.nopt = 0;
@@ -1868,7 +1868,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2438 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit_EmitCondOps_lower_bool_into(void *self, int n, const char * dest, int ind) {
     struct emit_EmitCond *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int k;
     int aux;
@@ -1930,7 +1930,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2486 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit_EmitCondOps_lower_value_into(void *self, int n, const char * dest, int ind) {
     struct emit_EmitCond *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int k;
     if (n < 0)     {
@@ -1991,7 +1991,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2540 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit_EmitCondOps_lower_cond_node(void *self, int n, int ind) {
     struct emit_EmitCond *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int k;
     const char * ctype;
@@ -2049,7 +2049,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2586 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCond_emit_EmitCondOps_lower_cond_to_var(void *self, int n, int ind) {
     struct emit_EmitCond *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     const char * cn = ct_source_ct_internf("_ct_c%d", ct_host->into.ntmp);
     if ((!cn))     {
@@ -2082,7 +2082,7 @@ const struct emit_EmitCondOps_vtbl ct_emit_EmitCond_emit_EmitCondOps_vtable = {
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2605 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInit_emit_EmitInitOps_sb_rewrite_init(void *self, const char * t, int len, int si) {
     struct emit_EmitInit *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int starts[64];
     int ends[64];
@@ -2319,7 +2319,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInit_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2783 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInit_emit_EmitInitOps_emit_raw_init(void *self, int raw, const char * type, const char * dims, int assign) {
     struct emit_EmitInit *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     const char * t;
     const char * base;
@@ -2406,7 +2406,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInit_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2860 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInit_emit_EmitInitOps_emit_range_init(void *self, int n) {
     struct emit_EmitInit *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     long k;
     long start;
@@ -2452,7 +2452,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInit_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2891 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInit_emit_EmitInitOps_emit_brace_init(void *self, int n) {
     struct emit_EmitInit *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int e;
     int count;
@@ -2482,7 +2482,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInit_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2914 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInit_emit_EmitInitOps_emit_map_brace_init(void *self, int n) {
     struct emit_EmitInit *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int it;
     int count;
@@ -2526,7 +2526,7 @@ const struct emit_EmitInitOps_vtbl ct_emit_EmitInit_emit_EmitInitOps_vtable = {
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2944 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit_EmitExprOps_emit_type_name(void *self, const char * type, const char * name) {
     struct emit_EmitExpr *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     return emit_g_slices.expr->__emit_emitexprops_vptr->emit_type_name_dims(emit_g_slices.expr, type, name, "");
 }
@@ -2534,7 +2534,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2950 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit_EmitExprOps_emit_type_name_dims(void *self, const char * type, const char * name, const char * dims) {
     struct emit_EmitExpr *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     const char * star;
     const char * sub;
@@ -2575,7 +2575,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:2985 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit_EmitExprOps_emit_ref_arg(void *self, int n) {
     struct emit_EmitExpr *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int k;
     if (n < 0)     {
@@ -2599,7 +2599,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3013 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit_EmitExprOps_emit_value_for(void *self, const char * want, int n) {
     struct emit_EmitExpr *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     char * t = ct_source_ScratchNs_scratch_alloc(TEXT_LIMIT);
     int d = 0;
@@ -2636,7 +2636,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3042 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit_EmitExprOps_emit_cond(void *self, int n) {
     struct emit_EmitExpr *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     const char * op;
     (void)(ct_host);
@@ -2677,7 +2677,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3062 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit_EmitExprOps_emit_indent(void *self, int n) {
     struct emit_EmitExpr *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int i;
     (void)(ct_host);
@@ -2690,7 +2690,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3071 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit_EmitExprOps_emit_expr(void *self, int n) {
     struct emit_EmitExpr *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int nk;
     (void)(ct_host);
@@ -2982,7 +2982,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3279 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit_EmitExprOps_emit_outconv(void *self, int n) {
     struct emit_EmitExpr *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int i;
     int rid;
@@ -3059,7 +3059,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3344 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit_EmitExprOps_em_expr_slice_get(void *self, int n, int nk) {
     struct emit_EmitExpr *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     const char * et = (*ct_ast_Arena_node(ct_host->env.arena, n)).text;
@@ -3082,7 +3082,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3363 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit_EmitExprOps_em_expr_slice_index(void *self, int n, int nk) {
     struct emit_EmitExpr *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     const char * et = (*ct_ast_Arena_node(ct_host->env.arena, n)).text;
@@ -3105,7 +3105,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3382 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExpr_emit_EmitExprOps_em_expr_slice_range(void *self, int n, int nk) {
     struct emit_EmitExpr *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     const char * et = (*ct_ast_Arena_node(ct_host->env.arena, n)).text;
@@ -3199,7 +3199,7 @@ const struct emit_EmitExprOps_vtbl ct_emit_EmitExpr_emit_EmitExprOps_vtable = {
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3442 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_emit_EmitArgTempOps_argtemp_index(void *self, int n) {
     struct emit_EmitArgTemp *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int i;
     (void)(ct_host);
@@ -3214,7 +3214,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3452 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_decls(void *self, int n) {
     struct emit_EmitArgTemp *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int i;
     for (i = 0; i < ct_ast_CallTemps_nargtemp(ct_grammar_ct_parser_calltemps()); i++)     {
@@ -3235,7 +3235,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3467 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_releases(void *self, int n) {
     struct emit_EmitArgTemp *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int i;
     for (i = (ct_ast_CallTemps_nargtemp(ct_grammar_ct_parser_calltemps()) - 1); i >= 0; i--)     {
@@ -3264,7 +3264,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3488 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp(void *self, int n) {
     struct emit_EmitArgTemp *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int i;
     int rid;
@@ -3324,7 +3324,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3533 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_emit_EmitArgTempOps_emit_argtemp_stmts(void *self, int n, int ind) {
     struct emit_EmitArgTemp *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int i;
     int save_bypass;
@@ -3413,7 +3413,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3609 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_emit_EmitArgTempOps_emit_format_stmts(void *self, int n, int ind) {
     struct emit_EmitArgTemp *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int it;
     const char * tname;
@@ -3523,7 +3523,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3708 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitArgTemp_emit_EmitArgTempOps_emit_format(void *self, int n) {
     struct emit_EmitArgTemp *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int k;
     int it;
@@ -3653,7 +3653,7 @@ const struct emit_EmitArgTempOps_vtbl ct_emit_EmitArgTemp_emit_EmitArgTempOps_vt
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3803 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_emit_field(void *self, int n, int ind) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int nk;
     (void)(ct_host);
@@ -3919,7 +3919,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:3904 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_emit_inline(void *self, int n) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int nk;
     (void)(ct_host);
@@ -4188,7 +4188,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4018 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_em_field_field_union(void *self, int n, int ind, int nk) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int c;
@@ -4209,7 +4209,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4037 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_em_field_fields(void *self, int n, int ind, int nk) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(ind);
     (void)(nk);
@@ -4250,7 +4250,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4073 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_assign(void *self, int n, int nk) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if (ct_semantics_OwnHost_sb_struct_assign_check(ct_emit_own_host(), n) != 0)     {
@@ -4315,7 +4315,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4097 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_bin_comma(void *self, int n, int nk) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     fputs("(", ct_host->env.out);
@@ -4333,7 +4333,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4111 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_decl_field(void *self, int n, int nk) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     if (((nk == N_DECL) && (ct_semantics_OwnHost_sb_struct_decl_check(ct_emit_own_host(), n) != 0)))     {
         return (-1);
@@ -4413,7 +4413,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4188 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_decls(void *self, int n, int nk) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int c = (*ct_ast_Arena_node(ct_host->env.arena, n)).a;
@@ -4474,7 +4474,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4236 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_expr(void *self, int n, int nk) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if ((((*ct_ast_Arena_node(ct_host->env.arena, n)).a >= 0) && ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_TRY)))     {
@@ -4486,7 +4486,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4250 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_field_bitfield(void *self, int n, int nk) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     fputs((*ct_ast_Arena_node(ct_host->env.arena, n)).text, ct_host->env.out);
@@ -4506,7 +4506,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4265 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_post(void *self, int n, int nk) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, (*ct_ast_Arena_node(ct_host->env.arena, n)).a) != 0)     {
@@ -4519,7 +4519,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4276 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_em_inline_try(void *self, int n, int nk) {
     struct emit_EmitInline *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int save;
@@ -4549,7 +4549,7 @@ const struct emit_EmitInlineOps_vtbl ct_emit_EmitInline_emit_EmitInlineOps_vtabl
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4363 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_addr(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if ((((*ct_ast_Arena_node(ct_host->env.arena, n)).a >= 0) && ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_VAR)))     {
@@ -4566,7 +4566,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4381 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_adtctor(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int adi2;
@@ -4628,7 +4628,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4440 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_arrow(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if (ct_emit_EmitWritersNs_em_postfix_base(ct_host, (*ct_ast_Arena_node(ct_host->env.arena, n)).a) != 0)     {
@@ -4641,7 +4641,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4451 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_assign(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if (ct_semantics_OwnHost_sb_struct_assign_check(ct_emit_own_host(), n) != 0)     {
@@ -4711,7 +4711,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4479 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_bin(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     const char * op;
@@ -4819,7 +4819,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4518 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_bin_comma(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     fputs("(", ct_host->env.out);
@@ -4837,7 +4837,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4532 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_box(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int a = (*ct_ast_Arena_node(ct_host->env.arena, n)).aux;
@@ -4908,7 +4908,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4606 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_cast(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     return ct_emit_EmitWritersNs_em_cast_write(ct_host, n, 0);
@@ -4917,7 +4917,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4614 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_compound(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     fprintf(ct_host->env.out, "(%s)", (*ct_ast_Arena_node(ct_host->env.arena, n)).text);
@@ -4927,7 +4927,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4626 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_deref(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     fputs("(*", ct_host->env.out);
@@ -4941,7 +4941,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4638 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_fnum(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     fputs((*ct_ast_Arena_node(ct_host->env.arena, n)).text, ct_host->env.out);
@@ -4951,7 +4951,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4648 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_index(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if (ct_emit_EmitWritersNs_em_postfix_base(ct_host, (*ct_ast_Arena_node(ct_host->env.arena, n)).a) != 0)     {
@@ -4968,7 +4968,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4661 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_into(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if ((!(*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0]))     {
@@ -4986,7 +4986,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4676 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_into_self(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int owner = (*ct_ast_Arena_node(ct_host->env.arena, n)).num;
@@ -5012,7 +5012,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4696 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_member(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int a = (*ct_ast_Arena_node(ct_host->env.arena, n)).a;
@@ -5027,7 +5027,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4715 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_newobj(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if ((!ct_host->fails.cur_ret[0]))     {
@@ -5044,7 +5044,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4740 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_num(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     fprintf(ct_host->env.out, "%ld%s", (*ct_ast_Arena_node(ct_host->env.arena, n)).num, (*ct_ast_Arena_node(ct_host->env.arena, n)).text);
@@ -5054,7 +5054,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4751 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_offsetof(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     const char * ot = (*ct_ast_Arena_node(ct_host->env.arena, n)).text;
@@ -5070,7 +5070,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4767 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_opt(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int use_temp = ((*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0] != 0);
@@ -5141,7 +5141,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4807 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_post(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if (emit_g_slices.expr->__emit_emitexprops_vptr->emit_expr(emit_g_slices.expr, (*ct_ast_Arena_node(ct_host->env.arena, n)).a) != 0)     {
@@ -5154,7 +5154,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4818 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_pre(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     fputs((((*ct_ast_Arena_node(ct_host->env.arena, n)).aux == P_INC) ? "++" : "--"), ct_host->env.out);
@@ -5164,7 +5164,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4828 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_raw(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     {
@@ -5177,7 +5177,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4845 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_sizeof(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if (((*ct_ast_Arena_node(ct_host->env.arena, n)).aux && ((*ct_ast_Arena_node(ct_host->env.arena, n)).a < 0)))     {
@@ -5204,7 +5204,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4871 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_tern(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if (((*ct_ast_Arena_node(ct_host->env.arena, n)).sflags & SFLAG_LOWERED) != 0)     {
@@ -5230,7 +5230,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4892 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_unary(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if ((*ct_ast_Arena_node(ct_host->env.arena, n)).aux == U_NEG)     {
@@ -5254,7 +5254,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4906 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitExprKind_emit_EmitExprKindOps_em_expr_vaarg(void *self, int n, int nk) {
     struct emit_EmitExprKind *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     const char * vt = (*ct_ast_Arena_node(ct_host->env.arena, n)).text;
@@ -5303,7 +5303,7 @@ const struct emit_EmitExprKindOps_vtbl ct_emit_EmitExprKind_emit_EmitExprKindOps
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:4927 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit_EmitCallOps_em_expr_call(void *self, int n, int nk) {
     struct emit_EmitCall *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     {
@@ -5457,7 +5457,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5066 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit_EmitCallOps_em_expr_mcall(void *self, int n, int nk) {
     struct emit_EmitCall *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int c;
@@ -5495,7 +5495,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5095 */
 static __attribute__((unused)) __attribute__((unused)) void ct_emit_EmitCall_emit_EmitCallOps_em_mc_own_args(void *self, int n) {
     struct emit_EmitCall *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int a0;
     if (((((*ct_ast_Arena_node(ct_host->env.arena, n)).text2 && ((strcmp((*ct_ast_Arena_node(ct_host->env.arena, n)).text2, "release") == 0) || (strcmp((*ct_ast_Arena_node(ct_host->env.arena, n)).text2, "drop") == 0))) && ((*ct_ast_Arena_node(ct_host->env.arena, n)).a >= 0)) && ((*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).kind == N_VAR)))     {
@@ -5537,7 +5537,7 @@ static __attribute__((unused)) __attribute__((unused)) void ct_emit_EmitCall_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5164 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit_EmitCallOps_em_mc_aux5(void *self, int n) {
     struct emit_EmitCall *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int mi;
     int bj;
@@ -5576,7 +5576,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5190 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit_EmitCallOps_em_mc_aux12(void *self, int n) {
     struct emit_EmitCall *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     const char * rt = (*ct_ast_Arena_node(ct_host->env.arena, n)).text;
     const char * tg = (*ct_ast_Arena_node(ct_host->env.arena, n)).text4;
@@ -5639,7 +5639,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5238 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCall_emit_EmitCallOps_em_mc_aux6(void *self, int n) {
     struct emit_EmitCall *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     const char * rt;
     const char * rk;
@@ -5751,7 +5751,7 @@ const struct emit_EmitCallOps_vtbl ct_emit_EmitCall_emit_EmitCallOps_vtable = {
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5360 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCallTail_emit_EmitCallTailOps_em_mc_aux7(void *self, int n) {
     struct emit_EmitCallTail *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int c2;
     const char * base;
@@ -5837,7 +5837,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCallTail_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5436 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCallTail_emit_EmitCallTailOps_em_mc_aux9(void *self, int n) {
     struct emit_EmitCallTail *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int c2;
     const char * base;
@@ -5926,7 +5926,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCallTail_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5518 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCallTail_emit_EmitCallTailOps_em_mc_aux11(void *self, int n) {
     struct emit_EmitCallTail *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int c2;
     const char * base;
@@ -6011,7 +6011,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCallTail_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5588 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitCallTail_emit_EmitCallTailOps_em_mc_tail(void *self, int n) {
     struct emit_EmitCallTail *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     const char * tname;
     const char * low;
@@ -6273,7 +6273,7 @@ const struct emit_EmitCallTailOps_vtbl ct_emit_EmitCallTail_emit_EmitCallTailOps
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5789 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitTry_emit_EmitTryOps_em_expr_try(void *self, int n, int nk) {
     struct emit_EmitTry *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     struct semantics_OwnHost * _ct_tmp483 = ct_emit_own_host();
@@ -6469,7 +6469,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitTry_emit_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:5974 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitTry_emit_EmitTryOps_em_try_stmts(void *self, int n, int ind, char * out, int cap) {
     struct emit_EmitTry *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     struct semantics_OwnHost * _ct_tmp486 = ct_emit_own_host();
     int hplace = ct_semantics_OwnHost_sb_value_drop_place(_ct_tmp486, (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
@@ -6665,7 +6665,7 @@ const struct emit_EmitTryOps_vtbl ct_emit_EmitTry_emit_EmitTryOps_vtable = {
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6140 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decl(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtDecl *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     const char * tp = (*ct_ast_Arena_node(ct_host->env.arena, n)).text;
@@ -6775,7 +6775,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtDecl_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6251 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_em_node_decls(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtDecl *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int c = (*ct_ast_Arena_node(ct_host->env.arena, n)).a;
@@ -6839,7 +6839,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtDecl_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6316 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_emit_decl_chain(void *self, int n, int ind) {
     struct emit_EmitStmtDecl *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int q;
     if ((*ct_ast_Arena_node(ct_host->env.arena, n)).kind != N_DECL)     {
@@ -6862,7 +6862,7 @@ const struct emit_EmitStmtDeclOps_vtbl ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6330 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitFunc_emit_EmitFuncOps_em_node_func(void *self, int n, int ind, int nk) {
     struct emit_EmitFunc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int c;
@@ -6991,7 +6991,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitFunc_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6489 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitFunc_emit_EmitFuncOps_em_node_ret(void *self, int n, int ind, int nk) {
     struct emit_EmitFunc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if ((((*ct_ast_Arena_node(ct_host->env.arena, n)).a >= 0) && (emit_g_slices.cond->__emit_emitcondops_vptr->lower_conditionals(emit_g_slices.cond, (*ct_ast_Arena_node(ct_host->env.arena, n)).a, ind) != 0)))     {
@@ -7176,7 +7176,7 @@ const struct emit_EmitFuncOps_vtbl ct_emit_EmitFunc_emit_EmitFuncOps_vtable = {
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6710 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_emit_EmitControlOps_em_node_if(void *self, int n, int ind, int nk) {
     struct emit_EmitControl *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     struct semantics_FldSnap pre;
@@ -7230,7 +7230,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6756 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_emit_EmitControlOps_em_node_for(void *self, int n, int ind, int nk) {
     struct emit_EmitControl *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int init = (*ct_ast_Arena_node(ct_host->env.arena, n)).a;
@@ -7351,7 +7351,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6861 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_emit_EmitControlOps_em_node_foreach(void *self, int n, int ind, int nk) {
     struct emit_EmitControl *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int c;
@@ -7455,7 +7455,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:6966 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_emit_EmitControlOps_em_node_while(void *self, int n, int ind, int nk) {
     struct emit_EmitControl *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if (emit_g_slices.hoist->__emit_emithoistops_vptr->cond_receiver_check(emit_g_slices.hoist, (*ct_ast_Arena_node(ct_host->env.arena, n)).a) != 0)     {
@@ -7500,7 +7500,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7010 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_emit_EmitControlOps_em_node_dowhile(void *self, int n, int ind, int nk) {
     struct emit_EmitControl *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int b;
@@ -7542,7 +7542,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7050 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_emit_EmitControlOps_em_node_loop(void *self, int n, int ind, int nk) {
     struct emit_EmitControl *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int k;
@@ -7578,7 +7578,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7081 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitControl_emit_EmitControlOps_em_node_switch(void *self, int n, int ind, int nk) {
     struct emit_EmitControl *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if (emit_g_slices.cond->__emit_emitcondops_vptr->cond_has_hoist(emit_g_slices.cond, (*ct_ast_Arena_node(ct_host->env.arena, n)).a))     {
@@ -7630,7 +7630,7 @@ const struct emit_EmitControlOps_vtbl ct_emit_EmitControl_emit_EmitControlOps_vt
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7117 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_block(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int c;
@@ -7675,7 +7675,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7160 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_break(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int r;
@@ -7695,7 +7695,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7179 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_cont(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int r;
@@ -7715,7 +7715,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7194 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(ct_host);
     (void)(n);
@@ -7727,7 +7727,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7205 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_defer_run(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     if ((*ct_ast_Arena_node(ct_host->env.arena, n)).aux >= 3)     {
@@ -7739,7 +7739,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7216 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_delete(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int si;
@@ -7835,7 +7835,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7309 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_empty(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(ct_host);
     (void)(n);
@@ -7847,7 +7847,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7320 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expr_matseq(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     return emit_g_slices.node->__emit_emitnodeops_vptr->emit_node(emit_g_slices.node, (*ct_ast_Arena_node(ct_host->env.arena, n)).a, ind);
@@ -7856,7 +7856,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7328 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_expression_statement(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     if ((((nk == N_ASSIGN) || (nk == N_EXPR)) && ((*ct_ast_Arena_node(ct_host->env.arena, n)).a >= 0)))     {
         int root = ((nk == N_ASSIGN) ? (*ct_ast_Arena_node(ct_host->env.arena, n)).b : (*ct_ast_Arena_node(ct_host->env.arena, n)).a);
@@ -7935,7 +7935,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7406 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_goto(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     emit_g_slices.expr->__emit_emitexprops_vptr->emit_indent(emit_g_slices.expr, ind);
@@ -7946,7 +7946,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7417 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_label(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int c;
@@ -7966,7 +7966,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7437 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_matseq(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int ms;
@@ -8001,7 +8001,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7469 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_em_node_sassert(void *self, int n, int ind, int nk) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     static int sassert_n = 0;
     int k;
@@ -8023,7 +8023,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7491 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_row(void *self, int arm, const char * p, const char * end, int k, int leading_and, int * ncond) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     const char * eq;
     const char * semi;
@@ -8058,7 +8058,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7517 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps_emit_cond_rows(void *self, int arm, const char * p, const char * end, int k, int * ncond) {
     struct emit_EmitStmtMisc *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int first = 1;
     if (p >= end)     {
@@ -8101,7 +8101,7 @@ const struct emit_EmitStmtMiscOps_vtbl ct_emit_EmitStmtMisc_emit_EmitStmtMiscOps
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7537 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_em_node_case(void *self, int n, int ind, int nk) {
     struct emit_EmitMatch *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int c;
@@ -8153,7 +8153,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7588 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_em_node_match(void *self, int n, int ind, int nk) {
     struct emit_EmitMatch *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int k;
@@ -8273,7 +8273,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7683 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_emit_arm_conds(void *self, int arm, int k, int * ncond) {
     struct emit_EmitMatch *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     const char * enc;
     const char * p;
@@ -8324,7 +8324,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7723 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_emit_match_arm(void *self, int arm, int ind, int k, int ptr) {
     struct emit_EmitMatch *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int b;
     int i;
@@ -8385,7 +8385,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7768 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_emit_match_arm_ext(void *self, int arm, int ind, int k, int set_matched) {
     struct emit_EmitMatch *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int guard;
     int b;
@@ -8439,7 +8439,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7808 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_match_bind_emit(void *self, int arm, int ind, int k) {
     struct emit_EmitMatch *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int i;
     for (i = (*ct_ast_Arena_node(ct_host->env.arena, arm)).a; i >= 0; i = (*ct_ast_Arena_node(ct_host->env.arena, i)).next)     {
@@ -8453,7 +8453,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7819 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_match_bind_one(void *self, int arm, int bind, int ind, int k) {
     struct emit_EmitMatch *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int decl;
     int raw;
@@ -8474,7 +8474,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7833 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_match_bind_text(void *self, int arm, int bind, int k) {
     struct emit_EmitMatch *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     const char * path;
     int raw;
@@ -8674,7 +8674,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7986 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_match_expr_emit(void *self, int n) {
     struct emit_EmitMatch *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     if ((*ct_ast_Arena_node(ct_host->env.arena, n)).text3[0])     {
         fputs((*ct_ast_Arena_node(ct_host->env.arena, n)).text3, ct_host->env.out);
@@ -8686,7 +8686,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:7997 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_match_expr_emit_at(void *self, int n, int ind, char * out, int cap) {
     struct emit_EmitMatch *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int k;
     int arm;
@@ -8867,7 +8867,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emi
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8136 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_match_extended(void *self, int n) {
     struct emit_EmitMatch *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int arm;
     for (arm = (*ct_ast_Arena_node(ct_host->env.arena, n)).b; arm >= 0; arm = (*ct_ast_Arena_node(ct_host->env.arena, arm)).next)     {
@@ -8895,7 +8895,7 @@ const struct emit_EmitMatchOps_vtbl ct_emit_EmitMatch_emit_EmitMatchOps_vtable =
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8150 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_emit_EmitRecipeOps_emit_recipe(void *self, struct program_MapTable * m, struct program_MapBind * b, int recv, int args, int at) {
     struct emit_EmitRecipe *_self = self;
-    struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * e = _self->e;
     (void)(e);
     int n;
     int rc;
@@ -8918,7 +8918,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8170 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_emit_EmitRecipeOps_emit_recipe_impl(void *self, struct program_MapTable * m, struct program_MapBind * b, int recv, int args, int at, int * actual, int * half) {
     struct emit_EmitRecipe *_self = self;
-    struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * e = _self->e;
     (void)(e);
     const char * arg;
     int i;
@@ -9084,7 +9084,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8289 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_emit_EmitRecipeOps_map_actual_slots(void *self, int n) {
     struct emit_EmitRecipe *_self = self;
-    struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * e = _self->e;
     (void)(e);
     if (n < 0)     {
         return 1;
@@ -9101,7 +9101,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8299 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_emit_EmitRecipeOps_map_actual_span(void *self, int recv, int args, int type_host, int idx, int * half) {
     struct emit_EmitRecipe *_self = self;
-    struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * e = _self->e;
     (void)(e);
     int n = args;
     int slot = 0;
@@ -9130,7 +9130,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8323 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_emit_EmitRecipeOps_map_emit_actual(void *self, int n, int half) {
     struct emit_EmitRecipe *_self = self;
-    struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * e = _self->e;
     (void)(e);
     int cv;
     if (half == 0)     {
@@ -9170,7 +9170,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8353 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_emit_EmitRecipeOps_map_subst_arg(void *self, const char * s, struct program_MapTable * m, struct program_MapBind * b, int * actual, int * half) {
     struct emit_EmitRecipe *_self = self;
-    struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * e = _self->e;
     (void)(e);
     const char * tok;
     const char * tp;
@@ -9358,7 +9358,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_em
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8495 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitRecipe_emit_EmitRecipeOps_map_visible(void *self, int i) {
     struct emit_EmitRecipe *_self = self;
-    struct emit_Emitter * e = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * e = _self->e;
     (void)(e);
     int u;
     int d;
@@ -9412,7 +9412,7 @@ const struct emit_EmitRecipeOps_vtbl ct_emit_EmitRecipe_emit_EmitRecipeOps_vtabl
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8529 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_arg(void *self, int n) {
     struct emit_EmitClosureHost *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     if (emit_g_slices.closure->__emit_emitclosureops_vptr->emit_closure_fn(emit_g_slices.closure, n) != 0)     {
         return (-1);
@@ -9424,7 +9424,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitClosureHo
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8537 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_decl(void *self, int n) {
     struct emit_EmitClosureHost *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int ci = (*ct_ast_Arena_node(ct_host->env.arena, (*ct_ast_Arena_node(ct_host->env.arena, n)).a)).num;
     fprintf(ct_host->env.out, "struct _ct_cl_env_%d __attribute__((unused)) _ct_cl_env_v_%d = { ", ci, ci);
@@ -9447,7 +9447,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitClosureHo
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8558 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_env(void *self, int n) {
     struct emit_EmitClosureHost *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int ci = (*ct_ast_Arena_node(ct_host->env.arena, n)).num;
     fprintf(ct_host->env.out, "&(struct _ct_cl_env_%d){ ", ci);
@@ -9461,7 +9461,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitClosureHo
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8569 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_fn(void *self, int n) {
     struct emit_EmitClosureHost *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int ci = (*ct_ast_Arena_node(ct_host->env.arena, n)).num;
     fprintf(ct_host->env.out, "_ct_cl_tramp_%d", ci);
@@ -9471,7 +9471,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitClosureHo
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8578 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitClosureHost_emit_EmitClosureOps_emit_closure_values(void *self, int ci) {
     struct emit_EmitClosureHost *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     struct symbols_Closure * c = (&ct_symbols_Symbols_scope(ct_host->env.sym)->closures[ci]);
     int k;
@@ -9518,7 +9518,7 @@ const struct emit_EmitClosureOps_vtbl ct_emit_EmitClosureHost_emit_EmitClosureOp
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8612 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitNode_emit_EmitNodeOps_emit_node(void *self, int n, int ind) {
     struct emit_EmitNode *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int nk;
     (void)(ct_host);
@@ -9791,7 +9791,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitNode_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8768 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitNode_emit_EmitNodeOps_ensure_reach(void *self, int need) {
     struct emit_EmitNode *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     if (((need < 0) || (need > 65536)))     {
         return (-1);
@@ -9807,7 +9807,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitNode_emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8777 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitNode_emit_EmitNodeOps_fail_unknown_statement(void *self, int nk) {
     struct emit_EmitNode *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     const char * msg = ct_source_ct_scratch_fmt("unknown statement node (kind %d)", nk);
     return ct_host->__emit_emitops_vptr->fail(ct_host, msg);
@@ -9822,7 +9822,7 @@ const struct emit_EmitNodeOps_vtbl ct_emit_EmitNode_emit_EmitNodeOps_vtable = {
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8788 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_emit_EmitSupport_emit_EmitSupportOps_emit_overload_suffix(void *self, int impl_node, int m) {
     struct emit_EmitSupport *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     char * buf = 0;
     int cap = 0;
@@ -9873,7 +9873,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_emit_Emit
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8819 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_emit_EmitSupportOps_node_mentions(void *self, int n, const char * name) {
     struct emit_EmitSupport *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(ct_host);
     for (; n >= 0; n = (*ct_ast_Arena_node(ct_host->env.arena, n)).next)     {
@@ -9902,7 +9902,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8838 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_emit_EmitSupportOps_unit_has_drop_impl(void *self, int u, int si) {
     struct emit_EmitSupport *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int n;
     if ((((u < 0) || (u >= (*ct_host->view.nunits))) || (si < 0)))     {
@@ -9919,7 +9919,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8852 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_emit_EmitSupportOps_drop_visible(void *self, int si) {
     struct emit_EmitSupport *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int owner;
     if (ct_host->view.cur_unit < 0)     {
@@ -9951,7 +9951,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8869 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_emit_EmitSupportOps_adt_row_for_emit(void *self, const char * tag) {
     struct emit_EmitSupport *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int a;
     int n;
@@ -10007,7 +10007,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8900 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_emit_EmitSupportOps_closure_var_lookup(void *self, const char * name) {
     struct emit_EmitSupport *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     int i;
     for (i = (ct_host->closure.nclvar - 1); i >= 0; i--)     {
@@ -10021,7 +10021,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8910 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_emit_EmitSupportOps_em_expr_str(void *self, int n, int nk) {
     struct emit_EmitSupport *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     const char * lit = ct_ast_StrPoolNs_strpool_at((*ct_ast_Arena_node(ct_host->env.arena, n)).num);
@@ -10040,7 +10040,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_e
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:8939 */
 static __attribute__((unused)) __attribute__((unused)) int ct_emit_EmitSupport_emit_EmitSupportOps_em_expr_var(void *self, int n, int nk) {
     struct emit_EmitSupport *_self = self;
-    struct emit_Emitter * ct_host = (struct emit_Emitter *)(_self->e);
+    struct emit_Emitter * ct_host = _self->e;
     (void)(ct_host);
     (void)(nk);
     int ci;
@@ -10140,43 +10140,43 @@ const struct emit_EmitBufOps_vtbl ct_emit_EmitBuf_emit_EmitBufOps_vtable = {
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:544 */
 void ct_emit_Emitter_writers_init(struct emit_Emitter *self) {
     struct emit_Emitter *_self = self;
-    emit_g_hoist.e = (void *)(_self);
+    emit_g_hoist.e = (struct emit_Emitter *)(_self);
     emit_g_slices.hoist = (&emit_g_hoist);
-    emit_g_cond.e = (void *)(_self);
+    emit_g_cond.e = (struct emit_Emitter *)(_self);
     emit_g_slices.cond = (&emit_g_cond);
-    emit_g_init.e = (void *)(_self);
+    emit_g_init.e = (struct emit_Emitter *)(_self);
     emit_g_slices.init = (&emit_g_init);
-    emit_g_expr.e = (void *)(_self);
+    emit_g_expr.e = (struct emit_Emitter *)(_self);
     emit_g_slices.expr = (&emit_g_expr);
-    emit_g_argtemp.e = (void *)(_self);
+    emit_g_argtemp.e = (struct emit_Emitter *)(_self);
     emit_g_slices.argtemp = (&emit_g_argtemp);
-    emit_g_inl.e = (void *)(_self);
+    emit_g_inl.e = (struct emit_Emitter *)(_self);
     emit_g_slices.inl = (&emit_g_inl);
-    emit_g_exprkind.e = (void *)(_self);
+    emit_g_exprkind.e = (struct emit_Emitter *)(_self);
     emit_g_slices.exprkind = (&emit_g_exprkind);
-    emit_g_call.e = (void *)(_self);
+    emit_g_call.e = (struct emit_Emitter *)(_self);
     emit_g_slices.call = (&emit_g_call);
-    emit_g_calltail.e = (void *)(_self);
+    emit_g_calltail.e = (struct emit_Emitter *)(_self);
     emit_g_slices.calltail = (&emit_g_calltail);
-    emit_g_try.e = (void *)(_self);
+    emit_g_try.e = (struct emit_Emitter *)(_self);
     emit_g_slices.try = (&emit_g_try);
-    emit_g_stmtdecl.e = (void *)(_self);
+    emit_g_stmtdecl.e = (struct emit_Emitter *)(_self);
     emit_g_slices.stmtdecl = (&emit_g_stmtdecl);
-    emit_g_func.e = (void *)(_self);
+    emit_g_func.e = (struct emit_Emitter *)(_self);
     emit_g_slices.func = (&emit_g_func);
-    emit_g_control.e = (void *)(_self);
+    emit_g_control.e = (struct emit_Emitter *)(_self);
     emit_g_slices.control = (&emit_g_control);
-    emit_g_misc.e = (void *)(_self);
+    emit_g_misc.e = (struct emit_Emitter *)(_self);
     emit_g_slices.misc = (&emit_g_misc);
-    emit_g_match.e = (void *)(_self);
+    emit_g_match.e = (struct emit_Emitter *)(_self);
     emit_g_slices.match = (&emit_g_match);
-    emit_g_recipe.e = (void *)(_self);
+    emit_g_recipe.e = (struct emit_Emitter *)(_self);
     emit_g_slices.recipe = (&emit_g_recipe);
-    emit_g_closure.e = (void *)(_self);
+    emit_g_closure.e = (struct emit_Emitter *)(_self);
     emit_g_slices.closure = (&emit_g_closure);
-    emit_g_node.e = (void *)(_self);
+    emit_g_node.e = (struct emit_Emitter *)(_self);
     emit_g_slices.node = (&emit_g_node);
-    emit_g_support.e = (void *)(_self);
+    emit_g_support.e = (struct emit_Emitter *)(_self);
     emit_g_slices.support = (&emit_g_support);
     emit_g_expr.bypass_node = (-1);
 }
