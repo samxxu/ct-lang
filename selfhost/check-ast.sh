@@ -2393,6 +2393,16 @@ else
     bad "SH-209 DG-11 sha_collect_rec full/r cleanup" "$(sed -n '1,14p' "$work/p209freeladdersha.out")"
 fi
 
+# SH-209 DG-11: pkg_index_verify's row-error buffer (`errs`, count `cerr`) uses
+# the canonical `source::TextNs::release` helper (no direct free(), 4 release
+# sites, no new char * spelling). The probe checks source shape only; the index
+# verify fixtures cover the diagnostics and generated output.
+if sh test/ast/p209_free_ladder_verify.sh >"$work/p209freeladderverify.out" 2>&1; then
+    ok "SH-209 DG-11 pkg_index_verify errs cleanup (canonical release)"
+else
+    bad "SH-209 DG-11 pkg_index_verify errs cleanup" "$(sed -n '1,14p' "$work/p209freeladderverify.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
