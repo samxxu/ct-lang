@@ -3515,17 +3515,17 @@ impl ParseFuncOps for ParseImpl {
                 fixed = (char *)0;
                 fixedcap = 0;
                 if (h_p->wire.sup->ps_rewrite_init_text( ret, raw, &fixed, &fixedcap) != 0) {
-                    free(fixed);
+                    source::TextNs::release(&fixed, &fixedcap);
                     return -1;
                 }
                 off = ast::StrPoolNs::strpool_begin();
                 for (k = 0; fixed[k]; k++)
                     if (ast::StrPoolNs::strpool_put( fixed[k]) != 0) {
-                        free(fixed);
+                        source::TextNs::release(&fixed, &fixedcap);
                         return h_p->wire.sup->ps_fail( "initializer is too long");
                     }
                 ast::StrPoolNs::strpool_end();
-                free(fixed);
+                source::TextNs::release(&fixed, &fixedcap);
                 (*h_p->wire.arena->node(e)).num = off;
                 (*h_p->wire.arena->node(e)).aux = 1;
             } else if (h_p->wire.st->slices.loop->range_init_ahead()) {

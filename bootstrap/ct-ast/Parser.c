@@ -3381,18 +3381,18 @@ static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *self,
             fixed = (char *)(0);
             fixedcap = 0;
             if (ct_grammar_ParseSupport_ps_rewrite_init_text(h_p->wire.sup, ret, raw, (&fixed), (&fixedcap)) != 0)             {
-                free(fixed);
+                ct_source_TextNs_release((&fixed), (&fixedcap));
                 return (-1);
             }
             off = ct_ast_StrPoolNs_strpool_begin();
             for (k = 0; fixed[k]; k++)             {
                 if (ct_ast_StrPoolNs_strpool_put(fixed[k]) != 0)                 {
-                    free(fixed);
+                    ct_source_TextNs_release((&fixed), (&fixedcap));
                     return ct_grammar_ParseSupport_ps_fail(h_p->wire.sup, "initializer is too long");
                 }
             }
             ct_ast_StrPoolNs_strpool_end();
-            free(fixed);
+            ct_source_TextNs_release((&fixed), (&fixedcap));
             (*ct_ast_Arena_node(h_p->wire.arena, e)).num = off;
             (*ct_ast_Arena_node(h_p->wire.arena, e)).aux = 1;
         }
