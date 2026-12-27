@@ -670,17 +670,17 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclOps_skip_import(void *self) {
         for (k = 0; k < (nseg - 2); k++)         {
             const char * sk = ct_source_InternNs_intern_len(ct_Vec_lex__TokView_at(&seg, k)->ptr, ct_Vec_lex__TokView_at(&seg, k)->len);
             if ((!sk))             {
-                free(cnp);
+                ct_source_TextNs_release((&cnp), (&pcap));
                 rc = ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, "out of memory");
                 goto done;
             }
             if (((k > 0) && (ct_source_TextNs_cat((&cnp), (&pcap), "_") != 0)))             {
-                free(cnp);
+                ct_source_TextNs_release((&cnp), (&pcap));
                 rc = ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, "qualified name is too long");
                 goto done;
             }
             if (ct_source_TextNs_cat((&cnp), (&pcap), sk) != 0)             {
-                free(cnp);
+                ct_source_TextNs_release((&cnp), (&pcap));
                 rc = ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, "qualified name is too long");
                 goto done;
             }
@@ -692,20 +692,20 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclOps_skip_import(void *self) {
             cn_parent = last;
         }
         if ((!cn_parent))         {
-            free(cnp);
+            ct_source_TextNs_release((&cnp), (&pcap));
             rc = ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, "out of memory");
             goto done;
         }
         cn_whole = ct_source_InternNs_intern(full);
         if ((!cn_whole))         {
-            free(cnp);
+            ct_source_TextNs_release((&cnp), (&pcap));
             rc = ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, "out of memory");
             goto done;
         }
         have_parent = (((tt->__symbols_typeops_vptr->find_type(tt, cn_parent) >= 0) || (at->__symbols_traitops_vptr->find_trait(at, cn_parent) >= 0)) || (adt->__symbols_structops_vptr->find_struct(adt, cn_parent) >= 0));
         have_whole = ((strcmp(cn_parent, cn_whole) != 0) && (((tt->__symbols_typeops_vptr->find_type(tt, cn_whole) >= 0) || (at->__symbols_traitops_vptr->find_trait(at, cn_whole) >= 0)) || (adt->__symbols_structops_vptr->find_struct(adt, cn_whole) >= 0)));
         if (((has_as && have_parent) && have_whole))         {
-            free(cnp);
+            ct_source_TextNs_release((&cnp), (&pcap));
             rc = ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, ct_source_ct_internf("import '%s' is ambiguous: both '%s' and '%s' exist", last, cn_parent, cn_whole));
             goto done;
         }
@@ -719,7 +719,7 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclOps_skip_import(void *self) {
                 base = (nseg - 1);
             }
             else             {
-                free(cnp);
+                ct_source_TextNs_release((&cnp), (&pcap));
                 if ((!has_as))                 {
                     goto done;
                 }
@@ -731,7 +731,7 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclOps_skip_import(void *self) {
                 goto done;
             }
         }
-        free(cnp);
+        ct_source_TextNs_release((&cnp), (&pcap));
         kind = 0;
         tri = at->__symbols_traitops_vptr->find_trait(at, cn);
         if (tri >= 0)         {
@@ -740,21 +740,21 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclOps_skip_import(void *self) {
         for (k = 0; k < base; k++)         {
             const char * sk = ct_source_InternNs_intern_len(ct_Vec_lex__TokView_at(&seg, k)->ptr, ct_Vec_lex__TokView_at(&seg, k)->len);
             if ((((!sk) || ((k > 0) && (ct_source_TextNs_cat((&tgt), (&tcap), "::") != 0))) || (ct_source_TextNs_cat((&tgt), (&tcap), sk) != 0)))             {
-                free(tgt);
+                ct_source_TextNs_release((&tgt), (&tcap));
                 rc = ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, "out of memory");
                 goto done;
             }
         }
         if ((tgt && tgt[0]))         {
             if (((ct_source_TextNs_cat((&tgt), (&tcap), "::") != 0) || (ct_source_TextNs_cat((&tgt), (&tcap), last) != 0)))             {
-                free(tgt);
+                ct_source_TextNs_release((&tgt), (&tcap));
                 rc = ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, "out of memory");
                 goto done;
             }
         }
         else         {
             if (ct_source_TextNs_cat((&tgt), (&tcap), last) != 0)             {
-                free(tgt);
+                ct_source_TextNs_release((&tgt), (&tcap));
                 rc = ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, "out of memory");
                 goto done;
             }
@@ -762,19 +762,19 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclOps_skip_import(void *self) {
         struct symbols_BareTable * w11_bares_38 = ct_symbols_Symbols_bares(_self->p->wire.sym);
         if (w11_bares_38->__symbols_nameops_vptr->add_alias_kind(w11_bares_38, alias, cn, tgt, kind) != 0)         {
             struct symbols_CNameTable * w11_cnames_330 = ct_symbols_Symbols_cnames(_self->p->wire.sym);
-            free(tgt);
+            ct_source_TextNs_release((&tgt), (&tcap));
             rc = ct_grammar_ParseSupport_ps_fail(_self->p->wire.sup, w11_cnames_330->__symbols_cnameops_vptr->last_error(w11_cnames_330));
             goto done;
         }
-        free(tgt);
+        ct_source_TextNs_release((&tgt), (&tcap));
     }
     done:
         ;
         if (ct_Vec_lex__TokView_len(&seg) > 0)         {
             ct_Vec_lex__TokView_release(&seg);
         }
-        free(rel);
-        free(full);
+        ct_source_TextNs_release((&rel), (&relcap));
+        ct_source_TextNs_release((&full), (&fullcap));
         int _ct_retval284 = rc;
         return _ct_retval284;
 }

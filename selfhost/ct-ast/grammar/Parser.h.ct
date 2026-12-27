@@ -1044,28 +1044,28 @@ impl ParseDeclOps for ParseDecl {
                then the symbol. */
             for (k = 0; k < nseg - 2; k++) {
                 const char *sk = source::InternNs::intern_len(seg.at(k)->ptr, seg.at(k)->len);
-                if (!sk) { free(cnp); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
+                if (!sk) { source::TextNs::release(&cnp, &pcap); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
                 if (k > 0 && source::TextNs::cat(&cnp, &pcap, "_") != 0) {
-                    free(cnp); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
+                    source::TextNs::release(&cnp, &pcap); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
                 }
                 if (source::TextNs::cat(&cnp, &pcap, sk) != 0) {
-                    free(cnp); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
+                    source::TextNs::release(&cnp, &pcap); rc = self->p->wire.sup->ps_fail( "qualified name is too long"); goto done;
                 }
             }
             if (cnp && cnp[0]) cn_parent = source::ct_internf("%s_%s", cnp, last);
             else cn_parent = last;
-            if (!cn_parent) { free(cnp); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
+            if (!cn_parent) { source::TextNs::release(&cnp, &pcap); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
             /* Candidate 2, the whole path is the unit (`std::io::Stdout` ->
                `std_io_Stdout`): every segment joined. */
             cn_whole = source::InternNs::intern(full);
-            if (!cn_whole) { free(cnp); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
+            if (!cn_whole) { source::TextNs::release(&cnp, &pcap); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
             have_parent = tt->find_type(cn_parent) >= 0 || at->find_trait(cn_parent) >= 0
                           || adt->find_struct(cn_parent) >= 0;
             have_whole = strcmp(cn_parent, cn_whole) != 0
                          && (tt->find_type(cn_whole) >= 0 || at->find_trait(cn_whole) >= 0
                              || adt->find_struct(cn_whole) >= 0);
             if (has_as && have_parent && have_whole) {
-                free(cnp);
+                source::TextNs::release(&cnp, &pcap);
                 rc = self->p->wire.sup->ps_fail( source::ct_internf(
                          "import '%s' is ambiguous: both '%s' and '%s' exist",
                          last, cn_parent, cn_whole));
@@ -1074,7 +1074,7 @@ impl ParseDeclOps for ParseDecl {
             if (have_parent) { cn = cn_parent; base = nseg - 2; }
             else if (have_whole) { cn = cn_whole; base = nseg - 1; }
             else {
-                free(cnp);
+                source::TextNs::release(&cnp, &pcap);
                 if (!has_as) goto done;      /* a unit with no such type: no alias */
                 if (fns->find_func(cn_parent) >= 0 || fns->find_func(cn_whole) >= 0) {
                     rc = self->p->wire.sup->ps_fail( source::ct_internf(
@@ -1085,7 +1085,7 @@ impl ParseDeclOps for ParseDecl {
                 rc = self->p->wire.sup->ps_fail( "the imported unit does not export that name");
                 goto done;
             }
-            free(cnp);
+            source::TextNs::release(&cnp, &pcap);
             /* Kind: read the trait table first -- a trait is also a TypeRow. */
             kind = 0;
             tri = at->find_trait(cn);
@@ -1096,7 +1096,7 @@ impl ParseDeclOps for ParseDecl {
                 const char *sk = source::InternNs::intern_len(seg.at(k)->ptr, seg.at(k)->len);
                 if (!sk || (k > 0 && source::TextNs::cat(&tgt, &tcap, "::") != 0)
                     || source::TextNs::cat(&tgt, &tcap, sk) != 0) {
-                    free(tgt);
+                    source::TextNs::release(&tgt, &tcap);
                     rc = self->p->wire.sup->ps_fail( "out of memory");
                     goto done;
                 }
@@ -1104,24 +1104,24 @@ impl ParseDeclOps for ParseDecl {
             if (tgt && tgt[0]) {
                 if (source::TextNs::cat(&tgt, &tcap, "::") != 0
                     || source::TextNs::cat(&tgt, &tcap, last) != 0) {
-                    free(tgt); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
+                    source::TextNs::release(&tgt, &tcap); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
                 }
             } else if (source::TextNs::cat(&tgt, &tcap, last) != 0) {
-                free(tgt); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
+                source::TextNs::release(&tgt, &tcap); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
             }
             struct BareTable *w11_bares_38 = self->p->wire.sym->bares();
             if (w11_bares_38->add_alias_kind(alias, cn, tgt, kind) != 0) {
             struct CNameTable *w11_cnames_330 = self->p->wire.sym->cnames();
-                free(tgt);
+                source::TextNs::release(&tgt, &tcap);
                 rc = self->p->wire.sup->ps_fail( w11_cnames_330->last_error());
                 goto done;
             }
-            free(tgt);
+            source::TextNs::release(&tgt, &tcap);
         }
     done:
         if (seg.len() > 0) seg.release();
-        free(rel);
-        free(full);
+        source::TextNs::release(&rel, &relcap);
+        source::TextNs::release(&full, &fullcap);
         return rc;
     }
 
