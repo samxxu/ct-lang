@@ -15,8 +15,11 @@
 - **前置声明膨胀**：248 文件中 3.40 MB（38.1%）/ 133,770 行（50.0%）为重复
   `struct Foo;` 前置声明（每单元 ~550 行重复）；拖慢 install 构建、撑大仓体；
 - **保留标识符（2026-12-28 计量更正）**：卡面旧计 1,834 是 v1.7.11 子串计数（raw 1,860 − 26 词首字面量命中）；当前生成 C 以 `__ct_` 开头的 C 标识符为 **0**（26 个词首命中全在字符串字面量，子串 146）。真正残留是 181 个 `__*_vptr`（7,495 次）与 `__attribute__` 924 等；battle `sh192-reserved-ids` 判 C′、本轮不迁移 `__ct_*`，见下节。
-- **非标准 attribute**：824 行 `__attribute__((unused))`（例 `main.c:565`）；
-  非 GNU 编译器不识别，宜包 `#ifdef __GNUC__` 宏；
+- **非标准 attribute（2026-12-28 计量更正）**：当前 HEAD 生成 C **1,102 行 / 1,129 次 / 62 文件**
+  （卡面旧计 824 行是 v1.7.11 口径；旧示例 `main.c:565` 不适用于 HEAD）；发射源 89 次/14 文件、
+  `lib/core/Str.shim.h` 43 处、test 437 次/55 文件。原方向「包 `#ifdef __GNUC__` 宏」保留为历史
+  建议但本轮未授权；battle `sh192-attributes` 判 B、[D-114](../../docs/decisions/D-114.md)：
+  非 GNU 编译器范围外、本轮不宏化，见下节；
 - **CT_ROR 宏**：`Pkg.shim.h` `#define CT_ROR(x,n)` 双求值 + `n==0` 时移位 UB
   隐患（卡面旧计 12 个调用点；2026-12-27 DEV 实测 main `718f67ddf` 的
   `PkgStore.type.ct` 实为 10 处，均安全，无活动 bug）；宜改 `static inline` 助手；
@@ -29,12 +32,12 @@
 ## 修复方向
 
 - 前置声明按单元引用裁剪，或集中共享 `ct_fwd.h`；
-- `__ct_*` → `_ct_`/`ct_int_`；attribute 宏化；CT_ROR → inline 函数。
+- `__ct_*` → `_ct_`/`ct_int_`；attribute 宏化（待新 accepted D，D-114 未授权）；CT_ROR → inline 函数。
 
 ## 验收
 
 - 仓体 / 行数计量下降（前置声明 < 10% 总行数为目标）；
-- 非 GNU 严格编译路径可编译；seed 两轮逐字节；`check-all` 绿。
+- 非 GNU 严格编译路径可编译：**范围外，需新的 accepted D 另案纳入（D-114）；不得声称已满足**；seed 两轮逐字节；`check-all` 绿。
 
 ## 处置记录：CT_ROR 宏切片（2026-12-27，DEV）
 
@@ -235,4 +238,18 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
   需 REQ 起草新的 accepted D（EDITOR+USER 签收，D-064 追加 `superseded-by`）；不得直接改 accepted 决策/spec。
 - 本轮零代码、零 seed、不占 01-19～01-23 窗口；owner=SH-192 owner(DEV) 登记；重开条件见 D-113/battle。
 - 证据与判决：[battle/sh192-reserved-ids](../../battle/sh192-reserved-ids/verdict.md)。
+## attribute 切片处置（2026-12-28，battle `sh192-attributes` 判 B）
+
+- battle 判 **B**：生成 C 的 `__attribute__((unused))` 本轮保持原样，不实施 `CT_UNUSED` 宏化；
+  非 GNU 编译器支持按 [requirements-pool](../../docs/planning/requirements-pool.md) 登记为
+  out-of-scope/P3；A/A′ 不采，C 不采。记录 [D-114](../../docs/decisions/D-114.md)。
+- 计量：当前 HEAD 生成 C 1,102 行/1,129 次/62 文件；发射源 89 次/14 文件；`Str.shim.h` 43 处；
+  卡面 824 为 v1.7.11 旧口径。生成 C 仍含 constructor/visibility/`__atomic__`/GNU 语句表达式/VLA，
+  仅宏化 `unused` 不能达成“非 GNU 严格编译路径”。
+- 验收口径：`非 GNU 严格编译路径可编译` 改为“范围外、需新的 accepted D 另案纳入”；本窗口零代码，
+  不占 01-19～01-23；owner=SH-192 owner(DEV) 登记，EDITOR/REQ 复核；SH-192 保持 open。
+- README/README.en 已按 D-114 收窄为 GCC/Clang 兼容 `cc` 并注明 GNU 扩展；SH-189 的 MSVC 措辞
+  同步为范围外（不改 verified）；`test/ast/sh131_portability.sh` 的过宽注释留给后续 test owner
+  （不改门禁行为）。
+- 证据与判决：[battle/sh192-attributes](../../battle/sh192-attributes/verdict.md)。
 

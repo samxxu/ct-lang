@@ -337,7 +337,8 @@ int main(void)
 
 ## 8. 兼容性与状态
 
-- **当前版本**：v1.9.0。平台：Linux 与 macOS 可从源码构建（C99 编译器；`atomic` 需要 C11；
+- **当前版本**：v1.9.0。平台：Linux 与 macOS 可从源码构建（GCC/Clang 兼容的 C99 `cc`；生成 C 可能使用
+  GNU 扩展如 `__attribute__`、`__atomic_*`、GNU 语句表达式；`atomic` 需要 C11；
   `ct get` 需要 `git`）；预编译产物为 Linux x64。
 - **兼容承诺**：v1.0 起不再自称 C 超集；C 核心按原语法透传，但函数式宏、strict 边界下的
   `#include` / `#ct-raw` / `extern`、旧版管线语法不再承诺。旧工程用 v0.x 编译器或 `ct migrate`
