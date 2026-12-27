@@ -2333,6 +2333,16 @@ else
     bad "SH-209 DG-11 parse_match covered cleanup" "$(sed -n '1,14p' "$work/p209freeladder.out")"
 fi
 
+# SH-209 DG-11: `ppa_struct_pattern`'s seen bitmap frees through one cleanup
+# helper (one `free(seen)` in the unit, every post-allocation return routed
+# through it), not a repeat-free ladder. The probe checks source shape only;
+# match behaviour fixtures cover the diagnostics and return values.
+if sh test/ast/p209_free_ladder_seen.sh >"$work/p209freeladderseen.out" 2>&1; then
+    ok "SH-209 DG-11 ppa_struct_pattern seen cleanup (single helper)"
+else
+    bad "SH-209 DG-11 ppa_struct_pattern seen cleanup" "$(sed -n '1,14p' "$work/p209freeladderseen.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
