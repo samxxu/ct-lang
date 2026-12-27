@@ -4276,7 +4276,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_type_class_decl(void *s
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
     if (ct_source_TextNs_cat((&spell), (&scap), tname) != 0)     {
-        free(spell);
+        ct_source_TextNs_release((&spell), (&scap));
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
@@ -4284,41 +4284,41 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_type_class_decl(void *s
         const char * seg;
         ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
         if (ct_lex_TokenStream_peek(&_self->wire.stream) != T_ID)         {
-            free(spell);
+            ct_source_TextNs_release((&spell), (&scap));
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "expected a name after '::'");
         }
         seg = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->wire.stream), ct_lex_TokenStream_text_len(&_self->wire.stream));
         if ((((!seg) || (ct_source_TextNs_cat((&spell), (&scap), "::") != 0)) || (ct_source_TextNs_cat((&spell), (&scap), seg) != 0)))         {
-            free(spell);
+            ct_source_TextNs_release((&spell), (&scap));
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
         ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
     }
     if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "*")))     {
-        free(spell);
+        ct_source_TextNs_release((&spell), (&scap));
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "a type class constrains a value; it cannot be a pointer");
     }
     if (ct_lex_TokenStream_peek(&_self->wire.stream) != T_ID)     {
         const char * m = ct_source_ct_internf("expected a variable name after the type class '%s'", spell);
-        free(spell);
+        ct_source_TextNs_release((&spell), (&scap));
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, m);
     }
     name = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->wire.stream), ct_lex_TokenStream_text_len(&_self->wire.stream));
     if ((!name))     {
-        free(spell);
+        ct_source_TextNs_release((&spell), (&scap));
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
     }
     if (ct_grammar_ParseSupport_ps_decl_name_check(_self->wire.sup, name) != 0)     {
-        free(spell);
+        ct_source_TextNs_release((&spell), (&scap));
         return (-1);
     }
     ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
     if ((!((ct_lex_TokenStream_peek(&_self->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "="))))     {
         const char * m = ct_source_ct_internf("the type class '%s' needs an initializer to infer its host type; declare a concrete type instead", spell);
-        free(spell);
+        ct_source_TextNs_release((&spell), (&scap));
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, m);
     }
-    free(spell);
+    ct_source_TextNs_release((&spell), (&scap));
     ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
     iline = ct_lex_TokenStream_line(&_self->wire.stream);
     icol = ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1);

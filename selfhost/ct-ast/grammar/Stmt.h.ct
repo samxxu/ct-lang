@@ -3717,7 +3717,7 @@ impl StmtDeclNodeOps for Stmt {
                                       self->wire.stream.text_len());
         if (!tname) return self->wire.sup->ps_fail( "out of memory");
         if (source::TextNs::cat(&spell, &scap, tname) != 0) {
-            free(spell);
+            source::TextNs::release(&spell, &scap);
             return self->wire.sup->ps_fail( "out of memory");
         }
         /* consume the type path */
@@ -3726,41 +3726,41 @@ impl StmtDeclNodeOps for Stmt {
             const char *seg;
             self->wire.sup->ps_lex_next();
             if (self->wire.stream.peek() != T_ID) {
-                free(spell);
+                source::TextNs::release(&spell, &scap);
                 return self->wire.sup->ps_fail( "expected a name after '::'");
             }
             seg = source::InternNs::intern_len(self->wire.stream.text_ptr(),
                                         self->wire.stream.text_len());
             if (!seg || source::TextNs::cat(&spell, &scap, "::") != 0
                 || source::TextNs::cat(&spell, &scap, seg) != 0) {
-                free(spell);
+                source::TextNs::release(&spell, &scap);
                 return self->wire.sup->ps_fail( "out of memory");
             }
             self->wire.sup->ps_lex_next();
         }
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("*")) {
-            free(spell);
+            source::TextNs::release(&spell, &scap);
             return self->wire.sup->ps_fail( "a type class constrains a value; it cannot be a pointer");
         }
         if (self->wire.stream.peek() != T_ID) {
             const char *m = source::ct_internf(
                 "expected a variable name after the type class '%s'", spell);
-            free(spell);
+            source::TextNs::release(&spell, &scap);
             return self->wire.sup->ps_fail( m);
         }
         name = source::InternNs::intern_len(self->wire.stream.text_ptr(),
                                      self->wire.stream.text_len());
-        if (!name) { free(spell); return self->wire.sup->ps_fail( "out of memory"); }
-        if (self->wire.sup->ps_decl_name_check( name) != 0) { free(spell); return -1; }
+        if (!name) { source::TextNs::release(&spell, &scap); return self->wire.sup->ps_fail( "out of memory"); }
+        if (self->wire.sup->ps_decl_name_check( name) != 0) { source::TextNs::release(&spell, &scap); return -1; }
         self->wire.sup->ps_lex_next();
         if (!(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("="))) {
             const char *m = source::ct_internf(
                 "the type class '%s' needs an initializer to infer its host type; declare a concrete type instead",
                 spell);
-            free(spell);
+            source::TextNs::release(&spell, &scap);
             return self->wire.sup->ps_fail( m);
         }
-        free(spell);
+        source::TextNs::release(&spell, &scap);
         self->wire.sup->ps_lex_next();
         iline = self->wire.stream.line();
         icol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
