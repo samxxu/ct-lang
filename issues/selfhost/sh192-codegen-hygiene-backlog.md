@@ -6,7 +6,7 @@
 | 严重度 | P3（不急；随 [SH-189](sh189-c99-conformance-emit.md) 或 S7 后清账） |
 | 状态 | **open** |
 | 触发 | backlog：SH-189 实施时顺手项优先；未消化部分入 S7 后队列 |
-| 窗口 | **04-27～05-08**（随 [SH-209](sh209-arch-hygiene-backlog.md) arch-hygiene 窗随批清——SH-189 顺手项消化后的余量归本窗；D-24 2026-12-16 USER 批准定序） |
+| 窗口 | **01-19～01-23**（D-64 2026-12-22 USER 提前；[master-schedule](../../docs/planning/master-schedule.md) 当前排期；卡面旧「04-27～05-08」已被 D-64 覆盖；与 [SH-209](sh209-arch-hygiene-backlog.md) 同窗随批清） |
 | 锚点 | `v1.7.11` worktree，2026-12-13 |
 | 来源 | [bootstrap C 审计处置](../../docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md) R-11（外部报告 P3-1/P3-2/P3-3） |
 
@@ -121,3 +121,19 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
 - **残余风险**：只修 vt-only trim 的重复 attribute；其余 SH-192 卫生项仍由本卡
   承担。分支改到 seed 与 p88/census 基线，若 main 上其他改 seed 的切片先合并，
   需 rebase 后重新两段自举与重 pin；测试自身要求可从 seed 构建 ct-ast。
+## VLA 切片处置（2026-12-27，battle `sh192-vla-policy` 判 B）
+
+- **不实施 heap fallback**：battle `sh192-vla-policy`（EDITOR，2026-12-27）判 **B**；
+  `lib/core/Str.shim.h:159` 的 C99 VLA、`CT_STR_EMIT_STACK_CAP=32768`、`n >= cap`
+  raw `fwrite`、数据通道零分配与内核签名均保持不变。VLA 条目处置为 **「需新决策（新 ADR）」**，
+  不是「已完成」，也不是永久不实施；不得从卡面删除。卡片保持 open。
+- **契约依据**：D-030/D-036/D-039 均 accepted 且仍规定零堆/栈 VLA；SH-192 原「宜 1 KiB 栈 +
+  malloc 回退」是 backlog 建议，不是修改 accepted 契约的授权。将来改 heap fallback 必须先有
+  新的 accepted D-<n>，并为失败面、夹具、golden、回退列清交付；不得以本卡或 battle 判决直接改运行时。
+- **残余风险（登记，不称关闭）**：生成 C 中使用 `print` 的单元仍带 `char view[n + 1]` VLA 构造；
+  当前生成路径经 `ct_str_emit_raw` 的 `n` 恒为 4（大 VLA 不可达），但 `-Wvla -Werror`、
+  `__STDC_NO_VLA__`、MSVC/小栈 hosted 直调目标仍可能拒绝或承压；无 `-Wvla`/MSVC 门禁。
+  cap + raw 回退是现缓解；重开条件见 battle `verdict.md` §6（新 accepted 决策、平台/门禁变化、
+  生成路径出现 n≥1024、窗口/范围变化或用户明确指令）。
+- 证据与完整交付清单：[`battle/sh192-vla-policy/verdict.md`](../../battle/sh192-vla-policy/verdict.md)。
+

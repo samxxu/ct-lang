@@ -1,0 +1,1844 @@
+{
+  "battle": "sh192-vla-policy",
+  "seat": "evidence",
+  "head": "83f4cd57d4a1518abda6a1aecae3b6fce4adeb12",
+  "generated_at": "2026-12-27T09:40:06Z",
+  "environment": {
+    "os": "Darwin 192.168.1.32 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:45:26 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8152 arm64",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1), Target: arm64-apple-darwin27.2.0",
+    "binary": "/tmp/sh192-ct-ast (ct-ast v1.9.0), built by: sh selfhost/seed-ct.sh build /tmp/sh192-ct-ast (exit 0) from frozen seed bootstrap/ct-ast at HEAD 83f4cd57d",
+    "date": "2026-12-27T09:40:06Z"
+  },
+  "scope_note": "只读仓库文件；测试与探针输出写入 /tmp；唯一写入的仓库文件是本 verify.json。未修改源码、卡、主规范或其它文件。",
+  "criteria": {
+    "J-1": {
+      "question": "D-030/D-036 的「零堆分配 / 栈上 C99 VLA」是否仍是有效硬契约",
+      "side_A": [
+        {
+          "id": "J1-A-1",
+          "claim": "旧 ADR 的零分配判据已有被后续 accepted 决策改写的先例：D-039 改变了 print/println 的入口语义；D-035 errata 废止了模板展开的零分配承诺。因此改判据需要走新决策/勘误，但并非不可修订。",
+          "command": "sed -n '3,12p;30,31p' docs/decisions/D-039.md && sed -n '567p;574,575p' docs/decisions/D-035.md",
+          "exit": 0,
+          "output": [
+            "- 日期：2026-12-04",
+            "- 状态：**accepted（所有者 2026-12-04 决定；撤回已发布的 v1.3.0 后补入）**",
+            "   `char *printf` 直接映射 C `printf`（零 shim）；`Str` / `String.printf` 构造栈上",
+            "   NUL 视图后调用唯一内核 `ct_str_emit`。",
+            "| 2 | §2 D2.7、§4 契约摘要、§12 末段 | 模板展开零分配：不构造 `String`、不 `malloc` | **废止**。`.format()` 必然分配 `String`（首段 `ct_str_alloc` + 后续 `ct_str_append*`），D2.7 的零分配 / `ct_str_emit_raw` 形状断言随之废止；代价由 ARCH 登记 |",
+            "模板不再有“语句”形态，`parse_stmt` 的模板载体、raw 初始化器里的 D035-3b 扫描与 D2.7",
+            "零分配断言一并退役；`ct_str_emit*` 三个内核签名与语义不动。"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "docs/decisions/D-039.md",
+              "line": 4,
+              "quote": "状态：accepted（所有者 2026-12-04 决定）"
+            },
+            {
+              "file": "docs/decisions/D-039.md",
+              "line": "30-31",
+              "quote": "Str / String.printf 构造栈上 NUL 视图后调用唯一内核 ct_str_emit"
+            },
+            {
+              "file": "docs/decisions/D-035.md",
+              "line": 567,
+              "quote": "模板展开零分配……废止；.format() 必然分配 String"
+            },
+            {
+              "file": "docs/decisions/D-035.md",
+              "line": "574-575",
+              "quote": "零分配断言一并退役；ct_str_emit* 三个内核签名与语义不动"
+            }
+          ],
+          "note": "这是“可修订性”的证据，不是“已授权改零堆”的证据；D-035 的废止范围仅限 .format() 模板展开，并明说 ct_str_emit* 的内核签名/语义不动。"
+        },
+        {
+          "id": "J1-A-2",
+          "claim": "D-098（accepted）把 pass-3 审计发现的 VLA 可移植性问题登记并并入 SH-192，说明该问题已有 accepted 审计处置来源，而不是无名猜测。",
+          "command": "sed -n '26,28p' docs/decisions/D-098.md",
+          "exit": 0,
+          "output": [
+            "5. **P3 三项（F-12/F-13/F-14）并入 [SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)** backlog；"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "docs/decisions/D-098.md",
+              "line": 27,
+              "quote": "P3 三项（F-12/F-13/F-14）并入 SH-192 backlog"
+            }
+          ],
+          "note": "D-098 是审计处置与排期裁定，不是把零堆/VLA 契约改写为 heap fallback 的决策。"
+        }
+      ],
+      "side_B": [
+        {
+          "id": "J1-B-1",
+          "claim": "D-030 状态 accepted，且其 LANG-35 errata 明写「仍是零堆分配——格式串视图是栈上 C99 VLA」。",
+          "command": "sed -n '3,4p;59p;115p' docs/decisions/D-030.md",
+          "exit": 0,
+          "output": [
+            "- 日期：2026-11-27",
+            "- 状态：**accepted（REVIEW 签收 2026-11-28）**",
+            "| 分配 | **零分配**；无 `cstr()` / `malloc` / `free` / 临时缓冲 |",
+            "- **零分配**：仍是零堆分配——格式串视图是栈上 C99 VLA，`cstr()` / `malloc` / `free` 不出现；"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "docs/decisions/D-030.md",
+              "line": 4,
+              "quote": "状态：accepted（REVIEW 签收 2026-11-28）"
+            },
+            {
+              "file": "docs/decisions/D-030.md",
+              "line": 59,
+              "quote": "分配：零分配；无 cstr() / malloc / free / 临时缓冲"
+            },
+            {
+              "file": "docs/decisions/D-030.md",
+              "line": 115,
+              "quote": "仍是零堆分配——格式串视图是栈上 C99 VLA"
+            }
+          ]
+        },
+        {
+          "id": "J1-B-2",
+          "claim": "D-036 状态 accepted，D6 明写「零堆分配……判据不变」，§4.1 冻结 ct_str_emit 为「构 NUL 终止栈视图（C99 VLA）」。",
+          "command": "sed -n '3,4p;203p;250p' docs/decisions/D-036.md",
+          "exit": 0,
+          "output": [
+            "- 日期：2026-11-29",
+            "- 状态：**accepted（ARCH 起草 2026-11-29；EDITOR 签收 2026-11-29）**",
+            "  `ct_str_emit` 的**定义处**。“零堆分配、只有一处缓冲/stdout/错误处理”判据不变；",
+            "| `ct_str_emit` | `void (const char *fmt, int n, va_list ap, int newline)` | 唯一格式化内核：`fmt[0..n)` 构 NUL 终止栈视图（C99 VLA）、`vfprintf(stdout, view, ap)` 一次、`newline` 为真补 `fputc('\\n', stdout)`；缓冲/stdout/错误处理只此一处 |"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "docs/decisions/D-036.md",
+              "line": 4,
+              "quote": "状态：accepted（ARCH 起草；EDITOR 签收）"
+            },
+            {
+              "file": "docs/decisions/D-036.md",
+              "line": 203,
+              "quote": "零堆分配、只有一处缓冲/stdout/错误处理判据不变"
+            },
+            {
+              "file": "docs/decisions/D-036.md",
+              "line": 250,
+              "quote": "ct_str_emit……唯一格式化内核：fmt[0..n) 构 NUL 终止栈视图（C99 VLA）"
+            }
+          ]
+        },
+        {
+          "id": "J1-B-3",
+          "claim": "当前 accepted 规范 §4.78 仍写：格式视图是 stack VLA, not malloc；数据通道也不分配。",
+          "command": "sed -n '5296,5312p' docs/language-spec.en.md",
+          "exit": 0,
+          "output": [
+            "- `Str.print` / `println` and `String.print` / `println`: `fwrite` + `fputc`;",
+            "  `String` borrows through `as_str()`; no heap allocation.",
+            "- `Str.printf` / `String.printf`: the one format kernel `ct_str_emit(fmt, n, ap, 0)`;",
+            "  stack NUL view, one `vfprintf(stdout, view, ap)`, no heap allocation.",
+            "**Zero allocation and errors.** The data channel allocates nothing; `String` borrows",
+            "through `as_str()`. The format view is a stack VLA, not `malloc`; at `n >= 32768` it",
+            "writes directly with `fwrite`. Write results are ignored, as with `printf`; the error",
+            "face is outside this section."
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "docs/language-spec.en.md",
+              "line": 5304,
+              "quote": "stack NUL view, one vfprintf(stdout, view, ap), no heap allocation"
+            },
+            {
+              "file": "docs/language-spec.en.md",
+              "line": 5311,
+              "quote": "The format view is a stack VLA, not malloc"
+            },
+            {
+              "file": "docs/language-spec.en.md",
+              "line": 5292,
+              "quote": "n >= 32768 | raw fwrite, % not interpreted"
+            }
+          ]
+        },
+        {
+          "id": "J1-B-4",
+          "claim": "当前实现仍使用 C99 VLA；整段 shim 注释与测试钉住 32 KiB 上限与 raw fallback，未改为 heap。",
+          "command": "sed -n '54,60p;145,166p' lib/core/Str.shim.h",
+          "exit": 0,
+          "output": [
+            "/* LANG-35 S1a: the kernel copies the format range onto the stack (C99 VLA).",
+            "   Above this many bytes the stack would carry the whole string, so the range",
+            "   is written as raw bytes instead and `%` conversions are not parsed. Kept",
+            "   well under the smallest default thread stack (macOS 512 KB) so a routine",
+            "   long message never comes near it, while normal formatted messages do not",
+            "   hit the boundary. Published in the spec: >= 32 KB means \"data, not format\". */",
+            "#define CT_STR_EMIT_STACK_CAP 32768",
+            "static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline)",
+            "{",
+            "    int i;",
+            "    if (!fmt) {",
+            "        fmt = \"\";",
+            "        n = 0;",
+            "    }",
+            "    if (n < 0) n = 0;",
+            "    if (n >= CT_STR_EMIT_STACK_CAP) {",
+            "        (void)fwrite(fmt, 1, (size_t)n, stdout);",
+            "    } else {",
+            "        char view[n + 1];",
+            "        for (i = 0; i < n; i++) view[i] = fmt[i];",
+            "        view[n] = 0;",
+            "        (void)vfprintf(stdout, view, ap);",
+            "    }",
+            "    if (newline) (void)fputc('\\n', stdout);",
+            "}"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "lib/core/Str.shim.h",
+              "line": "54-60",
+              "quote": "C99 VLA ... CT_STR_EMIT_STACK_CAP 32768"
+            },
+            {
+              "file": "lib/core/Str.shim.h",
+              "line": 159,
+              "quote": "char view[n + 1];"
+            },
+            {
+              "file": "lib/core/Str.shim.h",
+              "line": "154-158",
+              "quote": "n >= cap -> raw fwrite; else stack VLA"
+            }
+          ],
+          "note": "当前实现比 D-030 §8「纯 VLA」多了一层 n>=32768 的 raw fwrite 回退（由 LANG-35 S1a 引入），但 n<32768 仍是栈上 VLA，未使用 malloc。"
+        },
+        {
+          "id": "J1-B-5",
+          "claim": "VLA 行自 LANG-35 S1 引入后未被后续提交改写（git -S 只命中引入提交及其文档提交）。",
+          "command": "git log --oneline -S 'char view[n + 1]' -- lib/core/Str.shim.h | head -5",
+          "exit": 0,
+          "output": [
+            "4cb5d3db9 feat(lang35): LANG-35 S1 共享变参内核 ct_str_emit",
+            "021d14e15 docs(issues): LANG-35 复核通过置 verified，登记最终分支提交与签收",
+            "1fe457608 docs(issues): LANG-35 复核通过置 verified，登记最终分支提交与签收",
+            "4cb5d3db9 feat(lang35): LANG-35 S1 共享变参内核 ct_str_emit",
+            "38655701e feat(lang35): LANG-35 S1 共享变参内核 ct_str_emit"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "lib/core/Str.shim.h",
+              "line": 159,
+              "quote": "char view[n + 1];"
+            }
+          ],
+          "note": "`head -5` 只展示前 5 行；输出中未出现把 VLA 改为 malloc 的提交。"
+        },
+        {
+          "id": "J1-B-6",
+          "claim": "在 docs/decisions 中未找到 malloc/heap fallback 的授权或决策。",
+          "command": "grep -rniE 'malloc 回退|heap fallback|堆回退|1[[:space:]]*KiB|1KiB|栈\\+malloc' docs/decisions >/tmp/sh192-auth-decisions.txt 2>/dev/null; echo \"decisions_grep_rc=$? lines=$(wc -l </tmp/sh192-auth-decisions.txt | tr -d ' ')\"",
+          "exit": 0,
+          "output": [
+            "decisions_grep_rc=1 lines=0"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "docs/decisions/",
+              "line": "all",
+              "quote": "no decision text authorizes a malloc/heap fallback for ct_str_emit"
+            }
+          ],
+          "note": "grep no-match 本身 rc=1；外层 echo 返回 0，故 exit 记 0 但输出内含实际 rc=1。"
+        }
+      ],
+      "observed": "accepted 的 D-030/D-036 与当前规范都仍声明零堆 + 栈上 C99 VLA；后续 accepted 决策只改写了其它范围（print/println 通道分离、模板 .format() 分配），没有把零堆/VLA 改成 heap fallback。D-035 明确保留 ct_str_emit* 内核签名与语义。"
+    },
+    "J-2": {
+      "question": "SH-192 的 VLA 条目/验收是否构成修改旧契约的授权",
+      "side_A": [
+        {
+          "id": "J2-A-1",
+          "claim": "SH-192 是已排期、open 的工作项，明确把 Str.shim.h:159 的 32 KiB C99 VLA 列为「宜 1 KiB 栈 + malloc 回退」，并给出 -Wvla/MSVC/小栈目标的理由。",
+          "command": "sed -n '7p;9p;24,27p' issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "exit": 0,
+          "output": [
+            "| 状态 | **open** |",
+            "| 窗口 | **04-27～05-08**（随 [SH-209](sh209-arch-hygiene-backlog.md) arch-hygiene 窗随批清——SH-189 顺手项消化后的余量归本窗；D-24 2026-12-16 USER 批准定序） |",
+            "- **pass-3 并入三项（2026-12-13，[D-098](../../docs/decisions/D-098.md)）**：",
+            "  ①`Parser.c` 6 处未查 `n += snprintf(...)`（:5214-5290，被 7B 词法后缀掩蔽，防御性 P3）；",
+            "  ②`Str.shim.h:159` 32 KiB C99 VLA（`-Wvla`/MSVC/小栈目标不兼容，宜 1 KiB 栈 + malloc 回退）；"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": 7,
+              "quote": "状态：open"
+            },
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": 9,
+              "quote": "窗口：04-27～05-08（D-24 2026-12-16 USER 批准定序）"
+            },
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": 26,
+              "quote": "Str.shim.h:159 32 KiB C99 VLA（-Wvla/MSVC/小栈目标不兼容，宜 1 KiB 栈 + malloc 回退）"
+            }
+          ]
+        },
+        {
+          "id": "J2-A-2",
+          "claim": "SH-192 的验收包含「非 GNU 严格编译路径可编译」，与 VLA 可移植性目标同向；且 D-098 已把 pass-3 三项并入该卡 backlog。",
+          "command": "sed -n '35,38p' issues/selfhost/sh192-codegen-hygiene-backlog.md && sed -n '27p' docs/decisions/D-098.md",
+          "exit": 0,
+          "output": [
+            "## 验收",
+            "",
+            "- 仓体 / 行数计量下降（前置声明 < 10% 总行数为目标）；",
+            "- 非 GNU 严格编译路径可编译；seed 两轮逐字节；`check-all` 绿。",
+            "5. **P3 三项（F-12/F-13/F-14）并入 [SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)** backlog；"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": "35-38",
+              "quote": "验收：非 GNU 严格编译路径可编译；seed 两轮逐字节；check-all 绿"
+            },
+            {
+              "file": "docs/decisions/D-098.md",
+              "line": 27,
+              "quote": "P3 三项（F-12/F-13/F-14）并入 SH-192 backlog"
+            }
+          ],
+          "note": "验收条款是卡级通用目标，不是 VLA 专属的逐条判据；也没有写「授权把零堆契约改为 heap fallback」。"
+        }
+      ],
+      "side_B": [
+        {
+          "id": "J2-B-1",
+          "claim": "SH-192 是 P3 backlog，措辞是建议（宜），不是决策；卡面没有提到 D-030/D-036，也没有把 heap fallback 写成验收条件。",
+          "command": "sed -n '3,9p;31,38p' issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "exit": 0,
+          "output": [
+            "| 项 | 值 |",
+            "| --- | --- |",
+            "| 模块 | emit / DeclWriter / ShellWriter / shim |",
+            "| 严重度 | P3（不急；随 [SH-189](sh189-c99-conformance-emit.md) 或 S7 后清账） |",
+            "| 状态 | **open** |",
+            "| 触发 | backlog：SH-189 实施时顺手项优先；未消化部分入 S7 后队列 |",
+            "| 窗口 | **04-27～05-08**（随 [SH-209](sh209-arch-hygiene-backlog.md) arch-hygiene 窗随批清——SH-189 顺手项消化后的余量归本窗；D-24 2026-12-16 USER 批准定序） |",
+            "## 修复方向",
+            "- 前置声明按单元引用裁剪，或集中共享 `ct_fwd.h`；",
+            "- `__ct_*` → `_ct_`/`ct_int_`；attribute 宏化；CT_ROR → inline 函数。",
+            "## 验收",
+            "",
+            "- 仓体 / 行数计量下降（前置声明 < 10% 总行数为目标）；",
+            "- 非 GNU 严格编译路径可编译；seed 两轮逐字节；`check-all` 绿。"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": 5,
+              "quote": "严重度：P3（不急）"
+            },
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": 7,
+              "quote": "状态：open"
+            },
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": "31-38",
+              "quote": "修复方向/验收均未逐条绑定 VLA 或 heap fallback"
+            }
+          ]
+        },
+        {
+          "id": "J2-B-2",
+          "claim": "2026-12-27 的两条处置记录明确把 VLA 留在未做清单，卡片保持 open，说明 VLA 条目尚未形成实施决定。",
+          "command": "sed -n '42,43p;92p' issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "exit": 0,
+          "output": [
+            "本切片只处理 CT_ROR 宏；其余 hygiene 项（前置声明 / `__ct_*` / attribute /",
+            "Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。",
+            "（前置声明 / `__ct_*` / attribute 宏化 / Parser snprintf / VLA）不动，卡片保持 open。"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": "42-43",
+              "quote": "CT_ROR 切片：其余含 VLA 不动，卡片保持 open"
+            },
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": 92,
+              "quote": "重复 attribute 切片：VLA 不动，卡片保持 open"
+            }
+          ]
+        },
+        {
+          "id": "J2-B-3",
+          "claim": "SH-192 全文未提及 D-030/D-036，因此没有与既有零堆/VLA 契约做冲突裁定或修订引用。",
+          "command": "grep -n 'D-030\\|D-036' issues/selfhost/sh192-codegen-hygiene-backlog.md >/tmp/sh192-card-adr.txt 2>/dev/null; echo \"card_adr_grep_rc=$? lines=$(wc -l </tmp/sh192-card-adr.txt | tr -d ' ')\"",
+          "exit": 0,
+          "output": [
+            "card_adr_grep_rc=1 lines=0"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": "all",
+              "quote": "no D-030/D-036 reference"
+            }
+          ],
+          "note": "grep no-match 本身 rc=1；外层 echo 返回 0，故 exit 记 0 但输出内含实际 rc=1。"
+        },
+        {
+          "id": "J2-B-4",
+          "claim": "D-098 只做审计处置与排期（并入 backlog），未修改任何 ADR 契约；docs/decisions 中也无 heap fallback 授权。",
+          "command": "sed -n '27p' docs/decisions/D-098.md && grep -rniE 'malloc 回退|heap fallback|堆回退|1[[:space:]]*KiB|1KiB|栈\\+malloc' docs/decisions >/tmp/sh192-auth-decisions.txt 2>/dev/null; echo \"decisions_grep_rc=$? lines=$(wc -l </tmp/sh192-auth-decisions.txt | tr -d ' ')\"",
+          "exit": 0,
+          "output": [
+            "5. **P3 三项（F-12/F-13/F-14）并入 [SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)** backlog；",
+            "decisions_grep_rc=1 lines=0"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "docs/decisions/D-098.md",
+              "line": 27,
+              "quote": "P3 三项（F-12/F-13/F-14）并入 SH-192 backlog"
+            }
+          ]
+        }
+      ],
+      "observed": "SH-192 提供了明确方向与排期（A 方可引用），但卡面状态为 open、使用「宜」、验收为通用条款，且 2026-12-27 记录仍将 VLA 列为未做；卡内不引用 D-030/D-036，docs/decisions 中也没有 heap fallback 授权。"
+    },
+    "J-3": {
+      "question": "若采 A，heap fallback 的失败行为、契约与测试是否能闭合",
+      "side_A": [
+        {
+          "id": "J3-A-1",
+          "claim": "SH-155 已建立 core OOM abort 契约与可注入的 OOM 测试模式；A 若采 heap fallback，存在可复用的失败行为与测试基础设施。",
+          "command": "sed -n '1,10p' test/memory/sh155_oom/run.sh && sed -n '93p' docs/memory-model.md",
+          "exit": 0,
+          "output": [
+            "#!/bin/sh",
+            "# SH-155: OOM injection for the core owning constructors.",
+            "#",
+            "# The generated C is compiled with malloc/realloc renamed, then linked with a",
+            "# wrapper that returns NULL only after oom_arm().  Each case must:",
+            "#   - normal path: exit 0 and print oom:returned:<case>",
+            "#   - armed path:   die by SIGABRT (134) and report oom:live=0",
+            "#",
+            "# Usage: sh test/memory/sh155_oom/run.sh <ct-ast>",
+            "set -u",
+            "1. core 的 `String`/`U16String`/`Vec`/`Map`/`Box`/`Option`/`Result` 在分配失败时**必须** `abort()`；**不得**返回半初始化句柄，**不得**把 `{0,0}`/`{h=0}` 当 OOM 信号。"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "test/memory/sh155_oom/run.sh",
+              "line": "1-10",
+              "quote": "OOM injection; armed path must SIGABRT (134) and report oom:live=0"
+            },
+            {
+              "file": "docs/memory-model.md",
+              "line": 93,
+              "quote": "core 的 String/U16String/Vec/Map/Box/Option/Result 分配失败必须 abort()"
+            }
+          ],
+          "note": "这是「可复用模式」证据；SH-155 当前没有覆盖 stdout/ct_str_emit 路径。"
+        },
+        {
+          "id": "J3-A-2",
+          "claim": "打印路径只有一个内核 ct_str_emit，失败行为若实现可集中在这一处；D-036 与当前规范都强调「缓冲/stdout/错误处理只此一处」。",
+          "command": "sed -n '250p' docs/decisions/D-036.md && sed -n '5303,5304p' docs/language-spec.en.md",
+          "exit": 0,
+          "output": [
+            "| `ct_str_emit` | `void (const char *fmt, int n, va_list ap, int newline)` | 唯一格式化内核：`fmt[0..n)` 构 NUL 终止栈视图（C99 VLA）、`vfprintf(stdout, view, ap)` 一次、`newline` 为真补 `fputc('\\n', stdout)`；缓冲/stdout/错误处理只此一处 |",
+            "- `Str.printf` / `String.printf`: the one format kernel `ct_str_emit(fmt, n, ap, 0)`;",
+            "  stack NUL view, one `vfprintf(stdout, view, ap)`, no heap allocation."
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "docs/decisions/D-036.md",
+              "line": 250,
+              "quote": "缓冲/stdout/错误处理只此一处"
+            },
+            {
+              "file": "docs/language-spec.en.md",
+              "line": 5303,
+              "quote": "the one format kernel ct_str_emit"
+            }
+          ]
+        }
+      ],
+      "side_B": [
+        {
+          "id": "J3-B-1",
+          "claim": "当前 lang30 夹具把「ct_str_emit 体内无 malloc/free」和「no heap allocator」作为 active 断言，A 的 1KiB+malloc 会与该断言冲突，必须改夹具。",
+          "command": "sed -n '43p;82,86p' test/ast/lang30_print.sh && bash test/ast/lang30_print.sh /tmp/sh192-ct-ast | tail -3",
+          "exit": 0,
+          "output": [
+            "    if grep -Eq '(^|[^_a-zA-Z])malloc[[:space:]]*\\(|(^|[^_a-zA-Z])free[[:space:]]*\\(|cstr' \"$body\"; then",
+            "if sed -n '/^static .*inline void ct_str_emit(/,/^\\}$/p' \"$tmp/prog.c\" | grep -q 'vfprintf(stdout' \\",
+            "   && [ \"$(grep -c 'vfprintf(stdout' \"$tmp/prog.c\")\" = \"1\" ] \\",
+            "   && ! sed -n '/^static .*inline void ct_str_emit(/,/^\\}$/p' \"$tmp/prog.c\" | grep -Eq 'malloc[[:space:]]*\\(|free[[:space:]]*\\('; then",
+            "    ok \"shared kernel: one vfprintf, stack view, no heap allocator\"",
+            "    bad \"shared kernel definitions\" \"expected one vfprintf and no heap allocator in ct_str_emit\"",
+            "ok   ct build + run (byte-identical output, 0 live String buffers)",
+            "ok   ASAN clean (LSan unsupported here; zero alloc via body scan + live count)",
+            "lang30_print: OK"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "test/ast/lang30_print.sh",
+              "line": 43,
+              "quote": "no_alloc: malloc/free/cstr scan"
+            },
+            {
+              "file": "test/ast/lang30_print.sh",
+              "line": "82-86",
+              "quote": "shared kernel: one vfprintf, stack view, no heap allocator"
+            },
+            {
+              "file": "test/ast/lang30_print.sh",
+              "line": "run",
+              "quote": "lang30_print: OK (10 ok, 0 FAIL)"
+            }
+          ],
+          "note": "测试运行 rc=0；10 条 ok、0 条 FAIL。"
+        },
+        {
+          "id": "J3-B-2",
+          "claim": "lang35 的 J8 断言钉住 CT_STR_EMIT_STACK_CAP=32768 与 >=cap 走 raw fwrite；A 若用 1KiB+malloc 替换该分支，J8 夹具需要改。",
+          "command": "sed -n '470,478p' test/ast/lang35_print.sh && bash test/ast/lang35_print.sh /tmp/sh192-ct-ast | tail -3",
+          "exit": 0,
+          "output": [
+            "if grep -qE '^#define CT_STR_EMIT_STACK_CAP 32768$' \"$shim\"; then",
+            "    ok \"J8: CT_STR_EMIT_STACK_CAP is 32768\"",
+            "else",
+            "    bad \"J8 constant\" \"$(grep -n 'CT_STR_EMIT_STACK_CAP' \"$shim\" | head -2 | tr '\\n' ' ')\"",
+            "fi",
+            "if grep -q 'fwrite(fmt, 1, (size_t)n, stdout)' \"$shim\"; then",
+            "    ok \"J8: >= cap goes through a raw fwrite\"",
+            "else",
+            "    bad \"J8 raw path\" \"fwrite(fmt, 1, (size_t)n, stdout) is missing\"",
+            "ok   J8: a 32767-byte literal formats (\"%s\" -> Z, 32767 bytes)",
+            "ok   J8: a 32768-byte literal still formats (C printf, no threshold; 32768 bytes)",
+            "lang35_print: OK (20 checks)"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "test/ast/lang35_print.sh",
+              "line": "470-478",
+              "quote": "CT_STR_EMIT_STACK_CAP is 32768; >= cap goes through a raw fwrite"
+            },
+            {
+              "file": "test/ast/lang35_print.sh",
+              "line": "run",
+              "quote": "lang35_print: OK (20 checks; 20 ok, 0 FAIL)"
+            }
+          ],
+          "note": "测试运行 rc=0；20 条 ok、0 条 FAIL。注释第 7-8 行同时写「stack NUL view, one vfprintf, ... no heap allocation」。"
+        },
+        {
+          "id": "J3-B-3",
+          "claim": "当前规范明确写「format view is a stack VLA, not malloc」与 >=32768 raw fwrite；A 必须同时修订规范/契约文本。",
+          "command": "sed -n '5310,5313p' docs/language-spec.en.md",
+          "exit": 0,
+          "output": [
+            "**Zero allocation and errors.** The data channel allocates nothing; `String` borrows",
+            "through `as_str()`. The format view is a stack VLA, not `malloc`; at `n >= 32768` it",
+            "writes directly with `fwrite`. Write results are ignored, as with `printf`; the error",
+            "face is outside this section."
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "docs/language-spec.en.md",
+              "line": 5311,
+              "quote": "The format view is a stack VLA, not malloc"
+            },
+            {
+              "file": "docs/language-spec.en.md",
+              "line": 5292,
+              "quote": "n >= 32768 -> raw fwrite"
+            }
+          ]
+        },
+        {
+          "id": "J3-B-4",
+          "claim": "SH-155 / memory-model 的 OOM 契约只覆盖 core owning handles（String/U16String/Vec/Map/Box/Option/Result），没有为 print/stdout/ct_str_emit 定义 malloc 失败行为。",
+          "command": "sed -n '93,110p' docs/memory-model.md && grep -rn 'ct_str_emit' test/memory/sh155_oom >/tmp/sh192-oom-print.txt 2>/dev/null; echo \"oom_emit_grep_rc=$? lines=$(wc -l </tmp/sh192-oom-print.txt | tr -d ' ')\"",
+          "exit": 0,
+          "output": [
+            "1. core 的 `String`/`U16String`/`Vec`/`Map`/`Box`/`Option`/`Result` 在分配失败时**必须** `abort()`；**不得**返回半初始化句柄，**不得**把 `{0,0}`/`{h=0}` 当 OOM 信号。",
+            "2. 零值只表示「空 / none / 未初始化」；`Vec.get` 越界返回零值、`Map.get` 缺键返回 0 是**软访问**语义，与 OOM 无关，保持。",
+            "3. `Result`/`Option` 不新增 OOM 变体；core 不把内存失败塞进领域错误通道。",
+            "4. C shim 自己可以返回可恢复错误码，由 `.h.ct` 包装层翻译成 `Result`（c-shim-contract E-4/E-5），core 不跟随这条路径。",
+            "5. 用户代码里的裸 `malloc` 仍需自己判 `0`；`own p = 0` 合法且不登记 AutoDrop。",
+            "**OOM 契约表（2026-12-19，SH-155 实现）**：",
+            "| API / 分配路径 | 分配失败时 |",
+            "| --- | --- |",
+            "| `ct_str_alloc` / `Str.to_string` / `Str.concat` / `String` append | `abort()`；不返回空 `String` 或半增长前缀 |",
+            "| `String.to_char_str` / `Str.to_char_str` | 栈缓冲，不分配；cap 不足返回 -1，不是 OOM 路径 |",
+            "| `Vec<T>::from` / `Vec.set` / `Vec.push` 的头与增长 | `abort()`；不留下零句柄或半写入 |",
+            "| `Map<char *, V>` / `Map<K, V>` / `Map<String, V>` 的头、增长与键复制 | `abort()`；不返回部分 map 或零键 |",
+            "| `U16String::from_utf8` / `from_utf16` 及其组合操作 | `abort()`；不返回空 `U16String` |",
+            "| `Box<T>::new` / `Box<T>::of`（发射器生成） | 分配失败 `abort()` |",
+            "| `Option` / `Result` | 不分配；不新增 OOM 变体 |",
+            "| `Vec.get` / `Map.get` 越界或缺失 | 零值属于软访问，**不是** OOM 信号 |",
+            "oom_emit_grep_rc=1 lines=0"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "docs/memory-model.md",
+              "line": 93,
+              "quote": "core owning handles abort on OOM"
+            },
+            {
+              "file": "docs/memory-model.md",
+              "line": "99-110",
+              "quote": "OOM 契约表无 print/stdout/ct_str_emit 行"
+            },
+            {
+              "file": "test/memory/sh155_oom/",
+              "line": "all",
+              "quote": "no ct_str_emit path"
+            }
+          ],
+          "note": "grep no-match 本身 rc=1；外层 echo 返回 0，故 exit 记 0 但输出内含实际 rc=1。"
+        },
+        {
+          "id": "J3-B-5",
+          "claim": "test/ 下没有 heap fallback 的测试/金样；A 尚未提供失败行为的夹具。",
+          "command": "grep -rn 'malloc 回退\\|heap fallback\\|1 KiB' test >/tmp/sh192-fallback-test.txt 2>/dev/null; echo \"fallback_test_grep_rc=$? lines=$(wc -l </tmp/sh192-fallback-test.txt | tr -d ' ')\"",
+          "exit": 0,
+          "output": [
+            "fallback_test_grep_rc=1 lines=0"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "test/",
+              "line": "all",
+              "quote": "no heap-fallback fixture"
+            }
+          ],
+          "note": "grep no-match 本身 rc=1；外层 echo 返回 0，故 exit 记 0 但输出内含实际 rc=1。"
+        },
+        {
+          "id": "J3-B-6",
+          "claim": "当前零堆实现下 lang30/lang33/lang35 三个夹具均为绿，作为 A 改动的基线。",
+          "command": "bash test/ast/lang30_print.sh /tmp/sh192-ct-ast >/tmp/sh192-lang30.log 2>&1; echo lang30_rc=$?; tail -1 /tmp/sh192-lang30.log; bash test/ast/lang33_charstr.sh /tmp/sh192-ct-ast >/tmp/sh192-lang33.log 2>&1; echo lang33_rc=$?; tail -1 /tmp/sh192-lang33.log; bash test/ast/lang35_print.sh /tmp/sh192-ct-ast >/tmp/sh192-lang35.log 2>&1; echo lang35_rc=$?; tail -1 /tmp/sh192-lang35.log",
+          "exit": 0,
+          "output": [
+            "lang30_rc=0",
+            "lang30_print: OK",
+            "lang33_rc=0",
+            "lang33_charstr: OK",
+            "lang35_rc=0",
+            "lang35_print: OK (20 checks)"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "test/ast/lang30_print.sh",
+              "line": "run",
+              "quote": "lang30_print: OK"
+            },
+            {
+              "file": "test/ast/lang33_charstr.sh",
+              "line": "run",
+              "quote": "lang33_charstr: OK"
+            },
+            {
+              "file": "test/ast/lang35_print.sh",
+              "line": "run",
+              "quote": "lang35_print: OK (20 checks)"
+            }
+          ]
+        }
+      ],
+      "observed": "A 的可复用基础设施存在（SH-155 OOM 注入模式、唯一内核），但当前契约/规范未定义 print 路径 malloc 失败行为，OOM 表与 SH-155 夹具都不覆盖 ct_str_emit；lang30/lang35 现有断言恰恰要求无 heap，J8 还要求 >=cap 的 raw fwrite。A 若实施，需要同时改规范、夹具并新增失败路径测试，尚未闭合。"
+    },
+    "J-4": {
+      "question": "若不采 A，VLA 对非 GNU/小栈目标的可移植性风险如何登记/关闭",
+      "side_A": [
+        {
+          "id": "J4-A-1",
+          "claim": "SH-192 已登记 VLA 对 -Wvla/MSVC/小栈目标的不兼容，但卡片仍 open，未关闭。",
+          "command": "sed -n '7p;26p' issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "exit": 0,
+          "output": [
+            "| 状态 | **open** |",
+            "  ②`Str.shim.h:159` 32 KiB C99 VLA（`-Wvla`/MSVC/小栈目标不兼容，宜 1 KiB 栈 + malloc 回退）；"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": 7,
+              "quote": "状态：open"
+            },
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": 26,
+              "quote": "32 KiB C99 VLA（-Wvla/MSVC/小栈目标不兼容）"
+            }
+          ]
+        },
+        {
+          "id": "J4-A-2",
+          "claim": "在本机 Apple clang 上，Str.shim.h:159 触发 -Wvla 警告；加 -Werror=vla 则构建失败，具体复现了「-Wvla 不兼容」。",
+          "command": "cc -std=c99 -Wall -Wextra -Wvla -I lib/core /tmp/sh192_vla_probe.c -o /tmp/sh192_vla_probe.bin; cc -std=c99 -Wall -Wextra -Werror=vla -I lib/core /tmp/sh192_vla_probe.c -o /tmp/sh192_vla_probe.bin",
+          "exit": 1,
+          "output": [
+            "In file included from /tmp/sh192_vla_probe.c:3:",
+            "/tmp/Str.shim.h:159:19: warning: variable length array used [-Wvla]",
+            "  159 |         char view[n + 1];",
+            "1 warning generated.",
+            "In file included from /tmp/sh192_vla_probe.c:3:",
+            "/tmp/Str.shim.h:159:19: error: variable length array used [-Werror,-Wvla]",
+            "  159 |         char view[n + 1];",
+            "1 error generated."
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "lib/core/Str.shim.h",
+              "line": 159,
+              "quote": "char view[n + 1];"
+            }
+          ],
+          "note": "探针源码 /tmp/sh192_vla_probe.c 通过 #include \"Str.shim.h\" 引用；本机 /tmp/Str.shim.h 与 lib/core/Str.shim.h 经 cmp -s 确认逐字节相同（exit 0）。-Wvla 命令 exit 0；-Werror=vla 命令 exit 1（item 的 exit 取后者）。"
+        },
+        {
+          "id": "J4-A-3",
+          "claim": "当前测试/工具/CI 脚本中未发现 -Wvla 或 MSVC 开关（grep 0 行），即没有门禁确保该风险被持续关闭。",
+          "command": "grep -rniE 'Wvla|MSVC|cl\\.exe' test tools .github Makefile >/tmp/sh192-vla-flags.txt 2>/dev/null; echo \"flags_grep_rc=$? lines=$(wc -l </tmp/sh192-vla-flags.txt | tr -d ' ')\"",
+          "exit": 0,
+          "output": [
+            "flags_grep_rc=1 lines=0"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "test/",
+              "line": "all",
+              "quote": "no -Wvla/MSVC gate found"
+            },
+            {
+              "file": "tools/",
+              "line": "all",
+              "quote": "no -Wvla/MSVC gate found"
+            }
+          ],
+          "note": "grep no-match 本身 rc=1；外层 echo 返回 0，故 exit 记 0 但输出内含实际 rc=1。"
+        },
+        {
+          "id": "J4-A-4",
+          "claim": "无法在本机实测 MSVC（skip）；仓库文档把 MSVC 列为范围外，微软路径未验证。",
+          "command": "cc --version | head -2; grep -n 'MSVC' docs/planning/requirements-pool.md | head -3",
+          "exit": 0,
+          "output": [
+            "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+            "731:- 不做 C23 / MSVC 的标准映射；本仓平台仍为 Linux / macOS 的 `cc`。"
+          ],
+          "reproduced": "skip",
+          "anchors": [
+            {
+              "file": "docs/planning/requirements-pool.md",
+              "line": 731,
+              "quote": "不做 C23 / MSVC 的标准映射；本仓平台仍为 Linux / macOS 的 cc"
+            }
+          ],
+          "note": "MSVC 不可用，未在当前主机复现 MSVC 编译失败；只记录仓库声明的平台范围。"
+        }
+      ],
+      "side_B": [
+        {
+          "id": "J4-B-1",
+          "claim": "风险不是静默的：它已登记在 SH-192（P3、open、04-27～05-08 窗口），并由 accepted 的 D-098 并入 backlog。",
+          "command": "sed -n '3,9p;26p' issues/selfhost/sh192-codegen-hygiene-backlog.md && sed -n '27p' docs/decisions/D-098.md",
+          "exit": 0,
+          "output": [
+            "| 项 | 值 |",
+            "| --- | --- |",
+            "| 模块 | emit / DeclWriter / ShellWriter / shim |",
+            "| 严重度 | P3（不急；随 [SH-189](sh189-c99-conformance-emit.md) 或 S7 后清账） |",
+            "| 状态 | **open** |",
+            "| 触发 | backlog：SH-189 实施时顺手项优先；未消化部分入 S7 后队列 |",
+            "| 窗口 | **04-27～05-08**（随 [SH-209](sh209-arch-hygiene-backlog.md) arch-hygiene 窗随批清——SH-189 顺手项消化后的余量归本窗；D-24 2026-12-16 USER 批准定序） |",
+            "  ②`Str.shim.h:159` 32 KiB C99 VLA（`-Wvla`/MSVC/小栈目标不兼容，宜 1 KiB 栈 + malloc 回退）；",
+            "5. **P3 三项（F-12/F-13/F-14）并入 [SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)** backlog；"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": "3-9",
+              "quote": "P3、open、backlog 窗口"
+            },
+            {
+              "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+              "line": 26,
+              "quote": "VLA 不兼容性登记"
+            },
+            {
+              "file": "docs/decisions/D-098.md",
+              "line": 27,
+              "quote": "并入 SH-192 backlog"
+            }
+          ]
+        },
+        {
+          "id": "J4-B-2",
+          "claim": "现有实现有缓解：cap=32768、>=cap raw fwrite，注释说明该上限远低于最小的默认线程栈（macOS 512 KB）；lang35 的 32767/32768 边界夹具已绿。",
+          "command": "sed -n '54,60p' lib/core/Str.shim.h && sed -n '470,478p' test/ast/lang35_print.sh && bash test/ast/lang35_print.sh /tmp/sh192-ct-ast | tail -2",
+          "exit": 0,
+          "output": [
+            "/* LANG-35 S1a: the kernel copies the format range onto the stack (C99 VLA).",
+            "   Above this many bytes the stack would carry the whole string, so the range",
+            "   is written as raw bytes instead and `%` conversions are not parsed. Kept",
+            "   well under the smallest default thread stack (macOS 512 KB) so a routine",
+            "   long message never comes near it, while normal formatted messages do not",
+            "   hit the boundary. Published in the spec: >= 32 KB means \"data, not format\". */",
+            "#define CT_STR_EMIT_STACK_CAP 32768",
+            "if grep -q 'fwrite(fmt, 1, (size_t)n, stdout)' \"$shim\"; then",
+            "    ok \"J8: >= cap goes through a raw fwrite\"",
+            "else",
+            "    bad \"J8 raw path\" \"fwrite(fmt, 1, (size_t)n, stdout) is missing\"",
+            "ok   J8: a 32767-byte literal formats (\"%s\" -> Z, 32767 bytes)",
+            "ok   J8: a 32768-byte literal still formats (C printf, no threshold; 32768 bytes)",
+            "lang35_print: OK (20 checks)"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "lib/core/Str.shim.h",
+              "line": "54-60",
+              "quote": "Kept well under the smallest default thread stack (macOS 512 KB)"
+            },
+            {
+              "file": "test/ast/lang35_print.sh",
+              "line": "470-478",
+              "quote": "J8 boundary 32767/32768"
+            }
+          ]
+        },
+        {
+          "id": "J4-B-3",
+          "claim": "独立探针确认当前内核在 32767 走栈上格式化、32768 走 raw 字节（不再解释 %s），说明缓解边界真实存在。",
+          "command": "/tmp/sh192_cap_probe.bin 32767; /tmp/sh192_cap_probe.bin 32768",
+          "exit": 0,
+          "output": [
+            "low: bytes=32766 percent_s=0",
+            "high: bytes=32768 percent_s=1"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "lib/core/Str.shim.h",
+              "line": "154-163",
+              "quote": "n >= CT_STR_EMIT_STACK_CAP -> fwrite; else VLA + vfprintf"
+            }
+          ],
+          "note": "探针分别用 n=32767 与 n=32768 构造以 \"%s\" 结尾的格式串并传入参数 \"Z\"；low 输出 32766 字节且无字面 \"%s\"（被格式化），high 输出 32768 字节且含字面 \"%s\"（raw）。"
+        },
+        {
+          "id": "J4-B-4",
+          "claim": "VLA 是合法 C99：-std=c99 -pedantic-errors 不拒绝；当前不支持 MSVC（范围外），所以 MSVC 兼容性不是当前平台承诺的一部分。",
+          "command": "cc -std=c99 -pedantic-errors -Wall -Wextra -I lib/core /tmp/sh192_vla_probe.c -o /tmp/sh192_pedantic.bin; echo pedantic_rc=$?; grep -n 'MSVC' docs/planning/requirements-pool.md | head -3",
+          "exit": 0,
+          "output": [
+            "pedantic_rc=0",
+            "731:- 不做 C23 / MSVC 的标准映射；本仓平台仍为 Linux / macOS 的 `cc`。"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "lib/core/Str.shim.h",
+              "line": 159,
+              "quote": "char view[n + 1];"
+            },
+            {
+              "file": "docs/planning/requirements-pool.md",
+              "line": 731,
+              "quote": "不做 C23 / MSVC 的标准映射；本仓平台仍为 Linux / macOS 的 cc"
+            }
+          ],
+          "note": "pedantic-errors 通过不代表 -Wvla 不告警；两者是不同层面。"
+        },
+        {
+          "id": "J4-B-5",
+          "claim": "freestanding 没有 stdout，print API 不适用；因此至少 freestanding 小栈目标不在本路径的承诺内。",
+          "command": "sed -n '64p' docs/decisions/D-030.md",
+          "exit": 0,
+          "output": [
+            "| freestanding | 无 stdout 概念，本 API 不适用；`--freestanding` 下不承诺可用 |"
+          ],
+          "reproduced": true,
+          "anchors": [
+            {
+              "file": "docs/decisions/D-030.md",
+              "line": 64,
+              "quote": "freestanding：无 stdout 概念，本 API 不适用"
+            }
+          ]
+        }
+      ],
+      "observed": "风险已登记（SH-192 open + D-098 accepted），并有 cap/raw fallback 缓解与边界夹具；但 -Wvla 实打实告警、没有 CI 门禁、MSVC 本机不可测且仓库声明不做 MSVC、小栈 hosted 目标仍可能受影响。是否足以关闭风险，取决于 M5/目标平台定义，当前证据显示尚未关闭。"
+    }
+  },
+  "evidence": [
+    {
+      "id": "J1-A-1",
+      "claim": "旧 ADR 的零分配判据已有被后续 accepted 决策改写的先例：D-039 改变了 print/println 的入口语义；D-035 errata 废止了模板展开的零分配承诺。因此改判据需要走新决策/勘误，但并非不可修订。",
+      "command": "sed -n '3,12p;30,31p' docs/decisions/D-039.md && sed -n '567p;574,575p' docs/decisions/D-035.md",
+      "exit": 0,
+      "output": [
+        "- 日期：2026-12-04",
+        "- 状态：**accepted（所有者 2026-12-04 决定；撤回已发布的 v1.3.0 后补入）**",
+        "   `char *printf` 直接映射 C `printf`（零 shim）；`Str` / `String.printf` 构造栈上",
+        "   NUL 视图后调用唯一内核 `ct_str_emit`。",
+        "| 2 | §2 D2.7、§4 契约摘要、§12 末段 | 模板展开零分配：不构造 `String`、不 `malloc` | **废止**。`.format()` 必然分配 `String`（首段 `ct_str_alloc` + 后续 `ct_str_append*`），D2.7 的零分配 / `ct_str_emit_raw` 形状断言随之废止；代价由 ARCH 登记 |",
+        "模板不再有“语句”形态，`parse_stmt` 的模板载体、raw 初始化器里的 D035-3b 扫描与 D2.7",
+        "零分配断言一并退役；`ct_str_emit*` 三个内核签名与语义不动。"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-039.md",
+          "line": 4,
+          "quote": "状态：accepted（所有者 2026-12-04 决定）"
+        },
+        {
+          "file": "docs/decisions/D-039.md",
+          "line": "30-31",
+          "quote": "Str / String.printf 构造栈上 NUL 视图后调用唯一内核 ct_str_emit"
+        },
+        {
+          "file": "docs/decisions/D-035.md",
+          "line": 567,
+          "quote": "模板展开零分配……废止；.format() 必然分配 String"
+        },
+        {
+          "file": "docs/decisions/D-035.md",
+          "line": "574-575",
+          "quote": "零分配断言一并退役；ct_str_emit* 三个内核签名与语义不动"
+        }
+      ],
+      "note": "这是“可修订性”的证据，不是“已授权改零堆”的证据；D-035 的废止范围仅限 .format() 模板展开，并明说 ct_str_emit* 的内核签名/语义不动。"
+    },
+    {
+      "id": "J1-A-2",
+      "claim": "D-098（accepted）把 pass-3 审计发现的 VLA 可移植性问题登记并并入 SH-192，说明该问题已有 accepted 审计处置来源，而不是无名猜测。",
+      "command": "sed -n '26,28p' docs/decisions/D-098.md",
+      "exit": 0,
+      "output": [
+        "5. **P3 三项（F-12/F-13/F-14）并入 [SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)** backlog；"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-098.md",
+          "line": 27,
+          "quote": "P3 三项（F-12/F-13/F-14）并入 SH-192 backlog"
+        }
+      ],
+      "note": "D-098 是审计处置与排期裁定，不是把零堆/VLA 契约改写为 heap fallback 的决策。"
+    },
+    {
+      "id": "J1-B-1",
+      "claim": "D-030 状态 accepted，且其 LANG-35 errata 明写「仍是零堆分配——格式串视图是栈上 C99 VLA」。",
+      "command": "sed -n '3,4p;59p;115p' docs/decisions/D-030.md",
+      "exit": 0,
+      "output": [
+        "- 日期：2026-11-27",
+        "- 状态：**accepted（REVIEW 签收 2026-11-28）**",
+        "| 分配 | **零分配**；无 `cstr()` / `malloc` / `free` / 临时缓冲 |",
+        "- **零分配**：仍是零堆分配——格式串视图是栈上 C99 VLA，`cstr()` / `malloc` / `free` 不出现；"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-030.md",
+          "line": 4,
+          "quote": "状态：accepted（REVIEW 签收 2026-11-28）"
+        },
+        {
+          "file": "docs/decisions/D-030.md",
+          "line": 59,
+          "quote": "分配：零分配；无 cstr() / malloc / free / 临时缓冲"
+        },
+        {
+          "file": "docs/decisions/D-030.md",
+          "line": 115,
+          "quote": "仍是零堆分配——格式串视图是栈上 C99 VLA"
+        }
+      ]
+    },
+    {
+      "id": "J1-B-2",
+      "claim": "D-036 状态 accepted，D6 明写「零堆分配……判据不变」，§4.1 冻结 ct_str_emit 为「构 NUL 终止栈视图（C99 VLA）」。",
+      "command": "sed -n '3,4p;203p;250p' docs/decisions/D-036.md",
+      "exit": 0,
+      "output": [
+        "- 日期：2026-11-29",
+        "- 状态：**accepted（ARCH 起草 2026-11-29；EDITOR 签收 2026-11-29）**",
+        "  `ct_str_emit` 的**定义处**。“零堆分配、只有一处缓冲/stdout/错误处理”判据不变；",
+        "| `ct_str_emit` | `void (const char *fmt, int n, va_list ap, int newline)` | 唯一格式化内核：`fmt[0..n)` 构 NUL 终止栈视图（C99 VLA）、`vfprintf(stdout, view, ap)` 一次、`newline` 为真补 `fputc('\\n', stdout)`；缓冲/stdout/错误处理只此一处 |"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-036.md",
+          "line": 4,
+          "quote": "状态：accepted（ARCH 起草；EDITOR 签收）"
+        },
+        {
+          "file": "docs/decisions/D-036.md",
+          "line": 203,
+          "quote": "零堆分配、只有一处缓冲/stdout/错误处理判据不变"
+        },
+        {
+          "file": "docs/decisions/D-036.md",
+          "line": 250,
+          "quote": "ct_str_emit……唯一格式化内核：fmt[0..n) 构 NUL 终止栈视图（C99 VLA）"
+        }
+      ]
+    },
+    {
+      "id": "J1-B-3",
+      "claim": "当前 accepted 规范 §4.78 仍写：格式视图是 stack VLA, not malloc；数据通道也不分配。",
+      "command": "sed -n '5296,5312p' docs/language-spec.en.md",
+      "exit": 0,
+      "output": [
+        "- `Str.print` / `println` and `String.print` / `println`: `fwrite` + `fputc`;",
+        "  `String` borrows through `as_str()`; no heap allocation.",
+        "- `Str.printf` / `String.printf`: the one format kernel `ct_str_emit(fmt, n, ap, 0)`;",
+        "  stack NUL view, one `vfprintf(stdout, view, ap)`, no heap allocation.",
+        "**Zero allocation and errors.** The data channel allocates nothing; `String` borrows",
+        "through `as_str()`. The format view is a stack VLA, not `malloc`; at `n >= 32768` it",
+        "writes directly with `fwrite`. Write results are ignored, as with `printf`; the error",
+        "face is outside this section."
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/language-spec.en.md",
+          "line": 5304,
+          "quote": "stack NUL view, one vfprintf(stdout, view, ap), no heap allocation"
+        },
+        {
+          "file": "docs/language-spec.en.md",
+          "line": 5311,
+          "quote": "The format view is a stack VLA, not malloc"
+        },
+        {
+          "file": "docs/language-spec.en.md",
+          "line": 5292,
+          "quote": "n >= 32768 | raw fwrite, % not interpreted"
+        }
+      ]
+    },
+    {
+      "id": "J1-B-4",
+      "claim": "当前实现仍使用 C99 VLA；整段 shim 注释与测试钉住 32 KiB 上限与 raw fallback，未改为 heap。",
+      "command": "sed -n '54,60p;145,166p' lib/core/Str.shim.h",
+      "exit": 0,
+      "output": [
+        "/* LANG-35 S1a: the kernel copies the format range onto the stack (C99 VLA).",
+        "   Above this many bytes the stack would carry the whole string, so the range",
+        "   is written as raw bytes instead and `%` conversions are not parsed. Kept",
+        "   well under the smallest default thread stack (macOS 512 KB) so a routine",
+        "   long message never comes near it, while normal formatted messages do not",
+        "   hit the boundary. Published in the spec: >= 32 KB means \"data, not format\". */",
+        "#define CT_STR_EMIT_STACK_CAP 32768",
+        "static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline)",
+        "{",
+        "    int i;",
+        "    if (!fmt) {",
+        "        fmt = \"\";",
+        "        n = 0;",
+        "    }",
+        "    if (n < 0) n = 0;",
+        "    if (n >= CT_STR_EMIT_STACK_CAP) {",
+        "        (void)fwrite(fmt, 1, (size_t)n, stdout);",
+        "    } else {",
+        "        char view[n + 1];",
+        "        for (i = 0; i < n; i++) view[i] = fmt[i];",
+        "        view[n] = 0;",
+        "        (void)vfprintf(stdout, view, ap);",
+        "    }",
+        "    if (newline) (void)fputc('\\n', stdout);",
+        "}"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "lib/core/Str.shim.h",
+          "line": "54-60",
+          "quote": "C99 VLA ... CT_STR_EMIT_STACK_CAP 32768"
+        },
+        {
+          "file": "lib/core/Str.shim.h",
+          "line": 159,
+          "quote": "char view[n + 1];"
+        },
+        {
+          "file": "lib/core/Str.shim.h",
+          "line": "154-158",
+          "quote": "n >= cap -> raw fwrite; else stack VLA"
+        }
+      ],
+      "note": "当前实现比 D-030 §8「纯 VLA」多了一层 n>=32768 的 raw fwrite 回退（由 LANG-35 S1a 引入），但 n<32768 仍是栈上 VLA，未使用 malloc。"
+    },
+    {
+      "id": "J1-B-5",
+      "claim": "VLA 行自 LANG-35 S1 引入后未被后续提交改写（git -S 只命中引入提交及其文档提交）。",
+      "command": "git log --oneline -S 'char view[n + 1]' -- lib/core/Str.shim.h | head -5",
+      "exit": 0,
+      "output": [
+        "4cb5d3db9 feat(lang35): LANG-35 S1 共享变参内核 ct_str_emit",
+        "021d14e15 docs(issues): LANG-35 复核通过置 verified，登记最终分支提交与签收",
+        "1fe457608 docs(issues): LANG-35 复核通过置 verified，登记最终分支提交与签收",
+        "4cb5d3db9 feat(lang35): LANG-35 S1 共享变参内核 ct_str_emit",
+        "38655701e feat(lang35): LANG-35 S1 共享变参内核 ct_str_emit"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "lib/core/Str.shim.h",
+          "line": 159,
+          "quote": "char view[n + 1];"
+        }
+      ],
+      "note": "`head -5` 只展示前 5 行；输出中未出现把 VLA 改为 malloc 的提交。"
+    },
+    {
+      "id": "J1-B-6",
+      "claim": "在 docs/decisions 中未找到 malloc/heap fallback 的授权或决策。",
+      "command": "grep -rniE 'malloc 回退|heap fallback|堆回退|1[[:space:]]*KiB|1KiB|栈\\+malloc' docs/decisions >/tmp/sh192-auth-decisions.txt 2>/dev/null; echo \"decisions_grep_rc=$? lines=$(wc -l </tmp/sh192-auth-decisions.txt | tr -d ' ')\"",
+      "exit": 0,
+      "output": [
+        "decisions_grep_rc=1 lines=0"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/",
+          "line": "all",
+          "quote": "no decision text authorizes a malloc/heap fallback for ct_str_emit"
+        }
+      ],
+      "note": "grep no-match 本身 rc=1；外层 echo 返回 0，故 exit 记 0 但输出内含实际 rc=1。"
+    },
+    {
+      "id": "J2-A-1",
+      "claim": "SH-192 是已排期、open 的工作项，明确把 Str.shim.h:159 的 32 KiB C99 VLA 列为「宜 1 KiB 栈 + malloc 回退」，并给出 -Wvla/MSVC/小栈目标的理由。",
+      "command": "sed -n '7p;9p;24,27p' issues/selfhost/sh192-codegen-hygiene-backlog.md",
+      "exit": 0,
+      "output": [
+        "| 状态 | **open** |",
+        "| 窗口 | **04-27～05-08**（随 [SH-209](sh209-arch-hygiene-backlog.md) arch-hygiene 窗随批清——SH-189 顺手项消化后的余量归本窗；D-24 2026-12-16 USER 批准定序） |",
+        "- **pass-3 并入三项（2026-12-13，[D-098](../../docs/decisions/D-098.md)）**：",
+        "  ①`Parser.c` 6 处未查 `n += snprintf(...)`（:5214-5290，被 7B 词法后缀掩蔽，防御性 P3）；",
+        "  ②`Str.shim.h:159` 32 KiB C99 VLA（`-Wvla`/MSVC/小栈目标不兼容，宜 1 KiB 栈 + malloc 回退）；"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 7,
+          "quote": "状态：open"
+        },
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 9,
+          "quote": "窗口：04-27～05-08（D-24 2026-12-16 USER 批准定序）"
+        },
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 26,
+          "quote": "Str.shim.h:159 32 KiB C99 VLA（-Wvla/MSVC/小栈目标不兼容，宜 1 KiB 栈 + malloc 回退）"
+        }
+      ]
+    },
+    {
+      "id": "J2-A-2",
+      "claim": "SH-192 的验收包含「非 GNU 严格编译路径可编译」，与 VLA 可移植性目标同向；且 D-098 已把 pass-3 三项并入该卡 backlog。",
+      "command": "sed -n '35,38p' issues/selfhost/sh192-codegen-hygiene-backlog.md && sed -n '27p' docs/decisions/D-098.md",
+      "exit": 0,
+      "output": [
+        "## 验收",
+        "",
+        "- 仓体 / 行数计量下降（前置声明 < 10% 总行数为目标）；",
+        "- 非 GNU 严格编译路径可编译；seed 两轮逐字节；`check-all` 绿。",
+        "5. **P3 三项（F-12/F-13/F-14）并入 [SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)** backlog；"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": "35-38",
+          "quote": "验收：非 GNU 严格编译路径可编译；seed 两轮逐字节；check-all 绿"
+        },
+        {
+          "file": "docs/decisions/D-098.md",
+          "line": 27,
+          "quote": "P3 三项（F-12/F-13/F-14）并入 SH-192 backlog"
+        }
+      ],
+      "note": "验收条款是卡级通用目标，不是 VLA 专属的逐条判据；也没有写「授权把零堆契约改为 heap fallback」。"
+    },
+    {
+      "id": "J2-B-1",
+      "claim": "SH-192 是 P3 backlog，措辞是建议（宜），不是决策；卡面没有提到 D-030/D-036，也没有把 heap fallback 写成验收条件。",
+      "command": "sed -n '3,9p;31,38p' issues/selfhost/sh192-codegen-hygiene-backlog.md",
+      "exit": 0,
+      "output": [
+        "| 项 | 值 |",
+        "| --- | --- |",
+        "| 模块 | emit / DeclWriter / ShellWriter / shim |",
+        "| 严重度 | P3（不急；随 [SH-189](sh189-c99-conformance-emit.md) 或 S7 后清账） |",
+        "| 状态 | **open** |",
+        "| 触发 | backlog：SH-189 实施时顺手项优先；未消化部分入 S7 后队列 |",
+        "| 窗口 | **04-27～05-08**（随 [SH-209](sh209-arch-hygiene-backlog.md) arch-hygiene 窗随批清——SH-189 顺手项消化后的余量归本窗；D-24 2026-12-16 USER 批准定序） |",
+        "## 修复方向",
+        "- 前置声明按单元引用裁剪，或集中共享 `ct_fwd.h`；",
+        "- `__ct_*` → `_ct_`/`ct_int_`；attribute 宏化；CT_ROR → inline 函数。",
+        "## 验收",
+        "",
+        "- 仓体 / 行数计量下降（前置声明 < 10% 总行数为目标）；",
+        "- 非 GNU 严格编译路径可编译；seed 两轮逐字节；`check-all` 绿。"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 5,
+          "quote": "严重度：P3（不急）"
+        },
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 7,
+          "quote": "状态：open"
+        },
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": "31-38",
+          "quote": "修复方向/验收均未逐条绑定 VLA 或 heap fallback"
+        }
+      ]
+    },
+    {
+      "id": "J2-B-2",
+      "claim": "2026-12-27 的两条处置记录明确把 VLA 留在未做清单，卡片保持 open，说明 VLA 条目尚未形成实施决定。",
+      "command": "sed -n '42,43p;92p' issues/selfhost/sh192-codegen-hygiene-backlog.md",
+      "exit": 0,
+      "output": [
+        "本切片只处理 CT_ROR 宏；其余 hygiene 项（前置声明 / `__ct_*` / attribute /",
+        "Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。",
+        "（前置声明 / `__ct_*` / attribute 宏化 / Parser snprintf / VLA）不动，卡片保持 open。"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": "42-43",
+          "quote": "CT_ROR 切片：其余含 VLA 不动，卡片保持 open"
+        },
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 92,
+          "quote": "重复 attribute 切片：VLA 不动，卡片保持 open"
+        }
+      ]
+    },
+    {
+      "id": "J2-B-3",
+      "claim": "SH-192 全文未提及 D-030/D-036，因此没有与既有零堆/VLA 契约做冲突裁定或修订引用。",
+      "command": "grep -n 'D-030\\|D-036' issues/selfhost/sh192-codegen-hygiene-backlog.md >/tmp/sh192-card-adr.txt 2>/dev/null; echo \"card_adr_grep_rc=$? lines=$(wc -l </tmp/sh192-card-adr.txt | tr -d ' ')\"",
+      "exit": 0,
+      "output": [
+        "card_adr_grep_rc=1 lines=0"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": "all",
+          "quote": "no D-030/D-036 reference"
+        }
+      ],
+      "note": "grep no-match 本身 rc=1；外层 echo 返回 0，故 exit 记 0 但输出内含实际 rc=1。"
+    },
+    {
+      "id": "J2-B-4",
+      "claim": "D-098 只做审计处置与排期（并入 backlog），未修改任何 ADR 契约；docs/decisions 中也无 heap fallback 授权。",
+      "command": "sed -n '27p' docs/decisions/D-098.md && grep -rniE 'malloc 回退|heap fallback|堆回退|1[[:space:]]*KiB|1KiB|栈\\+malloc' docs/decisions >/tmp/sh192-auth-decisions.txt 2>/dev/null; echo \"decisions_grep_rc=$? lines=$(wc -l </tmp/sh192-auth-decisions.txt | tr -d ' ')\"",
+      "exit": 0,
+      "output": [
+        "5. **P3 三项（F-12/F-13/F-14）并入 [SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)** backlog；",
+        "decisions_grep_rc=1 lines=0"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-098.md",
+          "line": 27,
+          "quote": "P3 三项（F-12/F-13/F-14）并入 SH-192 backlog"
+        }
+      ]
+    },
+    {
+      "id": "J3-A-1",
+      "claim": "SH-155 已建立 core OOM abort 契约与可注入的 OOM 测试模式；A 若采 heap fallback，存在可复用的失败行为与测试基础设施。",
+      "command": "sed -n '1,10p' test/memory/sh155_oom/run.sh && sed -n '93p' docs/memory-model.md",
+      "exit": 0,
+      "output": [
+        "#!/bin/sh",
+        "# SH-155: OOM injection for the core owning constructors.",
+        "#",
+        "# The generated C is compiled with malloc/realloc renamed, then linked with a",
+        "# wrapper that returns NULL only after oom_arm().  Each case must:",
+        "#   - normal path: exit 0 and print oom:returned:<case>",
+        "#   - armed path:   die by SIGABRT (134) and report oom:live=0",
+        "#",
+        "# Usage: sh test/memory/sh155_oom/run.sh <ct-ast>",
+        "set -u",
+        "1. core 的 `String`/`U16String`/`Vec`/`Map`/`Box`/`Option`/`Result` 在分配失败时**必须** `abort()`；**不得**返回半初始化句柄，**不得**把 `{0,0}`/`{h=0}` 当 OOM 信号。"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "test/memory/sh155_oom/run.sh",
+          "line": "1-10",
+          "quote": "OOM injection; armed path must SIGABRT (134) and report oom:live=0"
+        },
+        {
+          "file": "docs/memory-model.md",
+          "line": 93,
+          "quote": "core 的 String/U16String/Vec/Map/Box/Option/Result 分配失败必须 abort()"
+        }
+      ],
+      "note": "这是「可复用模式」证据；SH-155 当前没有覆盖 stdout/ct_str_emit 路径。"
+    },
+    {
+      "id": "J3-A-2",
+      "claim": "打印路径只有一个内核 ct_str_emit，失败行为若实现可集中在这一处；D-036 与当前规范都强调「缓冲/stdout/错误处理只此一处」。",
+      "command": "sed -n '250p' docs/decisions/D-036.md && sed -n '5303,5304p' docs/language-spec.en.md",
+      "exit": 0,
+      "output": [
+        "| `ct_str_emit` | `void (const char *fmt, int n, va_list ap, int newline)` | 唯一格式化内核：`fmt[0..n)` 构 NUL 终止栈视图（C99 VLA）、`vfprintf(stdout, view, ap)` 一次、`newline` 为真补 `fputc('\\n', stdout)`；缓冲/stdout/错误处理只此一处 |",
+        "- `Str.printf` / `String.printf`: the one format kernel `ct_str_emit(fmt, n, ap, 0)`;",
+        "  stack NUL view, one `vfprintf(stdout, view, ap)`, no heap allocation."
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-036.md",
+          "line": 250,
+          "quote": "缓冲/stdout/错误处理只此一处"
+        },
+        {
+          "file": "docs/language-spec.en.md",
+          "line": 5303,
+          "quote": "the one format kernel ct_str_emit"
+        }
+      ]
+    },
+    {
+      "id": "J3-B-1",
+      "claim": "当前 lang30 夹具把「ct_str_emit 体内无 malloc/free」和「no heap allocator」作为 active 断言，A 的 1KiB+malloc 会与该断言冲突，必须改夹具。",
+      "command": "sed -n '43p;82,86p' test/ast/lang30_print.sh && bash test/ast/lang30_print.sh /tmp/sh192-ct-ast | tail -3",
+      "exit": 0,
+      "output": [
+        "    if grep -Eq '(^|[^_a-zA-Z])malloc[[:space:]]*\\(|(^|[^_a-zA-Z])free[[:space:]]*\\(|cstr' \"$body\"; then",
+        "if sed -n '/^static .*inline void ct_str_emit(/,/^\\}$/p' \"$tmp/prog.c\" | grep -q 'vfprintf(stdout' \\",
+        "   && [ \"$(grep -c 'vfprintf(stdout' \"$tmp/prog.c\")\" = \"1\" ] \\",
+        "   && ! sed -n '/^static .*inline void ct_str_emit(/,/^\\}$/p' \"$tmp/prog.c\" | grep -Eq 'malloc[[:space:]]*\\(|free[[:space:]]*\\('; then",
+        "    ok \"shared kernel: one vfprintf, stack view, no heap allocator\"",
+        "    bad \"shared kernel definitions\" \"expected one vfprintf and no heap allocator in ct_str_emit\"",
+        "ok   ct build + run (byte-identical output, 0 live String buffers)",
+        "ok   ASAN clean (LSan unsupported here; zero alloc via body scan + live count)",
+        "lang30_print: OK"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "test/ast/lang30_print.sh",
+          "line": 43,
+          "quote": "no_alloc: malloc/free/cstr scan"
+        },
+        {
+          "file": "test/ast/lang30_print.sh",
+          "line": "82-86",
+          "quote": "shared kernel: one vfprintf, stack view, no heap allocator"
+        },
+        {
+          "file": "test/ast/lang30_print.sh",
+          "line": "run",
+          "quote": "lang30_print: OK (10 ok, 0 FAIL)"
+        }
+      ],
+      "note": "测试运行 rc=0；10 条 ok、0 条 FAIL。"
+    },
+    {
+      "id": "J3-B-2",
+      "claim": "lang35 的 J8 断言钉住 CT_STR_EMIT_STACK_CAP=32768 与 >=cap 走 raw fwrite；A 若用 1KiB+malloc 替换该分支，J8 夹具需要改。",
+      "command": "sed -n '470,478p' test/ast/lang35_print.sh && bash test/ast/lang35_print.sh /tmp/sh192-ct-ast | tail -3",
+      "exit": 0,
+      "output": [
+        "if grep -qE '^#define CT_STR_EMIT_STACK_CAP 32768$' \"$shim\"; then",
+        "    ok \"J8: CT_STR_EMIT_STACK_CAP is 32768\"",
+        "else",
+        "    bad \"J8 constant\" \"$(grep -n 'CT_STR_EMIT_STACK_CAP' \"$shim\" | head -2 | tr '\\n' ' ')\"",
+        "fi",
+        "if grep -q 'fwrite(fmt, 1, (size_t)n, stdout)' \"$shim\"; then",
+        "    ok \"J8: >= cap goes through a raw fwrite\"",
+        "else",
+        "    bad \"J8 raw path\" \"fwrite(fmt, 1, (size_t)n, stdout) is missing\"",
+        "ok   J8: a 32767-byte literal formats (\"%s\" -> Z, 32767 bytes)",
+        "ok   J8: a 32768-byte literal still formats (C printf, no threshold; 32768 bytes)",
+        "lang35_print: OK (20 checks)"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "test/ast/lang35_print.sh",
+          "line": "470-478",
+          "quote": "CT_STR_EMIT_STACK_CAP is 32768; >= cap goes through a raw fwrite"
+        },
+        {
+          "file": "test/ast/lang35_print.sh",
+          "line": "run",
+          "quote": "lang35_print: OK (20 checks; 20 ok, 0 FAIL)"
+        }
+      ],
+      "note": "测试运行 rc=0；20 条 ok、0 条 FAIL。注释第 7-8 行同时写「stack NUL view, one vfprintf, ... no heap allocation」。"
+    },
+    {
+      "id": "J3-B-3",
+      "claim": "当前规范明确写「format view is a stack VLA, not malloc」与 >=32768 raw fwrite；A 必须同时修订规范/契约文本。",
+      "command": "sed -n '5310,5313p' docs/language-spec.en.md",
+      "exit": 0,
+      "output": [
+        "**Zero allocation and errors.** The data channel allocates nothing; `String` borrows",
+        "through `as_str()`. The format view is a stack VLA, not `malloc`; at `n >= 32768` it",
+        "writes directly with `fwrite`. Write results are ignored, as with `printf`; the error",
+        "face is outside this section."
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/language-spec.en.md",
+          "line": 5311,
+          "quote": "The format view is a stack VLA, not malloc"
+        },
+        {
+          "file": "docs/language-spec.en.md",
+          "line": 5292,
+          "quote": "n >= 32768 -> raw fwrite"
+        }
+      ]
+    },
+    {
+      "id": "J3-B-4",
+      "claim": "SH-155 / memory-model 的 OOM 契约只覆盖 core owning handles（String/U16String/Vec/Map/Box/Option/Result），没有为 print/stdout/ct_str_emit 定义 malloc 失败行为。",
+      "command": "sed -n '93,110p' docs/memory-model.md && grep -rn 'ct_str_emit' test/memory/sh155_oom >/tmp/sh192-oom-print.txt 2>/dev/null; echo \"oom_emit_grep_rc=$? lines=$(wc -l </tmp/sh192-oom-print.txt | tr -d ' ')\"",
+      "exit": 0,
+      "output": [
+        "1. core 的 `String`/`U16String`/`Vec`/`Map`/`Box`/`Option`/`Result` 在分配失败时**必须** `abort()`；**不得**返回半初始化句柄，**不得**把 `{0,0}`/`{h=0}` 当 OOM 信号。",
+        "2. 零值只表示「空 / none / 未初始化」；`Vec.get` 越界返回零值、`Map.get` 缺键返回 0 是**软访问**语义，与 OOM 无关，保持。",
+        "3. `Result`/`Option` 不新增 OOM 变体；core 不把内存失败塞进领域错误通道。",
+        "4. C shim 自己可以返回可恢复错误码，由 `.h.ct` 包装层翻译成 `Result`（c-shim-contract E-4/E-5），core 不跟随这条路径。",
+        "5. 用户代码里的裸 `malloc` 仍需自己判 `0`；`own p = 0` 合法且不登记 AutoDrop。",
+        "**OOM 契约表（2026-12-19，SH-155 实现）**：",
+        "| API / 分配路径 | 分配失败时 |",
+        "| --- | --- |",
+        "| `ct_str_alloc` / `Str.to_string` / `Str.concat` / `String` append | `abort()`；不返回空 `String` 或半增长前缀 |",
+        "| `String.to_char_str` / `Str.to_char_str` | 栈缓冲，不分配；cap 不足返回 -1，不是 OOM 路径 |",
+        "| `Vec<T>::from` / `Vec.set` / `Vec.push` 的头与增长 | `abort()`；不留下零句柄或半写入 |",
+        "| `Map<char *, V>` / `Map<K, V>` / `Map<String, V>` 的头、增长与键复制 | `abort()`；不返回部分 map 或零键 |",
+        "| `U16String::from_utf8` / `from_utf16` 及其组合操作 | `abort()`；不返回空 `U16String` |",
+        "| `Box<T>::new` / `Box<T>::of`（发射器生成） | 分配失败 `abort()` |",
+        "| `Option` / `Result` | 不分配；不新增 OOM 变体 |",
+        "| `Vec.get` / `Map.get` 越界或缺失 | 零值属于软访问，**不是** OOM 信号 |",
+        "oom_emit_grep_rc=1 lines=0"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/memory-model.md",
+          "line": 93,
+          "quote": "core owning handles abort on OOM"
+        },
+        {
+          "file": "docs/memory-model.md",
+          "line": "99-110",
+          "quote": "OOM 契约表无 print/stdout/ct_str_emit 行"
+        },
+        {
+          "file": "test/memory/sh155_oom/",
+          "line": "all",
+          "quote": "no ct_str_emit path"
+        }
+      ],
+      "note": "grep no-match 本身 rc=1；外层 echo 返回 0，故 exit 记 0 但输出内含实际 rc=1。"
+    },
+    {
+      "id": "J3-B-5",
+      "claim": "test/ 下没有 heap fallback 的测试/金样；A 尚未提供失败行为的夹具。",
+      "command": "grep -rn 'malloc 回退\\|heap fallback\\|1 KiB' test >/tmp/sh192-fallback-test.txt 2>/dev/null; echo \"fallback_test_grep_rc=$? lines=$(wc -l </tmp/sh192-fallback-test.txt | tr -d ' ')\"",
+      "exit": 0,
+      "output": [
+        "fallback_test_grep_rc=1 lines=0"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "test/",
+          "line": "all",
+          "quote": "no heap-fallback fixture"
+        }
+      ],
+      "note": "grep no-match 本身 rc=1；外层 echo 返回 0，故 exit 记 0 但输出内含实际 rc=1。"
+    },
+    {
+      "id": "J3-B-6",
+      "claim": "当前零堆实现下 lang30/lang33/lang35 三个夹具均为绿，作为 A 改动的基线。",
+      "command": "bash test/ast/lang30_print.sh /tmp/sh192-ct-ast >/tmp/sh192-lang30.log 2>&1; echo lang30_rc=$?; tail -1 /tmp/sh192-lang30.log; bash test/ast/lang33_charstr.sh /tmp/sh192-ct-ast >/tmp/sh192-lang33.log 2>&1; echo lang33_rc=$?; tail -1 /tmp/sh192-lang33.log; bash test/ast/lang35_print.sh /tmp/sh192-ct-ast >/tmp/sh192-lang35.log 2>&1; echo lang35_rc=$?; tail -1 /tmp/sh192-lang35.log",
+      "exit": 0,
+      "output": [
+        "lang30_rc=0",
+        "lang30_print: OK",
+        "lang33_rc=0",
+        "lang33_charstr: OK",
+        "lang35_rc=0",
+        "lang35_print: OK (20 checks)"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "test/ast/lang30_print.sh",
+          "line": "run",
+          "quote": "lang30_print: OK"
+        },
+        {
+          "file": "test/ast/lang33_charstr.sh",
+          "line": "run",
+          "quote": "lang33_charstr: OK"
+        },
+        {
+          "file": "test/ast/lang35_print.sh",
+          "line": "run",
+          "quote": "lang35_print: OK (20 checks)"
+        }
+      ]
+    },
+    {
+      "id": "J4-A-1",
+      "claim": "SH-192 已登记 VLA 对 -Wvla/MSVC/小栈目标的不兼容，但卡片仍 open，未关闭。",
+      "command": "sed -n '7p;26p' issues/selfhost/sh192-codegen-hygiene-backlog.md",
+      "exit": 0,
+      "output": [
+        "| 状态 | **open** |",
+        "  ②`Str.shim.h:159` 32 KiB C99 VLA（`-Wvla`/MSVC/小栈目标不兼容，宜 1 KiB 栈 + malloc 回退）；"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 7,
+          "quote": "状态：open"
+        },
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 26,
+          "quote": "32 KiB C99 VLA（-Wvla/MSVC/小栈目标不兼容）"
+        }
+      ]
+    },
+    {
+      "id": "J4-A-2",
+      "claim": "在本机 Apple clang 上，Str.shim.h:159 触发 -Wvla 警告；加 -Werror=vla 则构建失败，具体复现了「-Wvla 不兼容」。",
+      "command": "cc -std=c99 -Wall -Wextra -Wvla -I lib/core /tmp/sh192_vla_probe.c -o /tmp/sh192_vla_probe.bin; cc -std=c99 -Wall -Wextra -Werror=vla -I lib/core /tmp/sh192_vla_probe.c -o /tmp/sh192_vla_probe.bin",
+      "exit": 1,
+      "output": [
+        "In file included from /tmp/sh192_vla_probe.c:3:",
+        "/tmp/Str.shim.h:159:19: warning: variable length array used [-Wvla]",
+        "  159 |         char view[n + 1];",
+        "1 warning generated.",
+        "In file included from /tmp/sh192_vla_probe.c:3:",
+        "/tmp/Str.shim.h:159:19: error: variable length array used [-Werror,-Wvla]",
+        "  159 |         char view[n + 1];",
+        "1 error generated."
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "lib/core/Str.shim.h",
+          "line": 159,
+          "quote": "char view[n + 1];"
+        }
+      ],
+      "note": "探针源码 /tmp/sh192_vla_probe.c 通过 #include \"Str.shim.h\" 引用；本机 /tmp/Str.shim.h 与 lib/core/Str.shim.h 经 cmp -s 确认逐字节相同（exit 0）。-Wvla 命令 exit 0；-Werror=vla 命令 exit 1（item 的 exit 取后者）。"
+    },
+    {
+      "id": "J4-A-3",
+      "claim": "当前测试/工具/CI 脚本中未发现 -Wvla 或 MSVC 开关（grep 0 行），即没有门禁确保该风险被持续关闭。",
+      "command": "grep -rniE 'Wvla|MSVC|cl\\.exe' test tools .github Makefile >/tmp/sh192-vla-flags.txt 2>/dev/null; echo \"flags_grep_rc=$? lines=$(wc -l </tmp/sh192-vla-flags.txt | tr -d ' ')\"",
+      "exit": 0,
+      "output": [
+        "flags_grep_rc=1 lines=0"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "test/",
+          "line": "all",
+          "quote": "no -Wvla/MSVC gate found"
+        },
+        {
+          "file": "tools/",
+          "line": "all",
+          "quote": "no -Wvla/MSVC gate found"
+        }
+      ],
+      "note": "grep no-match 本身 rc=1；外层 echo 返回 0，故 exit 记 0 但输出内含实际 rc=1。"
+    },
+    {
+      "id": "J4-A-4",
+      "claim": "无法在本机实测 MSVC（skip）；仓库文档把 MSVC 列为范围外，微软路径未验证。",
+      "command": "cc --version | head -2; grep -n 'MSVC' docs/planning/requirements-pool.md | head -3",
+      "exit": 0,
+      "output": [
+        "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "731:- 不做 C23 / MSVC 的标准映射；本仓平台仍为 Linux / macOS 的 `cc`。"
+      ],
+      "reproduced": "skip",
+      "anchors": [
+        {
+          "file": "docs/planning/requirements-pool.md",
+          "line": 731,
+          "quote": "不做 C23 / MSVC 的标准映射；本仓平台仍为 Linux / macOS 的 cc"
+        }
+      ],
+      "note": "MSVC 不可用，未在当前主机复现 MSVC 编译失败；只记录仓库声明的平台范围。"
+    },
+    {
+      "id": "J4-B-1",
+      "claim": "风险不是静默的：它已登记在 SH-192（P3、open、04-27～05-08 窗口），并由 accepted 的 D-098 并入 backlog。",
+      "command": "sed -n '3,9p;26p' issues/selfhost/sh192-codegen-hygiene-backlog.md && sed -n '27p' docs/decisions/D-098.md",
+      "exit": 0,
+      "output": [
+        "| 项 | 值 |",
+        "| --- | --- |",
+        "| 模块 | emit / DeclWriter / ShellWriter / shim |",
+        "| 严重度 | P3（不急；随 [SH-189](sh189-c99-conformance-emit.md) 或 S7 后清账） |",
+        "| 状态 | **open** |",
+        "| 触发 | backlog：SH-189 实施时顺手项优先；未消化部分入 S7 后队列 |",
+        "| 窗口 | **04-27～05-08**（随 [SH-209](sh209-arch-hygiene-backlog.md) arch-hygiene 窗随批清——SH-189 顺手项消化后的余量归本窗；D-24 2026-12-16 USER 批准定序） |",
+        "  ②`Str.shim.h:159` 32 KiB C99 VLA（`-Wvla`/MSVC/小栈目标不兼容，宜 1 KiB 栈 + malloc 回退）；",
+        "5. **P3 三项（F-12/F-13/F-14）并入 [SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)** backlog；"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": "3-9",
+          "quote": "P3、open、backlog 窗口"
+        },
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 26,
+          "quote": "VLA 不兼容性登记"
+        },
+        {
+          "file": "docs/decisions/D-098.md",
+          "line": 27,
+          "quote": "并入 SH-192 backlog"
+        }
+      ]
+    },
+    {
+      "id": "J4-B-2",
+      "claim": "现有实现有缓解：cap=32768、>=cap raw fwrite，注释说明该上限远低于最小的默认线程栈（macOS 512 KB）；lang35 的 32767/32768 边界夹具已绿。",
+      "command": "sed -n '54,60p' lib/core/Str.shim.h && sed -n '470,478p' test/ast/lang35_print.sh && bash test/ast/lang35_print.sh /tmp/sh192-ct-ast | tail -2",
+      "exit": 0,
+      "output": [
+        "/* LANG-35 S1a: the kernel copies the format range onto the stack (C99 VLA).",
+        "   Above this many bytes the stack would carry the whole string, so the range",
+        "   is written as raw bytes instead and `%` conversions are not parsed. Kept",
+        "   well under the smallest default thread stack (macOS 512 KB) so a routine",
+        "   long message never comes near it, while normal formatted messages do not",
+        "   hit the boundary. Published in the spec: >= 32 KB means \"data, not format\". */",
+        "#define CT_STR_EMIT_STACK_CAP 32768",
+        "if grep -q 'fwrite(fmt, 1, (size_t)n, stdout)' \"$shim\"; then",
+        "    ok \"J8: >= cap goes through a raw fwrite\"",
+        "else",
+        "    bad \"J8 raw path\" \"fwrite(fmt, 1, (size_t)n, stdout) is missing\"",
+        "ok   J8: a 32767-byte literal formats (\"%s\" -> Z, 32767 bytes)",
+        "ok   J8: a 32768-byte literal still formats (C printf, no threshold; 32768 bytes)",
+        "lang35_print: OK (20 checks)"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "lib/core/Str.shim.h",
+          "line": "54-60",
+          "quote": "Kept well under the smallest default thread stack (macOS 512 KB)"
+        },
+        {
+          "file": "test/ast/lang35_print.sh",
+          "line": "470-478",
+          "quote": "J8 boundary 32767/32768"
+        }
+      ]
+    },
+    {
+      "id": "J4-B-3",
+      "claim": "独立探针确认当前内核在 32767 走栈上格式化、32768 走 raw 字节（不再解释 %s），说明缓解边界真实存在。",
+      "command": "/tmp/sh192_cap_probe.bin 32767; /tmp/sh192_cap_probe.bin 32768",
+      "exit": 0,
+      "output": [
+        "low: bytes=32766 percent_s=0",
+        "high: bytes=32768 percent_s=1"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "lib/core/Str.shim.h",
+          "line": "154-163",
+          "quote": "n >= CT_STR_EMIT_STACK_CAP -> fwrite; else VLA + vfprintf"
+        }
+      ],
+      "note": "探针分别用 n=32767 与 n=32768 构造以 \"%s\" 结尾的格式串并传入参数 \"Z\"；low 输出 32766 字节且无字面 \"%s\"（被格式化），high 输出 32768 字节且含字面 \"%s\"（raw）。"
+    },
+    {
+      "id": "J4-B-4",
+      "claim": "VLA 是合法 C99：-std=c99 -pedantic-errors 不拒绝；当前不支持 MSVC（范围外），所以 MSVC 兼容性不是当前平台承诺的一部分。",
+      "command": "cc -std=c99 -pedantic-errors -Wall -Wextra -I lib/core /tmp/sh192_vla_probe.c -o /tmp/sh192_pedantic.bin; echo pedantic_rc=$?; grep -n 'MSVC' docs/planning/requirements-pool.md | head -3",
+      "exit": 0,
+      "output": [
+        "pedantic_rc=0",
+        "731:- 不做 C23 / MSVC 的标准映射；本仓平台仍为 Linux / macOS 的 `cc`。"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "lib/core/Str.shim.h",
+          "line": 159,
+          "quote": "char view[n + 1];"
+        },
+        {
+          "file": "docs/planning/requirements-pool.md",
+          "line": 731,
+          "quote": "不做 C23 / MSVC 的标准映射；本仓平台仍为 Linux / macOS 的 cc"
+        }
+      ],
+      "note": "pedantic-errors 通过不代表 -Wvla 不告警；两者是不同层面。"
+    },
+    {
+      "id": "J4-B-5",
+      "claim": "freestanding 没有 stdout，print API 不适用；因此至少 freestanding 小栈目标不在本路径的承诺内。",
+      "command": "sed -n '64p' docs/decisions/D-030.md",
+      "exit": 0,
+      "output": [
+        "| freestanding | 无 stdout 概念，本 API 不适用；`--freestanding` 下不承诺可用 |"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-030.md",
+          "line": 64,
+          "quote": "freestanding：无 stdout 概念，本 API 不适用"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "criterion": "D-030/D-036 的「零堆分配 / 栈上 C99 VLA」是否仍是有效硬契约",
+      "observed": "accepted 的 D-030/D-036 与当前规范都仍声明零堆 + 栈上 C99 VLA；后续 accepted 决策只改写了其它范围（print/println 通道分离、模板 .format() 分配），没有把零堆/VLA 改成 heap fallback。D-035 明确保留 ct_str_emit* 内核签名与语义。",
+      "evidence": [
+        "J1-A-1",
+        "J1-A-2",
+        "J1-B-1",
+        "J1-B-2",
+        "J1-B-3",
+        "J1-B-4",
+        "J1-B-5",
+        "J1-B-6"
+      ]
+    },
+    {
+      "id": "J-2",
+      "criterion": "SH-192 的 VLA 条目/验收是否构成修改旧契约的授权",
+      "observed": "SH-192 提供了明确方向与排期（A 方可引用），但卡面状态为 open、使用「宜」、验收为通用条款，且 2026-12-27 记录仍将 VLA 列为未做；卡内不引用 D-030/D-036，docs/decisions 中也没有 heap fallback 授权。",
+      "evidence": [
+        "J2-A-1",
+        "J2-A-2",
+        "J2-B-1",
+        "J2-B-2",
+        "J2-B-3",
+        "J2-B-4"
+      ]
+    },
+    {
+      "id": "J-3",
+      "criterion": "若采 A，heap fallback 的失败行为、契约与测试是否能闭合",
+      "observed": "A 的可复用基础设施存在（SH-155 OOM 注入模式、唯一内核），但当前契约/规范未定义 print 路径 malloc 失败行为，OOM 表与 SH-155 夹具都不覆盖 ct_str_emit；lang30/lang35 现有断言恰恰要求无 heap，J8 还要求 >=cap 的 raw fwrite。A 若实施，需要同时改规范、夹具并新增失败路径测试，尚未闭合。",
+      "evidence": [
+        "J3-A-1",
+        "J3-A-2",
+        "J3-B-1",
+        "J3-B-2",
+        "J3-B-3",
+        "J3-B-4",
+        "J3-B-5",
+        "J3-B-6"
+      ]
+    },
+    {
+      "id": "J-4",
+      "criterion": "若不采 A，VLA 对非 GNU/小栈目标的可移植性风险如何登记/关闭",
+      "observed": "风险已登记（SH-192 open + D-098 accepted），并有 cap/raw fallback 缓解与边界夹具；但 -Wvla 实打实告警、没有 CI 门禁、MSVC 本机不可测且仓库声明不做 MSVC、小栈 hosted 目标仍可能受影响。是否足以关闭风险，取决于 M5/目标平台定义，当前证据显示尚未关闭。",
+      "evidence": [
+        "J4-A-1",
+        "J4-A-2",
+        "J4-A-3",
+        "J4-A-4",
+        "J4-B-1",
+        "J4-B-2",
+        "J4-B-3",
+        "J4-B-4",
+        "J4-B-5"
+      ]
+    }
+  ]
+}
