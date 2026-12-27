@@ -1,0 +1,1166 @@
+{
+  "battle": "sh192-reserved-ids",
+  "role": "evidence",
+  "head": "bdf4a8db09f4aedfdc7fdb8640aa19cff350c13e",
+  "head_short": "bdf4a8db0",
+  "generated_c_source": "committed seed bootstrap/ct-ast (128 .c + 130 .h); HEAD compiler binary was not rebuilt for this report",
+  "environment": {
+    "os": "Darwin 27.2.0 arm64 (macOS 27.2; xnu-13432.41.4~25/RELEASE_ARM64_T8152)",
+    "cc": "Apple clang 21.0.0 (clang-2100.4.1.1), /usr/bin/cc",
+    "binary": "/Users/samxx/.local/bin/ct = ct v1.9.0; git version 2.54.0 (Apple Git-157)",
+    "date": "2026-12-28 (Asia/Saigon); scan timestamp 2026-12-27T17:42Z"
+  },
+  "submissions": {
+    "claim": "battle/sh192-reserved-ids/seats/claim.md",
+    "claim_finding": "5 lines: seat instructions only; no E1-E5 claim and no battle/.../claim.md exists.",
+    "counter": "battle/sh192-reserved-ids/seats/opposition.md",
+    "counter_finding": "5 lines: seat instructions only; no E1-E5 counter and no battle/.../counter.md exists.",
+    "note": "Neither side has filed evidence at this HEAD. This report only reproduces criterion-relevant facts and lists which facts each plan would use; it takes no side."
+  },
+  "J-1": {
+    "criterion": "当前 __ct_* 的真实数量与分布（source/seed/.abi.h/导出符号/测试）可复现；用静态扫描/生成器对当前 HEAD 计量，区分内部与 ABI 可见",
+    "command": "git grep -o '__ct_[A-Za-z0-9_]*' HEAD -- bootstrap | wc -l; git grep -hoE '(^|[^A-Za-z0-9_])__ct_[A-Za-z0-9_]*' HEAD -- bootstrap | wc -l; grep -c '__ct_' test/modules/p39_lib/lib.expected.abi.h test/modules/p39_lib/expected.internal; git grep -o per top-level area; same raw scan at cdaad5296 and v1.7.11",
+    "exit": 0,
+    "output": "HEAD bdf4a8db0 seed: 146 raw substring occurrences, 26 token-leading raw hits, all 26 inside emitter string literals (reserved-prefix strings); no C declaration/definition whose identifier starts with __ct_. .abi.h: 0. expected.internal: 0 (all ct_* internal symbols). Distribution of raw substrings: bootstrap 146, selfhost 39, test 85, docs 869, issues 139, battle 182, lib 51, examples 2, tools 0, CHANGELOG 1; tracked total 1514. Historical cdaad5296/v1.7.11: bootstrap 1860 raw substrings, of which 26 are token-leading string literals and 1834 are substrings inside longer names that do not begin with __ (e.g. 'struct Vec_lir__ct__param__own;' at AbiPlan.c:457). Thus card's local 1834 = 1860 - 26; the report's 1860 = raw substring count.",
+    "reproduced": true,
+    "partial": true,
+    "environment": {
+      "os": "Darwin 27.2.0 arm64 (macOS 27.2)",
+      "cc": "Apple clang 21.0.0",
+      "binary": "/Users/samxx/.local/bin/ct v1.9.0 (not used for static scans; HEAD seed not rebuilt)",
+      "date": "2026-12-28 (Asia/Saigon)"
+    },
+    "anchors": [
+      {
+        "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+        "line": 17,
+        "note": "card claim: 1,834 local vs 1,860 report baseline"
+      },
+      {
+        "file": "docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md",
+        "line": 31,
+        "note": "R-11: local 1,834 vs report 1,860, magnitude match"
+      },
+      {
+        "file": "bootstrap/ct-ast/Mem2Writes.h",
+        "line": 27,
+        "note": "HEAD: 'struct Vec_grammar__ct__mem2__arg;' — substring __ct_ inside a longer non-reserved name"
+      },
+      {
+        "file": "bootstrap/ct-ast/ct_runtime.h",
+        "line": 257,
+        "note": "same longer generated generic-instance name, starts Vec_ not __"
+      },
+      {
+        "file": "bootstrap/ct-ast/BuildChecks.c",
+        "line": 547,
+        "note": "HEAD: strncmp(..., \"__ct_\", 5) — one of the 26 string-literal hits"
+      },
+      {
+        "file": "bootstrap/ct-ast/EmitWriters.c",
+        "line": 4839,
+        "note": "HEAD: strcmp(..., \"__ct_elem_retain\") string-literal hits"
+      },
+      {
+        "file": "bootstrap/ct-ast/AbiPlan.c",
+        "line": 457,
+        "note": "historical cdaad5296: 'struct Vec_lir__ct__param__own;' = one of the 1834 non-leading substrings"
+      },
+      {
+        "file": "test/modules/p39_lib/lib.expected.abi.h",
+        "line": 11,
+        "note": "ABI header declares ct_add/ct_name/ct_point_x; no __ct_"
+      },
+      {
+        "file": "test/modules/p39_lib/expected.internal",
+        "line": 1,
+        "note": "internal symbol list is all ct_*; no __ct_"
+      },
+      {
+        "file": "docs/language-spec.md",
+        "line": 541,
+        "note": "spec still documents emitted names __ct_tmpN etc."
+      }
+    ],
+    "checks": [
+      {
+        "command": "git grep -o '__ct_[A-Za-z0-9_]*' HEAD -- bootstrap | wc -l",
+        "exit": 0,
+        "output": "146",
+        "reproduced": true
+      },
+      {
+        "command": "git grep -hoE '(^|[^A-Za-z0-9_])__ct_[A-Za-z0-9_]*' HEAD -- bootstrap | wc -l",
+        "exit": 0,
+        "output": "26 token-leading raw hits; all reviewed lines are string literals (BuildChecks.c:547, EmitWriters.c:4839-4859, EmitterCore.c:61, LowerExpr.c:349/1671/1835, LowerTypes.c:617, ParseSupport.c, Parser.c, Symbols.c, TBuilder.c); no leading-__ct_ declaration/definition found",
+        "reproduced": true
+      },
+      {
+        "command": "for p in bootstrap selfhost test docs issues battle lib examples tools; do git grep -o '__ct_[A-Za-z0-9_]*' -- $p | wc -l; done; git grep -o '__ct_[A-Za-z0-9_]*' | wc -l",
+        "exit": 0,
+        "output": "bootstrap 146; selfhost 39; test 85; docs 869; issues 139; battle 182; lib 51; examples 2; tools 0; CHANGELOG 1; total 1514",
+        "reproduced": true
+      },
+      {
+        "command": "git grep -o '__ct_[A-Za-z0-9_]*' cdaad5296 -- bootstrap | wc -l; git rev-parse v1.7.11; git grep -o '__ct_[A-Za-z0-9_]*' v1.7.11 -- bootstrap | wc -l",
+        "exit": 0,
+        "output": "1860; 4be5fc70c134509622157e0b3ba5e8e7673f71f6; 1860",
+        "reproduced": true
+      },
+      {
+        "command": "git grep -nE '(^|[^A-Za-z0-9_])__ct_[A-Za-z0-9_]*' cdaad5296 -- bootstrap | grep -c '\"'",
+        "exit": 0,
+        "output": "26 of 26 token-leading hits at baseline are inside quoted strings; the other 1834 substring hits are inside names such as Vec_lir__ct__param__own",
+        "reproduced": true
+      },
+      {
+        "command": "grep -c '__ct_' test/modules/p39_lib/lib.expected.abi.h test/modules/p39_lib/expected.internal",
+        "exit": 1,
+        "output": "0 and 0 (grep exit 1 = no match)",
+        "reproduced": true
+      },
+      {
+        "command": "git grep -o '__ct_[A-Za-z0-9_]*' -- selfhost | wc -l; git grep -l '__ct_' -- selfhost",
+        "exit": 0,
+        "output": "39 occurrences in 11 files: 9 .ct files + check-ast.sh + check-codegen-quality.sh",
+        "reproduced": true
+      },
+      {
+        "command": "grep -rho '__ct_[A-Za-z0-9_]*' bootstrap/ct-ast/*.c | wc -l; grep -rho '__ct_[A-Za-z0-9_]*' bootstrap/ct-ast/*.h | wc -l",
+        "exit": 0,
+        "output": ".c 114, .h 32 (substring counts)",
+        "reproduced": true
+      }
+    ],
+    "skips": [
+      {
+        "item": "HEAD seed binary rebuild + nm -g export-symbol audit",
+        "command": null,
+        "reproduced": false,
+        "reason": "not run; only static scans. Installed ct v1.9.0 nm showed no __ct_ lines but is not HEAD and may be stripped."
+      },
+      {
+        "item": "Linux platform count/ABI",
+        "command": null,
+        "reproduced": false,
+        "reason": "not measured on this macOS host"
+      },
+      {
+        "item": "live generator emission of __ct_* identifiers for user programs",
+        "command": null,
+        "reproduced": false,
+        "reason": "no probe compiled; evidence is static from emitter/spec"
+      }
+    ],
+    "both_sides": {
+      "facts_favorable_to_plan_A": [
+        "Compiler/spec still prescribe __ct_ identifiers in emitted C on other paths: D-064:45,98 requires T * __ct_tmpN; language-spec 533-543, 550-551, 619, 622, 909 documents __ct_tmpN, __ct_i, __ct_init, __ct_cl_tramp_0, __ct_cl_env_0; EmitWriters.h.ct:4974-4998 contains __ct_elem_retain/__ct_elem_release/__ct_elem2_retain/__ct_elem2_release/__ct_Box_payload_release/__ct_Box_copy.",
+        "Current seed still contains 181 distinct __*_vptr file-scope vtable identifiers and 924 __attribute__ occurrences; a __ct_-only rename would not make the C99 reserved-identifier count zero."
+      ],
+      "facts_favorable_to_plan_B_or_C": [
+        "Current HEAD generated seed has 0 actual identifiers beginning with __ct_; the card's 1,834 is the historical substring count minus 26 string literals and is dominated by names like Vec_lir__ct__param__own that do not begin with __.",
+        "The remaining 146 raw __ct_ substrings are 26 emitter string guards and 120 occurrences inside longer non-leading names (e.g. Mem2Writes.h:27, ct_runtime.h:257).",
+        "ABI surface: 0 __ct_ in lib.expected.abi.h and 0 in expected.internal; the list is all ct_*."
+      ]
+    }
+  },
+  "J-2": {
+    "criterion": "A/B 是否真正消除 C99 保留标识符、还剩哪些 __ 名字；扫描 source/seed/头文件与生成符号；必要时对照 C99 §7.1.3",
+    "command": "python3 token scan of bootstrap/ct-ast/*.[ch] (strip comments and string/char literals, count identifiers starting __ and _ct_); grep -rhoE '__[A-Za-z0-9_]+_vptr' bootstrap/ct-ast/*.[ch]; grep -c '__ct_' docs/language-spec*.md docs/decisions/D-031.md docs/decisions/D-064.md; grep -n '__ct_' selfhost/ct-ast/emit/EmitWriters.h.ct",
+    "exit": 0,
+    "output": "Code-only scan of 258 seed files: identifiers starting with __ = 6709 occurrences / 185 distinct; top: __attribute__ 924, __symbols_structops_vptr 623, __symbols_scopecoreops_vptr 286, __lir_lmoduleplanops_vptr 262, __emit_emitexprops_vptr 232, __symbols_cnameops_vptr 206. Raw __*_vptr names: 181 distinct / 7495 occurrences. Identifiers starting with _ct_ = 2820 occurrences, mostly block-scope locals (_ct_match513, _ct_match507, ...) and struct members (char _ct_pad; AbiPlan.h:17). __ct_-prefixed real identifiers = 0; 146 raw substring hits. C99 §7.1.3 rule (external): identifiers beginning with __ are always reserved; identifiers beginning with _ are reserved at file scope. Therefore target _ct_ would still be reserved for generated file-scope names; target ct_int_ avoids the leading underscore. Even after renaming __ct_*, 181 __*_vptr globals, __attribute__ and extension names (__atomic_*, __restrict, __asm__, __FILE__, ...) remain.",
+    "reproduced": true,
+    "partial": true,
+    "environment": {
+      "os": "Darwin 27.2.0 arm64 (macOS 27.2)",
+      "cc": "Apple clang 21.0.0",
+      "binary": "/Users/samxx/.local/bin/ct v1.9.0 (static scan only)",
+      "date": "2026-12-28 (Asia/Saigon)"
+    },
+    "anchors": [
+      {
+        "file": "bootstrap/ct-ast/AbiPlan.h",
+        "line": 17,
+        "note": "struct member 'char _ct_pad;' — underscore name at member scope, not file scope"
+      },
+      {
+        "file": "selfhost/ct-ast/emit/EmitWriters.h.ct",
+        "line": 4974,
+        "note": "emitter still recognizes __ct_elem_retain"
+      },
+      {
+        "file": "selfhost/ct-ast/emit/EmitWriters.h.ct",
+        "line": 4998,
+        "note": "emitter still recognizes __ct_Box_copy"
+      },
+      {
+        "file": "selfhost/ct-ast/emit/EmitterCore.type.ct",
+        "line": 50,
+        "note": "compiler reserved-prefix predicate includes __ct_"
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/ParseSupport.h.ct",
+        "line": 1014,
+        "note": "user identifier with __ct_ rejected as reserved for the compiler"
+      },
+      {
+        "file": "docs/language-spec.md",
+        "line": 533,
+        "note": "spec documents __ct_tmpN"
+      },
+      {
+        "file": "docs/language-spec.md",
+        "line": 541,
+        "note": "temp naming __ct_tmpN(N)"
+      },
+      {
+        "file": "docs/language-spec.md",
+        "line": 619,
+        "note": "array-unroll loop variable fixed to __ct_i"
+      },
+      {
+        "file": "docs/language-spec.md",
+        "line": 622,
+        "note": "constructor named __ct_init"
+      },
+      {
+        "file": "docs/language-spec.md",
+        "line": 909,
+        "note": "closure trampoline/env names __ct_cl_tramp_0 / __ct_cl_env_0"
+      },
+      {
+        "file": "docs/decisions/D-064.md",
+        "line": 45,
+        "note": "accepted decision prescribes T * __ct_tmpN"
+      },
+      {
+        "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+        "line": 17,
+        "note": "C99 §7.1.3 reference for 1,834 __ct_*"
+      }
+    ],
+    "checks": [
+      {
+        "command": "python3 scan: strip /*...*/, //, string/char literals; regex (?<![A-Za-z0-9_])__[A-Za-z0-9_]+ and _ct_[A-Za-z0-9_]+ over bootstrap/ct-ast/*.[ch]",
+        "exit": 0,
+        "output": "258 files; 146 raw __ct_ substrings; real leading-__ct_ identifiers 0 (one quote-stripping artifact at LowerExpr.c:1769, not an identifier); __ tokens 6709 / 185 distinct; _ct_ tokens 2820",
+        "reproduced": true
+      },
+      {
+        "command": "grep -rhoE '__[A-Za-z0-9_]+_vptr' bootstrap/ct-ast/*.[ch] | sort -u | wc -l; grep -rhoE '__[A-Za-z0-9_]+_vptr' bootstrap/ct-ast/*.[ch] | wc -l",
+        "exit": 0,
+        "output": "181 distinct names; 7495 raw occurrences",
+        "reproduced": true
+      },
+      {
+        "command": "grep -c '__ct_' docs/language-spec.md docs/language-spec.en.md docs/decisions/D-031.md docs/decisions/D-064.md",
+        "exit": 0,
+        "output": "46, 49, 2, 2",
+        "reproduced": true
+      },
+      {
+        "command": "grep -n '__ct_' selfhost/ct-ast/emit/EmitWriters.h.ct",
+        "exit": 0,
+        "output": "4974 __ct_elem_retain; 4978 __ct_elem_release; 4982 __ct_elem2_retain; 4988 __ct_elem2_release; 4992 __ct_Box_payload_release; 4998 __ct_Box_copy; 5132 comment",
+        "reproduced": true
+      },
+      {
+        "command": "grep -n '__ct_' boostrap/ct-ast/BuildChecks.c bootstrap/ct-ast/AbiPlan.h",
+        "exit": 0,
+        "output": "BuildChecks.c:547 reserved-prefix guard; AbiPlan.h:17 member char _ct_pad",
+        "reproduced": true
+      }
+    ],
+    "skips": [
+      {
+        "item": "actual C99 -pedantic compile diagnostics on generated C",
+        "command": null,
+        "reproduced": false,
+        "reason": "no -std=c99 -pedantic gate exists in repo and it was not run; C99 §7.1.3 cited as rule, not compiler experiment"
+      },
+      {
+        "item": "non-GNU compiler paths (MSVC etc.)",
+        "command": null,
+        "reproduced": false,
+        "reason": "not available on this host"
+      },
+      {
+        "item": "live emission proving __ct_tmpN/__ct_elem_* in a compiled user program at HEAD",
+        "command": null,
+        "reproduced": false,
+        "reason": "no probe compiled; static contract/spec/emitter evidence only"
+      }
+    ],
+    "both_sides": {
+      "facts_favorable_to_plan_A": [
+        "Accepted spec/D-064 decisions and the emitter still mandate or recognize __ct_* emitted names; renaming only the currently present seed identifiers would leave those paths reserved.",
+        "Current seed still has 181 file-scope __*_vptr globals, 924 __attribute__ uses and other __ extension names; C99 reserved identifiers are not zero.",
+        "Any __ct_*-> _ct_* full rename would put file-scope names in the underscore-reserved namespace (C99 §7.1.3)."
+      ],
+      "facts_favorable_to_plan_B_or_C": [
+        "Current generated seed contains zero identifiers starting with __ct_; the 1,834 number is a substring artifact in non-leading names plus 26 string guards.",
+        "Remaining __ct_ substrings are inside longer identifiers (e.g. Vec_grammar__ct__mem2__arg) that are not C99-reserved because they do not start with __.",
+        "The 181 vtable names and __attribute__ are outside a pure __ct_* rename scope; the card's own direction only lists __ct_*."
+      ]
+    }
+  },
+  "J-3": {
+    "criterion": "迁移对 ABI、.abi.h、导出符号、既有决策 D-002/D-031/D-064 与用户代码兼容性的影响；检查 ABI_HASH/p39/expected.nm、D 记录、生成契约",
+    "command": "grep -n '__ct_' test/modules/p39_lib/lib.expected.abi.h; grep -c '__ct_' test/modules/p39_lib/expected.internal; grep -n 'ABI_HASH' selfhost/check-ast.sh; grep -n '__ct_tmpN' docs/decisions/D-064.md docs/language-spec.md; grep -n '__ct_' docs/decisions/D-031.md; grep -n '__ct_' selfhost/ct-ast/grammar/ParseSupport.h.ct",
+    "exit": 0,
+    "output": "ABI: lib.expected.abi.h declares only ct_add/ct_name/ct_point_x (no __ct_); expected.internal lists only ct_* internals (no __ct_); ABI_HASH gate exists at check-ast.sh:10417-10421 (SH-167 covers signature). D-002: only declarations in .abi.h are ABI; nm -g surface is a superset of exports (vtables/Str_* non-ABI), and consumers can still link internal symbols (V3/V4). D-031: lines 47 and 89 use __ct_ only in absence claims ('no __ct_* temp'). D-064: lines 45/98 prescribe T * __ct_tmpN and accept 'struct Scope * __ct_tmpN = s->scope();'. Language spec 46/49 occurrences document __ct_tmpN/__ct_i/__ct_init/etc. Compiler rejects user identifiers starting __ct_ (ParseSupport.h.ct:1014-1015 etc.; negative tests reserved_global_name.ct/reserved_fn_name.ct; gates check-ast.sh:6266-6272, 9843, 9865 expect the message 'identifier '__ct_' is reserved for the compiler').",
+    "reproduced": true,
+    "partial": true,
+    "environment": {
+      "os": "Darwin 27.2.0 arm64 (macOS 27.2)",
+      "cc": "Apple clang 21.0.0",
+      "binary": "/Users/samxx/.local/bin/ct v1.9.0; no HEAD p39 --lib build run",
+      "date": "2026-12-28 (Asia/Saigon)"
+    },
+    "anchors": [
+      {
+        "file": "test/modules/p39_lib/lib.expected.abi.h",
+        "line": 11,
+        "note": "ct_add/ct_name/ct_point_x only, no __ct_"
+      },
+      {
+        "file": "test/modules/p39_lib/expected.internal",
+        "line": 1,
+        "note": "all ct_* internal symbols, no __ct_"
+      },
+      {
+        "file": "selfhost/check-ast.sh",
+        "line": 10417,
+        "note": "SH-167 ABI_HASH covers signature"
+      },
+      {
+        "file": "docs/decisions/D-002.md",
+        "line": 23,
+        "note": "A: internal symbols remain in nm -g, expected.nm snapshots, documented non-ABI"
+      },
+      {
+        "file": "docs/decisions/D-002.md",
+        "line": 137,
+        "note": "accepted default-A rule: only .abi.h declarations are ABI"
+      },
+      {
+        "file": "docs/decisions/D-031.md",
+        "line": 47,
+        "note": "const-key fold produces no __ct_* temp (absence claim)"
+      },
+      {
+        "file": "docs/decisions/D-031.md",
+        "line": 89,
+        "note": "generated C compatibility table: no __ct_* temp"
+      },
+      {
+        "file": "docs/decisions/D-064.md",
+        "line": 45,
+        "note": "hoist emits T * __ct_tmpN"
+      },
+      {
+        "file": "docs/decisions/D-064.md",
+        "line": 98,
+        "note": "acceptance checks emitted 'struct Scope * __ct_tmpN = s->scope();'"
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/ParseSupport.h.ct",
+        "line": 1014,
+        "note": "user identifier __ct_ rejected"
+      },
+      {
+        "file": "test/ast/errors/reserved_global_name.ct",
+        "line": 1,
+        "note": "negative test: int __ct_g = 0; rejected"
+      },
+      {
+        "file": "test/ast/errors/reserved_fn_name.ct",
+        "line": 1,
+        "note": "negative test: int __ct_fn(void) rejected"
+      },
+      {
+        "file": "selfhost/check-ast.sh",
+        "line": 6266,
+        "note": "R10 gate asserts __ct_ reserved message"
+      },
+      {
+        "file": "selfhost/check-ast.sh",
+        "line": 9843,
+        "note": "p30 negative expects identifier '__ct_' is reserved for the compiler"
+      }
+    ],
+    "checks": [
+      {
+        "command": "grep -n '__ct_' test/modules/p39_lib/lib.expected.abi.h",
+        "exit": 1,
+        "output": "no match; file lines 11-13 declare ct_add/ct_name/ct_point_x",
+        "reproduced": true
+      },
+      {
+        "command": "grep -c '__ct_' test/modules/p39_lib/expected.internal; cat test/modules/p39_lib/expected.internal",
+        "exit": 0,
+        "output": "0 matches; entries are ct_Str_*, ct_String_*, ct_U16String_*, ct_Vec_*, etc.",
+        "reproduced": true
+      },
+      {
+        "command": "grep -n 'ABI_HASH' selfhost/check-ast.sh",
+        "exit": 0,
+        "output": "10417, 10421; section SH-167",
+        "reproduced": true
+      },
+      {
+        "command": "grep -n '__ct_' docs/decisions/D-031.md docs/decisions/D-064.md",
+        "exit": 0,
+        "output": "D-031:47,89; D-064:45,98",
+        "reproduced": true
+      },
+      {
+        "command": "grep -n '__ct_' selfhost/ct-ast/grammar/ParseSupport.h.ct selfhost/ct-ast/grammar/Parser.h.ct selfhost/ct-ast/symbols/Symbols.type.ct",
+        "exit": 0,
+        "output": "ParseSupport 1014-1015, 1401-1402, 1590-1591, 1606-1607; Parser.h.ct:4234; Symbols.type.ct:1779/1841/2040; all reject __ct_ with reserved-for-compiler wording",
+        "reproduced": true
+      },
+      {
+        "command": "grep -n 'reserved' selfhost/check-ast.sh | grep -n '__ct_'",
+        "exit": 0,
+        "output": "R10 gate lines 6266-6272; p30 lines 9843, 9865",
+        "reproduced": true
+      }
+    ],
+    "skips": [
+      {
+        "item": "HEAD p39 --lib archive build + nm -g / ABI_HASH byte comparison after rename",
+        "command": null,
+        "reproduced": false,
+        "reason": "no rename implemented; no HEAD archive built; only static header/symbol-list inspection"
+      },
+      {
+        "item": "consumer link test against renamed internals",
+        "command": null,
+        "reproduced": false,
+        "reason": "not run"
+      },
+      {
+        "item": "Linux ABI behavior",
+        "command": null,
+        "reproduced": false,
+        "reason": "only macOS host"
+      }
+    ],
+    "both_sides": {
+      "facts_favorable_to_plan_A": [
+        "ABI export set is unchanged by internal-name migration: .abi.h and expected.internal contain no __ct_; D-002 says only .abi.h declarations are ABI and vtables/Str_* are non-ABI.",
+        "Changing emitted internal names does not edit ABI_HASH export signatures directly (SH-167 covers signature)."
+      ],
+      "facts_favorable_to_plan_B_or_C": [
+        "D-064 accepted text and language-spec concretely specify __ct_tmpN etc.; a rename touching those emitted names requires updating an accepted decision/spec, not only code.",
+        "D-002 explicitly records that consumers can extern internal symbols (V3/V4); internal __ct_* names, though non-ABI, are link-visible and observable, so a rename can break such consumers.",
+        "The language/compiler currently reserves the __ct_ prefix and gates assert that exact message; migrating to ct_int_/_ct_ requires updating the reserved-prefix contract and R10/p30 gates.",
+        "Target _ct_ would place generated file-scope names in the C99 underscore-reserved namespace."
+      ]
+    }
+  },
+  "J-4": {
+    "criterion": "成本/窗口/owner 与是否需要新 accepted 决策；测试/seed/goldens 更新范围；给文件数/行数/门禁与迁移/回退成本；对照 SH-192 窗口与 D-112 先例",
+    "command": "git grep -o '__ct_[A-Za-z0-9_]*' per area and per file; ls bootstrap/ct-ast | sed 's/.*\\.//' | sort | uniq -c; git grep -l '__ct_' -- selfhost test | wc -l; grep -n '窗口' issues/selfhost/sh192-codegen-hygiene-backlog.md; head -20 docs/decisions/D-112.md docs/decisions/D-111.md; grep -n '__ct_' docs/language-spec.md",
+    "exit": 0,
+    "output": "Inventory (HEAD): tracked occurrences 1514 (bootstrap 146, selfhost 39, test 85, docs 869, issues 139, battle 182, lib 51, examples 2, CHANGELOG 1). Seed: 258 files (128 .c + 130 .h), 13 files carry __ct_ substrings; regeneration would be 128 .c + 130 .h with two-pass bootstrap. Source: 11 selfhost files (9 .ct + 2 gate scripts; 39 occurrences). Tests: 23 files / 85 occurrences (reserved-name negatives, p161_ptrtmp.sh, embedded user C names e.g. 242_map_str_release). Docs: language-spec.md 46 + .en 49, D-031 2, D-064 2, plus phases/issues/battle/history. Window/schedule: SH-192 window 01-19~01-23 per D-64 (USER advanced 2026-12-22); owner=DEV per SH-192 line 154. Precedents: D-112 accepted (fwddecl A; explicitly says touching .abi.h/ct_runtime.h/.c/--emit-c set/self-containment needs a new accepted D-<n>) and D-111 accepted (VLA item = needs new ADR, not done). Because D-064 accepted prescribes __ct_tmpN and language-spec documents __ct_tmpN/__ct_i/__ct_init/__ct_cl_tramp_0/__ct_cl_env_0, a rename of those emitted names requires a new accepted D-<n> or a registered exception. Gates to rerun: check-all 19 hard gates, seed two-pass byte equality, p88/census, p39/r3-r8, check-goldens-ast; red/green proof and battle record per SH-192 slices.",
+    "reproduced": true,
+    "partial": true,
+    "environment": {
+      "os": "Darwin 27.2.0 arm64 (macOS 27.2)",
+      "cc": "Apple clang 21.0.0",
+      "binary": "/Users/samxx/.local/bin/ct v1.9.0; no implementation/rebuild run",
+      "date": "2026-12-28 (Asia/Saigon)"
+    },
+    "anchors": [
+      {
+        "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+        "line": 9,
+        "note": "window 01-19~01-23 per D-64 2026-12-22 USER advance"
+      },
+      {
+        "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+        "line": 33,
+        "note": "card direction __ct_* -> _ct_/ct_int_"
+      },
+      {
+        "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+        "line": 154,
+        "note": "implementation owner=DEV, D-64 window"
+      },
+      {
+        "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+        "line": 151,
+        "note": "D-112 fwddecl slice: route A judged; owner=DEV/window and regression gates follow"
+      },
+      {
+        "file": "docs/decisions/D-112.md",
+        "line": 1,
+        "note": "precedent: accepted decision for SH-192 slice (fwddecl A)"
+      },
+      {
+        "file": "docs/decisions/D-112.md",
+        "line": 5,
+        "note": "status accepted"
+      },
+      {
+        "file": "docs/decisions/D-111.md",
+        "line": 1,
+        "note": "precedent: VLA item -> needs new ADR, card stays open"
+      },
+      {
+        "file": "docs/decisions/D-111.md",
+        "line": 5,
+        "note": "status accepted"
+      },
+      {
+        "file": "docs/decisions/D-064.md",
+        "line": 45,
+        "note": "accepted emitted spelling __ct_tmpN"
+      },
+      {
+        "file": "docs/language-spec.md",
+        "line": 541,
+        "note": "spec-mandated __ct_tmpN"
+      },
+      {
+        "file": "docs/language-spec.md",
+        "line": 622,
+        "note": "spec-mandated __ct_init"
+      },
+      {
+        "file": "bootstrap/ct-ast/Mem2Writes.h",
+        "line": 27,
+        "note": "one of 13 seed files with __ct_ substring"
+      },
+      {
+        "file": "test/ast/p161_ptrtmp.sh",
+        "line": 7,
+        "note": "test references __ct_tmpN contract comment"
+      },
+      {
+        "file": "selfhost/check-codegen-quality.sh",
+        "line": 344,
+        "note": "gate counts __ct_sret/__ct_ret in emitted C"
+      },
+      {
+        "file": "selfhost/check-ast.sh",
+        "line": 9843,
+        "note": "p30 reserved __ct_ negative gate"
+      }
+    ],
+    "checks": [
+      {
+        "command": "for p in bootstrap selfhost test docs issues battle lib examples tools; do git grep -o '__ct_[A-Za-z0-9_]*' -- $p | wc -l; done",
+        "exit": 0,
+        "output": "146/39/85/869/139/182/51/2/0; CHANGELOG 1; total 1514",
+        "reproduced": true
+      },
+      {
+        "command": "ls bootstrap/ct-ast | sed 's/.*\\.//' | sort | uniq -c; git grep -l '__ct_' -- bootstrap | wc -l",
+        "exit": 0,
+        "output": "128 c, 130 h; 13 seed files carry __ct_",
+        "reproduced": true
+      },
+      {
+        "command": "git grep -l '__ct_' -- selfhost; git grep -l '__ct_' -- test | wc -l",
+        "exit": 0,
+        "output": "selfhost 11 files (9 .ct + 2 .sh); test 23 files",
+        "reproduced": true
+      },
+      {
+        "command": "git grep -c '__ct_' -- test | sort -t: -k2 -rn",
+        "exit": 0,
+        "output": "top: 242_map_str_release/prog.ct 22; test/ir/README.md 10; p79_red_rev.log 10; sh132_cleanup.sh 3; ... total 85",
+        "reproduced": true
+      },
+      {
+        "command": "grep -n '窗口' issues/selfhost/sh192-codegen-hygiene-backlog.md; grep -n 'owner=DEV' issues/selfhost/sh192-codegen-hygiene-backlog.md",
+        "exit": 0,
+        "output": "line 9 window 01-19~01-23 (D-64 2026-12-22 USER advance); line 154 owner=DEV",
+        "reproduced": true
+      },
+      {
+        "command": "head -20 docs/decisions/D-112.md; head -18 docs/decisions/D-111.md",
+        "exit": 0,
+        "output": "both status accepted; D-112: touching .abi.h/ct_runtime.h/.c/--emit-c set/self-contained needs new accepted D-<n>; D-111: VLA item needs new ADR",
+        "reproduced": true
+      },
+      {
+        "command": "grep -c '__ct_' docs/language-spec.md docs/language-spec.en.md docs/decisions/D-031.md docs/decisions/D-064.md",
+        "exit": 0,
+        "output": "46, 49, 2, 2",
+        "reproduced": true
+      }
+    ],
+    "skips": [
+      {
+        "item": "actual change-set file/line delta, two-pass selfhost seed, check-all cost",
+        "command": null,
+        "reproduced": false,
+        "reason": "no implementation performed in this evidence seat; only static inventory and documented gates"
+      },
+      {
+        "item": "rollback cost measurement",
+        "command": null,
+        "reproduced": false,
+        "reason": "not implemented/measured"
+      },
+      {
+        "item": "goldens delta",
+        "command": null,
+        "reproduced": false,
+        "reason": "no rename performed; only static __ct_ references counted (test/goldens *.c has 0 direct __ct_ matches)"
+      }
+    ],
+    "both_sides": {
+      "facts_favorable_to_plan_A": [
+        "A full migration touches 1514 tracked occurrences: 869 docs, 146 seed, 39 selfhost source, 85 test, plus battle/issues/history; requires seed regeneration and gate reruns.",
+        "D-064 and language-spec hard-code __ct_tmpN etc.; A must revise accepted decision/spec, i.e. likely a new accepted D-<n> under the D-112/D-111 precedent and the 01-19~01-23 window with owner DEV.",
+        "181 vtable globals and __attribute__ remain even after a __ct_ rename unless scope is widened."
+      ],
+      "facts_favorable_to_plan_B_or_C": [
+        "Current seed has zero actual __ct_* identifiers, so B/C has a much smaller implementation surface; B's exception list is limited to D-064/spec-mandated names and emitter-recognized helper names.",
+        "The 1,834 figure is not reproducible as reserved identifiers at HEAD; static evidence shows it was a substring count at the older baseline.",
+        "C costs 0 now but leaves the documented emitted __ct_* names (D-064/spec) and 181 __*_vptr globals in generated C; B requires at minimum a new decision/exception registry for the names it keeps."
+      ]
+    }
+  },
+  "overall": {
+    "reproduced_at_head": "bdf4a8db09f4aedfdc7fdb8640aa19cff350c13e",
+    "unreproduced_items_count": 12,
+    "not_reproduced_summary": [
+      "no HEAD seed binary rebuilt; no nm export audit at HEAD",
+      "no live generator probe for __ct_tmpN/__ct_elem_* user programs",
+      "no p39 --lib archive/ABI_HASH byte test after a rename",
+      "no C99 -pedantic compile experiment",
+      "no implementation cost/rollback measurement",
+      "no Linux/non-GNU platform measurement"
+    ],
+    "sides_filed": "none (claim.md and counter.md are seat-instruction stubs; no E1-E5 evidence filed)",
+    "verdict": "not issued by evidence seat"
+  },
+  "evidence": [
+    {
+      "id": "J-1",
+      "command": "git grep -o '__ct_[A-Za-z0-9_]*' HEAD -- bootstrap | wc -l; git grep -hoE '(^|[^A-Za-z0-9_])__ct_[A-Za-z0-9_]*' HEAD -- bootstrap | wc -l; grep -c '__ct_' test/modules/p39_lib/lib.expected.abi.h test/modules/p39_lib/expected.internal; git grep -o per top-level area; same raw scan at cdaad5296 and v1.7.11",
+      "exit": 0,
+      "output": "HEAD bdf4a8db0 seed: 146 raw substring occurrences, 26 token-leading raw hits, all 26 inside emitter string literals (reserved-prefix strings); no C declaration/definition whose identifier starts with __ct_. .abi.h: 0. expected.internal: 0 (all ct_* internal symbols). Distribution of raw substrings: bootstrap 146, selfhost 39, test 85, docs 869, issues 139, battle 182, lib 51, examples 2, tools 0, CHANGELOG 1; tracked total 1514. Historical cdaad5296/v1.7.11: bootstrap 1860 raw substrings, of which 26 are token-leading string literals and 1834 are substrings inside longer names that do not begin with __ (e.g. 'struct Vec_lir__ct__param__own;' at AbiPlan.c:457). Thus card's local 1834 = 1860 - 26; the report's 1860 = raw substring count.",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 17,
+          "note": "card claim: 1,834 local vs 1,860 report baseline"
+        },
+        {
+          "file": "docs/reviews/2026-12-13-bootstrap-c-audit-disposition.md",
+          "line": 31,
+          "note": "R-11: local 1,834 vs report 1,860, magnitude match"
+        },
+        {
+          "file": "bootstrap/ct-ast/Mem2Writes.h",
+          "line": 27,
+          "note": "HEAD: 'struct Vec_grammar__ct__mem2__arg;' — substring __ct_ inside a longer non-reserved name"
+        },
+        {
+          "file": "bootstrap/ct-ast/ct_runtime.h",
+          "line": 257,
+          "note": "same longer generated generic-instance name, starts Vec_ not __"
+        },
+        {
+          "file": "bootstrap/ct-ast/BuildChecks.c",
+          "line": 547,
+          "note": "HEAD: strncmp(..., \"__ct_\", 5) — one of the 26 string-literal hits"
+        },
+        {
+          "file": "bootstrap/ct-ast/EmitWriters.c",
+          "line": 4839,
+          "note": "HEAD: strcmp(..., \"__ct_elem_retain\") string-literal hits"
+        },
+        {
+          "file": "bootstrap/ct-ast/AbiPlan.c",
+          "line": 457,
+          "note": "historical cdaad5296: 'struct Vec_lir__ct__param__own;' = one of the 1834 non-leading substrings"
+        },
+        {
+          "file": "test/modules/p39_lib/lib.expected.abi.h",
+          "line": 11,
+          "note": "ABI header declares ct_add/ct_name/ct_point_x; no __ct_"
+        },
+        {
+          "file": "test/modules/p39_lib/expected.internal",
+          "line": 1,
+          "note": "internal symbol list is all ct_*; no __ct_"
+        },
+        {
+          "file": "docs/language-spec.md",
+          "line": 541,
+          "note": "spec still documents emitted names __ct_tmpN etc."
+        }
+      ]
+    },
+    {
+      "id": "J-2",
+      "command": "python3 token scan of bootstrap/ct-ast/*.[ch] (strip comments and string/char literals, count identifiers starting __ and _ct_); grep -rhoE '__[A-Za-z0-9_]+_vptr' bootstrap/ct-ast/*.[ch]; grep -c '__ct_' docs/language-spec*.md docs/decisions/D-031.md docs/decisions/D-064.md; grep -n '__ct_' selfhost/ct-ast/emit/EmitWriters.h.ct",
+      "exit": 0,
+      "output": "Code-only scan of 258 seed files: identifiers starting with __ = 6709 occurrences / 185 distinct; top: __attribute__ 924, __symbols_structops_vptr 623, __symbols_scopecoreops_vptr 286, __lir_lmoduleplanops_vptr 262, __emit_emitexprops_vptr 232, __symbols_cnameops_vptr 206. Raw __*_vptr names: 181 distinct / 7495 occurrences. Identifiers starting with _ct_ = 2820 occurrences, mostly block-scope locals (_ct_match513, _ct_match507, ...) and struct members (char _ct_pad; AbiPlan.h:17). __ct_-prefixed real identifiers = 0; 146 raw substring hits. C99 §7.1.3 rule (external): identifiers beginning with __ are always reserved; identifiers beginning with _ are reserved at file scope. Therefore target _ct_ would still be reserved for generated file-scope names; target ct_int_ avoids the leading underscore. Even after renaming __ct_*, 181 __*_vptr globals, __attribute__ and extension names (__atomic_*, __restrict, __asm__, __FILE__, ...) remain.",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "bootstrap/ct-ast/AbiPlan.h",
+          "line": 17,
+          "note": "struct member 'char _ct_pad;' — underscore name at member scope, not file scope"
+        },
+        {
+          "file": "selfhost/ct-ast/emit/EmitWriters.h.ct",
+          "line": 4974,
+          "note": "emitter still recognizes __ct_elem_retain"
+        },
+        {
+          "file": "selfhost/ct-ast/emit/EmitWriters.h.ct",
+          "line": 4998,
+          "note": "emitter still recognizes __ct_Box_copy"
+        },
+        {
+          "file": "selfhost/ct-ast/emit/EmitterCore.type.ct",
+          "line": 50,
+          "note": "compiler reserved-prefix predicate includes __ct_"
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/ParseSupport.h.ct",
+          "line": 1014,
+          "note": "user identifier with __ct_ rejected as reserved for the compiler"
+        },
+        {
+          "file": "docs/language-spec.md",
+          "line": 533,
+          "note": "spec documents __ct_tmpN"
+        },
+        {
+          "file": "docs/language-spec.md",
+          "line": 541,
+          "note": "temp naming __ct_tmpN(N)"
+        },
+        {
+          "file": "docs/language-spec.md",
+          "line": 619,
+          "note": "array-unroll loop variable fixed to __ct_i"
+        },
+        {
+          "file": "docs/language-spec.md",
+          "line": 622,
+          "note": "constructor named __ct_init"
+        },
+        {
+          "file": "docs/language-spec.md",
+          "line": 909,
+          "note": "closure trampoline/env names __ct_cl_tramp_0 / __ct_cl_env_0"
+        },
+        {
+          "file": "docs/decisions/D-064.md",
+          "line": 45,
+          "note": "accepted decision prescribes T * __ct_tmpN"
+        },
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 17,
+          "note": "C99 §7.1.3 reference for 1,834 __ct_*"
+        }
+      ]
+    },
+    {
+      "id": "J-3",
+      "command": "grep -n '__ct_' test/modules/p39_lib/lib.expected.abi.h; grep -c '__ct_' test/modules/p39_lib/expected.internal; grep -n 'ABI_HASH' selfhost/check-ast.sh; grep -n '__ct_tmpN' docs/decisions/D-064.md docs/language-spec.md; grep -n '__ct_' docs/decisions/D-031.md; grep -n '__ct_' selfhost/ct-ast/grammar/ParseSupport.h.ct",
+      "exit": 0,
+      "output": "ABI: lib.expected.abi.h declares only ct_add/ct_name/ct_point_x (no __ct_); expected.internal lists only ct_* internals (no __ct_); ABI_HASH gate exists at check-ast.sh:10417-10421 (SH-167 covers signature). D-002: only declarations in .abi.h are ABI; nm -g surface is a superset of exports (vtables/Str_* non-ABI), and consumers can still link internal symbols (V3/V4). D-031: lines 47 and 89 use __ct_ only in absence claims ('no __ct_* temp'). D-064: lines 45/98 prescribe T * __ct_tmpN and accept 'struct Scope * __ct_tmpN = s->scope();'. Language spec 46/49 occurrences document __ct_tmpN/__ct_i/__ct_init/etc. Compiler rejects user identifiers starting __ct_ (ParseSupport.h.ct:1014-1015 etc.; negative tests reserved_global_name.ct/reserved_fn_name.ct; gates check-ast.sh:6266-6272, 9843, 9865 expect the message 'identifier '__ct_' is reserved for the compiler').",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "test/modules/p39_lib/lib.expected.abi.h",
+          "line": 11,
+          "note": "ct_add/ct_name/ct_point_x only, no __ct_"
+        },
+        {
+          "file": "test/modules/p39_lib/expected.internal",
+          "line": 1,
+          "note": "all ct_* internal symbols, no __ct_"
+        },
+        {
+          "file": "selfhost/check-ast.sh",
+          "line": 10417,
+          "note": "SH-167 ABI_HASH covers signature"
+        },
+        {
+          "file": "docs/decisions/D-002.md",
+          "line": 23,
+          "note": "A: internal symbols remain in nm -g, expected.nm snapshots, documented non-ABI"
+        },
+        {
+          "file": "docs/decisions/D-002.md",
+          "line": 137,
+          "note": "accepted default-A rule: only .abi.h declarations are ABI"
+        },
+        {
+          "file": "docs/decisions/D-031.md",
+          "line": 47,
+          "note": "const-key fold produces no __ct_* temp (absence claim)"
+        },
+        {
+          "file": "docs/decisions/D-031.md",
+          "line": 89,
+          "note": "generated C compatibility table: no __ct_* temp"
+        },
+        {
+          "file": "docs/decisions/D-064.md",
+          "line": 45,
+          "note": "hoist emits T * __ct_tmpN"
+        },
+        {
+          "file": "docs/decisions/D-064.md",
+          "line": 98,
+          "note": "acceptance checks emitted 'struct Scope * __ct_tmpN = s->scope();'"
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/ParseSupport.h.ct",
+          "line": 1014,
+          "note": "user identifier __ct_ rejected"
+        },
+        {
+          "file": "test/ast/errors/reserved_global_name.ct",
+          "line": 1,
+          "note": "negative test: int __ct_g = 0; rejected"
+        },
+        {
+          "file": "test/ast/errors/reserved_fn_name.ct",
+          "line": 1,
+          "note": "negative test: int __ct_fn(void) rejected"
+        },
+        {
+          "file": "selfhost/check-ast.sh",
+          "line": 6266,
+          "note": "R10 gate asserts __ct_ reserved message"
+        },
+        {
+          "file": "selfhost/check-ast.sh",
+          "line": 9843,
+          "note": "p30 negative expects identifier '__ct_' is reserved for the compiler"
+        }
+      ]
+    },
+    {
+      "id": "J-4",
+      "command": "git grep -o '__ct_[A-Za-z0-9_]*' per area and per file; ls bootstrap/ct-ast | sed 's/.*\\.//' | sort | uniq -c; git grep -l '__ct_' -- selfhost test | wc -l; grep -n '窗口' issues/selfhost/sh192-codegen-hygiene-backlog.md; head -20 docs/decisions/D-112.md docs/decisions/D-111.md; grep -n '__ct_' docs/language-spec.md",
+      "exit": 0,
+      "output": "Inventory (HEAD): tracked occurrences 1514 (bootstrap 146, selfhost 39, test 85, docs 869, issues 139, battle 182, lib 51, examples 2, CHANGELOG 1). Seed: 258 files (128 .c + 130 .h), 13 files carry __ct_ substrings; regeneration would be 128 .c + 130 .h with two-pass bootstrap. Source: 11 selfhost files (9 .ct + 2 gate scripts; 39 occurrences). Tests: 23 files / 85 occurrences (reserved-name negatives, p161_ptrtmp.sh, embedded user C names e.g. 242_map_str_release). Docs: language-spec.md 46 + .en 49, D-031 2, D-064 2, plus phases/issues/battle/history. Window/schedule: SH-192 window 01-19~01-23 per D-64 (USER advanced 2026-12-22); owner=DEV per SH-192 line 154. Precedents: D-112 accepted (fwddecl A; explicitly says touching .abi.h/ct_runtime.h/.c/--emit-c set/self-containment needs a new accepted D-<n>) and D-111 accepted (VLA item = needs new ADR, not done). Because D-064 accepted prescribes __ct_tmpN and language-spec documents __ct_tmpN/__ct_i/__ct_init/__ct_cl_tramp_0/__ct_cl_env_0, a rename of those emitted names requires a new accepted D-<n> or a registered exception. Gates to rerun: check-all 19 hard gates, seed two-pass byte equality, p88/census, p39/r3-r8, check-goldens-ast; red/green proof and battle record per SH-192 slices.",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 9,
+          "note": "window 01-19~01-23 per D-64 2026-12-22 USER advance"
+        },
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 33,
+          "note": "card direction __ct_* -> _ct_/ct_int_"
+        },
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 154,
+          "note": "implementation owner=DEV, D-64 window"
+        },
+        {
+          "file": "issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "line": 151,
+          "note": "D-112 fwddecl slice: route A judged; owner=DEV/window and regression gates follow"
+        },
+        {
+          "file": "docs/decisions/D-112.md",
+          "line": 1,
+          "note": "precedent: accepted decision for SH-192 slice (fwddecl A)"
+        },
+        {
+          "file": "docs/decisions/D-112.md",
+          "line": 5,
+          "note": "status accepted"
+        },
+        {
+          "file": "docs/decisions/D-111.md",
+          "line": 1,
+          "note": "precedent: VLA item -> needs new ADR, card stays open"
+        },
+        {
+          "file": "docs/decisions/D-111.md",
+          "line": 5,
+          "note": "status accepted"
+        },
+        {
+          "file": "docs/decisions/D-064.md",
+          "line": 45,
+          "note": "accepted emitted spelling __ct_tmpN"
+        },
+        {
+          "file": "docs/language-spec.md",
+          "line": 541,
+          "note": "spec-mandated __ct_tmpN"
+        },
+        {
+          "file": "docs/language-spec.md",
+          "line": 622,
+          "note": "spec-mandated __ct_init"
+        },
+        {
+          "file": "bootstrap/ct-ast/Mem2Writes.h",
+          "line": 27,
+          "note": "one of 13 seed files with __ct_ substring"
+        },
+        {
+          "file": "test/ast/p161_ptrtmp.sh",
+          "line": 7,
+          "note": "test references __ct_tmpN contract comment"
+        },
+        {
+          "file": "selfhost/check-codegen-quality.sh",
+          "line": 344,
+          "note": "gate counts __ct_sret/__ct_ret in emitted C"
+        },
+        {
+          "file": "selfhost/check-ast.sh",
+          "line": 9843,
+          "note": "p30 reserved __ct_ negative gate"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "criterion": "当前 __ct_* 的真实数量与分布（source/seed/.abi.h/导出符号/测试）可复现；用静态扫描/生成器对当前 HEAD 计量，区分内部与 ABI 可见",
+      "observed": [
+        {
+          "command": "git grep -o '__ct_[A-Za-z0-9_]*' HEAD -- bootstrap | wc -l",
+          "exit": 0,
+          "output": "146",
+          "reproduced": true
+        },
+        {
+          "command": "git grep -hoE '(^|[^A-Za-z0-9_])__ct_[A-Za-z0-9_]*' HEAD -- bootstrap | wc -l",
+          "exit": 0,
+          "output": "26 token-leading raw hits; all reviewed lines are string literals (BuildChecks.c:547, EmitWriters.c:4839-4859, EmitterCore.c:61, LowerExpr.c:349/1671/1835, LowerTypes.c:617, ParseSupport.c, Parser.c, Symbols.c, TBuilder.c); no leading-__ct_ declaration/definition found",
+          "reproduced": true
+        },
+        {
+          "command": "for p in bootstrap selfhost test docs issues battle lib examples tools; do git grep -o '__ct_[A-Za-z0-9_]*' -- $p | wc -l; done; git grep -o '__ct_[A-Za-z0-9_]*' | wc -l",
+          "exit": 0,
+          "output": "bootstrap 146; selfhost 39; test 85; docs 869; issues 139; battle 182; lib 51; examples 2; tools 0; CHANGELOG 1; total 1514",
+          "reproduced": true
+        },
+        {
+          "command": "git grep -o '__ct_[A-Za-z0-9_]*' cdaad5296 -- bootstrap | wc -l; git rev-parse v1.7.11; git grep -o '__ct_[A-Za-z0-9_]*' v1.7.11 -- bootstrap | wc -l",
+          "exit": 0,
+          "output": "1860; 4be5fc70c134509622157e0b3ba5e8e7673f71f6; 1860",
+          "reproduced": true
+        },
+        {
+          "command": "git grep -nE '(^|[^A-Za-z0-9_])__ct_[A-Za-z0-9_]*' cdaad5296 -- bootstrap | grep -c '\"'",
+          "exit": 0,
+          "output": "26 of 26 token-leading hits at baseline are inside quoted strings; the other 1834 substring hits are inside names such as Vec_lir__ct__param__own",
+          "reproduced": true
+        },
+        {
+          "command": "grep -c '__ct_' test/modules/p39_lib/lib.expected.abi.h test/modules/p39_lib/expected.internal",
+          "exit": 1,
+          "output": "0 and 0 (grep exit 1 = no match)",
+          "reproduced": true
+        },
+        {
+          "command": "git grep -o '__ct_[A-Za-z0-9_]*' -- selfhost | wc -l; git grep -l '__ct_' -- selfhost",
+          "exit": 0,
+          "output": "39 occurrences in 11 files: 9 .ct files + check-ast.sh + check-codegen-quality.sh",
+          "reproduced": true
+        },
+        {
+          "command": "grep -rho '__ct_[A-Za-z0-9_]*' bootstrap/ct-ast/*.c | wc -l; grep -rho '__ct_[A-Za-z0-9_]*' bootstrap/ct-ast/*.h | wc -l",
+          "exit": 0,
+          "output": ".c 114, .h 32 (substring counts)",
+          "reproduced": true
+        }
+      ],
+      "both_sides": {
+        "facts_favorable_to_plan_A": [
+          "Compiler/spec still prescribe __ct_ identifiers in emitted C on other paths: D-064:45,98 requires T * __ct_tmpN; language-spec 533-543, 550-551, 619, 622, 909 documents __ct_tmpN, __ct_i, __ct_init, __ct_cl_tramp_0, __ct_cl_env_0; EmitWriters.h.ct:4974-4998 contains __ct_elem_retain/__ct_elem_release/__ct_elem2_retain/__ct_elem2_release/__ct_Box_payload_release/__ct_Box_copy.",
+          "Current seed still contains 181 distinct __*_vptr file-scope vtable identifiers and 924 __attribute__ occurrences; a __ct_-only rename would not make the C99 reserved-identifier count zero."
+        ],
+        "facts_favorable_to_plan_B_or_C": [
+          "Current HEAD generated seed has 0 actual identifiers beginning with __ct_; the card's 1,834 is the historical substring count minus 26 string literals and is dominated by names like Vec_lir__ct__param__own that do not begin with __.",
+          "The remaining 146 raw __ct_ substrings are 26 emitter string guards and 120 occurrences inside longer non-leading names (e.g. Mem2Writes.h:27, ct_runtime.h:257).",
+          "ABI surface: 0 __ct_ in lib.expected.abi.h and 0 in expected.internal; the list is all ct_*."
+        ]
+      }
+    },
+    {
+      "id": "J-2",
+      "criterion": "A/B 是否真正消除 C99 保留标识符、还剩哪些 __ 名字；扫描 source/seed/头文件与生成符号；必要时对照 C99 §7.1.3",
+      "observed": [
+        {
+          "command": "python3 scan: strip /*...*/, //, string/char literals; regex (?<![A-Za-z0-9_])__[A-Za-z0-9_]+ and _ct_[A-Za-z0-9_]+ over bootstrap/ct-ast/*.[ch]",
+          "exit": 0,
+          "output": "258 files; 146 raw __ct_ substrings; real leading-__ct_ identifiers 0 (one quote-stripping artifact at LowerExpr.c:1769, not an identifier); __ tokens 6709 / 185 distinct; _ct_ tokens 2820",
+          "reproduced": true
+        },
+        {
+          "command": "grep -rhoE '__[A-Za-z0-9_]+_vptr' bootstrap/ct-ast/*.[ch] | sort -u | wc -l; grep -rhoE '__[A-Za-z0-9_]+_vptr' bootstrap/ct-ast/*.[ch] | wc -l",
+          "exit": 0,
+          "output": "181 distinct names; 7495 raw occurrences",
+          "reproduced": true
+        },
+        {
+          "command": "grep -c '__ct_' docs/language-spec.md docs/language-spec.en.md docs/decisions/D-031.md docs/decisions/D-064.md",
+          "exit": 0,
+          "output": "46, 49, 2, 2",
+          "reproduced": true
+        },
+        {
+          "command": "grep -n '__ct_' selfhost/ct-ast/emit/EmitWriters.h.ct",
+          "exit": 0,
+          "output": "4974 __ct_elem_retain; 4978 __ct_elem_release; 4982 __ct_elem2_retain; 4988 __ct_elem2_release; 4992 __ct_Box_payload_release; 4998 __ct_Box_copy; 5132 comment",
+          "reproduced": true
+        },
+        {
+          "command": "grep -n '__ct_' boostrap/ct-ast/BuildChecks.c bootstrap/ct-ast/AbiPlan.h",
+          "exit": 0,
+          "output": "BuildChecks.c:547 reserved-prefix guard; AbiPlan.h:17 member char _ct_pad",
+          "reproduced": true
+        }
+      ],
+      "both_sides": {
+        "facts_favorable_to_plan_A": [
+          "Accepted spec/D-064 decisions and the emitter still mandate or recognize __ct_* emitted names; renaming only the currently present seed identifiers would leave those paths reserved.",
+          "Current seed still has 181 file-scope __*_vptr globals, 924 __attribute__ uses and other __ extension names; C99 reserved identifiers are not zero.",
+          "Any __ct_*-> _ct_* full rename would put file-scope names in the underscore-reserved namespace (C99 §7.1.3)."
+        ],
+        "facts_favorable_to_plan_B_or_C": [
+          "Current generated seed contains zero identifiers starting with __ct_; the 1,834 number is a substring artifact in non-leading names plus 26 string guards.",
+          "Remaining __ct_ substrings are inside longer identifiers (e.g. Vec_grammar__ct__mem2__arg) that are not C99-reserved because they do not start with __.",
+          "The 181 vtable names and __attribute__ are outside a pure __ct_* rename scope; the card's own direction only lists __ct_*."
+        ]
+      }
+    },
+    {
+      "id": "J-3",
+      "criterion": "迁移对 ABI、.abi.h、导出符号、既有决策 D-002/D-031/D-064 与用户代码兼容性的影响；检查 ABI_HASH/p39/expected.nm、D 记录、生成契约",
+      "observed": [
+        {
+          "command": "grep -n '__ct_' test/modules/p39_lib/lib.expected.abi.h",
+          "exit": 1,
+          "output": "no match; file lines 11-13 declare ct_add/ct_name/ct_point_x",
+          "reproduced": true
+        },
+        {
+          "command": "grep -c '__ct_' test/modules/p39_lib/expected.internal; cat test/modules/p39_lib/expected.internal",
+          "exit": 0,
+          "output": "0 matches; entries are ct_Str_*, ct_String_*, ct_U16String_*, ct_Vec_*, etc.",
+          "reproduced": true
+        },
+        {
+          "command": "grep -n 'ABI_HASH' selfhost/check-ast.sh",
+          "exit": 0,
+          "output": "10417, 10421; section SH-167",
+          "reproduced": true
+        },
+        {
+          "command": "grep -n '__ct_' docs/decisions/D-031.md docs/decisions/D-064.md",
+          "exit": 0,
+          "output": "D-031:47,89; D-064:45,98",
+          "reproduced": true
+        },
+        {
+          "command": "grep -n '__ct_' selfhost/ct-ast/grammar/ParseSupport.h.ct selfhost/ct-ast/grammar/Parser.h.ct selfhost/ct-ast/symbols/Symbols.type.ct",
+          "exit": 0,
+          "output": "ParseSupport 1014-1015, 1401-1402, 1590-1591, 1606-1607; Parser.h.ct:4234; Symbols.type.ct:1779/1841/2040; all reject __ct_ with reserved-for-compiler wording",
+          "reproduced": true
+        },
+        {
+          "command": "grep -n 'reserved' selfhost/check-ast.sh | grep -n '__ct_'",
+          "exit": 0,
+          "output": "R10 gate lines 6266-6272; p30 lines 9843, 9865",
+          "reproduced": true
+        }
+      ],
+      "both_sides": {
+        "facts_favorable_to_plan_A": [
+          "ABI export set is unchanged by internal-name migration: .abi.h and expected.internal contain no __ct_; D-002 says only .abi.h declarations are ABI and vtables/Str_* are non-ABI.",
+          "Changing emitted internal names does not edit ABI_HASH export signatures directly (SH-167 covers signature)."
+        ],
+        "facts_favorable_to_plan_B_or_C": [
+          "D-064 accepted text and language-spec concretely specify __ct_tmpN etc.; a rename touching those emitted names requires updating an accepted decision/spec, not only code.",
+          "D-002 explicitly records that consumers can extern internal symbols (V3/V4); internal __ct_* names, though non-ABI, are link-visible and observable, so a rename can break such consumers.",
+          "The language/compiler currently reserves the __ct_ prefix and gates assert that exact message; migrating to ct_int_/_ct_ requires updating the reserved-prefix contract and R10/p30 gates.",
+          "Target _ct_ would place generated file-scope names in the C99 underscore-reserved namespace."
+        ]
+      }
+    },
+    {
+      "id": "J-4",
+      "criterion": "成本/窗口/owner 与是否需要新 accepted 决策；测试/seed/goldens 更新范围；给文件数/行数/门禁与迁移/回退成本；对照 SH-192 窗口与 D-112 先例",
+      "observed": [
+        {
+          "command": "for p in bootstrap selfhost test docs issues battle lib examples tools; do git grep -o '__ct_[A-Za-z0-9_]*' -- $p | wc -l; done",
+          "exit": 0,
+          "output": "146/39/85/869/139/182/51/2/0; CHANGELOG 1; total 1514",
+          "reproduced": true
+        },
+        {
+          "command": "ls bootstrap/ct-ast | sed 's/.*\\.//' | sort | uniq -c; git grep -l '__ct_' -- bootstrap | wc -l",
+          "exit": 0,
+          "output": "128 c, 130 h; 13 seed files carry __ct_",
+          "reproduced": true
+        },
+        {
+          "command": "git grep -l '__ct_' -- selfhost; git grep -l '__ct_' -- test | wc -l",
+          "exit": 0,
+          "output": "selfhost 11 files (9 .ct + 2 .sh); test 23 files",
+          "reproduced": true
+        },
+        {
+          "command": "git grep -c '__ct_' -- test | sort -t: -k2 -rn",
+          "exit": 0,
+          "output": "top: 242_map_str_release/prog.ct 22; test/ir/README.md 10; p79_red_rev.log 10; sh132_cleanup.sh 3; ... total 85",
+          "reproduced": true
+        },
+        {
+          "command": "grep -n '窗口' issues/selfhost/sh192-codegen-hygiene-backlog.md; grep -n 'owner=DEV' issues/selfhost/sh192-codegen-hygiene-backlog.md",
+          "exit": 0,
+          "output": "line 9 window 01-19~01-23 (D-64 2026-12-22 USER advance); line 154 owner=DEV",
+          "reproduced": true
+        },
+        {
+          "command": "head -20 docs/decisions/D-112.md; head -18 docs/decisions/D-111.md",
+          "exit": 0,
+          "output": "both status accepted; D-112: touching .abi.h/ct_runtime.h/.c/--emit-c set/self-contained needs new accepted D-<n>; D-111: VLA item needs new ADR",
+          "reproduced": true
+        },
+        {
+          "command": "grep -c '__ct_' docs/language-spec.md docs/language-spec.en.md docs/decisions/D-031.md docs/decisions/D-064.md",
+          "exit": 0,
+          "output": "46, 49, 2, 2",
+          "reproduced": true
+        }
+      ],
+      "both_sides": {
+        "facts_favorable_to_plan_A": [
+          "A full migration touches 1514 tracked occurrences: 869 docs, 146 seed, 39 selfhost source, 85 test, plus battle/issues/history; requires seed regeneration and gate reruns.",
+          "D-064 and language-spec hard-code __ct_tmpN etc.; A must revise accepted decision/spec, i.e. likely a new accepted D-<n> under the D-112/D-111 precedent and the 01-19~01-23 window with owner DEV.",
+          "181 vtable globals and __attribute__ remain even after a __ct_ rename unless scope is widened."
+        ],
+        "facts_favorable_to_plan_B_or_C": [
+          "Current seed has zero actual __ct_* identifiers, so B/C has a much smaller implementation surface; B's exception list is limited to D-064/spec-mandated names and emitter-recognized helper names.",
+          "The 1,834 figure is not reproducible as reserved identifiers at HEAD; static evidence shows it was a substring count at the older baseline.",
+          "C costs 0 now but leaves the documented emitted __ct_* names (D-064/spec) and 181 __*_vptr globals in generated C; B requires at minimum a new decision/exception registry for the names it keeps."
+        ]
+      }
+    }
+  ]
+}

@@ -14,8 +14,7 @@
 
 - **前置声明膨胀**：248 文件中 3.40 MB（38.1%）/ 133,770 行（50.0%）为重复
   `struct Foo;` 前置声明（每单元 ~550 行重复）；拖慢 install 构建、撑大仓体；
-- **保留标识符**：1,834 处 `__ct_*`（ISO C99 §7.1.3 双下划线保留给实现）；
-  本地实测 1,834（报告基线 1,860）；
+- **保留标识符（2026-12-28 计量更正）**：卡面旧计 1,834 是 v1.7.11 子串计数（raw 1,860 − 26 词首字面量命中）；当前生成 C 以 `__ct_` 开头的 C 标识符为 **0**（26 个词首命中全在字符串字面量，子串 146）。真正残留是 181 个 `__*_vptr`（7,495 次）与 `__attribute__` 924 等；battle `sh192-reserved-ids` 判 C′、本轮不迁移 `__ct_*`，见下节。
 - **非标准 attribute**：824 行 `__attribute__((unused))`（例 `main.c:565`）；
   非 GNU 编译器不识别，宜包 `#ifdef __GNUC__` 宏；
 - **CT_ROR 宏**：`Pkg.shim.h` `#define CT_ROR(x,n)` 双求值 + `n==0` 时移位 UB
@@ -224,3 +223,16 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
   静默扩范围。内置层单元不裁剪是 LANG-51 契约所需的窄排除，也是
   `--emit-c=multi` runtime 不变的前提；若后续要求 `ct build --lib` 的内置层
   头也裁剪，需先解决导出泛型实例的 tag 可见性，不能直接套文本规则。
+## 保留标识符处置（2026-12-28，battle `sh192-reserved-ids` C′）
+
+- battle 判 **C（最小修订）**：不迁移 `__ct_*` 命名族，A（全量 → `ct_int_*`）被拒、B 不采；记录
+  [D-113](../../docs/decisions/D-113.md)。
+- 计量更正：当前生成 C 中词首 `__ct_` 标识符为 **0**（26 个词首命中全在字符串字面量；子串 146）；
+  卡面 1,834 是 v1.7.11 子串计数 1,860 减去 26 个词首命中，不是 HEAD 标识符数。
+- 真正残留：181 个 `__*_vptr` 成员名（7,495 次）、`__attribute__` 924 等，以及文件作用域
+  `_ct_init`/`_ct_cl_*`；本轮如实登记、未消除，不能宣称保留标识符合规完成。
+- spec/D-064 中 `__ct_tmpN` 与实现 `_ct_tmp`/`_ct_init`/`_ct_i`/`_ct_cl_*` 的漂移是发射名契约问题，
+  需 REQ 起草新的 accepted D（EDITOR+USER 签收，D-064 追加 `superseded-by`）；不得直接改 accepted 决策/spec。
+- 本轮零代码、零 seed、不占 01-19～01-23 窗口；owner=SH-192 owner(DEV) 登记；重开条件见 D-113/battle。
+- 证据与判决：[battle/sh192-reserved-ids](../../battle/sh192-reserved-ids/verdict.md)。
+
