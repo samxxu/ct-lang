@@ -822,7 +822,6 @@ int ct_build_AmalgamWriterTextNs_text_is_def(const char * text);
 int ct_build_AmalgamWriterScanNs_seek_nl(const char * t, int len, int pos);
 int ct_build_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos, int * start, int * nlen);
 int ct_build_AmalgamWriterScanNs_item_copy(const char * t, int start, int nlen, char * * out);
-int ct_build_AmalgamWriterScanNs_item_done(char * text, int rc);
 int ct_build_AmalgamWriterScanNs_tr_is_ident_start(int c);
 int ct_build_AmalgamWriterScanNs_tr_is_ident(int c);
 

@@ -1742,18 +1742,3 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   22 处 `free(covered); return ...;` 收敛为 `StmtMatchNs::pm_cover_done(covered, rc)`（新 static 方法一处
   free + return；source-audit H5 禁新 goto，故不写 cleanup 标签），发射 C **199964 → 199949**（−15）。
   用户语料/seed 两轮不变，切片清单 76。
-
-- **SH-209 DG-11 重复 free 阶梯切片（`StmtMatch.ppa_struct_pattern` seen 单一 cleanup helper）后的 live 校准**：
-  12 处 `free(seen); return ...;` 收敛为 `StmtMatchNs::pm_seen_done(seen, rc)`（新 static 方法一处
-  free + return；成功路径 `return pm_seen_done(seen, id)`），发射 C **199949 → 199944**（−5）。
-  用户语料/seed 两轮不变，切片清单 76。
-
-- **SH-209 DG-11 重复 free 阶梯切片（`AmalgamWriter.merge_source_to` text 单一 cleanup helper）后的 live 校准**：
-  20 处 `free(text);` 收敛为 `AmalgamWriterScanNs::item_done(text, rc)`（新 static 方法一处
-  free + `return rc`；成功/继续路径以 `rc = item_done(text, rc)` 保留原值，既有 `goto done` /
-  `continue` 不变），发射 C **199944 → 199951**（+7）。用户语料/seed 两轮不变，切片清单 76。
-
-- **SH-209 DG-11 重复 free 阶梯切片（`PkgStoreNsRec.pkgo_copy_tree_rec` s/t 单一 cleanup helper）后的 live 校准**：
-  6 条释放路径的 12 处 `free(s); free(t);` 收敛为 `PkgStoreNsRec::pkgo_copy_tree_done(s, t, rc)`
-  （新 static 方法一处 `free(s)` + `free(t)` + `return rc`；既有 loop/break/closedir 不变），
-  发射 C **199951 → 199948**（−3）。用户语料/seed 两轮不变，切片清单 76。

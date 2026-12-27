@@ -539,16 +539,6 @@ pub static int item_copy(const char *t, int start, int nlen, char **out)
     *out = p;
     return 0;
 }
-
-/* The one cleanup site for merge_source_to's per-item `text`: item_copy
-   allocates it, and this frees it while preserving the caller's result code.
-   A helper rather than a cleanup `goto` keeps the free out of every
-   continue/goto-done branch without adding a new goto (source-audit H5). */
-pub static int item_done(char *text, int rc)
-{
-    free(text);
-    return rc;
-}
 }
 
 struct AmalgamWriterScanNs;
@@ -1280,42 +1270,42 @@ done:
                     if (self->pp_marker(text)) {
                         if (runtime) {
                             if (self->rt->line(text) != 0) {
-                                rc = AmalgamWriterScanNs::item_done(text, rc);
+                                free(text);
                                 goto done;
                             }
                         } else {
                             if (self->user->line(text) != 0) {
-                                rc = AmalgamWriterScanNs::item_done(text, rc);
+                                free(text);
                                 goto done;
                             }
                         }
-                        rc = AmalgamWriterScanNs::item_done(text, rc);
+                        free(text);
                         continue;
                     }
                     if (self->pp_guard(text)) {
-                        rc = AmalgamWriterScanNs::item_done(text, rc);
+                        free(text);
                         continue;
                     }
                     if (self->include_name(text, inc, 1024)
                         && self->drop_name(dropnames, ndrop, inc)) {
-                        rc = AmalgamWriterScanNs::item_done(text, rc);
+                        free(text);
                         continue;
                     }
                     if (strncmp(text, "#line", 5) == 0) {
                         if (runtime && keep_line) {
                             if (self->head->line(text) != 0) {
-                                rc = AmalgamWriterScanNs::item_done(text, rc);
+                                free(text);
                                 goto done;
                             }
                         }
-                        rc = AmalgamWriterScanNs::item_done(text, rc);
+                        free(text);
                         continue;
                     }
                     if (self->merge_pp(text) != 0) {
-                        rc = AmalgamWriterScanNs::item_done(text, rc);
+                        free(text);
                         goto done;
                     }
-                    rc = AmalgamWriterScanNs::item_done(text, rc);
+                    free(text);
                     continue;
                 }
                 if (AmalgamWriterTextNs::text_is_type(text)) {
@@ -1324,19 +1314,19 @@ done:
                        a runtime-only product. */
                     if (runtime) {
                         if (self->head->line(text) != 0) {
-                            rc = AmalgamWriterScanNs::item_done(text, rc);
+                            free(text);
                             goto done;
                         }
                     } else {
                         if (!self->decls->has_text(text)) {
                             if (self->decls->add(text, "", 0) != 0
                                 || self->head->line(text) != 0) {
-                                rc = AmalgamWriterScanNs::item_done(text, rc);
+                                free(text);
                                 goto done;
                             }
                         }
                     }
-                    rc = AmalgamWriterScanNs::item_done(text, rc);
+                    free(text);
                     continue;
                 }
                 if (!AmalgamWriterTextNs::text_is_def(text)) {
@@ -1348,42 +1338,42 @@ done:
                         if (!self->decls->decl_seen(text)) {
                             if (self->decls->add(text, name, 0) != 0
                                 || self->prelude->line(text) != 0) {
-                                rc = AmalgamWriterScanNs::item_done(text, rc);
+                                free(text);
                                 goto done;
                             }
                         }
                     } else if (!self->decls->decl_seen(text)) {
                         if (self->decls->add(text, name, 0) != 0
                             || self->head->line(text) != 0) {
-                            rc = AmalgamWriterScanNs::item_done(text, rc);
+                            free(text);
                             goto done;
                         }
                     }
-                    rc = AmalgamWriterScanNs::item_done(text, rc);
+                    free(text);
                     continue;
                 }
                 name[0] = 0;
                 AmalgamWriterTextNs::item_name(text, name, 4096);
                 if (name[0] && self->defs->has_name(name)) {
-                    rc = AmalgamWriterScanNs::item_done(text, rc);
+                    free(text);
                     continue;
                 }
                 if (name[0] && self->defs->add(text, name, 1) != 0) {
-                    rc = AmalgamWriterScanNs::item_done(text, rc);
+                    free(text);
                     goto done;
                 }
                 if (runtime) {
                     if (self->rt->line(text) != 0) {
-                        rc = AmalgamWriterScanNs::item_done(text, rc);
+                        free(text);
                         goto done;
                     }
                 } else {
                     if (self->user->line(text) != 0) {
-                        rc = AmalgamWriterScanNs::item_done(text, rc);
+                        free(text);
                         goto done;
                     }
                 }
-                rc = AmalgamWriterScanNs::item_done(text, rc);
+                free(text);
             }
             src.dispose();
         }
