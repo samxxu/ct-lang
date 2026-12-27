@@ -2383,6 +2383,16 @@ else
     bad "SH-209 DG-11 skip_import text cleanup" "$(sed -n '1,14p' "$work/p209freeladderimport.out")"
 fi
 
+# SH-209 DG-11: PkgShaNsRec::sha_collect_rec's full/r path pair uses the
+# canonical source::TextNs::release helper (no direct free(), 5/4 release sites,
+# no new char * spelling). The probe checks source shape only; the package-tree
+# fixtures cover the diagnostics and generated output.
+if sh test/ast/p209_free_ladder_sha.sh >"$work/p209freeladdersha.out" 2>&1; then
+    ok "SH-209 DG-11 sha_collect_rec full/r cleanup (canonical release)"
+else
+    bad "SH-209 DG-11 sha_collect_rec full/r cleanup" "$(sed -n '1,14p' "$work/p209freeladdersha.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
