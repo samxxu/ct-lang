@@ -1,7 +1,7 @@
 ---
 id: SH-230
 title: "dogfood_metrics 五信号升级：真实 ADT/match 质量度量（含注释剥离）"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-12-25
@@ -112,4 +112,26 @@ SH-230 A1 的五信号 ADT 表在前不变的契约。31 个 `test/gates/d3_*.sh
 - SH-195 D4b 的单一 carrier 为 [LANG-80](../../issues/lang/lang-80-d4b-payload-adt-match.md)；
   本卡五信号 pin 保持 `63/32/2156/0/0`，不因 D4b 登记而重钉。D2 的 18 处 B/C 挂账
   按 D-84 台账独立，不并入 D4b。
+
+## 最终复核（2026-12-27）
+
+Checker（`checker-sh230`）对当前 main 终态复核：**绿**——A1/A2/A3 仍成立。
+复核对象：code HEAD `1de36700d`，main HEAD `1b9698540`（仅 docs：D-106 指针 +
+SH-218/219 两张卡）；复核期间未改源码或其他卡。
+
+- A1：`--print` 仍输出五信号表（`synthetic_match_cast`/`tag_elseif_chains`/
+  `tag_define_copies`/`payload_adt_enums`/`payload_match_arms`）与「≥3 分支」
+  口径注释；`--print-main` 回归修复未改变该契约。
+- A2：独立 pin `tools/gates/dogfood-adt-baseline.json`（63/32/2156/0/0）、独立
+  裁判 `tools/gates/dogfood_adt_check.py`；`tools/dogfood_baseline.json` 相对
+  `94849f2fb` 未动；`bash tools/check.sh libc-ratchet` OK。
+- A3：`dogfood_adt_check.py . --report` 五行 pin 全匹配；两侧 `--selftest` OK；
+  用当前 main 脚本自建临时树复验——新合成 cast / 新 ≥3 分支链 / 新重复 `#define` /
+  删 payload enum / 删 payload arm 均转红，`--write-baseline` 抬 down / 压 up 均拒绝。
+- 接线/门禁：`sh230_adt_signals` OK、`sh230_adt_wiring` OK、`tools/check.sh
+  adt-signals` OK；check-all `run_gate`=11、13i 调 `adt-signals`、13f 含
+  `sh230_adt_wiring`；`check-ast.sh` gate 8 调 `dogfood_adt_check.py` 与其 selftest；
+  `sh195_metrics_consumers.sh` OK（73 fixtures）。
+- D4b 语义债已明确由 [LANG-80](../../issues/lang/lang-80-d4b-payload-adt-match.md)
+  承接；五信号 pin 保持 `63/32/2156/0/0`，本卡不重钉。
 
