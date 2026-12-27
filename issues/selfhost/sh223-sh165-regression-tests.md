@@ -1,7 +1,7 @@
 ---
 id: SH-223
 title: "SH-165 的回归与测试后果：compile 模式字面量 .printf、3 个语言测试、p88 计数"
-status: open
+status: verified
 area: selfhost
 severity: P1
 opened: 2026-12-17
@@ -14,7 +14,7 @@ confirmed-by: DEV（check-all 于 89be9e7a6 之后）
 | --- | --- |
 | 模块 | selfhost / grammar / tests |
 | 严重度 | **P1**（`ct compile` 的字面量 `.printf` 被误拒；多个 check-all 门禁变红） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | `bf04f2901`（修复提交） |
 | 来源 | SH-165 的编译期守卫 + check-all 复验 |
 
@@ -94,3 +94,23 @@ Checker（`checker-sh223s165`，D-60②）：**绿**——验收 1～3 逐项满
   `no method 'printf'`；`lang35_print.sh` 头注释仍写旧语义（断言已新）；
   `ct_str_emit` 阈值待办仍是设计项（`CT_STR_EMIT_STACK_CAP 32768` 仍在）；J8 语义变更
   的 REV 复核未代签。均不影响验收 1～3。
+
+## 最终复核（checker-sh223s165，2026-12-27）—— 通过，verified
+
+final HEAD `1de36700d` 独立复验：验收 1～3 仍成立，无硬缺口。
+
+- 验收 1：冻结 seed 清单 258 项重建 ct-ast；`"literal=%d\n".printf(7)` /
+  `"100%%\n".printf()` 经 `ct compile` rc=0，生成 C 为 `printf(...)`，
+  `cc -Wall -Wextra -std=c99` 零警告，运行输出 `literal=7` / `100%`；规则仍在
+  `selfhost/ct-ast/grammar/Expr.h.ct:4826-4848`，seed `bootstrap/ct-ast/Expr.c:5188`
+  同规则。
+- 验收 2：`lang30_print: OK`（10 ok）、`lang33_charstr: OK`（20 ok）、
+  `lang35_print: OK (20 checks)`（J8 32767/32768 两条）、
+  `p88_metrics: 9 passed, 0 failed`（emitted C 49119 → 199938）。
+- 验收 3：本轮完整 `check-all: OK (19 hard gates green)`（gate 8 1916 passed /
+  0 failed / 6 skipped；`check-goldens-ast: 33/33`、`check-emit-goldens: 4/4`；
+  `check-seed` 两轮逐字节；security 13 PASS）；g1/g6/g8 与 `dogfood_metrics --check`
+  均 OK。
+- 观察（非验收，沿用 2026-12-25 记录）：守卫诊断文本已随 `879db0761` 变为
+  `no method 'printf'`；`lang35_print.sh` 头注释仍写旧语义；`ct_str_emit` 阈值与
+  J8 REV 仍为设计/REV 待办。D-61 不适用。
