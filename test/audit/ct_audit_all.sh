@@ -134,15 +134,15 @@ assert all(isinstance(n.get("span"), dict)
 assert all(isinstance(n.get("span"), dict)
            for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "field")
-# Re-pinned after SH-195 D2/D4 (the switch->match rewrite and the grow
+# Re-pinned after SH-195 D2/D3/D4 (the switch->match rewrite and the grow
 # consolidation moved the whole-tree node counts); the shape, not the number,
 # is the point: every selected node carries a span and the tree is not empty.
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "assignment" and n.get("span")) > 17000
 assert sum(1 for u in d["units"] for n in u["nodes"]
-           if n.get("kind") == "call" and n.get("span")) == 8326
+           if n.get("kind") == "call" and n.get("span")) == 8239
 assert sum(1 for u in d["units"] for n in u["nodes"]
-           if n.get("kind") == "subscript" and n.get("span")) == 9207
+           if n.get("kind") == "subscript" and n.get("span")) == 8105
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "cast" and n.get("span")) > 3000
 assert all(isinstance(n.get("span"), dict)

@@ -11,10 +11,20 @@ CAST = re.compile(r"\(([^()]*)\)")
 
 def _is_type(text, types):
     text = text.strip()
+    # Keep the generic arguments for membership checking: the base type may be
+    # a generic constructor not listed in `types`, while an argument (e.g.
+    # `Unit` in `Vec<Unit> *`) is a real type from the unit table.
+    words = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text)
+    # Generic instantiations such as `Vec<Unit> *` are casts too.  Strip the
+    # balanced angle-bracket arguments before checking the base type so the
+    # scanner does not silently drop a source span for a generic cast.
+    prev = None
+    while prev != text:
+        prev = text
+        text = re.sub(r"<[^<>]*>", "", text)
     m = TYPERE.match(text)
     if not m:
         return False
-    words = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text)
     return any(w in BUILTIN or w in types for w in words)
 
 

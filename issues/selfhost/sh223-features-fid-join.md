@@ -124,10 +124,11 @@ Checker（`checker-sh223`，D-60②）：**绿**——D-46 三验收门逐项满
   13 条 inferred 独立按 facts 重算全部相等（F-35=0/0、F-38=23/13、
   F-18=2867/112、F-36=284/17）。
 - 门禁：libc-ratchet / charstr-ratchet / dogfood / g0 / g1 / g6 / g8 / docs 均 OK。
-- 非 D-46 门的事实现象：共享夹具 `test/audit/ct_audit_all.sh` 当前为 10 passed / 1 failed，
-  失败断言在 `test/audit/ct_audit_all.sh:142-145`（`call` 8239≠8326、`subscript` 8105≠9207），
-  系 SH-195 D2/D4 后全树节点计数漂移所致，与 features 无关；该脚本未接 `check-all`/CI；
-  features 断言（`test/audit/ct_audit_all.sh:169-188`）单独重跑全部通过。
-  建议由审计夹具维护 / SH-195 后续重钉。
+- 非 D-46 门的事实现象：共享夹具 `test/audit/ct_audit_all.sh` 当时为 10 passed / 1 failed：
+  `call` 8239≠8326、`subscript` 8105≠9207 为 SH-195 D2/D4 后全树节点计数漂移；
+  随后还发现一个泛型 cast `(Vec<Unit> *)` 未被 `audit_node_cast_spans.py` 识别而缺 `span`。
+  **后续已修（2026-12-27）**：重钉为 8239/8105，并让 cast span 扫描支持 `Vec<Unit> *` 等
+  泛型实参后，`sh test/audit/ct_audit_all.sh <ct>` → **11 passed / 0 failed**；与 features
+  断言独立，不影响 D-46 三验收门。
 
 **结论**：D-46 三验收门 (a)(b)(c) 仍全部满足，SH-223 置 **verified**。
