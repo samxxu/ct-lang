@@ -20,3 +20,14 @@
 
 - 每子项独立验收：`ns` 迁移后 `check-naming`/`g1` 全绿；`lir/module.toml` 与 import 一致；`void *` 内部计数下降；伪标签清零；
 - 与 SH-195（D2/D3/D4）、SH-207（types.tsv）定序协调，避免同文件双线改。
+
+## 进度（2026-12-27，提前开工）
+
+- **DG-10 已落**（`f1f19f0ea` 红夹具 + `5fbc11137` 实现）：`lir` 不再 `import grammar::Parser`；
+  `ct_parser_calltemps()` 的 `CallTemps` 由 `LwEntryNs2::ct_lower_entry_set_calltemps` 安装，
+  经 `LowerConfig` 传入 `Lower`/`LirExpect`；新增 `tools/lir_deps_check.py`（selftest）与
+  `test/ast/p209_lir_deps.sh`，并接入 `selfhost/check-ast.sh`。seed 由 `gen-seed.sh` 重签，
+  `lang73-census.tsv` 同步；`g1`、`oo-gates`、`check-seed`、`test/ir` 定向通过。未跑完整
+  `check-all`；`tools/module_check.py --check --recursive` 的 `.type.ct` 迁移基线红与本项无关。
+- DG-14 已按排期随迁移段完成；本卡余 **DG-09 / DG-11**（DG-11 涉及面较大，仍需按窗口推进）。
+
