@@ -9,13 +9,13 @@
 # regression: the generated C includes every mangled name and every emitted
 # declaration.
 #
-# Usage: sh test/gates/d3_named_output.sh <ct-ast> [repo-root]
+# Usage: sh test/gates/sh195_d3_named_output.sh <ct-ast> [repo-root]
 set -u
-CT=${1:?usage: d3_named_output.sh <ct-ast> [repo-root]}
+CT=${1:?usage: sh195_d3_named_output.sh <ct-ast> [repo-root]}
 here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${2:-$here}
 
-[ -x "$CT" ] || { echo "FAIL d3_named_output: not executable: $CT" >&2; exit 2; }
+[ -x "$CT" ] || { echo "FAIL sh195_d3_named_output: not executable: $CT" >&2; exit 2; }
 cd "$root" || exit 1
 export CT_CORE_DIR="$root/lib/core"
 
@@ -30,25 +30,25 @@ for spec in "greeter examples/01_greeter/greeter.ct" \
     want="test/goldens/codegen/$slug.c"
     got="$tmp/$slug.c"
     if [ ! -f "$want" ]; then
-        echo "FAIL d3_named_output: missing golden $want" >&2
+        echo "FAIL sh195_d3_named_output: missing golden $want" >&2
         fail=$((fail + 1))
         continue
     fi
     if ! "$CT" --c-boundary=allow --emit-c "$src" -o "$got" >"$tmp/$slug.emit" 2>&1; then
-        echo "FAIL d3_named_output: emit $slug failed: $(tail -n 1 "$tmp/$slug.emit")" >&2
+        echo "FAIL sh195_d3_named_output: emit $slug failed: $(tail -n 1 "$tmp/$slug.emit")" >&2
         fail=$((fail + 1))
         continue
     fi
     sed -E 's/v[0-9]+\.[0-9]+\.[0-9]+/vX/g' "$got" >"$tmp/$slug.norm"
     if ! cmp -s "$tmp/$slug.norm" "$want"; then
-        echo "FAIL d3_named_output: $slug generated C differs from $want" >&2
+        echo "FAIL sh195_d3_named_output: $slug generated C differs from $want" >&2
         diff -u "$want" "$tmp/$slug.norm" | head -n 12 | sed 's/^/    /' >&2
         fail=$((fail + 1))
     fi
 done
 if [ "$fail" -ne 0 ]; then
-    echo "d3_named_output: FAIL ($fail)" >&2
+    echo "sh195_d3_named_output: FAIL ($fail)" >&2
     exit 1
 fi
-echo "d3_named_output: OK (3 golden corpora byte-identical)"
+echo "sh195_d3_named_output: OK (3 golden corpora byte-identical)"
 exit 0

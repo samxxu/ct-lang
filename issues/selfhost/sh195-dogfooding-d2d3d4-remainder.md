@@ -1789,10 +1789,10 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
 
 - 背景：`checker-sh195` 复核指出 D3 缺“命名输出逐字节”专用夹具；D3 的
   `snprintf` 已归零（切片⑫），但单靠 `dogfood_metrics` 不能证明名称输出不变。
-- 新增 `test/gates/d3_named_output.sh`：用当前 ct-ast 重发三个有 codegen golden
+- 新增 `test/gates/sh195_d3_named_output.sh`：用当前 ct-ast 重发三个有 codegen golden
   的语料（`greeter` / `match_adt` / `functor`），仅将版本串规范为 `vX` 后与
   `test/goldens/codegen/*.c` **逐字节**比较；接入 `selfhost/check-ast.sh` gate 8。
-- 结果：`d3_named_output: OK (3 golden corpora byte-identical)`；D3 的
+- 结果：`sh195_d3_named_output: OK (3 golden corpora byte-identical)`；D3 的
   `snprintf=0` 与命名输出逐字节两项验收条件均具备证据。D4 验收口径另由
   battle `sh195-d4-caliber` 裁定。
 
@@ -1809,8 +1809,8 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   也不并入 D2 的 18 处 B/C 挂账。
 - 事实修正：`match=75` 中 synthetic=63、非合成构造 **12**（不是 17 个 payload
   臂；`payload_match_arms=0`）。SH-230 pin 保持 `63/32/2156/0/0`，不重钉。
-- D3 独立前置已补齐：`test/gates/d3_named_output.sh` 已入 gate 8，三份 codegen
-  golden 逐字节相同（`d3_named_output: OK`）；D3 的 `snprintf=0` + 命名逐字节
+- D3 独立前置已补齐：`test/gates/sh195_d3_named_output.sh` 已入 gate 8，三份 codegen
+  golden 逐字节相同（`sh195_d3_named_output: OK`）；D3 的 `snprintf=0` + 命名逐字节
   两项具备证据。SH-195 关闭仍待：当前代码 HEAD 完整 CI 绿（D-109 已签，D4b carrier LANG-80
   已登记，D3 夹具已补）。
 - 证据：`battle/sh195-d4-caliber/{claim,counter,verify,verdict}.md`；
