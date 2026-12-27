@@ -587,12 +587,15 @@ struct Vec_pkg__IndexRow;
 struct cli_Command;
 struct cli_Driver;
 struct MainNs;
-struct lir_LwHostNs1 {
-    int cfg_mode;
-    int cfg_forced;
-    int cfg_defaulted;
-    int cfg_global_no_bodies;
+struct lir_LowerConfig {
+    int mode;
+    int forced;
+    int defaulted;
+    int global_no_bodies;
     struct ast_CallTemps * calltemps;
+};
+struct lir_LwHostNs1 {
+    struct lir_LowerConfig g_lir_config;
 };
 struct lir_LwHostNs2 {
     struct lir_LwHostNs1 * owner;
