@@ -19,7 +19,8 @@
 - **非标准 attribute**：824 行 `__attribute__((unused))`（例 `main.c:565`）；
   非 GNU 编译器不识别，宜包 `#ifdef __GNUC__` 宏；
 - **CT_ROR 宏**：`Pkg.shim.h` `#define CT_ROR(x,n)` 双求值 + `n==0` 时移位 UB
-  隐患（当前 12 个调用点均安全，无活动 bug）；宜改 `static inline` 助手；
+  隐患（卡面旧计 12 个调用点；2026-12-27 DEV 实测 main `718f67ddf` 的
+  `PkgStore.type.ct` 实为 10 处，均安全，无活动 bug）；宜改 `static inline` 助手；
 - **pass-3 并入三项（2026-12-13，[D-098](../../docs/decisions/D-098.md)）**：
   ①`Parser.c` 6 处未查 `n += snprintf(...)`（:5214-5290，被 7B 词法后缀掩蔽，防御性 P3）；
   ②`Str.shim.h:159` 32 KiB C99 VLA（`-Wvla`/MSVC/小栈目标不兼容，宜 1 KiB 栈 + malloc 回退）；
@@ -35,3 +36,52 @@
 
 - 仓体 / 行数计量下降（前置声明 < 10% 总行数为目标）；
 - 非 GNU 严格编译路径可编译；seed 两轮逐字节；`check-all` 绿。
+
+## 处置记录：CT_ROR 宏切片（2026-12-27，DEV）
+
+本切片只处理 CT_ROR 宏；其余 hygiene 项（前置声明 / `__ct_*` / attribute /
+Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
+
+- **事实修正**：卡面“12 个调用点”是旧计；main `718f67ddf` 的
+  `selfhost/ct-ast/pkg/PkgStore.type.ct` 实际为 **10 处** `CT_ROR(`（106/107
+  各 2，119/121 各 3），seed 同 10。本切片按 10 处同步，并保留此差异说明。
+- **设计窄化（lead 2026-12-27 裁定）**：helper 不放 `Pkg.shim.h`，而放
+  `PkgStore.type.ct` 内为私有 `static inline` 方法 `PkgShaNsRec::ror32`
+  （`n &= 31`，`n == 0` 直接返回 x）。原因：`free_fn_check` 经
+  `shim_function_defs` 对 `.shim.h/.shim.c` 中任何函数定义一律判 red；
+  `PkgShaNs` 又已在 12 方法上限（`type_cap_report`）。因此复用 REF-3c O7.9
+  已有的 0-field SHA companion `PkgShaNsRec`（与递归体同一对象）。本切片
+  不改任何门禁、不新增类型；`Pkg.shim.h` 移除宏后只剩边界说明，文件名保留
+  是因为 `test/ast/p65_regression.sh` 仍要求 selfhost 恰有 Module /
+  ModuleBoundary / Pkg 三个 shim。
+- **红证**：`baseline: e814a6b24`（测试提交 `e91ac3608`；ct-ast 由基线 seed
+  构建）；命令 `bash test/ast/p192_ct_ror.sh <baseline-ct-ast>`，rc=1；
+  关键原始输出：
+  - `FAIL p192: CT_ROR is still a macro; double-evaluation probe exit 2`
+    → `FAIL p192: CT_ROR evaluated its argument 2 times`
+  - `FAIL p192: CT_ROR(x, 0) is still undefined behaviour; probe exit 134`
+    → `SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior test/ast/p192_ct_ror_probe.c:29:26`
+  - `FAIL p192: the generated C still mentions CT_ROR`（`PkgStore.c:839`）
+  - `FAIL p192: PkgStore.c has no emitted static inline rotate helper`
+- **绿证**：`c4d4c4a63`；`bash test/ast/p192_ct_ror.sh <new-seed-ct-ast>`
+  rc=0（emitted helper `ct_pkg_PkgShaNsRec_ror32`；0..31 全部计数、n == 0、
+  副作用参数只求值一次）。
+- **rebase 与 p88 同步**：分支已 rebase 到 main `e814a6b24`（DG-10 /
+  LowerConfig 修复）；rebase 后重签 seed 与提交内容一致。`p88_metrics` 文档
+  由 199949 更新为实际发射 C 行数 **199955**（+6：rotate helper 的发射行），
+  与 `bootstrap/` 同一修复提交。
+- **门禁（rebase 后）**：`bash tools/check.sh g1` rc=0（free_fn_check:
+  25 unit(s), 0 legacy free function(s), 135 tagged exception(s)）；`bash
+  tools/check.sh g7` rc=0（seed lock matches; check-warnings green）；
+  `bash selfhost/check-seed.sh` rc=0（128 .c + 130 .h，两轮逐字节）；
+  `bash tools/oo-gates.sh` rc=0（type_cap_report 84 pinned / 0 removed）；
+  `bash test/ast/p88_metrics.sh` rc=0（9 passed）；`bash
+  test/ast/p192_ct_ror.sh` rc=0。完整 `check-all` 未在 rebase 后重跑；
+  rebase 前唯一 SH-192 相关失败即 p88（已同步），lead 的 source-audit H3
+  由修后 main 处理。
+- **seed**：由 `bash selfhost/gen-seed.sh` 重新生成；仅
+  `bootstrap/ct-ast/Pkg.shim.h`、`PkgStore.c` 与 `MANIFEST` 变化，未手改 seed。
+- **残余风险**：Pkg.shim.h 目前无 C 声明但被 p65 固定清单保留；若后续删除
+  需同步 p65/D-032 清单，另开切片。helper 位于 Ct unit、发射为 `static
+  inline`，不新增导出 ABI；发射器仍给该 helper 加 `__attribute__((unused))`，
+  attribute 卫生项仍由本卡的其余 backlog 承担。未 push / merge。
