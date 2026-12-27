@@ -5,7 +5,7 @@
 | 模块 | selfhost/ct-ast 发射器（模板字面量路径，§4.82） |
 | 类型 | 性能优化（生成 C 质量环） |
 | 严重度 | **Low**（正确性无涉；收益可测量） |
-| 状态 | open |
+| 状态 | verified |
 | 窗口 | 源码线批间空隙随批清（最早 **02-04**，M2 之后、fmt 锁形 02-03 之后；不与迁移批次 01-13～27 并行——同占 selfhost 单写者） |
 | 来源 | 2026-12-19 探针实测（USER 提问「拼接效率」触发，[`/tmp/fmt-probe/`](file:///private/tmp/fmt-probe/fmt_probe.ct)） |
 
@@ -146,3 +146,30 @@ Checker（`checker-sh224`，D-60②）：**绿**——A1～A4 逐项满足，卡
   该 seed 在后续 `cce806360` 进入 HEAD（HEAD 上 check-seed 绿）；红提交
   `45464154c` 非实现提交的父提交（中间有 45aad65fb/770dc0f68）；发射器仍留
   `CT_SH224_DEBUG` 调试钩子（仅 stderr）。均不影响 A1～A4。
+
+## 最终复核（checker-sh224，2026-12-27）—— 通过，verified
+
+final HEAD `d7c27ea13`（code HEAD `1de36700d`；当前 HEAD 相对代码 HEAD 仅 6 个
+docs/issues 文件）独立复验：A1～A4 仍成立，无硬缺口。
+
+- 冻结 seed（128 .c + 130 .h）重建 ct-ast 零警告；`test/ast/sh224_format_parts.sh`
+  → `OK (ct_str_format over Str views; 3/8/32 segments build)`；当前 `.format()`
+  产物仍为 `const struct Str parts[]` + 一次 `ct_str_format`（语句/表达式两路径），
+  三类型统一 Str 视图（char* 现经 SH-225 A3 的 `ct_Str_from_char_str` 映射，
+  仍是零拷贝 Str 视图）；format 路径 `ct_str_alloc`/`ct_str_append*`/`realloc`/
+  `.cstr()`/逐调用点 helper 均 0；与 `faefc6934` 基线同探针字节一致。
+- A2：`check-emit-goldens.sh` 4/4、`check-goldens-ast.sh` 33/33、codegen
+  goldens（greeter/match_adt/functor）PASS。
+- A3：`check-seed` 两轮逐字节 OK；代码 HEAD `1de36700d` 的 in-repo check-all
+  记录为 `OK (19 hard gates green)`（gate 8 1916 passed，SH-223-sh165 最终复核/
+  check-ledger）；本轮定向门禁 `lang32_t` 23 checks、`lang35_print` 20 checks、
+  `p39_r5` OK、g1/libc/charstr/adt-signals OK；`ct_str_append`/
+  `ct_str_append_int` 仍保留。
+- A4：精确 8/16/32 段模板实测 `malloc=1 realloc=0`；`ct_str_format` 仍在手写
+  `lib/core/String.h.ct:658-682`，单 malloc、无 realloc、无类型分支。
+- 窗口/D-64：本卡窗口栏“最早 02-04”为原排期注记；实现已于 12-22 落地，
+  D-64（`docs/planning/task-dispatch-2026-12-13.md:61` ⑧）明确
+  SH-224/225/199/200 账面收口（翻 verified）随批清，故本次账面收口获授权。
+- 2026-12-25 复核所列非阻断事实（专用夹具未接 check-all、红证措辞、seed 时间线、
+  红提交非父提交、`CT_SH224_DEBUG` 调试钩子）本轮回读仍属实，均不影响 A1～A4；
+  D-61 不适用。本轮仅改本卡状态与本节，未改源码或其他卡。
