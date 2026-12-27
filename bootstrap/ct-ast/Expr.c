@@ -5806,6 +5806,7 @@ static int ct_grammar_Expr_grammar_ExprTemplateExpandOps_template_expand(void *s
     int segcap = 0;
     int namecap = 0;
     int pathcap = 0;
+    int flatcap = 0;
     char one[2];
     if ((!_self->slices.tmpl->__grammar_exprtemplateops_vptr->tmpl_is_carrier(_self->slices.tmpl, tn)))     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "internal: a template carrier lost its marker");
@@ -5821,7 +5822,7 @@ static int ct_grammar_Expr_grammar_ExprTemplateExpandOps_template_expand(void *s
     }
     blk = ct_grammar_ParseSupport_ps_new_node(_self->wire.sup, N_BLOCK);
     if (blk < 0)     {
-        free(flat);
+        ct_source_TextNs_release((&flat), (&flatcap));
         return (-1);
     }
     (*ct_ast_Arena_node(_self->wire.arena, blk)).line = line;
@@ -5830,12 +5831,12 @@ static int ct_grammar_Expr_grammar_ExprTemplateExpandOps_template_expand(void *s
         (*ct_ast_Arena_node(_self->wire.arena, blk)).aux = 1;
         (*ct_ast_Arena_node(_self->wire.arena, blk)).text = ct_source_InternNs_intern("struct String");
         if ((!(*ct_ast_Arena_node(_self->wire.arena, blk)).text))         {
-            free(flat);
+            ct_source_TextNs_release((&flat), (&flatcap));
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
         (*ct_ast_Arena_node(_self->wire.arena, blk)).text4 = ct_source_InternNs_intern("_ct_template_format");
         if ((!(*ct_ast_Arena_node(_self->wire.arena, blk)).text4))         {
-            free(flat);
+            ct_source_TextNs_release((&flat), (&flatcap));
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
         }
         (*ct_ast_Arena_node(_self->wire.arena, blk)).b = (-1);
@@ -5847,7 +5848,7 @@ static int ct_grammar_Expr_grammar_ExprTemplateExpandOps_template_expand(void *s
     name = 0;
     path = 0;
     if ((((ct_source_TextNs_init((&seg), (&segcap), 32) != 0) || (ct_source_TextNs_init((&name), (&namecap), 32) != 0)) || (ct_source_TextNs_init((&path), (&pathcap), 32) != 0)))     {
-        free(flat);
+        ct_source_TextNs_release((&flat), (&flatcap));
         ct_source_TextNs_release((&seg), (&segcap));
         ct_source_TextNs_release((&name), (&namecap));
         ct_source_TextNs_release((&path), (&pathcap));
@@ -6064,7 +6065,7 @@ static int ct_grammar_Expr_grammar_ExprTemplateExpandOps_template_expand(void *s
             err = 1;
         }
     }
-    free(flat);
+    ct_source_TextNs_release((&flat), (&flatcap));
     ct_source_TextNs_release((&seg), (&segcap));
     ct_source_TextNs_release((&name), (&namecap));
     ct_source_TextNs_release((&path), (&pathcap));

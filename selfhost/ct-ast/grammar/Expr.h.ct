@@ -6035,7 +6035,7 @@ impl ExprTemplateExpandOps for Expr {
         int lit, blk, tail, line, col, i, k, e, rootn, err, ri, fmt;
         const char *method;
         char *flat, *seg, *name, *path;
-        int segcap = 0, namecap = 0, pathcap = 0;
+        int segcap = 0, namecap = 0, pathcap = 0, flatcap = 0;
         char one[2];
 
         if (!self->slices.tmpl->tmpl_is_carrier(tn))
@@ -6048,7 +6048,7 @@ impl ExprTemplateExpandOps for Expr {
         flat = self->slices.tmpl->tmpl_flat_text(lit);
         if (!flat) return self->wire.sup->ps_fail( "internal: a template literal lost its spelling");
         blk = self->wire.sup->ps_new_node( N_BLOCK);
-        if (blk < 0) { free(flat); return -1; }
+        if (blk < 0) { source::TextNs::release(&flat, &flatcap); return -1; }
         (*self->wire.arena->node(blk)).line = line;
         (*self->wire.arena->node(blk)).num = col;
         if (fmt) {
@@ -6057,9 +6057,9 @@ impl ExprTemplateExpandOps for Expr {
                append-list layout and `b` is filled with the alloc call below. */
             (*self->wire.arena->node(blk)).aux = 1;
             (*self->wire.arena->node(blk)).text = source::InternNs::intern("struct String");
-            if (!(*self->wire.arena->node(blk)).text) { free(flat); return self->wire.sup->ps_fail( "out of memory"); }
+            if (!(*self->wire.arena->node(blk)).text) { source::TextNs::release(&flat, &flatcap); return self->wire.sup->ps_fail( "out of memory"); }
             (*self->wire.arena->node(blk)).text4 = source::InternNs::intern("_ct_template_format");
-            if (!(*self->wire.arena->node(blk)).text4) { free(flat); return self->wire.sup->ps_fail( "out of memory"); }
+            if (!(*self->wire.arena->node(blk)).text4) { source::TextNs::release(&flat, &flatcap); return self->wire.sup->ps_fail( "out of memory"); }
             (*self->wire.arena->node(blk)).b = -1;
             /* The sink uses the shim append kernels and the String unit; mark
                the mapping active (include prologue) and force the AST body
@@ -6074,7 +6074,7 @@ impl ExprTemplateExpandOps for Expr {
         if (source::TextNs::init(&seg, &segcap, 32) != 0
             || source::TextNs::init(&name, &namecap, 32) != 0
             || source::TextNs::init(&path, &pathcap, 32) != 0) {
-            free(flat);
+            source::TextNs::release(&flat, &flatcap);
             source::TextNs::release(&seg, &segcap);
             source::TextNs::release(&name, &namecap);
             source::TextNs::release(&path, &pathcap);
@@ -6272,7 +6272,7 @@ impl ExprTemplateExpandOps for Expr {
             if (self->slices.tmpl->tmpl_flush_newline(blk, &tail, source::PosNs::new(line, col)) != 0)
                 err = 1;
         }
-        free(flat);
+        source::TextNs::release(&flat, &flatcap);
         source::TextNs::release(&seg, &segcap);
         source::TextNs::release(&name, &namecap);
         source::TextNs::release(&path, &pathcap);
