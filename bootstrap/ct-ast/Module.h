@@ -797,44 +797,44 @@ struct build_ModuleSlices {
     struct build_ModuleFinish * finish;
 };
 struct build_ModulePaths {
-    void * m;
+    struct build_Module * m;
     char * cwd;
     char * core;
     char * builtin;
     const struct build_ModulePathOps_vtbl *__build_modulepathops_vptr;
 };
 struct build_ModuleScan {
-    void * m;
+    struct build_Module * m;
     int env_warned;
     int path_warned;
     const struct build_ModuleScanOps_vtbl *__build_modulescanops_vptr;
 };
 struct build_ModuleLayout {
-    void * m;
+    struct build_Module * m;
     const struct build_ModuleLayoutOps_vtbl *__build_modulelayoutops_vptr;
 };
 struct build_ModuleUnits {
-    void * m;
+    struct build_Module * m;
     const struct build_ModuleUnitsOps_vtbl *__build_moduleunitsops_vptr;
 };
 struct build_ModuleCc {
-    void * m;
+    struct build_Module * m;
     const struct build_ModuleCcOps_vtbl *__build_moduleccops_vptr;
 };
 struct build_ModuleOptions {
-    void * m;
+    struct build_Module * m;
     const struct build_ModuleOptionsOps_vtbl *__build_moduleoptionsops_vptr;
 };
 struct build_ModuleBuild {
-    void * m;
+    struct build_Module * m;
     const struct build_ModuleBuildOps_vtbl *__build_modulebuildops_vptr;
 };
 struct build_ModuleLoad {
-    void * m;
+    struct build_Module * m;
     const struct build_ModuleLoadOps_vtbl *__build_moduleloadops_vptr;
 };
 struct build_ModuleFinish {
-    void * m;
+    struct build_Module * m;
     const struct build_ModuleFinishOps_vtbl *__build_modulefinishops_vptr;
 };
 struct build_Module {
