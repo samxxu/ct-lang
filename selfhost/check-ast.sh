@@ -10375,6 +10375,19 @@ else
 fi
 
 echo
+echo "== SH-192: Pkg SHA-256 rotate is a private static inline helper =="
+# The old `Pkg.shim.h` CT_ROR macro evaluated its argument twice and shifted
+# by 32 at n == 0.  The helper now sits in PkgStore.type.ct (free_fn_check
+# refuses function definitions in shims); the probe checks the emitted C
+# helper's semantics and that the ten call sites use it.
+if bash test/ast/p192_ct_ror.sh "$work/ct-ast" >"$work/p192.out" 2>"$work/p192.err"; then
+    ok "SH-192: $(tail -n 1 "$work/p192.out")"
+else
+    bad "SH-192 Pkg rotate helper" \
+        "$(grep -m3 'FAIL' "$work/p192.err" | tr '\n' ' ')"
+fi
+
+echo
 echo "== summary: $pass passed, $fail failed, $skipped skipped =="
 # Gate 12 (ct-ast static goldens) reuses this binary; opt-in so a standalone
 # check-ast run keeps its old behaviour.
