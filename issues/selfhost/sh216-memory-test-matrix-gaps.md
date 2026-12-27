@@ -1,7 +1,7 @@
 ---
 id: SH-216
 title: "内存模型七要素测试矩阵余缺（M0 REQ-5 落表后的差格）"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-12-16
@@ -12,7 +12,7 @@ confirmed-by: REQ（M0 定标 REQ-5）
 | --- | --- |
 | 模块 | `test/memory` / 内存模型 |
 | 严重度 | P2 |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | 随 M1/M2 批间空隙清（本卡自带窗口；2026-12-16 battle `slot-pick-20261216` R2 登记） |
 | 锚点 | M0 双签（2026-12-15/16），`02c03e5d3` |
 
@@ -89,3 +89,15 @@ test/errors: OK
   （with reason）。补后 `sh test/ast/p118_fp_all.sh <ct>` →
   `OK p118/fp (0 B diagnostics; checked 1757 legal .ct, skipped 48, corpus 1805)`。
   教训：test-only 变更当时未跑完整 `check-all`，51348c886 的 CI ubuntu-clang-smoke 即因此红。
+
+## 复核（checker-sh216 / REV，2026-12-27）—— 通过，verified
+
+复核对象：main HEAD `352a4e39b`（代码 HEAD `1b2db3cd4`；其后的 `a38eeb719`、`352a4e39b` 仅 `*.md` 文档变更）。
+
+- **矩阵计数**：卡面验收脚本实跑 → 值 2/3、`own` 4/2、`Str` 3/2、裸指针 2/2、`borrow` 3/2；`Rc` 0/0、`Arc`/`Weak` 0/0（按 §13 豁免）。除豁免项外每要素正 ≥2、负 ≥2。README 索引的 14 个 `test/ast/*/prog.ct` 正例、6 个 `test/ast/errors/*.ct` 负例、5 个 `test/errors/*.ct` 负例全部实存。
+- **负例驱动**：`sh test/errors/run.sh <seed-ct>` → `41 active, 26 retired (of 67 pairs)` + `OK`；`sh test/errors/selftest.sh` → OK。5 个新负例均在 active（不在 `retired.tsv`），逐个直接编译 rc=1 且诊断含各自 pinned 文本。
+- **P118 skip**：`test/ast/p118_skip.tsv:55` 有 `test/errors/ptr_assign_int.ct` 行并写明原因；`sh test/ast/p118_fp_all.sh <ct>` → `OK p118/fp (0 B diagnostics; checked 1758 legal .ct, skipped 48, corpus 1806)`。
+- **CI**：`gh run view 52042930985`（代码 HEAD `1b2db3cd4`，含 `acfe159c4`）conclusion `success`，`macos-clang` / `ubuntu-gcc` / `ubuntu-clang-smoke` 三 job success；日志 `check-all: OK (19 hard gates green)`、`test/errors: 41 active, 26 retired (of 67 pairs)`。
+- **补正**：复核前卡面状态仍写 open（DEV 收口时未置 verified）；本次仅改本卡状态并追加本节，未改源码/其他卡。
+
+**结论**：矩阵缺口（值/`Str`/裸指针/`borrow`）已补齐、负例由既有驱动判定为 active、P118 与 `check-all` 均绿，SH-216 置 **verified**。

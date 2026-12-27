@@ -5,7 +5,7 @@
 | 模块 | audit / selfhost |
 | 定性 | 设计分歧（D-070 §5 与 S1b 字段清单冲突） |
 | 严重度 | P2 |
-| 状态 | open |
+| 状态 | **verified** |
 | 锚点 | `3392693a6`，2026-12-18 |
 | 来源 | S1b 交付 `nodes` 后的最后一项 |
 
@@ -108,3 +108,26 @@ Checker（`checker-sh223`，D-60②）：**绿**——D-46 三验收门逐项满
 - 计数漂移（非阻断）：卡面交付示例 F-35 46/8→0/0、F-18 2872→2867、
   F-36 279→287、F-38 units 14→13、F-02 3130→3127，均为后续 SH-195 等代码
   变化；门禁只断言 count 与 facts 相等。
+
+## 最终复核（`checker-sh223`，2026-12-27）—— 通过，verified
+
+复核对象 main HEAD `352a4e39b`（较上次 `63c1285c2` 共 95 个提交，代码面含 SH-195 D2/D4 等）。
+按 D-46 三验收门独立重跑：
+
+- (a) `python3 tools/audit_feature_rules.py --check` →
+  `audit-feature-rules: OK (57 F-IDs, 13 inferred facts, 44 manual)`；13 = 8 syntax + 5 semantic；
+  F-ID 集合仍与 register / coverage 相等，capability map 无错配。
+- (b) 13 条 inferred 的 anchor 与 `feature-audit-coverage.tsv` 首个夹具锚点 13/13 一致，
+  锚点源内均有对应信号；`test/audit/ct_audit_all.sh` 的 `feature anchors` 断言通过。
+- (c) 从冻结 seed 重建 `ct-ast`（128 个 `.c`，cc rc=0）后，wrapper 输出 schema v1、
+  `coverage.missing == []`、features 57 项、manual 44 项 `inferred:false` 且 count/units=0；
+  13 条 inferred 独立按 facts 重算全部相等（F-35=0/0、F-38=23/13、
+  F-18=2867/112、F-36=284/17）。
+- 门禁：libc-ratchet / charstr-ratchet / dogfood / g0 / g1 / g6 / g8 / docs 均 OK。
+- 非 D-46 门的事实现象：共享夹具 `test/audit/ct_audit_all.sh` 当前为 10 passed / 1 failed，
+  失败断言在 `test/audit/ct_audit_all.sh:142-145`（`call` 8239≠8326、`subscript` 8105≠9207），
+  系 SH-195 D2/D4 后全树节点计数漂移所致，与 features 无关；该脚本未接 `check-all`/CI；
+  features 断言（`test/audit/ct_audit_all.sh:169-188`）单独重跑全部通过。
+  建议由审计夹具维护 / SH-195 后续重钉。
+
+**结论**：D-46 三验收门 (a)(b)(c) 仍全部满足，SH-223 置 **verified**。

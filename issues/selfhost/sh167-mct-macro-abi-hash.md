@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | build / ABI |
 | 严重度 | **High** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | 01-21～22（master-schedule §5.2） |
 | 来源 | [边界审计](../../docs/reviews/2026-12-11-antigravity-boundary-audit-evaluation.md) B-4 |
@@ -103,3 +103,19 @@ Checker（`checker-sh167`，D-60②）对 `ec77a99e6..afcb2ff86` 的复核：**�
 - 证据（worktree 同 HEAD `1d51921eb`）：`.temp/wt-sh167/.temp/checkall.out`、
   `.temp/wt-sh167/.temp/sh167-red.out`、`test/ast/sh167_abi_hash_sig.sh`、
   `selfhost/check-ast.sh` gate 8 接线、`bootstrap/MANIFEST.sha256`。
+
+## 最终复核（checker-sh167-2 / REV，2026-12-27）—— 通过，verified
+
+final HEAD `352a4e39b` 独立复验：A1～A4 与补充三项仍成立，无硬缺口。
+
+- seed 重建 ct-ast（manifest 258 文件）零警告；`sh167_abi_hash_sig.sh`
+  **6 passed, 0 failed**；`#define float double` / `double float` /
+  `int long` / `switch 1` / `_Atomic(T) T` 均 rc=1 且诊断含
+  `redefines a C keyword`，合法 `#define CT_X 1` 通过；`.m.ct` 同类宏被
+  既有 strict 规则拒绝。
+- 同名不同签名：`calc(int,int)`/`calc(const char*)` = `0x5cb0fb9c` /
+  `0x7f1c5fd1`；`pair(int,int)`/`pair(int,long)` = `0x5af2d9c3` /
+  `0xd105b67a`；p39 r6 consumer 与 p65 合法映射正例 OK。
+- 夹具仍在 gate 8（`selfhost/check-ast.sh:10342-10350`）；`check-seed`
+  两轮逐字节 OK；charstr/libc/dogfood/type-cap/p88/g1 全绿；
+  `bootstrap/MANIFEST.sha256` 与 seed 一致。D-61 不适用。

@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | lib/core shim 边界 / 发射器 strict-C-boundary 校验 |
 | 严重度 | **P2**（不影响发布产物；夹具长期红掩盖真实回归） |
-| 状态 | open |
+| 状态 | verified |
 | 窗口 | 源码线批间空隙随批清 |
 | 来源 | 2026-12-22 做 SH-224 时对照基线发现 |
 
@@ -128,3 +128,19 @@ sh226_stdout_handles: 2 passed, 0 failed
   harness 的 temp-allow 包装下没有走 strict（正例 ok）；夹具已 `export CT_C_BOUNDARY=strict`
   钉死（属夹具环境问题，非实现问题）。
 - 重跑：`check-all: OK (16 hard gates green)`；gate 8 `ok SH-226 standard-stream handles under the strict C boundary`。
+
+## 最终复核（Checker，2026-12-27）
+
+复核对象：main `352a4e39b`（SH-226 修复 `c5ddfec2d`，红证 `f056a847a`）。
+
+- A1：满足。从冻结 seed 构建 ct 后，最小复现 `ct build` rc=0，运行输出 `x 1`。
+- A2：满足（实质）。strict 默认下 `lang32_r2.sh` → `OK (20 checks)`、`lang32_t.sh` → `OK (23 checks)`；
+  基线编译器（`f056a847a`）同两夹具红（`F1 paren_t` / strict 拒 `ct_str_stdout`）。
+  `lang35_print` 仍因脚本 `export CT_C_BOUNDARY=allow` 基线即绿，不属本卡证明路径；未改既有夹具/断言。
+- A3：满足。`sh226_stdout_handles.sh` → 2 passed/0 failed；`ct_fake_stream()` 仍被拒；
+  `#include` / `#ct-raw` / `extern` / 裸原型 strict 探针均 rc=1。
+- 门禁：`check-seed` 两轮逐字节 OK；g0/g1/g6/g8、check-docs、p88（9 passed）、lang73 census 均绿。
+- CI：main `1b2db3cd4` 的 ci run `52042930985` 三平台 success（含 `c5ddfec2d`），日志有
+  `ok SH-226 standard-stream handles under the strict C boundary` 与 `check-all: OK (19 hard gates green)`；
+  其后 `a38eeb719` / `352a4e39b` 仅 `.md` 变更，按 paths-ignore 不触发 CI。
+- 无硬缺口；状态置 `verified`。

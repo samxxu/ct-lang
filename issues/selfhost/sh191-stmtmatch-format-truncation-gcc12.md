@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | grammar / StmtMatch |
 | 严重度 | **待复核**（GCC 12 环境未本地可得；clang 无警告） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 触发 | CI 增加 GCC 12 job 或受控 Linux 容器复核：确认警告存在 → 修复（并入快赢包节奏）；确认不存在 → 记录环境差异并关闭 |
 | 窗口 | **02-07～02-08**（随 [SH-189](sh189-c99-conformance-emit.md) 同窗；D-24 2026-12-16 USER 批准定序） |
 | 锚点 | `v1.7.11` worktree，2026-12-13 |
@@ -72,5 +72,16 @@
   REQ/REV）。残余：`sh191_gcc12_warnings.sh` 未接线且 skip 退出 0 / 不查编译错误 /
   用 glob 非 manifest / 未含等级 2；`check-seed` 的 GCC 包装屏蔽
   `-Wformat-truncation` 与 `-Wimplicit-fallthrough`，其 warning-free 不能单独证明
-  严格零告警；CI `ubuntu-gcc` 未 pin 12。以上作为后续，不阻断关闭。
+ 严格零告警；CI `ubuntu-gcc` 未 pin 12。以上作为后续，不阻断关闭。
 
+## 最终复核（checker-sh191，2026-12-27）
+
+HEAD `352a4e39b` 复跑（GCC 12.5.0 容器）：夹具 `test/ast/sh191_gcc12_warnings.sh` OK；
+全量 128 `.c` 在 `-std=c99 -D_DEFAULT_SOURCE -O2 -Wall -Wextra` 下 0 告警，
+`+ -Wformat-truncation=2` 亦 0 且编译/链接成功。当前 `StmtMatch.c` 无
+`char lit[64]`/`snprintf`（`lit` 为 `const char *`，`cview[MAX_TEXT]` 仍存），
+目标编译 0 告警；`check-seed.sh` :40 `-D_DEFAULT_SOURCE` 与 :47-54 GCC 包装未变。
+前次三项（卡面路径 0 告警、全量 seed 0 告警、无需工具链 pin）仍成立、无阻断，
+按 REQ/REV 关闭置 verified；归因仍为 CI-25 `fe9a38717`。
+残余不变：夹具未接线（skip 退出 0/不查编译错误/glob 非 manifest/无等级 2）、
+check-seed GCC 包装屏蔽相关告警、CI `ubuntu-gcc` 未 pin 12；留作后续，不阻断关闭。
