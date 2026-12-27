@@ -615,6 +615,17 @@ impl PkgStoreNsRec {
     {
         return &g_ct_PkgStoreNsRec;
     }
+
+    /* The one cleanup site for pkgo_copy_tree_rec's per-entry path pair: the
+       two sha_join results are released together while preserving the loop's
+       result code. One helper keeps the s/t free pair out of every break path
+       without adding a goto (source-audit H5). */
+    pub static int pkgo_copy_tree_done(char *s, char *t, int rc)
+    {
+        free(s);
+        free(t);
+        return rc;
+    }
 }
 
 impl PkgStoreNs {
@@ -652,25 +663,22 @@ impl ct_PkgStoreNsRecOps for PkgStoreNsRec {
                with a 512-byte stack row. */
             s = PkgShaNs::sha_join(src, e->d_name);
             t = PkgShaNs::sha_join(dst, e->d_name);
-            if (!s || !t) { free(s); free(t); rc = -1; break; }
+            if (!s || !t) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
             /* F12 / SEC-10: `stat` follows a link, which is how a package
                shipped `.ssh/id_rsa` into the store. `lstat` sees the link
                itself, and a package tree is refused rather than followed. */
-            if (lstat(s, &st) != 0) { free(s); free(t); rc = -1; break; }
+            if (lstat(s, &st) != 0) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
             if (S_ISLNK(st.st_mode)) {
                 fprintf(stderr, "ctc: package file '%s' is a symbolic link; package trees may not carry links\n", s);
-                free(s);
-                free(t);
-                rc = -1;
+                rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1);
                 break;
             }
             if (S_ISDIR(st.st_mode)) {
-                if (PkgStoreNs::pkgo_copy_tree(self_, s, t) != 0) { free(s); free(t); rc = -1; break; }
+                if (PkgStoreNs::pkgo_copy_tree(self_, s, t) != 0) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
             } else if (S_ISREG(st.st_mode)) {
-                if (PkgStoreNs::pkgo_copy_file(self_, s, t) != 0) { free(s); free(t); rc = -1; break; }
+                if (PkgStoreNs::pkgo_copy_file(self_, s, t) != 0) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
             }
-            free(s);
-            free(t);
+            rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, rc);
         }
         closedir(d);
         return rc;

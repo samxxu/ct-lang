@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49119 emitted_after=199951 io_cap=4096
+     emitted_before=49119 emitted_after=199948 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1752,3 +1752,8 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   20 处 `free(text);` 收敛为 `AmalgamWriterScanNs::item_done(text, rc)`（新 static 方法一处
   free + `return rc`；成功/继续路径以 `rc = item_done(text, rc)` 保留原值，既有 `goto done` /
   `continue` 不变），发射 C **199944 → 199951**（+7）。用户语料/seed 两轮不变，切片清单 76。
+
+- **SH-209 DG-11 重复 free 阶梯切片（`PkgStoreNsRec.pkgo_copy_tree_rec` s/t 单一 cleanup helper）后的 live 校准**：
+  6 条释放路径的 12 处 `free(s); free(t);` 收敛为 `PkgStoreNsRec::pkgo_copy_tree_done(s, t, rc)`
+  （新 static 方法一处 `free(s)` + `free(t)` + `return rc`；既有 loop/break/closedir 不变），
+  发射 C **199951 → 199948**（−3）。用户语料/seed 两轮不变，切片清单 76。
