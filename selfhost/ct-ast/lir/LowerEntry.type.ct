@@ -19,6 +19,7 @@
 #include <stdio.h>
 
 import ast::Arena;
+import ast::CallTemps;
 import program::Unit;
 import symbols::Symbols;
 import tir::TBuilder;
@@ -134,6 +135,13 @@ impl LwEntryNs1 {
 {
     struct LwHostNs1 *lw1 = LwHostNs1::get();
     lw1->ct_lir_set_switch(mode);
+}
+}
+
+impl LwEntryNs2 {
+    pub static void ct_lower_entry_set_calltemps(struct CallTemps *ct)
+{
+    lir::ct_lir_set_calltemps(ct);
 }
 }
 

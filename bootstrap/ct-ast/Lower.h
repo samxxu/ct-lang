@@ -26,7 +26,6 @@
 #include "LowerTypes.h"
 #include "LModuleTypes.h"
 #include "LirExpect.h"
-#include "Parser.h"
 
 #include "ct_runtime.h"
 
@@ -589,10 +588,7 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct lir_LwHostNs1 {
-    int cfg_mode;
-    int cfg_forced;
-    int cfg_defaulted;
-    int cfg_global_no_bodies;
+    struct lir_LowerConfig * config;
 };
 struct lir_LwHostNs2 {
     struct lir_LwHostNs1 * owner;
@@ -600,6 +596,7 @@ struct lir_LwHostNs2 {
 struct lir_LwSessionFactory {
     char _ct_pad;
 };
+void ct_lir_ct_lir_set_calltemps(struct ast_CallTemps *);
 struct lir_LwHostNs1 * ct_lir_LwHostNs1_get(void);
 struct lir_LwHostNs2 * ct_lir_LwHostNs2_get(void);
 struct lir_LowerSession * ct_lir_LwSessionFactory_lw_session_new(void);

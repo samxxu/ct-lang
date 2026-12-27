@@ -28,6 +28,7 @@ import emit::Emitter;
 import emit::LirPrint;
 import tir::TBuilder;
 import lir::Lower;
+import lir::LowerEntry;
 import semantics::Memory;
 import lex::Lexer;
 import lex::TokenStream;
@@ -1590,6 +1591,10 @@ void ct_driver_bind(void *arena, void *lex, void *sym, void *mem, void *m, void 
     g_driver.m = (struct Module *)m;
     g_driver.p = (struct Parser *)p;
     g_driver.version = version;
+    /* DG-10: the call-rewrite rows travel through the lower entry, not a
+       lir -> grammar import. The parser's table is process-wide and stable,
+       so install its address once at bind time. */
+    lir::LwEntryNs2::ct_lower_entry_set_calltemps(grammar::ct_parser_calltemps());
 }
 
 pub int ct_driver_run(int argc, char **argv);

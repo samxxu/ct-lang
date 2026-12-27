@@ -15,6 +15,7 @@
 #include "LirPrint.h"
 #include "TBuilder.h"
 #include "Lower.h"
+#include "LowerEntry.h"
 #include "Memory.h"
 #include "Lexer.h"
 #include "TokenStream.h"

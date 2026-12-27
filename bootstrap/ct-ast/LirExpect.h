@@ -16,7 +16,6 @@
 #include "TModuleTypes.h"
 #include "LModule.h"
 #include "LModuleTypes.h"
-#include "Parser.h"
 
 #include "ct_runtime.h"
 
@@ -594,7 +593,7 @@ struct lir_LverNs2 * ct_lir_LverNs2_get(void);
 void ct_lir_LverNs1_ct_lir_verify_set_quiet(struct lir_LverNs1 *, int quiet);
 void ct_lir_LverNs1_lfail(struct lir_LverNs1 *, struct lir_LModule * l, int file, struct source_Pos srcpos, const char * code, const char * msg);
 int ct_lir_LverNs1_lver_active(struct lir_LverNs1 *, struct lir_Lcleanup * c, struct source_Pos srcpos, int all);
-int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *);
+int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *, struct ast_CallTemps * ct);
 int ct_lir_LverNs1_lver_cmp(struct lir_LverNs1 *, struct lir_LModule * l, struct lir_LirExpect * exp, int nexp, int * ids, int nids, int file, struct source_Pos srcpos);
 int ct_lir_LverNs1_lver_declared(struct lir_LverNs1 *, struct lir_LModule * l, struct lir_Lfunc * f, const char * name);
 const char * ct_lir_LverNs1_lver_drop_object(struct lir_LverNs1 *, struct lir_LModule * l, struct lir_Lstmt * s);
@@ -612,6 +611,6 @@ int ct_lir_LverNs2_lver_v7_set(struct lir_LverNs2 *, struct lir_LModule * l, int
 int ct_lir_LverNs2_lver_v8_set(struct lir_LverNs2 *, struct lir_LModule * l, struct lir_Lfunc * f, int * ids, int nids, int file, struct source_Pos srcpos);
 void ct_lir_LverNs2_lver_block(struct lir_LverNs2 *, struct lir_LModule * l, struct lir_Lfunc * f, int bid);
 int ct_lir_LverNs2_lver_v9(struct lir_LverNs2 *, struct lir_LModule * l);
-int ct_lir_LverNs2_ct_lir_verify(struct lir_LverNs2 *, struct lir_LModule * l);
+int ct_lir_LverNs2_ct_lir_verify(struct lir_LverNs2 *, struct lir_LModule * l, struct ast_CallTemps * ct);
 
 #endif

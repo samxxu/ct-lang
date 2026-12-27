@@ -8,7 +8,6 @@
 #include "TModuleTypes.h"
 #include "LModule.h"
 #include "LModuleTypes.h"
-#include "Parser.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/lir/LirExpect.type.ct"
@@ -636,7 +635,7 @@ struct lir_LverNs2 * ct_lir_LverNs2_get(void);
 void ct_lir_LverNs1_ct_lir_verify_set_quiet(struct lir_LverNs1 *, int quiet);
 void ct_lir_LverNs1_lfail(struct lir_LverNs1 *, struct lir_LModule * l, int file, struct source_Pos srcpos, const char * code, const char * msg);
 int ct_lir_LverNs1_lver_active(struct lir_LverNs1 *, struct lir_Lcleanup * c, struct source_Pos srcpos, int all);
-int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *);
+int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *, struct ast_CallTemps * ct);
 int ct_lir_LverNs1_lver_cmp(struct lir_LverNs1 *, struct lir_LModule * l, struct lir_LirExpect * exp, int nexp, int * ids, int nids, int file, struct source_Pos srcpos);
 int ct_lir_LverNs1_lver_declared(struct lir_LverNs1 *, struct lir_LModule * l, struct lir_Lfunc * f, const char * name);
 const char * ct_lir_LverNs1_lver_drop_object(struct lir_LverNs1 *, struct lir_LModule * l, struct lir_Lstmt * s);
@@ -654,27 +653,27 @@ int ct_lir_LverNs2_lver_v7_set(struct lir_LverNs2 *, struct lir_LModule * l, int
 int ct_lir_LverNs2_lver_v8_set(struct lir_LverNs2 *, struct lir_LModule * l, struct lir_Lfunc * f, int * ids, int nids, int file, struct source_Pos srcpos);
 void ct_lir_LverNs2_lver_block(struct lir_LverNs2 *, struct lir_LModule * l, struct lir_Lfunc * f, int bid);
 int ct_lir_LverNs2_lver_v9(struct lir_LverNs2 *, struct lir_LModule * l);
-int ct_lir_LverNs2_ct_lir_verify(struct lir_LverNs2 *, struct lir_LModule * l);
+int ct_lir_LverNs2_ct_lir_verify(struct lir_LverNs2 *, struct lir_LModule * l, struct ast_CallTemps * ct);
 static struct lir_LverNs1 lir_g_lver1_state;
 static struct lir_LverNs2 lir_g_lver2_view;
-/* selfhost/ct-ast/lir/LirExpect.type.ct:50 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:49 */
 struct lir_LverNs1 * ct_lir_LverNs1_get(void) {
     return (&lir_g_lver1_state);
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:57 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:56 */
 struct lir_LverNs2 * ct_lir_LverNs2_get(void) {
     lir_g_lver2_view.owner = ct_lir_LverNs1_get();
     return (&lir_g_lver2_view);
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:141 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:140 */
 void ct_lir_LverNs1_ct_lir_verify_set_quiet(struct lir_LverNs1 *self, int quiet) {
     struct lir_LverNs1 *_self = self;
     _self->quiet = (quiet ? 1 : 0);
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:148 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:147 */
 void ct_lir_LverNs1_lfail(struct lir_LverNs1 *self, struct lir_LModule * l, int file, struct source_Pos srcpos, const char * code, const char * msg) {
     struct lir_LverNs1 *_self = self;
     struct tir_TModule * m;
@@ -691,7 +690,7 @@ void ct_lir_LverNs1_lfail(struct lir_LverNs1 *self, struct lir_LModule * l, int 
     _self->errors++;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:164 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:163 */
 int ct_lir_LverNs1_lver_active(struct lir_LverNs1 *self, struct lir_Lcleanup * c, struct source_Pos srcpos, int all) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -707,8 +706,8 @@ int ct_lir_LverNs1_lver_active(struct lir_LverNs1 *self, struct lir_Lcleanup * c
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:179 */
-int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *self) {
+/* selfhost/ct-ast/lir/LirExpect.type.ct:178 */
+int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *self, struct ast_CallTemps * ct) {
     struct lir_LverNs1 *_self = self;
     struct ast_Arena * ar = ct_ast_Arena_get();
     int i;
@@ -716,16 +715,18 @@ int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *self) {
     if ((!ar))     {
         return 0;
     }
+    if ((!ct))     {
+        return 0;
+    }
     {
         const char * fault = getenv("CT_ARGTEMP_FAULT");
-        if (((fault && fault[0]) && (ct_ast_CallTemps_nargtemp(ct_grammar_ct_parser_calltemps()) > 0)))         {
+        if (((fault && fault[0]) && (ct_ast_CallTemps_nargtemp(ct) > 0)))         {
             ct_lir_LverNs1_lfail(_self, 0, 0, ct_source_PosNs_new(0, 0), "E-IR-105", "an argument temporary has no type or result spelling");
             return 0;
         }
     }
-    for (i = 0; i < ct_ast_CallTemps_nargtemp(ct_grammar_ct_parser_calltemps()); i++)     {
-        struct ast_CallTemps * _ct_tmp662 = ct_grammar_ct_parser_calltemps();
-        struct ast_ArgTemp * a = ct_ast_CallTemps_argtemp_at(_ct_tmp662, i);
+    for (i = 0; i < ct_ast_CallTemps_nargtemp(ct); i++)     {
+        struct ast_ArgTemp * a = ct_ast_CallTemps_argtemp_at(ct, i);
         const char * nm;
         if ((((a->call <= 0) || (a->call >= ct_ast_Arena_nnode(ar))) || (((*ct_ast_Arena_node(ar, a->call)).kind != N_CALL) && ((*ct_ast_Arena_node(ar, a->call)).kind != N_MCALL))))         {
             ct_lir_LverNs1_lfail(_self, 0, 0, ct_source_PosNs_new(0, 0), "E-IR-105", "an argument temporary does not name a call node");
@@ -745,7 +746,7 @@ int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *self) {
             continue;
         }
         for (j = 0; j < i; j++)         {
-            if (((((ct_ast_CallTemps_argtemp_at(ct_grammar_ct_parser_calltemps(), j)->temp > 0) && (ct_ast_CallTemps_argtemp_at(ct_grammar_ct_parser_calltemps(), j)->temp < ct_ast_Arena_nnode(ar))) && (*ct_ast_Arena_node(ar, ct_ast_CallTemps_argtemp_at(ct_grammar_ct_parser_calltemps(), j)->temp)).text2) && (strcmp((*ct_ast_Arena_node(ar, ct_ast_CallTemps_argtemp_at(ct_grammar_ct_parser_calltemps(), j)->temp)).text2, nm) == 0)))             {
+            if (((((ct_ast_CallTemps_argtemp_at(ct, j)->temp > 0) && (ct_ast_CallTemps_argtemp_at(ct, j)->temp < ct_ast_Arena_nnode(ar))) && (*ct_ast_Arena_node(ar, ct_ast_CallTemps_argtemp_at(ct, j)->temp)).text2) && (strcmp((*ct_ast_Arena_node(ar, ct_ast_CallTemps_argtemp_at(ct, j)->temp)).text2, nm) == 0)))             {
                 ct_lir_LverNs1_lfail(_self, 0, 0, ct_source_PosNs_new(0, 0), "E-IR-105", "two argument temporaries share one name");
                 break;
             }
@@ -1441,7 +1442,7 @@ int ct_lir_LverNs2_lver_v9(struct lir_LverNs2 *self, struct lir_LModule * l) {
 }
 
 /* selfhost/ct-ast/lir/LirExpect.type.ct:821 */
-int ct_lir_LverNs2_ct_lir_verify(struct lir_LverNs2 *self, struct lir_LModule * l) {
+int ct_lir_LverNs2_ct_lir_verify(struct lir_LverNs2 *self, struct lir_LModule * l, struct ast_CallTemps * ct) {
     struct lir_LverNs2 *_self = self;
     const char * fault;
     int i;
@@ -1455,7 +1456,7 @@ int ct_lir_LverNs2_ct_lir_verify(struct lir_LverNs2 *self, struct lir_LModule * 
         ct_lir_LverNs1_lver_fault(_self->owner, l, fault);
     }
     ct_lir_LverNs2_lver_v5(_self, l);
-    ct_lir_LverNs1_lver_argtemp(_self->owner);
+    ct_lir_LverNs1_lver_argtemp(_self->owner, ct);
     ct_lir_LverNs2_lver_v9(_self, l);
     ct_lir_LverNs2_lver_v10(_self, l);
     for (i = 0; i < l->nfuncs; i++)     {

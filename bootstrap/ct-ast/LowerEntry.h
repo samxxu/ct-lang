@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 #include "Arena.h"
+#include "CallTemps.h"
 #include "Unit.h"
 #include "Symbols.h"
 #include "TBuilder.h"
@@ -597,6 +598,7 @@ void ct_lir_LwEntryNs1_ct_lower_entry_plan_set_builtin_headers(int * bunit, cons
 void ct_lir_LwEntryNs1_ct_lower_entry_plan_set_live(int * live, int n);
 void ct_lir_LwEntryNs1_ct_lower_entry_report_printed(void);
 void ct_lir_LwEntryNs1_ct_lower_entry_set_switch(int mode);
+void ct_lir_LwEntryNs2_ct_lower_entry_set_calltemps(struct ast_CallTemps * ct);
 int ct_lir_LwEntryNs1_ct_lower_entry_tgraph_builtin_live(void * units, int nunits, int * bunit, int nbuiltin, void * arena, void * sym, int * live);
 int ct_lir_LwEntryNs2_ct_lower_entry_tir_shadow_on(void);
 int ct_lir_LwEntryNs2_ct_lower_entry_tir_shadow_unit(void * up, int mod_unit, void * symp);

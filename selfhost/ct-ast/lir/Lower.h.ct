@@ -78,7 +78,6 @@ import lir::LModuleTypes::Lscope as Lscope;
 import lir::LModuleTypes::Lcleanup as Lcleanup;
 import lir::LModuleTypes::Ltype as Ltype;
 import lir::LirExpect;
-import grammar::Parser;
 
 
 /* TIR kinds / values (mirrors of TModule.h.ct and TBuilder.h.ct). */
@@ -299,13 +298,19 @@ struct LowerConfig {
     int forced;
     int defaulted;      /* build mode chose LIR without a flag */
     int global_no_bodies; /* the run set a mode the lowerer does not model */
+    /* DG-10: the parser's call-rewrite rows (`out` conversions and owning
+       argument temporaries). The entry installs this pointer; the lowerer
+       never imports grammar to reach it. */
+    struct CallTemps *calltemps;
 }
 
+/* One process-wide config, reached through the host below. The host keeps a
+   pointer (a complete type is not visible in the generated header); the
+   pointer is bound once by get(). */
+static struct LowerConfig g_lir_config;
+
 pub struct LwHostNs1 {
-    int cfg_mode;
-    int cfg_forced;
-    int cfg_defaulted;
-    int cfg_global_no_bodies;
+    struct LowerConfig *config;
 }
 
 static struct LwHostNs1 g_lwhost1_state;
@@ -319,6 +324,7 @@ static struct LwHostNs2 g_lwhost2_view;
 impl LwHostNs1 {
     pub static struct LwHostNs1 *get()
     {
+        if (!g_lwhost1_state.config) g_lwhost1_state.config = &g_lir_config;
         return &g_lwhost1_state;
     }
 }
@@ -331,6 +337,12 @@ impl LwHostNs2 {
     }
 }
 
+
+/* ct-free: entry -- lir installs the parser CallTemps table through the entry (DG-10) */
+pub void ct_lir_set_calltemps(struct CallTemps *ct)
+{
+    g_lir_config.calltemps = ct;
+}
 
 /* REF-3c O7.3: the vptr prototype. A heap session cannot have its
 trait vtable pointers initialised by a static initialiser, so `lw_session_new`
@@ -396,11 +408,11 @@ impl LwHostNs1 {
 {
     const char *e;
 
-    if (self->cfg_forced) return;
+    if (self->config->forced) return;
     e = getenv("CT_LIR");
     if (e && e[0]) return;
-    self->cfg_mode = 1;
-    self->cfg_defaulted = 1;
+    self->config->mode = 1;
+    self->config->defaulted = 1;
     LModule::get()->enabled = 1;
 }
 }
@@ -416,11 +428,11 @@ impl LwHostNs1 {
 {
     const char *e;
 
-    if (self->cfg_forced) return;
+    if (self->config->forced) return;
     e = getenv("CT_LIR");
     if (e && e[0]) return;
-    self->cfg_mode = 1;
-    self->cfg_defaulted = 1;
+    self->config->mode = 1;
+    self->config->defaulted = 1;
     LModule::get()->enabled = 1;
 }
 }
@@ -431,14 +443,14 @@ impl LwHostNs1 {
    every body on the AST path. */
     pub void ct_lir_disable_bodies(void)
 {
-    self->cfg_global_no_bodies = 1;
+    self->config->global_no_bodies = 1;
 }
 }
 
 impl LwHostNs1 {
     pub int ct_lir_forced(void)
 {
-    return self->cfg_forced;
+    return self->config->forced;
 }
 }
 
@@ -456,7 +468,7 @@ impl LwHostNs1 {
 impl LwHostNs1 {
     pub int ct_lir_mode(void)
 {
-    return self->cfg_mode;
+    return self->config->mode;
 }
 }
 
@@ -465,7 +477,7 @@ impl LwHostNs1 {
    env keeps the verifier fatal (test/ir's negatives). */
     pub int ct_lir_quiet_fallback(void)
 {
-    return self->cfg_defaulted && !self->cfg_forced
+    return self->config->defaulted && !self->config->forced
            && !getenv("CT_LIR_STRICT");
 }
 }
@@ -499,8 +511,8 @@ impl LwHostNs1 {
 {
     if (mode < 0) mode = 0;
     if (mode > 2) mode = 2;
-    self->cfg_mode = mode;
-    self->cfg_forced = 1;
+    self->config->mode = mode;
+    self->config->forced = 1;
     LModule::get()->enabled = mode != 0;
 }
 }
@@ -579,8 +591,9 @@ impl LwHostNs1 {
 {
     struct LModule *l = LModule::get();
 
-    if (!self->cfg_forced && !self->cfg_defaulted) self->cfg_mode = self->lw_env_switch();
-    l->enabled = self->cfg_mode != 0;
+    if (!self->config->forced && !self->config->defaulted)
+        self->config->mode = self->lw_env_switch();
+    l->enabled = self->config->mode != 0;
     return l->enabled;
 }
 }
@@ -589,7 +602,7 @@ impl LwHostNs2 {
     pub int ct_lir_emit_on(void)
 {
     if (!self->owner->ct_lir_on()) return 0;
-    return self->owner->cfg_mode != 2;
+    return self->owner->config->mode != 2;
 }
 }
 
@@ -923,7 +936,7 @@ impl LwHostNs2 {
     w->flags.drop_seen = 0;
     w->cursor.unit = 0;
     w->flags.aborted = 0;
-    w->flags.no_bodies = self->owner->cfg_global_no_bodies;
+    w->flags.no_bodies = self->owner->config->global_no_bodies;
     w->cursor.func = 0;
     if (w->loops.loops.len() > 0) w->loops.loops.release();
     w->loops.nloops = 0;
@@ -952,8 +965,11 @@ impl LwHostNs2 {
         self->owner->ct_lir_set_switch(0);
         return 0;
     }
-    if (grammar::ct_parser_calltemps()->noutconv() > 0
-        || grammar::ct_parser_calltemps()->nargtemp() > 0) w->flags.no_bodies = 1;
+    {
+        struct CallTemps *ct = self->owner->config->calltemps;
+        if (ct && (ct->noutconv() > 0 || ct->nargtemp() > 0))
+            w->flags.no_bodies = 1;
+    }
     if (w->lw_tables_have_long_text( &mark)) {
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: a >%d-byte name keeps this unit on AST\n",
@@ -981,7 +997,7 @@ impl LwHostNs2 {
         struct LverNs1 *lver1 = LverNs1::get();
         struct LverNs2 *lver2 = LverNs2::get();
         lver1->ct_lir_verify_set_quiet(quiet);
-        vrc = lver2->ct_lir_verify(l);
+        vrc = lver2->ct_lir_verify(l, self->owner->config->calltemps);
         lver1->ct_lir_verify_set_quiet(0);
         if (vrc != 0) return quiet ? 2 : 1;
     }
@@ -1024,7 +1040,7 @@ impl LwHostNs2 {
     w->flags.hard = 0;
     w->flags.drop_seen = 0;
     w->flags.aborted = 0;
-    w->flags.no_bodies = self->owner->cfg_global_no_bodies;
+    w->flags.no_bodies = self->owner->config->global_no_bodies;
     w->cursor.func = 0;
     if (w->loops.loops.len() > 0) w->loops.loops.release();
     w->loops.nloops = 0;
@@ -1061,7 +1077,7 @@ impl LwHostNs2 {
     if (w->lw_lower_slice( unit, start) != 0) return 1;
     {
         struct LverNs2 *lver2 = LverNs2::get();
-        if (lver2->ct_lir_verify(l) != 0) return 1;
+        if (lver2->ct_lir_verify(l, self->owner->config->calltemps) != 0) return 1;
     }
     LmodBase::lmod_report(l, "build-unit");
     if (w->loops.loops.len() > 0) w->loops.loops.release();

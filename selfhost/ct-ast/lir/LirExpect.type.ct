@@ -29,7 +29,6 @@ import lir::LModuleTypes::Lcleanup as Lcleanup;
 import lir::LModuleTypes::Lscope as Lscope;
 import lir::LModuleTypes::Lexpr as Lexpr;
 import lir::LModuleTypes::LModule as LModule;
-import grammar::Parser;
 
 namespace lir;
 
@@ -176,24 +175,25 @@ impl LverNs1 {
    carry both a type and a result spelling. They stay an AST-side statement
    expression (the LANG-26 `out` precedent), so this is the half of V5 the LIR
    temp table cannot see; a violated row is the same `E-IR-105` finding. */
-    pub int lver_argtemp(void)
+    pub int lver_argtemp(struct CallTemps *ct)
 {
     struct Arena *ar = ast::Arena::get();
     int i, j;
 
     if (!ar) return 0;
+    if (!ct) return 0;
     /* Fault seam (test/ir and the LANG-41 fixture): a red V5 row on demand,
        so the check itself is proven to be able to fail (G5). */
     {
         const char *fault = getenv("CT_ARGTEMP_FAULT");
-        if (fault && fault[0] && grammar::ct_parser_calltemps()->nargtemp() > 0) {
+        if (fault && fault[0] && ct->nargtemp() > 0) {
             self->lfail(0, 0, source::PosNs::new(0, 0), "E-IR-105",
                   "an argument temporary has no type or result spelling");
             return 0;
         }
     }
-    for (i = 0; i < grammar::ct_parser_calltemps()->nargtemp(); i++) {
-        struct ArgTemp *a = grammar::ct_parser_calltemps()->argtemp_at( i);
+    for (i = 0; i < ct->nargtemp(); i++) {
+        struct ArgTemp *a = ct->argtemp_at( i);
         const char *nm;
         if (a->call <= 0 || a->call >= ar->nnode()
             || ((*ar->node(a->call)).kind != N_CALL
@@ -221,9 +221,9 @@ impl LverNs1 {
             continue;
         }
         for (j = 0; j < i; j++)
-            if (grammar::ct_parser_calltemps()->argtemp_at( j)->temp > 0 && grammar::ct_parser_calltemps()->argtemp_at( j)->temp < ar->nnode()
-                && (*ar->node(grammar::ct_parser_calltemps()->argtemp_at( j)->temp)).text2
-                && strcmp((*ar->node(grammar::ct_parser_calltemps()->argtemp_at( j)->temp)).text2, nm) == 0) {
+            if (ct->argtemp_at( j)->temp > 0 && ct->argtemp_at( j)->temp < ar->nnode()
+                && (*ar->node(ct->argtemp_at( j)->temp)).text2
+                && strcmp((*ar->node(ct->argtemp_at( j)->temp)).text2, nm) == 0) {
                 self->lfail(0, 0, source::PosNs::new(0, 0), "E-IR-105",
                       "two argument temporaries share one name");
                 break;
@@ -818,7 +818,7 @@ impl LverNs2 {
 
 impl LverNs2 {
 /* CP2, called after lowering and before the caller opens the output file. */
-    pub int ct_lir_verify(struct LModule *l)
+    pub int ct_lir_verify(struct LModule *l, struct CallTemps *ct)
 {
     const char *fault;
     int i, j;
@@ -828,7 +828,7 @@ impl LverNs2 {
     fault = getenv("CT_LIR_FAULT");
     if (fault && fault[0]) self->owner->lver_fault(l, fault);
     self->lver_v5(l);
-    self->owner->lver_argtemp();
+    self->owner->lver_argtemp(ct);
     self->lver_v9(l);
     self->lver_v10(l);
     for (i = 0; i < l->nfuncs; i++) {
