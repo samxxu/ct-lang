@@ -858,7 +858,7 @@ static __attribute__((unused)) struct lex_Lexer lex_g_lexer = { .__lex_lexops_vp
 static const struct lex_LexOps_vtbl ct_lex_Lexer_lex_LexOps_vtable __attribute__((unused)) = { 0 };
 
 /* selfhost/ct-ast/lex/Lexer.type.ct:171 */
-static __attribute__((unused)) __attribute__((unused)) long ct_lex_LexerNs_num_accumulate(long v, int base, int d, int * ovf) {
+static __attribute__((unused)) long ct_lex_LexerNs_num_accumulate(long v, int base, int d, int * ovf) {
     if (v > ((LONG_MAX - d) / base))     {
         (*ovf) = 1;
         return LONG_MAX;

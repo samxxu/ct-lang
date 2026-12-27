@@ -5290,7 +5290,7 @@ int ct_build_Module_import_file_exists_cs(const char * path) {
 }
 
 /* selfhost/ct-ast/build/Module.h.ct:520 */
-static __attribute__((unused)) __attribute__((unused)) int ct_mod_visible_alias_reaches(void * env, int from, int to) {
+static __attribute__((unused)) int ct_mod_visible_alias_reaches(void * env, int from, int to) {
     return ct_build_UnitGraph_unitgraph_reaches((struct build_UnitGraph *)(env), from, to);
 }
 /* selfhost/ct-ast/build/Module.h.ct:1333 */

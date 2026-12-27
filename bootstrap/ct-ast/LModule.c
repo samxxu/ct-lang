@@ -1082,7 +1082,7 @@ int ct_lir_LmodBase_lir_reserve(void * * slot, int * cap, int need, int row) {
 }
 
 /* selfhost/ct-ast/lir/LModule.type.ct:502 */
-static __attribute__((unused)) __attribute__((unused)) int ct_lir_LmodBase_lir_type_kind(const char * s) {
+static __attribute__((unused)) int ct_lir_LmodBase_lir_type_kind(const char * s) {
     size_t n;
     if ((((!s) || (!s[0])) || (strcmp(s, "void") == 0)))     {
         return LTY_VOID;
@@ -1110,7 +1110,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_lir_LmodBase_lir_t
 }
 
 /* selfhost/ct-ast/lir/LModule.type.ct:516 */
-static __attribute__((unused)) __attribute__((unused)) int ct_lir_LmodBase_lir_add_int(int * * arr, int * n, int * cap, int val) {
+static __attribute__((unused)) int ct_lir_LmodBase_lir_add_int(int * * arr, int * n, int * cap, int val) {
     if (ct_lir_LmodBase_lir_reserve((void * *)(arr), cap, ((*n) + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
@@ -1120,7 +1120,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_lir_LmodBase_lir_a
 }
 
 /* selfhost/ct-ast/lir/LModule.type.ct:523 */
-static __attribute__((unused)) __attribute__((unused)) const char * ct_lir_LmodBase_lir_tmp_prefix(int kind) {
+static __attribute__((unused)) const char * ct_lir_LmodBase_lir_tmp_prefix(int kind) {
     int _ct_match238 __attribute__((unused)) = (kind);
     if (1 && (_ct_match238 == 2))     {
         return "_ct_recv";

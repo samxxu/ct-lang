@@ -2457,8 +2457,19 @@ impl AmalgamTrimOps for AmalgamTrim {
                                && strncmp(src + start, "static ", 7) == 0
                                && strchr(src + start, '{') != 0) {
                         const char *attr = "static __attribute__((unused)) ";
-                        if (out->put(attr, (int)strlen(attr)) != 0) { rc = -1; goto done; }
-                        if (out->put(src + start + 7, self->items[i].len - 7) != 0) { rc = -1; goto done; }
+                        int alen = (int)strlen(attr);
+
+                        /* SH-192: the emitter already writes static definitions
+                           with this prefix; prepending it again doubled
+                           `__attribute__((unused))`. Keep such an item verbatim
+                           and only add the prefix when it is really missing. */
+                        if (self->items[i].len >= alen
+                            && strncmp(src + start, attr, alen) == 0) {
+                            if (out->put(src + start, self->items[i].len) != 0) { rc = -1; goto done; }
+                        } else {
+                            if (out->put(attr, alen) != 0) { rc = -1; goto done; }
+                            if (out->put(src + start + 7, self->items[i].len - 7) != 0) { rc = -1; goto done; }
+                        }
                     } else {
                         if (out->put(src + start, self->items[i].len) != 0) { rc = -1; goto done; }
                     }
