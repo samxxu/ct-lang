@@ -1801,8 +1801,10 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
 - 判决：**C′ 条件通过**——D4 分为 **D4a 源码形态**（`switch=0`、19 个 D4 夹具、
   行为/seed/p88 证据）与 **D4b 载荷 ADT/match 语义**（`synthetic_match_cast=63`、
   非合成构造 12（75−63）、`payload_adt_enums=0`、`payload_match_arms=0`）。
-  C′ 的正式 ADR **D-109** 已由 REQ+EDITOR 签收（2026-12-27）；D4a 仍以当前代码
-  HEAD CI 绿为条件，SH-195 当前窗暂保持 open。
+  C′ 的正式 ADR **D-109** 已由 REQ+EDITOR 签收（2026-12-27）。当前代码 HEAD
+  `1b2db3cd4` 的 CI run **52042930985** 三平台（macos-clang / ubuntu-gcc /
+  ubuntu-clang-smoke）均 success，D4a 的条件已满足并按 D-109 收口；D4b 由 LANG-80 跟踪。
+  SH-195 当前窗 D2/D3/D4a 收口（整卡 status 由 REV 复核）。
 - D4b 单一 carrier：**[LANG-80](../lang/lang-80-d4b-payload-adt-match.md)**
   （实施 owner = D-104 M2–M5 / LANG-79 owner；度量 owner = SH-230/tools；
   验收 = REQ+EDITOR；02-03 复核点）。D4b 不进入 SH-195 当前窗的必须完成集合，
@@ -1811,8 +1813,8 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   臂；`payload_match_arms=0`）。SH-230 pin 保持 `63/32/2156/0/0`，不重钉。
 - D3 独立前置已补齐：`test/gates/sh195_d3_named_output.sh` 已入 gate 8，三份 codegen
   golden 逐字节相同（`sh195_d3_named_output: OK`）；D3 的 `snprintf=0` + 命名逐字节
-  两项具备证据。SH-195 关闭仍待：当前代码 HEAD 完整 CI 绿（D-109 已签，D4b carrier LANG-80
-  已登记，D3 夹具已补）。
+  两项具备证据。收口证据：D-109 REQ+EDITOR 已签；当前代码 HEAD CI `52042930985` 三平台 success；
+  D4b carrier LANG-80 已登记；D3 夹具已补。
 - 证据：`battle/sh195-d4-caliber/{claim,counter,verify,verdict}.md`；
   当前 HEAD CI 以 GitHub 最终 run 的 headSha/conclusion 为准。
 
