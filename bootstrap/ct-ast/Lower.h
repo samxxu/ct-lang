@@ -588,7 +588,11 @@ struct cli_Command;
 struct cli_Driver;
 struct MainNs;
 struct lir_LwHostNs1 {
-    struct lir_LowerConfig * config;
+    int cfg_mode;
+    int cfg_forced;
+    int cfg_defaulted;
+    int cfg_global_no_bodies;
+    struct ast_CallTemps * calltemps;
 };
 struct lir_LwHostNs2 {
     struct lir_LwHostNs1 * owner;

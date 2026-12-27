@@ -307,10 +307,12 @@ struct LowerConfig {
 /* One process-wide config, reached through the host below. The host keeps a
    pointer (a complete type is not visible in the generated header); the
    pointer is bound once by get(). */
-static struct LowerConfig g_lir_config;
-
 pub struct LwHostNs1 {
-    struct LowerConfig *config;
+    int cfg_mode;
+    int cfg_forced;
+    int cfg_defaulted;
+    int cfg_global_no_bodies;
+    struct CallTemps *calltemps;
 }
 
 static struct LwHostNs1 g_lwhost1_state;
@@ -324,7 +326,6 @@ static struct LwHostNs2 g_lwhost2_view;
 impl LwHostNs1 {
     pub static struct LwHostNs1 *get()
     {
-        if (!g_lwhost1_state.config) g_lwhost1_state.config = &g_lir_config;
         return &g_lwhost1_state;
     }
 }
@@ -341,7 +342,7 @@ impl LwHostNs2 {
 /* ct-free: entry -- lir installs the parser CallTemps table through the entry (DG-10) */
 pub void ct_lir_set_calltemps(struct CallTemps *ct)
 {
-    g_lir_config.calltemps = ct;
+    g_lwhost1_state.calltemps = ct;
 }
 
 /* REF-3c O7.3: the vptr prototype. A heap session cannot have its
@@ -408,11 +409,11 @@ impl LwHostNs1 {
 {
     const char *e;
 
-    if (self->config->forced) return;
+    if (self->cfg_forced) return;
     e = getenv("CT_LIR");
     if (e && e[0]) return;
-    self->config->mode = 1;
-    self->config->defaulted = 1;
+    self->cfg_mode = 1;
+    self->cfg_defaulted = 1;
     LModule::get()->enabled = 1;
 }
 }
@@ -428,11 +429,11 @@ impl LwHostNs1 {
 {
     const char *e;
 
-    if (self->config->forced) return;
+    if (self->cfg_forced) return;
     e = getenv("CT_LIR");
     if (e && e[0]) return;
-    self->config->mode = 1;
-    self->config->defaulted = 1;
+    self->cfg_mode = 1;
+    self->cfg_defaulted = 1;
     LModule::get()->enabled = 1;
 }
 }
@@ -443,14 +444,14 @@ impl LwHostNs1 {
    every body on the AST path. */
     pub void ct_lir_disable_bodies(void)
 {
-    self->config->global_no_bodies = 1;
+    self->cfg_global_no_bodies = 1;
 }
 }
 
 impl LwHostNs1 {
     pub int ct_lir_forced(void)
 {
-    return self->config->forced;
+    return self->cfg_forced;
 }
 }
 
@@ -468,7 +469,7 @@ impl LwHostNs1 {
 impl LwHostNs1 {
     pub int ct_lir_mode(void)
 {
-    return self->config->mode;
+    return self->cfg_mode;
 }
 }
 
@@ -477,7 +478,7 @@ impl LwHostNs1 {
    env keeps the verifier fatal (test/ir's negatives). */
     pub int ct_lir_quiet_fallback(void)
 {
-    return self->config->defaulted && !self->config->forced
+    return self->cfg_defaulted && !self->cfg_forced
            && !getenv("CT_LIR_STRICT");
 }
 }
@@ -511,8 +512,8 @@ impl LwHostNs1 {
 {
     if (mode < 0) mode = 0;
     if (mode > 2) mode = 2;
-    self->config->mode = mode;
-    self->config->forced = 1;
+    self->cfg_mode = mode;
+    self->cfg_forced = 1;
     LModule::get()->enabled = mode != 0;
 }
 }
@@ -591,9 +592,9 @@ impl LwHostNs1 {
 {
     struct LModule *l = LModule::get();
 
-    if (!self->config->forced && !self->config->defaulted)
-        self->config->mode = self->lw_env_switch();
-    l->enabled = self->config->mode != 0;
+    if (!self->cfg_forced && !self->cfg_defaulted)
+        self->cfg_mode = self->lw_env_switch();
+    l->enabled = self->cfg_mode != 0;
     return l->enabled;
 }
 }
@@ -602,7 +603,7 @@ impl LwHostNs2 {
     pub int ct_lir_emit_on(void)
 {
     if (!self->owner->ct_lir_on()) return 0;
-    return self->owner->config->mode != 2;
+    return self->owner->cfg_mode != 2;
 }
 }
 
@@ -936,7 +937,7 @@ impl LwHostNs2 {
     w->flags.drop_seen = 0;
     w->cursor.unit = 0;
     w->flags.aborted = 0;
-    w->flags.no_bodies = self->owner->config->global_no_bodies;
+    w->flags.no_bodies = self->owner->cfg_global_no_bodies;
     w->cursor.func = 0;
     if (w->loops.loops.len() > 0) w->loops.loops.release();
     w->loops.nloops = 0;
@@ -966,7 +967,7 @@ impl LwHostNs2 {
         return 0;
     }
     {
-        struct CallTemps *ct = self->owner->config->calltemps;
+        struct CallTemps *ct = self->owner->calltemps;
         if (ct && (ct->noutconv() > 0 || ct->nargtemp() > 0))
             w->flags.no_bodies = 1;
     }
@@ -997,7 +998,7 @@ impl LwHostNs2 {
         struct LverNs1 *lver1 = LverNs1::get();
         struct LverNs2 *lver2 = LverNs2::get();
         lver1->ct_lir_verify_set_quiet(quiet);
-        vrc = lver2->ct_lir_verify(l, self->owner->config->calltemps);
+        vrc = lver2->ct_lir_verify(l, self->owner->calltemps);
         lver1->ct_lir_verify_set_quiet(0);
         if (vrc != 0) return quiet ? 2 : 1;
     }
@@ -1040,7 +1041,7 @@ impl LwHostNs2 {
     w->flags.hard = 0;
     w->flags.drop_seen = 0;
     w->flags.aborted = 0;
-    w->flags.no_bodies = self->owner->config->global_no_bodies;
+    w->flags.no_bodies = self->owner->cfg_global_no_bodies;
     w->cursor.func = 0;
     if (w->loops.loops.len() > 0) w->loops.loops.release();
     w->loops.nloops = 0;
@@ -1077,7 +1078,7 @@ impl LwHostNs2 {
     if (w->lw_lower_slice( unit, start) != 0) return 1;
     {
         struct LverNs2 *lver2 = LverNs2::get();
-        if (lver2->ct_lir_verify(l, self->owner->config->calltemps) != 0) return 1;
+        if (lver2->ct_lir_verify(l, self->owner->calltemps) != 0) return 1;
     }
     LmodBase::lmod_report(l, "build-unit");
     if (w->loops.loops.len() > 0) w->loops.loops.release();
