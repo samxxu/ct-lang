@@ -136,4 +136,9 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
   cap + raw 回退是现缓解；重开条件见 battle `verdict.md` §6（新 accepted 决策、平台/门禁变化、
   生成路径出现 n≥1024、窗口/范围变化或用户明确指令）。
 - 证据与完整交付清单：[`battle/sh192-vla-policy/verdict.md`](../../battle/sh192-vla-policy/verdict.md)。
+## pass-3 三项当前状态（2026-12-27 复核）
+
+- ① `Parser.c` 6 处未查 `n += snprintf(...)`：**已由 SH-195 D3 消除**（`d88a7c500`，余下追加式格式化 snprintf 归零）；当前 `Parser.h.ct`/`Parser.c` 已无该形态，不再列为未完成项。
+- ② VLA：battle `sh192-vla-policy` 判 B，**需新 ADR**，见上；不实施。
+- ③ trimmer 重复 `__attribute__((unused))`：**已修**（`4e8361f12`，255 处消除，`p192_no_dup_attr` 接入 gate 8）。
 
