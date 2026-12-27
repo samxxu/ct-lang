@@ -2307,6 +2307,14 @@ else
     bad "SH-209 DG-10 lir deps" "$(sed -n '1,14p' "$work/p209deps.out")"
 fi
 
+# SH-209 DG-11: the nine Module helper hosts keep a typed
+# `struct Module *m` back-pointer, with no cast at the bind or at each read.
+if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then
+    ok "SH-209 DG-11 Module helper back-pointers (struct Module *, no casts)"
+else
+    bad "SH-209 DG-11 Module helper back-pointers" "$(sed -n '1,14p' "$work/p209backptr.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
