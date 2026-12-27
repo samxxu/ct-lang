@@ -499,6 +499,15 @@ impl StmtMatchNs {
         return rc;
     }
 
+    /* The one cleanup site for ppa_struct_pattern's `seen` field bitmap: a
+       successful pattern passes its node id, an error passes the diagnostic or
+       error code. Mirrors pm_cover_done; no cleanup `goto` (source-audit H5). */
+    pub static int pm_seen_done(int *seen, int rc)
+    {
+        free(seen);
+        return rc;
+    }
+
     pub static const char *match_expr_type_key_text(const char *in)
     {
         const char *k;
@@ -729,7 +738,9 @@ impl StmtMatchNs {
                 if (MatchGroupNs::pat_sig_add(msgbuf)) return -1;
                 seen = (int *)calloc((size_t)(sd->nfields > 0 ? sd->nfields : 1),
                                      sizeof(*seen));
-                if (!seen) return host->e->wire.sup->ps_fail( "out of memory");
+                if (!seen)
+                    return StmtMatchNs::pm_seen_done(seen,
+                        host->e->wire.sup->ps_fail( "out of memory"));
                 first = -1;
                 last = -1;
                 seen_n = 0;
@@ -746,12 +757,14 @@ impl StmtMatchNs {
                     }
                     if (host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is("}")) break;
                     if (host->e->wire.stream.peek() != T_ID) {
-                        free(seen);
-                        return host->e->wire.sup->ps_fail( "expected a struct pattern field");
+                        return StmtMatchNs::pm_seen_done(seen,
+                            host->e->wire.sup->ps_fail( "expected a struct pattern field"));
                     }
                     fname = source::InternNs::intern_len(host->e->wire.stream.text_ptr(),
                                                          host->e->wire.stream.text_len());
-                    if (!fname) { free(seen); return host->e->wire.sup->ps_fail( "out of memory"); }
+                    if (!fname)
+                        return StmtMatchNs::pm_seen_done(seen,
+                            host->e->wire.sup->ps_fail( "out of memory"));
                     fi = -1;
                     {
                         int q;
@@ -762,18 +775,18 @@ impl StmtMatchNs {
                         msgbuf = source::ct_scratch_fmt(
                                  "unknown field '%s' in a struct pattern for '%s'",
                                  fname, sd->name);
-                        free(seen);
-                        return diag::DiagBanner::sem_error(
-                            source::PosNs::new(host->e->wire.stream.line(), host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1), msgbuf,
-                            PsUtilNs::path());
+                        return StmtMatchNs::pm_seen_done(seen,
+                            diag::DiagBanner::sem_error(
+                                source::PosNs::new(host->e->wire.stream.line(), host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1), msgbuf,
+                                PsUtilNs::path()));
                     }
                     if (seen[fi]) {
                         msgbuf = source::ct_scratch_fmt(
                                  "duplicate field '%s' in a struct pattern", fname);
-                        free(seen);
-                        return diag::DiagBanner::sem_error(
-                            source::PosNs::new(host->e->wire.stream.line(), host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1), msgbuf,
-                            PsUtilNs::path());
+                        return StmtMatchNs::pm_seen_done(seen,
+                            diag::DiagBanner::sem_error(
+                                source::PosNs::new(host->e->wire.stream.line(), host->e->wire.stream.tokstart() - host->e->wire.stream.lstart() + 1), msgbuf,
+                                PsUtilNs::path()));
                     }
                     seen[fi] = 1;
                     seen_n++;
@@ -793,28 +806,26 @@ impl StmtMatchNs {
                         child = host->e->slices.match->pat_desc(PAT_BINDER, fname, sd->field_at(fi)->type, 0);
                         if (child >= 0 && MatchGroupNs::pat_group_bind_add(fname, sd->field_at(fi)->type,
                                                        source::InternNs::intern(fp)) == -2) {
-                            free(seen);
                             msgbuf = source::ct_scratch_fmt(
                                      "duplicate binding '%s' in a match arm", fname);
-                            return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf,
-                                                            PsUtilNs::path());
+                            return StmtMatchNs::pm_seen_done(seen,
+                                diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf,
+                                                                PsUtilNs::path()));
                         }
                         if (child >= 0) (*host->e->wire.arena->node(child)).b = 1;
                         if (MatchGroupNs::pat_sig_add("*")) {
-                            free(seen);
-                            return -1;
+                            return StmtMatchNs::pm_seen_done(seen, -1);
                         }
                     }
-                    if (child < 0) { free(seen); return -1; }
+                    if (child < 0) return StmtMatchNs::pm_seen_done(seen, -1);
                     wrap = host->e->slices.match->pat_desc(PAT_FIELD, fname, sd->field_at(fi)->type, fi);
-                    if (wrap < 0) { free(seen); return -1; }
+                    if (wrap < 0) return StmtMatchNs::pm_seen_done(seen, -1);
                     (*host->e->wire.arena->node(wrap)).a = child;
                     (*host->e->wire.arena->node(wrap)).b = (*host->e->wire.arena->node(child)).b;
                     if (!(*host->e->wire.arena->node(child)).b) any_refutable = 1;
                     msgbuf = source::ct_scratch_fmt( "%d:", fi);
                     if (MatchGroupNs::pat_sig_add(msgbuf)) {
-                        free(seen);
-                        return -1;
+                        return StmtMatchNs::pm_seen_done(seen, -1);
                     }
                     if (first < 0) first = wrap;
                     else (*host->e->wire.arena->node(last)).next = wrap;
@@ -822,7 +833,8 @@ impl StmtMatchNs {
                     if (host->e->wire.sup->ps_accept( ",")) continue;
                     break;
                 }
-                if (host->e->wire.sup->ps_expect( "}") != 0) { free(seen); return -1; }
+                if (host->e->wire.sup->ps_expect( "}") != 0)
+                    return StmtMatchNs::pm_seen_done(seen, -1);
                 if (!rest && seen_n != sd->nfields) {
                     int q;
                     for (q = 0; q < sd->nfields; q++)
@@ -830,17 +842,18 @@ impl StmtMatchNs {
                     msgbuf = source::ct_scratch_fmt(
                              "struct pattern for '%s' is missing field '%s' (name it or write '..')",
                              sd->name, sd->field_at(q)->name);
-                    free(seen);
-                    return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, PsUtilNs::path());
+                    return StmtMatchNs::pm_seen_done(seen,
+                        diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, PsUtilNs::path()));
                 }
-                free(seen);            /* A struct pattern is irrefutable when every field is constrained
+                /* A struct pattern is irrefutable when every field is constrained
                    by an irrefutable subpattern; `..` leaves the rest unconstrained
                    and is therefore still irrefutable. */
                 (*host->e->wire.arena->node(id)).b = any_refutable ? 0 : 1;
                 (*host->e->wire.arena->node(id)).a = first;
-                if (MatchGroupNs::pat_sig_add("}")) return -1;
+                if (MatchGroupNs::pat_sig_add("}"))
+                    return StmtMatchNs::pm_seen_done(seen, -1);
                 if (path[0] == 0) MatchGroupNs::pat_root_set(PAT_STRUCT, -1);
-                return id;
+                return StmtMatchNs::pm_seen_done(seen, id);
     }
 }
 
