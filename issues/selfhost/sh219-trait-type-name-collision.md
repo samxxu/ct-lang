@@ -1,7 +1,7 @@
 ---
 id: SH-219
 title: "命名锚定与同基名互斥冲突：4 个名字既是 trait 又是类型"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-12-17
@@ -14,7 +14,7 @@ confirmed-by: DEV（按语言规范 §1 命名锚定核算全仓）
 | --- | --- |
 | 模块 | selfhost / 语言规范 §1 + loader |
 | 严重度 | **P2**（LANG-73 迁移的命名步会撞上，且是规范两条规则之间的冲突） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | LANG-73 段 0～3 |
 | 锚点 | `d77d5c807`（规范命名锚定） |
 | 来源 | DEV 按规范核算全仓 |
@@ -143,3 +143,24 @@ seed / loader，不建 `.trait.ct`。依据与边界见 [D-105](../../docs/decis
 - 窗口冲突（SH-209 01-19～23 / D-37 设计 01-27～02-06 / D-41 先晋升后折叠 / 旧文
   04-27～05-08）由 ARCH 对齐；折叠终态不变，B 不依赖窗口。
 - SH-218、SH-220 仍是独立后续；B 不关闭它们。
+
+## 最终复核（REV/裁判，2026-12-27）—— 通过，verified
+
+复核 HEAD `1de36700d`（D-105 签收后），按 D-105 验收项独立复跑：
+
+- 限额例外：规范 §1 条文在（`docs/language-spec.md:234-241`），D-105 accepted；白名单恰为
+  `EmitInvariant` / `ExprBinding` / `ExprTraitInst` / `ExprTry` 4 对
+  （`tools/gates/trait_name_check.py:48`）；4 个 trait 各 1 impl、均内联 `.type.ct`、
+  无同名 `.trait.ct`；门禁实测交集仅这 4 对。
+- 门禁/自测：`python3 tools/gates/trait_name_check.py --selftest` → 8/8 夹具 OK
+  （D-105 落地记 6 夹具，D-107 补 new/stale Ops 两例）；`bash tools/check.sh trait-names`
+  实跑 `trait-name: OK (… 4 whitelisted D-105 pair(s); Ops traits = 160, baseline = 160)`；
+  `bash test/gates/sh219_trait_names_wiring.sh` → OK（13j `selfhost/check-all.sh:207`
+  接线、非 `|| true`、删接线负例）。
+- 归档：`battle/sh219-trait-names/closed.md` 在；`bash tools/battle.sh check sh219-trait-names`
+  → PASS（0 errors，6 条 claim 裸文件名锚点 warning）；无未结轮次、无 TODO 占位。
+- 未完成项核验：本卡验收范围内无遗留；D-37 折叠与窗口对齐是 D-105 的失效触发/后续
+  （SH-209/D-107），不属本卡硬缺口；SH-218/SH-220 仍独立、未因本卡关闭。
+
+结论：D-105 限额例外、门禁/白名单/selftest、battle 归档均满足，无硬缺口；置
+`status: verified`。

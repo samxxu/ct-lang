@@ -1,7 +1,7 @@
 ---
 id: SH-218
 title: "LANG-73 拆分 turns circular: trait 签名引用宿主类型导致双向 import"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-12-17
@@ -14,7 +14,7 @@ confirmed-by: DEV（按正确形态真拆 PkgStore 时实测）
 | --- | --- |
 | 模块 | selfhost / LANG-73 迁移 |
 | 严重度 | **P2**（结构性阻塞：15 个拆分件都可能遇到） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | LANG-73 段 1～3 的拆分步 |
 | 锚点 | `438127c7c`（方案）· 实测见 `docs/planning/lang73-symbols-split.md` §2.7.1 |
 | 来源 | DEV 真拆 `pkg/PkgStore.h.ct` |
@@ -227,3 +227,30 @@ battle 归档 `battle/sh218-trait-split/`（claim/counter/verify/verdict/closed�
 - 不关闭/不修改：SH-219（D-105 限时例外）、SH-220（`Ops` 改名）、SH-209/D-37 折叠、
   `FieldRowOps` 改名（归 SH-220）。
 - 触发与失效条件见 [D-106](../../docs/decisions/D-106.md) 与 battle verdict §4.3/§6。
+
+## 最终复核（REV，2026-12-27）—— 通过，verified
+
+复核对象：main HEAD `1de36700d`（D-106 随 `4f165b931` 落盘）；本次仅改本卡
+`status` 并追加本节，未改源码/其他卡。
+
+- **D-106**：`docs/decisions/D-106.md` 为 `accepted`，裁定 B（battle
+  `sh218-trait-split`），含已落事实、门禁保留、N7/P6、未来触发/owner 与失效条件；
+  battle 已归档（`battle/sh218-trait-split/closed.md` 链接本 ADR）。
+- **验收改写**：卡 §验收（第 74～93 行）已为「已落事实 + D-39 + 门禁 + 未来触发 +
+  专用夹具」；旧「15 个拆分件」前提另撤回注记（第 58 行起）。旧字面未完成已如实
+  记录，未宣称已满足。`PkgStore` 两 trait 保持内联、不拆。
+- **N7/P6**：`test/gates/lang73_file_types.sh:111-172` 已有 N7（`.trait.ct` 签名
+  引用宿主类型 → 具名 `circular import`）与 P6（Field 式类型外提后构建成功）；
+  `selfhost/check-ast.sh:10294` 调用该门禁，`selfhost/check-all.sh:134` / CI 运行。
+- **独立复现**（HEAD `1de36700d`；`sh selfhost/seed-ct.sh build /tmp/ct-sh218-rev`
+  构建后）：
+  - `bash selfhost/check-seed.sh` → `check-seed: OK (128 .c + 130 .h, two rebuild
+    rounds byte-identical, hand-edit negative red)`；
+  - `bash test/gates/lang73_file_types.sh /tmp/ct-sh218-rev` → `lang73_file_types:
+    OK`，其中 `ok N6 ...`、`ok N7 trait signature -> host type cycle is the named
+    circular-import error`、`ok P6 Field-style type extraction breaks the trait-host
+    cycle`；
+  - `git ls-files '*.trait.ct'` = 3（生产 `FieldRow.trait.ct` + 测试夹具
+    `Named`/`ReadsBase`）；`impl FieldRowOps for` = 2。
+- **结论**：D-106 判定、验收改写、N7/P6 夹具/接线、ADR 与 battle 归档均已落盘，
+  无未完成硬项；SH-218 置 **verified**。
