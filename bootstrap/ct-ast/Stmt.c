@@ -3635,7 +3635,7 @@ static const char * ct_grammar_Stmt_grammar_StmtDeclNodeOps_stmt_type_class_prob
     }
     p = save;
     if (ct_source_TextNs_cat((&acc), (&cap), qn) != 0)     {
-        free(acc);
+        ct_source_TextNs_release((&acc), (&cap));
         return "";
     }
     for (; ; )     {
@@ -3660,13 +3660,13 @@ static const char * ct_grammar_Stmt_grammar_StmtDeclNodeOps_stmt_type_class_prob
         }
         seg = ct_source_InternNs_intern_len(s, (int)((p - s)));
         if ((((!seg) || (ct_source_TextNs_cat((&acc), (&cap), "_") != 0)) || (ct_source_TextNs_cat((&acc), (&cap), seg) != 0)))         {
-            free(acc);
+            ct_source_TextNs_release((&acc), (&cap));
             return "";
         }
     }
     {
         const char * cn = ct_source_InternNs_intern(acc);
-        free(acc);
+        ct_source_TextNs_release((&acc), (&cap));
         if ((!cn))         {
             return "";
         }

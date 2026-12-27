@@ -3630,7 +3630,7 @@ impl StmtDeclNodeOps for Stmt {
             return "";
         }
         p = save;
-        if (source::TextNs::cat(&acc, &cap, qn) != 0) { free(acc); return ""; }
+        if (source::TextNs::cat(&acc, &cap, qn) != 0) { source::TextNs::release(&acc, &cap); return ""; }
         for (;;) {
             const char *s;
             const char *seg;
@@ -3645,13 +3645,13 @@ impl StmtDeclNodeOps for Stmt {
             seg = source::InternNs::intern_len(s, (int)(p - s));
             if (!seg || source::TextNs::cat(&acc, &cap, "_") != 0
                 || source::TextNs::cat(&acc, &cap, seg) != 0) {
-                free(acc);
+                source::TextNs::release(&acc, &cap);
                 return "";
             }
         }
         {
             const char *cn = source::InternNs::intern(acc);
-            free(acc);
+            source::TextNs::release(&acc, &cap);
             if (!cn) return "";
             ti = at->find_trait(cn);
             if (ti < 0 && strncmp(cn, "core_", 5) == 0) {
