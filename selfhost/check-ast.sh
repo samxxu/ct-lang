@@ -2298,6 +2298,15 @@ else
     bad "SH-128 FR-12 layering" "$(sed -n '1,14p' "$work/p128lay.out")"
 fi
 
+# SH-209 DG-10: lir takes the parser's CallTemps rows through the lower
+# config/entry, not through `import grammar::Parser`. The probe also pins
+# `lir/module.toml` deps against the imports its units actually write.
+if sh test/ast/p209_lir_deps.sh >"$work/p209deps.out" 2>&1; then
+    ok "SH-209 DG-10 lir deps (no lir->grammar import; module.toml matches imports)"
+else
+    bad "SH-209 DG-10 lir deps" "$(sed -n '1,14p' "$work/p209deps.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
