@@ -146,4 +146,13 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
 - 代码 HEAD `81844e138`（重复 attribute 修复 + CT_ROR 切片 + SH-209 DG-10/DG-11）的 CI
   **`52092129616`**（HEAD `90cbb7f13` 含 D-111/卡面文档）三平台 success：`ubuntu-gcc`、
   `ubuntu-clang-smoke`、`macos-clang`；check-all 19 hard gates。p88 `199964`，census 已同步。
+## 前置声明切片处置（2026-12-27，battle `sh192-fwddecl` 判 A）
+
+- 路线 **A**（按单元引用裁剪、保持生成单元自足）获 EDITOR 判决；B（集中 `ct_fwd.h`）不采，
+  C 不采；[D-112](../../docs/decisions/D-112.md) 记录。当前基线 `e6be5fb23`：282,019 行 /
+  9,555,399 B，其中前置 142,290 行（50.45%）/ 3,543,735 B；目标 < 10% 总行数。
+- 本轮只判路线，未改源码；实施 owner=DEV，按 D-64 窗口 01-19～01-23。A 不改 `.abi.h` /
+  `ct_runtime.*` / `--emit-c` 产物集/自包含口径；实施回归需覆盖 128/128 `.c`、130/130 `.h`
+  自足、seed 两轮、check-all 19 gates、p88/census；若触及上述契约须先另开 accepted D-<n>。
+- 证据与预算：[battle/sh192-fwddecl](../../battle/sh192-fwddecl/verdict.md)。
 
