@@ -1,0 +1,287 @@
+{
+ "battle": "sh195-d4-caliber",
+ "role": "evidence",
+ "head": "732218dc307a866ac3571b62a61cedf26602e1f7",
+ "generated_at": "2026-12-27T00:38:42Z",
+ "environment": {
+  "os": "Darwin 27.2.0 arm64",
+  "cc": "Apple clang (project default; D4 fixtures are metric-only)",
+  "python": "Python 3.15.3",
+  "git_head": "732218dc307a866ac3571b62a61cedf26602e1f7",
+  "date_utc": "2026-12-27T00:38:42Z",
+  "repo": "/Users/samxx/dsh-ws/ct-lang",
+  "worktree": "clean main at the evidence commands; this seat only writes this verify.json"
+ },
+ "evidence": [
+  {
+   "id": "E-1",
+   "command": "python3 tools/dogfood_metrics.py --print | grep -E '^(adt/scope|TOTAL)'",
+   "exit": 0,
+   "output": "adt/scope              synthetic_match_cast    tag_elseif_chains    tag_define_copies    payload_adt_enums   payload_match_arms\nTOTAL                                    63                   32                 2156                    0                    0",
+   "reproduced": true
+  },
+  {
+   "id": "E-2",
+   "command": "python3 tools/dogfood_metrics.py --print-main | python3 -c \"import sys; h=None; sw=ma=sn=n=0\nfor l in sys.stdin:\n p=l.split()\n if not p: continue\n if p[0]=='domain': h=p; continue\n if h and len(p)>=len(h):\n  try: v=[int(x) for x in p[1:len(h)]]\n  except ValueError: continue\n  d=dict(zip(h[1:],v)); sw+=d.get('switch',0); ma+=d.get('match',0); sn+=d.get('snprintf',0); n+=1\nprint(f'domains={n} switch_total={sw} match_total={ma} snprintf_total={sn}')\"",
+   "exit": 0,
+   "output": "domains=16 switch_total=0 match_total=75 snprintf_total=0",
+   "reproduced": true
+  },
+  {
+   "id": "E-3",
+   "command": "sed -n '27p;1164,1166p' issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "exit": 0,
+   "output": "- D4：判定核心改 `match`，行为不变；seed 两轮逐字节；`check-all` 绿。\n- **D4**：`switch=0`，16 域满足；但 19 个 D4 夹具同因表序失败。`match` 共 75 处，\n  63 处是 `match ((Enum){ ... })` 合成类型转换，payload ADT 仍 0 enum/0 arm；\n  “判定核心 match 化”的验收口径未澄清。",
+   "reproduced": true
+  },
+  {
+   "id": "E-4",
+   "command": "sed -n '25p;28p;29p;56p;59p;60p' issues/selfhost/sh230-dogfood-metrics-adt-signals.md",
+   "exit": 0,
+   "output": "| `synthetic_match_cast` | 只降 | `match ((Enum){ .tag = ... })` 合成 cast | 63（实测核验一致） | 0 |\n| `payload_adt_enums` | 只升 | 含 ≥1 payload 字段的 enum 声明 | 0 | ≥6（D-78 修正：原 proposal ≥8 与 6 试点不符） |\n| `payload_match_arms` | 只升 | 绑定 ≥1 payload 的 match 臂 | 0 | ≥50 |\n| `synthetic_match_cast` | 63 | **63** | 只降 |\n| `payload_adt_enums` | 0 | **0**（7 个 enum 声明全 0 元变体） | 只升 |\n| `payload_match_arms` | 0 | **0** | 只升 |",
+   "reproduced": true
+  },
+  {
+   "id": "E-5",
+   "command": "grep -o 'payload_adt_enums 目标 ≥6' docs/planning/task-dispatch-2026-12-13.md",
+   "exit": 0,
+   "output": "payload_adt_enums 目标 ≥6",
+   "reproduced": true
+  },
+  {
+   "id": "E-6",
+   "command": "sed -n '19p;25p;33p;40,42p;83,85p' docs/decisions/D-104.md",
+   "exit": 0,
+   "output": "**不含**：M2–M5 具体插窗（随 02-03 锁形复核统一定，输入 = SH-195 收口进度）；\n### (a) AST `Node` 池保持扁平存储冻结\n### (b) TIR/LIR 明确授权内嵌非 owning 载荷 ADT\n实施走 **M2–M5 阶梯**（每行一切片、可独立回退、golden 逐字节不变）：\nM2 `Lblock.term` → M3 `Lstmt.body`（旗舰：248 B → 136 B，侧池化 96 B，−45~61%）\n→ M4 `Lexpr.body` → M5 TIR 三行（兑现 spec §4.75 Typed-IR ADT 承诺）。\n| A1 | M2 首切片（`Lblock.term`，8 构造器 / 29 读引用）落地后：golden 逐字节不变、seed 两轮、`payload_adt_enums` ≥1 |\n| A2 | M3 后 `sizeof(struct lir_Lstmt)` 实测 ≤ 136 B（或侧池化 96 B），p88/emit 尺寸 pin 同批重定并记录理由 |\n| A3 | M2–M5 逐片：golden 逐字节不变 + seed 两轮 + `synthetic_match_cast`/`tag_define_copies` 只降不升 |",
+   "reproduced": true
+  },
+  {
+   "id": "E-7",
+   "command": "rc=0; n=0; for f in test/gates/d4_*.sh; do n=$((n+1)); sh \"$f\" . >/dev/null 2>&1 || rc=1; done; echo \"d4_fixtures=$n rc=$rc\"",
+   "exit": 0,
+   "output": "d4_fixtures=19 rc=0",
+   "reproduced": true
+  },
+  {
+   "id": "E-8",
+   "command": "sh test/ast/p88_metrics.sh /tmp/ct-sh195pat35b | tail -2",
+   "exit": 0,
+   "output": "  p88metrics: distinct-callee capacity is 4096\np88metrics: 9 passed, 0 failed",
+   "reproduced": true
+  },
+  {
+   "id": "E-9",
+   "command": "bash selfhost/check-seed.sh | tail -1",
+   "exit": 0,
+   "output": "check-seed: OK (128 .c + 130 .h, two rebuild rounds byte-identical, hand-edit negative red)",
+   "reproduced": true
+  },
+  {
+   "id": "E-10",
+   "command": "gh run view 52010003795 --json conclusion,jobs --jq '\"branch-ci=\\(.conclusion) \" + ([.jobs[] | \"\\(.name)=\\(.conclusion)\"] | join(\" \"))'; gh run view 52025573570 --json status,conclusion --jq '\"main-ci=\\(.status)/\\(.conclusion)\"'",
+   "exit": 0,
+   "output": "branch-ci=success macos-clang=success ubuntu-gcc=success ubuntu-clang-smoke=success\nmain-ci=in_progress/",
+   "reproduced": true
+  }
+ ],
+ "anchors": [
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 27,
+   "note": "D4 acceptance line: core dispatch to match, behavior unchanged, seed two rounds, check-all green"
+  },
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 1164,
+   "note": "checker-sh195: switch=0, 16 domains; match 75, of which 63 synthetic casts; payload ADT 0/0"
+  },
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 1166,
+   "note": "checker-sh195 explicit: '判定核心 match 化' acceptance caliber unresolved; does not recommend close"
+  },
+  {
+   "file": "issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md",
+   "line": 511,
+   "note": "D4 closure section claims 16-domain switch=0 and three CI jobs green at an earlier slice"
+  },
+  {
+   "file": "docs/planning/task-dispatch-2026-12-13.md",
+   "line": 47,
+   "note": "D-78: SH-230 five-signal adoption, payload_adt_enums target >=6, Wave 1/2 later; no D4 completion-at-63 statement"
+  },
+  {
+   "file": "issues/selfhost/sh230-dogfood-metrics-adt-signals.md",
+   "line": 25,
+   "note": "SH-230 target synthetic_match_cast -> 0 from baseline 63"
+  },
+  {
+   "file": "issues/selfhost/sh230-dogfood-metrics-adt-signals.md",
+   "line": 28,
+   "note": "SH-230 target payload_adt_enums >=6"
+  },
+  {
+   "file": "issues/selfhost/sh230-dogfood-metrics-adt-signals.md",
+   "line": 29,
+   "note": "SH-230 target payload_match_arms >=50"
+  },
+  {
+   "file": "issues/selfhost/sh230-dogfood-metrics-adt-signals.md",
+   "line": 56,
+   "note": "SH-230 current pin synthetic_match_cast=63"
+  },
+  {
+   "file": "issues/selfhost/sh230-dogfood-metrics-adt-signals.md",
+   "line": 59,
+   "note": "SH-230 current pin payload_adt_enums=0"
+  },
+  {
+   "file": "issues/selfhost/sh230-dogfood-metrics-adt-signals.md",
+   "line": 60,
+   "note": "SH-230 current pin payload_match_arms=0"
+  },
+  {
+   "file": "tools/gates/dogfood-adt-baseline.json",
+   "line": 2,
+   "note": "machine pin files: payload_adt_enums 0 (line 2), payload_match_arms 0 (line 3), synthetic_match_cast 63 (line 4)"
+  },
+  {
+   "file": "docs/decisions/D-104.md",
+   "line": 19,
+   "note": "M2-M5 schedule: specific insertion set at 02-03 lock review, input SH-195 status"
+  },
+  {
+   "file": "docs/decisions/D-104.md",
+   "line": 25,
+   "note": "D-104 (a): AST Node pool flat layout frozen while EmitWriters lives"
+  },
+  {
+   "file": "docs/decisions/D-104.md",
+   "line": 33,
+   "note": "D-104 (b): TIR/LIR authorized embedded non-owning payload ADT"
+  },
+  {
+   "file": "docs/decisions/D-104.md",
+   "line": 40,
+   "note": "D-104: implementation via M2-M5 ladder, per-line slices, golden byte-identical"
+  },
+  {
+   "file": "docs/decisions/D-104.md",
+   "line": 83,
+   "note": "D-104 A1: M2 after first slice, payload_adt_enums >=1"
+  },
+  {
+   "file": "docs/decisions/D-104.md",
+   "line": 85,
+   "note": "D-104 A3: M2-M5 each slice requires golden/rebuilt seed and synthetic cast only down"
+  }
+ ],
+ "checks": {
+  "J-1": {
+   "scope": [
+    "current D4 facts: switch=0, match=75, synthetic_match_cast=63, payload enum/arm 0/0",
+    "SH-230 pin",
+    "checker-sh195 quotes",
+    "D4 acceptance line"
+   ],
+   "result": "Reproduced. Current 16 domains have switch=0 and match=75; TOTAL five signals are 63/32/2156/0/0, pin file agrees. Card D4 acceptance line and checker-sh195 quotes are present; checker explicitly records the acceptance-caliber ambiguity.",
+   "facts": [
+    "E-1/E-2: dogfood_metrics --print TOTAL 63/32/2156/0/0; --print-main domains=16 switch_total=0 match_total=75 snprintf_total=0.",
+    "E-3: card line 27 is the D4 acceptance text; lines 1164-1166 record switch=0, match=75 with 63 synthetic casts, payload ADT 0/0, and '判定核心 match 化' caliber unresolved.",
+    "E-4: SH-230 card targets synthetic cast 0 and payload enum/arm >=6/>=50; measured pins are 63/0/0.",
+    "E-7/E-8/E-9: all 19 local D4 fixtures pass; p88 9/9; check-seed two rounds byte-identical."
+   ],
+   "evidence": [
+    "E-1",
+    "E-2",
+    "E-3",
+    "E-4",
+    "E-7",
+    "E-8",
+    "E-9"
+   ]
+  },
+  "J-2": {
+   "scope": [
+    "meaning of switch=0 / synthetic casts / payload ADT",
+    "D-78 and D-104 authorization",
+    "existing ADR/battle"
+   ],
+   "result": "The cited texts record: D-78 adopted SH-230 with targets synthetic_match_cast=0 and payload ADT >=6 enum/>=50 arm; D-104 (a) freezes AST Node, (b) authorizes TIR/LIR embedded payload ADT via M2-M5, with insertion timing set at the 02-03 review; SH-230 current pins remain 63/0/0. These anchors do not contain an explicit statement that 63 synthetic casts count as D4 completion; the card's checker says the caliber is unresolved. Whether that amounts to authorization for A/B/C is left to the judge.",
+   "facts": [
+    "E-4: SH-230 target synthetic_match_cast 0 vs current pin 63; payload targets >=6/>=50 vs pins 0/0.",
+    "E-5/E-6: D-78 payload_adt_enums target >=6; D-104 M2-M5 timing at 02-03 review, AST Node frozen, TIR/LIR payload ADT authorized.",
+    "E-3: D4 acceptance line says dispatch to match/behavior unchanged; checker distinguishes 75 match sites into 63 synthetic casts."
+   ],
+   "evidence": [
+    "E-3",
+    "E-4",
+    "E-5",
+    "E-6"
+   ]
+  },
+  "J-3": {
+   "scope": [
+    "behavior/regression evidence",
+    "seed and p88",
+    "whether caliber change needs code"
+   ],
+   "result": "Current D4 form has executable regression evidence: 19 D4 switch fixtures pass, p88 9/9, check-seed two rounds, branch CI three jobs success. Current main CI is still in progress (E-10). A caliber change is a documentation/acceptance decision unless B requires new ADT work; no source change was made by this seat.",
+   "facts": [
+    "E-7: 19/19 D4 fixtures pass on HEAD.",
+    "E-8: p88metrics 9 passed; E-9 check-seed OK two rounds.",
+    "E-10: branch CI 52010003795 success (macos/ubuntu-gcc/ubuntu-clang); main CI 52025573570 in progress.",
+    "The D4 fixtures check the switch counter, not synthetic-cast/payload-ADT semantics."
+   ],
+   "evidence": [
+    "E-7",
+    "E-8",
+    "E-9",
+    "E-10"
+   ]
+  },
+  "J-4": {
+   "scope": [
+    "M2-M5/Wave 1-2 timing and owner",
+    "cost of A/B/C",
+    "impact on SH-195/D3/D4"
+   ],
+   "result": "The evidence shows M2-M5 are not implemented in these anchors and their insertion is deferred to the 02-03 review; D-78 places Wave 1/2 later. It does not provide a committed implementation date for synthetic-cast zero or payload ADT targets. Owner/date tradeoffs therefore remain for the claim/counter/judge.",
+   "facts": [
+    "D-104 line 19: M2-M5 insertion timing determined at 02-03 review, with SH-195 status as input.",
+    "D-78 adds SH-230 with target payload_adt_enums >=6; its Wave 1/2 are later than Wave 0.",
+    "No new payload enum/arm or synthetic-cast removal appears in current metrics (0/0, 63)."
+   ],
+   "evidence": [
+    "E-4",
+    "E-5",
+    "E-6"
+   ]
+  },
+  "J-5": {
+   "scope": [
+    "D4 residual bookkeeping",
+    "SH-195 card/window status",
+    "new tickets needed"
+   ],
+   "result": "The card currently states D4 acceptance as switch=0/behavior unchanged and the checker explicitly leaves caliber unresolved. The card still records D2 as closed under D-84 in the present tree; D3 named-output fixture remains separately noted. The evidence alone does not choose A/B/C; if A/C, a residual note/SH-230 tracking is needed; if B, M2-M5/Wave-2 scope is the follow-up.",
+   "facts": [
+    "Card line 27 is the current D4 acceptance; lines 1164-1166 carry the unresolved-caliber finding.",
+    "E-3/E-4 show the 63 synthetic casts and 0/0 payload metrics are already measured and pinned.",
+    "No new D4 ticket is created by this evidence seat; battle/ is the only directory written."
+   ],
+   "evidence": [
+    "E-3",
+    "E-4"
+   ]
+  }
+ },
+ "limitations": [
+  "This seat did not modify source, card, spec, claim, counter, or verdict; only battle/sh195-d4-caliber/verify.json was written.",
+  "Full check-all was not run by this seat. Branch CI run 52010003795 (success) is the code-equivalent pre-D-84 branch; current main CI run 52025573570 was in_progress at evidence time.",
+  "The 19 D4 fixtures validate switch-counter claims; they do not evaluate whether synthetic casts are semantically acceptable D4 completion.",
+  "D-78 Wave 1/2 and D-104 M2-M5 implementation dates/owners are not fixed in this evidence beyond the cited review/phase language.",
+  "p88 was run with /tmp/ct-sh195pat35b (a slice-㊷ compiler) against the current tree; it produced 199938 emitted lines and 9/9 passing.",
+  "No evidence command writes repository files; E-10 uses GitHub API and may be unavailable/timeout on a rerun without network."
+ ]
+}
