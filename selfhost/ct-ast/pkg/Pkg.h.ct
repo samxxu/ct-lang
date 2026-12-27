@@ -355,7 +355,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
     }
     if (fr < 0) {
         fprintf(stderr, "%s: index line is over 65536 bytes\n", prog);
-        free(errs);
+        source::TextNs::release(&errs, &cerr);
         if (seen.len() > 0) seen.release();
         return 2;
     }
@@ -373,7 +373,7 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
         } else {
             fprintf(stderr, "%s: error reading the package index '%s'\n", prog, path);
         }
-        free(errs);
+        source::TextNs::release(&errs, &cerr);
         if (seen.len() > 0) seen.release();
         return 2;
     }
@@ -400,14 +400,14 @@ static int pkg_index_verify(int argc, char **argv, const char *prog, const char 
             printf("index verify: FAIL (%d invalid of %d rows)\n", nerr, rows);
         }
     }
-    free(errs);
+    source::TextNs::release(&errs, &cerr);
     if (seen.len() > 0) seen.release();
     rc = nerr ? 1 : 0;
     return rc;
 
 oom:
     fclose(f);
-    free(errs);
+    source::TextNs::release(&errs, &cerr);
     if (seen.len() > 0) seen.release();
     fprintf(stderr, "%s: out of memory while verifying '%s'\n", prog, path);
     return 2;

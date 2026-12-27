@@ -226,7 +226,7 @@ static __attribute__((unused)) int ct_pkg_PkgCommandNs_pkg_index_verify(int argc
     }
     if (fr < 0)     {
         fprintf(stderr, "%s: index line is over 65536 bytes\n", prog);
-        free(errs);
+        ct_source_TextNs_release((&errs), (&cerr));
         if (ct_Vec_char_p_len(&seen) > 0)         {
             ct_Vec_char_p_release(&seen);
         }
@@ -248,7 +248,7 @@ static __attribute__((unused)) int ct_pkg_PkgCommandNs_pkg_index_verify(int argc
         else         {
             fprintf(stderr, "%s: error reading the package index '%s'\n", prog, path);
         }
-        free(errs);
+        ct_source_TextNs_release((&errs), (&cerr));
         if (ct_Vec_char_p_len(&seen) > 0)         {
             ct_Vec_char_p_release(&seen);
         }
@@ -282,7 +282,7 @@ static __attribute__((unused)) int ct_pkg_PkgCommandNs_pkg_index_verify(int argc
             printf("index verify: FAIL (%d invalid of %d rows)\n", nerr, rows);
         }
     }
-    free(errs);
+    ct_source_TextNs_release((&errs), (&cerr));
     if (ct_Vec_char_p_len(&seen) > 0)     {
         ct_Vec_char_p_release(&seen);
     }
@@ -292,7 +292,7 @@ static __attribute__((unused)) int ct_pkg_PkgCommandNs_pkg_index_verify(int argc
     oom:
         ;
         fclose(f);
-        free(errs);
+        ct_source_TextNs_release((&errs), (&cerr));
         if (ct_Vec_char_p_len(&seen) > 0)         {
             ct_Vec_char_p_release(&seen);
         }
