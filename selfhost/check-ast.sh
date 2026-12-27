@@ -10450,6 +10450,19 @@ else
 fi
 
 echo
+echo "== SH-192: generated C trims pre-declarations per unit =="
+# Battle sh192-fwddecl / D-112 route A: a unit keeps a `struct/union X;` only
+# when its .c/.h pair's final text references X. The probe checks the ratio,
+# the 128/128 .c + 130/130 .h self-containment, the out-of-scope runtime/ABI
+# products, and a focal union/vtable/unused-tag fixture.
+if bash test/ast/p192_fwddecl.sh "$work/ct-ast" >"$work/p192fwd.out" 2>"$work/p192fwd.err"; then
+    ok "SH-192: $(tail -n 1 "$work/p192fwd.out")"
+else
+    bad "SH-192 forward declaration trim" \
+        "$(grep -m3 'FAIL' "$work/p192fwd.err" | tr '\n' ' ')"
+fi
+
+echo
 echo "== summary: $pass passed, $fail failed, $skipped skipped =="
 # Gate 12 (ct-ast static goldens) reuses this binary; opt-in so a standalone
 # check-ast run keeps its old behaviour.
