@@ -252,4 +252,14 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
   同步为范围外（不改 verified）；`test/ast/sh131_portability.sh` 的过宽注释留给后续 test owner
   （不改门禁行为）。
 - 证据与判决：[battle/sh192-attributes](../../battle/sh192-attributes/verdict.md)。
+## vptr 保留标识符处置（2026-12-28，battle `sh192-vptr-reserved` 判 A 路线）
+
+- battle 判 **A（有条件/路线）**：181 个 `__<low>_vptr` 成员名（7,495 次/96 seed 文件，`.abi.h`
+  0 命中）拟改为 `ct_<low>_vptr`；B 不采为最终处置、C 不采。记录
+  [D-115](../../docs/decisions/D-115.md)；**本轮零实施**，D 待 REQ/EDITOR 签收、USER 联签与另锚窗口。
+- 硬前置：USER 联签 + 另窗（不得占 01-19～01-23）；实施须同批更新 spec/测试/goldens/p39 r8/
+  seed 两段自举/p88/census/`abi_adapter`，并包含 `ct_<low>_vptr` 与用户字段同名撞车检查与负例。
+- 不夹带 D-111 VLA、D-114 attribute/非 GNU、D-113 `__ct_*`、D-112 前置声明；SH-192 仍 open，
+  A 不宣称 C99/非 GNU 合规；owner=DEV（实现）+REQ（D/spec）+test owner。
+- 证据与判决：[battle/sh192-vptr-reserved](../../battle/sh192-vptr-reserved/verdict.md)。
 

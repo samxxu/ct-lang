@@ -1,0 +1,359 @@
+{
+  "battle": "sh192-vptr-reserved",
+  "role": "evidence",
+  "head": "ac60af198 (short hash as given by question.md; full hash not queried this round)",
+  "generated_c_source": "committed seed bootstrap/ct-ast (128 .c + 130 .h, 258 files). The HEAD ct binary was not rebuilt and no generated output was regenerated; measurements are static scans of the committed seed plus two read-only cc probes.",
+  "environment": {
+    "os": "Darwin 27.2.0 arm64 (macOS 27.2)",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1), /usr/bin/cc; probes only, no GCC machine in scope",
+    "binary": "HEAD compiler binary not used/rebuilt; git repo ct-lang at ac60af198",
+    "date": "2026-12-28 (Asia/Saigon)"
+  },
+  "submissions": {
+    "proposer_claim": "battle/sh192-vptr-reserved/seats/claim.md is 5 lines of seat instructions only; battle/sh192-vptr-reserved/claim.md did not exist at scan time. A's position is therefore taken from question.md:16-19 only.",
+    "opposition_counter": "battle/sh192-vptr-reserved/counter.md (228 lines, REV: oppose A, support B). Its E1 numbers were independently re-run below and reproduced.",
+    "note": "This seat reproduces criterion facts and the two positions' evidence without choosing A/B/C."
+  },
+  "J-1": {
+    "criterion": "181 个 __*_vptr / 7,495 次的真实分布、是否 ABI/导出、与 C99 保留冲突可复现；扫描 seed/source/生成物与 .abi.h；区分 vtable 内部成员与其他 __ 名字",
+    "A_assertion": "question.md:16-19: 181 个 __<unit>_<trait>ops_vptr 成员名、7,495 次；A 改名为 ct_vptr_* 或 ct_*_vptr，不改 ABI/导出面。",
+    "B_assertion": "counter.md E1/E2: 同为 181/7,495，全部是生成 C 的结构体成员，.abi.h 导出面 0 命中；D-113 已登记该残余。",
+    "reproduced": true,
+    "measured": {
+      "names": 181,
+      "occurrences": 7495,
+      "files": 96,
+      "name_shape": "160/181 end in 'ops_vptr'; 21/181 are '..._vptr' without 'ops' (e.g. __grammar_exprstatictype_vptr). So the question's '__<unit>_<trait>ops_vptr' shape describes 160 of 181 names.",
+      "abi_hits": 0,
+      "tracked_abi_files": 1,
+      "tokenized_identifiers": "8,547 tokens / 182 distinct '__' identifiers after stripping comments and string/char literals: 7,495 occurrences / 181 names of __*_vptr plus 1,052 __attribute__ tokens; no other '__' identifiers.",
+      "raw_vs_token_note": "The raw 7,495 matches are real identifiers (mid-token matches 0; comment matches 0). An early string-literal count of 1,353 was a tokenizer artifact caused by C char literals containing '\"'; corrected scan confirms all 7,495 are C identifiers."
+    },
+    "abi_and_export": "The only tracked .abi.h is test/modules/p39_lib/lib.expected.abi.h; it has 0 vptr matches. vptr fields are struct members in generated internal .h files (e.g. bootstrap/ct-ast/ExprCore.h:293). The vtable objects themselves are separately named ct_..._vtable with external linkage (e.g. bootstrap/ct-ast/ExprTypes.c:236), but the member spelling is not part of .abi.h and D-055 D9 forbids __vptr there.",
+    "c99": "C99 7.1.3 reserves any identifier beginning with two underscores; these 181 member names violate that rule regardless of internal/ABI status. Current Apple clang accepts them with no diagnostic under -std=c99 and -Wpedantic; with -Wreserved-identifier it emits warnings (11 in bootstrap/ct-ast/ExprCore.c), not errors.",
+    "skipped": [
+      "Literal-only status of the 26 token-leading __ct_ hits was not re-verified; only the count 26 was reproduced. D-113 states they are all in string literals.",
+      "Per-name full 181-row dump was not emitted; only top-10 and category counts were captured."
+    ],
+    "anchors": [
+      {"file": "issues/selfhost/sh192-codegen-hygiene-backlog.md", "line": 17},
+      {"file": "docs/decisions/D-113.md", "line": 17},
+      {"file": "docs/decisions/D-055.md", "line": 200},
+      {"file": "selfhost/ct-ast/emit/DeclWriter.type.ct", "line": 631},
+      {"file": "bootstrap/ct-ast/ExprCore.h", "line": 293},
+      {"file": "test/ast/abi_adapter.sh", "line": 66},
+      {"file": "docs/language-spec.md", "line": 489}
+    ]
+  },
+  "J-2": {
+    "criterion": "全量改名的目标拼写、发射器/源/seed/调试符号/测试一致性是否可行；是否改 ABI/契约",
+    "A_assertion": "question.md:19: 目标拼写例如 ct_vptr_* 或 ct_*_vptr；同步发射器/源/seed/测试/goldens/调试符号；不改 ABI/导出面。",
+    "B_assertion": "counter.md: 改名机械可行但非单点（5 个 emitter 文件 / 12 个格式串），且需改 accepted 决策文字并重开 D-113；该 battle 的禁区覆盖 A 的全部必要改动面。",
+    "reproduced": true,
+    "target_spelling": "Both candidate spellings avoid the C99 '__' reserved family; ct_vptr_* has 0 occurrences in bootstrap/selfhost/lib. ct_*_vptr has 3 existing matches, all function symbols (ct_emit_Init_emit_InitOps_type_has_vptr, ct_lir_LowerSession_lw_decl_array_vptr, ct_lir_LowerSession_lw_decl_ptr_vptr), not struct members; C keeps member names in a separate namespace from ordinary identifiers, so these are not direct collisions. A member-level collision with a user field named ct_<unit>_vptr was NOT tested (no compiler build); only the hard reservation of '__ct_' was found in source, so 'ct_' is not a hard-rejected user prefix.",
+    "emitter_sites": "12 format-string sites across 5 files: DeclWriter.type.ct x2 (:631, :1972), EmitWriters.h.ct x4 (:5709, :5718, :5727, :5736), Init.type.ct x2 (:157, :190), LirPrint.type.ct x2 (:1563, :1567), LowerTypes.type.ct x2 (:1168, :1212). Additional comment-only references in Parser.h.ct, LowerStmt.type.ct, EmitWriters.h.ct.",
+    "abi_and_contract": "ABI is already clean (0 vptr in .abi.h), and a member rename does not change struct layout or exported C symbols; .abi.h and ABI_HASH would be unaffected. However docs/language-spec.md (26 hits) and language-spec.en.md (28 hits) document the emitted member spelling (.__t_vptr, .__greeter_vptr at :422/:477/:489/:502-531), and D-035:337 uses __sink_vptr. D-113:18-21 requires a new accepted D for naming drift and D-113:28 reopens scope if changed together with __*_vptr; accepted-decision text cannot be edited in place.",
+    "debug_symbols": "Read-only single-TU probe: cc -std=c99 -g -c bootstrap/ct-ast/ExprCore.c succeeded; strings of the object contained 20 __*_vptr names, confirming the member spelling is carried in debug info and would change with the rename. This probe is one TU only and is not a full -g ABI/debug comparison.",
+    "skip": "A full rename, user-field collision test, and two-stage seed rebuild were not performed (would touch selfhost/**, test/**, docs/** and seed, all outside this seat/battle).",
+    "anchors": [
+      {"file": "selfhost/ct-ast/emit/DeclWriter.type.ct", "line": 631},
+      {"file": "selfhost/ct-ast/emit/Init.type.ct", "line": 157},
+      {"file": "selfhost/ct-ast/emit/EmitWriters.h.ct", "line": 5709},
+      {"file": "selfhost/ct-ast/emit/LirPrint.type.ct", "line": 1563},
+      {"file": "selfhost/ct-ast/lir/LowerTypes.type.ct", "line": 1168},
+      {"file": "selfhost/ct-ast/emit/EmitHeader.type.ct", "line": 1665},
+      {"file": "docs/language-spec.md", "line": 489},
+      {"file": "docs/decisions/D-055.md", "line": 200},
+      {"file": "docs/decisions/D-113.md", "line": 28},
+      {"file": "docs/decisions/D-035.md", "line": 337},
+      {"file": "selfhost/ct-ast/grammar/ParseSupport.h.ct", "line": 1014},
+      {"file": "selfhost/ct-ast/lir/LowerExpr.type.ct", "line": 401}
+    ]
+  },
+  "J-3": {
+    "criterion": "成本/回归面（seed 两段自举、p88/census/goldens/测试）与收益（消除多少保留名、剩余多少）",
+    "A_assertion": "A 使 181 个名字 / 7,495 次保留名归零，值得一次清理。",
+    "B_assertion": "counter.md E4: seed 258 文件（96 含 vptr）、test 93 个 C/H（65 个 expected）、5 个 emitter 文件/12 格式串、accepted D/spec 同步；收益不能关闭 SH-192，ABI 收益为 0。",
+    "reproduced": true,
+    "cost": {
+      "emitter": "5 files / 12 format-string sites",
+      "seed": "96 of 258 seed files contain the names; 7,495 occurrence points; requires two-stage bootstrap + bootstrap/MANIFEST.sha256 re-pin",
+      "tests": "93 test .c/.h files, of which 65 *.expected.c/*.expected.h; 362 raw occurrences across 102 test files of any type",
+      "docs": "49 files / 209 raw occurrences; language-spec.md 26, language-spec.en.md 28; D-035:337; D-055/D-113 text",
+      "other_areas": "selfhost 13 raw, examples 3 raw, issues 31 raw, battle 86 raw (battle count includes this battle's own files and is not a stable cost estimate); lib 0, tools 0"
+    },
+    "benefit": "Renaming removes all 181 names / 7,495 occurrences, i.e. 7,495 of 8,547 tokenized '__' identifiers (8,547 total, 182 distinct). Remaining after A: 1,052 tokenized __attribute__ (raw 1,157 = 1,150 .c + 7 .h) and file-scope single-underscore _ct_* names (occurrences: _ct_tmp 844, _ct_i 311, _ct_cl_tramp 10, _ct_cl_env 14, _ct_init 2). ABI benefit is 0 because .abi.h already has 0 vptr names.",
+    "regression_surface": "Expected gates for a hypothetical A: selfhost/check-seed.sh (two-round byte equality), tools/check.sh g1/g7, p88_metrics, lang73-census, check-all (19 hard gates), goldens, abi_adapter assertion. None were run by this seat because A was not implemented; not run is explicitly skipped, not green.",
+    "skip": "Two-stage bootstrap, check-seed, p88/census/goldens regeneration and check-all were NOT run (no code change; hypothetical A would require modifying forbidden paths).",
+    "anchors": [
+      {"file": "issues/selfhost/sh192-codegen-hygiene-backlog.md", "line": 17},
+      {"file": "battle/sh192-vptr-reserved/counter.md", "line": 1},
+      {"file": "battle/sh192-vptr-reserved/question.md", "line": 19},
+      {"file": "docs/decisions/D-113.md", "line": 17}
+    ]
+  },
+  "J-4": {
+    "criterion": "是否需新 accepted D、owner/窗口；与 VLA/attribute/non-GNU 的决定如何不混杂",
+    "A_assertion": "question.md:19 frames A as an internal hygiene rename not touching ABI/exports; it does not claim a new D is unnecessary in the question text, but it does not supply one either.",
+    "B_assertion": "counter.md: B requires no new accepted D (it changes nothing and relies on D-113/D-114 registration); any future A must reopen D-113 and needs a new accepted naming D; do not occupy 01-19~01-23.",
+    "reproduced": true,
+    "decision_layer": "Any change to the emitted vptr member spelling touches names documented in docs/language-spec.md and D-035/D-055 text. D-113:18-21 says naming drift needs a new accepted D (REQ drafts; EDITOR+USER for the D-064 signer) and must not edit accepted decisions directly; D-113:28 reopens scope '若与 __*_vptr 同批改'. So implementing A requires a new accepted D independent of this battle; a zero-change registration/decision also has to follow REQ/EDITOR signing.",
+    "owner_window": "SH-192 owner is DEV and the card is P3/open (SH-192:6, :9). The 01-19~01-23 window is already scheduled for D-112 forward-declaration implementation and SH-209 (master-schedule.md:135), and D-113:22 says its zero-code disposition does not consume that window. A does not have a separate granted window/owner change in the sources reproduced here.",
+    "separation": "D-111 (VLA) requires its own new ADR; D-114 (non-GNU attribute) is out-of-scope/P3 and does not authorize macroization; D-112 is the forward-declaration route. None of these authorize or are resolved by renaming __*_vptr; conversely renaming vptr does not address __attribute__, VLA, or GNU extensions. SH-192 remains open under all three dispositions.",
+    "reopen_conditions": "D-113:27-28: new token-leading __ct_ C identifier, strict-C99/non-GNU platform requirement, SH-132 bootstrap boundary lifting, a new accepted naming D, user instruction, or changing together with __*_vptr. D-114:32-33 gives non-GNU reopen conditions; D-111 states VLA change requires a new ADR.",
+    "skip": "No scheduling or owner change was made or tested; the proposer's claim.md was not filed, so A's own J-4 argument (if any) could not be reproduced.",
+    "anchors": [
+      {"file": "docs/decisions/D-113.md", "line": 22},
+      {"file": "docs/decisions/D-113.md", "line": 28},
+      {"file": "docs/decisions/D-111.md", "line": 12},
+      {"file": "docs/decisions/D-114.md", "line": 12},
+      {"file": "issues/selfhost/sh192-codegen-hygiene-backlog.md", "line": 9},
+      {"file": "docs/planning/master-schedule.md", "line": 135}
+    ]
+  },
+  "overall": {
+    "side_taken": "none",
+    "proposer_status": "No claim.md was filed; only seats/claim.md instructions exist.",
+    "opposition_status": "counter.md filed (REV); its E1 counts reproduced exactly.",
+    "facts_reproduced": "181 names / 7,495 occurrences in 96 seed files; 0 vptr in the single tracked .abi.h; 12 emitter format-string sites in 5 files; accepted/spec text documents the member spelling; clang accepts but warns with -Wreserved-identifier; debug info carries the spelling.",
+    "facts_not_tested": "Full A implementation, user-field collision with ct_*_vptr, two-stage bootstrap, check-seed, p88/census, goldens, check-all, full -g debug-symbol diff, GCC (only Apple clang tested), literal-only status of the 26 __ct_ hits.",
+    "residual_after_A": "1,052 tokenized __attribute__ (raw 1,157) and file-scope _ct_* (1,181 occurrences) remain; ABI unchanged. Both the A and B sides agree the card cannot be declared cleanly closed by the vptr rename alone."
+  },
+  "evidence": [
+    {
+      "id": "J-1.1",
+      "command": "grep -rhoE '__[A-Za-z0-9_]+_vptr' bootstrap --include='*.c' --include='*.h' | wc -l; grep -rhoE '__[A-Za-z0-9_]+_vptr' bootstrap --include='*.c' --include='*.h' | sort -u | wc -l; grep -rlE '__[A-Za-z0-9_]+_vptr' bootstrap --include='*.c' --include='*.h' | wc -l",
+      "exit": 0,
+      "output": "7495\n181\n96",
+      "reproduced": true,
+      "anchors": [
+        {"file": "issues/selfhost/sh192-codegen-hygiene-backlog.md", "line": 17},
+        {"file": "docs/decisions/D-113.md", "line": 17}
+      ]
+    },
+    {
+      "id": "J-1.2",
+      "command": "git ls-files '*.abi.h' | wc -l; git ls-files '*.abi.h' | xargs grep -l 'vptr' | wc -l; grep -n 'vptr' test/modules/p39_lib/lib.expected.abi.h | wc -l",
+      "exit": 0,
+      "output": "1\n0\n0",
+      "reproduced": true,
+      "anchors": [
+        {"file": "docs/decisions/D-055.md", "line": 200},
+        {"file": "test/ast/abi_adapter.sh", "line": 66},
+        {"file": "test/modules/p39_lib/lib.expected.abi.h", "line": 1}
+      ]
+    },
+    {
+      "id": "J-1.3",
+      "command": "python3 - <<'PY'\nimport re,glob,collections\nfiles=sorted(glob.glob('bootstrap/**/*.c',recursive=True)+glob.glob('bootstrap/**/*.h',recursive=True))\ntok=re.compile(r'\"(?:\\\\.|[^\"\\\\])*\"|\\'(?:\\\\.|[^\\'\\\\])*\\'|/\\*.*?\\*/|//[^\\n]*|\\b[A-Za-z_][A-Za-z0-9_]*\\b',re.S)\nc=collections.Counter()\nfor f in files:\n    s=open(f,encoding='utf-8',errors='replace').read()\n    for m in tok.finditer(s):\n        w=m.group()\n        if w[0]=='\"' or w[0]==\"'\" or w.startswith('/*') or w.startswith('//'): continue\n        if w.startswith('__'): c[w]+=1\nprint('files',len(files))\nprint('__ identifiers',sum(c.values()),'distinct',len(c))\nprint('__*_vptr',sum(v for k,v in c.items() if k.endswith('_vptr')),'distinct',len([k for k in c if k.endswith('_vptr')]))\nprint('__attribute__',c.get('__attribute__',0))\nprint('others',[(k,v) for k,v in c.items() if not k.endswith('_vptr') and k!='__attribute__'])\nPY\nfor n in _ct_init _ct_cl_tramp _ct_cl_env _ct_tmp _ct_i; do printf '%s: ' \"$n\"; grep -rhoE \"${n}[A-Za-z0-9_]*\" bootstrap --include='*.c' --include='*.h' | wc -l; done",
+      "exit": 0,
+      "output": "files 258\n__ identifiers 8547 distinct 182\n__*_vptr 7495 distinct 181\n__attribute__ 1052\nothers []\n_ct_init: 2\n_ct_cl_tramp: 10\n_ct_cl_env: 14\n_ct_tmp: 844\n_ct_i: 311",
+      "reproduced": true,
+      "anchors": [
+        {"file": "selfhost/ct-ast/grammar/ParseSupport.h.ct", "line": 1014},
+        {"file": "docs/language-spec.md", "line": 489},
+        {"file": "selfhost/ct-ast/lir/LowerTypes.type.ct", "line": 1168}
+      ]
+    },
+    {
+      "id": "J-1.4",
+      "command": "cc -std=c99 -fsyntax-only bootstrap/ct-ast/ExprCore.c 2>&1 | grep -c 'reserved because'; cc -std=c99 -Wpedantic -Wreserved-identifier -fsyntax-only bootstrap/ct-ast/ExprCore.c 2>&1 | grep -c 'reserved because'",
+      "exit": 0,
+      "output": "0\n11",
+      "reproduced": true,
+      "anchors": [
+        {"file": "bootstrap/ct-ast/Symbols.h", "line": 426},
+        {"file": "docs/decisions/D-113.md", "line": 17}
+      ]
+    },
+    {
+      "id": "J-2.1",
+      "command": "grep -rn '__%s_vptr' selfhost --include='*.ct' | sed 's/:.*//' | sort | uniq -c; grep -rn '__%s_vptr' selfhost --include='*.ct' | wc -l",
+      "exit": 0,
+      "output": "      2 selfhost/ct-ast/emit/DeclWriter.type.ct\n      4 selfhost/ct-ast/emit/EmitWriters.h.ct\n      2 selfhost/ct-ast/emit/Init.type.ct\n      2 selfhost/ct-ast/emit/LirPrint.type.ct\n      2 selfhost/ct-ast/lir/LowerTypes.type.ct\n     12",
+      "reproduced": true,
+      "anchors": [
+        {"file": "selfhost/ct-ast/emit/DeclWriter.type.ct", "line": 631},
+        {"file": "selfhost/ct-ast/emit/Init.type.ct", "line": 157},
+        {"file": "selfhost/ct-ast/emit/EmitWriters.h.ct", "line": 5709},
+        {"file": "selfhost/ct-ast/emit/LirPrint.type.ct", "line": 1563},
+        {"file": "selfhost/ct-ast/lir/LowerTypes.type.ct", "line": 1168}
+      ]
+    },
+    {
+      "id": "J-2.2",
+      "command": "grep -cE '__[A-Za-z0-9_]+_vptr' docs/language-spec.md docs/language-spec.en.md; grep -nE '__[A-Za-z0-9_]+_vptr' docs/language-spec.md | head -3; grep -n '__vptr' docs/decisions/D-055.md | head -5",
+      "exit": 0,
+      "output": "docs/language-spec.md:26\ndocs/language-spec.en.md:28\ndocs/language-spec.md:422:    struct Greeter_vtbl *__greeter_vptr;\ndocs/language-spec.md:477:struct Person p = { .name = \"Tom\", .age = 36, .__greeter_vptr = &Person_Greeter_vtable };\ndocs/language-spec.md:489:| `Person *p = …;` | 前缀 `struct `，其余原样输出；指针变量**登记为指针**，故 `p->m()` 会重写为 `p->__t_vptr->m(p, …)` |\n200:- `.abi.h` 不得出现 `_vtbl`、`_iface`、`__vptr`、`Step_vtbl` 等内部 vtable 符号；\n94:- bridge 直接调用该 impl 的具体方法符号（不经过 vtable、不读 `__vptr`）。bridge 与方法\n357:- 不把 Ct vtable/`_iface`/`__vptr` 暴露给 C；不承诺 vtable 槽跨版本稳定。",
+      "reproduced": true,
+      "anchors": [
+        {"file": "docs/language-spec.md", "line": 489},
+        {"file": "docs/decisions/D-055.md", "line": 200},
+        {"file": "docs/decisions/D-035.md", "line": 337},
+        {"file": "docs/decisions/D-113.md", "line": 28}
+      ]
+    },
+    {
+      "id": "J-2.3",
+      "command": "grep -rhoE '\\bct_[A-Za-z0-9_]*_vptr\\b' bootstrap --include='*.c' --include='*.h' | sort -u; grep -rhoE '\\bct_vptr_[A-Za-z0-9_]*\\b' bootstrap selfhost lib | sort -u | wc -l",
+      "exit": 0,
+      "output": "ct_emit_Init_emit_InitOps_type_has_vptr\nct_lir_LowerSession_lw_decl_array_vptr\nct_lir_LowerSession_lw_decl_ptr_vptr\n0",
+      "reproduced": true,
+      "anchors": [
+        {"file": "selfhost/ct-ast/grammar/ParseSupport.h.ct", "line": 1015},
+        {"file": "selfhost/ct-ast/lir/LowerExpr.type.ct", "line": 401}
+      ]
+    },
+    {
+      "id": "J-2.4",
+      "command": "cc -std=c99 -g -c bootstrap/ct-ast/ExprCore.c -o /tmp/vptr_dbg.o && strings /tmp/vptr_dbg.o | grep -cE '__[A-Za-z0-9_]+_vptr'",
+      "exit": 0,
+      "output": "20",
+      "reproduced": true,
+      "anchors": [
+        {"file": "bootstrap/ct-ast/ExprCore.h", "line": 293}
+      ]
+    },
+    {
+      "id": "J-2.5",
+      "command": "echo 'skip: full A rename, user-field collision test, and two-stage seed rebuild not run (would modify selfhost/**, test/**, docs/** and seed)'",
+      "exit": 0,
+      "output": "skip: full A rename, user-field collision test, and two-stage seed rebuild not run (would modify selfhost/**, test/**, docs/** and seed)",
+      "reproduced": "skip",
+      "anchors": [
+        {"file": "battle/sh192-vptr-reserved/question.md", "line": 47}
+      ]
+    },
+    {
+      "id": "J-3.1",
+      "command": "grep -rlE '__[A-Za-z0-9_]+_vptr' bootstrap --include='*.c' --include='*.h' | wc -l; grep -rlE '__[A-Za-z0-9_]+_vptr' test --include='*.c' --include='*.h' | wc -l; grep -rlE '__[A-Za-z0-9_]+_vptr' test --include='*.expected.c' --include='*.expected.h' | wc -l; grep -rhoE '__[A-Za-z0-9_]+_vptr' test | wc -l; grep -rlE '__[A-Za-z0-9_]+_vptr' docs | wc -l; grep -rhoE '__[A-Za-z0-9_]+_vptr' docs | wc -l",
+      "exit": 0,
+      "output": "96\n93\n65\n362\n49\n209",
+      "reproduced": true,
+      "anchors": [
+        {"file": "issues/selfhost/sh192-codegen-hygiene-backlog.md", "line": 17},
+        {"file": "battle/sh192-vptr-reserved/counter.md", "line": 1}
+      ]
+    },
+    {
+      "id": "J-3.2",
+      "command": "grep -rho '__attribute__' bootstrap/ct-ast --include='*.c' | wc -l; grep -rho '__attribute__' bootstrap/ct-ast --include='*.h' | wc -l; grep -rhoE '(^|[^A-Za-z0-9_])__ct_[A-Za-z0-9_]*' bootstrap --include='*.c' --include='*.h' | wc -l",
+      "exit": 0,
+      "output": "1150\n7\n26",
+      "reproduced": true,
+      "anchors": [
+        {"file": "docs/decisions/D-114.md", "line": 12},
+        {"file": "docs/decisions/D-113.md", "line": 17}
+      ]
+    },
+    {
+      "id": "J-3.3",
+      "command": "echo 'skip: two-stage bootstrap, check-seed, check-all, p88/census, goldens regeneration not run; no A implementation exists and the battle forbids touching selfhost/**, test/**, docs/**'",
+      "exit": 0,
+      "output": "skip: two-stage bootstrap, check-seed, check-all, p88/census, goldens regeneration not run; no A implementation exists and the battle forbids touching selfhost/**, test/**, docs/**",
+      "reproduced": "skip",
+      "anchors": [
+        {"file": "battle/sh192-vptr-reserved/question.md", "line": 47}
+      ]
+    },
+    {
+      "id": "J-4.1",
+      "command": "sed -n '25,28p' docs/decisions/D-113.md; sed -n '6p;9p' issues/selfhost/sh192-codegen-hygiene-backlog.md",
+      "exit": 0,
+      "output": "## 重开条件\n\n出现新的词首 `__ct_` C 标识符、C99 严格/非 GNU 平台要求、SH-132 自举兼容边界解除、\n新 accepted 命名 D、或用户明确指令时重开；若与 `__*_vptr` 同批改则范围重开。\n| 严重度 | P3（不急；随 [SH-189](sh189-c99-conformance-emit.md) 或 S7 后清账） |\n| 窗口 | **01-19～01-23**（D-64 2026-12-22 USER 提前；[master-schedule](../../docs/planning/master-schedule.md) 当前排期；卡面旧「04-27～05-08」已被 D-64 覆盖；与 [SH-209](sh209-arch-hygiene-backlog.md) 同窗随批清） |",
+      "reproduced": true,
+      "anchors": [
+        {"file": "docs/decisions/D-113.md", "line": 28},
+        {"file": "docs/decisions/D-113.md", "line": 22},
+        {"file": "issues/selfhost/sh192-codegen-hygiene-backlog.md", "line": 9},
+        {"file": "docs/planning/master-schedule.md", "line": 135},
+        {"file": "docs/decisions/D-111.md", "line": 12},
+        {"file": "docs/decisions/D-114.md", "line": 12}
+      ]
+    },
+    {
+      "id": "J-4.2",
+      "command": "echo 'skip: no owner/window change or proposer J-4 argument could be tested; claim.md not filed at scan time'",
+      "exit": 0,
+      "output": "skip: no owner/window change or proposer J-4 argument could be tested; claim.md not filed at scan time",
+      "reproduced": "skip",
+      "anchors": [
+        {"file": "battle/sh192-vptr-reserved/seats/claim.md", "line": 1},
+        {"file": "battle/sh192-vptr-reserved/counter.md", "line": 6}
+      ]
+    }
+  ],
+  "anchors": [
+    {"file": "battle/sh192-vptr-reserved/question.md", "line": 16},
+    {"file": "battle/sh192-vptr-reserved/question.md", "line": 19},
+    {"file": "battle/sh192-vptr-reserved/question.md", "line": 47},
+    {"file": "battle/sh192-vptr-reserved/counter.md", "line": 1},
+    {"file": "battle/sh192-vptr-reserved/seats/claim.md", "line": 1},
+    {"file": "issues/selfhost/sh192-codegen-hygiene-backlog.md", "line": 6},
+    {"file": "issues/selfhost/sh192-codegen-hygiene-backlog.md", "line": 9},
+    {"file": "issues/selfhost/sh192-codegen-hygiene-backlog.md", "line": 17},
+    {"file": "docs/decisions/D-111.md", "line": 12},
+    {"file": "docs/decisions/D-112.md", "line": 1},
+    {"file": "docs/decisions/D-113.md", "line": 17},
+    {"file": "docs/decisions/D-113.md", "line": 22},
+    {"file": "docs/decisions/D-113.md", "line": 28},
+    {"file": "docs/decisions/D-114.md", "line": 12},
+    {"file": "docs/decisions/D-055.md", "line": 200},
+    {"file": "docs/decisions/D-035.md", "line": 337},
+    {"file": "docs/language-spec.md", "line": 422},
+    {"file": "docs/language-spec.md", "line": 489},
+    {"file": "docs/planning/master-schedule.md", "line": 135},
+    {"file": "selfhost/ct-ast/grammar/ParseSupport.h.ct", "line": 1014},
+    {"file": "selfhost/ct-ast/lir/LowerExpr.type.ct", "line": 401},
+    {"file": "selfhost/ct-ast/emit/DeclWriter.type.ct", "line": 631},
+    {"file": "selfhost/ct-ast/emit/Init.type.ct", "line": 157},
+    {"file": "selfhost/ct-ast/emit/EmitWriters.h.ct", "line": 5709},
+    {"file": "selfhost/ct-ast/emit/LirPrint.type.ct", "line": 1563},
+    {"file": "selfhost/ct-ast/lir/LowerTypes.type.ct", "line": 1168},
+    {"file": "selfhost/ct-ast/emit/EmitHeader.type.ct", "line": 1665},
+    {"file": "test/ast/abi_adapter.sh", "line": 66},
+    {"file": "bootstrap/ct-ast/ExprCore.h", "line": 293},
+    {"file": "bootstrap/ct-ast/Symbols.h", "line": 426},
+    {"file": "bootstrap/ct-ast/ExprTypes.c", "line": 236}
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "criterion": "181 个 __*_vptr / 7,495 次的真实分布、是否 ABI/导出、与 C99 保留冲突可复现",
+      "observed": [
+        {"command": "grep -rhoE '__[A-Za-z0-9_]+_vptr' bootstrap --include='*.c' --include='*.h' | wc -l / sort -u", "exit": 0, "output": "7495 / 181 / 96 files", "reproduced": true},
+        {"command": "git ls-files '*.abi.h' | wc -l; xargs grep -l vptr", "exit": 0, "output": "1 tracked .abi.h, 0 vptr hits", "reproduced": true},
+        {"command": "tokenized scan of bootstrap .c/.h", "exit": 0, "output": "8,547 __ identifiers / 182 distinct; 7,495 vptr / 181; 1,052 __attribute__", "reproduced": true},
+        {"command": "cc -std=c99 -Wreserved-identifier probe", "exit": 0, "output": "0 reserved diagnostics plain; 11 warnings with -Wreserved-identifier in one TU", "reproduced": true}
+      ]
+    },
+    {
+      "id": "J-2",
+      "criterion": "目标拼写、发射器/seed/调试符号/测试一致性可行性与 ABI/契约影响",
+      "observed": [
+        {"command": "grep __%s_vptr in selfhost", "exit": 0, "output": "5 files / 12 format-string sites", "reproduced": true},
+        {"command": "grep vptr in spec/decisions", "exit": 0, "output": "spec.md 26 / spec.en.md 28; D-055:200, D-113:17/28, D-035:337", "reproduced": true},
+        {"command": "cc -g -c ExprCore.c + strings", "exit": 0, "output": "20 member names in debug object", "reproduced": true},
+        {"command": "full rename / collision / seed rebuild", "exit": 0, "output": "skip (not run)", "reproduced": "skip"}
+      ]
+    },
+    {
+      "id": "J-3",
+      "criterion": "成本/回归面与收益（消除多少、剩余多少）",
+      "observed": [
+        {"command": "file counts for bootstrap/test/docs", "exit": 0, "output": "seed 96 files; test 93 C/H, 65 expected, 362 occurrences; docs 49 files/209", "reproduced": true},
+        {"command": "raw __attribute__ and __ct_ counts", "exit": 0, "output": "1,150 .c + 7 .h __attribute__; 26 token-leading __ct_", "reproduced": true},
+        {"command": "bootstrap/check-seed/p88/census/goldens/check-all", "exit": 0, "output": "skip (not run)", "reproduced": "skip"}
+      ]
+    },
+    {
+      "id": "J-4",
+      "criterion": "新 accepted D、owner/窗口，与 VLA/attribute/non-GNU 分离",
+      "observed": [
+        {"command": "sed D-113 reopen/window + SH-192 severity/window", "exit": 0, "output": "D-113:28 reopen on same-batch vptr; P3, window 01-19~01-23", "reproduced": true},
+        {"command": "battle files list", "exit": 0, "output": "counter.md filed; claim.md absent; seats/claim.md 5 lines", "reproduced": true},
+        {"command": "owner/window change and proposer J-4 argument", "exit": 0, "output": "skip", "reproduced": "skip"}
+      ]
+    }
+  ]
+}
