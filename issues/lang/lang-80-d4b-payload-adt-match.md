@@ -5,7 +5,7 @@ status: open
 area: lang
 severity: P1
 opened: 2026-12-27
-confirmed-by: battle sh195-d4-caliber C′（2026-12-27，EDITOR；REQ/planning 待正式分配/签收）
+confirmed-by: battle sh195-d4-caliber C′ + D-109（2026-12-27，REQ+EDITOR 签收；排期/编号由 planning 于 02-03 复核确认）
 window: 02-03 锁形复核时定窗（D-104 M2–M5 / D-78 Wave 1/2）
 ---
 

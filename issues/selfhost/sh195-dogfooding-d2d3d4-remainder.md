@@ -1796,13 +1796,13 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `snprintf=0` 与命名输出逐字节两项验收条件均具备证据。D4 验收口径另由
   battle `sh195-d4-caliber` 裁定。
 
-## D4 口径：battle sh195-d4-caliber C′（2026-12-27，待正式 ADR）
+## D4 口径：battle sh195-d4-caliber C′（D-109 已签，2026-12-27）
 
 - 判决：**C′ 条件通过**——D4 分为 **D4a 源码形态**（`switch=0`、19 个 D4 夹具、
   行为/seed/p88 证据）与 **D4b 载荷 ADT/match 语义**（`synthetic_match_cast=63`、
   非合成构造 12（75−63）、`payload_adt_enums=0`、`payload_match_arms=0`）。
-  C′ 需要 **REQ+EDITOR（必要时 USER）正式 ADR** 才能把 D4a 写成收口；本席未
-  代签，SH-195 当前窗保持 open。
+  C′ 的正式 ADR **D-109** 已由 REQ+EDITOR 签收（2026-12-27）；D4a 仍以当前代码
+  HEAD CI 绿为条件，SH-195 当前窗暂保持 open。
 - D4b 单一 carrier：**[LANG-80](../lang/lang-80-d4b-payload-adt-match.md)**
   （实施 owner = D-104 M2–M5 / LANG-79 owner；度量 owner = SH-230/tools；
   验收 = REQ+EDITOR；02-03 复核点）。D4b 不进入 SH-195 当前窗的必须完成集合，
@@ -1811,8 +1811,8 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   臂；`payload_match_arms=0`）。SH-230 pin 保持 `63/32/2156/0/0`，不重钉。
 - D3 独立前置已补齐：`test/gates/d3_named_output.sh` 已入 gate 8，三份 codegen
   golden 逐字节相同（`d3_named_output: OK`）；D3 的 `snprintf=0` + 命名逐字节
-  两项具备证据。SH-195 关闭仍待：正式 D4a/D4b ADR、D4b carrier 的 REQ/planning
-  确认、当前 HEAD 完整 CI 绿。
+  两项具备证据。SH-195 关闭仍待：当前代码 HEAD 完整 CI 绿（D-109 已签，D4b carrier LANG-80
+  已登记，D3 夹具已补）。
 - 证据：`battle/sh195-d4-caliber/{claim,counter,verify,verdict}.md`；
   当前 HEAD CI 以 GitHub 最终 run 的 headSha/conclusion 为准。
 
