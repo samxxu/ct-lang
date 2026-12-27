@@ -10313,6 +10313,14 @@ else
 fi
 
 echo
+echo "== SH-195 D3: named output byte-identical (codegen goldens) =="
+if bash test/gates/d3_named_output.sh "$work/ct-ast" >"$work/sh195d3.out" 2>"$work/sh195d3.err"; then
+    ok "SH-195 D3 named output: $(tail -n 1 "$work/sh195d3.out")"
+else
+    bad "SH-195 D3 named output" "$(tail -n 6 "$work/sh195d3.out" "$work/sh195d3.err" | tr '\n' ' ')"
+fi
+
+echo
 echo "== SOURCE-AUDIT S5: g1-source-audit (H ratchet + W report) =="
 if bash test/audit/source_audit_gate.sh >"$work/sourceauditneg.out" 2>"$work/sourceauditneg.err"; then
     ok "SOURCE-AUDIT S5 wrapper negatives"

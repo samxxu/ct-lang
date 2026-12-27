@@ -1785,3 +1785,14 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   所需的 D-83 名单勘误与 18 处台账；D2 按 A14 清 + 18 挂账收口，SH-195 整卡仍
   open（D3/D4 未完成）。未修改 D-83 原文或 battle/ 文件。
 
+## D3 命名输出逐字节夹具（2026-12-27）
+
+- 背景：`checker-sh195` 复核指出 D3 缺“命名输出逐字节”专用夹具；D3 的
+  `snprintf` 已归零（切片⑫），但单靠 `dogfood_metrics` 不能证明名称输出不变。
+- 新增 `test/gates/d3_named_output.sh`：用当前 ct-ast 重发三个有 codegen golden
+  的语料（`greeter` / `match_adt` / `functor`），仅将版本串规范为 `vX` 后与
+  `test/goldens/codegen/*.c` **逐字节**比较；接入 `selfhost/check-ast.sh` gate 8。
+- 结果：`d3_named_output: OK (3 golden corpora byte-identical)`；D3 的
+  `snprintf=0` 与命名输出逐字节两项验收条件均具备证据。D4 验收口径另由
+  battle `sh195-d4-caliber` 裁定。
+
