@@ -369,7 +369,7 @@ attach a trait to a global instance you cannot modify, see
 ## 8. Compatibility and status
 
 - **Current version**: v1.9.0. Platforms: Linux and macOS build from source (a GCC/Clang-compatible C99 `cc`;
-  generated C may use GNU extensions such as `__attribute__`, `__atomic__*` and GNU statement
+  generated C may use GNU extensions such as `__attribute__`, `__atomic_*` and GNU statement
   expressions; `atomic` needs C11; `ct get` needs `git`); the prebuilt artefact is Linux x64.
 - **Compatibility promise**: since v1.0 Ct no longer calls itself a C superset. The C core passes
   through with its original syntax, but functional macros, strict-boundary `#include` / `#ct-raw` /

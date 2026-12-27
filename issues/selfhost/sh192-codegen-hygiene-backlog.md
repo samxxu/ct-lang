@@ -244,7 +244,7 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
   非 GNU 编译器支持按 [requirements-pool](../../docs/planning/requirements-pool.md) 登记为
   out-of-scope/P3；A/A′ 不采，C 不采。记录 [D-114](../../docs/decisions/D-114.md)。
 - 计量：当前 HEAD 生成 C 1,102 行/1,129 次/62 文件；发射源 89 次/14 文件；`Str.shim.h` 43 处；
-  卡面 824 为 v1.7.11 旧口径。生成 C 仍含 constructor/visibility/`__atomic__`/GNU 语句表达式/VLA，
+  卡面 824 为 v1.7.11 旧口径。生成 C 仍含 constructor/visibility/`__atomic_*`/GNU 语句表达式/VLA，
   仅宏化 `unused` 不能达成“非 GNU 严格编译路径”。
 - 验收口径：`非 GNU 严格编译路径可编译` 改为“范围外、需新的 accepted D 另案纳入”；本窗口零代码，
   不占 01-19～01-23；owner=SH-192 owner(DEV) 登记，EDITOR/REQ 复核；SH-192 保持 open。
