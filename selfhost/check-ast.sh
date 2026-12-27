@@ -2433,6 +2433,16 @@ else
     bad "SH-209 DG-11 pdn_brace_init fixed cleanup" "$(sed -n '1,14p' "$work/p209freeladderbrace.out")"
 fi
 
+# SH-209 DG-11: stmt_type_class_probe's qualified-spelling buffer uses the
+# canonical `source::TextNs::release` helper (no direct free(), 3 release sites,
+# no new char * spelling). The probe checks source shape only; the type-class
+# declaration fixtures cover the diagnostics and generated output.
+if sh test/ast/p209_free_ladder_probe.sh >"$work/p209freeladderprobe.out" 2>&1; then
+    ok "SH-209 DG-11 stmt_type_class_probe acc cleanup (canonical release)"
+else
+    bad "SH-209 DG-11 stmt_type_class_probe acc cleanup" "$(sed -n '1,14p' "$work/p209freeladderprobe.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
