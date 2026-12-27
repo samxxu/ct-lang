@@ -10388,6 +10388,18 @@ else
 fi
 
 echo
+echo "== SH-192: the vt trim does not double __attribute__((unused)) =="
+# A definition the emitter already writes as `static __attribute__((unused))`
+# was given the prefix a second time by the vt-only trim. The probe emits the
+# compiler C and checks the real product; the attribute must stay once.
+if bash test/ast/p192_no_dup_attr.sh "$work/ct-ast" >"$work/p192dup.out" 2>"$work/p192dup.err"; then
+    ok "SH-192: $(tail -n 1 "$work/p192dup.out")"
+else
+    bad "SH-192 duplicated unused attribute" \
+        "$(grep -m3 'FAIL' "$work/p192dup.err" | tr '\n' ' ')"
+fi
+
+echo
 echo "== summary: $pass passed, $fail failed, $skipped skipped =="
 # Gate 12 (ct-ast static goldens) reuses this binary; opt-in so a standalone
 # check-ast run keeps its old behaviour.
