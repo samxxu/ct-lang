@@ -2403,6 +2403,16 @@ else
     bad "SH-209 DG-11 pkg_index_verify errs cleanup" "$(sed -n '1,14p' "$work/p209freeladderverify.out")"
 fi
 
+# SH-209 DG-11: Expr::template_expand's flat template spelling uses the canonical
+# `source::TextNs::release` helper (no direct free(), 5 release sites, no new
+# char * spelling). The probe checks source shape only; the template-expansion
+# fixtures cover the diagnostics and generated output.
+if sh test/ast/p209_free_ladder_template.sh >"$work/p209freeladdertemplate.out" 2>&1; then
+    ok "SH-209 DG-11 template_expand flat cleanup (canonical release)"
+else
+    bad "SH-209 DG-11 template_expand flat cleanup" "$(sed -n '1,14p' "$work/p209freeladdertemplate.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
