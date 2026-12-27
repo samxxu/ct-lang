@@ -823,7 +823,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) {
     fixed = (char *)(0);
     fixedcap = 0;
     if (ct_grammar_ParseSupport_ps_rewrite_init_text(_self->e->wire.sup, tbuf, raw, (&fixed), (&fixedcap)) != 0)     {
-        free(fixed);
+        ct_source_TextNs_release((&fixed), (&fixedcap));
         return (-1);
     }
     {
@@ -832,7 +832,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) {
         aa[0] = (char *)(tbuf);
         cc[0] = (char *)(tbuf);
         if (_self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, "Box", 1, aa, cc, (&enc), 0, ct_source_PosNs_new(nline, ncol)) != 0)         {
-            free(fixed);
+            ct_source_TextNs_release((&fixed), (&fixedcap));
             return (-1);
         }
     }
@@ -841,23 +841,23 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) {
         int r;
         n = ct_grammar_ParseSupport_ps_new_node(_self->e->wire.sup, N_NEWOBJ);
         if (n < 0)         {
-            free(fixed);
+            ct_source_TextNs_release((&fixed), (&fixedcap));
             return (-1);
         }
         r = ct_grammar_ParseSupport_ps_new_node(_self->e->wire.sup, N_RAW);
         if (r < 0)         {
-            free(fixed);
+            ct_source_TextNs_release((&fixed), (&fixedcap));
             return (-1);
         }
         off = ct_ast_StrPoolNs_strpool_begin();
         for (k = 0; fixed[k]; k++)         {
             if (ct_ast_StrPoolNs_strpool_put(fixed[k]) != 0)             {
-                free(fixed);
+                ct_source_TextNs_release((&fixed), (&fixedcap));
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "initializer is too long");
             }
         }
         ct_ast_StrPoolNs_strpool_end();
-        free(fixed);
+        ct_source_TextNs_release((&fixed), (&fixedcap));
         (*ct_ast_Arena_node(_self->e->wire.arena, r)).num = off;
         (*ct_ast_Arena_node(_self->e->wire.arena, r)).aux = 1;
         (*ct_ast_Arena_node(_self->e->wire.arena, n)).a = r;

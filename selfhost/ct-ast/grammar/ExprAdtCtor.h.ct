@@ -269,7 +269,7 @@ impl ExprNew for ExprAdtCtor {
         fixed = (char *)0;
         fixedcap = 0;
         if (self->e->wire.sup->ps_rewrite_init_text( tbuf, raw, &fixed, &fixedcap) != 0) {
-            free(fixed);
+            source::TextNs::release(&fixed, &fixedcap);
             return -1;
         }
         /* register the Box<T> instance (the type parser would do the same for
@@ -281,7 +281,7 @@ impl ExprNew for ExprAdtCtor {
             cc[0] = (char *)tbuf;
             if (self->e->slices.instantiate->inst_make("Box", 1, aa, cc, &enc, 0,
                                 source::PosNs::new(nline, ncol)) != 0) {
-                free(fixed);
+                source::TextNs::release(&fixed, &fixedcap);
                 return -1;
             }
         }
@@ -291,22 +291,22 @@ impl ExprNew for ExprAdtCtor {
             int n, r;
             n = self->e->wire.sup->ps_new_node( N_NEWOBJ);
             if (n < 0) {
-                free(fixed);
+                source::TextNs::release(&fixed, &fixedcap);
                 return -1;
             }
             r = self->e->wire.sup->ps_new_node( N_RAW);
             if (r < 0) {
-                free(fixed);
+                source::TextNs::release(&fixed, &fixedcap);
                 return -1;
             }
             off = ast::StrPoolNs::strpool_begin();
             for (k = 0; fixed[k]; k++)
                 if (ast::StrPoolNs::strpool_put( fixed[k]) != 0) {
-                    free(fixed);
+                    source::TextNs::release(&fixed, &fixedcap);
                     return self->e->wire.sup->ps_fail( "initializer is too long");
                 }
             ast::StrPoolNs::strpool_end();
-            free(fixed);
+            source::TextNs::release(&fixed, &fixedcap);
             (*self->e->wire.arena->node(r)).num = off;
             (*self->e->wire.arena->node(r)).aux = 1;
             (*self->e->wire.arena->node(n)).a = r;
