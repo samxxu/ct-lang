@@ -2363,6 +2363,16 @@ else
     bad "SH-209 DG-11 pkgo_copy_tree_rec s/t cleanup" "$(sed -n '1,14p' "$work/p209freeladderpair.out")"
 fi
 
+# SH-209 DG-11: Stmt::parse_type_class_decl's owning spelling buffer uses the
+# canonical `source::TextNs::release` helper (no direct free(), at least 9
+# release sites). The probe checks source shape only; the declaration/type-class
+# fixtures cover the diagnostics and generated output.
+if sh test/ast/p209_free_ladder_release.sh >"$work/p209freeladderrelease.out" 2>&1; then
+    ok "SH-209 DG-11 parse_type_class_decl spelling cleanup (canonical release)"
+else
+    bad "SH-209 DG-11 parse_type_class_decl spelling cleanup" "$(sed -n '1,14p' "$work/p209freeladderrelease.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
