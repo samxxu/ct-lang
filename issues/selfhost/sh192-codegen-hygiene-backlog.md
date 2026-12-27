@@ -85,3 +85,39 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
   需同步 p65/D-032 清单，另开切片。helper 位于 Ct unit、发射为 `static
   inline`，不新增导出 ABI；发射器仍给该 helper 加 `__attribute__((unused))`，
   attribute 卫生项仍由本卡的其余 backlog 承担。未 push / merge。
+
+## 处置记录：重复 attribute 切片（2026-12-27，DEV）
+
+本切片只处理 vt-only trim 重复前插 `__attribute__((unused))`；其余 hygiene 项
+（前置声明 / `__ct_*` / attribute 宏化 / Parser snprintf / VLA）不动，卡片保持 open。
+
+- **修复**：`selfhost/ct-ast/build/AmalgamWriter.h.ct` 的 vt-only trim 分支在
+  前插前查 `static __attribute__((unused)) ` 前缀（连同 item 长度检查）；已有
+  前缀时原样输出，缺失时才前插，其他形态不变。源码 3054 -> 3065（+11 行）。
+- **红证**：`baseline: 41f8b0ec1`（测试提交 `970367436`，其父提交即基线；
+  ct-ast 由基线 seed 构建）；命令
+  `bash test/ast/p192_no_dup_attr.sh <baseline-ct-ast>`，rc=1；关键原始输出：
+  - `FAIL p192dupattr: the emitted C still has 255 doubled __attribute__((unused)) definitions`
+  - `ExprTypes.c:1681:static __attribute__((unused)) __attribute__((unused)) int ct_chk_h_type(void * ctx, int n, char * out, int cap, int * is_zero) {`
+- **绿证**：fix `4e8361f12`；`bash test/ast/p192_no_dup_attr.sh
+  <new-seed-ct-ast>`，rc=0：
+  - `ok   no doubled __attribute__((unused)) in the emitted C`
+  - `ok   the trim still gives 890 static definitions the attribute`
+  - `p192_no_dup_attr: OK`
+- **seed 两段自举**：修复改的是发射器自身的 trim 行为，用旧 seed 作 emitter
+  的第一段 seed 仍带旧 trimmer 的 255 处重复；先用第一段 seed 编出含本修复的
+  编译器，再 `CT_BOOTSTRAP_CT=<新编译器> bash selfhost/gen-seed.sh` 重签为最终
+  seed。最终 seed 仅去掉 255 处重复并让 `AmalgamWriter.c` 携带修复代码，未手改
+  `bootstrap/`；`bootstrap/MANIFEST.sha256` 随本次重签更新。
+- **同步**：`docs/history/p88_metrics.md` 发射 C **199955 -> 199964**（+9），
+  并新增 live 校准记录；`tools/gates/lang73-census.tsv` 的
+  `AmalgamWriter.h.ct` 行数 **3054 -> 3065**。
+- **门禁**：`bash test/ast/p192_no_dup_attr.sh` rc=0；`bash test/ast/p88_metrics.sh`
+  rc=0（9 passed）；`bash tools/check.sh g1` rc=0；`bash tools/check.sh g7`
+  rc=0；`bash selfhost/check-seed.sh` rc=0（128 .c + 130 .h，两轮逐字节）；
+  `bash test/ast/p192_ct_ror.sh` rc=0；完整 `bash selfhost/check-all.sh` rc=0
+  （`check-all: OK (19 hard gates green)`，gate 8 含新增
+  `SH-192: p192_no_dup_attr: OK`）。未 push / merge。
+- **残余风险**：只修 vt-only trim 的重复 attribute；其余 SH-192 卫生项仍由本卡
+  承担。分支改到 seed 与 p88/census 基线，若 main 上其他改 seed 的切片先合并，
+  需 rebase 后重新两段自举与重 pin；测试自身要求可从 seed 构建 ct-ast。
