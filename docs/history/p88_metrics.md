@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49119 emitted_after=199941 io_cap=4096
+     emitted_before=47736 emitted_after=130930 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1742,3 +1742,12 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   22 处 `free(covered); return ...;` 收敛为 `StmtMatchNs::pm_cover_done(covered, rc)`（新 static 方法一处
   free + return；source-audit H5 禁新 goto，故不写 cleanup 标签），发射 C **199964 → 199949**（−15）。
   用户语料/seed 两轮不变，切片清单 76。
+
+- **SH-192 前置声明按单元裁剪（battle `sh192-fwddecl` A / D-112）后的 live 校准**：
+  build 的 `ModuleBuild::br_fwd_trim_pair` 在每个单元 `.c`/`.h` 产品定稿后，按
+  `.c`+同名 `.h` 的最终正文（去掉前置声明块）整词引用裁剪 `struct/union X;` 行；
+  用户单元生效；内置层单元保留完整块（其导出泛型实例的名称/布局带用户元素 tag，
+  LANG-51 钉住 tag 先于布局），`.abi.*`、`ct_runtime.c/.h`、shim 与单文件形态不改。
+  发射 C **199941 → 130930**
+  （−69,011；用户单元 `.c` 的前置行按各自 pair 的引用保留，`ct_runtime.c` 不变）；
+  同编译器重发的基线树 49119 → 47736（−1,383）。seed 两轮同源，切片清单 76。

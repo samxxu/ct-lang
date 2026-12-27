@@ -4,13 +4,8 @@
 #include "ct_runtime.h"
 
 #line 1 "test/goldens/ast/sh130/emit.ct"
-struct Buf;
-struct Str;
 struct StrHdr;
 struct String;
-struct U16Str;
-struct U16String;
-struct Vec_U16String;
 extern void ct_String_Drop_drop(void *self);
 
 /* PH-80: immortal String literal headers */
