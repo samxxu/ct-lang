@@ -2315,6 +2315,14 @@ else
     bad "SH-209 DG-11 Module helper back-pointers" "$(sed -n '1,14p' "$work/p209backptr.out")"
 fi
 
+# SH-209 DG-11: the nineteen emit helper hosts keep a typed
+# `struct Emitter *e` back-pointer, with no cast at the bind or at each read.
+if sh test/ast/p209_emit_backptr.sh >"$work/p209emitbackptr.out" 2>&1; then
+    ok "SH-209 DG-11 emit helper back-pointers (struct Emitter *, no casts)"
+else
+    bad "SH-209 DG-11 emit helper back-pointers" "$(sed -n '1,14p' "$work/p209emitbackptr.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
