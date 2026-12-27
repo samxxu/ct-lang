@@ -625,7 +625,7 @@ static const unsigned int pkg_g_sha_k[64] = {
 };
 static struct pkg_PkgShaNsRec pkg_g_ct_PkgShaNsRec = { .__pkg_ct_pkgshansrecops_vptr = &ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_vtable };
 static struct pkg_PkgStoreNsRec pkg_g_ct_PkgStoreNsRec = { .__pkg_ct_pkgstorensrecops_vptr = &ct_pkg_PkgStoreNsRec_pkg_ct_PkgStoreNsRecOps_vtable };
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:453 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:466 */
 static int ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_sha_collect_rec(void *self, const char * dir, const char * rel, struct pkg_ShaPaths * sp) {
     struct pkg_PkgShaNsRec *_self = self;
     (void)_self;
@@ -716,7 +716,7 @@ const struct pkg_ct_PkgShaNsRecOps_vtbl ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps
     .sha_collect_rec = ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_sha_collect_rec
 };
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:615 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:628 */
 static int ct_pkg_PkgStoreNsRec_pkg_ct_PkgStoreNsRecOps_pkgo_copy_tree_rec(void *self, struct pkg_Pkg * self_, const char * src, const char * dst) {
     struct pkg_PkgStoreNsRec *_self = self;
     (void)_self;
@@ -816,7 +816,13 @@ void ct_pkg_PkgShaNs_sha256_init(struct pkg_Sha256 * s) {
     s->total = 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:93 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:99 */
+static __attribute__((unused)) inline unsigned int ct_pkg_PkgShaNsRec_ror32(unsigned int x, unsigned int n) {
+    n &= 31U;
+    return ((n == 0U) ? x : ((x >> n) | (x << (32U - n))));
+}
+
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:106 */
 void ct_pkg_PkgShaNs_sha256_block(struct pkg_Sha256 * s, const unsigned char * p) {
     unsigned int w[64];
     unsigned int a;
@@ -836,8 +842,8 @@ void ct_pkg_PkgShaNs_sha256_block(struct pkg_Sha256 * s, const unsigned char * p
         w[i] = (((((unsigned int)(p[(4 * i)]) << 24) | ((unsigned int)(p[((4 * i) + 1)]) << 16)) | ((unsigned int)(p[((4 * i) + 2)]) << 8)) | (unsigned int)(p[((4 * i) + 3)]));
     }
     for (i = 16; i < 64; i++)     {
-        s0 = ((CT_ROR(w[(i - 15)], 7) ^ CT_ROR(w[(i - 15)], 18)) ^ (w[(i - 15)] >> 3));
-        s1 = ((CT_ROR(w[(i - 2)], 17) ^ CT_ROR(w[(i - 2)], 19)) ^ (w[(i - 2)] >> 10));
+        s0 = ((ct_pkg_PkgShaNsRec_ror32(w[(i - 15)], 7) ^ ct_pkg_PkgShaNsRec_ror32(w[(i - 15)], 18)) ^ (w[(i - 15)] >> 3));
+        s1 = ((ct_pkg_PkgShaNsRec_ror32(w[(i - 2)], 17) ^ ct_pkg_PkgShaNsRec_ror32(w[(i - 2)], 19)) ^ (w[(i - 2)] >> 10));
         w[i] = (((w[(i - 16)] + s0) + w[(i - 7)]) + s1);
     }
     a = s->h[0];
@@ -849,9 +855,9 @@ void ct_pkg_PkgShaNs_sha256_block(struct pkg_Sha256 * s, const unsigned char * p
     g = s->h[6];
     h = s->h[7];
     for (i = 0; i < 64; i++)     {
-        s1 = ((CT_ROR(e, 6) ^ CT_ROR(e, 11)) ^ CT_ROR(e, 25));
+        s1 = ((ct_pkg_PkgShaNsRec_ror32(e, 6) ^ ct_pkg_PkgShaNsRec_ror32(e, 11)) ^ ct_pkg_PkgShaNsRec_ror32(e, 25));
         t1 = ((((h + s1) + ((e & f) ^ ((~e) & g))) + pkg_g_sha_k[i]) + w[i]);
-        s0 = ((CT_ROR(a, 2) ^ CT_ROR(a, 13)) ^ CT_ROR(a, 22));
+        s0 = ((ct_pkg_PkgShaNsRec_ror32(a, 2) ^ ct_pkg_PkgShaNsRec_ror32(a, 13)) ^ ct_pkg_PkgShaNsRec_ror32(a, 22));
         t2 = (s0 + (((a & b) ^ (a & c)) ^ (b & c)));
         h = g;
         g = f;
@@ -872,7 +878,7 @@ void ct_pkg_PkgShaNs_sha256_block(struct pkg_Sha256 * s, const unsigned char * p
     s->h[7] = (s->h[7] + h);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:144 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:157 */
 void ct_pkg_PkgShaNs_sha256_update(struct pkg_Sha256 * s, const unsigned char * p, size_t n) {
     size_t i;
     for (i = 0; i < n; i++)     {
@@ -886,7 +892,7 @@ void ct_pkg_PkgShaNs_sha256_update(struct pkg_Sha256 * s, const unsigned char * 
     }
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:160 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:173 */
 void ct_pkg_PkgShaNs_sha256_final(struct pkg_Sha256 * s) {
     unsigned char pad[64];
     unsigned long bits;
@@ -903,7 +909,7 @@ void ct_pkg_PkgShaNs_sha256_final(struct pkg_Sha256 * s) {
     ct_pkg_PkgShaNs_sha256_update(s, pad, 8);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:179 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:192 */
 void ct_pkg_PkgShaNs_sha256_hex(const struct pkg_Sha256 * s, char * out) {
     int i;
     int j;
@@ -917,7 +923,7 @@ void ct_pkg_PkgShaNs_sha256_hex(const struct pkg_Sha256 * s, char * out) {
     out[64] = 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:203 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:216 */
 int ct_pkg_PkgShaNs_sha256_file(struct pkg_Sha256 * s, const char * rel, const char * path, const struct stat * st, int v1) {
     FILE * f;
     int c;
@@ -1053,7 +1059,7 @@ int ct_pkg_PkgShaNs_sha256_file(struct pkg_Sha256 * s, const char * rel, const c
     return ((fclose(f) == 0) ? 0 : (-1));
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:325 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:338 */
 char * ct_pkg_PkgShaNs_sha_join(const char * a, const char * b) {
     size_t la;
     size_t lb;
@@ -1073,7 +1079,7 @@ char * ct_pkg_PkgShaNs_sha_join(const char * a, const char * b) {
     return out;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:343 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:356 */
 char * ct_pkg_PkgShaNs_sha_copy(const char * s) {
     size_t l;
     char * out;
@@ -1089,7 +1095,7 @@ char * ct_pkg_PkgShaNs_sha_copy(const char * s) {
     return out;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:358 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:371 */
 int ct_pkg_PkgShaNs_sha_paths_add(struct pkg_ShaPaths * sp, const char * rel) {
     char * copy;
     if (sp->n >= CAP_LIMIT)     {
@@ -1107,7 +1113,7 @@ int ct_pkg_PkgShaNs_sha_paths_add(struct pkg_ShaPaths * sp, const char * rel) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:375 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:388 */
 void ct_pkg_PkgShaNs_sha_paths_free(struct pkg_ShaPaths * sp) {
     int i;
     for (i = 0; i < ct_Vec_char_p_len(&sp->row); i++)     {
@@ -1119,7 +1125,7 @@ void ct_pkg_PkgShaNs_sha_paths_free(struct pkg_ShaPaths * sp) {
     sp->n = 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:392 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:405 */
 int ct_pkg_PkgShaNs_sha_paths_check(struct pkg_ShaPaths * sp) {
     int i;
     size_t n;
@@ -1164,18 +1170,18 @@ int ct_pkg_PkgShaNs_sha_paths_check(struct pkg_ShaPaths * sp) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:439 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:452 */
 struct pkg_PkgShaNsRec * ct_pkg_PkgShaNsRec_get(void) {
     return (&pkg_g_ct_PkgShaNsRec);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:446 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:459 */
 int ct_pkg_PkgShaNs_sha_collect(const char * dir, const char * rel, struct pkg_ShaPaths * sp) {
     struct pkg_PkgShaNsRec * ns = ct_pkg_PkgShaNsRec_get();
     return ns->__pkg_ct_pkgshansrecops_vptr->sha_collect_rec(ns, dir, rel, sp);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:532 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:545 */
 void ct_pkg_PkgStoreNs_sha_sort(struct pkg_ShaPaths * sp) {
     char * tmp;
     int i;
@@ -1191,7 +1197,7 @@ void ct_pkg_PkgStoreNs_sha_sort(struct pkg_ShaPaths * sp) {
     }
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:550 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:563 */
 int ct_pkg_PkgStoreNs_pkgo_copy_file(struct pkg_Pkg * self_, const char * src, const char * dst) {
     FILE * in;
     FILE * out;
@@ -1239,18 +1245,18 @@ int ct_pkg_PkgStoreNs_pkgo_copy_file(struct pkg_Pkg * self_, const char * src, c
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:601 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:614 */
 struct pkg_PkgStoreNsRec * ct_pkg_PkgStoreNsRec_get(void) {
     return (&pkg_g_ct_PkgStoreNsRec);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:608 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:621 */
 int ct_pkg_PkgStoreNs_pkgo_copy_tree(struct pkg_Pkg * self_, const char * src, const char * dst) {
     struct pkg_PkgStoreNsRec * ns = ct_pkg_PkgStoreNsRec_get();
     return ns->__pkg_ct_pkgstorensrecops_vptr->pkgo_copy_tree_rec(ns, self_, src, dst);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:668 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:681 */
 int ct_pkg_PkgStoreNs_pkgo_dir_digest_mode(struct pkg_Pkg * self_, const char * dir, char * out, size_t cap, int v1) {
     struct pkg_Sha256 sha;
     struct stat st;
@@ -1306,12 +1312,12 @@ int ct_pkg_PkgStoreNs_pkgo_dir_digest_mode(struct pkg_Pkg * self_, const char * 
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:719 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:732 */
 int ct_pkg_PkgStoreNs_pkgo_dir_digest(struct pkg_Pkg * self_, const char * dir, char * out, size_t cap) {
     return ct_pkg_PkgStoreNs_pkgo_dir_digest_mode(self_, dir, out, cap, 0);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:726 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:739 */
 int ct_pkg_PkgStoreNs_pkgo_ensure_dir(struct pkg_Pkg * self_, const char * path) {
     struct stat st;
     (void)(self_);
@@ -1324,7 +1330,7 @@ int ct_pkg_PkgStoreNs_pkgo_ensure_dir(struct pkg_Pkg * self_, const char * path)
     return (-1);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:737 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:750 */
 char * ct_pkg_PkgStoreNs_pkg_store_root(void) {
     const char * ct;
     const char * home;
@@ -1340,7 +1346,7 @@ char * ct_pkg_PkgStoreNs_pkg_store_root(void) {
     return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/.ct", home);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:753 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:766 */
 char * ct_pkg_PkgStoreNs_pkg_store_dir(const char * publisher, const char * name, const char * ver) {
     char * root;
     if ((!ct_pkg_PkgMetaNs_pkg_version_component_ok(ver)))     {
@@ -1354,7 +1360,7 @@ char * ct_pkg_PkgStoreNs_pkg_store_dir(const char * publisher, const char * name
     return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s/%s", root, publisher, name, ver);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:769 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:782 */
 char * ct_pkg_PkgStoreNs_pkg_store_pkgdir(const char * full, const char * ver) {
     char * root;
     if ((!ct_pkg_PkgMetaNs_pkg_version_component_ok(ver)))     {
@@ -1368,7 +1374,7 @@ char * ct_pkg_PkgStoreNs_pkg_store_pkgdir(const char * full, const char * ver) {
     return ct_pkg_pkg_pathf((&pkg_g_pkg), "%s/pkg/%s/%s", root, full, ver);
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:785 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:798 */
 int ct_pkg_PkgStoreNs_pkg_mkdirs(const char * path) {
     char * tmp;
     size_t i;
@@ -1396,7 +1402,7 @@ int ct_pkg_PkgStoreNs_pkg_mkdirs(const char * path) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:807 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:820 */
 int ct_pkg_PkgStoreNs_pkg_identity_check(const char * src, const char * publisher, const char * name, const char * nsroot) {
     char * msg;
     int msgcap;
@@ -1409,7 +1415,7 @@ int ct_pkg_PkgStoreNs_pkg_identity_check(const char * src, const char * publishe
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgStore.type.ct:824 */
+/* selfhost/ct-ast/pkg/PkgStore.type.ct:837 */
 char * ct_pkg_PkgStoreNs_pkg_store_commit(const char * src, const char * publisher, const char * name, const char * ver, const char * nsroot, const char * dig) {
     char * store;
     char * parent;
