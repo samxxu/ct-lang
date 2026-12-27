@@ -4,7 +4,7 @@
 | --- | --- |
 | 模块 | selfhost 语义层（Symbols 大表 / 命名构建 / 判别式） |
 | 严重度 | P2（AI 语料 C 味最大存量；以 SH-194 棘轮冻结防恶化） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 触发 | **S7 后队列（2027-07-06 起与 LANG-62 实施并列定序）**；M0 签收 / C0 复核时排窗（[D-095](../../docs/decisions/D-095.md)）；定序已并入 [S7 后队列定序草案](../../docs/planning/post-oo-queue-ordering.md) P3 波次（D4→D3→D2） |
 | 锚点 | `17deab1cd`，2026-12-13 |
 | 来源 | [dogfooding.md](../../docs/planning/dogfooding.md) §3.6 剩余 + 独立分析报告建议一 |
@@ -24,14 +24,14 @@
 
 - D2：按 [D-83](../../docs/planning/task-dispatch-2026-12-13.md) 射程——A 档元素数组容器化清零；B 档按 [D-104](../../docs/decisions/D-104.md) / M2–M5 挂账，C 档字节缓冲归 D3/Str 线；挂账位点 tagged-exception，SH-230 度量同步（2026-12-26 D-83；battle A 的绝对归零口径已被其修订）；
 - D3：`snprintf` 归零（SH-194 口径），命名输出逐字节不变；
-- D4：判定核心改 `match`，行为不变；seed 两轮逐字节；`check-all` 绿。
+- D4：**D4a 源码形态**——判定核心改 `match`（16 域 `switch=0`）、行为不变、seed 两轮逐字节、`check-all` 绿；**D4b 载荷 ADT/match 语义未完成**（`synthetic_match_cast=63`、`payload_adt_enums=0`、`payload_match_arms=0`），由 [LANG-80](../lang/lang-80-d4b-payload-adt-match.md) 承接（[D-109](../../docs/decisions/D-109.md) C′）。
 
 ## D-83 射程裁定（2026-12-26，USER 批）
 
 - D2 射程改为**元素数组**（`Vec<T>` 语义等价的增长点）；字节缓冲增长归 D3/Str 线；Arena 池本体按 [D-104](../../docs/decisions/D-104.md) 永久射程外；TIR/LIR/Symbols stride 池行挂 M2–M5。裁定全文见 [task-dispatch D-83](../../docs/planning/task-dispatch-2026-12-13.md) 与 [dogfooding §2 D2 行](../../docs/planning/dogfooding.md)。
 - A 档 14 处（D-83 列举）：StmtSwitch:133、Diag:165、Module:2759/2780/2806、PkgStore:371、Pkg:353/614、PkgMeta:249、SymbolsTypeText:350/390、ExprCallCheck:323、Parser:969/4329 → DEV 逐文件红→绿。
 - 进度：A 已清 14（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳、ExprCallCheck 切片㊴、Module incdirs 切片㊵、Module depu 切片㊶、SymbolsTypeText text rows 切片㊷、SymbolsTypeText rows_pool 切片㊸、Module units 表切片㊹）→ **A 余 0**；全树 `realloc` 18。
-- **B/C 挂账已核定（2026-12-27 [D-84](../../docs/planning/task-dispatch-2026-12-13.md)）**：A 档 14 处全清（切片㊹，`29c342818`）；实测余 **18 处** = D-83 名单 B7 + C10 + **D-83 漏列 2 处**（`Module.h.ct:2792`〔原 :2802，行号随 A 档切片偏移〕、`PkgIndex.type.ct:44`——均为定宽文本列）；tagged-exception（`ct-d2` 站点标签）+ hybrid libc-ratchet 已随切片㊺ 落地（分支 `issue/sh195-d2-tagging`）。
+- **B/C 挂账已核定（2026-12-27 [D-84](../../docs/planning/task-dispatch-2026-12-13.md)）**：A 档 14 处全清（切片㊹，`29c342818`）；实测余 **18 处** = D-83 **显式** B6 + C10 + **D-83 漏列 2 处**（`Module.h.ct:2792`〔原 :2802，行号随 A 档切片偏移〕、`PkgIndex.type.ct:44`——均为定宽文本列）；机器标签 **B7/C11 = 18**（B7 含 Module，C11 含 PkgIndex）；tagged-exception（`ct-d2` 站点标签）+ hybrid libc-ratchet 已随切片㊺ 落地（分支 `issue/sh195-d2-tagging`）。
 
 ### D2 挂账台账附表（2026-12-27 D-84 核定，USER 批）
 
@@ -1818,3 +1818,18 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
 - 证据：`battle/sh195-d4-caliber/{claim,counter,verify,verdict}.md`；
   当前 HEAD CI 以 GitHub 最终 run 的 headSha/conclusion 为准。
 
+## 复核（checker-sh195 / REV，2026-12-27）—— 通过，verified
+
+复核对象：main HEAD `a38eeb719`（代码 HEAD `1b2db3cd4`；`a38eeb719` 仅文档变更）。
+独立重跑与核对结果：
+
+- **D2**：`bash tools/check.sh libc-ratchet` → `libc-ratchet: OK (131 units, Mode 3; ... snprintf=0 ... realloc=18 ...)`，并输出 `d2-tags: OK (B=7 C=11)`；`sh test/gates/sh195_d2_tags.sh .`、`sh test/gates/sh194_libc_ratchet_wiring.sh .`、`bash tools/check.sh g1`（`census: matches the recorded table (24 rows)`）全绿。`ct-d2` 站点 18 个（B7/C11）与 D-84 六组台账（豁免 4 / 随行 14）一致；D-84（USER 2026-12-27）与 D-109（REQ+EDITOR）已落，D2 按 D-83/D-84 的「A14 清 + 18 挂账」口径收口。
+- **D3**：`python3 tools/dogfood_metrics.py --print` 16 域 `snprintf=0`；用 seed 构建的 `ct-ast` 运行 `sh test/gates/sh195_d3_named_output.sh /tmp/ct-ast-sh195 .` → `sh195_d3_named_output: OK (3 golden corpora byte-identical)`；该夹具已接 `selfhost/check-ast.sh` gate 8（`:10317`，与 `sh195_metrics_consumers`、`sh195_d2_tags` 同段）；`sh test/ast/p88_metrics.sh` → 9 passed / 0 failed；`bash selfhost/check-seed.sh` 两轮逐字节 OK。
+- **D4**：16 域 `switch=0`；`match=75` = 合成 cast 63 + 非合成构造 12；`payload_adt_enums=0`、`payload_match_arms=0`；SH-230 pin `63/32/2156/0/0` 未重钉。`sh test/gates/sh195_metrics_consumers.sh .` → 73 fixtures OK（含 19 个 D4 夹具）；D4a 按 battle `sh195-d4-caliber` C′ / D-109 收口，D4b 由 [LANG-80](../lang/lang-80-d4b-payload-adt-match.md) 承接，未冒充语义完成。
+- **D-109 / carrier**：D-109 文件头记录 `REQ（D-109 复核签收，2026-12-27）` 与 EDITOR 签收；battle `sh195-d2-tags`、`sh195-d4-caliber` 均 `closed` 并指向 D-109；LANG-80 已登记实施/度量 owner、目标与 02-03 复核点。
+- **当前代码 HEAD CI**：`gh run view 52042930985` → headSha `1b2db3cd4`、conclusion `success`，`macos-clang` / `ubuntu-gcc` / `ubuntu-clang-smoke` 三 job success；日志含 `check-all: OK (19 hard gates green)`、`d2-tags: OK (B=7 C=11)`、`sh195_metrics_consumers: OK (73 fixtures)`、`sh195_d3_named_output: OK (3 golden corpora byte-identical)`。main `a38eeb719` 只改文档，不改变代码 HEAD。
+- **排期/卡**：`docs/planning/master-schedule.md:133` 已写 D2/D3/D4a 收口、D4b 由 LANG-80 承接；卡顶 D4 验收已按 D-109 补 D4a/D4b 分层。
+
+**结论**：当前窗 D2 / D3 / D4a **通过**，SH-195 置 **verified**；D4b 不进当前窗，留 LANG-80 后续追踪。无硬阻断。
+
+文书勘误（2026-12-27 已修，不影响门禁）：D-109 与卡面的 D-83 计数改为「显式 B6+C10 + 漏列 2 处 = 18（机器标签 B7/C11）」；`docs/planning/task-dispatch-2026-12-13.md:42` 的 D-83 行已补 D-109 勘误指针。
