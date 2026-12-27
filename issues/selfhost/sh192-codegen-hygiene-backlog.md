@@ -157,6 +157,8 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
   `ct_runtime.*` / `--emit-c` 产物集/自包含口径；实施回归需覆盖 128/128 `.c`、130/130 `.h`
   自足、seed 两轮、check-all 19 gates、p88/census；若触及上述契约须先另开 accepted D-<n>。
 - 证据与预算：[battle/sh192-fwddecl](../../battle/sh192-fwddecl/verdict.md)。
+- **GCC CI 修复（2026-12-28）**：`p192_fwddecl.sh` 的自足编译最初用裸 `-std=c99`，Linux glibc 下 `O_NOFOLLOW` 等 POSIX 名被隐藏，GCC CI 报 4 个生成 `.c` 不能单独编译；测试现镜像 `seed-ct.sh` 的 `-D_DEFAULT_SOURCE`。Linux GCC 13 下 128/128 `.c` 与 130/130 `.h` 通过，本机 GCC 16 下 `p192_fwddecl: OK`；提交 `19b657448`。
+
 
 ## 处置记录：前置声明按单元裁剪（2026-12-27，DEV，battle `sh192-fwddecl` 判 A / D-112）
 
