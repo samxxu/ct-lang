@@ -1,0 +1,821 @@
+{
+  "battle": "sh199-200-closeout",
+  "seat": "evidence",
+  "operator": "b199-evidence",
+  "generated_at": "2026-12-27T06:14:00Z",
+  "head": "cb18cb971",
+  "environment": {
+    "repo": "/Users/samxx/dsh-ws/ct-lang",
+    "head": "cb18cb971",
+    "os": "Darwin 27.2.0 arm64 (uname -sm = Darwin arm64)",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "binary": "未构建、未调用编译器二进制；全部检查为 git / sh / sed / awk / grep 只读复跑。仓库 dist/ 只有 ct-linux-x64.tar.gz（未使用），bootstrap seed 未重签。",
+    "date": "2026-12-27 (UTC 06:13Z)"
+  },
+  "budget": {
+    "tool_calls_used": 24,
+    "wall_minutes": "~6",
+    "limit": "30 calls / 20 min"
+  },
+  "method": "只读复跑双方证据；基线文件用 git show 提取到 /tmp/ev199、/tmp/ev200 后跑夹具，未写仓库源码/卡/主规范。区分「文本/版本/归档事实」与「解释性争点」，不站边。",
+  "criteria": [
+    {
+      "id": "J-1",
+      "question": "D-64 ⑧ 的文本是否构成对 SH-199/200 独立 PATCH 验收的明确豁免",
+      "reproduced": true,
+      "reproduced_note": "双方引用的文本均逐字复现；「是否构成明确豁免」是解释问题，文本本身可证的两点：(a) D-64 ⑧ 写有「翻 verified」且归属 USER 2026-12-22 排期重锚；(b) 该行未出现「验收」或 V-3/V-5，而同批排期行的判据栏仍写「各卡红/绿证 + 验收」。证据席不判定豁免是否成立。",
+      "sides": {
+        "REQ": "D-64 ⑧ 是 USER 对 SH-224/225/199/200 翻 verified 的收口授权；同批 SH-224 已据此获授权翻 verified；D-64 未写豁免字样但 USER 层级最高。",
+        "REV": "D-64 ⑧ 只授权「账面收口」动作，不豁免卡面验收；同排期行判据含「验收」；本仓明示豁免的写法见 D-81（不改 tag/版本/CHANGELOG、一次性）；SH-224 的验收与 199/200 不同类。"
+      },
+      "checks": [
+        {
+          "name": "D-64 ⑧ 原文",
+          "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -o '⑧SH-224/225/199/200 账面收口（翻 verified）随批清' docs/planning/task-dispatch-2026-12-13.md",
+          "exit": 0,
+          "output": "⑧SH-224/225/199/200 账面收口（翻 verified）随批清",
+          "reproduced": true,
+          "anchors": [
+            "docs/planning/task-dispatch-2026-12-13.md:61"
+          ]
+        },
+        {
+          "name": "D-64 行的用词（豁免/验收）",
+          "command": "sed -n '61p' docs/planning/task-dispatch-2026-12-13.md | grep -c '豁免'; sed -n '61p' docs/planning/task-dispatch-2026-12-13.md | grep -c '验收'",
+          "exit": 0,
+          "output": "豁免=1（唯一出现为「（104+24 豁免）」，指迁移豁免，与验收无关）；验收=0",
+          "reproduced": true,
+          "anchors": [
+            "docs/planning/task-dispatch-2026-12-13.md:61"
+          ]
+        },
+        {
+          "name": "SH-199 / SH-200 验收原文",
+          "command": "sed -n '31,32p' issues/selfhost/sh199-lower-session-deref-before-null.md; sed -n '24,26p' issues/selfhost/sh200-setsource-return-ignored-sigsegv.md",
+          "exit": 0,
+          "output": "SH-199:\n- OOM 注入命中该 calloc → 干净失败 rc≠0，无 SIGSEGV；\n- seed 两轮逐字节；`check-all` 绿；独立 PATCH。\nSH-200:\n- OOM 注入 fail_at=60/43 复现红 → 修复后干净失败（rc≠0 无 SIGSEGV）；\n- seed 两轮逐字节；`check-all` 绿；独立 PATCH。",
+          "reproduced": true,
+          "anchors": [
+            "issues/selfhost/sh199-lower-session-deref-before-null.md:31-32",
+            "issues/selfhost/sh200-setsource-return-ignored-sigsegv.md:25-26"
+          ]
+        },
+        {
+          "name": "同批排期行的判据",
+          "command": "sed -n '134p' docs/planning/master-schedule.md",
+          "exit": 0,
+          "output": "……SH-224/225/199/200 账面收口随批 | selfhost 源码 | DEV | 各卡红/绿证 + 验收 |",
+          "reproduced": true,
+          "anchors": [
+            "docs/planning/master-schedule.md:134"
+          ]
+        },
+        {
+          "name": "本仓明示豁免/追溯的写法（D-81）",
+          "command": "sed -n '44p' docs/planning/task-dispatch-2026-12-13.md",
+          "exit": 0,
+          "output": "D-81 …不重做交付、不改 tag/版本/CHANGELOG…「本卡一次性追溯不开先例」",
+          "reproduced": true,
+          "anchors": [
+            "docs/planning/task-dispatch-2026-12-13.md:44"
+          ]
+        },
+        {
+          "name": "REQ 的 SH-224 先例",
+          "command": "sed -n '6,10p;170,174p' issues/selfhost/sh224-template-format-single-alloc.md; git log -1 --format='%h %ci %s' 3daba7c2a",
+          "exit": 0,
+          "output": "| 状态 | verified |\n…D-64（docs/planning/task-dispatch-2026-12-13.md:61 ⑧）明确 SH-224/225/199/200 账面收口（翻 verified）随批清，故本次账面收口获授权。\n3daba7c2a 2026-12-27 12:30:02 +0700 docs(selfhost): SH-224 最终复核 verified；check-ledger 同步",
+          "reproduced": true,
+          "anchors": [
+            "issues/selfhost/sh224-template-format-single-alloc.md:8",
+            "issues/selfhost/sh224-template-format-single-alloc.md:172",
+            "commit:3daba7c2a"
+          ]
+        },
+        {
+          "name": "REQ 的 SH-203 先例（独立 PATCH 指向修复提交、版本动作延后）",
+          "command": "sed -n '6,8p;186,192p' issues/selfhost/sh203-lowertypes-latent-bounds.md; git show --stat --format='%h %ci %s' eeeafb2ac | head -8",
+          "exit": 0,
+          "output": "| 状态 | verified |\n- 验收逐条：…独立 PATCH（`eeeafb2ac`）✓。\n- 版本动作：按 V-3/D-20④，修复已入库但 CHANGELOG/tag 未落——随 M1 批收口（12-25～01-02）由 DEV 补发版动作…\n- 签收：REV（`review-p42` 席位，2026-12-18）。\neeeafb2ac 2026-12-17 23:16:30 +0700 fix(ct-ast): SH-203 LowerTypes init 重写越界…（7 files，不含 CHANGELOG.md / main.ct）",
+          "reproduced": true,
+          "anchors": [
+            "issues/selfhost/sh203-lowertypes-latent-bounds.md:7",
+            "issues/selfhost/sh203-lowertypes-latent-bounds.md:188",
+            "issues/selfhost/sh203-lowertypes-latent-bounds.md:191",
+            "commit:eeeafb2ac"
+          ]
+        }
+      ],
+      "anchors": [
+        "docs/planning/task-dispatch-2026-12-13.md:61",
+        "docs/planning/master-schedule.md:134",
+        "issues/selfhost/sh199-lower-session-deref-before-null.md:32",
+        "issues/selfhost/sh200-setsource-return-ignored-sigsegv.md:25-26",
+        "docs/planning/task-dispatch-2026-12-13.md:44",
+        "issues/selfhost/sh224-template-format-single-alloc.md:172",
+        "issues/selfhost/sh203-lowertypes-latent-bounds.md:188-191"
+      ]
+    },
+    {
+      "id": "J-2",
+      "question": "两卡「独立 PATCH」是否已满足",
+      "reproduced": true,
+      "reproduced_note": "版本动作事实无争议：CTC_VERSION 仍 1.9.0、CHANGELOG 无 SH-199/200、无 tag 包含两个修复提交、v1.9.0 tag 早于修复。双方分歧在口径：REQ 主张「独立 PATCH」本仓先例=独立修复提交（SH-203：`独立 PATCH(eeeafb2ac)✓` 且版本动作延后），REV 主张卡面明列且版本动作确不可缺。证据席只复现事实。",
+      "sides": {
+        "REQ": "独立修复提交已有（cce806360 / 02ca2e091）；SH-203 由 REV 以「独立 PATCH(eeeafb2ac)✓」签收 verified 时 CHANGELOG 条目次日才随 v1.8.1 批次落；同批 SH-224 已在版本 1.9.0 时翻 verified。版本动作可延后批量补。",
+        "REV": "卡面 :32/:26 的「独立 PATCH」= 版本动作；修复提交不是 PATCH（无版本移动、无 CHANGELOG、无 tag 归属）；SH-203 是异类（其卡 :191 显式记版本动作延后，199/200 无此记录）。HEAD 上它为 0 次落地。"
+      },
+      "checks": [
+        {
+          "name": "tag 归属",
+          "command": "cd /Users/samxx/dsh-ws/ct-lang && echo \"199=$(git tag --contains cce806360 | wc -l | tr -d ' ') 200=$(git tag --contains 02ca2e091 | wc -l | tr -d ' ')\"",
+          "exit": 0,
+          "output": "199=0 200=0",
+          "reproduced": true,
+          "anchors": [
+            "commit:cce806360",
+            "commit:02ca2e091",
+            "tag:v1.9.0"
+          ]
+        },
+        {
+          "name": "CTC_VERSION",
+          "command": "grep -n 'CTC_VERSION' selfhost/ct-ast/main.ct | head -1",
+          "exit": 0,
+          "output": "72:#define CTC_VERSION \"1.9.0\"",
+          "reproduced": true,
+          "anchors": [
+            "selfhost/ct-ast/main.ct:72"
+          ]
+        },
+        {
+          "name": "CHANGELOG 条目与自 v1.9.0 起的变更",
+          "command": "grep -n 'SH-199\\|SH-200' CHANGELOG.md; echo rc=$?; git log --oneline v1.9.0..HEAD -- CHANGELOG.md; sed -n '5p' CHANGELOG.md",
+          "exit": 1,
+          "output": "grep 无匹配 rc=1；git log 无输出；CHANGELOG.md:5 = `## v1.9.0（2026-12-22）`",
+          "reproduced": true,
+          "anchors": [
+            "CHANGELOG.md:5"
+          ]
+        },
+        {
+          "name": "tag 与修复提交时间",
+          "command": "git log -1 --format='%h %ci %s' 32883685e; git log -1 --format='%h %ci %s' cce806360; git log -1 --format='%h %ci %s' 02ca2e091",
+          "exit": 0,
+          "output": "32883685e 2026-12-22 11:46:34 +0700 release(sh225): v1.9.0——字符串转换 API 对称化（MINOR）\ncce806360 2026-12-22 18:03:00 +0700 fix(sh199): lw_session_new 先检查 calloc 结果再解引用\n02ca2e091 2026-12-22 18:39:31 +0700 fix(sh200): 两处 BndCfg::set_source 返回值不再丢弃",
+          "reproduced": true,
+          "anchors": [
+            "commit:32883685e",
+            "commit:cce806360",
+            "commit:02ca2e091"
+          ]
+        },
+        {
+          "name": "修复提交已在远端（REV E1-4）",
+          "command": "for c in cce806360 02ca2e091 b4be0e099; do echo -n \"$c: \"; git branch -r --contains $c | tr '\\n' ' '; echo; done",
+          "exit": 0,
+          "output": "cce806360: origin/HEAD -> origin/main origin/issue/sh195-d2-tagging origin/issue/sh195-d2-units origin/main\n02ca2e091: 同上\nb4be0e099: 同上",
+          "reproduced": true,
+          "anchors": [
+            "commit:cce806360",
+            "commit:02ca2e091",
+            "commit:b4be0e099"
+          ]
+        },
+        {
+          "name": "REQ 先例：SH-203 的「独立 PATCH」与实际版本动作",
+          "command": "git show --stat --format='%h %ci %s' eeeafb2ac | head -8; git log -S 'SH-203' --format='%h %ci %s' -- CHANGELOG.md | tail -1; grep -n '^## v1.8.1' CHANGELOG.md; sed -n '58p' CHANGELOG.md",
+          "exit": 0,
+          "output": "eeeafb2ac 2026-12-17 … fix(ct-ast): SH-203…（stat 7 files，无 CHANGELOG.md/main.ct）\nca58e4a90 2026-12-19 19:22:19 +0700 release: ct v1.8.1 — D-50 版本重排 + M1 提前收口\n40:## v1.8.1（2026-12-19）\n58:- **SH-203**：`LowerTypes` 初始化重写的越界修复；",
+          "reproduced": true,
+          "anchors": [
+            "commit:eeeafb2ac",
+            "commit:ca58e4a90",
+            "CHANGELOG.md:40",
+            "CHANGELOG.md:58"
+          ]
+        },
+        {
+          "name": "台账当前记录",
+          "command": "sed -n '27,28p' docs/planning/check-ledger.md",
+          "exit": 0,
+          "output": "SH-199：证据成立，保持 open…硬缺口=独立 PATCH 未落…V-3/V-5 版本动作与 CHANGELOG 未做；D-64 ⑧ 账面收口不等于豁免验收；待 REV 豁免或补 PATCH\nSH-200：证据部分成立，保持 open…硬缺口=独立 PATCH + OOM fail_at 实跑证据未归档…修复提交 02ca2e091/b4be0e099 无版本动作，CHANGELOG 与 CTC_VERSION 仍 v1.9.0",
+          "reproduced": true,
+          "anchors": [
+            "docs/planning/check-ledger.md:27-28"
+          ]
+        }
+      ],
+      "anchors": [
+        "selfhost/ct-ast/main.ct:72",
+        "CHANGELOG.md:5",
+        "issues/selfhost/sh199-lower-session-deref-before-null.md:32",
+        "issues/selfhost/sh200-setsource-return-ignored-sigsegv.md:26",
+        "issues/selfhost/sh203-lowertypes-latent-bounds.md:188",
+        "issues/selfhost/sh203-lowertypes-latent-bounds.md:191",
+        "docs/planning/check-ledger.md:27-28"
+      ]
+    },
+    {
+      "id": "J-3",
+      "question": "SH-200 的 fail_at=60/43 OOM 注入证据是否已归档并可复现",
+      "reproduced": true,
+      "reproduced_note": "「未归档」可复现：非卡/非 battle 范围内 fail_at=60/43 仅命中 check-ledger 自己的缺口记录，oom_inject 零命中，夹具是静态源码检查。卡面 fail_at 注入的实跑复现为 skip：仓库无 oom_inject.so/fail_at 夹具/归档命令，证据席未自建注入器，不能断言或默绿。",
+      "sides": {
+        "REQ": "未满足卡面 fail_at 原始输出口径；但缺陷语义已由静态夹具红/绿 + checker 独立注入扫 1..600 / 1..400 无 SIGSEGV 覆盖，缺的是归档格式。",
+        "REV": "卡面 :25 要注入红/绿运行证据；仓库内无归档、夹具是静态检查；checker 自建 DYLD 仅行为侧证，不补绿。"
+      },
+      "checks": [
+        {
+          "name": "fail_at=60/43 在受控文件内的命中",
+          "command": "git grep -n 'fail_at=60\\|fail_at=43' -- ':!issues/**' ':!battle/**'; echo rc=$?",
+          "exit": 0,
+          "output": "docs/planning/check-ledger.md:28| …硬缺口=独立 PATCH + OOM fail_at 实跑证据未归档 …卡面 fail_at=60/43 注入原始输出缺失，checker 自建 DYLD 注入仅作行为侧证",
+          "reproduced": true,
+          "anchors": [
+            "docs/planning/check-ledger.md:28"
+          ]
+        },
+        {
+          "name": "oom_inject 在受控文件内的命中",
+          "command": "git grep -n 'oom_inject' -- ':!issues/**' ':!battle/**'; echo rc=$?",
+          "exit": 1,
+          "output": "（无输出）rc=1",
+          "reproduced": true,
+          "anchors": []
+        },
+        {
+          "name": "SH-200 夹具是静态源码检查",
+          "command": "grep -n -E 'oom|fail_at|DYLD' test/ast/sh200_setsource_checked.sh || echo '(no oom/fail_at/DYLD token in fixture)'",
+          "exit": 0,
+          "output": "(no oom/fail_at/DYLD token in fixture)",
+          "reproduced": true,
+          "anchors": [
+            "test/ast/sh200_setsource_checked.sh:1"
+          ]
+        },
+        {
+          "name": "SH-200 卡面自述缺口",
+          "command": "sed -n '73,80p' issues/selfhost/sh200-setsource-return-ignored-sigsegv.md",
+          "exit": 0,
+          "output": "- OOM 注入实跑（验收 :25）缺证据：…没有 fail_at=60/43 的注入红/绿原始输出；oom_inject.so / fail_at 夹具不在仓库内（battle/sh155-oom-policy/verdict.md:82-88 亦记“复跑方式未查”）。checker 自建单点注入抽验…非卡面 fail_at 口径，不能据以补绿。",
+          "reproduced": true,
+          "anchors": [
+            "issues/selfhost/sh200-setsource-return-ignored-sigsegv.md:73-79"
+          ]
+        },
+        {
+          "name": "sh155 对 oom_inject 复跑方式的记录",
+          "command": "sed -n '95,99p' battle/sh155-oom-policy/verdict.md",
+          "exit": 0,
+          "output": "- `oom_inject.so` 的复跑方式未查：裁定二的验收判据需要这个工具，本席没确认它还在不在、怎么跑；",
+          "reproduced": true,
+          "anchors": [
+            "battle/sh155-oom-policy/verdict.md:97"
+          ]
+        },
+        {
+          "name": "通用 OOM shim 存在（不等于卡面工具）",
+          "command": "ls test/memory/sh155_oom/; grep -n 'fail_at\\|oom_inject' test/memory/sh155_oom/* | head",
+          "exit": 0,
+          "output": "oomshim.h oomwrap.c prog.ct run.sh（grep 无 fail_at/oom_inject 命中）",
+          "reproduced": true,
+          "anchors": [
+            "test/memory/sh155_oom/run.sh"
+          ]
+        }
+      ],
+      "anchors": [
+        "issues/selfhost/sh200-setsource-return-ignored-sigsegv.md:25",
+        "issues/selfhost/sh200-setsource-return-ignored-sigsegv.md:73-79",
+        "docs/planning/check-ledger.md:28",
+        "battle/sh155-oom-policy/verdict.md:97",
+        "test/ast/sh200_setsource_checked.sh:1"
+      ]
+    },
+    {
+      "id": "J-4",
+      "question": "若需补 PATCH，是否可在不重写既有修复历史的前提下按 V-3/V-5 完成",
+      "reproduced": true,
+      "reproduced_note": "规范文本、门禁范围、已推送历史、批量版本先例均可复现。可走的前向路径有明示依据：D-48 A②（USER 2026-12-18 批「版本动作批量化」）与 D-43⑨（SH-203 等已修未发版项留 M1 批收口）及 SH-203 先例；但 V-5 同时禁止纯版本独立提交，且 199/200 尚无 REV/USER 明示处置。是否「按 V-3/V-5 可完成」取决于采用哪条已授权路径，证据席不裁决。",
+      "sides": {
+        "REQ": "V-5 使「后补逐 fix 独立 PATCH」不可执行（只改版本号提交判失败；改写历史需用户授权），可行路径是 D-43⑨/D-20④ 式批量补账。",
+        "REV": "可在不重写已推送历史的前提下补，但需明示决策解决 V-5 与已推送历史的冲突；不是零成本、不是自动路径。现有 SH-203 先例与 D-48 A② 批量化已给出路径，但仍需对 199/200 的明示处置。"
+      },
+      "checks": [
+        {
+          "name": "V-3 / V-5 规范文本",
+          "command": "grep -n '^| V-3 \\|^| V-5 ' AGENTS.md | cut -c1-200; grep -n '^| V-3 \\|^| V-5 ' docs/spec/ai-coding-workflow.md | cut -c1-200",
+          "exit": 0,
+          "output": "AGENTS.md:146 V-3「PATCH 与 fix 严格一一对应：一次 fix 一处缺陷、只 +1 一次…」\nAGENTS.md:148 V-5「版本号随它所标记的那次 fix / phase 收口在同一提交内移动；版本号不是独立事项，不另开提交…只改版本号、不改任何行为或收口的提交 → 失败」\ndocs/spec/ai-coding-workflow.md:684/686 同文",
+          "reproduced": true,
+          "anchors": [
+            "AGENTS.md:146",
+            "AGENTS.md:148",
+            "docs/spec/ai-coding-workflow.md:684",
+            "docs/spec/ai-coding-workflow.md:686"
+          ]
+        },
+        {
+          "name": "g8 当前绿且其范围不含 V-3/V-5",
+          "command": "bash tools/check.sh g8 2>/dev/null; echo EXIT=$?; grep -c 'V-3\\|V-5\\|PATCH' tools/gates/version_coherence.py; sed -n '1,8p' tools/gates/version_coherence.py",
+          "exit": 0,
+          "output": "g8: OK (PN-2 version coherence; 9 legacy offsets)\nEXIT=0\n0\n\"\"\"PN-2 version coherence (G8): every phase tag's MINOR equals its phase number, and every phase card's version-minor equals it too…\"\"\"",
+          "reproduced": true,
+          "anchors": [
+            "tools/gates/version_coherence.py:1-8"
+          ]
+        },
+        {
+          "name": "修复已在 origin/main（改写历史需强推）",
+          "command": "for c in cce806360 02ca2e091 b4be0e099; do echo -n \"$c: \"; git branch -r --contains $c | tr '\\n' ' '; echo; done; grep -n '分支推送' AGENTS.md | head -2",
+          "exit": 0,
+          "output": "三个提交均含 origin/main；AGENTS.md:150「分支推送不受本条影响，仍按 6.5 须用户显式指令」；AGENTS.md:171「分支推送与对外发布仍须用户显式指令」",
+          "reproduced": true,
+          "anchors": [
+            "AGENTS.md:150",
+            "AGENTS.md:171"
+          ]
+        },
+        {
+          "name": "USER 批准的批量版本动作（D-48 A②）与批量先例（D-43⑨）",
+          "command": "sed -n '77p' docs/planning/task-dispatch-2026-12-13.md | cut -c1-400; sed -n '82p' docs/planning/task-dispatch-2026-12-13.md | cut -c1-700",
+          "exit": 0,
+          "output": "D-48（USER 2026-12-18 批）A②「版本动作批量化——每个窗口收口时批量发版（v1.8.x 按序取号），不再逐卡打回（D-43⑨ 型问题就此消失）」。\nD-43⑨「版本合规缺口打回：SH-155/165/203/217 已修未发版，DEV 于 M1 批收口（12-25～01-02）补 CHANGELOG+tag…」",
+          "reproduced": true,
+          "anchors": [
+            "docs/planning/task-dispatch-2026-12-13.md:77",
+            "docs/planning/task-dispatch-2026-12-13.md:82",
+            "docs/planning/task-dispatch-2026-12-13.md:31"
+          ]
+        },
+        {
+          "name": "SH-203 批量补账先例已落地",
+          "command": "git log -S 'SH-203' --format='%h %ci %s' -- CHANGELOG.md | tail -1; sed -n '40p;58p' CHANGELOG.md",
+          "exit": 0,
+          "output": "ca58e4a90 2026-12-19 19:22:19 +0700 release: ct v1.8.1 — D-50 版本重排 + M1 提前收口\n## v1.8.1（2026-12-19）\n- **SH-203**：`LowerTypes` 初始化重写的越界修复；",
+          "reproduced": true,
+          "anchors": [
+            "commit:ca58e4a90",
+            "CHANGELOG.md:58"
+          ]
+        },
+        {
+          "name": "待决状态（台账）",
+          "command": "grep -n '待 REV 豁免或补 PATCH' docs/planning/check-ledger.md; sed -n '79,80p' issues/selfhost/sh200-setsource-return-ignored-sigsegv.md",
+          "exit": 0,
+          "output": "check-ledger.md:27「…D-64 ⑧ 账面收口不等于豁免验收；待 REV 豁免或补 PATCH」；SH-200 卡 :79「D-64 ⑧…是收口授权，不豁免 :26 的独立 PATCH 与 :25 的注入实跑证据；故保持 open」",
+          "reproduced": true,
+          "anchors": [
+            "docs/planning/check-ledger.md:27",
+            "issues/selfhost/sh200-setsource-return-ignored-sigsegv.md:79-80"
+          ]
+        }
+      ],
+      "anchors": [
+        "AGENTS.md:146",
+        "AGENTS.md:148",
+        "AGENTS.md:150",
+        "docs/planning/task-dispatch-2026-12-13.md:77",
+        "docs/planning/task-dispatch-2026-12-13.md:82",
+        "docs/planning/check-ledger.md:27",
+        "tools/gates/version_coherence.py:1-8"
+      ]
+    }
+  ],
+  "skips": [
+    {
+      "item": "重跑 SH-200 卡面 fail_at=60/43 OOM 注入",
+      "reason": "仓库无 oom_inject.so、无 fail_at 选择夹具、无归档命令/原始输出；需自写 LD_PRELOAD 注入器并确定 fail_at 序号，超出证据席只读范围。记为 skip，不默绿。"
+    },
+    {
+      "item": "重跑 checker 自建 DYLD 注入（扫 greeter 1..600 / match_adt 1..400）",
+      "reason": "仅见卡面 :75-77 叙述，无归档原始输出/脚本；未自建注入器，skip。"
+    },
+    {
+      "item": "重跑 SH-199 的 calloc 置零 OOM 注入",
+      "reason": "卡面 :64-66 有 checker 自述（rc=1 无 SIGSEGV / 旧序 rc=139），但无归档原始输出；证据席未构建编译器复跑，skip。"
+    },
+    {
+      "item": "重跑 check-seed / check-all / CI",
+      "reason": "预算内未执行（需重签 seed/完整门禁或联网查 CI）；双方均不争议其成立，卡面自查记录为 19 hard gates green、seed 两轮 byte-identical；本席未实测，skip。"
+    }
+  ],
+  "red_green_reproduction": {
+    "note": "两侧共同引用的夹具红/绿本身已复跑成立（非争议点）。红证用 git show 提取基线到 /tmp 副本，未改仓库。",
+    "sh199": {
+      "red_command": "git show 3a3c1735a:selfhost/ct-ast/lir/Lower.h.ct > /tmp/ev199/...; git show 3a3c1735a:bootstrap/ct-ast/Lower.c > /tmp/ev199/...; sh test/ast/sh199_null_check_order.sh x /tmp/ev199",
+      "red_exit": 1,
+      "red_output": "FAIL sh199: 'if (!w) return 0;' is at body line 7, but '*w = g_lw_proto;' is at 6 -- the check must come first",
+      "green_command": "sh test/ast/sh199_null_check_order.sh x",
+      "green_exit": 0,
+      "green_output": "sh199: OK (calloc result checked before the first dereference)"
+    },
+    "sh200": {
+      "red_command": "git show cce806360:selfhost/ct-ast/build/Module.h.ct > /tmp/ev200/...; sh test/ast/sh200_setsource_checked.sh /tmp/ev200",
+      "red_exit": 1,
+      "red_output": "FAIL sh200: set_source call at line 593 discards its status; next line is:         return 0;\nFAIL sh200: set_source call at line 728 discards its status; next line is:         cstrict = (!is_map && ...) ? 1 : 0;",
+      "green_command": "sh test/ast/sh200_setsource_checked.sh",
+      "green_exit": 0,
+      "green_output": "sh200: OK (2 set_source call site(s) checked, buffer freed on failure)"
+    }
+  },
+  "files_touched": [
+    "battle/sh199-200-closeout/verify.json"
+  ],
+  "evidence": [
+    {
+      "name": "D-64 ⑧ 原文",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && grep -o '⑧SH-224/225/199/200 账面收口（翻 verified）随批清' docs/planning/task-dispatch-2026-12-13.md",
+      "exit": 0,
+      "output": "⑧SH-224/225/199/200 账面收口（翻 verified）随批清",
+      "reproduced": true,
+      "anchors": [
+        "docs/planning/task-dispatch-2026-12-13.md:61"
+      ],
+      "id": "E-1",
+      "purpose": "J-1: D-64 ⑧ 原文"
+    },
+    {
+      "name": "D-64 行的用词（豁免/验收）",
+      "command": "sed -n '61p' docs/planning/task-dispatch-2026-12-13.md | grep -c '豁免'; sed -n '61p' docs/planning/task-dispatch-2026-12-13.md | grep -c '验收'",
+      "exit": 0,
+      "output": "豁免=1（唯一出现为「（104+24 豁免）」，指迁移豁免，与验收无关）；验收=0",
+      "reproduced": true,
+      "anchors": [
+        "docs/planning/task-dispatch-2026-12-13.md:61"
+      ],
+      "id": "E-2",
+      "purpose": "J-1: D-64 行的用词（豁免/验收）"
+    },
+    {
+      "name": "SH-199 / SH-200 验收原文",
+      "command": "sed -n '31,32p' issues/selfhost/sh199-lower-session-deref-before-null.md; sed -n '24,26p' issues/selfhost/sh200-setsource-return-ignored-sigsegv.md",
+      "exit": 0,
+      "output": "SH-199:\n- OOM 注入命中该 calloc → 干净失败 rc≠0，无 SIGSEGV；\n- seed 两轮逐字节；`check-all` 绿；独立 PATCH。\nSH-200:\n- OOM 注入 fail_at=60/43 复现红 → 修复后干净失败（rc≠0 无 SIGSEGV）；\n- seed 两轮逐字节；`check-all` 绿；独立 PATCH。",
+      "reproduced": true,
+      "anchors": [
+        "issues/selfhost/sh199-lower-session-deref-before-null.md:31-32",
+        "issues/selfhost/sh200-setsource-return-ignored-sigsegv.md:25-26"
+      ],
+      "id": "E-3",
+      "purpose": "J-1: SH-199 / SH-200 验收原文"
+    },
+    {
+      "name": "同批排期行的判据",
+      "command": "sed -n '134p' docs/planning/master-schedule.md",
+      "exit": 0,
+      "output": "……SH-224/225/199/200 账面收口随批 | selfhost 源码 | DEV | 各卡红/绿证 + 验收 |",
+      "reproduced": true,
+      "anchors": [
+        "docs/planning/master-schedule.md:134"
+      ],
+      "id": "E-4",
+      "purpose": "J-1: 同批排期行的判据"
+    },
+    {
+      "name": "本仓明示豁免/追溯的写法（D-81）",
+      "command": "sed -n '44p' docs/planning/task-dispatch-2026-12-13.md",
+      "exit": 0,
+      "output": "D-81 …不重做交付、不改 tag/版本/CHANGELOG…「本卡一次性追溯不开先例」",
+      "reproduced": true,
+      "anchors": [
+        "docs/planning/task-dispatch-2026-12-13.md:44"
+      ],
+      "id": "E-5",
+      "purpose": "J-1: 本仓明示豁免/追溯的写法（D-81）"
+    },
+    {
+      "name": "REQ 的 SH-224 先例",
+      "command": "sed -n '6,10p;170,174p' issues/selfhost/sh224-template-format-single-alloc.md; git log -1 --format='%h %ci %s' 3daba7c2a",
+      "exit": 0,
+      "output": "| 状态 | verified |\n…D-64（docs/planning/task-dispatch-2026-12-13.md:61 ⑧）明确 SH-224/225/199/200 账面收口（翻 verified）随批清，故本次账面收口获授权。\n3daba7c2a 2026-12-27 12:30:02 +0700 docs(selfhost): SH-224 最终复核 verified；check-ledger 同步",
+      "reproduced": true,
+      "anchors": [
+        "issues/selfhost/sh224-template-format-single-alloc.md:8",
+        "issues/selfhost/sh224-template-format-single-alloc.md:172",
+        "commit:3daba7c2a"
+      ],
+      "id": "E-6",
+      "purpose": "J-1: REQ 的 SH-224 先例"
+    },
+    {
+      "name": "REQ 的 SH-203 先例（独立 PATCH 指向修复提交、版本动作延后）",
+      "command": "sed -n '6,8p;186,192p' issues/selfhost/sh203-lowertypes-latent-bounds.md; git show --stat --format='%h %ci %s' eeeafb2ac | head -8",
+      "exit": 0,
+      "output": "| 状态 | verified |\n- 验收逐条：…独立 PATCH（`eeeafb2ac`）✓。\n- 版本动作：按 V-3/D-20④，修复已入库但 CHANGELOG/tag 未落——随 M1 批收口（12-25～01-02）由 DEV 补发版动作…\n- 签收：REV（`review-p42` 席位，2026-12-18）。\neeeafb2ac 2026-12-17 23:16:30 +0700 fix(ct-ast): SH-203 LowerTypes init 重写越界…（7 files，不含 CHANGELOG.md / main.ct）",
+      "reproduced": true,
+      "anchors": [
+        "issues/selfhost/sh203-lowertypes-latent-bounds.md:7",
+        "issues/selfhost/sh203-lowertypes-latent-bounds.md:188",
+        "issues/selfhost/sh203-lowertypes-latent-bounds.md:191",
+        "commit:eeeafb2ac"
+      ],
+      "id": "E-7",
+      "purpose": "J-1: REQ 的 SH-203 先例（独立 PATCH 指向修复提交、版本动作延后）"
+    },
+    {
+      "name": "tag 归属",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang && echo \"199=$(git tag --contains cce806360 | wc -l | tr -d ' ') 200=$(git tag --contains 02ca2e091 | wc -l | tr -d ' ')\"",
+      "exit": 0,
+      "output": "199=0 200=0",
+      "reproduced": true,
+      "anchors": [
+        "commit:cce806360",
+        "commit:02ca2e091",
+        "tag:v1.9.0"
+      ],
+      "id": "E-8",
+      "purpose": "J-2: tag 归属"
+    },
+    {
+      "name": "CTC_VERSION",
+      "command": "grep -n 'CTC_VERSION' selfhost/ct-ast/main.ct | head -1",
+      "exit": 0,
+      "output": "72:#define CTC_VERSION \"1.9.0\"",
+      "reproduced": true,
+      "anchors": [
+        "selfhost/ct-ast/main.ct:72"
+      ],
+      "id": "E-9",
+      "purpose": "J-2: CTC_VERSION"
+    },
+    {
+      "name": "CHANGELOG 条目与自 v1.9.0 起的变更",
+      "command": "grep -n 'SH-199\\|SH-200' CHANGELOG.md; echo rc=$?; git log --oneline v1.9.0..HEAD -- CHANGELOG.md; sed -n '5p' CHANGELOG.md",
+      "exit": 1,
+      "output": "grep 无匹配 rc=1；git log 无输出；CHANGELOG.md:5 = `## v1.9.0（2026-12-22）`",
+      "reproduced": true,
+      "anchors": [
+        "CHANGELOG.md:5"
+      ],
+      "id": "E-10",
+      "purpose": "J-2: CHANGELOG 条目与自 v1.9.0 起的变更"
+    },
+    {
+      "name": "tag 与修复提交时间",
+      "command": "git log -1 --format='%h %ci %s' 32883685e; git log -1 --format='%h %ci %s' cce806360; git log -1 --format='%h %ci %s' 02ca2e091",
+      "exit": 0,
+      "output": "32883685e 2026-12-22 11:46:34 +0700 release(sh225): v1.9.0——字符串转换 API 对称化（MINOR）\ncce806360 2026-12-22 18:03:00 +0700 fix(sh199): lw_session_new 先检查 calloc 结果再解引用\n02ca2e091 2026-12-22 18:39:31 +0700 fix(sh200): 两处 BndCfg::set_source 返回值不再丢弃",
+      "reproduced": true,
+      "anchors": [
+        "commit:32883685e",
+        "commit:cce806360",
+        "commit:02ca2e091"
+      ],
+      "id": "E-11",
+      "purpose": "J-2: tag 与修复提交时间"
+    },
+    {
+      "name": "修复提交已在远端（REV E1-4）",
+      "command": "for c in cce806360 02ca2e091 b4be0e099; do echo -n \"$c: \"; git branch -r --contains $c | tr '\\n' ' '; echo; done",
+      "exit": 0,
+      "output": "cce806360: origin/HEAD -> origin/main origin/issue/sh195-d2-tagging origin/issue/sh195-d2-units origin/main\n02ca2e091: 同上\nb4be0e099: 同上",
+      "reproduced": true,
+      "anchors": [
+        "commit:cce806360",
+        "commit:02ca2e091",
+        "commit:b4be0e099"
+      ],
+      "id": "E-12",
+      "purpose": "J-2: 修复提交已在远端（REV E1-4）"
+    },
+    {
+      "name": "REQ 先例：SH-203 的「独立 PATCH」与实际版本动作",
+      "command": "git show --stat --format='%h %ci %s' eeeafb2ac | head -8; git log -S 'SH-203' --format='%h %ci %s' -- CHANGELOG.md | tail -1; grep -n '^## v1.8.1' CHANGELOG.md; sed -n '58p' CHANGELOG.md",
+      "exit": 0,
+      "output": "eeeafb2ac 2026-12-17 … fix(ct-ast): SH-203…（stat 7 files，无 CHANGELOG.md/main.ct）\nca58e4a90 2026-12-19 19:22:19 +0700 release: ct v1.8.1 — D-50 版本重排 + M1 提前收口\n40:## v1.8.1（2026-12-19）\n58:- **SH-203**：`LowerTypes` 初始化重写的越界修复；",
+      "reproduced": true,
+      "anchors": [
+        "commit:eeeafb2ac",
+        "commit:ca58e4a90",
+        "CHANGELOG.md:40",
+        "CHANGELOG.md:58"
+      ],
+      "id": "E-13",
+      "purpose": "J-2: REQ 先例：SH-203 的「独立 PATCH」与实际版本动作"
+    },
+    {
+      "name": "台账当前记录",
+      "command": "sed -n '27,28p' docs/planning/check-ledger.md",
+      "exit": 0,
+      "output": "SH-199：证据成立，保持 open…硬缺口=独立 PATCH 未落…V-3/V-5 版本动作与 CHANGELOG 未做；D-64 ⑧ 账面收口不等于豁免验收；待 REV 豁免或补 PATCH\nSH-200：证据部分成立，保持 open…硬缺口=独立 PATCH + OOM fail_at 实跑证据未归档…修复提交 02ca2e091/b4be0e099 无版本动作，CHANGELOG 与 CTC_VERSION 仍 v1.9.0",
+      "reproduced": true,
+      "anchors": [
+        "docs/planning/check-ledger.md:27-28"
+      ],
+      "id": "E-14",
+      "purpose": "J-2: 台账当前记录"
+    },
+    {
+      "name": "fail_at=60/43 在受控文件内的命中",
+      "command": "git grep -n 'fail_at=60\\|fail_at=43' -- ':!issues/**' ':!battle/**'; echo rc=$?",
+      "exit": 0,
+      "output": "docs/planning/check-ledger.md:28| …硬缺口=独立 PATCH + OOM fail_at 实跑证据未归档 …卡面 fail_at=60/43 注入原始输出缺失，checker 自建 DYLD 注入仅作行为侧证",
+      "reproduced": true,
+      "anchors": [
+        "docs/planning/check-ledger.md:28"
+      ],
+      "id": "E-15",
+      "purpose": "J-3: fail_at=60/43 在受控文件内的命中"
+    },
+    {
+      "name": "oom_inject 在受控文件内的命中",
+      "command": "git grep -n 'oom_inject' -- ':!issues/**' ':!battle/**'; echo rc=$?",
+      "exit": 1,
+      "output": "（无输出）rc=1",
+      "reproduced": true,
+      "anchors": [],
+      "id": "E-16",
+      "purpose": "J-3: oom_inject 在受控文件内的命中"
+    },
+    {
+      "name": "SH-200 夹具是静态源码检查",
+      "command": "grep -n -E 'oom|fail_at|DYLD' test/ast/sh200_setsource_checked.sh || echo '(no oom/fail_at/DYLD token in fixture)'",
+      "exit": 0,
+      "output": "(no oom/fail_at/DYLD token in fixture)",
+      "reproduced": true,
+      "anchors": [
+        "test/ast/sh200_setsource_checked.sh:1"
+      ],
+      "id": "E-17",
+      "purpose": "J-3: SH-200 夹具是静态源码检查"
+    },
+    {
+      "name": "SH-200 卡面自述缺口",
+      "command": "sed -n '73,80p' issues/selfhost/sh200-setsource-return-ignored-sigsegv.md",
+      "exit": 0,
+      "output": "- OOM 注入实跑（验收 :25）缺证据：…没有 fail_at=60/43 的注入红/绿原始输出；oom_inject.so / fail_at 夹具不在仓库内（battle/sh155-oom-policy/verdict.md:82-88 亦记“复跑方式未查”）。checker 自建单点注入抽验…非卡面 fail_at 口径，不能据以补绿。",
+      "reproduced": true,
+      "anchors": [
+        "issues/selfhost/sh200-setsource-return-ignored-sigsegv.md:73-79"
+      ],
+      "id": "E-18",
+      "purpose": "J-3: SH-200 卡面自述缺口"
+    },
+    {
+      "name": "sh155 对 oom_inject 复跑方式的记录",
+      "command": "sed -n '95,99p' battle/sh155-oom-policy/verdict.md",
+      "exit": 0,
+      "output": "- `oom_inject.so` 的复跑方式未查：裁定二的验收判据需要这个工具，本席没确认它还在不在、怎么跑；",
+      "reproduced": true,
+      "anchors": [
+        "battle/sh155-oom-policy/verdict.md:97"
+      ],
+      "id": "E-19",
+      "purpose": "J-3: sh155 对 oom_inject 复跑方式的记录"
+    },
+    {
+      "name": "通用 OOM shim 存在（不等于卡面工具）",
+      "command": "ls test/memory/sh155_oom/; grep -n 'fail_at\\|oom_inject' test/memory/sh155_oom/* | head",
+      "exit": 0,
+      "output": "oomshim.h oomwrap.c prog.ct run.sh（grep 无 fail_at/oom_inject 命中）",
+      "reproduced": true,
+      "anchors": [
+        "test/memory/sh155_oom/run.sh"
+      ],
+      "id": "E-20",
+      "purpose": "J-3: 通用 OOM shim 存在（不等于卡面工具）"
+    },
+    {
+      "name": "V-3 / V-5 规范文本",
+      "command": "grep -n '^| V-3 \\|^| V-5 ' AGENTS.md | cut -c1-200; grep -n '^| V-3 \\|^| V-5 ' docs/spec/ai-coding-workflow.md | cut -c1-200",
+      "exit": 0,
+      "output": "AGENTS.md:146 V-3「PATCH 与 fix 严格一一对应：一次 fix 一处缺陷、只 +1 一次…」\nAGENTS.md:148 V-5「版本号随它所标记的那次 fix / phase 收口在同一提交内移动；版本号不是独立事项，不另开提交…只改版本号、不改任何行为或收口的提交 → 失败」\ndocs/spec/ai-coding-workflow.md:684/686 同文",
+      "reproduced": true,
+      "anchors": [
+        "AGENTS.md:146",
+        "AGENTS.md:148",
+        "docs/spec/ai-coding-workflow.md:684",
+        "docs/spec/ai-coding-workflow.md:686"
+      ],
+      "id": "E-21",
+      "purpose": "J-4: V-3 / V-5 规范文本"
+    },
+    {
+      "name": "g8 当前绿且其范围不含 V-3/V-5",
+      "command": "bash tools/check.sh g8 2>/dev/null; echo EXIT=$?; grep -c 'V-3\\|V-5\\|PATCH' tools/gates/version_coherence.py; sed -n '1,8p' tools/gates/version_coherence.py",
+      "exit": 0,
+      "output": "g8: OK (PN-2 version coherence; 9 legacy offsets)\nEXIT=0\n0\n\"\"\"PN-2 version coherence (G8): every phase tag's MINOR equals its phase number, and every phase card's version-minor equals it too…\"\"\"",
+      "reproduced": true,
+      "anchors": [
+        "tools/gates/version_coherence.py:1-8"
+      ],
+      "id": "E-22",
+      "purpose": "J-4: g8 当前绿且其范围不含 V-3/V-5"
+    },
+    {
+      "name": "修复已在 origin/main（改写历史需强推）",
+      "command": "for c in cce806360 02ca2e091 b4be0e099; do echo -n \"$c: \"; git branch -r --contains $c | tr '\\n' ' '; echo; done; grep -n '分支推送' AGENTS.md | head -2",
+      "exit": 0,
+      "output": "三个提交均含 origin/main；AGENTS.md:150「分支推送不受本条影响，仍按 6.5 须用户显式指令」；AGENTS.md:171「分支推送与对外发布仍须用户显式指令」",
+      "reproduced": true,
+      "anchors": [
+        "AGENTS.md:150",
+        "AGENTS.md:171"
+      ],
+      "id": "E-23",
+      "purpose": "J-4: 修复已在 origin/main（改写历史需强推）"
+    },
+    {
+      "name": "USER 批准的批量版本动作（D-48 A②）与批量先例（D-43⑨）",
+      "command": "sed -n '77p' docs/planning/task-dispatch-2026-12-13.md | cut -c1-400; sed -n '82p' docs/planning/task-dispatch-2026-12-13.md | cut -c1-700",
+      "exit": 0,
+      "output": "D-48（USER 2026-12-18 批）A②「版本动作批量化——每个窗口收口时批量发版（v1.8.x 按序取号），不再逐卡打回（D-43⑨ 型问题就此消失）」。\nD-43⑨「版本合规缺口打回：SH-155/165/203/217 已修未发版，DEV 于 M1 批收口（12-25～01-02）补 CHANGELOG+tag…」",
+      "reproduced": true,
+      "anchors": [
+        "docs/planning/task-dispatch-2026-12-13.md:77",
+        "docs/planning/task-dispatch-2026-12-13.md:82",
+        "docs/planning/task-dispatch-2026-12-13.md:31"
+      ],
+      "id": "E-24",
+      "purpose": "J-4: USER 批准的批量版本动作（D-48 A②）与批量先例（D-43⑨）"
+    },
+    {
+      "name": "SH-203 批量补账先例已落地",
+      "command": "git log -S 'SH-203' --format='%h %ci %s' -- CHANGELOG.md | tail -1; sed -n '40p;58p' CHANGELOG.md",
+      "exit": 0,
+      "output": "ca58e4a90 2026-12-19 19:22:19 +0700 release: ct v1.8.1 — D-50 版本重排 + M1 提前收口\n## v1.8.1（2026-12-19）\n- **SH-203**：`LowerTypes` 初始化重写的越界修复；",
+      "reproduced": true,
+      "anchors": [
+        "commit:ca58e4a90",
+        "CHANGELOG.md:58"
+      ],
+      "id": "E-25",
+      "purpose": "J-4: SH-203 批量补账先例已落地"
+    },
+    {
+      "name": "待决状态（台账）",
+      "command": "grep -n '待 REV 豁免或补 PATCH' docs/planning/check-ledger.md; sed -n '79,80p' issues/selfhost/sh200-setsource-return-ignored-sigsegv.md",
+      "exit": 0,
+      "output": "check-ledger.md:27「…D-64 ⑧ 账面收口不等于豁免验收；待 REV 豁免或补 PATCH」；SH-200 卡 :79「D-64 ⑧…是收口授权，不豁免 :26 的独立 PATCH 与 :25 的注入实跑证据；故保持 open」",
+      "reproduced": true,
+      "anchors": [
+        "docs/planning/check-ledger.md:27",
+        "issues/selfhost/sh200-setsource-return-ignored-sigsegv.md:79-80"
+      ],
+      "id": "E-26",
+      "purpose": "J-4: 待决状态（台账）"
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "criterion": "D-64 ⑧ 的文本是否构成对 SH-199/200 独立 PATCH 验收的明确豁免",
+      "result": "reproduced",
+      "detail": "双方引用的文本均逐字复现；「是否构成明确豁免」是解释问题，文本本身可证的两点：(a) D-64 ⑧ 写有「翻 verified」且归属 USER 2026-12-22 排期重锚；(b) 该行未出现「验收」或 V-3/V-5，而同批排期行的判据栏仍写「各卡红/绿证 + 验收」。证据席不判定豁免是否成立。",
+      "evidence": [
+        "E-1",
+        "E-2",
+        "E-3",
+        "E-4",
+        "E-5",
+        "E-6",
+        "E-7"
+      ]
+    },
+    {
+      "id": "J-2",
+      "criterion": "两卡「独立 PATCH」是否已满足",
+      "result": "reproduced",
+      "detail": "版本动作事实无争议：CTC_VERSION 仍 1.9.0、CHANGELOG 无 SH-199/200、无 tag 包含两个修复提交、v1.9.0 tag 早于修复。双方分歧在口径：REQ 主张「独立 PATCH」本仓先例=独立修复提交（SH-203：`独立 PATCH(eeeafb2ac)✓` 且版本动作延后），REV 主张卡面明列且版本动作确不可缺。证据席只复现事实。",
+      "evidence": [
+        "E-8",
+        "E-9",
+        "E-10",
+        "E-11",
+        "E-12",
+        "E-13",
+        "E-14"
+      ]
+    },
+    {
+      "id": "J-3",
+      "criterion": "SH-200 的 fail_at=60/43 OOM 注入证据是否已归档并可复现",
+      "result": "reproduced",
+      "detail": "「未归档」可复现：非卡/非 battle 范围内 fail_at=60/43 仅命中 check-ledger 自己的缺口记录，oom_inject 零命中，夹具是静态源码检查。卡面 fail_at 注入的实跑复现为 skip：仓库无 oom_inject.so/fail_at 夹具/归档命令，证据席未自建注入器，不能断言或默绿。",
+      "evidence": [
+        "E-15",
+        "E-16",
+        "E-17",
+        "E-18",
+        "E-19",
+        "E-20"
+      ]
+    },
+    {
+      "id": "J-4",
+      "criterion": "若需补 PATCH，是否可在不重写既有修复历史的前提下按 V-3/V-5 完成",
+      "result": "reproduced",
+      "detail": "规范文本、门禁范围、已推送历史、批量版本先例均可复现。可走的前向路径有明示依据：D-48 A②（USER 2026-12-18 批「版本动作批量化」）与 D-43⑨（SH-203 等已修未发版项留 M1 批收口）及 SH-203 先例；但 V-5 同时禁止纯版本独立提交，且 199/200 尚无 REV/USER 明示处置。是否「按 V-3/V-5 可完成」取决于采用哪条已授权路径，证据席不裁决。",
+      "evidence": [
+        "E-21",
+        "E-22",
+        "E-23",
+        "E-24",
+        "E-25",
+        "E-26"
+      ]
+    }
+  ]
+}
