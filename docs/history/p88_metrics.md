@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=47736 emitted_after=130930 io_cap=4096
+     emitted_before=47736 emitted_after=130932 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1751,3 +1751,8 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   发射 C **199941 → 130930**
   （−69,011；用户单元 `.c` 的前置行按各自 pair 的引用保留，`ct_runtime.c` 不变）；
   同编译器重发的基线树 49119 → 47736（−1,383）。seed 两轮同源，切片清单 76。
+
+- **SH-209 DG-11 重复 free 阶梯切片（`PkgShaNsRec.sha_collect_rec` full/r 复用 TextNs::release）后的 live 校准**：
+  9 处 `free(full)`/`free(r)` 收敛为 `source::TextNs::release(&full, &fullcap)` 与
+  `source::TextNs::release(&r, &rcap)`（复用既有 helper，无新方法/无新 `char *`），发射 C
+  **130930 → 130932**（+2）。用户语料/seed 两轮不变，切片清单 76。

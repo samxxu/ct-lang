@@ -87,6 +87,8 @@ static int ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_sha_collect_rec(void *self, 
     char * full;
     char * r;
     int rc;
+    int fullcap = 0;
+    int rcap = 0;
     d = opendir(dir);
     if ((!d))     {
         return (-1);
@@ -112,7 +114,7 @@ static int ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_sha_collect_rec(void *self, 
             r = ct_pkg_PkgShaNs_sha_copy(e->d_name);
         }
         if ((!r))         {
-            free(full);
+            ct_source_TextNs_release((&full), (&fullcap));
             rc = (-1);
             break;
         }
@@ -130,14 +132,14 @@ static int ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_sha_collect_rec(void *self, 
         }
         if (S_ISDIR(st.st_mode))         {
             if (ct_pkg_PkgShaNs_sha_paths_add(sp, r) != 0)             {
-                free(full);
-                free(r);
+                ct_source_TextNs_release((&full), (&fullcap));
+                ct_source_TextNs_release((&r), (&rcap));
                 rc = (-1);
                 break;
             }
             if (ct_pkg_PkgShaNs_sha_collect(full, r, sp) != 0)             {
-                free(full);
-                free(r);
+                ct_source_TextNs_release((&full), (&fullcap));
+                ct_source_TextNs_release((&r), (&rcap));
                 rc = (-1);
                 break;
             }
@@ -145,8 +147,8 @@ static int ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_sha_collect_rec(void *self, 
         else         {
             if (S_ISREG(st.st_mode))             {
                 if (ct_pkg_PkgShaNs_sha_paths_add(sp, r) != 0)                 {
-                    free(full);
-                    free(r);
+                    ct_source_TextNs_release((&full), (&fullcap));
+                    ct_source_TextNs_release((&r), (&rcap));
                     rc = (-1);
                     break;
                 }
@@ -154,8 +156,8 @@ static int ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_sha_collect_rec(void *self, 
         }
         release:
             ;
-            free(full);
-            free(r);
+            ct_source_TextNs_release((&full), (&fullcap));
+            ct_source_TextNs_release((&r), (&rcap));
             if (rc != 0)             {
                 break;
             }

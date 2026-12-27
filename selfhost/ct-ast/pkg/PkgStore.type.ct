@@ -469,7 +469,7 @@ int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
     struct dirent *e;
     struct stat st;
     char *full, *r;
-    int rc;
+    int rc, fullcap = 0, rcap = 0;
 
     d = opendir(dir);
     if (!d) return -1;
@@ -482,7 +482,7 @@ int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
         if (!full) { rc = -1; break; }
         if (rel[0]) r = PkgShaNs::sha_join(rel, e->d_name);
         else        r = PkgShaNs::sha_copy(e->d_name);
-        if (!r) { free(full); rc = -1; break; }
+        if (!r) { source::TextNs::release(&full, &fullcap); rc = -1; break; }
         /* SH-177: lstat, not stat. The digest pass below uses lstat, and a
            walker that follows links describes a different tree than the one
            being hashed (`vendor/x.h.ct` behind a symlink, or a dangling link
@@ -526,14 +526,14 @@ int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
                so an empty directory is hashed too (the old walk only saw
                regular files and an empty directory was indistinguishable from
                no directory at all). */
-            if (PkgShaNs::sha_paths_add(sp, r) != 0) { free(full); free(r); rc = -1; break; }
-            if (PkgShaNs::sha_collect(full, r, sp) != 0) { free(full); free(r); rc = -1; break; }
+            if (PkgShaNs::sha_paths_add(sp, r) != 0) { source::TextNs::release(&full, &fullcap); source::TextNs::release(&r, &rcap); rc = -1; break; }
+            if (PkgShaNs::sha_collect(full, r, sp) != 0) { source::TextNs::release(&full, &fullcap); source::TextNs::release(&r, &rcap); rc = -1; break; }
         } else if (S_ISREG(st.st_mode)) {
-            if (PkgShaNs::sha_paths_add(sp, r) != 0) { free(full); free(r); rc = -1; break; }
+            if (PkgShaNs::sha_paths_add(sp, r) != 0) { source::TextNs::release(&full, &fullcap); source::TextNs::release(&r, &rcap); rc = -1; break; }
         }
     release:
-        free(full);
-        free(r);
+        source::TextNs::release(&full, &fullcap);
+        source::TextNs::release(&r, &rcap);
         if (rc != 0) break;
     }
     closedir(d);
