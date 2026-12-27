@@ -156,3 +156,71 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
   自足、seed 两轮、check-all 19 gates、p88/census；若触及上述契约须先另开 accepted D-<n>。
 - 证据与预算：[battle/sh192-fwddecl](../../battle/sh192-fwddecl/verdict.md)。
 
+## 处置记录：前置声明按单元裁剪（2026-12-27，DEV，battle `sh192-fwddecl` 判 A / D-112）
+
+本切片按 D-112 路线 A 实现「按单元引用裁剪生成 C 前置声明」；不改 `.abi.h` /
+`ct_runtime.c/.h` / shim / `--emit-c` 产物集与自包含口径，不新增生成头，不新增
+类型或 accepted 决策。卡片保持 open（SH-192 其余 hygiene 项不动）。
+
+- **实现**：`selfhost/ct-ast/build/Module.h.ct` 新增 `ModuleBuild` 的
+  `br_fwd_trim` / `br_fwd_trim_pair` / `br_fwd_block` / `br_fwd_line`。在 build
+  层产品定稿后，对每个用户单元（`.c` + 同名 `.h`；`main.c` 无头时单文件处理）
+  取两份文件去掉前置声明块后的最终正文，按整词标识符集合 R 裁剪
+  `struct/union X;` 行（X 为发射的 C 名；保留 `union`/`struct` 种类与原有顺序）。
+  调用点：默认 build 在用户单元 trim 后、cache key 落盘前（缓存稳定）；
+  `--emit-c=multi` 在 `br_amalgam` 的 user/runtime trim 后、user cache 重钉前；
+  `--lib` 在编译对象前；single/compile 路径不进入本 pass。
+- **边界（LANG-51）**：内置层单元（`Vec`/`String` 等）在所有形态都不裁剪其
+  `.c/.h`；它们导出的泛型实例布局依赖**不在该单元最终文本里**的用户元素 tag
+  （例：`Vec<Vec<B *> *>` 的 `Vec.h` 需要 `struct lib_B;` 先于实例布局，LANG-51
+  钉死），文本规则会误删。`--emit-c=multi` 下这些单元还会合并进
+  `ct_runtime.c/.h`，该排除同时保证 runtime 逐字节不变。实现只用已实例化的
+  `Vec<int>` 与 `Amal_buf` 做候选/索引，未引入新泛型实例（`Vec<char *>` 会改变
+  runtime 内容）。
+- **红证**：`baseline: 7d50c57e4`（测试提交 `723b96023`，其父提交即基线；
+  ct-ast 由该基线 seed 构建）；命令
+  `bash test/ast/p192_fwddecl.sh <baseline-ct-ast>`，rc=1；关键原始输出：
+  - `FAIL p192fwd: pre-declarations are 142290 / 282011 lines (50.46%, target < 10%)`
+  - `FAIL p192fwd: user units do not keep exactly their pair's referenced pre-declarations`
+    （`unreferenced AbiPlan.c: struct Buf; ...`）
+  - `FAIL p192fwd: main.c still carries an unreferenced struct NeverUsed;`
+  - `FAIL p192fwd: the s.h/s.c pair kept tags its body never references`
+  - `p192_fwddecl: FAIL (5 failure(s))`
+- **绿证**：fix `d821fea57`；`bash test/ast/p192_fwddecl.sh <new-seed-ct-ast>` rc=0：
+  - `pre-declarations are 3965 / 144116 lines (2.75%, target < 10%)`
+  - `every user unit keeps exactly the pre-declarations its pair references`
+  - `128/128 generated .c files are self-contained`；`130/130 generated .h files compile alone`
+  - `ct_runtime.h/c is unchanged`；`the --lib ABI header is unchanged`
+  - `a vtable/prototype parameter keeps its tag declaration`；`union pre-declarations keep the union kind`
+  - `main.c drops the tag its own pair never references`；`the single-file product keeps its full pre-declaration block`
+  - `p192_fwddecl: OK`
+- **seed 两段自举**：修复改发射器自身行为；旧 seed 先编出含本修复的编译器，再
+  `CT_BOOTSTRAP_CT=<新编译器> bash selfhost/gen-seed.sh` 重签。最终 seed
+  `128 .c + 130 .h`，**282,011 → 144,116 行**；前置声明 **142,290 → 3,965 行
+  （50.46% → 2.75%）**；`ct_runtime.c/.h` 仍各 558 行。`bootstrap/` 未手改，
+  `bootstrap/MANIFEST.sha256` 随重签更新。
+- **同步**：`docs/history/p88_metrics.md` 发射 C **199941 → 130930**（基线树
+  **49119 → 47736**）；`tools/gates/lang73-census.tsv` 的 `Module.h.ct`
+  **4803 → 5135**；`test/modules/p39_lib/baseline.sha`（r8）与
+  `test/goldens/ast/sh130/multi/emit.c` 重签；`sh130/single` golden 与
+  `test/probes/p85_corpus_sha.tsv` 不变（编译模式/单文件口径未改）。
+- **门禁（rebase 到 main `7d50c57e4` 后）**：`bash selfhost/check-seed.sh` rc=0
+  （128 .c + 130 .h 两轮逐字节）；完整 `bash selfhost/check-all.sh` rc=0
+  （`check-all: OK (19 hard gates green)`）；`tools/check.sh g1` / `g7` / 
+  `tools/oo-gates.sh` rc=0；`bash test/ast/p88_metrics.sh` rc=0（9 passed）；
+  `bash test/ast/p192_fwddecl.sh` / `p192_ct_ror.sh` / `p192_no_dup_attr.sh` rc=0；
+  `bash test/ast/lang51_export_layout.sh` rc=0（49 passed）；
+  `bash test/ast/lib_contract.sh` rc=0（27 checks）；
+  `bash test/ast/lang53_cache.sh` rc=0（8 checks，单单元缓存仍命中）；
+  `bash selfhost/check-goldens-ast.sh` rc=0（33/33 + check-emit-goldens 4/4）；
+  p39 r3 / r8 rc=0；`libc_ratchet_check.py` / `charstr_ratchet_check.py` /
+  `source_audit_gate.py --ct` rc=0。全树生成 C 的 `cc -std=c99 -fsyntax-only`
+  由 `p192_fwddecl` 覆盖（128/128 `.c` + 130/130 `.h`）。
+- **分支/提交**：`.temp/wt-sh192-fwddecl` / `issue/sh192-fwddecl`；父提交
+  `7d50c57e4`，测试 `723b96023`，实现 `d821fea57`；未 push / merge。
+- **残余风险**：裁剪规则是「pair 最终文本整词引用」，不保证覆盖只由宏展开/
+  生成名产生却不在最终文本出现的用户单元 tag（D-112 verdict §5 重开条件 3）；
+  当前 seed/全树编译与测试绿；若出现此类编译失败，应按该条件重开评估，不得
+  静默扩范围。内置层单元不裁剪是 LANG-51 契约所需的窄排除，也是
+  `--emit-c=multi` runtime 不变的前提；若后续要求 `ct build --lib` 的内置层
+  头也裁剪，需先解决导出泛型实例的 tag 可见性，不能直接套文本规则。
