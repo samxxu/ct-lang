@@ -141,4 +141,9 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
 - ① `Parser.c` 6 处未查 `n += snprintf(...)`：**已由 SH-195 D3 消除**（`d88a7c500`，余下追加式格式化 snprintf 归零）；当前 `Parser.h.ct`/`Parser.c` 已无该形态，不再列为未完成项。
 - ② VLA：battle `sh192-vla-policy` 判 B，**需新 ADR**，见上；不实施。
 - ③ trimmer 重复 `__attribute__((unused))`：**已修**（`4e8361f12`，255 处消除，`p192_no_dup_attr` 接入 gate 8）。
+## CI 收口记录（2026-12-27）
+
+- 代码 HEAD `81844e138`（重复 attribute 修复 + CT_ROR 切片 + SH-209 DG-10/DG-11）的 CI
+  **`52092129616`**（HEAD `90cbb7f13` 含 D-111/卡面文档）三平台 success：`ubuntu-gcc`、
+  `ubuntu-clang-smoke`、`macos-clang`；check-all 19 hard gates。p88 `199964`，census 已同步。
 
