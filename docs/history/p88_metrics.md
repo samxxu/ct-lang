@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=47736 emitted_after=131181 io_cap=4096
+     emitted_before=47736 emitted_after=131219 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1783,6 +1783,13 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   （首次 `get()` 时 `calloc` 记录），16 个单元 74 个调用点改 `ast::StrPool::get()->...`。
   发射 C **130939 → 131039**（+100：实例方法的 `struct ast_StrPool *self` 形参、
   `get()` 的惰性建实例、以及调用点经访问器的两级调用；方法数不变，切片清单 76）。
+  用户语料/seed 两轮不变（`test/ast` 206 个夹具新旧编译器逐字节一致）。
+
+- **SH-209 DG-09 第三片（`AbiPlan` 有状态伪命名空间 → 真实例）后的 live 校准**：
+  `program/AbiPlan.type.ct` 的 `g_abi_rows`/`g_abi_n` 迁为 `pub struct AbiPlan` 的 `rows`/`n` 字段，
+  `AbiPlanNs` 的 6 个静态方法改为单块 `impl AbiPlan` 的实例方法，`AbiPlan::get()` 为唯一静态访问器；
+  3 单元 36 个调用点改 `program::AbiPlan::get()->…`。发射 C **131181 → 131219**（+38：六个实例方法
+  的接收者参数与 `_self` 局部、`get()` 的句柄返回；`.abi.h` 与 p39 r3/r8 逐字节不变）。
   用户语料/seed 两轮不变（`test/ast` 206 个夹具新旧编译器逐字节一致）。
 
 - **SH-209 DG-09 第二片（`Scratch` 有状态伪命名空间 → 真实例，D-116 A′）后的 live 校准**：

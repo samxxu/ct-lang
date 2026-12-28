@@ -18,15 +18,14 @@
 
 namespace program;
 
-/* REF-3c: static-only namespace for the unit's stateless helpers.
-   no-state: the namespace has no fields. */
-pub struct AbiPlanNs {
-}
+/* The run-scoped ABI plan: the row table and its count are the instance's
+   fields, `get()` hands out the one instance (SH-209 DG-09). The row type is
+   declared below, so the field needs its tag first. */
+pub struct AbiMethod;
 
-/* A stateless unit: the type exists only because a unit file is named after
-   its main type. Nothing instantiates it; the rows live below. */
 pub struct AbiPlan {
-    int unused;
+    struct AbiMethod *rows;
+    int n;
 }
 
 #define ABI_MAX_METHODS 256
@@ -57,34 +56,39 @@ pub struct AbiMethod {
     int is_pub;             /* 1 = `ABI pub` reuses the existing symbol */
 }
 
-/* File-scope rows: one run, one table. `abi_plan_reset` is idempotent and
- * called by the `--lib` scan before it adds rows. */
-static struct AbiMethod *g_abi_rows;
-static int g_abi_n;
+/* One run, one table: `abi_plan_reset` is idempotent and called by the
+ * `--lib` scan before it adds rows. */
 
-impl AbiPlanNs {
-pub static void abi_plan_reset(void)
-{
-    if (!g_abi_rows) {
-        g_abi_rows = (struct AbiMethod *)calloc(ABI_MAX_METHODS,
-                                                sizeof(struct AbiMethod));
-        if (!g_abi_rows) return;
+struct AbiPlan;
+impl AbiPlan {
+    /* The one run-scoped plan. The driver's run owns it; `abi_plan_free`
+       releases the table, not the instance. */
+    pub static struct AbiPlan * get(void)
+    {
+        static struct AbiPlan plan;
+        return &plan;
     }
-    g_abi_n = 0;
-}
+
+    pub void abi_plan_reset(void)
+{
+    if (!self->rows) {
+        self->rows = (struct AbiMethod *)calloc(ABI_MAX_METHODS,
+                                                sizeof(struct AbiMethod));
+        if (!self->rows) return;
+    }
+    self->n = 0;
 }
 
-impl AbiPlanNs {
-pub static int abi_plan_add(const char *type, const char *trait, const char *method,
+pub int abi_plan_add(const char *type, const char *trait, const char *method,
                  const char *symbol, const char *cname, const char *bridge,
                  const char *ret, int nparams, int unit, int line,
                  int is_static, int is_pub)
 {
     struct AbiMethod *r;
 
-    if (!g_abi_rows || g_abi_n >= ABI_MAX_METHODS) return -1;
+    if (!self->rows || self->n >= ABI_MAX_METHODS) return -1;
     if (nparams < 0 || nparams > ABI_MAX_PARAMS) return -1;
-    r = &g_abi_rows[g_abi_n];
+    r = &self->rows[self->n];
     free(r->ptype);
     free(r->pname);
     free(r->pdim);
@@ -107,57 +111,49 @@ pub static int abi_plan_add(const char *type, const char *trait, const char *met
     r->line = line;
     r->is_static = is_static;
     r->is_pub = is_pub;
-    return g_abi_n++;
-}
+    return self->n++;
 }
 
-impl AbiPlanNs {
-pub static int abi_plan_param(int row, int k, const char *type, const char *name,
+pub int abi_plan_param(int row, int k, const char *type, const char *name,
                    const char *dim, int ann)
 {
     struct AbiMethod *r;
 
-    if (!g_abi_rows || row < 0 || row >= g_abi_n) return -1;
+    if (!self->rows || row < 0 || row >= self->n) return -1;
     if (k < 0 || k >= ABI_MAX_PARAMS) return -1;
-    r = &g_abi_rows[row];
+    r = &self->rows[row];
     r->ptype[k] = type;
     r->pname[k] = name;
     r->pdim[k] = dim;
     r->pann[k] = ann;
     return 0;
 }
+
+pub int abi_plan_count(void)
+{
+    return self->n;
 }
 
-impl AbiPlanNs {
-pub static int abi_plan_count(void)
+pub struct AbiMethod *abi_plan_at(int i)
 {
-    return g_abi_n;
-}
-}
-
-impl AbiPlanNs {
-pub static struct AbiMethod *abi_plan_at(int i)
-{
-    if (!g_abi_rows || i < 0 || i >= g_abi_n) return (struct AbiMethod *)0;
-    return &g_abi_rows[i];
-}
+    if (!self->rows || i < 0 || i >= self->n) return (struct AbiMethod *)0;
+    return &self->rows[i];
 }
 
 /* Release the table (the driver's one run owns it). */
-impl AbiPlanNs {
-pub static void abi_plan_free(void)
+pub void abi_plan_free(void)
 {
     int i;
-    if (g_abi_rows) {
-        for (i = 0; i < g_abi_n; i++) {
-            free(g_abi_rows[i].ptype);
-            free(g_abi_rows[i].pname);
-            free(g_abi_rows[i].pdim);
-            free(g_abi_rows[i].pann);
+    if (self->rows) {
+        for (i = 0; i < self->n; i++) {
+            free(self->rows[i].ptype);
+            free(self->rows[i].pname);
+            free(self->rows[i].pdim);
+            free(self->rows[i].pann);
         }
     }
-    free(g_abi_rows);
-    g_abi_rows = 0;
-    g_abi_n = 0;
+    free(self->rows);
+    self->rows = 0;
+    self->n = 0;
 }
 }

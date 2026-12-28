@@ -53,6 +53,7 @@ struct emit_Emitter;
 struct emit_WriterContext;
 struct semantics_OwnHost;
 struct program_AbiMethod;
+struct program_AbiPlan;
 struct emit_DeclWriter;
 struct emit_DeclWriterOps_vtbl {
     int (*init)(void *, struct emit_WriterContext *);

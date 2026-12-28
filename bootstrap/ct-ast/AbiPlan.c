@@ -8,39 +8,45 @@
 #include <string.h>
 #define ABI_MAX_METHODS 256
 #define ABI_MAX_PARAMS  16
-struct program_AbiPlanNs;
-struct program_AbiPlan;
 struct program_AbiMethod;
+struct program_AbiPlan;
 
-void ct_program_AbiPlanNs_abi_plan_reset(void);
-int ct_program_AbiPlanNs_abi_plan_add(const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub);
-int ct_program_AbiPlanNs_abi_plan_param(int row, int k, const char * type, const char * name, const char * dim, int ann);
-int ct_program_AbiPlanNs_abi_plan_count(void);
-struct program_AbiMethod * ct_program_AbiPlanNs_abi_plan_at(int i);
-void ct_program_AbiPlanNs_abi_plan_free(void);
-static struct program_AbiMethod * program_g_abi_rows;
-static int program_g_abi_n;
+struct program_AbiPlan * ct_program_AbiPlan_get(void);
+void ct_program_AbiPlan_abi_plan_reset(struct program_AbiPlan *);
+int ct_program_AbiPlan_abi_plan_add(struct program_AbiPlan *, const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub);
+int ct_program_AbiPlan_abi_plan_param(struct program_AbiPlan *, int row, int k, const char * type, const char * name, const char * dim, int ann);
+int ct_program_AbiPlan_abi_plan_count(struct program_AbiPlan *);
+struct program_AbiMethod * ct_program_AbiPlan_abi_plan_at(struct program_AbiPlan *, int i);
+void ct_program_AbiPlan_abi_plan_free(struct program_AbiPlan *);
 /* selfhost/ct-ast/program/AbiPlan.type.ct:66 */
-void ct_program_AbiPlanNs_abi_plan_reset(void) {
-    if ((!program_g_abi_rows))     {
-        program_g_abi_rows = (struct program_AbiMethod *)(calloc(ABI_MAX_METHODS, sizeof(struct program_AbiMethod)));
-        if ((!program_g_abi_rows))         {
+struct program_AbiPlan * ct_program_AbiPlan_get(void) {
+    static struct program_AbiPlan plan;
+    return (&plan);
+}
+
+/* selfhost/ct-ast/program/AbiPlan.type.ct:72 */
+void ct_program_AbiPlan_abi_plan_reset(struct program_AbiPlan *self) {
+    struct program_AbiPlan *_self = self;
+    if ((!_self->rows))     {
+        _self->rows = (struct program_AbiMethod *)(calloc(ABI_MAX_METHODS, sizeof(struct program_AbiMethod)));
+        if ((!_self->rows))         {
             return;
         }
     }
-    program_g_abi_n = 0;
+    _self->n = 0;
 }
 
-/* selfhost/ct-ast/program/AbiPlan.type.ct:78 */
-int ct_program_AbiPlanNs_abi_plan_add(const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub) {
+/* selfhost/ct-ast/program/AbiPlan.type.ct:82 */
+int ct_program_AbiPlan_abi_plan_add(struct program_AbiPlan *self, const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub) {
+    struct program_AbiPlan *_self = self;
     struct program_AbiMethod * r;
-    if (((!program_g_abi_rows) || (program_g_abi_n >= ABI_MAX_METHODS)))     {
+    if (((!_self->rows) || (_self->n >= ABI_MAX_METHODS)))     {
         return (-1);
     }
     if (((nparams < 0) || (nparams > ABI_MAX_PARAMS)))     {
         return (-1);
     }
-    r = (&program_g_abi_rows[program_g_abi_n]);
+    r = (&_self->rows[_self->n]);
     free(r->ptype);
     free(r->pname);
     free(r->pdim);
@@ -65,19 +71,20 @@ int ct_program_AbiPlanNs_abi_plan_add(const char * type, const char * trait, con
     r->line = line;
     r->is_static = is_static;
     r->is_pub = is_pub;
-    return program_g_abi_n++;
+    return _self->n++;
 }
 
-/* selfhost/ct-ast/program/AbiPlan.type.ct:115 */
-int ct_program_AbiPlanNs_abi_plan_param(int row, int k, const char * type, const char * name, const char * dim, int ann) {
+/* selfhost/ct-ast/program/AbiPlan.type.ct:117 */
+int ct_program_AbiPlan_abi_plan_param(struct program_AbiPlan *self, int row, int k, const char * type, const char * name, const char * dim, int ann) {
+    struct program_AbiPlan *_self = self;
     struct program_AbiMethod * r;
-    if ((((!program_g_abi_rows) || (row < 0)) || (row >= program_g_abi_n)))     {
+    if ((((!_self->rows) || (row < 0)) || (row >= _self->n)))     {
         return (-1);
     }
     if (((k < 0) || (k >= ABI_MAX_PARAMS)))     {
         return (-1);
     }
-    r = (&program_g_abi_rows[row]);
+    r = (&_self->rows[row]);
     r->ptype[k] = type;
     r->pname[k] = name;
     r->pdim[k] = dim;
@@ -86,31 +93,34 @@ int ct_program_AbiPlanNs_abi_plan_param(int row, int k, const char * type, const
 }
 
 /* selfhost/ct-ast/program/AbiPlan.type.ct:132 */
-int ct_program_AbiPlanNs_abi_plan_count(void) {
-    return program_g_abi_n;
+int ct_program_AbiPlan_abi_plan_count(struct program_AbiPlan *self) {
+    struct program_AbiPlan *_self = self;
+    return _self->n;
 }
 
-/* selfhost/ct-ast/program/AbiPlan.type.ct:139 */
-struct program_AbiMethod * ct_program_AbiPlanNs_abi_plan_at(int i) {
-    if ((((!program_g_abi_rows) || (i < 0)) || (i >= program_g_abi_n)))     {
+/* selfhost/ct-ast/program/AbiPlan.type.ct:137 */
+struct program_AbiMethod * ct_program_AbiPlan_abi_plan_at(struct program_AbiPlan *self, int i) {
+    struct program_AbiPlan *_self = self;
+    if ((((!_self->rows) || (i < 0)) || (i >= _self->n)))     {
         return (struct program_AbiMethod *)(0);
     }
-    return (&program_g_abi_rows[i]);
+    return (&_self->rows[i]);
 }
 
-/* selfhost/ct-ast/program/AbiPlan.type.ct:148 */
-void ct_program_AbiPlanNs_abi_plan_free(void) {
+/* selfhost/ct-ast/program/AbiPlan.type.ct:144 */
+void ct_program_AbiPlan_abi_plan_free(struct program_AbiPlan *self) {
+    struct program_AbiPlan *_self = self;
     int i;
-    if (program_g_abi_rows)     {
-        for (i = 0; i < program_g_abi_n; i++)         {
-            free(program_g_abi_rows[i].ptype);
-            free(program_g_abi_rows[i].pname);
-            free(program_g_abi_rows[i].pdim);
-            free(program_g_abi_rows[i].pann);
+    if (_self->rows)     {
+        for (i = 0; i < _self->n; i++)         {
+            free(_self->rows[i].ptype);
+            free(_self->rows[i].pname);
+            free(_self->rows[i].pdim);
+            free(_self->rows[i].pann);
         }
     }
-    free(program_g_abi_rows);
-    program_g_abi_rows = 0;
-    program_g_abi_n = 0;
+    free(_self->rows);
+    _self->rows = 0;
+    _self->n = 0;
 }
 

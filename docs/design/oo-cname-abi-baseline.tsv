@@ -1,6 +1,6 @@
 target	c_name	kind_after
 AbiMethod	AbiMethod	row
-AbiPlan	AbiPlan	row
+AbiPlan	AbiPlan	host
 Adt	Adt	row
 AdtField	AdtField	row
 AdtReg	AdtReg	row
@@ -213,7 +213,6 @@ Vec	Vec	type_with_static
 Verifier	Verifier	type_with_static
 Warn	Warn	row
 WriterContext	WriterContext	row
-AbiPlan	AbiPlanNs	type_with_static
 AmalgamTrim	AmalgamTrim	session
 AmalgamWriterScanNs	AmalgamWriterScanNs	host
 AmalgamWriterTextNs	AmalgamWriterTextNs	host

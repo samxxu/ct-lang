@@ -2329,6 +2329,16 @@ else
     bad "SH-209 DG-09b scratch pool instance" "$(sed -n '1,14p' "$work/p209scratch.out")"
 fi
 
+# SH-209 DG-09 (3rd slice): the --lib ABI plan is an instance.
+# `program/AbiPlan.type.ct` used to keep the rows in two file-scope globals
+# behind a zero-field `AbiPlanNs`; the probe pins the shape and the ABI surface
+# the plan drives (p39 r3/r8).
+if sh test/ast/p209_abiplan_instance.sh "$work/ct-ast" >"$work/p209abiplan.out" 2>&1; then
+    ok "SH-209 DG-09c ABI plan instance (instance methods, no AbiPlanNs)"
+else
+    bad "SH-209 DG-09c ABI plan instance" "$(sed -n '1,14p' "$work/p209abiplan.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

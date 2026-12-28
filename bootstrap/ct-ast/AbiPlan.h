@@ -10,14 +10,11 @@
 
 #include "ct_runtime.h"
 
-struct program_AbiPlanNs;
-struct program_AbiPlan;
 struct program_AbiMethod;
-struct program_AbiPlanNs {
-    char _ct_pad;
-};
+struct program_AbiPlan;
 struct program_AbiPlan {
-    int unused;
+    struct program_AbiMethod * rows;
+    int n;
 };
 struct program_AbiMethod {
     const char * type;
@@ -37,11 +34,12 @@ struct program_AbiMethod {
     int is_static;
     int is_pub;
 };
-void ct_program_AbiPlanNs_abi_plan_reset(void);
-int ct_program_AbiPlanNs_abi_plan_add(const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub);
-int ct_program_AbiPlanNs_abi_plan_param(int row, int k, const char * type, const char * name, const char * dim, int ann);
-int ct_program_AbiPlanNs_abi_plan_count(void);
-struct program_AbiMethod * ct_program_AbiPlanNs_abi_plan_at(int i);
-void ct_program_AbiPlanNs_abi_plan_free(void);
+struct program_AbiPlan * ct_program_AbiPlan_get(void);
+void ct_program_AbiPlan_abi_plan_reset(struct program_AbiPlan *);
+int ct_program_AbiPlan_abi_plan_add(struct program_AbiPlan *, const char * type, const char * trait, const char * method, const char * symbol, const char * cname, const char * bridge, const char * ret, int nparams, int unit, int line, int is_static, int is_pub);
+int ct_program_AbiPlan_abi_plan_param(struct program_AbiPlan *, int row, int k, const char * type, const char * name, const char * dim, int ann);
+int ct_program_AbiPlan_abi_plan_count(struct program_AbiPlan *);
+struct program_AbiMethod * ct_program_AbiPlan_abi_plan_at(struct program_AbiPlan *, int i);
+void ct_program_AbiPlan_abi_plan_free(struct program_AbiPlan *);
 
 #endif

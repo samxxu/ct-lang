@@ -44,6 +44,7 @@ struct Vec_int;
 struct ast_Arena;
 struct ast_CallTemps;
 struct program_AbiMethod;
+struct program_AbiPlan;
 struct program_RunOptions;
 struct program_Program;
 struct semantics_BuildChecksAbiNs;

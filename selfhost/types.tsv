@@ -398,7 +398,7 @@ emit	EntryWriter	value
 emit	EmitEnv	row
 emit	EmitFail	row
 program	AbiMethod	row
-program	AbiPlan	row
+program	AbiPlan	host
 emit	EmitGeneric	row
 emit	EmitHeader	row
 emit	EmitHoistScratch	row
@@ -482,7 +482,6 @@ program	BuildCtxNs	host
 program	MapTableNs	host
 program	BuildApiNs	host
 program	BuildTextNs	host
-program	AbiPlanNs	host
 build	AmalgamWriter	value
 build	UnitGraph	row
 build	Amal_buf	row

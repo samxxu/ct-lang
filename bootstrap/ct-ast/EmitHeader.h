@@ -42,6 +42,7 @@ struct lir_LMapRow;
 struct lir_LSpellRow;
 struct emit_Emitter;
 struct program_AbiMethod;
+struct program_AbiPlan;
 struct emit_EmitHeader;
 struct emit_EmitHeaderNs;
 struct emit_EmitHeader {
