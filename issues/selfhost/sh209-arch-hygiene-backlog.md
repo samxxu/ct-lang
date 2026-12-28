@@ -58,4 +58,5 @@
 - **DG-11 第二十切片（2026-12-28）**：`build/Cache.type.ct` 的 `Cache::store` 中 `hp/dir/kf` 3 处 end-only `free` 改为复用 `source::TextNs::release`（DG-11 把 end-only cleanup block 纳入“零本地分配、反复 free”口径）；新增 `p209_free_ladder_store` 探针接 `check-ast`；seed 重签（Cache.c + MANIFEST）；p88 `130936→130939`；libc free 353→350。定向 `check-ast` 1940 passed / 其余门禁与 lang53_cache / sh183_cache_key_a0 绿。
 - **DG-11 阶梯清理收尾（2026-12-28）**：`free ≥ 2` 且零直接 malloc 的函数已全部处理；剩余仅 destructor/reset（`LModule.reset`、`LowerSession.lw_session_free`、`AbiPlan.abi_plan_free`、`ModuleCc.cc_options_free`、`InternNs.reset`、`Symbols` reset/free_* 等）与 AmalgamWriter text（已回退，需新决策）——按 DG-11 口径报告“仅剩非阶梯项”，不再新增 free-ladder 切片。
 - **CI 收口（2026-12-28）**：代码 HEAD `fe1ea4bb2`（DG-11 第十八切片）的 CI **`52213063553`** 三平台 success。
+- **CI 收口（2026-12-28）**：代码 HEAD `ef4086d27`（DG-11 第十九/二十切片）的 CI `52222361038`：`ubuntu-gcc`、`ubuntu-clang-smoke` 均 `check-all: OK (19 hard gates green)` 且其余步骤 success；`macos-clang` 运行约 15 分钟被平台取消（runner 侧，非代码信号），已触发重跑。
 
