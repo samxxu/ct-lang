@@ -149,3 +149,13 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
     `oo-type-spec.tsv` 的 LverNs1 行把持有槽改为 `get()` 内 function-local static；
     DDR `LirExpectRows1.md`、source-audit baseline（H3 2→1）、p88/backlog/D-117 第五片段同步；
     前四片探针的绝对 `b / rows` pin 同步为 `125`（形状断言不变）。
+
+- **2026-12-29 · 第六片：`grammar/StmtDefer.type.ct` 的 `static struct StmtDefer g_stmt_defer;`**
+  - 分支 `issue/sh209-dg09-o`（worktree `.temp/wt-sh209-dg09-o`，基线 `f26dbe138`，不 push/不 merge）。
+  - 候选：`g_stmt_defer` 单文件、仅一处内部引用（`StmtDeferNs::host()` 的 `return &g_stmt_defer;`），无跨单元公开 ABI、无 `g_pkg`、无 type-cap 新帽；同单元 `StmtDefer` 带 trait impl。
+  - 形态：删除文件作用域值定义，由既有 `StmtDeferNs::host()` 内 function-local `static struct StmtDefer stmt_defer_session;` 持有并返回其地址；`host()` 名/签名/可见性与 `Stmt.h.ct:4411` 的跨单元调用面不变。未新增 `StmtDefer::get()`，无新类型/字段/方法/`char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 带 vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`）。
+  - 数字：`--class a` 0；`--class b` **125 → 124**（baseline 130，ratchet ok）；`ns_stateful_types` **24 → 23**；`--register` rows=124 scan=124 diff=0（删除 `g_stmt_defer` 行）；基线未动。
+  - 探针：`tools/stmtdefer_state_check.py`（13 例自测）+ `test/ast/p209_stmtdefer_state.sh`（红：改前 checker 3 条违规、`--class b` 125；绿：checker/探针 rc=0；行为夹具 `p38_probe`、`p40_order_own` 全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `StmtDefer.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`StmtDefer.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_stmt_defer` 行；`oo-type-spec.tsv` 的 StmtDefer/StmtDeferNs 行改记持有槽；DDR `StmtDeferRows1.md`、source-audit baseline、p88/backlog/D-117 第六片段同步；前五片探针的绝对 `b/rows` pin 同步为 `124`、`ns_stateful_types` pin 同步为 `23`（形状断言不变）。
