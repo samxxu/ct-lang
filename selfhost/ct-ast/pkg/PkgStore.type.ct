@@ -694,7 +694,7 @@ impl PkgStoreNs {
         struct ShaPaths sp;
         char hex[65];
         char *full;
-        int i, rc, w;
+        int i, rc, w, fullcap = 0;
         (void)self_;
 
         if (stat(dir, &st) != 0 || !S_ISDIR(st.st_mode)) return -1;
@@ -720,11 +720,11 @@ impl PkgStoreNs {
             if (!full) { rc = -1; break; }
             if (lstat(full, &st) != 0
                 || PkgShaNs::sha256_file(&sha, sp.row.get(i), full, &st, v1) != 0) {
-                free(full);
+                source::TextNs::release(&full, &fullcap);
                 rc = -1;
                 break;
             }
-            free(full);
+            source::TextNs::release(&full, &fullcap);
         }
         PkgShaNs::sha_paths_free(&sp);
         if (rc != 0) return -1;

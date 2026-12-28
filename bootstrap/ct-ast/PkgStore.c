@@ -716,6 +716,7 @@ int ct_pkg_PkgStoreNs_pkgo_dir_digest_mode(struct pkg_Pkg * self_, const char * 
     int i;
     int rc;
     int w;
+    int fullcap = 0;
     (void)(self_);
     if (((stat(dir, (&st)) != 0) || (!S_ISDIR(st.st_mode))))     {
         return (-1);
@@ -743,11 +744,11 @@ int ct_pkg_PkgStoreNs_pkgo_dir_digest_mode(struct pkg_Pkg * self_, const char * 
             break;
         }
         if (((lstat(full, (&st)) != 0) || (ct_pkg_PkgShaNs_sha256_file((&sha), ct_Vec_char_p_get(&sp.row, i), full, (&st), v1) != 0)))         {
-            free(full);
+            ct_source_TextNs_release((&full), (&fullcap));
             rc = (-1);
             break;
         }
-        free(full);
+        ct_source_TextNs_release((&full), (&fullcap));
     }
     ct_pkg_PkgShaNs_sha_paths_free((&sp));
     if (rc != 0)     {
