@@ -64,3 +64,9 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
     0 over baseline、`p88_metrics` 9/9（发射 C 131271 不变）。前一阶段 II 探针
     `p209_emitboundary_instance.sh` 的 `b=129 / rows=129` pin 同步到 `128`（形状断言不变）。
     台账见 D-117「阶段 II 第二片」段。
+
+## CI / 进度（2026-12-28）
+
+- 首片 `EmitBoundary g_entry`：`b 130→129`、`a=0`、register diff=0；CI **`52350958490`**（代码 `8b12c6caa`）三平台 **success**。
+- 第二片 `StmtMatch g_stmt_match`：`b 129→128`；已合入 `ddbc6f991`，CI `52364252023` 运行中。
+- 第三片（worktree，待合并）已降至 `b=127`。
