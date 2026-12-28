@@ -77,8 +77,12 @@ src="$root/bootstrap/ct-ast/StrPool.c"
 hdr="$root/bootstrap/ct-ast/StrPool.h"
 if [ ! -f "$src" ] || [ ! -f "$hdr" ]; then
     bad "emitted pool unit" "bootstrap/ct-ast/StrPool.{c,h} is missing"
-elif ! grep -qE '^static struct ast_StrPool \* ast_g_strpool;' "$src"; then
-    bad "emitted pool unit" "$(grep -nE 'g_strpool' "$src" | head -3)"
+# The handle may be a file-scope pointer (`static struct ast_StrPool *
+# g_strpool;`) or, when the accessor is the only reader, a function-local
+# one; both spell a pointer, never the pool itself.
+elif ! grep -qE '^ *(static struct )?ast_StrPool \* \w+;' "$src"; then
+    bad "emitted pool unit" \
+        "$(grep -nE 'StrPool \*' "$src" | head -3)"
 elif grep -qE 'ast_StrPoolNs_' "$src" "$hdr"; then
     bad "emitted pool unit" "$(grep -nE 'ast_StrPoolNs_' "$src" "$hdr" | head -3)"
 elif grep -qE 'ast_StrPool_(begin|put|end|at)\(void\)' "$src" "$hdr"; then
