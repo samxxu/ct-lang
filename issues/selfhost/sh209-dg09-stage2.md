@@ -44,3 +44,23 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - 门禁：`check-ast`、g1/g6/g7、libc/charstr、`oo-gates`、`source_audit_gate.py --ct`、
     `p88_metrics`（131239 → 131271）及 emit 行为夹具（`p209_emit_backptr`、
     `d2_emit_realloc`、`p88_emit`）全绿。台账见 D-117「阶段 II 首片」段。
+
+- **2026-12-29 · 第二片：`grammar/StmtMatch.type.ct` 的 `static struct StmtMatchHost g_stmt_match;`**
+  - 分支 `issue/sh209-dg09-k`（worktree `.temp/wt-sh209-dg09-k`，基线 `8b12c6caa`，不 push/不 merge）。
+  - 候选：`g_stmt_match` 单文件、仅一处内部引用（`StmtMatchNs::host()` 的 `return &g_stmt_match;`），
+    无跨单元公开 ABI、无 `g_pkg`、无 type-cap 新帽；同文件 `g_pat` 引用面大，留待后续片。
+  - 形态：删除文件作用域值定义，由既有 `StmtMatchNs::host()` 内 function-local
+    `static struct StmtMatchHost` 持有并返回其地址；`host()` 名/签名与跨单元调用面不变。
+    未新增 `StmtMatchHost::get()`（type-cap 已 pin 11 方法，only-down；加 get() 会到 12）；
+    无新类型/字段/方法/`char *`/goto，无 D-116 形态。
+  - 数字：`--class a` 0；`--class b` **129 → 128**（baseline 130，ratchet ok）；
+    `ns_stateful_types` 24；`--register` rows=128 scan=128 diff=0（`g_pat` 行 164 → 163）；
+    基线未动。
+  - 探针：`tools/stmtmatch_state_check.py`（8 例自测）+ `test/ast/p209_stmtmatch_state.sh`
+    （红：改前 checker 3 条违规、`--class b` 129、register rows=129；
+    绿：checker/探针 rc=0；行为夹具 `p84_match`、`l29b5_match_expr`）。
+  - seed：两段自举重签（仍 144,499 行，仅 `StmtMatch.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates`、`source_audit_gate.py --ct`
+    0 over baseline、`p88_metrics` 9/9（发射 C 131271 不变）。前一阶段 II 探针
+    `p209_emitboundary_instance.sh` 的 `b=129 / rows=129` pin 同步到 `128`（形状断言不变）。
+    台账见 D-117「阶段 II 第二片」段。

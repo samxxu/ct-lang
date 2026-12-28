@@ -1,6 +1,10 @@
 # DDR — StmtMatch 行批 1
 
 > S0.5-02 W1；selfhost/ct-ast/grammar/StmtMatch.type.ct，17 项。
+> DG-09 阶段 II 第二片（D-117 (b)，2026-12-29）只迁移了同文件的
+> `StmtMatchHost` 实例持有槽（`g_stmt_match` → `StmtMatchNs::host()` 内
+> function-local `static`）；本文件的 `PatCtx` 及其文件作用域 `g_pat`
+> 不在片内，保持原样（`g_pat` 仍登记为 (b)）。
 
 ## PatBind
 
