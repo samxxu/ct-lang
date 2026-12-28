@@ -277,7 +277,11 @@ pub struct LirPrint {
 
 
 
-static int g_lir_range_k;   /* the range initialiser's current index */
+/* SH-209 DG-09 (4th slice): the range-initialiser cursor.
+   A range initialiser expands as `E[k]` for `k` running over its slots, so the
+   element walk (`LirExprLeaf::expr_10`) needs the loop index. It used to sit in
+   a file-scope `g_lir_range_k` the printer did not declare; it is
+   `LirPrinter.k` now, and the plane that owns the slot loop owns the cursor. */
 
 
 
@@ -524,6 +528,7 @@ pub struct LirPrinter {
     struct LirExprLeaf leaf;
     struct LirStmt st;
     struct LirStmtArm arm;
+    int k;                      /* its current slot index */
 }
 
 impl LirPrinter {
@@ -1423,7 +1428,7 @@ impl LirExprLeafOps for LirExprLeaf {
         }
         }
         LExprKind.LE_RANGEK() => {
-            fprintf(w->cursor.out, "((int)%d)", g_lir_range_k);
+            fprintf(w->cursor.out, "((int)%d)", self->p->k);
             return 0;
         }
         _ => { return -1; }
@@ -1448,7 +1453,7 @@ impl LirExprLeafOps for LirExprLeaf {
                 fputs(" = { ", w->cursor.out);
             for (k = start; k < start + cnt; k++) {
                 if (k != start) fputs(", ", w->cursor.out);
-                g_lir_range_k = k;
+                self->p->k = k;
                 if (self->p->ex.kid(e, 0, PW_EXPR) != 0) return -1;
             }
             if (has_name) fprintf(w->cursor.out, " }, %d)", cnt);

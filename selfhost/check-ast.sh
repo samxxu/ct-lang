@@ -2339,6 +2339,17 @@ else
     bad "SH-209 DG-09c ABI plan instance" "$(sed -n '1,14p' "$work/p209abiplan.out")"
 fi
 
+# SH-209 DG-09 (4th slice): the LIR printer owns the range-initialiser cursor.
+# `emit/LirPrint.type.ct` used to keep it in a file-scope `g_lir_range_k`; the
+# probe pins the shape (no `g_*` data global, `int k` on `struct LirPrinter`,
+# both ends reaching `self->p->k`) and the range behaviour (the range fixtures
+# and `test/cases` stay byte-identical to the seed compiler).
+if sh test/ast/p209_lirprint_instance.sh "$work/ct-ast" >"$work/p209lirprint.out" 2>&1; then
+    ok "SH-209 DG-09d LirPrinter range cursor (instance field, no g_* global)"
+else
+    bad "SH-209 DG-09d LirPrinter range cursor" "$(sed -n '1,14p' "$work/p209lirprint.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

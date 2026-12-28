@@ -173,6 +173,7 @@ struct emit_LirPrinter {
     struct emit_LirExprLeaf leaf;
     struct emit_LirStmt st;
     struct emit_LirStmtArm arm;
+    int k;
 };
 void ct_emit_LirPrinter_init(struct emit_LirPrinter * pp, struct lir_LowerSession * w);
 int ct_emit_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts);

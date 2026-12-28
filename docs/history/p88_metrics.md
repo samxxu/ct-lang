@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=47736 emitted_after=131219 io_cap=4096
+     emitted_before=47736 emitted_after=131218 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1784,6 +1784,14 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   发射 C **130939 → 131039**（+100：实例方法的 `struct ast_StrPool *self` 形参、
   `get()` 的惰性建实例、以及调用点经访问器的两级调用；方法数不变，切片清单 76）。
   用户语料/seed 两轮不变（`test/ast` 206 个夹具新旧编译器逐字节一致）。
+
+- **SH-209 DG-09 第四片（`LirPrint` 的 range 游标 → 实例字段）后的 live 校准**：
+  `emit/LirPrint.type.ct` 的文件级 `static int g_lir_range_k` 迁为 `struct LirPrinter` 的 `int k` 字段，
+  两处读写（`LirExprLeaf::expr_10` 的 `LE_INIT_RANGE` 写、`expr_9` 的 `LE_RANGEK` 读）改
+  `self->p->k`；打印机本来就是调用方栈上值（`LirPrinter::init(&pp, w)`），故**无新增类型、无 `get()`
+  访问器、`impl` 内无 `static`**（D-116 A′）。发射 C **131219 → 131218**（−1：删掉 `static int
+  emit_g_lir_range_k;` 一行，两处访问与结构体字段都不增行；方法数不变，切片清单 76）。
+  range 行为逐字节不变（`test/ast/109..117` 与 `test/cases` 33 个文件对新旧编译器逐字节一致）。
 
 - **SH-209 DG-09 第三片（`AbiPlan` 有状态伪命名空间 → 真实例）后的 live 校准**：
   `program/AbiPlan.type.ct` 的 `g_abi_rows`/`g_abi_n` 迁为 `pub struct AbiPlan` 的 `rows`/`n` 字段，
