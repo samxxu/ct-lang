@@ -105,11 +105,6 @@ impl Stmt {
 
 
 
-/* R3-3: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct StmtDefer g_stmt_defer;
-
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
    own; the instance and the role's state stay on `StmtDefer`. */
@@ -119,7 +114,8 @@ pub struct StmtDeferNs {
 impl StmtDeferNs {
     pub static struct StmtDefer *host()
     {
-        return &g_stmt_defer;
+        static struct StmtDefer stmt_defer_session;
+        return &stmt_defer_session;
     }
 }
 

@@ -33,8 +33,7 @@ const struct grammar_StmtDeferOps_vtbl ct_grammar_StmtDefer_grammar_StmtDeferOps
 
 int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *, int blk, int base, int * tail);
 struct grammar_StmtDefer * ct_grammar_StmtDeferNs_host(void);
-static struct grammar_StmtDefer grammar_g_stmt_defer = { .__grammar_stmtdeferops_vptr = &ct_grammar_StmtDefer_grammar_StmtDeferOps_vtable };
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:129 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:125 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_ahead(void *self) {
     struct grammar_StmtDefer *_self = self;
     const char * p;
@@ -52,7 +51,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_ahead(void *self) {
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:143 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:139 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_err_ahead(void *self) {
     struct grammar_StmtDefer *_self = self;
     const char * p;
@@ -70,7 +69,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_err_ahead(void *self) {
     return (((*p) == ':') && (p[1] != ':'));
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:156 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:152 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_errdefer_ahead(void *self) {
     struct grammar_StmtDefer *_self = self;
     const char * p;
@@ -88,7 +87,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_errdefer_ahead(void *self) 
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:170 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:166 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_errdefer_own_refs(void *self, int n) {
     struct grammar_StmtDefer *_self = self;
     int d;
@@ -118,7 +117,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_errdefer_own_refs(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:193 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:189 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_trailing_alias(void *self, int n, const char * name) {
     struct grammar_StmtDefer *_self = self;
     for (; n >= 0; n = (*ct_ast_Arena_node(_self->e->wire.arena, n)).next)     {
@@ -150,7 +149,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_trailing_alias(void *self, 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:223 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:219 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(void *self, int decl) {
     struct grammar_StmtDefer *_self = self;
     int d;
@@ -246,7 +245,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(void *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:312 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:308 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_active_depth(void *self) {
     struct grammar_StmtDefer *_self = self;
     int i;
@@ -261,7 +260,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_active_depth(void *se
     return n;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:322 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:318 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_mark_block(void *self) {
     struct grammar_StmtDefer *_self = self;
     int b;
@@ -293,7 +292,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_mark_block(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:342 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:338 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_add(void *self, int node) {
     struct grammar_StmtDefer *_self = self;
     int b;
@@ -315,7 +314,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_add(void *self, int n
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:356 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:352 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_run_node(void *self, int body, int line) {
     struct grammar_StmtDefer *_self = self;
     int r;
@@ -329,7 +328,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_run_node(void *self, 
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:367 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:363 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_prepend(void *self, int node, int base, int on_error) {
     struct grammar_StmtDefer *_self = self;
     int i;
@@ -375,7 +374,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_prepend(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:401 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:397 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_try_attach(void *self, int n) {
     struct grammar_StmtDefer *_self = self;
     int blk;
@@ -407,7 +406,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_try_attach(void *self, int 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:429 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:425 */
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_flush_block(void *self, int blk, int * tail) {
     struct grammar_StmtDefer *_self = self;
     int i;
@@ -542,8 +541,9 @@ int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *self, int blk, int base
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.type.ct:120 */
+/* selfhost/ct-ast/grammar/StmtDefer.type.ct:115 */
 struct grammar_StmtDefer * ct_grammar_StmtDeferNs_host(void) {
-    return (&grammar_g_stmt_defer);
+    static struct grammar_StmtDefer stmt_defer_session = { .__grammar_stmtdeferops_vptr = &ct_grammar_StmtDefer_grammar_StmtDeferOps_vtable };
+    return (&stmt_defer_session);
 }
 
