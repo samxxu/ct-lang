@@ -1414,8 +1414,8 @@ impl ParseDeclOps for ParseDecl {
             if (!self->p->wire.sym->scope()->ns_src) { rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
         }
     done:
-        free(path);
-        free(prefix);
+        source::TextNs::release(&path, &pathcap);
+        source::TextNs::release(&prefix, &prefixcap);
         return rc;
     }
 }

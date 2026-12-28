@@ -1115,8 +1115,8 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclOps_parse_namespace(void *self,
     }
     done:
         ;
-        free(path);
-        free(prefix);
+        ct_source_TextNs_release((&path), (&pathcap));
+        ct_source_TextNs_release((&prefix), (&prefixcap));
         return rc;
 }
 
