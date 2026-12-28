@@ -141,7 +141,6 @@ selfhost/ct-ast/semantics/ParseEntry.h.ct	H3	6
 selfhost/ct-ast/semantics/TraitSlot.type.ct	H2	1
 selfhost/ct-ast/semantics/TraitSlot.type.ct	H3	1
 selfhost/ct-ast/semantics/TraitSlot.type.ct	H5	6
-selfhost/ct-ast/semantics/TypeCheck.type.ct	H3	1
 selfhost/ct-ast/semantics/TypeInfer.type.ct	H2	1
 selfhost/ct-ast/semantics/TypeInfer.type.ct	H3	1
 selfhost/ct-ast/semantics/TypeInfer.type.ct	H4	2

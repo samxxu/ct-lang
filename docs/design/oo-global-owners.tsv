@@ -126,7 +126,6 @@ g_tr	selfhost/ct-ast/grammar/Parser.h.ct	238	1	ParseTrait	type-spec host
 g_trait_slot_sym	selfhost/ct-ast/semantics/TraitSlot.type.ct	31	1	TraitSlot	type-spec row
 g_try	selfhost/ct-ast/emit/EmitWriters.h.ct	530	1	Emitter	type-spec host
 g_ty	selfhost/ct-ast/semantics/ParseEntry.h.ct	345	1	PeEntry	type-spec type_with_static
-g_type	selfhost/ct-ast/semantics/TypeCheck.type.ct	95	1	TypeCheck	type-spec host
 g_unit_path	selfhost/ct-ast/grammar/ParseSupport.h.ct	237	1	ParseSupport	type-spec host
 g_verifier	selfhost/ct-ast/tir/Verifier.type.ct	100	1	Verifier	type-spec type_with_static
 mem2_acap	selfhost/ct-ast/grammar/Mem2Writes.type.ct	70	1	Mem2WritesNs	wide-set (SH-208 DG-05)
