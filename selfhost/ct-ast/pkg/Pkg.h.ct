@@ -676,7 +676,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
     }
     if (fr < 0 || ferror(lf)) {
         fclose(lf);
-        free(errs);
+        source::TextNs::release(&errs, &cerr);
         if (rows_out->len() > 0) rows_out->release();
         if (fr < 0)
             fprintf(stderr, "%s: package list line is over 65536 bytes\n", prog);
@@ -693,7 +693,7 @@ static int pir_load_rows(const char *list_path, const char *prog,
 
 refresh_oom:
     if (lf != NULL) fclose(lf);
-    free(errs);
+    source::TextNs::release(&errs, &cerr);
     if (rows_out->len() > 0) rows_out->release();
     fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
     return 2;

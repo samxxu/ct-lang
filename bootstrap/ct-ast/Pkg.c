@@ -559,7 +559,7 @@ static __attribute__((unused)) int ct_pkg_PkgCommandNs_pir_load_rows(const char 
     }
     if (((fr < 0) || ferror(lf)))     {
         fclose(lf);
-        free(errs);
+        ct_source_TextNs_release((&errs), (&cerr));
         if (ct_Vec_pkg__IndexRow_len(rows_out) > 0)         {
             ct_Vec_pkg__IndexRow_release(rows_out);
         }
@@ -582,7 +582,7 @@ static __attribute__((unused)) int ct_pkg_PkgCommandNs_pir_load_rows(const char 
         if (lf != NULL)         {
             fclose(lf);
         }
-        free(errs);
+        ct_source_TextNs_release((&errs), (&cerr));
         if (ct_Vec_pkg__IndexRow_len(rows_out) > 0)         {
             ct_Vec_pkg__IndexRow_release(rows_out);
         }
