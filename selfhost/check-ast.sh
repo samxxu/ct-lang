@@ -2483,6 +2483,16 @@ else
     bad "SH-209 DG-11 parse_namespace path/prefix cleanup" "$(sed -n '1,14p' "$work/p209freeladdernamespace.out")"
 fi
 
+# SH-209 DG-11: Cache::store's end-only hp/dir/kf cleanup uses the canonical
+# `source::TextNs::release` helper (no direct free(), 1 hp + 1 dir + 1 kf
+# release sites, no new char * spelling). The probe checks source shape only;
+# the cache behaviour fixtures cover the output and diagnostics.
+if sh test/ast/p209_free_ladder_store.sh >"$work/p209freeladderstore.out" 2>&1; then
+    ok "SH-209 DG-11 Cache.store hp/dir/kf cleanup (canonical release)"
+else
+    bad "SH-209 DG-11 Cache.store hp/dir/kf cleanup" "$(sed -n '1,14p' "$work/p209freeladderstore.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
