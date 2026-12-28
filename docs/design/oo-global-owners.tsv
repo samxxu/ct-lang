@@ -30,7 +30,6 @@ g_ct_TypeInitRewriteNs	selfhost/ct-ast/semantics/TypeInitRewrite.type.ct	46	1	Ty
 g_ct_UnitGraphNsRec	selfhost/ct-ast/build/UnitGraph.type.ct	88	1	UnitGraphNsRec	manual (S5.5 REV R3)
 g_ct_cnames	selfhost/ct-ast/grammar/ParseUnit.h.ct	93	1	PuCfg	manual (S5.5 REV R3)
 g_ct_dir_cnames	selfhost/ct-ast/source/Intern.h.ct	62	1	InternNs	manual (S5.5 REV R3)
-g_ct_dir_ncname	selfhost/ct-ast/source/Intern.h.ct	63	1	InternNs	manual (S5.5 REV R3)
 g_cwd	selfhost/ct-ast/source/Sh.h.ct	342	1	GcwdNs	wide-set (SH-208 DG-05)
 g_diag	selfhost/ct-ast/diag/Diag.h.ct	1009	1	Diag	type-spec host
 g_driver	selfhost/ct-ast/cli/Driver.h.ct	1540	1	Driver	type-spec session
@@ -55,15 +54,11 @@ g_func	selfhost/ct-ast/emit/EmitWriters.h.ct	532	1	Emitter	type-spec host
 g_gen	selfhost/ct-ast/grammar/Parser.h.ct	239	1	ParseGeneric	type-spec host
 g_hexd	selfhost/ct-ast/pkg/PkgStore.type.ct	55	1	PkgShaNs	type-spec type_with_static
 g_hoist	selfhost/ct-ast/emit/EmitWriters.h.ct	521	1	Emitter	type-spec host
-g_icap	selfhost/ct-ast/source/Intern.h.ct	93	1	Intern	type-spec type_with_static
-g_icount	selfhost/ct-ast/source/Intern.h.ct	94	1	Intern	type-spec type_with_static
-g_ilen	selfhost/ct-ast/source/Intern.h.ct	92	1	Intern	type-spec type_with_static
 g_imp	selfhost/ct-ast/grammar/Parser.h.ct	241	1	ParseImpl	type-spec host
 g_impl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1495	1	Symbols	type-spec host
 g_init	selfhost/ct-ast/emit/EmitWriters.h.ct	523	2	Emitter	type-spec host
 g_inl	selfhost/ct-ast/emit/EmitWriters.h.ct	526	1	Emitter	type-spec host
 g_inst_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1494	1	Symbols	type-spec host
-g_iset	selfhost/ct-ast/source/Intern.h.ct	91	1	Intern	type-spec type_with_static
 g_layout	selfhost/ct-ast/build/Module.h.ct	343	1	Module	type-spec host
 g_leak	selfhost/ct-ast/semantics/ParseEntry.h.ct	343	1	PeEntry	type-spec type_with_static
 g_lexer	selfhost/ct-ast/lex/Lexer.h.ct	257	1	Lexer	type-spec type_with_static

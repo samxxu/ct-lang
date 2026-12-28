@@ -18,7 +18,7 @@
 # `--limits` constrains value/session/host only; kind=row is exempt by this
 # file, whether or not module.toml repeats the type in `rows` (D-048 §5).
 # Recompute: python3 tools/module_check.py --types
-source	Intern	row
+source	Intern	host
 source	LineIndex	row
 source	Pos	row
 source	Sh	row

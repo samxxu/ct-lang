@@ -6,7 +6,7 @@ build/Module.h.ct	mixed	2	10	22	5135	ModuleOps for Module;ModulePathOps for Modu
 lir/Lower.h.ct	pure-type	2	0	5	1087	
 pkg/Pkg.h.ct	pure-type	2	0	11	1342	
 pkg/PkgText.h.ct	pure-type	2	0	20	414	
-source/Intern.h.ct	pure-type	2	0	3	292	
+source/Intern.h.ct	pure-type	2	0	3	312	
 source/Sh.h.ct	pure-type	2	0	4	504	
 tir/TGraph.h.ct	pure-type	2	0	5	547	
 grammar/ExprTypes.h.ct	has-multi-impl-trait	3	2	0	1263	ExprTypes for ExprTypesHost;ExprTry for ExprTypesHost

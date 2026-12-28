@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=47736 emitted_after=131232 io_cap=4096
+     emitted_before=47736 emitted_after=131239 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1831,3 +1831,6 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
 
 - **SH-209 DG-09 第八片（`Mem2Writes` 的 `mem2_args`/`mem2_calls` 收进 `Mem2Writes`，`get()` 单例形态）后的 live 校准**：
   `grammar/Mem2Writes.type.ct` 的两条 (a) 文件级 `Vec` 定义收为既有 `Mem2Writes` 记录的 `args`/`calls` 指针字段，两个表本体与该记录实例都是 `Mem2Writes::get()` 内的 function-local `static`（D-117 形态优先，battle `sh209-dg09-ab` 判 B；无文件作用域持有槽，(b) 行集与基线不动）。因 `pub struct Mem2Writes` 的导出面不能用私有 `ct_mem2_arg`/`ct_mem2_call` 作按值字段（ShellWriter E-TYPE-003），字段持指针、表留在 `get()` 内；三个访问函数各绑一次 `struct Mem2Writes *m2 = Mem2Writes::get();`。发射 C **131220 → 131232**（+12：`Mem2Writes.c` 删 2 行文件级全局、增 `get()` 原型/定义与三个函数内的 `m2` 绑定及表的引用改写；`Mem2Writes.h` 仍是全字段完整布局，只是两个字段变为指向 `Vec` 实例的指针；无新类型、无新导出类型）。seed 两轮自举不变（`test/ast` 夹具新旧编译器逐字节一致）。
+
+- **SH-209 DG-09 第九片（`Intern` 的 5 条 (a) 收进 `Intern`，`get()` 单例形态）后的 live 校准**：
+  `source/Intern.h.ct` 的 `g_ct_dir_ncname`（#c-name 表游标）与 `g_iset`/`g_ilen`/`g_icap`/`g_icount`（开放寻址池的槽表/长度/容量/计数）收为既有 `Intern` 记录的 `ct_dir_ncname`/`iset`/`ilen`/`icap`/`icount` 字段，记录实例是 `Intern::get()` 内的 function-local `static`（D-117 形态优先，battle `sh209-dg09-ab` 判 B；无文件作用域持有槽，五个 (a) 定义清零，(b) 行集与基线不动）。D-117 (b) 的 `g_ct_dir_cnames` 静态数组留在文件作用域，本轮未动。`InternNs` 的静态方法名/签名与 773 处调用面不变，方法内部改经 `Intern::get()` 访问状态；三个 free `ct_dir_cname_*` 入口保留。发射 C **131232 → 131239**（+7：删除 5 行文件级全局、`Intern.c` 增加 `get()` 原型/定义与五个函数内的 `struct Intern *in = Intern::get();` 绑定、字段引用改写；`Intern.h` 的 `Intern` 布局从 1 字段变为 6 字段）。seed 两轮自举逐字节一致（144,454 → 144,467 行）；无新类型/新 `char *` 声明/新 goto。
