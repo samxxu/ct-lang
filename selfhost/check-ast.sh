@@ -2452,6 +2452,19 @@ else
     bad "SH-209 DG-09 stage II StmtMatch host is function-scope" "$(sed -n '1,16p' "$work/p209stmtmatch.out")"
 fi
 
+# SH-209 DG-09 stage II: the TypeCheck session left the file scope.  The
+# `semantics/TypeCheck.type.ct` (b) value `g_type` is now a function-local
+# `static struct TypeCheck` in the existing `TypeCheck::type_get()` accessor
+# (same signature, same cross-unit callers), so `--class b` drops 128 -> 127
+# with the register diff at 0.  The unit had no other file-scope data and now
+# scans to zero (a)/(b) rows.  The probe pins the shape, the DG-09
+# a/b/register numbers, the audit facts and the type-pass behaviour fixtures.
+if sh test/ast/p209_typecheck_state.sh "$work/ct-ast" >"$work/p209typecheck.out" 2>&1; then
+    ok "SH-209 DG-09 stage II TypeCheck session is function-scope (no g_type file-scope value)"
+else
+    bad "SH-209 DG-09 stage II TypeCheck session is function-scope" "$(sed -n '1,16p' "$work/p209typecheck.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

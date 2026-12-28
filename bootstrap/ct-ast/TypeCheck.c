@@ -23,7 +23,6 @@ int ct_semantics_TypeCheck_tc_fail(struct semantics_TypeCheck * self_, const cha
 int ct_semantics_TypeCheck_tc_new_node(struct semantics_TypeCheck * self_, int kind);
 const char * ct_semantics_TypeCheck_tc_last_error(struct semantics_TypeCheck * self_);
 struct semantics_TypeCheck * ct_semantics_TypeCheck_type_get(void);
-static struct semantics_TypeCheck semantics_g_type;
 /* selfhost/ct-ast/semantics/TypeCheck.type.ct:58 */
 const char * ct_semantics_TypeCheck_type_key_text(const char * in) {
     return ct_symbols_TypeInstNs_type_key_low(in);
@@ -53,8 +52,9 @@ const char * ct_semantics_TypeCheck_tc_last_error(struct semantics_TypeCheck * s
     return (self_->errmsg ? self_->errmsg : "");
 }
 
-/* selfhost/ct-ast/semantics/TypeCheck.type.ct:98 */
+/* selfhost/ct-ast/semantics/TypeCheck.type.ct:97 */
 struct semantics_TypeCheck * ct_semantics_TypeCheck_type_get(void) {
-    return (&semantics_g_type);
+    static struct semantics_TypeCheck type_session;
+    return (&type_session);
 }
 

@@ -91,12 +91,12 @@ pub static const char *tc_last_error(struct TypeCheck *self_)
     }
 }
 
-/* The one session instance; `main` wires the fields it needs. */
-static struct TypeCheck g_type;
-
+/* The one session instance; `main` wires the fields it needs.  Held as a
+   function-local static by `type_get()` (D-117 stage II), not at file scope. */
 impl TypeCheck {
 pub static struct TypeCheck *type_get(void)
 {
-    return &g_type;
+    static struct TypeCheck type_session;
+    return &type_session;
 }
 }
