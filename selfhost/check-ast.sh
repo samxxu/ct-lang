@@ -2465,6 +2465,19 @@ else
     bad "SH-209 DG-09 stage II TypeCheck session is function-scope" "$(sed -n '1,16p' "$work/p209typecheck.out")"
 fi
 
+# SH-209 DG-09 stage II: the Arena session left the file scope.  The
+# `ast/Arena.type.ct` (b) value `g_arena` is now a function-local
+# `static struct Arena` in the existing `Arena::get()` accessor (same
+# signature, same cross-unit callers), so `--class b` drops 127 -> 126 with
+# the register diff at 0.  The unit had no other file-scope data and now
+# scans to zero (a)/(b) rows.  The probe pins the shape, the DG-09
+# a/b/register numbers, the audit facts and the arena behaviour fixtures.
+if sh test/ast/p209_arena_state.sh "$work/ct-ast" >"$work/p209arena.out" 2>&1; then
+    ok "SH-209 DG-09 stage II Arena session is function-scope (no g_arena file-scope value)"
+else
+    bad "SH-209 DG-09 stage II Arena session is function-scope" "$(sed -n '1,16p' "$work/p209arena.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

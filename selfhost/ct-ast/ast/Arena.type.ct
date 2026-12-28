@@ -171,10 +171,10 @@ struct Arena {
     int  nodecap;
 }
 
-/* The instance is declared before the impl: the old ops trait is gone, so
-   there is no vtable initialiser to wait for, and `Arena::get` must see it.
-   It starts all-zero and grows its pools on first use. */
-static struct Arena g_arena;
+/* The one session instance; it starts all-zero and grows its pools on first
+   use.  The old ops trait is gone, so there is no vtable initialiser to wait
+   for.  Held as a function-local static by `Arena::get()` (D-117 stage II),
+   not at file scope. */
 
 /* A fresh node with every child slot cleared and every text row on the
    interned empty string. The rows are pointers now: `text3` used to be
@@ -227,7 +227,8 @@ impl Arena {
 
     pub static struct Arena *get(void)
     {
-        return &g_arena;
+        static struct Arena arena_session;
+        return &arena_session;
     }
 
     pub int make_node(int kind, int line)
