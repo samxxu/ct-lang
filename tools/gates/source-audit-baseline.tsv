@@ -82,7 +82,6 @@ selfhost/ct-ast/grammar/StdTable.type.ct	H3	1
 selfhost/ct-ast/grammar/Stmt.h.ct	H3	6
 selfhost/ct-ast/grammar/Stmt.h.ct	H4	1
 selfhost/ct-ast/grammar/Stmt.h.ct	H5	3
-selfhost/ct-ast/grammar/StmtControl.type.ct	H3	1
 selfhost/ct-ast/grammar/StmtLoop.type.ct	H3	1
 selfhost/ct-ast/grammar/StmtMatch.type.ct	H3	2
 selfhost/ct-ast/grammar/StmtMatch.type.ct	H4	3
