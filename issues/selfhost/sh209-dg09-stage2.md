@@ -94,3 +94,30 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
     DDR `TypeCheckRows1.md`、source-audit baseline、p88/backlog/D-117 第三片段同步；
     前一阶段 II 探针 `p209_emitboundary_instance.sh` / `p209_stmtmatch_state.sh` 的
     绝对 `b=128 / rows=128` pin 同步为 `127`（形状断言不变）。
+
+- **2026-12-29 · 第四片：`ast/Arena.type.ct` 的 `static struct Arena g_arena;`**
+  - 分支 `issue/sh209-dg09-m`（worktree `.temp/wt-sh209-dg09-m`，基线 `0ce3523e3`，不 push/不 merge）。
+  - 候选：`g_arena` 单文件、仅一处内部引用（`Arena::get()` 的 `return &g_arena;`），
+    无跨单元公开 ABI、无 `g_pkg`、无 type-cap 新帽；`Arena` 无 trait/vptr 初始化负担
+    （旧 ops trait 已移除）；不触碰 `g_pat`/`g_pkg`。
+  - 形态：删除文件作用域值定义，由既有 `Arena::get()` 内 function-local
+    `static struct Arena arena_session;` 持有并返回其地址；`get()` 名/签名与
+    `main.ct`/`ParseUnit.h.ct`/`LirExpect.type.ct`/`TraitSlot.type.ct`/`TBuilder.type.ct`
+    的跨单元调用面不变。未新增类型/字段/方法/`char *`/goto，无 D-116 形态，
+    未改 `--emit-c` 产物集/ABI。
+  - 数字：`--class a` 0；`--class b` **127 → 126**（baseline 130，ratchet ok）；
+    `ns_stateful_types` 24；`--register` rows=126 scan=126 diff=0（删除 `g_arena` 行）；
+    基线未动。
+  - 探针：`tools/arena_state_check.py`（9 例自测）+ `test/ast/p209_arena_state.sh`
+    （红：改前 checker 4 条违规、`--class b` 127、register rows=126 scan=127 diff=1；
+    绿：checker/探针 rc=0；行为夹具 `p129_arena`、`arena_grow`）。
+  - seed：两段自举重签（仍 144,499 行，仅 `Arena.c` 与 manifest 变化），`check-seed`
+    两轮逐字节。
+  - 门禁：`check-ast` 全绿（1957 passed / 0 failed / 5 skipped）、g1/g6/g7、libc/charstr、
+    `oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`Arena.type.ct` H3 1 行删除）、
+    `p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_arena` 行；`oo-type-spec.tsv` Arena 行、DDR
+    `ArenaRows1.md`、source-audit baseline、p88/backlog/D-117 第四片段同步；
+    `test/audit/ct_audit_all.sh` 的示例私有 struct 全局由 `g_arena` 换为 `g_lexer`；
+    前一阶段 II 探针 `p209_emitboundary_instance.sh` / `p209_stmtmatch_state.sh` /
+    `p209_typecheck_state.sh` 的绝对 `b=127 / rows=127` pin 同步为 `126`（形状断言不变）。

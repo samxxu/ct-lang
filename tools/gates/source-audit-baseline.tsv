@@ -1,5 +1,4 @@
 # source-audit baseline (D-071: path<TAB>rule<TAB>count)
-selfhost/ct-ast/ast/Arena.type.ct	H3	1
 selfhost/ct-ast/ast/StrPool.type.ct	H3	1
 selfhost/ct-ast/build/AmalgamWriter.h.ct	H4	3
 selfhost/ct-ast/build/AmalgamWriter.h.ct	H5	78
