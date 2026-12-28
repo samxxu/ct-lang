@@ -32,8 +32,6 @@ pub struct StrPool {
 
 /* The one process-lifetime instance, matching the old `Arena` field's
    lifetime: a handle, never the state. */
-static struct StrPool *g_strpool;
-
 struct StrPool;
 impl StrPool {
     /* The instance the pool entries run on; it is created on first use and
@@ -41,11 +39,13 @@ impl StrPool {
        by-value file-scope object (SH-209 DG-09). */
     pub static struct StrPool *get(void)
     {
-        if (!g_strpool) {
-            g_strpool = calloc(1, sizeof(struct StrPool));
-            if (!g_strpool) abort();
+        static struct StrPool *pool;
+
+        if (!pool) {
+            pool = calloc(1, sizeof(struct StrPool));
+            if (!pool) abort();
         }
-        return g_strpool;
+        return pool;
     }
 }
 
