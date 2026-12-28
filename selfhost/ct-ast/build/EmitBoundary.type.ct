@@ -35,9 +35,21 @@ pub struct EmitBoundary {
     int unused;
 }
 
+impl EmitBoundaryRun {
+    /* SH-209 DG-09 stage II: the one bound writer is a function-local static
+       here, not the former file-scope value `g_entry` (D-117 (b) migration).
+       Function scope keeps it out of (a)/(b); the unit defines no file-scope
+       data.  The holder lives on the existing companion so `EntryWriter`'s
+       pinned method face (type-cap 69, only-down) is not raised. */
+    static struct EntryWriter *entry_writer(void)
+    {
+        static struct EntryWriter entry;
+        return &entry;
+    }
+}
+
 /* REF-3 O3 M4: the emit entry is an object now. Module calls the boundary one
    stage at a time, so the boundary owns the one bound writer. */
-static struct EntryWriter g_entry;
 
 /* Hand the entry the run's collaborators once per emission stage.  The
    built-in rows travel as pointers so a liveness update is visible without a
@@ -49,7 +61,8 @@ impl EmitBoundaryCfg {
                         int emit_layout, int lib_root, int abi_n,
                         const int *abi_exports)
     {
-    g_entry.bind(prog, sym, arena, lay_units, lay_lives, nlay,
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    e->bind(prog, sym, arena, lay_units, lay_lives, nlay,
                              emit_layout, lib_root, abi_n, abi_exports);
 }
 }
@@ -61,7 +74,8 @@ impl EmitBoundaryCfg {
 impl EmitBoundaryPlan {
     pub static void plan_reset(void)
     {
-    g_entry.plan_reset();
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    e->plan_reset();
 }
 }
 
@@ -70,7 +84,8 @@ impl EmitBoundaryPlan {
 impl EmitBoundaryPlan {
     pub static int plan_program(int prog, int unit, int is_header)
     {
-    return g_entry.plan_program(prog, unit, is_header);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->plan_program(prog, unit, is_header);
 }
 }
 
@@ -89,7 +104,8 @@ impl EmitBoundaryPlan {
 impl EmitBoundaryPlan {
     pub static int plan_abi(void)
     {
-    return g_entry.plan_abi();
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->plan_abi();
 }
 }
 
@@ -98,7 +114,8 @@ impl EmitBoundaryPlan {
 impl EmitBoundaryPlan {
     pub static int plan_map(int prog, int u)
     {
-    return g_entry.plan_map(prog, u);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->plan_map(prog, u);
 }
 }
 
@@ -107,7 +124,8 @@ impl EmitBoundaryPlan {
 impl EmitBoundaryPlan {
     pub static int plan_model(int prog)
     {
-    return g_entry.plan_model(prog);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->plan_model(prog);
 }
 }
 
@@ -116,7 +134,8 @@ impl EmitBoundaryPlan {
 impl EmitBoundaryPlan {
     pub static int unit_needs_layer(int unit, int lu)
     {
-    return g_entry.unit_needs_layer(unit, lu);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->unit_needs_layer(unit, lu);
 }
 }
 
@@ -125,7 +144,8 @@ impl EmitBoundaryPlan {
 impl EmitBoundaryPlan {
     pub static int unit_dead_builtin(int unit)
     {
-    return g_entry.unit_dead_builtin(unit);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->unit_dead_builtin(unit);
 }
 }
 
@@ -134,7 +154,8 @@ impl EmitBoundaryPlan {
 impl EmitBoundaryPlan {
     pub static int inst_layout_owner(int ii)
     {
-    return g_entry.inst_layout_owner(ii);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->inst_layout_owner(ii);
 }
 }
 
@@ -145,7 +166,8 @@ impl EmitBoundaryPlan {
 impl EmitBoundaryRun {
     pub static int program(int prog)
     {
-    return g_entry.program(prog);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->program(prog);
 }
 }
 
@@ -154,7 +176,8 @@ impl EmitBoundaryRun {
 impl EmitBoundaryRun {
     pub static int header(const char *outc)
     {
-    return g_entry.header(outc);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->header(outc);
 }
 }
 
@@ -163,7 +186,8 @@ impl EmitBoundaryRun {
 impl EmitBoundaryRun {
     pub static int map(const char *dest, int prog, int u)
     {
-    return g_entry.map(dest, prog, u);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->map(dest, prog, u);
 }
 }
 
@@ -172,7 +196,8 @@ impl EmitBoundaryRun {
 impl EmitBoundaryRun {
     pub static int model(const char *dest, int prog)
     {
-    return g_entry.model(dest, prog);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->model(dest, prog);
 }
 }
 
@@ -181,7 +206,8 @@ impl EmitBoundaryRun {
 impl EmitBoundaryRun {
     pub static int unit(int u)
     {
-    return g_entry.unit(u);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->unit(u);
 }
 }
 
@@ -190,7 +216,8 @@ impl EmitBoundaryRun {
 impl EmitBoundaryRun {
     pub static int unit_header(int u)
     {
-    return g_entry.unit_header(u);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->unit_header(u);
 }
 }
 
@@ -199,7 +226,8 @@ impl EmitBoundaryRun {
 impl EmitBoundaryRun {
     pub static const char * last_error(void)
     {
-    return g_entry.last_error();
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->last_error();
 }
 }
 
@@ -208,7 +236,8 @@ impl EmitBoundaryRun {
 impl EmitBoundaryRun {
     pub static int error_line(void)
     {
-    return g_entry.error_line();
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->error_line();
 }
 }
 
@@ -217,7 +246,8 @@ impl EmitBoundaryRun {
 impl EmitBoundaryRun {
     pub static int error_col(void)
     {
-    return g_entry.error_col();
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->error_col();
 }
 }
 
@@ -226,7 +256,8 @@ impl EmitBoundaryRun {
 impl EmitBoundaryCfg {
     pub static void set_path(const char *path)
     {
-    g_entry.set_path(path);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    e->set_path(path);
 }
 }
 
@@ -235,7 +266,8 @@ impl EmitBoundaryCfg {
 impl EmitBoundaryCfg {
     pub static void bind_units(void *units)
     {
-    g_entry.bind_units(units);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    e->bind_units(units);
 }
 }
 
@@ -244,7 +276,8 @@ impl EmitBoundaryCfg {
 impl EmitBoundaryCfg {
     pub static void bind_io_mask(int mask)
     {
-    g_entry.bind_io_mask(mask);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    e->bind_io_mask(mask);
 }
 }
 
@@ -253,7 +286,8 @@ impl EmitBoundaryCfg {
 impl EmitBoundaryCfg {
     pub static void clear_builtins(void)
     {
-    g_entry.clear_builtins();
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    e->clear_builtins();
 }
 }
 
@@ -262,7 +296,8 @@ impl EmitBoundaryCfg {
 impl EmitBoundaryCfg {
     pub static void add_builtin(int u)
     {
-    g_entry.add_builtin(u);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    e->add_builtin(u);
 }
 }
 
@@ -271,7 +306,8 @@ impl EmitBoundaryCfg {
 impl EmitBoundaryCfg {
     pub static int no_write(void)
     {
-    return g_entry.no_write();
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->no_write();
 }
 }
 
@@ -280,7 +316,8 @@ impl EmitBoundaryCfg {
 impl EmitBoundaryCfg {
     pub static int ntmp(void)
     {
-    return g_entry.ntmp();
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    return e->ntmp();
 }
 }
 
@@ -289,7 +326,8 @@ impl EmitBoundaryCfg {
 impl EmitBoundaryCfg {
     pub static void set_user_trim(int on)
     {
-    g_entry.set_user_trim(on);
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    e->set_user_trim(on);
 }
 }
 
@@ -298,6 +336,7 @@ impl EmitBoundaryCfg {
 impl EmitBoundaryCfg {
     pub static void set_lir_body_hook(void)
     {
-    g_entry.set_lir_body_hook();
+    struct EntryWriter *e = EmitBoundaryRun::entry_writer();
+    e->set_lir_body_hook();
 }
 }

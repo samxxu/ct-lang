@@ -2422,6 +2422,22 @@ else
     bad "SH-209 DG-09i intern pool state on Intern" "$(sed -n '1,16p' "$work/p209intern.out")"
 fi
 
+# SH-209 DG-09 stage II: the EmitBoundary bound EntryWriter left the file
+# scope.  `build/EmitBoundary.type.ct`'s D-117 (b) value `g_entry` is now a
+# function-local `static` in a private static method on the existing
+# `EmitBoundaryRun` companion, so the unit has no file-scope data and
+# `--class b` drops 130 -> 129 with the register diff at 0.  The holder is
+# not `EntryWriter::get()`: EntryWriter is pinned at 69 methods (type-cap,
+# only-down), so the slice uses the equivalent function-scope holder allowed
+# by its task and leaves the record's method face untouched.  The probe pins
+# the shape, the DG-09 a/b/register numbers, the audit facts and the
+# emit/entry behaviour fixtures.
+if sh test/ast/p209_emitboundary_instance.sh "$work/ct-ast" >"$work/p209emitboundary.out" 2>&1; then
+    ok "SH-209 DG-09 stage II EmitBoundary writer is function-scope (no g_entry file-scope value)"
+else
+    bad "SH-209 DG-09 stage II EmitBoundary writer is function-scope" "$(sed -n '1,16p' "$work/p209emitboundary.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then
