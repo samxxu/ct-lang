@@ -80,7 +80,25 @@ static struct TokenStream g_pe_stream;
 static struct Parser *g_pe_parse;
 static struct ParseSupport *g_pe_sup;
 static struct Symbols *g_pe_sym;
-static int g_pe_inited;
+
+/* DG-09 (D-117): the parse session keeps its own state on `PuCfg`, in the
+   singleton-instance shape of battle `sh209-dg09-ab`: the instance is the
+   function-local `static` inside `PuCfg::get()`, so no bare value and no
+   holding slot live at file scope (D-117: a `get()`-local `static` is
+   function scope and counts as neither (a) nor (b)). The collaborator
+   pointers above stay where they are: D-117 (b), frozen in this slice.
+   `impl PuCfg` precedes the pre-scan helpers because `ct_cname_reset` and
+   `ct_cname_scan` reach the record through `PuCfg::get()`; the body itself
+   completes with the other static-only companion declarations below. */
+struct PuCfg;
+
+impl PuCfg {
+    pub static struct PuCfg *get(void)
+    {
+        static struct PuCfg c;
+        return &c;
+    }
+}
 
 /* S5.5-01: `#c-name <ident>` pre-scan. The directive line is blanked in a
    private copy of the source (positions stay), and the C name binds to the
@@ -91,9 +109,6 @@ struct UnitCNameRow {
     const char *cname;
 };
 static struct UnitCNameRow g_ct_cnames[CT_CNAME_MAX];
-static int g_ct_ncname;
-static char *g_ct_cname_buf;
-static int g_ct_cname_len;
 
 /* ct-free: pure -- character-class predicate for #c-name scanning */
 static int ct_cname_ident(int c)
@@ -105,12 +120,12 @@ static int ct_cname_ident(int c)
 /* ct-free: entry -- thin facade over the PuCfg-owned cname scratch */
 static void ct_cname_reset(void)
 {
-    g_ct_ncname = 0;
-    if (g_ct_cname_buf) {
-        free(g_ct_cname_buf);
-        g_ct_cname_buf = 0;
+    PuCfg::get()->cname_rows = 0;
+    if (PuCfg::get()->cname_src) {
+        free(PuCfg::get()->cname_src);
+        PuCfg::get()->cname_src = 0;
     }
-    g_ct_cname_len = 0;
+    PuCfg::get()->cname_len = 0;
 }
 
 /* ct-free: entry -- thin facade filling the PuCfg-owned cname scratch */
@@ -126,7 +141,7 @@ static int ct_cname_scan(const char *src, int len)
     if (!buf) return -1;
     memcpy(buf, src, (size_t)len);
     buf[len] = 0;
-    g_ct_ncname = 0;
+    PuCfg::get()->cname_rows = 0;
     i = 0;
     while (i < len) {
         ls = i;
@@ -179,11 +194,11 @@ static int ct_cname_scan(const char *src, int len)
                 while (p < le && (buf[p] == ' ' || buf[p] == '\t')) p++;
                 s0 = p;
                 while (p < le && ct_cname_ident((unsigned char)buf[p])) p++;
-                if (p > s0 && g_ct_ncname < CT_CNAME_MAX) {
+                if (p > s0 && PuCfg::get()->cname_rows < CT_CNAME_MAX) {
                     const char *tp = source::InternNs::intern_len(buf + s0, p - s0);
-                    g_ct_cnames[g_ct_ncname].type = tp;
-                    g_ct_cnames[g_ct_ncname].cname = pending;
-                    g_ct_ncname++;
+                    g_ct_cnames[PuCfg::get()->cname_rows].type = tp;
+                    g_ct_cnames[PuCfg::get()->cname_rows].cname = pending;
+                    PuCfg::get()->cname_rows++;
                     if (source::ct_dir_cname_add(tp, pending) < 0) {
                         int ln = 1, k;
                         for (k = 0; k < pend_ls; k++) if (src[k] == '\n') ln++;
@@ -205,13 +220,21 @@ static int ct_cname_scan(const char *src, int len)
             "#c-name must immediately precede a struct declaration", PsUtilNs::path());
         memcpy(buf + pend_ls, src + pend_ls, (size_t)(pend_le - pend_ls));
     }
-    g_ct_cname_buf = buf;
-    g_ct_cname_len = len;
+    PuCfg::get()->cname_src = buf;
+    PuCfg::get()->cname_len = len;
     return 0;
 }
 
-/* REF-3c O7.1: static-only companion namespaces (0 fields). */
+/* REF-3c O7.1: static-only companion namespaces (0 fields). DG-09 (D-117):
+   `PuCfg` is the parse session's own state: the singleton set's init flag and
+   the `#c-name` pre-scan scratch (the row cursor, the blanked source copy,
+   its length). The `#c-name` cursor counts rows in the table above, so no
+   separate index value lives at file scope. */
 pub struct PuCfg {
+    int   pe_inited;
+    int   cname_rows;
+    char *cname_src;
+    int   cname_len;
 }
 
 pub struct PuImports {
@@ -230,20 +253,20 @@ impl PuCfg {
     pub static void set_sym(void *symp)
 {
     g_pe_sym = (struct Symbols *)symp;
-    g_pe_inited = 0;
+    PuCfg::get()->pe_inited = 0;
 }
 }
 
 impl PuCfg {
     pub static void init(void)
 {
-    if (g_pe_inited) return;
+    if (PuCfg::get()->pe_inited) return;
     g_pe_arena = ast::Arena::get();
     g_pe_lex = lex::Lexer::get();
     g_pe_stream = lex::TokenStream::new(g_pe_lex);
     g_pe_parse = Parser::get();
     g_pe_sup = ParseSupport::get();
-    g_pe_inited = 1;
+    PuCfg::get()->pe_inited = 1;
 }
 }
 
@@ -261,7 +284,7 @@ impl PuCfg {
 {
     PuCfg::init();
     if (ct_cname_scan(src, len) != 0) return -1;
-    g_pe_stream.set_src(g_ct_cname_buf ? g_ct_cname_buf : src);
+    g_pe_stream.set_src(PuCfg::get()->cname_src ? PuCfg::get()->cname_src : src);
     g_pe_stream.set_srclen(len);
     return 0;
 }
@@ -270,14 +293,14 @@ impl PuCfg {
 {
     int i;
     if (!type) return (const char *)0;
-    for (i = 0; i < g_ct_ncname; i++)
+    for (i = 0; i < PuCfg::get()->cname_rows; i++)
         if (strcmp(g_ct_cnames[i].type, type) == 0) return g_ct_cnames[i].cname;
     return (const char *)0;
 }
 
     pub static int cname_count(void)
 {
-    return g_ct_ncname;
+    return PuCfg::get()->cname_rows;
 }
 }
 

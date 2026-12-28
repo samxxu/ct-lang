@@ -72,7 +72,7 @@ selfhost/ct-ast/grammar/ParseUnit.h.ct	79	g_pe_stream	3e6d11b8b
 selfhost/ct-ast/grammar/ParseUnit.h.ct	80	g_pe_parse	3e6d11b8b
 selfhost/ct-ast/grammar/ParseUnit.h.ct	81	g_pe_sup	3e6d11b8b
 selfhost/ct-ast/grammar/ParseUnit.h.ct	82	g_pe_sym	3e6d11b8b
-selfhost/ct-ast/grammar/ParseUnit.h.ct	93	g_ct_cnames	3e6d11b8b
+selfhost/ct-ast/grammar/ParseUnit.h.ct	111	g_ct_cnames	3e6d11b8b (line shifts with the D-117 (a) slice)
 selfhost/ct-ast/grammar/Parser.h.ct	249	g_tr	3e6d11b8b
 selfhost/ct-ast/grammar/Parser.h.ct	250	g_gen	3e6d11b8b
 selfhost/ct-ast/grammar/Parser.h.ct	251	g_en	3e6d11b8b

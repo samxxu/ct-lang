@@ -2379,6 +2379,20 @@ else
     bad "SH-209 DG-09f deny_deprecated on Diag" "$(sed -n '1,16p' "$work/p209denydep.out")"
 fi
 
+# SH-209 DG-09g: the ParseUnit session state (`g_pe_inited` + the `#c-name`
+# scratch four) moved onto `PuCfg` in the singleton-instance shape of battle
+# `sh209-dg09-ab` (B): the instance is `PuCfg::get()`'s function-local static,
+# so the (a) rows go and no file-scope holding slot (and no (b) row) appears.
+# The probe pins the shape (retired names only in comments, the file-scope set
+# = the frozen (b) set, the four fields, the forward declaration + `get()`
+# ahead of the pre-scan readers, every access through `PuCfg::get()`) and the
+# `#c-name` behaviour the scratch feeds.
+if sh test/ast/p209_pucfg_state.sh "$work/ct-ast" >"$work/p209pucfg.out" 2>&1; then
+    ok "SH-209 DG-09g ParseUnit session state on PuCfg (no file-scope value, no new (b) row)"
+else
+    bad "SH-209 DG-09g ParseUnit session state on PuCfg" "$(sed -n '1,16p' "$work/p209pucfg.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

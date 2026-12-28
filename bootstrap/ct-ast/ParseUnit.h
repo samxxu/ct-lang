@@ -50,8 +50,8 @@ struct grammar_Parser;
 struct program_Program;
 struct grammar_ParseUnit;
 struct grammar_ParseUnitOpts;
-struct grammar_UnitCNameRow;
 struct grammar_PuCfg;
+struct grammar_UnitCNameRow;
 struct grammar_PuImports;
 struct grammar_PuUnit;
 struct grammar_PuFail;
@@ -65,7 +65,10 @@ struct grammar_ParseUnitOpts {
     const char * path;
 };
 struct grammar_PuCfg {
-    char _ct_pad;
+    int pe_inited;
+    int cname_rows;
+    char * cname_src;
+    int cname_len;
 };
 struct grammar_PuImports {
     char _ct_pad;
@@ -80,6 +83,7 @@ struct grammar_PuTables {
     char _ct_pad;
 };
 int ct_grammar_parse_entry_visible_aliases(struct program_Program *, int, int (*)(void *, int, int), void *);
+struct grammar_PuCfg * ct_grammar_PuCfg_get(void);
 void ct_grammar_PuCfg_set_sym(void * symp);
 void ct_grammar_PuCfg_init(void);
 void ct_grammar_PuCfg_set_path(const char * path);
