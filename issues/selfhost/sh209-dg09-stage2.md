@@ -121,3 +121,28 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
     `test/audit/ct_audit_all.sh` 的示例私有 struct 全局由 `g_arena` 换为 `g_lexer`；
     前一阶段 II 探针 `p209_emitboundary_instance.sh` / `p209_stmtmatch_state.sh` /
     `p209_typecheck_state.sh` 的绝对 `b=127 / rows=127` pin 同步为 `126`（形状断言不变）。
+
+- **2026-12-29 · 第五片：`lir/LirExpect.type.ct` 的 `static struct LverNs1 g_lver1_state;`**
+  - 分支 `issue/sh209-dg09-n`（worktree `.temp/wt-sh209-dg09-n`，基线 `6b94233d2`，不 push/不 merge）。
+  - 候选：`g_lver1_state` 单文件、仅一处内部引用（`LverNs1::get()` 的 `return &g_lver1_state;`），
+    `LverNs1` 无 trait/vptr 初始化负担，无跨单元公开 ABI、无 `g_pkg`、无 type-cap 新帽；
+    同单元 `g_lver2_view` 是范围外的 (b) owner view，明确不迁移。
+  - 形态：删除文件作用域值定义，由既有 `LverNs1::get()` 内 function-local
+    `static struct LverNs1 lver1_session;` 持有并返回其地址；`get()` 名/签名与
+    `Lower.h.ct` 的跨单元调用面不变。未新增 `LverNs1::get()`，无新类型/字段/方法/
+    `char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI。
+  - 数字：`--class a` 0；`--class b` **126 → 125**（baseline 130，ratchet ok）；
+    `ns_stateful_types` 24；`--register` rows=125 scan=125 diff=0（删除
+    `g_lver1_state` 行，`g_lver2_view` 行 46 → 44）；基线未动。
+  - 探针：`tools/lir_expect_state_check.py`（11 例自测）+ `test/ast/p209_lir_expect_state.sh`
+    （红：改前 checker 4 条违规、`--class b` 126、register rows=125 scan=126 diff=3；
+    绿：checker/探针 rc=0；行为夹具 LIR 校验器正向与 `CT_LIR_FAULT` 负向全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `LirExpect.c` 与 manifest 变化），`check-seed`
+    两轮逐字节。
+  - 门禁：`check-ast` 全绿（1958 passed / 0 failed / 5 skipped）、g1/g6/g7、libc/charstr、
+    `oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`LirExpect.type.ct`
+    H3 2 → 1）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_lver1_state` 行并校正 `g_lver2_view` 行号；
+    `oo-type-spec.tsv` 的 LverNs1 行把持有槽改为 `get()` 内 function-local static；
+    DDR `LirExpectRows1.md`、source-audit baseline（H3 2→1）、p88/backlog/D-117 第五片段同步；
+    前四片探针的绝对 `b / rows` pin 同步为 `125`（形状断言不变）。

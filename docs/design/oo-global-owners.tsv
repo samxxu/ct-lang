@@ -62,8 +62,7 @@ g_leak	selfhost/ct-ast/semantics/ParseEntry.h.ct	343	1	PeEntry	type-spec type_wi
 g_lexer	selfhost/ct-ast/lex/Lexer.h.ct	257	1	Lexer	type-spec type_with_static
 g_lir	selfhost/ct-ast/lir/LModule.type.ct	343	1	LModule	type-spec host
 g_load	selfhost/ct-ast/build/Module.h.ct	348	1	Module	type-spec host
-g_lver1_state	selfhost/ct-ast/lir/LirExpect.type.ct	41	1	LverNs1	manual (S5.5 REV R3)
-g_lver2_view	selfhost/ct-ast/lir/LirExpect.type.ct	47	1	LverNs2	manual (S5.5 REV R3)
+g_lver2_view	selfhost/ct-ast/lir/LirExpect.type.ct	44	1	LverNs2	manual (S5.5 REV R3)
 g_lw_cleanup_ops	selfhost/ct-ast/lir/CleanupPlanner.type.ct	74	1	LwcleanupopsNs	wide-set (SH-208 DG-05)
 g_lw_proto	selfhost/ct-ast/lir/Lower.h.ct	339	1	LowerSession	type-spec session
 g_lw_step	selfhost/ct-ast/lir/LowerExpr.type.ct	642	1	LwstepNs	wide-set (SH-208 DG-05)
