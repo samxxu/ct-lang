@@ -4,10 +4,11 @@
 | --- | --- |
 | 模块 | ctc emitter（`DeclWriter` / `EntryWriter` / `ShellWriter`） |
 | 严重度 | P2（生成 C 直接编译失败，但 `.ct` 层全绿，静默） |
-| 状态 | **open**（立项于 battle `sh209-dg09-receiver` / [D-116](../../docs/decisions/D-116.md)） |
+| 状态 | **open** |
 | 触发 | 2026-12-28 DG-09 第二片（`ScratchNs` 迁移）实测 |
 | 锚点 | main `c615e9393` |
 | owner | DEV（emitter），排在 DG-09 第二片 A′ 重做之后，不占 SH-209 窗口 |
+| 立项 | battle `sh209-dg09-receiver` / [D-116](../../docs/decisions/D-116.md) |
 
 ## 现象
 
