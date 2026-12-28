@@ -10533,7 +10533,8 @@ if bash test/audit/source_audit_gate.sh >"$work/sourceauditneg.out" 2>"$work/sou
 else
     bad "SOURCE-AUDIT S5 wrapper negatives" "$(tail -n 8 "$work/sourceauditneg.out" "$work/sourceauditneg.err" | tr '\n' ' ')"
 fi
-if python3 tools/gates/source_audit_gate.py --ct "$work/ct-ast" >"$work/sourceaudit.out" 2>"$work/sourceaudit.err"; then
+if CT_AUDIT_DIFF="${CT_AUDIT_DIFF:-HEAD}" \
+   python3 tools/gates/source_audit_gate.py --ct "$work/ct-ast" >"$work/sourceaudit.out" 2>"$work/sourceaudit.err"; then
     ok "SOURCE-AUDIT S5: H over baseline 0 ($(tail -n 1 "$work/sourceaudit.out"))"
 else
     bad "SOURCE-AUDIT S5 H ratchet" "$(tail -n 8 "$work/sourceaudit.out" "$work/sourceaudit.err" | tr '\n' ' ')"
