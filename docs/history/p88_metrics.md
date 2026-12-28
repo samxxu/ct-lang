@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=47736 emitted_after=131239 io_cap=4096
+     emitted_before=47736 emitted_after=131271 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1834,3 +1834,6 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
 
 - **SH-209 DG-09 第九片（`Intern` 的 5 条 (a) 收进 `Intern`，`get()` 单例形态）后的 live 校准**：
   `source/Intern.h.ct` 的 `g_ct_dir_ncname`（#c-name 表游标）与 `g_iset`/`g_ilen`/`g_icap`/`g_icount`（开放寻址池的槽表/长度/容量/计数）收为既有 `Intern` 记录的 `ct_dir_ncname`/`iset`/`ilen`/`icap`/`icount` 字段，记录实例是 `Intern::get()` 内的 function-local `static`（D-117 形态优先，battle `sh209-dg09-ab` 判 B；无文件作用域持有槽，五个 (a) 定义清零，(b) 行集与基线不动）。D-117 (b) 的 `g_ct_dir_cnames` 静态数组留在文件作用域，本轮未动。`InternNs` 的静态方法名/签名与 773 处调用面不变，方法内部改经 `Intern::get()` 访问状态；三个 free `ct_dir_cname_*` 入口保留。发射 C **131232 → 131239**（+7：删除 5 行文件级全局、`Intern.c` 增加 `get()` 原型/定义与五个函数内的 `struct Intern *in = Intern::get();` 绑定、字段引用改写；`Intern.h` 的 `Intern` 布局从 1 字段变为 6 字段）。seed 两轮自举逐字节一致（144,454 → 144,467 行）；无新类型/新 `char *` 声明/新 goto。
+
+- **SH-209 DG-09 阶段 II 首片（`EmitBoundary` 的 `g_entry` 收进 function-local static）后的 live 校准**：
+  `build/EmitBoundary.type.ct` 的 D-117 (b) 文件作用域值定义 `static struct EntryWriter g_entry;`（原 L40，27 处转发引用）删除，改为既有 `EmitBoundaryRun` 的 private static `entry_writer()` 内 function-local `static struct EntryWriter` 持有（函数作用域，不计入 (a)/(b)；D-117 阶段 II 形态优先；未新增类型、未新增 `char *`/goto、未改 27 个 `EmitBoundary*` 对外函数名/签名）。`EntryWriter::get()` 未新增：`EntryWriter` 在 `tools/gates/type-cap-baseline.tsv` 已 pin 到 69 方法（only-down），加 get() 会到 70。发射 C **131239 → 131271**（+32：`EmitBoundary.c` 删除 1 行文件级全局、增加 `entry_writer()` 原型/定义（含 6 个 trait vptr 初始化）与 27 个转发函数内的 `struct emit_EntryWriter *e = ct_build_EmitBoundaryRun_entry_writer();` 绑定及 `e->` 改写）。seed 两段自举重签（144,467 → 144,499 行，两轮逐字节一致）。`--class a` 仍 0，`--class b` **130 → 129**（baseline 130 不动，ratchet ok），`ns_stateful_types` 24，`--register` rows=129 scan=129 diff=0。

@@ -1,6 +1,10 @@
 # DDR — EntryWriter 行批 1
 
 > S0.5-02 W1；selfhost/ct-ast/emit/EntryWriter.h.ct，17 项。
+> DG-09 阶段 II 首片（D-117 (b)，2026-12-29）后：bound writer 的文件作用域值
+> `g_entry` 已删除，改由 `EmitBoundaryRun::entry_writer()` 内 function-local
+> `static` 持有；`EntryWriter` 的方法面/字段布局不变，未新增 `get()`
+> （type-cap 69 方法 only-down）。
 
 ## EntryWriter
 
@@ -9,8 +13,8 @@
 分类：value
 责任：EntryWriter 位于 selfhost/ct-ast/emit/EntryWriter.h.ct；字段：struct LModulePlan *plan, struct Program *program, struct Symbols *sym 等 14 字段。
 不变量：14 个字段由 EmitBoundaryRun 方法写；外部只读，计数与容量成对。
-状态归属：EmitBoundaryRun。
-生命周期：随 EmitBoundaryRun；会话/行按入口或池管理。
+状态归属：EmitBoundaryRun（bound writer 由 EmitBoundaryRun::entry_writer() 的函数作用域静态持有）。
+生命周期：进程期单例（EmitBoundaryRun::entry_writer() 内 function-local static）；会话/行按入口或池管理。
 依赖及注入：由 EmitBoundaryRun 注入；不反向拥有上游宿主。
 对外接口：bind,plan_reset,plan_program,plan_abi,plan_map,plan_model,unit_needs_layer,unit_dead_builtin,inst_layout_owner,program,header,map,model,unit,unit_header,last_error,error_line,error_col,set_path,bind_units,bind_io_mask,clear_builtins,add_builtin,no_write,ntmp,set_user_trim,set_lir_body_hook,ee_layer_count,ee_layer_unit,ee_layer_live,ee_builtin_slot,ee_io_header_mask,ee_unit_shadow_skip,ee_struct_header_form,ct_unit_has_adt,ct_type_uses_layer,ct_unit_needs_layer,ct_unit_dead_builtin,ct_inst_dead_layer,ct_unit_is_builtin,ct_type_string_value,ct_inst_layout_owner_rec,ct_adt_own_kind,ct_adt_owns,ct_spell_life_prefix,ct_elem_plain_owner,ct_inst_elem_foreign,ct_inst_touched,ct_inst_writes_helpers,ct_shell_add_layer_headers,ct_shell_plan_add_includes,ct_plan_hdr_state,ct_plan_hdr_insts,ct_shell_plan_add_header_insts,ct_decl_is_pub,ct_shell_plan_add_inprots,ct_shell_plan_add_protos,ct_vtable_exported,ct_map_vtable_exported,ct_adoption_default_only,ct_unit_has_drop_impl,ct_unit_init_needed,ct_shell_plan_add_surface,ct_shell_plan_add_program,ct_map_plan_build,ct_model_plan_build,ct_spell_plan_add_abi,ct_spell_plan_add_mappro,ct_shell_plan_add_glue。
 变化点：保持 value；写者收回 EmitBoundaryRun；view 只读。

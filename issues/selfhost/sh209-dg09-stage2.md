@@ -25,3 +25,22 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 ## 首片候选
 
 `build/EmitBoundary.type.ct` 的 `static struct EntryWriter g_entry;`（文件内 7 处引用，文件级值单例）。
+
+## 记录
+
+- **2026-12-29 · 首片：`build/EmitBoundary.type.ct` 的 `static struct EntryWriter g_entry;`**
+  - 分支 `issue/sh209-dg09-j`（worktree `.temp/wt-sh209-dg09-j`，基线 `afea36ea9`，不 push/不 merge）。
+  - 形态：删除文件作用域值定义，改为既有 `EmitBoundaryRun` 的 private static
+    `entry_writer()` 内 function-local `static struct EntryWriter`（等价函数作用域持有槽）。
+    未新增 `EntryWriter::get()`：type-cap 已 pin 69 方法（only-down），无法加第 70 个；
+    `.type.ct` 不能定义 free function，故用既有 companion。无新类型/字段/`char *`/goto，
+    无经实例句柄调用的 static 方法（D-116），27 个 `EmitBoundary*` 对外函数名/签名不变。
+  - 数字：`--class a` 0；`--class b` **130 → 129**（baseline 130，ratchet ok）；
+    `ns_stateful_types` 24；`--register` rows=129 scan=129 diff=0；基线未动。
+  - 探针：`tools/emitboundary_state_check.py` + `test/ast/p209_emitboundary_instance.sh`
+    （红：改前 checker 4 条违规、`--class b` 130、register 仍有 `g_entry` 行；
+    绿：checker/探针 rc=0）。
+  - seed：两段自举重签（144,467 → 144,499 行），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast`、g1/g6/g7、libc/charstr、`oo-gates`、`source_audit_gate.py --ct`、
+    `p88_metrics`（131239 → 131271）及 emit 行为夹具（`p209_emit_backptr`、
+    `d2_emit_realloc`、`p88_emit`）全绿。台账见 D-117「阶段 II 首片」段。
