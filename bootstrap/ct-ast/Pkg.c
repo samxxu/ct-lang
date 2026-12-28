@@ -790,6 +790,8 @@ int ct_pkg_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char * 
     int nrows;
     int seen;
     int nerr;
+    int errscap = 0;
+    int bufcap = 0;
     char * list_path;
     char * out_path;
     char * errs;
@@ -820,7 +822,7 @@ int ct_pkg_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char * 
     printf("index: %s\n", out_path);
     if (nerr > 0)     {
         ct_pkg_PkgCommandNs_pir_print_errors(errs, nerr, seen);
-        free(errs);
+        ct_source_TextNs_release((&errs), (&errscap));
         if (ct_Vec_pkg__IndexRow_len(&rows) > 0)         {
             ct_Vec_pkg__IndexRow_release(&rows);
         }
@@ -833,7 +835,7 @@ int ct_pkg_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char * 
     }
     ct_pkg_PkgCommandNs_pir_sort_rows(rbase, nrows);
     rc = ct_pkg_PkgCommandNs_pir_format_rows(rbase, nrows, (&buf), (&off), prog, out_path);
-    free(errs);
+    ct_source_TextNs_release((&errs), (&errscap));
     if (ct_Vec_pkg__IndexRow_len(&rows) > 0)     {
         ct_Vec_pkg__IndexRow_release(&rows);
     }
@@ -842,7 +844,7 @@ int ct_pkg_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char * 
         return _ct_retval797;
     }
     rc = (check ? ct_pkg_PkgCommandNs_pir_check_index(out_path, buf, off, nrows, prog) : ct_pkg_PkgCommandNs_pir_write_index(out_path, buf, off, nrows, prog));
-    free(buf);
+    ct_source_TextNs_release((&buf), (&bufcap));
     int _ct_retval798 = rc;
     return _ct_retval798;
 }

@@ -907,7 +907,7 @@ struct PkgCommandNs;
 impl PkgCommandNs {
 pub static int pkg_index_refresh(int argc, char **argv, const char *prog, const char *version)
 {
-    int check, rc, nrows, seen, nerr;
+    int check, rc, nrows, seen, nerr, errscap = 0, bufcap = 0;
     char *list_path, *out_path, *errs, *buf;
     Vec<IndexRow> rows;
     struct IndexRow *rbase;
@@ -926,7 +926,7 @@ pub static int pkg_index_refresh(int argc, char **argv, const char *prog, const 
     printf("index: %s\n", out_path);
     if (nerr > 0) {
         PkgCommandNs::pir_print_errors(errs, nerr, seen);
-        free(errs);
+        source::TextNs::release(&errs, &errscap);
         if (rows.len() > 0) rows.release();
         return 1;
     }
@@ -934,12 +934,12 @@ pub static int pkg_index_refresh(int argc, char **argv, const char *prog, const 
     if (rows.len() > 0) rbase = rows.at(0);
     PkgCommandNs::pir_sort_rows(rbase, nrows);
     rc = PkgCommandNs::pir_format_rows(rbase, nrows, &buf, &off, prog, out_path);
-    free(errs);
+    source::TextNs::release(&errs, &errscap);
     if (rows.len() > 0) rows.release();
     if (rc != 0) return rc;
     rc = check ? PkgCommandNs::pir_check_index(out_path, buf, off, nrows, prog)
                : PkgCommandNs::pir_write_index(out_path, buf, off, nrows, prog);
-    free(buf);
+    source::TextNs::release(&buf, &bufcap);
     return rc;
 }
 }
