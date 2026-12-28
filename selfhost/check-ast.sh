@@ -10572,6 +10572,42 @@ else
 fi
 
 echo
+echo "== SH-209 DG-09 scope: (a) report + ratchet / (b) ratchet / register / selftest (D-117) =="
+# D-117: unit = definition, not file. `--class a` is the exit target (0) but is
+# NOT a hard gate here: 13 definitions are still open at this snapshot, so a
+# hard zero would keep check-ast red for every unrelated change. Instead (a),
+# (b) and ns_stateful_types all ratchet against the frozen snapshot in
+# tools/gates/dg09-scope-baseline.tsv (a rise is red), the (b) register must
+# equal the scan exactly, and the scanner's own regressions are pinned by the
+# selftest. (a) reaching 0 is reported, never required.
+if python3 tools/check-dg09-scope.py --selftest >"$work/dg09st.out" 2>&1; then
+    ok "dg09 selftest ($(tail -n 1 "$work/dg09st.out"))"
+else
+    bad "dg09 selftest" "$(grep -m3 'FAIL' "$work/dg09st.out" | tr '\n' ' ')"
+fi
+# `--class a` exits 0 only at the DG-09 target (a=0) and 1 for a run that is
+# over baseline OR merely non-zero; the two are told apart by the tool's own
+# `VIOLATION` line, so a ratchet break is red and an open (a) is just reported.
+python3 tools/check-dg09-scope.py --class a >"$work/dg09a.out" 2>&1
+if [ $? -eq 0 ]; then
+    ok "dg09 (a) a_mutable_defs=0: DG-09 exit E1 reached"
+elif grep -q 'VIOLATION' "$work/dg09a.out"; then
+    bad "dg09 (a) ratchet" "$(grep -m1 'VIOLATION' "$work/dg09a.out")"
+else
+    ok "dg09 (a) report: $(head -1 "$work/dg09a.out")"
+fi
+if python3 tools/check-dg09-scope.py --class b >"$work/dg09b.out" 2>&1; then
+    ok "dg09 (b) ratchet: $(head -1 "$work/dg09b.out")"
+else
+    bad "dg09 (b) ratchet" "$(head -3 "$work/dg09b.out" | tr '\n' ' ')"
+fi
+if python3 tools/check-dg09-scope.py --register >"$work/dg09r.out" 2>&1; then
+    ok "dg09 (b) register: $(head -1 "$work/dg09r.out")"
+else
+    bad "dg09 (b) register" "$(head -3 "$work/dg09r.out" | tr '\n' ' ')"
+fi
+
+echo
 echo "== SOURCE-AUDIT S5: g1-source-audit (H ratchet + W report) =="
 if bash test/audit/source_audit_gate.sh >"$work/sourceauditneg.out" 2>"$work/sourceauditneg.err"; then
     ok "SOURCE-AUDIT S5 wrapper negatives"

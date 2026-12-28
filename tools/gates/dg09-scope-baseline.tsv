@@ -1,0 +1,11 @@
+# DG-09 scope baseline (D-117 §快照仲裁; only-down ratchet).
+# unit=definition: one file-scope mutable data definition = 1.
+# a_mutable_defs is the exit target (0); the gate reports it and
+# ratchets it down meanwhile. b_mutable_defs and
+# ns_stateful_types only decrease. Raise = a new D (口径变更).
+# Regenerate with: python3 tools/check-dg09-scope.py --write-baseline
+#
+# key	value	unit	note
+a_mutable_defs	13	definition	target 0; ratchet down (snapshot 3e6d11b8b)
+b_mutable_defs	130	definition	only down (snapshot 3e6d11b8b)
+ns_stateful_types	26	type	only down (snapshot 3e6d11b8b)

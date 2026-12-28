@@ -12,6 +12,7 @@
 | `check-feature-matrix.py` | S8c 特性矩阵一致性（`g4` 调用） | `python3 tools/check-feature-matrix.py --strict` |
 | `fr09_matrix.py` | TEST-33 FR-09 能力/诊断码覆盖矩阵：生成、`--check`、收口 `--strict`、负例 selftest | `python3 tools/fr09_matrix.py --check` / `--strict` / `--write` / `--selftest` |
 | `gates/type_level_check.py` | REF-3b 类型级 OO 门禁（`g1` 调用）：行为类型的方法/自由实例/自由工厂，基线只缩不涨 | `python3 tools/gates/type_level_check.py [--report]` |
+| `check-dg09-scope.py` | **DG-09 文件作用域可变状态（D-117，`check-ast` 调用）**：单位=定义；(a) 值形态报数 + 棘轮、(b) 单例存储与 `ns_stateful_types` 只降不增、(b) 登记表逐条对账 | `python3 tools/check-dg09-scope.py --class a\|b\|ns-stateful`、`--register`、`--report`、`--selftest` |
 | `p85_inventory.py` | 语料清单 / sha256 pin（改动 `examples/**` 后重生成） | `python3 tools/p85_inventory.py …` |
 | `limits_sync.py` | 容量上限镜像一致性 | `python3 tools/limits_sync.py --check` |
 | `sh94_split_check.py` | SH-94 拆分的函数体多重集检查 | `python3 tools/sh94_split_check.py …` |
@@ -36,3 +37,26 @@ python3 tools/migrate_lint.py --format json            # 机器可读
 - `tools/check.sh g4` 会跑 `--selftest`；`tools/check.sh lint` 跑自测 + 汇总。
 
 改规则时先改 `--selftest` 的夹具（正例 + 反例），再跑 `tools/check.sh g4` 与 `lint`。
+
+## check-dg09-scope.py（D-117 / SH-209 DG-09）
+
+```sh
+python3 tools/check-dg09-scope.py --selftest        # 13 组回归夹具
+python3 tools/check-dg09-scope.py --report          # 全量分解（含 (a)/(b) 明细）
+python3 tools/check-dg09-scope.py --class a         # (a) 报数；> 基线即 rc=1（目标 0）
+python3 tools/check-dg09-scope.py --class b         # (b) 与 ns_stateful_types 只降不增
+python3 tools/check-dg09-scope.py --register        # (b) 登记表 vs 扫描 diff=0
+python3 tools/check-dg09-scope.py --write-baseline  # 首跑快照（D-117 快照仲裁）
+```
+
+- **单位=定义**，文件数只作 `[info]` 报告，不作任何判据；`ns_behavior` 不入判据。
+- 扫描面 `selfhost/ct-ast/**/*.ct`；**先清块/行注释，再清字符串与字符字面量体**（保留换行与列位），
+  只在花括号深度 0 的花括号外取语句；`trait`/`impl`/函数/`enum`/`namespace` 块体整体不计，
+  `struct`/`union` 定义体不计但其**外层声明符**照算；`[...]` 下标、`Vec<…>`、`int **` 均接受。
+- 分箱：(a) 非 const、非 struct/union 值、指针目标非 struct/union；(b) `struct X y` ∪ `struct X *y`
+  （指针只是持有槽，判据见 battle `sh209-dg09-scope` K4）。**不按名字前缀计数**。
+- 冻结基线 `tools/gates/dg09-scope-baseline.tsv` 与 (b) 登记 `tools/gates/dg09-b-register.tsv`；
+  上调基线视为口径变更，须新 D。
+- `check-ast` 里 (a) 是**报告 + 棘轮**（当前 13 条未清零，硬 0 会天天红），(b)/types/register/自测是硬门禁。
+
+改口径时先改 `--selftest` 的夹具，再 `--write-baseline` 并由新 D 追认。
