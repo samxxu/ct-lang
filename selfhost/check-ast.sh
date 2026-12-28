@@ -2478,6 +2478,19 @@ else
     bad "SH-209 DG-09 stage II Arena session is function-scope" "$(sed -n '1,16p' "$work/p209arena.out")"
 fi
 
+# SH-209 DG-09 stage II: the LverNs1 session left the file scope.  The
+# `lir/LirExpect.type.ct` (b) value `g_lver1_state` is now a function-local
+# `static struct LverNs1` in the existing `LverNs1::get()` accessor (same
+# signature, same cross-unit caller), so `--class b` drops 126 -> 125 with
+# the register diff at 0.  The unit keeps its out-of-scope `g_lver2_view`
+# owner view; the probe pins the shape, the DG-09 a/b/register numbers, the
+# audit facts and the LIR verifier behaviour fixtures.
+if sh test/ast/p209_lir_expect_state.sh "$work/ct-ast" >"$work/p209lirexpect.out" 2>&1; then
+    ok "SH-209 DG-09 stage II LverNs1 session is function-scope (no g_lver1_state file-scope value)"
+else
+    bad "SH-209 DG-09 stage II LverNs1 session is function-scope" "$(sed -n '1,16p' "$work/p209lirexpect.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

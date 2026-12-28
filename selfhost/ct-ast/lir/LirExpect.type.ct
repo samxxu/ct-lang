@@ -37,8 +37,6 @@ pub struct LverNs1 {
     int quiet;
 }
 
-static struct LverNs1 g_lver1_state;
-
 pub struct LverNs2 {
     struct LverNs1 *owner;
 }
@@ -48,7 +46,8 @@ static struct LverNs2 g_lver2_view;
 impl LverNs1 {
     pub static struct LverNs1 *get()
     {
-        return &g_lver1_state;
+        static struct LverNs1 lver1_session;
+        return &lver1_session;
     }
 }
 

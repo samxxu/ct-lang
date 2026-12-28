@@ -94,8 +94,7 @@ selfhost/ct-ast/grammar/TypeChk.type.ct	72	g_chk	3e6d11b8b
 selfhost/ct-ast/lex/Lexer.type.ct	249	g_lexer	3e6d11b8b
 selfhost/ct-ast/lir/CleanupPlanner.type.ct	74	g_lw_cleanup_ops	3e6d11b8b
 selfhost/ct-ast/lir/LModule.type.ct	430	g_lir	3e6d11b8b
-selfhost/ct-ast/lir/LirExpect.type.ct	40	g_lver1_state	3e6d11b8b
-selfhost/ct-ast/lir/LirExpect.type.ct	46	g_lver2_view	3e6d11b8b
+selfhost/ct-ast/lir/LirExpect.type.ct	44	g_lver2_view	3e6d11b8b
 selfhost/ct-ast/lir/Lower.h.ct	314	g_lwhost1_state	3e6d11b8b
 selfhost/ct-ast/lir/Lower.h.ct	320	g_lwhost2_view	3e6d11b8b
 selfhost/ct-ast/lir/Lower.h.ct	348	g_lw_proto	3e6d11b8b
