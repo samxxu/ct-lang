@@ -2407,6 +2407,21 @@ else
     bad "SH-209 DG-09h mem2 run tables on Mem2Writes" "$(sed -n '1,16p' "$work/p209mem2.out")"
 fi
 
+# SH-209 DG-09i: the intern pool state (the #c-name cursor and the four
+# open-addressing table slots) moved onto `Intern` in the singleton-instance
+# shape of battle `sh209-dg09-ab` (B): the instance is `Intern::get()`'s
+# function-local static, so the five (a) rows go, no file-scope holding slot
+# appears, and the (b) `g_ct_dir_cnames` table row stays put.  The probe pins
+# the shape (retired names only in comments, six `Intern` fields, `get()`
+# ahead of `ct_dir_cname_reset`, all accesses through `Intern::get()`, the
+# public `InternNs` surface and the three free entries intact) and the #c-name
+# behaviour those entries feed.
+if sh test/ast/p209_intern_state.sh "$work/ct-ast" >"$work/p209intern.out" 2>&1; then
+    ok "SH-209 DG-09i intern pool state on Intern (no file-scope value, no new (b) row)"
+else
+    bad "SH-209 DG-09i intern pool state on Intern" "$(sed -n '1,16p' "$work/p209intern.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

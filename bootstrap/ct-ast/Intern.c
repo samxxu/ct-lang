@@ -24,17 +24,19 @@ const char * ct_source_ct_internf(const char *, ...);
 void ct_source_ct_dir_cname_reset(void);
 int ct_source_ct_dir_cname_add(const char *, const char *);
 const char * ct_source_ct_dir_cname_for(const char *);
+struct source_Intern * ct_source_Intern_get(void);
 const char * ct_source_InternNs_intern(const char * s);
 const char * ct_source_InternNs_intern_len(const char * s, int len);
 const char * ct_source_InternNs_join(const char * a, const char * b);
 void ct_source_InternNs_reset(void);
 static struct source_CtDirCName source_g_ct_dir_cnames[CT_DIR_CNAME_MAX];
-static int source_g_ct_dir_ncname;
-static char * * source_g_iset;
-static int * source_g_ilen;
-static int source_g_icap;
-static int source_g_icount;
-/* selfhost/ct-ast/source/Intern.h.ct:108 */
+/* selfhost/ct-ast/source/Intern.h.ct:57 */
+struct source_Intern * ct_source_Intern_get(void) {
+    static struct source_Intern c;
+    return (&c);
+}
+
+/* selfhost/ct-ast/source/Intern.h.ct:125 */
 static __attribute__((unused)) unsigned long ct_source_InternNs_hash(const char * s, int len) {
     unsigned long h = 2166136261UL;
     int i;
@@ -45,13 +47,14 @@ static __attribute__((unused)) unsigned long ct_source_InternNs_hash(const char 
     return h;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:127 */
+/* selfhost/ct-ast/source/Intern.h.ct:144 */
 static __attribute__((unused)) struct Result_int_int ct_source_InternNs_grow(void) {
     int ncap;
     int i;
     char * * nset = 0;
     int * nlen = 0;
-    ncap = ((source_g_icap > 0) ? (source_g_icap * 2) : 64);
+    struct source_Intern * in = ct_source_Intern_get();
+    ncap = ((in->icap > 0) ? (in->icap * 2) : 64);
     nset = (char * *)(calloc((size_t)(ncap), sizeof((*nset))));
     nlen = (int *)(calloc((size_t)(ncap), sizeof((*nlen))));
     if (((!nset) || (!nlen)))     {
@@ -63,37 +66,38 @@ static __attribute__((unused)) struct Result_int_int ct_source_InternNs_grow(voi
         }
         return _ct_retval7;
     }
-    for (i = 0; i < source_g_icap; i++)     {
+    for (i = 0; i < in->icap; i++)     {
         unsigned long h;
         int idx;
-        if ((!source_g_iset[i]))         {
+        if ((!in->iset[i]))         {
             continue;
         }
-        h = ct_source_InternNs_hash(source_g_iset[i], source_g_ilen[i]);
+        h = ct_source_InternNs_hash(in->iset[i], in->ilen[i]);
         idx = (int)((h & (unsigned long)((ncap - 1))));
         while (nset[idx])         {
             idx = ((idx + 1) & (ncap - 1));
         }
-        nset[idx] = source_g_iset[i];
-        nlen[idx] = source_g_ilen[i];
+        nset[idx] = in->iset[i];
+        nlen[idx] = in->ilen[i];
     }
-    free(source_g_iset);
-    free(source_g_ilen);
-    source_g_iset = nset;
-    source_g_ilen = nlen;
-    source_g_icap = ncap;
+    free(in->iset);
+    free(in->ilen);
+    in->iset = nset;
+    in->ilen = nlen;
+    in->icap = ncap;
     struct Result_int_int _ct_retval9 = (struct Result_int_int){ 1, ncap, 0 };
     _ct_retval9 = ct_Result_int_int_retain(&_ct_retval9);
     return _ct_retval9;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:166 */
+/* selfhost/ct-ast/source/Intern.h.ct:184 */
 static __attribute__((unused)) struct Result_char_p_int ct_source_InternNs_put(const char * s, int len) {
     unsigned long h;
     int idx;
     int cap;
     char * buf;
     struct Result_int_int gr = { 0 };
+    struct source_Intern * in = ct_source_Intern_get();
     if ((((!s) || (len < 0)) || (len > TEXT_LIMIT)))     {
         struct Result_char_p_int _ct_retval10 = (struct Result_char_p_int){ 0, 0, -1 };
         _ct_retval10 = ct_Result_char_p_int_retain(&_ct_retval10);
@@ -101,20 +105,20 @@ static __attribute__((unused)) struct Result_char_p_int ct_source_InternNs_put(c
         return _ct_retval10;
     }
     h = ct_source_InternNs_hash(s, len);
-    if (source_g_icap > 0)     {
-        idx = (int)((h & (unsigned long)((source_g_icap - 1))));
-        while (source_g_iset[idx])         {
-            if (((source_g_ilen[idx] == len) && (memcmp(source_g_iset[idx], s, (size_t)(len)) == 0)))             {
-                buf = source_g_iset[idx];
+    if (in->icap > 0)     {
+        idx = (int)((h & (unsigned long)((in->icap - 1))));
+        while (in->iset[idx])         {
+            if (((in->ilen[idx] == len) && (memcmp(in->iset[idx], s, (size_t)(len)) == 0)))             {
+                buf = in->iset[idx];
                 struct Result_char_p_int _ct_retval11 = (struct Result_char_p_int){ 1, buf, 0 };
                 _ct_retval11 = ct_Result_char_p_int_retain(&_ct_retval11);
                 ct_Result_int_int_release(&gr);
                 return _ct_retval11;
             }
-            idx = ((idx + 1) & (source_g_icap - 1));
+            idx = ((idx + 1) & (in->icap - 1));
         }
     }
-    if (((source_g_icap == 0) || (((source_g_icount + 1) * 10) > (source_g_icap * 7))))     {
+    if (((in->icap == 0) || (((in->icount + 1) * 10) > (in->icap * 7))))     {
         gr = ct_source_InternNs_grow();
         if ((!gr.ok))         {
             struct Result_char_p_int _ct_retval12 = (struct Result_char_p_int){ 0, 0, -1 };
@@ -124,10 +128,10 @@ static __attribute__((unused)) struct Result_char_p_int ct_source_InternNs_put(c
         cap = gr.value;
     }
     else     {
-        cap = source_g_icap;
+        cap = in->icap;
     }
     idx = (int)((h & (unsigned long)((cap - 1))));
-    while (source_g_iset[idx])     {
+    while (in->iset[idx])     {
         idx = ((idx + 1) & (cap - 1));
     }
     buf = (char *)(malloc(((size_t)(len) + 1)));
@@ -140,15 +144,15 @@ static __attribute__((unused)) struct Result_char_p_int ct_source_InternNs_put(c
         memcpy(buf, s, (size_t)(len));
     }
     buf[len] = 0;
-    source_g_iset[idx] = buf;
-    source_g_ilen[idx] = len;
-    source_g_icount++;
+    in->iset[idx] = buf;
+    in->ilen[idx] = len;
+    in->icount++;
     struct Result_char_p_int _ct_retval14 = (struct Result_char_p_int){ 1, buf, 0 };
     _ct_retval14 = ct_Result_char_p_int_retain(&_ct_retval14);
     return _ct_retval14;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:211 */
+/* selfhost/ct-ast/source/Intern.h.ct:230 */
 const char * ct_source_InternNs_intern(const char * s) {
     struct Result_char_p_int r = { 0 };
     if ((!s))     {
@@ -165,7 +169,7 @@ const char * ct_source_InternNs_intern(const char * s) {
     return _ct_retval17;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:220 */
+/* selfhost/ct-ast/source/Intern.h.ct:239 */
 const char * ct_source_InternNs_intern_len(const char * s, int len) {
     struct Result_char_p_int r = { 0 };
     r = ct_source_InternNs_put(s, len);
@@ -177,7 +181,7 @@ const char * ct_source_InternNs_intern_len(const char * s, int len) {
     return _ct_retval19;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:228 */
+/* selfhost/ct-ast/source/Intern.h.ct:247 */
 const char * ct_source_InternNs_join(const char * a, const char * b) {
     size_t la;
     size_t lb;
@@ -210,33 +214,35 @@ const char * ct_source_InternNs_join(const char * a, const char * b) {
     return v;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:277 */
+/* selfhost/ct-ast/source/Intern.h.ct:296 */
 void ct_source_InternNs_reset(void) {
     int i;
-    if (source_g_iset)     {
-        for (i = 0; i < source_g_icap; i++)         {
-            free(source_g_iset[i]);
+    struct source_Intern * in = ct_source_Intern_get();
+    if (in->iset)     {
+        for (i = 0; i < in->icap; i++)         {
+            free(in->iset[i]);
         }
     }
-    free(source_g_iset);
-    free(source_g_ilen);
-    source_g_iset = (char * *)(0);
-    source_g_ilen = (int *)(0);
-    source_g_icap = 0;
-    source_g_icount = 0;
+    free(in->iset);
+    free(in->ilen);
+    in->iset = (char * *)(0);
+    in->ilen = (int *)(0);
+    in->icap = 0;
+    in->icount = 0;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:66 */
+/* selfhost/ct-ast/source/Intern.h.ct:84 */
 void ct_source_ct_dir_cname_reset(void) {
-    source_g_ct_dir_ncname = 0;
+    ct_source_Intern_get()->ct_dir_ncname = 0;
 }
-/* selfhost/ct-ast/source/Intern.h.ct:72 */
+/* selfhost/ct-ast/source/Intern.h.ct:90 */
 int ct_source_ct_dir_cname_add(const char * type, const char * cname) {
     int i;
-    if ((((!type) || (!cname)) || (source_g_ct_dir_ncname >= CT_DIR_CNAME_MAX)))     {
+    struct source_Intern * in = ct_source_Intern_get();
+    if ((((!type) || (!cname)) || (in->ct_dir_ncname >= CT_DIR_CNAME_MAX)))     {
         return (-1);
     }
-    for (i = 0; i < source_g_ct_dir_ncname; i++)     {
+    for (i = 0; i < in->ct_dir_ncname; i++)     {
         if (strcmp(source_g_ct_dir_cnames[i].type, type) != 0)         {
             continue;
         }
@@ -245,25 +251,26 @@ int ct_source_ct_dir_cname_add(const char * type, const char * cname) {
         }
         return (-2);
     }
-    source_g_ct_dir_cnames[source_g_ct_dir_ncname].type = type;
-    source_g_ct_dir_cnames[source_g_ct_dir_ncname].cname = cname;
-    source_g_ct_dir_ncname++;
+    source_g_ct_dir_cnames[in->ct_dir_ncname].type = type;
+    source_g_ct_dir_cnames[in->ct_dir_ncname].cname = cname;
+    in->ct_dir_ncname++;
     return 0;
 }
-/* selfhost/ct-ast/source/Intern.h.ct:88 */
+/* selfhost/ct-ast/source/Intern.h.ct:107 */
 const char * ct_source_ct_dir_cname_for(const char * type) {
     int i;
+    struct source_Intern * in = ct_source_Intern_get();
     if ((!type))     {
         return (const char *)(0);
     }
-    for (i = 0; i < source_g_ct_dir_ncname; i++)     {
+    for (i = 0; i < in->ct_dir_ncname; i++)     {
         if (strcmp(source_g_ct_dir_cnames[i].type, type) == 0)         {
             return source_g_ct_dir_cnames[i].cname;
         }
     }
     return (const char *)(0);
 }
-/* selfhost/ct-ast/source/Intern.h.ct:254 */
+/* selfhost/ct-ast/source/Intern.h.ct:273 */
 const char * ct_source_ct_internf(const char * fmt, ...) {
     va_list ap;
     int n;

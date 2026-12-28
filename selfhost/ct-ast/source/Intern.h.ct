@@ -34,14 +34,31 @@
 #define TEXT_LIMIT 65536
 
 namespace source;
-/* A stateless unit: the type exists only because a unit file is named after its
-   main type. Nothing instantiates it; the pool state is file-scope below. */
+/* The intern pool's state lives on this record (DG-09, D-117 (a)):
+   `ct_dir_ncname` is the #c-name table cursor, and the four pool slots
+   `iset`/`ilen`/`icap`/`icount` are the open-addressing table.  The one
+   instance is the function-local `static` inside `Intern::get()` (battle
+   `sh209-dg09-ab`, verdict B): it is function scope, so the file adds no (a)
+   or (b) definition. */
 pub struct Intern {
     int unused;
+    int ct_dir_ncname;
+    char **iset;
+    int *ilen;
+    int icap;
+    int icount;
 }
-/* REF-3c O7.6: the row record gains no method; the pool helpers live on a
-   0-field static namespace in this unit. */
+/* REF-3c O7.6: the pool helpers stay on the 0-field static namespace in this
+   unit and reach the state through `Intern::get()`. */
 pub struct InternNs {
+}
+
+impl Intern {
+    pub static struct Intern *get(void)
+    {
+        static struct Intern c;
+        return &c;
+    }
 }
 
 /* `InternNs::intern` interns the NUL-terminated `s`; NULL in, NULL out.
@@ -59,28 +76,30 @@ struct CtDirCName {
     const char *type;
     const char *cname;
 };
+/* D-117 (b): the row table itself stays a file-scope static array (registered
+   row, baseline 130); only its cursor moved onto the Intern singleton. */
 static struct CtDirCName g_ct_dir_cnames[CT_DIR_CNAME_MAX];
-static int g_ct_dir_ncname;
 
 /* ct-free: entry -- facade over the #c-name directive table (S5.5-02) */
 pub void ct_dir_cname_reset(void)
 {
-    g_ct_dir_ncname = 0;
+    Intern::get()->ct_dir_ncname = 0;
 }
 
 /* ct-free: entry -- facade writing the #c-name directive table (S5.5-02) */
 pub int ct_dir_cname_add(const char *type, const char *cname)
 {
     int i;
-    if (!type || !cname || g_ct_dir_ncname >= CT_DIR_CNAME_MAX) return -1;
-    for (i = 0; i < g_ct_dir_ncname; i++) {
+    struct Intern *in = Intern::get();
+    if (!type || !cname || in->ct_dir_ncname >= CT_DIR_CNAME_MAX) return -1;
+    for (i = 0; i < in->ct_dir_ncname; i++) {
         if (strcmp(g_ct_dir_cnames[i].type, type) != 0) continue;
         if (strcmp(g_ct_dir_cnames[i].cname, cname) == 0) return 0;
         return -2; /* two units demand different C names for one source type */
     }
-    g_ct_dir_cnames[g_ct_dir_ncname].type = type;
-    g_ct_dir_cnames[g_ct_dir_ncname].cname = cname;
-    g_ct_dir_ncname++;
+    g_ct_dir_cnames[in->ct_dir_ncname].type = type;
+    g_ct_dir_cnames[in->ct_dir_ncname].cname = cname;
+    in->ct_dir_ncname++;
     return 0;
 }
 
@@ -88,20 +107,18 @@ pub int ct_dir_cname_add(const char *type, const char *cname)
 pub const char *ct_dir_cname_for(const char *type)
 {
     int i;
+    struct Intern *in = Intern::get();
     if (!type) return (const char *)0;
-    for (i = 0; i < g_ct_dir_ncname; i++)
+    for (i = 0; i < in->ct_dir_ncname; i++)
         if (strcmp(g_ct_dir_cnames[i].type, type) == 0) return g_ct_dir_cnames[i].cname;
     return (const char *)0;
 }
 
-/* One power-of-two slot table. An empty slot is a NULL `slot`; `len[i]` is the
-   stored byte count (meaningless while `slot[i]` is NULL). `count` is the
-   number of live rows, kept so the load factor needs no scan. */
-static char **g_iset;
-static int *g_ilen;
-static int g_icap;
-static int g_icount;
-
+/* One power-of-two slot table is Intern state: `iset` is the slot table, an
+   empty slot is NULL; `ilen[i]` is the stored byte count (meaningless while
+   `iset[i]` is NULL); `icap` is the capacity and `icount` the live rows, kept
+   so the load factor needs no scan.  The record instance is the function-local
+   static in `Intern::get()`, so no file-scope definition is added here. */
 /* FNV-1a over exactly `len` bytes, truncated to 32 bits. The same hash selects
    the home slot and detects drift on a grow, so insertion and lookup agree. */
 impl InternNs {
@@ -129,8 +146,9 @@ impl InternNs {
     int ncap, i;
     char **nset = 0;
     int *nlen = 0;
+    struct Intern *in = Intern::get();
 
-    ncap = g_icap > 0 ? g_icap * 2 : 64;
+    ncap = in->icap > 0 ? in->icap * 2 : 64;
     /* S8b D5: one cleanup path instead of the two manual frees; only an
        error exit runs it (the blocks are handed to the pool on success). */
     errdefer {
@@ -140,21 +158,21 @@ impl InternNs {
     nset = (char **)calloc((size_t)ncap, sizeof(*nset));
     nlen = (int *)calloc((size_t)ncap, sizeof(*nlen));
     if (!nset || !nlen) return err: (Result<int, int>){ 0, 0, -1 };
-    for (i = 0; i < g_icap; i++) {
+    for (i = 0; i < in->icap; i++) {
         unsigned long h;
         int idx;
-        if (!g_iset[i]) continue;
-        h = InternNs::hash(g_iset[i], g_ilen[i]);
+        if (!in->iset[i]) continue;
+        h = InternNs::hash(in->iset[i], in->ilen[i]);
         idx = (int)(h & (unsigned long)(ncap - 1));
         while (nset[idx]) idx = (idx + 1) & (ncap - 1);
-        nset[idx] = g_iset[i];
-        nlen[idx] = g_ilen[i];
+        nset[idx] = in->iset[i];
+        nlen[idx] = in->ilen[i];
     }
-    free(g_iset);
-    free(g_ilen);
-    g_iset = nset;
-    g_ilen = nlen;
-    g_icap = ncap;
+    free(in->iset);
+    free(in->ilen);
+    in->iset = nset;
+    in->ilen = nlen;
+    in->icap = ncap;
     return (Result<int, int>){ 1, ncap, 0 };
 }
 
@@ -169,40 +187,41 @@ impl InternNs {
     int idx, cap;
     char *buf;
     Result<int, int> gr;
+    struct Intern *in = Intern::get();
 
     if (!s || len < 0 || len > TEXT_LIMIT) return err: (Result<char *, int>){ 0, 0, -1 };
     h = InternNs::hash(s, len);
-    if (g_icap > 0) {
-        idx = (int)(h & (unsigned long)(g_icap - 1));
-        while (g_iset[idx]) {
-            if (g_ilen[idx] == len && memcmp(g_iset[idx], s, (size_t)len) == 0) {
+    if (in->icap > 0) {
+        idx = (int)(h & (unsigned long)(in->icap - 1));
+        while (in->iset[idx]) {
+            if (in->ilen[idx] == len && memcmp(in->iset[idx], s, (size_t)len) == 0) {
                 /* S8b D5 sharp edge: a file-scope name inside a compound
                    literal in a `return` is not unit-prefixed by the 1.1
                    emitter; bind it to a local first (behaviour identical). */
-                buf = g_iset[idx];
+                buf = in->iset[idx];
                 return (Result<char *, int>){ 1, buf, 0 };
             }
-            idx = (idx + 1) & (g_icap - 1);
+            idx = (idx + 1) & (in->icap - 1);
         }
     }
-    if (g_icap == 0 || (g_icount + 1) * 10 > g_icap * 7) {
+    if (in->icap == 0 || (in->icount + 1) * 10 > in->icap * 7) {
         /* S8b D5: `?` carries the grow failure out; the ok payload is the new
            mask size, so no `(void)` cast is needed. */
         gr = InternNs::grow();
         if (!gr.ok) return err: (Result<char *, int>){ 0, 0, -1 };
         cap = gr.value;
     } else {
-        cap = g_icap;
+        cap = in->icap;
     }
     idx = (int)(h & (unsigned long)(cap - 1));
-    while (g_iset[idx]) idx = (idx + 1) & (cap - 1);
+    while (in->iset[idx]) idx = (idx + 1) & (cap - 1);
     buf = (char *)malloc((size_t)len + 1);
     if (!buf) return err: (Result<char *, int>){ 0, 0, -1 };
     if (len > 0) memcpy(buf, s, (size_t)len);
     buf[len] = 0;
-    g_iset[idx] = buf;
-    g_ilen[idx] = len;
-    g_icount++;
+    in->iset[idx] = buf;
+    in->ilen[idx] = len;
+    in->icount++;
     return (Result<char *, int>){ 1, buf, 0 };
     }
 }
@@ -277,15 +296,16 @@ impl InternNs {
     pub static void reset(void)
     {
         int i;
+        struct Intern *in = Intern::get();
 
-        if (g_iset) {
-            for (i = 0; i < g_icap; i++) free(g_iset[i]);
+        if (in->iset) {
+            for (i = 0; i < in->icap; i++) free(in->iset[i]);
         }
-        free(g_iset);
-        free(g_ilen);
-        g_iset = (char **)0;
-        g_ilen = (int *)0;
-        g_icap = 0;
-        g_icount = 0;
+        free(in->iset);
+        free(in->ilen);
+        in->iset = (char **)0;
+        in->ilen = (int *)0;
+        in->icap = 0;
+        in->icount = 0;
     }
 }

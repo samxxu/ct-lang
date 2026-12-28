@@ -19,6 +19,11 @@ struct Result_int_int;
 struct Result_char_p_int;
 struct source_Intern {
     int unused;
+    int ct_dir_ncname;
+    char * * iset;
+    int * ilen;
+    int icap;
+    int icount;
 };
 struct source_InternNs {
     char _ct_pad;
@@ -27,6 +32,7 @@ const char * ct_source_ct_internf(const char *, ...);
 void ct_source_ct_dir_cname_reset(void);
 int ct_source_ct_dir_cname_add(const char *, const char *);
 const char * ct_source_ct_dir_cname_for(const char *);
+struct source_Intern * ct_source_Intern_get(void);
 const char * ct_source_InternNs_intern(const char * s);
 const char * ct_source_InternNs_intern_len(const char * s, int len);
 const char * ct_source_InternNs_join(const char * a, const char * b);
