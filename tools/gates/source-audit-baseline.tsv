@@ -22,7 +22,7 @@ selfhost/ct-ast/build/UnitGraph.type.ct	H4	1
 selfhost/ct-ast/cli/Driver.h.ct	H3	2
 selfhost/ct-ast/cli/Driver.h.ct	H4	1
 selfhost/ct-ast/cli/SourceScan.type.ct	H2	1
-selfhost/ct-ast/diag/Diag.h.ct	H3	2
+selfhost/ct-ast/diag/Diag.h.ct	H3	1
 selfhost/ct-ast/diag/DiagRegistry.type.ct	H2	1
 selfhost/ct-ast/diag/DiagRegistry.type.ct	H3	2
 selfhost/ct-ast/emit/DeclWriter.type.ct	H4	1

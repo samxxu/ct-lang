@@ -28,11 +28,6 @@ import source::Pos;
 
 namespace diag;
 
-/* LANG-63: `ct build` / `ct compile --deny-deprecated` sets this run policy.
-   It stays outside `struct Diag`: the session type is pinned at 11 fields /
-   31 methods by the type-cap baseline, so the policy must not grow it. */
-static int g_deny_deprecated;
-
 /* LANG-25: the code table moved to `DiagRegistry.h.ct` (SH-126 B2) and the
    two queries to its `DiagCodeNs` namespace (REF-3c O7.6). */
 
@@ -99,6 +94,12 @@ struct Diag {
     /* LANG-25: `--diag-codes` appends `[E-...]` / `[W-...]` to text lines.
        Default text stays byte-identical; JSON carries the code either way. */
     int  codes;
+    /* LANG-63: `ct build` / `ct compile --deny-deprecated` sets this run
+       policy (DG-09 (a) slice, D-117): it is read only while a session prints
+       its own records, so it is session state like `strict` / `leaks_error` /
+       `codes`, not a file-scope global. `DiagCfg::deny_deprecated` writes the
+       default session `g_diag`. */
+    int  deny_deprecated;
 }
 
 /* REF-3c O7.6: the record-text helpers live on the 0-field `DiagStats`
@@ -594,7 +595,7 @@ impl Diag {
             for (i = 0; i < self->nwarns; i++) {
                 struct Warn *w = self->warns.at(i);
                 int wk = w->kind;
-                if (g_deny_deprecated && w->msg
+                if (self->deny_deprecated && w->msg
                     && strstr(w->msg, "deprecated"))
                     wk = 17;
                 if (i) fputc(',', jf);
@@ -603,7 +604,7 @@ impl Diag {
                 self->put_json(jf, DiagCodeNs::warn_code(wk));
                 fputs("\",", jf);
                 if (self->strict == 1 || (wk == 1 && self->strict == 2)
-                    || (wk == 17 && g_deny_deprecated)
+                    || (wk == 17 && self->deny_deprecated)
                     || (self->leaks_error
                         && (wk == 0 || wk == 2 || wk == 10
                             || wk == 16)))
@@ -824,7 +825,7 @@ impl Diag {
                 if (k == 0 || k == 2 || k == 10 || k == 16) leak_errs++;
             }
         }
-        if (g_deny_deprecated) {
+        if (self->deny_deprecated) {
             for (i = 0; i < self->nwarns; i++)
                 if (self->warns.at(i)->msg
                     && strstr(self->warns.at(i)->msg, "deprecated"))
@@ -842,7 +843,7 @@ impl Diag {
                 /* LANG-63: only the deny policy reclassifies a deprecation;
                    the default path keeps the existing kind-9 warning text. */
                 int wk = w->kind;
-                if (g_deny_deprecated && w->msg
+                if (self->deny_deprecated && w->msg
                     && strstr(w->msg, "deprecated"))
                     wk = 17;
                 const char *wcode = DiagCodeNs::warn_code(wk);
@@ -1162,7 +1163,7 @@ impl DiagCfg {
 
     pub static void deny_deprecated(int on)
     {
-        g_deny_deprecated = on ? 1 : 0;
+        g_diag.deny_deprecated = on ? 1 : 0;
     }
 
     pub static int leaks_failed(void)

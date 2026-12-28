@@ -67,8 +67,8 @@ C 名映射：BuildRun -> BuildRun。
 类型：Diag
 文件：selfhost/ct-ast/diag/Diag.h.ct
 分类：object
-责任：Diag 位于 selfhost/ct-ast/diag/Diag.h.ct；字段：struct Warn * warns, int nwarns, int wcap 等 11 字段。
-不变量：11 个字段由 Diag 方法写；外部只读，计数与容量成对。
+责任：Diag 位于 selfhost/ct-ast/diag/Diag.h.ct；字段：struct Warn * warns, int nwarns, int wcap 等 12 字段（第 11 个 `int codes` 之后是 SH-209 DG-09 收进来的 `int deny_deprecated`，即 LANG-63 的 `--deny-deprecated` 运行策略）。
+不变量：12 个字段由 Diag 方法写（`deny_deprecated` 由 `DiagCfg::deny_deprecated` 写默认会话 `g_diag`）；外部只读，计数与容量成对。
 状态归属：Diag。
 生命周期：随 Diag；会话/行按入口或池管理。
 依赖及注入：由 Diag 注入；不反向拥有 Symbols/Arena。
@@ -78,7 +78,7 @@ C 名映射：BuildRun -> BuildRun。
 为什么是它：Diag 的职责单一，放在 Diag 下可共享上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 Diag。
-结构后果：字段保持：struct Warn * warns; int nwarns; int wcap; int nsem; int strict; int sig_errs; int leaks_error; int types_level; int types_class_mask; int types_class_level; int codes。
+结构后果：字段保持：struct Warn * warns; int nwarns; int wcap; int nsem; int strict; int sig_errs; int leaks_error; int types_level; int types_class_mask; int types_class_level; int codes; int deny_deprecated。原文件级 `static int g_deny_deprecated` 已删除（DG-09 (a) 片，D-117）：`emit_json` / `emit` 两处读取改为 `self->deny_deprecated`，`DiagCfg::deny_deprecated(int)` 改写 `g_diag.deny_deprecated`；方法数不变（30 实例 + 1 static `new`），无新增 `get()`/类型/`char *`/`goto`。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：Diag -> Diag。
 

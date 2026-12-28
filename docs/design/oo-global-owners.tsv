@@ -35,7 +35,6 @@ g_ct_dir_cnames	selfhost/ct-ast/source/Intern.h.ct	62	1	InternNs	manual (S5.5 RE
 g_ct_dir_ncname	selfhost/ct-ast/source/Intern.h.ct	63	1	InternNs	manual (S5.5 REV R3)
 g_ct_ncname	selfhost/ct-ast/grammar/ParseUnit.h.ct	94	1	PuCfg	manual (S5.5 REV R3)
 g_cwd	selfhost/ct-ast/source/Sh.h.ct	342	1	GcwdNs	wide-set (SH-208 DG-05)
-g_deny_deprecated	selfhost/ct-ast/diag/Diag.h.ct	35	1	DiagCfg	manual (S5.5 REV R3)
 g_diag	selfhost/ct-ast/diag/Diag.h.ct	1009	1	Diag	type-spec host
 g_driver	selfhost/ct-ast/cli/Driver.h.ct	1540	1	Driver	type-spec session
 g_emit	selfhost/ct-ast/emit/Emitter.h.ct	1468	1	Emitter	type-spec host

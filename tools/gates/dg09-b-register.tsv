@@ -22,7 +22,7 @@ selfhost/ct-ast/build/Module.h.ct	350	g_finish	3e6d11b8b
 selfhost/ct-ast/build/Module.h.ct	1314	g_module	3e6d11b8b
 selfhost/ct-ast/build/UnitGraph.type.ct	88	g_ct_UnitGraphNsRec	3e6d11b8b
 selfhost/ct-ast/cli/Driver.h.ct	1591	g_driver	3e6d11b8b
-selfhost/ct-ast/diag/Diag.h.ct	1004	g_diag	3e6d11b8b
+selfhost/ct-ast/diag/Diag.h.ct	1005	g_diag	3e6d11b8b
 selfhost/ct-ast/emit/EmitWriters.h.ct	517	g_slices	3e6d11b8b
 selfhost/ct-ast/emit/EmitWriters.h.ct	518	g_hoist	3e6d11b8b
 selfhost/ct-ast/emit/EmitWriters.h.ct	519	g_cond	3e6d11b8b

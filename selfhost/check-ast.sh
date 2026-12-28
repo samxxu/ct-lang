@@ -2363,6 +2363,22 @@ else
     bad "SH-209 DG-09e slice-use flag on EmitModes" "$(sed -n '1,14p' "$work/p209emitbind.out")"
 fi
 
+# SH-209 DG-09 (6th slice, (a) 口径 per D-117): the `--deny-deprecated` run
+# policy is `Diag` state, not a file global. `diag/Diag.h.ct` kept
+# `static int g_deny_deprecated` (the one (a) value-shape definition left in
+# the unit, the same family as `strict` / `leaks_error` / `codes`); the probe
+# pins the shape (no file-scope data besides `g_diag`, `int deny_deprecated`
+# on struct Diag, both readers gating on `self->deny_deprecated`, the setter
+# writing `g_diag.deny_deprecated` from a `pub static` method) and the LANG-63
+# behaviour (default warning / denied error for build and compile, JSON and
+# `--diag-codes` records, ordinary warnings untouched, `ct check` unchanged,
+# clean programmes byte-identical to the seed compiler).
+if sh test/ast/p209_denydep_instance.sh "$work/ct-ast" >"$work/p209denydep.out" 2>&1; then
+    ok "SH-209 DG-09f deny_deprecated on Diag (no g_deny_deprecated global)"
+else
+    bad "SH-209 DG-09f deny_deprecated on Diag" "$(sed -n '1,16p' "$work/p209denydep.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then
