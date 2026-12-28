@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=47736 emitted_after=131217 io_cap=4096
+     emitted_before=47736 emitted_after=131220 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1820,3 +1820,11 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `source::Scratch::get()->…`，条件/实参位置先绑 `struct Scratch *pool = Scratch::get();`。
   发射 C **131039 → 131181**（+142：每个实例方法多一个 `struct source_Scratch *` 接收者参数与
   `_self` 局部，`get()` 改为句柄返回）。用户语料/seed 两轮不变（`test/ast` 206 个夹具新旧编译器逐字节一致）。
+
+- **SH-209 DG-09 第七片（`ParseUnit` 的 4 条 (a) 收进 `PuCfg`，`get()` 单例形态）后的 live 校准**：
+  `grammar/ParseUnit.h.ct` 的 `g_pe_inited` / `g_ct_ncname` / `g_ct_cname_buf` / `g_ct_cname_len`
+  收为 `PuCfg` 的 `pe_inited` / `cname_rows` / `cname_src` / `cname_len`，实例是 `PuCfg::get()` 内的
+  function-local `static`（battle `sh209-dg09-ab` 判 B；无文件作用域持有槽，(b) 行集不变）。
+  发射 C **131217 → 131220**（+3：`get()` 的定义与原型各一行，外加 `set_src` 那行接收者表达式
+  由标识符变成 `ct_grammar_PuCfg_get()->cname_src` 的两次调用；无新类型、无新字段声明之外的
+  结构变化）。seed 两轮自举不变（`test/ast` 夹具新旧编译器逐字节一致，144,432 → 144,439 行）。
