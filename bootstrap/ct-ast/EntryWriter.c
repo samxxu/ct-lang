@@ -501,8 +501,8 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_unit_has_adt(void *self, in
     struct emit_EntryWriter *_self = self;
     int i;
     int n;
-    struct symbols_AdtTable * _ct_tmp744 = ct_symbols_Symbols_adt(_self->sym);
-    struct symbols_Adt * adts = _ct_tmp744->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp744->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp801 = ct_symbols_Symbols_adt(_self->sym);
+    struct symbols_Adt * adts = _ct_tmp801->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp801->regs->adt, (&n));
     (void)(_self);
     for (i = 0; (adts && (i < n)); i++)     {
         if (adts[i].owner != u)         {
@@ -536,13 +536,13 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_type_uses_layer(void *self,
         return 0;
     }
     b = ct_emit_EntryText_layout_base(type);
-    struct symbols_AdtTable * _ct_tmp745 = ct_symbols_Symbols_adt(_self->sym);
-    jj = _ct_tmp745->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp745->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp802 = ct_symbols_Symbols_adt(_self->sym);
+    jj = _ct_tmp802->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp802->regs->inst, b);
     if (jj >= 0)     {
-        struct symbols_AdtTable * _ct_tmp746 = ct_symbols_Symbols_adt(_self->sym);
-        ins = _ct_tmp746->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp746->regs->inst, (&n));
-        struct symbols_AdtTable * _ct_tmp747 = ct_symbols_Symbols_adt(_self->sym);
-        tps = _ct_tmp747->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp747->regs->tmpl, (&tn));
+        struct symbols_AdtTable * _ct_tmp803 = ct_symbols_Symbols_adt(_self->sym);
+        ins = _ct_tmp803->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp803->regs->inst, (&n));
+        struct symbols_AdtTable * _ct_tmp804 = ct_symbols_Symbols_adt(_self->sym);
+        tps = _ct_tmp804->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp804->regs->tmpl, (&tn));
         if (((!ins) || (!tps)))         {
             return 0;
         }
@@ -576,10 +576,10 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_unit_needs_layer(void *self
     int tmpl;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp748 = ct_symbols_Symbols_adt(_self->sym);
-    ins = _ct_tmp748->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp748->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp749 = ct_symbols_Symbols_adt(_self->sym);
-    tps = _ct_tmp749->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp749->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp805 = ct_symbols_Symbols_adt(_self->sym);
+    ins = _ct_tmp805->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp805->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp806 = ct_symbols_Symbols_adt(_self->sym);
+    tps = _ct_tmp806->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp806->regs->tmpl, (&tn));
     if (((!ins) || (!tps)))     {
         return 0;
     }
@@ -625,8 +625,8 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_dead_layer(void *self,
     if ((!_self->program->computed_live))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp750 = ct_symbols_Symbols_adt(_self->sym);
-    ins = _ct_tmp750->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp750->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp807 = ct_symbols_Symbols_adt(_self->sym);
+    ins = _ct_tmp807->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp807->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
@@ -676,13 +676,13 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_type_string_value(void *sel
     if (strcmp(b, "U16String") == 0)     {
         return 2;
     }
-    struct symbols_AdtTable * _ct_tmp751 = ct_symbols_Symbols_adt(_self->sym);
-    jj = _ct_tmp751->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp751->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp808 = ct_symbols_Symbols_adt(_self->sym);
+    jj = _ct_tmp808->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp808->regs->inst, b);
     if (jj < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp752 = ct_symbols_Symbols_adt(_self->sym);
-    ins = _ct_tmp752->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp752->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp809 = ct_symbols_Symbols_adt(_self->sym);
+    ins = _ct_tmp809->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp809->regs->inst, (&n));
     if ((!ins))     {
         return 0;
     }
@@ -710,10 +710,10 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
     int o;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp753 = ct_symbols_Symbols_adt(_self->sym);
-    ins = _ct_tmp753->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp753->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp754 = ct_symbols_Symbols_adt(_self->sym);
-    tps = _ct_tmp754->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp754->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp810 = ct_symbols_Symbols_adt(_self->sym);
+    ins = _ct_tmp810->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp810->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp811 = ct_symbols_Symbols_adt(_self->sym);
+    tps = _ct_tmp811->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp811->regs->tmpl, (&tn));
     if ((((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)) || (depth > 32)))     {
         return (-1);
     }
@@ -751,8 +751,8 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
             }
         }
         base = ct_emit_EntryText_layout_base(ct);
-        struct symbols_AdtTable * _ct_tmp755 = ct_symbols_Symbols_adt(_self->sym);
-        jj = _ct_tmp755->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp755->regs->inst, base);
+        struct symbols_AdtTable * _ct_tmp812 = ct_symbols_Symbols_adt(_self->sym);
+        jj = _ct_tmp812->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp812->regs->inst, base);
         if (jj == ii)         {
             return (-1);
         }
@@ -766,8 +766,8 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
             struct symbols_Adt * adts;
             struct symbols_AdtTable * w11_adt_587 = ct_symbols_Symbols_adt(_self->sym);
             ai = w11_adt_587->__symbols_structops_vptr->adt_from_type(w11_adt_587, ct);
-            struct symbols_AdtTable * _ct_tmp756 = ct_symbols_Symbols_adt(_self->sym);
-            adts = _ct_tmp756->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp756->regs->adt, (&na));
+            struct symbols_AdtTable * _ct_tmp813 = ct_symbols_Symbols_adt(_self->sym);
+            adts = _ct_tmp813->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp813->regs->adt, (&na));
             if ((((((adts && (ai >= 0)) && (ai < na)) && (adts[ai].tmpl < 0)) && (!adts[ai].is_template)) && (adts[ai].owner >= 0)))             {
                 o = adts[ai].owner;
                 if ((((o >= 0) && (o < _self->program->unit_table.nunits)) && ct_Vec_program__Unit_at(_self->program->unit_table.units, o)->is_hdr))                 {
@@ -874,8 +874,8 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_adt_owns(void *self, int ad
     int v;
     int f;
     int n;
-    struct symbols_AdtTable * _ct_tmp757 = ct_symbols_Symbols_adt(_self->sym);
-    struct symbols_Adt * adts = _ct_tmp757->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp757->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp814 = ct_symbols_Symbols_adt(_self->sym);
+    struct symbols_Adt * adts = _ct_tmp814->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp814->regs->adt, (&n));
     (void)(_self);
     if (((((!adts) || (adi < 0)) || (adi >= n)) || (depth > 16)))     {
         return 0;
@@ -917,8 +917,8 @@ static const char * ct_emit_EntryWriter_emit_EntryLayerOps_ct_spell_life_prefix(
     if (((ai < 0) || (!_self->__emit_entrylayerops_vptr->ct_adt_owns(_self, ai, 0))))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp758 = ct_symbols_Symbols_adt(_self->sym);
-    adts = _ct_tmp758->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp758->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp815 = ct_symbols_Symbols_adt(_self->sym);
+    adts = _ct_tmp815->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp815->regs->adt, (&n));
     if (((!adts) || (ai >= n)))     {
         return 0;
     }
@@ -957,10 +957,10 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_elem_foreign(void *sel
     struct symbols_StructTmpl * tps;
     const char * e1;
     const char * e2;
-    struct symbols_AdtTable * _ct_tmp759 = ct_symbols_Symbols_adt(_self->sym);
-    ins = _ct_tmp759->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp759->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp760 = ct_symbols_Symbols_adt(_self->sym);
-    tps = _ct_tmp760->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp760->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp816 = ct_symbols_Symbols_adt(_self->sym);
+    ins = _ct_tmp816->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp816->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp817 = ct_symbols_Symbols_adt(_self->sym);
+    tps = _ct_tmp817->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp817->regs->tmpl, (&tn));
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
@@ -1000,8 +1000,8 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_touched(void *self, in
     if (u < 0)     {
         return 1;
     }
-    struct symbols_AdtTable * _ct_tmp761 = ct_symbols_Symbols_adt(_self->sym);
-    im = _ct_tmp761->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp761->regs->impl, (&n));
+    struct symbols_AdtTable * _ct_tmp818 = ct_symbols_Symbols_adt(_self->sym);
+    im = _ct_tmp818->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp818->regs->impl, (&n));
     for (k = 0; (im && (k < n)); k++)     {
         if (im[k].owner != u)         {
             continue;
@@ -1018,8 +1018,8 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_writes_helpers(void *s
     struct emit_EntryWriter *_self = self;
     int n;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp762 = ct_symbols_Symbols_adt(_self->sym);
-    ins = _ct_tmp762->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp762->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp819 = ct_symbols_Symbols_adt(_self->sym);
+    ins = _ct_tmp819->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp819->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
@@ -1253,8 +1253,8 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, 
     int ti;
     int fi;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp763 = ct_symbols_Symbols_adt(_self->sym);
-    ins = _ct_tmp763->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp763->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp820 = ct_symbols_Symbols_adt(_self->sym);
+    ins = _ct_tmp820->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp820->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
@@ -1293,8 +1293,8 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, 
                 continue;
             }
             b = ct_emit_EntryText_layout_base(ct);
-            struct symbols_AdtTable * _ct_tmp764 = ct_symbols_Symbols_adt(_self->sym);
-            jj = _ct_tmp764->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp764->regs->inst, b);
+            struct symbols_AdtTable * _ct_tmp821 = ct_symbols_Symbols_adt(_self->sym);
+            jj = _ct_tmp821->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp821->regs->inst, b);
             if ((((jj >= 0) && (jj != ii)) && (_self->__emit_entryshellops_vptr->ct_plan_hdr_insts(_self, unit, jj, (depth + 1)) != 0)))             {
                 return 1;
             }
@@ -1304,8 +1304,8 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, 
         const char * enc = ct_symbols_TypeInstNs_inst_encode_text("MapEntry", ins[ii].nargs, ct_Vec_char_p_at(&ins[ii].carg, 0));
         int mi = (-1);
         if (enc)         {
-            struct symbols_AdtTable * _ct_tmp765 = ct_symbols_Symbols_adt(_self->sym);
-            mi = _ct_tmp765->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp765->regs->inst, enc);
+            struct symbols_AdtTable * _ct_tmp822 = ct_symbols_Symbols_adt(_self->sym);
+            mi = _ct_tmp822->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp822->regs->inst, enc);
         }
         if ((((mi >= 0) && (mi != ii)) && (_self->__emit_entryshellops_vptr->ct_plan_hdr_insts(_self, unit, mi, (depth + 1)) != 0)))         {
             return 1;
@@ -1333,8 +1333,8 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_header_insts
     if (_self->__emit_entrylayerops_vptr->ee_struct_header_form(_self, si) != 1)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp766 = ct_symbols_Symbols_adt(_self->sym);
-    ins = _ct_tmp766->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp766->regs->inst, (&n2));
+    struct symbols_AdtTable * _ct_tmp823 = ct_symbols_Symbols_adt(_self->sym);
+    ins = _ct_tmp823->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp823->regs->inst, (&n2));
     if ((!ins))     {
         return 0;
     }
@@ -1373,8 +1373,8 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_inprots(void
     int si;
     int adi;
     int nadts;
-    struct symbols_AdtTable * _ct_tmp767 = ct_symbols_Symbols_adt(_self->sym);
-    struct symbols_Adt * adts = _ct_tmp767->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp767->regs->adt, (&nadts));
+    struct symbols_AdtTable * _ct_tmp824 = ct_symbols_Symbols_adt(_self->sym);
+    struct symbols_Adt * adts = _ct_tmp824->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp824->regs->adt, (&nadts));
     for (n = ((prog >= 0) ? (*ct_ast_Arena_node(_self->arena, prog)).a : (-1)); n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)     {
         if ((*ct_ast_Arena_node(_self->arena, n)).kind != N_IMPL)         {
             continue;
@@ -1534,8 +1534,8 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_init_needed(void *self
     }
     k = (*ct_ast_Arena_node(a, n)).a;
     if ((((((k >= 0) && ((*ct_ast_Arena_node(a, k)).kind == N_RAW)) && (*ct_ast_Arena_node(a, n)).text3[0]) && init->__emit_initops_vptr->type_has_vptr(init, (*ct_ast_Arena_node(a, n)).text)) && (!init->__emit_initops_vptr->type_needs_nested_init(init, (*ct_ast_Arena_node(a, n)).text))))     {
-        struct ast_StrPool * _ct_tmp768 = ct_ast_StrPool_get();
-        lit = ct_ast_StrPool_at(_ct_tmp768, (int)((*ct_ast_Arena_node(a, k)).num));
+        struct ast_StrPool * _ct_tmp825 = ct_ast_StrPool_get();
+        lit = ct_ast_StrPool_at(_ct_tmp825, (int)((*ct_ast_Arena_node(a, k)).num));
         if ((!(*ct_ast_Arena_node(a, k)).aux))         {
             lit = (*ct_ast_Arena_node(a, k)).text;
         }
@@ -2378,17 +2378,17 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
     int changed;
     int io_mask;
     if (((unit < 0) || (unit >= _self->program->unit_table.nunits)))     {
-        int _ct_retval769 = 0;
+        int _ct_retval826 = 0;
         if (reach.h != 0) (void)ct_Vec_int_release(&reach);
         if (seen.h != 0) (void)ct_Vec_char_p_release(&seen);
-        return _ct_retval769;
+        return _ct_retval826;
     }
     while (ct_Vec_int_len(&reach) < _self->program->unit_table.nunits)     {
         if (ct_Vec_int_push(&reach, 0) == 0)         {
-            int _ct_retval770 = (-1);
+            int _ct_retval827 = (-1);
             if (reach.h != 0) (void)ct_Vec_int_release(&reach);
             if (seen.h != 0) (void)ct_Vec_char_p_release(&seen);
-            return _ct_retval770;
+            return _ct_retval827;
         }
     }
     ct_Vec_int_set(&reach, unit, 1);
@@ -2444,8 +2444,8 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                     if (ct_Vec_int_len(&reach) > 0)                     {
                         ct_Vec_int_release(&reach);
                     }
-                    int _ct_retval771 = (-1);
-                    return _ct_retval771;
+                    int _ct_retval828 = (-1);
+                    return _ct_retval828;
                 }
                 if (ct_lir_LModule_lmod_spell_add(LSP_MAPPL, unit, 0, (-1), 0, 0, shim, 0, 0) < 0)                 {
                     if (ct_Vec_char_p_len(&seen) > 0)                     {
@@ -2454,8 +2454,8 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                     if (ct_Vec_int_len(&reach) > 0)                     {
                         ct_Vec_int_release(&reach);
                     }
-                    int _ct_retval772 = 1;
-                    return _ct_retval772;
+                    int _ct_retval829 = 1;
+                    return _ct_retval829;
                 }
             }
         }
@@ -2487,8 +2487,8 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                 if (ct_Vec_int_len(&reach) > 0)                 {
                     ct_Vec_int_release(&reach);
                 }
-                int _ct_retval773 = (-1);
-                return _ct_retval773;
+                int _ct_retval830 = (-1);
+                return _ct_retval830;
             }
             if (ct_lir_LModule_lmod_spell_add(LSP_MAPPL, unit, n, (-1), 0, 0, t, 0, 0) < 0)             {
                 if (ct_Vec_char_p_len(&seen) > 0)                 {
@@ -2497,8 +2497,8 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                 if (ct_Vec_int_len(&reach) > 0)                 {
                     ct_Vec_int_release(&reach);
                 }
-                int _ct_retval774 = 1;
-                return _ct_retval774;
+                int _ct_retval831 = 1;
+                return _ct_retval831;
             }
         }
     }
@@ -2508,8 +2508,8 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
     if (ct_Vec_int_len(&reach) > 0)     {
         ct_Vec_int_release(&reach);
     }
-    int _ct_retval775 = 0;
-    return _ct_retval775;
+    int _ct_retval832 = 0;
+    return _ct_retval832;
 }
 
 const struct emit_EntryPlanOps_vtbl ct_emit_EntryWriter_emit_EntryPlanOps_vtable = {
@@ -2534,12 +2534,12 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
     struct symbols_StructImpl * im;
-    struct symbols_AdtTable * _ct_tmp776 = ct_symbols_Symbols_adt(_self->sym);
-    im = _ct_tmp776->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp776->regs->impl, (&n));
-    struct symbols_AdtTable * _ct_tmp777 = ct_symbols_Symbols_adt(_self->sym);
-    ins = _ct_tmp777->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp777->regs->inst, (&ninst));
-    struct symbols_AdtTable * _ct_tmp778 = ct_symbols_Symbols_adt(_self->sym);
-    tps = _ct_tmp778->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp778->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp833 = ct_symbols_Symbols_adt(_self->sym);
+    im = _ct_tmp833->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp833->regs->impl, (&n));
+    struct symbols_AdtTable * _ct_tmp834 = ct_symbols_Symbols_adt(_self->sym);
+    ins = _ct_tmp834->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp834->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp835 = ct_symbols_Symbols_adt(_self->sym);
+    tps = _ct_tmp835->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp835->regs->tmpl, (&tn));
     (void)(ninst2);
     if (((!ins) || (!tps)))     {
         return 0;
@@ -2680,8 +2680,8 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
     {
         int adi;
         int nadts;
-        struct symbols_AdtTable * _ct_tmp779 = ct_symbols_Symbols_adt(_self->sym);
-        struct symbols_Adt * adts = _ct_tmp779->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp779->regs->adt, (&nadts));
+        struct symbols_AdtTable * _ct_tmp836 = ct_symbols_Symbols_adt(_self->sym);
+        struct symbols_Adt * adts = _ct_tmp836->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp836->regs->adt, (&nadts));
         for (adi = 0; (adts && (adi < nadts)); adi++)         {
             int defrow;
             int v;

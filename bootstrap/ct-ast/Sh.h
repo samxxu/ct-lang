@@ -16,17 +16,17 @@
 #include "ct_runtime.h"
 
 struct source_Sh;
-struct Vec_char_p;
 struct source_TextNs;
-struct source_ScratchNs;
+struct source_Scratch;
+struct Vec_char_p;
 struct source_Sh {
     int unused;
 };
 struct source_TextNs {
     char _ct_pad;
 };
-struct source_ScratchNs {
-    char _ct_pad;
+struct source_Scratch {
+    struct Vec_char_p g_scratch;
 };
 int ct_source_ct_text_printf(char * *, int *, const char *, ...);
 int ct_source_ct_text_fmt(char * *, int, const char *, ...);
@@ -39,13 +39,14 @@ int ct_source_TextNs_quote(char * * buf, int * cap, const char * s);
 void ct_source_TextNs_release(char * * buf, int * cap);
 int ct_source_TextNs_copy_into(char * out, int cap, const char * s);
 int ct_source_TextNs_sh_quote(const char * s, char * * out, int * cap);
-char * ct_source_ScratchNs_scratch_dup(const char * s);
-char * ct_source_ScratchNs_scratch_alloc(int size);
-void ct_source_ScratchNs_scratch_free_all(void);
-FILE * ct_source_ScratchNs_product_open(const char * path, const char * mode);
-void ct_source_ScratchNs_comment_text(const char * s, char * out, size_t cap);
-const char * ct_source_ScratchNs_c_string(const char * s);
-const char * ct_source_ScratchNs_comment_string(const char * s);
-const char * ct_source_ScratchNs_stable_path(const char * path);
+struct source_Scratch * ct_source_Scratch_get(void);
+char * ct_source_Scratch_scratch_dup(struct source_Scratch *, const char * s);
+char * ct_source_Scratch_scratch_alloc(struct source_Scratch *, int size);
+void ct_source_Scratch_scratch_free_all(struct source_Scratch *);
+FILE * ct_source_Scratch_product_open(struct source_Scratch *, const char * path, const char * mode);
+void ct_source_Scratch_comment_text(struct source_Scratch *, const char * s, char * out, size_t cap);
+const char * ct_source_Scratch_c_string(struct source_Scratch *, const char * s);
+const char * ct_source_Scratch_comment_string(struct source_Scratch *, const char * s);
+const char * ct_source_Scratch_stable_path(struct source_Scratch *, const char * path);
 
 #endif

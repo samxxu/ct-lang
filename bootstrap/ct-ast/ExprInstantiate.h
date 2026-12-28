@@ -40,6 +40,7 @@
 struct Str;
 struct String;
 struct U16Str;
+struct source_Scratch;
 struct Vec_char_p;
 struct source_Pos;
 struct symbols_Fn;

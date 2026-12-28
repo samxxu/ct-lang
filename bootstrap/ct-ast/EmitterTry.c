@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 #define N_IMPL 33
+struct source_Scratch;
 struct symbols_StructInst;
 struct symbols_AdtTable;
 struct grammar_Expr;
@@ -51,7 +52,8 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
     if (((!ctype) || (strncmp(ctype, "struct ", 7) != 0)))     {
         return 0;
     }
-    base = ct_source_ScratchNs_scratch_dup((ctype + 7));
+    struct source_Scratch * _ct_tmp265 = ct_source_Scratch_get();
+    base = ct_source_Scratch_scratch_dup(_ct_tmp265, (ctype + 7));
     {
         size_t bl = strlen(base);
         while (((bl > 0) && ((base[(bl - 1)] == ' ') || (base[(bl - 1)] == '*'))))         {
@@ -67,10 +69,10 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
     if (si < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp253 = ct_symbols_Symbols_adt(_self->env.sym);
-    inst = _ct_tmp253->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp253->regs->inst, base);
-    struct symbols_AdtTable * _ct_tmp254 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp254->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp254->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp266 = ct_symbols_Symbols_adt(_self->env.sym);
+    inst = _ct_tmp266->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp266->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp267 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp267->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp267->regs->inst, (&ninst));
     for (n = 0; n < ct_ast_Arena_nnode(_self->env.arena); n++)     {
         if ((*ct_ast_Arena_node(_self->env.arena, n)).kind != N_IMPL)         {
             continue;
@@ -135,7 +137,8 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
     if (((!ctype) || (!ctype[0])))     {
         return (const char *)(0);
     }
-    buf = ct_source_ScratchNs_scratch_dup(ctype);
+    struct source_Scratch * _ct_tmp268 = ct_source_Scratch_get();
+    buf = ct_source_Scratch_scratch_dup(_ct_tmp268, ctype);
     n = strlen(buf);
     while (((n > 0) && ((buf[(n - 1)] == ' ') || (buf[(n - 1)] == '*'))))     {
         if (buf[(n - 1)] == '*')         {
@@ -151,13 +154,13 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
             return (const char *)(0);
         }
     }
-    struct symbols_AdtTable * _ct_tmp255 = ct_symbols_Symbols_adt(_self->env.sym);
-    inst = _ct_tmp255->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp255->regs->inst, buf);
+    struct symbols_AdtTable * _ct_tmp269 = ct_symbols_Symbols_adt(_self->env.sym);
+    inst = _ct_tmp269->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp269->regs->inst, buf);
     if (inst < 0)     {
         return (const char *)(0);
     }
-    struct symbols_AdtTable * _ct_tmp256 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp256->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp256->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp270 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp270->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp270->regs->inst, (&ninst));
     if (((!ins) || (inst >= ninst)))     {
         return (const char *)(0);
     }
@@ -176,8 +179,8 @@ int ct_emit_Emitter_emit_try_result_cols(struct emit_Emitter *self, int inst, ch
     int ninst;
     struct symbols_StructInst * ins;
     (void)(_self);
-    struct symbols_AdtTable * _ct_tmp257 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp257->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp257->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp271 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp271->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp271->regs->inst, (&ninst));
     if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
         return 0;
     }

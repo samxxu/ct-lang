@@ -411,7 +411,7 @@ PuImports	PuImports	type_with_static
 PuTables	PuTables	type_with_static
 PuUnit	PuUnit	type_with_static
 RecBuffer	RecBuffer	row
-Scratch	ScratchNs	type_with_static
+Scratch	Scratch	type_with_static
 SourceScanNs	SourceScanNs	host
 SpanNs	SpanNs	host
 StmtAgg	StmtAgg	host

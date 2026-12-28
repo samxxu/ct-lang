@@ -75,12 +75,15 @@ if [ ! -f "$src" ] || [ ! -f "$hdr" ]; then
     bad "emitted scratch unit" "bootstrap/ct-ast/Sh.{c,h} is missing"
 elif grep -qE 'ScratchNs' "$src" "$hdr"; then
     bad "emitted scratch unit" "$(grep -nE 'ScratchNs' "$src" "$hdr" | head -3)"
-elif ! grep -qE 'ct_source_Scratch_scratch_alloc\(struct source_Scratch \*' "$src" "$hdr"; then
+elif ! grep -qE 'ct_source_Scratch_scratch_alloc\(struct source_Scratch \*, int size\);' \
+        "$src" "$hdr"; then
+    # D-116: the prototype and the call must agree on the receiver; the
+    # `static` form lost it on one side only (the ctc issue).
     bad "emitted scratch unit" \
         "$(grep -nE 'ct_source_Scratch_scratch_(dup|alloc)\(' "$src" "$hdr" | head -4)"
-elif ! grep -qE 'ct_source_Scratch_scratch_alloc\(int size\);' "$src" "$hdr"; then
+elif ! grep -qE 'ct_source_Scratch_scratch_alloc\(struct source_Scratch \*self, int size\)' "$src"; then
     bad "emitted scratch unit" \
-        "the allocator's prototype does not match its receiver-qualified call"
+        "$(grep -nE 'ct_source_Scratch_scratch_alloc\(struct' "$src" | head -3)"
 else
     ok "emitted scratch unit: instance handle + instance methods, no namespace"
 fi

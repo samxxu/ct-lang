@@ -2318,6 +2318,17 @@ else
     bad "SH-209 DG-09 string pool instance" "$(sed -n '1,14p' "$work/p209strpool.out")"
 fi
 
+# SH-209 DG-09 (2nd slice, D-116 A'): the run-scoped scratch pool is an
+# instance. `source/Sh.h.ct` used to hide it behind a zero-field `ScratchNs`;
+# the probe pins the shape (one impl block, instance methods including the
+# private helpers, `get()` the only static) and the behaviour (#line anchoring
+# runs through the pool).
+if sh test/ast/p209_scratch_instance.sh "$work/ct-ast" >"$work/p209scratch.out" 2>&1; then
+    ok "SH-209 DG-09b scratch pool instance (instance methods, no ScratchNs)"
+else
+    bad "SH-209 DG-09b scratch pool instance" "$(sed -n '1,14p' "$work/p209scratch.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

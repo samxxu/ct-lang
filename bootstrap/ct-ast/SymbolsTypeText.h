@@ -17,6 +17,7 @@
 
 struct String;
 struct U16String;
+struct source_Scratch;
 struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct symbols_TypeTextNs;

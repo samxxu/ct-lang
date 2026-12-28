@@ -88,19 +88,19 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_is_builti
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    struct symbols_AdtTable * _ct_tmp639 = ct_symbols_Symbols_adt(sym);
-    inst = _ct_tmp639->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp639->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp696 = ct_symbols_Symbols_adt(sym);
+    inst = _ct_tmp696->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp696->regs->inst, b);
     if (inst < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp640 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp640->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp640->regs->inst, (&tn));
+    struct symbols_AdtTable * _ct_tmp697 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp697->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp697->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp641 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp641->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp641->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp698 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp698->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp698->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
@@ -326,10 +326,10 @@ int ct_semantics_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_P
     int i;
     int k;
     int nadt;
-    struct symbols_AdtTable * _ct_tmp642 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp642->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp642->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp643 = ct_symbols_Symbols_adt(sym);
-    struct symbols_Adt * adts = _ct_tmp643->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp643->regs->adt, (&nadt));
+    struct symbols_AdtTable * _ct_tmp699 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp699->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp699->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp700 = ct_symbols_Symbols_adt(sym);
+    struct symbols_Adt * adts = _ct_tmp700->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp700->regs->adt, (&nadt));
     for (i = 0; (ins && (i < n)); i++)     {
         int si;
         for (k = 0; k < ins[i].nargs; k++)         {
@@ -386,8 +386,8 @@ int ct_semantics_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_P
 int ct_semantics_BuildChecksAbiNs_build_checks_inst_count(void * symp) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp644 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp644->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp644->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp701 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp701->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp701->regs->inst, (&n));
     if ((!ins))     {
         return 0;
     }
@@ -398,8 +398,8 @@ int ct_semantics_BuildChecksAbiNs_build_checks_inst_count(void * symp) {
 int ct_semantics_BuildChecksAbiNs_build_checks_layout_owner(void * symp, int ii) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp645 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp645->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp645->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp702 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp702->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp702->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return (-1);
     }
@@ -410,8 +410,8 @@ int ct_semantics_BuildChecksAbiNs_build_checks_layout_owner(void * symp, int ii)
 void ct_semantics_BuildChecksNs_build_checks_layout_owner_set(void * symp, int ii, int owner) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp646 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp646->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp646->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp703 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp703->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp703->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return;
     }
@@ -450,10 +450,10 @@ int ct_semantics_BuildChecksNs_build_checks_inst_header_form(struct program_Prog
     int si;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp647 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp647->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp647->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp648 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp648->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp648->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp704 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp704->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp704->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp705 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp705->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp705->regs->tmpl, (&tn));
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 2;
     }
@@ -1154,8 +1154,8 @@ int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program *
 void ct_semantics_BuildChecksNs_build_checks_arena_reset(void * arenap) {
     if (arenap)     {
         ct_ast_Arena_truncate((struct ast_Arena *)(arenap), 0);
-        struct ast_CallTemps * _ct_tmp649 = ct_grammar_ct_parser_calltemps();
-        ct_ast_CallTemps_reset(_ct_tmp649);
+        struct ast_CallTemps * _ct_tmp706 = ct_grammar_ct_parser_calltemps();
+        ct_ast_CallTemps_reset(_ct_tmp706);
     }
 }
 

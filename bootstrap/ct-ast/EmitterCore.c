@@ -16,6 +16,7 @@
 
 #line 1 "selfhost/ct-ast/emit/EmitterCore.type.ct"
 #include <stdio.h>
+struct source_Scratch;
 struct Vec_char_p;
 struct symbols_Field;
 struct symbols_Symbols;
@@ -119,7 +120,9 @@ int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     if (((n < _self->view.units[_self->view.cur_unit].node_start) || (n >= _self->view.units[_self->view.cur_unit].node_end)))     {
         return 0;
     }
-    cpath = ct_source_ScratchNs_comment_string(ct_source_ScratchNs_stable_path(_self->env.path));
+    struct source_Scratch * _ct_tmp243 = ct_source_Scratch_get();
+    struct source_Scratch * _ct_tmp244 = ct_source_Scratch_get();
+    cpath = ct_source_Scratch_comment_string(_ct_tmp243, ct_source_Scratch_stable_path(_ct_tmp244, _self->env.path));
     fprintf(_self->env.out, "/* %s:%d */\n", cpath, (*ct_ast_Arena_node(_self->env.arena, n)).line);
     return 0;
 }

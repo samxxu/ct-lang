@@ -288,7 +288,7 @@ impl TypeTextNs {
         int n = 0;
 
         if (strncmp(s, "struct ", 7) == 0) s += 7;
-        out = source::ScratchNs::scratch_alloc((int)strlen(s) + 1);
+        out = source::Scratch::get()->scratch_alloc((int)strlen(s) + 1);
         while (*s) {
             if (*s != ' ' && *s != '\t') out[n++] = *s;
             s++;

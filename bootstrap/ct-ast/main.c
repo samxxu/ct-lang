@@ -22,6 +22,7 @@
 
 #line 1 "selfhost/ct-ast/main.ct"
 #define CTC_VERSION "1.9.0"
+struct source_Scratch;
 struct symbols_Symbols;
 struct lex_Lexer;
 struct ast_Arena;
@@ -182,7 +183,8 @@ int main(int argc, char * * argv) {
             fprintf(stderr, "ctc: the run failed without a diagnostic (this is a compiler bug; ""rerun with a smaller input to narrow it down)\n");
         }
         ct_diag_DiagCfg_reset_all();
-        ct_source_ScratchNs_scratch_free_all();
+        struct source_Scratch * _ct_tmp944 = ct_source_Scratch_get();
+        ct_source_Scratch_scratch_free_all(_ct_tmp944);
         return rc;
     }
 }

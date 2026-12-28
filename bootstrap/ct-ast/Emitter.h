@@ -39,6 +39,7 @@
 
 #include "ct_runtime.h"
 
+struct source_Scratch;
 struct symbols_Field;
 struct symbols_Symbols;
 struct lex_Lexer;

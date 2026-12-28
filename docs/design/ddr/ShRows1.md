@@ -22,6 +22,26 @@
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：Sh -> Sh。
 
+## Scratch
+
+类型：Scratch
+文件：selfhost/ct-ast/source/Sh.h.ct
+分类：object
+责任：SH-209 DG-09 第二片（D-116 A′）起，本行即原 `ScratchNs` 行（`ScratchNs` 名字退役，`## ScratchNs` 小节保留作历史）。运行期临时文本池（路径/注释/转义的 `vec` 池）及其配套 helper；`scratch_dup`/`scratch_alloc` 分配并登记块，`scratch_free_all` 在 run 结束时清空，`stable_path`/`c_string`/`comment_text`/`product_open` 供发射器与驱动拼路径与写产物。
+不变量：池是实例字段 `Vec<char *> g_scratch`；每个登记的块在 `scratch_free_all` 一次释放；`get()` 只返回句柄、不复制状态。
+状态归属：`struct Scratch` 实例（`g_scratch` 字段）。
+生命周期：`Scratch::get()` 的进程期实例（`get()` 内 function-local static，`scratch_free_all` 清空但实例不释放）。
+依赖及注入：无上游宿主；消费方（emit/grammar/program/cli/symbols/main）经 `Scratch::get()->…` 取实例。
+对外接口：`get`；实例方法 `die`/`keep`（私有）、`scratch_dup`/`scratch_alloc`/`scratch_free_all`/`product_open`/`comment_text`/`c_string`/`find_sub`/`stable_path`/`comment_string`；三个变参 C 入口（`ct_text_printf`/`ct_text_fmt`/`ct_scratch_fmt`）保持自由函数。
+变化点：池的内容与容量；实例方法集合（新增只在必要时，且不进 `static`）。
+模式：object（singleton-instance 句柄）。
+为什么是它：池本来就是有状态的运行期结构，实例化后状态归属与类型一致，命名门禁 `ns_behavior=0` 不再被绕过。
+为什么不是更简单写法：保留零字段命名空间 + 文件级 `g_scratch` 是原状，状态不可见且被 H3 钉住。
+为什么不是别的模式：不新增第二个 singleton 类型；不改成“静态方法 + 显式 self”（B 方案被 D-116 否决）。
+结构后果：`ScratchNs` 0 字段 → `Scratch` 1 字段（`Vec<char *> g_scratch`）；`impl Scratch` 单块；除 `get()` 外无 `static` 成员（D-116：`static` 方法经 `x->m()` 调用会丢接收者，私有 `die`/`keep` 同样中招）。
+测试策略：`tools/scratch_instance_check.py`（形状 + 7 例自测）、`test/ast/p209_scratch_instance.sh`（形状 / `--line` 行为 / 发射单元），接 `selfhost/check-ast.sh`；check-seed / g1 / g7 / charstr / libc / oo-gates / source-audit 绿。
+C 名映射：ScratchNs -> Scratch（SH-209 DG-09 第二片：该名字退役，C 名由记录 `Scratch` 承载，方法为 `ct_source_Scratch_<method>`，`get` 为 `ct_source_Scratch_get`）。
+
 ## ScratchNs
 
 类型：ScratchNs

@@ -30,7 +30,7 @@ source	LineIndexNs	host
 source	SourceFileNs	host
 source	InternNs	host
 source	TextNs	host
-source	ScratchNs	host
+source	Scratch	host
 lex	Lexer	host
 lex	TokView	row
 lex	TokenStream	session

@@ -21,6 +21,7 @@
 
 #include "ct_runtime.h"
 
+struct source_Scratch;
 struct Vec_char_p;
 struct symbols_Field;
 struct symbols_Symbols;

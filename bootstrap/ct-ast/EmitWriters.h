@@ -42,6 +42,7 @@
 
 struct Str;
 struct String;
+struct source_Scratch;
 struct symbols_Closure;
 struct symbols_StructInst;
 struct symbols_Adt;

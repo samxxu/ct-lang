@@ -114,7 +114,6 @@ g_postfix	selfhost/ct-ast/grammar/Expr.h.ct	356	1	ExprPostfix	type-spec host
 g_probe	selfhost/ct-ast/semantics/ParseEntry.h.ct	344	1	PeEntry	type-spec type_with_static
 g_recipe	selfhost/ct-ast/emit/EmitWriters.h.ct	536	1	Emitter	type-spec host
 g_scan	selfhost/ct-ast/grammar/Expr.h.ct	354	2	Module	type-spec host
-g_scratch	selfhost/ct-ast/source/Sh.h.ct	37	1	BuildApiNs	type-spec type_with_static
 g_sem	selfhost/ct-ast/grammar/ParseSupport.h.ct	233	2	ParseSupport	type-spec host
 g_slice_used	selfhost/ct-ast/emit/Emitter.h.ct	223	1	Emitter	type-spec host
 g_slices	selfhost/ct-ast/emit/EmitWriters.h.ct	520	1	Emitter	type-spec host

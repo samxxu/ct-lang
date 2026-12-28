@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+struct source_Scratch;
 struct source_Pos;
 struct Vec_int;
 struct program_BuildTextNs;
@@ -34,74 +35,83 @@ int ct_program_BuildTextNs_prog_text_dup(const char * s, char * * out);
 int ct_program_BuildTextNs_prog_text_cat(char * * buf, int * cap, const char * s);
 int ct_program_BuildTextNs_prog_text_quote(char * * buf, int * cap, const char * s);
 void ct_program_BuildTextNs_prog_text_free(char * * buf, int * cap);
-/* selfhost/ct-ast/program/BuildApi.h.ct:71 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:77 */
 void ct_program_BuildApiNs_release_int_vec(struct Vec_int * v) {
     if (ct_Vec_int_len(v) > 0)     {
         ct_Vec_int_release(v);
     }
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:77 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:83 */
 char * ct_program_BuildApiNs_prog_dup(const char * s) {
-    return ct_source_ScratchNs_scratch_dup(s);
+    {
+        struct source_Scratch * pool = ct_source_Scratch_get();
+        return ct_source_Scratch_scratch_dup(pool, s);
+    }
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:84 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:93 */
 char * ct_program_BuildApiNs_prog_alloc(int size) {
-    return ct_source_ScratchNs_scratch_alloc(size);
+    {
+        struct source_Scratch * pool = ct_source_Scratch_get();
+        return ct_source_Scratch_scratch_alloc(pool, size);
+    }
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:94 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:106 */
 struct source_Pos ct_program_BuildApiNs_prog_pos(int ln, int cl) {
     return ct_source_PosNs_new(ln, cl);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:103 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:115 */
 const char * ct_program_BuildApiNs_prog_intern(const char * s) {
     return ct_source_InternNs_intern(s);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:110 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:122 */
 const char * ct_program_BuildApiNs_prog_intern_len(const char * s, int n) {
     return ct_source_InternNs_intern_len(s, n);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:117 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:129 */
 const char * ct_program_BuildApiNs_prog_intern_join(const char * a, const char * b) {
     return ct_source_InternNs_join(a, b);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:124 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:136 */
 const char * ct_program_BuildApiNs_prog_stable_path(const char * path) {
-    return ct_source_ScratchNs_stable_path(path);
+    {
+        struct source_Scratch * pool = ct_source_Scratch_get();
+        return ct_source_Scratch_stable_path(pool, path);
+    }
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:133 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:148 */
 int ct_program_BuildTextNs_prog_text_init(char * * buf, int * cap, int init) {
     return ct_source_TextNs_init(buf, cap, init);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:140 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:155 */
 int ct_program_BuildTextNs_prog_text_reset(char * * buf, int * cap, int init) {
     return ct_source_TextNs_reset(buf, cap, init);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:170 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:185 */
 int ct_program_BuildTextNs_prog_text_dup(const char * s, char * * out) {
     return ct_source_TextNs_copy(s, out);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:177 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:192 */
 int ct_program_BuildTextNs_prog_text_cat(char * * buf, int * cap, const char * s) {
     return ct_source_TextNs_cat(buf, cap, s);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:184 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:199 */
 int ct_program_BuildTextNs_prog_text_quote(char * * buf, int * cap, const char * s) {
     return ct_source_TextNs_quote(buf, cap, s);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:191 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:206 */
 void ct_program_BuildTextNs_prog_text_free(char * * buf, int * cap) {
     ct_source_TextNs_release(buf, cap);
 }
@@ -115,18 +125,22 @@ char * ct_program_prog_fmt(const char * fmt, ...) {
     n = vsnprintf(0, 0, fmt, ap);
     va_end(ap);
     if (n < 0)     {
-        return ct_source_ScratchNs_scratch_dup("");
+        struct source_Scratch * pool = ct_source_Scratch_get();
+        return ct_source_Scratch_scratch_dup(pool, "");
     }
-    buf = ct_source_ScratchNs_scratch_alloc((n + 1));
-    if ((!buf))     {
-        return ct_source_ScratchNs_scratch_dup("");
+    {
+        struct source_Scratch * pool = ct_source_Scratch_get();
+        buf = ct_source_Scratch_scratch_alloc(pool, (n + 1));
+        if ((!buf))         {
+            return ct_source_Scratch_scratch_dup(pool, "");
+        }
     }
     va_start(ap, fmt);
     vsnprintf(buf, ((size_t)(n) + 1), fmt, ap);
     va_end(ap);
     return buf;
 }
-/* selfhost/ct-ast/program/BuildApi.h.ct:148 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:163 */
 int ct_program_prog_text_fmt(char * * out, int init, const char * fmt, ...) {
     va_list ap;
     char * tmp;
@@ -149,7 +163,7 @@ int ct_program_prog_text_fmt(char * * out, int init, const char * fmt, ...) {
     free(tmp);
     return rc;
 }
-/* selfhost/ct-ast/program/BuildApi.h.ct:203 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:218 */
 int ct_program_prog_text_printf(char * * buf, int * cap, const char * fmt, ...) {
     va_list ap;
     char * tmp;

@@ -16,6 +16,7 @@
 
 #include "ct_runtime.h"
 
+struct source_Scratch;
 struct source_Pos;
 struct Vec_int;
 struct program_BuildTextNs;

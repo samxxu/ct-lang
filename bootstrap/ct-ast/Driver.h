@@ -38,6 +38,7 @@ struct Str;
 struct String;
 struct U16Str;
 struct U16String;
+struct source_Scratch;
 struct Vec_char_p;
 struct symbols_Symbols;
 struct symbols_TypeTable;

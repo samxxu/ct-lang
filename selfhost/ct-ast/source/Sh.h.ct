@@ -34,8 +34,8 @@ pub struct Sh {
 /* REF-3c O7.6: the row record gains no method; the text/scratch helpers live
    on a 0-field static namespace, the three variadic C entries stay free. */
 /* S8b D2: one `Vec<char *>` replaces the hand-written `char **` + count +
-   capacity triple. The pool still owns each block it hands out. */
-static Vec<char *> g_scratch;
+   capacity triple; SH-209 DG-09 (D-116 A') moved it onto the `Scratch`
+   instance below, so the pool is a field, not a file-scope global. */
 /* The text builder lives on `TextNs` (`init` / `reset` / `cat` / `copy` /
    `quote` / `release` / `sh_quote` / `comment_text`) and the run-scoped path
    pool on its `scratch_*` helpers; the three variadic entries below keep a
@@ -186,64 +186,76 @@ impl TextNs {
 
 }
 
-/* The run-scoped path pool and its C-entry helpers. */
-pub struct ScratchNs {
+/* The run-scoped path pool and its C-entry helpers. The pool is the field
+   `g_scratch`; `get()` hands out the one process-lifetime instance and every
+   other entry is an instance method over `self->` (D-116 A'). */
+pub struct Scratch {
+    Vec<char *> g_scratch;
 }
 
-impl ScratchNs {
-    static void die(const char *what)
+struct Scratch;
+impl Scratch {
+    /* The one run-scoped instance: created on first use, emptied by
+       `scratch_free_all`, never released. */
+    pub static struct Scratch * get(void)
+    {
+        static struct Scratch pool;
+        return &pool;
+    }
+
+    void die(const char *what)
     {
         fprintf(stderr, "ctc: %s\n", what);
         exit(1);
     }
 
-    static void keep(char *p)
+    void keep(char *p)
     {
-        if (g_scratch.push(p) == 0) ScratchNs::die("out of memory");
+        if (self->g_scratch.push(p) == 0) self->die("out of memory");
     }
 
-    pub static char *scratch_dup(const char *s)
+    pub char *scratch_dup(const char *s)
     {
         size_t n;
         char *p;
 
         if (!s) s = "";
         n = strlen(s);
-        if (n > (size_t)TEXT_LIMIT) ScratchNs::die("text exceeds 65536 bytes");
+        if (n > (size_t)TEXT_LIMIT) self->die("text exceeds 65536 bytes");
         p = (char *)malloc(n + 1);
-        if (!p) ScratchNs::die("out of memory");
+        if (!p) self->die("out of memory");
         memcpy(p, s, n + 1);
-        ScratchNs::keep(p);
+        self->keep(p);
         return p;
     }
 
-    pub static char *scratch_alloc(int size)
+    pub char *scratch_alloc(int size)
     {
         char *p;
 
         if (size < 1) size = 1;
-        if (size > TEXT_LIMIT) ScratchNs::die("text exceeds 65536 bytes");
+        if (size > TEXT_LIMIT) self->die("text exceeds 65536 bytes");
         p = (char *)malloc((size_t)size);
-        if (!p) ScratchNs::die("out of memory");
+        if (!p) self->die("out of memory");
         p[0] = 0;
-        ScratchNs::keep(p);
+        self->keep(p);
         return p;
     }
 
-    pub static void scratch_free_all(void)
+    pub void scratch_free_all(void)
     {
         int i;
         int n;
 
-        n = g_scratch.len();
-        for (i = 0; i < n; i++) free(g_scratch.get(i));
+        n = self->g_scratch.len();
+        for (i = 0; i < n; i++) free(self->g_scratch.get(i));
         /* `release` aborts on an already-released handle, so an empty pool (no
            path was registered) skips it; a re-used pool starts from a fresh
            header on the next `push`. */
-        if (n > 0) g_scratch.release();
+        if (n > 0) self->g_scratch.release();
     }
 
-    pub static FILE *product_open(const char *path, const char *mode)
+    pub FILE *product_open(const char *path, const char *mode)
     {
         int flags, fd;
         FILE *f;
@@ -264,7 +276,7 @@ impl ScratchNs {
         return f;
     }
 
-    pub static void comment_text(const char *s, char *out, size_t cap)
+    pub void comment_text(const char *s, char *out, size_t cap)
     {
         size_t o;
 
@@ -297,7 +309,7 @@ impl ScratchNs {
        output does not change. `?` is escaped too: `??/` is a trigraph for
        `\` in strict C, which would re-open the breakout. The result lives in
        the run-scoped scratch pool, like the other path helpers. */
-    pub static const char *c_string(const char *s)
+    pub const char *c_string(const char *s)
     {
         size_t n, i, o;
         char *out;
@@ -307,7 +319,7 @@ impl ScratchNs {
         /* 4 bytes per input byte is the worst case (a `\NNN` octal escape);
            a path never reaches the formal text bound, so this cannot fire. */
         if (n > (size_t)((TEXT_LIMIT - 1) / 4)) return "";
-        out = ScratchNs::scratch_alloc((int)(4 * n + 1));
+        out = self->scratch_alloc((int)(4 * n + 1));
         o = 0;
         for (i = 0; i < n; i++) {
             unsigned char c = (unsigned char)s[i];
@@ -340,7 +352,7 @@ impl ScratchNs {
        become spaces. The result lives in the scratch pool, so a caller needs
        no fixed buffer. SH-164: the source path reaches generated comments, so
        an unescaped star-slash there could close the comment and inject C. */
-    pub static const char *comment_string(const char *s)
+    pub const char *comment_string(const char *s)
     {
         size_t n;
         char *out;
@@ -350,12 +362,12 @@ impl ScratchNs {
         /* the worst case is every byte starting a star-slash pair: 3 output
            bytes for 2 input bytes, so 2n+1 always fits */
         if (n > (size_t)((TEXT_LIMIT - 1) / 2)) return "";
-        out = ScratchNs::scratch_alloc((int)(2 * n + 1));
-        ScratchNs::comment_text(s, out, (size_t)(2 * n + 1));
+        out = self->scratch_alloc((int)(2 * n + 1));
+        self->comment_text(s, out, (size_t)(2 * n + 1));
         return out;
     }
 
-    static const char *find_sub(const char *hay, const char *needle)
+    const char *find_sub(const char *hay, const char *needle)
     {
         size_t hn, nn, i;
 
@@ -367,7 +379,7 @@ impl ScratchNs {
         return 0;
     }
 
-    pub static const char *stable_path(const char *path)
+    pub const char *stable_path(const char *path)
     {
         static char *g_cwd = 0;
         static int cwd_state = -1;
@@ -377,8 +389,8 @@ impl ScratchNs {
         if (path[0] != '/') return path;
         p = path;
         {
-            const char *core = ScratchNs::find_sub(p, "/lib/core/");
-            const char *std = ScratchNs::find_sub(p, "/lib/std/");
+            const char *core = self->find_sub(p, "/lib/core/");
+            const char *std = self->find_sub(p, "/lib/std/");
             if (core) return core + 1;
             if (std) return std + 1;
         }
@@ -461,19 +473,19 @@ char *ct_scratch_fmt(const char *fmt, ...)
 
     cap = 1024;
     buf = (char *)malloc((size_t)cap);
-    if (!buf) ScratchNs::die("out of memory");
+    if (!buf) Scratch::get()->die("out of memory");
     for (;;) {
         va_start(ap, fmt);
         n = vsnprintf(buf, (size_t)cap, fmt, ap);
         va_end(ap);
         if (n < 0) {
             free(buf);
-            ScratchNs::die("bad formatted path");
+            Scratch::get()->die("bad formatted path");
         }
         if (n < cap) break;
         if (cap >= TEXT_LIMIT) {
             free(buf);
-            ScratchNs::die("text exceeds 65536 bytes");
+            Scratch::get()->die("text exceeds 65536 bytes");
         }
         ncap = cap * 2;
         if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
@@ -481,11 +493,11 @@ char *ct_scratch_fmt(const char *fmt, ...)
         grown = (char *)realloc(buf, (size_t)ncap);
         if (!grown) {
             free(buf);
-            ScratchNs::die("out of memory");
+            Scratch::get()->die("out of memory");
         }
         buf = grown;
         cap = ncap;
     }
-    ScratchNs::keep(buf);
+    Scratch::get()->keep(buf);
     return buf;
 }

@@ -154,19 +154,19 @@ int ct_emit_EmitQueryNs_is_builtin_Box(struct symbols_Symbols * sym, const char 
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    struct symbols_AdtTable * _ct_tmp229 = ct_symbols_Symbols_adt(sym);
-    inst = _ct_tmp229->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp229->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp239 = ct_symbols_Symbols_adt(sym);
+    inst = _ct_tmp239->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp239->regs->inst, b);
     if (inst < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp230 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp230->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp230->regs->inst, (&tn));
+    struct symbols_AdtTable * _ct_tmp240 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp240->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp240->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp231 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp231->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp231->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp241 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp241->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp241->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
@@ -226,8 +226,8 @@ int ct_emit_EmitQueryNs_inst_index(struct symbols_Symbols * sym, const char * ty
     int i;
     int n;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp232 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp232->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp232->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp242 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp242->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp242->regs->inst, (&n));
     if ((!ins))     {
         return (-1);
     }

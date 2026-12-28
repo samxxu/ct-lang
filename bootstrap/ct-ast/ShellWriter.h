@@ -43,6 +43,7 @@
 struct StrHdr;
 struct String;
 struct U16String;
+struct source_Scratch;
 struct symbols_Field;
 struct symbols_Fn;
 struct symbols_StructDef;

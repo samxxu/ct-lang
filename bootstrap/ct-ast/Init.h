@@ -14,6 +14,7 @@
 
 #include "ct_runtime.h"
 
+struct source_Scratch;
 struct symbols_Symbols;
 struct symbols_AdtTable;
 struct emit_InitNs;

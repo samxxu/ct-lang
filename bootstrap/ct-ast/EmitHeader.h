@@ -29,6 +29,7 @@
 
 #include "ct_runtime.h"
 
+struct source_Scratch;
 struct symbols_Trait;
 struct symbols_Adt;
 struct symbols_AliasTable;
