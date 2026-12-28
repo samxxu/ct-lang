@@ -88,8 +88,7 @@ selfhost/ct-ast/grammar/Stmt.h.ct	4355	g_stmt	3e6d11b8b
 selfhost/ct-ast/grammar/StmtControl.type.ct	120	g_stmt_control	3e6d11b8b
 selfhost/ct-ast/grammar/StmtDefer.type.ct	111	g_stmt_defer	3e6d11b8b
 selfhost/ct-ast/grammar/StmtLoop.type.ct	281	g_stmt_loop	3e6d11b8b
-selfhost/ct-ast/grammar/StmtMatch.type.ct	131	g_stmt_match	3e6d11b8b
-selfhost/ct-ast/grammar/StmtMatch.type.ct	164	g_pat	3e6d11b8b
+selfhost/ct-ast/grammar/StmtMatch.type.ct	163	g_pat	3e6d11b8b
 selfhost/ct-ast/grammar/StmtSwitch.type.ct	155	g_stmt_switch	3e6d11b8b
 selfhost/ct-ast/grammar/StmtUninit.type.ct	122	g_stmt_uninit	3e6d11b8b
 selfhost/ct-ast/grammar/TypeChk.type.ct	72	g_chk	3e6d11b8b

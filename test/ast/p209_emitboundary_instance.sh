@@ -6,8 +6,9 @@
 # row `build/EmitBoundary.type.ct:40 g_entry`).  Stage II moves the holding
 # slot into a function-local `static struct EntryWriter` in a private helper
 # (`EmitBoundaryRun::entry_writer()`); the unit now has no file-scope data definition
-# at all.  `--class b` drops 130 -> 129, `--class a` stays 0, and the (b)
-# register loses the row with diff=0.
+# at all.  `--class b` drops 130 -> 129 at this slice (and later DG-09
+# stage II slices lower it further: the live pin below tracks the tree),
+# `--class a` stays 0, and the (b) register loses the row with diff=0.
 #
 # The shape is the "equivalent function-scope holder" allowed by the slice:
 # adding `EntryWriter::get()` would be method 70 on the pinned `EntryWriter`
@@ -22,7 +23,8 @@
 #   * the static shape (tools/emitboundary_state_check.py): no file-scope
 #     data, no g_entry name, one private holder, 27 forwarders bound through
 #     it;
-#   * the DG-09 gate: (a) 0, (b) 129 against the frozen 130 baseline, the
+#   * the DG-09 gate: (a) 0, (b) 128 against the frozen 130 baseline
+#     (129 at this slice; advanced by the StmtMatch slice), the
 #     register lost the EmitBoundary row and still diffs to 0;
 #   * the compiler's own audit facts: the unit has no globals and the holder
 #     is a private static method;
@@ -71,7 +73,7 @@ fi
 if python3 tools/check-dg09-scope.py --class b >"$work/dg09b.out" 2>&1; then
     first=$(head -1 "$work/dg09b.out")
     case $first in
-        *b_mutable_defs=129*baseline=130*ns_stateful_types=24*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
+        *b_mutable_defs=128*baseline=130*ns_stateful_types=24*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
         *) bad "dg09 (b) numbers" "$first" ;;
     esac
 else
@@ -93,7 +95,7 @@ fi
 if python3 tools/check-dg09-scope.py --register >"$work/dg09r.out" 2>&1; then
     first=$(head -1 "$work/dg09r.out")
     case $first in
-        *rows=129*scan=129*diff=0*) ok "dg09 (b) register: $first" ;;
+        *rows=128*scan=128*diff=0*) ok "dg09 (b) register: $first" ;;
         *) bad "dg09 (b) register numbers" "$first" ;;
     esac
 else

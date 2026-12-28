@@ -2438,6 +2438,20 @@ else
     bad "SH-209 DG-09 stage II EmitBoundary writer is function-scope" "$(sed -n '1,16p' "$work/p209emitboundary.out")"
 fi
 
+# SH-209 DG-09 stage II: the StmtMatch host left the file scope.  The
+# `grammar/StmtMatch.type.ct` (b) value `g_stmt_match` is now a function-local
+# `static struct StmtMatchHost` in the existing `StmtMatchNs::host()`
+# accessor (same signature, same cross-unit caller), so `--class b` drops
+# 129 -> 128 with the register diff at 0.  The slice's other (b) value in the
+# unit, `g_pat`, is left at file scope.  The probe pins the shape, the DG-09
+# a/b/register numbers, the audit facts and the match statement/expression
+# behaviour fixtures.
+if sh test/ast/p209_stmtmatch_state.sh "$work/ct-ast" >"$work/p209stmtmatch.out" 2>&1; then
+    ok "SH-209 DG-09 stage II StmtMatch host is function-scope (no g_stmt_match file-scope value)"
+else
+    bad "SH-209 DG-09 stage II StmtMatch host is function-scope" "$(sed -n '1,16p' "$work/p209stmtmatch.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

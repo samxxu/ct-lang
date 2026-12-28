@@ -128,7 +128,6 @@ namespace grammar;
 #define PAT_K_STRUCT 2
 #define PAT_K_INT   3
 #define PAT_K_PTR   4
-static struct StmtMatchHost g_stmt_match;
 
 struct PatBind {
     const char *name;
@@ -486,7 +485,10 @@ pub struct StmtMatchNs {
 impl StmtMatchNs {
     pub static struct StmtMatchHost *host()
     {
-        return &g_stmt_match;
+        /* D-117 stage II: the host instance lives in a function-local static
+           (the holder is process-lifetime and out of (a)/(b) scope). */
+        static struct StmtMatchHost match_host;
+        return &match_host;
     }
 
     /* The one cleanup site for parse_match's `covered` scratch: a successful
