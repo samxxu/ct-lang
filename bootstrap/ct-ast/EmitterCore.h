@@ -114,6 +114,7 @@ struct emit_EmitModes {
     int * emit_layout;
     int * runtime_checks;
     int * freestanding;
+    int * slice_used;
 };
 struct emit_EmitAlloc {
     char * alloc_map;

@@ -47,8 +47,8 @@ C 名映射：EmitMapScratch -> EmitMapScratch。
 类型：EmitModes
 文件：selfhost/ct-ast/emit/EmitterCore.type.ct
 分类：row
-责任：EmitModes 位于 selfhost/ct-ast/emit/EmitterCore.type.ct；字段：int io_mask, int no_write, int *build_mode 等 7 字段。
-不变量：7 个字段由 EmitName 方法写；外部只读。
+责任：EmitModes 位于 selfhost/ct-ast/emit/EmitterCore.type.ct；字段：int io_mask, int no_write, int *build_mode 等 8 字段（SH-209 DG-09 第五片起含 `int *slice_used`）。
+不变量：8 个字段由 EmitName 方法写；外部只读。
 状态归属：EmitName。
 生命周期：随 EmitName；会话型由发射入口创建/释放，行型随池。
 依赖及注入：由 EmitName 注入；不反向拥有 Emitter/WriterContext。
@@ -58,7 +58,7 @@ C 名映射：EmitMapScratch -> EmitMapScratch。
 为什么是它：EmitModes 的职责单一，放在 EmitName 下可共享发射上下文。
 为什么不是更简单写法：为每行建独立对象会复制 writer/错误状态。
 为什么不是别的模式：不做额外 singleton，生命周期随 EmitName。
-结构后果：字段保持：int io_mask; int no_write; int *build_mode; int *line_mode; int *emit_layout; int *runtime_checks; int *freestanding。
+结构后果：字段保持：int io_mask; int no_write; int *build_mode; int *line_mode; int *line_force; int *emit_layout; int *runtime_checks; int *freestanding; int *slice_used。（`slice_used` 是 SH-209 DG-09 第五片从 `emit/Emitter.h.ct` 的文件级 `static int *g_slice_used` 收进来的解析器切片标志；它与同批 `freestanding` 同属 `EmitBind::bind_flags` 写入的选项指针组，`WriterContext.slice_used` 仍是注入给子 writer 的缝。）
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
 C 名映射：EmitModes -> EmitModes。
 

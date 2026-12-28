@@ -2350,6 +2350,19 @@ else
     bad "SH-209 DG-09d LirPrinter range cursor" "$(sed -n '1,14p' "$work/p209lirprint.out")"
 fi
 
+# SH-209 DG-09 (5th slice): the slice-use flag is emitter state, not a file
+# global. `emit/Emitter.h.ct` kept `static int *g_slice_used`; the probe pins
+# the shape (no `g_*` file-scope data besides `g_emit`, `int *slice_used` on
+# struct EmitModes, bind / writer-context injection / `_ct_slice_*` decision
+# all reaching it) and the behaviour a slice programme needs (helpers printed
+# and run, none without a slice, emitted C byte-identical to the seed
+# compiler).
+if sh test/ast/p209_emitbind_instance.sh "$work/ct-ast" >"$work/p209emitbind.out" 2>&1; then
+    ok "SH-209 DG-09e slice-use flag on EmitModes (no g_slice_used global)"
+else
+    bad "SH-209 DG-09e slice-use flag on EmitModes" "$(sed -n '1,14p' "$work/p209emitbind.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

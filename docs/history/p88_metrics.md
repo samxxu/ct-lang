@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=47736 emitted_after=131218 io_cap=4096
+     emitted_before=47736 emitted_after=131217 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1776,6 +1776,19 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   3 处 `free(hp)`/`free(dir)`/`free(kf)` 收敛为 `source::TextNs::release(&hp, &hpcap)` /
   `release(&dir, &dircap)` / `release(&kf, &kfcap)`（复用既有 helper，无新方法/无新 `char *`），
   发射 C **130936 → 130939**（+3）。用户语料/seed 两轮不变，切片清单 76。
+
+- **SH-209 DG-09 第五片（`EmitBind`/`Emitter` 的 slice 标志 → `EmitModes` 字段）后的 live 校准**：
+  `emit/Emitter.h.ct` 的文件级 `static int *g_slice_used`（L1 口径五文件之一）迁为
+  `struct EmitModes` 的 `int *slice_used` 字段——`bind_flags` 收到的指针不再转手存文件级，
+  而是与同批次的 `freestanding`/`alloc_map` 一样落到 `g_emit.modes`/`g_emit.alloc`。三处访问改
+  `g_emit.modes.slice_used = slice_used;`（bind，仍是 `pub static`，`main.ct` 按静态路径调用）、
+  `ctx->slice_used = e->modes.slice_used;`（注入）、
+  `if (self->modes.slice_used && *self->modes.slice_used)`（`_ct_slice_*` 决策）。`WriterContext`
+  继续持有注入字段（子 writer 的缝，ShellWriter 不碰 host）。**无新增类型、无新文件级全局、
+  无 `get()` 访问器、`impl` 内无 `static`**（D-116 A′）。发射 C **131218 → 131217**（−1：删掉
+  `static int * emit_g_slice_used;` 一行，字段与三处访问都不增行；方法数不变，切片清单 76）。
+  slice 行为逐字节不变（`test/ast` 282 个夹具与 3 个 slice/range 夹具对新旧编译器逐字节一致；
+  有切片程序仍打印 `_ct_slice_*` 并跑到 pin 输出 2/3/4，无切片程序不打印辅助函数）。
 
 - **SH-209 DG-09 首个切片（`StrPool` 有状态伪命名空间 → 真实例）后的 live 校准**：
   `StrPoolNs` 五个静态方法改为 `impl StrPool` 的 `get`/`begin`/`put`/`end`/`at`，

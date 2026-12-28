@@ -197,7 +197,6 @@ int ct_emit_EmitRun_error_col(void);
 void ct_emit_EmitBind_bind_io_mask(int mask);
 void ct_emit_EmitCfg_set_no_write(int on);
 int ct_emit_EmitCfg_no_write(void);
-static int * emit_g_slice_used;
 static struct emit_Emitter emit_g_emit = { .__emit_emitops_vptr = &ct_emit_Emitter_emit_EmitOps_vtable,
         .__emit_emittertryops_vptr = &ct_emit_Emitter_emit_EmitterTryOps_vtable,
         .__emit_emitinvariant_vptr = &ct_emit_Emitter_emit_EmitInvariant_vtable };
@@ -259,7 +258,7 @@ static int ct_emit_Emitter_emit_EmitOps_emit_program(void *self, int prog) {
         if (ct_symbols_Symbols_fns(_self->env.sym)->atomic_used)         {
             fputs("/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n""#define _Atomic(T) T\n""static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {\n""    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_int(_Atomic(int) *p, int v) {\n""    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {\n""    return __atomic_compare_exchange_n((int *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) long _ct_atomic_load_long(_Atomic(long) *p) {\n""    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_long(_Atomic(long) *p, long v) {\n""    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {\n""    return __atomic_compare_exchange_n((long *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_load_bool(_Atomic(_Bool) *p) {\n""    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {\n""    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {\n""    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void *_ct_atomic_load_ptr(_Atomic(void *) *p) {\n""    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {\n""    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {\n""    return __atomic_compare_exchange_n((void **)p, e, v, 0,\n""                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n", _self->env.out);
         }
-        if ((emit_g_slice_used && (*emit_g_slice_used)))         {
+        if ((_self->modes.slice_used && (*_self->modes.slice_used)))         {
             sw.__emit_shellwriterops_vptr->emit_slice_helpers(&sw);
         }
         if (ct_emit_Emitter_emit_struct_fwd(_self) != 0)         {
@@ -554,7 +553,7 @@ void ct_emit_EmitCfg_shell_ctx_init(struct emit_WriterContext * ctx, struct emit
     ctx->path = e->env.path;
     ctx->unit = unit;
     ctx->header = header;
-    ctx->slice_used = emit_g_slice_used;
+    ctx->slice_used = e->modes.slice_used;
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1487 */
@@ -616,7 +615,7 @@ void ct_emit_EmitBind_bind_units(void * units) {
 void ct_emit_EmitBind_bind_flags(int * freestanding, char * alloc_map, int * slice_used) {
     emit_g_emit.modes.freestanding = freestanding;
     emit_g_emit.alloc.alloc_map = alloc_map;
-    emit_g_slice_used = slice_used;
+    emit_g_emit.modes.slice_used = slice_used;
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1584 */

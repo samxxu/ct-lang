@@ -218,11 +218,11 @@ pub struct EmitCfg {
 pub struct EmitBind {
 }
 
-/* PH-64 / P-7.2: the parser's slice-use flag. REF-3 O3 moves the declaration
+/* PH-64 / P-7.2: the parser's slice-use flag. REF-3 O3 moved the declaration
    out of the shell unit: the facade owns the binding and injects it into the
-   writer context; the shell no longer reads a cross-unit global. */
-static int *g_slice_used;
-
+   writer context, so the shell never reads a cross-unit global. SH-209 DG-09
+   moved the declaration itself onto the emitter: it is `EmitModes.slice_used`,
+   the option-pointer group `bind_flags` writes next to `freestanding`. */
 /* PH-80 SH-102 (D-013 §3): the automatic retain / release bookkeeping for the
    two owning built-in string handles. It is a nested value rather than a dozen
    more fields on `Emitter`, whose `pub struct` field budget is 64:
@@ -978,7 +978,7 @@ impl EmitCfg {
     ctx->path = e->env.path;
     ctx->unit = unit;
     ctx->header = header;
-    ctx->slice_used = g_slice_used;
+    ctx->slice_used = e->modes.slice_used;
 }
 }
 
@@ -1096,7 +1096,7 @@ impl EmitOps for Emitter {
         , self->env.out);
     }
 
-    if (g_slice_used && *g_slice_used) sw.emit_slice_helpers();
+    if (self->modes.slice_used && *self->modes.slice_used) sw.emit_slice_helpers();
 
         if (self->emit_struct_fwd() != 0) return -1;
         if (dw.emit_trait_decls() != 0) return -1;
@@ -1575,7 +1575,7 @@ impl EmitBind {
     {
     g_emit.modes.freestanding = freestanding;
     g_emit.alloc.alloc_map = alloc_map;
-    g_slice_used = slice_used;
+    g_emit.modes.slice_used = slice_used;
 }
 }
 

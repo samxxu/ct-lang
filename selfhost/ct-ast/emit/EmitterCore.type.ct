@@ -206,6 +206,10 @@ pub struct EmitModes {
     int *emit_layout;
     int *runtime_checks;
     int *freestanding;
+    int *slice_used;    /* PH-64 / P-7.2: the parser's slice-use flag (SH-209
+                           DG-09: was a file-scope `static int *g_slice_used`
+                           in Emitter.h.ct; same group as `freestanding`)
+                         */
 }
 
 /* R5-2/alloc: one field group of the emitter state. */
