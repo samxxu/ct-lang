@@ -116,11 +116,6 @@ namespace grammar;
 
 
 
-/* R3-3: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct StmtUninitHost g_stmt_uninit;
-
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
    own; the instance and the role's state stay on `StmtUninitHost`. */
@@ -130,7 +125,8 @@ pub struct StmtUninitNs {
 impl StmtUninitNs {
     pub static struct StmtUninitHost *host()
     {
-        return &g_stmt_uninit;
+        static struct StmtUninitHost stmt_uninit_session;
+        return &stmt_uninit_session;
     }
 }
 
