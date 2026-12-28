@@ -1,0 +1,715 @@
+{
+  "battle": "sh209-dg09-scope",
+  "seat": "evidence",
+  "verdict_stance": "none",
+  "note": "复现双方证据，不站边。测量期间 seats/claim.md 与 seats/opposition.md 为占位，两席随后分别提交了 claim.md（DEV）与 counter.md（REV）；本席已完成对两席 E1 命令的独立复跑与数字对账，结果见 J-1/J-2。",
+  "environment": {
+    "os": "Darwin 192.168.1.32 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:45:26 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8152 arm64",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1), Target: arm64-apple-darwin27.2.0",
+    "binary": "未构建；本席全部通过 python3 源码静态扫描与 git 读取实测，未运行 ctc 自举产物",
+    "python": "python3 (system) — 仅用标准库 re/pathlib/json/csv/collections",
+    "date": "2026-12-28T17:41:48+07:00",
+    "head": "3e6d11b8bd9333838c9bc3abee6d7ea21d1e06ee",
+    "head_subject": "sh209(dg09): LirPrint 的 range 游标 → LirPrinter 实例字段（第四片）"
+  },
+  "J-1": {
+    "criterion": "当前文件级可变状态的真实数量与构成（值形态 vs struct 单例 vs 裸指针）可复现",
+    "reproduced": true,
+    "command": "python3 /tmp/j1_scan_repro.py        # 本席扫描器 A（形态正则）\npython3 battle/sh209-dg09-scope/tools/scope_census.py --csv   # 对手席 REV 扫描器（只读复跑）\npython3 /tmp/j1_v2.py               # 本席扫描器 B（清空字符串/字符字面量后再算花括号深度）\n三者取并集后按类型归一分类",
+    "exit": 0,
+    "output": "A: files with decls: 53  decls: 142\nREV: total file-scope non-const g_* definitions: 131 (a-ptr 14 / a-scalar 7 / b-struct 110), files with >=1: 50\nB: total: 128  {'singleton_struct': 119, 'scalar': 9}\nUNION: 150 defs -> (a) 13 defs/5 files | (b) 129 defs/54 files | const 8 defs/6 files | non-const files: 55",
+    "classification_at_head": {
+      "method": "三个独立扫描器取并集；不一致处逐条回源核对。本席分类与两席均不同，理由见 divergence_root_cause。",
+      "authoritative": {
+        "total_file_scope_data_defs": 150,
+        "value_form_a": {
+          "defs": 13,
+          "files": 5,
+          "def_files": [
+            "diag/Diag.h.ct",
+            "emit/Emitter.h.ct",
+            "grammar/Mem2Writes.type.ct",
+            "grammar/ParseUnit.h.ct",
+            "source/Intern.h.ct"
+          ],
+          "definitions": [
+            "diag/Diag.h.ct L34  static int g_deny_deprecated;",
+            "emit/Emitter.h.ct L224  static int *g_slice_used;",
+            "grammar/Mem2Writes.type.ct L71  static Vec<struct ct_mem2_arg> mem2_args;",
+            "grammar/Mem2Writes.type.ct L72  static Vec<struct ct_mem2_call> mem2_calls;",
+            "grammar/ParseUnit.h.ct L83  static int g_pe_inited;",
+            "grammar/ParseUnit.h.ct L94  static int g_ct_ncname;",
+            "grammar/ParseUnit.h.ct L95  static char *g_ct_cname_buf;",
+            "grammar/ParseUnit.h.ct L96  static int g_ct_cname_len;",
+            "source/Intern.h.ct L63  static int g_ct_dir_ncname;",
+            "source/Intern.h.ct L100  static char **g_iset;",
+            "source/Intern.h.ct L101  static int *g_ilen;",
+            "source/Intern.h.ct L102  static int g_icap;",
+            "source/Intern.h.ct L103  static int g_icount;"
+          ]
+        },
+        "singleton_b": {
+          "defs": 129,
+          "files": 54,
+          "split": {
+            "struct_value_singleton": 119,
+            "struct_pointer_singleton": 10
+          },
+          "examples": [
+            "ast/Arena.type.ct L177 static struct Arena g_arena;",
+            "diag/Diag.h.ct L1004 static struct Diag g_diag;",
+            "grammar/ParseUnit.h.ct L77 static struct Arena *g_pe_arena;",
+            "grammar/ParseUnit.h.ct L93 static struct UnitCNameRow g_ct_cnames[CT_CNAME_MAX];"
+          ]
+        },
+        "const_tables": {
+          "defs": 8,
+          "files": 6,
+          "all_const_only_files": [
+            "diag/DiagRegistry.type.ct",
+            "grammar/StdTable.type.ct",
+            "lir/LowerTypes.type.ct"
+          ],
+          "note": "卡面 L85 称『3 个仅含 const 的文件』——本席实测仅含 const 表的文件确为 3 个；const 定义分布在 6 个文件是因为另 3 个文件同时含可变定义。"
+        },
+        "non_const_files_total": 55,
+        "non_const_files_g_star_only": 54
+      },
+      "divergence_root_cause": {
+        "why_three_scanners_disagree": "两个独立的正则/深度缺陷，不是口径之争，是计数缺陷：",
+        "defect_1_array_subscript": {
+          "who": "REV scope_census.py 的 DECL 正则 `(?:=\\s*([^;]*))?;` 未接受 `[...]` 数组下标，故 `static struct X g_y[N]` 整条漏收",
+          "proof": "python3 -c 直接喂正则：'static struct UnitCNameRow g_ct_cnames[CT_CNAME_MAX];' -> False；'static struct Diag g_diag;' -> True",
+          "missed": [
+            "grammar/ParseUnit.h.ct L93 g_ct_cnames",
+            "source/Intern.h.ct L62 g_ct_dir_cnames"
+          ]
+        },
+        "defect_2_brace_depth_from_literals": {
+          "who": "REV 与本席扫描器 A 都按行数花括号，但字面量里的花括号没先清空",
+          "proof": "selfhost/ct-ast/diag/Diag.h.ct L593 fputs(\"{\\\"warnings\\\":[\", jf) 与 fputc('{', jf) 使深度在 impl 内累计漂移；实测该文件 L1004 处 REV 算法认为 depth=3，于是真正的文件作用域 `static struct Diag g_diag;` 被丢弃",
+          "missed": [
+            "diag/Diag.h.ct L1004 g_diag",
+            "emit/Init.type.ct L429 g_init",
+            "grammar/MapBuild.h.ct L1167 g_mapbuild",
+            "grammar/Parser.h.ct L7036 g_parse_decl",
+            "grammar/Stmt.h.ct L4355 g_stmt",
+            "lir/LowerExpr.type.ct L643 g_lw_step",
+            "lir/LowerTypes.type.ct g_lw_types_step"
+          ]
+        },
+        "defect_3_this_seat_first_pass": {
+          "who": "本席扫描器 A 的初版 SINGLE 正则贪婪匹配把类型名末字母当变量名（已修复）",
+          "note": "已修复；修复后与 REV 的剩余差异恰好就是上面两处缺陷。"
+        }
+      },
+      "number_reconciliation": {
+        "question": "卡面『5 个文件』与第五片『55 个文件』两个数字各自的口径差异来自哪里",
+        "headline": "『5』与『55』是三个不同口径、三个不同时点，且 55 这个数在 HEAD 上还有一层巧合——不能当作同一指标的两个读数。",
+        "card_5": {
+          "source": "issues/selfhost/sh209-arch-hygiene-backlog.md L74-L81（L1 收口口径，2026-12-28）",
+          "unit": "文件数",
+          "predicate": "文件作用域 + 去注释 + 非 const + 名字以 g_ 开头（其表述为『非 const 的 g_* 定义』）；struct 单例不计",
+          "value": 5,
+          "files": [
+            "diag/Diag.h.ct",
+            "emit/Emitter.h.ct",
+            "emit/LirPrint.type.ct",
+            "grammar/ParseUnit.h.ct",
+            "source/Intern.h.ct"
+          ],
+          "reproduced_at_L1_commit_e27ce9c37": {
+            "command": "git archive e27ce9c37 selfhost/ct-ast | tar -x -C /tmp/l1tree && python3 /tmp/j1_l1.py",
+            "exit": 0,
+            "output": "L1 bare-scalar files: 5",
+            "result": "逐文件完全复现"
+          },
+          "reproduced_at_HEAD": {
+            "value": 3,
+            "note": "L1 的 5 个文件中 emit/LirPrint.type.ct 已于第四片清掉（g_lir_range_k → struct LirPrinter 的 int k），其余 3 个仍在。若仍按『裸标量/裸指针且名为 g_*』严格复跑得 3；若把 `static struct X *g_*` 也当 (a) 则为 8（与两席一致）。"
+          }
+        },
+        "slice5_55": {
+          "source": "docs/reviews/2026-12-14-selfhost-dogfooding-review.md L155 / L17 / L489",
+          "unit": "零字段 namespace 结构体『类型』个数（struct，不是文件）",
+          "predicate": "zero-field struct 且其方法直接读/写文件级 g_*",
+          "value": 55,
+          "time": "2026-12-14 @ 68c345c71",
+          "reproduced_at_HEAD": {
+            "note": "评审时点无法回测；HEAD 上同口径（零字段 *Ns 且 impl 触 g_*）实测 29 个类型 / 21 个文件 —— 前五片迁移必然使其下降，故 55 与 HEAD 不可比。"
+          }
+        },
+        "where_the_confusion_comes_from": [
+          "question.md L15-L16 写『约 55 个文件带文件级数据定义』——把评审的『55 个零字段 Ns 类型』说成了『文件』。原文单位是 struct，两席与卡面都沿用了这个错位表述。",
+          "卡面 5 = 文件数（只算裸标量/指针）；55 = 类型数（含单例 Ns）。单位不同，不能相减，也不能互相证伪。",
+          "时点不同：55 采于 12-14 @68c345c71；5 采于 12-28 L1；HEAD 又推进了第四片。三者是滚动数。",
+          "『55』在 HEAD 上确实还有一个『文件』口径的读数恰好也是 55：含任一非 const 文件作用域定义的文件 = 55 个（54 个 g_* 文件 + grammar/Mem2Writes.type.ct 的 mem2_args/mem2_calls）。但这与本意只是数值巧合，两者所指完全不同——前者是类型计数（12-14），后者是文件计数（HEAD，含全部单例）。"
+        ],
+        "conclusion": "5 与 55 都对，但答的不是同一个问题：5 =『还剩几个文件有裸标量/指针』，55 =『当年有几个零字段 Ns 在藏状态』。若要把二者放进同一张卡，必须先统一『计数单位（文件 or 定义 or 类型）』与『分类判定（struct X * 算 a 还是 b）』——本席实测这两条不稳，仅『struct X * 归属』一项就让 (a) 文件数在 4 与 8 之间摆动。"
+      },
+      "caveats": [
+        "三扫描器并集仍可能有漏：`static` 前缀缺失的隐式外部链接定义、宏拼接的声明、多声明一行（`a, b;`）未拆分统计。",
+        "未构建 ctc，未用编译器 front-end 交叉验证；全部为源码文本口径。",
+        "REV 脚本由本席独立复跑，输出与其 counter.md 记载一致（131/14/7/110/50/8/42/5），说明其脚本可复现，但其与 HEAD 的真值相比少 19 条定义（150-131）。"
+      ]
+    },
+    "anchors": [
+      {
+        "file": "selfhost/ct-ast/diag/Diag.h.ct",
+        "line": 34,
+        "text": "static int g_deny_deprecated;"
+      },
+      {
+        "file": "selfhost/ct-ast/emit/Emitter.h.ct",
+        "line": 224,
+        "text": "static int *g_slice_used;"
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+        "line": 77,
+        "text": "static struct Arena *g_pe_arena;"
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+        "line": 93,
+        "text": "static struct UnitCNameRow g_ct_cnames[CT_CNAME_MAX];"
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+        "line": 95,
+        "text": "static char *g_ct_cname_buf;"
+      },
+      {
+        "file": "selfhost/ct-ast/source/Intern.h.ct",
+        "line": 63,
+        "text": "static int g_ct_dir_ncname;"
+      },
+      {
+        "file": "selfhost/ct-ast/source/Intern.h.ct",
+        "line": 100,
+        "text": "static char **g_iset;"
+      },
+      {
+        "file": "selfhost/ct-ast/ast/Arena.type.ct",
+        "line": 177,
+        "text": "static struct Arena g_arena;"
+      },
+      {
+        "file": "selfhost/ct-ast/build/Cache.type.ct",
+        "line": 273,
+        "text": "static struct Cache g_cache;"
+      },
+      {
+        "file": "selfhost/ct-ast/diag/Diag.h.ct",
+        "line": 1004,
+        "text": "static struct Diag g_diag;"
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/Stmt.h.ct",
+        "line": 4355,
+        "text": "static struct Stmt g_stmt;"
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+        "line": 79,
+        "text": "static struct TokenStream g_pe_stream;"
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+        "line": 71,
+        "text": "static Vec<struct ct_mem2_arg> mem2_args;  —— 非 g_* 命名，L1 的 g_* 口径与 REV 的 g_* 正则都漏收"
+      },
+      {
+        "file": "selfhost/ct-ast/diag/Diag.h.ct",
+        "line": 1004,
+        "text": "static struct Diag g_diag;  —— 位于 L593 字面量花括号导致的深度漂移之后，两个扫描器均漏"
+      },
+      {
+        "file": "selfhost/ct-ast/diag/Diag.h.ct",
+        "line": 593,
+        "text": "fputs(\"{\\\"warnings\\\":[\", jf);  —— 花括号深度漂移源头"
+      },
+      {
+        "file": "battle/sh209-dg09-scope/tools/scope_census.py",
+        "line": 62,
+        "text": "DECL = re.compile(...)  —— 未接受 [...] 数组下标"
+      },
+      {
+        "file": "selfhost/ct-ast/emit/LirPrint.type.ct",
+        "line": 531,
+        "text": "int k;  —— 第四片已把 g_lir_range_k 迁走"
+      }
+    ],
+    "number_reconciliation": {
+      "question": "卡面『5 个文件』与第五片『55 个文件』两个数字各自的口径差异来自哪里",
+      "finding": "两者不是同一口径，且不是同一时点；差异完全来自口径（统计对象）不同，而非统计错误。55 是『零字段 *Ns 类型个数』（评审 D-1 的单位是 struct，不是文件）；5 是『文件数』（L1 脚本口径）。",
+      "card_5_files": {
+        "source": "issues/selfhost/sh209-arch-hygiene-backlog.md L74-L81『DG-09 余量收口口径（2026-12-28，L1）』",
+        "stated_scope": "脚本口径：.ct 源内去注释后文件作用域、非 const 的 g_* 定义",
+        "stated_count": 5,
+        "stated_files": [
+          "diag/Diag.h.ct",
+          "emit/Emitter.h.ct",
+          "emit/LirPrint.type.ct",
+          "grammar/ParseUnit.h.ct",
+          "source/Intern.h.ct"
+        ],
+        "measured_at_L1_commit_e27ce9c37": {
+          "command": "git archive e27ce9c37 selfhost/ct-ast | tar -x -C /tmp/l1tree; python3 /tmp/j1_l1.py",
+          "exit": 0,
+          "output": "files with decls: 54  decls: 143 / L1 bare-scalar files: 5",
+          "files": [
+            "diag/Diag.h.ct",
+            "emit/Emitter.h.ct",
+            "emit/LirPrint.type.ct",
+            "grammar/ParseUnit.h.ct",
+            "source/Intern.h.ct"
+          ],
+          "result": "完全复现卡面 5 个文件，逐一相符"
+        },
+        "measured_at_HEAD_3e6d11b8b": {
+          "count": 4,
+          "reason": "第四片已把 emit/LirPrint.type.ct 的 g_lir_range_k 迁为 struct LirPrinter 的 int k 字段；卡面 L1 数字未随第四片更新",
+          "anchors": [
+            {
+              "file": "selfhost/ct-ast/emit/LirPrint.type.ct",
+              "line": 531,
+              "text": "int k;  /* 其当前槽位下标 */"
+            },
+            {
+              "file": "selfhost/ct-ast/emit/LirPrint.type.ct",
+              "line": 283,
+              "text": "仅余注释中提及 g_lir_range_k（已非定义）"
+            }
+          ]
+        },
+        "counted_objects": "文件数（单位=文件）",
+        "counted_predicate": "非 const 的『裸标量/裸指针』（L1 实为 g_* 前缀），singleton 不计",
+        "const_tables_excluded": true
+      },
+      "slice5_55_files": {
+        "source": "docs/reviews/2026-12-14-selfhost-dogfooding-review.md L155『55 STATEFUL zero-field namespaces (DG-09)』；L17 与 L489 同数",
+        "review_wording": "『55 zero-field structs (84 *Ns*) … 55 STATEFUL zero-field namespaces: declare zero fields yet directly read/write file-scope g_* globals — hidden singletons masquerading as stateless namespaces (invisible to check-naming.py ns_behavior=0)』",
+        "counted_objects": "零字段 namespace 结构体『类型』个数（单位=struct/类型，不是文件）",
+        "measured_at_HEAD": {
+          "command": "去注释后统计 pub struct|type <Name>Ns { } 空体，且其 impl 块内出现 g_* 引用",
+          "zero_field_Ns_total": 75,
+          "stateful_Ns_impl_touches_g": 29,
+          "stateful_Ns_distinct_files": 21,
+          "result": "不能复现 55；HEAD 上同口径为 29（评审时点 68c345c71，前五片已迁移 StrPool/Scratch/AbiPlan 等，数值必然下降）",
+          "stateful_list_sample": [
+            "PkgCommandNs",
+            "PkgLockNs",
+            "TypeInitRewriteNs",
+            "PkgMetaIndexNs",
+            "StmtMatchNs",
+            "ExprSubscriptNs",
+            "PkgMetaNs",
+            "PkgStoreNs",
+            "InternNs",
+            "PkgShaNs",
+            "DiagCodeNs",
+            "TypeChkNs",
+            "StmtDeferNs",
+            "EmitWritersNs"
+          ]
+        }
+      },
+      "divergence_summary": {
+        "单位不同": "55 = 类型(struct)个数；5 = 文件个数。二者不可直接相减或互相证伪。",
+        "谓词不同": "55 判据是『零字段类型且其 impl 读写 g_*』（含 singleton 单例存储）；5 判据是『文件里有非 const 的裸标量/裸指针定义』，singleton 全部剔除。",
+        "时点不同": "55 取 2026-12-14 评审 @68c345c71；5 取 2026-12-28 L1；HEAD 已再推进第四片（→4）。三者是滚动数，不可交叉引用。",
+        "结论": "『55 个文件』这一措辞在 question.md L15-L16 中本身与评审原文不符——评审原文的 55 单位是 struct（zero-field namespaces），不是文件。若按文件口径复测，HEAD 上含文件级可变定义的文件为 50 个（含单例），仅裸标量/指针为 4 个（L1 时 5 个）。"
+      }
+    },
+    "caveats": [
+      "静态扫描按顶格列 + 块深度 0 判文件作用域；已排除 import/typedef/pub struct|enum|union|trait|impl|fn|namespace 头与含 '(' 的函数原型。",
+      "const 表按『static const』前缀识别，仅 3 个文件的定义全是 const 表，与卡面 L85-L86『3 个仅含 const 的文件』一致。",
+      "未构建 ctc，未用编译器 front-end 交叉验证；计数为源码文本口径。"
+    ]
+  },
+  "J-2": {
+    "criterion": "『单例存储』是否已满足 DG-09 的原始指控（零字段 Ns 藏状态）；check-naming.py 的 ns_behavior 与评审原文如何界定",
+    "reproduced": true,
+    "command": "python3 tools/check-naming.py --root . --spec docs/design/oo-type-spec.tsv --report",
+    "exit": 0,
+    "output": "naming: ct_lower=0 ct_upper=0 non_ct_snake=0 ct_unique=0 target_non_pascal=0 target_ct=0 ns_behavior=0 directive_bad=0 directive_duplicate=0 directive_orphan=0 directive_mismatch=0 c_name_directives=0",
+    "findings": {
+      "ns_behavior_rule_text": "N6 ns_behavior = 『a *Ns target whose action is not a pure namespace == 0』；实现见 tools/check-naming.py L206-L209：只看 TSV 行的 target 是否 endswith('Ns') 且 action 不在 PURE_ACTIONS=('pure-namespace','keep-static-shared')",
+      "structural_blind_spot": {
+        "claim": "ns_behavior 是『纯 TSV 声明检查』，完全不读源码，因此结构上无法发现『零字段却读写 g_*』",
+        "evidence": "实测该门禁对所有 *Ns 目标读数恒为 0：spec 中 53 条 *Ns 行，action 全为 pure-namespace(52)/keep-static-shared(1)",
+        "measured": {
+          "Ns_target_rows_in_spec": 53,
+          "actions_counter": {
+            "pure-namespace": 52,
+            "keep-static-shared": 1
+          },
+          "ns_behavior_reported": 0
+        }
+      },
+      "spec_has_globals_column_but_gate_ignores_it": {
+        "claim": "oo-type-spec.tsv 已有 globals 列显式记录文件级状态，但 ns_behavior 不消费该列",
+        "measured": {
+          "rows_with_non_empty_globals": 156,
+          "examples": [
+            "Emitter → static struct EmitSlices g_slices; ...",
+            "Diag → static struct Diag g_diag;",
+            "Arena → static struct Arena g_arena;"
+          ]
+        }
+      },
+      "review_original_wording": {
+        "file": "docs/reviews/2026-12-14-selfhost-dogfooding-review.md",
+        "line": 155,
+        "quote": "55 STATEFUL zero-field namespaces (DG-09) — declare zero fields yet directly read/write file-scope g_* globals! These are hidden singletons masquerading as stateless namespaces (invisible to check-naming.py ns_behavior=0), and should become real objects holding instance state",
+        "line_489_quote": "55/186 zero-field structs mutate file-scope g_* globals (hidden singletons, missed by check-naming.py ns_behavior=0)"
+      },
+      "does_singleton_satisfy_the_original_charge": {
+        "finding": "两层要分开看，本席只给事实不作裁断",
+        "layer_1_charge_was_about_ns": "评审原文的指控对象是『零字段 namespace 结构体』直接读写 g_*。当状态已由真实 struct（如 struct Diag）拥有、文件级只剩该类型的一个实例 static struct Diag g_diag 时，『零字段 Ns 藏状态』这一形态在字面上已不再成立——Ns 若仍存在，只是访问器。",
+        "layer_2_state_still_file_scope": "但文件作用域仍存在一个可变实体 g_diag/g_emit/g_parse，全局只有一份、无注入路径；这属于 DG-09 之外的另一问题（单例/隐藏全局），用 check-naming.py 依旧测不出（ns_behavior 与源码无关）。",
+        "evidence_that_singletons_are_not_mere_aliases": [
+          "selfhost/ct-ast/grammar/StmtDefer.type.ct L111 static struct StmtDefer g_stmt_defer; 而 L116 pub struct StmtDeferNs / L120 pub static struct StmtDefer *host() —— impl 目标与值形态不一致，卡面 L87 已单列待查",
+          "selfhost/ct-ast/emit/Emitter.h.ct L224 static int *g_slice_used; 但 L1578 g_slice_used = slice_used; 为每次调用赋值 —— 它不是单一所有者实例，而是可被反复改指的指针"
+        ]
+      },
+      "five_slice_actual_shapes": {
+        "note": "前五片实际形态（据卡面 L63-L72）",
+        "slices": [
+          {
+            "slice": 1,
+            "unit": "ast/StrPool.type.ct",
+            "shape": "Ns → 真实例 + get() 句柄；文件级保留 static struct StrPool *g_strpool 句柄",
+            "residue": "仍有一个文件级可变指针"
+          },
+          {
+            "slice": 2,
+            "unit": "source/Sh.h.ct (Scratch)",
+            "shape": "Ns 11 静态方法 → 单块 impl 实例方法 + Scratch::get()；g_scratch 迁入字段",
+            "residue": "get() 内 function-local static 句柄"
+          },
+          {
+            "slice": 3,
+            "unit": "program/AbiPlan.type.ct",
+            "shape": "g_abi_rows/g_abi_n → AbiPlan 字段；get() 返回句柄",
+            "residue": "get() 内句柄"
+          },
+          {
+            "slice": 4,
+            "unit": "emit/LirPrint.type.ct",
+            "shape": "g_lir_range_k → struct LirPrinter 的 int k，调用方栈上值，无 get()",
+            "residue": "无（最彻底）"
+          },
+          {
+            "slice": 5,
+            "unit": "卡面 L1 收口口径",
+            "shape": "非迁移，是重分类：5 个裸标量/指针文件为真余量",
+            "residue": "—"
+          }
+        ],
+        "sharp_observation": "前五片采用的『真实例 + get() 句柄』形态，其终态本身就是 (b) 单例存储（进程期唯一实例 + 文件级/函数内静态句柄）。即 (a) 的方案在实施后收敛到 (b) 的形状，二者不是互斥类别，而是同一迁移的前后两阶段。"
+      },
+      "cross_seat_check": {
+        "claim_E1_4_ns_behavior": "两席均实测 ns_behavior=0 且都指认该门禁输入只有 oo-type-spec.tsv 的 action 列 —— 与本席 J-2 实测一致（52 pure-namespace + 1 keep-static-shared / 53 条 *Ns 行）",
+        "REV_F3_prediction": "REV 预测『ns_behavior 在 HEAD 恒 0，不因 DG-09 切片进度下降』；本席实测支持该预测的结构性原因（规则不读源码）",
+        "claim_divergence": "claim 第 2 点认为 (b) 的持有者是具名 struct、与 DG-09 指控不同源；本席 J-2 只记录两层事实（零字段 Ns 形态是否仍成立 / 文件级可变实体是否仍在），不作裁断"
+      }
+    },
+    "anchors": [
+      {
+        "file": "tools/check-naming.py",
+        "line": 11,
+        "text": "N6  ns_behavior  a `*Ns` target whose action is not a pure namespace == 0"
+      },
+      {
+        "file": "tools/check-naming.py",
+        "line": 206,
+        "text": "if target.endswith(\"Ns\") and (row.get(\"action\") or \"\") not in PURE_ACTIONS:"
+      },
+      {
+        "file": "tools/check-naming.py",
+        "line": 70,
+        "text": "PURE_ACTIONS = (\"pure-namespace\", \"keep-static-shared\")"
+      },
+      {
+        "file": "tools/check-naming.py",
+        "line": 134,
+        "text": "def source_files(root):  —— 仅用于 directive_rules/source_counts，spec_rules 不读源码"
+      },
+      {
+        "file": "docs/reviews/2026-12-14-selfhost-dogfooding-review.md",
+        "line": 155
+      },
+      {
+        "file": "docs/reviews/2026-12-14-selfhost-dogfooding-review.md",
+        "line": 489
+      },
+      {
+        "file": "docs/design/oo-type-spec.tsv",
+        "line": 1,
+        "text": "表头含 globals 列；53 条 *Ns 行 action 全为 pure-namespace/keep-static-shared"
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/StmtDefer.type.ct",
+        "line": 111,
+        "text": "static struct StmtDefer g_stmt_defer;"
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/StmtDefer.type.ct",
+        "line": 120,
+        "text": "pub static struct StmtDefer *host()"
+      },
+      {
+        "file": "selfhost/ct-ast/emit/Emitter.h.ct",
+        "line": 1578,
+        "text": "g_slice_used = slice_used;"
+      },
+      {
+        "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+        "line": 82,
+        "text": "零字段 *Ns 现为 88 个，但绝大多数不是『藏状态』"
+      },
+      {
+        "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+        "line": 87,
+        "text": "StmtDeferNs 的 impl 目标与 static struct StmtDefer 值形态不一致，单列一条待查"
+      }
+    ],
+    "caveats": [
+      "评审时点为 68c345c71（2026-12-14），本席无法在该时点复测 55；HEAD 复测为 29，差异可由前五片迁移解释，但未逐一对账评审时点的 186/84/55 三个数。",
+      "『是否满足原始指控』是判据性判断，本席只列形态事实（零字段 Ns 是否仍在、状态是否已由类型拥有、文件级是否仍有可变实体），不作结论。"
+    ]
+  },
+  "J-3": {
+    "criterion": "方案 A/B/C 的可行性与影响面（seed 重签、get() 形态、ABI、--emit-c 产物集、成本）",
+    "reproduced": "partial",
+    "reproduced_note": "规模基线可实测并已给出；两席对 A/B/C 的成本估算属主张性推理，本席只复现可核对的量。『迁移 g_emit/g_parse 的工作量与风险』需构建 ctc + 跑 check-seed，未做，记为未验证。",
+    "command": "python3 /tmp/j1_scan_repro.py ; git grep -c 统计 singleton 分布 ; 读卡面 L63-L72 各片记录",
+    "exit": 0,
+    "output": "files with decls: 53  decls: 142 (singleton_struct=113, singleton_ptr=10)",
+    "measured_scale": {
+      "singleton_decls_if_B": 129,
+      "singleton_files": 54,
+      "value_form_decls_if_A": 13,
+      "value_form_files_if_A": 5,
+      "ratio": "A/B 口径规模差约 10 倍（定义数 13 vs 129）",
+      "note": "若采纳两席口径（struct X * 归 a），则 (a)=21 条 / 8 文件，(b)=110 / 46 文件"
+    },
+    "five_slice_cost_baseline_from_card": {
+      "note": "取自卡面 L63-L72，非本席实测，仅作成本参照",
+      "slice1_StrPool": "16 单元 74 调用点；seed 两段自举重签；p88 130939→131039",
+      "slice2_Scratch": "17 单元 75 调用点；seed 重签 144,394 行；p88 131039→131181",
+      "slice3_AbiPlan": "3 单元 36 调用点；seed 重签 144,432 行；p88 131181→131219",
+      "slice4_LirPrint": "1 处结构 + 2 处读写（最小改法）；seed 行数不变；p88 131219→131218（−1）",
+      "observation": "各片均需 seed 两段自举重签 + 新增 tools/*_instance_check.py + test/ast/p209_*.sh 探针接 check-ast"
+    },
+    "measurable_risk_signals": [
+      {
+        "signal": "get() 形态使 (a) 收敛到 (b)",
+        "evidence": "StrPool/Scratch/AbiPlan 三片终态均为『进程期唯一实例 + get() 句柄』，与 (b) 单例存储同形",
+        "anchors": [
+          {
+            "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+            "line": 63
+          },
+          {
+            "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+            "line": 68
+          },
+          {
+            "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+            "line": 69
+          }
+        ]
+      },
+      {
+        "signal": "ctc 缺陷阻塞 static 方法形态",
+        "evidence": "impl 内 static 方法经实例句柄调用时原型/定义丢接收者，已立项 ct-ast-static-instance-receiver，owner=DEV，尚未修",
+        "anchors": [
+          {
+            "file": "issues/selfhost/ct-ast-static-instance-receiver.md",
+            "line": 1
+          },
+          {
+            "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+            "line": 66
+          }
+        ]
+      },
+      {
+        "signal": ".type.ct 无前向声明（B8）限制大单例迁移",
+        "evidence": "第四片两次尝试把循环挪进实例方法均因需前向声明而回退",
+        "anchors": [
+          {
+            "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+            "line": 72
+          }
+        ]
+      },
+      {
+        "signal": "singleton 存在非实例形态（可改指指针 / 值形态错配）",
+        "evidence": "g_slice_used 为 int* 且每次调用赋值；StmtDeferNs impl 目标与 static struct StmtDefer 值形态不一致",
+        "anchors": [
+          {
+            "file": "selfhost/ct-ast/emit/Emitter.h.ct",
+            "line": 224
+          },
+          {
+            "file": "selfhost/ct-ast/grammar/StmtDefer.type.ct",
+            "line": 111
+          }
+        ]
+      }
+    ],
+    "skip": false,
+    "skip_reason": "A/B/C 的工作量、种子 ABI 影响面与 --emit-c 产物集变化需构建 ctc 与跑完整 check-seed，超出本席 30 次调用/20 分钟预算且未构建；且对手席证据为空，无可复现对象。",
+    "anchors": [
+      {
+        "file": "selfhost/ct-ast/emit/Emitter.h.ct",
+        "line": 224
+      },
+      {
+        "file": "selfhost/ct-ast/emit/Emitter.h.ct",
+        "line": 1578
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/StmtDefer.type.ct",
+        "line": 111
+      },
+      {
+        "file": "selfhost/ct-ast/emit/Emitter.h.ct",
+        "line": 1578,
+        "text": "g_slice_used = slice_used;  —— 每次调用改指，非持有者实例"
+      },
+      {
+        "file": "selfhost/ct-ast/grammar/StmtDefer.type.ct",
+        "line": 120,
+        "text": "pub static struct StmtDefer *host()  —— impl 目标 StmtDeferNs 与 static struct StmtDefer 值形态错配"
+      },
+      {
+        "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+        "line": 72,
+        "text": ".type.ct 不做前向声明（B8），第四片两次尝试退回"
+      }
+    ]
+  },
+  "J-4": {
+    "criterion": "需要什么验收/退出条件与登记方式（卡面口径、是否需新 accepted D、owner/窗口）",
+    "reproduced": "partial",
+    "reproduced_note": "先例文件可读；『是否需要新 accepted D』『owner/窗口』属治理裁断，本席只列事实。两席在 counter.md 提出的退出条件（F3：不得采用 ns_behavior=0）与本席 J-2 实测一致——该计数在 HEAD 恒 0，作为退出条件是空转。",
+    "command": "读 docs/decisions/D-116.md ; 读斗卡 L74-L89 ; python3 tools/check-naming.py --report",
+    "exit": 0,
+    "output": "ns_behavior=0（D 文件存在，L1 口径已入卡）",
+    "measured_precedents": {
+      "D-116": {
+        "role": "路线型判决先例（battle sh209-dg09-receiver）：判 A 立项 + A′ 形态，记录 impl 单块 + 实例方法 + get() 只返回句柄",
+        "acceptance_proposed": "两段自举后的编译器 + 最小夹具"
+      },
+      "D-112": {
+        "role": "路线型判决先例",
+        "note": "question.md L34 引用为路线型判决先例"
+      },
+      "L1_收口口径": {
+        "location": "issues/selfhost/sh209-arch-hygiene-backlog.md L74-L89",
+        "content": "5 文件真余量 + 零字段 Ns 88 个不按数量清零，只按『是否持有文件级可变状态』判定"
+      }
+    },
+    "executable_baseline_material_found": {
+      "note": "卡面 L74-L89 已给出可执行判据的原料，但缺机检落地",
+      "present": [
+        "量化对象定义：文件作用域、去注释、非 const 的 g_* 定义",
+        "当前值：5 个文件（L1）/ 4 个文件（HEAD 实测，第四片后）",
+        "明确排除项：static const 查表不算可变状态（3 个仅含 const 的文件）",
+        "已识别的例外：StmtDeferNs 值形态错配，单列待查"
+      ],
+      "missing_for_exit_criterion": [
+        "无对应 gate 脚本：ns_behavior 与源码无关，无法守住『文件级可变状态只降不升』",
+        "无 baseline 文件：tools/gates/naming-baseline.tsv 只有 ct_lower/ct_upper/non_ct_snake/ct_unique 四个 ratchet 键，不含文件级可变状态计数",
+        "无 owner/窗口写入：口径仅为卡面一节文字，未附 owner 与排期"
+      ]
+    },
+    "skip": false,
+    "caveats": [
+      "『是否需新 accepted D』与 owner/窗口指派属治理裁断，不在证据席职权内，本席只列先例事实。",
+      "未构建 ctc，未跑 check-seed / check-all，故未验证这些退出条件在全链路下的可观测性。"
+    ],
+    "anchors": [
+      {
+        "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+        "line": 78,
+        "text": "仍持有文件级可变 g_* 的文件仅 5 个（脚本口径…）"
+      },
+      {
+        "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+        "line": 84,
+        "text": "不按数量清零，只按『是否持有文件级可变状态』判定"
+      },
+      {
+        "file": "issues/selfhost/sh209-arch-hygiene-backlog.md",
+        "line": 85,
+        "text": "DiagCodeNs 的 g_diag_codes[]… 是 static const 查表… 不做"
+      },
+      {
+        "file": "tools/gates/naming-baseline.tsv",
+        "line": 3,
+        "text": "ct_lower 0 / ct_upper 0 / non_ct_snake 0 / ct_unique 0 （无文件级可变状态键）"
+      },
+      {
+        "file": "tools/check-naming.py",
+        "line": 48,
+        "text": "ABSOLUTE = (\"target_non_pascal\", \"target_ct\", \"ns_behavior\", ...)"
+      },
+      {
+        "file": "battle/sh209-dg09-scope/tools/scope_census.py",
+        "line": 62,
+        "text": "DECL 正则缺陷（数组下标）——需修后才能作基线工具"
+      },
+      {
+        "file": "tools/gates/naming-baseline.tsv",
+        "line": 3,
+        "text": "只含 ct_lower/ct_upper/non_ct_snake/ct_unique，无文件级可变状态键"
+      }
+    ],
+    "measurable_exit_baseline": {
+      "why_card_baseline_unusable": "卡面 L74-L89 的『5 个文件』基线不可机检：无 gate 脚本、tools/gates/naming-baseline.tsv 不含该键、且基准数随每片漂移（L1=5，HEAD=3 或 8，取决于 struct X * 归属）。",
+      "usable_inputs_today": [
+        "battle/sh209-dg09-scope/tools/scope_census.py --csv （REV 提供，只读，可复现；但需先修数组下标与字面量花括号两个缺陷）",
+        "本席三扫描器并集口径（150 条定义 / 55 非 const 文件）可作为对照真值"
+      ],
+      "blocking_gap": "在统一『计数单位』与『struct X * 归属』两条之前，任何『只降不升』的 baseline 都会因口径变动而误报，无法作为退出条件。"
+    }
+  },
+  "seat_input_status": {
+    "claim.md": {
+      "status": "已提交（DEV，约 32KB，含 E1-E5）",
+      "key_numbers": "(a) 值形态 27 条 g_* 中 23 条 + 4 条无 g_ 前缀 / (b) struct 单例 111 条 46 文件 / const 5 条 / 143 条总定义",
+      "independent_repro": "本席未取得其 e1.py（在 /tmp/dg09/e1.py，不在仓库），无法逐字节复跑；但其 (a) 8 文件集与 REV 的 (a) 8 文件集完全一致，可交叉印证"
+    },
+    "opposition.md": {
+      "status": "占位（5 行 seat 定义）——REV 实际成果落在 counter.md"
+    },
+    "counter.md": {
+      "status": "已提交（REV，约 30KB，含 E1-E5）",
+      "key_numbers": "total 131 / a-ptr 14 / a-scalar 7 / b-struct 110 / files 50 / (a) 8 files",
+      "independent_repro": "本席直接执行 battle/sh209-dg09-scope/tools/scope_census.py 与 --csv，输出与 counter.md 记载逐项一致（可复现）；但其口径少计 19 条定义，缺陷见 J-1.divergence_root_cause"
+    },
+    "impact": "两席 (a) 文件集均为 8（含 struct X * 单例指针）；本席按『struct X * = 单例存储』归 (b) 得 (a) 4 文件 / 按两席口径得 8 文件。该分歧是 J-1 的核心不确定点，已写进 number_reconciliation。"
+  },
+  "integrity": {
+    "modified_files": [
+      "battle/sh209-dg09-scope/verify.json"
+    ],
+    "declared": "未改源码/卡/主规范/其他文件；本席扫描脚本只在 /tmp。REV 的 scope_census.py 为只读复跑，未修改。",
+    "unverified_areas": [
+      "ctc 构建与自举",
+      "check-seed",
+      "check-all 全门禁",
+      "评审时点 68c345c71 的 55/186/84 复测"
+    ],
+    "readonly_reruns": [
+      "battle/sh209-dg09-scope/tools/scope_census.py（--csv）",
+      "python3 tools/check-naming.py --report"
+    ]
+  }
+}

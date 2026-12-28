@@ -73,27 +73,26 @@
 
 - **DG-09 第五片（`Emitter` 的 slice 标志 → `EmitModes.slice_used`，2026-12-28）**：`emit/Emitter.h.ct` 的文件级 `static int *g_slice_used`（L1 口径五文件之一）本质是 `EmitBind::bind_flags(...)` 收到的 `slice_used` 指针转手存到文件级再读。本片收进**已有**记录：`struct EmitModes` 新增 `int *slice_used`（与同批次 `freestanding` 同组，`alloc_map` 的兄弟在 `EmitAlloc`），三处访问改为 `g_emit.modes.slice_used = slice_used;`（bind）、`ctx->slice_used = e->modes.slice_used;`（注入）、`if (self->modes.slice_used && *self->modes.slice_used)`（`_ct_slice_*` 决策）。`WriterContext.slice_used` 保留——它是子 writer（ShellWriter）的注入缝，ShellWriter 不碰 host。**`bind_flags` 保持 `pub static`**：`main.ct:154` 按静态路径 `emit::EmitBind::bind_flags(...)` 调用，与六个兄弟 bind 同形；D-116 的缺陷是 `static` 方法经**实例句柄**调用，本片不经句柄，故不触发。**无新增类型、无新文件级全局、无 `get()` 访问器、`impl` 内无 `static`**，未动 ABI 产物与 `--emit-c` 产物集。新增 `tools/emitbind_instance_check.py`（8 例自测）+ `test/ast/p209_emitbind_instance.sh`（形状 / 发射单元 / 有切片程序打印并跑通 `_ct_slice_*` / 无切片程序不打印 / 282 个 `test/ast` 夹具 + 3 个 slice-range 夹具对新旧编译器逐字节）接 `check-ast`（DG-09e）。红：`g_slice_used` 仍是文件级（L224 定义 + L981/L1099/L1578 三处使用）、`struct EmitModes` 无 `slice_used`、seed 仍发 `static int * emit_g_slice_used;`（rc=1，9 条形状违规 + 1 条发射单元违规）。seed 两段自举重签（仅 `Emitter.c`/`EmitterCore.c`/`EmitterCore.h`/`MANIFEST` 变化，144,432 行不变——删一行全局、加一行字段，`--line` 注释随源行号位移），`check-seed` 两轮字节一致；发射 C `131218→131217`（−1）。libc free 350 / void* 417、charstr 6835 持平（无新增 `char *`）；LANG-73 census 24 行不变（`Emitter.h.ct` 仍 1849 行：删掉的全局行被注释行抵掉）。台账：`oo-type-spec`（EmitModes 字段列表 + 判据 + 备注，顺带补回原列表漏掉的 `line_force`）、DDR `EmitRows2.md` 的 `## EmitModes` 节、`oo-global-owners.tsv`（删 `g_slice_used` 行）、source-audit baseline（`Emitter.h.ct` 的 H3 2→1，only-down）；`types.tsv` 不涉（名字→kind 映射，加字段不改契约）。门禁：`check-ast` 1945 passed / 0 failed / 5 skipped、`check-seed` 两轮字节一致、g1/g6/g7、oo-gates 4/4、libc/charstr ratchet、`source_audit_gate --ct <新ct>` 0 over baseline、`p88_metrics` 9/9、`sh130_emit_modes` 27/27、`check-emit-goldens` 4/4 全绿。**观察项（不影响本片）**：`test/ref3/check_emit_objects.py`（1/22）与 `check_emitwriters_objects.py`（24/35）在基线即红，本片前后逐条输出逐字节相同；`test/check-global-owners.sh` 基线即 rc=1（表与树有历史 drift），本片只删一行、名字集合与基线完全一致。DG-09 L1 口径的五文件里已有两个清空（`emit/LirPrint.type.ct` 第四片、`emit/Emitter.h.ct` 本片），剩 `diag/Diag.h.ct`、`grammar/ParseUnit.h.ct`、`source/Intern.h.ct` 三个待片（`Emitter.h.ct` 现只剩 `g_emit` 本体——发射器自己的存储，见下条口径说明）。
 
-## DG-09 余量收口口径（2026-12-28，L1）
+## DG-09 余量收口口径（2026-12-28，battle `sh209-dg09-scope` 判 C′ / [D-117](../../docs/decisions/D-117.md)）
 
-三片实例化（`StrPool` / `Scratch` / `AbiPlan`）之后，按“是否真的持有文件级可变状态”重新分类：
+**单位=定义**；文件数只作报告、类型数只作 (b) 审计；`ns_behavior` 与文件数**不得**作退出条件
+（`ns_behavior` 只读 `oo-type-spec.tsv` 的 action 列，结构性恒 0）。
 
-- **仍持有文件级可变 `g_*` 的文件仅 5 个**（脚本口径：`.ct` 源内去注释后文件作用域、非 `const` 的 `g_*` 定义）：
-  `diag/Diag.h.ct`（`g_deny_deprecated`）、`emit/Emitter.h.ct`（`g_slice_used`）、
-  `emit/LirPrint.type.ct`（`g_lir_range_k`）、`grammar/ParseUnit.h.ct`（`g_ct_cname_buf`/`g_ct_cname_len`/`g_ct_ncname`/`g_pe_inited`）、
-  `source/Intern.h.ct`（`g_ct_dir_ncname`/`g_icap`/`g_icount`/`g_ilen`）。这些是 DG-09 真正的余量，按“一个文件一片”继续实例化。
-- **零字段 `*Ns` 现为 88 个**，但绝大多数不是“藏状态”：它们是无状态的工具/转发命名空间（如 `ExprPureNs`、
-  `StmtRangeTextNs`、`PosNs`、`SpanNs`），或已持有状态记录（`Init`/`MapBuild`/`ExprSubscript`/`MapTable` 等）的访问器
-  （如 `Stmt*Ns::host()`、`PkgStoreNsRec`、`PkgShaNsRec`）。**不按数量清零**，只按“是否持有文件级可变状态”判定。
-- **`DiagCodeNs`** 的 `g_diag_codes[]`/`g_diag_warn_codes[]` 是 `static const` 查表（3 个仅含 const 的文件之一），
-  不是可变状态；实例化只会把常量表搬进结构体，**不做**。
-- **`StmtDeferNs`** 的 impl 目标与 `static struct StmtDefer` 值形态不一致，单列一条待查（不影响本次口径）。
-- ctc 一侧：`impl` 内 `static` 方法经实例句柄调用的缺陷已立项 [ct-ast-static-instance-receiver](../../issues/selfhost/ct-ast-static-instance-receiver.md)，
-  本卡后续片一律用实例方法形态绕开。
+- **(a) 值形态**（非 const、非 struct/union 值、指针目标非 struct/union）：按**定义数**清零，目标 0。
+  `struct X *y` 判归 **(b)**——状态在 `X` 实例里，指针只是持有槽。HEAD 实测约 **11–22 条，分布于 4–8 文件**
+  （`diag/Diag.h.ct` 1、`emit/Emitter.h.ct` 1、`grammar/Mem2Writes.type.ct` 2、`grammar/ParseUnit.h.ct` 4、
+  `source/Intern.h.ct` 5；区间成因是 `struct X *` 归属与扫描口径差异，**以 gate 首跑快照为准**）。
+- **(b) 单例存储**（`struct X y` 值 ∪ `struct X *y` 句柄）：只降不增 + 逐条登记；`ns_stateful_types`
+  （零字段 `*Ns` 且状态可从文件级可达）同样只降不增。HEAD 实测 (b) 约 **110–121 条**、types 约 **29 类型**；
+  评审时点的 55 是**类型**个数（`68c345c71`），不可回测。
+- **快照仲裁**：以 `tools/check-dg09-scope.py` 首跑结果为冻结基线，落在 `tools/gates/dg09-scope-baseline.tsv`；
+  与 predicted 值不符时**以首跑为准**并回填 D-117；此后任何片不得上调基线，上调即口径变更须新 D。
+- **前五片形态一律合规**：`get()` 内的 `static` 属函数作用域，不计入 (a)/(b)（实测 `ast/StrPool.type.ct:42` 即此形态）。
+- **`DiagCodeNs`** 的 `g_diag_codes[]`/`g_diag_warn_codes[]` 是 `const` 查表，不计。
+- **`StmtDeferNs`**（零字段 `Ns` 持有 `static struct StmtDefer` 值）移入 **(b) 登记表**首行，owner=ARCH，不再留作"待查"。
+- 零字段 `*Ns` 以 `oo-type-spec.tsv` 现行 **53 行**为准，其中状态可从文件级可达的约 **29 类型 / 21 文件**。
+- ctc 一侧：`impl` 内 `static` 方法经实例句柄调用的缺陷已立项
+  [ct-ast-static-instance-receiver](../../issues/selfhost/ct-ast-static-instance-receiver.md)，后续片一律用实例方法形态绕开。
 
-> **第五片对该口径的实测更正（2026-12-28，DEV）**：上一条“仅 5 个文件”的脚本口径偏窄。按同一口径（去注释后文件作用域、
-> 非 `const` 的 `g_*`/`pub` 数据定义）重扫整个 `selfhost/ct-ast/**`，实际有 **55 个文件**仍留文件级可变状态，其中大量是本卡
-> 迁过的宿主**存储**（`g_emit`、`g_parse`、`g_syms` 一类单例指针：状态已经被类型拥有，文件级只剩那个指针）。这意味着
-> “持有文件级可变状态”要分两类判：**(a) 值形态的 `g_*`**（如 `g_slice_used`、`g_lir_range_k`、`g_ct_cname_buf`）是真余量，
-> 逐片收进记录字段；**(b) 单例句柄/存储指针**（`g_emit`、`g_arena`、`g_lir` …）不是 DG-09 的“藏状态”，与 `StrPool` 切片
-> 保留的 `static struct StrPool *g_strpool` 同类，不按本条清零，若要动另立卡（涉及 `get()` 形态与 ABI）。本片依 (a) 处置
-> `g_slice_used`；`Emitter.h.ct` 清空后仅剩 `g_emit`，属 (b)。
+- **DG-09 第四片（`LirPrint`，2026-12-28）**：`emit/LirPrint.type.ct` 的文件级 `static int g_lir_range_k`（init-range 游标）收为 `struct LirPrinter` 的 `int k` 字段，读写两处改为 `self->p->k`；最小改法（1 字段 + 2 处），`impl` 内无 `static`（D-116 A′）。新增 `tools/lirprint_instance_check.py` + `test/ast/p209_lirprint_instance.sh` 接 `check-ast`；seed 两段重签；p88 `131219→131218`；census 2797→2801。定向 `check-ast` 1944 passed / `check-seed` 两轮 / g1 / g7 / libc(350/417) / charstr(6835) / oo-gates 4/4 / source-audit 0 over / `test/ir` OK / `test/cases` 33 文件逐字节一致。
+- **DG-09 第五片（`Emitter`，2026-12-28）**：`emit/Emitter.h.ct` 的 `static int *g_slice_used` 收进已有的 `struct EmitModes.slice_used`（bind 写入、two 处读取改 `self->modes.slice_used` / `e->modes.slice_used`）；未新增类型/全局/`char *`/goto，未动 ABI 与 `--emit-c` 产物集。新增 `tools/emitbind_instance_check.py` + `test/ast/p209_emitbind_instance.sh` 接 `check-ast`；seed 两段重签（144,432 行不变）；p88 `131218→131217`；`Emitter.h.ct` H3 2→1（only-down 收紧）。定向 `check-ast` 1945 passed / `check-seed` 两轮 / g1 / g6 / g7 / libc / charstr / oo-gates / source-audit(0 over) / p88 9/9 / `sh130_emit_modes` 27/27 / `check-emit-goldens` 4/4 / 282 夹具逐字节一致。**注**：`WriterContext.slice_used` 保留为子 writer 注入缝、`bind_flags` 保持 `pub static`（静态路径调用，不触发 D-116 缺陷）。
