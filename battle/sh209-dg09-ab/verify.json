@@ -1,0 +1,1433 @@
+{
+  "battle": "sh209-dg09-ab",
+  "seat": "evidence",
+  "head": "a7de49842",
+  "date": "2026-12-28",
+  "environment": {
+    "os": "Darwin 27.2.0 arm64 (macOS 27.2.1, build 26B131)",
+    "cc": "Apple clang 21.0.0 (clang-2100.4.1.1), target arm64-apple-darwin27.2.0",
+    "binary": "旧 seed：`sh selfhost/seed-ct.sh build /tmp/ab-seed-ct` → ct-ast v1.9.0（读 bootstrap/ct-ast + bootstrap/MANIFEST.sha256）；gate：tools/check-dg09-scope.py @ a7de49842",
+    "python": "3.15.3",
+    "date": "2026-12-28 20:09–20:26 +07:00",
+    "head": "a7de498420a5f54ae09c5404999dd13a6d5fccdb",
+    "worktree": ".temp/wt-sh209-dg09g @ a7de49842, branch issue/sh209-dg09g",
+    "seed_flags": "-Wall -Wextra -std=c99 -D_DEFAULT_SOURCE (selfhost/seed-ct.sh:33)"
+  },
+  "checks": [
+    {
+      "id": "E-01",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "python3 tools/check-dg09-scope.py --class a",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 1,
+      "output": "dg09(a): a_mutable_defs=11  (target 0)  files=3 [info]\n  selfhost/ct-ast/grammar/Mem2Writes.type.ct:71  mem2_args\n  selfhost/ct-ast/grammar/Mem2Writes.type.ct:72  mem2_calls\n  selfhost/ct-ast/grammar/ParseUnit.h.ct:83  g_pe_inited\n  selfhost/ct-ast/grammar/ParseUnit.h.ct:94  g_ct_ncname\n  selfhost/ct-ast/grammar/ParseUnit.h.ct:95  g_ct_cname_buf\n  selfhost/ct-ast/grammar/ParseUnit.h.ct:96  g_ct_cname_len\n  selfhost/ct-ast/source/Intern.h.ct:63  g_ct_dir_ncname\n  selfhost/ct-ast/source/Intern.h.ct:100  g_iset\n  selfhost/ct-ast/source/Intern.h.ct:101  g_ilen\n  selfhost/ct-ast/source/Intern.h.ct:102  g_icap\n  selfhost/ct-ast/source/Intern.h.ct:103  g_icount\ndg09(a): ratchet ok (a=11 <= baseline=13, remaining=11)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 83
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 94
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 95
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 96
+        }
+      ],
+      "note": "HEAD 上 4 条 ParseUnit (a) 定义确在，a=11 / 3 files，与 D-117 §片记录回填一致；exit=1 是 --class a 的报告模式（未清零），不是失败。"
+    },
+    {
+      "id": "E-02",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "python3 tools/check-dg09-scope.py --class b",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "dg09(b): b_mutable_defs=130  baseline=130  ns_stateful_types=26  baseline=26  files=55 [info]\ndg09(b): ratchet ok",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "tools/gates/dg09-scope-baseline.tsv",
+          "line": 12
+        }
+      ],
+      "note": "HEAD b=130 == baseline 130，ratchet 绿。"
+    },
+    {
+      "id": "E-03",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "cd .temp/wt-sh209-dg09g && python3 tools/check-dg09-scope.py --class a",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang/.temp/wt-sh209-dg09g",
+      "exit": 1,
+      "output": "dg09(a): a_mutable_defs=7  (target 0)  files=2 [info]\n  selfhost/ct-ast/grammar/Mem2Writes.type.ct:71  mem2_args\n  selfhost/ct-ast/grammar/Mem2Writes.type.ct:72  mem2_calls\n  selfhost/ct-ast/source/Intern.h.ct:63  g_ct_dir_ncname\n  selfhost/ct-ast/source/Intern.h.ct:100  g_iset\n  selfhost/ct-ast/source/Intern.h.ct:101  g_ilen\n  selfhost/ct-ast/source/Intern.h.ct:102  g_icap\n  selfhost/ct-ast/source/Intern.h.ct:103  g_icount\ndg09(a): ratchet ok (a=7 <= baseline=13, remaining=7)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": ".temp/wt-sh209-dg09g/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 88
+        },
+        {
+          "file": ".temp/wt-sh209-dg09g/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 224
+        }
+      ],
+      "note": "半成品把 ParseUnit 4 条 (a) 清到 0：(a) 11->7。"
+    },
+    {
+      "id": "E-04",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "cd .temp/wt-sh209-dg09g && python3 tools/check-dg09-scope.py --class b",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang/.temp/wt-sh209-dg09g",
+      "exit": 1,
+      "output": "dg09(b): b_mutable_defs=131  baseline=130  ns_stateful_types=26  baseline=26  files=55 [info]\ndg09(b): VIOLATION b_mutable_defs=131 rose above baseline 130",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": ".temp/wt-sh209-dg09g/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 88
+        }
+      ],
+      "note": "(b) 130->131 VIOLATION：证明确实 +1。"
+    },
+    {
+      "id": "E-05",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "cd .temp/wt-sh209-dg09g && python3 tools/check-dg09-scope.py --register",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang/.temp/wt-sh209-dg09g",
+      "exit": 1,
+      "output": "dg09(b-register): rows=131  scan=131  diff=4\n  missing (in scan, not registered): selfhost/ct-ast/grammar/ParseUnit.h.ct:88 g_pucfg\n  missing (in scan, not registered): selfhost/ct-ast/grammar/ParseUnit.h.ct:98 g_ct_cnames\n  stale (registered, not in scan): selfhost/ct-ast/grammar/ParseUnit.h.ct:105 g_ct_cnames\n  stale (registered, not in scan): selfhost/ct-ast/grammar/ParseUnit.h.ct:95 g_pucfg",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": ".temp/wt-sh209-dg09g/tools/gates/dg09-b-register.tsv",
+          "line": 75
+        },
+        {
+          "file": ".temp/wt-sh209-dg09g/tools/gates/dg09-b-register.tsv",
+          "line": 76
+        }
+      ],
+      "note": "半成品自身的 register 行号写错（g_pucfg 记 95、实际 88；g_ct_cnames 记 105、实际 98）-> diff=4。这是半成品的登记缺陷，与 (b)+1 本身无关；在 /tmp 副本改正行号后 diff=0（见 E-07）。"
+    },
+    {
+      "id": "E-06",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/repo; (fix the two ParseUnit register lines to 88/98; no source change) python3 tools/check-dg09-scope.py --register",
+      "cwd": "/tmp/ab-dg09g/repo",
+      "exit": 0,
+      "output": "dg09(b-register): rows=131  scan=131  diff=0",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "tools/gates/dg09-b-register.tsv",
+          "line": 75
+        }
+      ],
+      "note": "只修登记行号后 diff=0 -> --class b 的 131 是**真实扫描值**，不是登记表噪声。"
+    },
+    {
+      "id": "E-07",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "for c in e27ce9c37 3e6d11b8b 7d9f3a911 a7de49842; do git archive $c selfhost/ct-ast | tar -x -C /tmp/ab-snap/$c; printf '%s ' $c; python3 tools/check-dg09-scope.py --root /tmp/ab-snap/$c --report | grep -E 'mutable|\\(a\\)|\\(b\\)' | tr '\\n' ' '; echo; done",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "e27ce9c37 definitions (mutable): 144 (a) a_mutable_defs : 14 in 6 file(s) (b) b_mutable_defs : 130 in 55 file(s)\n3e6d11b8b definitions (mutable): 143 (a) a_mutable_defs : 13 in 5 file(s) (b) b_mutable_defs : 130 in 55 file(s)\n7d9f3a911 definitions (mutable): 142 (a) a_mutable_defs : 12 in 4 file(s) (b) b_mutable_defs : 130 in 55 file(s)\na7de49842 definitions (mutable): 141 (a) a_mutable_defs : 11 in 3 file(s) (b) b_mutable_defs : 130 in 55 file(s)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 35
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 36
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 37
+        }
+      ],
+      "note": "第四/五/六片：每片 (a) 恰好 -1，(b) 恒 130。三片都**没有**新增文件级定义（见 E-09），与 D-117 片记录表逐格一致。"
+    },
+    {
+      "id": "E-08",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "python3 /tmp/ab_diff_b2.py <e27ce9c37 3e6d11b8b 7d9f3a911 a7de49842 /tmp/ab-dg09g/repo>  # scan_dir of tools/check-dg09-scope.py, diff of (a)/(b) name sets",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "=== e27ce9c37 : a=22 b=135 ===\n=== 3e6d11b8b : a=21 b=135 ===\n  (a) removed: ['g_lir_range_k']\n  (a) added  : []\n  (b) removed: []\n  (b) added  : []\n  b delta=+0 a delta=-1\n=== 7d9f3a911 : a=20 b=135 ===\n  (a) removed: ['g_slice_used']\n  (a) added  : []\n  (b) removed: []\n  (b) added  : []\n  b delta=+0 a delta=-1\n=== a7de49842 : a=19 b=135 ===\n  (a) removed: ['g_deny_deprecated']\n  (a) added  : []\n  (b) removed: []\n  (b) added  : []\n  b delta=+0 a delta=-1\n=== repo : a=15 b=136 ===\n  (a) removed: ['g_ct_cname_buf', 'g_ct_cname_len', 'g_ct_ncname', 'g_pe_inited']\n  (a) added  : []\n  (b) removed: []\n  (b) added  : ['g_pucfg']\n  b delta=+1 a delta=-4",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/emit/LirPrint.type.ct",
+          "line": 280
+        },
+        {
+          "file": "selfhost/ct-ast/emit/Emitter.h.ct",
+          "line": 224
+        },
+        {
+          "file": "selfhost/ct-ast/diag/Diag.h.ct",
+          "line": 34
+        }
+      ],
+      "note": "(b) removed/added 全为空，直到半成品才出现 added=[g_pucfg]、delta=+1。逐名核对：前六片 (b) 集合完全稳定。"
+    },
+    {
+      "id": "E-09",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "for c in 3e6d11b8b 7d9f3a911 a7de49842; do git show $c -- selfhost/ct-ast | grep -E '^\\+' | grep -E '^\\+\\s*(static|pub)\\s.*;'; done  # any ADDED file-scope decl in the slice",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 1,
+      "output": "(no output: zero added file-scope declarations in all three slices)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/emit/LirPrint.type.ct",
+          "line": 421
+        },
+        {
+          "file": "selfhost/ct-ast/emit/EmitterCore.type.ct",
+          "line": 313
+        },
+        {
+          "file": "selfhost/ct-ast/diag/Diag.h.ct",
+          "line": 99
+        }
+      ],
+      "note": "机制确认：第四片写进**既有** struct LirPrinter（无文件级值定义），第五片写进**既有** Emitter.modes（R5-2 分组早已存在，e27ce9c37 就有 `struct EmitModes modes;`），第六片写进**既有** g_diag 实例的字段。三片都零新增定义 -> (b) 恒 130。"
+    },
+    {
+      "id": "E-10",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "cp -a <git archive a7de49842> /tmp/ab-dg09g/intern1; (move g_ct_dir_ncname onto a NEW `struct CtCfg` + `static struct CtCfg g_ctcfg;` at the end of Intern.h.ct) python3 tools/check-dg09-scope.py --root /tmp/ab-dg09g/intern1 --report",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "dg09-scope report  surface=selfhost/ct-ast/**/*.ct  files=131\n  definitions (mutable): 141\n  (a) a_mutable_defs   : 10 in 3 file(s)\n  (b) b_mutable_defs   : 131 in 55 file(s)\n  const_tables (excluded): 13\n  ns_stateful_types    : 26 in 20 file(s)\n  -- (a) --\n    selfhost/ct-ast/grammar/Mem2Writes.type.ct:71\tmem2_args\n    selfhost/ct-ast/grammar/Mem2Writes.type.ct:72\tmem2_calls\n    selfhost/ct-ast/grammar/ParseUnit.h.ct:83\tg_pe_inited\n    selfhost/ct-ast/grammar/ParseUnit.h.ct:94\tg_ct_ncname\n    selfhost/ct-ast/grammar/ParseUnit.h.ct:95\tg_ct_cname_buf\n    selfhost/ct-ast/grammar/ParseUnit.h.ct:96\tg_ct_cname_len\n    selfhost/ct-ast/source/Intern.h.ct:101\tg_iset\n    selfhost/ct-ast/source/Intern.h.ct:102\tg_ilen\n    selfhost/ct-ast/source/Intern.h.ct:103\tg_icap\n    selfhost/ct-ast/source/Intern.h.ct:104\tg_icount\n  -- (b) per file --\n    selfhost/ct-ast/ast/Arena.type.ct                    1\n    selfhost/ct-ast/build/Cache.type.ct                  1\n    selfhost/ct-ast/build/EmitBoundary.type.ct           1\n    selfhost/ct-ast/build/Module.h.ct                    11\n    selfhost/ct-ast/build/UnitGraph.type.ct              1\n    selfhost/ct-ast/cli/Driver.h.ct                      1\n    selfhost/ct-ast/diag/Diag.h.ct                       1\n    selfhost/ct-ast/emit/EmitWriters.h.ct                21\n    selfhost/ct-ast/emit/Emitter.h.ct                    1\n    selfhost/ct-ast/emit/Init.type.ct                    1\n    selfhost/ct-ast/grammar/Expr.h.ct                    7\n    selfhost/ct-ast/grammar/ExprAdtCtor.h.ct             1\n    selfhost/ct-ast/grammar/ExprCallCheck.type.ct        1\n    selfhost/ct-ast/grammar/ExprClosure.type.ct          1\n    selfhost/ct-ast/grammar/ExprInstantiate.type.ct      1\n    selfhost/ct-ast/grammar/ExprOptional.type.ct         1\n    selfhost/ct-ast/grammar/ExprStaticType.type.ct       1\n    selfhost/ct-ast/grammar/ExprSubscript.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypeParse.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypes.h.ct               2\n    selfhost/ct-ast/grammar/MapBuild.h.ct                1\n    selfhost/ct-ast/grammar/ParseSupport.h.ct            2\n    selfhost/ct-ast/grammar/ParseUnit.h.ct               7\n    selfhost/ct-ast/grammar/Parser.h.ct                  7\n    selfhost/ct-ast/grammar/Stmt.h.ct                    6\n    selfhost/ct-ast/grammar/StmtControl.type.ct          1\n    selfhost/ct-ast/grammar/StmtDefer.type.ct            1\n    selfhost/ct-ast/grammar/StmtLoop.type.ct             1\n    selfhost/ct-ast/grammar/StmtMatch.type.ct            2\n    selfhost/ct-ast/grammar/StmtSwitch.type.ct           1\n    selfhost/ct-ast/grammar/StmtUninit.type.ct           1\n    selfhost/ct-ast/grammar/TypeChk.type.ct              1\n    selfhost/ct-ast/lex/Lexer.type.ct                    1\n    selfhost/ct-ast/lir/CleanupPlanner.type.ct           1\n    selfhost/ct-ast/lir/LModule.type.ct                  1\n    selfhost/ct-ast/lir/LirExpect.type.ct                2\n    selfhost/ct-ast/lir/Lower.h.ct                       3\n    selfhost/ct-ast/lir/LowerExpr.type.ct                1\n    selfhost/ct-ast/lir/LowerStmt.type.ct                1\n    selfhost/ct-ast/lir/LowerTypes.type.ct               1\n    selfhost/ct-ast/pkg/PkgStore.type.ct                 2\n    selfhost/ct-ast/pkg/PkgText.h.ct                     1\n    selfhost/ct-ast/semantics/CheckEntry.type.ct         2\n    selfhost/ct-ast/semantics/Memory.type.ct             1\n    selfhost/ct-ast/semantics/OwnershipPlanner.type.ct   2\n    selfhost/ct-ast/semantics/ParseEntry.h.ct            6\n    selfhost/ct-ast/semantics/TraitSlot.type.ct          1\n    selfhost/ct-ast/semantics/TypeCheck.type.ct          1\n    selfhost/ct-ast/semantics/TypeInfer.type.ct          1\n    selfhost/ct-ast/semantics/TypeInitRewrite.type.ct    1\n    selfhost/ct-ast/source/Intern.h.ct                   2\n    selfhost/ct-ast/symbols/Symbols.type.ct              8\n    selfhost/ct-ast/tir/TBuilder.type.ct                 2\n    selfhost/ct-ast/tir/TModule.type.ct                  1\n    selfhost/ct-ast/tir/Verifier.type.ct                 1\n  -- ns_stateful_types --\n    EmitWritersNs\n    ExprStaticTypeNs\n    ExprSubscriptNs\n    ExprTypeParseNs\n    InitNs\n    InternNs\n    MatchArmNs\n    MatchGroupNs\n    Mem2WritesNs\n    PkgCommandNs\n    PkgLockNs\n    PkgMetaIndexNs\n    PkgMetaNs\n    PkgStoreNs\n    PsLeakNs\n    PsOwnNs\n    PsProbeNs\n    PsTyNs\n    StmtControlNs\n    StmtDeferNs\n    StmtLoopNs\n    StmtMatchNs\n    StmtSwitchNs\n    StmtUninitNs\n    TypeChkNs\n    TypeInitRewriteNs",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/source/Intern.h.ct",
+          "line": 63
+        },
+        {
+          "file": "tools/check-dg09-scope.py",
+          "line": 1
+        }
+      ],
+      "note": "隔离实验：只把 1 条 (a) 收进**新建**记录，其余全不动 -> (a) 11->10，(b) 130->131。证明「新增承载记录」这件事本身在 D-117 口径下就是 +1，与 ParseUnit 文件无关。"
+    },
+    {
+      "id": "E-11",
+      "judgement": "J-1",
+      "side": "opposition",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/p1; (put mem2_args/mem2_calls as fields of a NEW `static struct Mem2Writes g_mem2w;`) python3 tools/check-dg09-scope.py --root /tmp/ab-dg09g/p1 --report",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "dg09-scope report  surface=selfhost/ct-ast/**/*.ct  files=131\n  definitions (mutable): 137\n  (a) a_mutable_defs   : 5 in 1 file(s)\n  (b) b_mutable_defs   : 132 in 56 file(s)\n  const_tables (excluded): 13\n  ns_stateful_types    : 26 in 20 file(s)\n  -- (a) --\n    selfhost/ct-ast/source/Intern.h.ct:63\tg_ct_dir_ncname\n    selfhost/ct-ast/source/Intern.h.ct:100\tg_iset\n    selfhost/ct-ast/source/Intern.h.ct:101\tg_ilen\n    selfhost/ct-ast/source/Intern.h.ct:102\tg_icap\n    selfhost/ct-ast/source/Intern.h.ct:103\tg_icount\n  -- (b) per file --\n    selfhost/ct-ast/ast/Arena.type.ct                    1\n    selfhost/ct-ast/build/Cache.type.ct                  1\n    selfhost/ct-ast/build/EmitBoundary.type.ct           1\n    selfhost/ct-ast/build/Module.h.ct                    11\n    selfhost/ct-ast/build/UnitGraph.type.ct              1\n    selfhost/ct-ast/cli/Driver.h.ct                      1\n    selfhost/ct-ast/diag/Diag.h.ct                       1\n    selfhost/ct-ast/emit/EmitWriters.h.ct                21\n    selfhost/ct-ast/emit/Emitter.h.ct                    1\n    selfhost/ct-ast/emit/Init.type.ct                    1\n    selfhost/ct-ast/grammar/Expr.h.ct                    7\n    selfhost/ct-ast/grammar/ExprAdtCtor.h.ct             1\n    selfhost/ct-ast/grammar/ExprCallCheck.type.ct        1\n    selfhost/ct-ast/grammar/ExprClosure.type.ct          1\n    selfhost/ct-ast/grammar/ExprInstantiate.type.ct      1\n    selfhost/ct-ast/grammar/ExprOptional.type.ct         1\n    selfhost/ct-ast/grammar/ExprStaticType.type.ct       1\n    selfhost/ct-ast/grammar/ExprSubscript.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypeParse.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypes.h.ct               2\n    selfhost/ct-ast/grammar/MapBuild.h.ct                1\n    selfhost/ct-ast/grammar/Mem2Writes.type.ct           1\n    selfhost/ct-ast/grammar/ParseSupport.h.ct            2\n    selfhost/ct-ast/grammar/ParseUnit.h.ct               8\n    selfhost/ct-ast/grammar/Parser.h.ct                  7\n    selfhost/ct-ast/grammar/Stmt.h.ct                    6\n    selfhost/ct-ast/grammar/StmtControl.type.ct          1\n    selfhost/ct-ast/grammar/StmtDefer.type.ct            1\n    selfhost/ct-ast/grammar/StmtLoop.type.ct             1\n    selfhost/ct-ast/grammar/StmtMatch.type.ct            2\n    selfhost/ct-ast/grammar/StmtSwitch.type.ct           1\n    selfhost/ct-ast/grammar/StmtUninit.type.ct           1\n    selfhost/ct-ast/grammar/TypeChk.type.ct              1\n    selfhost/ct-ast/lex/Lexer.type.ct                    1\n    selfhost/ct-ast/lir/CleanupPlanner.type.ct           1\n    selfhost/ct-ast/lir/LModule.type.ct                  1\n    selfhost/ct-ast/lir/LirExpect.type.ct                2\n    selfhost/ct-ast/lir/Lower.h.ct                       3\n    selfhost/ct-ast/lir/LowerExpr.type.ct                1\n    selfhost/ct-ast/lir/LowerStmt.type.ct                1\n    selfhost/ct-ast/lir/LowerTypes.type.ct               1\n    selfhost/ct-ast/pkg/PkgStore.type.ct                 2\n    selfhost/ct-ast/pkg/PkgText.h.ct                     1\n    selfhost/ct-ast/semantics/CheckEntry.type.ct         2\n    selfhost/ct-ast/semantics/Memory.type.ct             1\n    selfhost/ct-ast/semantics/OwnershipPlanner.type.ct   2\n    selfhost/ct-ast/semantics/ParseEntry.h.ct            6\n    selfhost/ct-ast/semantics/TraitSlot.type.ct          1\n    selfhost/ct-ast/semantics/TypeCheck.type.ct          1\n    selfhost/ct-ast/semantics/TypeInfer.type.ct          1\n    selfhost/ct-ast/semantics/TypeInitRewrite.type.ct    1\n    selfhost/ct-ast/source/Intern.h.ct                   1\n    selfhost/ct-ast/symbols/Symbols.type.ct              8\n    selfhost/ct-ast/tir/TBuilder.type.ct                 2\n    selfhost/ct-ast/tir/TModule.type.ct                  1\n    selfhost/ct-ast/tir/Verifier.type.ct                 1\n  -- ns_stateful_types --\n    EmitWritersNs\n    ExprStaticTypeNs\n    ExprSubscriptNs\n    ExprTypeParseNs\n    InitNs\n    InternNs\n    MatchArmNs\n    MatchGroupNs\n    Mem2WritesNs\n    PkgCommandNs\n    PkgLockNs\n    PkgMetaIndexNs\n    PkgMetaNs\n    PkgStoreNs\n    PsLeakNs\n    PsOwnNs\n    PsProbeNs\n    PsTyNs\n    StmtControlNs\n    StmtDeferNs\n    StmtLoopNs\n    StmtMatchNs\n    StmtSwitchNs\n    StmtUninitNs\n    TypeChkNs\n    TypeInitRewriteNs",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 71
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 72
+        }
+      ],
+      "note": "反证：4 条 (a) 收进**一个**新记录 -> (a) 7->3，但 (b) 131->132（+1 而不是 +4）。「(a) 清零使 (b) +1」的 +1 是**每记录 +1**，不是每片 +1；同一文件有 4 条 (a) 时用 1 个记录只需 +1。"
+    },
+    {
+      "id": "E-12",
+      "judgement": "J-2",
+      "side": "proposer",
+      "command": "sed -n '9,22p;74,78p' docs/decisions/D-117.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "## 裁定\n\nbattle `sh209-dg09-scope` 判 **C′**（条件组合）：保留 (a) 值形态 / (b) 单例存储的二分，\n但**计数单位一律为「定义」**，文件数与类型数不得作退出判据，`ns_behavior` 不得作退出条件\n（其只读 `oo-type-spec.tsv` 的 action 列，在 HEAD 结构性恒 0）。\n\n- **(a) 值形态**（非 const、非 struct/union 值、指针目标非 struct/union）：按定义数清白，退出目标 0。\n  `struct X *y` 判归 **(b)**（状态在 `X` 实例里，指针只是持有槽）。\n- **(b) 单例存储**（`struct X y` 值定义 ∪ `struct X *y` 句柄）：只降不增（ratchet）+ 逐条登记；\n  `ns_stateful_types`（零字段 `*Ns` 且状态可从文件级可达）同样只降不增。\n- **快照仲裁**：以 `tools/check-dg09-scope.py` 首跑结果为冻结基线；若与 battle 预测（a=22 / b=121 / types=29）\n  不符，**以首跑为准**并回填本文；此后任何片不得上调基线，上调即口径变更，须新 D。\n\n## 首跑快照回填（2026-12-28，`76560d834`）\n## 重开条件\n\n`b_mutable_defs` 或 `ns_stateful_types` 上涨；(a) 收口片需要触碰 `--emit-c` 契约/`.abi.h`/runtime 才能清零；\ngate 口径漏收可复现定义（首跑越出 131–143 区间超 5 条）；卡面出现以文件数或 `ns_behavior` 为退出条件的条款；\n(b) 迁移片出现未登记 `static` 成员或以 D-116 未修缺陷为通过证据。",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 17
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 26
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 74
+        }
+      ],
+      "note": "原文两处相抵：(i) §裁定 L17 把 `struct X y` 值定义归 (b) 且「只降不增」；(ii) §重开条件 L76「b_mutable_defs … 上涨」即触发重开。故按字面读，新增 `static struct PuCfg g_pucfg;` 既是 (b) 条目又直接命中重开条件 #1。这是双侧都要面对的文本事实。"
+    },
+    {
+      "id": "E-13",
+      "judgement": "J-2",
+      "side": "opposition",
+      "command": "sed -n '145,156p;168,170p;271,274p' battle/sh209-dg09-scope/verdict.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "```\n\n本席修改的只有 `/tmp` 下的临时脚本；仓库内**未改**任何文件。\n\n### 1.5 影响 J-4 判决形态的三条前置事实\n\n1. **前五片终态 = (b) 形状**：第一片 `ast/StrPool.type.ct:39-46` 的 `impl StrPool { pub static struct StrPool *get(void) { static struct StrPool *pool; … } }`，\n   第二片卡面 L64「句柄为 `get()` 内 function-local static」与同段「唯一保留的文件级名字是 `static struct StrPool *g_strpool`」**自相矛盾**（两说不兼容，实测为前一种）。\n   → **(a) 实例化之后必然收敛为\"进程期唯一 + 句柄\"= (b) 的形态**。这不是 A 的失败，而是**口径必须把\"迁移的两阶段\"讲清楚**：\n   **(a) = 形态层（裸值/裸指针在文件级）→ 清零；(b) = 持有层（进程期唯一实例 + 句柄）→ 冻结 + 登记**。\n2. **卡面「5 个文件」的构成**：本席按 claim E1-2 与卡面 L78-81 对账——卡面 5 文件 = `Diag.h.ct`、`Emitter.h.ct`、`LirPrint.type.ct`、`ParseUnit.h.ct`、`Intern.h.ct` 在\n   L1 时点（`e27ce9c37`）的\"非 const `g_*` 裸标量/裸指针\"文件数；`LirPrint` 已于第四片清掉（HEAD 实测 0 条，`g_lir_range_k` 只剩注释）。**故卡面数字在 HEAD 上已过期**。\n| **K3** | `ns_behavior` 结构性恒 0（只读 TSV `action` 列，不读源码），不能作退出条件 | **采纳（与 REV F3 一致）**。§3.2 明确把 `ns_behavior` **移出**退出条件，只保留为\"台账诚实性\"的辅助信号。 |\n| **K4** | `struct X *` 归属（算 a 还是 b）会让 (a) 文件数在 4 与 8 之间摆动 | **裁定为 (b)，并靠换单位彻底消解**：**(a)/(b) 的计数单位改为\"定义\"，文件数退出判据废除**，摆动随之消失；(a) 的 clean-set = **13 条非 struct 值形态定义**，(b) 的 set 含 **9 条 `struct X *` 定义**。理由不是\"数好看\"，而是**判据不同源**：`struct X *` 的\"状态\"在**被指对象里**（像 `g_pe_arena` 指向 `Arena` 实例、`g_ce_ty` 指向 `TypeCheck`），指针本身只是**别名的持有槽**——它属于\"句柄\"这一类，与第一片收口后保留的 `static struct StrPool *pool` 同形。**把句柄算成值形态，会把第一片的终态判成\"未完成\"，与 §1.5 的事实冲突。** |\n| **K5** | 前五片\"实例 + `get()` 句柄\"终态与 (b) 单例同形——两者更像同一迁移的前后两阶段 | **采纳为判决的核心结构**：本判决把 DG-09 定义为**两个阶段**——**阶段 I（形态清零，本卡，退出判据在此）**、**阶段 II（持有层单例化/去单例，另卡 + D-117 授权）**。A/B 的\"二分\"因此不是\"两类债务\"，而是**同一条路的两站**。这也是 B 的\"覆盖全部\"在本卡内**不做**、但**必须登记**的理由。 |\n\n- **约束**：SH-209 的 DG-09 子项口径、后续三片（及 (a) 其余片）的验收判据、(b) 的登记/迁移承接方式、卡面数值更正授权。\n- **不约束 / 不改动**：D-116 的 A′ 形态、前五片的已交付形态（**一律视为合规**——§1.5 已论证\"实例 + `get()` 句柄\"是 (b) 合法形态）、\n  `ct-ast-static-instance-receiver` 的修复顺序、`docs/language-spec.md`、ABI 各基线。",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "battle/sh209-dg09-scope/verdict.md",
+          "line": 153
+        },
+        {
+          "file": "battle/sh209-dg09-scope/verdict.md",
+          "line": 154
+        },
+        {
+          "file": "battle/sh209-dg09-scope/verdict.md",
+          "line": 170
+        },
+        {
+          "file": "battle/sh209-dg09-scope/verdict.md",
+          "line": 273
+        }
+      ],
+      "note": "§1.5/§K5 原文把 DG-09 定为两阶段，并写「(a) 实例化之后必然收敛为『进程期唯一 + 句柄』= (b) 的形态」「前五片的已交付形态一律视为合规」。即 §1.5 已把「(a)→(b) 合法收敛」写进判决，但 D-117 正文未把这一点做成可机检的口径条款——这正是 J-2 的争点。"
+    },
+    {
+      "id": "E-14",
+      "judgement": "J-2",
+      "side": "opposition",
+      "command": "sed -n '30,40p' selfhost/ct-ast/ast/StrPool.type.ct",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "int  cap;\n}\n\n/* The one process-lifetime instance, matching the old `Arena` field's\n   lifetime: a handle, never the state. */\nstruct StrPool;\nimpl StrPool {\n    /* The instance the pool entries run on; it is created on first use and\n       never released, so it is process-lifetime behind a pointer rather than a\n       by-value file-scope object (SH-209 DG-09). */\n    pub static struct StrPool *get(void)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/ast/StrPool.type.ct",
+          "line": 41
+        },
+        {
+          "file": "selfhost/ct-ast/ast/StrPool.type.ct",
+          "line": 44
+        }
+      ],
+      "note": "第一片终态实证：`get()` 内 `static struct StrPool *pool` 是**函数作用域**，D-117 §裁定 L26 明写不计入 (a)/(b)。所以第一片那种「实例 + get()」形态**不产生 (b)**；而 ParseUnit 半成品用的是文件级 `static struct PuCfg g_pucfg;`，**必然产生 (b)**。两者不是同一形态——『(a)→(b) 合法收敛』这句话在计数上并不自动成立。"
+    },
+    {
+      "id": "E-15",
+      "judgement": "J-2",
+      "side": "opposition",
+      "command": "grep -n 'get()' docs/decisions/D-117.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "47:前向声明、`get()` 内 `static`、`struct X *`→(b)、`namespace`/`import`、`typedef`。\n48:- **前五片已交付形态一律合规**：`get()` 内的 `static` 属函数作用域，不计入 (a)/(b)。",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 26
+        }
+      ],
+      "note": "D-117 里唯一提到 get() 的地方只说明函数作用域 static 不计，(b) 判据本身（L17）没有「记录承载之 +1 可豁免」的出口。"
+    },
+    {
+      "id": "E-16",
+      "judgement": "J-3",
+      "side": "opposition",
+      "command": "sh selfhost/seed-ct.sh build /tmp/ab-seed-ct",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/seed-ct.sh",
+          "line": 1
+        }
+      ],
+      "note": "旧 seed（bootstrap/ct-ast，v1.9.0）构建成功，作为后续 P1..P4 的 oracle。"
+    },
+    {
+      "id": "E-17",
+      "judgement": "J-3",
+      "side": "opposition",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/early; (move the `pub struct PuCfg { … }` BODY up to replace the forward decl, i.e. body BEFORE all readers) CT_CORE_DIR=$PWD/lib/core /tmp/ab-seed-ct build --emit-c -I /tmp/ab-dg09g/early/selfhost/ct-ast /tmp/ab-dg09g/early/selfhost/ct-ast/main.ct -o /tmp/ab-build2",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "(seed exit 0; 258 C files emitted; cc linked clean)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": ".temp/wt-sh209-dg09g/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 87
+        },
+        {
+          "file": "/tmp/ab-build2/ParseUnit.h",
+          "line": 67
+        }
+      ],
+      "note": "关键反证：把 record **体**挪到读者之前（即 question.md 说的『挪到读者之前』）在旧 seed 上**完全成立**——emit-c 成功、cc 链接成功、emitted C 与半成品逐字节等价（仅 #line 路径差异）。所谓 `incomplete definition` 15 errors 未能复现。"
+    },
+    {
+      "id": "E-18",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/p4; (forward decl + store at the (a) site, body moved to just before `impl PuCfg` = after ALL readers) /tmp/ab-seed-ct build --emit-c -I .../p4/selfhost/ct-ast .../p4/main.ct -o /tmp/ab-b4",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "(seed exit 0; cc linked clean)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "/tmp/ab-dg09g/p4/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 237
+        },
+        {
+          "file": "/tmp/ab-b4/ParseUnit.c",
+          "line": 122
+        }
+      ],
+      "note": "DEV 所称「前向声明 + 后置 body = `g_diag` 形态」在旧 seed 上也成立。前向声明使 emitted C 出现 `struct grammar_PuCfg;` (L57) 后再 `static struct grammar_PuCfg grammar_g_pucfg;` (L122)。"
+    },
+    {
+      "id": "E-19",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "cp -a /tmp/ab-dg09g/early /tmp/ab-dg09g/p3; (body before readers, but the `static struct PuCfg g_pucfg;` store moved AFTER the body) /tmp/ab-seed-ct build --emit-c -I .../p3/selfhost/ct-ast .../p3/main.ct -o /tmp/ab-b6",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 1,
+      "output": "/tmp/ab-dg09g/p3/selfhost/ct-ast/grammar/ParseUnit.h.ct:114:16: error: use of an undeclared variable",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "/tmp/ab-dg09g/p3/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 114
+        }
+      ],
+      "note": "找到了旧 seed 真正的排序约束：store 与 body 的**相对顺序**必须 body-先。p3 只改这一处顺序（语义等价）即得 `error: use of an undeclared variable`（L114 是 ct_cname_reset 读 g_pucfg）。p0/p4/early 三种成立写法都满足 body-before-store。"
+    },
+    {
+      "id": "E-20",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/p2; (DELETE the `struct PuCfg;` forward declaration, keep the store + body) /tmp/ab-seed-ct build --emit-c -I .../p2/... -o /tmp/ab-b5; cc -std=c99 -pedantic-errors -c /tmp/ab-b5/ParseUnit.c",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "SEED: exit 0 (258 C files emitted, cc linked clean) -- see note\n--- cc -std=c99 -pedantic-errors -c -I /tmp/ab-b5 /tmp/ab-b5/ParseUnit.c ---\nParseUnit.h.ct:101:21: error: tentative definition of variable with internal linkage has incomplete non-array type 'struct PuCfg' [-Werror,-Wtentative-definition-incomplete-type]\n  101 | static struct PuCfg grammar_g_pucfg;\n      |                     ^\nParseUnit.h.ct:101:15: note: forward declaration of 'struct PuCfg'",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "/tmp/ab-b5/ParseUnit.h",
+          "line": 67
+        },
+        {
+          "file": "/tmp/ab-b5/ParseUnit.c",
+          "line": 101
+        }
+      ],
+      "note": "**这才是 `incomplete definition` 的真实出处**：没有前向声明时，旧 seed 的 emit-c **仍 exit 0**，但成品的 .c 里 `static struct grammar_PuCfg grammar_g_pucfg;` 出现在 body 之前，cc 报 `tentative definition of variable with internal linkage has incomplete non-array type 'struct PuCfg'`。注意：seed 自身静默通过，是 cc 拦住——所以『旧 seed 报 15 errors』的归因不成立。"
+    },
+    {
+      "id": "E-21",
+      "judgement": "J-3",
+      "side": "opposition",
+      "command": "grep -n 'g_ct_dir_ncname' selfhost/ct-ast/source/Intern.h.ct; grep -n '^pub struct' selfhost/ct-ast/source/Intern.h.ct; sed -n '96,104p' selfhost/ct-ast/source/Intern.h.ct",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "63:static int g_ct_dir_ncname;\n68:    g_ct_dir_ncname = 0;\n75:    if (!type || !cname || g_ct_dir_ncname >= CT_DIR_CNAME_MAX) return -1;\n76:    for (i = 0; i < g_ct_dir_ncname; i++) {\n81:    g_ct_dir_cnames[g_ct_dir_ncname].type = type;\n82:    g_ct_dir_cnames[g_ct_dir_ncname].cname = cname;\n83:    g_ct_dir_ncname++;\n92:    for (i = 0; i < g_ct_dir_ncname; i++)\n--- record types in Intern ---\n39:pub struct Intern {\n44:pub struct InternNs {\n--- Intern table (a) lines ---\n\n/* One power-of-two slot table. An empty slot is a NULL `slot`; `len[i]` is the\n   stored byte count (meaningless while `slot[i]` is NULL). `count` is the\n   number of live rows, kept so the load factor needs no scan. */\nstatic char **g_iset;\nstatic int *g_ilen;\nstatic int g_icap;\nstatic int g_icount;",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/source/Intern.h.ct",
+          "line": 63
+        },
+        {
+          "file": "selfhost/ct-ast/source/Intern.h.ct",
+          "line": 44
+        },
+        {
+          "file": "selfhost/ct-ast/source/Intern.h.ct",
+          "line": 100
+        },
+        {
+          "file": "selfhost/ct-ast/source/Intern.h.ct",
+          "line": 107
+        }
+      ],
+      "note": "Intern.h.ct 与 ParseUnit.h.ct **结构不同**：`g_ct_dir_ncname`(L63) 的读者是 `pub void ct_dir_cname_reset`(L66) 等**文件级 free 函数**，而这些函数与 `impl InternNs`(L107) 一样都在前面所有 record 之后。即 Intern **没有**「读者在 record 定义之前」的结构——它的 (a) 定义与 record 之间的相对顺序不受约束（可前可后）。所以「Intern 同阻」的预测不成立。"
+    },
+    {
+      "id": "E-22",
+      "judgement": "J-3",
+      "side": "opposition",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/intern; (put g_ct_dir_ncname on a FORWARD-DECLARED `struct CtCfg` whose body sits at EOF, and the intern table on `struct ItCfg` likewise) python3 tools/check-dg09-scope.py --root /tmp/ab-dg09g/intern --report; /tmp/ab-seed-ct build --emit-c -I .../intern/selfhost/ct-ast -o /tmp/ab-b7",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "dg09-scope report  surface=selfhost/ct-ast/**/*.ct  files=131\n  definitions (mutable): 136\n  (a) a_mutable_defs   : 3 in 2 file(s)\n  (b) b_mutable_defs   : 133 in 55 file(s)\n  const_tables (excluded): 13\n  ns_stateful_types    : 26 in 20 file(s)\n  -- (a) --\n    selfhost/ct-ast/grammar/Mem2Writes.type.ct:71\tmem2_args\n    selfhost/ct-ast/grammar/Mem2Writes.type.ct:72\tmem2_calls\n    selfhost/ct-ast/source/Intern.h.ct:65\tg_ct_dir_ncname\n  -- (b) per file --\n    selfhost/ct-ast/ast/Arena.type.ct                    1\n    selfhost/ct-ast/build/Cache.type.ct                  1\n    selfhost/ct-ast/build/EmitBoundary.type.ct           1\n    selfhost/ct-ast/build/Module.h.ct                    11\n    selfhost/ct-ast/build/UnitGraph.type.ct              1\n    selfhost/ct-ast/cli/Driver.h.ct                      1\n    selfhost/ct-ast/diag/Diag.h.ct                       1\n    selfhost/ct-ast/emit/EmitWriters.h.ct                21\n    selfhost/ct-ast/emit/Emitter.h.ct                    1\n    selfhost/ct-ast/emit/Init.type.ct                    1\n    selfhost/ct-ast/grammar/Expr.h.ct                    7\n    selfhost/ct-ast/grammar/ExprAdtCtor.h.ct             1\n    selfhost/ct-ast/grammar/ExprCallCheck.type.ct        1\n    selfhost/ct-ast/grammar/ExprClosure.type.ct          1\n    selfhost/ct-ast/grammar/ExprInstantiate.type.ct      1\n    selfhost/ct-ast/grammar/ExprOptional.type.ct         1\n    selfhost/ct-ast/grammar/ExprStaticType.type.ct       1\n    selfhost/ct-ast/grammar/ExprSubscript.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypeParse.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypes.h.ct               2\n    selfhost/ct-ast/grammar/MapBuild.h.ct                1\n    selfhost/ct-ast/grammar/ParseSupport.h.ct            2\n    selfhost/ct-ast/grammar/ParseUnit.h.ct               8\n    selfhost/ct-ast/grammar/Parser.h.ct                  7\n    selfhost/ct-ast/grammar/Stmt.h.ct                    6\n    selfhost/ct-ast/grammar/StmtControl.type.ct          1\n    selfhost/ct-ast/grammar/StmtDefer.type.ct            1\n    selfhost/ct-ast/grammar/StmtLoop.type.ct             1\n    selfhost/ct-ast/grammar/StmtMatch.type.ct            2\n    selfhost/ct-ast/grammar/StmtSwitch.type.ct           1\n    selfhost/ct-ast/grammar/StmtUninit.type.ct           1\n    selfhost/ct-ast/grammar/TypeChk.type.ct              1\n    selfhost/ct-ast/lex/Lexer.type.ct                    1\n    selfhost/ct-ast/lir/CleanupPlanner.type.ct           1\n    selfhost/ct-ast/lir/LModule.type.ct                  1\n    selfhost/ct-ast/lir/LirExpect.type.ct                2\n    selfhost/ct-ast/lir/Lower.h.ct                       3\n    selfhost/ct-ast/lir/LowerExpr.type.ct                1\n    selfhost/ct-ast/lir/LowerStmt.type.ct                1\n    selfhost/ct-ast/lir/LowerTypes.type.ct               1\n    selfhost/ct-ast/pkg/PkgStore.type.ct                 2\n    selfhost/ct-ast/pkg/PkgText.h.ct                     1\n    selfhost/ct-ast/semantics/CheckEntry.type.ct         2\n    selfhost/ct-ast/semantics/Memory.type.ct             1\n    selfhost/ct-ast/semantics/OwnershipPlanner.type.ct   2\n    selfhost/ct-ast/semantics/ParseEntry.h.ct            6\n    selfhost/ct-ast/semantics/TraitSlot.type.ct          1\n    selfhost/ct-ast/semantics/TypeCheck.type.ct          1\n    selfhost/ct-ast/semantics/TypeInfer.type.ct          1\n    selfhost/ct-ast/semantics/TypeInitRewrite.type.ct    1\n    selfhost/ct-ast/source/Intern.h.ct                   3\n    selfhost/ct-ast/symbols/Symbols.type.ct              8\n    selfhost/ct-ast/tir/TBuilder.type.ct                 2\n    selfhost/ct-ast/tir/TModule.type.ct                  1\n    selfhost/ct-ast/tir/Verifier.type.ct                 1\n  -- ns_stateful_types --\n    EmitWritersNs\n    ExprStaticTypeNs\n    ExprSubscriptNs\n    ExprTypeParseNs\n    InitNs\n    InternNs\n    MatchArmNs\n    MatchGroupNs\n    Mem2WritesNs\n    PkgCommandNs\n    PkgLockNs\n    PkgMetaIndexNs\n    PkgMetaNs\n    PkgStoreNs\n    PsLeakNs\n    PsOwnNs\n    PsProbeNs\n    PsTyNs\n    StmtControlNs\n    StmtDeferNs\n    StmtLoopNs\n    StmtMatchNs\n    StmtSwitchNs\n    StmtUninitNs\n    TypeChkNs\n    TypeInitRewriteNs\n--- seed ---\nSEED_EXIT=0\n16:struct source_CtCfg;\n17:struct source_ItCfg;\n34:static struct source_CtCfg source_g_ctcfg;\n36:static struct source_ItCfg source_g_itcfg;",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "/tmp/ab-dg09g/intern/selfhost/ct-ast/source/Intern.h.ct",
+          "line": 63
+        },
+        {
+          "file": "/tmp/ab-b7/Intern.c",
+          "line": 34
+        }
+      ],
+      "note": "实测：Intern 用「前向声明 + EOF body」收 5 条 (a) -> (a) 7->3，旧 seed exit 0、cc 通过（`struct source_CtCfg;` L16 → `static struct source_CtCfg source_g_ctcfg;` L34）。代价 (b)+2（两个记录）。Intern **不同阻**。"
+    },
+    {
+      "id": "E-23",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "grep -n 'mem2_args\\|mem2_calls\\|^pub struct\\|^impl' selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "71:static Vec<struct ct_mem2_arg> mem2_args;\n72:static Vec<struct ct_mem2_call> mem2_calls;\n74:pub struct Mem2Writes {\n82:pub struct Mem2WritesNs {\n85:impl Mem2WritesNs {\n90:        if (mem2_args.len() >= CAP_LIMIT) return -1;\n96:        if (mem2_args.push(a) == 0) return -1;\n104:        if (mem2_calls.len() >= CAP_LIMIT) return -1;\n108:        if (mem2_calls.push(c) == 0) return -1;\n286:        for (e = 0; e < mem2_args.len(); e++) {\n287:            struct ct_mem2_arg *ae = mem2_args.at(e);\n305:        for (c = 0; c < mem2_calls.len(); c++) {\n306:            struct ct_mem2_call *cc = mem2_calls.at(c);",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 71
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 74
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 82
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 286
+        }
+      ],
+      "note": "Mem2Writes 与 Intern 同构：两条 (a)(L71/72) 的读者在 `impl Mem2WritesNs`(L82) 内，而该 impl 位于两条 (a) **之后**。没有任何读者在 record 定义之前 -> 同一墙不存在。注意 `pub struct Mem2Writes { int unused; }`(L74) 是一个**已有**类型，可以无新增类型地承载（见 E-11 的 p1 实测：+1 而非 +0，因为承载者本身是文件级值定义）。"
+    },
+    {
+      "id": "E-24",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "printf 'struct X;\\nstatic struct X gx;\\nstruct X { int a; };\\nint main(void){ return gx.a-1; }\\n' > /tmp/abc/t4.c; cc -std=c11 -pedantic-errors -Werror -c /tmp/abc/t4.c; cc -std=c99 -Wall -Wextra -D_DEFAULT_SOURCE -c /tmp/abc/t4.c",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "/tmp/abc/t4.c:2:17: error: tentative definition of variable with internal linkage has incomplete non-array type 'struct X' [-Werror,-Wtentative-definition-incomplete-type]\n    2 | static struct X gx;\n      |                 ^\n/tmp/abc/t4.c:1:8: note: forward declaration of 'struct X'\n    1 | struct X;\nCC_EXIT=0\n--- with seed flags (-std=c99 -Wall -Wextra), tolerant ---\nCC_EXIT=0",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/seed-ct.sh",
+          "line": 33
+        }
+      ],
+      "note": "C 层事实（非 seed 缺陷）：文件作用域 `static struct X gx;` 在 X 尚未完整前是 C6.9.2 的约束违例，但只在 -pedantic-errors/-Werror 下报错；seed 用 `-std=c99 -Wall -Wextra`（tolerant）所以静默接受。这解释了为什么 P2 的 seed 自身 exit 0 而 cc 才报错。"
+    },
+    {
+      "id": "E-25",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "cd .temp/wt-sh209-dg09g && python3 tools/pucfg_state_check.py --check; python3 tools/pucfg_state_check.py --selftest",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang/.temp/wt-sh209-dg09g",
+      "exit": 0,
+      "output": "pucfg_state: OK (the ParseUnit session flag and the #c-name scratch live on g_pucfg; the (b) pointers are untouched)\nCHECK_EXIT=0\npucfg_state_check selftest: ok (13 cases: positive + 12 regressions)\nSELFTEST_EXIT=0",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": ".temp/wt-sh209-dg09g/tools/pucfg_state_check.py",
+          "line": 1
+        },
+        {
+          "file": ".temp/wt-sh209-dg09g/test/ast/p209_pucfg_state.sh",
+          "line": 1
+        }
+      ],
+      "note": "半成品的两个新机检件自测全绿。注意：`test/ast/p209_pucfg_state.sh` 在 `selfhost/**`、`test/**` 之外——本卡 forbidden 列表含 `test/**`，故该探针的落地形态需裁判确认是否越界（见 skip/notes）。"
+    },
+    {
+      "id": "E-26",
+      "judgement": "J-4",
+      "side": "proposer",
+      "command": "python3 tools/type_cap_report.py --type Mem2Writes; grep -n 'Mem2Writes' tools/gates/type-cap-baseline.tsv",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 1,
+      "output": "Mem2Writes fields=1 methods=0 baseline=- delta=new\n--- baseline row ---",
+      "reproduced": null,
+      "anchors": [
+        {
+          "file": "tools/gates/type-cap-baseline.tsv",
+          "line": 1
+        }
+      ],
+      "note": "方案 B（放行新承载 record）要付 type-cap 的账：每个新类型须在 type-cap-baseline.tsv 新增一行 pin。若实跑失败则记 skip。"
+    },
+    {
+      "id": "E-27",
+      "judgement": "J-4",
+      "side": "proposer",
+      "command": "python3 tools/type_cap_report.py --type Diag",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "Diag fields=11 methods=31 baseline=31 delta=+0",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 37
+        }
+      ],
+      "note": "第六片把字段加进既有 Diag（10->11 = pin），**零新增类型**，所以没有 type-cap 新 pin。这是 A/C 与 B 的代价差：B 的每个承载 record 都要新 pin。"
+    },
+    {
+      "id": "E-28",
+      "judgement": "J-4",
+      "side": "opposition",
+      "command": "sed -n '74,78p' docs/decisions/D-117.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "## 重开条件\n\n`b_mutable_defs` 或 `ns_stateful_types` 上涨；(a) 收口片需要触碰 `--emit-c` 契约/`.abi.h`/runtime 才能清零；\ngate 口径漏收可复现定义（首跑越出 131–143 区间超 5 条）；卡面出现以文件数或 `ns_behavior` 为退出条件的条款；\n(b) 迁移片出现未登记 `static` 成员或以 D-116 未修缺陷为通过证据。",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 76
+        }
+      ],
+      "note": "重开条件 #1 逐字：「`b_mutable_defs` 或 `ns_stateful_types` 上涨」。它没有区分「上涨原因是历史迁移收敛」还是「上涨原因是新债务」，也没有「定向 +1 视为合规」的例外。任何方案（A/B）若落到 131，按现文本都触发重开——这一条必须由裁判改写，否则 A 与 B 在文本上等价于 C。"
+    },
+    {
+      "id": "E-29",
+      "judgement": "J-4",
+      "side": "proposer",
+      "command": "grep -n '新类型\\|新增类型\\|承载\\|record' docs/decisions/D-117.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "(no match: D-117 never mentions a carrier record or a new-type ban)",
+      "reproduced": null,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 9
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 50
+        }
+      ],
+      "note": "D-117 正文既**没有**授权「新增承载 record」，也**没有**禁止它——它只是在 §授权 L50 后给了「不授权」清单。question.md 里「片内硬约束禁止新增类型」的来源不在 D-117 文本。本席未能定位该「硬约束」的规范出处 -> 见 skip。"
+    },
+    {
+      "id": "E-30",
+      "judgement": "J-4",
+      "side": "opposition",
+      "command": "sed -n '17,22p' docs/decisions/D-117.md; ls docs/decisions/ | grep D-116",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "- **(b) 单例存储**（`struct X y` 值定义 ∪ `struct X *y` 句柄）：只降不增（ratchet）+ 逐条登记；\n  `ns_stateful_types`（零字段 `*Ns` 且状态可从文件级可达）同样只降不增。\n- **快照仲裁**：以 `tools/check-dg09-scope.py` 首跑结果为冻结基线；若与 battle 预测（a=22 / b=121 / types=29）\n  不符，**以首跑为准**并回填本文；此后任何片不得上调基线，上调即口径变更，须新 D。\n\n## 首跑快照回填（2026-12-28，`76560d834`）\n--- D-116 exists? ---\n1",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-116.md",
+          "line": 1
+        }
+      ],
+      "note": "结论性事实：若走 get() 句柄形态（第一片形态），文件级就不再有任何 (a) 也不新增 (b)——(a) 清零且 (b) 不变是**可能**的，代价是 D-116 A′（impl 内 static）与句柄语义。这说明「(a) 清零必然 (b)+1」作为普遍规律不成立，只是在 D-116 未修前提下的必然。"
+    },
+    {
+      "id": "E-31",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "grep -n '15 errors\\|incomplete definition' battle/sh209-dg09-ab/question.md; 另在 e27ce9c37..HEAD 的 git log 与 docs/ issues/ 全树检索该 15-error 记录的原始出处",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": null,
+      "output": "SKIP: question.md 与 D-117 均无『旧 seed 报 incomplete definition 15 errors』的原始命令+输出留痕，全树也检索不到该现象；本席**无法**把『15 errors』作为已复现事实，只能把它记为**未复现的主张**（本席的 P2 只能复现 1 条 cc 错误，且触发者是 cc 而非 seed）。",
+      "reproduced": null,
+      "anchors": [
+        {
+          "file": "battle/sh209-dg09-ab/question.md",
+          "line": 21
+        }
+      ],
+      "note": "无法实测，显式记 skip，不默绿。"
+    },
+    {
+      "id": "E-32",
+      "judgement": "J-4",
+      "side": "proposer",
+      "command": "grep -rn '禁止新增类型\\|不得新增类型\\|no new type' issues/selfhost/sh209-arch-hygiene-backlog.md docs/decisions/ docs/language-spec.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": null,
+      "output": "SKIP: question.md 称『片内硬约束禁止新增类型』，但本席在 D-117 / D-116 / SH-209 卡 / 主规范中未定位到该条硬约束的规范出处（D-117 §授权 的不授权清单不含新类型）。该项**无法实测**，需 EDITOR 指定出处或判定该约束不存在。",
+      "reproduced": null,
+      "anchors": [
+        {
+          "file": "battle/sh209-dg09-ab/question.md",
+          "line": 22
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 50
+        }
+      ],
+      "note": "无法实测，显式记 skip，不默绿。"
+    },
+    {
+      "id": "E-33",
+      "judgement": "J-4",
+      "side": "proposer",
+      "command": "完整 check-all / check-ast 19 门 + check-seed 两轮（对半成品或任一方案落地后）",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": null,
+      "output": "SKIP: 本席预算与职责仅限证据复现；未跑全量门禁（check-ast 1944+、check-seed 两轮）。任何方案的『既有门禁全绿』(D-117 E5) 本席**未验证**，不得据本文件认定为绿。",
+      "reproduced": null,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 62
+        }
+      ],
+      "note": "无法实测，显式记 skip，不默绿。"
+    }
+  ],
+  "summary": {
+    "verdict_scope": "只复现证据，不站边；不给出判据结论值。",
+    "J-1_findings": [
+      "(a) 数值可复现：HEAD a=11 / b=130；半成品 a=7 / b=131，且 --class b 报 VIOLATION（实测，非推演）。",
+      "「(a) 清零使 (b) +1」不是普遍规律，而是「每新增一个承载记录 = +1」：前六片 (a) 逐片 -1、-1、-1，(b) 恒 130，因为三片都把状态写进**既有** struct（LirPrinter.k / Emitter.modes / Diag.deny_deprecated），零新增定义。",
+      "隔离实验：只把 1 条 (a) 挪进一个新记录 -> (a)-1 / (b)+1；把 4 条 (a) 挪进 1 个新记录 -> (a)-4 / (b)+1。所以 +1 是 per-record，不是 per-slice、也不是 per-definition。",
+      "「必须 +1」的成立条件是两个：(i) 该 (a) 的状态无处可挂（没有可复用的既有 (b) 实例，且其 impl 不可触碰），(ii) 不得走 get() 句柄形态（D-116 A′ 未修）。两条件缺一，+1 即可避免。",
+      "半成品的 --register diff=4 是登记行号笔误（记 95/105，实际 88/98），修正后 diff=0；不改变 (b)+1 的事实。"
+    ],
+    "J-2_findings": [
+      "D-117 L17 字面把 `struct X y` 归 (b) 且只降不增；L76 重开条件 #1 逐字为『b_mutable_defs … 上涨』，无『定向 +1 豁免』例外。",
+      "因此按现行文本，任何落到 131 的方案（A 与 B 同）都触发重开条件 #1 —— A/B 在文本上差别为零，A 并不『本就被允许』。",
+      "battle sh209-dg09-scope §1.5/§K5 确实写了『(a) 实例化之后必然收敛为 … = (b) 的形态』『前五片已交付形态一律视为合规』，但那段判决**没有**沉淀成 D-117 的可机检口径条款。",
+      "反证『形态同形』：第一片 StrPool 用的是 get() 内 `static struct StrPool *pool`（函数作用域，D-117 L26 明示不计 a/b），而 ParseUnit 半成品用的是文件级值定义——两者在计数上形态不同，不是同一形态的两站。"
+    ],
+    "J-3_findings": [
+      "『旧 seed 对 PuCfg 重排报 incomplete definition 15 errors』**未能复现**：(a) body 在前、(b) body 在后、(c) 前向声明+EOF body，三种写法旧 seed 全部 exit 0 且 cc 链接成功。",
+      "旧 seed 真正的排序约束是 store 与 body 的相对先后：store 在 body **之后**（p3，语义等价）即 `error: use of an undeclared variable` @L114。成立写法都满足 body-before-store。",
+      "`incomplete definition` 的真实出处是**没有前向声明**（P2）：seed emit-c 静默 exit 0，但成品 .c 里 store 出现在 body 前，cc 报 `tentative definition … has incomplete non-array type 'struct PuCfg'`（C6.9.2；seed 的 -std=c99 -Wall -Wextra 不拦，-pedantic-errors/-Werror 才拦）。所以归因应为 cc 而非 seed，且量级是 1 条而非 15 条。",
+      "`source/Intern.h.ct` **不同阻**：其 (a) 的读者是文件级 free 函数（Intern.h.ct:66+），位于所有 record 之后——不存在『读者在 record 定义之前』的结构；实测前向声明+EOF body 收 5 条 (a) 后 seed exit 0、cc 通过（(b)+2，两个记录）。",
+      "`grammar/Mem2Writes.type.ct` 亦**不同阻**，且同构于 Intern：两条 (a)@71/72 的读者在 impl Mem2WritesNs@82 之内，而该 impl 在两条 (a) 之后；契约要点是『record 体必须在 store 之前』，Mem2Writes 无此障碍。",
+      "ParseUnit 的『读者在 PuCfg 定义之前』核心事实**有一半不成立**：`g_pe_inited` 的 3 处读者全在 PuCfg body(L214) 之后、0 处在之前；`g_ct_cname_len` 亦然。只有 `g_ct_ncname`(6 处前/2 处后) 与 `g_ct_cname_buf`(4 处前/1 处后) 真正跨 body 两侧。"
+    ],
+    "J-4_findings": [
+      "A 与 B 的 (b) 代价在**本片相同**（都 +1），差别只在 type-cap：A/C 走既有类型（如 Diag 的 10->11 = pin，零新 pin），B 每新增承载 record 都要在 tools/gates/type-cap-baseline.tsv 新增一行 pin（Mem2Writes 现为 fields=1 / baseline=- / delta=new）。",
+      "无论 A/B，D-117 §重开条件 #1 的措辞都必须改写（区分『历史迁移的定向 +1』与『新债务上涨』），否则任一方案落地即触发重开。",
+      "D-117 文本既不授权也不禁止『新增承载 record』；question.md 所称『片内硬约束禁止新增类型』本席在 D-117/D-116/SH-209 卡/主规范中未定位到出处（记 skip）。",
+      "半成品把探针放在 test/ast/p209_pucfg_state.sh，而本卡 forbidden 含 `test/**`；该落地形态是否越界需裁判确认（本席只记事实，不做判定）。"
+    ],
+    "not_green": [
+      "全量 check-all / check-ast 19 门 / check-seed 两轮未跑（E-31，skip）",
+      "『15 errors』原始留痕不存在（E-31 之后，skip）",
+      "『禁止新增类型』硬约束出处未定位（skip）"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "python3 tools/check-dg09-scope.py --class a",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 1,
+      "output": "dg09(a): a_mutable_defs=11  (target 0)  files=3 [info]\n  selfhost/ct-ast/grammar/Mem2Writes.type.ct:71  mem2_args\n  selfhost/ct-ast/grammar/Mem2Writes.type.ct:72  mem2_calls\n  selfhost/ct-ast/grammar/ParseUnit.h.ct:83  g_pe_inited\n  selfhost/ct-ast/grammar/ParseUnit.h.ct:94  g_ct_ncname\n  selfhost/ct-ast/grammar/ParseUnit.h.ct:95  g_ct_cname_buf\n  selfhost/ct-ast/grammar/ParseUnit.h.ct:96  g_ct_cname_len\n  selfhost/ct-ast/source/Intern.h.ct:63  g_ct_dir_ncname\n  selfhost/ct-ast/source/Intern.h.ct:100  g_iset\n  selfhost/ct-ast/source/Intern.h.ct:101  g_ilen\n  selfhost/ct-ast/source/Intern.h.ct:102  g_icap\n  selfhost/ct-ast/source/Intern.h.ct:103  g_icount\ndg09(a): ratchet ok (a=11 <= baseline=13, remaining=11)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 83
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 94
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 95
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 96
+        }
+      ],
+      "note": "HEAD 上 4 条 ParseUnit (a) 定义确在，a=11 / 3 files，与 D-117 §片记录回填一致；exit=1 是 --class a 的报告模式（未清零），不是失败。"
+    },
+    {
+      "id": "E-02",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "python3 tools/check-dg09-scope.py --class b",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "dg09(b): b_mutable_defs=130  baseline=130  ns_stateful_types=26  baseline=26  files=55 [info]\ndg09(b): ratchet ok",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "tools/gates/dg09-scope-baseline.tsv",
+          "line": 12
+        }
+      ],
+      "note": "HEAD b=130 == baseline 130，ratchet 绿。"
+    },
+    {
+      "id": "E-03",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "cd .temp/wt-sh209-dg09g && python3 tools/check-dg09-scope.py --class a",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang/.temp/wt-sh209-dg09g",
+      "exit": 1,
+      "output": "dg09(a): a_mutable_defs=7  (target 0)  files=2 [info]\n  selfhost/ct-ast/grammar/Mem2Writes.type.ct:71  mem2_args\n  selfhost/ct-ast/grammar/Mem2Writes.type.ct:72  mem2_calls\n  selfhost/ct-ast/source/Intern.h.ct:63  g_ct_dir_ncname\n  selfhost/ct-ast/source/Intern.h.ct:100  g_iset\n  selfhost/ct-ast/source/Intern.h.ct:101  g_ilen\n  selfhost/ct-ast/source/Intern.h.ct:102  g_icap\n  selfhost/ct-ast/source/Intern.h.ct:103  g_icount\ndg09(a): ratchet ok (a=7 <= baseline=13, remaining=7)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": ".temp/wt-sh209-dg09g/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 88
+        },
+        {
+          "file": ".temp/wt-sh209-dg09g/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 224
+        }
+      ],
+      "note": "半成品把 ParseUnit 4 条 (a) 清到 0：(a) 11->7。"
+    },
+    {
+      "id": "E-04",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "cd .temp/wt-sh209-dg09g && python3 tools/check-dg09-scope.py --class b",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang/.temp/wt-sh209-dg09g",
+      "exit": 1,
+      "output": "dg09(b): b_mutable_defs=131  baseline=130  ns_stateful_types=26  baseline=26  files=55 [info]\ndg09(b): VIOLATION b_mutable_defs=131 rose above baseline 130",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": ".temp/wt-sh209-dg09g/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 88
+        }
+      ],
+      "note": "(b) 130->131 VIOLATION：证明确实 +1。"
+    },
+    {
+      "id": "E-05",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "cd .temp/wt-sh209-dg09g && python3 tools/check-dg09-scope.py --register",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang/.temp/wt-sh209-dg09g",
+      "exit": 1,
+      "output": "dg09(b-register): rows=131  scan=131  diff=4\n  missing (in scan, not registered): selfhost/ct-ast/grammar/ParseUnit.h.ct:88 g_pucfg\n  missing (in scan, not registered): selfhost/ct-ast/grammar/ParseUnit.h.ct:98 g_ct_cnames\n  stale (registered, not in scan): selfhost/ct-ast/grammar/ParseUnit.h.ct:105 g_ct_cnames\n  stale (registered, not in scan): selfhost/ct-ast/grammar/ParseUnit.h.ct:95 g_pucfg",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": ".temp/wt-sh209-dg09g/tools/gates/dg09-b-register.tsv",
+          "line": 75
+        },
+        {
+          "file": ".temp/wt-sh209-dg09g/tools/gates/dg09-b-register.tsv",
+          "line": 76
+        }
+      ],
+      "note": "半成品自身的 register 行号写错（g_pucfg 记 95、实际 88；g_ct_cnames 记 105、实际 98）-> diff=4。这是半成品的登记缺陷，与 (b)+1 本身无关；在 /tmp 副本改正行号后 diff=0（见 E-07）。"
+    },
+    {
+      "id": "E-06",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/repo; (fix the two ParseUnit register lines to 88/98; no source change) python3 tools/check-dg09-scope.py --register",
+      "cwd": "/tmp/ab-dg09g/repo",
+      "exit": 0,
+      "output": "dg09(b-register): rows=131  scan=131  diff=0",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "tools/gates/dg09-b-register.tsv",
+          "line": 75
+        }
+      ],
+      "note": "只修登记行号后 diff=0 -> --class b 的 131 是**真实扫描值**，不是登记表噪声。"
+    },
+    {
+      "id": "E-07",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "for c in e27ce9c37 3e6d11b8b 7d9f3a911 a7de49842; do git archive $c selfhost/ct-ast | tar -x -C /tmp/ab-snap/$c; printf '%s ' $c; python3 tools/check-dg09-scope.py --root /tmp/ab-snap/$c --report | grep -E 'mutable|\\(a\\)|\\(b\\)' | tr '\\n' ' '; echo; done",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "e27ce9c37 definitions (mutable): 144 (a) a_mutable_defs : 14 in 6 file(s) (b) b_mutable_defs : 130 in 55 file(s)\n3e6d11b8b definitions (mutable): 143 (a) a_mutable_defs : 13 in 5 file(s) (b) b_mutable_defs : 130 in 55 file(s)\n7d9f3a911 definitions (mutable): 142 (a) a_mutable_defs : 12 in 4 file(s) (b) b_mutable_defs : 130 in 55 file(s)\na7de49842 definitions (mutable): 141 (a) a_mutable_defs : 11 in 3 file(s) (b) b_mutable_defs : 130 in 55 file(s)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 35
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 36
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 37
+        }
+      ],
+      "note": "第四/五/六片：每片 (a) 恰好 -1，(b) 恒 130。三片都**没有**新增文件级定义（见 E-09），与 D-117 片记录表逐格一致。"
+    },
+    {
+      "id": "E-08",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "python3 /tmp/ab_diff_b2.py <e27ce9c37 3e6d11b8b 7d9f3a911 a7de49842 /tmp/ab-dg09g/repo>  # scan_dir of tools/check-dg09-scope.py, diff of (a)/(b) name sets",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "=== e27ce9c37 : a=22 b=135 ===\n=== 3e6d11b8b : a=21 b=135 ===\n  (a) removed: ['g_lir_range_k']\n  (a) added  : []\n  (b) removed: []\n  (b) added  : []\n  b delta=+0 a delta=-1\n=== 7d9f3a911 : a=20 b=135 ===\n  (a) removed: ['g_slice_used']\n  (a) added  : []\n  (b) removed: []\n  (b) added  : []\n  b delta=+0 a delta=-1\n=== a7de49842 : a=19 b=135 ===\n  (a) removed: ['g_deny_deprecated']\n  (a) added  : []\n  (b) removed: []\n  (b) added  : []\n  b delta=+0 a delta=-1\n=== repo : a=15 b=136 ===\n  (a) removed: ['g_ct_cname_buf', 'g_ct_cname_len', 'g_ct_ncname', 'g_pe_inited']\n  (a) added  : []\n  (b) removed: []\n  (b) added  : ['g_pucfg']\n  b delta=+1 a delta=-4",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/emit/LirPrint.type.ct",
+          "line": 280
+        },
+        {
+          "file": "selfhost/ct-ast/emit/Emitter.h.ct",
+          "line": 224
+        },
+        {
+          "file": "selfhost/ct-ast/diag/Diag.h.ct",
+          "line": 34
+        }
+      ],
+      "note": "(b) removed/added 全为空，直到半成品才出现 added=[g_pucfg]、delta=+1。逐名核对：前六片 (b) 集合完全稳定。"
+    },
+    {
+      "id": "E-09",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "for c in 3e6d11b8b 7d9f3a911 a7de49842; do git show $c -- selfhost/ct-ast | grep -E '^\\+' | grep -E '^\\+\\s*(static|pub)\\s.*;'; done  # any ADDED file-scope decl in the slice",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 1,
+      "output": "(no output: zero added file-scope declarations in all three slices)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/emit/LirPrint.type.ct",
+          "line": 421
+        },
+        {
+          "file": "selfhost/ct-ast/emit/EmitterCore.type.ct",
+          "line": 313
+        },
+        {
+          "file": "selfhost/ct-ast/diag/Diag.h.ct",
+          "line": 99
+        }
+      ],
+      "note": "机制确认：第四片写进**既有** struct LirPrinter（无文件级值定义），第五片写进**既有** Emitter.modes（R5-2 分组早已存在，e27ce9c37 就有 `struct EmitModes modes;`），第六片写进**既有** g_diag 实例的字段。三片都零新增定义 -> (b) 恒 130。"
+    },
+    {
+      "id": "E-10",
+      "judgement": "J-1",
+      "side": "proposer",
+      "command": "cp -a <git archive a7de49842> /tmp/ab-dg09g/intern1; (move g_ct_dir_ncname onto a NEW `struct CtCfg` + `static struct CtCfg g_ctcfg;` at the end of Intern.h.ct) python3 tools/check-dg09-scope.py --root /tmp/ab-dg09g/intern1 --report",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "dg09-scope report  surface=selfhost/ct-ast/**/*.ct  files=131\n  definitions (mutable): 141\n  (a) a_mutable_defs   : 10 in 3 file(s)\n  (b) b_mutable_defs   : 131 in 55 file(s)\n  const_tables (excluded): 13\n  ns_stateful_types    : 26 in 20 file(s)\n  -- (a) --\n    selfhost/ct-ast/grammar/Mem2Writes.type.ct:71\tmem2_args\n    selfhost/ct-ast/grammar/Mem2Writes.type.ct:72\tmem2_calls\n    selfhost/ct-ast/grammar/ParseUnit.h.ct:83\tg_pe_inited\n    selfhost/ct-ast/grammar/ParseUnit.h.ct:94\tg_ct_ncname\n    selfhost/ct-ast/grammar/ParseUnit.h.ct:95\tg_ct_cname_buf\n    selfhost/ct-ast/grammar/ParseUnit.h.ct:96\tg_ct_cname_len\n    selfhost/ct-ast/source/Intern.h.ct:101\tg_iset\n    selfhost/ct-ast/source/Intern.h.ct:102\tg_ilen\n    selfhost/ct-ast/source/Intern.h.ct:103\tg_icap\n    selfhost/ct-ast/source/Intern.h.ct:104\tg_icount\n  -- (b) per file --\n    selfhost/ct-ast/ast/Arena.type.ct                    1\n    selfhost/ct-ast/build/Cache.type.ct                  1\n    selfhost/ct-ast/build/EmitBoundary.type.ct           1\n    selfhost/ct-ast/build/Module.h.ct                    11\n    selfhost/ct-ast/build/UnitGraph.type.ct              1\n    selfhost/ct-ast/cli/Driver.h.ct                      1\n    selfhost/ct-ast/diag/Diag.h.ct                       1\n    selfhost/ct-ast/emit/EmitWriters.h.ct                21\n    selfhost/ct-ast/emit/Emitter.h.ct                    1\n    selfhost/ct-ast/emit/Init.type.ct                    1\n    selfhost/ct-ast/grammar/Expr.h.ct                    7\n    selfhost/ct-ast/grammar/ExprAdtCtor.h.ct             1\n    selfhost/ct-ast/grammar/ExprCallCheck.type.ct        1\n    selfhost/ct-ast/grammar/ExprClosure.type.ct          1\n    selfhost/ct-ast/grammar/ExprInstantiate.type.ct      1\n    selfhost/ct-ast/grammar/ExprOptional.type.ct         1\n    selfhost/ct-ast/grammar/ExprStaticType.type.ct       1\n    selfhost/ct-ast/grammar/ExprSubscript.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypeParse.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypes.h.ct               2\n    selfhost/ct-ast/grammar/MapBuild.h.ct                1\n    selfhost/ct-ast/grammar/ParseSupport.h.ct            2\n    selfhost/ct-ast/grammar/ParseUnit.h.ct               7\n    selfhost/ct-ast/grammar/Parser.h.ct                  7\n    selfhost/ct-ast/grammar/Stmt.h.ct                    6\n    selfhost/ct-ast/grammar/StmtControl.type.ct          1\n    selfhost/ct-ast/grammar/StmtDefer.type.ct            1\n    selfhost/ct-ast/grammar/StmtLoop.type.ct             1\n    selfhost/ct-ast/grammar/StmtMatch.type.ct            2\n    selfhost/ct-ast/grammar/StmtSwitch.type.ct           1\n    selfhost/ct-ast/grammar/StmtUninit.type.ct           1\n    selfhost/ct-ast/grammar/TypeChk.type.ct              1\n    selfhost/ct-ast/lex/Lexer.type.ct                    1\n    selfhost/ct-ast/lir/CleanupPlanner.type.ct           1\n    selfhost/ct-ast/lir/LModule.type.ct                  1\n    selfhost/ct-ast/lir/LirExpect.type.ct                2\n    selfhost/ct-ast/lir/Lower.h.ct                       3\n    selfhost/ct-ast/lir/LowerExpr.type.ct                1\n    selfhost/ct-ast/lir/LowerStmt.type.ct                1\n    selfhost/ct-ast/lir/LowerTypes.type.ct               1\n    selfhost/ct-ast/pkg/PkgStore.type.ct                 2\n    selfhost/ct-ast/pkg/PkgText.h.ct                     1\n    selfhost/ct-ast/semantics/CheckEntry.type.ct         2\n    selfhost/ct-ast/semantics/Memory.type.ct             1\n    selfhost/ct-ast/semantics/OwnershipPlanner.type.ct   2\n    selfhost/ct-ast/semantics/ParseEntry.h.ct            6\n    selfhost/ct-ast/semantics/TraitSlot.type.ct          1\n    selfhost/ct-ast/semantics/TypeCheck.type.ct          1\n    selfhost/ct-ast/semantics/TypeInfer.type.ct          1\n    selfhost/ct-ast/semantics/TypeInitRewrite.type.ct    1\n    selfhost/ct-ast/source/Intern.h.ct                   2\n    selfhost/ct-ast/symbols/Symbols.type.ct              8\n    selfhost/ct-ast/tir/TBuilder.type.ct                 2\n    selfhost/ct-ast/tir/TModule.type.ct                  1\n    selfhost/ct-ast/tir/Verifier.type.ct                 1\n  -- ns_stateful_types --\n    EmitWritersNs\n    ExprStaticTypeNs\n    ExprSubscriptNs\n    ExprTypeParseNs\n    InitNs\n    InternNs\n    MatchArmNs\n    MatchGroupNs\n    Mem2WritesNs\n    PkgCommandNs\n    PkgLockNs\n    PkgMetaIndexNs\n    PkgMetaNs\n    PkgStoreNs\n    PsLeakNs\n    PsOwnNs\n    PsProbeNs\n    PsTyNs\n    StmtControlNs\n    StmtDeferNs\n    StmtLoopNs\n    StmtMatchNs\n    StmtSwitchNs\n    StmtUninitNs\n    TypeChkNs\n    TypeInitRewriteNs",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/source/Intern.h.ct",
+          "line": 63
+        },
+        {
+          "file": "tools/check-dg09-scope.py",
+          "line": 1
+        }
+      ],
+      "note": "隔离实验：只把 1 条 (a) 收进**新建**记录，其余全不动 -> (a) 11->10，(b) 130->131。证明「新增承载记录」这件事本身在 D-117 口径下就是 +1，与 ParseUnit 文件无关。"
+    },
+    {
+      "id": "E-11",
+      "judgement": "J-1",
+      "side": "opposition",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/p1; (put mem2_args/mem2_calls as fields of a NEW `static struct Mem2Writes g_mem2w;`) python3 tools/check-dg09-scope.py --root /tmp/ab-dg09g/p1 --report",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "dg09-scope report  surface=selfhost/ct-ast/**/*.ct  files=131\n  definitions (mutable): 137\n  (a) a_mutable_defs   : 5 in 1 file(s)\n  (b) b_mutable_defs   : 132 in 56 file(s)\n  const_tables (excluded): 13\n  ns_stateful_types    : 26 in 20 file(s)\n  -- (a) --\n    selfhost/ct-ast/source/Intern.h.ct:63\tg_ct_dir_ncname\n    selfhost/ct-ast/source/Intern.h.ct:100\tg_iset\n    selfhost/ct-ast/source/Intern.h.ct:101\tg_ilen\n    selfhost/ct-ast/source/Intern.h.ct:102\tg_icap\n    selfhost/ct-ast/source/Intern.h.ct:103\tg_icount\n  -- (b) per file --\n    selfhost/ct-ast/ast/Arena.type.ct                    1\n    selfhost/ct-ast/build/Cache.type.ct                  1\n    selfhost/ct-ast/build/EmitBoundary.type.ct           1\n    selfhost/ct-ast/build/Module.h.ct                    11\n    selfhost/ct-ast/build/UnitGraph.type.ct              1\n    selfhost/ct-ast/cli/Driver.h.ct                      1\n    selfhost/ct-ast/diag/Diag.h.ct                       1\n    selfhost/ct-ast/emit/EmitWriters.h.ct                21\n    selfhost/ct-ast/emit/Emitter.h.ct                    1\n    selfhost/ct-ast/emit/Init.type.ct                    1\n    selfhost/ct-ast/grammar/Expr.h.ct                    7\n    selfhost/ct-ast/grammar/ExprAdtCtor.h.ct             1\n    selfhost/ct-ast/grammar/ExprCallCheck.type.ct        1\n    selfhost/ct-ast/grammar/ExprClosure.type.ct          1\n    selfhost/ct-ast/grammar/ExprInstantiate.type.ct      1\n    selfhost/ct-ast/grammar/ExprOptional.type.ct         1\n    selfhost/ct-ast/grammar/ExprStaticType.type.ct       1\n    selfhost/ct-ast/grammar/ExprSubscript.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypeParse.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypes.h.ct               2\n    selfhost/ct-ast/grammar/MapBuild.h.ct                1\n    selfhost/ct-ast/grammar/Mem2Writes.type.ct           1\n    selfhost/ct-ast/grammar/ParseSupport.h.ct            2\n    selfhost/ct-ast/grammar/ParseUnit.h.ct               8\n    selfhost/ct-ast/grammar/Parser.h.ct                  7\n    selfhost/ct-ast/grammar/Stmt.h.ct                    6\n    selfhost/ct-ast/grammar/StmtControl.type.ct          1\n    selfhost/ct-ast/grammar/StmtDefer.type.ct            1\n    selfhost/ct-ast/grammar/StmtLoop.type.ct             1\n    selfhost/ct-ast/grammar/StmtMatch.type.ct            2\n    selfhost/ct-ast/grammar/StmtSwitch.type.ct           1\n    selfhost/ct-ast/grammar/StmtUninit.type.ct           1\n    selfhost/ct-ast/grammar/TypeChk.type.ct              1\n    selfhost/ct-ast/lex/Lexer.type.ct                    1\n    selfhost/ct-ast/lir/CleanupPlanner.type.ct           1\n    selfhost/ct-ast/lir/LModule.type.ct                  1\n    selfhost/ct-ast/lir/LirExpect.type.ct                2\n    selfhost/ct-ast/lir/Lower.h.ct                       3\n    selfhost/ct-ast/lir/LowerExpr.type.ct                1\n    selfhost/ct-ast/lir/LowerStmt.type.ct                1\n    selfhost/ct-ast/lir/LowerTypes.type.ct               1\n    selfhost/ct-ast/pkg/PkgStore.type.ct                 2\n    selfhost/ct-ast/pkg/PkgText.h.ct                     1\n    selfhost/ct-ast/semantics/CheckEntry.type.ct         2\n    selfhost/ct-ast/semantics/Memory.type.ct             1\n    selfhost/ct-ast/semantics/OwnershipPlanner.type.ct   2\n    selfhost/ct-ast/semantics/ParseEntry.h.ct            6\n    selfhost/ct-ast/semantics/TraitSlot.type.ct          1\n    selfhost/ct-ast/semantics/TypeCheck.type.ct          1\n    selfhost/ct-ast/semantics/TypeInfer.type.ct          1\n    selfhost/ct-ast/semantics/TypeInitRewrite.type.ct    1\n    selfhost/ct-ast/source/Intern.h.ct                   1\n    selfhost/ct-ast/symbols/Symbols.type.ct              8\n    selfhost/ct-ast/tir/TBuilder.type.ct                 2\n    selfhost/ct-ast/tir/TModule.type.ct                  1\n    selfhost/ct-ast/tir/Verifier.type.ct                 1\n  -- ns_stateful_types --\n    EmitWritersNs\n    ExprStaticTypeNs\n    ExprSubscriptNs\n    ExprTypeParseNs\n    InitNs\n    InternNs\n    MatchArmNs\n    MatchGroupNs\n    Mem2WritesNs\n    PkgCommandNs\n    PkgLockNs\n    PkgMetaIndexNs\n    PkgMetaNs\n    PkgStoreNs\n    PsLeakNs\n    PsOwnNs\n    PsProbeNs\n    PsTyNs\n    StmtControlNs\n    StmtDeferNs\n    StmtLoopNs\n    StmtMatchNs\n    StmtSwitchNs\n    StmtUninitNs\n    TypeChkNs\n    TypeInitRewriteNs",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 71
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 72
+        }
+      ],
+      "note": "反证：4 条 (a) 收进**一个**新记录 -> (a) 7->3，但 (b) 131->132（+1 而不是 +4）。「(a) 清零使 (b) +1」的 +1 是**每记录 +1**，不是每片 +1；同一文件有 4 条 (a) 时用 1 个记录只需 +1。"
+    },
+    {
+      "id": "E-12",
+      "judgement": "J-2",
+      "side": "proposer",
+      "command": "sed -n '9,22p;74,78p' docs/decisions/D-117.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "## 裁定\n\nbattle `sh209-dg09-scope` 判 **C′**（条件组合）：保留 (a) 值形态 / (b) 单例存储的二分，\n但**计数单位一律为「定义」**，文件数与类型数不得作退出判据，`ns_behavior` 不得作退出条件\n（其只读 `oo-type-spec.tsv` 的 action 列，在 HEAD 结构性恒 0）。\n\n- **(a) 值形态**（非 const、非 struct/union 值、指针目标非 struct/union）：按定义数清白，退出目标 0。\n  `struct X *y` 判归 **(b)**（状态在 `X` 实例里，指针只是持有槽）。\n- **(b) 单例存储**（`struct X y` 值定义 ∪ `struct X *y` 句柄）：只降不增（ratchet）+ 逐条登记；\n  `ns_stateful_types`（零字段 `*Ns` 且状态可从文件级可达）同样只降不增。\n- **快照仲裁**：以 `tools/check-dg09-scope.py` 首跑结果为冻结基线；若与 battle 预测（a=22 / b=121 / types=29）\n  不符，**以首跑为准**并回填本文；此后任何片不得上调基线，上调即口径变更，须新 D。\n\n## 首跑快照回填（2026-12-28，`76560d834`）\n## 重开条件\n\n`b_mutable_defs` 或 `ns_stateful_types` 上涨；(a) 收口片需要触碰 `--emit-c` 契约/`.abi.h`/runtime 才能清零；\ngate 口径漏收可复现定义（首跑越出 131–143 区间超 5 条）；卡面出现以文件数或 `ns_behavior` 为退出条件的条款；\n(b) 迁移片出现未登记 `static` 成员或以 D-116 未修缺陷为通过证据。",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 17
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 26
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 74
+        }
+      ],
+      "note": "原文两处相抵：(i) §裁定 L17 把 `struct X y` 值定义归 (b) 且「只降不增」；(ii) §重开条件 L76「b_mutable_defs … 上涨」即触发重开。故按字面读，新增 `static struct PuCfg g_pucfg;` 既是 (b) 条目又直接命中重开条件 #1。这是双侧都要面对的文本事实。"
+    },
+    {
+      "id": "E-13",
+      "judgement": "J-2",
+      "side": "opposition",
+      "command": "sed -n '145,156p;168,170p;271,274p' battle/sh209-dg09-scope/verdict.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "```\n\n本席修改的只有 `/tmp` 下的临时脚本；仓库内**未改**任何文件。\n\n### 1.5 影响 J-4 判决形态的三条前置事实\n\n1. **前五片终态 = (b) 形状**：第一片 `ast/StrPool.type.ct:39-46` 的 `impl StrPool { pub static struct StrPool *get(void) { static struct StrPool *pool; … } }`，\n   第二片卡面 L64「句柄为 `get()` 内 function-local static」与同段「唯一保留的文件级名字是 `static struct StrPool *g_strpool`」**自相矛盾**（两说不兼容，实测为前一种）。\n   → **(a) 实例化之后必然收敛为\"进程期唯一 + 句柄\"= (b) 的形态**。这不是 A 的失败，而是**口径必须把\"迁移的两阶段\"讲清楚**：\n   **(a) = 形态层（裸值/裸指针在文件级）→ 清零；(b) = 持有层（进程期唯一实例 + 句柄）→ 冻结 + 登记**。\n2. **卡面「5 个文件」的构成**：本席按 claim E1-2 与卡面 L78-81 对账——卡面 5 文件 = `Diag.h.ct`、`Emitter.h.ct`、`LirPrint.type.ct`、`ParseUnit.h.ct`、`Intern.h.ct` 在\n   L1 时点（`e27ce9c37`）的\"非 const `g_*` 裸标量/裸指针\"文件数；`LirPrint` 已于第四片清掉（HEAD 实测 0 条，`g_lir_range_k` 只剩注释）。**故卡面数字在 HEAD 上已过期**。\n| **K3** | `ns_behavior` 结构性恒 0（只读 TSV `action` 列，不读源码），不能作退出条件 | **采纳（与 REV F3 一致）**。§3.2 明确把 `ns_behavior` **移出**退出条件，只保留为\"台账诚实性\"的辅助信号。 |\n| **K4** | `struct X *` 归属（算 a 还是 b）会让 (a) 文件数在 4 与 8 之间摆动 | **裁定为 (b)，并靠换单位彻底消解**：**(a)/(b) 的计数单位改为\"定义\"，文件数退出判据废除**，摆动随之消失；(a) 的 clean-set = **13 条非 struct 值形态定义**，(b) 的 set 含 **9 条 `struct X *` 定义**。理由不是\"数好看\"，而是**判据不同源**：`struct X *` 的\"状态\"在**被指对象里**（像 `g_pe_arena` 指向 `Arena` 实例、`g_ce_ty` 指向 `TypeCheck`），指针本身只是**别名的持有槽**——它属于\"句柄\"这一类，与第一片收口后保留的 `static struct StrPool *pool` 同形。**把句柄算成值形态，会把第一片的终态判成\"未完成\"，与 §1.5 的事实冲突。** |\n| **K5** | 前五片\"实例 + `get()` 句柄\"终态与 (b) 单例同形——两者更像同一迁移的前后两阶段 | **采纳为判决的核心结构**：本判决把 DG-09 定义为**两个阶段**——**阶段 I（形态清零，本卡，退出判据在此）**、**阶段 II（持有层单例化/去单例，另卡 + D-117 授权）**。A/B 的\"二分\"因此不是\"两类债务\"，而是**同一条路的两站**。这也是 B 的\"覆盖全部\"在本卡内**不做**、但**必须登记**的理由。 |\n\n- **约束**：SH-209 的 DG-09 子项口径、后续三片（及 (a) 其余片）的验收判据、(b) 的登记/迁移承接方式、卡面数值更正授权。\n- **不约束 / 不改动**：D-116 的 A′ 形态、前五片的已交付形态（**一律视为合规**——§1.5 已论证\"实例 + `get()` 句柄\"是 (b) 合法形态）、\n  `ct-ast-static-instance-receiver` 的修复顺序、`docs/language-spec.md`、ABI 各基线。",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "battle/sh209-dg09-scope/verdict.md",
+          "line": 153
+        },
+        {
+          "file": "battle/sh209-dg09-scope/verdict.md",
+          "line": 154
+        },
+        {
+          "file": "battle/sh209-dg09-scope/verdict.md",
+          "line": 170
+        },
+        {
+          "file": "battle/sh209-dg09-scope/verdict.md",
+          "line": 273
+        }
+      ],
+      "note": "§1.5/§K5 原文把 DG-09 定为两阶段，并写「(a) 实例化之后必然收敛为『进程期唯一 + 句柄』= (b) 的形态」「前五片的已交付形态一律视为合规」。即 §1.5 已把「(a)→(b) 合法收敛」写进判决，但 D-117 正文未把这一点做成可机检的口径条款——这正是 J-2 的争点。"
+    },
+    {
+      "id": "E-14",
+      "judgement": "J-2",
+      "side": "opposition",
+      "command": "sed -n '30,40p' selfhost/ct-ast/ast/StrPool.type.ct",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "int  cap;\n}\n\n/* The one process-lifetime instance, matching the old `Arena` field's\n   lifetime: a handle, never the state. */\nstruct StrPool;\nimpl StrPool {\n    /* The instance the pool entries run on; it is created on first use and\n       never released, so it is process-lifetime behind a pointer rather than a\n       by-value file-scope object (SH-209 DG-09). */\n    pub static struct StrPool *get(void)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/ast/StrPool.type.ct",
+          "line": 41
+        },
+        {
+          "file": "selfhost/ct-ast/ast/StrPool.type.ct",
+          "line": 44
+        }
+      ],
+      "note": "第一片终态实证：`get()` 内 `static struct StrPool *pool` 是**函数作用域**，D-117 §裁定 L26 明写不计入 (a)/(b)。所以第一片那种「实例 + get()」形态**不产生 (b)**；而 ParseUnit 半成品用的是文件级 `static struct PuCfg g_pucfg;`，**必然产生 (b)**。两者不是同一形态——『(a)→(b) 合法收敛』这句话在计数上并不自动成立。"
+    },
+    {
+      "id": "E-15",
+      "judgement": "J-2",
+      "side": "opposition",
+      "command": "grep -n 'get()' docs/decisions/D-117.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "47:前向声明、`get()` 内 `static`、`struct X *`→(b)、`namespace`/`import`、`typedef`。\n48:- **前五片已交付形态一律合规**：`get()` 内的 `static` 属函数作用域，不计入 (a)/(b)。",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 26
+        }
+      ],
+      "note": "D-117 里唯一提到 get() 的地方只说明函数作用域 static 不计，(b) 判据本身（L17）没有「记录承载之 +1 可豁免」的出口。"
+    },
+    {
+      "id": "E-16",
+      "judgement": "J-3",
+      "side": "opposition",
+      "command": "sh selfhost/seed-ct.sh build /tmp/ab-seed-ct",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "(no output)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/seed-ct.sh",
+          "line": 1
+        }
+      ],
+      "note": "旧 seed（bootstrap/ct-ast，v1.9.0）构建成功，作为后续 P1..P4 的 oracle。"
+    },
+    {
+      "id": "E-17",
+      "judgement": "J-3",
+      "side": "opposition",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/early; (move the `pub struct PuCfg { … }` BODY up to replace the forward decl, i.e. body BEFORE all readers) CT_CORE_DIR=$PWD/lib/core /tmp/ab-seed-ct build --emit-c -I /tmp/ab-dg09g/early/selfhost/ct-ast /tmp/ab-dg09g/early/selfhost/ct-ast/main.ct -o /tmp/ab-build2",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "(seed exit 0; 258 C files emitted; cc linked clean)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": ".temp/wt-sh209-dg09g/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 87
+        },
+        {
+          "file": "/tmp/ab-build2/ParseUnit.h",
+          "line": 67
+        }
+      ],
+      "note": "关键反证：把 record **体**挪到读者之前（即 question.md 说的『挪到读者之前』）在旧 seed 上**完全成立**——emit-c 成功、cc 链接成功、emitted C 与半成品逐字节等价（仅 #line 路径差异）。所谓 `incomplete definition` 15 errors 未能复现。"
+    },
+    {
+      "id": "E-18",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/p4; (forward decl + store at the (a) site, body moved to just before `impl PuCfg` = after ALL readers) /tmp/ab-seed-ct build --emit-c -I .../p4/selfhost/ct-ast .../p4/main.ct -o /tmp/ab-b4",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "(seed exit 0; cc linked clean)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "/tmp/ab-dg09g/p4/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 237
+        },
+        {
+          "file": "/tmp/ab-b4/ParseUnit.c",
+          "line": 122
+        }
+      ],
+      "note": "DEV 所称「前向声明 + 后置 body = `g_diag` 形态」在旧 seed 上也成立。前向声明使 emitted C 出现 `struct grammar_PuCfg;` (L57) 后再 `static struct grammar_PuCfg grammar_g_pucfg;` (L122)。"
+    },
+    {
+      "id": "E-19",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "cp -a /tmp/ab-dg09g/early /tmp/ab-dg09g/p3; (body before readers, but the `static struct PuCfg g_pucfg;` store moved AFTER the body) /tmp/ab-seed-ct build --emit-c -I .../p3/selfhost/ct-ast .../p3/main.ct -o /tmp/ab-b6",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 1,
+      "output": "/tmp/ab-dg09g/p3/selfhost/ct-ast/grammar/ParseUnit.h.ct:114:16: error: use of an undeclared variable",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "/tmp/ab-dg09g/p3/selfhost/ct-ast/grammar/ParseUnit.h.ct",
+          "line": 114
+        }
+      ],
+      "note": "找到了旧 seed 真正的排序约束：store 与 body 的**相对顺序**必须 body-先。p3 只改这一处顺序（语义等价）即得 `error: use of an undeclared variable`（L114 是 ct_cname_reset 读 g_pucfg）。p0/p4/early 三种成立写法都满足 body-before-store。"
+    },
+    {
+      "id": "E-20",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/p2; (DELETE the `struct PuCfg;` forward declaration, keep the store + body) /tmp/ab-seed-ct build --emit-c -I .../p2/... -o /tmp/ab-b5; cc -std=c99 -pedantic-errors -c /tmp/ab-b5/ParseUnit.c",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "SEED: exit 0 (258 C files emitted, cc linked clean) -- see note\n--- cc -std=c99 -pedantic-errors -c -I /tmp/ab-b5 /tmp/ab-b5/ParseUnit.c ---\nParseUnit.h.ct:101:21: error: tentative definition of variable with internal linkage has incomplete non-array type 'struct PuCfg' [-Werror,-Wtentative-definition-incomplete-type]\n  101 | static struct PuCfg grammar_g_pucfg;\n      |                     ^\nParseUnit.h.ct:101:15: note: forward declaration of 'struct PuCfg'",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "/tmp/ab-b5/ParseUnit.h",
+          "line": 67
+        },
+        {
+          "file": "/tmp/ab-b5/ParseUnit.c",
+          "line": 101
+        }
+      ],
+      "note": "**这才是 `incomplete definition` 的真实出处**：没有前向声明时，旧 seed 的 emit-c **仍 exit 0**，但成品的 .c 里 `static struct grammar_PuCfg grammar_g_pucfg;` 出现在 body 之前，cc 报 `tentative definition of variable with internal linkage has incomplete non-array type 'struct PuCfg'`。注意：seed 自身静默通过，是 cc 拦住——所以『旧 seed 报 15 errors』的归因不成立。"
+    },
+    {
+      "id": "E-21",
+      "judgement": "J-3",
+      "side": "opposition",
+      "command": "grep -n 'g_ct_dir_ncname' selfhost/ct-ast/source/Intern.h.ct; grep -n '^pub struct' selfhost/ct-ast/source/Intern.h.ct; sed -n '96,104p' selfhost/ct-ast/source/Intern.h.ct",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "63:static int g_ct_dir_ncname;\n68:    g_ct_dir_ncname = 0;\n75:    if (!type || !cname || g_ct_dir_ncname >= CT_DIR_CNAME_MAX) return -1;\n76:    for (i = 0; i < g_ct_dir_ncname; i++) {\n81:    g_ct_dir_cnames[g_ct_dir_ncname].type = type;\n82:    g_ct_dir_cnames[g_ct_dir_ncname].cname = cname;\n83:    g_ct_dir_ncname++;\n92:    for (i = 0; i < g_ct_dir_ncname; i++)\n--- record types in Intern ---\n39:pub struct Intern {\n44:pub struct InternNs {\n--- Intern table (a) lines ---\n\n/* One power-of-two slot table. An empty slot is a NULL `slot`; `len[i]` is the\n   stored byte count (meaningless while `slot[i]` is NULL). `count` is the\n   number of live rows, kept so the load factor needs no scan. */\nstatic char **g_iset;\nstatic int *g_ilen;\nstatic int g_icap;\nstatic int g_icount;",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/source/Intern.h.ct",
+          "line": 63
+        },
+        {
+          "file": "selfhost/ct-ast/source/Intern.h.ct",
+          "line": 44
+        },
+        {
+          "file": "selfhost/ct-ast/source/Intern.h.ct",
+          "line": 100
+        },
+        {
+          "file": "selfhost/ct-ast/source/Intern.h.ct",
+          "line": 107
+        }
+      ],
+      "note": "Intern.h.ct 与 ParseUnit.h.ct **结构不同**：`g_ct_dir_ncname`(L63) 的读者是 `pub void ct_dir_cname_reset`(L66) 等**文件级 free 函数**，而这些函数与 `impl InternNs`(L107) 一样都在前面所有 record 之后。即 Intern **没有**「读者在 record 定义之前」的结构——它的 (a) 定义与 record 之间的相对顺序不受约束（可前可后）。所以「Intern 同阻」的预测不成立。"
+    },
+    {
+      "id": "E-22",
+      "judgement": "J-3",
+      "side": "opposition",
+      "command": "cp -a .temp/wt-sh209-dg09g /tmp/ab-dg09g/intern; (put g_ct_dir_ncname on a FORWARD-DECLARED `struct CtCfg` whose body sits at EOF, and the intern table on `struct ItCfg` likewise) python3 tools/check-dg09-scope.py --root /tmp/ab-dg09g/intern --report; /tmp/ab-seed-ct build --emit-c -I .../intern/selfhost/ct-ast -o /tmp/ab-b7",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "dg09-scope report  surface=selfhost/ct-ast/**/*.ct  files=131\n  definitions (mutable): 136\n  (a) a_mutable_defs   : 3 in 2 file(s)\n  (b) b_mutable_defs   : 133 in 55 file(s)\n  const_tables (excluded): 13\n  ns_stateful_types    : 26 in 20 file(s)\n  -- (a) --\n    selfhost/ct-ast/grammar/Mem2Writes.type.ct:71\tmem2_args\n    selfhost/ct-ast/grammar/Mem2Writes.type.ct:72\tmem2_calls\n    selfhost/ct-ast/source/Intern.h.ct:65\tg_ct_dir_ncname\n  -- (b) per file --\n    selfhost/ct-ast/ast/Arena.type.ct                    1\n    selfhost/ct-ast/build/Cache.type.ct                  1\n    selfhost/ct-ast/build/EmitBoundary.type.ct           1\n    selfhost/ct-ast/build/Module.h.ct                    11\n    selfhost/ct-ast/build/UnitGraph.type.ct              1\n    selfhost/ct-ast/cli/Driver.h.ct                      1\n    selfhost/ct-ast/diag/Diag.h.ct                       1\n    selfhost/ct-ast/emit/EmitWriters.h.ct                21\n    selfhost/ct-ast/emit/Emitter.h.ct                    1\n    selfhost/ct-ast/emit/Init.type.ct                    1\n    selfhost/ct-ast/grammar/Expr.h.ct                    7\n    selfhost/ct-ast/grammar/ExprAdtCtor.h.ct             1\n    selfhost/ct-ast/grammar/ExprCallCheck.type.ct        1\n    selfhost/ct-ast/grammar/ExprClosure.type.ct          1\n    selfhost/ct-ast/grammar/ExprInstantiate.type.ct      1\n    selfhost/ct-ast/grammar/ExprOptional.type.ct         1\n    selfhost/ct-ast/grammar/ExprStaticType.type.ct       1\n    selfhost/ct-ast/grammar/ExprSubscript.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypeParse.type.ct        1\n    selfhost/ct-ast/grammar/ExprTypes.h.ct               2\n    selfhost/ct-ast/grammar/MapBuild.h.ct                1\n    selfhost/ct-ast/grammar/ParseSupport.h.ct            2\n    selfhost/ct-ast/grammar/ParseUnit.h.ct               8\n    selfhost/ct-ast/grammar/Parser.h.ct                  7\n    selfhost/ct-ast/grammar/Stmt.h.ct                    6\n    selfhost/ct-ast/grammar/StmtControl.type.ct          1\n    selfhost/ct-ast/grammar/StmtDefer.type.ct            1\n    selfhost/ct-ast/grammar/StmtLoop.type.ct             1\n    selfhost/ct-ast/grammar/StmtMatch.type.ct            2\n    selfhost/ct-ast/grammar/StmtSwitch.type.ct           1\n    selfhost/ct-ast/grammar/StmtUninit.type.ct           1\n    selfhost/ct-ast/grammar/TypeChk.type.ct              1\n    selfhost/ct-ast/lex/Lexer.type.ct                    1\n    selfhost/ct-ast/lir/CleanupPlanner.type.ct           1\n    selfhost/ct-ast/lir/LModule.type.ct                  1\n    selfhost/ct-ast/lir/LirExpect.type.ct                2\n    selfhost/ct-ast/lir/Lower.h.ct                       3\n    selfhost/ct-ast/lir/LowerExpr.type.ct                1\n    selfhost/ct-ast/lir/LowerStmt.type.ct                1\n    selfhost/ct-ast/lir/LowerTypes.type.ct               1\n    selfhost/ct-ast/pkg/PkgStore.type.ct                 2\n    selfhost/ct-ast/pkg/PkgText.h.ct                     1\n    selfhost/ct-ast/semantics/CheckEntry.type.ct         2\n    selfhost/ct-ast/semantics/Memory.type.ct             1\n    selfhost/ct-ast/semantics/OwnershipPlanner.type.ct   2\n    selfhost/ct-ast/semantics/ParseEntry.h.ct            6\n    selfhost/ct-ast/semantics/TraitSlot.type.ct          1\n    selfhost/ct-ast/semantics/TypeCheck.type.ct          1\n    selfhost/ct-ast/semantics/TypeInfer.type.ct          1\n    selfhost/ct-ast/semantics/TypeInitRewrite.type.ct    1\n    selfhost/ct-ast/source/Intern.h.ct                   3\n    selfhost/ct-ast/symbols/Symbols.type.ct              8\n    selfhost/ct-ast/tir/TBuilder.type.ct                 2\n    selfhost/ct-ast/tir/TModule.type.ct                  1\n    selfhost/ct-ast/tir/Verifier.type.ct                 1\n  -- ns_stateful_types --\n    EmitWritersNs\n    ExprStaticTypeNs\n    ExprSubscriptNs\n    ExprTypeParseNs\n    InitNs\n    InternNs\n    MatchArmNs\n    MatchGroupNs\n    Mem2WritesNs\n    PkgCommandNs\n    PkgLockNs\n    PkgMetaIndexNs\n    PkgMetaNs\n    PkgStoreNs\n    PsLeakNs\n    PsOwnNs\n    PsProbeNs\n    PsTyNs\n    StmtControlNs\n    StmtDeferNs\n    StmtLoopNs\n    StmtMatchNs\n    StmtSwitchNs\n    StmtUninitNs\n    TypeChkNs\n    TypeInitRewriteNs\n--- seed ---\nSEED_EXIT=0\n16:struct source_CtCfg;\n17:struct source_ItCfg;\n34:static struct source_CtCfg source_g_ctcfg;\n36:static struct source_ItCfg source_g_itcfg;",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "/tmp/ab-dg09g/intern/selfhost/ct-ast/source/Intern.h.ct",
+          "line": 63
+        },
+        {
+          "file": "/tmp/ab-b7/Intern.c",
+          "line": 34
+        }
+      ],
+      "note": "实测：Intern 用「前向声明 + EOF body」收 5 条 (a) -> (a) 7->3，旧 seed exit 0、cc 通过（`struct source_CtCfg;` L16 → `static struct source_CtCfg source_g_ctcfg;` L34）。代价 (b)+2（两个记录）。Intern **不同阻**。"
+    },
+    {
+      "id": "E-23",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "grep -n 'mem2_args\\|mem2_calls\\|^pub struct\\|^impl' selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "71:static Vec<struct ct_mem2_arg> mem2_args;\n72:static Vec<struct ct_mem2_call> mem2_calls;\n74:pub struct Mem2Writes {\n82:pub struct Mem2WritesNs {\n85:impl Mem2WritesNs {\n90:        if (mem2_args.len() >= CAP_LIMIT) return -1;\n96:        if (mem2_args.push(a) == 0) return -1;\n104:        if (mem2_calls.len() >= CAP_LIMIT) return -1;\n108:        if (mem2_calls.push(c) == 0) return -1;\n286:        for (e = 0; e < mem2_args.len(); e++) {\n287:            struct ct_mem2_arg *ae = mem2_args.at(e);\n305:        for (c = 0; c < mem2_calls.len(); c++) {\n306:            struct ct_mem2_call *cc = mem2_calls.at(c);",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 71
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 74
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 82
+        },
+        {
+          "file": "selfhost/ct-ast/grammar/Mem2Writes.type.ct",
+          "line": 286
+        }
+      ],
+      "note": "Mem2Writes 与 Intern 同构：两条 (a)(L71/72) 的读者在 `impl Mem2WritesNs`(L82) 内，而该 impl 位于两条 (a) **之后**。没有任何读者在 record 定义之前 -> 同一墙不存在。注意 `pub struct Mem2Writes { int unused; }`(L74) 是一个**已有**类型，可以无新增类型地承载（见 E-11 的 p1 实测：+1 而非 +0，因为承载者本身是文件级值定义）。"
+    },
+    {
+      "id": "E-24",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "printf 'struct X;\\nstatic struct X gx;\\nstruct X { int a; };\\nint main(void){ return gx.a-1; }\\n' > /tmp/abc/t4.c; cc -std=c11 -pedantic-errors -Werror -c /tmp/abc/t4.c; cc -std=c99 -Wall -Wextra -D_DEFAULT_SOURCE -c /tmp/abc/t4.c",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "/tmp/abc/t4.c:2:17: error: tentative definition of variable with internal linkage has incomplete non-array type 'struct X' [-Werror,-Wtentative-definition-incomplete-type]\n    2 | static struct X gx;\n      |                 ^\n/tmp/abc/t4.c:1:8: note: forward declaration of 'struct X'\n    1 | struct X;\nCC_EXIT=0\n--- with seed flags (-std=c99 -Wall -Wextra), tolerant ---\nCC_EXIT=0",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "selfhost/seed-ct.sh",
+          "line": 33
+        }
+      ],
+      "note": "C 层事实（非 seed 缺陷）：文件作用域 `static struct X gx;` 在 X 尚未完整前是 C6.9.2 的约束违例，但只在 -pedantic-errors/-Werror 下报错；seed 用 `-std=c99 -Wall -Wextra`（tolerant）所以静默接受。这解释了为什么 P2 的 seed 自身 exit 0 而 cc 才报错。"
+    },
+    {
+      "id": "E-25",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "cd .temp/wt-sh209-dg09g && python3 tools/pucfg_state_check.py --check; python3 tools/pucfg_state_check.py --selftest",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang/.temp/wt-sh209-dg09g",
+      "exit": 0,
+      "output": "pucfg_state: OK (the ParseUnit session flag and the #c-name scratch live on g_pucfg; the (b) pointers are untouched)\nCHECK_EXIT=0\npucfg_state_check selftest: ok (13 cases: positive + 12 regressions)\nSELFTEST_EXIT=0",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": ".temp/wt-sh209-dg09g/tools/pucfg_state_check.py",
+          "line": 1
+        },
+        {
+          "file": ".temp/wt-sh209-dg09g/test/ast/p209_pucfg_state.sh",
+          "line": 1
+        }
+      ],
+      "note": "半成品的两个新机检件自测全绿。注意：`test/ast/p209_pucfg_state.sh` 在 `selfhost/**`、`test/**` 之外——本卡 forbidden 列表含 `test/**`，故该探针的落地形态需裁判确认是否越界（见 skip/notes）。"
+    },
+    {
+      "id": "E-26",
+      "judgement": "J-4",
+      "side": "proposer",
+      "command": "python3 tools/type_cap_report.py --type Mem2Writes; grep -n 'Mem2Writes' tools/gates/type-cap-baseline.tsv",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 1,
+      "output": "Mem2Writes fields=1 methods=0 baseline=- delta=new\n--- baseline row ---",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "tools/gates/type-cap-baseline.tsv",
+          "line": 1
+        }
+      ],
+      "note": "方案 B（放行新承载 record）要付 type-cap 的账：每个新类型须在 type-cap-baseline.tsv 新增一行 pin。若实跑失败则记 skip。"
+    },
+    {
+      "id": "E-27",
+      "judgement": "J-4",
+      "side": "proposer",
+      "command": "python3 tools/type_cap_report.py --type Diag",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "Diag fields=11 methods=31 baseline=31 delta=+0",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 37
+        }
+      ],
+      "note": "第六片把字段加进既有 Diag（10->11 = pin），**零新增类型**，所以没有 type-cap 新 pin。这是 A/C 与 B 的代价差：B 的每个承载 record 都要新 pin。"
+    },
+    {
+      "id": "E-28",
+      "judgement": "J-4",
+      "side": "opposition",
+      "command": "sed -n '74,78p' docs/decisions/D-117.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "## 重开条件\n\n`b_mutable_defs` 或 `ns_stateful_types` 上涨；(a) 收口片需要触碰 `--emit-c` 契约/`.abi.h`/runtime 才能清零；\ngate 口径漏收可复现定义（首跑越出 131–143 区间超 5 条）；卡面出现以文件数或 `ns_behavior` 为退出条件的条款；\n(b) 迁移片出现未登记 `static` 成员或以 D-116 未修缺陷为通过证据。",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 76
+        }
+      ],
+      "note": "重开条件 #1 逐字：「`b_mutable_defs` 或 `ns_stateful_types` 上涨」。它没有区分「上涨原因是历史迁移收敛」还是「上涨原因是新债务」，也没有「定向 +1 视为合规」的例外。任何方案（A/B）若落到 131，按现文本都触发重开——这一条必须由裁判改写，否则 A 与 B 在文本上等价于 C。"
+    },
+    {
+      "id": "E-29",
+      "judgement": "J-4",
+      "side": "proposer",
+      "command": "grep -n '新类型\\|新增类型\\|承载\\|record' docs/decisions/D-117.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "(no match: D-117 never mentions a carrier record or a new-type ban)",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 9
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 50
+        }
+      ],
+      "note": "D-117 正文既**没有**授权「新增承载 record」，也**没有**禁止它——它只是在 §授权 L50 后给了「不授权」清单。question.md 里「片内硬约束禁止新增类型」的来源不在 D-117 文本。本席未能定位该「硬约束」的规范出处 -> 见 skip。"
+    },
+    {
+      "id": "E-30",
+      "judgement": "J-4",
+      "side": "opposition",
+      "command": "sed -n '17,22p' docs/decisions/D-117.md; ls docs/decisions/ | grep D-116",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": 0,
+      "output": "- **(b) 单例存储**（`struct X y` 值定义 ∪ `struct X *y` 句柄）：只降不增（ratchet）+ 逐条登记；\n  `ns_stateful_types`（零字段 `*Ns` 且状态可从文件级可达）同样只降不增。\n- **快照仲裁**：以 `tools/check-dg09-scope.py` 首跑结果为冻结基线；若与 battle 预测（a=22 / b=121 / types=29）\n  不符，**以首跑为准**并回填本文；此后任何片不得上调基线，上调即口径变更，须新 D。\n\n## 首跑快照回填（2026-12-28，`76560d834`）\n--- D-116 exists? ---\n1",
+      "reproduced": true,
+      "anchors": [
+        {
+          "file": "docs/decisions/D-116.md",
+          "line": 1
+        }
+      ],
+      "note": "结论性事实：若走 get() 句柄形态（第一片形态），文件级就不再有任何 (a) 也不新增 (b)——(a) 清零且 (b) 不变是**可能**的，代价是 D-116 A′（impl 内 static）与句柄语义。这说明「(a) 清零必然 (b)+1」作为普遍规律不成立，只是在 D-116 未修前提下的必然。"
+    },
+    {
+      "id": "E-31",
+      "judgement": "J-3",
+      "side": "proposer",
+      "command": "grep -n '15 errors\\|incomplete definition' battle/sh209-dg09-ab/question.md; 另在 e27ce9c37..HEAD 的 git log 与 docs/ issues/ 全树检索该 15-error 记录的原始出处",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": "skip",
+      "output": "SKIP: question.md 与 D-117 均无『旧 seed 报 incomplete definition 15 errors』的原始命令+输出留痕，全树也检索不到该现象；本席**无法**把『15 errors』作为已复现事实，只能把它记为**未复现的主张**（本席的 P2 只能复现 1 条 cc 错误，且触发者是 cc 而非 seed）。",
+      "reproduced": "skip",
+      "anchors": [
+        {
+          "file": "battle/sh209-dg09-ab/question.md",
+          "line": 21
+        }
+      ],
+      "note": "无法实测，显式记 skip，不默绿。"
+    },
+    {
+      "id": "E-32",
+      "judgement": "J-4",
+      "side": "proposer",
+      "command": "grep -rn '禁止新增类型\\|不得新增类型\\|no new type' issues/selfhost/sh209-arch-hygiene-backlog.md docs/decisions/ docs/language-spec.md",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": "skip",
+      "output": "SKIP: question.md 称『片内硬约束禁止新增类型』，但本席在 D-117 / D-116 / SH-209 卡 / 主规范中未定位到该条硬约束的规范出处（D-117 §授权 的不授权清单不含新类型）。该项**无法实测**，需 EDITOR 指定出处或判定该约束不存在。",
+      "reproduced": "skip",
+      "anchors": [
+        {
+          "file": "battle/sh209-dg09-ab/question.md",
+          "line": 22
+        },
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 50
+        }
+      ],
+      "note": "无法实测，显式记 skip，不默绿。"
+    },
+    {
+      "id": "E-33",
+      "judgement": "J-4",
+      "side": "proposer",
+      "command": "完整 check-all / check-ast 19 门 + check-seed 两轮（对半成品或任一方案落地后）",
+      "cwd": "/Users/samxx/dsh-ws/ct-lang",
+      "exit": "skip",
+      "output": "SKIP: 本席预算与职责仅限证据复现；未跑全量门禁（check-ast 1944+、check-seed 两轮）。任何方案的『既有门禁全绿』(D-117 E5) 本席**未验证**，不得据本文件认定为绿。",
+      "reproduced": "skip",
+      "anchors": [
+        {
+          "file": "docs/decisions/D-117.md",
+          "line": 62
+        }
+      ],
+      "note": "无法实测，显式记 skip，不默绿。"
+    }
+  ]
+}
