@@ -2473,6 +2473,16 @@ else
     bad "SH-209 DG-11 pkgo_dir_digest_mode full cleanup" "$(sed -n '1,14p' "$work/p209freeladderdigest.out")"
 fi
 
+# SH-209 DG-11: parse_namespace's path/prefix buffers use the canonical
+# `source::TextNs::release` helper (no direct free(), 1 path + 1 prefix release
+# sites, no new char * spelling). The probe checks source shape only; the
+# namespace declaration fixtures cover the diagnostics and generated output.
+if sh test/ast/p209_free_ladder_namespace.sh >"$work/p209freeladdernamespace.out" 2>&1; then
+    ok "SH-209 DG-11 parse_namespace path/prefix cleanup (canonical release)"
+else
+    bad "SH-209 DG-11 parse_namespace path/prefix cleanup" "$(sed -n '1,14p' "$work/p209freeladdernamespace.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
