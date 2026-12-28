@@ -68,8 +68,11 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 ## CI / 进度（2026-12-28）
 
 - 首片 `EmitBoundary g_entry`：`b 130→129`、`a=0`、register diff=0；CI **`52350958490`**（代码 `8b12c6caa`）三平台 **success**。
-- 第二片 `StmtMatch g_stmt_match`：`b 129→128`；已合入 `ddbc6f991`，CI `52364252023` 运行中。
-- 第三片（worktree，待合并）已降至 `b=127`。
+- 第二片 `StmtMatch g_stmt_match`：`b 129→128`；CI **`52364252023`**（代码 `ddbc6f991`）三平台 **success**。
+- 第四片 `Arena g_arena`：`b 127→126`；CI **`52379516226`**（代码 `6b94233d2`）三平台 **success**。
+- 第五片 `LverNs1 g_lver1_state`：`b 126→125`，已合入 `f26dbe138`；CI `52387107403` 排队中。
+- 第三片 `TypeCheck g_type`：`b 128→127`，已合入 `0ce3523e3`；CI `52371703145` cancelled（平台侧）；其代码已被后续 CI 覆盖。
+- 第六片（worktree）进行中。
 - **2026-12-29 · 第三片：`semantics/TypeCheck.type.ct` 的 `static struct TypeCheck g_type;`**
   - 分支 `issue/sh209-dg09-l`（worktree `.temp/wt-sh209-dg09-l`，基线 `ddbc6f991`，不 push/不 merge）。
   - 候选：`g_type` 单文件、仅一处内部引用（`TypeCheck::type_get()` 的 `return &g_type;`），
