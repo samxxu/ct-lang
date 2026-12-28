@@ -2453,6 +2453,16 @@ else
     bad "SH-209 DG-11 pkg_index_refresh errs/buf cleanup" "$(sed -n '1,14p' "$work/p209freeladderrefresh.out")"
 fi
 
+# SH-209 DG-11: pir_load_rows' row-error buffer uses the canonical
+# `source::TextNs::release` helper (no direct free(), 2 release sites, no new
+# char * spelling). The probe checks source shape only; the index refresh
+# fixtures cover the diagnostics and generated output.
+if sh test/ast/p209_free_ladder_rows.sh >"$work/p209freeladderrows.out" 2>&1; then
+    ok "SH-209 DG-11 pir_load_rows errs cleanup (canonical release)"
+else
+    bad "SH-209 DG-11 pir_load_rows errs cleanup" "$(sed -n '1,14p' "$work/p209freeladderrows.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
