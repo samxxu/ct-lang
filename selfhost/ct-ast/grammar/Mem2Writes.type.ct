@@ -63,22 +63,39 @@ typedef struct ct_mem2_call {
     int line;
 } ct_mem2_call;
 
-/* The run's edge tables. The compiler parses one program per process, so the
-   tables are process scoped and never freed (the arena has the same rule).
+/* The run's edge tables are Mem2Writes state. DG-09 (D-117 (a)): the instance
+   and both tables are function-local `static`s inside Mem2Writes::get()
+   (battle `sh209-dg09-ab`, verdict B), so no file-scope value and no holding
+   slot exist; the tables are process scoped and never freed (the arena has
+   the same rule).
+   The record exports full layout (`pub struct`, all fields private), so a
+   by-value `Vec<struct ct_mem2_arg>` field would name a non-pub row type on
+   the exported surface (ShellWriter: E-TYPE-003). The record keeps pointers
+   to the tables instead; the tables themselves are the get()-local statics.
    S8b D2 (SH-195): both are core `Vec<T>`; the old pointer + count + cap
-   triples and their `realloc` growth are gone.
-   ct-audit: allow H3 -- process-scoped run tables (one program per process). */
-static Vec<struct ct_mem2_arg> mem2_args;
-static Vec<struct ct_mem2_call> mem2_calls;
-
+   triples and their `realloc` growth are gone. */
 pub struct Mem2Writes {
     int unused;
+    Vec<struct ct_mem2_arg> *args;
+    Vec<struct ct_mem2_call> *calls;
 }
 
-/* REF-3c O7.7: the mem2 write-tracking helpers keep their file-scope state
-   in the `mem2_*` tables above and are stateless methods themselves, so they
-   live on an explicit static-only namespace. no-state: the namespace has no
-   fields of its own. */
+impl Mem2Writes {
+    pub static struct Mem2Writes *get(void)
+    {
+        static struct Mem2Writes c;
+        static Vec<struct ct_mem2_arg> args_tbl;
+        static Vec<struct ct_mem2_call> calls_tbl;
+        c.args = &args_tbl;
+        c.calls = &calls_tbl;
+        return &c;
+    }
+}
+
+/* REF-3c O7.7: the mem2 write-tracking helpers keep their state on the
+   Mem2Writes singleton (reached through Mem2Writes::get()) and are stateless
+   methods themselves, so they live on an explicit static-only namespace.
+   no-state: the namespace has no fields of its own. */
 pub struct Mem2WritesNs {
 }
 
@@ -86,26 +103,28 @@ impl Mem2WritesNs {
     pub static int mem2_add_arg(int caller, int cparam, int callee, int argpos, int line)
     {
         struct ct_mem2_arg a;
+        struct Mem2Writes *m2 = Mem2Writes::get();
 
-        if (mem2_args.len() >= CAP_LIMIT) return -1;
+        if (m2->args->len() >= CAP_LIMIT) return -1;
         a.caller = caller;
         a.cparam = cparam;
         a.callee = callee;
         a.argpos = argpos;
         a.line = line;
-        if (mem2_args.push(a) == 0) return -1;
+        if (m2->args->push(a) == 0) return -1;
         return 0;
     }
 
     pub static int mem2_add_call(int caller, int callee, int line)
     {
         struct ct_mem2_call c;
+        struct Mem2Writes *m2 = Mem2Writes::get();
 
-        if (mem2_calls.len() >= CAP_LIMIT) return -1;
+        if (m2->calls->len() >= CAP_LIMIT) return -1;
         c.caller = caller;
         c.callee = callee;
         c.line = line;
-        if (mem2_calls.push(c) == 0) return -1;
+        if (m2->calls->push(c) == 0) return -1;
         return 0;
     }
 
@@ -278,13 +297,14 @@ impl Mem2WritesNs {
         const char *pname;
         long wline;
         const char *msg = "";
+        struct Mem2Writes *m2 = Mem2Writes::get();
 
         if (!ar || !sym) return 0;
         if (fn_start < 0 || fn_end < fn_start) return 0;
 
         /* one level: caller parameter <- callee's direct write line */
-        for (e = 0; e < mem2_args.len(); e++) {
-            struct ct_mem2_arg *ae = mem2_args.at(e);
+        for (e = 0; e < m2->args->len(); e++) {
+            struct ct_mem2_arg *ae = m2->args->at(e);
 
             if (ae->callee < fn_start || ae->callee >= fn_end) continue;
             if (ae->caller < fn_start || ae->caller >= fn_end) continue;
@@ -302,8 +322,8 @@ impl Mem2WritesNs {
         }
 
         errors = 0;
-        for (c = 0; c < mem2_calls.len(); c++) {
-            struct ct_mem2_call *cc = mem2_calls.at(c);
+        for (c = 0; c < m2->calls->len(); c++) {
+            struct ct_mem2_call *cc = m2->calls->at(c);
 
             callee = cc->callee;
             caller = cc->caller;

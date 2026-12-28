@@ -29,9 +29,9 @@ struct symbols_FnRegistry;
 struct ast_Arena;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
+struct grammar_Mem2Writes;
 struct Vec_grammar__ct__mem2__arg;
 struct Vec_grammar__ct__mem2__call;
-struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
 
 typedef struct grammar_ct_mem2_arg {
@@ -506,6 +506,7 @@ static void __attribute__((unused)) Vec_grammar__ct__mem2__call__elem_release(st
     (void)e;
 }
 
+struct grammar_Mem2Writes * ct_grammar_Mem2Writes_get(void);
 int ct_grammar_Mem2WritesNs_mem2_add_arg(int caller, int cparam, int callee, int argpos, int line);
 int ct_grammar_Mem2WritesNs_mem2_add_call(int caller, int callee, int line);
 int ct_grammar_Mem2WritesNs_mem2_param_node(struct ast_Arena * ar, int params, int idx);
@@ -517,12 +518,21 @@ int ct_grammar_Mem2WritesNs_mem2_receiver_is_container(struct ast_Arena * ar, st
 void ct_grammar_Mem2WritesNs_mem2_mark_direct(struct ast_Arena * ar, int pnode, int line);
 int ct_grammar_Mem2WritesNs_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi, int params, int nstart, int nend);
 int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path);
-static struct Vec_grammar__ct__mem2__arg grammar_mem2_args;
-static struct Vec_grammar__ct__mem2__call grammar_mem2_calls;
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:86 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:84 */
+struct grammar_Mem2Writes * ct_grammar_Mem2Writes_get(void) {
+    static struct grammar_Mem2Writes c;
+    static struct Vec_grammar__ct__mem2__arg args_tbl;
+    static struct Vec_grammar__ct__mem2__call calls_tbl;
+    c.args = (&args_tbl);
+    c.calls = (&calls_tbl);
+    return (&c);
+}
+
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:103 */
 int ct_grammar_Mem2WritesNs_mem2_add_arg(int caller, int cparam, int callee, int argpos, int line) {
     struct grammar_ct_mem2_arg a;
-    if (ct_Vec_grammar__ct__mem2__arg_len(&grammar_mem2_args) >= CAP_LIMIT)     {
+    struct grammar_Mem2Writes * m2 = ct_grammar_Mem2Writes_get();
+    if (ct_Vec_grammar__ct__mem2__arg_len(m2->args) >= CAP_LIMIT)     {
         return (-1);
     }
     a.caller = caller;
@@ -530,28 +540,29 @@ int ct_grammar_Mem2WritesNs_mem2_add_arg(int caller, int cparam, int callee, int
     a.callee = callee;
     a.argpos = argpos;
     a.line = line;
-    if (ct_Vec_grammar__ct__mem2__arg_push(&grammar_mem2_args, a) == 0)     {
+    if (ct_Vec_grammar__ct__mem2__arg_push(m2->args, a) == 0)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:100 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:118 */
 int ct_grammar_Mem2WritesNs_mem2_add_call(int caller, int callee, int line) {
     struct grammar_ct_mem2_call c;
-    if (ct_Vec_grammar__ct__mem2__call_len(&grammar_mem2_calls) >= CAP_LIMIT)     {
+    struct grammar_Mem2Writes * m2 = ct_grammar_Mem2Writes_get();
+    if (ct_Vec_grammar__ct__mem2__call_len(m2->calls) >= CAP_LIMIT)     {
         return (-1);
     }
     c.caller = caller;
     c.callee = callee;
     c.line = line;
-    if (ct_Vec_grammar__ct__mem2__call_push(&grammar_mem2_calls, c) == 0)     {
+    if (ct_Vec_grammar__ct__mem2__call_push(m2->calls, c) == 0)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:112 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:131 */
 int ct_grammar_Mem2WritesNs_mem2_param_node(struct ast_Arena * ar, int params, int idx) {
     int p;
     int i;
@@ -564,7 +575,7 @@ int ct_grammar_Mem2WritesNs_mem2_param_node(struct ast_Arena * ar, int params, i
     return ((p > 0) ? p : (-1));
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:125 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:144 */
 int ct_grammar_Mem2WritesNs_mem2_fn_params(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi) {
     int body;
     if (((fi < 0) || (fi >= ct_symbols_Symbols_fns(sym)->nfunc)))     {
@@ -581,7 +592,7 @@ int ct_grammar_Mem2WritesNs_mem2_fn_params(struct ast_Arena * ar, struct symbols
     return (*ct_ast_Arena_node(ar, body)).a;
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:136 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:155 */
 int ct_grammar_Mem2WritesNs_mem2_param_index(struct ast_Arena * ar, int params, const char * name) {
     int p;
     int i;
@@ -597,7 +608,7 @@ int ct_grammar_Mem2WritesNs_mem2_param_index(struct ast_Arena * ar, int params, 
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:150 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:169 */
 int ct_grammar_Mem2WritesNs_mem2_lhs_escapes(struct ast_Arena * ar, struct symbols_Symbols * sym, int lhs) {
     int k;
     int vi;
@@ -617,12 +628,12 @@ int ct_grammar_Mem2WritesNs_mem2_lhs_escapes(struct ast_Arena * ar, struct symbo
     return ((((k == N_ARROW) || (k == N_MEMBER)) || (k == N_INDEX)) || (k == N_DEREF));
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:166 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:185 */
 int ct_grammar_Mem2WritesNs_mem2_container_method(const char * name) {
     return ((((((strcmp(name, "push") == 0) || (strcmp(name, "set") == 0)) || (strcmp(name, "put") == 0)) || (strcmp(name, "insert") == 0)) || (strcmp(name, "append") == 0)) || (strcmp(name, "add") == 0));
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:173 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:192 */
 int ct_grammar_Mem2WritesNs_mem2_receiver_is_container(struct ast_Arena * ar, struct symbols_Symbols * sym, int recv) {
     int vi;
     if (((recv < 0) || (recv >= ct_ast_Arena_nnode(ar))))     {
@@ -640,7 +651,7 @@ int ct_grammar_Mem2WritesNs_mem2_receiver_is_container(struct ast_Arena * ar, st
     return ct_symbols_TypeTextNs_is_container(w11_scope_94->__symbols_scopecoreops_vptr->var_at(w11_scope_94, vi)->type);
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:185 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:204 */
 void ct_grammar_Mem2WritesNs_mem2_mark_direct(struct ast_Arena * ar, int pnode, int line) {
     if (pnode < 0)     {
         return;
@@ -650,7 +661,7 @@ void ct_grammar_Mem2WritesNs_mem2_mark_direct(struct ast_Arena * ar, int pnode, 
     }
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:191 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:210 */
 int ct_grammar_Mem2WritesNs_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi, int params, int nstart, int nend) {
     int n;
     int p;
@@ -747,7 +758,7 @@ int ct_grammar_Mem2WritesNs_mem2_scan_function(struct ast_Arena * ar, struct sym
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:265 */
+/* selfhost/ct-ast/grammar/Mem2Writes.type.ct:284 */
 int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path) {
     int e;
     int c;
@@ -761,14 +772,15 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
     const char * pname;
     long wline;
     const char * msg = "";
+    struct grammar_Mem2Writes * m2 = ct_grammar_Mem2Writes_get();
     if (((!ar) || (!sym)))     {
         return 0;
     }
     if (((fn_start < 0) || (fn_end < fn_start)))     {
         return 0;
     }
-    for (e = 0; e < ct_Vec_grammar__ct__mem2__arg_len(&grammar_mem2_args); e++)     {
-        struct grammar_ct_mem2_arg * ae = ct_Vec_grammar__ct__mem2__arg_at(&grammar_mem2_args, e);
+    for (e = 0; e < ct_Vec_grammar__ct__mem2__arg_len(m2->args); e++)     {
+        struct grammar_ct_mem2_arg * ae = ct_Vec_grammar__ct__mem2__arg_at(m2->args, e);
         if (((ae->callee < fn_start) || (ae->callee >= fn_end)))         {
             continue;
         }
@@ -797,8 +809,8 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
         }
     }
     errors = 0;
-    for (c = 0; c < ct_Vec_grammar__ct__mem2__call_len(&grammar_mem2_calls); c++)     {
-        struct grammar_ct_mem2_call * cc = ct_Vec_grammar__ct__mem2__call_at(&grammar_mem2_calls, c);
+    for (c = 0; c < ct_Vec_grammar__ct__mem2__call_len(m2->calls); c++)     {
+        struct grammar_ct_mem2_call * cc = ct_Vec_grammar__ct__mem2__call_at(m2->calls, c);
         callee = cc->callee;
         caller = cc->caller;
         if (((callee < fn_start) || (callee >= fn_end)))         {

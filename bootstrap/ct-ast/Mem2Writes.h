@@ -24,16 +24,10 @@ struct symbols_FnRegistry;
 struct ast_Arena;
 struct grammar_ct_mem2_arg;
 struct grammar_ct_mem2_call;
+struct grammar_Mem2Writes;
 struct Vec_grammar__ct__mem2__arg;
 struct Vec_grammar__ct__mem2__call;
-struct grammar_Mem2Writes;
 struct grammar_Mem2WritesNs;
-struct grammar_Mem2Writes {
-    int unused;
-};
-struct grammar_Mem2WritesNs {
-    char _ct_pad;
-};
 struct Vec_grammar__ct__mem2__arg {
     struct Buf * h;
 };
@@ -42,6 +36,14 @@ struct Vec_grammar__ct__mem2__call {
     struct Buf * h;
 };
 
+struct grammar_Mem2Writes {
+    int unused;
+    struct Vec_grammar__ct__mem2__arg * args;
+    struct Vec_grammar__ct__mem2__call * calls;
+};
+struct grammar_Mem2WritesNs {
+    char _ct_pad;
+};
 struct Vec_grammar__ct__mem2__arg ct_Vec_grammar__ct__mem2__arg_from(struct grammar_ct_mem2_arg * items, int n);
 int ct_Vec_grammar__ct__mem2__arg_len(void *self);
 struct grammar_ct_mem2_arg ct_Vec_grammar__ct__mem2__arg_get(void *self, int i);
@@ -64,6 +66,7 @@ struct grammar_ct_mem2_call ct_Vec_grammar__ct__mem2__call_pop(void *self);
 void ct_Vec_grammar__ct__mem2__call_clear(void *self);
 struct Vec_grammar__ct__mem2__call ct_Vec_grammar__ct__mem2__call_retain(void *self);
 int ct_Vec_grammar__ct__mem2__call_release(void *self);
+struct grammar_Mem2Writes * ct_grammar_Mem2Writes_get(void);
 int ct_grammar_Mem2WritesNs_mem2_add_arg(int caller, int cparam, int callee, int argpos, int line);
 int ct_grammar_Mem2WritesNs_mem2_add_call(int caller, int callee, int line);
 int ct_grammar_Mem2WritesNs_mem2_param_node(struct ast_Arena * ar, int params, int idx);

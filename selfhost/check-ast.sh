@@ -2393,6 +2393,20 @@ else
     bad "SH-209 DG-09g ParseUnit session state on PuCfg" "$(sed -n '1,16p' "$work/p209pucfg.out")"
 fi
 
+# SH-209 DG-09h: the mem2 write-summary run tables (`mem2_args` / `mem2_calls`)
+# moved onto `Mem2Writes` in the singleton-instance shape of battle
+# `sh209-dg09-ab` (B): the instance is `Mem2Writes::get()`'s function-local
+# static, so the two (a) rows go and no file-scope holding slot (and no (b)
+# row) appears.  The probe pins the shape (retired names only in comments, no
+# file-scope data, the two Vec fields next to `int unused`, `get()` ahead of
+# `impl Mem2WritesNs`, the eight accesses through `Mem2Writes::get()`) and the
+# mem2 write-summary behaviour the tables feed.
+if sh test/ast/p209_mem2writes_state.sh "$work/ct-ast" >"$work/p209mem2.out" 2>&1; then
+    ok "SH-209 DG-09h mem2 run tables on Mem2Writes (no file-scope value, no new (b) row)"
+else
+    bad "SH-209 DG-09h mem2 run tables on Mem2Writes" "$(sed -n '1,16p' "$work/p209mem2.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then
