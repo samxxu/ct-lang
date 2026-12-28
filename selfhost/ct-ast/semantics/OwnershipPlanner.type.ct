@@ -2100,14 +2100,8 @@ impl OwnHost {
         fputs(" = { 0 }", (*self->out));
     } else {
         int wrap, ik;
-        const char *rawtext;
         ik = (*self->arena->node(init)).kind;
         borrowed = ((*self->arena->node(n)).sflags & 2) ? 1 : 0;
-        /* SH-209 DG-09: the pool is an instance, so its text arrives through
-           the accessor. Binding it here, at the start of the statement, keeps
-           the decision below free of a temporary receiver (`cond_receiver_check`
-           refuses one in a condition); the value is the pool's stable text. */
-        rawtext = ast::StrPool::get()->at( (int)(*self->arena->node(init)).num);
         /* LANG-56: an arm binding is an owning copy of the subject's payload.
            Every owning payload -- String, Vec, Map, Box, Option/Result, ADT --
            takes its own reference here and the arm/block tail releases it, so
@@ -2118,7 +2112,7 @@ impl OwnHost {
                && (OwnFind::sb_is_place(self, init)
                    || (ik == N_RAW
                        && self->text_place_p((*self->arena->node(init)).aux
-                              ? rawtext
+                              ? OwnText::sb_raw_text(self, init)
                               : (*self->arena->node(init)).text)))));
         fputs(" = ", (*self->out));
         if (wrap) fprintf((*self->out), "%s_retain(&", self->export_name(pfx));

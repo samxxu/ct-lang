@@ -599,8 +599,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         }
         rtrait = rtrait_t;
     }
-    struct symbols_AliasExport * _ct_tmp262 = ct_symbols_Symbols_aliases(_self->sym);
-    ti = _ct_tmp262->table->__symbols_traitops_vptr->find_trait(_ct_tmp262->table, rtrait);
+    struct symbols_AliasExport * _ct_tmp261 = ct_symbols_Symbols_aliases(_self->sym);
+    ti = _ct_tmp261->table->__symbols_traitops_vptr->find_trait(_ct_tmp261->table, rtrait);
     if (ti < 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "map of an unknown trait");
     }

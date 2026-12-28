@@ -500,8 +500,8 @@ impl DeclTypeOps for DeclWriter {
            both honour for `packed` / `aligned` on the type */
         if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
             {
-                const char *poolattr = ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr);
-                fprintf(self->ctx->host->env.out, " %s", poolattr);
+                fprintf(self->ctx->host->env.out, " %s",
+                      ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr));
             }
         if ((*self->ctx->host->env.arena->node(n)).aux) fprintf(self->ctx->host->env.out, " %s", (*self->ctx->host->env.arena->node(n)).text2);
         fputs(";\n", self->ctx->host->env.out);
@@ -642,8 +642,8 @@ impl DeclTypeOps for DeclWriter {
            both honour for `packed` / `aligned` on the type */
         if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
             {
-                const char *poolattr = ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr);
-                fprintf(self->ctx->host->env.out, " %s", poolattr);
+                fprintf(self->ctx->host->env.out, " %s",
+                      ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr));
             }
         if ((*self->ctx->host->env.arena->node(n)).aux) fprintf(self->ctx->host->env.out, " %s", (*self->ctx->host->env.arena->node(n)).text2);
         fputs(";\n", self->ctx->host->env.out);
@@ -663,8 +663,8 @@ impl DeclTypeOps for DeclWriter {
                                       (*self->ctx->host->env.arena->node(n)).text3) != 0) return -1;
         if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
             {
-                const char *poolattr = ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr);
-                fprintf(self->ctx->host->env.out, " %s", poolattr);
+                fprintf(self->ctx->host->env.out, " %s",
+                      ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr));
             }
         fputs(";\n", self->ctx->host->env.out);
         return 0;
@@ -702,8 +702,8 @@ impl DeclTypeOps for DeclWriter {
            both honour for `packed` / `aligned` on the type */
         if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
             {
-                const char *poolattr = ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr);
-                fprintf(self->ctx->host->env.out, " %s", poolattr);
+                fprintf(self->ctx->host->env.out, " %s",
+                      ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr));
             }
         if ((*self->ctx->host->env.arena->node(n)).aux) fprintf(self->ctx->host->env.out, " %s", (*self->ctx->host->env.arena->node(n)).text2);
         fputs(";\n", self->ctx->host->env.out);
@@ -791,8 +791,8 @@ impl DeclTypeOps for DeclWriter {
         if (is_typedef) fprintf(self->ctx->host->env.out, " %s", alias);
         if (n >= 0 && (*self->ctx->host->env.arena->node(n)).attr >= 0)
             {
-                const char *poolattr = ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr);
-                fprintf(self->ctx->host->env.out, " %s", poolattr);
+                fprintf(self->ctx->host->env.out, " %s",
+                      ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr));
             }
         fputs(";\n", self->ctx->host->env.out);
         /* E84-5: the ABI promises exactly two facts about the layout, and both are
@@ -858,8 +858,8 @@ impl DeclSurfaceOps for DeclWriter {
                                           (*self->ctx->host->env.arena->node(n)).text3) != 0) return -1;
             if ((*self->ctx->host->env.arena->node(n)).attr >= 0)
                 {
-                    const char *poolattr = ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr);
-                    fprintf(self->ctx->host->env.out, " %s", poolattr);
+                    fprintf(self->ctx->host->env.out, " %s",
+                          ast::StrPool::get()->at( (*self->ctx->host->env.arena->node(n)).attr));
                 }
             return 0;
         }

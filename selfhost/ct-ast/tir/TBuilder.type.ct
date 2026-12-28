@@ -1613,10 +1613,10 @@ impl ExprBuilderOps for ExprBuilder {
                 /* a raw spelling is either inline (`text`) or pooled (`aux` names
                    `num`); the lowering copies the C the emitter would print */
                 {
-                    const char *pooltext = ast::StrPool::get()->at( (int)(*ar->node(n)).num);
-                    const char *rawtext = (*ar->node(n)).aux ? pooltext
-                        : (*ar->node(n)).text;
-                    m->tmod_expr_set_text(eid, source::InternNs::intern(rawtext));
+                    k = (int)(*ar->node(n)).num;
+                    m->tmod_expr_set_text(eid, source::InternNs::intern(ast::StrPool::get()->at( k)));
+                    if (!(*ar->node(n)).aux)
+                        m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
                 }
             }
             NodeKind.NK_OFFSETOF() => {
@@ -1775,7 +1775,7 @@ impl StmtDeclOps for StmtBuilder {
         struct TModule *m;
         const char *name;
         const char *spelling;
-        const char *poolattr;
+        int k;
         int tyid, ownk, vid;
 
         ar = st->ctx->arena;
@@ -1812,9 +1812,9 @@ impl StmtDeclOps for StmtBuilder {
            a borrowed view (`sflags` bit 2); the lowerer must not own it. */
         m->tmod_var_set_borrow(vid, ((*ar->node(n)).sflags & 2) ? 1 : 0);
         m->tmod_var_set_has_attr(vid, (*ar->node(n)).attr >= 0 ? 1 : 0);
-        poolattr = ast::StrPool::get()->at( (*ar->node(n)).attr);
-        m->tmod_var_set_attr(vid, (*ar->node(n)).attr >= 0
-                                   ? source::InternNs::intern(poolattr)
+        k = (int)(*ar->node(n)).attr;
+        m->tmod_var_set_attr(vid, k >= 0
+                                   ? source::InternNs::intern(ast::StrPool::get()->at( k))
                                    : "");
         if (st->func_decl > 0 && st->scope > 0)
             m->tmod_var_set_decl_stmt(vid, 0);

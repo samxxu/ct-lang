@@ -2793,11 +2793,9 @@ impl EmitInitOps for EmitInit {
                then keeps it in the arena string pool and sets `aux = 1` with the
                offset in `num`. An `N_RAW` naming a macro or a function keeps its
                spelling in `text` as before. */
-            {
-                const char *pooltext = ast::StrPool::get()->at( (int)(*ct_host->env.arena->node(raw)).num);
-                t = (*ct_host->env.arena->node(raw)).aux ? pooltext
-                        : (*ct_host->env.arena->node(raw)).text;
-            }
+            t = ast::StrPool::get()->at( (int)(*ct_host->env.arena->node(raw)).num);
+            if (!(*ct_host->env.arena->node(raw)).aux)
+                t = (*ct_host->env.arena->node(raw)).text;
             len = (int)strlen(t);
             base = ct_host->gen.init->strip_quals(type);
             if (strncmp(base, "struct ", 7) == 0) base += 7;
@@ -4069,8 +4067,8 @@ impl EmitInlineOps for EmitInline {
             /* the attribute follows the width for a bit-field, else the dims */
             if ((*ct_host->env.arena->node(c)).attr >= 0)
                 {
-                    const char *poolattr = ast::StrPool::get()->at( (*ct_host->env.arena->node(c)).attr);
-                    fprintf(ct_host->env.out, " %s", poolattr);
+                    fprintf(ct_host->env.out, " %s",
+                              ast::StrPool::get()->at( (*ct_host->env.arena->node(c)).attr));
                 }
         }
         return 0;
@@ -4140,8 +4138,8 @@ impl EmitInlineOps for EmitInline {
             fputs(" __attribute__((unused))", ct_host->env.out);
         if ((*ct_host->env.arena->node(n)).attr >= 0)
             {
-                const char *poolattr = ast::StrPool::get()->at( (*ct_host->env.arena->node(n)).attr);
-                fprintf(ct_host->env.out, " %s", poolattr);
+                fprintf(ct_host->env.out, " %s",
+                          ast::StrPool::get()->at( (*ct_host->env.arena->node(n)).attr));
             }
         if (nk == N_DECL) {
             int iv = (*ct_host->env.arena->node(n)).a;
@@ -4268,8 +4266,8 @@ impl EmitInlineOps for EmitInline {
         if (g_slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
         if ((*ct_host->env.arena->node(n)).attr >= 0)
             {
-                const char *poolattr = ast::StrPool::get()->at( (*ct_host->env.arena->node(n)).attr);
-                fprintf(ct_host->env.out, " %s", poolattr);
+                fprintf(ct_host->env.out, " %s",
+                          ast::StrPool::get()->at( (*ct_host->env.arena->node(n)).attr));
             }
         return 0;
     }
@@ -4846,10 +4844,9 @@ impl EmitExprKindOps for EmitExprKind {
         /* a pooled initialiser (`aux = 1`) or a bare spelling in `text`; a
            captured function name is prefixed like its definition (SH-131). */
         {
-            const char *pooltext = ast::StrPool::get()->at( (int)(*ct_host->env.arena->node(n)).num);
-            const char *rt = (*ct_host->env.arena->node(n)).aux
-                                 ? pooltext
-                                 : (*ct_host->env.arena->node(n)).text;
+            const char *rt;
+            rt = ast::StrPool::get()->at( (int)(*ct_host->env.arena->node(n)).num);
+            if (!(*ct_host->env.arena->node(n)).aux) rt = (*ct_host->env.arena->node(n)).text;
             ct_host->emit_raw_c_text( rt, (int)strlen(rt));
         }
         return 0;
@@ -6457,8 +6454,8 @@ impl EmitFuncOps for EmitFunc {
                     return -1;
                 if ((*ct_host->env.arena->node(c)).attr >= 0)
                     {
-                        const char *poolattr = ast::StrPool::get()->at( (*ct_host->env.arena->node(c)).attr);
-                        fprintf(ct_host->env.out, " %s", poolattr);
+                        fprintf(ct_host->env.out, " %s",
+                                  ast::StrPool::get()->at( (*ct_host->env.arena->node(c)).attr));
                     }
                 first = 0;
                 c = (*ct_host->env.arena->node(c)).next;
@@ -6469,8 +6466,8 @@ impl EmitFuncOps for EmitFunc {
         /* a GNU attribute rides between the parameter list and the body */
         if ((*ct_host->env.arena->node(n)).attr >= 0)
             {
-                const char *poolattr = ast::StrPool::get()->at( (*ct_host->env.arena->node(n)).attr);
-                fprintf(ct_host->env.out, "%s ", poolattr);
+                fprintf(ct_host->env.out, "%s ",
+                          ast::StrPool::get()->at( (*ct_host->env.arena->node(n)).attr));
             }
         /* S1b-S2b: an active instance (`gtname`) is generated C that the lowerer
            does not model, so only a plain source function may use the body seam.
