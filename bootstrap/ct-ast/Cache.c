@@ -194,6 +194,9 @@ static void ct_build_Cache_build_CacheOps_store(void *self, const char * outc, c
     unsigned long dc;
     unsigned long dh;
     size_t hl;
+    int dircap = 0;
+    int kfcap = 0;
+    int hpcap = 0;
     FILE * f;
     (void)(_self);
     if (_self->__build_cacheops_vptr->paths(_self, outc, (&dir), (&kf)) != 0)     {
@@ -214,12 +217,12 @@ static void ct_build_Cache_build_CacheOps_store(void *self, const char * outc, c
         fprintf(f, "%s\n%lu\n%lu", key, dc, dh);
         fclose(f);
     }
-    free(hp);
-    free(dir);
-    free(kf);
+    ct_source_TextNs_release((&hp), (&hpcap));
+    ct_source_TextNs_release((&dir), (&dircap));
+    ct_source_TextNs_release((&kf), (&kfcap));
 }
 
-/* selfhost/ct-ast/build/Cache.type.ct:249 */
+/* selfhost/ct-ast/build/Cache.type.ct:250 */
 static unsigned long ct_build_Cache_build_CacheOps_file_digest(void *self, const char * path) {
     struct build_Cache *_self = self;
     (void)_self;
@@ -252,7 +255,7 @@ const struct build_CacheOps_vtbl ct_build_Cache_build_CacheOps_vtable = {
     .file_digest = ct_build_Cache_build_CacheOps_file_digest
 };
 
-/* selfhost/ct-ast/build/Cache.type.ct:276 */
+/* selfhost/ct-ast/build/Cache.type.ct:277 */
 struct build_Cache * ct_build_Cache_get(void) {
     return (&build_g_cache);
 }

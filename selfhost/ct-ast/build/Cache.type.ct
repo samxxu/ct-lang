@@ -220,6 +220,7 @@ done:
         char *hp = (char *)0;
         unsigned long dc, dh;
         size_t hl;
+        int dircap = 0, kfcap = 0, hpcap = 0;
         FILE *f;
         (void)self;
         if (self->paths(outc, &dir, &kf) != 0) return;
@@ -238,9 +239,9 @@ done:
             fprintf(f, "%s\n%lu\n%lu", key, dc, dh);
             fclose(f);
         }
-        free(hp);
-        free(dir);
-        free(kf);
+        source::TextNs::release(&hp, &hpcap);
+        source::TextNs::release(&dir, &dircap);
+        source::TextNs::release(&kf, &kfcap);
     }
 
     /* F08 / SEC-03: the digest `store` records and `hit` re-checks. A product
