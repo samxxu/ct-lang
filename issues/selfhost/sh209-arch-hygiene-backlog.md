@@ -67,3 +67,21 @@
 
 - **DG-09 第二片（`Scratch`，D-116 A′，2026-12-28）**：`source/Sh.h.ct` 的 `static Vec<char *> g_scratch` 迁为 `pub struct Scratch` 的实例字段；`ScratchNs` 的 11 个静态方法改为**单块 `impl Scratch`** 的实例方法（含私有 `die`/`keep`——D-116 确认 `static` 方法经 `x->m()` 调用时原型/定义丢接收者，私有 helper 同样中招），`Scratch::get()` 是唯一 `static`（`get()` 内 function-local static，返回句柄）。17 单元 75 个调用点改 `source::Scratch::get()->…`，条件/实参位置按 D-116 先绑 `struct Scratch *pool = Scratch::get();` 再 `pool->…`（ctc 缺陷另立 `issues/selfhost/ct-ast-static-instance-receiver.md`，不在本片修）。新增 `tools/scratch_instance_check.py`（7 例自测）+ `test/ast/p209_scratch_instance.sh`（形状 / `--line` 行为 / 发射单元）接 `check-ast`；红：`ScratchNs` 未退役、池仍是文件级全局、无 `impl Scratch`、seed 的 `Sh.c` 仍是 `ct_source_ScratchNs_*` 原型。台账：`types.tsv`（ScratchNs→Scratch host）、`oo-type-spec` 行改写（ScratchNs→Scratch，DDR `## Scratch` 节 + 签收 ARCH 2026-12-28）、`oo-global-owners`（删 `g_scratch` 行）、`oo-cname-abi-baseline`、`source/module.toml`、LANG-73 census（c 档 4 行）。seed 两段自举重签（`check-seed` 两轮字节一致，144,394 行）；p88 `131039→131181`；charstr 6835 / libc free 350 / void* 417 持平；`Sh.h.ct` 的 H3 pin 删除（该单元已无可变全局）。定向 `check-ast` / g1 / g7 / oo-gates / libc / charstr / source-audit / p88_metrics / p88_docs 绿；`test/ast` 206 个夹具新旧编译器逐字节一致。
 - **DG-09 第三片（`AbiPlan`，L3 放行跨层，2026-12-28）**：`program/AbiPlan.type.ct` 的 `g_abi_rows`（`calloc` 的 ABI 方法行表）/`g_abi_n` 迁为 `pub struct AbiPlan` 的 `rows`/`n` 字段；`AbiPlanNs` 的 6 个静态方法改为**单块 `impl AbiPlan`** 的实例方法，`AbiPlan::get()` 为唯一 `static`（`get()` 内 function-local static，只返回句柄）。3 单元 36 个调用点改 `program::AbiPlan::get()->…`（本片首次命中：36 个点全部在实参/条件位置仍一次编过，无需额外绑 `ptr`）。新增 `tools/abiplan_instance_check.py`（7 例自测）+ `test/ast/p209_abiplan_instance.sh`（形状 / p39 r3 / p39 r8 / 发射单元）接 `check-ast`；红：`AbiPlanNs` 未退役、两个 `g_abi_*` 仍是文件级、无 `impl AbiPlan`、seed 仍发 `ct_program_AbiPlanNs_*`。台账：`types.tsv`（AbiPlan row→host，删 AbiPlanNs）、`oo-type-spec` 行改写（DDR `## AbiPlan` + 签收 `ARCH 2026-12-28`；DDR 覆盖 507→506）、`oo-global-owners`（删 `g_abi_rows`/`g_abi_n`）、`oo-cname-abi-baseline`、source-audit baseline（删 AbiPlan 的 H2/H3 各 1）；LANG-73 census 不涉（非 `.h.ct`）。seed 两段自举重签（144,432 行，`check-seed` 两轮字节一致）；p88 `131181→131219`；charstr 6835 / libc free 350 / void* 417 持平。定向 `check-ast` / g1 / g7 / oo-gates / libc / charstr / source-audit / p88_metrics / p88_docs / p39 r3+r8 / `lib_contract`(27) 绿；`test/ast` 206 个夹具新旧编译器逐字节一致，`lib.expected.abi.h` 逐字节不变。
+
+
+## DG-09 余量收口口径（2026-12-28，L1）
+
+三片实例化（`StrPool` / `Scratch` / `AbiPlan`）之后，按“是否真的持有文件级可变状态”重新分类：
+
+- **仍持有文件级可变 `g_*` 的文件仅 5 个**（脚本口径：`.ct` 源内去注释后文件作用域、非 `const` 的 `g_*` 定义）：
+  `diag/Diag.h.ct`（`g_deny_deprecated`）、`emit/Emitter.h.ct`（`g_slice_used`）、
+  `emit/LirPrint.type.ct`（`g_lir_range_k`）、`grammar/ParseUnit.h.ct`（`g_ct_cname_buf`/`g_ct_cname_len`/`g_ct_ncname`/`g_pe_inited`）、
+  `source/Intern.h.ct`（`g_ct_dir_ncname`/`g_icap`/`g_icount`/`g_ilen`）。这些是 DG-09 真正的余量，按“一个文件一片”继续实例化。
+- **零字段 `*Ns` 现为 88 个**，但绝大多数不是“藏状态”：它们是无状态的工具/转发命名空间（如 `ExprPureNs`、
+  `StmtRangeTextNs`、`PosNs`、`SpanNs`），或已持有状态记录（`Init`/`MapBuild`/`ExprSubscript`/`MapTable` 等）的访问器
+  （如 `Stmt*Ns::host()`、`PkgStoreNsRec`、`PkgShaNsRec`）。**不按数量清零**，只按“是否持有文件级可变状态”判定。
+- **`DiagCodeNs`** 的 `g_diag_codes[]`/`g_diag_warn_codes[]` 是 `static const` 查表（3 个仅含 const 的文件之一），
+  不是可变状态；实例化只会把常量表搬进结构体，**不做**。
+- **`StmtDeferNs`** 的 impl 目标与 `static struct StmtDefer` 值形态不一致，单列一条待查（不影响本次口径）。
+- ctc 一侧：`impl` 内 `static` 方法经实例句柄调用的缺陷已立项 [ct-ast-static-instance-receiver](../../issues/selfhost/ct-ast-static-instance-receiver.md)，
+  本卡后续片一律用实例方法形态绕开。
