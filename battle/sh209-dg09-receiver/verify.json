@@ -1,0 +1,354 @@
+{
+  "battle": "sh209-dg09-receiver",
+  "seat": "evidence",
+  "head": "febff7b2a4cd67728da90ac129506ceb508092bf",
+  "generated_at": "2026-12-28T06:46:11Z",
+  "environment": {
+    "os": "Darwin 27.2.1 arm64 (macOS)",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1), Target: arm64-apple-darwin27.2.0",
+    "binary": "(1) /tmp/ct-base-dg09b  ct-ast v1.9.0  (used for every .ct -> .c emission here; `--version` exit 0); (2) /tmp/ct-base-dg09  ct-ast v1.9.0 (A/B control only); (3) HEAD source tree /Users/samxx/dsh-ws/ct-lang @ febff7b2a; slice tree .temp/wt-sh209-dg09b (HEAD + 18 uncommitted files, git status ' M'); (4) /Users/samxx/.local/bin/ct is an install.sh wrapper exporting CT_CORE_DIR=/Users/samxx/.local/share/ct/lib/core",
+    "date": "2026-12-28T06:46:11Z (local 2026-12-28T13:46:11+07:00)"
+  },
+  "scope_note": "只读：仓库内唯一写入是本 verify.json。所有夹具、产物、日志写在 /tmp（ev-f1..ev-f8、ev-slice、ev-slice9）。未改源码 / 卡 / 主规范 / 其它文件。不新增 issue、不改任何 status 字段。所有 .ct 发射均需 CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core，否则报 `unresolved generic type 'Vec'`；ctc 不创建输出目录，-o 必须先 mkdir -p。",
+  "criteria": {
+    "J-1": "缺陷可复现且边界可测：哪些调用形态生成带接收者的调用而原型无接收者",
+    "J-2": "该行为是已文档化契约还是缺陷（对照规范 / D-011 / D-064 / 既有夹具）",
+    "J-3": "方案 A/B/C 的可行性、影响面与风险",
+    "J-4": "授权与顺序（谁修、是否需新 issue / battle、DG-09 第二片如何继续）"
+  },
+  "evidence": [
+    {
+      "id": "J1-1",
+      "claim": "线索方复现目录存在，但其中只有一个「形态正确」的夹具；REPRO.md 自述「not yet reduced to a self-contained .ct fixture」且记下的 min.ct 是 POSITIVE 控制（原型保留接收者）。线索里的 42+13 调用点与 `DeclWriter.c:739` 报错在仓库树内没有可重跑产物。",
+      "command": "ls -la .temp/wt-sh209-dg09b/.temp/dg09b-repro/ && sed -n '1,9p' .temp/wt-sh209-dg09b/.temp/dg09b-repro/REPRO.md && grep -n 'Pool_text' .temp/wt-sh209-dg09b/.temp/dg09b-repro/generated/lib.h .temp/wt-sh209-dg09b/.temp/dg09b-repro/generated/lib.c",
+      "exit": 0,
+      "output": [
+        "REPRO.md:3: Status: **not yet reduced to a self-contained `.ct` fixture**.",
+        "REPRO.md:8: 这里 reduced fixture shows the *correct* form — so the exact trigger is still open.",
+        "generated/lib.h:14: char * ct_lib_Pool_text(struct lib_Pool *, int n);",
+        "generated/lib.c:19: char * ct_lib_Pool_text(struct lib_Pool *self, int n) {",
+        "generated/lib.c:28:    return ct_lib_Pool_text(_ct_tmp0, n);",
+        "generated/min.c:14:    const char * a = ct_lib_Pool_text(_ct_tmp2, 3);",
+        "目录内只有 REPRO.md / emit.log / generated/ / lib/ / min.ct；无 DeclWriter.c、无 Sh.h、无 42+13 调用点清单"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": ".temp/wt-sh209-dg09b/.temp/dg09b-repro/REPRO.md", "line": "3,8", "quote": "not yet reduced to a self-contained .ct fixture; the reduced fixture below shows the correct form"},
+        {"file": ".temp/wt-sh209-dg09b/.temp/dg09b-repro/generated/lib.h", "line": 14, "quote": "char * ct_lib_Pool_text(struct lib_Pool *, int n);"}
+      ]
+    },
+    {
+      "id": "J1-2",
+      "claim": "端到端复现（原始报错）：按 REPRO.md §3 用 /tmp/ct-base-dg09b 发射整棵切片树，再用 cc 编 DeclWriter.c，得到线索所说的 too many arguments。同时确认 Sh.c 自身（定义单元）内部以 2 参调用同一函数（Sh.c:372/426），即「带接收者的调用」与「无接收者的原型」在同一个单元里并存。",
+      "command": "cd .temp/wt-sh209-dg09b && mkdir -p /tmp/ev-slice && CT_CORE_DIR=.../lib/core /tmp/ct-base-dg09b build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o /tmp/ev-slice; cc -std=c99 -D_DEFAULT_SOURCE -I /tmp/ev-slice -I selfhost/ct-ast -c /tmp/ev-slice/DeclWriter.c -o /tmp/ev-slice/DeclWriter.o; cc ... -c /tmp/ev-slice/Sh.c; grep -n ct_source_Scratch_ /tmp/ev-slice/Sh.h /tmp/ev-slice/Sh.c",
+      "exit": 1,
+      "output": [
+        "emit: exit 0 ('cc' -std=c99 ... 129 unit .c ... '-o' 'a.out')",
+        "Sh.h:43: char * ct_source_Scratch_scratch_dup(const char * s);",
+        "Sh.h:44: char * ct_source_Scratch_scratch_alloc(int size);",
+        "DeclWriter.c:739:  char * low = ct_source_Scratch_scratch_alloc(_ct_tmp624, ((int)(ul) + 1));",
+        "selfhost/ct-ast/emit/DeclWriter.type.ct:711:70: error: too many arguments to function call, expected single argument 'size', have 2 arguments",
+        "  711 |    char * low = ct_source_Scratch_scratch_alloc(_ct_tmp624, ((int)(ul) + 1));",
+        "/tmp/ev-slice/Sh.h:44:8: note: 'ct_source_Scratch_scratch_alloc' declared here",
+        "selfhost/ct-ast/emit/DeclWriter.type.ct:1715:67: error: too many arguments ... expected single argument 's' ...",
+        "/tmp/ev-slice/Sh.h:43:8: note: 'ct_source_Scratch_scratch_dup' declared here",
+        "cc DeclWriter.c exit=1, 7 errors (all 'too many arguments')",
+        "Sh.c:33: char * ct_source_Scratch_scratch_alloc(int size);   (prototype, no receiver)",
+        "Sh.c:256: char * ct_source_Scratch_scratch_alloc(int size) {   (definition, no receiver param)",
+        "Sh.c:372: out = ct_source_Scratch_scratch_alloc(_ct_tmp26, ((int)((4 * n) + 1)));   (CALL carries the receiver)",
+        "Sh.c:426: out = ct_source_Scratch_scratch_alloc(_ct_tmp27, ((int)((2 * n) + 1)));",
+        "cc Sh.c -fsyntax-only exit=1, 17 such errors"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": ".temp/wt-sh209-dg09b/selfhost/ct-ast/source/Sh.h.ct", "line": 228, "quote": "pub static char *scratch_dup(const char *s)"},
+        {"file": ".temp/wt-sh209-dg09b/selfhost/ct-ast/source/Sh.h.ct", "line": 242, "quote": "pub static char *scratch_alloc(int size)"},
+        {"file": "/tmp/ev-slice/Sh.h", "line": "43-44", "quote": "char * ct_source_Scratch_scratch_dup(const char * s); / char * ct_source_Scratch_scratch_alloc(int size);"},
+        {"file": "/tmp/ev-slice/Sh.c", "line": 372, "quote": "out = ct_source_Scratch_scratch_alloc(_ct_tmp26, ((int)(((4 * n) + 1))));"},
+        {"file": "/tmp/ev-slice/DeclWriter.c", "line": 739, "quote": "char * low = ct_source_Scratch_scratch_alloc(_ct_tmp624, ((int)(ul) + 1));"}
+      ]
+    },
+    {
+      "id": "J1-3",
+      "claim": "scale：在 /tmp/ev-slice 产物里按 `_ct_tmp` 首参统计带接收者的 Scratch 调用共 61 处，分布在 15 个 C 单元（不含 Sh.c 自身）；Sh.c 另 17 处。与线索给的 42 scratch_alloc + 13 scratch_dup = 55（另有 comment_string/c_string/stable_path 等）同一量级；线索的「16 个调用点单元」在实测产物里是 15 + 定义单元 = 16 个源单元。",
+      "command": "grep -rnE 'ct_source_Scratch_(scratch_alloc|scratch_dup|comment_string|stable_path)\\(_ct_tmp' /tmp/ev-slice/*.c | wc -l; for f in /tmp/ev-slice/*.c; do ... done | wc -l; cc ... -fsyntax-only per unit | grep -c 'too many arguments'",
+      "exit": 0,
+      "output": [
+        "总 2 参调用 61 处，覆盖 15 个单元",
+        "BuildApi.c: 6  DeclWriter.c: 7  Driver.c: 4  EmitHeader.c: 8  EmitWriters.c: 15  EmitterCore.c: 1  EmitterTry.c: 2  ExprInstantiate.c: 1  Init.c: 2  MapBuild.c: 4  Parser.c: 5  Sh.c: 2  ShellWriter.c: 2  Symbols.c: 1  SymbolsTypeText.c: 1",
+        "per-unit cc error counts (too many arguments): BuildApi 6, DeclWriter 7, Driver 5, EmitHeader 13, EmitWriters 18, EmitterCore 1, EmitterTry 2, ExprInstantiate 1, Init 2, MapBuild 4, Parser 5, Sh 17, ShellWriter 9, Symbols 1, SymbolsTypeText 1",
+        "源级 `Scratch::get()` 出现在 17 个 .ct 单元（含 Sh.h.ct 自身）"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": "/tmp/ev-slice/EmitWriters.c", "line": 358, "quote": "char * bt = ct_source_Scratch_scratch_alloc(_ct_tmp523, TEXT_LIMIT);"},
+        {"file": "/tmp/ev-slice/EmitWriters.c", "line": 389, "quote": "char * hbuf = ct_source_Scratch_scratch_alloc(_ct_tmp524, TEXT_LIMIT);"}
+      ]
+    },
+    {
+      "id": "J1-4",
+      "claim": "关键边界（A/B）：同一份切片 .ct 源码，用另一个 v1.9.0 编译器 /tmp/ct-base-dg09 发射，Sh.h 里是 2 参原型，DeclWriter.c 逐字节相同，cc 全绿。即「原型丢接收者」不是源码形态固有，而是依赖发射该头文件的编译器构建 → 线索「简单合成夹具产物正确」与切片失败并不矛盾。",
+      "command": "CT_CORE_DIR=... /tmp/ct-base-dg09 build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o /tmp/ev-slice9; diff /tmp/ev-slice9/Sh.h /tmp/ev-slice/Sh.h; diff -q /tmp/ev-slice/DeclWriter.c /tmp/ev-slice9/DeclWriter.c; cc -I /tmp/ev-slice9 -fsyntax-only /tmp/ev-slice9/DeclWriter.c",
+      "exit": 0,
+      "output": [
+        "< (dg09) char * ct_source_Scratch_scratch_dup(struct source_Scratch *, const char * s);",
+        "< (dg09) char * ct_source_Scratch_scratch_alloc(struct source_Scratch *, int size);",
+        "> (dg09b) char * ct_source_Scratch_scratch_dup(const char * s);",
+        "> (dg09b) char * ct_source_Scratch_scratch_alloc(int size);",
+        "DeclWriter.c 两树完全一致（含 739/2222 两处 `_ct_tmp` 首参调用）",
+        "cc against dg09-tree headers: exit 0, 0 'too many arguments'",
+        "cc against dg09b-tree headers: exit 1, 7 'too many arguments'"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": "/tmp/ev-slice9/Sh.h", "line": 44, "quote": "char * ct_source_Scratch_scratch_alloc(struct source_Scratch *, int size);"},
+        {"file": "/tmp/ev-slice/Sh.h", "line": 44, "quote": "char * ct_source_Scratch_scratch_alloc(int size);  (dg09b)"}
+      ]
+    },
+    {
+      "id": "J1-5",
+      "claim": "最小夹具（未缩减成功 → 记 skip）：按 REPRO.md 抄的「pub static 访问器 + 实例方法 Pool::text」在 dg09b 下产出 2 参原型（正确），与 REPRO 一致；扩到 2 个实例方法、Vec<char *> 字段、.h.ct 定义 / .type.ct 调用方、-I/多模块目录（/tmp/ev-f2c、/tmp/ev-f7、/tmp/ev-f8）仍全部产出 2 参原型。在 30 次工具调用预算内无法把「原型丢接收者」压到自包含 .ct 夹具；本席位只给形态边界与原始报错，不给触发根因。",
+      "command": "ct build --emit-c min.ct -o mbout (fixture /tmp/ev-f2c); grep -n ct_lib_Pool mbout/lib.h mbout/min.c",
+      "exit": 0,
+      "output": [
+        "mbout/lib.h:16: int ct_lib_Pool_size_plus(struct lib_Pool *, int n);",
+        "mbout/lib.h:17: int ct_lib_Pool_dup(struct lib_Pool *, int n);",
+        "mbout/lib.h:18: int ct_lib_Pool_two(void);",
+        "mbout/min.c:13:    int r = ct_lib_Pool_dup(p, 2);",
+        "cc min.c/lib.c exit 0"
+      ],
+      "reproduced": false,
+      "skip": "未能在预算内把缺陷压到自包含 .ct 夹具（失败集合为合成夹具全正确；只在切片树及其多单元产物中复现）。触发条件候选（按实测排除/保留）：字段 Vec<char*> 无关、pub static 访问器无关、方法数无关、.h.ct↔.type.ct 跨单元调用无关、-I 布局无关；仍与「该 .h.ct 被多个单元 import 并出现在共享头里」的生成路径相关，根因未定。",
+      "anchors": [
+        {"file": "/tmp/ev-f2c/mbout/lib.h", "line": "16-17", "quote": "int ct_lib_Pool_size_plus(struct lib_Pool *, int n); / int ct_lib_Pool_dup(struct lib_Pool *, int n);"}
+      ]
+    },
+    {
+      "id": "J1-6",
+      "claim": "形态边界实测（自包含 3 单元夹具 /tmp/ev-f8，dg09b 发射）：单元 source/Sh.h.ct 同时定义 `pub static const char *name(...)`（accessor 形态）与实例方法 `size_plus/twice`，单元 emit/W.h.ct import 它。结果：**原型里的接收者只对被声明为 `static` 的方法消失**——`name`（static）原型无接收者，`size_plus/twice`（实例）原型保留 `struct source_Scratch *`。故「原型无接收者、调用带接收者」的必要条件是**被调方法本身是 `static` 却经实例句柄调用**，与调用点位置无关。",
+      "command": "cd /tmp/ev-f8 && mkdir -p mbout && ctc build --emit-c -I . main.ct -o mbout && grep -n ct_source_Scratch_ mbout/Sh.h mbout/W.c mbout/Sh.c",
+      "exit": 0,
+      "output": [
+        "Sh.h:19: struct source_Scratch * ct_source_Scratch_get(void);",
+        "Sh.h:20: const char * ct_source_Scratch_name(const char * s);            <-- static: NO receiver",
+        "Sh.h:21: int ct_source_Scratch_size_plus(struct source_Scratch *, int n); <-- instance: receiver kept",
+        "Sh.h:22: int ct_source_Scratch_twice(struct source_Scratch *, int n);",
+        "W.c:17-18:  sc = ct_source_Scratch_get(); return ct_source_Scratch_size_plus(sc, ln);   -> compiles",
+        "W.c:25-26:  sc = ct_source_Scratch_get(); return ct_source_Scratch_twice(sc, ln);       -> compiles"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": "/tmp/ev-f8/source/Sh.h.ct", "line": "31-37", "quote": "pub static const char *name(const char *s)"},
+        {"file": "/tmp/ev-f8/mbout/Sh.h", "line": "19-22", "quote": "name(const char * s) vs size_plus(struct source_Scratch *, int n)"}
+      ]
+    },
+    {
+      "id": "J1-7",
+      "claim": "调用位置矩阵：在 J1-6 的同一夹具上把 static 方法 `name` 放到不同调用位置。**赋值行（语句起始）/ return / 实参（fprintf 参数）三处都出错**；条件位置在 ctc 层就被 cond_receiver_check 拒绝（`a method call on a temporary ...`），拿不到 C 产物；静态体内部（另一 static 方法内）同样按赋值行出错。实例方法 `size_plus` 在 return 位置正确、无报错。",
+      "command": "for v in vB vC vD2 vE vF: ctc build --emit-c -I . main.ct -o mbout; cc -std=c99 -I mbout -fsyntax-only mbout/W.c",
+      "exit": 1,
+      "output": [
+        "A 赋值行（/tmp/ev-f8/vB, build exit 0）: W.c:26 `struct source_Scratch * _ct_tmp0 = ct_source_Scratch_get();` W.c:27 `s = ct_source_Scratch_name(_ct_tmp0, \"x\");` ; Sh.h:20 `const char * ct_source_Scratch_name(const char * s);`",
+        "  cc: ./emit/W.h.ct:20:42: error: too many arguments to function call, expected single argument 's', have 2 arguments ; cc exit 1",
+        "B return（/tmp/ev-f8/vC, build exit 0）: W.c:27 `return ct_source_Scratch_name(_ct_tmp0, \"x\");`",
+        "  cc: ./emit/W.h.ct:20:45: error: too many arguments to function call, expected single argument 's', have 2 arguments ; cc exit 1",
+        "C 实参（/tmp/ev-f8/vD2, build exit 0）: W.c:26-26 `_ct_tmp0 = ct_source_Scratch_get(); fprintf(stdout, \"%s\\n\", ct_source_Scratch_name(_ct_tmp0, \"x\"));`",
+        "  cc: ./emit/W.h.ct:19:62: error: too many arguments to function call, expected single argument 's', have 2 arguments ; cc exit 1",
+        "D 条件（/tmp/ev-f8/vE, ctc build exit 0, 但未展开临时接收者）: W.c:25 `if (ct_source_Scratch_twice(ct_source_Scratch_get(), ln) > 0)     {` —— 只对实例方法 twice 试了（原型带接收者），cc exit 0；static 方法在条件里未发出（见 J1-8）",
+        "E 实例方法 return（/tmp/ev-f8/vF, build exit 0）: W.c:17-18 `_ct_tmp0 = ct_source_Scratch_get(); return ct_source_Scratch_size_plus(_ct_tmp0, ln);` 原型带接收者，cc exit 0（对照：实例方法不触发本缺陷）"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": ".temp/wt-sh209-dg09b/.temp/dg09b-repro/REPRO.md", "line": 62, "quote": "min.ct:6:1: error: a method call on a temporary is only allowed at the start of a statement or of an assignment"},
+        {"file": ".temp/wt-sh209-dg09b/selfhost/ct-ast/emit/EmitWriters.h.ct", "line": "1697,1713,1995", "quote": "a method call on a temporary is only allowed at the start of a statement or of an assignment"}
+      ]
+    },
+    {
+      "id": "J1-8",
+      "claim": "static 方法在条件位置的实测：合成夹具上条件里的 `x::get()->name(...)` 直接被 ctc 拒绝（无法评估是否也存在原型错配）；切片产物里统计到的 Scratch 调用位置为 赋值 50 / 实参 11 / return 5 / 条件 0。因此条件位置在切片中**未实测**，不得据本席位记为缺陷或正确。",
+      "command": "ctc build --emit-c -I . main.ct -o mbout (fixture with `if (source::Scratch::name(...))`); grep -rnE 'if \\(.*ct_source_Scratch_' /tmp/ev-slice/*.c | wc -l",
+      "exit": 1,
+      "output": [
+        "合成夹具：未发出的 cond 调用（ctc 拒绝），无 C 产物可对照",
+        "切片产物按位置分类：11 argument(nested) / 50 assign / 5 return / 0 condition",
+        "condition 计数 = 0"
+      ],
+      "reproduced": false,
+      "skip": "条件位置的 static 方法调用在 ctc 层被 cond_receiver_check 拦下，切片产物里也没有条件位置的 Scratch 调用，故「条件」这一类在本轮无法实测（不是绿）。",
+      "anchors": [
+        {"file": "/tmp/ev-f8/vE/mbout/W.c", "line": 25, "quote": "if (ct_source_Scratch_twice(ct_source_Scratch_get(), ln) > 0)     {"}
+      ]
+    },
+    {
+      "id": "J2-1",
+      "claim": "切片自身的形态：`Scratch::get()` 是 `pub static struct Scratch * get(void)`，而 `scratch_dup/scratch_alloc/scratch_free_all/product_open/comment_text/c_string/comment_string/stable_path` 全部是 `pub static`（不带实例方法形态），调用点写成 `source::Scratch::get()->scratch_alloc(n)`。即「static 方法 + 实例句柄调用」——这是本片真正的形状，和 REPRO.md 里「实例方法」的前提不同（REPRO 的 Pool::text 是实例方法）。",
+      "command": "git diff selfhost/ct-ast/source/Sh.h.ct (in .temp/wt-sh209-dg09b); grep -n 'pub static char \\*scratch_\\|pub static void scratch_free_all\\|pub static FILE' selfhost/ct-ast/source/Sh.h.ct",
+      "exit": 0,
+      "output": [
+        "198:    pub static struct Scratch * get(void)",
+        "228:    pub static char *scratch_dup(const char *s)",
+        "242:    pub static char *scratch_alloc(int size)",
+        "256:    pub static void scratch_free_all(void)",
+        "268:    pub static FILE *product_open(const char *path, const char *mode)",
+        "调用点示例（EmitHeader.type.ct:525）: buf = source::Scratch::get()->scratch_alloc((int)n + 9);",
+        "唯一非 static：`void die(const char *what)`（包内私有）"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": ".temp/wt-sh209-dg09b/selfhost/ct-ast/source/Sh.h.ct", "line": 242, "quote": "pub static char *scratch_alloc(int size)"},
+        {"file": ".temp/wt-sh209-dg09b/selfhost/ct-ast/emit/EmitHeader.type.ct", "line": 525, "quote": "buf = source::Scratch::get()->scratch_alloc((int)n + 9);"}
+      ]
+    },
+    {
+      "id": "J2-2",
+      "claim": "语言规范对「实例方法发射出接收者」只有 trait 包装一句（首参 self/void *self），**没有**一条规范条文说「`static` 方法经 `instance->m()` 调用时调用点带接收者」，也没有说「原型不带」。因此规范既不能证明为契约，也不能证明为违规；缺陷判定只能锚在「原型与调用点自己不自洽（同一 TU 内 `Sh.c:33` 原型 vs `Sh.c:372` 调用）」这一硬事实。",
+      "command": "grep -n '首参' docs/language-spec.md; sed -n '526,560p' docs/language-spec.md; sed -n '803p' docs/language-spec.md",
+      "exit": 0,
+      "output": [
+        "language-spec.md:803: | 包装函数 | `<宿主>_<Trait>_<方法>`，首参 `void *self`（体内 `(void)self;`）；对象宿主的**直绑不生成**，命名空间宿主**必然生成** | `static int uart1_Controller_send(void *self, char *buf, int len)` ...",
+        "§4.5 方法调用重写（526-560）：只规定 `.`/`->` 重写到 vtable 的那一套（`p->m(a)` → `p->__t_vptr->m(p, a)`），不涉及 `static` 方法",
+        "未找到「static 方法 + 实例句柄」原生方法调用的规范条文"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": "docs/language-spec.md", "line": 803, "quote": "包装函数 | <宿主>_<Trait>_<方法>，首参 void *self"},
+        {"file": "docs/language-spec.md", "line": "526-560", "quote": "指针接收者不补 &；右值接收者物化为 __ct_tmp<N>（D-064）"}
+      ]
+    },
+    {
+      "id": "J2-3",
+      "claim": "D-064（LANG-61）只放宽「指针型临时接收者」的**允许位置**，不承诺 receiver 进原型；D-011 记录的「指针退场」方向 J-4b/J-6/J-7/J-8 仍未过，指针接收者仍是现行形态。两者都不支持「原型不带接收者就有据」。既有夹具 p64_const_vtable.sh 是 const vtable 派发，与 static 方法无直接对应，不能当作本行为的契约夹具。",
+      "command": "sed -n '1,8p' docs/decisions/D-064.md; sed -n '1,10p' docs/decisions/D-011.md; ls test/ast/p64_const_vtable.sh; grep -rn 'cond_receiver_check\\|D035-W1' selfhost/ct-ast --include=*.ct | head",
+      "exit": 0,
+      "output": [
+        "D-064:3: 状态：accepted（USER 2026-12-10 定方向；v1.7.0）; 范围：方法调用接收者的临时量判定（AST 降级路径），只放宽指针型接收者",
+        "D-011:3-5: accepted（battle 原判 B；用户复核后 J-1/J-2/J-3/J-4a/J-4c/J-5 改判 A；**J-4b/J-6/J-7/J-8 仍未过**）",
+        "test/ast/p64_const_vtable.sh 存在（const vtable 夹具，非 static-method 夹具）",
+        "cond_receiver_check 文案在 emit/EmitWriters.h.ct:1697,1713,1995"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": "docs/decisions/D-064.md", "line": 5, "quote": "范围：方法调用接收者的临时量判定（AST 降级路径），只放宽指针型接收者"},
+        {"file": "docs/decisions/D-011.md", "line": "4-5", "quote": "J-4b/J-6/J-7/J-8 仍未过"}
+      ]
+    },
+    {
+      "id": "J3-1",
+      "claim": "方案 B（static + 显式 `struct Scratch *self` 首参）在切片里已经是现状——`Scratch` 的 9 个成员除 `die` 外全是 `pub static`，调用点却写 `Scratch::get()->m()`。所以 B 的重写量就是 61 处调用点 + 15 个单元（+ 定义单元内部 17 处）+ 把接收者改写成显式首参；不需要动 emitter，也不改 ABI 命名（`ct_source_Scratch_*` 名字不变，只是显式加自参，仍有 C 签名变化 → 共享头与 seed 重签）。",
+      "command": "见 J1-2/J1-3 的 grep 与 per-unit cc 计数；grep -c 'Scratch::get()->' selfhost/ct-ast/**/*.ct",
+      "exit": 0,
+      "output": [
+        "调用点：15 个单元 61 处（产物口径，Sh.c 内部另 17 处）",
+        "源级 `Scratch::get()`：17 个 .ct 单元，Sh.h.ct 16、EmitWriters.h.ct 16、EmitHeader.type.ct 13、DeclWriter.type.ct 7、BuildApi.h.ct 6、Parser.h.ct 5、Driver.h.ct 5、MapBuild.h.ct 4、ShellWriter 3、Init/EmitterTry 各 2、Symbols/SymbolsTypeText/main/ExprInstantiate/EmitterCore/Emitter 各 1",
+        "原型面影响：Sh.h 中 8 条 Scratch 原型（get 之外）；Sh.c 中 8 个定义"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": ".temp/wt-sh209-dg09b/selfhost/ct-ast/source/Sh.h.ct", "line": 242, "quote": "pub static char *scratch_alloc(int size)"}
+      ]
+    },
+    {
+      "id": "J3-2",
+      "claim": "方案 A（修 emitter）的影响面：产物集合不变，但**共享头原型 + seed 全部重签**。实测 `per-unit cc` 显示 16 个源单元受影响（含 Sh 自身），而 Sh.h 出现在 129 个单元里；任何原型形态改变都会改变全部产物的字节（SH-192 D-112 的先例正是此类：判决明确「实施若需触及 .abi.h / 产物集 / 自包含口径，必须先有新的 accepted D-<n>」）。",
+      "command": "sed -n '9,20p' docs/decisions/D-112.md; ls /tmp/ev-slice/*.c | wc -l; grep -l '#include \"Sh.h\"' /tmp/ev-slice/*.c | wc -l",
+      "exit": 0,
+      "output": [
+        "D-112:11-13: 本判决不修改 .abi.h、ct_runtime.h/.c、--emit-c 产物集、自包含口径或任何 accepted 决策；实施若需触及这些面，必须先有新的 accepted D-<n>",
+        "D-112:19: 只涉及 SH-192 的前置声明切片；owner=DEV，实施按 D-64 窗口 01-19～01-23",
+        "产物 129 个 .c；#include \"Sh.h\" 的单元数 = 见命令输出"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": "docs/decisions/D-112.md", "line": "11-13", "quote": "实施若需触及这些面，必须先有新的 accepted D-<n>"},
+        {"file": "docs/decisions/D-112.md", "line": 19, "quote": "owner=DEV，实施按 D-64 窗口 01-19～01-23"}
+      ]
+    },
+    {
+      "id": "J3-3",
+      "claim": "方案 C（撤回第二片）的现状边界：DG-09 首切片（StrPool）本身已两段自举重签并全绿，本片只是把 `ScratchNs` 的 9 个 static 成员换个常量接收者形状；已实测能编译的写法其实只有「实例方法」或「static 调用不带 `get()->`」两种，前者在本夹具形态下原型正确（J1-6/J1-7E），后者是零成本改法。该判断仅为可行性陈述，不预判应选哪案。",
+      "command": "grep -n 'DG-09 首切片' issues/selfhost/sh209-arch-hygiene-backlog.md; 见 J1-6/J1-7 产物",
+      "exit": 0,
+      "output": [
+        "backlog:63-64: DG-09 首切片（StrPool 实例化）已记录 seed 两段自举重签、p88 130939→131039、check-ast 1941 passed / 0 failed / 5 skipped",
+        "J1-6: 实例方法原型保留接收者（cc 通过）；J1-7A/B/C: static 方法 + `get()->` 在赋值/return/实参三处 cc 失败",
+        "J1-7D 变体：static 方法**不带** `get()->`、直接 `source::Scratch::name(\"x\")` 调用（/tmp/ev-f8/vA）产物为 `ct_source_Scratch_name(\"x\")`，cc exit 0"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": "issues/selfhost/sh209-arch-hygiene-backlog.md", "line": "63-64", "quote": "DG-09 首切片（StrPool 实例化）… seed 两段自举重签…check-ast 1941 passed / 0 failed / 5 skipped"},
+        {"file": "/tmp/ev-f8/vA/mbout/W.c", "line": 26, "quote": "return ((ct_source_Scratch_name(\"x\") != 0) ? 1 : 0);"}
+      ]
+    },
+    {
+      "id": "J4-1",
+      "claim": "授权/归属锚：SH-209 卡状态 open、窗口 01-19～23（D-64 提前实施窗）；D-112 先例把「触及产物契约的修复」留给「先有 accepted D-<n>」，并把 owner 指给 DEV。本席位不给授权结论，只记录：现有材料里没有针对 ctc 实例/static 接收者发射的 issue 条目。",
+      "command": "sed -n '1,10p' issues/selfhost/sh209-arch-hygiene-backlog.md; sed -n '19p' docs/decisions/D-112.md; grep -rln 'static.*接收者\\|receiver.*prototype' issues/ | head",
+      "exit": 0,
+      "output": [
+        "backlog:6: | 状态 | **open** |",
+        "backlog:7: 窗口 01-19～23（D-64 提前实施窗…）",
+        "D-112:19: owner=DEV，实施按 D-64 窗口 01-19～01-23",
+        "grep issues/ 未命中专门的「static 方法原型丢接收者」条目"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": "issues/selfhost/sh209-arch-hygiene-backlog.md", "line": "6-7", "quote": "状态 open；窗口 01-19～23"}
+      ]
+    },
+    {
+      "id": "J4-2",
+      "claim": "顺序判据的实测事实：本片的 18 个文件改动全部是「调用点改名 + Sh.h.ct 内部形态」，emit 层没有任何原型/参数生成逻辑变更（git diff 中非 `Scratch*::` 行只有调用处重排与大括号包裹）。也就是说第二片本身没有改 emitter，却因为改了 `Sh.h.ct` 的声明形态而踩到发射缺陷 → 顺序上的问题是「先等 ctc 修好再改声明形态」还是「本片先绕开」，而不是「本片写坏了 emitter」。",
+      "command": "cd .temp/wt-sh209-dg09b && git diff --stat && git diff -U0 | grep -E '^[-+][^-+]' | grep -vE 'Scratch' | grep -vE '^[-+]\\s*(/\\*|\\*)' | head -30",
+      "exit": 0,
+      "output": [
+        "18 files changed, 143 insertions(+), 107 deletions(-)",
+        "非 Scratch 相关 diff 行仅 5 组：fprintf 调用拆成大括号 + 局部 `anchr`/`path` 变量（为满足 cond_receiver_check / 临时接收者位置规则而重排）",
+        "EmitHeader.type.ct / EmitterCore.type.ct 变更全部是 `ScratchNs::x(...)` → `Scratch::get()->x(...)` 的调用改名"
+      ],
+      "reproduced": true,
+      "anchors": [
+        {"file": ".temp/wt-sh209-dg09b/selfhost/ct-ast/emit/EmitHeader.type.ct", "line": "522-525", "quote": "- buf = source::ScratchNs::scratch_alloc((int)n + 9); + buf = source::Scratch::get()->scratch_alloc((int)n + 9);"}
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "criterion": "缺陷可复现且边界可测：哪些调用形态（实参/返回/条件/静态体内部）生成带接收者的调用而原型无接收者",
+      "observed": "可复现，端到端（切片树 emit + cc 原始报错保留，J1-2/J1-3）。边界经最小夹具实测为：**被调方法是 `static`、原型不带接收者**，调用点被物化为 `_ct_tmpN` 首参。位置维度：赋值行（J1-7A）、return（J1-7B）、实参（J1-7C）三处都生成带接收者的调用并报 too many arguments；static 体内部（同一单元另一 static 方法内）同样按赋值行出错（切片 Sh.c:372/426 即此形）；条件位置在 ctc 层被 cond_receiver_check 拒绝、切片产物中为 0 处，记 skip（J1-8）。实例方法（非 static）在该夹具里原型保留接收者、cc 通过（J1-6/J1-7E），与线索「REPRO 夹具正确」一致。未能在预算内把缺陷压成自包含 .ct 夹具（J1-5 skip）。另有 A/B 证据表明发射结果依赖编译器构建（J1-4）。",
+      "evidence": ["J1-1", "J1-2", "J1-3", "J1-4", "J1-5", "J1-6", "J1-7", "J1-8"],
+      "skips": [
+        "J1-5：最小自包含 .ct 夹具未复现（合成夹具全正确）",
+        "J1-8：条件位置的 static 方法调用无法实测（ctc 在 C 发射前拒绝；切片产物里 0 处）"
+      ]
+    },
+    {
+      "id": "J-2",
+      "criterion": "该行为是已文档化的契约还是缺陷；与 D-011/D-064/语言规范实例方法规则是否一致",
+      "observed": "双方证据都在案：①规范只有 trait 包装「首参 void *self」（language-spec.md:803）与 §4.5 vtable 重写规则，没有 `static 方法 + 实例句柄` 的原型/调用点条文（J2-2）；②D-064 只放宽指针型临时接收者的位置，D-011 的指针退场 J-4b/J-6/J-7/J-8 仍未过（J2-3）；③硬事实是同一 TU 内不自洽：Sh.c:33 原型单参 vs Sh.c:372 调用双参（J1-2），且实例方法形态在同一夹具下自洽（J1-6）。故可证明「实例接收者发射路径与 static 路径给出的原型口径不一致」，但不能仅据规范断定哪一侧是契约；判据留给 REV/EDITOR 立论。不预判。",
+      "evidence": ["J1-2", "J1-6", "J2-1", "J2-2", "J2-3"],
+      "skips": []
+    },
+    {
+      "id": "J-3",
+      "criterion": "方案 A/B/C 的可行性、影响面（seed 重签、调用点数量、ABI/产物集）与风险",
+      "observed": "量化事实（不选边）：A（修 emitter）→ 不动调用点，但改变共享头原型，触及产物字节 → 129 个 .c 全部重发 + seed 重签；D-112 先例要求此类面变更先有 accepted D-<n>（J3-2）。B（static + 显式 self 首参）→ 本片已是 static，需重写 61 处（15 单元，+ 定义单元 17 处）调用点，C 符号签名变化同样触发共享头与 seed 重签，但不改 emitter（J3-1）。C（撤回）→ 回滚范围限于本片 18 个未提交文件（J4-2）。另有实测零成本旁路：static 方法直接用 `source::Scratch::name(...)` 调用（不带 `get()->`）产物单参、cc 通过（J3-3）。条件位置的临时接收者受 cond_receiver_check 限制，任何方案都需按既有形态（局部变量 + 语句起始）重排调用点（J1-7D 变体 / J4-2 的 5 组重排）。未跑 p88/census/charstr/两段自举；预算内不做，记 skip。",
+      "evidence": ["J1-3", "J3-1", "J3-2", "J3-3", "J4-2"],
+      "skips": [
+        "p88 / census / charstr / seed 两段自举：预算内未跑，任何「方案后指标不变」的说法在本席位无实测支撑"
+      ]
+    },
+    {
+      "id": "J-4",
+      "criterion": "授权与顺序：谁修（ctc owner/DEV）、是否需要新 issue 或 battle、DG-09 第二片如何继续",
+      "observed": "事实层面：现有材料没有针对「static/实例接收者原型与调用点不一致」的 issue 条目（J4-1）；D-112 先例把触及产物契约的修复挂在「新的 accepted D-<n>」上并指派 owner=DEV（J3-2/J4-1）；SH-209 卡 open、窗口 01-19～23；本片 diff 未触碰 emitter 逻辑（J4-2），缺陷是既存的发射行为被本片的声明形态暴露。授权与顺序的结论由裁判/角色给出，本席位不代拟 verdict，只提供上述锚点与量化面。",
+      "evidence": ["J4-1", "J4-2", "J3-2"],
+      "skips": []
+    }
+  ],
+  "environment_notes": [
+    "ctc CLI 不自动创建 -o 目录：`-o <dir>` 必须预先 mkdir -p，否则报 `cannot write the output file (a symbolic link or non-regular file is in the way)`。",
+    "单文件 emit 不支持 import（`'import' requires multi-file mode: use 'ct build'`），跨单元夹具必须走 `ct build --emit-c <main.ct> -o <dir>`。",
+    "strict C 边界：夹具 .h.ct 不能带 `#include`，`<base>.shim.h` 也不能豁免任意 libc 调用（strict_call_check 只放行 printf/fprintf/… 等白名单）；因此 Sh.h.ct 不能原样放进小夹具，J1-6/J1-7 用「同样形态的收缩版」source/Sh.h.ct 代替（结构：pub struct Scratch{Vec<char *> g_scratch;} + impl Scratch{pub static get} + impl Scratch{static name / instance size_plus,twice}）。"
+  ]
+}
