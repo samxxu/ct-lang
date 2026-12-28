@@ -1499,7 +1499,7 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
            so the prototype and the definition spell it the same way */
         if ((*self->wire.arena->node(p)).attr >= 0) {
             pdm = source::ct_internf("%s %s", pdm,
-                      ast::StrPoolNs::strpool_at( (*self->wire.arena->node(p)).attr));
+                      ast::StrPool::get()->at( (*self->wire.arena->node(p)).attr));
             if (!pdm) return self->ps_fail( "out of memory");
         }
         struct CNameTable *w11_cnames_299 = self->wire.sym->cnames();
@@ -1519,7 +1519,7 @@ pub int ps_attr_pool( int *out){
 
     *out = -1;
     if (!(self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("__attribute__"))) return 0;
-    *out = ast::StrPoolNs::strpool_begin();
+    *out = ast::StrPool::get()->begin();
     got = 0;
     first = 1;
     prev = "";
@@ -1554,10 +1554,10 @@ pub int ps_attr_pool( int *out){
                              || (cc >= '0' && cc <= '9') || cc == '_'))
                     sep = 1;
             }
-            if (sep && ast::StrPoolNs::strpool_put( ' ') != 0)
+            if (sep && ast::StrPool::get()->put( ' ') != 0)
                 return self->ps_fail( "__attribute__ is too long");
             for (k = 0; tbuf[k]; k++)
-                if (ast::StrPoolNs::strpool_put( tbuf[k]) != 0)
+                if (ast::StrPool::get()->put( tbuf[k]) != 0)
                     return self->ps_fail( "__attribute__ is too long");
             first = 0;
             prev = tbuf;
@@ -1572,7 +1572,7 @@ pub int ps_attr_pool( int *out){
             self->ps_lex_next();
         }
     }
-    ast::StrPoolNs::strpool_end();
+    ast::StrPool::get()->end();
     return got;
 }
 

@@ -41,6 +41,7 @@ struct symbols_StructImpl;
 struct symbols_TypeTable;
 struct symbols_AliasTable;
 struct symbols_AdtTable;
+struct ast_StrPool;
 struct grammar_Expr;
 struct grammar_ExprSubscriptHost;
 struct grammar_ExprSubscriptNs;

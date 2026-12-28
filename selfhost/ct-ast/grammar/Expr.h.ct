@@ -1147,7 +1147,7 @@ impl ExprTemplateOps for ExprTemplate {
     char *tmpl_flat_text(int lit)
     {
         struct Expr *h_expr = self->e;
-        const char *raw = ast::StrPoolNs::strpool_at( (int)(*h_expr->wire.arena->node(lit)).num);
+        const char *raw = ast::StrPool::get()->at( (int)(*h_expr->wire.arena->node(lit)).num);
         char *buf;
         int n, k;
         size_t len = strlen(raw);
@@ -1181,12 +1181,12 @@ impl ExprTemplateOps for ExprTemplate {
         int n, k, off;
 
         if (!seg) return -1;
-        off = ast::StrPoolNs::strpool_begin();
-        if (ast::StrPoolNs::strpool_put( '"') != 0) return -1;
+        off = ast::StrPool::get()->begin();
+        if (ast::StrPool::get()->put( '"') != 0) return -1;
         for (k = 0; seg[k]; k++)
-            if (ast::StrPoolNs::strpool_put( (unsigned char)seg[k]) != 0) return -1;
-        if (ast::StrPoolNs::strpool_put( '"') != 0) return -1;
-        ast::StrPoolNs::strpool_end();
+            if (ast::StrPool::get()->put( (unsigned char)seg[k]) != 0) return -1;
+        if (ast::StrPool::get()->put( '"') != 0) return -1;
+        ast::StrPool::get()->end();
         n = h_expr->wire.sup->ps_new_node( N_STR);
         if (n < 0) return -1;
         (*h_expr->wire.arena->node(n)).num = off;
@@ -2377,7 +2377,7 @@ impl ExprScanOps for ExprScan {
         struct Expr *h_expr = self->e;
         if (n < 0 || (*h_expr->wire.arena->node(n)).kind != N_STR) return 0;
         if ((*h_expr->wire.arena->node(n)).aux != 0) return 0;
-        if (ast::StrPoolNs::strpool_at( (int)(*h_expr->wire.arena->node(n)).num)[0] == '\'') return 0;
+        if (ast::StrPool::get()->at( (int)(*h_expr->wire.arena->node(n)).num)[0] == '\'') return 0;
         return 1;
     }
     int r2_charptr_candidate(const char *method)
@@ -2546,9 +2546,9 @@ impl ExprAtomOps for ExprAtom {
         int off, depth, k, prev_tag;
         n = h_expr->wire.sup->ps_new_node( N_RAW);
         if (n < 0) return -1;
-        off = ast::StrPoolNs::strpool_begin();
+        off = ast::StrPool::get()->begin();
         for (k = 0; gname[k]; k++)
-            if (ast::StrPoolNs::strpool_put( gname[k]) != 0)
+            if (ast::StrPool::get()->put( gname[k]) != 0)
                 return h_expr->wire.sup->ps_fail( "string pool is full");
         h_expr->wire.sup->ps_lex_next();
         if (h_expr->wire.stream.peek() != T_PUNCT || !h_expr->wire.stream.tok_is("("))
@@ -2559,7 +2559,7 @@ impl ExprAtomOps for ExprAtom {
             const char *tbuf;
             int m;
             if (h_expr->wire.stream.peek() == T_EOF) return h_expr->wire.sup->ps_fail( "unterminated _Generic");
-            if (ast::StrPoolNs::strpool_put( ' ') != 0)
+            if (ast::StrPool::get()->put( ' ') != 0)
                 return h_expr->wire.sup->ps_fail( "string pool is full");
             /* an integer token keeps its value, not its spelling */
             if (h_expr->wire.stream.peek() == T_NUM && !h_expr->wire.stream.tokfloat())
@@ -2577,7 +2577,7 @@ impl ExprAtomOps for ExprAtom {
             prev_tag = strcmp(tbuf, "struct") == 0 || strcmp(tbuf, "union") == 0
                        || strcmp(tbuf, "enum") == 0;
             for (m = 0; tbuf[m]; m++)
-                if (ast::StrPoolNs::strpool_put( tbuf[m]) != 0)
+                if (ast::StrPool::get()->put( tbuf[m]) != 0)
                     return h_expr->wire.sup->ps_fail( "string pool is full");
             if (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("(")) depth++;
             if (h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is(")")) {
@@ -2589,7 +2589,7 @@ impl ExprAtomOps for ExprAtom {
             }
             h_expr->wire.sup->ps_lex_next();
         }
-        ast::StrPoolNs::strpool_end();
+        ast::StrPool::get()->end();
         (*h_expr->wire.arena->node(n)).num = off;
         (*h_expr->wire.arena->node(n)).aux = 1;
         return n;
@@ -2639,7 +2639,7 @@ impl ExprAtomOps for ExprAtom {
     {
         struct Expr *h_expr = self->e;
         int n;
-        int off = ast::StrPoolNs::strpool_begin();
+        int off = ast::StrPool::get()->begin();
         /* LANG-32 S2: the node's `num` is the string-pool offset, so the
            source column the template diagnostics point at rides in `attr`
            (a slot no string-literal reader uses). */
@@ -2653,13 +2653,13 @@ impl ExprAtomOps for ExprAtom {
             if (h_expr->wire.stream.trunc())
                 return h_expr->wire.sup->ps_fail( "string literal exceeds 65536 bytes; split it");
             while (m < h_expr->wire.stream.text_len()) {
-                if (ast::StrPoolNs::strpool_put( (unsigned char)h_expr->wire.stream.text_ptr()[m]) != 0)
+                if (ast::StrPool::get()->put( (unsigned char)h_expr->wire.stream.text_ptr()[m]) != 0)
                     return h_expr->wire.sup->ps_fail( "string pool is full");
                 m++;
             }
             h_expr->wire.sup->ps_lex_next();
         }
-        ast::StrPoolNs::strpool_end();
+        ast::StrPool::get()->end();
         (*h_expr->wire.arena->node(n)).num = off;
         (*h_expr->wire.arena->node(n)).attr = col0;
         return n;
@@ -6913,11 +6913,11 @@ impl ExprPostfixParseOps for Expr {
                     /* REV F10: the `{` source column for the template scan. */
                     (*self->wire.arena->node(rn)).attr = bc;
                 }
-                off = ast::StrPoolNs::strpool_begin();
+                off = ast::StrPool::get()->begin();
                 for (k = 0; raw[k]; k++)
-                    if (ast::StrPoolNs::strpool_put( raw[k]) != 0)
+                    if (ast::StrPool::get()->put( raw[k]) != 0)
                         return self->wire.sup->ps_fail( "initializer is too long");
-                ast::StrPoolNs::strpool_end();
+                ast::StrPool::get()->end();
                 (*self->wire.arena->node(rn)).num = off;
                 (*self->wire.arena->node(rn)).aux = 1;
                 cn = self->wire.sup->ps_new_node( N_COMPOUND);

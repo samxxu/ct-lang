@@ -189,6 +189,7 @@ pub enum OwnPlaceKind {
 
 static int sb_scalar_text(const char *t);
 static int sb_expr_is_zero(struct OwnHost *self, int e);
+pub int sb_is_place(struct OwnHost *self, int n);
 pub int sb_expr_scalar_leaf(struct OwnHost *self, int expr);
 pub int sb_expr_scalar_value(struct OwnHost *self, int expr);
 pub int sb_container_view(const char *method);
@@ -201,7 +202,6 @@ pub void sb_field_mark(struct OwnHost *self, const char *base, const char *field
 pub void sb_field_merge(struct OwnHost *self, int keep_depth, int keep_ln);
 pub int sb_field_state(struct OwnHost *self, int owner, const char *base, const char *field, int *maybe);
 pub int sb_find(struct OwnHost *self, const char *name);
-pub int sb_is_place(struct OwnHost *self, int n);
 pub int sb_is_tparam(struct OwnHost *self, const char *raw);
 pub int sb_lfind(struct OwnHost *self, const char *name);
 pub const char *sb_life_prefix_text(struct OwnHost *self, const char *type);
@@ -698,7 +698,7 @@ impl OwnText {
     pub static const char * sb_raw_text(struct OwnHost *h, int n)
 {
     if (n < 0 || (*h->arena->node(n)).kind != N_RAW) return 0;
-    if ((*h->arena->node(n)).aux) return ast::StrPoolNs::strpool_at( (int)(*h->arena->node(n)).num);
+    if ((*h->arena->node(n)).aux) return ast::StrPool::get()->at( (int)(*h->arena->node(n)).num);
     return (*h->arena->node(n)).text;
 }
 }
@@ -2100,8 +2100,14 @@ impl OwnHost {
         fputs(" = { 0 }", (*self->out));
     } else {
         int wrap, ik;
+        const char *rawtext;
         ik = (*self->arena->node(init)).kind;
         borrowed = ((*self->arena->node(n)).sflags & 2) ? 1 : 0;
+        /* SH-209 DG-09: the pool is an instance, so its text arrives through
+           the accessor. Binding it here, at the start of the statement, keeps
+           the decision below free of a temporary receiver (`cond_receiver_check`
+           refuses one in a condition); the value is the pool's stable text. */
+        rawtext = ast::StrPool::get()->at( (int)(*self->arena->node(init)).num);
         /* LANG-56: an arm binding is an owning copy of the subject's payload.
            Every owning payload -- String, Vec, Map, Box, Option/Result, ADT --
            takes its own reference here and the arm/block tail releases it, so
@@ -2112,7 +2118,7 @@ impl OwnHost {
                && (OwnFind::sb_is_place(self, init)
                    || (ik == N_RAW
                        && self->text_place_p((*self->arena->node(init)).aux
-                              ? ast::StrPoolNs::strpool_at( (int)(*self->arena->node(init)).num)
+                              ? rawtext
                               : (*self->arena->node(init)).text)))));
         fputs(" = ", (*self->out));
         if (wrap) fprintf((*self->out), "%s_retain(&", self->export_name(pfx));
@@ -2419,7 +2425,7 @@ impl OwnRet {
     r = expr;
     if ((*h->arena->node(r)).kind == N_COMPOUND) r = (*h->arena->node(r)).a;
     if (r >= 0 && (*h->arena->node(r)).kind == N_RAW) {
-        const char *txt = ast::StrPoolNs::strpool_at( (int)(*h->arena->node(r)).num);
+        const char *txt = ast::StrPool::get()->at( (int)(*h->arena->node(r)).num);
         if (txt && h->text_has_word(txt, name)) return 1;
     }
     return 0;

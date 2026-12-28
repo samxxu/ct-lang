@@ -54,6 +54,7 @@ struct symbols_FnRegistry;
 struct lex_Lexer;
 struct program_MapTable;
 struct ast_Arena;
+struct ast_StrPool;
 struct grammar_ParseSupport;
 struct grammar_Expr;
 struct grammar_Stmt;

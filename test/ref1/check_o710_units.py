@@ -62,13 +62,19 @@ UNITS = {
         "noderef_index": ("noderef_index", "ct_NodeRefNs", True),
         "noderef_kind": ("noderef_kind", "ct_NodeRefNs", True),
     },
+    # SH-209 DG-09: the pool is an instance. `get` stays the static accessor
+    # on the record; the four builder/reader entries are instance methods on
+    # `StrPool` (the old `ct_StrPoolNs` companion is retired with the
+    # namespace, so no companion owner is expected).
     "StrPool": {
-        "strpool_get": ("strpool_get", "ct_StrPoolNs", True),
-        "strpool_begin": ("strpool_begin", "ct_StrPoolNs", True),
-        "strpool_put": ("strpool_put", "ct_StrPoolNs", True),
-        "strpool_end": ("strpool_end", "ct_StrPoolNs", True),
-        "strpool_at": ("strpool_at", "ct_StrPoolNs", True),
+        "strpool_get": ("get", "StrPool", True),
+        "strpool_begin": ("begin", "StrPool", False),
+        "strpool_put": ("put", "StrPool", False),
+        "strpool_end": ("end", "StrPool", False),
+        "strpool_at": ("at", "StrPool", False),
     },
+    # SH-209 DG-09: the pool's entries are instance methods on the record, so
+    # the companion namespace that used to own them is gone.
     "CallTemps": {
         "calltemps_nargtemp": ("calltemps_nargtemp", "ct_CallTempsNs", True),
         "calltemps_set_nargtemp": ("calltemps_set_nargtemp", "ct_CallTempsNs", True),

@@ -431,7 +431,7 @@ StmtSpecial	StmtSpecial	host
 StmtSwitch	StmtSwitchHost	host
 StmtUninit	StmtUninitHost	host
 StmtWire	StmtWire	row
-StrPool	StrPoolNs	host
+StrPool	StrPool	host
 SymRows	SymRows	host
 TbState	TbState	session
 TextNs	TextNs	host

@@ -46,6 +46,7 @@ struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct program_MapBind;
 struct Vec_int;
+struct ast_StrPool;
 struct grammar_Expr;
 struct emit_Emitter;
 struct emit_WriterContext;

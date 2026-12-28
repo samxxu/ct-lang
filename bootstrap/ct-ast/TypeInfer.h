@@ -34,6 +34,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct program_MapBind;
 struct program_MapTable;
+struct ast_StrPool;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInferHost;

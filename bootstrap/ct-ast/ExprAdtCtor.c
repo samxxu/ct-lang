@@ -38,6 +38,7 @@ struct symbols_BareTable;
 struct symbols_AliasExport;
 struct symbols_AdtTable;
 struct Vec_int;
+struct ast_StrPool;
 struct grammar_ExprAdtCtor;
 const struct grammar_ExprNew_vtbl ct_grammar_ExprAdtCtor_grammar_ExprNew_vtable;
 
@@ -304,14 +305,16 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) {
             ct_source_TextNs_release((&fixed), (&fixedcap));
             return (-1);
         }
-        off = ct_ast_StrPoolNs_strpool_begin();
+        struct ast_StrPool * _ct_tmp65 = ct_ast_StrPool_get();
+        off = ct_ast_StrPool_begin(_ct_tmp65);
         for (k = 0; fixed[k]; k++)         {
-            if (ct_ast_StrPoolNs_strpool_put(fixed[k]) != 0)             {
+            if (ct_ast_StrPool_put(ct_ast_StrPool_get(), fixed[k]) != 0)             {
                 ct_source_TextNs_release((&fixed), (&fixedcap));
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "initializer is too long");
             }
         }
-        ct_ast_StrPoolNs_strpool_end();
+        struct ast_StrPool * _ct_tmp66 = ct_ast_StrPool_get();
+        ct_ast_StrPool_end(_ct_tmp66);
         ct_source_TextNs_release((&fixed), (&fixedcap));
         (*ct_ast_Arena_node(_self->e->wire.arena, r)).num = off;
         (*ct_ast_Arena_node(_self->e->wire.arena, r)).aux = 1;
@@ -453,23 +456,23 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_adt_ctor(void *self) {
             if ((!rn))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
-            struct symbols_AdtTable * _ct_tmp62 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-            adt = _ct_tmp62->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp62->regs->adt, rn);
+            struct symbols_AdtTable * _ct_tmp67 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+            adt = _ct_tmp67->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp67->regs->adt, rn);
         }
     }
     if (adt < 0)     {
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(tline, tcol), ct_source_ct_scratch_fmt("'%s' is not an ADT", rn), ct_grammar_PsUtilNs_path());
     }
-    struct symbols_AdtTable * _ct_tmp63 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    v = _ct_tmp63->regs->adt.__symbols_adtops_vptr->ct_adt_variant(&_ct_tmp63->regs->adt, adt, vname);
+    struct symbols_AdtTable * _ct_tmp68 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    v = _ct_tmp68->regs->adt.__symbols_adtops_vptr->ct_adt_variant(&_ct_tmp68->regs->adt, adt, vname);
     if (v < 0)     {
-        struct symbols_AdtTable * _ct_tmp64 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        adts = _ct_tmp64->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp64->regs->adt, (&nadts));
+        struct symbols_AdtTable * _ct_tmp69 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        adts = _ct_tmp69->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp69->regs->adt, (&nadts));
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(vline, vcol), ct_source_ct_scratch_fmt("unknown variant '%s' of ADT '%s'", vname, adts[adt].name), ct_grammar_PsUtilNs_path());
     }
     if ((!((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "("))))     {
-        struct symbols_AdtTable * _ct_tmp65 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        adts = _ct_tmp65->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp65->regs->adt, (&nadts));
+        struct symbols_AdtTable * _ct_tmp70 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        adts = _ct_tmp70->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp70->regs->adt, (&nadts));
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), ct_source_ct_scratch_fmt("expected '(' after '%s.%s'", adts[adt].name, vname), ct_grammar_PsUtilNs_path());
     }
     args = _self->e->__grammar_exprqualargsops_vptr->parse_args(_self->e);
@@ -479,8 +482,8 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_adt_ctor(void *self) {
     if (args == 0)     {
         args = (-1);
     }
-    struct symbols_AdtTable * _ct_tmp66 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    adts = _ct_tmp66->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp66->regs->adt, (&nadts));
+    struct symbols_AdtTable * _ct_tmp71 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    adts = _ct_tmp71->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp71->regs->adt, (&nadts));
     nfields = adts[adt].variants[v].nfields;
     nargs = 0;
     for (a = args; a > 0; a = (*ct_ast_Arena_node(_self->e->wire.arena, a)).next)     {

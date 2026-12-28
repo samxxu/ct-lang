@@ -48,6 +48,7 @@ struct symbols_BareTable;
 struct symbols_AliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
+struct ast_StrPool;
 struct grammar_Expr;
 struct grammar_ExprStaticTypeHost;
 struct grammar_ExprStaticTypeNs;

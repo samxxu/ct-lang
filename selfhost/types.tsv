@@ -46,9 +46,8 @@ ast	Node	row
 ast	NodeKind	row
 ast	NodeRef	row
 ast	OutConv	row
-ast	StrPool	row
+ast	StrPool	host
 ast	NodeRefNs	host
-ast	StrPoolNs	host
 grammar	CallSite	row
 grammar	Expr	host
 grammar	ExprNs	host

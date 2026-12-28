@@ -67,10 +67,10 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
     if (si < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp233 = ct_symbols_Symbols_adt(_self->env.sym);
-    inst = _ct_tmp233->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp233->regs->inst, base);
-    struct symbols_AdtTable * _ct_tmp234 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp234->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp234->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp254 = ct_symbols_Symbols_adt(_self->env.sym);
+    inst = _ct_tmp254->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp254->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp255 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp255->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp255->regs->inst, (&ninst));
     for (n = 0; n < ct_ast_Arena_nnode(_self->env.arena); n++)     {
         if ((*ct_ast_Arena_node(_self->env.arena, n)).kind != N_IMPL)         {
             continue;
@@ -151,13 +151,13 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
             return (const char *)(0);
         }
     }
-    struct symbols_AdtTable * _ct_tmp235 = ct_symbols_Symbols_adt(_self->env.sym);
-    inst = _ct_tmp235->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp235->regs->inst, buf);
+    struct symbols_AdtTable * _ct_tmp256 = ct_symbols_Symbols_adt(_self->env.sym);
+    inst = _ct_tmp256->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp256->regs->inst, buf);
     if (inst < 0)     {
         return (const char *)(0);
     }
-    struct symbols_AdtTable * _ct_tmp236 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp236->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp236->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp257 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp257->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp257->regs->inst, (&ninst));
     if (((!ins) || (inst >= ninst)))     {
         return (const char *)(0);
     }
@@ -176,8 +176,8 @@ int ct_emit_Emitter_emit_try_result_cols(struct emit_Emitter *self, int inst, ch
     int ninst;
     struct symbols_StructInst * ins;
     (void)(_self);
-    struct symbols_AdtTable * _ct_tmp237 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp237->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp237->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp258 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp258->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp258->regs->inst, (&ninst));
     if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
         return 0;
     }

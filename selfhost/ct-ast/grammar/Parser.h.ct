@@ -2315,8 +2315,11 @@ impl ParseGenericOps for ParseGeneric {
         int sqc[TMPL_RAW_GROUP_MAX];
 
         if (n < 0 || (*h_p->wire.arena->node(n)).kind != N_RAW) return 0;
-        raw = (*h_p->wire.arena->node(n)).aux ? ast::StrPoolNs::strpool_at( (int)(*h_p->wire.arena->node(n)).num)
-                                        : (*h_p->wire.arena->node(n)).text;
+        {
+            const char *pooltext = ast::StrPool::get()->at( (int)(*h_p->wire.arena->node(n)).num);
+            raw = (*h_p->wire.arena->node(n)).aux ? pooltext
+                                            : (*h_p->wire.arena->node(n)).text;
+        }
         if (!raw || !raw[0]) return 0;
         line = (*h_p->wire.arena->node(n)).line;
         col = (*h_p->wire.arena->node(n)).attr > 0 ? (*h_p->wire.arena->node(n)).attr : 1;
@@ -3518,13 +3521,13 @@ impl ParseFuncOps for ParseImpl {
                     source::TextNs::release(&fixed, &fixedcap);
                     return -1;
                 }
-                off = ast::StrPoolNs::strpool_begin();
+                off = ast::StrPool::get()->begin();
                 for (k = 0; fixed[k]; k++)
-                    if (ast::StrPoolNs::strpool_put( fixed[k]) != 0) {
+                    if (ast::StrPool::get()->put( fixed[k]) != 0) {
                         source::TextNs::release(&fixed, &fixedcap);
                         return h_p->wire.sup->ps_fail( "initializer is too long");
                     }
-                ast::StrPoolNs::strpool_end();
+                ast::StrPool::get()->end();
                 source::TextNs::release(&fixed, &fixedcap);
                 (*h_p->wire.arena->node(e)).num = off;
                 (*h_p->wire.arena->node(e)).aux = 1;
@@ -3957,11 +3960,11 @@ impl ParseBodyOps for ParseBody {
         len = end - ls;
         if (len > TEXT_LIMIT)
             return h_p->wire.sup->ps_fail_at( line, "raw block exceeds 65536 bytes");
-        off = ast::StrPoolNs::strpool_begin();
+        off = ast::StrPool::get()->begin();
         for (i = 0; i < len; i++)
-            if (ast::StrPoolNs::strpool_put( (int)src[ls + i]) != 0)
+            if (ast::StrPool::get()->put( (int)src[ls + i]) != 0)
                 return h_p->wire.sup->ps_fail_at( line, "raw block exceeds the literal pool");
-        ast::StrPoolNs::strpool_end();
+        ast::StrPool::get()->end();
         n = h_p->wire.sup->ps_new_node( N_RAW_TEXT);
         if (n < 0) return -1;
         (*h_p->wire.arena->node(n)).line = line;

@@ -53,6 +53,7 @@ struct symbols_Adt;
 struct symbols_AliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
+struct ast_StrPool;
 struct lir_LSpellRow;
 struct emit_Emitter;
 struct emit_WriterContext;

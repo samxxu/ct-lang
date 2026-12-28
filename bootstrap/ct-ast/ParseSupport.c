@@ -56,6 +56,7 @@ struct symbols_CNameTable;
 struct lex_Lexer;
 struct lex_TokenStream;
 struct ast_Arena;
+struct ast_StrPool;
 struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
 struct grammar_PsMemProbe;
@@ -1775,7 +1776,8 @@ int ct_grammar_ParseSupport_ps_add_func(struct grammar_ParseSupport *self, const
             return ct_grammar_ParseSupport_ps_fail(_self, ct_source_ct_scratch_fmt("redeclaration of '%s' changes the ref/out annotation of parameter %d", name, (k + 1)));
         }
         if ((*ct_ast_Arena_node(_self->wire.arena, p)).attr >= 0)         {
-            pdm = ct_source_ct_internf("%s %s", pdm, ct_ast_StrPoolNs_strpool_at((*ct_ast_Arena_node(_self->wire.arena, p)).attr));
+            struct ast_StrPool * _ct_tmp58 = ct_ast_StrPool_get();
+            pdm = ct_source_ct_internf("%s %s", pdm, ct_ast_StrPool_at(_ct_tmp58, (*ct_ast_Arena_node(_self->wire.arena, p)).attr));
             if ((!pdm))             {
                 return ct_grammar_ParseSupport_ps_fail(_self, "out of memory");
             }
@@ -1805,7 +1807,8 @@ int ct_grammar_ParseSupport_ps_attr_pool(struct grammar_ParseSupport *self, int 
     if ((!((ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "__attribute__"))))     {
         return 0;
     }
-    (*out) = ct_ast_StrPoolNs_strpool_begin();
+    struct ast_StrPool * _ct_tmp59 = ct_ast_StrPool_get();
+    (*out) = ct_ast_StrPool_begin(_ct_tmp59);
     got = 0;
     first = 1;
     prev = "";
@@ -1848,11 +1851,11 @@ int ct_grammar_ParseSupport_ps_attr_pool(struct grammar_ParseSupport *self, int 
                     }
                 }
             }
-            if ((sep && (ct_ast_StrPoolNs_strpool_put(' ') != 0)))             {
+            if ((sep && (ct_ast_StrPool_put(ct_ast_StrPool_get(), ' ') != 0)))             {
                 return ct_grammar_ParseSupport_ps_fail(_self, "__attribute__ is too long");
             }
             for (k = 0; tbuf[k]; k++)             {
-                if (ct_ast_StrPoolNs_strpool_put(tbuf[k]) != 0)                 {
+                if (ct_ast_StrPool_put(ct_ast_StrPool_get(), tbuf[k]) != 0)                 {
                     return ct_grammar_ParseSupport_ps_fail(_self, "__attribute__ is too long");
                 }
             }
@@ -1871,7 +1874,8 @@ int ct_grammar_ParseSupport_ps_attr_pool(struct grammar_ParseSupport *self, int 
             ct_grammar_ParseSupport_ps_lex_next(_self);
         }
     }
-    ct_ast_StrPoolNs_strpool_end();
+    struct ast_StrPool * _ct_tmp60 = ct_ast_StrPool_get();
+    ct_ast_StrPool_end(_ct_tmp60);
     return got;
 }
 

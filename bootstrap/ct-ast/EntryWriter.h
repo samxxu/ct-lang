@@ -50,6 +50,7 @@ struct Vec_int;
 struct program_MapTable;
 struct program_Unit;
 struct ast_Arena;
+struct ast_StrPool;
 struct lir_LModulePlan;
 struct program_Program;
 struct emit_EntryMap;

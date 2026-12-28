@@ -7,15 +7,22 @@
  * part of the leaf's header for no design reason, so the pool moves here and
  * its own header carries the builder.  The pool is program-lifetime and is
  * never wound back; old node offsets stay valid, exactly as before.
+ *
+ * SH-209 DG-09: the pool is an instance, not a stateful pseudo-namespace.  The
+ * five entries used to be statics of a zero-field `StrPoolNs` that reached a
+ * file-scope `static struct StrPool g_strpool`; the namespace therefore held
+ * state it did not declare (invisible to the naming gate's `ns_behavior=0`)
+ * and the global was pinned as source-audit H3.  The state now lives on the
+ * record that always owned the layout: `begin` / `put` / `end` / `at` are
+ * `impl StrPool` instance methods over `self->`, and `StrPool::get()` hands out
+ * the one process-lifetime instance.  The singleton that remains is the
+ * instance POINTER, not the pool: the first use allocates the record (and its
+ * byte block on the first `put`), so a program that never builds a literal
+ * allocates nothing.
  */
 #include <stdlib.h>
 
 namespace ast;
-
-/* REF-3c: static-only namespace for the unit's stateless helpers.
-   no-state: the namespace has no fields. */
-pub struct StrPoolNs {
-}
 
 pub struct StrPool {
     char *pool;
@@ -23,57 +30,65 @@ pub struct StrPool {
     int  cap;
 }
 
-/* The one process-lifetime pool, matching the old `Arena` field's lifetime. */
-static struct StrPool g_strpool;
+/* The one process-lifetime instance, matching the old `Arena` field's
+   lifetime: a handle, never the state. */
+static struct StrPool *g_strpool;
 
-struct StrPoolNs;
-impl StrPoolNs {
-pub static struct StrPool *strpool_get(void)
-{
-    return &g_strpool;
-}
-}
-
-/* The literal's start offset; the caller appends bytes and ends with a NUL. */
-struct StrPoolNs;
-impl StrPoolNs {
-pub static int strpool_begin(void)
-{
-    return g_strpool.len;
-}
-}
-
-struct StrPoolNs;
-impl StrPoolNs {
-pub static int strpool_put(int c)
-{
-    if (!g_strpool.pool) {
-        g_strpool.cap = 262144;
-        g_strpool.pool = calloc((size_t)g_strpool.cap, 1);
-        if (!g_strpool.pool) return -1;
+struct StrPool;
+impl StrPool {
+    /* The instance the pool entries run on; it is created on first use and
+       never released, so it is process-lifetime behind a pointer rather than a
+       by-value file-scope object (SH-209 DG-09). */
+    pub static struct StrPool *get(void)
+    {
+        if (!g_strpool) {
+            g_strpool = calloc(1, sizeof(struct StrPool));
+            if (!g_strpool) abort();
+        }
+        return g_strpool;
     }
-    if (g_strpool.len + 2 >= g_strpool.cap) return -1;
-    g_strpool.pool[g_strpool.len] = (char)c;
-    g_strpool.len++;
-    return 0;
-}
 }
 
-struct StrPoolNs;
-impl StrPoolNs {
-pub static void strpool_end(void)
-{
-    if (!g_strpool.pool) return;
-    g_strpool.pool[g_strpool.len] = 0;
-    g_strpool.len++;
-}
+struct StrPool;
+impl StrPool {
+    /* The literal's start offset; the caller appends bytes and ends with a NUL. */
+    pub int begin(void)
+    {
+        return self->len;
+    }
 }
 
-struct StrPoolNs;
-impl StrPoolNs {
-pub static const char *strpool_at(int off)
-{
-    if (!g_strpool.pool) return "";
-    return g_strpool.pool + off;
+struct StrPool;
+impl StrPool {
+    pub int put(int c)
+    {
+        if (!self->pool) {
+            self->cap = 262144;
+            self->pool = calloc((size_t)self->cap, 1);
+            if (!self->pool) return -1;
+        }
+        if (self->len + 2 >= self->cap) return -1;
+        self->pool[self->len] = (char)c;
+        self->len++;
+        return 0;
+    }
 }
+
+struct StrPool;
+impl StrPool {
+    pub void end(void)
+    {
+        if (!self->pool) return;
+        self->pool[self->len] = 0;
+        self->len++;
+    }
+}
+
+struct StrPool;
+impl StrPool {
+    pub const char *at(int off)
+    {
+        if (!self->pool) return "";
+        return self->pool + off;
+    }
 }

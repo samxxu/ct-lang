@@ -36,6 +36,7 @@ struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct program_Unit;
 struct ast_Node;
+struct ast_StrPool;
 struct lir_LMapRow;
 struct lir_LSpellRow;
 struct emit_Emitter;

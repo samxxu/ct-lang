@@ -36,6 +36,7 @@ struct symbols_BareTable;
 struct symbols_AliasExport;
 struct symbols_AdtTable;
 struct Vec_int;
+struct ast_StrPool;
 struct grammar_ExprAdtCtor;
 extern const struct grammar_ExprNew_vtbl ct_grammar_ExprAdtCtor_grammar_ExprNew_vtable;
 

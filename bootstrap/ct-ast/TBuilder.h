@@ -41,6 +41,7 @@ struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct program_Unit;
 struct ast_Arena;
+struct ast_StrPool;
 struct semantics_TypeCheck;
 struct tir_Tdecl;
 struct tir_Tmark;

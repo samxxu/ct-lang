@@ -16,6 +16,9 @@
 #     and runs, and the compiler's own emitted pool unit keeps the instance
 #     hand behind the accessor.
 #
+# `check-ast.sh` runs it after the compiler it just built (gate 8), so the
+# static half never depends on a stale seed.
+#
 # Usage: sh test/ast/p209_strpool_instance.sh [ct-ast]
 #        (without the argument the probe builds ct-ast from the frozen seed)
 set -u
@@ -74,11 +77,13 @@ src="$root/bootstrap/ct-ast/StrPool.c"
 hdr="$root/bootstrap/ct-ast/StrPool.h"
 if [ ! -f "$src" ] || [ ! -f "$hdr" ]; then
     bad "emitted pool unit" "bootstrap/ct-ast/StrPool.{c,h} is missing"
-elif ! grep -qE '^static struct ast_StrPool \* g_strpool;' "$src"; then
+elif ! grep -qE '^static struct ast_StrPool \* ast_g_strpool;' "$src"; then
     bad "emitted pool unit" "$(grep -nE 'g_strpool' "$src" | head -3)"
 elif grep -qE 'ast_StrPoolNs_' "$src" "$hdr"; then
     bad "emitted pool unit" "$(grep -nE 'ast_StrPoolNs_' "$src" "$hdr" | head -3)"
-elif ! grep -qE 'ast_StrPool_at\(struct ast_StrPool \* self' "$src" "$hdr"; then
+elif grep -qE 'ast_StrPool_(begin|put|end|at)\(void\)' "$src" "$hdr"; then
+    bad "emitted pool unit" "the builder entries are still namespace statics"
+elif ! grep -qE 'ast_StrPool_(begin|put|end|at)\(struct ast_StrPool \*' "$src" "$hdr"; then
     bad "emitted pool unit" \
         "$(grep -nE 'ast_StrPool_(begin|put|end|at)' "$src" "$hdr" | head -4)"
 else

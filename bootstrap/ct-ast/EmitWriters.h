@@ -55,6 +55,7 @@ struct Vec_char;
 struct program_MapBind;
 struct Vec_int;
 struct program_MapTable;
+struct ast_StrPool;
 struct ast_OutConv;
 struct ast_ArgTemp;
 struct ast_CallTemps;

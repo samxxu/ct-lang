@@ -67,6 +67,7 @@ struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapTable;
 struct ast_Arena;
+struct ast_StrPool;
 struct grammar_ParseSupport;
 struct grammar_Expr;
 struct grammar_ExprTemplate;

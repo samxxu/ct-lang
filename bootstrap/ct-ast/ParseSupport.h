@@ -44,6 +44,7 @@ struct symbols_CNameTable;
 struct lex_Lexer;
 struct lex_TokenStream;
 struct ast_Arena;
+struct ast_StrPool;
 struct grammar_PsOwnHooks;
 struct grammar_PsLeakHooks;
 struct grammar_PsMemProbe;

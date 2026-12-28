@@ -299,13 +299,13 @@ impl ExprNew for ExprAdtCtor {
                 source::TextNs::release(&fixed, &fixedcap);
                 return -1;
             }
-            off = ast::StrPoolNs::strpool_begin();
+            off = ast::StrPool::get()->begin();
             for (k = 0; fixed[k]; k++)
-                if (ast::StrPoolNs::strpool_put( fixed[k]) != 0) {
+                if (ast::StrPool::get()->put( fixed[k]) != 0) {
                     source::TextNs::release(&fixed, &fixedcap);
                     return self->e->wire.sup->ps_fail( "initializer is too long");
                 }
-            ast::StrPoolNs::strpool_end();
+            ast::StrPool::get()->end();
             source::TextNs::release(&fixed, &fixedcap);
             (*self->e->wire.arena->node(r)).num = off;
             (*self->e->wire.arena->node(r)).aux = 1;

@@ -9,20 +9,16 @@
 
 #include "ct_runtime.h"
 
-struct ast_StrPoolNs;
 struct ast_StrPool;
-struct ast_StrPoolNs {
-    char _ct_pad;
-};
 struct ast_StrPool {
     char * pool;
     int len;
     int cap;
 };
-struct ast_StrPool * ct_ast_StrPoolNs_strpool_get(void);
-int ct_ast_StrPoolNs_strpool_begin(void);
-int ct_ast_StrPoolNs_strpool_put(int c);
-void ct_ast_StrPoolNs_strpool_end(void);
-const char * ct_ast_StrPoolNs_strpool_at(int off);
+struct ast_StrPool * ct_ast_StrPool_get(void);
+int ct_ast_StrPool_begin(struct ast_StrPool *);
+int ct_ast_StrPool_put(struct ast_StrPool *, int c);
+void ct_ast_StrPool_end(struct ast_StrPool *);
+const char * ct_ast_StrPool_at(struct ast_StrPool *, int off);
 
 #endif

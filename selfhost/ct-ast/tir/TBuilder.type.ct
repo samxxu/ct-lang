@@ -1581,7 +1581,7 @@ impl ExprBuilderOps for ExprBuilder {
                 m->tmod_expr_set_op(eid, 2);   /* floating literal */
             }
             NodeKind.NK_STR() => {
-                m->tmod_expr_set_text(eid, ast::StrPoolNs::strpool_at( (*ar->node(n)).num));
+                m->tmod_expr_set_text(eid, ast::StrPool::get()->at( (*ar->node(n)).num));
                 /* 0 plain, 1 bound to `String`, 2 bound to `Str` (PH-80); the
                    node index names the static block a `String` literal uses. */
                 m->tmod_expr_set_op(eid, (*ar->node(n)).aux);
@@ -1612,9 +1612,12 @@ impl ExprBuilderOps for ExprBuilder {
             NodeKind.NK_RAW() | NodeKind.NK_RAW_TEXT() => {
                 /* a raw spelling is either inline (`text`) or pooled (`aux` names
                    `num`); the lowering copies the C the emitter would print */
-                m->tmod_expr_set_text(eid, (*ar->node(n)).aux
-                    ? source::InternNs::intern(ast::StrPoolNs::strpool_at( (int)(*ar->node(n)).num))
-                    : source::InternNs::intern((*ar->node(n)).text));
+                {
+                    const char *pooltext = ast::StrPool::get()->at( (int)(*ar->node(n)).num);
+                    const char *rawtext = (*ar->node(n)).aux ? pooltext
+                        : (*ar->node(n)).text;
+                    m->tmod_expr_set_text(eid, source::InternNs::intern(rawtext));
+                }
             }
             NodeKind.NK_OFFSETOF() => {
                 m->tmod_expr_set_text(eid, source::InternNs::intern((*ar->node(n)).text));
@@ -1772,6 +1775,7 @@ impl StmtDeclOps for StmtBuilder {
         struct TModule *m;
         const char *name;
         const char *spelling;
+        const char *poolattr;
         int tyid, ownk, vid;
 
         ar = st->ctx->arena;
@@ -1808,9 +1812,9 @@ impl StmtDeclOps for StmtBuilder {
            a borrowed view (`sflags` bit 2); the lowerer must not own it. */
         m->tmod_var_set_borrow(vid, ((*ar->node(n)).sflags & 2) ? 1 : 0);
         m->tmod_var_set_has_attr(vid, (*ar->node(n)).attr >= 0 ? 1 : 0);
+        poolattr = ast::StrPool::get()->at( (*ar->node(n)).attr);
         m->tmod_var_set_attr(vid, (*ar->node(n)).attr >= 0
-                                   ? source::InternNs::intern(
-                                         ast::StrPoolNs::strpool_at( (*ar->node(n)).attr))
+                                   ? source::InternNs::intern(poolattr)
                                    : "");
         if (st->func_decl > 0 && st->scope > 0)
             m->tmod_var_set_decl_stmt(vid, 0);

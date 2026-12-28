@@ -61,6 +61,7 @@ struct lex_Lexer;
 struct Vec_program__MapTable;
 struct lex_TokenStream;
 struct ast_Arena;
+struct ast_StrPool;
 struct grammar_ParseSupport;
 struct ast_CallTemps;
 struct grammar_Expr;

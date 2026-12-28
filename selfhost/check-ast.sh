@@ -2307,6 +2307,17 @@ else
     bad "SH-209 DG-10 lir deps" "$(sed -n '1,14p' "$work/p209deps.out")"
 fi
 
+# SH-209 DG-09: the string pool is an instance. `ast/StrPool.type.ct` used to
+# hide its state behind a zero-field `StrPoolNs` (invisible to the naming gate's
+# `ns_behavior=0`, pinned as source-audit H3). The probe pins the shape (no
+# namespace, no `g_*` data global, the four entries are `impl StrPool`
+# instance methods), the behaviour and the emitted pool unit.
+if sh test/ast/p209_strpool_instance.sh "$work/ct-ast" >"$work/p209strpool.out" 2>&1; then
+    ok "SH-209 DG-09 string pool instance (no StrPoolNs, no pool data global)"
+else
+    bad "SH-209 DG-09 string pool instance" "$(sed -n '1,14p' "$work/p209strpool.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

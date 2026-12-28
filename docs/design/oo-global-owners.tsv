@@ -127,7 +127,7 @@ g_stmt_match	selfhost/ct-ast/grammar/StmtMatch.type.ct	132	1	StmtMatchHost	type-
 g_stmt_switch	selfhost/ct-ast/grammar/StmtSwitch.type.ct	165	1	StmtSwitchHost	type-spec host
 g_stmt_uninit	selfhost/ct-ast/grammar/StmtUninit.type.ct	121	1	StmtUninitHost	type-spec host
 g_stmtdecl	selfhost/ct-ast/emit/EmitWriters.h.ct	531	1	Emitter	type-spec host
-g_strpool	selfhost/ct-ast/ast/StrPool.h.ct	27	1	StrPoolNs	type-spec type_with_static
+g_strpool	selfhost/ct-ast/ast/StrPool.h.ct	32	1	StrPool	type-spec singleton-instance (SH-209 DG-09)
 g_structdef_template	selfhost/ct-ast/symbols/Symbols.h.ct	1008	1	AdtTable	type-spec row
 g_structtmpl_template	selfhost/ct-ast/symbols/Symbols.h.ct	1009	1	TmplReg	type-spec session
 g_support	selfhost/ct-ast/grammar/ParseSupport.h.ct	235	2	Emitter	type-spec host

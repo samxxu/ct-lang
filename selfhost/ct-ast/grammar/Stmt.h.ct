@@ -754,11 +754,11 @@ impl StmtAggOps for StmtAgg {
         (*h_e->wire.arena->node(n)).b = first;
         e = h_e->wire.sup->ps_new_node( N_RAW);
         if (e < 0) return -1;
-        off = ast::StrPoolNs::strpool_begin();
+        off = ast::StrPool::get()->begin();
         for (k = 0; "{ 0 }"[k]; k++)
-            if (ast::StrPoolNs::strpool_put( "{ 0 }"[k]) != 0)
+            if (ast::StrPool::get()->put( "{ 0 }"[k]) != 0)
                 return h_e->wire.sup->ps_fail( "initializer is too long");
-        ast::StrPoolNs::strpool_end();
+        ast::StrPool::get()->end();
         (*h_e->wire.arena->node(e)).num = off;
         (*h_e->wire.arena->node(e)).aux = 1;
         (*h_e->wire.arena->node(e)).attr = bc;
@@ -1281,7 +1281,7 @@ impl StmtBraceOps for StmtBrace {
         if (n < 0) return 0;
         if ((*h_e->wire.arena->node(n)).kind != N_STR) return 0;
         if (source::TextNs::init(&buf, &cap, 32) != 0) return 0;
-        s = ast::StrPoolNs::strpool_at( (*h_e->wire.arena->node(n)).num);
+        s = ast::StrPool::get()->at( (*h_e->wire.arena->node(n)).num);
         while (s[i]) {
             int c;
             if (s[i] != '"') { i++; continue; }
@@ -1696,13 +1696,13 @@ impl StmtAssignOps for StmtAssign {
                             source::TextNs::release(&fixed, &fixedcap);
                             return -1;
                         }
-                        off = ast::StrPoolNs::strpool_begin();
+                        off = ast::StrPool::get()->begin();
                         for (k = 0; fixed[k]; k++)
-                            if (ast::StrPoolNs::strpool_put( fixed[k]) != 0) {
+                            if (ast::StrPool::get()->put( fixed[k]) != 0) {
                                 source::TextNs::release(&fixed, &fixedcap);
                                 return h_e->wire.sup->ps_fail( "initializer is too long");
                             }
-                        ast::StrPoolNs::strpool_end();
+                        ast::StrPool::get()->end();
                         source::TextNs::release(&fixed, &fixedcap);
                         (*h_e->wire.arena->node(e)).num = off;
                         (*h_e->wire.arena->node(e)).aux = 1;
@@ -1762,11 +1762,11 @@ impl StmtAssignOps for StmtAssign {
                                     if (!raw2) return h_e->wire.sup->ps_fail( "out of memory");
                                     e = h_e->wire.sup->ps_new_node( N_RAW);
                                     if (e < 0) return -1;
-                                    off2 = ast::StrPoolNs::strpool_begin();
+                                    off2 = ast::StrPool::get()->begin();
                                     for (k2 = 0; raw2[k2]; k2++)
-                                        if (ast::StrPoolNs::strpool_put( raw2[k2]) != 0)
+                                        if (ast::StrPool::get()->put( raw2[k2]) != 0)
                                             return h_e->wire.sup->ps_fail( "initializer is too long");
-                                    ast::StrPoolNs::strpool_end();
+                                    ast::StrPool::get()->end();
                                     (*h_e->wire.arena->node(e)).num = off2;
                                     (*h_e->wire.arena->node(e)).aux = 1;
                                     sroot = !w11_scope_142->var_at(svi)->is_global

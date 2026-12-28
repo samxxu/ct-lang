@@ -47,6 +47,7 @@ struct symbols_Scope;
 struct symbols_ParseCtx;
 struct symbols_AdtTable;
 struct Vec_int;
+struct ast_StrPool;
 struct grammar_ChkHost;
 struct grammar_Expr;
 struct grammar_ExprTypesHost;

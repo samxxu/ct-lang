@@ -88,6 +88,7 @@ struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct program_Unit;
 struct ast_Node;
+struct ast_StrPool;
 struct lir_LMapRow;
 struct lir_LSpellRow;
 struct emit_Emitter;
@@ -593,7 +594,8 @@ int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     }
     fputs(")", _self->env.out);
     if (w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->attr >= 0)     {
-        fprintf(_self->env.out, " %s", ct_ast_StrPoolNs_strpool_at(w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->attr));
+        struct ast_StrPool * _ct_tmp260 = ct_ast_StrPool_get();
+        fprintf(_self->env.out, " %s", ct_ast_StrPool_at(_ct_tmp260, w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->attr));
     }
     fputs(";\n", _self->env.out);
     return 0;
@@ -969,8 +971,8 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
                 int nad;
                 int ai;
                 int vi;
-                struct symbols_AdtTable * _ct_tmp239 = ct_symbols_Symbols_adt(_self->env.sym);
-                adts = _ct_tmp239->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp239->regs->adt, (&nad));
+                struct symbols_AdtTable * _ct_tmp261 = ct_symbols_Symbols_adt(_self->env.sym);
+                adts = _ct_tmp261->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp261->regs->adt, (&nad));
                 for (ai = 0; (adts && (ai < nad)); ai++)                 {
                     if (adts[ai].owner != u)                     {
                         continue;
