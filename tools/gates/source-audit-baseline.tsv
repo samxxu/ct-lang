@@ -90,7 +90,6 @@ selfhost/ct-ast/grammar/StmtRangeScan.type.ct	H2	1
 selfhost/ct-ast/grammar/StmtRangeText.type.ct	H2	1
 selfhost/ct-ast/grammar/StmtScope.type.ct	H2	1
 selfhost/ct-ast/grammar/StmtSwitch.type.ct	H3	1
-selfhost/ct-ast/grammar/StmtUninit.type.ct	H3	1
 selfhost/ct-ast/grammar/TypeChk.type.ct	H2	1
 selfhost/ct-ast/grammar/TypeChk.type.ct	H3	1
 selfhost/ct-ast/lex/Lexer.type.ct	H3	1

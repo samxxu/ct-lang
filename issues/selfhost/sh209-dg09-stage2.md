@@ -73,6 +73,7 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 - 第五片 `LverNs1 g_lver1_state`：`b 126→125`，已合入 `f26dbe138`；CI `52387107403` 排队中。
 - 第三片 `TypeCheck g_type`：`b 128→127`，已合入 `0ce3523e3`；CI `52371703145` cancelled（平台侧）；其代码已被后续 CI 覆盖。
 - 第六片（worktree）进行中。
+- 第七片（`StmtUninitHost g_stmt_uninit`）开发中。
 - **2026-12-29 · 第三片：`semantics/TypeCheck.type.ct` 的 `static struct TypeCheck g_type;`**
   - 分支 `issue/sh209-dg09-l`（worktree `.temp/wt-sh209-dg09-l`，基线 `ddbc6f991`，不 push/不 merge）。
   - 候选：`g_type` 单文件、仅一处内部引用（`TypeCheck::type_get()` 的 `return &g_type;`），
@@ -159,3 +160,13 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - seed：两段自举重签（144,499 行不变，仅 `StmtDefer.c` 与 manifest 变化），`check-seed` 两轮逐字节。
   - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`StmtDefer.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
   - 台账：`oo-global-owners.tsv` 删 `g_stmt_defer` 行；`oo-type-spec.tsv` 的 StmtDefer/StmtDeferNs 行改记持有槽；DDR `StmtDeferRows1.md`、source-audit baseline、p88/backlog/D-117 第六片段同步；前五片探针的绝对 `b/rows` pin 同步为 `124`、`ns_stateful_types` pin 同步为 `23`（形状断言不变）。
+
+- **2026-12-29 · 第七片：`grammar/StmtUninit.type.ct` 的 `static struct StmtUninitHost g_stmt_uninit;`**
+  - 分支 `issue/sh209-dg09-p`（worktree `.temp/wt-sh209-dg09-p`，基线 `d39e757f1`，不 push/不 merge）。
+  - 候选：`g_stmt_uninit` 单文件、仅一处内部引用（`StmtUninitNs::host()` 的 `return &g_stmt_uninit;`），无跨单元公开 ABI、无 `g_pkg`、无 type-cap 新帽；同单元 `StmtUninitHost` 带 trait impl。
+  - 形态：删除文件作用域值定义（含相关注释），由既有 `StmtUninitNs::host()` 内 function-local `static struct StmtUninitHost stmt_uninit_session;` 持有并返回其地址；`host()` 名/签名/可见性与 `Stmt.h.ct:4401` 的跨单元调用面不变。未新增 `StmtUninitHost::get()`，无新类型/字段/方法/`char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 带 vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`）。
+  - 数字：`--class a` 0；`--class b` **124 → 123**（baseline 130，ratchet ok）；`ns_stateful_types` **23 → 22**；`--register` rows=123 scan=123 diff=0（删除 `g_stmt_uninit` 行）；基线未动。
+  - 探针：`tools/stmtuninit_state_check.py`（12 例自测）+ `test/ast/p209_stmtuninit_state.sh`（红：改前 checker 3 条违规、`--class b` 124；绿：checker/探针 rc=0；行为夹具 `p70_uninit`、`p70_definite` 全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `StmtUninit.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`StmtUninit.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_stmt_uninit` 行；`oo-type-spec.tsv` 的 StmtUninitHost/StmtUninitNs 行改记持有槽；DDR `StmtUninitRows1.md`、source-audit baseline、p88/backlog/D-117 第七片段同步；前六片探针的绝对 `b/rows` pin 同步为 `123`、`ns_stateful_types` pin 同步为 `22`（形状断言不变）。
