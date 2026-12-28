@@ -53,8 +53,12 @@ def main():
             facts = os.path.join(work, "facts.json")
             env = dict(os.environ)
             env.setdefault("CT_AUDIT_CACHE_DIR", os.path.join(ROOT, ".temp", "ctaudit-cache"))
+            # SH-209 DG-09: no cache. The raw-document cache is keyed on the
+            # unit list and bytes, not on the read state of every file the
+            # emitter opens, so a tree edited after an earlier run could be
+            # judged on a stale document (the one-shot StrPool edit was).
             p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "ct_audit_all.py"),
-                                "--json", "--ct", args.ct], cwd=ROOT, env=env,
+                                "--no-cache", "--json", "--ct", args.ct], cwd=ROOT, env=env,
                                stdout=open(facts, "w", encoding="utf-8"), stderr=subprocess.PIPE,
                                text=True)
             if p.returncode != 0:
